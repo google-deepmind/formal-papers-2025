@@ -1,5 +1,7 @@
 # Commuting Maps on the Heisenberg Algebra (`arXiv:2511.16638v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete formalization in Lean 4 of Jordan Bounds and Ellis Edinkrah, *"Commuting maps on the Heisenberg algebra"* (`arXiv:2511.16638v1`, `heisenberg3.tex`). All definitions, intermediate lemmas, examples, characterizations, and counterexamples are proved unconditionally under **standard Lean axioms** (`propext`, `Classical.choice`, and `Quot.sound`), with zero `sorry`s and zero custom axioms.
 
 ## Source & Attribution

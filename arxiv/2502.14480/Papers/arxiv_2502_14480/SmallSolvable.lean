@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maria Loukaki, "Groups with 5 nontrivial
-   conjugacy classes of non self-normalizing subgroups are solvable", arXiv:2502.14480,
-   https://arxiv.org/abs/2502.14480, DOI: https://doi.org/10.1007/s00025-025-02560-w. Original
-   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   conjugacy classes of non self-normalizing subgroups are solvable", arXiv:2502.14480v2,
+   https://arxiv.org/abs/2502.14480v2, DOI: https://doi.org/10.1007/s00025-025-02560-w. Original
+   paper copyright (c) 2025 Maria Loukaki, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -35,8 +35,9 @@ import TauCeti.RepresentationTheory.CharacterTable.Solvable
 # Solvability and Derived Length Bounds for $\mathcal{D}_{\le 3}$
 
 Proves solvability and derived length `≤ 2` for finite groups with `D(G) ≤ 3`, plus reusable
-structural lemmas for `D(G) = 4`, under standard Lean axioms (via the allowlisted Odd Order
-Theorem in `PaperLib.GroupTheory.FiniteSimpleGroup.OddOrder`).
+structural lemmas for `D(G) = 4`, under standard Lean axioms together with the registered
+`PaperLib` Classification of Finite Simple Groups megatheorem (via
+`PaperLib.GroupTheory.FiniteSimpleGroup.OddOrder`).
 
 ## Main declarations
 
@@ -50,7 +51,7 @@ Theorem in `PaperLib.GroupTheory.FiniteSimpleGroup.OddOrder`).
 
 ## Source correspondence
 
-- `main.tex` (lines 123, 126): `Prop:D_{0-4}`, bullet 2.
+- `main.tex` (lines 123, 126): Proposition 1, bullet 2.
 
 ## Formalization Notes
 

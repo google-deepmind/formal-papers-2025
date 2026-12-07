@@ -1,5 +1,7 @@
 # Lean 4 Formalization of `arXiv:2507.11879v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of Jie Ding, Xiang Wei, and Shuai Ma, *Asymptotic Critical Radii in Random
 Geometric Graphs over Higher-dimensional Regions* (`arXiv:2507.11879v1`,
 `RGGHD.tex`).
@@ -30,51 +32,6 @@ every $d \ge 3$, $k \ge 0$, and $c > 0$ (and even on the canonical unit hypercub
 every $d \ge 4$). All proofs and formal disproofs in this directory rely strictly on **standard
 Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external
 megatheorems.
-
-## Refuted Key Results
-
-All hypotheses of Theorem 3 (`RGGHD.tex:198-209`) and Theorem 2 (`RGGHD.tex:168-179`) — compact,
-unit-volume, positive finite $(d-1)$-dimensional Hausdorff boundary area, convex, simply
-connected, satisfying Assumption I, and solving Eq. (6) (and Eq. (3) at $d = 3$) — are jointly
-inhabited by the sharp right-triangular prism `prismRegion d` ($d \ge 3$) and the canonical unit
-hypercube `unitCubeRegion d` ($d \ge 4$), as formally witnessed by
-`Papers.arxiv_2507_11879.exists_theorem3_hypotheses_inhabited` and
-`Papers.arxiv_2507_11879.exists_theorem3_hypotheses_inhabited_unitCube`.
-
-Formal disproofs (see [Formalization Notes](#formalization-notes) for the full mathematical analysis and root cause):
-
-- **Proposition 1 (`pro:Explicit-Form`, `RGGHD.tex:246-254`, `arXiv:2507.11879v1`)** and **Eq. (7)
-  of Theorem 3 (`thm:Main3D`, `RGGHD.tex:198-213`, `arXiv:2507.11879v1`)**:
-  `Papers.arxiv_2507_11879.refute_proposition_explicit_form` ($d \ge 3$, retaining convexity,
-  simple connectivity, and Assumption I),
-  `Papers.arxiv_2507_11879.refute_proposition_explicit_form_literal` ($d \ge 3$),
-  `Papers.arxiv_2507_11879.refute_proposition_explicit_form_unitCube` ($d \ge 4$, $[0,1]^d$),
-  `Papers.arxiv_2507_11879.tendsto_mul_integral_psiNodeDegree_prismRegion_atTop` ($+\infty$),
-  and `Papers.arxiv_2507_11879.tendsto_mul_integral_psiNodeDegree_unitCubeRegion_atTop` ($+\infty$).
-- **Section 3.3 squeezing inequality (`RGGHD.tex:600-602`, `arXiv:2507.11879v1`)**:
-  `Papers.arxiv_2507_11879.refute_sec33_squeezing_inequality` ($d \ge 3$, concentric balls).
-- **Theorem 2 (`thm:old-3`, `RGGHD.tex:168-187`, `arXiv:2507.11879v1`)**:
-  `Papers.arxiv_2507_11879.refute_theorem2_eq4` ($d = 3$, integral Eq. (4)) and
-  `Papers.arxiv_2507_11879.refute_theorem2` ($d = 3$, uniform critical-radius Gumbel limits).
-- **Proposition 2 (`pro:conclusion-1`, `RGGHD.tex:260-264`, `arXiv:2507.11879v1`)**:
-  `Papers.arxiv_2507_11879.refute_proposition_conclusion_1` ($d \ge 3$).
-- **Theorem 3 (`thm:Main3D`, `RGGHD.tex:198-217`, `arXiv:2507.11879v1`)**:
-  `Papers.arxiv_2507_11879.refute_theorem3` ($d \ge 3$, `prismRegion d`) and
-  `Papers.arxiv_2507_11879.refute_theorem3_unitCube` ($d \ge 4$, `unitCubeRegion d`).
-- **Proposition 4 (`pro:Poisson-Version`, `RGGHD.tex:681-687`, `arXiv:2507.11879v1`)**:
-  `Papers.arxiv_2507_11879.refute_proposition_poisson_version` ($d \ge 3$, Poisson $\mathcal{P}_n$).
-- **Proposition 6 (`proposition-appendix-1`, `RGGHD.tex:750-755`, `arXiv:2507.11879v1`)**:
-  `Papers.arxiv_2507_11879.refute_proposition_appendix_1` ($d \ge 3$, $K > 0$; $\Pr\{E_n(K)\} \to 1$).
-
-Downstream results not formalized (depend on refuted claims or omit definitions in `RGGHD.tex`):
-Proposition 3 (`pro:conclusion-2`, `RGGHD.tex:270-276`, whose Section 5 proof relies on refuted
-Proposition 2 and Proposition 6); Proposition 5 (`proposition1`, `RGGHD.tex:692-697`, an auxiliary
-step for refuted Proposition 4); the $C^2$-boundary proof-sketch Claims 2–4 (`pro:Omega(2)`,
-`pro:Omega(1,2)`, `pro:Omega(1,1)`, `RGGHD.tex:552-572`, whose curvature constant $G(\Omega)$ and
-coordinate function $t(x)$ are not defined in `RGGHD.tex` and which serve only as a step toward
-refuted Proposition 1); and cited external background statements from prior literature (Theorem 1
-`thm:combined-Main`, Lemma 2 `lem:Poisson-approximation`, Proposition 7 `proposition-appendix-2`,
-and Lemmas 4–6 from Penrose).
 
 ## Module Map
 
@@ -211,6 +168,16 @@ whenever the dihedral angle is sufficiently small (and even at right angles $\pi
    - Formal disproofs:
      - `Papers.arxiv_2507_11879.tendsto_prob_eventEn_prismRegion_one`
      - `Papers.arxiv_2507_11879.refute_proposition_appendix_1`
+
+Downstream results not formalized (depend on the claims above or omit definitions in `RGGHD.tex`):
+Proposition 3 (`pro:conclusion-2`, `RGGHD.tex:270-276`, whose Section 5 proof relies on
+Proposition 2 and Proposition 6); Proposition 5 (`proposition1`, `RGGHD.tex:692-697`, an auxiliary
+step for Proposition 4); the $C^2$-boundary proof-sketch Claims 2–4 (`pro:Omega(2)`,
+`pro:Omega(1,2)`, `pro:Omega(1,1)`, `RGGHD.tex:552-572`, whose curvature constant $G(\Omega)$ and
+coordinate function $t(x)$ are not defined in `RGGHD.tex` and which serve only as a step toward
+Proposition 1); and cited external background statements from prior literature (Theorem 1
+`thm:combined-Main`, Lemma 2 `lem:Poisson-approximation`, Proposition 7 `proposition-appendix-2`,
+and Lemmas 4–6 from Penrose).
 
 ---
 

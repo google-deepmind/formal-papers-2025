@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "Papers/arxiv_2501_14463"
-  description: "This directory contains a Lean 4 formalization of the mathematical definitions, lemmas, propositions, theorems, corollaries, examples, and remarks of `arXiv:2501.14463v1`."
+  description: "This directory contains a Lean 4 formalization of the mathematical definitions, lemmas, propositions, theorems, corollaries, examples, and remarks of `arXiv:2501.14463v2`."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2501.14463"
     source_category: "arxiv"
     arxiv: "2501.14463"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     language: "en"
 
 classification:

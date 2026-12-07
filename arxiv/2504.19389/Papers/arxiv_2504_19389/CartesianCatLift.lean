@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Owen Lynch, Markus Lohmayer, "Directories:
    A Convenient and Well-Behaved Formalism for Hierarchical Organization in Categorical Systems
-   Theory", arXiv:2504.19389, https://arxiv.org/abs/2504.19389v1. Original paper copyright (c)
+   Theory", arXiv:2504.19389, https://arxiv.org/abs/2504.19389v2. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Papers.arxiv_2504_19389.CatToInternalCat
 Formalization of Appendix B Corollary 2176 (`directories.tex` lines 2176–2178) and Section 3.3
 `dtryCat0SpanTwoMonad` (lines 1474–1484) from Owen Lynch and Markus Lohmayer, *"Directories: A
 Convenient and Well-Behaved Formalism for Hierarchical Organization in Categorical Systems Theory"*
-(`arXiv:2504.19389v1`), building on `CatToInternalCat`.
+(`arXiv:2504.19389v2`), building on `CatToInternalCat`.
 
 ## Main declarations
 

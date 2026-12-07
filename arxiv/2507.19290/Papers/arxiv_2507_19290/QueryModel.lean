@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Noah Amsel, Pratyush Avi, Tyler Chen, Feyza
    Duman Keles, Chinmay Hegde, Cameron Musco, Christopher Musco, David Persson, "Query Efficient
-   Structured Matrix Learning", arXiv:2507.19290 (v1), https://arxiv.org/abs/2507.19290.
+   Structured Matrix Learning", arXiv:2507.19290 (v2), https://arxiv.org/abs/2507.19290.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -40,7 +40,7 @@ Shared mathematical definitions and query models for structured matrix learning 
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2507.19290v1`):
+- `main.tex` (`arXiv:2507.19290v2`):
   - `\label{prob:intro}` (L195-202): `optFrobSet`, `optFrob`, `AdaptiveMatvecAlg`, `IsOneSided`.
   - `\label{def:cover}` (L781-783): `Metric.IsCover` under `Matrix.Norms.Frobenius`.
   - `\label{def:linear}` (L808-811): `IsLinearMatrixFamily` and `isLinearMatrixFamily_iff_basis`.

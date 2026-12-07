@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hoang Ly, Emina Soljanin, "Optimum 1-Step
-   Majority-Logic Decoding of Binary Reed-Muller Codes", arXiv:2508.08736 (v1),
+   Majority-Logic Decoding of Binary Reed-Muller Codes", arXiv:2508.08736 (v3),
    https://arxiv.org/abs/2508.08736. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -46,7 +46,7 @@ boundary-case witnesses supporting `README.md#formalization-notes`.
 
 ## Source correspondence
 
-- `RM_Decoding_arxiv.tex` (`arXiv:2508.08736v1`):
+- `RM_Decoding_arxiv.tex` (`arXiv:2508.08736v3`):
   - Section 3, Equation (6): `rm12Pt`, `rm12Pair`, `rm12Pair_isMinimalRecoverySet`,
     `rm12Pair_erasure_limit`.
   - Section 3, Table 2 and Section 4, Example 1 / Figure 1: `pt`, `rm24Kernel`, `rm24Petal`,

@@ -1,5 +1,7 @@
 # Formalization of *Rescaled topological entropy* (`arXiv:2506.02383v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record the minor statement and proof discrepancies identified while formalizing E. Rego, C. Rojas, and X. Wen, *Rescaled topological entropy* (`Rescaled_topological_entropy_arXiv1.tex`, `arXiv:2506.02383v1`). In every case, the intended theorem remains valid and is proved under standard Lean axioms in `Papers/arxiv_2506_02383/`, while the literal unguarded or localized slip in `arXiv:2506.02383v1` is shown not to hold as stated by a compiling Lean 4 counterexample.

@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Justin Salez, "Cutoff for non-negatively
-   curved diffusions", arXiv:2501.01304 (v1), https://arxiv.org/abs/2501.01304v1. Original paper
+   curved diffusions", arXiv:2501.01304 (v2), https://arxiv.org/abs/2501.01304v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,12 +24,12 @@ public import PaperLib.Probability.MarkovProcess.OrnsteinUhlenbeckL2
 public import Papers.arxiv_2501_01304.Main
 
 /-!
-# Non-Degenerate 1D Ornstein–Uhlenbeck Realization (`arXiv:2501.01304v1`)
+# Non-Degenerate 1D Ornstein–Uhlenbeck Realization (`arXiv:2501.01304v2`)
 
 Explicit non-degenerate realization of `IsPositivelyCurvedDiffusion`, `th_main`, `co_main`,
 `th_positive`, and `cutoff_positive` on the 1D Ornstein–Uhlenbeck semigroup
 `ProbabilityTheory.mehlerL2Semigroup` with stationary Gaussian law
-$\gamma = \mathcal{N}(0, 1)$ (`arXiv:2501.01304v1`, Section 1, Example `ex:1`):
+$\gamma = \mathcal{N}(0, 1)$ (`arXiv:2501.01304v2`, Section 1, Example `ex:1`):
 
 1. **`ouDensity` / `ouDensityLp`**: the exact Mehler transition density
    $f_t^{(x_0)} = \frac{d\mathcal{N}(e^{-t} x_0, 1 - e^{-2t})}{d\gamma}$ starting from a

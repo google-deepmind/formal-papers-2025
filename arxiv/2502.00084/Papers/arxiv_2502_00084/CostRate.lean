@@ -38,13 +38,13 @@ import TauCeti.Probability.Distributions.Gaussian.Density
 # Section 2 $O(\varepsilon)$ Cost Suboptimality and Eq. (13) $L^2(\mu)$ Gradient Estimate
 
 This module establishes a direct $O(\varepsilon)$ transport cost suboptimality bound
-(`cost_suboptimality_le_mul_eps`) and Eq. (13) (`\label{eq:step_3_0}`) for the $L^2(\mu)$ gradient
+(`cost_suboptimality_le_mul_eps`) and Eq. (13) for the $L^2(\mu)$ gradient
 error $\|\nabla \varphi_\varepsilon - \nabla \varphi_0\|_{L^2(\mu)}^2 \le C_1 \varepsilon$ under
 standard Lean axioms.
 
 Specifically, `cost_suboptimality_le_mul_eps` proves an Assumption-(A1) + $C^1$ $L$-Lipschitz-
-gradient Brenier potential specialization of the cited Theorem 2.5 (`\label{thm:malamut-sylvestre}`,
-Malamut–Sylvestre Theorem 3.7): rather than assuming $(2+\delta)$-moments and finite differential
+gradient Brenier potential specialization of the cited Theorem 2.5 (Malamut–Sylvestre Theorem 3.7):
+rather than assuming $(2+\delta)$-moments and finite differential
 entropies for arbitrary $\mu, \nu$, it assumes `SatisfiesAssumptionA1 V W μ ν α β`, finite second
 moment of $\mu$, and a $C^1$ convex Brenier potential $\varphi_0$ with $L$-Lipschitz gradient
 (without requiring Assumption (A3) on $\mu$, via Gaussian Gibbs comparison). This specialization
@@ -57,15 +57,15 @@ suffices for Eq. (13) and Theorems 1.2–1.3.
   C_{\mathrm{MS}}\varepsilon$ valid for all $\varepsilon > 0$ under Assumption (A1), finite second
   moment of $\mu$, and $L$-Lipschitz gradient of $\varphi_0$, via grid cube quantization, Gaussian
   Gibbs comparison, and Donsker–Varadhan KL duality.
-* `Papers.arxiv_2502_00084.integral_norm_gradient_entropic_sub_sq_le`: Eq. (13)
-  (`\label{eq:step_3_0}`) combining Proposition 2.4 with `cost_suboptimality_le_mul_eps`.
+* `Papers.arxiv_2502_00084.integral_norm_gradient_entropic_sub_sq_le`: Eq. (13),
+  combining Proposition 2.4 with `cost_suboptimality_le_mul_eps`.
 
 ## Source correspondence
 
 * `main.tex`, Section 2:
-  * Theorem 2.5 (`\label{thm:malamut-sylvestre}`, Assumption-(A1) + Lipschitz-gradient
-    specialization): `cost_suboptimality_le_mul_eps`.
-  * Eq. (13) (`\label{eq:step_3_0}`, $L^2(\mu)$ gradient convergence rate):
+  * Theorem 2.5 (Assumption-(A1) + Lipschitz-gradient specialization):
+    `cost_suboptimality_le_mul_eps`.
+  * Eq. (13) ($L^2(\mu)$ gradient convergence rate):
     `integral_norm_gradient_entropic_sub_sq_le`.
 -/
 
@@ -887,9 +887,9 @@ $C_{\mathrm{MS}} > 0$ independent of $\varepsilon$ and of the entropic potential
 $(\varphi, \psi)$ such that for every $\varepsilon > 0$,
 $$\int \frac{1}{2}\|x - y\|^2\,d\pi_\varepsilon - \int \frac{1}{2}\|x - y\|^2\,d\pi_0
   \le C_{\mathrm{MS}} \varepsilon.$$
-This specializes the cited Theorem 2.5 (`\label{thm:malamut-sylvestre}`, Malamut–Sylvestre
-Theorem 3.7) to the Assumption-(A1) + Lipschitz-gradient setting (while omitting Assumption (A3)
-on $\mu$), which suffices for Eq. (13) (`\label{eq:step_3_0}`) and Theorems 1.2–1.3. -/
+This specializes the cited Theorem 2.5 (Malamut–Sylvestre Theorem 3.7) to the Assumption-(A1) +
+Lipschitz-gradient setting (while omitting Assumption (A3) on $\mu$), which suffices for Eq. (13)
+and Theorems 1.2–1.3. -/
 theorem cost_suboptimality_le_mul_eps {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     {V W : E → ℝ} {μ ν : Measure E} {α β : ℝ}
@@ -1121,8 +1121,8 @@ theorem cost_suboptimality_le_mul_eps {E : Type*} [NormedAddCommGroup E]
       (C_MS / 2) * ε := mul_le_mul_of_nonneg_right hcoef_le hε.le
   linarith
 
-/-- **$O(\varepsilon)$ $L^2(\mu)$ entropic gradient convergence rate (Eq. (13),
-`\label{eq:step_3_0}`, standard Lean axioms).**
+/-- **$O(\varepsilon)$ $L^2(\mu)$ entropic gradient convergence rate (Eq. (13), standard Lean
+axioms).**
 Combining Proposition 2.4 with `cost_suboptimality_le_mul_eps` under
 `SatisfiesAssumptionA1 V W μ ν α β`, finite second moment of $\mu$, and a smooth convex
 Brenier potential $\varphi_0$ with $L$-Lipschitz gradient ($L > 0$), there exists $C_1 > 0$

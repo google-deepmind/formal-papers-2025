@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaetano Agazzotti, Jean-Philippe Aguilar,
    "Fast and explicit European option pricing under tempered stable processes", arXiv:2510.01211
-   (v1), https://arxiv.org/abs/2510.01211. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2510.01211. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 # Double-Sided Tempered Stable Option Pricing Coefficients and Residue Identities
 
 Formalization of Eqs. `(4.11)`–`(4.13)` and Appendix B.1–B.4 (`S₁`, `S₂`, `S₄`) in Agazzotti and
-Aguilar (`arXiv:2510.01211v1`) under standard Lean axioms.
+Aguilar (`arXiv:2510.01211v2`) under standard Lean axioms.
 
 ## Main declarations
 

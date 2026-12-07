@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Preeti Kumari, P. Muthukumar, Jaydeb
-   Sarkar, "New norm estimate for composition operators", arXiv:2509.14655,
+   Sarkar, "New norm estimate for composition operators", arXiv:2509.14655 (v2),
    https://arxiv.org/abs/2509.14655. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2509_14655.Defs
 /-!
 # Sharper Norm Estimates and Boundary Equality Characterization
 
-Formalizes Section 3 ("On sharper estimates") and Theorem 1.2 of `arXiv:2509.14655v1`:
+Formalizes Section 3 ("On sharper estimates") and Theorem 1.2 of `arXiv:2509.14655v2`:
 - Theorem 3.1: if $\varphi$ is an analytic self-map of $\mathbb{D}$ with
   $\varphi(0) \ne 0$ and $\|\varphi\|_\infty < 1$, then the new norm estimate is strictly smaller
   than the classical Littlewood estimate.
@@ -34,15 +34,15 @@ Formalizes Section 3 ("On sharper estimates") and Theorem 1.2 of `arXiv:2509.146
 
 - `bddCO.tex:157-166`: Theorem 1.2
   (`newNormEstimate_eq_classicalNormEstimate_iff_frontier_closure`).
-- `bddCO.tex:387-415`: Theorem 3.1 (`\label{thm: phi < 1}`,
-  `newNormEstimate_lt_classicalNormEstimate_of_discSupNorm_lt_one`) and $\varphi(0) = 0$ equality.
-- `bddCO.tex:420-452`: Equation (3.1) (`\label{eqn: phi norm a b}`,
-  `discSupNorm_monomialPlusConst`, `isDiscSelfMap_monomialPlusConst_iff`).
-- `bddCO.tex:456-515`: Proposition 3.2 (`\label{AB}`, `newNormEstimate_monomialPlusConst`,
+- `bddCO.tex:387-415`: Theorem 3.1
+  (`newNormEstimate_lt_classicalNormEstimate_of_discSupNorm_lt_one`) and $\varphi(0) = 0$ equality.
+- `bddCO.tex:420-452`: Equation (3.1)
+  (`discSupNorm_monomialPlusConst`, `isDiscSelfMap_monomialPlusConst_iff`).
+- `bddCO.tex:456-515`: Proposition 3.2 (`newNormEstimate_monomialPlusConst`,
   `newNormEstimate_monomialPlusConst_eq_classicalNormEstimate_iff`) and boundary geometry of
   $\varphi(z) = a z^n + b$.
-- `bddCO.tex:523-584`: Theorem 3.3 (`\label{equal}`,
-  `newNormEstimate_eq_classicalNormEstimate_iff_frontier`).
+- `bddCO.tex:523-584`: Theorem 3.3
+  (`newNormEstimate_eq_classicalNormEstimate_iff_frontier`).
 -/
 
 public section
@@ -103,7 +103,7 @@ theorem newNormEstimate_le_sqrt_div_one_sub_mul_discSupNorm
     hφ.one_sub_norm_zero_mul_discSupNorm_pos
     (hφ.one_sub_norm_zero_mul_discSupNorm_le_norm_one_sub_conj_mul hz)
 
-/-- Theorem 3.1 (`\label{thm: phi < 1}`, `bddCO.tex:391-404`): if $\varphi$ is an analytic
+/-- Theorem 3.1 (`bddCO.tex:391-404`): if $\varphi$ is an analytic
 self-map of $\mathbb{D}$ with $\varphi(0) \ne 0$ and $\|\varphi\|_\infty < 1$, then
 $$\left\|\frac{\sqrt{1 - |\varphi(0)|^2}}{1 - \overline{\varphi(0)}\varphi}\right\|_\infty
   < \sqrt{\frac{1 + |\varphi(0)|}{1 - |\varphi(0)|}}.$$ -/
@@ -222,7 +222,7 @@ private theorem image_pow_ball_zero_one {n : ℕ} (hn : 0 < n) :
             _ = (Complex.arg w : ℂ) * Complex.I := by rw [mul_div_cancel₀ _ hnc]
         rw [hθ, Complex.norm_mul_exp_arg_mul_I]
 
-/-- Equation (3.1) (`\label{eqn: phi norm a b}`, `bddCO.tex:429-452`): for $0 < n$ and
+/-- Equation (3.1) (`bddCO.tex:429-452`): for $0 < n$ and
 $a, b \in \mathbb{C}$, the supremum norm of $\varphi(z) = a z^n + b$ on $\mathbb{D}$ is
 $$\|\varphi\|_\infty = \|a\| + \|b\|.$$ -/
 theorem discSupNorm_monomialPlusConst {n : ℕ} (hn : 0 < n) (a b : ℂ) :
@@ -354,7 +354,7 @@ theorem one_sub_norm_sq_sub_norm_mul_pos {n : ℕ} (hn : 0 < n) {a b : ℂ}
     mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg b)
   nlinarith
 
-/-- Proposition 3.2, Part 1 (`\label{AB}`, `bddCO.tex:469-473`): for $0 < n$ and a self-map
+/-- Proposition 3.2, Part 1 (`bddCO.tex:469-473`): for $0 < n$ and a self-map
 $\varphi(z) = a z^n + b$ of $\mathbb{D}$,
 $$\left\|\frac{\sqrt{1 - |\varphi(0)|^2}}{1 - \overline{\varphi(0)}\varphi}\right\|_\infty
   = \frac{\sqrt{1 - |b|^2}}{1 - |b|^2 - |a b|}.$$ -/
@@ -507,7 +507,7 @@ theorem newNormEstimate_monomialPlusConst {n : ℕ} (hn : 0 < n) {a b : ℂ}
         min_le_right _ _
       linarith
 
-/-- Proposition 3.2, Part 2 (`\label{AB}`, `bddCO.tex:456-483`): for $0 < n$ and a self-map
+/-- Proposition 3.2, Part 2 (`bddCO.tex:456-483`): for $0 < n$ and a self-map
 $\varphi(z) = a z^n + b$ of $\mathbb{D}$, the new norm estimate equals the classical Littlewood
 estimate if and only if $b = 0$ or $\|a\| + \|b\| = 1$. -/
 theorem newNormEstimate_monomialPlusConst_eq_classicalNormEstimate_iff
@@ -826,7 +826,7 @@ theorem newNormEstimate_eq_classicalNormEstimate_iff_mem_closure
     dsimp [δ] at hden_z_lt
     linarith
 
-/-- Theorem 3.3 (`\label{equal}`, `bddCO.tex:523-536`): for any analytic self-map $\varphi$ of
+/-- Theorem 3.3 (`bddCO.tex:523-536`): for any analytic self-map $\varphi$ of
 $\mathbb{D}$,
 $$\left\|\frac{\sqrt{1 - |\varphi(0)|^2}}{1 - \overline{\varphi(0)}\varphi}\right\|_\infty
   = \sqrt{\frac{1 + |\varphi(0)|}{1 - |\varphi(0)|}}$$
@@ -846,10 +846,12 @@ theorem newNormEstimate_eq_classicalNormEstimate_iff_frontier
       newNormEstimate_eq_classicalNormEstimate_iff_mem_closure hφ hφ0]
     exact ⟨ Or.inr, fun h ↦ h.resolve_left hφ0⟩
 
-/-- Theorem 1.2 (`bddCO.tex:157-166, 797-810`): for any analytic self-map $\varphi$ of
+/-- Theorem 1.2 (`bddCO.tex:157-166, 733, 804`): for any analytic self-map $\varphi$ of
 $\mathbb{D}$, the new norm estimate equals the classical Littlewood estimate if and only if
 either $\varphi(0) = 0$ or
-$\frac{\varphi(0)}{|\varphi(0)|} \in \partial(\overline{\varphi(\mathbb{D})})$. -/
+$\frac{\varphi(0)}{|\varphi(0)|} \in \partial(\overline{\varphi(\mathbb{D})})$
+(equivalent on $\partial\mathbb{D}$ to $\partial(\varphi(\mathbb{D}))$ stated at
+`bddCO.tex:164`). -/
 theorem newNormEstimate_eq_classicalNormEstimate_iff_frontier_closure
     {φ : ℂ → ℂ} (hφ : IsDiscSelfMap φ) :
     newNormEstimate φ = classicalNormEstimate φ ↔

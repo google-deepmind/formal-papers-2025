@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hongze Tan, Yuchen Li, "Improving DAPO from
-   a Mixed-Policy Perspective", arXiv:2507.12931 (v1), https://arxiv.org/abs/2507.12931v1.
+   a Mixed-Policy Perspective", arXiv:2507.12931 (v3), https://arxiv.org/abs/2507.12931v3.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 
 This module formalizes Section 3.1 ("Method 1: Mixed Policy with Off-policy Guidance"),
 Equations (1)–(5), of Hongze Tan and Yuchen Li, *"Improving DAPO from a Mixed-Policy
-Perspective"* (`arXiv:2507.12931v1`, `main.tex`, lines 87–118), under standard Lean axioms.
+Perspective"* (`arXiv:2507.12931v3`, `main.tex`, lines 87–118), under standard Lean axioms.
 
 ## Main declarations
 

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ming Li, Ao-Li Zhu, "Coefficient estimates
-   for the class of q-starlike functions", arXiv:2508.03223 (v1),
-   https://arxiv.org/abs/2508.03223v1. Original paper copyright (c) 2025 the author(s), licensed
+   for the class of q-starlike functions", arXiv:2508.03223 (v2),
+   https://arxiv.org/abs/2508.03223v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Complex.Conformal.Moebius
 # Ohno–Sugawa Lemma 2.4 and Hankel Determinants on $S_q^*$
 
 This module formalizes Lemma 2.3, Lemma 2.4 (including the missing denominator factor $(1 + q)^2$
-in Equation (11)), and the Hankel determinant bounds of Section 4 of `arXiv:2508.03223v1`
+in Equation (11)), and the Hankel determinant bounds of Section 4 of `arXiv:2508.03223v2`
 (*Coefficient estimates for the class of $q$-starlike functions*, Ming Li and Ao-Li Zhu) under
 standard Lean axioms:
 
@@ -53,7 +53,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-In `q_starlike_functions0809.tex` (`arXiv:2508.03223v1`):
+In `q_starlike_functions0809.tex` (`arXiv:2508.03223v2`):
 
 - Section 2, Equation (10) and Lemma 2.3 (`\label{OhnoSugawa}`, lines 176–191):
   `ohnoSugawaY_ball_eq_of_mul_nonneg`.

@@ -562,6 +562,43 @@ private theorem pqpGuardedStep_pt (q : Polynomial ℕ) (V : UniformUnitaryOracle
     dsimp only [Function.comp_def, pqpGuardedStep]
     cases pqpStepFn q V (p.1, pqpDecSt p.2) <;> simp
 
+private theorem pqp_chernoff_exp_bound (m : ℕ) :
+    Real.exp (-2 * ((2 : ℝ) ^ (m + 3)) ^ 2 / ((2 ^ (2 * m + 4) : ℕ) : ℝ)) ≤ 1 / 3 := by
+  have hval : -2 * ((2 : ℝ) ^ (m + 3)) ^ 2 / ((2 ^ (2 * m + 4) : ℕ) : ℝ) = -8 := by
+    have hN_eq : ((2 ^ (2 * m + 4) : ℕ) : ℝ) = (2 : ℝ) ^ (2 * m + 4) := by push_cast; rfl
+    have hpos : (0 : ℝ) < (2 : ℝ) ^ (2 * m + 4) := by positivity
+    rw [hN_eq, ← pow_mul]
+    have h1 : (2 : ℝ) ^ ((m + 3) * 2) = 4 * (2 : ℝ) ^ (2 * m + 4) := by
+      rw [show (m + 3) * 2 = (2 * m + 4) + 2 by omega, pow_add]; ring
+    rw [h1]; field_simp [hpos.ne']; ring
+  rw [hval]; exact exp_neg_eight_le_one_third
+
+private theorem bernPMF_pi_filter_eq (N : ℕ) (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
+    (P : (Fin N → Bool) → Prop) [DecidablePred P] :
+    ∑ ω : Fin N → Bool with P ω, ∏ j : Fin N, (if ω j then p else 1 - p) =
+      ((Cslib.Probability.PMF.pi fun _ : Fin N => bernPMF p hp0 hp1).toOuterMeasure
+        {ω | P ω}).toReal := by
+  rw [PMF.toOuterMeasure_apply_fintype,
+    ENNReal.toReal_sum fun _ _ => by
+      simp only [Set.indicator]; split_ifs
+      · exact PMF.apply_ne_top _ _
+      · exact ENNReal.zero_ne_top,
+    Finset.sum_filter]
+  refine Finset.sum_congr rfl fun ω _ => ?_
+  simp only [Set.indicator, Set.mem_ofPred_eq]
+  split_ifs with hω
+  · rw [Cslib.Probability.PMF.pi_apply, ENNReal.toReal_prod]
+    exact Finset.prod_congr rfl fun j _ => (bernPMF_toReal p hp0 hp1 (ω j)).symm
+  · simp
+
+private theorem pmf_pi_toOuterMeasure_ne_top {N : ℕ} (bp : PMF Bool) (S : Set (Fin N → Bool)) :
+    (Cslib.Probability.PMF.pi fun _ : Fin N => bp).toOuterMeasure S ≠ ⊤ := by
+  rw [PMF.toOuterMeasure_apply_fintype]
+  exact ENNReal.sum_ne_top.mpr fun _ _ => by
+    simp only [Set.indicator]; split_ifs
+    · exact PMF.apply_ne_top _ _
+    · exact ENNReal.zero_ne_top
+
 /-- **Lemma 4.2**: For every quantum oracle `U`, `PromisePQP^U ⊆ PromiseBQPSPACE^U`. -/
 theorem PromisePQPWithOracle_subset_PromiseBQPSPACEWithOracle (U : QuantumOracle) :
     PromisePQPWithOracle U ⊆ PromiseBQPSPACEWithOracle U := by
@@ -586,6 +623,33 @@ theorem PromisePQPWithOracle_subset_PromiseBQPSPACEWithOracle (U : QuantumOracle
     refine ⟨Polynomial.C c * (Polynomial.X + 1) ^ d, fun n => ?_⟩
     simpa [Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_add, Polynomial.eval_C,
       Polynomial.eval_X] using hcd n
+  obtain ⟨cg, dg, hcg⟩ := V.exists_gateCount_polyBound
+  obtain ⟨cw, dw, hcw⟩ := V.exists_width_polyBound
+  let P_round : Polynomial ℕ :=
+    Polynomial.X + Polynomial.C cg * (Polynomial.X + 1) ^ dg +
+      Polynomial.C (2 * cw) * (Polynomial.X + 1) ^ dw + Polynomial.C 3
+  let timeExpPoly : Polynomial ℕ := Polynomial.C 2 * q + Polynomial.C 4 + P_round
+  have hround_le (n : ℕ) : roundSteps n + 1 ≤ P_round.eval n := by
+    have h1 := hcg n
+    have h2 := hcw n
+    dsimp only [roundSteps, P_round]
+    simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_C,
+      Polynomial.eval_X, Polynomial.eval_one]
+    linarith
+  have hsteps_le (n : ℕ) : N n * roundSteps n + 1 ≤ 2 ^ (timeExpPoly.eval n) := by
+    have hN_pos : 1 ≤ N n := by dsimp only [N, pqpN]; exact Nat.one_le_two_pow
+    have hr_pow : roundSteps n + 1 ≤ 2 ^ (P_round.eval n) :=
+      (hround_le n).trans (Nat.lt_pow_self (by norm_num : 1 < 2)).le
+    calc N n * roundSteps n + 1
+        ≤ N n * roundSteps n + N n := Nat.add_le_add_left hN_pos _
+      _ = N n * (roundSteps n + 1) := by ring
+      _ ≤ 2 ^ (2 * q.eval n + 4) * 2 ^ (P_round.eval n) :=
+          Nat.mul_le_mul_left _ hr_pow
+      _ = 2 ^ (timeExpPoly.eval n) := by
+          rw [← pow_add]
+          congr 1
+          dsimp only [timeExpPoly]
+          simp [Polynomial.eval_add, Polynomial.eval_mul]
   have hstate_len (n phase idx rnd acc : ℕ) (hph : phase ≤ 5) (hidx : idx ≤ maxIdx n)
       (hrnd : rnd ≤ N n) (hacc : acc ≤ N n) :
       (encPQPQTMState ((phase, idx), (rnd, acc))).length ≤ cSpace n := by
@@ -611,7 +675,9 @@ theorem PromisePQPWithOracle_subset_PromiseBQPSPACEWithOracle (U : QuantumOracle
       quantumSpace := V.width
       initMem := fun x => encPQPQTMState (startOfRound x.length 0 0)
       step := guardedStep
-      timeBound := fun n => N n * roundSteps n + 1
+      timeBoundExp := timeExpPoly
+      computableInPolyTime_classicalSpace := pqpCSpace_pt q V
+      computableInPolyTime_quantumSpace := V.computableInPolyTime_width
       computableInPolyTime_initMem := pqpInitMem_pt V
       computableInPolyTime_step := pqpGuardedStep_pt q V
       polyClassicalSpace := hcSpace_poly
@@ -1274,7 +1340,7 @@ theorem PromisePQPWithOracle_subset_PromiseBQPSPACEWithOracle (U : QuantumOracle
                 (thresh n ≤ acc + (1 + (univ.filter fun j => t j = true).card)) := by omega
             simp only [heq]; split_ifs <;> ring
     have hN_pos : 0 < N n := by dsimp only [N, pqpN]; positivity
-    have hfinal := hind (N n) le_rfl 0 (Nat.zero_le _) (N n * roundSteps n + 1) le_rfl
+    have hfinal := hind (N n) le_rfl 0 (Nat.zero_le _) (2 ^ (M.timeBoundExp.eval n)) (hsteps_le n)
     simp only [hN_pos.ne', ↓reduceIte, Nat.sub_self, zero_add] at hfinal
     exact hfinal
   -- Conclude from `hM_prob` + `Prelims.chernoff_lower_pmf` / `chernoff_upper_pmf`!
@@ -1313,16 +1379,8 @@ theorem PromisePQPWithOracle_subset_PromiseBQPSPACEWithOracle (U : QuantumOracle
       have hle_p : (N n : ℝ) * ((1 : ℝ) / 2 + (1 : ℝ) / 2 ^ qn n) ≤ (N n : ℝ) * p :=
         mul_le_mul_of_nonneg_left hpyes (Nat.cast_nonneg _)
       linarith
-    have hexp : Real.exp (-2 * ((2 : ℝ) ^ (qn n + 3)) ^ 2 / (N n : ℝ)) ≤ 1 / 3 := by
-      have hval : -2 * ((2 : ℝ) ^ (qn n + 3)) ^ 2 / (N n : ℝ) = -8 := by
-        have hN_eq : (N n : ℝ) = (2 : ℝ) ^ (2 * qn n + 4) := by simp [N, pqpN, qn]
-        have hpos : (0 : ℝ) < (2 : ℝ) ^ (2 * qn n + 4) := by positivity
-        rw [hN_eq, ← pow_mul]
-        have h1 : (2 : ℝ) ^ ((qn n + 3) * 2) = 4 * (2 : ℝ) ^ (2 * qn n + 4) := by
-          rw [show (qn n + 3) * 2 = (2 * qn n + 4) + 2 by omega, pow_add]; ring
-        rw [h1]; field_simp [hpos.ne']; ring
-      rw [hval]; exact exp_neg_eight_le_one_third
-    -- Relate `PMF.pi` outer measure of the bad set `{card < thresh n}` to `1 - goodSum`:
+    have hexp : Real.exp (-2 * ((2 : ℝ) ^ (qn n + 3)) ^ 2 / (N n : ℝ)) ≤ 1 / 3 :=
+      pqp_chernoff_exp_bound (qn n)
     have hbad_le : ∑ ω : Fin (N n) → Bool with ¬(thresh n ≤ (univ.filter fun j => ω j = true).card),
         ∏ j : Fin (N n), (if ω j then p else 1 - p) ≤ 1 / 3 := by
       let S := {ω : Fin (N n) →
@@ -1331,40 +1389,18 @@ theorem PromisePQPWithOracle_subset_PromiseBQPSPACEWithOracle (U : QuantumOracle
         Bool | ¬(thresh n ≤ (univ.filter fun j => ω j = true).card)} ⊆ S := by
         intro ω hω
         simp only [Set.mem_ofPred_eq, not_le] at hω
-        have hsum_eq : ∑ i : Fin (N n), X i (ω i) = ((univ.filter fun j => ω j =
-          true).card : ℝ) := by
+        have hsum_eq :
+            ∑ i : Fin (N n), X i (ω i) = ((univ.filter fun j => ω j = true).card : ℝ) := by
           simp [X, Finset.sum_boole]
         simp only [S, Set.mem_ofPred_eq, hsum_eq]
         have hlt : ((univ.filter fun j => ω j = true).card : ℝ) < (thresh n : ℝ) := by
           exact_mod_cast hω
         linarith
-      have hmeas_eq : ∑ ω : Fin (N n) →
-        Bool with ¬(thresh n ≤ (univ.filter fun j => ω j = true).card),
-          ∏ j : Fin (N n), (if ω j then p else 1 - p) =
-          ((Cslib.Probability.PMF.pi fun _ : Fin (N n) => bp).toOuterMeasure
-            {ω | ¬(thresh n ≤ (univ.filter fun j => ω j = true).card)}).toReal := by
-        rw [PMF.toOuterMeasure_apply_fintype,
-          ENNReal.toReal_sum fun _ _ => by
-            simp only [Set.indicator]; split_ifs
-            · exact PMF.apply_ne_top _ _
-            · exact ENNReal.zero_ne_top]
-        rw [Finset.sum_filter]
-        refine Finset.sum_congr rfl fun ω _ => ?_
-        simp only [Set.indicator, Set.mem_ofPred_eq]
-        split_ifs with hω
-        · simp
-        · rw [Cslib.Probability.PMF.pi_apply, ENNReal.toReal_prod]
-          refine Finset.prod_congr rfl fun j _ => (bernPMF_toReal p hp0 hp1 (ω j)).symm
-      rw [hmeas_eq]
-      have hne_top : (Cslib.Probability.PMF.pi fun _ : Fin (N n) => bp).toOuterMeasure S ≠ ⊤ := by
-        rw [PMF.toOuterMeasure_apply_fintype]
-        exact ENNReal.sum_ne_top.mpr fun _ _ => by
-          simp only [Set.indicator]; split_ifs
-          · exact PMF.apply_ne_top _ _
-          · exact ENNReal.zero_ne_top
-      have hmono := ENNReal.toReal_mono hne_top
-        ((Cslib.Probability.PMF.pi fun _ : Fin (N n) => bp).toOuterMeasure.mono hsub)
-      exact hmono.trans (hch.trans hexp)
+      rw [bernPMF_pi_filter_eq (N n) p hp0 hp1
+        (fun ω => ¬(thresh n ≤ (univ.filter fun j => ω j = true).card))]
+      exact (ENNReal.toReal_mono (pmf_pi_toOuterMeasure_ne_top bp S)
+        ((Cslib.Probability.PMF.pi fun _ : Fin (N n) => bp).toOuterMeasure.mono hsub)).trans
+        (hch.trans hexp)
     have htotal : (∑ ω : Fin (N n) → Bool, ∏ j : Fin (N n), if ω j then p else 1 - p) = 1 := by
       have h := (Fintype.prod_sum (fun (_ : Fin (N n)) (b : Bool) => if b then p else 1 - p)).symm
       simpa using h
@@ -1395,52 +1431,25 @@ theorem PromisePQPWithOracle_subset_PromiseBQPSPACEWithOracle (U : QuantumOracle
       have hle_p : (N n : ℝ) * p ≤ (N n : ℝ) * (1 / 2) :=
         mul_le_mul_of_nonneg_left hpno (Nat.cast_nonneg _)
       linarith
-    have hexp : Real.exp (-2 * ((2 : ℝ) ^ (qn n + 3)) ^ 2 / (N n : ℝ)) ≤ 1 / 3 := by
-      have hval : -2 * ((2 : ℝ) ^ (qn n + 3)) ^ 2 / (N n : ℝ) = -8 := by
-        have hN_eq : (N n : ℝ) = (2 : ℝ) ^ (2 * qn n + 4) := by simp [N, pqpN, qn]
-        have hpos : (0 : ℝ) < (2 : ℝ) ^ (2 * qn n + 4) := by positivity
-        rw [hN_eq, ← pow_mul]
-        have h1 : (2 : ℝ) ^ ((qn n + 3) * 2) = 4 * (2 : ℝ) ^ (2 * qn n + 4) := by
-          rw [show (qn n + 3) * 2 = (2 * qn n + 4) + 2 by omega, pow_add]; ring
-        rw [h1]; field_simp [hpos.ne']; ring
-      rw [hval]; exact exp_neg_eight_le_one_third
+    have hexp : Real.exp (-2 * ((2 : ℝ) ^ (qn n + 3)) ^ 2 / (N n : ℝ)) ≤ 1 / 3 :=
+      pqp_chernoff_exp_bound (qn n)
     let S := {ω : Fin (N n) →
       Bool | (N n : ℝ) * p + (2 : ℝ) ^ (qn n + 3) ≤ ∑ i : Fin (N n), X i (ω i)}
     have hsub : {ω : Fin (N n) → Bool | thresh n ≤ (univ.filter fun j => ω j = true).card} ⊆ S := by
       intro ω hω
       simp only [Set.mem_ofPred_eq] at hω
-      have hsum_eq : ∑ i : Fin (N n), X i (ω i) = ((univ.filter fun j => ω j = true).card : ℝ) := by
+      have hsum_eq :
+          ∑ i : Fin (N n), X i (ω i) = ((univ.filter fun j => ω j = true).card : ℝ) := by
         simp [X, Finset.sum_boole]
       simp only [S, Set.mem_ofPred_eq, hsum_eq]
       have hge : (thresh n : ℝ) ≤ ((univ.filter fun j => ω j = true).card : ℝ) := by
         exact_mod_cast hω
       linarith
-    have hmeas_eq : ∑ ω : Fin (N n) → Bool with thresh n ≤ (univ.filter fun j => ω j = true).card,
-        ∏ j : Fin (N n), (if ω j then p else 1 - p) =
-        ((Cslib.Probability.PMF.pi fun _ : Fin (N n) => bp).toOuterMeasure
-          {ω | thresh n ≤ (univ.filter fun j => ω j = true).card}).toReal := by
-      rw [PMF.toOuterMeasure_apply_fintype,
-        ENNReal.toReal_sum fun _ _ => by
-          simp only [Set.indicator]; split_ifs
-          · exact PMF.apply_ne_top _ _
-          · exact ENNReal.zero_ne_top]
-      rw [Finset.sum_filter]
-      refine Finset.sum_congr rfl fun ω _ => ?_
-      simp only [Set.indicator, Set.mem_ofPred_eq]
-      split_ifs with hω
-      · rw [Cslib.Probability.PMF.pi_apply, ENNReal.toReal_prod]
-        refine Finset.prod_congr rfl fun j _ => (bernPMF_toReal p hp0 hp1 (ω j)).symm
-      · simp
-    rw [hmeas_eq]
-    have hne_top : (Cslib.Probability.PMF.pi fun _ : Fin (N n) => bp).toOuterMeasure S ≠ ⊤ := by
-      rw [PMF.toOuterMeasure_apply_fintype]
-      exact ENNReal.sum_ne_top.mpr fun _ _ => by
-        simp only [Set.indicator]; split_ifs
-        · exact PMF.apply_ne_top _ _
-        · exact ENNReal.zero_ne_top
-    have hmono := ENNReal.toReal_mono hne_top
-      ((Cslib.Probability.PMF.pi fun _ : Fin (N n) => bp).toOuterMeasure.mono hsub)
-    exact hmono.trans (hch.trans hexp)
+    rw [bernPMF_pi_filter_eq (N n) p hp0 hp1
+      (fun ω => thresh n ≤ (univ.filter fun j => ω j = true).card)]
+    exact (ENNReal.toReal_mono (pmf_pi_toOuterMeasure_ne_top bp S)
+      ((Cslib.Probability.PMF.pi fun _ : Fin (N n) => bp).toOuterMeasure.mono hsub)).trans
+      (hch.trans hexp)
 
 end Lemma42
 

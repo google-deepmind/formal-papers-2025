@@ -1,5 +1,7 @@
 # Mean Exit Time from a Ball for a Symmetric Stable Process (`arXiv:2503.12272v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Michał Ryznar, *"On the mean exit time from a ball for a symmetric stable process"* (`arXiv:2503.12272v1`).
 
 ## Source & Attribution

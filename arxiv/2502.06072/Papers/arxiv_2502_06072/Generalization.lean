@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiangcheng Zhang, Yige Hong, Weina Wang,
    "Projection-based Lyapunov method for fully heterogeneous weakly-coupled MDPs",
-   arXiv:2502.06072 (v1), https://arxiv.org/abs/2502.06072v1. Original paper copyright (c) 2026
+   arXiv:2502.06072 (v6), https://arxiv.org/abs/2502.06072v6. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ import TauCeti.Probability.Kernel.IonescuTulcea.Traj
 /-!
 # Generalization to Unbounded-Mixing Arm Fractions (Remark 1)
 
-This module formalizes Remark 1 of Section 4 of `arXiv:2502.06072v1`: when a fraction
+This module formalizes Remark 1 of Section 4 of `arXiv:2502.06072v6`: when a fraction
 $g(N) = (N - |G|) / N$ of arms have unbounded mixing times while the remaining arms $i \in G$
 satisfy Assumption 1 with mixing-time bound $\tau$ (possibly scaling with $N$), reassigning the
 unbounded-mixing arms to the ignored tail (playing `zeroAction`) and applying Theorem 1 to the
@@ -44,7 +44,7 @@ $\tau(N) = o(N^{1/8})$ (equivalently $\tau(N)^4 / \sqrt{N} \to 0$).
 
 ## Source correspondence
 
-Corresponds to Section 4 (Remark 1, `main.tex` lines 497–499) of `arXiv:2502.06072v1`.
+Corresponds to Section 4 (Remark 1, `main.tex` lines 497–499) of `arXiv:2502.06072v6`.
 
 ## Formalization Notes
 

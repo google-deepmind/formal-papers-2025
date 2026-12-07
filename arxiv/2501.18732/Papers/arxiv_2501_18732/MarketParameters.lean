@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Dongwei Zhao, Stefanos Delikaraoglou, Vladimir Dvorkin, Alberto J. Lamadrid L., and Audun
    Botterud, "Optimizing Bidding Curves for Renewable Energy in Two-Settlement Electricity
-   Markets", arXiv:2501.18732 (v1), https://arxiv.org/abs/2501.18732, DOI:
+   Markets", arXiv:2501.18732 (v2), https://arxiv.org/abs/2501.18732, DOI:
    10.1109/PMAPS70385.2026.11762301. Original paper copyright (c) 2026 the authors, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,12 +15,12 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Basic.Real.Basic
 
 /-!
-# Electricity Market Parameters and VRE Bidding Curves (`arXiv:2501.18732v1`, Section 2)
+# Electricity Market Parameters and VRE Bidding Curves (`arXiv:2501.18732v2`, Section 2)
 
 Formalizes the discrete-time state indexing, physical conventional and variable renewable energy
 (VRE) generation unit parameters, two-settlement electricity market data, and multi-segment VRE
 bidding curves from the Nomenclature and Section 2.1 of Zhao, Delikaraoglou, Dvorkin, Lamadrid L.,
-and Botterud (`arXiv:2501.18732v1`).
+and Botterud (`arXiv:2501.18732v2`).
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ and Botterud (`arXiv:2501.18732v1`).
 
 ## Source correspondence
 
-- `Main_text.tex` (`arXiv:2501.18732v1`):
+- `Main_text.tex` (`arXiv:2501.18732v2`):
   - Nomenclature and Section 2.1: `ConvGenUnit`, `VreUnit`,
     `TwoSettlementMarket`, `VreBidCurve`, `VreBidCurve.IsValid`.
 

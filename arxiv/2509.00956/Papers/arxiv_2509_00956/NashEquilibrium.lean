@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Riccardo Cescon, Andrea Martin, Giancarlo
    Ferrari-Trecate, "On the Global Optimality of Linear Policies for Sinkhorn Distributionally
-   Robust Linear Quadratic Control", arXiv:2509.00956 (v1), https://arxiv.org/abs/2509.00956.
+   Robust Linear Quadratic Control", arXiv:2509.00956 (v2), https://arxiv.org/abs/2509.00956.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.Probability.Distributions.Gaussian.Multivariate
 /-!
 # Minimax Duality, Nash Equilibrium, and Global Linear Policy Optimality
 
-This module establishes Section 4.3 (Theorem 1) of `arXiv:2509.00956v1`: convexity,
+This module establishes Section 4.3 (Theorem 1) of `arXiv:2509.00956v2`: convexity,
 compactness, and exact nonemptiness of the stacked exogenous Gelbrich covariance sets
 `covMatrixSetW` and `covMatrixSetV`; convexity, concavity, and continuity of `traceObjective`;
 noncompact--compact Sion minimax strong duality and saddle-point attainment on finite-dimensional
@@ -1420,7 +1420,7 @@ theorem exists_optimal_gaussian_adversary (plant : LtvPlant T d m p)
     sInf_le ⟨purifiedAffinePolicy plant Ustar 0, hpolStar, rfl⟩
   exact h1.trans (hsaddle pol hpol P hP)
 
-/-- **Theorem 1 (Section 4.3 of `arXiv:2509.00956v1`)** for all `0 ≤ ε`
+/-- **Theorem 1 (Section 4.3 of `arXiv:2509.00956v2`)** for all `0 ≤ ε`
 (including the unregularized 2-Wasserstein boundary `ε = 0`):
 1. The Gelbrich upper bound equals the Gaussian Sinkhorn lower bound
    (`upperBoundValueENNReal = lowerBoundValueENNReal`).

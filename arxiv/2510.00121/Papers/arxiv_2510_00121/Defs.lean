@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Curt Healey, "On a comprehensive review of
-   a proof of Löwner's theorem", arXiv:2510.00121, https://arxiv.org/abs/2510.00121v1. Original
+   a proof of Löwner's theorem", arXiv:2510.00121, https://arxiv.org/abs/2510.00121v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,7 +14,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Curt Healey,
 "On a comprehensive review of a proof of Löwner's theorem",
-arXiv:2510.00121 (v1), https://arxiv.org/abs/2510.00121v1.
+arXiv:2510.00121 (v2), https://arxiv.org/abs/2510.00121v2.
 Original paper copyright (c) 2025 Curt Healey, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -31,7 +31,7 @@ public import Mathlib.Analysis.Matrix.Order
 # Operator Monotonicity, Operator Convexity, and Divided-Difference Definitions
 
 Core definitions and algebraic APIs for Section 3 ("Operator Monotonicity And Divided Differences")
-of Curt Healey's review of Löwner's theorem (`arXiv:2510.00121v1`), providing:
+of Curt Healey's review of Löwner's theorem (`arXiv:2510.00121v2`), providing:
 
 * `OperatorMonotone.firstDividedDiff`, `OperatorMonotone.loewnerTransform`,
   `OperatorMonotone.firstDividedDiffMatrix`, `OperatorMonotone.secondDividedDiff`: first and second
@@ -64,7 +64,7 @@ of Curt Healey's review of Löwner's theorem (`arXiv:2510.00121v1`), providing:
 
 ## Source correspondence
 
-Read against Section 3 (`loewner_theorem_review.tex`, lines 364–635, `arXiv:2510.00121v1`):
+Read against Section 3 (`loewner_theorem_review.tex`, lines 364–635, `arXiv:2510.00121v2`):
 * `\eqref{divided-difference-function-definition}`,
   `\eqref{lowner-transformation-to-divided-difference}`: `OperatorMonotone.loewnerTransform`.
 * Finite-order definitions (lines 380–388): `OperatorMonotone.IsOperatorMonotoneOrderOn`,

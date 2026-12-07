@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shohei Satake, "On cyclotomic
-   nearly-doubly-regular tournaments", arXiv:2502.12090v1, https://arxiv.org/abs/2502.12090v1.
+   nearly-doubly-regular tournaments", arXiv:2502.12090v2, https://arxiv.org/abs/2502.12090v2.
    Original paper copyright (c) 2025 Shohei Satake, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Main Theorems, Savchenko's Conjecture under Hardy–Littlewood Conjecture F, and Remarks
 
 This module completes the formalization of Shohei Satake,
-*On cyclotomic nearly-doubly-regular tournaments* (`arXiv:2502.12090v1`):
+*On cyclotomic nearly-doubly-regular tournaments* (`arXiv:2502.12090v2`):
 
 1. **Theorem 1 (`\label{theorem-main1}`, `main.tex:71-75`, proof `main.tex:210-214`)**:
    For any finite field $\mathbb{F}_q$ of order $q \equiv 5 \pmod 8$ and primitive element

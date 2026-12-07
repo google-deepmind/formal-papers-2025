@@ -36,7 +36,7 @@ all interior PDE, interface, initial, far-field, and Stefan conditions.
 ## Source correspondence
 
 `BoNaSeTa-SubmittedToArXiv-8Feb25.tex` (`arXiv:2502.05545v1`), Section 2:
-- Eqs. (2.14)–(2.28): `stefan1_iff_xi2Of`, `stefan2_iff_Qfun`, `verify_base_similarity`,
+- Eqs. (2.16)–(2.33): `stefan1_iff_xi2Of`, `stefan2_iff_Qfun`, `verify_base_similarity`,
   `similarity_params_from_base`.
 -/
 
@@ -143,7 +143,7 @@ theorem phase1_coeffs_of_BC {p : StefanParams} (hp : IsThreePhaseParams p)
   field_simp [her]
   ring
 
-/-- Equivalence of the outer Stefan condition (Eq. (2.8)) with $z_0 < \xi_1$ and
+/-- Equivalence of the outer Stefan condition (Eq. (2.9)) with $z_0 < \xi_1$ and
 $\xi_2 = \xi_2(\xi_1)$. -/
 theorem stefan1_iff_xi2Of {p : StefanParams} (hp : IsThreePhaseParams p)
     {ξ₂ ξ₁ : ℝ} (hξ₂ : 0 < ξ₂) (hord : ξ₂ < ξ₁) :
@@ -275,7 +275,7 @@ theorem stefan1_iff_xi2Of {p : StefanParams} (hp : IsThreePhaseParams p)
     set M := (p.ste2 / Real.sqrt Real.pi) * (p.l2 / p.l1) *
       Real.sqrt ((p.k2 * p.c1) / (p.k1 * p.c2)) * Real.exp (-ξ₁ ^ 2 * (p.alpha1 / p.alpha2))
     have hD_eq : D = erf (ξ₁ * Real.sqrt (p.alpha1 / p.alpha2)) -
-        erf (ξ₂ * Real.sqrt (p.alpha1 / p.alpha2)) := rfl
+        erf (ξ₂ * Real.sqrt (p.alpha1 / p.alpha2)) := by rfl
     rw [hD_eq]
     constructor
     · intro h
@@ -355,7 +355,7 @@ theorem inv_erf_diff_eq_Qfun {p : StefanParams} (hp : IsThreePhaseParams p)
     (Real.sqrt_pos.mpr (div_pos (mul_pos hp.k2_pos hp.c1_pos) (mul_pos hp.k1_pos hp.c2_pos))).ne'
   field_simp [hl1, hl2, hphi, hex, hs2, hpi, hrt]
 
-/-- Equivalence of the inner Stefan condition (Eq. (2.7)) with the $Q(\xi_1)$ balance equation. -/
+/-- Equivalence of the inner Stefan condition (Eq. (2.8)) with the $Q(\xi_1)$ balance equation. -/
 theorem stefan2_iff_Qfun {p : StefanParams} (hp : IsThreePhaseParams p)
     {B₃ ξ₁ : ℝ} (hz : z0 p < ξ₁) :
     let ξ₂ := xi2Of p ξ₁
@@ -629,13 +629,22 @@ theorem verify_base_similarity {p : StefanParams} (hp : IsThreePhaseParams p)
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro t ht
     have hrt : 0 < Real.sqrt (p.alpha1 * t) := Real.sqrt_pos.mpr (mul_pos hp.alpha1_pos ht)
-    exact ⟨mul_pos (mul_pos two_pos hξ₂) hrt,
-      by rw [freeBoundary_def, freeBoundary_def]; nlinarith⟩
+    rw [freeBoundary_def, freeBoundary_def]
+    exact ⟨mul_pos (mul_pos two_pos hξ₂) hrt, by nlinarith⟩
   · simp [freeBoundary_def]
   · refine ⟨?_, ?_⟩
-    · exact (tendsto_freeBoundary_zero ξ₂ p.alpha1).congr fun _ ↦ rfl
-    · exact (tendsto_freeBoundary_zero ξ₁ p.alpha1).congr fun _ ↦ rfl
+    · exact (tendsto_freeBoundary_zero ξ₂ p.alpha1).congr fun s ↦
+        (freeBoundary_def p ξ₂ s).symm
+    · exact (tendsto_freeBoundary_zero ξ₁ p.alpha1).congr fun s ↦
+        (freeBoundary_def p ξ₁ s).symm
   · intro t ht x _
+    have hfun : (fun z ↦ phase3SimTemp p A₃ B₃ z t) =
+        fun z ↦ A₃ + B₃ * erf (z / (2 * Real.sqrt (p.alpha3 * t))) :=
+      funext fun z ↦ phase3SimTemp_def p A₃ B₃ z t
+    have hfun' : (fun s ↦ phase3SimTemp p A₃ B₃ x s) =
+        fun s ↦ A₃ + B₃ * erf (x / (2 * Real.sqrt (p.alpha3 * s))) :=
+      funext fun s ↦ phase3SimTemp_def p A₃ B₃ x s
+    rw [hfun, hfun']
     exact ⟨contDiff_erf_similarity p.alpha3 t A₃ B₃ |>.contDiffAt,
       heatEq_erf_similarity hp.alpha3_pos ht x⟩
   · intro t ht x _
@@ -716,10 +725,14 @@ theorem verify_base_similarity {p : StefanParams} (hp : IsThreePhaseParams p)
           Real.exp (-((freeBoundary p ξ₂ t) ^ 2 / (4 * p.alpha2 * t))))
         (freeBoundary p ξ₂ t) := by
       rw [hfun2]; exact hasDerivAt_erf_similarity hp.alpha2_pos ht (freeBoundary p ξ₂ t)
+    have hfun3 : (fun z ↦ phase3SimTemp p A₃ B₃ z t) =
+        fun z ↦ A₃ + B₃ * erf (z / (2 * Real.sqrt (p.alpha3 * t))) :=
+      funext fun z ↦ phase3SimTemp_def p A₃ B₃ z t
     have hd3 : HasDerivAt (fun z ↦ phase3SimTemp p A₃ B₃ z t)
         (B₃ / Real.sqrt (Real.pi * p.alpha3 * t) *
           Real.exp (-((freeBoundary p ξ₂ t) ^ 2 / (4 * p.alpha3 * t))))
-        (freeBoundary p ξ₂ t) := hasDerivAt_erf_similarity hp.alpha3_pos ht (freeBoundary p ξ₂ t)
+        (freeBoundary p ξ₂ t) := by
+      rw [hfun3]; exact hasDerivAt_erf_similarity hp.alpha3_pos ht (freeBoundary p ξ₂ t)
     have hdy := hasDerivAt_freeBoundary hp ξ₂ ht
     refine ⟨_, _, _, hd2.hasDerivWithinAt, hd3.hasDerivWithinAt, hdy, ?_⟩
     have hsq2 : -((freeBoundary p ξ₂ t) ^ 2 / (4 * p.alpha2 * t)) =

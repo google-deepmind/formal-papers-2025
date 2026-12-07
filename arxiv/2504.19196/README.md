@@ -1,12 +1,14 @@
 # On a Generalisation of a Function of Ron Graham's
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-The notes below record two minor statement discrepancies in the compiled text of Sarosh Adenwalla, *On a Generalisation of a Function of Ron Graham's* (`arXiv:2504.19196v1`), together with their Lean 4 counterexamples and repaired characterizations.
+The notes below record two minor statement discrepancies in the compiled text of Sarosh Adenwalla, *On a Generalisation of a Function of Ron Graham's* (`arXiv:2504.19196v2`), together with their Lean 4 counterexamples and repaired characterizations.
 
 ### 1. Section 4, Theorem 4.13 (`main.tex`, lines 346–353)
 
-- **Printed statement (`arXiv:2504.19196v1`, Section 4, line 347)**:
+- **Printed statement (`arXiv:2504.19196v2`, Section 4, line 347)**:
   > For all $m \ge 2$ and all primes $p$, we have $g_{2m}(p) = 2p$ if and only if $n$ is prime, $n = 0$ or $(2m, n) = (6, 6)$.
 
 - **Note**:
@@ -20,7 +22,7 @@ The notes below record two minor statement discrepancies in the compiled text of
 
 ### 2. Section 6, Inline $(m / 2)$-th-Power Length Remark (`main.tex`, line 585)
 
-- **Printed statement (`arXiv:2504.19196v1`, Section 6, line 585)**:
+- **Printed statement (`arXiv:2504.19196v2`, Section 6, line 585)**:
   > For instance, it is clear that for even $m \ge 4$ and $x \in \mathbb{N}$, we have $T_m(x^{\frac{m}{2}}) = 2$.
 
 - **Note**:
@@ -37,18 +39,18 @@ The notes below record two minor statement discrepancies in the compiled text of
 - **Title**: *On a Generalisation of a Function of Ron Graham's*
 - **Author(s)**: Sarosh Adenwalla
 - **Copyright**: Copyright © 2025 Sarosh Adenwalla (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.19196 (`arXiv:2504.19196v1`); arXiv math.NT (2025)
+- **Source**: https://arxiv.org/abs/2504.19196 (`arXiv:2504.19196v2`); arXiv math.NT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This directory contains a complete Lean 4 formalization of Sarosh Adenwalla, *On a Generalisation of a Function of Ron Graham's* (`arXiv:2504.19196v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero custom axioms. All paper-specific definitions, lemmas, propositions, theorems, corollaries, and open conjecture predicates live in `namespace Papers.arxiv_2504_19196` and are re-exported by `Papers/arxiv_2504_19196.lean`.
+This directory contains a complete Lean 4 formalization of Sarosh Adenwalla, *On a Generalisation of a Function of Ron Graham's* (`arXiv:2504.19196v2`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero custom axioms. All paper-specific definitions, lemmas, propositions, theorems, corollaries, and open conjecture predicates live in `namespace Papers.arxiv_2504_19196` and are re-exported by `Papers/arxiv_2504_19196.lean`.
 
 Ron Graham introduced the function $g(n) = g_2(n)$ mapping each $n \in \mathbb{N}$ to the least integer $s \ge n$ such that some subset of $[n, s]$ containing $n$ has square product. Following Kagey and Rajesh (`arXiv:2410.04728`), Adenwalla studies the $m$-th power generalization $g_m(n)$ for every integer $m \ge 2$: an *$m$-product sequence* is a non-empty non-decreasing sequence $a_1 \le a_2 \le \dots \le a_t$ in $\mathbb{N}$ whose product is an $m$-th power and in which each integer occurs at most $m - 1$ times, and $g_m(n)$ is the smallest ending term $a_t$ of an $m$-product sequence with $a_1 = n$.
 
-Every proved result and appendix evaluation in `arXiv:2504.19196v1` (Sections 1–7) is proved unconditionally under standard Lean axioms. Open conjectures stated in the paper (Conjectures 4.12, 5.6, 5.11, 5.14, and 6.10) are formalized as `Prop` definitions, and statements in Section 5 that the source paper derives conditionally from open problems (the implication from Conjecture 5.6 following Corollary 5.9, the prime-power non-injectivity consequence of Conjecture 5.11, and the infinite collision family in Proposition 5.12 assuming infinitely many primes of the form $a^2 + 1$ or Bunyakovsky's conjecture `Polynomial.BunyakovskyConjecture`) carry those hypotheses explicitly. Two minor statement discrepancies in the compiled text (the `(p, n)` variable mixup in Theorem 4.13 and the omitted non-square condition on $x$ in the Section 6 remark $T_m(x^{m / 2}) = 2$) are documented with Lean counterexamples and repaired characterizations in `## Formalization Notes`.
+Every proved result and appendix evaluation in `arXiv:2504.19196v2` (Sections 1–7) is proved unconditionally under standard Lean axioms. Open conjectures stated in the paper (Conjectures 4.12, 5.6, 5.11, 5.14, and 6.10) are formalized as `Prop` definitions, and statements in Section 5 that the source paper derives conditionally from open problems (the implication from Conjecture 5.6 following Corollary 5.9, the prime-power non-injectivity consequence of Conjecture 5.11, and the infinite collision family in Proposition 5.12 assuming infinitely many primes of the form $a^2 + 1$ or Bunyakovsky's conjecture `Polynomial.BunyakovskyConjecture`) carry those hypotheses explicitly. Two minor statement discrepancies in the compiled text (the `(p, n)` variable mixup in Theorem 4.13 and the omitted non-square condition on $x$ in the Section 6 remark $T_m(x^{m / 2}) = 2$) are documented with Lean counterexamples and repaired characterizations in `## Formalization Notes`.
 
 ## Module Mapping
 

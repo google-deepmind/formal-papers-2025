@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhizuo Chen, Theodore T. Allen,
    "Non-stationary and Varying-discounting Markov Decision Processes for Reinforcement
-   Learning", arXiv:2511.17598 (v1), https://arxiv.org/abs/2511.17598. Original paper copyright
+   Learning", arXiv:2511.17598 (v2), https://arxiv.org/abs/2511.17598. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the generalized Q-learning aggregator framework from Section 3.3 of
 Zhizuo Chen and Theodore T. Allen, *Non-stationary and Varying-discounting Markov Decision
-Processes for Reinforcement Learning* (`arXiv:2511.17598v1`), in Lean with standard Lean axioms.
+Processes for Reinforcement Learning* (`arXiv:2511.17598v2`), in Lean with standard Lean axioms.
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ Processes for Reinforcement Learning* (`arXiv:2511.17598v1`), in Lean with stand
 
 ## Source correspondence
 
-Compiled LaTeX labels from `NVMDP.tex` (`arXiv:2511.17598v1`):
+Compiled LaTeX labels from `NVMDP.tex` (`arXiv:2511.17598v2`):
 
 - `tensor-geq-def-nvmdp` (Section 3.3): `QTensor`.
 - `asm:geq-f-maxq-cond` (Assumption 3.1): `IsMaxQPreserving`.

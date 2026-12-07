@@ -1193,6 +1193,55 @@ theorem operational_soundness [DecidableEq V] {A : FinLinAut V} (hNorm : A.IsNor
     opMarkovChain_compl_eventuallyError_eq hNorm hPGA hP,
     div_eq_mul_inv, mul_comm]
 
+/-- Necessity of `A.IsNormalized` in `operational_soundness`: without normalization, `evalProg`
+leaves initial weights untouched, so a 1-state unnormalized PGA with `I₀ = X`, `M = 0`, `F₀ = 1`
+satisfies `A.IsPGA`, `P.HasNoIID`, and `0 < (evalProg P A).mass`, yet disagrees at `0`. -/
+theorem operational_soundness_requires_isNormalized :
+    ∃ (A : FinLinAut Unit) (P : ReDiP Unit),
+      A.IsPGA ∧ P.HasNoIID ∧ 0 < (evalProg P A).mass ∧
+      MvPowerSeries.coeff 0 (evalProg P A).normalizePGA.behavior ≠ condTermProb A P 0 := by
+  let A : FinLinAut Unit :=
+    ⟨1, Nat.one_pos, fun _ _ => LinEntry.zero, fun _ => LinEntry.ofVar 1 (),
+      fun _ => LinEntry.eps 1⟩
+  let P : ReDiP Unit := .assignZero ()
+  have hbeh : A.behavior = MvPowerSeries.X () := by
+    rw [FinLinAut.behavior_eq_toWeightedAutomaton, WeightedAutomaton.behavior_eq_sum,
+      Fin.sum_univ_one, Fin.sum_univ_one]
+    have hM : A.toWeightedAutomaton.trans = 0 := by
+      ext q r; rw [FinLinAut.toWeightedAutomaton_trans]; simp [A]
+    have hstar : matStar A.toWeightedAutomaton.trans 0 0 = 1 := by
+      rw [matStar_eq_one_add_mul, hM]; simp
+    simp [hstar, A]
+  have heval : evalProg P A = A := rfl
+  have hmass : A.mass = 1 := by
+    simpa [FinLinAut.mass_eq_seriesMass, hbeh, diracPGA_behavior] using diracPGA_mass 1 ()
+  have hPGA : A.IsPGA := by rw [FinLinAut.isPGA_iff, hmass]
+  have hpos : 0 < (evalProg P A).mass := by rw [heval, hmass]; exact zero_lt_one
+  have hterm : opMarkovChain A P (eventuallyTerm 0) = 1 := by
+    rw [eventuallyTerm, opMarkovChain_eventually_eq_stepBound hPGA P (.term 0) id, hbeh,
+      tsum_eq_single (Finsupp.single () 1)]
+    · simp [P, finalPMF]
+    · intro σ hσ; simp [MvPowerSeries.coeff_X, hσ]
+  have herr : opMarkovChain A P eventuallyError = 0 := by
+    rw [eventuallyError, opMarkovChain_eventually_eq_stepBound hPGA P .error id]; simp [P, finalPMF]
+  have hcompl : opMarkovChain A P eventuallyErrorᶜ = 1 := by
+    have hmeas : MeasurableSet (eventuallyError (V := Unit)) := by
+      rw [show (eventuallyError (V := Unit)) =
+        ⋃ k : ℕ, (fun ω : ℕ → OpState Unit => ω k) ⁻¹' {OpState.error} by
+          ext ω; simp [eventuallyError]]
+      exact MeasurableSet.iUnion fun k =>
+        measurable_pi_apply k (measurableSet_singleton (OpState.error : OpState Unit))
+    have htot : opMarkovChain A P Set.univ = 1 := by
+      have h1 := congrArg (· Set.univ)
+        (TauCeti.Probability.markovChainLaw_map_eval_zero (initMeasure A P) opKernel)
+      rw [Measure.map_apply (measurable_pi_apply 0) MeasurableSet.univ, Set.preimage_univ] at h1
+      exact h1.trans (initMeasure_univ A P ▸ hmass)
+    simpa [herr, htot] using measure_add_measure_compl hmeas (μ := opMarkovChain A P)
+  refine ⟨A, P, hPGA, trivial, hpos, ?_⟩
+  rw [FinLinAut.normalizePGA_behavior hpos, MvPowerSeries.coeff_C_mul, heval, hbeh, hmass,
+    condTermProb, opMarkovChain_eventuallyTerm_inter_compl_error hPGA P 0, hterm, hcompl]
+  simp
+
 end OpSemCore
 
 /-! ### Example 4 (`ex:mc-semantics`, `main.tex:1151-1175`) & Non-Vacuity Witnesses -/
@@ -1353,53 +1402,37 @@ theorem ex4_identities :
     condTermProb ex4Prior ex4Prog 0 = (2 : ℝ≥0∞) / 3 ∧
     condTermProb ex4Prior ex4Prog (Finsupp.single 1 2) = (1 : ℝ≥0∞) / 3 := by
   have hpos : 0 < (evalProg ex4Prog ex4Prior).mass := by
-    rw [ex4Prog_mass]
-    exact ENNReal.div_pos (by simp) (by simp)
+    rw [ex4Prog_mass]; exact ENNReal.div_pos (by simp) (by simp)
+  have h34 : (3 : ℝ≥0∞) / 4 = (((3 : ℝ≥0) / 4 : ℝ≥0) : ℝ≥0∞) := by
+    rw [ENNReal.coe_div (by norm_num), ENNReal.coe_ofNat, ENNReal.coe_ofNat]
+  have h4inv : (4⁻¹ : ℝ≥0∞) = (((4 : ℝ≥0)⁻¹ : ℝ≥0) : ℝ≥0∞) := by
+    rw [ENNReal.coe_inv (by norm_num), ENNReal.coe_ofNat]
+  have hne : Finsupp.single (1 : Fin 2) 2 ≠ 0 := Finsupp.single_ne_zero.mpr (by norm_num)
   have h1 : opMarkovChain ex4Prior ex4Prog (eventuallyTerm 0) = (2⁻¹ : ℝ≥0∞) := by
     rw [opMarkovChain_eventuallyTerm_eq ex4Prior_isNormalized ex4Prior_isPGA ex4Prog_hasNoIID,
-      ex4Prog_coeff]
-    simp
+      ex4Prog_coeff]; simp
   have h2 : opMarkovChain ex4Prior ex4Prog (eventuallyTerm (Finsupp.single 1 2)) =
       (4⁻¹ : ℝ≥0∞) := by
     rw [opMarkovChain_eventuallyTerm_eq ex4Prior_isNormalized ex4Prior_isPGA ex4Prog_hasNoIID,
-      ex4Prog_coeff]
-    have hne : Finsupp.single (1 : Fin 2) 2 ≠ 0 := fun h => by
-      have := DFunLike.congr_fun h 1; simp at this
-    simp [hne]
+      ex4Prog_coeff]; simp [hne]
   have h3 : opMarkovChain ex4Prior ex4Prog eventuallyError = (4⁻¹ : ℝ≥0∞) := by
     rw [opMarkovChain_eventuallyError_eq ex4Prior_isNormalized ex4Prior_isPGA ex4Prog_hasNoIID,
-      ex4Prior_mass, ex4Prog_mass]
-    rw [← ENNReal.coe_one,
-      show (3 : ℝ≥0∞) / 4 = (((3 : ℝ≥0) / 4 : ℝ≥0) : ℝ≥0∞) by
-        rw [ENNReal.coe_div (by norm_num), ENNReal.coe_ofNat, ENNReal.coe_ofNat],
-      show (4⁻¹ : ℝ≥0∞) = (((4 : ℝ≥0)⁻¹ : ℝ≥0) : ℝ≥0∞) by
-        rw [ENNReal.coe_inv (by norm_num), ENNReal.coe_ofNat],
-      ← ENNReal.coe_sub]
+      ex4Prior_mass, ex4Prog_mass, ← ENNReal.coe_one, h34, h4inv, ← ENNReal.coe_sub]
     congr 1; ext
-    rw [NNReal.coe_sub (by rw [← NNReal.coe_le_coe]; push_cast; norm_num)]
-    push_cast; norm_num
+    rw [NNReal.coe_sub (by rw [← NNReal.coe_le_coe]; push_cast; norm_num)]; push_cast; norm_num
   have h4 : condTermProb ex4Prior ex4Prog 0 = (2 : ℝ≥0∞) / 3 := by
     rw [← operational_soundness ex4Prior_isNormalized ex4Prior_isPGA ex4Prog_hasNoIID hpos 0,
       FinLinAut.normalizePGA_behavior hpos, MvPowerSeries.coeff_C_mul, ex4Prog_mass, ex4Prog_coeff]
     simp only [ite_true]
-    rw [show (3 : ℝ≥0∞) / 4 = (((3 : ℝ≥0) / 4 : ℝ≥0) : ℝ≥0∞) by
-        rw [ENNReal.coe_div (by norm_num), ENNReal.coe_ofNat, ENNReal.coe_ofNat],
-      ← coe_half_ennreal',
-      show (2 : ℝ≥0∞) / 3 = (((2 : ℝ≥0) / 3 : ℝ≥0) : ℝ≥0∞) by
+    rw [h34, ← coe_half_ennreal', show (2 : ℝ≥0∞) / 3 = (((2 : ℝ≥0) / 3 : ℝ≥0) : ℝ≥0∞) by
         rw [ENNReal.coe_div (by norm_num), ENNReal.coe_ofNat, ENNReal.coe_ofNat],
       ← ENNReal.coe_inv (by norm_num), ← ENNReal.coe_mul]
     congr 1; ext; push_cast; norm_num
   have h5 : condTermProb ex4Prior ex4Prog (Finsupp.single 1 2) = (1 : ℝ≥0∞) / 3 := by
     rw [← operational_soundness ex4Prior_isNormalized ex4Prior_isPGA ex4Prog_hasNoIID hpos,
       FinLinAut.normalizePGA_behavior hpos, MvPowerSeries.coeff_C_mul, ex4Prog_mass, ex4Prog_coeff]
-    have hne : Finsupp.single (1 : Fin 2) 2 ≠ 0 := fun h => by
-      have := DFunLike.congr_fun h 1; simp at this
     simp only [hne, ite_false, ite_true]
-    rw [show (3 : ℝ≥0∞) / 4 = (((3 : ℝ≥0) / 4 : ℝ≥0) : ℝ≥0∞) by
-        rw [ENNReal.coe_div (by norm_num), ENNReal.coe_ofNat, ENNReal.coe_ofNat],
-      show (4⁻¹ : ℝ≥0∞) = (((4 : ℝ≥0)⁻¹ : ℝ≥0) : ℝ≥0∞) by
-        rw [ENNReal.coe_inv (by norm_num), ENNReal.coe_ofNat],
-      show (1 : ℝ≥0∞) / 3 = (((1 : ℝ≥0) / 3 : ℝ≥0) : ℝ≥0∞) by
+    rw [h34, h4inv, show (1 : ℝ≥0∞) / 3 = (((1 : ℝ≥0) / 3 : ℝ≥0) : ℝ≥0∞) by
         rw [ENNReal.coe_div (by norm_num), ENNReal.coe_one, ENNReal.coe_ofNat],
       ← ENNReal.coe_inv (by norm_num), ← ENNReal.coe_mul]
     congr 1; ext; push_cast; norm_num
@@ -1422,65 +1455,42 @@ theorem geomHalfRat_mass_witness :
   have hmass : (R.toFinLinAut hvalid.numStates_pos).mass = 1 := by
     let A := R.toFinLinAut hvalid.numStates_pos
     let z : Fin A.numStates := ⟨0, hvalid.numStates_pos⟩
-    have huniv : (Finset.univ : Finset (Fin A.numStates)) = {z} := by
-      ext q
-      simp only [Finset.mem_univ, Finset.mem_singleton, true_iff, Fin.ext_iff, z]
-      have hlt : q.1 < 1 := q.2
-      omega
-    have hsum1 : ∀ f : Fin A.numStates → ℝ≥0∞, (∑ q : Fin A.numStates, f q) = f z := fun f => by
-      rw [huniv, Finset.sum_singleton]
-    change A.mass = 1
-    rw [FinLinAut.mass_behavior_eq_stripVars, WeightedAutomaton.behavior_eq_sum]
-    rw [hsum1]
-    simp_rw [hsum1]
+    have hsum1 (f : Fin A.numStates → ℝ≥0∞) : (∑ q : Fin A.numStates, f q) = f z :=
+      Fin.sum_univ_one f
     have hI : A.stripVars.init z = (1 : ℝ≥0∞) := by
       rw [RatLinAut.toFinLinAut_stripVars_init]
-      change (Real.toNNReal ((1 : ℚ) : ℝ) : ℝ≥0∞) = 1
-      simp
+      change (Real.toNNReal ((1 : ℚ) : ℝ) : ℝ≥0∞) = 1; simp
     have hF : A.stripVars.final z = (2⁻¹ : ℝ≥0∞) := by
       rw [RatLinAut.toFinLinAut_stripVars_final]
       change (Real.toNNReal ((1 / 2 : ℚ) : ℝ) : ℝ≥0∞) = 2⁻¹
-      rw [← coe_half_ennreal']
-      congr 1; ext; push_cast; norm_num
+      rw [← coe_half_ennreal']; congr 1; ext; push_cast; norm_num
     have hM : A.stripVars.trans z z = (2⁻¹ : ℝ≥0∞) := by
       rw [RatLinAut.toFinLinAut_stripVars_trans]
-      change (Real.toNNReal ((1 / 2 : ℚ) : ℝ) : ℝ≥0∞) = 2⁻¹
-      rw [← coe_half_ennreal']
-      congr 1; ext; push_cast; norm_num
+      exact (RatLinAut.toFinLinAut_stripVars_final R hvalid.numStates_pos z).symm.trans hF
     have hpow : ∀ n : ℕ, (A.stripVars.trans ^ n) z z = (2⁻¹ : ℝ≥0∞) ^ n := fun n => by
       induction n with
       | zero => simp
-      | succ n ih =>
-        rw [pow_succ, Matrix.mul_apply, hsum1, ih, hM, pow_succ]
-    rw [hI, hF, one_mul, matStar_apply, natInfSum_ennreal]
-    simp_rw [hpow]
-    rw [ENNReal.tsum_geometric]
+      | succ n ih => rw [pow_succ, Matrix.mul_apply, hsum1, ih, hM, pow_succ]
+    change A.mass = 1
+    rw [FinLinAut.mass_behavior_eq_stripVars, WeightedAutomaton.behavior_eq_sum, hsum1]
+    simp_rw [hsum1]; rw [hI, hF, one_mul, matStar_apply, natInfSum_ennreal]
+    simp_rw [hpow]; rw [ENNReal.tsum_geometric]
     have hsub : (1 : ℝ≥0∞) - 2⁻¹ = 2⁻¹ := by
       rw [← ENNReal.coe_one, ← coe_half_ennreal', ← ENNReal.coe_sub]
       congr 1; exact one_sub_half_nnreal'
     rw [hsub, inv_inv, ENNReal.mul_inv_cancel (by simp) (by simp)]
   have hcorr := computeMassRat_correct R hvalid
   have hopt : optionRatToENNReal (computeMassRat R) = 1 := hcorr.trans hmass
-  have hcomp : computeMassRat R = some 1 := by
-    cases hq : computeMassRat R with
-    | none =>
-      rw [hq] at hopt
-      exact absurd hopt (by simp)
-    | some q =>
-      rw [hq] at hopt
-      rw [optionRatToENNReal_some] at hopt
-      have hreal : (q : ℝ) = 1 := by
-        have hpos : (0 : ℝ) < (q : ℝ) := by
-          by_contra hle
-          push Not at hle
-          rw [ENNReal.ofReal_of_nonpos hle] at hopt
-          exact absurd hopt (by simp)
-        have ht := congrArg ENNReal.toReal hopt
-        rw [ENNReal.toReal_ofReal hpos.le, ENNReal.toReal_one] at ht
-        exact ht
-      congr 1
-      exact_mod_cast hreal
-  exact ⟨hvalid, hcomp, hcorr⟩
+  refine ⟨hvalid, ?_, hcorr⟩
+  cases hq : computeMassRat R with
+  | none => simp [hq] at hopt
+  | some q =>
+    rw [hq, optionRatToENNReal_some] at hopt
+    have hpos : (0 : ℝ) < (q : ℝ) := by
+      by_contra hle; rw [ENNReal.ofReal_of_nonpos (not_lt.mp hle)] at hopt; simp at hopt
+    have ht := congrArg ENNReal.toReal hopt
+    rw [ENNReal.toReal_ofReal hpos.le, ENNReal.toReal_one] at ht
+    congr 1; exact_mod_cast ht
 
 end OperationalExample
 

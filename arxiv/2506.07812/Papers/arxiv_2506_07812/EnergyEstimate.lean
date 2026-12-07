@@ -34,7 +34,7 @@ uniform potential and Maxwell–Boltzmann entropy estimates, derives exponential
 energy via a closed hypocoercive Lyapunov inequality, and instantiates it on an active damped
 constant-density profile.
 
-Formalization note for `\label{prop:1}` in `arXiv:2506.07812v2`: in the differential inequality for
+Formalization note for `\label{prop:1}` in `arXiv:2506.07812v1`: in the differential inequality for
 `ℰ(t) + λ 𝒞(t)`, the electric-energy coefficient is `λ / 2`, which is strictly smaller than
 `λ exp (-3 A)` whenever `A < (log 2) / 3`. Defining `Papers.arxiv_2506_07812.coldIonKappa` as
 `(λ / 2) * exp (-3 * A)` instead of `min ν (λ * exp (-3 * A))` gives
@@ -75,7 +75,7 @@ since `ρMin ≤ 1 ≤ ρMax` gives `Λ ≥ 2` and `λ ≤ ν / 2`
 
 ## Source correspondence
 
-* Section 3.1 of `arXiv:2506.07812v2`.
+* Section 3.1 of `arXiv:2506.07812v1`.
 -/
 
 public section

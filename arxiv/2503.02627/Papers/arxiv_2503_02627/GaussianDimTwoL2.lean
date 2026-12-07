@@ -25,10 +25,10 @@ import TauCeti.Analysis.Distribution.SchwartzSpace.Gaussian
 
 Formalizes Section 3.2.1 of Gabriel Mastrilli, *Asymptotic fluctuations
 of smooth linear statistics of independently perturbed lattices*, `arXiv:2503.02627v1`, using
-standard Lean axioms: the $L^2$ dimension-$2$ CLT (`\label{thm_tcl_var_bouded}`,
+standard Lean axioms: the $L^2$ dimension-$2$ CLT (Theorem 3.2,
 `thm_tcl_var_bouded`, with verified $2\pi^2$ variance factor), the counterexample to the paper's
 `1/2` factor (`not_thm_tcl_var_bouded_half_coeff`), and the bounded-variance converse
-(`\label{prop_var_bounded}`, `prop_var_bounded`).
+(Proposition 3.1, `prop_var_bounded`).
 -/
 
 public section
@@ -172,7 +172,7 @@ theorem thm_tcl_var_bouded (f : 𝓢(EuclideanSpace ℝ (Fin 2), ℝ))
         (by omega)).symm)
 
 /-- Counterexample showing that the paper's `1/2` variance factor in
-`\label{thm_tcl_var_bouded}` fails for $f(x) = \exp(-\|x\|^2)$ and i.i.d. perturbations
+Theorem 3.2 fails for $f(x) = \exp(-\|x\|^2)$ and i.i.d. perturbations
 $\xi_x = (G_x, 0)$ with $G_x \sim \mathcal{N}(0, 1)$, because the true limiting factor is
 $2\pi^2$ (`thm_tcl_var_bouded`). See `Papers/arxiv_2503_02627/README.md`
 (`## Formalization Notes`). -/

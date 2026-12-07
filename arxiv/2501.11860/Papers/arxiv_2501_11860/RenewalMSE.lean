@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Ali Zafari, Shirin Jalali,
-"Bayesian Despeckling of Structured Sources", arXiv:2501.11860 (v1),
+"Bayesian Despeckling of Structured Sources", arXiv:2501.11860 (v2),
 https://arxiv.org/abs/2501.11860. Original paper copyright (c) 2025 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -27,7 +27,7 @@ pathwise MSE decomposition over constant runs, stationary marginals and second m
 first-order Markov piecewise-constant source, the exact Fubini / Bernoulli coin-flip
 representation of the Genie-Aided ML MSE, a canonical coupled process witness under standard Lean
 axioms, and the support-constrained MSE upper bound in *Bayesian Despeckling of Structured
-Sources* (`arXiv:2501.11860v1`).
+Sources* (`arXiv:2501.11860v2`).
 
 ## Main declarations
 

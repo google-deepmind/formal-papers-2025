@@ -32,7 +32,7 @@ minimum-length line cuts of `ProperCone.nonnegOrthant (Fin n)`:
 
 ## Source correspondence
 
-* Section 3 (`cone.tex`, lines 434–456, `arXiv:2502.19381v1`):
+* Section 3 (`cone.tex`, lines 434–456, `arXiv:2502.19381v2`):
   two-coordinate wedge projection reduction for Proposition 8 (`\label{dfl}`).
 -/
 

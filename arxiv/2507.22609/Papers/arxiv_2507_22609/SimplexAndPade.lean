@@ -54,7 +54,7 @@ integrator on the probability simplex:
 
 ## Source correspondence
 
-- Paper: `arXiv:2507.22609v2` (Section 2, Section 3, and Section 4).
+- Paper: `arXiv:2507.22609v1` (Section 2, Section 3, and Section 4).
 - Probability simplex `\label{eq:simplex_def}`, faces `\label{eq:Faces_simplices}`, and corners
   `\label{eq:e_i-Def}`: `ODE.massSimplex (Fin N) 1`,
   `Papers.arxiv_2507_22609.simplexEquivStdSimplex`, `Papers.arxiv_2507_22609.faceSimplex`,

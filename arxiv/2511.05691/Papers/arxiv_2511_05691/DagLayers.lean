@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tamara Broderick, Ali Jadbabaie, Vanessa
    Lin, Manuel Quintero, Arnab Sarker, Sean R. Sinclair, "Network and Risk Analysis of Surety
-   Bonds", arXiv:2511.05691 (v1), https://arxiv.org/abs/2511.05691. Original paper copyright (c)
+   Bonds", arXiv:2511.05691 (v2), https://arxiv.org/abs/2511.05691. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Probability.Kernel.Composition.MeasureCompProd
 # Conditional Layer Kernels and Exact DAG Stationary Distribution
 
 This module formalizes Theorem 3 (`\label{thm:mix_dag}`) and its Chapman–Kolmogorov proof in
-Appendix C.2 (`\label{app:mixing_time}`, `\label{eq:pi_dag_def}`) of `arXiv:2511.05691v1`,
+Appendix C.2 (`\label{app:mixing_time}`, `\label{eq:pi_dag_def}`) of `arXiv:2511.05691v2`,
 establishing both the genuine `chainLaw` conditional-probability telescopic sum and the closed-form
 Bernoulli product formula `dagStationaryFormula` for `stateDist t` and `stationaryDist` on directed
 acyclic contractor networks for all `t ≥ d`.

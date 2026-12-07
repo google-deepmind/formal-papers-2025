@@ -51,7 +51,7 @@ shifts.
   `synthExample_nonvacuous`, `synthExample_adogt`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_21431
 
@@ -64,7 +64,7 @@ section SyntheticFamily
 variable {ι E : Type*}
 
 /-- Local quadratic minimax objective `⟪x, y⟫ + (μ / 2) ‖x - a i‖² - (μ / 2) ‖y - b i‖²`. -/
-noncomputable def synthObj [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+@[expose] noncomputable def synthObj [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (μ : ℝ) (a b : ι → E) (i : ι) (x y : E) : ℝ :=
   ⟪x, y⟫_ℝ + (μ / 2) * ‖x - a i‖ ^ 2 - (μ / 2) * ‖y - b i‖ ^ 2
 
@@ -81,7 +81,7 @@ theorem synthObj_def [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   rfl
 
 /-- Primal partial gradient `y + μ • (x - a i)` of `synthObj μ a b i`. -/
-def synthGradX [AddCommGroup E] [Module ℝ E] (μ : ℝ) (a : ι → E) (i : ι) (x y : E) : E :=
+@[expose] def synthGradX [AddCommGroup E] [Module ℝ E] (μ : ℝ) (a : ι → E) (i : ι) (x y : E) : E :=
   y + μ • (x - a i)
 
 /-- Definitional expansion of `synthGradX`. -/
@@ -96,7 +96,7 @@ theorem synthGradX_def [AddCommGroup E] [Module ℝ E] (μ : ℝ) (a : ι → E)
   rfl
 
 /-- Dual partial gradient `x - μ • (y - b i)` of `synthObj μ a b i`. -/
-def synthGradY [AddCommGroup E] [Module ℝ E] (μ : ℝ) (b : ι → E) (i : ι) (x y : E) : E :=
+@[expose] def synthGradY [AddCommGroup E] [Module ℝ E] (μ : ℝ) (b : ι → E) (i : ι) (x y : E) : E :=
   x - μ • (y - b i)
 
 /-- Definitional expansion of `synthGradY`. -/
@@ -304,7 +304,7 @@ section RingGraph
 
 /-- Lazy symmetric undirected ring gossip matrix on `Fin n`, placing weight `1 / 2` on the
 diagonal and `1 / 4` on each immediate cycle neighbor `i ± 1`. -/
-noncomputable def ringGossipMatrix (n : ℕ) [NeZero n] : Matrix (Fin n) (Fin n) ℝ :=
+@[expose] noncomputable def ringGossipMatrix (n : ℕ) [NeZero n] : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦
     if i = j then (1 / 2 : ℝ)
     else if j = i + 1 ∨ j = i - 1 then (1 / 4 : ℝ)
@@ -607,7 +607,7 @@ section ConcreteWitness
 
 /-- Explicit pairwise-distinct primal shift vectors `a_i ∈ ℝ²` for the 16-node synthetic minimax
 instance, satisfying `∑ i, synthShiftA i = 0`. -/
-noncomputable def synthShiftA (i : Fin 16) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def synthShiftA (i : Fin 16) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![2 * (i.val : ℝ) - 15, (-1 : ℝ) ^ i.val]
 
 /-- Definitional expansion of `synthShiftA`. -/
@@ -622,7 +622,7 @@ theorem synthShiftA_def :
 
 /-- Explicit pairwise-distinct dual shift vectors `b_i ∈ ℝ²` for the 16-node synthetic minimax
 instance, satisfying `∑ i, synthShiftB i = 0`. -/
-noncomputable def synthShiftB (i : Fin 16) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def synthShiftB (i : Fin 16) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![(-1 : ℝ) ^ i.val, 15 - 2 * (i.val : ℝ)]
 
 /-- Definitional expansion of `synthShiftB`. -/
@@ -637,7 +637,7 @@ theorem synthShiftB_def :
 
 /-- Explicit non-consensus initial joint iterate on `Fin 16` with nonzero average optimality gap
 relative to the unique saddle point `0`. -/
-noncomputable def synthInitZ :
+@[expose] noncomputable def synthInitZ :
     PiLp 2 fun _ : Fin 16 ↦
       JointSpace (EuclideanSpace ℝ (Fin 2)) (EuclideanSpace ℝ (Fin 2)) :=
   WithLp.toLp 2 fun i : Fin 16 ↦

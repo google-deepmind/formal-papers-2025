@@ -152,17 +152,19 @@ private lemma sigmaCoord_pos_of_Icc {φi R : ℝ} (hσi : 0 < sigmaCoord φi)
 
 /-! ### 1. Exact Evaluation of End-to-End 3rd-Order CWENO Pipeline at `ε = 0` -/
 
-/-- End-to-end third-order CWENO semidiscrete residual obtained by wiring the full 9-cell CWENO
-well-balanced reconstruction `cwenoAwb3WbRec` into `semidiscreteRHSOrder3` under mesh-Rossby
-coupling `meshCoupledCell` (`dθ = cθ * |ε|`, `dφ = cφ * |ε|`), normalized constant atmospheric
-pressure ($p^a \equiv 0$, so literal Step 5 `.2.2.2.2.1` equals $p_{\eta_\sigma}$), literal Step 1
-`phσ` in `pCell`, and genuine neighbor-cell CWENO reconstructions on all four edges
+/-- End-to-end third-order CWENO semidiscrete residual parameterized by an arbitrary
+null-divergence projection `proj` (`IsDivFreeProjection3`) wired into `cwenoAwb3WbRecWith` and
+`semidiscreteRHSOrder3` under mesh-Rossby coupling `meshCoupledCell` (`dθ = cθ * |ε|`,
+`dφ = cφ * |ε|`), normalized constant atmospheric pressure ($p^a \equiv 0$), literal Step 1 `phσ`
+in `pCell`, and genuine neighbor-cell CWENO reconstructions on all four edges
 `neighborCell (cm ε) dir`. -/
-@[expose] noncomputable def cwenoAwb3RHS (P : SphericalParams) (Pvisc : Polynomial ℝ)
+@[expose] noncomputable def cwenoAwb3RHSWith
+    (proj : (Fin 6 → ℝ) → (Fin 6 → ℝ) → (Fin 6 → ℝ) × (Fin 6 → ℝ))
+    (P : SphericalParams) (Pvisc : Polynomial ℝ)
     (εWeno θi φi cθ cφ hi H0 : ℝ) (hcθ : 0 < cθ) (hcφ : 0 < cφ)
     (u v : Fin 6 → ℝ) (ε : ℝ) : Fin 3 → ℝ :=
   let cm := meshCoupledCell θi φi cθ cφ hcθ hcφ ε
-  let wb := cwenoAwb3WbRec P εWeno θi φi cm.dθ cm.dφ hi H0 u v
+  let wb := cwenoAwb3WbRecWith proj P εWeno θi φi cm.dθ cm.dφ hi H0 u v
   let wRec : CartesianCell2D → ℝ × ℝ → Fin 3 → ℝ := fun d x ↦
     ![(wb d ε).2.1 x + H0 * sigmaCoord x.2, (wb d ε).2.2.1 x, (wb d ε).2.2.2.1 x]
   let pTilde : CartesianCell2D → ℝ × ℝ → ℝ := fun d ↦ (wb d ε).2.2.2.2.1
@@ -173,6 +175,36 @@ pressure ($p^a \equiv 0$, so literal Step 5 `.2.2.2.2.1` equals $p_{\eta_\sigma}
     (fun _ ↦ pTilde cm) (fun dir ↦ pTilde (neighborCell cm dir))
     pCell (pTilde cm) (fun x ↦ deriv (fun θ' ↦ pTilde cm (θ', x.2)) x.1)
     (fun x ↦ deriv (fun φ' ↦ pTilde cm (x.1, φ')) x.2)
+
+theorem cwenoAwb3RHSWith_def
+    (proj : (Fin 6 → ℝ) → (Fin 6 → ℝ) → (Fin 6 → ℝ) × (Fin 6 → ℝ))
+    (P : SphericalParams) (Pvisc : Polynomial ℝ)
+    (εWeno θi φi cθ cφ hi H0 : ℝ) (hcθ : 0 < cθ) (hcφ : 0 < cφ)
+    (u v : Fin 6 → ℝ) (ε : ℝ) :
+    cwenoAwb3RHSWith proj P Pvisc εWeno θi φi cθ cφ hi H0 hcθ hcφ u v ε =
+      let cm := meshCoupledCell θi φi cθ cφ hcθ hcφ ε
+      let wb := cwenoAwb3WbRecWith proj P εWeno θi φi cm.dθ cm.dφ hi H0 u v
+      let wRec : CartesianCell2D → ℝ × ℝ → Fin 3 → ℝ := fun d x ↦
+        ![(wb d ε).2.1 x + H0 * sigmaCoord x.2, (wb d ε).2.2.1 x, (wb d ε).2.2.2.1 x]
+      let pTilde : CartesianCell2D → ℝ × ℝ → ℝ := fun d ↦ (wb d ε).2.2.2.2.1
+      let pCell : ℝ × ℝ → Fin 3 → ℝ := fun x ↦
+        ![(wb cm ε).1 x, (wb cm ε).2.2.1 x, (wb cm ε).2.2.2.1 x]
+      semidiscreteRHSOrder3 P Pvisc cm (fun x ↦ sigmaCoord x.2) (fun x ↦ -Real.sin x.2)
+        (fun _ ↦ wRec cm) (fun dir ↦ wRec (neighborCell cm dir))
+        (fun _ ↦ pTilde cm) (fun dir ↦ pTilde (neighborCell cm dir))
+        pCell (pTilde cm) (fun x ↦ deriv (fun θ' ↦ pTilde cm (θ', x.2)) x.1)
+        (fun x ↦ deriv (fun φ' ↦ pTilde cm (x.1, φ')) x.2) := rfl
+
+/-- End-to-end third-order CWENO semidiscrete residual obtained by wiring the full 9-cell CWENO
+well-balanced reconstruction `cwenoAwb3WbRec` into `semidiscreteRHSOrder3` under mesh-Rossby
+coupling `meshCoupledCell` (`dθ = cθ * |ε|`, `dφ = cφ * |ε|`), normalized constant atmospheric
+pressure ($p^a \equiv 0$, so literal Step 5 `.2.2.2.2.1` equals $p_{\eta_\sigma}$), literal Step 1
+`phσ` in `pCell`, and genuine neighbor-cell CWENO reconstructions on all four edges
+`neighborCell (cm ε) dir`. -/
+@[expose] noncomputable def cwenoAwb3RHS (P : SphericalParams) (Pvisc : Polynomial ℝ)
+    (εWeno θi φi cθ cφ hi H0 : ℝ) (hcθ : 0 < cθ) (hcφ : 0 < cφ)
+    (u v : Fin 6 → ℝ) (ε : ℝ) : Fin 3 → ℝ :=
+  cwenoAwb3RHSWith cwenoDivFreeCoeffs3 P Pvisc εWeno θi φi cθ cφ hi H0 hcθ hcφ u v ε
 
 theorem cwenoAwb3RHS_def (P : SphericalParams) (Pvisc : Polynomial ℝ)
     (εWeno θi φi cθ cφ hi H0 : ℝ) (hcθ : 0 < cθ) (hcφ : 0 < cφ)
@@ -191,14 +223,23 @@ theorem cwenoAwb3RHS_def (P : SphericalParams) (Pvisc : Polynomial ℝ)
         pCell (pTilde cm) (fun x ↦ deriv (fun θ' ↦ pTilde cm (θ', x.2)) x.1)
         (fun x ↦ deriv (fun φ' ↦ pTilde cm (x.1, φ')) x.2) := rfl
 
-private lemma awbOrder3_endToEnd_cweno_zero_eps (P : SphericalParams) (Pvisc : Polynomial ℝ)
+/-- At $\epsilon = 0$, for any null-divergence projection `proj` satisfying `IsDivFreeProjection3`,
+the full 9-cell third-order CWENO well-balanced pipeline (`cwenoAwb3WbRecWith proj`) recovers zero
+velocities, zero fluctuations, $(p_{\eta_\sigma}, p_{Q_\theta}, p_{Q_\varphi},
+p_{\widetilde{\eta_\sigma}}) = ((h_i - H_0)\sigma, 0, 0, (h_i - H_0)\sigma)$, and exact zero
+semidiscrete residual `semidiscreteRHSOrder3 = 0` over any cell `c` whose center and four
+neighbor stencils have positive $\sigma = \cos\varphi$ at all $2 \times 2$ Gauss nodes. -/
+theorem awbOrder3_endToEnd_cweno_zero_eps_eval_of_proj
+    (proj : (Fin 6 → ℝ) → (Fin 6 → ℝ) → (Fin 6 → ℝ) × (Fin 6 → ℝ))
+    (hproj : IsDivFreeProjection3 proj)
+    (P : SphericalParams) (Pvisc : Polynomial ℝ)
     (εWeno θ0 φ0 dθ0 dφ0 hi H0 : ℝ) (_hhi : 0 < hi) (u v : Fin 6 → ℝ)
     (c : CartesianCell2D)
     (hσ_pos : ∀ (d : CartesianCell2D),
       (d = c ∨ ∃ dir : NeighborDir, d = neighborCell c dir) →
       ∀ (k : Fin 9) (l : Fin 4),
         0 < sigmaCoord (cellQuadPoint (stencil9 d k) gauss2x2CellRule l).2) :
-    let wbRec := cwenoAwb3WbRec P εWeno θ0 φ0 dθ0 dφ0 hi H0 u v
+    let wbRec := cwenoAwb3WbRecWith proj P εWeno θ0 φ0 dθ0 dφ0 hi H0 u v
     let wRec : CartesianCell2D → ℝ × ℝ → Fin 3 → ℝ := fun d x ↦
       ![(wbRec d 0).2.1 x + H0 * sigmaCoord x.2, (wbRec d 0).2.2.1 x, (wbRec d 0).2.2.2.1 x]
     let pTilde : CartesianCell2D → ℝ × ℝ → ℝ := fun d ↦ (wbRec d 0).2.2.2.2.1
@@ -236,7 +277,7 @@ private lemma awbOrder3_endToEnd_cweno_zero_eps (P : SphericalParams) (Pvisc : P
     let τv := wenoZTau (cwenoSmoothness2D d.θc d.φc d.dθ d.dφ σuφBar)
     let u' := cwenoCoeffs2D εWeno τu d.θc d.φc d.dθ d.dφ uθBar
     let v' := cwenoCoeffs2D εWeno τv d.θc d.φc d.dθ d.dφ σuφBar
-    let uv := cwenoDivFreeCoeffs3 u' v'
+    let uv := proj u' v'
     let uR := uv.1
     let vR := uv.2
     let CStar := localC3 P (ησBar 0) (σBar 0) (uR 0) (uR 2) (uR 4) (vR 1) d.φc d.dθ d.dφ
@@ -260,12 +301,9 @@ private lemma awbOrder3_endToEnd_cweno_zero_eps (P : SphericalParams) (Pvisc : P
     have hσuφ0 : σuφBar = 0 := funext fun k ↦ by dsimp only [σuφBar]; rw [hQφ0]; simp
     have hu'0 : u' = 0 := by dsimp only [u']; rw [huθ0]; exact cwenoCoeffs2D_zero _ _ _ _ _ _
     have hv'0 : v' = 0 := by dsimp only [v']; rw [hσuφ0]; exact cwenoCoeffs2D_zero _ _ _ _ _ _
-    have huR0 : uR = 0 := by
-      dsimp only [uR, uv]; rw [hu'0, hv'0, cwenoDivFreeCoeffs3_def]
-      ext i; fin_cases i <;> simp
-    have hvR0 : vR = 0 := by
-      dsimp only [vR, uv]; rw [hu'0, hv'0, cwenoDivFreeCoeffs3_def]
-      ext i; fin_cases i <;> simp
+    have huv0 : proj 0 0 = (0, 0) := hproj.zero_eq
+    have huR0 : uR = 0 := by dsimp only [uR, uv]; rw [hu'0, hv'0, huv0]
+    have hvR0 : vR = 0 := by dsimp only [vR, uv]; rw [hu'0, hv'0, huv0]
     have hσ0_pos : 0 < σBar 0 := by
       dsimp only [σBar, avg9]; rw [CellQuadRule.applyOn_def]
       exact Finset.sum_pos (fun l _ ↦ by
@@ -308,7 +346,7 @@ private lemma awbOrder3_endToEnd_cweno_zero_eps (P : SphericalParams) (Pvisc : P
         ησRecStar QθRecStar QφRecStar hσBar ησBar QθBar QφBar 0
         ησBar QθBar QφBar := by
       dsimp only [wbRec]
-      rw [cwenoAwb3WbRec_def]
+      rw [cwenoAwb3WbRecWith_def]
       change wbReconstruct _ ησRecStar QθRecStar QφRecStar hσBar ησBar QθBar QφBar 0
           (fun k ↦ avg9 k ησRecStar) (fun k ↦ avg9 k QθRecStar) (fun k ↦ avg9 k QφRecStar) = _
       rw [hησS_eq, hQθS_eq, hQφS_eq]
@@ -386,11 +424,8 @@ private lemma awbOrder3_endToEnd_cweno_zero_eps (P : SphericalParams) (Pvisc : P
   simp only [unitRuleApplyOn_eq_sum, CellQuadRule.applyOn_def, hedge, hvol, smul_zero,
     Finset.sum_const_zero, add_zero]
 
-/-- At $\epsilon = 0$, the full 9-cell third-order CWENO well-balanced pipeline (`cwenoAwb3WbRec`)
-recovers zero velocities, zero fluctuations, $(p_{\eta_\sigma}, p_{Q_\theta}, p_{Q_\varphi},
-p_{\widetilde{\eta_\sigma}}) = ((h_i - H_0)\sigma, 0, 0, (h_i - H_0)\sigma)$, and exact zero
-semidiscrete residual `semidiscreteRHSOrder3 = 0` over any cell `c` whose center and four
-neighbor stencils have positive $\sigma = \cos\varphi$ at all $2 \times 2$ Gauss nodes. -/
+/-- Canonical orthogonal $\ell^2$-projection specialization (`cwenoDivFreeCoeffs3`) of
+`awbOrder3_endToEnd_cweno_zero_eps_eval_of_proj`. -/
 theorem awbOrder3_endToEnd_cweno_zero_eps_eval (P : SphericalParams) (Pvisc : Polynomial ℝ)
     (εWeno θ0 φ0 dθ0 dφ0 hi H0 : ℝ) (hhi : 0 < hi) (u v : Fin 6 → ℝ)
     (c : CartesianCell2D)
@@ -414,7 +449,8 @@ theorem awbOrder3_endToEnd_cweno_zero_eps_eval (P : SphericalParams) (Pvisc : Po
       (fun _ ↦ pTilde c) (fun dir ↦ pTilde (neighborCell c dir))
       pCell (pTilde c) (fun x ↦ deriv (fun θ' ↦ pTilde c (θ', x.2)) x.1)
       (fun x ↦ deriv (fun φ' ↦ pTilde c (x.1, φ')) x.2) = 0 :=
-  awbOrder3_endToEnd_cweno_zero_eps P Pvisc εWeno θ0 φ0 dθ0 dφ0 hi H0 hhi u v c hσ_pos
+  awbOrder3_endToEnd_cweno_zero_eps_eval_of_proj cwenoDivFreeCoeffs3
+    cwenoDivFreeCoeffs3_isDivFreeProjection3 P Pvisc εWeno θ0 φ0 dθ0 dφ0 hi H0 hhi u v c hσ_pos
 
 /-! ### 2. End-to-End 3rd-Order CWENO Mesh-Coupled Asymptotic Well-Balancing -/
 
@@ -550,15 +586,19 @@ private lemma lower_depth_of_pert {a b c hMin Cval r3 : ℝ}
   have hb := (abs_le.mp h2).1
   linarith only [h1, hb, h3, hc]
 
-private lemma cwenoAwb3RHS_within_isBigO (P : SphericalParams)
+private lemma cwenoAwb3RHS_within_isBigO
+    (proj : (Fin 6 → ℝ) → (Fin 6 → ℝ) → (Fin 6 → ℝ) × (Fin 6 → ℝ))
+    (hproj : IsDivFreeProjection3 proj)
+    (P : SphericalParams)
     (Pvisc : Polynomial ℝ) (εWeno θi φi cθ cφ hi H0 : ℝ) (hcθ : 0 < cθ) (hcφ : 0 < cφ)
     (hεWeno : 0 < εWeno) (hhi : 0 < hi) (hσi : 0 < sigmaCoord φi) (u v : Fin 6 → ℝ)
     (hdiv : IsDivFreeCoeffs3 u v) :
-    cwenoAwb3RHS P Pvisc εWeno θi φi cθ cφ hi H0 hcθ hcφ u v
+    cwenoAwb3RHSWith proj P Pvisc εWeno θi φi cθ cφ hi H0 hcθ hcφ u v
       =O[nhdsWithin (0 : ℝ) ({0}ᶜ : Set ℝ)] (fun ε ↦ ε ^ 2) := by
   let cm := meshCoupledCell θi φi cθ cφ hcθ hcφ
   obtain ⟨δ, Cval, Cgrad, Cmom, hδ, hCval, hCgrad, hCmom, hcell⟩ :=
-    cwenoAwb3_cell_approx P εWeno θi φi cθ cφ hi H0 hcθ hcφ hεWeno hhi hσi u v hdiv
+    cwenoAwb3_cell_approx_of_proj proj hproj P εWeno θi φi cθ cφ hi H0 hcθ hcφ hεWeno hhi hσi u v
+      hdiv
   let C0 := max cθ cφ
   let Mu := ∑ j : Fin 6, (|u j| + |v j|)
   let Mv := Mu * (1 + 6 * C0 + 27 * C0 ^ 2)
@@ -596,7 +636,7 @@ private lemma cwenoAwb3RHS_within_isBigO (P : SphericalParams)
     exact div_pos (mul_pos hhMin (lt_min zero_lt_one (by positivity))) (by positivity)
   have hdiff_O :
       (fun ε : ℝ ↦
-        cwenoAwb3RHS P Pvisc εWeno θi φi cθ cφ hi H0 hcθ hcφ u v ε -
+        cwenoAwb3RHSWith proj P Pvisc εWeno θi φi cθ cφ hi H0 hcθ hcφ u v ε -
         (let w0 := awbState3 P hi ε (u 0) (u 1) (u 2) (u 3) (u 4) (u 5)
           (v 0) (v 1) (v 3) θi φi (cm ε).dθ (cm ε).dφ
         let ησ0 := awbTildeEtaSigma3 P hi H0 0 ε (u 0) (u 1) (u 2) (u 3) (u 4) (u 5)
@@ -638,7 +678,7 @@ private lemma cwenoAwb3RHS_within_isBigO (P : SphericalParams)
       (mul_le_mul_of_nonneg_left (pow_le_one₀ (abs_nonneg _) hε1) hCval).trans_eq (mul_one _)
     have hCgrad_1 : Cgrad * |ε| ^ 2 ≤ Cgrad :=
       (mul_le_mul_of_nonneg_left (pow_le_one₀ (abs_nonneg _) hε1) hCgrad).trans_eq (mul_one _)
-    let wb := cwenoAwb3WbRec P εWeno θi φi (cm ε).dθ (cm ε).dφ hi H0 u v
+    let wb := cwenoAwb3WbRecWith proj P εWeno θi φi (cm ε).dθ (cm ε).dφ hi H0 u v
     let wRec : CartesianCell2D → ℝ × ℝ → Fin 3 → ℝ := fun d x ↦
       ![(wb d ε).2.1 x + H0 * sigmaCoord x.2, (wb d ε).2.2.1 x, (wb d ε).2.2.2.1 x]
     let pTilde : CartesianCell2D → ℝ × ℝ → ℝ := fun d ↦ (wb d ε).2.2.2.2.1
@@ -655,7 +695,7 @@ private lemma cwenoAwb3RHS_within_isBigO (P : SphericalParams)
       rw [awbTildeEtaSigma3_eq, awbEtaSigma3_def]
       simp only [zero_div, add_zero]
     dsimp only
-    rw [cwenoAwb3RHS_def, hη_eq]
+    rw [cwenoAwb3RHSWith_def, hη_eq]
     have hcenter_θ : |(cm ε).θc - θi| ≤ (cm ε).dθ := by
       rw [meshCoupledCell_θc, sub_self, abs_zero]; exact (cm ε).hdθ.le
     have hcenter_φ : |(cm ε).φc - φi| ≤ (cm ε).dφ := by
@@ -902,18 +942,21 @@ private lemma cwenoAwb3RHS_within_isBigO (P : SphericalParams)
       nhdsWithin_le_nhds
   simpa only [sub_add_cancel] using hdiff_O.add hexact_O
 
-private lemma cwenoAwb3RHS_isBigO (P : SphericalParams) (Pvisc : Polynomial ℝ)
+private lemma cwenoAwb3RHS_isBigO
+    (proj : (Fin 6 → ℝ) → (Fin 6 → ℝ) → (Fin 6 → ℝ) × (Fin 6 → ℝ))
+    (hproj : IsDivFreeProjection3 proj)
+    (P : SphericalParams) (Pvisc : Polynomial ℝ)
     (εWeno θi φi cθ cφ hi H0 : ℝ) (hcθ : 0 < cθ) (hcφ : 0 < cφ) (hεWeno : 0 < εWeno)
     (hhi : 0 < hi) (hσi : 0 < sigmaCoord φi)
     (hσ0 : ∀ φ ∈ Set.Icc (φi - 3 * cφ) (φi + 3 * cφ), sigmaCoord φ ≠ 0)
     (u v : Fin 6 → ℝ) (hdiv : IsDivFreeCoeffs3 u v) :
-    cwenoAwb3RHS P Pvisc εWeno θi φi cθ cφ hi H0 hcθ hcφ u v
+    cwenoAwb3RHSWith proj P Pvisc εWeno θi φi cθ cφ hi H0 hcθ hcφ u v
       =O[nhds (0 : ℝ)] (fun ε ↦ ε ^ 2) := by
-  have hwithin := cwenoAwb3RHS_within_isBigO P Pvisc εWeno θi φi cθ cφ hi H0
+  have hwithin := cwenoAwb3RHS_within_isBigO proj hproj P Pvisc εWeno θi φi cθ cφ hi H0
     hcθ hcφ hεWeno hhi hσi u v hdiv
   have hσ_pos_icc := sigmaCoord_pos_of_Icc hσi hσ0 (by linarith)
-  have hzero : cwenoAwb3RHS P Pvisc εWeno θi φi cθ cφ hi H0 hcθ hcφ u v 0 = 0 := by
-    rw [cwenoAwb3RHS_def]
+  have hzero : cwenoAwb3RHSWith proj P Pvisc εWeno θi φi cθ cφ hi H0 hcθ hcφ u v 0 = 0 := by
+    rw [cwenoAwb3RHSWith_def]
     let c0 : CartesianCell2D := {
       θc := θi, φc := φi, dθ := cθ, dφ := cφ, hdθ := hcθ, hdφ := hcφ }
     have hcm0_eq : meshCoupledCell θi φi cθ cφ hcθ hcφ 0 = c0 := by
@@ -922,8 +965,8 @@ private lemma cwenoAwb3RHS_isBigO (P : SphericalParams) (Pvisc : Polynomial ℝ)
       · exact ite_eq_left rfl
       · exact ite_eq_left rfl
     rw [hcm0_eq]
-    refine (awbOrder3_endToEnd_cweno_zero_eps P Pvisc εWeno θi φi c0.dθ c0.dφ
-      hi H0 hhi u v c0 fun d hd k l ↦ ?_).2
+    refine (awbOrder3_endToEnd_cweno_zero_eps_eval_of_proj proj hproj P Pvisc εWeno θi φi c0.dθ
+      c0.dφ hi H0 hhi u v c0 fun d hd k l ↦ ?_).2
     have hcenter_θ : |c0.θc - c0.θc| ≤ c0.dθ := by simp [c0.hdθ.le]
     have hcenter_φ : |c0.φc - c0.φc| ≤ c0.dφ := by simp [c0.hdφ.le]
     have hd_dist : d.dθ = c0.dθ ∧ d.dφ = c0.dφ ∧
@@ -946,23 +989,55 @@ private lemma cwenoAwb3RHS_isBigO (P : SphericalParams) (Pvisc : Polynomial ℝ)
   · subst hε0; simp [hzero]
   · exact hε hε0
 
-/-- End-to-end third-order CWENO asymptotic well-balancing on `nhdsWithin 0 {0}ᶜ` under
-mesh-Rossby coupling `meshCoupledCell` (`dθ = cθ * |ε|`, `dφ = cφ * |ε|`), normalized constant
-atmospheric pressure ($p^a \equiv 0$, so literal Step 5 `.2.2.2.2.1` equals $p_{\eta_\sigma}$),
-literal Step 1 `phσ` in `pCell`, and genuine neighbor-cell CWENO reconstructions on all four edges
+/-- End-to-end third-order CWENO asymptotic well-balancing on `nhdsWithin 0 {0}ᶜ` for an arbitrary
+null-divergence projection `proj` satisfying `IsDivFreeProjection3`, under mesh-Rossby coupling
+`meshCoupledCell` (`dθ = cθ * |ε|`, `dφ = cφ * |ε|`), normalized constant atmospheric pressure
+($p^a \equiv 0$, so literal Step 5 `.2.2.2.2.1` equals $p_{\eta_\sigma}$), literal Step 1 `phσ` in
+`pCell`, and genuine neighbor-cell CWENO reconstructions on all four edges
 `neighborCell (cm ε) dir`. -/
+theorem awbOrder3_endToEnd_cweno_meshCoupled_isBigO_within_of_proj
+    (proj : (Fin 6 → ℝ) → (Fin 6 → ℝ) → (Fin 6 → ℝ) × (Fin 6 → ℝ))
+    (hproj : IsDivFreeProjection3 proj)
+    (P : SphericalParams)
+    (Pvisc : Polynomial ℝ) (εWeno θi φi cθ cφ hi H0 : ℝ) (hcθ : 0 < cθ) (hcφ : 0 < cφ)
+    (hεWeno : 0 < εWeno) (hhi : 0 < hi) (hσi : 0 < sigmaCoord φi) (u v : Fin 6 → ℝ)
+    (hdiv : IsDivFreeCoeffs3 u v) :
+    cwenoAwb3RHSWith proj P Pvisc εWeno θi φi cθ cφ hi H0 hcθ hcφ u v
+      =O[nhdsWithin (0 : ℝ) ({0}ᶜ : Set ℝ)] (fun ε ↦ ε ^ 2) :=
+  cwenoAwb3RHS_within_isBigO proj hproj P Pvisc εWeno θi φi cθ cφ hi H0 hcθ hcφ hεWeno hhi hσi
+    u v hdiv
+
+/-- Canonical orthogonal $\ell^2$-projection specialization (`cwenoDivFreeCoeffs3`) of
+`awbOrder3_endToEnd_cweno_meshCoupled_isBigO_within_of_proj`. -/
 theorem awbOrder3_endToEnd_cweno_meshCoupled_isBigO_within (P : SphericalParams)
     (Pvisc : Polynomial ℝ) (εWeno θi φi cθ cφ hi H0 : ℝ) (hcθ : 0 < cθ) (hcφ : 0 < cφ)
     (hεWeno : 0 < εWeno) (hhi : 0 < hi) (hσi : 0 < sigmaCoord φi) (u v : Fin 6 → ℝ)
     (hdiv : IsDivFreeCoeffs3 u v) :
     cwenoAwb3RHS P Pvisc εWeno θi φi cθ cφ hi H0 hcθ hcφ u v
       =O[nhdsWithin (0 : ℝ) ({0}ᶜ : Set ℝ)] (fun ε ↦ ε ^ 2) :=
-  cwenoAwb3RHS_within_isBigO P Pvisc εWeno θi φi cθ cφ hi H0 hcθ hcφ hεWeno hhi hσi u v hdiv
+  awbOrder3_endToEnd_cweno_meshCoupled_isBigO_within_of_proj cwenoDivFreeCoeffs3
+    cwenoDivFreeCoeffs3_isDivFreeProjection3 P Pvisc εWeno θi φi cθ cφ hi H0 hcθ hcφ hεWeno hhi
+    hσi u v hdiv
 
-/-- Full `nhds 0` end-to-end third-order CWENO asymptotic well-balancing under mesh-Rossby
-coupling `meshCoupledCell`, assuming $\sigma(\varphi) \neq 0$ across the 9-cell center and
-neighbor latitude neighborhood $[\varphi_i - 3 c_\varphi,\, \varphi_i + 3 c_\varphi]$ (so the
-$\epsilon = 0$ evaluation has positive $\sigma$ at all $2 \times 2$ Gauss nodes). -/
+/-- Full `nhds 0` end-to-end third-order CWENO asymptotic well-balancing for an arbitrary
+null-divergence projection `proj` satisfying `IsDivFreeProjection3` under mesh-Rossby coupling
+`meshCoupledCell`, assuming $\sigma(\varphi) \neq 0$ across $[\varphi_i - 3 c_\varphi,\,
+\varphi_i + 3 c_\varphi]$. -/
+theorem awbOrder3_endToEnd_cweno_meshCoupled_isBigO_of_proj
+    (proj : (Fin 6 → ℝ) → (Fin 6 → ℝ) → (Fin 6 → ℝ) × (Fin 6 → ℝ))
+    (hproj : IsDivFreeProjection3 proj)
+    (P : SphericalParams) (Pvisc : Polynomial ℝ)
+    (εWeno θi φi cθ cφ hi H0 : ℝ) (hcθ : 0 < cθ) (hcφ : 0 < cφ) (hεWeno : 0 < εWeno)
+    (hhi : 0 < hi) (hσi : 0 < sigmaCoord φi)
+    (hσ0 : ∀ φ ∈ Set.Icc (φi - 3 * cφ) (φi + 3 * cφ), sigmaCoord φ ≠ 0)
+    (u v : Fin 6 → ℝ) (hdiv : IsDivFreeCoeffs3 u v) :
+    cwenoAwb3RHSWith proj P Pvisc εWeno θi φi cθ cφ hi H0 hcθ hcφ u v
+      =O[nhds (0 : ℝ)] (fun ε ↦ ε ^ 2) :=
+  cwenoAwb3RHS_isBigO proj hproj P Pvisc εWeno θi φi cθ cφ hi H0 hcθ hcφ hεWeno hhi hσi hσ0 u v
+    hdiv
+
+/-- Canonical orthogonal $\ell^2$-projection specialization (`cwenoDivFreeCoeffs3`) of
+`awbOrder3_endToEnd_cweno_meshCoupled_isBigO_of_proj`. -/
 theorem awbOrder3_endToEnd_cweno_meshCoupled_isBigO (P : SphericalParams) (Pvisc : Polynomial ℝ)
     (εWeno θi φi cθ cφ hi H0 : ℝ) (hcθ : 0 < cθ) (hcφ : 0 < cφ) (hεWeno : 0 < εWeno)
     (hhi : 0 < hi) (hσi : 0 < sigmaCoord φi)
@@ -970,7 +1045,35 @@ theorem awbOrder3_endToEnd_cweno_meshCoupled_isBigO (P : SphericalParams) (Pvisc
     (u v : Fin 6 → ℝ) (hdiv : IsDivFreeCoeffs3 u v) :
     cwenoAwb3RHS P Pvisc εWeno θi φi cθ cφ hi H0 hcθ hcφ u v
       =O[nhds (0 : ℝ)] (fun ε ↦ ε ^ 2) :=
-  cwenoAwb3RHS_isBigO P Pvisc εWeno θi φi cθ cφ hi H0 hcθ hcφ hεWeno hhi hσi hσ0 u v hdiv
+  awbOrder3_endToEnd_cweno_meshCoupled_isBigO_of_proj cwenoDivFreeCoeffs3
+    cwenoDivFreeCoeffs3_isDivFreeProjection3 P Pvisc εWeno θi φi cθ cφ hi H0 hcθ hcφ hεWeno hhi
+    hσi hσ0 u v hdiv
+
+/-- Alternative asymmetric null-divergence projection keeping all six `u'` coefficients and setting
+`(v_2, v_4, v_5) = (-u'_1, -u'_5 / 2, -2 u'_3)`, demonstrating that `IsDivFreeProjection3` is
+strictly more general than `cwenoDivFreeCoeffs3`. -/
+@[expose] noncomputable def uKeepDivFreeProj3 (u' v' : Fin 6 → ℝ) : (Fin 6 → ℝ) × (Fin 6 → ℝ) :=
+  (u', ![v' 0, v' 1, -u' 1, v' 3, -(u' 5 / 2), -2 * u' 3])
+
+theorem uKeepDivFreeProj3_isDivFreeProjection3 : IsDivFreeProjection3 uKeepDivFreeProj3 := by
+  refine ⟨fun u' v' ↦ by simp [uKeepDivFreeProj3], fun u' v' ↦ ?_, ⟨2, by norm_num, ?_⟩⟩
+  · rw [isDivFreeCoeffs3_iff]; simp [uKeepDivFreeProj3]
+  · intro u' v' u0 v0 hdiv e0 e1 e2 hu0 hv0 hu1 hu2 hv1 _ hu3 hu4 hu5 hv3 _ _
+    rw [isDivFreeCoeffs3_iff] at hdiv
+    have he1 : 0 ≤ e1 := (abs_nonneg _).trans hu1
+    have he2 : 0 ≤ e2 := (abs_nonneg _).trans hu3
+    simp only [uKeepDivFreeProj3, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+    refine ⟨⟨hu0, hv0⟩, ⟨hu1.trans (by linarith), hu2.trans (by linarith),
+        hv1.trans (by linarith), ?_⟩,
+      ⟨hu3.trans (by linarith), hu4.trans (by linarith), hu5.trans (by linarith),
+        hv3.trans (by linarith), ?_, ?_⟩⟩
+    · rw [hdiv.1, show -u' 1 - -u0 1 = -(u' 1 - u0 1) by ring, abs_neg]; linarith
+    · rw [hdiv.2.1, show -(u' 5 / 2) - -(u0 5 / 2) = -(u' 5 - u0 5) / 2 by ring, abs_div,
+        abs_neg, abs_two]
+      linarith
+    · rw [hdiv.2.2, show -2 * u' 3 - -2 * u0 3 = -2 * (u' 3 - u0 3) by ring, abs_mul,
+        abs_neg, abs_two]
+      linarith
 
 /-! ### 3. Joint Intended-Domain Earth Mid-Latitude Witness -/
 
@@ -1020,6 +1123,33 @@ theorem awbOrder3_cweno_earth_midlat_witness (Pvisc : Polynomial ℝ) :
     rw [hfun, hd.deriv]; dsimp only [u]; norm_num
   exact ⟨hdiv, hhi, hεW, hσi, hσ0, hcor, hdu,
     awbOrder3_endToEnd_cweno_meshCoupled_isBigO P Pvisc εWeno c.θc c.φc c.dθ c.dφ hi H0
+      c.hdθ c.hdφ hεW hhi hσi hσ0 u v hdiv⟩
+
+/-- Earth mid-latitude non-vacuity witness for `awbOrder3_endToEnd_cweno_meshCoupled_isBigO_of_proj`
+using the alternative asymmetric null-divergence projection `uKeepDivFreeProj3`. -/
+theorem awbOrder3_cweno_earth_midlat_altProj_witness (Pvisc : Polynomial ℝ) :
+    let P := earthParams; let c := sampleMidlatCell
+    let hi : ℝ := 4000; let H0 : ℝ := 500; let εWeno : ℝ := 1 / 10 ^ 6
+    let u : Fin 6 → ℝ := ![1, 1 / 2, -1 / 3, 1 / 5, -1 / 6, 1 / 4]
+    let v : Fin 6 → ℝ := ![2, 1 / 4, -1 / 2, -1 / 5, -1 / 8, -2 / 5]
+    IsDivFreeProjection3 uKeepDivFreeProj3 ∧
+      (cwenoAwb3RHSWith uKeepDivFreeProj3 P Pvisc εWeno c.θc c.φc c.dθ c.dφ hi H0
+        c.hdθ c.hdφ u v =O[nhds (0 : ℝ)] (fun ε ↦ ε ^ 2)) := by
+  intro P c hi H0 εWeno u v
+  have hpi : 0 < Real.pi := Real.pi_pos
+  have hdiv : IsDivFreeCoeffs3 u v := by rw [isDivFreeCoeffs3_iff]; dsimp only [u, v]; norm_num
+  have hhi : 0 < hi := by norm_num [hi]
+  have hεW : 0 < εWeno := by norm_num [εWeno]
+  have hσi : 0 < sigmaCoord c.φc :=
+    sigmaCoord_pos_of_mem_Ioo ⟨by rw [sampleMidlatCell_φc]; linarith,
+      by rw [sampleMidlatCell_φc]; linarith⟩
+  have hσ0 : ∀ φ ∈ Set.Icc (c.φc - 3 * c.dφ) (c.φc + 3 * c.dφ), sigmaCoord φ ≠ 0 := by
+    intro φ hφ
+    rw [Set.mem_Icc, sampleMidlatCell_φc, sampleMidlatCell_dφ] at hφ
+    exact sigmaCoord_ne_zero_of_mem_Ioo ⟨by linarith, by linarith⟩
+  exact ⟨uKeepDivFreeProj3_isDivFreeProjection3,
+    awbOrder3_endToEnd_cweno_meshCoupled_isBigO_of_proj uKeepDivFreeProj3
+      uKeepDivFreeProj3_isDivFreeProjection3 P Pvisc εWeno c.θc c.φc c.dθ c.dφ hi H0
       c.hdθ c.hdφ hεW hhi hσi hσ0 u v hdiv⟩
 
 end Papers.arxiv_2510_16002

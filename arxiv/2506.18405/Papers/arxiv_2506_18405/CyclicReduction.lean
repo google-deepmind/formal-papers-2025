@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: V. Arvind Rameshwar, Anshoo Tandon,
-   "$(\ell,δ)$-Diversity: Linkage-Robustness via a Composition Theorem", arXiv:2506.18405 (v1),
+   "$(\ell,δ)$-Diversity: Linkage-Robustness via a Composition Theorem", arXiv:2506.18405 (v2),
    https://arxiv.org/abs/2506.18405. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the binary characteristic-vector representation of equivalence-class
 supports, the coordinatewise reduction from anchored sensitive-attribute binary vectors in
 `S → ZMod 2` to `(0,1)`-matrices over `Fin (Fintype.card S - 1)`, double-counting column bounds,
-and the extremal cyclic `(0,1)`-vector construction for `arXiv:2506.18405v1`.
+and the extremal cyclic `(0,1)`-vector construction for `arXiv:2506.18405v2`.
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ and the extremal cyclic `(0,1)`-vector construction for `arXiv:2506.18405v1`.
 ## Source correspondence
 
 * `worst-case.tex` (`sec:worst-case`, `eq:l-div-worst-reduce`, `lem:l-div-worst` matrix counting
-  step, `eq:x`, and `prop:l-div-worst` submatrix counting step) in `arXiv:2506.18405v1`.
+  step, `eq:x`, and `prop:l-div-worst` submatrix counting step) in `arXiv:2506.18405v2`.
 -/
 
 public section

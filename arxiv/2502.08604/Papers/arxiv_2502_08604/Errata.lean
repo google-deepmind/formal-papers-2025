@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaspard Ohlmann, "Scattering of Rational
    Solutions to the Half-Wave Maps Equation", arXiv:2502.08604,
-   https://arxiv.org/abs/2502.08604v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2502.08604v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -57,7 +57,7 @@ open Finset Filter
 
 /-! ### 1. Creation Theorem Requires Sub-Unit Target Speeds (`Final.tex:303–316`) -/
 
-/-- Counterexample showing `thm:creationForN` (`Final.tex:303–316`, `arXiv:2502.08604v1`) fails
+/-- Counterexample showing `thm:creationForN` (`Final.tex:303–316`, `arXiv:2502.08604v2`) fails
 without the sub-unit target speed bound `∀ j, |ω j| < 1` (repaired in `theorem_creationForN`). -/
 theorem errata_creationForN_unit_speed :
     let ω : Fin 1 → ℝ := fun _ ↦ 2
@@ -219,7 +219,7 @@ private lemma errataAlpha_poleVel1 :
       Complex.ofReal_re, Complex.ofReal_im, Complex.re_ofNat, Complex.im_ofNat]; norm_num)
 
 /-- Counterexample showing the immediate monotone separation corollary (`Final.tex:953–979`,
-`arXiv:2502.08604v1`) of `Proposition \ref{scattering}` fails without `SameOrderAsSpeeds`
+`arXiv:2502.08604v2`) of `Proposition \ref{scattering}` fails without `SameOrderAsSpeeds`
 (repaired in `corollary_localAlpha`). -/
 theorem errata_corollary_localAlpha_needs_sameOrder :
     let m₀ : Fin 3 → ℝ := ![0, 0, 1]
@@ -345,7 +345,7 @@ theorem errata_corollary_localAlpha_needs_sameOrder :
 /-! ### 3. Equivalence $(C_1) \iff (C_2) \iff (C_3)$ Requires Distinct Speeds -/
 
 /-- Counterexample showing $(C_2)$ and $(C_3)$ do not imply $(C_1)$ (`Final.tex:419–447`,
-`arXiv:2502.08604v1`) when asymptotic speeds are not distinct (repaired in
+`arXiv:2502.08604v2`) when asymptotic speeds are not distinct (repaired in
 `ScatteringConditionC2Distinct`/`ScatteringConditionC3Distinct`). -/
 theorem errata_C2_not_imp_C1 :
     let a : Fin 2 → ℂ := ![Complex.I, 2 * Complex.I]
@@ -402,7 +402,7 @@ theorem errata_C2_not_imp_C1 :
 
 /-! ### 4. Sign in Boxed Scattering Map Spin Formula (`Final.tex:1775–1844`) -/
 
-/-- Counterexample showing the boxed minus sign in `Final.tex:1815, 1820` (`arXiv:2502.08604v1`)
+/-- Counterexample showing the boxed minus sign in `Final.tex:1815, 1820` (`arXiv:2502.08604v2`)
 is incorrect and must be `+` as formalized in `theorem_scatteringMap_identity`. -/
 theorem errata_scatteringMap_boxed_sign :
     let a : Fin 1 → ℂ := fun _ ↦ Complex.I
@@ -447,7 +447,7 @@ theorem errata_scatteringMap_boxed_sign :
 
 /-! ### 5. Lemma `isolated` Requires Bounded Pole Imaginary Parts (`Final.tex:2792–2811`) -/
 
-/-- Counterexample showing Lemma `isolated` (`Final.tex:2792–2811`, `arXiv:2502.08604v1`) fails
+/-- Counterexample showing Lemma `isolated` (`Final.tex:2792–2811`, `arXiv:2502.08604v2`) fails
 without a uniform upper bound on `(z p k₀).im` (repaired in `lemma_isolated`). -/
 theorem errata_isolated_unbounded_im :
     let c : ℕ → Fin 1 → Fin 3 → ℂ := fun _ _ ↦ ![1, Complex.I, 0]
@@ -526,7 +526,7 @@ private lemma not_tendsto_const_errataSpin0 :
     (pauliC_injective ((tendsto_nhds_unique tendsto_const_nhds h).trans (map_zero pauliC).symm))⟩
 
 /-- Counterexample showing the literal Appendix C Theorem (`Final.tex:2934–2947`,
-`arXiv:2502.08604v1`) fails when `L₀` has an eigenvalue with positive imaginary part: the pole
+`arXiv:2502.08604v2`) fails when `L₀` has an eigenvalue with positive imaginary part: the pole
 drifts to `+∞ * I` so the `H^{1/2}` norm vanishes as `t → +∞` while the spin stays nonzero. -/
 theorem errata_sobolevToZero_unbounded_im :
     let X₀ : Matrix (Fin 1) (Fin 1) ℂ := Matrix.diagonal (fun _ ↦ Complex.I)
@@ -784,7 +784,7 @@ private lemma col_sobolevNorm_tendsto (hx_im : ∀ t j, 0 < (colX t j).im) :
     (by simpa only [Real.sqrt_zero] using hlim_sq.sqrt)
 
 /-- Counterexample showing the literal Appendix C Theorem (`Final.tex:2934–2947`,
-`arXiv:2502.08604v1`) fails even with Hermitian real-spectrum `L₀`, unitary `U t` with `U 0 = 1`,
+`arXiv:2502.08604v2`) fails even with Hermitian real-spectrum `L₀`, unitary `U t` with `U 0 = 1`,
 diagonal `X₀`, constant `(x t j).im = 1`, pairwise distinct poles for all `t`, and strictly
 nonzero nilpotent bounded spins, because two poles collide asymptotically with cancelling spins. -/
 theorem errata_sobolevToZero_colliding_poles :

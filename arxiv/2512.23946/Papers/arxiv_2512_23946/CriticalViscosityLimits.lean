@@ -35,7 +35,7 @@ $\sup_{k > 0} \mu_c(k, \Xi) = \mu_c(\Xi)$ under standard Lean axioms.
 ## Source correspondence
 
 - Proposition 2.1(2) (`Navier-revision.tex`, `arXiv:2512.23946v2`,
-  `\label{PropMuC}`, lines 254–257, Eq. `\eqref{Mu_Climit}`): `strictAntiOn_muCritK`,
+  lines 254–257, Eq. (2.10)): `strictAntiOn_muCritK`,
   `tendsto_muCritK_atTop`, `tendsto_muCritK_nhdsGT`, `sSup_muCritK_eq_muCrit`.
 -/
 

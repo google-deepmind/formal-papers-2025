@@ -16,18 +16,18 @@ public import Papers.arxiv_2509_04220.LipschitzController
 /-!
 # Closed-Loop Safety and Closed-Form Multi-ECBF QP Solution (Theorems 2 and 3)
 
-Formalizes Section 3.2 (`\label{sec:main}`, lines 342–450) of Cohen, Lavretsky, and Ames
+Formalizes Section 3.2 (lines 342–450) of Cohen, Lavretsky, and Ames
 (`arXiv:2509.04220v1`):
 
-1. **Closed-loop safety (`\label{thm:safety}`, `\eqref{eq:output-constraint-2}`)**:
+1. **Closed-loop safety (Theorem 2, Eq. (25))**:
    `multiECBF_safeSet_isForwardInvariantOn` proves that the optimal multi-ECBF QP controller
    $u^* : E_{\mathrm{set}} \to \mathbb{R}^m$ renders the combined safe intersection
    $\mathcal{S} = \left(\bigcap_{i=1}^m \underline{\mathcal{S}}_i\right) \cap
    \left(\bigcap_{i=1}^m \overline{\mathcal{S}}_i\right)$ forward invariant on $E_{\mathrm{set}}$,
    and `multiECBF_output_box_invariant` deduces $\underline{y} \le y(x(t)) \le \overline{y}$ for
    all $t \ge 0$.
-2. **Closed-form solution under the decoupling-matrix Gram weight (`\label{thm:closed-form}`,
-   `\eqref{eq:qp-multi-soln}`)**: when $G(x) = B(x)^\top B(x)$ (`gramDecouplingMatrix`), the
+2. **Closed-form solution under the decoupling-matrix Gram weight (Theorem 3, Eq. (27))**:
+   when $G(x) = B(x)^\top B(x)$ (`gramDecouplingMatrix`), the
    Gram matrix is symmetric positive definite (`gramDecouplingMatrix_posDef`), its inverse
    orthonormalizes the decoupling rows (`decouplingRow_gramInv_decouplingRow`), and the explicit
    primal-dual pair `(multiECBFClosedFormController, multiECBFDualVec)` satisfies the KKT
@@ -37,10 +37,9 @@ Formalizes Section 3.2 (`\label{sec:main}`, lines 342–450) of Cohen, Lavretsky
 ## Source correspondence
 
 - `main.tex` (Section 3.2, lines 342–450):
-  - Theorem 2 (`\label{thm:safety}`, `\eqref{eq:output-constraint-2}`, lines 344–361):
+  - Theorem 2 (Eq. (25), lines 344–361):
     `multiECBF_safeSet_isForwardInvariantOn`, `multiECBF_output_box_invariant`.
-  - Theorem 3 (`\label{thm:closed-form}`, `\eqref{eq:qp-multi-soln}`,
-    `\eqref{eq:lagrangian}`–`\eqref{eq:primal-feasibility-simple}`, lines 365–449):
+  - Theorem 3 (Eq. (27), Eqs. (28)–(33), lines 365–449):
     `gramDecouplingMatrix`, `gramDecouplingMatrix_posDef`,
     `decouplingRow_gramInv_decouplingRow`, `multiECBFSlackLower`, `multiECBFSlackUpper`,
     `multiECBFDualLower`, `multiECBFDualUpper`, `multiECBFDualVec`,
@@ -52,7 +51,7 @@ Formalizes Section 3.2 (`\label{sec:main}`, lines 342–450) of Cohen, Lavretsky
 None.
 -/
 
-@[expose] public section
+public section
 
 open Dynamics Filter Matrix ODE Optimization Set Topology
 open scoped Matrix.Norms.Frobenius RealInnerProductSpace
@@ -229,7 +228,7 @@ theorem multiECBF_existsUnique_globalSafeTraj_of_isCompact (sys : ControlAffineS
   exact ⟨x, hx, hxS, fun t ht ↦ multiECBFSafeSet_subset_outputBoxSet hr ν yMin yMax (hxS t ht),
     huniq⟩
 
-/-- **Output box safety (`\eqref{eq:output-constraint-2}`, Theorem 2)**:
+/-- **Output box safety (Eq. (25), Theorem 2)**:
 For any initial state $x_0 \in \mathcal{S}$, every forward closed-loop trajectory satisfies
 $\underline{y}_i \le y_i(x(t)) \le \overline{y}_i$ for all $t \ge 0$ and all
 $i \in \{1,\dots,m\}$. -/
@@ -268,7 +267,7 @@ section ClosedFormTheorem
 variable {n m : ℕ}
 
 /-- Decoupling-matrix Gram quadratic cost weight $G(x) = B(x)^\top B(x)$. -/
-noncomputable def gramDecouplingMatrix (sys : ControlAffineSystem n m)
+@[expose] noncomputable def gramDecouplingMatrix (sys : ControlAffineSystem n m)
     (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (r : Fin m → ℕ) (x : EuclideanSpace ℝ (Fin n)) : Matrix (Fin m) (Fin m) ℝ :=
   (decouplingMatrix sys y r x)ᵀ * decouplingMatrix sys y r x
@@ -363,8 +362,8 @@ theorem decouplingRow_gramInv_decouplingRow (sys : ControlAffineSystem n m)
   exact entry
 
 /-- Lower nominal slack $\underline{\omega}_i(x) := a_i(x) + \alpha_1^i (y_i(x) - \underline{y}_i) +
-b_i(x)^\top k_{\mathrm{d}}(x)$ (`\eqref{eq:qp-multi-soln}`). -/
-noncomputable def multiECBFSlackLower (sys : ControlAffineSystem n m)
+b_i(x)^\top k_{\mathrm{d}}(x)$ (Eq. (27)). -/
+@[expose] noncomputable def multiECBFSlackLower (sys : ControlAffineSystem n m)
     (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (r : Fin m → ℕ) (hr : ∀ i : Fin m, 0 < r i)
     (α : ∀ i : Fin m, Fin (r i) → ℝ) (yMin : Fin m → ℝ)
@@ -384,8 +383,8 @@ theorem multiECBFSlackLower_def (sys : ControlAffineSystem n m)
         ⟪decouplingRow sys y r x i, kd x⟫ := rfl
 
 /-- Upper nominal slack $\overline{\omega}_i(x) := -a_i(x) - \alpha_1^i (y_i(x) - \overline{y}_i) -
-b_i(x)^\top k_{\mathrm{d}}(x)$ (`\eqref{eq:qp-multi-soln}`). -/
-noncomputable def multiECBFSlackUpper (sys : ControlAffineSystem n m)
+b_i(x)^\top k_{\mathrm{d}}(x)$ (Eq. (27)). -/
+@[expose] noncomputable def multiECBFSlackUpper (sys : ControlAffineSystem n m)
     (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (r : Fin m → ℕ) (hr : ∀ i : Fin m, 0 < r i)
     (α : ∀ i : Fin m, Fin (r i) → ℝ) (yMax : Fin m → ℝ)
@@ -405,8 +404,8 @@ theorem multiECBFSlackUpper_def (sys : ControlAffineSystem n m)
         ⟪decouplingRow sys y r x i, kd x⟫ := rfl
 
 /-- Closed-form lower Lagrange multiplier $\underline{\lambda}^*_i(x) =
-\max\{0, -\underline{\omega}_i(x)\}$ (`\eqref{eq:qp-multi-soln}`). -/
-noncomputable def multiECBFDualLower (sys : ControlAffineSystem n m)
+\max\{0, -\underline{\omega}_i(x)\}$ (Eq. (27)). -/
+@[expose] noncomputable def multiECBFDualLower (sys : ControlAffineSystem n m)
     (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (r : Fin m → ℕ) (hr : ∀ i : Fin m, 0 < r i)
     (α : ∀ i : Fin m, Fin (r i) → ℝ) (yMin : Fin m → ℝ)
@@ -424,8 +423,8 @@ theorem multiECBFDualLower_def (sys : ControlAffineSystem n m)
       max 0 (-multiECBFSlackLower sys y r hr α yMin kd x i) := rfl
 
 /-- Closed-form upper Lagrange multiplier $\overline{\lambda}^*_i(x) =
-\max\{0, -\overline{\omega}_i(x)\}$ (`\eqref{eq:qp-multi-soln}`). -/
-noncomputable def multiECBFDualUpper (sys : ControlAffineSystem n m)
+\max\{0, -\overline{\omega}_i(x)\}$ (Eq. (27)). -/
+@[expose] noncomputable def multiECBFDualUpper (sys : ControlAffineSystem n m)
     (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (r : Fin m → ℕ) (hr : ∀ i : Fin m, 0 < r i)
     (α : ∀ i : Fin m, Fin (r i) → ℝ) (yMax : Fin m → ℝ)
@@ -443,7 +442,7 @@ theorem multiECBFDualUpper_def (sys : ControlAffineSystem n m)
       max 0 (-multiECBFSlackUpper sys y r hr α yMax kd x i) := rfl
 
 /-- Stacked closed-form dual multiplier vector $\bm{\lambda}^*(x) \in \mathbb{R}^{m \oplus m}$. -/
-noncomputable def multiECBFDualVec (sys : ControlAffineSystem n m)
+@[expose] noncomputable def multiECBFDualVec (sys : ControlAffineSystem n m)
     (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (r : Fin m → ℕ) (hr : ∀ i : Fin m, 0 < r i)
     (α : ∀ i : Fin m, Fin (r i) → ℝ) (yMin yMax : Fin m → ℝ)
@@ -454,8 +453,8 @@ noncomputable def multiECBFDualVec (sys : ControlAffineSystem n m)
 
 /-- Closed-form multi-ECBF QP feedback controller
 $u^*(x) = k_{\mathrm{d}}(x) + \sum_{i=1}^m (\underline{\lambda}^*_i(x) - \overline{\lambda}^*_i(x))
-G(x)^{-1} b_i(x)$ (`\eqref{eq:qp-multi-soln}`). -/
-noncomputable def multiECBFClosedFormController (sys : ControlAffineSystem n m)
+G(x)^{-1} b_i(x)$ (Eq. (27)). -/
+@[expose] noncomputable def multiECBFClosedFormController (sys : ControlAffineSystem n m)
     (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (r : Fin m → ℕ) (hr : ∀ i : Fin m, 0 < r i)
     (α : ∀ i : Fin m, Fin (r i) → ℝ) (yMin yMax : Fin m → ℝ)
@@ -468,7 +467,7 @@ noncomputable def multiECBFClosedFormController (sys : ControlAffineSystem n m)
         ((gramDecouplingMatrix sys y r x)⁻¹ *ᵥ (decouplingRow sys y r x i).ofLp)
 
 /-- Primal-dual KKT verification for the closed-form solution `(u^*(x), λ^*(x))` under
-$G(x) = B(x)^\top B(x)$ (`\eqref{eq:stationarity}`–`\eqref{eq:complimentary-slackness}`). -/
+$G(x) = B(x)^\top B(x)$ (Eqs. (29)–(32)). -/
 theorem multiECBFClosedForm_isQPKKT (sys : ControlAffineSystem n m)
     (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (r : Fin m → ℕ) (hr : ∀ i : Fin m, 0 < r i)
@@ -639,7 +638,7 @@ theorem multiECBFClosedForm_isQPKKT (sys : ControlAffineSystem n m)
     rw [hGu, hJT]
     ring
 
-/-- **Theorem 3 (`\label{thm:closed-form}`, `\eqref{eq:qp-multi-soln}`)**:
+/-- **Theorem 3 (Eq. (27))**:
 When $G(x) = B(x)^\top B(x)$, the optimal multi-ECBF QP controller `multiECBFQPController`
 coincides at every $x \in E_{\mathrm{set}}$ with the explicit closed-form controller
 `multiECBFClosedFormController`. -/

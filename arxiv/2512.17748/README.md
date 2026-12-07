@@ -1,5 +1,7 @@
 # Methods and Tools for Secure Quantum Clouds with a Specific Case Study on Homomorphic Encryption (`arXiv:2512.17748`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical constructions, algebraic identities, homomorphic addition
 properties, and carry-assisted arithmetic extensions from Sections 4 and 5 of *Methods and Tools
 for Secure Quantum Clouds with a specific Case Study on Homomorphic Encryption*

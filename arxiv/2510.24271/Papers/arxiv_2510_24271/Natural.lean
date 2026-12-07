@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: P. L. Krapivsky, J. M. Luck, "Regularized
-   products of Gauss and Eisenstein integers and primes", arXiv:2510.24271,
-   https://arxiv.org/abs/2510.24271. Original paper copyright (c) 2025 the author(s), licensed
+   products of Gauss and Eisenstein integers and primes", arXiv:2510.24271v2,
+   https://arxiv.org/abs/2510.24271v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,31 +25,30 @@ import PaperLib.NumberTheory.LSeries.AnalyticIdentities
 
 This module formalizes Section 1 (natural integer and prime results) and Section 2 of
 P. L. Krapivsky and J. M. Luck, *"Regularized products of Gauss and Eisenstein integers and
-primes"* (`arXiv:2510.24271`), following the Muñoz García–Pérez-Marco method for the
+primes"* (`arXiv:2510.24271v2`), following the Muñoz García–Pérez-Marco method for the
 zeta-regularized product of natural primes using standard Lean axioms.
 
 ## Source correspondence (`1.tex`)
 
-- **Section 1, eq. (1)–(3) (`\ref{qpnat}`, lines 66–77)** and **Section 2.1 (`\ref{natural}`,
-  lines 118–154)**:
-  - `\ref{zeta}`: `riemannZeta_eq_tsum`, `riemannZeta_eq_tsum_pnat`,
+- **Section 1, eqs. (1)–(3) (lines 66–77)** and **Section 2.1 (lines 118–154)**:
+  - **Eq. (9)**: `riemannZeta_eq_tsum`, `riemannZeta_eq_tsum_pnat`,
     `riemannZeta_eulerProduct_hasProd`, `riemannZeta_eulerProduct_tprod`.
-  - `\ref{z0}`: `riemannZeta_zero_eq`, `deriv_riemannZeta_zero_eq`.
-  - `\ref{lnpnatural}`, `\ref{euler}`: `naturalIntLogDeriv`, `naturalIntRegProd`,
+  - **Eq. (11)**: `riemannZeta_zero_eq`, `deriv_riemannZeta_zero_eq`.
+  - **Eqs. (10), (12)**: `naturalIntLogDeriv`, `naturalIntRegProd`,
     `naturalIntRegProdComplex`, `naturalIntRegProd_eq`, `naturalIntRegProdComplex_eq`.
-- **Section 2.2 (`\ref{naturalprimes}`, lines 156–239)**:
-  - `\ref{ah}` and Möbius characterization: `moebius_apply_eq_neg_one_pow_card`,
+- **Section 2.2 (lines 156–239)**:
+  - **Eq. (14)** and Möbius characterization (Eq. (15)): `moebius_apply_eq_neg_one_pow_card`,
     `moebius_apply_eq_zero_of_not_squarefree`, `moebius_apply_eq_ite`,
     `moebius_eq_neg_one_pow_of_prod_primes`, `hasSum_moebius_div_mul_neg_log`,
     `hasProd_exp_neg_moebius_div_mul_log`, `hasSum_moebius_div_mul_neg_real_log`,
     `hasProd_rpow_neg_moebius_div`.
-  - `\ref{zdef}`, `\ref{ezprod}`: `hasProd_exp_prime_cpow_neg`,
+  - **Eqs. (16), (18)**: `hasProd_exp_prime_cpow_neg`,
     `hasSum_uncurry_moebius_div_mul_neg_log_prime`,
     `tsum_moebius_div_mul_neg_log_prime_comm`,
     `hasSum_moebius_div_mul_primeZeta_add_higherPower`,
     `hasProd_exp_moebius_div_mul_primeZeta_add_higherPower`,
     `hasProd_riemannZeta_re_rpow_moebius_div`.
-  - Prime zeta logarithmic derivative (`\ref{zpz}`–`\ref{zp}`):
+  - Prime zeta logarithmic derivative (Eqs. (19)–(24), in particular Eqs. (20)–(22)):
     `deriv_primeZeta_eq_neg_tsum`, `hasSum_moebius_mul_logDeriv_riemannZeta`,
     `deriv_primeZeta_eq_tsum_moebius_logDeriv`, `LSeries_moebius_eq_inv_riemannZeta`,
     `moebiusRegSum`, `naturalPrimeLogDerivReg`, `naturalPrimeLogDerivReg_eq`,

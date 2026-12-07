@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pascal Bergsträßer, Ryan Cotterell, Anthony
-   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v1),
+   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v3),
    https://arxiv.org/abs/2510.19315. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Linarith
 # NP Decision Procedures for `P`-only and `F`-only LTL Fragments
 
 This module proves the NP upper bounds of Sistla & Clarke (1985) used in Corollary 13 of
-`arXiv:2510.19315v1`:
+`arXiv:2510.19315v3`:
 - `pastLTLNonEmpty_mem_NP`: `PastLTLNonEmpty ∈ Cslib.Complexity.NP encLTL`.
 - `futureLTLNonEmpty_mem_NP`: `FutureLTLNonEmpty ∈ Cslib.Complexity.NP encLTL`.
 
@@ -1049,7 +1049,7 @@ private theorem alphSize_le_ltlSize (R : LTLRecognizer) : R.alphSize ≤ ltlSize
   omega
 
 /-- Non-emptiness of `P`-only LTL recognizers is in `NP` (Sistla & Clarke 1985; used in
-Corollary 13 of `arXiv:2510.19315v1`). -/
+Corollary 13 of `arXiv:2510.19315v3`). -/
 theorem pastLTLNonEmpty_mem_NP : PastLTLNonEmpty ∈ Cslib.Complexity.NP encLTL := by
   rw [mem_NP]
   refine ⟨(Polynomial.X + 1) ^ 2, pastLTLVerifier, polyTime_pfVerifier true, ?_⟩
@@ -1120,7 +1120,7 @@ theorem pastLTLNonEmpty_mem_NP : PastLTLNonEmpty ∈ Cslib.Complexity.NP encLTL 
         simpa [hOp] using h.trans hw_eval
 
 /-- Non-emptiness of `F`-only LTL recognizers is in `NP` (Sistla & Clarke 1985; used in
-Corollary 13 of `arXiv:2510.19315v1`). -/
+Corollary 13 of `arXiv:2510.19315v3`). -/
 theorem futureLTLNonEmpty_mem_NP : FutureLTLNonEmpty ∈ Cslib.Complexity.NP encLTL := by
   rw [mem_NP]
   refine ⟨(Polynomial.X + 1) ^ 2, futureLTLVerifier, polyTime_pfVerifier false, ?_⟩

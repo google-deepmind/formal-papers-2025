@@ -20,11 +20,11 @@ import Mathlib.MeasureTheory.Measure.Prod
 import TauCeti.Analysis.Calculus.Gradient
 
 /-!
-# Repaired Convergence Theorems, Errata Counterexamples, and Joint Privacy-Convergence Feasibility
+# Repaired Convergence, Discrepancy Counterexamples, and Joint Privacy-Convergence Feasibility
 
 Finite-horizon convergence theory of the repaired $\mathrm{DPP}^2$ algorithm ($\tau > 0$,
-$\rho \ge \tau$), genuine-carrier errata counterexamples, and joint convergence-privacy parameter
-selection from Zichong Ou, Dandan Wang, Zixuan Liu, and Jie Lu, *Distributed Nonconvex
+$\rho \ge \tau$), genuine-carrier discrepancy counterexamples, and joint convergence-privacy
+parameter selection from Zichong Ou, Dandan Wang, Zixuan Liu, and Jie Lu, *Distributed Nonconvex
 Optimization with Double Privacy Protection and Exact Convergence* (`arXiv:2511.02283v1`), under
 standard Lean axioms (`single-column_SupplementaryMaterial.tex`).
 
@@ -33,15 +33,16 @@ standard Lean axioms (`single-column_SupplementaryMaterial.tex`).
 - **Measurability/integrability**: `continuous_dpp2GenState_omega`,
   `integrable_optimalityGapW_horizon`, `integrable_lyapunovV_horizon`,
   `integrable_lyapunovHatV_horizon`, `integrable_consensusAndGap_horizon`.
-- **Theorem 1 (`\label{theorem:nonconvex}`, Appendix C)**:
+- **Theorem 1 (`single-column_SupplementaryMaterial.tex:480-498`, Appendix C at lines 805-850)**:
   `dpp2GenState_nonconvex_convergence`, `dpp2GenState_nonconvex_convergence_of_stepsize`,
   `theorem1_unamended_hatV0_counterexample`.
-- **Theorem 2 (`\label{theorem:PL}`, Appendix D)**: `lyapZeta6`, `lyapZeta6_def`,
-  `lyapZeta6_apply`, `lyapZeta6_div_lyapZeta4_mem_Ioo`, `dpp2GenState_PL_convergence`,
-  `theorem2_unamended_zeta6_singularity`, `theorem2_unamended_rate_counterexample`.
+- **Theorem 2 (`single-column_SupplementaryMaterial.tex:516-527`, Appendix D at lines 867-896)**:
+  `lyapZeta6`, `lyapZeta6_def`, `lyapZeta6_apply`, `lyapZeta6_div_lyapZeta4_mem_Ioo`,
+  `dpp2GenState_PL_convergence`, `theorem2_unamended_zeta6_singularity`,
+  `theorem2_unamended_rate_counterexample`.
 - **Section V**: `exists_dpp2_convergent_and_dp_params`,
   `exists_dpp2_pl_convergent_and_dp_params`, `nonconvexSumPL_joint_convergent_and_dp_witness`.
-- **Errata**: omitted $\|\mathbf{s}^0\|_{\mathbf{K}}^2$ in $\hat{V}_0$ (Theorem 1),
+- **Discrepancies**: omitted $\|\mathbf{s}^0\|_{\mathbf{K}}^2$ in $\hat{V}_0$ (Theorem 1),
   $\zeta_6^{\mathrm{orig}} \le \zeta_4(1 - \bar{r}^2)$ singularity (Theorem 2), and omitted
   $1/N$ factor in $\frac{\alpha\nu}{4N}$ (Theorem 2).
 -/
@@ -541,7 +542,7 @@ private lemma sq_mean_mul_le_integral {Ω : Type*} [MeasurableSpace Ω] {μ : Me
 
 end MomentHelpers
 
-/-! ### 2. Theorem 1: Sublinear Convergence and Erratum -/
+/-! ### 2. Theorem 1: Sublinear Convergence and Discrepancy -/
 
 section NonconvexConvergence
 
@@ -677,7 +678,7 @@ theorem dpp2GenState_nonconvex_convergence_of_stepsize {N d : ℕ} [NeZero N] (h
       dpp2GenState_nonconvex_convergence hN hd hL hf hf_lb hβnn hβα hgBar hγ hτ hτlMin hτρ hα_pos
         hα hc_θ hθ hθ_le hgBar_le hρgBar hgBar_hi h12 h345 h67 hu_w hu_e hr η x₀ K⟩
 
-/-- **Theorem 1 erratum counterexample (omitted $\|\mathbf{s}^0\|_{\mathbf{K}}^2$ in
+/-- **Theorem 1 discrepancy counterexample (omitted $\|\mathbf{s}^0\|_{\mathbf{K}}^2$ in
 $\hat{V}_0$)**: on `L = pathMatrixL3 1` and `f = shiftedQuadObjectives a` ($a \ne 0$) initialized
 at $\mathbf{x}^0 = 0$ with horizon $K = 1$, under admissible Theorem 1 stepsizes ($0 < \beta <
 \alpha / \bar{\lambda}_{\mathbf{L}}$, $0 < \zeta_3$, $1 \le \zeta_4$, $0 < \zeta_5$) and any
@@ -799,7 +800,7 @@ theorem theorem1_unamended_hatV0_counterexample {a : EuclideanSpace ℝ (Fin 1)}
 
 end NonconvexConvergence
 
-/-! ### 3. Theorem 2: Linear Convergence under P-Ł and Errata -/
+/-! ### 3. Theorem 2: Linear Convergence under P-Ł and Discrepancies -/
 
 section PLConvergence
 
@@ -969,7 +970,7 @@ theorem dpp2GenState_PL_convergence {N d : ℕ} [NeZero N] (hN : 2 ≤ N) (hd : 
   rwa [← mul_assoc, inv_mul_cancel₀ hζ₃_pos.ne', one_mul, ← one_div, mul_left_comm, ← mul_assoc]
     at hm2
 
-/-- **Theorem 2 erratum counterexample (singularity in $\zeta_6^{\mathrm{orig}}$)**: with
+/-- **Theorem 2 discrepancy counterexample (singularity in $\zeta_6^{\mathrm{orig}}$)**: with
 `L = pathMatrixL3 1`, `f = shiftedQuadObjectives 0` ($\nu = 3$), and repaired stepsizes, choosing
 $r_i = \sqrt{1 - \min(1/2, m / (2 \zeta_4))} \in (0, 1)$ makes the unamended branch
 $\zeta_4(1 - \bar{r}^2)$ minimal in $\zeta_6^{\mathrm{orig}}$, forcing
@@ -1045,9 +1046,11 @@ private lemma scaledQuad3_props {a₀ : ℝ} (ha₀ : 0 < a₀) :
   have hgrad_eq : ∀ i x, gradient (f i) x = a₀ • x := fun i x ↦ (hgrad_f i x).gradient
   have hglob : ∀ x, globalObjective f x = (3 * a₀ / 2) * ‖x‖ ^ 2 := fun x ↦ by
     rw [globalObjective_apply, Fin.sum_univ_three]; dsimp only [f]; ring
-  have hopt0 : optValue f = 0 := le_antisymm
-    (csInf_le ⟨0, by rintro _ ⟨y, rfl⟩; rw [hglob y]; positivity⟩ ⟨0, by rw [hglob 0]; simp⟩)
-    (le_csInf ⟨0, ⟨0, by rw [hglob 0]; simp⟩⟩ (by rintro _ ⟨y, rfl⟩; rw [hglob y]; positivity))
+  have hopt0 : optValue f = 0 := by
+    rw [optValue_def]
+    exact le_antisymm
+      (csInf_le ⟨0, by rintro _ ⟨y, rfl⟩; rw [hglob y]; positivity⟩ ⟨0, by rw [hglob 0]; simp⟩)
+      (le_csInf ⟨0, ⟨0, by rw [hglob 0]; simp⟩⟩ (by rintro _ ⟨y, rfl⟩; rw [hglob y]; positivity))
   refine ⟨isSmoothLocalObjectives_iff_lipschitz.mpr fun i ↦ ⟨ha₀.le, fun x ↦
       (hgrad_f i x).differentiableAt, fun x y ↦ by
         rw [hgrad_eq i x, hgrad_eq i y, ← smul_sub, norm_smul, Real.norm_of_nonneg ha₀.le]⟩,
@@ -1061,7 +1064,7 @@ private lemma scaledQuad3_props {a₀ : ℝ} (ha₀ : 0 < a₀) :
   rw [hglob, hopt0, hg, norm_smul, Real.norm_of_nonneg (by positivity : 0 ≤ 3 * a₀), mul_pow]
   linarith [show 2 * (3 * a₀) * ((3 * a₀ / 2) * ‖x‖ ^ 2 - 0) = (3 * a₀) ^ 2 * ‖x‖ ^ 2 by ring]
 
-/-- **Theorem 2 erratum counterexample (omitted $1/N$ factor in $\frac{\alpha \nu N}{4}$)**:
+/-- **Theorem 2 discrepancy counterexample (omitted $1/N$ factor in $\frac{\alpha \nu N}{4}$)**:
 on `L = pathMatrixL3 1` ($N = 3, d = 1$) with $f_i(x) = \frac{a_0}{2}\|x\|^2$ ($a_0 = 10^{-10}$,
 $\nu = 3 a_0$, $\bar{M} = a_0$), $x_0 = \mathbf{1}_3 \otimes e_0$, $r = 1/2$, $u_w = u_e = 1$, and
 valid repaired stepsizes yielding $\zeta_4 = 1$, the unamended rate $\zeta^{\mathrm{orig}} =

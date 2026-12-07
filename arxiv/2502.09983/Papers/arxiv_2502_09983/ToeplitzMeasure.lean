@@ -65,7 +65,7 @@ From `main.tex` (`arXiv:2502.09983v1`):
   all `f ∈ F_α^∞` and matches the upper bound in `main.tex:439`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Filter Metric Set TopologicalSpace Topology
 open scoped Real ENNReal NNReal ComplexConjugate ZeroAtInfty
@@ -76,7 +76,7 @@ namespace Papers.arxiv_2502_09983
 
 /-- Toeplitz operator with positive Borel measure symbol `μ` (`main.tex:78-80, 425-427`):
 `T_μ f(z) = (α / π) ∫_ℂ f(ω) conj(K_z(ω)) exp(-α ‖ω‖^2) dμ(ω)`. -/
-def toeplitzMeasureFun (α : ℝ) (μ : Measure ℂ) (f : ℂ → ℂ) (z : ℂ) : ℂ :=
+@[expose] def toeplitzMeasureFun (α : ℝ) (μ : Measure ℂ) (f : ℂ → ℂ) (z : ℂ) : ℂ :=
   ((α / π : ℝ) : ℂ) *
     ∫ ω : ℂ, f ω * conj (Complex.fockRawKernel α z ω) * (Real.exp (-α * ‖ω‖ ^ 2) : ℂ) ∂μ
 
@@ -536,7 +536,7 @@ theorem fockInner_toeplitzMeasureFun_fockNormKernelFun {α : ℝ} (hα : 0 < α)
 /-! ### 2. Boundedness, Compactness, Continuous Linear Maps, and Montel Equivalence -/
 
 /-- Boundedness of `T_μ` on `F_α^∞` (`main.tex:430-431`). -/
-def IsBoundedToeplitzMeasure (α : ℝ) (μ : Measure ℂ) : Prop :=
+@[expose] def IsBoundedToeplitzMeasure (α : ℝ) (μ : Measure ℂ) : Prop :=
   Complex.HasFiniteBerezinMeasure α 1 μ ∧
     ∃ C > 0, ∀ f : ℂ → ℂ, Complex.MemFockLp α ∞ f →
       Complex.MemFockLp α ∞ (toeplitzMeasureFun α μ f) ∧
@@ -560,7 +560,7 @@ theorem isBoundedToeplitzMeasure_def (α : ℝ) (μ : Measure ℂ) :
               C * Complex.fockAlphaNorm α ∞ f := Iff.rfl
 
 /-- Compactness of `T_μ` on `F_α^∞` (`main.tex:454-466`). -/
-def IsCompactToeplitzMeasure (α : ℝ) (μ : Measure ℂ) : Prop :=
+@[expose] def IsCompactToeplitzMeasure (α : ℝ) (μ : Measure ℂ) : Prop :=
   IsBoundedToeplitzMeasure α μ ∧
     ∀ f : ℕ → ℂ → ℂ, BoundedLocallyNull α ∞ f →
       Tendsto (fun n : ℕ ↦ Complex.fockAlphaNorm α ∞ (toeplitzMeasureFun α μ (f n))) atTop (𝓝 0)
@@ -581,7 +581,7 @@ theorem isCompactToeplitzMeasure_def (α : ℝ) (μ : Measure ℂ) :
             atTop (𝓝 0) := Iff.rfl
 
 /-- Bundled continuous linear operator `T_μ : F_α^∞ →L[ℂ] F_α^∞`. -/
-def toeplitzMeasureCLM (α : ℝ) [Fact (0 < α)] (μ : Measure ℂ)
+@[expose] def toeplitzMeasureCLM (α : ℝ) [Fact (0 < α)] (μ : Measure ℂ)
     (hμ : IsBoundedToeplitzMeasure α μ) :
     Complex.FockSpaceLp α ∞ →L[ℂ] Complex.FockSpaceLp α ∞ :=
   LinearMap.mkContinuous

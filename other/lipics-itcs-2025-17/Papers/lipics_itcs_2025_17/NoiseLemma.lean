@@ -18,7 +18,6 @@ public import Mathlib.Algebra.Polynomial.Coeff
 public import Mathlib.Algebra.Polynomial.Degree.Defs
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Papers.lipics_itcs_2025_17.Anticoncentration
 public import Papers.lipics_itcs_2025_17.Defs
 import CslibFrontier.Foundations.BooleanAnalysis.Degree
 import Mathlib.Algebra.Polynomial.Degree.Lemmas
@@ -31,6 +30,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.lipics_itcs_2025_17.Anticoncentration
 
 /-!
 # Chebyshev Node Magnitude Bound and the DFKO Noise Lemma

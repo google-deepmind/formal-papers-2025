@@ -1,10 +1,12 @@
 # `arXiv:2506.14013` — Four Squares from Three Numbers
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of:
 
 - **Authors**: Andrej Dujella, László Szalay
 - **Title**: *Four squares from three numbers*
-- **Source**: `four-squares.tex` (`arXiv:2506.14013`, 2025-06-16 snapshot; no separate arXiv version metadata file was staged alongside the source)
+- **Source**: `four-squares.tex` (`arXiv:2506.14013v1`, 2025-06-16 snapshot; no separate arXiv version metadata file was staged alongside the source)
 - **Root module**: `Papers.arxiv_2506_14013` (`Papers/arxiv_2506_14013.lean`)
 
 ## Formalization Notes

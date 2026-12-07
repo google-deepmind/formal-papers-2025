@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2505.21433"
     source_category: "arxiv"
     arxiv: "2505.21433"
-    arxiv_version: "v1"
+    arxiv_version: "v4"
     language: "en"
     note: "arXiv open-access under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/)."
 
@@ -42,9 +42,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Atsushi Miki, Toshiyasu Matsushima,
    "Necessary and Sufficient Conditions for Capacity-Achieving Private Information Retrieval
-   with Adversarial Servers", arXiv:2511.06003 (v1), https://arxiv.org/abs/2511.06003. Original
+   with Adversarial Servers", arXiv:2511.06003 (v4), https://arxiv.org/abs/2511.06003. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,15 +11,15 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
-public import Mathlib.LinearAlgebra.Vandermonde
 public import Papers.arxiv_2511_06003.CapacityConverse
 public import Papers.arxiv_2511_06003.Confirmation
 
+import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
+import Mathlib.LinearAlgebra.Vandermonde
 import Mathlib.Tactic
 
 /-!
-# Idle-Server Padding, Non-Vacuity Witnesses, and Counterexamples to Lemma 4, Theorem 3, & Theorem 5
+# Idle-Server Padding, Non-Vacuity Witnesses, and Counterexamples to Lemma 4 & Theorem 5
 
 This module formalizes:
 
@@ -35,9 +35,12 @@ This module formalizes:
    - Proves `disproof_literal_lemma4_sufficiency` (together with
      `linearQueryConstructor_cgksPaddedQuery_injective`): padding `cgksQuery` to $S \ge 3$ servers
      for $M \ge 2$ satisfies Theorem 1 correctness, Theorem 2 privacy, constructor injectivity,
-     literal Lemma 4 (`SatisfiesBasicCapacityRankCondition`), and literal Theorem 3 at $U = 0$ and
-     $B = 0$, while achieving download rate $\mathcal{C}_{\mathrm{Rob}}(2, M) <
+     and literal Lemma 4 (`SatisfiesBasicCapacityRankCondition`, i.e. the degenerate $U = 0, B = 0$
+     boundary of Theorem 3), while achieving download rate $\mathcal{C}_{\mathrm{Rob}}(2, M) <
      \mathcal{C}_{\mathrm{Rob}}(S, M)$ and failing `SatisfiesRepairedBasicCapacityRankCondition`.
+     Under Theorem 3's actual standing hypotheses $U > 0$ and $B > 0$ (`arxiv.tex:179–180`),
+     literal Theorem 3 holds (`↔`) unconditionally (`CapacityConverse.lean`,
+     `CapacityExtensions.lean`).
 3. **Deterministic Download-All Counterexample to Literal Theorem 5 (`downloadAllQuery`)**:
    - Proves `disproof_literal_theorem5_sufficiency` for all $1 \le T < S$ and $M \ge 2$ when the
      bijectivity assumption on $\psi(m, F)$ is not imposed (see `AdversarialWitnesses.lean` for
@@ -867,12 +870,14 @@ private lemma robustCapacity_two_lt_of_three_le {S M : ℕ} (hS : 3 ≤ S) (hM :
   refine Finset.sum_lt_sum (fun k _ ↦ pow_le_pow_left₀ hxS_pos.le hxS_lt_half.le k) ?_
   exact ⟨1, Finset.mem_range.mpr hM, by simpa using hxS_lt_half⟩
 
-/-- **Formal Disproof of Sufficiency in Literal Lemma 4 (Section 5.3, Eq. `\label{lemma4-1}`)**:
+/-- **Formal Disproof of Sufficiency in Literal Lemma 4 (Section 5.3, `arxiv.tex:622`)**:
 For all $S \ge 3$ and $M \ge 2$, the padded CGKS scheme `cgksPaddedQuery (K := ZMod 2) hS`
 satisfies Theorem 1 correctness, Theorem 2 single-server privacy, literal Lemma 4
-(`SatisfiesBasicCapacityRankCondition`), and literal Theorem 3 at $U = 0$ and $B = 0$, yet for
-every desired message $m \in \mathrm{Fin}\ M$ its download rate is strictly below
-$\mathcal{C}_{\mathrm{Rob}}(S, M)$. -/
+(`SatisfiesBasicCapacityRankCondition`), and the degenerate $U = 0, B = 0$ specialization of
+`SatisfiesRobustCapacityRankCondition` / `SatisfiesByzantineCapacityRankCondition` (outside
+Theorem 3's standing domain $U > 0, B > 0$ of `arxiv.tex:179–180`, under which literal
+Theorem 3 holds unconditionally), yet for every desired message $m \in \mathrm{Fin}\ M$ its
+download rate is strictly below $\mathcal{C}_{\mathrm{Rob}}(S, M)$. -/
 theorem disproof_literal_lemma4_sufficiency
     {S M : ℕ} (hS : 3 ≤ S) (hM : 2 ≤ M) :
     let hS2 : 2 ≤ S := by omega
@@ -1044,8 +1049,8 @@ private lemma rank_downloadAllQuery_subsetSubmatrix_of_notMem {S M : ℕ} {K : T
     simp [downloadAllQuery, LinearPIRQuery.subsetSubmatrix_apply, hj0]
   rw [hzero, Matrix.rank_zero]
 
-/-- **Formal Disproof of Sufficiency in Literal Theorem 5 (Section 5.5, Eqs. `\label{theorem2-1}`–
-`\label{theorem2-2}`) and Table 2**:
+/-- **Formal Disproof of Sufficiency in Literal Theorem 5 (Section 5.5, `arxiv.tex:867–868`)
+and Table 2**:
 For all $T \ge 1$, $T < S$, and $M \ge 2$ (covering the paper's standing colluding PIR regime
 $T \ge 2, T < S, M \ge 2$), the deterministic download-all scheme `downloadAllQuery` satisfies
 Theorem 1 correctness, Theorem 4 colluding privacy, literal Theorem 5

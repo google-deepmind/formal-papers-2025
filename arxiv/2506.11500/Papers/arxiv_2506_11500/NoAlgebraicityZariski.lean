@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. Bardyla, L. Elliott, J. D. Mitchell, Y.
-   Péresse, "A note on intrinsic topologies of groups", arXiv:2506.11500,
+   Péresse, "A note on intrinsic topologies of groups", arXiv:2506.11500v2,
    https://arxiv.org/abs/2506.11500. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,9 +23,9 @@ import Mathlib.Topology.Connected.TotallyDisconnected
 
 This module formalizes the pointwise-convergence characterization of $\mathfrak{Z}_4^{\pm}(G)$
 and $\mathfrak{Z}^{\pm}(G)$ for permutation groups containing the finitary symmetric group
-(Theorem 1.9 / Banakh–Guran–Protasov, `\label{citeB}`), together with the partial-bijection
+(Theorem 1.9 / Banakh–Guran–Protasov), together with the partial-bijection
 evaluation infrastructure used in Section 3 of S. Bardyla, L. Elliott, J. D. Mitchell, and
-Y. Péresse, *A note on intrinsic topologies of groups* (`arXiv:2506.11500`):
+Y. Péresse, *A note on intrinsic topologies of groups* (`arXiv:2506.11500v2`):
 
 1. **Pointwise convergence topology (`pointwisePermTopology`, `pointwiseSubgroupTopology`)**:
    properties of the pointwise topology on `Equiv.Perm X` and its subgroups (Hausdorff group
@@ -57,14 +57,14 @@ Y. Péresse, *A note on intrinsic topologies of groups* (`arXiv:2506.11500`):
 ## Source correspondence
 
 * `Group_paper__Serhii_version___1_.tex`:
-  Section 1 (`\label{citeB}` at line 248) and Section 3 (lines 565–660).
+  Section 1 (Theorem 1.9 at line 248) and Section 3 (lines 565–660).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open PaperLib Set Topology
 
@@ -75,12 +75,12 @@ namespace Papers.arxiv_2506_11500
 section Pointwise
 
 /-- The topology of pointwise convergence on `Equiv.Perm X`, viewing `X` as a discrete space. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def pointwisePermTopology (X : Type*) : TopologicalSpace (Equiv.Perm X) :=
   @Equiv.Perm.instTopologicalSpace X ⊥
 
 /-- The subspace topology of pointwise convergence inherited by a subgroup `G ≤ Equiv.Perm X`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def pointwiseSubgroupTopology {X : Type*} (G : Subgroup (Equiv.Perm X)) : TopologicalSpace G :=
   TopologicalSpace.induced (Subtype.val : G → Equiv.Perm X) (pointwisePermTopology X)
 
@@ -326,7 +326,7 @@ private lemma mem_pair_of_three_swaps_ne_one {X : Type*} [DecidableEq X]
   rcases mz1 with rfl | rfl <;> rcases mz2 with rfl | rfl <;> rcases mz3 with rfl | rfl <;>
     tauto
 
-/-- **Theorem 1.9** (`\label{citeB}`, Banakh–Guran–Protasov): For every infinite set $X$ and
+/-- **Theorem 1.9** (Banakh–Guran–Protasov): For every infinite set $X$ and
 every subgroup $G$ with $\mathrm{Sym}_\omega(X) \le G \le \mathrm{Sym}(X)$, the bounded group
 Zariski topology $\mathfrak{Z}_4^{\pm}(G)$ coincides with the full group Zariski topology
 $\mathfrak{Z}^{\pm}(G)$ and with the topology of pointwise convergence. -/
@@ -606,12 +606,12 @@ end BanakhGuranProtasov
 section PartialEval
 
 /-- Nonempty coefficient list `[a_0, a_1, ..., a_d]` of a `MonoidPolynomial M`. -/
-def monoidPolyCoeffs {M : Type*} (p : MonoidPolynomial M) : List M :=
+@[expose] def monoidPolyCoeffs {M : Type*} (p : MonoidPolynomial M) : List M :=
   p.factors ++ [p.last]
 
 /-- Right-to-left partial evaluation of a nonempty coefficient list `[a_0, a_1, ..., a_d]`
 along a partial bijection `b : X ≃. X`, computing `a_0 (b (a_1 (... (b (a_d x)))))`. -/
-def evalCoeffsRight {X : Type*} {G : Subgroup (Equiv.Perm X)}
+@[expose] def evalCoeffsRight {X : Type*} {G : Subgroup (Equiv.Perm X)}
     (b : X ≃. X) : List G → X → Option X
   | [], _ => none
   | [a], x => some ((a : Equiv.Perm X) x)

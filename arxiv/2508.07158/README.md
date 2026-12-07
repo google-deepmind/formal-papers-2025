@@ -1,5 +1,7 @@
 # Designing Optimal Dual Frames for $\ell^p$-Average Error Optimization
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Shankhadeep Mondal, Deguang Han, and R. N. Mohapatra, *"Designing optimal dual frames for $\ell^p$-average error optimization"* (`arXiv:2508.07158`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2508_07158`.
 
 ## Formalization Notes
@@ -79,7 +81,7 @@ The items below record mathematical boundary conditions and statement discrepanc
 - **Title**: *Designing optimal dual frames for $\ell^p-$average error optimization*
 - **Author(s)**: Shankhadeep Mondal, Deguang Han, R. N. Mohapatra
 - **Copyright**: Copyright © 2025 Shankhadeep Mondal, Deguang Han, R. N. Mohapatra (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.07158 (`arXiv:2508.07158`); arXiv math.FA (2025)
+- **Source**: https://arxiv.org/abs/2508.07158 (`arXiv:2508.07158v1`); arXiv math.FA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

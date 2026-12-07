@@ -1,8 +1,10 @@
-# Addressing Pitfalls in Implicit Unobserved Confounding Synthesis Using Explicit Block Hierarchical Ancestral Sampling (`arXiv:2503.09194v1`)
+# Addressing Pitfalls in Implicit Unobserved Confounding Synthesis Using Explicit Block Hierarchical Ancestral Sampling (`arXiv:2503.09194v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a Lean 4 formalization of the mathematical definitions, structural equation
 model transformations, spectral bounds, and ancestral mixed-graph constructions from
-`arXiv:2503.09194v1`.
+`arXiv:2503.09194v2`.
 
 ## Source & Attribution
 
@@ -11,7 +13,7 @@ model transformations, spectral bounds, and ancestral mixed-graph constructions 
 - **Author(s)**: Xudong Sun, Alex Markham, Pratik Misra, Carsten Marr
 - **Copyright**: Copyright © 2025 Xudong Sun, Alex Markham, Pratik Misra, Carsten Marr (retained
   under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.09194 (`arXiv:2503.09194v1`); arXiv stat.ML (2025)
+- **Source**: https://arxiv.org/abs/2503.09194 (`arXiv:2503.09194v2`); arXiv stat.ML (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -26,7 +28,7 @@ model transformations, spectral bounds, and ancestral mixed-graph constructions 
   `Papers/arxiv_2503_09194/PartialCorrelationBounds.lean`,
   `Papers/arxiv_2503_09194/CausalGraphSemantics.lean`, and
   `Papers/arxiv_2503_09194/AncestralHierarchy.lean`) and companion `README.md` are an AI-generated
-  mathematical formalization adapted from the source preprint `arXiv:2503.09194v1`. No endorsement
+  mathematical formalization adapted from the source preprint `arXiv:2503.09194v2`. No endorsement
   by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
@@ -34,7 +36,7 @@ model transformations, spectral bounds, and ancestral mixed-graph constructions 
 All declarations in this formalization are proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external megatheorem axioms. The
 formalization covers every formalizable mathematical definition, lemma, proposition, theorem,
-corollary, algorithm, and example across Sections 1–4 and Appendices A–E of `arXiv:2503.09194v1`,
+corollary, algorithm, and example across Sections 1–4 and Appendices A–E of `arXiv:2503.09194v2`,
 while reusing shared canonical carriers from `Mathlib`, `TauCeti`, and `PaperLib`
 (`PaperLib.Statistics.Causal.DSeparation`, `PaperLib.Statistics.Causal.AncestralGraph`,
 `PaperLib.LinearAlgebra.Matrix.DiagDominant`,
@@ -220,13 +222,13 @@ prose summary outside the theorem-proving scope.
 
 ## Formalization Notes
 
-During formalization of the compiled source of `arXiv:2503.09194v1`, several localized statement
+During formalization of the compiled source of `arXiv:2503.09194v2`, several localized statement
 and derivation discrepancies were identified. In each case, the formalization provides a public
 zero-`sorry` counterexample theorem proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) satisfying the paper's standing hypotheses, together with the
 corresponding sharp repaired theorem(s).
 
-1. **Multi-confounder off-diagonal cancellation in Proposition 3 (`sem_explicit_reformulate.tex:30-42`, `app_proof.tex:19-21`, `arXiv:2503.09194v1`)**:
+1. **Multi-confounder off-diagonal cancellation in Proposition 3 (`sem_explicit_reformulate.tex:30-42`, `app_proof.tex:19-21`, `arXiv:2503.09194v2`)**:
    - Proposition 3 requires each unobserved confounder $u \in J_U$ to
      have at least two nonzero loadings (`IsConfounderLoading`) and concludes that
      $\Omega' = \Lambda \mathbb{E}(\xi\xi^T) \Lambda^T + \mathbb{E}(\epsilon_O\epsilon_O^T)$
@@ -239,7 +241,7 @@ corresponding sharp repaired theorem(s).
      `Papers.arxiv_2503_09194.explicitIdioCov_mem_bidirectedPDCone_of_unique` ($|J_U| = 1$) and
      `Papers.arxiv_2503_09194.explicitIdioCov_mem_bidirectedPDCone_of_nonneg` ($\Lambda_{v,u} \ge 0$).
 
-2. **Bipartite graph condition in Corollary 1 (`sem_explicit_reformulate.tex:82-91`, `app_proof.tex:26-35`, `arXiv:2503.09194v1`)**:
+2. **Bipartite graph condition in Corollary 1 (`sem_explicit_reformulate.tex:82-91`, `app_proof.tex:26-35`, `arXiv:2503.09194v2`)**:
    - Corollary 1 asserts a three-way equivalence between (i) zero
      latent rows ($W_{UO} = 0, W_{UU} = 0$), (ii) $\xi$ having no parents (source vertices), and
      (iii) the explicit DAG being bipartite across $(\xi, Y_O)$. While (i) $\iff$ (ii) holds
@@ -252,7 +254,7 @@ corresponding sharp repaired theorem(s).
      `Papers.arxiv_2503_09194.explicitDAG_bipartite_iff` (bipartite directed edges from $J_U$ to
      $J_O$ iff $W_{OO} = 0 \land W_{UO} = 0 \land W_{UU} = 0$).
 
-3. **Inverse-transpose factor in Theorem 1 (`thm_w_transform.tex:10-100`, `subsec_connect_explicit2implicit.tex:102,191,199,248-305`, `arXiv:2503.09194v1`)**:
+3. **Inverse-transpose factor in Theorem 1 (`thm_w_transform.tex:10-100`, `subsec_connect_explicit2implicit.tex:102,191,199,248-305`, `arXiv:2503.09194v2`)**:
    - With $Q = \begin{bmatrix} I & \Sigma_{11}^{-1}\Sigma_{12} \\ 0 & I \end{bmatrix}$,
      `subsec_connect_explicit2implicit.tex:199` equates $(Q^T)^{-1}$ with $Q^{-1}$ rather than
      $(Q^{-1})^T = \begin{bmatrix} I & 0 \\ -\Sigma_{21}\Sigma_{11}^{-T} & I \end{bmatrix}$, so the
@@ -271,7 +273,7 @@ corresponding sharp repaired theorem(s).
      `Papers.arxiv_2503_09194.trueSimilarAdjW₂_obsCov_eq` prove the exact transpose-corrected
      similarity transforms and observable-covariance invariance.
 
-4. **Left vs. right scaling and column norms in Corollary 9 (`subsec_connect_explicit2implicit.tex:324-349`, `arXiv:2503.09194v1`)**:
+4. **Left vs. right scaling and column norms in Corollary 9 (`subsec_connect_explicit2implicit.tex:324-349`, `arXiv:2503.09194v2`)**:
    - Corollary 9 states that among invertible $Q$,
      only diagonal $Q^T$ or right-scaled orthogonal $Q \sqrt{\mathrm{diag}(d)}$ preserve diagonality
      of $Q^T \mathrm{diag}(d) Q$. The exact necessary and sufficient condition for $d > 0$ is
@@ -284,7 +286,7 @@ corresponding sharp repaired theorem(s).
      $Q_2^T \mathrm{diag}(d) Q_2$ diagonal) and
      `Papers.arxiv_2503_09194.congruent_diagonal_isDiag_iff_exists_orthogonal_mul_diagonal`.
 
-5. **Boundary case $\Delta_i(\Omega) = 1$ in Lemma 3 and precision matrix formula in Lemma 5 Eq. (21) (`previous_dgp_sem.tex:49-60,134-146`, `app_proof.tex:55-79`, `arXiv:2503.09194v1`)**:
+5. **Boundary case $\Delta_i(\Omega) = 1$ in Lemma 3 and precision matrix formula in Lemma 5 Eq. (21) (`previous_dgp_sem.tex:49-60,134-146`, `app_proof.tex:55-79`, `arXiv:2503.09194v2`)**:
    - In Lemma 3, Varah's bound yields weak
      inequality $|\mu| \le \max_i \Delta_i(\Omega)^{-1}$, and for $\Delta_i(\Omega) = 1$ the
      non-diagonal matrix $\Omega = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix} \in \mathcal{C}_B$
@@ -300,7 +302,7 @@ corresponding sharp repaired theorem(s).
      `Papers.arxiv_2503_09194.sem_partialCorr_typo_counterexample` alongside the exact identity
      `Papers.arxiv_2503_09194.sem_precision_eq`.
 
-6. **Omitted quadratic $W^T W$ term and resolvent row-norm factor in Lemma 6, Corollary 4, Lemma 9, and Theorem 2 (`previous_dgp_sem.tex:163-258`, `proof_inv_Sigma_spectrum.tex:44-47`, `app_proof.tex:94-157`, `arXiv:2503.09194v1`)**:
+6. **Omitted quadratic $W^T W$ term and resolvent row-norm factor in Lemma 6, Corollary 4, Lemma 9, and Theorem 2 (`previous_dgp_sem.tex:163-258`, `proof_inv_Sigma_spectrum.tex:44-47`, `app_proof.tex:94-157`, `arXiv:2503.09194v2`)**:
    - In `proof_inv_Sigma_spectrum.tex:44-47`, the quadratic term $W^T W$ in
      $(I - W)^T (I - W) = I - W - W^T + W^T W$ is dropped via $(P L^T P^T)(P L P^T) = P L^2 P^T = 0$,
      whereas $P L^T L P^T$ vanishes only when $W = 0$. In `app_proof.tex:106-116`, Ostrowski's
@@ -320,7 +322,7 @@ corresponding sharp repaired theorem(s).
      `Papers.arxiv_2503_09194.abs_eigenvalue_partialCorrMatrix_sem_le_of_isDAG` (closed-form
      repaired Theorem 2).
 
-7. **Reversed edge orientation in Algorithm 1 line 18 (`algorithm_dag2ancestral.tex:17-18`, `arXiv:2503.09194v1`)**:
+7. **Reversed edge orientation in Algorithm 1 line 18 (`algorithm_dag2ancestral.tex:17-18`, `arXiv:2503.09194v2`)**:
    - Line 18 writes "If $d_1 \notin \mathrm{an}(d_2)$ but $d_2 \in \mathrm{an}(d_1)$, add edge
      $d_1 \rightarrow d_2$", which points from descendant to ancestor and creates a directed cycle,
      whereas Figures 2–3 orient the edge $C \rightarrow A$ from ancestor to descendant.
@@ -334,23 +336,23 @@ corresponding sharp repaired theorem(s).
      `Papers.arxiv_2503_09194.isAncestral_elimHiddenList`.
 
 8. **Additional localized remarks**:
-   - **Absolute-value repair in Lemma 7 (`previous_dgp_sem.tex`, `arXiv:2503.09194v1`)**:
+   - **Absolute-value repair in Lemma 7 (`previous_dgp_sem.tex`, `arXiv:2503.09194v2`)**:
      The source statement of Lemma 7 bounds the spectral radius of $W + W^T$ in terms of
      $\max_{i,j} W_{i,j}$ rather than $\max_{i,j} |W_{i,j}|$, which does not control negative
      weights; `Papers.arxiv_2503_09194.abs_eigenvalue_add_transpose_le_maxSupportDeg_mul_of_noTwoCycles`
      repairs this bound by replacing $\max_{i,j} W_{i,j}$ with $\max_{i,j} |W_{i,j}|$.
-   - **Example 2 full $3 \times 3$ PD model containment (`parameter_unidentifiability.tex:34-43`, `arXiv:2503.09194v1`)**:
+   - **Example 2 full $3 \times 3$ PD model containment (`parameter_unidentifiability.tex:34-43`, `arXiv:2503.09194v2`)**:
      The parameter substitution in lines 37–43 matches all off-diagonal covariances
      (`Papers.arxiv_2503_09194.starThreeModel_ssubset_canonicalThreeModel`) and embeds the
      high-noise regime strictly
      (`Papers.arxiv_2503_09194.starThreeHighNoisePDModel_ssubset_canonicalThreePDModel`), while
      for small error variances the doubled latent variance contributions on the diagonal create a
      trace obstruction (`Papers.arxiv_2503_09194.starThreePDModel_diff_canonicalThreePDModel_nonempty`).
-   - **Figure 4 caption (`sec_illustration_block_hierarchy.tex:12`, `arXiv:2503.09194v1`)**:
+   - **Figure 4 caption (`sec_illustration_block_hierarchy.tex:12`, `arXiv:2503.09194v2`)**:
      The prose caption mentions `$X_0$` while the rendered `ancestral`/`subDAG` panels hide root
      vertex `1` ($X_1$); `Papers.arxiv_2503_09194.dagToAncestralADMG_fig45DAG_root_properties`
      formalizes the rendered graph hiding vertex `1`.
-   - **Notational typos in Section 2.1 (`sem_intro_implicit.tex:64` and `trek.tex:16`, `arXiv:2503.09194v1`)**:
+   - **Notational typos in Section 2.1 (`sem_intro_implicit.tex:64` and `trek.tex:16`, `arXiv:2503.09194v2`)**:
      `sem_intro_implicit.tex:64` writes $[W^{-1}]_{i,j}$ where $W$ is nilpotent and the intended
      ancestral reachability matrix is the resolvent $[(I - W)^{-1}]_{i,j}$
      (`Papers.arxiv_2503_09194.ancestralRestrictedResolventSpace`); `trek.tex:16` displays

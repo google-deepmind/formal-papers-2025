@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. A. Vyguzov, F. S. Stonyakin,
-   "Frank-Wolfe Algorithms for (L0, L1)-smooth functions", arXiv:2510.16468,
+   "Frank-Wolfe Algorithms for (L0, L1)-smooth functions", arXiv:2510.16468 (v5),
    https://arxiv.org/abs/2510.16468, DOI: https://doi.org/10.23952/jnva.10.2026.3.05. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -12,9 +12,9 @@ module
 -/
 
 public import Papers.arxiv_2510_16468.FixedStepsize
-public import Papers.arxiv_2510_16468.Geometry
 public import Papers.arxiv_2510_16468.Smoothness
 
+import Papers.arxiv_2510_16468.Geometry
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Papers.arxiv_2510_16468.SmoothnessExamples
 
@@ -25,50 +25,50 @@ Formalization of the scalar sublinear recurrence lemma, the `O(1 / (k + 3))` sub
 rate for fixed-stepsize $(L_0, L_1)$-Frank–Wolfe on general convex $(L_0, L_1)$-smooth objectives
 over compact convex sets in real Hilbert spaces `E`, and a joint 2D logistic-ball witness from
 A. A. Vyguzov and F. S. Stonyakin, *Frank-Wolfe Algorithms for $(L_0, L_1)$-smooth functions*
-(`arXiv:2510.16468`, compiled source `FW_L0,L1.tex`, Section 4).
+(`arXiv:2510.16468v5`, compiled source `FW_L0,L1.tex`, Section 5).
 
 ## Main declarations
 
 - **Scalar recurrence lemmas**:
-  `Papers.«arxiv-2510.16468».sublinear_recurrence_le`,
-  `Papers.«arxiv-2510.16468».sublinear_recurrence_le_all`,
-  `Papers.«arxiv-2510.16468».sublinear_mixed_recurrence_le`.
+  `Papers.arxiv_2510_16468.sublinear_recurrence_le`,
+  `Papers.arxiv_2510_16468.sublinear_recurrence_le_all`,
+  `Papers.arxiv_2510_16468.sublinear_mixed_recurrence_le`.
 - **Trajectory gradient boundedness**:
-  `Papers.«arxiv-2510.16468».bddAbove_norm_gradient_traj_of_isCompact`,
-  `Papers.«arxiv-2510.16468».IsL0L1FWTraj.bddAbove_norm_gradient`.
+  `Papers.arxiv_2510_16468.bddAbove_norm_gradient_traj_of_isCompact`,
+  `Papers.arxiv_2510_16468.IsL0L1FWTraj.bddAbove_norm_gradient`.
 - **Sublinear convergence rates**:
-  `Papers.«arxiv-2510.16468».IsL0L1FWTraj.sublinear_rate_prefix_of_isLocalL0L1Smooth`,
-  `Papers.«arxiv-2510.16468».IsL0L1FWTraj.sublinear_rate_prefix_of_isL0L1Smooth`,
-  `Papers.«arxiv-2510.16468».IsL0L1FWTraj.sublinear_rate_of_isLocalL0L1Smooth`,
-  `Papers.«arxiv-2510.16468».IsL0L1FWTraj.sublinear_rate_of_isL0L1Smooth`,
-  `Papers.«arxiv-2510.16468».IsL0L1FWTraj.sublinear_rate_diam_of_isLocalL0L1Smooth`,
-  `Papers.«arxiv-2510.16468».IsL0L1FWTraj.sublinear_rate_diam_of_isL0L1Smooth`.
+  `Papers.arxiv_2510_16468.IsL0L1FWTraj.sublinear_rate_prefix_of_isLocalL0L1Smooth`,
+  `Papers.arxiv_2510_16468.IsL0L1FWTraj.sublinear_rate_prefix_of_isL0L1Smooth`,
+  `Papers.arxiv_2510_16468.IsL0L1FWTraj.sublinear_rate_of_isLocalL0L1Smooth`,
+  `Papers.arxiv_2510_16468.IsL0L1FWTraj.sublinear_rate_of_isL0L1Smooth`,
+  `Papers.arxiv_2510_16468.IsL0L1FWTraj.sublinear_rate_diam_of_isLocalL0L1Smooth`,
+  `Papers.arxiv_2510_16468.IsL0L1FWTraj.sublinear_rate_diam_of_isL0L1Smooth`.
 - **Joint 2D intended-domain witness**:
-  `Papers.«arxiv-2510.16468».exists_theorem3_logistic_ball_witness`.
+  `Papers.arxiv_2510_16468.exists_theorem3_logistic_ball_witness`.
 
 ## Source correspondence
 
-Read against `FW_L0,L1.tex`:
+Read against `FW_L0,L1.tex` (`arXiv:2510.16468v5`):
 
-- Section 4, `\label{lemma:subopt_rate}`:
-  `Papers.«arxiv-2510.16468».sublinear_recurrence_le`,
-  `Papers.«arxiv-2510.16468».sublinear_recurrence_le_all`,
-  `Papers.«arxiv-2510.16468».sublinear_mixed_recurrence_le`.
-- Section 5, `\label{th:sublinear_conv_rate2}` and Section 2, `\label{tab:fw_convergence_summary}`:
-  `Papers.«arxiv-2510.16468».bddAbove_norm_gradient_traj_of_isCompact`,
-  `Papers.«arxiv-2510.16468».IsL0L1FWTraj.bddAbove_norm_gradient`,
-  `Papers.«arxiv-2510.16468».IsL0L1FWTraj.sublinear_rate_prefix_of_isLocalL0L1Smooth`,
-  `Papers.«arxiv-2510.16468».IsL0L1FWTraj.sublinear_rate_prefix_of_isL0L1Smooth`,
-  `Papers.«arxiv-2510.16468».IsL0L1FWTraj.sublinear_rate_of_isLocalL0L1Smooth`,
-  `Papers.«arxiv-2510.16468».IsL0L1FWTraj.sublinear_rate_of_isL0L1Smooth`,
-  `Papers.«arxiv-2510.16468».IsL0L1FWTraj.sublinear_rate_diam_of_isLocalL0L1Smooth`,
-  `Papers.«arxiv-2510.16468».IsL0L1FWTraj.sublinear_rate_diam_of_isL0L1Smooth`,
-  `Papers.«arxiv-2510.16468».exists_theorem3_logistic_ball_witness`.
+- Section 5, Lemma 5 (`FW_L0,L1.tex`, lines 666–697):
+  `Papers.arxiv_2510_16468.sublinear_recurrence_le`,
+  `Papers.arxiv_2510_16468.sublinear_recurrence_le_all`,
+  `Papers.arxiv_2510_16468.sublinear_mixed_recurrence_le`.
+- Section 5, Theorem 3 (`FW_L0,L1.tex`, lines 699–810) and Section 2, Table 1
+  (`FW_L0,L1.tex`, lines 120–163):
+  `Papers.arxiv_2510_16468.bddAbove_norm_gradient_traj_of_isCompact`,
+  `Papers.arxiv_2510_16468.IsL0L1FWTraj.bddAbove_norm_gradient`,
+  `Papers.arxiv_2510_16468.IsL0L1FWTraj.sublinear_rate_prefix_of_isLocalL0L1Smooth`,
+  `Papers.arxiv_2510_16468.IsL0L1FWTraj.sublinear_rate_prefix_of_isL0L1Smooth`,
+  `Papers.arxiv_2510_16468.IsL0L1FWTraj.sublinear_rate_of_isLocalL0L1Smooth`,
+  `Papers.arxiv_2510_16468.IsL0L1FWTraj.sublinear_rate_of_isL0L1Smooth`,
+  `Papers.arxiv_2510_16468.IsL0L1FWTraj.sublinear_rate_diam_of_isLocalL0L1Smooth`,
+  `Papers.arxiv_2510_16468.IsL0L1FWTraj.sublinear_rate_diam_of_isL0L1Smooth`,
+  `Papers.arxiv_2510_16468.exists_theorem3_logistic_ball_witness`.
 
-Note: Both `\label{lemma:subopt_rate}` and `\label{th:sublinear_conv_rate2}` hold as stated, and
-generalize to `0 ≤ L₀`, nonnegative residuals `0 ≤ h j`, and finite-prefix gradient suprema.
-In the source proof of `\label{th:sublinear_conv_rate2}`, intermediate displays
-`\eqref{descent_ineq_alg_2_step_size_less_1}` and the ensuing squared-gap substitution omit a
+Note: Both Lemma 5 and Theorem 3 hold as stated, and generalize to `0 ≤ L₀`, nonnegative residuals
+`0 ≤ h j`, and finite-prefix gradient suprema. In the source proof of Theorem 3, the Case 2
+descent display (`FW_L0,L1.tex`, lines 769–773) and the ensuing squared-gap substitution omit a
 minus sign on the negative inner product term, and the global induction combines the `α_k = 1`
 branch with the uniform upper bound `Kmax = 2 * Real.exp 1 * D ^ 2 * (L₀ + L₁ * sup_j ‖∇f(x_j)‖)`
 via `sublinear_mixed_recurrence_le`.

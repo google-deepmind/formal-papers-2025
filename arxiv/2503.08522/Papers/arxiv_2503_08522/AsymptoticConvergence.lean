@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lahcen El Bourkhissi, Ion Necoara,
    "Convergence analysis of linearized $\ell_q$ penalty methods for nonconvex optimization with
-   nonlinear equality constraints", arXiv:2503.08522v1, https://arxiv.org/abs/2503.08522.
+   nonlinear equality constraints", arXiv:2503.08522v2, https://arxiv.org/abs/2503.08522.
    Original paper copyright (c) 2025 Lahcen El Bourkhissi, Ion Necoara, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5, see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -67,7 +67,7 @@ algorithm:
 
 ## Source correspondence
 
-Anchored to `TemplBULL.tex` (`arXiv:2503.08522v1`, Section 4, lines
+Anchored to `TemplBULL.tex` (`arXiv:2503.08522v2`, Section 4, lines
 466–601; Appendix, lines 1308–1473):
 - Lemma 4.1 (`\label{bbound}`, lines 468–482; Appendix lines 1308–1336): `lyapunovSeq_le_barP`,
   `penaltyInf_self_le_lyapunovSeq`, `penaltyInf_le_lyapunovSeq`, `lyapunovSeq_mem_Icc`.
@@ -83,7 +83,7 @@ Anchored to `TemplBULL.tex` (`arXiv:2503.08522v1`, Section 4, lines
 
 ## Formalization Notes
 
-In `arXiv:2503.08522v1` (Lemma 4.2, lines 501–509, and Appendix proof line 1455), the Taylor
+In `arXiv:2503.08522v2` (Lemma 4.2, lines 501–509, and Appendix proof line 1455), the Taylor
 remainder bound $\|F(x_{k+1}) - l_F(x_{k+1}; x_k)\| \le \frac{L_F}{2} \|\Delta x_{k+1}\|^2$ requires
 the line segment `segment ℝ (x k) (x (k + 1))` (for instance when `Convex ℝ S`) to lie inside the
 set $S$ on which the Jacobian Lipschitz constant $L_F$ holds, rather than merely $\{x_k\} \subseteq

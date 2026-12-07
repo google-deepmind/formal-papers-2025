@@ -1,11 +1,13 @@
 # Pre-Schwarzian and Schwarzian Norm Estimates for Robertson Class (`arXiv:2511.16702`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Molla Basir Ahamed, Rajesh Hossain, and Xiaoyuan Wang,
 *Pre-Schwarzian and Schwarzian norm Estimates for Robertson class* (`arXiv:2511.16702`,
 math.CV, 2025). Several key bounds claimed for $\alpha \neq 0$ (notably Theorems 2.4 and 2.5 and
 the lower distortion bound of Theorem 2.2) do not hold as stated even under $f''(0) = 0$ and
 are formally disproved under standard Lean axioms alongside all sound results and valid repairs
-(see `## Refuted Key Results` below and `## Formalization Notes`).
+(see `## Formalization Notes`).
 
 ## Scope and Verification Summary
 
@@ -29,41 +31,6 @@ are formally disproved under standard Lean axioms alongside all sound results an
   intended-domain non-vacuity verified by `Papers.arxiv_2511_16702.exists_isRobertson_nonlinear`),
   and every repairable result is paired with a valid amended theorem (sharp where equality is
   attained). See `## Formalization Notes` for full details.
-
-## Refuted Key Results
-
-- **Theorem 2.4** (`Aha-Raj-Wang-P1-19-11-2025.tex:464-470`, `arXiv:2511.16702`): refuted for
-  every $\alpha \in (-\pi/2, \pi/2) \setminus \{0\}$ even under the extra condition $f''(0) = 0$
-  by `Papers.arxiv_2511_16702.theorem_2_4_refuted` and
-  `Papers.arxiv_2511_16702.theorem_2_4_norm_refuted` (see `## Formalization Notes` §6). A valid corrected
-  upper bound $2\cos\alpha(1 + |\sin\alpha|)$ under $f''(0) = 0$ is proved in
-  `Papers.arxiv_2511_16702.theorem_2_4_repaired_upper_bound`, and the $\alpha = 0$ convex case
-  (Corollary 2.4, $\|S f\| \le 2$) holds unconditionally and is sharp
-  (`Papers.arxiv_2511_16702.corollary_2_4`, `corollary_2_4_sharp`).
-- **Theorem 2.5** (`Aha-Raj-Wang-P1-19-11-2025.tex:550-559`, `arXiv:2511.16702`): refuted for
-  every $\alpha \in (-\pi/2, \pi/2) \setminus \{0\}$ even at $\gamma = 0 < 1$ by
-  `Papers.arxiv_2511_16702.theorem_2_5_refuted` (see `## Formalization Notes` §7), and paired with the
-  amended bound `Papers.arxiv_2511_16702.theorem_2_5_repaired` using $|\sin\alpha|$ for
-  $\gamma < 1$.
-- **Theorem 2.2** (`Aha-Raj-Wang-P1-19-11-2025.tex:345-355`, `arXiv:2511.16702`): all four literal
-  bounds fail without $f''(0) = 0$ (`Papers.arxiv_2511_16702.theorem_2_2_literal_false`,
-  `not_theorem_2_2_literal`), and the lower distortion bound fails for $\alpha \neq 0$ even with
-  $f''(0) = 0$ (`Papers.arxiv_2511_16702.theorem_2_2_lower_distortion_false_with_deriv2_zero`,
-  `not_theorem_2_2_lower_distortion_with_deriv2_zero`; see `## Formalization Notes` §3). Pointwise sharp radial
-  bounds, valid repaired two-sided distortion and upper growth bounds for all
-  $\alpha \in (-\pi/2, \pi/2)$, and the full sharp $\alpha = 0$ distortion and growth theorem
-  under $f''(0) = 0$ are proved in `DistortionGrowth.lean`.
-- **Theorem 2.1(iii), Corollary 2.1, Theorem 2.3 (literal), and Example 2.1 membership for
-  $\alpha \neq 0$** (`Aha-Raj-Wang-P1-19-11-2025.tex:240,312,422,526`, `arXiv:2511.16702`):
-  formally disproved by `Papers.arxiv_2511_16702.theorem_2_1_iii_literal_false`,
-  `Papers.arxiv_2511_16702.corollary_2_1_literal_rhs_nonreal`,
-  `Papers.arxiv_2511_16702.corollary_2_1_unrotated_re_false`,
-  `Papers.arxiv_2511_16702.theorem_2_3_literal_false`, and
-  `Papers.arxiv_2511_16702.paperCandidateExtremal_not_isRobertson` (see `## Formalization Notes` §§1–2, 5),
-  each accompanied by its sharp amended theorem or valid specialization.
-Downstream results not formalized (depend on refuted claims): None — every independent and
-$\alpha = 0$ corollary is proved unconditionally, and every repairable theorem is proved in
-amended form (sharp wherever equality holds).
 
 ## Module Structure
 
@@ -113,7 +80,10 @@ Estimates for Robertson class* (`arXiv:2511.16702`, compiled source
 refutation below is formally proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) on genuine holomorphic functions in `IsRobertson α` (whose intended-domain
 non-vacuity on non-linear functions is established by
-`Papers.arxiv_2511_16702.exists_isRobertson_nonlinear`).
+`Papers.arxiv_2511_16702.exists_isRobertson_nonlinear`). No downstream results were omitted as
+dependent on refuted claims: every independent and $\alpha = 0$ corollary is proved
+unconditionally, and every repairable theorem is proved in amended form (sharp wherever equality
+holds).
 
 ### 1. Theorem 2.1(iii) (`Aha-Raj-Wang-P1-19-11-2025.tex:240-241`, `Th-4.1`)
 
@@ -170,7 +140,8 @@ non-vacuity on non-linear functions is established by
   which imply the paper's upper distortion and upper growth bounds
   (`theorem_2_2_repaired_distortion_with_deriv2_zero`, `theorem_2_2_upper_growth_with_deriv2_zero`).
   At $\alpha = 0$ with $f''(0) = 0$, all four stated bounds hold and are sharp
-  (`theorem_2_2_at_zero_distortion`, `theorem_2_2_at_zero_growth`, `theorem_2_2_at_zero_sharp`).
+  (`theorem_2_2_at_zero_distortion`, `theorem_2_2_at_zero_growth`, `theorem_2_2_at_zero_sharp`)
+  in `DistortionGrowth.lean`.
 
 ### 4. Lemma A (`Aha-Raj-Wang-P1-19-11-2025.tex:414-420`, `lemA`)
 
@@ -204,7 +175,7 @@ non-vacuity on non-linear functions is established by
 
 - **Compiled statement**: Claims $\|S f\| \le 2\cos\alpha(2 - \cos\alpha)$ (and sharpness) for
   $f \in \mathcal{S}_\alpha$, $-\pi/2 < \alpha < \pi/2$.
-- **Refutation (even under $f''(0) = 0$)**: In the proof (`L490`),
+- **Disproof under $f''(0) = 0$**: In the proof (`L490`),
   $|1 - e^{-i\alpha}\cos\alpha|$ is replaced by $1 - |e^{i\alpha}\cos\alpha| = 1 - \cos\alpha$,
   whereas $|1 - e^{-i\alpha}\cos\alpha| = |\sin\alpha| > 1 - \cos\alpha$ for every $\alpha \neq 0$
   (`Papers.arxiv_2511_16702.norm_one_sub_exp_neg_I_mul_cos`). For every
@@ -219,7 +190,7 @@ non-vacuity on non-linear functions is established by
   $|\sin\alpha|$ yields the valid upper bound $\|S f\| \le 2\cos\alpha(1 + |\sin\alpha|)$ under
   $f''(0) = 0$ (`Papers.arxiv_2511_16702.theorem_2_4_repaired_upper_bound`). At $\alpha = 0$,
   Corollary 2.4 (`\|S f\| \le 2`, sharp via $f_0$) holds unconditionally for all
-  $f \in \mathcal{S}_0$ (`corollary_2_4`, `corollary_2_4_sharp`).
+  $f \in \mathcal{S}_0$ (`Papers.arxiv_2511_16702.corollary_2_4`, `corollary_2_4_sharp`).
 
 ### 7. Theorem 2.5 (`Aha-Raj-Wang-P1-19-11-2025.tex:550-559`, `Th-4.5`) and Corollary 2.5 (`L560-569`)
 
@@ -241,7 +212,7 @@ non-vacuity on non-linear functions is established by
 - **Title**: *Pre-Schwarzian and Schwarzian norm Estimates for Robertson class*
 - **Author(s)**: Molla Basir Ahamed, Rajesh Hossain, Xiaoyuan Wang
 - **Copyright**: Copyright © 2025 Molla Basir Ahamed, Rajesh Hossain, Xiaoyuan Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.16702 (`arXiv:2511.16702`); arXiv math.CV (2025)
+- **Source**: https://arxiv.org/abs/2511.16702 (`arXiv:2511.16702v1`); arXiv math.CV (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

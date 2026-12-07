@@ -55,7 +55,7 @@ axioms.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2512.15118v1`):
-  * Lines 161–175 (Equation `\eqref{eq:ode-full}`, initial conditions, total cattle $N(t)$):
+  * Lines 161–175 (Eq. (1), initial conditions, total cattle $N(t)$):
     `IsOdeSolution`, `exists_isOdeSolution`, `isOdeSolution_eq_on_Ici`,
     `existsUnique_isOdeSolution`.
   * Lines 335–337 (strict positivity of compartments and variation-of-constants nonnegativity of
@@ -69,8 +69,8 @@ axioms.
 
 * `main.tex` (`arXiv:2512.15118v1`, lines 346 and 351): when
   summing the five host equations, the displayed identity writes $\Lambda - \mu N_t - d I_{s,t}$,
-  omitting the asymptomatic disease-mortality term $-d I_{a,t}$ present in `\eqref{eq:ode-full}`
-  (line 166), Figure 1 (line 217), and `\eqref{eq:stochastic-system}` (line 279). Theorem
+  omitting the asymptomatic disease-mortality term $-d I_{a,t}$ present in Eq. (1)
+  (line 166), Figure 1 (line 217), and Eq. (3) (line 279). Theorem
   `exists_baselineRates_host_drift_ne_symptomatic_only` exhibits an explicit nonnegative state on
   `baselineRates` where the exact host drift sum is strictly smaller than
   $\Lambda - \mu N - d I_s$, while the subsequent differential inequality $\le \Lambda - \mu N_t$

@@ -29,7 +29,7 @@ Formalization under standard Lean axioms of Theorem 2.6 (`thm:crandall`, `main.t
 for arbitrary derivative multi-indices $\bm\alpha \in \mathbb{N}^d$ from Andreas A. Buchheit,
 Jonathan K. Busse, Torsten Keßler, and Filipp N. Rybakov, *Zeta expansion for long-range
 interactions under periodic boundary conditions with applications to micromagnetics*
-(`arXiv:2509.26274v1`).
+(`arXiv:2509.26274v3`).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ interactions under periodic boundary conditions with applications to micromagnet
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2509.26274v1`), Theorem 2.6
+Corresponds to `main.tex` (`arXiv:2509.26274v3`), Theorem 2.6
 (`thm:crandall`, lines 401–474). Formal counterexamples for Erratum 3
 (`upperCrandall_zero_ne_neg_half_nu`, `crandallUnsignedDerivRHS`, and
 `crandall_unsigned_deriv_counterexample`) are proved in

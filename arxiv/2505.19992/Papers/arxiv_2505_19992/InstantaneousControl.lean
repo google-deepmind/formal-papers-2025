@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giacomo Albi, Giacomo Dimarco, Federica
    Ferrarese, Lorenzo Pareschi, "Robust feedback control of collisional plasma dynamics in
-   presence of uncertainties", arXiv:2505.19992 (v1), https://arxiv.org/abs/2505.19992. Original
+   presence of uncertainties", arXiv:2505.19992 (v2), https://arxiv.org/abs/2505.19992. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Order.Interval.Set.ProjIcc
 # Instantaneous Particle Feedback Control via Augmented Lagrangian and Cell Averaging
 
 Formalization of Section 3 (`\label{sec:control}`) from Albi, Dimarco, Ferrarese, and Pareschi
-(`arXiv:2505.19992v1`):
+(`arXiv:2505.19992v2`):
 
 1. **Modified explicit scheme and scaled collision velocities**: particle updates
    `\eqref{eq:explicit_scheme}`, ensemble means `particleMean`, and scaled stochastic jump
@@ -67,7 +67,7 @@ Formalization of Section 3 (`\label{sec:control}`) from Albi, Dimarco, Ferrarese
 
 ## Source correspondence
 
-* `ADFP.tex` (`arXiv:2505.19992v1`):
+* `ADFP.tex` (`arXiv:2505.19992v2`):
   `\label{sec:control}` (`\eqref{eq:control_pb_discretized}`–`\eqref{eq:L2_control_interp}`),
   specifically Proposition `\label{prop:istctrl}`.
 -/

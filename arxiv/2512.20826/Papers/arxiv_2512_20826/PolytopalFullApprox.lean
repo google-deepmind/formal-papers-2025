@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simon Foucart, "Optimal Algorithms for
-   Nonlinear Estimation with Convex Models", arXiv:2512.20826 (v3),
+   Nonlinear Estimation with Convex Models", arXiv:2512.20826 (v1),
    https://arxiv.org/abs/2512.20826.
    Original paper copyright (c) 2025 Simon Foucart (retained under CC BY 4.0), licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
@@ -19,7 +19,7 @@ import Papers.arxiv_2512_20826.SupLinear
 /-!
 # Full Approximation LP, Plug-In Suboptimality, and Polytope Witnesses (`arxiv-2512.20826`)
 
-Section 3.2 Remark of `arXiv:2512.20826v3`: Sukharev's componentwise affine recovery theorem and
+Section 3.2 Remark of `arXiv:2512.20826v1`: Sukharev's componentwise affine recovery theorem and
 linear program for full approximation `Γ = id` in `ℓ_∞^N` over polytopal models `K^{poly}`, the
 sup-affine representation of the plug-in estimator `γ ∘ Δ^{opti}`, strict suboptimality
 `e(δ^{plug}) > e_♭` on an explicit polytope in `ℓ_∞^2`, and an unconditional non-degenerate
@@ -44,7 +44,7 @@ joint-hypothesis witness for the polytope linear programs.
 
 ## Source correspondence
 
-Read against `OR_NonlinearQ_v3.tex` (`arXiv:2512.20826v3`):
+Read against `OR_NonlinearQ_v3.tex` (`arXiv:2512.20826v1`):
 
 * Section 3.2 Remark (lines 1227--1263): `Papers.«arxiv-2512.20826».linfAffineRecovery`,
   `Papers.«arxiv-2512.20826».optimal_linfAffineRecovery_of_convex`,

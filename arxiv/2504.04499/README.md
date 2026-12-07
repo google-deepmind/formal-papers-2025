@@ -1,5 +1,7 @@
 # Binary Weight Allocation for Multi-Objective Path Optimization (`arXiv:2504.04499`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Wei-Chang Yeh, *Binary Weight Allocation for Multi-Objective Path
 Optimization: Efficient Earliest and Latest Path Discovery in Network Systems*
 (`arXiv:2504.04499v1`), built on `Mathlib` and `CslibFrontier` and verified entirely under standard
@@ -29,46 +31,9 @@ standard Lean axioms; downstream claims relying on those refuted statements are 
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
-## Refuted Key Results
-
-Under all standing assumptions of Section 2.4 (`main.tex:126-130`: finite connected simple
-undirected binary-state network with no self-loops or parallel arcs, bijectively indexed edges,
-and distinct source and sink), the following compiled claims are formally disproved under
-standard Lean axioms:
-
-- **Theorem 4 (`main.tex:367`, `arXiv:2504.04499v1`)**: Refuted by
-  `Papers.arxiv_2504_04499.not_theorem4_latest_path_is_bat_latest` (witnessed on the connected
-  3-vertex triangle `Papers.arxiv_2504_04499.triangleNetwork`, where the unique minimum-weight
-  path under $W(a_i) = 2^{m-i}$ is `0 → 2` of weight `2` and BAT value `2`, strictly earlier in
-  BAT order than `0 → 1 → 2` of weight `5` and BAT value `5`; and also witnessed on the paper's
-  own 6-vertex, 8-arc benchmark network in
-  `Papers.arxiv_2504_04499.benchmark_section6_1_latest_discrepancy`).
-  - Downstream results not formalized (depend on refuted Theorem 4): the latest-path optimality
-    claims in Section 5.2 (`main.tex:266`), Section 5.3 (`main.tex:310`), and Section 6.1.2
-    (`main.tex:477-478`, claiming `1 → 3 → 5 → 6` is the BAT-latest simple path of the benchmark
-    network).
-- **Corollary 1, latest-path part (`main.tex:370-378`, `arXiv:2504.04499v1`)**: Refuted by
-  `Papers.arxiv_2504_04499.not_corollary1_latest_equal_length`,
-  `Papers.arxiv_2504_04499.not_corollary1_latest_equal_distance`, and
-  `Papers.arxiv_2504_04499.not_latestVecWeight_antitone_batLt` (witnessed on the connected
-  4-cycle `Papers.arxiv_2504_04499.cycle4Network`, whose two simple `0`-`3` paths both have
-  exact length `2` and identical unit-weight traditional distance `2`, yet `0 → 2 → 3` has
-  smaller BAT value `6 < 9` *and* smaller latest weight `6 < 9` than `0 → 1 → 3`).
-  - Downstream results not formalized (depend on refuted Corollary 1 latest-path part): the
-    reversed-inequality conclusion for $W(a_i) = 2^{m-i}$ in Section 5.5.2 (`main.tex:378`).
-- **Three-region post-latest connectivity claim (`main.tex:34`, `main.tex:45`, `main.tex:499`, `arXiv:2504.04499v1`)**:
-  Refuted by `Papers.arxiv_2504_04499.not_all_vecs_after_latest_path_connected` (witnessed on
-  `Papers.arxiv_2504_04499.cycle4Network` with its *true* BAT-latest simple path `0 → 1 → 3`,
-  BAT value `9`, followed by the disconnected state vector `(0, 1, 0, 1)` of BAT value `10`; and
-  likewise on `Papers.arxiv_2504_04499.benchmarkNetwork` via `(0, 0, 0, 0, 0, 1, 1, 1)` of BAT
-  value `224 > 165`).
-  - Downstream results not formalized (depend on refuted three-region connectivity claim): the
-    claim that every binary state vector strictly following the latest path is guaranteed to be
-    connected (`main.tex:34`, `main.tex:45`, `main.tex:499`).
-
 ## Formalization Notes
 
-1. **Theorem 4 (`main.tex:367`, `arXiv:2504.04499v1`) and Corollary 1, latest-path part (`main.tex:370`, `main.tex:378`) — complementary weights `2^(m - i)` vs. reverse BAT order (`main.tex:266`)**:
+1. **Theorem 4 (`main.tex:367`, `arXiv:2504.04499v1`) and Corollary 1, latest-path part (`main.tex:370-378`, `arXiv:2504.04499v1`) — complementary weights `2^(m - i)` vs. reverse BAT order (`main.tex:266`)**:
    In BAT ordering `≪` (`main.tex:107`, `main.tex:116`, Table 1), binary vectors are compared from highest
    index `m` down to `1`, which is order-isomorphic to $\sum_{i=1}^m x_i 2^{i-1}$
    (`batLt_iff_earliestVecWeight_lt`). Assigning complementary weights $W(a_i) = 2^{m-i}$
@@ -79,13 +44,28 @@ standard Lean axioms:
    equivalently finding the BAT-earliest path on the arc-reversed network `N.reverseArcs`
    (`isMinWeightPath_latest_iff_reverseArcs_earliest`). On single-arc paths this agrees with
    reverse BAT order (`batLt_single_iff_latestVecWeight_gt`), but on multi-arc paths — even
-   between two simple paths of the same arc count — it does not reverse `≪`. Accordingly,
-   `Papers.arxiv_2504_04499.not_theorem4_latest_path_is_bat_latest` refutes Theorem 4 on
-   `Papers.arxiv_2504_04499.triangleNetwork`, while
+   between two simple paths of the same arc count — it does not reverse `≪`.
+   Under all standing assumptions of Section 2.4 (`main.tex:126-130`: finite connected simple
+   undirected binary-state network with no self-loops or parallel arcs, bijectively indexed edges,
+   and distinct source and sink), `Papers.arxiv_2504_04499.not_theorem4_latest_path_is_bat_latest`
+   negates Theorem 4 on the connected 3-vertex triangle `Papers.arxiv_2504_04499.triangleNetwork`
+   (where the unique minimum-weight path under $W(a_i) = 2^{m-i}$ is `0 → 2` of weight `2` and BAT
+   value `2`, strictly earlier in BAT order than `0 → 1 → 2` of weight `5` and BAT value `5`),
+   and `Papers.arxiv_2504_04499.benchmark_section6_1_latest_discrepancy` also witnesses this on
+   the paper's own 6-vertex, 8-arc benchmark network. Similarly,
    `Papers.arxiv_2504_04499.not_corollary1_latest_equal_length`,
    `Papers.arxiv_2504_04499.not_corollary1_latest_equal_distance`, and
-   `Papers.arxiv_2504_04499.not_latestVecWeight_antitone_batLt` refute the latest-path half
-   of Corollary 1 on `Papers.arxiv_2504_04499.cycle4Network`.
+   `Papers.arxiv_2504_04499.not_latestVecWeight_antitone_batLt` negate the latest-path half
+   of Corollary 1 on the connected 4-cycle `Papers.arxiv_2504_04499.cycle4Network`, whose two
+   simple `0`-`3` paths both have exact length `2` and identical unit-weight traditional distance
+   `2`, yet `0 → 2 → 3` has smaller BAT value `6 < 9` *and* smaller latest weight `6 < 9` than
+   `0 → 1 → 3`.
+   - Downstream results not formalized (depend on Theorem 4): the latest-path optimality claims in
+     Section 5.2 (`main.tex:266`), Section 5.3 (`main.tex:310`), and Section 6.1.2
+     (`main.tex:477-478`, claiming `1 → 3 → 5 → 6` is the BAT-latest simple path of the benchmark
+     network).
+   - Downstream results not formalized (depend on Corollary 1, latest-path part): the
+     reversed-inequality conclusion for $W(a_i) = 2^{m-i}$ in Section 5.5.2 (`main.tex:378`).
 2. **Section 6.1.2 benchmark network (`main.tex:390`, `main.tex:477`)**:
    On the paper's 6-node, 8-arc network (`Papers.arxiv_2504_04499.benchmarkNetwork`),
    `Papers.arxiv_2504_04499.benchmark_section6_1_latest_discrepancy` verifies that Dijkstra with
@@ -93,17 +73,21 @@ standard Lean axioms:
    BAT value `146`), while the unique *true* BAT-latest simple path is the 4-arc path
    `1 → 2 → 4 → 5 → 6` (0-based `0 → 1 → 3 → 4 → 5`, arcs `{a₁, a₃, a₆, a₈}`, BAT value `165`,
    proved in `benchmarkTrueLatestPath_isLatestPath`).
-3. **Three-region characterization after the true BAT-latest path (`main.tex:34`, `main.tex:45`, `main.tex:56`, `main.tex:254`, `main.tex:499`)**:
+3. **Three-region characterization after the true BAT-latest path (`main.tex:34`, `main.tex:45`, `main.tex:56`, `main.tex:254`, `main.tex:499`, `arXiv:2504.04499v1`)**:
    For the *true* BAT-latest simple path $P_{\mathrm{lat}}$ (whose existence and uniqueness are
    proved in `exists_unique_isLatestPath`), no vector strictly following $X_{P_{\mathrm{lat}}}$
    in BAT order can be the indicator vector of a simple source-to-sink path
    (`not_isSimplePathVec_of_batLt_latestPath`, matching `main.tex:56`, `main.tex:254`). However, vectors
    strictly following $X_{P_{\mathrm{lat}}}$ can still be disconnected in $G(X)$, as proved in
    `Papers.arxiv_2504_04499.not_all_vecs_after_latest_path_connected` on
-   `Papers.arxiv_2504_04499.cycle4Network` (and in
-   `Papers.arxiv_2504_04499.benchmark_section6_1_latest_discrepancy` on
-   `Papers.arxiv_2504_04499.benchmarkNetwork`), contradicting the stronger connectivity wording
-   in `main.tex:34`, `main.tex:45`, `main.tex:499`.
+   `Papers.arxiv_2504_04499.cycle4Network` (with its *true* BAT-latest simple path `0 → 1 → 3`,
+   BAT value `9`, followed by the disconnected state vector `(0, 1, 0, 1)` of BAT value `10`) and
+   likewise on `Papers.arxiv_2504_04499.benchmarkNetwork` (via `(0, 0, 0, 0, 0, 1, 1, 1)` of BAT
+   value `224 > 165`, in `Papers.arxiv_2504_04499.benchmark_section6_1_latest_discrepancy`),
+   contradicting the stronger connectivity wording in `main.tex:34`, `main.tex:45`, `main.tex:499`.
+   - Downstream results not formalized (depend on the three-region connectivity claim): the claim
+     that every binary state vector strictly following the latest path is guaranteed to be
+     connected (`main.tex:34`, `main.tex:45`, `main.tex:499`).
 4. **Minor source notation notes (`main.tex:86`, `main.tex:342`, `main.tex:390`, `main.tex:452`)**:
    The Section 6.1 worked example uses the 6-vertex, 8-arc graph (`main.tex:390-391`) and switches
    between 1-based (`1..6`) and 0-based (`0..5`) vertex labels in Section 6.1.1; Iteration 6

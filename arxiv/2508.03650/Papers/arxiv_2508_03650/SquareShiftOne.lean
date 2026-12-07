@@ -67,7 +67,7 @@ In `arXiv:2508.03650` (`ForbiddenDifferencesPaper4.tex`), in the proof of the `D
 `N ≡ 8 (mod 15)`, and `D(S + 1, 38) = 13 = (38 + 2) / 3`) repairs the argument.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_03650
 
@@ -81,7 +81,7 @@ def sqPlusOneExceptSet : Finset ℕ :=
 /-- Definitional unfolding of `sqPlusOneExceptSet`. -/
 theorem sqPlusOneExceptSet_def :
     sqPlusOneExceptSet =
-      ({2, 3, 5, 6, 8, 9, 10, 11, 12, 17, 18, 20, 21, 23, 24, 25, 26, 27} : Finset ℕ) :=
+      ({2, 3, 5, 6, 8, 9, 10, 11, 12, 17, 18, 20, 21, 23, 24, 25, 26, 27} : Finset ℕ) := by
   rfl
 
 /-- Elementwise membership characterization for `sqPlusOneExceptSet`. -/
@@ -95,7 +95,7 @@ theorem mem_sqPlusOneExceptSet_iff (N : ℕ) :
 def sqPlusOneDoubleSet : Finset ℕ := {9, 24}
 
 /-- Definitional unfolding of `sqPlusOneDoubleSet`. -/
-theorem sqPlusOneDoubleSet_def : sqPlusOneDoubleSet = ({9, 24} : Finset ℕ) := rfl
+theorem sqPlusOneDoubleSet_def : sqPlusOneDoubleSet = ({9, 24} : Finset ℕ) := by rfl
 
 /-- Elementwise membership characterization for `sqPlusOneDoubleSet`. -/
 theorem mem_sqPlusOneDoubleSet_iff (N : ℕ) : N ∈ sqPlusOneDoubleSet ↔ N = 9 ∨ N = 24 := by
@@ -111,7 +111,7 @@ noncomputable def sqPlusOneFormula (N : ℕ) : ℕ :=
 theorem sqPlusOneFormula_def (N : ℕ) :
     sqPlusOneFormula N =
       ⌈(N : ℝ) / 3⌉₊ + (if N ∈ sqPlusOneExceptSet then 1 else 0) +
-        (if N ∈ sqPlusOneDoubleSet then 1 else 0) :=
+        (if N ∈ sqPlusOneDoubleSet then 1 else 0) := by
   rfl
 
 private lemma ceil_div_three_eq (N : ℕ) : ⌈(N : ℝ) / 3⌉₊ = (N + 2) / 3 := by
@@ -191,6 +191,7 @@ private lemma modThreeOneSet_card (N : ℕ) : (modThreeOneSet N).card = (N + 2) 
 
 private lemma modThreeOneSet_diffFree (N : ℕ) :
     IsDiffFreeFinset (shiftSet posSquareSet 1) (modThreeOneSet N) := by
+  rw [isDiffFreeFinset_def]
   intro a ha b hb _
   obtain ⟨r₁, -, rfl⟩ := Finset.mem_image.mp ha
   obtain ⟨r₂, -, rfl⟩ := Finset.mem_image.mp hb
@@ -209,6 +210,7 @@ private lemma w24List_diff_check :
 
 private lemma w24Finset_diffFree :
     IsDiffFreeFinset (shiftSet posSquareSet 1) w24Finset := by
+  rw [isDiffFreeFinset_def]
   intro a ha b hb _
   rw [w24Finset, List.mem_toFinset] at ha hb
   rcases le_or_gt a b with hle | hlt
@@ -285,6 +287,7 @@ private lemma forbidDiffMax_posSquareSet_add_one_le_of_cert {N bound : ℕ} {cer
     forbidDiffMax (shiftSet posSquareSet 1) N ≤ bound := by
   rw [forbidDiffMax_le_iff]
   intro A hsub hfree
+  rw [isDiffFreeFinset_def] at hfree
   refine card_le_of_checkUBCert hN hsub (fun a ha b hb hab d hd heq ↦ ?_) hcert
   have hdmem : (d : ℤ) ∈ shiftSet posSquareSet 1 := by
     rw [mem_shiftSet_sub_iff, mem_posSquareSet_iff]

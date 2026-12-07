@@ -19,7 +19,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 # Cycles of the Induced Matroid, Essential Sets, and Rank Formulas
 
 Formalization of Sections 2 and 3 of Vladislav Pokidkin, *Combinatorics behind discriminants of
-polynomial systems* (`arXiv:2509.02963v1`, `260213.tex` revision dated 2026-02-14).
+polynomial systems* (`arXiv:2509.02963v2`, `260213.tex` revision dated 2026-02-14).
 
 This module establishes the defect and BK-set properties of circuits and cycles in
 `P.inducedMatroid`, proves that bases of cyclic polymatroids are BK-sets and that maximal

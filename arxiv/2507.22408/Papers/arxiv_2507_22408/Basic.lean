@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Chernov, "On the generators of
-   coordinate algebras of affine ind-varieties", arXiv:2507.22408 (v1),
+   coordinate algebras of affine ind-varieties", arXiv:2507.22408 (v3),
    https://arxiv.org/abs/2507.22408. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Papers.arxiv_2507_22408.ProjectiveLimit
 # Affine Ind-Varieties and Coordinate Algebras
 
 This file formalizes affine ind-varieties, their coordinate algebras, and strictness from
-`arXiv:2507.22408v1` (following Furter-Kraft):
+`arXiv:2507.22408v3` (following Furter-Kraft):
 
 - `AffineIndVariety K` (Definition 1): an ascending sequence $X_0 \hookrightarrow X_1
   \hookrightarrow \cdots$ of affine varieties connected by closed immersions, its underlying

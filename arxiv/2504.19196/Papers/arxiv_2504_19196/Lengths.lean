@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarosh Adenwalla, "On a Generalisation of a
-   Function of Ron Graham's", arXiv:2504.19196 (v1), https://arxiv.org/abs/2504.19196v1. Original
+   Function of Ron Graham's", arXiv:2504.19196 (v2), https://arxiv.org/abs/2504.19196v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Papers.arxiv_2504_19196.Appendix
 # Sequence Lengths of Generalized Graham Functions
 
 This module formalizes the sequence-length functions $L(A)$, $L'(A)$, $T_m(n)$, and $T'_m(n)$ for
-the generalized Graham function $g_m(n)$ studied by Sarosh Adenwalla (`arXiv:2504.19196v1`), proved
+the generalized Graham function $g_m(n)$ studied by Sarosh Adenwalla (`arXiv:2504.19196v2`), proved
 under standard Lean axioms.
 
 For a corresponding sequence $A$ of $g_m(n)$, its length $L(A)$ is the total number of terms in $A$
@@ -95,7 +95,7 @@ $T'_m(n) = 2$ and $T_m(n) = 2$, and the finiteness conjecture for $T_m(n) = T'_m
 
 ## Formalization Notes
 
-- In Section 6 (`arXiv:2504.19196v1`, `main.tex`, line 585), the inline remark states that for even
+- In Section 6 (`arXiv:2504.19196v2`, `main.tex`, line 585), the inline remark states that for even
   $m \ge 4$ and $x \in \mathbb{N}$, $T_m(x^{m / 2}) = 2$. Whenever $x = y^2$ is a square (for
   example, $m = 4$ and $x = 4$, `not_forall_minSeqLength_pow_half_eq_two`), $x^{m / 2} = y^m$ is
   already an $m$-th power and therefore satisfies $T_m(x^{m / 2}) = 1$ (`minSeqLength_pow_self`).
@@ -906,7 +906,7 @@ theorem minDistinctSeqLength_mul_examples {k : ℕ} (hk : 1 ≤ k) :
 
 /-! ### Finiteness conjecture for $T_m(n) = T'_m(n) = 2$ -/
 
-/-- Adenwalla's finiteness conjecture (`arXiv:2504.19196v1`): for each integer $m \ge 2$, there
+/-- Adenwalla's finiteness conjecture (`arXiv:2504.19196v2`): for each integer $m \ge 2$, there
 are only finitely many $n \in \mathbb{N}$ such that $T_m(n) = T'_m(n) = 2$. -/
 def FiniteLengthTwoConjecture : Prop :=
   ∀ m : ℕ, 2 ≤ m → {n : ℕ | minSeqLength m n = 2 ∧ minDistinctSeqLength m n = 2}.Finite

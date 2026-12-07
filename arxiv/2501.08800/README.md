@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2501.08800`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Markov Decision Processes: On the Convergence of the Monte-Carlo First-Visit Algorithm* by Sylvain Delattre and Nicolas Fournier.
 
 ## Formalization Notes
@@ -27,7 +29,7 @@ Source manuscript: `3revision.tex` (`arXiv:2501.08800`, Sylvain Delattre and Nic
 - **Title**: *Markov Decision Processes: On the Convergence of the Monte-Carlo First-Visit Algorithm*
 - **Author(s)**: Sylvain Delattre, Nicolas Fournier
 - **Copyright**: Copyright © 2026 Sylvain Delattre, Nicolas Fournier (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.08800 (`arXiv:2501.08800`); DOI: https://doi.org/10.1137/25m1726200; SIAM Journal on Control and Optimization (Rank #63)
+- **Source**: https://arxiv.org/abs/2501.08800 (`arXiv:2501.08800v2`); DOI: https://doi.org/10.1137/25m1726200; SIAM Journal on Control and Optimization (Rank #63)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

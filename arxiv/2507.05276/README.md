@@ -1,21 +1,23 @@
 # Formalization of `arXiv:2507.05276` (*A Study of Kirk's Asymptotic Contractions via Leader Contractions*)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`module` system) formalization under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) of Hassan Khandani, *A Study of Kirk's Asymptotic Contractions
-via Leader Contractions* (`arXiv:2507.05276v2`, compiled source
+via Leader Contractions* (`arXiv:2507.05276v1`, compiled source
 `manuscript.tex`).
 
 ## Formalization Notes
 
 The items below document statement discrepancies encountered while formalizing Hassan Khandani,
-*A Study of Kirk's Asymptotic Contractions via Leader Contractions* (`arXiv:2507.05276v2`, compiled
+*A Study of Kirk's Asymptotic Contractions via Leader Contractions* (`arXiv:2507.05276v1`, compiled
 source `manuscript.tex`). For each discrepancy, the repository
 includes both a Lean 4 counterexample verifying that the literal compiled statement fails as
 written and a proved theorem under the sharp strengthened hypotheses.
 
 ### 1. $b$-Metric Triangle Constant $s = 1$ in Leader and Asymptotic Kirk Convergence
 
-- **Compiled source**: `manuscript.tex` (`arXiv:2507.05276v2`), Leader's Fixed Point Theorem
+- **Compiled source**: `manuscript.tex` (`arXiv:2507.05276v1`), Leader's Fixed Point Theorem
   (Theorem 2.10, lines 208–210), Lemma 3.2 (lines 247–261),
   Corollary 3.4 (lines 299–301), and Theorem 3.11 (lines 488–504).
 - **Note**: Those results are stated on an arbitrary $b$-metric space $(X, \Delta)$ without
@@ -41,7 +43,7 @@ written and a proved theorem under the sharp strengthened hypotheses.
 
 ### 2. MK-Leader $\implies$ Leader Without Non-Expansiveness
 
-- **Compiled source**: `manuscript.tex` (`arXiv:2507.05276v2`), Lemma 3.1
+- **Compiled source**: `manuscript.tex` (`arXiv:2507.05276v1`), Lemma 3.1
   (lines 218–244).
 - **Note**: Step 2 of the proof applies equation (3.1) ($\Delta(T^r x, T^r y) < \Delta(x, y)$)
   using the fixed iterate exponent $r$ chosen for $\varepsilon$ in equation (3.2), whereas the
@@ -57,7 +59,7 @@ written and a proved theorem under the sharp strengthened hypotheses.
 
 ### 3. Completeness Hypothesis in Boyd–Wong, Reich–Zaslavski, Leader, and Kirk Convergence Theorems
 
-- **Compiled source**: `manuscript.tex` (`arXiv:2507.05276v2`), Theorem 2.1 (lines
+- **Compiled source**: `manuscript.tex` (`arXiv:2507.05276v1`), Theorem 2.1 (lines
   119–125), Theorem 2.5 (lines 146–163), Theorem 2.10 (lines
   208–210), Lemma 3.2 part (2) (line 260), Corollary 3.4 (lines 299–301), Corollary 3.10
   (lines 478–484), and Theorem 3.11 (lines 488–504, branches (2)–(3)).
@@ -95,7 +97,7 @@ written and a proved theorem under the sharp strengthened hypotheses.
 
 ### 4. Right-Lower Semicontinuity on Compact Intervals
 
-- **Compiled source**: `manuscript.tex` (`arXiv:2507.05276v2`), Lemma 3.8 (lines 427–464).
+- **Compiled source**: `manuscript.tex` (`arXiv:2507.05276v1`), Lemma 3.8 (lines 427–464).
 - **Note**: The proof covers $[a, b]$ by half-open intervals $U_t = [t, t + \delta_t) \cap
   [a, b]$, which are open in the right-limit (Sorgenfrey) topology rather than the Euclidean
   topology on $[a, b]$. Right-lower semicontinuity and strict positivity on $[a, b]$ do not imply
@@ -113,7 +115,7 @@ written and a proved theorem under the sharp strengthened hypotheses.
 
 ### 5. Right-Upper Semicontinuity vs. Upper Semicontinuity in Leader Reduction, Ball Invariance, Reich–Zaslavski, and Uniform Convergence
 
-- **Compiled source**: `manuscript.tex` (`arXiv:2507.05276v2`), Theorem 2.5 (lines
+- **Compiled source**: `manuscript.tex` (`arXiv:2507.05276v1`), Theorem 2.5 (lines
   146–163), Lemma 3.2 (lines 247–294), Corollary 3.4 (lines 299–305),
   Lemma 3.5 (lines 308–348), Corollary 3.9 (lines 468–474),
   Corollary 3.10 (lines 478–484), and the uniform-convergence conclusion of
@@ -173,7 +175,7 @@ written and a proved theorem under the sharp strengthened hypotheses.
 - **Title**: *A Study of Kirk's Asymptotic Contractions via Leader Contractions*
 - **Author(s)**: Hassan Khandani
 - **Copyright**: Copyright © 2025 Hassan Khandani (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.05276 (`arXiv:2507.05276v2`); arXiv math.FA (2025)
+- **Source**: https://arxiv.org/abs/2507.05276 (`arXiv:2507.05276v1`); arXiv math.FA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` constitute an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

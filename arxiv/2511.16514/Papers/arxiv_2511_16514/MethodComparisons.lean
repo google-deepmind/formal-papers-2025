@@ -56,15 +56,15 @@ Khoa V. H. Vu, *Nonsmooth Newton methods with effective subspaces for polyhedral
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2511.16514`, Section 3):
+Read against `main.tex` (`arXiv:2511.16514v3`, Section 3):
 
-- `\label{prop:compare}`, `\label{eq:LinN}`, `\label{eq:SCD}`:
+- Proposition 3.6, Section 3, Eqs. (35)–(36):
   `effectiveSubspace_charIndicator_eq_span_criticalCone`,
   `prop_compare_charIndicator_limitingNormalCone`, `prop_compare_charIndicator_scDerivative`,
   `effectiveSubspace_supportFun_eq_span_normalCone`,
   `prop_compare_supportFun_limitingNormalCone`, `prop_compare_supportFun_scDerivative`,
   `prop_compare`.
-- `\label{coro:compare}`: `IsScdNewtonDir`, `isScdNewtonDir_def`, `isScdNewtonDir_iff`,
+- Corollary 3.7: `IsScdNewtonDir`, `isScdNewtonDir_def`, `isScdNewtonDir_iff`,
   `coro_compare_dir`, `coro_compare_ista`.
 -/
 
@@ -570,16 +570,16 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [FiniteDim
 
 /-- Predicate stating that `s` is an SCD (Subspace Containing Derivative) Newton direction at
 `(y, z)` for `min_x f(x) + g(x)` (Gfrerer 2025, Algorithm 4.2): there exists an SC derivative
-subspace `S ∈ scDerivative (∂g) y z` such that `(s, ∇²f(y) s + z + ∇f(y)) ∈ S`. -/
+subspace `S ∈ scDerivative (∂g) y z` such that `(s, -(∇²f(y) s + z + ∇f(y))) ∈ S`. -/
 def IsScdNewtonDir (f : H → ℝ) (g : H → EReal) (y z s : H) : Prop :=
   ∃ S ∈ VariationalAnalysis.scDerivative (TauCeti.subdifferential (innerₗ H) g) y z,
-    WithLp.toLp 2 (s, hessianOp f y s + z + gradient f y) ∈ S
+    WithLp.toLp 2 (s, -(hessianOp f y s + z + gradient f y)) ∈ S
 
 /-- Definitional unfolding of `IsScdNewtonDir`. -/
 theorem isScdNewtonDir_def (f : H → ℝ) (g : H → EReal) (y z s : H) :
     IsScdNewtonDir f g y z s =
       (∃ S ∈ VariationalAnalysis.scDerivative (TauCeti.subdifferential (innerₗ H) g) y z,
-        WithLp.toLp 2 (s, hessianOp f y s + z + gradient f y) ∈ S) := by
+        WithLp.toLp 2 (s, -(hessianOp f y s + z + gradient f y)) ∈ S) := by
   rw [IsScdNewtonDir]
 
 /-- Equivalence characterization of `IsScdNewtonDir`. -/
@@ -587,7 +587,7 @@ theorem isScdNewtonDir_def (f : H → ℝ) (g : H → EReal) (y z s : H) :
 theorem isScdNewtonDir_iff {f : H → ℝ} {g : H → EReal} {y z s : H} :
     IsScdNewtonDir f g y z s ↔
       ∃ S ∈ VariationalAnalysis.scDerivative (TauCeti.subdifferential (innerₗ H) g) y z,
-        WithLp.toLp 2 (s, hessianOp f y s + z + gradient f y) ∈ S :=
+        WithLp.toLp 2 (s, -(hessianOp f y s + z + gradient f y)) ∈ S :=
   Iff.rfl
 
 /-- **Corollary 3.7 (Newton direction level)**: when `C` is a convex polyhedron, `g` is either
@@ -620,8 +620,9 @@ theorem coro_compare_dir {C : Set H} (hC : TauCeti.IsConvexPolyhedron C) {f : H 
       (effectiveSubspace g z)ᗮ, hSCD, ?_⟩
     rw [VariationalAnalysis.mem_prodSubmoduleL2_iff]
     refine ⟨(effectiveSubspace g z).neg_mem hdL, ?_⟩
-    change hessianOp f y (-d) + z + gradient f y ∈ (effectiveSubspace g z)ᗮ
-    simpa only [map_neg] using hresL
+    change -(hessianOp f y (-d) + z + gradient f y) ∈ (effectiveSubspace g z)ᗮ
+    rw [map_neg]
+    exact (effectiveSubspace g z)ᗮ.neg_mem hresL
 
 /-- **Corollary 3.7 (ISTA-Newton sequence level)**: along any ISTA-Newton sequence
 `IsIstaNewtonSeq f g α x` with step size `0 < α`, convex `C²` objective `f`, and polyhedral

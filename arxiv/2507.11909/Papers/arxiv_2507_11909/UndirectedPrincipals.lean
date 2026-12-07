@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: V. A. Buslov, "Splitting a graph by a
    given partition of the set of vertices based on the minimum weight of the induced trees",
-   arXiv:2507.11909 (v1), https://arxiv.org/abs/2507.11909v1. Original paper copyright (c) 2025
+   arXiv:2507.11909 (v2), https://arxiv.org/abs/2507.11909v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Papers.arxiv_2507_11909.UndirectedSplitting
 Formalization of the undirected forest-splitting and minimal-principal constructions in
 Subsection 3.3 of V. A. Buslov, *Splitting a graph by a given partition of the set of vertices
 based on the minimum weight of the induced trees* (`Splitting.tex`,
-`arXiv:2507.11909v1`):
+`arXiv:2507.11909v2`):
 
 * `IsDivisibleSimpleForest` and `simpleForestSplitting` (`F^aleph`), including unique
   cross-edge properties (`unique_cross_edge`), component-count correspondence
@@ -29,7 +29,7 @@ based on the minimum weight of the induced trees* (`Splitting.tex`,
   (`exists_undirectedMinimalPrincipal`).
 -/
 
-@[expose] public section
+public section
 
 open Finset Function Relation
 
@@ -41,15 +41,15 @@ variable {V : Type*}
 
 /-- A spanning forest `F` of an undirected graph `Φ` is *tree-divisible* by partition `P` if
 `F.induce X` is a tree on `X` for every `X ∈ P.parts` (§3.3). -/
-def IsDivisibleSimpleForest [Fintype V] [DecidableEq V] (Φ : SimpleGraph V) (F : Φ.Subgraph)
-    (P : Finpartition (Finset.univ : Finset V)) : Prop :=
+@[expose] def IsDivisibleSimpleForest [Fintype V] [DecidableEq V] (Φ : SimpleGraph V)
+    (F : Φ.Subgraph) (P : Finpartition (Finset.univ : Finset V)) : Prop :=
   F.verts = Set.univ ∧ F.coe.IsAcyclic ∧
     ∀ X ∈ P.parts, SimpleSubgraph.IsSubsetTree (F.induce (X : Set V)) (X : Set V)
 
 /-- Quotient/splitting graph `F^ℵ : SimpleGraph P.parts` induced by a subgraph `F : Φ.Subgraph`:
 distinct parts `X ≠ Y` are adjacent iff `F` has an edge between `X` and `Y` (§3.3). -/
-def simpleForestSplitting [Fintype V] [DecidableEq V] {Φ : SimpleGraph V} (F : Φ.Subgraph)
-    (P : Finpartition (Finset.univ : Finset V)) : SimpleGraph P.parts where
+@[expose] def simpleForestSplitting [Fintype V] [DecidableEq V] {Φ : SimpleGraph V}
+    (F : Φ.Subgraph) (P : Finpartition (Finset.univ : Finset V)) : SimpleGraph P.parts where
   Adj X Y := X ≠ Y ∧ ∃ x ∈ X.1, ∃ y ∈ Y.1, F.Adj x y
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, let ⟨x, hx, y, hy, hxy⟩ := h.2; ⟨y, hy, x, hx, hxy.symm⟩⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
@@ -61,15 +61,15 @@ theorem simpleForestSplitting_adj [Fintype V] [DecidableEq V] {Φ : SimpleGraph 
 
 /-- `F : Φ.Subgraph` is a *principal* of `F' : (undirectedSplittingGraph Φ P).Subgraph` if `F` is a
 `P`-divisible spanning forest of `Φ` whose splitting graph equals `F'.spanningCoe` (§3.3). -/
-def IsUndirectedPrincipal [Fintype V] [DecidableEq V] (Φ : SimpleGraph V)
+@[expose] def IsUndirectedPrincipal [Fintype V] [DecidableEq V] (Φ : SimpleGraph V)
     (P : Finpartition (Finset.univ : Finset V))
     (F' : (undirectedSplittingGraph Φ P).Subgraph) (F : Φ.Subgraph) : Prop :=
   IsDivisibleSimpleForest Φ F P ∧ simpleForestSplitting F P = F'.spanningCoe
 
 /-- `F` is a *minimal principal* of `F'` with respect to weight `φ` if `F` is a principal of `F'`
 of minimum total weight `Υ^F` among all principals of `F'` (§3.3 line 965). -/
-def IsUndirectedMinimalPrincipal [Fintype V] [DecidableEq V] (Φ : SimpleGraph V) (φ : V → V → ℝ)
-    (P : Finpartition (Finset.univ : Finset V))
+@[expose] def IsUndirectedMinimalPrincipal [Fintype V] [DecidableEq V] (Φ : SimpleGraph V)
+    (φ : V → V → ℝ) (P : Finpartition (Finset.univ : Finset V))
     (F' : (undirectedSplittingGraph Φ P).Subgraph) (F : Φ.Subgraph) : Prop :=
   IsUndirectedPrincipal Φ P F' F ∧
     ∀ G : Φ.Subgraph, IsUndirectedPrincipal Φ P F' G →

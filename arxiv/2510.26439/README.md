@@ -1,8 +1,10 @@
-# Formalization of `arXiv:2510.26439v1` — When Is the Operation $\tau_{T, L}$ a Triangle Function on $\Delta^+$?
+# Formalization of `arXiv:2510.26439v2` — When Is the Operation $\tau_{T, L}$ a Triangle Function on $\Delta^+$?
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-Source: `main.tex` (*"When is the operation $\tau_{_{T,L}}$ a triangle function on $\Delta^+$?"*, Hongliang Lai, Mengyu Luo, and Jie Zhang, `arXiv:2510.26439v1`).
+Source: `main.tex` (*"When is the operation $\tau_{_{T,L}}$ a triangle function on $\Delta^+$?"*, Hongliang Lai, Mengyu Luo, and Jie Zhang, `arXiv:2510.26439v2`).
 
 Each statement discrepancy listed below is backed by a compiling Lean 4 counterexample satisfying all remaining hypotheses, together with the repaired Lean 4 formalization. Minor typographical observations are listed separately under [Minor Typographical & Notation Notes](#minor-typographical--notation-notes).
 
@@ -10,7 +12,7 @@ Each statement discrepancy listed below is backed by a compiling Lean 4 countere
 
 ### 1. Printed Formula for the Dual Łukasiewicz T-Conorm $W^*$
 
-1. **Source location**: `main.tex`, Section 2, line 693 (`arXiv:2510.26439v1`):
+1. **Source location**: `main.tex`, Section 2, line 693 (`arXiv:2510.26439v2`):
    $$W^*(x, y) = -\ln\bigl(1 - \min\{\mathrm{e}^{-x} + \mathrm{e}^{-y}, 1\}\bigr).$$
 2. **Discrepancy & counterexample**:
    - Under the exponential–logarithmic duality $T^*(x, y) = -\ln T(\mathrm{e}^{-x}, \mathrm{e}^{-y})$ (`main.tex`, line 688) applied to the Łukasiewicz t-norm $W(a, b) = \max\{a + b - 1, 0\}$ (`main.tex`, line 637), the dual t-conorm is
@@ -29,7 +31,7 @@ Each statement discrepancy listed below is backed by a compiling Lean 4 countere
 
 ### 2. Domain $[0, 1]$ in the Quasi-Inverse Formula $f^\wedge(1)$ (Example 2.13)
 
-1. **Source location**: `main.tex`, Section 2, Example 2.13, lines 767–768 (`arXiv:2510.26439v1`):
+1. **Source location**: `main.tex`, Section 2, Example 2.13, lines 767–768 (`arXiv:2510.26439v2`):
    $$\tau_{_D}(f, g)(x) = \max\bigl\{f(\max\{0, x - g^\wedge(1)\}),\, g(\max\{0, x - f^\wedge(1)\})\bigr\}, \qquad f^\wedge(1) = \sup\{t \in [0, 1] \mid f(t) < 1\}.$$
 2. **Discrepancy & counterexample**:
    - Because elements $f \in \Delta^+$ have domain $[0, \infty]$, the quasi-inverse at $1$ is $f^\wedge(1) = \sup\{t \in [0, \infty] \mid f(t) < 1\}$. Restricting the supremum to $t \in [0, 1]$ truncates $f^\wedge(1)$ at $1$ whenever $f(1) < 1$.
@@ -47,7 +49,7 @@ Each statement discrepancy listed below is backed by a compiling Lean 4 countere
 
 ### 3. Omitted `(LCS)` Hypothesis in the Sufficiency Proposition (Proposition 3.5)
 
-1. **Source location**: `main.tex`, Section 3, Proposition 3.5, lines 1022–1024 and line 1125 (`arXiv:2510.26439v1`):
+1. **Source location**: `main.tex`, Section 3, Proposition 3.5, lines 1022–1024 and line 1125 (`arXiv:2510.26439v2`):
    > *Given a continuous t-conorm $L$ on $[0, \infty]$ and a t-norm $T$ on $[0, 1]$, if $L$ is Archimedean and $T$ is weakly left continuous, or $L$ is non-Archimedean and $T$ is left continuous, then $\tau_{T, L}$ is a triangle function on $\Delta^+$.*
 2. **Discrepancy & counterexample**:
    - The proposition statement omits the condition that $L$ satisfies `(LCS)` (which appears in Theorem 3.1 and is used in Part II of the proof on line 1125; the final sentence of line 1125 also writes "Archimedean" in place of "non-Archimedean satisfying `(LCS)`"). While every continuous Archimedean t-conorm automatically satisfies `(LCS)`, a continuous non-Archimedean t-conorm need not satisfy `(LCS)`.
@@ -67,14 +69,14 @@ Each statement discrepancy listed below is backed by a compiling Lean 4 countere
 
 ### Minor Typographical & Notation Notes
 
-* **Section 2, Corollary 2.8 (`main.tex`, line 723, `arXiv:2510.26439v1`)**: The second sentence writes "each continuous Archimedean t-conorm $L$ on $[0, 1]$" where $[0, \infty]$ is intended, matching the first sentence of the same corollary and the surrounding definitions of `(LS)` and `(LCS)`. The formalization states this result on `[0, \infty]` (`ℝ≥0∞`).
-* **Section 3 (`main.tex`, lines 864, 1038, 1062, `arXiv:2510.26439v1`)**: Line 864 writes $L(v, 0) = v$ from $\tau_{T,L}(\varepsilon_0, \varepsilon_v) = \varepsilon_{L(0, v)}$ (the left identity $L(0, v) = v$ follows directly, and $\tau_{T,L}(\varepsilon_v, \varepsilon_0) = \varepsilon_{L(v, 0)}$ gives $L(v, 0) = v$ symmetrically); line 1038 writes $u + v = x_0$ for $u_0 + v_0 = x_0$; line 1062 writes "Since $\varepsilon_0(0)$ and $\varepsilon_0(v) = 1$ if $v > 0$" with "$= 0$" omitted after $\varepsilon_0(0)$.
+* **Section 2, Corollary 2.8 (`main.tex`, line 723, `arXiv:2510.26439v2`)**: The second sentence writes "each continuous Archimedean t-conorm $L$ on $[0, 1]$" where $[0, \infty]$ is intended, matching the first sentence of the same corollary and the surrounding definitions of `(LS)` and `(LCS)`. The formalization states this result on `[0, \infty]` (`ℝ≥0∞`).
+* **Section 3 (`main.tex`, lines 864, 1038, 1062, `arXiv:2510.26439v2`)**: Line 864 writes $L(v, 0) = v$ from $\tau_{T,L}(\varepsilon_0, \varepsilon_v) = \varepsilon_{L(0, v)}$ (the left identity $L(0, v) = v$ follows directly, and $\tau_{T,L}(\varepsilon_v, \varepsilon_0) = \varepsilon_{L(v, 0)}$ gives $L(v, 0) = v$ symmetrically); line 1038 writes $u + v = x_0$ for $u_0 + v_0 = x_0$; line 1062 writes "Since $\varepsilon_0(0)$ and $\varepsilon_0(v) = 1$ if $v > 0$" with "$= 0$" omitted after $\varepsilon_0(0)$.
 
 ## Source & Attribution
 
 - **Title**: *When is the operation $\tau_{_{T,L}}$ a triangle function on $\Delta^+$?*
 - **Authors**: Hongliang Lai, Mengyu Luo, and Jie Zhang
-- **Source**: [arXiv:2510.26439](https://arxiv.org/abs/2510.26439) (`arXiv:2510.26439v1`, 2025-11-03; compiled TeX source in `main.tex`)
+- **Source**: [arXiv:2510.26439](https://arxiv.org/abs/2510.26439) (`arXiv:2510.26439v2`, 2025-11-03; compiled TeX source in `main.tex`)
 - **Copyright**: Copyright © 2025 Hongliang Lai, Mengyu Luo, and Jie Zhang (retained under the Creative Commons Attribution 4.0 International License)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source work and this adapted formalization are provided without warranties of any kind (see Section 5 of CC BY 4.0, [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
@@ -82,9 +84,9 @@ Each statement discrepancy listed below is backed by a compiling Lean 4 countere
 
 ## Scope
 
-- **Scope**: Complete formalization of every compiled definition, lemma, proposition, example, theorem, and corollary in `main.tex` (`arXiv:2510.26439v1`), resolving Schweizer and Sklar's Problem 7.9.6 (Problem 2.14 in `main.tex`) via the exact necessity-and-sufficiency characterizations in Theorem 3.1 and Corollary 3.6.
+- **Scope**: Complete formalization of every compiled definition, lemma, proposition, example, theorem, and corollary in `main.tex` (`arXiv:2510.26439v2`), resolving Schweizer and Sklar's Problem 7.9.6 (Problem 2.14 in `main.tex`) via the exact necessity-and-sufficiency characterizations in Theorem 3.1 and Corollary 3.6.
 - **Reusable foundations**: Built directly over `Mathlib`, `PaperLib.Order.Lattice.TriangularNormDuality`, and the ten probabilistic-metric leaf modules under `PaperLib.Probability.ProbabilisticMetric` (`TNorm`, `TConormDuality`, `IdempotentBlock`, `Archimedean`, `LingMostertShields`, `DistanceDistribution`, `CanonicalDistributions`, `SibleyMetric`, `TriangleFunction`, and `TriangleConvolution`).
-- **Formalization notes**: Three statement discrepancies in `arXiv:2510.26439v1` are verified with compiling Lean 4 counterexamples and sharp amended statements in `## Formalization Notes`.
+- **Formalization notes**: Three statement discrepancies in `arXiv:2510.26439v2` are verified with compiling Lean 4 counterexamples and sharp amended statements in `## Formalization Notes`.
 
 ## Module Architecture
 

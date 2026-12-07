@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yifeng Xiong, Junsheng Mu, Shuangyang Li,
    Marco Lops, Jianhua Zhang, "Masked Modulation: High-Throughput Half-Duplex ISAC Transmission
-   Waveform Design", arXiv:2502.08996 (v1), https://arxiv.org/abs/2502.08996. Original paper
+   Waveform Design", arXiv:2502.08996 (v2), https://arxiv.org/abs/2502.08996. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2502_08996.RangeGlint
 # Slow-Time Masked Modulation (MASM) Analysis
 
 This module formalizes the piecewise-constant slow-time MASM results of Xiong, Mu, Li, Lops,
-and Zhang (`arXiv:2502.08996v1`, Section VI) under standard Lean axioms.
+and Zhang (`arXiv:2502.08996v2`, Section VI) under standard Lean axioms.
 
 ## Main declarations
 
@@ -33,7 +33,7 @@ and Zhang (`arXiv:2502.08996v1`, Section VI) under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2502.08996v1`):
+- `main.tex` (`arXiv:2502.08996v2`):
   - Proposition 8 (`\label{prop:mask_ccs}`, `main.tex:648-661`, `1085-1107`):
     `slowTime_maskCrossCorr_eq`.
   - Blind zone `\eqref{blind_zone}` and first-order ideality (`main.tex:663-673`):

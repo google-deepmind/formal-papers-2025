@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giovanni Viglietta, Yasuyuki Kachi,
    "Efficient Lifting of Discrete Logarithms Modulo Prime Powers", arXiv:2505.07434,
-   https://arxiv.org/abs/2505.07434v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2505.07434v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -13,8 +13,8 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Giovanni Viglietta and Yasuyuki Kachi,
-"Efficient Lifting of Discrete Logarithms Modulo Prime Powers", arXiv:2505.07434 (v1),
-https://arxiv.org/abs/2505.07434v1. Original paper copyright (c) 2025 the author(s), licensed
+"Efficient Lifting of Discrete Logarithms Modulo Prime Powers", arXiv:2505.07434 (v2),
+https://arxiv.org/abs/2505.07434v2. Original paper copyright (c) 2025 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements, algorithms, and proofs translated and formalized in Lean 4; no
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the modular exponentiation routines, binomial-series truncations, and
 exact modular-multiplication upper bounds used in the performance optimization of prime-power
-discrete-logarithm lifting (`arXiv:2505.07434v1`).
+discrete-logarithm lifting (`arXiv:2505.07434v2`).
 
 When lifting discrete logarithms modulo $p^k$, powers $e^d \bmod p^k$ of a base satisfying
 $p^r \mid (e - 1)$ admit low-degree Newton binomial truncations once $2r \ge k$ (linear) or

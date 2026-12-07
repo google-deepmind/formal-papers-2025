@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jihad Fahs, Ibrahim Abou Faycal, Ibrahim
    Issa, "The Generalized Chernoff-Stein Lemma, Applications and Examples", arXiv:2501.12066
-   (v1), https://arxiv.org/abs/2501.12066. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2501.12066. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 # Sublinear Growth of Relative Entropy on `[0, 1]^n`
 
 Formalizes Appendix C (*Sublinear Growth of `D(p_n ‖ q_n)`*) of Fahs, Abou Faycal, and Issa
-(`arXiv:2501.12066v1`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+(`arXiv:2501.12066v2`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 - `sublinearP` and `sublinearQ`: uniform reference measure `p_n` and piecewise-constant density

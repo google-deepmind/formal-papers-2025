@@ -25,7 +25,7 @@ $\bm{\phi}(t, u_0)$ (`ncfSol`) on maximal forward existence intervals `[0, gfMax
 `[0, ncfMaxTime)`, global forward existence (`L = 2` unconditionally and `L ≥ 2` for losses
 bounded below), monotonicity along flows, continuous dependence on initializations, invariance away
 from the origin, the stable set `stableSet`, and Lemma `\label{lemma_early_dc}`
-(`early_directional_convergence_from_stableSet`) from Kumar & Haupt, `arXiv:2502.15952v1`.
+(`early_directional_convergence_from_stableSet`) from Kumar & Haupt, `arXiv:2502.15952v3`.
 
 ## Main declarations
 

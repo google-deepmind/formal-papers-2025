@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Ilnura Usmanova and Kfir Yehuda Levy, "Safe Primal-Dual Optimization with a Single Smooth
-Constraint", arXiv:2505.09349, https://arxiv.org/abs/2505.09349. Original paper copyright
+Constraint", arXiv:2505.09349v1, https://arxiv.org/abs/2505.09349. Original paper copyright
 (c) 2025 Ilnura Usmanova and Kfir Yehuda Levy, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -70,12 +70,12 @@ complete real inner product spaces `E`, proved under standard Lean axioms:
 ## Source correspondence
 
 From `Ilnura Usmanova and Kfir Yehuda Levy, Safe Primal-Dual Optimization with a Single Smooth`
-`Constraint, arXiv:2505.09349`:
+`Constraint, arXiv:2505.09349v1`:
 
-* `\label{lemma:relation}`:
+* Lemma 21 (`main.tex:2030-2046`):
   `Papers.arxiv_2505_09349.primal_subopt_le_of_lagrangian_and_compl`,
   `Papers.arxiv_2505_09349.isApproxFeasibleSol_of_lagrangian_and_compl`.
-* `\label{theorem:str_cvx_conv}`, `\label{proof:theorem:str_cvx_conv}`:
+* Theorem 13 (`main.tex:1137-1172`, Appendix proof `main.tex:2001`):
   `Papers.arxiv_2505_09349.norm_grad_lagrangian_le_of_eta_smooth`,
   `Papers.arxiv_2505_09349.compl_le_of_stopping_and_eta`,
   `Papers.arxiv_2505_09349.isApproxKKT_of_final_step`,
@@ -184,7 +184,7 @@ private lemma neg_gHat_sandwich_at_one {E : Type*} [NormedAddCommGroup E]
 
 end PrivateHelpers
 
-/-! ### Primal-Lagrangian optimality transfer (`lemma:relation`) -/
+/-! ### Primal-Lagrangian optimality transfer (Lemma 21) -/
 
 section PrimalTransfer
 
@@ -512,7 +512,7 @@ theorem scsa_phase2_iter_bound_slater {k : ℕ} {μ_f M_f M_g L_g beta R lam₁ 
 
 end Phase2Contraction
 
-/-! ### Full deterministic and probabilistic SCSA convergence theorems (`theorem:str_cvx_conv`) -/
+/-! ### Full deterministic and probabilistic SCSA convergence theorems (Theorem 13) -/
 
 section MainConvergence
 
@@ -682,7 +682,7 @@ theorem scsa_deterministic_iter_bound {K : ℕ} {μ_f M_f M_g L_g beta R lamStar
         Real.log (C / epsC_stop) := by positivity
     linarith [hph1.2.1, hph1.2.2]
 
-/-- **Deterministic SCSA convergence theorem (`theorem:str_cvx_conv`)**: combines the Phase 1 +
+/-- **Deterministic SCSA convergence theorem (Theorem 13)**: combines the Phase 1 +
 Phase 2 outer-iteration bound on `K` non-stopping iterations with `(epsP, epsC)`-approximate KKT
 stationarity and `eps`-approximate feasible optimality at the stopping iterate `T_stop`. -/
 theorem scsa_deterministic_convergence {K T_stop : ℕ}

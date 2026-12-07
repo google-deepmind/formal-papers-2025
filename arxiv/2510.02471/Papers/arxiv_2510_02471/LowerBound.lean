@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rina Foygel Barber, Ashwin Pananjady,
    "Predictive inference for time series: why is split conformal effective despite temporal
-   dependence?", arXiv:2510.02471 (v1), https://arxiv.org/abs/2510.02471. Original paper
+   dependence?", arXiv:2510.02471 (v2), https://arxiv.org/abs/2510.02471. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the matching lower bound on pretrained conformal coverage over stationary
 `\beta`-mixing time series (Theorem 2) and the infinite-cardinality zero-slack counterexample on
-countable data spaces from Barber and Pananjady (`arXiv:2510.02471v1`, Section 3.2 and
+countable data spaces from Barber and Pananjady (`arXiv:2510.02471v2`, Section 3.2 and
 Appendix A.2).
 
 ## Main declarations

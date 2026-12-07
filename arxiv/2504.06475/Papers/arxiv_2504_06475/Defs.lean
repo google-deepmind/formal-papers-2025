@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chris Camaño, Ethan N. Epperly, Joel A.
    Tropp, "Successive randomized compression: A randomized algorithm for the compressed MPO-MPS
-   product", arXiv:2504.06475 (v1), https://arxiv.org/abs/2504.06475, DOI:
+   product", arXiv:2504.06475 (v2), https://arxiv.org/abs/2504.06475, DOI:
    https://doi.org/10.22331/q-2026-03-10-2022. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,11 +19,11 @@ public import PaperLib.Probability.RandomMatrix.ComplexGaussianMatrix
 public import PaperLib.Probability.RandomMatrix.GaussianComparison
 
 /-!
-# Shared Definitions for Successive Randomized Compression (`arXiv:2504.06475v1`)
+# Shared Definitions for Successive Randomized Compression (`arXiv:2504.06475v2`)
 
 This module defines the shared mathematical objects used across the formalization of
 Camaño–Epperly–Tropp (*Successive randomized compression: A randomized algorithm for the
-compressed MPO-MPS product*, `arXiv:2504.06475v1`):
+compressed MPO-MPS product*, `arXiv:2504.06475v2`):
 
 - **Randomized QB approximation** (`randomizedQB`) defined canonically via `Matrix.colProj`
   and shown to agree with `Q * (Qᴴ * A)` for every orthonormal column basis `Q` of `range (A * Ω)`,

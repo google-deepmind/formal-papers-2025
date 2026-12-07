@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ling-Zhe Zai, Lei-Lei Guo, Zhi-Yong Zhang,
    "HANN: Homotopy auxiliary neural network for solving nonlinear algebraic equations",
-   arXiv:2509.26358 (v1), https://arxiv.org/abs/2509.26358. Original paper copyright (c) 2025 the
+   arXiv:2509.26358 (v2), https://arxiv.org/abs/2509.26358. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -31,7 +31,7 @@ $\mathcal{L}(\Theta) = \varpi_i \mathcal{L}_{iv}(\Theta) + \varpi_h \mathcal{L}_
 universal approximation consistency (HANN-1, Algorithm 1), and the multi-stage iterative refinement
 state machine and accuracy dominance theorem (HANN-2, Algorithm 2) from Section 2 of Ling-Zhe Zai,
 Lei-Lei Guo, and Zhi-Yong Zhang, *"HANN: Homotopy auxiliary neural network for solving nonlinear
-algebraic equations"* (`arXiv:2509.26358v1`).
+algebraic equations"* (`arXiv:2509.26358v2`).
 
 ## Main declarations
 

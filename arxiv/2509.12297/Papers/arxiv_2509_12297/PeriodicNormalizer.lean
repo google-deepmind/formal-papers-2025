@@ -60,7 +60,7 @@ from Sections 4.6 (`sec:periodic-normalizer`), 6.4 (Remark on $q = -Q$), and App
   witnessed in `Errata.lean`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_12297
 
@@ -71,7 +71,7 @@ open scoped Topology
 
 /-- The 1-periodic normalizer $S_1(x) = \sin(2\pi x) / (2\pi)$ on $\mathbb{R}$
 (`def:periodic-normalizer`). -/
-noncomputable def periodicNormalizer (x : ℝ) : ℝ :=
+@[expose] noncomputable def periodicNormalizer (x : ℝ) : ℝ :=
   Real.sin (2 * π * x) / (2 * π)
 
 /-- Definitional unfolding of `periodicNormalizer`. -/
@@ -80,7 +80,7 @@ theorem periodicNormalizer_def (x : ℝ) :
 
 /-- The complex 1-periodic normalizer $S_1(z) = \sin(2\pi z) / (2\pi)$ on $\mathbb{C}$
 (`def:periodic-normalizer`). -/
-noncomputable def periodicNormalizerC (z : ℂ) : ℂ :=
+@[expose] noncomputable def periodicNormalizerC (z : ℂ) : ℂ :=
   Complex.sin (2 * (π : ℂ) * z) / (2 * (π : ℂ))
 
 /-- Definitional unfolding of `periodicNormalizerC`. -/
@@ -88,7 +88,7 @@ theorem periodicNormalizerC_def (z : ℂ) :
     periodicNormalizerC z = Complex.sin (2 * (π : ℂ) * z) / (2 * (π : ℂ)) := rfl
 
 /-- Linear corrector majorant $\Lambda_{\sin}(q) = 1 + \frac{\log q}{2\pi}$. -/
-noncomputable def LambdaSin (q : ℝ) : ℝ :=
+@[expose] noncomputable def LambdaSin (q : ℝ) : ℝ :=
   1 + Real.log q / (2 * π)
 
 /-- Definitional unfolding of `LambdaSin`. -/
@@ -102,7 +102,7 @@ theorem LambdaSin_pos {q : ℝ} (hq : 1 < q) : 0 < LambdaSin q := by
 
 /-- Tangent-matched corrector $C_{\sin}(z, q) = (q - 1) q \cdot q^{-z}(1 + (\log q) S_1(z))$
 (`def:periodic-normalizer`). -/
-noncomputable def sharpCorrector (q z : ℂ) : ℂ :=
+@[expose] noncomputable def sharpCorrector (q z : ℂ) : ℂ :=
   (q - 1) * q * q ^ (-z) * (1 + Complex.log q * periodicNormalizerC z)
 
 /-- Definitional unfolding of `sharpCorrector`. -/
@@ -112,7 +112,7 @@ theorem sharpCorrector_def (q z : ℂ) :
 
 /-- Tangent-matched prime indicator
 $\mathfrak{F}^{\sharp}(z, q) = \mathfrak{S}(z, q) - C_{\sin}(z, q)$ (`def:periodic-normalizer`). -/
-noncomputable def sharpIndicator (q z : ℂ) : ℂ :=
+@[expose] noncomputable def sharpIndicator (q z : ℂ) : ℂ :=
   fejerSum q z - sharpCorrector q z
 
 /-- Definitional unfolding of `sharpIndicator`. -/
@@ -121,7 +121,7 @@ theorem sharpIndicator_def (q z : ℂ) :
 
 /-- Real-axis tangent-matched prime indicator
 $\mathfrak{F}^{\sharp}(x, q) = (q - 1) q (S_q(x) - q^{-x}(1 + (\log q) S_1(x)))$. -/
-noncomputable def sharpIndicatorReal (q x : ℝ) : ℝ :=
+@[expose] noncomputable def sharpIndicatorReal (q x : ℝ) : ℝ :=
   (q - 1) * q * (rawSumReal q x - q ^ (-x) * (1 + Real.log q * periodicNormalizer x))
 
 /-- Definitional unfolding of `sharpIndicatorReal`. -/

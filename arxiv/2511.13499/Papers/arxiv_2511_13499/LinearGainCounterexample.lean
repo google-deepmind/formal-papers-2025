@@ -20,8 +20,8 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 /-!
 # Linear Class-$\mathcal{K}$ Gain Counterexample and Repaired Witness
 
-Counterexample and positive repaired witnesses for Section III.B Eq. (40) (`\label{eq:gamma_star}`,
-`ECC2025.tex`, lines 612–632) and Remark 4 `\label{rem:computability}` of Anil Alan and Bart De
+Counterexample and positive repaired witnesses for Section III.B Eq. (40)
+(`ECC2025.tex`, lines 612–632) and Remark 4 of Anil Alan and Bart De
 Schutter, "Uniform Feasibility For Smoothed Backup Control Barrier Functions"
 (`arXiv:2511.13499v2`), proved in Lean with standard axioms (`propext`, `Classical.choice`,
 `Quot.sound`):
@@ -54,8 +54,8 @@ Schutter, "Uniform Feasibility For Smoothed Backup Control Barrier Functions"
 
 ## Source correspondence
 
-* Source file: `ECC2025.tex`, Section III.B (`\label{eq:gamma_star}`
-  and Remark 4 `\label{rem:computability}`, lines 612–632, `arXiv:2511.13499v2`).
+* Source file: `ECC2025.tex`, Section III.B (Eq. (40)
+  and Remark 4, lines 612–632, `arXiv:2511.13499v2`).
 
 ## Formalization Notes
 
@@ -627,19 +627,62 @@ private lemma ceRepaired_cert :
     ceTheta_gt hrep_pos le_rfl
   exact ⟨hL_pos, hrep_pos, hK, hrep_ineq⟩
 
+private lemma ceH_literalBounds :
+    ∀ x ∈ epsTube ceH (1 / 2),
+      (∀ i : Fin 4, |lieDeriv (ceH i) (ceF x) x| ≤ (10 : ℝ) ^ 8) ∧
+      (∀ i ∈ activeSet ceH x, (1 / 2 : ℝ) ≤ lieDeriv (ceH i) (ceF x) x) ∧
+      (∀ j ∈ inactiveSet ceH x, (200 : ℝ) ≤ gap ceH j x) := by
+  intro x hx
+  rw [mem_epsTube_iff, ceH_pointwiseMin] at hx
+  have hx_lo : 1 / 2 ≤ x 0 ^ 2 := by linarith [hx.2]
+  have hx_hi : x 0 ^ 2 ≤ 1 := by linarith [hx.1]
+  have hx_ge : 23 / 50 ≤ x 0 ^ 2 := by linarith
+  have hact : activeSet ceH x = {0} := ceH_activeSet_of_ge hx_ge
+  refine ⟨fun i ↦ ?_, fun i hi ↦ ?_, fun j hj ↦ ?_⟩
+  · rw [ceH_lieDeriv, cePsiDeriv_eq_zero_of_ge hx_ge]
+    have h1 : 1 ≤ 10 * x 0 ^ 2 - 4 := by linarith
+    have hsq_le : 10 * x 0 ^ 2 - 4 ≤ 6 := by linarith
+    have h2 : 0 ≤ (10 * x 0 ^ 2 - 4) ^ 2 - 1 / 2 := by nlinarith
+    have hnonneg :
+        0 ≤ 2 * x 0 ^ 2 * (1 - (i : ℝ) * 0) * ((10 * x 0 ^ 2 - 4) ^ 2 - 1 / 2) := by
+      rw [mul_zero, sub_zero]
+      positivity
+    rw [abs_of_nonneg hnonneg, mul_zero, sub_zero, mul_one]
+    have hq_le : (10 * x 0 ^ 2 - 4) ^ 2 - 1 / 2 ≤ 71 / 2 := by nlinarith
+    nlinarith
+  · rw [hact, Finset.mem_singleton] at hi
+    subst hi
+    rw [ceH_lieDeriv, cePsiDeriv_eq_zero_of_ge hx_ge]
+    have h1 : 1 ≤ 10 * x 0 ^ 2 - 4 := by linarith
+    have h2 : 1 / 2 ≤ (10 * x 0 ^ 2 - 4) ^ 2 - 1 / 2 := by nlinarith
+    have h3 : 1 ≤ 2 * x 0 ^ 2 := by linarith
+    nlinarith
+  · rw [inactiveSet_def, hact, Finset.mem_sdiff, Finset.mem_singleton] at hj
+    have hj_ne : j ≠ 0 := hj.2
+    have hj_ge : (1 : ℝ) ≤ (j : ℝ) := by
+      fin_cases j
+      · exact absurd rfl hj_ne
+      · norm_num
+      · norm_num
+      · norm_num
+    rw [gap_def, ceH_pointwiseMin]
+    dsimp [ceH]
+    rw [cePsi_eq_200 hx_ge]
+    linarith
+
 end Helpers
 
 /-! ## 2. Counterexample to Literal Eq. (40) and Repaired Witnesses -/
 
 section CounterexampleAndWitnesses
 
-/-- **Case-1 counterexample to the literal linear class-$\mathcal{K}$ gain bound (`ECC2025.tex`,
-Eq. (40) `\label{eq:gamma_star}`, lines 616–623, `arXiv:2511.13499v2`)**:
+/-- **Counterexample to the literal linear class-$\mathcal{K}$ gain bound (`ECC2025.tex`,
+Eq. (40), lines 616–623, `arXiv:2511.13499v2`)**:
 on `EuclideanSpace ℝ (Fin 1)` with `N = 4` strictly distinct `C¹` constraints, a `C¹` vector
 field `F`, compact nonempty safe set, `SatisfiesMFCQ`, `IsStrictlySafe`,
-`StrictLieBoundaryOnZeroSet`, tube partition bounds on `epsTube h ε`, and `θ > thetaStarCompact`,
-the worst-case negative rate `L_max = softMinNegRateBound h F θ` satisfies `0 < L_max ≤ 1 / 2`, yet
-at `xStar ∈ safeSet (softMin h θ) \ epsTube h ε` the literal gain
+`StrictLieBoundaryOnZeroSet`, the literal Lemma 1 bounds (Eqs. (23)–(25)) on `epsTube h ε`, and
+`θ > thetaStarCompact`, the worst-case negative rate `L_max = softMinNegRateBound h F θ` satisfies
+`0 < L_max ≤ 1 / 2`, yet at `xStar ∈ safeSet (softMin h θ) \ epsTube h ε` the literal gain
 `γ = gammaStarLiteral ε L_max = L_max / ε` violates
 `-(γ * softMin h θ xStar) ≤ lieDeriv (softMin h θ) (F xStar) xStar`, while
 `gammaStarRepaired N ε θ L_max` certifies the linear CBF inequality everywhere on
@@ -659,10 +702,10 @@ theorem counterexample_gammaStar_literal :
       IsStrictlySafe F (safeSet (pointwiseMin h)) ∧
       StrictLieBoundaryOnZeroSet h F ∧
       0 < ε ∧ 0 < M ∧ 0 < r ∧ 0 < d ∧
-      (∀ x ∈ epsTube h ε, ∃ I : Finset (Fin N),
-        activeSet h x ⊆ I ∧
-        (∀ i ∈ I, r ≤ lieDeriv (h i) (F x) x) ∧
-        (∀ j ∈ Finset.univ \ I, |lieDeriv (h j) (F x) x| ≤ M ∧ d ≤ gap h j x)) ∧
+      (∀ x ∈ epsTube h ε,
+        (∀ i : Fin N, |lieDeriv (h i) (F x) x| ≤ M) ∧
+        (∀ i ∈ activeSet h x, r ≤ lieDeriv (h i) (F x) x) ∧
+        (∀ j ∈ inactiveSet h x, d ≤ gap h j x)) ∧
       thetaStarCompact N ε r M d < θ ∧
       0 < softMinNegRateBound h F θ ∧
       0 < gammaStarLiteral ε (softMinNegRateBound h F θ) ∧
@@ -698,22 +741,27 @@ theorem counterexample_gammaStar_literal :
   exact ⟨4, inferInstance, ceH, ceF, 1 / 2, (10 : ℝ) ^ 8, 1 / 2, 200, ceTheta, ceXStar,
     by norm_num, ceH_ne, ceH_contDiff, ceF_contDiff, ceH_isCompact, ceH_nonempty, ceH_mfcq,
     ceH_strictlySafe, ceH_strictZero, by norm_num, by norm_num, by norm_num, by norm_num,
-    ceH_partitionBounds, ceTheta_gt, hL_pos, hγ_pos, hx_mem, hx_pos, hx_not_tube, hfail,
+    ceH_literalBounds, ceTheta_gt, hL_pos, hγ_pos, hx_mem, hx_pos, hx_not_tube, hfail,
     hrep_pos, hK, hrep_ineq⟩
 
 /-- **Concrete 1D repaired linear-gain CBF witness (`N = 4`)**:
 explicitly instantiates `linearCBF_ineq_of_partitionBounds`,
-`isCBF_softMin_linear_of_partitionBounds`, and `feasible_linear_cbfSafetyFilter_of_partitionBounds`
-with `0 < softMinNegRateBound h F θ` and `γ_rep = gammaStarRepaired 4 ε θ (softMinNegRateBound
-h F θ)`. -/
+`isCBF_softMin_linear_of_partitionBounds_openLoop`, and
+`feasible_linear_cbfSafetyFilter_of_partitionBounds` with `Uset = Icc (-1 : ℝ) 1`,
+`0 < softMinNegRateBound h F θ`, and
+`γ_rep = gammaStarRepaired 4 ε θ (softMinNegRateBound h F θ)`. -/
 theorem witness_linearCBF_compact_fin1 :
     let step : ℝ → ℝ :=
       fun t ↦ if t ≤ 0 then 0 else if t ≤ 1 then 3 * t ^ 2 - 2 * t ^ 3 else 1
     let ψ : ℝ → ℝ := fun u ↦ 200 * step (25 * (u - 21 / 50))
     let h : Fin 4 → EuclideanSpace ℝ (Fin 1) → ℝ :=
       fun i x ↦ 1 - x 0 ^ 2 + (i : ℝ) * ψ (x 0 ^ 2)
-    let F : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) :=
-      fun x ↦ (-x 0 * ((10 * x 0 ^ 2 - 4) ^ 2 - 1 / 2)) • EuclideanSpace.single (0 : Fin 1) 1
+    let f : EuclideanSpace ℝ (Fin 1) → ℝ → EuclideanSpace ℝ (Fin 1) :=
+      fun x u ↦ (-x 0 * ((10 * x 0 ^ 2 - 4) ^ 2 - 1 / 2) + u) •
+        EuclideanSpace.single (0 : Fin 1) (1 : ℝ)
+    let k : EuclideanSpace ℝ (Fin 1) → ℝ := fun _ ↦ 0
+    let Uset : Set ℝ := Set.Icc (-1 : ℝ) 1
+    let F : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) := fun x ↦ f x (k x)
     let ε : ℝ := 1 / 2
     let M : ℝ := (10 : ℝ) ^ 8
     let r : ℝ := 1 / 2
@@ -722,6 +770,7 @@ theorem witness_linearCBF_compact_fin1 :
     let γRep : ℝ := gammaStarRepaired 4 ε θ (softMinNegRateBound h F θ)
     (∀ i : Fin 4, ContDiff ℝ 1 (h i)) ∧
     ContDiff ℝ 1 F ∧
+    (∀ x ∈ safeSet (pointwiseMin h), k x ∈ Uset) ∧
     IsCompact (safeSet (pointwiseMin h)) ∧
     (safeSet (pointwiseMin h)).Nonempty ∧
     SatisfiesMFCQ h ∧
@@ -733,46 +782,72 @@ theorem witness_linearCBF_compact_fin1 :
     ODE.IsClassK (fun s ↦ γRep * s) ∧
     (∀ x ∈ safeSet (softMin h θ),
       -(γRep * softMin h θ x) ≤ lieDeriv (softMin h θ) (F x) x) ∧
-    IsCBF (fun x (_ : Unit) ↦ F x) univ (softMin h θ) ∧
+    IsCBF f Uset (softMin h θ) ∧
     (∀ x ∈ safeSet (softMin h θ),
-      () ∈ cbfSafetyFilterSet (fun x (_ : Unit) ↦ F x) univ (softMin h θ)
-        (fun s ↦ γRep * s) x) := by
+      k x ∈ cbfSafetyFilterSet f Uset (softMin h θ) (fun s ↦ γRep * s) x) := by
   dsimp only
-  change (∀ i : Fin 4, ContDiff ℝ 1 (ceH i)) ∧
-    ContDiff ℝ 1 ceF ∧
-    IsCompact (safeSet (pointwiseMin ceH)) ∧
-    (safeSet (pointwiseMin ceH)).Nonempty ∧
-    SatisfiesMFCQ ceH ∧
-    IsStrictlySafe ceF (safeSet (pointwiseMin ceH)) ∧
-    StrictLieBoundaryOnZeroSet ceH ceF ∧
-    thetaStarCompact 4 (1 / 2) (1 / 2) ((10 : ℝ) ^ 8) 200 < ceTheta ∧
-    0 < softMinNegRateBound ceH ceF ceTheta ∧
-    0 < gammaStarRepaired 4 (1 / 2) ceTheta (softMinNegRateBound ceH ceF ceTheta) ∧
-    ODE.IsClassK (fun s ↦
-      gammaStarRepaired 4 (1 / 2) ceTheta (softMinNegRateBound ceH ceF ceTheta) * s) ∧
-    (∀ x ∈ safeSet (softMin ceH ceTheta),
-      -(gammaStarRepaired 4 (1 / 2) ceTheta (softMinNegRateBound ceH ceF ceTheta) *
-        softMin ceH ceTheta x) ≤ lieDeriv (softMin ceH ceTheta) (ceF x) x) ∧
-    IsCBF (fun x (_ : Unit) ↦ ceF x) univ (softMin ceH ceTheta) ∧
-    (∀ x ∈ safeSet (softMin ceH ceTheta),
-      () ∈ cbfSafetyFilterSet (fun x (_ : Unit) ↦ ceF x) univ (softMin ceH ceTheta)
-        (fun s ↦ gammaStarRepaired 4 (1 / 2) ceTheta (softMinNegRateBound ceH ceF ceTheta) * s)
-        x)
+  let f : EuclideanSpace ℝ (Fin 1) → ℝ → EuclideanSpace ℝ (Fin 1) :=
+    fun x u ↦ (-x 0 * ((10 * x 0 ^ 2 - 4) ^ 2 - 1 / 2) + u) •
+      EuclideanSpace.single (0 : Fin 1) (1 : ℝ)
+  have hf_pt : ∀ x : EuclideanSpace ℝ (Fin 1), f x (0 : ℝ) = ceF x := fun x ↦ by
+    simp [f, ceF, ceE0]
+  have hf_fun : (fun x ↦ f x (0 : ℝ)) = ceF := funext hf_pt
   obtain ⟨hL_pos, hrep_pos, hK, hrep_ineq⟩ := ceRepaired_cert
-  have hcbf : IsCBF (fun x (_ : Unit) ↦ ceF x) univ (softMin ceH ceTheta) :=
-    isCBF_softMin_linear_of_partitionBounds ceF_contDiff.continuous ceH_contDiff ceH_isCompact
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) ceH_partitionBounds ceTheta
-      ceTheta_gt
+  have hk_mem : ∀ x ∈ safeSet (pointwiseMin ceH), (0 : ℝ) ∈ Set.Icc (-1 : ℝ) 1 :=
+    fun _ _ ↦ ⟨by norm_num, by norm_num⟩
+  have hF_cd : ContDiff ℝ 1 (fun x ↦ f x (0 : ℝ)) := by
+    rw [hf_fun]
+    exact ceF_contDiff
+  have hF_c0 : Continuous (fun x ↦ f x (0 : ℝ)) := hF_cd.continuous
+  have hbounds : ∀ x ∈ epsTube ceH (1 / 2), ∃ I : Finset (Fin 4),
+      activeSet ceH x ⊆ I ∧
+      (∀ i ∈ I, (1 / 2 : ℝ) ≤ lieDeriv (ceH i) (f x (0 : ℝ)) x) ∧
+      (∀ j ∈ Finset.univ \ I,
+        |lieDeriv (ceH j) (f x (0 : ℝ)) x| ≤ (10 : ℝ) ^ 8 ∧
+        200 ≤ gap ceH j x) := by
+    simpa [hf_pt] using ceH_partitionBounds
+  have hL_pos' : 0 < softMinNegRateBound ceH (fun x ↦ f x (0 : ℝ)) ceTheta := by
+    rw [hf_fun]
+    exact hL_pos
+  have hrep_pos' :
+      0 < gammaStarRepaired 4 (1 / 2) ceTheta
+        (softMinNegRateBound ceH (fun x ↦ f x (0 : ℝ)) ceTheta) := by
+    rw [hf_fun]
+    exact hrep_pos
+  have hK' :
+      ODE.IsClassK (fun s ↦
+        gammaStarRepaired 4 (1 / 2) ceTheta
+          (softMinNegRateBound ceH (fun x ↦ f x (0 : ℝ)) ceTheta) * s) := by
+    rw [hf_fun]
+    exact hK
+  have hrep_ineq' : ∀ x ∈ safeSet (softMin ceH ceTheta),
+      -(gammaStarRepaired 4 (1 / 2) ceTheta
+          (softMinNegRateBound ceH (fun x ↦ f x (0 : ℝ)) ceTheta) *
+          softMin ceH ceTheta x) ≤
+        lieDeriv (softMin ceH ceTheta) (f x (0 : ℝ)) x := by
+    simpa [hf_pt, hf_fun] using hrep_ineq
+  have hstrictSafe : IsStrictlySafe (fun x ↦ f x (0 : ℝ)) (safeSet (pointwiseMin ceH)) := by
+    rw [hf_fun]
+    exact ceH_strictlySafe
+  have hstrictZero : StrictLieBoundaryOnZeroSet ceH (fun x ↦ f x (0 : ℝ)) := by
+    rw [hf_fun]
+    exact ceH_strictZero
+  have hcbf : IsCBF f (Set.Icc (-1 : ℝ) 1) (softMin ceH ceTheta) :=
+    isCBF_softMin_linear_of_partitionBounds_openLoop (f := f) (Uset := Set.Icc (-1 : ℝ) 1)
+      (k := fun _ ↦ (0 : ℝ)) hF_c0 ceH_contDiff ceH_isCompact hk_mem
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) hbounds ceTheta ceTheta_gt
   have hfilt : ∀ x ∈ safeSet (softMin ceH ceTheta),
-      () ∈ cbfSafetyFilterSet (fun x (_ : Unit) ↦ ceF x) univ (softMin ceH ceTheta)
-        (fun s ↦ gammaStarRepaired 4 (1 / 2) ceTheta (softMinNegRateBound ceH ceF ceTheta) * s)
-        x := fun x hx ↦
-    (feasible_linear_cbfSafetyFilter_of_partitionBounds (Uset := (univ : Set Unit))
-      (k := fun _ ↦ ()) ceF_contDiff.continuous ceH_contDiff ceH_isCompact (fun _ _ ↦ mem_univ ())
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) ceH_partitionBounds ceTheta_gt
-      hrep_pos le_rfl x hx).1
-  exact ⟨ceH_contDiff, ceF_contDiff, ceH_isCompact, ceH_nonempty, ceH_mfcq, ceH_strictlySafe,
-    ceH_strictZero, ceTheta_gt, hL_pos, hrep_pos, hK, hrep_ineq, hcbf, hfilt⟩
+      (0 : ℝ) ∈ cbfSafetyFilterSet f (Set.Icc (-1 : ℝ) 1) (softMin ceH ceTheta)
+        (fun s ↦ gammaStarRepaired 4 (1 / 2) ceTheta
+          (softMinNegRateBound ceH (fun y ↦ f y (0 : ℝ)) ceTheta) * s) x := by
+    intro x hx
+    have hsub := feasible_linear_cbfSafetyFilter_of_partitionBounds
+      (f := f) (Uset := Set.Icc (-1 : ℝ) 1) (k := fun _ ↦ (0 : ℝ))
+      hF_c0 ceH_contDiff ceH_isCompact hk_mem
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) hbounds ceTheta_gt hrep_pos'
+    exact (hsub le_rfl x hx).1
+  exact ⟨ceH_contDiff, hF_cd, hk_mem, ceH_isCompact, ceH_nonempty, ceH_mfcq,
+    hstrictSafe, hstrictZero, ceTheta_gt, hL_pos', hrep_pos', hK', hrep_ineq', hcbf, hfilt⟩
 
 /-- **Single-constraint positive-rate witness (`N = 1`)**:
 for a single `C¹` constraint `h 0 x = 1 - x 0 ^ 2` and vector field `ceF` on

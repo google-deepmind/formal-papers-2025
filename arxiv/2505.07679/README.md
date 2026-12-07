@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2505.07679v2`: *On the Sumset of Sets of Size $k$*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All statements across Sections 2 and 3 of `arXiv:2505.07679v2` are formalized directly under standard Lean axioms. For convenience, the main missing-interval theorems and endpoint attainment results are stated for `1 ≤ h` (strictly generalizing the paper's standing convention `h > 1`, with the integer-interval version valid for all `h : ℕ`), and Lemma 2.3 (`Papers.arxiv_2505_07679.pos_iff_neg_lt_zero`) omits the redundant `g ≠ 0` hypothesis.

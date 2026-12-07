@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liding Xu, Ye-Chao Liu, Sebastian Pokutta,
    "Convex semidefinite tensor optimization and quantum entanglement", arXiv:2511.05258,
-   https://arxiv.org/abs/2511.05258v2. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2511.05258v1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import Papers.arxiv_2511_05258.TensorRLT
 # Tensor RLT Steps 2–4 and Worked 4-Term Example
 
 Continuation of Section 4.1.4 (`L1161–1186`) of *Convex semidefinite tensor
-optimization and quantum entanglement* (`arXiv:2511.05258v2`) under standard Lean axioms:
+optimization and quantum entanglement* (`arXiv:2511.05258v1`) under standard Lean axioms:
 - **Steps 2–4 of Tensor RLT (`L1161–1170`)**: `FactorAtom.expand`, `expandFactorAtoms`,
   `evalExpandedRLT`, `evalLinearizedRLT`, `evalFactorAtoms_eq_evalExpandedRLT`,
   `evalExpandedRLT_eq_evalLinearizedRLT`, and `evalLinearizedRLT_sound`.

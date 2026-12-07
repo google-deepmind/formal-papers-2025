@@ -17,7 +17,7 @@ public import Papers.arxiv_2511_03708.Algorithm.UpperBound
 # Main Regret Inflation Characterization and Phase Transition
 
 Establishes the two main theorems over the full margin knowledge set `[0, d / β] ∪ {∞}` from
-Sections 3.2 and 3.4 of `arXiv:2511.03708v1`:
+Sections 3.2 and 3.4 of `arXiv:2511.03708v2`:
 
 1. `thm_main`: tight characterization of the optimal regret inflation
    `c₁ M^{-8} (log T)^{-1} T^{ψ_M^\star} ≤ RI(Γ, π)` (lower bound for every `M`-batch policy) and
@@ -33,9 +33,9 @@ Sections 3.2 and 3.4 of `arXiv:2511.03708v1`:
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.03708v1`):
-- Section 3.2 (`\label{thm:main}`, lines 525–542): sharp characterization of `RI(Γ, π)`.
-- Section 3.4 (Corollary, lines 602–608): `O((log log T)^5 log T)` regret inflation once
+From `main.tex` (`arXiv:2511.03708v2`):
+- Section 3.2 (`Theorem 1`, lines 525–542): sharp characterization of `RI(Γ, π)`.
+- Section 3.4 (`Corollary 1`, lines 602–608): `O((log log T)^5 log T)` regret inflation once
   `M ≥ c₁ log log T`.
 -/
 
@@ -50,7 +50,7 @@ namespace Papers.arxiv_2511_03708
 
 section MainTheorem
 
-/-- **Theorem 1**: tight two-sided non-asymptotic characterization of optimal
+/-- **Theorem 1** (`main.tex:525–542`): tight two-sided non-asymptotic characterization of optimal
 regret inflation over `marginKnowledgeSet d β = [0, d / β] ∪ {∞}`, combining `thm_main_lower` and
 `thm_c_ratio_upper` (`RoBIN`). -/
 theorem thm_main {d : ℕ} (hd : 1 ≤ d) {β L cLow cHigh δ₀ D₀ : ℝ}
@@ -69,7 +69,8 @@ theorem thm_main {d : ℕ} (hd : 1 ≤ d) {β L cLow cHigh δ₀ D₀ : ℝ}
   obtain ⟨c₁, hc1, hlow⟩ := thm_main_lower hd hβ0 hβ1 hL hcLow_pos hcLow hcHigh hδ₀ hδ₀_gap hD₀
   obtain ⟨c₂, hc2, hupp⟩ := thm_c_ratio_upper hd hβ0 hβ1 hL hcLow_pos hcLow hcHigh hδ₀ hδ₀_gap hD₀
   exact ⟨c₁, c₂, hc1, hc2, fun M T hM hMT hT2 ↦
-    ⟨fun pol ↦ hlow M T pol hM hMT hT2, hupp M T hM hMT hT2⟩⟩
+    ⟨fun pol ↦ hlow M T pol hM hMT hT2,
+      ⟨rbalgPolicy d M T β L cLow δ₀, hupp M T hM hMT hT2⟩⟩⟩
 
 end MainTheorem
 
@@ -167,15 +168,15 @@ theorem corollary_log_log_T {d : ℕ} (hd : 1 ≤ d) {β L cLow cHigh δ₀ D₀
   have hM2 : 2 ≤ M := by exact_mod_cast hM_real
   have hT_pos : (0 : ℝ) < T := Nat.cast_pos.mpr (by omega)
   by_cases hT_small : T < T₀
-  · refine ⟨constFalsePolicy d M T, constFalsePolicy_isFixedGrid d M T, ?_⟩
+  · refine ⟨roBINSmallPolicy β L d M T, isFixedGrid_roBINSmallPolicy β L d M T, ?_⟩
     rw [regretInflation_def]
     refine csSup_le ((nonempty_marginKnowledgeSet d β).image _) ?_
     rintro _ ⟨α, _, rfl⟩; dsimp only
     have hsup := (sSup_expectedRegret_le_T β L cLow cHigh δ₀ D₀ α
-      (constFalsePolicy d M T)).trans (by exact_mod_cast hT_small.le : (T : ℝ) ≤ T₀)
+      (roBINSmallPolicy β L d M T)).trans (by exact_mod_cast hT_small.le : (T : ℝ) ≤ T₀)
     have hor := one_half_le_oracleRegret hd (by omega) hMT hβ0 hβ1 hL hcLow_pos hcLow hcHigh
       hδ₀ hD₀_pos α
-    have hdiv : sSup ((fun P ↦ expectedRegret P (constFalsePolicy d M T)) ''
+    have hdiv : sSup ((fun P ↦ expectedRegret P (roBINSmallPolicy β L d M T)) ''
         envClass d β L cLow cHigh δ₀ D₀ α) / oracleRegret d M T β L cLow cHigh δ₀ D₀ α ≤
         2 * (T₀ : ℝ) := by
       linarith [div_le_div₀ (Nat.cast_nonneg T₀) hsup (by norm_num : (0 : ℝ) < 1 / 2) hor]
@@ -355,5 +356,20 @@ theorem corollary_log_log_T {d : ℕ} (hd : 1 ≤ d) {β L cLow cHigh δ₀ D₀
         _ ≤ C * (Real.log (Real.log T)) ^ (5 : ℕ) * Real.log T := by gcongr
 
 end PhaseTransitionCorollary
+
+/-! ### Joint-hypothesis non-vacuity witness -/
+
+example : ∃ c₁ c₂ : ℝ, 0 < c₁ ∧ 0 < c₂ ∧
+    ∀ (M T : ℕ), 2 ≤ M → M ≤ T → 2 ≤ T →
+      (∀ pol : BatchedPolicy 1 M T,
+        c₁ * (M : ℝ) ^ (-8 : ℝ) * (Real.log T)⁻¹ * (T : ℝ) ^ optExpStd 1 M 1 ≤
+          regretInflation 1 M T 1 1 (1 / 4) 4 (1 / 32) 24 (marginKnowledgeSet 1 1) pol) ∧
+      (∃ pol : BatchedPolicy 1 M T, pol.IsFixedGrid ∧
+        regretInflation 1 M T 1 1 (1 / 4) 4 (1 / 32) 24 (marginKnowledgeSet 1 1) pol ≤
+          c₂ * (M : ℝ) ^ (5 : ℕ) * Real.log T * (T : ℝ) ^ optExpStd 1 M 1) := by
+  have hbm : bumpConst (1 : ℝ) 1 = 1 / 8 := by rw [bumpConst_def]; norm_num
+  exact thm_main (d := 1) le_rfl (β := 1) (L := 1) (cLow := 1 / 4) (cHigh := 4)
+    (δ₀ := 1 / 32) (D₀ := 24) zero_lt_one le_rfl zero_lt_one (by norm_num) (by norm_num)
+    (by norm_num) ⟨by norm_num, by norm_num⟩ (by rw [hbm]; norm_num) (by rw [hbm]; norm_num)
 
 end Papers.arxiv_2511_03708

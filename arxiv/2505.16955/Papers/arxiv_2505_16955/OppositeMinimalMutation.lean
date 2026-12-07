@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roger Casals, Kenton Ke, "Boundedness
-   criteria for real quivers of rank 3", arXiv:2505.16955 (v1),
+   criteria for real quivers of rank 3", arXiv:2505.16955 (v3),
    https://arxiv.org/abs/2505.16955, DOI: https://doi.org/10.5802/alco.481. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes the opposite-minimal-weight mutation operator $\mu_*$ and Lemma 2.5
 (`\label{lem:mu_*}`, Equation (3) `\label{eq:Markov_inequality}`, `main.tex` lines 558--627) of
-`arXiv:2505.16955v1`, together with a concrete counterexample (`lem25_upper_bound_counterexample`)
+`arXiv:2505.16955v3`, together with a concrete counterexample (`lem25_upper_bound_counterexample`)
 to the standalone upper-bound clause $p_i \le 2$ and the sharp invariant
 $p_i \le 2 \vee q_i > \sqrt{2}$ (`muStar_invariant`) establishing Equation (3) unconditionally
 for all $i \ge 0$.
@@ -49,7 +49,7 @@ for all $i \ge 0$.
 
 ## Formalization Notes
 
-In `arXiv:2505.16955v1`, Lemma 2.5 (`\label{lem:mu_*}`, `main.tex` lines 558--565) states that
+In `arXiv:2505.16955v3`, Lemma 2.5 (`\label{lem:mu_*}`, `main.tex` lines 558--565) states that
 starting from a cyclic quiver $Q = (p_0, q_0, r_0)$ with $0 < r_0 \le q_0 \le p_0 \le 2$ and
 $C(Q) > 4$, the iterates $\mu_*^i(Q) = (p_i, q_i, r_i)$ continue to satisfy $p_i \le 2$ for all
 $i \ge 1$ (and applies Lemma 2.4 under that condition at lines 609 and 617). For

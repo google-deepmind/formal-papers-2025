@@ -24,13 +24,13 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 Formalization of the pressure-explicit master curves, master surfaces, and inverse-power-law
 generalizations for density-temperature separable fluids (`NSF-scaling-submitted-arXiv.tex`,
-lines 150-156, Eq. `\eqref{rhoThd}`):
+lines 150-156, Eq. (8)):
 
 - Explicit isobaric temperature inversion `τ_P(ρ) = P / π₀(ρ)`, transport coefficients
   `κ_P(ρ) = √P κ₀(ρ) / √π₀(ρ)`, `η_P(ρ) = √P η₀(ρ) / √π₀(ρ)`, and pressure-factored density
   primitive `𝒢_P(ρ) = P 𝒢₁(ρ)` for hard-particle fluids.
 - Pressure-reduced kinetic master-curve scaling `ρ(x) = ℛ(ω(x) / P + ξ)` and
-  `T(x) = P 𝒯(ω(x) / P + ξ)` (Eq. `\eqref{rhoThd}`).
+  `T(x) = P 𝒯(ω(x) / P + ξ)` (Eq. (8)).
 - Pressure-reduced spatial master-surface scaling `ω(x) = P 𝒲_ξ(±(σ / P) x + ζ)` and inherited
   biparametric master surfaces `ℛ̄`, `𝒯̄` for density and temperature (line 155).
 - Exact power-law isobaric scaling for `d`-dimensional inverse-power-law fluids (`V(r) ∝ r ^ (-n)`)
@@ -43,7 +43,7 @@ lines 150-156, Eq. `\eqref{rhoThd}`):
 - `Papers.arxiv_2512_13205.hardParticle_isobaricTransport_and_primitive`: explicit square-root
   pressure scaling of isobaric transport coefficients and linear pressure scaling `𝒢_P = P 𝒢₁`.
 - `Papers.arxiv_2512_13205.hardParticle_kinetic_scaling`: kinetic master-curve collapse in
-  terms of the reduced kinetic field `ω(x) / P` (Eq. `\eqref{rhoThd}`).
+  terms of the reduced kinetic field `ω(x) / P` (Eq. (8)).
 - `Papers.arxiv_2512_13205.hardParticle_spatial_scaling`: spatial master-surface collapse in
   terms of `±(σ / P) x + ζ` and `ω(x) / P + ξ`.
 - `Papers.arxiv_2512_13205.ipl_isobaric_scaling` and
@@ -176,9 +176,9 @@ theorem hardParticle_isobaricTransport_and_primitive
     · rw [hardParticle_isobaricPrimitive_deriv_eq hsep hP hπ₀_pos hη₀_ne]
       exact hG₁_deriv.const_mul P
 
-/-! ### Hard-Particle Kinetic Master-Curve Scaling (Eq. `\eqref{rhoThd}`) -/
+/-! ### Hard-Particle Kinetic Master-Curve Scaling (Eq. (8)) -/
 
-/-- Kinetic master-curve scaling law for hard-particle separable fluids (Eq. `\eqref{rhoThd}`):
+/-- Kinetic master-curve scaling law for hard-particle separable fluids (Eq. (8)):
 with pressure-independent master curve `ℛ` left-inverse to `𝒢₁` on `J_ρ` and
 `𝒯(z) := (π₀(ℛ(z)))⁻¹`, there exists a constant shift `ξ : ℝ` such that along `I`,
 `ρ(x) = ℛ(ω(x) / P + ξ)` and `T(x) = P * 𝒯(ω(x) / P + ξ)`. -/
@@ -423,7 +423,7 @@ theorem hardParticle_spatial_scaling
   · rw [masterTemperatureSurface_apply, ← hρ x hx, hT_eq, div_eq_mul_inv]
 
 /-- Composed master-curve evaluation of the hard-particle spatial scaling law: substituting
-`ω(x) / P = 𝒲_ξ(±(σ / P) x + ζ)` into Eq. `\eqref{rhoThd}` gives
+`ω(x) / P = 𝒲_ξ(±(σ / P) x + ζ)` into Eq. (8) gives
 `ρ(x) = ℛ(𝒲_ξ(±(σ / P) x + ζ) + ξ)` and `T(x) = P * (π₀(ℛ(𝒲_ξ(±(σ / P) x + ζ) + ξ)))⁻¹`. -/
 theorem hardParticle_spatial_masterCurve_form
     {π₀ R W_ξ : ℝ → ℝ} {ρ T v : ℝ → ℝ} {P σ J ξ ζ s x : ℝ}

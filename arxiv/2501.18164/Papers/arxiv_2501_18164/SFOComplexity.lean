@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kanata Oowada, Hideaki Iiduka, "Faster
    Convergence of Riemannian Stochastic Gradient Descent with Increasing Batch Size",
-   arXiv:2501.18164 (v1), https://arxiv.org/abs/2501.18164. Original paper copyright (c) 2025
+   arXiv:2501.18164 (v6), https://arxiv.org/abs/2501.18164. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,12 +20,12 @@ import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
-# SFO Complexity, Critical Batch Size, and Hyperparameter Trade-Offs (`arXiv:2501.18164v1`)
+# SFO Complexity, Critical Batch Size, and Hyperparameter Trade-Offs (`arXiv:2501.18164v6`)
 
 Formalization of Section 4.3 (Theorem 7, `main.tex:332` and Remark 1, `main.tex:335`), Appendix A.1
 (`main.tex:378–480`), and Appendix B (`main.tex:494–503`) of Kanata Oowada and Hideaki Iiduka,
 *Faster Convergence of Riemannian Stochastic Gradient Descent with Increasing Batch Size*,
-`arXiv:2501.18164v1`, proved under standard Lean axioms:
+`arXiv:2501.18164v6`, proved under standard Lean axioms:
 
 1. **Constant and increasing batch-size SFO complexity calculus (Section 4.3 & Appendix A.1)**:
    * Constant batch size complexity `sfoConst`, target horizon `iterConstEps`, resulting complexity

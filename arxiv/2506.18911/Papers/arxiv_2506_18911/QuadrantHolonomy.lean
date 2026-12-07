@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: I. V. Anikin,
-   "Complexity of Radon transforms", arXiv:2506.18911 (v2),
+   "Complexity of Radon transforms", arXiv:2506.18911 (v3),
    https://arxiv.org/abs/2506.18911 (DOI: 10.54546/NaturalSciRev.100501).
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -16,10 +16,10 @@ public import Papers.arxiv_2506_18911.Defs
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
 /-!
-# Linearity, Quadrant Holonomy, and Defect Extraction (`arXiv:2506.18911v2`, Section 3)
+# Linearity, Quadrant Holonomy, and Defect Extraction (`arXiv:2506.18911v3`, Section 3)
 
 This module formalizes Section 3 of I. V. Anikin, *Complexity of Radon transforms*
-(`arXiv:2506.18911v2`, *Natural Sci.Rev.* 2 (2025) 5, 100501):
+(`arXiv:2506.18911v3`, *Natural Sci.Rev.* 2 (2025) 5, 100501):
 1. Slice linearity (`radonTransform2D_add`, `radonTransform2D_neg`, `radonTransform2D_sub`) of the
    planar Radon transform.
 2. Geometric disjointness of affine Radon lines from the opposite open/closed quadrants when

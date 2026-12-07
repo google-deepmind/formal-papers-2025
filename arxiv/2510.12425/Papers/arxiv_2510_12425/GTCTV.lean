@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peng Chen, Deliang Wei, Jiale Yao, Fang Li,
    "Tensor Completion via Monotone Inclusion: Generalized Low-Rank Priors Meet Deep Denoisers",
-   arXiv:2510.12425 (v1), https://arxiv.org/abs/2510.12425v1. Original paper copyright (c) 2025
+   arXiv:2510.12425 (v2), https://arxiv.org/abs/2510.12425v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,13 +21,13 @@ import Mathlib.Analysis.Convex.Continuous
 # Generalized Tensor Correlated Total Variation (GTCTV) and Slice-Wise Denoisers
 
 Formalizes Section 3.1, Section 3.2 (Cases 1–2), and the Abs-TCTV and SCAD penalties of
-Section 4.1 of `arXiv:2510.12425v1`:
+Section 4.2 of `arXiv:2510.12425v2`:
 * Spectral $f$-penalty `matrixFPenalty`, singular-value Frobenius identity, symmetric convexity
   via weak majorization, and spectral convexity on complex matrices.
-* Tensor $f$-penalty (`def:tensor-f-penalty`), Generalized Tensor Correlated Total Variation
-  (`def:GTCTV`, Eq. `\eqref{eq:GTCTV}`), weak convexity (Lemma `\label{lem:mu0-gtctv}`), and
+* Tensor $f$-penalty (Definition 8), Generalized Tensor Correlated Total Variation
+  (Definition 9, Eq. (8)), weak convexity (Lemma 3), and
   continuity, proper closed convexity, and maximal monotonicity of the shifted GTCTV potential
-  $\|\cdot\|_{\mathrm{GTCTV}} + 2\mu\|\cdot\|_F^2$ (Eq. `\eqref{eq:concrete_set}`).
+  $\|\cdot\|_{\mathrm{GTCTV}} + 2\mu\|\cdot\|_F^2$ (Eq. (9)).
 * Concrete Abs-TCTV ($f(x) = |x|$, $\mu = 0$) and SCAD ($f_{\varphi, \omega}$,
   $\mu = (\omega - 1)^{-1}$, giving $4/(\omega - 1)$-weak convexity) penalties.
 * Slice-wise extension of 3D $k$-PC / $k$-SPC denoisers to order-$N$ tensors in Case 1 (direct
@@ -39,11 +39,10 @@ Section 4.1 of `arXiv:2510.12425v1`:
   `isSymmetricConvex_setOf_sum_apply_abs`, `convexOn_matrixFPenalty`,
   `convexOn_matrixFPenalty_add_half_sq`: spectral convexity and Frobenius identity.
 * `tensorFPenaltyC`, `tensorFPenalty`, `isWeaklyConvex_tensorFPenalty`, `gtctv`,
-  `convexOn_gtctv_add_two_mul_norm_sq`, `isWeaklyConvex_gtctv`: Definitions
-  `\label{def:tensor-f-penalty}`, and Lemma `\label{lem:mu0-gtctv}`.
+  `convexOn_gtctv_add_two_mul_norm_sq`, `isWeaklyConvex_gtctv`: Definitions 8–9 and Lemma 3.
 * `gtctvShifted`, `continuous_gtctv_add_two_mul_norm_sq`,
   `isProperClosedConvex_gtctvShifted`, `isMaximalMonotone_subdifferential_gtctvShifted`:
-  regularity and maximal monotonicity for Eq. `\eqref{eq:concrete_set}`.
+  regularity and maximal monotonicity for Eq. (9).
 * `convexOn_abs_add_zero_Ici`, `monotoneOn_abs_add_zero_Ici`, `isWeaklyConvex_gtctv_abs`,
   `convexOn_gtctv_abs`, `scadPenalty`, `scadPenalty_nonneg`,
   `scadPenalty_add_half_inv_convexOn_Ici`, `scadPenalty_add_half_inv_monotoneOn_Ici`,
@@ -57,15 +56,14 @@ Section 4.1 of `arXiv:2510.12425v1`:
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2510.12425v1`):
-* Section `\label{subsec:GTCTV}` (L324–350): Definitions `\label{def:tensor-f-penalty}`,
-  `\label{def:GTCTV}` (Eq. `\eqref{eq:GTCTV}`), Lemma `\label{lem:mu0-gtctv}`.
-* Section `\label{subsec:dpc}` (L356–376): Cases 1 & 2 slice-wise $k$-SPC extension.
-* Section `\label{subsec:implement}` (L608–627): Abs-TCTV and SCAD penalties.
+Corresponds to `main.tex` (`arXiv:2510.12425v2`):
+* Section 3.1 (L324–350): Definitions 8 and 9 (Eq. (8)), Lemma 3.
+* Section 3.2 (L356–376): Cases 1 & 2 slice-wise $k$-SPC extension.
+* Section 4.2 (L608–627): Abs-TCTV and SCAD penalties.
 
 ## Formalization Notes
 
-In `arXiv:2510.12425v1` (L347–349), Lemma `\label{lem:mu0-gtctv}` states that GTCTV is
+In `arXiv:2510.12425v2` (L347–349), Lemma 3 states that GTCTV is
 $4\mu$-weakly convex whenever $f$ is $\mu$-weakly convex, without explicitly requiring that
 $x \mapsto f(x) + \frac{\mu}{2} x^2$ be non-decreasing on $[0, \infty)$ (needed for convexity of
 the singular-value sum; fails e.g. for $f(x) = \max(1 - x, 0)$ with $\mu = 0$). We include
@@ -261,13 +259,13 @@ theorem convexOn_matrixFPenalty_add_half_sq {m n : ℕ} {f : ℝ → ℝ} {μ : 
 
 end SpectralConvexity
 
-/-! ### 2. Tensor $f$-penalty, GTCTV, Lemma `\label{lem:mu0-gtctv}`, and subdifferential -/
+/-! ### 2. Tensor $f$-penalty, GTCTV, Lemma 3 (`main.tex` L347–349), and subdifferential -/
 
 section TensorFPenaltyAndGTCTV
 
 variable {N : ℕ} {dims : Fin N → ℕ}
 
-/-- Complex tensor $f$-penalty (Definition `\label{def:tensor-f-penalty}`):
+/-- Complex tensor $f$-penalty (Definition 8, `main.tex` L327–336):
 $\|\mathcal{A}\|_{f, \mathfrak{L}} = l^{-2} \sum_{i_3 \dots i_N}
 \|\mathcal{A}_{\mathfrak{L}}^{(i_3 \dots i_N)}\|_f$. -/
 noncomputable def tensorFPenaltyC (hN : 3 ≤ N) (L : ScaledUnitaryTransform dims) (f : ℝ → ℝ)
@@ -279,10 +277,10 @@ theorem tensorFPenaltyC_def (hN : 3 ≤ N) (L : ScaledUnitaryTransform dims) (f 
     (A : ComplexTensorSpace dims) :
     tensorFPenaltyC hN L f A =
       (L.compositeScale ^ 2)⁻¹ *
-        ∑ k : FaceIdx dims, matrixFPenalty f (faceSlice hN (WithLp.ofLp (transformC L A)) k) := by
-  rfl
+        ∑ k : FaceIdx dims, matrixFPenalty f (faceSlice hN (WithLp.ofLp (transformC L A)) k) :=
+  by rfl
 
-/-- Real tensor $f$-penalty (Definition `\label{def:tensor-f-penalty}`):
+/-- Real tensor $f$-penalty (Definition 8, `main.tex` L327–336):
 $\|\mathcal{A}\|_{f, \mathfrak{L}}$ for $\mathcal{A} \in \mathbb{V}$. -/
 noncomputable def tensorFPenalty (hN : 3 ≤ N) (L : ScaledUnitaryTransform dims) (f : ℝ → ℝ)
     (A : TensorSpace dims) : ℝ :=
@@ -298,7 +296,7 @@ theorem tensorFPenalty_eq (hN : 3 ≤ N) (L : ScaledUnitaryTransform dims) (f : 
     tensorFPenalty hN L f A =
       (L.compositeScale ^ 2)⁻¹ *
         ∑ k : FaceIdx dims, matrixFPenalty f (faceSlice hN (WithLp.ofLp (transformR L A)) k) := by
-  rw [tensorFPenalty_def, tensorFPenaltyC_def, ← transformR_def]
+  rw [tensorFPenalty_def, tensorFPenaltyC_def, ← transformR_def L]
 
 private noncomputable def faceSliceTransformRLin (hN : 3 ≤ N) (L : ScaledUnitaryTransform dims)
     (k : FaceIdx dims) :
@@ -341,8 +339,7 @@ theorem isWeaklyConvex_tensorFPenalty (hN : 3 ≤ N) (L : ScaledUnitaryTransform
   rw [map_add, map_smul, map_smul]
   simpa only [smul_eq_mul] using hmat.2 (Set.mem_univ _) (Set.mem_univ _) ha hb hab
 
-/-- Generalized Tensor Correlated Total Variation (Definition `\label{def:GTCTV}`,
-Eq. `\eqref{eq:GTCTV}`):
+/-- Generalized Tensor Correlated Total Variation (Definition 9, Eq. (8), `main.tex` L339–344):
 $\|\mathcal{A}\|_{\mathrm{GTCTV}} := \frac{1}{|\Gamma|} \sum_{d \in \Gamma}
 \|\nabla_d \mathcal{A}\|_{f, \mathfrak{L}}$. -/
 noncomputable def gtctv (hN : 3 ≤ N) (L : ScaledUnitaryTransform dims) (f : ℝ → ℝ)
@@ -373,7 +370,7 @@ private lemma convexOn_quad_sub_modeGrad (d : Fin N) :
 
 /-- Convexity of the shifted GTCTV prior
 $\mathcal{A} \mapsto \|\mathcal{A}\|_{\mathrm{GTCTV}} + 2\mu \|\mathcal{A}\|_F^2$
-(Lemma `\label{lem:mu0-gtctv}`). -/
+(Lemma 3, `main.tex` L347–349). -/
 theorem convexOn_gtctv_add_two_mul_norm_sq (hN : 3 ≤ N) (L : ScaledUnitaryTransform dims)
     {Γ : Finset (Fin N)} (hΓ : Γ.Nonempty) {μ : ℝ} (hμ : 0 ≤ μ) {f : ℝ → ℝ}
     (hf_conv : ConvexOn ℝ (Set.Ici 0) (fun x ↦ f x + (μ / 2) * x ^ 2))
@@ -409,7 +406,7 @@ theorem convexOn_gtctv_add_two_mul_norm_sq (hN : 3 ≤ N) (L : ScaledUnitaryTran
     rw [map_add, map_smul, map_smul]
   simp only [smul_eq_mul] at h1 h2; rw [hlin] at h2 ⊢; linarith
 
-/-- **Lemma `\label{lem:mu0-gtctv}`**: if $x \mapsto f(x) + \frac{\mu}{2} x^2$ is convex and
+/-- **Lemma 3** (`main.tex` L347–349): if $x \mapsto f(x) + \frac{\mu}{2} x^2$ is convex and
 non-decreasing on $[0, \infty)$ with $\mu \ge 0$ and $\Gamma \neq \emptyset$, then the GTCTV
 prior $\|\cdot\|_{\mathrm{GTCTV}}$ is $4\mu$-weakly convex on $\mathbb{V}$. -/
 theorem isWeaklyConvex_gtctv (hN : 3 ≤ N) (L : ScaledUnitaryTransform dims)
@@ -465,7 +462,7 @@ theorem isProperClosedConvex_gtctvShifted (hN : 3 ≤ N) (L : ScaledUnitaryTrans
     (mul_le_mul_of_nonneg_left hys hb))
 
 /-- Maximal monotonicity of $\partial (\|\cdot\|_{\mathrm{GTCTV}} + 2\mu \|\cdot\|_F^2)$
-(operator $B$ in Eq. `\eqref{eq:concrete_set}`). -/
+(operator $B$ in Eq. (9)). -/
 theorem isMaximalMonotone_subdifferential_gtctvShifted (hN : 3 ≤ N)
     (L : ScaledUnitaryTransform dims) {Γ : Finset (Fin N)} (hΓ : Γ.Nonempty)
     {μ : ℝ} (hμ : 0 ≤ μ) {f : ℝ → ℝ}

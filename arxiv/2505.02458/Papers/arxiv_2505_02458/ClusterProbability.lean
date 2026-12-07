@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anouar Kouraich, Chokri Manai, Simone
    Warzel, "The Quantum Random Energy Model is the Limit of Quantum $ p $-Spin Glasses",
-   arXiv:2505.02458 (v1), https://arxiv.org/abs/2505.02458. Original paper copyright (c) 2026
+   arXiv:2505.02458 (v2), https://arxiv.org/abs/2505.02458. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ Path-counting and Gaussian union bound for well-separated sequences of extreme n
 configurations, yielding exponential decay in volume $N$ of the probability that any maximal
 $r$-connected component of $\mathcal{L}_\varepsilon^+$ has diameter exceeding $N r L$ for
 Kouraich, Manai, and Warzel, *The Quantum Random Energy Model is the Limit of Quantum $p$-Spin
-Glasses* (`arXiv:2505.02458v1`), under standard Lean axioms.
+Glasses* (`arXiv:2505.02458v2`), under standard Lean axioms.
 
 ## Main declarations
 

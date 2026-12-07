@@ -1,15 +1,17 @@
 # Explicit Formulas and Combinatorial Interpretation of Triangular Arrays (`arXiv:2511.18351`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Voalaza Mahavily Romuald Aubert and Benjamin
 Randrianirina, *Explicit Formulas and Combinatorial Interpretation of Triangular Arrays*
-(`arXiv:2511.18351`, `arXiv:2511.18351v1`, submitted 2026-03-21).
+(`arXiv:2511.18351`, `arXiv:2511.18351v4`, submitted 2026-03-21).
 
 ## Source & Attribution
 
 - **Title**: *Explicit Formulas and Combinatorial Interpretation of Triangular Arrays*
 - **Author(s)**: Voalaza Mahavily Romuald Aubert, Benjamin Randrianirina
 - **Copyright**: Copyright © 2026 Voalaza Mahavily Romuald Aubert, Benjamin Randrianirina (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.18351 (`arXiv:2511.18351v1`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2511.18351 (`arXiv:2511.18351v4`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -45,11 +47,11 @@ Randrianirina, *Explicit Formulas and Combinatorial Interpretation of Triangular
 ## Formalization Notes
 
 Eight typographical and indexing discrepancies in the compiled source
-(`Explicit_Formulas_for_Triangular_Arrays_via_Weighted_Paths.tex`, `arXiv:2511.18351v1`) are repaired
+(`Explicit_Formulas_for_Triangular_Arrays_via_Weighted_Paths.tex`, `arXiv:2511.18351v4`) are repaired
 in the main statements and witnessed by explicit standing-assumption counterexamples under
 $a_{n,k} \neq 0$, $b_{n,k} \neq 0$, and the triangular initial conditions:
 
-1. **Section 2, Applications 2.8, Item 2 — Recurrence for $\lambda_{m,r}(n,k)$ (Equation (15), `Explicit_Formulas_for_Triangular_Arrays_via_Weighted_Paths.tex:462`, `arXiv:2511.18351v1`)**:
+1. **Section 2, Applications 2.8, Item 2 — Recurrence for $\lambda_{m,r}(n,k)$ (Equation (15), `Explicit_Formulas_for_Triangular_Arrays_via_Weighted_Paths.tex:462`, `arXiv:2511.18351v4`)**:
    - **Discrepancy**: Equation (15) writes
      $\lambda_{m,r}(n,k) = \lambda_{m,r}(n,k-1) + (m(n-1)+k+r)\lambda_{m,r}(n,k)$,
      omitting `- 1` on the row index $n$ in both right-hand terms. The intended recurrence uses
@@ -62,7 +64,7 @@ $a_{n,k} \neq 0$, $b_{n,k} \neq 0$, and the triangular initial conditions:
    - **Repaired formalization**: `Papers.arxiv_2511_18351.lambdaMR`,
      `Papers.arxiv_2511_18351.lambdaMR_succ_succ`, and `Papers.arxiv_2511_18351.lambdaMR_eq_sum`.
 
-2. **Section 2, Corollary 2.14 — Product formula when $a_2 = b_2 = 0$ (`Explicit_Formulas_for_Triangular_Arrays_via_Weighted_Paths.tex:657`, `arXiv:2511.18351v1`)**:
+2. **Section 2, Corollary 2.14 — Product formula when $a_2 = b_2 = 0$ (`Explicit_Formulas_for_Triangular_Arrays_via_Weighted_Paths.tex:657`, `arXiv:2511.18351v4`)**:
    - **Discrepancy**: Corollary 2.14 writes
      $\overline{T}_k(y) = \frac{1}{1 - a_0 y} \prod_{i=1}^k \frac{(b_1 k + b_0) y}{1 - (a_1 k + a_0) y}$,
      repeating the fixed upper index $k$ inside the product instead of the running index $i$.
@@ -73,7 +75,7 @@ $a_{n,k} \neq 0$, $b_{n,k} \neq 0$, and the triangular initial conditions:
    - **Repaired formalization**: `Papers.arxiv_2511_18351.colGenSeries_eq_of_a2_b2_zero` and
      `Papers.arxiv_2511_18351.colGenSeries_mul_prod_eq_of_a2_b2_zero`.
 
-3. **Section 2, Generating-Series Examples, Item 2 — Column series for $W_{m,r}(n,k)$ (`Explicit_Formulas_for_Triangular_Arrays_via_Weighted_Paths.tex:668`, `arXiv:2511.18351v1`)**:
+3. **Section 2, Generating-Series Examples, Item 2 — Column series for $W_{m,r}(n,k)$ (`Explicit_Formulas_for_Triangular_Arrays_via_Weighted_Paths.tex:668`, `arXiv:2511.18351v4`)**:
    - **Discrepancy**: The displayed identity writes
      $\sum_{n \ge 0} W_{m,r}(n,k) y^k = \prod_{i=0}^k \frac{y}{1 - (mk + r)y}$,
      writing $y^k$ instead of $y^n$ on the left, $k+1$ factors of $y$ instead of $y^k$, and fixed
@@ -86,7 +88,7 @@ $a_{n,k} \neq 0$, $b_{n,k} \neq 0$, and the triangular initial conditions:
    - **Repaired formalization**: `Papers.arxiv_2511_18351.colGenSeries_rWhitneySecond` and
      `Papers.arxiv_2511_18351.colGenSeries_rWhitneySecond_mul_prod`.
 
-4. **Section 3, Applications 3.2, Item 1 — Transition identity for $W_{m,r}(n,k)$ (`Explicit_Formulas_for_Triangular_Arrays_via_Weighted_Paths.tex:720`, `arXiv:2511.18351v1`)**:
+4. **Section 3, Applications 3.2, Item 1 — Transition identity for $W_{m,r}(n,k)$ (`Explicit_Formulas_for_Triangular_Arrays_via_Weighted_Paths.tex:720`, `arXiv:2511.18351v4`)**:
    - **Discrepancy**: The displayed $W_{m,r}$ transition identity in Applications 3.2, Item 1 writes
      $x^n = \sum_{k=0}^n W_{m,r}(n,k) \prod_{i=0}^{n-k} (x - r - im)$,
      using the upper product limit $n - k$ instead of $k - 1$.
@@ -96,7 +98,7 @@ $a_{n,k} \neq 0$, $b_{n,k} \neq 0$, and the triangular initial conditions:
    - **Repaired formalization**: `Papers.arxiv_2511_18351.rWhitneySecond_pochhammer` and
      `Papers.arxiv_2511_18351.rWhitneySecond_pochhammer_poly`.
 
-5. **Section 4.1, Applications 4.4, Item 2 — Closed formula for $\lambda_{m,r}(n,k)$ (`Explicit_Formulas_for_Triangular_Arrays_via_Weighted_Paths.tex:825`, `arXiv:2511.18351v1`)**:
+5. **Section 4.1, Applications 4.4, Item 2 — Closed formula for $\lambda_{m,r}(n,k)$ (`Explicit_Formulas_for_Triangular_Arrays_via_Weighted_Paths.tex:825`, `arXiv:2511.18351v4`)**:
    - **Discrepancy**: The closed formula writes $\prod_{l=1}^n (r + j + ml)$ instead of
      $\prod_{l=0}^{n-1} (r + j + ml)$ (since $a_0 + a_1 j + l a_2 = (-m + r) + j + lm = r + j + (l - 1) m$).
    - **Counterexample**: `Papers.arxiv_2511_18351.erratum_lambdaMR_closed_standing_counterexample`
@@ -105,7 +107,7 @@ $a_{n,k} \neq 0$, $b_{n,k} \neq 0$, and the triangular initial conditions:
      $\lambda_{1,2}(1,0) = 2$, whereas the printed product evaluates to $3$.
    - **Repaired formalization**: `Papers.arxiv_2511_18351.lambdaMR_closed`.
 
-6. **Section 4.1, Applications 4.4, Item 3 — Closed formulas for $\Lambda_{m,r,s}$, $\Lambda_{m,r,r}$, and $\Lambda_{1,r,r}$ (`Explicit_Formulas_for_Triangular_Arrays_via_Weighted_Paths.tex:829,833,838`, `arXiv:2511.18351v1`)**:
+6. **Section 4.1, Applications 4.4, Item 3 — Closed formulas for $\Lambda_{m,r,s}$, $\Lambda_{m,r,r}$, and $\Lambda_{1,r,r}$ (`Explicit_Formulas_for_Triangular_Arrays_via_Weighted_Paths.tex:829,833,838`, `arXiv:2511.18351v4`)**:
    - **Discrepancy**: All three formulas write the product lower limit as $l = j$ instead of
      $l = j + 1$, giving $n + 1$ factors instead of $n$.
    - **Counterexample**: `Papers.arxiv_2511_18351.erratum_capLambdaMRS_closed_standing_counterexample`
@@ -115,7 +117,7 @@ $a_{n,k} \neq 0$, $b_{n,k} \neq 0$, and the triangular initial conditions:
    - **Repaired formalization**: `Papers.arxiv_2511_18351.capLambdaMRS_closed`,
      `Papers.arxiv_2511_18351.rWhitneyLah_closed`, and `Papers.arxiv_2511_18351.rLah_closed`.
 
-7. **Section 4.1, Unit-step column generating-series equation (`Explicit_Formulas_for_Triangular_Arrays_via_Weighted_Paths.tex:863`, `arXiv:2511.18351v1`)**:
+7. **Section 4.1, Unit-step column generating-series equation (`Explicit_Formulas_for_Triangular_Arrays_via_Weighted_Paths.tex:863`, `arXiv:2511.18351v4`)**:
    - **Discrepancy**: Line 863 rewrites line 859 as
      $(1 - (a_0 + a_1 k + a_0)) \overline{F}_k(y) = y \overline{F}_{k-1}(y) + a_2 y^2 \overline{F}_k'(y)$,
      omitting $a_2$ (printing $a_0$ twice) and omitting the factor $y$ on $(a_2 + a_1 k + a_0)$
@@ -127,7 +129,7 @@ $a_{n,k} \neq 0$, $b_{n,k} \neq 0$, and the triangular initial conditions:
      $b_{n,k} = 1 \neq 0$) at $k = 1$ that the printed equation fails at the coefficient of $y^1$.
    - **Repaired formalization**: `Papers.arxiv_2511_18351.colGenSeries_b_one_ode`.
 
-8. **Section 4.3, Theorem 4.8, Case $a_1 = 0$ (`Explicit_Formulas_for_Triangular_Arrays_via_Weighted_Paths.tex:976`, `arXiv:2511.18351v1`)**:
+8. **Section 4.3, Theorem 4.8, Case $a_1 = 0$ (`Explicit_Formulas_for_Triangular_Arrays_via_Weighted_Paths.tex:976`, `arXiv:2511.18351v4`)**:
    - **Discrepancy**: Theorem 4.8 (case $a_1 = 0$) writes
      $T(n,k) = (b_0 + b_1 \mid b_1)^{(\overline{k})} \sum_{j=k}^n a_2^{n-j} c(n,j) \binom{j}{k} a_0^{j-k}$,
      printing $a_0^{j-k}$ instead of $(a_0 + a_2)^{j-k}$.

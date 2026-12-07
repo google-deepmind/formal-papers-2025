@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 Defines the column-to-row sliding operation `slideDiagram`, proves its invariance of partition
 size, Durfee square size, and main-diagonal hook lengths, constructs the sliding bijection
 `slidingEquivBasis`, and derives Theorems 1, 2, 4(i), 4(ii), and 5 of Alladi
-(`arXiv:2507.14734v1`).
+(`arXiv:2507.14734v2`).
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ size, Durfee square size, and main-diagonal hook lengths, constructs the sliding
 ## Source correspondence
 
 Corresponds to Sections 2, 3, 5, and 7 (`thm:1`, `thm:2`, `thm:4`, `thm:5`, `eq:2.7`, `eq:3.1`,
-`eq:5.4`, `eq:5.5`) of K. Alladi, *Basis partitions and their signature* (`arXiv:2507.14734v1`).
+`eq:5.4`, `eq:5.5`) of K. Alladi, *Basis partitions and their signature* (`arXiv:2507.14734v2`).
 
 ## Formalization notes
 

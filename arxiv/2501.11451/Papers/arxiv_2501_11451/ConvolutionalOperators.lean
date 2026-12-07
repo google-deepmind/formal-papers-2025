@@ -281,7 +281,8 @@ theorem ae_convRadonFun_congr (d : Discretization) (ω : ℝ → ℝ → ℝ)
     {f₁ f₂ : EuclideanSpace ℝ (Fin 2) → ℝ} (hf₁ : Integrable f₁ diskMeasure)
     (hf₂ : Integrable f₂ diskMeasure) (h : f₁ =ᵐ[diskMeasure] f₂) :
     convRadonFun d ω f₁ = convRadonFun d ω f₂ := by
-  simp_rw [convRadonFun_eq_gridKernelFun]; exact gridKernelFun_congr diskMeasure _ _ _ hf₁ hf₂ h
+  simp_rw [convRadonFun_eq_gridKernelFun d ω]
+  exact gridKernelFun_congr diskMeasure _ _ _ hf₁ hf₂ h
 
 /-- The convolutional Radon transform $\mathcal{R}_\omega : L^2(\Omega) \to L^2(\mathcal{S})$. -/
 noncomputable def convRadonCLM (d : Discretization) (ω : ℝ → ℝ → ℝ) :
@@ -293,13 +294,13 @@ noncomputable def convRadonCLM (d : Discretization) (ω : ℝ → ℝ → ℝ) :
       d.detCenter qp.2)) (convRadonFun d ω) (memLp_convRadonFun d ω)
     (convRadonFun_eq_gridKernelFun d ω)
 
+@[simp] theorem convRadonCLM_apply (d : Discretization) (ω : ℝ → ℝ → ℝ) (f : Lp ℝ 2 diskMeasure) :
+    convRadonCLM d ω f = (memLp_convRadonFun d ω f).toLp (convRadonFun d ω f) := by rfl
+
 lemma convRadonCLM_def (d : Discretization) (ω : ℝ → ℝ → ℝ) :
     (convRadonCLM d ω : Lp ℝ 2 diskMeasure → Lp ℝ 2 sinoMeasure) =
       fun (f : Lp ℝ 2 diskMeasure) ↦ (memLp_convRadonFun d ω f).toLp (convRadonFun d ω f) := by
-  ext f; rfl
-
-@[simp] theorem convRadonCLM_apply (d : Discretization) (ω : ℝ → ℝ → ℝ) (f : Lp ℝ 2 diskMeasure) :
-    convRadonCLM d ω f = (memLp_convRadonFun d ω f).toLp (convRadonFun d ω f) := by rfl
+  funext f; exact convRadonCLM_apply d ω f
 
 /-- Almost-everywhere evaluation of `convRadonCLM`. -/
 theorem coeFn_convRadonCLM (d : Discretization) (ω : ℝ → ℝ → ℝ) (f : Lp ℝ 2 diskMeasure) :
@@ -329,7 +330,7 @@ theorem memLp_convBackprojFun (d : Discretization) (ω : ℝ → ℝ → ℝ) (g
 theorem ae_convBackprojFun_congr (d : Discretization) (ω : ℝ → ℝ → ℝ)
     {g₁ g₂ : ℝ × ℝ → ℝ} (hg₁ : Integrable g₁ sinoMeasure) (hg₂ : Integrable g₂ sinoMeasure)
     (h : g₁ =ᵐ[sinoMeasure] g₂) : convBackprojFun d ω g₁ = convBackprojFun d ω g₂ := by
-  simp_rw [convBackprojFun_eq_gridKernelFun]
+  simp_rw [convBackprojFun_eq_gridKernelFun d ω]
   exact gridKernelFun_congr sinoMeasure _ _ _ hg₁ hg₂ h
 
 /-- The convolutional backprojection $\mathcal{R}_\omega^* : L^2(\mathcal{S}) \to L^2(\Omega)$. -/
@@ -342,13 +343,14 @@ noncomputable def convBackprojCLM (d : Discretization) (ω : ℝ → ℝ → ℝ
       (⟪d.pixelCenter ij.1 ij.2, unitDir (d.phi qp.1)⟫_ℝ - d.detCenter qp.2))
     (convBackprojFun d ω) (memLp_convBackprojFun d ω) (convBackprojFun_eq_gridKernelFun d ω)
 
-lemma convBackprojCLM_def (d : Discretization) (ω : ℝ → ℝ → ℝ) :
-    (convBackprojCLM d ω : Lp ℝ 2 sinoMeasure → Lp ℝ 2 diskMeasure) = fun (g : Lp ℝ 2 sinoMeasure) ↦
-      (memLp_convBackprojFun d ω g).toLp (convBackprojFun d ω g) := by ext g; rfl
-
 @[simp] theorem convBackprojCLM_apply (d : Discretization) (ω : ℝ → ℝ → ℝ)
     (g : Lp ℝ 2 sinoMeasure) :
     convBackprojCLM d ω g = (memLp_convBackprojFun d ω g).toLp (convBackprojFun d ω g) := by rfl
+
+lemma convBackprojCLM_def (d : Discretization) (ω : ℝ → ℝ → ℝ) :
+    (convBackprojCLM d ω : Lp ℝ 2 sinoMeasure → Lp ℝ 2 diskMeasure) = fun (g : Lp ℝ 2 sinoMeasure) ↦
+      (memLp_convBackprojFun d ω g).toLp (convBackprojFun d ω g) := by
+  funext g; exact convBackprojCLM_apply d ω g
 
 /-- Almost-everywhere evaluation of `convBackprojCLM`. -/
 theorem coeFn_convBackprojCLM (d : Discretization) (ω : ℝ → ℝ → ℝ) (g : Lp ℝ 2 sinoMeasure) :

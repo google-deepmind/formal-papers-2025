@@ -50,18 +50,17 @@ under standard Lean axioms.
 
 * `main.tex` (`arXiv:2512.15118v1`, Section 3.2.3,
   `main.tex:478-631`):
-  * Equations `\eqref{eq:eq1}`–`\eqref{eq:eq6}`, `\eqref{eq:Is}`, `\eqref{eq:Ia}`, and constants
+  * Eqs. (7)–(12), Eqs. (13)–(14), and constants
     $(\alpha_s, \alpha_a, \rho, \zeta, c, A_1, A_2)$ (`main.tex:483-541`): `alphaS`, `alphaA`,
     `rhoEE`, `zetaEE`, `cEE`, `directCoeff`, `envCoeff`.
-  * Equations `(15)`, `\eqref{eq:16}`, `\eqref{eq:17}`, `\eqref{eq:18}`, `\eqref{eq:19}`,
-    `\eqref{eq:20}`, and component recovery (`main.tex:542-631`): `endemicLambda`, `endemicS`,
+  * Eqs. (15)–(20), and component recovery (`main.tex:542-631`): `endemicLambda`, `endemicS`,
     `endemicN`, `endemicState`, `endemicCharMap`, `endemicEq_relations`,
     `isEndemicEquilibrium_iff`, `existsUnique_endemicEquilibrium_iff`.
 
 ## Formalization Notes
 
 * On `envDrivenRates := { baselineRates with betaB := 5 / 1000 }`, every model parameter is
-  strictly positive and the printed expression `\eqref{eqn:R0}` (`main.tex:438-448`) satisfies
+  strictly positive and the printed expression Eq. (6) (`main.tex:438-448`) satisfies
   `printedR0 < 1`, whereas the true next-generation spectral radius satisfies
   `1 < basicReprodNum` and the system admits a unique strictly positive endemic equilibrium
   (`exists_printedR0_lt_one_and_endemicEquilibrium`).

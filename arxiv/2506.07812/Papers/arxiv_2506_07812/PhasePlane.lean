@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 Formalizes the Lagrangian phase-plane ODE system and hypocoercivity decay
 lemma from Section 2 of Young-Pil Choi,
 Dong-ha Kim, Dowan Koo, and Eitan Tadmor, *Large-time behavior of pressureless Euler--Poisson
-equations with background states* (`arXiv:2506.07812v2`).
+equations with background states* (`arXiv:2506.07812v1`).
 
 All declarations live in `namespace Papers.arxiv_2506_07812` on top of `IsPhasePlaneSol`,
 `phaseEnergy`, `phaseCross`, `phaseLambda`, and `phaseLyapunov` from

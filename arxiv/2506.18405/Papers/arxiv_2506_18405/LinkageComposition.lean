@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: V. Arvind Rameshwar, Anshoo Tandon,
-   "$(\ell,δ)$-Diversity: Linkage-Robustness via a Composition Theorem", arXiv:2506.18405 (v1),
+   "$(\ell,δ)$-Diversity: Linkage-Robustness via a Composition Theorem", arXiv:2506.18405 (v2),
    https://arxiv.org/abs/2506.18405. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Post-Linkage $(\ell,\delta)$-Diversity Composition Theorem
 
 This module formalizes the degradation of approximate $(\ell,\delta)$-diversity upon adversarial
-linkage across $t$ anonymized datasets in `arXiv:2506.18405v1`, establishing linear
+linkage across $t$ anonymized datasets in `arXiv:2506.18405v2`, establishing linear
 $(\ell, t\delta)$-diversity composition under arbitrary marginal-preserving couplings,
 independent dataset sampling, and common-user couplings, together with a standing-assumption
 variant requiring no separate $p < 1$ hypothesis and a non-degenerate common-user linkage
@@ -43,7 +43,7 @@ witness. All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `approx-anon.tex` (`sec:approx`, `lem:linkage-l-div`) in `arXiv:2506.18405v1`.
+* `approx-anon.tex` (`sec:approx`, `lem:linkage-l-div`) in `arXiv:2506.18405v2`.
 -/
 
 public section

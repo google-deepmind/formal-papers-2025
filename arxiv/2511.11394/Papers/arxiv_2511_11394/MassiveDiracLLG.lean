@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bruno Mera, Tomoki Ozawa, "Relaxation
-   toward an Ideal Chern Band through Coupling to a Markovian Bath", arXiv:2511.11394 (v1),
+   toward an Ideal Chern Band through Coupling to a Markovian Bath", arXiv:2511.11394 (v2),
    https://arxiv.org/abs/2511.11394, DOI: https://doi.org/10.1103/d766-sns5. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Formalizes the two-band massive Dirac model and extended Hubbard interaction from Bruno Mera and
 Tomoki Ozawa, *Relaxation toward an Ideal Chern Band through Coupling to a Markovian Bath*
-(`arXiv:2511.11394v1`, Paragraph 7, `arxiv_v2.tex:219-272`):
+(`arXiv:2511.11394v2`, Paragraph 7, `arxiv_v2.tex:219-272`):
 
 1. **Bloch-sphere projector parametrization**: Hermiticity, unit trace, product formula, and
    unit-sphere characterization ($|\vec{n}|^2 = 1$) of idempotency and rank-$1$ Slater projectors.

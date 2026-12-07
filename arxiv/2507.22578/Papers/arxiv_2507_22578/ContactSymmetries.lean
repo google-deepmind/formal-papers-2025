@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleg I. Morozov, "Nonlocal conservation
-   laws for the two-dimensional Euler equation in vorticity form", arXiv:2507.22578v2,
+   laws for the two-dimensional Euler equation in vorticity form", arXiv:2507.22578v1,
    https://arxiv.org/abs/2507.22578, DOI: https://doi.org/10.1016/j.geomphys.2025.105722.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 # Infinitesimal Contact Symmetries and Lie Algebra of the Rotated 2D Euler Equation
 
 This module formalizes Proposition 3 of Oleg I. Morozov, *Nonlocal conservation laws for the
-two-dimensional Euler equation in vorticity form* (`arXiv:2507.22578v2`, lines 288–314),
+two-dimensional Euler equation in vorticity form* (`arXiv:2507.22578v1`, lines 288–314),
   establishing
 the complete infinitesimal contact symmetry algebra of the complex-rotated Euler vorticity
 equation `\mathcal{D}(u_t) = J(u, \mathcal{D}(u))`:
@@ -74,7 +74,7 @@ symmetries in terms of these generators, together with the non-symmetry countere
 
 ## Formalization Notes
 
-* In `arXiv:2507.22578v2`, line 300 prints `\varphi_4 = -t x u_x + t y u + x y` (with `t y u` in
+* In `arXiv:2507.22578v1`, line 300 prints `\varphi_4 = -t x u_x + t y u + x y` (with `t y u` in
   place of `t y u_y`). The repaired `\varphi_4 = -t x u_x + t y u_y + x y`
   (`Papers.arxiv_2507_22578.EulerVorticity.symPhi4`) satisfies `\ell_F(\varphi_4) = -t x F_x + t y
   F_y` off-shell and is

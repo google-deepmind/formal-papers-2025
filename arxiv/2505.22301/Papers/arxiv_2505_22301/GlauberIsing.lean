@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Malte Henkel, Stoimen Stoimenov, "Critical
-   ageing correlators from Schrödinger-invariance", arXiv:2505.22301 (v1),
+   ageing correlators from Schrödinger-invariance", arXiv:2505.22301 (v2),
    https://arxiv.org/abs/2505.22301, DOI: https://doi.org/10.1088/1751-8121/ae2075. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -39,7 +39,7 @@ Formalizes the phenomenological definition of physical ageing (Section 1, lines 
 remaining Appendix `F₁` reduction `(A3)` (`F₁(a, b, 0; c; w, z) = ₂F₁(a, b; c; w)`), and Section
 3.3.1 (lines 613–662 and Figure 3) comparing the Schrödinger-invariant correlator predictions
 with exact results for the 1D Glauber–Ising model at `T = 0` from Malte Henkel and Stoimen
-Stoimenov, *Critical ageing correlators from Schrödinger-invariance* (`arXiv:2505.22301v1`), under
+Stoimenov, *Critical ageing correlators from Schrödinger-invariance* (`arXiv:2505.22301v2`), under
 standard Lean axioms.
 
 ## Main declarations

@@ -1,5 +1,7 @@
 # QUBO Formulations for MIP Symmetry Detection
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, propositions, corollary, QUBO and QUBO-Plus symmetry-detection models, D-Wave Zephyr hardware clique-minor embeddings, Section 3.1 knapsack analysis, and deterministic Appendix Table 1 bounds from `arXiv:2512.15070v1` (`00ipco.tex`).
 
 ## Source & Attribution

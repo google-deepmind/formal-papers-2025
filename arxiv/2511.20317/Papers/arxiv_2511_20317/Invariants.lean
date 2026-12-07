@@ -86,6 +86,7 @@ def sandwich (S : Scheme K m n p r)
 /-- The identity triple `(1, 1, 1)` acts trivially. -/
 @[simp]
 theorem sandwich_one (S : Scheme K m n p r) : S.sandwich 1 1 1 = S := by
+  rcases S with ⟨U, V, W⟩
   ext l i j <;> simp [sandwich]
 
 /-- `sandwich` is a left group action of `GL m K × GL n K × GL p K`. -/
@@ -94,6 +95,7 @@ theorem sandwich_mul (S : Scheme K m n p r)
     (Q₁ Q₂ : Matrix.GeneralLinearGroup n K)
     (R₁ R₂ : Matrix.GeneralLinearGroup p K) :
     (S.sandwich P₁ Q₁ R₁).sandwich P₂ Q₂ R₂ = S.sandwich (P₂ * P₁) (Q₂ * Q₁) (R₂ * R₁) := by
+  rcases S with ⟨U, V, W⟩
   ext l i j <;>
     simp [sandwich, Matrix.mul_assoc]
 
@@ -442,12 +444,12 @@ theorem symmetricInvariant_sandwich [DecidableEq m] [DecidableEq n] [DecidableEq
     (Q : Matrix.GeneralLinearGroup n K)
     (R : Matrix.GeneralLinearGroup p K) :
     (S.sandwich P Q R).symmetricInvariant = S.symmetricInvariant := by
-  simp only [symmetricInvariant, typeInvariant_sandwich]
+  rw [symmetricInvariant, symmetricInvariant, typeInvariant_sandwich S P Q R]
 
 /-- `symmetricInvariant` is invariant under summand permutations. -/
 theorem symmetricInvariant_permuteTerms (S : Scheme K m n p r) (σ : Equiv.Perm (Fin r)) :
     (S.permuteTerms σ).symmetricInvariant = S.symmetricInvariant := by
-  simp only [symmetricInvariant, typeInvariant_permuteTerms]
+  rw [symmetricInvariant, symmetricInvariant, typeInvariant_permuteTerms S σ]
 
 /-- `symmetricInvariant` is invariant under non-zero diagonal rescaling. -/
 theorem symmetricInvariant_rescale (S : Scheme K m n p r) (α β γ : Fin r → K)
@@ -568,7 +570,7 @@ theorem typeInvariant_map_of_field {L : Type*} [Field L] (f : K →+* L) (S : Sc
 theorem symmetricInvariant_map_of_field {L : Type*} [Field L] (f : K →+* L)
     (S : Scheme K m n p r) :
     (S.map f).symmetricInvariant = S.symmetricInvariant := by
-  simp only [symmetricInvariant, typeInvariant_map_of_field]
+  rw [symmetricInvariant, symmetricInvariant, typeInvariant_map_of_field f S]
 
 /-- The rank sum polynomial is invariant under field homomorphisms. -/
 theorem rankSumPolynomial_map_of_field {L : Type*} [Field L] (f : K →+* L)

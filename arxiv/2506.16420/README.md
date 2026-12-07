@@ -1,22 +1,24 @@
-# Formalization of `arXiv:2506.16420v1`
+# Formalization of `arXiv:2506.16420v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-Nine typographical or sign discrepancies identified in `LR_Kahler_v2.tex` (`arXiv:2506.16420v1`) are documented in full—with compiling counterexamples under standard Lean axioms and amended formulations—in `### Detailed Source Notes` (covering Eq. (10) at lines 268–272, cross-spin integral index ordering at line 686, singlet/triplet sign conventions and `\widehat{S}^2 = 2` vs. `3/4` at lines 712/720/1035, the `\omega_i^{\mathrm{FCI},(0)}` zero-order term at line 1026, `\omega_{\mathrm{T}}^{\mathrm{FCI},(1)}` sign flips at lines 1048–1049, set-union vs. disjoint-spin sum in `\omega^{\mathrm{CP-UHF},(0)}` at line 783, rank `N_p` vs. `N` at line 1059, virtual index range `{N_p+1, ..., N_b}` at line 1067, and full basis trace limits `N_b` vs. `N_p` at lines 1070–1072).
+Nine typographical or sign discrepancies identified in `LR_Kahler_v2.tex` (`arXiv:2506.16420v2`) are documented in full—with compiling counterexamples under standard Lean axioms and amended formulations—in `### Detailed Source Notes` (covering Eq. (10) at lines 268–272, cross-spin integral index ordering at line 686, singlet/triplet sign conventions and `\widehat{S}^2 = 2` vs. `3/4` at lines 712/720/1035, the `\omega_i^{\mathrm{FCI},(0)}` zero-order term at line 1026, `\omega_{\mathrm{T}}^{\mathrm{FCI},(1)}` sign flips at lines 1048–1049, set-union vs. disjoint-spin sum in `\omega^{\mathrm{CP-UHF},(0)}` at line 783, rank `N_p` vs. `N` at line 1059, virtual index range `{N_p+1, ..., N_b}` at line 1067, and full basis trace limits `N_b` vs. `N_p` at lines 1070–1072).
 
 ## Source & Attribution
 
 - **Title**: *Critical point search and linear response theory for computing electronic excitation energies of molecular systems. Part I: General framework, application to Hartree-Fock and DFT*
 - **Author(s)**: Laura Grazioli, Yukuan Hu, Eric Cancès
 - **Copyright**: Copyright © 2025 Laura Grazioli, Yukuan Hu, Eric Cancès (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.16420 (`arXiv:2506.16420v1`); DOI: https://doi.org/10.1063/5.0302841; The Journal of Chemical Physics (2026)
+- **Source**: https://arxiv.org/abs/2506.16420 (`arXiv:2506.16420v2`); DOI: https://doi.org/10.1063/5.0302841; The Journal of Chemical Physics (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This directory formalizes the mathematical framework, analytical derivations, and algebraic benchmark properties of `arXiv:2506.16420v1` (`LR_Kahler_v2.tex`) in Lean 4 strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with every declaration placed inside `namespace Papers.arxiv_2506_16420` and exported via `Papers/arxiv_2506_16420.lean`.
+This directory formalizes the mathematical framework, analytical derivations, and algebraic benchmark properties of `arXiv:2506.16420v2` (`LR_Kahler_v2.tex`) in Lean 4 strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with every declaration placed inside `namespace Papers.arxiv_2506_16420` and exported via `Papers/arxiv_2506_16420.lean`.
 
 ### Formalized Scope
 
@@ -70,9 +72,9 @@ This directory formalizes the mathematical framework, analytical derivations, an
 | [`LinearResponseUHF.lean`](Papers/arxiv_2506_16420/LinearResponseUHF.lean) | Sec. 4.2 / App. A.3: `LR-UHF` degenerate symplectic perturbation and first-order excitation slopes |
 | [`UHFComparison.lean`](Papers/arxiv_2506_16420/UHFComparison.lean) | Sec. 4.2: Quantitative `LR-UHF ≈ FCI-T < CP-UHF < FCI-S ≈ LR-UHF(+)` comparison and `N_p = 2, N_b = 3` witness |
 
-### Detailed Source Notes (`arXiv:2506.16420v1`)
+### Detailed Source Notes (`arXiv:2506.16420v2`)
 
-This note records mathematical and typographical discrepancies observed in `LR_Kahler_v2.tex` (`arXiv:2506.16420v1`) during Lean 4 formalization, together with compiling counterexamples and amended formulations.
+This note records mathematical and typographical discrepancies observed in `LR_Kahler_v2.tex` (`arXiv:2506.16420v2`) during Lean 4 formalization, together with compiling counterexamples and amended formulations.
 
 1. **Hamilton's equations sign in Eq. (10) (`LR_Kahler_v2.tex`, Section 2, lines 268–272)**
    - *Source text*: Under the decomposition $\bm{z} = \bm{q} + i \bm{p}$ (`line 258`), $H_{\mathrm{cl}}(\bm{q},\bm{p}) = \mathcal{E}(\bm{q} + i\bm{p})$, $g(z, z') = \mathrm{Re}(z^* z')$, $\omega(z, z') = \mathrm{Im}(z^* z')$, and $J z = i z$, Eq. (10) writes $\frac{d\bm{q}}{dt} = +\frac{\partial H_{\mathrm{cl}}}{\partial \bm{p}}$ and $\frac{d\bm{p}}{dt} = -\frac{\partial H_{\mathrm{cl}}}{\partial \bm{q}}$ as equivalent to $\frac{d\bm{z}}{dt} = J \mathrm{grad}_{\mathcal{M}} \mathcal{E}(\bm{z})$.

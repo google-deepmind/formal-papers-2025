@@ -17,7 +17,7 @@ import Mathlib.Analysis.InnerProductSpace.JointEigenspace
 # Simultaneous Orthogonal Diagonalization, SDP Complementarity, and Rank Conditions
 
 This module formalizes simultaneous orthogonal diagonalization of commuting real symmetric
-matrices, Lemma 1 (the simultaneous-diagonalization complementary slackness characterization of
+matrices, Lemma 1.1 (the simultaneous-diagonalization complementary slackness characterization of
 primal–dual SDP optimality), the complementary rank inequality, the strict complementarity
 characterization, and an explicit `Fin 2` witness verifying all Slater, optimality,
 diagonalization, and strict complementarity properties.
@@ -29,7 +29,7 @@ diagonalization, and strict complementarity properties.
 - `Papers.arxiv_2510_12374.isOptimal_zeroGap_iff_exists_orthogonal_diag_compl`: unconditional
   zero-gap simultaneous-diagonalization characterization of primal–dual optimality.
 - `Papers.arxiv_2510_12374.isOptimal_iff_exists_orthogonal_diag_compl`: simultaneous-diagonal
-  characterization under Slater's conditions (Lemma 1).
+  characterization under Slater's conditions (Lemma 1.1, `jcm_template.tex:94–105`).
 - `Papers.arxiv_2510_12374.rank_add_rank_le_of_compl`: complementary rank bound
   `X.toMatrix.rank + S.toMatrix.rank ≤ n`.
 - `Papers.arxiv_2510_12374.strictComplementarity_iff_xor_zero`: strict complementarity
@@ -41,20 +41,22 @@ diagonalization, and strict complementarity properties.
 
 ## Source correspondence
 
-Formalizes Section 1.1 (`\label{lemma:1}`, and strict complementarity) of
-`arXiv:2510.12374v1`:
-- `\label{lemma:1}`, `\label{eq:cs}`: `exists_orthogonal_simultaneous_diag_of_commute`,
+Formalizes Section 1.1 (Lemma 1.1 at `jcm_template.tex:94–105`, and strict complementarity at
+`jcm_template.tex:106–114`) of `arXiv:2510.12374v1`:
+- Lemma 1.1, Equation (1.4) (`jcm_template.tex:94–105`):
+  `exists_orthogonal_simultaneous_diag_of_commute`,
   `isOptimal_zeroGap_iff_exists_orthogonal_diag_compl`,
   `isOptimal_iff_exists_orthogonal_diag_compl`.
-- Section 1.1 rank bound, strict complementarity, and uniqueness: `rank_add_rank_le_of_compl`,
-  `strictComplementarity_iff_xor_zero`, `unique_primalOptimal_of_strictComplementarity`.
+- Section 1.1 rank bound, strict complementarity, and uniqueness (`jcm_template.tex:106–114`):
+  `rank_add_rank_le_of_compl`, `strictComplementarity_iff_xor_zero`,
+  `unique_primalOptimal_of_strictComplementarity`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix InnerProductSpace RealInnerProductSpace
 
@@ -175,7 +177,7 @@ theorem exists_orthogonal_simultaneous_diag_of_commute {n : ℕ}
 
 end SimultaneousDiag
 
-/-! ### 2. Lemma 1: simultaneous diagonalization characterization of SDP optimality -/
+/-! ### 2. Lemma 1.1: simultaneous diagonalization characterization of SDP optimality -/
 
 section LemmaOne
 
@@ -257,9 +259,9 @@ theorem isOptimal_zeroGap_iff_exists_orthogonal_diag_compl
       ⟨hS, fun y' S' hS' ↦ by linarith [weak_duality hX hS']⟩
     exact ⟨hXopt, hYopt, hgap⟩
 
-/-- **Lemma 1** (`lemma:1`): under Slater's conditions (Assumptions 1–2), primal and dual feasible
-`X` and `(y, S)` are primal and dual optimal if and only if `X` and `S` are simultaneously
-orthogonally diagonalizable with complementary eigenvalues `λ_i w_i = 0`. -/
+/-- **Lemma 1.1** (`jcm_template.tex:94–105`): under Slater's conditions (Assumptions 1.1–1.2),
+primal and dual feasible `X` and `(y, S)` are primal and dual optimal if and only if `X` and `S`
+are simultaneously orthogonally diagonalizable with complementary eigenvalues `λ_i w_i = 0`. -/
 theorem isOptimal_iff_exists_orthogonal_diag_compl
     {A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m)}
     {b : EuclideanSpace ℝ (Fin m)} {C X : Matrix.SymmFrobenius (Fin n)}
@@ -684,7 +686,7 @@ end RankAndStrictComplementarity
 section Witness
 
 /-- Concrete nontrivial `Fin 2` witness satisfying primal and dual Slater conditions, primal and
-dual optimality, Lemma 1 simultaneous diagonalization with complementary eigenvalues `(1, 0)` and
+dual optimality, Lemma 1.1 simultaneous diagonalization with complementary eigenvalues `(1, 0)` and
 `(0, 1)`, and strict complementarity `rank X + rank S = 2`. -/
 theorem finTwo_slater_kkt_strict_complementarity :
     HasPrimalSlater (sdpConstraintOp ![Matrix.SymmFrobenius.symmSingle (0 : Fin 2) 0])

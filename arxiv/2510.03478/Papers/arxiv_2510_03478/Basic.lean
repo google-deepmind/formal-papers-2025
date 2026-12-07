@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Quan Nguyen, "How to Set $β_1, β_2$ in
-   Adam: An Online Learning Perspective", arXiv:2510.03478 (v1),
-   https://arxiv.org/abs/2510.03478v1. Original paper copyright (c) 2025 the author(s), licensed
+   Adam: An Online Learning Perspective", arXiv:2510.03478 (v2),
+   https://arxiv.org/abs/2510.03478v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,11 +16,11 @@ public import Mathlib.Data.Finset.Max
 public import PaperLib.Optimization.FirstOrder.Adam
 
 /-!
-# Core Definitions and Equivalence of Adam and FTRL (`arXiv:2510.03478v1`)
+# Core Definitions and Equivalence of Adam and FTRL (`arXiv:2510.03478v2`)
 
 Formulates the Adam update rule as Follow-the-Regularized-Leader (FTRL) on discounted linear
 losses (Algorithm 1) and its normalized-loss reparameterization (Algorithm 2) from Quan Nguyen,
-*How to Set $\beta_1, \beta_2$ in Adam: An Online Learning Perspective* (`arXiv:2510.03478v1`,
+*How to Set $\beta_1, \beta_2$ in Adam: An Online Learning Perspective* (`arXiv:2510.03478v2`,
 Section 1).
 
 ## Main declarations

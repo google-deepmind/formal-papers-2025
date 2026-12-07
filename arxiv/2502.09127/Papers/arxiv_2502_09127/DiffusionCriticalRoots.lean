@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Suvam Pal, Leonardo Dagdug, Dibakar Ghosh,
    Denis Boyer, Arnab Pal, "Universal criterion for selective outcomes under stochastic
-   resetting", arXiv:2502.09127 (v1), https://arxiv.org/abs/2502.09127, DOI:
+   resetting", arXiv:2502.09127 (v2), https://arxiv.org/abs/2502.09127, DOI:
    https://doi.org/10.1103/p3yc-kmt1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.Topology.Order.IntermediateValue
 Cubic boundary polynomials `rightBoundaryPoly` (Eq. `(22)`) and `leftBoundaryPoly` (Eq. `(23)`),
 existence and monotonicity-based isolation of their roots `rightCrit₁`, `rightCrit₂`, `leftCrit₁`,
 `leftCrit₂` in `(0, 1)`, sign-region equivalences with `CV^±` vs. `Λ^±`, rational enclosures,
-and the complete strict ordering `crit_ordering` of all six critical points (`arXiv:2502.09127v1`,
+and the complete strict ordering `crit_ordering` of all six critical points (`arXiv:2502.09127v2`,
 Section 3 and Appendix D).
 
 ## Main declarations

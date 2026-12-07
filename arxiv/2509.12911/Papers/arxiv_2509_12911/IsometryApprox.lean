@@ -12,9 +12,9 @@ module
 -/
 
 public import Mathlib.Analysis.VonNeumannAlgebra.Basic
-public import TauCeti.Analysis.InnerProductSpace.PartialIsometry
 
 import TauCeti.Analysis.InnerProductSpace.InvariantSubspace
+import TauCeti.Analysis.InnerProductSpace.PartialIsometry
 
 /-!
 # Strong Unitary Approximation of Isometries in von Neumann Algebras
@@ -32,7 +32,7 @@ approximates $s \xi$ arbitrarily closely in norm for any $\xi \in \mathcal{H}$.
 * `Papers.arxiv_2509_12911.exists_unitary_norm_sub_apply_lt_of_isometry`
 -/
 
-@[expose] public section
+public section
 
 open Filter Topology
 open scoped InnerProductSpace InnerProduct ComplexOrder

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muhittin Evren Aydin, Rafael López,
    "Extension of a problem of Euler in Lorentz-Minkowski plane", arXiv:2508.17314
-   (arXiv:2508.17314v5), https://arxiv.org/abs/2508.17314,
+   (arXiv:2508.17314v1), https://arxiv.org/abs/2508.17314,
    DOI: https://doi.org/10.1016/j.exmath.2026.125811. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,7 +29,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Collinear segment geometry, $O(1, 1)$ and positive dilation symmetry of the Lorentzian
 $\alpha$-energy $E_\alpha$, null-coordinate AM--GM comparison engine, and complete proof of
-same-component energy maximization (`arXiv:2508.17314v5`, Section 5, Theorem 5.1) under standard
+same-component energy maximization (`arXiv:2508.17314v1`, Section 5, Theorem 5.1) under standard
 Lean axioms. Origin-crossing collinear pairs ($0 \in S_{12}$, Theorem 5.2) are formalized in the
 companion module `Papers.arxiv_2508_17314.OriginCrossingEnergy`.
 
@@ -47,12 +47,12 @@ companion module `Papers.arxiv_2508_17314.OriginCrossingEnergy`.
 
 ## Source correspondence
 
-- `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v5`),
+- `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v1`),
   Section 5 (Theorem 5.1, lines 586--610).
 
 ## Formalization Notes
 
-In the proof of Theorem 5.1 (line 603 of `arXiv:2508.17314v5`), the displayed antiderivative
+In the proof of Theorem 5.1 (line 603 of `arXiv:2508.17314v1`), the displayed antiderivative
 $\int_1^r s^\alpha\,ds$ omits the denominator $\alpha + 1$ in the $\alpha \ne -1$ branch, writing
 $r^{\alpha + 1} - 1$ in place of $(r^{\alpha + 1} - 1) / (\alpha + 1)$; Theorem 5.1 itself is
 unaffected, and `lorentzAlphaEnergy_segmentCurve_unit_right` records the exact formula.

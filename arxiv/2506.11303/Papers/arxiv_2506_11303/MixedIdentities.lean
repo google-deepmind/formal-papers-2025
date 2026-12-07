@@ -1,5 +1,14 @@
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Yoav Segev, "Two axes in non-associative
+   algebras with a Frobenius form", arXiv:2506.11303v6, https://arxiv.org/abs/2506.11303v6.
+   Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
+   provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import Papers.arxiv_2506_11303.IdentitiesQAndP
 
 import Mathlib.Tactic.LinearCombination
@@ -11,26 +20,26 @@ Mixed Peirce-component identities for a pair of primitive axes `a` and `b` of Jo
 in a commutative nonassociative algebra equipped with a Frobenius bilinear form over a field of
 characteristic $\ne 2$, proved under standard Lean axioms. This module formalizes Section 4
 (Part 2) of Yoav Segev, *Two axes in non-associative algebras with a Frobenius form*
-(`arXiv:2506.11303`, `Yoav261final.tex`, https://arxiv.org/abs/2506.11303).
+(`arXiv:2506.11303v6`, `Yoav261final.tex`, https://arxiv.org/abs/2506.11303v6).
 
 ## Main declarations
 
-- Lemma 4.3 (`\label{120}`): `lemma120_part1`, `lemma120_part2`, `lemma120_part3`
-- Lemma 4.4 (`\label{012}`): `lemma012_part1`, `lemma012_part2`, `lemma012_part3`
-- Lemma 4.10 (`\label{P00}`): `lemmaP00_part1`, `lemmaP00_part2`, `lemmaP00_part3`, `lemmaP00_part4`
-- Lemma 4.11 (`\label{P120}`): `lemmaP120_part1`, `lemmaP120_part2`
-- Lemma 4.12 (`\label{SSI}`): `lemmaSSI_part1`, `lemmaSSI_part2`, `lemmaSSI_part3`,
+- Lemma 4.3: `lemma120_part1`, `lemma120_part2`, `lemma120_part3`
+- Lemma 4.4: `lemma012_part1`, `lemma012_part2`, `lemma012_part3`
+- Lemma 4.10: `lemmaP00_part1`, `lemmaP00_part2`, `lemmaP00_part3`, `lemmaP00_part4`
+- Lemma 4.11: `lemmaP120_part1`, `lemmaP120_part2`
+- Lemma 4.12: `lemmaSSI_part1`, `lemmaSSI_part2`, `lemmaSSI_part3`,
   `lemmaSSI_part4`, `lemmaSSI_part5`, `lemmaSSI_part6`, `lemmaSSI_part7`, `lemmaSSI_part8`,
   `lemmaSSI_part9`, `lemmaSSI_part10`
 
 ## Source correspondence
 
 - `Yoav261final.tex`:
-  - Section 4, Lemma 4.3 (`\label{120}`, lines 1968–2064)
-  - Section 4, Lemma 4.4 (`\label{012}`, lines 2168–2282)
-  - Section 4, Lemma 4.10 (`\label{P00}`, lines 2836–3301)
-  - Section 4, Lemma 4.11 (`\label{P120}`, lines 3343–3728)
-  - Section 4, Lemma 4.12 (`\label{SSI}`, lines 3731–3783)
+  - Section 4, Lemma 4.3 (lines 1968–2064)
+  - Section 4, Lemma 4.4 (lines 2168–2282)
+  - Section 4, Lemma 4.10 (lines 2836–3301)
+  - Section 4, Lemma 4.11 (lines 3343–3728)
+  - Section 4, Lemma 4.12 (lines 3731–3783)
 -/
 
 public section

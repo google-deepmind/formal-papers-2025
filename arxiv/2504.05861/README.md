@@ -1,5 +1,7 @@
 # Sparse Bounded Hop-Spanners for Geometric Intersection Graphs (`arXiv:2504.05861v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Sujoy Bhore, Timothy M. Chan, Zhengcheng Huang, Shakhar
 Smorodinsky, and Csaba D. Tóth, *"Sparse Bounded Hop-Spanners for Geometric Intersection Graphs"*
 (`arXiv:2504.05861v1`). Every compiled theorem, lemma, corollary, and observation in `main.tex`

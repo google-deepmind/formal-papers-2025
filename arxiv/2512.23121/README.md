@@ -1,5 +1,7 @@
 # Lower bounds on pure dynamic programming for connectivity problems on graphs of bounded path-width
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of **Kacper Kluk and Jesper Nederlof**, *"Lower bounds on pure dynamic programming for connectivity problems on graphs of bounded path-width"* (`arXiv:2512.23121`).
 
 Every definition, proposition, claim, lemma, and theorem of the compiled paper—including an unconditional self-contained proof of the Raz–Spieker lower bound $C_k = 2^{\Omega(k \log \log k)}$ (Lemma 4.4)—is proved unconditionally with zero `sorry`s under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
@@ -9,7 +11,7 @@ Every definition, proposition, claim, lemma, and theorem of the compiled paper�
 - **Title**: *Lower bounds on pure dynamic programming for connectivity problems on graphs of bounded path-width*
 - **Author(s)**: Kacper Kluk, Jesper Nederlof
 - **Copyright**: Copyright © 2025 Kacper Kluk, Jesper Nederlof (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2512.23121 (`arXiv:2512.23121`)
+- **Source**: https://arxiv.org/abs/2512.23121 (`arXiv:2512.23121v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

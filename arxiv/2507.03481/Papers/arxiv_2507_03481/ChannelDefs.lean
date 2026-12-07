@@ -15,12 +15,12 @@ public import PaperLib.InformationTheory.ChannelCoding.Basic
 public import Papers.arxiv_2507_03481.Defs
 
 /-!
-# Channel Expurgated Exponents, Source-Type Partitions, and JSCC Objectives (`arXiv:2507.03481v1`)
+# Channel Expurgated Exponents, Source-Type Partitions, and JSCC Objectives (`arXiv:2507.03481v3`)
 
 Channel expurgated exponent definitions and joint source-channel coding (JSCC) partition
 objectives for Moeini and Guillén i Fàbregas,
 *Class-Based Expurgation Attains Csiszár's Expurgated Source-Channel Exponent*
-(`arXiv:2507.03481v1`, Sections I–IV):
+(`arXiv:2507.03481v3`, Sections I–IV):
 
 * Bhattacharyya distance `bhattacharyyaDist`, weak channel expurgated exponent `exPrime`
   ($E_{\mathrm{x}}'(Q, \rho)$) and `exExPrime` ($E_{\mathrm{ex}}'(Q, R)$), and Csiszár–Körner–Marton

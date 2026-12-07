@@ -29,7 +29,7 @@ class $\mathcal{M}_K$ (`MemMK`).
 
 ## Source correspondence
 
-`arXiv:2502.00768v3`, Definition 1 (`def_m_p`) and Lemma 2 (`lemm_paso_0`, eq. `eq_lim`).
+`arXiv:2502.00768v3`, Definition 5.1 and Lemma 5.3 (Eq. (5)).
 
 ## Formalization notes
 
@@ -1040,7 +1040,7 @@ theorem pow_eq_zero_iff_forall_hasEigenvalue_eq_zero {F : Type*} [Field F] [IsAl
     have hch := Matrix.aeval_self_charpoly M
     rwa [hchar, map_pow, Polynomial.aeval_X] at hch
 
-/-- The class $\mathcal{M}_K$ (`def_m_p`): square matrices $A \in M_n(E_{0, K})$ such that all
+/-- The class $\mathcal{M}_K$ (Definition 5.1): square matrices $A \in M_n(E_{0, K})$ such that all
 eigenvalues of $A(0)$ vanish and $\delta U = A U$ admits an invertible generic-disc solution on
 $D(t, 1^-)$. -/
 def MemMK (p : ℕ) [Fact p.Prime] (K : IntermediateField ℚ_[p] ℂ_[p]) [CompleteSpace K] {n : ℕ}
@@ -1057,7 +1057,7 @@ theorem memMK_iff (p : ℕ) [Fact p.Prime] (K : IntermediateField ℚ_[p] ℂ_[p
       HasGenericDiscSolution p (A.map (analyticToPadicComplex K)) := Iff.rfl
 
 /-- Equivalence of `MemMK` with the condition that every eigenvalue of $A(0)$ in $\mathbb{C}_p$ is
-zero (`def_m_p`(ii)). -/
+zero (Definition 5.1(ii)). -/
 theorem memMK_iff_eigenvalues (p : ℕ) [Fact p.Prime] (K : IntermediateField ℚ_[p] ℂ_[p])
     [CompleteSpace K] {n : ℕ} (A : Matrix (Fin n) (Fin n) (AnalyticElement K)) :
     MemMK p K A ↔

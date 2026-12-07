@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Fischer, Jobst Ziebell, "Tikhonov
-   Well-Posedness and Differentiability on Asymmetrically Normed Spaces", arXiv:2504.00675 (v1),
-   https://arxiv.org/abs/2504.00675v1. Original paper copyright (c) 2025 the author(s), licensed
+   Well-Posedness and Differentiability on Asymmetrically Normed Spaces", arXiv:2504.00675 (v2),
+   https://arxiv.org/abs/2504.00675v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import PaperLib.MeasureTheory.Integral.KomlosBiting
 
 Formalizes the main theorem and concluding right Gâteaux differentiability corollary of Section 5,
 Example 2 (`document.tex:981-1116`) of Jan Fischer and Jobst Ziebell, *Tikhonov Well-Posedness and
-Differentiability on Asymmetrically Normed Spaces*, `arXiv:2504.00675v1`, under standard Lean
+Differentiability on Asymmetrically Normed Spaces*, `arXiv:2504.00675v2`, under standard Lean
 axioms.
 
 ## Main declarations
@@ -39,7 +39,7 @@ axioms.
 
 ## Source correspondence
 
-Corresponds to Section 5, Example 2 (`document.tex:981-1116`) of `arXiv:2504.00675v1`:
+Corresponds to Section 5, Example 2 (`document.tex:981-1116`) of `arXiv:2504.00675v2`:
 
 - Theorem (`document.tex:984-994`) and proof (`document.tex:995-1112`):
   `Papers.arxiv_2504_00675.cumulantW_example_attainment_and_weak_tendsto`.

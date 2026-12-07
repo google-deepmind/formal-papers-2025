@@ -24,12 +24,12 @@ import Mathlib.Topology.MetricSpace.Contracting
 /-!
 # Banach Contraction, Differential Grönwall Inequality, and Companion First-Order System
 
-Formalizes Section 2 (`thm` Banach Contraction Principle and `thm \ref{Gronwall}`) and the
-companion first-order reduction (`\ref{nonlinear_system_n_order}`, `\ref{nonlinear_system_1_order}`,
-and Lemma `\ref{Lipschitz1}`) from `arXiv:2501.00820` (`ms.tex`, lines 107–287).
+Formalizes Section 2 (Banach Contraction Principle and Theorem 2) and the
+companion first-order reduction (Equations (2)–(3) and Lemma 4) from `arXiv:2501.00820`
+(`ms.tex`, lines 143–284).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -40,7 +40,7 @@ namespace Papers.arxiv_2501_00820
 
 /-! ### Section 2: Banach Contraction Principle and Differential Grönwall Inequality -/
 
-/-- **Banach Contraction Principle** (Section 2, `ms.tex` lines 109–116): every contraction
+/-- **Banach Contraction Principle** (Section 2, `ms.tex` lines 145–152): every contraction
 `T : X → X` with factor `c ∈ [0, 1)` on a nonempty complete metric space `(X, d)` has a unique
 fixed point. -/
 theorem banach_contraction_principle {X : Type*} [MetricSpace X] [CompleteSpace X] [Nonempty X]
@@ -52,8 +52,8 @@ theorem banach_contraction_principle {X : Type*} [MetricSpace X] [CompleteSpace 
     ⟨by exact_mod_cast hc1, LipschitzWith.of_dist_le_mul fun x y ↦ hT x y⟩
   exact ⟨hcw.fixedPoint T, hcw.fixedPoint_isFixedPt, fun y hy ↦ hcw.fixedPoint_unique hy⟩
 
-/-- **Differential Grönwall Inequality** (Section 2, Theorem `\ref{Gronwall}`, `ms.tex`
-lines 118–129): for an arbitrary-sign continuous solution `w` on `[a, b]` with interior derivative
+/-- **Differential Grönwall Inequality** (Section 2, Theorem 2, `ms.tex` lines 154–164): for an
+arbitrary-sign continuous solution `w` on `[a, b]` with interior derivative
 `w'` satisfying `w'(t) ≤ f(t) * w(t) + g(t)` on `(a, b)` for continuous `f, g` on `[a, b]`,
 `w(t) ≤ w(a) exp (∫ s in a..t, f s) + ∫ s in a..t, g s * exp (∫ τ in s..t, f τ)` for all
 `t ∈ [a, b]`. -/
@@ -133,7 +133,7 @@ theorem gronwall_differential_ineq {a b : ℝ} (hab : a ≤ b) {w w' f g : ℝ �
   exact hscaled
 
 /-- Variant of `gronwall_differential_ineq` assuming `DifferentiableOn ℝ w (Icc a b)` and pointwise
-inequality for `deriv w` on `(a, b)` (matching `ms.tex` Theorem `\ref{Gronwall}`). -/
+inequality for `deriv w` on `(a, b)` (matching `ms.tex` Theorem 2). -/
 theorem gronwall_differential_ineq_of_differentiableOn {a b : ℝ} (hab : a ≤ b) {w f g : ℝ → ℝ}
     (hw : DifferentiableOn ℝ w (Icc a b))
     (hf : ContinuousOn f (Icc a b)) (hg : ContinuousOn g (Icc a b))
@@ -144,10 +144,10 @@ theorem gronwall_differential_ineq_of_differentiableOn {a b : ℝ} (hab : a ≤ 
   gronwall_differential_ineq hab hw.continuousOn
     (fun _ ht ↦ (hw.differentiableAt (Icc_mem_nhds ht.1 ht.2)).hasDerivAt) hf hg hineq
 
-/-! ### Section 3: Companion First-Order System and Lemma `\ref{Lipschitz1}` -/
+/-! ### Section 3: Companion First-Order System and Lemma 4 -/
 
 /-- State jet `ȳ(t) = (y(t), y'(t), ..., y^(n-1)(t))` in `EuclideanSpace ℝ (Fin n)`. -/
-def stateJet (n : ℕ) (y : ℝ → ℝ) (t : ℝ) : EuclideanSpace ℝ (Fin n) :=
+@[expose] def stateJet (n : ℕ) (y : ℝ → ℝ) (t : ℝ) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun i : Fin n ↦ iteratedDeriv i.1 y t)
 
 @[simp]
@@ -155,7 +155,7 @@ theorem stateJet_apply (n : ℕ) (y : ℝ → ℝ) (t : ℝ) (i : Fin n) :
     stateJet n y t i = iteratedDeriv i.1 y t := rfl
 
 /-- Companion first-order vector field `\tilde f : ℝ^n → ℝ^n` associated to `f : ℝ^n → ℝ`,
-defined by `(x₂, ..., xₙ, -f(x))` (`ms.tex` eq. `\ref{nonlinear_system_1_order}`). -/
+defined by `(x₂, ..., xₙ, -f(x))` (`ms.tex` Equation (3)). -/
 def companionField (n : ℕ) (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun i : Fin n ↦ if h : i.1 + 1 < n then x ⟨i.1 + 1, h⟩ else -f x)
@@ -243,9 +243,9 @@ theorem companionLipConst_pos {n : ℕ} {L : ℝ} (hdeg : 1 < n ∨ 0 < L) :
   · have : (0 : ℝ) ≤ ((n - 1 : ℕ) : ℝ) := Nat.cast_nonneg _
     nlinarith
 
-/-- **Lemma `\ref{Lipschitz1}`** (`ms.tex` lines 241–287): if `f : ℝ^n → ℝ` is globally
-`L`-Lipschitz (`L ≥ 0`, `n ≥ 1`), then `companionField n f` is globally `\tilde L`-Lipschitz with
-`\tilde L = \sqrt{(n - 1) + L^2}`. -/
+/-- **Lemma 4** (`ms.tex` lines 279–284, Appendix A lines 1372–1414): if `f : ℝ^n → ℝ` is
+globally `L`-Lipschitz (`L ≥ 0`, `n ≥ 1`), then `companionField n f` is globally
+`\tilde L`-Lipschitz with `\tilde L = \sqrt{(n - 1) + L^2}`. -/
 theorem lipschitzWith_companionField {n : ℕ} (hn : 0 < n) {f : EuclideanSpace ℝ (Fin n) → ℝ}
     {L : ℝ} (hf : ∀ x y : EuclideanSpace ℝ (Fin n), |f x - f y| ≤ L * ‖x - y‖) :
     ∀ x y : EuclideanSpace ℝ (Fin n),

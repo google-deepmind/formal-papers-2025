@@ -22,23 +22,32 @@ import TauCeti.Analysis.Matrix.Spectrum
 /-!
 # Explicit Counterexamples to Section III Gradient Formulas
 
-Compiling counterexamples on canonical carriers (`QuantumChannel`, `HolevoManifold`, `OpenSimplex`,
-`PureStateSphere`) refuting three gradient formulas printed in Section III of
-`arXiv:2501.11576v1`:
+Compiling counterexamples on canonical carriers (`QuantumChannel`, `HolevoSearchSpace`,
+`HolevoManifold`, `OpenSimplex`, `PureStateSphere`) refuting three gradient formulas printed in
+Section III of `arXiv:2501.11576v1`:
 
-1. **Proposition 1 (`prop:qq_de`, lines 146–151)**:
+1. **Proposition 1 (`prop:qq_de`, lines 143–152)**:
    - `printedProp1SimplexGrad`: the printed simplex gradient
      $q_j = 1 - D(\sigma_j \Vert \sigma) + p_j(\sum_r p_r D(\sigma_r \Vert \sigma) - 1)$.
+   - `qubitDepolSearchEnsemble`: a non-degenerate ensemble on `HolevoSearchSpace (Fin 2)` ($N = 4
+     = d_A^2$) with non-uniform weights $(1/8, 1/4, 1/8, 1/2)$ and non-identical basis states
+     $(|0\rangle, |1\rangle, |0\rangle, |1\rangle)$ under `qubitDepolHalf`
+     ($\mathcal{D}_{1/2}^{(2)}$), satisfying `∀ i, PosDef`
+     (`qubitDepolSearchEnsemble_outputs_posDef`) and certified smooth by
+     `hasDerivAt_holevoCost_retract` (`hasDerivAt_holevoCost_qubitDepolSearchEnsemble`).
    - `sum_printedProp1SimplexGrad_example_ne_zero` and `printedProp1SimplexGrad_example_ne_rgrad`:
-     on `QuantumChannel.id (Fin 2)` at $p = (1/4, 3/4)$ and computational basis states
-     $|0\rangle, |1\rangle$, the printed coordinates sum to $-1/2 - (1/4)\log_2(4/3) < 0$.
-2. **Corollary 1 (lines 238–243)**:
+     the printed coordinates sum to $\frac{11}{8}\log_2 5 - \frac{5}{8}\log_2 3 > 0$, whereas the
+     true Riemannian simplex gradient sums to `0` (and is itself nonzero).
+2. **Corollary 2 (lines 238–243)**:
    - `printedCor1CQGrad`: the printed classical-quantum simplex gradient
      $1 - D(\rho_x \Vert \rho) + p_x(\sum_r p_r D(\rho_x \Vert \rho) - 1)$.
+   - `binaryDepolCQChannel`: the binary classical-quantum channel $x \mapsto
+     \mathcal{D}_{1/2}^{(2)}(|x\rangle\langle x|)$ with strictly positive definite output states
+     (`binaryDepolCQChannel_posDef`), certified smooth at $p = (1/4, 3/4)$ by
+     `hasDerivAt_cqHolevoCost_retract` (`hasDerivAt_cqHolevoCost_binaryDepolCQChannel`).
    - `sum_printedCor1CQGrad_example_ne_zero` and `printedCor1CQGrad_example_ne_cqHolevoRGrad`:
-     on the binary orthogonal pure-state cq channel at $p = (1/4, 3/4)$, the printed coordinates
-     sum to $-1/2 - (1/4)\log_2(4/3) < 0$.
-3. **Proposition 2 (`prop:2copy_qq_de`, lines 267–273)**:
+     the printed coordinates sum to $\frac{3}{8}\log_2 5 - \frac{1}{8}\log_2 3 > 0$.
+3. **Proposition 3 (`prop:2copy_qq_de`, lines 267–273)**:
    - `printedProp2KronSndGrad`: the printed product-state sphere gradient with weights
      $(1 - q_j)$ and $(1 - p_i)$.
    - `printedProp2KronSndGrad_example_ne_rgrad`: on two copies of the qubit depolarizing channel
@@ -49,16 +58,21 @@ Compiling counterexamples on canonical carriers (`QuantumChannel`, `HolevoManifo
 
 ## Main declarations
 
-- `printedProp1SimplexGrad`, `qubitSimplexQuarterThreeQuarters`, `qubitBasisEnsemble`,
+- `qubitDepolHalf`.
+- `printedProp1SimplexGrad`, `qubitSimplexSearchWeights`, `qubitDepolSearchEnsemble`,
+  `qubitDepolSearchEnsemble_outputs_posDef`, `hasDerivAt_holevoCost_qubitDepolSearchEnsemble`,
   `sum_printedProp1SimplexGrad_example_eq`, `sum_printedProp1SimplexGrad_example_ne_zero`,
-  `printedProp1SimplexGrad_example_ne_rgrad`.
-- `printedCor1CQGrad`, `binaryOrthogonalCQChannel`, `sum_printedCor1CQGrad_example_eq`,
+  `printedProp1SimplexGrad_example_ne_rgrad`,
+  `holevoCostRGrad_qubitDepolSearchEnsemble_fst_ne_zero`.
+- `printedCor1CQGrad`, `qubitSimplexQuarterThreeQuarters`, `binaryDepolCQChannel`,
+  `binaryDepolCQChannel_isDensityMatrix`, `binaryDepolCQChannel_posDef`,
+  `hasDerivAt_cqHolevoCost_binaryDepolCQChannel`, `sum_printedCor1CQGrad_example_eq`,
   `sum_printedCor1CQGrad_example_ne_zero`, `printedCor1CQGrad_example_ne_cqHolevoRGrad`.
-- `printedProp2KronSndGrad`, `qubitDepolHalf`, `qubitSimplexThreeEighthsFiveEighths`,
-  `qubitSkewEnsemble`, `printedProp2KronSndGrad_example_ne_rgrad`.
+- `printedProp2KronSndGrad`, `qubitSimplexThreeEighthsFiveEighths`, `qubitSkewEnsemble`,
+  `printedProp2KronSndGrad_example_ne_rgrad`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_11576
 
@@ -111,31 +125,22 @@ private lemma relEntropy2Real_diagonal_ofReal {n : Type*} [Fintype n] [Decidable
   rw [hmul]
   exact Complex.ofReal_re _
 
-/-! ### 1. Counterexample to Proposition 1 (`prop:qq_de`, simplex gradient) -/
+/-- Qubit depolarizing channel $\mathcal{D}_{1/2}^{(2)}$ with noise parameter $\lambda = 1/2$,
+whose outputs are strictly positive definite on all density matrices. -/
+def qubitDepolHalf : QuantumChannel (Fin 2) (Fin 2) :=
+  depolarizingChannel (Fin 2) (1 / 2) (by norm_num) (by norm_num)
 
-section Prop1Counterexample
-
-/-- Printed simplex gradient formula in Proposition 1 (`prop:qq_de`, lines 146–151 of
-`arXiv:2501.11576v1`):
-$$q_j = 1 - D(\sigma_j \Vert \sigma) +
-p_j \Bigl(\sum_{r=0}^{N-1} p_r D(\sigma_r \Vert \sigma) - 1\Bigr).$$ -/
-def printedProp1SimplexGrad {n k : Type*} [Fintype n] [Fintype k] [DecidableEq k] {N : ℕ}
-    (Φ : QuantumChannel n k) (m : HolevoManifold n N) (j : Fin N) : ℝ :=
-  let σ := ∑ i, m.1.1 i • Φ (m.2 i).toDensityMatrix
-  let σj := Φ (m.2 j).toDensityMatrix
-  1 - relEntropy2Real σj σ +
-    m.1.1 j * ((∑ r, m.1.1 r * relEntropy2Real (Φ (m.2 r).toDensityMatrix) σ) - 1)
-
-/-- Concrete open-simplex distribution $p = (1/4, 3/4) \in \Delta_+^1$. -/
-def qubitSimplexQuarterThreeQuarters : OpenSimplex 2 :=
-  ⟨![1 / 4, 3 / 4],
-   fun i ↦ by fin_cases i <;> norm_num,
-   by simp [Fin.sum_univ_two]; norm_num⟩
-
-/-- Concrete two-state qubit ensemble $\{p_i, |i\rangle\}_{i=0}^1$ with $p = (1/4, 3/4)$ and
-computational basis states $|0\rangle, |1\rangle$. -/
-def qubitBasisEnsemble : HolevoManifold (Fin 2) 2 :=
-  ⟨qubitSimplexQuarterThreeQuarters, fun i ↦ PureStateSphere.basis (Fin 2) i⟩
+private lemma qubitDepolHalf_apply_ofMatrix (M : Matrix (Fin 2) (Fin 2) ℂ) :
+    CStarMatrix.ofMatrix.symm (qubitDepolHalf (CStarMatrix.ofMatrix M)) =
+      ((1 / 2 : ℝ) : ℂ) • M +
+        ((1 / 4 : ℝ) : ℂ) • (M.trace • (1 : Matrix (Fin 2) (Fin 2) ℂ)) := by
+  ext i j
+  simp only [qubitDepolHalf, depolarizingChannel_apply, Fintype.card_fin,
+    CStarMatrix.ofMatrix_symm_apply, CStarMatrix.add_apply, CStarMatrix.smul_apply,
+    CStarMatrix.ofMatrix_apply, CStarMatrix.trace_def, Equiv.symm_apply_apply,
+    CStarMatrix.one_apply, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply,
+    Complex.real_smul, smul_eq_mul]
+  push_cast; ring
 
 private lemma basis0_toDensityMatrix_eq :
     (PureStateSphere.basis (Fin 2) 0).toDensityMatrix =
@@ -151,121 +156,381 @@ private lemma basis1_toDensityMatrix_eq :
   fin_cases i <;> fin_cases j <;>
     simp [PureStateSphere.toDensityMatrix_def, CStarMatrix.pureState_apply]
 
-private lemma qubitBasisEnsemble_avg_eq :
-    (∑ i : Fin 2, qubitSimplexQuarterThreeQuarters.1 i •
-        (QuantumChannel.id (Fin 2)) (qubitBasisEnsemble.2 i).toDensityMatrix) =
+private lemma qubitDepolHalf_basis0_eq :
+    qubitDepolHalf (PureStateSphere.basis (Fin 2) 0).toDensityMatrix =
       CStarMatrix.ofMatrix
-        (Matrix.diagonal fun i : Fin 2 ↦ ((![(1 / 4 : ℝ), (3 / 4 : ℝ)] i : ℝ) : ℂ)) := by
-  simp only [Fin.sum_univ_two, QuantumChannel.id_apply, qubitBasisEnsemble,
-    basis0_toDensityMatrix_eq, basis1_toDensityMatrix_eq]
+        (Matrix.diagonal fun i : Fin 2 ↦ ((![(3 / 4 : ℝ), (1 / 4 : ℝ)] i : ℝ) : ℂ)) := by
+  dsimp only [qubitDepolHalf]
+  rw [basis0_toDensityMatrix_eq, depolarizingChannel_apply_density (Fin 2) (1 / 2)
+    (by norm_num) (by norm_num) (by simpa [basis0_toDensityMatrix_eq] using
+      (PureStateSphere.basis (Fin 2) 0).isDensityMatrix_toDensityMatrix)]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [qubitSimplexQuarterThreeQuarters, CStarMatrix.add_apply, Complex.real_smul]
+    simp [CStarMatrix.add_apply, CStarMatrix.smul_apply] <;> norm_num
 
-private lemma relEntropy2Real_basis0_avg :
+private lemma qubitDepolHalf_basis1_eq :
+    qubitDepolHalf (PureStateSphere.basis (Fin 2) 1).toDensityMatrix =
+      CStarMatrix.ofMatrix
+        (Matrix.diagonal fun i : Fin 2 ↦ ((![(1 / 4 : ℝ), (3 / 4 : ℝ)] i : ℝ) : ℂ)) := by
+  dsimp only [qubitDepolHalf]
+  rw [basis1_toDensityMatrix_eq, depolarizingChannel_apply_density (Fin 2) (1 / 2)
+    (by norm_num) (by norm_num) (by simpa [basis1_toDensityMatrix_eq] using
+      (PureStateSphere.basis (Fin 2) 1).isDensityMatrix_toDensityMatrix)]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [CStarMatrix.add_apply, CStarMatrix.smul_apply] <;> norm_num
+
+private lemma relEntropy2Real_depol_diag0 :
     relEntropy2Real
-        ((QuantumChannel.id (Fin 2)) (qubitBasisEnsemble.2 0).toDensityMatrix)
-        (∑ i : Fin 2, qubitSimplexQuarterThreeQuarters.1 i •
-          (QuantumChannel.id (Fin 2)) (qubitBasisEnsemble.2 i).toDensityMatrix) = 2 := by
-  have h0 :
-      (QuantumChannel.id (Fin 2)) (qubitBasisEnsemble.2 0).toDensityMatrix =
-        CStarMatrix.ofMatrix
-          (Matrix.diagonal fun i : Fin 2 ↦ ((![(1 : ℝ), 0] i : ℝ) : ℂ)) := by
-    rw [QuantumChannel.id_apply]; exact basis0_toDensityMatrix_eq
-  rw [h0, qubitBasisEnsemble_avg_eq, relEntropy2Real_diagonal_ofReal]
-  simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Real.log_one, zero_sub,
-    one_mul, zero_mul, add_zero]
-  have hlog : Real.log (1 / 4 : ℝ) = -2 * Real.log 2 := by
-    have h4 : (1 / 4 : ℝ) = (2 : ℝ) ^ (-2 : ℝ) := by norm_num
-    rw [h4, Real.log_rpow zero_lt_two]
-  rw [hlog]; field_simp [log_two_ne_zero]
-
-private lemma relEntropy2Real_basis1_avg :
-    relEntropy2Real
-        ((QuantumChannel.id (Fin 2)) (qubitBasisEnsemble.2 1).toDensityMatrix)
-        (∑ i : Fin 2, qubitSimplexQuarterThreeQuarters.1 i •
-          (QuantumChannel.id (Fin 2)) (qubitBasisEnsemble.2 i).toDensityMatrix) =
-      Real.logb 2 (4 / 3) := by
-  have h1 :
-      (QuantumChannel.id (Fin 2)) (qubitBasisEnsemble.2 1).toDensityMatrix =
-        CStarMatrix.ofMatrix
-          (Matrix.diagonal fun i : Fin 2 ↦ ((![0, (1 : ℝ)] i : ℝ) : ℂ)) := by
-    rw [QuantumChannel.id_apply]; exact basis1_toDensityMatrix_eq
-  rw [h1, qubitBasisEnsemble_avg_eq, relEntropy2Real_diagonal_ofReal]
-  simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Real.log_one, zero_mul,
-    zero_sub, one_mul, zero_add]
-  have hlog : -Real.log (3 / 4 : ℝ) = Real.log (4 / 3 : ℝ) := by rw [← Real.log_inv]; norm_num
-  rw [hlog, Real.logb]
-
-/-- Exact sum of the printed Proposition 1 simplex coordinates on `qubitBasisEnsemble`:
-$\sum_{j=0}^1 q_j = -\frac{1}{2} - \frac{1}{4}\log_2(4/3)$. -/
-theorem sum_printedProp1SimplexGrad_example_eq :
-    ∑ j : Fin 2, printedProp1SimplexGrad (QuantumChannel.id (Fin 2)) qubitBasisEnsemble j =
-      -1 / 2 - (1 / 4) * Real.logb 2 (4 / 3) := by
-  have h0 :
-      relEntropy2Real ((QuantumChannel.id (Fin 2)) (qubitBasisEnsemble.2 0).toDensityMatrix)
-        (∑ i : Fin 2, qubitBasisEnsemble.1.1 i •
-          (QuantumChannel.id (Fin 2)) (qubitBasisEnsemble.2 i).toDensityMatrix) = 2 :=
-    relEntropy2Real_basis0_avg
-  have h1 :
-      relEntropy2Real ((QuantumChannel.id (Fin 2)) (qubitBasisEnsemble.2 1).toDensityMatrix)
-        (∑ i : Fin 2, qubitBasisEnsemble.1.1 i •
-          (QuantumChannel.id (Fin 2)) (qubitBasisEnsemble.2 i).toDensityMatrix) =
-        Real.logb 2 (4 / 3) :=
-    relEntropy2Real_basis1_avg
-  have houter :
-      ∑ j : Fin 2, printedProp1SimplexGrad (QuantumChannel.id (Fin 2)) qubitBasisEnsemble j =
-        printedProp1SimplexGrad (QuantumChannel.id (Fin 2)) qubitBasisEnsemble 0 +
-          printedProp1SimplexGrad (QuantumChannel.id (Fin 2)) qubitBasisEnsemble 1 :=
-    Fin.sum_univ_two _
-  have hr :
-      (∑ r : Fin 2, qubitBasisEnsemble.1.1 r *
-        relEntropy2Real ((QuantumChannel.id (Fin 2)) (qubitBasisEnsemble.2 r).toDensityMatrix)
-          (∑ i : Fin 2, qubitBasisEnsemble.1.1 i •
-            (QuantumChannel.id (Fin 2)) (qubitBasisEnsemble.2 i).toDensityMatrix)) =
-      qubitBasisEnsemble.1.1 0 *
-        relEntropy2Real ((QuantumChannel.id (Fin 2)) (qubitBasisEnsemble.2 0).toDensityMatrix)
-          (∑ i : Fin 2, qubitBasisEnsemble.1.1 i •
-            (QuantumChannel.id (Fin 2)) (qubitBasisEnsemble.2 i).toDensityMatrix) +
-      qubitBasisEnsemble.1.1 1 *
-        relEntropy2Real ((QuantumChannel.id (Fin 2)) (qubitBasisEnsemble.2 1).toDensityMatrix)
-          (∑ i : Fin 2, qubitBasisEnsemble.1.1 i •
-            (QuantumChannel.id (Fin 2)) (qubitBasisEnsemble.2 i).toDensityMatrix) :=
-    Fin.sum_univ_two _
-  rw [houter]
-  dsimp only [printedProp1SimplexGrad]
-  rw [hr, h0, h1]
-  simp only [qubitBasisEnsemble, qubitSimplexQuarterThreeQuarters, Matrix.cons_val_zero,
-    Matrix.cons_val_one]
+        (CStarMatrix.ofMatrix
+          (Matrix.diagonal fun i : Fin 2 ↦ ((![(3 / 4 : ℝ), (1 / 4 : ℝ)] i : ℝ) : ℂ)))
+        (CStarMatrix.ofMatrix
+          (Matrix.diagonal fun i : Fin 2 ↦ ((![(3 / 8 : ℝ), (5 / 8 : ℝ)] i : ℝ) : ℂ))) =
+      1 - (1 / 4 : ℝ) * Real.logb 2 5 := by
+  rw [relEntropy2Real_diagonal_ofReal]
+  simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
+  have h1 : Real.log (3 / 4 : ℝ) - Real.log (3 / 8 : ℝ) = Real.log 2 := by
+    rw [← Real.log_div (by norm_num) (by norm_num)]
+    norm_num
+  have h2 : Real.log (1 / 4 : ℝ) - Real.log (5 / 8 : ℝ) = Real.log 2 - Real.log 5 := by
+    rw [← Real.log_div (by norm_num) (by norm_num),
+      ← Real.log_div (by norm_num) (by norm_num)]
+    norm_num
+  rw [h1, h2, Real.logb]
+  field_simp [log_two_ne_zero]
   ring
 
-/-- **Counterexample 1a (Proposition 1, `prop:qq_de`, lines 146–151)**: the coordinates of
-`printedProp1SimplexGrad` do not sum to `0` on `qubitBasisEnsemble` (hence do not define a
-simplex tangent vector in `SimplexTangent 2`). -/
+private lemma relEntropy2Real_depol_diag1 :
+    relEntropy2Real
+        (CStarMatrix.ofMatrix
+          (Matrix.diagonal fun i : Fin 2 ↦ ((![(1 / 4 : ℝ), (3 / 4 : ℝ)] i : ℝ) : ℂ)))
+        (CStarMatrix.ofMatrix
+          (Matrix.diagonal fun i : Fin 2 ↦ ((![(3 / 8 : ℝ), (5 / 8 : ℝ)] i : ℝ) : ℂ))) =
+      1 + (1 / 2 : ℝ) * Real.logb 2 3 - (3 / 4 : ℝ) * Real.logb 2 5 := by
+  rw [relEntropy2Real_diagonal_ofReal]
+  simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
+  have h1 : Real.log (1 / 4 : ℝ) - Real.log (3 / 8 : ℝ) = Real.log 2 - Real.log 3 := by
+    rw [← Real.log_div (by norm_num) (by norm_num),
+      ← Real.log_div (by norm_num) (by norm_num)]
+    norm_num
+  have h2 : Real.log (3 / 4 : ℝ) - Real.log (5 / 8 : ℝ) =
+      Real.log 3 + Real.log 2 - Real.log 5 := by
+    rw [← Real.log_mul (by norm_num) (by norm_num),
+      ← Real.log_div (by norm_num) (by norm_num),
+      ← Real.log_div (by norm_num) (by norm_num)]
+    norm_num
+  rw [h1, h2, Real.logb, Real.logb]
+  field_simp [log_two_ne_zero]
+  ring
+
+private lemma relEntropy2Real_depol_diag1_swap :
+    relEntropy2Real
+        (CStarMatrix.ofMatrix
+          (Matrix.diagonal fun i : Fin 2 ↦ ((![(1 / 4 : ℝ), (3 / 4 : ℝ)] i : ℝ) : ℂ)))
+        (CStarMatrix.ofMatrix
+          (Matrix.diagonal fun i : Fin 2 ↦ ((![(5 / 8 : ℝ), (3 / 8 : ℝ)] i : ℝ) : ℂ))) =
+      1 - (1 / 4 : ℝ) * Real.logb 2 5 := by
+  rw [relEntropy2Real_diagonal_ofReal]
+  simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
+  have h1 : Real.log (1 / 4 : ℝ) - Real.log (5 / 8 : ℝ) = Real.log 2 - Real.log 5 := by
+    rw [← Real.log_div (by norm_num) (by norm_num),
+      ← Real.log_div (by norm_num) (by norm_num)]
+    norm_num
+  have h2 : Real.log (3 / 4 : ℝ) - Real.log (3 / 8 : ℝ) = Real.log 2 := by
+    rw [← Real.log_div (by norm_num) (by norm_num)]
+    norm_num
+  rw [h1, h2, Real.logb]
+  field_simp [log_two_ne_zero]
+  ring
+
+private lemma relEntropy2Real_depol_diag0_swap :
+    relEntropy2Real
+        (CStarMatrix.ofMatrix
+          (Matrix.diagonal fun i : Fin 2 ↦ ((![(3 / 4 : ℝ), (1 / 4 : ℝ)] i : ℝ) : ℂ)))
+        (CStarMatrix.ofMatrix
+          (Matrix.diagonal fun i : Fin 2 ↦ ((![(5 / 8 : ℝ), (3 / 8 : ℝ)] i : ℝ) : ℂ))) =
+      1 + (1 / 2 : ℝ) * Real.logb 2 3 - (3 / 4 : ℝ) * Real.logb 2 5 := by
+  rw [relEntropy2Real_diagonal_ofReal]
+  simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
+  have h1 : Real.log (3 / 4 : ℝ) - Real.log (5 / 8 : ℝ) =
+      Real.log 3 + Real.log 2 - Real.log 5 := by
+    rw [← Real.log_mul (by norm_num) (by norm_num),
+      ← Real.log_div (by norm_num) (by norm_num),
+      ← Real.log_div (by norm_num) (by norm_num)]
+    norm_num
+  have h2 : Real.log (1 / 4 : ℝ) - Real.log (3 / 8 : ℝ) = Real.log 2 - Real.log 3 := by
+    rw [← Real.log_div (by norm_num) (by norm_num),
+      ← Real.log_div (by norm_num) (by norm_num)]
+    norm_num
+  rw [h1, h2, Real.logb, Real.logb]
+  field_simp [log_two_ne_zero]
+  ring
+
+/-! ### 1. Counterexample to Proposition 1 (`prop:qq_de`, simplex gradient) -/
+
+section Prop1Counterexample
+
+/-- Printed simplex gradient formula in Proposition 1 (`prop:qq_de`, lines 146–151 of
+`arXiv:2501.11576v1`):
+$$q_j = 1 - D(\sigma_j \Vert \sigma) +
+p_j \Bigl(\sum_{r=0}^{N-1} p_r D(\sigma_r \Vert \sigma) - 1\Bigr).$$ -/
+def printedProp1SimplexGrad {n k : Type*} [Fintype n] [Fintype k] [DecidableEq k] {N : ℕ}
+    (Φ : QuantumChannel n k) (m : HolevoManifold n N) (j : Fin N) : ℝ :=
+  let σ := ∑ i, m.1.1 i • Φ (m.2 i).toDensityMatrix
+  let σj := Φ (m.2 j).toDensityMatrix
+  1 - relEntropy2Real σj σ +
+    m.1.1 j * ((∑ r, m.1.1 r * relEntropy2Real (Φ (m.2 r).toDensityMatrix) σ) - 1)
+
+/-- Concrete non-uniform open-simplex distribution $p = (1/8, 1/4, 1/8, 1/2) \in \Delta_+^3$
+for `HolevoSearchSpace (Fin 2)` ($N = d_A^2 = 4$). -/
+def qubitSimplexSearchWeights : OpenSimplex (Fintype.card (Fin 2) ^ 2) :=
+  ⟨![1 / 8, 1 / 4, 1 / 8, 1 / 2],
+   fun i ↦ by
+     fin_cases i
+     · change (0 : ℝ) < ![1 / 8, 1 / 4, 1 / 8, 1 / 2] 0; norm_num
+     · change (0 : ℝ) < ![1 / 8, 1 / 4, 1 / 8, 1 / 2] 1; norm_num
+     · change (0 : ℝ) < ![1 / 8, 1 / 4, 1 / 8, 1 / 2] 2; norm_num
+     · change (0 : ℝ) < ![1 / 8, 1 / 4, 1 / 8, 1 / 2] 3; norm_num,
+   by
+     change (∑ i : Fin 4, ![1 / 8, 1 / 4, 1 / 8, 1 / 2] i) = 1
+     rw [Fin.sum_univ_four]
+     norm_num⟩
+
+/-- Concrete four-state qubit ensemble in `HolevoSearchSpace (Fin 2)` ($N = d_A^2 = 4$) with
+non-uniform weights $p = (1/8, 1/4, 1/8, 1/2)$ and non-identical computational basis states
+$(|0\rangle, |1\rangle, |0\rangle, |1\rangle)$. -/
+def qubitDepolSearchEnsemble : HolevoSearchSpace (Fin 2) :=
+  ⟨qubitSimplexSearchWeights,
+   ![PureStateSphere.basis (Fin 2) 0, PureStateSphere.basis (Fin 2) 1,
+     PureStateSphere.basis (Fin 2) 0, PureStateSphere.basis (Fin 2) 1]⟩
+
+/-- Every pure output state `qubitDepolHalf (qubitDepolSearchEnsemble.2 i).toDensityMatrix` is
+strictly positive definite, placing `(qubitDepolHalf, qubitDepolSearchEnsemble)` inside the
+smoothness domain of `hasDerivAt_holevoCost_retract`. -/
+theorem qubitDepolSearchEnsemble_outputs_posDef :
+    ∀ i : Fin (Fintype.card (Fin 2) ^ 2),
+      (CStarMatrix.ofMatrix.symm
+        (qubitDepolHalf (qubitDepolSearchEnsemble.2 i).toDensityMatrix)).PosDef := fun i ↦
+  depolarizingChannel_posDef (Fin 2) (by norm_num) (by norm_num)
+    (qubitDepolSearchEnsemble.2 i).isDensityMatrix_toDensityMatrix
+
+/-- Certification via `hasDerivAt_holevoCost_retract` that
+`holevoCostRGrad qubitDepolHalf qubitDepolSearchEnsemble` is the exact Riemannian gradient of
+`holevoCost qubitDepolHalf` at `qubitDepolSearchEnsemble`. -/
+theorem hasDerivAt_holevoCost_qubitDepolSearchEnsemble
+    (ξ : HolevoTangent qubitDepolSearchEnsemble) :
+    HasDerivAt
+      (fun t : ℝ ↦ holevoCost qubitDepolHalf (holevoRetract qubitDepolSearchEnsemble (t • ξ)))
+      (holevoInner ξ (holevoCostRGrad qubitDepolHalf qubitDepolSearchEnsemble)) 0 :=
+  hasDerivAt_holevoCost_retract qubitDepolHalf qubitDepolSearchEnsemble
+    qubitDepolSearchEnsemble_outputs_posDef ξ
+
+private lemma qubitDepolSearchEnsemble_avg_eq :
+    (∑ i : Fin (Fintype.card (Fin 2) ^ 2),
+        qubitDepolSearchEnsemble.1.1 i •
+          qubitDepolHalf (qubitDepolSearchEnsemble.2 i).toDensityMatrix) =
+      CStarMatrix.ofMatrix
+        (Matrix.diagonal fun i : Fin 2 ↦ ((![(3 / 8 : ℝ), (5 / 8 : ℝ)] i : ℝ) : ℂ)) := by
+  have hp0 : qubitDepolSearchEnsemble.1.1 0 = 1 / 8 := rfl
+  have hp1 : qubitDepolSearchEnsemble.1.1 1 = 1 / 4 := rfl
+  have hp2 : qubitDepolSearchEnsemble.1.1 2 = 1 / 8 := rfl
+  have hp3 : qubitDepolSearchEnsemble.1.1 3 = 1 / 2 := rfl
+  have hs0 : qubitDepolSearchEnsemble.2 0 = PureStateSphere.basis (Fin 2) 0 := rfl
+  have hs1 : qubitDepolSearchEnsemble.2 1 = PureStateSphere.basis (Fin 2) 1 := rfl
+  have hs2 : qubitDepolSearchEnsemble.2 2 = PureStateSphere.basis (Fin 2) 0 := rfl
+  have hs3 : qubitDepolSearchEnsemble.2 3 = PureStateSphere.basis (Fin 2) 1 := rfl
+  have hsum :
+      (∑ i : Fin (Fintype.card (Fin 2) ^ 2),
+        qubitDepolSearchEnsemble.1.1 i •
+          qubitDepolHalf (qubitDepolSearchEnsemble.2 i).toDensityMatrix) =
+      qubitDepolSearchEnsemble.1.1 0 •
+          qubitDepolHalf (qubitDepolSearchEnsemble.2 0).toDensityMatrix +
+        qubitDepolSearchEnsemble.1.1 1 •
+          qubitDepolHalf (qubitDepolSearchEnsemble.2 1).toDensityMatrix +
+        qubitDepolSearchEnsemble.1.1 2 •
+          qubitDepolHalf (qubitDepolSearchEnsemble.2 2).toDensityMatrix +
+        qubitDepolSearchEnsemble.1.1 3 •
+          qubitDepolHalf (qubitDepolSearchEnsemble.2 3).toDensityMatrix :=
+    Fin.sum_univ_four fun i : Fin 4 ↦
+      qubitDepolSearchEnsemble.1.1 i •
+        qubitDepolHalf (qubitDepolSearchEnsemble.2 i).toDensityMatrix
+  rw [hsum, hp0, hp1, hp2, hp3, hs0, hs1, hs2, hs3,
+    qubitDepolHalf_basis0_eq, qubitDepolHalf_basis1_eq]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [CStarMatrix.add_apply, Complex.real_smul] <;> norm_num
+
+/-- Exact sum of the printed Proposition 1 simplex coordinates on `qubitDepolHalf` at
+`qubitDepolSearchEnsemble`:
+$\sum_{j=0}^3 q_j = \frac{11}{8}\log_2 5 - \frac{5}{8}\log_2 3$. -/
+theorem sum_printedProp1SimplexGrad_example_eq :
+    ∑ j : Fin (Fintype.card (Fin 2) ^ 2),
+        printedProp1SimplexGrad qubitDepolHalf qubitDepolSearchEnsemble j =
+      (11 / 8 : ℝ) * Real.logb 2 5 - (5 / 8 : ℝ) * Real.logb 2 3 := by
+  let σ :=
+    ∑ i : Fin (Fintype.card (Fin 2) ^ 2),
+      qubitDepolSearchEnsemble.1.1 i •
+        qubitDepolHalf (qubitDepolSearchEnsemble.2 i).toDensityMatrix
+  have hd0 :
+      relEntropy2Real (qubitDepolHalf (qubitDepolSearchEnsemble.2 0).toDensityMatrix) σ =
+        1 - (1 / 4 : ℝ) * Real.logb 2 5 := by
+    dsimp only [σ]
+    rw [qubitDepolSearchEnsemble_avg_eq]
+    change relEntropy2Real (qubitDepolHalf (PureStateSphere.basis (Fin 2) 0).toDensityMatrix) _ = _
+    rw [qubitDepolHalf_basis0_eq]
+    exact relEntropy2Real_depol_diag0
+  have hd1 :
+      relEntropy2Real (qubitDepolHalf (qubitDepolSearchEnsemble.2 1).toDensityMatrix) σ =
+        1 + (1 / 2 : ℝ) * Real.logb 2 3 - (3 / 4 : ℝ) * Real.logb 2 5 := by
+    dsimp only [σ]
+    rw [qubitDepolSearchEnsemble_avg_eq]
+    change relEntropy2Real (qubitDepolHalf (PureStateSphere.basis (Fin 2) 1).toDensityMatrix) _ = _
+    rw [qubitDepolHalf_basis1_eq]
+    exact relEntropy2Real_depol_diag1
+  have hd2 :
+      relEntropy2Real (qubitDepolHalf (qubitDepolSearchEnsemble.2 2).toDensityMatrix) σ =
+        1 - (1 / 4 : ℝ) * Real.logb 2 5 := by
+    dsimp only [σ]
+    rw [qubitDepolSearchEnsemble_avg_eq]
+    change relEntropy2Real (qubitDepolHalf (PureStateSphere.basis (Fin 2) 0).toDensityMatrix) _ = _
+    rw [qubitDepolHalf_basis0_eq]
+    exact relEntropy2Real_depol_diag0
+  have hd3 :
+      relEntropy2Real (qubitDepolHalf (qubitDepolSearchEnsemble.2 3).toDensityMatrix) σ =
+        1 + (1 / 2 : ℝ) * Real.logb 2 3 - (3 / 4 : ℝ) * Real.logb 2 5 := by
+    dsimp only [σ]
+    rw [qubitDepolSearchEnsemble_avg_eq]
+    change relEntropy2Real (qubitDepolHalf (PureStateSphere.basis (Fin 2) 1).toDensityMatrix) _ = _
+    rw [qubitDepolHalf_basis1_eq]
+    exact relEntropy2Real_depol_diag1
+  have houter :
+      ∑ j : Fin (Fintype.card (Fin 2) ^ 2),
+          printedProp1SimplexGrad qubitDepolHalf qubitDepolSearchEnsemble j =
+        printedProp1SimplexGrad qubitDepolHalf qubitDepolSearchEnsemble 0 +
+          printedProp1SimplexGrad qubitDepolHalf qubitDepolSearchEnsemble 1 +
+          printedProp1SimplexGrad qubitDepolHalf qubitDepolSearchEnsemble 2 +
+          printedProp1SimplexGrad qubitDepolHalf qubitDepolSearchEnsemble 3 :=
+    Fin.sum_univ_four fun j : Fin 4 ↦
+      printedProp1SimplexGrad qubitDepolHalf qubitDepolSearchEnsemble j
+  have hr :
+      (∑ r : Fin (Fintype.card (Fin 2) ^ 2),
+          qubitDepolSearchEnsemble.1.1 r *
+            relEntropy2Real (qubitDepolHalf (qubitDepolSearchEnsemble.2 r).toDensityMatrix) σ) =
+        qubitDepolSearchEnsemble.1.1 0 *
+            relEntropy2Real (qubitDepolHalf (qubitDepolSearchEnsemble.2 0).toDensityMatrix) σ +
+          qubitDepolSearchEnsemble.1.1 1 *
+            relEntropy2Real (qubitDepolHalf (qubitDepolSearchEnsemble.2 1).toDensityMatrix) σ +
+          qubitDepolSearchEnsemble.1.1 2 *
+            relEntropy2Real (qubitDepolHalf (qubitDepolSearchEnsemble.2 2).toDensityMatrix) σ +
+          qubitDepolSearchEnsemble.1.1 3 *
+            relEntropy2Real (qubitDepolHalf (qubitDepolSearchEnsemble.2 3).toDensityMatrix) σ :=
+    Fin.sum_univ_four fun r : Fin 4 ↦
+      qubitDepolSearchEnsemble.1.1 r *
+        relEntropy2Real (qubitDepolHalf (qubitDepolSearchEnsemble.2 r).toDensityMatrix) σ
+  have hp0 : qubitDepolSearchEnsemble.1.1 0 = 1 / 8 := rfl
+  have hp1 : qubitDepolSearchEnsemble.1.1 1 = 1 / 4 := rfl
+  have hp2 : qubitDepolSearchEnsemble.1.1 2 = 1 / 8 := rfl
+  have hp3 : qubitDepolSearchEnsemble.1.1 3 = 1 / 2 := rfl
+  rw [houter]
+  dsimp only [printedProp1SimplexGrad]
+  change _ = _ at hd0 hd1 hd2 hd3 hr
+  rw [hr, hd0, hd1, hd2, hd3, hp0, hp1, hp2, hp3]
+  ring
+
+/-- **Counterexample 1a (Proposition 1, `prop:qq_de`, lines 146–151)**: on `HolevoSearchSpace
+(Fin 2)` and `qubitDepolHalf`, the coordinates of `printedProp1SimplexGrad` do not sum to `0`
+(hence do not define a simplex tangent vector in `SimplexTangent 4`). -/
 theorem sum_printedProp1SimplexGrad_example_ne_zero :
-    ∑ j : Fin 2, printedProp1SimplexGrad (QuantumChannel.id (Fin 2)) qubitBasisEnsemble j ≠ 0 := by
+    ∑ j : Fin (Fintype.card (Fin 2) ^ 2),
+        printedProp1SimplexGrad qubitDepolHalf qubitDepolSearchEnsemble j ≠ 0 := by
   rw [sum_printedProp1SimplexGrad_example_eq]
-  have hpos : 0 < Real.logb 2 (4 / 3) := Real.logb_pos (by norm_num) (by norm_num)
+  have hlog3 : 0 < Real.logb 2 3 := Real.logb_pos (by norm_num) (by norm_num)
+  have hlog35 : Real.logb 2 3 < Real.logb 2 5 :=
+    Real.logb_lt_logb (by norm_num) (by norm_num) (by norm_num)
   linarith
 
-/-- **Counterexample 1b (Proposition 1, `prop:qq_de`, lines 146–151)**: on the qubit identity
-channel at `qubitBasisEnsemble`, `printedProp1SimplexGrad` disagrees with the true Riemannian
-simplex gradient `(holevoCostRGrad (QuantumChannel.id (Fin 2)) qubitBasisEnsemble).1.1`. -/
+/-- **Counterexample 1b (Proposition 1, `prop:qq_de`, lines 146–151)**: on
+`HolevoSearchSpace (Fin 2)` and `qubitDepolHalf` (certified smooth by
+`hasDerivAt_holevoCost_qubitDepolSearchEnsemble`), `printedProp1SimplexGrad` disagrees with the
+true Riemannian simplex gradient `(holevoCostRGrad qubitDepolHalf qubitDepolSearchEnsemble).1.1`.
+-/
 theorem printedProp1SimplexGrad_example_ne_rgrad :
-    printedProp1SimplexGrad (QuantumChannel.id (Fin 2)) qubitBasisEnsemble ≠
-      (holevoCostRGrad (QuantumChannel.id (Fin 2)) qubitBasisEnsemble).1.1 := by
+    printedProp1SimplexGrad qubitDepolHalf qubitDepolSearchEnsemble ≠
+      (holevoCostRGrad qubitDepolHalf qubitDepolSearchEnsemble).1.1 := by
   intro h
-  have hsum := congrArg (fun f : Fin 2 → ℝ ↦ ∑ j : Fin 2, f j) h
+  have hsum := congrArg (fun f : Fin (Fintype.card (Fin 2) ^ 2) → ℝ ↦ ∑ j, f j) h
   rw [holevoCostRGrad_fst_sum_eq_zero] at hsum
   exact sum_printedProp1SimplexGrad_example_ne_zero hsum
 
+/-- Non-constancy / non-stationarity check: the true simplex Riemannian gradient
+`(holevoCostRGrad qubitDepolHalf qubitDepolSearchEnsemble).1` is itself nonzero at
+`qubitDepolSearchEnsemble`. -/
+theorem holevoCostRGrad_qubitDepolSearchEnsemble_fst_ne_zero :
+    (holevoCostRGrad qubitDepolHalf qubitDepolSearchEnsemble).1 ≠ 0 := by
+  intro h
+  have h0 := congrArg (fun ξ : SimplexTangent (Fintype.card (Fin 2) ^ 2) ↦ ξ.1 0) h
+  rw [holevoCostRGrad_fst_apply] at h0
+  let σ :=
+    ∑ i : Fin (Fintype.card (Fin 2) ^ 2),
+      qubitDepolSearchEnsemble.1.1 i •
+        qubitDepolHalf (qubitDepolSearchEnsemble.2 i).toDensityMatrix
+  have hσ : σ = CStarMatrix.ofMatrix
+      (Matrix.diagonal fun i : Fin 2 ↦ ((![(3 / 8 : ℝ), (5 / 8 : ℝ)] i : ℝ) : ℂ)) :=
+    qubitDepolSearchEnsemble_avg_eq
+  have hd0 :
+      relEntropy2Real (qubitDepolHalf (qubitDepolSearchEnsemble.2 0).toDensityMatrix) σ =
+        1 - (1 / 4 : ℝ) * Real.logb 2 5 := by
+    rw [hσ]
+    change relEntropy2Real (qubitDepolHalf (PureStateSphere.basis (Fin 2) 0).toDensityMatrix) _ = _
+    rw [qubitDepolHalf_basis0_eq]
+    exact relEntropy2Real_depol_diag0
+  have hd1 :
+      relEntropy2Real (qubitDepolHalf (qubitDepolSearchEnsemble.2 1).toDensityMatrix) σ =
+        1 + (1 / 2 : ℝ) * Real.logb 2 3 - (3 / 4 : ℝ) * Real.logb 2 5 := by
+    rw [hσ]
+    change relEntropy2Real (qubitDepolHalf (PureStateSphere.basis (Fin 2) 1).toDensityMatrix) _ = _
+    rw [qubitDepolHalf_basis1_eq]
+    exact relEntropy2Real_depol_diag1
+  have hd2 :
+      relEntropy2Real (qubitDepolHalf (qubitDepolSearchEnsemble.2 2).toDensityMatrix) σ =
+        1 - (1 / 4 : ℝ) * Real.logb 2 5 := by
+    rw [hσ]
+    change relEntropy2Real (qubitDepolHalf (PureStateSphere.basis (Fin 2) 0).toDensityMatrix) _ = _
+    rw [qubitDepolHalf_basis0_eq]
+    exact relEntropy2Real_depol_diag0
+  have hd3 :
+      relEntropy2Real (qubitDepolHalf (qubitDepolSearchEnsemble.2 3).toDensityMatrix) σ =
+        1 + (1 / 2 : ℝ) * Real.logb 2 3 - (3 / 4 : ℝ) * Real.logb 2 5 := by
+    rw [hσ]
+    change relEntropy2Real (qubitDepolHalf (PureStateSphere.basis (Fin 2) 1).toDensityMatrix) _ = _
+    rw [qubitDepolHalf_basis1_eq]
+    exact relEntropy2Real_depol_diag1
+  have hr4 :
+      (∑ r : Fin (Fintype.card (Fin 2) ^ 2),
+        relEntropy2Real (qubitDepolHalf (qubitDepolSearchEnsemble.2 r).toDensityMatrix) σ) =
+      relEntropy2Real (qubitDepolHalf (qubitDepolSearchEnsemble.2 0).toDensityMatrix) σ +
+        relEntropy2Real (qubitDepolHalf (qubitDepolSearchEnsemble.2 1).toDensityMatrix) σ +
+        relEntropy2Real (qubitDepolHalf (qubitDepolSearchEnsemble.2 2).toDensityMatrix) σ +
+        relEntropy2Real (qubitDepolHalf (qubitDepolSearchEnsemble.2 3).toDensityMatrix) σ :=
+    Fin.sum_univ_four fun r : Fin 4 ↦
+      relEntropy2Real (qubitDepolHalf (qubitDepolSearchEnsemble.2 r).toDensityMatrix) σ
+  change -relEntropy2Real (qubitDepolHalf (qubitDepolSearchEnsemble.2 0).toDensityMatrix) σ +
+      (∑ r : Fin (Fintype.card (Fin 2) ^ 2),
+        relEntropy2Real (qubitDepolHalf (qubitDepolSearchEnsemble.2 r).toDensityMatrix) σ) /
+        ((Fintype.card (Fin 2) ^ 2 : ℕ) : ℝ) = 0 at h0
+  rw [hr4, hd0, hd1, hd2, hd3] at h0
+  simp only [Fintype.card_fin, Nat.cast_pow, Nat.cast_ofNat] at h0
+  have hlog35 : Real.logb 2 3 < Real.logb 2 5 :=
+    Real.logb_lt_logb (by norm_num) (by norm_num) (by norm_num)
+  linarith
+
 end Prop1Counterexample
 
-/-! ### 2. Counterexample to Corollary 1 (classical-quantum simplex gradient) -/
+/-! ### 2. Counterexample to Corollary 2 (classical-quantum simplex gradient) -/
 
 section Cor1Counterexample
 
-/-- Printed classical-quantum simplex gradient formula in Corollary 1 (lines 238–243 of
+/-- Printed classical-quantum simplex gradient formula in Corollary 2 (lines 238–243 of
 `arXiv:2501.11576v1`):
 $$[\mathrm{grad}\,f_{\Phi}(p)]_x =
 1 - D(\rho_x \Vert \rho) + p_x \Bigl(\sum_{r} p_r D(\rho_x \Vert \rho) - 1\Bigr).$$ -/
@@ -277,31 +542,65 @@ def printedCor1CQGrad {X k : Type*} [Fintype X] [Fintype k] [DecidableEq k]
   1 - relEntropy2Real (Φ (e x)) ρ +
     p.1 x * ((∑ r, p.1 r * relEntropy2Real (Φ (e x)) ρ) - 1)
 
-/-- Binary classical-quantum channel mapping `0 ↦ |0⟩⟨0|` and `1 ↦ |1⟩⟨1|`. -/
-def binaryOrthogonalCQChannel : Fin 2 → CStarMatrix (Fin 2) (Fin 2) ℂ :=
-  fun x ↦ (PureStateSphere.basis (Fin 2) x).toDensityMatrix
+/-- Concrete open-simplex distribution $p = (1/4, 3/4) \in \Delta_+^1$. -/
+def qubitSimplexQuarterThreeQuarters : OpenSimplex 2 :=
+  ⟨![1 / 4, 3 / 4],
+   fun i ↦ by fin_cases i <;> norm_num,
+   by simp [Fin.sum_univ_two]; norm_num⟩
 
-/-- Exact sum of the printed Corollary 1 coordinates on `binaryOrthogonalCQChannel` at
+/-- Binary depolarized classical-quantum channel mapping `0 ↦ D_{1/2}(|0⟩⟨0|)` and
+`1 ↦ D_{1/2}(|1⟩⟨1|)`, whose output states are strictly positive definite. -/
+def binaryDepolCQChannel : Fin 2 → CStarMatrix (Fin 2) (Fin 2) ℂ :=
+  fun x ↦ qubitDepolHalf (PureStateSphere.basis (Fin 2) x).toDensityMatrix
+
+/-- Each output `binaryDepolCQChannel x` is a density matrix. -/
+theorem binaryDepolCQChannel_isDensityMatrix :
+    ∀ x : Fin 2, CStarMatrix.IsDensityMatrix (binaryDepolCQChannel x) := fun x ↦
+  qubitDepolHalf.map_isDensityMatrix
+    (PureStateSphere.basis (Fin 2) x).isDensityMatrix_toDensityMatrix
+
+/-- Each output `binaryDepolCQChannel x` is strictly positive definite, satisfying the `hΦ_pos`
+guard of `hasDerivAt_cqHolevoCost_retract`. -/
+theorem binaryDepolCQChannel_posDef :
+    ∀ x : Fin 2, (CStarMatrix.ofMatrix.symm (binaryDepolCQChannel x)).PosDef := fun x ↦
+  depolarizingChannel_posDef (Fin 2) (by norm_num) (by norm_num)
+    (PureStateSphere.basis (Fin 2) x).isDensityMatrix_toDensityMatrix
+
+/-- Certification via `hasDerivAt_cqHolevoCost_retract` that
+`cqHolevoRGrad binaryDepolCQChannel qubitSimplexQuarterThreeQuarters` is the exact Riemannian
+simplex gradient of `cqHolevoCost binaryDepolCQChannel` at $p = (1/4, 3/4)$. -/
+theorem hasDerivAt_cqHolevoCost_binaryDepolCQChannel
+    (dp : SimplexTangent (Fintype.card (Fin 2))) :
+    HasDerivAt
+      (fun t : ℝ ↦
+        cqHolevoCost binaryDepolCQChannel
+          (simplexRetract qubitSimplexQuarterThreeQuarters (t • dp)))
+      (simplexInner dp (cqHolevoRGrad binaryDepolCQChannel qubitSimplexQuarterThreeQuarters))
+      0 :=
+  hasDerivAt_cqHolevoCost_retract binaryDepolCQChannel binaryDepolCQChannel_isDensityMatrix
+    binaryDepolCQChannel_posDef qubitSimplexQuarterThreeQuarters dp
+
+/-- Exact sum of the printed Corollary 2 coordinates on `binaryDepolCQChannel` at
 $p = (1/4, 3/4)$:
-$\sum_{x=0}^1 [\mathrm{grad}\,f_{\Phi}(p)]_x = -\frac{1}{2} - \frac{1}{4}\log_2(4/3)$. -/
+$\sum_{x=0}^1 [\mathrm{grad}\,f_{\Phi}(p)]_x = \frac{3}{8}\log_2 5 - \frac{1}{8}\log_2 3$. -/
 theorem sum_printedCor1CQGrad_example_eq :
     ∑ x : Fin (Fintype.card (Fin 2)),
-        printedCor1CQGrad binaryOrthogonalCQChannel qubitSimplexQuarterThreeQuarters x =
-      -1 / 2 - (1 / 4) * Real.logb 2 (4 / 3) := by
+        printedCor1CQGrad binaryDepolCQChannel qubitSimplexQuarterThreeQuarters x =
+      (3 / 8 : ℝ) * Real.logb 2 5 - (1 / 8 : ℝ) * Real.logb 2 3 := by
   let σ : Fin 2 ≃ Fin (Fintype.card (Fin 2)) := Fintype.equivFin (Fin 2)
   have hreidx :
       ∑ x : Fin (Fintype.card (Fin 2)),
-          printedCor1CQGrad binaryOrthogonalCQChannel qubitSimplexQuarterThreeQuarters x =
+          printedCor1CQGrad binaryDepolCQChannel qubitSimplexQuarterThreeQuarters x =
         ∑ y : Fin 2,
-          printedCor1CQGrad binaryOrthogonalCQChannel qubitSimplexQuarterThreeQuarters (σ y) := by
+          printedCor1CQGrad binaryDepolCQChannel qubitSimplexQuarterThreeQuarters (σ y) := by
     symm
     exact Equiv.sum_comp σ
-      (printedCor1CQGrad binaryOrthogonalCQChannel qubitSimplexQuarterThreeQuarters)
+      (printedCor1CQGrad binaryDepolCQChannel qubitSimplexQuarterThreeQuarters)
   have houter :
       ∑ y : Fin 2,
-          printedCor1CQGrad binaryOrthogonalCQChannel qubitSimplexQuarterThreeQuarters (σ y) =
-        printedCor1CQGrad binaryOrthogonalCQChannel qubitSimplexQuarterThreeQuarters (σ 0) +
-          printedCor1CQGrad binaryOrthogonalCQChannel qubitSimplexQuarterThreeQuarters (σ 1) :=
+          printedCor1CQGrad binaryDepolCQChannel qubitSimplexQuarterThreeQuarters (σ y) =
+        printedCor1CQGrad binaryDepolCQChannel qubitSimplexQuarterThreeQuarters (σ 0) +
+          printedCor1CQGrad binaryDepolCQChannel qubitSimplexQuarterThreeQuarters (σ 1) :=
     Fin.sum_univ_two _
   rw [hreidx, houter]
   dsimp only [printedCor1CQGrad]
@@ -309,15 +608,15 @@ theorem sum_printedCor1CQGrad_example_eq :
   have hρ :
       (∑ r : Fin (Fintype.card (Fin 2)),
           qubitSimplexQuarterThreeQuarters.1 r •
-            binaryOrthogonalCQChannel ((Fintype.equivFin (Fin 2)).symm r)) =
+            binaryDepolCQChannel ((Fintype.equivFin (Fin 2)).symm r)) =
         ∑ y : Fin 2,
           qubitSimplexQuarterThreeQuarters.1 (Fintype.equivFin (Fin 2) y) •
-            binaryOrthogonalCQChannel y := by
+            binaryDepolCQChannel y := by
     symm
     convert Equiv.sum_comp (Fintype.equivFin (Fin 2))
       (fun r : Fin (Fintype.card (Fin 2)) ↦
         qubitSimplexQuarterThreeQuarters.1 r •
-          binaryOrthogonalCQChannel ((Fintype.equivFin (Fin 2)).symm r)) using 2 with y
+          binaryDepolCQChannel ((Fintype.equivFin (Fin 2)).symm r)) using 2 with y
     rw [Equiv.symm_apply_apply]
   rw [hρ]
   have h01 :
@@ -343,22 +642,32 @@ theorem sum_printedCor1CQGrad_example_eq :
       rw [he0]; rfl
     have hp1 : qubitSimplexQuarterThreeQuarters.1 (Fintype.equivFin (Fin 2) 1) = 3 / 4 := by
       rw [he1]; rfl
+    have havg :
+        (∑ y : Fin 2,
+          qubitSimplexQuarterThreeQuarters.1 (Fintype.equivFin (Fin 2) y) •
+            binaryDepolCQChannel y) =
+          CStarMatrix.ofMatrix
+            (Matrix.diagonal fun i : Fin 2 ↦ ((![(3 / 8 : ℝ), (5 / 8 : ℝ)] i : ℝ) : ℂ)) := by
+      rw [Fin.sum_univ_two, hp0, hp1]
+      simp only [binaryDepolCQChannel, qubitDepolHalf_basis0_eq, qubitDepolHalf_basis1_eq]
+      ext i j
+      fin_cases i <;> fin_cases j <;>
+        simp [CStarMatrix.add_apply, Complex.real_smul] <;> norm_num
     have hrel0 :
-        relEntropy2Real (binaryOrthogonalCQChannel 0)
+        relEntropy2Real (binaryDepolCQChannel 0)
           (∑ y : Fin 2,
             qubitSimplexQuarterThreeQuarters.1 (Fintype.equivFin (Fin 2) y) •
-              binaryOrthogonalCQChannel y) = 2 := by
-      rw [Fin.sum_univ_two, hp0, hp1]
-      simpa [Fin.sum_univ_two, binaryOrthogonalCQChannel, qubitBasisEnsemble,
-        qubitSimplexQuarterThreeQuarters] using relEntropy2Real_basis0_avg
+              binaryDepolCQChannel y) = 1 - (1 / 4 : ℝ) * Real.logb 2 5 := by
+      rw [havg, binaryDepolCQChannel, qubitDepolHalf_basis0_eq]
+      exact relEntropy2Real_depol_diag0
     have hrel1 :
-        relEntropy2Real (binaryOrthogonalCQChannel 1)
+        relEntropy2Real (binaryDepolCQChannel 1)
           (∑ y : Fin 2,
             qubitSimplexQuarterThreeQuarters.1 (Fintype.equivFin (Fin 2) y) •
-              binaryOrthogonalCQChannel y) = Real.logb 2 (4 / 3) := by
-      rw [Fin.sum_univ_two, hp0, hp1]
-      simpa [Fin.sum_univ_two, binaryOrthogonalCQChannel, qubitBasisEnsemble,
-        qubitSimplexQuarterThreeQuarters] using relEntropy2Real_basis1_avg
+              binaryDepolCQChannel y) =
+          1 + (1 / 2 : ℝ) * Real.logb 2 3 - (3 / 4 : ℝ) * Real.logb 2 5 := by
+      rw [havg, binaryDepolCQChannel, qubitDepolHalf_basis1_eq]
+      exact relEntropy2Real_depol_diag1
     rw [hrel0, hrel1, hp0, hp1]
     simp only [← Finset.sum_mul]
     rw [hpsum]
@@ -370,71 +679,64 @@ theorem sum_printedCor1CQGrad_example_eq :
     have havg_swap :
         (∑ y : Fin 2,
           qubitSimplexQuarterThreeQuarters.1 (Fintype.equivFin (Fin 2) y) •
-            binaryOrthogonalCQChannel y) =
+            binaryDepolCQChannel y) =
           CStarMatrix.ofMatrix
-            (Matrix.diagonal fun i : Fin 2 ↦ ((![(3 / 4 : ℝ), (1 / 4 : ℝ)] i : ℝ) : ℂ)) := by
+            (Matrix.diagonal fun i : Fin 2 ↦ ((![(5 / 8 : ℝ), (3 / 8 : ℝ)] i : ℝ) : ℂ)) := by
       rw [Fin.sum_univ_two, hp0, hp1]
-      simp only [binaryOrthogonalCQChannel, basis0_toDensityMatrix_eq, basis1_toDensityMatrix_eq]
+      simp only [binaryDepolCQChannel, qubitDepolHalf_basis0_eq, qubitDepolHalf_basis1_eq]
       ext i j
-      fin_cases i <;> fin_cases j <;> simp [CStarMatrix.add_apply, Complex.real_smul]
+      fin_cases i <;> fin_cases j <;>
+        simp [CStarMatrix.add_apply, Complex.real_smul] <;> norm_num
     have hrel0 :
-        relEntropy2Real (binaryOrthogonalCQChannel 0)
+        relEntropy2Real (binaryDepolCQChannel 0)
           (∑ y : Fin 2,
             qubitSimplexQuarterThreeQuarters.1 (Fintype.equivFin (Fin 2) y) •
-              binaryOrthogonalCQChannel y) = Real.logb 2 (4 / 3) := by
-      rw [havg_swap]
-      change relEntropy2Real (PureStateSphere.basis (Fin 2) 0).toDensityMatrix _ = _
-      rw [basis0_toDensityMatrix_eq, relEntropy2Real_diagonal_ofReal]
-      simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Real.log_one,
-        zero_sub, one_mul, zero_mul, add_zero]
-      have hlog : -Real.log (3 / 4 : ℝ) = Real.log (4 / 3 : ℝ) := by rw [← Real.log_inv]; norm_num
-      rw [hlog, Real.logb]
+              binaryDepolCQChannel y) =
+          1 + (1 / 2 : ℝ) * Real.logb 2 3 - (3 / 4 : ℝ) * Real.logb 2 5 := by
+      rw [havg_swap, binaryDepolCQChannel, qubitDepolHalf_basis0_eq]
+      exact relEntropy2Real_depol_diag0_swap
     have hrel1 :
-        relEntropy2Real (binaryOrthogonalCQChannel 1)
+        relEntropy2Real (binaryDepolCQChannel 1)
           (∑ y : Fin 2,
             qubitSimplexQuarterThreeQuarters.1 (Fintype.equivFin (Fin 2) y) •
-              binaryOrthogonalCQChannel y) = 2 := by
-      rw [havg_swap]
-      change relEntropy2Real (PureStateSphere.basis (Fin 2) 1).toDensityMatrix _ = _
-      rw [basis1_toDensityMatrix_eq, relEntropy2Real_diagonal_ofReal]
-      simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Real.log_one,
-        zero_mul, zero_sub, one_mul, zero_add]
-      have hlog : Real.log (1 / 4 : ℝ) = -2 * Real.log 2 := by
-        have h4 : (1 / 4 : ℝ) = (2 : ℝ) ^ (-2 : ℝ) := by norm_num
-        rw [h4, Real.log_rpow zero_lt_two]
-      rw [hlog]; field_simp [log_two_ne_zero]
+              binaryDepolCQChannel y) = 1 - (1 / 4 : ℝ) * Real.logb 2 5 := by
+      rw [havg_swap, binaryDepolCQChannel, qubitDepolHalf_basis1_eq]
+      exact relEntropy2Real_depol_diag1_swap
     rw [hrel0, hrel1, hp0, hp1]
     simp only [← Finset.sum_mul]
     rw [hpsum]
     ring
 
-/-- **Counterexample 2a (Corollary 1, lines 238–243)**: the coordinates of `printedCor1CQGrad` do
-not sum to `0` on `binaryOrthogonalCQChannel` at $p = (1/4, 3/4)$. -/
+/-- **Counterexample 2a (Corollary 2, lines 238–243)**: the coordinates of `printedCor1CQGrad` do
+not sum to `0` on `binaryDepolCQChannel` at $p = (1/4, 3/4)$. -/
 theorem sum_printedCor1CQGrad_example_ne_zero :
     ∑ x : Fin (Fintype.card (Fin 2)),
-        printedCor1CQGrad binaryOrthogonalCQChannel qubitSimplexQuarterThreeQuarters x ≠ 0 := by
+        printedCor1CQGrad binaryDepolCQChannel qubitSimplexQuarterThreeQuarters x ≠ 0 := by
   rw [sum_printedCor1CQGrad_example_eq]
-  have hpos : 0 < Real.logb 2 (4 / 3) := Real.logb_pos (by norm_num) (by norm_num)
+  have hlog3 : 0 < Real.logb 2 3 := Real.logb_pos (by norm_num) (by norm_num)
+  have hlog35 : Real.logb 2 3 < Real.logb 2 5 :=
+    Real.logb_lt_logb (by norm_num) (by norm_num) (by norm_num)
   linarith
 
-/-- **Counterexample 2b (Corollary 1, lines 238–243)**: on `binaryOrthogonalCQChannel` at
-$p = (1/4, 3/4)$, `printedCor1CQGrad` disagrees with the true Riemannian simplex gradient
-`(cqHolevoRGrad binaryOrthogonalCQChannel qubitSimplexQuarterThreeQuarters).1`. -/
+/-- **Counterexample 2b (Corollary 2, lines 238–243)**: on `binaryDepolCQChannel` (certified smooth
+by `hasDerivAt_cqHolevoCost_binaryDepolCQChannel`) at $p = (1/4, 3/4)$, `printedCor1CQGrad`
+disagrees with the true Riemannian simplex gradient
+`(cqHolevoRGrad binaryDepolCQChannel qubitSimplexQuarterThreeQuarters).1`. -/
 theorem printedCor1CQGrad_example_ne_cqHolevoRGrad :
-    printedCor1CQGrad binaryOrthogonalCQChannel qubitSimplexQuarterThreeQuarters ≠
-      (cqHolevoRGrad binaryOrthogonalCQChannel qubitSimplexQuarterThreeQuarters).1 := by
+    printedCor1CQGrad binaryDepolCQChannel qubitSimplexQuarterThreeQuarters ≠
+      (cqHolevoRGrad binaryDepolCQChannel qubitSimplexQuarterThreeQuarters).1 := by
   intro h
   have hsum := congrArg (fun f : Fin (Fintype.card (Fin 2)) → ℝ ↦ ∑ x, f x) h
-  rw [(cqHolevoRGrad binaryOrthogonalCQChannel qubitSimplexQuarterThreeQuarters).2] at hsum
+  rw [(cqHolevoRGrad binaryDepolCQChannel qubitSimplexQuarterThreeQuarters).2] at hsum
   exact sum_printedCor1CQGrad_example_ne_zero hsum
 
 end Cor1Counterexample
 
-/-! ### 3. Counterexample to Proposition 2 (`prop:2copy_qq_de`, product-state sphere gradient) -/
+/-! ### 3. Counterexample to Proposition 3 (`prop:2copy_qq_de`, product-state sphere gradient) -/
 
 section Prop2Counterexample
 
-/-- Printed product-state sphere gradient formula in Proposition 2 (`prop:2copy_qq_de`,
+/-- Printed product-state sphere gradient formula in Proposition 3 (`prop:2copy_qq_de`,
 lines 267–273 of `arXiv:2501.11576v1`) with weights $(1 - q_j)$ and $(1 - p_i)$:
 $$(1 - q_j)\bigl([\mathrm{grad}\,f_{\Phi_1}(m_1)]_i \otimes |\phi_j\rangle\bigr) +
 (1 - p_i)\bigl(|\psi_i\rangle \otimes [\mathrm{grad}\,f_{\Phi_2}(m_2)]_j\bigr).$$ -/
@@ -445,11 +747,6 @@ def printedProp2KronSndGrad {n₁ k₁ n₂ k₂ : Type*} [Fintype n₁] [Fintyp
     (i : Fin N₁) (j : Fin N₂) : EuclideanSpace ℂ (n₁ × n₂) :=
   (1 - m₂.1.1 j) • kronVec ((holevoCostRGrad Φ₁ m₁).2 i).1 (m₂.2 j).1 +
     (1 - m₁.1.1 i) • kronVec (m₁.2 i).1 ((holevoCostRGrad Φ₂ m₂).2 j).1
-
-/-- Qubit depolarizing channel $\mathcal{D}_{1/2}^{(2)}$ with noise parameter $\lambda = 1/2$,
-whose outputs are strictly positive definite on all density matrices. -/
-def qubitDepolHalf : QuantumChannel (Fin 2) (Fin 2) :=
-  depolarizingChannel (Fin 2) (1 / 2) (by norm_num) (by norm_num)
 
 /-- Concrete open-simplex distribution $p = (3/8, 5/8) \in \Delta_+^1$. -/
 def qubitSimplexThreeEighthsFiveEighths : OpenSimplex 2 :=
@@ -479,18 +776,6 @@ def qubitSkewEnsemble : HolevoManifold (Fin 2) 2 :=
 private lemma toDensityMatrix_apply (ψ : PureStateSphere (Fin 2)) (i j : Fin 2) :
     ψ.toDensityMatrix i j = ψ.1.ofLp i * star (ψ.1.ofLp j) := by
   rw [PureStateSphere.toDensityMatrix_def, CStarMatrix.pureState_apply]
-
-private lemma qubitDepolHalf_apply_ofMatrix (M : Matrix (Fin 2) (Fin 2) ℂ) :
-    CStarMatrix.ofMatrix.symm (qubitDepolHalf (CStarMatrix.ofMatrix M)) =
-      ((1 / 2 : ℝ) : ℂ) • M +
-        ((1 / 4 : ℝ) : ℂ) • (M.trace • (1 : Matrix (Fin 2) (Fin 2) ℂ)) := by
-  ext i j
-  simp only [qubitDepolHalf, depolarizingChannel_apply, Fintype.card_fin,
-    CStarMatrix.ofMatrix_symm_apply, CStarMatrix.add_apply, CStarMatrix.smul_apply,
-    CStarMatrix.ofMatrix_apply, CStarMatrix.trace_def, Equiv.symm_apply_apply,
-    CStarMatrix.one_apply, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply,
-    Complex.real_smul, smul_eq_mul]
-  push_cast; ring
 
 private lemma qubitSkewEnsemble_avg_eq :
     (∑ r : Fin 2,
@@ -635,7 +920,8 @@ private lemma holevoCostRGrad_qubitSkewEnsemble_zero_ne :
             CStarMatrix.ofMatrix (log2Diff σ σ₀) =
               ((Real.log 2)⁻¹ : ℝ) •
                 (CStarMatrix.ofMatrix (cfc Real.log σ) -
-                  CStarMatrix.ofMatrix (cfc Real.log σ₀)) := rfl
+                  CStarMatrix.ofMatrix (cfc Real.log σ₀)) := by
+          rw [log2Diff_def]; rfl
         rw [hof, ← algebraMap_smul ℂ, map_smul, map_sub, algebraMap_smul]
       have hmat (a x : Fin 2) :
           (CStarMatrix.ofMatrix.symm
@@ -689,7 +975,7 @@ private lemma holevoCostRGrad_qubitSkewEnsemble_zero_ne :
   have h4 : (1 / Real.sqrt 2 : ℂ) ≠ 0 := one_div_ne_zero hsqrt_ne
   exact absurd hdiff (mul_ne_zero h1 (mul_ne_zero (mul_ne_zero h2 h3) h4))
 
-/-- **Counterexample 3 (Proposition 2, `prop:2copy_qq_de`, lines 267–273)**: on two copies of
+/-- **Counterexample 3 (Proposition 3, `prop:2copy_qq_de`, lines 267–273)**: on two copies of
 `qubitDepolHalf` (which maps every density matrix to a strictly positive definite state) at
 `qubitSkewEnsemble`, the printed product-state sphere gradient `printedProp2KronSndGrad` at
 `(0, 0)` disagrees with the true Riemannian sphere gradient of

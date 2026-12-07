@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ivan Z. Feng, "The Math Teaching Atlas:
-   Trails, Anchors, and Compass in Action", arXiv:2504.04313 (v1),
-   https://arxiv.org/abs/2504.04313v1, DOI: https://doi.org/10.5642/jhummath.ZXTF5739. Original
+   Trails, Anchors, and Compass in Action", arXiv:2504.04313 (v3),
+   https://arxiv.org/abs/2504.04313v3, DOI: https://doi.org/10.5642/jhummath.ZXTF5739. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2504_04313.RouteGraph
 # Routeway Refinement, Presentation-Equivalence, and Irreducible Refinements
 
 This module formalizes Section 4.2 of Ivan Z. Feng,
-*The Math Teaching Atlas: Trails, Anchors, and Compass in Action* (`arXiv:2504.04313v1`):
+*The Math Teaching Atlas: Trails, Anchors, and Compass in Action* (`arXiv:2504.04313v3`):
 
 1. **Routeway refinement (`Refines`)**:
    replacing zero or more route units `x \xRightarrow{p} y` in a routeway `γ` by nonempty finite
@@ -45,7 +45,7 @@ This module formalizes Section 4.2 of Ivan Z. Feng,
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2504.04313v1`):
+- `main.tex` (`arXiv:2504.04313v3`):
   - `\label{def:refinement}`: `Refines`.
   - Section 4.2 Remark (`\ell(\gamma) \le \ell(\eta)`): `Refines.length_le`.
   - `\label{lem:refinement-preorder}`: `Refines.refl`, `Refines.trans`, `Refines.instPreorder`.

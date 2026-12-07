@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthias Beck, Emily Clader, "Musical
-   Chords by the Numbers", arXiv:2505.13411 (v1), https://arxiv.org/abs/2505.13411v1. Original
+   Chords by the Numbers", arXiv:2505.13411 (v2), https://arxiv.org/abs/2505.13411v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Mathlib.NumberTheory.Real.Irrational
 public import Papers.arxiv_2505_13411.Basic
 
 /-!
-# Five Just Scales, Kepler Characterization, and Equal Temperament (`arXiv:2505.13411v1`)
+# Five Just Scales, Kepler Characterization, and Equal Temperament (`arXiv:2505.13411v2`)
 
 Formalizes the irrationality of 12-tone equal temperament (Section 1), Kepler's Monochord No. 2
 and its characterizing properties (Section 2, Footnote 2, Table 1), the five scales A–E of

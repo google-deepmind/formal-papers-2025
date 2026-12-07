@@ -10,9 +10,13 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2509_09385.ClassULemmas
+public import PaperLib.Analysis.Complex.SchlichtSubclasses.RootTransform
+public import PaperLib.Analysis.Complex.SchlichtSubclasses.Subclasses
+public import PaperLib.Analysis.UnivalentFunctions.LogarithmicHankel
 
 import PaperLib.Analysis.UnivalentFunctions.SchlichtCoefficients
+import Papers.arxiv_2509_09385.Defs
+import Papers.arxiv_2509_09385.ClassULemmas
 
 /-!
 # Symmetric Toeplitz and Hankel Bounds for Class $\mathcal{S}$ (`arXiv:2509.09385v1`)

@@ -1,5 +1,7 @@
 # A characterization of graphs of diameter two with fewer lines than vertices
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author:** Martín Matamala
 - **Source:** [arXiv:2510.19601v1](https://arxiv.org/abs/2510.19601) (`main.tex`)
 - **Axioms & Status:** Every compiled theorem, claim, and graph-family analysis in `arXiv:2510.19601v1` is formalized in Lean 4 with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Section 1 background citations (Chen–Chvátal conjecture, Chvátal 2014, Chiniforooshan–Chvátal, Shepperd, etc.) and Section 2 ("Conclusion and future work", remarks on diameter-three graphs) are informal context outside the theorem list of the paper.

@@ -1,5 +1,7 @@
 # Optimal Sets and Quantization Errors under Geometric Constraints for Discrete Distributions
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Prabhat Tamrakar, Bismark Bimpong, S. K. Katiyar, Sayandip Pandit, and
 Mrinal Kanti Roychowdhury, *"Optimal Sets and Quantization Errors under Geometric Constraints for
 Discrete Distributions"* (`arXiv:2507.07923v2`, compiled source `Pbt.tex`, submitted 2025-09-16).

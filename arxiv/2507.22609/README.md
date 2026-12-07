@@ -1,18 +1,20 @@
-# A Structure-Preserving Rational Integrator for the Replicator Dynamics on the Probability Simplex (`arXiv:2507.22609v2`)
+# A Structure-Preserving Rational Integrator for the Replicator Dynamics on the Probability Simplex (`arXiv:2507.22609v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of:
 
 > **Title:** A Structure-Preserving Rational Integrator for the Replicator Dynamics on the Probability Simplex  
 > **Author:** Mario Pezzella  
 > **Venue:** *Communications in Nonlinear Science and Numerical Simulation*, Vol. 152, Part E, 2026 (`doi:10.1016/j.cnsns.2025.109425`)  
-> **Formalized source version:** `arXiv:2507.22609v2`
+> **Formalized source version:** `arXiv:2507.22609v1`
 
 ## Source & Attribution
 
 - **Title**: *A Structure-Preserving Rational Integrator for the Replicator Dynamics on the Probability Simplex*
 - **Author(s)**: Mario Pezzella
 - **Copyright**: Copyright © 2025 Mario Pezzella (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.22609 (`arXiv:2507.22609v2`); DOI: https://doi.org/10.1016/j.cnsns.2025.109425; Communications in Nonlinear Science and Numerical Simulation, Volume 152, Part E, 2026
+- **Source**: https://arxiv.org/abs/2507.22609 (`arXiv:2507.22609v1`); DOI: https://doi.org/10.1016/j.cnsns.2025.109425; Communications in Nonlinear Science and Numerical Simulation, Volume 152, Part E, 2026
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -34,7 +36,7 @@ All declarations live strictly in `namespace Papers.arxiv_2507_22609`.
 
 | Module | Paper sections / references | Key Lean declarations (`Papers.arxiv_2507_22609.*`) |
 |:--- |:--- |:--- |
-| [`../arxiv_2507_22609.lean`](Papers/arxiv_2507_22609/) | Umbrella re-export (`arXiv:2507.22609v2`) | Publicly imports all seven submodules below |
+| [`../arxiv_2507_22609.lean`](Papers/arxiv_2507_22609/) | Umbrella re-export (`arXiv:2507.22609v1`) | Publicly imports all seven submodules below |
 | [`SimplexAndPade.lean`](Papers/arxiv_2507_22609/SimplexAndPade.lean) | Sec. 2–4 (Eqs. (3), (6), (7), (11), `[2/2]` Padé factor in Eq. (12)) | `simplexEquivStdSimplex`, `faceSimplex`, `cornerVec`, `simplexNormalize`, `timeGrid`, `maxStepsize`, `nonuniform_discrete_gronwall` (`_cube`, `_sq`), `pade22`, `pade22Slope`, `pade22Vec`, `pade22_sub_exp_isBigO`, `pade22_sub_exp_bound_on_Icc`, `lipschitzWith_pade22` |
 | [`ContinuousModel.lean`](Papers/arxiv_2507_22609/ContinuousModel.lean) | Sec. 1, Sec. 2, Sec. 4.1 (Eqs. (1)–(6), (8)–(10), (21)) | `fitnessDiff`, `replicatorExcess`, `replicatorField`, `IsInternalEquilibrium`, `coord_eq_mul_exp_integral_on_Icc`, `mem_massSimplex_of_replicator_Ici`, `mem_faceSimplex_of_replicator_Ici`, `eq_cornerVec_of_replicator_Ici`, `hasDerivAt_const_isInternalEquilibrium`, `eq_of_isInternalEquilibrium_of_replicator_Ici`, `hasDerivAt_div_replicator`, `div_eq_mul_exp_integral_quotient_on_Icc`, `existsUnique_replicatorSol_on_Ici`, `existsUnique_replicatorSol_on_Icc` |
 | [`RationalIntegrator.lean`](Papers/arxiv_2507_22609/RationalIntegrator.lean) | Sec. 3, Sec. 3.1 (Eqs. (12)–(14), Theorems 3.1–3.3) | `rationalHalfStage`, `rationalStep`, `rationalIterate`, `rationalHalfIterate`, `mem_massSimplex_rationalIterate`, `discrete_linear_invariant`, `mem_faceSimplex_rationalIterate`, `rationalIterate_pos`, `rationalIterate_cornerVec`, `rationalIterate_eq_self_of_isInternalEquilibrium`, `rationalStep_sub_self_norm_le`, `exists_step_lipschitz_rationalStep` |
@@ -45,16 +47,16 @@ All declarations live strictly in `namespace Papers.arxiv_2507_22609`.
 
 ## Formalization Notes
 
-All seven main theorems (Theorems 3.1–3.3 and Theorems 4.1–4.4) are formalized as stated and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Below we record four minor typographical or intermediate-display clarifications encountered while formalizing `arXiv:2507.22609v2`.
+All seven main theorems (Theorems 3.1–3.3 and Theorems 4.1–4.4) are formalized as stated and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Below we record four minor typographical or intermediate-display clarifications encountered while formalizing `arXiv:2507.22609v1`.
 
 ### 1. Excess-Fitness Argument Typo in Eq. (17) (Section 4, Proof of Theorem 4.1)
 
-- **Source location:** `arXiv:2507.22609v2`, Section 4, Eq. (17) (`main.tex` line 380).
+- **Source location:** `arXiv:2507.22609v1`, Section 4, Eq. (17) (`main.tex` line 380).
 - **Note:** Eq. (17) defines $F_i(\bm{\xi}) = f_i(\bm{\xi}) - \sum_{j=1}^N x_j f_j(\bm{\xi})$, writing $x_j$ in place of $\xi_j$ inside the sum. In accordance with the rest of Section 4, `Papers.arxiv_2507_22609.replicatorExcess` in [`ContinuousModel.lean`](Papers/arxiv_2507_22609/ContinuousModel.lean#L129) defines $F_i(\bm{\xi}) = f_i(\bm{\xi}) - \sum_{j=1}^N \xi_j f_j(\bm{\xi})$.
 
 ### 2. Stage Evaluation Point in Eq. (19) (Section 4, Proof of Theorem 4.1)
 
-- **Source location:** `arXiv:2507.22609v2`, Section 4, Eq. (19) (`main.tex` line 410).
+- **Source location:** `arXiv:2507.22609v1`, Section 4, Eq. (19) (`main.tex` line 410).
 - **Compiled display:** Within the proof of Theorem 4.1, Eq. (19) writes
   $$x_i(t_n)\,\rho\!\left(h_n F_i(\bm{x}(t_n))\right) = x_i(t_{n+1}) + \mathcal{O}(h_n^3), \qquad i = 1,\dots,N.$$
 - **Clarification:** The full rational step Eq. (15) (`main.tex` line 364) evaluates the excess fitness at the half-stage predictor $\bm{\eta}(\bm{x}(t_n))$ rather than at $\bm{x}(t_n)$. Because $\bm{\eta}(\bm{x}(t_n)) - \bm{x}(t_n) = \frac{h_n}{2}\,\frac{d\bm{x}}{dt}(t_n) + \mathcal{O}(h_n^2)$, expanding the expression at $\bm{x}(t_n)$ misses the directional derivative contribution:
@@ -67,7 +69,7 @@ All seven main theorems (Theorems 3.1–3.3 and Theorems 4.1–4.4) are formaliz
 
 ### 3. Step Factor $1/2$ in the Auxiliary Expansion (Section 4.2, Proof of Theorem 4.4)
 
-- **Source location:** `arXiv:2507.22609v2`, Section 4.2, `main.tex` line 505.
+- **Source location:** `arXiv:2507.22609v1`, Section 4.2, `main.tex` line 505.
 - **Compiled display:** After establishing $\chi_i(\bm{x}(t_n)) = x_i(t_n)\,(1 + h_n F_i(\bm{x}(t_n)) + \mathcal{O}(h_n^2))(1 + \mathcal{O}(h_n^2))$ on line 503, the proof of Theorem 4.4 writes
   $$\bm{\chi}(\bm{x}(t_n)) = \bm{x}(t_n) + \frac{h_n}{2}\,\frac{d\bm{x}}{dt}(t_n) + \mathcal{O}(h_n^2) = \bm{x}(t_{n+1}) + \mathcal{O}(h_n^2).$$
 - **Clarification:** By Eq. (23) (`main.tex` line 492), $\tilde{\varrho}_i^n = \rho(2\varphi_i^n) = \rho(h_n F_i(\bm{x}^n))$ carries unit stepsize weight $1$ rather than $1/2$. Consistent with line 503 and with $\bm{x}(t_{n+1}) = \bm{x}(t_n) + h_n \frac{d\bm{x}}{dt}(t_n) + \mathcal{O}(h_n^2)$, the actual expansion is $\bm{\chi}(\bm{x}(t_n)) = \bm{x}(t_n) + h_n\,\frac{d\bm{x}}{dt}(t_n) + \mathcal{O}(h_n^2)$; replacing $h_n$ by $h_n / 2$ differs from $\bm{\chi}(\bm{x}(t_n))$ by $\frac{h_n}{2}\,\frac{d\bm{x}}{dt}(t_n) + \mathcal{O}(h_n^2)$ whenever $\frac{d\bm{x}}{dt}(t_n) \neq \bm{0}$. Theorem 4.4 itself (first-order convergence of $\bm{\chi}^n$ and $\mathcal{O}(h_n^2)$ reproduction of $\delta_i(h_n; t_{n+1})$ by $\chi_i^{n+1} - x_i^{n+1}$) holds unconditionally.

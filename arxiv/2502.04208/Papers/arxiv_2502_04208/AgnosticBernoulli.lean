@@ -17,7 +17,7 @@ public import Mathlib.Probability.ProductMeasure
 # Label-Agnostic Bernoulli Sequential Test Supermartingales
 
 This module completes Appendix B.3 ("Label Agnostic Bernoulli", Eq. (13))
-of Grünwald and Koolen (`arXiv:2502.04208v1`) under standard Lean axioms, building on the
+of Grünwald and Koolen (`arXiv:2502.04208v2`) under standard Lean axioms, building on the
 coarsening, mixed partial derivative, and monotone likelihood ratio results in
 `Papers.arxiv_2502_04208.AgnosticBernoulliMLR`:
 
@@ -51,7 +51,7 @@ coarsening, mixed partial derivative, and monotone likelihood ratio results in
 
 ## Source correspondence
 
-From `arxivsubmission.tex` (`arXiv:2502.04208v1`, Appendix B.3):
+From `arxivsubmission.tex` (`arXiv:2502.04208v2`, Appendix B.3):
 
 - Likelihood ratio Eq. (13) (`\label{eq:agnostic.bernoulli}`): `agnosticLikelihoodRatio`,
   `jointLR_agnosticCondPMF_succ`.

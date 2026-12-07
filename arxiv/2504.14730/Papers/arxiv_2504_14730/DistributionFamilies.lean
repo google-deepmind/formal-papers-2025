@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Atefeh Gilani, Juan Felipe Gomez, Shahab
    Asoodeh, Flavio P. Calmon, Oliver Kosut, Lalitha Sankar, "Optimizing Noise Distributions for
-   Differential Privacy", arXiv:2504.14730 (v1), https://arxiv.org/abs/2504.14730. Original
+   Differential Privacy", arXiv:2504.14730 (v2), https://arxiv.org/abs/2504.14730. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import TauCeti.MeasureTheory.Measure.WithDensity
 
 This module formalizes Section 3.1 (Remark 3.2 and Definitions 3.3 (`def-pc-pdf`) and 3.4
 (`def:pmf-fam`)) together with the finite-dimensional objective expressions from Section 3.2
-(Eq. (24) `eq:obj-func`) of Gilani et al. (`arXiv:2504.14730v1`).
+(Eq. (24) `eq:obj-func`) of Gilani et al. (`arXiv:2504.14730v2`).
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ This module formalizes Section 3.1 (Remark 3.2 and Definitions 3.3 (`def-pc-pdf`
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2504.14730v1`):
+From `main.tex` (`arXiv:2504.14730v2`):
 - Remark 3.2 (`main.tex:407-409`): `ae_mem_iUnion_binInterval`, `pcPdf_eq_ae_pcPdfPos`.
 - Definition 3.3 (`def-pc-pdf`, `main.tex:411-424`): `binInterval`, `pcWeight`, `pcPdf`,
   `pcPdfPos`, `IsNormalizedWeights`, `continuousNoiseMeasure`,

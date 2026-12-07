@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jingyi Zhang, James C. Spall,
    "Autocovariance and Optimal Design for Random Walk Metropolis-Hastings Algorithm",
-   arXiv:2511.10967 (v1), https://arxiv.org/abs/2511.10967v1. Original paper copyright (c) 2026
+   arXiv:2511.10967 (v2), https://arxiv.org/abs/2511.10967v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Explicit Unit-Lag Covariance and Strict Positivity for Symmetric Unimodal Targets
 
 This module formalizes Section 3 Part 2 (`\section{Main results}`, lines 252–363) of
-`arXiv:2511.10967v1`:
+`arXiv:2511.10967v2`:
 
 1. **Lemma 3.3 (`\label{leq 0.5}`, `root.tex:252-273`)**:
    For any probability density $\phi$ on $\mathbb{R}$ that is symmetric and unimodal about $0$

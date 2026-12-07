@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Askin Altinoklu, Leila Musavian,
 "Lorentzian-Constrained Holographic Beamforming Optimization in Multi-user Networks with
-Dynamic Metasurface Antennas", arXiv:2505.08356 (v1), https://arxiv.org/abs/2505.08356
+Dynamic Metasurface Antennas", arXiv:2505.08356 (v2), https://arxiv.org/abs/2505.08356
 (DOI: 10.1109/TWC.2026.3651852; IEEE Trans. Wireless Communication., vol. 25,
 pp. 10225-10240, 2026). Original paper copyright (c) 2025 Askin Altinoklu, Leila Musavian,
 licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)
@@ -19,7 +19,7 @@ public import Papers.arxiv_2505_08356.SystemModel
 
 This module formalizes two structural analytical properties of unconstrained dynamic metasurface
 antenna (DMA) beamforming from Section IV-B and Section VI-A of Altinoklu and Musavian (2025)
-(`arXiv:2505.08356v1`):
+(`arXiv:2505.08356v2`):
 
 1. **Reciprocal scaling invariance** (structural scale invariance of the unconstrained relaxed
    problem `\label{eq:12a}`–`\label{eq:12b}`, underlying the unconstrained peak-amplitude

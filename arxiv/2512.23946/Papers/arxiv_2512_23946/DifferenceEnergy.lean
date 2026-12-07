@@ -21,13 +21,13 @@ import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
 # Difference-Energy Estimate for Periodic Navier-Slip Perturbations
 
 Establishes convective self-orthogonality on the periodic channel cell and proves the
-instantaneous $L^2$ difference-energy differential inequality (`\eqref{Bound-Ud}`) between a
+instantaneous $L^2$ difference-energy differential inequality (Section 4.2, lines 602–630) between a
 global periodic Navier–slip solution and the dominant linearized normal mode.
 
 ## Source correspondence
 
 - Section 4.2 (`Navier-revision.tex`, `arXiv:2512.23946v2`,
-  lines 575–630, Eq. `\eqref{Bound-Ud}`): `difference_energy_deriv_le`.
+  lines 575–630): `difference_energy_deriv_le`.
 -/
 
 public section
@@ -161,9 +161,9 @@ private lemma hasZeroHorizMean_sub {L : ℝ} {u v : Vec2 → Vec2}
     NavierSlip.hasZeroHorizMean_iff.1 hu x₂ hx₂,
     NavierSlip.hasZeroHorizMean_iff.1 hv x₂ hx₂, sub_zero]
 
-/-- Instantaneous $L^2$ energy differential inequality (`\eqref{Bound-Ud}`) for the difference
-$\mathbf{u}_d = \mathbf{u}^\delta - \delta \mathbf{v}^{\mathrm{lin}}$ between the nonlinear
-periodic Navier–slip solution and the linearized normal mode at time $t > 0$. -/
+/-- Instantaneous $L^2$ energy differential inequality (Section 4.2, lines 602–630) for the
+difference $\mathbf{u}_d = \mathbf{u}^\delta - \delta \mathbf{v}^{\mathrm{lin}}$ between the
+nonlinear periodic Navier–slip solution and the linearized normal mode at time $t > 0$. -/
 theorem difference_energy_deriv_le
     {L μ Λ k δ C_conv C₂ : ℝ} {Ξ : ℝ × ℝ} {ϕ₀Ext ψ πProf : ℝ → ℝ}
     {u : ℝ × Vec2 → Vec2} {q : ℝ × Vec2 → ℝ} {t : ℝ}

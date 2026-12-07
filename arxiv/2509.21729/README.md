@@ -1,5 +1,7 @@
 # Formalization of *New Parallel and Streaming Algorithms for Directed Densest Subgraph*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of all mathematical definitions,
 algorithms, lemmas, theorems, results, and remarks in *New Parallel and Streaming Algorithms for
 Directed Densest Subgraph* (`arXiv:2509.21729`), proved unconditionally under **standard Lean
@@ -10,7 +12,7 @@ axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 - **Title**: *New Parallel and Streaming Algorithms for Directed Densest Subgraph*
 - **Author(s)**: Slobodan Mitrović, Theodore Pan, Mahdi Qaempanah, Mohammad Amin Raeisi
 - **Copyright**: Copyright © 2025 Slobodan Mitrović, Theodore Pan, Mahdi Qaempanah, Mohammad Amin Raeisi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.21729 (`arXiv:2509.21729`)
+- **Source**: https://arxiv.org/abs/2509.21729 (`arXiv:2509.21729v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

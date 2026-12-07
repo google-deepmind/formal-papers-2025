@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Junkai Hu, Li Xia, "Policy Optimization and
    Multi-agent Reinforcement Learning for Mean-variance Team Stochastic Games", arXiv:2503.22779
-   (v1), https://arxiv.org/abs/2503.22779v1. Original paper copyright (c) 2025 the author(s),
+   (v3), https://arxiv.org/abs/2503.22779v3. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -46,7 +46,7 @@ action-value (`mvQValue`), and advantage (`mvAdv`) functions under standard Lean
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2503.22779v1`):
+`main.tex` (`arXiv:2503.22779v3`):
 * Section `\label{sec:preliminary}`: `TeamStochasticGame`, `AgentPolicy`, `JointPolicy`,
   `DetJointPolicy`, `TeamStochasticGame.IsErgodic`, `avgReward`, `longRunVar`, `mvPerf`,
   `surrogateReward`, `mvPerf_eq_stationary_surrogate`, `mvValue`,

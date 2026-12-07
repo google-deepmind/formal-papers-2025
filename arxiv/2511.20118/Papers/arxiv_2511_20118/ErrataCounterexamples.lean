@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rémy Degenne, David Ledvinka, Etienne
-   Marion, Peter Pfaffelhuber, "Formalization of Brownian motion in Lean", arXiv:2511.20118v1,
+   Marion, Peter Pfaffelhuber, "Formalization of Brownian motion in Lean", arXiv:2511.20118v2,
    https://arxiv.org/abs/2511.20118. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,7 +14,7 @@ public import Papers.arxiv_2511_20118.CaratheodoryKolmogorov
 public import Papers.arxiv_2511_20118.GaussianProcessLaw
 
 /-!
-# Counterexamples for Statement Discrepancies in `arXiv:2511.20118v1`
+# Counterexamples for Statement Discrepancies in `arXiv:2511.20118v2`
 
 This module formalizes under standard Lean axioms the three genuine-carrier counterexamples
 documented in `README.md#formalization-notes`:

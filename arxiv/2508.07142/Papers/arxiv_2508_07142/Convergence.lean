@@ -16,7 +16,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 
 Formalization of Theorem 1, Theorem 2, Remark 1,
 stepsize-halving and Robbins–Monro schedule properties, and the full-precision comparison from
-"Why Does Stochastic Gradient Descent Slow Down in Low-Precision Training?" (`arXiv:2508.07142v1`,
+"Why Does Stochastic Gradient Descent Slow Down in Low-Precision Training?" (`arXiv:2508.07142v4`,
 Section 4 and Appendix).
 
 ## Main declarations
@@ -47,7 +47,7 @@ Section 4 and Appendix).
 ## Source correspondence
 
 From `contents/4-theory.tex` and
-`contents/appendix.tex` (`arXiv:2508.07142v1`):
+`contents/appendix.tex` (`arXiv:2508.07142v4`):
 
 * `contents/4-theory.tex` `\label{theory1}` and `contents/appendix.tex`
   `\label{eq18}`–`\label{eq23}`: `fixed_stepsize_contraction_bounds`, `theorem1_one_step`,

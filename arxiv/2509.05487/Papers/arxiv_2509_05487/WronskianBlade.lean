@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christopher D. Sinclair, Jonathan M. Wells,
    "Hyperpfaffian Correlations for Beta-Ensembles: Beta an Even Square Integer",
-   arXiv:2509.05487 (v1), https://arxiv.org/abs/2509.05487. Original paper copyright (c) 2026
+   arXiv:2509.05487 (v2), https://arxiv.org/abs/2509.05487. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ import TauCeti.LinearAlgebra.ExteriorPower.WedgePairing
 
 Formalizes Section 3 (`\label{sec:alg}`, lines 333–568) and Lemma 5.1 (`\label{lemma:wrons}`,
 lines 1291–1306) of Christopher D. Sinclair and Jonathan M. Wells, *Hyperpfaffian Correlations
-for Beta-Ensembles: Beta an Even Square Integer* (`arXiv:2509.05487v1`).
+for Beta-Ensembles: Beta an Even Square Integer* (`arXiv:2509.05487v2`).
 
 ## Main declarations
 
@@ -66,17 +66,17 @@ for Beta-Ensembles: Beta an Even Square Integer* (`arXiv:2509.05487v1`).
 
 ## Source correspondence
 
-* `arXiv:2509.05487v1`, Subsection 3.1 (`pfaffianext2_revised.tex`, lines 335–362) and
+* `arXiv:2509.05487v2`, Subsection 3.1 (`pfaffianext2_revised.tex`, lines 335–362) and
   Subsection 3.5 (lines 559–563): `subsetSum`, `subsetSum_eq_sum_val`, `choose_two_le_subsetSum`,
   `subsetSum_revSubsetEquiv_add`, `subsetVandermonde`, `subsetVandermonde_cast_eq_prod`,
   `subsetVandermonde_pos`, `subsetVandermonde_revSubsetEquiv`, `IsOrderedSetPartition`,
   `orderedPartitionSign`, `basis_prod_orderedPartition`.
-* `arXiv:2509.05487v1`, Subsection 3.2 (`pfaffianext2_revised.tex`, lines 363–424):
+* `arXiv:2509.05487v2`, Subsection 3.2 (`pfaffianext2_revised.tex`, lines 363–424):
   `basis_mul_compl_eq_sign`, `hodgeStar`, `hodgeStar_exteriorPower_compl`,
   `wedgePairing_hodgeStar_basis`, `vecToDual`, `exteriorDotPairing`,
   `exteriorDotPairing_ιMulti_ιMulti`, `exteriorDotPairing_eq_wedgePairing_hodgeStar`,
   `exteriorDotPairing_map_toLin'`, `exteriorDotPairing_ιMulti_map_toLin'`.
-* `arXiv:2509.05487v1`, Subsection 3.3 (`pfaffianext2_revised.tex`, lines 426–503,
+* `arXiv:2509.05487v2`, Subsection 3.3 (`pfaffianext2_revised.tex`, lines 426–503,
   `\label{eq:pfaffs}`): `hyperpfaffianVec`, `factorial_mul_hyperpfaffianVec`,
   `factorial_mul_hyperpfaffianVec_sum`, `hyperpfaffianVec_eq_inv_factorial_mul_topIntegral`,
   `hyperpfaffianVec_eq_rat_inv_factorial_mul_topIntegral`, `odd_degree_mul_self_eq_zero`,
@@ -86,19 +86,19 @@ for Beta-Ensembles: Beta an Even Square Integer* (`arXiv:2509.05487v1`).
   `matrixBivectorVec_upperOnesAlt` (together with `Matrix.pfaffian_blockDiagSkew2` and
   `Matrix.pfaffian_upperOnesAlt`), `hyperpfaffianVec_diagonal`, `hyperpfaffianVec_upperOnes_two`,
   `topIntegral_ιMulti_mulVec`, `hyperpfaffianVec_map_toLin'`.
-* `arXiv:2509.05487v1`, Subsections 3.4–3.5 (`pfaffianext2_revised.tex`, lines 504–568):
+* `arXiv:2509.05487v2`, Subsections 3.4–3.5 (`pfaffianext2_revised.tex`, lines 504–568):
   `isCompleteMonicFamily_comp_cast`, `polyBlade`, `wronskianEval`,
   `prod_factorial_mul_wronskianEval`, `repr_polyBlade`, `polyBlade_eq_sum_wronskianEval`,
   `topIntegral_prod_polyBlade`, `topIntegral_prod_polyBlade_eq`, `monomialFamily`,
   `hasseWronskian_monomialFamily`, `wronskianEval_monomialFamily`, `polyBlade_monomialFamily`.
-* `arXiv:2509.05487v1`, Subsection 5.1 (`pfaffianext2_revised.tex`, lines 1291–1306,
+* `arXiv:2509.05487v2`, Subsection 5.1 (`pfaffianext2_revised.tex`, lines 1291–1306,
   `\label{lemma:wrons}`): `wronskianEval_mul_scalar`, `analyticWronskian`,
   `analyticWronskian_poly`, `inv_factorial_mul_iteratedDeriv_mul`, `analyticWronskian_mul_scalar`,
   `analyticWronskian_mul_scalar_of_contDiff`.
 
 ## Formalization notes
 
-* `arXiv:2509.05487v1`, Section 3.5, unnumbered Lemma (`pfaffianext2_revised.tex`, lines 559–568):
+* `arXiv:2509.05487v2`, Section 3.5, unnumbered Lemma (`pfaffianext2_revised.tex`, lines 559–568):
   for `\mathfrak{t} \in {[N) \choose L}` and `\mathbf{m}(x) = (1, x, \ldots, x^{N-1})`, line 566
   writes `\mathrm{Wr}(\mathbf{m}_{\mathfrak{t}}(x)) = \widetilde{\Delta}\mathfrak{t}`
   `x^{\Sigma\mathfrak{t}}`. Each row `D^\ell (x^{\mathfrak{t}(k)})` reduces the degree by `\ell`, so

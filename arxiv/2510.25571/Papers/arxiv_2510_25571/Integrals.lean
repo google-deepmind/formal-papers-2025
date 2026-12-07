@@ -19,37 +19,38 @@ import TauCeti.Analysis.Matrix.Resolvent.Basic
 /-!
 # One-Dimensional Integral Bounds and Horizontal/Connecting Segment Estimates (`arXiv:2510.25571v1`)
 
-This module formalizes the core one-dimensional real integral lemmas (`ingegralcomputation1` and
-`ingegralcomputation2`) from Section 6 (`details`), their specializations to vertical resolvent
+This module formalizes the core one-dimensional real integral lemmas (Lemma 6.1 and
+Lemma 6.2) from Section 6, their specializations to vertical resolvent
 products, the mixed-scale logarithmic integral bound required for the repaired `M₃` estimate, and
-the horizontal segment estimates (`lemma: N2,4` and `FLbound`).
+the horizontal segment estimates (Lemmas 4.5 and 4.6).
 
 ## Main declarations
 
-- `integral_inv_sq_add_sq_le_pi_div`: Lemma `\label{ingegralcomputation1}`
+- `integral_inv_sq_add_sq_le_pi_div`: Lemma 6.1
   (`∫_{-T}^T (t^2 + a^2)⁻¹ dt ≤ π / a` for `0 < a` and `0 ≤ T`, generalizing `a ≤ T`).
-- `integral_inv_sqrt_prod_three_le`: Lemma `\label{ingegralcomputation2}`
+- `integral_inv_sqrt_prod_three_le`: Lemma 6.2
   (`∫_{-T}^T ((t^2 + a^2)(t^2 + b^2)(t^2 + c^2))^{-1/2} dt ≤`
   `π / (max a (max b c) * min a (min b c))` for `0 < a, b, c` and `0 ≤ T`, generalizing
   `a, b, c ≤ T`).
 - `integral_inv_sqrt_prod_three_le_log`: sharp mixed-scale integral bound
   `∫_{-T}^T ((t^2 + a^2)(t^2 + b^2)(t^2 + c^2))^{-1/2} dt ≤ (4 / (a * c)) * (1 + Real.log (T / b))`
-  when `0 < b ≤ T` and `0 < a, c`, underlying the repaired `lemma: M3` bound.
-- `horizResolventN_le_inv_sq`: Lemma `\label{lemma: N2,4}` (`N₂, N₄ ≤ 1 / T^2` when
+  when `0 < b ≤ T` and `0 < a, c`, underlying the repaired Lemma 5.4 bound.
+- `horizResolventN_le_inv_sq`: Lemma 4.5 (`N₂, N₄ ≤ 1 / T^2` when
   `|a₁ - a₀| ≤ T`).
-- `segmentFL_le`: Lemma `\label{FLbound}` (`F₁^{[L]} ≤ (2π)⁻¹ * |a₀ - b₀| * ‖E‖ / T^3`).
+- `segmentFL_le`: Lemma 4.6 (`F₁^{[L]} ≤ (2π)⁻¹ * |a₀ - b₀| * ‖E‖ / T^3`).
+- `isHermitian_toComplex`: Hermitian preservation under `Matrix.toComplex`.
 
 ## Source correspondence
 
 - `inverse-arxiv.tex`:
-  - `\label{ingegralcomputation1}` (lines 1030–1043): `integral_inv_sq_add_sq_le_pi_div`.
-  - `\label{ingegralcomputation2}` (lines 1045–1058): `integral_inv_sqrt_prod_three_le`.
-  - `\label{lemma: N2,4}` (lines 953–955, 1164–1180): `horizResolventN_le_inv_sq`.
-  - `\label{FLbound}` (lines 966–968, 1181–1194): `segmentFL_le`.
+  - Lemma 6.1 (lines 1030–1043): `integral_inv_sq_add_sq_le_pi_div`.
+  - Lemma 6.2 (lines 1045–1058): `integral_inv_sqrt_prod_three_le`.
+  - Lemma 4.5 (lines 953–955, 1164–1180): `horizResolventN_le_inv_sq`.
+  - Lemma 4.6 (lines 966–968, 1181–1194): `segmentFL_le`.
 
 ## Formalization notes
 
-None in the statements formalized in this module (`ingegralcomputation1` and `ingegralcomputation2`
+None in the statements formalized in this module (Lemmas 6.1 and 6.2
 hold unconditionally for all `T ≥ 0`, not only `a, b, c ≤ T`).
 -/
 
@@ -60,7 +61,7 @@ open scoped ComplexOrder InnerProductSpace Matrix Matrix.Norms.L2Operator Real
 
 namespace Papers.arxiv_2510_25571
 
-/-! ### 1. Fundamental 1D Real Integral Bounds (`ingegralcomputation1`, `ingegralcomputation2`) -/
+/-! ### 1. Fundamental 1D Real Integral Bounds (Lemmas 6.1 and 6.2) -/
 
 section RealIntegrals
 
@@ -85,7 +86,7 @@ theorem integral_inv_sq_add_sq_eq {a : ℝ} (ha : 0 < a) (T : ℝ) :
   rw [integral_eq_sub_of_hasDerivAt hderiv hint, neg_div, Real.arctan_neg]
   ring
 
-/-- **Lemma `\label{ingegralcomputation1}`** (`inverse-arxiv.tex`, lines 1030–1035, generalized to
+/-- **Lemma 6.1** (`inverse-arxiv.tex`, lines 1030–1035, generalized to
 any `0 ≤ T` without requiring `a ≤ T`): for `0 < a` and `0 ≤ T`,
 `∫_{-T}^T (t ^ 2 + a ^ 2)⁻¹ dt ≤ π / a`. -/
 theorem integral_inv_sq_add_sq_le_pi_div {a T : ℝ} (ha : 0 < a) (_hT : 0 ≤ T) :
@@ -149,7 +150,7 @@ private lemma integral_inv_sqrt_prod_three_le_sorted {u v w T : ℝ}
         mul_le_mul_of_nonneg_left (integral_inv_sq_add_sq_le_pi_div hu hT) (by positivity)
     _ = π / (w * u) := by ring
 
-/-- **Lemma `\label{ingegralcomputation2}`** (`inverse-arxiv.tex`, lines 1045–1050, generalized to
+/-- **Lemma 6.2** (`inverse-arxiv.tex`, lines 1045–1050, generalized to
 all `0 ≤ T`): for `0 < a, b, c` and `0 ≤ T`,
 `∫_{-T}^T ((t^2 + a^2)(t^2 + b^2)(t^2 + c^2))^{-1/2} dt ≤`
 `π / (max a (max b c) * min a (min b c))`. -/
@@ -220,7 +221,7 @@ theorem integral_inv_hypot_mul_sq_le {x lam T : ℝ}
     · rw [max_eq_left hdx, min_eq_right hdx]
   rwa [hprod] at h
 
-/-- **Mixed-scale logarithmic integral bound** (used in the repaired `lemma: M3` bound):
+/-- **Mixed-scale logarithmic integral bound** (used in the repaired Lemma 5.4 bound):
 for `0 < a`, `0 < c`, and `0 < b ≤ T`,
 `∫_{-T}^T ((t^2 + a^2)(t^2 + b^2)(t^2 + c^2))^{-1/2} dt ≤`
 `(4 / (a * c)) * (1 + Real.log (T / b))`. -/
@@ -439,7 +440,7 @@ theorem horizResolventN_le_abs_sub_div_cube {A : Matrix ι ι ℝ} (hA : A.IsHer
     _ = (b - a) * (|y| ^ 3)⁻¹ := by simp
     _ = |x₁ - x₀| / |y| ^ 3 := by rw [hdiff, div_eq_mul_inv]
 
-/-- **Lemma `\label{lemma: N2,4}`** (`inverse-arxiv.tex`, lines 953–955 & 1164–1180):
+/-- **Lemma 4.5** (`inverse-arxiv.tex`, lines 953–955 & 1164–1180):
 if `0 < T` and `|a₁ - a₀| ≤ T`, then both `N₂ = horizResolventN A a₀ a₁ T` and
 `N₄ = horizResolventN A a₀ a₁ (-T)` are bounded above by `1 / T ^ 2`. -/
 theorem horizResolventN_le_inv_sq {A : Matrix ι ι ℝ} (hA : A.IsHermitian)
@@ -490,7 +491,7 @@ theorem horizArcIntegral_firstOrder_le {A : Matrix ι ι ℝ} (hA : A.IsHermitia
           ‖complexResolvent A ((x : ℂ) + (y : ℂ) * Complex.I)‖ ^ 2 :=
         integral_const_mul _ _
 
-/-- **Lemma `\label{FLbound}`** (`inverse-arxiv.tex`, lines 966–968 & 1181–1194):
+/-- **Lemma 4.6** (`inverse-arxiv.tex`, lines 966–968 & 1181–1194):
 for real symmetric `A`, perturbation `E`, and `0 < T`,
 `segmentFL A E b₀ a₀ T ≤ (2 * π)⁻¹ * (|a₀ - b₀| * ‖E‖ / T ^ 3)`. -/
 theorem segmentFL_le {A : Matrix ι ι ℝ} (hA : A.IsHermitian) (E : Matrix ι ι ℝ)

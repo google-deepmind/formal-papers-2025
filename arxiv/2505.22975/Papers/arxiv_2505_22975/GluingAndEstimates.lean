@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paweł Goldstein, Piotr Hajłasz,
    "$C^2$-Lusin approximation of convex functions: one variable case",
-   arXiv:2505.22975 (v3), https://arxiv.org/abs/2505.22975v3. Original paper copyright (c) 2025 the
+   arXiv:2505.22975 (v2), https://arxiv.org/abs/2505.22975v2. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -35,7 +35,7 @@ import Mathlib.Tactic.Ring
 # Flat-Bridge $C^{1,1} \setminus C^2$ Counterexample, $C^2$ Gluing, and Oscillation Estimate
 
 This module formalizes three foundational results from Paweł Goldstein and Piotr Hajłasz,
-*$C^2$-Lusin approximation of convex functions: one variable case* (`arXiv:2505.22975v3`):
+*$C^2$-Lusin approximation of convex functions: one variable case* (`arXiv:2505.22975v2`):
 
 1. **Section 1 $C^{1,1} \setminus C^2$ flat-bridge counterexample (`counterexampleFun`)**:
    the piecewise quadratic function `x ↦ x^2` on `(-∞, 0]`, `0` on `[0, 1]`, and `(x - 1)^2`
@@ -73,7 +73,7 @@ This module formalizes three foundational results from Paweł Goldstein and Piot
 
 ## Source correspondence
 
-Corresponds to `GHN_v3_May_2025.tex` (`arXiv:2505.22975v3`):
+Corresponds to `GHN_v3_May_2025.tex` (`arXiv:2505.22975v2`):
 * Section 1 flat-bridge counterexample (lines 287–298): `counterexampleFun` and associated theorems.
 * Section 2.2, Lemma `\label{T11}` (lines 742–760): `lemmaT11`.
 * Section 2.2, Lemma `\label{T10}` (lines 814–835): `lemmaT10_pointwise`, `lemmaT10`.

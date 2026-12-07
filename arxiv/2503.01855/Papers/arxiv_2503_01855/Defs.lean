@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gregory Wheeler, "Function-coherent
-   gambles", arXiv:2503.01855 (v1), https://arxiv.org/abs/2503.01855. Original paper copyright
+   gambles", arXiv:2503.01855 (v2), https://arxiv.org/abs/2503.01855. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 # Foundations and Axioms of Function-Coherent Gambles
 
 This module formalizes Sections 2 and 3 of Gregory Wheeler, *"Function-coherent gambles"*
-(`arXiv:2503.01855v1`), covering standard desirable gambles coherence (A1–A4), conic hulls,
+(`arXiv:2503.01855v2`), covering standard desirable gambles coherence (A1–A4), conic hulls,
 baseline discounted utility, the function-coherence axioms (F1–F3) and admissibility conditions
 (F3a)–(F3b), and the four structural propositions on non-triviality, upward closure, transform
 convexity, and transform invariance.
@@ -54,7 +54,7 @@ convexity, and transform invariance.
 
 ## Source correspondence
 
-Corresponds to `wheeler28.tex` (`arXiv:2503.01855v1`), Sections 2–3:
+Corresponds to `wheeler28.tex` (`arXiv:2503.01855v2`), Sections 2–3:
 
 - Axioms A1–A4 (`wheeler28.tex:87-92`): `IsDesirableCoherent`.
 - Eq. (1) (`wheeler28.tex:97-100`): `conicHull`, `IsDesirableCoherent.toConvexCone`.

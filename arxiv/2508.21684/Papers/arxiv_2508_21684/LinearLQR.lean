@@ -45,7 +45,7 @@ Robust Control of Nonlinear Systems: An Application to Partial Differential Equa
 
 Corresponds to `main.tex` (`arXiv:2508.21684v1`, Section II-A,
 lines 180–213):
-- `\label{eq:LQR}` (`main.tex:186-205`): `hasDerivAt_dre_quadForm`,
+- Eq. (3) (`main.tex:186-205`): `hasDerivAt_dre_quadForm`,
   `dre_finiteHorizon_identity`, `dre_finiteHorizon_completion_of_squares`.
 - CARE closed-loop stability and Lyapunov dissipation (`main.tex:205-213`):
   `care_closedLoop_quadForm_eq`, `care_closedLoop_quadForm_nonpos`,
@@ -56,7 +56,7 @@ lines 180–213):
 
 See `Papers/arxiv_2508_21684/README.md` (`## Formalization Notes`, Notes 4 and 5) and
 `Papers/arxiv_2508_21684/Counterexamples.lean` regarding the factor-of-2 terminal condition
-`P T = 2 • G` in `\label{eq:LQR}` (captured in full generality by `dre_finiteHorizon_identity`)
+`P T = 2 • G` in Eq. (3) (captured in full generality by `dre_finiteHorizon_identity`)
 and the sign in the undisturbed quadratic Lyapunov derivative (`main.tex:213`).
 -/
 
@@ -76,7 +76,7 @@ variable {n m n₁ : Type*}
 /-- Along a trajectory `x'(t) = A x(t) + B u(t)` and symmetric differential Riccati solution
 `-P'(t) = careResidual A B R⁻¹ Q (P t)`, the time derivative of `(1/2) x(t)ᵀ P(t) x(t)` equals
 `(1/2) (u(t) + K(t) x(t))ᵀ R (u(t) + K(t) x(t)) - (1/2) (x(t)ᵀ Q x(t) + u(t)ᵀ R u(t))`
-(`\label{eq:LQR}`, `main.tex:187-205`). -/
+(Eq. (3), `main.tex:187-205`). -/
 theorem hasDerivAt_dre_quadForm [Fintype n] [Fintype m] [DecidableEq m]
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (Q : Matrix n n ℝ)
     {R : Matrix m m ℝ} (hR : R.PosDef)
@@ -101,7 +101,7 @@ theorem hasDerivAt_dre_quadForm [Fintype n] [Fintype m] [DecidableEq m]
   linarith
 
 /-- General finite-horizon `[0, T]` LQR completion-of-squares identity for an arbitrary terminal
-matrix `P_T` (`\label{eq:LQR}`, `main.tex:187, 203`):
+matrix `P_T` (Eq. (3), `main.tex:187, 203`):
 `lqrFiniteHorizonCost C R G T x u` equals
 `(1/2) x(0)ᵀ P(0) x(0) + x(T)ᵀ (G - (1/2) P(T)) x(T) + (1/2) ∫₀ᵀ ‖u(t) + K(t) x(t)‖_R² dt`. -/
 theorem dre_finiteHorizon_identity [Fintype n] [Fintype m] [Fintype n₁]
@@ -206,7 +206,7 @@ section CAREAndStability
 variable {n m n₁ : Type*}
 
 /-- Exact quadratic dissipation identity along the CARE closed-loop matrix
-`A - B * R⁻¹ * Bᵀ * P` (`\label{eq:LQR}`, `main.tex:193-213`):
+`A - B * R⁻¹ * Bᵀ * P` (Eq. (3), `main.tex:193-213`):
 `(P *ᵥ x) ⬝ᵥ (careClosedLoop A B R P *ᵥ x)` equals
 `-(1 / 2) * (‖C *ᵥ x‖² + (Bᵀ *ᵥ (P *ᵥ x)) ⬝ᵥ (R⁻¹ *ᵥ (Bᵀ *ᵥ (P *ᵥ x))))`. -/
 theorem care_closedLoop_quadForm_eq [Fintype n] [Fintype m] [Fintype n₁] [DecidableEq m]

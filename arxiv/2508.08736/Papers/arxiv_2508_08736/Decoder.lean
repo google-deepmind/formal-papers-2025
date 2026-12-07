@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hoang Ly, Emina Soljanin, "Optimum 1-Step
-   Majority-Logic Decoding of Binary Reed-Muller Codes", arXiv:2508.08736 (v1),
+   Majority-Logic Decoding of Binary Reed-Muller Codes", arXiv:2508.08736 (v3),
    https://arxiv.org/abs/2508.08736. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section 5 (Box 1, Theorem 7, Theorem 9, and Corollary 1) of Hoang Ly and
 Emina Soljanin, *"Optimum 1-Step Majority-Logic Decoding of Binary Reed–Muller Codes"*
-(`arXiv:2508.08736v1`).
+(`arXiv:2508.08736v3`).
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ Emina Soljanin, *"Optimum 1-Step Majority-Logic Decoding of Binary Reed–Muller
 
 ## Source correspondence
 
-- `RM_Decoding_arxiv.tex` (`arXiv:2508.08736v1`, Section 5):
+- `RM_Decoding_arxiv.tex` (`arXiv:2508.08736v3`, Section 5):
   - Box 1: `boxRecoveryFamily`, `card_boxRecoveryFamily`, `boxRecoveryFamily_injective`,
     `isMinimalRecoverySet_boxRecoveryFamily`, `boxRecoveryFamily_vote_hit_count`.
   - Theorem 7: `rmOneStepErrorMLD`, `card_rmPetalSubspaces_mul_sub_eq`, `optimal_error_decoder`,

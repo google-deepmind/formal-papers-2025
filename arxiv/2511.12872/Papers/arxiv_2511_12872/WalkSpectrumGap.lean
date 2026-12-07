@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Taisuke Hosaka, Etsuo Segawa, "Pulsation of
    quantum walk between two arbitrary graphs with weakly connected bridge", arXiv:2511.12872
-   (v1), https://arxiv.org/abs/2511.12872. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2511.12872. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ import Mathlib.Algebra.Order.Chebyshev
 Formalizes the spectral gap analysis for `W_sym(ε) = M_ε^{1/2} W(ε) M_ε^{-1/2}` on
 `bridgeGraph H₁ H₂ ξ₁ ξ₂` and proves Lemma `\ref{lem: eigenpair of W}` together with the uniform
 spectral gap of `W_sym(ε)` used in Theorem `\ref{thm: prob}` of
-`main.tex` (`arXiv:2511.12872v1`).
+`main.tex` (`arXiv:2511.12872v2`).
 
 ## Main declarations
 

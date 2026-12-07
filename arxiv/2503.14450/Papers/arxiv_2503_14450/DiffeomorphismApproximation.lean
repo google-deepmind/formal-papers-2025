@@ -32,7 +32,7 @@ diffeomorphism $P \in \mathrm{Diff}^0(\mathbb{T})$ lies in the $C^1([0, 2\pi])$-
 finite compositions of autonomous flows of $\{g_0, g_1, g_2\} =
 \{\partial_x, \sin(x)\partial_x, \sin(2x)\partial_x\}$ — and deduces strong $L^2(\mathbb{T},
 \mathbb{C})$ half-density approximation — for Eugenio Pozzoli and Alessandro Scagliotti,
-*Approximation of diffeomorphisms for quantum state transfers* (`arXiv:2503.14450`).
+*Approximation of diffeomorphisms for quantum state transfers* (`arXiv:2503.14450v3`).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ finite compositions of autonomous flows of $\{g_0, g_1, g_2\} =
 
 ## Source correspondence
 
-* `main.tex`, Section 2 (`\label{sec:diffeo_ctrl}`, lines 243–274).
+* `main.tex`, Section 2 (lines 269–294).
 -/
 
 public section

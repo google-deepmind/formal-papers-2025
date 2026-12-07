@@ -126,20 +126,22 @@ private lemma polarWave_solvesNLSE2DOn_of_system {f g : ℝ → ℝ}
     (hφ_y : ∀ x y t, (x, y, t) ∈ Ω → ContDiffOn ℝ 2 (fun y' ↦ φ x y' t) {y' | (x, y', t) ∈ Ω})
     (hsys : SolvesCartesianPolarSystemOn f g Ω r φ) :
     SolvesNLSE2DOn f g Ω (polarWave r φ) := by
-  rw [solvesNLSE2DOn_iff]; rw [solvesCartesianPolarSystemOn_iff] at hsys; dsimp only at hsys
+  rw [solvesNLSE2DOn_iff]; rw [solvesCartesianPolarSystemOn_iff] at hsys; dsimp only at hsys ⊢
   intro x y t hmem
   let h : ℝ → ℝ → ℝ → ℝ := fun x' y' t' ↦ r x' y' t' * f (r x' y' t')
   let E : ℂ := Complex.exp ((φ x y t : ℂ) * Complex.I)
+  have h3 : ∀ x y t, (x, y, t) ∈ Ω →
+      HasDerivAt (fun t' ↦ polarWave r φ x y t') ((Complex.ofReal (deriv (r x y) t) +
+        Complex.I * (r x y t : ℂ) * Complex.ofReal (deriv (φ x y) t)) *
+        Complex.exp ((φ x y t : ℂ) * Complex.I)) t := fun x y t hm ↦ by
+    convert (hr_t x y t hm).hasDerivAt.ofReal_comp.fun_mul
+      ((hφ_t x y t hm).hasDerivAt.ofReal_comp.mul_const Complex.I).cexp using 1
+    · ext t'; simp [polarWave_apply]
+    · ring
   have hpdt_w : pdt (polarWave r φ) x y t = (Complex.ofReal (pdt r x y t) +
       Complex.I * (r x y t : ℂ) * Complex.ofReal (pdt φ x y t)) * E := by
     rw [pdt_apply, pdt_apply, pdt_apply]
-    have h3 : HasDerivAt (fun t' ↦ polarWave r φ x y t') ((Complex.ofReal (deriv (r x y) t) +
-        Complex.I * (r x y t : ℂ) * Complex.ofReal (deriv (φ x y) t)) * E) t := by
-      convert (hr_t x y t hmem).hasDerivAt.ofReal_comp.fun_mul
-        ((hφ_t x y t hmem).hasDerivAt.ofReal_comp.mul_const Complex.I).cexp using 1
-      · ext t'; simp [polarWave_apply]
-      · dsimp [E]; ring
-    exact h3.deriv
+    exact (h3 x y t hmem).deriv
   have hUx : IsOpen {x' | (x', y, t) ∈ Ω} :=
     hΩ.preimage (continuous_id.prodMk (continuous_const.prodMk continuous_const))
   have hUy : IsOpen {y' | (x, y', t) ∈ Ω} :=
@@ -148,6 +150,30 @@ private lemma polarWave_solvesNLSE2DOn_of_system {f g : ℝ → ℝ}
   have hy_h := contDiffOn_open_hasDerivAt_second hUy (hh_y x y t hmem) hmem
   have hx_φ := contDiffOn_open_hasDerivAt_second hUx (hφ_x x y t hmem) hmem
   have hy_φ := contDiffOn_open_hasDerivAt_second hUy (hφ_y x y t hmem) hmem
+  have hx_cd : ContDiffAt ℝ 2 (fun x' ↦ (f ‖polarWave r φ x' y t‖ : ℂ) * polarWave r φ x' y t)
+      x := by
+    have hcd1 : ContDiffAt ℝ 2 (fun x' ↦
+        ((r x' y t * f (r x' y t) : ℝ) : ℂ) * Complex.exp ((φ x' y t : ℂ) * Complex.I)) x := by
+      have hh_at := (hh_x x y t hmem x hmem).contDiffAt (hUx.mem_nhds hmem)
+      have hφ_at := (hφ_x x y t hmem x hmem).contDiffAt (hUx.mem_nhds hmem)
+      exact (Complex.ofRealCLM.contDiff.contDiffAt.comp x hh_at).mul
+        ((Complex.ofRealCLM.contDiff.contDiffAt.comp x hφ_at).mul contDiffAt_const).cexp
+    refine hcd1.congr_of_eventuallyEq (Filter.eventually_of_mem (hUx.mem_nhds hmem) fun x' hx' ↦ ?_)
+    dsimp only
+    rw [norm_polarWave_of_nonneg (φ := φ) (hr_nonneg x' y t hx'), polarWave_apply]
+    push_cast; ring
+  have hy_cd : ContDiffAt ℝ 2 (fun y' ↦ (f ‖polarWave r φ x y' t‖ : ℂ) * polarWave r φ x y' t)
+      y := by
+    have hcd1 : ContDiffAt ℝ 2 (fun y' ↦
+        ((r x y' t * f (r x y' t) : ℝ) : ℂ) * Complex.exp ((φ x y' t : ℂ) * Complex.I)) y := by
+      have hh_at := (hh_y x y t hmem y hmem).contDiffAt (hUy.mem_nhds hmem)
+      have hφ_at := (hφ_y x y t hmem y hmem).contDiffAt (hUy.mem_nhds hmem)
+      exact (Complex.ofRealCLM.contDiff.contDiffAt.comp y hh_at).mul
+        ((Complex.ofRealCLM.contDiff.contDiffAt.comp y hφ_at).mul contDiffAt_const).cexp
+    refine hcd1.congr_of_eventuallyEq (Filter.eventually_of_mem (hUy.mem_nhds hmem) fun y' hy' ↦ ?_)
+    dsimp only
+    rw [norm_polarWave_of_nonneg (φ := φ) (hr_nonneg x y' t hy'), polarWave_apply]
+    push_cast; ring
   have hxx := second_deriv_of_hasDerivAt
     (F := fun x' ↦ (f ‖polarWave r φ x' y t‖ : ℂ) * polarWave r φ x' y t) hUx hmem
     (fun x' hx' ↦ by rw [norm_polarWave_of_nonneg (φ := φ) (hr_nonneg x' y t hx'),
@@ -167,7 +193,8 @@ private lemma polarWave_solvesNLSE2DOn_of_system {f g : ℝ → ℝ}
       show (fun y' ↦ pdy (fun x' y'' t' ↦ (f ‖polarWave r φ x' y'' t'‖ : ℂ) *
         polarWave r φ x' y'' t') x y' t) = _ from funext fun y' ↦ pdy_apply _ x y' t, hxx, hyy]
     simp only [h, E, laplacian2D_apply, pdx_apply, pdy_apply]; push_cast; ring
-  obtain ⟨heq1, heq2⟩ := hsys x y t hmem
+  obtain ⟨_, _, _, _, _, _, heq1, heq2⟩ := hsys x y t hmem
+  refine ⟨(h3 x y t hmem).differentiableAt, hx_cd, hy_cd, ?_⟩
   rw [hpdt_w, hlap, norm_polarWave_of_nonneg (φ := φ) (hr_nonneg x y t hmem), polarWave_apply]
   suffices (((-r x y t * pdt φ x y t + laplacian2D h x y t -
         h x y t * (pdx φ x y t ^ 2 + pdy φ x y t ^ 2) + r x y t * g (r x y t) : ℝ) : ℂ) +
@@ -177,8 +204,8 @@ private lemma polarWave_solvesNLSE2DOn_of_system {f g : ℝ → ℝ}
     linear_combination (r x y t : ℂ) * Complex.ofReal (pdt φ x y t) * E * Complex.I_sq
   rw [heq1, heq2]; simp
 
-private lemma oneVar_polarSystemOn_iff (f g : ℝ → ℝ) (I : Set ℝ)
-    (r₀ : ℝ → ℝ) (A B C : ℝ) :
+private lemma oneVar_polarSystemOn_iff (f g : ℝ → ℝ) {I : Set ℝ} (hI : IsOpen I)
+    (r₀ : ℝ → ℝ) (A B C : ℝ) (hh_smooth : ContDiffOn ℝ 2 (fun x ↦ r₀ x * f (r₀ x)) I) :
     SolvesCartesianPolarSystemOn f g {p : ℝ × ℝ × ℝ | p.1 ∈ I}
         (fun x _ _ ↦ r₀ x) (fun _ y t ↦ A * t + B * y + C) ↔
       ∀ x ∈ I, deriv (deriv (fun x' ↦ r₀ x' * f (r₀ x'))) x -
@@ -196,8 +223,15 @@ private lemma oneVar_polarSystemOn_iff (f g : ℝ → ℝ) (I : Set ℝ)
     simp_rw [pdx_only_y_t, hpdy_φ, deriv_const', add_zero]
   simp_rw [hpdt_φ, hpdy_φ, hlap_φ, pdx_only_y_t, laplacian2D_only_x, pdx_only_x, pdy_only_x_t,
     pdt_only_x_y]
-  exact ⟨fun H x hx ↦ by linarith [(H x 0 0 hx).1],
-    fun H x _ _ hx ↦ ⟨by linarith [H x hx], by ring⟩⟩
+  constructor
+  · intro H x hx
+    linarith [(H x 0 0 hx).2.2.2.2.2.2.1]
+  · intro H x y t hx
+    refine ⟨differentiableAt_const _,
+      ((differentiableAt_id.const_mul A).add_const (B * y)).add_const C,
+      (hh_smooth x hx).contDiffAt (hI.mem_nhds hx), contDiffAt_const, contDiffAt_const,
+      ((contDiffAt_const.add (contDiffAt_const.mul contDiffAt_id)).add contDiffAt_const),
+      by linarith [H x hx], by ring⟩
 
 private lemma oneVar_nlseOn_of_ode {f g : ℝ → ℝ} {I : Set ℝ} {r₀ : ℝ → ℝ} {A B C : ℝ}
     (hI : IsOpen I) (hr_nonneg : ∀ x ∈ I, 0 ≤ r₀ x)
@@ -213,7 +247,7 @@ private lemma oneVar_nlseOn_of_ode {f g : ℝ → ℝ} {I : Set ℝ} {r₀ : ℝ
     (fun _ _ _ _ ↦ contDiffOn_const)
     (fun _ _ _ _ ↦ (contDiffOn_const.add (contDiffOn_const.mul contDiffOn_id)).add
       contDiffOn_const)
-    ((oneVar_polarSystemOn_iff f g I r₀ A B C).mpr hode)
+    ((oneVar_polarSystemOn_iff f g hI r₀ A B C hh_smooth).mpr hode)
 
 private lemma second_deriv_eqOn_of_eqOn {I : Set ℝ} {h₁ h₂ : ℝ → ℝ} {x : ℝ}
     (hI : IsOpen I) (heq : ∀ x' ∈ I, h₁ x' = h₂ x') (hx : x ∈ I) :
@@ -447,11 +481,12 @@ theorem semiInverse_solvesODEOn {f g r₀ h : ℝ → ℝ} {I : Set ℝ} {A B : 
 
 /-- Equations `(eq90)–(eq91)`: semi-inverse solution of `SolvesCartesianPolarSystemOn`. -/
 theorem semiInverse_solvesCartesianPolarSystemOn {f g r₀ h : ℝ → ℝ} {I : Set ℝ} (A B C : ℝ)
-    (hI : IsOpen I) (hr_ne : ∀ x ∈ I, r₀ x ≠ 0) (hh_eq : ∀ x ∈ I, r₀ x * f (r₀ x) = h x)
+    (hI : IsOpen I) (hr_ne : ∀ x ∈ I, r₀ x ≠ 0) (hh_smooth : ContDiffOn ℝ 2 h I)
+    (hh_eq : ∀ x ∈ I, r₀ x * f (r₀ x) = h x)
     (hg_eq : ∀ x ∈ I, g (r₀ x) = A + (r₀ x)⁻¹ * (B ^ 2 * h x - deriv (deriv h) x)) :
     SolvesCartesianPolarSystemOn f g {p : ℝ × ℝ × ℝ | p.1 ∈ I}
       (fun x _ _ ↦ r₀ x) (fun _ y t ↦ A * t + B * y + C) :=
-  (oneVar_polarSystemOn_iff f g I r₀ A B C).mpr
+  (oneVar_polarSystemOn_iff f g hI r₀ A B C (hh_smooth.congr hh_eq)).mpr
     (semiInverse_solvesODEOn hI hr_ne hh_eq hg_eq)
 
 /-- Equations `(eq90)–(eq91)`: semi-inverse complex solution of `SolvesNLSE2DOn`. -/
@@ -752,7 +787,7 @@ theorem example1_powerLaw_solvesNLSE2D {a b c k q B C β σ : ℝ}
         field_simp [hβ.ne', cosh_affine_ne_zero k q x]
   have hsol := example1_solvesNLSE2D (f := fun r ↦ β * r ^ σ) (r₀ := r₀) (a := a) (C := C)
     hc hk.ne' hb hB (fun x ↦ (hr_pos x).le) hr_eq
-  rw [solvesNLSE2D_iff] at hsol ⊢
+  rw [solvesNLSE2D_iff] at hsol ⊢; dsimp only at hsol ⊢
   intro x y t
   have hspec := hsol x y t
   have hnorm : ‖polarWave (fun x' _ _ ↦ r₀ x') (fun _ y' t' ↦ a * t' + B * y' + C) x y t‖ =

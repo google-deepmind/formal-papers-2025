@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaia Marangon, Antonio Ponno, Lorenzo
    Zanelli, "From Klein-Gordon-Wave to Schrödinger-Wave: a Normal Form Approach",
-   arXiv:2504.20576 (v1), https://arxiv.org/abs/2504.20576, DOI:
+   arXiv:2504.20576 (v2), https://arxiv.org/abs/2504.20576, DOI:
    https://doi.org/10.1088/1751-8121/ae31c4. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import TauCeti.Analysis.Distribution.SchwartzSpace.Deriv
 This module establishes the Schwartz-space field carriers, pointwise differential algebra,
 orthonormal-basis-invariant Euclidean gradient dot products, and Green's identity under standard
 Lean axioms for the Hamiltonian normal-form analysis of the Klein--Gordon--Wave system
-(`arXiv:2504.20576v1`, Marangon, Ponno, and Zanelli).
+(`arXiv:2504.20576v2`, Marangon, Ponno, and Zanelli).
 
 ## Main declarations
 
@@ -34,7 +34,7 @@ Lean axioms for the Hamiltonian normal-form analysis of the Klein--Gordon--Wave 
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2504.20576v1`):
+Corresponds to `main.tex` (`arXiv:2504.20576v2`):
 - Section 2 (`\label{sec:model}`, `\eqref{eq:Heps}`, `\eqref{eq:HpertuIniziale}`): real and
   complex Birkhoff field phase spaces, gradient inner products, and integration by parts on
   rapidly decaying smooth fields.

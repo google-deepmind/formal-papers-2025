@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingyao Cui, Qunsong Zeng, Zhanwei Wang,
    Kaibin Huang, "Realizing Quantum Wireless Sensing Without Extra Reference Sources:
-   Architecture, Algorithm, and Sensitivity Maximization", arXiv:2504.21234 (v1),
+   Architecture, Algorithm, and Sensitivity Maximization", arXiv:2504.21234 (v2),
    https://arxiv.org/abs/2504.21234. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -19,14 +19,14 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
 # Self-Heterodyne Quantum Wireless Sensing: Physical Model and Signal Equations
 
-This file formalizes Sections II and III of Cui, Zeng, Wang, and Huang (`arXiv:2504.21234v1`),
+This file formalizes Sections II and III of Cui, Zeng, Wang, and Huang (`arXiv:2504.21234v2`),
 covering the four-level Rydberg atomic receiver (RARE) Lindblad master equation, steady-state
 density matrix solution (under the lossless-Rydberg regime $\gamma_3 = \gamma_4 = 0$), optical
 readout voltage $\Pi(\Omega, \Delta)$ and intrinsic gain derivative
 $\Upsilon(\Omega, \Delta) = \partial_\Omega \Pi(\Omega, \Delta)$, the linear-frequency-modulated
 (LFM) self-heterodyne architecture, the atomic autocorrelator phase relation, noise spectral
 densities (ETN and ITN), normalized signal gain $\varrho(t)$, SNR decompositions, and
-explicit counterexamples documenting verified typographical discrepancies in `arXiv:2504.21234v1`.
+explicit counterexamples documenting verified typographical discrepancies in `arXiv:2504.21234v2`.
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ explicit counterexamples documenting verified typographical discrepancies in `ar
 - `etnSpectralDensity`, `itnSpectralDensity`, `totalNoiseSpectralDensity`, `normalizedGain`:
   ETN/ITN spectral densities, $\varrho(t)$, and SNR harmonic-sum law `snr_eq_harmonic_sum`.
 - `erratum_rho12_discrepancy`, `erratum_selfHetPhaseOffset_discrepancy`,
-  `erratum_itnSNR_loadImpedance_discrepancy`: counterexamples to typos in `arXiv:2504.21234v1`.
+  `erratum_itnSNR_loadImpedance_discrepancy`: counterexamples to typos in `arXiv:2504.21234v2`.
 
 ## Source correspondence
 

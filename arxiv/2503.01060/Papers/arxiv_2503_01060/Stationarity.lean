@@ -333,8 +333,9 @@ theorem mem_crit_augLag_iff_isKKTWith (ρ : ℝ)
   · rintro ⟨hgx, hgy, hres⟩; have hres' : P.residual xStar yStar = 0 := hres.symm
     rw [gradXPsiRho_def, hres', smul_zero, add_zero, zero_sub, neg_add, ← sub_eq_add_neg] at hgx
     rw [gradYPsiRho_def, hres', smul_zero, add_zero, zero_sub, neg_add, ← sub_eq_add_neg] at hgy
-    exact ⟨hx, hy, hgx, hgy, hres'⟩
-  · rintro ⟨_, _, hgx, hgy, hres⟩; refine ⟨?_, ?_, hres.symm⟩
+    exact ⟨hx, hy, hf.differentiableAt one_ne_zero, hh.differentiableAt one_ne_zero,
+      hF.differentiableAt one_ne_zero, hgx, hgy, hres'⟩
+  · rintro ⟨_, _, _, _, _, hgx, hgy, hres⟩; refine ⟨?_, ?_, hres.symm⟩
     · rwa [gradXPsiRho_def, hres, smul_zero, add_zero, zero_sub, neg_add, ← sub_eq_add_neg]
     · rwa [gradYPsiRho_def, hres, smul_zero, add_zero, zero_sub, neg_add, ← sub_eq_add_neg]
 

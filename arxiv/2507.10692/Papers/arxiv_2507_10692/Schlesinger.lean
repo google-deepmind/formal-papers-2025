@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anwar Al Ghabra, Benjamin Piché, Vasilisa
    Shramchenko, "Triangular isomonodromic solutions to a Fuchsian system from superelliptic
-   curves", arXiv:2507.10692 (v1), https://arxiv.org/abs/2507.10692. Original paper copyright
+   curves", arXiv:2507.10692 (v3), https://arxiv.org/abs/2507.10692. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,13 +31,13 @@ import TauCeti.Geometry.Manifold.Complex.Chart
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
-# Fuchsian Systems, Schlesinger Equations, and Superelliptic Solutions (`arXiv:2507.10692v1`)
+# Fuchsian Systems, Schlesinger Equations, and Superelliptic Solutions (`arXiv:2507.10692v3`)
 
 Formalization of the matrix Fuchsian system, the Schlesinger equations, meromorphic differentials
 `Ω_i^{(j)}(a)` on compact superelliptic Riemann surfaces, canonical holomorphic deformation of
 affine `1`-cycles, and upper-triangular Schlesinger solutions from Anwar Al Ghabra, Benjamin
 Piché, and Vasilisa Shramchenko, *Triangular isomonodromic solutions to a Fuchsian system from
-superelliptic curves*, `arXiv:2507.10692v1`.
+superelliptic curves*, `arXiv:2507.10692v3`.
 
 ## Source correspondence
 

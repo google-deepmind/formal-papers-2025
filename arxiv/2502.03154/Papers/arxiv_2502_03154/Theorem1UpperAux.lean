@@ -12,12 +12,12 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Papers.arxiv_2502_03154.Defs
-public import Papers.arxiv_2502_03154.SeriesAux
 
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecificLimits.Basic
+import Papers.arxiv_2502_03154.SeriesAux
 
 /-!
 # Auxiliary Analytic and Degree-Tower Estimates for the Single-Sequence Upper Bound
@@ -40,10 +40,10 @@ This module provides the real-analytic inequalities, degree-tower weights `tower
 ## Source correspondence
 
 - `main.tex` (`arXiv:2502.03154v1`, Section 3):
-  supporting estimates for  (lines 445–851).
+  supporting estimates for Lemma 16 (`lem:upper bound 1`, lines 445–851).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_03154
 

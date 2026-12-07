@@ -1,13 +1,15 @@
-# On the Inversion of Polynomials of Discrete Laplace Matrices (`arXiv:2511.19724v1`)
+# On the Inversion of Polynomials of Discrete Laplace Matrices (`arXiv:2511.19724v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of **Sabia Asghar, Qiyao Peng, Fred Vermolen, and Cornelis Vuik**,
-*"On the Inversion of Polynomials of Discrete Laplace Matrices"* (`arXiv:2511.19724v1`), inside
+*"On the Inversion of Polynomials of Discrete Laplace Matrices"* (`arXiv:2511.19724v2`), inside
 `namespace Papers.arxiv_2511_19724`.
 
 ## Formalization Notes
 
 The notes below record three minor typographical and scaling discrepancies in compiled display
-equations of `Manuscript.tex` (`arXiv:2511.19724v1`), together with
+equations of `Manuscript.tex` (`arXiv:2511.19724v2`), together with
 their Lean 4 counterexamples on genuine carriers and the corresponding amended statements in
 `namespace Papers.arxiv_2511_19724`.
 
@@ -79,7 +81,7 @@ their Lean 4 counterexamples on genuine carriers and the corresponding amended s
 - **Title**: *On the Inversion of Polynomials of Discrete Laplace Matrices*
 - **Author(s)**: Sabia Asghar, Qiyao Peng, Fred Vermolen, Cornelis Vuik
 - **Copyright**: Copyright © 2025 Sabia Asghar, Qiyao Peng, Fred Vermolen, Cornelis Vuik (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.19724 (`arXiv:2511.19724v1`, submitted 2025-11-26); DOI: https://doi.org/10.1016/j.rinam.2026.100686; *Results in Applied Mathematics* (Elsevier)
+- **Source**: https://arxiv.org/abs/2511.19724 (`arXiv:2511.19724v2`, submitted 2025-11-26); DOI: https://doi.org/10.1016/j.rinam.2026.100686; *Results in Applied Mathematics* (Elsevier)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -87,7 +89,7 @@ their Lean 4 counterexamples on genuine carriers and the corresponding amended s
 ## Scope
 
 All mathematical definitions, theorems, corollaries, algebraic derivations, and elliptic/parabolic
-finite-difference discretizations in `Manuscript.tex` (`arXiv:2511.19724v1`) are proved in Lean 4
+finite-difference discretizations in `Manuscript.tex` (`arXiv:2511.19724v2`) are proved in Lean 4
 **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero external
 megatheorems and zero open-conjecture hypotheses.
 

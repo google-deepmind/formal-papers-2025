@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir Dorodnitsyn, Roman Kozlov, Sergey
    Meleshko, "Symmetry Approach to Integration of Ordinary Differential Equations with Retarded
-   Argument", arXiv:2510.25391 (v1), https://arxiv.org/abs/2510.25391, DOI:
+   Argument", arXiv:2510.25391 (v3), https://arxiv.org/abs/2510.25391, DOI:
    https://doi.org/10.46298/ocnmp.16819. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -32,7 +32,7 @@ import Mathlib.Tactic.Ring
 # Second-Order Delay Differential Equations with Two Delays and First Integrals
 
 This module formalizes Section 3 of Dorodnitsyn, Kozlov, and Meleshko, *Symmetry Approach to
-Integration of Ordinary Differential Equations with Retarded Argument* (`arXiv:2510.25391v1`),
+Integration of Ordinary Differential Equations with Retarded Argument* (`arXiv:2510.25391v3`),
 under standard Lean axioms, together with multivariable uncurrying and chain-rule helpers shared
 across downstream modules.
 
@@ -70,7 +70,7 @@ across downstream modules.
 ## Formalization Notes
 
 * In Subsection 3.2 (Example following `\label{deference_first_integral_L}` in
-  `arXiv:2510.25391v1`, lines 968–981), for the two-delay DODE $\ddot{u}^+ = \ddot{u}^-$, the
+  `arXiv:2510.25391v3`, lines 968–981), for the two-delay DODE $\ddot{u}^+ = \ddot{u}^-$, the
   displayed quantity $J_- = \ddot{u} - \ddot{u}^-$ satisfies the anti-periodic shift relation
   $(S_+ + 1) J_- = 0$ (making $J_-$ periodic with period $2\tau$), rather than $(S_+ - 1) J_- = 0$.
   For $\tau = \pi > 0$ and the smooth solution $u(t) = -\cos t$, $(S_+ - 1) J_-(0) = -4 \neq 0$

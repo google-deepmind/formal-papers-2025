@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. A. Vyguzov, F. S. Stonyakin,
-   "Frank-Wolfe Algorithms for (L0, L1)-smooth functions", arXiv:2510.16468,
+   "Frank-Wolfe Algorithms for (L0, L1)-smooth functions", arXiv:2510.16468 (v5),
    https://arxiv.org/abs/2510.16468, DOI: https://doi.org/10.23952/jnva.10.2026.3.05. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -12,9 +12,9 @@ module
 -/
 
 public import Papers.arxiv_2510_16468.Adaptive
-public import Papers.arxiv_2510_16468.AdaptiveSteps
 public import Papers.arxiv_2510_16468.Smoothness
 
+import Papers.arxiv_2510_16468.AdaptiveSteps
 import Mathlib.Analysis.Complex.ExponentialBounds
 import TauCeti.Analysis.Calculus.Gradient
 
@@ -29,31 +29,29 @@ on general real Hilbert spaces `E`.
 ## Main declarations
 
 - **Repaired check-count bounds**:
-  `Papers.«arxiv-2510.16468».IsAdaptL0L1FWTraj.sum_checks_le`,
-  `Papers.«arxiv-2510.16468».IsAdaptL0L1FWTraj.sum_checks_le_succ`,
-  `Papers.«arxiv-2510.16468».IsAdaptL0L1FWTraj.sum_checks_le_of_isL0L1Smooth`.
+  `Papers.arxiv_2510_16468.IsAdaptL0L1FWTraj.sum_checks_le`,
+  `Papers.arxiv_2510_16468.IsAdaptL0L1FWTraj.sum_checks_le_succ`,
+  `Papers.arxiv_2510_16468.IsAdaptL0L1FWTraj.sum_checks_le_of_isL0L1Smooth`.
 - **Counterexample to the check-count bound**:
-  `Papers.«arxiv-2510.16468».exists_adapt_checks_gt_claimed_bound`.
+  `Papers.arxiv_2510_16468.exists_adapt_checks_gt_claimed_bound`.
 
 ## Source correspondence
 
-- Section 4 unlabelled check-count lemma in `FW_L0,L1.tex` (`arXiv:2510.16468v5`):
+- Section 4, Lemma 3 (`FW_L0,L1.tex`, lines 579–589, `arXiv:2510.16468v5`):
   In `FW_L0,L1.tex` (v5), Algorithm 2 updates one parameter at a time via the alternating
-  `toggle` flag (uncapped in the TeX listing), and the check-count lemma states
+  `toggle` flag (uncapped), and Lemma 3 states
   `∑_{i=0}^N n_i ≤ N (1 + log(ρ + 1) / log(ρ - 1)) +`
   `(1 / log(ρ - 1)) log((2 ρ max{L₀, L₁}) / (L₀₀ + L₁₀))` by treating both parameters as
   multiplied on every failed check and summing `N + 1` terms over `N` outer iterations.
-  The Lean formalization models Algorithm 2 with explicit upper caps `L₀Max, L₁Max`
-  (`IsAdaptL0L1FWTraj`). The counterexample
-  `Papers.«arxiv-2510.16468».exists_adapt_checks_gt_claimed_bound` on
+  The counterexample `Papers.arxiv_2510_16468.exists_adapt_checks_gt_claimed_bound` on
   `EuclideanSpace ℝ (Fin 1)` (`Q = Metric.closedBall 0 1`, `f x = 5000 * ‖x‖ ^ 2`,
-  `L₀ = 10 ^ 4`, `L₁ = 1`, `rho = 10`, `L₀₀ = L₁₀ = 1`, `L₀Max = L₁Max = 10 ^ 8`,
-  `x₀ = (10⁻¹ ^ 4) • e₀`) shows `nChecks 0 ≥ 10`, strictly exceeding both the `N = 0` and
-  `1`-iteration forms of the capped `min(ρ L₀, L₀Max) + min(ρ L₁, L₁Max)` bound; the repaired
-  `O(N)` bound via the product `L₀In i * L₁In i` across pairs of inner checks is proved in
-  `Papers.«arxiv-2510.16468».IsAdaptL0L1FWTraj.sum_checks_le`,
-  `Papers.«arxiv-2510.16468».IsAdaptL0L1FWTraj.sum_checks_le_succ`, and
-  `Papers.«arxiv-2510.16468».IsAdaptL0L1FWTraj.sum_checks_le_of_isL0L1Smooth`.
+  `L₀ = 10 ^ 4`, `L₁ = 1`, `rho = 10`, `L₀₀ = L₁₀ = 1`, `x₀ = (10⁻¹ ^ 4) • e₀`) shows
+  `nChecks 0 ≥ 10`, strictly exceeding both the `N = 0` and `1`-iteration forms of the literal
+  bound; the repaired `O(N)` bound for uncapped Algorithm 2 is proved via the global
+  toggle-balanced growth of `(L₀Out, L₁Out)` in
+  `Papers.arxiv_2510_16468.IsAdaptL0L1FWTraj.sum_checks_le`,
+  `Papers.arxiv_2510_16468.IsAdaptL0L1FWTraj.sum_checks_le_succ`, and
+  `Papers.arxiv_2510_16468.IsAdaptL0L1FWTraj.sum_checks_le_of_isL0L1Smooth`.
 -/
 
 public section
@@ -63,7 +61,7 @@ namespace Papers.arxiv_2510_16468
 open Optimization Filter Metric Set
 open scoped BigOperators InnerProductSpace RealInnerProductSpace
 
-/-! ### Repaired check-count bound and Section 3 counterexample -/
+/-! ### Repaired check-count bound and Section 4 counterexample -/
 
 section CheckCountBound
 
@@ -71,183 +69,264 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteS
 
 section CheckHelpers
 
-variable {Q : Set E} {f : E → ℝ} {L₀ L₁ rho L₀Max L₁Max L₀₀ L₁₀ : ℝ}
+variable {Q : Set E} {f : E → ℝ} {L₀ L₁ rho L₀₀ L₁₀ : ℝ}
   {x s : ℕ → E} {L₀In L₁In L₀Out L₁Out : ℕ → ℝ} {nChecks : ℕ → ℕ} {togIn : ℕ → Bool}
 
-private theorem per_step_check_bound_of_quad_exp_bnd
-    (htraj :
-      IsAdaptL0L1FWTraj Q f rho L₀Max L₁Max L₀₀ L₁₀ x s L₀In L₁In L₀Out L₁Out nChecks togIn)
-    (hQ : Convex ℝ Q) (hL₀_nn : 0 ≤ L₀) (hL₁_nn : 0 ≤ L₁) (hL₀ : L₀ ≤ L₀Max) (hL₁ : L₁ ≤ L₁Max)
-    (hrho : 2 < rho) (hL₀₀ : 0 < L₀₀) (hL₀₀Max : L₀₀ ≤ L₀Max)
-    (hL₁₀ : 0 < L₁₀) (hL₁₀Max : L₁₀ ≤ L₁Max)
-    (hub : ∀ u v : E, f v ≤ f u + ⟪gradient f u, v - u⟫_ℝ +
-      (L₀ + L₁ * ‖gradient f u‖) / 2 * Real.exp (L₁ * ‖u - v‖) * ‖u - v‖ ^ 2) (i : ℕ) :
-    (nChecks i : ℝ) ≤ 3 + 4 * Real.log (rho + 1) / Real.log (rho - 1) +
-      2 / Real.log (rho - 1) * Real.log ((L₀Out i * L₁Out i) / (L₀In i * L₁In i)) := by
+private theorem prefix_toggle_growth
+    (htraj : IsAdaptL0L1FWTraj Q f rho L₀₀ L₁₀ x s L₀In L₁In L₀Out L₁Out nChecks togIn)
+    (hrho : 2 < rho) (hL₀₀ : 0 < L₀₀) (hL₁₀ : 0 < L₁₀) (k : ℕ) :
+    ∃ M₀ M₁ : ℕ,
+      M₀ + M₁ = ∑ i ∈ Finset.range (k + 1), (nChecks i - 1) ∧
+      M₀ = M₁ + (if togIn (k + 1) then 1 else 0) ∧
+      ((rho - 1) ^ M₀ / (rho + 1) ^ (k + 1)) * L₀₀ ≤ L₀Out k ∧
+      ((rho - 1) ^ M₁ / (rho + 1) ^ (k + 1)) * L₁₀ ≤ L₁Out k := by
   have hrho0 := zero_lt_two.trans hrho
-  have hrho1' := one_lt_two.trans hrho
-  have hm1 : 0 < rho - 1 := sub_pos.2 hrho1'
+  have hrho1 := one_lt_two.trans hrho
+  have hm1 : 0 ≤ rho - 1 := by linarith
   have hp1 : 0 < rho + 1 := by linarith
-  rcases htraj.pos_bounds_in_out hrho1' hL₀₀ hL₀₀Max hL₁₀ hL₁₀Max i with
-    ⟨ha_pos, ha_max, hb_pos, hb_max, _⟩
-  obtain ⟨t, hnt, _, hfail, hL₀eq, hL₁eq, _⟩ := htraj.step_spec i
-  have hlmo := htraj.isLMO i
-  have hmem_i := htraj.mem hQ hrho1'.le hL₀₀ hL₀₀Max hL₁₀ hL₁₀Max i
-  have hpassMax := adaptCheckPasses_of_quad_exp_bnd (s := s i) hL₀_nn hL₁_nn hL₀ hL₁
-    (hL₀₀.trans_le hL₀₀Max) (hL₁₀.trans_le hL₁₀Max)
-    (by rw [inner_sub_right]; linarith [hlmo (x i) hmem_i]) (hub (x i))
-  set g := ‖gradient f (x i)‖
-  have hg_nn : 0 ≤ g := norm_nonneg _
-  set L₀d := adaptDivL₀ (L₀In i) (L₁In i) g rho
-  set L₁d := adaptDivL₁ (L₀In i) (L₁In i) g rho
-  set trace := adaptInnerTrace g rho L₀Max L₁Max L₀d L₁d (togIn i)
-  have hL₀d_pos := adaptDivL₀_pos ha_pos hb_pos.le hg_nn hrho0
-  have hL₁d_pos := adaptDivL₁_pos ha_pos.le hb_pos hg_nn hrho0
-  have hL₀d_max := (adaptDivL₀_le ha_pos.le hb_pos.le hg_nn hrho1'.le).trans ha_max
-  have hL₁d_max := (adaptDivL₁_le ha_pos.le hb_pos.le hg_nn hrho1'.le).trans hb_max
-  let P : ℕ → ℝ := fun j ↦ (trace j).1 * (trace j).2.1
-  have htr_inv := adaptInnerTrace_inv (togIn i) hg_nn hrho1' hL₀d_pos hL₀d_max hL₁d_pos hL₁d_max
-  have hP_two : ∀ j : ℕ, j + 2 < t → (rho - 1) * P j ≤ P (j + 2) := fun j hjt ↦ by
-    have h2 := adaptInnerTrace_two_step_growth (togIn i) hg_nn hrho hL₀d_pos hL₀d_max hL₁d_pos
-      hL₁d_max j
-    have hm := adaptInnerTrace_mono (togIn i) hg_nn hrho.le hL₀d_pos.le hL₀d_max hL₁d_pos.le
-      hL₁d_max (Nat.le_add_right j 2)
-    have hnb : (trace (j + 2)).1 < L₀Max ∨ (trace (j + 2)).2.1 < L₁Max := by
-      by_contra hb
-      push Not at hb
-      exact hfail (j + 2) hjt ((le_antisymm (htr_inv _).2.1 hb.1) ▸
-        (le_antisymm (htr_inv _).2.2.2 hb.2) ▸ hpassMax)
-    rcases hnb with h1 | h2'
-    · have hle1 := ((min_lt_iff.1 (h2.1.trans_lt h1)).resolve_right (lt_irrefl L₀Max)).le
-      exact (by simp only [P]; ring : (rho - 1) * P j = ((rho - 1) * (trace j).1) *
-        (trace j).2.1).trans_le (mul_le_mul ((min_eq_left hle1) ▸ h2.1) hm.2
-          (htr_inv j).2.2.1.le (htr_inv _).1.le)
-    · have hle2 := ((min_lt_iff.1 (h2.2.trans_lt h2')).resolve_right (lt_irrefl L₁Max)).le
-      exact (by simp only [P]; ring : (rho - 1) * P j = (trace j).1 * ((rho - 1) *
-        (trace j).2.1)).trans_le (mul_le_mul hm.1 ((min_eq_left hle2) ▸ h2.2)
-          (mul_nonneg hm1.le (htr_inv j).2.2.1.le) (htr_inv _).1.le)
-  set m : ℕ := (t - 1) / 2
-  have hP_pow : ∀ r ≤ m, (rho - 1) ^ r * P 0 ≤ P (2 * r) := fun r hr ↦ by
-    induction r with
-    | zero => simp
-    | succ k ih =>
-      exact (by ring : (rho - 1) ^ (k + 1) * P 0 =
-        (rho - 1) * ((rho - 1) ^ k * P 0)).trans_le ((mul_le_mul_of_nonneg_left
-          (ih (Nat.le_of_succ_le hr)) hm1.le).trans (hP_two (2 * k) (by omega)))
-  have hm_mono := adaptInnerTrace_mono (togIn i) hg_nn hrho.le hL₀d_pos.le hL₀d_max hL₁d_pos.le
-    hL₁d_max (by omega : 2 * m ≤ t)
-  have hP0 : (L₀In i * L₁In i) / (rho + 1) ^ 2 ≤ P 0 := by
-    simp only [P, trace, adaptInnerTrace_zero]
-    rw [sq, ← div_mul_div_comm]
-    exact mul_le_mul (adaptDivL₀_ge_div_add_one ha_pos.le hb_pos.le hg_nn hrho0)
-      (adaptDivL₁_ge_div_add_one ha_pos.le hb_pos.le hg_nn hrho0)
-      (div_nonneg hb_pos.le hp1.le) hL₀d_pos.le
-  have hPt : (rho - 1) ^ m / (rho + 1) ^ 2 * (L₀In i * L₁In i) ≤ L₀Out i * L₁Out i := by
-    have h_out : P (2 * m) ≤ L₀Out i * L₁Out i := by
-      rw [hL₀eq, hL₁eq]
-      exact mul_le_mul hm_mono.1 hm_mono.2 (htr_inv _).2.2.1.le (htr_inv _).1.le
-    have h1 := (hP_pow m le_rfl).trans h_out
-    have h2 := mul_le_mul_of_nonneg_left hP0 (pow_nonneg hm1.le m)
-    linarith [show (rho - 1) ^ m / (rho + 1) ^ 2 * (L₀In i * L₁In i) =
-      (rho - 1) ^ m * ((L₀In i * L₁In i) / (rho + 1) ^ 2) by ring]
-  have hratio : (rho - 1) ^ m / (rho + 1) ^ 2 ≤ (L₀Out i * L₁Out i) / (L₀In i * L₁In i) := by
-    rw [div_le_div_iff₀ (by positivity) (mul_pos ha_pos hb_pos)]
-    have hm := mul_le_mul_of_nonneg_right hPt (by positivity : 0 ≤ (rho + 1) ^ 2)
-    rwa [show (rho - 1) ^ m / (rho + 1) ^ 2 * (L₀In i * L₁In i) * (rho + 1) ^ 2 =
-      (rho - 1) ^ m * (L₀In i * L₁In i) by field_simp] at hm
-  have hlog_pos := Real.log_pos (by linarith : 1 < rho - 1)
-  have hlog_le := Real.log_le_log (by positivity) hratio
-  rw [Real.log_div (pow_ne_zero _ hm1.ne') (pow_ne_zero _ hp1.ne'), Real.log_pow, Real.log_pow,
-    Nat.cast_ofNat] at hlog_le
-  have hmul :=
-    mul_le_mul_of_nonneg_left hlog_le (div_nonneg (by norm_num : (0 : ℝ) ≤ 2) hlog_pos.le)
-  rw [show 2 / Real.log (rho - 1) * ((m : ℝ) * Real.log (rho - 1) - 2 * Real.log (rho + 1)) =
-    2 * (m : ℝ) - 4 * Real.log (rho + 1) / Real.log (rho - 1) by
-      field_simp [hlog_pos.ne']; ring] at hmul
-  have : (nChecks i : ℝ) ≤ 2 * (m : ℝ) + 3 := by
-    rw [hnt]
-    exact_mod_cast (by omega : t + 1 ≤ 2 * ((t - 1) / 2) + 3)
-  linarith
+  have hpos := fun j ↦ htraj.pos_bounds_in_out hrho1 hL₀₀ hL₁₀ j
+  induction k with
+  | zero =>
+    obtain ⟨t, hnt, _, _, hL₀eq, hL₁eq, _, _, htog1, _⟩ := htraj.step_spec 0
+    have hg0 : 0 ≤ ‖gradient f (x 0)‖ := norm_nonneg _
+    set L₀d := adaptDivL₀ (L₀In 0) (L₁In 0) ‖gradient f (x 0)‖ rho
+    set L₁d := adaptDivL₁ (L₀In 0) (L₁In 0) ‖gradient f (x 0)‖ rho
+    obtain ⟨m₀, m₁, hsum, hbal, hg_l0, hg_l1⟩ := adaptInnerTrace_toggle_growth (togIn 0) hg0
+      hrho1.le (adaptDivL₀_pos (hpos 0).1 (hpos 0).2.1.le hg0 hrho0).le
+      (adaptDivL₁_pos (hpos 0).1.le (hpos 0).2.1 hg0 hrho0).le t
+    dsimp only [L₀d, L₁d] at hL₀eq hL₁eq htog1
+    rw [htraj.togIn_zero] at hL₀eq hL₁eq
+    rw [← htog1, htraj.togIn_zero] at hbal
+    rw [htraj.togIn_zero, ← hL₀eq] at hg_l0
+    rw [htraj.togIn_zero, ← hL₁eq] at hg_l1
+    have hd0 : L₀₀ / (rho + 1) ≤ L₀d := by
+      rw [← htraj.L₀In_zero]
+      exact adaptDivL₀_ge_div_add_one (hpos 0).1.le (hpos 0).2.1.le hg0 hrho0
+    have hd1 : L₁₀ / (rho + 1) ≤ L₁d := by
+      rw [← htraj.L₁In_zero]
+      exact adaptDivL₁_ge_div_add_one (hpos 0).1.le (hpos 0).2.1.le hg0 hrho0
+    refine ⟨m₀, m₁, ?_, by simpa using hbal, ?_, ?_⟩
+    · simp [hnt, hsum]
+    · rw [pow_one, div_mul_eq_mul_div, mul_div_assoc]
+      exact (mul_le_mul_of_nonneg_left hd0 (pow_nonneg hm1 m₀)).trans hg_l0
+    · rw [pow_one, div_mul_eq_mul_div, mul_div_assoc]
+      exact (mul_le_mul_of_nonneg_left hd1 (pow_nonneg hm1 m₁)).trans hg_l1
+  | succ j ih =>
+    rcases ih with ⟨M₀, M₁, hsum, hbal, hg_0, hg_1⟩
+    obtain ⟨_, _, _, _, _, _, hL₀in, hL₁in, _⟩ := htraj.step_spec j
+    obtain ⟨t, hnt, _, _, hL₀eq, hL₁eq, _, _, htog, _⟩ := htraj.step_spec (j + 1)
+    have hgj : 0 ≤ ‖gradient f (x (j + 1))‖ := norm_nonneg _
+    set L₀d := adaptDivL₀ (L₀In (j + 1)) (L₁In (j + 1)) ‖gradient f (x (j + 1))‖ rho
+    set L₁d := adaptDivL₁ (L₀In (j + 1)) (L₁In (j + 1)) ‖gradient f (x (j + 1))‖ rho
+    obtain ⟨m₀, m₁, hsum', hbal', hg_l0, hg_l1⟩ := adaptInnerTrace_toggle_growth (togIn (j + 1))
+      hgj hrho1.le (adaptDivL₀_pos (hpos (j + 1)).1 (hpos (j + 1)).2.1.le hgj hrho0).le
+      (adaptDivL₁_pos (hpos (j + 1)).1.le (hpos (j + 1)).2.1 hgj hrho0).le t
+    dsimp only [L₀d, L₁d] at hL₀eq hL₁eq htog
+    rw [← htog] at hbal'
+    rw [← hL₀eq] at hg_l0
+    rw [← hL₁eq] at hg_l1
+    have hd0 : L₀Out j / (rho + 1) ≤ L₀d := by
+      rw [show L₀Out j = L₀In (j + 1) from hL₀in.symm]
+      exact adaptDivL₀_ge_div_add_one (hpos (j + 1)).1.le (hpos (j + 1)).2.1.le hgj hrho0
+    have hd1 : L₁Out j / (rho + 1) ≤ L₁d := by
+      rw [show L₁Out j = L₁In (j + 1) from hL₁in.symm]
+      exact adaptDivL₁_ge_div_add_one (hpos (j + 1)).1.le (hpos (j + 1)).2.1.le hgj hrho0
+    refine ⟨M₀ + m₀, M₁ + m₁, ?_, ?_, ?_, ?_⟩
+    · rw [Finset.sum_range_succ, hnt, Nat.add_sub_cancel, ← hsum, ← hsum']; ring
+    · omega
+    · calc ((rho - 1) ^ (M₀ + m₀) / (rho + 1) ^ (j + 1 + 1)) * L₀₀
+          = (rho - 1) ^ m₀ * ((((rho - 1) ^ M₀ / (rho + 1) ^ (j + 1)) * L₀₀) / (rho + 1)) := by
+              rw [pow_add, pow_succ (rho + 1) (j + 1)]; field_simp [hp1.ne']
+        _ ≤ (rho - 1) ^ m₀ * (L₀Out j / (rho + 1)) :=
+              mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hg_0 hp1.le)
+                (pow_nonneg hm1 m₀)
+        _ ≤ (rho - 1) ^ m₀ * L₀d := mul_le_mul_of_nonneg_left hd0 (pow_nonneg hm1 m₀)
+        _ ≤ L₀Out (j + 1) := hg_l0
+    · calc ((rho - 1) ^ (M₁ + m₁) / (rho + 1) ^ (j + 1 + 1)) * L₁₀
+          = (rho - 1) ^ m₁ * ((((rho - 1) ^ M₁ / (rho + 1) ^ (j + 1)) * L₁₀) / (rho + 1)) := by
+              rw [pow_add, pow_succ (rho + 1) (j + 1)]; field_simp [hp1.ne']
+        _ ≤ (rho - 1) ^ m₁ * (L₁Out j / (rho + 1)) :=
+              mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hg_1 hp1.le)
+                (pow_nonneg hm1 m₁)
+        _ ≤ (rho - 1) ^ m₁ * L₁d := mul_le_mul_of_nonneg_left hd1 (pow_nonneg hm1 m₁)
+        _ ≤ L₁Out (j + 1) := hg_l1
 
 private theorem sum_checks_le_of_quad_exp_bnd
-    (htraj :
-      IsAdaptL0L1FWTraj Q f rho L₀Max L₁Max L₀₀ L₁₀ x s L₀In L₁In L₀Out L₁Out nChecks togIn)
-    (hQ : Convex ℝ Q) (hL₀_nn : 0 ≤ L₀) (hL₁_nn : 0 ≤ L₁) (hL₀ : L₀ ≤ L₀Max) (hL₁ : L₁ ≤ L₁Max)
-    (hrho : 2 < rho) (hL₀₀ : 0 < L₀₀) (hL₀₀Max : L₀₀ ≤ L₀Max)
-    (hL₁₀ : 0 < L₁₀) (hL₁₀Max : L₁₀ ≤ L₁Max)
+    (htraj : IsAdaptL0L1FWTraj Q f rho L₀₀ L₁₀ x s L₀In L₁In L₀Out L₁Out nChecks togIn)
+    (hQ : Convex ℝ Q) (hL₀_nn : 0 ≤ L₀) (hL₁_nn : 0 ≤ L₁)
+    (hrho : 2 < rho) (hL₀₀ : 0 < L₀₀) (hL₁₀ : 0 < L₁₀)
     (hub : ∀ u v : E, f v ≤ f u + ⟪gradient f u, v - u⟫_ℝ +
       (L₀ + L₁ * ‖gradient f u‖) / 2 * Real.exp (L₁ * ‖u - v‖) * ‖u - v‖ ^ 2) (N : ℕ) :
     ∑ i ∈ Finset.range N, (nChecks i : ℝ) ≤
-      (N : ℝ) * (3 + 4 * Real.log (rho + 1) / Real.log (rho - 1)) +
-        2 / Real.log (rho - 1) * Real.log ((L₀Max * L₁Max) / (L₀₀ * L₁₀)) := by
-  have hpos := fun k ↦
-    htraj.pos_bounds_in_out (one_lt_two.trans hrho) hL₀₀ hL₀₀Max hL₁₀ hL₁₀Max k
-  have hsum_step : ∑ i ∈ Finset.range N, (nChecks i : ℝ) ≤
-      (N : ℝ) * (3 + 4 * Real.log (rho + 1) / Real.log (rho - 1)) + 2 / Real.log (rho - 1) *
-        ∑ i ∈ Finset.range N, (Real.log (L₀In (i + 1) * L₁In (i + 1)) -
-          Real.log (L₀In i * L₁In i)) :=
-    (Finset.sum_le_sum fun i _ ↦ per_step_check_bound_of_quad_exp_bnd htraj hQ hL₀_nn hL₁_nn
-      hL₀ hL₁ hrho hL₀₀ hL₀₀Max hL₁₀ hL₁₀Max hub i).trans_eq (by
-      rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul,
-        ← Finset.mul_sum]
-      congr 2
-      refine Finset.sum_congr rfl fun i _ ↦ ?_
-      obtain ⟨_, _, _, _, _, _, hL₀in, hL₁in, _⟩ := htraj.step_spec i
-      rw [← hL₀in, ← hL₁in, Real.log_div (mul_pos (hpos (i + 1)).1 (hpos (i + 1)).2.2.1).ne'
-        (mul_pos (hpos i).1 (hpos i).2.2.1).ne'])
-  rw [Finset.sum_range_sub (fun i ↦ Real.log (L₀In i * L₁In i)) N, htraj.L₀In_zero,
-    htraj.L₁In_zero,
-    ← Real.log_div (mul_pos (hpos N).1 (hpos N).2.2.1).ne' (mul_pos hL₀₀ hL₁₀).ne'] at hsum_step
-  have hlog_pos := Real.log_pos (by linarith : 1 < rho - 1)
-  have hlog_cap := Real.log_le_log (div_pos (mul_pos (hpos N).1 (hpos N).2.2.1)
-    (mul_pos hL₀₀ hL₁₀)) (div_le_div_of_nonneg_right
-      (mul_le_mul (hpos N).2.1 (hpos N).2.2.2.1 (hpos N).2.2.1.le (hL₀₀.trans_le hL₀₀Max).le)
-      (mul_pos hL₀₀ hL₁₀).le)
-  linarith [mul_le_mul_of_nonneg_left hlog_cap
-    (div_nonneg (by norm_num : (0 : ℝ) ≤ 2) hlog_pos.le)]
+      (N : ℝ) * (1 + 2 * Real.log (rho + 1) / Real.log (rho - 1)) + 1 +
+        2 / Real.log (rho - 1) *
+          Real.log (max 1 (max (rho * L₀ / L₀₀) (rho * L₁ / L₁₀))) := by
+  have hrho0 := zero_lt_two.trans hrho
+  have hrho1 := one_lt_two.trans hrho
+  have hm1_gt1 : 1 < rho - 1 := by linarith
+  have hm1_pos : 0 < rho - 1 := by linarith
+  have hp1_gt1 : 1 < rho + 1 := by linarith
+  have hp1_pos : 0 < rho + 1 := by linarith
+  have hlog_m1_pos : 0 < Real.log (rho - 1) := Real.log_pos hm1_gt1
+  have hlog_p1_nonneg : 0 ≤ Real.log (rho + 1) := (Real.log_pos hp1_gt1).le
+  set M_cap : ℝ := max 1 (max (rho * L₀ / L₀₀) (rho * L₁ / L₁₀))
+  have hM_ge1 : 1 ≤ M_cap := le_max_left _ _
+  have hlog_M_nonneg : 0 ≤ Real.log M_cap := Real.log_nonneg hM_ge1
+  have hn_ge1 : ∀ i : ℕ, 1 ≤ nChecks i := fun i ↦ by
+    obtain ⟨t, hnt, _⟩ := htraj.step_spec i; omega
+  set T : ℕ := ∑ i ∈ Finset.range N, (nChecks i - 1)
+  have hsum_eq : ∑ i ∈ Finset.range N, (nChecks i : ℝ) = (N : ℝ) + (T : ℝ) := by
+    have hnat : ∑ i ∈ Finset.range N, nChecks i = N + T := by
+      calc ∑ i ∈ Finset.range N, nChecks i
+          = ∑ i ∈ Finset.range N, (1 + (nChecks i - 1)) :=
+              Finset.sum_congr rfl fun i _ ↦ by have := hn_ge1 i; omega
+        _ = (∑ _ ∈ Finset.range N, 1) + T := Finset.sum_add_distrib
+        _ = N + T := by simp [T]
+    exact_mod_cast hnat
+  rw [hsum_eq]
+  by_cases hT0 : T = 0
+  · rw [hT0, Nat.cast_zero, add_zero]
+    have h1 : 0 ≤ (N : ℝ) * (2 * Real.log (rho + 1) / Real.log (rho - 1)) := by positivity
+    have h2 : 0 ≤ 2 / Real.log (rho - 1) * Real.log M_cap := by positivity
+    linarith
+  · have hfilt_ne : ((Finset.range N).filter (fun i ↦ 1 < nChecks i)).Nonempty := by
+      by_contra hempty
+      rw [Finset.not_nonempty_iff_eq_empty] at hempty
+      have hzero : ∀ i ∈ Finset.range N, nChecks i - 1 = 0 := fun i hi ↦ by
+        have hnot : ¬ 1 < nChecks i := fun hgt ↦ by
+          have : i ∈ (Finset.range N).filter (fun i ↦ 1 < nChecks i) :=
+            Finset.mem_filter.2 ⟨hi, hgt⟩
+          rw [hempty] at this
+          simp at this
+        omega
+      exact hT0 (Finset.sum_eq_zero hzero)
+    set kStar := ((Finset.range N).filter (fun i ↦ 1 < nChecks i)).max' hfilt_ne
+    have hkStar_mem : kStar ∈ (Finset.range N).filter (fun i ↦ 1 < nChecks i) :=
+      Finset.max'_mem _ hfilt_ne
+    have hkStar_lt : kStar < N := (Finset.mem_range.1 (Finset.mem_filter.1 hkStar_mem).1)
+    have hkStar_gt : 1 < nChecks kStar := (Finset.mem_filter.1 hkStar_mem).2
+    have hT_eq : ∑ i ∈ Finset.range (kStar + 1), (nChecks i - 1) = T := by
+      have hsub : Finset.range (kStar + 1) ⊆ Finset.range N :=
+        Finset.range_mono hkStar_lt
+      refine (Finset.sum_subset hsub fun i hi hni ↦ ?_)
+      rw [Finset.mem_range] at hi hni
+      by_contra hnz
+      have hgt : 1 < nChecks i := by omega
+      have hle := Finset.le_max' ((Finset.range N).filter (fun i ↦ 1 < nChecks i)) i
+        (Finset.mem_filter.2 ⟨Finset.mem_range.2 hi, hgt⟩)
+      change i ≤ kStar at hle
+      omega
+    obtain ⟨M₀, M₁, hsumM, hbalM, hg0, hg1⟩ :=
+      prefix_toggle_growth htraj hrho hL₀₀ hL₁₀ kStar
+    rw [hT_eq] at hsumM
+    have hhalf0 : T / 2 ≤ M₀ := by
+      cases hb : togIn (kStar + 1) <;> simp [hb] at hbalM <;> omega
+    have hhalf1 : T / 2 ≤ M₁ := by
+      cases hb : togIn (kStar + 1) <;> simp [hb] at hbalM <;> omega
+    have hg0' : ((rho - 1) ^ (T / 2) / (rho + 1) ^ N) * L₀₀ ≤ L₀Out kStar := by
+      have hp1 : (rho - 1) ^ (T / 2) ≤ (rho - 1) ^ M₀ :=
+        pow_le_pow_right₀ hm1_gt1.le hhalf0
+      have hp2 : (rho + 1) ^ (kStar + 1) ≤ (rho + 1) ^ N :=
+        pow_le_pow_right₀ hp1_gt1.le hkStar_lt
+      calc ((rho - 1) ^ (T / 2) / (rho + 1) ^ N) * L₀₀
+          ≤ ((rho - 1) ^ M₀ / (rho + 1) ^ (kStar + 1)) * L₀₀ := by
+              gcongr
+        _ ≤ L₀Out kStar := hg0
+    have hg1' : ((rho - 1) ^ (T / 2) / (rho + 1) ^ N) * L₁₀ ≤ L₁Out kStar := by
+      have hp1 : (rho - 1) ^ (T / 2) ≤ (rho - 1) ^ M₁ :=
+        pow_le_pow_right₀ hm1_gt1.le hhalf1
+      have hp2 : (rho + 1) ^ (kStar + 1) ≤ (rho + 1) ^ N :=
+        pow_le_pow_right₀ hp1_gt1.le hkStar_lt
+      calc ((rho - 1) ^ (T / 2) / (rho + 1) ^ N) * L₁₀
+          ≤ ((rho - 1) ^ M₁ / (rho + 1) ^ (kStar + 1)) * L₁₀ := by
+              gcongr
+        _ ≤ L₁Out kStar := hg1
+    obtain ⟨t, hnt, _, hfail, hL₀eq, hL₁eq, _⟩ := htraj.step_spec kStar
+    have ht_pos : 1 ≤ t := by omega
+    have hpos_in := htraj.pos_bounds_in_out hrho1 hL₀₀ hL₁₀ kStar
+    have hgk : 0 ≤ ‖gradient f (x kStar)‖ := norm_nonneg _
+    set L₀d := adaptDivL₀ (L₀In kStar) (L₁In kStar) ‖gradient f (x kStar)‖ rho
+    set L₁d := adaptDivL₁ (L₀In kStar) (L₁In kStar) ‖gradient f (x kStar)‖ rho
+    have hL₀d_pos := adaptDivL₀_pos hpos_in.1 hpos_in.2.1.le hgk hrho0
+    have hL₁d_pos := adaptDivL₁_pos hpos_in.1.le hpos_in.2.1 hgk hrho0
+    have htr_inv := adaptInnerTrace_inv (togIn kStar) hgk hrho1 hL₀d_pos hL₁d_pos (t - 1)
+    have hfail_prev := hfail (t - 1) (by omega)
+    have hmem_k := htraj.mem hQ hrho1.le hL₀₀ hL₁₀ kStar
+    have hinner_k : ⟪gradient f (x kStar), s kStar - x kStar⟫_ℝ ≤ 0 := by
+      rw [inner_sub_right]; linarith [htraj.isLMO kStar (x kStar) hmem_k]
+    have hnot_both : ¬ (L₀ ≤ (adaptInnerTrace ‖gradient f (x kStar)‖ rho L₀d L₁d
+        (togIn kStar) (t - 1)).1 ∧
+        L₁ ≤ (adaptInnerTrace ‖gradient f (x kStar)‖ rho L₀d L₁d (togIn kStar) (t - 1)).2.1) :=
+      fun ⟨h0, h1⟩ ↦ hfail_prev (adaptCheckPasses_of_quad_exp_bnd hL₀_nn hL₁_nn h0 h1
+        htr_inv.1 htr_inv.2 hinner_k (hub (x kStar)))
+    have hstep_le := adaptInnerTrace_step_le (togIn kStar) hgk hrho1.le hL₀d_pos.le hL₁d_pos.le
+      (t - 1)
+    dsimp only [L₀d, L₁d] at hL₀eq hL₁eq
+    rw [show t - 1 + 1 = t by omega, ← hL₀eq, ← hL₁eq] at hstep_le
+    have hratio_le : (rho - 1) ^ (T / 2) / (rho + 1) ^ N ≤ M_cap := by
+      rw [not_and_or, not_le, not_le] at hnot_both
+      rcases hnot_both with hlt0 | hlt1
+      · have hL₀_ub : L₀Out kStar ≤ rho * L₀ :=
+          hstep_le.1.trans (mul_le_mul_of_nonneg_left hlt0.le hrho0.le)
+        have h1 : (rho - 1) ^ (T / 2) / (rho + 1) ^ N ≤ rho * L₀ / L₀₀ :=
+          (le_div_iff₀ hL₀₀).2 (hg0'.trans hL₀_ub)
+        exact h1.trans ((le_max_left _ _).trans (le_max_right _ _))
+      · have hL₁_ub : L₁Out kStar ≤ rho * L₁ :=
+          hstep_le.2.trans (mul_le_mul_of_nonneg_left hlt1.le hrho0.le)
+        have h1 : (rho - 1) ^ (T / 2) / (rho + 1) ^ N ≤ rho * L₁ / L₁₀ :=
+          (le_div_iff₀ hL₁₀).2 (hg1'.trans hL₁_ub)
+        exact h1.trans ((le_max_right _ _).trans (le_max_right _ _))
+    have hlog_le := Real.log_le_log (by positivity) hratio_le
+    rw [Real.log_div (pow_ne_zero _ hm1_pos.ne') (pow_ne_zero _ hp1_pos.ne'),
+      Real.log_pow, Real.log_pow] at hlog_le
+    have hmul := mul_le_mul_of_nonneg_left hlog_le
+      (div_nonneg (by norm_num : (0 : ℝ) ≤ 2) hlog_m1_pos.le)
+    rw [show 2 / Real.log (rho - 1) * (((T / 2 : ℕ) : ℝ) * Real.log (rho - 1) -
+        (N : ℝ) * Real.log (rho + 1)) =
+      2 * ((T / 2 : ℕ) : ℝ) - (N : ℝ) * (2 * Real.log (rho + 1) / Real.log (rho - 1)) by
+        field_simp [hlog_m1_pos.ne']] at hmul
+    have hT_cast : (T : ℝ) ≤ 2 * ((T / 2 : ℕ) : ℝ) + 1 := by
+      exact_mod_cast (by omega : T ≤ 2 * (T / 2) + 1)
+    linarith
 
 namespace IsAdaptL0L1FWTraj
 
 /-- **Repaired inner-check complexity bound over `N` outer iterations**:
-under `2 < rho`, `0 < L₀₀ ≤ L₀Max`, `0 < L₁₀ ≤ L₁Max`, `L₀ ≤ L₀Max`, `L₁ ≤ L₁Max`, and
-`IsLocalL0L1Smooth L₀ L₁ f` on convex `Q`,
-`∑ i ∈ Finset.range N, (nChecks i : ℝ) ≤ N * (3 + 4 * log (rho + 1) / log (rho - 1)) +
-  2 / log (rho - 1) * log ((L₀Max * L₁Max) / (L₀₀ * L₁₀))`. -/
+under `2 < rho`, `0 < L₀₀`, `0 < L₁₀`, and `IsLocalL0L1Smooth L₀ L₁ f` on convex `Q`,
+`∑ i ∈ Finset.range N, (nChecks i : ℝ) ≤ N * (1 + 2 * log (rho + 1) / log (rho - 1)) + 1 +
+  2 / log (rho - 1) * log (max 1 (max (rho * L₀ / L₀₀) (rho * L₁ / L₁₀)))`. -/
 theorem sum_checks_le
-    (htraj :
-      IsAdaptL0L1FWTraj Q f rho L₀Max L₁Max L₀₀ L₁₀ x s L₀In L₁In L₀Out L₁Out nChecks togIn)
-    (hQ : Convex ℝ Q) (hf : IsLocalL0L1Smooth L₀ L₁ f) (hL₀ : L₀ ≤ L₀Max) (hL₁ : L₁ ≤ L₁Max)
-    (hrho : 2 < rho) (hL₀₀ : 0 < L₀₀) (hL₀₀Max : L₀₀ ≤ L₀Max)
-    (hL₁₀ : 0 < L₁₀) (hL₁₀Max : L₁₀ ≤ L₁Max) (N : ℕ) :
+    (htraj : IsAdaptL0L1FWTraj Q f rho L₀₀ L₁₀ x s L₀In L₁In L₀Out L₁Out nChecks togIn)
+    (hQ : Convex ℝ Q) (hf : IsLocalL0L1Smooth L₀ L₁ f)
+    (hrho : 2 < rho) (hL₀₀ : 0 < L₀₀) (hL₁₀ : 0 < L₁₀) (N : ℕ) :
     ∑ i ∈ Finset.range N, (nChecks i : ℝ) ≤
-      (N : ℝ) * (3 + 4 * Real.log (rho + 1) / Real.log (rho - 1)) +
-        2 / Real.log (rho - 1) * Real.log ((L₀Max * L₁Max) / (L₀₀ * L₁₀)) :=
-  sum_checks_le_of_quad_exp_bnd htraj hQ hf.nonneg_left hf.nonneg_right hL₀ hL₁ hrho
-    hL₀₀ hL₀₀Max hL₁₀ hL₁₀Max (hf.apply_le_add_inner_add_exp_mul_norm_sq) N
+      (N : ℝ) * (1 + 2 * Real.log (rho + 1) / Real.log (rho - 1)) + 1 +
+        2 / Real.log (rho - 1) *
+          Real.log (max 1 (max (rho * L₀ / L₀₀) (rho * L₁ / L₁₀))) :=
+  sum_checks_le_of_quad_exp_bnd htraj hQ hf.nonneg_left hf.nonneg_right hrho
+    hL₀₀ hL₁₀ (hf.apply_le_add_inner_add_exp_mul_norm_sq) N
 
 /-- **Repaired inner-check complexity bound over `0..N`** (`Finset.range (N + 1)`). -/
 theorem sum_checks_le_succ
-    (htraj :
-      IsAdaptL0L1FWTraj Q f rho L₀Max L₁Max L₀₀ L₁₀ x s L₀In L₁In L₀Out L₁Out nChecks togIn)
-    (hQ : Convex ℝ Q) (hf : IsLocalL0L1Smooth L₀ L₁ f) (hL₀ : L₀ ≤ L₀Max) (hL₁ : L₁ ≤ L₁Max)
-    (hrho : 2 < rho) (hL₀₀ : 0 < L₀₀) (hL₀₀Max : L₀₀ ≤ L₀Max)
-    (hL₁₀ : 0 < L₁₀) (hL₁₀Max : L₁₀ ≤ L₁Max) (N : ℕ) :
+    (htraj : IsAdaptL0L1FWTraj Q f rho L₀₀ L₁₀ x s L₀In L₁In L₀Out L₁Out nChecks togIn)
+    (hQ : Convex ℝ Q) (hf : IsLocalL0L1Smooth L₀ L₁ f)
+    (hrho : 2 < rho) (hL₀₀ : 0 < L₀₀) (hL₁₀ : 0 < L₁₀) (N : ℕ) :
     ∑ i ∈ Finset.range (N + 1), (nChecks i : ℝ) ≤
-      ((N + 1 : ℕ) : ℝ) * (3 + 4 * Real.log (rho + 1) / Real.log (rho - 1)) +
-        2 / Real.log (rho - 1) * Real.log ((L₀Max * L₁Max) / (L₀₀ * L₁₀)) :=
-  htraj.sum_checks_le hQ hf hL₀ hL₁ hrho hL₀₀ hL₀₀Max hL₁₀ hL₁₀Max (N + 1)
+      ((N + 1 : ℕ) : ℝ) * (1 + 2 * Real.log (rho + 1) / Real.log (rho - 1)) + 1 +
+        2 / Real.log (rho - 1) *
+          Real.log (max 1 (max (rho * L₀ / L₀₀) (rho * L₁ / L₁₀))) :=
+  htraj.sum_checks_le hQ hf hrho hL₀₀ hL₁₀ (N + 1)
 
 /-- **Repaired inner-check complexity bound under `IsL0L1Smooth`**. -/
 theorem sum_checks_le_of_isL0L1Smooth
-    (htraj :
-      IsAdaptL0L1FWTraj Q f rho L₀Max L₁Max L₀₀ L₁₀ x s L₀In L₁In L₀Out L₁Out nChecks togIn)
+    (htraj : IsAdaptL0L1FWTraj Q f rho L₀₀ L₁₀ x s L₀In L₁In L₀Out L₁Out nChecks togIn)
     (hQ : Convex ℝ Q) (hf : IsL0L1Smooth L₀ L₁ f) (hL₀_nn : 0 ≤ L₀) (hL₁_nn : 0 ≤ L₁)
-    (hL₀ : L₀ ≤ L₀Max) (hL₁ : L₁ ≤ L₁Max) (hrho : 2 < rho) (hL₀₀ : 0 < L₀₀)
-    (hL₀₀Max : L₀₀ ≤ L₀Max) (hL₁₀ : 0 < L₁₀) (hL₁₀Max : L₁₀ ≤ L₁Max) (N : ℕ) :
+    (hrho : 2 < rho) (hL₀₀ : 0 < L₀₀) (hL₁₀ : 0 < L₁₀) (N : ℕ) :
     ∑ i ∈ Finset.range N, (nChecks i : ℝ) ≤
-      (N : ℝ) * (3 + 4 * Real.log (rho + 1) / Real.log (rho - 1)) +
-        2 / Real.log (rho - 1) * Real.log ((L₀Max * L₁Max) / (L₀₀ * L₁₀)) :=
-  sum_checks_le_of_quad_exp_bnd htraj hQ hL₀_nn hL₁_nn hL₀ hL₁ hrho hL₀₀ hL₀₀Max hL₁₀ hL₁₀Max
+      (N : ℝ) * (1 + 2 * Real.log (rho + 1) / Real.log (rho - 1)) + 1 +
+        2 / Real.log (rho - 1) *
+          Real.log (max 1 (max (rho * L₀ / L₀₀) (rho * L₁ / L₁₀))) :=
+  sum_checks_le_of_quad_exp_bnd htraj hQ hL₀_nn hL₁_nn hrho hL₀₀ hL₁₀
     (isL0L1Smooth_apply_le_add_inner_add_exp_mul_norm_sq hf hL₀_nn hL₁_nn) N
 
 end IsAdaptL0L1FWTraj
@@ -272,28 +351,26 @@ private lemma quad_closedBall_facts (n : ℕ) [NeZero n] {a L₁ : ℝ} (ha : 0 
     IsLocalL0L1Smooth.of_lipschitz_grad ha.le hL₁ (fun z ↦ (hgrad z).differentiableAt) hlip,
     isL0L1Smooth_of_lipschitz_grad hf_conv (fun z ↦ (hgrad z).differentiableAt) hlip hL₁⟩
 
-/-- **Counterexample to the claimed check-count bound.** On `EuclideanSpace ℝ (Fin 1)`, for
-`Q = Metric.closedBall 0 1`, `f x = 5000 * ‖x‖ ^ 2`, `x₀ = (10⁻¹ ^ 4 : ℝ) • e₀`, `rho = 10`,
-`L₀₀ = 1`, `L₁₀ = 1`, `L₀Max = 10 ^ 8`, `L₁Max = 10 ^ 8`, `L₀ = 10 ^ 4`, and `L₁ = 1`, `f` is
+/-- **Counterexample to the literal check-count bound (Section 4, Lemma 3).** On
+`EuclideanSpace ℝ (Fin 1)`, for `Q = Metric.closedBall 0 1`, `f x = 5000 * ‖x‖ ^ 2`,
+`x₀ = (10⁻¹ ^ 4 : ℝ) • e₀`, `rho = 10`, `L₀₀ = 1`, `L₁₀ = 1`, `L₀ = 10 ^ 4`, and `L₁ = 1`, `f` is
 convex and locally `(L₀, L₁)`-smooth, an adaptive trajectory exists, and `nChecks 0` strictly
-exceeds both the literal `N = 0` bound and the `1`-iteration form of the claimed check-count
-bound. -/
+exceeds both the `N = 0` and `N = 1` forms of the claimed check-count bound
+`N * (1 + log(ρ + 1) / log(ρ - 1)) + log(2 * ρ * max L₀ L₁ / (L₀₀ + L₁₀)) / log(ρ - 1)`. -/
 theorem exists_adapt_checks_gt_claimed_bound :
     ∃ (Q : Set (EuclideanSpace ℝ (Fin 1))) (f : EuclideanSpace ℝ (Fin 1) → ℝ)
-      (L₀ L₁ rho L₀Max L₁Max L₀₀ L₁₀ : ℝ)
+      (L₀ L₁ rho L₀₀ L₁₀ : ℝ)
       (x s : ℕ → EuclideanSpace ℝ (Fin 1)) (L₀In L₁In L₀Out L₁Out : ℕ → ℝ)
       (nChecks : ℕ → ℕ) (togIn : ℕ → Bool),
       Convex ℝ Q ∧ IsCompact Q ∧ 0 < L₀ ∧ 0 < L₁ ∧ 2 < rho ∧
-        0 < L₀₀ ∧ L₀₀ ≤ L₀Max ∧ 0 < L₁₀ ∧ L₁₀ ≤ L₁Max ∧ L₀ ≤ L₀Max ∧ L₁ ≤ L₁Max ∧
+        0 < L₀₀ ∧ 0 < L₁₀ ∧
         ConvexOn ℝ univ f ∧ IsLocalL0L1Smooth L₀ L₁ f ∧ IsL0L1Smooth L₀ L₁ f ∧
-        IsAdaptL0L1FWTraj Q f rho L₀Max L₁Max L₀₀ L₁₀ x s L₀In L₁In L₀Out L₁Out nChecks togIn ∧
+        IsAdaptL0L1FWTraj Q f rho L₀₀ L₁₀ x s L₀In L₁In L₀Out L₁Out nChecks togIn ∧
         1 * (1 + Real.log (rho + 1) / Real.log (rho - 1)) +
-          1 / Real.log (rho - 1) *
-            Real.log ((min (rho * L₀) L₀Max + min (rho * L₁) L₁Max) / (L₀₀ + L₁₀)) <
+          1 / Real.log (rho - 1) * Real.log (2 * rho * max L₀ L₁ / (L₀₀ + L₁₀)) <
           (nChecks 0 : ℝ) ∧
         0 * (1 + Real.log (rho + 1) / Real.log (rho - 1)) +
-          1 / Real.log (rho - 1) *
-            Real.log ((min (rho * L₀) L₀Max + min (rho * L₁) L₁Max) / (L₀₀ + L₁₀)) <
+          1 / Real.log (rho - 1) * Real.log (2 * rho * max L₀ L₁ / (L₀₀ + L₁₀)) <
           (nChecks 0 : ℝ) := by
   let E1 := EuclideanSpace ℝ (Fin 1)
   let Q : Set E1 := Metric.closedBall 0 1
@@ -307,9 +384,7 @@ theorem exists_adapt_checks_gt_claimed_bound :
     exists_isAdaptL0L1FWTraj_of_isCompact (convex_closedBall 0 1) (isCompact_closedBall 0 1)
       (by rw [Metric.mem_closedBall, dist_zero_right, show ‖x₀‖ = 10⁻¹ ^ 4 by
             simp [x₀, he₀, norm_smul]]; norm_num)
-      hf_loc (by norm_num : (10 ^ 4 : ℝ) ≤ 10 ^ 8) (by norm_num : (1 : ℝ) ≤ 10 ^ 8)
-      (by norm_num : (2 : ℝ) < 10) (by norm_num : (0 : ℝ) < 1) (by norm_num)
-      (by norm_num : (0 : ℝ) < 1) (by norm_num)
+      hf_loc (by norm_num : (2 : ℝ) < 10) (by norm_num : (0 : ℝ) < 1) (by norm_num : (0 : ℝ) < 1)
   have hgrad0 : gradient f (x 0) = e₀ := by
     rw [hx_eq, (hgrad x₀).gradient]
     simp [x₀, smul_smul]
@@ -324,16 +399,15 @@ theorem exists_adapt_checks_gt_claimed_bound :
     linarith
   have hd_ne : s 0 - x 0 ≠ 0 := fun h0 ↦ lt_irrefl (0 : ℝ) (by
     rwa [sub_eq_zero.1 h0, sub_self, inner_zero_right, neg_zero] at hneg_pos)
-  set trace := adaptInnerTrace 1 10 (10 ^ 8) (10 ^ 8) (2 / 21) (2 / 21) false
-  rw [show adaptInnerTrace ‖gradient f (x 0)‖ 10 (10 ^ 8) (10 ^ 8)
+  set trace := adaptInnerTrace 1 10 (2 / 21) (2 / 21) false
+  rw [show adaptInnerTrace ‖gradient f (x 0)‖ 10
       (adaptDivL₀ (L₀In 0) (L₁In 0) ‖gradient f (x 0)‖ 10)
       (adaptDivL₁ (L₀In 0) (L₁In 0) ‖gradient f (x 0)‖ 10) (togIn 0) = trace by
     rw [htraj.L₀In_zero, htraj.L₁In_zero, hgnorm0, htraj.togIn_zero, adaptDivL₀_def,
       adaptDivL₁_def]
     norm_num [trace]] at hpass hfail
-  have htr_inv := adaptInnerTrace_inv (gnorm := 1) (rho := 10) (L₀Max := 10 ^ 8)
-    (L₁Max := 10 ^ 8) (L₀d := 2 / 21) (L₁d := 2 / 21) false zero_le_one
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  have htr_inv := adaptInnerTrace_inv (gnorm := 1) (rho := 10)
+    (L₀d := 2 / 21) (L₁d := 2 / 21) false zero_le_one (by norm_num) (by norm_num) (by norm_num)
   have hfail_of_le : ∀ j : ℕ, (trace j).1 + (trace j).2.1 ≤ 40000 / 21 →
       ¬ adaptCheckPasses f (x 0) (s 0) (trace j).1 (trace j).2.1 := fun j hsum hok ↦ by
     rw [adaptCheckPasses_iff] at hok
@@ -345,7 +419,7 @@ theorem exists_adapt_checks_gt_claimed_bound :
       rw [show α = adaptStepSize f (trace j).1 (trace j).2.1 (x 0) (s 0) from rfl,
         adaptStepSize_def, hgnorm0, mul_one]
       exact lt_min one_pos (div_pos hneg_pos
-        (mul_pos (mul_pos (add_pos (htr_inv j).1 (htr_inv j).2.2.1) hd_pos) (Real.exp_pos 1)))
+        (mul_pos (mul_pos (add_pos (htr_inv j).1 (htr_inv j).2) hd_pos) (Real.exp_pos 1)))
     have hexact : f (x 0 + α • (s 0 - x 0)) - f (x 0) - α * ⟪gradient f (x 0), s 0 - x 0⟫_ℝ =
         5000 * α ^ 2 * ‖s 0 - x 0‖ ^ 2 := by
       simp only [f]
@@ -365,52 +439,50 @@ theorem exists_adapt_checks_gt_claimed_bound :
       simp only [htr0] at ih
       rcases ih with ⟨hk1, hk2, rfl⟩
       have h0 := htr_inv (2 * k)
-      change 0 < (trace (2 * k)).1 ∧ _ ∧ 0 < (trace (2 * k)).2.1 ∧ _ at h0
+      change 0 < (trace (2 * k)).1 ∧ 0 < (trace (2 * k)).2.1 at h0
       rw [htr0] at h0
-      have h1_eq : trace (2 * k + 1) =
-          (min (a0 * (10 - a0 / (a0 + b0 * 1))) (10 ^ 8), b0, true) := by
-        rw [show trace (2 * k + 1) = adaptInnerStep 1 10 (10 ^ 8) (10 ^ 8) (trace (2 * k)) from
-          adaptInnerTrace_succ _ _ _ _ _ _ _ _, htr0, adaptInnerStep_false]
+      have h1_eq : trace (2 * k + 1) = (a0 * (10 - a0 / (a0 + b0 * 1)), b0, true) := by
+        rw [show trace (2 * k + 1) = adaptInnerStep 1 10 (trace (2 * k)) from
+          adaptInnerTrace_succ _ _ _ _ _ _, htr0, adaptInnerStep_false]
       have h1_pos := htr_inv (2 * k + 1)
       change 0 < (trace (2 * k + 1)).1 ∧ _ at h1_pos
       rw [h1_eq] at h1_pos
-      have hp0 : 0 ≤ a0 / (a0 + b0 * 1) := div_nonneg h0.1.le (by linarith [h0.1, h0.2.2.1])
-      have hp1 : 0 ≤ b0 * 1 / (min (a0 * (10 - a0 / (a0 + b0 * 1))) (10 ^ 8) + b0 * 1) :=
-        div_nonneg (by linarith [h0.2.2.1]) (by linarith [h1_pos.1, h0.2.2.1])
+      have hp0 : 0 ≤ a0 / (a0 + b0 * 1) := div_nonneg h0.1.le (by linarith [h0.1, h0.2])
+      have hp1 : 0 ≤ b0 * 1 / (a0 * (10 - a0 / (a0 + b0 * 1)) + b0 * 1) :=
+        div_nonneg (by linarith [h0.2]) (by linarith [h1_pos.1, h0.2])
       rw [show 2 * (k + 1) = (2 * k + 1) + 1 by ring, show trace ((2 * k + 1) + 1) =
-        adaptInnerStep 1 10 (10 ^ 8) (10 ^ 8) (trace (2 * k + 1)) from
-          adaptInnerTrace_succ _ _ _ _ _ _ _ _, h1_eq,
+        adaptInnerStep 1 10 (trace (2 * k + 1)) from
+          adaptInnerTrace_succ _ _ _ _ _ _, h1_eq,
         adaptInnerStep_true, pow_succ (10 : ℝ) k]
-      exact ⟨(min_le_left _ _).trans (by nlinarith [h0.1]),
-        (min_le_left _ _).trans (by nlinarith [h0.2.2.1]), rfl⟩
+      exact ⟨by nlinarith [h0.1], by nlinarith [h0.2], rfl⟩
   have ht_ge9 : 9 ≤ t := by
     by_contra hlt
     push Not at hlt
     have h4 := hstep_bnds 4
     change (trace 8).1 ≤ _ ∧ (trace 8).2.1 ≤ _ ∧ _ at h4
-    have hmon := adaptInnerTrace_mono (gnorm := 1) (rho := 10) (L₀Max := 10 ^ 8) (L₁Max := 10 ^ 8)
-      (L₀d := 2 / 21) (L₁d := 2 / 21) false zero_le_one (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by omega : t ≤ 8)
+    have hmon := adaptInnerTrace_mono (gnorm := 1) (rho := 10)
+      (L₀d := 2 / 21) (L₁d := 2 / 21) false zero_le_one (by norm_num) (by norm_num)
+      (by norm_num) (by omega : t ≤ 8)
     change (trace t).1 ≤ (trace 8).1 ∧ (trace t).2.1 ≤ (trace 8).2.1 at hmon
     exact hfail_of_le t (by linarith [hmon.1, hmon.2, h4.1, h4.2.1]) hpass
   have hlog9_pos : 0 < Real.log 9 := Real.log_pos (by norm_num)
   have hlog_bnd : Real.log (10 + 1) / Real.log (10 - 1) + 1 / Real.log (10 - 1) *
-      Real.log ((min (10 * 10 ^ 4) (10 ^ 8) + min (10 * 1) (10 ^ 8)) / (1 + 1)) < 7 := by
-    rw [show (min ((10 : ℝ) * 10 ^ 4) (10 ^ 8) + min (10 * 1) (10 ^ 8)) / (1 + 1) = 50005 by
-      norm_num, show (10 : ℝ) + 1 = 11 by norm_num, show (10 : ℝ) - 1 = 9 by norm_num, one_div,
+      Real.log (2 * 10 * max (10 ^ 4 : ℝ) 1 / (1 + 1)) < 7 := by
+    rw [show (2 * 10 * max (10 ^ 4 : ℝ) 1) / (1 + 1) = 10 ^ 5 by norm_num,
+      show (10 : ℝ) + 1 = 11 by norm_num, show (10 : ℝ) - 1 = 9 by norm_num, one_div,
       inv_mul_eq_div, ← add_div, ← Real.log_mul (by norm_num) (by norm_num),
       div_lt_iff₀ hlog9_pos]
-    simpa [Real.log_pow] using Real.log_lt_log (by norm_num : (0 : ℝ) < 11 * 50005)
-      (by norm_num : (11 * 50005 : ℝ) < (9 : ℝ) ^ 7)
+    simpa [Real.log_pow] using Real.log_lt_log (by norm_num : (0 : ℝ) < 11 * 10 ^ 5)
+      (by norm_num : (11 * 10 ^ 5 : ℝ) < (9 : ℝ) ^ 7)
   have hn10 : (10 : ℝ) ≤ (nChecks 0 : ℝ) := by
     rw [hnt]
     exact_mod_cast (by omega : 10 ≤ t + 1)
   have hnn : 0 ≤ Real.log (10 + 1) / Real.log (10 - 1) := by
     rw [show (10 : ℝ) + 1 = 11 by norm_num, show (10 : ℝ) - 1 = 9 by norm_num]
     exact div_nonneg (Real.log_nonneg (by norm_num)) hlog9_pos.le
-  refine ⟨Q, f, 10 ^ 4, 1, 10, 10 ^ 8, 10 ^ 8, 1, 1, x, s, L₀In, L₁In, L₀Out, L₁Out,
+  refine ⟨Q, f, 10 ^ 4, 1, 10, 1, 1, x, s, L₀In, L₁In, L₀Out, L₁Out,
     nChecks, togIn, convex_closedBall 0 1, isCompact_closedBall 0 1, by norm_num, by norm_num,
-    by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num,
+    by norm_num, by norm_num, by norm_num,
     hf_conv, hf_loc, hf_sm, htraj, by linarith, by linarith⟩
 
 end CheckCountBound

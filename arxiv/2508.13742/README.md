@@ -1,13 +1,15 @@
-# Boundary Behavior of Functions in the Schur--Agler Class of the Polydisc (`arXiv:2508.13742v1`)
+# Boundary Behavior of Functions in the Schur--Agler Class of the Polydisc (`arXiv:2508.13742v2`)
 
-Lean 4 formalization of Jim Agler, Connor Evans, Zinaida A. Lykova, and N. J. Young, *Boundary behavior of functions in the Schur-Agler class of the polydisc* (`arXiv:2508.13742v1`). All definitions, theorems, examples, and compiled-source repairs are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Jim Agler, Connor Evans, Zinaida A. Lykova, and N. J. Young, *Boundary behavior of functions in the Schur-Agler class of the polydisc* (`arXiv:2508.13742v2`). All definitions, theorems, examples, and compiled-source repairs are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Boundary behavior of functions in the Schur-Agler class of the polydisc*
 - **Author(s)**: Jim Agler, Connor Evans, Zinaida Lykova, N. J. Young
 - **Copyright**: Copyright © 2026 Jim Agler, Connor Evans, Zinaida Lykova, N. J. Young (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.13742 (`arXiv:2508.13742v1`); arXiv math.CV (2026)
+- **Source**: https://arxiv.org/abs/2508.13742 (`arXiv:2508.13742v2`); arXiv math.CV (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -47,20 +49,20 @@ Lean 4 formalization of Jim Agler, Connor Evans, Zinaida A. Lykova, and N. J. Yo
 
 ## Formalization Notes
 
-Four minor compiled-source discrepancies in `arXiv:2508.13742v1` are resolved with formal counterexamples/disproofs and sharp repaired statements under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with all downstream results proved in full:
+Four minor compiled-source discrepancies in `arXiv:2508.13742v2` are resolved with formal counterexamples/disproofs and sharp repaired statements under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with all downstream results proved in full:
 
-1. **Theorem 1.2 (Section 1, `intro.tex:13-24`, `arXiv:2508.13742v1`):**
+1. **Theorem 1.2 (Section 1, `intro.tex:13-24`, `arXiv:2508.13742v2`):**
    - *Compiled statement:* Item `(3)` prints $\sup_{r<1}\|\varphi(rT_{1},rT_{2})\|_{\mathcal{B}(\mathcal{H})} \le \sup_{\lambda \in \mathbb{D}^{2}}|\varphi(\lambda)|$ for all commuting pairs of contractions $(T_1, T_2)$ on a Hilbert space and asserts equivalence with `(1)` $\varphi \in \mathcal{S}(\mathbb{D}^2)$ and `(2)` $\varphi$ has a model.
    - *Resolution:* By Ando's inequality (`Papers.arxiv_2508_13742.bidisc_ando_general_bound`), the printed inequality in `(3)` holds for every bounded holomorphic function on $\mathbb{D}^2$, including $\varphi \equiv 2$ (`Papers.arxiv_2508_13742.card2_literal_counterexample` in `Papers/arxiv_2508_13742/Defs.lean`), which fails `(1)` and `(2)`. Replacing the right-hand side of `(3)` by $1$ yields the sharp equivalence `Papers.arxiv_2508_13742.bidisc_schur_model_agler_tfae`.
 
-2. **Corollary 3.6 (Section 3, `singularitiesSAd.tex:373-384`, `arXiv:2508.13742v1`):**
+2. **Corollary 3.6 (Section 3, `singularitiesSAd.tex:373-384`, `arXiv:2508.13742v2`):**
    - *Compiled statement:* Asserts $\varphi(E(\tau, R)) \subset E(\omega, \alpha R)$ for every $\varphi \in \mathcal{SA}_d$ and every $R > 0$, where $E(\omega, r) = \{z \in \mathbb{D} : |\omega - z|^2 / (1 - |z|^2) < r\}$ is an open horocycle.
    - *Resolution:* Unimodular constant functions $\varphi \equiv \omega \in \mathbb{T}$ lie in $\mathcal{SA}_d$ (and are explicitly permitted in Theorem 3.2 at `singularitiesSAd.tex:233-235`) and have $\alpha = 0$, giving $E(\omega, 0) = \emptyset$ while $\varphi(E(\tau, R)) = \{\omega\} \neq \emptyset$ (`Papers.arxiv_2508_13742.horocyclecorollary_literal_counterexample` in `Papers/arxiv_2508_13742/BoundaryBehavior.lean`). The sharp inclusion $\varphi(E(\tau, R)) \subseteq E(\omega, \alpha R)$ is proved under $\alpha > 0$ (`Papers.arxiv_2508_13742.mapsTo_horosphere_horocycle`), and the unconditional inclusion $\varphi(E(\tau, R)) \subseteq \{\omega\} \cup E(\omega, \alpha R)$ is proved for all $\varphi \in \mathcal{SA}_d$ (`Papers.arxiv_2508_13742.mapsTo_horosphere_insert_horocycle`), preserving Corollary 3.7 (`Papers.arxiv_2508_13742.isBPoint_tfae`) in full.
 
-3. **Theorem 1.15 & Theorem 9.1 (Sections 1 and 9, `intro.tex:185-206`, `DirDerivs.tex:16-39`, `arXiv:2508.13742v1`):**
+3. **Theorem 1.15 & Theorem 9.1 (Sections 1 and 9, `intro.tex:185-206`, `DirDerivs.tex:16-39`, `arXiv:2508.13742v2`):**
    - *Compiled statement:* Item `(1)` asserts strict positivity $\operatorname{Re}(-h(z)) > 0$ for all $z \in \mathbb{C}_+^d(\tau)$ and all $\varphi \in \mathcal{SA}_d$ with a carapoint $\tau \in \mathbb{T}^d$.
    - *Resolution:* For a unimodular constant function $\varphi \equiv \omega \in \mathbb{T} \subseteq \mathcal{SA}_d$, every $\tau \in \mathbb{T}^d$ is a carapoint with slope function $h \equiv 0$, so $\operatorname{Re}(-h(z)) = 0$ on $\mathbb{C}_+^d(\tau)$ (`Papers.arxiv_2508_13742.directionalderivtheorem_strict_re_counterexample` in `Papers/arxiv_2508_13742/DirectionalDerivCore.lean`). In `Papers.arxiv_2508_13742.directionalDeriv_of_isCarapoint` (`Papers/arxiv_2508_13742/DirectionalDeriv.lean`), we prove $\operatorname{Re}(-h(z)) \ge 0$ unconditionally on $\mathbb{C}_+^d(\tau)$, together with the sharp equivalence that $\operatorname{Re}(-h(z)) > 0$ on $\mathbb{C}_+^d(\tau)$ if and only if $\varphi$ is non-constant on $\mathbb{D}^d$, while explicitly exposing the desingularized model `(M, gm, Y, uτ)` and `h = slopeFn Y τ uτ` from the `Moreover` clause.
 
-4. **Equation (11.14) / Colligation Matrix $D$ (Section 11, `model.tex:303-319`, `arXiv:2508.13742v1`):**
+4. **Equation (11.14) / Colligation Matrix $D$ (Section 11, `model.tex:303-319`, `arXiv:2508.13742v2`):**
    - *Compiled statement:* Prints a $9 \times 9$ matrix $D$ in Section 11, equation (11.14), as part of a unitary colligation $L = \begin{bmatrix} 0 & 1 \otimes \beta \\ \gamma \otimes 1 & D \end{bmatrix}$ on $\mathbb{C} \oplus \mathbb{C}^9$ realizing Knese's tridisc rational inner function $\varphi_3$.
    - *Resolution:* The printed matrix $D$ satisfies the state equation $v(\lambda) - \gamma = D \lambda_P v(\lambda)$ on $\mathbb{D}^3$ (`Papers.arxiv_2508_13742.phi3DPrinted_state_eq`), because $\operatorname{span}\{\lambda_P v(\lambda) : \lambda \in \mathbb{D}^3\} \subset \mathbb{C}^9$ has dimension $6 < 9$ (leaving a $3$-dimensional orthogonal complement per row of $D$, while $\operatorname{span}\{(1, \lambda_P v(\lambda)) : \lambda \in \mathbb{D}^3\} \subset \mathbb{C} \oplus \mathbb{C}^9$ has dimension $7 < 10$, still leaving codimension $3$). However, the printed matrix $D$ in (11.14) fails unitarity and contractivity across rows $2, 3, 5, 6, 8, 9$ and columns $1, 3, 4, 6, 7, 9$ (explicitly differing from the minimum-norm contractive pseudoinverse solution in rows $2$ and $6$, and failing unitarity on all six of rows $2, 3, 5, 6, 8, 9$), so the resulting colligation $L$ is neither an isometry nor a contraction (`Papers.arxiv_2508_13742.not_isometry_phi3ColligationPrinted` at $(0, e_1)$ and `Papers.arxiv_2508_13742.not_contractive_phi3ColligationPrinted` at $(2\sqrt{3}, e_1)$ in `Papers/arxiv_2508_13742/TridiscModel.lean`). Constructing an explicit $S_3$-symmetric $9 \times 9$ operator `Papers.arxiv_2508_13742.phi3DUnitary` with the exact same $(0, \beta, \gamma)$ yields a genuine unitary colligation `Papers.arxiv_2508_13742.phi3UnitaryRealization` realizing $\varphi_3$ on $\mathbb{D}^3$ (`Papers.arxiv_2508_13742.phi3_transfer_eq`).

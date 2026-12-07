@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaia Marangon, Antonio Ponno, Lorenzo
    Zanelli, "From Klein-Gordon-Wave to Schrödinger-Wave: a Normal Form Approach",
-   arXiv:2504.20576 (v1), https://arxiv.org/abs/2504.20576, DOI:
+   arXiv:2504.20576 (v2), https://arxiv.org/abs/2504.20576, DOI:
    https://doi.org/10.1088/1751-8121/ae31c4. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ This module proves formal adjoint rules for real-linear Schwartz field extractor
 `BirkhoffPhaseSpace E` together with explicit variational gradient formulas for quadratic, cubic,
 quartic, and gradient-dot-product Schwartz integrals under standard Lean axioms. These rules drive
 the explicit functional derivative and Poisson bracket calculations for the Klein--Gordon--Wave
-perturbation theory (`arXiv:2504.20576v1`, Marangon, Ponno, and Zanelli).
+perturbation theory (`arXiv:2504.20576v2`, Marangon, Ponno, and Zanelli).
 
 ## Main declarations
 
@@ -34,7 +34,7 @@ perturbation theory (`arXiv:2504.20576v1`, Marangon, Ponno, and Zanelli).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2504.20576v1`):
+Corresponds to `main.tex` (`arXiv:2504.20576v2`):
 - Subsections 3.1--3.2 (`\label{sec:firstHamEq}`, `\label{sec:secondHamEq}`), Section 4
   (`\label{sec:normalFormComputation}`), and Appendix B (`\label{sec:app_LG1PoissonBrackets}`):
   functional differentiation of polynomial local field integrals and Laplacian integration by parts.

@@ -1,5 +1,7 @@
 # Continuous Nowhere Differentiable Multivariate Functions (`arXiv:2510.13061`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Maria Girardi and Ralph Howard, *Continuous nowhere differentiable
 multivariate functions*, establishing that for every bounded open set $U \subseteq \mathbb{R}^d$,
 the set of functions in $C(\overline{U})$ that are strongly nowhere differentiable on $U$ (failing
@@ -11,7 +13,7 @@ contains a dense $G_\delta$ subset of the Banach space $C(\overline{U})$.
 - **Title**: *Continuous nowhere differentiable multivariate functions*
 - **Author(s)**: Maria Girardi and Ralph Howard
 - **Source**: [https://arxiv.org/abs/2510.13061](https://arxiv.org/abs/2510.13061)
-  (`arXiv:2510.13061`, `non_diff.tex`, dated October 12, 2025)
+  (`arXiv:2510.13061v1`, `non_diff.tex`, dated October 12, 2025)
 - **Copyright**: Copyright © 2025 Maria Girardi and Ralph Howard (retained under the Creative
   Commons Attribution 4.0 International license).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) —

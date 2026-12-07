@@ -15,12 +15,12 @@ public import Papers.arxiv_2507_03481.StrongDualityAndThreshold
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
 /-!
-# Two-Class Threshold Partition Attainment (`arXiv:2507.03481v1`)
+# Two-Class Threshold Partition Attainment (`arXiv:2507.03481v3`)
 
 Two-class cardinality-threshold achievability and attainment of Csiszár's second expurgated
 JSCC exponent for Moeini and Guillén i Fàbregas,
 *Class-Based Expurgation Attains Csiszár's Expurgated Source-Channel Exponent*
-(`arXiv:2507.03481v1`, Sections III.C, VI.E):
+(`arXiv:2507.03481v3`, Sections III.C, VI.E):
 * `lem_partition_linear_iff`, `eq_proof_partition_spurious_t_counterexample`
 * `lem_partition_target`, `lem_partition` (Lemma `lem-partition`; see `PartitionCounterexample`
   for the zero-Bhattacharyya fixed-threshold counterexample)

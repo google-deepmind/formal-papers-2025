@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liqian Qin, Yuchao Tang, Jigen Peng,
    "Nonlinear forward-backward-half forward splitting with momentum for monotone inclusions",
-   arXiv:2510.24489 (arXiv:2510.24489v1), https://arxiv.org/abs/2510.24489. Original paper
+   arXiv:2510.24489 (arXiv:2510.24489v2), https://arxiv.org/abs/2510.24489. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -18,7 +18,7 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 /-!
 # Deterministic Weak and R-Linear Convergence of Algorithm 3.1
 
-Formalizes Sections 3.1 and 3.2 of Qin, Tang, and Peng (`arXiv:2510.24489v1`, L387–644):
+Formalizes Sections 3.1 and 3.2 of Qin, Tang, and Peng (`arXiv:2510.24489v2`, L387–644):
 
 - Lyapunov function `Φ_k(x)` (`detLyapunov`, eq. `\label{Phik}`, L390) and nonnegativity bound
   (`detLyapunov_lower_bound`, eq. `\label{12}`, L495–499).

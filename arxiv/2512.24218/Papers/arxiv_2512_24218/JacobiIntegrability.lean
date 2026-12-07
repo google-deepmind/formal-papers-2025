@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Yuhki Hosoya, "An Equivalence Result on the
-Order of Differentiability in Frobenius' Theorem", arXiv:2512.24218 (v1),
+Order of Differentiability in Frobenius' Theorem", arXiv:2512.24218 (v3),
 https://arxiv.org/abs/2512.24218 (DOI: 10.23952/cot.2027.11). Original paper copyright (c)
 2025-2026 Yuhki Hosoya, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -39,7 +39,7 @@ Pointwise and almost-everywhere reductions of Jacobi's integrability condition, 
 Nikliborc's integrability condition for the reduced ratio vector field `f_i = -g_i / g_n`, and
 Friedrichs smooth bump-convolution approximation with linear commutator decay for locally Lipschitz
 Nikliborc-integrable fields, formalizing Yuhki Hosoya's "An Equivalence Result on the Order of
-Differentiability in Frobenius' Theorem" (`arXiv:2512.24218v1`).
+Differentiability in Frobenius' Theorem" (`arXiv:2512.24218v3`).
 
 ## Main declarations
 
@@ -68,7 +68,7 @@ Differentiability in Frobenius' Theorem" (`arXiv:2512.24218v1`).
 
 ## Source correspondence
 
-Read against `LI4.tex` (`arXiv:2512.24218v1`):
+Read against `LI4.tex` (`arXiv:2512.24218v3`):
 - Section 3.2, `\label{KEY2}` (lines 253-281): reduction of Jacobi's integrability condition at `x`
   to pairwise distinct indices and to triples fixing a coordinate `kStar` with `g x kStar ≠ 0`
   (`TotalDiffEq.satisfiesJacobiAt_tfae`, `TotalDiffEq.satisfiesJacobiAt_iff_pairwise_distinct`,

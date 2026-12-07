@@ -91,13 +91,13 @@ axioms:
 
 ## Formalization Notes
 
-* Section 4.1 (`\label{eq_semplificata}` and `\label{eq:termine_noto_BVP}`): writes
+* Section 4.1 (Eq. (34) and Eq. (36)): writes
   $h(x_j) - A_1(x_j)\gamma_1 - A_2(x_j)\gamma_2$ instead of $h(x_j) - A_1(x_j)\gamma_1 -
   A_n(x_j)\gamma_2$ (1-based indexing for the right boundary node $x_n = T$); see
   `MultinodeCovering.bvpCollocRHSLiteral`, `MultinodeCovering.bvpCollocApproxLiteral`,
   `bvpCollocRHSLiteral_ne_bvpCollocRHS`, and `bvpExample1_threeNode_literal_approx_ne` on
   `unitThreeNodeCovering`.
-* Section 4.1 (`\label{Theo1}` proof display): writes $g_1(x)\gamma_1 + g_2(x)\gamma_2$ instead of
+* Section 4.1 (Theorem 4.1 proof display): writes $g_1(x)\gamma_1 + g_2(x)\gamma_2$ instead of
   $g_1(x)\gamma_1 + g_n(x)\gamma_2$ (`bvpExample1_threeNode_literal_display_ne`), and leaves
   implicit that the covering stencil size satisfies $d + 1 \le p$ and the smoothness exponent
   satisfies $2 < \mu$ (ensuring $g_i''$ and $D^\alpha \mathcal{M}_\mu[\phi]$ commute with finite
@@ -105,7 +105,7 @@ axioms:
   `BagleyTorvikIVP.AdmissibleCollocation`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set
 open scoped Polynomial Topology
@@ -129,7 +129,8 @@ global node `i : Fin n`:
 $$A_i(x) = \rho g_i''(x) + \lambda \widetilde{D}^\alpha g_i(x) + \sigma g_i(x),$$
 where $\widetilde{D}^\alpha g_i(x)$ is the Gauss–Jacobi quadrature `caputoCardinalQuad` of order
 $N = \lceil (n - m) / 2 \rceil$. -/
-noncomputable def shepardBTCollocOp (P : BagleyTorvikBVP) (μ : ℝ) (i : Fin n) (x : ℝ) : ℝ :=
+@[expose] noncomputable def shepardBTCollocOp (P : BagleyTorvikBVP) (μ : ℝ) (i : Fin n)
+    (x : ℝ) : ℝ :=
   P.ρ * iteratedDeriv 2 (C.cardinalBasis μ i) x +
     P.lam * C.caputoCardinalQuad μ P.m P.α i x +
     P.σ * C.cardinalBasis μ i x
@@ -142,7 +143,7 @@ theorem shepardBTCollocOp_def (P : BagleyTorvikBVP) (μ : ℝ) (i : Fin n) (x : 
 
 /-- Discrete Bagley–Torvik collocation operator applied to a nodal vector `y : Fin n → ℝ`:
 $\sum_{i=0}^{n-1} A_i(x)\, y_i$. -/
-noncomputable def shepardBTCollocVec (ρ lam σ : ℝ) (m : ℕ) (α μ : ℝ)
+@[expose] noncomputable def shepardBTCollocVec (ρ lam σ : ℝ) (m : ℕ) (α μ : ℝ)
     (y : Fin n → ℝ) (x : ℝ) : ℝ :=
   ρ * iteratedDeriv 2 (C.multinodeShepardVec μ y) x +
     lam * C.caputoShepardVecQuad μ m α y x +
@@ -182,7 +183,7 @@ theorem shepardBTCollocVec_eval_poly (hn : 1 ≤ n) (ρ lam σ : ℝ) {m : ℕ}
 
 /-- Interior BVP collocation matrix $\mathcal{A} \in \mathbb{R}^{(n-2)\times(n-2)}$ with entries
 $\mathcal{A}_{j, i} = A_{i+1}(x_{j+1})$ for `j i : Fin (n - 2)`. -/
-noncomputable def bvpCollocMatrix (P : BagleyTorvikBVP) (μ : ℝ) :
+@[expose] noncomputable def bvpCollocMatrix (P : BagleyTorvikBVP) (μ : ℝ) :
     Matrix (Fin (n - 2)) (Fin (n - 2)) ℝ :=
   Matrix.of fun j i ↦
     C.shepardBTCollocOp P μ ⟨i.1 + 1, by omega⟩ (C.nodes ⟨j.1 + 1, by omega⟩)
@@ -195,7 +196,7 @@ theorem bvpCollocMatrix_apply (P : BagleyTorvikBVP) (μ : ℝ) (j i : Fin (n - 2
 /-- Repaired right-hand side vector $\mathbf{b} \in \mathbb{R}^{n-2}$ for the BVP collocation
 system, subtracting the left boundary term $A_0(x_{j+1}) \gamma_1$ and the right boundary term
 $A_{n-1}(x_{j+1}) \gamma_2$ (indexed at the last node $x_{n-1} = T$). -/
-noncomputable def bvpCollocRHS (P : BagleyTorvikBVP) (μ : ℝ) (hn : 2 ≤ n) :
+@[expose] noncomputable def bvpCollocRHS (P : BagleyTorvikBVP) (μ : ℝ) (hn : 2 ≤ n) :
     Fin (n - 2) → ℝ := fun j ↦
   P.h (C.nodes ⟨j.1 + 1, by omega⟩) -
     C.shepardBTCollocOp P μ ⟨0, by omega⟩ (C.nodes ⟨j.1 + 1, by omega⟩) * P.γ₁ -
@@ -210,7 +211,7 @@ theorem bvpCollocRHS_def (P : BagleyTorvikBVP) (μ : ℝ) (hn : 2 ≤ n) (j : Fi
 /-- Literal printed BVP right-hand side from `eq_semplificata` / `eq:termine_noto_BVP`, which
 writes $A_2(x_{j+1}) \gamma_2$ (1-based index `2`, i.e. 0-based `⟨1, _⟩`) instead of
 $A_n(x_{j+1}) \gamma_2$ (0-based `⟨n - 1, _⟩`). -/
-noncomputable def bvpCollocRHSLiteral (P : BagleyTorvikBVP) (μ : ℝ) (hn : 2 ≤ n) :
+@[expose] noncomputable def bvpCollocRHSLiteral (P : BagleyTorvikBVP) (μ : ℝ) (hn : 2 ≤ n) :
     Fin (n - 2) → ℝ := fun j ↦
   P.h (C.nodes ⟨j.1 + 1, by omega⟩) -
     C.shepardBTCollocOp P μ ⟨0, by omega⟩ (C.nodes ⟨j.1 + 1, by omega⟩) * P.γ₁ -
@@ -224,10 +225,11 @@ theorem bvpCollocRHSLiteral_def (P : BagleyTorvikBVP) (μ : ℝ) (hn : 2 ≤ n) 
 
 /-- Assembled global nodal vector from boundary values $\gamma_1, \gamma_2$ and interior vector
 `y_int : Fin (n - 2) → ℝ`. -/
-def bvpExtendVec (hn : 2 ≤ n) (γ₁ γ₂ : ℝ) (y_int : Fin (n - 2) → ℝ) : Fin n → ℝ := fun i ↦
-  if h0 : i.1 = 0 then γ₁
-  else if hl : i.1 = n - 1 then γ₂
-  else y_int ⟨i.1 - 1, by omega⟩
+@[expose] def bvpExtendVec (hn : 2 ≤ n) (γ₁ γ₂ : ℝ) (y_int : Fin (n - 2) → ℝ) : Fin n → ℝ :=
+  fun i ↦
+    if h0 : i.1 = 0 then γ₁
+    else if hl : i.1 = n - 1 then γ₂
+    else y_int ⟨i.1 - 1, by omega⟩
 
 /-- Definitional unfolding of `bvpExtendVec`. -/
 theorem bvpExtendVec_def (hn : 2 ≤ n) (γ₁ γ₂ : ℝ) (y_int : Fin (n - 2) → ℝ) (i : Fin n) :
@@ -274,7 +276,8 @@ private lemma sum_fin_split_boundary {n : ℕ} (hn : 3 ≤ n) (f : Fin n → ℝ
 /-- Reconstructed multinode Shepard BVP collocation approximant $\tilde{y}(x) =
 \sum_{i=0}^{n-1} g_i(x) \tilde{y}_i$ using the unique solution $\mathbf{y} = \mathcal{A}^{-1}
 \mathbf{b}$ when $\mathcal{A}$ is invertible (and `0` outside). -/
-noncomputable def bvpCollocApprox (P : BagleyTorvikBVP) (μ : ℝ) (hn : 2 ≤ n) (x : ℝ) : ℝ :=
+@[expose] noncomputable def bvpCollocApprox (P : BagleyTorvikBVP) (μ : ℝ) (hn : 2 ≤ n)
+    (x : ℝ) : ℝ :=
   C.multinodeShepardVec μ
     (bvpExtendVec hn P.γ₁ P.γ₂ ((C.bvpCollocMatrix P μ)⁻¹ *ᵥ C.bvpCollocRHS P μ hn)) x
 
@@ -285,7 +288,8 @@ theorem bvpCollocApprox_def (P : BagleyTorvikBVP) (μ : ℝ) (hn : 2 ≤ n) (x :
 
 /-- Reconstructed multinode Shepard BVP collocation approximant built from the literal printed
 right-hand side `bvpCollocRHSLiteral`. -/
-noncomputable def bvpCollocApproxLiteral (P : BagleyTorvikBVP) (μ : ℝ) (hn : 2 ≤ n) (x : ℝ) : ℝ :=
+@[expose] noncomputable def bvpCollocApproxLiteral (P : BagleyTorvikBVP) (μ : ℝ) (hn : 2 ≤ n)
+    (x : ℝ) : ℝ :=
   C.multinodeShepardVec μ
     (bvpExtendVec hn P.γ₁ P.γ₂ ((C.bvpCollocMatrix P μ)⁻¹ *ᵥ C.bvpCollocRHSLiteral P μ hn)) x
 
@@ -311,7 +315,7 @@ lemma bvpExtendVec_eval_eq (hn : 3 ≤ n) (γ₁ γ₂ : ℝ) {y : ℝ → ℝ}
 
 /-- Discrete IVP collocation operator for `BagleyTorvikIVP`, identical in formula to the
 constant-coefficient differential operator evaluated on cardinal basis functions. -/
-noncomputable def ivpBTCollocOp (P : BagleyTorvikIVP) (μ : ℝ) (i : Fin n) (x : ℝ) : ℝ :=
+@[expose] noncomputable def ivpBTCollocOp (P : BagleyTorvikIVP) (μ : ℝ) (i : Fin n) (x : ℝ) : ℝ :=
   P.ρ * iteratedDeriv 2 (C.cardinalBasis μ i) x +
     P.lam * C.caputoCardinalQuad μ P.m P.α i x +
     P.σ * C.cardinalBasis μ i x
@@ -325,7 +329,7 @@ theorem ivpBTCollocOp_def (P : BagleyTorvikIVP) (μ : ℝ) (i : Fin n) (x : ℝ)
 /-- Overdetermined IVP collocation matrix $\mathcal{A} \in \mathbb{R}^{n \times (n - 1)}$:
 * rows `0, ..., n - 2` (`j.1 < n - 1`): $\mathcal{A}_{j, i} = A_{i+1}(x_{j+1})$;
 * last row `n - 1` (`j.1 = n - 1`): $\mathcal{A}_{n-1, i} = g'_{i+1}(0)$. -/
-noncomputable def ivpCollocMatrix (P : BagleyTorvikIVP) (μ : ℝ) :
+@[expose] noncomputable def ivpCollocMatrix (P : BagleyTorvikIVP) (μ : ℝ) :
     Matrix (Fin n) (Fin (n - 1)) ℝ :=
   Matrix.of fun j i ↦
     if hj : j.1 < n - 1 then
@@ -350,7 +354,8 @@ theorem ivpCollocMatrix_apply_init (P : BagleyTorvikIVP) (μ : ℝ) (hn : 1 ≤ 
 /-- IVP collocation right-hand side vector $\mathbf{b} \in \mathbb{R}^n$:
 * rows `0, ..., n - 2`: $h(x_{j+1}) - A_0(x_{j+1}) \gamma_1$;
 * last row `n - 1`: $\gamma_2 - g'_0(0) \gamma_1$. -/
-noncomputable def ivpCollocRHS (P : BagleyTorvikIVP) (μ : ℝ) (hn : 1 ≤ n) : Fin n → ℝ :=
+@[expose] noncomputable def ivpCollocRHS (P : BagleyTorvikIVP) (μ : ℝ) (hn : 1 ≤ n) :
+    Fin n → ℝ :=
   fun j ↦
     if hj : j.1 < n - 1 then
       P.h (C.nodes ⟨j.1 + 1, by omega⟩) -
@@ -374,7 +379,7 @@ theorem ivpCollocRHS_apply_init (P : BagleyTorvikIVP) (μ : ℝ) (hn : 1 ≤ n) 
 
 /-- Least-squares normal-equation vector `(Aᵀ * A)⁻¹ *ᵥ (Aᵀ *ᵥ b)` for the IVP collocation
 system $\mathcal{A} \mathbf{y} = \mathbf{b}$. -/
-noncomputable def ivpLeastSquaresVec (P : BagleyTorvikIVP) (μ : ℝ) (hn : 1 ≤ n) :
+@[expose] noncomputable def ivpLeastSquaresVec (P : BagleyTorvikIVP) (μ : ℝ) (hn : 1 ≤ n) :
     Fin (n - 1) → ℝ :=
   let A := C.ivpCollocMatrix P μ
   (Aᵀ * A)⁻¹ *ᵥ (Aᵀ *ᵥ C.ivpCollocRHS P μ hn)
@@ -386,8 +391,9 @@ theorem ivpLeastSquaresVec_def (P : BagleyTorvikIVP) (μ : ℝ) (hn : 1 ≤ n) :
 
 /-- Assembled global nodal vector from initial value $\gamma_1$ at $x_0 = 0$ and remaining nodal
 values `y_rest : Fin (n - 1) → ℝ` at $x_1, \dots, x_{n-1}$. -/
-def ivpExtendVec (hn : 1 ≤ n) (γ₁ : ℝ) (y_rest : Fin (n - 1) → ℝ) : Fin n → ℝ := fun i ↦
-  if hi : i.1 = 0 then γ₁ else y_rest ⟨i.1 - 1, by omega⟩
+@[expose] def ivpExtendVec (hn : 1 ≤ n) (γ₁ : ℝ) (y_rest : Fin (n - 1) → ℝ) : Fin n → ℝ :=
+  fun i ↦
+    if hi : i.1 = 0 then γ₁ else y_rest ⟨i.1 - 1, by omega⟩
 
 /-- Definitional unfolding of `ivpExtendVec`. -/
 theorem ivpExtendVec_def (hn : 1 ≤ n) (γ₁ : ℝ) (y_rest : Fin (n - 1) → ℝ) (i : Fin n) :
@@ -426,7 +432,8 @@ private lemma sum_fin_split_initial {n : ℕ} (hn : 1 ≤ n) (f : Fin n → ℝ)
 /-- Reconstructed multinode Shepard IVP collocation approximant $\tilde{y}(x) =
 \sum_{i=0}^{n-1} g_i(x) \tilde{y}_i$ from the least-squares solution vector
 `ivpLeastSquaresVec`. -/
-noncomputable def ivpCollocApprox (P : BagleyTorvikIVP) (μ : ℝ) (hn : 1 ≤ n) (x : ℝ) : ℝ :=
+@[expose] noncomputable def ivpCollocApprox (P : BagleyTorvikIVP) (μ : ℝ) (hn : 1 ≤ n)
+    (x : ℝ) : ℝ :=
   C.multinodeShepardVec μ (ivpExtendVec hn P.γ₁ (C.ivpLeastSquaresVec P μ hn)) x
 
 theorem ivpCollocApprox_def (P : BagleyTorvikIVP) (μ : ℝ) (hn : 1 ≤ n) (x : ℝ) :

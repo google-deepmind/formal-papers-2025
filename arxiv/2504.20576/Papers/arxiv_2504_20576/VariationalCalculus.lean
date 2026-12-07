@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaia Marangon, Antonio Ponno, Lorenzo
    Zanelli, "From Klein-Gordon-Wave to Schrödinger-Wave: a Normal Form Approach",
-   arXiv:2504.20576 (v1), https://arxiv.org/abs/2504.20576, DOI:
+   arXiv:2504.20576 (v2), https://arxiv.org/abs/2504.20576, DOI:
    https://doi.org/10.1088/1751-8121/ae31c4. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ import TauCeti.Analysis.Distribution.SchwartzSpace.Basic
 
 This module develops the four-component Schwartz variational gradient calculus `(δF/δψ, δF/δψ*,
 δF/δϕ, δF/δp_ϕ)` on `BirkhoffPhaseSpace E` under standard Lean axioms for the Hamiltonian
-perturbation theory of the Klein--Gordon--Wave system (`arXiv:2504.20576v1`, Marangon, Ponno, and
+perturbation theory of the Klein--Gordon--Wave system (`arXiv:2504.20576v2`, Marangon, Ponno, and
 Zanelli):
 
 - nondegeneracy of the variational pairing `varGradPair` on Schwartz space,
@@ -37,7 +37,7 @@ Zanelli):
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2504.20576v1`):
+Corresponds to `main.tex` (`arXiv:2504.20576v2`):
 - Section 2 (`\label{sec:model}`, lines 314--316) and Subsections 3.1--3.2
   (`\label{sec:firstHamEq}`, `\label{sec:secondHamEq}`): functional derivatives
   `\delta F / \delta \psi`, `\delta F / \delta \psi^*`, `\delta F / \delta \phi`, and

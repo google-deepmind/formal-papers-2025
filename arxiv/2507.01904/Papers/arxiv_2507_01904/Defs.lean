@@ -35,7 +35,7 @@ import TauCeti.Data.Fin.Basic
 # Basic Definitions, Conformal Covariance, Ordered Triples, and Triangle Prefactors
 
 This module formalizes the foundational definitions and basic theorems of Sections 2 and 2.1 (and
-triangle prefactors of Section 3.1) of Alkalaev and Mandrygin (`arXiv:2507.01904v1`):
+triangle prefactors of Section 3.1) of Alkalaev and Mandrygin (`arXiv:2507.01904v2`):
 
 1. Squared Euclidean distances `sqDist`, the $n$-point parametric conformal integral
    `conformalIntegral`, the conformality constraint `IsConformalWeights`, and exact agreement

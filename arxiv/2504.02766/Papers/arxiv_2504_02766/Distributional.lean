@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yujun Huang, Marius Furter, Gioele Zardini,
-   "On Composable and Parametric Uncertainty in Systems Co-Design", arXiv:2504.02766 (v1),
+   "On Composable and Parametric Uncertainty in Systems Co-Design", arXiv:2504.02766 (v2),
    https://arxiv.org/abs/2504.02766. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,11 +14,11 @@ public import PaperLib.Order.UpperLower.DesignProblem
 public import PaperLib.Order.UpperLower.UpperSetSigma
 
 /-!
-# Distributional Framework for Uncertainty in Co-Design (`arXiv:2504.02766v1`, Section 3.1)
+# Distributional Framework for Uncertainty in Co-Design (`arXiv:2504.02766v2`, Section 3.1)
 
 This module formalizes Section 3.1 (`chapters/uncertain_dp.tex:16-65`) and the corresponding proofs
 in Appendix (`chapters/appendix.tex:7-21`) of
-*On Composable and Parametric Uncertainty in Systems Co-Design* (`arXiv:2504.02766v1`):
+*On Composable and Parametric Uncertainty in Systems Co-Design* (`arXiv:2504.02766v2`):
 - **Probability distributions on posets**: `PosetDist P` as
   probability measures on `(P, upperSet P)`.
 - **Dirac inclusion and pushforward lifting**:
@@ -60,7 +60,7 @@ in Appendix (`chapters/appendix.tex:7-21`) of
 ## Source correspondence
 
 Compiled source `chapters/uncertain_dp.tex` and
-`chapters/appendix.tex` (`arXiv:2504.02766v1`):
+`chapters/appendix.tex` (`arXiv:2504.02766v2`):
 - Definition 14 (`uncertain_dp.tex:22-25`): `PosetDist`.
 - Lemma 2 (`uncertain_dp.tex:29-39`, `appendix.tex:7-9`):
   `posetDiracInclusion`, `posetDiracInclusion_apply`, `posetDiracInclusion_injective`,

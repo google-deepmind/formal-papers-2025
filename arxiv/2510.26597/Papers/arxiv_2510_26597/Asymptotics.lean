@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: El-Mehdi Mehiri, "Bijections Between
    Smirnov Words and Hamiltonian Cycles in Complete Multipartite Graphs", arXiv:2510.26597,
-   https://arxiv.org/abs/2510.26597v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2510.26597v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 
 This module completes the formalization of Table 2 and Section 5 of El-Mehdi Mehiri, *Bijections
 Between Smirnov Words and Hamiltonian Cycles in Complete Multipartite Graphs*
-(`arXiv:2510.26597v1`), establishing exact finite counts, strict positivity for all `m ≥ 3` and
+(`arXiv:2510.26597v2`), establishing exact finite counts, strict positivity for all `m ≥ 3` and
 `n ≥ 1`, sharp `n → ∞` asymptotic equivalences, logarithmic expansions, and successive-ratio
 asymptotics under standard Lean axioms.
 
@@ -70,16 +70,16 @@ asymptotics under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2510.26597v1`): Table 2 and Section 5 (`\label{sec:Asymptotic}`,
+* `main.tex` (`arXiv:2510.26597v2`): Table 2 and Section 5 (`\label{sec:Asymptotic}`,
   and the successive-ratio formulas for `R_m(n)`).
 
 ## Formalization Notes
 
-* In Table 2 of `arXiv:2510.26597v1`, the `(m, n) = (5, 5)` entry is
+* In Table 2 of `arXiv:2510.26597v2`, the `(m, n) = (5, 5)` entry is
   printed as `2390860800330129294300`, transposing the two leading 10-digit blocks of the exact
   value `H 5 5 = 3301292943239086080000` (`table_two_five_five_counterexample`).
 * In Proposition 2 (`\label{prop:asymptotic-estimate}`, Eqs. `\label{eq:AsymptoticSm}` and
-  `\label{eq:AsymptoticHm}`) of `arXiv:2510.26597v1`, the heuristic independence argument omits the
+  `\label{eq:AsymptoticHm}`) of `arXiv:2510.26597v2`, the heuristic independence argument omits the
   multinomial-conditioning prefactor
   `smirnovAsymptoticConst m = (1 / m^2) * (m / (m - 2))^((m - 1) / 2)`, which lies strictly in
   `(0, 1)` for every `m ≥ 3`. Thus the unscaled formulas are valid up to order of magnitude

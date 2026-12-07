@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Frank E. Curtis, Shima Dezfulian, Andreas
    Waechter, "An interior-point algorithm for continuous nonlinearly constrained optimization
-   with noisy function and derivative evaluations", arXiv:2502.11302,
+   with noisy function and derivative evaluations", arXiv:2502.11302 (v1),
    https://arxiv.org/abs/2502.11302, DOI: https://doi.org/10.1007/s10107-026-02433-2. Original
-   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -33,10 +33,10 @@ and non-vanishing complementary oblique projectors `1 ≤ ‖P̄_k‖`.
 ## Source correspondence
 
 * `body.tex` (`arXiv:2502.11302v1`):
-  - Boundary slack positivity (`\eqref{eq.barrier}`, `Algorithm \ref{alg.exact_alg}`,
+  - Boundary slack positivity (`(7)`, `Algorithm 1`,
     `body.tex:98, 215, 291, 320`).
-  - Closed vs half-open Cauchy interval (`Lemma \ref{eq.prelim_alpha}`, `body.tex:367-371`).
-  - Non-vanishing oblique projector (`Lemma \ref{lemma.ub_epsku}`, `body.tex:627-631`).
+  - Closed vs half-open Cauchy interval (`Lemma 4.3`, `body.tex:367-371`).
+  - Non-vanishing oblique projector (`Lemma 4.9`, `body.tex:627-631`).
 
 ## Formalization notes
 
@@ -45,7 +45,7 @@ Provides compiling `Fin 1` and `Fin 2` counterexamples referenced in
 division-by-zero guard benchmark for `prelimBound`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set
 open scoped BigOperators InnerProductSpace Matrix.Norms.L2Operator MatrixOrder Topology

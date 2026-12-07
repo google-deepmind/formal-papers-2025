@@ -17,6 +17,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.Analysis.Normed.Group.FunctionSeries
+import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
@@ -43,13 +44,19 @@ bounds for the canonical feature maps of Taylor and radial kernels under standar
   shared-feature pullback maps and perturbation bounds in `C(X, ℝ)`.
 * `Papers.arxiv_2506_03661.taylorDerivBound`,
   `Papers.arxiv_2506_03661.taylorDerivBound_nonneg`,
-  `Papers.arxiv_2506_03661.norm_kolmogorovFeature_taylorKernel_sub_le`:
-  `1/2`-Hölder continuity of the canonical feature map for Taylor kernels.
+  `Papers.arxiv_2506_03661.norm_kolmogorovFeature_taylorKernel_sub_le`,
+  `Papers.arxiv_2506_03661.not_taylorDerivBound_bddAbove_of_summable_only`:
+  `1/2`-Hölder continuity of the canonical feature map for Taylor kernels under the sharp
+  `C¹` boundary derivative summability condition, plus a counterexample showing that convergence
+  of `∑' n, a n * (4 * D²) ^ n` alone does not make `|K'|` bounded on `(-4 * D², 4 * D²)` or
+  `[-4 * D², 4 * D²]`.
 * `Papers.arxiv_2506_03661.radialDerivBound`,
   `Papers.arxiv_2506_03661.radialDerivBound_nonneg`,
   `Papers.arxiv_2506_03661.radialDerivBound_eq_integral`,
-  `Papers.arxiv_2506_03661.norm_kolmogorovFeature_radialKernel_sub_le`:
-  Lipschitz continuity of the canonical feature map for radial kernels.
+  `Papers.arxiv_2506_03661.norm_kolmogorovFeature_radialKernel_sub_le`,
+  `Papers.arxiv_2506_03661.not_lipschitz_radialKernel_of_infinite_firstMoment`:
+  Lipschitz continuity of the canonical feature map for radial kernels under finite first moment,
+  plus a counterexample showing that finite first moment is necessary.
 
 ## Source correspondence
 
@@ -65,6 +72,18 @@ bounds for the canonical feature maps of Taylor and radial kernels under standar
 * `sections/approx_univ_kernels.tex` (`lemma:Phi_W_Holder`, lines 356–411):
   `taylorDerivBound`, `norm_kolmogorovFeature_taylorKernel_sub_le`,
   `radialDerivBound`, `norm_kolmogorovFeature_radialKernel_sub_le`.
+
+## Formalization Notes
+
+* In Lemma 13 (`lemma:Phi_W_Holder`, `sections/approx_univ_kernels.tex`, lines 364–379),
+  `C_{K'} = max_{t ∈ [-4 D_X², 4 D_X²]} |K'(t)|` is assumed finite for Taylor kernels, which
+  requires `∑' n, n * a n * (4 * D_X²) ^ (n - 1)` to converge (`summable` of the boundary
+  derivative series); convergence of `∑' n, a n * (4 * D_X²) ^ n` alone can fail to make `K'`
+  bounded on `(-4 D_X², 4 D_X²)` and `[-4 D_X², 4 D_X²]`
+  (`not_taylorDerivBound_bddAbove_of_summable_only`).
+* Likewise, for radial kernels in Lemma 13, `C_{K'} = max_{t ∈ [0, 4 D_X²]} |K'(t)| = ∫ s dμ(s)`
+  is finite if and only if `μ` has finite first moment `Integrable (fun s : ℝ≥0 ↦ (s : ℝ)) μ`
+  (`not_lipschitz_radialKernel_of_infinite_firstMoment`).
 -/
 
 public section
@@ -378,6 +397,19 @@ private theorem setRadius_nonneg_of_isCompact {E : Type*} [SeminormedAddCommGrou
   · rw [Set.not_nonempty_iff_eq_empty] at hne
     rw [setRadius_def, hne, Set.image_empty, Real.sSup_empty]
 
+/-- If `W` is compact with `setRadius W ≤ D` (`0 ≤ D`) and `∑' n, a n * (D ^ 2) ^ n` converges
+(`0 ≤ a n`), then `∑' n, a n * (setRadius W ^ 2) ^ n` converges. -/
+theorem summable_setRadius_sq_of_summable_of_le
+    {E : Type*} [SeminormedAddCommGroup E] {W : Set E} (hW : IsCompact W)
+    {D : ℝ} (_hD : 0 ≤ D) (hR : setRadius W ≤ D)
+    {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n)
+    (hsum : Summable fun n : ℕ ↦ a n * (D ^ 2) ^ n) :
+    Summable fun n : ℕ ↦ a n * (setRadius W ^ 2) ^ n := by
+  have hR0 : 0 ≤ setRadius W := setRadius_nonneg_of_isCompact hW
+  have hR_sq_le : setRadius W ^ 2 ≤ D ^ 2 := pow_le_pow_left₀ hR0 hR 2
+  refine Summable.of_nonneg_of_le (fun n ↦ mul_nonneg (ha n) (pow_nonneg (sq_nonneg _) n))
+    (fun n ↦ mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (sq_nonneg _) hR_sq_le n) (ha n)) hsum
+
 /-- If `W` is compact with `setRadius W ≤ D` and `∑' n, a n * r ^ n` converges for some
 `r > 4 * D ^ 2` (`0 ≤ a n`), then `∑' n, a n * (setRadius W ^ 2) ^ n` converges. -/
 theorem summable_setRadius_sq_of_summable_of_four_mul_sq_lt
@@ -386,12 +418,48 @@ theorem summable_setRadius_sq_of_summable_of_four_mul_sq_lt
     {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) {r : ℝ} (hr : 4 * D ^ 2 < r)
     (hsum : Summable fun n : ℕ ↦ a n * r ^ n) :
     Summable fun n : ℕ ↦ a n * (setRadius W ^ 2) ^ n := by
-  have hR0 : 0 ≤ setRadius W := setRadius_nonneg_of_isCompact hW
-  have hR_sq_le : setRadius W ^ 2 ≤ r := by
-    have h1 : setRadius W ^ 2 ≤ D ^ 2 := pow_le_pow_left₀ hR0 hR 2
-    nlinarith [sq_nonneg D]
-  refine Summable.of_nonneg_of_le (fun n ↦ mul_nonneg (ha n) (pow_nonneg (sq_nonneg _) n))
+  have h1 : setRadius W ^ 2 ≤ D ^ 2 := pow_le_pow_left₀ (setRadius_nonneg_of_isCompact hW) hR 2
+  have hR_sq_le : setRadius W ^ 2 ≤ r := by nlinarith [sq_nonneg D]
+  exact Summable.of_nonneg_of_le (fun n ↦ mul_nonneg (ha n) (pow_nonneg (sq_nonneg _) n))
     (fun n ↦ mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (sq_nonneg _) hR_sq_le n) (ha n)) hsum
+
+/-- Convergence of `∑' n, n * a n * R ^ (n - 1)` (`R ≥ 0`, `a n ≥ 0`) implies convergence of
+`∑' n, a n * R ^ n`. -/
+private theorem summable_of_summable_mul_nat_deriv
+    {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) {R : ℝ} (hR0 : 0 ≤ R)
+    (hsum' : Summable fun n : ℕ ↦ (n : ℝ) * a n * R ^ (n - 1)) :
+    Summable fun n : ℕ ↦ a n * R ^ n := by
+  rcases eq_or_lt_of_le hR0 with rfl | hR_pos
+  · refine summable_of_ne_finset_zero (s := {0}) fun n hn ↦ ?_
+    simp only [Finset.mem_singleton] at hn; simp [zero_pow hn]
+  · refine (summable_nat_add_iff 1).mp ?_
+    have hshift : Summable fun n : ℕ ↦ ((n + 1 : ℕ) : ℝ) * a (n + 1) * R ^ (n + 1 - 1) :=
+      (summable_nat_add_iff 1).mpr hsum'
+    refine Summable.of_nonneg_of_le
+      (fun n ↦ mul_nonneg (ha (n + 1)) (pow_nonneg hR_pos.le (n + 1)))
+      (fun n ↦ ?_) (hshift.mul_left R)
+    have hpow : R ^ (n + 1) = R * R ^ (n + 1 - 1) := by rw [Nat.add_sub_cancel, pow_succ']
+    have hn1 : (1 : ℝ) ≤ (n + 1 : ℕ) := by exact_mod_cast Nat.succ_pos n
+    calc a (n + 1) * R ^ (n + 1)
+        = R * (1 * a (n + 1) * R ^ (n + 1 - 1)) := by rw [hpow]; ring
+      _ ≤ R * (((n + 1 : ℕ) : ℝ) * a (n + 1) * R ^ (n + 1 - 1)) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_right hn1 (ha (n + 1))) (pow_nonneg hR_pos.le _)) hR_pos.le
+
+/-- If `W` is compact with `setRadius W ≤ D` (`0 ≤ D`) and the boundary derivative series
+`∑' n, n * a n * (4 * D ^ 2) ^ (n - 1)` converges (`0 ≤ a n`), then
+`∑' n, a n * (setRadius W ^ 2) ^ n` converges. -/
+theorem summable_setRadius_sq_of_summable_deriv
+    {E : Type*} [SeminormedAddCommGroup E] {W : Set E} (hW : IsCompact W)
+    {D : ℝ} (_hD : 0 ≤ D) (hR : setRadius W ≤ D)
+    {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n)
+    (hsum' : Summable fun n : ℕ ↦ (n : ℝ) * a n * (4 * D ^ 2) ^ (n - 1)) :
+    Summable fun n : ℕ ↦ a n * (setRadius W ^ 2) ^ n := by
+  have hsum4 := summable_of_summable_mul_nat_deriv ha (by positivity) hsum'
+  have h1 : setRadius W ^ 2 ≤ D ^ 2 := pow_le_pow_left₀ (setRadius_nonneg_of_isCompact hW) hR 2
+  have hR_sq_le : setRadius W ^ 2 ≤ 4 * D ^ 2 := by nlinarith [sq_nonneg D]
+  exact Summable.of_nonneg_of_le (fun n ↦ mul_nonneg (ha n) (pow_nonneg (sq_nonneg _) n))
+    (fun n ↦ mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (sq_nonneg _) hR_sq_le n) (ha n)) hsum4
 
 /-- Majorant summability for term-by-term differentiation of a nonnegative power series
 `∑' n, a n * r ^ n` on `[-R, R]` whenever `0 < R < r`. -/
@@ -474,152 +542,396 @@ theorem hasDerivAt_taylorProfile
     funext fun z ↦ (taylorProfile_def a z).symm
   rwa [hfun] at hderiv
 
-/-- Continuity of `deriv (taylorProfile a)` on `[-4 D², 4 D²]` under `4 * D ^ 2 < r`. -/
-private theorem continuousOn_deriv_taylorProfile
-    {D : ℝ} {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n)
-    {r : ℝ} (hr : 4 * D ^ 2 < r) (hsum : Summable fun n : ℕ ↦ a n * r ^ n) :
-    ContinuousOn (deriv (taylorProfile a)) (Set.Icc (-(4 * D ^ 2)) (4 * D ^ 2)) := by
-  let R : ℝ := (4 * D ^ 2 + r) / 2
-  have hD_sq : 0 ≤ 4 * D ^ 2 := by positivity
-  have hR0 : 0 < R := by dsimp [R]; linarith
-  have hDR : 4 * D ^ 2 < R := by dsimp [R]; linarith
-  have hRr : R < r := by dsimp [R]; linarith
-  have hu : Summable fun n : ℕ ↦ a n * ((n : ℝ) * R ^ (n - 1)) :=
-    summable_taylor_deriv_majorant ha hR0 hRr hsum
-  have htsum_cont :
-      ContinuousOn (fun t : ℝ ↦ ∑' n : ℕ, a n * ((n : ℝ) * t ^ (n - 1)))
-        (Set.Icc (-(4 * D ^ 2)) (4 * D ^ 2)) := by
-    refine continuousOn_tsum
-      (fun n ↦
-        (continuous_const.mul (continuous_const.mul (continuous_id.pow (n - 1)))).continuousOn)
-      hu fun n t ht ↦ ?_
-    have htabs : |t| ≤ R := (abs_le.mpr ht).trans hDR.le
-    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (ha n), abs_mul,
-      abs_of_nonneg (Nat.cast_nonneg n), abs_pow]
-    exact mul_le_mul_of_nonneg_left
-      (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (abs_nonneg t) htabs (n - 1))
-        (Nat.cast_nonneg n))
-      (ha n)
-  refine htsum_cont.congr fun t ht ↦ ?_
-  have htabs : |t| < r := (abs_le.mpr ht).trans_lt hr
-  exact (hasDerivAt_taylorProfile ha (hD_sq.trans_lt hr) hsum htabs).deriv
+/-- Pointwise derivative bound `|deriv (taylorProfile a) t| ≤ ∑' n, n * a n * (4 * D²) ^ (n - 1)`
+on `[-4 D², 4 D²]` when `D ≠ 0` and the boundary derivative series converges. -/
+private theorem abs_deriv_taylorProfile_le_tsum_deriv
+    {D : ℝ} (hD : D ≠ 0) {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n)
+    (hsum' : Summable fun n : ℕ ↦ (n : ℝ) * a n * (4 * D ^ 2) ^ (n - 1))
+    {t : ℝ} (ht : t ∈ Set.Icc (-(4 * D ^ 2)) (4 * D ^ 2)) :
+    |deriv (taylorProfile a) t| ≤ ∑' n : ℕ, (n : ℝ) * a n * (4 * D ^ 2) ^ (n - 1) := by
+  let R₀ : ℝ := 4 * D ^ 2
+  have hR₀_pos : 0 < R₀ := by dsimp [R₀]; positivity
+  have hsum_R₀ : Summable fun n : ℕ ↦ a n * R₀ ^ n :=
+    summable_of_summable_mul_nat_deriv ha hR₀_pos.le hsum'
+  let M : ℝ := ∑' n : ℕ, (n : ℝ) * a n * R₀ ^ (n - 1)
+  have hM_nonneg : 0 ≤ M :=
+    tsum_nonneg fun n ↦ mul_nonneg (mul_nonneg (Nat.cast_nonneg n) (ha n))
+      (pow_nonneg hR₀_pos.le (n - 1))
+  have hinterior : ∀ s : ℝ, |s| < R₀ → |deriv (taylorProfile a) s| ≤ M := by
+    intro s hs
+    have hd := hasDerivAt_taylorProfile ha hR₀_pos hsum_R₀ hs
+    rw [hd.deriv]
+    have hnorm_sum : Summable fun n : ℕ ↦ ‖a n * ((n : ℝ) * s ^ (n - 1))‖ := by
+      refine Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _) (fun n ↦ ?_) hsum'
+      rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (ha n), abs_mul,
+        abs_of_nonneg (Nat.cast_nonneg n), abs_pow]
+      have hpow : |s| ^ (n - 1) ≤ R₀ ^ (n - 1) := pow_le_pow_left₀ (abs_nonneg s) hs.le _
+      calc a n * ((n : ℝ) * |s| ^ (n - 1))
+          = (n : ℝ) * a n * |s| ^ (n - 1) := by ring
+        _ ≤ (n : ℝ) * a n * R₀ ^ (n - 1) :=
+            mul_le_mul_of_nonneg_left hpow (mul_nonneg (Nat.cast_nonneg n) (ha n))
+    calc |∑' n : ℕ, a n * ((n : ℝ) * s ^ (n - 1))|
+        = ‖∑' n : ℕ, a n * ((n : ℝ) * s ^ (n - 1))‖ := (Real.norm_eq_abs _).symm
+      _ ≤ ∑' n : ℕ, ‖a n * ((n : ℝ) * s ^ (n - 1))‖ := norm_tsum_le_tsum_norm hnorm_sum
+      _ ≤ ∑' n : ℕ, (n : ℝ) * a n * R₀ ^ (n - 1) := by
+          refine Summable.tsum_le_tsum (fun n ↦ ?_) hnorm_sum hsum'
+          rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (ha n), abs_mul,
+            abs_of_nonneg (Nat.cast_nonneg n), abs_pow]
+          have hpow : |s| ^ (n - 1) ≤ R₀ ^ (n - 1) := pow_le_pow_left₀ (abs_nonneg s) hs.le _
+          calc a n * ((n : ℝ) * |s| ^ (n - 1))
+              = (n : ℝ) * a n * |s| ^ (n - 1) := by ring
+            _ ≤ (n : ℝ) * a n * R₀ ^ (n - 1) :=
+                mul_le_mul_of_nonneg_left hpow (mul_nonneg (Nat.cast_nonneg n) (ha n))
+  rcases eq_or_lt_of_le (abs_le.mpr ht) with h_eq | h_lt
+  · by_cases hdiff : DifferentiableAt ℝ (taylorProfile a) t
+    · have hcont_Icc : ContinuousOn (taylorProfile a) (Set.Icc (-R₀) R₀) := by
+        have htsum_cont : ContinuousOn (fun z : ℝ ↦ ∑' n : ℕ, a n * z ^ n) (Set.Icc (-R₀) R₀) := by
+          refine continuousOn_tsum
+            (fun n ↦ (continuous_const.mul (continuous_id.pow n)).continuousOn)
+            hsum_R₀ fun n z hz ↦ ?_
+          rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (ha n), abs_pow]
+          exact mul_le_mul_of_nonneg_left
+            (pow_le_pow_left₀ (abs_nonneg z) (abs_le.mpr hz) n) (ha n)
+        exact htsum_cont.congr fun z _ ↦ taylorProfile_def a z
+      have hlip_Ioo : ∀ s₁ ∈ Set.Ioo (-R₀) R₀, ∀ s₂ ∈ Set.Ioo (-R₀) R₀,
+          |taylorProfile a s₁ - taylorProfile a s₂| ≤ M * |s₁ - s₂| := by
+        intro s₁ hs₁ s₂ hs₂
+        have hbound :=
+          (convex_Ioo (-R₀) R₀).norm_image_sub_le_of_norm_hasDerivWithin_le
+          (f := taylorProfile a) (f' := deriv (taylorProfile a))
+          (fun u hu ↦ by
+            have hd := hasDerivAt_taylorProfile ha hR₀_pos hsum_R₀ (abs_lt.mpr hu)
+            rw [hd.deriv]
+            exact hd.hasDerivWithinAt)
+          (fun u hu ↦ by
+            rw [Real.norm_eq_abs]
+            exact hinterior u (abs_lt.mpr hu))
+          hs₂ hs₁
+        simpa only [Real.norm_eq_abs] using hbound
+      have ht_cl : t ∈ closure (Set.Ioo (-R₀) R₀) := by
+        rw [closure_Ioo (by linarith : (-R₀ : ℝ) ≠ R₀)]
+        exact ht
+      have : (nhdsWithin t (Set.Ioo (-R₀) R₀)).NeBot := mem_closure_iff_nhdsWithin_neBot.mp ht_cl
+      have hlip_t : ∀ s ∈ Set.Ioo (-R₀) R₀,
+          |taylorProfile a s - taylorProfile a t| ≤ M * |s - t| := by
+        intro s hs
+        have htend_lhs : Tendsto (fun u : ℝ ↦ |taylorProfile a s - taylorProfile a u|)
+            (nhdsWithin t (Set.Ioo (-R₀) R₀))
+            (𝓝 |taylorProfile a s - taylorProfile a t|) := by
+          have hcont_t : ContinuousWithinAt (taylorProfile a) (Set.Ioo (-R₀) R₀) t :=
+            (hcont_Icc t ht).mono Set.Ioo_subset_Icc_self
+          exact (continuous_abs.continuousAt.comp_continuousWithinAt
+            (continuousWithinAt_const.sub hcont_t)).tendsto
+        have htend_rhs : Tendsto (fun u : ℝ ↦ M * |s - u|)
+            (nhdsWithin t (Set.Ioo (-R₀) R₀)) (𝓝 (M * |s - t|)) :=
+          ((continuous_const.mul (continuous_abs.comp (continuous_const.sub continuous_id))).tendsto
+            t).mono_left nhdsWithin_le_nhds
+        exact le_of_tendsto_of_tendsto htend_lhs htend_rhs
+          (eventually_nhdsWithin_of_forall fun u hu ↦ hlip_Ioo s hs u hu)
+      have hslope_tend : Tendsto (fun s : ℝ ↦ ‖slope (taylorProfile a) t s‖)
+          (nhdsWithin t (Set.Ioo (-R₀) R₀)) (𝓝 ‖deriv (taylorProfile a) t‖) := by
+        have hslope_raw : Tendsto (slope (taylorProfile a) t) (nhdsWithin t {t}ᶜ)
+            (𝓝 (deriv (taylorProfile a) t)) :=
+          hasDerivAt_iff_tendsto_slope.mp hdiff.hasDerivAt
+        have hsub : Set.Ioo (-R₀) R₀ ⊆ ({t}ᶜ : Set ℝ) := by
+          intro s hs hst
+          rw [Set.mem_singleton_iff.mp hst] at hs
+          linarith [abs_lt.mpr hs]
+        exact (hslope_raw.mono_left (nhdsWithin_mono t hsub)).norm
+      have hle : ‖deriv (taylorProfile a) t‖ ≤ M := by
+        refine le_of_tendsto hslope_tend (eventually_nhdsWithin_of_forall fun s hs ↦ ?_)
+        have hne : s - t ≠ 0 := sub_ne_zero.mpr (by
+          intro hst
+          rw [hst] at hs
+          linarith [abs_lt.mpr hs])
+        rw [slope_def_field, Real.norm_eq_abs, abs_div, div_le_iff₀ (abs_pos.mpr hne)]
+        simpa only [mul_comm M |s - t|] using hlip_t s hs
+      simpa only [Real.norm_eq_abs] using hle
+    · rw [deriv_zero_of_not_differentiableAt hdiff, abs_zero]
+      exact hM_nonneg
+  · exact hinterior t h_lt
 
-/-- Nonnegativity of `taylorDerivBound a D` when `∑' n, a n * r ^ n` converges with
-`4 * D ^ 2 < r`. -/
+/-- Upper-boundedness of `|deriv (taylorProfile a)|` on `[-4 D², 4 D²]` when the boundary
+derivative series converges. -/
+private theorem bddAbove_abs_deriv_taylorProfile
+    {D : ℝ} {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n)
+    (hsum' : Summable fun n : ℕ ↦ (n : ℝ) * a n * (4 * D ^ 2) ^ (n - 1)) :
+    BddAbove
+      ((fun t : ℝ ↦ |deriv (taylorProfile a) t|) '' Set.Icc (-(4 * D ^ 2)) (4 * D ^ 2)) := by
+  by_cases hD0 : D = 0
+  · subst hD0
+    refine ⟨|deriv (taylorProfile a) 0|, ?_⟩
+    rintro _ ⟨t, ht, rfl⟩
+    have ht0 : t = 0 := by
+      have h1 : (-(4 * (0 : ℝ) ^ 2) : ℝ) = 0 := by norm_num
+      have h2 : (4 * (0 : ℝ) ^ 2 : ℝ) = 0 := by norm_num
+      rw [h1, h2, Set.Icc_self, Set.mem_singleton_iff] at ht
+      exact ht
+    rw [ht0]
+  · refine ⟨∑' n : ℕ, (n : ℝ) * a n * (4 * D ^ 2) ^ (n - 1), ?_⟩
+    rintro _ ⟨t, ht, rfl⟩
+    exact abs_deriv_taylorProfile_le_tsum_deriv hD0 ha hsum' ht
+
+/-- Nonnegativity of `taylorDerivBound a D` when `∑' n, n * a n * (4 * D²) ^ (n - 1)` converges. -/
 theorem taylorDerivBound_nonneg
     {D : ℝ} {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n)
-    {r : ℝ} (hr : 4 * D ^ 2 < r) (hsum : Summable fun n : ℕ ↦ a n * r ^ n) :
+    (hsum' : Summable fun n : ℕ ↦ (n : ℝ) * a n * (4 * D ^ 2) ^ (n - 1)) :
     0 ≤ taylorDerivBound a D := by
-  have hcont := (continuousOn_deriv_taylorProfile ha hr hsum).norm
-  have hbdd :
-      BddAbove
-        ((fun t : ℝ ↦ |deriv (taylorProfile a) t|) '' Set.Icc (-(4 * D ^ 2)) (4 * D ^ 2)) :=
-    (isCompact_Icc.image_of_continuousOn hcont).bddAbove
+  have hbdd := bddAbove_abs_deriv_taylorProfile ha hsum'
   have h0_mem : (0 : ℝ) ∈ Set.Icc (-(4 * D ^ 2)) (4 * D ^ 2) :=
     ⟨by nlinarith [sq_nonneg D], by positivity⟩
   rw [taylorDerivBound_def]
   exact (abs_nonneg _).trans (le_csSup hbdd ⟨0, h0_mem, rfl⟩)
 
 /-- Pointwise derivative bound `|deriv (taylorProfile a) t| ≤ taylorDerivBound a D` on
-`[-4 D², 4 D²]`. -/
+`[-4 D², 4 D²]` when `∑' n, n * a n * (4 * D²) ^ (n - 1)` converges. -/
 theorem abs_deriv_taylorProfile_le_taylorDerivBound
     {D : ℝ} {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n)
-    {r : ℝ} (hr : 4 * D ^ 2 < r) (hsum : Summable fun n : ℕ ↦ a n * r ^ n)
+    (hsum' : Summable fun n : ℕ ↦ (n : ℝ) * a n * (4 * D ^ 2) ^ (n - 1))
     {t : ℝ} (ht : t ∈ Set.Icc (-(4 * D ^ 2)) (4 * D ^ 2)) :
     |deriv (taylorProfile a) t| ≤ taylorDerivBound a D := by
-  have hcont := (continuousOn_deriv_taylorProfile ha hr hsum).norm
-  have hbdd :
-      BddAbove
-        ((fun s : ℝ ↦ |deriv (taylorProfile a) s|) '' Set.Icc (-(4 * D ^ 2)) (4 * D ^ 2)) :=
-    (isCompact_Icc.image_of_continuousOn hcont).bddAbove
+  have hbdd := bddAbove_abs_deriv_taylorProfile ha hsum'
   rw [taylorDerivBound_def]
   exact le_csSup hbdd ⟨t, ht, rfl⟩
 
 /-- **`1/2`-Hölder regularity of the canonical feature map for Taylor kernels**: on any compact
 subset `W` of a real inner-product space `E` with `setRadius W ≤ D` (`0 ≤ D`), if `a : ℕ → ℝ`
-satisfies `0 < a n` and `∑' n, a n * r ^ n` converges for some `r > 4 * D ^ 2`, then
-`‖Φ_W u - Φ_W v‖ ≤ √(2 * D * taylorDerivBound a D) * ‖u - v‖ ^ (1 / 2)` for all `u, v ∈ W`. -/
+satisfies `0 < a n` and the boundary derivative series `∑' n, n * a n * (4 * D²) ^ (n - 1)`
+converges, then `‖Φ_W u - Φ_W v‖ ≤ √(2 * D * taylorDerivBound a D) * ‖u - v‖ ^ (1 / 2)` for
+all `u, v ∈ W`. -/
 theorem norm_kolmogorovFeature_taylorKernel_sub_le
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {W : Set E} (hW : IsCompact W) {D : ℝ} (hD : 0 ≤ D) (hR : setRadius W ≤ D)
-    {a : ℕ → ℝ} (ha : ∀ n, 0 < a n) {r : ℝ} (hr : 4 * D ^ 2 < r)
-    (hsum : Summable fun n : ℕ ↦ a n * r ^ n)
+    {a : ℕ → ℝ} (ha : ∀ n, 0 < a n)
+    (hsum' : Summable fun n : ℕ ↦ (n : ℝ) * a n * (4 * D ^ 2) ^ (n - 1))
     (hkW : Matrix.PosSemidef (taylorKernel W a)) (u v : W) :
     ‖hkW.kolmogorovFeature u - hkW.kolmogorovFeature v‖ ≤
       Real.sqrt (2 * D * taylorDerivBound a D) * ‖(u : E) - (v : E)‖ ^ ((1 : ℝ) / 2) := by
   have ha_nn : ∀ n, 0 ≤ a n := fun n ↦ (ha n).le
-  have hr_pos : 0 < r := (by positivity : (0 : ℝ) ≤ 4 * D ^ 2).trans_lt hr
-  have hC_nn : 0 ≤ taylorDerivBound a D := taylorDerivBound_nonneg ha_nn hr hsum
-  have hlip :
-      ∀ t₁ ∈ Set.Icc (-(4 * D ^ 2)) (4 * D ^ 2),
-        ∀ t₂ ∈ Set.Icc (-(4 * D ^ 2)) (4 * D ^ 2),
-          |taylorProfile a t₁ - taylorProfile a t₂| ≤ taylorDerivBound a D * |t₁ - t₂| := by
-    intro t₁ ht₁ t₂ ht₂
-    have hbound :=
-      (convex_Icc (-(4 * D ^ 2)) (4 * D ^ 2)).norm_image_sub_le_of_norm_hasDerivWithin_le
-      (f := taylorProfile a) (f' := deriv (taylorProfile a))
-      (fun t ht ↦ by
-        have hd := hasDerivAt_taylorProfile ha_nn hr_pos hsum ((abs_le.mpr ht).trans_lt hr)
-        rw [hd.deriv]
-        exact hd.hasDerivWithinAt)
-      (fun t ht ↦ by
-        rw [Real.norm_eq_abs]
-        exact abs_deriv_taylorProfile_le_taylorDerivBound ha_nn hr hsum ht)
-      ht₂ ht₁
-    simpa only [Real.norm_eq_abs] using hbound
-  have hinner_mem (x y : W) :
-      ⟪(x : E), (y : E)⟫_ℝ ∈ Set.Icc (-(4 * D ^ 2)) (4 * D ^ 2) := by
-    have h1 : |⟪(x : E), (y : E)⟫_ℝ| ≤ setRadius W ^ 2 := abs_inner_le_setRadius_sq hW x.2 y.2
-    have hR0 : 0 ≤ setRadius W := (norm_nonneg (x : E)).trans (norm_le_setRadius hW x.2)
-    have h2 : setRadius W ^ 2 ≤ D ^ 2 := pow_le_pow_left₀ hR0 hR 2
-    have h3 : |⟪(x : E), (y : E)⟫_ℝ| ≤ 4 * D ^ 2 := by nlinarith [sq_nonneg D]
-    exact abs_le.mp h3
-  have hdiff_uu_uv :
-      |taylorProfile a ⟪(u : E), (u : E)⟫_ℝ - taylorProfile a ⟪(u : E), (v : E)⟫_ℝ| ≤
-        taylorDerivBound a D * (D * ‖(u : E) - (v : E)‖) := by
-    refine (hlip _ (hinner_mem u u) _ (hinner_mem u v)).trans ?_
-    refine mul_le_mul_of_nonneg_left ?_ hC_nn
-    rw [← inner_sub_right]
-    calc |⟪(u : E), (u : E) - (v : E)⟫_ℝ|
-        ≤ ‖(u : E)‖ * ‖(u : E) - (v : E)‖ := abs_real_inner_le_norm _ _
-      _ ≤ D * ‖(u : E) - (v : E)‖ :=
-          mul_le_mul_of_nonneg_right ((norm_le_setRadius hW u.2).trans hR) (norm_nonneg _)
-  have hdiff_vv_uv :
-      |taylorProfile a ⟪(v : E), (v : E)⟫_ℝ - taylorProfile a ⟪(u : E), (v : E)⟫_ℝ| ≤
-        taylorDerivBound a D * (D * ‖(u : E) - (v : E)‖) := by
-    rw [real_inner_comm (v : E) (u : E)]
-    refine (hlip _ (hinner_mem v v) _ (hinner_mem v u)).trans ?_
-    refine mul_le_mul_of_nonneg_left ?_ hC_nn
-    rw [← inner_sub_right]
-    calc |⟪(v : E), (v : E) - (u : E)⟫_ℝ|
-        ≤ ‖(v : E)‖ * ‖(v : E) - (u : E)‖ := abs_real_inner_le_norm _ _
-      _ = ‖(v : E)‖ * ‖(u : E) - (v : E)‖ := by rw [norm_sub_rev]
-      _ ≤ D * ‖(u : E) - (v : E)‖ :=
-          mul_le_mul_of_nonneg_right ((norm_le_setRadius hW v.2).trans hR) (norm_nonneg _)
-  have hnorm_sq :
-      ‖hkW.kolmogorovFeature u - hkW.kolmogorovFeature v‖ ^ 2 ≤
-        (2 * D * taylorDerivBound a D) * ‖(u : E) - (v : E)‖ := by
-    rw [norm_sub_sq_real, hkW.norm_kolmogorovFeature_sq u, hkW.norm_kolmogorovFeature_sq v,
-      hkW.inner_kolmogorovFeature u v, RCLike.re_to_real, RCLike.re_to_real]
-    have hsplit :
-        taylorKernel W a u u - 2 * taylorKernel W a u v + taylorKernel W a v v ≤
-          |taylorProfile a ⟪(u : E), (u : E)⟫_ℝ - taylorProfile a ⟪(u : E), (v : E)⟫_ℝ| +
-            |taylorProfile a ⟪(v : E), (v : E)⟫_ℝ - taylorProfile a ⟪(u : E), (v : E)⟫_ℝ| := by
-      simp only [taylorKernel_def]
-      linarith [le_abs_self
-          (taylorProfile a ⟪(u : E), (u : E)⟫_ℝ - taylorProfile a ⟪(u : E), (v : E)⟫_ℝ),
-        le_abs_self
-          (taylorProfile a ⟪(v : E), (v : E)⟫_ℝ - taylorProfile a ⟪(u : E), (v : E)⟫_ℝ)]
-    linarith
-  calc ‖hkW.kolmogorovFeature u - hkW.kolmogorovFeature v‖
-      = Real.sqrt (‖hkW.kolmogorovFeature u - hkW.kolmogorovFeature v‖ ^ 2) :=
-        (Real.sqrt_sq (norm_nonneg _)).symm
-    _ ≤ Real.sqrt ((2 * D * taylorDerivBound a D) * ‖(u : E) - (v : E)‖) :=
-        Real.sqrt_le_sqrt hnorm_sq
-    _ = Real.sqrt (2 * D * taylorDerivBound a D) * Real.sqrt ‖(u : E) - (v : E)‖ :=
-        Real.sqrt_mul (by positivity) _
-    _ = Real.sqrt (2 * D * taylorDerivBound a D) * ‖(u : E) - (v : E)‖ ^ ((1 : ℝ) / 2) := by
-        rw [Real.sqrt_eq_rpow ‖(u : E) - (v : E)‖]
+  have hC_nn : 0 ≤ taylorDerivBound a D := taylorDerivBound_nonneg ha_nn hsum'
+  rcases eq_or_lt_of_le hD with rfl | hD_pos
+  · have hR0 : 0 ≤ setRadius W := setRadius_nonneg_of_isCompact hW
+    have hR_eq0 : setRadius W = 0 := le_antisymm hR hR0
+    have hu0 : (u : E) = 0 := norm_eq_zero.mp (le_antisymm
+      ((norm_le_setRadius hW u.2).trans hR_eq0.le) (norm_nonneg _))
+    have hv0 : (v : E) = 0 := norm_eq_zero.mp (le_antisymm
+      ((norm_le_setRadius hW v.2).trans hR_eq0.le) (norm_nonneg _))
+    have huv : u = v := Subtype.ext (hu0.trans hv0.symm)
+    subst huv
+    simp
+  · have h4D_pos : 0 < 4 * D ^ 2 := by positivity
+    have hsum4 : Summable fun n : ℕ ↦ a n * (4 * D ^ 2) ^ n :=
+      summable_of_summable_mul_nat_deriv ha_nn h4D_pos.le hsum'
+    have hlip :
+        ∀ t₁ ∈ Set.Icc (-(D ^ 2)) (D ^ 2),
+          ∀ t₂ ∈ Set.Icc (-(D ^ 2)) (D ^ 2),
+            |taylorProfile a t₁ - taylorProfile a t₂| ≤ taylorDerivBound a D * |t₁ - t₂| := by
+      intro t₁ ht₁ t₂ ht₂
+      have hbound :=
+        (convex_Icc (-(D ^ 2)) (D ^ 2)).norm_image_sub_le_of_norm_hasDerivWithin_le
+        (f := taylorProfile a) (f' := deriv (taylorProfile a))
+        (fun t ht ↦ by
+          have ht_lt : |t| < 4 * D ^ 2 := by
+            have hle : |t| ≤ D ^ 2 := abs_le.mpr ht
+            nlinarith [sq_pos_of_pos hD_pos]
+          have hd := hasDerivAt_taylorProfile ha_nn h4D_pos hsum4 ht_lt
+          rw [hd.deriv]
+          exact hd.hasDerivWithinAt)
+        (fun t ht ↦ by
+          rw [Real.norm_eq_abs]
+          have ht4 : t ∈ Set.Icc (-(4 * D ^ 2)) (4 * D ^ 2) :=
+            ⟨by linarith [ht.1, sq_nonneg D], by linarith [ht.2, sq_nonneg D]⟩
+          exact abs_deriv_taylorProfile_le_taylorDerivBound ha_nn hsum' ht4)
+        ht₂ ht₁
+      simpa only [Real.norm_eq_abs] using hbound
+    have hinner_mem (x y : W) : ⟪(x : E), (y : E)⟫_ℝ ∈ Set.Icc (-(D ^ 2)) (D ^ 2) := by
+      have h1 : |⟪(x : E), (y : E)⟫_ℝ| ≤ setRadius W ^ 2 := abs_inner_le_setRadius_sq hW x.2 y.2
+      have hR0 : 0 ≤ setRadius W := (norm_nonneg (x : E)).trans (norm_le_setRadius hW x.2)
+      have h2 : setRadius W ^ 2 ≤ D ^ 2 := pow_le_pow_left₀ hR0 hR 2
+      exact abs_le.mp (h1.trans h2)
+    have hdiff_uu_uv :
+        |taylorProfile a ⟪(u : E), (u : E)⟫_ℝ - taylorProfile a ⟪(u : E), (v : E)⟫_ℝ| ≤
+          taylorDerivBound a D * (D * ‖(u : E) - (v : E)‖) := by
+      refine (hlip _ (hinner_mem u u) _ (hinner_mem u v)).trans ?_
+      refine mul_le_mul_of_nonneg_left ?_ hC_nn
+      rw [← inner_sub_right]
+      calc |⟪(u : E), (u : E) - (v : E)⟫_ℝ|
+          ≤ ‖(u : E)‖ * ‖(u : E) - (v : E)‖ := abs_real_inner_le_norm _ _
+        _ ≤ D * ‖(u : E) - (v : E)‖ :=
+            mul_le_mul_of_nonneg_right ((norm_le_setRadius hW u.2).trans hR) (norm_nonneg _)
+    have hdiff_vv_uv :
+        |taylorProfile a ⟪(v : E), (v : E)⟫_ℝ - taylorProfile a ⟪(u : E), (v : E)⟫_ℝ| ≤
+          taylorDerivBound a D * (D * ‖(u : E) - (v : E)‖) := by
+      rw [real_inner_comm (v : E) (u : E)]
+      refine (hlip _ (hinner_mem v v) _ (hinner_mem v u)).trans ?_
+      refine mul_le_mul_of_nonneg_left ?_ hC_nn
+      rw [← inner_sub_right]
+      calc |⟪(v : E), (v : E) - (u : E)⟫_ℝ|
+          ≤ ‖(v : E)‖ * ‖(v : E) - (u : E)‖ := abs_real_inner_le_norm _ _
+        _ = ‖(v : E)‖ * ‖(u : E) - (v : E)‖ := by rw [norm_sub_rev]
+        _ ≤ D * ‖(u : E) - (v : E)‖ :=
+            mul_le_mul_of_nonneg_right ((norm_le_setRadius hW v.2).trans hR) (norm_nonneg _)
+    have hnorm_sq :
+        ‖hkW.kolmogorovFeature u - hkW.kolmogorovFeature v‖ ^ 2 ≤
+          (2 * D * taylorDerivBound a D) * ‖(u : E) - (v : E)‖ := by
+      rw [norm_sub_sq_real, hkW.norm_kolmogorovFeature_sq u, hkW.norm_kolmogorovFeature_sq v,
+        hkW.inner_kolmogorovFeature u v, RCLike.re_to_real, RCLike.re_to_real]
+      have hsplit :
+          taylorKernel W a u u - 2 * taylorKernel W a u v + taylorKernel W a v v ≤
+            |taylorProfile a ⟪(u : E), (u : E)⟫_ℝ - taylorProfile a ⟪(u : E), (v : E)⟫_ℝ| +
+              |taylorProfile a ⟪(v : E), (v : E)⟫_ℝ - taylorProfile a ⟪(u : E), (v : E)⟫_ℝ| := by
+        simp only [taylorKernel_def]
+        linarith [le_abs_self
+            (taylorProfile a ⟪(u : E), (u : E)⟫_ℝ - taylorProfile a ⟪(u : E), (v : E)⟫_ℝ),
+          le_abs_self
+            (taylorProfile a ⟪(v : E), (v : E)⟫_ℝ - taylorProfile a ⟪(u : E), (v : E)⟫_ℝ)]
+      linarith
+    calc ‖hkW.kolmogorovFeature u - hkW.kolmogorovFeature v‖
+        = Real.sqrt (‖hkW.kolmogorovFeature u - hkW.kolmogorovFeature v‖ ^ 2) :=
+          (Real.sqrt_sq (norm_nonneg _)).symm
+      _ ≤ Real.sqrt ((2 * D * taylorDerivBound a D) * ‖(u : E) - (v : E)‖) :=
+          Real.sqrt_le_sqrt hnorm_sq
+      _ = Real.sqrt (2 * D * taylorDerivBound a D) * Real.sqrt ‖(u : E) - (v : E)‖ :=
+          Real.sqrt_mul (by positivity) _
+      _ = Real.sqrt (2 * D * taylorDerivBound a D) * ‖(u : E) - (v : E)‖ ^ ((1 : ℝ) / 2) := by
+          rw [Real.sqrt_eq_rpow ‖(u : E) - (v : E)‖]
+
+/-- Counterexample Taylor coefficient sequence `a n = (n + 1)⁻²` for boundary differentiability at
+`4 * D² = 1`. -/
+noncomputable def taylorBoundaryCounterexampleCoeff (n : ℕ) : ℝ :=
+  ((n + 1 : ℝ) ^ 2)⁻¹
+
+/-- **Boundary `C¹` counterexample for Taylor kernels**: with `a n = (n + 1)⁻² > 0` and
+`D = 1 / 2` (`4 * D² = 1`), `∑' n, a n * (4 * D²) ^ n` converges absolutely on `[-4 D², 4 D²]`,
+yet `|deriv (taylorProfile a)|` is unbounded on `(-4 D², 4 D²)` (and hence on `[-4 D², 4 D²]`),
+so `C_{K'} = max_{t ∈ [-4 D², 4 D²]} |K'(t)|` fails to exist. -/
+theorem not_taylorDerivBound_bddAbove_of_summable_only :
+    let a := taylorBoundaryCounterexampleCoeff
+    let D : ℝ := 1 / 2
+    (∀ n, 0 < a n) ∧
+      (Summable fun n : ℕ ↦ a n * (4 * D ^ 2) ^ n) ∧
+      ¬ BddAbove ((fun t : ℝ ↦ |deriv (taylorProfile a) t|) ''
+        Set.Ioo (-(4 * D ^ 2)) (4 * D ^ 2)) ∧
+      ¬ BddAbove ((fun t : ℝ ↦ |deriv (taylorProfile a) t|) ''
+        Set.Icc (-(4 * D ^ 2)) (4 * D ^ 2)) := by
+  dsimp only
+  have ha_pos : ∀ n : ℕ, 0 < taylorBoundaryCounterexampleCoeff n := fun n ↦ by
+    dsimp [taylorBoundaryCounterexampleCoeff]; positivity
+  have hsum1 :
+      Summable fun n : ℕ ↦ taylorBoundaryCounterexampleCoeff n * (4 * (1 / 2 : ℝ) ^ 2) ^ n := by
+    have hbase : Summable fun n : ℕ ↦ (((n + 1 : ℕ) : ℝ) ^ 2)⁻¹ :=
+      (Real.summable_nat_pow_inv.mpr (by norm_num : 1 < 2)).comp_injective Nat.succ_injective
+    refine hbase.congr fun n ↦ ?_
+    dsimp [taylorBoundaryCounterexampleCoeff]
+    rw [show (4 * (1 / 2 : ℝ) ^ 2 : ℝ) = 1 by norm_num, one_pow, mul_one, Nat.cast_add,
+      Nat.cast_one]
+  have hnot_bdd_Ioo :
+      ¬ BddAbove ((fun t : ℝ ↦ |deriv (taylorProfile taylorBoundaryCounterexampleCoeff) t|) ''
+        Set.Ioo (-(4 * (1 / 2 : ℝ) ^ 2)) (4 * (1 / 2 : ℝ) ^ 2)) := by
+    rintro ⟨B, hB⟩
+    have hdiv : Tendsto
+        (fun N : ℕ ↦ ∑ n ∈ Finset.range N, ((n + 1 : ℝ)⁻¹ : ℝ)) atTop atTop := by
+      simpa only [one_div] using Real.tendsto_sum_range_one_div_nat_succ_atTop
+    obtain ⟨N, hN⟩ := Filter.tendsto_atTop_atTop.mp hdiv (8 * (max B 0 + 1))
+    have hN_gt : 8 * (max B 0 + 1) ≤ ∑ n ∈ Finset.range N, ((n + 1 : ℝ)⁻¹ : ℝ) := hN N le_rfl
+    have hN_pos : 0 < N := by
+      rcases Nat.eq_zero_or_pos N with rfl | hpos
+      · simp at hN_gt; linarith [le_max_right B 0]
+      · exact hpos
+    let t : ℝ := max (1 / 2 : ℝ) ((1 / 2 : ℝ) ^ (1 / (N : ℝ)))
+    have ht0 : 0 < t := lt_of_lt_of_le (by norm_num) (le_max_left _ _)
+    have ht_lt1 : t < 1 := by
+      refine max_lt (by norm_num) ?_
+      exact Real.rpow_lt_one (by norm_num) (by norm_num) (by positivity)
+    have ht_mem : t ∈ Set.Ioo (-(4 * (1 / 2 : ℝ) ^ 2)) (4 * (1 / 2 : ℝ) ^ 2) := by
+      have h4 : (4 * (1 / 2 : ℝ) ^ 2 : ℝ) = 1 := by norm_num
+      rw [h4]
+      exact ⟨by linarith, ht_lt1⟩
+    have hsum1' : Summable fun n : ℕ ↦ taylorBoundaryCounterexampleCoeff n * (1 : ℝ) ^ n := by
+      convert hsum1 using 2
+      norm_num
+    have hd := hasDerivAt_taylorProfile (fun n ↦ (ha_pos n).le) one_pos hsum1'
+      (by rw [abs_of_pos ht0]; exact ht_lt1)
+    have h_le_B : |deriv (taylorProfile taylorBoundaryCounterexampleCoeff) t| ≤ B :=
+      hB ⟨t, ht_mem, rfl⟩
+    have hpow_ge : (1 / 2 : ℝ) ≤ t ^ N := by
+      have hbase : (1 / 2 : ℝ) ^ (1 / (N : ℝ)) ≤ t := le_max_right _ _
+      calc (1 / 2 : ℝ)
+          = ((1 / 2 : ℝ) ^ (1 / (N : ℝ))) ^ (N : ℝ) := by
+            rw [← Real.rpow_mul (by norm_num), one_div_mul_cancel (by positivity), Real.rpow_one]
+        _ = ((1 / 2 : ℝ) ^ (1 / (N : ℝ))) ^ N := Real.rpow_natCast _ N
+        _ ≤ t ^ N := pow_le_pow_left₀ (Real.rpow_nonneg (by norm_num) _) hbase N
+    have hderiv_sum :
+        Summable fun n : ℕ ↦ taylorBoundaryCounterexampleCoeff n * ((n : ℝ) * t ^ (n - 1)) := by
+      refine Summable.of_nonneg_of_le
+        (fun n ↦ mul_nonneg (ha_pos n).le
+          (mul_nonneg (Nat.cast_nonneg n) (pow_nonneg ht0.le (n - 1))))
+        (fun n ↦ ?_)
+        (summable_taylor_deriv_majorant (fun n ↦ (ha_pos n).le) ht0 ht_lt1
+          (by simpa [one_pow, mul_one] using hsum1'))
+      exact le_rfl
+    have hsum_ge :
+        ∑ n ∈ Finset.range N,
+            taylorBoundaryCounterexampleCoeff (n + 1) * ((n + 1 : ℕ) : ℝ) * t ^ n ≤
+          deriv (taylorProfile taylorBoundaryCounterexampleCoeff) t := by
+      rw [hd.deriv]
+      have hshift_sum :
+          Summable fun n : ℕ ↦
+            taylorBoundaryCounterexampleCoeff (n + 1) * ((n + 1 : ℕ) : ℝ) * t ^ n := by
+        simpa [mul_assoc] using (summable_nat_add_iff 1).mpr hderiv_sum
+      calc ∑ n ∈ Finset.range N,
+            taylorBoundaryCounterexampleCoeff (n + 1) * ((n + 1 : ℕ) : ℝ) * t ^ n
+          ≤ ∑' n : ℕ,
+              taylorBoundaryCounterexampleCoeff (n + 1) * ((n + 1 : ℕ) : ℝ) * t ^ n :=
+            hshift_sum.sum_le_tsum (Finset.range N) fun n _ ↦
+              mul_nonneg (mul_nonneg (ha_pos (n + 1)).le (Nat.cast_nonneg _)) (pow_nonneg ht0.le n)
+        _ ≤ ∑' n : ℕ, taylorBoundaryCounterexampleCoeff n * ((n : ℝ) * t ^ (n - 1)) := by
+            rw [hderiv_sum.tsum_eq_zero_add]
+            simp [mul_assoc]
+    have hterm_ge : ∀ n ∈ Finset.range N,
+        (1 / 8 : ℝ) * (n + 1 : ℝ)⁻¹ ≤
+          taylorBoundaryCounterexampleCoeff (n + 1) * ((n + 1 : ℕ) : ℝ) * t ^ n := by
+      intro n hn
+      have hn_lt : n < N := Finset.mem_range.mp hn
+      have ht_pow : (1 / 2 : ℝ) ≤ t ^ n :=
+        hpow_ge.trans (pow_le_pow_of_le_one ht0.le ht_lt1.le hn_lt.le)
+      have hcoeff : (1 / 4 : ℝ) * (n + 1 : ℝ)⁻¹ ≤
+          taylorBoundaryCounterexampleCoeff (n + 1) * ((n + 1 : ℕ) : ℝ) := by
+        dsimp [taylorBoundaryCounterexampleCoeff]
+        have hn1 : (0 : ℝ) < n + 1 := by positivity
+        have hn2 : (n + 1 + 1 : ℝ) ≤ 2 * (n + 1 : ℝ) := by linarith
+        calc (1 / 4 : ℝ) * (n + 1 : ℝ)⁻¹
+            = (n + 1 : ℝ) / (4 * (n + 1 : ℝ) ^ 2) := by field_simp
+          _ ≤ (n + 1 : ℝ) / (n + 1 + 1 : ℝ) ^ 2 := by
+              refine div_le_div_of_nonneg_left (by positivity) (by positivity) ?_
+              nlinarith
+          _ = ((((n + 1 : ℕ) : ℝ) + 1) ^ 2)⁻¹ * ((n + 1 : ℕ) : ℝ) := by
+              push_cast; ring
+      calc (1 / 8 : ℝ) * (n + 1 : ℝ)⁻¹
+          = ((1 / 4 : ℝ) * (n + 1 : ℝ)⁻¹) * (1 / 2 : ℝ) := by ring
+        _ ≤ (taylorBoundaryCounterexampleCoeff (n + 1) * ((n + 1 : ℕ) : ℝ)) * t ^ n :=
+            mul_le_mul hcoeff ht_pow (by positivity)
+              (mul_nonneg (ha_pos (n + 1)).le (Nat.cast_nonneg _))
+    have hlower :
+        (1 / 8 : ℝ) * (8 * (max B 0 + 1)) ≤
+          ∑ n ∈ Finset.range N,
+            taylorBoundaryCounterexampleCoeff (n + 1) * ((n + 1 : ℕ) : ℝ) * t ^ n := by
+      calc (1 / 8 : ℝ) * (8 * (max B 0 + 1))
+          ≤ (1 / 8 : ℝ) * ∑ n ∈ Finset.range N, ((n + 1 : ℝ)⁻¹ : ℝ) :=
+            mul_le_mul_of_nonneg_left hN_gt (by positivity)
+        _ = ∑ n ∈ Finset.range N, (1 / 8 : ℝ) * (n + 1 : ℝ)⁻¹ := by rw [Finset.mul_sum]
+        _ ≤ ∑ n ∈ Finset.range N,
+              taylorBoundaryCounterexampleCoeff (n + 1) * ((n + 1 : ℕ) : ℝ) * t ^ n :=
+            Finset.sum_le_sum hterm_ge
+    have hderiv_nonneg : 0 ≤ deriv (taylorProfile taylorBoundaryCounterexampleCoeff) t := by
+      linarith [le_max_right B 0]
+    rw [abs_of_nonneg hderiv_nonneg] at h_le_B
+    linarith [le_max_left B 0]
+  have hnot_bdd_Icc :
+      ¬ BddAbove ((fun t : ℝ ↦ |deriv (taylorProfile taylorBoundaryCounterexampleCoeff) t|) ''
+        Set.Icc (-(4 * (1 / 2 : ℝ) ^ 2)) (4 * (1 / 2 : ℝ) ^ 2)) :=
+    fun h ↦ hnot_bdd_Ioo (h.mono (Set.image_mono Set.Ioo_subset_Icc_self))
+  exact ⟨ha_pos, hsum1, hnot_bdd_Ioo, hnot_bdd_Icc⟩
 
 /-- Derivative supremum `sup_{t ∈ [0, 4 D²]} |deriv (radialProfile μ) t|` of a radial Laplace
 profile on `[0, 4 D²]`. -/
@@ -676,69 +988,76 @@ theorem hasDerivAt_radialProfile
     funext fun x ↦ (radialProfile_def μ x).symm
   rwa [hfun] at hderiv
 
+/-- For `t ≥ 0` and any finite measure `μ` on `ℝ≥0`, `s ↦ Real.exp (-s * t)` is `μ`-integrable. -/
+private theorem integrable_exp_neg_mul {μ : Measure ℝ≥0} [IsFiniteMeasure μ]
+    {t : ℝ} (ht : 0 ≤ t) :
+    Integrable (fun s : ℝ≥0 ↦ Real.exp (-(s : ℝ) * t)) μ :=
+  Integrable.of_bound
+    (Real.continuous_exp.comp
+      (continuous_subtype_val.neg.mul continuous_const)).aestronglyMeasurable
+    1 (ae_of_all _ fun s ↦ by
+      rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), Real.exp_le_one_iff]
+      nlinarith [s.coe_nonneg])
+
+/-- Endpoint bound `|deriv (radialProfile μ) 0| ≤ ∫ s : ℝ≥0, (s : ℝ) ∂μ` via right-hand
+slope limits on `Ioi 0`. -/
+private theorem abs_deriv_radialProfile_zero_le_integral
+    {μ : Measure ℝ≥0} [IsFiniteMeasure μ]
+    (hμ_int : Integrable (fun s : ℝ≥0 ↦ (s : ℝ)) μ) :
+    |deriv (radialProfile μ) 0| ≤ ∫ s : ℝ≥0, (s : ℝ) ∂μ := by
+  by_cases hdiff : DifferentiableAt ℝ (radialProfile μ) 0
+  · have hslope_raw :=
+      hasDerivWithinAt_iff_tendsto_slope.mp (hdiff.hasDerivAt.hasDerivWithinAt (s := Set.Ioi 0))
+    rw [Set.sdiff_singleton_eq_self (lt_irrefl (0 : ℝ))] at hslope_raw
+    have hslope :
+        Tendsto (fun x : ℝ ↦ x⁻¹ • (radialProfile μ x - radialProfile μ 0))
+          (nhdsWithin 0 (Set.Ioi 0)) (𝓝 (deriv (radialProfile μ) 0)) := by
+      refine hslope_raw.congr fun x ↦ ?_
+      rw [slope_def_field, sub_zero, smul_eq_mul, inv_mul_eq_div]
+    have hle0 : deriv (radialProfile μ) 0 ≤ 0 := by
+      refine le_of_tendsto hslope (eventually_nhdsWithin_of_forall fun x hx ↦ ?_)
+      rw [Set.mem_Ioi] at hx
+      rw [smul_eq_mul, radialProfile_def, radialProfile_def]
+      have hint_x : Integrable (fun s : ℝ≥0 ↦ Real.exp (-(s : ℝ) * x)) μ :=
+        integrable_exp_neg_mul hx.le
+      have hmono : ∫ s : ℝ≥0, Real.exp (-(s : ℝ) * x) ∂μ ≤
+          ∫ s : ℝ≥0, Real.exp (-(s : ℝ) * 0) ∂μ :=
+        integral_mono hint_x (by simp) fun s ↦
+          Real.exp_le_exp.mpr (by nlinarith [s.coe_nonneg])
+      exact mul_nonpos_of_nonneg_of_nonpos (inv_nonneg.mpr hx.le) (sub_nonpos.mpr hmono)
+    have hge_neg : -(∫ s : ℝ≥0, (s : ℝ) ∂μ) ≤ deriv (radialProfile μ) 0 := by
+      refine ge_of_tendsto hslope (eventually_nhdsWithin_of_forall fun x hx ↦ ?_)
+      rw [Set.mem_Ioi] at hx
+      rw [smul_eq_mul, radialProfile_def, radialProfile_def]
+      have hint_x : Integrable (fun s : ℝ≥0 ↦ Real.exp (-(s : ℝ) * x)) μ :=
+        integrable_exp_neg_mul hx.le
+      have hint_1 : Integrable (fun _ : ℝ≥0 ↦ (1 : ℝ)) μ := integrable_const 1
+      have hsub :
+          (∫ s : ℝ≥0, Real.exp (-(s : ℝ) * x) ∂μ) - (∫ s : ℝ≥0, Real.exp (-(s : ℝ) * 0) ∂μ) =
+            ∫ s : ℝ≥0, (Real.exp (-(s : ℝ) * x) - 1) ∂μ := by
+        have h0 : (∫ s : ℝ≥0, Real.exp (-(s : ℝ) * 0) ∂μ) = ∫ _ : ℝ≥0, (1 : ℝ) ∂μ := by simp
+        rw [h0, ← integral_sub hint_x hint_1]
+      rw [hsub, ← integral_const_mul, ← integral_neg]
+      refine integral_mono hμ_int.neg ((hint_x.sub hint_1).const_mul x⁻¹) fun s ↦ ?_
+      have hexp_ge : -(s : ℝ) * x + 1 ≤ Real.exp (-(s : ℝ) * x) :=
+        Real.add_one_le_exp (-(s : ℝ) * x)
+      have hmul : x⁻¹ * (-(s : ℝ) * x) ≤ x⁻¹ * (Real.exp (-(s : ℝ) * x) - 1) :=
+        mul_le_mul_of_nonneg_left (by linarith) (inv_nonneg.mpr hx.le)
+      have hcancel : x⁻¹ * (-(s : ℝ) * x) = -(s : ℝ) := by
+        field_simp [ne_of_gt hx]
+      linarith
+    rw [abs_of_nonpos hle0]
+    linarith
+  · rw [deriv_zero_of_not_differentiableAt hdiff, abs_zero]
+    exact integral_nonneg fun s ↦ s.coe_nonneg
+
 /-- For every `t ≥ 0`, `|deriv (radialProfile μ) t| ≤ ∫ s : ℝ≥0, (s : ℝ) ∂μ`. -/
 theorem abs_deriv_radialProfile_le_integral
     {μ : Measure ℝ≥0} [IsFiniteMeasure μ]
     (hμ_int : Integrable (fun s : ℝ≥0 ↦ (s : ℝ)) μ) {t : ℝ} (ht : 0 ≤ t) :
     |deriv (radialProfile μ) t| ≤ ∫ s : ℝ≥0, (s : ℝ) ∂μ := by
   rcases eq_or_lt_of_le ht with rfl | ht_pos
-  · by_cases hdiff : DifferentiableAt ℝ (radialProfile μ) 0
-    · have hslope_raw :=
-        hasDerivWithinAt_iff_tendsto_slope.mp (hdiff.hasDerivAt.hasDerivWithinAt (s := Set.Ioi 0))
-      rw [Set.sdiff_singleton_eq_self (lt_irrefl (0 : ℝ))] at hslope_raw
-      have hslope :
-          Tendsto (fun x : ℝ ↦ x⁻¹ • (radialProfile μ x - radialProfile μ 0))
-            (nhdsWithin 0 (Set.Ioi 0)) (𝓝 (deriv (radialProfile μ) 0)) := by
-        refine hslope_raw.congr fun x ↦ ?_
-        rw [slope_def_field, sub_zero, smul_eq_mul, inv_mul_eq_div]
-      have hle0 : deriv (radialProfile μ) 0 ≤ 0 := by
-        refine le_of_tendsto hslope (eventually_nhdsWithin_of_forall fun x hx ↦ ?_)
-        rw [Set.mem_Ioi] at hx
-        rw [smul_eq_mul, radialProfile_def, radialProfile_def]
-        have hint_x : Integrable (fun s : ℝ≥0 ↦ Real.exp (-(s : ℝ) * x)) μ :=
-          Integrable.of_bound
-            (Real.continuous_exp.comp
-              (continuous_subtype_val.neg.mul continuous_const)).aestronglyMeasurable
-            1 (ae_of_all _ fun s ↦ by
-              rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), Real.exp_le_one_iff]
-              nlinarith [s.coe_nonneg])
-        have hint_0 : Integrable (fun _ : ℝ≥0 ↦ Real.exp (-(0 : ℝ≥0) * (0 : ℝ))) μ :=
-          integrable_const _
-        have hmono : ∫ s : ℝ≥0, Real.exp (-(s : ℝ) * x) ∂μ ≤
-            ∫ s : ℝ≥0, Real.exp (-(s : ℝ) * 0) ∂μ :=
-          integral_mono hint_x (by simp) fun s ↦
-            Real.exp_le_exp.mpr (by nlinarith [s.coe_nonneg])
-        exact mul_nonpos_of_nonneg_of_nonpos (inv_nonneg.mpr hx.le) (sub_nonpos.mpr hmono)
-      have hge_neg : -(∫ s : ℝ≥0, (s : ℝ) ∂μ) ≤ deriv (radialProfile μ) 0 := by
-        refine ge_of_tendsto hslope (eventually_nhdsWithin_of_forall fun x hx ↦ ?_)
-        rw [Set.mem_Ioi] at hx
-        rw [smul_eq_mul, radialProfile_def, radialProfile_def]
-        have hint_x : Integrable (fun s : ℝ≥0 ↦ Real.exp (-(s : ℝ) * x)) μ :=
-          Integrable.of_bound
-            (Real.continuous_exp.comp
-              (continuous_subtype_val.neg.mul continuous_const)).aestronglyMeasurable
-            1 (ae_of_all _ fun s ↦ by
-              rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), Real.exp_le_one_iff]
-              nlinarith [s.coe_nonneg])
-        have hint_1 : Integrable (fun _ : ℝ≥0 ↦ (1 : ℝ)) μ := integrable_const 1
-        have hsub :
-            (∫ s : ℝ≥0, Real.exp (-(s : ℝ) * x) ∂μ) - (∫ s : ℝ≥0, Real.exp (-(s : ℝ) * 0) ∂μ) =
-              ∫ s : ℝ≥0, (Real.exp (-(s : ℝ) * x) - 1) ∂μ := by
-          have h0 : (∫ s : ℝ≥0, Real.exp (-(s : ℝ) * 0) ∂μ) = ∫ _ : ℝ≥0, (1 : ℝ) ∂μ := by simp
-          rw [h0, ← integral_sub hint_x hint_1]
-        rw [hsub, ← integral_const_mul, ← integral_neg]
-        refine integral_mono hμ_int.neg ((hint_x.sub hint_1).const_mul x⁻¹) fun s ↦ ?_
-        have hexp_ge : -(s : ℝ) * x + 1 ≤ Real.exp (-(s : ℝ) * x) :=
-          Real.add_one_le_exp (-(s : ℝ) * x)
-        have hmul : x⁻¹ * (-(s : ℝ) * x) ≤ x⁻¹ * (Real.exp (-(s : ℝ) * x) - 1) :=
-          mul_le_mul_of_nonneg_left (by linarith) (inv_nonneg.mpr hx.le)
-        have hcancel : x⁻¹ * (-(s : ℝ) * x) = -(s : ℝ) := by
-          field_simp [ne_of_gt hx]
-        linarith
-      rw [abs_of_nonpos hle0]
-      linarith
-    · rw [deriv_zero_of_not_differentiableAt hdiff, abs_zero]
-      exact integral_nonneg fun s ↦ s.coe_nonneg
+  · exact abs_deriv_radialProfile_zero_le_integral hμ_int
   · rw [(hasDerivAt_radialProfile hμ_int ht_pos).deriv]
     have hint_neg : Integrable (fun s : ℝ≥0 ↦ -(s : ℝ) * Real.exp (-(s : ℝ) * t)) μ :=
       Integrable.mono' hμ_int
@@ -861,12 +1180,7 @@ theorem norm_kolmogorovFeature_radialKernel_sub_le
     let t : ℝ := ‖(u : E) - (v : E)‖ ^ 2
     have ht0 : 0 ≤ t := sq_nonneg _
     have hint_t : Integrable (fun s : ℝ≥0 ↦ Real.exp (-(s : ℝ) * t)) μ :=
-      Integrable.of_bound
-        (Real.continuous_exp.comp
-          (continuous_subtype_val.neg.mul continuous_const)).aestronglyMeasurable
-        1 (ae_of_all _ fun s ↦ by
-          rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), Real.exp_le_one_iff]
-          nlinarith [s.coe_nonneg])
+      integrable_exp_neg_mul ht0
     have hint_1 : Integrable (fun _ : ℝ≥0 ↦ (1 : ℝ)) μ := integrable_const 1
     have hprof_diff :
         radialProfile μ 0 - radialProfile μ t ≤ (∫ s : ℝ≥0, (s : ℝ) ∂μ) * t := by
@@ -895,6 +1209,229 @@ theorem norm_kolmogorovFeature_radialKernel_sub_le
           Real.sqrt_le_sqrt hnorm_sq
       _ = Real.sqrt (2 * radialDerivBound μ D) * ‖(u : E) - (v : E)‖ :=
           Real.sqrt_sq (mul_nonneg (Real.sqrt_nonneg _) (norm_nonneg _))
+
+/-- Discrete radial measure `∑' n, (n + 1)⁻² δ_{n + 1}` on `ℝ≥0` having finite total mass
+(`π² / 6`) but infinite first moment. -/
+noncomputable def radialInfiniteMomentMeasure : Measure ℝ≥0 :=
+  Measure.sum fun n : ℕ ↦
+    ENNReal.ofReal ((n + 1 : ℝ)⁻¹ ^ 2) • Measure.dirac ((n + 1 : ℝ≥0))
+
+private instance isFiniteMeasure_radialInfiniteMomentMeasure :
+    IsFiniteMeasure radialInfiniteMomentMeasure := by
+  refine ⟨?_⟩
+  rw [radialInfiniteMomentMeasure, Measure.sum_apply _ MeasurableSet.univ]
+  have hsum_real : Summable fun n : ℕ ↦ (n + 1 : ℝ)⁻¹ ^ 2 := by
+    have hbase : Summable fun n : ℕ ↦ (((n + 1 : ℕ) : ℝ) ^ 2)⁻¹ :=
+      (Real.summable_nat_pow_inv.mpr (by norm_num : 1 < 2)).comp_injective Nat.succ_injective
+    refine hbase.congr fun n ↦ ?_
+    rw [Nat.cast_add, Nat.cast_one, inv_pow]
+  let c : ℕ → ℝ≥0 := fun n ↦ ⟨(n + 1 : ℝ)⁻¹ ^ 2, by positivity⟩
+  have hc : Summable c := NNReal.summable_coe.mp hsum_real
+  have hle :
+      (∑' n : ℕ, (ENNReal.ofReal ((n + 1 : ℝ)⁻¹ ^ 2) •
+          Measure.dirac ((n + 1 : ℝ≥0))) Set.univ) ≤
+        ((∑' n : ℕ, c n : ℝ≥0) : ℝ≥0∞) := by
+    have hterm :
+        (fun n : ℕ ↦ (ENNReal.ofReal ((n + 1 : ℝ)⁻¹ ^ 2) •
+            Measure.dirac ((n + 1 : ℝ≥0))) Set.univ) =
+          fun n : ℕ ↦ (c n : ℝ≥0∞) := by
+      ext n
+      rw [smul_apply, Measure.dirac_apply_of_mem (Set.mem_univ _), smul_eq_mul, mul_one]
+      change ENNReal.ofReal (c n : ℝ) = (c n : ℝ≥0∞)
+      exact ENNReal.ofReal_coe_nnreal
+    rw [hterm, tsum_eq_iSup_sum]
+    refine iSup_le fun s ↦ ?_
+    have hsum_cast : (∑ n ∈ s, (c n : ℝ≥0∞)) = ((∑ n ∈ s, c n : ℝ≥0) : ℝ≥0∞) := by
+      push_cast; rfl
+    rw [hsum_cast]
+    exact ENNReal.coe_le_coe.mpr (hc.sum_le_tsum s fun _ _ ↦ zero_le)
+  exact lt_of_le_of_lt hle ENNReal.coe_lt_top
+
+/-- Lower bound on the integral of a nonnegative function against `radialInfiniteMomentMeasure` by
+its discrete partial sum over `{1, ..., N}`. -/
+private theorem sum_range_le_integral_radialInfiniteMomentMeasure
+    {f : ℝ≥0 → ℝ} (hf_nn : ∀ s : ℝ≥0, 0 ≤ f s)
+    (hf_int : Integrable f radialInfiniteMomentMeasure) (N : ℕ) :
+    ∑ n ∈ Finset.range N, (n + 1 : ℝ)⁻¹ ^ 2 * f (n + 1 : ℝ≥0) ≤
+      ∫ s : ℝ≥0, f s ∂radialInfiniteMomentMeasure := by
+  let μ := radialInfiniteMomentMeasure
+  let A : ℕ → Set ℝ≥0 := fun n ↦ {(n + 1 : ℝ≥0)}
+  have hdisj : (Finset.range N : Set ℕ).PairwiseDisjoint A := by
+    intro i _ j _ hij
+    rw [Function.onFun, Set.disjoint_singleton]
+    intro heq
+    apply hij
+    have heq_real : (i : ℝ) + 1 = (j : ℝ) + 1 := congrArg (fun x : ℝ≥0 ↦ (x : ℝ)) heq
+    have hij_real : (i : ℝ) = (j : ℝ) := by linarith
+    exact Nat.cast_injective hij_real
+  have hmeas : ∀ n ∈ Finset.range N, MeasurableSet (A n) := fun n _ ↦ measurableSet_singleton _
+  have hint_on : ∀ n ∈ Finset.range N, IntegrableOn f (A n) μ := fun _ _ ↦ hf_int.integrableOn
+  have hbiUnion := integral_biUnion_finset (Finset.range N) hmeas hdisj hint_on
+  have hle_full : ∫ s in ⋃ n ∈ Finset.range N, A n, f s ∂μ ≤ ∫ s : ℝ≥0, f s ∂μ :=
+    setIntegral_le_integral hf_int (ae_of_all _ hf_nn)
+  have hterm : ∀ n ∈ Finset.range N,
+      (n + 1 : ℝ)⁻¹ ^ 2 * f (n + 1 : ℝ≥0) ≤ ∫ s in A n, f s ∂μ := by
+    intro n _
+    change (n + 1 : ℝ)⁻¹ ^ 2 * f (n + 1 : ℝ≥0) ≤ ∫ s in {(n + 1 : ℝ≥0)}, f s ∂μ
+    rw [Measure.restrict_singleton, integral_smul_measure, integral_dirac, smul_eq_mul]
+    have hle_meas : ENNReal.ofReal ((n + 1 : ℝ)⁻¹ ^ 2) ≤ μ {(n + 1 : ℝ≥0)} := by
+      have h1 := Measure.le_sum (fun k : ℕ ↦
+        ENNReal.ofReal ((k + 1 : ℝ)⁻¹ ^ 2) • Measure.dirac ((k + 1 : ℝ≥0))) n {(n + 1 : ℝ≥0)}
+      simpa [μ, radialInfiniteMomentMeasure] using h1
+    have hle_toReal :
+        (n + 1 : ℝ)⁻¹ ^ 2 ≤ (μ {(n + 1 : ℝ≥0)}).toReal := by
+      have hto := ENNReal.toReal_mono (measure_ne_top μ _) hle_meas
+      rwa [ENNReal.toReal_ofReal (by positivity)] at hto
+    exact mul_le_mul_of_nonneg_right hle_toReal (hf_nn _)
+  calc ∑ n ∈ Finset.range N, (n + 1 : ℝ)⁻¹ ^ 2 * f (n + 1 : ℝ≥0)
+      ≤ ∑ n ∈ Finset.range N, ∫ s in A n, f s ∂μ := Finset.sum_le_sum hterm
+    _ = ∫ s in ⋃ n ∈ Finset.range N, A n, f s ∂μ := hbiUnion.symm
+    _ ≤ ∫ s : ℝ≥0, f s ∂μ := hle_full
+
+/-- **Finite first moment counterexample for radial kernels**: `radialInfiniteMomentMeasure` is a
+valid radial measure (`IsRadialMeasure`) on `ℝ≥0` whose first moment `s ↦ (s : ℝ)` is not
+integrable; consequently the canonical feature map `Φ_W` of `radialKernel W μ` on `W = [0, 1] ⊂ ℝ`
+fails to be Lipschitz for every constant `C`. -/
+theorem not_lipschitz_radialKernel_of_infinite_firstMoment :
+    let μ := radialInfiniteMomentMeasure
+    let W : Set ℝ := Set.Icc 0 1
+    IsRadialMeasure μ ∧
+      ¬ Integrable (fun s : ℝ≥0 ↦ (s : ℝ)) μ ∧
+      ∃ hkW : Matrix.PosSemidef (radialKernel W μ),
+        ∀ C : ℝ, ∃ u v : W,
+          C * ‖(u : ℝ) - (v : ℝ)‖ < ‖hkW.kolmogorovFeature u - hkW.kolmogorovFeature v‖ := by
+  dsimp only
+  let μ := radialInfiniteMomentMeasure
+  let W : Set ℝ := Set.Icc (0 : ℝ) 1
+  have hμ_rad : IsRadialMeasure μ := by
+    rw [isRadialMeasure_iff_measure_Ioi_ne_zero]
+    intro hzero
+    have h1 := Measure.le_sum (fun k : ℕ ↦
+      ENNReal.ofReal ((k + 1 : ℝ)⁻¹ ^ 2) • Measure.dirac ((k + 1 : ℝ≥0))) 0 (Set.Ioi 0)
+    change _ ≤ μ (Set.Ioi 0) at h1
+    rw [hzero, nonpos_iff_eq_zero] at h1
+    simp at h1
+  have hnot_int : ¬ Integrable (fun s : ℝ≥0 ↦ (s : ℝ)) μ := by
+    intro hint
+    have hdiv : Tendsto
+        (fun N : ℕ ↦ ∑ n ∈ Finset.range N, ((n + 1 : ℝ)⁻¹ : ℝ)) atTop atTop := by
+      simpa only [one_div] using Real.tendsto_sum_range_one_div_nat_succ_atTop
+    obtain ⟨N, hN⟩ :=
+      Filter.tendsto_atTop_atTop.mp hdiv ((∫ s : ℝ≥0, (s : ℝ) ∂μ) + 1)
+    have hN_gt : (∫ s : ℝ≥0, (s : ℝ) ∂μ) + 1 ≤ ∑ n ∈ Finset.range N, (n + 1 : ℝ)⁻¹ := hN N le_rfl
+    have hsum_le := sum_range_le_integral_radialInfiniteMomentMeasure
+      (fun s ↦ s.coe_nonneg) hint N
+    have heq_sum :
+        ∑ n ∈ Finset.range N, (n + 1 : ℝ)⁻¹ ^ 2 * ((n + 1 : ℝ≥0) : ℝ) =
+          ∑ n ∈ Finset.range N, (n + 1 : ℝ)⁻¹ := by
+      refine Finset.sum_congr rfl fun n _ ↦ ?_
+      have hn1 : (n : ℝ) + 1 ≠ 0 := by positivity
+      push_cast
+      field_simp
+    linarith
+  have hW_comp : IsCompact W := isCompact_Icc
+  have hkW : Matrix.PosSemidef (radialKernel W μ) :=
+    (isUniversalContinuousKernel_radialKernel hW_comp hμ_rad).posSemidef
+  refine ⟨hμ_rad, hnot_int, hkW, fun C ↦ ?_⟩
+  have hdiv : Tendsto
+      (fun N : ℕ ↦ ∑ n ∈ Finset.range N, ((n + 1 : ℝ)⁻¹ : ℝ)) atTop atTop := by
+    simpa only [one_div] using Real.tendsto_sum_range_one_div_nat_succ_atTop
+  obtain ⟨N, hN⟩ := Filter.tendsto_atTop_atTop.mp hdiv (C ^ 2 + 1)
+  have hN_gt : C ^ 2 + 1 ≤ ∑ n ∈ Finset.range N, (n + 1 : ℝ)⁻¹ := hN N le_rfl
+  let v_val : ℝ := 1 / Real.sqrt ((N : ℝ) + 1)
+  have hv_pos : 0 < v_val := by dsimp [v_val]; positivity
+  have hv_le1 : v_val ≤ 1 := by
+    dsimp [v_val]
+    rw [div_le_one (by positivity)]
+    exact Real.one_le_sqrt.mpr (by linarith [Nat.cast_nonneg (α := ℝ) N])
+  let u : W := ⟨0, Set.left_mem_Icc.mpr zero_le_one⟩
+  let v : W := ⟨v_val, ⟨hv_pos.le, hv_le1⟩⟩
+  refine ⟨u, v, ?_⟩
+  let t : ℝ := v_val ^ 2
+  have ht_eq : t = 1 / ((N : ℝ) + 1) := by
+    dsimp [t, v_val]
+    rw [div_pow, one_pow, Real.sq_sqrt (by positivity)]
+  have huv_norm : ‖(u : ℝ) - (v : ℝ)‖ = v_val := by
+    change |(0 : ℝ) - v_val| = v_val
+    rw [zero_sub, abs_neg, abs_of_pos hv_pos]
+  have hint_t : Integrable (fun s : ℝ≥0 ↦ Real.exp (-(s : ℝ) * t)) μ :=
+    integrable_exp_neg_mul (sq_nonneg v_val)
+  have hint_1 : Integrable (fun _ : ℝ≥0 ↦ (1 : ℝ)) μ := integrable_const 1
+  have hf_int : Integrable (fun s : ℝ≥0 ↦ 1 - Real.exp (-(s : ℝ) * t)) μ :=
+    hint_1.sub hint_t
+  have hf_nn : ∀ s : ℝ≥0, 0 ≤ 1 - Real.exp (-(s : ℝ) * t) := fun s ↦ by
+    have h1 : Real.exp (-(s : ℝ) * t) ≤ 1 :=
+      Real.exp_le_one_iff.mpr (by nlinarith [s.coe_nonneg, sq_nonneg v_val])
+    linarith
+  have hsum_le := sum_range_le_integral_radialInfiniteMomentMeasure hf_nn hf_int N
+  have hterm_ge : ∀ n ∈ Finset.range N,
+      (1 / 2 : ℝ) * t * (n + 1 : ℝ)⁻¹ ≤
+        (n + 1 : ℝ)⁻¹ ^ 2 * (1 - Real.exp (-((n + 1 : ℝ≥0) : ℝ) * t)) := by
+    intro n hn
+    have hn_lt : n < N := Finset.mem_range.mp hn
+    have hn1_pos : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+    let x : ℝ := ((n : ℝ) + 1) * t
+    have hx_nonneg : 0 ≤ x := by dsimp [x]; positivity
+    have hx_le1 : x ≤ 1 := by
+      dsimp [x]
+      rw [ht_eq, mul_one_div, div_le_one (by positivity)]
+      have hn_le : (n : ℝ) ≤ (N : ℝ) := Nat.cast_le.mpr hn_lt.le
+      linarith
+    have hexp_ge : 1 + x ≤ Real.exp x := by linarith [Real.add_one_le_exp x]
+    have hexp_neg_le : Real.exp (-x) ≤ (1 + x)⁻¹ := by
+      rw [Real.exp_neg, inv_eq_one_div, one_div]
+      exact inv_anti₀ (by positivity) hexp_ge
+    have hdiff_ge : x / 2 ≤ 1 - Real.exp (-x) := by
+      have h1 : x / (1 + x) ≤ 1 - (1 + x)⁻¹ := by
+        have hpos : (0 : ℝ) < 1 + x := by positivity
+        field_simp
+        linarith
+      have h2 : x / 2 ≤ x / (1 + x) :=
+        div_le_div_of_nonneg_left hx_nonneg (by positivity) (by linarith)
+      linarith
+    have hx_eq : -((n + 1 : ℝ≥0) : ℝ) * t = -x := by
+      dsimp [x]
+      push_cast
+      ring
+    rw [hx_eq]
+    calc (1 / 2 : ℝ) * t * (n + 1 : ℝ)⁻¹
+        = (n + 1 : ℝ)⁻¹ ^ 2 * (x / 2) := by dsimp [x]; field_simp
+      _ ≤ (n + 1 : ℝ)⁻¹ ^ 2 * (1 - Real.exp (-x)) :=
+          mul_le_mul_of_nonneg_left hdiff_ge (by positivity)
+  have hint_diff :
+      (1 / 2 : ℝ) * t * ∑ n ∈ Finset.range N, (n + 1 : ℝ)⁻¹ ≤
+        ∫ s : ℝ≥0, (1 - Real.exp (-(s : ℝ) * t)) ∂μ := by
+    calc (1 / 2 : ℝ) * t * ∑ n ∈ Finset.range N, (n + 1 : ℝ)⁻¹
+        = ∑ n ∈ Finset.range N, (1 / 2 : ℝ) * t * (n + 1 : ℝ)⁻¹ := by rw [Finset.mul_sum]
+      _ ≤ ∑ n ∈ Finset.range N,
+            (n + 1 : ℝ)⁻¹ ^ 2 * (1 - Real.exp (-((n + 1 : ℝ≥0) : ℝ) * t)) :=
+          Finset.sum_le_sum hterm_ge
+      _ ≤ ∫ s : ℝ≥0, (1 - Real.exp (-(s : ℝ) * t)) ∂μ := hsum_le
+  have hnorm_sq :
+      ‖hkW.kolmogorovFeature u - hkW.kolmogorovFeature v‖ ^ 2 =
+        2 * ∫ s : ℝ≥0, (1 - Real.exp (-(s : ℝ) * t)) ∂μ := by
+    have huu : radialKernel W μ u u = ∫ _ : ℝ≥0, (1 : ℝ) ∂μ := by
+      simp [radialKernel_apply]
+    have hvv : radialKernel W μ v v = ∫ _ : ℝ≥0, (1 : ℝ) ∂μ := by
+      simp [radialKernel_apply]
+    have huv_ker : radialKernel W μ u v = ∫ s : ℝ≥0, Real.exp (-(s : ℝ) * t) ∂μ := by
+      rw [radialKernel_apply]
+      have huv_sq : ‖(u : ℝ) - (v : ℝ)‖ ^ 2 = t := by rw [huv_norm]
+      rw [huv_sq]
+    rw [norm_sub_sq_real, hkW.norm_kolmogorovFeature_sq u, hkW.norm_kolmogorovFeature_sq v,
+      hkW.inner_kolmogorovFeature u v, RCLike.re_to_real, RCLike.re_to_real,
+      huu, hvv, huv_ker, integral_sub hint_1 hint_t]
+    ring
+  have hsq_strict :
+      (C * ‖(u : ℝ) - (v : ℝ)‖) ^ 2 < ‖hkW.kolmogorovFeature u - hkW.kolmogorovFeature v‖ ^ 2 := by
+    rw [hnorm_sq, mul_pow, huv_norm]
+    change C ^ 2 * t < 2 * ∫ s : ℝ≥0, (1 - Real.exp (-(s : ℝ) * t)) ∂μ
+    have ht_pos : 0 < t := by dsimp [t]; positivity
+    have hstrict : t * C ^ 2 < t * ∑ n ∈ Finset.range N, (n + 1 : ℝ)⁻¹ := by
+      have : C ^ 2 < ∑ n ∈ Finset.range N, (n + 1 : ℝ)⁻¹ := by linarith
+      exact mul_lt_mul_of_pos_left this ht_pos
+    linarith
+  exact (abs_lt_of_sq_lt_sq' hsq_strict (norm_nonneg _)).2
 
 end Papers.arxiv_2506_03661
 

@@ -17,34 +17,34 @@ import Mathlib.Topology.Order.MonotoneConvergence
 /-!
 # Iteration Complexity and Convex Asymptotic Convergence Rates of Algorithm mFISTA
 
-Formalizes the iteration-complexity bounds of Theorem 4.2 (`\label{thm:main}`:
+Formalizes the iteration-complexity bounds of Theorem 4.2 (line 731:
 `\mathcal{O}(\epsilon^{-2})` in general and `\mathcal{O}(\epsilon^{-2/3})` when `f` is convex on
-`\Omega`) and Subsection 4.1 Theorem 4.4 (`\label{thm:main2}`: asymptotic `o(n^{-3/2})` and
+`\Omega`) and Subsection 4.1 Theorem 4.4 (line 819: asymptotic `o(n^{-3/2})` and
 `o(\epsilon^{-2/3})` rates when `f` is convex on `\Omega`) from Chee-Khian Sim, *A First Order
 Algorithm on an Optimization Problem with Improved Convergence when Problem is Convex*
 (`arXiv:2508.13302`, Section 4).
 
 ## Main declarations
 
-* `Papers.«arxiv-2508.13302».firstApproxIter_spec`: attainment specification of `firstApproxIter`.
-* `Papers.«arxiv-2508.13302».nonconvex_iteration_complexity`,
-  `Papers.«arxiv-2508.13302».nonconvex_iteration_complexity_all_pos`: Theorem 4.2
+* `Papers.arxiv_2508_13302.firstApproxIter_spec`: attainment specification of `firstApproxIter`.
+* `Papers.arxiv_2508_13302.nonconvex_iteration_complexity`,
+  `Papers.arxiv_2508_13302.nonconvex_iteration_complexity_all_pos`: Theorem 4.2
   `\mathcal{O}(\epsilon^{-2})` iteration complexity in the general nonconvex setting.
-* `Papers.«arxiv-2508.13302».convex_iteration_complexity`,
-  `Papers.«arxiv-2508.13302».convex_iteration_complexity_all_pos`: Theorem 4.2
+* `Papers.arxiv_2508_13302.convex_iteration_complexity`,
+  `Papers.arxiv_2508_13302.convex_iteration_complexity_all_pos`: Theorem 4.2
   `\mathcal{O}(\epsilon^{-2/3})` iteration complexity when `f` is convex on `\Omega`.
-* `Papers.«arxiv-2508.13302».convex_asymptotic_grad_norm_rate`,
-  `Papers.«arxiv-2508.13302».convex_asymptotic_iteration_complexity`: Theorem 4.4
-  (`\label{thm:main2}`) asymptotic `o(n^{-3/2})` and `o(\epsilon^{-2/3})` rates when `f` is
-  convex on `\Omega`.
+* `Papers.arxiv_2508_13302.convex_asymptotic_grad_norm_rate`,
+  `Papers.arxiv_2508_13302.convex_asymptotic_iteration_complexity`: Theorem 4.4 (line 819)
+  asymptotic `o(n^{-3/2})` and `o(\epsilon^{-2/3})` rates when `f` is convex on `\Omega`.
 
 ## Source correspondence
 
 Read against `NonconvexFISTA_Ver6.tex`:
 
-* `\label{thm:main}`: `nonconvex_iteration_complexity`, `nonconvex_iteration_complexity_all_pos`,
-  `convex_iteration_complexity`, `convex_iteration_complexity_all_pos`.
-* `\label{thm:main2}`, `\label{ineq:convexityfk9}`, `\label{ineq:convexityfk10}`:
+* Theorem 4.2 (line 731): `nonconvex_iteration_complexity`,
+  `nonconvex_iteration_complexity_all_pos`, `convex_iteration_complexity`,
+  `convex_iteration_complexity_all_pos`.
+* Theorem 4.4 (line 819), Eq. (31)–(32) (lines 790–817):
   `convex_asymptotic_grad_norm_rate`, `convex_asymptotic_iteration_complexity`.
 -/
 

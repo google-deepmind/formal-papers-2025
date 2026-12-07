@@ -66,7 +66,7 @@ spectral-gap uniqueness, and rank-factorization equivalences for real matrices
   congruence `E * Γ * Eᵀ`, square full-rank invertibility, and a concrete `Fin 2` witness.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -80,6 +80,7 @@ section TruncatedSVDFactors
 
 /-- Leading `r` left singular vectors `U_r : Matrix (Fin m) (Fin r) ℝ` extracted from a full SVD
 `D : Matrix.FullSVD m n` for `r ≤ m`. -/
+@[expose]
 def leftSingularCols {m n : ℕ} (D : Matrix.FullSVD m n) {r : ℕ} (hr : r ≤ m) :
     Matrix (Fin m) (Fin r) ℝ :=
   D.U.submatrix id (Fin.castLE hr)
@@ -96,6 +97,7 @@ theorem leftSingularCols_apply {m n : ℕ} (D : Matrix.FullSVD m n) {r : ℕ} (h
 
 /-- Leading `r` right singular vectors `V_r : Matrix (Fin n) (Fin r) ℝ` extracted from a full SVD
 `D : Matrix.FullSVD m n` for `r ≤ n`. -/
+@[expose]
 def rightSingularCols {m n : ℕ} (D : Matrix.FullSVD m n) {r : ℕ} (hr : r ≤ n) :
     Matrix (Fin n) (Fin r) ℝ :=
   D.V.submatrix id (Fin.castLE hr)
@@ -112,6 +114,7 @@ theorem rightSingularCols_apply {m n : ℕ} (D : Matrix.FullSVD m n) {r : ℕ} (
 
 /-- Leading `r × r` diagonal singular-value matrix `Σ_r` extracted from `D : Matrix.FullSVD m n`
 for `r ≤ min m n`. -/
+@[expose]
 def sigmaTruncMatrix {m n : ℕ} (D : Matrix.FullSVD m n) {r : ℕ} (hr : r ≤ min m n) :
     Matrix (Fin r) (Fin r) ℝ :=
   Matrix.diagonal (fun i : Fin r ↦ D.s (Fin.castLE hr i))
@@ -128,6 +131,7 @@ theorem sigmaTruncMatrix_apply {m n : ℕ} (D : Matrix.FullSVD m n) {r : ℕ} (h
 
 /-- Rank-`r` truncated SVD reconstruction `U_r * Σ_r * V_rᵀ : Matrix (Fin m) (Fin n) ℝ` from a
 full SVD `D : Matrix.FullSVD m n` and `r ≤ min m n`. -/
+@[expose]
 def truncatedSVDMatrix {m n : ℕ} (D : Matrix.FullSVD m n) {r : ℕ} (hr : r ≤ min m n) :
     Matrix (Fin m) (Fin n) ℝ :=
   leftSingularCols D (hr.trans (min_le_left m n)) * sigmaTruncMatrix D hr *

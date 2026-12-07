@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-Pierre Fouque, Tomoyuki Ichiba, Ka Lok
-   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v1),
+   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v2),
    https://arxiv.org/abs/2510.12038. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -45,7 +45,7 @@ scale `ε > 0`, all proved under standard Lean axioms.
 ## Source correspondence
 
 Formalizes the conservation law `\label{conservationlaw}` of Proposition 4.3 in Section 4 of
-`arXiv:2510.12038v1` (with pointwise probability-current identities in `TelegraphCurrent.lean`):
+`arXiv:2510.12038v2` (with pointwise probability-current identities in `TelegraphCurrent.lean`):
 * Section 4, Proposition (`\label{prop: 4.3}`, `\label{conservationlaw}`, `Section4.tex`,
   lines 75–80 and 124–137): `integral_norm_sq_sum_quantumScalingSol`,
   `quantumScalingSol_conservation_law`, `gaussianProfileC0`,

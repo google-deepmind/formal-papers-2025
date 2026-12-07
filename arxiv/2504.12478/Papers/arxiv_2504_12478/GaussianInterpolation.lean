@@ -37,7 +37,7 @@ import TauCeti.Probability.Distributions.Gaussian.Multivariate
 This module formalizes Stein's integration-by-parts identity, the Gaussian interpolation formula
 of Section 1, the mean-value interpolation identity of Section 2.1, and the softmax / `ℓ^n`-norm
 limit and first-derivative identities of Simona Diaconu, *Moment Inequalities for Suprema of
-Gaussian Random Processes* (`arXiv:2504.12478v1`), under standard Lean axioms.
+Gaussian Random Processes* (`arXiv:2504.12478v2`), under standard Lean axioms.
 
 ## Main declarations
 

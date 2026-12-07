@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nazanin Mirhosseini, Jie Luo, "Unified
    Error Analysis for Synchronous and Asynchronous Two-User Random Access", arXiv:2511.17718
-   (v1), https://arxiv.org/abs/2511.17718. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2511.17718. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ the threshold change-of-measure optimization (`sum_subDecoderDCondErrBound_le_gr
 ensemble expectation bounds (`pmfExpect_asyncGEP_D_le_grouped`, `pmfExpect_asyncGEP_D_le`,
 `pmfExpect_asyncAvgGEP_D_le_grouped`, `pmfExpect_asyncAvgGEP_D_le`), and deterministic
 multi-codebook existence (`exists_asyncAvgGEP_D_le`, `exists_asyncGEP_D_le`) for Theorem 4
-of Mirhosseini and Luo (`arXiv:2511.17718v1`).
+of Mirhosseini and Luo (`arXiv:2511.17718v2`).
 
 ## Main declarations
 
@@ -34,7 +34,7 @@ of Mirhosseini and Luo (`arXiv:2511.17718v1`).
 
 ## Source correspondence
 
-In `ISIT2026_Arxiv_Version.tex` (`arXiv:2511.17718v1`):
+In `ISIT2026_Arxiv_Version.tex` (`arXiv:2511.17718v2`):
 - Section III-B (`Theorem 4`, lines 263–293).
 - Appendix C (lines 765–811): margin/collision conditional error bounds,
   threshold change-of-measure optimization, and final `GEP_D` assembly.

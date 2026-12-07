@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Krishan Kumar, Ashutosh Sharma, Gauransh
    Dingwani, Nikhil Gupta, Vaishnavi Gupta, Ishan Bajaj, "INTHOP: A Second-Order Globally
-   Convergent Method for Nonconvex Optimization", arXiv:2510.22342 (v1),
+   Convergent Method for Nonconvex Optimization", arXiv:2510.22342 (v4),
    https://arxiv.org/abs/2510.22342. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -55,7 +55,7 @@ example, verified under standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `Version1.tex` (`arXiv:2510.22342v1`):
+Anchored to `Version1.tex` (`arXiv:2510.22342v4`):
 - `Eq. (1.1)` (`L100–131`): unconstrained `C²` optimization setup
   (`gradient_eq_zero_of_isLocalMin`).
 - `L132–136`: interval vector maximum coordinate width (`boxMaxWidth`).
@@ -77,7 +77,7 @@ Anchored to `Version1.tex` (`arXiv:2510.22342v1`):
 
 ## Formalization Notes
 
-1. **Missing factor of `2` in `Eq. (3.14)` and `Eq. (3.15)` (`arXiv:2510.22342v1`,
+1. **Missing factor of `2` in `Eq. (3.14)` and `Eq. (3.15)` (`arXiv:2510.22342v4`,
    `L259`, `L274`, `L1425`)**: From `Eq. (3.7)` (`∇²L(x) = ∇²f(x) + 2αI`), the
    Hessian difference equals `∇²f(x_t) - ∇²f(x_k) + 2αI` rather than `+ αI`, so `2α ≤ |λ_min|`
    replaces `|λ_min| / 2`. Moreover, under the `ℓ₂` spectral operator norm, `‖I‖ = 1` (for

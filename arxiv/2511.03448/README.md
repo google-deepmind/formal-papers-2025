@@ -1,10 +1,12 @@
 # A Review of Bilevel Optimization: Methods, Emerging Applications, and Recent Advancements
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical formulations, existence theorems, single-level reductions,
 descent subproblems, decomposition equivalences, and worked numerical examples in:
 
 > Dhaval Pujara and Ankur Sinha, *"A Review of Bilevel Optimization: Methods, Emerging Applications,
-> and Recent Advancements"*, `arXiv:2511.03448v1` (`math.OC`, 2026),
+> and Recent Advancements"*, `arXiv:2511.03448v2` (`math.OC`, 2026),
 > https://arxiv.org/abs/2511.03448.
 
 ## Scope
@@ -15,7 +17,7 @@ zero custom axioms, megatheorems, or open-conjecture hypotheses.
 
 Every compiled mathematical definition, problem formulation, reduction, algorithm specification,
 numbered theorem, and worked numerical instance in `main.tex`
-(`arXiv:2511.03448v1`) is formalized:
+(`arXiv:2511.03448v2`) is formalized:
 
 - **Section 2 (`Formulation.lean`)**: Continuous bilevel formulation,
   set-valued reaction-mapping formulation, Table 1 identities, single-valued and set-valued optimistic (`ψ^o`) and
@@ -88,7 +90,7 @@ formalization reside in `PaperLib/Optimization/Bilevel/` (`Classical.lean`, `Exi
 
 The notes below record two standard hypothesis clarifications for the existence statements in Section 2
 of Dhaval Pujara and Ankur Sinha, *"A Review of Bilevel Optimization: Methods, Emerging
-Applications, and Recent Advancements"* (`arXiv:2511.03448v1`, `main.tex`),
+Applications, and Recent Advancements"* (`arXiv:2511.03448v2`, `main.tex`),
 together with smooth (`C^∞`) polynomial counterexamples on canonical Euclidean bilevel carriers in
 `Papers/arxiv_2511_03448/Examples.lean` and the corresponding amended theorems proved in
 `Papers/arxiv_2511_03448/Formulation.lean` under standard Lean axioms.
@@ -204,7 +206,7 @@ allows general coupled upper constraints $G_p(x, y) \le 0$:
 - **Title**: *A Review of Bilevel Optimization: Methods, Emerging Applications, and Recent Advancements*
 - **Author(s)**: Dhaval Pujara, Ankur Sinha
 - **Copyright**: Copyright © 2026 Dhaval Pujara, Ankur Sinha (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.03448 (`arXiv:2511.03448v1`); arXiv math.OC (2026)
+- **Source**: https://arxiv.org/abs/2511.03448 (`arXiv:2511.03448v2`); arXiv math.OC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

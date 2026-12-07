@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaston Nieuviarts, "Emergence of Lorentz
-   symmetry from an almost-commutative twisted spectral triple", arXiv:2502.18105 (v1),
+   symmetry from an almost-commutative twisted spectral triple", arXiv:2502.18105 (v3),
    https://arxiv.org/abs/2502.18105. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.LinearAlgebra.CliffordAlgebra.Dimension
 # Skolem–Noether Unitary Implementers, Phase Relations, and Wick Rotation
 
 Formalization of the second half of Section 3.2 of Gaston Nieuviarts, *Emergence of Lorentz
-symmetry from an almost-commutative twisted spectral triple* (`arXiv:2502.18105v1`), under
+symmetry from an almost-commutative twisted spectral triple* (`arXiv:2502.18105v3`), under
 standard Lean axioms:
 
 1. Skolem–Noether unitary inner implementation `exists_unitary_conj_of_starAlgEquiv` for
@@ -53,7 +53,7 @@ standard Lean axioms:
 ## Source correspondence
 
 * `Emergence_of_Lorentz_symmetry_from_an_almost-commutative_twisted_spectral_triple.tex`
-  (`arXiv:2502.18105v1`), §3.2 (`L1067–1194`).
+  (`arXiv:2502.18105v3`), §3.2 (`L1067–1194`).
 
 ## Formalization Notes
 

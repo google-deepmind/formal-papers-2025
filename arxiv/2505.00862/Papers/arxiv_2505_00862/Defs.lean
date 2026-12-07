@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiang-Gen Xia, Guangpu Guo, "Prime and
-   Co-prime Integer Matrices", arXiv:2505.00862 (v1), https://arxiv.org/abs/2505.00862. Original
+   Co-prime Integer Matrices", arXiv:2505.00862 (v4), https://arxiv.org/abs/2505.00862. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.LinearAlgebra.Matrix.HermiteNormalForm.Existence
 # Core Definitions for Prime and Co-prime Integer Matrices
 
 This module defines the foundational notions for square integer matrices from Section 2 of
-Xiang-Gen Xia and Guangpu Guo, *Prime and Co-prime Integer Matrices* (`arXiv:2505.00862v1`):
+Xiang-Gen Xia and Guangpu Guo, *Prime and Co-prime Integer Matrices* (`arXiv:2505.00862v4`):
 unimodularity, left divisibility, greatest common left divisors (gcld), left coprimality,
 right multiples, least common right multiples (lcrm), right-associate equivalence, and left-prime
 integer matrices, together with their column-lattice characterizations and Bezout's identity.

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sezen Ece Kayacık, Beste Basciftci, Albert
    H. Schrotenboer, Iris F. A. Vis, Evrim Ursavas, "Hydrogen Network Expansion Planning
-   considering the Chicken-and-egg Dilemma and Market Uncertainty", arXiv:2501.03744 (v1),
+   considering the Chicken-and-egg Dilemma and Market Uncertainty", arXiv:2501.03744 (v2),
    https://arxiv.org/abs/2501.03744. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2501_03744.Ambiguity
 
 This module formalizes the second-stage operational LP dual `DUALSP`, strong duality, and the
 Big-M linearized KKT equivalence for the operational subproblem, building on
-`Papers.arxiv-2501.03744.Ambiguity` and
+`Papers.arxiv_2501_03744.Ambiguity` and
 `PaperLib.Optimization.LinearProgramming.UnrestrictedDual`:
 
 1. **Second-stage operational LP dual `DUALSP`**: `IsPeriodDualSubproblemFeasible`,
@@ -49,22 +49,20 @@ Big-M linearized KKT equivalence for the operational subproblem, building on
 
 ## Source correspondence
 
-Corresponds to `arXiv:2501.03744v1`:
-- Section 2.3: `(14)` `\eqref{DUALSP}`
-  (`IsPeriodDualSubproblemFeasible`, `IsDualSubproblemFeasible`, `dualSubproblemObj`), `(15)`
-  `\eqref{CSP1}`–`\eqref{CSBounds}` (`IsPeriodKKTExactFeasible`), and `(16)`
-  `\eqref{Linear_CS1}`–`\eqref{Linear_CSbound}` (`IsPeriodKKTLinearFeasible`,
-  `IsKKTLinearFeasible`).
+Corresponds to `arXiv:2501.03744v2`:
+- Section 2.3: `(14)` (`IsPeriodDualSubproblemFeasible`, `IsDualSubproblemFeasible`,
+  `dualSubproblemObj`), `(15a)`–`(15g)` (`IsPeriodKKTExactFeasible`), and `(16a)`–`(16f)`
+  (`IsPeriodKKTLinearFeasible`, `IsKKTLinearFeasible`).
 
 ## Formalization Notes
 
-None for the statements formalized here; note that `\eqref{DUALSP}` in the compiled source prints
-`\sum_{t' \in [1,t']} - y_{it'} \nu_{it}` (a typographic prime on the upper summation limit
-corresponding to `\eqref{SP:C1}`'s `t' \in [1,t]`), and our `dualSubproblemObj` uses the
-cumulative capacity `cumCapacity y i t = ∑ t' ≤ t, y i t'` matching `\eqref{SP:C1}`.
+See `README.md#formalization-notes`: `(14a)` in the compiled source prints
+`∑_{t' ∈ [1, t']} - y_{it'} ν_{it}` (a typographic prime on the upper summation limit
+corresponding to `(3b)`'s `t' ∈ [1, t]`), and `dualSubproblemObj` uses the cumulative capacity
+`cumCapacity y i t = ∑ t' ≤ t, y i t'` matching `(3b)`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix
 
@@ -90,7 +88,7 @@ lemma isPeriodDualSubproblemFeasible_def {Supply Port Demand : Type*} {T : ℕ}
       (∀ p, ηt p ≤ P.importCost p t) ∧
       (∀ i j, -τt i + ψt j ≤ P.transCost (supplyNode i) (demandNode j) t) ∧
       (∀ p j, -ηt p + ψt j ≤ P.transCost (portNode p) (demandNode j) t) ∧
-      (∀ i, 0 ≤ νt i)) := rfl
+      (∀ i, 0 ≤ νt i)) := by rfl
 
 @[simp, grind =]
 lemma isPeriodDualSubproblemFeasible_iff {Supply Port Demand : Type*} {T : ℕ}
@@ -118,7 +116,7 @@ lemma periodDualSubproblemObj_def {Supply Port Demand : Type*}
     (νt : Supply → ℝ) (ψt : Demand → ℝ) :
     periodDualSubproblemObj P y t ξt νt ψt =
       (∑ i : Supply, -cumCapacity y i t * νt i) +
-        ∑ j : Demand, (ξt j * ψt j - P.revenue j t * ξt j) := rfl
+        ∑ j : Demand, (ξt j * ψt j - P.revenue j t * ξt j) := by rfl
 
 /-- Full-horizon dual feasibility predicate for the second-stage operational LP subproblem. -/
 def IsDualSubproblemFeasible {Supply Port Demand : Type*} {T : ℕ}
@@ -138,7 +136,7 @@ lemma isDualSubproblemFeasible_def {Supply Port Demand : Type*} {T : ℕ}
       (∀ p t, η p t ≤ P.importCost p t) ∧
       (∀ i j t, -τ i t + ψ j t ≤ P.transCost (supplyNode i) (demandNode j) t) ∧
       (∀ p j t, -η p t + ψ j t ≤ P.transCost (portNode p) (demandNode j) t) ∧
-      (∀ i t, 0 ≤ ν i t)) := rfl
+      (∀ i t, 0 ≤ ν i t)) := by rfl
 
 @[simp, grind =]
 lemma isDualSubproblemFeasible_iff {Supply Port Demand : Type*} {T : ℕ}
@@ -175,7 +173,7 @@ lemma dualSubproblemObj_def {Supply Port Demand : Type*}
     (ν : Supply → Fin T → ℝ) (ψ : Demand → Fin T → ℝ) :
     dualSubproblemObj P y ξ ν ψ =
       ∑ t : Fin T,
-        periodDualSubproblemObj P y t (fun j ↦ ξ j t) (fun i ↦ ν i t) (fun j ↦ ψ j t) := rfl
+        periodDualSubproblemObj P y t (fun j ↦ ξ j t) (fun i ↦ ν i t) (fun j ↦ ψ j t) := by rfl
 
 /-- Existence of a feasible dual solution for the single-period operational LP subproblem. -/
 theorem exists_isPeriodDualSubproblemFeasible {Supply Port Demand : Type*}
@@ -298,24 +296,25 @@ theorem periodDualSubproblemObj_le_periodSubproblemObj {Supply Port Demand : Typ
     (hf : IsPeriodSubproblemFeasible y t ξt ht zt vt)
     (hd : IsPeriodDualSubproblemFeasible P t νt τt ηt ψt) :
     periodDualSubproblemObj P y t ξt νt ψt ≤ periodSubproblemObj P t ξt ht zt vt := by
+  rcases isPeriodSubproblemFeasible_iff.mp hf with ⟨hf1, hf2, hf3, hf4, hf5, hf6, hf7⟩
   have hgap := periodSubproblemObj_sub_periodDualSubproblemObj_eq P y t ξt ht zt vt νt τt ηt ψt
-    hf.2.1 hf.2.2.1 hf.2.2.2.1
+    hf2 hf3 hf4
   have t1 : 0 ≤ ∑ i : Supply, (cumCapacity y i t - ht i) * νt i :=
-    Finset.sum_nonneg fun i _ ↦ mul_nonneg (sub_nonneg.mpr (hf.1 i)) (hd.2.2.2.2 i)
+    Finset.sum_nonneg fun i _ ↦ mul_nonneg (sub_nonneg.mpr (hf1 i)) (hd.2.2.2.2 i)
   have t2 : 0 ≤ ∑ i : Supply, (P.prodCost i t + νt i - τt i) * ht i :=
-    Finset.sum_nonneg fun i _ ↦ mul_nonneg (by linarith [hd.1 i]) (hf.2.2.2.2.1 i)
+    Finset.sum_nonneg fun i _ ↦ mul_nonneg (by linarith [hd.1 i]) (hf5 i)
   have t3 : 0 ≤ ∑ p : Port, (P.importCost p t - ηt p) * vt p :=
-    Finset.sum_nonneg fun p _ ↦ mul_nonneg (by linarith [hd.2.1 p]) (hf.2.2.2.2.2.2 p)
+    Finset.sum_nonneg fun p _ ↦ mul_nonneg (by linarith [hd.2.1 p]) (hf7 p)
   have t4 : 0 ≤ ∑ i : Supply, ∑ j : Demand,
       (P.transCost (supplyNode i) (demandNode j) t + τt i - ψt j) *
         zt (supplyNode i) (demandNode j) :=
     Finset.sum_nonneg fun i _ ↦ Finset.sum_nonneg fun j _ ↦
-      mul_nonneg (by linarith [hd.2.2.1 i j]) (hf.2.2.2.2.2.1 _ _)
+      mul_nonneg (by linarith [hd.2.2.1 i j]) (hf6 _ _)
   have t5 : 0 ≤ ∑ p : Port, ∑ j : Demand,
       (P.transCost (portNode p) (demandNode j) t + ηt p - ψt j) *
         zt (portNode p) (demandNode j) :=
     Finset.sum_nonneg fun p _ ↦ Finset.sum_nonneg fun j _ ↦
-      mul_nonneg (by linarith [hd.2.2.2.1 p j]) (hf.2.2.2.2.2.1 _ _)
+      mul_nonneg (by linarith [hd.2.2.2.1 p j]) (hf6 _ _)
   linarith
 
 -- Matrix LP bridge for `periodRecourseValue` -> `periodDualSubproblemObj`
@@ -477,14 +476,16 @@ theorem exists_isPeriodDualSubproblemFeasible_eq_periodRecourseValue {Supply Por
       · simp [A, c, periodDualFullMatrix, periodDualMatrix, periodDualRhs, Matrix.mulVec,
           dotProduct, packPrimal, Fintype.sum_sum_type, Fintype.sum_prod_type]; linarith [h4 j]
   have hD_feas : ∃ u, LinearProgramming.IsUnrestrictedIneqDualFeasible A c u := by
+    rcases isPeriodSubproblemFeasible_iff.mp hf₀ with
+      ⟨hf₀1, hf₀2, hf₀3, hf₀4, hf₀5, hf₀6, hf₀7⟩
     refine ⟨packPrimal ht₀ zt₀ vt₀ (fun i ↦ cumCapacity y i t - ht₀ i), ?_, ?_⟩
-    · exact (hpack_dual _ _ _ _).mpr ⟨fun i ↦ by ring, hf₀.2.1, hf₀.2.2.1, hf₀.2.2.2.1⟩
+    · exact (hpack_dual _ _ _ _).mpr ⟨fun i ↦ by ring, hf₀2, hf₀3, hf₀4⟩
     · rintro ((i | ⟨i, j⟩ | ⟨p, j⟩ | p) | i)
-      · exact hf₀.2.2.2.2.1 i
-      · exact hf₀.2.2.2.2.2.1 _ _
-      · exact hf₀.2.2.2.2.2.1 _ _
-      · exact hf₀.2.2.2.2.2.2 p
-      · exact sub_nonneg.mpr (hf₀.1 i)
+      · exact hf₀5 i
+      · exact hf₀6 _ _
+      · exact hf₀6 _ _
+      · exact hf₀7 p
+      · exact sub_nonneg.mpr (hf₀1 i)
   obtain ⟨d_star, u_star, hd_star, hu_star, heq_du⟩ :=
     LinearProgramming.exists_isUnrestrictedIneqPrimalOptimal_and_dualOptimal_of_feasible
       hP_feas hD_feas
@@ -535,12 +536,14 @@ theorem exists_isPeriodDualSubproblemFeasible_eq_periodRecourseValue {Supply Por
     let vt_s : Port → ℝ := fun p ↦ u_star (Sum.inl (Sum.inr (Sum.inr (Sum.inr p))))
     let st_s : Supply → ℝ := fun i ↦ u_star (Sum.inr i)
     have hu_eq : u_star = packPrimal ht_s zt_s vt_s st_s := by
-      ext ((i | ⟨i, j⟩ | ⟨p, j⟩ | p) | i) <;> rfl
+      ext ((i | ⟨i, j⟩ | ⟨p, j⟩ | p) | i) <;>
+        simp [packPrimal, ht_s, zt_s, vt_s, st_s, supplyNode_def, portNode_def, demandNode_def]
     have hfeas_u : IsPeriodSubproblemFeasible y t ξt ht_s zt_s vt_s := by
       obtain ⟨hu_feas_eq, hu_nn⟩ := hu_star.isUnrestrictedIneqDualFeasible
       rw [hu_eq] at hu_feas_eq
       obtain ⟨h1, h2, h3, h4⟩ := (hpack_dual _ _ _ _).mp hu_feas_eq
-      refine ⟨fun i ↦ ?_, h2, h3, h4, fun i ↦ hu_nn (Sum.inl (Sum.inl i)),
+      refine isPeriodSubproblemFeasible_iff.mpr
+        ⟨fun i ↦ ?_, h2, h3, h4, fun i ↦ hu_nn (Sum.inl (Sum.inl i)),
         fun a b ↦ ?_, fun p ↦ hu_nn (Sum.inl (Sum.inr (Sum.inr (Sum.inr p))))⟩
       · have hs : 0 ≤ st_s i := hu_nn (Sum.inr i)
         linarith [h1 i]
@@ -590,7 +593,9 @@ theorem exists_isPeriodDualSubproblemFeasible_eq_periodRecourseValue {Supply Por
   have hge_opt : periodDualSubproblemObj P y t ξt νt ψt ≤
       periodSubproblemObj P t ξt ht_opt zt_opt vt_opt :=
     periodDualSubproblemObj_le_periodSubproblemObj P hf_opt hd_feas
-  exact ⟨νt, τt, ηt, ψt, hd_feas, (le_antisymm hge_opt hle_opt).trans hL_opt.csInf_eq.symm⟩
+  have hL_cs := hL_opt.csInf_eq
+  rw [← periodRecourseValue_def] at hL_cs
+  exact ⟨νt, τt, ηt, ψt, hd_feas, (le_antisymm hge_opt hle_opt).trans hL_cs.symm⟩
 
 /-- Single-period strong LP duality in supremum form: `periodRecourseValue P y ξt t` equals the
 supremum of `periodDualSubproblemObj` over dual-feasible multipliers. -/
@@ -723,6 +728,40 @@ def IsKKTLinearFeasible {Supply Port Demand : Type*}
     (fun i ↦ ν i t) (fun i ↦ τ i t) (fun p ↦ η p t) (fun j ↦ ψ j t)
     (fun i ↦ κ₁ i t) (fun i ↦ κ₂ i t) (fun p ↦ κ₃ p t) (fun i j ↦ κ₄ i j t) (fun p j ↦ κ₅ p j t)
 
+lemma isKKTLinearFeasible_def {Supply Port Demand : Type*}
+    [Fintype Supply] [Fintype Port] [Fintype Demand] {T : ℕ}
+    (P : HydrogenExpansionProgram Supply Port Demand T)
+    (y : Supply → Fin T → ℝ) (ξ : Demand → Fin T → ℝ) (M : ℝ)
+    (h : Supply → Fin T → ℝ)
+    (z : NetworkNode Supply Port Demand → NetworkNode Supply Port Demand → Fin T → ℝ)
+    (v : Port → Fin T → ℝ) (ν τ : Supply → Fin T → ℝ)
+    (η : Port → Fin T → ℝ) (ψ : Demand → Fin T → ℝ)
+    (κ₁ κ₂ : Supply → Fin T → ℝ) (κ₃ : Port → Fin T → ℝ)
+    (κ₄ : Supply → Demand → Fin T → ℝ) (κ₅ : Port → Demand → Fin T → ℝ) :
+    IsKKTLinearFeasible P y ξ M h z v ν τ η ψ κ₁ κ₂ κ₃ κ₄ κ₅ =
+      (∀ t : Fin T, IsPeriodKKTLinearFeasible P y t (fun j ↦ ξ j t) M
+        (fun i ↦ h i t) (fun a b ↦ z a b t) (fun p ↦ v p t)
+        (fun i ↦ ν i t) (fun i ↦ τ i t) (fun p ↦ η p t) (fun j ↦ ψ j t)
+        (fun i ↦ κ₁ i t) (fun i ↦ κ₂ i t) (fun p ↦ κ₃ p t)
+        (fun i j ↦ κ₄ i j t) (fun p j ↦ κ₅ p j t)) := by rfl
+
+lemma isKKTLinearFeasible_iff {Supply Port Demand : Type*}
+    [Fintype Supply] [Fintype Port] [Fintype Demand] {T : ℕ}
+    {P : HydrogenExpansionProgram Supply Port Demand T}
+    {y : Supply → Fin T → ℝ} {ξ : Demand → Fin T → ℝ} {M : ℝ}
+    {h : Supply → Fin T → ℝ}
+    {z : NetworkNode Supply Port Demand → NetworkNode Supply Port Demand → Fin T → ℝ}
+    {v : Port → Fin T → ℝ} {ν τ : Supply → Fin T → ℝ}
+    {η : Port → Fin T → ℝ} {ψ : Demand → Fin T → ℝ}
+    {κ₁ κ₂ : Supply → Fin T → ℝ} {κ₃ : Port → Fin T → ℝ}
+    {κ₄ : Supply → Demand → Fin T → ℝ} {κ₅ : Port → Demand → Fin T → ℝ} :
+    IsKKTLinearFeasible P y ξ M h z v ν τ η ψ κ₁ κ₂ κ₃ κ₄ κ₅ ↔
+      ∀ t : Fin T, IsPeriodKKTLinearFeasible P y t (fun j ↦ ξ j t) M
+        (fun i ↦ h i t) (fun a b ↦ z a b t) (fun p ↦ v p t)
+        (fun i ↦ ν i t) (fun i ↦ τ i t) (fun p ↦ η p t) (fun j ↦ ψ j t)
+        (fun i ↦ κ₁ i t) (fun i ↦ κ₂ i t) (fun p ↦ κ₃ p t)
+        (fun i j ↦ κ₄ i j t) (fun p j ↦ κ₅ p j t) := .rfl
+
 /-- Every Big-M binary-linearized period-KKT feasible tuple satisfies exact complementary
 slackness (`IsPeriodKKTExactFeasible`). -/
 theorem isPeriodKKTExactFeasible_of_isPeriodKKTLinearFeasible {Supply Port Demand : Type*}
@@ -736,11 +775,12 @@ theorem isPeriodKKTExactFeasible_of_isPeriodKKTLinearFeasible {Supply Port Deman
     (hlin : IsPeriodKKTLinearFeasible P y t ξt M ht zt vt νt τt ηt ψt κ₁ κ₂ κ₃ κ₄ κ₅) :
     IsPeriodKKTExactFeasible P y t ξt ht zt vt νt τt ηt ψt := by
   rcases hlin with ⟨hf, hd, hk1, hk2, hk3, hk4, hk5⟩
+  rcases isPeriodSubproblemFeasible_iff.mp hf with ⟨hf1, hf2, hf3, hf4, hf5, hf6, hf7⟩
   refine ⟨hf, hd, fun i ↦ ?_, fun i ↦ ?_, fun p ↦ ?_, fun i j ↦ ?_, fun p j ↦ ?_⟩
   · obtain ⟨a, b, hb⟩ := hk1 i
     rcases hb with h0 | h1
     · rw [h0, mul_zero] at a
-      have hle : cumCapacity y i t - ht i = 0 := le_antisymm a (sub_nonneg.mpr (hf.1 i))
+      have hle : cumCapacity y i t - ht i = 0 := le_antisymm a (sub_nonneg.mpr (hf1 i))
       rw [hle, zero_mul]
     · rw [h1, sub_self, mul_zero] at b
       have hle : νt i = 0 := le_antisymm b (hd.2.2.2.2 i)
@@ -751,7 +791,7 @@ theorem isPeriodKKTExactFeasible_of_isPeriodKKTLinearFeasible {Supply Port Deman
       have hle : P.prodCost i t + νt i - τt i = 0 := le_antisymm a (by linarith [hd.1 i])
       rw [hle, zero_mul]
     · rw [h1, sub_self, mul_zero] at b
-      have hle : ht i = 0 := le_antisymm b (hf.2.2.2.2.1 i)
+      have hle : ht i = 0 := le_antisymm b (hf5 i)
       rw [hle, mul_zero]
   · obtain ⟨a, b, hb⟩ := hk3 p
     rcases hb with h0 | h1
@@ -759,7 +799,7 @@ theorem isPeriodKKTExactFeasible_of_isPeriodKKTLinearFeasible {Supply Port Deman
       have hle : P.importCost p t - ηt p = 0 := le_antisymm a (by linarith [hd.2.1 p])
       rw [hle, zero_mul]
     · rw [h1, sub_self, mul_zero] at b
-      have hle : vt p = 0 := le_antisymm b (hf.2.2.2.2.2.2 p)
+      have hle : vt p = 0 := le_antisymm b (hf7 p)
       rw [hle, mul_zero]
   · obtain ⟨a, b, hb⟩ := hk4 i j
     rcases hb with h0 | h1
@@ -768,7 +808,7 @@ theorem isPeriodKKTExactFeasible_of_isPeriodKKTLinearFeasible {Supply Port Deman
         le_antisymm a (by linarith [hd.2.2.1 i j])
       rw [hle, zero_mul]
     · rw [h1, sub_self, mul_zero] at b
-      have hle : zt (supplyNode i) (demandNode j) = 0 := le_antisymm b (hf.2.2.2.2.2.1 _ _)
+      have hle : zt (supplyNode i) (demandNode j) = 0 := le_antisymm b (hf6 _ _)
       rw [hle, mul_zero]
   · obtain ⟨a, b, hb⟩ := hk5 p j
     rcases hb with h0 | h1
@@ -777,7 +817,7 @@ theorem isPeriodKKTExactFeasible_of_isPeriodKKTLinearFeasible {Supply Port Deman
         le_antisymm a (by linarith [hd.2.2.2.1 p j])
       rw [hle, zero_mul]
     · rw [h1, sub_self, mul_zero] at b
-      have hle : zt (portNode p) (demandNode j) = 0 := le_antisymm b (hf.2.2.2.2.2.1 _ _)
+      have hle : zt (portNode p) (demandNode j) = 0 := le_antisymm b (hf6 _ _)
       rw [hle, mul_zero]
 
 /-- Any exact period-KKT feasible primal-dual tuple attains `periodRecourseValue P y ξt t`. -/
@@ -791,8 +831,9 @@ theorem periodSubproblemObj_eq_periodRecourseValue_of_isPeriodKKTExactFeasible
     (hkkt : IsPeriodKKTExactFeasible P y t ξt ht zt vt νt τt ηt ψt) :
     periodSubproblemObj P t ξt ht zt vt = periodRecourseValue P y ξt t := by
   rcases hkkt with ⟨hf, hd, hcs1, hcs2, hcs3, hcs4, hcs5⟩
+  rcases isPeriodSubproblemFeasible_iff.mp hf with ⟨_, hf2, hf3, hf4, _, _, _⟩
   have hgap := periodSubproblemObj_sub_periodDualSubproblemObj_eq P y t ξt ht zt vt νt τt ηt ψt
-    hf.2.1 hf.2.2.1 hf.2.2.2.1
+    hf2 hf3 hf4
   simp only [hcs1, hcs2, hcs3, hcs4, hcs5, Finset.sum_const_zero, add_zero] at hgap
   have heq : periodSubproblemObj P t ξt ht zt vt = periodDualSubproblemObj P y t ξt νt ψt :=
     sub_eq_zero.mp hgap
@@ -817,25 +858,26 @@ theorem exists_isPeriodKKTLinearFeasible_eq_periodRecourseValue {Supply Port Dem
       periodSubproblemObj P t ξt ht zt vt = periodRecourseValue P y ξt t := by
   classical
   obtain ⟨ht, zt, vt, hf, heq_p⟩ := exists_feasible_periodRecourseValue_eq P hy t hξ
+  rcases isPeriodSubproblemFeasible_iff.mp hf with ⟨hf1, hf2, hf3, hf4, hf5, hf6, hf7⟩
   obtain ⟨νt, τt, ηt, ψt, hd, heq_d⟩ :=
     exists_isPeriodDualSubproblemFeasible_eq_periodRecourseValue P hy t hξ
   have hgap := periodSubproblemObj_sub_periodDualSubproblemObj_eq P y t ξt ht zt vt νt τt ηt ψt
-    hf.2.1 hf.2.2.1 hf.2.2.2.1
+    hf2 hf3 hf4
   rw [heq_p, heq_d, sub_self] at hgap
   have ht1 : ∀ i : Supply, 0 ≤ (cumCapacity y i t - ht i) * νt i := fun i ↦
-    mul_nonneg (sub_nonneg.mpr (hf.1 i)) (hd.2.2.2.2 i)
+    mul_nonneg (sub_nonneg.mpr (hf1 i)) (hd.2.2.2.2 i)
   have ht2 : ∀ i : Supply, 0 ≤ (P.prodCost i t + νt i - τt i) * ht i := fun i ↦
-    mul_nonneg (by linarith [hd.1 i]) (hf.2.2.2.2.1 i)
+    mul_nonneg (by linarith [hd.1 i]) (hf5 i)
   have ht3 : ∀ p : Port, 0 ≤ (P.importCost p t - ηt p) * vt p := fun p ↦
-    mul_nonneg (by linarith [hd.2.1 p]) (hf.2.2.2.2.2.2 p)
+    mul_nonneg (by linarith [hd.2.1 p]) (hf7 p)
   have ht4 : ∀ i : Supply, ∀ j : Demand,
       0 ≤ (P.transCost (supplyNode i) (demandNode j) t + τt i - ψt j) *
         zt (supplyNode i) (demandNode j) := fun i j ↦
-    mul_nonneg (by linarith [hd.2.2.1 i j]) (hf.2.2.2.2.2.1 _ _)
+    mul_nonneg (by linarith [hd.2.2.1 i j]) (hf6 _ _)
   have ht5 : ∀ p : Port, ∀ j : Demand,
       0 ≤ (P.transCost (portNode p) (demandNode j) t + ηt p - ψt j) *
         zt (portNode p) (demandNode j) := fun p j ↦
-    mul_nonneg (by linarith [hd.2.2.2.1 p j]) (hf.2.2.2.2.2.1 _ _)
+    mul_nonneg (by linarith [hd.2.2.2.1 p j]) (hf6 _ _)
   have hs1_nn : 0 ≤ ∑ i : Supply, (cumCapacity y i t - ht i) * νt i :=
     Finset.sum_nonneg fun i _ ↦ ht1 i
   have hs2_nn : 0 ≤ ∑ i : Supply, (P.prodCost i t + νt i - τt i) * ht i :=
@@ -965,9 +1007,9 @@ theorem exists_isPeriodKKTLinearFeasible_eq_periodRecourseValue {Supply Port Dem
   have h_act_τ : ∀ i, 0 < ht i → τt' i = τt i ∧ νt' i = νt i := by
     intro i hht
     have hsum_pos : 0 < ∑ j : Demand, zt (supplyNode i) (demandNode j) := by
-      rw [← hf.2.1 i]; exact hht
+      rw [← hf2 i]; exact hht
     obtain ⟨j₀, _, hj₀⟩ :=
-      (Finset.sum_pos_iff_of_nonneg (fun j _ ↦ hf.2.2.2.2.2.1 (supplyNode i) (demandNode j))).mp
+      (Finset.sum_pos_iff_of_nonneg (fun j _ ↦ hf6 (supplyNode i) (demandNode j))).mp
         hsum_pos
     have hcP_eq : P.prodCost i t + νt i - τt i = 0 :=
       (mul_eq_zero.mp (hcs2 i)).resolve_right hht.ne'
@@ -990,8 +1032,8 @@ theorem exists_isPeriodKKTLinearFeasible_eq_periodRecourseValue {Supply Port Dem
       τt' i = τt i ∧ νt' i = νt i ∧ ψt' j = ψt j := by
     intro i j hz
     have hht : 0 < ht i := by
-      rw [hf.2.1 i]
-      exact Finset.single_le_sum (fun j' _ ↦ hf.2.2.2.2.2.1 (supplyNode i) (demandNode j'))
+      rw [hf2 i]
+      exact Finset.single_le_sum (fun j' _ ↦ hf6 (supplyNode i) (demandNode j'))
         (Finset.mem_univ j) |>.trans_lt' hz
     obtain ⟨hτ_eq, hν_eq⟩ := h_act_τ i hht
     have hcT_eq : P.transCost (supplyNode i) (demandNode j) t + τt i - ψt j = 0 :=
@@ -1006,8 +1048,8 @@ theorem exists_isPeriodKKTLinearFeasible_eq_periodRecourseValue {Supply Port Dem
       ηt' p = ηt p ∧ ψt' j = ψt j := by
     intro p j hz
     have hvt : 0 < vt p := by
-      rw [hf.2.2.1 p]
-      exact Finset.single_le_sum (fun j' _ ↦ hf.2.2.2.2.2.1 (portNode p) (demandNode j'))
+      rw [hf3 p]
+      exact Finset.single_le_sum (fun j' _ ↦ hf6 (portNode p) (demandNode j'))
         (Finset.mem_univ j) |>.trans_lt' hz
     have hcI_eq : P.importCost p t - ηt p = 0 :=
       (mul_eq_zero.mp (hcs3 p)).resolve_right hvt.ne'
@@ -1081,7 +1123,7 @@ theorem exists_isPeriodKKTLinearFeasible_eq_periodRecourseValue {Supply Port Dem
     have h2 : 0 ≤ ∑ j : Demand, ∑ t' : Fin T, P.demandHigh j t' :=
       Finset.sum_nonneg fun j _ ↦ Finset.sum_nonneg fun t' _ ↦
         (hP.demandLow_nonneg j t').trans (hP.demandLow_le_demandHigh j t')
-    have h3 : 0 ≤ ht i := hf.2.2.2.2.1 i
+    have h3 : 0 ≤ ht i := hf5 i
     dsimp [M, validKKTBigM]
     linarith [le_max_left (∑ t' : Fin T, ∑ i' : Supply, max 0 (P.capLimit i' t') +
       ∑ j : Demand, ∑ t' : Fin T, P.demandHigh j t') (8 * M₀ + 1)]
@@ -1096,29 +1138,29 @@ theorem exists_isPeriodKKTLinearFeasible_eq_periodRecourseValue {Supply Port Dem
     linarith [le_max_left (∑ t' : Fin T, ∑ i' : Supply, max 0 (P.capLimit i' t') +
       ∑ j : Demand, ∑ t' : Fin T, P.demandHigh j t') (8 * M₀ + 1)]
   have h_ht_le : ∀ i, ht i ≤ M := fun i ↦ hM_dem_bd _ (by
-    rw [hf.2.1 i]
+    rw [hf2 i]
     calc ∑ j : Demand, zt (supplyNode i) (demandNode j)
         ≤ ∑ j : Demand, ((∑ i' : Supply, zt (supplyNode i') (demandNode j)) +
             ∑ p : Port, zt (portNode p) (demandNode j)) :=
-          Finset.sum_le_sum fun j _ ↦ (Finset.single_le_sum (fun i' _ ↦ hf.2.2.2.2.2.1 _ _)
+          Finset.sum_le_sum fun j _ ↦ (Finset.single_le_sum (fun i' _ ↦ hf6 _ _)
             (Finset.mem_univ i)).trans (le_add_of_nonneg_right
-              (Finset.sum_nonneg fun _ _ ↦ hf.2.2.2.2.2.1 _ _))
-      _ = ∑ j : Demand, ξt j := Finset.sum_congr rfl fun j _ ↦ hf.2.2.2.1 j)
+              (Finset.sum_nonneg fun _ _ ↦ hf6 _ _))
+      _ = ∑ j : Demand, ξt j := Finset.sum_congr rfl fun j _ ↦ hf4 j)
   have h_vt_le : ∀ p, vt p ≤ M := fun p ↦ hM_dem_bd _ (by
-    rw [hf.2.2.1 p]
+    rw [hf3 p]
     calc ∑ j : Demand, zt (portNode p) (demandNode j)
         ≤ ∑ j : Demand, ((∑ i : Supply, zt (supplyNode i) (demandNode j)) +
             ∑ p' : Port, zt (portNode p') (demandNode j)) :=
-          Finset.sum_le_sum fun j _ ↦ (Finset.single_le_sum (fun p' _ ↦ hf.2.2.2.2.2.1 _ _)
+          Finset.sum_le_sum fun j _ ↦ (Finset.single_le_sum (fun p' _ ↦ hf6 _ _)
             (Finset.mem_univ p)).trans (le_add_of_nonneg_left
-              (Finset.sum_nonneg fun _ _ ↦ hf.2.2.2.2.2.1 _ _))
-      _ = ∑ j : Demand, ξt j := Finset.sum_congr rfl fun j _ ↦ hf.2.2.2.1 j)
+              (Finset.sum_nonneg fun _ _ ↦ hf6 _ _))
+      _ = ∑ j : Demand, ξt j := Finset.sum_congr rfl fun j _ ↦ hf4 j)
   have h_ztS_le : ∀ i j, zt (supplyNode i) (demandNode j) ≤ M := fun i j ↦
-    (Finset.single_le_sum (fun j' _ ↦ hf.2.2.2.2.2.1 (supplyNode i) (demandNode j'))
-      (Finset.mem_univ j)).trans ((hf.2.1 i).symm.le.trans (h_ht_le i))
+    (Finset.single_le_sum (fun j' _ ↦ hf6 (supplyNode i) (demandNode j'))
+      (Finset.mem_univ j)).trans ((hf2 i).symm.le.trans (h_ht_le i))
   have h_ztP_le : ∀ p j, zt (portNode p) (demandNode j) ≤ M := fun p j ↦
-    (Finset.single_le_sum (fun j' _ ↦ hf.2.2.2.2.2.1 (portNode p) (demandNode j'))
-      (Finset.mem_univ j)).trans ((hf.2.2.1 p).symm.le.trans (h_vt_le p))
+    (Finset.single_le_sum (fun j' _ ↦ hf6 (portNode p) (demandNode j'))
+      (Finset.mem_univ j)).trans ((hf3 p).symm.le.trans (h_vt_le p))
   have h_M_cost : 8 * M₀ ≤ M := by
     have h1 := le_max_right (∑ t' : Fin T, ∑ i : Supply, max 0 (P.capLimit i t') +
       ∑ j : Demand, ∑ t' : Fin T, P.demandHigh j t') (8 * M₀ + 1)
@@ -1154,7 +1196,7 @@ theorem exists_isPeriodKKTLinearFeasible_eq_periodRecourseValue {Supply Port Dem
       have hν4 : νt' i ≤ 4 * M₀ := min_le_right _ _
       exact ⟨by linarith, h0.le⟩
     · simp only [mul_zero, sub_zero, mul_one, Optimization.isBinary_zero, and_true]
-      have hpos : 0 < ht i := lt_of_le_of_ne (hf.2.2.2.2.1 i) (Ne.symm h0)
+      have hpos : 0 < ht i := lt_of_le_of_ne (hf5 i) (Ne.symm h0)
       obtain ⟨hτ_eq, hν_eq⟩ := h_act_τ i hpos
       have heq0 := (mul_eq_zero.mp (hcs2 i)).resolve_right hpos.ne'
       rw [hτ_eq, hν_eq]
@@ -1165,7 +1207,7 @@ theorem exists_isPeriodKKTLinearFeasible_eq_periodRecourseValue {Supply Port Dem
       have hs2 := (h_η_bds p).1
       exact ⟨by linarith, h0.le⟩
     · simp only [mul_zero, sub_zero, mul_one, Optimization.isBinary_zero, and_true]
-      have hpos : 0 < vt p := lt_of_le_of_ne (hf.2.2.2.2.2.2 p) (Ne.symm h0)
+      have hpos : 0 < vt p := lt_of_le_of_ne (hf7 p) (Ne.symm h0)
       have heq0 := (mul_eq_zero.mp (hcs3 p)).resolve_right hpos.ne'
       have hη_lo : -M₀ ≤ ηt p := by
         have h1 := (abs_le.mp (hI_bdd p)).1; linarith
@@ -1180,7 +1222,7 @@ theorem exists_isPeriodKKTLinearFeasible_eq_periodRecourseValue {Supply Port Dem
       exact ⟨by linarith, h0.le⟩
     · simp only [mul_zero, sub_zero, mul_one, Optimization.isBinary_zero, and_true]
       have hpos : 0 < zt (supplyNode i) (demandNode j) :=
-        lt_of_le_of_ne (hf.2.2.2.2.2.1 _ _) (Ne.symm h0)
+        lt_of_le_of_ne (hf6 _ _) (Ne.symm h0)
       obtain ⟨hτ_eq, _, hψ_eq⟩ := h_act_zS i j hpos
       have heq0 := (mul_eq_zero.mp (hcs4 i j)).resolve_right hpos.ne'
       rw [hτ_eq, hψ_eq]
@@ -1193,7 +1235,7 @@ theorem exists_isPeriodKKTLinearFeasible_eq_periodRecourseValue {Supply Port Dem
       exact ⟨by linarith, h0.le⟩
     · simp only [mul_zero, sub_zero, mul_one, Optimization.isBinary_zero, and_true]
       have hpos : 0 < zt (portNode p) (demandNode j) :=
-        lt_of_le_of_ne (hf.2.2.2.2.2.1 _ _) (Ne.symm h0)
+        lt_of_le_of_ne (hf6 _ _) (Ne.symm h0)
       obtain ⟨hη_eq, hψ_eq⟩ := h_act_zP p j hpos
       have heq0 := (mul_eq_zero.mp (hcs5 p j)).resolve_right hpos.ne'
       rw [hη_eq, hψ_eq]
@@ -1215,7 +1257,7 @@ lemma kktSubproblemVal_def {Supply Port Demand : Type*}
     (h : Supply → Fin T → ℝ)
     (z : NetworkNode Supply Port Demand → NetworkNode Supply Port Demand → Fin T → ℝ)
     (v : Port → Fin T → ℝ) :
-    kktSubproblemVal P ξ h z v = subproblemObj P ξ h z v := rfl
+    kktSubproblemVal P ξ h z v = subproblemObj P ξ h z v := by rfl
 
 /-- Single-period binary-linearized KKT equivalence: `periodRecourseValue P y ξt t` equals the
 supremum of `periodSubproblemObj` over all tuples satisfying `IsPeriodKKTLinearFeasible` with
@@ -1257,8 +1299,10 @@ theorem recourseValue_eq_sSup_kktLinear {Supply Port Demand : Type*}
         IsKKTLinearFeasible P y ξ (validKKTBigM P)
           h z v ν τ η ψ κ₁ κ₂ κ₃ κ₄ κ₅ ∧
         val = kktSubproblemVal P ξ h z v} := by
-  have hξ_nn : ∀ j t, 0 ≤ ξ j t := fun j t ↦ (hP.demandLow_nonneg j t).trans (hξ j t).1
-  have hξ_hi : ∀ j t, ξ j t ≤ P.demandHigh j t := fun j t ↦ (hξ j t).2
+  have hξ_nn : ∀ j t, 0 ≤ ξ j t :=
+    fun j t ↦ (hP.demandLow_nonneg j t).trans (mem_demandSupport_iff.mp hξ j t).1
+  have hξ_hi : ∀ j t, ξ j t ≤ P.demandHigh j t :=
+    fun j t ↦ (mem_demandSupport_iff.mp hξ j t).2
   choose ht zt vt νt τt ηt ψt κ₁ κ₂ κ₃ κ₄ κ₅ h_spec using fun t : Fin T ↦
     exists_isPeriodKKTLinearFeasible_eq_periodRecourseValue hP hy hy_cap t
       (fun j ↦ hξ_nn j t) (fun j ↦ hξ_hi j t)

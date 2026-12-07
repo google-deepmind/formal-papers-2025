@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simon Foucart, "Optimal Algorithms for
-   Nonlinear Estimation with Convex Models", arXiv:2512.20826 (v3),
+   Nonlinear Estimation with Convex Models", arXiv:2512.20826 (v1),
    https://arxiv.org/abs/2512.20826.
    Original paper copyright (c) 2025 Simon Foucart (retained under CC BY 4.0), licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
@@ -21,8 +21,9 @@ Core definitions and definitional/simp characterizations for worst-case and intr
 errors (`Papers.«arxiv-2512.20826».worstCaseError`, `Papers.«arxiv-2512.20826».intrinsicError`,
 `Papers.«arxiv-2512.20826».IsConsistent`), support functions and affine/linear functional forms
 (`Papers.«arxiv-2512.20826».supportFun`, `Papers.«arxiv-2512.20826».supAffineFun`,
-`Papers.«arxiv-2512.20826».IsSupLinear`), and inaccurate observations on `ℓ_p^m` unit balls
-(`Papers.«arxiv-2512.20826».inexactObs`, `Papers.«arxiv-2512.20826».lpUnitBall`).
+`Papers.«arxiv-2512.20826».IsSupLinear`), and inaccurate observations on `ℓ_p^m` balls
+(`Papers.«arxiv-2512.20826».inexactObs`, `Papers.«arxiv-2512.20826».lpUnitBall`,
+`Papers.«arxiv-2512.20826».lpBall`).
 -/
 
 public section
@@ -233,6 +234,27 @@ theorem lpUnitBall_def (m : ℕ) (p : ℝ≥0∞) :
 @[simp, grind =]
 theorem mem_lpUnitBall_iff {m : ℕ} {p : ℝ≥0∞} {e : Fin m → ℝ} :
     e ∈ lpUnitBall m p ↔ ‖WithLp.toLp p e‖ ≤ 1 := Iff.rfl
+
+/-- Closed `ℓ_p^m` ball of radius `ε`: `ε B_p^m = { e : PiLp p (Fin m → ℝ) | ‖e‖ ≤ ε }`. -/
+def lpBall (m : ℕ) (p : ℝ≥0∞) (ε : ℝ) : Set (Fin m → ℝ) := {e | ‖WithLp.toLp p e‖ ≤ ε}
+
+/-- Definitional expansion of `Papers.«arxiv-2512.20826».lpBall`. -/
+theorem lpBall_def (m : ℕ) (p : ℝ≥0∞) (ε : ℝ) :
+    lpBall m p ε = {e | ‖WithLp.toLp p e‖ ≤ ε} := by rfl
+
+/-- Membership characterization for `Papers.«arxiv-2512.20826».lpBall`. -/
+@[simp, grind =]
+theorem mem_lpBall_iff {m : ℕ} {p : ℝ≥0∞} {ε : ℝ} {e : Fin m → ℝ} :
+    e ∈ lpBall m p ε ↔ ‖WithLp.toLp p e‖ ≤ ε := Iff.rfl
+
+/-- Specialization of `Papers.«arxiv-2512.20826».lpBall` at radius `ε = 1` to `lpUnitBall`. -/
+@[simp]
+theorem lpBall_one_eq_lpUnitBall (m : ℕ) (p : ℝ≥0∞) : lpBall m p 1 = lpUnitBall m p := by rfl
+
+/-- Origin membership in `Papers.«arxiv-2512.20826».lpBall` for `0 ≤ ε`. -/
+theorem zero_mem_lpBall {m : ℕ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {ε : ℝ} (hε : 0 ≤ ε) :
+    (0 : Fin m → ℝ) ∈ lpBall m p ε := by
+  simpa [mem_lpBall_iff] using hε
 
 end InaccurateObservations
 

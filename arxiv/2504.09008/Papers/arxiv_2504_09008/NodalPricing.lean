@@ -10,7 +10,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.Optimization.LinearProgramming.UnrestrictedDual
+import PaperLib.Optimization.LinearProgramming.UnrestrictedDual
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Papers.arxiv_2504_09008.PricingAlgorithm
 
@@ -52,12 +52,13 @@ theory and non-degenerate two-bus pricing witnesses of Romero, Verástegui, and 
 - `Papers.arxiv_2504_09008.dcFlow_congestion_eq_sum_branch_diff`,
   `Papers.arxiv_2504_09008.dc_uniform_activePrice_of_connected`.
 - `Papers.arxiv_2504_09008.twoBusBenchmarkNet`,
+  `Papers.arxiv_2504_09008.twoBusBenchmarkProgram`,
   `Papers.arxiv_2504_09008.twoBusBenchmark_strongDual_witness`.
 
 ## Source correspondence
 
 Anchored to `arxiv_main.tex` (`arXiv:2504.09008`):
-- Section III.A (`\label{sec:algorithmic-price-formation}`, lines 331–342) and Section III.B
+- Section III.A (Algorithmic Price Formation, lines 331–342) and Section III.B
   (lines 370–372): `NodalPrices`, `marketLagrangian`, participant-congestion decomposition, weak
   nodal duality, and LP strong nodal price duality (`LinearMarketProgram`).
 - Section IV.B (lines 616–617, 661): DC-OPF uniform active nodal prices across uncongested
@@ -65,10 +66,12 @@ Anchored to `arxiv_main.tex` (`arXiv:2504.09008`):
 
 ## Formalization Notes
 
-None.
+- `dc_uniform_activePrice_of_connected` includes the uniform branch-susceptance sign hypothesis
+  `hsign : (∀ e, 0 ≤ (net.branch e).bFT) ∨ (∀ e, (net.branch e).bFT ≤ 0)` so opposite-sign
+  parallel branches cannot cancel in the first-order perturbation condition.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix BigOperators
 
@@ -87,10 +90,10 @@ namespace NodalPrices
 variable {B : Type*}
 
 /-- Nodal active power price $\lambda_k^P$ at bus `k`. -/
-def activePrice (prices : NodalPrices B) (k : B) : ℝ := prices.1 k
+@[expose] def activePrice (prices : NodalPrices B) (k : B) : ℝ := prices.1 k
 
 /-- Nodal reactive power price $\lambda_k^Q$ at bus `k`. -/
-def reactivePrice (prices : NodalPrices B) (k : B) : ℝ := prices.2 k
+@[expose] def reactivePrice (prices : NodalPrices B) (k : B) : ℝ := prices.2 k
 
 /-- Evaluation formula for `activePrice`. -/
 @[simp, grind =] lemma activePrice_apply (p q : B → ℝ) (k : B) :
@@ -150,7 +153,7 @@ lemma marketLagrangian_def (net : PowerNetwork B E G L)
             (∑ l : L with net.loadBus l = k, alloc.2.2.1.pLoad l)))) -
         (∑ k : B, prices.reactivePrice k * (net.nodalReactiveFlow alloc.1 k -
           ((∑ g : G with net.genBus g = k, alloc.2.1.qGen g) -
-            (∑ l : L with net.loadBus l = k, alloc.2.2.1.qLoad l)))) := rfl
+            (∑ l : L with net.loadBus l = k, alloc.2.2.1.qLoad l)))) := by rfl
 
 /-- **Exact participant-congestion decomposition of `marketLagrangian`**: separates the
 nodal-balance Lagrangian into buyer indirect-utility terms, seller profit terms, and negative
@@ -244,14 +247,16 @@ theorem marketLagrangian_eq_welfareObjective_of_balance {net : PowerNetwork B E 
     (prices : NodalPrices B) :
     marketLagrangian net πL πG alloc prices = welfareObjective πL πG alloc := by
   rw [marketLagrangian_def]
+  have ha' := (isActivePowerBalance_iff _ _ _ _).mp ha
+  have hr' := (isReactivePowerBalance_iff _ _ _ _).mp hr
   have h1 : (∑ k : B, prices.activePrice k * (net.nodalActiveFlow alloc.1 k -
       ((∑ g : G with net.genBus g = k, alloc.2.1.pGen g) -
         (∑ l : L with net.loadBus l = k, alloc.2.2.1.pLoad l)))) = 0 :=
-    Finset.sum_eq_zero fun k _ ↦ by rw [ha k, sub_self, mul_zero]
+    Finset.sum_eq_zero fun k _ ↦ by rw [ha' k, sub_self, mul_zero]
   have h2 : (∑ k : B, prices.reactivePrice k * (net.nodalReactiveFlow alloc.1 k -
       ((∑ g : G with net.genBus g = k, alloc.2.1.qGen g) -
         (∑ l : L with net.loadBus l = k, alloc.2.2.1.qLoad l)))) = 0 :=
-    Finset.sum_eq_zero fun k _ ↦ by rw [hr k, sub_self, mul_zero]
+    Finset.sum_eq_zero fun k _ ↦ by rw [hr' k, sub_self, mul_zero]
   rw [h1, h2, sub_zero, sub_zero]
 
 /-- **Weak nodal pricing duality (CH relaxation)**: for any nodal prices `prices`, the supremum of
@@ -323,14 +328,14 @@ variable {B E G L OpRow Var : Type*} [Fintype E] [Fintype G] [Fintype L]
 
 /-- Primal feasibility for `LinearMarketProgram`: nodal active and reactive power balance together
 with `Aop *ᵥ z ≥ bop`. -/
-def LinearMarketProgram.IsFeasible (md : LinearMarketProgram B E G L OpRow Var)
+@[expose] def LinearMarketProgram.IsFeasible (md : LinearMarketProgram B E G L OpRow Var)
     (z : Var → ℝ) : Prop :=
   IsActivePowerBalance md.net (md.flowLin z) (md.genLin z) (md.loadLin z) ∧
     IsReactivePowerBalance md.net (md.flowLin z) (md.genLin z) (md.loadLin z) ∧
     ∀ i : OpRow, md.bop i ≤ (md.Aop *ᵥ z) i
 
 /-- Characterization of `LinearMarketProgram.IsFeasible`. -/
-@[simp, grind =] lemma LinearMarketProgram.isFeasible_iff
+@[grind =] lemma LinearMarketProgram.isFeasible_iff
     (md : LinearMarketProgram B E G L OpRow Var) (z : Var → ℝ) :
     md.IsFeasible z ↔
       IsActivePowerBalance md.net (md.flowLin z) (md.genLin z) (md.loadLin z) ∧
@@ -338,7 +343,7 @@ def LinearMarketProgram.IsFeasible (md : LinearMarketProgram B E G L OpRow Var)
         ∀ i : OpRow, md.bop i ≤ (md.Aop *ᵥ z) i := Iff.rfl
 
 /-- Primal optimality for `LinearMarketProgram`: `z` is feasible and maximizes `md.obj ⬝ᵥ z`. -/
-def LinearMarketProgram.IsOptimal (md : LinearMarketProgram B E G L OpRow Var)
+@[expose] def LinearMarketProgram.IsOptimal (md : LinearMarketProgram B E G L OpRow Var)
     (z : Var → ℝ) : Prop :=
   md.IsFeasible z ∧ ∀ z', md.IsFeasible z' → md.obj ⬝ᵥ z' ≤ md.obj ⬝ᵥ z
 
@@ -452,7 +457,8 @@ private lemma linearMarket_primalFeasible_iff (md : LinearMarketProgram B E G L 
   rw [LinearProgramming.isUnrestrictedIneqPrimalFeasible_iff, md.isFeasible_iff]
   constructor
   · intro h
-    refine ⟨fun k ↦ ?_, fun k ↦ ?_, fun i ↦ ?_⟩
+    refine ⟨(isActivePowerBalance_iff _ _ _ _).mpr fun k ↦ ?_,
+      (isReactivePowerBalance_iff _ _ _ _).mpr fun k ↦ ?_, fun i ↦ ?_⟩
     · have h1 := h (.inl (.inl k)); rw [hev.1 k] at h1
       have h2 := h (.inl (.inr k)); rw [hev.2.1 k] at h2
       have h0 : activeBalanceRow md k z = 0 := by
@@ -469,11 +475,13 @@ private lemma linearMarket_primalFeasible_iff (md : LinearMarketProgram B E G L 
       exact sub_eq_zero.mp h0
     · have hi := h (.inr (.inr i)); rw [hev.2.2.2.2 i] at hi; exact hi
   · rintro ⟨ha, hr, hop⟩ r
+    have ha' := (isActivePowerBalance_iff _ _ _ _).mp ha
+    have hr' := (isReactivePowerBalance_iff _ _ _ _).mp hr
     rcases r with (k | k) | ((k | k) | i)
-    · rw [hev.1 k]; exact (sub_eq_zero.mpr (ha k)).ge
-    · rw [hev.2.1 k]; exact (neg_eq_zero.mpr (sub_eq_zero.mpr (ha k))).ge
-    · rw [hev.2.2.1 k]; exact (sub_eq_zero.mpr (hr k)).ge
-    · rw [hev.2.2.2.1 k]; exact (neg_eq_zero.mpr (sub_eq_zero.mpr (hr k))).ge
+    · rw [hev.1 k]; exact (sub_eq_zero.mpr (ha' k)).ge
+    · rw [hev.2.1 k]; exact (neg_eq_zero.mpr (sub_eq_zero.mpr (ha' k))).ge
+    · rw [hev.2.2.1 k]; exact (sub_eq_zero.mpr (hr' k)).ge
+    · rw [hev.2.2.2.1 k]; exact (neg_eq_zero.mpr (sub_eq_zero.mpr (hr' k))).ge
     · rw [hev.2.2.2.2 i]; exact hop i
 
 /-- **Strong LP nodal active and reactive price duality**: for any finite polyhedral linear market
@@ -651,10 +659,10 @@ theorem dc_uniform_activePrice_of_connected {net : PowerNetwork B E G L}
     {fStar : BranchFlow E} {θStar : B → ℝ} (hθStar : IsDCWitness net θStar fStar)
     {prices : NodalPrices B}
     (hflowOpt : ∀ f ∈ dcFlowRegion net,
-      (∑ k : B, (prices.activePrice k * net.nodalActiveFlow f k +
-          prices.reactivePrice k * net.nodalReactiveFlow f k)) ≤
-        (∑ k : B, (prices.activePrice k * net.nodalActiveFlow fStar k +
-          prices.reactivePrice k * net.nodalReactiveFlow fStar k)))
+      (∑ k : B, (prices.activePrice k * net.nodalActiveFlow fStar k +
+          prices.reactivePrice k * net.nodalReactiveFlow fStar k)) ≤
+        (∑ k : B, (prices.activePrice k * net.nodalActiveFlow f k +
+          prices.reactivePrice k * net.nodalReactiveFlow f k)))
     (hint : ∀ e : E, |θStar (net.src e) - θStar (net.dst e)| < (net.branch e).maxAngleDiff ∧
       fStar.pFwd e ^ 2 < (net.branch e).maxCurrentSq)
     (hsign : (∀ e : E, 0 ≤ (net.branch e).bFT) ∨ (∀ e : E, (net.branch e).bFT ≤ 0)) :
@@ -670,7 +678,7 @@ theorem dc_uniform_activePrice_of_connected {net : PowerNetwork B E G L}
           ((net.src e = u ∧ net.dst e = v) ∨ (net.src e = v ∧ net.dst e = u))).Preconnected →
       ∀ k₁ k₂ : B, prices.activePrice k₁ = prices.activePrice k₂) := by
   classical
-  have hfStar : fStar ∈ dcFlowRegion net := ⟨θStar, hθStar⟩
+  have hfStar : fStar ∈ dcFlowRegion net := (mem_dcFlowRegion_iff _ _).mpr ⟨θStar, hθStar⟩
   have hqInv : ∀ (lamQ' : B → ℝ) (f : BranchFlow E), f ∈ dcFlowRegion net →
       (∑ k : B, (prices.activePrice k * net.nodalActiveFlow f k +
           lamQ' k * net.nodalReactiveFlow f k)) =
@@ -735,7 +743,8 @@ theorem dc_uniform_activePrice_of_connected {net : PowerNetwork B E G L}
               (θStar (net.src e') + s * prices.activePrice (net.src e'))))
             0 0 ∈ dcFlowRegion net := by
         intro s hs
-        refine ⟨fun k ↦ θStar k + s * prices.activePrice k, fun e' ↦ ?_⟩
+        refine (mem_dcFlowRegion_iff _ _).mpr
+          ⟨fun k ↦ θStar k + s * prices.activePrice k, (isDCWitness_iff _ _ _).mpr fun e' ↦ ?_⟩
         have hηe := hη_le e'
         have hdiff_eq : (θStar (net.src e') + s * prices.activePrice (net.src e')) -
             (θStar (net.dst e') + s * prices.activePrice (net.dst e')) =
@@ -761,7 +770,7 @@ theorem dc_uniform_activePrice_of_connected {net : PowerNetwork B E G L}
               s * prices.activePrice (net.src e')) -
             (θStar (net.dst e') + s * prices.activePrice (net.dst e'))) =
             fStar.pFwd e' + (net.branch e').bFT * (s * d e') := by
-          rw [(hθStar e').2.1]; dsimp [d]; ring
+          rw [((isDCWitness_iff _ _ _).mp hθStar e').2.1]; dsimp [d]; ring
         have hstep_thm : |(net.branch e').bFT * (s * d e')| ≤
             √((net.branch e').maxCurrentSq) - |fStar.pFwd e'| := by
           by_cases hbd0 : (net.branch e').bFT * d e' = 0
@@ -824,7 +833,7 @@ theorem dc_uniform_activePrice_of_connected {net : PowerNetwork B E G L}
             η * ∑ e' : E, (net.branch e').bFT * (d e') ^ 2 := by
           rw [← Finset.sum_sub_distrib, Finset.mul_sum]
           refine Finset.sum_congr rfl fun e' _ ↦ ?_
-          rw [(hθStar e').2.1]; dsimp [d]; ring
+          rw [((isDCWitness_iff _ _ _).mp hθStar e').2.1]; dsimp [d]; ring
         have hdiffNeg : ∑ e' : E, d e' * ((net.branch e').bFT * ((θStar (net.src e') +
               (-η) * prices.activePrice (net.src e')) -
             (θStar (net.dst e') + (-η) * prices.activePrice (net.dst e')))) -
@@ -832,17 +841,17 @@ theorem dc_uniform_activePrice_of_connected {net : PowerNetwork B E G L}
             -(η * ∑ e' : E, (net.branch e').bFT * (d e') ^ 2) := by
           rw [← Finset.sum_sub_distrib, Finset.mul_sum, ← Finset.sum_neg_distrib]
           refine Finset.sum_congr rfl fun e' _ ↦ ?_
-          rw [(hθStar e').2.1]; dsimp [d]; ring
-        change ∑ e' : E, d e' * ((net.branch e').bFT * ((θStar (net.src e') +
+          rw [((isDCWitness_iff _ _ _).mp hθStar e').2.1]; dsimp [d]; ring
+        change ∑ e' : E, d e' * fStar.pFwd e' ≤
+            ∑ e' : E, d e' * ((net.branch e').bFT * ((θStar (net.src e') +
               η * prices.activePrice (net.src e')) -
-            (θStar (net.dst e') + η * prices.activePrice (net.dst e')))) ≤
-            ∑ e' : E, d e' * fStar.pFwd e' at hoptPos
-        change ∑ e' : E, d e' * ((net.branch e').bFT * ((θStar (net.src e') +
+            (θStar (net.dst e') + η * prices.activePrice (net.dst e')))) at hoptPos
+        change ∑ e' : E, d e' * fStar.pFwd e' ≤
+            ∑ e' : E, d e' * ((net.branch e').bFT * ((θStar (net.src e') +
               (-η) * prices.activePrice (net.src e')) -
-            (θStar (net.dst e') + (-η) * prices.activePrice (net.dst e')))) ≤
-            ∑ e' : E, d e' * fStar.pFwd e' at hoptNeg
-        have hle0 : η * ∑ e' : E, (net.branch e').bFT * (d e') ^ 2 ≤ 0 := by linarith
+            (θStar (net.dst e') + (-η) * prices.activePrice (net.dst e')))) at hoptNeg
         have hge0 : 0 ≤ η * ∑ e' : E, (net.branch e').bFT * (d e') ^ 2 := by linarith
+        have hle0 : η * ∑ e' : E, (net.branch e').bFT * (d e') ^ 2 ≤ 0 := by linarith
         exact mul_eq_zero.mp (le_antisymm hle0 hge0) |>.resolve_left hη_pos.ne'
       intro e hb
       rcases hsign with hpos | hneg
@@ -885,12 +894,12 @@ end NodalPriceDuality
 
 section TwoBusBenchmarkWitness
 
-/-- Canonical lossless two-bus (`Fin 2`) single-branch (`Unit`) single-generator (`Unit`)
-single-load (`Unit`) benchmark `PowerNetwork`:
+/-- Canonical lossless two-bus (`Fin 2`) single-branch (`Fin 1`) single-generator (`Fin 1`)
+single-load (`Fin 1`) benchmark `PowerNetwork`:
 - generator at bus `0`, load at bus `1`, branch `0 → 1` with susceptance `bFT = 1`, series
   conductance/susceptance `gFT = 0`, `bFT = 1`, `vSq ∈ [1, 1]`, `maxCurrentSq = 4`,
   `maxAngleDiff = 2`. -/
-def twoBusBenchmarkNet : PowerNetwork (Fin 2) Unit Unit Unit where
+@[expose] def twoBusBenchmarkNet : PowerNetwork (Fin 2) (Fin 1) (Fin 1) (Fin 1) where
   src _ := 0
   dst _ := 1
   genBus _ := 0
@@ -911,27 +920,73 @@ def twoBusBenchmarkNet : PowerNetwork (Fin 2) Unit Unit Unit where
       maxAngleDiff := 2
       maxCurrentSq := 4 }
 
+/-- Concrete DC-OPF social-welfare `LinearMarketProgram` on `twoBusBenchmarkNet`:
+decision vector `z = (p_G, p_L, f_{01}) ∈ ℝ³`, load benefit `10 p_L`, generation cost `2 p_G`,
+bounds `0 ≤ p_G ≤ 1` and `0 ≤ p_L ≤ 1`. -/
+@[expose] def twoBusBenchmarkProgram :
+    LinearMarketProgram (Fin 2) (Fin 1) (Fin 1) (Fin 1) (Fin 4) (Fin 3) where
+  net := twoBusBenchmarkNet
+  flowLin :=
+    { toFun := fun z ↦ BranchFlow.mkFlow (fun _ ↦ z 2) (fun _ ↦ -z 2) (fun _ ↦ 0) (fun _ ↦ 0)
+      map_add' := fun z₁ z₂ ↦ by ext _ <;> simp [Pi.add_apply]; ring
+      map_smul' := fun c z ↦ by ext _ <;> simp [Pi.smul_apply] }
+  genLin :=
+    { toFun := fun z ↦ GenDispatch.mkGen (fun _ ↦ z 0) (fun _ ↦ 0)
+      map_add' := fun _ _ ↦ by funext _; exact Prod.ext rfl (add_zero 0).symm
+      map_smul' := fun c _ ↦ by funext _; exact Prod.ext rfl (mul_zero c).symm }
+  loadLin :=
+    { toFun := fun z ↦ LoadDispatch.mkLoad (fun _ ↦ z 1) (fun _ ↦ 0)
+      map_add' := fun _ _ ↦ by funext _; exact Prod.ext rfl (add_zero 0).symm
+      map_smul' := fun c _ ↦ by funext _; exact Prod.ext rfl (mul_zero c).symm }
+  Aop := Matrix.of ![![1, 0, 0], ![-1, 0, 0], ![0, 1, 0], ![0, -1, 0]]
+  bop := ![0, -1, 0, -1]
+  obj := ![-2, 10, 0]
+
 /-- Non-degenerate two-bus electricity market clearing witness:
 1. Exhibits a point `wViol ∈ jabrLinearRelaxRegion twoBusBenchmarkNet` that violates the Jabr
    rotated-cone inequality (`c^2 + s^2 > v_0^{(2)} v_1^{(2)}`) and is strictly separated by
-   `jabrBranchCut twoBusBenchmarkNet () wViol 0` (so `wViol ∉ cpLiftedRegion` after one cut).
-2. Instantiates `LinearMarketProgram` for DC-OPF social-welfare maximization (load benefit `10 p_L`
-   minus generation cost `2 p_G`, `0 ≤ p_G ≤ 1`, `0 ≤ p_L ≤ 1`) at optimal dispatch `p_G = p_L = 1`,
-   `f.pFwd = 1`, yielding strong dual nodal active prices `λ^P = (2, 2)` and zero duality gap. -/
+   `jabrBranchCut twoBusBenchmarkNet 0 wViol 0` (so `wViol ∉ cpLiftedRegion` after one cut).
+2. Proves optimality of `zStar = ![1, 1, 1]` with welfare `8` for `twoBusBenchmarkProgram` and
+   exhibits strong dual nodal active prices `λ^P = (2, 2)` and nonnegative operational dual
+   multipliers `μ ≥ 0` satisfying Lagrangian stationarity, dual optimality, zero duality gap,
+   and operational complementary slackness. -/
 theorem twoBusBenchmark_strongDual_witness :
-    let wViol : JabrLiftedState (Fin 2) Unit :=
+    let wViol : JabrLiftedState (Fin 2) (Fin 1) :=
       (BranchFlow.mkFlow (fun _ ↦ 1) (fun _ ↦ -1) (fun _ ↦ 2) (fun _ ↦ 2),
         fun _ ↦ 1, fun _ ↦ 1, fun _ ↦ 1)
+    let md := twoBusBenchmarkProgram
+    let zStar : Fin 3 → ℝ := ![1, 1, 1]
     wViol ∈ jabrLinearRelaxRegion twoBusBenchmarkNet ∧
       wViol ∉ jabrLiftedRegion twoBusBenchmarkNet ∧
-      (jabrBranchCut twoBusBenchmarkNet () wViol 0).rhs <
-        (jabrBranchCut twoBusBenchmarkNet () wViol 0).lhs wViol ∧
-      ∃ (md : LinearMarketProgram (Fin 2) Unit Unit Unit (Fin 4) (Fin 3)) (zStar : Fin 3 → ℝ),
-        md.IsOptimal zStar ∧
-          (∃ (prices : NodalPrices (Fin 2)) (μ : Fin 4 → ℝ),
-            (∀ i, 0 ≤ μ i) ∧ md.obj ⬝ᵥ zStar = -(md.bop ⬝ᵥ μ) ∧
-              prices.activePrice 0 = prices.activePrice 1) := by
-  let wViol : JabrLiftedState (Fin 2) Unit :=
+      (jabrBranchCut twoBusBenchmarkNet 0 wViol 0).rhs <
+        (jabrBranchCut twoBusBenchmarkNet 0 wViol 0).lhs wViol ∧
+      md.net = twoBusBenchmarkNet ∧
+      md.IsOptimal zStar ∧
+      md.obj ⬝ᵥ zStar = 8 ∧
+      (∃ (prices : NodalPrices (Fin 2)) (μ : Fin 4 → ℝ),
+        (∀ i : Fin 4, 0 ≤ μ i) ∧
+        (∀ z : Fin 3 → ℝ, md.obj ⬝ᵥ z -
+          (∑ k : Fin 2, prices.activePrice k * (md.net.nodalActiveFlow (md.flowLin z) k -
+            ((∑ g : Fin 1 with md.net.genBus g = k, (md.genLin z).pGen g) -
+              (∑ l : Fin 1 with md.net.loadBus l = k, (md.loadLin z).pLoad l)))) -
+          (∑ k : Fin 2, prices.reactivePrice k * (md.net.nodalReactiveFlow (md.flowLin z) k -
+            ((∑ g : Fin 1 with md.net.genBus g = k, (md.genLin z).qGen g) -
+              (∑ l : Fin 1 with md.net.loadBus l = k, (md.loadLin z).qLoad l)))) +
+          (∑ i : Fin 4, μ i * ((md.Aop *ᵥ z) i - md.bop i)) =
+            -(md.bop ⬝ᵥ μ)) ∧
+        (∀ z : Fin 3 → ℝ, (∀ i : Fin 4, md.bop i ≤ (md.Aop *ᵥ z) i) →
+          md.obj ⬝ᵥ z -
+            (∑ k : Fin 2, prices.activePrice k * (md.net.nodalActiveFlow (md.flowLin z) k -
+              ((∑ g : Fin 1 with md.net.genBus g = k, (md.genLin z).pGen g) -
+                (∑ l : Fin 1 with md.net.loadBus l = k, (md.loadLin z).pLoad l)))) -
+            (∑ k : Fin 2, prices.reactivePrice k * (md.net.nodalReactiveFlow (md.flowLin z) k -
+              ((∑ g : Fin 1 with md.net.genBus g = k, (md.genLin z).qGen g) -
+                (∑ l : Fin 1 with md.net.loadBus l = k, (md.loadLin z).qLoad l)))) ≤
+            md.obj ⬝ᵥ zStar) ∧
+        md.obj ⬝ᵥ zStar = -(md.bop ⬝ᵥ μ) ∧
+        (∀ i : Fin 4, ((md.Aop *ᵥ zStar) i - md.bop i) * μ i = 0) ∧
+        prices.activePrice = fun _ ↦ 2) := by
+  let wViol : JabrLiftedState (Fin 2) (Fin 1) :=
     (BranchFlow.mkFlow (fun _ ↦ 1) (fun _ ↦ -1) (fun _ ↦ 2) (fun _ ↦ 2),
       fun _ ↦ 1, fun _ ↦ 1, fun _ ↦ 1)
   have hwLin : wViol ∈ jabrLinearRelaxRegion twoBusBenchmarkNet := by
@@ -944,47 +999,24 @@ theorem twoBusBenchmark_strongDual_witness :
     norm_num
   have hwNot : wViol ∉ jabrLiftedRegion twoBusBenchmarkNet := by
     intro h
-    have hc := (h.2.2 ()).1
+    have hc := (((isJabrWitness_iff _ _).mp ((mem_jabrLiftedRegion_iff _ _).mp h)).2.2 0).1
     simp only [twoBusBenchmarkNet, wViol, JabrLiftedState.vSq_mk, JabrLiftedState.cLift_mk,
       JabrLiftedState.sLift_mk] at hc
     norm_num at hc
-  have hsep : (jabrBranchCut twoBusBenchmarkNet () wViol 0).rhs <
-      (jabrBranchCut twoBusBenchmarkNet () wViol 0).lhs wViol := by
+  have hsep : (jabrBranchCut twoBusBenchmarkNet 0 wViol 0).rhs <
+      (jabrBranchCut twoBusBenchmarkNet 0 wViol 0).lhs wViol := by
     have hv0 : 0 ≤ wViol.vSq 0 := zero_le_one
     have hv1 : 0 ≤ wViol.vSq 1 := zero_le_one
-    have hlt : wViol.vSq 0 * wViol.vSq 1 < wViol.cLift () ^ 2 + wViol.sLift () ^ 2 := by
+    have hlt : wViol.vSq 0 * wViol.vSq 1 < wViol.cLift 0 ^ 2 + wViol.sLift 0 ^ 2 := by
       change (1 : ℝ) * 1 < 1 ^ 2 + 1 ^ 2; norm_num
     have hpos := (rotatedCutLinearForm_pos_of_violated hv0 hv1 hlt).1
-    have hrhs : (jabrBranchCut twoBusBenchmarkNet () wViol 0).rhs = 0 := rfl
-    have hlhs : (jabrBranchCut twoBusBenchmarkNet () wViol 0).lhs wViol =
-        rotatedCutLinearForm (wViol.cLift ()) (wViol.sLift ()) (wViol.vSq 0) (wViol.vSq 1)
-          (wViol.cLift (), wViol.sLift (), wViol.vSq 0, wViol.vSq 1) := rfl
+    have hrhs : (jabrBranchCut twoBusBenchmarkNet 0 wViol 0).rhs = 0 := rfl
+    have hlhs : (jabrBranchCut twoBusBenchmarkNet 0 wViol 0).lhs wViol =
+        rotatedCutLinearForm (wViol.cLift 0) (wViol.sLift 0) (wViol.vSq 0) (wViol.vSq 1)
+          (wViol.cLift 0, wViol.sLift 0, wViol.vSq 0, wViol.vSq 1) := rfl
     rw [hrhs, hlhs]
     exact hpos
-  let flowLin : (Fin 3 → ℝ) →ₗ[ℝ] BranchFlow Unit :=
-    { toFun := fun z ↦ BranchFlow.mkFlow (fun _ ↦ z 2) (fun _ ↦ -z 2) (fun _ ↦ 0) (fun _ ↦ 0)
-      map_add' := fun z₁ z₂ ↦ by ext _ <;> simp [Pi.add_apply]; ring
-      map_smul' := fun c z ↦ by ext _ <;> simp [Pi.smul_apply] }
-  let genLin : (Fin 3 → ℝ) →ₗ[ℝ] GenDispatch Unit :=
-    { toFun := fun z ↦ GenDispatch.mkGen (fun _ ↦ z 0) (fun _ ↦ 0)
-      map_add' := fun _ _ ↦ by funext _; exact Prod.ext rfl (add_zero 0).symm
-      map_smul' := fun c _ ↦ by funext _; exact Prod.ext rfl (mul_zero c).symm }
-  let loadLin : (Fin 3 → ℝ) →ₗ[ℝ] LoadDispatch Unit :=
-    { toFun := fun z ↦ LoadDispatch.mkLoad (fun _ ↦ z 1) (fun _ ↦ 0)
-      map_add' := fun _ _ ↦ by funext _; exact Prod.ext rfl (add_zero 0).symm
-      map_smul' := fun c _ ↦ by funext _; exact Prod.ext rfl (mul_zero c).symm }
-  let Aop : Matrix (Fin 4) (Fin 3) ℝ :=
-    Matrix.of ![![1, 0, 0], ![-1, 0, 0], ![0, 1, 0], ![0, -1, 0]]
-  let bop : Fin 4 → ℝ := ![0, -1, 0, -1]
-  let obj : Fin 3 → ℝ := ![-2, 10, 0]
-  let md : LinearMarketProgram (Fin 2) Unit Unit Unit (Fin 4) (Fin 3) :=
-    { net := twoBusBenchmarkNet
-      flowLin := flowLin
-      genLin := genLin
-      loadLin := loadLin
-      Aop := Aop
-      bop := bop
-      obj := obj }
+  let md := twoBusBenchmarkProgram
   let zStar : Fin 3 → ℝ := ![1, 1, 1]
   have hflow_eval (z : Fin 3 → ℝ) :
       md.net.nodalActiveFlow (md.flowLin z) 0 = z 2 ∧
@@ -992,24 +1024,25 @@ theorem twoBusBenchmark_strongDual_witness :
         md.net.nodalReactiveFlow (md.flowLin z) 0 = 0 ∧
         md.net.nodalReactiveFlow (md.flowLin z) 1 = 0 := by
     refine ⟨?_, ?_, ?_, ?_⟩ <;>
-      simp [md, twoBusBenchmarkNet, PowerNetwork.nodalActiveFlow_apply,
-        PowerNetwork.nodalReactiveFlow_apply, flowLin, BranchFlow.pFwd_mkFlow,
+      simp [md, twoBusBenchmarkProgram, twoBusBenchmarkNet, PowerNetwork.nodalActiveFlow_apply,
+        PowerNetwork.nodalReactiveFlow_apply, BranchFlow.pFwd_mkFlow,
         BranchFlow.pRev_mkFlow, BranchFlow.qFwd_mkFlow, BranchFlow.qRev_mkFlow]
   have hpart_eval (z : Fin 3 → ℝ) :
-      (∑ g : Unit with md.net.genBus g = 0, (md.genLin z).pGen g) = z 0 ∧
-        (∑ g : Unit with md.net.genBus g = 1, (md.genLin z).pGen g) = 0 ∧
-        (∑ l : Unit with md.net.loadBus l = 0, (md.loadLin z).pLoad l) = 0 ∧
-        (∑ l : Unit with md.net.loadBus l = 1, (md.loadLin z).pLoad l) = z 1 ∧
-        (∑ g : Unit with md.net.genBus g = 0, (md.genLin z).qGen g) = 0 ∧
-        (∑ g : Unit with md.net.genBus g = 1, (md.genLin z).qGen g) = 0 ∧
-        (∑ l : Unit with md.net.loadBus l = 0, (md.loadLin z).qLoad l) = 0 ∧
-        (∑ l : Unit with md.net.loadBus l = 1, (md.loadLin z).qLoad l) = 0 := by
+      (∑ g : Fin 1 with md.net.genBus g = 0, (md.genLin z).pGen g) = z 0 ∧
+        (∑ g : Fin 1 with md.net.genBus g = 1, (md.genLin z).pGen g) = 0 ∧
+        (∑ l : Fin 1 with md.net.loadBus l = 0, (md.loadLin z).pLoad l) = 0 ∧
+        (∑ l : Fin 1 with md.net.loadBus l = 1, (md.loadLin z).pLoad l) = z 1 ∧
+        (∑ g : Fin 1 with md.net.genBus g = 0, (md.genLin z).qGen g) = 0 ∧
+        (∑ g : Fin 1 with md.net.genBus g = 1, (md.genLin z).qGen g) = 0 ∧
+        (∑ l : Fin 1 with md.net.loadBus l = 0, (md.loadLin z).qLoad l) = 0 ∧
+        (∑ l : Fin 1 with md.net.loadBus l = 1, (md.loadLin z).qLoad l) = 0 := by
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-      simp [md, twoBusBenchmarkNet, genLin, loadLin, GenDispatch.pGen_mkGen,
+      simp [md, twoBusBenchmarkProgram, twoBusBenchmarkNet, GenDispatch.pGen_mkGen,
         GenDispatch.qGen_mkGen, LoadDispatch.pLoad_mkLoad, LoadDispatch.qLoad_mkLoad]
   have hzOpt : md.IsOptimal zStar := by
-    refine ⟨⟨Fin.forall_fin_two.mpr ⟨?_, ?_⟩, Fin.forall_fin_two.mpr ⟨?_, ?_⟩, fun i ↦ ?_⟩,
-      fun z hz ↦ ?_⟩
+    refine ⟨⟨(isActivePowerBalance_iff _ _ _ _).mpr (Fin.forall_fin_two.mpr ⟨?_, ?_⟩),
+        (isReactivePowerBalance_iff _ _ _ _).mpr (Fin.forall_fin_two.mpr ⟨?_, ?_⟩),
+        fun i ↦ ?_⟩, fun z hz ↦ ?_⟩
     · rw [(hflow_eval zStar).1, (hpart_eval zStar).1, (hpart_eval zStar).2.2.1]; simp [zStar]
     · rw [(hflow_eval zStar).2.1, (hpart_eval zStar).2.1, (hpart_eval zStar).2.2.2.1]; simp [zStar]
     · rw [(hflow_eval zStar).2.2.1, (hpart_eval zStar).2.2.2.2.1,
@@ -1017,33 +1050,74 @@ theorem twoBusBenchmark_strongDual_witness :
     · rw [(hflow_eval zStar).2.2.2, (hpart_eval zStar).2.2.2.2.2.1,
         (hpart_eval zStar).2.2.2.2.2.2.2]; ring
     · fin_cases i <;>
-        simp [md, Aop, bop, zStar, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
-    · have ha0 := hz.1 0
-      have ha1 := hz.1 1
+        simp [md, twoBusBenchmarkProgram, zStar, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+    · have ha0 := (isActivePowerBalance_iff _ _ _ _).mp hz.1 0
+      have ha1 := (isActivePowerBalance_iff _ _ _ _).mp hz.1 1
       rw [(hflow_eval z).1, (hpart_eval z).1, (hpart_eval z).2.2.1] at ha0
       rw [(hflow_eval z).2.1, (hpart_eval z).2.1, (hpart_eval z).2.2.2.1] at ha1
       have hi0 := hz.2.2 0
       have hi1 := hz.2.2 1
       have hi2 := hz.2.2 2
       have hi3 := hz.2.2 3
-      simp [md, Aop, bop, Matrix.mulVec, dotProduct, Fin.sum_univ_three] at hi0 hi1 hi2 hi3
-      simp [md, obj, zStar, dotProduct, Fin.sum_univ_three]
+      simp [md, twoBusBenchmarkProgram, Matrix.mulVec, dotProduct,
+        Fin.sum_univ_three] at hi0 hi1 hi2 hi3
+      simp [md, twoBusBenchmarkProgram, zStar, dotProduct, Fin.sum_univ_three]
       linarith
-  obtain ⟨prices, μ, hμ0, hstat, _, hgap, _⟩ := exists_strongDual_nodalPrices_linearMarket md hzOpt
-  have hp_eq : prices.activePrice 0 = prices.activePrice 1 := by
-    let zTest : Fin 3 → ℝ := ![0, 0, 1]
-    have hdiff := hstat zTest
-    have hf := hflow_eval zTest
-    have hp := hpart_eval zTest
+  have hobjVal : md.obj ⬝ᵥ zStar = 8 := by
+    simp [md, twoBusBenchmarkProgram, zStar, dotProduct, Fin.sum_univ_three]
+    norm_num
+  let prices : NodalPrices (Fin 2) := (fun _ ↦ 2, fun _ ↦ 0)
+  let μ : Fin 4 → ℝ := ![0, 0, 0, 8]
+  have hμ0 : ∀ i : Fin 4, 0 ≤ μ i := by
+    intro i; fin_cases i <;> norm_num [μ]
+  have hstat : ∀ z : Fin 3 → ℝ, md.obj ⬝ᵥ z -
+      (∑ k : Fin 2, prices.activePrice k * (md.net.nodalActiveFlow (md.flowLin z) k -
+        ((∑ g : Fin 1 with md.net.genBus g = k, (md.genLin z).pGen g) -
+          (∑ l : Fin 1 with md.net.loadBus l = k, (md.loadLin z).pLoad l)))) -
+      (∑ k : Fin 2, prices.reactivePrice k * (md.net.nodalReactiveFlow (md.flowLin z) k -
+        ((∑ g : Fin 1 with md.net.genBus g = k, (md.genLin z).qGen g) -
+          (∑ l : Fin 1 with md.net.loadBus l = k, (md.loadLin z).qLoad l)))) +
+      (∑ i : Fin 4, μ i * ((md.Aop *ᵥ z) i - md.bop i)) = -(md.bop ⬝ᵥ μ) := by
+    intro z
+    have hf := hflow_eval z
+    have hp := hpart_eval z
     simp only [Fin.sum_univ_two, Fin.isValue, hf.1, hf.2.1, hf.2.2.1, hf.2.2.2,
       hp.1, hp.2.1, hp.2.2.1, hp.2.2.2.1, hp.2.2.2.2.1, hp.2.2.2.2.2.1,
-      hp.2.2.2.2.2.2.1, hp.2.2.2.2.2.2.2] at hdiff
-    simp only [md, obj, Aop, bop, zTest, Matrix.mulVec, dotProduct, Fin.sum_univ_three,
+      hp.2.2.2.2.2.2.1, hp.2.2.2.2.2.2.2]
+    simp only [md, twoBusBenchmarkProgram, prices, μ, NodalPrices.activePrice_apply,
+      NodalPrices.reactivePrice_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_three,
       Fin.sum_univ_four, Fin.isValue, Matrix.of_apply, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val] at hdiff
-    norm_num at hdiff
+      Matrix.cons_val_one, Matrix.cons_val]
+    ring
+  have hdualOpt : ∀ z : Fin 3 → ℝ, (∀ i : Fin 4, md.bop i ≤ (md.Aop *ᵥ z) i) →
+      md.obj ⬝ᵥ z -
+        (∑ k : Fin 2, prices.activePrice k * (md.net.nodalActiveFlow (md.flowLin z) k -
+          ((∑ g : Fin 1 with md.net.genBus g = k, (md.genLin z).pGen g) -
+            (∑ l : Fin 1 with md.net.loadBus l = k, (md.loadLin z).pLoad l)))) -
+        (∑ k : Fin 2, prices.reactivePrice k * (md.net.nodalReactiveFlow (md.flowLin z) k -
+          ((∑ g : Fin 1 with md.net.genBus g = k, (md.genLin z).qGen g) -
+            (∑ l : Fin 1 with md.net.loadBus l = k, (md.loadLin z).qLoad l)))) ≤
+        md.obj ⬝ᵥ zStar := by
+    intro z hbz
+    have h3 := hbz 3
+    have hf := hflow_eval z
+    have hp := hpart_eval z
+    simp only [Fin.sum_univ_two, Fin.isValue, hf.1, hf.2.1, hf.2.2.1, hf.2.2.2,
+      hp.1, hp.2.1, hp.2.2.1, hp.2.2.2.1, hp.2.2.2.2.1, hp.2.2.2.2.2.1,
+      hp.2.2.2.2.2.2.1, hp.2.2.2.2.2.2.2]
+    simp only [md, twoBusBenchmarkProgram, prices, zStar, NodalPrices.activePrice_apply,
+      NodalPrices.reactivePrice_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_three,
+      Fin.isValue, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val] at h3 ⊢
     linarith
-  exact ⟨hwLin, hwNot, hsep, md, zStar, hzOpt, prices, μ, hμ0, hgap, hp_eq⟩
+  have hgap : md.obj ⬝ᵥ zStar = -(md.bop ⬝ᵥ μ) := by
+    rw [hobjVal]
+    simp [md, twoBusBenchmarkProgram, μ, dotProduct, Fin.sum_univ_four]
+  have hcs : ∀ i : Fin 4, ((md.Aop *ᵥ zStar) i - md.bop i) * μ i = 0 := by
+    intro i
+    fin_cases i <;>
+      simp [md, twoBusBenchmarkProgram, zStar, μ, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+  exact ⟨hwLin, hwNot, hsep, rfl, hzOpt, hobjVal, prices, μ, hμ0, hstat, hdualOpt, hgap, hcs, rfl⟩
 
 end TwoBusBenchmarkWitness
 

@@ -1,8 +1,10 @@
 # Convergence Analysis of Linearized $\ell_q$ Penalty Methods for Nonconvex Optimization with Nonlinear Equality Constraints
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-The notes below record two mathematical discrepancies identified while formalizing Lahcen El Bourkhissi and Ion Necoara, *Convergence analysis of linearized $\ell_q$ penalty methods for nonconvex optimization with nonlinear equality constraints* (`arXiv:2503.08522v1`, `TemplBULL.tex`), together with the amended statements and compiling counterexamples in `Papers/arxiv_2503_08522/`.
+The notes below record two mathematical discrepancies identified while formalizing Lahcen El Bourkhissi and Ion Necoara, *Convergence analysis of linearized $\ell_q$ penalty methods for nonconvex optimization with nonlinear equality constraints* (`arXiv:2503.08522v2`, `TemplBULL.tex`), together with the amended statements and compiling counterexamples in `Papers/arxiv_2503_08522/`.
 
 ---
 
@@ -34,14 +36,14 @@ The notes below record two mathematical discrepancies identified while formalizi
 - **Title**: *Convergence analysis of linearized $\ell_q$ penalty methods for nonconvex optimization with nonlinear equality constraints*
 - **Author(s)**: Lahcen El Bourkhissi, Ion Necoara
 - **Copyright**: Copyright © 2025 Lahcen El Bourkhissi, Ion Necoara (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.08522 (`arXiv:2503.08522v1`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2503.08522 (`arXiv:2503.08522v2`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Overview
 
-This formalization covers all analytical definitions, lemmas, algorithms, remarks, and convergence theorems of Lahcen El Bourkhissi and Ion Necoara (`arXiv:2503.08522v1`) in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+This formalization covers all analytical definitions, lemmas, algorithms, remarks, and convergence theorems of Lahcen El Bourkhissi and Ion Necoara (`arXiv:2503.08522v2`) in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Problem Formulation & Standing Assumptions (Section 2)**: Smooth nonconvex equality-constrained optimization $\min_{x \in \mathbb{R}^n} f(x)$ subject to $F(x) = 0$ with $f \in C^1(\mathbb{R}^n, \mathbb{R})$ and $F \in C^1(\mathbb{R}^n, \mathbb{R}^m)$, $\ell_q$ penalty exponent $q \in (1, 2]$, compact sublevel sets (Assumption 1), local Lipschitz smoothness and Linear Independence Constraint Qualification (LICQ) on a compact set $S$ (Assumption 2), boundedness of $f$ on $\{x : \|F(x)\| \le 1\}$ (Assumption 3), infimum lower bounds for $\mathcal{P}^q_\rho$ and $f$ (Lemma 2.1), and exact and $(\epsilon_1, \epsilon_2)$-first-order KKT optimality (Definition 2.1).
 - **Linearized $\ell_q$ Penalty Model & Algorithm 1 (Section 3)**: Coordinatewise signed power $(q - 1)$-Hölder continuity and quadratic-style upper majorization of $\frac{1}{q}\|v\|_q^q$ (Lemma 3.1 and Eqs. (4)–(5)), the Gauss–Newton linearized penalty model $\bar{\mathcal{P}}^q_\rho(x; \bar{x})$, the ball-constrained criticality measure $\Psi_r(x)$ and its continuity and stationarity characterization (Lemma 3.2), strong convexity and $(q - 1)$-Hölder gradient regularity of the quadratically regularized subproblem, the pseudo-criticality measure $\bar{\Psi}(x, \beta)$, the linearized $\ell_q$ penalty (qLP) algorithm (Algorithm 1), adaptive regularization sufficient conditions (Eq. (10) and Lemma 3.3), and the model decrease ratio bound $r_k \ge 1$ (Lemma 3.4).
@@ -61,5 +63,5 @@ All declarations live in `namespace Papers.arxiv_2503_08522` and are re-exported
 ## Scope & Notes
 
 - **Axioms**: Every theorem in this formalization is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero additional axioms.
-- **Refinements documented in `## Formalization Notes`**: Two statement discrepancies in `arXiv:2503.08522v1` (the dimension factor $m^{(2-q)/(2q)}$ in the Young-inequality derivation of Eqs. (10) and (20) for $m \ge 2, q \in (1, 2)$, and segment containment $[x_k, x_{k+1}] \subseteq \mathcal{S}$ in Lemmas 3.3 and 4.2 when $\mathcal{S}$ is not convex) are documented in `## Formalization Notes` alongside amended theorems and compiling counterexamples in [`Papers/arxiv_2503_08522/Counterexamples.lean`](Papers/arxiv_2503_08522/Counterexamples.lean).
+- **Refinements documented in `## Formalization Notes`**: Two statement discrepancies in `arXiv:2503.08522v2` (the dimension factor $m^{(2-q)/(2q)}$ in the Young-inequality derivation of Eqs. (10) and (20) for $m \ge 2, q \in (1, 2)$, and segment containment $[x_k, x_{k+1}] \subseteq \mathcal{S}$ in Lemmas 3.3 and 4.2 when $\mathcal{S}$ is not convex) are documented in `## Formalization Notes` alongside amended theorems and compiling counterexamples in [`Papers/arxiv_2503_08522/Counterexamples.lean`](Papers/arxiv_2503_08522/Counterexamples.lean).
 - **Numerical benchmarks**: Section 5 (Table 1) reports empirical Python/CUTEst benchmark timings and iteration counts rather than mathematical theorems and is outside the scope of the Lean formalization.

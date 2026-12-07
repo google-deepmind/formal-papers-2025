@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Demianowicz, "Progress in the study
-   of the (non)existence of genuinely unextendible product bases", arXiv:2509.26135 (v1),
+   of the (non)existence of genuinely unextendible product bases", arXiv:2509.26135 (v3),
    https://arxiv.org/abs/2509.26135, DOI: https://doi.org/10.1007/s11128-026-05072-w. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,7 +17,7 @@ public import Papers.arxiv_2509_26135.Defs
 # Small Obstruction Graphs and Disconnected 13-Vertex Candidate LOGs
 
 Formalization of the small forbidden induced subgraph obstructions and the disconnected 13-vertex
-4-regular candidate classification for `arXiv:2509.26135v1` under standard Lean axioms.
+4-regular candidate classification for `arXiv:2509.26135v3` under standard Lean axioms.
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ Formalization of the small forbidden induced subgraph obstructions and the disco
 
 * Section II.B.3, Lemma 1, Section III.B, Section III.C.1,
   Eq. (4), Lemma 2, and Appendix A, Eq. (10), Lemma 6 in `GUPB-forbidden-induced-arXiv-v2.tex`
-  (`arXiv:2509.26135v1`).
+  (`arXiv:2509.26135v3`).
 
 ## Formalization Notes
 

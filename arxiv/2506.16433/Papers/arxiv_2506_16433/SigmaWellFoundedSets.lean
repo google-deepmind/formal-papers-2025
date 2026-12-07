@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iosif Petrakis, "Coinductive
-   well-foundedness", arXiv:2506.16433 (v1), https://arxiv.org/abs/2506.16433v1. Original paper
+   well-foundedness", arXiv:2506.16433 (v2), https://arxiv.org/abs/2506.16433v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.Data.Fin.Basic
 # Families of Sets and Sigma-Sets of Existentially Well-Founded Sets
 
 This module formalizes Section 6 Part 3 (`Constructive_LNP2.tex:1785-1925`) of Iosif Petrakis,
-*Coinductive well-foundedness* (`arXiv:2506.16433v1`), under standard Lean axioms: indexed
+*Coinductive well-foundedness* (`arXiv:2506.16433v2`), under standard Lean axioms: indexed
 families of sets in `(\mathbf{SetExtIneqRel}, \mathbf{StrExtFunRel})` with proof-relevant
 transport maps, constant and `\mathbb{2}`-indexed families, canonical fiber isomorphisms, the
 exterior union (Sigma-set) `\sum_{i \in I} \mathcal{X}_i`, the first projection

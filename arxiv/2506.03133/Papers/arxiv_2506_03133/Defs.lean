@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kai Lion, Liang Zhang, Bingcong Li, Niao
-   He, "PoLAR: Polar-Decomposed Low-Rank Adapter Representation", arXiv:2506.03133 (v1),
-   https://arxiv.org/abs/2506.03133v1. Original paper copyright (c) 2025 the author(s), licensed
+   He, "PoLAR: Polar-Decomposed Low-Rank Adapter Representation", arXiv:2506.03133 (v2),
+   https://arxiv.org/abs/2506.03133v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -28,7 +28,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Pow
 
 Core definitions, algorithms, structural identities, and optimization objectives from Sections 1–3
 and Appendix C of Kai Lion, Liang Zhang, Bingcong Li, and Niao He, *PoLAR: Polar-Decomposed
-Low-Rank Adapter Representation* (`arXiv:2506.03133v1`), on canonical `Mathlib`, `TauCeti`, and
+Low-Rank Adapter Representation* (`arXiv:2506.03133v2`), on canonical `Mathlib`, `TauCeti`, and
 `PaperLib` matrix carriers inside `namespace Papers.arxiv_2506_03133`.
 
 ## Main declarations

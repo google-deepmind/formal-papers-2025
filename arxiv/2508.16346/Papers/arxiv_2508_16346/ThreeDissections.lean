@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. C. Ajeyakashi, H. S. Sumanth Bharadwaj,
    S. Chandankumar, "Extending Recent Congruence Results on $t$-Schur overpartitions",
-   arXiv:2508.16346, https://arxiv.org/abs/2508.16346. Original paper copyright (c) 2025 the
+   arXiv:2508.16346 (v1), https://arxiv.org/abs/2508.16346. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,13 +17,13 @@ import Mathlib.RingTheory.AdjoinRoot
 import Mathlib.Tactic
 
 /-!
-# 3-Dissection Identities (`\eqref{f2byf12}` through `\eqref{f4byf1}`)
+# 3-Dissection Identities (Eq. (2.16) through Eq. (2.21))
 
 Formalization of Ramanujan's $\varphi$ and $\psi$ Euler-product expressions and the $3$-dissection
-identities (`\eqref{f2byf12}`, `\eqref{f12byf2}`, `\eqref{f1f2}`, `\eqref{f23byf13}`, and
-`\eqref{f4byf1}`) from Section 2 of K. C. Ajeyakashi, H. S. Sumanth Bharadwaj, and
+identities (Eq. (2.16), Eq. (2.17), Eq. (2.18), Eq. (2.20), and
+Eq. (2.21)) from Section 2 of K. C. Ajeyakashi, H. S. Sumanth Bharadwaj, and
 S. Chandankumar, *Extending Recent Congruence Results on $t$-Schur Overpartitions*
-(`arXiv:2508.16346`), under standard Lean axioms.
+(`arXiv:2508.16346v1`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -31,13 +31,13 @@ S. Chandankumar, *Extending Recent Congruence Results on $t$-Schur Overpartition
   `Papers.arxiv_2508_16346.ramanujanPhi_eq_euler_ringInverse`,
   `Papers.arxiv_2508_16346.ramanujanPsi_eq_euler_ringInverse`.
 - `Papers.arxiv_2508_16346.pentagonalSeries_sq_mul_inv_expand_two_dissect_three`
-  (`\eqref{f12byf2}`),
+  (Eq. (2.17)),
   `Papers.arxiv_2508_16346.rescale_neg_one_ramanujanPhi_dissect_three`,
   `Papers.arxiv_2508_16346.ramanujanPhi_dissect_three`,
-  `Papers.arxiv_2508_16346.pentagonalSeries_mul_expand_two_dissect_three` (`\eqref{f1f2}`),
-  `Papers.arxiv_2508_16346.expand_two_mul_inv_sq_dissect_three` (`\eqref{f2byf12}`),
-  `Papers.arxiv_2508_16346.expand_two_cube_mul_inv_cube_dissect_three` (`\eqref{f23byf13}`),
-  `Papers.arxiv_2508_16346.expand_four_mul_inv_dissect_three` (`\eqref{f4byf1}`).
+  `Papers.arxiv_2508_16346.pentagonalSeries_mul_expand_two_dissect_three` (Eq. (2.18)),
+  `Papers.arxiv_2508_16346.expand_two_mul_inv_sq_dissect_three` (Eq. (2.16)),
+  `Papers.arxiv_2508_16346.expand_two_cube_mul_inv_cube_dissect_three` (Eq. (2.20)),
+  `Papers.arxiv_2508_16346.expand_four_mul_inv_dissect_three` (Eq. (2.21)).
 
 ## Source correspondence
 
@@ -160,11 +160,11 @@ theorem ramanujanPsi_eq_euler_ringInverse (R : Type*) [CommRing R] :
 
 end ThetaDefs
 
-/-! ### `3`-Dissection Identities (`\eqref{f12byf2}` through `\eqref{f4byf1}`) -/
+/-! ### `3`-Dissection Identities (Eq. (2.17) through Eq. (2.21)) -/
 
 section ThreeDissections
 
-/-- `3`-dissection `\eqref{f12byf2}` for `f_1^2 / f_2`:
+/-- `3`-dissection Eq. (2.17) for `f_1^2 / f_2`:
 `f_1^2 f_2^{-1} = f_9^2 f_{18}^{-1} - 2 X f_3 f_{18}^2 (f_6 f_9)^{-1}`. -/
 theorem pentagonalSeries_sq_mul_inv_expand_two_dissect_three (R : Type*) [CommRing R] :
     pentagonalSeries R ^ 2 * Ring.inverse (expand 2 (NeZero.ne 2) (pentagonalSeries R)) =
@@ -196,7 +196,7 @@ theorem pentagonalSeries_sq_mul_inv_expand_two_dissect_three (R : Type*) [CommRi
           rw [Ring.inverse_mul_cancel _ hu18, Ring.inverse_mul_cancel _ hu69]; ring
     _ = _ := by ring
 
-/-- `3`-dissection of `φ(-q)` (`rescale (-1) (ramanujanPhi R)`), noted after `\eqref{f12byf2}`. -/
+/-- `3`-dissection of `φ(-q)` (`rescale (-1) (ramanujanPhi R)`), noted after Eq. (2.17). -/
 theorem rescale_neg_one_ramanujanPhi_dissect_three (R : Type*) [CommRing R] :
     rescale (-1 : R) (ramanujanPhi R) =
       expand 9 (NeZero.ne 9) (pentagonalSeries R) ^ 2 *
@@ -268,7 +268,7 @@ theorem ramanujanPhi_dissect_three (R : Type*) [CommRing R] :
     isUnit_one huA huB (by rw [one_mul]; exact huC.mul_right_cancel hmul)
   simpa only [Ring.inverse_one, mul_one, mul_assoc] using hmain
 
-/-- `3`-dissection `\eqref{f1f2}` for `f_1 f_2`:
+/-- `3`-dissection Eq. (2.18) for `f_1 f_2`:
 `f_1 f_2 = f_6 f_9^4 (f_3 f_{18}^2)^{-1} - X f_9 f_{18} - 2 X^2 f_3 f_{18}^4 (f_6 f_9^2)^{-1}`. -/
 theorem pentagonalSeries_mul_expand_two_dissect_three (R : Type*) [CommRing R] :
     pentagonalSeries R * expand 2 (NeZero.ne 2) (pentagonalSeries R) =
@@ -664,7 +664,7 @@ private lemma cubic_euler_identity_int :
     exact hι_inj (by simpa [PowerSeries.coeff_map] using congrArg (PowerSeries.coeff n) hab)
   exact hmap_inj (hexp3_inj hcleared_3)
 
-/-- `3`-dissection `\eqref{f2byf12}` for `f_2 / f_1^2`:
+/-- `3`-dissection Eq. (2.16) for `f_2 / f_1^2`:
 `f_2 f_1^{-2} = f_6^4 f_9^6 (f_3^8 f_{18}^3)^{-1} + 2 X f_6^3 f_9^3 f_3^{-7}
   + 4 X^2 f_6^2 f_{18}^3 f_3^{-6}`. -/
 theorem expand_two_mul_inv_sq_dissect_three (R : Type*) [CommRing R] :
@@ -763,7 +763,7 @@ theorem expand_two_mul_inv_sq_dissect_three (R : Type*) [CommRing R] :
           (E6 ^ 4 * E9 ^ 3 * E18 ^ 3) := by rw [hL, h12']; ring
     _ = _ := by rw [hprod_UV, mul_assoc, hU3_eq]; ring
 
-/-- `3`-dissection `\eqref{f23byf13}` for `f_2^3 / f_1^3`:
+/-- `3`-dissection Eq. (2.20) for `f_2^3 / f_1^3`:
 `f_2^3 f_1^{-3} = f_6 f_3^{-1} + 3 X f_6^4 f_9^5 (f_3^8 f_{18})^{-1}`
 `+ 6 X^2 f_6^3 f_9^2 f_{18}^2 f_3^{-7} + 12 X^3 f_6^2 f_{18}^5 (f_3^6 f_9)^{-1}`. -/
 theorem expand_two_cube_mul_inv_cube_dissect_three (R : Type*) [CommRing R] :
@@ -898,7 +898,7 @@ theorem expand_two_cube_mul_inv_cube_dissect_three (R : Type*) [CommRing R] :
           X ^ 2 * (2 * (C1 * D1) + 4 * (C2 * D0)) := by ring
     _ = _ := by rw [h00_21, h01, h10, h11, h20]; ring
 
-/-- `3`-dissection `\eqref{f4byf1}` for `f_4 / f_1`:
+/-- `3`-dissection Eq. (2.21) for `f_4 / f_1`:
 `f_4 f_1^{-1} = f_{12} f_{18}^4 (f_3^3 f_{36}^2)^{-1}`
 `+ X f_6^2 f_9^3 f_{36} (f_3^4 f_{18}^2)^{-1} + 2 X^2 f_6 f_{18} f_{36} f_3^{-3}`. -/
 theorem expand_four_mul_inv_dissect_three (R : Type*) [CommRing R] :

@@ -30,11 +30,11 @@ integration formulas, and $(P, \varphi)$-operator structure (`arXiv:2508.18747v1
   `isLambdaPhiOperator_lIntegral`.
 
 ## Source correspondence
-* Section 2.3 (`\label{integralLambda}`, Properties 1–4, Bochner agreement): `lIntegral`,
+* Section 2.3 (equation (2), `output.tex:65`, Properties 1–4, Bochner agreement): `lIntegral`,
   `setLIntegral`, `lIntegral_linear`, `dist_lIntegral_le`, `apply_lIntegral_eq`,
   `lIntegral_compConvexifying`, `setLIntegral_union`, `setLIntegral_biUnion_finset`,
   `lIntegral_id_eq_integral`.
-* Sections 2.4–2.5 (`\label{l::LspaceValuedFunc}`, Example 1): `lIntegral_signedLift`,
+* Sections 2.4–2.5 (Lemma 5, `output.tex:343`, Example 1): `lIntegral_signedLift`,
   `setLIntegral_signedLift`, `signedLift_hoelder_and_lIntegral`,
   `nonneg_smul_hoelder_and_lIntegral`, `integralFunctional`, `isLambdaPhiOperator_setLIntegral`.
 
@@ -61,7 +61,8 @@ theorem integrable_dist_of_boundedMeasurable (μ : Measure T) [IsFiniteMeasure �
     (hf_meas : IsDistMeasurable f) (hg_meas : IsDistMeasurable g)
     (hf_bdd : IsMetricBounded f) (hg_bdd : IsMetricBounded g) :
     Integrable (fun t ↦ dist (f t) (g t)) μ := by
-  rcases hf_bdd with ⟨C₁, _, x₀, hfC⟩; rcases hg_bdd.exists_lt x₀ with ⟨C₂, _, hgC⟩
+  rcases isMetricBounded_iff.mp hf_bdd with ⟨C₁, _, x₀, hfC⟩
+  rcases hg_bdd.exists_lt x₀ with ⟨C₂, _, hgC⟩
   refine Integrable.mono' (MeasureTheory.integrable_const (C₁ + C₂))
     (hf_meas.dist hg_meas).aestronglyMeasurable (Eventually.of_forall fun t ↦ ?_)
   rw [Real.norm_eq_abs, abs_of_nonneg dist_nonneg]
@@ -217,15 +218,18 @@ variable (P : ConvexifyingOperator X) (μ : Measure T) [IsFiniteMeasure μ]
 /-- When `f ∈ B(T, X)` is simple, `lIntegral P μ f` coincides with `simpleLIntegral P μ f`. -/
 theorem lIntegral_eq_simpleLIntegral (f : BoundedMeasurableFun T X) (hf : IsSimpleFunction f) :
     lIntegral P μ f = simpleLIntegral P μ f := by
-  rcases f.isMetricBounded with ⟨C, hC, x₀, hfC⟩
+  rcases isMetricBounded_iff.mp f.isMetricBounded with ⟨C, hC, x₀, hfC⟩
   exact tendsto_nhds_unique (tendsto_simpleLIntegral_lIntegral P μ f (s := fun _ ↦ ⇑f)
     (fun _ ↦ hf) (Eventually.of_forall fun _ ↦ tendsto_const_nhds)
     ⟨C, hC, x₀, fun _ t ↦ hfC t⟩) tendsto_const_nhds
 
 @[simp, grind =] theorem lIntegral_const (x : X) :
-    lIntegral P μ (BoundedMeasurableFun.const T x) = μ.real Set.univ • P x :=
-  (lIntegral_eq_simpleLIntegral P μ _ (isSimpleFunction_const x)).trans
-    (simpleLIntegral_const P μ x)
+    lIntegral P μ (BoundedMeasurableFun.const T x) = μ.real Set.univ • P x := by
+  have hconst : (⇑(BoundedMeasurableFun.const T x) : T → X) = fun _ ↦ x :=
+    funext (BoundedMeasurableFun.const_apply x)
+  have hs : IsSimpleFunction (BoundedMeasurableFun.const T x) :=
+    hconst ▸ isSimpleFunction_const x
+  rw [lIntegral_eq_simpleLIntegral P μ _ hs, hconst, simpleLIntegral_const P μ x]
 
 @[simp, grind =] theorem lIntegral_zero : lIntegral P μ 0 = 0 := by
   have h0 : (0 : BoundedMeasurableFun T X) = BoundedMeasurableFun.const T 0 :=
@@ -243,9 +247,12 @@ theorem lIntegral_linear (α β : ℝ) (f g : BoundedMeasurableFun T X) :
   have hs : ∀ k, IsSimpleFunction (s k) := fun k ↦
     (hs₁ k).const_smul α |>.add ((hs₂ k).const_smul β)
   have hlim : ∀ᵐ t ∂μ, Tendsto (fun k ↦ s k t) atTop (nhds ((α • f + β • g) t)) :=
-    Eventually.of_forall fun t ↦ (continuous_add_of_isLSpace.tendsto (α • f t, β • g t)).comp
-      ((((continuous_const_smul α).tendsto (f t)).comp (hlim₁ t)).prodMk_nhds
-        (((continuous_const_smul β).tendsto (g t)).comp (hlim₂ t)))
+    Eventually.of_forall fun t ↦ by
+      rw [BoundedMeasurableFun.add_apply, BoundedMeasurableFun.smul_apply,
+        BoundedMeasurableFun.smul_apply]
+      exact (continuous_add_of_isLSpace.tendsto (α • f t, β • g t)).comp
+        ((((continuous_const_smul α).tendsto (f t)).comp (hlim₁ t)).prodMk_nhds
+          (((continuous_const_smul β).tendsto (g t)).comp (hlim₂ t)))
   have hbdd : ∃ C > 0, ∃ x₀ : X, ∀ k t, dist (s k t) x₀ < C := by
     refine ⟨(|α| + 1) * C₁ + (|β| + 1) * C₂, by positivity, α • x₁ + β • x₂, fun k t ↦ ?_⟩
     have hd : dist (s k t) (α • x₁ + β • x₂) ≤
@@ -300,8 +307,9 @@ theorem lIntegral_smulConst {u : BoundedMeasurableFun T ℝ} (hu : ∀ t : T, 0 
   have hs : ∀ k, IsSimpleFunction (s k) := fun k ↦
     (isSimpleFunction_of_simpleFunc (uk k)).comp_fun (· • x)
   have hlim : ∀ᵐ t ∂μ, Tendsto (fun k ↦ s k t) atTop (nhds (u.smulConst x t)) :=
-    Eventually.of_forall fun t ↦
-      ((continuous_smul.comp (continuous_id.prodMk continuous_const)).tendsto (u t)).comp
+    Eventually.of_forall fun t ↦ by
+      rw [BoundedMeasurableFun.smulConst_apply]
+      exact ((continuous_smul.comp (continuous_id.prodMk continuous_const)).tendsto (u t)).comp
         (huk_lim t)
   have hbdd : ∃ C > 0, ∃ x₀ : X, ∀ k t, dist (s k t) x₀ < C := by
     refine ⟨(2 * Cu + 1) * (dist x 0 + 1), by positivity, 0, fun k t ↦ ?_⟩
@@ -377,7 +385,9 @@ theorem lIntegral_compConvexifying (f : BoundedMeasurableFun T X) :
   rcases hbdd f.isMetricBounded with ⟨C, hC, x₀, hsC⟩
   have hlimP : ∀ᵐ t ∂μ, Tendsto (fun k ↦ (P ∘ s k) t) atTop
       (nhds (f.compNonexpansive P P.nonexpansive t)) :=
-    Eventually.of_forall fun t ↦ (P.continuous.tendsto (f t)).comp (hlim t)
+    Eventually.of_forall fun t ↦ by
+      rw [BoundedMeasurableFun.compNonexpansive_apply]
+      exact (P.continuous.tendsto (f t)).comp (hlim t)
   have htL := tendsto_simpleLIntegral_lIntegral P μ (f.compNonexpansive P P.nonexpansive)
     (fun k ↦ (hs k).comp P) hlimP
     ⟨C, hC, P x₀, fun k t ↦ (P.dist_apply_le (s k t) x₀).trans_lt (hsC k t)⟩
@@ -558,10 +568,13 @@ theorem lIntegral_signedLift_eq_add (u : BoundedMeasurableFun T ℝ) {x : X}
     (hx : IsInvertibleElem x) (hxc : IsConvexElem x) : lIntegral P μ (u.signedLift x) =
       (∫ t, posPart (u t) ∂μ) • x + (∫ t, negPart (u t) ∂μ) • invElem x := by
   rw [signedLift_eq_posPart_add_negPart, lIntegral_add,
-    lIntegral_smulConst P μ (fun t ↦ posPart_nonneg (u t)) x,
-    lIntegral_smulConst P μ (fun t ↦ negPart_nonneg (u t)) (invElem x),
+    lIntegral_smulConst P μ (fun t ↦ by
+      rw [BoundedMeasurableFun.posPart_apply]; exact posPart_nonneg (u t)) x,
+    lIntegral_smulConst P μ (fun t ↦ by
+      rw [BoundedMeasurableFun.negPart_apply]; exact negPart_nonneg (u t)) (invElem x),
     P.apply_eq_self_of_isConvexElem hxc,
-    P.apply_eq_self_of_isConvexElem (hx.isConvexElem_invElem hxc).2]; rfl
+    P.apply_eq_self_of_isConvexElem (hx.isConvexElem_invElem hxc).2]
+  simp only [BoundedMeasurableFun.posPart_apply, BoundedMeasurableFun.negPart_apply]
 
 /-- Cancelled signed-lift integral formula for `u ∈ B(T, ℝ)` and `x ∈ X^inv ∩ X^c`. -/
 theorem lIntegral_signedLift (u : BoundedMeasurableFun T ℝ) {x : X} (hx : IsInvertibleElem x)
@@ -570,8 +583,12 @@ theorem lIntegral_signedLift (u : BoundedMeasurableFun T ℝ) {x : X} (hx : IsIn
   rw [lIntegral_signedLift_eq_add P μ u hx hxc, smul_add_smul_invElem_eq_posPart_negPart hx hxc
     (MeasureTheory.integral_nonneg fun t ↦ posPart_nonneg (u t))
     (MeasureTheory.integral_nonneg fun t ↦ negPart_nonneg (u t))]
-  have hip : Integrable (fun t ↦ posPart (u t)) μ := integrable_boundedMeasurableFun μ u.posPart
-  have hin : Integrable (fun t ↦ negPart (u t)) μ := integrable_boundedMeasurableFun μ u.negPart
+  have hip : Integrable (fun t ↦ posPart (u t)) μ :=
+    (integrable_boundedMeasurableFun μ u.posPart).congr
+      (Eventually.of_forall fun t ↦ u.posPart_apply t)
+  have hin : Integrable (fun t ↦ negPart (u t)) μ :=
+    (integrable_boundedMeasurableFun μ u.negPart).congr
+      (Eventually.of_forall fun t ↦ u.negPart_apply t)
   have hsub : (∫ t, posPart (u t) ∂μ) - (∫ t, negPart (u t) ∂μ) = ∫ t, u t ∂μ := by
     rw [← MeasureTheory.integral_sub hip hin]; simp only [posPart_sub_negPart]
   rw [hsub]
@@ -608,8 +625,10 @@ theorem signedLift_hoelder_and_lIntegral {ω : ModulusOfContinuity} {f : T → �
   have heq : BoundedMeasurableFun.ofHoelder (signedLift_mem_hoelderClass hf hx hxc hdist) =
       (BoundedMeasurableFun.ofHoelder hf).signedLift x := BoundedMeasurableFun.ext fun _ ↦ by simp
   refine ⟨signedLift_mem_hoelderClass hf hx hxc hdist, ?_, ?_⟩ <;> rw [heq]
-  · exact lIntegral_signedLift_eq_add P μ (BoundedMeasurableFun.ofHoelder hf) hx hxc
-  · exact lIntegral_signedLift P μ (BoundedMeasurableFun.ofHoelder hf) hx hxc
+  · simpa only [BoundedMeasurableFun.ofHoelder_apply] using
+      lIntegral_signedLift_eq_add P μ (BoundedMeasurableFun.ofHoelder hf) hx hxc
+  · simpa only [BoundedMeasurableFun.ofHoelder_apply] using
+      lIntegral_signedLift P μ (BoundedMeasurableFun.ofHoelder hf) hx hxc
 
 /-- For non-negative `f ∈ H^ω(T, ℝ)` on compact Borel `T` and `x ∈ X^c` with `dist x 0 ≤ 1`,
 `(fun t ↦ f t • x) ∈ H^ω(T, X)` and `∫_T (f(t) • x) dμ = (∫_T f dμ) • x`. -/
@@ -621,7 +640,10 @@ theorem nonneg_smul_hoelder_and_lIntegral {ω : ModulusOfContinuity} {f : T → 
   have heq : BoundedMeasurableFun.ofHoelder (nonneg_smul_mem_hoelderClass hf hnonneg hxc hdist) =
       (BoundedMeasurableFun.ofHoelder hf).smulConst x := BoundedMeasurableFun.ext fun _ ↦ by simp
   refine ⟨nonneg_smul_mem_hoelderClass hf hnonneg hxc hdist, ?_⟩
-  rw [heq, lIntegral_smulConst P μ (fun t ↦ hnonneg t) x, P.apply_eq_self_of_isConvexElem hxc]; rfl
+  rw [heq, lIntegral_smulConst P μ (fun t ↦ by
+    rw [BoundedMeasurableFun.ofHoelder_apply]; exact hnonneg t) x,
+    P.apply_eq_self_of_isConvexElem hxc]
+  simp [BoundedMeasurableFun.ofHoelder_apply]
 
 end HoelderSignedLiftIntegral
 
@@ -648,7 +670,8 @@ theorem integralFunctional_apply (Q : Set T) (u : BoundedMeasurableFun T ℝ) :
 
 theorem integralFunctional_smul (Q : Set T) (c : ℝ) (u : BoundedMeasurableFun T ℝ) :
     integralFunctional μ Q (c • u) = c * integralFunctional μ Q u := by
-  rw [integralFunctional_def, integralFunctional_def]; exact MeasureTheory.integral_const_mul c u
+  simp only [integralFunctional_def, BoundedMeasurableFun.smul_apply, smul_eq_mul]
+  exact MeasureTheory.integral_const_mul c u
 
 theorem integralFunctional_univ_mul_indicatorOne {Q : Set T} (hQ : MeasurableSet Q)
     (u : BoundedMeasurableFun T ℝ) :
@@ -664,7 +687,8 @@ theorem integralFunctional_univ_indicatorOne_mul {Q : Set T} (hQ : MeasurableSet
     integralFunctional μ Set.univ (BoundedMeasurableFun.indicatorOne hQ * u) =
       integralFunctional μ Q u := by
   rw [show BoundedMeasurableFun.indicatorOne hQ * u = u * BoundedMeasurableFun.indicatorOne hQ from
-    BoundedMeasurableFun.ext fun _ ↦ mul_comm _ _, integralFunctional_univ_mul_indicatorOne μ hQ]
+    (BoundedMeasurableFun.ext fun _ ↦ by simp [mul_comm]),
+    integralFunctional_univ_mul_indicatorOne μ hQ]
 
 @[simp, grind =] theorem integralFunctional_univ_indicatorOne {Q : Set T} (hQ : MeasurableSet Q) :
     integralFunctional μ Set.univ (BoundedMeasurableFun.indicatorOne hQ) = μ.real Q := by
@@ -690,7 +714,9 @@ theorem integralFunctional_sub (Q : Set T) (u v : BoundedMeasurableFun T ℝ) :
 theorem integralFunctional_posPart_sub_negPart (Q : Set T) (u : BoundedMeasurableFun T ℝ) :
     integralFunctional μ Q u.posPart - integralFunctional μ Q u.negPart =
       integralFunctional μ Q u := by
-  rw [← integralFunctional_sub]; exact congrArg _ (BoundedMeasurableFun.ext fun _ ↦ by simp)
+  rw [← integralFunctional_sub]
+  exact congrArg (integralFunctional μ Q)
+    (BoundedMeasurableFun.ext fun t ↦ by simp [u.posPart_apply, u.negPart_apply])
 
 /-- Monotonicity of `integralFunctional μ Q` (`integralFunctional μ Q ∈ 𝓜(T)`). -/
 theorem isMonotoneFunctional_integralFunctional (Q : Set T) :
@@ -715,7 +741,9 @@ theorem isLambdaPhiOperator_setLIntegral (Q : Set T) :
   dist_map_le f g := by
     rw [integralFunctional_def, ← setLIntegral_compConvexifying P μ Q f,
       ← setLIntegral_compConvexifying P μ Q g]
-    exact dist_setLIntegral_le P μ Q _ _
+    refine (dist_setLIntegral_le P μ Q _ _).trans_eq ?_
+    exact MeasureTheory.integral_congr_ae (Eventually.of_forall fun t ↦ by
+      simp [BoundedMeasurableFun.distFun_apply])
   map_smulConst _ hu x := by rw [integralFunctional_def]; exact setLIntegral_smulConst P μ Q hu x
 
 /-- Full-space `lIntegral P μ` is of `(P, integralFunctional μ Set.univ)`-type. -/

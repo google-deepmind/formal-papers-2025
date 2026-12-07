@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Johannes Lederer, Anne Sabourin, Mahsa
    Taheri, "Adaptive tail index estimation: minimal assumptions and non-asymptotic guarantees",
-   arXiv:2505.22371 (v1), https://arxiv.org/abs/2505.22371. Original paper copyright (c) 2025
+   arXiv:2505.22371 (v2), https://arxiv.org/abs/2505.22371. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -53,7 +53,7 @@ explicit logarithmic control of the minimal admissible extreme sample size `k₀
 
 ## Source correspondence
 
-Corresponds to `arXiv:2505.22371v1` (`Contents2/SectionHill.tex`
+Corresponds to `arXiv:2505.22371v2` (`Contents2/SectionHill.tex`
 and `Proofs.tex`): `\label{lem:boundUnifOrderStat}` (`\eqref{eq:lowerUk}` and
 `\label{sec:prooflem:boundUnifOrderStat}`), `\label{lem:tailBound_abs_Zk_1}`
 (`\eqref{eq:tailbound-Zk-delta}`), `\eqref{eq:expressionV}`, and `\label{rem:expression_ko}`.

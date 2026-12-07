@@ -33,13 +33,13 @@ import Mathlib.Topology.Semicontinuity.Basic
 Formalization of Section 2 of Catteau, Glancy, Holder, Milkowski, Renner,
 Tasik, and Testa, *Central Path Art* (`arXiv:2510.01933v1`):
 
-1. **Logarithmic barrier problem & standing assumptions (`\eqref{eq-mainProb}`)**:
+1. **Logarithmic barrier problem & standing assumptions (`(1)`)**:
    `jac`, `SmoothConvexSystem`, `barrierFeasibleSet`, `barrierObj`, `kktSystem`, and
    `centralPath`.
 2. **Well-posedness & concavity (Theorem 1)**:
    `upperSemicontinuousOn_barrierObj`, `isCompact_barrierFeasibleSet`,
    `exists_isMaxOn_barrierObj`, and `concavity_barrierObj`.
-3. **First-order KKT equivalence (`\eqref{eq-reducedLagrangeCond}`, `\eqref{eq-necSuffCond}`)**:
+3. **First-order KKT equivalence (`(2)`, `(3)`)**:
    `isMaxOn_barrierObj_iff_kkt`.
 
 ## Main declarations
@@ -52,7 +52,7 @@ Tasik, and Testa, *Central Path Art* (`arXiv:2510.01933v1`):
 - `Papers.arxiv_2510_01933.isMaxOn_barrierObj_iff_kkt`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_01933
 
@@ -68,6 +68,7 @@ variable {m n : ℕ}
 /-- The Jacobian matrix $\nabla G(x) \in \mathbb{R}^{m \times n}$ of a map
 `G : (Fin n → ℝ) → (Fin m → ℝ)` at `x`, whose `(i, j)` entry is
 $\partial g_i / \partial x_j (x)$. -/
+@[expose]
 noncomputable def jac (G : (Fin n → ℝ) → (Fin m → ℝ)) (x : Fin n → ℝ) :
     Matrix (Fin m) (Fin n) ℝ :=
   Matrix.of fun i j ↦ fderiv ℝ (fun y ↦ G y i) x (Pi.single j 1)
@@ -99,19 +100,21 @@ structure SmoothConvexSystem (m n : ℕ) where
   nonempty_strictInterior : Set.Nonempty {x | ∀ i, G x i < 0}
 
 /-- The inequality-constrained feasible region $\{x \in \mathbb{R}^n \mid G(x) \le 0\}$. -/
+@[expose]
 def SmoothConvexSystem.feasibleSet (S : SmoothConvexSystem m n) : Set (Fin n → ℝ) :=
   {x | ∀ i, S.G x i ≤ 0}
 
 @[simp]
 theorem SmoothConvexSystem.mem_feasibleSet_iff (S : SmoothConvexSystem m n) (x : Fin n → ℝ) :
-    x ∈ S.feasibleSet ↔ ∀ i, S.G x i ≤ 0 := Iff.rfl
+    x ∈ S.feasibleSet ↔ ∀ i, S.G x i ≤ 0 := by rfl
 
 /-- The strict interior $\{x \in \mathbb{R}^n \mid G(x) < 0\}$. -/
 def SmoothConvexSystem.strictInterior (S : SmoothConvexSystem m n) : Set (Fin n → ℝ) :=
   {x | ∀ i, S.G x i < 0}
 
 /-- The primal-slack feasible set $\{(x, s) \in \mathbb{R}^n \times \mathbb{R}^m \mid
-G(x) + s = 0,\ s \ge 0\}$ of `\eqref{eq-mainProb}`. -/
+G(x) + s = 0,\ s \ge 0\}$ of `(1)`. -/
+@[expose]
 def barrierFeasibleSet (G : (Fin n → ℝ) → (Fin m → ℝ)) :
     Set ((Fin n → ℝ) × (Fin m → ℝ)) :=
   {p | G p.1 + p.2 = 0 ∧ ∀ i, 0 ≤ p.2 i}
@@ -126,8 +129,7 @@ theorem mem_barrierFeasibleSet_iff {G : (Fin n → ℝ) → (Fin m → ℝ)}
     p ∈ barrierFeasibleSet G ↔ G p.1 + p.2 = 0 ∧ ∀ i, 0 ≤ p.2 i := Iff.rfl
 
 /-- Extended-real logarithmic barrier objective
-$f_\mu(x, s) = c^T x + \mu \sum_{i=1}^m \ln(s_i)$ (`⊥` if some $s_i \le 0$) in
-`\eqref{eq-mainProb}`. -/
+$f_\mu(x, s) = c^T x + \mu \sum_{i=1}^m \ln(s_i)$ (`⊥` if some $s_i \le 0$) in `(1)`. -/
 noncomputable def barrierObj (c : Fin n → ℝ) (μ : ℝ)
     (p : (Fin n → ℝ) × (Fin m → ℝ)) : EReal := by
   classical
@@ -148,8 +150,8 @@ theorem barrierObj_of_not_pos {c : Fin n → ℝ} {μ : ℝ} {p : (Fin n → ℝ
   unfold barrierObj
   exact ite_eq_right_iff.mpr fun h ↦ absurd h hs
 
-/-- First-order primal-dual KKT optimality system `\eqref{eq-reducedLagrangeCond}` /
-`\eqref{eq-necSuffCond}` for parameter $\mu > 0$. -/
+/-- First-order primal-dual KKT optimality system `(2)` / `(3)` for parameter $\mu > 0$. -/
+@[expose]
 def kktSystem (G : (Fin n → ℝ) → (Fin m → ℝ)) (c : Fin n → ℝ) (μ : ℝ)
     (x : Fin n → ℝ) (s y : Fin m → ℝ) : Prop :=
   (jac G x)ᵀ *ᵥ y = c ∧ G x + s = 0 ∧ (∀ i, s i * y i = μ) ∧
@@ -164,6 +166,7 @@ theorem kktSystem_def (G : (Fin n → ℝ) → (Fin m → ℝ)) (c : Fin n → �
 
 /-- The analytic central path $\mathbf{P}(G(x), c) = \{ x(\mu) \mid \mu > 0 \}$ projected onto the
 primal $x$-variables. -/
+@[expose]
 def centralPath (G : (Fin n → ℝ) → (Fin m → ℝ)) (c : Fin n → ℝ) : Set (Fin n → ℝ) :=
   {x | ∃ μ > 0, ∃ s y, kktSystem G c μ x s y}
 
@@ -342,6 +345,7 @@ theorem upperSemicontinuousOn_barrierObj (G : (Fin n → ℝ) → (Fin m → ℝ
       · rw [barrierObj_of_not_pos hq]; exact bot_lt_top
     | coe r =>
       have hB_ex : ∃ B : ℝ, ∀ᶠ q in 𝓝[barrierFeasibleSet G] p,
+          (∀ i, 0 < q.2 i) →
           c ⬝ᵥ q.1 + μ * ∑ i ∈ Finset.univ.erase i₀, Real.log (q.2 i) ≤ B := by
         let B : ℝ := (|c ⬝ᵥ p.1| + 1) +
           μ * ∑ i ∈ Finset.univ.erase i₀, max 0 (Real.log (p.2 i + 1))
@@ -360,17 +364,11 @@ theorem upperSemicontinuousOn_barrierObj (G : (Fin n → ℝ) → (Fin m → ℝ
             (gt_mem_nhds (lt_add_one (p.2 i)))
         have hall_s : ∀ᶠ q : (Fin n → ℝ) × (Fin m → ℝ) in 𝓝 p, ∀ i, q.2 i < p.2 i + 1 :=
           eventually_all.mpr hs_nhds
-        filter_upwards [nhdsWithin_le_nhds (hc_nhds.and hall_s), self_mem_nhdsWithin] with q
-            ⟨hqc, hqs⟩ hqF
+        filter_upwards [nhdsWithin_le_nhds (hc_nhds.and hall_s)] with q ⟨hqc, hqs⟩ hqpos
         have hsum_le : ∑ i ∈ Finset.univ.erase i₀, Real.log (q.2 i) ≤
-            ∑ i ∈ Finset.univ.erase i₀, max 0 (Real.log (p.2 i + 1)) := by
-          refine Finset.sum_le_sum fun i _ ↦ ?_
-          by_cases hqi : 0 < q.2 i
-          · exact (Real.log_le_log hqi (hqs i).le).trans (le_max_right _ _)
-          · push Not at hqi
-            have hqi0 : q.2 i = 0 := le_antisymm hqi (hqF.2 i)
-            rw [hqi0, Real.log_zero]
-            exact le_max_left _ _
+            ∑ i ∈ Finset.univ.erase i₀, max 0 (Real.log (p.2 i + 1)) :=
+          Finset.sum_le_sum fun i _ ↦
+            (Real.log_le_log (hqpos i) (hqs i).le).trans (le_max_right _ _)
         have hmul_le := mul_le_mul_of_nonneg_left hsum_le hμ.le
         dsimp [B]
         linarith
@@ -384,7 +382,8 @@ theorem upperSemicontinuousOn_barrierObj (G : (Fin n → ℝ) → (Fin m → ℝ
         exact hcont_i₀.tendsto.eventually (gt_mem_nhds hlt_d)
       filter_upwards [hB, nhdsWithin_le_nhds hs0_nhds] with q hqB hqδ
       by_cases hqpos : ∀ i, 0 < q.2 i
-      · rw [barrierObj_of_pos hqpos, EReal.coe_lt_coe_iff]
+      · have hqB' := hqB hqpos
+        rw [barrierObj_of_pos hqpos, EReal.coe_lt_coe_iff]
         have hsplit : ∑ i : Fin m, Real.log (q.2 i) =
             Real.log (q.2 i₀) + ∑ i ∈ Finset.univ.erase i₀, Real.log (q.2 i) :=
           (Finset.add_sum_erase _ _ (Finset.mem_univ i₀)).symm
@@ -399,8 +398,8 @@ theorem upperSemicontinuousOn_barrierObj (G : (Fin n → ℝ) → (Fin m → ℝ
       · rw [barrierObj_of_not_pos hqpos]
         exact EReal.bot_lt_coe r
 
-/-- **Theorem 1** (`\label{sec-acp}`, lines 207–210): Under the standing assumptions of Section 2,
-for every $\mu > 0$, the logarithmic barrier problem `\eqref{eq-mainProb}` attains its maximum on
+/-- **Theorem 1** (Section 2, lines 207–210): Under the standing assumptions of Section 2,
+for every $\mu > 0$, the logarithmic barrier problem `(1)` attains its maximum on
 `barrierFeasibleSet S.G` at a strictly feasible point $(x^*, s^*)$ with $s^* > 0$. -/
 theorem exists_isMaxOn_barrierObj (S : SmoothConvexSystem m n) {c : Fin n → ℝ}
     {μ : ℝ} (hμ : 0 < μ) :
@@ -423,7 +422,7 @@ theorem exists_isMaxOn_barrierObj (S : SmoothConvexSystem m n) {c : Fin n → �
   exact ⟨x, s, hmem, hs, hmax⟩
 
 /-- Concavity of the logarithmic barrier objective `barrierObj c μ` on `barrierFeasibleSet G` for
-`μ > 0` (`\label{sec-acp}`, lines 247–257). -/
+`μ > 0` (Section 2, lines 247–257). -/
 theorem concavity_barrierObj (c : Fin n → ℝ)
     {μ : ℝ} (hμ : 0 < μ) {p₁ p₂ : (Fin n → ℝ) × (Fin m → ℝ)}
     {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1) :
@@ -483,7 +482,7 @@ theorem concavity_barrierObj (c : Fin n → ℝ)
       rw [hbot, EReal.bot_add]
       exact bot_le
 
-/-- First-order KKT equivalence (`\eqref{eq-reducedLagrangeCond}` & `\eqref{eq-necSuffCond}`):
+/-- First-order KKT equivalence (equations `(2)` and `(3)` in Section 2):
 for any $C^1$ componentwise-convex map $G$ with nonempty strict interior and any $\mu > 0$,
 $(x^*, s^*) \in \text{barrierFeasibleSet } G$ maximizes `barrierObj c μ` if and only if there
 exists $y^* \in \mathbb{R}^m$ satisfying `kktSystem G c μ x* s* y*`. -/

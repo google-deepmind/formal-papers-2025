@@ -1,13 +1,15 @@
-# Distance Signless Laplacian Spectral Radius and Tough Graphs Involving Minimum Degree (`arXiv:2504.07501v1`)
+# Distance Signless Laplacian Spectral Radius and Tough Graphs Involving Minimum Degree (`arXiv:2504.07501v2`)
 
-Lean 4 formalization of `arXiv:2504.07501v1` (`lu.tex`), proved
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2504.07501v2` (`lu.tex`), proved
 entirely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero
 custom axioms or megatheorems.
 
 ## Formalization Notes
 
 Source: Xiangge Liu, Yong Lu, Caili Jia, Qiannan Zhou, and Yue Cui, *Distance signless Laplacian
-spectral radius and tough graphs involving minimun degree*, `arXiv:2504.07501v1`
+spectral radius and tough graphs involving minimun degree*, `arXiv:2504.07501v2`
 (`lu.tex`).
 
 Below is a factual record of statement discrepancies encountered when formalizing the compiled
@@ -141,7 +143,7 @@ is formalized and proved via 1-step clique-shift monotonicity in
 - **Author(s)**: Xiangge Liu, Yong Lu, Caili Jia, Qiannan Zhou, Yue Cui
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain
   Dedication.
-- **Source**: https://arxiv.org/abs/2504.07501 (`arXiv:2504.07501v1`); arXiv math.CO (2025)
+- **Source**: https://arxiv.org/abs/2504.07501 (`arXiv:2504.07501v2`); arXiv math.CO (2025)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
   (https://creativecommons.org/publicdomain/zero/1.0/, legal code:
   https://creativecommons.org/publicdomain/zero/1.0/legalcode)
@@ -153,7 +155,7 @@ is formalized and proved via 1-step clique-shift monotonicity in
 
 ## Mathematical Scope
 
-Every compiled definition, lemma, and theorem of `arXiv:2504.07501v1` (`lu.tex`, lines 1–1174) is
+Every compiled definition, lemma, and theorem of `arXiv:2504.07501v2` (`lu.tex`, lines 1–1174) is
 formalized inside `namespace Papers.arxiv_2504_07501` on canonical `SimpleGraph`,
 `SimpleGraph.distSignlessLapSpectralRadius`, `SimpleGraph.wienerIndex`,
 `SimpleGraph.componentsCard`, `SimpleGraph.joinCliqueUnion`, `SimpleGraph.extremalJoinClique`, and

@@ -1,5 +1,7 @@
 # Small Composite Numbers in Orbits of Linear Maps
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Jose Reyes**, *Small composite numbers in orbits of linear maps*,
 `arXiv:2508.18305v1` (2025).
 

@@ -42,16 +42,16 @@ to Interval Differential Equations* (`arXiv:2511.21696v1`):
 
 Corresponds to `New_interval_operator.tex` (L966–1136):
 - L977–982: `RI.instModuleReal`.
-- `\label{dist}`–`\label{p32}` (L988–1000): `RI.dist_eq_sqrt`, metric properties.
-- `\label{norm}`–`\label{thm3.2}` (L1013–1033): `RI.norm_eq_sqrt`, `RI.instNormedAddCommGroup`.
-- `\label{law}` (L1035–1045): repaired parallelogram law `RI.parallelogram_law`.
-- `\label{thmlim}`–`\label{thm3.3}` (L1052–1091): `RI.tendsto_iff_c_w`, `RI.instCompleteSpace`.
-- `\label{IPd}`–`\label{thm3.5}` (L1101–1135): `RI.inner_eq`, `RI.inner_eq_polarization`,
+- Definition 2.42–Proposition 2.43 (L988–1000): `RI.dist_eq_sqrt`, metric properties.
+- Definition 2.44–Theorem 2.46 (L1013–1033): `RI.norm_eq_sqrt`, `RI.instNormedAddCommGroup`.
+- Lemma 2.47 (L1035–1045): repaired parallelogram law `RI.parallelogram_law`.
+- Theorem 2.49–Theorem 2.50 (L1052–1091): `RI.tendsto_iff_c_w`, `RI.instCompleteSpace`.
+- Definition 2.51–Theorem 2.54 (L1101–1135): `RI.inner_eq`, `RI.inner_eq_polarization`,
   `RI.instInnerProductSpace`, `RI.toEuclidean`.
 
 ## Formalization Notes
 
-- Lemma `\label{law}` (L1035): states `2 * ‖a‖ + 2 * ‖b‖ = ‖a + b‖^2 + ‖a - b‖^2`, omitting
+- Lemma 2.47 (L1035): states `2 * ‖a‖ + 2 * ‖b‖ = ‖a + b‖^2 + ‖a - b‖^2`, omitting
   the squares on the left-hand side norms. Repaired in `RI.parallelogram_law` as
   `2 * ‖a‖ ^ 2 + 2 * ‖b‖ ^ 2 = ‖a + b‖ ^ 2 + ‖a - b‖ ^ 2` (counterexample in
   `ErrataCounterexamples.lean`).
@@ -119,7 +119,7 @@ noncomputable instance instInnerProductSpace : InnerProductSpace ℝ RI where
 theorem inner_eq (a b : RI) : ⟪a, b⟫_ℝ = a.c * b.c + Real.log a.w * Real.log b.w := rfl
 
 theorem norm_sq_eq (a : RI) : ‖a‖ ^ 2 = a.c ^ 2 + (Real.log a.w) ^ 2 := by
-  rw [← real_inner_self_eq_norm_sq, inner_eq, sq, sq]
+  rw [← real_inner_self_eq_norm_sq, inner_eq a a, sq, sq]
 
 theorem norm_eq_sqrt (a : RI) : ‖a‖ = Real.sqrt (a.c ^ 2 + (Real.log a.w) ^ 2) := by
   rw [← norm_sq_eq, Real.sqrt_sq (norm_nonneg a)]
@@ -132,7 +132,7 @@ theorem dist_sq_eq (a b : RI) :
     dist a b ^ 2 = (a.c - b.c) ^ 2 + (Real.log a.w - Real.log b.w) ^ 2 := by
   rw [dist_eq_sqrt, Real.sq_sqrt (by positivity)]
 
-theorem norm_eq_dist_zero (a : RI) : ‖a‖ = dist a 0 := by simp
+theorem norm_eq_dist_zero (a : RI) : ‖a‖ = dist a 0 := by simp [dist_zero_right a]
 
 /-- Polarization identity:
 `⟪a, b⟫_ℝ = (1 / 4) * (‖a + b‖ ^ 2 - ‖a - b‖ ^ 2)`. -/
@@ -141,7 +141,7 @@ theorem inner_eq_polarization (a b : RI) :
   rw [inner_eq, norm_sq_eq, norm_sq_eq, add_c, add_log_w, sub_c, sub_log_w]
   ring
 
-/-- Repaired Lemma `\label{law}`: parallelogram identity on `RI`. -/
+/-- Repaired Lemma 2.47: parallelogram identity on `RI`. -/
 theorem parallelogram_law (a b : RI) :
     2 * ‖a‖ ^ 2 + 2 * ‖b‖ ^ 2 = ‖a + b‖ ^ 2 + ‖a - b‖ ^ 2 := by
   linarith [parallelogram_law_with_norm ℝ a b]
@@ -174,7 +174,7 @@ theorem toEuclidean_apply (a : RI) : toEuclidean a = !₂[a.c, Real.log a.w] := 
 theorem toEuclidean_symm_apply (v : EuclideanSpace ℝ (Fin 2)) :
     toEuclidean.symm v = ofCR (v 0) (Real.exp (v 1)) (Real.exp_pos _) := rfl
 
-/-- Theorem `\label{thm3.3}` / `\label{thm3.5}`: `RI` is a complete normed (Hilbert) space. -/
+/-- Theorems 2.50 and 2.54: `RI` is a complete normed (Hilbert) space. -/
 noncomputable instance instCompleteSpace : CompleteSpace RI :=
   (completeSpace_iff_isComplete_range toEuclidean.isometry.isUniformInducing).mpr (by
     rw [toEuclidean.surjective.range_eq]
@@ -251,12 +251,12 @@ theorem tendsto_iff_c_w {α : Type*} {ℱ : Filter α} {f : α → RI} {L : RI} 
     simpa only [Function.comp_def, Real.exp_log (f _).w_pos, Real.exp_log L.w_pos] using hexp
   · exact (Real.continuousAt_log L.w_ne_zero).tendsto.comp hw
 
-/-- Sequential convergence theorem `\label{thmlim}`: `a_n → a` in `RI` iff `(a_n)_c → a_c` and
+/-- Sequential convergence theorem Theorem 2.49: `a_n → a` in `RI` iff `(a_n)_c → a_c` and
 `(a_n)_w → a_w`. -/
 theorem tendsto_seq_iff_c_w (a : ℕ → RI) (L : RI) :
     Tendsto a atTop (𝓝 L) ↔
       Tendsto (fun n ↦ (a n).c) atTop (𝓝 L.c) ∧ Tendsto (fun n ↦ (a n).w) atTop (𝓝 L.w) :=
-  tendsto_iff_c_w
+  tendsto_iff_c_w (L := L)
 
 /-- Submultiplicativity of the norm on `RI`: `‖a * b‖ ≤ ‖a‖ * ‖b‖`. -/
 theorem norm_mul_le (a b : RI) : ‖a * b‖ ≤ ‖a‖ * ‖b‖ := by

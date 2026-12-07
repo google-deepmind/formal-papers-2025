@@ -1,10 +1,12 @@
-# Formalization of *Using Simple Linear Models with Truncation to Determine the Gregorian Day of the Week* (`arXiv:2511.00082v1`)
+# Formalization of *Using Simple Linear Models with Truncation to Determine the Gregorian Day of the Week* (`arXiv:2511.00082v2`)
 
-This directory contains a complete Lean 4 formalization of Bryce Iversen's preprint *Using Simple Linear Models with Truncation to Determine the Gregorian Day of the Week* (`arXiv:2511.00082v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This directory contains a complete Lean 4 formalization of Bryce Iversen's preprint *Using Simple Linear Models with Truncation to Determine the Gregorian Day of the Week* (`arXiv:2511.00082v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-All notes below refer to the compiled LaTeX source of Bryce Iversen, *Using Simple Linear Models with Truncation to Determine the Gregorian Day of the Week*, `arXiv:2511.00082v1`. Every discrepancy is a minor typographical slip whose intended mathematical meaning is clear from surrounding prose and tables; the main algorithm and closed-form weekday formula hold without exception for all valid Gregorian dates.
+All notes below refer to the compiled LaTeX source of Bryce Iversen, *Using Simple Linear Models with Truncation to Determine the Gregorian Day of the Week*, `arXiv:2511.00082v2`. Every discrepancy is a minor typographical slip whose intended mathematical meaning is clear from surrounding prose and tables; the main algorithm and closed-form weekday formula hold without exception for all valid Gregorian dates.
 
 ### 1. Reversed Divisibility Operand Order in Equations (2) and (10)
 
@@ -35,14 +37,14 @@ All notes below refer to the compiled LaTeX source of Bryce Iversen, *Using Simp
 - **Title**: *Using Simple Linear Models with Truncation to Determine the Gregorian Day of the Week*
 - **Author(s)**: Bryce Iversen
 - **Copyright**: Copyright © 2025 Bryce Iversen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.00082 (`arXiv:2511.00082v1`); arXiv math.GM (2025)
+- **Source**: https://arxiv.org/abs/2511.00082 (`arXiv:2511.00082v2`); arXiv math.GM (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope and Formalized Results
 
-All definitions, Ordinary Least Squares (OLS) linear models, truncation/floor identities, modular weekday congruences, and worked examples from `arXiv:2511.00082v1` are formalized and verified unconditionally under standard Lean axioms:
+All definitions, Ordinary Least Squares (OLS) linear models, truncation/floor identities, modular weekday congruences, and worked examples from `arXiv:2511.00082v2` are formalized and verified unconditionally under standard Lean axioms:
 
 - **Gregorian Calendar Conventions & Epoch Serial Days** ([`Calendar.lean`](Papers/arxiv_2511_00082/Calendar.lean)):
   - `Weekday` (`Monday = 0` through `Sunday = 6`, equipped with `weekdayEquivZMod7 : Weekday ≃ ZMod 7`) and `Month` (`January = 1` through `December = 12`).
@@ -66,4 +68,4 @@ All definitions, Ordinary Least Squares (OLS) linear models, truncation/floor id
   - Formal verification of the two worked examples in Section 4: November 9, 1989 (`Thursday = 3`, `example_berlin_wall_1989_11_09`) and July 26, 2024 (`Friday = 4`, `example_paris_olympics_2024_07_26`).
 - **Root Export** ([`../arxiv-2511.00082.lean`](Papers/arxiv_2511_00082/)): Publicly re-exports all submodules.
 
-See `## Formalization Notes` for three minor typographical discrepancies noted in `arXiv:2511.00082v1`.
+See `## Formalization Notes` for three minor typographical discrepancies noted in `arXiv:2511.00082v2`.

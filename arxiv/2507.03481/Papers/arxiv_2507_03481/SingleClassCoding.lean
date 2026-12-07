@@ -15,12 +15,12 @@ public import Papers.arxiv_2507_03481.StrongDualityAndThreshold
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
 /-!
-# Single-Class Expurgated JSCC Coding and BSC Non-Vacuity (`arXiv:2507.03481v1`)
+# Single-Class Expurgated JSCC Coding and BSC Non-Vacuity (`arXiv:2507.03481v3`)
 
 Single-composition (unpartitioned) expurgation bounds, comparison with Csiszár's first expurgated
 exponent, and concrete BSC non-vacuity checks for Moeini and Guillén i Fàbregas,
 *Class-Based Expurgation Attains Csiszár's Expurgated Source-Channel Exponent*
-(`arXiv:2507.03481v1`, Section IV):
+(`arXiv:2507.03481v3`, Section IV):
 * `lem_primal_nopart_opt_nonasymp`, `lem_primal_nopart_opt` (Lemma `lem-primal-nopart-opt`)
 * `cor_primal_nopart_opt` (Corollary `cor-primal-nopart-opt`, `eq-no-part-best-dual`)
 * `gallagerNoPartDualExp_le_csiszarFirstExp`

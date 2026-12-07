@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alejandro González Nevado, "Order
-   Structures around Evolution Algebras", arXiv:2505.01444, https://arxiv.org/abs/2505.01444.
+   Structures around Evolution Algebras", arXiv:2505.01444v1, https://arxiv.org/abs/2505.01444.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -21,8 +21,8 @@ import Mathlib.Tactic.FinCases
 
 This module formalizes the foundational substructure lattices, algebraic laws, and evolution
 algebra preliminaries from Section 2 of *Order Structures around Evolution Algebras*
-(`arXiv:2505.01444`). Evolution substructures, extension conditions, and Observation 10 separation
-witnesses are developed in `Papers.«arxiv-2505.01444».ExtensionSubstructures`.
+(`arXiv:2505.01444v1`). Evolution substructures, extension conditions, and Observation 10
+separation witnesses are developed in `Papers.arxiv_2505_01444.ExtensionSubstructures`.
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ witnesses are developed in `Papers.«arxiv-2505.01444».ExtensionSubstructures`.
   - Evolution algebras, `cesrb`, `CFM`, commutativity, non-associativity (lines 358–366).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_01444
 
@@ -57,17 +57,17 @@ section IdealToSubalgebra
 variable {K A : Type*} [CommSemiring K] [NonUnitalNonAssocSemiring A] [Module K A]
 
 /-- View a left ideal submodule `I` of `A` as a non-unital `K`-subalgebra of `A`. -/
-def leftIdealToSubalgebra {I : Submodule K A}
+@[expose] def leftIdealToSubalgebra {I : Submodule K A}
     (hI : NonAssocAlgebra.IsLeftIdealSubmodule K I) : NonUnitalSubalgebra K A :=
   I.toNonUnitalSubalgebra fun _ y _ hy ↦ hI _ y hy
 
 /-- View a right ideal submodule `I` of `A` as a non-unital `K`-subalgebra of `A`. -/
-def rightIdealToSubalgebra {I : Submodule K A}
+@[expose] def rightIdealToSubalgebra {I : Submodule K A}
     (hI : NonAssocAlgebra.IsRightIdealSubmodule K I) : NonUnitalSubalgebra K A :=
   I.toNonUnitalSubalgebra fun x _ hx _ ↦ hI x hx _
 
 /-- View a two-sided ideal submodule `I` of `A` as a non-unital `K`-subalgebra of `A`. -/
-def idealToSubalgebra {I : Submodule K A}
+@[expose] def idealToSubalgebra {I : Submodule K A}
     (hI : NonAssocAlgebra.IsTwoSidedIdealSubmodule K I) : NonUnitalSubalgebra K A :=
   I.toNonUnitalSubalgebra fun x _ hx _ ↦ hI.2 x hx _
 
@@ -110,7 +110,7 @@ def algSpan (S : Set A) : NonUnitalSubalgebra K A :=
   sInf {B : NonUnitalSubalgebra K A | S ⊆ B}
 
 theorem algSpan_def (S : Set A) :
-    algSpan K S = sInf {B : NonUnitalSubalgebra K A | S ⊆ B} := rfl
+    algSpan K S = sInf {B : NonUnitalSubalgebra K A | S ⊆ B} := by rfl
 
 theorem algSpan_eq_adjoin (S : Set A) : algSpan K S = NonUnitalAlgebra.adjoin K S :=
   le_antisymm (sInf_le (NonUnitalAlgebra.subset_adjoin K))
@@ -225,16 +225,16 @@ def tidSpan (S : Set A) : Submodule K A :=
   sInf {I : Submodule K A | NonAssocAlgebra.IsTwoSidedIdealSubmodule K I ∧ S ⊆ I}
 
 theorem lidSpan_def (S : Set A) :
-    lidSpan K S = sInf {I : Submodule K A | NonAssocAlgebra.IsLeftIdealSubmodule K I ∧ S ⊆ I} :=
+    lidSpan K S = sInf {I : Submodule K A | NonAssocAlgebra.IsLeftIdealSubmodule K I ∧ S ⊆ I} := by
   rfl
 
 theorem ridSpan_def (S : Set A) :
-    ridSpan K S = sInf {I : Submodule K A | NonAssocAlgebra.IsRightIdealSubmodule K I ∧ S ⊆ I} :=
+    ridSpan K S = sInf {I : Submodule K A | NonAssocAlgebra.IsRightIdealSubmodule K I ∧ S ⊆ I} := by
   rfl
 
 theorem tidSpan_def (S : Set A) :
     tidSpan K S =
-      sInf {I : Submodule K A | NonAssocAlgebra.IsTwoSidedIdealSubmodule K I ∧ S ⊆ I} := rfl
+      sInf {I : Submodule K A | NonAssocAlgebra.IsTwoSidedIdealSubmodule K I ∧ S ⊆ I} := by rfl
 
 variable {K}
 
@@ -373,7 +373,7 @@ section OverLattices
 
 /-- Lift a `CompleteLattice` structure from `L` to a subtype `{x : L // P x}` closed under
 `⊔`, `⊓`, `⊤`, `sInf`, and `sInf {y | P y} ⊔ sSup T`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def closedSubtypeCompleteLattice {L : Type*} [CompleteLattice L] (P : L → Prop)
     (hsup : ∀ a b, P a → P b → P (a ⊔ b)) (hinf : ∀ a b, P a → P b → P (a ⊓ b)) (htop : P ⊤)
     (hsInf : ∀ T : Set L, (∀ x ∈ T, P x) → P (sInf T))
@@ -414,20 +414,23 @@ def closedSubtypeCompleteLattice {L : Type*} [CompleteLattice L] (P : L → Prop
 variable (K : Type*) {A : Type*}
 
 /-- The lattice `L^A_alg(S)` of non-unital `K`-subalgebras of `A` containing `S`. -/
-def subalgebraOver [CommSemiring K] [NonUnitalNonAssocSemiring A] [Module K A] (S : Set A) :
-    Type _ := {B : NonUnitalSubalgebra K A // S ⊆ B}
+@[expose] def subalgebraOver [CommSemiring K] [NonUnitalNonAssocSemiring A] [Module K A]
+    (S : Set A) : Type _ := {B : NonUnitalSubalgebra K A // S ⊆ B}
 
 /-- The lattice `L^A_lid(S)` of left ideal submodules of `A` containing `S`. -/
-def leftIdealOver [Semiring K] [NonUnitalNonAssocSemiring A] [Module K A] (S : Set A) : Type _ :=
+@[expose] def leftIdealOver [Semiring K] [NonUnitalNonAssocSemiring A] [Module K A] (S : Set A) :
+    Type _ :=
   {I : Submodule K A // NonAssocAlgebra.IsLeftIdealSubmodule K I ∧ S ⊆ I}
 
 /-- The lattice `L^A_rid(S)` of right ideal submodules of `A` containing `S`. -/
-def rightIdealOver [Semiring K] [NonUnitalNonAssocSemiring A] [Module K A] (S : Set A) : Type _ :=
+@[expose] def rightIdealOver [Semiring K] [NonUnitalNonAssocSemiring A] [Module K A] (S : Set A) :
+    Type _ :=
   {I : Submodule K A // NonAssocAlgebra.IsRightIdealSubmodule K I ∧ S ⊆ I}
 
 /-- The lattice `L^A_tid(S)` of two-sided ideal submodules of `A` containing `S`. -/
-def twoSidedIdealOver [Semiring K] [NonUnitalNonAssocSemiring A] [Module K A] (S : Set A) :
-    Type _ := {I : Submodule K A // NonAssocAlgebra.IsTwoSidedIdealSubmodule K I ∧ S ⊆ I}
+@[expose] def twoSidedIdealOver [Semiring K] [NonUnitalNonAssocSemiring A] [Module K A]
+    (S : Set A) : Type _ :=
+  {I : Submodule K A // NonAssocAlgebra.IsTwoSidedIdealSubmodule K I ∧ S ⊆ I}
 
 section SubalgebraOverAPI
 
@@ -446,7 +449,8 @@ instance : CompleteLattice (subalgebraOver K S) :=
   closedSubtypeCompleteLattice (fun B : NonUnitalSubalgebra K A ↦ S ⊆ B)
     (fun _ _ ha _ ↦ ha.trans (SetLike.coe_mono le_sup_left)) (fun _ _ ↦ Set.subset_inter)
     (Set.subset_univ S) (fun _ hT _ hx ↦ NonUnitalAlgebra.mem_sInf.mpr fun _ hB ↦ hT _ hB hx)
-    (fun _ _ ↦ subset_algSpan.trans (SetLike.coe_mono le_sup_left))
+    (fun _ _ ↦ by
+      rw [← algSpan_def]; exact subset_algSpan.trans (SetLike.coe_mono le_sup_left))
 
 instance : Inhabited (subalgebraOver K S) := ⟨⊥⟩
 
@@ -461,10 +465,10 @@ variable {K S}
   rw [algSpan_union_sup, algSpan_eq_self, algSpan_eq_self]
 
 @[simp, grind =] theorem subalgebraOver.coe_inf (X Y : subalgebraOver K S) :
-    (X ⊓ Y).1 = X.1 ⊓ Y.1 := rfl
+    (X ⊓ Y).1 = X.1 ⊓ Y.1 := by rfl
 
-@[simp] theorem subalgebraOver.coe_bot : (⊥ : subalgebraOver K S).1 = algSpan K S := rfl
-@[simp] theorem subalgebraOver.coe_top : (⊤ : subalgebraOver K S).1 = ⊤ := rfl
+@[simp] theorem subalgebraOver.coe_bot : (⊥ : subalgebraOver K S).1 = algSpan K S := by rfl
+@[simp] theorem subalgebraOver.coe_top : (⊤ : subalgebraOver K S).1 = ⊤ := by rfl
 
 end SubalgebraOverAPI
 
@@ -500,10 +504,12 @@ instance : CompleteLattice (leftIdealOver K S) :=
     ⟨NonAssocAlgebra.isLeftIdealSubmodule_top K, Set.subset_univ S⟩
     (fun _ hT ↦ ⟨isLeftIdealSubmodule_sInf fun _ hI ↦ (hT _ hI).1,
       fun _ hx ↦ Submodule.mem_sInf.mpr fun _ hI ↦ (hT _ hI).2 hx⟩)
-    (fun _ hT ↦ ⟨isLeftIdealSubmodule_sup (isLeftIdealSubmodule_lidSpan S)
-      (by rw [sSup_eq_iSup]; exact isLeftIdealSubmodule_iSup fun _ ↦
-        isLeftIdealSubmodule_iSup fun hI ↦ (hT _ hI).1),
-      subset_lidSpan.trans (SetLike.coe_mono le_sup_left)⟩)
+    (fun _ hT ↦ ⟨by
+      rw [← lidSpan_def]
+      exact isLeftIdealSubmodule_sup (isLeftIdealSubmodule_lidSpan S)
+        (by rw [sSup_eq_iSup]; exact isLeftIdealSubmodule_iSup fun _ ↦
+          isLeftIdealSubmodule_iSup fun hI ↦ (hT _ hI).1),
+      by rw [← lidSpan_def]; exact subset_lidSpan.trans (SetLike.coe_mono le_sup_left)⟩)
 
 instance : CompleteLattice (rightIdealOver K S) :=
   closedSubtypeCompleteLattice
@@ -514,10 +520,12 @@ instance : CompleteLattice (rightIdealOver K S) :=
     ⟨NonAssocAlgebra.isRightIdealSubmodule_top K, Set.subset_univ S⟩
     (fun _ hT ↦ ⟨isRightIdealSubmodule_sInf fun _ hI ↦ (hT _ hI).1,
       fun _ hx ↦ Submodule.mem_sInf.mpr fun _ hI ↦ (hT _ hI).2 hx⟩)
-    (fun _ hT ↦ ⟨isRightIdealSubmodule_sup (isRightIdealSubmodule_ridSpan S)
-      (by rw [sSup_eq_iSup]; exact isRightIdealSubmodule_iSup fun _ ↦
-        isRightIdealSubmodule_iSup fun hI ↦ (hT _ hI).1),
-      subset_ridSpan.trans (SetLike.coe_mono le_sup_left)⟩)
+    (fun _ hT ↦ ⟨by
+      rw [← ridSpan_def]
+      exact isRightIdealSubmodule_sup (isRightIdealSubmodule_ridSpan S)
+        (by rw [sSup_eq_iSup]; exact isRightIdealSubmodule_iSup fun _ ↦
+          isRightIdealSubmodule_iSup fun hI ↦ (hT _ hI).1),
+      by rw [← ridSpan_def]; exact subset_ridSpan.trans (SetLike.coe_mono le_sup_left)⟩)
 
 instance : CompleteLattice (twoSidedIdealOver K S) :=
   closedSubtypeCompleteLattice
@@ -531,10 +539,12 @@ instance : CompleteLattice (twoSidedIdealOver K S) :=
     ⟨NonAssocAlgebra.isTwoSidedIdealSubmodule_top K, Set.subset_univ S⟩
     (fun _ hT ↦ ⟨isTwoSidedIdealSubmodule_sInf fun _ hI ↦ (hT _ hI).1,
       fun _ hx ↦ Submodule.mem_sInf.mpr fun _ hI ↦ (hT _ hI).2 hx⟩)
-    (fun _ hT ↦ ⟨isTwoSidedIdealSubmodule_sup (isTwoSidedIdealSubmodule_tidSpan S)
-      (by rw [sSup_eq_iSup]; exact isTwoSidedIdealSubmodule_iSup fun _ ↦
-        isTwoSidedIdealSubmodule_iSup fun hI ↦ (hT _ hI).1),
-      subset_tidSpan.trans (SetLike.coe_mono le_sup_left)⟩)
+    (fun _ hT ↦ ⟨by
+      rw [← tidSpan_def]
+      exact isTwoSidedIdealSubmodule_sup (isTwoSidedIdealSubmodule_tidSpan S)
+        (by rw [sSup_eq_iSup]; exact isTwoSidedIdealSubmodule_iSup fun _ ↦
+          isTwoSidedIdealSubmodule_iSup fun hI ↦ (hT _ hI).1),
+      by rw [← tidSpan_def]; exact subset_tidSpan.trans (SetLike.coe_mono le_sup_left)⟩)
 
 instance : Inhabited (leftIdealOver K S) := ⟨⊥⟩
 instance : Inhabited (rightIdealOver K S) := ⟨⊥⟩
@@ -565,19 +575,19 @@ variable {K S}
   rw [tidSpan_union_sup, tidSpan_eq_self X.2.1, tidSpan_eq_self Y.2.1]
 
 @[simp, grind =] theorem leftIdealOver.coe_inf (X Y : leftIdealOver K S) :
-    (X ⊓ Y).1 = X.1 ⊓ Y.1 := rfl
+    (X ⊓ Y).1 = X.1 ⊓ Y.1 := by rfl
 @[simp, grind =] theorem rightIdealOver.coe_inf (X Y : rightIdealOver K S) :
-    (X ⊓ Y).1 = X.1 ⊓ Y.1 := rfl
+    (X ⊓ Y).1 = X.1 ⊓ Y.1 := by rfl
 @[simp, grind =] theorem twoSidedIdealOver.coe_inf (X Y : twoSidedIdealOver K S) :
-    (X ⊓ Y).1 = X.1 ⊓ Y.1 := rfl
+    (X ⊓ Y).1 = X.1 ⊓ Y.1 := by rfl
 
-@[simp] theorem leftIdealOver.coe_bot : (⊥ : leftIdealOver K S).1 = lidSpan K S := rfl
-@[simp] theorem rightIdealOver.coe_bot : (⊥ : rightIdealOver K S).1 = ridSpan K S := rfl
-@[simp] theorem twoSidedIdealOver.coe_bot : (⊥ : twoSidedIdealOver K S).1 = tidSpan K S := rfl
+@[simp] theorem leftIdealOver.coe_bot : (⊥ : leftIdealOver K S).1 = lidSpan K S := by rfl
+@[simp] theorem rightIdealOver.coe_bot : (⊥ : rightIdealOver K S).1 = ridSpan K S := by rfl
+@[simp] theorem twoSidedIdealOver.coe_bot : (⊥ : twoSidedIdealOver K S).1 = tidSpan K S := by rfl
 
-@[simp] theorem leftIdealOver.coe_top : (⊤ : leftIdealOver K S).1 = ⊤ := rfl
-@[simp] theorem rightIdealOver.coe_top : (⊤ : rightIdealOver K S).1 = ⊤ := rfl
-@[simp] theorem twoSidedIdealOver.coe_top : (⊤ : twoSidedIdealOver K S).1 = ⊤ := rfl
+@[simp] theorem leftIdealOver.coe_top : (⊤ : leftIdealOver K S).1 = ⊤ := by rfl
+@[simp] theorem rightIdealOver.coe_top : (⊤ : rightIdealOver K S).1 = ⊤ := by rfl
+@[simp] theorem twoSidedIdealOver.coe_top : (⊤ : twoSidedIdealOver K S).1 = ⊤ := by rfl
 
 end IdealOverAPIs
 
@@ -603,22 +613,22 @@ def IsPowerAssociativeAlg (K A : Type*) [CommSemiring K] [NonUnitalNonAssocSemir
   ∀ a : A, IsAssociativeAlg (algSpan K ({a} : Set A))
 
 theorem isCommutativeAlg_def (A : Type*) [Mul A] :
-    IsCommutativeAlg A = (∀ a b : A, a * b = b * a) := rfl
+    IsCommutativeAlg A = (∀ a b : A, a * b = b * a) := by rfl
 theorem isAssociativeAlg_def (A : Type*) [Mul A] :
-    IsAssociativeAlg A = (∀ a b c : A, (a * b) * c = a * (b * c)) := rfl
+    IsAssociativeAlg A = (∀ a b c : A, (a * b) * c = a * (b * c)) := by rfl
 theorem isFlexibleAlg_def (A : Type*) [Mul A] :
-    IsFlexibleAlg A = (∀ a b : A, (a * b) * a = a * (b * a)) := rfl
+    IsFlexibleAlg A = (∀ a b : A, (a * b) * a = a * (b * a)) := by rfl
 theorem isPowerAssociativeAlg_def (K A : Type*) [CommSemiring K] [NonUnitalNonAssocSemiring A]
     [Module K A] [IsScalarTower K A A] [SMulCommClass K A A] :
-    IsPowerAssociativeAlg K A = ∀ a : A, IsAssociativeAlg (algSpan K ({a} : Set A)) := rfl
+    IsPowerAssociativeAlg K A = ∀ a : A, IsAssociativeAlg (algSpan K ({a} : Set A)) := by rfl
 
-@[simp, grind =] theorem isCommutativeAlg_iff (A : Type*) [Mul A] :
+@[grind =] theorem isCommutativeAlg_iff (A : Type*) [Mul A] :
     IsCommutativeAlg A ↔ ∀ a b : A, a * b = b * a := Iff.rfl
-@[simp, grind =] theorem isAssociativeAlg_iff (A : Type*) [Mul A] :
+@[grind =] theorem isAssociativeAlg_iff (A : Type*) [Mul A] :
     IsAssociativeAlg A ↔ ∀ a b c : A, (a * b) * c = a * (b * c) := Iff.rfl
-@[simp, grind =] theorem isFlexibleAlg_iff (A : Type*) [Mul A] :
+@[grind =] theorem isFlexibleAlg_iff (A : Type*) [Mul A] :
     IsFlexibleAlg A ↔ ∀ a b : A, (a * b) * a = a * (b * a) := Iff.rfl
-@[simp, grind =] theorem isPowerAssociativeAlg_iff (K A : Type*) [CommSemiring K]
+@[grind =] theorem isPowerAssociativeAlg_iff (K A : Type*) [CommSemiring K]
     [NonUnitalNonAssocSemiring A] [Module K A] [IsScalarTower K A A] [SMulCommClass K A A] :
     IsPowerAssociativeAlg K A ↔ ∀ a : A, IsAssociativeAlg (algSpan K ({a} : Set A)) := Iff.rfl
 
@@ -727,7 +737,7 @@ noncomputable def cesrb [CommSemiring K] [NonUnitalNonAssocSemiring A] [Module K
 
 theorem cesrb_def [CommSemiring K] [NonUnitalNonAssocSemiring A] [Module K A]
     (b : Module.Basis ι K A) (i : ι) :
-    cesrb b i = (EvolutionAlgebra.support b (b i * b i)).card := rfl
+    cesrb b i = (EvolutionAlgebra.support b (b i * b i)).card := by rfl
 
 theorem support_mul_self_eq_structureMatrix_ne_zero [CommRing K] [NonUnitalNonAssocRing A]
     [Module K A] (b : Module.Basis ι K A) (i : ι) :
@@ -754,9 +764,9 @@ def IsFiniteColumnMatrix [Zero K] (ω : Matrix ι ι K) : Prop :=
   ∀ j : ι, {i : ι | ω i j ≠ 0}.Finite
 
 theorem isFiniteColumnMatrix_def [Zero K] (ω : Matrix ι ι K) :
-    IsFiniteColumnMatrix ω = ∀ j : ι, {i : ι | ω i j ≠ 0}.Finite := rfl
+    IsFiniteColumnMatrix ω = ∀ j : ι, {i : ι | ω i j ≠ 0}.Finite := by rfl
 
-@[simp, grind =] theorem isFiniteColumnMatrix_iff [Zero K] (ω : Matrix ι ι K) :
+@[grind =] theorem isFiniteColumnMatrix_iff [Zero K] (ω : Matrix ι ι K) :
     IsFiniteColumnMatrix ω ↔ ∀ j : ι, {i : ι | ω i j ≠ 0}.Finite := Iff.rfl
 
 /-- The `K`-vector space `CFM_ι(K)` of `ι × ι` column-finite matrices over `K`. -/

@@ -22,7 +22,7 @@ import Mathlib.Tactic.FinCases
 /-!
 # Induced Tadpoles Incident with a Unique Signed Simplicial Edge
 
-Formalizes Lemma `s2` (Section 4.2 of Huang and Ye, `arXiv:2512.14886v1`):
+Formalizes Lemma `s2` (Section 4.2 of Huang and Ye, `arXiv:2512.14886v3`):
 - an 8-vertex connected chordal separable signed bigraph (`edgesS2Ex`, `posS2Ex`, `s2Ex`,
   `s2_counterexample`) whose signed simplicial edges `s(0, 1)` and `s(4, 3)` share edge `1 — 3`
   while no induced tadpole has its end incident with `s(0, 1)`, showing that the two-simplicial-edge
@@ -174,7 +174,7 @@ private lemma s2Ex_simplicial_only (u v : Fin 8) (h : s2Ex.IsSignedSimplicialAdj
   obtain ⟨p, _, hbp, hpa, hap, hpb, hn⟩ := hbad u v h.adj hne'
   exact Bool.false_ne_true (hn.symm.trans (h.2 ⟨hbp, hpa⟩ ⟨hap, hpb⟩))
 
-/-- Counterexample to the unguarded statement of Lemma `s2` (`arXiv:2512.14886v1`, lines 1696–1700):
+/-- Counterexample to the unguarded statement of Lemma `s2` (`arXiv:2512.14886v3`, lines 1696–1700):
 `s2Ex` is a connected chordal separable signed bigraph in which no two signed simplicial edges
 induce a `2K₂` and `s(0, 1)` is a signed simplicial edge, yet no induced tadpole in `s2Ex` has its
 end incident with `s(0, 1)`. -/
@@ -618,7 +618,7 @@ private lemma exists_tadpole_at_separator_of_separable_aux {V : Type u} [Finite 
       hv'_nonneg hu'_nonneg hv'_nb hu'_nb (hS_split.trans (Set.union_comm _ _))
       (fun x hx y hy ↦ (hS_bic hy hx).symm) hT_star heq_v
 
-/-- Separable-side tadpole extraction across a minimal separator (`arXiv:2512.14886v1`, lines
+/-- Separable-side tadpole extraction across a minimal separator (`arXiv:2512.14886v3`, lines
 1749–1777): if `S` minimally separates `H₁` and `H₂` in a finite `{C_{2k} (k ≥ 3), D}`-free signed
 bigraph `G` with `3 ≤ H₁.ncard`, proper induced subgraphs of `G` are chordal, `G.induce (H₂ ∪ S)`
 is separable, and `H₂` has no signed simplicial edge of `G`, then given the inductive Lemma `s2`
@@ -663,7 +663,7 @@ end SeparableSeparator
 
 section RepairedLemmaS2
 
-/-- **Repaired Lemma `s2`** (`arXiv:2512.14886v1`, lines 1696–1780): if `G` is a finite connected
+/-- **Repaired Lemma `s2`** (`arXiv:2512.14886v3`, lines 1696–1780): if `G` is a finite connected
 chordal separable signed bigraph and `e` is the unique signed simplicial edge of `G`, then `G`
 contains an induced tadpole whose end is incident with `e`. -/
 theorem exists_tadpole_end_adj_of_unique_signedSimplicialEdge {V : Type*} [Finite V]

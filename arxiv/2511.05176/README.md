@@ -1,5 +1,7 @@
 # Deterministic List Decoding of Reed--Solomon Codes (`arXiv:2511.05176v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Soham Chatterjee, Prahladh Harsha, and Mrinal Kumar, *Deterministic list decoding of Reed-Solomon codes*, covering the full deterministic Sudan and Guruswami--Sudan Reed--Solomon list-decoding algorithms, local bivariate `Split` procedure, Hensel lifting and resultant guarantees, explicit polynomial field-operation and finite-field bit-complexity bounds, and counterexample witnesses for literal discrepancies in the preprint.
 
 ## Source & Attribution

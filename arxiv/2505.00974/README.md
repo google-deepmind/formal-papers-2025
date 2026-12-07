@@ -1,5 +1,7 @@
 # On the Worst-Case Complexity of Gibbs Decoding for Reed–Muller Codes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Xuzhe Xia, Nicholas Kwan, and Lele Wang, *"On the Worst-Case Complexity of Gibbs Decoding for Reed--Muller Codes"* (`arXiv:2505.00974v1`).
 
 ## Source & Attribution

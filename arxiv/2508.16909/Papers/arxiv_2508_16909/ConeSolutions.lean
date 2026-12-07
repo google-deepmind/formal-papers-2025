@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-! # Cylindrical Axisymmetric Radon Measure Solutions for Slender Cones
 Cylindrical velocity projections, zero-swirl 3D Cartesian reconstruction, and regular-singular Radon
 measure solutions for steady Euler (`\label{th3.2}`, §4.3) and HSD (`\label{th3.3}`, §4.4) cone
-flows under standard Lean axioms (`arXiv:2508.16909v1`; equation lemmas `coneM_def`,
+flows under standard Lean axioms (`arXiv:2508.16909v2`; equation lemmas `coneM_def`,
 `coneWallPressure_def`, `coneBoundaryU_def`, `coneBoundaryV_def`, `coneHSDIntegral_def`,
 `coneHSDWallPressure_def`, `coneHSDBoundaryU_def`; errata in `ConeErrata`). -/
 @[expose] public section

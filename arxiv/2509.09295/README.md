@@ -1,9 +1,11 @@
 # A $\sqrt{2}$-accelerated FISTA for composite strongly convex problems (`arXiv:2509.09295`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Mathematical discrepancies identified while formalizing Kansei Ushiyama,
-*A $\sqrt{2}$-accelerated FISTA for composite strongly convex problems* (`arXiv:2509.09295v2`,
+*A $\sqrt{2}$-accelerated FISTA for composite strongly convex problems* (`arXiv:2509.09295v3`,
 `2026-08-06` revision), together with formal counterexamples and adjusted formulations in
 `namespace Papers.arxiv_2509_09295`.
 
@@ -74,7 +76,7 @@ Mathematical discrepancies identified while formalizing Kansei Ushiyama,
 - **Title**: *A $\sqrt{2}$-accelerated FISTA for composite strongly convex problems*
 - **Author(s)**: Kansei Ushiyama
 - **Copyright**: Copyright © 2026 Kansei Ushiyama (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.09295 (`arXiv:2509.09295v2`, revision dated `2026-08-06`); arXiv math.OC (2026)
+- **Source**: https://arxiv.org/abs/2509.09295 (`arXiv:2509.09295v3`, revision dated `2026-08-06`); arXiv math.OC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -82,7 +84,7 @@ Mathematical discrepancies identified while formalizing Kansei Ushiyama,
 ## Overview
 
 This directory contains a complete, `sorry`-free Lean 4 formalization of Kansei Ushiyama,
-*A $\sqrt{2}$-accelerated FISTA for composite strongly convex problems* (`arXiv:2509.09295v2`,
+*A $\sqrt{2}$-accelerated FISTA for composite strongly convex problems* (`arXiv:2509.09295v3`,
 `2026-08-06` revision), proved entirely under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juraj Bodik, Yaxuan Huang, Bin Yu,
    "Cross-World Assumption and Refining Prediction Intervals for Individual Treatment Effects",
-   arXiv:2507.12581 (v1), https://arxiv.org/abs/2507.12581. Original paper copyright (c) 2026
+   arXiv:2507.12581 (v2), https://arxiv.org/abs/2507.12581. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,19 +19,19 @@ import Mathlib.Probability.Kernel.Composition.MeasureCompProd
 # Counterexamples to Unpatched $\rho = 1$ Formulations
 
 Explicit probability-space counterexamples for the unpatched source statements of
-Theorem~\ref{rho_1_theorem} (`sections/Appendix_B_theory.tex:50-67`,
-`sections/Theorem_rho_plus_one.tex:24`) in Bodik, Huang, and Yu (`arXiv:2507.12581v1`):
-* `Papers.«arxiv-2507.12581».rho_1_theorem_swapped_index_counterexample`: exhibits the swapped
+Theorem 5 (`rho_1_theorem`, `sections/Appendix_B_theory.tex:50-67`,
+`sections/Theorem_rho_plus_one.tex:24`) in Bodik, Huang, and Yu (`arXiv:2507.12581v2`):
+* `Papers.arxiv_2507_12581.rho_1_theorem_swapped_index_counterexample`: exhibits the swapped
   `(e_1, u_1)` / `(e_0, l_0)` small-bias inequality failing even on a single stratum `X = Unit`
   with $Z \sim \mathrm{Uniform}[-1, 1]$, $Y(0) = Z$, $Y(1) = \tfrac{1}{2} Z$.
-* `Papers.«arxiv-2507.12581».rho_1_theorem_crossing_sdRatio_counterexample`: exhibits a two-point
+* `Papers.arxiv_2507_12581.rho_1_theorem_crossing_sdRatio_counterexample`: exhibits a two-point
   covariate space `X : Bool` where $b_x$ crosses `1` (`1 / 2` on `false`, `2` on `true`) and all
   repaired small-bias equalities hold alongside $9 / 10$ marginal arm coverage, yet marginal
   $CW(1)$ coverage drops to $4 / 5 < 9 / 10$.
 
 ## Source correspondence
 
-* `\label{rho_1_theorem}` (`sections/Appendix_B_theory.tex:50-67`,
+* Theorem 5 / `rho_1_theorem` (`sections/Appendix_B_theory.tex:50-67`,
   `sections/Theorem_rho_plus_one.tex:24`): `rho_1_theorem_swapped_index_counterexample`,
   `rho_1_theorem_crossing_sdRatio_counterexample`.
 -/
@@ -45,7 +45,7 @@ open scoped ENNReal MeasureTheory ProbabilityTheory
 
 namespace Papers.arxiv_2507_12581
 
-/-! ### 1. Uniform $[-1, 1]$ and Counterexamples for `\label{rho_1_theorem}` -/
+/-! ### 1. Uniform $[-1, 1]$ and Counterexamples for Theorem 5 (`rho_1_theorem`) -/
 
 section RhoOneCounterexamples
 
@@ -170,7 +170,7 @@ private lemma condDistrib_unit_eq_map {Ω β : Type*} [MeasurableSpace Ω] [Meas
   by_contra hne
   exact hpos (measure_mono_null (fun x hx ↦ by rcases hx with rfl; exact hne) (ae_iff.mp hae))
 
-/-- **Counterexample 1 to `\label{rho_1_theorem}` (`sections/Appendix_B_theory.tex:63`, swapped
+/-- **Counterexample 1 to Theorem 5 (`rho_1_theorem`, `sections/Appendix_B_theory.tex:63`, swapped
 indices)**: there exists a probability space (`Z ~ Uniform[-1, 1]`, constant covariate `X = Unit`)
 with $Y(0) = Z$, $Y(1) = \tfrac{1}{2} Z$ ($\rho = 1$, $b = \tfrac{1}{2} < 1$, $\mu_0 = \mu_1 = 0$)
 and $\hat\mu_0 = 21/10$, $l_0 = 29/10$, $\hat\mu_1 = -1/10$, $u_1 = 1/2$, $\tilde\rho = 1$
@@ -214,7 +214,7 @@ theorem rho_1_theorem_swapped_index_counterexample :
       ext z; simp only [Set.mem_ofPred_eq, Set.mem_Ici]; constructor <;> intro h <;> linarith
     rw [hset, unifNegOneOne_real_Ici (by norm_num) (by norm_num)]; norm_num
 
-/-- **Counterexample 2 to `\label{rho_1_theorem}` (`sections/Appendix_B_theory.tex:50-67`,
+/-- **Counterexample 2 to Theorem 5 (`rho_1_theorem`, `sections/Appendix_B_theory.tex:50-67`,
 crossing $b_x$ regimes)**: on two-point covariate `X : Bool` (`fairBoolMeasure`) and independent
 $Z \sim \mathrm{Uniform}[-1, 1]$, with $Y(0) = Z$, $Y(1) = \tfrac{1}{2} Z$ on `false` ($b = 1/2$)
 and $Y(1) = 2 Z$ on `true` ($b = 2$), both arms have marginal coverage $9 / 10$, non-negative

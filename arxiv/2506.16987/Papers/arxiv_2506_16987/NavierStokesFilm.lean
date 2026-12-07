@@ -31,7 +31,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Dimensional Scaling and 2D Free-Boundary Navier–Stokes Falling-Film Equations
 
 This module formalizes Section 2 (`sec:the_thin_film_problem`) and Section 2.1
-(`sub:navier_stokes`, equations `(2.1)`–`(2.10)`) of Oscar Holroyd, Radu Cimpeanu, and
+(`sub:navier_stokes`, equations `(2.1)`–`(2.11)`) of Oscar Holroyd, Radu Cimpeanu, and
 Susana N. Gomes, *Non-linear estimators for the observation and stabilisation of falling liquid
 films* (`arXiv:2506.16987v1`), in Lean with standard Lean axioms.
 
@@ -49,7 +49,7 @@ films* (`arXiv:2506.16987v1`), in Lean with standard Lean axioms.
 
 - `sec:the_thin_film_problem` (lines 125–135): `DimensionalFilmParams`, `ThinFilmParams`,
   `DimensionalFilmParams.toThinFilmParams`.
-- `sub:navier_stokes` (equations `(2.3)`–`(2.10)`): `SatisfiesNavierStokes2D`,
+- `sub:navier_stokes` (equations `(2.3)`–`(2.11)`): `SatisfiesNavierStokes2D`,
   `tangential_stress_projection_iff`, `normal_stress_projection_iff`,
   `nusselt_satisfiesNavierStokes2D`, `mass_conservation_of_continuity_base_kinematic`.
 
@@ -344,8 +344,9 @@ def SatisfiesNavierStokes2D (P : ThinFilmParams) (u v p : ℝ → ℝ → ℝ �
 
 theorem SatisfiesNavierStokes2D_def (P : ThinFilmParams) (u v p : ℝ → ℝ → ℝ → ℝ)
     (h f : ℝ → ℝ → ℝ) :
-    SatisfiesNavierStokes2D P u v p h f ↔ satisfiesNavierStokes2DSigned (-1) P u v p h f :=
-  Iff.rfl
+    SatisfiesNavierStokes2D P u v p h f ↔ satisfiesNavierStokes2DSigned (-1) P u v p h f := by
+  change satisfiesNavierStokes2DSigned (-1) P u v p h f ↔ _
+  exact Iff.rfl
 
 /-- Printed 2D incompressible free-boundary Navier–Stokes equations from `article-arxiv.tex:143`
 using `+2 cot θ` in the normal momentum equation. -/
@@ -355,8 +356,9 @@ def SatisfiesPrintedNavierStokes2D (P : ThinFilmParams) (u v p : ℝ → ℝ →
 
 theorem SatisfiesPrintedNavierStokes2D_def (P : ThinFilmParams) (u v p : ℝ → ℝ → ℝ → ℝ)
     (h f : ℝ → ℝ → ℝ) :
-    SatisfiesPrintedNavierStokes2D P u v p h f ↔ satisfiesNavierStokes2DSigned 1 P u v p h f :=
-  Iff.rfl
+    SatisfiesPrintedNavierStokes2D P u v p h f ↔ satisfiesNavierStokes2DSigned 1 P u v p h f := by
+  change satisfiesNavierStokes2DSigned 1 P u v p h f ↔ _
+  exact Iff.rfl
 
 /-- Tangential Cauchy stress projection equivalence: for the Newtonian stress tensor
 `σ = [[-p + 2 u_x, u_y + v_x], [u_y + v_x, -p + 2 v_y]]`, unit tangent

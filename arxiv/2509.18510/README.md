@@ -1,5 +1,7 @@
 # Curvature of Basis Exchange Walks (`arXiv:2509.18510`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Isabel Detherage, *"Curvature of basis exchange walks"* (`arXiv:2509.18510`), proving lower and upper bounds on the Ollivier–Ricci curvature of the uniform basis exchange (down-up) walk on finite matroids, along with positively curved and negatively curved examples.
 
 ## Formalization Notes
@@ -22,7 +24,7 @@ Formalization of Isabel Detherage, *"Curvature of basis exchange walks"* (`arXiv
 - **Title**: *Curvature of basis exchange walks*
 - **Author(s)**: Isabel Detherage
 - **Copyright**: Copyright © 2026 Isabel Detherage (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.18510 (`arXiv:2509.18510`); arXiv math.PR (2026)
+- **Source**: https://arxiv.org/abs/2509.18510 (`arXiv:2509.18510v2`); arXiv math.PR (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

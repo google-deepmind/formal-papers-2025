@@ -1,5 +1,7 @@
 # Formalization of arXiv:2504.10088 — *Code Size Constraints in $b$-Symbol Read Channels: A Bound Analysis*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Gyanendra K. Verma, Nupur Patanker, and Abhay Kumar Singh, *Code Size Constraints in $b$-symbol Read Channels: A Bound Analysis*, IEEE Transactions on Information Theory (2025), [arXiv:2504.10088](https://arxiv.org/abs/2504.10088)
 - **Source**: `Nupur_trial.tex`
 - **Root umbrella**: `Papers/arxiv-2504.10088.lean` (`Papers.arxiv_2504_10088`)
@@ -109,7 +111,7 @@ all remaining original hypotheses, and (4) sharp amended theorem(s).
 - **Title**: *Code size constraints in b-symbol read channels: A bound analysis*
 - **Author(s)**: Gyanendra K. Verma, Nupur Patanker, Abhay Kumar Singh
 - **Copyright**: Copyright © 2025 Gyanendra K. Verma, Nupur Patanker, Abhay Kumar Singh (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.10088 (`arXiv:2504.10088`)
+- **Source**: https://arxiv.org/abs/2504.10088 (`arXiv:2504.10088v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

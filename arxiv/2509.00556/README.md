@@ -1,5 +1,7 @@
 # Affine Equivalence of Subsets of $\mathbb{F}_2^n$ via Venn Diagrams and Applications to Sidon Sets
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Kariane Calta, Sarah Covey, Timothy E. Goldberg, Lauren L. Rose, and Daniel Rose-Levine**, *"Affine Equivalence of Subsets of $\mathbb{F}_2^n$ via Venn Diagrams and Applications to Sidon Sets"*, `arXiv:2509.00556v1` (`arXiv:2509.00556`, submitted 2025-08-30).
 
 All definitions, intermediate lemmas, propositions, theorems, corollaries, concrete examples, Venn cardinality figures, and enumeration tables across Sections 1–7 of `arXiv:2509.00556v1` are formalized inside `namespace Papers.arxiv_2509_00556` and verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external `megatheorem` axioms and no unproved conjecture hypotheses.

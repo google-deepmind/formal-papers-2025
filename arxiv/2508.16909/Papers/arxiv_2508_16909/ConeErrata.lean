@@ -16,7 +16,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
 /-! # Axisymmetric Slender-Cone Source Discrepancy Witnesses
 Concrete real-carrier witnesses and sharp comparisons for the five compiled axisymmetric-cone
-discrepancies in `arXiv:2508.16909v1` (`Main-v6.tex`, §§4.1, 4.3, 4.4) under standard Lean axioms,
+discrepancies in `arXiv:2508.16909v2` (`Main-v6.tex`, §§4.1, 4.3, 4.4) under standard Lean axioms,
 satisfying all standing physical and geometric assumptions (`1 < γ`, `0 < K`, `0 < τ`, `0 < ρ_inf`,
 `0 < u_inf`, `ContDiffOn ℝ 2 f (Ici 0)`, `f 0 = 0`, `∀ x ≥ 0, 0 < bSlope f x`):
 1. `not_strict_pos_cone_hsd_at_zero` (`Main-v6.tex:1474`, `\label{existence condition Problem B'}`).

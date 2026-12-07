@@ -1,5 +1,7 @@
 # Quantum Binary Field Multiplication with Subquadratic Toffoli Gate Count and Low Space-Time Cost
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Vivien Vandaele, *"Quantum binary field multiplication with subquadratic Toffoli gate count and low space-time cost"* (`arXiv:2501.16136v1`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

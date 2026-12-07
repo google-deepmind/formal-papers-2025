@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yun Yang, "Geometric flows and
-   space-periodic solitons on the light-cone", arXiv:2502.06035,
+   space-periodic solitons on the light-cone", arXiv:2502.06035v1,
    https://arxiv.org/abs/2502.06035, DOI: https://doi.org/10.1016/j.jde.2026.114666. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -70,17 +70,15 @@ classifications (`TauCeti.Manifold.IsSpacelikeVec`, `TauCeti.Manifold.IsTimelike
 
 ## Source correspondence
 
-* `cfc250204.tex` (`arXiv:2502.06035`): Section 1 equations
-  `\eqref{lightflow}`, `\eqref{curve-evo-light}`, `\eqref{soflow}`, `\eqref{solitoneq}`,
-  `\eqref{secod-ode}`, Section 2 (`\label{sec-back}`, `\eqref{inn-p}`, `\eqref{cross-p}`,
-  `\eqref{f-eq}`, `\eqref{f-eq-light}`, `\eqref{FS-eq-light}`, `\eqref{rem-k_g}`, `\eqref{RM}`),
-  Section 3 (`\label{sec-ev}`, `\eqref{light-gt}`, `\eqref{light-kt}`, `\eqref{klight-evo}`),
-  and Section 4 (`\label{sec-soliton}`, `\eqref{ang}`).
+* `cfc250204.tex` (`arXiv:2502.06035v1`): Section 1 equations (1.1)–(1.5), Section 2 (inner
+  product (2.1), cross product (2.2), Minkowski Frenet equations (2.3)–(2.4), light-cone Frenet
+  equations (2.5), polar curvature (2.6), and rotation matrices (2.7)), Section 3 (evolution
+  equations (3.1)–(3.3)), and Section 4 (progression angle (4.1)).
 
 ## Formalization Notes
 
-* In Section 2 (line 474), hyperbolic space is written with ambient dimension `\E^{n-1}_1` instead
-  of `\E^n_1`; `hyperbolicSpace` uses the ambient `n`-dimensional Minkowski space `Fin n → ℝ`
+* In Section 2 (`cfc250204.tex:474`), hyperbolic space is written with ambient dimension `𝔼₁^{n-1}`
+  instead of `𝔼₁ⁿ`; `hyperbolicSpace` uses the ambient `n`-dimensional Minkowski space `Fin n → ℝ`
   matching `deSitterSpace` and `lightCone`.
 -/
 
@@ -172,7 +170,7 @@ def IsLightlikeMinkowski {n : ℕ} (v : Fin n → ℝ) : Prop :=
 theorem isLightlikeMinkowski_def {n : ℕ} (v : Fin n → ℝ) :
     IsLightlikeMinkowski v = (IsNullVec (lorentzBilin n) v ∧ v ≠ 0) := by rfl
 
-@[simp, grind =] theorem isLightlikeMinkowski_iff {n : ℕ} {v : Fin n → ℝ} :
+@[grind =] theorem isLightlikeMinkowski_iff {n : ℕ} {v : Fin n → ℝ} :
     IsLightlikeMinkowski v ↔ lorentzInner v v = 0 ∧ v ≠ 0 := by
   rw [isLightlikeMinkowski_def, isNullVec_iff, lorentzBilin_apply]
 
@@ -225,7 +223,7 @@ def lightCone (n : ℕ) : Set (Fin n → ℝ) :=
 
 theorem lightCone_def (n : ℕ) : lightCone n = {x | x ≠ 0 ∧ lorentzInner x x = 0} := by rfl
 
-@[simp, grind =] theorem mem_lightCone_iff {n : ℕ} {x : Fin n → ℝ} :
+@[grind =] theorem mem_lightCone_iff {n : ℕ} {x : Fin n → ℝ} :
     x ∈ lightCone n ↔ x ≠ 0 ∧ lorentzInner x x = 0 := Iff.rfl
 
 /-- Three-dimensional Lorentzian sign vector `![-1, 1, 1]` on `Fin 3 → ℝ`. -/
@@ -288,7 +286,7 @@ def rightLightCone : Set (Fin 3 → ℝ) :=
 
 theorem rightLightCone_def : rightLightCone = {x | 0 < x 0 ∧ lorentzInner3 x x = 0} := by rfl
 
-@[simp, grind =] theorem mem_rightLightCone_iff {x : Fin 3 → ℝ} :
+@[grind =] theorem mem_rightLightCone_iff {x : Fin 3 → ℝ} :
     x ∈ rightLightCone ↔ 0 < x 0 ∧ lorentzInner3 x x = 0 := Iff.rfl
 
 /-! ### 2. Frenet frames in `𝔼₁³` and spherical coordinates on `LC*` -/
@@ -634,7 +632,7 @@ theorem preservesMetricAndCurvature_def (I J : Set ℝ) (g kg : ℝ → ℝ → 
       ((∀ p ∈ I, ∀ t ∈ J, deriv (fun τ ↦ g p τ) t = 0) ∧
         (∀ p ∈ I, ∀ t ∈ J, deriv (fun τ ↦ kg p τ) t = 0)) := by rfl
 
-@[simp, grind =] theorem preservesMetricAndCurvature_iff {I J : Set ℝ} {g kg : ℝ → ℝ → ℝ} :
+@[grind =] theorem preservesMetricAndCurvature_iff {I J : Set ℝ} {g kg : ℝ → ℝ → ℝ} :
     PreservesMetricAndCurvature I J g kg ↔
       (∀ p ∈ I, ∀ t ∈ J, deriv (fun τ ↦ g p τ) t = 0) ∧
         (∀ p ∈ I, ∀ t ∈ J, deriv (fun τ ↦ kg p τ) t = 0) := Iff.rfl
@@ -718,7 +716,7 @@ theorem satisfiesSolitonCurvatureODE_def (kg : ℝ → ℝ) (lam μ : ℝ) :
         (∀ s, deriv (deriv kg) s - (3 / 2 : ℝ) * kg s ^ 2 + lam / 2 = 0) ∧
         (∀ s, deriv kg s ^ 2 - kg s ^ 3 + lam * kg s + μ = 0)) := by rfl
 
-@[simp, grind =] theorem satisfiesSolitonCurvatureODE_iff {kg : ℝ → ℝ} {lam μ : ℝ} :
+@[grind =] theorem satisfiesSolitonCurvatureODE_iff {kg : ℝ → ℝ} {lam μ : ℝ} :
     SatisfiesSolitonCurvatureODE kg lam μ ↔
       ContDiff ℝ 2 kg ∧
         (∀ s, deriv (deriv kg) s - (3 / 2 : ℝ) * kg s ^ 2 + lam / 2 = 0) ∧
@@ -830,7 +828,7 @@ theorem satisfiesSolitonPsiODE_def (f ψ : ℝ → ℝ) :
       (ContDiff ℝ 2 ψ ∧ (∀ s, 0 < ψ s) ∧
         ∀ s, deriv (deriv ψ) s - (deriv ψ s ^ 2 + 1) / (2 * ψ s) - f s * ψ s = 0) := by rfl
 
-@[simp, grind =] theorem satisfiesSolitonPsiODE_iff {f ψ : ℝ → ℝ} :
+@[grind =] theorem satisfiesSolitonPsiODE_iff {f ψ : ℝ → ℝ} :
     SatisfiesSolitonPsiODE f ψ ↔
       ContDiff ℝ 2 ψ ∧ (∀ s, 0 < ψ s) ∧
         ∀ s, deriv (deriv ψ) s - (deriv ψ s ^ 2 + 1) / (2 * ψ s) - f s * ψ s = 0 := Iff.rfl
@@ -848,7 +846,7 @@ theorem satisfiesPolarSolitonODE_def (c₁ c₂ c₃ : ℝ) (ψ : ℝ → ℝ) :
         ∀ θ, 2 * deriv (deriv ψ) θ * ψ θ - 3 * deriv ψ θ ^ 2 -
           2 * ψ θ ^ 5 * (-c₁ + c₂ * cos θ + c₃ * sin θ) - ψ θ ^ 2 = 0) := by rfl
 
-@[simp, grind =] theorem satisfiesPolarSolitonODE_iff {c₁ c₂ c₃ : ℝ} {ψ : ℝ → ℝ} :
+@[grind =] theorem satisfiesPolarSolitonODE_iff {c₁ c₂ c₃ : ℝ} {ψ : ℝ → ℝ} :
     SatisfiesPolarSolitonODE c₁ c₂ c₃ ψ ↔
       ContDiff ℝ 2 ψ ∧ (∀ θ, 0 < ψ θ) ∧
         ∀ θ, 2 * deriv (deriv ψ) θ * ψ θ - 3 * deriv ψ θ ^ 2 -
@@ -867,7 +865,7 @@ theorem satisfiesTransformedUODE_def (c₁ c₂ c₃ : ℝ) (u : ℝ → ℝ) :
         ∀ θ, deriv (deriv u) θ + (-c₁ + c₂ * cos θ + c₃ * sin θ) / (2 * u θ ^ 5) + u θ / 4 = 0) :=
   by rfl
 
-@[simp, grind =] theorem satisfiesTransformedUODE_iff {c₁ c₂ c₃ : ℝ} {u : ℝ → ℝ} :
+@[grind =] theorem satisfiesTransformedUODE_iff {c₁ c₂ c₃ : ℝ} {u : ℝ → ℝ} :
     SatisfiesTransformedUODE c₁ c₂ c₃ u ↔
       ContDiff ℝ 2 u ∧ (∀ θ, 0 < u θ) ∧
         ∀ θ, deriv (deriv u) θ + (-c₁ + c₂ * cos θ + c₃ * sin θ) / (2 * u θ ^ 5) + u θ / 4 = 0 :=

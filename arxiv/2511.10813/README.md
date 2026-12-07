@@ -1,5 +1,7 @@
 # Four Plane Unit Vectors Generate a $3$-Colorable Graph (`arXiv:2511.10813`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2511.10813` (submitted `2025-11-13`, `paper.tex`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of `arXiv:2511.10813` (submitted `2025-11-13`, `paper.tex`)
 - **Title**: *Four plane unit vectors generate a $3$-colorable graph*
 - **Author(s)**: Katherine Eng, Timothy Harris, Mike Krebs, Mason Meeks, Claudia Maria Schmidt
 - **Copyright**: Copyright © 2025 Katherine Eng, Timothy Harris, Mike Krebs, Mason Meeks, Claudia Maria Schmidt (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.10813 (`arXiv:2511.10813`); arXiv math.CO (2025)
+- **Source**: https://arxiv.org/abs/2511.10813 (`arXiv:2511.10813v1`); arXiv math.CO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

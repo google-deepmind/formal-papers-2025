@@ -1,8 +1,10 @@
-# Formalization of `arXiv:2505.10947v1`
+# Formalization of `arXiv:2505.10947v4`
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record mathematical statement discrepancies observed in the compiled source `main.tex` (`arXiv:2505.10947v1`) relative to the paper's standing assumptions, together with compiling Lean 4 counterexamples in [`ErrataCounterexamples.lean`](Papers/arxiv_2505_10947/ErrataCounterexamples.lean) and amended theorem statements proved under standard Lean axioms.
+The notes below record mathematical statement discrepancies observed in the compiled source `main.tex` (`arXiv:2505.10947v4`) relative to the paper's standing assumptions, together with compiling Lean 4 counterexamples in [`ErrataCounterexamples.lean`](Papers/arxiv_2505_10947/ErrataCounterexamples.lean) and amended theorem statements proved under standard Lean axioms.
 
 ### 1. Discounted Algebraic Riccati Equation and Optimal Feedback Gain
 
@@ -55,14 +57,14 @@ The notes below record mathematical statement discrepancies observed in the comp
 - **Title**: *Certifying Stability of Reinforcement Learning Policies using Generalized Lyapunov Functions*
 - **Author(s)**: Kehan Long, Jorge Cortés, Nikolay Atanasov
 - **Copyright**: Copyright © 2026 Kehan Long, Jorge Cortés, Nikolay Atanasov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.10947 (`arXiv:2505.10947v1`); arXiv cs.LG (2026)
+- **Source**: https://arxiv.org/abs/2505.10947 (`arXiv:2505.10947v4`); arXiv cs.LG (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized mathematical scope**: Covers every compiled mathematical definition, assumption, lemma, theorem, example, and formalizable remark in Sections 2–4, Section 6, and Appendices A–C and E of `main.tex` (`arXiv:2505.10947v1`), restated on canonical `Mathlib` and `PaperLib` carriers inside `namespace Papers.arxiv_2505_10947`. Five statement discrepancies identified in `arXiv:2505.10947v1` are documented with compiling counterexamples and amended formulations in `## Formalization Notes` and [`ErrataCounterexamples.lean`](Papers/arxiv_2505_10947/ErrataCounterexamples.lean).
+- **Formalized mathematical scope**: Covers every compiled mathematical definition, assumption, lemma, theorem, example, and formalizable remark in Sections 2–4, Section 6, and Appendices A–C and E of `main.tex` (`arXiv:2505.10947v4`), restated on canonical `Mathlib` and `PaperLib` carriers inside `namespace Papers.arxiv_2505_10947`. Five statement discrepancies identified in `arXiv:2505.10947v4` are documented with compiling counterexamples and amended formulations in `## Formalization Notes` and [`ErrataCounterexamples.lean`](Papers/arxiv_2505_10947/ErrataCounterexamples.lean).
 - **Non-theorem empirical scope**: Neural-network architectures, RL training/sampling configurations, Gymnasium and DeepMind Control Suite empirical rollout percentages (Section 5, Table 1, Table 2, Appendix D), CROWN verification runtime/Monte Carlo volume benchmarks (Section 6, Table 3), and continuous-time ODE discretization parameters for empirical benchmarks (Appendix F) are experimental evaluations without mathematical theorems and are not formalized beyond the mathematical candidate/weight/loss/verifier formulations (`practicalLyapunovCandidate`, `softmaxScaledWeights`, `stabilityLoss`, `verifierCondition`).
 
 ## Module Map
@@ -79,7 +81,7 @@ The notes below record mathematical statement discrepancies observed in the comp
 
 ## Source-to-Lean Correspondence
 
-| Compiled Source Item (`main.tex`, `arXiv:2505.10947v1`) | Lean Declaration(s) | Status |
+| Compiled Source Item (`main.tex`, `arXiv:2505.10947v4`) | Lean Declaration(s) | Status |
 |:--- |:--- |:--- |
 | Closed-loop system (Eq. (3), Sec. 2) | `closedLoopMap` | Formalized |
 | Def. 2.1 (Classical Lyapunov Function) | `IsLyapunovFunction` | Formalized |

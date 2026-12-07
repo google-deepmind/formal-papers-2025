@@ -45,7 +45,7 @@ Section 5 are formalized in `Papers.arxiv_2512_06798.NilpotencyCounterexamples`.
   2-nilpotency and its proof when `x ≻ y + x ≺ y = 0`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_06798
 
@@ -61,7 +61,7 @@ namespace HomMagma
 
 /-- The 1-indexed power series `H^n` of a Hom-magma `(A, *, α)`:
 `H^0 = H^1 = ⊤` and `H^(n+2) = ⨆ i : Fin (n + 1), H^(i+1) * H^(n+1-i)`. -/
-def powerSeries (H : HomMagma R A) : ℕ → Submodule R A
+@[expose] def powerSeries (H : HomMagma R A) : ℕ → Submodule R A
   | 0 => ⊤
   | 1 => ⊤
   | n + 2 =>
@@ -117,7 +117,7 @@ theorem map₂_powerSeries_le (H : HomMagma R A) {g h : ℕ} (hg : 1 ≤ g) (hh 
     show (g + h - 2) + 1 - (⟨g - 1, hi⟩ : Fin ((g + h - 2) + 1)).1 = h by dsimp; omega]
 
 /-- A Hom-magma `H` is *nilpotent* if `H^k = ⊥` for some `k ≥ 1`. -/
-def IsNilpotent (H : HomMagma R A) : Prop :=
+@[expose] def IsNilpotent (H : HomMagma R A) : Prop :=
   ∃ k : ℕ, 1 ≤ k ∧ H.powerSeries k = ⊥
 
 theorem isNilpotent_def (H : HomMagma R A) :
@@ -132,7 +132,7 @@ end HomMagma
 namespace HomSplitAlgebra
 
 /-- The diamond product `M ◇ N = (M ≻ N) + (M ≺ N)` of two submodules of a split Hom-algebra. -/
-def diamond (D : HomSplitAlgebra R A) (M N : Submodule R A) : Submodule R A :=
+@[expose] def diamond (D : HomSplitAlgebra R A) (M N : Submodule R A) : Submodule R A :=
   Submodule.map₂ D.succ M N ⊔ Submodule.map₂ D.prec M N
 
 theorem diamond_def (D : HomSplitAlgebra R A) (M N : Submodule R A) :
@@ -159,36 +159,36 @@ theorem diamond_mono {D : HomSplitAlgebra R A} {M₁ M₂ N₁ N₂ : Submodule 
 @[simp]
 theorem diamond_bot_left (D : HomSplitAlgebra R A) (N : Submodule R A) :
     D.diamond ⊥ N = ⊥ := by
-  simp [diamond_def]
+  simp [D.diamond_def]
 
 @[simp]
 theorem diamond_bot_right (D : HomSplitAlgebra R A) (M : Submodule R A) :
     D.diamond M ⊥ = ⊥ := by
-  simp [diamond_def]
+  simp [D.diamond_def]
 
 theorem diamond_sup_left (D : HomSplitAlgebra R A) (M₁ M₂ N : Submodule R A) :
     D.diamond (M₁ ⊔ M₂) N = D.diamond M₁ N ⊔ D.diamond M₂ N := by
-  simp only [diamond_def, Submodule.map₂_sup_left]
+  simp only [D.diamond_def, Submodule.map₂_sup_left]
   exact sup_sup_sup_comm _ _ _ _
 
 theorem diamond_sup_right (D : HomSplitAlgebra R A) (M N₁ N₂ : Submodule R A) :
     D.diamond M (N₁ ⊔ N₂) = D.diamond M N₁ ⊔ D.diamond M N₂ := by
-  simp only [diamond_def, Submodule.map₂_sup_right]
+  simp only [D.diamond_def, Submodule.map₂_sup_right]
   exact sup_sup_sup_comm _ _ _ _
 
 theorem diamond_iSup_left {ι : Sort*} (D : HomSplitAlgebra R A)
     (M : ι → Submodule R A) (N : Submodule R A) :
     D.diamond (⨆ i, M i) N = ⨆ i, D.diamond (M i) N := by
-  simp only [diamond_def, Submodule.map₂_iSup_left, iSup_sup_eq]
+  simp only [D.diamond_def, Submodule.map₂_iSup_left, iSup_sup_eq]
 
 theorem diamond_iSup_right {ι : Sort*} (D : HomSplitAlgebra R A)
     (M : Submodule R A) (N : ι → Submodule R A) :
     D.diamond M (⨆ i, N i) = ⨆ i, D.diamond M (N i) := by
-  simp only [diamond_def, Submodule.map₂_iSup_right, iSup_sup_eq]
+  simp only [D.diamond_def, Submodule.map₂_iSup_right, iSup_sup_eq]
 
 /-- The 1-indexed right descending series `A^⟨k⟩`: `A^⟨0⟩ = A^⟨1⟩ = ⊤`,
 `A^⟨n+2⟩ = A^⟨n+1⟩ ◇ ⊤`. -/
-def rightSeries (D : HomSplitAlgebra R A) : ℕ → Submodule R A
+@[expose] def rightSeries (D : HomSplitAlgebra R A) : ℕ → Submodule R A
   | 0 => ⊤
   | 1 => ⊤
   | n + 2 => D.diamond (rightSeries D (n + 1)) ⊤
@@ -209,12 +209,13 @@ theorem rightSeries_succ_of_pos (D : HomSplitAlgebra R A) {k : ℕ} (hk : 1 ≤ 
 
 /-- Step inclusion `A^⟨n+1⟩ ≤ A^⟨n⟩` for the right series. -/
 theorem rightSeries_succ_le (D : HomSplitAlgebra R A) :
-    ∀ n : ℕ, D.rightSeries (n + 1) ≤ D.rightSeries n
-  | 0 => le_rfl
-  | 1 => le_top
-  | m + 2 => by
-      rw [rightSeries_add_two, rightSeries_add_two]
-      exact diamond_mono (D.rightSeries_succ_le (m + 1)) le_rfl
+    ∀ n : ℕ, D.rightSeries (n + 1) ≤ D.rightSeries n :=
+  Nat.rec le_rfl fun m ih ↦ by
+    cases m with
+    | zero => exact le_top
+    | succ k =>
+        rw [D.rightSeries_add_two, D.rightSeries_add_two]
+        exact diamond_mono ih le_rfl
 
 /-- The right descending series is antitone. -/
 theorem rightSeries_antitone (D : HomSplitAlgebra R A) : Antitone D.rightSeries :=
@@ -222,7 +223,7 @@ theorem rightSeries_antitone (D : HomSplitAlgebra R A) : Antitone D.rightSeries 
 
 /-- The 1-indexed left descending series `A^{k}`: `A^{0} = A^{1} = ⊤`,
 `A^{n+2} = ⊤ ◇ A^{n+1}`. -/
-def leftSeries (D : HomSplitAlgebra R A) : ℕ → Submodule R A
+@[expose] def leftSeries (D : HomSplitAlgebra R A) : ℕ → Submodule R A
   | 0 => ⊤
   | 1 => ⊤
   | n + 2 => D.diamond ⊤ (leftSeries D (n + 1))
@@ -243,12 +244,13 @@ theorem leftSeries_succ_of_pos (D : HomSplitAlgebra R A) {k : ℕ} (hk : 1 ≤ k
 
 /-- Step inclusion `A^{n+1} ≤ A^{n}` for the left series. -/
 theorem leftSeries_succ_le (D : HomSplitAlgebra R A) :
-    ∀ n : ℕ, D.leftSeries (n + 1) ≤ D.leftSeries n
-  | 0 => le_rfl
-  | 1 => le_top
-  | m + 2 => by
-      rw [leftSeries_add_two, leftSeries_add_two]
-      exact diamond_mono le_rfl (D.leftSeries_succ_le (m + 1))
+    ∀ n : ℕ, D.leftSeries (n + 1) ≤ D.leftSeries n :=
+  Nat.rec le_rfl fun m ih ↦ by
+    cases m with
+    | zero => exact le_top
+    | succ k =>
+        rw [D.leftSeries_add_two, D.leftSeries_add_two]
+        exact diamond_mono le_rfl ih
 
 /-- The left descending series is antitone. -/
 theorem leftSeries_antitone (D : HomSplitAlgebra R A) : Antitone D.leftSeries :=
@@ -256,7 +258,7 @@ theorem leftSeries_antitone (D : HomSplitAlgebra R A) : Antitone D.leftSeries :=
 
 /-- The 1-indexed power series `A^n` of a split Hom-algebra: `A^0 = A^1 = ⊤` and
 `A^(n+2) = ⨆ i : Fin (n + 1), A^(i+1) ◇ A^(n+1-i)`. -/
-def powerSeries (D : HomSplitAlgebra R A) : ℕ → Submodule R A
+@[expose] def powerSeries (D : HomSplitAlgebra R A) : ℕ → Submodule R A
   | 0 => ⊤
   | 1 => ⊤
   | n + 2 =>
@@ -264,42 +266,52 @@ def powerSeries (D : HomSplitAlgebra R A) : ℕ → Submodule R A
         D.diamond (powerSeries D (i.1 + 1)) (powerSeries D (n + 1 - i.1))
 
 @[simp]
-theorem powerSeries_zero (D : HomSplitAlgebra R A) : D.powerSeries 0 = ⊤ := by rw [powerSeries]
+theorem powerSeries_zero (D : HomSplitAlgebra R A) : D.powerSeries 0 = ⊤ := by
+  cases D
+  rw [powerSeries]
 
 @[simp]
-theorem powerSeries_one (D : HomSplitAlgebra R A) : D.powerSeries 1 = ⊤ := by rw [powerSeries]
+theorem powerSeries_one (D : HomSplitAlgebra R A) : D.powerSeries 1 = ⊤ := by
+  cases D
+  rw [powerSeries]
 
 theorem powerSeries_add_two (D : HomSplitAlgebra R A) (n : ℕ) :
     D.powerSeries (n + 2) =
       ⨆ i : Fin (n + 1),
         D.diamond (D.powerSeries (i.1 + 1)) (D.powerSeries (n + 1 - i.1)) := by
+  cases D
   rw [powerSeries]
 
 /-- Step inclusion `A^(n+1) ≤ A^n` for the power series of a split Hom-algebra. -/
 theorem powerSeries_succ_le (D : HomSplitAlgebra R A) :
-    ∀ n : ℕ, D.powerSeries (n + 1) ≤ D.powerSeries n
-  | 0 => by simp
-  | 1 => by simp
-  | m + 2 => by
-      rw [powerSeries_add_two, powerSeries_add_two]
-      refine iSup_le fun ⟨iVal, hi⟩ ↦ ?_
-      cases iVal with
-      | zero =>
-          exact (diamond_mono le_rfl (D.powerSeries_succ_le (m + 1))).trans (le_iSup (fun
-            j : Fin (m + 1) ↦ D.diamond (D.powerSeries (j.1 + 1)) (D.powerSeries (m + 1 - j.1)))
-            ⟨0, Nat.succ_pos m⟩)
-      | succ j =>
-          rw [show m + 2 - (j + 1) = m + 1 - j by omega]
-          exact (diamond_mono (D.powerSeries_succ_le (j + 1)) le_rfl).trans (le_iSup (fun
-            k : Fin (m + 1) ↦ D.diamond (D.powerSeries (k.1 + 1)) (D.powerSeries (m + 1 - k.1)))
-            ⟨j, Nat.lt_of_succ_lt_succ hi⟩)
+    ∀ n : ℕ, D.powerSeries (n + 1) ≤ D.powerSeries n :=
+  fun n ↦ Nat.strongRecOn n fun k ih ↦ by
+    cases k with
+    | zero => simp
+    | succ m =>
+      cases m with
+      | zero => simp
+      | succ m =>
+        rw [D.powerSeries_add_two, D.powerSeries_add_two]
+        refine iSup_le fun ⟨iVal, hi⟩ ↦ ?_
+        cases iVal with
+        | zero =>
+            exact (diamond_mono le_rfl (ih (m + 1) (by omega))).trans (le_iSup (fun
+              j : Fin (m + 1) ↦
+                D.diamond (D.powerSeries (j.1 + 1)) (D.powerSeries (m + 1 - j.1)))
+              ⟨0, Nat.succ_pos m⟩)
+        | succ j =>
+            rw [show m + 2 - (j + 1) = m + 1 - j by omega]
+            exact (diamond_mono (ih (j + 1) (by omega)) le_rfl).trans (le_iSup (fun
+              l : Fin (m + 1) ↦ D.diamond (D.powerSeries (l.1 + 1)) (D.powerSeries (m + 1 - l.1)))
+              ⟨j, Nat.lt_of_succ_lt_succ hi⟩)
 
 /-- The power series of a split Hom-algebra is antitone. -/
 theorem powerSeries_antitone (D : HomSplitAlgebra R A) : Antitone D.powerSeries :=
   antitone_nat_of_succ_le D.powerSeries_succ_le
 
 /-- The Hom-magma `(A, ≻, α)` extracted from a split Hom-algebra. -/
-def succMagma (D : HomSplitAlgebra R A) : HomMagma R A where
+@[expose] def succMagma (D : HomSplitAlgebra R A) : HomMagma R A where
   toHomModule := D.toHomModule
   mul := D.succ
 
@@ -312,7 +324,7 @@ theorem succMagma_mul (D : HomSplitAlgebra R A) (x y : A) :
     D.succMagma.mul x y = D.succ x y := rfl
 
 /-- The Hom-magma `(A, ≺, α)` extracted from a split Hom-algebra. -/
-def precMagma (D : HomSplitAlgebra R A) : HomMagma R A where
+@[expose] def precMagma (D : HomSplitAlgebra R A) : HomMagma R A where
   toHomModule := D.toHomModule
   mul := D.prec
 
@@ -326,32 +338,42 @@ theorem precMagma_mul (D : HomSplitAlgebra R A) (x y : A) :
 
 /-- The `≻` power series is contained in the split Hom-algebra power series. -/
 theorem succMagma_powerSeries_le (D : HomSplitAlgebra R A) :
-    ∀ n : ℕ, D.succMagma.powerSeries n ≤ D.powerSeries n
-  | 0 => by simp
-  | 1 => by simp
-  | n + 2 => by
-      rw [HomMagma.powerSeries_add_two, powerSeries_add_two]
-      refine iSup_le fun i ↦ ?_
-      exact (Submodule.map₂_le_map₂ (D.succMagma_powerSeries_le (i.1 + 1))
-        (D.succMagma_powerSeries_le (n + 1 - i.1))).trans (le_sup_left.trans (le_iSup
-          (fun j : Fin (n + 1) ↦ D.diamond (D.powerSeries (j.1 + 1)) (D.powerSeries (n + 1 - j.1)))
-          i))
+    ∀ n : ℕ, D.succMagma.powerSeries n ≤ D.powerSeries n :=
+  fun n ↦ Nat.strongRecOn n fun k ih ↦ by
+    cases k with
+    | zero => simp
+    | succ m =>
+      cases m with
+      | zero => simp
+      | succ n =>
+        rw [HomMagma.powerSeries_add_two, D.powerSeries_add_two]
+        refine iSup_le fun i ↦ ?_
+        exact (Submodule.map₂_le_map₂ (ih (i.1 + 1) (by omega))
+          (ih (n + 1 - i.1) (by omega))).trans (le_sup_left.trans (le_iSup
+            (fun j : Fin (n + 1) ↦
+              D.diamond (D.powerSeries (j.1 + 1)) (D.powerSeries (n + 1 - j.1)))
+            i))
 
 /-- The `≺` power series is contained in the split Hom-algebra power series. -/
 theorem precMagma_powerSeries_le (D : HomSplitAlgebra R A) :
-    ∀ n : ℕ, D.precMagma.powerSeries n ≤ D.powerSeries n
-  | 0 => by simp
-  | 1 => by simp
-  | n + 2 => by
-      rw [HomMagma.powerSeries_add_two, powerSeries_add_two]
-      refine iSup_le fun i ↦ ?_
-      exact (Submodule.map₂_le_map₂ (D.precMagma_powerSeries_le (i.1 + 1))
-        (D.precMagma_powerSeries_le (n + 1 - i.1))).trans (le_sup_right.trans (le_iSup
-          (fun j : Fin (n + 1) ↦ D.diamond (D.powerSeries (j.1 + 1)) (D.powerSeries (n + 1 - j.1)))
-          i))
+    ∀ n : ℕ, D.precMagma.powerSeries n ≤ D.powerSeries n :=
+  fun n ↦ Nat.strongRecOn n fun k ih ↦ by
+    cases k with
+    | zero => simp
+    | succ m =>
+      cases m with
+      | zero => simp
+      | succ n =>
+        rw [HomMagma.powerSeries_add_two, D.powerSeries_add_two]
+        refine iSup_le fun i ↦ ?_
+        exact (Submodule.map₂_le_map₂ (ih (i.1 + 1) (by omega))
+          (ih (n + 1 - i.1) (by omega))).trans (le_sup_right.trans (le_iSup
+            (fun j : Fin (n + 1) ↦
+              D.diamond (D.powerSeries (j.1 + 1)) (D.powerSeries (n + 1 - j.1)))
+            i))
 
 /-- A split Hom-algebra `D` is *right nilpotent* if `D.rightSeries k = ⊥` for some `k ≥ 1`. -/
-def IsRightNilpotent (D : HomSplitAlgebra R A) : Prop :=
+@[expose] def IsRightNilpotent (D : HomSplitAlgebra R A) : Prop :=
   ∃ k : ℕ, 1 ≤ k ∧ D.rightSeries k = ⊥
 
 theorem isRightNilpotent_def (D : HomSplitAlgebra R A) :
@@ -359,10 +381,12 @@ theorem isRightNilpotent_def (D : HomSplitAlgebra R A) :
 
 @[simp, grind =]
 theorem isRightNilpotent_iff (D : HomSplitAlgebra R A) :
-    D.IsRightNilpotent ↔ ∃ k : ℕ, 1 ≤ k ∧ D.rightSeries k = ⊥ := Iff.rfl
+    D.IsRightNilpotent ↔ ∃ k : ℕ, 1 ≤ k ∧ D.rightSeries k = ⊥ := by
+  cases D
+  exact Iff.rfl
 
 /-- A split Hom-algebra `D` is *left nilpotent* if `D.leftSeries p = ⊥` for some `p ≥ 1`. -/
-def IsLeftNilpotent (D : HomSplitAlgebra R A) : Prop :=
+@[expose] def IsLeftNilpotent (D : HomSplitAlgebra R A) : Prop :=
   ∃ p : ℕ, 1 ≤ p ∧ D.leftSeries p = ⊥
 
 theorem isLeftNilpotent_def (D : HomSplitAlgebra R A) :
@@ -370,10 +394,12 @@ theorem isLeftNilpotent_def (D : HomSplitAlgebra R A) :
 
 @[simp, grind =]
 theorem isLeftNilpotent_iff (D : HomSplitAlgebra R A) :
-    D.IsLeftNilpotent ↔ ∃ p : ℕ, 1 ≤ p ∧ D.leftSeries p = ⊥ := Iff.rfl
+    D.IsLeftNilpotent ↔ ∃ p : ℕ, 1 ≤ p ∧ D.leftSeries p = ⊥ := by
+  cases D
+  exact Iff.rfl
 
 /-- A split Hom-algebra `D` is *nilpotent* if `D.powerSeries s = ⊥` for some `s ≥ 1`. -/
-def IsNilpotent (D : HomSplitAlgebra R A) : Prop :=
+@[expose] def IsNilpotent (D : HomSplitAlgebra R A) : Prop :=
   ∃ s : ℕ, 1 ≤ s ∧ D.powerSeries s = ⊥
 
 theorem isNilpotent_def (D : HomSplitAlgebra R A) :
@@ -381,7 +407,9 @@ theorem isNilpotent_def (D : HomSplitAlgebra R A) :
 
 @[simp, grind =]
 theorem isNilpotent_iff (D : HomSplitAlgebra R A) :
-    D.IsNilpotent ↔ ∃ s : ℕ, 1 ≤ s ∧ D.powerSeries s = ⊥ := Iff.rfl
+    D.IsNilpotent ↔ ∃ s : ℕ, 1 ≤ s ∧ D.powerSeries s = ⊥ := by
+  cases D
+  exact Iff.rfl
 
 end HomSplitAlgebra
 
@@ -464,7 +492,7 @@ theorem IsNilpotent.succ_and_prec {D : HomSplitAlgebra R A} (hD : D.IsNilpotent)
 `L_≺(M, 0) = L_≺(M, 1) = M` and
 `L_≺(M, n + 2) = ⨆ i : Fin (n + 1), L_≺(M, i + 1) ≺ P^(n + 1 - i)`, where `P` is the
 power series of `(A, ≺, α)`. -/
-def leftPrecPower (D : HomSplitAlgebra R A) (M : Submodule R A) : ℕ → Submodule R A
+@[expose] def leftPrecPower (D : HomSplitAlgebra R A) (M : Submodule R A) : ℕ → Submodule R A
   | 0 => M
   | 1 => M
   | n + 2 =>
@@ -473,46 +501,63 @@ def leftPrecPower (D : HomSplitAlgebra R A) (M : Submodule R A) : ℕ → Submod
 
 @[simp]
 theorem leftPrecPower_zero (D : HomSplitAlgebra R A) (M : Submodule R A) :
-    D.leftPrecPower M 0 = M := by rw [leftPrecPower]
+    D.leftPrecPower M 0 = M := by
+  cases D
+  rw [leftPrecPower]
 
 @[simp]
 theorem leftPrecPower_one (D : HomSplitAlgebra R A) (M : Submodule R A) :
-    D.leftPrecPower M 1 = M := by rw [leftPrecPower]
+    D.leftPrecPower M 1 = M := by
+  cases D
+  rw [leftPrecPower]
 
 theorem leftPrecPower_add_two (D : HomSplitAlgebra R A) (M : Submodule R A) (n : ℕ) :
     D.leftPrecPower M (n + 2) =
       ⨆ i : Fin (n + 1),
         Submodule.map₂ D.prec (D.leftPrecPower M (i.1 + 1))
           (D.precMagma.powerSeries (n + 1 - i.1)) := by
+  cases D
   rw [leftPrecPower]
 
 theorem leftPrecPower_mono (D : HomSplitAlgebra R A) {M₁ M₂ : Submodule R A} (hM : M₁ ≤ M₂) :
-    ∀ m : ℕ, D.leftPrecPower M₁ m ≤ D.leftPrecPower M₂ m
-  | 0 => by simp [hM]
-  | 1 => by simp [hM]
-  | n + 2 => by
-      rw [leftPrecPower_add_two, leftPrecPower_add_two]
-      exact iSup_le fun i ↦ (Submodule.map₂_le_map₂_left
-        (D.leftPrecPower_mono hM (i.1 + 1))).trans (le_iSup (fun j : Fin (n + 1) ↦
-          Submodule.map₂ D.prec (D.leftPrecPower M₂ (j.1 + 1))
-            (D.precMagma.powerSeries (n + 1 - j.1))) i)
+    ∀ m : ℕ, D.leftPrecPower M₁ m ≤ D.leftPrecPower M₂ m :=
+  fun m ↦ Nat.strongRecOn m fun k ih ↦ by
+    cases k with
+    | zero => simp [hM]
+    | succ m =>
+      cases m with
+      | zero => simp [hM]
+      | succ n =>
+        rw [D.leftPrecPower_add_two, D.leftPrecPower_add_two]
+        exact iSup_le fun i ↦ (Submodule.map₂_le_map₂_left
+          (ih (i.1 + 1) (by omega))).trans (le_iSup (fun j : Fin (n + 1) ↦
+            Submodule.map₂ D.prec (D.leftPrecPower M₂ (j.1 + 1))
+              (D.precMagma.powerSeries (n + 1 - j.1))) i)
 
 @[simp]
 theorem leftPrecPower_bot (D : HomSplitAlgebra R A) :
-    ∀ m : ℕ, D.leftPrecPower ⊥ m = ⊥
-  | 0 => by simp
-  | 1 => by simp
-  | n + 2 => by
-      rw [leftPrecPower_add_two, eq_bot_iff]
-      exact iSup_le fun i ↦ by rw [D.leftPrecPower_bot (i.1 + 1), Submodule.map₂_bot_left]
+    ∀ m : ℕ, D.leftPrecPower ⊥ m = ⊥ :=
+  fun m ↦ Nat.strongRecOn m fun k ih ↦ by
+    cases k with
+    | zero => simp
+    | succ m =>
+      cases m with
+      | zero => simp
+      | succ n =>
+        rw [D.leftPrecPower_add_two, eq_bot_iff]
+        exact iSup_le fun i ↦ by rw [ih (i.1 + 1) (by omega), Submodule.map₂_bot_left]
 
 theorem leftPrecPower_top (D : HomSplitAlgebra R A) :
-    ∀ m : ℕ, D.leftPrecPower ⊤ m = D.precMagma.powerSeries m
-  | 0 => by simp
-  | 1 => by simp
-  | n + 2 => by
-      rw [leftPrecPower_add_two, HomMagma.powerSeries_add_two]
-      exact iSup_congr fun i ↦ by rw [D.leftPrecPower_top (i.1 + 1)]; rfl
+    ∀ m : ℕ, D.leftPrecPower ⊤ m = D.precMagma.powerSeries m :=
+  fun m ↦ Nat.strongRecOn m fun k ih ↦ by
+    cases k with
+    | zero => simp
+    | succ m =>
+      cases m with
+      | zero => simp
+      | succ n =>
+        rw [D.leftPrecPower_add_two, HomMagma.powerSeries_add_two]
+        exact iSup_congr fun i ↦ by rw [ih (i.1 + 1) (by omega)]; rfl
 
 theorem leftPrecPower_le_precMagma (D : HomSplitAlgebra R A) (M : Submodule R A) (m : ℕ) :
     D.leftPrecPower M m ≤ D.precMagma.powerSeries m :=
@@ -1040,7 +1085,7 @@ namespace HomSplitAlgebra
 
 /-- A split Hom-algebra `(A, ≺, ≻, α)` is *2-nilpotent* if all eight three-fold products
 `(x *₁ y) *₂ α(z)` and `α(x) *₃ (y *₄ z)` with `*₁, *₂, *₃, *₄ ∈ {≻, ≺}` vanish. -/
-def IsTwoNilpotent (D : HomSplitAlgebra R A) : Prop :=
+@[expose] def IsTwoNilpotent (D : HomSplitAlgebra R A) : Prop :=
   ∀ x y z : A,
     D.succ (D.succ x y) (D.twist z) = 0 ∧
     D.succ (D.prec x y) (D.twist z) = 0 ∧
@@ -1064,7 +1109,9 @@ theorem isTwoNilpotent_iff (D : HomSplitAlgebra R A) :
       D.succ (D.succ x y) (D.twist z) = 0 ∧ D.succ (D.prec x y) (D.twist z) = 0 ∧
       D.prec (D.succ x y) (D.twist z) = 0 ∧ D.prec (D.prec x y) (D.twist z) = 0 ∧
       D.succ (D.twist x) (D.succ y z) = 0 ∧ D.succ (D.twist x) (D.prec y z) = 0 ∧
-      D.prec (D.twist x) (D.succ y z) = 0 ∧ D.prec (D.twist x) (D.prec y z) = 0 := Iff.rfl
+      D.prec (D.twist x) (D.succ y z) = 0 ∧ D.prec (D.twist x) (D.prec y z) = 0 := by
+  cases D
+  exact Iff.rfl
 
 /-- Any (weak) Hom-rhizaform algebra satisfying `x ≻ y + x ≺ y = 0` for all `x, y` is
 2-nilpotent. -/
@@ -1106,10 +1153,10 @@ def twoNilpotentWitness : HomSplitAlgebra ℚ (Fin 2 → ℚ) where
   prec :=
     { toFun := fun x ↦
         { toFun := fun y ↦ ![0, -(x 0 * y 0)]
-          map_add' := fun y₁ y₂ ↦ by ext i; fin_cases i <;> simp [mul_add, add_comm]
+          map_add' := fun y₁ y₂ ↦ by ext i; fin_cases i <;> simp; ring
           map_smul' := fun r y ↦ by ext i; fin_cases i <;> simp [mul_left_comm] }
       map_add' := fun x₁ x₂ ↦ LinearMap.ext fun y ↦ by
-        ext i; fin_cases i <;> simp [add_mul, add_comm]
+        ext i; fin_cases i <;> simp; ring
       map_smul' := fun r x ↦ LinearMap.ext fun y ↦ by ext i; fin_cases i <;> simp [mul_assoc] }
   succ :=
     { toFun := fun x ↦

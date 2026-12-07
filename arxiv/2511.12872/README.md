@@ -1,5 +1,7 @@
 # Pulsation of Quantum Walk Between Two Arbitrary Graphs with Weakly Connected Bridge (`arXiv:2511.12872v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Taisuke Hosaka and Etsuo Segawa**, *"Pulsation of quantum walk between
 two arbitrary graphs with weakly connected bridge"*, `arXiv:2511.12872v2`.
 

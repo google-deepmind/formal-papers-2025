@@ -17,7 +17,7 @@ public import PaperLib.Analysis.NormedSpace.AlmostLUR.Duality
 # Definitions A–D, Literature Proof-Gap Analysis, and Midpoint Rotundity Implications
 
 This module formalizes the foundational definitions and proof-gap critique from Constantin
-Zălinescu's preprint *On the definition of "almost LUR (ALUR)" notion* (`arXiv:2502.11637v1`).
+Zălinescu's preprint *On the definition of "almost LUR (ALUR)" notion* (`arXiv:2502.11637v2`).
 Specifically, it formalizes:
 
 1. **Definition A** (`iteratedLimit`): the row-convergent iterated limit
@@ -62,7 +62,7 @@ Specifically, it formalizes:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2502.11637v1`):
+- `main.tex` (`arXiv:2502.11637v2`):
   - Lines 85–125: `iteratedLimit` (Definition A), `isALURPointDefA`, `isWALURPointDefA`,
     `isWeakStarALURPointDefA`.
   - Lines 127–174: `baHuLiTr00_thm6_a_implies_b_defA` (`[BaHuLiTr00, Th. 6 (a) => (b)]`).
@@ -85,7 +85,7 @@ namespace Papers.arxiv_2502_11637
 
 section Definitions
 
-/-- **Definition A** (`arXiv:2502.11637v1`, lines 113–116): for a real double sequence
+/-- **Definition A** (`arXiv:2502.11637v2`, lines 113–116): for a real double sequence
 `γ : ℕ → ℕ → ℝ` and `l : ℝ`, `iteratedLimit γ l` holds if for every `m : ℕ` there exists
 `μ m := lim_n γ m n` in `ℝ` and `lim_m μ m = l`. -/
 def iteratedLimit (γ : ℕ → ℕ → ℝ) (l : ℝ) : Prop :=
@@ -137,19 +137,19 @@ def isWeakStarALURPointDefA (x' : StrongDual ℝ X) : Prop :=
     iteratedLimit (fun m n ↦ ((1 / 2 : ℝ) • (u' n + x')) (v m)) 1 →
     Tendsto (fun n ↦ StrongDual.toWeakDual (u' n)) atTop (𝓝 (StrongDual.toWeakDual x'))
 
-/-- **Definition B(i) (ALUR)** (`arXiv:2502.11637v1`, lines 1178–1186): `x ∈ S_X` is an ALUR
+/-- **Definition B(i) (ALUR)** (`arXiv:2502.11637v2`, lines 1178–1186): `x ∈ S_X` is an ALUR
 point of `B_X` if for any `{x_n} ⊆ B_X` and `{x_m^*} ⊆ B_{X^*}`,
 `lim_m liminf_n x_m^*((x_n + x) / 2) = 1` implies `lim_n ‖x_n - x‖ = 0`. -/
 def isALURPoint (x : X) : Prop :=
   NormedSpace.IsAlmostLURPoint x
 
-/-- **Definition B(i) (WALUR)** (`arXiv:2502.11637v1`, lines 1178–1186): `x ∈ S_X` is a WALUR
+/-- **Definition B(i) (WALUR)** (`arXiv:2502.11637v2`, lines 1178–1186): `x ∈ S_X` is a WALUR
 point of `B_X` if for any `{x_n} ⊆ B_X` and `{x_m^*} ⊆ B_{X^*}`,
 `lim_m liminf_n x_m^*((x_n + x) / 2) = 1` implies weak convergence `x_n →^w x`. -/
 def isWALURPoint (x : X) : Prop :=
   NormedSpace.IsWeaklyAlmostLURPoint x
 
-/-- **Definition B(ii) ($w^*$-ALUR)** (`arXiv:2502.11637v1`, lines 1188–1194): `x^* ∈ S_{X^*}`
+/-- **Definition B(ii) ($w^*$-ALUR)** (`arXiv:2502.11637v2`, lines 1188–1194): `x^* ∈ S_{X^*}`
 is a $w^*$-ALUR point of `B_{X^*}` if for any `{x_n^*} ⊆ B_{X^*}` and `{x_m} ⊆ B_X`,
 `lim_m liminf_n ((x_n^* + x^*) / 2)(x_m) = 1` implies `w*-lim x_n^* = x^*`. -/
 def isWeakStarALURPoint (x' : StrongDual ℝ X) : Prop :=
@@ -180,23 +180,23 @@ def isCWALURPointDefA (x : X) : Prop :=
     iteratedLimit (fun m n ↦ f m ((1 / 2 : ℝ) • (x + u n))) 1 →
     IsCompact (closure (toWeakSpace ℝ X '' Set.range u))
 
-/-- CWALUR point of $B_X$ under **Definition B** (`arXiv:2502.11637v1`, lines 1171–1173):
+/-- CWALUR point of $B_X$ under **Definition B** (`arXiv:2502.11637v2`, lines 1171–1173):
 for any `{x_n} ⊆ B_X` and `{x_m^*} ⊆ B_{X^*}`, `lim_m liminf_n x_m^*((u_n + x) / 2) = 1` implies
 `{u_n}` has weakly compact closure in `X`. -/
 def isCWALURPoint (x : X) : Prop :=
   NormedSpace.IsWeaklyCompactAlmostLURPoint x
 
-/-- **Definition C** (`arXiv:2502.11637v1`, lines 1201–1204): an unbounded nested sequence of
+/-- **Definition C** (`arXiv:2502.11637v2`, lines 1201–1204): an unbounded nested sequence of
 balls in `X` is an increasing sequence `{B(c_n, r_n)}` of open balls with `0 < r_n ↑ ∞`. -/
 def isUnboundedNestedBalls (c : ℕ → X) (r : ℕ → ℝ) : Prop :=
   NormedSpace.IsUnboundedNestedBalls c r
 
-/-- **Definition D(a)** (`arXiv:2502.11637v1`, lines 1205–1207): a subset `Φ ⊆ B_{X^*}` is a
+/-- **Definition D(a)** (`arXiv:2502.11637v2`, lines 1205–1207): a subset `Φ ⊆ B_{X^*}` is a
 norming set for `X` if `‖x‖ = sup_{x^* ∈ Φ} x^*(x)` for all `x ∈ X`. -/
 def isNormingSet (Φ : Set (StrongDual ℝ X)) : Prop :=
   NormedSpace.IsNormingSet Φ
 
-/-- **Definition D(b)** (`arXiv:2502.11637v1`, lines 1209–1212): a sequence `{u_n}` is
+/-- **Definition D(b)** (`arXiv:2502.11637v2`, lines 1209–1212): a sequence `{u_n}` is
 asymptotically normed by `Φ ⊆ X^*` if for every `ε > 0`, there exist `x^* ∈ Φ` and `N ∈ ℕ` such
 that `x^*(u_n) > 1 - ε` for all `n ≥ N`. -/
 def isAsymptoticallyNormed (u : ℕ → X) (Φ : Set (StrongDual ℝ X)) : Prop :=
@@ -240,7 +240,7 @@ open scoped ENNReal
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
-/-- **Validity of `[BaHuLiTr00, Theorem 6, (a) => (b)]` under Definition A** (`arXiv:2502.11637v1`,
+/-- **Validity of `[BaHuLiTr00, Theorem 6, (a) => (b)]` under Definition A** (`arXiv:2502.11637v2`,
 lines 138–173): if `x^* ∈ S_{X^*}` is a sphere-rotund point of `B_{X^*}`, then `x^*` is a
 $w^*$-ALUR point of `B_{X^*}` even under the stronger row-convergent Definition A. -/
 theorem baHuLiTr00_thm6_a_implies_b_defA {x' : StrongDual ℝ X} (hx' : ‖x'‖ = 1)
@@ -249,7 +249,7 @@ theorem baHuLiTr00_thm6_a_implies_b_defA {x' : StrongDual ℝ X} (hx' : ‖x'‖
     (((NormedSpace.tfae_isSphereRotundPoint_strongDual x' hx').out 1 2).mp hrot)
 
 /-- **Proof-gap analysis for `[BaHuLiTr00, Th. 6 (b) => (c)]` and `[BaHuLi04, Prop. 2.5]`**
-(`arXiv:2502.11637v1`, lines 200–203 & 393–396): knowing only `1 + c / r_m ≤ γ m n ≤ 1` for all
+(`arXiv:2502.11637v2`, lines 200–203 & 393–396): knowing only `1 + c / r_m ≤ γ m n ≤ 1` for all
 `n ≥ m` with `r_m → +∞` implies the bounded iterated inferior limit `Filter.IsLimLiminf γ 1`,
 yet does **not** imply `iteratedLimit γ 1` because no inner row limit `lim_n γ m n` need exist. -/
 theorem lower_bound_tail_not_implies_iteratedLimit :
@@ -423,18 +423,18 @@ theorem concrete_banach_tail_lower_bound_no_inner_limit :
     linarith
   exact ⟨x', y', v, hx', hy', hv, hlow, hliminf, hnot_lim⟩
 
-/-- **Complete proof of `ALUR => MLUR`** (`arXiv:2502.11637v1`, lines 290–333): every ALUR point of
+/-- **Complete proof of `ALUR => MLUR`** (`arXiv:2502.11637v2`, lines 290–333): every ALUR point of
 $B_X$ is an MLUR point of $B_X$ (rescaling $x + x_n$ by $\max(1, \|x + x_n\|)^{-1}$ so the
 approximating sequence lies inside $B_X$). -/
 theorem alur_implies_mlur {x : X} (hx : isALURPoint x) : isMLURPoint x :=
   hx.isMidpointLURPoint
 
-/-- **Complete proof of `WALUR => WMLUR`** (`arXiv:2502.11637v1`, lines 290–333): every WALUR point
+/-- **Complete proof of `WALUR => WMLUR`** (`arXiv:2502.11637v2`, lines 290–333): every WALUR point
 of $B_X$ is a WMLUR point of $B_X$. -/
 theorem walur_implies_wmlur {x : X} (hx : isWALURPoint x) : isWMLURPoint x :=
   hx.isWeaklyMidpointLURPoint
 
-/-- **Unit-ball exit phenomenon in `[BaHuLiTr00, p. 908]`** (`arXiv:2502.11637v1`, lines 324–333):
+/-- **Unit-ball exit phenomenon in `[BaHuLiTr00, p. 908]`** (`arXiv:2502.11637v2`, lines 324–333):
 on `EuclideanSpace ℝ (Fin 2)` with `x = (1, 0) ∈ S_X`, the orthogonal sequence
 `u_n = (0, 1 / (n + 1))` satisfies `‖x ± u_n‖ → 1`, yet `‖x + u_n‖ > 1` for every `n`, showing
 why `x_n' := x_n + x` need not lie in `B_X` without normalization. -/

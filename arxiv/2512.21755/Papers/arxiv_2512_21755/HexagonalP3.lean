@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Himanshu Chandrakar, "On Shellability of
-   3-Cut Complexes of Hexagonal Grid Graphs", arXiv:2512.21755 (v1),
+   3-Cut Complexes of Hexagonal Grid Graphs", arXiv:2512.21755 (v2),
    https://arxiv.org/abs/2512.21755. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ This module proves bipartiteness, triangle-freeness, induced-$P_3$ endpoint orde
 $C_4$-freeness (unique midpoint), $4$-vertex disconnection, exact degree distribution, and the
 exact induced-$P_3$ count $\delta_{m,n} = 6mn + 2m + 2n - 4$ for the hexagonal grid graph
 `Papers.arxiv_2512_21755.hexGridGraph` under standard Lean axioms, together with the explicit
-counterexample for the un-punctured $\mathcal{E}_4$ interval printed in `arXiv:2512.21755v1`,
+counterexample for the un-punctured $\mathcal{E}_4$ interval printed in `arXiv:2512.21755v2`,
 Definition 2.1.
 
 ## Main declarations
@@ -73,7 +73,7 @@ Definition 2.1.
 * Counterexample `unpuncturedE4_inducedP3_count_ne_hexDelta` shows that for $m = 1, n = 3$, using
   the literal un-punctured interval $[m + 1, n + nm - 2]$ printed in Definition 2.1 introduces the
   spurious edge $\{3, 12\}$ and yields $26$ induced $P_3$ subsets instead of $\delta_{1,3} = 22$.
-* In the proof of Lemma 3.1 (`arXiv:2512.21755v1`, Section 3.1), the text prints "$2m + 2n$
+* In the proof of Lemma 3.1 (`arXiv:2512.21755v2`, Section 3.1), the text prints "$2m + 2n$
   vertices of degree two" while immediately summing their contribution as $2m + 2n + 2$;
   `card_degree_eq_two_hexGridGraph` confirms there are $2m + 2n + 2$ degree-$2$ vertices.
 -/

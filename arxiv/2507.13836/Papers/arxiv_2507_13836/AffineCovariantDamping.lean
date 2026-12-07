@@ -69,21 +69,20 @@ vector bundles Part II: Application to Variational Problems"* (`arXiv:2507.13836
 ## Source correspondence
 
 Anchored to `contentMain.tex` (`arXiv:2507.13836v1`):
-- Section 4 introduction, algebraic Newton path `\eqref{NewtonPath}` and tangency of consistent
-  Newton directions (lines 328–344).
-- Section 4.1, covector back-transport, dual connection `\eqref{eq:dualconnection}`,
-  Lemma `\ref{lem:VTconnection}` (`\eqref{eq:diffVtTriv}`), Proposition `\ref{pro:propdual}`,
-  Proposition `\ref{prop:computationDualConnection}`, and dual consistency (lines 345–409).
-- Section 4.2, damped trial step, monotonicity ratio, simplified dual Newton equation
-  `\eqref{eq:SimplifiedNewtonDual}`, test-vector forward-transport reformulation, affine
-  covariance invariance, and Algorithm `\ref{GlobalerNewton}` (lines 410–462).
+- Section 4 introduction, algebraic Newton path Eq. (4.1) and tangency of consistent Newton
+  directions (lines 328–344).
+- Section 4.1, covector back-transport, dual connection Eq. (4.2), Lemma 4.1 (Eq. (4.3)),
+  Proposition 4.2, Proposition 4.3, and dual consistency (lines 345–409).
+- Section 4.2, damped trial step, monotonicity ratio, simplified dual Newton equation Eq. (4.4),
+  test-vector forward-transport reformulation, affine covariance invariance, and Algorithm 2
+  (lines 410–462).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -103,7 +102,7 @@ variable {X Y F_E : Type*} {E : Y → Type*}
 
 /-- A curve `x : ℝ → X` is an algebraic Newton path starting at `x₀` wrt `V_back` if `x 0 = x₀`
 and `⟨V_back⟩(F(x(α))) = (1 - α) • (F x₀).2` for all `α ∈ [0, 1]`. -/
-def IsAlgebraicNewtonPath (F : X → TotalSpace F_E E) (x₀ : X)
+@[expose] def IsAlgebraicNewtonPath (F : X → TotalSpace F_E E) (x₀ : X)
     (V_back : ∀ yHat : Y, E yHat →L[ℝ] E (basePoint F x₀)) (x : ℝ → X) : Prop :=
   x 0 = x₀ ∧ ∀ α ∈ Set.Icc (0 : ℝ) 1,
     naturalInclusionConst V_back (F (x α)) = (1 - α) • (F x₀).2
@@ -113,14 +112,14 @@ theorem isAlgebraicNewtonPath_def (F : X → TotalSpace F_E E) (x₀ : X)
     (V_back : ∀ yHat : Y, E yHat →L[ℝ] E (basePoint F x₀)) (x : ℝ → X) :
     IsAlgebraicNewtonPath F x₀ V_back x =
       (x 0 = x₀ ∧ ∀ α ∈ Set.Icc (0 : ℝ) 1,
-        naturalInclusionConst V_back (F (x α)) = (1 - α) • (F x₀).2) := rfl
+        naturalInclusionConst V_back (F (x α)) = (1 - α) • (F x₀).2) := by rfl
 
 /-- Characterization of `IsAlgebraicNewtonPath`. -/
-@[simp] theorem isAlgebraicNewtonPath_iff (F : X → TotalSpace F_E E) (x₀ : X)
+theorem isAlgebraicNewtonPath_iff (F : X → TotalSpace F_E E) (x₀ : X)
     (V_back : ∀ yHat : Y, E yHat →L[ℝ] E (basePoint F x₀)) (x : ℝ → X) :
     IsAlgebraicNewtonPath F x₀ V_back x ↔
       x 0 = x₀ ∧ ∀ α ∈ Set.Icc (0 : ℝ) 1,
-        naturalInclusionConst V_back (F (x α)) = (1 - α) • (F x₀).2 := Iff.rfl
+        naturalInclusionConst V_back (F (x α)) = (1 - α) • (F x₀).2 := by exact Iff.rfl
 
 /-- Evaluating an algebraic Newton path at `α = 0` yields `V_back (basePoint F x₀) (F x₀).2 =
 (F x₀).2`. -/
@@ -260,17 +259,17 @@ def covectorBackTransport {y : Y} (V_fwd : ∀ yHat : Y, E y →L[ℝ] E yHat) (
 
 /-- Definitional unfolding of `covectorBackTransport`. -/
 theorem covectorBackTransport_def {y : Y} (V_fwd : ∀ yHat : Y, E y →L[ℝ] E yHat) (yHat : Y) :
-    covectorBackTransport V_fwd yHat = (V_fwd yHat).precomp ℝ := rfl
+    covectorBackTransport V_fwd yHat = (V_fwd yHat).precomp ℝ := by rfl
 
 /-- Evaluation of `covectorBackTransport` on a covector `lHat : E yHat →L[ℝ] ℝ`. -/
 @[simp] theorem covectorBackTransport_apply {y : Y} (V_fwd : ∀ yHat : Y, E y →L[ℝ] E yHat)
     (yHat : Y) (lHat : E yHat →L[ℝ] ℝ) :
-    covectorBackTransport V_fwd yHat lHat = lHat.comp (V_fwd yHat) := rfl
+    covectorBackTransport V_fwd yHat lHat = lHat.comp (V_fwd yHat) := by rfl
 
 /-- Pointwise evaluation of `covectorBackTransport` on `lHat` and `v : E y`. -/
 theorem covectorBackTransport_apply_apply {y : Y} (V_fwd : ∀ yHat : Y, E y →L[ℝ] E yHat)
     (yHat : Y) (lHat : E yHat →L[ℝ] ℝ) (v : E y) :
-    covectorBackTransport V_fwd yHat lHat v = lHat (V_fwd yHat v) := rfl
+    covectorBackTransport V_fwd yHat lHat v = lHat (V_fwd yHat v) := by rfl
 
 /-- When `V_fwd y = id`, `covectorBackTransport V_fwd y = id`. -/
 theorem covectorBackTransport_self {y : Y} {V_fwd : ∀ yHat : Y, E y →L[ℝ] E yHat}
@@ -313,14 +312,14 @@ def fwdTransportTrivRep {y : Y} (V_fwd : ∀ yHat : Y, E y →L[ℝ] E yHat) (yH
 theorem fwdTransportTrivRep_def {y : Y} (V_fwd : ∀ yHat : Y, E y →L[ℝ] E yHat) (yHat : Y) :
     fwdTransportTrivRep F E V_fwd yHat =
       ((trivializationAt F E y).continuousLinearMapAt ℝ yHat).comp
-        ((V_fwd yHat).comp ((trivializationAt F E y).symmL ℝ y)) := rfl
+        ((V_fwd yHat).comp ((trivializationAt F E y).symmL ℝ y)) := by rfl
 
 /-- Evaluation of `fwdTransportTrivRep` on `v_τ : F`. -/
 @[simp] theorem fwdTransportTrivRep_apply {y : Y} (V_fwd : ∀ yHat : Y, E y →L[ℝ] E yHat)
     (yHat : Y) (v_τ : F) :
     fwdTransportTrivRep F E V_fwd yHat v_τ =
       (trivializationAt F E y).continuousLinearMapAt ℝ yHat
-        (V_fwd yHat ((trivializationAt F E y).symmL ℝ y v_τ)) := rfl
+        (V_fwd yHat ((trivializationAt F E y).symmL ℝ y v_τ)) := by rfl
 
 /-- Relation between `fwdTransportTrivRep` and `fibrewiseTrivRep` on `Y × E y`. -/
 theorem fwdTransportTrivRep_eq_fibrewiseTrivRep {y : Y} (V_fwd : ∀ yHat : Y, E y →L[ℝ] E yHat)
@@ -341,14 +340,14 @@ def backTransportTrivRep {y : Y} (V_back : ∀ yHat : Y, E yHat →L[ℝ] E y) (
 theorem backTransportTrivRep_def {y : Y} (V_back : ∀ yHat : Y, E yHat →L[ℝ] E y) (yHat : Y) :
     backTransportTrivRep F E V_back yHat =
       ((trivializationAt F E y).continuousLinearMapAt ℝ y).comp
-        ((V_back yHat).comp ((trivializationAt F E y).symmL ℝ yHat)) := rfl
+        ((V_back yHat).comp ((trivializationAt F E y).symmL ℝ yHat)) := by rfl
 
 /-- Evaluation of `backTransportTrivRep` on `v_τ : F`. -/
 @[simp] theorem backTransportTrivRep_apply {y : Y} (V_back : ∀ yHat : Y, E yHat →L[ℝ] E y)
     (yHat : Y) (v_τ : F) :
     backTransportTrivRep F E V_back yHat v_τ =
       (trivializationAt F E y).continuousLinearMapAt ℝ y
-        (V_back yHat ((trivializationAt F E y).symmL ℝ yHat v_τ)) := rfl
+        (V_back yHat ((trivializationAt F E y).symmL ℝ yHat v_τ)) := by rfl
 
 /-- At `y`, `fwdTransportTrivRep` of a transport with `V_fwd y = id` equals `id`. -/
 theorem fwdTransportTrivRep_self {y : Y} {V_fwd : ∀ yHat : Y, E y →L[ℝ] E yHat}
@@ -380,14 +379,14 @@ theorem transportDualConnection_def (V_fwd : ∀ y yHat : Y, E y →L[ℝ] E yHa
     (l : DualBundle F E) :
     transportDualConnection (IY := IY) (F := F) V_fwd l =
       mfderiv (IY.prod 𝓘(ℝ, F →L[ℝ] ℝ)) 𝓘(ℝ, E l.proj →L[ℝ] ℝ)
-        (naturalInclusionConst (covectorBackTransport (V_fwd l.proj))) l := rfl
+        (naturalInclusionConst (covectorBackTransport (V_fwd l.proj))) l := by rfl
 
 /-- Evaluation of `transportDualConnection`. -/
 @[simp] theorem transportDualConnection_apply (V_fwd : ∀ y yHat : Y, E y →L[ℝ] E yHat)
     (l : DualBundle F E) (δl : TangentSpace (IY.prod 𝓘(ℝ, F →L[ℝ] ℝ)) l) :
     transportDualConnection (IY := IY) (F := F) V_fwd l δl =
       mfderiv (IY.prod 𝓘(ℝ, F →L[ℝ] ℝ)) 𝓘(ℝ, E l.proj →L[ℝ] ℝ)
-        (naturalInclusionConst (covectorBackTransport (V_fwd l.proj))) l δl := rfl
+        (naturalInclusionConst (covectorBackTransport (V_fwd l.proj))) l δl := by rfl
 
 /-- Primal connection map `Q_e := ⟨V←_{p(e)}⟩'(e)` on `TotalSpace F E` induced by differentiating
 the fibrewise inverse back-transport of a primal vector transport `V_fwd`. -/
@@ -403,7 +402,7 @@ theorem transportPrimalConnection_def {V_fwd : ∀ y yHat : Y, E y →L[ℝ] E y
     (hV : ∀ y : Y, IsVectorTransport y (V_fwd y)) (e : TotalSpace F E) :
     transportPrimalConnection (IY := IY) (F := F) hV e =
       mfderiv (IY.prod 𝓘(ℝ, F)) 𝓘(ℝ, E e.proj)
-        (naturalInclusionConst (hV e.proj).invBackTransport) e := rfl
+        (naturalInclusionConst (hV e.proj).invBackTransport) e := by rfl
 
 omit [VectorBundle ℝ F E] in
 /-- Evaluation of `transportPrimalConnection`. -/
@@ -412,14 +411,15 @@ omit [VectorBundle ℝ F E] in
     (δe : TangentSpace (IY.prod 𝓘(ℝ, F)) e) :
     transportPrimalConnection (IY := IY) (F := F) hV e δe =
       mfderiv (IY.prod 𝓘(ℝ, F)) 𝓘(ℝ, E e.proj)
-        (naturalInclusionConst (hV e.proj).invBackTransport) e δe := rfl
+        (naturalInclusionConst (hV e.proj).invBackTransport) e δe := by rfl
 
 omit [VectorBundle ℝ F E] in
 /-- `transportPrimalConnection hV` is consistent at `e` with `(hV e.proj).invBackTransport`. -/
 theorem transportPrimalConnection_isConsistentAt {V_fwd : ∀ y yHat : Y, E y →L[ℝ] E yHat}
     (hV : ∀ y : Y, IsVectorTransport y (V_fwd y)) (e : TotalSpace F E) :
     IsConsistentConnectionAt (IY := IY) (transportPrimalConnection hV) e
-      (hV e.proj).invBackTransport := rfl
+      (hV e.proj).invBackTransport := by
+  rw [isConsistentConnectionAt_iff, transportPrimalConnection_def]
 
 private theorem invBackTransport_triv_comp_left {y : Y}
     {V_fwd : ∀ yHat : Y, E y →L[ℝ] E yHat} (hVy : IsVectorTransport y V_fwd) :
@@ -513,7 +513,8 @@ theorem connectorAt_transportPrimalConnection_eq_neg_back [CompleteSpace F]
   let Ψ : (F →L[ℝ] E e.proj) →L[ℝ] (F →L[ℝ] F) :=
     ((trivializationAt F E e.proj).continuousLinearMapAt ℝ e.proj).postcomp F
   have hΨ : backTransportTrivRep F E (hV e.proj).invBackTransport =
-      Ψ ∘ fibrewiseConstTrivRep F E (hV e.proj).invBackTransport e.proj := rfl
+      Ψ ∘ fibrewiseConstTrivRep F E (hV e.proj).invBackTransport e.proj := by
+    ext yHat v_τ; simp [Ψ, backTransportTrivRep_apply, fibrewiseConstTrivRep_apply]
   have hmv := Ψ.mvfderiv_comp_apply hconst_diff ((tangentSpaceCastModel IY e.proj).symm δy)
   rw [← hΨ, mvfderiv_apply_eq_mfderiv_apply, mvfderiv_apply_eq_mfderiv_apply] at hmv
   exact congrArg Neg.neg (congrArg (· ((trivializationAt F E e.proj e).2)) hmv.symm)
@@ -736,6 +737,14 @@ theorem mdifferentiableAt_eval_transportedTestVector
       (naturalInclusionConst (covectorBackTransport (V_fwd (F x).proj))) (F x) :=
     mdifferentiableAt_naturalInclusionConst
       (mdifferentiableAt_fibrewiseConstTrivRep_covectorBackTransport hV_diff)
+  have hfun : (fun ξ ↦ (F ξ).2 (V_fwd (basePoint F x) (basePoint F ξ) e)) =
+      (ContinuousLinearMap.apply ℝ ℝ e) ∘
+        (naturalInclusionConst (covectorBackTransport (V_fwd (F x).proj)) ∘ F) :=
+    funext fun ξ ↦ by
+      rw [Function.comp_apply, Function.comp_apply, ContinuousLinearMap.apply_apply,
+        naturalInclusionConst_apply]
+      exact (covectorBackTransport_apply_apply (V_fwd (F x).proj) (F ξ).proj (F ξ).2 e).symm
+  rw [hfun]
   exact (ContinuousLinearMap.apply ℝ ℝ e).differentiableAt.comp_mdifferentiableAt (hg.comp x hF)
 
 /-- **Practical directional-derivative formula for `dualNewtonOperator`:** for `Q^* =
@@ -755,9 +764,13 @@ theorem transportDualConnection_comp_mfderiv_apply
   have hg : MDifferentiableAt (IY.prod 𝓘(ℝ, F_E →L[ℝ] ℝ)) 𝓘(ℝ, E (F x).proj →L[ℝ] ℝ) g (F x) :=
     mdifferentiableAt_naturalInclusionConst
       (mdifferentiableAt_fibrewiseConstTrivRep_covectorBackTransport hV_diff)
-  have hfun : (fun ξ ↦ (F ξ).2 (V_fwd (basePoint F x) (basePoint F ξ) e)) = ev ∘ (g ∘ F) := rfl
+  have hfun : (fun ξ ↦ (F ξ).2 (V_fwd (basePoint F x) (basePoint F ξ) e)) = ev ∘ (g ∘ F) :=
+    funext fun ξ ↦
+      ((congrArg (fun φ : E (F x).proj →L[ℝ] ℝ ↦ φ e)
+        (naturalInclusionConst_apply (covectorBackTransport (V_fwd (F x).proj)) (F ξ))).trans
+        (covectorBackTransport_apply_apply (V_fwd (F x).proj) (F ξ).proj (F ξ).2 e)).symm
   rw [hfun, ev.mvfderiv_comp_apply (hg.comp x hF) δx, mvfderiv_comp_apply x hg hF δx,
-    mvfderiv_apply_eq_mfderiv_apply]
+    mvfderiv_apply_eq_mfderiv_apply, dualNewtonOperator_apply, transportDualConnection_def]
   rfl
 
 /-- A covector back-transport `V_star` is consistent with `Qstar` at `l` if
@@ -777,7 +790,7 @@ theorem isConsistentDualConnectionAt_def
     (l : DualBundle F_E E) (V_star : ∀ yHat : Y, (E yHat →L[ℝ] ℝ) →L[ℝ] (E l.proj →L[ℝ] ℝ)) :
     IsConsistentDualConnectionAt (IY := IY) Qstar l V_star =
       IsConsistentConnectionAt (IY := IY) (F := F_E →L[ℝ] ℝ) (E := fun y ↦ E y →L[ℝ] ℝ)
-        Qstar l V_star := rfl
+        Qstar l V_star := by rfl
 
 omit [TopologicalSpace X] [ChartedSpace HX X] in
 /-- Characterization of `IsConsistentDualConnectionAt`. -/
@@ -787,7 +800,8 @@ omit [TopologicalSpace X] [ChartedSpace HX X] in
     (l : DualBundle F_E E) (V_star : ∀ yHat : Y, (E yHat →L[ℝ] ℝ) →L[ℝ] (E l.proj →L[ℝ] ℝ)) :
     IsConsistentDualConnectionAt (IY := IY) Qstar l V_star ↔
       Qstar l = mfderiv (IY.prod 𝓘(ℝ, F_E →L[ℝ] ℝ)) 𝓘(ℝ, E l.proj →L[ℝ] ℝ)
-        (naturalInclusionConst V_star) l := Iff.rfl
+        (naturalInclusionConst V_star) l := by
+  rw [isConsistentDualConnectionAt_def, isConsistentConnectionAt_iff]
 
 omit [TopologicalSpace X] [ChartedSpace HX X] in
 /-- `transportDualConnection V_fwd` is consistent at `l` with
@@ -795,7 +809,8 @@ omit [TopologicalSpace X] [ChartedSpace HX X] in
 theorem transportDualConnection_isConsistentAt (V_fwd : ∀ y yHat : Y, E y →L[ℝ] E yHat)
     (l : DualBundle F_E E) :
     IsConsistentDualConnectionAt (IY := IY) (transportDualConnection V_fwd) l
-      (covectorBackTransport (V_fwd l.proj)) := rfl
+      (covectorBackTransport (V_fwd l.proj)) := by
+  rw [isConsistentDualConnectionAt_iff, transportDualConnection_def]
 
 /-- Tangency of dual Newton directions to algebraic Newton paths on `DualBundle F_E E` when
 `Qstar = transportDualConnection V_fwd`. -/
@@ -834,11 +849,11 @@ def dampedTrialPoint (R : TangentBundle IX X → X) (x : X) (α : ℝ) (δx : Ta
 
 /-- Definitional unfolding of `dampedTrialPoint`. -/
 theorem dampedTrialPoint_def (R : TangentBundle IX X → X) (x : X) (α : ℝ) :
-    dampedTrialPoint R x α = fun δx ↦ R ⟨x, α • δx⟩ := rfl
+    dampedTrialPoint R x α = fun δx ↦ R ⟨x, α • δx⟩ := by rfl
 
 /-- Evaluation of `dampedTrialPoint`. -/
 @[simp] theorem dampedTrialPoint_apply (R : TangentBundle IX X → X) (x : X) (α : ℝ)
-    (δx : TangentSpace IX x) : dampedTrialPoint R x α δx = R ⟨x, α • δx⟩ := rfl
+    (δx : TangentSpace IX x) : dampedTrialPoint R x α δx = R ⟨x, α • δx⟩ := by rfl
 
 /-- At `α = 0`, `dampedTrialPoint` under a retraction returns `x`. -/
 theorem dampedTrialPoint_zero [IsManifold IX 1 X] {R : TangentBundle IX X → X}
@@ -889,7 +904,7 @@ theorem isSimplifiedDualNewtonDir_def
     (α : ℝ) (xPlus : X) (δxBar : TangentSpace IX x) :
     IsSimplifiedDualNewtonDir (IX := IX) (IY := IY) Qstar F x V_star α xPlus δxBar =
       (dualNewtonOperator (IX := IX) (IY := IY) Qstar F x δxBar +
-        V_star (basePoint F xPlus) (F xPlus).2 - (1 - α) • (F x).2 = 0) := rfl
+        V_star (basePoint F xPlus) (F xPlus).2 - (1 - α) • (F x).2 = 0) := by rfl
 
 /-- Characterization of `IsSimplifiedDualNewtonDir`. -/
 theorem isSimplifiedDualNewtonDir_iff
@@ -900,7 +915,7 @@ theorem isSimplifiedDualNewtonDir_iff
     (α : ℝ) (xPlus : X) (δxBar : TangentSpace IX x) :
     IsSimplifiedDualNewtonDir (IX := IX) (IY := IY) Qstar F x V_star α xPlus δxBar ↔
       dualNewtonOperator (IX := IX) (IY := IY) Qstar F x δxBar +
-        V_star (basePoint F xPlus) (F xPlus).2 - (1 - α) • (F x).2 = 0 := Iff.rfl
+        V_star (basePoint F xPlus) (F xPlus).2 - (1 - α) • (F x).2 = 0 := by exact Iff.rfl
 
 /-- If `V_star(y(xPlus)) F(xPlus) = (1 - α) • F(x)`, then `δxBar = 0` solves
 `IsSimplifiedDualNewtonDir`. -/
@@ -988,7 +1003,7 @@ theorem covectorBackTransport_trialResidual_apply
     (V_fwd : ∀ y yHat : Y, E y →L[ℝ] E yHat) (F : X → DualBundle F_E E) (x xPlus : X)
     (e : E (basePoint F x)) :
     covectorBackTransport (V_fwd (basePoint F x)) (basePoint F xPlus) (F xPlus).2 e =
-      (F xPlus).2 (V_fwd (basePoint F x) (basePoint F xPlus) e) := rfl
+      (F xPlus).2 (V_fwd (basePoint F x) (basePoint F xPlus) e) := by rfl
 
 /-- **Weak variational form of the simplified dual Newton equation** via primal forward transport
 of test vectors `e : E (basePoint F x)`. -/
@@ -1037,7 +1052,7 @@ def thetaRatio {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] (α : ℝ)
 
 /-- Definitional unfolding of `thetaRatio`. -/
 theorem thetaRatio_def {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
-    (α : ℝ) (δx δxBar : V) : thetaRatio α δx δxBar = ‖δxBar‖ / ‖α • δx‖ := rfl
+    (α : ℝ) (δx δxBar : V) : thetaRatio α δx δxBar = ‖δxBar‖ / ‖α • δx‖ := by rfl
 
 /-- `thetaRatio` is always nonnegative. -/
 theorem thetaRatio_nonneg {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
@@ -1152,7 +1167,7 @@ def nextDampingFactor (α θDes θ : ℝ) : ℝ := min 1 (α * θDes / θ)
 
 /-- Definitional unfolding of `nextDampingFactor`. -/
 theorem nextDampingFactor_def (α θDes θ : ℝ) :
-    nextDampingFactor α θDes θ = min 1 (α * θDes / θ) := rfl
+    nextDampingFactor α θDes θ = min 1 (α * θDes / θ) := by rfl
 
 /-- `nextDampingFactor` never exceeds `1`. -/
 theorem nextDampingFactor_le_one (α θDes θ : ℝ) : nextDampingFactor α θDes θ ≤ 1 :=
@@ -1199,12 +1214,12 @@ def dampingFactorSeq (α₀ θDes : ℝ) (θ : ℕ → ℝ) : ℕ → ℝ
 
 /-- Initial damping factor `α_0 = α₀` of `dampingFactorSeq`. -/
 @[simp] theorem dampingFactorSeq_zero (α₀ θDes : ℝ) (θ : ℕ → ℝ) :
-    dampingFactorSeq α₀ θDes θ 0 = α₀ := rfl
+    dampingFactorSeq α₀ θDes θ 0 = α₀ := by rfl
 
 /-- Recursive update `α_{k+1} = nextDampingFactor α_k θDes (θ k)` of `dampingFactorSeq`. -/
 @[simp] theorem dampingFactorSeq_succ (α₀ θDes : ℝ) (θ : ℕ → ℝ) (k : ℕ) :
     dampingFactorSeq α₀ θDes θ (k + 1) =
-      nextDampingFactor (dampingFactorSeq α₀ θDes θ k) θDes (θ k) := rfl
+      nextDampingFactor (dampingFactorSeq α₀ θDes θ k) θDes (θ k) := by rfl
 
 /-- Along rejected steps (`∀ j < k, θAcc < θ j`), `dampingFactorSeq` stays strictly positive and
 satisfies `α_k ≤ α₀ * (θDes / θAcc) ^ k`. -/
@@ -1262,35 +1277,30 @@ def IsDampedNewtonConverged {V : Type*} [SeminormedAddCommGroup V]
 /-- Definitional unfolding of `IsDampedNewtonConverged`. -/
 theorem isDampedNewtonConverged_def {V : Type*} [SeminormedAddCommGroup V]
     (tol α θ : ℝ) (δx : V) :
-    IsDampedNewtonConverged tol α θ δx = (α = 1 ∧ θ ≤ 1 / 4 ∧ ‖δx‖ ≤ tol) := rfl
+    IsDampedNewtonConverged tol α θ δx = (α = 1 ∧ θ ≤ 1 / 4 ∧ ‖δx‖ ≤ tol) := by rfl
 
 /-- Characterization of `IsDampedNewtonConverged`. -/
-@[simp] theorem isDampedNewtonConverged_iff {V : Type*} [SeminormedAddCommGroup V]
+theorem isDampedNewtonConverged_iff {V : Type*} [SeminormedAddCommGroup V]
     (tol α θ : ℝ) (δx : V) :
-    IsDampedNewtonConverged tol α θ δx ↔ α = 1 ∧ θ ≤ 1 / 4 ∧ ‖δx‖ ≤ tol := Iff.rfl
+    IsDampedNewtonConverged tol α θ δx ↔ α = 1 ∧ θ ≤ 1 / 4 ∧ ‖δx‖ ≤ tol := by exact Iff.rfl
 
 /-- At `δx = 0`, `θ = 0`, and `α = 1`, `IsDampedNewtonConverged` holds for every `0 ≤ tol`. -/
 theorem isDampedNewtonConverged_zero {V : Type*} [SeminormedAddCommGroup V]
     {tol : ℝ} (htol : 0 ≤ tol) : IsDampedNewtonConverged tol 1 0 (0 : V) :=
   ⟨rfl, by norm_num, by simpa using htol⟩
-
 end Algorithm2Globalization
-
 end AffineCovariantDampedNewton
-
 /-! ### 4. Concrete Non-Degenerate Witness on `EuclideanSpace ℝ (Fin 2)` -/
-
 section ConcreteDampingWitness
-
 local notation "E2" => EuclideanSpace ℝ (Fin 2)
-
-private theorem witnessRot_eval (v : E2) : witnessRot v = WithLp.toLp 2 ![-v 1, v 0] := rfl
+private theorem witnessRot_eval (v : E2) : witnessRot v = WithLp.toLp 2 ![-v 1, v 0] :=
+  witnessRot_apply v
 private theorem witnessFwd_eval (y yHat v : E2) :
-    witnessFwd y yHat v = Real.exp ⟪witnessRot y, yHat - y⟫ • v := rfl
+    witnessFwd y yHat v = Real.exp ⟪witnessRot y, yHat - y⟫ • v := witnessFwd_apply y yHat v
 private theorem witnessBack_eval (y yHat v : E2) :
-    witnessBack y yHat v = Real.exp (-⟪witnessRot y, yHat - y⟫) • v := rfl
+    witnessBack y yHat v = Real.exp (-⟪witnessRot y, yHat - y⟫) • v := witnessBack_apply y yHat v
 private theorem witnessDualF_snd_eval (x v : E2) :
-    (witnessDualF x).2 v = ⟪x - WithLp.toLp 2 ![-1, 2], v⟫ := rfl
+    (witnessDualF x).2 v = ⟪x - WithLp.toLp 2 ![-1, 2], v⟫ := witnessDualF_snd x v
 
 private theorem triv_trivial_clmAt (y yHat : E2) :
     (trivializationAt E2 (Bundle.Trivial E2 E2) y).continuousLinearMapAt ℝ yHat =
@@ -1330,7 +1340,10 @@ theorem hasFDerivAt_fwdTransportTrivRep_witnessFwd (y : E2) :
       (innerSL ℝ (witnessRot y)) y := by
     simpa only [Function.comp_def, sub_self, inner_zero_right, Real.exp_zero, one_smul] using
       (Real.hasDerivAt_exp ⟪witnessRot y, y - y⟫).comp_hasFDerivAt y hinner
-  exact hexp.smul_const (ContinuousLinearMap.id ℝ E2)
+  have hf_eq : witnessFwd y = fun yHat ↦
+      Real.exp ⟪witnessRot y, yHat - y⟫ • ContinuousLinearMap.id ℝ E2 :=
+    funext fun yHat ↦ ContinuousLinearMap.ext fun v ↦ witnessFwd_apply y yHat v
+  rw [hf_eq]; exact hexp.smul_const (ContinuousLinearMap.id ℝ E2)
 
 /-- Manifold differentiability of `fwdTransportTrivRep` of `witnessFwd y` at every `y : E2`. -/
 theorem witnessFwd_mdifferentiableAt (y : E2) :
@@ -1342,7 +1355,7 @@ theorem witnessFwd_mdifferentiableAt (y : E2) :
 theorem witnessFwd_invBackTransport_eq (y yHat : E2) :
     (witnessFwd_isVectorTransport y).invBackTransport yHat = witnessBack y yHat :=
   (witnessFwd_isVectorTransport y).invBackTransport_eq (by
-    ext v; simp [witnessFwd_eval, witnessBack_eval, smul_smul, ← Real.exp_add])
+    ext v; simp [smul_smul, ← Real.exp_add])
 
 /-- `transportPrimalConnection` induced by `witnessFwd` equals the curved primal connection
 `witnessQ`. -/
@@ -1353,14 +1366,14 @@ theorem transportPrimalConnection_witnessFwd_eq_witnessQ :
   have hinv : (witnessFwd_isVectorTransport e.proj).invBackTransport = witnessBack e.proj :=
     funext (witnessFwd_invBackTransport_eq e.proj)
   rw [transportPrimalConnection_def, hinv]
-  exact (witnessQ_isConsistentConnectionAt e).symm
+  exact ((isConsistentConnectionAt_iff witnessQ e (witnessBack e.proj)).mp
+    (witnessQ_isConsistentConnectionAt e)).symm
 
 /-- `transportDualConnection` induced by `witnessFwd` equals `witnessQstar`. -/
 theorem transportDualConnection_witnessFwd_eq_witnessQstar :
     transportDualConnection (IY := 𝓘(ℝ, E2)) (F := E2) witnessFwd = witnessQstar := by
   rw [transportDualConnection_eq_dualConnectionMap witnessFwd_isVectorTransport
-    witnessFwd_mdifferentiableAt]
-  change dualConnectionMap _ = dualConnectionMap witnessQ_isContinuousLinearConnectionMap
+    witnessFwd_mdifferentiableAt, witnessQstar_def]
   have hQ := transportPrimalConnection_witnessFwd_eq_witnessQ
   ext l ⟨δy, δl_τ⟩ v
   rw [dualConnectionMap_apply, dualConnectionMap_apply]
@@ -1408,8 +1421,7 @@ theorem witnessDualF_simplifiedDualNewtonDir_half_unique :
     ext i; fin_cases i <;> norm_num [x₀]
   have hrot_inner : ⟪witnessRot x₀, xPlus - x₀⟫ = -1 := by
     rw [hxPlus, witnessRot_eval]
-    dsimp [PiLp.inner_apply, RCLike.inner_apply, conj_trivial, Fin.sum_univ_two, x₀]
-    norm_num
+    dsimp [PiLp.inner_apply, RCLike.inner_apply, conj_trivial, Fin.sum_univ_two, x₀]; norm_num
   have hsol : IsSimplifiedDualNewtonDir (IX := 𝓘(ℝ, E2)) (IY := 𝓘(ℝ, E2))
       (transportDualConnection witnessFwd) witnessDualF x₀
       (covectorBackTransport (witnessFwd (basePoint witnessDualF x₀)))
@@ -1417,13 +1429,13 @@ theorem witnessDualF_simplifiedDualNewtonDir_half_unique :
     rw [transportDualConnection_witnessFwd_eq_witnessQstar,
       isSimplifiedDualNewtonDir_iff_forall_apply]
     intro e; rw [witnessDualNewtonOperator_apply]
-    have hbp₀ : basePoint witnessDualF x₀ = x₀ := rfl
-    have hbp_plus : basePoint witnessDualF xPlus = xPlus := rfl
+    have hbp₀ : basePoint witnessDualF x₀ = x₀ := by rw [basePoint_apply, witnessDualF_proj]
+    have hbp_plus : basePoint witnessDualF xPlus = xPlus := by
+      rw [basePoint_apply, witnessDualF_proj]
     rw [hbp₀, hbp_plus, witnessFwd_eval, hrot_inner, witnessDualF_snd_eval, witnessDualF_snd_eval,
       hxPlus]
     simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial, Fin.sum_univ_two,
-      Matrix.cons_val_zero, Matrix.cons_val_one, x₀]
-    dsimp; ring
+      Matrix.cons_val_zero, Matrix.cons_val_one, x₀]; dsimp; ring
   have hbij : Function.Bijective (dualNewtonOperator (IX := 𝓘(ℝ, E2)) (IY := 𝓘(ℝ, E2))
       (transportDualConnection witnessFwd) witnessDualF x₀) := by
     rw [transportDualConnection_witnessFwd_eq_witnessQstar]
@@ -1445,15 +1457,12 @@ theorem witnessDualF_thetaRatio_half_mem_Ioo :
       thetaRatio (1 / 2) (φ δx₀) (φ δxBar₀) ∈ Set.Ioo (0 : ℝ) (1 / 2) := by
   intro x₀ δx₀ δxBar₀ φ
   have hexp_lt_three : Real.exp 1 < 3 := by
-    have h6 : (5 / 6 : ℝ) ≤ Real.exp (-1 / 6) := by linarith [Real.add_one_le_exp (-1 / 6 : ℝ)]
-    have hp6 : ((5 / 6 : ℝ) ^ 6) ≤ Real.exp (-1 / 6) ^ 6 := pow_le_pow_left₀ (by norm_num) h6 6
-    rw [← Real.exp_nat_mul] at hp6
-    have hexp_inv : (5 / 6 : ℝ) ^ 6 ≤ (Real.exp 1)⁻¹ := by
-      simpa only [Nat.cast_ofNat, (by norm_num : (6 : ℝ) * (-1 / 6) = -1), Real.exp_neg] using hp6
-    have hpos : 0 < Real.exp 1 := Real.exp_pos 1
-    have hmul := mul_le_mul_of_nonneg_right hexp_inv hpos.le
-    rw [inv_mul_cancel₀ hpos.ne'] at hmul
-    nlinarith
+    have hp6 : ((5 / 6 : ℝ) ^ 6) ≤ (Real.exp 1)⁻¹ := by
+      have h6 : (5 / 6 : ℝ) ≤ Real.exp (-1 / 6) := by linarith [Real.add_one_le_exp (-1 / 6 : ℝ)]
+      simpa only [← Real.exp_nat_mul, Nat.cast_ofNat, (by norm_num : (6 : ℝ) * (-1 / 6) = -1),
+        Real.exp_neg] using pow_le_pow_left₀ (by norm_num) h6 6
+    have hmul := mul_le_mul_of_nonneg_right hp6 (Real.exp_pos 1).le
+    rw [inv_mul_cancel₀ (Real.exp_pos 1).ne'] at hmul; nlinarith
   have hexp_neg_gt : (1 / 3 : ℝ) < Real.exp (-1) := by
     rwa [Real.exp_neg, one_div, inv_lt_inv₀ (by norm_num) (Real.exp_pos 1)]
   have hexp_neg_lt : Real.exp (-1) < 1 / 2 := by
@@ -1462,8 +1471,7 @@ theorem witnessDualF_thetaRatio_half_mem_Ioo :
   have hc_pos : 0 < (3 / 2 : ℝ) * Real.exp (-1) - 1 / 2 := by linarith
   have hnorm_δx : ‖φ δx₀‖ = 1 := by
     simp only [φ, δx₀, ContinuousLinearEquiv.apply_symm_apply, EuclideanSpace.norm_eq,
-      Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
-    norm_num
+      Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]; norm_num
   have hnorm_δxBar : ‖φ δxBar₀‖ = (3 / 2 : ℝ) * Real.exp (-1) - 1 / 2 := by
     simp only [φ, δxBar₀, ContinuousLinearEquiv.apply_symm_apply, EuclideanSpace.norm_eq,
       Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
@@ -1471,10 +1479,17 @@ theorem witnessDualF_thetaRatio_half_mem_Ioo :
     exact Real.sqrt_sq hc_pos.le
   have htheta : thetaRatio (1 / 2) (φ δx₀) (φ δxBar₀) = 3 * Real.exp (-1) - 1 := by
     rw [thetaRatio_def, norm_smul, Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2),
-      hnorm_δx, hnorm_δxBar]
-    ring
+      hnorm_δx, hnorm_δxBar]; ring
   exact ⟨htheta, by linarith, by linarith⟩
-
+/-- Non-degenerate algebraic Newton path witness wrt `witnessBack`. -/
+theorem witnessBack_isAlgebraicNewtonPath :
+    let x₀ : E2 := WithLp.toLp 2 ![1, 0]
+    let F : E2 → TotalSpace E2 (Bundle.Trivial E2 E2) := fun x ↦ ⟨x, x⟩
+    IsAlgebraicNewtonPath F x₀ (witnessBack x₀) (fun α ↦ (1 - α) • x₀) := by
+  intro x₀ F; refine ⟨by simp, fun α _ ↦ ?_⟩
+  have hrot : ⟪WithLp.toLp 2 ![-x₀ 1, x₀ 0], (1 - α) • x₀ - x₀⟫ = 0 := by
+    rw [show (1 - α) • x₀ - x₀ = (-α) • x₀ by module, inner_smul_right]
+    simp [PiLp.inner_apply, RCLike.inner_apply, Fin.sum_univ_two, x₀]
+  simp [naturalInclusionConst_apply, F, hrot]
 end ConcreteDampingWitness
-
 end Papers.arxiv_2507_13836

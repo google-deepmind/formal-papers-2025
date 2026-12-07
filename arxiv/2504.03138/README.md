@@ -1,5 +1,7 @@
 # Generalized Erdős–Rogers Problems for Hypergraphs (`arXiv:2504.03138v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All items below refer to the compiled LaTeX source `main.tex` of Xiaoyu He and Jiaxi Nie, *Generalized Erdős-Rogers problems for hypergraphs*, `arXiv:2504.03138v1` (submitted 2025-04-04, corresponding to `arXiv:2504.03138v1`). None of these items affect the validity of the paper's main theorems, propositions, or corollaries.

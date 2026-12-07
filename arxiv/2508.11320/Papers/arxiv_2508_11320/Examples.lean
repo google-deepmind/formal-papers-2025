@@ -52,14 +52,14 @@ equipped with `pwC1SupNorm` and `pwC1Convergence`:
 ## Source correspondence
 
 - `AKM_Manuscript.tex` (`arXiv:2508.11320v1`):
-  - Section 2, Example `\label{piece wise polynomial}` (lines 141–153): `piecewisePolyLimit`,
+  - Section 2, Example 2.5 (lines 141–153): `piecewisePolyLimit`,
     `piecewisePolySeq`, `piecewisePolyElem`, `piecewisePolyNet`, `piecewisePoly_norm_diff`,
     `piecewisePoly_not_converges`, `piecewisePoly_roughConverges`, `piecewisePoly_fullification`,
     `altPiecewisePolySeq`, `altPiecewisePoly_roughConverges_not_fullification`
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for Section 2, Example `\ref{piece wise polynomial}`
+See `README.md#formalization-notes` for Section 2, Example 2.5
 (`AKM_Manuscript.tex`, lines 152–153): `piecewisePoly_fullification` and
 `altPiecewisePoly_roughConverges_not_fullification`.
 -/

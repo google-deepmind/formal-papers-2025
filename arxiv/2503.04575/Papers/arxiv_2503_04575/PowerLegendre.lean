@@ -46,7 +46,7 @@ Representation of Fractional Brownian Motion* (`arXiv:2503.04575v3`,
 ## Source correspondence
 
 Read against `Rybakov_arXiv_v3.tex` (`arXiv:2503.04575v3`):
-Section 3 (`\label{eqSpFAlphaExplicit}`–`\label{eqSpFAlphaImplicitAlpha}`, lines 196–213);
+Section 3 (Eqs. (11)–(13), lines 196–213);
 Section 4 (`T`-scaling of `F_i^{H+1/2}`, lines 388–390); Section 5, Remark 3 (lines
 599–626).
 -/

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paul Alexander Bilokon, "A Sieve on
-   Rational Imbalances and the First Appearance of Denominators", arXiv:2510.22635 (v1),
+   Rational Imbalances and the First Appearance of Denominators", arXiv:2510.22635 (v2),
    https://arxiv.org/abs/2510.22635. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ Formalization of the operational new-denominator sieve (Section 2), the Section 
 interleaved arithmetic progressions and asymptotic density $\rho(i) \sim \frac{3}{\sqrt{2}}
 i^{-1/2} = \Theta(i^{-1/2})$, and the "New Denominator?" column of Appendix A in Paul
 Alexander Bilokon, *A Sieve on Rational Imbalances and the First Appearance of Denominators*
-(`arXiv:2510.22635v1`).
+(`arXiv:2510.22635v2`).
 
 ## Main declarations
 

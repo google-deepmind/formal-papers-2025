@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dominik Leib, Till Heller, Raphael Kühn,
    "Computing an optimal single machine schedule with sequence dependent setup times using
-   shortest path computations", arXiv:2507.20611 (v1), https://arxiv.org/abs/2507.20611v1.
+   shortest path computations", arXiv:2507.20611 (v2), https://arxiv.org/abs/2507.20611v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Backward Completeness of the Layered Shortest-Path Graph
 
 Formalization of the backward completeness direction of Section 4 (`algorithm.tex`, line 42) from
-Leib, Heller, and Kühn (`arXiv:2507.20611v1`): every canonical schedule `S` (`theorem_main`) with
+Leib, Heller, and Kühn (`arXiv:2507.20611v2`): every canonical schedule `S` (`theorem_main`) with
 `m + 2 ≥ 2` color changes (`m + 3` blocks, `m + 2 ≤ kHat`) corresponds to a directed walk
 `p : Quiver.Path .source (.layerSink ⟨m, hm⟩)` of weight at most `totalTempChange S`.
 

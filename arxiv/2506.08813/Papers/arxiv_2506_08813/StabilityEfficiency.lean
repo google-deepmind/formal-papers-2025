@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kevin Schäfers, Jacob Finkenrath, Michael
    Günther, Francesco Knechtli, "Numerical stability of force-gradient integrators and their
-   Hessian-free variants in lattice QCD simulations", arXiv:2506.08813 (v1),
-   https://arxiv.org/abs/2506.08813v1, DOI: https://doi.org/10.1016/j.cpc.2026.110034. Original
+   Hessian-free variants in lattice QCD simulations", arXiv:2506.08813 (v2),
+   https://arxiv.org/abs/2506.08813v2, DOI: https://doi.org/10.1016/j.cpc.2026.110034. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -41,7 +41,7 @@ fourth-order force-gradient and Hessian-free families `ABACABA`/`ABADABA` and
 `BACABACAB`/`BADABADAB` together with their minimum-error and maximum-stability parameter constants
 (Section 4.2, Section 5.3, and Appendix B) from Schäfers, Finkenrath, Günther, and Knechtli,
 *Numerical stability of force-gradient integrators and their Hessian-free variants in lattice QCD
-simulations* (`arXiv:2506.08813v1`), building on `Papers.arxiv_2506_08813.EfficiencyMeasures` and
+simulations* (`arXiv:2506.08813v2`), building on `Papers.arxiv_2506_08813.EfficiencyMeasures` and
 `Papers.arxiv_2506_08813.StabilityThreshold`.
 
 ## Main declarations
@@ -67,7 +67,7 @@ simulations* (`arXiv:2506.08813v1`), building on `Papers.arxiv_2506_08813.Effici
 
 ## Source correspondence
 
-- `detection.tex` (`arXiv:2506.08813v1`, Section 4):
+- `detection.tex` (`arXiv:2506.08813v2`, Section 4):
   - Lines 52–77 & 230, Eq. (24): `maxStableStepSize`, `equalCostStepSize`,
     `effStab`, `maxStableStepSize_lt_equalCostStepSize_iff`,
     `derivative_eval_one_le_sq_of_abs_le_one`, `oscStabilityThreshold_le_two_mul_of_natDegree_le`,
@@ -76,10 +76,10 @@ simulations* (`arXiv:2506.08813v1`), building on `Papers.arxiv_2506_08813.Effici
     `coeff_four_oscStabilityPoly_abacabaStages`, `abacabaStages_one_half_middle_singular`,
     `bacabacabStages`, `coeff_four_oscStabilityPoly_bacabacabStages`.
   - Line 340, Table 2: `badab_effStab_eq`.
-- `numerical_tests.tex` (`arXiv:2506.08813v1`, Section 5.3,
+- `numerical_tests.tex` (`arXiv:2506.08813v2`, Section 5.3,
   Eq. (35) and Table 5):
   `abadabaMaxStabB1`.
-- `Appendix.tex` (`arXiv:2506.08813v1`, Appendix B.3, lines
+- `Appendix.tex` (`arXiv:2506.08813v2`, Appendix B.3, lines
   250–261): `abadabaMinErrB1`, `badabadabMinErrA2`, `badabadabMinErrB2`.
 
 ## Formalization Notes

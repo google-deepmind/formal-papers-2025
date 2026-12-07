@@ -11,11 +11,11 @@ module
 -/
 
 public import Papers.arxiv_2504_12650.Correction
-public import Papers.arxiv_2504_12650.Geometry
 
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
+import Papers.arxiv_2504_12650.Geometry
 
 /-!
 # Formalization Notes Counterexamples on $\mathrm{SO}(2)$
@@ -57,7 +57,7 @@ Stochastic Differential Equations on SO(n)* (`arXiv:2504.12650v1`):
   refutation of the $\frac{\tau(R)}{2n}(R - R^T)$ coefficient on $\mathrm{SO}(2)$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -83,7 +83,7 @@ theorem quarterTurnMat_mem_specialOrthogonalGroup :
 def quarterTurnSO2 : Matrix.specialOrthogonalGroup (Fin 2) ℝ :=
   ⟨quarterTurnMat, quarterTurnMat_mem_specialOrthogonalGroup⟩
 
-/-- **Erratum 1 counterexample (`main_new.tex`, line 130)**:
+/-- **Discrepancy 1 counterexample (`main_new.tex`, line 130)**:
 For $R = R_{\pi/2} \in \mathrm{SO}(2)$ and $A = E_{00}$, the source formula
 $\frac{1}{2}(A - R^T A^T R)$ does not lie in $T_R \mathrm{SO}(2)$ (whereas `tangentProjSO R A`
 does). -/
@@ -107,7 +107,7 @@ theorem sourceTangentProjTypo_not_mem_tangentSpaceSO :
   norm_num [quarterTurnMat] at h00 h11
   linarith
 
-/-- **Erratum 2 counterexample (`main_new.tex`, line 165)**:
+/-- **Discrepancy 2 counterexample (`main_new.tex`, line 165)**:
 For $R_0 = R_{\pi/2} \in \mathrm{SO}(2)$ and $Z = \frac{1}{2} D_{01} \in \mathfrak{so}(2)$,
 $\mathbf{C} = \sqrt{I - Z^T Z} - I$ does not belong to $N_{R_0}\mathrm{SO}(2)$, whereas
 $R_0 \mathbf{C} \in N_{R_0}\mathrm{SO}(2)$. -/
@@ -151,7 +151,7 @@ theorem taspCorrection_not_mem_normalSpaceSO :
   rw [Real.sqrt_div (by norm_num)] at hsqrt_ne
   exact hsqrt_ne (by linarith)
 
-/-- **Erratum 3 counterexample (`main_new.tex`, line 358)**:
+/-- **Discrepancy 3 counterexample (`main_new.tex`, line 358)**:
 On $\mathrm{SO}(2)$ at $R = R_{\pi/2}$, the true Stratonovich-to-Itô drift correction
 $\frac{1}{2} \sum_{r < s} K_{rs}(R) = \frac{\tau(R)}{4n}(R - R^T)$ differs from the source's
 $\frac{\tau(R)}{2n}(R - R^T)$. -/

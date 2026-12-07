@@ -30,7 +30,7 @@ This module provides pathwise and $L^2$ bounds connecting the strong solution $R
   isometry bound for the stochastic integral difference between $R_\delta(t)$ and $R(t)$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -239,19 +239,24 @@ theorem measurable_sSup_taspTraj_sub_sol {n d : ℕ} {Ω : Type*}
       · dsimp only
         refine le_trans ?_ (le_max_left _ _)
         let k := taspGridIndex T M u
+        have hmem_u := taspGridIndex_mem_Icc hT hM hu.1 hu.2
         have hk_lt : k < M := by
-          have hdiv_nn : 0 ≤ u / δ := div_nonneg hu.1 hδ_pos.le
-          have hdiv_lt : u / δ < (M : ℝ) := by
-            rw [div_lt_iff₀ hδ_pos, mul_taspStepSize_self T hM]; exact hu_lt
-          exact (min_le_left _ _).trans_lt ((Nat.floor_lt hdiv_nn).mpr hdiv_lt)
-        have hu_lo : (k : ℝ) * δ ≤ u := (taspGridIndex_mem_Icc hT hM hu.1 hu.2).2.1
+          refine lt_of_le_of_ne hmem_u.1 fun heq ↦ ?_
+          have h1 : (k : ℝ) * δ ≤ u := hmem_u.2.1
+          rw [heq, mul_taspStepSize_self T hM] at h1
+          exact not_le_of_gt hu_lt h1
+        have hu_lo : (k : ℝ) * δ ≤ u := hmem_u.2.1
         have hu_hi : u < ((k + 1 : ℕ) : ℝ) * δ := by
-          have hdiv_nn : 0 ≤ u / δ := div_nonneg hu.1 hδ_pos.le
-          have hdiv_lt : u / δ < (M : ℝ) := by
-            rw [div_lt_iff₀ hδ_pos, mul_taspStepSize_self T hM]; exact hu_lt
-          have hidx : k = ⌊u / δ⌋₊ := min_eq_left ((Nat.floor_lt hdiv_nn).mpr hdiv_lt).le
-          rw [hidx, Nat.cast_add, Nat.cast_one]
-          exact (div_lt_iff₀ hδ_pos).mp (Nat.lt_floor_add_one (u / δ))
+          refine lt_of_le_of_ne hmem_u.2.2 fun heq ↦ ?_
+          rcases lt_or_eq_of_le (Nat.succ_le_of_lt hk_lt) with hk1_lt | hk1_eq
+          · have hstep : ((k + 1 : ℕ) : ℝ) * δ < (((k + 1) + 1 : ℕ) : ℝ) * δ := by
+              push_cast; linarith
+            have hidx : k = k + 1 := taspGridIndex_eq_of_mem_Ico hT hk1_lt heq.ge (heq ▸ hstep)
+            omega
+          · have hk1_eq' : k + 1 = M := hk1_eq
+            have hT_eq : u = T := by
+              rw [heq, hk1_eq', mul_taspStepSize_self T hM]
+            linarith
         rw [taspTraj_eq_of_mem_Ico BoI B R₀ hT hk_lt W hu_lo hu_hi ω]
         refine le_trans ?_ (Finset.le_sup' (f := fun l ↦ ⨆ m : ℕ,
           ‖(taspIterate BoI B R₀ T M W l ω : Matrix (Fin n) (Fin n) ℝ) -
@@ -354,6 +359,202 @@ theorem measurable_sSup_taspTraj_sub_sol {n d : ℕ} {Ω : Type*}
   · exact measurable_frobenius_norm_sq_local
       (measurable_matrix_sub_local.comp ((hRk_meas M).prodMk (hR_meas (Real.toNNReal T))))
 
+/-- Measurability of the pathwise supremum
+`ω ↦ sSup_{t ∈ [0, T]} ‖taspTrajAlg1 ... t ω - R(t, ω)‖_F^2`. -/
+theorem measurable_sSup_taspTrajAlg1_sub_sol {n d : ℕ} {Ω : Type*}
+    {mΩ : MeasurableSpace Ω}
+    {BoI : Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ}
+    {B : Fin d → Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ}
+    (R₀ : Matrix.specialOrthogonalGroup (Fin n) ℝ)
+    {R : ℝ≥0 → Ω → Matrix.specialOrthogonalGroup (Fin n) ℝ}
+    (hR_meas : ∀ u : ℝ≥0, Measurable (fun ω ↦ (R u ω : Matrix (Fin n) (Fin n) ℝ)))
+    (hR_cont : ∀ ω : Ω, Continuous (fun u : ℝ≥0 ↦ (R u ω : Matrix (Fin n) (Fin n) ℝ)))
+    {T : ℝ} (hT : 0 < T) {M : ℕ} (hM : 1 ≤ M)
+    (W : Fin d → ℝ≥0 → Ω → ℝ)
+    (hRk_meas : ∀ k, Measurable (fun ω ↦
+      (taspIterate BoI B R₀ T M W k ω : Matrix (Fin n) (Fin n) ℝ))) :
+    Measurable (fun ω ↦ sSup ((fun u ↦
+      ‖(taspTrajAlg1 BoI B R₀ T M W u ω : Matrix (Fin n) (Fin n) ℝ) -
+        (R (Real.toNNReal u) ω : Matrix (Fin n) (Fin n) ℝ)‖ ^ 2) '' Set.Icc 0 T)) := by
+  let δ := taspStepSize T M
+  have hδ_pos : 0 < δ := taspStepSize_pos hT hM
+  let q_pt (k m : ℕ) : ℝ :=
+    (k : ℝ) * δ +
+      ((min (m.unpair.1) (max 1 m.unpair.2) : ℕ) : ℝ) / ((max 1 m.unpair.2 : ℕ) : ℝ) * δ
+  have hq_mem : ∀ (k m : ℕ), q_pt k m ∈ Set.Icc ((k : ℝ) * δ) (((k + 1 : ℕ) : ℝ) * δ) := by
+    intro k m
+    dsimp only [q_pt]
+    have hden : (0 : ℝ) < ((max 1 m.unpair.2 : ℕ) : ℝ) := Nat.cast_pos.mpr (by omega)
+    have hnum_le : ((min (m.unpair.1) (max 1 m.unpair.2) : ℕ) : ℝ) ≤
+        ((max 1 m.unpair.2 : ℕ) : ℝ) := Nat.cast_le.mpr (Nat.min_le_right _ _)
+    have hfrac_nn : 0 ≤ ((min (m.unpair.1) (max 1 m.unpair.2) : ℕ) : ℝ) /
+        ((max 1 m.unpair.2 : ℕ) : ℝ) := div_nonneg (Nat.cast_nonneg _) hden.le
+    have hfrac_le : ((min (m.unpair.1) (max 1 m.unpair.2) : ℕ) : ℝ) /
+        ((max 1 m.unpair.2 : ℕ) : ℝ) ≤ 1 := (div_le_one hden).mpr hnum_le
+    have hstep : ((k + 1 : ℕ) : ℝ) * δ = (k : ℝ) * δ + δ := by push_cast; ring
+    rw [hstep]
+    exact ⟨by nlinarith, by nlinarith⟩
+  have hne_range : (Finset.range M).Nonempty := Finset.nonempty_range_iff.mpr (by omega)
+  have hsup_eq : ∀ ω, sSup ((fun u ↦
+      ‖(taspTrajAlg1 BoI B R₀ T M W u ω : Matrix (Fin n) (Fin n) ℝ) -
+        (R (Real.toNNReal u) ω : Matrix (Fin n) (Fin n) ℝ)‖ ^ 2) '' Set.Icc 0 T) =
+      max (‖(R₀ : Matrix (Fin n) (Fin n) ℝ) - (R 0 ω : Matrix (Fin n) (Fin n) ℝ)‖ ^ 2)
+        (Finset.sup' (Finset.range M) hne_range fun k ↦ ⨆ m : ℕ,
+          ‖(taspIterate BoI B R₀ T M W (k + 1) ω : Matrix (Fin n) (Fin n) ℝ) -
+            (R (Real.toNNReal (q_pt k m)) ω : Matrix (Fin n) (Fin n) ℝ)‖ ^ 2) := by
+    intro ω
+    have hbdd_all : BddAbove ((fun u ↦
+        ‖(taspTrajAlg1 BoI B R₀ T M W u ω : Matrix (Fin n) (Fin n) ℝ) -
+          (R (Real.toNNReal u) ω : Matrix (Fin n) (Fin n) ℝ)‖ ^ 2) '' Set.Icc 0 T) := by
+      refine ⟨(2 * Real.sqrt n) ^ 2, ?_⟩
+      rintro _ ⟨u, _, rfl⟩
+      have h1 := norm_sub_le (taspTrajAlg1 BoI B R₀ T M W u ω : Matrix (Fin n) (Fin n) ℝ)
+        (R (Real.toNNReal u) ω : Matrix (Fin n) (Fin n) ℝ)
+      rw [frobenius_norm_specialOrthogonalGroup, frobenius_norm_specialOrthogonalGroup] at h1
+      exact pow_le_pow_left₀ (norm_nonneg _) (by linarith) 2
+    have hcont_k : ∀ k : ℕ, Continuous (fun u : ℝ ↦
+        ‖(taspIterate BoI B R₀ T M W (k + 1) ω : Matrix (Fin n) (Fin n) ℝ) -
+          (R (Real.toNNReal u) ω : Matrix (Fin n) (Fin n) ℝ)‖ ^ 2) := fun k ↦
+      (continuous_const.sub ((hR_cont ω).comp continuous_real_toNNReal)).norm.pow 2
+    have hbdd_q : ∀ k : ℕ, BddAbove (Set.range fun m : ℕ ↦
+        ‖(taspIterate BoI B R₀ T M W (k + 1) ω : Matrix (Fin n) (Fin n) ℝ) -
+          (R (Real.toNNReal (q_pt k m)) ω : Matrix (Fin n) (Fin n) ℝ)‖ ^ 2) := fun k ↦ by
+      refine ⟨(2 * Real.sqrt n) ^ 2, ?_⟩
+      rintro _ ⟨m, rfl⟩
+      have h1 := norm_sub_le (taspIterate BoI B R₀ T M W (k + 1) ω : Matrix (Fin n) (Fin n) ℝ)
+        (R (Real.toNNReal (q_pt k m)) ω : Matrix (Fin n) (Fin n) ℝ)
+      rw [frobenius_norm_specialOrthogonalGroup, frobenius_norm_specialOrthogonalGroup] at h1
+      exact pow_le_pow_left₀ (norm_nonneg _) (by linarith) 2
+    refine le_antisymm ?_ ?_
+    · refine csSup_le ⟨_, 0, ⟨le_rfl, hT.le⟩, rfl⟩ ?_
+      rintro _ ⟨u, hu, rfl⟩
+      rcases eq_or_lt_of_le hu.1 with rfl | hu_pos
+      · dsimp only
+        rw [taspTrajAlg1_zero, Real.toNNReal_zero]
+        exact le_max_left _ _
+      · dsimp only
+        refine le_trans ?_ (le_max_right _ _)
+        have hdiv_pos : 0 < u / δ := div_pos hu_pos hδ_pos
+        have hdiv_le : u / δ ≤ (M : ℝ) := by
+          rw [div_le_iff₀ hδ_pos, mul_taspStepSize_self T hM]; exact hu.2
+        have hceil_pos : 1 ≤ ⌈u / δ⌉₊ := Nat.ceil_pos.mpr hdiv_pos
+        have hceil_le : ⌈u / δ⌉₊ ≤ M := Nat.ceil_le.mpr hdiv_le
+        let k := ⌈u / δ⌉₊ - 1
+        have hk_lt : k < M := by omega
+        have hk_succ : k + 1 = ⌈u / δ⌉₊ := by omega
+        have hu_lo : (k : ℝ) * δ < u := by
+          rw [← lt_div_iff₀ hδ_pos]
+          have hlt := Nat.lt_ceil.mp (by omega : k < ⌈u / δ⌉₊)
+          exact hlt
+        have hu_hi : u ≤ ((k + 1 : ℕ) : ℝ) * δ := by
+          rw [← div_le_iff₀ hδ_pos, hk_succ]
+          exact Nat.le_ceil _
+        rw [taspTrajAlg1_eq_of_mem_Ioc BoI B R₀ hT hk_lt W hu_lo hu_hi ω]
+        refine le_trans ?_ (Finset.le_sup' (f := fun l ↦ ⨆ m : ℕ,
+          ‖(taspIterate BoI B R₀ T M W (l + 1) ω : Matrix (Fin n) (Fin n) ℝ) -
+            (R (Real.toNNReal (q_pt l m)) ω : Matrix (Fin n) (Fin n) ℝ)‖ ^ 2)
+          (Finset.mem_range.mpr hk_lt))
+        refine le_of_forall_pos_lt_add fun η hη ↦ ?_
+        obtain ⟨r, hr, hclose⟩ := Metric.continuous_iff.mp (hcont_k k) u η hη
+        obtain ⟨N, hN⟩ := exists_nat_gt (δ / r)
+        let N' := max 1 N
+        have hN'_pos : (0 : ℝ) < (N' : ℝ) := Nat.cast_pos.mpr (by omega)
+        let a := Nat.floor ((u - (k : ℝ) * δ) / δ * (N' : ℝ))
+        let m := Nat.pair a N'
+        have ha_le_N' : a ≤ N' := by
+          refine Nat.floor_le_of_le ?_
+          have hfrac : (u - (k : ℝ) * δ) / δ ≤ 1 := (div_le_one hδ_pos).mpr (by
+            have hstep : ((k + 1 : ℕ) : ℝ) * δ = (k : ℝ) * δ + δ := by push_cast; ring
+            linarith)
+          nlinarith
+        have hq_eq : q_pt k m = (k : ℝ) * δ + (a : ℝ) / (N' : ℝ) * δ := by
+          have hmax1 : max 1 N' = N' := max_eq_right (le_max_left 1 N)
+          simp only [q_pt, m, Nat.unpair_pair, hmax1, Nat.min_eq_left ha_le_N']
+        have hdist : dist (q_pt k m) u < r := by
+          rw [Real.dist_eq, hq_eq]
+          have hfl_lo : (a : ℝ) ≤ (u - (k : ℝ) * δ) / δ * (N' : ℝ) :=
+            Nat.floor_le (mul_nonneg (div_nonneg (sub_nonneg.mpr hu_lo.le) hδ_pos.le) hN'_pos.le)
+          have hfl_hi : (u - (k : ℝ) * δ) / δ * (N' : ℝ) < (a : ℝ) + 1 := Nat.lt_floor_add_one _
+          have hlo : (k : ℝ) * δ + (a : ℝ) / (N' : ℝ) * δ ≤ u := by
+            have h1 : (a : ℝ) / (N' : ℝ) ≤ (u - (k : ℝ) * δ) / δ := (div_le_iff₀ hN'_pos).mpr hfl_lo
+            have h2 := (le_div_iff₀ hδ_pos).mp h1
+            linarith
+          have hhi : u < (k : ℝ) * δ + (a : ℝ) / (N' : ℝ) * δ + δ / (N' : ℝ) := by
+            have h1 : (u - (k : ℝ) * δ) / δ < ((a : ℝ) + 1) / (N' : ℝ) :=
+              (lt_div_iff₀ hN'_pos).mpr hfl_hi
+            have h2 := (div_lt_iff₀ hδ_pos).mp h1
+            have h3 : (((a : ℝ) + 1) / (N' : ℝ)) * δ = (a : ℝ) / (N' : ℝ) * δ + δ / (N' : ℝ) := by
+              ring
+            linarith
+          rw [abs_of_nonpos (by linarith)]
+          have hδN : δ / (N' : ℝ) < r := by
+            rw [div_lt_iff₀ hN'_pos]
+            have hN_le : (N : ℝ) ≤ (N' : ℝ) := Nat.cast_le.mpr (le_max_right 1 N)
+            have h1 := (div_lt_iff₀ hr).mp hN
+            nlinarith
+          linarith
+        have hval := abs_lt.mp (hclose (q_pt k m) hdist)
+        have hle_sup := le_ciSup (hbdd_q k) m
+        linarith
+    · refine max_le ?_ ?_
+      · have h0 := le_csSup hbdd_all ⟨0, ⟨le_rfl, hT.le⟩, rfl⟩
+        dsimp only at h0
+        rwa [taspTrajAlg1_zero, Real.toNNReal_zero] at h0
+      · refine Finset.sup'_le _ _ fun k hk ↦ ciSup_le fun m ↦ ?_
+        have hk_lt : k < M := Finset.mem_range.mp hk
+        have hqm := hq_mem k m
+        have hk1_le_T : ((k + 1 : ℕ) : ℝ) * δ ≤ T := by
+          rw [← mul_taspStepSize_self T hM]
+          exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (Nat.succ_le_of_lt hk_lt)) hδ_pos.le
+        have hqm_mem_T : q_pt k m ∈ Set.Icc 0 T :=
+          ⟨(mul_nonneg (Nat.cast_nonneg k) hδ_pos.le).trans hqm.1, hqm.2.trans hk1_le_T⟩
+        rcases eq_or_lt_of_le hqm.1 with hqm_eq | hqm_gt
+        · refine le_of_forall_pos_lt_add fun η hη ↦ ?_
+          obtain ⟨r, hr, hclose⟩ := Metric.continuous_iff.mp (hcont_k k) (q_pt k m) η hη
+          let v := min (((k + 1 : ℕ) : ℝ) * δ) (q_pt k m + r / 2)
+          have hv_lo : (k : ℝ) * δ < v := by
+            have hstep : ((k + 1 : ℕ) : ℝ) * δ = (k : ℝ) * δ + δ := by push_cast; ring
+            exact lt_min (by linarith) (by linarith)
+          have hv_hi : v ≤ ((k + 1 : ℕ) : ℝ) * δ := min_le_left _ _
+          have hv_mem_T : v ∈ Set.Icc 0 T :=
+            ⟨(mul_nonneg (Nat.cast_nonneg k) hδ_pos.le).trans hv_lo.le, hv_hi.trans hk1_le_T⟩
+          have hv_dist : dist v (q_pt k m) < r := by
+            rw [Real.dist_eq, abs_of_nonneg (by
+              have : q_pt k m ≤ v := le_min (by linarith [hqm.2]) (by linarith)
+              linarith)]
+            have : v ≤ q_pt k m + r / 2 := min_le_right _ _
+            linarith
+          have hval := abs_lt.mp (hclose v hv_dist)
+          have htr_v : taspTrajAlg1 BoI B R₀ T M W v ω =
+              taspIterate BoI B R₀ T M W (k + 1) ω :=
+            taspTrajAlg1_eq_of_mem_Ioc BoI B R₀ hT hk_lt W hv_lo hv_hi ω
+          have hle_T := le_csSup hbdd_all ⟨v, hv_mem_T, rfl⟩
+          dsimp only at hle_T
+          rw [htr_v] at hle_T
+          linarith
+        · have htr_q : taspTrajAlg1 BoI B R₀ T M W (q_pt k m) ω =
+              taspIterate BoI B R₀ T M W (k + 1) ω :=
+            taspTrajAlg1_eq_of_mem_Ioc BoI B R₀ hT hk_lt W hqm_gt hqm.2 ω
+          have hle_T := le_csSup hbdd_all ⟨q_pt k m, hqm_mem_T, rfl⟩
+          dsimp only at hle_T
+          rwa [htr_q] at hle_T
+  rw [funext hsup_eq]
+  have hsup_fn : (fun ω ↦ Finset.sup' (Finset.range M) hne_range fun k ↦ ⨆ m : ℕ,
+      ‖(taspIterate BoI B R₀ T M W (k + 1) ω : Matrix (Fin n) (Fin n) ℝ) -
+        (R (Real.toNNReal (q_pt k m)) ω : Matrix (Fin n) (Fin n) ℝ)‖ ^ 2) =
+      Finset.sup' (Finset.range M) hne_range fun k (ω : Ω) ↦ ⨆ m : ℕ,
+        ‖(taspIterate BoI B R₀ T M W (k + 1) ω : Matrix (Fin n) (Fin n) ℝ) -
+          (R (Real.toNNReal (q_pt k m)) ω : Matrix (Fin n) (Fin n) ℝ)‖ ^ 2 := by
+    ext ω; simp only [Finset.sup'_apply]
+  refine Measurable.max ?_ ?_
+  · exact measurable_frobenius_norm_sq_local
+      (measurable_matrix_sub_local.comp (measurable_const.prodMk (hR_meas 0)))
+  · rw [hsup_fn]
+    refine Finset.measurable_sup' hne_range fun k _ ↦ Measurable.iSup fun m ↦ ?_
+    exact measurable_frobenius_norm_sq_local
+      (measurable_matrix_sub_local.comp
+        ((hRk_meas (k + 1)).prodMk (hR_meas (Real.toNNReal (q_pt k m)))))
+
 /-- Simultaneous a.s. integral identity for the SDE solution `R` on `[0, T]` and all entries
 `(p, q)`, obtained from `hR.integral_eq` on a countable dense subset of `[0, T]` and pathwise
 continuity of both sides. -/
@@ -372,7 +573,7 @@ theorem sde_integral_eq_ae_all {n d : ℕ} {Ω : Type*}
           (∫ s in Set.Ioc (0 : ℝ) u,
             ((R (Real.toNNReal s) ω : Matrix (Fin n) (Fin n) ℝ) *
               BoI (R (Real.toNNReal s) ω : Matrix (Fin n) (Fin n) ℝ)) p q) +
-          ∑ j : Fin d, hR.ito_term j p q (Real.toNNReal u) ω := by
+          ∑ j : Fin d, hR.itoTerm j p q (Real.toNNReal u) ω := by
   let q_pt (k : ℕ) : ℝ :=
     ((min (k.unpair.1) (max 1 k.unpair.2) : ℕ) : ℝ) / ((max 1 k.unpair.2 : ℕ) : ℝ) * T
   have hq_mem : ∀ k : ℕ, q_pt k ∈ Set.Icc 0 T := by
@@ -392,14 +593,14 @@ theorem sde_integral_eq_ae_all {n d : ℕ} {Ω : Type*}
           (∫ s in Set.Ioc (0 : ℝ) (q_pt k),
             ((R (Real.toNNReal s) ω : Matrix (Fin n) (Fin n) ℝ) *
               BoI (R (Real.toNNReal s) ω : Matrix (Fin n) (Fin n) ℝ)) p q) +
-          ∑ j : Fin d, hR.ito_term j p q (Real.toNNReal (q_pt k)) ω := by
+          ∑ j : Fin d, hR.itoTerm j p q (Real.toNNReal (q_pt k)) ω := by
     rw [ae_all_iff]; intro k
     rw [ae_all_iff]; intro p
     rw [ae_all_iff]; intro q
     have h1 := hR.integral_eq (Real.toNNReal (q_pt k)) p q
     rwa [Real.coe_toNNReal (q_pt k) (hq_mem k).1] at h1
   have hae_ito_cont : ∀ᵐ ω ∂P, ∀ (j : Fin d) (p q : Fin n),
-      Continuous (fun s : ℝ≥0 ↦ hR.ito_term j p q s ω) := by
+      Continuous (fun s : ℝ≥0 ↦ hR.itoTerm j p q s ω) := by
     rw [ae_all_iff]; intro j
     rw [ae_all_iff]; intro p
     rw [ae_all_iff]; intro q
@@ -476,7 +677,7 @@ theorem sde_integral_eq_ae_all {n d : ℕ} {Ω : Type*}
   let LHS : ℝ → ℝ := fun v ↦ (R (Real.toNNReal v) ω : Matrix (Fin n) (Fin n) ℝ) p q
   let RHS : ℝ → ℝ := fun v ↦
     (R₀ : Matrix (Fin n) (Fin n) ℝ) p q + (∫ s in Set.Ioc (0 : ℝ) v, f s) +
-      ∑ j : Fin d, hR.ito_term j p q (Real.toNNReal v) ω
+      ∑ j : Fin d, hR.itoTerm j p q (Real.toNNReal v) ω
   have hLHS_cont : ContinuousOn LHS (Set.Icc 0 T) :=
     ((continuous_apply q).comp ((continuous_apply p).comp
       ((hR.continuous_paths ω).comp continuous_real_toNNReal))).continuousOn

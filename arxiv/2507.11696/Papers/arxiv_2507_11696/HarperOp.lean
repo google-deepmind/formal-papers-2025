@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Alice C. Quillen, Nathan Skerrett,
 Damian R. Sowinski, and Abobakar Sediq Miakhel, "Notions of Adiabatic Drift in the Quantized
-Harper model", arXiv:2507.11696 (v1), https://arxiv.org/abs/2507.11696.
+Harper model", arXiv:2507.11696 (v2), https://arxiv.org/abs/2507.11696.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -25,7 +25,7 @@ This module formalizes the trigonometric operators `cos φ̂`, `sin φ̂`, `cos 
 operator) `ĥ(a, b, ε) = a cos(p̂ - b) + ε cos φ̂`, its periodic tridiagonal matrix forms in the
 conventional and Fourier bases, nearest-neighbor eigenvalue gaps, and the free-rotor spectrum and
 degeneracy counts at `ε = 0` from Section 2 and Appendices A.1 and A.6 of Quillen, Skerrett,
-Sowinski, and Miakhel (arXiv:2507.11696v1).
+Sowinski, and Miakhel (arXiv:2507.11696v2).
 
 ## Main declarations
 

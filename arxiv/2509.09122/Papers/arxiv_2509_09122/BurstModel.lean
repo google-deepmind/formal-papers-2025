@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuntao Lu, Yunxin Zhang, "Approximation
    Error of the Burst Approximation for a Stochastic Gene Expression Model", arXiv:2509.09122
-   (v1), https://arxiv.org/abs/2509.09122. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2509.09122. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -26,7 +26,7 @@ Formalization of the geometric translational burst reaction network `\eqref{Reac
 rates `\eqref{appr}`, low-order burst binomial moments `\eqref{LowBMburst}`, steady-state burst
 CME moment derivation, and probabilistic expectation/variance bridge for `coarsePMF` from
 Yuntao Lu and Yunxin Zhang, *Approximation Error of the Burst Approximation for a Stochastic Gene
-Expression Model* (`arXiv:2509.09122v1`), proved under standard Lean axioms.
+Expression Model* (`arXiv:2509.09122v3`), proved under standard Lean axioms.
 
 ## Main declarations
 

@@ -72,28 +72,27 @@ axioms:
 ## Source correspondence
 
 * `arXiv:2508.05284v1` (`main.tex`, lines 1983–2150):
-  - Section 4.1 (`\label{keyEqRF poles}`, lines 1986–2033): `poleDenomModulus`, `poleValCrtPoly`,
+  - Section 4.1 (lines 1986–2033): `poleDenomModulus`, `poleValCrtPoly`,
     `poleRowInterp`, `srfPoleKeyEqSpace`, `mem_srfPoleKeyEqSpace_iff_local`,
     `poleCodewordKeyTuple_mem_srfPoleKeyEqSpace`.
-  - Reduced key equations (`\label{keyEqRF polesReduit}`, lines 2034–2049):
+  - Reduced key equations (lines 2034–2049):
     `poleDenomModulus_dvd_fst_of_mem_srfPoleKeyEqSpace`, `poleRedModulus`, `poleRedRowInterp`,
     `srfPoleRedKeyEqSpace`, `srfPoleKeyEqLinearEquivRed`.
-  - Algorithm 2 & Lemma 4.15 (`\label{algoSRFpoles}`,
-    lines 2051–2092): `srfPoleDecodeRaw`, `srfPoleDecodeRaw_counterexample`, `srfPoleDecode`,
+  - Algorithm 2 & Lemma 4.15 (lines 2051–2092): `srfPoleDecodeRaw`,
+    `srfPoleDecodeRaw_counterexample`, `srfPoleDecode`,
     `srfPoleDecodeStep_spec`, `not_mem_span_of_srfPoleDecode_eq_none`.
-  - Proposition 4.16 (`\label{Unicity}`, lines 2094–2146):
+  - Proposition 4.16 (lines 2094–2146):
     `srfPoleKeyEqSpace_subset_span_of_unicity_bound`, `srfPoleDecode_eq_some_of_unicity_bound`,
     `srfPoleDecode_eq_some_of_floor_unicity`.
 
 ## Formalization notes
 
-* Algorithm 2 and Lemma 4.15 (`\label{algoSRFpoles}`,
-  `main.tex` lines 2055–2090, `arXiv:2508.05284v1`): Algorithm 2 checks `∂(η) ≤ t`, `∂(φ') < d_g`,
-  and `∂(ψ') < d_f` without verifying `φ' ≠ 0`. Because `0.degree = ⊥ < (d_g : WithBot ℕ)`, a
-  reduced received word with `v_j = λ_j` can have a minimal solution with `φ = 0` and return
-  `φ' = 0`, refuting Lemma 4.15 (`srfPoleDecodeRaw_counterexample` over `ZMod 2`). Adding `φ' ≠ 0`
-  in `srfPoleDecodeStep` / `srfPoleDecode` repairs both Algorithm 2 and Lemma 4.15
-  (`srfPoleDecodeStep_spec`).
+* Algorithm 2 and Lemma 4.15 (`main.tex` lines 2055–2090, `arXiv:2508.05284v1`): Algorithm 2
+  checks `∂(η) ≤ t`, `∂(φ') < d_g`, and `∂(ψ') < d_f` without verifying `φ' ≠ 0`. Because
+  `0.degree = ⊥ < (d_g : WithBot ℕ)`, a reduced received word with `v_j = λ_j` can have a minimal
+  solution with `φ = 0` and return `φ' = 0`, refuting Lemma 4.15 (`srfPoleDecodeRaw_counterexample`
+  over `ZMod 2`). Adding `φ' ≠ 0` in `srfPoleDecodeStep` / `srfPoleDecode` repairs both Algorithm 2
+  and Lemma 4.15 (`srfPoleDecodeStep_spec`).
 -/
 
 public section

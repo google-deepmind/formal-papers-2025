@@ -24,7 +24,7 @@ import TauCeti.Order.CompactlyGenerated
 # Equationally Noetherian Algebras, Classes, and Prime Decompositions
 
 Formalizes Section 4 (Theorem 4.2, Corollaries 4.3–4.4, Remark 4.5, Theorem 4.6, and Corollary 4.7)
-and the Section 5.2 combined prime decomposition theorem (Theorem 5.11) of `arXiv:2510.23647v2`
+and the Section 5.2 combined prime decomposition theorem (Theorem 5.11) of `arXiv:2510.23647v1`
 inside `namespace Papers.arxiv_2510_23647` under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), together with Hilbert's basis theorem for commutative rings.
 
@@ -44,7 +44,7 @@ inside `namespace Papers.arxiv_2510_23647` under standard Lean axioms (`propext`
 
 ## Source correspondence
 
-- `UAGfromCoherentConditions.tex` (`arXiv:2510.23647v2`, submitted 2025-10-25, updated 2025-10-29):
+- `UAGfromCoherentConditions.tex` (`arXiv:2510.23647v1`, submitted 2025-10-25, updated 2025-10-29):
   Section 4 (Definitions 4.1–4.2, Proposition 4.1, Theorem 4.2, Corollaries 4.3–4.4, Remark 4.5,
   Theorem 4.6, Corollary 4.7) and Section 5.2 (Theorem 5.11).
 

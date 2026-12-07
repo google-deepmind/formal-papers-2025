@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Frank E. Curtis, Shima Dezfulian, Andreas
    Waechter, "An interior-point algorithm for continuous nonlinearly constrained optimization
-   with noisy function and derivative evaluations", arXiv:2502.11302,
+   with noisy function and derivative evaluations", arXiv:2502.11302 (v1),
    https://arxiv.org/abs/2502.11302, DOI: https://doi.org/10.1007/s10107-026-02433-2. Original
-   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import Papers.arxiv_2502_11302.NormalStepEstimates
 # Uniform Normal-Step Perturbation Bound, Zero-Noise Limits, and `Fin 2` Witness
 
 Formalizes the uniform tail bound `norm_vBar_sub_v_le` / `exists_ub_epskv`
-(`Lemma \ref{lemma.ub_epskv}`), zero-noise limit theorems (`tendsto_epsVFormula_zero*`), and an
+(`Lemma 4.5`), zero-noise limit theorems (`tendsto_epsVFormula_zero*`), and an
 active `Fin 2` `IsAlgoRun` witness (`exists_normalStep_witness_fin2`).
 
 ## Main declarations
@@ -29,16 +29,16 @@ active `Fin 2` `IsAlgoRun` witness (`exists_normalStep_witness_fin2`).
 
 ## Source correspondence
 
-* `body.tex`, `Lemma \ref{lemma.ub_epskv}` (`body.tex:409-513`).
+* `body.tex`, `Lemma 4.5` (`body.tex:409-513`).
 
 ## Formalization notes
 
-* `Assumption \ref{assumption.bounded}` is stated in `body.tex:409`, yet
-  `Lemma \ref{lemma.ub_epskv}` does not depend on `W_k`, `d_k`, or `u_k`; we generalize away
+* `Assumption 4.1` is stated in `body.tex:409`, yet
+  `Lemma 4.5` does not depend on `W_k`, `d_k`, or `u_k`; we generalize away
   unused `AssumptionBounded`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set
 open scoped BigOperators InnerProductSpace Matrix.Norms.L2Operator MatrixOrder Topology
@@ -199,7 +199,7 @@ private lemma w_W0_apply (w : EuclideanSpace ℝ (Fin 2 ⊕ Fin 2)) : wW0.toEucl
 private lemma w_diag_apply (v : EuclideanSpace ℝ (Fin 2)) :
     (diagMat (onesVec 2)).toEuclideanLin v = v := by ext i; simp [diagMat_toEuclideanLin_apply]
 private lemma w_J_eq (k : ℕ) : wOracle.barrierJac (wZSeq k) = combinedJac 1 (onesVec 2) := by
-  rw [NoisyOracle.barrierJac_def]; rfl
+  rw [NoisyOracle.barrierJac_def, wZSeq, primalS_mkPrimal]; rfl
 private lemma w_JBar_eq (k : ℕ) :
     wProblem.trueBarrierJac (wZSeq k) = combinedJac 0 (onesVec 2) := by
   rw [NlpProblem.trueBarrierJac_def, wZSeq, primalX_mkPrimal, primalS_mkPrimal, w_trueJacI]
@@ -283,8 +283,8 @@ private lemma w_isAlgoRun :
       simp
   refine
     { params_inRange := hp_in, noise_pos := w_err0.pos_noise, mu_pos := one_pos,
-      init_s_pos := fun _ ↦ by rw [wZSeq, primalS_mkPrimal]; exact zero_lt_one,
-      init_c_nonneg := fun _ ↦ by rw [w_c_eq 0]; exact zero_le_one, init_y := rfl,
+      init_s_pos := fun _ ↦ by rw [wZSeq, primalS_mkPrimal]; simp [onesVec_apply],
+      init_c_nonneg := fun _ ↦ by rw [w_c_eq 0]; simp [onesVec_apply], init_y := rfl,
       no_tm1 := fun k ⟨ht0, _⟩ ↦ by
         rw [w_J_eq k, w_c_eq k, w_Jt_e] at ht0
         have h0 := congrArg (fun z : EuclideanSpace ℝ (Fin 2 ⊕ Fin 2) ↦ primalS z 0) ht0
@@ -330,7 +330,7 @@ private lemma w_isAlgoRun :
         simp only [hdn, ↓reduceIte, WithTop.coe_le_coe.mpr hle],
       alpha_max_spec := fun k ↦ by
         rw [wZSeq, wDSeq, primalS_mkPrimal, primalS_mkPrimal,
-          isFracToBoundary_iff hp_in.etaS_pos (fun _ ↦ zero_lt_one) 0]
+          isFracToBoundary_iff hp_in.etaS_pos (fun _ ↦ by simp [onesVec_apply]) 0]
         refine le_antisymm ?_ (fracToBoundaryBound_le_one _ _)
         rw [fracToBoundaryBound_def]
         have hfold : ∀ S : Finset (Fin 2), (1 : ℝ) ≤ S.fold min 1
@@ -424,14 +424,17 @@ theorem exists_normalStep_witness_fin2 :
     fun w hw ↦ by
       rw [w_W0_apply, real_inner_self_eq_norm_sq]; exact sq_pos_of_pos (norm_pos_iff.mpr hw)
   have hBnd : AssumptionBounded wProblem wOracle 1 wZSeq wVSeq wVBarSeq (fun _ ↦ wW0) :=
-    { block_form := fun _ ↦ ⟨1, onesVec 2, Matrix.isSymm_one, fun _ ↦ zero_lt_one, rfl⟩,
+    { block_form := fun _ ↦ ⟨1, onesVec 2, Matrix.isSymm_one,
+        fun _ ↦ by simp [onesVec_apply], rfl⟩,
       unique_sol_noisy := fun _ ↦ (existsUnique_perturbedNewtonSol_of_spd_null
         (by rw [NoisyOracle.barrierJac_def]
-            exact hasFullRowRank_combinedJac_of_pos _ (fun _ ↦ zero_lt_one))
+            exact hasFullRowRank_combinedJac_of_pos _
+              (fun _ ↦ by simp [wZSeq, primalS_mkPrimal, onesVec_apply]))
         (fun w _ ↦ hW_spd w)).2 _ _,
       unique_sol_true := fun _ ↦ (existsUnique_perturbedNewtonSol_of_spd_null
         (by rw [NlpProblem.trueBarrierJac_def]
-            exact hasFullRowRank_combinedJac_of_pos _ (fun _ ↦ zero_lt_one))
+            exact hasFullRowRank_combinedJac_of_pos _
+              (fun _ ↦ by simp [wZSeq, primalS_mkPrimal, onesVec_apply]))
         (fun w _ ↦ hW_spd w)).2 _ _,
       posDef_null := ⟨1, one_pos, fun _ w _ ↦ by
         rw [w_W0_apply, real_inner_self_eq_norm_sq, one_mul]⟩,

@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2503.03461"
-  description: "Lean 4 formalization of \"Irrationality of the Length Spectrum\" (arXiv:2503.03461v2)."
+  description: "Lean 4 formalization of \"Irrationality of the Length Spectrum\" (arXiv:2503.03461v3)."
   authors:
     - "The Formal Papers contributors"
   license: "Apache-2.0"
@@ -14,16 +14,17 @@ sources:
     authors:
       - "George Peterzil"
       - "Guy Sapire"
-    id: "https://arxiv.org/abs/2503.03461v2"
+    id: "https://arxiv.org/abs/2503.03461v3"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2025
-    url: "https://arxiv.org/abs/2503.03461v2"
+    url: "https://arxiv.org/abs/2503.03461v3"
     source_category: "arxiv"
-    arxiv: "2503.03461v2"
+    arxiv: "2503.03461"
+    arxiv_version: "v3"
     submitted_date: "2025-03-27"
     updated_date: "2025-03-28"
 

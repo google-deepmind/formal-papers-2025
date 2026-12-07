@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alejandro N Diaz, Shane A McQuarrie, John T
    Tencer, Patrick J Blonigan, "Interpretable and flexible non-intrusive reduced-order models
-   using reproducing kernel Hilbert spaces", arXiv:2506.10224 (v1),
+   using reproducing kernel Hilbert spaces", arXiv:2506.10224 (v2),
    https://arxiv.org/abs/2506.10224, DOI: https://doi.org/10.1016/j.cma.2026.118734. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Linear
 # Projection-Based ROMs, Quadratic Manifolds, Operator Inference, and Euler Lifting
 
 This module formalizes Sections 3.1–3.2, 4.1–4.3, and the algebraic/geometric results of Sections
-6.1 and 6.3 of Diaz, McQuarrie, Tencer, and Blonigan (`arXiv:2506.10224v1`) under standard Lean
+6.1 and 6.3 of Diaz, McQuarrie, Tencer, and Blonigan (`arXiv:2506.10224v2`) under standard Lean
 axioms:
 
 1. **Khatri–Rao and compressed Kronecker products (Remark 3.1)**: bridges canonical

@@ -1,5 +1,7 @@
 # Certified Approximate Reachability (CARe): Formal Error Bounds on Deep Learning of Reachable Sets (`arXiv:2503.23912v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record four mathematical discrepancies identified in the compiled LaTeX source of Prashant Solanki, Nikolaus Vertovec, Yannik Schnitzer, Jasper Van Beers, Coen de Visser, and Alessandro Abate, *Certified Approximate Reachability (CARe): Formal Error Bounds on Deep Learning of Reachable Sets* (`arXiv:2503.23912v1`), together with compiling Lean 4 counterexamples on genuine `IsGameDynamics` and `IsTargetCost` systems in [`ErrataCounterexamples.lean`](Papers/arxiv_2503_23912/ErrataCounterexamples.lean) and the sharp amended statements proved in the main formalization.

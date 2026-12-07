@@ -16,6 +16,7 @@ public import TauCeti.Analysis.InnerProductSpace.WeakOperatorTopology
 public import TauCeti.Analysis.LocallyConvex.StrongOperatorTopology
 
 import Mathlib.Analysis.CStarAlgebra.Unitary.Span
+import PaperLib.Analysis.CStarAlgebra.Irreducible
 import TauCeti.Analysis.LocallyConvex.WeakOperatorTopology
 
 /-!
@@ -57,7 +58,7 @@ complex Hilbert space $\mathcal{H}$:
 ## Source correspondence
 
 * `main-v1.tex` (`arXiv:2509.12911v1`, Section 1):
-  * Section 1.1 (`\label{eq:factor}`, local tomography): `HasLocalTomography`,
+  * Section 1.1 (Eq. (2), local tomography): `HasLocalTomography`,
     `hasLocalTomography_iff_commutant_inf_eq_bot`, `HasLocalTomography.isFactor_left`,
     `HasLocalTomography.isFactor_right`, `hasLocalTomography_iff_isFactor_and_sup_eq_top`,
     `exists_nonscalar_unitary_and_ne_of_not_isFactor`.
@@ -66,7 +67,7 @@ complex Hilbert space $\mathcal{H}$:
     `HasHaagDuality.isFactor_left`, `HasHaagDuality.hasLocalTomography_of_isFactor`,
     `isIrreducibleSubfactor_commutant_of_hasLocalTomography`,
     `not_hasHaagDuality_iff_lt_commutant`.
-  * Section 1.3 (`\label{def:uhlmann}`, Uhlmann property): `HasSameMarginal`,
+  * Section 1.3 (Definition 1, Uhlmann property): `HasSameMarginal`,
     `HasUhlmannProperty`, `hasUhlmannProperty_iff_of_dense_unitary_wot`,
     `hasUhlmannProperty_iff_of_dense_unitary_sot`.
 
@@ -75,7 +76,7 @@ complex Hilbert space $\mathcal{H}$:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Topology
 open scoped InnerProductSpace InnerProduct
@@ -90,7 +91,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 
 /-- Two concrete von Neumann algebras `M_A` and `M_B` on `H` form a **commuting pair** if
 `M_A ≤ M_B'`, equivalently every element of `M_A` commutes with every element of `M_B`. -/
-def IsCommutingPair (M_A M_B : VonNeumannAlgebra H) : Prop :=
+@[expose] def IsCommutingPair (M_A M_B : VonNeumannAlgebra H) : Prop :=
   M_A ≤ M_B.commutant
 
 /-- Definitional unfolding of `IsCommutingPair`. -/
@@ -128,7 +129,7 @@ theorem IsCommutingPair.mul_comm {M_A M_B : VonNeumannAlgebra H} (h : IsCommutin
 
 /-- A pair of concrete von Neumann algebras `M_A, M_B` on `H` satisfies **local tomography** if they
 jointly generate all bounded operators on `H`: `M_A ⊔ M_B = ⊤`. -/
-def HasLocalTomography (M_A M_B : VonNeumannAlgebra H) : Prop :=
+@[expose] def HasLocalTomography (M_A M_B : VonNeumannAlgebra H) : Prop :=
   M_A ⊔ M_B = ⊤
 
 /-- Definitional unfolding of `HasLocalTomography`. -/
@@ -176,123 +177,121 @@ theorem hasLocalTomography_iff_isFactor_and_sup_eq_top {M_A M_B : VonNeumannAlge
   ⟨fun h ↦ ⟨h.isFactor_left hcomm, h.isFactor_right hcomm, h⟩, fun ⟨_, _, h⟩ ↦ h⟩
 
 /-- **Non-factoriality obstruction to local tomography**: if `M_A` commutes with `M_B` and `M_A` is
-not a factor, then there exist a unitary `u ∈ M_A` commuting with both `M_A` and `M_B` and a unit
-vector `Ψ : H` such that `u Ψ ≠ Ψ` while `⟪u Ψ, a * b (u Ψ)⟫ = ⟪Ψ, a * b Ψ⟫` for all `a ∈ M_A` and
-`b ∈ M_B`. -/
+not a factor, then there exist a non-scalar unitary `u ∈ M_A` (`(u : H →L[ℂ] H) ∉ ⊥`) commuting
+with both `M_A` and `M_B` and a unit vector `Ψ : H` such that `u Ψ` is orthogonal to `Ψ`
+(`⟪Ψ, u Ψ⟫ = 0`, in particular `u Ψ ≠ Ψ`) while `⟪u Ψ, a * b (u Ψ)⟫ = ⟪Ψ, a * b Ψ⟫` for all
+`a ∈ M_A` and `b ∈ M_B`. -/
 theorem exists_nonscalar_unitary_and_ne_of_not_isFactor {M_A M_B : VonNeumannAlgebra H}
     (hcomm : IsCommutingPair M_A M_B) (hnf : ¬ M_A.IsFactor) :
-    ∃ (u : unitary M_A) (Ψ : H), ‖Ψ‖ = 1 ∧ (u : H →L[ℂ] H) Ψ ≠ Ψ ∧
+    ∃ (u : unitary M_A) (Ψ : H), ‖Ψ‖ = 1 ∧
+      (u : H →L[ℂ] H) ∉ (⊥ : VonNeumannAlgebra H) ∧
+      ⟪Ψ, (u : H →L[ℂ] H) Ψ⟫_ℂ = 0 ∧
+      (u : H →L[ℂ] H) Ψ ≠ Ψ ∧
       (∀ a ∈ M_A, (u : H →L[ℂ] H) * a = a * (u : H →L[ℂ] H)) ∧
       (∀ b ∈ M_B, (u : H →L[ℂ] H) * b = b * (u : H →L[ℂ] H)) ∧
       (∀ a ∈ M_A, ∀ b ∈ M_B,
         ⟪(u : H →L[ℂ] H) Ψ, (a * b) ((u : H →L[ℂ] H) Ψ)⟫_ℂ = ⟪Ψ, (a * b) Ψ⟫_ℂ) := by
   have hcenter_ne : M_A.center ≠ ⊥ := by simpa [VonNeumannAlgebra.isFactor_iff] using hnf
-  obtain ⟨z, hz_mem, hz_not_bot⟩ : ∃ z : H →L[ℂ] H, z ∈ M_A.center ∧
-      z ∉ (⊥ : VonNeumannAlgebra H) := by
+  obtain ⟨p, hp_center, hp_proj, hp_ne_zero, hp_ne_one⟩ :
+      ∃ p : H →L[ℂ] H, p ∈ M_A.center ∧ IsStarProjection p ∧ p ≠ 0 ∧ p ≠ 1 := by
     by_contra hall; push Not at hall
-    exact hcenter_ne (eq_bot_iff.mpr fun x hx ↦ hall x hx)
-  -- Extract a self-adjoint element `s ∈ M_A.center` not in `⊥` from `z`'s real/imaginary parts.
-  let zRe : H →L[ℂ] H := (2⁻¹ : ℂ) • (z + star z)
-  let zIm : H →L[ℂ] H := (-(2⁻¹ : ℂ) * Complex.I) • (z - star z)
-  have hz_decomp : zRe + Complex.I • zIm = z := by
-    dsimp [zRe, zIm]
-    rw [smul_smul, mul_comm (-2⁻¹ : ℂ) Complex.I, ← mul_assoc, Complex.I_mul_I]
+    exact hcenter_ne (NonUnitalStarAlgHom.eq_bot_of_projections_trivial fun p hp hpp ↦
+      by_cases (fun h0 ↦ Or.inl h0) fun h0 ↦ Or.inr (hall p hp hpp h0))
+  have hp_idem : p * p = p := hp_proj.isIdempotentElem.eq
+  have hp_sa : star p = p := hp_proj.isSelfAdjoint.star_eq
+  obtain ⟨v₁, hv₁⟩ : ∃ v₁ : H, p v₁ ≠ 0 := by
+    by_contra hall; push Not at hall
+    exact hp_ne_zero (ContinuousLinearMap.ext hall)
+  let ξ₁ : H := ‖p v₁‖⁻¹ • (p v₁)
+  have hξ₁_norm : ‖ξ₁‖ = 1 := by
+    rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (norm_ne_zero_iff.mpr hv₁)]
+  have hpξ₁ : p ξ₁ = ξ₁ := by
+    dsimp [ξ₁]; rw [p.map_smul_of_tower, ← mul_apply_eq_comp, hp_idem]
+  have h1p_ne_zero : (1 : H →L[ℂ] H) - p ≠ 0 := sub_ne_zero.mpr hp_ne_one.symm
+  obtain ⟨v₂, hv₂⟩ : ∃ v₂ : H, ((1 : H →L[ℂ] H) - p) v₂ ≠ 0 := by
+    by_contra hall; push Not at hall
+    exact h1p_ne_zero (ContinuousLinearMap.ext hall)
+  let ξ₂ : H := ‖((1 : H →L[ℂ] H) - p) v₂‖⁻¹ • (((1 : H →L[ℂ] H) - p) v₂)
+  have hξ₂_norm : ‖ξ₂‖ = 1 := by
+    rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (norm_ne_zero_iff.mpr hv₂)]
+  have hpξ₂ : p ξ₂ = 0 := by
+    dsimp [ξ₂]
+    rw [p.map_smul_of_tower, ← mul_apply_eq_comp, mul_sub, mul_one, hp_idem, sub_self,
+      zero_apply, smul_zero]
+  have hξ₁₂_orth : ⟪ξ₁, ξ₂⟫_ℂ = 0 := by
+    calc ⟪ξ₁, ξ₂⟫_ℂ
+        = ⟪p ξ₁, ξ₂⟫_ℂ := by rw [hpξ₁]
+      _ = ⟪ξ₁, (star p) ξ₂⟫_ℂ := by
+        rw [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right]
+      _ = ⟪ξ₁, p ξ₂⟫_ℂ := by rw [hp_sa]
+      _ = 0 := by rw [hpξ₂, inner_zero_right]
+  let U : H →L[ℂ] H := (2 : ℂ) • p - 1
+  have hU_center : U ∈ M_A.center :=
+    sub_mem (M_A.center.toStarSubalgebra.smul_mem hp_center (2 : ℂ)) (one_mem M_A.center)
+  have hU_mem : U ∈ M_A := (VonNeumannAlgebra.mem_center_iff.mp hU_center).1
+  have hU_sa : star U = U := by
+    dsimp [U]; rw [star_sub, star_smul, star_one, hp_sa]; norm_num
+  have hU_sq : U * U = 1 := by
+    ext x
+    have hpx : p (p x) = p x := by rw [← mul_apply_eq_comp, hp_idem]
+    dsimp [U]
+    simp only [mul_apply_eq_comp, sub_apply, smul_apply, one_apply_eq_self, map_sub, map_smul, hpx]
     module
-  have hre_or_im : zRe ∉ (⊥ : VonNeumannAlgebra H) ∨ zIm ∉ (⊥ : VonNeumannAlgebra H) := by
-    by_contra hboth; push Not at hboth
-    apply hz_not_bot
-    rw [← hz_decomp]
-    exact add_mem hboth.1 ((⊥ : VonNeumannAlgebra H).toStarSubalgebra.smul_mem hboth.2 Complex.I)
-  obtain ⟨s, hs_sa, hs_center, hs_not_bot⟩ : ∃ s : H →L[ℂ] H,
-      IsSelfAdjoint s ∧ s ∈ M_A.center ∧ s ∉ (⊥ : VonNeumannAlgebra H) := by
-    rcases hre_or_im with hre | him
-    · refine ⟨zRe, ?_, ?_, hre⟩
-      · dsimp [zRe]; rw [IsSelfAdjoint, star_smul, star_add, star_star, add_comm]
-        congr 1; simp
-      · exact M_A.center.toStarSubalgebra.smul_mem (add_mem hz_mem (star_mem hz_mem)) (2⁻¹ : ℂ)
-    · refine ⟨zIm, ?_, ?_, him⟩
-      · dsimp [zIm]; rw [IsSelfAdjoint, star_smul, star_sub, star_star, star_mul, Complex.star_def,
-          Complex.conj_I]
-        have hcoeff : -Complex.I * (starRingEnd ℂ) (-(2⁻¹ : ℂ)) = -(-(2⁻¹ : ℂ) * Complex.I) := by
-          simp only [map_neg, map_inv₀, Complex.conj_ofNat]
-          ring
-        rw [hcoeff, neg_smul, ← smul_neg, neg_sub]
-      · exact M_A.center.toStarSubalgebra.smul_mem
-          (sub_mem hz_mem (star_mem hz_mem)) (-(2⁻¹ : ℂ) * Complex.I)
-  let r : ℝ := ‖s‖ + 1
-  have hr_pos : 0 < r := by positivity
-  let a : H →L[ℂ] H := (r⁻¹ : ℝ) • s
-  have ha_sa : IsSelfAdjoint a := by
-    dsimp [a]; rw [IsSelfAdjoint, star_smul, hs_sa.star_eq, star_trivial]
-  have ha_center : a ∈ M_A.center := by
-    dsimp [a]
-    rw [RCLike.real_smul_eq_coe_smul (K := ℂ)]
-    exact M_A.center.toStarSubalgebra.smul_mem hs_center ((r⁻¹ : ℝ) : ℂ)
-  have ha_norm : ‖a‖ ≤ 1 := by
-    rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hr_pos.le), inv_mul_le_iff₀ hr_pos, mul_one]
-    linarith
-  have ha_not_bot : a ∉ (⊥ : VonNeumannAlgebra H) := by
-    intro ha_bot
-    apply hs_not_bot
-    have hs_eq : s = r • a := by
-      dsimp [a]
-      rw [smul_smul, mul_inv_cancel₀ hr_pos.ne', one_smul]
-    rw [hs_eq, RCLike.real_smul_eq_coe_smul (K := ℂ)]
-    exact (⊥ : VonNeumannAlgebra H).toStarSubalgebra.smul_mem ha_bot (r : ℂ)
-  let _ := CStarAlgebra.spectralOrder (M_A.center.toStarSubalgebra)
-  let _ := CStarAlgebra.spectralOrderedRing (M_A.center.toStarSubalgebra)
-  let uCenter : unitary (M_A.center.toStarSubalgebra) :=
-    selfAdjoint.unitarySelfAddISMul ⟨⟨a, ha_center⟩, Subtype.ext ha_sa.star_eq⟩ ha_norm
+  have hU_star_mul : star U * U = 1 := by rw [hU_sa, hU_sq]
+  have hU_mul_star : U * star U = 1 := by rw [hU_sa, hU_sq]
   let u : unitary M_A :=
-    ⟨⟨(uCenter : M_A.center.toStarSubalgebra).1,
-        (VonNeumannAlgebra.mem_center_iff.mp (uCenter : M_A.center.toStarSubalgebra).2).1⟩,
-      by
-        obtain ⟨h1, h2⟩ := Unitary.mem_iff.mp uCenter.2
-        have h1' : star (uCenter : M_A.center.toStarSubalgebra).1 *
-            (uCenter : M_A.center.toStarSubalgebra).1 = 1 :=
-          congrArg Subtype.val h1
-        have h2' : (uCenter : M_A.center.toStarSubalgebra).1 *
-            star (uCenter : M_A.center.toStarSubalgebra).1 = 1 :=
-          congrArg Subtype.val h2
-        exact Unitary.mem_iff.mpr ⟨Subtype.ext h1', Subtype.ext h2'⟩⟩
-  let U : H →L[ℂ] H := (u : M_A.toStarSubalgebra)
-  have hU_center : U ∈ M_A.center := (uCenter : M_A.center.toStarSubalgebra).2
+    ⟨⟨U, hU_mem⟩, Unitary.mem_iff.mpr ⟨Subtype.ext hU_star_mul, Subtype.ext hU_mul_star⟩⟩
+  have hUξ₁ : U ξ₁ = ξ₁ := by
+    dsimp [U]; rw [sub_apply, smul_apply, hpξ₁, one_apply_eq_self, two_smul, add_sub_cancel_right]
+  have hUξ₂ : U ξ₂ = -ξ₂ := by
+    dsimp [U]; rw [sub_apply, smul_apply, hpξ₂, smul_zero, zero_sub, one_apply_eq_self]
   have hU_not_bot : U ∉ (⊥ : VonNeumannAlgebra H) := by
     intro hU_bot
-    apply ha_not_bot
-    have hre_U : (2⁻¹ : ℂ) • U + (2⁻¹ : ℂ) • star U = a := by
-      have h1 : (2⁻¹ : ℝ) • U + (2⁻¹ : ℝ) • star U = a := by
-        have hval := congrArg
-          (fun x : selfAdjoint M_A.center.toStarSubalgebra ↦ (x.1 : H →L[ℂ] H))
-          (selfAdjoint.realPart_unitarySelfAddISMul ⟨⟨a, ha_center⟩, Subtype.ext ha_sa.star_eq⟩
-            ha_norm)
-        simpa [U, u, uCenter, realPart_apply_coe] using hval
-      simpa [RCLike.real_smul_eq_coe_smul (K := ℂ)] using h1
-    rw [← hre_U]
-    exact add_mem ((⊥ : VonNeumannAlgebra H).toStarSubalgebra.smul_mem hU_bot (2⁻¹ : ℂ))
-      ((⊥ : VonNeumannAlgebra H).toStarSubalgebra.smul_mem (star_mem hU_bot) (2⁻¹ : ℂ))
-  -- Since `U ∉ ⊥`, `U ≠ 1`, so there is a nonzero unit vector `Ψ` with `U Ψ ≠ Ψ`.
-  have hU_ne_one : U ≠ 1 := fun h1 ↦ hU_not_bot (h1 ▸ one_mem (⊥ : VonNeumannAlgebra H))
-  obtain ⟨v, hv⟩ : ∃ v : H, U v ≠ v := by
-    by_contra hall; push Not at hall
-    exact hU_ne_one (ContinuousLinearMap.ext hall)
-  have hv_ne : v ≠ 0 := fun hv0 ↦ hv (by simp [hv0])
-  let Ψ : H := ‖v‖⁻¹ • v
+    obtain ⟨c, hc⟩ := VonNeumannAlgebra.mem_bot.mp hU_bot
+    have hU_eq : U = c • (1 : H →L[ℂ] H) := by
+      simpa [Algebra.algebraMap_eq_smul_one] using hc.symm
+    have hξ₁_ne : ξ₁ ≠ 0 := fun h0 ↦ by simp [h0] at hξ₁_norm
+    have hξ₂_ne : ξ₂ ≠ 0 := fun h0 ↦ by simp [h0] at hξ₂_norm
+    have hc_one : c = 1 :=
+      smul_left_injective ℂ hξ₁_ne (by simpa [hU_eq, one_apply_eq_self] using hUξ₁)
+    have hc_neg : c = -1 :=
+      smul_left_injective ℂ hξ₂_ne (by simpa [hU_eq, one_apply_eq_self, neg_one_smul] using hUξ₂)
+    norm_num [hc_one] at hc_neg
+  let r : ℝ := (Real.sqrt 2)⁻¹
+  let Ψ : H := r • (ξ₁ + ξ₂)
+  have hξ_sum_sq : ‖ξ₁ + ξ₂‖ ^ 2 = 2 := by
+    rw [norm_add_sq (𝕜 := ℂ) ξ₁ ξ₂, hξ₁_norm, hξ₂_norm, hξ₁₂_orth]
+    norm_num
   have hΨ_norm : ‖Ψ‖ = 1 := by
-    rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (norm_ne_zero_iff.mpr hv_ne)]
+    have hsq : ‖Ψ‖ ^ 2 = 1 := by
+      dsimp [Ψ]
+      rw [norm_smul, mul_pow, Real.norm_of_nonneg (inv_nonneg.mpr (Real.sqrt_nonneg 2)),
+        hξ_sum_sq, inv_pow, Real.sq_sqrt (by norm_num)]
+      norm_num
+    nlinarith [norm_nonneg Ψ]
+  have hUΨ : U Ψ = r • (ξ₁ - ξ₂) := by
+    dsimp [Ψ]
+    rw [U.map_smul_of_tower, map_add, hUξ₁, hUξ₂, ← sub_eq_add_neg]
+  have hΨ_orth : ⟪Ψ, U Ψ⟫_ℂ = 0 := by
+    dsimp [Ψ]
+    rw [hUΨ]
+    simp_rw [RCLike.real_smul_eq_coe_smul (K := ℂ)]
+    rw [inner_smul_left, inner_smul_right, inner_add_left, inner_sub_right, inner_sub_right,
+      hξ₁₂_orth, ← inner_conj_symm ξ₂ ξ₁, hξ₁₂_orth,
+      inner_self_eq_norm_sq_to_K, inner_self_eq_norm_sq_to_K, hξ₁_norm, hξ₂_norm]
+    simp
   have hUΨ_ne : U Ψ ≠ Ψ := by
     intro heq
-    apply hv
-    have := congrArg (fun x : H ↦ ‖v‖ • x) heq
-    simpa [Ψ, map_smul, smul_smul, mul_inv_cancel₀ (norm_ne_zero_iff.mpr hv_ne)] using this
+    have h0 : ⟪Ψ, Ψ⟫_ℂ = 0 := by simpa [heq] using hΨ_orth
+    rw [inner_self_eq_norm_sq_to_K, hΨ_norm] at h0
+    norm_num at h0
   have hU_comm_A : ∀ a ∈ M_A, U * a = a * U := fun a ha ↦
     (VonNeumannAlgebra.mem_commutant_iff.mp
       (VonNeumannAlgebra.mem_center_iff.mp hU_center).2 a ha).symm
   have hU_comm_B : ∀ b ∈ M_B, U * b = b * U := fun b hb ↦
     (VonNeumannAlgebra.mem_commutant_iff.mp
       (hcomm (VonNeumannAlgebra.mem_center_iff.mp hU_center).1) b hb).symm
-  refine ⟨u, Ψ, hΨ_norm, hUΨ_ne, hU_comm_A, hU_comm_B, fun a ha b hb ↦ ?_⟩
-  have hU_star_mul : star U * U = 1 := congrArg Subtype.val (Unitary.coe_star_mul_self u)
+  refine ⟨u, Ψ, hΨ_norm, hU_not_bot, hΨ_orth, hUΨ_ne, hU_comm_A, hU_comm_B, fun a ha b hb ↦ ?_⟩
   have hU_ab : U * (a * b) = (a * b) * U := by
     rw [← mul_assoc, hU_comm_A a ha, mul_assoc, hU_comm_B b hb, ← mul_assoc]
   change ⟪U Ψ, (a * b) (U Ψ)⟫_ℂ = ⟪Ψ, (a * b) Ψ⟫_ℂ
@@ -303,7 +302,7 @@ theorem exists_nonscalar_unitary_and_ne_of_not_isFactor {M_A M_B : VonNeumannAlg
 /-! ### Haag Duality -/
 
 /-- A pair of von Neumann algebras `M_A, M_B` on `H` satisfies **Haag duality** if `M_B = M_A'`. -/
-def HasHaagDuality (M_A M_B : VonNeumannAlgebra H) : Prop :=
+@[expose] def HasHaagDuality (M_A M_B : VonNeumannAlgebra H) : Prop :=
   M_B = M_A.commutant
 
 /-- Definitional unfolding of `HasHaagDuality`. -/
@@ -363,7 +362,7 @@ theorem not_hasHaagDuality_iff_lt_commutant {M_A M_B : VonNeumannAlgebra H}
 
 /-- Two vectors `Ψ, Φ : H` induce the **same reduced functional (marginal)** on `M_A` if
 `⟪Ψ, a Ψ⟫ = ⟪Φ, a Φ⟫` for every `a ∈ M_A`. -/
-def HasSameMarginal (M_A : VonNeumannAlgebra H) (Ψ Φ : H) : Prop :=
+@[expose] def HasSameMarginal (M_A : VonNeumannAlgebra H) (Ψ Φ : H) : Prop :=
   ∀ a ∈ M_A, ⟪Ψ, a Ψ⟫_ℂ = ⟪Φ, a Φ⟫_ℂ
 
 /-- Definitional unfolding of `HasSameMarginal`. -/
@@ -417,7 +416,7 @@ theorem hasSameMarginal_of_unitary_commutant {M_A : VonNeumannAlgebra H}
 whenever two pure state vectors `Φ, Ψ : H` (`‖Φ‖ = 1`, `‖Ψ‖ = 1`) satisfy
 `⟪Ψ, a Ψ⟫ = ⟪Φ, a Φ⟫` for all `a ∈ M_A`, for every `ε > 0` there exists a unitary `u ∈ M_B`
 such that `|⟪Ψ, u Φ⟫| ≥ 1 - ε`. -/
-def HasUhlmannProperty (M_A M_B : VonNeumannAlgebra H) : Prop :=
+@[expose] def HasUhlmannProperty (M_A M_B : VonNeumannAlgebra H) : Prop :=
   ∀ ⦃Φ Ψ : H⦄, ‖Φ‖ = 1 → ‖Ψ‖ = 1 → HasSameMarginal M_A Ψ Φ →
     ∀ ε : ℝ, 0 < ε → ∃ u : unitary M_B, 1 - ε ≤ ‖⟪Ψ, (u : H →L[ℂ] H) Φ⟫_ℂ‖
 

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jin Yan, "Coherence and Transients in
-   Nonlocally Coupled Dissipative Kicked Rotors", arXiv:2506.10828 (v1),
+   Nonlocally Coupled Dissipative Kicked Rotors", arXiv:2506.10828 (v2),
    https://arxiv.org/abs/2506.10828, DOI: https://doi.org/10.1103/652d-6vhw. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 Formalizes the wavenumber-selection analysis and quantitative regime bounds at `N = 100`
 from Section III.A of Jin Yan, *Coherence and Transients in Nonlocally Coupled Dissipative Kicked
-Rotors*, `arXiv:2506.10828v1`:
+Rotors*, `arXiv:2506.10828v2`:
 - Non-realizability of wavenumber `l = 1` for `1 ≤ Pc ≤ 49` (`Pc < N / 2`, matching Fig. 3),
   together with the exact boundary classification at `Pc = 50 = N / 2` where
   `S_50(2π / 100) = -1 = S_min` ties all 50 odd wavenumbers (`Section II` and `Section III.A`).

@@ -21,7 +21,7 @@ import Mathlib.Analysis.InnerProductSpace.Harmonic.Constructions
 # Infinitesimal Cayley–Klein Bound and Poisson Rigidity for Minimal Disks
 
 This file formalizes the core analytic ingredient of the Forstnerič–Kalaj Schwarz–Pick lemma
-(Theorem `th:distance-decreasing` of David Kalaj, `arXiv:2509.09471v1`): the `L^2` Poisson-kernel
+(Theorem `th:distance-decreasing` of David Kalaj, `arXiv:2509.09471v4`): the `L^2` Poisson-kernel
 identity and infinitesimal Cayley–Klein estimate at the origin (`infinitesimal_ck_at_zero`),
 together with its affine-disk rigidity characterization (`IsAffineDiskMap`).
 

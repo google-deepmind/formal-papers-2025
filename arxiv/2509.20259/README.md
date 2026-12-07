@@ -1,20 +1,22 @@
 # Counting $2 \times 2$ integer matrices with a given determinant (`arXiv:2509.20259`)
 
-Formalization in Lean 4 of Jonathan Chapman and Akshat Mudgal, *Counting $2 \times 2$ integer matrices with a given determinant* (`arXiv:2509.20259v2`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Jonathan Chapman and Akshat Mudgal, *Counting $2 \times 2$ integer matrices with a given determinant* (`arXiv:2509.20259v3`).
 
 ## Source & Attribution
 
 - **Title**: *Counting $2 \times 2$ integer matrices with a given determinant*
 - **Author(s)**: Jonathan Chapman, Akshat Mudgal
 - **Copyright**: Copyright © 2026 Jonathan Chapman, Akshat Mudgal (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.20259 (`arXiv:2509.20259v2`); arXiv math.NT (2026)
+- **Source**: https://arxiv.org/abs/2509.20259 (`arXiv:2509.20259v3`); arXiv math.NT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
-This formalization covers all mathematical definitions, auxiliary lemmas, preliminary congruence reductions, main asymptotic results, and error-term lower bounds in Sections 1–4 of `Paper_1.tex` (`arXiv:2509.20259v2`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero additional axioms.
+This formalization covers all mathematical definitions, auxiliary lemmas, preliminary congruence reductions, main asymptotic results, and error-term lower bounds in Sections 1–4 of `Paper_1.tex` (`arXiv:2509.20259v3`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero additional axioms.
 
 For positive integers $h, N \in \mathbb{N}$ with $1 \le h \le 2N^2$, let
 $$T(h, N) = \bigl|\{(a, b, c, d) \in [-N, N]^4 \cap \mathbb{Z}^4 : ad - bc = h\}\bigr| = \frac{16}{\zeta(2)} N^2 \Bigl(\sum_{d \mid h} \frac{1}{d}\Bigr) + E_{\ell^\infty}(h, N).$$
@@ -46,4 +48,4 @@ All declarations live in `namespace Papers.arxiv_2509_20259` and are re-exported
 
 ## Formalization Notes
 
-- **Lemma 2.1 (Section 2, `Paper_1.tex:279–282`, `arXiv:2509.20259v2`)**: The statement allows $1 \le q \le u$ while indexing the sum over $1 \le v < u$. At the boundary case $u = q = r = 1$, the strict range $1 \le v < 1$ is empty (giving $0$), whereas $\varphi(1)/\varphi(1) = 1$ (formalized under standard Lean axioms in `Papers.arxiv_2509_20259.sum_coprime_Ico_modEq_one_ne` and `Papers.arxiv_2509_20259.not_forall_sum_coprime_Ico_modEq_eq_totient_div`). The source proof's group-homomorphism argument on $(\mathbb{Z}/u\mathbb{Z})^\times$ holds verbatim for all $1 \le q \le u$ when indexing over $0 \le v < u$ (`Papers.arxiv_2509_20259.sum_coprime_range_modEq_eq_totient_div`), and the $1 \le v < u$ formulation holds under the sharp condition $u \ge 2$ (`Papers.arxiv_2509_20259.sum_coprime_Ico_modEq_eq_totient_div`, `Papers.arxiv_2509_20259.cast_sum_coprime_Ico_modEq_eq_totient_div`), which covers every downstream application in Sections 2 and 4 (where $u > 1$). No main results are affected.
+- **Lemma 2.1 (Section 2, `Paper_1.tex:279–282`, `arXiv:2509.20259v3`)**: The statement allows $1 \le q \le u$ while indexing the sum over $1 \le v < u$. At the boundary case $u = q = r = 1$, the strict range $1 \le v < 1$ is empty (giving $0$), whereas $\varphi(1)/\varphi(1) = 1$ (formalized under standard Lean axioms in `Papers.arxiv_2509_20259.sum_coprime_Ico_modEq_one_ne` and `Papers.arxiv_2509_20259.not_forall_sum_coprime_Ico_modEq_eq_totient_div`). The source proof's group-homomorphism argument on $(\mathbb{Z}/u\mathbb{Z})^\times$ holds verbatim for all $1 \le q \le u$ when indexing over $0 \le v < u$ (`Papers.arxiv_2509_20259.sum_coprime_range_modEq_eq_totient_div`), and the $1 \le v < u$ formulation holds under the sharp condition $u \ge 2$ (`Papers.arxiv_2509_20259.sum_coprime_Ico_modEq_eq_totient_div`, `Papers.arxiv_2509_20259.cast_sum_coprime_Ico_modEq_eq_totient_div`), which covers every downstream application in Sections 2 and 4 (where $u > 1$). No main results are affected.

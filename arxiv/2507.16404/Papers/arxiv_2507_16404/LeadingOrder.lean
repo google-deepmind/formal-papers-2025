@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: J. Anglada Lloveras, M. Aguareles, E.
    Barrabés, "Analysis of travelling wave equations in sorption processes", arXiv:2507.16404
-   (v1), https://arxiv.org/abs/2507.16404. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2507.16404. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,7 +24,7 @@ import TauCeti.Analysis.ODE.GlobalSolution
 
 Formalization of Subsection 3.1 (`\label{prop1}`, lines 415–473) of J. Anglada Lloveras,
 M. Aguareles, and E. Barrabés, *Analysis of travelling-wave equations in sorption processes*
-(`arXiv:2507.16404v1`):
+(`arXiv:2507.16404v3`):
 
 1. **Leading-order ODE (`\eqref{eq:leadProb}`, `\eqref{eq:lead}`, `\eqref{eq:lead_BC_ad}`)**:
    setting `Pe⁻¹ = 0` in `\eqref{eq:ODE2n}` yields the first-order autonomous ODE
@@ -55,7 +55,7 @@ M. Aguareles, and E. Barrabés, *Analysis of travelling-wave equations in sorpti
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2507.16404v1`), `\label{eq:leadProb}`,
+- `main.tex` (`arXiv:2507.16404v3`), `\label{eq:leadProb}`,
   `\label{eq:lead}`, `\label{eq:lead_BC_ad}`, `\label{prop1}`, `\label{eq:p}`, and lines 468–471
   (where `n, m ∈ ℕ` in `\ref{prop1}` denotes positive integers `1 ≤ m`, `1 ≤ n`).
 -/

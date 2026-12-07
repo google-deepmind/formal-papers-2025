@@ -56,27 +56,28 @@ Toledo-Zucco, Gouaisbaut, and Chapput (arXiv:2512.02579v1).
 ## Source correspondence
 
 * Section II:
-  * `\eqref{Eq:SYS1}`: `IsOpenLoopDelayedSol`
-  * `\eqref{Eq:SYS2}`: `IsTransportPDESol`, `IsOpenLoopCascadeSol`,
+  * System (1): `IsOpenLoopDelayedSol`
+  * System (2): `IsTransportPDESol`, `IsOpenLoopCascadeSol`,
     `isOpenLoopCascadeSol_iff_isOpenLoopDelayedSol`
-  * `\eqref{Eq:DesiredCL2}` and unnumbered backstepping transformation: `backsteppingKernel`,
+  * Target system (3) and unnumbered backstepping transformation: `backsteppingKernel`,
     `backsteppingStateRow`, `backsteppingTransform`, `IsDesiredClosedLoopSol`,
     `backsteppingTransform_zero`, `ode_rhs_eq_desired_of_backsteppingTransform`
-  * `\eqref{Eq:ControlLaw}`: `idealBacksteppingControl`, `backsteppingTransform_self_eq_zero_iff`,
+  * Control law (4): `idealBacksteppingControl`, `backsteppingTransform_self_eq_zero_iff`,
     `desiredClosedLoop_after_delay`
 * Section III:
-  * `\eqref{Eq:ODE}`–`\eqref{Eq:Matrices}` and Remark 1: `approxTransportState`, `galerkinEd`,
+  * Equations (5)–(13) and Remark 1: `approxTransportState`, `galerkinEd`,
     `galerkinAd`, `galerkinBd`, `galerkin_ibp_entry`, `galerkin_rhs_eq_of_boundary`,
     `galerkinAd_add_transpose`, `approxTransportEnergy`, `hasDerivAt_approxTransportEnergy`
-  * Section III.B, equations `(14)`–`(16)`: `meshStep`,
-    `pwLinearBasis`, `matrixEd`, `matrixAd`, `matrixBd`, `matrixEd_isSymm`, `matrixEd_posDef`,
-    `matrixEd_isUnit`
-  * Section III.C, `\eqref{Eq:DynamicController}`–`\eqref{Eq:K1K2}`: `gainK1`, `gainK2`,
+  * Section III.B, equations (14)–(16): `meshStep`, `pwLinearBasis`, `pwLinearBasisDeriv`,
+    `matrixEd`, `matrixAd`, `matrixBd`, `matrixEd_isSymm`, `matrixEd_posDef`, `matrixEd_isUnit`
+    (general-$N$ integral identities `galerkinEd_pwLinearBasis` and `galerkinAd_pwLinearBasis` are
+    proved in `GalerkinPwLinear.lean`)
+  * Section III.C, equations (17)–(18): `gainK1`, `gainK2`,
     `tildeAd`, `tildeBd`, `dynamicControlLaw`, `IsDynamicControllerSol`,
     `idealBacksteppingControl_approx_eq_dynamicControlLaw`, `dynamicController_ode_iff`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_02579
 
@@ -103,10 +104,10 @@ theorem isOpenLoopDelayedSol_def {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
       ((∀ t ≥ 0, ∀ i : Fin n,
         HasDerivAt (fun s ↦ X s i) ((A *ᵥ X t) i + B i 0 * U (t - D)) t) ∧
       (∀ ζ ∈ Set.Icc 0 D, U (ζ - D) = u0 ζ) ∧
-      X 0 = X0) :=
-  rfl
+      X 0 = X0) := by
+  unfold IsOpenLoopDelayedSol; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isOpenLoopDelayedSol_iff {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Matrix (Fin n) (Fin 1) ℝ) (D : ℝ) (X0 : Fin n → ℝ) (u0 : ℝ → ℝ)
     (X : ℝ → Fin n → ℝ) (U : ℝ → ℝ) :
@@ -114,8 +115,8 @@ theorem isOpenLoopDelayedSol_iff {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
       (∀ t ≥ 0, ∀ i : Fin n,
         HasDerivAt (fun s ↦ X s i) ((A *ᵥ X t) i + B i 0 * U (t - D)) t) ∧
       (∀ ζ ∈ Set.Icc 0 D, U (ζ - D) = u0 ζ) ∧
-      X 0 = X0 :=
-  Iff.rfl
+      X 0 = X0 := by
+  rw [isOpenLoopDelayedSol_def]
 
 /-- Solution predicate for the 1D transport partial differential equation on $[0, D] \times
 [0, \infty)$:
@@ -136,10 +137,10 @@ theorem isTransportPDESol_def (D : ℝ) (u0 : ℝ → ℝ) (U : ℝ → ℝ) (u 
       (∀ ζ ∈ Set.Icc 0 D, ∀ t ≥ 0,
         HasDerivAt (fun y ↦ u y t) (deriv (fun y ↦ u y t) ζ) ζ) ∧
       (∀ t ≥ 0, u D t = U t) ∧
-      (∀ ζ ∈ Set.Icc 0 D, u ζ 0 = u0 ζ)) :=
-  rfl
+      (∀ ζ ∈ Set.Icc 0 D, u ζ 0 = u0 ζ)) := by
+  unfold IsTransportPDESol; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isTransportPDESol_iff (D : ℝ) (u0 : ℝ → ℝ) (U : ℝ → ℝ) (u : ℝ → ℝ → ℝ) :
     IsTransportPDESol D u0 U u ↔
       (∀ ζ ∈ Set.Icc 0 D, ∀ t ≥ 0,
@@ -147,8 +148,8 @@ theorem isTransportPDESol_iff (D : ℝ) (u0 : ℝ → ℝ) (U : ℝ → ℝ) (u 
       (∀ ζ ∈ Set.Icc 0 D, ∀ t ≥ 0,
         HasDerivAt (fun y ↦ u y t) (deriv (fun y ↦ u y t) ζ) ζ) ∧
       (∀ t ≥ 0, u D t = U t) ∧
-      (∀ ζ ∈ Set.Icc 0 D, u ζ 0 = u0 ζ) :=
-  Iff.rfl
+      (∀ ζ ∈ Set.Icc 0 D, u ζ 0 = u0 ζ) := by
+  rw [isTransportPDESol_def]
 
 /-- Solution predicate for the open-loop ODE-transport PDE cascade interconnecting the ODE
 $\dot{X}(t) = A X(t) + B u(0, t)$ with the transport PDE on $[0, D]$. -/
@@ -167,10 +168,10 @@ theorem isOpenLoopCascadeSol_def {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
       ((∀ t ≥ 0, ∀ i : Fin n,
         HasDerivAt (fun s ↦ X s i) ((A *ᵥ X t) i + B i 0 * u 0 t) t) ∧
       IsTransportPDESol D u0 U u ∧
-      X 0 = X0) :=
-  rfl
+      X 0 = X0) := by
+  unfold IsOpenLoopCascadeSol; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isOpenLoopCascadeSol_iff {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Matrix (Fin n) (Fin 1) ℝ) (D : ℝ) (X0 : Fin n → ℝ) (u0 : ℝ → ℝ)
     (X : ℝ → Fin n → ℝ) (U : ℝ → ℝ) (u : ℝ → ℝ → ℝ) :
@@ -178,8 +179,8 @@ theorem isOpenLoopCascadeSol_iff {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
       (∀ t ≥ 0, ∀ i : Fin n,
         HasDerivAt (fun s ↦ X s i) ((A *ᵥ X t) i + B i 0 * u 0 t) t) ∧
       IsTransportPDESol D u0 U u ∧
-      X 0 = X0 :=
-  Iff.rfl
+      X 0 = X0 := by
+  rw [isOpenLoopCascadeSol_def]
 
 /-- For a differentiable input signal $U : \mathbb{R} \to \mathbb{R}$ matching the initial history
 $U(\zeta - D) = u_0(\zeta)$ on $[0, D]$, the travelling-wave profile
@@ -239,13 +240,13 @@ theorem isOpenLoopCascadeSol_iff_isOpenLoopDelayedSol {n : ℕ}
 
 /-- The scalar convolution kernel $K e^{A s} B$ appearing in the PDE-backstepping transformation
 and infinite-dimensional Smith-predictor control law. -/
-noncomputable def backsteppingKernel {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def backsteppingKernel {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Matrix (Fin n) (Fin 1) ℝ) (K : Matrix (Fin 1) (Fin n) ℝ) (s : ℝ) : ℝ :=
   (K * NormedSpace.exp (s • A) * B) 0 0
 
 /-- The row vector gain $K e^{A s} \in \mathbb{R}^{1 \times n}$ appearing in the PDE-backstepping
 transformation and Smith-predictor state feedback term. -/
-noncomputable def backsteppingStateRow {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def backsteppingStateRow {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (K : Matrix (Fin 1) (Fin n) ℝ) (s : ℝ) : Matrix (Fin 1) (Fin n) ℝ :=
   K * NormedSpace.exp (s • A)
 
@@ -253,7 +254,7 @@ noncomputable def backsteppingStateRow {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ
 variable
 $$w(\zeta, t) = u(\zeta, t) - \int_0^\zeta K e^{A(\zeta - y)} B u(y, t)\,dy
   - K e^{A \zeta} X(t).$$ -/
-noncomputable def backsteppingTransform {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def backsteppingTransform {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Matrix (Fin n) (Fin 1) ℝ) (K : Matrix (Fin 1) (Fin n) ℝ)
     (X : ℝ → Fin n → ℝ) (u : ℝ → ℝ → ℝ) (ζ t : ℝ) : ℝ :=
   u ζ t - (∫ y in (0 : ℝ)..ζ, backsteppingKernel A B K (ζ - y) * u y t) -
@@ -261,7 +262,7 @@ noncomputable def backsteppingTransform {n : ℕ} (A : Matrix (Fin n) (Fin n) �
 
 /-- The infinite-dimensional PDE-backstepping Smith-predictor control law
 $$U(t) = \int_0^D K e^{A(D - \zeta)} B u(\zeta, t)\,d\zeta + K e^{A D} X(t).$$ -/
-noncomputable def idealBacksteppingControl {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def idealBacksteppingControl {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Matrix (Fin n) (Fin 1) ℝ) (K : Matrix (Fin 1) (Fin n) ℝ) (D : ℝ)
     (X : ℝ → Fin n → ℝ) (u : ℝ → ℝ → ℝ) (t : ℝ) : ℝ :=
   (∫ ζ in (0 : ℝ)..D, backsteppingKernel A B K (D - ζ) * u ζ t) +
@@ -283,18 +284,18 @@ theorem isDesiredClosedLoopSol_def {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     IsDesiredClosedLoopSol A B K D w0 X w =
       ((∀ t ≥ 0, ∀ i : Fin n,
         HasDerivAt (fun s ↦ X s i) (((A + B * K) *ᵥ X t) i + B i 0 * w 0 t) t) ∧
-      IsTransportPDESol D w0 (fun _ ↦ 0) w) :=
-  rfl
+      IsTransportPDESol D w0 (fun _ ↦ 0) w) := by
+  unfold IsDesiredClosedLoopSol; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isDesiredClosedLoopSol_iff {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Matrix (Fin n) (Fin 1) ℝ) (K : Matrix (Fin 1) (Fin n) ℝ)
     (D : ℝ) (w0 : ℝ → ℝ) (X : ℝ → Fin n → ℝ) (w : ℝ → ℝ → ℝ) :
     IsDesiredClosedLoopSol A B K D w0 X w ↔
       (∀ t ≥ 0, ∀ i : Fin n,
         HasDerivAt (fun s ↦ X s i) (((A + B * K) *ᵥ X t) i + B i 0 * w 0 t) t) ∧
-      IsTransportPDESol D w0 (fun _ ↦ 0) w :=
-  Iff.rfl
+      IsTransportPDESol D w0 (fun _ ↦ 0) w := by
+  rw [isDesiredClosedLoopSol_def]
 
 /-- At the outlet boundary $\zeta = 0$, the backstepping transformation reduces to
 $w(0, t) = u(0, t) - K X(t)$. -/
@@ -357,29 +358,31 @@ theorem desiredClosedLoop_after_delay {n : ℕ}
 /-- The separated spatial-temporal Galerkin approximation
 $$\hat{u}(\zeta, t) := \phi(\zeta)^\top \hat{u}_d(t)$$
 of the transport state on $[0, D]$. -/
-def approxTransportState {N : ℕ} (φ : ℝ → Fin N → ℝ) (ud : ℝ → Fin N → ℝ) (ζ t : ℝ) : ℝ :=
+@[expose] def approxTransportState {N : ℕ} (φ : ℝ → Fin N → ℝ) (ud : ℝ → Fin N → ℝ)
+    (ζ t : ℝ) : ℝ :=
   dotProduct (φ ζ) (ud t)
 
 /-- The Galerkin mass matrix
 $$E_d = \int_0^D \phi(\zeta)\phi(\zeta)^\top\,d\zeta \in \mathbb{R}^{N \times N}.$$ -/
-noncomputable def galerkinEd {N : ℕ} (D : ℝ) (φ : ℝ → Fin N → ℝ) : Matrix (Fin N) (Fin N) ℝ :=
+@[expose] noncomputable def galerkinEd {N : ℕ} (D : ℝ) (φ : ℝ → Fin N → ℝ) :
+    Matrix (Fin N) (Fin N) ℝ :=
   Matrix.of fun i j ↦ ∫ ζ in (0 : ℝ)..D, φ ζ i * φ ζ j
 
 /-- The structure-preserving Galerkin drift matrix obtained after integration by parts:
 $$A_d = -\int_0^D \frac{\partial \phi}{\partial \zeta}(\zeta)\phi(\zeta)^\top\,d\zeta
   - \phi(0)\phi(0)^\top \in \mathbb{R}^{N \times N}.$$ -/
-noncomputable def galerkinAd {N : ℕ} (D : ℝ) (φ φ' : ℝ → Fin N → ℝ) :
+@[expose] noncomputable def galerkinAd {N : ℕ} (D : ℝ) (φ φ' : ℝ → Fin N → ℝ) :
     Matrix (Fin N) (Fin N) ℝ :=
   Matrix.of fun i j ↦ -(∫ ζ in (0 : ℝ)..D, φ' ζ i * φ ζ j) - φ 0 i * φ 0 j
 
 /-- The Galerkin boundary input matrix
 $$B_d = \phi(D) \in \mathbb{R}^{N \times 1}.$$ -/
-def galerkinBd {N : ℕ} (D : ℝ) (φ : ℝ → Fin N → ℝ) : Matrix (Fin N) (Fin 1) ℝ :=
+@[expose] def galerkinBd {N : ℕ} (D : ℝ) (φ : ℝ → Fin N → ℝ) : Matrix (Fin N) (Fin 1) ℝ :=
   Matrix.of fun i _ ↦ φ D i
 
 /-- The discretized $L^2$ transport energy (Lyapunov function)
 $$\mathcal{E}_d(t) = \frac{1}{2} \hat{u}_d(t)^\top E_d \hat{u}_d(t).$$ -/
-noncomputable def approxTransportEnergy {N : ℕ} (D : ℝ) (φ : ℝ → Fin N → ℝ)
+@[expose] noncomputable def approxTransportEnergy {N : ℕ} (D : ℝ) (φ : ℝ → Fin N → ℝ)
     (ud : ℝ → Fin N → ℝ) (t : ℝ) : ℝ :=
   (1 / 2 : ℝ) * dotProduct (ud t) (galerkinEd D φ *ᵥ ud t)
 
@@ -437,30 +440,134 @@ theorem dotProduct_galerkinEd_mulVec_nonneg {N : ℕ} (D : ℝ) (hD : 0 ≤ D)
   rw [dotProduct_galerkinEd_mulVec D φ hCont v]
   exact intervalIntegral.integral_nonneg hD fun ζ _ ↦ sq_nonneg _
 
+private theorem integral_eq_sub_of_hasDerivAt_off_finset_le {f f' : ℝ → ℝ}
+    {S : Finset ℝ} {a b : ℝ} (hab : a ≤ b)
+    (hCont : ContinuousOn f (Set.Icc a b))
+    (hInt : IntervalIntegrable f' MeasureTheory.volume a b)
+    (hDeriv : ∀ x ∈ Set.Ioo a b, x ∉ S → HasDerivAt f (f' x) x) :
+    (∫ x in a..b, f' x) = f b - f a := by
+  suffices h : ∀ n : ℕ, ∀ (S' : Finset ℝ) (a' b' : ℝ), a' ≤ b' →
+      (S'.filter (· ∈ Set.Ioo a' b')).card ≤ n →
+      ContinuousOn f (Set.Icc a' b') →
+      IntervalIntegrable f' MeasureTheory.volume a' b' →
+      (∀ x ∈ Set.Ioo a' b', x ∉ S' → HasDerivAt f (f' x) x) →
+      (∫ x in a'..b', f' x) = f b' - f a' from
+    h (S.filter (· ∈ Set.Ioo a b)).card S a b hab le_rfl hCont hInt hDeriv
+  intro n
+  induction n with
+  | zero =>
+    intro S' a' b' ha'b' hCard hCont' hInt' hDeriv'
+    have hEmpty : S'.filter (· ∈ Set.Ioo a' b') = ∅ :=
+      Finset.card_eq_zero.mp (Nat.eq_zero_of_le_zero hCard)
+    refine intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le ha'b' hCont' ?_ hInt'
+    intro x hx
+    refine hDeriv' x hx ?_
+    intro hxS'
+    have hxMem : x ∈ S'.filter (· ∈ Set.Ioo a' b') := Finset.mem_filter.mpr ⟨hxS', hx⟩
+    rw [hEmpty] at hxMem
+    exact Finset.notMem_empty x hxMem
+  | succ n ih =>
+    intro S' a' b' ha'b' hCard hCont' hInt' hDeriv'
+    by_cases hNonempty : (S'.filter (· ∈ Set.Ioo a' b')).Nonempty
+    · obtain ⟨c, hc⟩ := hNonempty
+      rw [Finset.mem_filter] at hc
+      rcases hc with ⟨hcS', hcIoo⟩
+      have hac : a' ≤ c := le_of_lt hcIoo.1
+      have hcb : c ≤ b' := le_of_lt hcIoo.2
+      have hIcc1 : Set.Icc a' c ⊆ Set.Icc a' b' := Set.Icc_subset_Icc_right hcb
+      have hIcc2 : Set.Icc c b' ⊆ Set.Icc a' b' := Set.Icc_subset_Icc_left hac
+      have hInt1 : IntervalIntegrable f' MeasureTheory.volume a' c :=
+        hInt'.mono_set (Set.uIcc_subset_uIcc Set.left_mem_uIcc
+          (Set.mem_uIcc_of_le hcIoo.1.le hcIoo.2.le))
+      have hInt2 : IntervalIntegrable f' MeasureTheory.volume c b' :=
+        hInt'.mono_set (Set.uIcc_subset_uIcc (Set.mem_uIcc_of_le hcIoo.1.le hcIoo.2.le)
+          Set.right_mem_uIcc)
+      have hFilt1 : (S'.erase c).filter (· ∈ Set.Ioo a' c) ⊂ S'.filter (· ∈ Set.Ioo a' b') := by
+        rw [Finset.ssubset_iff_of_subset]
+        · refine ⟨c, Finset.mem_filter.mpr ⟨hcS', hcIoo⟩, ?_⟩
+          simp
+        · intro x hx
+          rw [Finset.mem_filter, Finset.mem_erase] at hx
+          exact Finset.mem_filter.mpr ⟨hx.1.2, hx.2.1, lt_trans hx.2.2 hcIoo.2⟩
+      have hFilt2 : (S'.erase c).filter (· ∈ Set.Ioo c b') ⊂ S'.filter (· ∈ Set.Ioo a' b') := by
+        rw [Finset.ssubset_iff_of_subset]
+        · refine ⟨c, Finset.mem_filter.mpr ⟨hcS', hcIoo⟩, ?_⟩
+          simp
+        · intro x hx
+          rw [Finset.mem_filter, Finset.mem_erase] at hx
+          exact Finset.mem_filter.mpr ⟨hx.1.2, lt_trans hcIoo.1 hx.2.1, hx.2.2⟩
+      have hCard1 : ((S'.erase c).filter (· ∈ Set.Ioo a' c)).card ≤ n :=
+        Nat.lt_succ_iff.mp (lt_of_lt_of_le (Finset.card_lt_card hFilt1) hCard)
+      have hCard2 : ((S'.erase c).filter (· ∈ Set.Ioo c b')).card ≤ n :=
+        Nat.lt_succ_iff.mp (lt_of_lt_of_le (Finset.card_lt_card hFilt2) hCard)
+      have hDeriv1 : ∀ x ∈ Set.Ioo a' c, x ∉ S'.erase c → HasDerivAt f (f' x) x := by
+        intro x hx hxNot
+        refine hDeriv' x ⟨hx.1, lt_trans hx.2 hcIoo.2⟩ ?_
+        intro hxS'
+        exact hxNot (Finset.mem_erase.mpr ⟨ne_of_lt hx.2, hxS'⟩)
+      have hDeriv2 : ∀ x ∈ Set.Ioo c b', x ∉ S'.erase c → HasDerivAt f (f' x) x := by
+        intro x hx hxNot
+        refine hDeriv' x ⟨lt_trans hcIoo.1 hx.1, hx.2⟩ ?_
+        intro hxS'
+        exact hxNot (Finset.mem_erase.mpr ⟨ne_of_gt hx.1, hxS'⟩)
+      have h1 := ih (S'.erase c) a' c hac hCard1 (hCont'.mono hIcc1) hInt1 hDeriv1
+      have h2 := ih (S'.erase c) c b' hcb hCard2 (hCont'.mono hIcc2) hInt2 hDeriv2
+      rw [← intervalIntegral.integral_add_adjacent_intervals hInt1 hInt2, h1, h2]
+      ring
+    · rw [Finset.not_nonempty_iff_eq_empty] at hNonempty
+      refine intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le ha'b' hCont' ?_ hInt'
+      intro x hx
+      refine hDeriv' x hx ?_
+      intro hxS'
+      have hxMem : x ∈ S'.filter (· ∈ Set.Ioo a' b') := Finset.mem_filter.mpr ⟨hxS', hx⟩
+      rw [hNonempty] at hxMem
+      exact Finset.notMem_empty x hxMem
+
+private theorem integral_eq_sub_of_hasDerivAt_off_finset {f f' : ℝ → ℝ}
+    {S : Finset ℝ} {a b : ℝ}
+    (hCont : ContinuousOn f (Set.uIcc a b))
+    (hInt : IntervalIntegrable f' MeasureTheory.volume a b)
+    (hDeriv : ∀ x ∈ Set.Ioo (min a b) (max a b), x ∉ S → HasDerivAt f (f' x) x) :
+    (∫ x in a..b, f' x) = f b - f a := by
+  rcases le_total a b with hab | hba
+  · rw [Set.uIcc_of_le hab] at hCont
+    rw [min_eq_left hab, max_eq_right hab] at hDeriv
+    exact integral_eq_sub_of_hasDerivAt_off_finset_le hab hCont hInt hDeriv
+  · rw [Set.uIcc_of_ge hba] at hCont
+    rw [min_eq_right hba, max_eq_left hba] at hDeriv
+    rw [intervalIntegral.integral_symm]
+    have hEq := integral_eq_sub_of_hasDerivAt_off_finset_le hba hCont hInt.symm hDeriv
+    linarith
+
 /-- Entrywise integration-by-parts identity for the spatial Galerkin projection of the transport
-operator:
+operator under continuous, piecewise-$C^1$ basis functions on $[0, D]$:
 $$\int_0^D \phi_i(\zeta)\phi'_j(\zeta)\,d\zeta
   = \phi_i(D)\phi_j(D) - \phi_i(0)\phi_j(0) - \int_0^D \phi'_i(\zeta)\phi_j(\zeta)\,d\zeta
   = (A_d)_{ij} + \phi_i(D)\phi_j(D).$$ -/
 theorem galerkin_ibp_entry {N : ℕ} (D : ℝ) (φ φ' : ℝ → Fin N → ℝ)
     (hCont : ∀ i : Fin N, ContinuousOn (fun ζ ↦ φ ζ i) (Set.uIcc 0 D))
-    (hCont' : ∀ i : Fin N, ContinuousOn (fun ζ ↦ φ' ζ i) (Set.uIcc 0 D))
-    (hDeriv : ∀ ζ ∈ Set.uIcc 0 D, ∀ i : Fin N, HasDerivAt (fun y ↦ φ y i) (φ' ζ i) ζ)
+    (hInt' : ∀ i : Fin N, IntervalIntegrable (fun ζ ↦ φ' ζ i) MeasureTheory.volume 0 D)
+    (hDeriv : ∃ S : Finset ℝ,
+      ∀ ζ ∈ Set.Ioo (min 0 D) (max 0 D), ζ ∉ S → ∀ i : Fin N,
+        HasDerivAt (fun y ↦ φ y i) (φ' ζ i) ζ)
     (i j : Fin N) :
     (∫ ζ in (0 : ℝ)..D, φ ζ i * φ' ζ j) =
       galerkinAd D φ φ' i j + φ D i * φ D j := by
-  have hProdDeriv : ∀ ζ ∈ Set.uIcc 0 D,
+  obtain ⟨S, hS⟩ := hDeriv
+  have hProdDeriv : ∀ ζ ∈ Set.Ioo (min 0 D) (max 0 D), ζ ∉ S →
       HasDerivAt (fun y ↦ φ y i * φ y j)
         (φ' ζ i * φ ζ j + φ ζ i * φ' ζ j) ζ :=
-    fun ζ hζ ↦ (hDeriv ζ hζ i).mul (hDeriv ζ hζ j)
+    fun ζ hζ hζS ↦ (hS ζ hζ hζS i).mul (hS ζ hζ hζS j)
   have hInt1 : IntervalIntegrable (fun ζ ↦ φ' ζ i * φ ζ j) MeasureTheory.volume 0 D :=
-    ((hCont' i).mul (hCont j)).intervalIntegrable
+    (hInt' i).mul_continuousOn (hCont j)
   have hInt2 : IntervalIntegrable (fun ζ ↦ φ ζ i * φ' ζ j) MeasureTheory.volume 0 D :=
-    ((hCont i).mul (hCont' j)).intervalIntegrable
-  have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt hProdDeriv (hInt1.add hInt2)
+    (hInt' j).continuousOn_mul (hCont i)
+  have hFTC := integral_eq_sub_of_hasDerivAt_off_finset
+    ((hCont i).mul (hCont j)) (hInt1.add hInt2) hProdDeriv
   rw [intervalIntegral.integral_add hInt1 hInt2] at hFTC
   unfold galerkinAd
   simp only [of_apply]
+  simp only [Pi.mul_apply] at hFTC
   linarith
 
 /-- Under the boundary condition $\phi(D)^\top \hat{u}_d(t) = U(t)$, integrating the Galerkin
@@ -468,8 +575,10 @@ projection $\left(\int_0^D \phi \phi'^\top d\zeta\right)\hat{u}_d(t)$ by parts y
 structure-preserving right-hand side $A_d \hat{u}_d(t) + B_d U(t)$. -/
 theorem galerkin_rhs_eq_of_boundary {N : ℕ} (D : ℝ) (φ φ' : ℝ → Fin N → ℝ)
     (hCont : ∀ i : Fin N, ContinuousOn (fun ζ ↦ φ ζ i) (Set.uIcc 0 D))
-    (hCont' : ∀ i : Fin N, ContinuousOn (fun ζ ↦ φ' ζ i) (Set.uIcc 0 D))
-    (hDeriv : ∀ ζ ∈ Set.uIcc 0 D, ∀ i : Fin N, HasDerivAt (fun y ↦ φ y i) (φ' ζ i) ζ)
+    (hInt' : ∀ i : Fin N, IntervalIntegrable (fun ζ ↦ φ' ζ i) MeasureTheory.volume 0 D)
+    (hDeriv : ∃ S : Finset ℝ,
+      ∀ ζ ∈ Set.Ioo (min 0 D) (max 0 D), ζ ∉ S → ∀ i : Fin N,
+        HasDerivAt (fun y ↦ φ y i) (φ' ζ i) ζ)
     (ud : Fin N → ℝ) (U : ℝ) (hBd : dotProduct (φ D) ud = U) :
     (Matrix.of fun i j ↦ ∫ ζ in (0 : ℝ)..D, φ ζ i * φ' ζ j) *ᵥ ud =
       galerkinAd D φ φ' *ᵥ ud + fun i ↦ galerkinBd D φ i 0 * U := by
@@ -478,19 +587,21 @@ theorem galerkin_rhs_eq_of_boundary {N : ℕ} (D : ℝ) (φ φ' : ℝ → Fin N 
   rw [← hBd]
   simp only [dotProduct, Finset.mul_sum, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
-  rw [galerkin_ibp_entry D φ φ' hCont hCont' hDeriv i j]
+  rw [galerkin_ibp_entry D φ φ' hCont hInt' hDeriv i j]
   ring
 
 /-- Symmetric part of the Galerkin drift matrix $A_d$:
 $$A_d + A_d^\top = -\bigl(\phi(D)\phi(D)^\top + \phi(0)\phi(0)^\top\bigr).$$ -/
 theorem galerkinAd_add_transpose {N : ℕ} (D : ℝ) (φ φ' : ℝ → Fin N → ℝ)
     (hCont : ∀ i : Fin N, ContinuousOn (fun ζ ↦ φ ζ i) (Set.uIcc 0 D))
-    (hCont' : ∀ i : Fin N, ContinuousOn (fun ζ ↦ φ' ζ i) (Set.uIcc 0 D))
-    (hDeriv : ∀ ζ ∈ Set.uIcc 0 D, ∀ i : Fin N, HasDerivAt (fun y ↦ φ y i) (φ' ζ i) ζ) :
+    (hInt' : ∀ i : Fin N, IntervalIntegrable (fun ζ ↦ φ' ζ i) MeasureTheory.volume 0 D)
+    (hDeriv : ∃ S : Finset ℝ,
+      ∀ ζ ∈ Set.Ioo (min 0 D) (max 0 D), ζ ∉ S → ∀ i : Fin N,
+        HasDerivAt (fun y ↦ φ y i) (φ' ζ i) ζ) :
     galerkinAd D φ φ' + (galerkinAd D φ φ')ᵀ =
       -Matrix.of (fun i j ↦ φ D i * φ D j + φ 0 i * φ 0 j) := by
   ext i j
-  have hIBP := galerkin_ibp_entry D φ φ' hCont hCont' hDeriv i j
+  have hIBP := galerkin_ibp_entry D φ φ' hCont hInt' hDeriv i j
   rw [Matrix.add_apply, Matrix.transpose_apply, Matrix.neg_apply]
   simp only [galerkinAd, of_apply] at hIBP ⊢
   have hComm : (∫ ζ in (0 : ℝ)..D, φ ζ i * φ' ζ j) =
@@ -503,13 +614,15 @@ $$v^\top A_d v = -\frac{1}{2}\bigl(\phi(0)^\top v\bigr)^2
   - \frac{1}{2}\bigl(\phi(D)^\top v\bigr)^2.$$ -/
 theorem dotProduct_galerkinAd_mulVec {N : ℕ} (D : ℝ) (φ φ' : ℝ → Fin N → ℝ)
     (hCont : ∀ i : Fin N, ContinuousOn (fun ζ ↦ φ ζ i) (Set.uIcc 0 D))
-    (hCont' : ∀ i : Fin N, ContinuousOn (fun ζ ↦ φ' ζ i) (Set.uIcc 0 D))
-    (hDeriv : ∀ ζ ∈ Set.uIcc 0 D, ∀ i : Fin N, HasDerivAt (fun y ↦ φ y i) (φ' ζ i) ζ)
+    (hInt' : ∀ i : Fin N, IntervalIntegrable (fun ζ ↦ φ' ζ i) MeasureTheory.volume 0 D)
+    (hDeriv : ∃ S : Finset ℝ,
+      ∀ ζ ∈ Set.Ioo (min 0 D) (max 0 D), ζ ∉ S → ∀ i : Fin N,
+        HasDerivAt (fun y ↦ φ y i) (φ' ζ i) ζ)
     (v : Fin N → ℝ) :
     dotProduct v (galerkinAd D φ φ' *ᵥ v) =
       -(1 / 2 : ℝ) * (dotProduct (φ 0) v) ^ 2 -
         (1 / 2 : ℝ) * (dotProduct (φ D) v) ^ 2 := by
-  have hSym := galerkinAd_add_transpose D φ φ' hCont hCont' hDeriv
+  have hSym := galerkinAd_add_transpose D φ φ' hCont hInt' hDeriv
   have hTrans : dotProduct v ((galerkinAd D φ φ')ᵀ *ᵥ v) =
       dotProduct v (galerkinAd D φ φ' *ᵥ v) := by
     rw [dotProduct_mulVec, vecMul_transpose, dotProduct_comm]
@@ -534,16 +647,19 @@ theorem dotProduct_galerkinAd_mulVec {N : ℕ} (D : ℝ) (φ φ' : ℝ → Fin N
   linarith
 
 /-- Structure-preserving scattering energy balance (Remark 1): along any trajectory of the
-discretized transport ODE $E_d \dot{\hat{u}}_d(t) = A_d \hat{u}_d(t) + B_d U(t)$, the time
-derivative of the discretized energy $\mathcal{E}_d(t) = \frac{1}{2}\hat{u}_d^\top E_d \hat{u}_d$
-satisfies
+discretized transport ODE $E_d \dot{\hat{u}}_d(t) = A_d \hat{u}_d(t) + B_d U(t)$ with continuous,
+piecewise-$C^1$ basis functions $\phi$ (including piecewise-linear hat functions `pwLinearBasis`
+for all $N \ge 2$), the time derivative of the discretized energy
+$\mathcal{E}_d(t) = \frac{1}{2}\hat{u}_d^\top E_d \hat{u}_d$ satisfies
 $$\dot{\mathcal{E}}_d(t) = -\frac{1}{2}\hat{u}(0, t)^2
   - \frac{1}{2}\bigl(\hat{u}(D, t) - U(t)\bigr)^2 + \frac{1}{2}U(t)^2,$$
 so for $U(t) = 0$ the discretized ODE is Lyapunov stable for every approximation order $N$. -/
 theorem hasDerivAt_approxTransportEnergy {N : ℕ} (D : ℝ) (φ φ' : ℝ → Fin N → ℝ)
     (hCont : ∀ i : Fin N, ContinuousOn (fun ζ ↦ φ ζ i) (Set.uIcc 0 D))
-    (hCont' : ∀ i : Fin N, ContinuousOn (fun ζ ↦ φ' ζ i) (Set.uIcc 0 D))
-    (hDeriv : ∀ ζ ∈ Set.uIcc 0 D, ∀ i : Fin N, HasDerivAt (fun y ↦ φ y i) (φ' ζ i) ζ)
+    (hInt' : ∀ i : Fin N, IntervalIntegrable (fun ζ ↦ φ' ζ i) MeasureTheory.volume 0 D)
+    (hDeriv : ∃ S : Finset ℝ,
+      ∀ ζ ∈ Set.Ioo (min 0 D) (max 0 D), ζ ∉ S → ∀ i : Fin N,
+        HasDerivAt (fun y ↦ φ y i) (φ' ζ i) ζ)
     (ud : ℝ → Fin N → ℝ) (ud' : Fin N → ℝ) (U : ℝ → ℝ) (t : ℝ)
     (hUd : ∀ i : Fin N, HasDerivAt (fun s ↦ ud s i) (ud' i) t)
     (hODE : galerkinEd D φ *ᵥ ud' =
@@ -585,7 +701,7 @@ theorem hasDerivAt_approxTransportEnergy {N : ℕ} (D : ℝ) (φ φ' : ℝ → F
   have hHalf := hQuadDeriv.const_mul (1 / 2 : ℝ)
   unfold approxTransportEnergy approxTransportState
   convert hHalf using 1
-  rw [hODE, dotProduct_add, dotProduct_galerkinAd_mulVec D φ φ' hCont hCont' hDeriv (ud t)]
+  rw [hODE, dotProduct_add, dotProduct_galerkinAd_mulVec D φ φ' hCont hInt' hDeriv (ud t)]
   have hBdTerm : dotProduct (ud t) (fun i ↦ galerkinBd D φ i 0 * U t) =
       dotProduct (φ D) (ud t) * U t := by
     simp only [dotProduct, galerkinBd, of_apply, Finset.sum_mul]
@@ -597,12 +713,12 @@ theorem hasDerivAt_approxTransportEnergy {N : ℕ} (D : ℝ) (φ φ' : ℝ → F
 /-! ### Section III.B: Piecewise Linear Basis Functions and Sparse Matrices -/
 
 /-- The spatial mesh step size $h = \frac{D}{N - 1}$ for $N$ equidistant nodes on $[0, D]$. -/
-noncomputable def meshStep (D : ℝ) (N : ℕ) : ℝ :=
+@[expose] noncomputable def meshStep (D : ℝ) (N : ℕ) : ℝ :=
   D / ((N : ℝ) - 1)
 
 /-- The 0-indexed equidistant piecewise-linear hat basis function $\phi_j(\zeta)$ on $[0, D]$
 for $j \in \{0, \dots, N - 1\}$ (corresponding to $1 \le j_{\mathrm{paper}} = j + 1 \le N$). -/
-noncomputable def pwLinearBasis (D : ℝ) (N : ℕ) (j : Fin N) (ζ : ℝ) : ℝ :=
+@[expose] noncomputable def pwLinearBasis (D : ℝ) (N : ℕ) (j : Fin N) (ζ : ℝ) : ℝ :=
   let h := meshStep D N
   if j.val = 0 then
     if ζ ∈ Set.Icc 0 h then -(1 / h) * (ζ - h) else 0
@@ -617,6 +733,19 @@ noncomputable def pwLinearBasis (D : ℝ) (N : ℕ) (j : Fin N) (ζ : ℝ) : ℝ
       -(1 / h) * (ζ - ((j.val : ℝ) + 1) * h)
     else 0
 
+/-- Piecewise spatial derivative $\phi'_j(\zeta)$ of `pwLinearBasis D N j` on the open mesh
+subintervals $(k h, (k + 1) h)$ for $k \in \{0, \dots, N - 2\}$. -/
+@[expose] noncomputable def pwLinearBasisDeriv (D : ℝ) (N : ℕ) (j : Fin N) (ζ : ℝ) : ℝ :=
+  let h := meshStep D N
+  if j.val = 0 then
+    if ζ ∈ Set.Ioo 0 h then -(1 / h) else 0
+  else if j.val + 1 = N then
+    if ζ ∈ Set.Ioo (((N : ℝ) - 2) * h) (((N : ℝ) - 1) * h) then 1 / h else 0
+  else
+    if ζ ∈ Set.Ioo (((j.val : ℝ) - 1) * h) ((j.val : ℝ) * h) then 1 / h
+    else if ζ ∈ Set.Ioo ((j.val : ℝ) * h) (((j.val : ℝ) + 1) * h) then -(1 / h)
+    else 0
+
 /-- The closed-form sparse tridiagonal FEM mass matrix
 $$E_d = \frac{h}{6}\begin{bmatrix}
   2 & 1 & 0 & \cdots & 0 \\
@@ -625,7 +754,7 @@ $$E_d = \frac{h}{6}\begin{bmatrix}
   \vdots & \vdots & \ddots & \ddots & \ddots \\
   0 & 0 & 0 & \ddots & 2
 \end{bmatrix} \in \mathbb{R}^{N \times N}.$$ -/
-noncomputable def matrixEd (D : ℝ) (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
+@[expose] noncomputable def matrixEd (D : ℝ) (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
   Matrix.of fun i j ↦
     (meshStep D N / 6) *
       if i.val = j.val then
@@ -641,7 +770,7 @@ $$A_d = \frac{1}{2}\begin{bmatrix}
   \vdots & \vdots & \ddots & \ddots & \ddots \\
   0 & 0 & 0 & \ddots & -1
 \end{bmatrix} \in \mathbb{R}^{N \times N}.$$ -/
-noncomputable def matrixAd (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
+@[expose] noncomputable def matrixAd (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
   Matrix.of fun i j ↦
     (1 / 2 : ℝ) *
       if (i.val = 0 ∧ j.val = 0) ∨ (i.val + 1 = N ∧ j.val + 1 = N) ∨ i.val = j.val + 1 then -1
@@ -650,7 +779,7 @@ noncomputable def matrixAd (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
 
 /-- The closed-form FEM boundary input matrix
 $$B_d = \begin{bmatrix} 0 & 0 & \cdots & 0 & 1 \end{bmatrix}^\top \in \mathbb{R}^{N \times 1}.$$ -/
-def matrixBd (N : ℕ) : Matrix (Fin N) (Fin 1) ℝ :=
+@[expose] def matrixBd (N : ℕ) : Matrix (Fin N) (Fin 1) ℝ :=
   Matrix.of fun i _ ↦ if i.val + 1 = N then 1 else 0
 
 /-- For $D > 0$ and $N \ge 2$, the mesh step size $h = D / (N - 1)$ is strictly positive. -/
@@ -985,215 +1114,11 @@ theorem matrixEd_isUnit {D : ℝ} {N : ℕ} (hD : 0 < D) (hN : 2 ≤ N) :
     IsUnit (matrixEd D N) :=
   (matrixEd_posDef hD hN).isUnit
 
-/-- Elementary integral of the squared left-falling linear hat segment on $[0, h]$:
-$$\int_0^h \left(-\frac{1}{h}(\zeta - h)\right)^2 d\zeta = \frac{2 h}{6}.$$ -/
-theorem integral_leftHat_sq {h : ℝ} (hh : h ≠ 0) :
-    (∫ ζ in (0 : ℝ)..h, (-(1 / h) * (ζ - h)) ^ 2) = (h / 6) * 2 := by
-  let F : ℝ → ℝ := fun ζ ↦ (1 / (3 * h ^ 2)) * (ζ - h) ^ 3
-  have hDeriv : ∀ ζ ∈ Set.uIcc 0 h,
-      HasDerivAt F ((-(1 / h) * (ζ - h)) ^ 2) ζ := by
-    intro ζ _
-    have h1 : HasDerivAt (fun y : ℝ ↦ y - h) 1 ζ := (hasDerivAt_id ζ).sub_const h
-    have h2 : HasDerivAt (fun y : ℝ ↦ (y - h) ^ 3) (3 * (ζ - h) ^ (3 - 1) * 1) ζ :=
-      h1.pow 3
-    have h3 := h2.const_mul (1 / (3 * h ^ 2))
-    convert h3 using 1
-    field_simp
-  have hInt : IntervalIntegrable (fun ζ ↦ (-(1 / h) * (ζ - h)) ^ 2) MeasureTheory.volume 0 h :=
-    Continuous.intervalIntegrable (by continuity) 0 h
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hDeriv hInt]
-  dsimp [F]
-  field_simp
-  ring
-
-/-- Elementary integral of the squared right-rising linear hat segment on $[0, h]$:
-$$\int_0^h \left(\frac{1}{h}\zeta\right)^2 d\zeta = \frac{2 h}{6}.$$ -/
-theorem integral_rightHat_sq {h : ℝ} (hh : h ≠ 0) :
-    (∫ ζ in (0 : ℝ)..h, ((1 / h) * ζ) ^ 2) = (h / 6) * 2 := by
-  let F : ℝ → ℝ := fun ζ ↦ (1 / (3 * h ^ 2)) * ζ ^ 3
-  have hDeriv : ∀ ζ ∈ Set.uIcc 0 h,
-      HasDerivAt F (((1 / h) * ζ) ^ 2) ζ := by
-    intro ζ _
-    have h2 : HasDerivAt (fun y : ℝ ↦ y ^ 3) (3 * ζ ^ (3 - 1) * 1) ζ :=
-      (hasDerivAt_id ζ).pow 3
-    have h3 := h2.const_mul (1 / (3 * h ^ 2))
-    convert h3 using 1
-    field_simp
-  have hInt : IntervalIntegrable (fun ζ ↦ ((1 / h) * ζ) ^ 2) MeasureTheory.volume 0 h :=
-    Continuous.intervalIntegrable (by continuity) 0 h
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hDeriv hInt]
-  dsimp [F]
-  field_simp
-  ring
-
-/-- Elementary integral of the product of adjacent hat segments on $[0, h]$:
-$$\int_0^h \left(-\frac{1}{h}(\zeta - h)\right)\left(\frac{1}{h}\zeta\right) d\zeta
-  = \frac{h}{6}.$$ -/
-theorem integral_adjacentHat_mul {h : ℝ} (hh : h ≠ 0) :
-    (∫ ζ in (0 : ℝ)..h, (-(1 / h) * (ζ - h)) * ((1 / h) * ζ)) = (h / 6) * 1 := by
-  let F : ℝ → ℝ := fun ζ ↦ (1 / h ^ 2) * (h * (ζ ^ 2 / 2) - ζ ^ 3 / 3)
-  have hDeriv : ∀ ζ ∈ Set.uIcc 0 h,
-      HasDerivAt F ((-(1 / h) * (ζ - h)) * ((1 / h) * ζ)) ζ := by
-    intro ζ _
-    have h2 : HasDerivAt (fun y : ℝ ↦ y ^ 2) (2 * ζ ^ (2 - 1) * 1) ζ :=
-      (hasDerivAt_id ζ).pow 2
-    have h3 : HasDerivAt (fun y : ℝ ↦ y ^ 3) (3 * ζ ^ (3 - 1) * 1) ζ :=
-      (hasDerivAt_id ζ).pow 3
-    have h4 := (((h2.div_const 2).const_mul h).sub (h3.div_const 3)).const_mul (1 / h ^ 2)
-    convert h4 using 1
-    field_simp
-    ring
-  have hInt : IntervalIntegrable
-      (fun ζ ↦ (-(1 / h) * (ζ - h)) * ((1 / h) * ζ)) MeasureTheory.volume 0 h :=
-    Continuous.intervalIntegrable (by continuity) 0 h
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hDeriv hInt]
-  dsimp [F]
-  field_simp
-  ring
-
-/-- For $N = 2$ and $D > 0$, the general Galerkin mass matrix `galerkinEd` of the piecewise-linear
-basis `pwLinearBasis D 2` is identical to `matrixEd D 2`. -/
-theorem galerkinEd_pwLinearBasis_two {D : ℝ} (hD : 0 < D) :
-    galerkinEd D (fun ζ i ↦ pwLinearBasis D 2 i ζ) = matrixEd D 2 := by
-  have hD_ne : D ≠ 0 := ne_of_gt hD
-  have hStep : meshStep D 2 = D := by
-    unfold meshStep
-    norm_num
-  have hBasis0 : ∀ ζ ∈ Set.uIcc 0 D,
-      pwLinearBasis D 2 0 ζ = -(1 / D) * (ζ - D) := by
-    intro ζ hζ
-    rw [Set.uIcc_of_le (le_of_lt hD)] at hζ
-    unfold pwLinearBasis
-    dsimp
-    rw [hStep]
-    split_ifs
-    · rfl
-    · contradiction
-  have hBasis1 : ∀ ζ ∈ Set.uIcc 0 D,
-      pwLinearBasis D 2 1 ζ = (1 / D) * ζ := by
-    intro ζ hζ
-    rw [Set.uIcc_of_le (le_of_lt hD)] at hζ
-    unfold pwLinearBasis
-    dsimp
-    rw [hStep]
-    have hIn : ζ ∈ Set.Icc (((2 : ℝ) - 2) * D) (((2 : ℝ) - 1) * D) := by
-      refine ⟨by linarith [hζ.1], by linarith [hζ.2]⟩
-    split_ifs
-    · ring
-    · contradiction
-  ext i j
-  fin_cases i <;> fin_cases j
-  · unfold galerkinEd matrixEd
-    simp only [of_apply, Fin.zero_eta, Fin.val_zero, hStep]
-    have hCongr : (∫ ζ in (0 : ℝ)..D, pwLinearBasis D 2 0 ζ * pwLinearBasis D 2 0 ζ) =
-        ∫ ζ in (0 : ℝ)..D, (-(1 / D) * (ζ - D)) ^ 2 := by
-      refine intervalIntegral.integral_congr fun ζ hζ ↦ ?_
-      rw [hBasis0 ζ hζ, sq]
-    rw [hCongr, integral_leftHat_sq hD_ne]
-    norm_num
-  · unfold galerkinEd matrixEd
-    simp only [of_apply, Fin.zero_eta, Fin.mk_one, Fin.val_zero, Fin.val_one, hStep]
-    have hCongr : (∫ ζ in (0 : ℝ)..D, pwLinearBasis D 2 0 ζ * pwLinearBasis D 2 1 ζ) =
-        ∫ ζ in (0 : ℝ)..D, (-(1 / D) * (ζ - D)) * ((1 / D) * ζ) := by
-      refine intervalIntegral.integral_congr fun ζ hζ ↦ ?_
-      rw [hBasis0 ζ hζ, hBasis1 ζ hζ]
-    rw [hCongr, integral_adjacentHat_mul hD_ne]
-    norm_num
-  · unfold galerkinEd matrixEd
-    simp only [of_apply, Fin.zero_eta, Fin.mk_one, Fin.val_zero, Fin.val_one, hStep]
-    have hCongr : (∫ ζ in (0 : ℝ)..D, pwLinearBasis D 2 1 ζ * pwLinearBasis D 2 0 ζ) =
-        ∫ ζ in (0 : ℝ)..D, (-(1 / D) * (ζ - D)) * ((1 / D) * ζ) := by
-      refine intervalIntegral.integral_congr fun ζ hζ ↦ ?_
-      rw [hBasis0 ζ hζ, hBasis1 ζ hζ, mul_comm]
-    rw [hCongr, integral_adjacentHat_mul hD_ne]
-    norm_num
-  · unfold galerkinEd matrixEd
-    simp only [of_apply, Fin.mk_one, Fin.val_one, hStep]
-    have hCongr : (∫ ζ in (0 : ℝ)..D, pwLinearBasis D 2 1 ζ * pwLinearBasis D 2 1 ζ) =
-        ∫ ζ in (0 : ℝ)..D, ((1 / D) * ζ) ^ 2 := by
-      refine intervalIntegral.integral_congr fun ζ hζ ↦ ?_
-      rw [hBasis1 ζ hζ, sq]
-    rw [hCongr, integral_rightHat_sq hD_ne]
-    norm_num
-
-/-- For $N = 2$ and $D > 0$, the general Galerkin drift matrix `galerkinAd` of the piecewise-linear
-basis `pwLinearBasis D 2` with spatial derivatives $\phi'_0(\zeta) = -1/D$ and
-$\phi'_1(\zeta) = 1/D$ is identical to `matrixAd 2`. -/
-theorem galerkinAd_pwLinearBasis_two {D : ℝ} (hD : 0 < D) :
-    galerkinAd D (fun ζ i ↦ pwLinearBasis D 2 i ζ)
-      (fun _ i ↦ if i.val = 0 then -1 / D else 1 / D) = matrixAd 2 := by
-  have hD_ne : D ≠ 0 := ne_of_gt hD
-  have hStep : meshStep D 2 = D := by
-    unfold meshStep
-    norm_num
-  have hInt0 : (∫ ζ in (0 : ℝ)..D, pwLinearBasis D 2 0 ζ) = D / 2 := by
-    have hCongr : (∫ ζ in (0 : ℝ)..D, pwLinearBasis D 2 0 ζ) =
-        ∫ ζ in (0 : ℝ)..D, -(1 / D) * (ζ - D) := by
-      refine intervalIntegral.integral_congr fun ζ hζ ↦ ?_
-      rw [Set.uIcc_of_le (le_of_lt hD)] at hζ
-      unfold pwLinearBasis
-      dsimp
-      rw [hStep]
-      split_ifs
-      · rfl
-      · contradiction
-    rw [hCongr]
-    let F : ℝ → ℝ := fun ζ ↦ -(1 / (2 * D)) * (ζ - D) ^ 2
-    have hDeriv : ∀ ζ ∈ Set.uIcc 0 D, HasDerivAt F (-(1 / D) * (ζ - D)) ζ := by
-      intro ζ _
-      have h1 : HasDerivAt (fun y : ℝ ↦ (y - D) ^ 2) (2 * (ζ - D) ^ (2 - 1) * 1) ζ :=
-        ((hasDerivAt_id ζ).sub_const D).pow 2
-      convert h1.const_mul (-(1 / (2 * D))) using 1
-      field_simp
-      ring
-    have hInt : IntervalIntegrable (fun ζ ↦ -(1 / D) * (ζ - D)) MeasureTheory.volume 0 D :=
-      Continuous.intervalIntegrable (by continuity) 0 D
-    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hDeriv hInt]
-    dsimp [F]
-    field_simp
-    ring
-  have hInt1 : (∫ ζ in (0 : ℝ)..D, pwLinearBasis D 2 1 ζ) = D / 2 := by
-    have hCongr : (∫ ζ in (0 : ℝ)..D, pwLinearBasis D 2 1 ζ) =
-        ∫ ζ in (0 : ℝ)..D, (1 / D) * ζ := by
-      refine intervalIntegral.integral_congr fun ζ hζ ↦ ?_
-      rw [Set.uIcc_of_le (le_of_lt hD)] at hζ
-      unfold pwLinearBasis
-      dsimp
-      rw [hStep]
-      have hIn : ζ ∈ Set.Icc (((2 : ℝ) - 2) * D) (((2 : ℝ) - 1) * D) := by
-        refine ⟨by linarith [hζ.1], by linarith [hζ.2]⟩
-      split_ifs
-      · ring
-      · contradiction
-    rw [hCongr]
-    let F : ℝ → ℝ := fun ζ ↦ (1 / (2 * D)) * ζ ^ 2
-    have hDeriv : ∀ ζ ∈ Set.uIcc 0 D, HasDerivAt F ((1 / D) * ζ) ζ := by
-      intro ζ _
-      have h1 : HasDerivAt (fun y : ℝ ↦ y ^ 2) (2 * ζ ^ (2 - 1) * 1) ζ :=
-        (hasDerivAt_id ζ).pow 2
-      convert h1.const_mul (1 / (2 * D)) using 1
-      field_simp
-      ring
-    have hInt : IntervalIntegrable (fun ζ ↦ (1 / D) * ζ) MeasureTheory.volume 0 D :=
-      Continuous.intervalIntegrable (by continuity) 0 D
-    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hDeriv hInt]
-    dsimp [F]
-    field_simp
-    ring
-  have hN2 : (2 : ℕ) ≤ 2 := le_rfl
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    · unfold galerkinAd matrixAd
-      simp only [of_apply, Fin.zero_eta, Fin.mk_one, Fin.val_zero, Fin.val_one,
-        pwLinearBasis_zero hD hN2, intervalIntegral.integral_const_mul, hInt0, hInt1]
-      field_simp
-      norm_num [mul_inv_cancel₀ hD_ne]
-
 /-! ### Section III.C: Finite-Dimensional Dynamic Control Law -/
 
 /-- Dynamic feedback gain matrix
 $$K_1 = \int_0^D K e^{A(D - \zeta)} B \phi^\top(\zeta)\,d\zeta \in \mathbb{R}^{1 \times N}.$$ -/
-noncomputable def gainK1 {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def gainK1 {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Matrix (Fin n) (Fin 1) ℝ) (K : Matrix (Fin 1) (Fin n) ℝ)
     (D : ℝ) (N : ℕ) : Matrix (Fin 1) (Fin N) ℝ :=
   Matrix.of fun _ j ↦
@@ -1202,27 +1127,27 @@ noncomputable def gainK1 {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
 
 /-- Plant state-feedback gain matrix
 $$K_2 = K e^{A D} \in \mathbb{R}^{1 \times n}.$$ -/
-noncomputable def gainK2 {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def gainK2 {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (K : Matrix (Fin 1) (Fin n) ℝ) (D : ℝ) : Matrix (Fin 1) (Fin n) ℝ :=
   K * NormedSpace.exp (D • A)
 
 /-- Closed-loop controller internal state matrix
 $$\tilde{A}_d = E_d^{-1}(A_d + B_d K_1) \in \mathbb{R}^{N \times N}.$$ -/
-noncomputable def tildeAd {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def tildeAd {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Matrix (Fin n) (Fin 1) ℝ) (K : Matrix (Fin 1) (Fin n) ℝ)
     (D : ℝ) (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
   (matrixEd D N)⁻¹ * (matrixAd N + matrixBd N * gainK1 A B K D N)
 
 /-- Closed-loop controller plant-coupling matrix
 $$\tilde{B}_d = E_d^{-1} B_d K_2 \in \mathbb{R}^{N \times n}.$$ -/
-noncomputable def tildeBd {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def tildeBd {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (_B : Matrix (Fin n) (Fin 1) ℝ) (K : Matrix (Fin 1) (Fin n) ℝ)
     (D : ℝ) (N : ℕ) : Matrix (Fin N) (Fin n) ℝ :=
   (matrixEd D N)⁻¹ * (matrixBd N * gainK2 A K D)
 
 /-- The finite-dimensional dynamic control law output
 $$U(t) = K_1 \hat{u}_d(t) + K_2 X(t).$$ -/
-noncomputable def dynamicControlLaw {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def dynamicControlLaw {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Matrix (Fin n) (Fin 1) ℝ) (K : Matrix (Fin 1) (Fin n) ℝ)
     (D : ℝ) (N : ℕ) (ud : ℝ → Fin N → ℝ) (X : ℝ → Fin n → ℝ) (t : ℝ) : ℝ :=
   ((gainK1 A B K D N) *ᵥ ud t) 0 + ((gainK2 A K D) *ᵥ X t) 0
@@ -1245,10 +1170,10 @@ theorem isDynamicControllerSol_def {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
       ((∀ t ≥ 0, ∀ i : Fin N,
         HasDerivAt (fun s ↦ ud s i)
           ((tildeAd A B K D N *ᵥ ud t) i + (tildeBd A B K D N *ᵥ X t) i) t) ∧
-      (∀ t ≥ 0, U t = dynamicControlLaw A B K D N ud X t)) :=
-  rfl
+      (∀ t ≥ 0, U t = dynamicControlLaw A B K D N ud X t)) := by
+  unfold IsDynamicControllerSol; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isDynamicControllerSol_iff {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Matrix (Fin n) (Fin 1) ℝ) (K : Matrix (Fin 1) (Fin n) ℝ)
     (D : ℝ) (N : ℕ) (X : ℝ → Fin n → ℝ) (ud : ℝ → Fin N → ℝ) (U : ℝ → ℝ) :
@@ -1256,8 +1181,8 @@ theorem isDynamicControllerSol_iff {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
       (∀ t ≥ 0, ∀ i : Fin N,
         HasDerivAt (fun s ↦ ud s i)
           ((tildeAd A B K D N *ᵥ ud t) i + (tildeBd A B K D N *ᵥ X t) i) t) ∧
-      (∀ t ≥ 0, U t = dynamicControlLaw A B K D N ud X t) :=
-  Iff.rfl
+      (∀ t ≥ 0, U t = dynamicControlLaw A B K D N ud X t) := by
+  rw [isDynamicControllerSol_def]
 
 /-- Substituting the FEM spatial approximation $\hat{u}(\zeta, t) = \phi(\zeta)^\top \hat{u}_d(t)$
 with $\phi_j = \text{pwLinearBasis } D\ N\ j$ into the infinite-dimensional backstepping control

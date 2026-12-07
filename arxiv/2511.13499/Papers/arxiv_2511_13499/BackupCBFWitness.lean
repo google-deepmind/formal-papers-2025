@@ -19,7 +19,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # Backup CBF Witnesses and Counterexamples (`EuclideanSpace ℝ (Fin 2)` and `Fin 1`)
 
 Counterexamples and non-vacuity witnesses accompanying Section IV (`ECC2025.tex`,
-`\label{cor:softmin_bcbf}` and Remark 6 `\label{rem:only-Sb-compact}`) of Anil Alan and Bart
+Corollary 1 and Remark 6) of Anil Alan and Bart
 De Schutter, "Uniform Feasibility For Smoothed Backup Control Barrier Functions"
 (`arXiv:2511.13499v2`), proved in Lean with standard axioms (`propext`, `Classical.choice`,
 `Quot.sound`):
@@ -50,7 +50,7 @@ De Schutter, "Uniform Feasibility For Smoothed Backup Control Barrier Functions"
 ## Source correspondence
 
 * Source file: `ECC2025.tex`.
-* Section IV (`\label{cor:softmin_bcbf}` and Remark 6 `\label{rem:only-Sb-compact}`,
+* Section IV (Corollary 1 and Remark 6,
   lines 866–933): `witness_smoothedBackupCBF_fin2`,
   `witness_smoothedBackupCBF_unbounded_target_fin2`, and
   `counterexample_backupCBF_without_regularValue`.

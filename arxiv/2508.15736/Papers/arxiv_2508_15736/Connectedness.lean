@@ -16,7 +16,7 @@ public import PaperLib.AlgebraicTopology.SimplicialComplex.DiscreteMorseComplex
 # Connectedness and Connectedness Homomorphisms between Discrete Morse Complexes
 
 Formalization of Section 2.3 and Lemma 3.7 of Chong Zheng,
-*Connecting Discrete Morse Functions via Birth-Death Transitions* (`arXiv:2508.15736v1`).
+*Connecting Discrete Morse Functions via Birth-Death Transitions* (`arXiv:2508.15736v2`).
 
 ## Main declarations
 

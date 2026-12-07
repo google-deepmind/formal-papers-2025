@@ -1,5 +1,7 @@
 # There and Back Again: Revisiting the Failure of Concatenation in Mittag-Leffler Functions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 > Paulo M. Carvalho-Neto and Cesar E. T. Ledesma, *"There and Back Again: Revisiting the Failure of Concatenation in Mittag-Leffler Functions"*, `arXiv:2508.05788v1` (7 August 2025).

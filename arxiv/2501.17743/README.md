@@ -1,15 +1,17 @@
 # A Note on the Cucker-Smale Model with Time Delay and Communication Failures
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 * **Author**: Elisa Continelli
 * **Title**: *A note on the Cucker-Smale model with time delay and communication failures*
-* **Source**: `arXiv:2501.17743v1` (published in *Bollettino dell'Unione Matematica Italiana*, DOI: `10.1007/s40574-025-00495-2`)
+* **Source**: `arXiv:2501.17743v2` (published in *Bollettino dell'Unione Matematica Italiana*, DOI: `10.1007/s40574-025-00495-2`)
 * **Umbrella module**: `Papers.arxiv_2501_17743` (`Papers/arxiv_2501_17743.lean`)
 
 ## Scope and Foundational Summary
 
-All definitions, lemmas, propositions, remarks, and theorems in Sections 2, 3, and 4 of `arXiv:2501.17743v1` are formalized in Lean under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms, megatheorems, or conditional open-conjecture hypotheses.
+All definitions, lemmas, propositions, remarks, and theorems in Sections 2, 3, and 4 of `arXiv:2501.17743v2` are formalized in Lean under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms, megatheorems, or conditional open-conjecture hypotheses.
 
 * **State space and trajectories**: Agent positions and velocities $x_i, v_i : \mathbb{R} \to \mathbb{R}^d$ for $i \in \{1, \dots, N\}$ ($N \ge 2$) are modeled on `EuclideanSpace ℝ (Fin d)`. Because the intermittent communication weight $\alpha : [0, +\infty) \to [0, 1]$ is only Lebesgue-measurable (`AEStronglyMeasurable α (volume.restrict (Ici 0))`), solutions to both the pointwise-delayed system (`Papers.arxiv_2501_17743.IsPointwiseDelaySol`) and the distributed-delayed system (`Papers.arxiv_2501_17743.IsDistributedDelaySol`) are formulated as Carathéodory trajectories (locally absolutely continuous on $[0, +\infty)$, matching continuous initial histories on $[-\bar\tau, 0]$, satisfying $\dot{x}_i(t) = v_i(t)$ everywhere on $(0, +\infty)$ and the velocity alignment equation almost everywhere on $(0, +\infty)$), with proved equivalences (`Papers.arxiv_2501_17743.isPointwiseDelaySol_iff_integral`, `Papers.arxiv_2501_17743.isDistributedDelaySol_iff_integral`) to the corresponding integral equations.
 * **Uniformity in the number of agents $N$**: Both single-trajectory flocking theorems (`Papers.arxiv_2501_17743.exists_posDiam_le_and_velDiam_exp_decay_pointwise`, `Papers.arxiv_2501_17743.exists_posDiam_le_and_velDiam_exp_decay_distributed`) and uniform-in-$N$ formulations (`Papers.arxiv_2501_17743.exists_uniform_posDiam_le_and_velDiam_exp_decay_pointwise`, `Papers.arxiv_2501_17743.exists_uniform_posDiam_le_and_velDiam_exp_decay_distributed`) are proved, establishing that the position-diameter bound $d^*$ (or $\rho^*$) and exponential decay rate $\mu$ (or $\nu$) depend only on $(\psi, \bar\tau, T, \tilde{\alpha})$ and initial-history bounds — never on the agent count $N \ge 2$ or ambient dimension $d$. Unnormalized Persistence Excitation corollaries (`Papers.arxiv_2501_17743.isAsymptoticFlocking_pointwise_of_integral_ge`, `Papers.arxiv_2501_17743.isAsymptoticFlocking_distributed_of_integral_ge`) also eliminate the WLOG normalization $T \ge \bar\tau$.
@@ -18,7 +20,7 @@ All definitions, lemmas, propositions, remarks, and theorems in Sections 2, 3, a
 
 ## Section-to-Module Mapping
 
-| Source location (`arXiv:2501.17743v1`) | Lean module | Main declarations |
+| Source location (`arXiv:2501.17743v2`) | Lean module | Main declarations |
 |:--- |:--- |:--- |
 | Section 2 (Eqs. (2.1)–(2.6), Def. 2.1, Rem. 2.2) | `Papers/arxiv_2501_17743/Basic.lean` | `posDiam`, `velDiam`, `IsAsymptoticFlocking`, `influenceSup`, `runningMin`, `tendsto_integral_runningMin_atTop_iff_of_antitone`, `IsPersistentlyExcited`, `exists_isPersistentlyExcited_of_pos`, `pointwiseCommRate`, `IsPointwiseDelaySol`, `isPointwiseDelaySol_iff_integral` |
 | Section 2, Theorem 2.1 (Eqs. (2.8)–(2.9)) | `Papers/arxiv_2501_17743/PointwiseDelay.lean` | `exists_posDiam_le_and_velDiam_exp_decay_pointwise`, `exists_uniform_posDiam_le_and_velDiam_exp_decay_pointwise`, `isAsymptoticFlocking_pointwise`, `isAsymptoticFlocking_pointwise_of_integral_ge` |
@@ -31,15 +33,15 @@ All definitions, lemmas, propositions, remarks, and theorems in Sections 2, 3, a
 
 ## Formalization Notes
 
-**Paper**: Elisa Continelli, *"A note on the Cucker-Smale model with time delay and communication failures"*, `arXiv:2501.17743v1` (DOI: `10.1007/s40574-025-00495-2`).
+**Paper**: Elisa Continelli, *"A note on the Cucker-Smale model with time delay and communication failures"*, `arXiv:2501.17743v2` (DOI: `10.1007/s40574-025-00495-2`).
 
-The notes below record three typographical discrepancies in `arXiv:2501.17743v1` where a printed equation or intermediate proof display does not hold literally under the paper's standing assumptions, together with the corresponding Lean counterexamples in `Papers/arxiv_2501_17743/ErrataCounterexample.lean` and the amended formulations proved in `Papers/arxiv_2501_17743/PointwiseDelay.lean` and `Papers/arxiv_2501_17743/FlockingEngine.lean`. (Note that the source LaTeX defines equation numbers as `section.equation` without resetting the equation counter at each section, so Section 3 equations are numbered `(3.10)`–`(3.38)` and Section 4 equations are numbered `(4.39)`–`(4.67)`.)
+The notes below record three typographical discrepancies in `arXiv:2501.17743v2` where a printed equation or intermediate proof display does not hold literally under the paper's standing assumptions, together with the corresponding Lean counterexamples in `Papers/arxiv_2501_17743/ErrataCounterexample.lean` and the amended formulations proved in `Papers/arxiv_2501_17743/PointwiseDelay.lean` and `Papers/arxiv_2501_17743/FlockingEngine.lean`. (Note that the source LaTeX defines equation numbers as `section.equation` without resetting the equation counter at each section, so Section 3 equations are numbered `(3.10)`–`(3.38)` and Section 4 equations are numbered `(4.39)`–`(4.67)`.)
 
 ---
 
 ### 1. Position Differences Printed in Place of Velocity Differences in Equation (2.1)
 
-* **Source location**: `arXiv:2501.17743v1`, Section 2, Equation (2.1), referenced in Definition 2.1, Theorem 2.1, and Section 3.1.
+* **Source location**: `arXiv:2501.17743v2`, Section 2, Equation (2.1), referenced in Definition 2.1, Theorem 2.1, and Section 3.1.
 * **Description**: Equation (2.1) writes the second-order Cucker-Smale acceleration equation as
   $$\frac{d}{dt} v_i(t) = \sum_{j : j \neq i} \alpha(t) b_{ij}(t) \bigl(x_j(t - \tau(t)) - x_i(t)\bigr),$$
   with delayed position differences $x_j(t - \tau(t)) - x_i(t)$ rather than velocity differences $v_j(t - \tau(t)) - v_i(t)$. Throughout Section 3 — in particular in the proof of Proposition 3.8, as well as in the distributed-delay system Equation (4.39) in Section 4 — the derivative of $v_i(t)$ is evaluated using velocity differences $v_j(t - \tau(t)) - v_i(t)$. When position differences are used literally, the system becomes a conservative or oscillatory position-coupled system rather than a dissipative velocity-alignment model, so velocity invariance, window-diameter contraction, and asymptotic flocking do not hold.
@@ -52,7 +54,7 @@ The notes below record three typographical discrepancies in `arXiv:2501.17743v1`
 
 ### 2. Sign Typo in Exponent of Intermediate Display (3.28)
 
-* **Source location**: `arXiv:2501.17743v1`, Section 3.2, proof of Proposition 3.8, Equation (3.28).
+* **Source location**: `arXiv:2501.17743v2`, Section 3.2, proof of Proposition 3.8, Equation (3.28).
 * **Description**: Passing from the preceding unnumbered display,
   $$d_V(n T) \le \left(1 - e^{-K T} \phi(n T) \int_{n T - T}^{n T} \alpha(s)\,ds\right) D_{n-1},$$
   via the Persistence Excitation lower bound $\int_{n T - T}^{n T} \alpha(s)\,ds \ge \tilde{\alpha}$ to Equation (3.28), the minus sign in the exponent $-K T$ is omitted, printing $d_V(n T) \le (1 - e^{K T} \phi(n T) \tilde{\alpha}) D_{n-1}$. Both the definition of $C_n^*$ and the statement of Proposition 3.8 (Equation (3.24)) use the intended factor $e^{-K T} \phi(n T) \tilde{\alpha}$ (compare also Equation (4.65) in the distributed-delay proof). Because $e^{K T} \phi(n T) \tilde{\alpha}$ can exceed $1$, the printed right-hand side in Equation (3.28) can become strictly negative when $D_{n-1} > 0$.
@@ -64,7 +66,7 @@ The notes below record three typographical discrepancies in `arXiv:2501.17743v1`
 
 ### 3. Omitted $e^{-K T}$ Prefactor When Copying the Integral Term of $\mathcal{W}(t)$ in Equation (3.34)
 
-* **Source location**: `arXiv:2501.17743v1`, Section 3.2, proof of Theorem 2.1, Equation (3.34) (and the immediately preceding unnumbered displays in the same proof).
+* **Source location**: `arXiv:2501.17743v2`, Section 3.2, proof of Theorem 2.1, Equation (3.34) (and the immediately preceding unnumbered displays in the same proof).
 * **Description**: In the definition of the Lyapunov functional $\mathcal{W}(t)$, the prefactor $\frac{e^{-K T}}{3}$ multiplies the integral term (matching the derivative computation immediately below it, where $\frac{1}{3} e^{-K T}$ cancels $-T D_{3n} \tilde{C}_{3n+2}$). When the integral term is copied in the monotonicity chain and Equation (3.34), the factor $e^{-K T}$ is omitted, writing $\frac{1}{3} \int_0^{\dots} \le \mathcal{W}(2 T)$ instead of $\frac{e^{-K T}}{3} \int_0^{\dots} \le \mathcal{W}(2 T)$. Since $e^{-K T} < 1$, the unscaled inequality fails on stationary separated configurations where $\mathcal{E}(2 T) = 0$ and the integral is strictly positive, whereas retaining $\frac{e^{-K T}}{3}$ yields the exact bound needed to deduce Equation (3.35).
 * **Lean counterexample** (`Papers/arxiv_2501_17743/ErrataCounterexample.lean`):
   * `Papers.arxiv_2501_17743.exists_pos_delay_pointwiseSol_violating_unscaled_lim2`: exhibits a two-agent one-dimensional stationary separated solution $x_0(t) = 0$, $x_1(t) = e_0$, $v_0(t) = v_1(t) = 0$ to `Papers.arxiv_2501_17743.IsPointwiseDelaySol` with strictly positive constant delay $\tau(t) = 1 = \bar\tau > 0$, $\psi \equiv 1$, and $\alpha \equiv 1$ ($T = \tilde{\alpha} = 1$), satisfying all hypotheses of Theorem 2.1, for which the $\frac{e^{-K T}}{3}$-weighted bounds hold while both unscaled $\frac{1}{3}$ displays (the finite-$t$ bound and Equation (3.34)) are false.
@@ -75,7 +77,7 @@ The notes below record three typographical discrepancies in `arXiv:2501.17743v1`
 - **Title**: *A note on the Cucker-Smale model with time delay and communication failures*
 - **Author(s)**: Elisa Continelli
 - **Copyright**: Copyright © 2025 Elisa Continelli (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.17743 (`arXiv:2501.17743v1`); DOI: https://doi.org/10.1007/s40574-025-00495-2 (*Bollettino dell'Unione Matematica Italiana*)
+- **Source**: https://arxiv.org/abs/2501.17743 (`arXiv:2501.17743v2`); DOI: https://doi.org/10.1007/s40574-025-00495-2 (*Bollettino dell'Unione Matematica Italiana*)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` form an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

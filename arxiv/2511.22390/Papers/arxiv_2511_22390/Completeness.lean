@@ -53,7 +53,7 @@ Anchored to `SimTARK.tex` (arXiv:2511.22390):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_22390
 
@@ -327,7 +327,7 @@ namespace Formula
 
 /-- Replaces every epistemic box modality $\Box_b$ in `φ` with the single agent modality
 $\Box_{a_0}$. -/
-def unifyAgent (a₀ : A) : Formula P A → Formula P A
+@[expose] def unifyAgent (a₀ : A) : Formula P A → Formula P A
   | .atom p => .atom p
   | .neg φ => (φ.unifyAgent a₀).neg
   | .and φ ψ => (φ.unifyAgent a₀).and (ψ.unifyAgent a₀)
@@ -363,7 +363,7 @@ theorem unifyAgent_box (a₀ b : A) (φ : Formula P A) :
     (box b φ).unifyAgent a₀ = box a₀ (φ.unifyAgent a₀) := rfl
 
 /-- Predicate asserting that every epistemic box modality occurring in `φ` uses agent `a₀`. -/
-def OnlyAgent (a₀ : A) : Formula P A → Prop
+@[expose] def OnlyAgent (a₀ : A) : Formula P A → Prop
   | .atom _ => True
   | .neg φ => φ.OnlyAgent a₀
   | .and φ ψ => φ.OnlyAgent a₀ ∧ ψ.OnlyAgent a₀

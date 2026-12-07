@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nour Jamoussi, Giuseppe Serra, Photios A.
    Stavrou, Marios Kountouris, "Cost-Free Personalization via Information-Geometric Projection
-   in Bayesian Federated Learning", arXiv:2509.10132 (v1), https://arxiv.org/abs/2509.10132v1.
+   in Bayesian Federated Learning", arXiv:2509.10132 (v2), https://arxiv.org/abs/2509.10132v2.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ barycenter, Markov-kernel predictive marginalization, general reverse-KL log-opi
 of Experts) and exponential-family natural-parameter averaging, non-Gaussianity of the exact
 forward-KL Gaussian mixture barycenter, moment-matching Gaussian information projection, and loss
 of coordinatewise parameter independence from Appendices E.1 and F of Jamoussi, Serra, Stavrou,
-and Kountouris (`arXiv:2509.10132v1`) under standard Lean axioms.
+and Kountouris (`arXiv:2509.10132v2`) under standard Lean axioms.
 
 ## Main declarations
 

@@ -13,10 +13,10 @@ module
 public import Papers.arxiv_2507_03481.StrongDualityAndThreshold
 
 /-!
-# Dual-Domain Partitioned JSCC Expurgation Bounds (`arXiv:2507.03481v1`)
+# Dual-Domain Partitioned JSCC Expurgation Bounds (`arXiv:2507.03481v3`)
 
 Dual-domain error-exponent bounds and partitioned achievability for Moeini and Guillén i Fàbregas
-(`arXiv:2507.03481v1`, Secs. III.B, VI.A):
+(`arXiv:2507.03481v3`, Secs. III.B, VI.A):
 * `lem_dual_given_nonasymp`, `lem_dual_given_asymp`: Lemma `lem-dual-given` (`eq-exp-given-dual`).
 * `classSourceExp`, `cor_es_nonasymp`, `cor_es_asymp`, `cor_es_spurious_t_counterexample`:
   Corollary `cor-es` (with repaired class-source exponent scaling).

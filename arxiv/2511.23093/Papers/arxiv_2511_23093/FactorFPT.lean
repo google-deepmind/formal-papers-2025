@@ -27,6 +27,8 @@ import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Plain
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Internal.EqualityPrimitives
 import CslibFrontier.Foundations.Data.Nat.Bits
+import Mathlib.Data.Finset.Card
+import Mathlib.Data.Fintype.Prod
 import Mathlib.Data.List.FinRange
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Sort
@@ -38,14 +40,15 @@ import Mathlib.Tactic.FinCases
 
 Formalizes Section 5 Theorem 4 (`thm:H0FPT`, `main.tex:430-432`) of Čertík, Feldmann, Nešetřil,
 and Rzążewski, *On Computational Aspects of Ordered Matching Problems* (`arXiv:2511.23093`),
-the compiling source-note counterexample `thm_H0FPT_requires_factor_source`, and non-degenerate
-joint-hypothesis witnesses for the headline problems.
+the compiling source-note counterexamples `thm_H0FPT_requires_factor_source` and
+`thm_H0FPT_no_universal_factor_core`, and non-degenerate joint-hypothesis witnesses for the
+headline problems.
 
 ## Main results
 
 * `factorHom_decidableInExpTime_one`, `factorHom_mem_FPT`: **Theorem 4 (`thm:H0FPT`)**.
-* `thm_H0FPT_requires_factor_source`: compiling Case-1 counterexample showing `G` must be an
-  `H₀`-factor for the unique minimal `H₀`-factor reduction.
+* `thm_H0FPT_requires_factor_source`, `thm_H0FPT_no_universal_factor_core`: compiling
+  counterexamples showing `G` must be an `H₀`-factor for the unique minimal `H₀`-factor reduction.
 -/
 
 public section
@@ -819,7 +822,7 @@ theorem factorHom_mem_FPT {H₀ : OrderedGraph}
     FactorHom H₀ ∈ FPT encOrderedGraphPair (fun p => p.2.numVertices) :=
   (factorHom_decidableInExpTime_one hConn hCore).mem_FPT
 
-/-! ### Case-1 Counterexample for literal `thm:H0FPT` (`main.tex:430-432`) -/
+/-! ### Counterexample for literal `thm:H0FPT` (`main.tex:430-432`) -/
 
 /-- The ordered triangle `K₃` on `Fin 3`. -/
 @[expose]
@@ -866,7 +869,7 @@ theorem orderedK3_isOrderedCore : IsOrderedCore orderedK3.toSimpleGraph := by
     exact orderedK3.toSimpleGraph.loopless.irrefl _ hfab
   exact Finite.injective_iff_surjective.mp hinj
 
-/-- **Case-1 Source Note Counterexample (`thm:H0FPT`, `main.tex:430-432`)**: Without requiring the
+/-- **Source Note Counterexample (`thm:H0FPT`, `main.tex:430-432`)**: Without requiring the
 source graph `G` to be an `H₀`-factor (`main.tex:438`), `G = 3 K₂` does not map to `K₃` yet admits
 ordered homomorphisms to two homomorphically incomparable minimal `K₃`-factors `H_A` and `H_B`
 on 6 vertices (hence has no unique minimal `K₃`-factor target). -/
@@ -1022,6 +1025,148 @@ theorem thm_H0FPT_requires_factor_source :
     simp only [counterexTargetHA, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at he05
     omega
 
+/-- **Strengthened Source Note Counterexample (`thm:H0FPT`, `main.tex:430-432`)**: Not only is
+`counterexSource3K2` (`3K₂`) not a `K₃`-factor, there exists no `K₃`-factor `G'` at all that
+serves as a universal factor representative (`3K₂ → H ↔ G' → H` for all `K₃`-factors `H`). -/
+theorem thm_H0FPT_no_universal_factor_core :
+    ¬IsOrderedFactor orderedK3.toSimpleGraph counterexSource3K2.toSimpleGraph ∧
+      ¬∃ G' : OrderedGraph, IsOrderedFactor orderedK3.toSimpleGraph G'.toSimpleGraph ∧
+        ∀ H : OrderedGraph, IsOrderedFactor orderedK3.toSimpleGraph H.toSimpleGraph →
+          (HasOrderedHom counterexSource3K2.toSimpleGraph H.toSimpleGraph ↔
+            HasOrderedHom G'.toSimpleGraph H.toSimpleGraph) := by
+  constructor
+  · intro hfac
+    have htrue := (isFactorBool_eq_true_iff orderedK3_connected counterexSource3K2).mpr hfac
+    revert htrue; decide
+  · rintro ⟨G', hG'fac, huniv⟩
+    have hGG' : HasOrderedHom counterexSource3K2.toSimpleGraph G'.toSimpleGraph :=
+      (huniv G' hG'fac).mpr ⟨OrderedHom.id _⟩
+    obtain ⟨hK3conn, hK3core, hHAfac, hHBfac, hnoK3, hGHA, hGHB, hnoAB, _⟩ :=
+      thm_H0FPT_requires_factor_source
+    have hG'HA : HasOrderedHom G'.toSimpleGraph counterexTargetHA.toSimpleGraph :=
+      (huniv counterexTargetHA hHAfac).mp hGHA
+    have hG'HB : HasOrderedHom G'.toSimpleGraph counterexTargetHB.toSimpleGraph :=
+      (huniv counterexTargetHB hHBfac).mp hGHB
+    set G'' := quotientGraph G' (factorCoreEqv orderedK3 G')
+    obtain ⟨hG''fac, hG''spec⟩ := factorCore_spec hK3conn hK3core hG'fac
+    have hG''subA : HasOrderedSubgraph G''.toSimpleGraph counterexTargetHA.toSimpleGraph :=
+      (hG''spec counterexTargetHA hHAfac).mp hG'HA
+    have hG''subB : HasOrderedSubgraph G''.toSimpleGraph counterexTargetHB.toSimpleGraph :=
+      (hG''spec counterexTargetHB hHBfac).mp hG'HB
+    have hG'G'' : HasOrderedHom G'.toSimpleGraph G''.toSimpleGraph :=
+      (hG''spec G'' hG''fac).mpr ⟨⟨_root_.id, strictMono_id, fun h => h⟩⟩
+    obtain ⟨f1⟩ := hGG'
+    obtain ⟨f2⟩ := hG'G''
+    obtain ⟨k, e, hadj, hord⟩ := hG''fac
+    have hcard : G''.numVertices = k * 3 := by
+      have h := Fintype.card_congr e
+      rw [Fintype.card_fin, Fintype.card_prod, Fintype.card_fin, Fintype.card_fin] at h
+      exact h
+    obtain ⟨embA⟩ := hG''subA
+    have hle6 : G''.numVertices ≤ 6 := by
+      have h := Fintype.card_le_of_injective embA embA.strictMono'.injective
+      change Fintype.card (Fin G''.numVertices) ≤ Fintype.card (Fin 6) at h
+      simpa only [Fintype.card_fin] using h
+    have hk_cases : k = 0 ∨ k = 1 ∨ k = 2 := by omega
+    rcases hk_cases with rfl | rfl | rfl
+    · have h0 : G''.numVertices = 0 := by omega
+      exact Fin.elim0 (Fin.cast h0 (f2 (f1 ⟨0, by decide⟩)))
+    · apply hnoK3
+      refine ⟨⟨fun v => (e (f2 (f1 v))).2, ?_, ?_⟩⟩
+      · intro u v huv
+        exact ((hadj _ _).mp ((f2.comp f1).map_rel' huv)).2
+      · intro u v huv
+        have hle := (f2.comp f1).monotone' huv
+        by_contra hlt
+        have hlt' : (e (f2 (f1 v))).2 < (e (f2 (f1 u))).2 := lt_of_not_ge hlt
+        have heq0 : (e (f2 (f1 u))).1 = (e (f2 (f1 v))).1 := Subsingleton.elim _ _
+        have hlt'' := hord (e (f2 (f1 u))).1 _ _ hlt'
+        have h1 : e.symm ((e (f2 (f1 u))).1, (e (f2 (f1 v))).2) = f2 (f1 v) := by
+          rw [heq0]; exact e.symm_apply_apply _
+        have h2 : e.symm ((e (f2 (f1 u))).1, (e (f2 (f1 u))).2) = f2 (f1 u) :=
+          e.symm_apply_apply _
+        rw [h1, h2] at hlt''
+        exact not_lt_of_ge hle hlt''
+    · have hG''6 : G''.numVertices = 6 := by omega
+      have hbijA :
+          ∀ x : Fin G''.numVertices, embA x = ⟨x.val, by change x.val < 6; omega⟩ := by
+        intro x
+        let hfin : Fin G''.numVertices ≃o Fin 6 := Fin.castOrderIso hG''6
+        let hfinA : Fin counterexTargetHA.numVertices ≃o Fin 6 := Fin.castOrderIso rfl
+        have hsurj :
+            Function.Surjective (fun y : Fin 6 => hfinA (embA (hfin.symm y))) := by
+          apply Finite.injective_iff_surjective.mp
+          intro a b hab
+          exact hfin.symm.injective (embA.strictMono'.injective (hfinA.injective hab))
+        have hmono : Monotone (fun y : Fin 6 => hfinA (embA (hfin.symm y))) :=
+          hfinA.monotone.comp (embA.strictMono'.monotone.comp hfin.symm.monotone)
+        have hid := monotone_eq_id_of_surjective hmono hsurj
+        have hval := congrArg Fin.val (congrFun hid (hfin x))
+        exact Fin.ext (by simpa [hfin, hfinA] using hval)
+      have hHA_to_G'' : HasOrderedHom counterexTargetHA.toSimpleGraph G''.toSimpleGraph := by
+        let invA : Fin counterexTargetHA.numVertices → Fin G''.numVertices :=
+          fun x => ⟨x.val, by have := x.isLt; change x.val < 6 at this; omega⟩
+        have hinv_emb : ∀ x, embA (invA x) = x := fun x => by
+          rw [hbijA]
+        have hdegG'' : ∀ u : Fin G''.numVertices,
+            (Finset.univ.filter fun v => G''.toSimpleGraph.Adj u v).card = 2 := by
+          intro u
+          have hbij : (Finset.univ.filter fun v => G''.toSimpleGraph.Adj u v).card =
+              (Finset.univ.filter fun b : Fin orderedK3.numVertices =>
+                orderedK3.toSimpleGraph.Adj (e u).2 b).card := by
+            refine Finset.card_bij (fun v _ => (e v).2) ?_ ?_ ?_
+            · intro v hv
+              simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hv ⊢
+              exact ((hadj u v).mp hv).2
+            · intro v₁ hv₁ v₂ hv₂ heq
+              simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hv₁ hv₂
+              apply e.injective
+              exact Prod.ext (((hadj u v₁).mp hv₁).1.symm.trans ((hadj u v₂).mp hv₂).1) heq
+            · intro b hb
+              simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hb
+              refine ⟨e.symm ((e u).1, b), ?_, by simp⟩
+              simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+              exact (hadj _ _).mpr ⟨by simp, by simpa using hb⟩
+          rw [hbij]
+          have h3 : ∀ a : Fin orderedK3.numVertices,
+              (Finset.univ.filter fun b : Fin orderedK3.numVertices =>
+                orderedK3.toSimpleGraph.Adj a b).card = 2 := by decide
+          exact h3 (e u).2
+        have hdegHA : ∀ u : Fin counterexTargetHA.numVertices,
+            (Finset.univ.filter fun v => counterexTargetHA.toSimpleGraph.Adj u v).card = 2 := by
+          decide
+        refine ⟨⟨invA, ?_, ?_⟩⟩
+        · intro u v huv
+          have hsub :
+              (Finset.univ.filter fun w => G''.toSimpleGraph.Adj (invA u) w).image (⇑embA) ⊆
+                Finset.univ.filter fun w' => counterexTargetHA.toSimpleGraph.Adj u w' := by
+            intro w' hw'
+            obtain ⟨w, hw, rfl⟩ := Finset.mem_image.mp hw'
+            simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw ⊢
+            have hrel : counterexTargetHA.toSimpleGraph.Adj (embA (invA u)) (embA w) :=
+              embA.map_rel' hw
+            rwa [hinv_emb u] at hrel
+          have hcard_eq :
+              ((Finset.univ.filter fun w =>
+                  G''.toSimpleGraph.Adj (invA u) w).image (⇑embA)).card =
+                (Finset.univ.filter fun w' => counterexTargetHA.toSimpleGraph.Adj u w').card := by
+            have hinj : Function.Injective (⇑embA) := embA.strictMono'.injective
+            rw [Finset.card_image_of_injective _ hinj, hdegG'', hdegHA]
+          have heq_set := Finset.eq_of_subset_of_card_le hsub (le_of_eq hcard_eq.symm)
+          have hv_mem :
+              v ∈ (Finset.univ.filter fun w => G''.toSimpleGraph.Adj (invA u) w).image (⇑embA) := by
+            rw [heq_set]
+            simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+            exact huv
+          obtain ⟨w, hw, hweq⟩ := Finset.mem_image.mp hv_mem
+          simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw
+          have : w = invA v := embA.strictMono'.injective (hweq.trans (hinv_emb v).symm)
+          rwa [← this]
+        · intro u v huv; exact huv
+      obtain ⟨g1⟩ := hHA_to_G''
+      obtain ⟨embB⟩ := hG''subB
+      exact hnoAB ⟨embB.toOrderedHom.comp g1⟩
+
 /-! ### Non-degenerate joint-hypothesis witnesses for headline problems -/
 
 /-- Non-degenerate witness for `SeparatedMatchingSubgraph`, `MatchingSubgraph`, and
@@ -1091,6 +1236,23 @@ theorem witness_factorHom_K3 :
     (counterexTargetHA, counterexTargetHA) ∈ FactorHom orderedK3 :=
   ⟨thm_H0FPT_requires_factor_source.2.2.1, thm_H0FPT_requires_factor_source.2.2.1,
     ⟨OrderedHom.id _⟩⟩
+
+/-- Non-trivial collapsing witness for `FactorHom orderedK3`: two interleaved `K₃` copies
+(`⟨6, [(0, 2), (0, 4), (2, 4), (1, 3), (1, 5), (3, 5)]⟩`) map onto a single `K₃` via `v ↦ v / 2`. -/
+theorem witness_factorHom_K3_collapse :
+    ((⟨6, [(0, 2), (0, 4), (2, 4), (1, 3), (1, 5), (3, 5)]⟩ : OrderedGraph), orderedK3) ∈
+      FactorHom orderedK3 := by
+  let parallel2K3 : OrderedGraph := ⟨6, [(0, 2), (0, 4), (2, 4), (1, 3), (1, 5), (3, 5)]⟩
+  refine ⟨(isFactorBool_eq_true_iff orderedK3_connected parallel2K3).mp (by decide),
+    (isFactorBool_eq_true_iff orderedK3_connected orderedK3).mp (by decide), ?_⟩
+  refine ⟨⟨fun v => ⟨v.val / 2, by change v.val / 2 < 3; have hv : v.val < 6 := v.isLt; omega⟩,
+    ?_, ?_⟩⟩
+  · intro u v huv
+    rw [OrderedGraph.toSimpleGraph_adj] at huv ⊢
+    revert huv
+    fin_cases u <;> fin_cases v <;> decide
+  · intro u v huv
+    exact Nat.div_le_div_right huv
 
 /-- Non-degenerate witness for `OrderedCoreProblem`: the 4-vertex parallel ordered matching
 `⟨4, [(0, 2), (1, 3)]⟩` collapses onto `K₂` (`0, 1 ↦ 0; 2, 3 ↦ 1`). -/

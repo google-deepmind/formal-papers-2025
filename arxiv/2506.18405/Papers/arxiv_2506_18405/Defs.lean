@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: V. Arvind Rameshwar, Anshoo Tandon,
-   "$(\ell,δ)$-Diversity: Linkage-Robustness via a Composition Theorem", arXiv:2506.18405 (v1),
+   "$(\ell,δ)$-Diversity: Linkage-Robustness via a Composition Theorem", arXiv:2506.18405 (v2),
    https://arxiv.org/abs/2506.18405. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import TauCeti.Order.Partition.Finpartition
 
 This module defines raw and generalized (anonymized) microdata datasets, both the threshold
 and exact-level formulations of $\ell$-diversity, common-user participation across $t$
-datasets, and adversarial linkage and post-linkage datasets for `arXiv:2506.18405v1`.
+datasets, and adversarial linkage and post-linkage datasets for `arXiv:2506.18405v2`.
 
 ## Main declarations
 
@@ -38,9 +38,9 @@ datasets, and adversarial linkage and post-linkage datasets for `arXiv:2506.1840
 ## Source correspondence
 
 * `prelim.tex` (`sec:prelim`, `sec:background`, `def:l-div`, `sec:problem`) in
-  `arXiv:2506.18405v1`.
+  `arXiv:2506.18405v2`.
 * `approx-anon.tex` (`lem:linkage-l-div` overall post-linkage union definition) in
-  `arXiv:2506.18405v1`.
+  `arXiv:2506.18405v2`.
 -/
 
 public section

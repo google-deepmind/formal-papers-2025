@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abraham Khan, Chao Chen, Vishwas Rao,
    Arvind K. Saibaba, "Parametric Hierarchical Matrix Approximations to Kernel Matrices",
-   arXiv:2511.03109v1, https://arxiv.org/abs/2511.03109. Original paper copyright (c) 2025 the
+   arXiv:2511.03109v2, https://arxiv.org/abs/2511.03109. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Papers.arxiv_2511_03109.Defs
 
 Formalization of the spatial bisection cluster tree construction specification
 (`alg:construct_cluster_tree`) and the block cluster tree $\mathcal{T}_{I \times I}$
-(`ssec:block_cluster_tree`, `alg:construct_block_cluster_tree`) from `arXiv:2511.03109v1`
+(`ssec:block_cluster_tree`, `alg:construct_block_cluster_tree`) from `arXiv:2511.03109v2`
 (*Parametric Hierarchical Matrix Approximations to Kernel Matrices*) under standard Lean axioms:
 
 1. **Spatial cluster tree construction (`alg:construct_cluster_tree`)**:
@@ -65,7 +65,7 @@ Formalization of the spatial bisection cluster tree construction specification
 
 ## Source correspondence
 
-Corresponds to `main_draft.tex` (`arXiv:2511.03109v1`):
+Corresponds to `main_draft.tex` (`arXiv:2511.03109v2`):
 * Section 3.3 and Appendix:
   `boxOf_lo_lt_hi`, `bisectClusterTree_construct_spec`.
 * Section 3.4: `defaultEta`,

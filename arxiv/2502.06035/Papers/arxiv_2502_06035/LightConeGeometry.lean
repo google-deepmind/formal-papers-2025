@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yun Yang, "Geometric flows and
-   space-periodic solitons on the light-cone", arXiv:2502.06035,
+   space-periodic solitons on the light-cone", arXiv:2502.06035v1,
    https://arxiv.org/abs/2502.06035, DOI: https://doi.org/10.1016/j.jde.2026.114666. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -65,10 +65,9 @@ light-cone curvature, under standard Lean axioms.
 
 ## Source correspondence
 
-* `cfc250204.tex` (`arXiv:2502.06035`): Section 2
-  (`\label{sec-back}`, `\eqref{inn-p}`, `\eqref{cross-p}`, `\eqref{f-eq}`, `\eqref{f-eq-light}`,
-  `\eqref{FS-eq-light}`, `\eqref{rem-k_g}`) and Section 4 Remark 4.3
-  (`\eqref{secod-ode}`).
+* `cfc250204.tex` (`arXiv:2502.06035v1`): Section 2 (inner product (2.1), cross product (2.2),
+  Frenet equations (2.3)–(2.5), and polar curvature (2.6)) and Section 4 Remark 4.3 (equation
+  (1.5)).
 -/
 
 public section
@@ -823,7 +822,7 @@ private theorem differentiableAt_polarNullNormal {ψ : ℝ → ℝ} {θ : ℝ}
     exact hinv.mul (((h2q.neg).mul (differentiableAt_cos (x := θ))).add
       ((hq2.const_sub 1).mul (differentiableAt_sin (x := θ))))
 
-/-- Derivative of `polarTangent ψ` giving the light-cone curvature formula `\eqref{rem-k_g}`:
+/-- Derivative of `polarTangent ψ` giving the light-cone curvature formula (equation (2.6)):
 `T_θ = ψ (k_g r - Y)`. -/
 theorem polarTangent_hasDerivAt {ψ : ℝ → ℝ} {θ : ℝ}
     (hψd : DifferentiableAt ℝ ψ θ) (hψdd : DifferentiableAt ℝ (deriv ψ) θ) (hψ : ψ θ ≠ 0) :
@@ -990,7 +989,7 @@ theorem HasPolarLift.frame_cross {r T Y : ℝ → Fin 3 → ℝ} {kg ψ θ : ℝ
   rw [hLift.eq_polar s, hLift.tangent_eq hLC s, hLift.nullNormal_eq hLC s]
   exact polarFrame_cross (ψ := ψ s) (a := deriv ψ s) (θ := θ s) hψne
 
-/-- Remark 4.3 (`\eqref{secod-ode}`): the radial coordinate `ψ` of an arc-length polar lift
+/-- Remark 4.3 (equation (1.5)): the radial coordinate `ψ` of an arc-length polar lift
 satisfies the second-order profile ODE `ψ_{ss} - (ψ_s² + 1) / (2 ψ) - k_g ψ = 0`. -/
 theorem HasPolarLift.satisfiesSolitonPsiODE {r T Y : ℝ → Fin 3 → ℝ} {kg ψ θ : ℝ → ℝ}
     (hLift : HasPolarLift r ψ θ) (hLC : HasLightConeFrenet r T Y kg) :

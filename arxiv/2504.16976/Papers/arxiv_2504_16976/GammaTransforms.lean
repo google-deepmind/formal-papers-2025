@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yves Le Jan, "Loop clusters on complete
-   graphs", arXiv:2504.16976 (v1), https://arxiv.org/abs/2504.16976. Original copyright (c)
+   graphs", arXiv:2504.16976 (v2), https://arxiv.org/abs/2504.16976. Original copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -78,7 +78,7 @@ clusters on complete graphs:
 
 ## Source correspondence
 
-Corresponds to `completeloops3-1.tex` (`arXiv:2504.16976v1`):
+Corresponds to `completeloops3-1.tex` (`arXiv:2504.16976v2`):
 * Section 2, lines 128–177 (`\label{lemdet}`, `\label{anss}`, `\label{anis}`, `\label{fksh}`):
   rank-one Green-matrix algebra and determinants (`a I + b J`), exponential-Gamma moments
   `m_j^(α)`, Pareto density for `α = 1`, shift invariance `(d, n - d + κ)`, and cumulants `c_d^(α)`.

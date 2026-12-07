@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhenyu Wang, Molei Liu, Jing Lei, Francis
    Bach, Zijian Guo, "StablePCA: Distributionally Robust Learning of Shared Representations from
-   Multi-Source Data", arXiv:2505.00940 (v1), https://arxiv.org/abs/2505.00940. Original paper
+   Multi-Source Data", arXiv:2505.00940 (v3), https://arxiv.org/abs/2505.00940. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
 
 Formalizes the $1/4$-net operator-norm bound and uniform empirical covariance / objective-value
 concentration (`\label{lemma: obj val diff}`) from Section 4 and Appendix B.3, C.5 of Wang,
-Liu, Lei, Bach, and Guo (`arXiv:2505.00940v1`) on top of `SubgaussianSourceSamples` (`Defs.lean`).
+Liu, Lei, Bach, and Guo (`arXiv:2505.00940v3`) on top of `SubgaussianSourceSamples` (`Defs.lean`).
 
 ## Main declarations
 
@@ -36,7 +36,7 @@ Liu, Lei, Bach, and Guo (`arXiv:2505.00940v1`) on top of `SubgaussianSourceSampl
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2505.00940v1`):
+- `main.tex` (`arXiv:2505.00940v3`):
   - Section 4, `\label{cond: subgauss}` (lines 725–733): `SubgaussianSourceSamples`.
   - Section 4 / Appendix B.3, C.5, `\label{lemma: obj val diff}` (lines 2015–2025, 3132–3158)
     and `\label{eq: element wise diff}` (2029): `exists_const_subgaussian_cov_opNorm_concentration`,
@@ -44,7 +44,7 @@ Liu, Lei, Bach, and Guo (`arXiv:2505.00940v1`) on top of `SubgaussianSourceSampl
 
 ## Formalization notes
 
-In `arXiv:2505.00940v1` (`main.tex:730`), Condition 1 normalizes $\|\langle X_i^{(l)}, u
+In `arXiv:2505.00940v3` (`main.tex:730`), Condition 1 normalizes $\|\langle X_i^{(l)}, u
 \rangle\|_{\psi_2}$ by $\|\Sigma^{(l)}\|_{\mathrm{op}}$ instead of
 $\|\Sigma^{(l)}\|_{\mathrm{op}}^{1/2}$ (so the $\psi_2$ norm scales as
 $\sigma \|\Sigma^{(l)}\|_{\mathrm{op}}^{1/2}$, matching `main.tex:2019, 2022, 3136, 3152`), and

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paul Alexander Bilokon, "A Sieve on
-   Rational Imbalances and the First Appearance of Denominators", arXiv:2510.22635 (v1),
+   Rational Imbalances and the First Appearance of Denominators", arXiv:2510.22635 (v2),
    https://arxiv.org/abs/2510.22635. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Mathlib.Order.Lattice.Nat
 
 Formalization of Sections 4 and 5 (and the sample table in Appendix A) of Paul Alexander
 Bilokon, *A Sieve on Rational Imbalances and the First Appearance of Denominators*
-(`arXiv:2510.22635v1`), establishing the closed-form first-appearance indices $I(d)$,
+(`arXiv:2510.22635v2`), establishing the closed-form first-appearance indices $I(d)$,
 the unit-fraction realization $1/d$ at the unique earliest occurrence, and the exact
 ordering of distinct denominators $3, 2, 5, 7, 4, 9, 11, 6, \dots$ as a permutation
 of $\mathbb{Z}_{\ge 2}$.

@@ -28,7 +28,7 @@ import Mathlib.Analysis.SpecificLimits.Normed
 
 Formalizes Sections 1 (`intro.tex`) and 2 (`singularitiesSAd.tex:1-116`) of
 Agler--Evans--Lykova--Young, *Boundary behavior of functions in the Schur-Agler class of the
-polydisc* (`arXiv:2508.13742v1`):
+polydisc* (`arXiv:2508.13742v2`):
 * `\label{card2}` (Theorem 1.2): `bidisc_schur_model_agler_tfae`, `bidisc_ando_general_bound`,
   `card2_literal_counterexample`.
 * `\label{caratheodedorytheorem}` (Theorem 1.5): `caratheodory_1d_tfae`.
@@ -43,7 +43,7 @@ polydisc* (`arXiv:2508.13742v1`):
 * `\label{realizationtheoremschuragler}` (Thm. 2.11) & `\label{mu=la}` (Rem. 2.12):
   `schurAgler_iff_exists_unitaryRealization`, `model_diag_identity`.
 
-Compiled-source discrepancy (`intro.tex:13-24`, `arXiv:2508.13742v1`): item (3)
+Compiled-source discrepancy (`intro.tex:13-24`, `arXiv:2508.13742v2`): item (3)
 literally prints RHS `sup_{λ ∈ 𝔻²} |φ(λ)|` instead of `1`, which holds for `φ ≡ 2`
 (`card2_literal_counterexample`). Replacing the bound by `≤ 1` restores the equivalence
 (`bidisc_schur_model_agler_tfae`), while the general bound `≤ M` is `bidisc_ando_general_bound`.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: J. Anglada Lloveras, M. Aguareles, E.
    Barrabés, "Analysis of travelling wave equations in sorption processes", arXiv:2507.16404
-   (v1), https://arxiv.org/abs/2507.16404. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2507.16404. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,7 +23,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 Formalization of the travelling-wave reduction in Section 3 (`\label{sec:trav}`, lines 336–414)
 and the dimensional wave-speed bound of Section 5 (line 650) of J. Anglada Lloveras,
 M. Aguareles, and E. Barrabés, *Analysis of travelling-wave equations in sorption processes*
-(`arXiv:2507.16404v1`):
+(`arXiv:2507.16404v3`):
 
 1. **Travelling-wave ansatz (`\eqref{eq:TW}`, `\eqref{eq:F}`, `\eqref{eq:G}`)**: similarity
    coordinate `η = x - x_f - v * (t - t_f)` and verification that every solution `(F, G)` of the
@@ -57,7 +57,7 @@ M. Aguareles, and E. Barrabés, *Analysis of travelling-wave equations in sorpti
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2507.16404v1`), `\label{sec:trav}`,
+- `main.tex` (`arXiv:2507.16404v3`), `\label{sec:trav}`,
   `\label{eq:TW}`, `\label{eq:F}`, `\label{eq:G}`, `\label{eq:TW_BC}`, `\label{eq:F0Finf}`,
   `\label{eq:vF0Finf}`, `\label{eq:G_inf}`, `\label{eq:v}`, `\label{eq:GF}`,
   `\label{eq:fullODE}`, `\label{eq:ODE2n}`, `\label{eq:BC_F}`, and line 650.

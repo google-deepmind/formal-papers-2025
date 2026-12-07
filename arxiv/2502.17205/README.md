@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2502.17205v2`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Rahul Barthwal and Christian Rohde, *A hyperbolic model for two-layer
 thin film flow with a perfectly soluble anti-surfactant* (`arXiv:2502.17205v2`, DOI
 `10.1137/25m1736992`, SIAM Journal on Applied Mathematics).
@@ -46,9 +48,12 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
   2. `(f b + g q)` multiplying `√(g q) ν(...)` should be `(f b + g q / 2)`.
 - **Formal verification**: `Papers.arxiv_2502_17205.erratum_theo1_printed_flux_not_entropyPair`
   disproves `IsEntropyPair` for the printed formula with `ρ = ψ = 0`, `μ = ν = 1`; the repaired
-  pair `(familyEntropy, familyEntropyFlux)` and its square-root reparameterization are proved to
-  satisfy `IsEntropyPair` in `Papers.arxiv_2502_17205.familyEntropy_isEntropyPair` and
-  `Papers.arxiv_2502_17205.familyEntropy_isEntropyPair_of_contDiffOn`.
+  pair `(familyEntropy, familyEntropyFlux)` and its square-root ratio form
+  `(familyEntropySqrt, familyEntropyFluxSqrt)` are proved to satisfy `IsEntropyPair` in
+  `Papers.arxiv_2502_17205.familyEntropy_isEntropyPair`,
+  `Papers.arxiv_2502_17205.familyEntropy_isEntropyPair_of_contDiffOn`,
+  `Papers.arxiv_2502_17205.familyEntropySqrt_isEntropyPair`, and
+  `Papers.arxiv_2502_17205.familyEntropySqrt_isEntropyPair_of_contDiffOn`.
 
 ### 4. Convex Entropy Flux (Theorem 4.4, `main.tex:1120`)
 
@@ -138,11 +143,18 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
   `Papers.arxiv_2502_17205.erratum_eq_2_4d_kinematic_upper` (explicit polynomial counterexample on
   `f(x, t) = 1 + x/2`, `g = 1`).
 
-### 10. Affine Background-State Shift for Section 4.3 Cauchy Well-Posedness (`main.tex:1146–1147`)
+### 10. Non-Convexity of $\mathcal{U}$ and Affine Background-State Shift (Sections 4.2–4.3, `main.tex:1113–1147`)
 
-- **Formalization note**: Every element of $H^s(\mathbb{R})$ ($s > 3/2$) decays to $0$ as
-  $|x| \to \infty$, whereas the strictly hyperbolic state space
-  $\mathcal{U} = \{(f, b, g, q)^\top > 0 : f b < g q\}$ does not contain $0$. Accordingly,
+- **Strict convexity on convex subsets $S \subseteq \mathcal{U}$ (Theorem 4.4)**: Because the
+  hyperbolic constraint $f b < g q$ is non-convex (e.g., the midpoint of $(1, 10, 4, 3)^\top \in
+  \mathcal{U}$ and $(10, 1, 3, 4)^\top \in \mathcal{U}$ has $f b = 30.25 > 12.25 = g q$),
+  $\mathcal{U}$ itself is proved non-convex (`not_convex_inStateSpace`). Since Mathlib's
+  `StrictConvexOn ℝ S` requires `Convex ℝ S`, `convexEntropy_strictConvexOn` states strict
+  convexity of $\bar E$ on every convex subset $S \subseteq \mathcal{U}$ (in addition to global
+  positive definiteness of $H_{\bar E}$ on all of $\mathcal{U}$ in `convexEntropyHessian_posDef`).
+- **Affine background-state shift (Section 4.3)**: Every element of $H^s(\mathbb{R})$ ($s > 3/2$)
+  decays to $0$ as $|x| \to \infty$, whereas $\mathcal{U} = \{(f, b, g, q)^\top > 0 : f b < g q\}$
+  does not contain $0$. Accordingly,
   [`CauchyWellPosedness.lean`](Papers/arxiv_2502_17205/CauchyWellPosedness.lean) formulates Section 4.3
   (`local_wellposedness_cauchy_Hs`) in the standard affine Sobolev space
   $\mathbf{U}(t, x) = \bar{\mathbf{U}} + \mathrm{Re}(\mathbf{w}(t, x))$ for an arbitrary constant
@@ -190,8 +202,10 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
   higher-order lubrication compatibility, and higher-order finite-volume/DG schemes).
 - **Machine-checked source notes & repairs**: Nine printed discrepancies in `main.tex`
   (`arXiv:2502.17205v2`), with machine-checked counterexamples and sharp amended formulations, are
-  documented in [Formalization Notes](#formalization-notes) and [`Errata.lean`](Papers/arxiv_2502_17205/Errata.lean),
-  covering the free-surface kinematic boundary condition (Section 2.2), the genuine nonlinearity
+  documented in [Formalization Notes](#formalization-notes),
+  [`Errata.lean`](Papers/arxiv_2502_17205/Errata.lean), and
+  [`ErrataThinFilm.lean`](Papers/arxiv_2502_17205/ErrataThinFilm.lean), covering the free-surface
+  kinematic boundary condition (Section 2.2), the genuine nonlinearity
   directional derivatives (Section 3.2), the proof of Lemma 4.1 ($\nabla_{\mathbf{U}} w_4$),
   Theorem 4.3 (general entropy-flux formula), Theorem 4.4 ($\bar Q$ and $H_{\bar E}$), the scalar
   quadratic forms $\mathbf{r}_k^\top H_{\bar E}\mathbf{r}_k$, the Case 1 root admissibility
@@ -199,7 +213,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Module Inventory
 
-Root export: [`Papers/arxiv_2502_17205.lean`](Papers/arxiv_2502_17205/) (namespace
+Modules under [`Papers/arxiv_2502_17205/`](Papers/arxiv_2502_17205/) (namespace
 `Papers.arxiv_2502_17205`).
 
 1. [`ThinFilmNormals.lean`](Papers/arxiv_2502_17205/ThinFilmNormals.lean) — Section 2 (`main.tex:542–553`):
@@ -228,7 +242,8 @@ Root export: [`Papers/arxiv_2502_17205.lean`](Papers/arxiv_2502_17205/) (namespa
    equations (`kinematic_evolution_lower`, `kinematic_evolution_upper`,
    `kinematic_evolution_nonvacuous_witness`).
 5. [`ThinFilmLubrication.lean`](Papers/arxiv_2502_17205/ThinFilmLubrication.lean) — Section 2 and Section 3.1,
-   publicly re-exporting `ThinFilmProfiles`, `ThinFilmIntegrals`, and `ThinFilmKinematics`:
+   publicly re-exporting `ThinFilmProfiles` and `ThinFilmIntegrals` (with `ThinFilmKinematics`
+   imported privately):
    bulk solute balance laws (`bulkConcentration1_evolution`, `bulkConcentration1_evolution_full`,
    `bulkConcentration2_evolution`, `bulkConcentration2_evolution_full`,
    `bulkConcentration_evolution_nonvacuous_witness`), single-layer reduction at $f = 0, c_1 = 0$
@@ -239,7 +254,8 @@ Root export: [`Papers/arxiv_2502_17205.lean`](Papers/arxiv_2502_17205/) (namespa
 6. [`HyperbolicSystem.lean`](Papers/arxiv_2502_17205/HyperbolicSystem.lean) — Section 3: physical state space `InStateSpace`
    ($\mathcal{U} = \{(f, b, g, q)^\top > 0 : f b < g q\}$, proved open, nonempty, and non-convex),
    conservative flux `fluxVec` and Jacobian `fluxJacobian` (`hasFDerivAt_fluxVec`), single-layer
-   reduction `fluxVec_singleLayer`, ordered eigenvalues `eigenval_strictMono`
+   reductions `fluxVec_singleLayer` ($f = b = 0$, Remark 3.1(ii)) and `fluxVec_singleLayer_lower`
+   ($g = q = 0$), ordered eigenvalues `eigenval_strictMono`
    ($\lambda_1 < \lambda_2 < \lambda_3 < \lambda_4$), right eigenvectors `rightEigenvector1`–`4`
    (`linearIndependent_rightEigenvectors`), and characteristic field classification
    (`gradEigenval1_dot_r1`–`gradEigenval4_dot_r4`).
@@ -255,12 +271,15 @@ Root export: [`Papers/arxiv_2502_17205.lean`](Papers/arxiv_2502_17205/) (namespa
 9. [`EntropyPairs.lean`](Papers/arxiv_2502_17205/EntropyPairs.lean) — Section 4.2 (Theorem 4.3): `IsEntropyPair`
    compatibility, smooth conservation `smooth_entropy_conservation`, $C^1$ family
    `(familyEntropy, familyEntropyFlux)` (`familyEntropy_isEntropyPair`), square-root
-   reparameterization `familyEntropy_reparameterization`, and transformed compatibility
+   ratio form `familyEntropySqrt_isEntropyPair` / `familyEntropySqrt_isEntropyPair_of_contDiffOn`
+   and `familyEntropy_reparameterization`, and transformed compatibility
    `rtransformed_entropy_relations`.
 10. [`ConvexEntropyDefs.lean`](Papers/arxiv_2502_17205/ConvexEntropyDefs.lean) — Section 4.2 (Theorem 4.4, Remark 4.5):
     explicit convex entropy/entropy-flux pair `(convexEntropy, convexEntropyFlux)`, exact gradient
-    `gradConvexEntropy`, and symmetric Hessian matrix `convexEntropyHessian`
-    (`convexEntropyHessian_isSymm`).
+    `gradConvexEntropy`, symmetric Hessian matrix `convexEntropyHessian`
+    (`convexEntropyHessian_isSymm`), and Remark 4.5 lower bounds and blow-up
+    (`convexEntropy_lower_bound`, `convexEntropy_blowup_small_film`,
+    `convexEntropy_tendsto_atTop_f`).
 11. [`ConvexEntropyRQuad.lean`](Papers/arxiv_2502_17205/ConvexEntropyRQuad.lean) — Section 4.2 (Theorem 4.4 proof):
     directional Hessian quadratic forms `r1_hessian_r1_pos`–`r4_hessian_r4_pos`.
 12. [`ConvexEntropySymm.lean`](Papers/arxiv_2502_17205/ConvexEntropySymm.lean) — Section 4.2 (Theorem 4.4 proof):
@@ -270,22 +289,20 @@ Root export: [`Papers/arxiv_2502_17205.lean`](Papers/arxiv_2502_17205/) (namespa
     compatibility (`convexEntropy_isEntropyPair`), and Fréchet differentiability of $\bar E$
     (`hasFDerivAt_convexEntropy`).
 14. [`ConvexEntropyPosDef.lean`](Papers/arxiv_2502_17205/ConvexEntropyPosDef.lean) — Section 4.2 (Theorem 4.4 proof):
-    Fréchet derivative of `gradConvexEntropy` (`hasFDerivAt_gradConvexEntropy`),
-    $H_{\bar E}$-orthogonality `ri_hessian_rj_eq_zero`, and full positive definiteness
+    $H_{\bar E}$-orthogonality `ri_hessian_rj_eq_zero` and full positive definiteness
     `convexEntropyHessian_posDef`.
-15. [`ConvexEntropyConvexity.lean`](Papers/arxiv_2502_17205/ConvexEntropyConvexity.lean) — Section 4.2 (Theorem 4.4,
-    Remark 4.5): strict convexity `convexEntropy_strictConvexOn` and small-film lower bounds and
-    blow-up (`convexEntropy_lower_bound`, `convexEntropy_blowup_small_film`,
-    `convexEntropy_tendsto_atTop_f`).
+15. [`ConvexEntropyConvexity.lean`](Papers/arxiv_2502_17205/ConvexEntropyConvexity.lean) — Section 4.2 (Theorem 4.4):
+    Fréchet derivative of `gradConvexEntropy` (`hasFDerivAt_gradConvexEntropy`) and strict
+    convexity `convexEntropy_strictConvexOn` on convex subsets $S \subseteq \mathcal{U}$.
 16. [`ConvexEntropySymmetrizer.lean`](Papers/arxiv_2502_17205/ConvexEntropySymmetrizer.lean) — Section 4.3
     (`main.tex:1146–1147`): Friedrichs symmetrizers `symmetrizerA0` and `symmetrizerA1`
     (`symmetrizerA0_isSymm`, `symmetrizerA1_isSymm`, `symmetrizerA0_posDef`,
-    `symmetrized_pde_iff`), $C^\infty$ smoothness (`contDiffOn_symmetrizerA0`,
-    `contDiffOn_symmetrizerA1`), compact coercivity (`exists_symmetrizer_coercive_on_compact`),
-    and the Friedrichs energy identity (`friedrichs_energy_identity`).
+    `symmetrized_pde_iff`) and $C^\infty$ smoothness (`contDiffOn_symmetrizerA0`,
+    `contDiffOn_symmetrizerA1`).
 17. [`ConvexEntropy.lean`](Papers/arxiv_2502_17205/ConvexEntropy.lean) — Sections 4.2–4.3 (Theorem 4.4, Remark 4.5),
-    publicly re-exporting `ConvexEntropyDefs` through `ConvexEntropySymmetrizer`
-    (`friedrichs_symmetrizable`).
+    publicly re-exporting `ConvexEntropyDefs` through `ConvexEntropySymmetrizer` alongside
+    compact coercivity (`exists_symmetrizer_coercive_on_compact`), the Friedrichs energy
+    identity (`friedrichs_energy_identity`), and `friedrichs_symmetrizable`.
 18. [`CauchyWellPosedness.lean`](Papers/arxiv_2502_17205/CauchyWellPosedness.lean) — Section 4.3: shifted complexified
     symmetrizer system `isSmoothQuasilinearSymmetricHyperbolic_twoLayer` around an arbitrary
     background state $\bar{\mathbf{U}} \in \mathcal{U}$, Kato–Majda $H^s(\mathbb{R})$ ($s > 3/2$)

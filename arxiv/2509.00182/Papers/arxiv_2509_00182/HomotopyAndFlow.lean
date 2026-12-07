@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Uwe D. Hanebeck, "Newton-Flow Particle
-   Filters based on Generalized Cramér Distance", arXiv:2509.00182 (v1),
+   Filters based on Generalized Cramér Distance", arXiv:2509.00182 (v2),
    https://arxiv.org/abs/2509.00182. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 # Measure-Theoretic Bayesian Update, Homotopy Continuation, and Abstract Newton Flow
 
 Formalization of Sections 2, 3, and 4 of Uwe D. Hanebeck, *Newton-Flow Particle Filters based on
-Generalized Cramér Distance* (`arXiv:2509.00182v1`):
+Generalized Cramér Distance* (`arXiv:2509.00182v2`):
 
 - **Section 2 (`ProbForm.tex`)**: Measure-theoretic characterization `bayesPosteriorDM_toMeasure_eq`
   of the one-shot Bayesian update for Dirac Mixture Densities (`Eq_OneShotPosteriorDM`,

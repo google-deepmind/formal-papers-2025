@@ -68,7 +68,7 @@ conditions, regularity assumptions, and the iZoSGA iteration for
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology
 open scoped ENNReal NNReal RealInnerProductSpace
@@ -86,6 +86,7 @@ abbrev PrecoderSpace (M K : ℕ) : Type :=
 
 /-- Extract the $k$-th receiver's vector $\mathbf{v}_k \in \mathbb{C}^M$ from a stacked vector
 $\mathbf{V} \in \mathbb{C}^{K \times M}$. -/
+@[expose]
 noncomputable def receiverVec {M K : ℕ} (V : PrecoderSpace M K) (k : Fin K) :
     EuclideanSpace ℂ (Fin M) :=
   WithLp.toLp 2 (fun m : Fin M ↦ V (k, m))
@@ -97,6 +98,7 @@ theorem receiverVec_apply {M K : ℕ} (V : PrecoderSpace M K) (k : Fin K) (m : F
 
 /-- Power-constrained feasible precoder set
 $\mathcal{W} = \{\mathbf{W} \in \mathbb{C}^{K \times M} : \|\mathbf{W}\|_F^2 \le P\}$. -/
+@[expose]
 def feasiblePrecoders (M K : ℕ) (P : ℝ) : Set (PrecoderSpace M K) :=
   {W | ‖W‖ ^ 2 ≤ P}
 
@@ -107,6 +109,7 @@ theorem mem_feasiblePrecoders_iff {M K : ℕ} {P : ℝ} {W : PrecoderSpace M K} 
 
 /-- Signal-to-interference-plus-noise ratio $\mathrm{SINR}_k(\mathbf{W}, \mathbf{H})$ for receiver
 $k$ with noise variance $\sigma_k^2$. -/
+@[expose]
 noncomputable def sinr {M K : ℕ} (sigmaSq : Fin K → ℝ) (k : Fin K)
     (W H : PrecoderSpace M K) : ℝ :=
   ‖inner ℂ (receiverVec H k) (receiverVec W k)‖ ^ 2 /
@@ -124,6 +127,7 @@ theorem sinr_def {M K : ℕ} (sigmaSq : Fin K → ℝ) (k : Fin K)
 /-- Weighted sumrate utility
 $F(\mathbf{W}, \mathbf{H}) =
 \sum_{k=1}^K \alpha_k \log_2(1 + \mathrm{SINR}_k(\mathbf{W}, \mathbf{H}))$. -/
+@[expose]
 noncomputable def weightedSumrate {M K : ℕ} (alpha sigmaSq : Fin K → ℝ)
     (W H : PrecoderSpace M K) : ℝ :=
   ∑ k : Fin K, alpha k * (Real.log (1 + sinr sigmaSq k W H) / Real.log 2)
@@ -139,6 +143,7 @@ theorem weightedSumrate_def {M K : ℕ} (alpha sigmaSq : Fin K → ℝ)
 
 /-- Optimal value $\max_{\mathbf{W} \in \mathcal{W}} F(\mathbf{W}, \mathbf{H})$ of the
 deterministic second-stage precoding problem. -/
+@[expose]
 noncomputable def secondStageVal {M K : ℕ} (alpha sigmaSq : Fin K → ℝ) (P : ℝ)
     (H : PrecoderSpace M K) : ℝ :=
   sSup ((fun W ↦ weightedSumrate alpha sigmaSq W H) '' feasiblePrecoders M K P)
@@ -152,6 +157,7 @@ theorem secondStageVal_def {M K : ℕ} (alpha sigmaSq : Fin K → ℝ) (P : ℝ)
 
 /-- Optimal precoder set $\arg\max_{\mathbf{W} \in \mathcal{W}} F(\mathbf{W}, \mathbf{H})$ for the
 second-stage precoding problem. -/
+@[expose]
 def secondStageArgmax {M K : ℕ} (alpha sigmaSq : Fin K → ℝ) (P : ℝ)
     (H : PrecoderSpace M K) : Set (PrecoderSpace M K) :=
   {W ∈ feasiblePrecoders M K P | IsMaxOn (fun W' ↦ weightedSumrate alpha sigmaSq W' H)
@@ -169,6 +175,7 @@ theorem mem_secondStageArgmax_iff {M K : ℕ} {alpha sigmaSq : Fin K → ℝ} {P
 /-- Expected first-stage objective
 $f(\boldsymbol{\theta}) = \mathbb{E}[\max_{\mathbf{W} \in \mathcal{W}}
 F(\mathbf{W}, \mathbf{H}(\boldsymbol{\theta}, \omega))]$. -/
+@[expose]
 noncomputable def firstStageObj {M K S : ℕ} {Ω : Type*} [MeasureSpace Ω]
     (alpha sigmaSq : Fin K → ℝ) (P : ℝ)
     (H : EuclideanSpace ℝ (Fin S) → Ω → PrecoderSpace M K)
@@ -187,6 +194,7 @@ theorem firstStageObj_def {M K S : ℕ} {Ω : Type*} [MeasureSpace Ω]
 /-- Composite nonsmooth minimization objective
 $\phi(\boldsymbol{\theta}) = -f(\boldsymbol{\theta}) + \delta_\Theta(\boldsymbol{\theta})$
 in extended reals. -/
+@[expose]
 noncomputable def compositeObj {M K S : ℕ} {Ω : Type*} [MeasureSpace Ω]
     (alpha sigmaSq : Fin K → ℝ) (P : ℝ)
     (H : EuclideanSpace ℝ (Fin S) → Ω → PrecoderSpace M K)
@@ -210,6 +218,7 @@ theorem compositeObj_def {M K S : ℕ} {Ω : Type*} [MeasureSpace Ω]
 $\phi^{1/\lambda}(\mathbf{u}) = \inf_{\boldsymbol{\theta}}
 \{\phi(\boldsymbol{\theta}) + \frac{\lambda}{2}\|\mathbf{u} - \boldsymbol{\theta}\|^2\}$
 of `compositeObj` with penalty $\lambda > 0$. -/
+@[expose]
 noncomputable def moreauObj {M K S : ℕ} {Ω : Type*} [MeasureSpace Ω]
     (alpha sigmaSq : Fin K → ℝ) (P : ℝ)
     (H : EuclideanSpace ℝ (Fin S) → Ω → PrecoderSpace M K)
@@ -234,6 +243,7 @@ theorem moreauObj_def {M K S : ℕ} {Ω : Type*} [MeasureSpace Ω]
 $\delta \mathbf{H}_\mu(\boldsymbol{\theta}, \omega, \mathbf{U}) =
 \frac{\mathbf{H}(\boldsymbol{\theta} + \mu \mathbf{U}, \omega) -
 \mathbf{H}(\boldsymbol{\theta} - \mu \mathbf{U}, \omega)}{2\mu}$. -/
+@[expose]
 noncomputable def channelTwoPointDiff {M K S : ℕ} {Ω : Type*}
     (H : EuclideanSpace ℝ (Fin S) → Ω → PrecoderSpace M K)
     (mu : ℝ) (theta : EuclideanSpace ℝ (Fin S)) (omega : Ω)
@@ -254,6 +264,7 @@ $\mathbf{D}_\mu(\boldsymbol{\theta}, \omega, \mathbf{U}; \mathbf{W}) =
 \big(D_{\mathbf{z}} F(\mathbf{W}, \mathbf{H}(\boldsymbol{\theta}, \omega))
 (\delta \mathbf{H}_\mu)\big) \mathbf{U}$,
 representing the Wirtinger co-gradient sample estimator in real inner-product form. -/
+@[expose]
 noncomputable def zoSampleGrad {M K S : ℕ} {Ω : Type*}
     (alpha sigmaSq : Fin K → ℝ)
     (H : EuclideanSpace ℝ (Fin S) → Ω → PrecoderSpace M K)
@@ -278,6 +289,7 @@ theorem zoSampleGrad_def {M K S : ℕ} {Ω : Type*}
 $\nabla_{\boldsymbol{\theta}}^\mu F(\mathbf{W}, \mathbf{H}(\boldsymbol{\theta}, \omega)) =
 \mathbb{E}_{\mathbf{U} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}_S)}
 [\mathbf{D}_\mu(\boldsymbol{\theta}, \omega, \mathbf{U}; \mathbf{W})]$. -/
+@[expose]
 noncomputable def zoCompoundGrad {M K S : ℕ} {Ω : Type*}
     (alpha sigmaSq : Fin K → ℝ)
     (H : EuclideanSpace ℝ (Fin S) → Ω → PrecoderSpace M K)
@@ -303,6 +315,7 @@ theorem zoCompoundGrad_def {M K S : ℕ} {Ω : Type*}
 $\widetilde{\mathbf{W}}(\boldsymbol{\theta}, \omega) \in \mathcal{W}$ whose distance to
 $\arg\max_{\mathbf{W} \in \mathcal{W}} F(\mathbf{W}, \mathbf{H}(\boldsymbol{\theta}, \omega))$
 is bounded a.e. by a measurable error function $\varepsilon(\boldsymbol{\theta}, \omega)$. -/
+@[expose]
 def IsInexactOracle {M K S : ℕ} {Ω : Type*} [MeasurableSpace Ω] (volume : Measure Ω)
     (alpha sigmaSq : Fin K → ℝ) (P : ℝ)
     (H : EuclideanSpace ℝ (Fin S) → Ω → PrecoderSpace M K)
@@ -320,7 +333,9 @@ def IsInexactOracle {M K S : ℕ} {Ω : Type*} [MeasurableSpace Ω] (volume : Me
 $\max_{\mathbf{W} \in \mathcal{W}} F(\mathbf{W}, \mathbf{H}(\boldsymbol{\theta}, \omega)) -
 F(\widetilde{\mathbf{W}}(\boldsymbol{\theta}, \omega), \mathbf{H}(\boldsymbol{\theta}, \omega))
 \le \widetilde{\varepsilon}(\boldsymbol{\theta}, \omega)$. -/
-def HasSuboptimalityBound {M K S : ℕ} {Ω : Type*} [MeasurableSpace Ω] (volume : Measure Ω)
+@[expose]
+def HasSuboptimalityBound {M K S : ℕ} {Ω : Type*} [MeasurableSpace Ω]
+    (volume : Measure Ω)
     (alpha sigmaSq : Fin K → ℝ) (P : ℝ)
     (H : EuclideanSpace ℝ (Fin S) → Ω → PrecoderSpace M K)
     (Theta : Set (EuclideanSpace ℝ (Fin S)))
@@ -335,6 +350,7 @@ def HasSuboptimalityBound {M K S : ℕ} {Ω : Type*} [MeasurableSpace Ω] (volum
 
 /-- Łojasiewicz error inequality for the second-stage weighted sumrate problem over all channels
 with uniform exponent $\xi > 0$ and channel-dependent factor $C(\mathbf{H})$. -/
+@[expose]
 def HasLojasiewiczProperty {M K : ℕ} (alpha sigmaSq : Fin K → ℝ) (P : ℝ)
     (C : PrecoderSpace M K → ℝ) (xi : ℝ) : Prop :=
   0 < xi ∧
@@ -343,9 +359,10 @@ def HasLojasiewiczProperty {M K : ℕ} (alpha sigmaSq : Fin K → ℝ) (P : ℝ)
     Metric.infDist W (secondStageArgmax alpha sigmaSq P H) ≤
       C H * (secondStageVal alpha sigmaSq P H - weightedSumrate alpha sigmaSq W H) ^ xi
 
-/-- Łojasiewicz error inequality (eq. (5) of `arXiv:2509.16776v1`) restricted to realized channels
+/-- Łojasiewicz error inequality (eq. (4) of `arXiv:2509.16776v1`) restricted to realized channels
 $\mathbf{H}(\boldsymbol{\theta}, \omega)$ for $\boldsymbol{\theta} \in \Theta$ and a.e.
 $\omega \in \Omega$, with uniform exponent $\xi > 0$ and factor $C(\mathbf{H})$. -/
+@[expose]
 def HasLojasiewiczPropertyOn {M K S : ℕ} {Ω : Type*} [MeasureSpace Ω]
     (alpha sigmaSq : Fin K → ℝ) (P : ℝ)
     (H : EuclideanSpace ℝ (Fin S) → Ω → PrecoderSpace M K)
@@ -362,6 +379,7 @@ def HasLojasiewiczPropertyOn {M K S : ℕ} {Ω : Type*} [MeasureSpace Ω]
 
 /-- Channel regularity assumptions (second bullet of Assumption A plus uniform bound on $C$) on
 $\mathbf{H}(\cdot, \omega)$ with uniform constants $(C_H, B_H, L_H, L_{\nabla H})$. -/
+@[expose]
 def HasChannelRegularity {M K S : ℕ} {Ω : Type*} [MeasureSpace Ω]
     (H : EuclideanSpace ℝ (Fin S) → Ω → PrecoderSpace M K)
     (Theta : Set (EuclideanSpace ℝ (Fin S)))
@@ -379,9 +397,10 @@ def HasChannelRegularity {M K S : ℕ} {Ω : Type*} [MeasureSpace Ω]
         fderiv ℝ (fun theta ↦ H theta omega) theta₂‖ ≤ LgradH * ‖theta₁ - theta₂‖))
 
 /-- Full **Assumption A** (`assumption: two-stage problem`): couples the Łojasiewicz inequality
-(eq. (5), `HasLojasiewiczPropertyOn`) with the uniform bound $C(\mathbf{H}(\boldsymbol{\theta},
+(eq. (4), `HasLojasiewiczPropertyOn`) with the uniform bound $C(\mathbf{H}(\boldsymbol{\theta},
 \omega)) \le C_H$ and the $C^2$/uniformly bounded/Lipschitz/Lipschitz-smooth channel regularity
 conditions (`HasChannelRegularity`). -/
+@[expose]
 def SatisfiesAssumptionA {M K S : ℕ} {Ω : Type*} [MeasureSpace Ω]
     (alpha sigmaSq : Fin K → ℝ) (P : ℝ)
     (H : EuclideanSpace ℝ (Fin S) → Ω → PrecoderSpace M K)
@@ -407,6 +426,7 @@ theorem HasLojasiewiczProperty.on {M K S : ℕ} {Ω : Type*} [MeasureSpace Ω]
 $\boldsymbol{\theta}_{t+1} = \mathrm{proj}_\Theta(\boldsymbol{\theta}_t +
 \eta \mathbf{D}_\mu(\boldsymbol{\theta}_t, \omega_t, \mathbf{U}_t;
 \widetilde{\mathbf{W}}_t(\boldsymbol{\theta}_t, \omega_t)))$. -/
+@[expose]
 noncomputable def izosgaStep {M K S : ℕ} {Ω : Type*}
     (alpha sigmaSq : Fin K → ℝ)
     (H : EuclideanSpace ℝ (Fin S) → Ω → PrecoderSpace M K)
@@ -436,6 +456,7 @@ theorem izosgaStep_def {M K S : ℕ} {Ω : Type*}
 (`iZoSGA-WMMSE`) from initial point $\boldsymbol{\theta}_0$, sample sequence
 $(\omega_t, \mathbf{U}_t)_{t \ge 0}$, and time-indexed inexact precoding oracles
 $\{\widetilde{\mathbf{W}}_t\}_{t \ge 0}$. -/
+@[expose]
 noncomputable def izosgaIterate {M K S : ℕ} {Ω : Type*}
     (alpha sigmaSq : Fin K → ℝ)
     (H : EuclideanSpace ℝ (Fin S) → Ω → PrecoderSpace M K)

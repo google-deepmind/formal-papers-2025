@@ -21,9 +21,9 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Headline Polynomial-Mixing Theorem (`\label{thm:main-lff}`), 2D Square-Twist Family, & Conjecture
+# Headline Polynomial-Mixing Theorem (Theorem 1), 2D Square-Twist Family, & Conjecture
 
-Synthesizes the headline polynomial-mixing theorem (`\label{thm:main-lff}`, `main.tex:168-170`),
+Synthesizes the headline polynomial-mixing theorem (Theorem 1, `main.tex:168-170`),
 constructs the infinite two-dimensional `(2m + 1) × (2n + 1)` square-twist tessellation family
 instantiating `SquareTwistPattern` at arbitrarily large face counts, records the square-grid
 complement-nonuniqueness witness (`main.tex:472` vs. `482-485`) and `1 × 1` base case, and bridges
@@ -39,8 +39,8 @@ the Section 6.1 triangle-lattice mixing conjecture (`main.tex:750-752`) from
   `Papers.arxiv_2502_04279.squareTwistGrid`,
   `Papers.arxiv_2502_04279.card_faces_squareTwistGrid`,
   `Papers.arxiv_2502_04279.mixingTime_squareTwistGrid_le`: infinite 2D `(2m + 1) × (2n + 1)`
-  square-twist tessellation family (`\label{fig:sqtwist}`, `\label{sec:sqtwist}`).
-- `Papers.arxiv_2502_04279.thm_main_lff` (`\label{thm:main-lff}`): unified polynomial-in-faces
+  square-twist tessellation family (Figure 2, Section 3.1).
+- `Papers.arxiv_2502_04279.thm_main_lff` (Theorem 1): unified polynomial-in-faces
   mixing bound across all four crease-pattern families for all `≥ 1` faces.
 - `Papers.arxiv_2502_04279.TriangleLatticeMixingConjecture`,
   `Papers.arxiv_2502_04279.triangleLatticeMixingConjecture_iff_paper`: canonical Section 6.1
@@ -48,12 +48,12 @@ the Section 6.1 triangle-lattice mixing conjecture (`main.tex:750-752`) from
 
 ## Source correspondence
 
-- `\label{thm:main-lff}`: `thm_main_lff`
-- `\label{sec:sqtwist}` (general 2D tessellation family): `squareTwistGrid`,
+- Theorem 1: `thm_main_lff`
+- Section 3.1 (general 2D tessellation family): `squareTwistGrid`,
   `mixingTime_squareTwistGrid_le`
-- `\label{thm:mixing-square-grid}` (complement non-uniqueness & `1 × 1` base case):
+- Theorem 19 (complement non-uniqueness & `1 × 1` base case):
   `stampMultiFlip_not_unique_counterexample`, `mixingTime_squareGrid_one_one`
-- `\label{sec:conclusion}` Conjecture (`main.tex:750-752`): `TriangleLatticeMixingConjecture`
+- Conjecture 33 (Section 6.1, `main.tex:750-752`): `TriangleLatticeMixingConjecture`
 -/
 
 public section
@@ -250,8 +250,8 @@ private lemma twistCornerRel_symm {m n : ℕ}
   · exact ⟨w, Or.inr (Or.inr (Or.inr ⟨h2, h1⟩))⟩
   · exact ⟨w, Or.inr (Or.inr (Or.inl ⟨h2, h1⟩))⟩
 
-/-- **General 2D `(2m + 1) × (2n + 1)` square-twist tessellation** (`\label{fig:sqtwist}`,
-`\label{sec:sqtwist}`): for every `1 ≤ m` and `1 ≤ n`, constructs a `SquareTwistPattern` on
+/-- **General 2D `(2m + 1) × (2n + 1)` square-twist tessellation** (Figure 2,
+Section 3.1): for every `1 ≤ m` and `1 ≤ n`, constructs a `SquareTwistPattern` on
 `StampCrease (2 * m + 1) (2 * n + 1)` with `4 * m * n` interior vertices and
 `(2 * m + 1) * (2 * n + 1)` faces (`2 * m * n + m + n` flippable non-rectangular faces). -/
 def squareTwistGrid (m n : ℕ) (hm : 1 ≤ m) (hn : 1 ≤ n) :
@@ -533,7 +533,7 @@ theorem mixingTime_squareTwistGrid_le {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) 
   rw [hcard] at hmix
   simpa [N] using hmix
 
-/-! ### 3. Headline Theorem 1 (`\label{thm:main-lff}`) and Section 6.1 Conjecture -/
+/-! ### 3. Headline Theorem 1 and Section 6.1 Conjecture -/
 
 private lemma mixingTime_coordFlipLazyMatrix_one_le (d : ℕ) (hd : d ≤ 1) :
     (coordFlipLazyMatrix 1 d).mixingTime (uniformDist (Fin d → Bool)) (1 / 4) ≤ 1 := by
@@ -604,7 +604,7 @@ private lemma mixingTime_coordFlipLazyMatrix_one_le (d : ℕ) (hd : d ≤ 1) :
     rw [hvec, tvDistVec_self]
     norm_num
 
-/-- **Unified polynomial face-flip mixing (`\label{thm:main-lff}`)**: the lazy face-flip Markov
+/-- **Unified polynomial face-flip mixing (Theorem 1)**: the lazy face-flip Markov
 chains on locally flat-foldable MV assignments of the square twist, the square grid `S_{m,n}`, the
 `m × n` Miura-ori, and the single-vertex crease pattern `C_{2n}` all mix in polynomial time with
 respect to the number of faces (for every pattern with `≥ 1` faces). -/

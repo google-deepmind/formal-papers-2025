@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the repaired range-marker lemmas, the multi-purpose `(B(r), B(37r))`-marker
 proposition, and the finitely generated marker theorem from Section 3 (lines 720–921) of Barbieri,
 Carrasco-Vargas, and Rivera-Burgos, *"The automorphism group of a strongly irreducible subshift on a
-group"* (`arXiv:2501.14463v1`), under standard Lean axioms.
+group"* (`arXiv:2501.14463v2`), under standard Lean axioms.
 
 ## Main declarations
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Uwe D. Hanebeck, "Newton-Flow Particle
-   Filters based on Generalized Cramér Distance", arXiv:2509.00182 (v1),
+   Filters based on Generalized Cramér Distance", arXiv:2509.00182 (v2),
    https://arxiv.org/abs/2509.00182. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 Formalization of Appendix A (`Appendix.tex`, Subsections A.1–A.3) and the symmetry / distance
 properties cited in the abstract of Uwe D. Hanebeck, *Newton-Flow Particle Filters based on
-Generalized Cramér Distance* (`arXiv:2509.00182v1`):
+Generalized Cramér Distance* (`arXiv:2509.00182v2`):
 
 - **Subsection A.1 (`Appendix.tex`, Eqs. `Eq_CvD`, (64)–(96))**: Parity and sign properties of
   the regularized kernel `cramerKernel`, symmetry and self-vanishing of `cramerDistCross`,
@@ -66,7 +66,8 @@ theorem cramerKernel_zero {N : ℕ} (d_min : ℝ) :
     cramerKernel d_min (0 : EuclideanSpace ℝ (Fin N)) = 0 := by
   simp [cramerKernel_apply]
 
-/-- Nonpositivity of `𝒟(d)` when `0 < d_min² + ‖d‖² ≤ 1` (`log(d_min² + ‖d‖²) ≤ 0`). -/
+/-- Nonpositivity of `𝒟(d)` when `0 < d_min² + ‖d‖² ≤ 1`
+(`log(d_min² + ‖d‖²) ≤ 0`). -/
 theorem cramerKernel_nonpos_of_add_le_one {N : ℕ} {d_min : ℝ}
     {d : EuclideanSpace ℝ (Fin N)} (hpos : 0 < d_min ^ 2 + ‖d‖ ^ 2)
     (hle : d_min ^ 2 + ‖d‖ ^ 2 ≤ 1) :
@@ -129,12 +130,15 @@ theorem generalizedCramerDist_perm_left {N L M : ℕ} (K d_min : ℝ)
       generalizedCramerDist K d_min w_ref x_ref w x := by
   simp only [generalizedCramerDist_def, cramerDistCross_def, cramerMeanPenalty_def,
     Function.comp_apply]
-  have h1 : (∑ i : Fin L, ∑ j : Fin M, w (σ i) * w_ref j * cramerKernel d_min (x (σ i) - x_ref j)) =
+  have h1 :
+      (∑ i : Fin L, ∑ j : Fin M, w (σ i) * w_ref j * cramerKernel d_min (x (σ i) - x_ref j)) =
       ∑ i : Fin L, ∑ j : Fin M, w i * w_ref j * cramerKernel d_min (x i - x_ref j) :=
     Equiv.sum_comp σ fun i => ∑ j : Fin M, w i * w_ref j * cramerKernel d_min (x i - x_ref j)
-  have h2 : (∑ i : Fin L, ∑ j : Fin L, w (σ i) * w (σ j) * cramerKernel d_min (x (σ i) - x (σ j))) =
+  have h2 :
+      (∑ i : Fin L, ∑ j : Fin L, w (σ i) * w (σ j) * cramerKernel d_min (x (σ i) - x (σ j))) =
       ∑ i : Fin L, ∑ j : Fin L, w i * w j * cramerKernel d_min (x i - x j) := by
-    rw [Equiv.sum_comp σ fun i => ∑ j : Fin L, w i * w (σ j) * cramerKernel d_min (x i - x (σ j))]
+    rw [Equiv.sum_comp σ fun i =>
+      ∑ j : Fin L, w i * w (σ j) * cramerKernel d_min (x i - x (σ j))]
     refine Finset.sum_congr rfl fun i _ => ?_
     exact Equiv.sum_comp σ fun j => w i * w j * cramerKernel d_min (x i - x j)
   have h3 : (∑ i : Fin L, w (σ i) • x (σ i)) = ∑ i : Fin L, w i • x i :=
@@ -149,6 +153,55 @@ theorem generalizedCramerDist_perm_right {N L M : ℕ} (K d_min : ℝ)
       generalizedCramerDist K d_min w_ref x_ref w x := by
   rw [generalizedCramerDist_symm, generalizedCramerDist_perm_left, generalizedCramerDist_symm]
 
+/-- Nonnegativity of `generalizedCramerDistSqrt = √D` (`Appendix.tex`, line 51). -/
+theorem generalizedCramerDistSqrt_nonneg {N L M : ℕ} (K d_min : ℝ)
+    (w_ref : Fin M → ℝ) (x_ref : Fin M → EuclideanSpace ℝ (Fin N))
+    (w : Fin L → ℝ) (x : Fin L → EuclideanSpace ℝ (Fin N)) :
+    0 ≤ generalizedCramerDistSqrt K d_min w_ref x_ref w x :=
+  Real.sqrt_nonneg _
+
+/-- Symmetry of `generalizedCramerDistSqrt = √D` (`Appendix.tex`, line 51 and Eq. (48)). -/
+theorem generalizedCramerDistSqrt_symm {N L M : ℕ} (K d_min : ℝ)
+    (w_ref : Fin M → ℝ) (x_ref : Fin M → EuclideanSpace ℝ (Fin N))
+    (w : Fin L → ℝ) (x : Fin L → EuclideanSpace ℝ (Fin N)) :
+    generalizedCramerDistSqrt K d_min w_ref x_ref w x =
+      generalizedCramerDistSqrt K d_min w x w_ref x_ref := by
+  simp only [generalizedCramerDistSqrt_def, generalizedCramerDist_symm]
+
+/-- Vanishing of `generalizedCramerDistSqrt = √D` for identical mixtures (`Appendix.tex`,
+line 51). -/
+@[simp]
+theorem generalizedCramerDistSqrt_self {N L : ℕ} (K d_min : ℝ)
+    (w : Fin L → ℝ) (x : Fin L → EuclideanSpace ℝ (Fin N)) :
+    generalizedCramerDistSqrt K d_min w x w x = 0 := by
+  simp [generalizedCramerDistSqrt_def]
+
+/-- Invariance of `generalizedCramerDistSqrt` under permutation of approximating components. -/
+theorem generalizedCramerDistSqrt_perm_left {N L M : ℕ} (K d_min : ℝ)
+    (w_ref : Fin M → ℝ) (x_ref : Fin M → EuclideanSpace ℝ (Fin N))
+    (w : Fin L → ℝ) (x : Fin L → EuclideanSpace ℝ (Fin N)) (σ : Equiv.Perm (Fin L)) :
+    generalizedCramerDistSqrt K d_min w_ref x_ref (w ∘ σ) (x ∘ σ) =
+      generalizedCramerDistSqrt K d_min w_ref x_ref w x := by
+  simp only [generalizedCramerDistSqrt_def, generalizedCramerDist_perm_left]
+
+/-- Invariance of `generalizedCramerDistSqrt` under permutation of reference components. -/
+theorem generalizedCramerDistSqrt_perm_right {N L M : ℕ} (K d_min : ℝ)
+    (w_ref : Fin M → ℝ) (x_ref : Fin M → EuclideanSpace ℝ (Fin N))
+    (w : Fin L → ℝ) (x : Fin L → EuclideanSpace ℝ (Fin N)) (τ : Equiv.Perm (Fin M)) :
+    generalizedCramerDistSqrt K d_min (w_ref ∘ τ) (x_ref ∘ τ) w x =
+      generalizedCramerDistSqrt K d_min w_ref x_ref w x := by
+  simp only [generalizedCramerDistSqrt_def, generalizedCramerDist_perm_right]
+
+/-- Whenever `0 ≤ D`, squaring `√D` recovers `generalizedCramerDist = D` (`Appendix.tex`,
+line 51 and Eq. (48)). -/
+theorem generalizedCramerDistSqrt_sq_of_nonneg {N L M : ℕ} {K d_min : ℝ}
+    {w_ref : Fin M → ℝ} {x_ref : Fin M → EuclideanSpace ℝ (Fin N)}
+    {w : Fin L → ℝ} {x : Fin L → EuclideanSpace ℝ (Fin N)}
+    (hD : 0 ≤ generalizedCramerDist K d_min w_ref x_ref w x) :
+    generalizedCramerDistSqrt K d_min w_ref x_ref w x ^ 2 =
+      generalizedCramerDist K d_min w_ref x_ref w x :=
+  Real.sq_sqrt hD
+
 /-! ### Subsection A.2: Exact Gradient -/
 
 /-- Oddness of the half-gradient vector field: `𝒢(-d) = -𝒢(d)` (`Appendix.tex`, Eq. (133)). -/
@@ -161,8 +214,9 @@ theorem cramerKernelGrad_zero {N : ℕ} (d_min : ℝ) :
     cramerKernelGrad d_min (0 : EuclideanSpace ℝ (Fin N)) = 0 := by
   simp [cramerKernelGrad_apply]
 
-/-- Exact gradient of the regularized generalized Cramér kernel `𝒟(d) = ‖d‖² log(d_min² + ‖d‖²)`
-for `d_min ≠ 0`: `∇𝒟(d) = 2 • 𝒢(d)` (`Appendix.tex`, Eqs. (129)–(138)). -/
+/-- Exact gradient of the regularized generalized Cramér kernel
+`𝒟(d) = ‖d‖² log(d_min² + ‖d‖²)` for `d_min ≠ 0`: `∇𝒟(d) = 2 • 𝒢(d)`
+(`Appendix.tex`, Eqs. (129)–(138)). -/
 theorem hasGradientAt_cramerKernel {N : ℕ} {d_min : ℝ} (hd : d_min ≠ 0)
     (d : EuclideanSpace ℝ (Fin N)) :
     HasGradientAt (cramerKernel d_min) (2 • cramerKernelGrad d_min d) d := by
@@ -248,8 +302,8 @@ theorem hasGradientAt_cramerMeanPenalty_update {N L M : ℕ}
     Nat.cast_ofNat]
   ring
 
-private lemma hasGradientAt_cramerDistCross_ref_update {N L M : ℕ} {d_min : ℝ} (hd : d_min ≠ 0)
-    (w : Fin L → ℝ) (x : Fin L → EuclideanSpace ℝ (Fin N))
+private lemma hasGradientAt_cramerDistCross_ref_update {N L M : ℕ} {d_min : ℝ}
+    (hd : d_min ≠ 0) (w : Fin L → ℝ) (x : Fin L → EuclideanSpace ℝ (Fin N))
     (w_ref : Fin M → ℝ) (x_ref : Fin M → EuclideanSpace ℝ (Fin N)) (k : Fin L) :
     HasGradientAt
       (fun x_k => cramerDistCross d_min w (Function.update x k x_k) w_ref x_ref)
@@ -380,6 +434,40 @@ theorem hasGradientAt_generalizedCramerDist_update {N L M : ℕ} {K d_min : ℝ}
     add_apply, sub_apply, smul_apply, zero_apply, smul_eq_mul]
   ring
 
+/-- Exact gradient of `√D` (`Appendix.tex`, line 51) at any configuration with `0 < D`:
+`∇(√D) = (1 / (2 √D)) • G_k`, showing stationary points match those of `D` (`Appendix.tex`,
+line 111, fn. 1). -/
+theorem hasGradientAt_generalizedCramerDistSqrt_update {N L M : ℕ} {K d_min : ℝ}
+    (hd : d_min ≠ 0) (w_ref : Fin M → ℝ) (x_ref : Fin M → EuclideanSpace ℝ (Fin N))
+    (w : Fin L → ℝ) (x : Fin L → EuclideanSpace ℝ (Fin N)) (k : Fin L)
+    (hD : 0 < generalizedCramerDist K d_min w_ref x_ref w x) :
+    HasGradientAt
+      (fun x_k => generalizedCramerDistSqrt K d_min w_ref x_ref w (Function.update x k x_k))
+      ((1 / (2 * generalizedCramerDistSqrt K d_min w_ref x_ref w x)) •
+        cramerGradBlock K d_min w_ref x_ref w x k)
+      (x k) := by
+  rw [hasGradientAt_iff_hasFDerivAt]
+  have hf : HasFDerivAt
+      (fun x_k => generalizedCramerDist K d_min w_ref x_ref w (Function.update x k x_k))
+      (toDual ℝ (EuclideanSpace ℝ (Fin N)) (cramerGradBlock K d_min w_ref x_ref w x k))
+      (x k) :=
+    (hasGradientAt_generalizedCramerDist_update hd w_ref x_ref w x k).hasFDerivAt
+  have hup : Function.update x k (x k) = x := Function.update_eq_self k x
+  have hne : generalizedCramerDist K d_min w_ref x_ref w (Function.update x k (x k)) ≠ 0 := by
+    rw [hup]
+    exact hD.ne'
+  have hsqrt : HasDerivAt Real.sqrt
+      (1 / (2 * Real.sqrt
+        (generalizedCramerDist K d_min w_ref x_ref w (Function.update x k (x k)))))
+      (generalizedCramerDist K d_min w_ref x_ref w (Function.update x k (x k))) := by
+    simpa [one_div, mul_comm, mul_left_comm, mul_assoc] using
+      (Real.hasDerivAt_sqrt hne)
+  have hcomp := hsqrt.comp_hasFDerivAt (x k) hf
+  refine hcomp.congr_fderiv ?_
+  ext v
+  simp only [generalizedCramerDistSqrt_def, hup, smul_apply, map_smul,
+    toDual_apply_apply, smul_eq_mul]
+
 /-- Vanishing of the partial gradient block `G_k` when `f = f̃` (`M = L`, `w_ref = w`,
 `x_ref = x`). -/
 @[simp]
@@ -461,7 +549,8 @@ theorem hasFDerivAt_cramerKernelGrad {N : ℕ} {d_min : ℝ} (hd : d_min ≠ 0)
   have hg : HasFDerivAt
       (fun u : EuclideanSpace ℝ (Fin N) =>
         ‖u‖ ^ 2 / (d_min ^ 2 + ‖u‖ ^ 2) + Real.log (d_min ^ 2 + ‖u‖ ^ 2))
-      (((2 * d_min ^ 2 + ‖d‖ ^ 2) / (d_min ^ 2 + ‖d‖ ^ 2) ^ 2) • (2 • innerSL ℝ d)) d :=
+      (((2 * d_min ^ 2 + ‖d‖ ^ 2) / (d_min ^ 2 + ‖d‖ ^ 2) ^ 2) •
+        (2 • innerSL ℝ d)) d :=
     (hphi_deriv.comp_hasFDerivAt d hnsq).congr_of_eventuallyEq
       (Filter.Eventually.of_forall fun _ => rfl)
   have hsmul := (hg.smul (hasFDerivAt_id d)).congr_of_eventuallyEq
@@ -715,7 +804,8 @@ private lemma abs_dotProduct_mulVec_le {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ
   linarith
 
 private lemma abs_quadForm_le {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) (u : Fin N → ℝ) :
-    |dotProduct u (A *ᵥ u)| ≤ (∑ a : Fin N, ∑ b : Fin N, |A a b|) * (∑ a : Fin N, u a ^ 2) := by
+    |dotProduct u (A *ᵥ u)| ≤
+      (∑ a : Fin N, ∑ b : Fin N, |A a b|) * (∑ a : Fin N, u a ^ 2) := by
   have h := abs_dotProduct_mulVec_le A u u
   linarith
 
@@ -858,7 +948,8 @@ theorem cramerHessMatrix_posDef_of_diagDom {N L M : ℕ} (K d_min : ℝ)
     · exact mul_nonneg (sub_nonneg.mpr (le_of_lt (hdom k))) (hsk_nonneg k)
     · exact mul_pos (sub_pos.mpr (hdom k₀)) hk₀
   have hrewrite : (∑ k : Fin L, (c k - ∑ l ∈ Finset.univ.erase k, B k l) * sk k) =
-      (∑ k : Fin L, c k * sk k) - ∑ k : Fin L, (∑ l ∈ Finset.univ.erase k, B k l) * sk k := by
+      (∑ k : Fin L, c k * sk k) -
+        ∑ k : Fin L, (∑ l ∈ Finset.univ.erase k, B k l) * sk k := by
     rw [← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun k _ => by ring
   linarith
@@ -924,7 +1015,8 @@ theorem cramerHessMatrix_posDef_of_one_particle_large_K {N M : ℕ} {K d_min : �
         dotProduct u (cramerKernelHess d_min (x 0 - x_ref j) *ᵥ u) ≤
         Mbound * (∑ a : Fin N, u a ^ 2) := by
       calc ∑ j : Fin M, w_ref j * dotProduct u (cramerKernelHess d_min (x 0 - x_ref j) *ᵥ u)
-          ≤ ∑ j : Fin M, |w_ref j * dotProduct u (cramerKernelHess d_min (x 0 - x_ref j) *ᵥ u)| :=
+          ≤ ∑ j : Fin M,
+              |w_ref j * dotProduct u (cramerKernelHess d_min (x 0 - x_ref j) *ᵥ u)| :=
             Finset.sum_le_sum fun j _ => le_abs_self _
         _ ≤ ∑ j : Fin M, |w_ref j| *
               ((∑ a : Fin N, ∑ b : Fin N, |cramerKernelHess d_min (x 0 - x_ref j) a b|) *
@@ -950,8 +1042,8 @@ theorem not_cramerHessMatrix_posDef_counterexample :
         locations := fun _ => 0
         weights_pos := fun _ => zero_lt_one
         weights_sum := by simp }
-    ¬ (cramerHessMatrix (1 : ℝ) (2 : ℝ) dm.weights dm.locations dm.weights dm.locations).PosDef :=
-  by
+    ¬ (cramerHessMatrix (1 : ℝ) (2 : ℝ) dm.weights dm.locations
+        dm.weights dm.locations).PosDef := by
   intro dm hpos
   have hdiag := hpos.diag_pos (i := (0, 0))
   have hentry :

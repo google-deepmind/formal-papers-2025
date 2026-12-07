@@ -41,7 +41,7 @@ Corresponds to `multicommodity-stability-revised.tex`
   `DynamicalFlowNetwork.vectorField_eq_of_mem_freeFlowRegion`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Metric Set Topology
 open scoped Matrix NNReal ENNReal Topology
@@ -52,7 +52,7 @@ namespace Papers.arxiv_2508_17804
 
 /-- The `ℓ₁` norm `∑ p, |x p|` on finite product arrays `ι → ℝ`. -/
 def l1Norm {ι : Type*} [Fintype ι] (x : ι → ℝ) : ℝ := ∑ p, |x p|
-theorem l1Norm_def {ι : Type*} [Fintype ι] (x : ι → ℝ) : l1Norm x = ∑ p, |x p| := rfl
+theorem l1Norm_def {ι : Type*} [Fintype ι] (x : ι → ℝ) : l1Norm x = ∑ p, |x p| := by rfl
 @[simp] theorem l1Norm_zero {ι : Type*} [Fintype ι] : l1Norm (0 : ι → ℝ) = 0 := by
   simp [l1Norm_def]
 theorem l1Norm_nonneg {ι : Type*} [Fintype ι] (x : ι → ℝ) : 0 ≤ l1Norm x :=
@@ -92,7 +92,7 @@ theorem continuous_l1Norm {ι : Type*} [Fintype ι] : Continuous (l1Norm : (ι �
 /-- Coordinatewise clamping `x p ↦ max 0 (min r (x p))` onto the nonnegative box `[0, r]^ι`. -/
 def clampNonnegBox {ι : Type*} (r : ℝ) (x : ι → ℝ) (p : ι) : ℝ := max 0 (min r (x p))
 theorem clampNonnegBox_def {ι : Type*} (r : ℝ) (x : ι → ℝ) (p : ι) :
-    clampNonnegBox r x p = max 0 (min r (x p)) := rfl
+    clampNonnegBox r x p = max 0 (min r (x p)) := by rfl
 theorem clampNonnegBox_nonneg {ι : Type*} (r : ℝ) (x : ι → ℝ) (p : ι) :
     0 ≤ clampNonnegBox r x p := le_max_left 0 _
 theorem clampNonnegBox_le {ι : Type*} {r : ℝ} (hr : 0 ≤ r) (x : ι → ℝ) (p : ι) :
@@ -151,6 +151,9 @@ structure DynamicalFlowNetwork {V E K : Type*} [Fintype V] [Fintype E] [Fintype 
   /-- Local Lipschitz continuity of `x ↦ flow x i j k` on bounded subsets of `M.stateSpace`. -/
   flow_locallyLipschitzOn : ∀ r ≥ 0, ∀ i j k, ∃ L : ℝ≥0,
     LipschitzOnWith L (fun x ↦ flow x i j k) {x ∈ M.stateSpace | ∀ p, x p ≤ r}
+  /-- Local Lipschitz continuity of off-ramp demand functions on `[0, r]`. -/
+  offRamp_demand_locallyLipschitzOn :
+    ∀ i ∈ M.graph.offRamps, ∀ k, IsLocallyLipschitzOnIci (M.demand i k)
 
 namespace DynamicalFlowNetwork
 
@@ -162,19 +165,20 @@ def outflow [DecidableEq V] (x : E × K → ℝ) (i : E) (k : K) : ℝ :=
   if M.graph.head i = M.graph.world then M.demand i k (x (i, k)) else ∑ j, N.flow x i j k
 theorem outflow_def [DecidableEq V] (x : E × K → ℝ) (i : E) (k : K) :
     N.outflow x i k =
-      if M.graph.head i = M.graph.world then M.demand i k (x (i, k)) else ∑ j, N.flow x i j k :=
+      if M.graph.head i = M.graph.world then M.demand i k (x (i, k)) else ∑ j, N.flow x i j k := by
   rfl
 theorem outflow_of_mem_offRamps [DecidableEq V] (x : E × K → ℝ) {i : E}
     (hi : i ∈ M.graph.offRamps) (k : K) : N.outflow x i k = M.demand i k (x (i, k)) := by
-  rw [outflow_def, ite_eq_left_iff]; exact fun h ↦ absurd hi h
+  rw [outflow_def, ite_eq_left_iff]; exact fun h ↦ absurd (M.graph.mem_offRamps_iff.mp hi) h
 theorem outflow_of_notMem_offRamps [DecidableEq V] (x : E × K → ℝ) {i : E}
     (hi : i ∉ M.graph.offRamps) (k : K) : N.outflow x i k = ∑ j, N.flow x i j k := by
-  rw [outflow_def, ite_eq_right_iff]; exact fun h ↦ absurd h hi
+  rw [outflow_def, ite_eq_right_iff]; exact fun h ↦ absurd (M.graph.mem_offRamps_iff.mpr h) hi
 
 theorem outflow_nonneg [DecidableEq V] {x : E × K → ℝ} (hx : x ∈ M.stateSpace) (i : E) (k : K) :
     0 ≤ N.outflow x i k := by
   by_cases hi : i ∈ M.graph.offRamps
-  · rw [N.outflow_of_mem_offRamps x hi]; exact (M.isDemandFunction i k).nonneg (hx (i, k))
+  · rw [N.outflow_of_mem_offRamps x hi]
+    exact (M.isDemandFunction i k).nonneg ((M.mem_stateSpace_iff.mp hx) (i, k))
   · rw [N.outflow_of_notMem_offRamps x hi]
     exact Finset.sum_nonneg fun j _ ↦ N.flow_nonneg x hx i j k
 
@@ -216,7 +220,7 @@ z_i^{(k)}(x)`. -/
 def vectorField [DecidableEq V] (x : E × K → ℝ) (p : E × K) : ℝ :=
   N.inflow p + (∑ j, N.flow x j p.1 p.2) - N.outflow x p.1 p.2
 theorem vectorField_def [DecidableEq V] (x : E × K → ℝ) (p : E × K) :
-    N.vectorField x p = N.inflow p + (∑ j, N.flow x j p.1 p.2) - N.outflow x p.1 p.2 := rfl
+    N.vectorField x p = N.inflow p + (∑ j, N.flow x j p.1 p.2) - N.outflow x p.1 p.2 := by rfl
 
 /-- Compact vector form of `N.vectorField` on `M.freeFlowRegion`. -/
 theorem vectorField_eq_of_mem_freeFlowRegion [DecidableEq V] {x : E × K → ℝ}
@@ -265,7 +269,10 @@ theorem exists_lipschitzOnWith_vectorField [DecidableEq V] {r : ℝ} (hr : 0 ≤
     ∃ L : ℝ≥0, LipschitzOnWith L N.vectorField {x ∈ M.stateSpace | ∀ p, x p ≤ r} := by
   classical
   choose Lf hLf using fun i j k ↦ N.flow_locallyLipschitzOn r hr i j k
-  choose Ld hLd using fun i k ↦ (M.isDemandFunction i k).lipschitzOnWith_Icc hr
+  let Ld : E → K → ℝ≥0 := fun i k ↦
+    if hi : i ∈ M.graph.offRamps then
+      (N.offRamp_demand_locallyLipschitzOn i hi k).lipschitzOnWith_Icc hr |>.choose
+    else 0
   let L : ℝ≥0 := ∑ p : E × K, ((∑ j : E, Lf j p.1 p.2) + (Ld p.1 p.2 + ∑ j : E, Lf p.1 j p.2))
   refine ⟨L, LipschitzOnWith.of_dist_le_mul fun x hx y hy ↦ ?_⟩
   rw [dist_pi_le_iff (mul_nonneg L.coe_nonneg dist_nonneg)]
@@ -276,10 +283,17 @@ theorem exists_lipschitzOnWith_vectorField [DecidableEq V] {r : ℝ} (hr : 0 ≤
       ((Ld p.1 p.2 + ∑ j : E, Lf p.1 j p.2 : ℝ≥0) : ℝ) * dist x y := by
     by_cases hp : p.1 ∈ M.graph.offRamps
     · rw [N.outflow_of_mem_offRamps x hp, N.outflow_of_mem_offRamps y hp]
-      have hd_lip := (hLd p.1 p.2).dist_le_mul (x p) ⟨hx.1 p, hx.2 p⟩ (y p) ⟨hy.1 p, hy.2 p⟩
+      have hLd_spec :=
+        ((N.offRamp_demand_locallyLipschitzOn p.1 hp p.2).lipschitzOnWith_Icc hr).choose_spec
+      have hd_lip := hLd_spec.dist_le_mul (x p)
+        ⟨(M.mem_stateSpace_iff.mp hx.1) p, hx.2 p⟩ (y p)
+        ⟨(M.mem_stateSpace_iff.mp hy.1) p, hy.2 p⟩
+      have hLd_eq : Ld p.1 p.2 =
+          ((N.offRamp_demand_locallyLipschitzOn p.1 hp p.2).lipschitzOnWith_Icc hr).choose := by
+        simp only [Ld, hp, ↓reduceDIte]
       have hxp : dist (x p) (y p) ≤ dist x y := dist_le_pi_dist x y p
       calc dist (M.demand p.1 p.2 (x p)) (M.demand p.1 p.2 (y p))
-          ≤ (Ld p.1 p.2 : ℝ) * dist (x p) (y p) := hd_lip
+          ≤ (Ld p.1 p.2 : ℝ) * dist (x p) (y p) := by rw [hLd_eq]; exact hd_lip
         _ ≤ (Ld p.1 p.2 : ℝ) * dist x y :=
           mul_le_mul_of_nonneg_left hxp (Ld p.1 p.2).coe_nonneg
         _ ≤ ((Ld p.1 p.2 + ∑ j : E, Lf p.1 j p.2 : ℝ≥0) : ℝ) * dist x y := by

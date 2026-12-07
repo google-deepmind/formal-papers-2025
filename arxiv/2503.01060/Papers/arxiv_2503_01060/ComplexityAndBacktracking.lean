@@ -12,6 +12,7 @@ module
 -/
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.Analysis.Convex.Basic
 public import Papers.arxiv_2503_01060.Stationarity
 
 import PaperLib.Optimization.NonlinearProgramming.MeritFunction
@@ -80,8 +81,9 @@ theorem isEpsKKTPoint_of_norm_subdiff_augLag_le (ρ ε : ℝ)
   obtain ⟨hsg, hwy, hres⟩ :=
     (P.mem_innerLimitingSubdiff_augLag_iff ρ hx hy hf hh hF).1 (by rwa [pdMk_eta])
   let lamEps := lam0 + ρ • P.residual xEps yEps
-  refine P.isEpsKKTPoint_iff.2 ⟨hx, hy, lamEps, ⟨_, hsg⟩, ?_, ⟨_, hwy⟩, ?_,
-    hres ▸ (norm_pdLam_le v).trans hv_bd⟩
+  refine P.isEpsKKTPoint_iff.2 ⟨hx, hy, hf.differentiableAt one_ne_zero,
+    hh.differentiableAt one_ne_zero, hF.differentiableAt one_ne_zero, lamEps,
+    ⟨_, hsg⟩, ?_, ⟨_, hwy⟩, ?_, hres ▸ (norm_pdLam_le v).trans hv_bd⟩
   · refine (Metric.infDist_le_dist_of_mem hsg).trans ?_
     rw [dist_eq_norm, show (-gradient P.f xEps - ContinuousLinearMap.adjoint (fderiv ℝ P.F xEps)
       lamEps) - (pdX v - P.gradXPsiRho ρ xEps yEps lam0) = -pdX v by
@@ -1137,12 +1139,14 @@ private lemma isEpsKKTPoint_of_zeta_ge_step
     hLFC_nn hβMax_le hkStar_ge1 hρη_le hβ_dx_sq hdl1_bd hdl0_bd
   exact P.isEpsKKTPoint_iff.2
     ⟨(hbt.inner_seq t).mem_dom (kStar + 1), (hbt.inner_seq t).mem_Y (kStar + 1),
+      hsmooth.diff_f _ (hxS t (kStar + 1)), hsmooth.diff_h _ (hyS t (kStar + 1)),
+      hsmooth.diff_F _ (hxS t (kStar + 1)),
       lam t (kStar + 1), ⟨_, hvg_mem⟩, hx_inf_le.trans htX, ⟨_, hstep5⟩, hy_inf_le, hres_le⟩
 
 /-- Finite termination of Algorithm 2 (`backtracking_alg`) for **all `1 < ζ₂ ≤ ζ₁`** under Step 4
-warm-start (`IsBacktrackingSeq`), bounded iterates, `C¹` Lipschitz gradients/Jacobians on a
-convex set `Cx ⊇ Sx`, uniform normal-cone transversality, uniform Lyapunov lower bound `PBar`,
-and `βMax t = O(ρ_t)`. -/
+warm-start (`IsBacktrackingSeq`), bounded iterates, differentiable `f, h, F` with Lipschitz
+gradients/Jacobians on `Sx, Sy` and convex `Cx ⊇ Sx`, uniform normal-cone transversality, uniform
+Lyapunov lower bound `PBar`, and `βMax t = O(ρ_t)`. -/
 theorem backtracking_terminates_of_zeta_ge
     {ρ₀ ζ₁ ζ₂ β₀ θ₀ θMax α σ Lf Lh LF κ PBar MF Bβ₁ Bβ₀ LfCx LFCx ε : ℝ} {K₀ : ℕ}
     {Sx Cx : Set (EuclideanSpace ℝ (Fin n))} {Sy : Set (EuclideanSpace ℝ (Fin p))}

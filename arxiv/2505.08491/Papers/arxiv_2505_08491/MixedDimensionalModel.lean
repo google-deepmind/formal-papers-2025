@@ -12,59 +12,50 @@ module
 public import PaperLib.NumericalAnalysis.FiniteElement.CoupledGalerkin
 public import PaperLib.NumericalAnalysis.FiniteElement.Galerkin
 public import PaperLib.NumericalAnalysis.FiniteElement.StiffnessMatrix.Basic
-public import Mathlib.MeasureTheory.Function.L2Space
+public import Papers.arxiv_2505_08491.SobolevMixedDim
 
 import PaperLib.NumericalAnalysis.LinearAlgebra.Preconditioning
 import Mathlib.LinearAlgebra.Matrix.SchurComplement
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+import TauCeti.MeasureTheory.Measure.Haar.InnerProductSpace
 
 /-!
 # Mixed-Dimensional 3D-1D Elliptic Model, Distance Parametrization, and Block Preconditioning
 
-This module formalizes Section 2 (`\label{sec:model}`, `\label{subsec:discretization}`,
-`\label{subsec:preconditioning}`) of Dimola, Franco, and Zunino (`arXiv:2505.08491v1`):
+This module formalizes Section 2 (Sections 2.1 and 2.2) of Dimola, Franco, and Zunino
+(`arXiv:2505.08491v1`):
 1. Generalized cylinder $\Sigma$, continuous and bounded-continuous 3D distance maps $d(\Lambda)$
    equipping $\mathcal{P} \subseteq (\Omega \to_b \mathbb{R})$ with the supremum-norm topology,
    unique identification of nonempty closed subsets $\Lambda \subseteq \Omega$, Hausdorff Lipschitz
    continuity, and discrete nodal distance vectors $\mathbf{d}_h^\mu$.
-2. Weighted $L^2$ bilinear forms (`\label{eq:aomega}`, `\label{eq:alambda}`), coupled 3D-1D form
-   `mixedDimBilin`, symmetry and coercivity (Remark 1), unique weak and Galerkin solvability
-   (`\label{eq:problem_weak}`, `\label{eq:problem_weak_h}`), a Lebesgue $L^2$ instantiation on
-   $(0, 1)^3 \times (0, 1)$, and a counterexample for the second-slot slip in line 189.
-3. Galerkin assembly of `\label{eq:mainsys}`, positive semidefiniteness of the metric blocks,
-   positive definiteness of `decoupled3DMatrix` (`\label{eq:matrixC}`), `decoupled1DMatrix`, and
-   `coupledSystemMatrix`, two-step back-substitution (`\label{eq:right-prec full problem}`,
-   `\label{eq:twosteps}`, `\label{eq:decoupled_3d_problem}`), and acceptable 3D right-hand sides
-   $\mathcal{B}$ (`\label{eq:setB}`).
+2. Strong-form 3D-1D coupled PDE (Eq. (1), `IsStrongMixedDimSolution`,
+   `strongMixedDim_implies_weak`), genuine Sobolev spaces $H^1(\Omega) = W^{1,2}(\Omega)$
+   (`H1Space`), $H^1_{0, \partial\Lambda_D}(\Lambda)$ (`h1IntervalZeroLeftSubmodule`,
+   `h1DirichletZeroSubmodule`), translated affine space $H^1_{\partial\Lambda_D}(\Lambda)$
+   (`H1DirichletOneSet`), 1D Poincaré inequality (`sobolev_interval_poincare_left`), genuine
+   Lipschitz frontier-trace + cross-sectional-average operator `sobolevTraceAvgOp`
+   ($\mathcal{T}_\Lambda$), coercivity and well-posedness of `mixedDimBilin` on genuine Sobolev
+   spaces, and a Sobolev witness + counterexample for the second-slot slip in line 189.
+3. Galerkin assembly of Eq. (6), positive semidefiniteness of the metric blocks,
+   positive definiteness of `decoupled3DMatrix` (Eq. (10)), `decoupled1DMatrix`, and
+   `coupledSystemMatrix`, two-step back-substitution (Eq. (7), Eq. (8), Eq. (9)),
+   and acceptable 3D right-hand sides $\mathcal{B}$ (Eq. (11)).
 
-## Main declarations
+## Main declarations & source correspondence
 
-* `generalizedCylinder`, `generalizedCylinderUnion`, `graphDistMap`, `graphDistBCF`,
+* Section 2, Eq. (1): `generalizedCylinder`, `generalizedCylinderUnion`,
+  `infDist_le_of_mem_generalizedCylinder`, `infDist_le_of_mem_generalizedCylinderUnion`,
+  `IsStrongMixedDimSolution`, `strongMixedDim_implies_weak`.
+* Section 2.1, Eq. (2)–(6), Remark 1, Remark 3: `graphDistMap`, `graphDistBCF`,
   `distanceParamSpace`, `graphDistMap_eq_iff_eq`, `dist_graphDistBCF_le_hausdorffDist`,
-  `nodalDistVec`.
-* `mixedDimBilin`, `continuousDecoupled3DBilin`, `ellipticReactionBilin`, `arcDiffusionBilin`,
-  `isCoercive_mixedDimBilin`, `existsUnique_mixedDim_weak_solution`,
-  `existsUnique_mixedDim_galerkin_solution`.
-* `coupledSystemMatrix`, `galerkinStiffness_mixedDimBilin`, `coupledSystemMatrix_mulVec_eq_iff`,
-  `posSemidef_couplingBlockMatrix`, `coupledUpperTriPart_mulVec_eq_iff`, `acceptableRhsSet`,
-  `mem_acceptableRhsSet_of_zero_top_block`.
-
-## Source correspondence
-
-* `\label{sec:model}`: `generalizedCylinder`, `centerline_subset_generalizedCylinder`,
-  `infDist_le_of_mem_generalizedCylinder`, `generalizedCylinderUnion`,
-  `infDist_le_of_mem_generalizedCylinderUnion`.
-* `\label{subsec:discretization}`, `\label{eq:problem_weak}`, `\label{eq:aomega}`,
-  `\label{eq:alambda}`, `\label{eq:problem_weak_h}`, `\label{eq:mainsys}`, Remark 1, Remark 3
-  (`\label{remark:continuous-discrete}`):
-  `graphDistMap`, `graphDistBCF`, `distanceParamSpace`, `graphDistMap_eq_iff_eq`,
-  `dist_graphDistBCF_le_hausdorffDist`, `nodalDistVec`, `ellipticReactionBilin`,
-  `arcDiffusionBilin`, `mixedDimBilin`, `continuousDecoupled3DBilin`, `mixedDimBilin_symm`,
-  `isCoercive_mixedDimBilin`, `isCoercive_continuousDecoupled3DBilin`,
-  `existsUnique_mixedDim_weak_solution`, `existsUnique_mixedDim_galerkin_solution`,
-  `coupledSystemMatrix`, `galerkinStiffness_mixedDimBilin`, `coupledSystemMatrix_mulVec_eq_iff`.
-* `\label{subsec:preconditioning}`, `\label{eq:right-prec full problem}`, `\label{eq:twosteps}`,
-  `\label{eq:decoupled_3d_problem}`, `\label{eq:matrixC}`, `\label{eq:setB}`:
+  `nodalDistVec`, `ellipticReactionBilin`, `arcDiffusionBilin`, `mixedDimBilin`,
+  `continuousDecoupled3DBilin`, `isCoercive_mixedDimBilin`, `existsUnique_mixedDim_weak_solution`,
+  `existsUnique_mixedDim_galerkin_solution`, `H1Space`, `h1IntervalZeroLeftSubmodule`,
+  `h1DirichletZeroSubmodule`, `H1DirichletOneSet`, `sobolev_interval_poincare_left`,
+  `sobolevTraceAvgOp`, `sobolevEllipticReactionBilin`, `sobolevArcDiffusionBilin`,
+  `existsUnique_sobolev_mixedDim_weak_solution`, `existsUnique_sobolev_mixedDim_affine_solution`,
+  `exists_measureTheory_mixedDim_coercive_operator`, `coupledSystemMatrix`,
+  `galerkinStiffness_mixedDimBilin`, `coupledSystemMatrix_mulVec_eq_iff`.
+* Section 2.2, Eq. (7)–(11):
   `posSemidef_metricBlock00`, `posSemidef_couplingBlockMatrix`, `decoupled3DMatrix`,
   `galerkinStiffness_continuousDecoupled3DBilin`, `decoupled1DMatrix`, `coupledUpperTriPart`,
   `isUnit_coupledUpperTriPart`, `coupledRightPrecond_mulVec_eq_iff`,
@@ -344,6 +335,8 @@ theorem existsUnique_mixedDim_product_galerkin_solution
 end HilbertWellPosedness
 
 section WeightedL2Instantiation
+open TauCeti
+open scoped ENNReal NNReal TopologicalSpace
 variable {X_Ω X_Λ : Type*} [MeasurableSpace X_Ω] [MeasurableSpace X_Λ]
   {V_Ω V_Λ : Type*} [SeminormedAddCommGroup V_Ω] [NormedSpace ℝ V_Ω]
   [SeminormedAddCommGroup V_Λ] [NormedSpace ℝ V_Λ]
@@ -387,53 +380,681 @@ theorem mixedDimBilin_lp_coupling_eq_integral {μdD : Measure X_Λ}
   simp only [mixedDimBilin_apply, L2.inner_def, RCLike.inner_apply, conj_trivial,
     mul_comm ((TΛ u.fst - ιΛ u.snd) _)]
 
-/-- Non-degenerate Lebesgue-measure 3D-1D operator instantiation on `(0, 1)^3` and `(0, 1)` with a
-nonzero integral-average trace operator `TΛ` and coercive symmetric `mixedDimBilin`. -/
+section SobolevAndStrongForm
+open scoped Papers.arxiv_2505_08491
+
+/-- Genuine 3D Sobolev elliptic-reaction bilinear form
+$a_\Omega(u, v) = (k_\Omega \nabla u, \nabla v)_\Omega + (\sigma_\Omega u, v)_\Omega$
+(`preprint.tex`, Eq. (3)) using `TauCeti.W1p.gradientL` and `TauCeti.W1p.valueL`. -/
+def sobolevEllipticReactionBilin (Ω : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin 3)))
+    (kΩ σΩ : ℝ) : H1Space Ω →L[ℝ] H1Space Ω →L[ℝ] ℝ :=
+  ellipticReactionBilin W1p.gradientL W1p.valueL kΩ σΩ
+
+/-- Explicit coercivity of `sobolevEllipticReactionBilin` on $H^1(\Omega)$ with constant
+$\min(k_\Omega, \sigma_\Omega)$ for positive $k_\Omega, \sigma_\Omega$. -/
+theorem sobolevEllipticReactionBilin_coercive
+    (Ω : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin 3))) {kΩ σΩ : ℝ}
+    (_hk : 0 < kΩ) (_hσ : 0 < σΩ) (u : H1Space Ω) :
+    min kΩ σΩ * ‖u‖ ^ 2 ≤ sobolevEllipticReactionBilin Ω kΩ σΩ u u := by
+  have hsq : ‖u‖ ^ 2 = ‖W1p.value u‖ ^ 2 + ‖W1p.gradient u‖ ^ 2 :=
+    W1p.norm_sq_eq_norm_value_sq_add_norm_gradient_sq u
+  simp only [sobolevEllipticReactionBilin, ellipticReactionBilin, add_apply, smul_apply,
+    ContinuousLinearMap.bilinearComp_apply, innerSL_apply_apply, W1p.gradientL_apply,
+    W1p.valueL_apply, real_inner_self_eq_norm_sq, smul_eq_mul]
+  have h1 : min kΩ σΩ * ‖W1p.gradient u‖ ^ 2 ≤ kΩ * ‖W1p.gradient u‖ ^ 2 :=
+    mul_le_mul_of_nonneg_right (min_le_left _ _) (sq_nonneg _)
+  have h2 : min kΩ σΩ * ‖W1p.value u‖ ^ 2 ≤ σΩ * ‖W1p.value u‖ ^ 2 :=
+    mul_le_mul_of_nonneg_right (min_le_right _ _) (sq_nonneg _)
+  rw [hsq, mul_add]
+  linarith
+
+/-- Genuine 1D Sobolev arc-diffusion bilinear form on any closed Dirichlet subspace
+`h1DirichletZeroSubmodule hS dirLeft dirRight`. -/
+def sobolevArcDiffusionBilin {S : ℝ} (hS : 0 < S) (dirLeft dirRight : Bool) (kΛ : ℝ) :
+    h1DirichletZeroSubmodule hS dirLeft dirRight →L[ℝ]
+      h1DirichletZeroSubmodule hS dirLeft dirRight →L[ℝ] ℝ :=
+  arcDiffusionBilin
+    (W1p.gradientL.comp (h1DirichletZeroSubmodule hS dirLeft dirRight).subtypeL) kΛ
+
+/-- Poincaré coercivity of `sobolevArcDiffusionBilin` on $H^1_{0, \partial\Lambda_D}(0, S)$ when
+`kΛ > 0` and $\partial\Lambda_D \ne \emptyset$: coercivity constant `kΛ / (S ^ 2 + 1)`. -/
+theorem sobolevArcDiffusionBilin_coercive {S : ℝ} (hS : 0 < S) {dirLeft dirRight : Bool}
+    (hD : dirLeft = true ∨ dirRight = true) {kΛ : ℝ} (hk : 0 < kΛ)
+    (w : h1DirichletZeroSubmodule hS dirLeft dirRight) :
+    (kΛ / (S ^ 2 + 1)) * ‖w‖ ^ 2 ≤ sobolevArcDiffusionBilin hS dirLeft dirRight kΛ w w := by
+  have hpoin := sobolev_interval_poincare hS hD w.2
+  have hsq : ‖(w : W1p volume (intervalOpens S) 2)‖ ^ 2 =
+      ‖W1p.value (w : W1p volume (intervalOpens S) 2)‖ ^ 2 +
+        ‖W1p.gradient (w : W1p volume (intervalOpens S) 2)‖ ^ 2 :=
+    W1p.norm_sq_eq_norm_value_sq_add_norm_gradient_sq w.1
+  have hval_sq : ‖W1p.value (w : W1p volume (intervalOpens S) 2)‖ ^ 2 ≤
+      S ^ 2 * ‖W1p.gradient (w : W1p volume (intervalOpens S) 2)‖ ^ 2 := by
+    calc ‖W1p.value (w : W1p volume (intervalOpens S) 2)‖ ^ 2
+        ≤ (S * ‖W1p.gradient (w : W1p volume (intervalOpens S) 2)‖) ^ 2 :=
+          pow_le_pow_left₀ (norm_nonneg _) hpoin 2
+      _ = S ^ 2 * ‖W1p.gradient (w : W1p volume (intervalOpens S) 2)‖ ^ 2 := by ring
+  have hnorm_le : ‖w‖ ^ 2 ≤
+      (S ^ 2 + 1) * ‖W1p.gradient (w : W1p volume (intervalOpens S) 2)‖ ^ 2 := by
+    change ‖(w : W1p volume (intervalOpens S) 2)‖ ^ 2 ≤ _
+    rw [hsq]
+    linarith
+  have hden : 0 < S ^ 2 + 1 := by positivity
+  have hdiv : ‖w‖ ^ 2 / (S ^ 2 + 1) ≤ ‖W1p.gradient (w : W1p volume (intervalOpens S) 2)‖ ^ 2 :=
+    (div_le_iff₀ hden).mpr (by linarith)
+  simp only [sobolevArcDiffusionBilin, arcDiffusionBilin, smul_apply,
+    ContinuousLinearMap.bilinearComp_apply, ContinuousLinearMap.comp_apply,
+    Submodule.coe_subtypeL, Submodule.coe_subtype, W1p.gradientL_apply, innerSL_apply_apply,
+    real_inner_self_eq_norm_sq, smul_eq_mul]
+  calc (kΛ / (S ^ 2 + 1)) * ‖w‖ ^ 2
+      = kΛ * (‖w‖ ^ 2 / (S ^ 2 + 1)) := by ring
+    _ ≤ kΛ * ‖W1p.gradient (w : W1p volume (intervalOpens S) 2)‖ ^ 2 :=
+        mul_le_mul_of_nonneg_left hdiv hk.le
+
+/-- **Full genuine Sobolev well-posedness for the homogeneous mixed-dimensional weak problem**
+(`preprint.tex`, Eq. (2)–(4)) on $H^1(\Omega) \times H^1_{0, \partial\Lambda_D}(0, S)$ with
+distributional weak gradients and the genuine Lipschitz trace-average operator
+`sobolevTraceAvgOp`. -/
+theorem existsUnique_sobolev_mixedDim_weak_solution
+    {Ω D : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin 3))}
+    (hD_le : D ≤ Ω) {D' : TopologicalSpace.Opens (WithLp 2 (ℝ × EuclideanSpace ℝ (Fin 2)))}
+    (hD'eq : (D' : Set _) = e3ToProd.symm.toAffineIsometryEquiv ⁻¹' (D : Set _)) {L : ℝ≥0}
+    (hD'lip : (↑D' : Set (WithLp 2 (ℝ × EuclideanSpace ℝ (Fin 2)))).IsLipschitzDomainWith L)
+    (hD'bd : Bornology.IsBounded (↑D' : Set (WithLp 2 (ℝ × EuclideanSpace ℝ (Fin 2)))))
+    {S : ℝ} (hS : 0 < S) {dirLeft dirRight : Bool} (hD : dirLeft = true ∨ dirRight = true)
+    {kΩ σΩ kΛ ε : ℝ} (hkΩ : 0 < kΩ) (hσΩ : 0 < σΩ) (hkΛ : 0 < kΛ) (hε : 0 ≤ ε)
+    (F : StrongDual ℝ (WithLp 2 (H1Space Ω × h1DirichletZeroSubmodule hS dirLeft dirRight))) :
+    let _ : IsFiniteMeasure (frontierSurfaceMeasure D') :=
+      isFiniteMeasure_frontierSurfaceMeasure hD'lip hD'bd
+    let _ : IsFiniteMeasure (pushforwardPerimeterMeasure D') :=
+      Measure.isFiniteMeasure_map _ _
+    let aΩ := sobolevEllipticReactionBilin Ω kΩ σΩ
+    let aΛ := sobolevArcDiffusionBilin hS dirLeft dirRight kΛ
+    let TΛ := sobolevTraceAvgOp hD_le hD'eq hD'lip hD'bd
+    let ιΛ := (h1IntervalToLp hS (pushforwardPerimeterMeasure D')).comp
+      (h1DirichletZeroSubmodule hS dirLeft dirRight).subtypeL
+    IsCoercive (mixedDimBilin aΩ aΛ TΛ ιΛ ε) ∧
+      ∃! u : WithLp 2 (H1Space Ω × h1DirichletZeroSubmodule hS dirLeft dirRight),
+        ∀ v, mixedDimBilin aΩ aΛ TΛ ιΛ ε u v = F v := by
+  have : IsFiniteMeasure (frontierSurfaceMeasure D') :=
+    isFiniteMeasure_frontierSurfaceMeasure hD'lip hD'bd
+  have : IsFiniteMeasure (pushforwardPerimeterMeasure D') := Measure.isFiniteMeasure_map _ _
+  let aΩ := sobolevEllipticReactionBilin Ω kΩ σΩ
+  let aΛ := sobolevArcDiffusionBilin hS dirLeft dirRight kΛ
+  let TΛ := sobolevTraceAvgOp hD_le hD'eq hD'lip hD'bd
+  let ιΛ := (h1IntervalToLp hS (pushforwardPerimeterMeasure D')).comp
+    (h1DirichletZeroSubmodule hS dirLeft dirRight).subtypeL
+  refine ⟨isCoercive_mixedDimBilin (lt_min hkΩ hσΩ)
+      (sobolevEllipticReactionBilin_coercive Ω hkΩ hσΩ) (div_pos hkΛ (by positivity))
+      (sobolevArcDiffusionBilin_coercive hS hD hkΛ) hε TΛ ιΛ,
+    existsUnique_mixedDim_weak_solution (lt_min hkΩ hσΩ)
+      (sobolevEllipticReactionBilin_coercive Ω hkΩ hσΩ) (div_pos hkΛ (by positivity))
+      (sobolevArcDiffusionBilin_coercive hS hD hkΛ) hε TΛ ιΛ F⟩
+
+private lemma sobolev_mixedDimBilin_incl
+    {Ω : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin 3))}
+    {H_Λ : Type*} [NormedAddCommGroup H_Λ] [InnerProductSpace ℝ H_Λ]
+    {S : ℝ} (hS : 0 < S) {dirLeft dirRight : Bool} {kΩ σΩ kΛ ε : ℝ}
+    (TΛ : H1Space Ω →L[ℝ] H_Λ) (ιΛ : W1p volume (intervalOpens S) 2 →L[ℝ] H_Λ)
+    (x y : WithLp 2 (H1Space Ω × h1DirichletZeroSubmodule hS dirLeft dirRight)) :
+    let aΩ := sobolevEllipticReactionBilin Ω kΩ σΩ
+    let aΛ :=
+      arcDiffusionBilin (W1p.gradientL (mu := volume) (Omega := intervalOpens S) (p := 2)) kΛ
+    let aΛ₀ := sobolevArcDiffusionBilin hS dirLeft dirRight kΛ
+    let ιΛ₀ := ιΛ.comp (h1DirichletZeroSubmodule hS dirLeft dirRight).subtypeL
+    mixedDimBilin aΩ aΛ TΛ ιΛ ε (WithLp.toLp 2 (x.fst, x.snd.1))
+        (WithLp.toLp 2 (y.fst, y.snd.1)) =
+      mixedDimBilin aΩ aΛ₀ TΛ ιΛ₀ ε x y := by
+  intro aΩ aΛ aΛ₀ ιΛ₀
+  have h1 := mixedDimBilin_apply aΩ aΛ TΛ ιΛ ε
+    (WithLp.toLp 2 (x.fst, x.snd.1)) (WithLp.toLp 2 (y.fst, y.snd.1))
+  have h2 := mixedDimBilin_apply aΩ aΛ₀ TΛ ιΛ₀ ε x y
+  have haΛ : aΛ x.snd.1 y.snd.1 = aΛ₀ x.snd y.snd := by
+    dsimp only [aΛ, aΛ₀, sobolevArcDiffusionBilin]
+    rw [arcDiffusionBilin_eq_integral, arcDiffusionBilin_eq_integral]
+    rfl
+  exact (h1.trans (congrArg (fun t : ℝ ↦ aΩ x.fst y.fst + t +
+    2 * Real.pi * ε * ⟪TΛ x.fst - ιΛ x.snd.1, TΛ y.fst - ιΛ y.snd.1⟫) haΛ)).trans h2.symm
+
+private def sobolevIncl {Ω : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin 3))}
+    {S : ℝ} (hS : 0 < S) (dirLeft dirRight : Bool) :
+    WithLp 2 (H1Space Ω × h1DirichletZeroSubmodule hS dirLeft dirRight) →L[ℝ]
+      WithLp 2 (H1Space Ω × W1p volume (intervalOpens S) 2) where
+  toFun v := WithLp.toLp 2 (v.fst, v.snd.1)
+  map_add' _ _ := by apply WithLp.ofLp_injective 2; rfl
+  map_smul' _ _ := by apply WithLp.ofLp_injective 2; rfl
+  cont := (WithLp.prod_continuous_toLp 2 _ _).comp ((WithLp.continuous_fst 2 _ _).prodMk
+    (continuous_subtype_val.comp (WithLp.continuous_snd 2 _ _)))
+
+private lemma sobolev_mixedDim_affine_sol
+    {Ω : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin 3))}
+    {H_Λ : Type*} [NormedAddCommGroup H_Λ] [InnerProductSpace ℝ H_Λ]
+    {S : ℝ} (hS : 0 < S) {dirLeft dirRight : Bool}
+    {kΩ σΩ kΛ ε : ℝ} (TΛ : H1Space Ω →L[ℝ] H_Λ)
+    (ιΛ : W1p volume (intervalOpens S) 2 →L[ℝ] H_Λ)
+    (F : StrongDual ℝ (WithLp 2 (H1Space Ω × h1DirichletZeroSubmodule hS dirLeft dirRight)))
+    [IsFiniteMeasure (volume.restrict (intervalOpens S : Set ℝ))]
+    (u₀ : WithLp 2 (H1Space Ω × h1DirichletZeroSubmodule hS dirLeft dirRight))
+    (hu₀ : ∀ v, mixedDimBilin (sobolevEllipticReactionBilin Ω kΩ σΩ)
+      (sobolevArcDiffusionBilin hS dirLeft dirRight kΛ) TΛ
+      (ιΛ.comp (h1DirichletZeroSubmodule hS dirLeft dirRight).subtypeL) ε u₀ v =
+      (F - (mixedDimBilin (sobolevEllipticReactionBilin Ω kΩ σΩ)
+        (arcDiffusionBilin W1p.gradientL kΛ) TΛ ιΛ ε
+        (WithLp.toLp 2 ((0 : H1Space Ω), (W1p.const 1 : W1p volume (intervalOpens S) 2)))).comp
+        (sobolevIncl hS dirLeft dirRight)) v) :
+    let w1 : W1p volume (intervalOpens S) 2 := W1p.const 1
+    let shift := WithLp.toLp 2 ((0 : H1Space Ω), w1)
+    let u := sobolevIncl hS dirLeft dirRight u₀ + shift
+    u.snd ∈ H1DirichletOneSet hS dirLeft dirRight ∧
+    ∀ v : WithLp 2 (H1Space Ω × h1DirichletZeroSubmodule hS dirLeft dirRight),
+      mixedDimBilin (sobolevEllipticReactionBilin Ω kΩ σΩ)
+        (arcDiffusionBilin W1p.gradientL kΛ) TΛ ιΛ ε u (WithLp.toLp 2 (v.fst, v.snd.1)) = F v := by
+  intro w1 shift u
+  refine ⟨(mem_H1DirichletOneSet_iff_sub_const_one hS dirLeft dirRight _).mpr ?_, fun v ↦ ?_⟩
+  · have hadd_snd : u.snd = u₀.snd.1 + w1 := rfl
+    rw [hadd_snd, add_sub_cancel_right]
+    exact u₀.snd.2
+  · let aΩ := sobolevEllipticReactionBilin Ω kΩ σΩ
+    let aΛ :=
+      arcDiffusionBilin (W1p.gradientL (mu := volume) (Omega := intervalOpens S) (p := 2)) kΛ
+    have hadd := map_add (mixedDimBilin aΩ aΛ TΛ ιΛ ε) (sobolevIncl hS dirLeft dirRight u₀) shift
+    have haddv := congrArg (fun L : _ →L[ℝ] ℝ ↦ L (sobolevIncl hS dirLeft dirRight v)) hadd
+    rw [add_apply] at haddv
+    have hsame := (sobolev_mixedDimBilin_incl hS TΛ ιΛ u₀ v).trans (hu₀ v)
+    have hfin := sub_add_cancel (F v)
+      (mixedDimBilin aΩ aΛ TΛ ιΛ ε shift (sobolevIncl hS dirLeft dirRight v))
+    exact haddv.trans ((congrArg
+      (· + mixedDimBilin aΩ aΛ TΛ ιΛ ε shift (sobolevIncl hS dirLeft dirRight v)) hsame).trans
+      hfin)
+
+private lemma sobolev_mixedDim_affine_uniq
+    {Ω : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin 3))}
+    {H_Λ : Type*} [NormedAddCommGroup H_Λ] [InnerProductSpace ℝ H_Λ]
+    {S : ℝ} (hS : 0 < S) {dirLeft dirRight : Bool}
+    {kΩ σΩ kΛ ε : ℝ} (TΛ : H1Space Ω →L[ℝ] H_Λ)
+    (ιΛ : W1p volume (intervalOpens S) 2 →L[ℝ] H_Λ)
+    (F : StrongDual ℝ (WithLp 2 (H1Space Ω × h1DirichletZeroSubmodule hS dirLeft dirRight)))
+    [IsFiniteMeasure (volume.restrict (intervalOpens S : Set ℝ))]
+    (u : WithLp 2 (H1Space Ω × W1p volume (intervalOpens S) 2))
+    (hu_mem : u.snd ∈ H1DirichletOneSet hS dirLeft dirRight)
+    (hu_eq : ∀ v : WithLp 2 (H1Space Ω × h1DirichletZeroSubmodule hS dirLeft dirRight),
+      mixedDimBilin (sobolevEllipticReactionBilin Ω kΩ σΩ)
+        (arcDiffusionBilin W1p.gradientL kΛ) TΛ ιΛ ε u (WithLp.toLp 2 (v.fst, v.snd.1)) = F v) :
+    let w1 : W1p volume (intervalOpens S) 2 := W1p.const 1
+    let shift := WithLp.toLp 2 ((0 : H1Space Ω), w1)
+    let hu_sub : u.snd - w1 ∈ h1DirichletZeroSubmodule hS dirLeft dirRight :=
+      (mem_H1DirichletOneSet_iff_sub_const_one hS dirLeft dirRight u.snd).mp hu_mem
+    let u₀' : WithLp 2 (H1Space Ω × h1DirichletZeroSubmodule hS dirLeft dirRight) :=
+      WithLp.toLp 2 (u.fst, ⟨u.snd - w1, hu_sub⟩)
+    u = sobolevIncl hS dirLeft dirRight u₀' + shift ∧
+    ∀ v, mixedDimBilin (sobolevEllipticReactionBilin Ω kΩ σΩ)
+      (sobolevArcDiffusionBilin hS dirLeft dirRight kΛ) TΛ
+      (ιΛ.comp (h1DirichletZeroSubmodule hS dirLeft dirRight).subtypeL) ε u₀' v =
+      (F - (mixedDimBilin (sobolevEllipticReactionBilin Ω kΩ σΩ)
+        (arcDiffusionBilin W1p.gradientL kΛ) TΛ ιΛ ε shift).comp
+        (sobolevIncl hS dirLeft dirRight)) v := by
+  intro w1 shift hu_sub u₀'
+  let aΩ := sobolevEllipticReactionBilin Ω kΩ σΩ
+  let aΛ := arcDiffusionBilin (W1p.gradientL (mu := volume) (Omega := intervalOpens S) (p := 2)) kΛ
+  let incl := sobolevIncl (Ω := Ω) hS dirLeft dirRight
+  have hsplit : u = incl u₀' + shift := by
+    have hfst_rhs : (incl u₀' + shift).fst = u.fst :=
+      ((congrArg Prod.fst (WithLp.ofLp_add 2 (incl u₀') shift)).trans
+        (congrArg₂ (fun a b : H1Space Ω ↦ a + b) rfl rfl)).trans (add_zero u.fst)
+    have hsnd_rhs : (incl u₀' + shift).snd = u.snd :=
+      ((congrArg Prod.snd (WithLp.ofLp_add 2 (incl u₀') shift)).trans
+        (congrArg₂ (fun a b : W1p volume (intervalOpens S) 2 ↦ a + b) rfl rfl)).trans
+          (sub_add_cancel u.snd w1)
+    exact WithLp.ofLp_injective 2 (Prod.ext hfst_rhs.symm hsnd_rhs.symm)
+  refine ⟨hsplit, fun v ↦ ?_⟩
+  refine (sobolev_mixedDimBilin_incl hS TΛ ιΛ u₀' v).symm.trans ?_
+  have hsub := map_sub (mixedDimBilin aΩ aΛ TΛ ιΛ ε) u shift
+  have hsubv := congrArg (fun L : _ →L[ℝ] ℝ ↦ L (incl v)) hsub
+  rw [sub_apply] at hsubv
+  have hincl_sub : incl u₀' = u - shift := eq_sub_of_add_eq hsplit.symm
+  have h1 : mixedDimBilin aΩ aΛ TΛ ιΛ ε (incl u₀') (incl v) =
+      mixedDimBilin aΩ aΛ TΛ ιΛ ε u (incl v) -
+        mixedDimBilin aΩ aΛ TΛ ιΛ ε shift (incl v) :=
+    (congrArg (fun z ↦ mixedDimBilin aΩ aΛ TΛ ιΛ ε z (incl v)) hincl_sub).trans hsubv
+  exact h1.trans (congrArg (· - _) (hu_eq v))
+
+private lemma existsUnique_sobolev_mixedDim_affine_aux
+    {Ω : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin 3))}
+    {H_Λ : Type*} [NormedAddCommGroup H_Λ] [InnerProductSpace ℝ H_Λ]
+    {S : ℝ} (hS : 0 < S) {dirLeft dirRight : Bool} (hD : dirLeft = true ∨ dirRight = true)
+    {kΩ σΩ kΛ ε : ℝ} (hkΩ : 0 < kΩ) (hσΩ : 0 < σΩ) (hkΛ : 0 < kΛ) (hε : 0 ≤ ε)
+    (TΛ : H1Space Ω →L[ℝ] H_Λ) (ιΛ : W1p volume (intervalOpens S) 2 →L[ℝ] H_Λ)
+    (F : StrongDual ℝ (WithLp 2 (H1Space Ω × h1DirichletZeroSubmodule hS dirLeft dirRight))) :
+    let aΩ := sobolevEllipticReactionBilin Ω kΩ σΩ
+    let aΛ :=
+      arcDiffusionBilin (W1p.gradientL (mu := volume) (Omega := intervalOpens S) (p := 2)) kΛ
+    ∃! u : WithLp 2 (H1Space Ω × W1p volume (intervalOpens S) 2),
+      u.snd ∈ H1DirichletOneSet hS dirLeft dirRight ∧
+      ∀ v : WithLp 2 (H1Space Ω × h1DirichletZeroSubmodule hS dirLeft dirRight),
+        mixedDimBilin aΩ aΛ TΛ ιΛ ε u (WithLp.toLp 2 (v.fst, v.snd.1)) = F v := by
+  intro aΩ aΛ
+  have : IsFiniteMeasure (volume.restrict (intervalOpens S : Set ℝ)) := ⟨by simp⟩
+  let w1 : W1p volume (intervalOpens S) 2 := W1p.const 1
+  let aΛ₀ := sobolevArcDiffusionBilin hS dirLeft dirRight kΛ
+  let ιΛ₀ := ιΛ.comp (h1DirichletZeroSubmodule hS dirLeft dirRight).subtypeL
+  let shift := WithLp.toLp 2 ((0 : H1Space Ω), w1)
+  let F' := F - (mixedDimBilin aΩ aΛ TΛ ιΛ ε shift).comp (sobolevIncl hS dirLeft dirRight)
+  obtain ⟨u₀, hu₀, hu₀_uniq⟩ := existsUnique_mixedDim_weak_solution (lt_min hkΩ hσΩ)
+    (sobolevEllipticReactionBilin_coercive Ω hkΩ hσΩ) (div_pos hkΛ (by positivity))
+    (sobolevArcDiffusionBilin_coercive hS hD hkΛ) hε TΛ ιΛ₀ F'
+  refine ⟨sobolevIncl hS dirLeft dirRight u₀ + shift,
+    sobolev_mixedDim_affine_sol hS TΛ ιΛ F u₀ hu₀, ?_⟩
+  rintro u ⟨hu_mem, hu_eq⟩
+  obtain ⟨hsplit, hu₀'⟩ := sobolev_mixedDim_affine_uniq hS TΛ ιΛ F u hu_mem hu_eq
+  exact hsplit.trans (congrArg (fun z ↦ sobolevIncl hS dirLeft dirRight z + shift)
+    (hu₀_uniq _ hu₀'))
+
+/-- **Unique solvability on the translated affine solution manifold**
+$V = H^1(\Omega) \times H^1_{\partial\Lambda_D}(0, S)$ (`u_Λ = 1` on `∂Λ_D`, `preprint.tex` Eq. 2)
+for the genuine Sobolev weak formulation. -/
+theorem existsUnique_sobolev_mixedDim_affine_solution
+    {Ω D : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin 3))}
+    (hD_le : D ≤ Ω) {D' : TopologicalSpace.Opens (WithLp 2 (ℝ × EuclideanSpace ℝ (Fin 2)))}
+    (hD'eq : (D' : Set _) = e3ToProd.symm.toAffineIsometryEquiv ⁻¹' (D : Set _)) {L : ℝ≥0}
+    (hD'lip : (↑D' : Set (WithLp 2 (ℝ × EuclideanSpace ℝ (Fin 2)))).IsLipschitzDomainWith L)
+    (hD'bd : Bornology.IsBounded (↑D' : Set (WithLp 2 (ℝ × EuclideanSpace ℝ (Fin 2)))))
+    {S : ℝ} (hS : 0 < S) {dirLeft dirRight : Bool} (hD : dirLeft = true ∨ dirRight = true)
+    {kΩ σΩ kΛ ε : ℝ} (hkΩ : 0 < kΩ) (hσΩ : 0 < σΩ) (hkΛ : 0 < kΛ) (hε : 0 ≤ ε)
+    (F : StrongDual ℝ (WithLp 2 (H1Space Ω × h1DirichletZeroSubmodule hS dirLeft dirRight))) :
+    let _ : IsFiniteMeasure (frontierSurfaceMeasure D') :=
+      isFiniteMeasure_frontierSurfaceMeasure hD'lip hD'bd
+    let _ : IsFiniteMeasure (pushforwardPerimeterMeasure D') :=
+      Measure.isFiniteMeasure_map _ _
+    let aΩ := sobolevEllipticReactionBilin Ω kΩ σΩ
+    let aΛ :=
+      arcDiffusionBilin (W1p.gradientL (mu := volume) (Omega := intervalOpens S) (p := 2)) kΛ
+    let TΛ := sobolevTraceAvgOp hD_le hD'eq hD'lip hD'bd
+    let ιΛ := h1IntervalToLp hS (pushforwardPerimeterMeasure D')
+    ∃! u : WithLp 2 (H1Space Ω × W1p volume (intervalOpens S) 2),
+      u.snd ∈ H1DirichletOneSet hS dirLeft dirRight ∧
+      ∀ v : WithLp 2 (H1Space Ω × h1DirichletZeroSubmodule hS dirLeft dirRight),
+        mixedDimBilin aΩ aΛ TΛ ιΛ ε u (WithLp.toLp 2 (v.fst, v.snd.1)) = F v := by
+  have : IsFiniteMeasure (frontierSurfaceMeasure D') :=
+    isFiniteMeasure_frontierSurfaceMeasure hD'lip hD'bd
+  have : IsFiniteMeasure (pushforwardPerimeterMeasure D') := Measure.isFiniteMeasure_map _ _
+  exact existsUnique_sobolev_mixedDim_affine_aux hS hD hkΩ hσΩ hkΛ hε _ _ F
+
+/-- **Strong-form continuous 3D-1D coupled PDE predicate** (`preprint.tex`, Section 2, Eq. (1),
+lines 149–158): classical $C^2$ 3D-1D regularity, divergence-form 3D PDE with
+Dirac interface jump `2π ε (T_Λ u_Ω - u_Λ) δ_Λ` and homogeneous Neumann BC `-∇u_Ω · n = 0` on
+`∂Ω`, strong pointwise 1D ODE `-d_s(k_Λ ∂_s u_Λ) + 2π ε (u_Λ - T_Λ u_Ω) = 0` on `Λ = (0, S)`,
+homogeneous Neumann BC `-d_s u_Λ · n = 0` on `∂Λ \ ∂Λ_D`, and Dirichlet BC `u_Λ = 1` on
+`∂Λ_D`. -/
+structure IsStrongMixedDimSolution
+    (Ω : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin 3)))
+    {S : ℝ} (hS : 0 < S) (dirLeft dirRight : Bool) (νΛ : Measure ℝ) [IsFiniteMeasure νΛ]
+    (kΩ σΩ kΛ ε : ℝ) (TΛ : H1Space Ω →L[ℝ] Lp ℝ 2 νΛ)
+    (ιΛ : W1p volume (intervalOpens S) 2 →L[ℝ] Lp ℝ 2 νΛ)
+    (uΩ : EuclideanSpace ℝ (Fin 3) → ℝ) (uΛ : ℝ → ℝ)
+    (uΩ_sobolev : H1Space Ω) (uΛ_sobolev : W1p volume (intervalOpens S) 2) : Prop where
+  /-- 3D solution is $C^2$ and represented by `uΩ_sobolev ∈ H^1(Ω)`. -/
+  uΩ_contDiff : ContDiff ℝ 2 uΩ
+  uΩ_eq_sobolev : W1p.value uΩ_sobolev =ᵐ[volume.restrict (Ω : Set _)] uΩ
+  uΩ_grad_eq : W1p.gradient uΩ_sobolev =ᵐ[volume.restrict (Ω : Set _)] gradient uΩ
+  /-- 1D solution is $C^2$ and represented by `uΛ_sobolev ∈ H^1(0, S)`. -/
+  uΛ_contDiff : ContDiff ℝ 2 uΛ
+  uΛ_eq_sobolev : W1p.value uΛ_sobolev =ᵐ[volume.restrict (Set.Ioo 0 S)] uΛ
+  uΛ_deriv_eq : W1p.gradient uΛ_sobolev =ᵐ[volume.restrict (Set.Ioo 0 S)] deriv uΛ
+  /-- 3D strong PDE + homogeneous Neumann BC `-∇u_Ω · n = 0` on `∂Ω` in distributional
+  divergence-form pairing against all `vΩ ∈ H^1(Ω)` (Eq. (1), lines 151 & 153). -/
+  pde3D : ∀ vΩ : H1Space Ω,
+    ((kΩ * ∫ x in (Ω : Set _), ⟪gradient uΩ x, W1p.gradient vΩ x⟫) +
+      σΩ * ∫ x in (Ω : Set _), uΩ x * W1p.value vΩ x) +
+      2 * Real.pi * ε * ⟪TΛ uΩ_sobolev - ιΛ uΛ_sobolev, TΛ vΩ⟫ = 0
+  /-- Pointwise 1D ODE `-d_s(k_Λ ∂_s u_Λ) + 2π ε (u_Λ - T_Λ u_Ω) = 0` on `Λ = (0, S)` weighted
+  by `νΛ` (Eq. (1), line 152, coupled via `|∂D(s)| ds = νΛ`). -/
+  ode1D : ∀ vΛ : h1DirichletZeroSubmodule hS dirLeft dirRight,
+    (∫ s in (0 : ℝ)..S, (-deriv (fun r ↦ kΛ * deriv uΛ r) s) *
+      W1p.intervalRepresentativeL hS vΛ.1 (Set.projIcc 0 S hS.le s)) +
+      2 * Real.pi * ε * ⟪ιΛ uΛ_sobolev - TΛ uΩ_sobolev, ιΛ vΛ.1⟫ = 0
+  /-- Dirichlet condition `u_Λ = 1` on `∂Λ_D` (Eq. (1), line 155). -/
+  dirichlet_left : dirLeft = true → uΛ 0 = 1
+  dirichlet_right : dirRight = true → uΛ S = 1
+  /-- Homogeneous Neumann condition `-d_s u_Λ · n = 0` on `∂Λ \ ∂Λ_D` (Eq. (1), line 154). -/
+  neumann_left : dirLeft = false → deriv uΛ 0 = 0
+  neumann_right : dirRight = false → deriv uΛ S = 0
+
+/-- **Strong-to-weak compatibility for Eq. (1) → Eq. (2)**: every classical solution satisfying
+`IsStrongMixedDimSolution` solves the coupled Sobolev variational formulation `mixedDimBilin` on
+$V = H^1(\Omega) \times H^1_{\partial\Lambda_D}(0, S)$ via 1D integration by parts. -/
+theorem strongMixedDim_implies_weak
+    {Ω : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin 3))}
+    {S : ℝ} (hS : 0 < S) {dirLeft dirRight : Bool} {νΛ : Measure ℝ} [IsFiniteMeasure νΛ]
+    {kΩ σΩ kΛ ε : ℝ} {TΛ : H1Space Ω →L[ℝ] Lp ℝ 2 νΛ}
+    {ιΛ : W1p volume (intervalOpens S) 2 →L[ℝ] Lp ℝ 2 νΛ}
+    {uΩ : EuclideanSpace ℝ (Fin 3) → ℝ} {uΛ : ℝ → ℝ}
+    {uΩ_sobolev : H1Space Ω} {uΛ_sobolev : W1p volume (intervalOpens S) 2}
+    (hsol : IsStrongMixedDimSolution Ω hS dirLeft dirRight νΛ kΩ σΩ kΛ ε TΛ ιΛ
+      uΩ uΛ uΩ_sobolev uΛ_sobolev) :
+    let aΩ := sobolevEllipticReactionBilin Ω kΩ σΩ
+    let aΛ :=
+      arcDiffusionBilin (W1p.gradientL (mu := volume) (Omega := intervalOpens S) (p := 2)) kΛ
+    uΛ_sobolev ∈ H1DirichletOneSet hS dirLeft dirRight ∧
+    ∀ v : WithLp 2 (H1Space Ω × h1DirichletZeroSubmodule hS dirLeft dirRight),
+      mixedDimBilin aΩ aΛ TΛ ιΛ ε
+        (WithLp.toLp 2 (uΩ_sobolev, uΛ_sobolev)) (WithLp.toLp 2 (v.fst, v.snd.1)) = 0 := by
+  have hrep_uΛ : W1p.intervalRepresentativeL hS uΛ_sobolev =
+      ⟨fun s : Set.Icc 0 S ↦ uΛ s.1, hsol.uΛ_contDiff.continuous.comp continuous_subtype_val⟩ := by
+    rw [W1p.intervalRepresentativeL_eq_iff]
+    filter_upwards [hsol.uΛ_eq_sobolev, ae_restrict_mem measurableSet_Ioo] with s hs hsIoo
+    rw [hs, Set.projIcc_of_mem hS.le (Set.Ioo_subset_Icc_self hsIoo)]
+    rfl
+  rw [mem_H1DirichletOneSet_iff]
+  refine ⟨⟨fun hL ↦ ?_, fun hR ↦ ?_⟩, fun v ↦ ?_⟩
+  · rw [intervalLeftTraceL_apply, hrep_uΛ]; exact hsol.dirichlet_left hL
+  · rw [intervalRightTraceL_apply, hrep_uΛ]; exact hsol.dirichlet_right hR
+  · let w := v.snd.1
+    let g : ℝ → ℝ := fun s ↦ W1p.intervalRepresentativeL hS w (Set.projIcc 0 S hS.le s)
+    let f : ℝ → ℝ := fun r ↦ kΛ * deriv uΛ r
+    have hf_c1 : ContDiff ℝ 1 f := contDiff_const.mul (hsol.uΛ_contDiff.iterate_deriv' 1 1)
+    have hf_cont : Continuous f := hf_c1.continuous
+    have hf'_cont : Continuous (deriv f) := hf_c1.continuous_deriv (le_refl 1)
+    have : IsFiniteMeasure (volume.restrict (Set.Ioo 0 S)) := ⟨by simp⟩
+    obtain ⟨Cf, hCf⟩ := isCompact_Icc.exists_bound_of_continuousOn
+      (hf_cont.continuousOn (s := Set.Icc 0 S))
+    obtain ⟨Cf', hCf'⟩ := isCompact_Icc.exists_bound_of_continuousOn
+      (hf'_cont.continuousOn (s := Set.Icc 0 S))
+    have hgrad_f : gradient f = deriv f := funext fun _ ↦ gradient_eq_deriv'
+    have hUf_mem : ∃ Uf : W1p volume (intervalOpens S) 2,
+        W1p.value Uf =ᵐ[volume.restrict (Set.Ioo 0 S)] f ∧
+        W1p.gradient Uf =ᵐ[volume.restrict (Set.Ioo 0 S)] deriv f := by
+      rw [← hgrad_f]
+      refine W1p.exists_value_gradient_ae_eq_of_contDiffOn (mu := (volume : Measure ℝ))
+        (Omega := intervalOpens S) (p := 2) (u := f) hf_c1.contDiffOn ?_ ?_
+      · refine MemLp.of_bound hf_cont.aestronglyMeasurable Cf ?_
+        filter_upwards [ae_restrict_mem measurableSet_Ioo] with s hs
+        exact hCf s (Set.Ioo_subset_Icc_self hs)
+      · rw [hgrad_f]; refine MemLp.of_bound hf'_cont.aestronglyMeasurable Cf' ?_
+        filter_upwards [ae_restrict_mem measurableSet_Ioo] with s hs
+        exact hCf' s (Set.Ioo_subset_Icc_self hs)
+    obtain ⟨Uf, hUf_val, hUf_grad⟩ := hUf_mem
+    have hrep_Uf : W1p.intervalRepresentativeL hS Uf =
+        ⟨fun s : Set.Icc 0 S ↦ f s.1, hf_cont.comp continuous_subtype_val⟩ := by
+      rw [W1p.intervalRepresentativeL_eq_iff]
+      filter_upwards [hUf_val, ae_restrict_mem measurableSet_Ioo] with s hs hsIoo
+      rw [hs, Set.projIcc_of_mem hS.le (Set.Ioo_subset_Icc_self hsIoo)]; rfl
+    have hibp_1d :
+        ∫ s in (0 : ℝ)..S, (kΛ * deriv uΛ s) * W1p.gradient w s =
+          (kΛ * deriv uΛ S) * g S - (kΛ * deriv uΛ 0) * g 0 -
+            ∫ s in (0 : ℝ)..S, deriv (fun r ↦ kΛ * deriv uΛ r) s * g s := by
+      have hraw := W1p.integral_intervalRepresentativeL_mul_gradient_eq_sub hS Uf w
+      have hLHS : (∫ s in (0 : ℝ)..S,
+            W1p.intervalRepresentativeL hS Uf (Set.projIcc 0 S hS.le s) * W1p.gradient w s) =
+          ∫ s in (0 : ℝ)..S, (kΛ * deriv uΛ s) * W1p.gradient w s := by
+        rw [intervalIntegral.integral_of_le hS.le, intervalIntegral.integral_of_le hS.le]
+        refine integral_congr_ae ?_
+        filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs
+        rw [Set.projIcc_of_mem hS.le (Set.Ioc_subset_Icc_self hs), hrep_Uf]; rfl
+      have hRHS : (∫ s in (0 : ℝ)..S, W1p.gradient Uf s * g s) =
+          ∫ s in (0 : ℝ)..S, deriv (fun r ↦ kΛ * deriv uΛ r) s * g s := by
+        rw [intervalIntegral.integral_of_le hS.le, intervalIntegral.integral_of_le hS.le,
+          integral_Ioc_eq_integral_Ioo, integral_Ioc_eq_integral_Ioo]
+        refine integral_congr_ae ?_; filter_upwards [hUf_grad] with s hs; rw [hs]
+      have hU0 : (W1p.intervalTraceL hS Uf).1 = kΛ * deriv uΛ 0 := by
+        rw [W1p.intervalTraceL_apply, hrep_Uf]; rfl
+      have hUS : (W1p.intervalTraceL hS Uf).2 = kΛ * deriv uΛ S := by
+        rw [W1p.intervalTraceL_apply, hrep_Uf]; rfl
+      have hg0_tr : (W1p.intervalTraceL hS w).1 = g 0 := by
+        dsimp only [g]
+        rw [W1p.intervalTraceL_apply, Set.projIcc_of_mem hS.le (Set.left_mem_Icc.2 hS.le)]
+      have hgS_tr : (W1p.intervalTraceL hS w).2 = g S := by
+        dsimp only [g]
+        rw [W1p.intervalTraceL_apply, Set.projIcc_of_mem hS.le (Set.right_mem_Icc.2 hS.le)]
+      rw [hLHS, hRHS, hU0, hUS, hg0_tr, hgS_tr] at hraw; exact hraw
+    have hbc0 : (kΛ * deriv uΛ 0) * g 0 = 0 := by
+      cases hdl : dirLeft
+      · rw [hsol.neumann_left hdl, mul_zero, zero_mul]
+      · have hw0 : intervalLeftTraceL hS w = 0 :=
+          ((mem_h1DirichletZeroSubmodule_iff hS dirLeft dirRight w).mp v.snd.2).1 hdl
+        have hg0 : g 0 = 0 := by
+          dsimp only [g]
+          rw [Set.projIcc_of_mem hS.le (Set.left_mem_Icc.2 hS.le), ← intervalLeftTraceL_apply, hw0]
+        rw [hg0, mul_zero]
+    have hbcS : (kΛ * deriv uΛ S) * g S = 0 := by
+      cases hdr : dirRight
+      · rw [hsol.neumann_right hdr, mul_zero, zero_mul]
+      · have hwS : intervalRightTraceL hS w = 0 :=
+          ((mem_h1DirichletZeroSubmodule_iff hS dirLeft dirRight w).mp v.snd.2).2 hdr
+        have hgS : g S = 0 := by
+          dsimp only [g]
+          rw [Set.projIcc_of_mem hS.le (Set.right_mem_Icc.2 hS.le),
+            ← intervalRightTraceL_apply, hwS]
+        rw [hgS, mul_zero]
+    have haΛ_eq : arcDiffusionBilin
+        (W1p.gradientL (mu := volume) (Omega := intervalOpens S) (p := 2)) kΛ uΛ_sobolev v.snd.1 =
+        ∫ s in (0 : ℝ)..S, (-deriv (fun r ↦ kΛ * deriv uΛ r) s) *
+          W1p.intervalRepresentativeL hS v.snd.1 (Set.projIcc 0 S hS.le s) := by
+      rw [arcDiffusionBilin_eq_integral]; simp only [W1p.gradientL_apply]
+      have hae_grad : (fun s ↦ W1p.gradient uΛ_sobolev s * W1p.gradient w s) =ᵐ[
+          volume.restrict (Set.Ioo 0 S)] fun s ↦ deriv uΛ s * W1p.gradient w s := by
+        filter_upwards [hsol.uΛ_deriv_eq] with s hs; rw [hs]
+      change kΛ * ∫ s in Set.Ioo 0 S, W1p.gradient uΛ_sobolev s * W1p.gradient w s = _
+      rw [integral_congr_ae hae_grad, ← integral_Ioc_eq_integral_Ioo,
+        ← intervalIntegral.integral_of_le hS.le]
+      calc kΛ * ∫ s in (0 : ℝ)..S, deriv uΛ s * W1p.gradient w s
+          = ∫ s in (0 : ℝ)..S, kΛ * (deriv uΛ s * W1p.gradient w s) :=
+            (intervalIntegral.integral_const_mul _ _).symm
+        _ = ∫ s in (0 : ℝ)..S, (kΛ * deriv uΛ s) * W1p.gradient w s := by
+            congr 1; ext s; ring
+        _ = (kΛ * deriv uΛ S) * g S - (kΛ * deriv uΛ 0) * g 0 -
+              ∫ s in (0 : ℝ)..S, deriv (fun r ↦ kΛ * deriv uΛ r) s * g s := hibp_1d
+        _ = ∫ s in (0 : ℝ)..S, (-deriv (fun r ↦ kΛ * deriv uΛ r) s) * g s := by
+            rw [hbc0, hbcS, sub_zero, zero_sub, ← intervalIntegral.integral_neg]
+            congr 1; ext s; ring
+        _ = _ := by rfl
+    have haΩ_eq : sobolevEllipticReactionBilin Ω kΩ σΩ uΩ_sobolev v.fst =
+        (kΩ * ∫ x in (Ω : Set _), ⟪gradient uΩ x, W1p.gradient v.fst x⟫) +
+          σΩ * ∫ x in (Ω : Set _), uΩ x * W1p.value v.fst x := by
+      rw [sobolevEllipticReactionBilin, ellipticReactionBilin_eq_integral]
+      simp only [W1p.gradientL_apply, W1p.valueL_apply]
+      have hg_ae : (fun x ↦ ⟪W1p.gradient uΩ_sobolev x, W1p.gradient v.fst x⟫) =ᵐ[
+          volume.restrict (Ω : Set _)] fun x ↦ ⟪gradient uΩ x, W1p.gradient v.fst x⟫ := by
+        filter_upwards [hsol.uΩ_grad_eq] with x hx; rw [hx]
+      have hv_ae : (fun x ↦ W1p.value uΩ_sobolev x * W1p.value v.fst x) =ᵐ[
+          volume.restrict (Ω : Set _)] fun x ↦ uΩ x * W1p.value v.fst x := by
+        filter_upwards [hsol.uΩ_eq_sobolev] with x hx; rw [hx]
+      rw [integral_congr_ae hg_ae, integral_congr_ae hv_ae]
+    have h3d := hsol.pde3D v.fst
+    have h1d := hsol.ode1D v.snd
+    rw [mixedDimBilin_apply]; simp only [WithLp.toLp_fst, WithLp.toLp_snd]; rw [haΩ_eq, haΛ_eq]
+    have hcoup : inner ℝ (TΛ uΩ_sobolev - ιΛ uΛ_sobolev) (TΛ v.fst - ιΛ v.snd.1) =
+        inner ℝ (TΛ uΩ_sobolev - ιΛ uΛ_sobolev) (TΛ v.fst) +
+          inner ℝ (ιΛ uΛ_sobolev - TΛ uΩ_sobolev) (ιΛ v.snd.1) := by
+      have h1 := inner_sub_right (𝕜 := ℝ) (TΛ uΩ_sobolev - ιΛ uΛ_sobolev) (TΛ v.fst) (ιΛ v.snd.1)
+      have h2 := inner_neg_left (𝕜 := ℝ) (TΛ uΩ_sobolev - ιΛ uΛ_sobolev) (ιΛ v.snd.1)
+      have h3 : -(TΛ uΩ_sobolev - ιΛ uΛ_sobolev) = ιΛ uΛ_sobolev - TΛ uΩ_sobolev := by abel
+      exact h1.trans ((sub_eq_add_neg _ _).trans ((congrArg
+        (fun t : ℝ ↦ inner ℝ (TΛ uΩ_sobolev - ιΛ uΛ_sobolev) (TΛ v.fst) + t) h2.symm).trans
+        (congrArg (fun a : Lp ℝ 2 νΛ ↦ inner ℝ (TΛ uΩ_sobolev - ιΛ uΛ_sobolev) (TΛ v.fst) +
+          inner ℝ a (ιΛ v.snd.1)) h3)))
+    refine (congrArg (fun t : ℝ ↦ ((kΩ * ∫ x in (Ω : Set _),
+        ⟪gradient uΩ x, W1p.gradient v.fst x⟫) +
+        σΩ * ∫ x in (Ω : Set _), uΩ x * W1p.value v.fst x) +
+        (∫ s in (0 : ℝ)..S, (-deriv (fun r ↦ kΛ * deriv uΛ r) s) *
+          W1p.intervalRepresentativeL hS v.snd.1 (Set.projIcc 0 S hS.le s)) +
+        2 * Real.pi * ε * t) hcoup).trans ?_
+    calc ((kΩ * ∫ x in (Ω : Set _), ⟪gradient uΩ x, W1p.gradient v.fst x⟫) +
+            σΩ * ∫ x in (Ω : Set _), uΩ x * W1p.value v.fst x) +
+          (∫ s in (0 : ℝ)..S, (-deriv (fun r ↦ kΛ * deriv uΛ r) s) *
+            W1p.intervalRepresentativeL hS v.snd.1 (Set.projIcc 0 S hS.le s)) +
+          2 * Real.pi * ε * (inner ℝ (TΛ uΩ_sobolev - ιΛ uΛ_sobolev) (TΛ v.fst) +
+            inner ℝ (ιΛ uΛ_sobolev - TΛ uΩ_sobolev) (ιΛ v.snd.1))
+        = (((kΩ * ∫ x in (Ω : Set _), ⟪gradient uΩ x, W1p.gradient v.fst x⟫) +
+              σΩ * ∫ x in (Ω : Set _), uΩ x * W1p.value v.fst x) +
+              2 * Real.pi * ε * inner ℝ (TΛ uΩ_sobolev - ιΛ uΛ_sobolev) (TΛ v.fst)) +
+            ((∫ s in (0 : ℝ)..S, (-deriv (fun r ↦ kΛ * deriv uΛ r) s) *
+              W1p.intervalRepresentativeL hS v.snd.1 (Set.projIcc 0 S hS.le s)) +
+              2 * Real.pi * ε * inner ℝ (ιΛ uΛ_sobolev - TΛ uΩ_sobolev) (ιΛ v.snd.1)) := by ring
+      _ = 0 + 0 := by rw [h3d, h1d]
+      _ = 0 := zero_add 0
+
+/-- **Pointwise uniqueness of continuous 3D strong representatives**: any Sobolev element
+`uΩ_sobolev ∈ H¹(Ω)` has at most one $C^2$ classical representative on the open domain `Ω` among
+solutions satisfying `IsStrongMixedDimSolution`. -/
+theorem strongMixedDim_uΩ_eqOn_of_eq_sobolev
+    {Ω : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin 3))}
+    {S : ℝ} (hS : 0 < S) {dirLeft dirRight : Bool} {νΛ : Measure ℝ} [IsFiniteMeasure νΛ]
+    {kΩ σΩ kΛ ε : ℝ} {TΛ : H1Space Ω →L[ℝ] Lp ℝ 2 νΛ}
+    {ιΛ : W1p volume (intervalOpens S) 2 →L[ℝ] Lp ℝ 2 νΛ}
+    {uΩ₁ uΩ₂ : EuclideanSpace ℝ (Fin 3) → ℝ} {uΛ₁ uΛ₂ : ℝ → ℝ}
+    {uΩ_sobolev : H1Space Ω} {uΛ₁_sobolev uΛ₂_sobolev : W1p volume (intervalOpens S) 2}
+    (hsol₁ : IsStrongMixedDimSolution Ω hS dirLeft dirRight νΛ kΩ σΩ kΛ ε TΛ ιΛ
+      uΩ₁ uΛ₁ uΩ_sobolev uΛ₁_sobolev)
+    (hsol₂ : IsStrongMixedDimSolution Ω hS dirLeft dirRight νΛ kΩ σΩ kΛ ε TΛ ιΛ
+      uΩ₂ uΛ₂ uΩ_sobolev uΛ₂_sobolev) :
+    Set.EqOn uΩ₁ uΩ₂ (Ω : Set (EuclideanSpace ℝ (Fin 3))) := by
+  have hae : uΩ₁ =ᵐ[volume.restrict (Ω : Set _)] uΩ₂ :=
+    hsol₁.uΩ_eq_sobolev.symm.trans hsol₂.uΩ_eq_sobolev
+  exact MeasureTheory.Measure.eqOn_open_of_ae_eq hae Ω.isOpen
+    hsol₁.uΩ_contDiff.continuous.continuousOn
+    hsol₂.uΩ_contDiff.continuous.continuousOn
+
+end SobolevAndStrongForm
+
+/-- **Genuine Sobolev 3D-1D operator instantiation** on `Ω = ball 0 1 ⊂ ℝ³` and
+`Λ = (0, 1) ⊂ ℝ` with `V_Ω = H¹(Ω) = TauCeti.W1p volume Ω 2`,
+`V_Λ = H¹_{0, {0}}(0, 1)`, genuine `TauCeti.W1p.gradientL` / `TauCeti.W1p.valueL`, and a nonzero
+Sobolev Lipschitz-frontier-trace + cross-sectional-average operator `TΛ` and coercive symmetric
+`mixedDimBilin`. -/
 theorem exists_measureTheory_mixedDim_coercive_operator :
-    ∃ (μΩ : Measure (Fin 3 → ℝ)) (μΛ : Measure ℝ),
-      let VΩ := WithLp 2 (Lp ℝ 2 μΩ × Lp (EuclideanSpace ℝ (Fin 3)) 2 μΩ)
-      let VΛ := Lp ℝ 2 μΛ
-      let aΩ := ellipticReactionBilin (WithLp.sndL 2 ℝ (Lp ℝ 2 μΩ) _)
-        (WithLp.fstL 2 ℝ _ (Lp (EuclideanSpace ℝ (Fin 3)) 2 μΩ)) 1 1
-      let aΛ := arcDiffusionBilin (ContinuousLinearMap.id ℝ VΛ) 1
-      let ιΛ := ContinuousLinearMap.id ℝ VΛ
-      ∃ TΛ : VΩ →L[ℝ] Lp ℝ 2 μΛ, TΛ ≠ 0 ∧ IsCoercive (mixedDimBilin aΩ aΛ TΛ ιΛ 1) ∧
+    ∃ (Ω : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin 3))) (νΛ : Measure ℝ)
+      (_ : IsFiniteMeasure νΛ),
+      let VΩ := H1Space Ω
+      let VΛ := h1DirichletZeroSubmodule (S := 1) zero_lt_one true false
+      let aΩ := sobolevEllipticReactionBilin Ω 1 1
+      let aΛ := sobolevArcDiffusionBilin (S := 1) zero_lt_one true false 1
+      let ιΛ := (h1IntervalToLp zero_lt_one νΛ).comp VΛ.subtypeL
+      ∃ TΛ : VΩ →L[ℝ] Lp ℝ 2 νΛ, TΛ ≠ 0 ∧ IsCoercive (mixedDimBilin aΩ aΛ TΛ ιΛ 1) ∧
         (∀ u v, mixedDimBilin aΩ aΛ TΛ ιΛ 1 u v = mixedDimBilin aΩ aΛ TΛ ιΛ 1 v u) ∧
         ∃ z : WithLp 2 (VΩ × VΛ), interfaceJumpOp TΛ ιΛ z ≠ 0 := by
-  let μΩ : Measure (Fin 3 → ℝ) := volume.restrict (Set.univ.pi fun _ ↦ Set.Ioo (0 : ℝ) 1)
-  let μΛ : Measure ℝ := volume.restrict (Set.Ioo (0 : ℝ) 1)
-  have hμΩ : μΩ Set.univ = 1 := by simp [μΩ, volume_pi_pi, Real.volume_Ioo]
-  have hμΛ : μΛ Set.univ = 1 := by simp [μΛ, Real.volume_Ioo]
-  have : IsFiniteMeasure μΩ := ⟨by rw [hμΩ]; exact ENNReal.one_lt_top⟩
-  have : IsFiniteMeasure μΛ := ⟨by rw [hμΛ]; exact ENNReal.one_lt_top⟩
-  have : NeZero μΩ := ⟨by rw [← Measure.measure_univ_ne_zero, hμΩ]; exact one_ne_zero⟩
-  have : NeZero μΛ := ⟨by rw [← Measure.measure_univ_ne_zero, hμΛ]; exact one_ne_zero⟩
-  let u1 : Lp ℝ 2 μΩ := Lp.const 2 μΩ (1 : ℝ)
-  let w1 : Lp ℝ 2 μΛ := Lp.const 2 μΛ (1 : ℝ)
-  have hu1_norm : ‖u1‖ = 1 := by
-    simp [u1, Lp.norm_const 2 μΩ (1 : ℝ) two_ne_zero, Measure.real, hμΩ]
-  have hu1_ne : u1 ≠ 0 := fun h0 ↦ by simp [h0] at hu1_norm
-  have hw1_ne : w1 ≠ 0 := fun hw0 ↦ by
-    have h1 : ‖w1‖ = 1 := by simp [w1, Lp.norm_const 2 μΛ (1 : ℝ) two_ne_zero, Measure.real, hμΛ]
-    simp [hw0] at h1
-  let TΛ : WithLp 2 (Lp ℝ 2 μΩ × Lp (EuclideanSpace ℝ (Fin 3)) 2 μΩ) →L[ℝ] Lp ℝ 2 μΛ :=
-    ((innerSL ℝ u1).comp (WithLp.fstL 2 ℝ _ _)).smulRight w1
-  refine ⟨μΩ, μΛ, TΛ, fun hT0 ↦ hw1_ne ?_, ?_, ?_, ⟨WithLp.toLp 2 (0, w1), by simpa [TΛ]⟩⟩
-  · have hval := congrArg (fun L ↦ L (WithLp.toLp 2 (u1, 0))) hT0
-    exact (by simpa [TΛ] using hval : u1 = 0 ∨ w1 = 0).resolve_left hu1_ne
-  · refine isCoercive_mixedDimBilin zero_lt_one (fun u ↦ ?_) zero_lt_one
-      (fun w ↦ by simp [arcDiffusionBilin]) zero_le_one TΛ (.id ℝ _)
-    simp only [ellipticReactionBilin, one_smul, add_apply, ContinuousLinearMap.bilinearComp_apply,
-      innerSL_apply_apply, WithLp.sndL_apply, WithLp.fstL_apply, real_inner_self_eq_norm_sq,
-      one_mul, WithLp.prod_norm_sq_eq_of_L2]
-    linarith
-  · exact fun u v ↦ mixedDimBilin_symm
-      (fun x y ↦ by simp [ellipticReactionBilin, real_inner_comm])
-      (fun x y ↦ by simp [arcDiffusionBilin, real_inner_comm]) TΛ (.id ℝ _) 1 u v
+  refine Exists.elim nestedBallSobolevSetup fun Ω h1 ↦ ?_
+  refine Exists.elim h1 fun D h2 ↦ ?_
+  refine Exists.elim h2 fun hD h3 ↦ ?_
+  refine Exists.elim h3 fun D' h4 ↦ ?_
+  refine Exists.elim h4 fun hD'eq h5 ↦ ?_
+  refine Exists.elim h5 fun hD'lip h6 ↦ ?_
+  refine Exists.elim h6 fun hD'bd h7 ↦ ?_
+  refine Exists.elim h7 fun hfinΩ h8 ↦ ?_
+  refine Exists.elim h8 fun hfinν h9 ↦ ?_
+  have hT_ne_u1 := h9.2
+  let νΛ := pushforwardPerimeterMeasure D'
+  let VΩ := H1Space Ω
+  let VΛ := h1DirichletZeroSubmodule (S := 1) zero_lt_one true false
+  let aΩ := sobolevEllipticReactionBilin Ω 1 1
+  let aΛ := sobolevArcDiffusionBilin (S := 1) zero_lt_one true false 1
+  let TΛ : VΩ →L[ℝ] Lp ℝ 2 νΛ := sobolevTraceAvgOp hD hD'eq hD'lip hD'bd
+  let ιΛ : VΛ →L[ℝ] Lp ℝ 2 νΛ := (h1IntervalToLp zero_lt_one νΛ).comp VΛ.subtypeL
+  have hT_ne : TΛ ≠ 0 := fun h0 ↦ hT_ne_u1 (by simp [TΛ, h0])
+  have hcoerΩ : ∀ u : H1Space Ω, (1 : ℝ) * ‖u‖ ^ 2 ≤ sobolevEllipticReactionBilin Ω 1 1 u u :=
+    fun u ↦ by
+      simpa only [min_self] using sobolevEllipticReactionBilin_coercive Ω zero_lt_one zero_lt_one u
+  have hcoerΛ : ∀ w : VΛ, ((1 : ℝ) / (1 ^ 2 + 1)) * ‖w‖ ^ 2 ≤ aΛ w w :=
+    sobolevArcDiffusionBilin_coercive zero_lt_one (Or.inl rfl) zero_lt_one
+  have hcoer : IsCoercive (mixedDimBilin aΩ aΛ TΛ ιΛ 1) :=
+    isCoercive_mixedDimBilin zero_lt_one hcoerΩ (by norm_num : (0 : ℝ) < 1 / (1 ^ 2 + 1))
+      hcoerΛ zero_le_one TΛ ιΛ
+  have hsymm : ∀ u v, mixedDimBilin aΩ aΛ TΛ ιΛ 1 u v = mixedDimBilin aΩ aΛ TΛ ιΛ 1 v u :=
+    fun u v ↦ mixedDimBilin_symm
+      (fun x y ↦ by
+        simp only [aΩ, sobolevEllipticReactionBilin, ellipticReactionBilin, add_apply, smul_apply,
+          ContinuousLinearMap.bilinearComp_apply, innerSL_apply_apply, smul_eq_mul]
+        rw [real_inner_comm (W1p.gradientL x), real_inner_comm (W1p.valueL x)])
+      (fun x y ↦ by
+        simp only [aΛ, sobolevArcDiffusionBilin, arcDiffusionBilin, smul_apply,
+          ContinuousLinearMap.bilinearComp_apply, innerSL_apply_apply, smul_eq_mul]
+        rw [real_inner_comm])
+      TΛ ιΛ 1 u v
+  have hjump : ∃ z : WithLp 2 (VΩ × VΛ), interfaceJumpOp TΛ ιΛ z ≠ 0 :=
+    ⟨WithLp.toLp 2 (W1p.const 1, 0), by
+      rw [interfaceJumpOp_apply, WithLp.toLp_fst, WithLp.toLp_snd, map_zero, sub_zero]
+      exact hT_ne_u1⟩
+  exact ⟨Ω, νΛ, hfinν, TΛ, hT_ne, hcoer, hsymm, hjump⟩
+
+/-- **Explicit non-vacuity witness for `IsStrongMixedDimSolution`**: on the nested-ball 3D domain
+`Ω` with 1D arc `(0, 1)`, unit constant solutions `u_Ω ≡ 1`, `u_Λ ≡ 1`, coefficients
+`k_Ω = k_Λ = ε = 1`, `σ_Ω = 0`, mixed boundary flags `(true, false)`, and the genuine nonzero
+Sobolev trace-average operator `TΛ = sobolevTraceAvgOp`, all 12 strong-form PDE/ODE/BC fields
+hold with nonzero `TΛ`, `u_Ω`, and `u_Λ`. -/
+theorem exists_strongMixedDimSolution_witness :
+    ∃ (Ω : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin 3))) (νΛ : Measure ℝ)
+      (_ : IsFiniteMeasure νΛ) (TΛ : H1Space Ω →L[ℝ] Lp ℝ 2 νΛ)
+      (uΩ_sobolev : H1Space Ω) (uΛ_sobolev : W1p volume (intervalOpens 1) 2),
+      TΛ ≠ 0 ∧ uΩ_sobolev ≠ 0 ∧ uΛ_sobolev ≠ 0 ∧
+      IsStrongMixedDimSolution Ω zero_lt_one true false νΛ 1 0 1 1 TΛ
+        (h1IntervalToLp zero_lt_one νΛ) (fun _ ↦ (1 : ℝ)) (fun _ ↦ (1 : ℝ))
+        uΩ_sobolev uΛ_sobolev := by
+  obtain ⟨Ω, D, hD, D', hD'eq, hD'lip, hD'bd, hfinΩ, hfinν, hT1, hT1_ne⟩ :=
+    nestedBallSobolevSetup
+  let νΛ := pushforwardPerimeterMeasure D'
+  let TΛ := sobolevTraceAvgOp hD hD'eq hD'lip hD'bd
+  have : IsFiniteMeasure (volume.restrict (intervalOpens 1 : Set ℝ)) := ⟨by simp⟩
+  let uΩ_s : H1Space Ω := W1p.const 1
+  let uΛ_s : W1p volume (intervalOpens 1) 2 := W1p.const 1
+  have hι1 : h1IntervalToLp zero_lt_one νΛ uΛ_s = Lp.const 2 νΛ (1 : ℝ) :=
+    h1IntervalToLp_const_one zero_lt_one νΛ
+  have hcoup0 : TΛ uΩ_s - h1IntervalToLp zero_lt_one νΛ uΛ_s = 0 := by
+    rw [hT1, hι1, sub_self]
+  have hcoup0' : h1IntervalToLp zero_lt_one νΛ uΛ_s - TΛ uΩ_s = 0 := by
+    rw [hT1, hι1, sub_self]
+  have hT_ne : TΛ ≠ 0 := fun h ↦ hT1_ne (by simp [TΛ, h])
+  have huΩ_ne : uΩ_s ≠ 0 := fun h ↦ hT1_ne (by
+    have h0 : (W1p.const 1 : H1Space Ω) = 0 := h
+    rw [h0, map_zero])
+  have huΛ_ne : uΛ_s ≠ 0 := fun h ↦ hT1_ne (by
+    have h0 : h1IntervalToLp zero_lt_one νΛ uΛ_s = 0 := by simp [uΛ_s, h]
+    rw [hι1] at h0
+    change TΛ uΩ_s = 0
+    exact hT1.trans h0)
+  have huΩ_val :
+      W1p.value uΩ_s =ᵐ[volume.restrict (↑Ω : Set (EuclideanSpace ℝ (Fin 3)))]
+        fun _ ↦ (1 : ℝ) := by
+    filter_upwards [Lp.coeFn_const (2 : ℝ≥0∞)
+      (volume.restrict (↑Ω : Set (EuclideanSpace ℝ (Fin 3)))) (1 : ℝ)] with x hx
+    change ((W1p.value (W1p.const 1 : H1Space Ω)) : _ → ℝ) x = 1
+    rw [W1p.value_const]
+    exact hx
+  have huΩ_grad :
+      W1p.gradient uΩ_s =ᵐ[volume.restrict (↑Ω : Set (EuclideanSpace ℝ (Fin 3)))]
+        gradient (fun _ ↦ (1 : ℝ)) := by
+    filter_upwards [Lp.coeFn_zero (EuclideanSpace ℝ (Fin 3)) 2
+      (volume.restrict (↑Ω : Set (EuclideanSpace ℝ (Fin 3))))] with x hx
+    simpa [uΩ_s, W1p.gradient_const] using hx
+  have huΛ_val :
+      W1p.value uΛ_s =ᵐ[volume.restrict (Set.Ioo (0 : ℝ) 1)] fun _ ↦ (1 : ℝ) := by
+    filter_upwards [Lp.coeFn_const (2 : ℝ≥0∞) (volume.restrict (Set.Ioo (0 : ℝ) 1)) (1 : ℝ)]
+      with s hs
+    change ((W1p.value (W1p.const 1 : W1p volume (intervalOpens 1) 2)) : ℝ → ℝ) s = 1
+    rw [W1p.value_const]
+    exact hs
+  have huΛ_grad : W1p.gradient uΛ_s =ᵐ[volume.restrict (Set.Ioo (0 : ℝ) 1)]
+      deriv (fun _ : ℝ ↦ (1 : ℝ)) := by
+    filter_upwards [Lp.coeFn_zero ℝ 2 (volume.restrict (Set.Ioo (0 : ℝ) 1))] with s hs
+    simpa [uΛ_s, W1p.gradient_const] using hs
+  refine ⟨Ω, νΛ, hfinν, TΛ, uΩ_s, uΛ_s, hT_ne, huΩ_ne, huΛ_ne, ?_⟩
+  exact
+    { uΩ_contDiff := contDiff_const
+      uΩ_eq_sobolev := huΩ_val
+      uΩ_grad_eq := huΩ_grad
+      uΛ_contDiff := contDiff_const
+      uΛ_eq_sobolev := huΛ_val
+      uΛ_deriv_eq := huΛ_grad
+      pde3D := fun vΩ ↦ by simp [hcoup0]
+      ode1D := fun vΛ ↦ by simp [hcoup0']
+      dirichlet_left := fun _ ↦ rfl
+      dirichlet_right := fun h ↦ by cases h
+      neumann_left := fun h ↦ by cases h
+      neumann_right := fun _ ↦ by simp }
 
 end WeightedL2Instantiation
 
 section ErrataCounterexample
+
+open TauCeti
+open scoped ENNReal NNReal TopologicalSpace
 
 /-- Literal transcription of `aΩ u₁ v₁ + aΛ u₂ u₂ + 2π ε ⟪TΛ u₁ - ιΛ u₂, TΛ v₁ - ιΛ v₂⟫` carrying
 the repeated `u₂` argument in `aΛ`. -/
@@ -477,25 +1098,67 @@ theorem printedMixedDimDisplay_not_symm_not_linear_right {V_Ω V_Λ H_Λ : Type*
         real_inner_smul_left, real_inner_smul_right]; ring
     linarith
 
-/-- Lebesgue $L^2((0, 1)^3) \times L^2((0, 1))$ counterexample showing that with symmetric coercive
-`ellipticReactionBilin` and `arcDiffusionBilin` and a nonzero integral-average trace `TΛ`,
-`printedMixedDimDisplay` fails both right-additivity and symmetry for every `ε : ℝ`. -/
+/-- Genuine Sobolev counterexample on $H^1(\Omega) \times H^1_{0, \{0\}}(0, 1)$ showing that with
+symmetric coercive `sobolevEllipticReactionBilin` and `sobolevArcDiffusionBilin` and a nonzero
+Lipschitz frontier-trace average `TΛ`, `printedMixedDimDisplay` fails both right-additivity and
+symmetry for every `ε : ℝ`. -/
 theorem exists_printed_mixedDim_display_not_symm_not_linear_right (ε : ℝ) :
-    ∃ (μΩ : Measure (Fin 3 → ℝ)) (μΛ : Measure ℝ),
-      let VΩ := WithLp 2 (Lp ℝ 2 μΩ × Lp (EuclideanSpace ℝ (Fin 3)) 2 μΩ)
-      let VΛ := Lp ℝ 2 μΛ
-      let aΩ := ellipticReactionBilin (WithLp.sndL 2 ℝ (Lp ℝ 2 μΩ) _)
-        (WithLp.fstL 2 ℝ _ (Lp (EuclideanSpace ℝ (Fin 3)) 2 μΩ)) 1 1
-      let aΛ := arcDiffusionBilin (ContinuousLinearMap.id ℝ VΛ) 1
-      ∃ TΛ : VΩ →L[ℝ] VΛ, TΛ ≠ 0 ∧ IsCoercive (mixedDimBilin aΩ aΛ TΛ (.id ℝ VΛ) 1) ∧
-        let f := printedMixedDimDisplay aΩ aΛ TΛ (.id ℝ VΛ) ε
+    ∃ (Ω : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin 3))) (νΛ : Measure ℝ)
+      (_ : IsFiniteMeasure νΛ),
+      let VΩ := H1Space Ω
+      let VΛ := h1DirichletZeroSubmodule (S := 1) zero_lt_one true false
+      let aΩ := sobolevEllipticReactionBilin Ω 1 1
+      let aΛ := sobolevArcDiffusionBilin (S := 1) zero_lt_one true false 1
+      let ιΛ := (h1IntervalToLp zero_lt_one νΛ).comp VΛ.subtypeL
+      ∃ TΛ : VΩ →L[ℝ] Lp ℝ 2 νΛ, TΛ ≠ 0 ∧ IsCoercive (mixedDimBilin aΩ aΛ TΛ ιΛ 1) ∧
+        let f := printedMixedDimDisplay aΩ aΛ TΛ ιΛ ε
         (∃ u v₁ v₂ : WithLp 2 (VΩ × VΛ), u ≠ 0 ∧ v₁ ≠ 0 ∧ v₂ ≠ 0 ∧
           f u (v₁ + v₂) ≠ f u v₁ + f u v₂) ∧
         (∃ u v : WithLp 2 (VΩ × VΛ), u ≠ 0 ∧ v ≠ 0 ∧ f u v ≠ f v u) := by
-  obtain ⟨μΩ, μΛ, TΛ, hT_ne, hcoer, -, ⟨z, hz⟩⟩ := exists_measureTheory_mixedDim_coercive_operator
-  have : Nontrivial (Lp ℝ 2 μΛ) := ⟨0, TΛ z.fst - z.snd, hz.symm⟩
-  exact ⟨μΩ, μΛ, TΛ, hT_ne, hcoer, printedMixedDimDisplay_not_symm_not_linear_right _ zero_lt_one
-    (fun w ↦ by simp [arcDiffusionBilin]) TΛ (.id ℝ _) ε⟩
+  obtain ⟨Ω, νΛ, hfin, TΛ, hT_ne, hcoer, -, -⟩ :=
+    exists_measureTheory_mixedDim_coercive_operator
+  have : IsFiniteMeasure (volume.restrict (intervalOpens 1 : Set ℝ)) := ⟨by simp⟩
+  have hlin_mem : ∃ w0 : W1p volume (intervalOpens 1) 2,
+      W1p.value w0 =ᵐ[volume.restrict (Set.Ioo 0 1)] (fun s : ℝ ↦ s) ∧
+      W1p.gradient w0 =ᵐ[volume.restrict (Set.Ioo 0 1)] (fun _ ↦ (1 : ℝ)) := by
+    have hgrad_id : gradient (fun s : ℝ ↦ s) = fun _ ↦ (1 : ℝ) := by
+      ext s; rw [gradient_eq_deriv', deriv_id'']
+    rw [← hgrad_id]
+    refine W1p.exists_value_gradient_ae_eq_of_contDiffOn
+      (mu := (volume : Measure ℝ)) (Omega := intervalOpens 1) (p := 2)
+      (u := fun s : ℝ ↦ s) contDiff_id.contDiffOn ?_ ?_
+    · refine MemLp.of_bound measurable_id.aestronglyMeasurable 1 ?_
+      filter_upwards [ae_restrict_mem measurableSet_Ioo] with s hs
+      simpa only [Real.norm_eq_abs, abs_of_pos hs.1] using hs.2.le
+    · rw [hgrad_id]
+      exact MemLp.of_bound aestronglyMeasurable_const 1
+        (Filter.Eventually.of_forall fun _ ↦ by norm_num)
+  obtain ⟨w0, hw0_val, _⟩ := hlin_mem
+  have hw0_rep : W1p.intervalRepresentativeL zero_lt_one w0 =
+      ⟨fun s : Set.Icc 0 1 ↦ s.1, continuous_subtype_val⟩ := by
+    rw [W1p.intervalRepresentativeL_eq_iff]
+    filter_upwards [hw0_val, ae_restrict_mem measurableSet_Ioo] with s hs hsIoo
+    rw [hs, Set.projIcc_of_mem zero_le_one (Set.Ioo_subset_Icc_self hsIoo)]
+    rfl
+  have hw0_ker : w0 ∈ h1DirichletZeroSubmodule (S := 1) zero_lt_one true false := by
+    rw [mem_h1DirichletZeroSubmodule_iff]
+    refine ⟨fun _ ↦ ?_, fun h ↦ by simp at h⟩
+    rw [intervalLeftTraceL_apply, hw0_rep]
+    rfl
+  have hw0_ne : (⟨w0, hw0_ker⟩ : h1DirichletZeroSubmodule zero_lt_one true false) ≠ 0 := by
+    intro h0
+    have h0w : w0 = 0 := congrArg Subtype.val h0
+    have hrep0 := congrArg (fun u ↦ W1p.intervalRepresentativeL zero_lt_one u
+      ⟨1, Set.right_mem_Icc.2 zero_le_one⟩) h0w
+    simp [hw0_rep] at hrep0
+  have : Nontrivial (h1DirichletZeroSubmodule zero_lt_one true false) :=
+    ⟨0, ⟨w0, hw0_ker⟩, hw0_ne.symm⟩
+  let aΩ := sobolevEllipticReactionBilin Ω 1 1
+  let ιΛ := (h1IntervalToLp zero_lt_one νΛ).comp
+    (h1DirichletZeroSubmodule (S := 1) zero_lt_one true false).subtypeL
+  exact ⟨Ω, νΛ, hfin, TΛ, hT_ne, hcoer, printedMixedDimDisplay_not_symm_not_linear_right aΩ
+    (by norm_num : (0 : ℝ) < 1 / (1 ^ 2 + 1))
+    (sobolevArcDiffusionBilin_coercive zero_lt_one (Or.inl rfl) zero_lt_one) TΛ ιΛ ε⟩
 
 end ErrataCounterexample
 end VariationalFormulation

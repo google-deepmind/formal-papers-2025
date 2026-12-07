@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Avinash Bhardwaj, Animesh Bhandari, "Study
-   of weaving frames in Krein spaces", arXiv:2502.20716, https://arxiv.org/abs/2502.20716, DOI:
+   of weaving frames in Krein spaces", arXiv:2502.20716v1, https://arxiv.org/abs/2502.20716, DOI:
    https://doi.org/10.4153/S0008439525101264. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,25 +22,29 @@ Formalization of Section 3 ("Application to Probabilistic Erasure") of Avinash B
 Animesh Bhandari, *Study of weaving frames in Krein spaces* (`arXiv:2502.20716v1`):
 
 1. **Rank-one Krein tensor operators and erasure error operator** (`kreinRankOneOp`,
-   `erasureErrorOp`, `erasureErrorOp_eq_sum_weaveFamily`, `erasureErrorOp_one_self_apply`):
+   `erasureErrorOp`, `erasureErrorOp_apply`, `hasSum_erasureErrorOp_weaveFamily`,
+   `erasureErrorOp_eq_tsum_weaveFamily_apply`, `erasureErrorOp_one_self_apply`,
+   `erasureErrorOp_nat_witness`):
    defines the rank-one Krein operator `(u ⊗ v) x = [x, v]_J u` and the woven erasure error
-   operator `E = ∑_{i ∈ σ} δ_i (z_i ⊗ S₁⁻¹ z_i) + ∑_{i ∉ σ} δ_i (z'_i ⊗ S₂⁻¹ z'_i)`, proving its
-   unified representation over `weaveFamily σ z z'` and exact recovery when `δ ≡ 1`.
+   operator `E = ∑_{i ∈ σ} δ_i (z_i ⊗ S₁⁻¹ z_i) + ∑_{i ∉ σ} δ_i (z'_i ⊗ S₂⁻¹ z'_i)` on arbitrary
+   (including countably infinite `ℕ`) index types via bounded-weight synthesis/analysis
+   operators, proving strong series convergence and exact recovery when `δ ≡ 1`.
 2. **Krein-adjusted vs. unadjusted probabilistic erasure reconstruction** (`kHatKrein`,
-   `kHatUnadjusted`, `kHatKrein_sub_eq`): establishes the tight Krein frame identity
-   `∑ i, [k, w_i]_J w_i = m • J k` and the exact Rademacher error decomposition
-   `kHatKrein J z z' σ δ k - k = (1 / m) • J (∑ i, (2 * δ_i - 1) [k, w_i]_J w_i)`.
+   `kHatUnadjusted`, `kHatKrein_sub_eq`, `isKreinFrame_tight_const_eq_card`): establishes the tight
+   Krein frame identity `∑ i, [k, w_i]_J w_i = m • J k`, the exact Rademacher error decomposition
+   `kHatKrein J z z' σ δ k - k = (1 / m) • J (∑ i, (2 * δ_i - 1) [k, w_i]_J w_i)`, and that
+   uniform norm `‖w_i‖ = √n` (`0 < n`) forces tight constant `m`.
 3. **Probabilistic erasure error bound (Theorem 3.1)** (`theorem_3_1`,
    `theorem_3_1_positive_definite`): proves `𝔼 ‖kHatKrein J z z' σ δ k - k‖ ≤ 17 * ε * ‖k‖`
    for uniform tight Krein weaving frames of norm `√n` in `ℝ^n` (`2 ≤ n`, `0 < m`) under
    independent `Bernoulli(1/2)` erasure indicators when `(n / m) * log n ≤ ε²`, recovering the
    paper's unadjusted formula `kHatUnadjusted` when `J = id`.
-4. **Indefinite signature-`(1, 1)` counterexample and joint non-vacuity witness**
-   (`theorem_3_1_counterexample_indefinite_unadjusted`,
+4. **Indefinite signature-`(1, 1)` and `n = 1` counterexamples and joint non-vacuity witness**
+   (`theorem_3_1_counterexample_indefinite_unadjusted`, `theorem_3_1_counterexample_dim_one`,
    `theorem_3_1_nonvacuity_indefinite_witness`): demonstrates on `(ℝ², diag(1, -1))` that omitting
-   the fundamental symmetry `J` in `kHatUnadjusted` leaves a systematic `O(1)` bias violating the
-   Theorem 3.1 bound for every `M > 0`, while `kHatKrein` satisfies all hypotheses and bounds on a
-   genuine indefinite Krein space.
+   `J` in `kHatUnadjusted` leaves a systematic `O(1)` bias violating Theorem 3.1 for every
+   `M > 0`, shows that `n = 1` renders `(n / m) * log n ≤ ε²` vacuous and the bound false even for
+   `J = id`, and constructs a joint witness for `theorem_3_1` on an indefinite Krein space.
 
 ## Standard Lean axioms
 
@@ -48,7 +52,7 @@ All declarations are proved from standard Lean axioms (`propext`, `Classical.cho
 `Quot.sound`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -64,7 +68,7 @@ section ErasureOperator
 variable {𝕜 K : Type*} [RCLike 𝕜] [NormedAddCommGroup K] [InnerProductSpace 𝕜 K]
 
 /-- Rank-one Krein tensor operator `(u ⊗ v) x = [x, v]_J • u` on `(K, J)`. -/
-def kreinRankOneOp (J : K →L[𝕜] K) (u v : K) : K →L[𝕜] K :=
+@[expose] def kreinRankOneOp (J : K →L[𝕜] K) (u v : K) : K →L[𝕜] K :=
   ({ toFun := fun x ↦ kreinInner J x v • u
      map_add' := fun x₁ x₂ ↦ by rw [kreinInner_add_left, add_smul]
      map_smul' := fun c x ↦ by rw [kreinInner_smul_left, mul_smul]; rfl } :
@@ -92,76 +96,208 @@ section Complete
 
 variable [CompleteSpace K]
 
-/-- Erasure error operator associated with Krein frames `z`, `z'`, erasure weights `δ`, and
-weaving selection `σ ⊆ ι` on a finite index set `ι`:
-`E = ∑_{i ∈ σ} δ_i (z_i ⊗ S₁⁻¹ z_i) + ∑_{i ∉ σ} δ_i (z'_i ⊗ S₂⁻¹ z'_i)`. -/
-def erasureErrorOp {ι : Type*} [Fintype ι] (J : K →L[𝕜] K) (hJ : IsFundamentalSymmetry J)
-    {z z' : ι → K} {α₁ β₁ α₂ β₂ : ℝ} (hf₁ : IsKreinFrame J z α₁ β₁)
-    (hf₂ : IsKreinFrame J z' α₂ β₂) (δ : ι → ℝ) (σ : Set ι) : K →L[𝕜] K :=
-  ∑ i ∈ @Finset.filter _ (· ∈ σ) (fun j ↦ Classical.propDecidable (j ∈ σ)) Finset.univ,
-      (algebraMap ℝ 𝕜 (δ i)) • kreinRankOneOp J (z i) ((hf₁.kreinFrameEquiv hJ).symm (z i)) +
-    ∑ i ∈ @Finset.filter _ (· ∉ σ) (fun j ↦ Classical.propDecidable (j ∉ σ)) Finset.univ,
-      (algebraMap ℝ 𝕜 (δ i)) • kreinRankOneOp J (z' i) ((hf₂.kreinFrameEquiv hJ).symm (z' i))
+/-- Bounded diagonal multiplication operator `(c i) ↦ d i * c i` on `lp (fun _ : ι ↦ 𝕜) 2`. -/
+def lpDiagMul {ι : Type*} (d : ι → 𝕜) {C : ℝ} (hC : 0 ≤ C) (hd : ∀ i, ‖d i‖ ≤ C) :
+    lp (fun _ : ι ↦ 𝕜) 2 →L[𝕜] lp (fun _ : ι ↦ 𝕜) 2 :=
+  have hmem : ∀ c : lp (fun _ : ι ↦ 𝕜) 2, Memℓp (fun i ↦ d i * (c : ι → 𝕜) i) 2 := fun c ↦ by
+    have h2 : ((2 : ℝ≥0∞).toReal : ℝ) = 2 := by norm_num
+    have hsum_c : Summable (fun i : ι ↦ ‖(c : ι → 𝕜) i‖ ^ 2) := by
+      simpa [h2, Real.rpow_two] using (lp.memℓp c).summable (by rw [h2]; positivity)
+    refine memℓp_gen ?_; rw [h2]; simp_rw [Real.rpow_two]
+    have hpt : ∀ i : ι, ‖d i * (c : ι → 𝕜) i‖ ^ 2 ≤ C ^ 2 * ‖(c : ι → 𝕜) i‖ ^ 2 := fun i ↦ by
+      rw [norm_mul, mul_pow]
+      exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _) (hd i) 2) (sq_nonneg _)
+    exact Summable.of_nonneg_of_le (fun _ ↦ sq_nonneg _) hpt (hsum_c.const_smul (C ^ 2))
+  ({ toFun := fun c ↦ ⟨fun i ↦ d i * (c : ι → 𝕜) i, hmem c⟩
+     map_add' := fun c₁ c₂ ↦ by
+       ext i
+       change d i * ((c₁ + c₂ : lp _ 2) i) = d i * c₁ i + d i * c₂ i
+       simp only [lp.coeFn_add, Pi.add_apply, mul_add]
+     map_smul' := fun a c ↦ by
+       ext i
+       change d i * ((a • c : lp _ 2) i) = a • (d i * c i)
+       simp only [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]; ring } :
+    lp (fun _ : ι ↦ 𝕜) 2 →ₗ[𝕜] lp (fun _ : ι ↦ 𝕜) 2).mkContinuous C fun c ↦ by
+    refine lp.norm_le_of_tsum_le (by norm_num) (mul_nonneg hC (norm_nonneg c)) ?_
+    have h2 : ((2 : ℝ≥0∞).toReal : ℝ) = 2 := by norm_num
+    rw [h2]; simp_rw [Real.rpow_two]
+    have hsum_c : Summable (fun i : ι ↦ ‖(c : ι → 𝕜) i‖ ^ 2) := by
+      simpa [h2, Real.rpow_two] using (lp.memℓp c).summable (by rw [h2]; positivity)
+    have htsum_c : (∑' i : ι, ‖(c : ι → 𝕜) i‖ ^ 2) = ‖c‖ ^ 2 := by
+      have hn := lp.norm_rpow_eq_tsum (p := 2) (by rw [h2]; positivity) c
+      rw [h2] at hn; simpa [Real.rpow_two] using hn.symm
+    have hpt : ∀ i : ι, ‖d i * (c : ι → 𝕜) i‖ ^ 2 ≤ C ^ 2 * ‖(c : ι → 𝕜) i‖ ^ 2 := fun i ↦ by
+      rw [norm_mul, mul_pow]
+      exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _) (hd i) 2) (sq_nonneg _)
+    have hsum_d : Summable (fun i : ι ↦ ‖d i * (c : ι → 𝕜) i‖ ^ 2) :=
+      Summable.of_nonneg_of_le (fun _ ↦ sq_nonneg _) hpt (hsum_c.const_smul (C ^ 2))
+    calc (∑' i : ι, ‖d i * (c : ι → 𝕜) i‖ ^ 2)
+        ≤ ∑' i : ι, C ^ 2 * ‖(c : ι → 𝕜) i‖ ^ 2 :=
+            Summable.tsum_le_tsum hpt hsum_d (hsum_c.const_smul (C ^ 2))
+      _ = C ^ 2 * ∑' i : ι, ‖(c : ι → 𝕜) i‖ ^ 2 := tsum_mul_left
+      _ = (C * ‖c‖) ^ 2 := by rw [htsum_c, mul_pow]
 
-/-- Definitional unfolding of `erasureErrorOp`. -/
-theorem erasureErrorOp_def {ι : Type*} [Fintype ι] (J : K →L[𝕜] K) (hJ : IsFundamentalSymmetry J)
+@[simp]
+private lemma lpDiagMul_apply {ι : Type*} (d : ι → 𝕜) {C : ℝ} (hC : 0 ≤ C) (hd : ∀ i, ‖d i‖ ≤ C)
+    (c : lp (fun _ : ι ↦ 𝕜) 2) (i : ι) :
+    (lpDiagMul d hC hd c : ι → 𝕜) i = d i * c i := rfl
+
+/-- Single-branch weighted Krein erasure operator `∑_{i ∈ S} δ_i (z_i ⊗ S⁻¹ z_i)`. -/
+def erasureBranchOp {ι : Type*} (J : K →L[𝕜] K) (hJ : IsFundamentalSymmetry J)
+    {z : ι → K} {α β : ℝ} (hf : IsKreinFrame J z α β) (δ : ι → ℝ)
+    (hδ : ∃ C : ℝ, ∀ i, |δ i| ≤ C) (S : Set ι) : K →L[𝕜] K :=
+  let C : ℝ := max 0 hδ.choose
+  have hC : 0 ≤ C := le_max_left 0 _
+  have hd : ∀ i : ι, ‖algebraMap ℝ 𝕜 (δ i)‖ ≤ C := fun i ↦ by
+    rw [norm_algebraMap', Real.norm_eq_abs]
+    exact (hδ.choose_spec i).trans (le_max_right 0 _)
+  (hf.isBesselFamily hJ).synthesisCLM.comp
+    ((lpDiagMul (fun i ↦ algebraMap ℝ 𝕜 (δ i)) hC hd).comp
+      ((lpIndicatorProj 𝕜 S).comp
+        ((hf.isBesselFamily hJ).analysisCLM.comp
+          (J.comp ((hf.kreinFrameEquiv hJ).symm : K →L[𝕜] K)))))
+
+private lemma hasSum_erasureBranchOp {ι : Type*} (J : K →L[𝕜] K) (hJ : IsFundamentalSymmetry J)
+    {z : ι → K} {α β : ℝ} (hf : IsKreinFrame J z α β) (δ : ι → ℝ)
+    (hδ : ∃ C : ℝ, ∀ i, |δ i| ≤ C) (S : Set ι) (x : K) :
+    HasSum
+      (S.indicator fun i ↦
+        (algebraMap ℝ 𝕜 (δ i)) • kreinRankOneOp J (z i) ((hf.kreinFrameEquiv hJ).symm (z i)) x)
+      (erasureBranchOp J hJ hf δ hδ S x) := by
+  let hz := hf.isBesselFamily hJ
+  let c₀ : lp (fun _ : ι ↦ 𝕜) 2 := hz.analysisCLM (J ((hf.kreinFrameEquiv hJ).symm x))
+  let c := (lpDiagMul (fun i ↦ algebraMap ℝ 𝕜 (δ i)) (le_max_left 0 hδ.choose) (fun i ↦ by
+    rw [norm_algebraMap', Real.norm_eq_abs]
+    exact (hδ.choose_spec i).trans (le_max_right 0 _)))
+      ((lpIndicatorProj 𝕜 S) c₀)
+  have hhas : HasSum (fun i : ι ↦ (c : ι → 𝕜) i • z i) (erasureBranchOp J hJ hf δ hδ S x) :=
+    hz.hasSum_synthesisCLM c
+  refine hhas.congr_fun fun i ↦ ?_
+  by_cases hi : i ∈ S
+  · have hc_i : (c : ι → 𝕜) i =
+        algebraMap ℝ 𝕜 (δ i) * ⟪z i, J ((hf.kreinFrameEquiv hJ).symm x)⟫_𝕜 := by
+      simp only [c, lpDiagMul_apply, lpIndicatorProj_apply_of_mem 𝕜 c₀ hi,
+        c₀, IsBesselFamily.analysisCLM_apply]
+    rw [Set.indicator_of_mem hi, hc_i]
+    have hkin : ⟪z i, J ((hf.kreinFrameEquiv hJ).symm x)⟫_𝕜 =
+        kreinInner J x ((hf.kreinFrameEquiv hJ).symm (z i)) := by
+      rw [← hJ.inner_left, ← kreinInner_apply,
+        hf.kreinInner_kreinFrameEquiv_symm_left hJ x (z i)]
+    rw [hkin, kreinRankOneOp_apply, smul_smul]
+  · have hc_i : (c : ι → 𝕜) i = 0 := by
+      simp only [c, lpDiagMul_apply, lpIndicatorProj_apply_of_notMem 𝕜 c₀ hi, mul_zero]
+    rw [Set.indicator_of_notMem hi, hc_i, zero_smul]
+
+/-- Erasure error operator associated with Krein frames `z, z' : ι → K`, bounded erasure weights
+`δ : ι → ℝ`, and weaving selection `σ ⊆ ι` on an arbitrary (possibly countably infinite) index
+type `ι`:
+`E = ∑_{i ∈ σ} δ_i (z_i ⊗ S₁⁻¹ z_i) + ∑_{i ∉ σ} δ_i (z'_i ⊗ S₂⁻¹ z'_i)`,
+converging strongly in norm on `K`. -/
+@[expose] def erasureErrorOp {ι : Type*} (J : K →L[𝕜] K) (hJ : IsFundamentalSymmetry J)
     {z z' : ι → K} {α₁ β₁ α₂ β₂ : ℝ} (hf₁ : IsKreinFrame J z α₁ β₁)
-    (hf₂ : IsKreinFrame J z' α₂ β₂) (δ : ι → ℝ) (σ : Set ι) :
-    erasureErrorOp J hJ hf₁ hf₂ δ σ =
-      ∑ i ∈ @Finset.filter _ (· ∈ σ) (fun j ↦ Classical.propDecidable (j ∈ σ)) Finset.univ,
-          (algebraMap ℝ 𝕜 (δ i)) • kreinRankOneOp J (z i) ((hf₁.kreinFrameEquiv hJ).symm (z i)) +
-        ∑ i ∈ @Finset.filter _ (· ∉ σ) (fun j ↦ Classical.propDecidable (j ∉ σ)) Finset.univ,
+    (hf₂ : IsKreinFrame J z' α₂ β₂) (δ : ι → ℝ) (hδ : ∃ C : ℝ, ∀ i, |δ i| ≤ C)
+    (σ : Set ι) : K →L[𝕜] K :=
+  erasureBranchOp J hJ hf₁ δ hδ σ + erasureBranchOp J hJ hf₂ δ hδ σᶜ
+
+/-- Definitional decomposition of `erasureErrorOp` into its `σ` and `σᶜ` branches. -/
+theorem erasureErrorOp_def {ι : Type*} (J : K →L[𝕜] K) (hJ : IsFundamentalSymmetry J)
+    {z z' : ι → K} {α₁ β₁ α₂ β₂ : ℝ} (hf₁ : IsKreinFrame J z α₁ β₁)
+    (hf₂ : IsKreinFrame J z' α₂ β₂) (δ : ι → ℝ) (hδ : ∃ C : ℝ, ∀ i, |δ i| ≤ C)
+    (σ : Set ι) :
+    erasureErrorOp J hJ hf₁ hf₂ δ hδ σ =
+      erasureBranchOp J hJ hf₁ δ hδ σ + erasureBranchOp J hJ hf₂ δ hδ σᶜ := rfl
+
+/-- Strong series convergence of the split representation of `erasureErrorOp` at every `x : K`. -/
+theorem hasSum_erasureErrorOp_branches {ι : Type*} (J : K →L[𝕜] K) (hJ : IsFundamentalSymmetry J)
+    {z z' : ι → K} {α₁ β₁ α₂ β₂ : ℝ} (hf₁ : IsKreinFrame J z α₁ β₁)
+    (hf₂ : IsKreinFrame J z' α₂ β₂) (δ : ι → ℝ) (hδ : ∃ C : ℝ, ∀ i, |δ i| ≤ C)
+    (σ : Set ι) (x : K) :
+    HasSum
+        (fun i : ↑σ ↦
           (algebraMap ℝ 𝕜 (δ i)) •
-            kreinRankOneOp J (z' i) ((hf₂.kreinFrameEquiv hJ).symm (z' i)) := rfl
+            kreinRankOneOp J (z i) ((hf₁.kreinFrameEquiv hJ).symm (z i)) x)
+        (erasureBranchOp J hJ hf₁ δ hδ σ x) ∧
+      HasSum
+        (fun i : ↑σᶜ ↦
+          (algebraMap ℝ 𝕜 (δ i)) •
+            kreinRankOneOp J (z' i) ((hf₂.kreinFrameEquiv hJ).symm (z' i)) x)
+        (erasureBranchOp J hJ hf₂ δ hδ σᶜ x) :=
+  ⟨hasSum_subtype_iff_indicator.mpr (hasSum_erasureBranchOp J hJ hf₁ δ hδ σ x),
+   hasSum_subtype_iff_indicator.mpr (hasSum_erasureBranchOp J hJ hf₂ δ hδ σᶜ x)⟩
 
-/-- Unified woven representation of `erasureErrorOp` over all indices `i : ι`. -/
+/-- Pointwise series formula for `erasureErrorOp` on an arbitrary index set `ι`:
+`E x = ∑'_{i ∈ σ} δ_i (z_i ⊗ S₁⁻¹ z_i) x + ∑'_{i ∉ σ} δ_i (z'_i ⊗ S₂⁻¹ z'_i) x`. -/
+theorem erasureErrorOp_apply {ι : Type*} (J : K →L[𝕜] K) (hJ : IsFundamentalSymmetry J)
+    {z z' : ι → K} {α₁ β₁ α₂ β₂ : ℝ} (hf₁ : IsKreinFrame J z α₁ β₁)
+    (hf₂ : IsKreinFrame J z' α₂ β₂) (δ : ι → ℝ) (hδ : ∃ C : ℝ, ∀ i, |δ i| ≤ C)
+    (σ : Set ι) (x : K) :
+    erasureErrorOp J hJ hf₁ hf₂ δ hδ σ x =
+      (∑' i : ↑σ, (algebraMap ℝ 𝕜 (δ i)) •
+          kreinRankOneOp J (z i) ((hf₁.kreinFrameEquiv hJ).symm (z i)) x) +
+        (∑' i : ↑σᶜ, (algebraMap ℝ 𝕜 (δ i)) •
+          kreinRankOneOp J (z' i) ((hf₂.kreinFrameEquiv hJ).symm (z' i)) x) := by
+  obtain ⟨h1, h2⟩ := hasSum_erasureErrorOp_branches J hJ hf₁ hf₂ δ hδ σ x
+  rw [erasureErrorOp_def, add_apply, h1.tsum_eq, h2.tsum_eq]
+
+/-- Strong series convergence of the unified woven representation of `erasureErrorOp` over all
+indices `i : ι`. -/
+theorem hasSum_erasureErrorOp_weaveFamily {ι : Type*} (J : K →L[𝕜] K)
+    (hJ : IsFundamentalSymmetry J) {z z' : ι → K} {α₁ β₁ α₂ β₂ : ℝ}
+    (hf₁ : IsKreinFrame J z α₁ β₁) (hf₂ : IsKreinFrame J z' α₂ β₂)
+    (δ : ι → ℝ) (hδ : ∃ C : ℝ, ∀ i, |δ i| ≤ C) (σ : Set ι) (x : K) :
+    HasSum
+      (fun i : ι ↦ (algebraMap ℝ 𝕜 (δ i)) • kreinRankOneOp J (weaveFamily σ z z' i)
+        (weaveFamily σ (fun j ↦ (hf₁.kreinFrameEquiv hJ).symm (z j))
+          (fun j ↦ (hf₂.kreinFrameEquiv hJ).symm (z' j)) i) x)
+      (erasureErrorOp J hJ hf₁ hf₂ δ hδ σ x) := by
+  have h1 := hasSum_erasureBranchOp J hJ hf₁ δ hδ σ x
+  have h2 := hasSum_erasureBranchOp J hJ hf₂ δ hδ σᶜ x
+  refine (h1.add h2).congr_fun fun i ↦ ?_
+  by_cases hi : i ∈ σ
+  · have hni : i ∉ σᶜ := Set.notMem_compl_iff.mpr hi
+    simp [Set.indicator_of_mem hi, Set.indicator_of_notMem hni, weaveFamily_apply_of_mem _ _ hi]
+  · have hci : i ∈ σᶜ := hi
+    simp [Set.indicator_of_notMem hi, Set.indicator_of_mem hci, weaveFamily_apply_of_notMem _ _ hi]
+
+/-- Unified woven `tsum` representation of `erasureErrorOp` over all indices `i : ι`. -/
+theorem erasureErrorOp_eq_tsum_weaveFamily_apply {ι : Type*} (J : K →L[𝕜] K)
+    (hJ : IsFundamentalSymmetry J) {z z' : ι → K} {α₁ β₁ α₂ β₂ : ℝ}
+    (hf₁ : IsKreinFrame J z α₁ β₁) (hf₂ : IsKreinFrame J z' α₂ β₂)
+    (δ : ι → ℝ) (hδ : ∃ C : ℝ, ∀ i, |δ i| ≤ C) (σ : Set ι) (x : K) :
+    erasureErrorOp J hJ hf₁ hf₂ δ hδ σ x =
+      ∑' i : ι, (algebraMap ℝ 𝕜 (δ i)) • kreinRankOneOp J (weaveFamily σ z z' i)
+        (weaveFamily σ (fun j ↦ (hf₁.kreinFrameEquiv hJ).symm (z j))
+          (fun j ↦ (hf₂.kreinFrameEquiv hJ).symm (z' j)) i) x :=
+  (hasSum_erasureErrorOp_weaveFamily J hJ hf₁ hf₂ δ hδ σ x).tsum_eq.symm
+
+/-- Finite-index specialization of `erasureErrorOp_eq_tsum_weaveFamily_apply`. -/
 theorem erasureErrorOp_eq_sum_weaveFamily {ι : Type*} [Fintype ι]
     (J : K →L[𝕜] K) (hJ : IsFundamentalSymmetry J)
     {z z' : ι → K} {α₁ β₁ α₂ β₂ : ℝ} (hf₁ : IsKreinFrame J z α₁ β₁)
-    (hf₂ : IsKreinFrame J z' α₂ β₂) (δ : ι → ℝ) (σ : Set ι) :
-    erasureErrorOp J hJ hf₁ hf₂ δ σ =
+    (hf₂ : IsKreinFrame J z' α₂ β₂) (δ : ι → ℝ) (hδ : ∃ C : ℝ, ∀ i, |δ i| ≤ C)
+    (σ : Set ι) :
+    erasureErrorOp J hJ hf₁ hf₂ δ hδ σ =
       ∑ i : ι, (algebraMap ℝ 𝕜 (δ i)) • kreinRankOneOp J (weaveFamily σ z z' i)
         (weaveFamily σ (fun j ↦ (hf₁.kreinFrameEquiv hJ).symm (z j))
           (fun j ↦ (hf₂.kreinFrameEquiv hJ).symm (z' j)) i) := by
-  classical
-  rw [erasureErrorOp_def]
-  have h1 :
-      ∑ i ∈ @Finset.filter _ (· ∈ σ) (fun j ↦ Classical.propDecidable (j ∈ σ)) Finset.univ,
-          (algebraMap ℝ 𝕜 (δ i)) • kreinRankOneOp J (z i) ((hf₁.kreinFrameEquiv hJ).symm (z i)) =
-        ∑ i ∈ Finset.univ.filter (· ∈ σ),
-          (algebraMap ℝ 𝕜 (δ i)) • kreinRankOneOp J (weaveFamily σ z z' i)
-            (weaveFamily σ (fun j ↦ (hf₁.kreinFrameEquiv hJ).symm (z j))
-              (fun j ↦ (hf₂.kreinFrameEquiv hJ).symm (z' j)) i) := by
-    refine Finset.sum_congr (by ext i; simp) fun i hi ↦ ?_
-    have hiσ : i ∈ σ := (Finset.mem_filter.mp hi).2
-    rw [weaveFamily_apply_of_mem z z' hiσ, weaveFamily_apply_of_mem _ _ hiσ]
-  have h2 :
-      ∑ i ∈ @Finset.filter _ (· ∉ σ) (fun j ↦ Classical.propDecidable (j ∉ σ)) Finset.univ,
-          (algebraMap ℝ 𝕜 (δ i)) •
-            kreinRankOneOp J (z' i) ((hf₂.kreinFrameEquiv hJ).symm (z' i)) =
-        ∑ i ∈ Finset.univ.filter (· ∉ σ),
-          (algebraMap ℝ 𝕜 (δ i)) • kreinRankOneOp J (weaveFamily σ z z' i)
-            (weaveFamily σ (fun j ↦ (hf₁.kreinFrameEquiv hJ).symm (z j))
-              (fun j ↦ (hf₂.kreinFrameEquiv hJ).symm (z' j)) i) := by
-    refine Finset.sum_congr (by ext i; simp) fun i hi ↦ ?_
-    have hiσ : i ∉ σ := (Finset.mem_filter.mp hi).2
-    rw [weaveFamily_apply_of_notMem z z' hiσ, weaveFamily_apply_of_notMem _ _ hiσ]
-  rw [h1, h2, Finset.sum_filter_add_sum_filter_not]
+  ext x
+  rw [erasureErrorOp_eq_tsum_weaveFamily_apply, tsum_fintype, sum_apply]
+  rfl
 
-/-- When `z' = z` and no erasure occurs (`δ ≡ 1`), `erasureErrorOp` acts as the identity. -/
-theorem erasureErrorOp_one_self_apply {ι : Type*} [Fintype ι]
-    (J : K →L[𝕜] K) (hJ : IsFundamentalSymmetry J)
+/-- When `z' = z` and no erasure occurs (`δ ≡ 1`), `erasureErrorOp` acts as the identity on any
+index type `ι` (finite or countably infinite). -/
+theorem erasureErrorOp_one_self_apply {ι : Type*} (J : K →L[𝕜] K) (hJ : IsFundamentalSymmetry J)
     {z : ι → K} {α β : ℝ} (hf : IsKreinFrame J z α β) (σ : Set ι) (x : K) :
-    erasureErrorOp J hJ hf hf (fun _ ↦ 1) σ x = x := by
-  calc erasureErrorOp J hJ hf hf (fun _ ↦ 1) σ x
-      = (∑ i : ι, (algebraMap ℝ 𝕜 (1 : ℝ)) • kreinRankOneOp J (weaveFamily σ z z i)
-          (weaveFamily σ (fun j ↦ (hf.kreinFrameEquiv hJ).symm (z j))
-            (fun j ↦ (hf.kreinFrameEquiv hJ).symm (z j)) i)) x := by
-          rw [erasureErrorOp_eq_sum_weaveFamily]
-    _ = ∑ i : ι, kreinInner J x ((hf.kreinFrameEquiv hJ).symm (z i)) • z i := by
-          simp only [weaveFamily_self, map_one, one_smul, sum_apply, kreinRankOneOp_apply]
-    _ = x := ((hf.hasSum_kreinFrameEquiv_symm_right hJ x).tsum_eq.symm.trans
-          (tsum_fintype _)).symm
+    erasureErrorOp J hJ hf hf (fun _ ↦ 1) ⟨1, fun _ ↦ by norm_num⟩ σ x = x := by
+  have h1 := hasSum_erasureErrorOp_weaveFamily J hJ hf hf (fun _ ↦ 1)
+    ⟨1, fun _ ↦ by norm_num⟩ σ x
+  have h2 : HasSum
+      (fun i : ι ↦ (algebraMap ℝ 𝕜 (1 : ℝ)) • kreinRankOneOp J (weaveFamily σ z z i)
+        (weaveFamily σ (fun j ↦ (hf.kreinFrameEquiv hJ).symm (z j))
+          (fun j ↦ (hf.kreinFrameEquiv hJ).symm (z j)) i) x) x := by
+    simpa only [weaveFamily_self, map_one, one_smul, kreinRankOneOp_apply] using
+      hf.hasSum_kreinFrameEquiv_symm_right hJ x
+  exact h1.unique h2
 
 end Complete
 
@@ -174,7 +310,7 @@ section EstimatorAndAlgebra
 /-- Krein-adjusted probabilistic erasure estimator `k̂_J` incorporating the fundamental symmetry `J`
 to invert the tight Krein frame operator `S_{J, W_σ(z, z')} = m • J`:
 `k̂_J = (2 / m) • J (∑_{i : Fin m} δ_i [k, w_i]_J w_i)`. -/
-def kHatKrein {n m : ℕ} (J : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n))
+@[expose] def kHatKrein {n m : ℕ} (J : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n))
     (z z' : Fin m → EuclideanSpace ℝ (Fin n)) (σ : Set (Fin m)) (δ : Fin m → ℝ)
     (k : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   (2 / (m : ℝ)) • J (∑ i : Fin m,
@@ -188,10 +324,10 @@ theorem kHatKrein_def {n m : ℕ} (J : EuclideanSpace ℝ (Fin n) →L[ℝ] Eucl
       (2 / (m : ℝ)) • J (∑ i : Fin m,
         δ i • (kreinInner J k (weaveFamily σ z z' i) • weaveFamily σ z z' i)) := rfl
 
-/-- Unadjusted probabilistic erasure estimator from eq. (719) of Bhardwaj--Bhandari, omitting the
-outer fundamental symmetry `J`:
+/-- Unadjusted probabilistic erasure estimator (`Bhardwaj_Bhandari.tex`, lines 718–721), omitting
+the outer fundamental symmetry `J`:
 `k̂ = (2 / m) • (∑_{i : Fin m} δ_i [k, w_i]_J w_i)`. -/
-def kHatUnadjusted {n m : ℕ} (J : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n))
+@[expose] def kHatUnadjusted {n m : ℕ} (J : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n))
     (z z' : Fin m → EuclideanSpace ℝ (Fin n)) (σ : Set (Fin m)) (δ : Fin m → ℝ)
     (k : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   (2 / (m : ℝ)) • (∑ i : Fin m,
@@ -750,7 +886,8 @@ private lemma log_two_le_one : Real.log 2 ≤ 1 := by
 on `(EuclideanSpace ℝ (Fin 2), kreinDiagFinTwoReal)` with `J = diag(1, -1)`, for every `M > 0`,
 there exist uniform tight Krein weaving frames `z, z'` of norm `√2`, `ε > 0` with
 `(2 / m) * log 2 ≤ ε²`, and `k = (0, 1) ≠ 0` such that the paper's unadjusted estimator
-`kHatUnadjusted` (eq. 719) satisfies `M * ε * ‖k‖ < 𝔼 ‖kHatUnadjusted J z z' σ δ k - k‖`.
+`kHatUnadjusted` (`Bhardwaj_Bhandari.tex`, lines 718–721) satisfies
+`M * ε * ‖k‖ < 𝔼 ‖kHatUnadjusted J z z' σ δ k - k‖`.
 Indeed, `kHatUnadjusted` converges to `J k = -k` rather than `k`, incurring a systematic
 `O(1)` bias `‖J k - k‖ = 2` while `M * ε * ‖k‖ → 0` as `m → ∞`. -/
 theorem theorem_3_1_counterexample_indefinite_unadjusted {M : ℝ} (hM : 0 < M) :
@@ -983,6 +1120,246 @@ theorem theorem_3_1_nonvacuity_indefinite_witness :
   exact theorem_3_1 le_rfl (by norm_num : 0 < 8) isFundamentalSymmetry_kreinDiagFinTwoReal
     hw hnorm (bernoulliProd_iIndepFun 8) (bernoulliProd_aemeasurable 8)
     (bernoulliProd_zero_or_one 8) (bernoulliProd_integral 8) σ (by norm_num) hε_cond k
+
+/-- On `EuclideanSpace ℝ (Fin n)` (`0 < n`), any tight Krein frame
+`w : Fin m → EuclideanSpace ℝ (Fin n)` with uniform norms `‖w i‖ = √n` necessarily has tight
+frame constant `A = m`. -/
+theorem isKreinFrame_tight_const_eq_card {n m : ℕ} (hn : 0 < n)
+    {J : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n)}
+    (hJ : IsFundamentalSymmetry J) {w : Fin m → EuclideanSpace ℝ (Fin n)} {A : ℝ}
+    (hw : IsKreinFrame J w A A) (hnorm : ∀ i : Fin m, ‖w i‖ = Real.sqrt n) :
+    A = m := by
+  have hframe := (isKreinFrame_iff.mp hw).2.2
+  let e : Fin n → EuclideanSpace ℝ (Fin n) := fun j ↦ EuclideanSpace.single j (1 : ℝ)
+  have he_norm : ∀ j : Fin n, ‖e j‖ ^ 2 = 1 := fun j ↦ by
+    rw [EuclideanSpace.norm_sq_eq, Finset.sum_eq_single j]
+    · simp [e]
+    · intro k _ hk; simp [e, hk]
+    · intro h; exact absurd (Finset.mem_univ j) h
+  have he_sum : ∀ j : Fin n,
+      (∑ i : Fin m, (J (w i) j) ^ 2) = A := fun j ↦ by
+    have hj := hframe (e j)
+    have hlow := hj.2.1
+    have hup := hj.2.2
+    rw [he_norm j, mul_one] at hlow hup
+    have hts : (∑' i : Fin m, ‖kreinInner J (e j) (w i)‖ ^ 2) = ∑ i : Fin m, (J (w i) j) ^ 2 := by
+      rw [tsum_fintype]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      have hinner : kreinInner J (e j) (w i) = J (w i) j := by
+        rw [kreinInner_apply, real_inner_comm]
+        simp [e, PiLp.inner_apply]
+      rw [hinner, Real.norm_eq_abs, sq_abs]
+    linarith
+  have htotal : (∑ j : Fin n, A) = ∑ i : Fin m, ‖J (w i)‖ ^ 2 := by
+    calc (∑ j : Fin n, A)
+        = ∑ j : Fin n, ∑ i : Fin m, (J (w i) j) ^ 2 :=
+            Finset.sum_congr rfl fun j _ ↦ (he_sum j).symm
+      _ = ∑ i : Fin m, ∑ j : Fin n, (J (w i) j) ^ 2 := Finset.sum_comm
+      _ = ∑ i : Fin m, ‖J (w i)‖ ^ 2 := by
+            refine Finset.sum_congr rfl fun i _ ↦ ?_
+            rw [EuclideanSpace.norm_sq_eq]
+            simp [Real.norm_eq_abs]
+  have hJ_sum : (∑ i : Fin m, ‖J (w i)‖ ^ 2) = (m : ℝ) * (n : ℝ) := by
+    calc (∑ i : Fin m, ‖J (w i)‖ ^ 2)
+        = ∑ i : Fin m, ‖w i‖ ^ 2 := by simp_rw [hJ.norm_map]
+      _ = ∑ i : Fin m, (n : ℝ) := by
+            refine Finset.sum_congr rfl fun i _ ↦ ?_
+            rw [hnorm i, Real.sq_sqrt (Nat.cast_nonneg n)]
+      _ = (m : ℝ) * (n : ℝ) := by simp [Finset.sum_const, nsmul_eq_mul]
+  have hnA : (n : ℝ) * A = (m : ℝ) * (n : ℝ) := by
+    have hsumA : (∑ _j : Fin n, A) = (n : ℝ) * A := by simp [Finset.sum_const, nsmul_eq_mul]
+    linarith
+  have hn_ne : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
+  exact mul_left_cancel₀ hn_ne (by linarith)
+
+/-- **Dimension `n = 1` counterexample for Theorem 3.1**:
+at `n = 1` (even for `J = id` and `m = 1`), `(n / m) * log n = 0 ≤ ε²` holds trivially for every
+`ε > 0`, yet for every `M > 0` choosing `ε = 1 / (2 * M)` yields `M * ε * ‖k‖ = 1 / 2 < 1 =
+𝔼 ‖kHatUnadjusted id z z' σ δ k - k‖`. Thus the dimension guard `2 ≤ n` is indispensable. -/
+theorem theorem_3_1_counterexample_dim_one {M : ℝ} (hM : 0 < M) :
+    ∃ (z z' : Fin 1 → EuclideanSpace ℝ (Fin 1)) (σ : Set (Fin 1))
+      (ε : ℝ) (k : EuclideanSpace ℝ (Fin 1))
+      (μ : Measure (Fin 1 → Bool)) (δ : Fin 1 → (Fin 1 → Bool) → ℝ),
+      let J := ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin 1))
+      (∀ τ : Set (Fin 1), IsKreinFrame J (weaveFamily τ z z') 1 1) ∧
+      (∀ i : Fin 1, ‖z i‖ = Real.sqrt 1 ∧ ‖z' i‖ = Real.sqrt 1) ∧
+      IsProbabilityMeasure μ ∧
+      ProbabilityTheory.iIndepFun δ μ ∧
+      (∀ i, AEMeasurable (δ i) μ) ∧
+      (∀ i, ∀ᵐ ω ∂μ, δ i ω = 0 ∨ δ i ω = 1) ∧
+      (∀ i, ∫ ω, δ i ω ∂μ = 1 / 2) ∧
+      0 < ε ∧
+      (1 : ℝ) / (1 : ℕ) * Real.log 1 ≤ ε ^ 2 ∧
+      k ≠ 0 ∧
+      M * ε * ‖k‖ <
+        ∫ ω, ‖kHatUnadjusted J z z' σ (fun i ↦ δ i ω) k - k‖ ∂μ := by
+  let J := ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin 1))
+  let e₀ : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![1]
+  let z : Fin 1 → EuclideanSpace ℝ (Fin 1) := fun _ ↦ e₀
+  let z' : Fin 1 → EuclideanSpace ℝ (Fin 1) := fun _ ↦ e₀
+  let σ : Set (Fin 1) := Set.univ
+  let ε : ℝ := 1 / (2 * M)
+  let μ : Measure (Fin 1 → Bool) := bernoulliProdMeasure 1
+  let δ : Fin 1 → (Fin 1 → Bool) → ℝ := bernoulliProdRV 1
+  have he₀_norm : ‖e₀‖ = 1 := by
+    rw [← sq_eq_sq₀ (norm_nonneg _) zero_le_one, EuclideanSpace.norm_sq_eq]
+    simp [e₀]
+  have hw : ∀ τ : Set (Fin 1), IsKreinFrame J (weaveFamily τ z z') 1 1 := fun τ ↦ by
+    rw [isKreinFrame_iff]
+    refine ⟨zero_lt_one, le_rfl, fun x ↦ ⟨Summable.of_finite, ?_, ?_⟩⟩ <;>
+    · rw [tsum_fintype, Fin.sum_univ_one]
+      have hwe : weaveFamily τ z z' 0 = e₀ := by
+        by_cases h : (0 : Fin 1) ∈ τ <;> simp [h, z, z']
+      rw [hwe, kreinInner_apply, ContinuousLinearMap.id_apply, EuclideanSpace.norm_sq_eq,
+        Fin.sum_univ_one]
+      simp [e₀, PiLp.inner_apply]
+  have hnorm : ∀ i : Fin 1, ‖z i‖ = Real.sqrt 1 ∧ ‖z' i‖ = Real.sqrt 1 := fun _ ↦ by
+    simp [z, z', he₀_norm]
+  have hε_pos : 0 < ε := by dsimp [ε]; positivity
+  have hε_cond : (1 : ℝ) / (1 : ℕ) * Real.log 1 ≤ ε ^ 2 := by
+    rw [Real.log_one, mul_zero]; exact sq_nonneg ε
+  have hk_ne : e₀ ≠ 0 := by intro h; rw [h, norm_zero] at he₀_norm; norm_num at he₀_norm
+  have hintegrand : ∀ ω : Fin 1 → Bool,
+      ‖kHatUnadjusted J z z' σ (fun i ↦ δ i ω) e₀ - e₀‖ = 1 := fun ω ↦ by
+    have hval : kHatUnadjusted J z z' σ (fun i ↦ δ i ω) e₀ - e₀ =
+        (2 * δ 0 ω - 1) • e₀ := by
+      rw [kHatUnadjusted_def]
+      simp only [Nat.cast_one, Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton]
+      have hw0 : weaveFamily σ z z' 0 = e₀ := weaveFamily_apply_of_mem z z' (Set.mem_univ 0)
+      have hk0 : kreinInner J e₀ e₀ = 1 := by
+        rw [kreinInner_apply, ContinuousLinearMap.id_apply, real_inner_self_eq_norm_sq,
+          he₀_norm, one_pow]
+      rw [hw0, hk0, one_smul, smul_smul]
+      conv_rhs => rw [show (2 * δ 0 ω - 1) = (2 / (1 : ℝ) * δ 0 ω - 1) by ring]
+      rw [sub_smul, one_smul]
+    rw [hval, norm_smul, he₀_norm, mul_one, Real.norm_eq_abs]
+    cases hω : ω 0 <;> simp [δ, bernoulliProdRV, bernoulliIndBool, hω]; norm_num
+  refine ⟨z, z', σ, ε, e₀, μ, δ, hw, hnorm, inferInstance, bernoulliProd_iIndepFun 1,
+    bernoulliProd_aemeasurable 1, bernoulliProd_zero_or_one 1, bernoulliProd_integral 1,
+    hε_pos, hε_cond, hk_ne, ?_⟩
+  rw [integral_congr_ae (Filter.Eventually.of_forall hintegrand), integral_const, smul_eq_mul,
+    Measure.real_def, measure_univ, ENNReal.toReal_one, one_mul, he₀_norm, mul_one]
+  dsimp [ε]
+  have hhalf : M * (1 / (2 * M)) = 1 / 2 := by field_simp [hM.ne']
+  linarith
+
+/-- Complex `ℓ²(ℕ, ℂ)` space for the infinite-index `erasureErrorOp` witness. -/
+abbrev EllTwoComplexErasure := lp (fun _ : ℕ ↦ ℂ) 2
+
+/-- Alternating-sign fundamental symmetry `diag(-1, 1, -1, ...)` on `EllTwoComplexErasure`. -/
+def erasureInfJ : EllTwoComplexErasure →L[ℂ] EllTwoComplexErasure :=
+  have hmem : ∀ x : EllTwoComplexErasure,
+      Memℓp (fun n : ℕ ↦ (-1 : ℂ) ^ (n + 1) * (x : ℕ → ℂ) n) 2 := fun x ↦ by
+    have h2 : ((2 : ℝ≥0∞).toReal : ℝ) = 2 := by norm_num
+    refine memℓp_gen ?_; rw [h2]; simp_rw [Real.rpow_two, norm_mul, norm_pow, norm_neg,
+      norm_one, one_pow, one_mul]
+    simpa [h2, Real.rpow_two] using (lp.memℓp x).summable (by rw [h2]; positivity)
+  let f : EllTwoComplexErasure →ₗ[ℂ] EllTwoComplexErasure :=
+    { toFun := fun x ↦ ⟨fun n : ℕ ↦ (-1 : ℂ) ^ (n + 1) * (x : ℕ → ℂ) n, hmem x⟩
+      map_add' := fun x y ↦ by
+        ext n
+        change (-1 : ℂ) ^ (n + 1) * ((x : ℕ → ℂ) n + (y : ℕ → ℂ) n) =
+          (-1 : ℂ) ^ (n + 1) * (x : ℕ → ℂ) n + (-1 : ℂ) ^ (n + 1) * (y : ℕ → ℂ) n
+        ring
+      map_smul' := fun c x ↦ by
+        ext n
+        change (-1 : ℂ) ^ (n + 1) * (c * (x : ℕ → ℂ) n) =
+          c * ((-1 : ℂ) ^ (n + 1) * (x : ℕ → ℂ) n)
+        ring }
+  f.mkContinuous 1 fun x ↦ by
+    rw [one_mul]; refine lp.norm_le_of_tsum_le (by norm_num) (norm_nonneg x) ?_
+    have h2 : ((2 : ℝ≥0∞).toReal : ℝ) = 2 := by norm_num
+    rw [h2]; simp_rw [Real.rpow_two]
+    have htsum : (∑' n : ℕ, ‖(x : ℕ → ℂ) n‖ ^ 2) = ‖x‖ ^ 2 := by
+      have hn := lp.norm_rpow_eq_tsum (p := 2) (by rw [h2]; positivity) x
+      rw [h2] at hn; simpa [Real.rpow_two] using hn.symm
+    rw [← htsum]
+    refine le_of_eq (tsum_congr fun n ↦ ?_)
+    change ‖(-1 : ℂ) ^ (n + 1) * (x : ℕ → ℂ) n‖ ^ 2 = ‖(x : ℕ → ℂ) n‖ ^ 2
+    simp
+
+/-- `erasureInfJ` is a fundamental symmetry on `EllTwoComplexErasure`. -/
+theorem isFundamentalSymmetry_erasureInfJ : IsFundamentalSymmetry erasureInfJ := by
+  refine ⟨?_, ?_⟩
+  · rw [ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric]; intro x y
+    rw [lp.inner_eq_tsum, lp.inner_eq_tsum]
+    refine tsum_congr fun n ↦ ?_
+    change (y : ℕ → ℂ) n * starRingEnd ℂ ((-1 : ℂ) ^ (n + 1) * (x : ℕ → ℂ) n) =
+      ((-1 : ℂ) ^ (n + 1) * (y : ℕ → ℂ) n) * starRingEnd ℂ ((x : ℕ → ℂ) n)
+    simp only [map_mul, map_pow, map_neg, map_one]; ring
+  · ext x n
+    change (-1 : ℂ) ^ (n + 1) * ((-1 : ℂ) ^ (n + 1) * (x : ℕ → ℂ) n) = (x : ℕ → ℂ) n
+    rw [← mul_assoc, ← pow_add, ← two_mul, pow_mul]; norm_num
+
+/-- **Countably infinite `ℕ`-indexed witness for `erasureErrorOp`**:
+on `(ℓ²(ℕ, ℂ), erasureInfJ)`, the standard orthonormal basis `e_n` forms a `(1, 1)`-Krein frame,
+and `erasureErrorOp` is well-defined over `σ = {n : ℕ | Even n}` and `σᶜ`, erasing coordinates
+where `δ n = 0` (`n % 3 = 0`), preserving `δ n = 1` coordinates, and recovering `id` when `δ ≡ 1`.
+-/
+theorem erasureErrorOp_nat_witness :
+    let e : ℕ → EllTwoComplexErasure := fun n ↦ lp.single 2 n (1 : ℂ)
+    let δ : ℕ → ℝ := fun n ↦ if n % 3 = 0 then 0 else 1
+    let σ : Set ℕ := {n : ℕ | Even n}
+    ∃ (hf : IsKreinFrame erasureInfJ e 1 1) (hδ : ∃ C : ℝ, ∀ n, |δ n| ≤ C),
+      erasureErrorOp erasureInfJ isFundamentalSymmetry_erasureInfJ hf hf δ hδ σ (e 0) = 0 ∧
+      erasureErrorOp erasureInfJ isFundamentalSymmetry_erasureInfJ hf hf δ hδ σ (e 1) = e 1 ∧
+      ∀ x : EllTwoComplexErasure,
+        erasureErrorOp erasureInfJ isFundamentalSymmetry_erasureInfJ hf hf
+          (fun _ ↦ 1) ⟨1, fun _ ↦ by norm_num⟩ σ x = x := by
+  intro e δ σ
+  have hf : IsKreinFrame erasureInfJ e 1 1 := by
+    rw [isFundamentalSymmetry_erasureInfJ.isKreinFrame_iff_isHilbertFrame, isHilbertFrame_iff]
+    refine ⟨zero_lt_one, le_rfl, fun x ↦ ?_⟩
+    have h2 : ((2 : ℝ≥0∞).toReal : ℝ) = 2 := by norm_num
+    have hsum : Summable (fun n : ℕ ↦ ‖⟪e n, x⟫_ℂ‖ ^ 2) := by
+      have hx := (lp.memℓp x).summable (by rw [h2]; positivity)
+      simpa [e, h2, Real.rpow_two, lp.inner_single_left] using hx
+    have htsum : (∑' n : ℕ, ‖⟪e n, x⟫_ℂ‖ ^ 2) = ‖x‖ ^ 2 := by
+      have hn := lp.norm_rpow_eq_tsum (p := 2) (by rw [h2]; positivity) x
+      rw [h2] at hn
+      simpa [e, Real.rpow_two, lp.inner_single_left] using hn.symm
+    exact ⟨hsum, by rw [htsum, one_mul], by rw [htsum, one_mul]⟩
+  have hδ : ∃ C : ℝ, ∀ n, |δ n| ≤ C := ⟨1, fun n ↦ by dsimp [δ]; split_ifs <;> norm_num⟩
+  have hS_inv : ∀ n : ℕ,
+      (hf.kreinFrameEquiv isFundamentalSymmetry_erasureInfJ).symm (e n) = erasureInfJ (e n) :=
+    fun n ↦ by
+      apply (hf.kreinFrameEquiv isFundamentalSymmetry_erasureInfJ).injective
+      rw [ContinuousLinearEquiv.apply_symm_apply, IsKreinFrame.kreinFrameEquiv_apply,
+        isFundamentalSymmetry_erasureInfJ.kreinFrameCLM_apply_eq_tsum]
+      simp_rw [kreinInner_apply, isFundamentalSymmetry_erasureInfJ.inner_map_map]
+      have hsingle : ∀ i : ℕ, i ≠ n → ⟪e i, e n⟫_ℂ • e i = 0 := fun i hi ↦ by
+        have horth : ⟪e i, e n⟫_ℂ = 0 := by
+          dsimp [e]; rw [lp.inner_single_left]; simp [lp.single_apply, hi.symm]
+        rw [horth, zero_smul]
+      rw [tsum_eq_single n hsingle]
+      have hself : ⟪e n, e n⟫_ℂ = 1 := by
+        dsimp [e]; rw [lp.inner_single_left]; simp [lp.single_apply]
+      rw [hself, one_smul]
+  have heval : ∀ (k : ℕ),
+      erasureErrorOp erasureInfJ isFundamentalSymmetry_erasureInfJ hf hf δ hδ σ (e k) =
+        (algebraMap ℝ ℂ (δ k)) • e k := fun k ↦ by
+    rw [erasureErrorOp_eq_tsum_weaveFamily_apply]
+    have hsingle : ∀ n : ℕ, n ≠ k →
+        ((algebraMap ℝ ℂ (δ n)) • kreinRankOneOp erasureInfJ (weaveFamily σ e e n)
+          (weaveFamily σ (fun j ↦ (hf.kreinFrameEquiv isFundamentalSymmetry_erasureInfJ).symm (e j))
+            (fun j ↦ (hf.kreinFrameEquiv isFundamentalSymmetry_erasureInfJ).symm (e j)) n)
+          (e k)) = 0 := fun n hn ↦ by
+      simp only [weaveFamily_self, hS_inv, kreinRankOneOp_apply, kreinInner_apply,
+        isFundamentalSymmetry_erasureInfJ.involutive]
+      have horth : ⟪e n, e k⟫_ℂ = 0 := by
+        dsimp [e]; rw [lp.inner_single_left]; simp [lp.single_apply, hn]
+      rw [horth, zero_smul, smul_zero]
+    rw [tsum_eq_single k hsingle]
+    simp only [weaveFamily_self, hS_inv, kreinRankOneOp_apply, kreinInner_apply,
+      isFundamentalSymmetry_erasureInfJ.involutive]
+    have hself : ⟪e k, e k⟫_ℂ = 1 := by
+      dsimp [e]; rw [lp.inner_single_left]; simp [lp.single_apply]
+    rw [hself, one_smul]
+  refine ⟨hf, hδ, ?_, ?_, ?_⟩
+  · rw [heval 0]; simp [δ]
+  · rw [heval 1]; simp [δ]
+  · intro x
+    exact erasureErrorOp_one_self_apply erasureInfJ isFundamentalSymmetry_erasureInfJ hf σ x
 
 end IndefiniteWitnesses
 

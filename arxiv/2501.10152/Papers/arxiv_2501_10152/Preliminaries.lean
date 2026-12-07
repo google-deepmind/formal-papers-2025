@@ -22,7 +22,7 @@ import TauCeti.Analysis.Matrix.FunctionalCalculus
 Foundational definitions, structural equivalences, functional-calculus evaluations, and
 Loewner-order characterizations for quantum and classical locally differentially private (QLDP and
 LDP) mechanisms, corresponding to Sections II.A and II.B of Nam, Park, Lee, and Bae
-(`arXiv:2501.10152v1`).
+(`arXiv:2501.10152v4`).
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ LDP) mechanisms, corresponding to Sections II.A and II.B of Nam, Park, Lee, and 
 ## Source correspondence
 
 - `draft.tex`, Section `\label{sec:preliminaries}`, Subsections
-  `Notations` and `Quantum local differential privacy` (`arXiv:2501.10152v1`).
+  `Notations` and `Quantum local differential privacy` (`arXiv:2501.10152v4`).
 
 ## Formalization Notes
 

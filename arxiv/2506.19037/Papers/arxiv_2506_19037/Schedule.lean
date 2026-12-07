@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Omer Luxembourg, Haim Permuter, Eliya
    Nachmani, "Plan for Speed: Dilated Scheduling for Masked Diffusion Language Models",
-   arXiv:2506.19037 (v1), https://arxiv.org/abs/2506.19037v1. Original paper copyright (c) 2026
+   arXiv:2506.19037 (v5), https://arxiv.org/abs/2506.19037v5. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -32,7 +32,7 @@ import Mathlib.Tactic.Ring
 # Dilated Unmasking Schedule and Hybrid Spacing Post-Filter
 
 Formalizes the Dilated Unmasking Scheduler (DUS), its clamped generalization, NFE speedup
-formulas, and the hybrid dilated-spacing post-filter from `arXiv:2506.19037v1`.
+formulas, and the hybrid dilated-spacing post-filter from `arXiv:2506.19037v5`.
 
 ## Main declarations
 
@@ -42,20 +42,23 @@ formulas, and the hybrid dilated-spacing post-filter from `arXiv:2506.19037v1`.
 - Partition, coverage & spacing: `dusBatchBy_subset_Icc`, `dusUnmaskedBy_subset_Icc`,
   `dusUnmaskedBy_mono`, `pairwiseDisjoint_dusBatchBy`, `biUnion_dusBatchBy_eq_dusUnmaskedBy`,
   `dusUnmaskedBy_eq_Icc_of_step_eq_one`, `dusBatchBy_pairwise_spacing`,
+  `dusBatchBy_sep_unmasked`, `dusBatchBy_sep_past_of_two_le`,
   `pairwiseDisjoint_dusMergedBatch`, `biUnion_dusMergedBatch_eq_dusUnmaskedBy`.
 - Power-of-`a` & clamped completeness: `dusRoundsReal_pow_eq`, `dusStepSize_pow_eq`,
   `dusUnmasked_pow_eq_filter`, `dusUnmasked_pow_complete`, `card_dusUnmasked_two_pow`,
   `card_dusBatch_two_pow_one`, `card_dusBatch_two_pow`, `no_merge_two_pow`,
+  `dusBatch_pow_sep_unmasked`, `dusBatch_pow_sep_past_of_two_le`,
   `dusBatch_two_pow_sep_unmasked`, `dusBatch_two_pow_sep_past`, `one_le_dusRoundsReal`,
   `dusStepSizeClamped_rounds_eq_one`, `dusUnmaskedClamped_complete`.
 - Worked example (`B = 8, a = 2`), NFE (`nBlocks`, `nfePerBlock`, `totalNFE`, `nfeSpeedup`,
-  `totalNFE_dus`), and hybrid post-filter (`hybridGap`, `hybridPostFilter`, and properties).
+  `nfeSpeedup_dus`, `totalNFE_dus`), and hybrid post-filter (`hybridGap`, `hybridPostFilter`,
+  and properties).
 
 ## Source correspondence
 
-- `sec:dus` (`eq:dus_settings`, `eq:dus_process`), `arXiv:2506.19037v1` lines 416–446.
-- `eq:NFE`, `tab:appendix_symbols`, `arXiv:2506.19037v1` lines 519–525, 663–688.
-- `sec:hybrid`, `eq:hybrid_gap`, `alg:hybrid_filter`, `arXiv:2506.19037v1` lines 594–600,
+- `sec:dus` (`eq:dus_settings`, `eq:dus_process`), `arXiv:2506.19037v5` lines 416–446.
+- `eq:NFE`, `tab:appendix_symbols`, `arXiv:2506.19037v5` lines 519–525, 663–688.
+- `sec:hybrid`, `eq:hybrid_gap`, `alg:hybrid_filter`, `arXiv:2506.19037v5` lines 594–600,
   785–802.
 
 ## Formalization Notes
@@ -265,6 +268,49 @@ theorem dusBatchBy_pairwise_spacing {B : ℕ} {s : ℕ → ℕ} {t : ℕ} (ht : 
   rw [dusBatchBy_succ, Finset.mem_filter, Finset.mem_sdiff, Finset.mem_Icc] at hx hy
   exact mod_dvd_natAbs_le hx.1.1.1 hy.1.1.1 hx.2 hy.2 hxy
 
+/-- For any block size `B`, schedule `s`, and round `1 ≤ t` such that `s t` divides `s r` for all
+earlier rounds `1 ≤ r < t`, every element of `dusBatchBy B s t` is separated from every element of
+`dusUnmaskedBy B s (t - 1)` by at least `s t`. -/
+theorem dusBatchBy_sep_unmasked {B : ℕ} {s : ℕ → ℕ} {t : ℕ} (ht : 1 ≤ t)
+    (hdvd : ∀ r, 1 ≤ r → r < t → s t ∣ s r) {x u : ℕ}
+    (hx : x ∈ dusBatchBy B s t) (hu : u ∈ dusUnmaskedBy B s (t - 1)) :
+    s t ≤ Int.natAbs ((x : ℤ) - u) := by
+  obtain ⟨t', rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : t ≠ 0)
+  simp only [Nat.succ_eq_add_one, Nat.add_sub_cancel] at hdvd hx hu ⊢
+  have hdisj : Disjoint (dusBatchBy B s (t' + 1)) (dusUnmaskedBy B s t') :=
+    disjoint_dusBatchBy_dusUnmaskedBy (Nat.lt_succ_self t')
+  have hne : x ≠ u := fun hxu ↦ (Finset.disjoint_left.mp hdisj) hx (hxu ▸ hu)
+  rw [← biUnion_dusBatchBy_eq_dusUnmaskedBy] at hu
+  obtain ⟨r, hr, hur⟩ := Finset.mem_biUnion.mp hu
+  have hr_icc := Finset.mem_Icc.mp hr
+  obtain ⟨r', rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : r ≠ 0)
+  rw [dusBatchBy_succ, Finset.mem_filter, Finset.mem_sdiff, Finset.mem_Icc] at hx hur
+  have hu_mod : (u - 1) % s (t' + 1) = 0 :=
+    Nat.mod_eq_zero_of_dvd ((hdvd (r' + 1) hr_icc.1 (by omega)).trans
+      (Nat.dvd_of_mod_eq_zero hur.2))
+  exact mod_dvd_natAbs_le hx.1.1.1 hur.1.1.1 hx.2 hu_mod hne
+
+/-- For `1 ≤ B`, any schedule `s`, and round `2 ≤ t`, every element of `dusBatchBy B s t` is
+separated from any past index `p < 1` by at least `s t` (since position `1` is unmasked in round
+`1`). -/
+theorem dusBatchBy_sep_past_of_two_le {B : ℕ} {s : ℕ → ℕ} {t : ℕ} (hB : 1 ≤ B)
+    (ht : 2 ≤ t) {x : ℕ} (hx : x ∈ dusBatchBy B s t) {p : ℤ} (hp : p < 1) :
+    s t ≤ Int.natAbs ((x : ℤ) - p) := by
+  have h1mem : 1 ∈ dusBatchBy B s 1 := by
+    rw [dusBatchBy_succ, dusUnmaskedBy_zero, Finset.sdiff_empty, Finset.mem_filter,
+      Finset.mem_Icc]
+    exact ⟨⟨le_rfl, hB⟩, by simp⟩
+  have h1unm : 1 ∈ dusUnmaskedBy B s (t - 1) :=
+    dusUnmaskedBy_mono (by omega : 1 ≤ t - 1) (dusBatchBy_subset_dusUnmaskedBy B s 1 h1mem)
+  have hdisj : Disjoint (dusBatchBy B s t) (dusUnmaskedBy B s (t - 1)) :=
+    disjoint_dusBatchBy_dusUnmaskedBy (by omega : t - 1 < t)
+  have hxne1 : x ≠ 1 := fun hxeq ↦ (Finset.disjoint_left.mp hdisj) hx (hxeq ▸ h1unm)
+  obtain ⟨t', rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : t ≠ 0)
+  simp only [Nat.succ_eq_add_one] at hx ⊢
+  rw [dusBatchBy_succ, Finset.mem_filter, Finset.mem_sdiff, Finset.mem_Icc] at hx
+  have hle : s (t' + 1) ≤ x - 1 := Nat.le_of_dvd (by omega) (Nat.dvd_of_mod_eq_zero hx.2)
+  omega
+
 /-- Every batch of `dusMergedBatch` is contained in `{1, ..., B}`. -/
 theorem dusMergedBatch_subset_Icc (B : ℕ) (s : ℕ → ℕ) (R t : ℕ) :
     dusMergedBatch B s R t ⊆ Finset.Icc 1 B := by
@@ -452,27 +498,32 @@ theorem dusMergedBatch_two_pow_eq {R : ℕ} (hR : 2 ≤ R) (t : ℕ) :
   simp only [dusBatch_def] at hnm
   simp [hnm]
 
+/-- For `B = a ^ R` (`2 ≤ a`, `1 ≤ t ≤ R`), every element of batch `t` is separated from every
+element of `dusUnmasked (a ^ R) (a : ℝ) (t - 1)` by at least `dusStepSize (a ^ R) (a : ℝ) t`. -/
+theorem dusBatch_pow_sep_unmasked {a R t : ℕ} (ha : 2 ≤ a) (ht : 1 ≤ t) (htR : t ≤ R)
+    {x u : ℕ} (hx : x ∈ dusBatch (a ^ R) (a : ℝ) t)
+    (hu : u ∈ dusUnmasked (a ^ R) (a : ℝ) (t - 1)) :
+    dusStepSize (a ^ R) (a : ℝ) t ≤ Int.natAbs ((x : ℤ) - u) := by
+  rw [dusBatch_def] at hx
+  rw [dusUnmasked_def] at hu
+  refine dusBatchBy_sep_unmasked ht (fun r hr hrt ↦ ?_) hx hu
+  rw [dusStepSize_pow_eq ha htR, dusStepSize_pow_eq ha (by omega)]
+  exact Nat.pow_dvd_pow a (by omega)
+
+/-- For `B = a ^ R` (`2 ≤ a`, `2 ≤ t`), every element of batch `t` is separated from any
+`p < 1` by at least `dusStepSize (a ^ R) (a : ℝ) t`. -/
+theorem dusBatch_pow_sep_past_of_two_le {a R t : ℕ} (ha : 2 ≤ a) (ht : 2 ≤ t)
+    {x : ℕ} (hx : x ∈ dusBatch (a ^ R) (a : ℝ) t) {p : ℤ} (hp : p < 1) :
+    dusStepSize (a ^ R) (a : ℝ) t ≤ Int.natAbs ((x : ℤ) - p) := by
+  rw [dusBatch_def] at hx
+  exact dusBatchBy_sep_past_of_two_le (Nat.one_le_pow R a (by omega)) ht hx hp
+
 /-- For `B = 2 ^ R` (`1 ≤ t ≤ R`), every element of batch `t` is separated from every element of
 `dusUnmasked (2 ^ R) 2 (t - 1)` by at least `dusStepSize (2 ^ R) 2 t`. -/
 theorem dusBatch_two_pow_sep_unmasked {R t : ℕ} (ht : 1 ≤ t) (htR : t ≤ R) {x u : ℕ}
     (hx : x ∈ dusBatch (2 ^ R) 2 t) (hu : u ∈ dusUnmasked (2 ^ R) 2 (t - 1)) :
     dusStepSize (2 ^ R) 2 t ≤ Int.natAbs ((x : ℤ) - u) := by
-  by_cases ht1 : t = 1
-  · subst ht1; rw [dusUnmasked_def, Nat.sub_self, dusUnmaskedBy_zero] at hu; simp at hu
-  · have h2 : ((2 : ℕ) : ℝ) = 2 := by norm_num
-    have hdisj : Disjoint (dusBatch (2 ^ R) 2 t) (dusUnmasked (2 ^ R) 2 (t - 1)) := by
-      rw [dusBatch_def, dusUnmasked_def]; exact disjoint_dusBatchBy_dusUnmaskedBy (by omega)
-    have hne : x ≠ u := fun hxu ↦ (Finset.disjoint_left.mp hdisj) hx (hxu ▸ hu)
-    have hxU : x ∈ dusUnmasked (2 ^ R) 2 t := by
-      rw [dusUnmasked_def]; rw [dusBatch_def] at hx; exact dusBatchBy_subset_dusUnmaskedBy _ _ t hx
-    have huU : u ∈ dusUnmasked (2 ^ R) 2 t := by
-      rw [dusUnmasked_def] at hu ⊢; exact dusUnmaskedBy_mono (by omega) hu
-    rw [← h2, dusUnmasked_pow_eq_filter (a := 2) (by decide) ht htR,
-      Finset.mem_filter, Finset.mem_Icc] at hxU huU
-    have hstep : dusStepSize (2 ^ R) 2 t = 2 ^ (R - t) := by
-      simpa using dusStepSize_pow_eq (a := 2) (R := R) (t := t) (by decide) htR
-    rw [hstep]
-    exact mod_dvd_natAbs_le hxU.1.1 huU.1.1 hxU.2 huU.2 hne
+  simpa using dusBatch_pow_sep_unmasked (a := 2) (by decide) ht htR hx hu
 
 /-- For `B = 2 ^ R` (`1 ≤ t ≤ R`), any `x` in batch `t` (with `x ≠ 1` when `t = 1`) is separated
 from any past index `p < 1` by at least `dusStepSize (2 ^ R) 2 t`. -/
@@ -605,14 +656,31 @@ noncomputable def totalNFE (G B k : ℝ) : ℝ := G / B * (B / k)
 
 theorem totalNFE_def (G B k : ℝ) : totalNFE G B k = G / B * (B / k) := by rfl
 
-/-- NFE speedup ratio `B / k`. -/
-noncomputable def nfeSpeedup (B k : ℝ) : ℝ := B / k
+/-- NFE speedup ratio `B / nfePerBlock B k` compared to token-by-token inference
+(equals average parallelism `k` for `B ≠ 0, k ≠ 0`, and equals `G / totalNFE G B k` for
+`G ≠ 0, B ≠ 0, k ≠ 0`). -/
+noncomputable def nfeSpeedup (B k : ℝ) : ℝ := B / nfePerBlock B k
 
-theorem nfeSpeedup_def (B k : ℝ) : nfeSpeedup B k = B / k := by rfl
+theorem nfeSpeedup_def (B k : ℝ) : nfeSpeedup B k = B / nfePerBlock B k := by rfl
+
+/-- For `B ≠ 0` and `k ≠ 0`, `nfeSpeedup B k` equals the average parallelism `k`. -/
+theorem nfeSpeedup_eq_self {B k : ℝ} (hB : B ≠ 0) (hk : k ≠ 0) : nfeSpeedup B k = k := by
+  rw [nfeSpeedup_def, nfePerBlock_def]
+  field_simp [hB, hk]
+
+/-- For `G ≠ 0`, `B ≠ 0`, and `k ≠ 0`, `nfeSpeedup B k` equals the token-by-token-to-total NFE
+ratio `G / totalNFE G B k`. -/
+theorem nfeSpeedup_eq_tokenByToken_div_totalNFE {G B k : ℝ} (hG : G ≠ 0) (hB : B ≠ 0)
+    (hk : k ≠ 0) : nfeSpeedup B k = G / totalNFE G B k := by
+  rw [nfeSpeedup_def, nfePerBlock_def, totalNFE_def]
+  field_simp [hG, hB, hk]
 
 /-- When `0 < B`, `totalNFE G B k` simplifies to `G / k`. -/
 theorem totalNFE_eq_div {G B k : ℝ} (hB : 0 < B) : totalNFE G B k = G / k := by
-  rw [totalNFE_def]; field_simp [hB.ne']
+  rw [totalNFE_def]
+  by_cases hk : k = 0
+  · simp [hk]
+  · field_simp [hB.ne', hk]
 
 /-- Total NFE factors as `nBlocks G B * nfePerBlock B k`. -/
 theorem totalNFE_eq_nBlocks_mul_nfePerBlock {G B : ℕ} (k : ℝ) :
@@ -653,6 +721,12 @@ theorem tokenByToken_div_totalNFE_dus {G B : ℕ} (hG : 0 < G) (hB : 2 ≤ B) :
   have hGpos : (0 : ℝ) < (G : ℝ) := by exact_mod_cast hG
   have hBpos : (0 : ℝ) < (B : ℝ) := by exact_mod_cast (by omega : 0 < B)
   field_simp [hGpos.ne', hBpos.ne', (logb_two_ne_zero hB)]
+
+/-- Under `k = B / log₂ B` (`2 ≤ B`), `nfeSpeedup` equals `B / log₂ B`. -/
+theorem nfeSpeedup_dus {B : ℕ} (hB : 2 ≤ B) :
+    nfeSpeedup (B : ℝ) ((B : ℝ) / Real.logb 2 (B : ℝ)) =
+      (B : ℝ) / Real.logb 2 (B : ℝ) := by
+  rw [nfeSpeedup_def, nfePerBlock_dus hB]
 
 /-! ### Hybrid Dilated Spacing Post-Filter -/
 

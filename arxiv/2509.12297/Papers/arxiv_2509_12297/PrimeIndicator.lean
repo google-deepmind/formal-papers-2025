@@ -60,7 +60,7 @@ and the repaired global growth estimates.
   exponential type is $\max(2\pi, |\log q|)$ (witnessed in `Errata.lean`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_12297
 
@@ -71,7 +71,7 @@ open scoped Topology
 
 /-- Geometric prime-indicator weights $a(i) = (q - 1) q \cdot q^{-i}$ for $i \ge 2$ and
 `0` for $i < 2$. -/
-noncomputable def primeWeight (q : ℂ) (i : ℕ) : ℂ :=
+@[expose] noncomputable def primeWeight (q : ℂ) (i : ℕ) : ℂ :=
   if i < 2 then 0 else (q - 1) * q * q ^ (-(i : ℂ))
 
 /-- Definitional unfolding of `primeWeight`. -/
@@ -88,7 +88,7 @@ theorem primeWeight_of_two_le (q : ℂ) {i : ℕ} (hi : 2 ≤ i) :
   rw [primeWeight_def, ite_eq_right (by omega)]
 
 /-- Unnormalized Fejér superposition $S_q(z) = \sum_{i \ge 2} q^{-i} \phi_i(z)$. -/
-noncomputable def rawSum (q z : ℂ) : ℂ :=
+@[expose] noncomputable def rawSum (q z : ℂ) : ℂ :=
   ∑' i : ℕ, if i < 2 then 0 else q ^ (-(i : ℂ)) * fejerTerm z i
 
 /-- Definitional unfolding of `rawSum`. -/
@@ -96,13 +96,13 @@ theorem rawSum_def (q z : ℂ) :
     rawSum q z = ∑' i : ℕ, if i < 2 then 0 else q ^ (-(i : ℂ)) * fejerTerm z i := rfl
 
 /-- Normalized Fejér superposition $\mathfrak{S}(z, q) = (q - 1) q \, S_q(z)$. -/
-noncomputable def fejerSum (q z : ℂ) : ℂ := (q - 1) * q * rawSum q z
+@[expose] noncomputable def fejerSum (q z : ℂ) : ℂ := (q - 1) * q * rawSum q z
 
 /-- Definitional unfolding of `fejerSum`. -/
 theorem fejerSum_def (q z : ℂ) : fejerSum q z = (q - 1) * q * rawSum q z := rfl
 
 /-- Analytic prime indicator $\mathfrak{F}(z, q) = \mathfrak{S}(z, q) - (q - 1) q \cdot q^{-z}$. -/
-noncomputable def primeIndicator (q z : ℂ) : ℂ :=
+@[expose] noncomputable def primeIndicator (q z : ℂ) : ℂ :=
   fejerSum q z - (q - 1) * q * q ^ (-z)
 
 /-- Definitional unfolding of `primeIndicator`. -/
@@ -110,7 +110,7 @@ theorem primeIndicator_def (q z : ℂ) :
     primeIndicator q z = fejerSum q z - (q - 1) * q * q ^ (-z) := rfl
 
 /-- Real-axis unnormalized Fejér superposition $S_q(x) = \sum_{i \ge 2} q^{-i} \phi_i(x)$. -/
-noncomputable def rawSumReal (q x : ℝ) : ℝ :=
+@[expose] noncomputable def rawSumReal (q x : ℝ) : ℝ :=
   ∑' i : ℕ, if i < 2 then 0 else q ^ (-(i : ℝ)) * phiReal x i
 
 /-- Definitional unfolding of `rawSumReal`. -/
@@ -118,7 +118,7 @@ theorem rawSumReal_def (q x : ℝ) :
     rawSumReal q x = ∑' i : ℕ, if i < 2 then 0 else q ^ (-(i : ℝ)) * phiReal x i := rfl
 
 /-- Real-axis prime indicator $\mathfrak{F}(x, q) = (q - 1) q (S_q(x) - q^{-x})$. -/
-noncomputable def primeIndicatorReal (q x : ℝ) : ℝ :=
+@[expose] noncomputable def primeIndicatorReal (q x : ℝ) : ℝ :=
   (q - 1) * q * (rawSumReal q x - q ^ (-x))
 
 /-- Definitional unfolding of `primeIndicatorReal`. -/

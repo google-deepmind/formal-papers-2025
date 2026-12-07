@@ -1,5 +1,7 @@
 # On Some Classes of Reversible 2-Head Automata (`arXiv:2507.15317`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Benedek Nagy and Walaa Yasin, *"On some Classes of Reversible 2-head Automata"* (`arXiv:2507.15317`, EPTCS 422). All definitions, lemmas, propositions, theorems, and examples from the compiled paper (`main.tex`) are formalized and proved with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 (`v4.36.0`) formalization of Benedek Nagy and Walaa Yasin, *"On some Clas
 - **Title**: *On some Classes of Reversible 2-head Automata*
 - **Author(s)**: Benedek Nagy, Walaa Yasin
 - **Copyright**: Copyright © 2025 Benedek Nagy, Walaa Yasin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.15317 (`arXiv:2507.15317`); DOI: https://doi.org/10.4204/EPTCS.422.7
+- **Source**: https://arxiv.org/abs/2507.15317 (`arXiv:2507.15317v1`); DOI: https://doi.org/10.4204/EPTCS.422.7
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

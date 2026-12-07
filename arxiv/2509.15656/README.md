@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2509.15656`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record four statement-level discrepancies identified while formalizing C S Preenu, R S Indu, and Sijo George, *"On the structure and skeletals of principal ideal graphs of inverse semigroups"* (`arXiv:2509.15656`, `main.tex`). Each item includes the exact source location, a formalized counterexample to the literal statement, and the amended theorem proved in Lean 4 under standard Lean axioms.
@@ -75,7 +77,7 @@ Two minor typographical slips in proofs/prose do not affect the formal statement
 - **Title**: *On the structure and skeletals of principal ideal graphs of inverse semigroups*
 - **Author(s)**: C S Preenu, R S Indu, Sijo George
 - **Copyright**: Copyright © 2025 C S Preenu, R S Indu, Sijo George (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.15656v2 (`arXiv:2509.15656v2`); arXiv math.GR (2025)
+- **Source**: https://arxiv.org/abs/2509.15656v1 (`arXiv:2509.15656v1`); arXiv math.GR (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

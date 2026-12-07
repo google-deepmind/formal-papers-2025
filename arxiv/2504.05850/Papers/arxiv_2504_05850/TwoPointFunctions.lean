@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oliver Schnetz, "Graphical functions with
-   spin", arXiv:2504.05850 (v1), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
+   spin", arXiv:2504.05850 (v2), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,7 +13,7 @@ public import Papers.arxiv_2504_05850.OnePointExpansions
 /-!
 # Two-Point Spin Feynman Functions and Stabilizer Decomposition
 
-Section 5 of `arXiv:2504.05850v1` (`gft2.tex:558--590, 642--657`): two-point spin Feynman integrals
+Section 5 of `arXiv:2504.05850v2` (`gft2.tex:558--590, 642--657`): two-point spin Feynman integrals
 `twoPointIntegral`, homogeneous scaling (`\label{AGNG}`), external reflection parity, stabilizer
 $O(D-1)$ tensor decomposition into `PairPartition1` (`\label{AGP}`), orthogonal covariance of
 `pairTensor1`, rotation invariance of `twoPointCoeff`, and real `PairPartition1` dual extraction.
@@ -28,7 +28,7 @@ $O(D-1)$ tensor decomposition into `PairPartition1` (`\label{AGP}`), orthogonal 
 
 ## Source correspondence
 
-Corresponds to `gft2.tex` (`arXiv:2504.05850v1`), Section 5
+Corresponds to `gft2.tex` (`arXiv:2504.05850v2`), Section 5
 (`\label{secttwopt}`, `\label{AGNG}`, `\label{AGP}`, `\label{PGpi1}`, lines 558--589, 642--657).
 
 ## Formalization notes

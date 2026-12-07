@@ -37,7 +37,7 @@ division forms (`*_div`):
 ## Source correspondence
 
 * `main.tex`:
-  * Section 2.1 (`ssec2.1`): `\label{Le5}` (`wSum_zero_zero`, `wSum_zero_ne_zero`,
+  * Section 2.1: Lemma 6 (`wSum_zero_zero`, `wSum_zero_ne_zero`,
     `wSum_ne_zero_zero`, `wSum_ne_zero_ne_zero`, and their `*_div` / `*_of_even_sParam` forms).
 
 ## Formalization notes

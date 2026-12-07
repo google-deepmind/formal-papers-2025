@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Laura Grazioli, Yukuan Hu, Eric Cancès,
    "Critical point search and linear response theory for computing electronic excitation
    energies of molecular systems. Part I: General framework, application to Hartree-Fock and
-   DFT", arXiv:2506.16420 (v1), https://arxiv.org/abs/2506.16420, DOI:
+   DFT", arXiv:2506.16420 (v2), https://arxiv.org/abs/2506.16420, DOI:
    https://doi.org/10.1063/5.0302841. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,12 +21,12 @@ import TauCeti.LinearAlgebra.ExteriorAlgebra.Contraction
 Formalizes operator adjointness on `FermionFockSpace Nb` (including `ExteriorAlgebra.map`
 adjoints for spin-swap and `O(N_b)` orbital frames), the spin-swap parity (`\Pi = \pm 1`)
 orthonormal bases `fciPlusBasis` / `fciMinusBasis` for the `S_z = 0, N = 2 N_p` sector, and
-exact alignment with the non-interacting ground, singlet, and triplet states (`arXiv:2506.16420v1`,
+exact alignment with the non-interacting ground, singlet, and triplet states (`arXiv:2506.16420v2`,
 Section 4.1 lines 697–736, Appendix A.1 lines 1016–1035) under standard Lean axioms.
 
 ## Source correspondence
 
-* `LR_Kahler_v2.tex` (`arXiv:2506.16420v1`), Section 4.1
+* `LR_Kahler_v2.tex` (`arXiv:2506.16420v2`), Section 4.1
   (lines 697–736) and Appendix A.1 (lines 1016–1035).
 
 ## Formalization Notes

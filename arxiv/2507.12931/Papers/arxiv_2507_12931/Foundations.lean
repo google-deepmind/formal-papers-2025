@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hongze Tan, Yuchen Li, "Improving DAPO from
-   a Mixed-Policy Perspective", arXiv:2507.12931 (v1), https://arxiv.org/abs/2507.12931v1.
+   a Mixed-Policy Perspective", arXiv:2507.12931 (v3), https://arxiv.org/abs/2507.12931v3.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Measure.Dirac.Basic
 # Theoretical Foundations: Policy Gradient Convergence with Clipped Importance Weights
 
 This module formalizes Section 2 ("Theoretical Foundation") of Hongze Tan and Yuchen Li,
-*Improving DAPO from a Mixed-Policy Perspective*, `arXiv:2507.12931v1` (`main.tex`, lines 67–82),
+*Improving DAPO from a Mixed-Policy Perspective*, `arXiv:2507.12931v3` (`main.tex`, lines 67–82),
 under standard Lean axioms:
 
 1. **Finite-sum Lipschitz-smooth objectives and bounded gradients**: `finiteSumObjective`,
@@ -87,7 +87,7 @@ and `sum_clipped_offPolicy_second_moment_le`; lines 72–75 give `rateConstant` 
 
 ## Formalization Notes
 
-In `arXiv:2507.12931v1`, Section 2, Theorem 1 (`main.tex`, lines 71–80), the displayed bound
+In `arXiv:2507.12931v3`, Section 2, Theorem 1 (`main.tex`, lines 71–80), the displayed bound
 places $\underline{w}$ inside the square root ($\sqrt{2(J(\theta^*) - J(\theta^0)) L \bar{w} /
 (K \underline{w})}\,\sigma$). Telescoping expected ascent with $\alpha = c / \sqrt{K}$ and
 $c = \sqrt{2(J(\theta^*) - J(\theta^0)) / (L \sigma^2 \bar{w})}$ places $\underline{w}^{-1}$

@@ -16,6 +16,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FinCases
 
 /-!
 # Binary Integer Program, Label Propagation, HeiCut Pipeline, `(k, 2)`-Core, and Trimmer
@@ -35,13 +36,16 @@ This module formalizes the remaining mathematical results from Chhabra, Schulz, 
   `absorptionScore`, `absorptionScoreLoopless`, `absorptionScore_eq_cliqueExpansion_sum`,
   `absorptionScoreLoopless_eq_cliqueExpansion_sum`, `absorptionScore_eq_loopless_add_selfLoop`,
   and `sum_cliqueEdgeWeight_eq_weightedDegree`.
-- **Algorithm 1 (`\ouralg` / `HeiCut`, `main.tex:173-200`)**:
+- **Algorithm 1 (`HeiCut`, `main.tex:173-200`)**:
   `HeiCutInvariant`, `HeiCutExactStep`, `heiCutInvariant_init`, `heiCutInvariant_step`,
   `heiCutInvariant_rtc`, and `heiCut_termination_exact` (multi-round exactness invariant and
   termination recovery via `|V| = 1`, `|E| = 0`, or exact BIP).
-- **Section 4 (`(k, 2)`-Core, `main.tex:347`)**: `stripSmallEdges`, `kTwoCoreStep`, `kTwoCore`,
-  `isSubhypergraph_kTwoCore_self`, `kTwoCore_spec`, and
-  `isSubhypergraph_kTwoCore_of_hasMinDegree` (unique maximality).
+- **Section 4 (`(k, 2)`-Core, `main.tex:347`)**: `IsWeakSubhypergraph`, `restrictVerts`,
+  `stripSmallEdges`, `kTwoCoreStep`, `kTwoCore`, `isWeakSubhypergraph_kTwoCoreStep`,
+  `isSubhypergraph_kTwoCoreStep`, `isWeakSubhypergraph_kTwoCore_self`,
+  `isSubhypergraph_kTwoCore_self`, `kTwoCore_spec`,
+  `isWeakSubhypergraph_kTwoCore_of_hasMinDegree`, `isSubhypergraph_kTwoCore_of_hasMinDegree`,
+  and `kTwoCore_pinRemoval_witness`.
 - **Section 2.2 & Appendix A (`Trimmer`, `main.tex:165, 493-532`)**:
   `stMinCut`, `unweightedMinCut`, `IsKTrimmedCertificate`, `isKTrimmedCertificate_minCut_eq`,
   `trimmer_doubling_terminates`, and `card_backwardEdges_union_le` (`|E(H_k)| ≤ k (|V| - 1)`).
@@ -414,13 +418,13 @@ theorem sum_cliqueEdgeWeight_eq_weightedDegree [DecidableEq V] {H : MultiHypergr
 
 end LabelPropagation
 
-/-! ### Algorithm 1 (`\ouralg` / `HeiCut`, `main.tex:173-200`) -/
+/-! ### Algorithm 1 (`HeiCut`, `main.tex:173-200`) -/
 
 section HeiCutPipeline
 
 variable {V E : Type*}
 
-/-- Exactness invariant maintained by Algorithm 1 (`\ouralg`, `useLP = false`, `main.tex:173-200`)
+/-- Exactness invariant maintained by Algorithm 1 (`HeiCut`, `useLP = false`, `main.tex:173-200`)
 across arbitrarily many exact reduction steps and upper-bound updates. -/
 def HeiCutInvariant (H₀ : MultiHypergraph V E) (ω : E → ℝ)
     (H : MultiHypergraph V E) (lamHat : ℝ) : Prop :=
@@ -654,15 +658,141 @@ section KTwoCore
 
 variable {V E : Type*}
 
+/-- Weak (pin-removal) subhypergraph relation: `H'` has vertex set `⊆ H.verts`, edge set
+`⊆ H.edges`, and every surviving hyperedge `e ∈ H'.edges` retains a subset `H'.inc e ⊆ H.inc e`
+of its original pins. -/
+def IsWeakSubhypergraph (H' H : MultiHypergraph V E) : Prop :=
+  H'.verts ⊆ H.verts ∧ H'.edges ⊆ H.edges ∧ ∀ ⦃e⦄, e ∈ H'.edges → H'.inc e ⊆ H.inc e
+
+/-- Characterization of `IsWeakSubhypergraph`. -/
+theorem isWeakSubhypergraph_iff {H' H : MultiHypergraph V E} :
+    IsWeakSubhypergraph H' H ↔
+      H'.verts ⊆ H.verts ∧ H'.edges ⊆ H.edges ∧ ∀ ⦃e⦄, e ∈ H'.edges → H'.inc e ⊆ H.inc e :=
+  Iff.rfl
+
+/-- Weak subhypergraph inclusion is reflexive. -/
+theorem IsWeakSubhypergraph.refl (H : MultiHypergraph V E) : IsWeakSubhypergraph H H :=
+  ⟨Finset.Subset.refl _, Finset.Subset.refl _, fun _ _ ↦ Finset.Subset.refl _⟩
+
+/-- Weak subhypergraph inclusion is transitive. -/
+theorem IsWeakSubhypergraph.trans {H₁ H₂ H₃ : MultiHypergraph V E}
+    (h₁₂ : IsWeakSubhypergraph H₁ H₂) (h₂₃ : IsWeakSubhypergraph H₂ H₃) :
+    IsWeakSubhypergraph H₁ H₃ :=
+  ⟨h₁₂.1.trans h₂₃.1, h₁₂.2.1.trans h₂₃.2.1,
+    fun _ he ↦ (h₁₂.2.2 he).trans (h₂₃.2.2 (h₁₂.2.1 he))⟩
+
+/-- Weak subhypergraph inclusion is antisymmetric. -/
+theorem IsWeakSubhypergraph.antisymm {H₁ H₂ : MultiHypergraph V E}
+    (h₁₂ : IsWeakSubhypergraph H₁ H₂) (h₂₁ : IsWeakSubhypergraph H₂ H₁) : H₁ = H₂ := by
+  apply MultiHypergraph.ext (Finset.Subset.antisymm h₁₂.1 h₂₁.1)
+    (Finset.Subset.antisymm h₁₂.2.1 h₂₁.2.1)
+  funext e
+  by_cases he : e ∈ H₁.edges
+  · exact Finset.Subset.antisymm (h₁₂.2.2 he) (h₂₁.2.2 (h₁₂.2.1 he))
+  · have he₂ : e ∉ H₂.edges := fun h ↦ he (h₂₁.2.1 h)
+    rw [H₁.inc_eq_empty_of_notMem he, H₂.inc_eq_empty_of_notMem he₂]
+
+/-- Every strong subhypergraph (`MultiHypergraph.IsSubhypergraph`) is a weak subhypergraph. -/
+theorem isWeakSubhypergraph_of_isSubhypergraph {H' H : MultiHypergraph V E}
+    (hsub : H'.IsSubhypergraph H) : IsWeakSubhypergraph H' H :=
+  ⟨hsub.1, hsub.2.1, fun _ he ↦ (hsub.2.2 he).subset⟩
+
+/-- Incident-edge sets are monotone with respect to weak subhypergraph inclusion. -/
+theorem IsWeakSubhypergraph.incEdges_subset {H' H : MultiHypergraph V E}
+    (h : IsWeakSubhypergraph H' H) (v : V) : H'.incEdges v ⊆ H.incEdges v := by
+  intro e he
+  rw [MultiHypergraph.mem_incEdges_iff] at he ⊢
+  exact ⟨h.2.1 he.1, h.2.2 he.1 he.2⟩
+
+/-- Vertex degrees are monotone with respect to weak subhypergraph inclusion. -/
+theorem IsWeakSubhypergraph.degree_le {H' H : MultiHypergraph V E}
+    (h : IsWeakSubhypergraph H' H) (v : V) : H'.degree v ≤ H.degree v := by
+  rw [MultiHypergraph.degree_def, MultiHypergraph.degree_def]
+  exact Finset.card_le_card (h.incEdges_subset v)
+
+/-- Pin-removal restriction of `H` to vertex subset `S`: keeps vertices `H.verts ∩ S` and
+shrinks each hyperedge `e ∈ H.edges` to its pins in `S` (`H.inc e ∩ S`). -/
+noncomputable def restrictVerts (H : MultiHypergraph V E) (S : Finset V) :
+    MultiHypergraph V E where
+  verts := @Finset.filter V (· ∈ S) (Classical.decPred _) H.verts
+  edges := H.edges
+  inc e :=
+    @ite _ (e ∈ H.edges) (Classical.dec _)
+      (@Finset.filter V (· ∈ S) (Classical.decPred _) (H.inc e)) ∅
+  inc_subset_verts e he := by
+    classical
+    rw [Subsingleton.elim (Classical.dec (e ∈ H.edges)) inferInstance,
+      ite_eq_left_iff.mpr fun h ↦ False.elim (h he)]
+    intro v hv
+    have hv' := (@Finset.mem_filter V (· ∈ S) (Classical.decPred _) (H.inc e) v).mp hv
+    exact (@Finset.mem_filter V (· ∈ S) (Classical.decPred _) H.verts v).mpr
+      ⟨H.inc_subset_verts he hv'.1, hv'.2⟩
+  inc_eq_empty_of_notMem e he := by
+    classical
+    rw [Subsingleton.elim (Classical.dec (e ∈ H.edges)) inferInstance]
+    exact ite_eq_right_iff.mpr fun h ↦ False.elim (he h)
+
+/-- Membership characterization of `(restrictVerts H S).verts`. -/
+theorem mem_restrictVerts_verts_iff {H : MultiHypergraph V E} {S : Finset V} {v : V} :
+    v ∈ (restrictVerts H S).verts ↔ v ∈ H.verts ∧ v ∈ S :=
+  @Finset.mem_filter V (· ∈ S) (Classical.decPred _) H.verts v
+
+/-- Edge-index set of `restrictVerts H S` equals `H.edges`. -/
+theorem restrictVerts_edges (H : MultiHypergraph V E) (S : Finset V) :
+    (restrictVerts H S).edges = H.edges := by
+  dsimp only [restrictVerts]
+
+/-- Incidence set of an active edge `e ∈ H.edges` in `restrictVerts H S`. -/
+theorem restrictVerts_inc_of_mem {H : MultiHypergraph V E} {S : Finset V} {e : E}
+    (he : e ∈ H.edges) :
+    (restrictVerts H S).inc e = @Finset.filter V (· ∈ S) (Classical.decPred _) (H.inc e) := by
+  classical
+  change @ite _ (e ∈ H.edges) (Classical.dec _) _ ∅ = _
+  rw [Subsingleton.elim (Classical.dec (e ∈ H.edges)) inferInstance,
+    ite_eq_left_iff.mpr fun h ↦ False.elim (h he)]
+
+/-- Membership characterization of `(restrictVerts H S).inc e`. -/
+theorem mem_restrictVerts_inc_iff {H : MultiHypergraph V E} {S : Finset V} {e : E} {v : V} :
+    v ∈ (restrictVerts H S).inc e ↔ e ∈ H.edges ∧ v ∈ H.inc e ∧ v ∈ S := by
+  by_cases he : e ∈ H.edges
+  · rw [restrictVerts_inc_of_mem he]
+    simp only [@Finset.mem_filter V (· ∈ S) (Classical.decPred _), he, true_and]
+  · rw [(restrictVerts H S).inc_eq_empty_of_notMem (by rwa [restrictVerts_edges])]
+    simp [he]
+
+/-- `restrictVerts H S` is a weak subhypergraph of `H`. -/
+theorem isWeakSubhypergraph_restrictVerts (H : MultiHypergraph V E) (S : Finset V) :
+    IsWeakSubhypergraph (restrictVerts H S) H := by
+  refine ⟨?_, Finset.Subset.refl _, fun e he ↦ ?_⟩
+  · intro v hv
+    exact (mem_restrictVerts_verts_iff.mp hv).1
+  · intro v hv
+    exact (mem_restrictVerts_inc_iff.mp hv).2.1
+
+/-- Restricting `H` to `H.verts` recovers `H`. -/
+theorem restrictVerts_verts_self (H : MultiHypergraph V E) : restrictVerts H H.verts = H := by
+  apply MultiHypergraph.ext
+  · ext v
+    rw [mem_restrictVerts_verts_iff]
+    exact ⟨fun h ↦ h.1, fun hv ↦ ⟨hv, hv⟩⟩
+  · rfl
+  · funext e
+    by_cases he : e ∈ H.edges
+    · ext v
+      rw [mem_restrictVerts_inc_iff]
+      exact ⟨fun h ↦ h.2.1, fun hv ↦ ⟨he, hv, H.inc_subset_verts he hv⟩⟩
+    · rw [(restrictVerts H H.verts).inc_eq_empty_of_notMem (by rwa [restrictVerts_edges]),
+        H.inc_eq_empty_of_notMem he]
+
 /-- Remove all hyperedges of size `< 2` from `H` (`main.tex:347`). -/
 noncomputable def stripSmallEdges (H : MultiHypergraph V E) : MultiHypergraph V E :=
   H.deleteEdges (@Finset.filter E (fun e ↦ #(H.inc e) < 2) (Classical.decPred _) H.edges)
 
-/-- One `(k, 2)`-core stripping round: remove hyperedges of size `< 2` and vertices of unweighted
-degree `< k` (`main.tex:347`). -/
+/-- One weak `(k, 2)`-core stripping round (`main.tex:347`): remove hyperedges of size `< 2` and
+remove vertices of unweighted degree `< k` (shrinking surviving hyperedges via pin removal). -/
 noncomputable def kTwoCoreStep (k : ℕ) (H : MultiHypergraph V E) : MultiHypergraph V E :=
   let H₁ := stripSmallEdges H
-  H₁.induce (@Finset.filter V (fun v ↦ k ≤ H₁.degree v) (Classical.decPred _) H₁.verts)
+  restrictVerts H₁ (@Finset.filter V (fun v ↦ k ≤ H₁.degree v) (Classical.decPred _) H₁.verts)
 
 /-- The `(k, 2)`-core of `H`, obtained by iterating `kTwoCoreStep k` until stabilization
 (`main.tex:347`). -/
@@ -674,10 +804,38 @@ theorem isSubhypergraph_stripSmallEdges (H : MultiHypergraph V E) :
     (stripSmallEdges H).IsSubhypergraph H :=
   MultiHypergraph.isSubhypergraph_deleteEdges H _
 
-/-- `kTwoCoreStep k H` is a subhypergraph of `H`. -/
-theorem isSubhypergraph_kTwoCoreStep (k : ℕ) (H : MultiHypergraph V E) :
-    (kTwoCoreStep k H).IsSubhypergraph H :=
-  (MultiHypergraph.isSubhypergraph_induce _ _).trans (isSubhypergraph_stripSmallEdges H)
+/-- `kTwoCoreStep k H` is a weak subhypergraph of `H`. -/
+theorem isWeakSubhypergraph_kTwoCoreStep (k : ℕ) (H : MultiHypergraph V E) :
+    IsWeakSubhypergraph (kTwoCoreStep k H) H :=
+  (isWeakSubhypergraph_restrictVerts _ _).trans
+    (isWeakSubhypergraph_of_isSubhypergraph (isSubhypergraph_stripSmallEdges H))
+
+/-- `kTwoCoreStep k H` is a strong subhypergraph of `H` when every hyperedge of size `≥ 2`
+retains all its pins (all its incident vertices have degree `≥ k` in `stripSmallEdges H`). -/
+theorem isSubhypergraph_kTwoCoreStep (k : ℕ) (H : MultiHypergraph V E)
+    (hpin : ∀ e ∈ H.edges, 2 ≤ #(H.inc e) →
+      ∀ v ∈ H.inc e, k ≤ (stripSmallEdges H).degree v) :
+    (kTwoCoreStep k H).IsSubhypergraph H := by
+  classical
+  have hweak := isWeakSubhypergraph_kTwoCoreStep k H
+  refine ⟨hweak.1, hweak.2.1, fun e he ↦ ?_⟩
+  ext v
+  dsimp only [kTwoCoreStep] at he ⊢
+  rw [mem_restrictVerts_inc_iff]
+  have he1 : e ∈ (stripSmallEdges H).edges := by rwa [restrictVerts_edges] at he
+  have h1 := (isSubhypergraph_stripSmallEdges H).2.2 he1
+  have heH : e ∈ H.edges := (isSubhypergraph_stripSmallEdges H).2.1 he1
+  have hge2 : 2 ≤ #(H.inc e) := by
+    rw [stripSmallEdges, MultiHypergraph.mem_deleteEdges_edges_iff] at he1
+    by_contra hlt
+    exact he1.2 ((@Finset.mem_filter _ _ (Classical.decPred _) _ _).mpr ⟨he1.1, by omega⟩)
+  constructor
+  · rintro ⟨_, hv1, _⟩
+    rwa [h1] at hv1
+  · intro hv
+    refine ⟨he1, by rwa [h1], ?_⟩
+    exact (@Finset.mem_filter _ _ (Classical.decPred _) _ _).mpr
+      ⟨(isSubhypergraph_stripSmallEdges H).1 (H.inc_subset_verts heH hv), hpin e heH hge2 v hv⟩
 
 /-- Fixed-point characterization of `kTwoCoreStep`: `kTwoCoreStep k H = H` iff `H.HasMinDegree k`
 and every hyperedge of `H` has size `≥ 2`. -/
@@ -686,8 +844,8 @@ theorem kTwoCoreStep_eq_self_iff (k : ℕ) (H : MultiHypergraph V E) :
   classical
   constructor
   · intro heq
-    have hstep_sub : (kTwoCoreStep k H).IsSubhypergraph (stripSmallEdges H) :=
-      MultiHypergraph.isSubhypergraph_induce _ _
+    have hstep_sub : IsWeakSubhypergraph (kTwoCoreStep k H) (stripSmallEdges H) :=
+      isWeakSubhypergraph_restrictVerts _ _
     have hge2 : ∀ e ∈ H.edges, 2 ≤ #(H.inc e) := by
       intro e he
       have he1 : e ∈ (stripSmallEdges H).edges := hstep_sub.2.1 (heq.symm ▸ he)
@@ -713,7 +871,7 @@ theorem kTwoCoreStep_eq_self_iff (k : ℕ) (H : MultiHypergraph V E) :
             H.inc_eq_empty_of_notMem he]
     refine ⟨MultiHypergraph.hasMinDegree_iff.mpr fun v hv ↦ ?_, hge2⟩
     have hv' : v ∈ (kTwoCoreStep k H).verts := heq.symm ▸ hv
-    rw [kTwoCoreStep, hstrip_eq, MultiHypergraph.mem_induce_verts_iff] at hv'
+    rw [kTwoCoreStep, hstrip_eq, mem_restrictVerts_verts_iff] at hv'
     exact ((@Finset.mem_filter _ _ (Classical.decPred _) _ _).mp hv'.2).2
   · rintro ⟨hmin, hge2⟩
     have hstrip_eq : stripSmallEdges H = H := by
@@ -739,13 +897,13 @@ theorem kTwoCoreStep_eq_self_iff (k : ℕ) (H : MultiHypergraph V E) :
       ext v
       rw [@Finset.mem_filter _ _ (Classical.decPred _)]
       exact ⟨fun h ↦ h.1, fun hv ↦ ⟨hv, MultiHypergraph.hasMinDegree_iff.mp hmin v hv⟩⟩
-    rw [hfilt_eq, MultiHypergraph.induce_verts_self]
+    rw [hfilt_eq, restrictVerts_verts_self]
 
 /-- Strict size drop when `kTwoCoreStep k H ≠ H`. -/
 private lemma card_verts_add_edges_kTwoCoreStep_lt (k : ℕ) (H : MultiHypergraph V E)
     (hne : kTwoCoreStep k H ≠ H) :
     #(kTwoCoreStep k H).verts + #(kTwoCoreStep k H).edges < #H.verts + #H.edges := by
-  have hsub := isSubhypergraph_kTwoCoreStep k H
+  have hsub := isWeakSubhypergraph_kTwoCoreStep k H
   have hv_le : #(kTwoCoreStep k H).verts ≤ #H.verts := Finset.card_le_card hsub.1
   have he_le : #(kTwoCoreStep k H).edges ≤ #H.edges := Finset.card_le_card hsub.2.1
   by_contra hnot
@@ -755,11 +913,36 @@ private lemma card_verts_add_edges_kTwoCoreStep_lt (k : ℕ) (H : MultiHypergrap
     Finset.eq_of_subset_of_card_le hsub.1 (by omega)
   have hedges_eq : (kTwoCoreStep k H).edges = H.edges :=
     Finset.eq_of_subset_of_card_le hsub.2.1 (by omega)
+  have hstrip_edges_eq : (stripSmallEdges H).edges = H.edges := by
+    apply Finset.Subset.antisymm (isSubhypergraph_stripSmallEdges H).2.1
+    intro e he
+    have he' : e ∈ (kTwoCoreStep k H).edges := hedges_eq.symm ▸ he
+    exact (isWeakSubhypergraph_restrictVerts _ _).2.1 he'
+  have hstrip_eq : stripSmallEdges H = H := by
+    apply MultiHypergraph.ext (MultiHypergraph.deleteEdges_verts H _) hstrip_edges_eq
+    funext e
+    by_cases he : e ∈ H.edges
+    · exact (isSubhypergraph_stripSmallEdges H).2.2 (hstrip_edges_eq.symm ▸ he)
+    · change (stripSmallEdges H).inc e = H.inc e
+      rw [(stripSmallEdges H).inc_eq_empty_of_notMem (hstrip_edges_eq.symm ▸ he),
+        H.inc_eq_empty_of_notMem he]
   apply hne
   apply MultiHypergraph.ext hverts_eq hedges_eq
   funext e
   by_cases he : e ∈ H.edges
-  · exact hsub.2.2 (hedges_eq.symm ▸ he)
+  · ext v
+    dsimp only [kTwoCoreStep]
+    have he1 : e ∈ (stripSmallEdges H).edges := hstrip_edges_eq.symm ▸ he
+    rw [mem_restrictVerts_inc_iff]
+    constructor
+    · rintro ⟨_, hv, _⟩
+      rwa [hstrip_eq] at hv
+    · intro hv
+      refine ⟨he1, by rwa [hstrip_eq], ?_⟩
+      have hv_verts : v ∈ (kTwoCoreStep k H).verts := hverts_eq.symm ▸ H.inc_subset_verts he hv
+      dsimp only [kTwoCoreStep] at hv_verts
+      rw [mem_restrictVerts_verts_iff] at hv_verts
+      exact hv_verts.2
   · rw [(kTwoCoreStep k H).inc_eq_empty_of_notMem (hedges_eq.symm ▸ he),
       H.inc_eq_empty_of_notMem he]
 
@@ -783,16 +966,61 @@ private lemma kTwoCoreStep_iterate_fix (k : ℕ) :
       rw [Function.iterate_succ_apply]
       exact ih (kTwoCoreStep k H) (by omega)
 
-/-- `kTwoCore H k` is a subhypergraph of `H`. -/
-theorem isSubhypergraph_kTwoCore_self (H : MultiHypergraph V E) (k : ℕ) :
-    (kTwoCore H k).IsSubhypergraph H := by
-  have haux : ∀ n, ((kTwoCoreStep k)^[n] H).IsSubhypergraph H := by
+/-- `kTwoCore H k` is a weak subhypergraph of `H`. -/
+theorem isWeakSubhypergraph_kTwoCore_self (H : MultiHypergraph V E) (k : ℕ) :
+    IsWeakSubhypergraph (kTwoCore H k) H := by
+  have haux : ∀ n, IsWeakSubhypergraph ((kTwoCoreStep k)^[n] H) H := by
     intro n; induction n with
-    | zero => exact MultiHypergraph.IsSubhypergraph.refl H
+    | zero => exact IsWeakSubhypergraph.refl H
     | succ m ih =>
       rw [Function.iterate_succ_apply']
-      exact (isSubhypergraph_kTwoCoreStep k _).trans ih
+      exact (isWeakSubhypergraph_kTwoCoreStep k _).trans ih
   exact haux _
+
+/-- Every surviving hyperedge `e ∈ (kTwoCore H k).edges` has incidence set equal to the
+restriction of `H.inc e` to `(kTwoCore H k).verts`. -/
+theorem kTwoCore_inc_eq_filter (H : MultiHypergraph V E) (k : ℕ) {e : E}
+    (he : e ∈ (kTwoCore H k).edges) :
+    (kTwoCore H k).inc e =
+      @Finset.filter V (· ∈ (kTwoCore H k).verts) (Classical.decPred _) (H.inc e) := by
+  have haux : ∀ n, ∀ f ∈ ((kTwoCoreStep k)^[n] H).edges,
+      ((kTwoCoreStep k)^[n] H).inc f =
+        @Finset.filter V (· ∈ ((kTwoCoreStep k)^[n] H).verts) (Classical.decPred _) (H.inc f) := by
+    intro n
+    induction n with
+    | zero =>
+      intro f hf
+      ext v
+      rw [@Finset.mem_filter _ _ (Classical.decPred _)]
+      exact ⟨fun hv ↦ ⟨hv, H.inc_subset_verts hf hv⟩, fun h ↦ h.1⟩
+    | succ m ih =>
+      intro f hf
+      rw [Function.iterate_succ_apply'] at hf ⊢
+      let G := (kTwoCoreStep k)^[m] H
+      have hstep_sub : IsWeakSubhypergraph (kTwoCoreStep k G) G :=
+        isWeakSubhypergraph_kTwoCoreStep k G
+      have hfG : f ∈ G.edges := hstep_sub.2.1 hf
+      have hf1 : f ∈ (stripSmallEdges G).edges :=
+        (isWeakSubhypergraph_restrictVerts _ _).2.1 hf
+      ext v
+      rw [@Finset.mem_filter _ _ (Classical.decPred _)]
+      change v ∈ (kTwoCoreStep k G).inc f ↔ v ∈ H.inc f ∧ v ∈ (kTwoCoreStep k G).verts
+      dsimp only [kTwoCoreStep]
+      rw [mem_restrictVerts_inc_iff]
+      constructor
+      · rintro ⟨_, hv1, hvS⟩
+        rw [(isSubhypergraph_stripSmallEdges G).2.2 hf1, ih f hfG,
+          @Finset.mem_filter _ _ (Classical.decPred _)] at hv1
+        refine ⟨hv1.1, ?_⟩
+        rw [mem_restrictVerts_verts_iff, stripSmallEdges, MultiHypergraph.deleteEdges_verts]
+        exact ⟨hv1.2, hvS⟩
+      · rintro ⟨hvH, hv_verts⟩
+        rw [mem_restrictVerts_verts_iff] at hv_verts
+        refine ⟨hf1, ?_, hv_verts.2⟩
+        rw [(isSubhypergraph_stripSmallEdges G).2.2 hf1, ih f hfG,
+          @Finset.mem_filter _ _ (Classical.decPred _)]
+        exact ⟨hvH, (isSubhypergraph_stripSmallEdges G).1 hv_verts.1⟩
+  exact haux _ e he
 
 /-- Every vertex of `kTwoCore H k` has unweighted degree `≥ k`, and every hyperedge has size `≥ 2`
 (`main.tex:347`). -/
@@ -801,66 +1029,163 @@ theorem kTwoCore_spec (H : MultiHypergraph V E) (k : ℕ) :
   (kTwoCoreStep_eq_self_iff k (kTwoCore H k)).mp
     (kTwoCoreStep_iterate_fix k (#H.verts + #H.edges + 1) H (by omega))
 
-/-- Maximality of the `(k, 2)`-core: every subhypergraph `H'` of `H` with `HasMinDegree k` and
-all edges of size `≥ 2` is a subhypergraph of `kTwoCore H k`. -/
-theorem isSubhypergraph_kTwoCore_of_hasMinDegree {H' H : MultiHypergraph V E} {k : ℕ}
-    (hsub : H'.IsSubhypergraph H) (hmin : H'.HasMinDegree k)
+/-- For hypergraphs whose hyperedges have size at most `2` (in particular, ordinary graphs),
+`kTwoCore H k` is a strong subhypergraph of `H`. -/
+theorem isSubhypergraph_kTwoCore_self (H : MultiHypergraph V E) (k : ℕ)
+    (hgraph : ∀ e ∈ H.edges, #(H.inc e) ≤ 2) :
+    (kTwoCore H k).IsSubhypergraph H := by
+  have hweak := isWeakSubhypergraph_kTwoCore_self H k
+  have hspec := kTwoCore_spec H k
+  refine ⟨hweak.1, hweak.2.1, fun e he ↦ ?_⟩
+  exact Finset.eq_of_subset_of_card_le (hweak.2.2 he)
+    (le_trans (hgraph e (hweak.2.1 he)) (hspec.2 e he))
+
+/-- Weak-subhypergraph maximality of the `(k, 2)`-core: every weak subhypergraph `H'` of `H`
+with `HasMinDegree k` and all edges of size `≥ 2` is a weak subhypergraph of `kTwoCore H k`. -/
+theorem isWeakSubhypergraph_kTwoCore_of_hasMinDegree {H' H : MultiHypergraph V E} {k : ℕ}
+    (hsub : IsWeakSubhypergraph H' H) (hmin : H'.HasMinDegree k)
     (hge2 : ∀ e ∈ H'.edges, 2 ≤ #(H'.inc e)) :
-    H'.IsSubhypergraph (kTwoCore H k) := by
+    IsWeakSubhypergraph H' (kTwoCore H k) := by
   classical
-  have hstep_mono : ∀ {G : MultiHypergraph V E}, H'.IsSubhypergraph G →
-      H'.IsSubhypergraph (kTwoCoreStep k G) := by
+  have hstep_mono : ∀ {G : MultiHypergraph V E}, IsWeakSubhypergraph H' G →
+      IsWeakSubhypergraph H' (kTwoCoreStep k G) := by
     intro G hG
-    have hG1 : H'.IsSubhypergraph (stripSmallEdges G) := by
+    have hG1 : IsWeakSubhypergraph H' (stripSmallEdges G) := by
       refine ⟨hG.1, fun e he ↦ ?_, fun e he ↦ ?_⟩
       · rw [stripSmallEdges, MultiHypergraph.mem_deleteEdges_edges_iff]
         refine ⟨hG.2.1 he, fun hfilt ↦ ?_⟩
         have hlt := ((@Finset.mem_filter _ _ (Classical.decPred _) _ _).mp hfilt).2
-        rw [← hG.2.2 he] at hlt
+        have hle_card : #(H'.inc e) ≤ #(G.inc e) := Finset.card_le_card (hG.2.2 he)
         have := hge2 e he
         omega
       · have he1 : e ∈ (stripSmallEdges G).edges := by
           rw [stripSmallEdges, MultiHypergraph.mem_deleteEdges_edges_iff]
           refine ⟨hG.2.1 he, fun hfilt ↦ ?_⟩
           have hlt := ((@Finset.mem_filter _ _ (Classical.decPred _) _ _).mp hfilt).2
-          rw [← hG.2.2 he] at hlt; have := hge2 e he; omega
+          have hle_card : #(H'.inc e) ≤ #(G.inc e) := Finset.card_le_card (hG.2.2 he)
+          have := hge2 e he; omega
         rw [stripSmallEdges, MultiHypergraph.deleteEdges_inc_of_mem_edges he1]
         exact hG.2.2 he
     refine ⟨?_, ?_, ?_⟩
     · intro v hv
-      rw [kTwoCoreStep, MultiHypergraph.mem_induce_verts_iff]
+      rw [kTwoCoreStep, mem_restrictVerts_verts_iff]
       refine ⟨hG1.1 hv, (@Finset.mem_filter _ _ (Classical.decPred _) _ _).mpr ⟨hG1.1 hv, ?_⟩⟩
-      have hdeg_le : H'.degree v ≤ (stripSmallEdges G).degree v :=
-        MultiHypergraph.IsSubhypergraph.degree_le hG1 v
+      have hdeg_le : H'.degree v ≤ (stripSmallEdges G).degree v := hG1.degree_le v
       exact le_trans (MultiHypergraph.hasMinDegree_iff.mp hmin v hv) hdeg_le
     · intro e he
-      rw [kTwoCoreStep, MultiHypergraph.mem_induce_edges_iff]
-      refine ⟨hG1.2.1 he, fun v hv ↦ ?_⟩
-      rw [← hG1.2.2 he] at hv
+      rw [kTwoCoreStep, restrictVerts_edges]
+      exact hG1.2.1 he
+    · intro e he v hv
+      rw [kTwoCoreStep, mem_restrictVerts_inc_iff]
       have hv' : v ∈ H'.verts := H'.inc_subset_verts he hv
+      refine ⟨hG1.2.1 he, hG1.2.2 he hv, ?_⟩
       exact (@Finset.mem_filter _ _ (Classical.decPred _) _ _).mpr
-        ⟨hG1.1 hv', le_trans (MultiHypergraph.hasMinDegree_iff.mp hmin v hv')
-          (MultiHypergraph.IsSubhypergraph.degree_le hG1 v)⟩
-    · intro e he
-      have he2 : e ∈ (kTwoCoreStep k G).edges := by
-        rw [kTwoCoreStep, MultiHypergraph.mem_induce_edges_iff]
-        refine ⟨hG1.2.1 he, fun v hv ↦ ?_⟩
-        rw [← hG1.2.2 he] at hv
-        have hv' : v ∈ H'.verts := H'.inc_subset_verts he hv
-        exact (@Finset.mem_filter _ _ (Classical.decPred _) _ _).mpr
-          ⟨hG1.1 hv', le_trans (MultiHypergraph.hasMinDegree_iff.mp hmin v hv')
-            (MultiHypergraph.IsSubhypergraph.degree_le hG1 v)⟩
-      rw [kTwoCoreStep, MultiHypergraph.induce_inc_of_mem he2]
-      exact hG1.2.2 he
-  have hiter : ∀ n, H'.IsSubhypergraph ((kTwoCoreStep k)^[n] H) := by
+        ⟨hG1.1 hv', le_trans (MultiHypergraph.hasMinDegree_iff.mp hmin v hv') (hG1.degree_le v)⟩
+  have hiter : ∀ n, IsWeakSubhypergraph H' ((kTwoCoreStep k)^[n] H) := by
     intro n; induction n with
     | zero => exact hsub
     | succ m ih => rw [Function.iterate_succ_apply']; exact hstep_mono ih
   exact hiter _
 
+/-- Maximality of the `(k, 2)`-core over strong subhypergraphs: every strong subhypergraph `H'`
+of `H` with `HasMinDegree k` and all edges of size `≥ 2` is a strong subhypergraph of
+`kTwoCore H k`. -/
+theorem isSubhypergraph_kTwoCore_of_hasMinDegree {H' H : MultiHypergraph V E} {k : ℕ}
+    (hsub : H'.IsSubhypergraph H) (hmin : H'.HasMinDegree k)
+    (hge2 : ∀ e ∈ H'.edges, 2 ≤ #(H'.inc e)) :
+    H'.IsSubhypergraph (kTwoCore H k) := by
+  have hweak := isWeakSubhypergraph_kTwoCore_of_hasMinDegree
+    (isWeakSubhypergraph_of_isSubhypergraph hsub) hmin hge2
+  refine ⟨hweak.1, hweak.2.1, fun e he ↦ ?_⟩
+  rw [kTwoCore_inc_eq_filter H k (hweak.2.1 he)]
+  ext v
+  rw [@Finset.mem_filter _ _ (Classical.decPred _), hsub.2.2 he]
+  exact ⟨fun hv ↦ ⟨hv, hweak.1 (H'.inc_subset_verts he ((hsub.2.2 he).symm ▸ hv))⟩, fun h ↦ h.1⟩
+
+/-- Concrete pin-removal witness separating the weak `(k, 2)`-core from strong induced deletion:
+on `V = {0, 1, 2, 3}` with `e₀ = {0, 1, 2}`, `e₁ = {0, 1, 3}`, `e₂ = {0, 1}` and `k = 2`,
+peeling degree-1 pins `2` and `3` shrinks `e₀` and `e₁` to `{0, 1}` rather than deleting them,
+so `kTwoCore H 2` retains all three parallel edges on `{0, 1}` (whereas strong induced deletion
+collapses the entire hypergraph to `∅`). -/
+theorem kTwoCore_pinRemoval_witness :
+    ∃ H : MultiHypergraph (Fin 4) (Fin 3),
+      (kTwoCore H 2).verts = ({0, 1} : Finset (Fin 4)) ∧
+      (kTwoCore H 2).edges = Finset.univ ∧
+      (∀ e : Fin 3, (kTwoCore H 2).inc e = ({0, 1} : Finset (Fin 4))) ∧
+      ¬ (kTwoCore H 2).IsSubhypergraph H := by
+  let H : MultiHypergraph (Fin 4) (Fin 3) :=
+    { verts := Finset.univ
+      edges := Finset.univ
+      inc := fun e ↦ match e with | 0 => {0, 1, 2} | 1 => {0, 1, 3} | 2 => {0, 1}
+      inc_subset_verts := fun _ _ _ _ ↦ Finset.mem_univ _
+      inc_eq_empty_of_notMem := fun _ h ↦ False.elim (h (Finset.mem_univ _)) }
+  let Hcore : MultiHypergraph (Fin 4) (Fin 3) :=
+    { verts := {0, 1}
+      edges := Finset.univ
+      inc := fun _ ↦ {0, 1}
+      inc_subset_verts := fun _ _ _ hv ↦ hv
+      inc_eq_empty_of_notMem := fun _ h ↦ False.elim (h (Finset.mem_univ _)) }
+  have hsub_core : IsWeakSubhypergraph Hcore H := by
+    refine ⟨Finset.subset_univ _, Finset.Subset.refl _, fun e _ v hv ↦ ?_⟩
+    fin_cases e <;> simp [Hcore, H] at hv ⊢ <;> tauto
+  have hmin_core : Hcore.HasMinDegree 2 := by
+    intro v hv
+    have hinc : Hcore.incEdges v = Finset.univ := by
+      ext e
+      rw [MultiHypergraph.mem_incEdges_iff]
+      exact ⟨fun _ ↦ Finset.mem_univ _, fun _ ↦ ⟨Finset.mem_univ _, hv⟩⟩
+    rw [MultiHypergraph.degree_def, hinc, Finset.card_univ, Fintype.card_fin]
+    omega
+  have hge2_core : ∀ e ∈ Hcore.edges, 2 ≤ #(Hcore.inc e) := by
+    intro e _
+    change 2 ≤ #({(0 : Fin 4), 1} : Finset (Fin 4))
+    decide
+  have hcore_le := isWeakSubhypergraph_kTwoCore_of_hasMinDegree hsub_core hmin_core hge2_core
+  have hspec := kTwoCore_spec H 2
+  have hself := isWeakSubhypergraph_kTwoCore_self H 2
+  have hdeg2 : H.degree 2 = 1 := by
+    have hinc2 : H.incEdges 2 = {0} := by
+      ext e
+      rw [MultiHypergraph.mem_incEdges_iff, Finset.mem_singleton]
+      fin_cases e <;> decide
+    rw [MultiHypergraph.degree_def, hinc2, Finset.card_singleton]
+  have hdeg3 : H.degree 3 = 1 := by
+    have hinc3 : H.incEdges 3 = {1} := by
+      ext e
+      rw [MultiHypergraph.mem_incEdges_iff, Finset.mem_singleton]
+      fin_cases e <;> decide
+    rw [MultiHypergraph.degree_def, hinc3, Finset.card_singleton]
+  have hverts : (kTwoCore H 2).verts = ({0, 1} : Finset (Fin 4)) := by
+    apply Finset.Subset.antisymm _ hcore_le.1
+    intro v hv
+    fin_cases v
+    · simp [Hcore]
+    · simp [Hcore]
+    · exfalso
+      have hk := hspec.1 2 hv
+      have hle := hself.degree_le 2
+      omega
+    · exfalso
+      have hk := hspec.1 3 hv
+      have hle := hself.degree_le 3
+      omega
+  have hedges : (kTwoCore H 2).edges = Finset.univ :=
+    Finset.eq_univ_of_forall fun e ↦ hcore_le.2.1 (Finset.mem_univ e)
+  have hinc : ∀ e : Fin 3, (kTwoCore H 2).inc e = ({0, 1} : Finset (Fin 4)) := by
+    intro e
+    apply Finset.Subset.antisymm
+    · rw [← hverts]
+      exact (kTwoCore H 2).inc_subset_verts (hedges ▸ Finset.mem_univ e)
+    · exact hcore_le.2.2 (Finset.mem_univ e)
+  refine ⟨H, hverts, hedges, hinc, fun hsub ↦ ?_⟩
+  have h0 : (kTwoCore H 2).inc 0 = H.inc 0 := hsub.2.2 (hedges ▸ Finset.mem_univ 0)
+  rw [hinc 0] at h0
+  have hmem : (2 : Fin 4) ∈ ({0, 1} : Finset (Fin 4)) := h0 ▸ (by decide : (2 : Fin 4) ∈ H.inc 0)
+  exact absurd hmem (by decide)
+
 end KTwoCore
 
-/-! ### Section 2.2 & Appendix A: `Trimmer` (`\label{alg:trimmer}`, `main.tex:165, 493-532`) -/
+/-! ### Section 2.2 & Appendix A: `Trimmer` (Algorithm 2, `main.tex:165, 493-532`) -/
 
 section Trimmer
 

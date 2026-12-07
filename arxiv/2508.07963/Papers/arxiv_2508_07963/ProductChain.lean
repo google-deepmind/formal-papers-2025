@@ -113,7 +113,7 @@ theorem product_trans {Q AP : Type*} [Fintype Q] [DecidableEq Q]
       if p'.1 = A.tr p.1 (LTLFormula.labelOf interp p.2) then M.trans p.2 p'.2 else 0 := by
   classical
   simp only [product]
-  split_ifs <;> rfl
+  split_ifs <;> first | exact (rfl : M.trans p.2 p'.2 = M.trans p.2 p'.2) | rfl
 
 /-- Transition probability of `M.product A interp` along a DRA-consistent step. -/
 theorem product_trans_eq {Q AP : Type*} [Fintype Q]
@@ -137,7 +137,7 @@ theorem product_init {Q AP : Type*} [Fintype Q] [DecidableEq Q]
     (M.product A interp).init p = if p.1 = A.start then M.init p.2 else 0 := by
   classical
   simp only [product]
-  split_ifs <;> rfl
+  split_ifs <;> first | exact (rfl : M.init p.2 = M.init p.2) | rfl
 
 /-- Initial probability of `M.product A interp` at `A.start`. -/
 theorem product_init_eq {Q AP : Type*} [Fintype Q]
@@ -158,9 +158,7 @@ theorem product_init_ne {Q AP : Type*} [Fintype Q]
 /-- States of `M.product A interp`. -/
 theorem product_states {Q AP : Type*} [Fintype Q]
     (A : DRA Q (Set AP)) (interp : AP → Set S) (M : FinMarkovChain S) :
-    (M.product A interp).states = Finset.univ ×ˢ M.states := by
-  classical
-  rfl
+    (M.product A interp).states = Finset.univ ×ˢ M.states := by rfl
 
 /-- `M.product A interp` preserves `HasMinProb pmin`. -/
 theorem product_hasMinProb_iff {Q AP : Type*} [Fintype Q]
@@ -211,8 +209,9 @@ def DRA.IsProductCompatible (A : DRA Q (Set AP)) (interp : AP → Set S)
 theorem DRA.isProductCompatible_iff (A : DRA Q (Set AP)) (interp : AP → Set S)
     (M : FinMarkovChain (Q × S)) :
     A.IsProductCompatible interp M ↔
-      ∀ r r', 0 < M.trans r r' → r'.1 = A.tr r.1 (LTLFormula.labelOf interp r.2) :=
-  Iff.rfl
+      ∀ r r', 0 < M.trans r r' → r'.1 = A.tr r.1 (LTLFormula.labelOf interp r.2) := by
+  change (∀ r r', 0 < M.trans r r' → r'.1 = A.tr r.1 (LTLFormula.labelOf interp r.2)) ↔ _
+  exact Iff.rfl
 
 /-- Every product chain `M.product A interp` is product-compatible with `(A, interp)`. -/
 theorem DRA.isProductCompatible_product [Fintype Q]

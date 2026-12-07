@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2507.03151"
     source_category: "arxiv"
     arxiv: "2507.03151"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2026-09-11"
     updated_date: "2026-09-14"
     venue: "arXiv cs.CC (2026)"

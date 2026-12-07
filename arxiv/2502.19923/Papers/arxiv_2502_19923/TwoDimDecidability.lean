@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Varonka, Kazuki Watanabe, "On
-   Piecewise Affine Reachability with Bellman Operators", arXiv:2502.19923 (v1),
-   https://arxiv.org/abs/2502.19923v1. Original paper copyright (c) 2026 the author(s), licensed
+   Piecewise Affine Reachability with Bellman Operators", arXiv:2502.19923 (v3),
+   https://arxiv.org/abs/2502.19923v3. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Decidability of Maximum and Minimum Bellman Operator Reachability in Dimension Two
 
 Formalization of `Theorem \ref{2d-efs}` (`2d-case.tex:170-172`) and `Theorem \ref{2d-bor-min}`
-(`2d-case.tex:356-358`) of Varonka and Watanabe (`arXiv:2502.19923v1`), establishing full
+(`2d-case.tex:356-358`) of Varonka and Watanabe (`arXiv:2502.19923v3`), establishing full
 decidability of the Bellman Operator Reachability (BOR) problem and its universal (mortality)
 variant in dimension $d = 2$ (`Fintype.card M.NonSink = 2`) for arbitrary rational vectors
 `sRat, tRat ∈ [0, 1]^{S_d}` and both Bellman objectives (`BellmanKind.max` and `BellmanKind.min`):

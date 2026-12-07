@@ -1,5 +1,7 @@
 # RIS-assisted Physical Layer Security (`arXiv:2501.18236v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, system model, channel-resolvability and
 joint-typicality proofs, secrecy-rate achievability theorem, and minorize-maximization (MM) /
 Karush–Kuhn–Tucker (KKT) power-allocation analysis from *RIS-assisted Physical Layer Security*
@@ -176,9 +178,9 @@ statement proved under standard Lean axioms.
 
 ## Scope
 
-All declarations in `Papers/arxiv_2501_18236.lean` and `Papers/arxiv_2501_18236/*.lean` are proved
-under **standard Lean axioms** (`propext`, `Classical.choice`, and `Quot.sound`), with no external
-megatheorems and no unproved conjecture or preprint hypotheses.
+All declarations in `Papers/arxiv_2501_18236/*.lean` are proved under **standard Lean axioms**
+(`propext`, `Classical.choice`, and `Quot.sound`), with no external megatheorems and no unproved
+conjecture or preprint hypotheses.
 
 Every mathematical definition, example, system-model equation, lemma, theorem, and optimization
 derivation in the compiled TeX source (`sections/2-Semantic_Security.tex`,
@@ -195,8 +197,6 @@ documented with self-contained Lean counterexamples and amended formulations in 
 
 ## Module Map
 
-- `Papers/arxiv_2501_18236.lean` — Top-level umbrella re-exporting all seven modules in
-  `namespace Papers.arxiv_2501_18236`.
 - `Papers/arxiv_2501_18236/SemanticSecurity.lean` — Section 2 and Subsection 4.1: discrete-time
   memoryless wiretap channels (`WiretapChannel`, `memorylessKernel`), randomized wiretap codes
   (`WiretapCode`, `infoRate`, `randomnessRate`), message-space partitions (`firstBitPartition`,

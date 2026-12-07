@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2501.14821"
     source_category: "arxiv"
     arxiv: "2501.14821"
+    arxiv_version: "v2"
     submitted_date: "2025-01-21"
 
 classification:

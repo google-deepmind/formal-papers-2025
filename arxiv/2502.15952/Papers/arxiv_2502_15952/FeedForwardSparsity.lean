@@ -18,7 +18,7 @@ public import Papers.arxiv_2502_15952.TwoHomogeneous
 # Balanced KKT Conditions and Post-Escape Sparsity Preservation (`bal_r1_kkt`, `main_thm_sp`)
 
 Formalization of Lemma `\label{bal_r1_kkt}` (adapted from Lyu et al., Lemma 5 of `early_dc`) and
-Theorem `\label{main_thm_sp}` from Section 4 and Appendix D of Kumar & Haupt, `arXiv:2502.15952v1`.
+Theorem `\label{main_thm_sp}` from Section 4 and Appendix D of Kumar & Haupt, `arXiv:2502.15952v3`.
 
 ## Main declarations
 

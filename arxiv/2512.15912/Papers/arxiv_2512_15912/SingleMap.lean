@@ -24,7 +24,7 @@ import Mathlib.Topology.Baire.Lemmas
 # Borel 1 Type Mappings: General Topological and Metric Hierarchies
 
 This module formalizes Theorems 2.2 and 2.3 and Corollary 2.4 of Balcerzak, Holá, Karlova, and
-Szuca, *"Borel 1 type mappings and the respective equi-families"* (`arXiv:2512.15912v1`):
+Szuca, *"Borel 1 type mappings and the respective equi-families"* (`arXiv:2512.15912v3`):
 
 1. **General topological domain hierarchy (`thm:topX`)**: all implications between `(WS)`, `(Frag)`,
    `(Cliq)`, `(LP)`, `(GLP)`, `(PCP)`, `(PWD)`, and `(Borel 1)` for maps from a topological space
@@ -49,7 +49,7 @@ Szuca, *"Borel 1 type mappings and the respective equi-families"* (`arXiv:2512.1
 
 ## Source correspondence
 
-- `Equi_properties.tex` (`arXiv:2512.15912v1`, Section 2.1):
+- `Equi_properties.tex` (`arXiv:2512.15912v3`, Section 2.1):
   - Remark in Definition 2.1: `isFragmentable_iff_cliquish_domRestrict`.
   - Theorem: `theorem_2_2` and individual implication lemmas.
   - Theorem: `theorem_2_3` and individual metric implication lemmas.

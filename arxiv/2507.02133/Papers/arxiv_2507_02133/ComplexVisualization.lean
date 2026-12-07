@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rui-Xi Wang, "$p$-adic alternated Julia
-   sets", arXiv:2507.02133, https://arxiv.org/abs/2507.02133v1. Original paper copyright (c) 2025
+   sets", arXiv:2507.02133, https://arxiv.org/abs/2507.02133v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -56,7 +56,7 @@ standard Lean axioms:
 ## Source correspondence
 
 Corresponds to Subsection 3.3 (lines 427–478) of Rui-Xi Wang, *$p$-adic alternated Julia sets*,
-`arXiv:2507.02133v1` (`Review.tex`):
+`arXiv:2507.02133v2` (`Review.tex`):
 
 - Algorithm 1 (`\label{alg:pseudocode}`, lines 430–457): `alternatedGridPoint`, `alternatedAlgStep`,
   `alternatedAlgLoop`, `alternatedEscapeIter`, `alternatedEscapeImage`,
@@ -78,7 +78,7 @@ Corresponds to Subsection 3.3 (lines 427–478) of Rui-Xi Wang, *$p$-adic altern
 
 ## Formalization Notes
 
-1. **Algorithm 1 (`\label{alg:pseudocode}`, `arXiv:2507.02133v1`, `Review.tex`, lines 442–449)**:
+1. **Algorithm 1 (`\label{alg:pseudocode}`, `arXiv:2507.02133v2`, `Review.tex`, lines 442–449)**:
    - Starting at `iter = 0` and branching `if iter is odd then z ← z^2 + c₁ else z ← z^2 + c₂`
      applies $z^2 + c_2$ at even `iter` and $z^2 + c_1$ at odd `iter`, tracing the swapped sequence
      $P_{c_2 c_1}(z_0)$ (`alternatedAlgStep_complexAlternatedSeq_swap`,

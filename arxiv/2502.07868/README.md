@@ -1,5 +1,7 @@
 # Minimal Shortfall Strategies for Liquidation of a Basket of Stocks using Reinforcement Learning
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Moustapha Pemy and Na Zhang, *Minimal Shortfall Strategies for Liquidation of a Basket of Stocks using Reinforcement Learning* (`arXiv:2502.07868v1`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Laura Grazioli, Yukuan Hu, Eric Cancès,
    "Critical point search and linear response theory for computing electronic excitation
    energies of molecular systems. Part I: General framework, application to Hartree-Fock and
-   DFT", arXiv:2506.16420 (v1), https://arxiv.org/abs/2506.16420, DOI:
+   DFT", arXiv:2506.16420 (v2), https://arxiv.org/abs/2506.16420, DOI:
    https://doi.org/10.1063/5.0302841. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ Formalization under standard Lean axioms of the GHF Casida `A, B` matrices, the 
 decomposition `\mathfrak{H}_\star^{\mathrm{LR-GHF}} = \mathrm{blockDiag}(A + B, A - B)`
 (Eq. `eqn:H_symplectic`), its Williamson symplectic eigenvalues, and a concrete `N = 1, m = 1,
 N_b = 2` non-vacuity witness from Section 3.4 of Laura Grazioli, Yukuan Hu, and Eric Cancès
-(`arXiv:2506.16420v1`, `LR_Kahler_v2.tex` lines 644–659).
+(`arXiv:2506.16420v2`, `LR_Kahler_v2.tex` lines 644–659).
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ N_b = 2` non-vacuity witness from Section 3.4 of Laura Grazioli, Yukuan Hu, and 
 
 ## Source correspondence
 
-* `LR_Kahler_v2.tex` (`arXiv:2506.16420v1`), Section 3.4
+* `LR_Kahler_v2.tex` (`arXiv:2506.16420v2`), Section 3.4
   (`\label{subsec:mean-field_models}`, lines 644–659).
 
 ## Formalization Notes

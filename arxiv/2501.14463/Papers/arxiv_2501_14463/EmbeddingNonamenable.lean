@@ -30,7 +30,7 @@ import Mathlib.Tactic.Linarith
 
 This module formalizes Section 6.2 (lines 1805–1972) and Main Theorem D (lines 246–255) of
 Barbieri, Carrasco-Vargas, and Rivera-Burgos, *"The automorphism group of a strongly irreducible
-subshift on a group"* (`arXiv:2501.14463v1`), under standard Lean axioms.
+subshift on a group"* (`arXiv:2501.14463v2`), under standard Lean axioms.
 
 ## Main declarations
 

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Dor Tsur, Carol Xuan Long, Claudio Mayrink
    Verdun, Hsiang Hsu, Chen-Fu Chen, Haim Permuter, Sajani Vithana, Flavio P. Calmon,
    "HeavyWater and SimplexWater: Distortion-Free LLM Watermarks for Low-Entropy Next-Token
-   Predictions", arXiv:2506.06409 (v1), https://arxiv.org/abs/2506.06409v1. Original paper
+   Predictions", arXiv:2506.06409 (v2), https://arxiv.org/abs/2506.06409v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,12 +13,13 @@ module
 -/
 
 public import Mathlib.Probability.CDF
-public import Mathlib.Probability.StrongLaw
+public import Mathlib.Probability.Independence.Basic
 public import Papers.arxiv_2506_06409.Defs
 public import Papers.arxiv_2506_06409.SpikeReduction
 public import TauCeti.Probability.Quantile
 
 import Mathlib.Data.Fin.Tuple.Sort
+import Mathlib.Probability.StrongLaw
 
 /-!
 # HeavyWater Asymptotic Detection Gap and Tail-Ordering Monotonicity
@@ -26,7 +27,7 @@ import Mathlib.Data.Fin.Tuple.Sort
 This module formalizes Section 4 (`thm:detection-lb-informal`) and Appendix B.5
 (`apdx:proof_thm_4`) of Tsur, Long, Mayrink Verdun, Hsu, Chen, Permuter, Vithana, and Calmon,
 *"HeavyWater and SimplexWater: Distortion-Free LLM Watermarks for Low-Entropy Next-Token
-Predictions"*, `arXiv:2506.06409v1`:
+Predictions"*, `arXiv:2506.06409v2`:
 
 1. **Two-token optimal coupling lemma** (`appendix.tex:739-789`): sorting the score differences
    $\Delta_s = f(i, s) - f(j, s)$ in descending order yields an explicit optimal sequential
@@ -70,7 +71,7 @@ $1 - F_1(x) \le 1 - F_2(x)$ (equivalently $F_2(x) \le F_1(x)$). See
 `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_06409
 
@@ -125,7 +126,7 @@ lemma twoTokenOptWeight_def {k : ℕ} (lam : ℝ) (σ : Fin k ≃ Fin k) (s : Fi
       if (σ.symm s).1 < Nat.floor (lam * (k : ℝ)) then (k : ℝ)⁻¹
       else if (σ.symm s).1 = Nat.floor (lam * (k : ℝ)) then
         lam - (Nat.floor (lam * (k : ℝ)) : ℝ) / (k : ℝ)
-      else 0 := rfl
+      else 0 := (rfl)
 
 lemma twoTokenOptWeight_nonneg {k : ℕ} [NeZero k] {lam : ℝ} (h0 : 0 ≤ lam)
     (σ : Fin k ≃ Fin k) (s : Fin k) : 0 ≤ twoTokenOptWeight lam σ s := by
@@ -214,6 +215,35 @@ lemma twoTokenOptCoupling_toRealFun_left {k : ℕ} [NeZero k] (i j : ι) (hij : 
     (twoTokenOptCoupling i j hij lam h0 h1 σ).toRealFun (i, s) = twoTokenOptWeight lam σ s := by
   classical
   simp [twoTokenOptCoupling, twoTokenOptWeight_nonneg h0 σ s]
+
+lemma twoTokenOptCoupling_toRealFun_right {k : ℕ} [NeZero k] (i j : ι) (hij : i ≠ j)
+    (lam : ℝ) (h0 : 0 ≤ lam) (h1 : lam < 1) (σ : Fin k ≃ Fin k) (s : Fin k) :
+    (twoTokenOptCoupling i j hij lam h0 h1 σ).toRealFun (j, s) =
+      (k : ℝ)⁻¹ - twoTokenOptWeight lam σ s := by
+  classical
+  simp [twoTokenOptCoupling, hij.symm, sub_nonneg.mpr (twoTokenOptWeight_le_inv σ s)]
+
+lemma twoTokenOptCoupling_toRealFun_of_ne {k : ℕ} [NeZero k] (i j : ι) (hij : i ≠ j)
+    (lam : ℝ) (h0 : 0 ≤ lam) (h1 : lam < 1) (σ : Fin k ≃ Fin k) {x : ι}
+    (hxi : x ≠ i) (hxj : x ≠ j) (s : Fin k) :
+    (twoTokenOptCoupling i j hij lam h0 h1 σ).toRealFun (x, s) = 0 := by
+  classical
+  simp [twoTokenOptCoupling, hxi, hxj]
+
+lemma twoTokenOptCoupling_apply {k : ℕ} [NeZero k] [DecidableEq ι] (i j : ι) (hij : i ≠ j)
+    (lam : ℝ) (h0 : 0 ≤ lam) (h1 : lam < 1) (σ : Fin k ≃ Fin k) (p : ι × Fin k) :
+    (twoTokenOptCoupling i j hij lam h0 h1 σ).toRealFun p =
+      if p.1 = i then twoTokenOptWeight lam σ p.2
+      else if p.1 = j then (k : ℝ)⁻¹ - twoTokenOptWeight lam σ p.2 else 0 := by
+  rcases p with ⟨x, s⟩
+  by_cases hxi : x = i
+  · subst hxi; simp only [↓reduceIte]
+    exact twoTokenOptCoupling_toRealFun_left x j hij lam h0 h1 σ s
+  · by_cases hxj : x = j
+    · subst hxj; simp only [hxi, ↓reduceIte]
+      exact twoTokenOptCoupling_toRealFun_right i x hij lam h0 h1 σ s
+    · simp only [hxi, hxj, ↓reduceIte]
+      exact twoTokenOptCoupling_toRealFun_of_ne i j hij lam h0 h1 σ hxi hxj s
 
 /-- Exact reduction of `couplingGap f A` at a two-token spike distribution to a linear functional
 of the first row `A.toRealFun (i, ·)` against the score difference `f i s - f j s`
@@ -462,7 +492,7 @@ noncomputable def quantileTailIntegral (μ : Measure ℝ) (lam : ℝ) : ℝ :=
   ∫ u in Set.Ioo (1 - lam) 1, μ.quantile u
 
 lemma quantileTailIntegral_def (μ : Measure ℝ) (lam : ℝ) :
-    quantileTailIntegral μ lam = ∫ u in Set.Ioo (1 - lam) 1, μ.quantile u := rfl
+    quantileTailIntegral μ lam = ∫ u in Set.Ioo (1 - lam) 1, μ.quantile u := (rfl)
 
 /-- The quantile function of an integrable real probability measure is integrable on
 `(1 - lam, 1)` for every `lam ∈ (0, 1)`. -/
@@ -826,7 +856,7 @@ def sampleMatrix {Ω ι : Type*} (Z : ℕ → ι → Ω → ℝ) (k : ℕ) (ω :
   fun i s ↦ Z s.1 i ω
 
 lemma sampleMatrix_def {Ω ι : Type*} (Z : ℕ → ι → Ω → ℝ) (k : ℕ) (ω : Ω) :
-    sampleMatrix Z k ω = fun i s ↦ Z s.1 i ω := rfl
+    sampleMatrix Z k ω = fun i s ↦ Z s.1 i ω := (rfl)
 
 /-- **Theorem 4 (`thm:detection-lb-informal` / `thm:detection_gap_asymptotic`,
 `neurips_2025.tex:1271-1277`, `appendix.tex:722-890`)**: for any fixed finite vocabulary
@@ -992,5 +1022,27 @@ theorem quantileTailIntegral_mono_of_upper_tail {μ₁ μ₂ : Measure ℝ} [IsP
   exact (Measure.le_cdf_quantile μ₂ hu.2).trans (by linarith [htail (μ₂.quantile u) hge])
 
 end TailMonotonicity
+
+/-- Nonzero evaluation witness for `twoTokenOptWeight` at `k = 3`, `λ = 1/2`. -/
+theorem twoTokenOptWeight_fin3_eval :
+    twoTokenOptWeight (1 / 2 : ℝ) (Equiv.refl (Fin 3)) 0 = 1 / 3 := by
+  have hfl : Nat.floor ((1 / 2 : ℝ) * ((3 : ℕ) : ℝ)) = 1 := by
+    rw [Nat.floor_eq_iff (by norm_num)]
+    constructor <;> norm_num
+  rw [twoTokenOptWeight_def, hfl]
+  simp
+
+/-- Nonzero evaluation witness for `quantileTailIntegral` on `Measure.dirac 1` at `λ = 1/2`. -/
+theorem quantileTailIntegral_dirac_one_half :
+    quantileTailIntegral (Measure.dirac (1 : ℝ)) (1 / 2) = 1 / 2 := by
+  rw [quantileTailIntegral_def]
+  have hq : Set.EqOn (Measure.dirac (1 : ℝ)).quantile (fun _ ↦ (1 : ℝ))
+      (Set.Ioo (1 - 1 / 2) 1) := fun u hu ↦ by
+    have hu' : u ∈ Set.Ioo (0 : ℝ) 1 := ⟨by linarith [hu.1], hu.2⟩
+    simpa using Set.OrdConnected.quantile_mem (μ := Measure.dirac (1 : ℝ))
+      (s := ({1} : Set ℝ)) Set.ordConnected_singleton (by simp) hu'.1 hu'.2
+  rw [setIntegral_congr_fun measurableSet_Ioo hq, setIntegral_const, smul_eq_mul,
+    Measure.real, Real.volume_Ioo, ENNReal.toReal_ofReal (by norm_num)]
+  norm_num
 
 end Papers.arxiv_2506_06409

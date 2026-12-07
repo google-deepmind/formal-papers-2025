@@ -1,5 +1,7 @@
 # Sharp large deviation estimates for Gaussian extrema (`arXiv:2512.18297`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of José M. Zapata, *Sharp large deviation estimates for Gaussian extrema* (`arXiv:2512.18297`), proven under standard Lean axioms.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of José M. Zapata, *Sharp large deviation estimates for Ga
 - **Title**: *Sharp large deviation estimates for Gaussian extrema*
 - **Author(s)**: José M. Zapata
 - **Copyright**: Copyright © 2025 José M. Zapata (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2512.18297 (`arXiv:2512.18297`); arXiv math.PR (2025)
+- **Source**: https://arxiv.org/abs/2512.18297 (`arXiv:2512.18297v1`); arXiv math.PR (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

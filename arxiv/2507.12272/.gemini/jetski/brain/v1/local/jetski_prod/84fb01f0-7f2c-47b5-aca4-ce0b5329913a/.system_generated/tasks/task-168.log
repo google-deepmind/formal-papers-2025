@@ -1,5 +1,0 @@
-✔ [9104/9106] Built Papers.arxiv_2507_12272.JonesSetFunction (4.1s)
-Build completed successfully (9106 jobs).
-duplicate-declarations: checked 13 local modules and 6955 dependency modules; no duplicate declarations.
-axioms: audited 1317 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
-axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.TopologicalSpace.torunczyk_polish_ar_homeomorph"]

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Borinsky, Mathijs Fraaije,
-   "Tropical sampling from Feynman measures", arXiv:2504.09613 (v1),
+   "Tropical sampling from Feynman measures", arXiv:2504.09613 (v2),
    https://arxiv.org/abs/2504.09613, DOI: https://doi.org/10.1016/j.cpc.2025.109846. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -36,7 +36,7 @@ decomposition under standard Lean axioms:
 
 ## Implementation notes
 
-- Erratum 2 (`feynsamp.tex:332`, `arXiv:2504.09613v1`) is formalized and refuted in
+- Erratum 2 (`feynsamp.tex:332`, `arXiv:2504.09613v2`) is formalized and refuted in
   `Papers/arxiv-2504.09613/LoopCholesky.lean` (`exists_literalSourceCholeskyResidual_ne_one`).
 -/
 

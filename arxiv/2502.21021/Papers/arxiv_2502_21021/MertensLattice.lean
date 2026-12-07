@@ -112,7 +112,7 @@ Corresponds to Sections 3.2 and 3.3 (`main.tex`, lines 563–664):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_21021
 
@@ -127,6 +127,7 @@ and last-column scaling exponent $\nu_t \in \mathbb{N}$: row $0$ has entries
 $\lfloor \sqrt{\alpha^*_j} \gamma_j 2^{\nu_y} \rfloor$ for $j < N$ and $2^{\nu_t}$ at column $N$,
 while row $i + 1$ ($i < N$) has $\lfloor \sqrt{\alpha^*_i} (2\pi) 2^\nu \rfloor$ at column $i$ and
 $0$ elsewhere. -/
+@[expose]
 noncomputable def mertensLatticeMatrix {N : ℕ} (αStar γ : Fin N → ℝ) (ν νY : ℤ) (νT : ℕ) :
     Matrix (Fin (N + 1)) (Fin (N + 1)) ℤ :=
   Matrix.of <| Fin.cases
@@ -225,6 +226,7 @@ theorem abs_det_mertensLatticeMatrix_pos {N : ℕ} {αStar : Fin N → ℝ} (γ 
 
 /-- Specialization of `mertensLatticeMatrix` to a complex tuple `ρ : Fin N → ℂ` and Gaussian
 damping parameter `k : ℝ`. -/
+@[expose]
 noncomputable def mertensLatticeMatrixZeta {N : ℕ} (k : ℝ) (ρ : Fin N → ℂ) (ν νY : ℤ) (νT : ℕ) :
     Matrix (Fin (N + 1)) (Fin (N + 1)) ℤ :=
   mertensLatticeMatrix (fun i ↦ ArithmeticFunction.zetaZeroDampedAlpha k (ρ i))
@@ -237,6 +239,7 @@ theorem mertensLatticeMatrixZeta_def {N : ℕ} (k : ℝ) (ρ : Fin N → ℂ) (�
         (fun i ↦ ArithmeticFunction.zetaZeroOrdinate (ρ i)) ν νY νT := rfl
 
 /-- Pintz specialization of `mertensLatticeMatrixZeta` ($k = 3 / (2 * 10 ^ 6)$). -/
+@[expose]
 noncomputable def mertensLatticeMatrixPintz {N : ℕ} (ρ : Fin N → ℂ) (ν νY : ℤ) (νT : ℕ) :
     Matrix (Fin (N + 1)) (Fin (N + 1)) ℤ :=
   mertensLatticeMatrixZeta (3 / (2 * 10 ^ 6)) ρ ν νY νT
@@ -247,6 +250,7 @@ theorem mertensLatticeMatrixPintz_def {N : ℕ} (ρ : Fin N → ℂ) (ν νY : �
       mertensLatticeMatrixZeta (3 / (2 * 10 ^ 6)) ρ ν νY νT := rfl
 
 /-- Saouter–te Riele specialization of `mertensLatticeMatrixZeta` ($k = 3 / 10^9$). -/
+@[expose]
 noncomputable def mertensLatticeMatrixStR {N : ℕ} (ρ : Fin N → ℂ) (ν νY : ℤ) (νT : ℕ) :
     Matrix (Fin (N + 1)) (Fin (N + 1)) ℤ :=
   mertensLatticeMatrixZeta (3 / 10 ^ 9) ρ ν νY νT
@@ -258,6 +262,7 @@ theorem mertensLatticeMatrixStR_def {N : ℕ} (ρ : Fin N → ℂ) (ν νY : ℤ
 /-- The Euclidean $L^2$ row basis `Fin (N + 1) → EuclideanSpace ℝ (Fin (N + 1))` of the unbalanced
 Mertens lattice, embedding the rows of `mertensLatticeMatrix` via
 `(EuclideanSpace.equiv (Fin (N + 1)) ℝ).symm`. -/
+@[expose]
 noncomputable def mertensLatticeBasis {N : ℕ} (αStar γ : Fin N → ℝ) (ν νY : ℤ) (νT : ℕ)
     (r : Fin (N + 1)) : EuclideanSpace ℝ (Fin (N + 1)) :=
   (EuclideanSpace.equiv (Fin (N + 1)) ℝ).symm fun c ↦
@@ -318,6 +323,7 @@ theorem linearIndependent_mertensLatticeBasis {N : ℕ} {αStar : Fin N → ℝ}
 
 /-- The unbalanced Mertens lattice in `EuclideanSpace ℝ (Fin (N + 1))`, defined as the additive
 subgroup of all integer linear combinations of `mertensLatticeBasis`. -/
+@[expose]
 noncomputable def mertensLattice {N : ℕ} (αStar γ : Fin N → ℝ) (ν νY : ℤ) (νT : ℕ) :
     AddSubgroup (EuclideanSpace ℝ (Fin (N + 1))) where
   carrier := {u | ∃ z : Fin (N + 1) → ℤ,
@@ -421,6 +427,7 @@ theorem mem_mertensLattice_iff {N : ℕ} (αStar γ : Fin N → ℝ) (ν νY : �
 
 /-- Specialization of `mertensLattice` to a complex tuple `ρ : Fin N → ℂ` and Gaussian
 damping parameter `k : ℝ`. -/
+@[expose]
 noncomputable def mertensLatticeZeta {N : ℕ} (k : ℝ) (ρ : Fin N → ℂ) (ν νY : ℤ) (νT : ℕ) :
     AddSubgroup (EuclideanSpace ℝ (Fin (N + 1))) :=
   mertensLattice (fun i ↦ ArithmeticFunction.zetaZeroDampedAlpha k (ρ i))
@@ -433,6 +440,7 @@ theorem mertensLatticeZeta_def {N : ℕ} (k : ℝ) (ρ : Fin N → ℂ) (ν νY 
         (fun i ↦ ArithmeticFunction.zetaZeroOrdinate (ρ i)) ν νY νT := rfl
 
 /-- Pintz specialization of `mertensLatticeZeta` ($k = 3 / (2 * 10 ^ 6)$). -/
+@[expose]
 noncomputable def mertensLatticePintz {N : ℕ} (ρ : Fin N → ℂ) (ν νY : ℤ) (νT : ℕ) :
     AddSubgroup (EuclideanSpace ℝ (Fin (N + 1))) :=
   mertensLatticeZeta (3 / (2 * 10 ^ 6)) ρ ν νY νT
@@ -442,6 +450,7 @@ theorem mertensLatticePintz_def {N : ℕ} (ρ : Fin N → ℂ) (ν νY : ℤ) (�
     mertensLatticePintz ρ ν νY νT = mertensLatticeZeta (3 / (2 * 10 ^ 6)) ρ ν νY νT := rfl
 
 /-- Saouter–te Riele specialization of `mertensLatticeZeta` ($k = 3 / 10^9$). -/
+@[expose]
 noncomputable def mertensLatticeStR {N : ℕ} (ρ : Fin N → ℂ) (ν νY : ℤ) (νT : ℕ) :
     AddSubgroup (EuclideanSpace ℝ (Fin (N + 1))) :=
   mertensLatticeZeta (3 / 10 ^ 9) ρ ν νY νT
@@ -453,6 +462,7 @@ theorem mertensLatticeStR_def {N : ℕ} (ρ : Fin N → ℂ) (ν νY : ℤ) (νT
 /-- Positive-peak target vector
 $\mathbf{t} = (\lfloor \sqrt{\alpha^*_1} \psi_1 2^\nu \rfloor, \ldots,
 \lfloor \sqrt{\alpha^*_N} \psi_N 2^\nu \rfloor, 0)$ in `EuclideanSpace ℝ (Fin (N + 1))`. -/
+@[expose]
 noncomputable def mertensPosTarget {N : ℕ} (αStar ψ : Fin N → ℝ) (ν : ℤ) :
     EuclideanSpace ℝ (Fin (N + 1)) :=
   (EuclideanSpace.equiv (Fin (N + 1)) ℝ).symm <|
@@ -476,6 +486,7 @@ theorem mertensPosTarget_last {N : ℕ} (αStar ψ : Fin N → ℝ) (ν : ℤ) :
 /-- Negative-peak target vector
 $\mathbf{t}' = (\lfloor \sqrt{\alpha^*_1} (\psi_1 + \pi) 2^\nu \rfloor, \ldots,
 \lfloor \sqrt{\alpha^*_N} (\psi_N + \pi) 2^\nu \rfloor, 0)$ in `EuclideanSpace ℝ (Fin (N + 1))`. -/
+@[expose]
 noncomputable def mertensNegTarget {N : ℕ} (αStar ψ : Fin N → ℝ) (ν : ℤ) :
     EuclideanSpace ℝ (Fin (N + 1)) :=
   (EuclideanSpace.equiv (Fin (N + 1)) ℝ).symm <|
@@ -504,6 +515,7 @@ theorem mertensNegTarget_last {N : ℕ} (αStar ψ : Fin N → ℝ) (ν : ℤ) :
 
 /-- Specialization of `mertensPosTarget` to a complex tuple `ρ : Fin N → ℂ` and damping
 parameter `k : ℝ`. -/
+@[expose]
 noncomputable def mertensPosTargetZeta {N : ℕ} (k : ℝ) (ρ : Fin N → ℂ) (ν : ℤ) :
     EuclideanSpace ℝ (Fin (N + 1)) :=
   mertensPosTarget (fun i ↦ ArithmeticFunction.zetaZeroDampedAlpha k (ρ i))
@@ -516,6 +528,7 @@ theorem mertensPosTargetZeta_def {N : ℕ} (k : ℝ) (ρ : Fin N → ℂ) (ν : 
         (fun i ↦ ArithmeticFunction.zetaZeroPsi (ρ i)) ν := rfl
 
 /-- Pintz specialization of `mertensPosTargetZeta` ($k = 3 / (2 * 10 ^ 6)$). -/
+@[expose]
 noncomputable def mertensPosTargetPintz {N : ℕ} (ρ : Fin N → ℂ) (ν : ℤ) :
     EuclideanSpace ℝ (Fin (N + 1)) :=
   mertensPosTargetZeta (3 / (2 * 10 ^ 6)) ρ ν
@@ -525,6 +538,7 @@ theorem mertensPosTargetPintz_def {N : ℕ} (ρ : Fin N → ℂ) (ν : ℤ) :
     mertensPosTargetPintz ρ ν = mertensPosTargetZeta (3 / (2 * 10 ^ 6)) ρ ν := rfl
 
 /-- Saouter–te Riele specialization of `mertensPosTargetZeta` ($k = 3 / 10^9$). -/
+@[expose]
 noncomputable def mertensPosTargetStR {N : ℕ} (ρ : Fin N → ℂ) (ν : ℤ) :
     EuclideanSpace ℝ (Fin (N + 1)) :=
   mertensPosTargetZeta (3 / 10 ^ 9) ρ ν
@@ -535,6 +549,7 @@ theorem mertensPosTargetStR_def {N : ℕ} (ρ : Fin N → ℂ) (ν : ℤ) :
 
 /-- Specialization of `mertensNegTarget` to a complex tuple `ρ : Fin N → ℂ` and damping
 parameter `k : ℝ`. -/
+@[expose]
 noncomputable def mertensNegTargetZeta {N : ℕ} (k : ℝ) (ρ : Fin N → ℂ) (ν : ℤ) :
     EuclideanSpace ℝ (Fin (N + 1)) :=
   mertensNegTarget (fun i ↦ ArithmeticFunction.zetaZeroDampedAlpha k (ρ i))
@@ -547,6 +562,7 @@ theorem mertensNegTargetZeta_def {N : ℕ} (k : ℝ) (ρ : Fin N → ℂ) (ν : 
         (fun i ↦ ArithmeticFunction.zetaZeroPsi (ρ i)) ν := rfl
 
 /-- Pintz specialization of `mertensNegTargetZeta` ($k = 3 / (2 * 10 ^ 6)$). -/
+@[expose]
 noncomputable def mertensNegTargetPintz {N : ℕ} (ρ : Fin N → ℂ) (ν : ℤ) :
     EuclideanSpace ℝ (Fin (N + 1)) :=
   mertensNegTargetZeta (3 / (2 * 10 ^ 6)) ρ ν
@@ -556,6 +572,7 @@ theorem mertensNegTargetPintz_def {N : ℕ} (ρ : Fin N → ℂ) (ν : ℤ) :
     mertensNegTargetPintz ρ ν = mertensNegTargetZeta (3 / (2 * 10 ^ 6)) ρ ν := rfl
 
 /-- Saouter–te Riele specialization of `mertensNegTargetZeta` ($k = 3 / 10^9$). -/
+@[expose]
 noncomputable def mertensNegTargetStR {N : ℕ} (ρ : Fin N → ℂ) (ν : ℤ) :
     EuclideanSpace ℝ (Fin (N + 1)) :=
   mertensNegTargetZeta (3 / 10 ^ 9) ρ ν
@@ -571,6 +588,7 @@ multiplier $x \in \mathbb{Z}$, with coordinate $i < N$ equal to the centered res
 $x \lfloor \sqrt{\alpha^*_i} \gamma_i 2^{\nu_y} \rfloor -
 \lfloor \sqrt{\alpha^*_i} \psi_i 2^\nu \rfloor$ modulo $\lfloor \sqrt{\alpha^*_i} (2\pi) 2^\nu
 \rfloor$ and last coordinate $x 2^{\nu_t}$. -/
+@[expose]
 noncomputable def mertensCandidateDiffVec {N : ℕ} (αStar γ ψ : Fin N → ℝ) (ν νY : ℤ) (νT : ℕ)
     (x : ℤ) : EuclideanSpace ℝ (Fin (N + 1)) :=
   (EuclideanSpace.equiv (Fin (N + 1)) ℝ).symm <|
@@ -722,6 +740,7 @@ theorem sum_centeredModZ_sq_lt_and_abs_mul_lt_of_norm_lt {N : ℕ} {αStar γ ψ
 
 /-- Candidate real ordinate $y = x 2^{\nu_y - \nu}$ associated to an integer multiplier
 $x \in \mathbb{Z}$ and dyadic exponents $\nu, \nu_y \in \mathbb{Z}$. -/
+@[expose]
 noncomputable def mertensCandidateOrdinate (ν νY : ℤ) (x : ℤ) : ℝ :=
   (x : ℝ) * (2 : ℝ) ^ (νY - ν)
 
@@ -986,6 +1005,7 @@ theorem abs_pintzSum_mertensCandidateOrdinate_add_sub_le (ν νY : ℤ) (x m : �
 
 /-- Gaussian heuristic enumeration radius
 $K = \gamma_{\mathrm{param}} \sqrt{d / (2\pi e)} (\det L)^{1/d}$ in dimension $d$. -/
+@[expose]
 noncomputable def gaussianHeuristicRadius (d : ℕ) (γParam detL : ℝ) : ℝ :=
   γParam * Real.sqrt ((d : ℝ) / (2 * Real.pi * Real.exp 1)) * detL ^ (1 / (d : ℝ))
 
@@ -1013,6 +1033,7 @@ theorem gaussianHeuristicRadius_mono_det (d : ℕ) {γParam : ℝ} (hγ : 0 ≤ 
 
 /-- Unfloored continuous determinant proxy
 $2^{\nu_t} \prod_{i < N} (\sqrt{\alpha^*_i} (2\pi) 2^\nu)$ for `mertensLatticeMatrix`. -/
+@[expose]
 noncomputable def mertensRealDet {N : ℕ} (αStar : Fin N → ℝ) (ν : ℤ) (νT : ℕ) : ℝ :=
   (2 : ℝ) ^ νT * ∏ i : Fin N, (Real.sqrt (αStar i) * (2 * Real.pi) * (2 : ℝ) ^ ν)
 
@@ -1099,6 +1120,7 @@ theorem mertensRealDet_rpow_inv_succ {N : ℕ} (αStar : Fin N → ℝ) (ν : �
 /-- Dimensionless geometric-mean amplitude prefactor
 $(2\pi e)^{-1/2} \prod_{i < N} (\sqrt{\alpha^*_i} \cdot 2\pi)^{1/(N+1)}$ in the Gaussian heuristic
 entry scale. -/
+@[expose]
 noncomputable def gaussianHeuristicPrefactor {N : ℕ} (αStar : Fin N → ℝ) : ℝ :=
   (1 / Real.sqrt (2 * Real.pi * Real.exp 1)) *
     ∏ i : Fin N, (Real.sqrt (αStar i) * (2 * Real.pi)) ^ (1 / (N + 1 : ℝ))
@@ -1264,6 +1286,7 @@ theorem sqrt_mul_abs_centeredModTwoPi_mertensCandidateOrdinate_le_gaussianHeuris
 
 /-- Strictly decreasing positive weight profile $\alpha^*_i = 1 / (i + 1)$ at dimension $N = 120$,
 modeling the descending ordering $\alpha^*_1 > \alpha^*_2 > \dots > 0$. -/
+@[expose]
 noncomputable def mertensLatticeAlphaWitness (i : Fin 120) : ℝ := 1 / ((i : ℝ) + 1)
 
 /-- Definitional equality unfolding `mertensLatticeAlphaWitness`. -/

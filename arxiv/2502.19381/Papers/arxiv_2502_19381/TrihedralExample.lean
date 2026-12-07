@@ -54,7 +54,7 @@ Specifically, $b_1$ and $b_3$ are strict local minima and $b_2$ is a saddle poin
 
 ## Source correspondence
 
-* Section 2 (`cone.tex`, lines 289–293, `arXiv:2502.19381v1`):
+* Section 2 (`cone.tex`, lines 289–293, `arXiv:2502.19381v2`):
   three-dimensional trihedral example with three stationary planes through $A = (1, 0, 0)$.
 
 ## Formalization notes

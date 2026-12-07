@@ -9,21 +9,21 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2509_05984.LogApproximation
 public import Papers.arxiv_2509_05984.TribonacciField
 
 import PaperLib.NumberTheory.DiophantineApproximation.MatveevLaurent
+import Papers.arxiv_2509_05984.LogApproximation
 import Papers.arxiv_2509_05984.WeilHeightAndLegendre
 
 /-!
-# Matveev Linear-Form Setup, Lemma `\label{l4}`, and Step 1 Bound
+# Matveev Linear-Form Setup, Lemma 6, and Step 1 Bound
 
 This module formalizes the three-term Matveev specialization in $\mathbb{Q}(\alpha)$,
-Lemma `\label{l4}`, and Step 1 of Section 3.2 of Mahadi Ddamulira, *"Tribonacci-Lucas numbers
+Lemma 6, and Step 1 of Section 3.2 of Mahadi Ddamulira, *"Tribonacci-Lucas numbers
 that are palindromic concatenations of two distinct repdigits"* (`arXiv:2509.05984v1`). Combining
 the Binet-like formula for $S_n$, the Galois non-rationality of $\alpha^n$, and Matveev's theorem
 (`Real.mul_log_sub_log_lt_of_matveev`), we establish the shared estimates used in Steps 1–3
-together with Lemma `\label{l4}` and the Step 1 linear-form bound `\eqref{eq4}`–`\eqref{eq5}`.
+together with Lemma 6 and the Step 1 linear-form bound Eqs. (11) and (13).
 
 ## Main declarations
 
@@ -32,15 +32,15 @@ together with Lemma `\label{l4}` and the Step 1 linear-form bound `\eqref{eq4}`�
   denominator estimates.
 * `matveev_tribonacci_step`, `step2_A1_bounds`, `step3_A1_bounds`: Matveev specialization in
   $\mathbb{Q}(\alpha)$ and height bounds for Steps 2 and 3.
-* `len_log_ten_lt_n_log_alpha`: Lemma `\label{l4}`, showing
+* `len_log_ten_lt_n_log_alpha`: Lemma 6, showing
   $(2\ell + m)\log 10 - 3 < n\log\alpha < (2\ell + m)\log 10 + 1$.
-* `step1_linearForm_bound`: Step 1 inequality `\eqref{eq4}`, $\Gamma_1 \ne 0$, and `\eqref{eq5}`
+* `step1_linearForm_bound`: Step 1 inequality Eq. (11), $\Gamma_1 \ne 0$, and Eq. (13)
   for $\ell \log 10$ ($n > 500$).
 
 ## Source correspondence
 
-* Section 3.2, Lemma `\label{l4}` (`lines 232–238`): `len_log_ten_lt_n_log_alpha`.
-* Section 3.2, Step 1 (`\label{eq4}`, `lines 275–349`): `step1_linearForm_bound`,
+* Section 3.2, Lemma 6 (`lines 232–238`): `len_log_ten_lt_n_log_alpha`.
+* Section 3.2, Step 1 (Eq. (11), `lines 275–349`): `step1_linearForm_bound`,
   `matveev_tribonacci_step`, `nine_mul_alpha_binet_eq`, `abs_nine_mul_tribonacciXi_lt_one`.
 
 ## Formalization Notes
@@ -377,7 +377,7 @@ theorem step3_A1_bounds {m : ℤ} {k : ℕ} (hm9 : 9 ≤ m) (hmk : (m : ℝ) < (
   exact ⟨by linarith only [hht], hlog.trans hle_k,
     by nlinarith only [hk_ge3, log10_decimal_bounds.1]⟩
 
-/-- **Lemma `\label{l4}`**: every solution `(n, d₁, d₂, ℓ, m)` of
+/-- **Lemma 6**: every solution `(n, d₁, d₂, ℓ, m)` of
 `S_n = palinRepdigitConcat d₁ d₂ ℓ m` with `1 ≤ d₁ ≤ 9`, `d₂ ≤ 9`, and `ℓ, m ≥ 1` satisfies
 `(2ℓ + m) log 10 - 3 < n log α < (2ℓ + m) log 10 + 1`. -/
 theorem len_log_ten_lt_n_log_alpha {n d₁ d₂ ℓ m : ℕ}
@@ -412,7 +412,7 @@ theorem len_log_ten_lt_n_log_alpha {n d₁ d₂ ℓ m : ℕ}
     linarith only [hlo_log, hlogα_bounds.2, hlog10_bounds.2]
   exact ⟨hlo, hup⟩
 
-/-- **Section 3.2, Step 1 (`\eqref{eq4}` and `\eqref{eq5}`)**: for `n > 500`,
+/-- **Section 3.2, Step 1 (Eqs. (11) and (13))**: for `n > 500`,
 `Γ₁ = (9 / d₁) α^n 10^{-(2ℓ+m)} - 1` is nonzero and satisfies `|Γ₁| < 28 / 10^ℓ`, and
 Matveev's theorem yields `ℓ log 10 < 1.52 × 10^{14} (1 + log n)`. -/
 theorem step1_linearForm_bound {n d₁ d₂ ℓ m : ℕ} (hn : 500 < n)

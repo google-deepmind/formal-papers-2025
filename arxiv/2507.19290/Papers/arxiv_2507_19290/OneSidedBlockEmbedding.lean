@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Noah Amsel, Pratyush Avi, Tyler Chen, Feyza
    Duman Keles, Chinmay Hegde, Cameron Musco, Christopher Musco, David Persson, "Query Efficient
-   Structured Matrix Learning", arXiv:2507.19290 (v1), https://arxiv.org/abs/2507.19290.
+   Structured Matrix Learning", arXiv:2507.19290 (v2), https://arxiv.org/abs/2507.19290.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Probability.Distributions.Gaussian.ChiSquared
 # Top-Left Block Embeddings, Analytic Bounds, and Small-`k` Regime
 
 Helper infrastructure for `\label{thm:lower_bound_onesided}` of Appendix A.2
-(`arXiv:2507.19290v1`):
+(`arXiv:2507.19290v2`):
 
 1. **Top-left block embeddings (`padTopLeftMat`, `embedTopLeftAlg`)**: Simulates any measurable
    one-sided `AdaptiveMatvecAlg` over `ℝ^{n × n}` restricted to matrices supported in the top-left
@@ -39,7 +39,7 @@ Helper infrastructure for `\label{thm:lower_bound_onesided}` of Appendix A.2
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2507.19290v1`):
+- `main.tex` (`arXiv:2507.19290v2`):
   - Block-embedding reduction (L1098): `padTopLeftMat`, `embedTopLeftAlg`,
     `run_embedTopLeftAlg_padTopLeftMat`.
   - Chi-squared and anti-concentration bounds (L1107–1128):

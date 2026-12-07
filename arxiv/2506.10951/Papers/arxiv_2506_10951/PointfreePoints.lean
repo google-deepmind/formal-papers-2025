@@ -28,39 +28,39 @@ identifying `pt(V^ℝ)` with `(ℝ × [0, 1], ξ)`. All results are proved under
 
 ## Main declarations
 
-- `Papers.«arxiv-2506.10951».exists_pt_theta_singleton`,
-  `Papers.«arxiv-2506.10951».pt_theta_singleton_unique`,
-  `Papers.«arxiv-2506.10951».pt_not_const_sSup`,
-  `Papers.«arxiv-2506.10951».ptUnitFunEquiv`,
-  `Papers.«arxiv-2506.10951».pointUnitFunEquiv`,
-  `Papers.«arxiv-2506.10951».mem_ptLimit_pointfreeLimit_iff`: canonical identifications
+- `Papers.arxiv_2506_10951.exists_pt_theta_singleton`,
+  `Papers.arxiv_2506_10951.pt_theta_singleton_unique`,
+  `Papers.arxiv_2506_10951.pt_not_const_sSup`,
+  `Papers.arxiv_2506_10951.ptUnitFunEquiv`,
+  `Papers.arxiv_2506_10951.pointUnitFunEquiv`,
+  `Papers.arxiv_2506_10951.mem_ptLimit_pointfreeLimit_iff`: canonical identifications
   `Locale.PT (X → unitInterval) ≃ X × Set.Iio (1 : unitInterval)` and
   `(pointfreeLimit X).Point ≃ X × Set.Iio (1 : unitInterval)`, and the convergence
   characterization in `(pointfreeLimit X).ptLimit`.
-- `Papers.«arxiv-2506.10951».isInitial_pointUnitFunEquiv`,
-  `Papers.«arxiv-2506.10951».isInitial_pointUnitFunEquiv_symm`,
-  `Papers.«arxiv-2506.10951».limit_eq_sSup_ptLimit`,
-  `Papers.«arxiv-2506.10951».ptFunLimit_injective`: initiality equivalence
+- `Papers.arxiv_2506_10951.isInitial_pointUnitFunEquiv`,
+  `Papers.arxiv_2506_10951.isInitial_pointUnitFunEquiv_symm`,
+  `Papers.arxiv_2506_10951.limit_eq_sSup_ptLimit`,
+  `Papers.arxiv_2506_10951.ptFunLimit_injective`: initiality equivalence
   `(pointfreeLimit X).ptLimit ≅ ptFunLimit X`, recovery of `limit F x` from
   `(pointfreeLimit X).ptLimit`, and object injectivity of `ptFunLimit`.
-- `Papers.«arxiv-2506.10951».ptCompMap`,
-  `Papers.«arxiv-2506.10951».pointUnitFunEquiv_ptCompMap`,
-  `Papers.«arxiv-2506.10951».ptCompMap_eq_ptMap`,
-  `Papers.«arxiv-2506.10951».ptCompMap_id`,
-  `Papers.«arxiv-2506.10951».ptCompMap_comp`,
-  `Papers.«arxiv-2506.10951».ptCompMap_injective`,
-  `Papers.«arxiv-2506.10951».isContraction_iff_isContinuous_ptCompMap`,
-  `Papers.«arxiv-2506.10951».isContraction_iff_isContinuous_ptFunLimit`: functoriality,
+- `Papers.arxiv_2506_10951.ptCompMap`,
+  `Papers.arxiv_2506_10951.pointUnitFunEquiv_ptCompMap`,
+  `Papers.arxiv_2506_10951.ptCompMap_eq_ptMap`,
+  `Papers.arxiv_2506_10951.ptCompMap_id`,
+  `Papers.arxiv_2506_10951.ptCompMap_comp`,
+  `Papers.arxiv_2506_10951.ptCompMap_injective`,
+  `Papers.arxiv_2506_10951.isContraction_iff_isContinuous_ptCompMap`,
+  `Papers.arxiv_2506_10951.isContraction_iff_isContinuous_ptFunLimit`: functoriality,
   commutativity with `pt ∘ V^{(-)}`, and embedding characterization for the diagram
   `C = pt ∘ V^{(-)} : Cap → Conv`.
-- `Papers.«arxiv-2506.10951».isLimitSpace_ptFunLimit_of_isFiniteDepth`,
-  `Papers.«arxiv-2506.10951».isLimitSpace_ptLimit_of_isFiniteDepth`:
+- `Papers.arxiv_2506_10951.isLimitSpace_ptFunLimit_of_isFiniteDepth`,
+  `Papers.arxiv_2506_10951.isLimitSpace_ptLimit_of_isFiniteDepth`:
   `FilterConvergence.IsLimitSpace` property of `ptFunLimit X` and `(pointfreeLimit X).ptLimit`
   whenever `[IsFiniteDepth X]`.
-- `Papers.«arxiv-2506.10951».thm7Limit_real_zero_one_pure_property`,
-  `Papers.«arxiv-2506.10951».not_pure_transitive_ptLimit_pointfreeLimit_real`,
-  `Papers.«arxiv-2506.10951».no_initial_equiv_ptLimit_thm7Limit_real`,
-  `Papers.«arxiv-2506.10951».no_bicontinuous_equiv_ptLimit_thm7Limit_real`: refutation of
+- `Papers.arxiv_2506_10951.thm7Limit_real_zero_one_pure_property`,
+  `Papers.arxiv_2506_10951.not_pure_transitive_ptLimit_pointfreeLimit_real`,
+  `Papers.arxiv_2506_10951.no_initial_equiv_ptLimit_thm7Limit_real`,
+  `Papers.arxiv_2506_10951.no_bicontinuous_equiv_ptLimit_thm7Limit_real`: refutation of
   `pt(V^ℝ) ≅ (ℝ × [0, 1], ξ)` on Euclidean `ℝ`.
 
 ## Source correspondence
@@ -80,7 +80,7 @@ identifying `pt(V^ℝ)` with `(ℝ × [0, 1], ξ)`. All results are proved under
   `thm7Limit ℝ`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_10951
 
@@ -239,6 +239,7 @@ lemma mem_ptUnitFunEquiv_iff (X : Type*) (φ : Locale.PT (X → unitInterval))
 
 /-- Canonical bijection `(pointfreeLimit X).Point ≃ X × Set.Iio (1 : unitInterval)` identifying
 convergence-frame points of `V^X` with `X × [0, 1)`. -/
+@[expose]
 noncomputable def pointUnitFunEquiv (X : Type*) [ConvergenceApproachSpace X] :
     (pointfreeLimit X).Point ≃ X × Set.Iio (1 : unitInterval) where
   toFun p := ptUnitFunEquiv X p.1
@@ -413,6 +414,7 @@ theorem ptFunLimit_injective {X : Type*} {C₁ C₂ : ConvergenceApproachSpace X
 
 /-- Map on convergence-frame points `(pointfreeLimit X).Point → (pointfreeLimit Y).Point`
 induced by an arbitrary map `f : X → Y` via precomposition with `compFrameHom f`. -/
+@[expose]
 noncomputable def ptCompMap {X Y : Type*} [ConvergenceApproachSpace X]
     [ConvergenceApproachSpace Y] (f : X → Y) (p : (pointfreeLimit X).Point) :
     (pointfreeLimit Y).Point :=

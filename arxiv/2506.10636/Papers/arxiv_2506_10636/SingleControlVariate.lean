@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wei Chen, Giacomo Dimarco, Lorenzo
    Pareschi, "Structure and asymptotic preserving deep neural surrogates for uncertainty
-   quantification in multiscale kinetic equations", arXiv:2506.10636,
+   quantification in multiscale kinetic equations", arXiv:2506.10636 (v2),
    https://arxiv.org/abs/2506.10636. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ Formalizes the single-level multiscale control variate (MSCV) estimator and its 
 consistency, optimal variance minimization, fluid limit behavior ($\varepsilon \to 0$), and
 finite-sample optimal parameter selection from Section 3.1 of Wei Chen, Giacomo Dimarco, and
 Lorenzo Pareschi, *Structure and asymptotic preserving deep neural surrogates for uncertainty
-quantification in multiscale kinetic equations* (`arXiv:2506.10636`).
+quantification in multiscale kinetic equations* (`arXiv:2506.10636v2`).
 
 ## Main declarations
 
@@ -62,12 +62,12 @@ quantification in multiscale kinetic equations* (`arXiv:2506.10636`).
 
 ## Source correspondence
 
-* `ex_article.tex`, eq. `estimator` & Lemma 1 (lines 260–271): `mscvEstimator`,
+* `ex_article.tex`, eq. `estimator` & Lemma 3.1 (lines 260–271): `mscvEstimator`,
   `mscvEstimator_zero`, `mscvEstimator_one`, `mscvEstimator_unbiased`,
   `mscvEstimator_L2_consistent`, `mscvEstimator_ae_consistent`.
 * `ex_article.tex`, eqs. `estimator2`, `flambda`, `vf` (lines 280–293):
   `mscvAsymptoticEstimator`, `mscvControlVar`, `variance_mscvControlVar`.
-* `ex_article.tex`, Lemma 2 (`\label{lambda,vft,limit}`, lines 295–322): `mscvOptimalLambda`,
+* `ex_article.tex`, Lemma 3.2 (eqs. `lambda`, `vft`, `limit`, lines 295–322): `mscvOptimalLambda`,
   `mscvCorrelation`, `mscvCorrelation_mem_Icc`, `mscvOptimalLambda_minimizes_variance`,
   `variance_mscvControlVar_optimal`, `tendsto_mscvOptimalLambda_and_variance_zero`.
 * `ex_article.tex`, eqs. `lambda1`, `lambda2`, line 356 (lines 329–356): `mscvEmpiricalLambda`,
@@ -193,7 +193,7 @@ lemma mscvEmpiricalLambda_def (K : ℕ) (fHF fLF : ℕ → ℝ) :
 
 end Definitions
 
-section LemmaOne
+section LemmaThreeOne
 
 variable {Ω : Type*} [MeasurableSpace Ω]
 
@@ -212,7 +212,7 @@ theorem mscvEstimator_one (K L : ℕ) (fHF fLF fLFTilde : ℕ → ℝ) :
   simp only [mscvEstimator, one_mul, ProbabilityTheory.mcSampleMean_sub]
   ring
 
-/-- Unbiasedness of the MSCV estimator (Lemma 1): for every $\lambda \in \mathbb{R}$ and
+/-- Unbiasedness of the MSCV estimator (Lemma 3.1): for every $\lambda \in \mathbb{R}$ and
 $K, L \ge 1$, $\mathbb{E}[E_{K,L}^\lambda[f]] = \mathbb{E}[f^{\mathrm{HF}}]$. -/
 theorem mscvEstimator_unbiased {μ : Measure Ω}
     {K L : ℕ} (hK : 1 ≤ K) (hL : 1 ≤ L) (lam : ℝ)
@@ -245,7 +245,7 @@ theorem mscvEstimator_unbiased {μ : Measure Ω}
     ProbabilityTheory.integral_mcSampleMean_eq hL hintLFT hmeanLFT,
     sub_self, mul_zero, sub_zero]
 
-/-- $L^2$ consistency of the MSCV estimator (Lemma 1): for any $\lambda \in \mathbb{R}$,
+/-- $L^2$ consistency of the MSCV estimator (Lemma 3.1): for any $\lambda \in \mathbb{R}$,
 $\mathbb{E}[(E_{K,L}^\lambda[f] - \mathbb{E}[f^{\mathrm{HF}}])^2] \to 0$ as $K, L \to \infty$
 under pairwise uncorrelated homoscedastic samples in $L^2(\mu)$. -/
 theorem mscvEstimator_L2_consistent {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -329,7 +329,7 @@ theorem mscvEstimator_L2_consistent {μ : Measure Ω} [IsProbabilityMeasure μ]
   filter_upwards [Filter.prod_mem_prod (eventually_ge_atTop 1) (eventually_ge_atTop 1)] with p hp
   exact (h_bound p.1 p.2 hp.1 hp.2).symm
 
-/-- Almost-sure consistency of the MSCV estimator (Lemma 1): for any $\lambda \in \mathbb{R}$ and
+/-- Almost-sure consistency of the MSCV estimator (Lemma 3.1): for any $\lambda \in \mathbb{R}$ and
 i.i.d. integrable sequences $(f^{\mathrm{HF}}_k)$, $(f^{\mathrm{LF}}_k)$,
 $(\tilde{f}^{\mathrm{LF}}_k)$ with $\mathbb{E}[f^{\mathrm{LF}}_0] =
 \mathbb{E}[\tilde{f}^{\mathrm{LF}}_0]$,
@@ -389,9 +389,9 @@ theorem mscvEstimator_ae_consistent {μ : Measure Ω}
   rw [h_target] at h_comb
   exact h_comb
 
-end LemmaOne
+end LemmaThreeOne
 
-section LemmaTwoAndFiniteSample
+section LemmaThreeTwoAndFiniteSample
 
 variable {Ω : Type*} [MeasurableSpace Ω]
 
@@ -469,7 +469,7 @@ theorem mscvCorrelation_mem_Icc {μ : Measure Ω} [IsProbabilityMeasure μ]
     · rw [div_le_iff₀ h_den_pos]; linarith
 
 /-- Global optimality of $\tilde{\lambda} = \mathrm{Cov}(f^{\mathrm{HF}}, f^{\mathrm{LF}}) /
-\mathrm{Var}(f^{\mathrm{LF}})$ (Lemma 2): for every $\lambda \in \mathbb{R}$,
+\mathrm{Var}(f^{\mathrm{LF}})$ (Lemma 3.2): for every $\lambda \in \mathbb{R}$,
 $\mathrm{Var}(f^\lambda) = \mathrm{Var}(f^{\tilde{\lambda}}) +
 \mathrm{Var}(f^{\mathrm{LF}}) (\lambda - \tilde{\lambda})^2 \ge \mathrm{Var}(f^{\tilde{\lambda}})$,
 with equality iff $\lambda = \tilde{\lambda}$ whenever $\mathrm{Var}(f^{\mathrm{LF}}) \neq 0$. -/
@@ -505,7 +505,7 @@ theorem mscvOptimalLambda_minimizes_variance {μ : Measure Ω} [IsProbabilityMea
     · intro hlam
       rw [hlam, sub_self, sq, mul_zero, mul_zero, add_zero]
 
-/-- Minimal variance formula (Lemma 2): when $\mathrm{Var}(f^{\mathrm{LF}}) \neq 0$,
+/-- Minimal variance formula (Lemma 3.2): when $\mathrm{Var}(f^{\mathrm{LF}}) \neq 0$,
 $\mathrm{Var}(f^{\tilde{\lambda}}) = (1 - \tilde{\rho}^2) \mathrm{Var}(f^{\mathrm{HF}})$. -/
 theorem variance_mscvControlVar_optimal {μ : Measure Ω} [IsProbabilityMeasure μ]
     {fHF fLF : Ω → ℝ} (hHF : MemLp fHF 2 μ) (hLF : MemLp fLF 2 μ)
@@ -525,7 +525,7 @@ theorem variance_mscvControlVar_optimal {μ : Measure Ω} [IsProbabilityMeasure 
     field_simp [hVarLF, hVarHF]
     ring
 
-/-- Fluid limit behavior as $\varepsilon \to 0$ (Lemma 2): if both $f^{\mathrm{HF}}_\varepsilon$
+/-- Fluid limit behavior as $\varepsilon \to 0$ (Lemma 3.2): if both $f^{\mathrm{HF}}_\varepsilon$
 and $f^{\mathrm{LF}}_\varepsilon$ converge in $L^2(\mu)$ to a common non-degenerate limit $f^0$
 with $\mathrm{Var}(f^0) \neq 0$, then $\tilde{\lambda}_\varepsilon \to 1$ and
 $\mathrm{Var}(f^{\tilde{\lambda}_\varepsilon}_\varepsilon) \to 0$. -/
@@ -926,6 +926,6 @@ theorem variance_mscvEstimator_indep_split {μ : Measure Ω} [IsProbabilityMeasu
   rw [h1, h_var_diff, h_var_lft]
   ring
 
-end LemmaTwoAndFiniteSample
+end LemmaThreeTwoAndFiniteSample
 
 end Papers.arxiv_2506_10636

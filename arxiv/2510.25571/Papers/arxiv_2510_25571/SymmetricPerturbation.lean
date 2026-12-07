@@ -20,11 +20,11 @@ Section 6 for invertible real symmetric `A : Matrix ι ι ℝ` (`n = card ι`)
 with `k` positive and `n - k` negative eigenvalues, where `k₁` of the `p` least singular values
 are positive and `p - k₁` are negative:
 
-- **Vertical segments (`lemma: M_1A`, `lemma: M3A`)**: `vertFirstOrderM_pos_inner_le`,
+- **Vertical segments (Lemmas 4.3 and 4.4)**: `vertFirstOrderM_pos_inner_le`,
   `vertFirstOrderM_neg_inner_le`, `vertFirstOrderM_pos_outer_le`, `vertFirstOrderM_neg_outer_le`.
-- **Horizontal & connecting segments (`lemma: N2,4`, `FLbound`)**: `horizResolventN_symm_pos_le`,
+- **Horizontal & connecting segments (Lemmas 4.5 and 4.6)**: `horizResolventN_symm_pos_le`,
   `horizResolventN_symm_neg_le`, `segmentFL_symm_le` at height `T = 2 * A.singularValue 0`.
-- **Main theorem (`theo: ApositiveSym`) & boundary cases**: `symm_perturbation_bound`
+- **Main theorem (Theorem 4.1) & boundary cases**: `symm_perturbation_bound`
   (`1 ≤ k₁ < k`, `k₁ < p`, `k + p - k₁ < n`), plus `symm_perturbation_bound_zero_pos` (`k₁ = 0`),
   `symm_perturbation_bound_all_pos` (`k₁ = p`), `symm_perturbation_bound_pos_top` (`k₁ = k`),
   `symm_perturbation_bound_neg_bottom` (`k + p - k₁ = n`), `symm_perturbation_bound_exact_pos`
@@ -32,9 +32,9 @@ are positive and `p - k₁` are negative:
 
 ## Source correspondence
 
-- `inverse-arxiv.tex`, lines 776–973 (`App: GenSymmetric`) and lines 1146–1194.
-- Note on `\label{lemma: M3A}` (line 951): compiled TeX has a stray `\min` token before
-  `4\pi \|E\| / (\lambda_{k-k_1} \delta_{k-k_1})`; line 1158 and `\label{theo: ApositiveSym}`
+- `inverse-arxiv.tex`, lines 776–973 (Section 4) and lines 1146–1194.
+- Note on Lemma 4.4 (line 951): compiled TeX has a stray `\min` token before
+  `4\pi \|E\| / (\lambda_{k-k_1} \delta_{k-k_1})`; line 1158 and Theorem 4.1
   prove and use `4\pi \|E\| / (\lambda_{k-k_1} \delta_{k-k_1})`.
 
 ## Formalization notes
@@ -213,7 +213,7 @@ section SegmentBounds
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- **Lemma `\label{lemma: M_1A}` (positive inner vertical edge)**:
+/-- **Lemma 4.3 (positive inner vertical edge)**:
 on `a₀ = λ_k / 2` with `0 ≤ T`, `M₁ ≤ 4π ‖E‖ / λ_k ^ 2`. -/
 theorem vertFirstOrderM_pos_inner_le {A : Matrix ι ι ℝ} (hA : A.IsHermitian)
     (E : Matrix ι ι ℝ) {k : ℕ} (hk1 : 1 ≤ k) (hk_le : k ≤ Fintype.card ι)
@@ -239,7 +239,7 @@ theorem vertFirstOrderM_pos_inner_le {A : Matrix ι ι ℝ} (hA : A.IsHermitian)
   rwa [abs_of_pos ha₀_pos,
     show π * ‖E‖ / (lamK / 2 * (lamK / 2)) = 4 * π * ‖E‖ / lamK ^ 2 from by ring] at hm
 
-/-- **Lemma `\label{lemma: M_1A}` (negative inner vertical edge)**:
+/-- **Lemma 4.3 (negative inner vertical edge)**:
 on `b₀ = λ_{k+1} / 2` with `0 ≤ T`, `M₁ ≤ 4π ‖E‖ / |λ_{k+1}| ^ 2`. -/
 theorem vertFirstOrderM_neg_inner_le {A : Matrix ι ι ℝ} (hA : A.IsHermitian)
     (E : Matrix ι ι ℝ) {k : ℕ} (hk_lt : k < Fintype.card ι)
@@ -268,7 +268,7 @@ theorem vertFirstOrderM_neg_inner_le {A : Matrix ι ι ℝ} (hA : A.IsHermitian)
   rw [hden] at hm
   exact hm.trans_eq (by ring)
 
-/-- **Lemma `\label{lemma: M3A}` (positive outer vertical edge)**:
+/-- **Lemma 4.4 (positive outer vertical edge)**:
 on `a₁ = (λ_{k-k₁} + λ_{k-k₁+1}) / 2` with `0 < δ_{k-k₁}` and `0 ≤ T`,
 `M₃ ≤ 4π ‖E‖ / (λ_{k-k₁} * δ_{k-k₁})` (resolving the stray `\min` token in the paper). -/
 theorem vertFirstOrderM_pos_outer_le {A : Matrix ι ι ℝ} (hA : A.IsHermitian)
@@ -309,7 +309,7 @@ theorem vertFirstOrderM_pos_outer_le {A : Matrix ι ι ℝ} (hA : A.IsHermitian)
         div_le_div_of_nonneg_left (by positivity) hden_pos hden_ge
     _ = 4 * π * ‖E‖ / (lamHi * eigGap hA (k - k₁ - 1)) := by ring
 
-/-- **Lemma `\label{lemma: M3A}` (negative outer vertical edge)**:
+/-- **Lemma 4.4 (negative outer vertical edge)**:
 on `b₁ = (λ_{k+p-k₁} + λ_{k+p-k₁+1}) / 2` with `0 < δ_{k+p-k₁}` and `0 ≤ T`,
 `M₃ ≤ 4π ‖E‖ / (|λ_{k+p-k₁+1}| * δ_{k+p-k₁})`. -/
 theorem vertFirstOrderM_neg_outer_le {A : Matrix ι ι ℝ} (hA : A.IsHermitian)
@@ -356,7 +356,7 @@ theorem vertFirstOrderM_neg_outer_le {A : Matrix ι ι ℝ} (hA : A.IsHermitian)
         div_le_div_of_nonneg_left (by positivity) hden_pos hden_ge
     _ = 4 * π * ‖E‖ / (|lamLo| * eigGap hA (k + p - k₁ - 1)) := by ring
 
-/-- **Lemma `\label{lemma: N2,4}` (positive rectangle `Γ^{[1]}`)**:
+/-- **Lemma 4.5 (positive rectangle `Γ^{[1]}`)**:
 for `T = 2 * A.singularValue 0`, `|a₁ - a₀| ≤ T` and `N₂, N₄ ≤ 1 / T ^ 2`. -/
 theorem horizResolventN_symm_pos_le [Nonempty ι] {A : Matrix ι ι ℝ}
     (hA : A.IsHermitian) (hunit : IsUnit A) {k k₁ : ℕ}
@@ -383,7 +383,7 @@ theorem horizResolventN_symm_pos_le [Nonempty ι] {A : Matrix ι ι ℝ}
     rw [abs_of_nonneg (by linarith)]; linarith
   exact horizResolventN_le_inv_sq hA (by positivity) hlen
 
-/-- **Lemma `\label{lemma: N2,4}` (negative rectangle `Γ^{[2]}`)**:
+/-- **Lemma 4.5 (negative rectangle `Γ^{[2]}`)**:
 for `T = 2 * A.singularValue 0`, `|b₀ - b₁| ≤ T` and `N₂, N₄ ≤ 1 / T ^ 2`. -/
 theorem horizResolventN_symm_neg_le [Nonempty ι] {A : Matrix ι ι ℝ}
     (hA : A.IsHermitian) (hunit : IsUnit A) {k p k₁ : ℕ}
@@ -415,7 +415,7 @@ theorem horizResolventN_symm_neg_le [Nonempty ι] {A : Matrix ι ι ℝ}
     rw [abs_of_nonneg (by linarith)]; linarith
   exact horizResolventN_le_inv_sq hA (by positivity) hlen
 
-/-- **Lemma `\label{FLbound}` (connecting segment `L`)**:
+/-- **Lemma 4.6 (connecting segment `L`)**:
 for `T = 2 * A.singularValue 0`, `|a₀ - b₀| ≤ T` and `F₁^{[L]} ≤ ‖E‖ / (8π σ₁²)`. -/
 theorem segmentFL_symm_le [Nonempty ι] {A : Matrix ι ι ℝ}
     (hA : A.IsHermitian) (hunit : IsUnit A) (E : Matrix ι ι ℝ)
@@ -1200,7 +1200,7 @@ section MainTheorems
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- **Theorem `\label{theo: ApositiveSym}` (Main perturbation bound for general invertible real
+/-- **Theorem 4.1 (Main perturbation bound for general invertible real
 symmetric matrices)**:
 for invertible symmetric `A : Matrix ι ι ℝ` (`k` positive eigenvalues, `n - k` negative
 eigenvalues), rank `1 ≤ p < n` where `k₁` (`1 ≤ k₁ < k`, `k₁ < p`, `k + p - k₁ < n`) of the `p`

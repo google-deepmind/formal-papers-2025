@@ -28,7 +28,7 @@ import TauCeti.Analysis.Normed.Module.WeakSpace.SeqCompact
 # Shared $L^2([0, 1])$ Weak Compactness and Lower Semicontinuity for Collective Steering
 
 This module establishes the shared $L^2([0, 1])$ weak-compactness infrastructure for Eldesoukey,
-Abdelgalil, and Georgiou, *Collective steering: Tracer-informed dynamics* (`arXiv:2505.01975v1`):
+Abdelgalil, and Georgiou, *Collective steering: Tracer-informed dynamics* (`arXiv:2505.01975v2`):
 Cauchy–Schwarz and Grönwall bounds on `[0, 1]`, weak sequential compactness in
 $L^2([0, 1]; \mathbb{R}^{p \times q})$, invariance of weak $L^2$ convergence under affine
 two-sided matrix multiplication, Arzelà–Ascoli uniform compactness of state-transition matrices

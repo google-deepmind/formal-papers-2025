@@ -1,5 +1,7 @@
 # Some Topological Genera and Jacobi Forms (`arXiv:2502.02432`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Tewodros Amdeberhan, Michael Griffin, and Ken Ono,
 *Some topological genera and Jacobi forms* (`arXiv:2502.02432`), verified under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
@@ -117,7 +119,7 @@ in `Papers/arxiv_2502_02432/Errata.lean` and `Papers/arxiv_2502_02432/RamanujanT
 - **Title**: Some topological genera and Jacobi forms
 - **Authors**: Tewodros Amdeberhan, Michael Griffin, Ken Ono
 - **Copyright**: Copyright © 2025 the author(s), retained under CC BY 4.0.
-- **Source**: <https://arxiv.org/abs/2502.02432> (`arXiv:2502.02432`, `arXiv math.NT (2025)`,
+- **Source**: <https://arxiv.org/abs/2502.02432> (`arXiv:2502.02432v4`, `arXiv math.NT (2025)`,
   published 2025-07-22; compiled source `GenusJacobi_Revision.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0),
   <https://creativecommons.org/licenses/by/4.0/>

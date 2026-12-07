@@ -28,20 +28,20 @@ This module formalizes the geometric network realization results from Sections 2
 Whiting, *Boundary measurements of positive networks on a cylinder of maximal rank 2 and 3*
 (`arXiv:2503.19275`):
 
-- **Cyclic-order invariance (`Corollary 3.7` & `Remark 3.8`, `\label{cor:inv_rep}`,
-  `\label{rem:circ_order}`)**: `cor_cyclic_order_invariance` and `rem_cyclic_order_identity` show
-  that cyclically rotating the linear ordering of sinks around `S¹ × {b}` transforms the boundary
-  measurement matrix by invertible cyclic column shifts (`IsPosRescaleShiftFrom`), so
-  constructibility from `I_m` depends only on the circular boundary ordering.
+- **Cyclic-order invariance (`Corollary 3.7` & `Remark 3.8`)**: `cor_cyclic_order_invariance` and
+  `rem_cyclic_order_identity` show that cyclically rotating the linear ordering of sinks around
+  `S¹ × {b}` transforms the boundary measurement matrix by invertible cyclic column shifts
+  (`IsPosRescaleShiftFrom`), so constructibility from `I_m` depends only on the circular boundary
+  ordering.
 - **Positive column operations (`PosColOpStep`, `IsPosConstructibleFrom`)**: inductive closure of
   `I_m` under Join, Double, Cyclic Shift, and strictly positive Re-scale (`0 < a`).
-- **Constructive collar realization (`Proposition 3.5`, `\label{prop:construct_network}`)**:
+- **Constructive collar realization (`Proposition 3.5`)**:
   `HasCollarNetwork.shift`, `HasCollarNetwork.colRescale_pos`, `HasCollarNetwork.colDouble`, and
   `HasCollarNetwork.colJoin` attach elementary collar cylinders `S¹ × [b, b + 1]` onto a
   cylindrical network.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_19275
 
@@ -56,11 +56,11 @@ theorem boundaryMatrix_snks_finRotate_iterate {m n : ℕ} (N : CylindricalNetwor
   ext i j
   simp [CylindricalNetwork.boundaryMatrix_apply]
 
-/-- **Corollary 3.7** (`\label{cor:inv_rep}`): If `snks'` is obtained from `snks` by cyclically
-rotating the linear ordering of sinks on `S¹ × {b}` (preserving coherent circular orientation), then
-the corresponding boundary measurement matrices `M` and `M'` are mutually constructible via
-cyclic shifts (`IsPosRescaleShiftFrom`), and for any `M''`, `M` is constructible from `M''` if
-and only if `M'` is constructible from `M''`. -/
+/-- **Corollary 3.7**: If `snks'` is obtained from `snks` by cyclically rotating the linear ordering
+of sinks on `S¹ × {b}` (preserving coherent circular orientation), then the corresponding boundary
+measurement matrices `M` and `M'` are mutually constructible via cyclic shifts
+(`IsPosRescaleShiftFrom`), and for any `M''`, `M` is constructible from `M''` if and only if `M'`
+is constructible from `M''`. -/
 theorem cor_cyclic_order_invariance {m n : ℕ} (N : CylindricalNetwork)
     (srcs : Fin m ↪ N.V) (snks : Fin n ↪ N.V) (k : ℕ)
     {p : ℕ} (M'' : Matrix (Fin m) (Fin p) ℝ) :
@@ -111,8 +111,8 @@ theorem cor_cyclic_order_invariance {m n : ℕ} (N : CylindricalNetwork)
     exact hprs_rot k
   exact ⟨hprs, hprs.isConstructibleFrom_iff⟩
 
-/-- **Remark 3.8** (`\label{rem:circ_order}`): Whether a boundary measurement matrix of `N` can
-be constructed from `I_m` is invariant under cyclic rotation of the sink ordering. -/
+/-- **Remark 3.8**: Whether a boundary measurement matrix of `N` can be constructed from `I_m` is
+invariant under cyclic rotation of the sink ordering. -/
 theorem rem_cyclic_order_identity {m n : ℕ} (N : CylindricalNetwork)
     (srcs : Fin m ↪ N.V) (snks : Fin n ↪ N.V) (k : ℕ) :
     let snks' : Fin n ↪ N.V := ((finRotate n ^ k).toEmbedding).trans snks
@@ -199,6 +199,7 @@ private lemma circleExp_add_two_pi (x : ℝ) : Circle.exp (x + 2 * Real.pi) = Ci
 
 /-- Coherent sink-rotated cylindrical network realization predicate, closed under all four
 elementary column operations (`Join`, `Double`, `Cyclic Shift`, and `Re-scale` with `0 ≤ a`). -/
+@[expose]
 def HasCollarNetwork {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ) : Prop :=
   ∃ (N : CylindricalNetwork) (srcs : Fin m ↪ N.V) (snks : Fin n ↪ N.V) (θ_src θ_snk : ℝ),
     (∀ i : Fin m, N.IsSource (srcs i)) ∧

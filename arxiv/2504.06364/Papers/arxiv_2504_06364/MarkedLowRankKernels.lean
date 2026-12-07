@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiuyuan Cheng, Zheng Dong, Yao Xie, "Deep
-   spatio-temporal point processes: Advances and new directions", arXiv:2504.06364 (v1),
-   https://arxiv.org/abs/2504.06364v1. Original paper copyright (c) 2025 the author(s), licensed
+   spatio-temporal point processes: Advances and new directions", arXiv:2504.06364 (v2),
+   https://arxiv.org/abs/2504.06364v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,11 +17,11 @@ import Mathlib.Analysis.Real.Pi.Bounds
 /-!
 # Low-Rank Spatio-Temporal and Marked Influence Kernels
 
-Formalizes the low-rank reparameterized spatio-temporal kernel (`\label{low-rank-kernel}`,
-`\eqref{eq:spatio-temporal-kernel-representation}`), the high-dimensional marked point-process
+Formalizes the low-rank reparameterized spatio-temporal kernel (Section 3.3, Eq. (5)),
+the high-dimensional marked point-process
 kernel, and the explicit $2 \times 2$ non-stationary mixture kernel
 recovering example (Section 4.2.1) of Cheng, Dong, and Xie, *Deep Spatio-temporal Point Processes:
-Advances and New Directions* (`arXiv:2504.06364v1`):
+Advances and New Directions* (`arXiv:2504.06364v2`):
 
 1. **Unmarked low-rank spatio-temporal kernel** (`spatioTemporalLowRankKernel`,
    `causalSpatioTemporalLowRankKernel`):
@@ -63,10 +63,9 @@ Advances and New Directions* (`arXiv:2504.06364v1`):
 
 ## Source correspondence
 
-- `final.tex` (`arXiv:2504.06364v1`):
-  - Section 3.3 (`\label{low-rank-kernel}`, `\eqref{eq:spatio-temporal-kernel-representation}`,
-    lines 345–366).
-  - Section 3.5 (`\label{sec:high-dim-mark}`, lines 413–425).
+- `final.tex` (`arXiv:2504.06364v2`):
+  - Section 3.3 (Eq. (5), lines 345–366).
+  - Section 3.5 (lines 413–425).
   - Section 4.2.1 (lines 566–637) and `3D-mixture-kernel_v2.pdf`.
 
 ## Formalization Notes
@@ -74,7 +73,7 @@ Advances and New Directions* (`arXiv:2504.06364v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -96,7 +95,7 @@ def spatioTemporalLowRankKernel {S : Type*} [Sub S] {L R : ℕ}
 theorem spatioTemporalLowRankKernel_def {S : Type*} [Sub S] {L R : ℕ}
     (α : Fin L → Fin R → ℝ) (ψ φ : Fin L → ℝ → ℝ) (u v : Fin R → S → ℝ) :
     spatioTemporalLowRankKernel α ψ φ u v = fun t' t s' s ↦
-      ∑ r : Fin R, ∑ l : Fin L, α l r * ψ l t' * u r s' * φ l (t - t') * v r (s - s') :=
+      ∑ r : Fin R, ∑ l : Fin L, α l r * ψ l t' * u r s' * φ l (t - t') * v r (s - s') := by
   rfl
 
 /-- Pointwise evaluation of `spatioTemporalLowRankKernel`. -/
@@ -105,7 +104,7 @@ theorem spatioTemporalLowRankKernel_apply {S : Type*} [Sub S] {L R : ℕ}
     (α : Fin L → Fin R → ℝ) (ψ φ : Fin L → ℝ → ℝ) (u v : Fin R → S → ℝ)
     (t' t : ℝ) (s' s : S) :
     spatioTemporalLowRankKernel α ψ φ u v t' t s' s =
-      ∑ r : Fin R, ∑ l : Fin L, α l r * ψ l t' * u r s' * φ l (t - t') * v r (s - s') :=
+      ∑ r : Fin R, ∑ l : Fin L, α l r * ψ l t' * u r s' * φ l (t - t') * v r (s - s') := by
   rfl
 
 /-- Causal version of `spatioTemporalLowRankKernel`, active on `t' < t` and zero for `t ≤ t'`. -/
@@ -118,7 +117,7 @@ def causalSpatioTemporalLowRankKernel {S : Type*} [Sub S] {L R : ℕ}
 theorem causalSpatioTemporalLowRankKernel_def {S : Type*} [Sub S] {L R : ℕ}
     (α : Fin L → Fin R → ℝ) (ψ φ : Fin L → ℝ → ℝ) (u v : Fin R → S → ℝ) :
     causalSpatioTemporalLowRankKernel α ψ φ u v = fun t' t s' s ↦
-      if t' < t then spatioTemporalLowRankKernel α ψ φ u v t' t s' s else 0 :=
+      if t' < t then spatioTemporalLowRankKernel α ψ φ u v t' t s' s else 0 := by
   rfl
 
 /-- Pointwise evaluation of `causalSpatioTemporalLowRankKernel`. -/
@@ -127,7 +126,7 @@ theorem causalSpatioTemporalLowRankKernel_apply {S : Type*} [Sub S] {L R : ℕ}
     (α : Fin L → Fin R → ℝ) (ψ φ : Fin L → ℝ → ℝ) (u v : Fin R → S → ℝ)
     (t' t : ℝ) (s' s : S) :
     causalSpatioTemporalLowRankKernel α ψ φ u v t' t s' s =
-      if t' < t then spatioTemporalLowRankKernel α ψ φ u v t' t s' s else 0 :=
+      if t' < t then spatioTemporalLowRankKernel α ψ φ u v t' t s' s else 0 := by
   rfl
 
 /-- When `t' < t`, `causalSpatioTemporalLowRankKernel` agrees with
@@ -184,7 +183,7 @@ theorem markedLowRankKernel_def {S M : Type*} [Sub S] {L R Q : ℕ}
     (ψ φ : Fin L → ℝ → ℝ) (u v : Fin R → S → ℝ) (g h : Fin Q → M → ℝ) :
     markedLowRankKernel α ψ φ u v g h = fun t' t s' s m' m ↦
       ∑ q : Fin Q, ∑ r : Fin R, ∑ l : Fin L,
-        α l r q * ψ l t' * φ l (t - t') * u r s' * v r (s - s') * g q m' * h q m :=
+        α l r q * ψ l t' * φ l (t - t') * u r s' * v r (s - s') * g q m' * h q m := by
   rfl
 
 /-- Pointwise evaluation of `markedLowRankKernel`. -/
@@ -195,7 +194,7 @@ theorem markedLowRankKernel_apply {S M : Type*} [Sub S] {L R Q : ℕ}
     (t' t : ℝ) (s' s : S) (m' m : M) :
     markedLowRankKernel α ψ φ u v g h t' t s' s m' m =
       ∑ q : Fin Q, ∑ r : Fin R, ∑ l : Fin L,
-        α l r q * ψ l t' * φ l (t - t') * u r s' * v r (s - s') * g q m' * h q m :=
+        α l r q * ψ l t' * φ l (t - t') * u r s' * v r (s - s') * g q m' * h q m := by
   rfl
 
 /-- Causal version of `markedLowRankKernel`, active on `t' < t` and zero for `t ≤ t'`. -/
@@ -210,7 +209,7 @@ theorem causalMarkedLowRankKernel_def {S M : Type*} [Sub S] {L R Q : ℕ}
     (α : Fin L → Fin R → Fin Q → ℝ)
     (ψ φ : Fin L → ℝ → ℝ) (u v : Fin R → S → ℝ) (g h : Fin Q → M → ℝ) :
     causalMarkedLowRankKernel α ψ φ u v g h = fun t' t s' s m' m ↦
-      if t' < t then markedLowRankKernel α ψ φ u v g h t' t s' s m' m else 0 :=
+      if t' < t then markedLowRankKernel α ψ φ u v g h t' t s' s m' m else 0 := by
   rfl
 
 /-- Pointwise evaluation of `causalMarkedLowRankKernel`. -/
@@ -220,7 +219,7 @@ theorem causalMarkedLowRankKernel_apply {S M : Type*} [Sub S] {L R Q : ℕ}
     (ψ φ : Fin L → ℝ → ℝ) (u v : Fin R → S → ℝ) (g h : Fin Q → M → ℝ)
     (t' t : ℝ) (s' s : S) (m' m : M) :
     causalMarkedLowRankKernel α ψ φ u v g h t' t s' s m' m =
-      if t' < t then markedLowRankKernel α ψ φ u v g h t' t s' s m' m else 0 :=
+      if t' < t then markedLowRankKernel α ψ φ u v g h t' t s' s m' m else 0 := by
   rfl
 
 /-- Conditional intensity function $\lambda(t, s, m)$ of a marked spatio-temporal point process
@@ -237,7 +236,7 @@ theorem markedConditionalIntensity_def {S M ι : Type*} [Fintype ι]
     (events : ι → ℝ × S × M) :
     markedConditionalIntensity μ k events = fun t s m ↦
       μ t s m + ∑ j ∈ Finset.univ.filter (fun j ↦ (events j).1 < t),
-        k (events j).1 t (events j).2.1 s (events j).2.2 m :=
+        k (events j).1 t (events j).2.1 s (events j).2.2 m := by
   rfl
 
 /-- Pointwise evaluation of `markedConditionalIntensity`. -/
@@ -247,7 +246,7 @@ theorem markedConditionalIntensity_apply {S M ι : Type*} [Fintype ι]
     (events : ι → ℝ × S × M) (t : ℝ) (s : S) (m : M) :
     markedConditionalIntensity μ k events t s m =
       μ t s m + ∑ j ∈ Finset.univ.filter (fun j ↦ (events j).1 < t),
-        k (events j).1 t (events j).2.1 s (events j).2.2 m :=
+        k (events j).1 t (events j).2.1 s (events j).2.2 m := by
   rfl
 
 /-- When the mark rank is `Q = 1` with unit mark basis functions `g 0 = 1` and `h 0 = 1`,
@@ -413,7 +412,7 @@ def mixture2x2Alpha (l r : Fin 2) : ℝ :=
   | 1, 1 => (0.525 : ℝ)
 
 /-- Explicit $2 \times 2$ non-stationary spatio-temporal mixture kernel from Section 4.2.1 of
-`arXiv:2504.06364v1`, defined as a causal rank-(2, 2) `causalSpatioTemporalLowRankKernel`. -/
+`arXiv:2504.06364v2`, defined as a causal rank-(2, 2) `causalSpatioTemporalLowRankKernel`. -/
 def mixture2x2Kernel (t' t : ℝ) (s' s : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   causalSpatioTemporalLowRankKernel mixture2x2Alpha
     ![mixture2x2Psi1, mixture2x2Psi2] ![mixture2x2Phi1, mixture2x2Phi2]
@@ -423,7 +422,7 @@ def mixture2x2Kernel (t' t : ℝ) (s' s : EuclideanSpace ℝ (Fin 2)) : ℝ :=
 theorem mixture2x2Kernel_def :
     mixture2x2Kernel = causalSpatioTemporalLowRankKernel mixture2x2Alpha
       ![mixture2x2Psi1, mixture2x2Psi2] ![mixture2x2Phi1, mixture2x2Phi2]
-      ![mixture2x2U1, mixture2x2U2] ![mixture2x2V1, mixture2x2V2] :=
+      ![mixture2x2U1, mixture2x2U2] ![mixture2x2V1, mixture2x2V2] := by
   rfl
 
 /-- Explicit expansion of `mixture2x2Kernel t' t s' s` for `t' < t`. -/

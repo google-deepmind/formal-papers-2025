@@ -1,5 +1,7 @@
 # Convergence of Gradient-Based Training for Linear Graph Neural Networks (`arXiv:2501.14440v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Convergence of gradient based training for linear Graph Neural Networks* by Dhiraj Patel, Anton Savostianov, and Michael T. Schaub (`arXiv:2501.14440v1`).
 
 ## Source & Attribution

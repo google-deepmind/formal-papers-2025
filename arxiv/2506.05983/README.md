@@ -1,5 +1,7 @@
 # Capacity of MIMO Systems Aided by Microwave Linear Analog Computers (MiLACs)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Matteo Nerini and Bruno Clerckx, *Capacity of MIMO Systems Aided by Microwave Linear Analog Computers (MiLACs)* (`arXiv:2506.05983v1`).
 
 ## Formalization Notes

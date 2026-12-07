@@ -23,7 +23,7 @@ import Mathlib.Data.Set.Basic
 # Sequent-Based Base-Extension Semantics: Atomic Bases, Derivability, and Formula Degree
 
 Foundational syntax, atomic sequent bases, context-weakened atomic derivability, structural and
-cut-free bases, and formula complexity measures over `IntFormula At` (`arXiv:2505.18589v1`,
+cut-free bases, and formula complexity measures over `IntFormula At` (`arXiv:2505.18589v2`,
 Section 2.1).
 
 ## Main declarations

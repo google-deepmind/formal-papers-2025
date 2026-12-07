@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: TOM HUTCHCROFT, NICOLAS MONOD, OMER TAMUZ,
    "A fixed-point theorem for face maps, or deletion-tolerant random finite sets",
-   arXiv:2505.21484v1 (arXiv:2505.21484), https://arxiv.org/abs/2505.21484, DOI:
+   arXiv:2505.21484v2 (arXiv:2505.21484), https://arxiv.org/abs/2505.21484, DOI:
    https://doi.org/10.1017/s0305004126101868. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.Probability.Independence.InfinitePi
 
 Foundational definitions, iteration identities, and joint ergodicity reductions for Section 6
 (`\label{sec:Finetti}`, lines 592--678) of Tom Hutchcroft, Nicolas Monod, and Omer Tamuz,
-*A fixed-point theorem for face maps, or deletion-tolerant random finite sets*, `arXiv:2505.21484v1`
+*A fixed-point theorem for face maps, or deletion-tolerant random finite sets*, `arXiv:2505.21484v2`
 (`arXiv:2505.21484`; compiled source `sums.tex`).
 
 On the sequence space `ℕ+ → X` over an arbitrary measurable space `(X, Σ)`, the coordinate deletion

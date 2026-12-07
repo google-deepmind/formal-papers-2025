@@ -23,27 +23,27 @@ import Mathlib.Tactic.Ring
 /-!
 # Cylindrical Networks, Boundary Measurements, and Network Cuts
 
-This module formalizes Section 2 (`\label{sec:prelim}`) and Section 3.1–3.2
-(`\label{def:subnetwork}`, `\label{rem:network_decomp}`) of David Whiting,
+This module formalizes Section 2 and Section 3.1–3.2 of David Whiting,
 *Boundary measurements of positive networks on a cylinder of maximal rank 2 and 3*
 (`arXiv:2503.19275`):
 
-- `Papers.«arxiv-2503.19275».CylindricalNetwork` (`Definition 2.1`): finite acyclic weighted
-  directed networks embedded in a cylinder `S¹ × [a, b]` (`a < b`) with continuous edge arcs,
-  sources on `S¹ × {a}`, sinks on `S¹ × {b}`, and non-source/non-sink vertices in `S¹ × (a, b)`.
-- `Papers.«arxiv-2503.19275».CylindricalNetwork.inDegree`, `outDegree`, `degree`
+- `Papers.arxiv_2503_19275.CylindricalNetwork` (`Definition 2.1` & `Remark 2.3`): finite acyclic
+  weighted directed networks embedded in a cylinder `S¹ × [a, b]` (`a < b`) with strictly axially
+  monotone continuous edge arcs, sources on `S¹ × {a}`, sinks on `S¹ × {b}`, and non-source/
+  non-sink vertices in `S¹ × (a, b)`.
+- `Papers.arxiv_2503_19275.CylindricalNetwork.inDegree`, `outDegree`, `degree`
   (`Definition 2.2`), `exists_strict_axial_embedding` (`Remark 2.3`), and `IsPerfect`
   (`Definition 2.4`).
-- `Papers.«arxiv-2503.19275».DirectedWalk`, `DirectedWalk.weight` (`Definition 2.5`),
+- `Papers.arxiv_2503_19275.DirectedWalk`, `DirectedWalk.weight` (`Definition 2.5`),
   `boundaryMeasurement`, `IsCoherentBoundaryOrder`, `boundaryMatrix`, and
   `IsBoundaryMeasurementMatrix` (`Definition 2.6`).
-- `Papers.«arxiv-2503.19275».exists_nonperfect_without_perfect_lift` showing necessity of
-  non-isolation in `Lemma 2.7` (`\label{lem:perfect_networks}`; proved in `PerfectNetworks.lean`).
-- `Papers.«arxiv-2503.19275».identityNetwork` (`Remark 3.2`, `\label{rem:network_decomp}`;
+- `Papers.arxiv_2503_19275.exists_nonperfect_without_perfect_lift` showing necessity of
+  non-isolation in `Lemma 2.7` (proved in `PerfectNetworks.lean`).
+- `Papers.arxiv_2503_19275.identityNetwork` (`Remark 3.2`;
   network cuts and `Figure 1`/`Figure 2` are in `NetworkExamples.lean`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_19275
 
@@ -55,6 +55,7 @@ inductive DirectedWalk {V E : Type} (src dst : E → V) : V → V → Type where
   | cons (e : E) {w : V} : DirectedWalk src dst (dst e) w → DirectedWalk src dst (src e) w
 
 /-- Number of edges in a directed walk (`Definition 2.5`). -/
+@[expose]
 def DirectedWalk.length {V E : Type} {src dst : E → V} {u v : V} :
     DirectedWalk src dst u v → ℕ
   | .nil => 0
@@ -72,6 +73,7 @@ theorem DirectedWalk.length_cons {V E : Type} {src dst : E → V}
   rfl
 
 /-- Multiplicative weight `w(p) := ∏ᵢ w(αᵢ)` of a directed walk (`Definition 2.5`). -/
+@[expose]
 def DirectedWalk.weight {V E : Type} {src dst : E → V} (w : E → {x : ℝ // 0 < x}) {u v : V} :
     DirectedWalk src dst u v → ℝ
   | .nil => 1
@@ -198,18 +200,23 @@ end DirectedWalks
 
 section NetworkDefinition
 
-/-- **Definition 2.1**: A finite positive-weight directed network `N = (V, E, w)` embedded in a
-cylinder `S¹ × [a, b]` (`a < b`) via continuous edge arcs `C([0, 1], S¹ × [a, b])` such that
-vertices on `S¹ × {a}` are sources, vertices on `S¹ × {b}` are sinks, interior vertices in
-`S¹ × (a, b)` are neither sources nor sinks, and `(V, E)` contains no oriented cycle. -/
+/-- **Definition 2.1 & Remark 2.3**: A finite positive-weight directed network `N = (V, E, w)`
+embedded in a cylinder `S¹ × [a, b]` (`a < b`) via continuous edge arcs `C([0, 1], S¹ × [a, b])`
+such that vertices on `S¹ × {a}` are sources, vertices on `S¹ × {b}` are sinks, interior vertices in
+`S¹ × (a, b)` are neither sources nor sinks, `(V, E)` contains no oriented cycle, and edges follow
+the `Remark 2.3` strictly monotone axial orientation (`embedE_strictMono`). -/
 structure CylindricalNetwork where
   /-- Finite vertex set `V`. -/
   V : Type
+  /-- Fintype instance on `V`. -/
   [fintypeV : Fintype V]
+  /-- Decidable equality on `V`. -/
   [decEqV : DecidableEq V]
   /-- Finite directed edge set `E`. -/
   E : Type
+  /-- Fintype instance on `E`. -/
   [fintypeE : Fintype E]
+  /-- Decidable equality on `E`. -/
   [decEqE : DecidableEq E]
   /-- Tail (source) endpoint of each edge. -/
   src : E → V
@@ -234,6 +241,7 @@ structure CylindricalNetwork where
     ∀ (t₁ t₂ : Set.Icc (0 : ℝ) 1),
       0 < (t₁ : ℝ) → (t₁ : ℝ) < 1 → 0 < (t₂ : ℝ) → (t₂ : ℝ) < 1 →
       embedE e₁ t₁ ≠ embedE e₂ t₂
+  /-- Upward-embedding convention (`Remark 2.3`): edge arcs are strictly axially monotone. -/
   embedE_strictMono : ∀ (e : E) (s₁ s₂ : Set.Icc (0 : ℝ) 1),
     s₁ < s₂ → ((embedE e s₁).2 : ℝ) < ((embedE e s₂).2 : ℝ)
   boundary_in : ∀ v : V, ((embedV v).2 : ℝ) = a → ∀ e : E, dst e ≠ v
@@ -250,6 +258,7 @@ instance {N : CylindricalNetwork} : DecidableEq N.E := N.decEqE
 namespace CylindricalNetwork
 
 /-- A vertex `v` is a source (`v ∈ V ∩ (S¹ × {a})`). -/
+@[expose]
 def IsSource (N : CylindricalNetwork) (v : N.V) : Prop :=
   ((N.embedV v).2 : ℝ) = N.a
 
@@ -258,6 +267,7 @@ theorem IsSource_def (N : CylindricalNetwork) (v : N.V) :
     N.IsSource v = (((N.embedV v).2 : ℝ) = N.a) := rfl
 
 /-- A vertex `v` is a sink (`v ∈ V ∩ (S¹ × {b})`). -/
+@[expose]
 def IsSink (N : CylindricalNetwork) (v : N.V) : Prop :=
   ((N.embedV v).2 : ℝ) = N.b
 
@@ -266,6 +276,7 @@ theorem IsSink_def (N : CylindricalNetwork) (v : N.V) :
     N.IsSink v = (((N.embedV v).2 : ℝ) = N.b) := rfl
 
 /-- A vertex `v` is an interior vertex (`v ∈ V ∩ (S¹ × (a, b))`). -/
+@[expose]
 def IsInterior (N : CylindricalNetwork) (v : N.V) : Prop :=
   N.a < ((N.embedV v).2 : ℝ) ∧ ((N.embedV v).2 : ℝ) < N.b
 
@@ -303,6 +314,7 @@ theorem src_snd_lt_dst_snd (N : CylindricalNetwork) (e : N.E) :
   rwa [N.embedE_zero e, N.embedE_one e] at hlt
 
 /-- In-degree of `v` in `N`. -/
+@[expose]
 def inDegree (N : CylindricalNetwork) (v : N.V) : ℕ :=
   (Finset.univ.filter fun e : N.E ↦ N.dst e = v).card
 
@@ -311,6 +323,7 @@ theorem inDegree_def (N : CylindricalNetwork) (v : N.V) :
     N.inDegree v = (Finset.univ.filter fun e : N.E ↦ N.dst e = v).card := rfl
 
 /-- Out-degree of `v` in `N`. -/
+@[expose]
 def outDegree (N : CylindricalNetwork) (v : N.V) : ℕ :=
   (Finset.univ.filter fun e : N.E ↦ N.src e = v).card
 
@@ -319,6 +332,7 @@ theorem outDegree_def (N : CylindricalNetwork) (v : N.V) :
     N.outDegree v = (Finset.univ.filter fun e : N.E ↦ N.src e = v).card := rfl
 
 /-- **Definition 2.2**: Total degree (valency) `deg(v)` of `v` in `N`. -/
+@[expose]
 def degree (N : CylindricalNetwork) (v : N.V) : ℕ :=
   N.inDegree v + N.outDegree v
 
@@ -328,36 +342,39 @@ theorem degree_def (N : CylindricalNetwork) (v : N.V) :
 
 /-- **Definition 2.4**: `N` is perfect if every source and sink has degree `1` and every interior
 vertex has degree `3`. -/
+@[expose]
 def IsPerfect (N : CylindricalNetwork) : Prop :=
   (∀ v : N.V, N.IsSource v → N.degree v = 1) ∧
   (∀ v : N.V, N.IsSink v → N.degree v = 1) ∧
   (∀ v : N.V, N.IsInterior v → N.degree v = 3)
 
-private theorem exists_topological_rank (N : CylindricalNetwork) :
-    ∀ (k : ℕ) (S : Finset N.V), S.card = k →
-      ∃ rk : N.V → ℕ,
+private theorem exists_topological_rank {V E : Type}
+    {src dst : E → V} (hacyc : ∀ (v : V) (p : DirectedWalk src dst v v), p = .nil) :
+    ∀ (k : ℕ) (S : Finset V), S.card = k →
+      ∃ rk : V → ℕ,
         (∀ v ∈ S, rk v < k) ∧
-        (∀ u ∈ S, ∀ v ∈ S, (∃ e : N.E, N.src e = u ∧ N.dst e = v) → rk u < rk v)
+        (∀ u ∈ S, ∀ v ∈ S, (∃ e : E, src e = u ∧ dst e = v) → rk u < rk v)
   | 0, S, hcard => by
       have hemp : S = ∅ := Finset.card_eq_zero.mp hcard
       subst hemp
       exact ⟨fun _ ↦ 0, by simp, by simp⟩
   | k + 1, S, hcard => by
+      classical
       have hsne : S.Nonempty := Finset.card_pos.mp (by omega)
-      have hex_max : ∃ vmax ∈ S, ∀ e : N.E, N.src e = vmax → N.dst e ∉ S := by
+      have hex_max : ∃ vmax ∈ S, ∀ e : E, src e = vmax → dst e ∉ S := by
         by_contra hcon
         push Not at hcon
         obtain ⟨v₀, hv₀⟩ := hsne
-        let SubV := {v : N.V // v ∈ S}
-        have hstep : ∀ x : SubV, ∃ (y : SubV) (e : N.E), N.src e = x.1 ∧ N.dst e = y.1 := by
+        let SubV := {v : V // v ∈ S}
+        have hstep : ∀ x : SubV, ∃ (y : SubV) (e : E), src e = x.1 ∧ dst e = y.1 := by
           intro x
           obtain ⟨e, hsrc, hdst⟩ := hcon x.1 x.2
-          exact ⟨⟨N.dst e, hdst⟩, e, hsrc, rfl⟩
+          exact ⟨⟨dst e, hdst⟩, e, hsrc, rfl⟩
         let nextV : SubV → SubV := fun x ↦ (hstep x).choose
-        let nextE : ∀ x : SubV, N.E := fun x ↦ (hstep x).choose_spec.choose
-        have hnext_src : ∀ x : SubV, N.src (nextE x) = x.1 :=
+        let nextE : ∀ x : SubV, E := fun x ↦ (hstep x).choose_spec.choose
+        have hnext_src : ∀ x : SubV, src (nextE x) = x.1 :=
           fun x ↦ (hstep x).choose_spec.choose_spec.1
-        have hnext_dst : ∀ x : SubV, N.dst (nextE x) = (nextV x).1 :=
+        have hnext_dst : ∀ x : SubV, dst (nextE x) = (nextV x).1 :=
           fun x ↦ (hstep x).choose_spec.choose_spec.2
         let seq : ℕ → SubV := Nat.rec ⟨v₀, hv₀⟩ (fun _ cur ↦ nextV cur)
         have hcard_sub : Fintype.card SubV < Fintype.card (Fin (k + 2)) := by
@@ -367,34 +384,34 @@ private theorem exists_topological_rank (N : CylindricalNetwork) :
         wlog hlt : i.val < j.val generalizing i j
         · exact this j i hij_ne.symm hij_eq.symm (by omega)
         obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le (Nat.succ_le_of_lt hlt)
-        let stepWalk : ∀ t : ℕ, DirectedWalk N.src N.dst (seq t).1 (seq (t + 1)).1 :=
+        let stepWalk : ∀ t : ℕ, DirectedWalk src dst (seq t).1 (seq (t + 1)).1 :=
           fun t ↦
-            Eq.ndrec (motive := fun u ↦ DirectedWalk N.src N.dst u (seq (t + 1)).1)
-              (Eq.ndrec (motive := fun v ↦ DirectedWalk N.src N.dst (N.src (nextE (seq t))) v)
+            Eq.ndrec (motive := fun u ↦ DirectedWalk src dst u (seq (t + 1)).1)
+              (Eq.ndrec (motive := fun v ↦ DirectedWalk src dst (src (nextE (seq t))) v)
                 (.cons (nextE (seq t)) .nil) (hnext_dst (seq t)))
               (hnext_src (seq t))
         have hstepWalk_len : ∀ t : ℕ, (stepWalk t).length = 1 := by
           intro t
-          have h1 : ∀ (v : N.V) (hv : N.dst (nextE (seq t)) = v),
-              (Eq.ndrec (motive := fun x ↦ DirectedWalk N.src N.dst (N.src (nextE (seq t))) x)
+          have h1 : ∀ (v : V) (hv : dst (nextE (seq t)) = v),
+              (Eq.ndrec (motive := fun x ↦ DirectedWalk src dst (src (nextE (seq t))) x)
                 (.cons (nextE (seq t)) .nil) hv).length = 1 := by
             rintro _ rfl; rfl
-          have h2 : ∀ (u : N.V) (hu : N.src (nextE (seq t)) = u)
-              (q : DirectedWalk N.src N.dst (N.src (nextE (seq t))) (seq (t + 1)).1),
-              (Eq.ndrec (motive := fun x ↦ DirectedWalk N.src N.dst x (seq (t + 1)).1)
+          have h2 : ∀ (u : V) (hu : src (nextE (seq t)) = u)
+              (q : DirectedWalk src dst (src (nextE (seq t))) (seq (t + 1)).1),
+              (Eq.ndrec (motive := fun x ↦ DirectedWalk src dst x (seq (t + 1)).1)
                 q hu).length = q.length := by
             rintro _ rfl _; rfl
           dsimp [stepWalk]
           rw [h2, h1]
-        let walkSeq : ∀ (t d : ℕ), DirectedWalk N.src N.dst (seq t).1 (seq (t + d + 1)).1 :=
+        let walkSeq : ∀ (t d : ℕ), DirectedWalk src dst (seq t).1 (seq (t + d + 1)).1 :=
           fun t d ↦
-            Nat.rec (motive := fun d ↦ DirectedWalk N.src N.dst (seq t).1 (seq (t + d + 1)).1)
+            Nat.rec (motive := fun d ↦ DirectedWalk src dst (seq t).1 (seq (t + d + 1)).1)
               (stepWalk t)
               (fun d ih ↦
                 have hidx : t + d + 1 + 1 = t + (d + 1) + 1 := by omega
                 ih.append
                   (Eq.ndrec (motive := fun n ↦
-                    DirectedWalk N.src N.dst (seq (t + d + 1)).1 (seq n).1)
+                    DirectedWalk src dst (seq (t + d + 1)).1 (seq n).1)
                     (stepWalk (t + d + 1)) hidx))
               d
         have hwalk_len : ∀ (t d : ℕ), (walkSeq t d).length = d + 1 := by
@@ -408,24 +425,24 @@ private theorem exists_topological_rank (N : CylindricalNetwork) :
         have hj_eq : i.val + d + 1 = j.val := by omega
         have hv_eq : (seq (i.val + d + 1)).1 = (seq i.val).1 := by
           rw [hj_eq]; exact congrArg Subtype.val hij_eq.symm
-        let w₀ : DirectedWalk N.src N.dst (seq i.val).1 (seq i.val).1 :=
-          Eq.ndrec (motive := fun x ↦ DirectedWalk N.src N.dst (seq i.val).1 x)
+        let w₀ : DirectedWalk src dst (seq i.val).1 (seq i.val).1 :=
+          Eq.ndrec (motive := fun x ↦ DirectedWalk src dst (seq i.val).1 x)
             (walkSeq i.val d) hv_eq
         have hw₀_len : w₀.length = d + 1 := by
-          have hlen3 : ∀ (x : N.V) (hx : (seq (i.val + d + 1)).1 = x),
-              (Eq.ndrec (motive := fun y ↦ DirectedWalk N.src N.dst (seq i.val).1 y)
+          have hlen3 : ∀ (x : V) (hx : (seq (i.val + d + 1)).1 = x),
+              (Eq.ndrec (motive := fun y ↦ DirectedWalk src dst (seq i.val).1 y)
                 (walkSeq i.val d) hx).length = (walkSeq i.val d).length := by
             rintro _ rfl; rfl
           dsimp [w₀]
           rw [hlen3, hwalk_len]
-        have hnil := N.acyclic (seq i.val).1 w₀
+        have hnil := hacyc (seq i.val).1 w₀
         rw [hnil] at hw₀_len
         simp [DirectedWalk.length] at hw₀_len
       obtain ⟨vmax, hvmax, hno_out⟩ := hex_max
       let S' := S.erase vmax
       have hcard' : S'.card = k := by
         rw [Finset.card_erase_of_mem hvmax, hcard]; omega
-      obtain ⟨rk', hrk'_lt, hrk'_edge⟩ := exists_topological_rank N k S' hcard'
+      obtain ⟨rk', hrk'_lt, hrk'_edge⟩ := exists_topological_rank hacyc k S' hcard'
       refine ⟨fun v ↦ if v = vmax then k else rk' v, ?_, ?_⟩
       · intro v hv
         by_cases hvm : v = vmax
@@ -441,74 +458,81 @@ private theorem exists_topological_rank (N : CylindricalNetwork) :
         · simp only [hu_ne, hvm, ↓reduceIte]
           exact hrk'_edge u hu' v (Finset.mem_erase.2 ⟨hvm, hv⟩) ⟨e, hsrc, hdst⟩
 
-/-- **Remark 2.3**: Every acyclic cylindrical network admits a topological height assignment
-`h : V → [a, b]` agreeing with `a` on sources and `b` on sinks such that every arrow `e : u → v`
-points strictly forward (`h(src e) < h(dst e)`). -/
-theorem exists_strict_axial_embedding (N : CylindricalNetwork) :
-    ∃ h : N.V → Set.Icc N.a N.b,
-      (∀ v : N.V, N.IsSource v → (h v : ℝ) = N.a) ∧
-      (∀ v : N.V, N.IsSink v → (h v : ℝ) = N.b) ∧
-      (∀ v : N.V, N.IsInterior v → N.a < (h v : ℝ) ∧ (h v : ℝ) < N.b) ∧
-      (∀ e : N.E, (h (N.src e) : ℝ) < (h (N.dst e) : ℝ)) := by
+/-- **Remark 2.3**: Every finite acyclic directed graph `(V, E)` with disjoint boundary predicates
+`isSrc` (no incoming edges) and `isSnk` (no outgoing edges) admits a topological height assignment
+`h : V → [a, b]` agreeing with `a` on sources and `b` on sinks, taking values in `(a, b)` on
+interior vertices, and orienting every edge strictly forward (`h(src e) < h(dst e)`). -/
+theorem exists_strict_axial_embedding {V E : Type} [Finite V]
+    (src dst : E → V) (a b : ℝ) (hab : a < b) (isSrc isSnk : V → Prop)
+    (hdisj : ∀ v : V, ¬ (isSrc v ∧ isSnk v))
+    (hbound_in : ∀ v : V, isSrc v → ∀ e : E, dst e ≠ v)
+    (hbound_out : ∀ v : V, isSnk v → ∀ e : E, src e ≠ v)
+    (hacyc : ∀ (v : V) (p : DirectedWalk src dst v v), p = .nil) :
+    ∃ h : V → Set.Icc a b,
+      (∀ v : V, isSrc v → (h v : ℝ) = a) ∧
+      (∀ v : V, isSnk v → (h v : ℝ) = b) ∧
+      (∀ v : V, ¬ isSrc v → ¬ isSnk v → a < (h v : ℝ) ∧ (h v : ℝ) < b) ∧
+      (∀ e : E, (h (src e) : ℝ) < (h (dst e) : ℝ)) := by
+  classical
+  let : Fintype V := Fintype.ofFinite V
   obtain ⟨rk, hrk_lt, hrk_edge⟩ :=
-    exists_topological_rank N (Fintype.card N.V) Finset.univ (Finset.card_univ)
-  have hba : 0 < N.b - N.a := sub_pos.mpr N.hab
-  have hden_pos : (0 : ℝ) < (Fintype.card N.V : ℝ) + 2 := by positivity
-  let mid : N.V → ℝ := fun v ↦
-    N.a + (N.b - N.a) * ((rk v : ℝ) + 1) / ((Fintype.card N.V : ℝ) + 2)
-  have hmid_bounds : ∀ v : N.V, N.a < mid v ∧ mid v < N.b := by
+    exists_topological_rank hacyc (Fintype.card V) Finset.univ (Finset.card_univ)
+  have hba : 0 < b - a := sub_pos.mpr hab
+  have hden_pos : (0 : ℝ) < (Fintype.card V : ℝ) + 2 := by positivity
+  let mid : V → ℝ := fun v ↦
+    a + (b - a) * ((rk v : ℝ) + 1) / ((Fintype.card V : ℝ) + 2)
+  have hmid_bounds : ∀ v : V, a < mid v ∧ mid v < b := by
     intro v
     have h1 : (0 : ℝ) < (rk v : ℝ) + 1 := by positivity
-    have hrk_real : (rk v : ℝ) < (Fintype.card N.V : ℝ) :=
+    have hrk_real : (rk v : ℝ) < (Fintype.card V : ℝ) :=
       Nat.cast_lt.mpr (hrk_lt v (Finset.mem_univ v))
-    have h2 : (rk v : ℝ) + 1 < (Fintype.card N.V : ℝ) + 2 := by linarith
+    have h2 : (rk v : ℝ) + 1 < (Fintype.card V : ℝ) + 2 := by linarith
     refine ⟨?_, ?_⟩
     · dsimp [mid]
-      have : 0 < (N.b - N.a) * ((rk v : ℝ) + 1) / ((Fintype.card N.V : ℝ) + 2) :=
+      have : 0 < (b - a) * ((rk v : ℝ) + 1) / ((Fintype.card V : ℝ) + 2) :=
         div_pos (mul_pos hba h1) hden_pos
       linarith
     · dsimp [mid]
-      have hfrac : ((rk v : ℝ) + 1) / ((Fintype.card N.V : ℝ) + 2) < 1 :=
+      have hfrac : ((rk v : ℝ) + 1) / ((Fintype.card V : ℝ) + 2) < 1 :=
         (div_lt_one hden_pos).mpr h2
-      have : (N.b - N.a) * ((rk v : ℝ) + 1) / ((Fintype.card N.V : ℝ) + 2) < N.b - N.a := by
+      have : (b - a) * ((rk v : ℝ) + 1) / ((Fintype.card V : ℝ) + 2) < b - a := by
         rw [mul_div_assoc]; exact mul_lt_of_lt_one_right hba hfrac
       linarith
-  let h : N.V → Set.Icc N.a N.b := fun v ↦
-    if N.IsSource v then ⟨N.a, le_rfl, N.hab.le⟩
-    else if N.IsSink v then ⟨N.b, N.hab.le, le_rfl⟩
+  let h : V → Set.Icc a b := fun v ↦
+    if isSrc v then ⟨a, le_rfl, hab.le⟩
+    else if isSnk v then ⟨b, hab.le, le_rfl⟩
     else ⟨mid v, (hmid_bounds v).1.le, (hmid_bounds v).2.le⟩
   refine ⟨h, ?_, ?_, ?_, ?_⟩
   · intro v hv; simp [h, hv]
   · intro v hv
-    have hns : ¬ N.IsSource v := fun hs ↦ N.hab.ne (hs.symm.trans hv)
+    have hns : ¬ isSrc v := fun hs ↦ hdisj v ⟨hs, hv⟩
     simp [h, hns, hv]
-  · intro v ⟨hva, hvb⟩
-    have hns : ¬ N.IsSource v := fun hs ↦ hva.ne' hs
-    have hnt : ¬ N.IsSink v := fun ht ↦ hvb.ne ht
+  · intro v hns hnt
     simp only [h, hns, hnt, ↓reduceIte]
     exact hmid_bounds v
   · intro e
-    have hsrc_not_sink : ¬ N.IsSink (N.src e) := fun hs ↦ N.boundary_out (N.src e) hs e rfl
-    have hdst_not_src : ¬ N.IsSource (N.dst e) := fun hs ↦ N.boundary_in (N.dst e) hs e rfl
-    have hrk_e : (rk (N.src e) : ℝ) < (rk (N.dst e) : ℝ) :=
-      Nat.cast_lt.mpr (hrk_edge (N.src e) (Finset.mem_univ _) (N.dst e) (Finset.mem_univ _)
+    have hsrc_not_sink : ¬ isSnk (src e) := fun hs ↦ hbound_out (src e) hs e rfl
+    have hdst_not_src : ¬ isSrc (dst e) := fun hs ↦ hbound_in (dst e) hs e rfl
+    have hrk_e : (rk (src e) : ℝ) < (rk (dst e) : ℝ) :=
+      Nat.cast_lt.mpr (hrk_edge (src e) (Finset.mem_univ _) (dst e) (Finset.mem_univ _)
         ⟨e, rfl, rfl⟩)
-    by_cases hs_src : N.IsSource (N.src e)
+    by_cases hs_src : isSrc (src e)
     · simp only [h, hs_src, hdst_not_src, ↓reduceIte]
       split_ifs with hd_snk
-      · exact N.hab
-      · exact (hmid_bounds (N.dst e)).1
+      · exact hab
+      · exact (hmid_bounds (dst e)).1
     · simp only [h, hs_src, hsrc_not_sink, hdst_not_src, ↓reduceIte]
       split_ifs with hd_snk
-      · exact (hmid_bounds (N.src e)).2
+      · exact (hmid_bounds (src e)).2
       · dsimp [mid]
-        have hlt_num : (N.b - N.a) * ((rk (N.src e) : ℝ) + 1) <
-            (N.b - N.a) * ((rk (N.dst e) : ℝ) + 1) :=
+        have hlt_num : (b - a) * ((rk (src e) : ℝ) + 1) <
+            (b - a) * ((rk (dst e) : ℝ) + 1) :=
           mul_lt_mul_of_pos_left (by linarith) hba
         linarith [div_lt_div_of_pos_right hlt_num hden_pos]
 
 /-- Sum of multiplicative weights `∏_{e ∈ p} w(e)` of all directed walks of length `k` from `u`
 to `v` in `N` (`Definition 2.5`–`2.6`). -/
+@[expose]
 def walkWeightSumOfLen (N : CylindricalNetwork) : ℕ → N.V → N.V → ℝ
   | 0, u, v => if u = v then 1 else 0
   | k + 1, u, v =>
@@ -544,15 +568,16 @@ theorem walkWeightSumOfLen_succ_dst (N : CylindricalNetwork) (k : ℕ) (u v : N.
       simp_rw [← mul_assoc]
       rw [← Finset.sum_mul, ← walkWeightSumOfLen_succ]
 
-theorem walkWeightSumOfLen_nonneg (N : CylindricalNetwork) :
-    ∀ (k : ℕ) (u v : N.V), 0 ≤ walkWeightSumOfLen N k u v
-  | 0, u, v => by
+theorem walkWeightSumOfLen_nonneg (N : CylindricalNetwork) (k : ℕ) (u v : N.V) :
+    0 ≤ walkWeightSumOfLen N k u v := by
+  induction k generalizing u with
+  | zero =>
       dsimp [walkWeightSumOfLen]
       split_ifs <;> norm_num
-  | k + 1, u, v => by
+  | succ k ih =>
       dsimp [walkWeightSumOfLen]
       refine Finset.sum_nonneg fun e _ ↦ ?_
-      exact mul_nonneg (N.weight e).2.le (walkWeightSumOfLen_nonneg N k (N.dst e) v)
+      exact mul_nonneg (N.weight e).2.le (ih (N.dst e))
 
 theorem weight_le_walkWeightSumOfLen (N : CylindricalNetwork) :
     ∀ {u v : N.V} (p : DirectedWalk N.src N.dst u v),
@@ -573,6 +598,7 @@ theorem weight_le_walkWeightSumOfLen (N : CylindricalNetwork) :
       exact hterm.trans hsum
 
 /-- **Definition 2.6**: Boundary measurement `M_{ij} := ∑_{p ∈ P_{ij}} w(p)` between `u` and `v`. -/
+@[expose]
 def boundaryMeasurement (N : CylindricalNetwork) (u v : N.V) : ℝ :=
   ∑ k ∈ Finset.range (Fintype.card N.V), walkWeightSumOfLen N k u v
 
@@ -599,6 +625,7 @@ theorem boundaryMeasurement_pos_of_walk (N : CylindricalNetwork) {u v : N.V}
 /-- Coherent boundary circle orientation (`Definition 2.6`): both boundary circles `S¹ × {a}` and
 `S¹ × {b}` are oriented in the same direction (both positively or both negatively) with respect to
 the cyclic ordering of sources and sinks around each circle. -/
+@[expose]
 def IsCoherentBoundaryOrder {m n : ℕ} (N : CylindricalNetwork)
     (srcs : Fin m ↪ N.V) (snks : Fin n ↪ N.V) : Prop :=
   ∃ (θ_src θ_snk : ℝ),
@@ -617,6 +644,7 @@ def IsCoherentBoundaryOrder {m n : ℕ} (N : CylindricalNetwork)
 
 /-- **Definition 2.6**: The `m × n` boundary measurement matrix `M := {M_{ij}}` of `N` with
 respect to ordered sources `srcs` and ordered sinks `snks`. -/
+@[expose]
 def boundaryMatrix {m n : ℕ} (N : CylindricalNetwork)
     (srcs : Fin m ↪ N.V) (snks : Fin n ↪ N.V) : Matrix (Fin m) (Fin n) ℝ :=
   Matrix.of fun i j ↦ boundaryMeasurement N (srcs i) (snks j)
@@ -640,6 +668,7 @@ theorem boundaryMatrix_isNonneg {m n : ℕ} (N : CylindricalNetwork)
 end CylindricalNetwork
 
 /-- `M` is a boundary measurement matrix for some cylindrical network `N` (`Definition 2.6`). -/
+@[expose]
 def IsBoundaryMeasurementMatrix {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ) : Prop :=
   ∃ (N : CylindricalNetwork) (srcs : Fin m ↪ N.V) (snks : Fin n ↪ N.V),
     (∀ i : Fin m, N.IsSource (srcs i)) ∧
@@ -655,6 +684,7 @@ section ExamplesAndCuts
 
 /-- Straight segment arc in `Circle × [a, b]` connecting `(Circle.exp θ₁, z₁)` to
 `(Circle.exp θ₂, z₂)`. -/
+@[expose]
 noncomputable def straightCylinderArc {a b : ℝ} (_hab : a < b) (θ₁ θ₂ : ℝ)
     (z₁ z₂ : Set.Icc a b) : C(Set.Icc (0 : ℝ) 1, Circle × Set.Icc a b) where
   toFun t :=
@@ -702,6 +732,7 @@ private lemma arg_circleExp_eq_of_Ico {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1) :
 
 /-- **Remark 3.2 (`identityNetwork`)**: The canonical `m`-strand cylindrical network on
 `Circle × [0, 1]` with `m` parallel edges of weight `1`, realizing `I_m` as a perfect network. -/
+@[expose]
 noncomputable def identityNetwork (m : ℕ) : CylindricalNetwork where
   V := Fin m ⊕ Fin m
   E := Fin m
@@ -983,7 +1014,7 @@ private noncomputable def emptyTwoVertexSrcs : Fin 1 ↪ emptyTwoVertexNetwork.V
 private noncomputable def emptyTwoVertexSnks : Fin 1 ↪ emptyTwoVertexNetwork.V :=
   { toFun := fun _ ↦ (1 : Fin 2), inj' := fun a b _ ↦ Subsingleton.elim a b }
 
-/-- Counterexample showing that `Lemma 2.7` (`\label{lem:perfect_networks}`) requires no isolated
+/-- Counterexample showing that `Lemma 2.7` requires no isolated
 boundary vertices: the `1 × 1` zero matrix `[0]` is the boundary measurement matrix of a
 cylindrical network with one source, one sink, and zero edges, whereas every perfect network with
 one source and one sink has strictly positive `(0, 0)` boundary measurement. -/

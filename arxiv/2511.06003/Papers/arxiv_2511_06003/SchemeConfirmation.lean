@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Atsushi Miki, Toshiyasu Matsushima,
    "Necessary and Sufficient Conditions for Capacity-Achieving Private Information Retrieval
-   with Adversarial Servers", arXiv:2511.06003 (v1), https://arxiv.org/abs/2511.06003. Original
+   with Adversarial Servers", arXiv:2511.06003 (v4), https://arxiv.org/abs/2511.06003. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic
 
 This module complements `Papers.arxiv_2511_06003.Confirmation` with direct scheme-level
 confirmations for Miki and Matsushima, *"Necessary and Sufficient Conditions for
-Capacity-Achieving Private Information Retrieval with Adversarial Servers"* (`arXiv:2511.06003v1`),
+Capacity-Achieving Private Information Retrieval with Adversarial Servers"* (`arXiv:2511.06003v4`),
 under standard Lean axioms:
 
 * **Wang's Non-Colluding ($T = 1$) Robust & Byzantine Capacity Failure**:
@@ -40,6 +40,9 @@ under standard Lean axioms:
   - `downloadRate_wangQuery_eq_wangExactDownloadRate`: when $|K| = T + L_w$, the expected download
     rate `downloadRate Lw (expectedServerDownloadRank (wangQuery z) m)` equals
     `wangExactDownloadRate (T + Lw) T M`.
+  - `downloadRate_wangQuery_ne_wangDownloadRate`: when $|K| = T + L_w$ with $1 \le T$,
+    $0 < L_w$, and $1 \le M$, the expected download rate of `wangQuery z` differs strictly from
+    Section 6.2's stated formula `wangDownloadRate (T + Lw) T M` (`arxiv.tex:1057`).
 * **Sun's Privacy Confirmation, MDS `max` / $T = 1$ Interference Rank, and Subset Monotonicity**:
   - `rank_stackedSubmatrix_eq_sup_of_mds_reconstruction`: literal colluding `max` interference rank
     equality from MDS reconstruction across all $T$-subsets.
@@ -222,6 +225,22 @@ theorem downloadRate_wangQuery_eq_wangExactDownloadRate
   congr 1
   push_cast
   ring
+
+/-- **Refutation of Section 6.2's Stated Download Rate Formula for `wangQuery`
+(`arxiv.tex:1050–1058`)**:
+When $|K| = S = T + L_w$ with $1 \le T$, $0 < L_w$, and $1 \le M$, the true expected download
+rate of `wangQuery z` differs strictly from the Eq. (131) formula `wangDownloadRate` in
+`arxiv.tex:1057` (because every server, not merely a unique server with $z_i = 0$, receives a zero
+query with probability $S^{-M(S-T)}$). -/
+theorem downloadRate_wangQuery_ne_wangDownloadRate
+    {T Lw M : ℕ} {K : Type*} [Field K] [Fintype K]
+    (hT : 1 ≤ T) (hLw : 0 < Lw) (hM : 1 ≤ M) (hK : Fintype.card K = T + Lw)
+    (z : Fin (T + Lw) → K) (m : Fin M) :
+    downloadRate (Lw : ℝ)
+        (expectedServerDownloadRank (wangQuery (T := T) (Lw := Lw) (M := M) z) m) ≠
+      wangDownloadRate (T + Lw) T M := by
+  rw [downloadRate_wangQuery_eq_wangExactDownloadRate hT hK z m]
+  exact (wangDownloadRate_lt_wangExactDownloadRate hT (by omega) hM).ne'
 
 end WangExpectedDownloadRate
 

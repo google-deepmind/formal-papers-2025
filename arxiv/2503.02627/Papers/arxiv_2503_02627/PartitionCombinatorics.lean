@@ -31,15 +31,14 @@ fluctuations of smooth linear statistics of independently perturbed lattices*,
   `Papers.arxiv_2503_02627.lemma_cmb_one`, `Papers.arxiv_2503_02627.lemma_cmb_two`,
   `Papers.arxiv_2503_02627.lemma_cmb_three`, `Papers.arxiv_2503_02627.lemma_cmb`:
   algebraic cumulant generating identity for $a_k(t) = t k + 1$ and the three partition-sum
-  cancellations `\eqref{eq_cmb_1}`, `\eqref{eq_cmb_2}`, and `\eqref{eq_cmb_3}`.
+  cancellations Eq. (13), Eq. (14), and Eq. (15).
 
 ## Source correspondence
 
 - `main.tex`:
-  - `\label{sec:clt_l2}`,
-    `\label{eq_cmb_3}`: `sum_finpartition_prod_linear_card`, `lemma_cmb_one_of_two_le`,
-    `lemma_cmb_one`, `lemma_cmb_two`, `lemma_cmb_three`, `lemma_cmb`.
-  - `\label{sec:clt_l2}`, `\label{eq_kappa_m_Tr_non_asymp}`:
+  - Section 3.2.1, Lemma 3.2, Eq. (13)–(15): `sum_finpartition_prod_linear_card`,
+    `lemma_cmb_one_of_two_le`, `lemma_cmb_one`, `lemma_cmb_two`, `lemma_cmb_three`, `lemma_cmb`.
+  - Section 3.2.1, Eq. (17):
     `sum_Icc_two_finpartition_eq_neg_one`.
 -/
 
@@ -279,7 +278,7 @@ private lemma sum_finpartition_fiberwise_card_parts {m : ℕ} (hm : 1 ≤ m)
   exact Finset.sum_congr rfl fun Q hQ ↦ by rw [(Finset.mem_filter.mp hQ).2]
 
 /-- Algebraic cumulant generating polynomial identity for $a_k(t) = t k + 1$ ($m \ge 2$) from the
-proof of `\label{lemma_cmb}`:
+proof of Lemma 3.2:
 $$\sum_{n=1}^m (-1)^{n-1} (n-1)! \sum_{B_1, \dots, B_n} \prod_{i=1}^n (t |B_i| + 1)
   = (-1)^{m-1} (m - 1)! \, t^m.$$ -/
 theorem sum_finpartition_prod_linear_card {m : ℕ} (hm : 2 ≤ m) (t : ℝ) :
@@ -292,7 +291,7 @@ theorem sum_finpartition_prod_linear_card {m : ℕ} (hm : 2 ≤ m) (t : ℝ) :
     ← setCumulant_eq_sum_finpartition]
   exact setCumulant_linear_card m hm t
 
-/-- First partition identity `\eqref{eq_cmb_1}`, valid for all $m \ge 2$. -/
+/-- First partition identity Eq. (13), valid for all $m \ge 2$. -/
 theorem lemma_cmb_one_of_two_le {m : ℕ} (hm : 2 ≤ m) :
     ∑ n ∈ Finset.Icc 1 m, (-1 : ℝ) ^ (n - 1) * ((n - 1).factorial : ℝ) *
       (((Finset.univ : Finset (Finpartition (Finset.univ : Finset (Fin m)))).filter
@@ -302,7 +301,7 @@ theorem lemma_cmb_one_of_two_le {m : ℕ} (hm : 2 ≤ m) :
   simpa using h0
 
 /-- Sum of signed factorial partition counts over $n \in \{2, \dots, m\}$ equals $-1$ for
-$m \ge 2$ (used in equation `\eqref{eq_kappa_m_Tr_non_asymp}`). -/
+$m \ge 2$ (used in Eq. (17)). -/
 theorem sum_Icc_two_finpartition_eq_neg_one {m : ℕ} (hm : 2 ≤ m) :
     ∑ n ∈ Finset.Icc 2 m, (-1 : ℝ) ^ (n - 1) * ((n - 1).factorial : ℝ) *
       (((Finset.univ : Finset (Finpartition (Finset.univ : Finset (Fin m)))).filter
@@ -324,7 +323,7 @@ theorem sum_Icc_two_finpartition_eq_neg_one {m : ℕ} (hm : 2 ≤ m) :
     Finset.card_singleton] at hall
   linarith
 
-/-- First partition cancellation identity `\eqref{eq_cmb_1}` for
+/-- First partition cancellation identity Eq. (13) for
 $m \ge 3$. -/
 theorem lemma_cmb_one {m : ℕ} (hm : 3 ≤ m) :
     ∑ n ∈ Finset.Icc 1 m, (-1 : ℝ) ^ (n - 1) * ((n - 1).factorial : ℝ) *
@@ -360,7 +359,7 @@ private lemma prod_linear_expand_two {α : Type*} [DecidableEq α] (A : Finset �
     rw [Finset.prod_insert ha, hR t, Finset.sum_insert ha, hoff]
     dsimp only [S₁, S₂]; ring
 
-/-- Third partition cancellation identity `\eqref{eq_cmb_3}` for
+/-- Third partition cancellation identity Eq. (15) for
 $m \ge 3$. -/
 theorem lemma_cmb_three {m : ℕ} (hm : 3 ≤ m) :
     ∑ n ∈ Finset.Icc 1 m, (-1 : ℝ) ^ (n - 1) * ((n - 1).factorial : ℝ) *
@@ -437,7 +436,7 @@ theorem lemma_cmb_three {m : ℕ} (hm : 3 ≤ m) :
   have heq0 : C₂ / 2 = 0 := tendsto_nhds_unique (hlimL.congr' hev) hlimR
   change C₂ = 0; linarith
 
-/-- Second partition cancellation identity `\eqref{eq_cmb_2}` for
+/-- Second partition cancellation identity Eq. (14) for
 $m \ge 3$. -/
 theorem lemma_cmb_two {m : ℕ} (hm : 3 ≤ m) :
     ∑ n ∈ Finset.Icc 1 m, (-1 : ℝ) ^ (n - 1) * ((n - 1).factorial : ℝ) *
@@ -480,8 +479,8 @@ theorem lemma_cmb_two {m : ℕ} (hm : 3 ≤ m) :
     rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
   rw [hm2, h1, mul_zero]
 
-/-- Bundled combinatorial partition cancellation identities: equations
-`\eqref{eq_cmb_1}`, `\eqref{eq_cmb_2}`, and `\eqref{eq_cmb_3}` for all $m \ge 3$. -/
+/-- Bundled combinatorial partition cancellation identities:
+Eq. (13), Eq. (14), and Eq. (15) for all $m \ge 3$. -/
 theorem lemma_cmb {m : ℕ} (hm : 3 ≤ m) :
     (∑ n ∈ Finset.Icc 1 m, (-1 : ℝ) ^ (n - 1) * ((n - 1).factorial : ℝ) *
       (((Finset.univ : Finset (Finpartition (Finset.univ : Finset (Fin m)))).filter

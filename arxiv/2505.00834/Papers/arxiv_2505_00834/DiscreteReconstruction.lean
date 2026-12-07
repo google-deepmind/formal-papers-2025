@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 The Formal Papers contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Formal Papers contributors
+-/
 module
 
 /- Source paper attribution (adapted work):
@@ -29,34 +34,35 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 Formalization of Section 3.1 and Appendix A of Cocke et al. (`arXiv:2505.00834v1`),
 under standard Lean axioms:
 
-1. **Crystal stiffness tensor and Voigt matrix (Appendix A, Eqs. (449)–(461))**:
+1. **Crystal stiffness tensor and Voigt matrix (Appendix A, Eqs. (15)–(16))**:
    `cubicVoigtMatrix`, `crystalAxisStiffness`, Hooke symmetries, isotropic reduction at `α = 0`,
    Voigt matrix identification, stored-energy positivity (`0 < Y`, `-1 < ν < 1/2`, `0 ≤ α`,
    `d ≤ 3`), and grain rotation invariance.
-2. **Discrete finite-element assembly operators (Appendix A, Eqs. (469)–(505))**:
+2. **Discrete finite-element assembly operators (Appendix A, Eqs. (17)–(20))**:
    `boundaryExtensionMatrix` (`Tᵀ T = I` and norm preservation), `elemStrainDispMatrix2D`
    (`B_elem` for 2D bilinear quadrilateral elements), `grainAveragingMatrix` (non-negativity and
    volume-weighted row sums), `nodalEquilibriumMatrix3D`, `equilibriumRhs3D`,
    `nodalEquilibriumGlobal3D`, `uniformAxialLoad3D` (`range Cᵀ` membership and centroid
    equilibrium), and `discreteForwardOp`.
-3. **Discrete zero-or-infinite non-uniqueness and QR null-space projector (Section 3.1, line 506)**:
+3. **Discrete zero-or-infinite non-uniqueness and QR null-space projector
+   (Section 3.1; Appendix A)**:
    `discrete_zero_or_infinite_solutions` (`nG + m < nF`) and `qrNullSpaceProjector`
    (`P = I - Q Qᵀ`).
-4. **Best-approximate discrete Tikhonov reconstruction (Eqs. (167) and (171))**:
+4. **Best-approximate discrete Tikhonov reconstruction (Section 3.1, Eqs. (11) and (12))**:
    `minimizer_unconstrainedProjected_mem_ker`, `constrained_iff_unconstrainedProjected_minimizer`,
    `existsUnique_unconstrainedProjectedTikhonov`, `existsUnique_constrainedTikhonov`, and
    `existsUnique_bestApproximateReconstruction`.
 
 ## Formalization Notes
 
-* Eq. (167) & Eq. (171) (`hedm_strain_recovery.tex:166-172`): equivalence between constrained
-  minimization over `{f | C f = c_F}` and unconstrained projected minimization requires both that
-  `P` be the orthogonal projector onto `ker C` (`P.IsSymm`, matching Appendix A line 506
+* Section 3.1, Eqs. (11) and (12) (`hedm_strain_recovery.tex:166-172`): equivalence between
+  constrained minimization over `{f | C f = c_F}` and unconstrained projected minimization requires
+  both that `P` be the orthogonal projector onto `ker C` (`P.IsSymm`, matching Appendix A line 506
   `P = I - Q Qᵀ`) and that `f_F ∈ range Cᵀ` (`f_F ⊥ ker C`), both of which fail in general
   without those hypotheses (`erratum_tikhonov_equivalence_counterexample`), while holding
   automatically for piecewise-constant axial loads (`uniformAxialLoad3D_mem_range_transpose`).
-* Eq. (480) (`hedm_strain_recovery.tex:480`) omits the `1/2` prefactor in entry `(3, 5)` of
-  `B_elem` (`\frac{\partial \phi_3}{x_2}` instead of `\frac{1}{2}\frac{\partial \phi_3}{x_2}`),
+* Appendix A, Eq. (18) (`hedm_strain_recovery.tex:480`) omits the `1/2` prefactor in entry `(3, 5)`
+  of `B_elem` (`\frac{\partial \phi_3}{x_2}` instead of `\frac{1}{2}\frac{\partial \phi_3}{x_2}`),
   yielding nonzero spurious shear strain on infinitesimal rigid rotations
   (`erratum_elemStrainDispMatrix2D_missing_half_witness`).
 -/
@@ -73,7 +79,7 @@ open scoped Matrix.Norms.Frobenius InnerProductSpace
 section CrystalStiffness
 
 /-- The `6 × 6` cubic elasticity stiffness matrix in reduced Voigt notation
-(Appendix A, Eq. (449)). -/
+(Appendix A, Eq. (15)). -/
 def cubicVoigtMatrix (c11 c12 c44 : ℝ) : Matrix (Fin 6) (Fin 6) ℝ :=
   Elasticity.orthotropicBlockMatrix
     (Matrix.of fun i j : Fin 3 ↦ if i = j then c11 else c12) c44 c44 c44
@@ -89,7 +95,7 @@ theorem isSymm_cubicVoigtMatrix (c11 c12 c44 : ℝ) :
   ext i j; simp [eq_comm]
 
 /-- Crystal-frame fourth-order stiffness tensor in `d` dimensions with Young's modulus `Y`,
-Poisson's ratio `ν`, and cubic anisotropy parameter `α` (Appendix A, Eq. (460)). -/
+Poisson's ratio `ν`, and cubic anisotropy parameter `α` (Appendix A, Eq. (16)). -/
 noncomputable def crystalAxisStiffness {d : ℕ} (Y ν α : ℝ) :
     Elasticity.FourthOrderTensor (Fin d) :=
   fun i j k l ↦
@@ -330,7 +336,7 @@ end CrystalStiffness
 section DiscreteAssembly
 
 /-- Boundary force extension matrix `T ∈ ℝ^{m × p}` mapping boundary DOFs to global nodal DOFs
-along an injective index map `S : Fin p ↪ Fin m` (Appendix A, Eq. (470)). -/
+along an injective index map `S : Fin p ↪ Fin m` (Appendix A, Eq. (17)). -/
 def boundaryExtensionMatrix {m p : ℕ} (S : Fin p ↪ Fin m) : Matrix (Fin m) (Fin p) ℝ :=
   Matrix.of fun i j ↦ if S j = i then 1 else 0
 
@@ -371,7 +377,7 @@ theorem norm_boundaryExtensionMatrix_toEuclideanLin {m p : ℕ} (S : Fin p ↪ F
 
 /-- 2D bilinear quadrilateral element strain--displacement matrix `B_elem ∈ ℝ^{3 × 8}` mapping
 nodal displacements `(u₀, v₀, u₁, v₁, u₂, v₂, u₃, v₃)` to tensorial symmetric strains
-`(ε₁₁, ε₂₂, ε₁₂)` (`hedm_strain_recovery.tex`, Appendix A, Eq. (480)). Note: Eq. (480) omits the
+`(ε₁₁, ε₂₂, ε₁₂)` (Appendix A, Eq. (18), `hedm_strain_recovery.tex:480`). Note: Eq. (18) omits the
 `1/2` prefactor in entry `(3, 5)` (0-indexed `(2, 4)`). -/
 noncomputable def elemStrainDispMatrix2D (dphi1 dphi2 : Fin 4 → ℝ) : Matrix (Fin 3) (Fin 8) ℝ :=
   Matrix.of fun i j ↦
@@ -411,11 +417,11 @@ theorem elemStrainDispMatrix2D_mulVec (dphi1 dphi2 : Fin 4 → ℝ) (u : Fin 4 �
       Fin.sum_univ_eight, Fin.sum_univ_four, uVec]
     norm_num; ring
 
-/-- **Erratum 3 witness (Eq. (480) missing `1/2` in entry `(3, 5)`)**: for standard bilinear shape
-function gradients at the center `(1/2, 1/2)` of `[0, 1]²` and a pure infinitesimal rigid-body
-rotation `u(x, y) = (-y, x)` at the four corners, the corrected `elemStrainDispMatrix2D` produces
-exact zero strain `0`, whereas the published matrix missing `1/2` at 0-indexed entry `(2, 4)` yields
-spurious tensorial shear strain `-1/4 ≠ 0`. -/
+/-- **Erratum 3 witness (Appendix A, Eq. (18) missing `1/2` in entry `(3, 5)`)**: for standard
+bilinear shape function gradients at the center `(1/2, 1/2)` of `[0, 1]²` and a pure infinitesimal
+rigid-body rotation `u(x, y) = (-y, x)` at the four corners, the corrected `elemStrainDispMatrix2D`
+produces exact zero strain `0`, whereas the published matrix missing `1/2` at 0-indexed entry
+`(2, 4)` yields spurious tensorial shear strain `-1/4 ≠ 0`. -/
 theorem erratum_elemStrainDispMatrix2D_missing_half_witness :
     let dphi1 : Fin 4 → ℝ := ![-1 / 2, 1 / 2, 1 / 2, -1 / 2]
     let dphi2 : Fin 4 → ℝ := ![-1 / 2, -1 / 2, 1 / 2, 1 / 2]
@@ -454,7 +460,7 @@ theorem erratum_elemStrainDispMatrix2D_missing_half_witness :
       norm_num at h2
   exact ⟨htrue, hpaper2, hpaper_ne⟩
 
-/-- Volume-weighted grain-averaging matrix `G ∈ ℝ^{nG × nE}` (Appendix A, Eq. (485)). -/
+/-- Volume-weighted grain-averaging matrix `G ∈ ℝ^{nG × nE}` (Appendix A, Eq. (19)). -/
 noncomputable def grainAveragingMatrix {nG nE : ℕ} (grainOf : Fin nE → Fin nG)
     (volElem : Fin nE → ℝ) (volGrain : Fin nG → ℝ) : Matrix (Fin nG) (Fin nE) ℝ :=
   Matrix.of fun g e ↦ if grainOf e = g then volElem e / volGrain g else 0
@@ -499,7 +505,7 @@ theorem grainAveragingMatrix_row_sum_eq_one {nG nE : ℕ} {grainOf : Fin nE → 
   rw [grainAveragingMatrix_row_sum, hpart, div_self hvol]
 
 /-- 3D nodal force and moment equilibrium matrix `C_node ∈ ℝ^{7 × 3}` at boundary node `x` with
-top-surface indicator `isTop` (Appendix A, Eq. (494)). -/
+top-surface indicator `isTop` (Appendix A, Eq. (20)). -/
 def nodalEquilibriumMatrix3D (isTop : Bool) (x : EuclideanSpace ℝ (Fin 3)) :
     Matrix (Fin 7) (Fin 3) ℝ :=
   let ind : ℝ := if isTop then 1 else 0
@@ -527,7 +533,7 @@ theorem nodalEquilibriumMatrix3D_def (isTop : Bool) (x : EuclideanSpace ℝ (Fin
         | 6, 0 => -x 1 | 6, 1 => x 0 | 6, 2 => 0 := by rfl
 
 /-- Right-hand side equilibrium target vector `c_F = (0, F, F, 0, 0, 0, 0)ᵀ` for axial load `F`
-(Appendix A, Eq. (502)). -/
+(Appendix A, Eq. (20)). -/
 noncomputable def equilibriumRhs3D (F : ℝ) : EuclideanSpace ℝ (Fin 7) :=
   WithLp.toLp 2 ![0, F, F, 0, 0, 0, 0]
 
@@ -550,7 +556,7 @@ private lemma nodalEquilibrium_row {nF : ℕ} (isTop : Fin nF → Bool)
   simpa only [toLpLin_apply, mulVec, dotProduct, Fin.sum_univ_three] using h
 
 /-- Exact 3D nodal force and moment balance implied by `∑ k, C_node(x_k) f_k = c_F`
-(Eqs. (494)–(505)): zero net transverse forces, top/bottom axial loads `∓F` summing to zero,
+(Appendix A, Eq. (20)): zero net transverse forces, top/bottom axial loads `∓F` summing to zero,
 and vanishing 3D cross-product moment `∑_k x_k × f_k = 0`. -/
 theorem nodalEquilibrium_force_and_moment_balance {nF : ℕ} (isTop : Fin nF → Bool)
     (pos : Fin nF → EuclideanSpace ℝ (Fin 3)) (f : Fin nF → EuclideanSpace ℝ (Fin 3))
@@ -599,7 +605,7 @@ theorem nodalEquilibrium_force_and_moment_balance {nF : ℕ} (isTop : Fin nF →
 
 /-- Globally assembled 3D nodal equilibrium matrix `C ∈ ℝ^{7 × 3 nF}` concatenating
 `nodalEquilibriumMatrix3D (isTop k) (pos k)` horizontally across all `nF` loaded boundary
-nodes (Appendix A, Eq. (494)). -/
+nodes (Appendix A, Eq. (20)). -/
 def nodalEquilibriumGlobal3D {nF : ℕ} (isTop : Fin nF → Bool)
     (pos : Fin nF → EuclideanSpace ℝ (Fin 3)) : Matrix (Fin 7) (Fin (3 * nF)) ℝ :=
   Matrix.of fun i j ↦
@@ -803,7 +809,7 @@ theorem uniformAxialLoad3D_eq_and_mem_range_transpose {nF : ℕ} (isTop : Fin nF
     ring
 
 /-- Discrete forward linear operator `L = G B K⁻¹ T` mapping prescribed boundary tractions `f`
-to grain-averaged strains (Section 3.1, Eq. (159)). -/
+to grain-averaged strains (Section 3.1, Eq. (10)). -/
 noncomputable def discreteForwardOp {nG nE nN nF : ℕ} (G : Matrix (Fin nG) (Fin nE) ℝ)
     (B : Matrix (Fin nE) (Fin nN) ℝ) (K : Matrix (Fin nN) (Fin nN) ℝ)
     (T : Matrix (Fin nN) (Fin nF) ℝ) : Matrix (Fin nG) (Fin nF) ℝ :=
@@ -970,7 +976,7 @@ end DiscreteNullSpace
 section BestApproximateReconstruction
 
 /-- Constrained Tikhonov objective `‖L f - E‖₂² + (λ² / F²) ‖f‖₂²` on `{f | C f = c_F}`
-(Section 3.1, Eq. (167)). -/
+(Section 3.1, Eq. (11)). -/
 noncomputable def constrainedTikhonovObj {nG nF : ℕ}
     (L : Matrix (Fin nG) (Fin nF) ℝ) (E : EuclideanSpace ℝ (Fin nG))
     (lam F : ℝ) (f : EuclideanSpace ℝ (Fin nF)) : ℝ :=
@@ -983,7 +989,7 @@ theorem constrainedTikhonovObj_def {nG nF : ℕ}
       ‖L.toEuclideanLin f - E‖ ^ 2 + (lam ^ 2 / F ^ 2) * ‖f‖ ^ 2 := by rfl
 
 /-- Unconstrained projected Tikhonov objective `‖L (P f + f_F) - E‖₂² + (λ² / F²) ‖f‖₂²`
-(Section 3.1, Eq. (171)). -/
+(Section 3.1, Eq. (12)). -/
 noncomputable def unconstrainedProjectedTikhonovObj {nG nF : ℕ}
     (L : Matrix (Fin nG) (Fin nF) ℝ) (P : Matrix (Fin nF) (Fin nF) ℝ)
     (fF : EuclideanSpace ℝ (Fin nF)) (E : EuclideanSpace ℝ (Fin nG))
@@ -1009,7 +1015,7 @@ private lemma unconstrainedProjectedTikhonovObj_eq_tikhonovObjective {nG nF : �
     simp only [map_add, toEuclideanLin, ← LinearMap.comp_apply, ← toLpLin_mul_same]; abel
   rw [hres]
 
-/-- Any global minimizer `f*` of the unconstrained projected Tikhonov objective (Eq. (171))
+/-- Any global minimizer `f*` of the unconstrained projected Tikhonov objective (Eq. (12))
 for `0 < λ` and `F ≠ 0` lies in `range P = ker C`, i.e., `P f* = f*` and `C f* = 0`. -/
 theorem minimizer_unconstrainedProjected_mem_ker {nG m nF : ℕ}
     {L : Matrix (Fin nG) (Fin nF) ℝ} {C : Matrix (Fin m) (Fin nF) ℝ}
@@ -1067,8 +1073,8 @@ private lemma constrained_obj_add_orth {nG m nF : ℕ}
     horth, mul_zero, add_zero]
   ring
 
-/-- Exact equivalence between unconstrained minimizers of Eq. (171) and `C g = c_F` constrained
-minimizers of Eq. (167) when `P` is the orthogonal projector onto `ker C` (`P.IsSymm`,
+/-- Exact equivalence between unconstrained minimizers of Eq. (12) and `C g = c_F` constrained
+minimizers of Eq. (11) when `P` is the orthogonal projector onto `ker C` (`P.IsSymm`,
 `P * P = P`, `range P = ker C`, as in Appendix A line 506 `P = I - Q Qᵀ`) and `f_F ∈ range Cᵀ`
 satisfies `C f_F = c_F` (Erratum 5: omitted in `hedm_strain_recovery.tex:166-172`, see
 `erratum_tikhonov_equivalence_counterexample`). -/
@@ -1122,7 +1128,7 @@ theorem constrained_iff_unconstrainedProjected_minimizer {nG m nF : ℕ}
     linarith
 
 /-- Standalone existence and uniqueness of the global minimizer of the unconstrained projected
-Tikhonov objective (Eq. (171)) for any `L`, `P`, `fF`, `E`, `0 < λ`, and `F ≠ 0`. -/
+Tikhonov objective (Eq. (12)) for any `L`, `P`, `fF`, `E`, `0 < λ`, and `F ≠ 0`. -/
 theorem existsUnique_unconstrainedProjectedTikhonov {nG nF : ℕ}
     (L : Matrix (Fin nG) (Fin nF) ℝ) (P : Matrix (Fin nF) (Fin nF) ℝ)
     (fF : EuclideanSpace ℝ (Fin nF)) (E : EuclideanSpace ℝ (Fin nG)) {lam F : ℝ}
@@ -1153,7 +1159,7 @@ theorem existsUnique_unconstrainedProjectedTikhonov {nG nF : ℕ}
   exact (Matrix.tikhonovObjective_eq_iff A b hmu f₁).mp heq
 
 open scoped ComplexOrder in
-/-- Standalone existence and uniqueness of the constrained Tikhonov minimizer (Eq. (167)) over
+/-- Standalone existence and uniqueness of the constrained Tikhonov minimizer (Eq. (11)) over
 `{g | C g = c_F}` for `0 < λ` and `F ≠ 0`, assuming only feasibility `∃ f₀, C f₀ = c_F`. -/
 theorem existsUnique_constrainedTikhonov {nG m nF : ℕ}
     (L : Matrix (Fin nG) (Fin nF) ℝ) (C : Matrix (Fin m) (Fin nF) ℝ)
@@ -1240,8 +1246,8 @@ theorem existsUnique_constrainedTikhonov {nG m nF : ℕ}
     _ = P.toEuclideanLin fStar + fF := by rw [hh_eq, hPfStar]
 
 /-- Existence, uniqueness, and exact correspondence `gStar = P fStar + f_F` between the
-unconstrained projected Tikhonov problem (Eq. (171)) and the `C g = c_F` constrained problem
-(Eq. (167)) for `0 < λ` and `F ≠ 0` when `P` is the orthogonal projector onto `ker C` and
+unconstrained projected Tikhonov problem (Eq. (12)) and the `C g = c_F` constrained problem
+(Eq. (11)) for `0 < λ` and `F ≠ 0` when `P` is the orthogonal projector onto `ker C` and
 `f_F ∈ range Cᵀ` satisfies `C f_F = c_F` (see Erratum 5 and
 `existsUnique_unconstrainedProjectedTikhonov` / `existsUnique_constrainedTikhonov` for standalone
 uniqueness). -/
@@ -1284,13 +1290,13 @@ theorem existsUnique_bestApproximateReconstruction {nG m nF : ℕ}
   exact (hg₀_uniq gStar hgStar).trans
     (hg₀_uniq (P.toEuclideanLin fStar + fF) ⟨hfeas, hcon_min⟩).symm
 
-/-- **Erratum 5 witness (Eq. (167) vs. Eq. (171) omitted orthogonality hypotheses)**:
+/-- **Erratum 5 witness (Eq. (11) vs. Eq. (12) omitted orthogonality hypotheses)**:
 (a) Even for the orthogonal QR projector `P = qrNullSpaceProjector Q` onto `ker C`, choosing a
 feasible load `fF` with `C fF = cF` and `fF ∉ range Cᵀ` breaks the equivalence: `f* = 0` minimizes
-Eq. (171), yet `P f* + fF` has strictly larger Eq. (167) objective than `(0, 1)`.
+Eq. (12), yet `P f* + fF` has strictly larger Eq. (11) objective than `(0, 1)`.
 (b) Even when `fF = 0 ∈ range Cᵀ` (`C fF = cF`), an oblique projection `P` onto `ker C`
-(`P * P = P`, `range P = ker C`, `¬P.IsSymm`) breaks the equivalence: the Eq. (171) minimizer
-`f* = (1/11, 3/11)` fails `P f* = f*`, and `P f* + fF` is strictly suboptimal for Eq. (167). -/
+(`P * P = P`, `range P = ker C`, `¬P.IsSymm`) breaks the equivalence: the Eq. (12) minimizer
+`f* = (1/11, 3/11)` fails `P f* = f*`, and `P f* + fF` is strictly suboptimal for Eq. (11). -/
 theorem erratum_tikhonov_equivalence_counterexample :
     (let C : Matrix (Fin 1) (Fin 2) ℝ := Matrix.of ![![0, 1]]
      let Q : Matrix (Fin 2) (Fin 1) ℝ := Matrix.of ![![0], ![1]]

@@ -41,10 +41,11 @@ Barrier Functions" (`arXiv:2511.13499v2`), proved in Lean with standard axioms (
      corners at $(-1/2, \pm\sqrt{3}/2)$, all Lemma 1 hypotheses (including `SatisfiesMFCQ`,
      `IsStrictlySafe`, and `StrictLieBoundaryOnZeroSet`) hold yet the inactive gap
      $\min_{j \in \mathcal{P}(x)} \delta_j(x)$ has infimum $0$ on $T_\varepsilon$, refuting
-     Lemma 1 Eq. (25) (`\label{eq:lemma_compact_3}`, `ECC2025.tex`, lines 496–497, 538–551).
+     Lemma 1 Eq. (25) (`ECC2025.tex`, lines 496–497, 538–551).
 2. **Explicit 2D instantiation**:
-   `witness_compactSoftMin_fin2` verifies all hypotheses of `isCBF_softMin_compact` and the
-   resulting soft-min CBF threshold on a concrete two-constraint compact safe set in $\mathbb{R}^2$.
+   `witness_compactSoftMin_fin2` verifies all hypotheses of `isCBF_softMin_compact_openLoop`
+   and the resulting soft-min CBF threshold on a concrete two-constraint compact safe set in
+   $\mathbb{R}^2$ with bounded scalar control input `Uset = Icc (-1 : ℝ) 1`.
 
 ## Main declarations
 
@@ -60,8 +61,9 @@ Barrier Functions" (`arXiv:2511.13499v2`), proved in Lean with standard axioms (
 
 ## Formalization Notes
 
-1. Strict safety (`def:safety`) plus MFCQ yields $L_F h_i(x) \ge 0$ rather than $L_F h_i(x) > 0$
-   on $\partial \hat{\mathcal{S}}$ (`counterexample_strictSafety_not_strictLieBoundary`).
+1. Strict safety (Definition 3, lines 381–388) plus MFCQ yields $L_F h_i(x) \ge 0$ rather than
+   $L_F h_i(x) > 0$ on $\partial \hat{\mathcal{S}}$
+   (`counterexample_strictSafety_not_strictLieBoundary`).
 2. `T_ε = {x | 0 ≤ ĥ(x) ≤ ε}` shrinks to `{x | ĥ(x) = 0}` rather than `∂ Ŝ`
    (`counterexample_interior_zero_level_compact`). Even if `StrictLieBoundary` holds on
    $\partial \hat{\mathcal{S}}$, an interior zero with $L_F h_i(x) = 0$ causes `softMin h θ` to
@@ -72,8 +74,8 @@ Barrier Functions" (`arXiv:2511.13499v2`), proved in Lean with standard axioms (
    disk-cap corners at $(-1/2, \pm\sqrt{3}/2)$ where all standing and repaired Lemma 1 hypotheses
    hold), $\Lambda = \{(x, j) \mid x \in \partial \hat{\mathcal{S}}, j \in \mathcal{P}(x)\}$ is
    not compact and $\inf_{x \in T_\varepsilon} \min_{j \in \mathcal{P}(x)} \delta_j(x) = 0$
-   (`counterexample_inactive_gap_not_bounded_below`, refuting Eq. (25)
-   `\label{eq:lemma_compact_3}`, `ECC2025.tex`, lines 496–497, 538–551).
+   (`counterexample_inactive_gap_not_bounded_below`, refuting Eq. (25), `ECC2025.tex`,
+   lines 496–497, 538–551).
 -/
 
 public section
@@ -842,7 +844,7 @@ private lemma ceDiskCap_isStrictlySafe :
     change -1 / 2 < 1 / 4 + lam * (x₀ 0 - 1 / 4)
     nlinarith [hx₀_S.2]
 
-/-- **Section III.B counterexample 4 (`ECC2025.tex`, Eq. (25) `\label{eq:lemma_compact_3}`,
+/-- **Section III.B counterexample 4 (`ECC2025.tex`, Eq. (25),
 lines 496–497, 538–551)**: on the compact 2D disk-cap safe set
 $\hat{\mathcal{S}} = \{x \in \mathbb{R}^2 \mid x_0^2 + x_1^2 \le 1,\; x_0 \ge -1/2\}$ with
 $h_0(x) = 1 - (x_0^2 + x_1^2)$, $h_1(x) = 1/2 + x_0$, and $F(x) = (-x_0 + 1/4, -x_1)$, all
@@ -903,26 +905,47 @@ end Counterexamples
 
 section JointWitness
 
-/-- **Joint non-vacuity witness for `isCBF_softMin_compact`**: on `EuclideanSpace ℝ (Fin 2)` with
-`h 0 x = 1 - (x 0 ^ 2 + x 1 ^ 2)`, `h 1 x = 1 / 2 + x 0`, and `F x = (-x 0 + 1 / 4, -x 1)`, all
-hypotheses of `isCBF_softMin_compact` hold jointly on a nonempty compact safe set and yield a
-strictly positive threshold `θ_star` above which `softMin h θ` is a CBF. -/
+/-- **Joint non-vacuity witness for `isCBF_softMin_compact_openLoop`**: on
+`EuclideanSpace ℝ (Fin 2)` with `h 0 x = 1 - (x 0 ^ 2 + x 1 ^ 2)`, `h 1 x = 1 / 2 + x 0`,
+bounded scalar control `Uset = Icc (-1 : ℝ) 1`, control-affine dynamics
+`f x u = (-x 0 + 1 / 4 + u, -x 1)`, and admissible feedback `k x = 0`, all hypotheses of
+`isCBF_softMin_compact_openLoop` hold jointly on a nonempty compact safe set and yield a strictly
+positive threshold `θ_star` above which `softMin h θ` is a CBF for `(f, Uset)`. -/
 theorem witness_compactSoftMin_fin2 :
     let h : Fin 2 → EuclideanSpace ℝ (Fin 2) → ℝ :=
       ![fun x ↦ 1 - (x 0 ^ 2 + x 1 ^ 2), fun x ↦ 1 / 2 + x 0]
-    let F : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
-      fun x ↦ WithLp.toLp 2 ![-x 0 + 1 / 4, -x 1]
+    let f : EuclideanSpace ℝ (Fin 2) → ℝ → EuclideanSpace ℝ (Fin 2) :=
+      fun x u ↦ WithLp.toLp 2 ![-x 0 + 1 / 4 + u, -x 1]
+    let k : EuclideanSpace ℝ (Fin 2) → ℝ := fun _ ↦ 0
+    let Uset : Set ℝ := Set.Icc (-1 : ℝ) 1
+    let F : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) := fun x ↦ f x (k x)
     (∀ i : Fin 2, ContDiff ℝ 1 (h i)) ∧
     ContDiff ℝ 1 F ∧
+    (∀ x ∈ safeSet (pointwiseMin h), k x ∈ Uset) ∧
     IsCompact (safeSet (pointwiseMin h)) ∧
     (safeSet (pointwiseMin h)).Nonempty ∧
     StrictLieBoundaryOnZeroSet h F ∧
     ∃ θ_star > (0 : ℝ), ∀ θ > θ_star,
-      IsCBF (fun x (_ : Unit) ↦ F x) univ (softMin h θ) :=
-  ⟨ceDiskCapH_contDiff, ceDiskCapF_contDiff, ceDiskCap_isCompact, ceDiskCap_nonempty,
-    ceDiskCap_strictLieBoundaryOnZeroSet,
-    isCBF_softMin_compact ceDiskCapF_contDiff.locallyLipschitz ceDiskCapH_contDiff
-      ceDiskCap_isCompact ceDiskCap_strictLieBoundaryOnZeroSet⟩
+      IsCBF f Uset (softMin h θ) := by
+  dsimp only
+  have hF_eq : (fun x : EuclideanSpace ℝ (Fin 2) ↦
+      WithLp.toLp 2 ![-x 0 + 1 / 4 + (0 : ℝ), -x 1]) = ceDiskCapF := by
+    ext x i
+    fin_cases i <;> simp [ceDiskCapF]
+  have hF_c1 : ContDiff ℝ 1 (fun x : EuclideanSpace ℝ (Fin 2) ↦
+      WithLp.toLp 2 ![-x 0 + 1 / 4 + (0 : ℝ), -x 1]) := by
+    rw [hF_eq]
+    exact ceDiskCapF_contDiff
+  have hpos : StrictLieBoundaryOnZeroSet ceDiskCapH
+      (fun x : EuclideanSpace ℝ (Fin 2) ↦
+        WithLp.toLp 2 ![-x 0 + 1 / 4 + (0 : ℝ), -x 1]) := by
+    rw [hF_eq]
+    exact ceDiskCap_strictLieBoundaryOnZeroSet
+  have hk_mem : ∀ x ∈ safeSet (pointwiseMin ceDiskCapH), (0 : ℝ) ∈ Set.Icc (-1 : ℝ) 1 :=
+    fun _ _ ↦ ⟨by norm_num, by norm_num⟩
+  exact ⟨ceDiskCapH_contDiff, hF_c1, hk_mem, ceDiskCap_isCompact, ceDiskCap_nonempty, hpos,
+    isCBF_softMin_compact_openLoop hF_c1.locallyLipschitz ceDiskCapH_contDiff
+      ceDiskCap_isCompact hk_mem hpos⟩
 
 end JointWitness
 

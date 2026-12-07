@@ -11,18 +11,18 @@ module
 -/
 
 public import PaperLib.ModelTheory.Interpretation.PrenexHierarchy
-public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Fintype.BigOperators
-public import Mathlib.Data.Fintype.Pi
-public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 public import Mathlib.ModelTheory.Basic
 public import Mathlib.ModelTheory.Semantics
 public import Mathlib.ModelTheory.Syntax
 public import Mathlib.SetTheory.Cardinal.Finite
 
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Data.Fintype.Pi
+import Mathlib.Data.Fintype.Powerset
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -81,7 +81,7 @@ for Logic-based Hypothesis Deduction* (`arXiv:2508.21755v2`):
   `confirmingCount`, `entityTypeCount`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_21755
 
@@ -96,7 +96,7 @@ variable {I_P : Type u} {E : Type v}
 
 /-- Canonical first-order relational language with binary predicate symbols indexed by `I_P`
 (`main.tex:95-99`). -/
-def binaryRelLanguage (I_P : Type u) : FirstOrder.Language.{0, u} where
+@[expose] def binaryRelLanguage (I_P : Type u) : FirstOrder.Language.{0, u} where
   Functions := fun _ ↦ Empty
   Relations
     | 2 => I_P
@@ -104,7 +104,7 @@ def binaryRelLanguage (I_P : Type u) : FirstOrder.Language.{0, u} where
 
 /-- A binary relational interpretation `R : I_P → E → E → Prop` on entity set `E` equips `E` with a
 `FirstOrder.Language.Structure` over `binaryRelLanguage I_P`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def relWorldStructure (R : I_P → E → E → Prop) : (binaryRelLanguage I_P).Structure E where
   funMap {_} f := Empty.elim f
   RelMap {n} r xs :=
@@ -208,13 +208,13 @@ private theorem relSentenceRealize_inf (R : I_P → E → E → Prop)
 def polaritySign (b : Bool) : ℤ := if b then 1 else -1
 
 /-- Definitional unfolding of `polaritySign`. -/
-theorem polaritySign_def (b : Bool) : polaritySign b = if b then 1 else -1 := rfl
+theorem polaritySign_def (b : Bool) : polaritySign b = if b then 1 else -1 := by rfl
 
 @[simp, grind =]
-theorem polaritySign_true : polaritySign true = 1 := rfl
+theorem polaritySign_true : polaritySign true = 1 := by rfl
 
 @[simp, grind =]
-theorem polaritySign_false : polaritySign false = -1 := rfl
+theorem polaritySign_false : polaritySign false = -1 := by rfl
 
 /-- Every Boolean polarity maps into `{1, -1}`. -/
 theorem polaritySign_mem_pair (b : Bool) : polaritySign b = 1 ∨ polaritySign b = -1 := by
@@ -226,7 +226,7 @@ def signedLiteral (pol : Bool) (P : Prop) : Prop := if pol then P else ¬ P
 
 /-- Definitional unfolding of `signedLiteral`. -/
 theorem signedLiteral_def (pol : Bool) (P : Prop) :
-    signedLiteral pol P = if pol then P else ¬ P := rfl
+    signedLiteral pol P = if pol then P else ¬ P := by rfl
 
 @[simp, grind =]
 theorem signedLiteral_true (P : Prop) : signedLiteral true P ↔ P := by simp [signedLiteral]
@@ -249,7 +249,6 @@ def qSentence (R : I_P → E → E → Prop) (q : QSentenceIndex I_P) (a b : E) 
   ∀ r : I_P, signedLiteral (q r).1 (R r a b) ∧ signedLiteral (q r).2 (R r b a)
 
 /-- Definitional unfolding of `qSentence`. -/
-@[simp, grind =]
 theorem qSentence_iff (R : I_P → E → E → Prop) (q : QSentenceIndex I_P) (a b : E) :
     qSentence R q a b ↔
       ∀ r : I_P, signedLiteral (q r).1 (R r a b) ∧ signedLiteral (q r).2 (R r b a) :=
@@ -262,7 +261,7 @@ noncomputable def realizedQSentence (R : I_P → E → E → Prop) (a b : E) : Q
 /-- Definitional unfolding of `realizedQSentence`. -/
 theorem realizedQSentence_def (R : I_P → E → E → Prop) (a b : E) :
     realizedQSentence R a b =
-      by classical exact fun r ↦ (decide (R r a b), decide (R r b a)) := rfl
+      by classical exact fun r ↦ (decide (R r a b), decide (R r b a)) := by rfl
 
 /-- The pair `(a, b)` satisfies its realized Q-sentence `realizedQSentence R a b`. -/
 theorem qSentence_realizedQSentence (R : I_P → E → E → Prop) (a b : E) :
@@ -307,7 +306,6 @@ def attributiveConstituent (R : I_P → E → E → Prop) (z : AttributiveIndex 
   ∀ q : QSentenceIndex I_P, signedLiteral (z q) (∃ b : E, qSentence R q x b)
 
 /-- Definitional unfolding of `attributiveConstituent`. -/
-@[simp, grind =]
 theorem attributiveConstituent_iff (R : I_P → E → E → Prop)
     (z : AttributiveIndex I_P) (x : E) :
     attributiveConstituent R z x ↔
@@ -321,7 +319,7 @@ noncomputable def realizedAttributive (R : I_P → E → E → Prop) (x : E) : A
 /-- Definitional unfolding of `realizedAttributive`. -/
 theorem realizedAttributive_def (R : I_P → E → E → Prop) (x : E) :
     realizedAttributive R x =
-      by classical exact fun q ↦ decide (∃ b : E, qSentence R q x b) := rfl
+      by classical exact fun q ↦ decide (∃ b : E, qSentence R q x b) := by rfl
 
 /-- Entity `x` satisfies its realized attributive constituent `realizedAttributive R x`. -/
 theorem attributiveConstituent_realizedAttributive (R : I_P → E → E → Prop) (x : E) :
@@ -362,7 +360,7 @@ abbrev ConstituentIndex (I_P : Type u) : Type u := Finset (AttributiveIndex I_P)
 def constituentWidth (C : ConstituentIndex I_P) : ℕ := C.card
 
 /-- Definitional unfolding of `constituentWidth`. -/
-theorem constituentWidth_def (C : ConstituentIndex I_P) : constituentWidth C = C.card := rfl
+theorem constituentWidth_def (C : ConstituentIndex I_P) : constituentWidth C = C.card := by rfl
 
 /-- Positive-polarity part of Definition 3 (Eq. 2, `main.tex:148-155`):
 $\bigwedge_{C_A \in C} (\exists x_1)\, C_A(x_1)$, asserting that every attributive constituent in
@@ -371,7 +369,6 @@ def conjunctiveConstituent (R : I_P → E → E → Prop) (C : ConstituentIndex 
   ∀ z ∈ C, ∃ x : E, attributiveConstituent R z x
 
 /-- Definitional unfolding of `conjunctiveConstituent`. -/
-@[simp, grind =]
 theorem conjunctiveConstituent_iff (R : I_P → E → E → Prop) (C : ConstituentIndex I_P) :
     conjunctiveConstituent R C ↔ ∀ z ∈ C, ∃ x : E, attributiveConstituent R z x :=
   Iff.rfl
@@ -385,7 +382,6 @@ def constituentHolds (R : I_P → E → E → Prop) (C : ConstituentIndex I_P) :
     attributiveConstituent R z x → z ∈ C
 
 /-- Definitional unfolding of `constituentHolds`. -/
-@[simp, grind =]
 theorem constituentHolds_iff (R : I_P → E → E → Prop) (C : ConstituentIndex I_P) :
     constituentHolds R C ↔
       conjunctiveConstituent R C ∧
@@ -507,7 +503,7 @@ theorem qSentenceFormula_def [Fintype I_P] (q : QSentenceIndex I_P) :
           let bwd := (show (binaryRelLanguage I_P).Relations 2 from r).boundedFormula₂
             (Term.var (Sum.inr 1)) (Term.var (Sum.inr 0))
           (if (q r).1 then fwd else ∼fwd) ⊓ (if (q r).2 then bwd else ∼bwd)) :=
-  rfl
+  by rfl
 
 /-- Realizing `qSentenceFormula q` at bound pair `![a, b]` holds iff `qSentence R q a b`. -/
 theorem realize_qSentenceFormula [Fintype I_P] (R : I_P → E → E → Prop)
@@ -538,7 +534,7 @@ theorem attributiveConstituentFormula_def [Fintype I_P] (z : AttributiveIndex I_
       BoundedFormula.listInf
         ((Finset.univ : Finset (QSentenceIndex I_P)).toList.map fun q ↦
           if z q then (qSentenceFormula q).ex else ∼(qSentenceFormula q).ex) :=
-  rfl
+  by rfl
 
 /-- Realizing `attributiveConstituentFormula z` at bound entity `![x]` holds iff
 `attributiveConstituent R z x`. -/
@@ -577,7 +573,7 @@ noncomputable def conjunctiveConstituentSentence [Fintype I_P] (C : ConstituentI
 theorem conjunctiveConstituentSentence_def [Fintype I_P] (C : ConstituentIndex I_P) :
     conjunctiveConstituentSentence C =
       BoundedFormula.listInf (C.toList.map fun z ↦ (attributiveConstituentFormula z).ex) :=
-  rfl
+  by rfl
 
 /-- Realizing `conjunctiveConstituentSentence C` holds iff `conjunctiveConstituent R C`. -/
 theorem relSentenceRealize_conjunctiveConstituentSentence [Fintype I_P]
@@ -605,7 +601,7 @@ theorem constituentSentence_def [Fintype I_P] (C : ConstituentIndex I_P) :
     constituentSentence C =
       conjunctiveConstituentSentence C ⊓
         (BoundedFormula.listSup (C.toList.map attributiveConstituentFormula)).all :=
-  rfl
+  by rfl
 
 /-- Realizing `constituentSentence C` holds iff `constituentHolds R C`. -/
 theorem relSentenceRealize_constituentSentence [Fintype I_P]
@@ -639,13 +635,13 @@ universe u v
 variable {I_P : Type u} {E : Type v}
 
 /-- A semantic statement (FOL sentence evaluation predicate) over worlds `(I_P, E)`. -/
-abbrev WorldStatement (I_P : Type u) (E : Type v) : Type (max u v) := (I_P → E → E → Prop) → Prop
+abbrev WorldStatement (I_P : Type u) (E : Type v) : Type (max u v) :=
+  (I_P → E → E → Prop) → Prop
 
 /-- Semantic entailment $m_1 \models m_2$ over all relational worlds on `(I_P, E)`. -/
 def entails (m₁ m₂ : WorldStatement I_P E) : Prop := ∀ R : I_P → E → E → Prop, m₁ R → m₂ R
 
 /-- Definitional unfolding of `entails`. -/
-@[simp, grind =]
 theorem entails_iff (m₁ m₂ : WorldStatement I_P E) :
     entails m₁ m₂ ↔ ∀ R : I_P → E → E → Prop, m₁ R → m₂ R := Iff.rfl
 
@@ -653,7 +649,6 @@ theorem entails_iff (m₁ m₂ : WorldStatement I_P E) :
 def equivStatement (m₁ m₂ : WorldStatement I_P E) : Prop := ∀ R : I_P → E → E → Prop, m₁ R ↔ m₂ R
 
 /-- Definitional unfolding of `equivStatement`. -/
-@[simp, grind =]
 theorem equivStatement_iff (m₁ m₂ : WorldStatement I_P E) :
     equivStatement m₁ m₂ ↔ ∀ R : I_P → E → E → Prop, m₁ R ↔ m₂ R := Iff.rfl
 
@@ -663,7 +658,6 @@ def IsConstituentDetermined [Finite I_P] (m : WorldStatement I_P E) : Prop :=
   ∀ R₁ R₂ : I_P → E → E → Prop, worldConstituent R₁ = worldConstituent R₂ → (m R₁ ↔ m R₂)
 
 /-- Definitional unfolding of `IsConstituentDetermined`. -/
-@[simp, grind =]
 theorem isConstituentDetermined_iff [Finite I_P] (m : WorldStatement I_P E) :
     IsConstituentDetermined m ↔
       ∀ R₁ R₂ : I_P → E → E → Prop, worldConstituent R₁ = worldConstituent R₂ → (m R₁ ↔ m R₂) :=
@@ -786,14 +780,13 @@ theorem fol_representation_in_infinite_world_semantic [Finite I_P]
       constituentHolds_worldConstituent R⟩, fun ⟨_, hEnt, hCR⟩ ↦ hEnt R hCR⟩
   exact (hm R' R ((constituentHolds_iff_eq_worldConstituent R' _).mp hR').symm).mpr hmR
 
-/-- **Theorem 1 (Distributive Normal Forms of General Sentences in FOL, `main.tex:175-188`,
-Eq. 3)**:
-Any sentence $\varphi$ in the syntactic Hintikka constituent fragment `IsConstituentFragment` is
-logically equivalent to the finite syntactic disjunction `listSup (cs.map constituentSentence)` of
-constituent sentences $C^{w,k}$ entailing $\varphi$ ($C^{w,k} \models \varphi$):
-$$\varphi \equiv \bigvee_{C^{w,k} \in \mathcal{C} : C^{w,k} \models \varphi} C^{w,k}.$$ -/
-theorem fol_representation_in_infinite_world [Fintype I_P]
-    {φ : (binaryRelLanguage I_P).Sentence} (hφ : IsConstituentFragment φ) :
+/-- Exact semantic-to-syntactic form of Theorem 1 (`main.tex:175-188`, Eq. 3): any closed sentence
+$\varphi$ whose realization is constituent determined (`IsConstituentDetermined`) is logically
+equivalent to the finite syntactic disjunction `listSup (cs.map constituentSentence)` of
+depth-2 constituent sentences $C^{w,k}$ entailing $\varphi$. -/
+theorem fol_representation_in_infinite_world_of_isConstituentDetermined [Fintype I_P]
+    {φ : (binaryRelLanguage I_P).Sentence}
+    (hφ : IsConstituentDetermined (fun R : I_P → E → E → Prop ↦ relSentenceRealize R φ)) :
     ∃ cs : List (ConstituentIndex I_P),
       (∀ C ∈ cs, ∀ R' : I_P → E → E → Prop,
         relSentenceRealize R' (constituentSentence C) → relSentenceRealize R' φ) ∧
@@ -813,7 +806,46 @@ theorem fol_representation_in_infinite_world [Fintype I_P]
   rw [Finset.mem_toList, Finset.mem_filter]
   refine ⟨Finset.mem_univ _, fun R' hR' ↦ ?_⟩
   rw [relSentenceRealize_constituentSentence, constituentHolds_iff_eq_worldConstituent] at hR'
-  exact (hφ.isConstituentDetermined R' R hR'.symm).mpr hR
+  exact (hφ R' R hR'.symm).mpr hR
+
+/-- **Theorem 1 (Distributive Normal Forms of General Sentences in FOL, `main.tex:175-188`,
+Eq. 3)**:
+Any sentence $\varphi$ in the syntactic Hintikka constituent fragment `IsConstituentFragment` is
+logically equivalent to the finite syntactic disjunction `listSup (cs.map constituentSentence)` of
+constituent sentences $C^{w,k}$ entailing $\varphi$ ($C^{w,k} \models \varphi$):
+$$\varphi \equiv \bigvee_{C^{w,k} \in \mathcal{C} : C^{w,k} \models \varphi} C^{w,k}.$$ -/
+theorem fol_representation_in_infinite_world [Fintype I_P]
+    {φ : (binaryRelLanguage I_P).Sentence} (hφ : IsConstituentFragment φ) :
+    ∃ cs : List (ConstituentIndex I_P),
+      (∀ C ∈ cs, ∀ R' : I_P → E → E → Prop,
+        relSentenceRealize R' (constituentSentence C) → relSentenceRealize R' φ) ∧
+      ∀ R : I_P → E → E → Prop,
+        relSentenceRealize R φ ↔
+          relSentenceRealize R (BoundedFormula.listSup (cs.map constituentSentence)) :=
+  fol_representation_in_infinite_world_of_isConstituentDetermined hφ.isConstituentDetermined
+
+/-- Exact necessity-and-sufficiency characterization of Theorem 1 (`main.tex:175-188`, Eq. 3) for
+depth-2 constituents: a closed sentence $\varphi$ is equivalent over `(I_P, E)` to a finite
+disjunction of depth-2 constituent sentences if and only if its realization is constituent
+determined (`IsConstituentDetermined`). -/
+theorem fol_representation_in_infinite_world_iff [Fintype I_P]
+    (φ : (binaryRelLanguage I_P).Sentence) :
+    IsConstituentDetermined (fun R : I_P → E → E → Prop ↦ relSentenceRealize R φ) ↔
+      ∃ cs : List (ConstituentIndex I_P),
+        (∀ C ∈ cs, ∀ R' : I_P → E → E → Prop,
+          relSentenceRealize R' (constituentSentence C) → relSentenceRealize R' φ) ∧
+        ∀ R : I_P → E → E → Prop,
+          relSentenceRealize R φ ↔
+            relSentenceRealize R (BoundedFormula.listSup (cs.map constituentSentence)) := by
+  refine ⟨fol_representation_in_infinite_world_of_isConstituentDetermined, fun ⟨cs, _, hEq⟩ ↦ ?_⟩
+  have hDet : IsConstituentDetermined
+      (fun R : I_P → E → E → Prop ↦
+        relSentenceRealize R (BoundedFormula.listSup (cs.map constituentSentence))) :=
+    (IsConstituentFragment.listSup fun _ h ↦ by
+      rcases List.mem_map.mp h with ⟨C, _, rfl⟩; exact .constituent C).isConstituentDetermined
+  intro R₁ R₂ hW; dsimp only
+  rw [hEq R₁, hEq R₂]
+  exact hDet R₁ R₂ hW
 
 /-- Syntactic first-order sentence asserting existence of a reflexive loop `∃ x, R x x` over
 `binaryRelLanguage Unit`. -/
@@ -825,7 +857,7 @@ def reflexiveLoopSentence : (binaryRelLanguage Unit).Sentence :=
 theorem reflexiveLoopSentence_def :
     reflexiveLoopSentence =
       ((show (binaryRelLanguage Unit).Relations 2 from ()).boundedFormula₂
-        (Term.var (Sum.inr 0)) (Term.var (Sum.inr 0))).ex := rfl
+        (Term.var (Sum.inr 0)) (Term.var (Sum.inr 0))).ex := by rfl
 
 /-- Realizing `reflexiveLoopSentence` in world `R` holds iff `∃ x : E, R () x x`. -/
 theorem relSentenceRealize_reflexiveLoopSentence (R : Unit → E → E → Prop) :
@@ -911,7 +943,7 @@ theorem triangleSentence_def :
       let r₂ : (binaryRelLanguage Unit).Relations 2 := ()
       let v (k : Fin 3) : (binaryRelLanguage Unit).Term (Empty ⊕ Fin 3) := Term.var (Sum.inr k)
       ((r₂.boundedFormula₂ (v 0) (v 1) ⊓ r₂.boundedFormula₂ (v 1) (v 2)) ⊓
-        r₂.boundedFormula₂ (v 2) (v 0)).ex.ex.ex := rfl
+        r₂.boundedFormula₂ (v 2) (v 0)).ex.ex.ex := by rfl
 
 /-- Realizing `triangleSentence` in world `R` holds iff
 `∃ x y z : E, R () x y ∧ R () y z ∧ R () z x`. -/
@@ -1070,7 +1102,7 @@ noncomputable def sentenceProb [MeasurableSpace (I_P → E → E → Prop)]
 theorem sentenceProb_def [MeasurableSpace (I_P → E → E → Prop)]
     (μ : MeasureTheory.Measure (I_P → E → E → Prop))
     (φ : (binaryRelLanguage I_P).Sentence) :
-    sentenceProb μ φ = μ.real (sentenceEvent φ) := rfl
+    sentenceProb μ φ = μ.real (sentenceEvent φ) := by rfl
 
 /-- Nonnegativity of `sentenceProb`: $0 \le \Pr(\varphi)$. -/
 theorem sentenceProb_nonneg [MeasurableSpace (I_P → E → E → Prop)]
@@ -1192,7 +1224,7 @@ noncomputable def inductiveLogicalProb [MeasurableSpace (I_P → E → E → Pro
 theorem inductiveLogicalProb_def [MeasurableSpace (I_P → E → E → Prop)]
     (μ : MeasureTheory.Measure (I_P → E → E → Prop))
     (φ e : (binaryRelLanguage I_P).Sentence) :
-    inductiveLogicalProb μ φ e = sentenceProb μ (φ ⊓ e) / sentenceProb μ e := rfl
+    inductiveLogicalProb μ φ e = sentenceProb μ (φ ⊓ e) / sentenceProb μ e := by rfl
 
 /-- Nonnegativity of `inductiveLogicalProb`: $0 \le c(\varphi, e)$. -/
 theorem inductiveLogicalProb_nonneg [MeasurableSpace (I_P → E → E → Prop)]
@@ -1287,7 +1319,7 @@ $\mathrm{cont}(\varphi; e) = 1 - p(\varphi \mid e)$. -/
 def contInfoOfProb (p : ℝ) : ℝ := 1 - p
 
 /-- Definitional unfolding of `contInfoOfProb`. -/
-theorem contInfoOfProb_def (p : ℝ) : contInfoOfProb p = 1 - p := rfl
+theorem contInfoOfProb_def (p : ℝ) : contInfoOfProb p = 1 - p := by rfl
 
 /-- **Definition 5 (Cont-Information, Eq. 5, `main.tex:214-220`)**:
 $\mathrm{cont}(\varphi; e) := 1 - c(\varphi, e) = 1 - p(\varphi \mid e)$. -/
@@ -1300,13 +1332,13 @@ noncomputable def contInfo [MeasurableSpace (I_P → E → E → Prop)]
 theorem contInfo_def [MeasurableSpace (I_P → E → E → Prop)]
     (μ : MeasureTheory.Measure (I_P → E → E → Prop))
     (φ e : (binaryRelLanguage I_P).Sentence) :
-    contInfo μ φ e = 1 - inductiveLogicalProb μ φ e := rfl
+    contInfo μ φ e = 1 - inductiveLogicalProb μ φ e := by rfl
 
 /-- `contInfo` coincides with `contInfoOfProb` applied to `inductiveLogicalProb`. -/
 theorem contInfo_eq_contInfoOfProb [MeasurableSpace (I_P → E → E → Prop)]
     (μ : MeasureTheory.Measure (I_P → E → E → Prop))
     (φ e : (binaryRelLanguage I_P).Sentence) :
-    contInfo μ φ e = contInfoOfProb (inductiveLogicalProb μ φ e) := rfl
+    contInfo μ φ e = contInfoOfProb (inductiveLogicalProb μ φ e) := by rfl
 
 /-- Complementarity identity $c(\varphi, e) + \mathrm{cont}(\varphi; e) = 1$. -/
 @[simp, grind =]
@@ -1346,7 +1378,7 @@ noncomputable def confirmingCount {Obs : Type*} (confirm : Obs → Prop) (obs : 
 /-- Definitional unfolding of `confirmingCount`. -/
 theorem confirmingCount_def {Obs : Type*} (confirm : Obs → Prop) (obs : List Obs) :
     confirmingCount confirm obs =
-      by classical exact obs.countP (fun o ↦ decide (confirm o)) := rfl
+      by classical exact obs.countP (fun o ↦ decide (confirm o)) := by rfl
 
 /-- Congruence for `confirmingCount` when confirmation predicates agree on `obs`. -/
 theorem confirmingCount_congr {Obs : Type*} {p q : Obs → Prop} {obs : List Obs}
@@ -1410,7 +1442,7 @@ noncomputable def entityTypeCount {I_P : Type*} {E : Type*}
 /-- Definitional unfolding of `entityTypeCount`. -/
 theorem entityTypeCount_def {I_P : Type*} {E : Type*}
     (R : I_P → E → E → Prop) (obs : List E) (z : AttributiveIndex I_P) :
-    entityTypeCount R obs z = confirmingCount (fun x ↦ attributiveConstituent R z x) obs := rfl
+    entityTypeCount R obs z = confirmingCount (fun x ↦ attributiveConstituent R z x) obs := by rfl
 
 /-- Observed entity counts for all attributive constituents in `worldConstituent R` partition
 `obs` and sum to `obs.length`. -/

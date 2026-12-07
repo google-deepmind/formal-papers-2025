@@ -52,11 +52,12 @@ normalized formal power series annihilated by maximal-order-of-multiplicity (MOM
 ## Source correspondence
 
 `arXiv:2502.00768v3`, Section 2.1 (`AmiceK`, `AmiceP`, `EK`, `Ep`, `K0Subalgebra`, `E0K`, `E0p`),
-Remark 1 (`rem_contenido`: `ekInclusion`, `ekToEp`, `ratFuncPadicToEK`, `ratFuncRatToEK`,
-`e0kToPS`), Section 2.2 (`IsEpEquivalent`, `bmSigma`, `HasStrongFrobeniusPeriod`,
-`HasStrongFrobeniusIdPeriod`), Definition 2.2 (`MemMF`, `MemMFWith`), Remark 5.6 (`rem_k_0`:
-`mem_intSubring_coeff_of_mem_K0Subalgebra`), and Proposition 5.5 (`prop_rational`:
-`exists_K0Subalgebra_norm_one_congr`, `analyticDescend`, `mem_range_ekToEp_iff`).
+Remark 2.1 (`ekInclusion`, `ekToEp`, `ratFuncPadicToEK`, `ratFuncRatToEK`, `e0kToPS`),
+Section 2.2 (`IsEpEquivalent`, `bmSigma`, `HasStrongFrobeniusPeriod`,
+`HasStrongFrobeniusIdPeriod`), Definition 2.2 (`MemMF`, `MemMFWith`), Remark 6.6
+(`mem_intSubring_coeff_of_mem_K0Subalgebra`), Remark 6.7 (`ekToEp_mem_E0p_iff`,
+`mem_range_ekToEp_iff`, `mem_range_e0kToPS_iff_psToAmiceP_mem_Ep`), and Proposition 6.5
+(`exists_K0Subalgebra_norm_one_congr`, `analyticDescend`).
 
 ## Formalization notes
 

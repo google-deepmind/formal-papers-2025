@@ -25,8 +25,9 @@ Rocha, *Classification of Associative Algebras Satisfying Quadratic Polynomial I
 (`arXiv:2512.06125v1`), under standard Lean axioms:
 
 1. **Literal semigroup identity $X^2 = X + 1$ in characteristic $2$**: Carrying out the seven-step
-   calculation (`\eqref{comp1}`–`\eqref{comp7}`) over any field $K$ with $\mathrm{char}(K) = 2$
-   yields $x = y$ (`Papers.arxiv_2512_06125.eq_of_char_two_semigroup_sq_eq_add_one`), while
+   calculation (Eqs. (12)–(18), `polypos.tex`, lines 675–711) over any field $K$ with
+   $\mathrm{char}(K) = 2$ yields $x = y$
+   (`Papers.arxiv_2512_06125.eq_of_char_two_semigroup_sq_eq_add_one`), while
    $x^3 = 1 \in S$ forces $1^2 = 1 + 1 = 0$, collapsing $A$ to a subsingleton
    (`Papers.arxiv_2512_06125.subsingleton_of_char_two_semigroup_sq_eq_add_one`).
 2. **Canonical $GF(4)$ carrier and disproof of the literal quantifier**: Constructing
@@ -84,7 +85,7 @@ Rocha, *Classification of Associative Algebras Satisfying Quadratic Polynomial I
 
 - Source document: `polypos.tex` (`arXiv:2512.06125v1`, Section 4,
   Theorem 4.1, lines 670–716).
-- Proof steps `\eqref{comp1}`–`\eqref{comp7}` (lines 674–716):
+- Proof steps Eqs. (12)–(18) (lines 674–716):
   `Papers.arxiv_2512_06125.eq_of_char_two_semigroup_sq_eq_add_one`.
 - Repaired Theorem 4.1 (`polypos.tex`, lines 670–716):
   `Papers.arxiv_2512_06125.eq_or_eq_add_one_of_char_two_semigroup_ne_one_sq_eq_add_one`,
@@ -121,7 +122,7 @@ Rocha, *Classification of Associative Algebras Satisfying Quadratic Polynomial I
   `Papers.arxiv_2512_06125.subringClosure_equiv_gfFour_of_char_two_sq_eq_add_one`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_06125
 
@@ -331,6 +332,7 @@ private lemma gfFourPoly_ne_zero :
   (Fact.out : Irreducible (Polynomial.X ^ 2 + Polynomial.X + 1 : Polynomial (ZMod 2))).ne_zero
 
 /-- Distinguished root $\omega$ of $X^2 + X + 1$ in `GfFour`. -/
+@[expose]
 noncomputable def gfFourOmega : GfFour :=
   AdjoinRoot.root (Polynomial.X ^ 2 + Polynomial.X + 1 : Polynomial (ZMod 2))
 
@@ -897,6 +899,7 @@ theorem nonempty_algEquiv_gfFour_and_univ_eq_of_zmod_two_sq_eq_add_one
 
 /-- Generator $g = (\omega, 1 + \omega)$ in the $GF(4)$-algebra $GF(4) \times GF(4)$, witnessing
 that the $GF(4)$ field conclusion fails when the base field is larger than $\mathbb{F}_2$. -/
+@[expose]
 noncomputable def gfFourProdGen : GfFour × GfFour := (gfFourOmega, 1 + gfFourOmega)
 
 /-- Unfolding equation for `gfFourProdGen`. -/

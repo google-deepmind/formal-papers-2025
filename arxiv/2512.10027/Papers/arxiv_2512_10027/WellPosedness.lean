@@ -46,9 +46,7 @@ and an explicit non-vacuity witness on $[0, 1]$ under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex`, Sections 2.2–2.3 (`\eqref{eq:integrodiff}`,
-  `\eqref{eq:trans_condition}`, Theorem 1 `\label{Th:wellpos}`) and Appendix A
-  (`\label{app:prf}`).
+- `main.tex`, Sections 2.2–2.3 (Equations (1)–(2), Theorem 1) and Appendix A.
 -/
 
 public section

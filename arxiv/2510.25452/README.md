@@ -1,5 +1,7 @@
 # Data-Driven Stabilization Using Prior Knowledge on Stabilizability and Controllability
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2510.25452v3` (*Data-Driven Stabilization Using Prior Knowledge on Stabilizability and Controllability*) by Amir Shakouri, Henk J. van Waarde, Tren M. J. T. Baltussen, and W. P. M. H. Heemels, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s. All declarations live inside `namespace Papers.arxiv_2510_25452` on canonical `Mathlib`, `TauCeti`, and `PaperLib` matrix, control, and linear-algebra carriers.
 
 ## Formalization Notes

@@ -17,7 +17,7 @@ import TauCeti.Analysis.Convex.Caratheodory
 /-!
 # Exact Dual Penalization, Penalty Subdifferential, and Lipschitz Continuity
 
-This module formalizes the exact penalization theorem (Theorem 1), the convex subdifferential
+This module formalizes the exact penalization theorem (Theorem 2.1), the convex subdifferential
 characterization of the exact dual penalty function
 $F(y) = -b^T y + \rho \max\{\lambda_{\max}(\mathcal{A}^T y - C), 0\}$,
 and its explicit Lipschitz constant $\|b\|_2 + \rho \|\mathcal{A}\|_{\mathrm{op}}$ (Lemma 4.2).
@@ -28,9 +28,9 @@ and its explicit Lipschitz constant $\|b\|_2 + \rho \|\mathcal{A}\|_{\mathrm{op}
   `Papers.arxiv_2510_12374.neg_inner_opt_le_dualPenalty`,
   `Papers.arxiv_2510_12374.exact_penalty_dual_sdp`,
   `Papers.arxiv_2510_12374.dualPenalty_min_eq_dualOpt`:
-  Theorem 1 (`theorem:1`) establishing equivalence between optimal solutions of the dual SDP and
-  unconstrained minimizers of `dualPenalty` under Slater's conditions (Assumptions 1–2) when
-  $\rho > \sup_{X^\star \in P^\star} \mathrm{Tr}(X^\star)$.
+  Theorem 2.1 (`jcm_template.tex:208–210`) establishing equivalence between optimal solutions of
+  the dual SDP and unconstrained minimizers of `dualPenalty` under Slater's conditions
+  (Assumptions 1.1–1.2) when $\rho > \sup_{X^\star \in P^\star} \mathrm{Tr}(X^\star)$.
 - `Papers.arxiv_2510_12374.maxEigOuterSet`, `Papers.arxiv_2510_12374.subdiffPenaltySet`:
   explicit convex subdifferential formula for `dualPenalty` across the three cases
   $\lambda_{\min}(S) < 0$, $\lambda_{\min}(S) > 0$, and $\lambda_{\min}(S) = 0$.
@@ -41,39 +41,41 @@ and its explicit Lipschitz constant $\|b\|_2 + \rho \|\mathcal{A}\|_{\mathrm{op}
   subgradient $-b + \rho \mathcal{A}(v v^T)$ when $\lambda_{\max}(\mathcal{A}^T y - C) \ge 0$.
 - `Papers.arxiv_2510_12374.neg_b_mem_subgrad_of_maxEig_nonpos`: exact subgradient $-b$ when
   $\lambda_{\max}(\mathcal{A}^T y - C) \le 0$.
-- `Papers.arxiv_2510_12374.lipschitz_dualPenalty`: Lemma 4.2 (`lemma4.2`) proving
+- `Papers.arxiv_2510_12374.lipschitz_dualPenalty`: Lemma 4.2 (`jcm_template.tex:587–604`) proving
   `(\|b\| + \rho \|A.adjoint\|)`-Lipschitz continuity of `dualPenalty`.
 - `Papers.arxiv_2510_12374.finTwo_exact_penalty_witness`: concrete `Fin 2` non-vacuity witness for
-  Theorem 1, the subdifferential formula, and Lemma 4.2.
+  Theorem 2.1, the subdifferential formula, and Lemma 4.2.
 
 ## Source correspondence
 
-Formalizes Section 2.2 (`\label{theorem:1}` and `\partial F(y)`) and Section 4
-of `arXiv:2510.12374v1`:
-- `\label{theorem:1}`: `Papers.arxiv_2510_12374.exact_penalty_dual_sdp`,
+Formalizes Section 2.2 (Theorem 2.1 at `jcm_template.tex:208–210` and $\partial F(y)$ at
+`jcm_template.tex:213–222`) and Section 4 (Lemma 4.2 at `jcm_template.tex:587–604`) of
+`arXiv:2510.12374v1`:
+- Theorem 2.1 (`jcm_template.tex:208–210`): `Papers.arxiv_2510_12374.exact_penalty_dual_sdp`,
   `Papers.arxiv_2510_12374.dualPenalty_min_eq_dualOpt`.
-- Section 2.2 subdifferential `\partial F(y)`: `Papers.arxiv_2510_12374.maxEigOuterSet`,
+- Section 2.2 subdifferential $\partial F(y)$ (`jcm_template.tex:213–222`):
+  `Papers.arxiv_2510_12374.maxEigOuterSet`,
   `Papers.arxiv_2510_12374.subdiffPenaltySet`,
   `Papers.arxiv_2510_12374.subgrad_of_mem_subdiffPenaltySet`,
   `Papers.arxiv_2510_12374.mem_subdiffPenaltySet_iff_subgrad`,
   `Papers.arxiv_2510_12374.eigenvectorSubgradient_mem_subgrad`,
   `Papers.arxiv_2510_12374.neg_b_mem_subgrad_of_maxEig_nonpos`.
-- `\label{lemma4.2}`: `Papers.arxiv_2510_12374.lipschitz_dualPenalty`.
+- Lemma 4.2 (`jcm_template.tex:587–604`): `Papers.arxiv_2510_12374.lipschitz_dualPenalty`.
 
 ## Formalization Notes
 
-None (in `arXiv:2510.12374v1`, Theorem 1 implicitly uses Assumptions 1–2 established in
+None (in `arXiv:2510.12374v1`, Theorem 2.1 implicitly uses Assumptions 1.1–1.2 established in
 Section 1.1; Lemma 4.2 states `\|b\|_2 + \rho \mathcal{A}_{\mathrm{op}}` using
 `\mathcal{A}_{\mathrm{op}} = \|\mathcal{A}^T\|_{\mathrm{op}}`).
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix InnerProductSpace RealInnerProductSpace
 
 namespace Papers.arxiv_2510_12374
 
-/-! ### 1. Exact penalization of the dual SDP (Theorem 1) -/
+/-! ### 1. Exact penalization of the dual SDP (Theorem 2.1) -/
 
 section ExactPenalty
 
@@ -119,9 +121,9 @@ theorem neg_inner_opt_le_dualPenalty [NeZero n]
     mul_nonneg (sub_nonneg.mpr hρ_tr) (le_max_right _ _)
   linarith
 
-/-- **Exact penalization theorem (Theorem 1, `theorem:1`)**: under Slater's conditions
-(Assumptions 1–2), let `ρ` strictly exceed the trace of every primal optimal solution. Then
-`(y, sdpSlack A C y)` is dual optimal for the SDP if and only if `y` minimizes
+/-- **Exact penalization theorem (Theorem 2.1, `jcm_template.tex:204–211`)**: under Slater's
+conditions (Assumptions 1.1–1.2), let `ρ` strictly exceed the trace of every primal optimal
+solution. Then `(y, sdpSlack A C y)` is dual optimal for the SDP if and only if `y` minimizes
 `dualPenalty A b C ρ` over `EuclideanSpace ℝ (Fin m)`. -/
 theorem exact_penalty_dual_sdp [NeZero n]
     {A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m)}
@@ -169,7 +171,7 @@ theorem exact_penalty_dual_sdp [NeZero n]
       dualPenalty_eq_neg_inner_of_isDualFeasible ρ hfeas'] at h1
     exact h1
 
-/-- Minimum-value coincidence under Theorem 1 hypotheses: `dualPenalty A b C ρ` attains the same
+/-- Minimum-value coincidence under Theorem 2.1 hypotheses: `dualPenalty A b C ρ` attains the same
 minimum value as the dual SDP minimization objective `-⟪b, y⟫_ℝ`. -/
 theorem dualPenalty_min_eq_dualOpt [NeZero n]
     {A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m)}
@@ -195,7 +197,7 @@ variable {m n : ℕ}
 
 /-- Set of outer products of unit eigenvectors corresponding to `maxEig M`:
 `{outerSelf v | ‖v‖ = 1 ∧ M.toMatrix *ᵥ v.ofLp = maxEig M • v.ofLp}`. -/
-def maxEigOuterSet [NeZero n] (M : Matrix.SymmFrobenius (Fin n)) :
+@[expose] def maxEigOuterSet [NeZero n] (M : Matrix.SymmFrobenius (Fin n)) :
     Set (Matrix.SymmFrobenius (Fin n)) :=
   {X | ∃ v : EuclideanSpace ℝ (Fin n), ‖v‖ = 1 ∧
     M.toMatrix *ᵥ v.ofLp = maxEig M • v.ofLp ∧ X = Matrix.SymmFrobenius.outerSelf v}
@@ -204,7 +206,7 @@ def maxEigOuterSet [NeZero n] (M : Matrix.SymmFrobenius (Fin n)) :
 - if `minEig S < 0`: `-b + ρ • A '' conv (maxEigOuterSet (-S))`
 - if `0 < minEig S`: `{-b}`
 - if `minEig S = 0`: `{-b + (β * ρ) • A X | β ∈ [0, 1], X ∈ conv (maxEigOuterSet (-S))}`. -/
-noncomputable def subdiffPenaltySet [NeZero n]
+@[expose] noncomputable def subdiffPenaltySet [NeZero n]
     (A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m))
     (b : EuclideanSpace ℝ (Fin m)) (C : Matrix.SymmFrobenius (Fin n)) (ρ : ℝ)
     (y : EuclideanSpace ℝ (Fin m)) : Set (EuclideanSpace ℝ (Fin m)) :=
@@ -1035,7 +1037,7 @@ section Lipschitz
 
 variable {m n : ℕ}
 
-/-- **Lemma 4.2** (`lemma4.2`): the exact dual penalty function
+/-- **Lemma 4.2** (`jcm_template.tex:587–604`): the exact dual penalty function
 $F(y) = -b^T y + \rho \max\{\lambda_{\max}(\mathcal{A}^T y - C), 0\}$ is
 `(\|b\| + \rho \|A.adjoint\|)`-Lipschitz continuous on `EuclideanSpace ℝ (Fin m)` for `0 ≤ ρ`
 (note `‖A.adjoint‖ = ‖A‖` is the operator norm `A_{op}` of `A` and `A^T`). -/
@@ -1098,7 +1100,7 @@ end Lipschitz
 
 section Witness
 
-/-- Concrete nontrivial `Fin 2` witness verifying Theorem 1 (`exact_penalty_dual_sdp`),
+/-- Concrete nontrivial `Fin 2` witness verifying Theorem 2.1 (`exact_penalty_dual_sdp`),
 the subdifferential inclusion (`neg_b_mem_subgrad_of_maxEig_nonpos`),
 and Lemma 4.2 (`lipschitz_dualPenalty`). -/
 theorem finTwo_exact_penalty_witness :

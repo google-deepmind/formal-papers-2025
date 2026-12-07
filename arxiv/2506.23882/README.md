@@ -1,8 +1,10 @@
 # Formalization of `arxiv-2506.23882`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-**Staged source**: `Eulertotient-v5.tex` (`arXiv:2506.23882v1`), by Pei Gao and Qiyu Yang, *An improved upper bound for the distribution of iterated Euler totient functions*.
+**Staged source**: `Eulertotient-v5.tex` (`arXiv:2506.23882v2`), by Pei Gao and Qiyu Yang, *An improved upper bound for the distribution of iterated Euler totient functions*.
 
 All counterexamples and amended statements below are formalized in Lean 4 using only standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -10,7 +12,7 @@ All counterexamples and amended statements below are formalized in Lean 4 using 
 
 ### Discrepancy 1: Remainder Term in Abel Summation (Section 1.2, Remark 1, Eq. (1.11); applied in Section 2, Eq. (2.4))
 
-1. **Exact compiled locations (`arXiv:2506.23882v1`)**:
+1. **Exact compiled locations (`arXiv:2506.23882v2`)**:
    - **Section 1.2, Remark 1 (unnumbered display and Eq. (1.11))**:
      Starting from Pollack's `(1 + o(1))` asymptotic in Eq. (1.8),
      $$\sum_{n \le x} \phi_{k+1}(n) \sim \frac{3}{k! e^{k\gamma} \pi^2} \cdot \frac{x^2}{(\log_3 x)^k} \qquad (x \to \infty),$$
@@ -36,7 +38,7 @@ All counterexamples and amended statements below are formalized in Lean 4 using 
 
 ### Discrepancy 2: Parameter Choice $y = \exp((\log_3 x)^2)$ in Section 2, Eq. (2.5) and Condition (iv)
 
-1. **Exact compiled location (`arXiv:2506.23882v1`)**:
+1. **Exact compiled location (`arXiv:2506.23882v2`)**:
    - Section 2, Eq. (2.5), condition (iv) (Eq. (2.11)), and the final parameter substitution leading to Eq. (2.13):
      Following the Erdős–Granville–Pomerance–Spiro (EGPS) bound in Section 1.1, Eq. (1.6) (Erdős–Granville–Pomerance–Spiro 1990, (4.2), p. 191) in the regime $y \le \frac{(c_2 k^{-1} \log_2 x)^k}{c_1 \log_2 x} + 1$ ($k \le c_3 \log_2 x$), Eq. (2.5) gives
      $$\#\{n \le x : P(y) \nmid \phi_k(n)\} \le \sum_{p \le y} \#\{n \le x : p \nmid \phi_k(n)\} = O\!\left(\frac{x}{(\log x)^{c_1}} \cdot \frac{y}{\log y}\right).$$
@@ -64,7 +66,7 @@ All counterexamples and amended statements below are formalized in Lean 4 using 
 - **Title**: *An improved upper bound for the distribution of iterated Euler totient functions*
 - **Author(s)**: Pei Gao, Qiyu Yang
 - **Copyright**: Copyright © 2025 Pei Gao, Qiyu Yang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.23882 (`arXiv:2506.23882v1`; TeX source `Eulertotient-v5.tex`), arXiv math.NT (2025)
+- **Source**: https://arxiv.org/abs/2506.23882 (`arXiv:2506.23882v2`; TeX source `Eulertotient-v5.tex`), arXiv math.NT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -95,7 +97,7 @@ Supporting reusable definitions and theorems are imported from `PaperLib.NumberT
 
 ---
 
-## Source Correspondence (`Eulertotient-v5.tex`, `arXiv:2506.23882v1`)
+## Source Correspondence (`Eulertotient-v5.tex`, `arXiv:2506.23882v2`)
 
 | Source Location | Mathematical Content | Lean Declarations (`Papers.arxiv_2506_23882.*`) | Module |
 |:--- |:--- |:--- |:--- |

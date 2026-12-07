@@ -1,5 +1,7 @@
 # Mode Participation and Inter-Area-Observability Blocking Controllers for Power Networks (`arXiv:2504.04023v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record statement discrepancies discovered during the Lean 4 formalization of `main.tex` (`arXiv:2504.04023v1`, compiled lines 1–722 up to `\end{document}`), together with compiling counterexamples verified under standard Lean axioms in [MultiMachineSystems.lean](Papers/arxiv_2504_04023/MultiMachineSystems.lean) and the sharp statements proved in the formalization.

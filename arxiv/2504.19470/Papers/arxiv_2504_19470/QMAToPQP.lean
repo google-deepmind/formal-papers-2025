@@ -1160,6 +1160,23 @@ theorem PromiseQMAPerDrawWithDistOracle_subset_PromisePQPPerDrawWithDistOracle
       rw [div_le_iff₀ hp_pos]; linarith
     linarith
 
+/-- Shared-witness per-draw `QMA^D` embeds into per-draw `QMA^D`. -/
+theorem PromiseQMASharedWitnessPerDrawWithDistOracle_subset_PromiseQMAPerDrawWithDistOracle
+    (D : DistributionalOracle) :
+    PromiseQMASharedWitnessPerDrawWithDistOracle D ⊆ PromiseQMAPerDrawWithDistOracle D := by
+  rintro L ⟨V, hyes, hno⟩
+  refine ⟨V, fun r => ⟨fun x hx => ?_, fun x hx ψ hψ => hno x hx ψ hψ r⟩⟩
+  obtain ⟨ψ, hψ, hacc⟩ := hyes x hx
+  exact ⟨ψ, hψ, hacc r⟩
+
+/-- **Section 5.1 (`QMA^D ⊆ PQP^D`, shared-witness per-draw form)**: `r`-independent witness
+per-draw `QMA^D` is contained in per-draw `PQP^D`. -/
+theorem PromiseQMASharedWitnessPerDrawWithDistOracle_subset_PromisePQPPerDrawWithDistOracle
+    (D : DistributionalOracle) :
+    PromiseQMASharedWitnessPerDrawWithDistOracle D ⊆ PromisePQPPerDrawWithDistOracle D :=
+  (PromiseQMASharedWitnessPerDrawWithDistOracle_subset_PromiseQMAPerDrawWithDistOracle D).trans
+    (PromiseQMAPerDrawWithDistOracle_subset_PromisePQPPerDrawWithDistOracle D)
+
 end Lemma41
 
 end Papers.arxiv_2504_19470

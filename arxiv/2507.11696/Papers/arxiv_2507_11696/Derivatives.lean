@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Alice C. Quillen, Nathan Skerrett,
 Damian R. Sowinski, and Abobakar Sediq Miakhel, "Notions of Adiabatic Drift in the Quantized
-Harper model", arXiv:2507.11696 (v1), https://arxiv.org/abs/2507.11696.
+Harper model", arXiv:2507.11696 (v2), https://arxiv.org/abs/2507.11696.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -28,7 +28,7 @@ operator `ĥ(a, b, ε)`, and its ascending Hermitian eigenvalues `λ_n(b)` with
 drift parameter `b`, proving the finite-dimensional Hellmann-Feynman theorem for simple
 eigenvalues and establishing that every non-degenerate eigenvalue of `ĥ(a, b, ε)` has vanishing
 first derivative at all half-period lattice points `b = k π / N` (`k ∈ ℤ`), from Appendix A.3
-of Quillen, Skerrett, Sowinski, and Miakhel (arXiv:2507.11696v1). All proofs use only standard
+of Quillen, Skerrett, Sowinski, and Miakhel (arXiv:2507.11696v2). All proofs use only standard
 Lean axioms.
 
 ## Main declarations

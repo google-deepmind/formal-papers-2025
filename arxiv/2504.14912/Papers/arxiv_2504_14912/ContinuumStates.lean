@@ -10,13 +10,13 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2504_14912.Model
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
+import Papers.arxiv_2504_14912.Model
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -40,47 +40,56 @@ $x$-antiphase sync state of Section III.B.4 is formalized in `XAntiphase.lean`.)
 ## Main declarations
 
 - `continuumVelocityX`, `continuumVelocityTheta`: continuum velocity functionals
-  $(v_x[\rho], v_\theta[\rho])$ (`\eqref{eq40}`).
+  $(v_x[\rho], v_\theta[\rho])$ (Eq. (30)).
 - `asyncDensity₀`, `integral_asyncDensity₀`, `continuumVelocityX_asyncDensity₀`,
   `continuumVelocityTheta_asyncDensity₀`: uniform static async density $\rho_0 = 1/(4\pi^2)$,
-  its unit normalization on $[0, 2\pi]^2$, and vanishing base velocity $v_0 = 0$ (`\eqref{eq43}`).
+  its unit normalization on $[0, 2\pi]^2$, and vanishing base velocity $v_0 = 0$ (Eq. (33)).
 - `continuumOrderX`, `continuumOrderTheta`, `continuumOrderPlus`, `continuumOrderMinus`,
   `continuumOrder2X`, `continuumOrder2Theta`: continuum complex order parameters on $[0, 2\pi]^2$,
   all vanishing at `asyncDensity₀` (line 134).
 - `perturbedOrderPlus`, `perturbedOrderMinus`, `perturbedOrderX`, `perturbedVelocityX`,
   `perturbedVelocityTheta`, `continuumVelocityX_eq_perturbed`,
   `continuumVelocityTheta_eq_perturbed`: linearized order parameters $W_\pm^1, R_x^1$
-  (`\eqref{eq45}`), perturbed velocity $v_1 = (v_1^x, v_1^\theta)$ (`\eqref{eq44}`), and exact
+  (Eq. (36)), perturbed velocity $v_1 = (v_1^x, v_1^\theta)$ (Eqs. (34)–(35)), and exact
   equivalence with $(v_x[\gamma], v_\theta[\gamma])$.
 - `hasDerivAt_perturbedVelocityX`, `hasDerivAt_perturbedVelocityTheta`, `linearizedContinuityRhs`,
-  `linearizedContinuityRhs_eq`: spatial and phase derivatives (`\eqref{eq47}`) and the
+  `linearizedContinuityRhs_eq`: spatial and phase derivatives (Eq. (38)) and the
   linearized continuity right-hand side $\dot{\gamma} = -\rho_0 (\nabla \cdot v_1)$
-  (`\eqref{eq48}`).
+  (Eq. (39)).
 - `perturbedOrderPlus_linearizedContinuityRhs`, `perturbedOrderMinus_linearizedContinuityRhs`,
-  `perturbedOrderX_linearizedContinuityRhs`, `asyncJacobian`, `charpoly_asyncJacobian`,
+  `perturbedOrderX_linearizedContinuityRhs`, `asyncContinuityJacobian`,
+  `perturbedOrder_linearizedContinuityRhs_eq_mulVec`, `charpoly_asyncContinuityJacobian`,
+  `isRoot_charpoly_asyncContinuityJacobian_iff`, `asyncContinuityJacobian_stable_iff`,
+  `asyncJacobian`, `asyncContinuityJacobian_eq_two_pi_smul`,
+  `asyncContinuityJacobian_ne_asyncJacobian`, `not_isRoot_charpoly_asyncJacobian_quarter`,
+  `charpoly_asyncJacobian`, `isRoot_charpoly_asyncJacobian_iff`,
   `asyncJacobian_stable_iff`: exact Fourier mode projections onto $(W_+^1, W_-^1, R_x^1)$, the
-  $3 \times 3$ async Jacobian $M_{\mathrm{async}}$, its characteristic polynomial
-  $X(X - \frac{J}{8\pi})(X - \frac{J+K}{8\pi})$, and linear stability iff $J < 0 \land K < -J$.
+  exact projected $3 \times 3$ PDE Jacobian $2\pi M_{\mathrm{async}}$ with eigenvalues
+  $0, \frac{J}{4}, \frac{J+K}{4}$, the paper's $1/(2\pi)$-rescaled matrix $M_{\mathrm{async}}$
+  with eigenvalues $0, \frac{J}{8\pi}, \frac{J+K}{8\pi}$, the $2\pi$ bridge and discrepancy
+  counterexamples, and linear stability iff $J < 0 \land K < -J$.
 
 ## Source correspondence
 
 - `main_v2-arxiv.tex` (`arXiv:2504.14912v1`), Section III.A
   (line 134, static async order parameters) and Section III.B.3
-  (`Stability of the static async state`, lines 340–416, `\eqref{eq39}`–`\eqref{eq48}`).
+  (`Stability of the static async state`, lines 340–416, Eqs. (29)–(39)).
 
 ## Source clarificatory notes
 
-- Line 348 (`\eqref{eq40}`) omits the minus sign from $R(\theta) = -\sin\theta$ (line 84),
-  whereas `\eqref{eq44}` (line 365) and line 435 include it; `continuumVelocityTheta` uses
-  `winfreeResponse θ = -Real.sin θ` consistently with `Model.velocityTheta`, `\eqref{eq44}`, and
+- Line 348 (Eq. (30)) omits the minus sign from $R(\theta) = -\sin\theta$ (line 84),
+  whereas Eqs. (34)–(35) (line 365) and line 435 include it; `continuumVelocityTheta` uses
+  `winfreeResponse θ = -Real.sin θ` consistently with `Model.velocityTheta`, Eqs. (34)–(35), and
   the subsequent Fourier stability calculation.
-- Line 381 (`\eqref{eq47}`) prints $\partial_x v_1^\theta$ for the phase derivative
+- Line 381 (Eq. (38)) prints $\partial_x v_1^\theta$ for the phase derivative
   $\partial_\theta v_1^\theta$ required by
   $\nabla v_1 = \partial_x v_1^x + \partial_\theta v_1^\theta$.
 - Line 393 writes the 2D Fourier series prefactor on $[0, 2\pi]^2$ as $\frac{1}{2\pi}$ rather than
-  $\frac{1}{4\pi^2}$, rescaling the projected linear operator on $(W_+^1, W_-^1, R_x^1)$ by the
-  positive factor $\frac{1}{2\pi}$ ($M_{\mathrm{async}}$ vs $2\pi M_{\mathrm{async}}$) without
-  altering the sign of the nonzero eigenvalues or the stability region $J < 0 \land K < -J$.
+  $\frac{1}{4\pi^2}$, and line 397 writes $W_+^1 = \alpha_{1,1}(t)$ rather than
+  $2\pi\,\overline{\alpha_{1,1}(t)}$, rescaling the projected linear operator on
+  $(W_+^1, W_-^1, R_x^1)$ by the positive factor $\frac{1}{2\pi}$
+  (`asyncContinuityJacobian J K = (2 * Real.pi) • asyncJacobian J K`) without altering the sign
+  of the nonzero eigenvalues or the stability region $J < 0 \land K < -J$.
 -/
 
 public section
@@ -92,7 +101,7 @@ open MeasureTheory
 
 /-! ### Continuum Velocity Functionals and Uniform Static Async State -/
 
-/-- Continuum spatial velocity functional $v_x[\rho](x, \theta)$ (`\eqref{eq40}`). -/
+/-- Continuum spatial velocity functional $v_x[\rho](x, \theta)$ (Eq. (30)). -/
 noncomputable def continuumVelocityX (J : ℝ) (ρ : ℝ × ℝ → ℝ) (x θ : ℝ) : ℝ :=
   J * ∫ x' in (0 : ℝ)..(2 * Real.pi),
     ∫ θ' in (0 : ℝ)..(2 * Real.pi),
@@ -106,7 +115,7 @@ lemma continuumVelocityX_apply (J : ℝ) (ρ : ℝ × ℝ → ℝ) (x θ : ℝ) 
           Real.sin (x' - x) * Real.cos (θ' - θ) * ρ (x', θ') := by
   rfl
 
-/-- Continuum phase velocity functional $v_\theta[\rho](x, \theta)$ (`\eqref{eq40}` with
+/-- Continuum phase velocity functional $v_\theta[\rho](x, \theta)$ (Eq. (30) with
 $R(\theta) = -\sin\theta$ and $P(\theta') = 1 + \cos\theta'$). -/
 noncomputable def continuumVelocityTheta (K : ℝ) (ρ : ℝ × ℝ → ℝ) (x θ : ℝ) : ℝ :=
   K * ∫ x' in (0 : ℝ)..(2 * Real.pi),
@@ -151,7 +160,7 @@ private lemma integral_sin_sub_two_pi (a : ℝ) :
     integral_sin, Real.cos_two_pi_sub, zero_sub, Real.cos_neg, sub_self]
 
 /-- In the static async state $\rho_0$, the spatial velocity vanishes identically:
-$v_x[\rho_0](x, \theta) = 0$ (`\eqref{eq43}`). -/
+$v_x[\rho_0](x, \theta) = 0$ (Eq. (33)). -/
 theorem continuumVelocityX_asyncDensity₀ (J x θ : ℝ) :
     continuumVelocityX J asyncDensity₀ x θ = 0 := by
   rw [continuumVelocityX_apply]
@@ -170,7 +179,7 @@ theorem continuumVelocityX_asyncDensity₀ (J x θ : ℝ) :
   simp only [intervalIntegral.integral_zero, mul_zero]
 
 /-- In the static async state $\rho_0$, the phase velocity vanishes identically:
-$v_\theta[\rho_0](x, \theta) = 0$ (`\eqref{eq43}`). -/
+$v_\theta[\rho_0](x, \theta) = 0$ (Eq. (33)). -/
 theorem continuumVelocityTheta_asyncDensity₀ (K x θ : ℝ) :
     continuumVelocityTheta K asyncDensity₀ x θ = 0 := by
   rw [continuumVelocityTheta_apply]
@@ -397,7 +406,7 @@ theorem continuumOrder2Theta_asyncDensity₀ : continuumOrder2Theta asyncDensity
 
 /-- Linearized sum-angle order parameter
 $W_+^1[\gamma] = \int_0^{2\pi}\int_0^{2\pi} e^{i(x' + \theta')} \gamma(x', \theta')\,d\theta'\,dx'$
-(`\eqref{eq45}`). -/
+(Eq. (36)). -/
 noncomputable def perturbedOrderPlus (γ : ℝ × ℝ → ℝ) : ℂ :=
   ∫ x' in (0 : ℝ)..(2 * Real.pi),
     ∫ θ' in (0 : ℝ)..(2 * Real.pi),
@@ -412,7 +421,7 @@ lemma perturbedOrderPlus_def (γ : ℝ × ℝ → ℝ) :
 
 /-- Linearized difference-angle order parameter
 $W_-^1[\gamma] = \int_0^{2\pi}\int_0^{2\pi} e^{i(x' - \theta')} \gamma(x', \theta')\,d\theta'\,dx'$
-(`\eqref{eq45}`). -/
+(Eq. (36)). -/
 noncomputable def perturbedOrderMinus (γ : ℝ × ℝ → ℝ) : ℂ :=
   ∫ x' in (0 : ℝ)..(2 * Real.pi),
     ∫ θ' in (0 : ℝ)..(2 * Real.pi),
@@ -440,7 +449,7 @@ lemma perturbedOrderX_def (γ : ℝ × ℝ → ℝ) :
           Complex.exp (Complex.I * (x' : ℂ)) * (γ (x', θ') : ℂ) := by
   rfl
 
-/-- Linearized spatial velocity $v_1^x[\gamma](x, \theta)$ (`\eqref{eq44}`). -/
+/-- Linearized spatial velocity $v_1^x[\gamma](x, \theta)$ (Eqs. (34)–(35)). -/
 noncomputable def perturbedVelocityX (J : ℝ) (γ : ℝ × ℝ → ℝ) (x θ : ℝ) : ℝ :=
   (J / 2) *
     (perturbedOrderPlus γ * Complex.exp (-Complex.I * ((x + θ : ℝ) : ℂ)) +
@@ -454,7 +463,7 @@ lemma perturbedVelocityX_apply (J : ℝ) (γ : ℝ × ℝ → ℝ) (x θ : ℝ) 
           perturbedOrderMinus γ * Complex.exp (-Complex.I * ((x - θ : ℝ) : ℂ))).im := by
   rfl
 
-/-- Linearized phase velocity $v_1^\theta[\gamma](x, \theta)$ (`\eqref{eq44}`). -/
+/-- Linearized phase velocity $v_1^\theta[\gamma](x, \theta)$ (Eqs. (34)–(35)). -/
 noncomputable def perturbedVelocityTheta (K : ℝ) (γ : ℝ × ℝ → ℝ) (x θ : ℝ) : ℝ :=
   -(K / 4) *
     (perturbedOrderPlus γ * Complex.exp (-Complex.I * ((x - θ : ℝ) : ℂ)) -
@@ -729,7 +738,7 @@ private lemma hasDerivAt_im_mul_exp_neg_I_add_theta (W : ℂ) (x θ : ℝ) :
     rw [hZ]
     simp [Complex.mul_im]
 
-/-- Spatial derivative $\partial_x v_1^x$ (`\eqref{eq47}`):
+/-- Spatial derivative $\partial_x v_1^x$ (Eq. (38)):
 $\partial_x v_1^x = -\frac{J}{2} \mathrm{Re}\big(W_+^1 e^{-i(x+\theta)}
   + W_-^1 e^{-i(x-\theta)}\big)$. -/
 theorem hasDerivAt_perturbedVelocityX (J : ℝ) (γ : ℝ × ℝ → ℝ) (x θ : ℝ) :
@@ -750,7 +759,7 @@ theorem hasDerivAt_perturbedVelocityX (J : ℝ) (γ : ℝ × ℝ → ℝ) (x θ 
   · simp only [Complex.add_re]
     ring
 
-/-- Phase derivative $\partial_\theta v_1^\theta$ (`\eqref{eq47}`):
+/-- Phase derivative $\partial_\theta v_1^\theta$ (Eq. (38)):
 $\partial_\theta v_1^\theta = -\frac{K}{4} \mathrm{Re}\big(W_+^1 e^{-i(x-\theta)}
   + W_+^1 e^{-i(x+\theta)} + W_-^1 e^{-i(x-\theta)} + W_-^1 e^{-i(x+\theta)}
   + 2 R_x^1 e^{-i(x-\theta)} + 2 R_x^1 e^{-i(x+\theta)}\big)$. -/
@@ -777,14 +786,14 @@ theorem hasDerivAt_perturbedVelocityTheta (K : ℝ) (γ : ℝ × ℝ → ℝ) (x
 
 /-- Linearized continuity right-hand side
 $\dot{\gamma}(x, \theta) = -\rho_0 (\partial_x v_1^x + \partial_\theta v_1^\theta)$
-(`\eqref{eq48}`). -/
+(Eq. (39)). -/
 noncomputable def linearizedContinuityRhs (J K : ℝ) (γ : ℝ × ℝ → ℝ) (x θ : ℝ) : ℝ :=
   -asyncDensity₀ (x, θ) *
     (deriv (fun x' : ℝ => perturbedVelocityX J γ x' θ) x +
       deriv (fun θ' : ℝ => perturbedVelocityTheta K γ x θ') θ)
 
 /-- Explicit formula for $\dot{\gamma}(x, \theta)$ in terms of $W_+^1, W_-^1, R_x^1$
-(`\eqref{eq48}`). -/
+(Eq. (39)). -/
 theorem linearizedContinuityRhs_eq (J K : ℝ) (γ : ℝ × ℝ → ℝ) (x θ : ℝ) :
     linearizedContinuityRhs J K γ x θ =
       ((2 * J + K) / (16 * Real.pi ^ 2)) *
@@ -1159,8 +1168,44 @@ theorem perturbedOrderX_linearizedContinuityRhs (J K : ℝ) (γ : ℝ × ℝ →
 
 /-! ### Async Stability Matrix, Characteristic Polynomial, and Linear Stability -/
 
-/-- $3 \times 3$ continuum static async Jacobian $M_{\mathrm{async}}$ in coordinates
-$(W_+^1, W_-^1, R_x^1)$ (lines 404–410). -/
+/-- Exact $3 \times 3$ Fourier-projected continuity Jacobian on $(W_+^1, W_-^1, R_x^1)$
+obtained directly from Eq. (39) without the $\frac{1}{2\pi}$ prefactor slip of line 393. -/
+noncomputable def asyncContinuityJacobian (J K : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+  ![![J / 4 + K / 8, K / 8, K / 4],
+    ![K / 8, J / 4 + K / 8, K / 4],
+    ![0, 0, 0]]
+
+@[simp]
+lemma asyncContinuityJacobian_apply (J K : ℝ) (i j : Fin 3) :
+    asyncContinuityJacobian J K i j =
+      ![![J / 4 + K / 8, K / 8, K / 4],
+        ![K / 8, J / 4 + K / 8, K / 4],
+        ![0, 0, 0]] i j := by
+  rfl
+
+/-- Exact matrix bridge linking the Fourier projections of `linearizedContinuityRhs`
+(`perturbedOrderPlus_linearizedContinuityRhs`, `perturbedOrderMinus_linearizedContinuityRhs`,
+`perturbedOrderX_linearizedContinuityRhs`) to `asyncContinuityJacobian J K`. -/
+theorem perturbedOrder_linearizedContinuityRhs_eq_mulVec (J K : ℝ) (γ : ℝ × ℝ → ℝ) :
+    ![perturbedOrderPlus (Function.uncurry (linearizedContinuityRhs J K γ)),
+      perturbedOrderMinus (Function.uncurry (linearizedContinuityRhs J K γ)),
+      perturbedOrderX (Function.uncurry (linearizedContinuityRhs J K γ))] =
+      Matrix.mulVec ((asyncContinuityJacobian J K).map (fun r : ℝ => (r : ℂ)))
+        ![perturbedOrderPlus γ, perturbedOrderMinus γ, perturbedOrderX γ] := by
+  ext i
+  match i with
+  | 0 =>
+    rw [perturbedOrderPlus_linearizedContinuityRhs]
+    simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+  | 1 =>
+    rw [perturbedOrderMinus_linearizedContinuityRhs]
+    simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+  | 2 =>
+    rw [perturbedOrderX_linearizedContinuityRhs]
+    simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+
+/-- $3 \times 3$ continuum static async Jacobian $M_{\mathrm{async}}$ printed in lines 404–410,
+which differs from `asyncContinuityJacobian J K` by the positive factor $\frac{1}{2\pi}$. -/
 noncomputable def asyncJacobian (J K : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   ![![J / (8 * Real.pi) + K / (16 * Real.pi), K / (16 * Real.pi), K / (8 * Real.pi)],
     ![K / (16 * Real.pi), J / (8 * Real.pi) + K / (16 * Real.pi), K / (8 * Real.pi)],
@@ -1174,7 +1219,64 @@ lemma asyncJacobian_apply (J K : ℝ) (i j : Fin 3) :
         ![0, 0, 0]] i j := by
   rfl
 
-/-- Exact characteristic polynomial of $M_{\mathrm{async}}$ (line 411):
+/-- Exact scaling bridge between the true Fourier-projected continuity Jacobian
+`asyncContinuityJacobian J K` and the printed matrix `asyncJacobian J K` (lines 393–410):
+`asyncContinuityJacobian J K = (2 * Real.pi) • asyncJacobian J K`. -/
+theorem asyncContinuityJacobian_eq_two_pi_smul (J K : ℝ) :
+    asyncContinuityJacobian J K = (2 * Real.pi) • asyncJacobian J K := by
+  have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
+  ext i j
+  rcases i with ⟨_ | _ | _ | k, hk⟩ <;> rcases j with ⟨_ | _ | _ | l, hl⟩ <;>
+    simp [asyncContinuityJacobian_apply, asyncJacobian_apply] <;> field_simp <;> ring
+
+/-- Discrepancy theorem: for any $(J, K) \ne (0, 0)$, the printed matrix `asyncJacobian J K`
+differs from the exact Fourier-projected PDE Jacobian `asyncContinuityJacobian J K`. -/
+theorem asyncContinuityJacobian_ne_asyncJacobian {J K : ℝ} (hJK : J ≠ 0 ∨ K ≠ 0) :
+    asyncContinuityJacobian J K ≠ asyncJacobian J K := by
+  intro heq
+  have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
+  rcases hJK with hJ | hK
+  · have h00 := congr_fun (congr_fun heq 0) 0
+    have h01 := congr_fun (congr_fun heq 0) 1
+    simp only [asyncContinuityJacobian_apply, asyncJacobian_apply, Matrix.cons_val_zero,
+      Matrix.cons_val_one] at h00 h01
+    have hsub : J / 4 = J / (8 * Real.pi) := by linarith
+    field_simp at hsub
+    linarith [Real.two_le_pi]
+  · have h02 := congr_fun (congr_fun heq 0) 2
+    simp only [asyncContinuityJacobian_apply, asyncJacobian_apply, Matrix.cons_val_zero,
+      Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons] at h02
+    field_simp at h02
+    linarith [Real.two_le_pi]
+
+/-- Exact characteristic polynomial of the Fourier-projected PDE Jacobian
+`asyncContinuityJacobian J K`:
+$\chi(X) = X \left(X - \frac{J}{4}\right) \left(X - \frac{J+K}{4}\right)$. -/
+theorem charpoly_asyncContinuityJacobian (J K : ℝ) :
+    (asyncContinuityJacobian J K).charpoly =
+      Polynomial.X * (Polynomial.X - Polynomial.C (J / 4)) *
+        (Polynomial.X - Polynomial.C ((J + K) / 4)) := by
+  have h1 : K / 4 = 2 * (K / 8) := by ring
+  have h2 : (J + K) / 4 = J / 4 + 2 * (K / 8) := by ring
+  rw [h2]
+  change (Matrix.charmatrix (asyncContinuityJacobian J K)).det = _
+  rw [Matrix.det_fin_three]
+  simp only [Matrix.charmatrix_apply, asyncContinuityJacobian_apply, Matrix.diagonal_apply,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
+    Matrix.tail_cons, h1, Polynomial.C_0, Polynomial.C_add, Polynomial.C_mul, Polynomial.C_ofNat,
+    Fin.reduceEq, ↓reduceIte]
+  ring
+
+/-- The eigenvalues (roots of $\chi$ for `asyncContinuityJacobian J K`) are $0$, $\frac{J}{4}$,
+and $\frac{J+K}{4}$. -/
+theorem isRoot_charpoly_asyncContinuityJacobian_iff (J K lam : ℝ) :
+    (asyncContinuityJacobian J K).charpoly.IsRoot lam ↔
+      lam = 0 ∨ lam = J / 4 ∨ lam = (J + K) / 4 := by
+  rw [charpoly_asyncContinuityJacobian]
+  simp only [Polynomial.IsRoot, Polynomial.eval_mul, Polynomial.eval_sub, Polynomial.eval_X,
+    Polynomial.eval_C, mul_eq_zero, sub_eq_zero, or_assoc]
+
+/-- Exact characteristic polynomial of the paper's $M_{\mathrm{async}}$ (line 411):
 $\chi_{M_{\mathrm{async}}}(X) =
   X \left(X - \frac{J}{8\pi}\right) \left(X - \frac{J+K}{8\pi}\right)$. -/
 theorem charpoly_asyncJacobian (J K : ℝ) :
@@ -1201,11 +1303,112 @@ theorem isRoot_charpoly_asyncJacobian_iff (J K lam : ℝ) :
   simp only [Polynomial.IsRoot, Polynomial.eval_mul, Polynomial.eval_sub, Polynomial.eval_X,
     Polynomial.eval_C, mul_eq_zero, sub_eq_zero, or_assoc]
 
-/-- Linear stability of the continuum static async state (lines 412–415): the two nontrivial
-eigenvalues $\frac{J}{8\pi}$ and $\frac{J+K}{8\pi}$ of $M_{\mathrm{async}}$ are strictly
-negative iff $J < 0$ and $K < -J$. -/
+/-- Spectrum discrepancy counterexample at $K = 0, J \ne 0$: $\frac{J}{4}$ is a nonzero
+eigenvalue of the true Fourier-projected PDE operator `asyncContinuityJacobian J 0`, whereas
+$\frac{J}{4}$ is not a root of `(asyncJacobian J 0).charpoly`. -/
+theorem not_isRoot_charpoly_asyncJacobian_quarter {J : ℝ} (hJ : J ≠ 0) :
+    (asyncContinuityJacobian J 0).charpoly.IsRoot (J / 4) ∧
+      ¬(asyncJacobian J 0).charpoly.IsRoot (J / 4) := by
+  refine ⟨(isRoot_charpoly_asyncContinuityJacobian_iff J 0 (J / 4)).mpr (Or.inr (Or.inl rfl)), ?_⟩
+  rw [isRoot_charpoly_asyncJacobian_iff]
+  have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
+  rintro (h0 | h1 | h2)
+  · exact hJ (by linarith)
+  · field_simp at h1
+    linarith [Real.two_le_pi]
+  · rw [add_zero] at h2
+    field_simp at h2
+    linarith [Real.two_le_pi]
+
+private lemma charpoly_async_pair_stable_iff (a b : ℝ) :
+    (Polynomial.rootMultiplicity 0
+        (Polynomial.X * (Polynomial.X - Polynomial.C a) * (Polynomial.X - Polynomial.C b)) = 1 ∧
+      ∀ lam : ℝ,
+        (Polynomial.X * (Polynomial.X - Polynomial.C a) * (Polynomial.X - Polynomial.C b)).IsRoot
+          lam → lam ≠ 0 → lam < 0) ↔
+      a < 0 ∧ b < 0 := by
+  let Q : Polynomial ℝ := (Polynomial.X - Polynomial.C a) * (Polynomial.X - Polynomial.C b)
+  have hX_mult : Polynomial.rootMultiplicity 0 (Polynomial.X : Polynomial ℝ) = 1 := by
+    simpa using Polynomial.rootMultiplicity_X_sub_C_pow (0 : ℝ) 1
+  have hP_eq : Polynomial.X * (Polynomial.X - Polynomial.C a) * (Polynomial.X - Polynomial.C b) =
+      Polynomial.X * Q := by
+    dsimp [Q]
+    ring
+  have hQ_ne : Q ≠ 0 := by
+    intro hQ
+    have hdeg := congr_arg Polynomial.natDegree hQ
+    have ha_monic : (Polynomial.X - Polynomial.C a).Monic := Polynomial.monic_X_sub_C a
+    have hb_monic : (Polynomial.X - Polynomial.C b).Monic := Polynomial.monic_X_sub_C b
+    have hQ_monic : Q.Monic := ha_monic.mul hb_monic
+    have hQ_deg : Q.natDegree = 2 := by
+      dsimp [Q]
+      rw [Polynomial.natDegree_mul ha_monic.ne_zero hb_monic.ne_zero,
+        Polynomial.natDegree_X_sub_C, Polynomial.natDegree_X_sub_C]
+    rw [hQ_deg, Polynomial.natDegree_zero] at hdeg
+    omega
+  have hXQ_ne : Polynomial.X * Q ≠ 0 := mul_ne_zero Polynomial.X_ne_zero hQ_ne
+  rw [hP_eq]
+  constructor
+  · rintro ⟨hmult, hneg⟩
+    rw [Polynomial.rootMultiplicity_mul hXQ_ne, hX_mult] at hmult
+    have hQmult : Polynomial.rootMultiplicity 0 Q = 0 := by omega
+    have hQ0 : Q.eval 0 ≠ 0 := by
+      intro h0
+      have hpos : 0 < Polynomial.rootMultiplicity 0 Q :=
+        (Polynomial.rootMultiplicity_pos hQ_ne).mpr h0
+      omega
+    have ha0 : a ≠ 0 := by
+      intro ha
+      apply hQ0
+      simp [Q, ha]
+    have hb0 : b ≠ 0 := by
+      intro hb
+      apply hQ0
+      simp [Q, hb]
+    have ha_root : (Polynomial.X * Q).IsRoot a := by
+      simp [Polynomial.IsRoot, Q]
+    have hb_root : (Polynomial.X * Q).IsRoot b := by
+      simp [Polynomial.IsRoot, Q]
+    exact ⟨hneg a ha_root ha0, hneg b hb_root hb0⟩
+  · rintro ⟨ha, hb⟩
+    have ha0 : a ≠ 0 := ha.ne
+    have hb0 : b ≠ 0 := hb.ne
+    have hQ0 : Q.eval 0 ≠ 0 := by
+      dsimp [Q]
+      rw [Polynomial.eval_mul, Polynomial.eval_sub, Polynomial.eval_sub, Polynomial.eval_X,
+        Polynomial.eval_C, Polynomial.eval_C, zero_sub, zero_sub]
+      exact mul_ne_zero (neg_ne_zero.mpr ha0) (neg_ne_zero.mpr hb0)
+    refine ⟨?_, ?_⟩
+    · rw [Polynomial.rootMultiplicity_mul hXQ_ne, hX_mult,
+        Polynomial.rootMultiplicity_eq_zero hQ0, add_zero]
+    · intro lam hlam hlam0
+      simp only [Polynomial.IsRoot, Polynomial.eval_mul, Polynomial.eval_X, Q, Polynomial.eval_sub,
+        Polynomial.eval_C, mul_eq_zero, sub_eq_zero] at hlam
+      rcases hlam with hX | hA | hB
+      · exact absurd hX hlam0
+      · rw [hA]
+        exact ha
+      · rw [hB]
+        exact hb
+
+/-- Linear stability of the true Fourier-projected PDE Jacobian `asyncContinuityJacobian J K`
+(lines 412–415): zero is a simple eigenvalue (`rootMultiplicity 0 = 1`) and all nonzero eigenvalues
+are strictly negative iff $J < 0$ and $K < -J$. -/
+theorem asyncContinuityJacobian_stable_iff (J K : ℝ) :
+    (Polynomial.rootMultiplicity 0 (asyncContinuityJacobian J K).charpoly = 1 ∧
+      ∀ lam : ℝ, (asyncContinuityJacobian J K).charpoly.IsRoot lam → lam ≠ 0 → lam < 0) ↔
+      J < 0 ∧ K < -J := by
+  rw [charpoly_asyncContinuityJacobian, charpoly_async_pair_stable_iff]
+  constructor <;> rintro ⟨h1, h2⟩ <;> exact ⟨by linarith, by linarith⟩
+
+/-- Linear stability of the continuum static async state (lines 412–415): zero is a simple
+eigenvalue (`rootMultiplicity 0 = 1`) and all nonzero eigenvalues of `asyncJacobian J K` are
+strictly negative iff $J < 0$ and $K < -J$. -/
 theorem asyncJacobian_stable_iff (J K : ℝ) :
-    J / (8 * Real.pi) < 0 ∧ (J + K) / (8 * Real.pi) < 0 ↔ J < 0 ∧ K < -J := by
+    (Polynomial.rootMultiplicity 0 (asyncJacobian J K).charpoly = 1 ∧
+      ∀ lam : ℝ, (asyncJacobian J K).charpoly.IsRoot lam → lam ≠ 0 → lam < 0) ↔
+      J < 0 ∧ K < -J := by
+  rw [charpoly_asyncJacobian, charpoly_async_pair_stable_iff]
   have hpi : 0 < 8 * Real.pi := by positivity
   rw [div_lt_iff₀ hpi, div_lt_iff₀ hpi, zero_mul]
   constructor <;> rintro ⟨h1, h2⟩ <;> exact ⟨h1, by linarith⟩

@@ -40,27 +40,32 @@ and shallow water flow -- the dam-break problem* (`arXiv:2502.08329`).
   `intervalTotalEnergy_phys_rarefactionVacuum_nonneg`,
   `hasDerivWithinAt_intervalTotalEnergy_rarefactionVacuum`,
   `hasDerivWithinAt_intervalTotalEnergy_phys_rarefactionVacuum`.
-* Full dam-break Riemann solutions & Dafermos admissibility:
+* Full dam-break Riemann solutions & wave-fan energy derivatives:
   `damWaveProfile`, `damWaveProfile_scale`, `damWaveProfile_const_outside`,
-  `IsDamRiemannSolution`, `hasDerivWithinAt_intervalTotalEnergy_damWaveProfile_lit`,
+  `damLeftRarefactionProfile`, `damLeftRarefactionProfile_scale`,
+  `IsDamRiemannSolution`, `selfSimilar_eq_of_eq_lt`,
+  `hasDerivWithinAt_intervalTotalEnergy_damWaveProfile_lit`,
   `hasDerivWithinAt_intervalTotalEnergy_damWaveProfile_phys`,
-  `dam_break_optimal_phys_energy_admissible`, `dam_break_optimal_energy_admissible_of_g_eq_one`,
-  `dam_break_optimal_energy_admissible_of_eq`.
+  `hasDerivWithinAt_intervalTotalEnergy_damLeftRarefactionProfile_lit`,
+  `hasDerivWithinAt_intervalTotalEnergy_damLeftRarefactionProfile_phys`.
 
 ## Source correspondence
 
-Compiled source: `shallow_variable_2.tex` (`arXiv:2502.08329`).
-* Section 1 & Section 3 (`\label{orig}`, lines 62–64, 362–379):
+Compiled source: `shallow_variable_2.tex` (`arXiv:2502.08329v2`).
+* Section 1 & Section 3 (Eq. (1), `shallow_variable_2.tex:57-64,362-379`):
   `swPhysEnergy`, `swPhysEnergy_smooth_conservation`, `swEnergy_smooth_balance_residual`.
-* Section 3 (`\label{d_optim}`, lines 442–483):
+* Section 3 (Definition 3.1, `shallow_variable_2.tex:442-483`):
   `shockCurveProfile`, `shockWaveProfile`, `hasDerivAt_intervalTotalEnergy_shockCurve`,
   `hasDerivAt_intervalTotalEnergy_shockWave`, `rarefactionOneFan`,
   `rarefactionOneFan_satisfies_pde`, `rarefactionVacuumProfile`,
   `hasDerivWithinAt_intervalTotalEnergy_phys_rarefactionVacuum`.
-* Section 5 (`\label{E}`, lines 980–1007; Theorem 5.1, lines 1115–1227; Corollary 5.1, 1232):
-  `damWaveProfile`, `damWaveProfile_const_outside`, `IsDamRiemannSolution`,
-  `dam_break_optimal_phys_energy_admissible`, `dam_break_optimal_energy_admissible_of_g_eq_one`,
-  `dam_break_optimal_energy_admissible_of_eq`.
+* Section 5 (Eq. (18), Theorem 5.1; `shallow_variable_2.tex:980-1227`):
+  `damWaveProfile`, `damWaveProfile_const_outside`, `damLeftRarefactionProfile`,
+  `IsDamRiemannSolution`, `hasDerivWithinAt_intervalTotalEnergy_damWaveProfile_lit`,
+  `hasDerivWithinAt_intervalTotalEnergy_damWaveProfile_phys`,
+  `hasDerivWithinAt_intervalTotalEnergy_damLeftRarefactionProfile_lit`,
+  `hasDerivWithinAt_intervalTotalEnergy_damLeftRarefactionProfile_phys`
+  (Dafermos admissibility theorems and counterexamples sit in `DamBreakAdmissibility.lean`).
 
 ## Formalization Notes
 
@@ -69,13 +74,10 @@ See `README.md#formalization-notes`. In lines 62, 366, 375, 386, 524, 1001, and 
 $g b h$, whereas $Q = g u h (h + b) + h u^3 / 2$ carries $g b$. Lemma
 `swPhysEnergy_smooth_conservation` proves exact smooth conservation for `swPhysEnergy g b V =
 swEnergy g (g * b) V`, whereas `swEnergy_smooth_balance_residual` isolates the residual
-`(1 - g) * b * ∂_t h` for literal `swEnergy`; Theorems `dam_break_optimal_phys_energy_admissible`,
-`dam_break_optimal_energy_admissible_of_g_eq_one`, and `dam_break_optimal_energy_admissible_of_eq`
-establish full `IsEnergyAdmissibleOn` for the physical energy, when $g = 1$, and at the static
-threshold $[b] = \underline{h}$, respectively.
+`(1 - g) * b * ∂_t h` for literal `swEnergy`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 namespace Papers.arxiv_2502_08329
@@ -89,7 +91,7 @@ section SmoothEnergyBalance
 /-- Physical shallow-water total energy
 $\eta_{\mathrm{phys}}(h, u) = h \frac{u^2}{2} + \frac{g}{2} h^2 + g b h$,
 equal to `swEnergy g (g * b) V`. -/
-def swPhysEnergy (g b : ℝ) (V : Fin 2 → ℝ) : ℝ :=
+@[expose] def swPhysEnergy (g b : ℝ) (V : Fin 2 → ℝ) : ℝ :=
   swEnergy g (g * b) V
 
 theorem swPhysEnergy_def (g b : ℝ) (V : Fin 2 → ℝ) :
@@ -184,11 +186,11 @@ end SmoothEnergyBalance
 section ShockAndRarefactionRates
 
 /-- Piecewise-constant shock profile taking state `V₀` for $x < c(t)$ and `V₁` for $x \ge c(t)$. -/
-def shockCurveProfile (V₀ V₁ : Fin 2 → ℝ) (c : ℝ → ℝ) (x t : ℝ) : Fin 2 → ℝ :=
+@[expose] def shockCurveProfile (V₀ V₁ : Fin 2 → ℝ) (c : ℝ → ℝ) (x t : ℝ) : Fin 2 → ℝ :=
   if x < c t then V₀ else V₁
 
 /-- Linear-speed shock profile along $x = c' t$. -/
-def shockWaveProfile (V₀ V₁ : Fin 2 → ℝ) (c' x t : ℝ) : Fin 2 → ℝ :=
+@[expose] def shockWaveProfile (V₀ V₁ : Fin 2 → ℝ) (c' x t : ℝ) : Fin 2 → ℝ :=
   shockCurveProfile V₀ V₁ (fun s ↦ c' * s) x t
 
 theorem shockCurveProfile_def (V₀ V₁ : Fin 2 → ℝ) (c : ℝ → ℝ) (x t : ℝ) :
@@ -276,7 +278,7 @@ theorem hasDerivAt_intervalTotalEnergy_shockWave {g b L τ c' : ℝ} {V₀ V₁ 
 
 /-- Self-similar $1$-rarefaction fan state $(h(\xi), u(\xi))$ along similarity ray $\xi = x / t$
 emanating from $(h_1, u_1)$ to vacuum $(0, u_1 + 2\sqrt{g h_1})$. -/
-def rarefactionOneFan (g h₁ u₁ ξ : ℝ) : Fin 2 → ℝ :=
+@[expose] def rarefactionOneFan (g h₁ u₁ ξ : ℝ) : Fin 2 → ℝ :=
   let um := u₁ + 2 * Real.sqrt (g * h₁)
   ![(um - ξ) ^ 2 / (9 * g), (um + 2 * ξ) / 3]
 
@@ -399,7 +401,7 @@ theorem rarefactionOneFan_satisfies_pde {g b h₁ u₁ x t : ℝ} (hg : 0 < g) (
   exact ⟨_, _, _, _, ηt, Qx, hht, hhx, hut, hux, hmass, hmom, hηt, hQx, hcons⟩
 
 /-- Right-hand $1$-rarefaction-to-vacuum self-similar wave profile on $x \ge 0$. -/
-def rarefactionVacuumProfile (g h₁ u₁ x t : ℝ) : Fin 2 → ℝ :=
+@[expose] def rarefactionVacuumProfile (g h₁ u₁ x t : ℝ) : Fin 2 → ℝ :=
   if t ≤ 0 then ![0, 0]
   else
     let l := u₁ - Real.sqrt (g * h₁)
@@ -680,7 +682,7 @@ section DamWaveAdmissibility
 initial Riemann data `if x < 0 then Vₗ else ![0, 0]` for $t \le 0$; on $x < 0$ for $t > 0$, the
 $1$-shock separating `Vₗ` and `V₀` at speed $c_1$; on $x \ge 0$ for $t > 0$, the right-going
 $1$-rarefaction-to-vacuum profile from `V₁`. -/
-def damWaveProfile (g : ℝ) (Vₗ V₀ V₁ : Fin 2 → ℝ) (x t : ℝ) : Fin 2 → ℝ :=
+@[expose] def damWaveProfile (g : ℝ) (Vₗ V₀ V₁ : Fin 2 → ℝ) (x t : ℝ) : Fin 2 → ℝ :=
   if t ≤ 0 then if x < 0 then Vₗ else ![0, 0]
   else if x < 0 then
     let c₁ := oneShockSpeed g (Vₗ 0) (Vₗ 1) (V₀ 0)
@@ -782,31 +784,101 @@ theorem damWaveProfile_const_outside {g T L : ℝ} {Vₗ V₀ V₁ : Fin 2 → �
     rw [hposL, damWaveProfile_def, rarefactionVacuumProfile_def]
     simp only [ht_not, ↓reduceIte, hx_not, hx_um, hx_l, l, um]
 
-/-- Predicates characterizing weak Riemann solutions of the dam-break problem built from an
-admissible dam-break connection `(V₀, V₁)`. -/
-def IsDamRiemannSolution (g b₀ b₁ : ℝ) (Vₗ : Fin 2 → ℝ)
+/-- Self-similar weak-solution wave profile for a subcritical dam-break connection `(V₀, V₁)`
+whose left wave on $x < 0$ is a $1$-rarefaction fan $R_1$ connecting `Vₗ` to `V₀`: initial Riemann
+data `if x < 0 then Vₗ else ![0, 0]` for $t \le 0$; on $x < 0$ for $t > 0$, `Vₗ` for
+$x < \lambda_1(V_l) t$, the $1$-rarefaction fan `rarefactionOneFan` for
+$\lambda_1(V_l) t \le x < \lambda_1(V_0) t$, and `V₀` for $\lambda_1(V_0) t \le x < 0$; on
+$x \ge 0$ for $t > 0$, the right-going $1$-rarefaction-to-vacuum profile from `V₁`. -/
+@[expose] def damLeftRarefactionProfile (g : ℝ) (Vₗ V₀ V₁ : Fin 2 → ℝ) (x t : ℝ) : Fin 2 → ℝ :=
+  if t ≤ 0 then if x < 0 then Vₗ else ![0, 0]
+  else if x < 0 then
+    let l₁ := Vₗ 1 - Real.sqrt (g * Vₗ 0)
+    let r₁ := V₀ 1 - Real.sqrt (g * V₀ 0)
+    if x < l₁ * t then Vₗ
+    else if x < r₁ * t then rarefactionOneFan g (Vₗ 0) (Vₗ 1) (x / t)
+    else V₀
+  else
+    rarefactionVacuumProfile g (V₁ 0) (V₁ 1) x t
+
+theorem damLeftRarefactionProfile_def (g : ℝ) (Vₗ V₀ V₁ : Fin 2 → ℝ) (x t : ℝ) :
+    damLeftRarefactionProfile g Vₗ V₀ V₁ x t =
+      if t ≤ 0 then if x < 0 then Vₗ else ![0, 0]
+      else if x < 0 then
+        let l₁ := Vₗ 1 - Real.sqrt (g * Vₗ 0)
+        let r₁ := V₀ 1 - Real.sqrt (g * V₀ 0)
+        if x < l₁ * t then Vₗ
+        else if x < r₁ * t then rarefactionOneFan g (Vₗ 0) (Vₗ 1) (x / t)
+        else V₀
+      else
+        rarefactionVacuumProfile g (V₁ 0) (V₁ 1) x t := rfl
+
+@[simp] theorem damLeftRarefactionProfile_of_le_zero (g : ℝ) (Vₗ V₀ V₁ : Fin 2 → ℝ) {x t : ℝ}
+    (ht : t ≤ 0) :
+    damLeftRarefactionProfile g Vₗ V₀ V₁ x t = if x < 0 then Vₗ else ![0, 0] := by
+  simp [damLeftRarefactionProfile_def, ht]
+
+theorem damLeftRarefactionProfile_scale {g : ℝ} (Vₗ V₀ V₁ : Fin 2 → ℝ) {x t s : ℝ}
+    (ht : 0 < t) (hs : 0 < s) :
+    damLeftRarefactionProfile g Vₗ V₀ V₁ x t =
+      damLeftRarefactionProfile g Vₗ V₀ V₁ (x * (s / t)) s := by
+  have ht_not : ¬ t ≤ 0 := not_le_of_gt ht
+  have hs_not : ¬ s ≤ 0 := not_le_of_gt hs
+  have hsdiv : 0 < s / t := div_pos hs ht
+  have hx0 : x * (s / t) < 0 ↔ x < 0 := by
+    have hmul : (0 : ℝ) = 0 * (s / t) := by ring
+    conv_lhs => rw [hmul]
+    exact mul_lt_mul_iff_left₀ hsdiv
+  set l₁ := Vₗ 1 - Real.sqrt (g * Vₗ 0)
+  set r₁ := V₀ 1 - Real.sqrt (g * V₀ 0)
+  have hxl : x * (s / t) < l₁ * s ↔ x < l₁ * t := by
+    have hmul : l₁ * s = (l₁ * t) * (s / t) := by field_simp [ht.ne']
+    rw [hmul, mul_lt_mul_iff_left₀ hsdiv]
+  have hxr : x * (s / t) < r₁ * s ↔ x < r₁ * t := by
+    have hmul : r₁ * s = (r₁ * t) * (s / t) := by field_simp [ht.ne']
+    rw [hmul, mul_lt_mul_iff_left₀ hsdiv]
+  have hdiv : x * (s / t) / s = x / t := by field_simp [ht.ne', hs.ne']
+  rw [damLeftRarefactionProfile_def, damLeftRarefactionProfile_def]
+  simp only [ht_not, hs_not, ↓reduceIte, hx0]
+  by_cases hx : x < 0
+  · simp only [hx, ↓reduceIte, l₁, r₁, hxl, hxr, hdiv]
+  · simp only [hx, ↓reduceIte]
+    exact rarefactionVacuumProfile_scale (g := g) ht hs
+
+/-- Predicates characterizing weak self-similar Riemann solutions of the dam-break problem built
+from an admissible dam-break connection `(V₀, V₁)`: `damWaveProfile` when the left wave is
+constant or a $1$-shock $S_1$, and `damLeftRarefactionProfile` when the left wave is a
+$1$-rarefaction $R_1$. -/
+@[expose] def IsDamRiemannSolution (g b₀ b₁ : ℝ) (Vₗ : Fin 2 → ℝ)
     (W : ℝ → ℝ → Fin 2 → ℝ) : Prop :=
-  ∃ V₀ V₁ : Fin 2 → ℝ, IsDamConnection g b₀ b₁ Vₗ V₀ V₁ ∧ W = damWaveProfile g Vₗ V₀ V₁
+  ∃ V₀ V₁ : Fin 2 → ℝ, IsDamConnection g b₀ b₁ Vₗ V₀ V₁ ∧
+    (((V₀ = Vₗ ∨ IsOneShock g Vₗ V₀) ∧ W = damWaveProfile g Vₗ V₀ V₁) ∨
+      (IsOneRarefaction g Vₗ V₀ ∧ W = damLeftRarefactionProfile g Vₗ V₀ V₁))
 
 theorem isDamRiemannSolution_iff (g b₀ b₁ : ℝ) (Vₗ : Fin 2 → ℝ) (W : ℝ → ℝ → Fin 2 → ℝ) :
     IsDamRiemannSolution g b₀ b₁ Vₗ W ↔
-      ∃ V₀ V₁ : Fin 2 → ℝ, IsDamConnection g b₀ b₁ Vₗ V₀ V₁ ∧ W = damWaveProfile g Vₗ V₀ V₁ :=
+      ∃ V₀ V₁ : Fin 2 → ℝ, IsDamConnection g b₀ b₁ Vₗ V₀ V₁ ∧
+        (((V₀ = Vₗ ∨ IsOneShock g Vₗ V₀) ∧ W = damWaveProfile g Vₗ V₀ V₁) ∨
+          (IsOneRarefaction g Vₗ V₀ ∧ W = damLeftRarefactionProfile g Vₗ V₀ V₁)) :=
   Iff.rfl
 
-private lemma damWaveProfile_eq_of_eq_lt {g : ℝ} {Vₗ V₀ V₁ V₀' V₁' : Fin 2 → ℝ}
-    {τ : ℝ} (hτ : 0 < τ)
-    (hagree : ∀ t < τ, ∀ x, damWaveProfile g Vₗ V₀ V₁ x t = damWaveProfile g Vₗ V₀' V₁' x t) :
-    damWaveProfile g Vₗ V₀ V₁ = damWaveProfile g Vₗ V₀' V₁' := by
+/-- Two self-similar wave profiles agreeing for $t < \tau$ ($\tau > 0$) are identical everywhere. -/
+theorem selfSimilar_eq_of_eq_lt {W₁ W₂ : ℝ → ℝ → Fin 2 → ℝ}
+    {Vₗ : Fin 2 → ℝ} {τ : ℝ} (hτ : 0 < τ)
+    (hinit₁ : ∀ x, ∀ t ≤ 0, W₁ x t = if x < 0 then Vₗ else ![0, 0])
+    (hinit₂ : ∀ x, ∀ t ≤ 0, W₂ x t = if x < 0 then Vₗ else ![0, 0])
+    (hscale₁ : ∀ x t s, 0 < t → 0 < s → W₁ x t = W₁ (x * (s / t)) s)
+    (hscale₂ : ∀ x t s, 0 < t → 0 < s → W₂ x t = W₂ (x * (s / t)) s)
+    (hagree : ∀ t < τ, ∀ x, W₁ x t = W₂ x t) :
+    W₁ = W₂ := by
   ext x t i
   by_cases ht : t ≤ 0
-  · simp [ht]
+  · rw [hinit₁ x t ht, hinit₂ x t ht]
   · push Not at ht
     have hhalf_pos : 0 < τ / 2 := half_pos hτ
     have hhalf_lt : τ / 2 < τ := half_lt_self hτ
-    have h1 := damWaveProfile_scale (g := g) Vₗ V₀ V₁ ht hhalf_pos (x := x)
-    have h2 := damWaveProfile_scale (g := g) Vₗ V₀' V₁' ht hhalf_pos (x := x)
-    have h3 := hagree (τ / 2) hhalf_lt (x * (τ / 2 / t))
-    rw [h1, h2, h3]
+    rw [hscale₁ x t (τ / 2) ht hhalf_pos, hscale₂ x t (τ / 2) ht hhalf_pos,
+      hagree (τ / 2) hhalf_lt (x * (τ / 2 / t))]
 
 private lemma damWaveProfile_intervalTotalEnergy_step {g b_lo b_hi : ℝ} {Vₗ V₀ V₁ : Fin 2 → ℝ}
     {L t : ℝ} (hg : 0 < g) (hh₁ : 0 ≤ V₁ 0)
@@ -1013,407 +1085,265 @@ theorem hasDerivWithinAt_intervalTotalEnergy_damWaveProfile_phys {g b₀ b₁ h�
     ring
   exact h.congr_deriv hrate
 
-private lemma isDamConnection_shift {g b₀ b₁ b₀' b₁' : ℝ} (hstep : b₁ - b₀ = b₁' - b₀')
-    {Vₗ V₀ V₁ : Fin 2 → ℝ} :
-    IsDamConnection g b₀ b₁ Vₗ V₀ V₁ ↔ IsDamConnection g b₀' b₁' Vₗ V₀ V₁ := by
-  simp only [isDamConnection_iff, isStationaryShadowWaveRH_iff, isJumpEntropyAdmissible_iff]
-  refine and_congr_right fun _ ↦ and_congr ?_ (and_congr ?_ Iff.rfl)
-  · constructor
-    · rintro ⟨χ, hχ, hm, hmom⟩
-      exact ⟨χ, hχ, hm, by rw [← hstep]; exact hmom⟩
-    · rintro ⟨χ, hχ, hm, hmom⟩
-      exact ⟨χ, hχ, hm, by rw [hstep]; exact hmom⟩
-  · constructor <;> intro h <;> linarith
+private lemma rarefactionOneFan_right_of_oneRarefaction {g : ℝ} {Vₗ V₀ : Fin 2 → ℝ}
+    (hg : 0 < g) (hR1 : IsOneRarefaction g Vₗ V₀) :
+    rarefactionOneFan g (Vₗ 0) (Vₗ 1) (V₀ 1 - Real.sqrt (g * V₀ 0)) = V₀ := by
+  rcases hR1 with ⟨hh₀, _, hu₀⟩
+  rw [oneRarefactionVelocity_def] at hu₀
+  have hs₀ : 0 ≤ Real.sqrt (g * V₀ 0) := Real.sqrt_nonneg _
+  ext i
+  rcases (by omega : i = 0 ∨ i = 1) with rfl | rfl
+  · rw [rarefactionOneFan_zero]
+    have hdiff : Vₗ 1 + 2 * Real.sqrt (g * Vₗ 0) - (V₀ 1 - Real.sqrt (g * V₀ 0)) =
+        3 * Real.sqrt (g * V₀ 0) := by linarith
+    rw [hdiff]
+    have hsq : (3 * Real.sqrt (g * V₀ 0)) ^ 2 = 9 * (g * V₀ 0) := by
+      calc (3 * Real.sqrt (g * V₀ 0)) ^ 2 = 9 * Real.sqrt (g * V₀ 0) ^ 2 := by ring
+        _ = 9 * (g * V₀ 0) := by rw [Real.sq_sqrt (by positivity)]
+    rw [hsq]
+    field_simp [hg.ne']
+  · rw [rarefactionOneFan_one]
+    linarith
 
-private lemma oneShock_mass_diff_identity {g hₗ uₗ h₀ : ℝ} (hg : 0 < g) (hhₗ : 0 < hₗ)
-    (hh₀ : 0 < h₀) :
-    -oneShockSpeed g hₗ uₗ h₀ * (h₀ - hₗ) =
-      hₗ * uₗ - h₀ * oneShockVelocity g hₗ uₗ h₀ := by
-  rw [oneShockSpeed_def, oneShockVelocity_def]
-  have hrad_nonneg : 0 ≤ g / 2 * (1 / h₀ + 1 / hₗ) := by positivity
-  have hS : Real.sqrt (g * (h₀ + hₗ) * h₀ / (2 * hₗ)) =
-      Real.sqrt (g / 2 * (1 / h₀ + 1 / hₗ)) * h₀ := by
-    have h1 : g * (h₀ + hₗ) * h₀ / (2 * hₗ) = g / 2 * (1 / h₀ + 1 / hₗ) * h₀ ^ 2 := by
-      field_simp [hhₗ.ne', hh₀.ne']; ring
-    rw [h1, Real.sqrt_mul hrad_nonneg, Real.sqrt_sq hh₀.le]
-  rw [hS]
+private lemma damLeftRarefactionProfile_intervalTotalEnergy_step {g b_lo b_hi : ℝ}
+    {Vₗ V₀ V₁ : Fin 2 → ℝ} {L t : ℝ} (hg : 0 < g)
+    (hR1 : IsOneRarefaction g Vₗ V₀) (hlam₀ : V₀ 1 - Real.sqrt (g * V₀ 0) ≤ 0)
+    (hh₁ : 0 ≤ V₁ 0) (hlam₁ : 0 ≤ V₁ 1 - Real.sqrt (g * V₁ 0))
+    (ht : 0 < t)
+    (hL_neg : -L ≤ (Vₗ 1 - Real.sqrt (g * Vₗ 0)) * t)
+    (hL_pos : (V₁ 1 + 2 * Real.sqrt (g * V₁ 0)) * t ≤ L) :
+    intervalTotalEnergy g (bedStep b_lo b_hi) (damLeftRarefactionProfile g Vₗ V₀ V₁) L t =
+      L * swEnergy g b_lo Vₗ +
+        t * ((swEnergyFlux g b_lo Vₗ - swEnergyFlux g b_lo V₀ +
+            (1 - g) * b_lo * (Vₗ 0 * Vₗ 1 - V₀ 0 * V₀ 1)) +
+          (swEnergyFlux g b_hi V₁ + (1 - g) * b_hi * V₁ 0 * V₁ 1)) := by
+  set l₁ := Vₗ 1 - Real.sqrt (g * Vₗ 0)
+  set r₁ := V₀ 1 - Real.sqrt (g * V₀ 0)
+  have ht_not : ¬ t ≤ 0 := not_le_of_gt ht
+  have hl_lt_r : l₁ < r₁ := by
+    have h0 := hR1.1
+    have hlt := hR1.2.1
+    have hu := hR1.2.2
+    rw [oneRarefactionVelocity_def] at hu
+    have hsq : Real.sqrt (g * V₀ 0) < Real.sqrt (g * Vₗ 0) :=
+      Real.sqrt_lt_sqrt (by positivity) (by nlinarith)
+    dsimp [l₁, r₁]
+    linarith
+  have hlt_le_rt : l₁ * t ≤ r₁ * t := mul_le_mul_of_nonneg_right hl_lt_r.le ht.le
+  have hrt_le_0 : r₁ * t ≤ 0 := mul_nonpos_of_nonpos_of_nonneg hlam₀ ht.le
+  have hL_nonneg : 0 ≤ L := by linarith
+  have hleft_p1 : ∀ᵐ x ∂ volume, x ∈ uIoc (-L) (l₁ * t) →
+      swEnergy g (bedStep b_lo b_hi x) (damLeftRarefactionProfile g Vₗ V₀ V₁ x t) =
+        swEnergy g b_lo Vₗ := by
+    rw [uIoc_of_le hL_neg]
+    filter_upwards [ae_ne_real (l₁ * t)] with x hx_ne hx_mem
+    have hxl : x < l₁ * t := lt_of_le_of_ne hx_mem.2 hx_ne
+    have hx0 : x < 0 := hxl.trans_le (hlt_le_rt.trans hrt_le_0)
+    simp [damLeftRarefactionProfile_def, ht_not, hx0, bedStep_of_lt, l₁, hxl]
+  have hleft_p2 : ∀ᵐ x ∂ volume, x ∈ uIoc (l₁ * t) (r₁ * t) →
+      swEnergy g (bedStep b_lo b_hi x) (damLeftRarefactionProfile g Vₗ V₀ V₁ x t) =
+        swEnergy g b_lo (rarefactionOneFan g (Vₗ 0) (Vₗ 1) (x / t)) := by
+    rw [uIoc_of_le hlt_le_rt]
+    filter_upwards [ae_ne_real (r₁ * t)] with x hx_ne hx_mem
+    have hx1 : ¬ x < l₁ * t := not_lt_of_gt hx_mem.1
+    have hx2 : x < r₁ * t := lt_of_le_of_ne hx_mem.2 hx_ne
+    have hx0 : x < 0 := hx2.trans_le hrt_le_0
+    simp [damLeftRarefactionProfile_def, ht_not, hx0, bedStep_of_lt, l₁, r₁, hx1, hx2]
+  have hleft_p3 : ∀ᵐ x ∂ volume, x ∈ uIoc (r₁ * t) 0 →
+      swEnergy g (bedStep b_lo b_hi x) (damLeftRarefactionProfile g Vₗ V₀ V₁ x t) =
+        swEnergy g b_lo V₀ := by
+    rw [uIoc_of_le hrt_le_0]
+    filter_upwards [ae_ne_real 0] with x hx_ne hx_mem
+    have hx0 : x < 0 := lt_of_le_of_ne hx_mem.2 hx_ne
+    have hx2 : ¬ x < r₁ * t := not_lt_of_gt hx_mem.1
+    have hx1 : ¬ x < l₁ * t := not_lt_of_gt (hlt_le_rt.trans_lt hx_mem.1)
+    simp [damLeftRarefactionProfile_def, ht_not, hx0, bedStep_of_lt, l₁, r₁, hx1, hx2]
+  have hright_ae : ∀ᵐ x ∂ volume, x ∈ uIoc 0 L →
+      swEnergy g (bedStep b_lo b_hi x) (damLeftRarefactionProfile g Vₗ V₀ V₁ x t) =
+        swEnergy g b_hi (rarefactionVacuumProfile g (V₁ 0) (V₁ 1) x t) := by
+    rw [uIoc_of_le hL_nonneg]
+    filter_upwards with x hx_mem
+    have hx_not : ¬ x < 0 := not_lt_of_gt hx_mem.1
+    simp [damLeftRarefactionProfile_def, ht_not, hx_not]
+  have hcont_fan : Continuous
+      (fun x ↦ swEnergy g b_lo (rarefactionOneFan g (Vₗ 0) (Vₗ 1) (x / t))) := by
+    simp only [swEnergy_def, rarefactionOneFan_zero, rarefactionOneFan_one]
+    fun_prop
+  have hi1 : IntervalIntegrable
+      (fun x ↦ swEnergy g (bedStep b_lo b_hi x) (damLeftRarefactionProfile g Vₗ V₀ V₁ x t))
+      volume (-L) (l₁ * t) :=
+    intervalIntegrable_const.congr_ae
+      (((ae_restrict_iff' measurableSet_uIoc).mpr hleft_p1).mono fun _ h ↦ h.symm)
+  have hi2 : IntervalIntegrable
+      (fun x ↦ swEnergy g (bedStep b_lo b_hi x) (damLeftRarefactionProfile g Vₗ V₀ V₁ x t))
+      volume (l₁ * t) (r₁ * t) :=
+    (hcont_fan.intervalIntegrable (l₁ * t) (r₁ * t)).congr_ae
+      (((ae_restrict_iff' measurableSet_uIoc).mpr hleft_p2).mono fun _ h ↦ h.symm)
+  have hi3 : IntervalIntegrable
+      (fun x ↦ swEnergy g (bedStep b_lo b_hi x) (damLeftRarefactionProfile g Vₗ V₀ V₁ x t))
+      volume (r₁ * t) 0 :=
+    intervalIntegrable_const.congr_ae
+      (((ae_restrict_iff' measurableSet_uIoc).mpr hleft_p3).mono fun _ h ↦ h.symm)
+  have hi_right : IntervalIntegrable
+      (fun x ↦ swEnergy g (bedStep b_lo b_hi x) (damLeftRarefactionProfile g Vₗ V₀ V₁ x t))
+      volume 0 L :=
+    (intervalIntegrable_rarefactionVacuum (b₁ := b_hi) hlam₁ ht hL_pos).congr_ae
+      (((ae_restrict_iff' measurableSet_uIoc).mpr hright_ae).mono fun _ h ↦ h.symm)
+  rw [intervalTotalEnergy_def,
+    ← intervalIntegral.integral_add_adjacent_intervals ((hi1.trans hi2).trans hi3) hi_right,
+    ← intervalIntegral.integral_add_adjacent_intervals (hi1.trans hi2) hi3,
+    ← intervalIntegral.integral_add_adjacent_intervals hi1 hi2,
+    intervalIntegral.integral_congr_ae hleft_p1,
+    intervalIntegral.integral_congr_ae hleft_p2,
+    intervalIntegral.integral_congr_ae hleft_p3,
+    intervalIntegral.integral_congr_ae hright_ae,
+    intervalIntegral.integral_const, intervalIntegral.integral_const,
+    intervalTotalEnergy_rarefactionVacuum_nonneg hg hh₁ hlam₁ ht hL_pos]
+  have hftc_raw : ∫ x in (l₁ * t)..(r₁ * t),
+      swEnergy g b_lo (rarefactionOneFan g (Vₗ 0) (Vₗ 1) (x / t)) =
+      t * rarefactionAntideriv g b_lo (Vₗ 0) (Vₗ 1) (r₁ * t / t) -
+        t * rarefactionAntideriv g b_lo (Vₗ 0) (Vₗ 1) (l₁ * t / t) := by
+    refine intervalIntegral.integral_eq_sub_of_hasDerivAt
+      (f := fun x ↦ t * rarefactionAntideriv g b_lo (Vₗ 0) (Vₗ 1) (x / t)) ?_
+      (hcont_fan.intervalIntegrable _ _)
+    intro x _
+    have hd := (hasDerivAt_rarefactionAntideriv (b₁ := b_lo) (h₁ := Vₗ 0) (u₁ := Vₗ 1)
+      (ξ := x / t) hg).comp x ((hasDerivAt_id x).div_const t)
+    have hmul := hd.const_mul t
+    refine hmul.congr_deriv ?_
+    field_simp [ht.ne']
+  have hftc : ∫ x in (l₁ * t)..(r₁ * t),
+      swEnergy g b_lo (rarefactionOneFan g (Vₗ 0) (Vₗ 1) (x / t)) =
+      t * rarefactionAntideriv g b_lo (Vₗ 0) (Vₗ 1) r₁ -
+        t * rarefactionAntideriv g b_lo (Vₗ 0) (Vₗ 1) l₁ := by
+    rw [hftc_raw, mul_div_cancel_right₀ _ ht.ne', mul_div_cancel_right₀ _ ht.ne']
+  have hfan_l := rarefactionOneFan_left_eq hg (hR1.1.trans hR1.2.1).le (u₁ := Vₗ 1)
+  have hfan_r := rarefactionOneFan_right_of_oneRarefaction hg hR1
+  have hVl_pair : ![Vₗ 0, Vₗ 1] = Vₗ := by ext i; fin_cases i <;> rfl
+  have hV1_pair : ![V₁ 0, V₁ 1] = V₁ := by ext i; fin_cases i <;> rfl
+  have hAnti_l : rarefactionAntideriv g b_lo (Vₗ 0) (Vₗ 1) l₁ =
+      l₁ * swEnergy g b_lo Vₗ - (swEnergyFlux g b_lo Vₗ + (1 - g) * b_lo * Vₗ 0 * Vₗ 1) := by
+    simp only [rarefactionAntideriv, l₁, hfan_l, hVl_pair]
+  have hAnti_r : rarefactionAntideriv g b_lo (Vₗ 0) (Vₗ 1) r₁ =
+      r₁ * swEnergy g b_lo V₀ - (swEnergyFlux g b_lo V₀ + (1 - g) * b_lo * V₀ 0 * V₀ 1) := by
+    simp only [rarefactionAntideriv, r₁, hfan_r]
+  rw [hftc, hAnti_l, hAnti_r, hV1_pair]
+  simp only [smul_eq_mul]
   ring
 
-private lemma physRate_eq_shift {g b₀ b₁ hₗ uₗ : ℝ} {V₀ V₁ : Fin 2 → ℝ}
-    (hg : 0 < g) (hhₗ : 0 < hₗ) (hhl₀ : hₗ ≤ V₀ 0)
-    (hu₀_eq : V₀ 1 = oneShockVelocity g hₗ uₗ (V₀ 0))
-    (hmass : V₁ 0 * V₁ 1 = V₀ 0 * V₀ 1) :
-    leftShockEnergyProd g (g * b₀) hₗ uₗ (V₀ 0) + swEnergyFlux g b₁ V₁ =
-      (leftShockEnergyProd g 0 hₗ uₗ (V₀ 0) + swEnergyFlux g (b₁ - b₀) V₁) +
-        g * b₀ * (hₗ * uₗ) := by
-  have hh₀ : 0 < V₀ 0 := hhₗ.trans_le hhl₀
-  have hmass_s1 := oneShock_mass_diff_identity hg hhₗ hh₀ (uₗ := uₗ)
-  rw [leftShockEnergyProd_def, leftShockEnergyProd_def, swEnergyFlux_def, swEnergyFlux_def]
-  simp only [swEnergy_pair]
-  have hdiff : -oneShockSpeed g hₗ uₗ (V₀ 0) * (g * b₀ * V₀ 0 - g * b₀ * hₗ) =
-      g * b₀ * (hₗ * uₗ - V₀ 0 * oneShockVelocity g hₗ uₗ (V₀ 0)) := by
-    calc -oneShockSpeed g hₗ uₗ (V₀ 0) * (g * b₀ * V₀ 0 - g * b₀ * hₗ)
-        = g * b₀ * (-oneShockSpeed g hₗ uₗ (V₀ 0) * (V₀ 0 - hₗ)) := by ring
-      _ = g * b₀ * (hₗ * uₗ - V₀ 0 * oneShockVelocity g hₗ uₗ (V₀ 0)) := by rw [hmass_s1]
-  have hflux_diff : g * V₁ 1 * V₁ 0 * (V₁ 0 + b₁) -
-      g * V₁ 1 * V₁ 0 * (V₁ 0 + (b₁ - b₀)) =
-      g * b₀ * (V₀ 0 * oneShockVelocity g hₗ uₗ (V₀ 0)) := by
-    rw [← hu₀_eq, ← hmass]
-    ring
-  linarith
+private lemma damLeftRarefactionProfile_intervalTotalEnergy_zero (g b_lo b_hi : ℝ)
+    (Vₗ V₀ V₁ : Fin 2 → ℝ) {L : ℝ} (hL : 0 ≤ L) :
+    intervalTotalEnergy g (bedStep b_lo b_hi) (damLeftRarefactionProfile g Vₗ V₀ V₁) L 0 =
+      L * swEnergy g b_lo Vₗ := by
+  have hleft_ae : ∀ᵐ x ∂ volume, x ∈ uIoc (-L) 0 →
+      swEnergy g (bedStep b_lo b_hi x) (damLeftRarefactionProfile g Vₗ V₀ V₁ x 0) =
+        swEnergy g b_lo Vₗ := by
+    rw [uIoc_of_le (by linarith)]
+    filter_upwards [ae_ne_real 0] with x hx_ne hx_mem
+    have hx_neg : x < 0 := lt_of_le_of_ne hx_mem.2 hx_ne
+    simp [damLeftRarefactionProfile_of_le_zero, hx_neg]
+  have hright_ae : ∀ᵐ x ∂ volume, x ∈ uIoc 0 L →
+      swEnergy g (bedStep b_lo b_hi x) (damLeftRarefactionProfile g Vₗ V₀ V₁ x 0) = 0 := by
+    rw [uIoc_of_le hL]
+    filter_upwards with x hx_mem
+    have hx_not : ¬ x < 0 := not_lt_of_gt hx_mem.1
+    simp [damLeftRarefactionProfile_of_le_zero, hx_not, swEnergy_pair]
+  have hi_left : IntervalIntegrable
+      (fun x ↦ swEnergy g (bedStep b_lo b_hi x) (damLeftRarefactionProfile g Vₗ V₀ V₁ x 0))
+      volume (-L) 0 :=
+    intervalIntegrable_const.congr_ae
+      (((ae_restrict_iff' measurableSet_uIoc).mpr hleft_ae).mono fun _ h ↦ h.symm)
+  have hi_right : IntervalIntegrable
+      (fun x ↦ swEnergy g (bedStep b_lo b_hi x) (damLeftRarefactionProfile g Vₗ V₀ V₁ x 0))
+      volume 0 L :=
+    intervalIntegrable_const.congr_ae
+      (((ae_restrict_iff' measurableSet_uIoc).mpr hright_ae).mono fun _ h ↦ h.symm)
+  rw [intervalTotalEnergy_def, ← intervalIntegral.integral_add_adjacent_intervals hi_left hi_right,
+    intervalIntegral.integral_congr_ae hleft_ae, intervalIntegral.integral_congr_ae hright_ae,
+    intervalIntegral.integral_const, intervalIntegral.integral_const, smul_eq_mul, smul_eq_mul]
+  ring
 
-private lemma damRate_shift_branch {g b₀ b₁ hₗ uₗ : ℝ} {V₀ V₁ : Fin 2 → ℝ}
-    (hg : 0 < g) (hb : b₀ < b₁) (hhₗ : 0 < hₗ) (hsup : Real.sqrt (g * hₗ) ≤ uₗ)
-    (hc0 : IsDamConnection g 0 (b₁ - b₀) ![hₗ, uₗ] V₀ V₁)
-    (hmin0 : ∀ V₀' V₁' : Fin 2 → ℝ, IsDamConnection g 0 (b₁ - b₀) ![hₗ, uₗ] V₀' V₁' →
-      leftShockEnergyProd g 0 hₗ uₗ (V₀ 0) + swEnergyFlux g (b₁ - b₀) V₁ ≤
-        leftShockEnergyProd g 0 hₗ uₗ (V₀' 0) + swEnergyFlux g (b₁ - b₀) V₁') :
-    IsDamConnection g b₀ b₁ ![hₗ, uₗ] V₀ V₁ ∧
-      ∀ V₀' V₁' : Fin 2 → ℝ, IsDamConnection g b₀ b₁ ![hₗ, uₗ] V₀' V₁' →
-        leftShockEnergyProd g (g * b₀) hₗ uₗ (V₀ 0) + swEnergyFlux g b₁ V₁ ≤
-          leftShockEnergyProd g (g * b₀) hₗ uₗ (V₀' 0) + swEnergyFlux g b₁ V₁' := by
-  have hc : IsDamConnection g b₀ b₁ ![hₗ, uₗ] V₀ V₁ :=
-    (isDamConnection_shift (b₀' := 0) (b₁' := b₁ - b₀) (by ring)).mpr hc0
-  refine ⟨hc, fun V₀' V₁' hconn' ↦ ?_⟩
-  have hconn'' := (isDamConnection_shift (b₀' := 0) (b₁' := b₁ - b₀) (by ring)).mp hconn'
-  have hS1 := dam_connection_supercritical_left_S1 hg hhₗ (by simpa using hsup) hb hc
-  have hS1' := dam_connection_supercritical_left_S1 hg hhₗ (by simpa using hsup) hb hconn'
-  obtain ⟨_, _, hmass, _⟩ := hc.2.1
-  obtain ⟨_, _, hmass', _⟩ := hconn'.2.1
-  have hu₀_eq : V₀ 1 = oneShockVelocity g hₗ uₗ (V₀ 0) := by simpa using hS1.1.2.2
-  have hu₀_eq' : V₀' 1 = oneShockVelocity g hₗ uₗ (V₀' 0) := by simpa using hS1'.1.2.2
-  have he1 := physRate_eq_shift (b₀ := b₀) (b₁ := b₁) hg hhₗ hS1.1.2.1.le hu₀_eq hmass
-  have he2 := physRate_eq_shift (b₀ := b₀) (b₁ := b₁) hg hhₗ hS1'.1.2.1.le hu₀_eq' hmass'
-  linarith [hmin0 V₀' V₁' hconn'']
-
-private lemma damRate_of_optimal {g b₀ b₁ hₗ uₗ : ℝ}
-    (hg : 0 < g) (hb : b₀ < b₁) (hhₗ : 0 < hₗ) (huₗ : 0 < uₗ)
-    (hsup : Real.sqrt (g * hₗ) ≤ uₗ) (hb_le : b₁ - b₀ ≤ maxDepthRoot g hₗ uₗ) :
-    ∃ hₘ ∈ branchOneDomain g b₀ b₁ hₗ uₗ,
-      IsMinOn (fun h₀ ↦ damEnergyProd g 0 (b₁ - b₀) hₗ uₗ h₀ (branchOneDepth g hₗ uₗ h₀))
-        (branchOneDomain g b₀ b₁ hₗ uₗ) hₘ ∧
-      ∃ hₙ : ℝ,
-        ((branchTwoDomain g b₀ b₁ hₗ uₗ).Nonempty →
-          hₙ ∈ branchTwoDomain g b₀ b₁ hₗ uₗ ∧
-            IsMinOn (fun h₀ ↦ damEnergyProd g 0 (b₁ - b₀) hₗ uₗ h₀ (h₀ - (b₁ - b₀)))
-              (branchTwoDomain g b₀ b₁ hₗ uₗ) hₙ) ∧
-        let M₁ := damEnergyProd g 0 (b₁ - b₀) hₗ uₗ hₘ (branchOneDepth g hₗ uₗ hₘ)
-        let M₂ := damEnergyProd g 0 (b₁ - b₀) hₗ uₗ hₙ (hₙ - (b₁ - b₀))
-        ((branchTwoDomain g b₀ b₁ hₗ uₗ).Nonempty ∧ M₂ < M₁ →
-          let h₁ := hₙ - (b₁ - b₀)
-          let u₀ := oneShockVelocity g hₗ uₗ hₙ
-          let V₀ := ![hₙ, u₀]
-          let V₁ := ![h₁, jumpRightVelocity hₙ u₀ h₁]
-          IsDamConnection g b₀ b₁ ![hₗ, uₗ] V₀ V₁ ∧
-            ∀ V₀' V₁' : Fin 2 → ℝ, IsDamConnection g b₀ b₁ ![hₗ, uₗ] V₀' V₁' →
-              leftShockEnergyProd g (g * b₀) hₗ uₗ (V₀ 0) + swEnergyFlux g b₁ V₁ ≤
-                leftShockEnergyProd g (g * b₀) hₗ uₗ (V₀' 0) + swEnergyFlux g b₁ V₁') ∧
-        (¬ ((branchTwoDomain g b₀ b₁ hₗ uₗ).Nonempty ∧ M₂ < M₁) →
-          let h₁ := branchOneDepth g hₗ uₗ hₘ
-          let u₀ := oneShockVelocity g hₗ uₗ hₘ
-          let V₀ := ![hₘ, u₀]
-          let V₁ := ![h₁, jumpRightVelocity hₘ u₀ h₁]
-          IsDamConnection g b₀ b₁ ![hₗ, uₗ] V₀ V₁ ∧
-            ∀ V₀' V₁' : Fin 2 → ℝ, IsDamConnection g b₀ b₁ ![hₗ, uₗ] V₀' V₁' →
-              leftShockEnergyProd g (g * b₀) hₗ uₗ (V₀ 0) + swEnergyFlux g b₁ V₁ ≤
-                leftShockEnergyProd g (g * b₀) hₗ uₗ (V₀' 0) + swEnergyFlux g b₁ V₁') := by
-  have hb' : 0 < (b₁ - b₀) - 0 := by linarith
-  have hb_le' : (b₁ - b₀) - 0 ≤ maxDepthRoot g hₗ uₗ := by simpa using hb_le
-  have hdom1 : branchOneDomain g 0 (b₁ - b₀) hₗ uₗ = branchOneDomain g b₀ b₁ hₗ uₗ := by
-    ext x; simp [branchOneDomain_def, jumpRootResid_def]
-  have hhat : criticalJumpDepth g 0 (b₁ - b₀) hₗ uₗ = criticalJumpDepth g b₀ b₁ hₗ uₗ := by
-    simp [criticalJumpDepth_def, jumpRootResid_def]
-  have hdom2 : branchTwoDomain g 0 (b₁ - b₀) hₗ uₗ = branchTwoDomain g b₀ b₁ hₗ uₗ := by
-    ext x; simp [branchTwoDomain_def, hhat]
-  obtain ⟨hₘ, hm_mem, hm_min, hₙ, hn_spec, h_br2, h_br1⟩ :=
-    dam_break_optimal_connection hg hb' hhₗ huₗ hsup hb_le'
-  rw [hdom1] at hm_mem hm_min
-  rw [hdom2] at hn_spec h_br2 h_br1
-  simp only [sub_zero] at hn_spec h_br2 h_br1
-  refine ⟨hₘ, hm_mem, hm_min, hₙ, hn_spec, ?_⟩
-  intro M₁ M₂
-  constructor
-  · intro hcond
-    obtain ⟨hc2, hmin2⟩ := h_br2 hcond
-    refine damRate_shift_branch hg hb hhₗ hsup hc2 fun V₀' V₁' hconn' ↦ ?_
-    have hle := hmin2 V₀' V₁' hconn'
-    rwa [damEnergyProd_def] at hle
-  · intro hcond
-    obtain ⟨hc1, hmin1⟩ := h_br1 hcond
-    refine damRate_shift_branch hg hb hhₗ hsup hc1 fun V₀' V₁' hconn' ↦ ?_
-    have hle := hmin1 V₀' V₁' hconn'
-    rwa [damEnergyProd_def] at hle
-
-private lemma damWave_phys_energy_admissible_of_min {g b₀ b₁ hₗ uₗ T : ℝ}
-    {V₀ V₁ : Fin 2 → ℝ} (hg : 0 < g) (hb : b₀ < b₁) (hhₗ : 0 < hₗ)
-    (hsup : Real.sqrt (g * hₗ) ≤ uₗ) (hconn : IsDamConnection g b₀ b₁ ![hₗ, uₗ] V₀ V₁)
-    (hmin_rate : ∀ V₀' V₁' : Fin 2 → ℝ, IsDamConnection g b₀ b₁ ![hₗ, uₗ] V₀' V₁' →
-      leftShockEnergyProd g (g * b₀) hₗ uₗ (V₀ 0) + swEnergyFlux g b₁ V₁ ≤
-        leftShockEnergyProd g (g * b₀) hₗ uₗ (V₀' 0) + swEnergyFlux g b₁ V₁') :
-    IsEnergyAdmissibleOn g (fun x ↦ g * bedStep b₀ b₁ x) T
-      (IsDamRiemannSolution g b₀ b₁ ![hₗ, uₗ]) (damWaveProfile g ![hₗ, uₗ] V₀ V₁) := by
-  intro L hL _
-  rintro ⟨Vbar, ⟨V₀', V₁', hconn', rfl⟩, τ, ⟨hτ_ge, _⟩, hagree, dV, dVbar, hdV, hdVbar, hlt⟩
-  rcases eq_or_lt_of_le hτ_ge with rfl | hτ_pos
-  · have hS1 := dam_connection_supercritical_left_S1 hg hhₗ (by simpa using hsup) hb hconn
-    have hS1' := dam_connection_supercritical_left_S1 hg hhₗ (by simpa using hsup) hb hconn'
-    have hvac : 0 ≤ V₁ 0 ∧ 0 ≤ V₁ 1 - Real.sqrt (g * V₁ 0) := by
-      rcases hconn.2.2.2 with rfl | ⟨h1, _, hlam⟩
-      · simp
-      · exact ⟨h1.le, by simpa [PDE.ShallowWater.swEigenvalues_zero,
-          PDE.ShallowWater.waveSpeed_def] using hlam⟩
-    have hvac' : 0 ≤ V₁' 0 ∧ 0 ≤ V₁' 1 - Real.sqrt (g * V₁' 0) := by
-      rcases hconn'.2.2.2 with rfl | ⟨h1, _, hlam⟩
-      · simp
-      · exact ⟨h1.le, by simpa [PDE.ShallowWater.swEigenvalues_zero,
-          PDE.ShallowWater.waveSpeed_def] using hlam⟩
-    have hd_W := hasDerivWithinAt_intervalTotalEnergy_damWaveProfile_phys hg hvac.1 hvac.2
-      hS1.2.1 hS1.1.2.2 hL (b₀ := b₀) (b₁ := b₁)
-    have hd_bar := hasDerivWithinAt_intervalTotalEnergy_damWaveProfile_phys hg hvac'.1 hvac'.2
-      hS1'.2.1 hS1'.1.2.2 hL (b₀ := b₀) (b₁ := b₁)
-    have heq1 : dV = leftShockEnergyProd g (g * b₀) hₗ uₗ (V₀ 0) + swEnergyFlux g b₁ V₁ :=
-      (uniqueDiffWithinAt_Ici 0).eq_deriv _ hdV hd_W
-    have heq2 :
-        dVbar = leftShockEnergyProd g (g * b₀) hₗ uₗ (V₀' 0) + swEnergyFlux g b₁ V₁' :=
-      (uniqueDiffWithinAt_Ici 0).eq_deriv _ hdVbar hd_bar
-    linarith [hmin_rate V₀' V₁' hconn']
-  · have hprof : damWaveProfile g ![hₗ, uₗ] V₀ V₁ = damWaveProfile g ![hₗ, uₗ] V₀' V₁' :=
-      damWaveProfile_eq_of_eq_lt hτ_pos hagree
-    have hdV' : HasDerivWithinAt
-        (fun t ↦ intervalTotalEnergy g (fun x ↦ g * bedStep b₀ b₁ x)
-          (damWaveProfile g ![hₗ, uₗ] V₀' V₁') L t)
-        dV (Ici τ) τ := by simpa [hprof] using hdV
-    have heq : dV = dVbar := (uniqueDiffWithinAt_Ici τ).eq_deriv _ hdV' hdVbar
+/-- Forward derivative of total literal `swEnergy` on $[-L, L]$ at $t = 0$ for
+`damLeftRarefactionProfile`. -/
+theorem hasDerivWithinAt_intervalTotalEnergy_damLeftRarefactionProfile_lit {g b₀ b₁ L : ℝ}
+    {Vₗ V₀ V₁ : Fin 2 → ℝ} (hg : 0 < g)
+    (hR1 : IsOneRarefaction g Vₗ V₀) (hlam₀ : V₀ 1 - Real.sqrt (g * V₀ 0) ≤ 0)
+    (hh₁ : 0 ≤ V₁ 0) (hlam₁ : 0 ≤ V₁ 1 - Real.sqrt (g * V₁ 0)) (hL : 0 < L) :
+    HasDerivWithinAt
+      (fun t ↦ intervalTotalEnergy g (bedStep b₀ b₁)
+        (damLeftRarefactionProfile g Vₗ V₀ V₁) L t)
+      ((swEnergyFlux g b₀ Vₗ - swEnergyFlux g b₀ V₀ +
+          (1 - g) * b₀ * (Vₗ 0 * Vₗ 1 - V₀ 0 * V₀ 1)) +
+        (swEnergyFlux g b₁ V₁ + (1 - g) * b₁ * V₁ 0 * V₁ 1))
+      (Ici 0) 0 := by
+  set l₁ := Vₗ 1 - Real.sqrt (g * Vₗ 0)
+  set um := V₁ 1 + 2 * Real.sqrt (g * V₁ 0)
+  set rate := (swEnergyFlux g b₀ Vₗ - swEnergyFlux g b₀ V₀ +
+      (1 - g) * b₀ * (Vₗ 0 * Vₗ 1 - V₀ 0 * V₀ 1)) +
+    (swEnergyFlux g b₁ V₁ + (1 - g) * b₁ * V₁ 0 * V₁ 1)
+  have hl_neg : l₁ < 0 := by
+    have hlt := hR1.2.1
+    have hu := hR1.2.2
+    rw [oneRarefactionVelocity_def] at hu
+    have hsq : Real.sqrt (g * V₀ 0) < Real.sqrt (g * Vₗ 0) :=
+      Real.sqrt_lt_sqrt (mul_nonneg hg.le hR1.1.le) (by nlinarith [hR1.1])
+    dsimp [l₁]
     linarith
+  have hum_nonneg : 0 ≤ um := by
+    dsimp [um]
+    linarith [Real.sqrt_nonneg (g * V₁ 0)]
+  set M := max (-l₁) um + 1
+  have hM : 0 < M := by positivity
+  set δ := L / M
+  have hδ : 0 < δ := div_pos hL hM
+  have hev : (fun t ↦ intervalTotalEnergy g (bedStep b₀ b₁)
+      (damLeftRarefactionProfile g Vₗ V₀ V₁) L t) =ᶠ[𝓝[≥] 0]
+      fun t ↦ L * swEnergy g b₀ Vₗ + t * rate := by
+    rw [Filter.EventuallyEq, eventually_nhdsWithin_iff]
+    filter_upwards [Iio_mem_nhds hδ] with t ht_lt ht_nonneg
+    rcases eq_or_lt_of_le (mem_Ici.mp ht_nonneg) with rfl | ht_pos
+    · rw [damLeftRarefactionProfile_intervalTotalEnergy_zero g b₀ b₁ Vₗ V₀ V₁ hL.le]
+      ring
+    · have hMt : M * t ≤ L := by
+        have h1 : M * t ≤ M * δ := mul_le_mul_of_nonneg_left ht_lt.le hM.le
+        have h2 : M * δ = L := mul_div_cancel₀ L hM.ne'
+        linarith
+      have hL_neg : -L ≤ l₁ * t := by
+        have h1 : (-l₁) * t ≤ M * t :=
+          mul_le_mul_of_nonneg_right ((le_max_left _ _).trans (by linarith)) ht_pos.le
+        linarith
+      have hL_pos : um * t ≤ L := by
+        have h1 : um * t ≤ M * t :=
+          mul_le_mul_of_nonneg_right ((le_max_right _ _).trans (by linarith)) ht_pos.le
+        linarith
+      exact damLeftRarefactionProfile_intervalTotalEnergy_step hg hR1 hlam₀ hh₁ hlam₁ ht_pos
+        hL_neg hL_pos
+  have hlin : HasDerivWithinAt (fun t ↦ L * swEnergy g b₀ Vₗ + t * rate) rate (Ici 0) 0 :=
+    (((hasDerivAt_const (0 : ℝ) (L * swEnergy g b₀ Vₗ)).fun_add
+      ((hasDerivAt_id (0 : ℝ)).mul_const rate)).hasDerivWithinAt).congr_deriv (by simp)
+  refine hlin.congr_of_eventuallyEq hev ?_
+  rw [damLeftRarefactionProfile_intervalTotalEnergy_zero g b₀ b₁ Vₗ V₀ V₁ hL.le]
+  ring
 
-private lemma damWave_lit_energy_admissible_of_min {b₀ b₁ hₗ uₗ T : ℝ}
-    {V₀ V₁ : Fin 2 → ℝ} (hb : b₀ < b₁) (hhₗ : 0 < hₗ)
-    (hsup : Real.sqrt (1 * hₗ) ≤ uₗ) (hconn : IsDamConnection 1 b₀ b₁ ![hₗ, uₗ] V₀ V₁)
-    (hmin_rate : ∀ V₀' V₁' : Fin 2 → ℝ, IsDamConnection 1 b₀ b₁ ![hₗ, uₗ] V₀' V₁' →
-      leftShockEnergyProd 1 b₀ hₗ uₗ (V₀ 0) + swEnergyFlux 1 b₁ V₁ ≤
-        leftShockEnergyProd 1 b₀ hₗ uₗ (V₀' 0) + swEnergyFlux 1 b₁ V₁') :
-    IsEnergyAdmissibleOn 1 (bedStep b₀ b₁) T
-      (IsDamRiemannSolution 1 b₀ b₁ ![hₗ, uₗ]) (damWaveProfile 1 ![hₗ, uₗ] V₀ V₁) := by
-  intro L hL _
-  rintro ⟨Vbar, ⟨V₀', V₁', hconn', rfl⟩, τ, ⟨hτ_ge, _⟩, hagree, dV, dVbar, hdV, hdVbar, hlt⟩
-  rcases eq_or_lt_of_le hτ_ge with rfl | hτ_pos
-  · have hS1 := dam_connection_supercritical_left_S1 one_pos hhₗ (by simpa using hsup) hb hconn
-    have hS1' := dam_connection_supercritical_left_S1 one_pos hhₗ (by simpa using hsup) hb hconn'
-    have hvac : 0 ≤ V₁ 0 ∧ 0 ≤ V₁ 1 - Real.sqrt (1 * V₁ 0) := by
-      rcases hconn.2.2.2 with rfl | ⟨h1, _, hlam⟩
-      · simp
-      · exact ⟨h1.le, by simpa [PDE.ShallowWater.swEigenvalues_zero,
-          PDE.ShallowWater.waveSpeed_def] using hlam⟩
-    have hvac' : 0 ≤ V₁' 0 ∧ 0 ≤ V₁' 1 - Real.sqrt (1 * V₁' 0) := by
-      rcases hconn'.2.2.2 with rfl | ⟨h1, _, hlam⟩
-      · simp
-      · exact ⟨h1.le, by simpa [PDE.ShallowWater.swEigenvalues_zero,
-          PDE.ShallowWater.waveSpeed_def] using hlam⟩
-    have hd_W := hasDerivWithinAt_intervalTotalEnergy_damWaveProfile_lit one_pos hvac.1 hvac.2
-      hS1.2.1 hS1.1.2.2 hL (b₀ := b₀) (b₁ := b₁)
-    have hd_bar := hasDerivWithinAt_intervalTotalEnergy_damWaveProfile_lit one_pos hvac'.1 hvac'.2
-      hS1'.2.1 hS1'.1.2.2 hL (b₀ := b₀) (b₁ := b₁)
-    have hlu0 : ![hₗ, uₗ] 0 = hₗ := rfl
-    have hlu1 : ![hₗ, uₗ] 1 = uₗ := rfl
-    have heq1 : dV = leftShockEnergyProd 1 b₀ hₗ uₗ (V₀ 0) + swEnergyFlux 1 b₁ V₁ := by
-      have hu := (uniqueDiffWithinAt_Ici 0).eq_deriv _ hdV hd_W
-      rw [hlu0, hlu1] at hu
-      simp only [sub_self, zero_mul, add_zero] at hu
-      exact hu
-    have heq2 : dVbar = leftShockEnergyProd 1 b₀ hₗ uₗ (V₀' 0) + swEnergyFlux 1 b₁ V₁' := by
-      have hu := (uniqueDiffWithinAt_Ici 0).eq_deriv _ hdVbar hd_bar
-      rw [hlu0, hlu1] at hu
-      simp only [sub_self, zero_mul, add_zero] at hu
-      exact hu
-    linarith [hmin_rate V₀' V₁' hconn']
-  · have hprof : damWaveProfile 1 ![hₗ, uₗ] V₀ V₁ = damWaveProfile 1 ![hₗ, uₗ] V₀' V₁' :=
-      damWaveProfile_eq_of_eq_lt hτ_pos hagree
-    have hdV' : HasDerivWithinAt
-        (fun t ↦ intervalTotalEnergy 1 (bedStep b₀ b₁)
-          (damWaveProfile 1 ![hₗ, uₗ] V₀' V₁') L t)
-        dV (Ici τ) τ := by simpa [hprof] using hdV
-    have heq : dV = dVbar := (uniqueDiffWithinAt_Ici τ).eq_deriv _ hdV' hdVbar
-    linarith
-
-/-- Full physical Dafermos energy admissibility (`IsEnergyAdmissibleOn`) for the optimal dam-break
-wave profile over $[0, T]$ under supercritical inflow $\sqrt{g h_l} \le u_l$ and
-$b_1 - b_0 \le \underline{h}$, using `swPhysEnergy g b V = swEnergy g (g * b) V`. -/
-theorem dam_break_optimal_phys_energy_admissible {g b₀ b₁ hₗ uₗ T : ℝ}
-    (hg : 0 < g) (hb : b₀ < b₁) (hhₗ : 0 < hₗ) (huₗ : 0 < uₗ)
-    (hsup : Real.sqrt (g * hₗ) ≤ uₗ) (hb_le : b₁ - b₀ ≤ maxDepthRoot g hₗ uₗ) :
-    ∃ hₘ ∈ branchOneDomain g b₀ b₁ hₗ uₗ,
-      IsMinOn (fun h₀ ↦ damEnergyProd g 0 (b₁ - b₀) hₗ uₗ h₀ (branchOneDepth g hₗ uₗ h₀))
-        (branchOneDomain g b₀ b₁ hₗ uₗ) hₘ ∧
-      ∃ hₙ : ℝ,
-        ((branchTwoDomain g b₀ b₁ hₗ uₗ).Nonempty →
-          hₙ ∈ branchTwoDomain g b₀ b₁ hₗ uₗ ∧
-            IsMinOn (fun h₀ ↦ damEnergyProd g 0 (b₁ - b₀) hₗ uₗ h₀ (h₀ - (b₁ - b₀)))
-              (branchTwoDomain g b₀ b₁ hₗ uₗ) hₙ) ∧
-        let M₁ := damEnergyProd g 0 (b₁ - b₀) hₗ uₗ hₘ (branchOneDepth g hₗ uₗ hₘ)
-        let M₂ := damEnergyProd g 0 (b₁ - b₀) hₗ uₗ hₙ (hₙ - (b₁ - b₀))
-        ((branchTwoDomain g b₀ b₁ hₗ uₗ).Nonempty ∧ M₂ < M₁ →
-          let h₁ := hₙ - (b₁ - b₀)
-          let u₀ := oneShockVelocity g hₗ uₗ hₙ
-          let V₀ := ![hₙ, u₀]
-          let V₁ := ![h₁, jumpRightVelocity hₙ u₀ h₁]
-          let W := damWaveProfile g ![hₗ, uₗ] V₀ V₁
-          IsDamConnection g b₀ b₁ ![hₗ, uₗ] V₀ V₁ ∧
-            IsDamRiemannSolution g b₀ b₁ ![hₗ, uₗ] W ∧
-            IsEnergyAdmissibleOn g (fun x ↦ g * bedStep b₀ b₁ x) T
-              (IsDamRiemannSolution g b₀ b₁ ![hₗ, uₗ]) W) ∧
-        (¬ ((branchTwoDomain g b₀ b₁ hₗ uₗ).Nonempty ∧ M₂ < M₁) →
-          let h₁ := branchOneDepth g hₗ uₗ hₘ
-          let u₀ := oneShockVelocity g hₗ uₗ hₘ
-          let V₀ := ![hₘ, u₀]
-          let V₁ := ![h₁, jumpRightVelocity hₘ u₀ h₁]
-          let W := damWaveProfile g ![hₗ, uₗ] V₀ V₁
-          IsDamConnection g b₀ b₁ ![hₗ, uₗ] V₀ V₁ ∧
-            IsDamRiemannSolution g b₀ b₁ ![hₗ, uₗ] W ∧
-            IsEnergyAdmissibleOn g (fun x ↦ g * bedStep b₀ b₁ x) T
-              (IsDamRiemannSolution g b₀ b₁ ![hₗ, uₗ]) W) := by
-  obtain ⟨hₘ, hm_mem, hm_min, hₙ, hn_spec, h_br2, h_br1⟩ :=
-    damRate_of_optimal hg hb hhₗ huₗ hsup hb_le
-  refine ⟨hₘ, hm_mem, hm_min, hₙ, hn_spec, ?_, ?_⟩
-  · intro hcond
-    obtain ⟨hconn, hmin_rate⟩ := h_br2 hcond
-    exact ⟨hconn, ⟨_, _, hconn, rfl⟩,
-      damWave_phys_energy_admissible_of_min hg hb hhₗ hsup hconn hmin_rate⟩
-  · intro hcond
-    obtain ⟨hconn, hmin_rate⟩ := h_br1 hcond
-    exact ⟨hconn, ⟨_, _, hconn, rfl⟩,
-      damWave_phys_energy_admissible_of_min hg hb hhₗ hsup hconn hmin_rate⟩
-
-/-- Literal Dafermos energy admissibility (`IsEnergyAdmissibleOn 1 (bedStep b₀ b₁) T`) when
-$g = 1$ (since $b h = g b h$). -/
-theorem dam_break_optimal_energy_admissible_of_g_eq_one {b₀ b₁ hₗ uₗ T : ℝ}
-    (hb : b₀ < b₁) (hhₗ : 0 < hₗ) (huₗ : 0 < uₗ)
-    (hsup : Real.sqrt (1 * hₗ) ≤ uₗ) (hb_le : b₁ - b₀ ≤ maxDepthRoot 1 hₗ uₗ) :
-    ∃ hₘ ∈ branchOneDomain 1 b₀ b₁ hₗ uₗ,
-      IsMinOn (fun h₀ ↦ damEnergyProd 1 b₀ b₁ hₗ uₗ h₀ (branchOneDepth 1 hₗ uₗ h₀))
-        (branchOneDomain 1 b₀ b₁ hₗ uₗ) hₘ ∧
-      ∃ hₙ : ℝ,
-        ((branchTwoDomain 1 b₀ b₁ hₗ uₗ).Nonempty →
-          hₙ ∈ branchTwoDomain 1 b₀ b₁ hₗ uₗ ∧
-            IsMinOn (fun h₀ ↦ damEnergyProd 1 b₀ b₁ hₗ uₗ h₀ (h₀ - (b₁ - b₀)))
-              (branchTwoDomain 1 b₀ b₁ hₗ uₗ) hₙ) ∧
-        let M₁ := damEnergyProd 1 b₀ b₁ hₗ uₗ hₘ (branchOneDepth 1 hₗ uₗ hₘ)
-        let M₂ := damEnergyProd 1 b₀ b₁ hₗ uₗ hₙ (hₙ - (b₁ - b₀))
-        ((branchTwoDomain 1 b₀ b₁ hₗ uₗ).Nonempty ∧ M₂ < M₁ →
-          let h₁ := hₙ - (b₁ - b₀)
-          let u₀ := oneShockVelocity 1 hₗ uₗ hₙ
-          let V₀ := ![hₙ, u₀]
-          let V₁ := ![h₁, jumpRightVelocity hₙ u₀ h₁]
-          let W := damWaveProfile 1 ![hₗ, uₗ] V₀ V₁
-          IsDamConnection 1 b₀ b₁ ![hₗ, uₗ] V₀ V₁ ∧
-            IsDamRiemannSolution 1 b₀ b₁ ![hₗ, uₗ] W ∧
-            IsEnergyAdmissibleOn 1 (bedStep b₀ b₁) T
-              (IsDamRiemannSolution 1 b₀ b₁ ![hₗ, uₗ]) W) ∧
-        (¬ ((branchTwoDomain 1 b₀ b₁ hₗ uₗ).Nonempty ∧ M₂ < M₁) →
-          let h₁ := branchOneDepth 1 hₗ uₗ hₘ
-          let u₀ := oneShockVelocity 1 hₗ uₗ hₘ
-          let V₀ := ![hₘ, u₀]
-          let V₁ := ![h₁, jumpRightVelocity hₘ u₀ h₁]
-          let W := damWaveProfile 1 ![hₗ, uₗ] V₀ V₁
-          IsDamConnection 1 b₀ b₁ ![hₗ, uₗ] V₀ V₁ ∧
-            IsDamRiemannSolution 1 b₀ b₁ ![hₗ, uₗ] W ∧
-            IsEnergyAdmissibleOn 1 (bedStep b₀ b₁) T
-              (IsDamRiemannSolution 1 b₀ b₁ ![hₗ, uₗ]) W) := by
-  obtain ⟨hₘ, hm_mem, hm_min, hₙ, hn_spec, h_br2, h_br1⟩ :=
-    dam_break_optimal_connection (g := 1) (b₀ := b₀) (b₁ := b₁)
-      one_pos (sub_pos.mpr hb) hhₗ huₗ hsup hb_le
-  refine ⟨hₘ, hm_mem, hm_min, hₙ, hn_spec, ?_, ?_⟩
-  · intro hcond
-    obtain ⟨hc2, hmin2⟩ := h_br2 hcond
-    have hmin2' : ∀ V₀' V₁' : Fin 2 → ℝ, IsDamConnection 1 b₀ b₁ ![hₗ, uₗ] V₀' V₁' →
-        leftShockEnergyProd 1 b₀ hₗ uₗ (![hₙ, oneShockVelocity 1 hₗ uₗ hₙ] 0) +
-          swEnergyFlux 1 b₁
-            ![hₙ - (b₁ - b₀), jumpRightVelocity hₙ (oneShockVelocity 1 hₗ uₗ hₙ) (hₙ - (b₁ - b₀))] ≤
-          leftShockEnergyProd 1 b₀ hₗ uₗ (V₀' 0) + swEnergyFlux 1 b₁ V₁' := by
-      intro V₀' V₁' hconn'
-      simpa [damEnergyProd_def] using hmin2 V₀' V₁' hconn'
-    exact ⟨hc2, ⟨_, _, hc2, rfl⟩,
-      damWave_lit_energy_admissible_of_min hb hhₗ hsup hc2 hmin2'⟩
-  · intro hcond
-    obtain ⟨hc1, hmin1⟩ := h_br1 hcond
-    have hmin1' : ∀ V₀' V₁' : Fin 2 → ℝ, IsDamConnection 1 b₀ b₁ ![hₗ, uₗ] V₀' V₁' →
-        leftShockEnergyProd 1 b₀ hₗ uₗ (![hₘ, oneShockVelocity 1 hₗ uₗ hₘ] 0) +
-          swEnergyFlux 1 b₁
-            ![branchOneDepth 1 hₗ uₗ hₘ,
-              jumpRightVelocity hₘ (oneShockVelocity 1 hₗ uₗ hₘ) (branchOneDepth 1 hₗ uₗ hₘ)] ≤
-          leftShockEnergyProd 1 b₀ hₗ uₗ (V₀' 0) + swEnergyFlux 1 b₁ V₁' := by
-      intro V₀' V₁' hconn'
-      simpa [damEnergyProd_def] using hmin1 V₀' V₁' hconn'
-    exact ⟨hc1, ⟨_, _, hc1, rfl⟩,
-      damWave_lit_energy_admissible_of_min hb hhₗ hsup hc1 hmin1'⟩
-
-/-- Static boundary case $[b] = \underline{h}$: under supercritical inflow $\sqrt{g h_l} \le u_l$,
-the static profile $V_0 = (\underline{h}, 0)$, $V_1 = (0, 0)$ is the unique `IsDamRiemannSolution`
-and satisfies literal `IsEnergyAdmissibleOn g (bedStep b₀ b₁) T` for every $g > 0$. -/
-theorem dam_break_optimal_energy_admissible_of_eq {g b₀ b₁ hₗ uₗ T : ℝ}
-    (hg : 0 < g) (hhₗ : 0 < hₗ) (huₗ : 0 < uₗ) (hsup : Real.sqrt (g * hₗ) ≤ uₗ)
-    (hb_eq : b₁ - b₀ = maxDepthRoot g hₗ uₗ) :
-    let h₀ := maxDepthRoot g hₗ uₗ
-    let W := damWaveProfile g ![hₗ, uₗ] ![h₀, 0] ![0, 0]
-    IsDamConnection g b₀ b₁ ![hₗ, uₗ] ![h₀, 0] ![0, 0] ∧
-      IsDamRiemannSolution g b₀ b₁ ![hₗ, uₗ] W ∧
-      (∀ Vbar, IsDamRiemannSolution g b₀ b₁ ![hₗ, uₗ] Vbar → Vbar = W) ∧
-      IsEnergyAdmissibleOn g (bedStep b₀ b₁) T
-        (IsDamRiemannSolution g b₀ b₁ ![hₗ, uₗ]) W := by
-  intro h₀ W
-  have hb_pos : 0 < b₁ - b₀ := by
-    rw [hb_eq]
-    exact hhₗ.trans (maxDepthRoot_gt_left hg hhₗ huₗ)
-  have hb_lt : b₀ < b₁ := sub_pos.mp hb_pos
-  have hmem : h₀ ∈ branchOneDomain g b₀ b₁ hₗ uₗ := by
-    refine ⟨⟨(leftCriticalDepth_lt_maxDepthRoot hg hhₗ huₗ).le, le_rfl⟩, ?_⟩
-    rw [jumpRootResid_maxDepthRoot hg hhₗ huₗ]
-    linarith
-  have hconn_raw := damConnection_of_branchOne hg hb_pos hhₗ huₗ hmem
-  have hu₀_zero : oneShockVelocity g hₗ uₗ h₀ = 0 :=
-    oneShockVelocity_maxDepthRoot hg hhₗ huₗ
-  have hh₁_zero : branchOneDepth g hₗ uₗ h₀ = 0 :=
-    branchOneDepth_maxDepthRoot hg hhₗ huₗ
-  have hV₀_eq : ![h₀, oneShockVelocity g hₗ uₗ h₀] = ![h₀, 0] := by
-    ext i; fin_cases i <;> simp [hu₀_zero]
-  have hV₁_eq : ![branchOneDepth g hₗ uₗ h₀,
-      jumpRightVelocity h₀ (oneShockVelocity g hₗ uₗ h₀) (branchOneDepth g hₗ uₗ h₀)] =
-      ![0, 0] := by
-    ext i; fin_cases i <;> simp [hh₁_zero]
-  have hconn : IsDamConnection g b₀ b₁ ![hₗ, uₗ] ![h₀, 0] ![0, 0] := by
-    simpa only [hV₀_eq, hV₁_eq] using hconn_raw
-  have huniq : ∀ Vbar, IsDamRiemannSolution g b₀ b₁ ![hₗ, uₗ] Vbar → Vbar = W := by
-    rintro Vbar ⟨V₀', V₁', hconn', rfl⟩
-    have hS1' := dam_connection_supercritical_left_S1 hg hhₗ (by simpa using hsup) hb_lt hconn'
-    have hhl_0 : hₗ ≤ V₀' 0 := (hS1'.1.2.1).le
-    have hu₀_nonneg : 0 ≤ oneShockVelocity g hₗ uₗ (V₀' 0) := by
-      simpa [hS1'.1.2.2] using hS1'.2.2.1
-    have hle_root : V₀' 0 ≤ h₀ :=
-      ((maxDepthPoly_le_zero_iff hg hhₗ huₗ).2.2 (V₀' 0) hhl_0).mp
-        ((zero_le_oneShockVelocity_iff hg hhₗ huₗ hhl_0).mp hu₀_nonneg)
-    have hV₁_nonneg : 0 ≤ V₁' 0 := by
-      rcases hconn'.2.2.2 with rfl | ⟨h1, _, _⟩
-      · simp
-      · exact h1.le
-    have hadm : V₁' 0 + b₁ ≤ V₀' 0 + b₀ := by
-      simpa [isJumpEntropyAdmissible_iff] using hconn'.2.2.1
-    have hV₀_eq' : V₀' 0 = h₀ := by linarith
-    have hV₁_zero' : V₁' 0 = 0 := by linarith
-    have hV₀_vec : V₀' = ![h₀, 0] := by
-      ext i; fin_cases i
-      · exact hV₀_eq'
-      · have heq := hS1'.1.2.2
-        simp [heq, hV₀_eq', hu₀_zero]
-    have hV₁_vec : V₁' = ![0, 0] := by
-      rcases hconn'.2.2.2 with rfl | ⟨h1, _, _⟩
-      · rfl
-      · linarith
-    rw [hV₀_vec, hV₁_vec]
-  refine ⟨hconn, ⟨_, _, hconn, rfl⟩, huniq, ?_⟩
-  intro L _ _
-  rintro ⟨Vbar, hsol', τ, _, _, dV, dVbar, hdV, hdVbar, hlt⟩
-  obtain rfl := huniq Vbar hsol'
-  have heq : dV = dVbar := (uniqueDiffWithinAt_Ici τ).eq_deriv _ hdV hdVbar
-  linarith
+/-- Forward derivative of total physical energy `swPhysEnergy` on $[-L, L]$ at $t = 0$ for
+`damLeftRarefactionProfile`, equal to $Q_{b_0}(V_l) - Q_{b_0}(V_0) + Q_{b_1}(V_1)$. -/
+theorem hasDerivWithinAt_intervalTotalEnergy_damLeftRarefactionProfile_phys {g b₀ b₁ L : ℝ}
+    {Vₗ V₀ V₁ : Fin 2 → ℝ} (hg : 0 < g)
+    (hR1 : IsOneRarefaction g Vₗ V₀) (hlam₀ : V₀ 1 - Real.sqrt (g * V₀ 0) ≤ 0)
+    (hh₁ : 0 ≤ V₁ 0) (hlam₁ : 0 ≤ V₁ 1 - Real.sqrt (g * V₁ 0)) (hL : 0 < L) :
+    HasDerivWithinAt
+      (fun t ↦ intervalTotalEnergy g (fun x ↦ g * bedStep b₀ b₁ x)
+        (damLeftRarefactionProfile g Vₗ V₀ V₁) L t)
+      (swEnergyFlux g b₀ Vₗ - swEnergyFlux g b₀ V₀ + swEnergyFlux g b₁ V₁)
+      (Ici 0) 0 := by
+  have hb_eq : (fun x ↦ g * bedStep b₀ b₁ x) = bedStep (g * b₀) (g * b₁) := by
+    ext x; by_cases hx : x < 0 <;> simp [hx]
+  rw [hb_eq]
+  have h := hasDerivWithinAt_intervalTotalEnergy_damLeftRarefactionProfile_lit
+    (b₀ := g * b₀) (b₁ := g * b₁) hg hR1 hlam₀ hh₁ hlam₁ hL
+  refine h.congr_deriv ?_
+  simp only [swEnergyFlux_def]
+  ring
 
 end DamWaveAdmissibility
 

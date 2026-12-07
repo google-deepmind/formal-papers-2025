@@ -18,7 +18,7 @@ public import Papers.arxiv_2505_16302.SteinLoss
 
 This module formalizes the practical covariance matrix estimation scheme from Section 2.4
 (equations (17)–(18)) of Olivier Besson, *"Covariance matrix estimation in the singular case using
-regularized Cholesky factor"* (`arXiv:2505.16302v1`), proved under standard Lean axioms.
+regularized Cholesky factor"* (`arXiv:2505.16302v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ regularized Cholesky factor"* (`arXiv:2505.16302v1`), proved under standard Lean
 
 ## Source correspondence
 
-Corresponds to `reg_chol_singular_arxiv.tex` (`arXiv:2505.16302v1`),
+Corresponds to `reg_chol_singular_arxiv.tex` (`arXiv:2505.16302v2`),
 Section 2.4 (`\subsection{Practical scheme}`), equations (17)–(18).
 
 In equation (18), the rightmost block matrix is printed in the source as

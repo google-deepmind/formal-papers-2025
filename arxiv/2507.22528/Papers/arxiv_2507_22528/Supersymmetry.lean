@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dang Tuan Hiep, Khai-Hoan Nguyen-Dang,
-   "Supersymmetric Schur polynomials have saturated Newton polytopes", arXiv:2507.22528v1,
+   "Supersymmetric Schur polynomials have saturated Newton polytopes", arXiv:2507.22528v2,
    https://arxiv.org/abs/2507.22528. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.RingTheory.MvPolynomial.Symmetric.Schur.JacobiTrudi
 
 This module formalizes the remaining algebraic properties of supersymmetric Schur polynomials
 `superSchurPoly k ℓ R lam` stated in Section 1 and Section 2 of
-`SuperSchur.tex` (`arXiv:2507.22528v1`):
+`SuperSchur.tex` (`arXiv:2507.22528v2`):
 
 * **Integer-hull characterization of SNP (L75–76)**:
   `newtonPolytope_eq_integerHull_exponentSupport`.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Ali Zafari, Shirin Jalali,
-"Bayesian Despeckling of Structured Sources", arXiv:2501.11860 (v1),
+"Bayesian Despeckling of Structured Sources", arXiv:2501.11860 (v2),
 https://arxiv.org/abs/2501.11860. Original paper copyright (c) 2025 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 This module formalizes subadditivity of `speckleSegmentMSE`, the Fekete renewal lower bound for
 finite `Bernoulli(q_0)` coin-flip runs, the finite-sample error `upsilonTerm` and its
 `O(n^{-1/4})` convergence rate, and exact constant comparisons for Theorem 1 and Corollary 1 of
-*Bayesian Despeckling of Structured Sources* (`arXiv:2501.11860v1`).
+*Bayesian Despeckling of Structured Sources* (`arXiv:2501.11860v2`).
 
 ## Main declarations
 

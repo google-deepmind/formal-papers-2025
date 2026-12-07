@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christopher D. Sinclair, Jonathan M. Wells,
    "Hyperpfaffian Correlations for Beta-Ensembles: Beta an Even Square Integer",
-   arXiv:2509.05487 (v1), https://arxiv.org/abs/2509.05487. Original paper copyright (c) 2026
+   arXiv:2509.05487 (v2), https://arxiv.org/abs/2509.05487. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import TauCeti.RepresentationTheory.Compact.Haar
 
 Formalizes Section 4.3 (`pfaffianext2_revised.tex`, lines 1085–1223) of Christopher D. Sinclair and
 Jonathan M. Wells, *Hyperpfaffian Correlations for Beta-Ensembles: Beta an Even Square Integer*
-(`arXiv:2509.05487v1`).
+(`arXiv:2509.05487v2`).
 
 ## Main declarations
 
@@ -55,22 +55,22 @@ Jonathan M. Wells, *Hyperpfaffian Correlations for Beta-Ensembles: Beta an Even 
 
 ## Source correspondence
 
-* `arXiv:2509.05487v1`, Section 4.3 (`pfaffianext2_revised.tex`, lines 1103–1111):
+* `arXiv:2509.05487v2`, Section 4.3 (`pfaffianext2_revised.tex`, lines 1103–1111):
   `hyperpfaffian_diagonal_ιMulti` through `hyperpfaffianVec_diagonal_perm`.
-* `arXiv:2509.05487v1`, Section 4.3, Proposition 4.5 (lines 1131–1136):
+* `arXiv:2509.05487v2`, Section 4.3, Proposition 4.5 (lines 1131–1136):
   `betaPartitionFn_selberg_eval`, `hyperpfaffianVec_selberg_eval`,
   `hyperpfaffianVec_selberg_eval_normalized`.
-* `arXiv:2509.05487v1`, Section 4.3, Proposition 4.6 (lines 1144–1153):
+* `arXiv:2509.05487v2`, Section 4.3, Proposition 4.6 (lines 1144–1153):
   `betaPartitionFn_gaussian_eval`, `hyperpfaffianVec_mehta_moments`,
   `hyperpfaffianVec_mehta_moments_filter`.
-* `arXiv:2509.05487v1`, Section 4.3, Proposition 4.7 (`\label{thm:hermite-eval}`, lines 1158–1165):
+* `arXiv:2509.05487v2`, Section 4.3, Proposition 4.7 (`\label{thm:hermite-eval}`, lines 1158–1165):
   `isCompleteMonicFamily_hermiteℝ`, `hyperpfaffianVec_hermite_gaussian_eval`.
-* `arXiv:2509.05487v1`, Section 4.3, Proposition 4.8 (`\label{thm:eval}`, lines 1189–1196):
+* `arXiv:2509.05487v2`, Section 4.3, Proposition 4.8 (`\label{thm:eval}`, lines 1189–1196):
   `hyperpfaffianVec_circular_dyson_eval` through `hyperpfaffianVec_circular_dyson_eval_int_filter`.
-* `arXiv:2509.05487v1`, Section 4.3, Proposition 4.9 (lines 1207–1213):
+* `arXiv:2509.05487v2`, Section 4.3, Proposition 4.9 (lines 1207–1213):
   `hyperpfaffianVec_circular_one_point_circle`, `hyperpfaffianVec_circular_one_point_eval`,
   `hyperpfaffianVec_circular_one_point_eval_filter`.
-* `arXiv:2509.05487v1`, Section 4.3, Proposition 6 (lines 1217–1222):
+* `arXiv:2509.05487v2`, Section 4.3, Proposition 6 (lines 1217–1222):
   `hyperpfaffianVec_monomial_vanishing_shifted`, `hyperpfaffianVec_monomial_vanishing`.
 -/
 

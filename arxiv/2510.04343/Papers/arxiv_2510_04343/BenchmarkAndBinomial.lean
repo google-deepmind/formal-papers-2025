@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tim S. G. van Eck, Pieter Kleer, Johan S.
    H. van Leeuwaarden, "Robust Optimality of Bundling Goods Beyond Finite Variance",
-   arXiv:2510.04343 (v1), https://arxiv.org/abs/2510.04343v1. Original paper copyright (c) 2026
+   arXiv:2510.04343 (v2), https://arxiv.org/abs/2510.04343v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ This module formalizes the separate posted-pricing lower bound and strict positi
 the exact binomial distribution of the sum of i.i.d. two-point mean–MAD valuations
 (`\eqref{eq:sum_Xi}`), and the asymptotically optimal bundling price sequence `p_m^*`
 (`\eqref{def:price}`) from Section 2.2, Section 3.1, and Section 6.1 of van Eck, Kleer, and
-van Leeuwaarden (`arXiv:2510.04343v1`).
+van Leeuwaarden (`arXiv:2510.04343v2`).
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ van Leeuwaarden (`arXiv:2510.04343v1`).
 
 ## Source correspondence
 
-- `Main.tex` (`arXiv:2510.04343v1`):
+- `Main.tex` (`arXiv:2510.04343v2`):
   - Section 2.2 (`\eqref{eq:sum_Xi}`): `iidTwoPointProd_sum_eq_binomial`.
   - Section 3.1: `epsStar`, `optPriceStar`.
   - Section 6.1: `expectedRevenue_separatePostedMechanism_ge`,

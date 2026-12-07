@@ -64,9 +64,10 @@ roots of unity factorial coefficients.
 
 ## Source correspondence
 
-`arXiv:2502.00768`, Section 2.1 (`IsFrobeniusEnd`, `IsFrobeniusField`, `IsDworkConstant`),
-Lemma 4.3 (`christolCoeff`, `tsum_christolCoeffK_smul_nilpotentFallingFactorial`), Section 5
-(`IsUniformizer`), and Proposition 5.5 (`exists_continuousLinearMap_isUnit_det_map`).
+`arXiv:2502.00768v3`, Section 2.2 (`IsFrobeniusEnd`, `IsFrobeniusField`), Section 2.4
+(`IsDworkConstant`), Lemma 5.3 (`christolCoeff`,
+`tsum_christolCoeffK_smul_nilpotentFallingFactorial`), Section 6 (`IsUniformizer`), and
+Proposition 6.5 (`exists_continuousLinearMap_isUnit_det_map`).
 
 ## Formalization notes
 

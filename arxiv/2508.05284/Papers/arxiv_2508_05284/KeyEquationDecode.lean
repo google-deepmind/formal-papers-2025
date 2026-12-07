@@ -68,10 +68,10 @@ standard Lean axioms:
 * `arXiv:2508.05284v1` (`main.tex`):
   - Section 1.1 (lines 377–381) & Section 2.3 (lines 656–665): `srfRowQuot`, `srfRowInterp`,
     `srfErrorQuot`, `gcd_srfErrorQuot_eq_one`.
-  - Section 2.1 (`\label{algoSRF}`, lines 546–602):
+  - Section 2.1 (Algorithm 1, lines 546–602):
     `srfKeyEqSpace`, `IsSrfMinKeySol`, `srfDecodeStep`, `srfDecode`,
     `not_mem_span_of_srfDecode_eq_none`, `srfDecode_eq_some_of_subset_span`.
-  - Section 2.5.1 (`\label{c_3}`, lines 872–976):
+  - Section 2.5.1 (Constraint 2.12, lines 872–976):
     `srfParamB`, `srfBadSubmodule`, `srfBadSet`,
     `srfKeyEqSpace_subset_span_of_srfBadSet_eq_zero`,
     `exists_srfDecode_failure_implies_srfBadSet_ne_zero`, `fintypeCard_le_natCard_srfBadSet`,

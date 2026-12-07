@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from: Kai
    Liang, "Solving Tiling Enumeration Problems by Tensor Network Contractions", arXiv:2503.17698
-   (v1), https://arxiv.org/abs/2503.17698. Original paper copyright (c) 2026 the author(s),
+   (v4), https://arxiv.org/abs/2503.17698. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -16,7 +16,7 @@ import Mathlib.Tactic.Ring
 /-!
 # I-Shaped Polyomino Wang Decompositions, Growing Method, and Erratum 3
 
-This module formalizes Section 4.1 (`arXiv:2503.17698v1`, lines 979–1209) under standard Lean
+This module formalizes Section 4.1 (`arXiv:2503.17698v4`, lines 979–1209) under standard Lean
 axioms:
 1. **Example 4.1 (`iOminoSet`) and Erratum 3**:
    - The printed 5-tile set `iOminoPrinted5` (`lines 1007–1008`) actually decomposes
@@ -36,13 +36,13 @@ axioms:
 
 ## Source correspondence
 
-* `TilEnumbyTNC_prepv1.tex` (`arXiv:2503.17698v1`):
+* `TilEnumbyTNC_prepv1.tex` (`arXiv:2503.17698v4`):
   Subsection 4.1 (lines 979–1209), including Table `tab:I_enum`, Example `ex:I2+I3`,
   Example `ex:I2`, and Example `ex:I3`.
 
 ## Formalization Notes
 
-* **Erratum 3 (Subsection 4.1, lines 1007–1008 of `arXiv:2503.17698v1`)**: the printed 5-tile set
+* **Erratum 3 (Subsection 4.1, lines 1007–1008 of `arXiv:2503.17698v4`)**: the printed 5-tile set
   `iOminoPrinted5` omits the two interior continuation tiles `⟨1, ♯, ♯, 1⟩` and `⟨♯, 1, 1, ♯⟩`
   and therefore decomposes `{I₁, I₂}` rather than all I-shaped polyominoes (`I₃` cannot be
   formed, and on `rectRegion 1 3` the Wang sum is `3 ≠ 4`). Adding those two tiles produces the
@@ -60,7 +60,7 @@ open Combinatorics.Grid
 section TileSetDefs
 
 /-- The printed 5-tile set on `Bool` (`false = ♯`, `true = 1`) from lines 1007–1008 of
-`arXiv:2503.17698v1`. -/
+`arXiv:2503.17698v4`. -/
 def iOminoPrinted5 : Set (WangTile Bool Bool) :=
   {⟨false, false, false, false⟩, ⟨false, false, false, true⟩, ⟨true, false, false, false⟩,
    ⟨false, false, true, false⟩, ⟨false, true, false, false⟩}

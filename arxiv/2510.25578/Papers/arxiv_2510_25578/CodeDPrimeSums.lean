@@ -44,8 +44,8 @@ quadratic-character Weil sums (`EQ18`, `EQ21`), and all four parts of Lemma `LX2
 
 ## Source correspondence & formalization notes
 
-* `main.tex` Section 4 (`sec4`): `\label{LX1}` (`EQ13`),
-  `\label{LX2}` (`EQ17`, `EQ20`, `EQ16`, `EQ18`, `EQ19`, `EQ21`).
+* `main.tex` Section 4: Lemma 11 (`EQ13`),
+  Lemma 12 (`EQ17`, `EQ20`, `EQ16`, `EQ18`, `EQ19`, `EQ21`).
 * In `LX2(4)` ($p \equiv 3 \pmod 4$, $\ell \not\equiv 1 \pmod p$), the true signs carry
   $(-1)^s$ where $s = (p^{e/2} + 1)/(2\ell^k)$; `*_of_even_sParam` gives the even-$s$ case.
 * In `LX2(3)` and `LX2(4)` ($\ell \equiv 1 \pmod p, p \equiv 1 \pmod 4$), the text prints

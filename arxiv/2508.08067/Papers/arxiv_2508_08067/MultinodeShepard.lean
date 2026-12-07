@@ -90,7 +90,7 @@ errata witnesses under standard Lean axioms:
   `threeNodeCovering_literal_lagrange_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Function Polynomial
 open scoped Topology ContDiff
@@ -110,7 +110,7 @@ section ShepardOperator
 variable {n s p : ℕ} (C : MultinodeCovering n s p)
 
 /-- Local fundamental Lagrange basis polynomial $l_{k, r} \in \mathbb{R}[X]$ on stencil `k`. -/
-noncomputable def localLagrangePoly (k : Fin s) (r : Fin p) : ℝ[X] :=
+@[expose] noncomputable def localLagrangePoly (k : Fin s) (r : Fin p) : ℝ[X] :=
   Lagrange.basis Finset.univ (C.stencilNodes k) r
 
 theorem localLagrangePoly_def (k : Fin s) (r : Fin p) :
@@ -146,11 +146,11 @@ theorem natDegree_localLagrangePoly (k : Fin s) (r : Fin p) :
     Finset.card_fin]
 
 /-- Fundamental Lagrange basis polynomial $l_{k, i} \in \mathbb{R}[X]$ for node `i` on $F_k$. -/
-noncomputable def stencilLagrangePoly (k : Fin s) (i : Fin n) : ℝ[X] :=
+@[expose] noncomputable def stencilLagrangePoly (k : Fin s) (i : Fin n) : ℝ[X] :=
   Lagrange.basis (C.stencilSet k) C.nodes i
 
 /-- Evaluation $l_{k, i}(x)$ of the fundamental Lagrange polynomial for node `i` on $F_k$. -/
-noncomputable def stencilLagrange (k : Fin s) (i : Fin n) (x : ℝ) : ℝ :=
+@[expose] noncomputable def stencilLagrange (k : Fin s) (i : Fin n) (x : ℝ) : ℝ :=
   (C.stencilLagrangePoly k i).eval x
 
 theorem stencilLagrange_def (k : Fin s) (i : Fin n) (x : ℝ) :
@@ -184,7 +184,7 @@ theorem contDiff_stencilLagrange {m : ℕ∞ω} (k : Fin s) (i : Fin n) :
   contDiff_eval_poly (C.stencilLagrangePoly k i)
 
 /-- Local Lagrange interpolation polynomial $P_k[f] \in \mathbb{R}[X]$ on stencil `k`. -/
-noncomputable def localInterpPoly (f : ℝ → ℝ) (k : Fin s) : ℝ[X] :=
+@[expose] noncomputable def localInterpPoly (f : ℝ → ℝ) (k : Fin s) : ℝ[X] :=
   Lagrange.interpolate Finset.univ (C.stencilNodes k) (fun r : Fin p ↦ f (C.stencilNodes k r))
 
 theorem localInterpPoly_def (f : ℝ → ℝ) (k : Fin s) :
@@ -221,7 +221,7 @@ theorem localInterpPoly_eval_poly {P : ℝ[X]} (hP : P.degree < p) (k : Fin s) :
 
 /-- Univariate multinode Shepard interpolation operator
 $\mathcal{M}_\mu[f](x) = \sum_{k=1}^s B_{\mu, k}(x) P_k[f](x)$. -/
-noncomputable def multinodeShepardOp (μ : ℝ) (f : ℝ → ℝ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def multinodeShepardOp (μ : ℝ) (f : ℝ → ℝ) (x : ℝ) : ℝ :=
   ∑ k : Fin s, C.multinodeBasis μ k x * (C.localInterpPoly f k).eval x
 
 theorem multinodeShepardOp_def (μ : ℝ) (f : ℝ → ℝ) (x : ℝ) :
@@ -230,7 +230,7 @@ theorem multinodeShepardOp_def (μ : ℝ) (f : ℝ → ℝ) (x : ℝ) :
 
 /-- Cardinal basis function
 $g_i(x) = \sum_{j \in \mathcal{K}_i} B_{\mu, j}(x) l_{j, i}(x)$ associated with global node `i`. -/
-noncomputable def cardinalBasis (μ : ℝ) (i : Fin n) (x : ℝ) : ℝ :=
+@[expose] noncomputable def cardinalBasis (μ : ℝ) (i : Fin n) (x : ℝ) : ℝ :=
   ∑ j ∈ C.activeStencils i, C.multinodeBasis μ j x * C.stencilLagrange j i x
 
 theorem cardinalBasis_def (μ : ℝ) (i : Fin n) (x : ℝ) :
@@ -238,7 +238,7 @@ theorem cardinalBasis_def (μ : ℝ) (i : Fin n) (x : ℝ) :
       ∑ j ∈ C.activeStencils i, C.multinodeBasis μ j x * C.stencilLagrange j i x := rfl
 
 /-- Nodal-vector form of the multinode Shepard operator: $\sum_{i=1}^n g_i(x) y_i$. -/
-noncomputable def multinodeShepardVec (μ : ℝ) (y : Fin n → ℝ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def multinodeShepardVec (μ : ℝ) (y : Fin n → ℝ) (x : ℝ) : ℝ :=
   ∑ i : Fin n, C.cardinalBasis μ i x * y i
 
 theorem multinodeShepardVec_def (μ : ℝ) (y : Fin n → ℝ) (x : ℝ) :
@@ -504,7 +504,7 @@ end MultinodeCovering
 
 /-- Canonical overlapping 3-node covering on $\{0, 1, 2\}$ with two 2-node stencils
 $F_0 = \{0, 1\}$ and $F_1 = \{1, 2\}$. -/
-def threeNodeCovering : MultinodeCovering 3 2 2 where
+@[expose] def threeNodeCovering : MultinodeCovering 3 2 2 where
   nodes i := (i.1 : ℝ)
   strictMono_nodes := by intro i j hij; exact Nat.cast_lt.mpr hij
   stencil k r := ⟨k.1 + r.1, by omega⟩
@@ -517,7 +517,7 @@ def threeNodeCovering : MultinodeCovering 3 2 2 where
 
 /-- Overlapping 3-node covering on $[0, 1]$ with nodes $\{0, 1/2, 1\}$ and two 2-node stencils
 $F_0 = \{0, 1/2\}$ and $F_1 = \{1/2, 1\}$. -/
-noncomputable def unitThreeNodeCovering : MultinodeCovering 3 2 2 where
+@[expose] noncomputable def unitThreeNodeCovering : MultinodeCovering 3 2 2 where
   nodes i := (i.1 : ℝ) / 2
   strictMono_nodes := by
     intro i j hij; have hlt : (i.1 : ℝ) < (j.1 : ℝ) := Nat.cast_lt.mpr hij; linarith

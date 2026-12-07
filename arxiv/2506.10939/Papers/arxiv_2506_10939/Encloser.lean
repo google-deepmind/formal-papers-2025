@@ -11,10 +11,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2506_10939.Basic
+import Papers.arxiv_2506_10939.Basic
 public import Papers.arxiv_2506_10939.Reciprocal
 public import Papers.arxiv_2506_10939.TSubspaces
 public import Mathlib.Topology.MetricSpace.Basic
+import Mathlib.Tactic.FinCases
 
 /-!
 # Enclosing Sets and the Sandwich Property (Section 5)
@@ -27,7 +28,7 @@ Formalization of Section 5 (*Enclosing sets*) of Bryan Castro Herrejón and Fré
   (`encloses_adherence_reciprocalModification`) enclose any connected subset `A`.
 * **Lemma `lem:generalenclose`** (`encloses_iff_forall_insert`): for a nonempty connected subset
   `A ⊆ S`, `S` encloses `A` if and only if `insert p A` is connected for every `p ∈ S`.
-* The enclosure operator `enclosure L A` ($e(A)$), Equation (7) (`encloses_iff_subset_enclosure`),
+* The enclosure operator `enclosure L A` ($e(A)$), Equation (5.1) (`encloses_iff_subset_enclosure`),
   and maximality of `enclosure L A` (`encloses_enclosure`).
 * **Main Theorem** (`enclosure_eq_adherence_reciprocalModification`,
   `enclosure_eq_adherence_union_upperDualAdherence`): for a nonempty connected subset `A` of a
@@ -49,7 +50,7 @@ Formalization of Section 5 (*Enclosing sets*) of Bryan Castro Herrejón and Fré
 
 namespace Papers.arxiv_2506_10939
 
-@[expose] public section
+public section
 
 open Filter Set FilterConvergence
 open scoped Topology
@@ -60,7 +61,7 @@ variable {X : Type*}
 
 /-- A subset `S : Set X` *encloses* a subset `A : Set X` in a convergence space `(X, L)` if every
 intermediate set `B` (`A ⊆ B ⊆ S`) is `L`-connected (Castro Herrejón & Mynard, Section 5). -/
-def Encloses (L : Filter X → Set X) (S A : Set X) : Prop :=
+@[expose] def Encloses (L : Filter X → Set X) (S A : Set X) : Prop :=
   ∀ B : Set X, A ⊆ B → B ⊆ S → IsConnectedSubset L B
 
 /-- Definitional unfolding of `Encloses`. -/
@@ -115,7 +116,7 @@ theorem encloses_iff_forall_insert {L : Filter X → Set X} {S A : Set X}
 
 /-- The *enclosure* `enclosure L A` ($e(A)$) of a subset `A : Set X` in `(X, L)`: the set of points
 `x : X` such that `insert x A` is `L`-connected (Castro Herrejón & Mynard, Section 5). -/
-def enclosure (L : Filter X → Set X) (A : Set X) : Set X :=
+@[expose] def enclosure (L : Filter X → Set X) (A : Set X) : Set X :=
   {x : X | IsConnectedSubset L (insert x A)}
 
 /-- Definitional unfolding of `enclosure`. -/
@@ -136,7 +137,7 @@ lemma subset_enclosure {L : Filter X → Set X} {A : Set X} (hA : IsConnectedSub
     rw [mem_enclosure_iff, Set.insert_eq_of_mem ha]
     exact hA
 
-/-- **Equation (7)** (Castro Herrejón & Mynard, Section 5): for a nonempty connected subset `A`
+/-- **Equation (5.1)** (Castro Herrejón & Mynard, Section 5): for a nonempty connected subset `A`
 with `A ⊆ S`, `S` encloses `A` if and only if `S ⊆ enclosure L A`. -/
 theorem encloses_iff_subset_enclosure {L : Filter X → Set X} {S A : Set X}
     (hAS : A ⊆ S) (hne : A.Nonempty) :
@@ -149,6 +150,75 @@ theorem encloses_enclosure {L : Filter X → Set X} {A : Set X}
     (hne : A.Nonempty) (hA : IsConnectedSubset L A) :
     Encloses L (enclosure L A) A :=
   (encloses_iff_subset_enclosure (subset_enclosure hA) hne).mpr Set.Subset.rfl
+
+/-- Without the implicit `A ⊆ S` hypothesis in Lemma `lem:generalenclose` and Equation (5.1), the
+forward direction fails vacuously: in discrete `Bool`, `{true}` is vacuously enclosed by
+`{false}`, yet `insert false {true} = Set.univ` is disconnected and
+`{false} ⊈ enclosure _ {true}`. -/
+theorem not_encloses_iff_forall_insert_of_not_subset :
+    let L := @topologicalLimit Bool ⊥
+    let A : Set Bool := {true}
+    let S : Set Bool := {false}
+    A.Nonempty ∧ IsConnectedSubset L A ∧ Encloses L S A ∧
+      ¬ (∀ p ∈ S, IsConnectedSubset L (insert p A)) ∧ ¬ (S ⊆ enclosure L A) := by
+  let _ : TopologicalSpace Bool := ⊥
+  intro L A S
+  have hdisc : ¬ IsConnected L := by
+    intro hconn
+    have hclopen : IsClopen L ({true} : Set Bool) := by
+      refine ⟨fun F hF x hx ↦ ?_, fun F ⟨x, hxF, hx⟩ ↦ ?_⟩
+      · have hle : F ≤ pure x := by simpa [L, nhds_discrete] using hx
+        obtain ⟨y, hyx, hy⟩ := hF {x} (hle (Filter.mem_pure.mpr rfl))
+        exact (Set.mem_singleton_iff.mp hyx ▸ hy : x ∈ ({true} : Set Bool))
+      · have hxtrue : x = true := hx
+        subst hxtrue
+        have hle : F ≤ pure true := by simpa [L, nhds_discrete] using hxF
+        exact hle (Filter.mem_pure.mpr rfl)
+    rcases hconn {true} hclopen with hemp | huniv
+    · exact absurd (Set.eq_empty_iff_forall_notMem.mp hemp true rfl) not_false
+    · have hfalse : false ∈ ({true} : Set Bool) := huniv.symm ▸ trivial
+      simp at hfalse
+  refine ⟨⟨true, rfl⟩, isConnectedSubset_singleton L true, ?_, ?_, ?_⟩
+  · intro B hAB hBS
+    exfalso
+    have ht : true ∈ S := hBS (hAB rfl)
+    simp [S] at ht
+  · intro h
+    have hconn : IsConnectedSubset L (insert false A) := h false rfl
+    have huniv : insert false A = (Set.univ : Set Bool) := by
+      ext b
+      cases b <;> simp [A]
+    rw [huniv, isConnectedSubset_univ] at hconn
+    exact hdisc hconn
+  · intro hsub
+    have hconn : IsConnectedSubset L (insert false A) := hsub rfl
+    have huniv : insert false A = (Set.univ : Set Bool) := by
+      ext b
+      cases b <;> simp [A]
+    rw [huniv, isConnectedSubset_univ] at hconn
+    exact hdisc hconn
+
+/-- Without `A.Nonempty` in Lemma `lem:generalenclose`, the backward direction fails: in discrete
+`Bool`, every `insert p ∅ = {p}` is connected, yet `Set.univ` does not enclose `∅`. -/
+theorem not_encloses_iff_forall_insert_of_empty :
+    let L := @topologicalLimit Bool ⊥
+    let A : Set Bool := ∅
+    let S : Set Bool := Set.univ
+    A ⊆ S ∧ (∀ p ∈ S, IsConnectedSubset L (insert p A)) ∧ ¬ Encloses L S A := by
+  let _ : TopologicalSpace Bool := ⊥
+  intro L A S
+  refine ⟨Set.empty_subset _, fun p _ ↦ ?_, fun henc ↦ ?_⟩
+  · simpa [A] using isConnectedSubset_singleton L p
+  · have hconn : IsConnectedSubset L Set.univ := henc Set.univ (Set.empty_subset _) Set.Subset.rfl
+    rw [isConnectedSubset_univ] at hconn
+    exact not_encloses_iff_forall_insert_of_not_subset.2.2.2.1 fun p hp ↦ by
+      simp only [Set.mem_singleton_iff] at hp
+      subst hp
+      have huniv : insert false ({true} : Set Bool) = Set.univ := by
+        ext b
+        cases b <;> simp
+      rw [huniv, isConnectedSubset_univ]
+      exact hconn
 
 /-- **Main Theorem** (Castro Herrejón & Mynard, Section 5): if `A` is a nonempty connected subset
 of a Kent convergence space `(X, L)`, then
@@ -878,7 +948,7 @@ theorem encloses_closure_iff_adherence_eq_closure {L : Filter X → Set X}
 
 /-- A convergence space `(X, L)` has the *sandwich property* if `FilterConvergence.closure L A`
 encloses `A` for every `L`-connected subset `A` of `X` (Castro Herrejón & Mynard, Section 5). -/
-def HasSandwichProperty (L : Filter X → Set X) : Prop :=
+@[expose] def HasSandwichProperty (L : Filter X → Set X) : Prop :=
   ∀ A : Set X, IsConnectedSubset L A → Encloses L (FilterConvergence.closure L A) A
 
 /-- Definitional unfolding of `HasSandwichProperty`. -/
@@ -1172,6 +1242,16 @@ theorem closure_singleton_zero_triCycleLimit :
   have h2 : (2 : Fin 3) ∈ C := isClosed_iff_adherence_subset.mp hC
     (by rw [adherence_triCycleLimit]; exact Or.inr (Or.inr (Or.inl ⟨h1, rfl⟩)))
   fin_cases x <;> assumption
+
+/-- The triangular 3-cycle pretopology `triCycleLimit` is not `T₁` (witnessing that `T₁` is
+necessary in Corollary `cor:adhofconnectedisclosed`). -/
+theorem not_isT1_triCycleLimit : ¬ IsT1 triCycleLimit := by
+  intro hT1
+  have hclosed : FilterConvergence.IsClosed triCycleLimit ({0} : Set (Fin 3)) := hT1 0
+  have hmem : (1 : Fin 3) ∈ ({0} : Set (Fin 3)) :=
+    isClosed_iff_adherence_subset.mp hclosed
+      (by rw [adherence_singleton_zero_triCycleLimit]; simp)
+  simp at hmem
 
 end SandwichPropertyAndExamples
 

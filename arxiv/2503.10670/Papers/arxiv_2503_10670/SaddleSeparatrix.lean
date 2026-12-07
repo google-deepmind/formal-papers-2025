@@ -12,10 +12,10 @@ module
 -/
 
 public import Papers.arxiv_2503_10670.Model
-public import Papers.arxiv_2503_10670.GlobalExistence
-public import Papers.arxiv_2503_10670.AsymptoticsNeg
 public import Papers.arxiv_2503_10670.ConstantTherapy
 
+import Papers.arxiv_2503_10670.GlobalExistence
+import Papers.arxiv_2503_10670.AsymptoticsNeg
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -47,8 +47,7 @@ Theorem 2 for `b > λ₂`, and its constant-therapy corollary in Section 2, both
 
 ## Source correspondence
 
-* `arxiv.tex`: Theorem 2 (`\label{T2}`, lines 175–184) and Section 2
-  supercritical corollary (lines 253–255).
+* `arxiv.tex`: Theorem 2 (lines 175–184) and Section 2 supercritical corollary (lines 253–255).
 
 ## Formalization Notes
 

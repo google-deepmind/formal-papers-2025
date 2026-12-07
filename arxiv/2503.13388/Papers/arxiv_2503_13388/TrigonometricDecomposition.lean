@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Antonio Falcó, Daniela Falcó--Pomares, and Hermann G. Matthies, "A mathematical model for a
 universal digital quantum computer with an application to the Grover-Rudolph algorithm",
-arXiv:2503.13388 (v1), https://arxiv.org/abs/2503.13388. Original paper copyright (c) 2025 the
+arXiv:2503.13388 (v5), https://arxiv.org/abs/2503.13388. Original paper copyright (c) 2025 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 Formalization of the little-endian binary bijection $b_n : \mathbb{Z}_{2^n} \to \mathbb{Z}_2^n$
 and the trigonometric decomposition of probability density integrals on dyadic subintervals of
 $[0, 1]$ from Section 3 and Section 4.1 of Falcó, Falcó--Pomares, and Matthies
-(`arXiv:2503.13388v1`).
+(`arXiv:2503.13388v5`).
 
 ## Main declarations
 
@@ -50,9 +50,9 @@ All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `article_v5.tex` (`arXiv:2503.13388v1`), Section 3
+- `article_v5.tex` (`arXiv:2503.13388v5`), Section 3
   (lines 745--752): binary bijection $b_n$.
-- `article_v5.tex` (`arXiv:2503.13388v1`), Section 4.1
+- `article_v5.tex` (`arXiv:2503.13388v5`), Section 4.1
   (lines 1085--1280): trigonometric amplitude $\mathsf{T}_z(x)$, Lemma,
   Corollary, integral splitting (`\eqref{interval:decomposition}`),
   decomposition lemma, and Theorem.

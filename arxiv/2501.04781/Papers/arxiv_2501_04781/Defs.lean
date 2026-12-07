@@ -16,7 +16,7 @@ module
 public import PaperLib.Analysis.ODE.DifferentialInclusion
 public import PaperLib.Optimization.VariationalAnalysis.HilbertClarke
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import TauCeti.Analysis.Normed.Module.Dual.Reflexive.WeakCompact
+public import Mathlib.Analysis.LocallyConvex.WeakSpace
 
 import Mathlib.Topology.MetricSpace.HausdorffDistance
 
@@ -68,8 +68,8 @@ Core definitions and elementary properties from Sections 2 and 3 of Garrido–Li
     `IsSubsmooth`, `IsUniformlySubsmooth`, `IsEquiUniformlySubsmooth` (Definition 2.3),
     `approxProj`, `approxProjEta` (Definition 2.5), `infDist_le_infDist_add_eta` (Lemma 2.6),
     `approxProjEta_subset_approxProj_add_closedBall` (Proposition 2.7).
-  - Section 3: `IsSweepingProcessSol` (`\eqref{SP}`), `inexactCatchingUpInterp`
-    (`\eqref{piecewise_construction}`), `IsInexactCatchingUpSeq` (`\eqref{approx_proj_step}`),
+  - Section 3: `IsSweepingProcessSol` (Eq. (6)), `inexactCatchingUpInterp`
+    (Eq. (7)), `IsInexactCatchingUpSeq` (Eq. (8)),
     `HypF1` ($\mathcal{H}_1^F$), `HypF2` ($\mathcal{H}_2^F$), `HypF3` ($\mathcal{H}_3^F$).
 
 ## Formalization Notes
@@ -77,7 +77,7 @@ Core definitions and elementary properties from Sections 2 and 3 of Garrido–Li
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter intervalIntegral MeasureTheory Metric Set
 open scoped ENNReal NNReal Pointwise RealInnerProductSpace Topology
@@ -92,6 +92,7 @@ variable {H : Type*} [NormedAddCommGroup H]
 
 /-- A subset `S : Set H` is *ball-compact* if `S ∩ Metric.closedBall 0 r` is compact for all
 `r > 0`. -/
+@[expose]
 def isBallCompact (S : Set H) : Prop :=
   ∀ r : ℝ, 0 < r → IsCompact (S ∩ Metric.closedBall 0 r)
 
@@ -100,7 +101,7 @@ theorem isBallCompact_def (S : Set H) :
     isBallCompact S = ∀ r : ℝ, 0 < r → IsCompact (S ∩ Metric.closedBall 0 r) := rfl
 
 /-- Logical characterization of `isBallCompact`. -/
-@[simp, grind =]
+@[grind =]
 theorem isBallCompact_iff {S : Set H} :
     isBallCompact S ↔ ∀ r : ℝ, 0 < r → IsCompact (S ∩ Metric.closedBall 0 r) := Iff.rfl
 
@@ -127,6 +128,7 @@ theorem isBallCompact_of_isClosed_finiteDimensional [NormedSpace ℝ H] [FiniteD
   fun _ _ ↦ (isCompact_closedBall (0 : H) _).inter_left hS
 
 /-- The `ρ`-enlargement `U_ρ(S) = {x | Metric.infEDist x S < ρ}` for `ρ : ℝ≥0∞`. -/
+@[expose]
 def enlargement (ρ : ℝ≥0∞) (S : Set H) : Set H :=
   {x : H | Metric.infEDist x S < ρ}
 
@@ -147,6 +149,7 @@ theorem mem_enlargement_ofReal_iff {S : Set H} (hS : S.Nonempty) {r : ℝ} (hr :
   exact ENNReal.ofReal_lt_ofReal_iff hr
 
 /-- The `γ ρ`-enlargement `U_ρ^γ(S) = {x | Metric.infEDist x S < ENNReal.ofReal γ * ρ}`. -/
+@[expose]
 def scaledEnlargement (γ : ℝ) (ρ : ℝ≥0∞) (S : Set H) : Set H :=
   {x : H | Metric.infEDist x S < ENNReal.ofReal γ * ρ}
 
@@ -190,6 +193,7 @@ section ProximalAndSubsmooth
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- The proximal subdifferential `∂_P f(x)` of `f : H → ℝ` at `x : H`. -/
+@[expose]
 def proximalSubdiff (f : H → ℝ) (x : H) : Set H :=
   {ζ : H | ∃ σ ≥ (0 : ℝ), ∃ η > (0 : ℝ),
     ∀ y ∈ Metric.ball x η, f y ≥ f x + ⟪ζ, y - x⟫ - σ * ‖y - x‖ ^ 2}
@@ -200,12 +204,13 @@ theorem proximalSubdiff_def (f : H → ℝ) (x : H) :
       ∀ y ∈ Metric.ball x η, f y ≥ f x + ⟪ζ, y - x⟫ - σ * ‖y - x‖ ^ 2} := rfl
 
 /-- Membership characterization for `proximalSubdiff`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_proximalSubdiff_iff {f : H → ℝ} {x ζ : H} :
     ζ ∈ proximalSubdiff f x ↔ ∃ σ ≥ (0 : ℝ), ∃ η > (0 : ℝ),
       ∀ y ∈ Metric.ball x η, f y ≥ f x + ⟪ζ, y - x⟫ - σ * ‖y - x‖ ^ 2 := Iff.rfl
 
 /-- The proximal normal cone `N^P(S; x)` to `S : Set H` at `x : H`. -/
+@[expose]
 def proximalNormalCone (S : Set H) (x : H) : Set H :=
   {ζ : H | x ∈ S ∧ ∃ σ ≥ (0 : ℝ), ∃ η > (0 : ℝ),
     ∀ y ∈ S ∩ Metric.ball x η, ⟪ζ, y - x⟫ ≤ σ * ‖y - x‖ ^ 2}
@@ -216,7 +221,7 @@ theorem proximalNormalCone_def (S : Set H) (x : H) :
       ∀ y ∈ S ∩ Metric.ball x η, ⟪ζ, y - x⟫ ≤ σ * ‖y - x‖ ^ 2} := rfl
 
 /-- Membership characterization for `proximalNormalCone`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_proximalNormalCone_iff {S : Set H} {x ζ : H} :
     ζ ∈ proximalNormalCone S x ↔ x ∈ S ∧ ∃ σ ≥ (0 : ℝ), ∃ η > (0 : ℝ),
       ∀ y ∈ S ∩ Metric.ball x η, ⟪ζ, y - x⟫ ≤ σ * ‖y - x‖ ^ 2 := Iff.rfl
@@ -505,6 +510,7 @@ theorem proximalSubdiff_infDist_subset_clarkeNormalCone {S : Set H} {x : H} (hx 
 /-- Definition 2.1 (`arXiv:2501.04781`): a closed subset `S : Set H` is `ρ`-uniformly
 prox-regular (`ρ ∈ (0, +∞]`) if `⟪ζ, x' - x⟫ ≤ (‖ζ‖ / (2 * r)) * ‖x' - x‖ ^ 2` for all `x, x' ∈ S`,
 `ζ ∈ proximalNormalCone S x`, and `0 < r` with `ENNReal.ofReal r ≤ ρ`. -/
+@[expose]
 def IsUniformlyProxRegular (ρ : ℝ≥0∞) (S : Set H) : Prop :=
   IsClosed S ∧ ∀ x ∈ S, ∀ ζ ∈ proximalNormalCone S x, ∀ x' ∈ S,
     ∀ r : ℝ, 0 < r → ENNReal.ofReal r ≤ ρ →
@@ -518,7 +524,7 @@ theorem isUniformlyProxRegular_def (ρ : ℝ≥0∞) (S : Set H) :
           ⟪ζ, x' - x⟫ ≤ (‖ζ‖ / (2 * r)) * ‖x' - x‖ ^ 2) := rfl
 
 /-- Logical characterization of `IsUniformlyProxRegular`. -/
-@[simp, grind =]
+@[grind =]
 theorem isUniformlyProxRegular_iff {ρ : ℝ≥0∞} {S : Set H} :
     IsUniformlyProxRegular ρ S ↔
       IsClosed S ∧ ∀ x ∈ S, ∀ ζ ∈ proximalNormalCone S x, ∀ x' ∈ S,
@@ -539,6 +545,7 @@ theorem isUniformlyProxRegular_of_isClosed_convex {S : Set H} (hS_cl : IsClosed 
 `ε > 0` there exists `δ > 0` such that `⟪ξ₂ - ξ₁, x₂ - x₁⟫ ≥ -ε * ‖x₂ - x₁‖` whenever
 `x₁, x₂ ∈ Metric.closedBall x₀ δ ∩ S` and
 `ξᵢ ∈ VariationalAnalysis.clarkeNormalCone S xᵢ ∩ Metric.closedBall 0 1`. -/
+@[expose]
 def IsSubsmoothAt (S : Set H) (x₀ : H) : Prop :=
   x₀ ∈ S ∧ ∀ ε > (0 : ℝ), ∃ δ > (0 : ℝ),
     ∀ x₁ ∈ Metric.closedBall x₀ δ ∩ S, ∀ x₂ ∈ Metric.closedBall x₀ δ ∩ S,
@@ -548,6 +555,7 @@ def IsSubsmoothAt (S : Set H) (x₀ : H) : Prop :=
 
 /-- Definition 2.3 (`arXiv:2501.04781`): `S : Set H` is *subsmooth* if it is closed and subsmooth
 at each `x₀ ∈ S`. -/
+@[expose]
 def IsSubsmooth (S : Set H) : Prop :=
   IsClosed S ∧ ∀ x₀ ∈ S, IsSubsmoothAt S x₀
 
@@ -555,6 +563,7 @@ def IsSubsmooth (S : Set H) : Prop :=
 for every `ε > 0` there exists `δ > 0` such that `⟪ξ₂ - ξ₁, x₂ - x₁⟫ ≥ -ε * ‖x₂ - x₁‖` for all
 `x₁, x₂ ∈ S` with `‖x₁ - x₂‖ ≤ δ` and
 `ξᵢ ∈ VariationalAnalysis.clarkeNormalCone S xᵢ ∩ Metric.closedBall 0 1`. -/
+@[expose]
 def IsUniformlySubsmooth (S : Set H) : Prop :=
   IsClosed S ∧ ∀ ε > (0 : ℝ), ∃ δ > (0 : ℝ),
     ∀ x₁ ∈ S, ∀ x₂ ∈ S, ‖x₁ - x₂‖ ≤ δ →
@@ -564,6 +573,7 @@ def IsUniformlySubsmooth (S : Set H) : Prop :=
 
 /-- Definition 2.3 (`arXiv:2501.04781`): a family `(C t)_{t ∈ I}` of closed sets in `H` is
 *equi-uniformly subsmooth* if for every `ε > 0` there exists `δ > 0` uniform in `t ∈ I`. -/
+@[expose]
 def IsEquiUniformlySubsmooth {ι : Type*} (I : Set ι) (C : ι → Set H) : Prop :=
   (∀ t ∈ I, IsClosed (C t)) ∧ ∀ ε > (0 : ℝ), ∃ δ > (0 : ℝ),
     ∀ t ∈ I, ∀ x₁ ∈ C t, ∀ x₂ ∈ C t, ‖x₁ - x₂‖ ≤ δ →
@@ -572,7 +582,7 @@ def IsEquiUniformlySubsmooth {ι : Type*} (I : Set ι) (C : ι → Set H) : Prop
           -ε * ‖x₂ - x₁‖ ≤ ⟪ξ₂ - ξ₁, x₂ - x₁⟫
 
 /-- Logical characterization of `IsEquiUniformlySubsmooth`. -/
-@[simp, grind =]
+@[grind =]
 theorem isEquiUniformlySubsmooth_iff {ι : Type*} {I : Set ι} {C : ι → Set H} :
     IsEquiUniformlySubsmooth I C ↔
       (∀ t ∈ I, IsClosed (C t)) ∧ ∀ ε > (0 : ℝ), ∃ δ > (0 : ℝ),
@@ -591,6 +601,7 @@ variable {H : Type*} [NormedAddCommGroup H]
 
 /-- The set of `ε`-approximate projections `proj_S^ε(x) = {z ∈ S | ‖x - z‖ ^ 2 < d_S(x) ^ 2 + ε}`.
 -/
+@[expose]
 def approxProj (S : Set H) (ε : ℝ) (x : H) : Set H :=
   {z ∈ S | ‖x - z‖ ^ 2 < Metric.infDist x S ^ 2 + ε}
 
@@ -599,7 +610,7 @@ theorem approxProj_def (S : Set H) (ε : ℝ) (x : H) :
     approxProj S ε x = {z ∈ S | ‖x - z‖ ^ 2 < Metric.infDist x S ^ 2 + ε} := rfl
 
 /-- Membership characterization for `approxProj`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_approxProj_iff {S : Set H} {ε : ℝ} {x z : H} :
     z ∈ approxProj S ε x ↔ z ∈ S ∧ ‖x - z‖ ^ 2 < Metric.infDist x S ^ 2 + ε := Iff.rfl
 
@@ -624,23 +635,25 @@ theorem approxProj_nonempty {S : Set H} (hS : S.Nonempty) {ε : ℝ} (hε : 0 < 
 
 /-- Definition 2.5 (`arXiv:2501.04781`): `ε`-`η` approximate projections relative to a closed
 outer approximation `S_η` satisfying `S ⊆ S_η ⊆ S + Metric.closedBall 0 η`. -/
+@[expose]
 def approxProjEtaWith (S S_η : Set H) (ε : ℝ) (x : H) : Set H :=
   {z ∈ S_η | ‖x - z‖ ^ 2 < Metric.infDist x S ^ 2 + ε}
 
 /-- Membership characterization for `approxProjEtaWith`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_approxProjEtaWith_iff {S S_η : Set H} {ε : ℝ} {x z : H} :
     z ∈ approxProjEtaWith S S_η ε x ↔ z ∈ S_η ∧ ‖x - z‖ ^ 2 < Metric.infDist x S ^ 2 + ε :=
   Iff.rfl
 
 /-- Definition 2.5 (`arXiv:2501.04781`): union over all closed sets `S_η` with
 `S ⊆ S_η ⊆ S + Metric.closedBall 0 η` of `approxProjEtaWith S S_η ε x`. -/
+@[expose]
 def approxProjEta (S : Set H) (ε η : ℝ) (x : H) : Set H :=
   {z : H | ∃ S_η : Set H, IsClosed S_η ∧ S ⊆ S_η ∧ S_η ⊆ S + Metric.closedBall 0 η ∧
     z ∈ approxProjEtaWith S S_η ε x}
 
 /-- Membership characterization for `approxProjEta`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_approxProjEta_iff {S : Set H} {ε η : ℝ} {x z : H} :
     z ∈ approxProjEta S ε η x ↔
       ∃ S_η : Set H, IsClosed S_η ∧ S ⊆ S_η ∧ S_η ⊆ S + Metric.closedBall 0 η ∧
@@ -677,7 +690,7 @@ theorem infDist_le_infDist_add_eta {S S_η : Set H} (hS : S.Nonempty) {η : ℝ}
     rw [this]; exact norm_add_le _ _
   linarith
 
-/-- Proposition 2.7 (`\label{approx-eta}`, first inclusion): `proj_S^ε(x) ⊆ proj_S^{ε,η}(x)`. -/
+/-- Proposition 2.7 (first inclusion): `proj_S^ε(x) ⊆ proj_S^{ε,η}(x)`. -/
 theorem approxProj_subset_approxProjEta {S : Set H} (hS : IsClosed S) {ε η : ℝ} (hη : 0 ≤ η)
     (x : H) :
     approxProj S ε x ⊆ approxProjEta S ε η x := by
@@ -685,7 +698,7 @@ theorem approxProj_subset_approxProjEta {S : Set H} (hS : IsClosed S) {ε η : �
   rw [mem_approxProjEta_iff_of_isClosed hS hη]
   exact ⟨⟨z, hzS, 0, Metric.mem_closedBall.mpr (by simp [hη]), add_zero z⟩, hlt⟩
 
-/-- Proposition 2.7 (`\label{approx-eta}`, second inclusion):
+/-- Proposition 2.7 (second inclusion):
 `proj_S^{ε,η}(x) ⊆ proj_S^{ε + 2η(d_S(x) + √ε) + η^2}(x) + η 𝔹`. -/
 theorem approxProjEta_subset_approxProj_add_closedBall {S : Set H} {ε η : ℝ}
     (hε : 0 < ε) (hη : 0 ≤ η) (x : H) :
@@ -717,10 +730,11 @@ section CatchingUpDefs
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
-/-- Solution predicate for the perturbed sweeping process `\eqref{SP}` on `[0, T]`:
+/-- Solution predicate for the perturbed sweeping process (Eq. (6)) on `[0, T]`:
 `x 0 = x₀`, `x t ∈ C t` for all `t ∈ [0, T]`, `x` is absolutely continuous on `[0, T]`, and
 `HasDerivAt x (-v + w) t` with `v ∈ VariationalAnalysis.clarkeNormalCone (C t) (x t)` and
 `w ∈ F t (x t)` almost everywhere on `[0, T]`. -/
+@[expose]
 def IsSweepingProcessSol (C : ℝ → Set H) (F : ℝ → H → Set H) (T : ℝ) (x₀ : H)
     (x : ℝ → H) : Prop :=
   x 0 = x₀ ∧ (∀ t ∈ Set.Icc 0 T, x t ∈ C t) ∧ ODE.IsAbsolutelyContinuousOn x 0 T ∧
@@ -729,6 +743,7 @@ def IsSweepingProcessSol (C : ℝ → Set H) (F : ℝ → H → Set H) (T : ℝ)
         ∃ w ∈ F t (x t), HasDerivAt x (-v + w) t
 
 /-- Uniform grid point `t_k^n = k * (T / n)`. -/
+@[expose]
 noncomputable def gridTime (T : ℝ) (n k : ℕ) : ℝ :=
   (k : ℝ) * (T / (n : ℝ))
 
@@ -737,6 +752,7 @@ theorem gridTime_def (T : ℝ) (n k : ℕ) :
     gridTime T n k = (k : ℝ) * (T / (n : ℝ)) := rfl
 
 /-- Step function `δ_n(t)` equal to `t_k^n` on `[t_k^n, t_{k+1}^n)` and `t_{n-1}^n` at `t = T`. -/
+@[expose]
 noncomputable def gridStepLeft (T : ℝ) (n : ℕ) (t : ℝ) : ℝ :=
   if t = T then gridTime T n (n - 1) else gridTime T n ⌊t / (T / (n : ℝ))⌋₊
 
@@ -746,6 +762,7 @@ theorem gridStepLeft_def (T : ℝ) (n : ℕ) (t : ℝ) :
       if t = T then gridTime T n (n - 1) else gridTime T n ⌊t / (T / (n : ℝ))⌋₊ := rfl
 
 /-- Step function `θ_n(t)` equal to `t_{k+1}^n` on `[t_k^n, t_{k+1}^n)` and `T` at `t = T`. -/
+@[expose]
 noncomputable def gridStepRight (T : ℝ) (n : ℕ) (t : ℝ) : ℝ :=
   if t = T then T else gridTime T n (⌊t / (T / (n : ℝ))⌋₊ + 1)
 
@@ -754,8 +771,9 @@ theorem gridStepRight_def (T : ℝ) (n : ℕ) (t : ℝ) :
     gridStepRight T n t =
       if t = T then T else gridTime T n (⌊t / (T / (n : ℝ))⌋₊ + 1) := rfl
 
-/-- Piecewise linear-plus-integral interpolation `x_n(t)` (`\eqref{piecewise_construction}`)
+/-- Piecewise linear-plus-integral interpolation `x_n(t)` (Eq. (7))
 associated with a discrete grid sequence `xGrid : ℕ → H` and selection `f : ℝ → H → H`. -/
+@[expose]
 noncomputable def inexactCatchingUpInterp (T : ℝ) (n : ℕ) (f : ℝ → H → H)
     (xGrid : ℕ → H) (t : ℝ) : H :=
   if t ≤ 0 then xGrid 0
@@ -779,8 +797,9 @@ theorem inexactCatchingUpInterp_def (T : ℝ) (n : ℕ) (f : ℝ → H → H)
           ∫ s in tk..t, f s (xGrid k) := rfl
 
 /-- Predicate asserting that `(xGrid n, xCurve n)` is generated by the inexact catching-up
-algorithm `\eqref{piecewise_construction}`–`\eqref{approx_proj_step}` with tolerances
+algorithm (Eq. (7)–(8)) with tolerances
 `(ε n, η n)`. -/
+@[expose]
 def IsInexactCatchingUpSeq (C : ℝ → Set H) (f : ℝ → H → H) (T : ℝ) (x₀ : H)
     (ε η : ℕ → ℝ) (xGrid : ℕ → ℕ → H) (xCurve : ℕ → ℝ → H) : Prop :=
   ∀ n : ℕ, 0 < n →
@@ -793,6 +812,7 @@ def IsInexactCatchingUpSeq (C : ℝ → Set H) (f : ℝ → H → H) (T : ℝ) (
 /-- Hypothesis `(\mathcal{H}_1^F)`: for all `t ∈ [0, T]`, `F(t, ·)` has nonempty closed convex
 values and is upper semicontinuous from `H` into weak `H` (for every weakly closed `K ⊆ H`,
 `{x | (F t x ∩ K).Nonempty}` is norm-closed in `H`). -/
+@[expose]
 def HypF1 (F : ℝ → H → Set H) (T : ℝ) : Prop :=
   ∀ t ∈ Set.Icc 0 T,
     (∀ x : H, (F t x).Nonempty ∧ IsClosed (F t x) ∧ Convex ℝ (F t x)) ∧
@@ -801,16 +821,20 @@ def HypF1 (F : ℝ → H → Set H) (T : ℝ) : Prop :=
 
 /-- Hypothesis `(\mathcal{H}_2^F)`: there exists a nonnegative `L_h`-Lipschitz function `h : H → ℝ`
 bounding `Metric.infDist 0 (F t x) ≤ h x` for all `x : H` and a.e. `t ∈ [0, T]`. -/
+@[expose]
 def HypF2 (F : ℝ → H → Set H) (T : ℝ) (h : H → ℝ) (L_h : ℝ) : Prop :=
   0 < L_h ∧ (∀ x : H, 0 ≤ h x) ∧ LipschitzWith (Real.toNNReal L_h) h ∧
     ∀ x : H, ∀ᵐ t ∂(MeasureTheory.volume.restrict (Set.Icc 0 T)),
       Metric.infDist 0 (F t x) ≤ h x
 
 /-- Hypothesis `(\mathcal{H}_3^F)`: there exists `γ > 0` such that `f : ℝ → H → H` is a selection
-of `approxProj (F t x) γ 0` with `f · x` Bochner strongly measurable for all `x : H`. -/
+of `approxProj (F t x) γ 0` with `f · x` Bochner a.e.-strongly measurable on `[0, T]` for all
+`x : H`. -/
+@[expose]
 def HypF3 (F : ℝ → H → Set H) (T : ℝ) (γ : ℝ) (f : ℝ → H → H) : Prop :=
   0 < γ ∧ ∀ x : H,
-    MeasureTheory.StronglyMeasurable (fun t ↦ f t x) ∧
+    MeasureTheory.AEStronglyMeasurable (fun t ↦ f t x)
+      (MeasureTheory.volume.restrict (Set.Icc 0 T)) ∧
     ∀ t ∈ Set.Icc 0 T, f t x ∈ approxProj (F t x) γ 0
 
 end CatchingUpDefs

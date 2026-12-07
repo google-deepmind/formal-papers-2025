@@ -12,9 +12,9 @@ module
 -/
 
 public import Papers.arxiv_2502_03265.TimeGrid
-public import PaperLib.LinearAlgebra.Matrix.Woodbury
-public import Mathlib.LinearAlgebra.Dimension.Finrank
-public import Mathlib.LinearAlgebra.Matrix.Rank
+import PaperLib.LinearAlgebra.Matrix.Woodbury
+import Mathlib.LinearAlgebra.Dimension.Finrank
+import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
 # Linear Analysis of Time-Adaptive Quasi-Newton Waveform Iteration
@@ -30,20 +30,24 @@ lines 91–215) for `arXiv:2502.03265`:
 2. **Theorem 1 (`theorem_finiteConvQN` and `theorem_finiteConvQN_timeAdaptive`)**:
    Finite-step convergence in at most `D + 1` iterations of full-history Quasi-Newton
    acceleration on a `D`-dimensional linear coupled system `x = M x + c` (and in at most
-   `N_{QN} d + 1` iterations for the time-adaptive QNWR system on `\mathbb{R}^{d N_{QN}}`).
+   `N_{QN} d + 1` iterations for the time-adaptive QNWR system on `\mathbb{R}^{d N_{QN}}`)
+   under the full-column-rank / non-stagnation hypothesis `hfull` on `V_k`, together with a
+   2-dimensional counterexample (`theorem_finiteConvQN_counterexample_without_fullRank`) showing
+   that `hfull` is mathematically necessary.
 3. **Theorem 2 (`theorem_QNWRTATerm_matrix` and `theorem_QNWRTATerm`)**:
    Vanishing of the last-time-step residual `\hat{r}(\Phi x^*_{QN})(T_f) = 0` at the
    time-adaptive QNWR limit for arbitrary fixed (possibly distinct) time grids `\mathcal{T}_2`
    and `\mathcal{T}_{QN}` on `[0, T_f]`.
-4. **Joint non-vacuity (`exists_joint_nonvacuous_qnwr_witness`)**:
-   Constructive witness on distinct 3-node and 2-node time grids on `[0, 1]` satisfying all
-   invertibility, non-zero interpolation error, finite convergence, and terminal residual
-   properties simultaneously.
+4. **Joint non-vacuity (`exists_joint_nonvacuous_qnwr_witness`,
+   `exists_nonvacuous_finiteConvQN_witness`)**:
+   Constructive witnesses verifying all invertibility, non-zero interpolation error,
+   full-column-rank Quasi-Newton iteration, finite convergence, and terminal residual properties
+   non-vacuously.
 
 ## Main declarations
 
 - `Papers.arxiv_2502_03265.xStar` and `Papers.arxiv_2502_03265.xStarQN`: exact fixed points of
-  `x = A x + b` and `x_{QN} = \Theta A \Phi x_{QN} + \Theta b`.
+  `x = A x - b` and `x_{QN} = \Theta A \Phi x_{QN} - \Theta b`.
 - `Papers.arxiv_2502_03265.isUnit_inv_sub_mul`: invertibility transfer from `A` and
   `\Theta A \Phi - I` to `A^{-1} - \Phi \Theta`.
 - `Papers.arxiv_2502_03265.lemma_interpError`: Sherman–Morrison–Woodbury formula for
@@ -52,31 +56,56 @@ lines 91–215) for `arXiv:2502.03265`:
   `Papers.arxiv_2502_03265.interpError_eq_zero_of_same_grid`: zero interpolation error when
   `\Phi \Theta = I` or `\mathcal{T}_{QN} = \mathcal{T}_2`.
 - `Papers.arxiv_2502_03265.AffineQNSequence`, `Papers.arxiv_2502_03265.theorem_finiteConvQN`,
-  and `Papers.arxiv_2502_03265.theorem_finiteConvQN_timeAdaptive`: finite-step convergence of
-  Quasi-Newton acceleration on linear coupled systems in at most `D + 1` iterations (Theorem 1).
+  `Papers.arxiv_2502_03265.theorem_finiteConvQN_timeAdaptive`, and
+  `Papers.arxiv_2502_03265.theorem_finiteConvQN_counterexample_without_fullRank`: finite-step
+  convergence of Quasi-Newton acceleration on linear coupled systems in at most `D + 1`
+  iterations under `hfull`, and a stagnation counterexample when `hfull` is omitted (Theorem 1).
 - `Papers.arxiv_2502_03265.finalTimeStepResidual`,
   `Papers.arxiv_2502_03265.theorem_QNWRTATerm_matrix`, and
   `Papers.arxiv_2502_03265.theorem_QNWRTATerm`: vanishing of the final-time-step residual
   `G ((A - I) \Phi x^*_{QN} - b) = 0` for arbitrary fixed grids `\mathcal{T}_2, \mathcal{T}_{QN}`
   (Theorem 2).
-- `Papers.arxiv_2502_03265.exists_joint_nonvacuous_qnwr_witness`: constructive joint
-  non-vacuity verification on distinct grids.
+- `Papers.arxiv_2502_03265.exists_joint_nonvacuous_qnwr_witness` and
+  `Papers.arxiv_2502_03265.exists_nonvacuous_finiteConvQN_witness`: constructive non-vacuity
+  verifications.
 
 ## Source correspondence
 
 - Linear coupled system & fixed points (`QuasiNewton.tex`, lines 96–127): `xStar`, `xStarQN`,
   `xStar_fixedPoint`, `xStarQN_fixedPoint`.
-- Lemma 1 (`QuasiNewton.tex`, lines 130–156, ): `isUnit_inv_sub_mul`,
+- Lemma 1 (`QuasiNewton.tex`, lines 130–156): `isUnit_inv_sub_mul`,
   `woodbury_inv_coupled`, `woodbury_inv_sub_one`, `lemma_interpError`,
   `interpError_eq_zero_of_mul_eq_one`, `interpError_eq_zero_of_same_grid`.
-- Theorem 1 (`QuasiNewton.tex`, lines 164–166, ): `AffineQNSequence`,
-  `theorem_finiteConvQN`, `theorem_finiteConvQN_timeAdaptive`.
-- Theorem 2 (`QuasiNewton.tex`, lines 177–213, ): `finalTimeStepResidual`,
+- Theorem 1 (`QuasiNewton.tex`, lines 164–166): `AffineQNSequence`,
+  `theorem_finiteConvQN`, `theorem_finiteConvQN_timeAdaptive`,
+  `theorem_finiteConvQN_counterexample_without_fullRank`.
+- Theorem 2 (`QuasiNewton.tex`, lines 177–213): `finalTimeStepResidual`,
   `theorem_QNWRTATerm_matrix`, `theorem_QNWRTATerm`.
 
 ## Formalization Notes
 
-None.
+- **Sign and dimension reconciliation in Section 3.3 (`QuasiNewton.tex`, lines 106, 112, 202 vs.
+  118, 122, 133, 177, 206, 210)**: Equations `(10)` and `(11)` (`QuasiNewton.tex`, lines 106
+  and 112) write `x_2 = A x_2 + b` and `x_{QN} = \Theta A \Phi x_{QN} + b` (and line 202 writes
+  `(\Theta A \Phi - I) x^*_{QN} + \Phi b = 0`), whereas lines 118, 122, 133 (Lemma 1), 177
+  (Equation `(14)`), 206, and 210 (Theorem 2) consistently use `x^* = (A - I)^{-1} b`,
+  `x^*_{QN} = (\Theta A \Phi - I)^{-1} \Theta b`, and `G ((A - I) \Phi x_{QN} - b)`,
+  corresponding to `x_2 = A x_2 - b` and `x_{QN} = \Theta A \Phi x_{QN} - \Theta b`. The
+  formalization preserves the paper's exact formulas for `xStar`, `xStarQN`, Lemma 1, and
+  Theorem 2 under this consistent `-b` / `-\Theta b` convention.
+- **Residual-difference sign reconciliation (`QuasiNewton.tex`, lines 25, 39, 43, 67, 76)**:
+  Fixed-grid QNWR defines `V_k = [-r(x^1) + r(x^0), ..., -r(x^k) + r(x^{k-1})]` (line 43) from
+  `\tilde{r}(\hat{x}) = -r(x)` (line 39), yielding `\hat{x}^k + W_k (V_k^T V_k)^{-1} V_k^T r(x^k)`
+  (line 25). Time-adaptive QNWR retains the `+` sign in Equation `(8)` (line 67) while line 76
+  omits the leading minus sign in `V_k^{QN}`. `AffineQNSequence` follows line 43
+  (`V_k = (I - M) U_k`, i.e., `-r(x^{j+1}) + r(x^j)`) paired with `+ W_k \alpha_k`
+  (lines 25, 39, 67), which is required for finite-step convergence in Theorem 1.
+- **Full-column-rank / non-stagnation hypothesis in Theorem 1 (`QuasiNewton.tex`, lines 25, 67,
+  164–166)**: Theorem 1 omits the full-column-rank assumption on `V_k` needed for
+  `(V_k^T V_k)^{-1}` in Equations `(5)` and `(8)` (`QuasiNewton.tex`, lines 25 and 67) and to
+  rule out stagnation prior to convergence (`theorem_finiteConvQN_counterexample_without_fullRank`).
+  Both `theorem_finiteConvQN` and `theorem_finiteConvQN_timeAdaptive` state this explicitly via
+  `hfull`.
 -/
 
 public section
@@ -97,13 +126,15 @@ private lemma nonsing_inv_mul_of_isUnit {m R : Type*} [CommRing R] [Fintype m] [
 
 section InterpolationError
 
-/-- Exact fixed point `x^* = (A - I)^{-1} b` of the coupled linear system `x_2 = A x_2 + b`. -/
+/-- Exact fixed point `x^* = (A - I)^{-1} b` of the coupled linear system `x_2 = A x_2 - b`
+(reconciling the sign convention of `QuasiNewton.tex`, line 118 with line 106). -/
 @[expose] noncomputable def xStar {m R : Type*} [CommRing R] [Fintype m] [DecidableEq m]
     (A : Matrix m m R) (b : m → R) : m → R :=
   (A - 1)⁻¹ *ᵥ b
 
 /-- Exact fixed point `x^*_{QN} = (\Theta A \Phi - I)^{-1} \Theta b` of the auxiliary-grid
-linear system `x_{QN} = \Theta A \Phi x_{QN} + \Theta b`. -/
+linear system `x_{QN} = \Theta A \Phi x_{QN} - \Theta b` (reconciling `QuasiNewton.tex`,
+line 122 with line 112). -/
 @[expose] noncomputable def xStarQN {m n R : Type*} [CommRing R] [Fintype m] [Fintype n]
     [DecidableEq n]
     (A : Matrix m m R) (b : m → R) (Φ : Matrix m n R) (Θ : Matrix n m R) : n → R :=
@@ -261,10 +292,11 @@ section FiniteConvergence
 equation `x = M x + c` on `Fin D → ℝ`:
 - `x^1 = M x^0 + c` is the initial waveform/Picard iterate,
 - for each `k \ge 1`, with step matrix `U_k = [x^1 - x^0, \dots, x^k - x^{k-1}]`, residual
-  difference matrix `V_k = (I - M) U_k`, and output difference matrix `W_k = M U_k`, either
-  `r(x^k) = 0` and `x^{k+1} = M x^k + c = x^k`, or `x^{k+1} = (M x^k + c) + W_k \alpha_k` where
-  `\alpha_k \in \mathbb{R}^k` solves the least-squares normal equations
-  `V_k^T V_k \alpha_k = V_k^T r(x^k)`. -/
+  difference matrix `V_k = (I - M) U_k` (corresponding to `[-r(x^1) + r(x^0), ..., -r(x^k) +
+  r(x^{k-1})]` in `QuasiNewton.tex`, line 43, rather than the missing minus sign in line 76),
+  and output difference matrix `W_k = M U_k`, either `r(x^k) = 0` and `x^{k+1} = M x^k + c = x^k`,
+  or `x^{k+1} = (M x^k + c) + W_k \alpha_k` where `\alpha_k \in \mathbb{R}^k` solves the
+  least-squares normal equations `V_k^T V_k \alpha_k = V_k^T r(x^k)`. -/
 structure AffineQNSequence {D : ℕ} (M : Matrix (Fin D) (Fin D) ℝ) (c : Fin D → ℝ)
     (x : ℕ → (Fin D → ℝ)) : Prop where
   /-- Initial fixed-point evaluation `x^1 = M x^0 + c`. -/
@@ -449,9 +481,10 @@ theorem theorem_finiteConvQN {D : ℕ}
     rw [hupd, hnext, hxTilde, hxSol_fp]
 
 /-- **Theorem 1 (time-adaptive QNWR specialization)**: For the time-adaptive linear coupled
-system `x_{QN} = \Theta A \Phi x_{QN} + \Theta b` on `\mathbb{R}^{N_{QN} d}` with
-`\Theta A \Phi - I` invertible, Quasi-Newton acceleration converges to `x^*_{QN}` in at most
-`N_{QN} d + 1` iterations. -/
+system `x_{QN} = \Theta A \Phi x_{QN} - \Theta b` on `\mathbb{R}^{N_{QN} d}` with
+`\Theta A \Phi - I` invertible, any full-history Quasi-Newton sequence satisfying the
+full-column-rank / non-stagnation hypothesis `hfull` on `V_k` converges to `x^*_{QN}` in at
+most `N_{QN} d + 1` iterations. -/
 theorem theorem_finiteConvQN_timeAdaptive {N₂ N_QN d : ℕ}
     (A : Matrix (Fin N₂ × Fin d) (Fin N₂ × Fin d) ℝ) (b : Fin N₂ × Fin d → ℝ)
     (Φ : Matrix (Fin N₂ × Fin d) (Fin N_QN × Fin d) ℝ)
@@ -491,6 +524,124 @@ theorem theorem_finiteConvQN_timeAdaptive {N₂ N_QN d : ℕ}
   rw [hnegc]
   simp only [Matrix.mulVec, dotProduct, Function.comp_apply, hre]
   exact e.sum_comp (fun q ↦ invMat (e i) q * (Θ *ᵥ b) q)
+
+/-- Counterexample showing that the full-column-rank / non-stagnation hypothesis `hfull` in
+`theorem_finiteConvQN` is mathematically necessary (when `hfull` is omitted from the literal
+statement of Theorem 1 in `QuasiNewton.tex`, lines 164–166): for `D = 2`,
+`M = [[1, -1], [1, 1]]`, `c = 0`, and `x^0 = (1, 0)`, both `M` (`\det M = 2`) and `M - I`
+(`\det(M - I) = 1`) are invertible—satisfying all standing invertibility assumptions of
+Sections 3.1 and 3.3 even on matching fixed grids `\Phi = \Theta = I`—and `x^k = (1, 1)` for all
+`k \ge 1` forms a valid `AffineQNSequence` (with `V_1` full-column-rank at `k = 1`, followed by
+stagnation `x^2 = x^1`), yet `x^m \ne x^* = 0` for every `m`. -/
+theorem theorem_finiteConvQN_counterexample_without_fullRank :
+    ∃ (M : Matrix (Fin 2) (Fin 2) ℝ) (c : Fin 2 → ℝ) (x : ℕ → (Fin 2 → ℝ)),
+      IsUnit M ∧ IsUnit (M - 1) ∧ AffineQNSequence M c x ∧
+      ∀ m : ℕ, x m ≠ (M - 1)⁻¹ *ᵥ (-c) := by
+  let M : Matrix (Fin 2) (Fin 2) ℝ := !![1, -1; 1, 1]
+  let Minv : Matrix (Fin 2) (Fin 2) ℝ := !![(1 / 2 : ℝ), (1 / 2 : ℝ); (-1 / 2 : ℝ), (1 / 2 : ℝ)]
+  let MsubInv : Matrix (Fin 2) (Fin 2) ℝ := !![(0 : ℝ), 1; -1, 0]
+  let c : Fin 2 → ℝ := 0
+  let x : ℕ → (Fin 2 → ℝ) := fun k ↦ if k = 0 then ![1, 0] else ![1, 1]
+  have hM_mul : M * Minv = 1 := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [M, Minv, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
+  have hMinv_mul : Minv * M = 1 := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [M, Minv, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
+  have hM : IsUnit M :=
+    (⟨M, Minv, hM_mul, hMinv_mul⟩ : Units (Matrix (Fin 2) (Fin 2) ℝ)).isUnit
+  have hMI_mul : (M - 1) * MsubInv = 1 := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [M, MsubInv, Matrix.mul_apply, Fin.sum_univ_two]
+  have hMsubInv_mul : MsubInv * (M - 1) = 1 := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [M, MsubInv, Matrix.mul_apply, Fin.sum_univ_two]
+  have hMI : IsUnit (M - 1) :=
+    (⟨M - 1, MsubInv, hMI_mul, hMsubInv_mul⟩ : Units (Matrix (Fin 2) (Fin 2) ℝ)).isUnit
+  have hqn : AffineQNSequence M c x := by
+    refine ⟨?_, ?_⟩
+    · ext i
+      fin_cases i <;> simp [x, M, c]
+    · intro k hk
+      right
+      let U : Matrix (Fin 2) (Fin k) ℝ := Matrix.of fun i j ↦ x j.succ i - x j.castSucc i
+      let V : Matrix (Fin 2) (Fin k) ℝ := (1 - M) * U
+      let W : Matrix (Fin 2) (Fin k) ℝ := M * U
+      let α : Fin k → ℝ := fun j ↦ if j.1 = 0 then -1 else 0
+      have hU : ∀ (i : Fin 2) (j : Fin k),
+          U i j = if j.1 = 0 then (if i = 1 then 1 else 0) else 0 := by
+        intro i j
+        dsimp only [U]
+        rw [Matrix.of_apply]
+        simp only [x, Fin.val_succ, Fin.val_castSucc, Nat.add_eq_zero_iff, one_ne_zero,
+          and_false, ↓reduceIte]
+        by_cases hj : j.1 = 0 <;> fin_cases i <;> simp [hj]
+      have hV : ∀ (i : Fin 2) (j : Fin k),
+          V i j = if j.1 = 0 then (if i = 0 then 1 else 0) else 0 := by
+        intro i j
+        dsimp only [V]
+        rw [Matrix.mul_apply, Fin.sum_univ_two, hU 0 j, hU 1 j]
+        fin_cases i <;> by_cases hj : j.1 = 0 <;> simp [M, hj]
+      have hW : ∀ (i : Fin 2) (j : Fin k),
+          W i j = if j.1 = 0 then (if i = 0 then -1 else 1) else 0 := by
+        intro i j
+        dsimp only [W]
+        rw [Matrix.mul_apply, Fin.sum_univ_two, hU 0 j, hU 1 j]
+        fin_cases i <;> by_cases hj : j.1 = 0 <;> simp [M, hj]
+      have hres : affineResidual M c (x k) = ![-1, 1] := by
+        have hk0 : k ≠ 0 := by omega
+        ext i
+        fin_cases i <;>
+          simp [affineResidual, x, M, c, hk0, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+      refine ⟨α, ?_, ?_⟩
+      · change (Vᵀ * V) *ᵥ α = Vᵀ *ᵥ affineResidual M c (x k)
+        ext p
+        rw [Matrix.mulVec, dotProduct]
+        have hVtV : ∀ q : Fin k, (Vᵀ * V) p q = if p.1 = 0 ∧ q.1 = 0 then 1 else 0 := by
+          intro q
+          rw [Matrix.mul_apply, Fin.sum_univ_two]
+          simp only [Matrix.transpose_apply, Fin.isValue, hV 0 p, hV 0 q, hV 1 p, hV 1 q]
+          by_cases hp : p.1 = 0 <;> by_cases hq : q.1 = 0 <;> simp [hp, hq]
+        have hsumL : ∑ q : Fin k, (Vᵀ * V) p q * α q = if p.1 = 0 then -1 else 0 := by
+          let j0 : Fin k := ⟨0, hk⟩
+          rw [Finset.sum_eq_single j0]
+          · simp only [hVtV, α, j0, ↓reduceIte, mul_neg, mul_one]
+            by_cases hp : p.1 = 0 <;> simp [hp]
+          · intro q _ hq
+            have hq0 : q.1 ≠ 0 := fun h ↦ hq (Fin.ext h)
+            simp [α, hq0]
+          · intro hm
+            exact False.elim (hm (Finset.mem_univ _))
+        have hsumR : (Vᵀ *ᵥ affineResidual M c (x k)) p = if p.1 = 0 then -1 else 0 := by
+          rw [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+          simp only [Matrix.transpose_apply, Fin.isValue, hV 0 p, hV 1 p, hres]
+          by_cases hp : p.1 = 0 <;> simp [hp]
+        rw [hsumL, hsumR]
+      · change x (k + 1) = (M *ᵥ x k + c) + W *ᵥ α
+        ext i
+        have hk0 : k ≠ 0 := by omega
+        have hWα : (W *ᵥ α) i = if i = 0 then 1 else -1 := by
+          rw [Matrix.mulVec, dotProduct]
+          let j0 : Fin k := ⟨0, hk⟩
+          rw [Finset.sum_eq_single j0]
+          · fin_cases i <;> simp [hW, α, j0]
+          · intro q _ hq
+            have hq0 : q.1 ≠ 0 := fun h ↦ hq (Fin.ext h)
+            simp [α, hq0]
+          · intro hm
+            exact False.elim (hm (Finset.mem_univ _))
+        rw [Pi.add_apply, hWα]
+        fin_cases i <;> simp [x, M, c, hk0]
+  refine ⟨M, c, x, hM, hMI, hqn, ?_⟩
+  intro m hm
+  have hzero : (M - 1)⁻¹ *ᵥ (-c) = 0 := by simp [c]
+  rw [hzero] at hm
+  have h0 := congrFun hm 0
+  by_cases hm0 : m = 0 <;> simp [x, hm0] at h0
 
 end FiniteConvergence
 
@@ -684,6 +835,149 @@ theorem exists_joint_nonvacuous_qnwr_witness :
   have hterm : finalTimeStepResidual (lastStepExtract 3 1 𝒯₂.pos_N) A b Φ (xStarQN A b Φ Θ) = 0 :=
     theorem_QNWRTATerm 𝒯₂ 𝒯_QN A b hΘAΦI
   exact ⟨𝒯₂, 𝒯_QN, A, b, hA, hAI, hΘAΦI, hInvSub, herr_ne, hterm⟩
+
+/-- Constructive non-vacuity witness for `theorem_finiteConvQN` (`D = 2`,
+`M = \mathrm{diag}(1/2, 1/3)`, `c = 0`, `x^0 = (1, 1)`): `x^0, x^1, x^2` are all distinct from
+`x^* = 0`, both `V_1` and `V_2` have linearly independent columns (inhabiting `hfull`
+non-trivially at `k = 1` and `k = 2`), and the sequence reaches `x^3 = x^*`. -/
+theorem exists_nonvacuous_finiteConvQN_witness :
+    ∃ (M : Matrix (Fin 2) (Fin 2) ℝ) (c : Fin 2 → ℝ) (x : ℕ → (Fin 2 → ℝ)),
+      IsUnit (M - 1) ∧ AffineQNSequence M c x ∧
+      (∀ k : ℕ, 1 ≤ k → k ≤ 2 → x k ≠ (M - 1)⁻¹ *ᵥ (-c) →
+        let U : Matrix (Fin 2) (Fin k) ℝ := Matrix.of fun i j ↦ x j.succ i - x j.castSucc i
+        LinearIndependent ℝ (fun j : Fin k ↦ ((1 - M) * U).col j)) ∧
+      x 1 ≠ (M - 1)⁻¹ *ᵥ (-c) ∧ x 2 ≠ (M - 1)⁻¹ *ᵥ (-c) ∧ x 3 = (M - 1)⁻¹ *ᵥ (-c) := by
+  let M : Matrix (Fin 2) (Fin 2) ℝ := !![(1 / 2 : ℝ), 0; 0, (1 / 3 : ℝ)]
+  let Minv : Matrix (Fin 2) (Fin 2) ℝ := !![(-2 : ℝ), 0; 0, (-3 / 2 : ℝ)]
+  let c : Fin 2 → ℝ := 0
+  let x : ℕ → (Fin 2 → ℝ) := fun k ↦
+    if k = 0 then ![1, 1]
+    else if k = 1 then ![1 / 2, 1 / 3]
+    else if k = 2 then ![32 / 337, -9 / 337]
+    else ![0, 0]
+  have hx1_val : x 1 = ![1 / 2, 1 / 3] := by simp [x]
+  have hx2_val : x 2 = ![32 / 337, -9 / 337] := by simp [x]
+  have hx_ge3 : ∀ k : ℕ, 3 ≤ k → x k = ![0, 0] := by
+    intro k hk
+    have hk0 : k ≠ 0 := by omega
+    have hk1 : k ≠ 1 := by omega
+    have hk2 : k ≠ 2 := by omega
+    simp [x, hk0, hk1, hk2]
+  have hMI_mul : (M - 1) * Minv = 1 := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [M, Minv, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
+  have hMinv_mul : Minv * (M - 1) = 1 := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [M, Minv, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
+  have hMI : IsUnit (M - 1) :=
+    (⟨M - 1, Minv, hMI_mul, hMinv_mul⟩ : Units (Matrix (Fin 2) (Fin 2) ℝ)).isUnit
+  have hxSol : (M - 1)⁻¹ *ᵥ (-c) = 0 := by simp [c]
+  have hqn : AffineQNSequence M c x := by
+    refine ⟨?_, ?_⟩
+    · ext i
+      fin_cases i <;> simp [x, M, c]
+    · intro k hk
+      rcases (by omega : k = 1 ∨ k = 2 ∨ 3 ≤ k) with rfl | rfl | hk3
+      · right
+        refine ⟨![209 / 337], ?_, ?_⟩
+        · ext p
+          fin_cases p
+          simp only [x, M, c, affineResidual, Matrix.mulVec, dotProduct, Matrix.mul_apply,
+            Matrix.transpose_apply, Matrix.of_apply, Matrix.sub_apply, Matrix.one_apply,
+            Fin.sum_univ_two, Fin.sum_univ_one, Fin.isValue, Fin.val_zero, Fin.val_succ,
+            Fin.val_castSucc, Matrix.cons_val_zero, Matrix.cons_val_one, Pi.add_apply,
+            Pi.zero_apply]
+          norm_num
+        · ext i
+          fin_cases i <;>
+            simp only [x, M, c, Matrix.mulVec, dotProduct, Matrix.mul_apply, Matrix.of_apply,
+              Fin.sum_univ_two, Fin.sum_univ_one, Fin.isValue, Fin.val_zero, Fin.val_succ,
+              Fin.val_castSucc, Matrix.cons_val_zero, Pi.add_apply,
+              Pi.zero_apply] <;>
+            norm_num
+      · right
+        refine ⟨![-1 / 2, 155 / 182], ?_, ?_⟩
+        · ext p
+          fin_cases p <;>
+            simp only [x, M, c, affineResidual, Matrix.mulVec, dotProduct, Matrix.mul_apply,
+              Matrix.transpose_apply, Matrix.of_apply, Matrix.sub_apply, Matrix.one_apply,
+              Fin.sum_univ_two, Fin.isValue, Fin.val_zero, Fin.val_one, Fin.val_succ,
+              Fin.val_castSucc, Matrix.cons_val_zero, Matrix.cons_val_one, Pi.add_apply,
+              Pi.zero_apply] <;>
+            norm_num
+        · ext i
+          fin_cases i <;>
+            simp only [x, M, c, Matrix.mulVec, dotProduct, Matrix.mul_apply, Matrix.of_apply,
+              Fin.sum_univ_two, Fin.isValue, Fin.val_zero, Fin.val_one, Fin.val_succ,
+              Fin.val_castSucc, Matrix.cons_val_zero, Matrix.cons_val_one, Pi.add_apply,
+              Pi.zero_apply] <;>
+            norm_num
+      · left
+        have hxk : x k = ![0, 0] := hx_ge3 k hk3
+        have hxks : x (k + 1) = ![0, 0] := hx_ge3 (k + 1) (by omega)
+        constructor
+        · ext i
+          rw [affineResidual, hxk]
+          fin_cases i <;>
+            simp only [M, c, Matrix.mulVec, dotProduct, Matrix.sub_apply, Matrix.one_apply,
+              Fin.sum_univ_two, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+              Pi.add_apply, Pi.zero_apply] <;>
+            norm_num
+        · ext i
+          rw [hxk, hxks]
+          fin_cases i <;>
+            simp only [M, c, Matrix.mulVec, dotProduct, Fin.sum_univ_two, Fin.isValue,
+              Matrix.cons_val_zero, Matrix.cons_val_one, Pi.add_apply, Pi.zero_apply] <;>
+            norm_num
+  have hfull : ∀ k : ℕ, 1 ≤ k → k ≤ 2 → x k ≠ (M - 1)⁻¹ *ᵥ (-c) →
+      let U : Matrix (Fin 2) (Fin k) ℝ := Matrix.of fun i j ↦ x j.succ i - x j.castSucc i
+      LinearIndependent ℝ (fun j : Fin k ↦ ((1 - M) * U).col j) := by
+    intro k hk1 hk2 _
+    dsimp only
+    rcases (by omega : k = 1 ∨ k = 2) with rfl | rfl
+    · rw [linearIndependent_unique_iff]
+      intro h0
+      have h00 := congrFun h0 0
+      simp only [Matrix.col_apply, Matrix.mul_apply, Matrix.sub_apply, Matrix.one_apply,
+        Matrix.of_apply, Fin.sum_univ_two, Fin.isValue, Fin.val_succ, Fin.val_castSucc,
+        M, x, Matrix.cons_val_zero, Matrix.cons_val_one, Pi.zero_apply] at h00
+      norm_num at h00
+    · let U : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun i j ↦ x j.succ i - x j.castSucc i
+      let V : Matrix (Fin 2) (Fin 2) ℝ := (1 - M) * U
+      have hV_det : V.det ≠ 0 := by
+        rw [Matrix.det_fin_two]
+        simp only [V, U, x, M, Matrix.mul_apply, Matrix.sub_apply, Matrix.one_apply,
+          Matrix.of_apply, Fin.sum_univ_two, Fin.isValue, Fin.val_zero, Fin.val_one,
+          Fin.val_succ, Fin.val_castSucc, Matrix.cons_val_zero, Matrix.cons_val_one]
+        norm_num
+      rw [Fintype.linearIndependent_iff]
+      intro g hg j
+      have hVg : V *ᵥ g = 0 := by
+        funext i
+        dsimp only [V, U]
+        simpa [Matrix.mulVec, dotProduct, mul_comm] using congrFun hg i
+      have hunit : IsUnit V := (Matrix.isUnit_iff_isUnit_det V).mpr (Ne.isUnit hV_det)
+      have hmul := congrArg (V⁻¹ *ᵥ ·) hVg
+      rw [Matrix.mulVec_mulVec, nonsing_inv_mul_of_isUnit hunit, Matrix.one_mulVec,
+        Matrix.mulVec_zero] at hmul
+      exact congrFun hmul j
+  have hx1 : x 1 ≠ (M - 1)⁻¹ *ᵥ (-c) := by
+    rw [hxSol, hx1_val]
+    intro h
+    have h0 := congrFun h 0
+    simp at h0
+  have hx2 : x 2 ≠ (M - 1)⁻¹ *ᵥ (-c) := by
+    rw [hxSol, hx2_val]
+    intro h
+    have h0 := congrFun h 0
+    simp at h0
+  have hx3 : x 3 = (M - 1)⁻¹ *ᵥ (-c) := by
+    rw [hxSol, hx_ge3 3 le_rfl]
+    ext i
+    fin_cases i <;> rfl
+  exact ⟨M, c, x, hMI, hqn, hfull, hx1, hx2, hx3⟩
 
 end NonVacuity
 

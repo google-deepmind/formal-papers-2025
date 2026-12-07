@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yujun Huang, Marius Furter, Gioele Zardini,
-   "On Composable and Parametric Uncertainty in Systems Co-Design", arXiv:2504.02766 (v1),
+   "On Composable and Parametric Uncertainty in Systems Co-Design", arXiv:2504.02766 (v2),
    https://arxiv.org/abs/2504.02766. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,10 +15,10 @@ public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Papers.arxiv_2504_02766.Parameterized
 
 /-!
-# Uncertain Task-Driven UAV Co-Design Case Study (`arXiv:2504.02766v1`, Section 4)
+# Uncertain Task-Driven UAV Co-Design Case Study (`arXiv:2504.02766v2`, Section 4)
 
 This module formalizes Section 4 (`chapters/example.tex`) of
-*On Composable and Parametric Uncertainty in Systems Co-Design* (`arXiv:2504.02766v1`), including
+*On Composable and Parametric Uncertainty in Systems Co-Design* (`arXiv:2504.02766v2`), including
 the co-design decomposition diagrams (`pics/uav-dp-composition-combined.pdf` and
 `pics/parameterized-uncertainty-uav-composition.pdf`), Table 1,
 and Table 2:
@@ -70,7 +70,7 @@ and Table 2:
 
 ## Source correspondence
 
-Compiled source `chapters/example.tex` (`arXiv:2504.02766v1`):
+Compiled source `chapters/example.tex` (`arXiv:2504.02766v2`):
 - Section 4.1: `TaskProfile`, `taskManagementDP`, `perceptionDP`,
   `Actuator`, `actuatorDP`, `actuatorChoiceDP`, `BatteryTech`, `batteryDP`, `dpAdd`, `dpMul`,
   `dpGravity`, `uavOpenLoopDP`, `uavClosedLoopDP`, `uav_actuator_pareto_tradeoff`,

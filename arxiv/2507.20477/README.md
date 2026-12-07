@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2507.20477v1` in Lean 4
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record minor mathematical discrepancies identified while formalizing Maojun Zhang, Guangxu Zhu, Xiaoming Chen, Kaibin Huang, and Zhaoyang Zhang, *"Rethinking Multi-User Communication in Semantic Domain: Enhanced OMDMA by Shuffle-Based Orthogonalization and Diffusion Denoising"* (`arXiv:2507.20477v1`, `SGDJSCC_arxiv.tex`).

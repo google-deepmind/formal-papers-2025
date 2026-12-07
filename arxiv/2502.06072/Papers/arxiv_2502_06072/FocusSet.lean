@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiangcheng Zhang, Yige Hong, Weina Wang,
    "Projection-based Lyapunov method for fully heterogeneous weakly-coupled MDPs",
-   arXiv:2502.06072 (v1), https://arxiv.org/abs/2502.06072v1. Original paper copyright (c) 2026
+   arXiv:2502.06072 (v6), https://arxiv.org/abs/2502.06072v6. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Papers.arxiv_2502_06072.ExecutionLaw
 
 This module defines the focus set $[N m(\bm{x})]$ (`focusCount` and `focusFrac`), the universal
 focus-set constants $K_{\mathrm{conf}}$, $K_{\mathrm{mono}}$, and $K_{\mathrm{cov}}$, and formalizes
-the four focus-set lemmas from Appendix G of `arXiv:2502.06072v1`:
+the four focus-set lemmas from Appendix G of `arXiv:2502.06072v6`:
 
 * Lemma `lem:majority_conformal`: $\frac{1}{N} \mathbb{E}[(Nm(\bm{X}_t) - N_t^*)^+ \mid \bm{X}_t]
   \le K_{\mathrm{conf}} / \sqrt{N}$.
@@ -44,7 +44,7 @@ the four focus-set lemmas from Appendix G of `arXiv:2502.06072v1`:
 ## Source correspondence
 
 Corresponds to Appendix E and Appendix G of
-`arXiv:2502.06072v1`.
+`arXiv:2502.06072v6`.
 
 ## Formalization Notes
 

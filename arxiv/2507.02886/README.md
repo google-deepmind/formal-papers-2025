@@ -1,10 +1,12 @@
-# Fuzzy Fault Trees: the Fast and the Formal (`arXiv:2507.02886v1`)
+# Fuzzy Fault Trees: the Fast and the Formal (`arXiv:2507.02886v2`)
 
-Lean 4 formalization of **Thi Kim Nhung Dang, Benedikt Peterseim, Milan Lopuhaä-Zwakenberg, and Mariëlle Stoelinga**, *Fuzzy Fault Trees: the Fast and the Formal*, `arXiv:2507.02886v1` (DOI: `https://doi.org/10.1007/978-3-032-05792-1_14`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Thi Kim Nhung Dang, Benedikt Peterseim, Milan Lopuhaä-Zwakenberg, and Mariëlle Stoelinga**, *Fuzzy Fault Trees: the Fast and the Formal*, `arXiv:2507.02886v2` (DOI: `https://doi.org/10.1007/978-3-032-05792-1_14`).
 
 ## Scope
 
-All mathematical definitions, intermediate lemmas, main theorems, worked examples, and formalization notes repairs in `arXiv:2507.02886v1` are formalized inside `namespace Papers.arxiv_2507_02886` and verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems or unproved conjecture hypotheses.
+All mathematical definitions, intermediate lemmas, main theorems, worked examples, and formalization notes repairs in `arXiv:2507.02886v2` are formalized inside `namespace Papers.arxiv_2507_02886` and verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems or unproved conjecture hypotheses.
 
 Empirical runtime measurements and benchmark timing plots in Section 7 (`sections/experiment.tex`, Table 1 and Figures 5 and 7) are empirical computational benchmarks rather than mathematical theorems; the mathematical constructions used in Section 7 — horizontal and vertical subtree combinations (`FaultTree.horizontalCombine`, `FaultTree.verticalCombine`), uniform $\alpha$-cut grids (`alphaCutGrid`), and symmetric triangular fuzzifications (`symTriProb`) — are formalized and proved. Two boundary conditions in Lemma 1 are documented with compiling counterexamples and adjusted formulations in `## Formalization Notes` and `AlphaCut.lean`.
 
@@ -24,7 +26,7 @@ Empirical runtime measurements and benchmark timing plots in Section 7 (`section
 
 ## Formalization Notes
 
-The notes below record two boundary-condition discrepancies in Lemma 1 (`\label{lemma:zadeh-extension-via-alpha-cuts}`, `sections/calculation.tex`, lines 159–185) of Thi Kim Nhung Dang, Benedikt Peterseim, Milan Lopuhaä-Zwakenberg, and Mariëlle Stoelinga, *Fuzzy Fault Trees: the Fast and the Formal* (`arXiv:2507.02886v1`), together with their compiling counterexamples and amended statements in `Papers/arxiv_2507_02886/AlphaCut.lean`. Neither discrepancy affects Theorem 1 or Theorem 2, because Theorem 2 restricts to $\alpha \in (0, 1]$ and applies Item 2 exclusively to the monotonically non-decreasing crisp unreliability map $U_T$.
+The notes below record two boundary-condition discrepancies in Lemma 1 (`\label{lemma:zadeh-extension-via-alpha-cuts}`, `sections/calculation.tex`, lines 159–185) of Thi Kim Nhung Dang, Benedikt Peterseim, Milan Lopuhaä-Zwakenberg, and Mariëlle Stoelinga, *Fuzzy Fault Trees: the Fast and the Formal* (`arXiv:2507.02886v2`), together with their compiling counterexamples and amended statements in `Papers/arxiv_2507_02886/AlphaCut.lean`. Neither discrepancy affects Theorem 1 or Theorem 2, because Theorem 2 restricts to $\alpha \in (0, 1]$ and applies Item 2 exclusively to the monotonically non-decreasing crisp unreliability map $U_T$.
 
 ### 1. Lemma 1, Item 1 at $\alpha = 0$ (`sections/calculation.tex`, lines 163–168)
 
@@ -47,7 +49,7 @@ The notes below record two boundary-condition discrepancies in Lemma 1 (`\label{
 - **Title**: *Fuzzy Fault Trees: the Fast and the Formal*
 - **Author(s)**: Thi Kim Nhung Dang, Benedikt Peterseim, Milan Lopuhaä-Zwakenberg, Mariëlle Stoelinga
 - **Copyright**: Copyright © 2026 Thi Kim Nhung Dang, Benedikt Peterseim, Milan Lopuhaä-Zwakenberg, Mariëlle Stoelinga (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.02886 (`arXiv:2507.02886v1`); DOI: https://doi.org/10.1007/978-3-032-05792-1_14; arXiv math.GM (2026)
+- **Source**: https://arxiv.org/abs/2507.02886 (`arXiv:2507.02886v2`); DOI: https://doi.org/10.1007/978-3-032-05792-1_14; arXiv math.GM (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -57,10 +57,9 @@ Esakia spaces* (`arXiv:2512.22042v1`), formalized in Lean under standard Lean ax
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2512.22042v1`), Section 4:
-- Example 4.7 (`\label{example: HA but not H subalgebra}`, lines 689–719, Figure 2):
-  `DiscreteNat`, `AlexandroffTopNat`, `alexandroffTopNatEmb`,
-  `isHeytingOrderCompactification_alexandroffTopNatEmb`, `isHeytingBasis_alexandroffTopNatBasis`,
-  `not_isEsakiaBasis_alexandroffTopNatBasis`,
+- Example 4.7 (lines 689–719, Figure 2): `DiscreteNat`, `AlexandroffTopNat`,
+  `alexandroffTopNatEmb`, `isHeytingOrderCompactification_alexandroffTopNatEmb`,
+  `isHeytingBasis_alexandroffTopNatBasis`, `not_isEsakiaBasis_alexandroffTopNatBasis`,
   `not_isEsakiaOrderCompactification_alexandroffTopNatEmb`, `nonzeroUpset`,
   `nonzeroUpset_mem_alexandroffTopNatBasis`, `nonzeroUpset_himp_bot_eq_zeroSingletonUpset`,
   `zeroSingletonUpset_notMem_alexandroffTopNatBasis`,
@@ -73,15 +72,13 @@ Corresponds to `main.tex` (`arXiv:2512.22042v1`), Section 4:
   `not_esakiaSpace_compactNonEsakiaPriestley`,
   `not_isHOrderZeroDimensional_compactNonEsakiaPriestley`,
   `not_isEOrderZeroDimensional_compactNonEsakiaPriestley`.
-- Example 4.18
-  (`\label{example: Non-continuously ordered space which admits Esakia compactification}`,
-  lines 1017–1067, Figure 3): `CantorSpace`, `CantorDense`, `dense_cantorDense`,
+- Example 4.18 (lines 1017–1067, Figure 3): `CantorSpace`, `CantorDense`, `dense_cantorDense`,
   `not_isOpen_cantorDense`, `CantorSum`, `CantorDouble`, `cantorSumEmb`,
   `isHeytingOrderCompactification_cantorSumEmb`, `CantorSum.instIsHOrderZeroDimensional`,
   `not_isContinuouslyOrdered_cantorSum`, `not_isEOrderZeroDimensional_cantorSum`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_22042
 
@@ -165,9 +162,9 @@ structure AlexandroffTopNat where
 namespace AlexandroffTopNat
 
 /-- The compactification point $\infty$ in `AlexandroffTopNat`. -/
-def infty : AlexandroffTopNat := ⟨OnePoint.infty⟩
+@[expose] def infty : AlexandroffTopNat := ⟨OnePoint.infty⟩
 /-- Embedding of a natural number `n` as an isolated minimal point of `AlexandroffTopNat`. -/
-def some (n : ℕ) : AlexandroffTopNat := ⟨OnePoint.some n⟩
+@[expose] def some (n : ℕ) : AlexandroffTopNat := ⟨OnePoint.some n⟩
 
 @[simp, grind =] theorem some_inj {m n : ℕ} : some m = some n ↔ m = n := by
   simp [some, AlexandroffTopNat.ext_iff]
@@ -259,7 +256,7 @@ instance instEsakiaSpace : EsakiaSpace AlexandroffTopNat where
 end AlexandroffTopNat
 
 /-- Canonical inclusion of `DiscreteNat` into `AlexandroffTopNat`. -/
-def alexandroffTopNatEmb (x : DiscreteNat) : AlexandroffTopNat :=
+@[expose] def alexandroffTopNatEmb (x : DiscreteNat) : AlexandroffTopNat :=
   AlexandroffTopNat.some x.val
 
 @[simp, grind =] theorem alexandroffTopNatEmb_apply (x : DiscreteNat) :
@@ -296,6 +293,7 @@ theorem isHeytingOrderCompactification_alexandroffTopNatEmb :
     denseRange_alexandroffTopNatEmb⟩, inferInstance⟩
 
 /-- Bundled Heyting order-compactification of `DiscreteNat` given by `AlexandroffTopNat`. -/
+@[expose]
 def alexandroffTopNatHeytingCompactification : HeytingOrderCompactification DiscreteNat where
   carrier := AlexandroffTopNat
   emb := alexandroffTopNatEmb
@@ -306,7 +304,7 @@ def alexandroffTopNatHeytingCompactification : HeytingOrderCompactification Disc
     alexandroffTopNatHeytingCompactification.emb = alexandroffTopNatEmb := rfl
 
 /-- The Priestley basis $\mathcal{R}_Y$ on `DiscreteNat` induced by `AlexandroffTopNat`. -/
-def alexandroffTopNatBasis : PriestleyBasis DiscreteNat :=
+@[expose] def alexandroffTopNatBasis : PriestleyBasis DiscreteNat :=
   alexandroffTopNatHeytingCompactification.toPriestleyOrderCompactification.priestleyBasis
 
 /-- The Priestley basis `alexandroffTopNatBasis` is a Heyting basis of `DiscreteNat`. -/
@@ -332,9 +330,10 @@ private lemma finite_compl_of_mem_alexandroffTopNatBasis {Z : Upset DiscreteNat}
   rwa [hZV]
 
 /-- The upset $U_0 = \{x \in \mathbb{N} \mid x \ne 0\}$ of `DiscreteNat`. -/
+@[expose]
 def nonzeroUpset : Upset DiscreteNat := ⟨{x : DiscreteNat | x.val ≠ 0}, DiscreteNat.isUpperSet _⟩
 /-- The singleton upset $\{0\}$ of `DiscreteNat`. -/
-def zeroSingletonUpset : Upset DiscreteNat := ⟨{⟨0⟩}, DiscreteNat.isUpperSet _⟩
+@[expose] def zeroSingletonUpset : Upset DiscreteNat := ⟨{⟨0⟩}, DiscreteNat.isUpperSet _⟩
 
 @[simp, grind =] theorem mem_nonzeroUpset_iff {x : DiscreteNat} :
     x ∈ nonzeroUpset ↔ x.val ≠ 0 := Iff.rfl
@@ -451,9 +450,9 @@ structure CompactNonEsakiaPriestley where
 namespace CompactNonEsakiaPriestley
 
 /-- The limit point $\infty$ in `CompactNonEsakiaPriestley`. -/
-def infty : CompactNonEsakiaPriestley := ⟨OnePoint.infty⟩
+@[expose] def infty : CompactNonEsakiaPriestley := ⟨OnePoint.infty⟩
 /-- Embedding of a natural number `n` into `CompactNonEsakiaPriestley`. -/
-def some (n : ℕ) : CompactNonEsakiaPriestley := ⟨OnePoint.some n⟩
+@[expose] def some (n : ℕ) : CompactNonEsakiaPriestley := ⟨OnePoint.some n⟩
 
 @[simp, grind =] theorem some_inj {m n : ℕ} : some m = some n ↔ m = n := by
   simp [some, CompactNonEsakiaPriestley.ext_iff]
@@ -638,9 +637,9 @@ structure CantorSum where
 namespace CantorSum
 
 /-- Left injection of `CantorSpace` into `CantorSum`. -/
-def inl (c : CantorSpace) : CantorSum := ⟨Sum.inl c⟩
+@[expose] def inl (c : CantorSpace) : CantorSum := ⟨Sum.inl c⟩
 /-- Right injection of `CantorDense` into `CantorSum`. -/
-def inr (d : CantorDense) : CantorSum := ⟨Sum.inr d⟩
+@[expose] def inr (d : CantorDense) : CantorSum := ⟨Sum.inr d⟩
 
 @[simp, grind =] theorem inl_inj {c₁ c₂ : CantorSpace} : inl c₁ = inl c₂ ↔ c₁ = c₂ := by
   simp [inl, CantorSum.ext_iff]
@@ -700,11 +699,11 @@ structure CantorDouble where
 namespace CantorDouble
 
 /-- Left injection of `CantorSpace` into `CantorDouble`. -/
-def inl (c : CantorSpace) : CantorDouble := ⟨Sum.inl c⟩
+@[expose] def inl (c : CantorSpace) : CantorDouble := ⟨Sum.inl c⟩
 /-- Right injection of `CantorSpace` into `CantorDouble`. -/
-def inr (c : CantorSpace) : CantorDouble := ⟨Sum.inr c⟩
+@[expose] def inr (c : CantorSpace) : CantorDouble := ⟨Sum.inr c⟩
 /-- Folding projection `CantorDouble → CantorSpace` identifying paired points. -/
-def proj (z : CantorDouble) : CantorSpace := Sum.elim id id z.raw
+@[expose] def proj (z : CantorDouble) : CantorSpace := Sum.elim id id z.raw
 
 @[simp, grind =] theorem inl_inj {c₁ c₂ : CantorSpace} : inl c₁ = inl c₂ ↔ c₁ = c₂ := by
   simp [inl, CantorDouble.ext_iff]
@@ -840,7 +839,7 @@ end CantorDouble
 
 /-- Canonical dense topological order-embedding `CantorSum → CantorDouble` acting as the identity
 on the left copy of `CantorSpace` and subtype inclusion on `CantorDense`. -/
-def cantorSumEmb (x : CantorSum) : CantorDouble :=
+@[expose] def cantorSumEmb (x : CantorSum) : CantorDouble :=
   ⟨Sum.map id Subtype.val x.raw⟩
 
 @[simp, grind =] theorem cantorSumEmb_inl (c : CantorSpace) :
@@ -913,7 +912,7 @@ theorem isHeytingOrderCompactification_cantorSumEmb :
     inferInstance⟩
 
 /-- Bundled Heyting order-compactification of `CantorSum` with carrier `CantorDouble`. -/
-def cantorSumHeytingCompactification : HeytingOrderCompactification CantorSum where
+@[expose] def cantorSumHeytingCompactification : HeytingOrderCompactification CantorSum where
   carrier := CantorDouble
   emb := cantorSumEmb
   isTopOrderEmbedding_emb := isTopOrderEmbedding_cantorSumEmb

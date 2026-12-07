@@ -10,15 +10,16 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.PolyhedralBanach.Polytope
 public import PaperLib.Geometry.Convex.Zonotope
 public import PaperLib.Optimization.Control.InvariantSet
 public import PaperLib.Optimization.Control.PontryaginDifference
 public import PaperLib.Optimization.LinearProgramming.RobustDuality
-public import PaperLib.Optimization.Control.TubeMpc.Pontryagin
 public import Mathlib.Topology.Compactness.Compact
 public import Mathlib.Topology.MetricSpace.Bounded
 public import TauCeti.Analysis.Convex.Polyhedron.Basic
+
+import PaperLib.Analysis.PolyhedralBanach.Polytope
+import PaperLib.Optimization.Control.TubeMpc.Pontryagin
 
 /-!
 # Minkowski Sum, Pontryagin Difference, Polyhedra, and Positive Invariant Sets
@@ -27,7 +28,7 @@ Formalization of Section 2 (set operations, polyhedra, polytopes, H- and V-repre
 Section 3.1–3.2 (standing system/constraint/tractability assumptions 1–5 and 8, H-representation
 Pontryagin difference tightening Proposition 6, and positively / robust positively invariant sets
 Definition 7) of Georg Schildbach, *Robust MPC for Large-scale Linear Systems*
-(`arXiv:2510.01794v1`).
+(`arXiv:2510.01794v2`).
 
 ## Main declarations
 
@@ -52,7 +53,7 @@ Definition 7) of Georg Schildbach, *Robust MPC for Large-scale Linear Systems*
 
 ## Source correspondence
 
-Compiled source `RMPCforLSLinear_vs.tex` (`arXiv:2510.01794v1`):
+Compiled source `RMPCforLSLinear_vs.tex` (`arXiv:2510.01794v2`):
 
 - Section 2 (Minkowski sum $S \oplus T$ and Pontryagin difference $S \ominus T$):
   Pointwise set addition `S + T` (`open scoped Pointwise`) and canonical `Set.pontryaginDiff`
@@ -75,7 +76,7 @@ Compiled source `RMPCforLSLinear_vs.tex` (`arXiv:2510.01794v1`):
   `isFeedbackRPISet_iff_isRobustPositiveInvariantSet`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_01794
 
@@ -86,8 +87,8 @@ open scoped Pointwise Matrix
 section PolyhedraAndPolytopes
 
 /-- Equivalence between canonical convex polyhedra (`TauCeti.IsConvexPolyhedron P`) on `n → ℝ` and
-finite-intersection H-representations `Matrix.matrixPolyhedron G h` (Assumption 2
-`\label{The:Constraints}` and Assumption 3 `\label{The:NominalMPC}`). -/
+finite-intersection H-representations `Matrix.matrixPolyhedron G h` (Assumptions 2 and 3,
+`RMPCforLSLinear_vs.tex:268, 276`). -/
 theorem isConvexPolyhedron_iff_exists_matrixPolyhedron {n : Type*} [Fintype n]
     (P : Set (n → ℝ)) :
     TauCeti.IsConvexPolyhedron P ↔
@@ -183,8 +184,8 @@ theorem isPolytope_image_mulVec {m n : Type*} [Fintype n]
     Convex.IsPolytope (K.mulVec '' 𝔻) := by
   simpa [Matrix.coe_mulVecLin] using h𝔻.image_linearMap K.mulVecLin
 
-/-- Linear image polyhedrality (`RMPCforLSLinear_vs.tex:290`, illustrating Assumption 5
-`\label{The:PontryaginDiffAss}`): for any polytope disturbance set `𝔻 ⊆ ℝⁿ` and matrix
+/-- Linear image polyhedrality (`RMPCforLSLinear_vs.tex:290`, illustrating Assumption 5 at
+`RMPCforLSLinear_vs.tex:286`): for any polytope disturbance set `𝔻 ⊆ ℝⁿ` and matrix
 `K ∈ ℝ^{m × n}`, the linear image `K.mulVec '' 𝔻` is a convex polyhedron in `ℝᵐ`. -/
 theorem isConvexPolyhedron_image_mulVec_of_isPolytope {m n : Type*} [Finite m] [Fintype n]
     (K : Matrix m n ℝ) {𝔻 : Set (n → ℝ)} (h𝔻 : Convex.IsPolytope 𝔻) :
@@ -199,6 +200,7 @@ section PontryaginTightening
 
 /-- The row-wise support function $s_i = \sup_{d \in D} (G (K d))_i$ used to tighten the $i$-th
 half-space inequality of `Matrix.matrixPolyhedron G h` under the linear image `K.mulVec '' D`. -/
+@[expose]
 noncomputable def supportFuncRow {p m n : Type*} [Fintype m] [Fintype n]
     (G : Matrix p m ℝ) (K : Matrix m n ℝ) (D : Set (n → ℝ)) (i : p) : ℝ :=
   sSup ((fun d : n → ℝ ↦ (G *ᵥ (K *ᵥ d)) i) '' D)
@@ -248,8 +250,8 @@ theorem exists_mem_supportFuncRow_eq {p m n : Type*} [Fintype m] [Fintype n]
   rcases hmem with ⟨d, hd, hdeq⟩
   exact ⟨d, hd, hdeq⟩
 
-/-- **H-representation Pontryagin tightening (membership form, Proposition 6
-`\label{The:PontryaginDiff}`)**: for nonempty compact `D`,
+/-- **H-representation Pontryagin tightening (membership form, Proposition 6 at
+`RMPCforLSLinear_vs.tex:295`)**: for nonempty compact `D`,
 `u ∈ Set.pontryaginDiff (Matrix.matrixPolyhedron G h) (K.mulVec '' D)` if and only if
 `G *ᵥ u ≤ h - supportFuncRow G K D`. -/
 theorem mem_pontryaginDiff_matrixPolyhedron_image_iff {p m n : Type*} [Fintype m] [Fintype n]
@@ -271,8 +273,8 @@ theorem mem_pontryaginDiff_matrixPolyhedron_image_iff {p m n : Type*} [Fintype m
     have hdi := le_supportFuncRow G K hD_cpt hd i
     linarith
 
-/-- **H-representation Pontryagin tightening (set equality, Proposition 6
-`\label{The:PontryaginDiff}`)**: for nonempty compact `D`,
+/-- **H-representation Pontryagin tightening (set equality, Proposition 6 at
+`RMPCforLSLinear_vs.tex:295`)**: for nonempty compact `D`,
 `Set.pontryaginDiff (Matrix.matrixPolyhedron G h) (K.mulVec '' D)` is the H-representation
 polyhedron with the exact same facet matrix `G` and tightened right-hand side
 `h - supportFuncRow G K D`. -/
@@ -300,8 +302,8 @@ theorem pontryaginDiff_matrixPolyhedron_eq {p n : Type*} [Fintype n] [DecidableE
   exact pontryaginDiff_matrixPolyhedron_image_eq G h 1 hD_ne hD_cpt
 
 /-- Tightening an H-representation polyhedron by a nonempty polytope `D` (`Convex.IsPolytope D`)
-yields an H-representation polyhedron with the same facet matrix `G` (Proposition 6
-`\label{The:PontryaginDiff}` combined with Assumption 2(b) `\label{The:Constraints}`). -/
+yields an H-representation polyhedron with the same facet matrix `G` (Proposition 6 combined with
+Assumption 2(b), `RMPCforLSLinear_vs.tex:268, 295`). -/
 theorem pontryaginDiff_matrixPolyhedron_image_of_isPolytope {p m n : Type*} [Fintype m] [Fintype n]
     (G : Matrix p m ℝ) (h : p → ℝ) (K : Matrix m n ℝ) {D : Set (n → ℝ)}
     (hD_ne : D.Nonempty) (hD_poly : Convex.IsPolytope D) :
@@ -315,9 +317,11 @@ end PontryaginTightening
 
 section InvariantSets
 
-/-- A set `𝒞𝒳 ⊆ 𝕏` is a *positively invariant (PI) set* (Definition 7(a) `\label{Def:PosInvSet}`)
-of the linear system $x_{k+1} = A x_k + B u_k$ under linear state feedback $u_k = K x_k$ and
-constraints `(𝕏, 𝕌)` if `K *ᵥ x ∈ 𝕌` and `(A + B * K) *ᵥ x ∈ 𝒞𝒳` for every `x ∈ 𝒞𝒳`. -/
+/-- A set `𝒞𝒳 ⊆ 𝕏` is a *positively invariant (PI) set* (Definition 7(a),
+`RMPCforLSLinear_vs.tex:325`) of the linear system $x_{k+1} = A x_k + B u_k$ under linear state
+feedback $u_k = K x_k$ and constraints `(𝕏, 𝕌)` if `K *ᵥ x ∈ 𝕌` and `(A + B * K) *ᵥ x ∈ 𝒞𝒳` for
+every `x ∈ 𝒞𝒳`. -/
+@[expose]
 def IsLinearPISet {n m : Type*} [Fintype n] [Fintype m]
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (K : Matrix m n ℝ)
     (𝕏 : Set (n → ℝ)) (𝕌 : Set (m → ℝ)) (𝒞𝒳 : Set (n → ℝ)) : Prop :=
@@ -331,10 +335,11 @@ lemma isLinearPISet_def {n m : Type*} [Fintype n] [Fintype m]
       (𝒞𝒳 ⊆ 𝕏 ∧ ∀ x ∈ 𝒞𝒳, K *ᵥ x ∈ 𝕌 ∧ (A + B * K) *ᵥ x ∈ 𝒞𝒳) :=
   rfl
 
-/-- A set `𝒞𝒳 ⊆ 𝕏` is a *robust positively invariant (RPI) set* (Definition 7(b)
-`\label{Def:PosInvSet}`) of the linear system $x_{k+1} = A x_k + B u_k + d_k$ under linear state
-feedback $u_k = K x_k$, disturbance set `𝔻`, and constraints `(𝕏, 𝕌)` if `K *ᵥ x ∈ 𝕌` and
+/-- A set `𝒞𝒳 ⊆ 𝕏` is a *robust positively invariant (RPI) set* (Definition 7(b),
+`RMPCforLSLinear_vs.tex:325`) of the linear system $x_{k+1} = A x_k + B u_k + d_k$ under linear
+state feedback $u_k = K x_k$, disturbance set `𝔻`, and constraints `(𝕏, 𝕌)` if `K *ᵥ x ∈ 𝕌` and
 `(A + B * K) *ᵥ x + d ∈ 𝒞𝒳` for every `x ∈ 𝒞𝒳` and `d ∈ 𝔻`. -/
+@[expose]
 def IsLinearRPISet {n m : Type*} [Fintype n] [Fintype m]
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (K : Matrix m n ℝ)
     (𝕏 : Set (n → ℝ)) (𝕌 : Set (m → ℝ)) (𝔻 𝒞𝒳 : Set (n → ℝ)) : Prop :=
@@ -349,10 +354,11 @@ lemma isLinearRPISet_def {n m : Type*} [Fintype n] [Fintype m]
   rfl
 
 /-- A set `𝒞𝒳 ⊆ 𝕏` is a *feedback robust positively invariant (RPI) set* (generalizing
-Definition 7(b) `\label{Def:PosInvSet}` to general state feedback, cf. Assumption 8
-`\label{The:InvariantSet}`) of the linear system $x_{k+1} = A x_k + B u_k + d_k$ under a
+Definition 7(b) at `RMPCforLSLinear_vs.tex:325` to general state feedback, cf. Assumption 8 at
+`RMPCforLSLinear_vs.tex:331`) of the linear system $x_{k+1} = A x_k + B u_k + d_k$ under a
 state-feedback law `κ : (n → ℝ) → (m → ℝ)`, disturbance set `𝔻`, and constraints `(𝕏, 𝕌)` if
 `κ x ∈ 𝕌` and `A *ᵥ x + B *ᵥ κ x + d ∈ 𝒞𝒳` for every `x ∈ 𝒞𝒳` and `d ∈ 𝔻`. -/
+@[expose]
 def IsFeedbackRPISet {n m : Type*} [Fintype n] [Fintype m]
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (κ : (n → ℝ) → (m → ℝ))
     (𝕏 : Set (n → ℝ)) (𝕌 : Set (m → ℝ)) (𝔻 𝒞𝒳 : Set (n → ℝ)) : Prop :=

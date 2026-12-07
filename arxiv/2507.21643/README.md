@@ -1,5 +1,7 @@
 # Partial Deranged Bell Numbers and Their Combinatorial Properties (`arXiv:2507.21643v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the combinatorics and generating-function paper *"Partial Deranged Bell
 Numbers and Their Combinatorial Properties"* by Yahia Djemmada, Levent Kargın, and Mümün Can
 (`arXiv:2507.21643v1`).

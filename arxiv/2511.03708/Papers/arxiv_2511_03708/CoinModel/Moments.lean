@@ -24,7 +24,7 @@ Defines the signed and symmetrized per-coin likelihood ratio factors (`coinFacto
 `symCoinFactor`) and mixing growth function (`coinMixFactor`), establishes their first and second
 binomial moments, and derives the exact singleton likelihood ratios
 and Radon–Nikodym derivative of `coinAltLaw` versus `coinNullLaw` (`Section 5.3.1` and
-`Section 8.3` of `arXiv:2511.03708v1`).
+`Section 8.3` of `arXiv:2511.03708v2`).
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ and Radon–Nikodym derivative of `coinAltLaw` versus `coinNullLaw` (`Section 5.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.03708v1`):
+From `main.tex` (`arXiv:2511.03708v2`):
 
 - Section 5.3.3 & Section 8.3: `coinFactor`, `symCoinFactor`,
   `coinMixFactor`, `integral_symCoinFactor_binomial`, `integral_sq_symCoinFactor_binomial`,

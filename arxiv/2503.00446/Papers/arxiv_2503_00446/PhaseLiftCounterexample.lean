@@ -25,12 +25,12 @@ non-simply-connected open `(Fin 2 → Circle)`-invariant neighborhood
 `puncturedTorusDomain = {z : Fin 2 → ℂ | ‖z 0‖ ≠ 2 ∨ ‖z 1‖ ≠ 2}` of `0 ∈ ℂ^2` for which no global
 continuous real-valued phase angle `ψ₀ : nonnegSlice A → ℝ` exists (the winding number around
 `(2, 2)` is `1 ≠ 0`), showing why `Circle`-valued `phaseUnit` (or star-convexity / simple
-connectedness of `nonnegSlice A`) is necessary in Lemma 4.5(1) (`\label{RPl2}`).
+connectedness of `nonnegSlice A`) is necessary in Lemma 4.5(1).
 
 ## Formalization notes
 
 Documents and proves the non-simply-connected phase-lift counterexample for Lemma 4.5(1)
-(`\label{RPl2}`, `main.tex:608–612`); see `README.md#formalization-notes`.
+(`main.tex:608–612`); see `README.md#formalization-notes`.
 -/
 
 public section

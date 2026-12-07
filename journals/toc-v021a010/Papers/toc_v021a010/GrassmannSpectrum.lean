@@ -81,14 +81,29 @@ noncomputable def grassmannAdjOp (F V : Type*) [Field F]
     funext L
     simp [Finset.mul_sum]
 
+/-- Pointwise evaluation of `grassmannAdjOp`: `(grassmannAdjOp F V ℓ f) L = ∑_{L' ∼ L} f L'`. -/
+theorem grassmannAdjOp_apply {F V : Type*} [Field F] [AddCommGroup V] [Module F V] [Fintype V]
+    (ℓ : ℕ) (f : GrassmannVertex F V ℓ → ℝ) (L : GrassmannVertex F V ℓ)
+    [Fintype (GrassmannVertex F V ℓ)]
+    [DecidablePred fun L' : GrassmannVertex F V ℓ => (grassmannGraph F V ℓ).Adj L L'] :
+    grassmannAdjOp F V ℓ f L =
+      ∑ L' : GrassmannVertex F V ℓ,
+        if (grassmannGraph F V ℓ).Adj L L' then f L' else 0 := by
+  classical
+  dsimp only [grassmannAdjOp, LinearMap.coe_mk, AddHom.coe_mk]
+  rw [← Finset.sum_filter]
+  refine Finset.sum_congr ?_ fun _ _ => rfl
+  ext L'
+  simp [SimpleGraph.mem_neighborFinset]
+
 /-- The `j`-th eigenvalue `λ_j = p ^ (j + 1) * [ℓ - j choose 1]_p * [n - ℓ - j choose 1]_p -
 [j choose 1]_p` of the Grassmann graph `G(V, ℓ)_F` (Fact 2.1(3)). -/
-noncomputable def grassmannEigenvalue (p n ℓ j : ℕ) : ℝ :=
+@[expose] noncomputable def grassmannEigenvalue (p n ℓ j : ℕ) : ℝ :=
   (p : ℝ) ^ (j + 1) * qBinom p (ℓ - j) 1 * qBinom p (n - ℓ - j) 1 - qBinom p j 1
 
 /-- The multiplicity `[n choose j]_p - [n choose j - 1]_p` of `λ_j` (Fact 2.1(3), with the
 convention `[n choose -1]_p = 0` for `j = 0`). -/
-noncomputable def grassmannMultiplicity (p n j : ℕ) : ℝ :=
+@[expose] noncomputable def grassmannMultiplicity (p n j : ℕ) : ℝ :=
   qBinom p n j - if j = 0 then 0 else qBinom p n (j - 1)
 
 /-- The upward containment incidence operator `U_k : ℝ^{G(V, k)} → ℝ^{G(V, k + 1)}`:

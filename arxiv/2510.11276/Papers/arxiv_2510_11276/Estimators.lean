@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juan De Gregorio, David Sánchez, Raúl
    Toral, "Information-theoretic analysis of temporal dependence in discrete stochastic
-   processes: Application to precipitation predictability", arXiv:2510.11276 (v1),
+   processes: Application to precipitation predictability", arXiv:2510.11276 (v2),
    https://arxiv.org/abs/2510.11276, DOI: https://doi.org/10.1063/5.0307092. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -32,7 +32,7 @@ import TauCeti.Probability.Distributions.Exponential.Basic
 Formalization of finite-sample statistical estimators, bootstrap hypothesis testing, Fisher's
 combined p-value, AIC/BIC model selection, and precipitation ensemble statistics for Juan De
 Gregorio, David Sánchez, and Raúl Toral, *"Information-theoretic analysis of temporal dependence in
-discrete stochastic processes: Application to precipitation predictability"* (`arXiv:2510.11276v1`),
+discrete stochastic processes: Application to precipitation predictability"* (`arXiv:2510.11276v2`),
 formalized under standard Lean axioms.
 
 ## Main declarations
@@ -63,7 +63,7 @@ formalized under standard Lean axioms.
 
 ## Source correspondence
 
-From `main_v1.tex` (`arXiv:2510.11276v1`): Sections III–IV.B,
+From `main_v1.tex` (`arXiv:2510.11276v2`): Sections III–IV.B,
 Eqs. (17)–(31), and Appendix C (`\label{app:fisher}`), Eqs. (C1)–(C10).
 -/
 

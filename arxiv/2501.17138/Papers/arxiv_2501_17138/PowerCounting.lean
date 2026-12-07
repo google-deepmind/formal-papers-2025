@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giovani Peruzzo, "Useful trick to compute
-   correlation functions of composite operators", arXiv:2501.17138 (v1),
+   correlation functions of composite operators", arXiv:2501.17138 (v3),
    https://arxiv.org/abs/2501.17138. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.NormNum
 
 /-! # Section 5: Feynman Multigraph Power Counting and Renormalizability Threshold
 Section 5 of Giovani Peruzzo's *Useful trick to compute correlation functions of composite
-operators* (`arXiv:2501.17138v1`) on `Graph α β` multigraphs under standard Lean axioms. -/
+operators* (`arXiv:2501.17138v3`) on `Graph α β` multigraphs under standard Lean axioms. -/
 
 public section
 namespace Papers.arxiv_2501_17138

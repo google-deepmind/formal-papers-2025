@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muhittin Evren Aydin, Rafael López,
    "Extension of a problem of Euler in Lorentz-Minkowski plane", arXiv:2508.17314
-   (arXiv:2508.17314v5), https://arxiv.org/abs/2508.17314,
+   (arXiv:2508.17314v1), https://arxiv.org/abs/2508.17314,
    DOI: https://doi.org/10.1016/j.exmath.2026.125811. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import TauCeti.Analysis.SpecialFunctions.Artanh
 
 Radial support-function dichotomy for general $\alpha$-stationary curves and complete
 classification, forward verification, asymptotic geometry, and lightlike-cone separation of
-$\alpha$-stationary spacelike curves in $\mathcal{C}^-$ for `arXiv:2508.17314v5` under standard
+$\alpha$-stationary spacelike curves in $\mathcal{C}^-$ for `arXiv:2508.17314v1` under standard
 Lean axioms:
 - General local Grönwall zero-set dichotomy on preconnected open sets for $b' = g b$, and
   non-vanishing of $\langle N(t), \gamma(t)\rangle$ along spacelike curves in $\mathcal{C}^-$;
@@ -52,12 +52,12 @@ Lean axioms:
 
 ## Source correspondence
 
-- `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v5`),
+- `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v1`),
   Section 4 (`\label{pr41}`, `\eqref{so}`, Remark 4.2, lines 363--428).
 
 ## Formalization Notes
 
-- In the proof of Theorem 4.1(4) ($\alpha < 0$, line 411 of `arXiv:2508.17314v5`), the slope limit
+- In the proof of Theorem 4.1(4) ($\alpha < 0$, line 411 of `arXiv:2508.17314v1`), the slope limit
   is printed as $\pm 1$; since $\gamma_2'(s)/\gamma_1'(s) = \tanh(\alpha s)$ and $\alpha < 0$, the
   limits are $\mp 1$ (`-1` at $+\infty$, `+1` at $-\infty$), matching Theorem 4.1(4)
   (`tendsto_slope_spacelikeNegModel_of_neg`).

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oliver Schnetz, "Graphical functions with
-   spin", arXiv:2504.05850 (v1), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
+   spin", arXiv:2504.05850 (v2), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -31,7 +31,7 @@ the loop-string bilinear forms $\langle \pi_1, \pi_2 \rangle_k$ ($k = 0, 1, 2$).
 
 ## Source correspondence
 
-Corresponds to `gft2.tex` (`arXiv:2504.05850v1`), Section 4
+Corresponds to `gft2.tex` (`arXiv:2504.05850v2`), Section 4
 (lines 480--489), Section 5 (`\label{gzpi}`, lines 578--581 & 615--631), and Section 6
 (`\label{eqzdef}`, `\label{zij}`, lines 695--731 & 748--758).
 

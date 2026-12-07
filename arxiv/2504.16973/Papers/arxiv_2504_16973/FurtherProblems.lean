@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jozsef Solymosi, "On the Turán number of the $G_{3\times 3}$ in linear hypergraphs",
-arXiv:2504.16973v1, https://arxiv.org/abs/2504.16973. Original paper copyright (c) 2025 Jozsef
+arXiv:2504.16973v3, https://arxiv.org/abs/2504.16973. Original paper copyright (c) 2025 Jozsef
 Solymosi, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,7 +18,7 @@ public import PaperLib.Combinatorics.Hypergraph.Grid
 
 Formalization of Section 1 and Section 3 (*Further problems*,
 `main.tex`) of József Solymosi, *On the Turán number of the
-$G_{3\times 3}$ in linear hypergraphs* (`arXiv:2504.16973v1`), bridging Solymosi's nine-vertex
+$G_{3\times 3}$ in linear hypergraphs* (`arXiv:2504.16973v3`), bridging Solymosi's nine-vertex
 `2`-core conjecture (`SteinerTriple.NineVertexTwoCoreConjecture`), the Füredi–Ruszinkó grid-free
 Steiner triple system conjecture (`SteinerTriple.FurediRuszinkoGridFreeSTSConjectureAt`,
 `SteinerTriple.FurediRuszinkoGridFreeSTSConjecture`), the Solymosi–Solymosi dense linear small-core

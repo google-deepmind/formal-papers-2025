@@ -1,5 +1,7 @@
 # Guardian Maps for Continuous-Time Systems: A Lie-Algebraic Approach
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the compiled results from Eyal Bar-Shalom, Alexander Ovseevich, and Michael Margaliot, *Guardian maps for continuous-time systems: A Lie-algebraic approach* (`arXiv:2509.17016v1`, 2025-09-21), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

@@ -52,7 +52,7 @@ equilibrium properties of the collective states.
 ## Source correspondence
 
 - `main_v2-arxiv.tex` (`arXiv:2504.14912v1`), Section II
-  (`\label{model}`, Eqs. `\eqref{eqa}`–`\eqref{eq10}`) and Section III.A (`Collective states`).
+  (Eqs. (1)–(15)) and Section III.A (`Collective states`).
 
 ## Formalization Notes
 
@@ -371,7 +371,7 @@ private lemma winfree_kernel_trig (θi θj dx : ℝ) :
   rw [h1, h2, h3, Real.cos_add dx θj, Real.cos_sub dx θj]
   ring
 
-/-- Order-parameter form of the spatial velocity equation (`\eqref{eq5}`):
+/-- Order-parameter form of the spatial velocity equation (Eq. (10)):
 $\dot{x}_i = \frac{J}{2} \big[ S_+ \sin(\phi_+ - (x_i + \theta_i))
   + S_- \sin(\phi_- - (x_i - \theta_i)) \big]$. -/
 theorem velocityX_eq_orderParam {N : ℕ} (J : ℝ) (x θ : Fin N → ℝ) (i : Fin N) :
@@ -394,7 +394,7 @@ theorem velocityX_eq_orderParam {N : ℕ} (J : ℝ) (x θ : Fin N → ℝ) (i : 
     ← avg_sin_sub_polar (fun j => x j - θ j) (x i - θ i)]
   ring
 
-/-- Order-parameter form of the phase velocity equation (`\eqref{eq6}`). -/
+/-- Order-parameter form of the phase velocity equation (Eq. (11)). -/
 theorem velocityTheta_eq_orderParam {N : ℕ} (K : ℝ) (x θ : Fin N → ℝ) (i : Fin N) :
     velocityTheta K x θ i =
       -(K / 4) *
@@ -462,7 +462,7 @@ lemma diffCoord_apply {N : ℕ} (x θ : Fin N → ℝ) (i : Fin N) :
   rfl
 
 /-- Velocity $\dot{\xi}_i = \dot{x}_i + \dot{\theta}_i$ in sum/difference coordinates
-(Eqs. `\eqref{eq7}` / `\eqref{eq9}`). -/
+(Eqs. (12) / (14)). -/
 noncomputable def velocityXi {N : ℕ} (J K : ℝ) (ξ η : Fin N → ℝ) (i : Fin N) : ℝ :=
   -(K / (2 * N)) * ∑ j : Fin N,
       (Real.sin ((ξ j + η j) / 2 - η i) - Real.sin ((ξ j + η j) / 2 - ξ i)) +
@@ -481,7 +481,7 @@ lemma velocityXi_apply {N : ℕ} (J K : ℝ) (ξ η : Fin N → ℝ) (i : Fin N)
   rfl
 
 /-- Velocity $\dot{\eta}_i = \dot{x}_i - \dot{\theta}_i$ in sum/difference coordinates
-(Eqs. `\eqref{eq8}` / `\eqref{eq10}`). -/
+(Eqs. (13) / (15)). -/
 noncomputable def velocityEta {N : ℕ} (J K : ℝ) (ξ η : Fin N → ℝ) (i : Fin N) : ℝ :=
   (K / (2 * N)) * ∑ j : Fin N,
       (Real.sin ((ξ j + η j) / 2 - η i) - Real.sin ((ξ j + η j) / 2 - ξ i)) +
@@ -511,7 +511,7 @@ private lemma sum_sin_mul_cos_eq {N : ℕ} (x θ : Fin N → ℝ) (i : Fin N) :
   have h2 : (x j - x i) - (θ j - θ i) = x j - θ j - (x i - θ i) := by ring
   rw [sin_mul_cos_eq, h1, h2]
 
-/-- Exact equivalence $\dot{x}_i + \dot{\theta}_i = \dot{\xi}_i$ (`\eqref{eq7}`). -/
+/-- Exact equivalence $\dot{x}_i + \dot{\theta}_i = \dot{\xi}_i$ (Eq. (12)). -/
 theorem velocityX_add_velocityTheta_eq_velocityXi {N : ℕ} (J K : ℝ) (x θ : Fin N → ℝ)
     (i : Fin N) :
     velocityX J x θ i + velocityTheta K x θ i =
@@ -536,7 +536,7 @@ theorem velocityX_add_velocityTheta_eq_velocityXi {N : ℕ} (J K : ℝ) (x θ : 
   rw [sum_sin_mul_cos_eq, h2]
   ring
 
-/-- Exact equivalence $\dot{x}_i - \dot{\theta}_i = \dot{\eta}_i$ (`\eqref{eq8}`). -/
+/-- Exact equivalence $\dot{x}_i - \dot{\theta}_i = \dot{\eta}_i$ (Eq. (13)). -/
 theorem velocityX_sub_velocityTheta_eq_velocityEta {N : ℕ} (J K : ℝ) (x θ : Fin N → ℝ)
     (i : Fin N) :
     velocityX J x θ i - velocityTheta K x θ i =
@@ -552,7 +552,7 @@ theorem velocityX_sub_velocityTheta_eq_velocityEta {N : ℕ} (J K : ℝ) (x θ :
     ring
   linarith
 
-/-- Order-parameter form of $\dot{\xi}_i$ (`\eqref{eq9}`). -/
+/-- Order-parameter form of $\dot{\xi}_i$ (Eq. (14)). -/
 theorem velocityXi_eq_orderParam {N : ℕ} (J K : ℝ) (x θ : Fin N → ℝ) (i : Fin N) :
     velocityXi J K (sumCoord x θ) (diffCoord x θ) i =
       -(K / 2) * syncRadiusX x *
@@ -570,7 +570,7 @@ theorem velocityXi_eq_orderParam {N : ℕ} (J K : ℝ) (x θ : Fin N → ℝ) (i
   simp only [sumCoord_apply, diffCoord_apply]
   ring
 
-/-- Order-parameter form of $\dot{\eta}_i$ (`\eqref{eq10}`). -/
+/-- Order-parameter form of $\dot{\eta}_i$ (Eq. (15)). -/
 theorem velocityEta_eq_orderParam {N : ℕ} (J K : ℝ) (x θ : Fin N → ℝ) (i : Fin N) :
     velocityEta J K (sumCoord x θ) (diffCoord x θ) i =
       (K / 2) * syncRadiusX x *

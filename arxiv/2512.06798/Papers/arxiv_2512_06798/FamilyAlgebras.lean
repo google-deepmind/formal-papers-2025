@@ -83,7 +83,7 @@ arbitrary commutative ring `R` and arbitrary semigroup `Ω`, building on
   associative one).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_06798
 
@@ -191,7 +191,7 @@ theorem isHomRhizaformFamily_iff [Semigroup Ω] (F : HomSplitFamilyAlgebra R Ω 
    fun ⟨hm, hw⟩ ↦ { hm, hw with }⟩
 
 /-- View a split Hom-algebra `D` as a constant `Unit`-indexed split family Hom-algebra. -/
-def ofSplitAlgebra (D : HomSplitAlgebra R A) : HomSplitFamilyAlgebra R Unit A where
+@[expose] def ofSplitAlgebra (D : HomSplitAlgebra R A) : HomSplitFamilyAlgebra R Unit A where
   toHomModule := D.toHomModule
   prec _ := D.prec
   succ _ := D.succ
@@ -212,7 +212,7 @@ theorem ofSplitAlgebra_succ (D : HomSplitAlgebra R A) (u : Unit) (x y : A) :
     (ofSplitAlgebra D).succ u x y = D.succ x y := rfl
 
 /-- Extract the underlying split Hom-algebra of a `Unit`-indexed split family Hom-algebra. -/
-def toSplitAlgebra (F : HomSplitFamilyAlgebra R Unit A) : HomSplitAlgebra R A where
+@[expose] def toSplitAlgebra (F : HomSplitFamilyAlgebra R Unit A) : HomSplitAlgebra R A where
   toHomModule := F.toHomModule
   prec := F.prec ()
   succ := F.succ ()
@@ -236,12 +236,14 @@ theorem toSplitAlgebra_succ (F : HomSplitFamilyAlgebra R Unit A) (x y : A) :
 @[simp]
 theorem ofSplitAlgebra_toSplitAlgebra (F : HomSplitFamilyAlgebra R Unit A) :
     ofSplitAlgebra (toSplitAlgebra F) = F := by
+  cases F
   ext u x y <;> rfl
 
 /-- Extracting `toSplitAlgebra` recovers `D` from `ofSplitAlgebra D`. -/
 @[simp]
 theorem toSplitAlgebra_ofSplitAlgebra (D : HomSplitAlgebra R A) :
     toSplitAlgebra (ofSplitAlgebra D) = D := by
+  cases D
   ext x y <;> rfl
 
 /-- `ofSplitAlgebra D` has multiplicative twist iff `D` has multiplicative twist. -/
@@ -275,8 +277,8 @@ theorem isWeakHomRhizaformFamily_ofSplitAlgebra_iff (D : HomSplitAlgebra R A) :
 theorem isHomRhizaformFamily_ofSplitAlgebra_iff (D : HomSplitAlgebra R A) :
     (ofSplitAlgebra D).IsHomRhizaformFamily ↔ D.IsHomRhizaform := by
   simp only [isHomRhizaformFamily_iff, HomSplitAlgebra.isHomRhizaform_iff,
-    isMultiplicativeSplitFamily_ofSplitAlgebra_iff,
-    isWeakHomRhizaformFamily_ofSplitAlgebra_iff]
+    isMultiplicativeSplitFamily_ofSplitAlgebra_iff D,
+    isWeakHomRhizaformFamily_ofSplitAlgebra_iff D]
 
 /-- Any `Unit`-indexed Hom-rhizaform family algebra is equivalent to an ordinary Hom-rhizaform
 algebra via `toSplitAlgebra`. -/
@@ -352,7 +354,7 @@ theorem isHomAntiAssocFamily_iff [Semigroup Ω] (H : HomFamilyMagma R Ω A) :
   isHomAntiAssocFamily_def H
 
 /-- View a `HomMagma` as a constant `Unit`-indexed `HomFamilyMagma`. -/
-def ofHomMagma (H : HomMagma R A) : HomFamilyMagma R Unit A where
+@[expose] def ofHomMagma (H : HomMagma R A) : HomFamilyMagma R Unit A where
   toHomModule := H.toHomModule
   mul _ _ := H.mul
 
@@ -367,7 +369,7 @@ theorem ofHomMagma_mul (H : HomMagma R A) (u v : Unit) (x y : A) :
     (ofHomMagma H).mul u v x y = H.mul x y := rfl
 
 /-- Extract the underlying `HomMagma` of a `Unit`-indexed `HomFamilyMagma`. -/
-def toHomMagma (H : HomFamilyMagma R Unit A) : HomMagma R A where
+@[expose] def toHomMagma (H : HomFamilyMagma R Unit A) : HomMagma R A where
   toHomModule := H.toHomModule
   mul := H.mul () ()
 
@@ -433,7 +435,7 @@ namespace HomSplitFamilyAlgebra
 
 /-- The associated family multiplication `x *_{λ,ω} y = x ≺_ω y + x ≻_λ y` on a split family
 Hom-algebra. -/
-def totalMul (F : HomSplitFamilyAlgebra R Ω A) (l w : Ω) : A →ₗ[R] A →ₗ[R] A :=
+@[expose] def totalMul (F : HomSplitFamilyAlgebra R Ω A) (l w : Ω) : A →ₗ[R] A →ₗ[R] A :=
   F.prec w + F.succ l
 
 /-- Definitional formula for `totalMul`. -/
@@ -446,7 +448,7 @@ theorem totalMul_apply (F : HomSplitFamilyAlgebra R Ω A) (l w : Ω) (x y : A) :
     F.totalMul l w x y = F.prec w x y + F.succ l x y := rfl
 
 /-- The associated Hom-family magma `(A, {*_{λ,ω}}, α)` of a split family Hom-algebra `F`. -/
-def totalFamilyMagma (F : HomSplitFamilyAlgebra R Ω A) : HomFamilyMagma R Ω A where
+@[expose] def totalFamilyMagma (F : HomSplitFamilyAlgebra R Ω A) : HomFamilyMagma R Ω A where
   toHomModule := F.toHomModule
   mul := F.totalMul
 
@@ -517,7 +519,7 @@ variable {R : Type u} [CommRing R] {Ω : Type*}
 /-- A *Rota-Baxter family of weight `0`* on a Hom-algebra `(A, *, α)` indexed by a semigroup `Ω`
 is a family of `R`-linear operators `T : Ω → A →ₗ[R] A` commuting with `α` and satisfying
 `T_λ(a) * T_ω(b) = T_{λ * ω}(T_λ(a) * b + a * T_ω(b))` for all `λ, ω ∈ Ω` and `a, b ∈ A`. -/
-def IsRotaBaxterFamily (H : HomAlgebra R A) [Semigroup Ω] (T : Ω → A →ₗ[R] A) : Prop :=
+@[expose] def IsRotaBaxterFamily (H : HomAlgebra R A) [Semigroup Ω] (T : Ω → A →ₗ[R] A) : Prop :=
   (∀ (ω : Ω) (x : A), H.twist (T ω x) = T ω (H.twist x)) ∧
   (∀ (l w : Ω) (a b : A),
     H.mul (T l a) (T w b) = T (l * w) (H.mul (T l a) b + H.mul a (T w b)))
@@ -628,7 +630,7 @@ theorem map_rb (f : RotaBaxterFamilyHom H₁ H₂ T₁ T₂) (ω : Ω) (x : A) :
   f.map_rb' ω x
 
 /-- Identity Rota-Baxter family Hom-algebra morphism. -/
-def id (H : HomAlgebra R A) (T : Ω → A →ₗ[R] A) : RotaBaxterFamilyHom H H T T where
+@[expose] def id (H : HomAlgebra R A) (T : Ω → A →ₗ[R] A) : RotaBaxterFamilyHom H H T T where
   toHomAlgebraHom := HomAlgebraHom.id H
   map_rb' _ _ := rfl
 
@@ -638,7 +640,7 @@ theorem id_apply (H : HomAlgebra R A) (T : Ω → A →ₗ[R] A) (x : A) :
     RotaBaxterFamilyHom.id H T x = x := rfl
 
 /-- Composition of Rota-Baxter family Hom-algebra morphisms. -/
-def comp (g : RotaBaxterFamilyHom H₂ H₃ T₂ T₃) (f : RotaBaxterFamilyHom H₁ H₂ T₁ T₂) :
+@[expose] def comp (g : RotaBaxterFamilyHom H₂ H₃ T₂ T₃) (f : RotaBaxterFamilyHom H₁ H₂ T₁ T₂) :
     RotaBaxterFamilyHom H₁ H₃ T₁ T₃ where
   toHomAlgebraHom := g.toHomAlgebraHom.comp f.toHomAlgebraHom
   map_rb' ω x := by change g (f (T₁ ω x)) = _; simp
@@ -654,6 +656,7 @@ namespace HomAlgebra
 
 /-- The tensor-product Hom-algebra `(A ⊗[R] R[Ω], •, α̃)` induced by a Hom-algebra `(A, ·, α)`
 and a semigroup `Ω`, with `α̃(a ⊗ p) = α(a) ⊗ p` and `(a ⊗ p) • (b ⊗ q) = (a · b) ⊗ (p * q)`. -/
+@[expose]
 noncomputable def tensorMonoidAlgebra (H : _root_.HomAlgebra R A) (Ω : Type*) [Semigroup Ω] :
     _root_.HomAlgebra R (TensorProduct R A (MonoidAlgebra R Ω)) where
   twist := TensorProduct.map H.twist LinearMap.id
@@ -721,7 +724,7 @@ end HomAlgebra
 /-- The `R`-linear operator `R̃ : A ⊗[R] R[Ω] →ₗ[R] A ⊗[R] R[Ω]` induced by an `Ω`-indexed
 family `T : Ω → A →ₗ[R] A`, sending `a ⊗ₜ single ω 1 ↦ (T ω a) ⊗ₜ single ω 1`, constructed
 via `MonoidAlgebra.basis` and `TensorProduct.lift`. -/
-noncomputable def rotaBaxterTensorMap (T : Ω → A →ₗ[R] A) :
+@[expose] noncomputable def rotaBaxterTensorMap (T : Ω → A →ₗ[R] A) :
     TensorProduct R A (MonoidAlgebra R Ω) →ₗ[R] TensorProduct R A (MonoidAlgebra R Ω) :=
   let φ : A →ₗ[R] (Ω → TensorProduct R A (MonoidAlgebra R Ω)) :=
     { toFun := fun a ω ↦ (T ω a) ⊗ₜ[R] MonoidAlgebra.single ω (1 : R)
@@ -811,7 +814,7 @@ namespace HomSplitFamilyAlgebra
 /-- The split family Hom-algebra `(A, {≺_ω, ≻_ω | ω ∈ Ω}, α)` induced by a Hom-algebra
 `H = (A, *, α)` and a family of `R`-linear operators `T : Ω → A →ₗ[R] A`, given by
 `a ≺_ω b = a * T_ω(b)` and `a ≻_ω b = T_ω(a) * b`. -/
-def ofRotaBaxterFamily (H : HomAlgebra R A) (T : Ω → A →ₗ[R] A) :
+@[expose] def ofRotaBaxterFamily (H : HomAlgebra R A) (T : Ω → A →ₗ[R] A) :
     HomSplitFamilyAlgebra R Ω A where
   toHomModule := H.toHomModule
   prec ω := H.mul.compl₂ (T ω)
@@ -893,7 +896,7 @@ private lemma threeDim_mul_apply (x y : Fin 3 → ℚ) :
 /-- A non-constant Rota-Baxter family `T : Multiplicative ℕ → (Fin 3 → ℚ) →ₗ[ℚ] (Fin 3 → ℚ)`
 on `threeDimTwistedAntiAssoc`, given on coordinates by
 `T_n(x₀, x₁, x₂) = (x₀ / (n + 1), x₁ / (n + 2), x₂ / (n + 3))`. -/
-def witnessRBFamily (ω : Multiplicative ℕ) : (Fin 3 → ℚ) →ₗ[ℚ] (Fin 3 → ℚ) where
+@[expose] def witnessRBFamily (ω : Multiplicative ℕ) : (Fin 3 → ℚ) →ₗ[ℚ] (Fin 3 → ℚ) where
   toFun x := ![x 0 / ((ω.toAdd : ℚ) + 1), x 1 / ((ω.toAdd : ℚ) + 2),
     x 2 / ((ω.toAdd : ℚ) + 3)]
   map_add' x y := by

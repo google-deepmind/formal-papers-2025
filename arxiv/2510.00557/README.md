@@ -1,5 +1,7 @@
 # Mathematical Theory of Collinearity Effects on Machine Learning Variable Importance Measures
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, closed-form variable importance derivations,
 finite-sample bias adjustments, ordinary-least-squares optimality characterizations, and
 multi-block equicorrelated extensions from `arXiv:2510.00557v1`.

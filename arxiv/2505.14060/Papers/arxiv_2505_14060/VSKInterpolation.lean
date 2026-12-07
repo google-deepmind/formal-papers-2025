@@ -58,7 +58,7 @@ established in Section 2.1 of Volpara, Lupoli, and Perracchione (`arXiv:2505.140
   (\boldsymbol{u}_j, \tilde{g}(\boldsymbol{u}_j)))$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_14060
 
@@ -72,7 +72,7 @@ variable {E : Type*} {n : ℕ}
 /-- The `n × n` Variably Scaled Kernel (VSK) collocation matrix
 `K_{ij} = κ((u_i, gtilde(u_i)), (u_j, gtilde(u_j)))` induced by a kernel `κ` on `E × ℝ`,
 interpolation nodes `u : Fin n → E`, and scaling function `gtilde : E → ℝ`. -/
-def vskKernelMatrix (κ : (E × ℝ) → (E × ℝ) → ℝ)
+@[expose] def vskKernelMatrix (κ : (E × ℝ) → (E × ℝ) → ℝ)
     (u : Fin n → E) (gtilde : E → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦ κ (u i, gtilde (u i)) (u j, gtilde (u j))
 
@@ -99,7 +99,7 @@ theorem vskKernelMatrix_isSymm {κ : (E × ℝ) → (E × ℝ) → ℝ}
 
 /-- A VSK linear combination `P(z) = ∑ i, c_i * κ((u_i, gtilde(u_i)), (z, gtilde(z)))`
 with coefficient vector `c : Fin n → ℝ`. -/
-def vskInterpolant (κ : (E × ℝ) → (E × ℝ) → ℝ)
+@[expose] def vskInterpolant (κ : (E × ℝ) → (E × ℝ) → ℝ)
     (u : Fin n → E) (gtilde : E → ℝ) (c : Fin n → ℝ) (z : E) : ℝ :=
   ∑ i : Fin n, c i * κ (u i, gtilde (u i)) (z, gtilde z)
 
@@ -154,7 +154,7 @@ theorem vskInterpolant_node_eq_mulVec {κ : (E × ℝ) → (E × ℝ) → ℝ}
   rw [← hij, mul_comm]
 
 /-- Canonical VSK interpolation coefficient vector `c = K⁻¹ g` solving `K c = g`. -/
-noncomputable def vskCoeffs (κ : (E × ℝ) → (E × ℝ) → ℝ)
+@[expose] noncomputable def vskCoeffs (κ : (E × ℝ) → (E × ℝ) → ℝ)
     (u : Fin n → E) (gtilde : E → ℝ) (g : Fin n → ℝ) : Fin n → ℝ :=
   (vskKernelMatrix κ u gtilde)⁻¹.mulVec g
 
@@ -166,7 +166,7 @@ theorem vskCoeffs_def (κ : (E × ℝ) → (E × ℝ) → ℝ)
 
 /-- Canonical VSK interpolant `P_g^{\tilde{g}}` with scaling function `gtilde`
 interpolating the nodal values `g : Fin n → ℝ` at `u : Fin n → E`. -/
-noncomputable def vskInterp (κ : (E × ℝ) → (E × ℝ) → ℝ)
+@[expose] noncomputable def vskInterp (κ : (E × ℝ) → (E × ℝ) → ℝ)
     (u : Fin n → E) (gtilde : E → ℝ) (g : Fin n → ℝ) (z : E) : ℝ :=
   vskInterpolant κ u gtilde (vskCoeffs κ u gtilde g) z
 
@@ -222,7 +222,7 @@ theorem vskInterp_smul (κ : (E × ℝ) → (E × ℝ) → ℝ)
 
 /-- The `j`-th Lagrange (cardinal) basis function `φ_j` of the VSK space for scaling
 function `gtilde`, interpolating the `j`-th standard basis vector `Pi.single j 1`. -/
-noncomputable def vskCardinalBasis (κ : (E × ℝ) → (E × ℝ) → ℝ)
+@[expose] noncomputable def vskCardinalBasis (κ : (E × ℝ) → (E × ℝ) → ℝ)
     (u : Fin n → E) (gtilde : E → ℝ) (j : Fin n) (z : E) : ℝ :=
   vskInterp κ u gtilde (Pi.single j 1) z
 
@@ -263,7 +263,7 @@ theorem vskInterp_eq_sum_cardinalBasis (κ : (E × ℝ) → (E × ℝ) → ℝ)
 
 /-- The VSK Lebesgue function `λ(z) = ∑ j, |φ_j(z)|` associated with nodes `u`,
 kernel `κ`, and scaling function `gtilde`. -/
-noncomputable def vskLebesgueFunction (κ : (E × ℝ) → (E × ℝ) → ℝ)
+@[expose] noncomputable def vskLebesgueFunction (κ : (E × ℝ) → (E × ℝ) → ℝ)
     (u : Fin n → E) (gtilde : E → ℝ) (z : E) : ℝ :=
   ∑ j : Fin n, |vskCardinalBasis κ u gtilde j z|
 
@@ -333,13 +333,36 @@ theorem abs_sub_vskInterp_le_of_eq_on_nodes (κ : (E × ℝ) → (E × ℝ) → 
 
 /-- First-stage constant extension `\hat{P}_g^{\tilde{g}}` outside a domain `D ⊆ E`
 (Section 2.1, Equation `(2a)`). -/
-def vskExtendRaw (D : Set E) [DecidablePred (· ∈ D)] (P : E → ℝ) (c : ℝ) (z : E) : ℝ :=
+@[expose] def vskExtendRaw (D : Set E) [DecidablePred (· ∈ D)] (P : E → ℝ) (c : ℝ)
+    (z : E) : ℝ :=
   if z ∈ D then P z else c
+
+/-- Unfolding lemma for `vskExtendRaw`. -/
+theorem vskExtendRaw_def (D : Set E) [DecidablePred (· ∈ D)] (P : E → ℝ) (c : ℝ) (z : E) :
+    vskExtendRaw D P c z = if z ∈ D then P z else c :=
+  rfl
+
+theorem vskExtendRaw_of_mem {D : Set E} [DecidablePred (· ∈ D)] {P : E → ℝ} {c : ℝ} {z : E}
+    (hz : z ∈ D) :
+    vskExtendRaw D P c z = P z := by
+  simp [vskExtendRaw, hz]
+
+theorem vskExtendRaw_of_notMem {D : Set E} [DecidablePred (· ∈ D)] {P : E → ℝ} {c : ℝ} {z : E}
+    (hz : z ∉ D) :
+    vskExtendRaw D P c z = c := by
+  simp [vskExtendRaw, hz]
 
 /-- Two-stage cutoff extension `\hat{P}_g^{\tilde{g}}(z) * φ(z)` onto all of `E`
 (Section 2.1, Equation `(2b)`). -/
-def vskExtend (D : Set E) [DecidablePred (· ∈ D)] (P : E → ℝ) (c : ℝ) (phi : E → ℝ) (z : E) : ℝ :=
+@[expose] def vskExtend (D : Set E) [DecidablePred (· ∈ D)] (P : E → ℝ) (c : ℝ)
+    (phi : E → ℝ) (z : E) : ℝ :=
   vskExtendRaw D P c z * phi z
+
+/-- Unfolding lemma for `vskExtend`. -/
+theorem vskExtend_def (D : Set E) [DecidablePred (· ∈ D)] (P : E → ℝ) (c : ℝ)
+    (phi : E → ℝ) (z : E) :
+    vskExtend D P c phi z = vskExtendRaw D P c z * phi z :=
+  rfl
 
 theorem vskExtend_eq_of_mem {D : Set E} [DecidablePred (· ∈ D)] {P : E → ℝ} {c : ℝ}
     {phi : E → ℝ} {z : E} (hz : z ∈ D) (hphi : phi z = 1) :
@@ -358,9 +381,14 @@ section IndicatorLp
 variable {E : Type*} [MeasurableSpace E] {μ : Measure E}
 
 /-- Multiplication by the indicator function `1_D` as a map on `L^2(E, μ; ℂ)`. -/
-noncomputable def indicatorLp {D : Set E} (hD : MeasurableSet D)
+@[expose] noncomputable def indicatorLp {D : Set E} (hD : MeasurableSet D)
     (h : Lp ℂ 2 μ) : Lp ℂ 2 μ :=
   ((Lp.memLp h).indicator hD.nullMeasurableSet).toLp (D.indicator h)
+
+/-- Unfolding lemma for `indicatorLp`. -/
+theorem indicatorLp_def {D : Set E} (hD : MeasurableSet D) (h : Lp ℂ 2 μ) :
+    indicatorLp hD h = ((Lp.memLp h).indicator hD.nullMeasurableSet).toLp (D.indicator h) :=
+  rfl
 
 /-- Almost-everywhere representative of `indicatorLp hD h`. -/
 theorem indicatorLp_coeFn {D : Set E} (hD : MeasurableSet D)
@@ -445,50 +473,136 @@ theorem fourier_l2_stability_estimate {D : Set E} (hD : MeasurableSet D)
       exact norm_indicatorLp_le_mul_sqrt_volume_real hD hDfin (g - P) hM0 hM
 
 /-- **Theorem 2.1 (`fourier_l2_stability_estimate_sSup`)**: Supremum form of the $L^2$ Fourier
-stability estimate with `ν = (⨆ u, ‖(g - P) u‖) * √(volume.real D)`. -/
+stability estimate using explicit representatives `g₀, P₀ : E → ℂ` of `g, P` (e.g. their
+continuous representatives), with `ν = (⨆ u, ‖g₀ u - P₀ u‖) * √(volume.real D)`. -/
 theorem fourier_l2_stability_estimate_sSup {D : Set E} (hD : MeasurableSet D)
     (hDfin : volume D ≠ ⊤)
     {f fbar g P : Lp ℂ 2 (volume : Measure E)}
     (hf : 𝓕 f = g) (hfbar : 𝓕 fbar = P)
-    (hBdd : BddAbove (Set.range fun u : E ↦ ‖(g - P) u‖)) :
+    {g₀ P₀ : E → ℂ} (hg_ae : (g : E → ℂ) =ᵐ[volume] g₀) (hP_ae : (P : E → ℂ) =ᵐ[volume] P₀)
+    (hBdd : BddAbove (Set.range fun u : E ↦ ‖g₀ u - P₀ u‖)) :
     ‖f - fbar‖ ≤
-      (⨆ u : E, ‖(g - P) u‖) * Real.sqrt (volume.real D) +
+      (⨆ u : E, ‖g₀ u - P₀ u‖) * Real.sqrt (volume.real D) +
         ‖indicatorLp hD.compl (g - P)‖ := by
-  have hSup0 : 0 ≤ ⨆ u : E, ‖(g - P) u‖ := Real.iSup_nonneg fun _ ↦ norm_nonneg _
+  have hSup0 : 0 ≤ ⨆ u : E, ‖g₀ u - P₀ u‖ := Real.iSup_nonneg fun _ ↦ norm_nonneg _
   refine fourier_l2_stability_estimate hD hDfin hf hfbar hSup0 ?_
-  exact Filter.Eventually.of_forall fun u _ ↦ le_ciSup hBdd u
+  filter_upwards [Lp.coeFn_sub g P, hg_ae, hP_ae] with u hu hg hP _
+  rw [hu, Pi.sub_apply, hg, hP]
+  exact le_ciSup hBdd u
 
 /-- **Theorem 2.1 (`fourier_l2_stability_estimate_sSup_sq`)**: Exact squared-supremum form
-`ν = √((⨆ u, ‖(g - P) u‖ ^ 2) * volume.real D)` matching Equation `(4)` of `ArXive.tex`. -/
+`ν = √(((⨆ u, ‖g₀ u - P₀ u‖) ^ 2) * volume.real D)` using explicit representatives
+`g₀, P₀ : E → ℂ` of `g, P`, matching Theorem 2.1 (`ArXive.tex:253-262`). -/
 theorem fourier_l2_stability_estimate_sSup_sq {D : Set E} (hD : MeasurableSet D)
     (hDfin : volume D ≠ ⊤)
     {f fbar g P : Lp ℂ 2 (volume : Measure E)}
     (hf : 𝓕 f = g) (hfbar : 𝓕 fbar = P)
-    (hBdd : BddAbove (Set.range fun u : E ↦ ‖(g - P) u‖)) :
+    {g₀ P₀ : E → ℂ} (hg_ae : (g : E → ℂ) =ᵐ[volume] g₀) (hP_ae : (P : E → ℂ) =ᵐ[volume] P₀)
+    (hBdd : BddAbove (Set.range fun u : E ↦ ‖g₀ u - P₀ u‖)) :
     ‖f - fbar‖ ≤
-      Real.sqrt (((⨆ u : E, ‖(g - P) u‖) ^ 2) * volume.real D) +
+      Real.sqrt (((⨆ u : E, ‖g₀ u - P₀ u‖) ^ 2) * volume.real D) +
         ‖indicatorLp hD.compl (g - P)‖ := by
-  have hSup0 : 0 ≤ ⨆ u : E, ‖(g - P) u‖ := Real.iSup_nonneg fun _ ↦ norm_nonneg _
+  have hSup0 : 0 ≤ ⨆ u : E, ‖g₀ u - P₀ u‖ := Real.iSup_nonneg fun _ ↦ norm_nonneg _
   rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq hSup0]
-  exact fourier_l2_stability_estimate_sSup hD hDfin hf hfbar hBdd
+  exact fourier_l2_stability_estimate_sSup hD hDfin hf hfbar hg_ae hP_ae hBdd
 
 end FourierStability
 
+private example :
+    let D : Set ℝ := Set.Icc (0 : ℝ) 1
+    let hD : MeasurableSet D := measurableSet_Icc
+    let g₀ : ℝ → ℂ := fun x ↦ ((max (1 - |x|) 0 : ℝ) : ℂ)
+    let P₀ : ℝ → ℂ := 0
+    ∃ (f fbar g P : Lp ℂ 2 (volume : Measure ℝ)),
+      𝓕 f = g ∧ 𝓕 fbar = P ∧
+      (g : ℝ → ℂ) =ᵐ[volume] g₀ ∧ (P : ℝ → ℂ) =ᵐ[volume] P₀ ∧
+      g₀ 0 = 1 ∧ volume.real D = 1 ∧
+      ‖f - fbar‖ ≤
+        Real.sqrt (((⨆ u : ℝ, ‖g₀ u - P₀ u‖) ^ 2) * volume.real D) +
+          ‖indicatorLp hD.compl (g - P)‖ := by
+  intro D hD g₀ P₀
+  have hg₀ : Continuous g₀ :=
+    Complex.continuous_ofReal.comp ((continuous_const.sub continuous_abs).max continuous_const)
+  have hInd : MemLp (Set.indicator (Set.Icc (-1 : ℝ) 1) (fun _ ↦ (1 : ℝ))) 2 volume :=
+    memLp_indicator_const 2 measurableSet_Icc.nullMeasurableSet (1 : ℝ)
+      (Or.inr (by simp))
+  have hgMem : MemLp g₀ 2 (volume : Measure ℝ) := by
+    refine hInd.mono' hg₀.aestronglyMeasurable (Filter.Eventually.of_forall fun x ↦ ?_)
+    by_cases hx : x ∈ Set.Icc (-1 : ℝ) 1
+    · have h1 : |x| ≤ 1 := abs_le.2 hx
+      have h0 : 0 ≤ 1 - |x| := sub_nonneg.2 h1
+      simp only [g₀, hx, Set.indicator_of_mem]
+      rw [Complex.norm_real, Real.norm_of_nonneg (le_max_of_le_right le_rfl),
+        max_eq_left h0]
+      linarith [abs_nonneg x]
+    · have h1 : 1 < |x| := by
+        rcases lt_or_ge 1 |x| with h | h
+        · exact h
+        · exact absurd (abs_le.1 h) hx
+      have h0 : 1 - |x| ≤ 0 := by linarith
+      simp [g₀, hx, max_eq_right h0]
+  let g : Lp ℂ 2 (volume : Measure ℝ) := hgMem.toLp g₀
+  let f : Lp ℂ 2 (volume : Measure ℝ) := 𝓕⁻ g
+  refine ⟨f, 0, g, 0, (Lp.fourierTransformₗᵢ ℝ ℂ).apply_symm_apply g,
+    (Lp.fourierTransformₗᵢ ℝ ℂ).map_zero, MemLp.coeFn_toLp hgMem, Lp.coeFn_zero _ _ _,
+    by simp [g₀], by simp [D], ?_⟩
+  have hBdd : BddAbove (Set.range fun u : ℝ ↦ ‖g₀ u - P₀ u‖) := by
+    refine ⟨1, Set.forall_mem_range.2 fun u ↦ ?_⟩
+    simp only [P₀, Pi.zero_apply, sub_zero, g₀, Complex.norm_real]
+    rw [Real.norm_of_nonneg (le_max_right _ _)]
+    exact max_le (by linarith [abs_nonneg u]) zero_le_one
+  exact fourier_l2_stability_estimate_sSup_sq hD (by simp [D])
+    ((Lp.fourierTransformₗᵢ ℝ ℂ).apply_symm_apply g) (Lp.fourierTransformₗᵢ ℝ ℂ).map_zero
+    (MemLp.coeFn_toLp hgMem) (Lp.coeFn_zero _ _ _) hBdd
+
 section RadialKernelAndSanity
 
-/-- Radial kernel `κ(p, q) = φ(‖p - q‖)` on a normed space (Section 2.1). -/
-def radialKernel {α : Type*} [NormedAddCommGroup α] (φ : ℝ → ℝ) (p q : α) : ℝ :=
+/-- Radial kernel `κ(p, q) = φ(‖p - q‖)` on a normed space (Section 2.1).
+On `E × ℝ`, `‖·‖` is Mathlib's product sup-norm `max ‖u - v‖ |y - z|`; see `radialKernelL2`
+for the Euclidean `ℓ_2` norm on `E × ℝ`. -/
+@[expose] def radialKernel {α : Type*} [NormedAddCommGroup α] (φ : ℝ → ℝ) (p q : α) : ℝ :=
   φ ‖p - q‖
+
+/-- Unfolding lemma for `radialKernel`. -/
+theorem radialKernel_def {α : Type*} [NormedAddCommGroup α] (φ : ℝ → ℝ) (p q : α) :
+    radialKernel φ p q = φ ‖p - q‖ :=
+  rfl
 
 theorem radialKernel_symm {α : Type*} [NormedAddCommGroup α] (φ : ℝ → ℝ) (p q : α) :
     radialKernel φ p q = radialKernel φ q p := by
   simp only [radialKernel, norm_sub_rev]
 
-/-- Any radial kernel on `E × ℝ` induces a symmetric VSK collocation matrix. -/
+/-- Any radial kernel on `E × ℝ` (with Mathlib's product norm) induces a symmetric VSK
+collocation matrix. -/
 theorem vskKernelMatrix_radialKernel_isSymm {E : Type*} [NormedAddCommGroup E] {n : ℕ}
     (φ : ℝ → ℝ) (u : Fin n → E) (gtilde : E → ℝ) :
     (vskKernelMatrix (radialKernel φ) u gtilde).IsSymm :=
   vskKernelMatrix_isSymm (radialKernel_symm φ) u gtilde
+
+/-- Euclidean `ℓ_2` radial kernel `κ((u, y), (v, z)) = φ(√(‖u - v‖² + (y - z)²))` on `E × ℝ`,
+matching the `‖·‖_2` radial norm of `ArXive.tex:192`. -/
+@[expose] noncomputable def radialKernelL2 {E : Type*} [NormedAddCommGroup E]
+    (φ : ℝ → ℝ) (p q : E × ℝ) : ℝ :=
+  φ (Real.sqrt (‖p.1 - q.1‖ ^ 2 + (p.2 - q.2) ^ 2))
+
+/-- Unfolding lemma for `radialKernelL2`. -/
+theorem radialKernelL2_def {E : Type*} [NormedAddCommGroup E]
+    (φ : ℝ → ℝ) (p q : E × ℝ) :
+    radialKernelL2 φ p q = φ (Real.sqrt (‖p.1 - q.1‖ ^ 2 + (p.2 - q.2) ^ 2)) :=
+  rfl
+
+theorem radialKernelL2_symm {E : Type*} [NormedAddCommGroup E]
+    (φ : ℝ → ℝ) (p q : E × ℝ) :
+    radialKernelL2 φ p q = radialKernelL2 φ q p := by
+  simp only [radialKernelL2_def, norm_sub_rev]
+  have hsq : (p.2 - q.2) ^ 2 = (q.2 - p.2) ^ 2 := by ring
+  rw [hsq]
+
+/-- Any Euclidean `ℓ_2` radial kernel on `E × ℝ` induces a symmetric VSK collocation matrix. -/
+theorem vskKernelMatrix_radialKernelL2_isSymm {E : Type*} [NormedAddCommGroup E] {n : ℕ}
+    (φ : ℝ → ℝ) (u : Fin n → E) (gtilde : E → ℝ) :
+    (vskKernelMatrix (radialKernelL2 φ) u gtilde).IsSymm :=
+  vskKernelMatrix_isSymm (radialKernelL2_symm φ) u gtilde
 
 /-- Concrete 2-node VSK interpolation sanity check: for `κ(p, q) = 1 + δ_{p,q}` on `ℝ × ℝ`,
 nodes `u = ![0, 1]`, and `gtilde(x) = x`, the VSK collocation matrix `[[2, 1], [1, 2]]` is

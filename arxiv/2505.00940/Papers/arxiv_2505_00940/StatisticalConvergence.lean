@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhenyu Wang, Molei Liu, Jing Lei, Francis
    Bach, Zijian Guo, "StablePCA: Distributionally Robust Learning of Shared Representations from
-   Multi-Source Data", arXiv:2505.00940 (v1), https://arxiv.org/abs/2505.00940. Original paper
+   Multi-Source Data", arXiv:2505.00940 (v3), https://arxiv.org/abs/2505.00940. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 # Statistical Convergence of Algorithm 1 for Relaxed and Original StablePCA
 
 This module formalizes the finite-sample statistical convergence theory from Sections 4, 5, 6, and
-Appendices B.3–B.4, B.6–B.7, C.5 of Wang, Liu, Lei, Bach, and Guo (`arXiv:2505.00940v1`) on top
+Appendices B.3–B.4, B.6–B.7, C.5 of Wang, Liu, Lei, Bach, and Guo (`arXiv:2505.00940v3`) on top
 of the Fantope curvature and nuclear-Frobenius bounds in `FantopeCurvature.lean`:
 
 1. **Automatic sub-Gaussian scale lower bound and weighted-covariance operator norm**:
@@ -65,7 +65,7 @@ of the Fantope curvature and nuclear-Frobenius bounds in `FantopeCurvature.lean`
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2505.00940v1`):
+- `main.tex` (`arXiv:2505.00940v3`):
   - Section 4 (`\label{thm: new conv}`, lines 737–756) & Appendix B.3 (`2042–2139`):
     `exists_const_subgaussian_opt_gap`.
   - Section 4.1 (`\label{thm: global conv rates alg}`, lines 764–783) & Appendix B.4 (`2140–2166`):
@@ -78,7 +78,7 @@ of the Fantope curvature and nuclear-Frobenius bounds in `FantopeCurvature.lean`
 
 ## Formalization notes
 
-In `arXiv:2505.00940v1`:
+In `arXiv:2505.00940v3`:
 1. The step-size display for Theorem 1 (`\label{thm: conv rates alg}`) places $\log(d/k)$ in the
    denominator rather than the numerator; Theorems 2, 3, 5, 6, and Equation (23) use the repaired
    numerator $\log(d/k)$ step sizes from `MirrorProxStablePCA.lean`.

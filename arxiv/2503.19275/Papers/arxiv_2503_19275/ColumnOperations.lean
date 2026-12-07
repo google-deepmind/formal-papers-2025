@@ -27,44 +27,44 @@ rescalings and cyclic shifts, and column insertion and deletion helpers.
 
 ## Main declarations
 
-- `Papers.«arxiv-2503.19275».colJoin`, `Papers.«arxiv-2503.19275».colDouble`,
-  `Papers.«arxiv-2503.19275».colShift`, `Papers.«arxiv-2503.19275».colShiftLeft`,
-  `Papers.«arxiv-2503.19275».colRescale`, `Papers.«arxiv-2503.19275».colDelete`:
+- `Papers.arxiv_2503_19275.colJoin`, `Papers.arxiv_2503_19275.colDouble`,
+  `Papers.arxiv_2503_19275.colShift`, `Papers.arxiv_2503_19275.colShiftLeft`,
+  `Papers.arxiv_2503_19275.colRescale`, `Papers.arxiv_2503_19275.colDelete`:
   elementary column operations on `Matrix (Fin m) (Fin n) ℝ`.
-- `Papers.«arxiv-2503.19275».ColOpStep`, `Papers.«arxiv-2503.19275».IsConstructibleFrom`:
+- `Papers.arxiv_2503_19275.ColOpStep`, `Papers.arxiv_2503_19275.IsConstructibleFrom`:
   one-step and reflexive-transitive constructibility relations via Join, Double, Cyclic Shift,
   and nonnegative Re-scale (`a ≥ 0`), with transitivity (`IsConstructibleFrom.trans`), entrywise
   nonnegativity preservation (`IsNonnegMatrix`, `IsConstructibleFrom.isNonnegMatrix`), left
   matrix multiplication compatibility (`IsConstructibleFrom.mul_left`), and column-reversal
   symmetry (`IsConstructibleFrom.submatrix_revPerm`).
-- `Papers.«arxiv-2503.19275».PosRescaleShiftStep`,
-  `Papers.«arxiv-2503.19275».IsPosRescaleShiftFrom`,
-  `Papers.«arxiv-2503.19275».IsPosRescaleShiftFrom.symm`,
-  `Papers.«arxiv-2503.19275».IsPosRescaleShiftFrom.isConstructibleFrom_iff`,
-  `Papers.«arxiv-2503.19275».RescaleShiftStep`,
-  `Papers.«arxiv-2503.19275».IsRescaleShiftFrom`,
-  `Papers.«arxiv-2503.19275».exists_zero_rescale_not_symm`:
+- `Papers.arxiv_2503_19275.PosRescaleShiftStep`,
+  `Papers.arxiv_2503_19275.IsPosRescaleShiftFrom`,
+  `Papers.arxiv_2503_19275.IsPosRescaleShiftFrom.symm`,
+  `Papers.arxiv_2503_19275.IsPosRescaleShiftFrom.isConstructibleFrom_iff`,
+  `Papers.arxiv_2503_19275.RescaleShiftStep`,
+  `Papers.arxiv_2503_19275.IsRescaleShiftFrom`,
+  `Papers.arxiv_2503_19275.exists_zero_rescale_not_symm`:
   invertibility and constructibility equivalence for strictly positive rescalings and cyclic
   shifts, plus a counterexample showing that zero rescaling (`a = 0`) is not reversible.
-- `Papers.«arxiv-2503.19275».cycPrev`, `Papers.«arxiv-2503.19275».cycNext`,
-  `Papers.«arxiv-2503.19275».isConstructibleFrom_colDelete_zero`,
-  `Papers.«arxiv-2503.19275».isConstructibleFrom_zero_one`,
-  `Papers.«arxiv-2503.19275».isConstructibleFrom_colDelete_of_cone`,
-  `Papers.«arxiv-2503.19275».isConstructibleFrom_updateCol_sub_cycNext`,
-  `Papers.«arxiv-2503.19275».isConstructibleFrom_updateCol_sub_cycPrev`:
+- `Papers.arxiv_2503_19275.cycPrev`, `Papers.arxiv_2503_19275.cycNext`,
+  `Papers.arxiv_2503_19275.isConstructibleFrom_colDelete_zero`,
+  `Papers.arxiv_2503_19275.isConstructibleFrom_zero_one`,
+  `Papers.arxiv_2503_19275.isConstructibleFrom_colDelete_of_cone`,
+  `Papers.arxiv_2503_19275.isConstructibleFrom_updateCol_sub_cycNext`,
+  `Papers.arxiv_2503_19275.isConstructibleFrom_updateCol_sub_cycPrev`:
   reconstructing a matrix after deleting a zero column, deleting a column in the nonnegative cone
   of its cyclic neighbors, or subtracting a nonnegative multiple of an adjacent column.
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2503.19275`):
-  - Section 3 (`\label{sec:Column Operators}`):
-    - Definition 3.3 (`\label{def:col_operations}`, lines 382–391): `colJoin`, `colDouble`,
+  - Section 3:
+    - Definition 3.3 (lines 382–391): `colJoin`, `colDouble`,
       `colShift`, `colRescale`, `ColOpStep`, `IsConstructibleFrom`.
     - Remark 3.4 (lines 393–395): `IsConstructibleFrom.trans`.
     - Lemma 3.6 (unlabelled, lines 532–538): `IsPosRescaleShiftFrom.symm`,
       `IsPosRescaleShiftFrom.isConstructibleFrom_iff`, and `exists_zero_rescale_not_symm`.
-  - Section 4, equation in proof of Theorem 4.9 (`\label{Thm:main_2xn}`, lines 638–641):
+  - Section 4, equation in proof of Theorem 4.9 (lines 638–641):
     `isConstructibleFrom_one_fin2`.
   - Section 5, equation in proof of Theorem 5.8 (lines 751–756):
     `isConstructibleFrom_one_fin3_monomial`, `isConstructibleFrom_one_fin3_single_zero`.
@@ -78,7 +78,7 @@ rescalings and cyclic shifts, and column insertion and deletion helpers.
   strictly positive scalars `0 < a` (`IsPosRescaleShiftFrom`) makes both parts (a) and (b) hold.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_19275
 
@@ -90,6 +90,7 @@ variable {m n : ℕ}
 
 /-- **Join**: merge adjacent columns `i.castSucc` and `i.succ` of an `m × (n + 2)` matrix `M`
 into their sum `M.col i.castSucc + M.col i.succ`, producing an `m × (n + 1)` matrix. -/
+@[expose]
 def colJoin (M : Matrix (Fin m) (Fin (n + 2)) ℝ) (i : Fin (n + 1)) :
     Matrix (Fin m) (Fin (n + 1)) ℝ :=
   Matrix.of fun r j ↦
@@ -114,6 +115,7 @@ theorem colJoin_apply (M : Matrix (Fin m) (Fin (n + 2)) ℝ) (i : Fin (n + 1)) (
 
 /-- **Double**: duplicate column `i` of an `m × n` matrix `M` into two adjacent identical columns
 at positions `i.castSucc` and `i.succ`, producing an `m × (n + 1)` matrix. -/
+@[expose]
 def colDouble (M : Matrix (Fin m) (Fin n) ℝ) (i : Fin n) :
     Matrix (Fin m) (Fin (n + 1)) ℝ :=
   Matrix.of fun r j ↦
@@ -135,6 +137,7 @@ theorem colDouble_apply (M : Matrix (Fin m) (Fin n) ℝ) (i : Fin n) (r : Fin m)
 
 /-- **Cyclic Shift**: cyclically shift columns right by one step,
 `[v₁ | v₂ | ⋯ | vₙ] ↦ [vₙ | v₁ | ⋯ | vₙ₋₁]`. -/
+@[expose]
 def colShift (M : Matrix (Fin m) (Fin n) ℝ) : Matrix (Fin m) (Fin n) ℝ :=
   M.submatrix id (finRotate n).symm
 
@@ -147,6 +150,7 @@ theorem colShift_apply (M : Matrix (Fin m) (Fin n) ℝ) (r : Fin m) (j : Fin n) 
     colShift M r j = M r ((finRotate n).symm j) := rfl
 
 /-- Inverse cyclic shift of columns: `[v₁ | v₂ | ⋯ | vₙ] ↦ [v₂ | ⋯ | vₙ | v₁]`. -/
+@[expose]
 def colShiftLeft (M : Matrix (Fin m) (Fin n) ℝ) : Matrix (Fin m) (Fin n) ℝ :=
   M.submatrix id (finRotate n)
 
@@ -160,6 +164,7 @@ theorem colShiftLeft_apply (M : Matrix (Fin m) (Fin n) ℝ) (r : Fin m) (j : Fin
 
 /-- **Re-scale**: multiply column `i` of `M` by scalar `a : ℝ` (with `0 ≤ a` enforced in
 `ColOpStep`). -/
+@[expose]
 def colRescale (M : Matrix (Fin m) (Fin n) ℝ) (i : Fin n) (a : ℝ) :
     Matrix (Fin m) (Fin n) ℝ :=
   M.updateCol i (a • fun r ↦ M r i)
@@ -175,6 +180,7 @@ theorem colRescale_apply (M : Matrix (Fin m) (Fin n) ℝ) (i : Fin n) (a : ℝ) 
   simp [colRescale_def, updateCol_apply]
 
 /-- Delete column `i` of an `m × (n + 1)` matrix `M`, yielding `M.submatrix id i.succAbove`. -/
+@[expose]
 def colDelete (M : Matrix (Fin m) (Fin (n + 1)) ℝ) (i : Fin (n + 1)) :
     Matrix (Fin m) (Fin n) ℝ :=
   M.submatrix id i.succAbove
@@ -220,6 +226,7 @@ inductive PosRescaleShiftStep {m n : ℕ} :
 
 /-- `IsPosRescaleShiftFrom M M'` holds when `M` can be constructed from `M'` using only cyclic
 shifts and strictly positive column rescalings (`0 < a`). -/
+@[expose]
 def IsPosRescaleShiftFrom {m n : ℕ} (M M' : Matrix (Fin m) (Fin n) ℝ) : Prop :=
   Relation.ReflTransGen PosRescaleShiftStep M' M
 
@@ -253,6 +260,7 @@ theorem IsConstructibleFrom.step_left {m n₁ n₂ n₃ : ℕ} {M₃ : Matrix (F
   h₃₂.toIsConstructibleFrom.trans h₂₁
 
 /-- Entrywise nonnegativity of a real matrix. -/
+@[expose]
 def IsNonnegMatrix {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ) : Prop :=
   ∀ r c, 0 ≤ M r c
 
@@ -647,6 +655,7 @@ inductive RescaleShiftStep {m n : ℕ} :
       RescaleShiftStep M (colRescale M i a)
 
 /-- Reflexive-transitive closure of `RescaleShiftStep` allowing zero rescalings. -/
+@[expose]
 def IsRescaleShiftFrom {m n : ℕ} (M M' : Matrix (Fin m) (Fin n) ℝ) : Prop :=
   Relation.ReflTransGen RescaleShiftStep M' M
 
@@ -692,6 +701,7 @@ end CyclicShiftsAndLemma36
 section CyclicNeighborsAndDeletions
 
 /-- Cyclic predecessor in `Fin (n + 1)`. -/
+@[expose]
 def cycPrev {n : ℕ} (i : Fin (n + 1)) : Fin (n + 1) :=
   (finRotate (n + 1)).symm i
 
@@ -700,6 +710,7 @@ theorem cycPrev_def {n : ℕ} (i : Fin (n + 1)) :
     cycPrev i = (finRotate (n + 1)).symm i := rfl
 
 /-- Cyclic successor in `Fin (n + 1)`. -/
+@[expose]
 def cycNext {n : ℕ} (i : Fin (n + 1)) : Fin (n + 1) :=
   finRotate (n + 1) i
 

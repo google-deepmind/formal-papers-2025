@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Felipe Arenas-Uribe, Hasan A. Poonawala,
    Jesse B. Hoagg, "Geometric Conditions for Lossless Convexification in Linear Optimal Control
    with Discrete-Valued Inputs: Real-Time Implementation for Spacecraft Rendezvous",
-   arXiv:2511.07711 (v1), https://arxiv.org/abs/2511.07711v1. Original paper copyright (c) 2026
+   arXiv:2511.07711 (v3), https://arxiv.org/abs/2511.07711v3. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Linter.Style
 # Mayer-Form Equivalence, Normality Preservation, and Lossless Convexification
 
 Formalizes the optimal control problem formulations (Problems 1–3) and the main theoretical
-results of `main.tex` (`arXiv:2511.07711v1`, Sections 2–4):
+results of `main.tex` (`arXiv:2511.07711v3`, Sections 2–4):
 
 - **Optimal control problems (`prob:MICP`, `prob:MICP_Mayer`, `prob:CP_Mayer`)**: admissibility
   and global optimality predicates `IsLagrangeMicpAdmissible`, `IsLagrangeMicpOptimal`,
@@ -66,7 +66,7 @@ results of `main.tex` (`arXiv:2511.07711v1`, Sections 2–4):
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2511.07711v1`, Sections 2–4):
+`main.tex` (`arXiv:2511.07711v3`, Sections 2–4):
 - Section 2: `IsLagrangeMicpAdmissible`, `lagrangeCost`,
   `IsLagrangeMicpOptimal`.
 - Section 3: `IsMayerMicpAdmissible`,
@@ -80,7 +80,7 @@ results of `main.tex` (`arXiv:2511.07711v1`, Sections 2–4):
 ## Formalization notes
 
 Four formalization refinements relative to literal statements in
-`main.tex` (`arXiv:2511.07711v1`) are documented in
+`main.tex` (`arXiv:2511.07711v3`) are documented in
 `Papers/arxiv_2511_07711/README.md` (`## Formalization Notes`) with formal counterexamples in
 `Papers/arxiv_2511_07711/ErrataAndWitnesses.lean`:
 - **Lower epigraph bound in $\mathcal{U}_e$ (`main.tex` line 206)**: $\mathcal{U}_e$ is stated

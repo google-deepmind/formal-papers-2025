@@ -60,9 +60,8 @@ $L^2$-density radial state-transfer theorems on $\mathbb{T}$.
 
 ## Source correspondence
 
-* `main.tex`, Section 1.2 (`\eqref{eq:rotor}`), Section 2
-  (`\label{sec:diffeo_ctrl}`, lines 188, 225, 230–247), and Remark 1 (`\label{rmk:moser}`,
-  lines 275–277).
+* `main.tex`, Section 1.2 (Eq. (1.3)), Section 2
+  (lines 201, 244–262), and Remark 1 (lines 295–297).
 -/
 
 public section

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yusuf Fayziev, Shakhnoza Jumaeva, "On the
-   Cauchy problem for the Langevin-type fractional equation", arXiv:2505.08252v2,
-   https://arxiv.org/abs/2505.08252v2, DOI: https://doi.org/10.29229/uzmj.2025-2-10. Original
+   Cauchy problem for the Langevin-type fractional equation", arXiv:2505.08252v1,
+   https://arxiv.org/abs/2505.08252v1, DOI: https://doi.org/10.29229/uzmj.2025-2-10. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,49 +33,49 @@ expansions on separable Hilbert spaces:
 
 ## Main declarations
 
-* `Papers.«arxiv-2505.08252».LinearPMap.inner_eigenbasis_apply_of_hilbertBasis`,
-  `Papers.«arxiv-2505.08252».LinearPMap.hasLowerBound_of_hilbertBasis`,
-  `Papers.«arxiv-2505.08252».LinearPMap.isNonnegative_of_hilbertBasis`,
-  `Papers.«arxiv-2505.08252».LinearPMap.spectralPVM_eq_realSpectralPVM`,
-  `Papers.«arxiv-2505.08252».LinearPMap.spectralPVM_eq_eigenbasisPVM`,
-  `Papers.«arxiv-2505.08252».LinearPMap.mem_rpow_domain_iff_summable_of_hilbertBasis`,
-  `Papers.«arxiv-2505.08252».LinearPMap.norm_sq_rpow_apply_eq_tsum_of_hilbertBasis`,
-  `Papers.«arxiv-2505.08252».LinearPMap.inner_eigenbasis_rpow_apply`,
-  `Papers.«arxiv-2505.08252».LinearPMap.domain_le_rpow_domain_of_le`,
-  `Papers.«arxiv-2505.08252».LinearPMap.mul_norm_le_norm_rpow_apply_of_hilbertBasis`.
-* `Papers.«arxiv-2505.08252».MeasureTheory.sum_norm_integral_sq_le`,
-  `Papers.«arxiv-2505.08252».MeasureTheory.sum_norm_setIntegral_Ioo_sq_le`,
-  `Papers.«arxiv-2505.08252».MeasureTheory.tsum_norm_setIntegral_Ioo_sq_le`,
-  `Papers.«arxiv-2505.08252».MeasureTheory.tsum_norm_setIntegral_Ioo_sq_le_of_bound`.
-* `Papers.«arxiv-2505.08252».MeasureTheory.hilbert_ae_differentiableAt_of_ac`,
-  `Papers.«arxiv-2505.08252».MeasureTheory.inner_eigenbasis_riemannLiouvilleIntegral`,
-  `Papers.«arxiv-2505.08252».MeasureTheory.inner_eigenbasis_riemannLiouvilleDeriv`,
-  `Papers.«arxiv-2505.08252».MeasureTheory.ae_riemannLiouvilleIntegrable_deriv_of_ac`,
-  `Papers.«arxiv-2505.08252».MeasureTheory.inner_eigenbasis_caputoDeriv_of_ac`,
-  `Papers.«arxiv-2505.08252».MeasureTheory.ae_inner_eigenbasis_caputoDeriv_of_ac`.
-* `Papers.«arxiv-2505.08252».HilbertBasis.continuousOn_tsum_of_tendstoUniformlyOn`,
-  `Papers.«arxiv-2505.08252».HilbertBasis.continuousOn_tsum_of_tail_lt`,
-  `Papers.«arxiv-2505.08252».HilbertBasis.continuousOn_tsum_of_Ico_lt`,
-  `Papers.«arxiv-2505.08252».HilbertBasis.continuousOn_tsum_of_norm_sq_le`,
-  `Papers.«arxiv-2505.08252».LinearPMap.mem_domain_and_apply_of_hasSum_hilbertBasis`,
-  `Papers.«arxiv-2505.08252».LinearPMap.mem_domain_of_tsum_hilbertBasis`,
-  `Papers.«arxiv-2505.08252».LinearPMap.apply_tsum_hilbertBasis`,
-  `Papers.«arxiv-2505.08252».LinearPMap.mem_domain_of_tsum_hilbertBasis_of_hasLowerBound`,
-  `Papers.«arxiv-2505.08252».LinearPMap.apply_tsum_hilbertBasis_of_hasLowerBound`,
+* `Papers.arxiv_2505_08252.LinearPMap.inner_eigenbasis_apply_of_hilbertBasis`,
+  `Papers.arxiv_2505_08252.LinearPMap.hasLowerBound_of_hilbertBasis`,
+  `Papers.arxiv_2505_08252.LinearPMap.isNonnegative_of_hilbertBasis`,
+  `Papers.arxiv_2505_08252.LinearPMap.spectralPVM_eq_realSpectralPVM`,
+  `Papers.arxiv_2505_08252.LinearPMap.spectralPVM_eq_eigenbasisPVM`,
+  `Papers.arxiv_2505_08252.LinearPMap.mem_rpow_domain_iff_summable_of_hilbertBasis`,
+  `Papers.arxiv_2505_08252.LinearPMap.norm_sq_rpow_apply_eq_tsum_of_hilbertBasis`,
+  `Papers.arxiv_2505_08252.LinearPMap.inner_eigenbasis_rpow_apply`,
+  `Papers.arxiv_2505_08252.LinearPMap.domain_le_rpow_domain_of_le`,
+  `Papers.arxiv_2505_08252.LinearPMap.mul_norm_le_norm_rpow_apply_of_hilbertBasis`.
+* `Papers.arxiv_2505_08252.MeasureTheory.sum_norm_integral_sq_le`,
+  `Papers.arxiv_2505_08252.MeasureTheory.sum_norm_setIntegral_Ioo_sq_le`,
+  `Papers.arxiv_2505_08252.MeasureTheory.tsum_norm_setIntegral_Ioo_sq_le`,
+  `Papers.arxiv_2505_08252.MeasureTheory.tsum_norm_setIntegral_Ioo_sq_le_of_bound`.
+* `Papers.arxiv_2505_08252.MeasureTheory.hilbert_ae_differentiableAt_of_ac`,
+  `Papers.arxiv_2505_08252.MeasureTheory.inner_eigenbasis_riemannLiouvilleIntegral`,
+  `Papers.arxiv_2505_08252.MeasureTheory.inner_eigenbasis_riemannLiouvilleDeriv`,
+  `Papers.arxiv_2505_08252.MeasureTheory.ae_riemannLiouvilleIntegrable_deriv_of_ac`,
+  `Papers.arxiv_2505_08252.MeasureTheory.inner_eigenbasis_caputoDeriv_of_ac`,
+  `Papers.arxiv_2505_08252.MeasureTheory.ae_inner_eigenbasis_caputoDeriv_of_ac`.
+* `Papers.arxiv_2505_08252.HilbertBasis.continuousOn_tsum_of_tendstoUniformlyOn`,
+  `Papers.arxiv_2505_08252.HilbertBasis.continuousOn_tsum_of_tail_lt`,
+  `Papers.arxiv_2505_08252.HilbertBasis.continuousOn_tsum_of_Ico_lt`,
+  `Papers.arxiv_2505_08252.HilbertBasis.continuousOn_tsum_of_norm_sq_le`,
+  `Papers.arxiv_2505_08252.LinearPMap.mem_domain_and_apply_of_hasSum_hilbertBasis`,
+  `Papers.arxiv_2505_08252.LinearPMap.mem_domain_of_tsum_hilbertBasis`,
+  `Papers.arxiv_2505_08252.LinearPMap.apply_tsum_hilbertBasis`,
+  `Papers.arxiv_2505_08252.LinearPMap.mem_domain_of_tsum_hilbertBasis_of_hasLowerBound`,
+  `Papers.arxiv_2505_08252.LinearPMap.apply_tsum_hilbertBasis_of_hasLowerBound`,
   `MeasureTheory.riemannLiouvilleIntegral_tsum_hilbertBasis_of_integrable`,
-  `Papers.«arxiv-2505.08252».MeasureTheory.riemannLiouvilleIntegral_tsum_hilbertBasis_of_bound`,
-  `Papers.«arxiv-2505.08252».MeasureTheory.norm_sq_riemannLiouvilleIntegral_tail_le_of_bound`,
-  `Papers.«arxiv-2505.08252».MeasureTheory.caputoDeriv_tsum_hilbertBasis_of_ac`,
-  `Papers.«arxiv-2505.08252».MeasureTheory.absolutelyContinuousOnInterval_tsum_hilbertBasis`,
-  `Papers.«arxiv-2505.08252».MeasureTheory.caputoDeriv_tsum_hilbertBasis_of_bound`.
+  `Papers.arxiv_2505_08252.MeasureTheory.riemannLiouvilleIntegral_tsum_hilbertBasis_of_bound`,
+  `Papers.arxiv_2505_08252.MeasureTheory.norm_sq_riemannLiouvilleIntegral_tail_le_of_bound`,
+  `Papers.arxiv_2505_08252.MeasureTheory.caputoDeriv_tsum_hilbertBasis_of_ac`,
+  `Papers.arxiv_2505_08252.MeasureTheory.absolutelyContinuousOnInterval_tsum_hilbertBasis`,
+  `Papers.arxiv_2505_08252.MeasureTheory.caputoDeriv_tsum_hilbertBasis_of_bound`.
 
 ## Source correspondence
 
-* `main.tex` (arXiv:2505.08252): Section 1 (`\label{defsol}`),
-  Section 2 (`\label{Lemma6}`), Section 3 (`\label{def}`, `\label{eq3}`, `\label{Asj}`).
+* `main.tex` (arXiv:2505.08252): Section 1 (Definition 1.1),
+  Section 2 (Lemma 2.6), Section 3 (Eq. (3.1), Eq. (3.2), Eq. (3.4)).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_08252
 

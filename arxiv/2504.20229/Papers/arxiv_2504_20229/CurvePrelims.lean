@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Helmut Linde, "An improved bound for the
-   ground state of a Schrödinger operator on a loop", arXiv:2504.20229 (v1),
+   ground state of a Schrödinger operator on a loop", arXiv:2504.20229 (v2),
    https://arxiv.org/abs/2504.20229. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,7 +39,7 @@ import Mathlib.Topology.Order.MonotoneContinuity
 # Curve Preliminaries: Tangent Angle, Inverse View, Critical Points, and Energy Projections
 
 Formalization of Section 3 of Helmut Linde, *An improved bound for the ground state energy of a
-Schrödinger operator on a loop* (`arXiv:2504.20229v1`) under standard Lean axioms:
+Schrödinger operator on a loop* (`arXiv:2504.20229v2`) under standard Lean axioms:
 
 * **Section 3.1 (`eq:closure_condition`)**: `exists_isTangentAngle_of_isSmoothStrictlyConvexLoop`
   constructs an oriented tangent-angle parametrization $\phi$ with $\phi' > 0$,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yun Yang, "Geometric flows and
-   space-periodic solitons on the light-cone", arXiv:2502.06035,
+   space-periodic solitons on the light-cone", arXiv:2502.06035v1,
    https://arxiv.org/abs/2502.06035, DOI: https://doi.org/10.1016/j.jde.2026.114666. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -77,10 +77,19 @@ periodic conservation laws under standard Lean axioms.
 
 ## Source correspondence
 
-* `cfc250204.tex` (`arXiv:2502.06035`): Section 1 (Example 1.1,
-  Theorem 1.2 `\label{thm-hk}`, equations `\eqref{curve-evo-light}` and `\eqref{soflow}`),
-  Section 3.1 (`\label{subsec-hk}`, equation `\eqref{klight-evo}`, Lemma 3.2, and the proof of
-  Theorem 1.2), and Section 3.2 (third-order KdV flow and periodic conservation laws).
+* `cfc250204.tex` (`arXiv:2502.06035v1`): Section 1 (Example 1.1 at lines 241–250, Theorem 1.2 at
+  lines 255–260, and equations (1.2) and (1.3) at lines 236–238 and 263–265), Section 3.1
+  (equation (3.3) at lines 737–739, Lemma 3.2 at lines 740–743, and the proof of Theorem 1.2 at
+  lines 744–789), and Section 3.2 (third-order KdV flow and periodic conservation laws at lines
+  790–807).
+
+## Formalization Notes
+
+* Lemma 3.2 (`cfc250204.tex:740-743`) and Theorem 1.2 (`cfc250204.tex:255-260`) are stated in the
+  source text without explicitly specifying closedness, while the Section 3.1 proofs rely on the
+  compact maximum principle (`cfc250204.tex:740-789`). Both `closedHeatFlow_inf_neg_kg_monotoneOn`
+  and `closedHeatFlow_harnack_inequality` make this closedness / spatial `L`-periodicity
+  assumption explicit via `IsClosedLightConeHeatFlow` (modeling closed curves on `AddCircle L`).
 -/
 
 public section
@@ -636,8 +645,10 @@ theorem closedHeatFlow_neg_kg_bddBelow_and_exists_min {L t₀ T_max : ℝ}
   obtain ⟨hbdd, p, _, hp_eq⟩ := periodic_bddBelow_and_exists_eq_iInf h.period_pos hcont hper
   exact ⟨hbdd, p, hp_eq⟩
 
-/-- Along any closed light-cone heat flow on `[t₀, T_max)`, the spatial minimum curvature
-`t ↦ ⨅ p, -kg p t` is nondecreasing. -/
+/-- Lemma 3.2 (`cfc250204.tex:740-743`): along any closed light-cone heat flow on `[t₀, T_max)`
+(making the spatial `L`-periodicity / closedness needed by the compact maximum principle
+explicit via `IsClosedLightConeHeatFlow`), the spatial minimum curvature `t ↦ ⨅ p, -kg p t` is
+nondecreasing. -/
 theorem closedHeatFlow_inf_neg_kg_monotoneOn {L t₀ T_max : ℝ}
     {r T Y : ℝ → ℝ → Fin 3 → ℝ} {g kg : ℝ → ℝ → ℝ}
     (h : IsClosedLightConeHeatFlow L t₀ T_max r T Y g kg) :
@@ -731,13 +742,17 @@ theorem heatFlow_deriv_neg_kg_eq_harnackQuantity {I J : Set ℝ} {r T Y : ℝ �
   ring
 
 /-- Factorization `harnackDifferential g k t₀ p t = k (Q + 1 / (2 (t - t₀)))` along the light-cone
-heat flow. -/
+heat flow for `t ≠ t₀`. -/
 theorem heatFlow_harnackDifferential_eq {I J : Set ℝ} {r T Y : ℝ → ℝ → Fin 3 → ℝ}
     {g kg : ℝ → ℝ → ℝ} (hf : IsLightConeCurveFlow I J r T Y g kg kg (fun _ _ ↦ 0))
-    {t₀ p t : ℝ} (hp : p ∈ interior I) (ht : t ∈ interior J) (hkg : kg p t ≠ 0) :
+    {t₀ p t : ℝ} (hp : p ∈ interior I) (ht : t ∈ interior J) (ht₀ : t ≠ t₀)
+    (hkg : kg p t ≠ 0) :
     harnackDifferential g (fun q τ ↦ -kg q τ) t₀ p t =
       (-kg p t) * (harnackQuantity g (fun q τ ↦ -kg q τ) p t + 1 / (2 * (t - t₀))) := by
+  have hden : 2 * (t - t₀) ≠ 0 := mul_ne_zero two_ne_zero (sub_ne_zero.mpr ht₀)
+  have hk : -kg p t ≠ 0 := neg_ne_zero.mpr hkg
   rw [harnackDifferential_apply, heatFlow_deriv_neg_kg_eq_harnackQuantity hf hp ht hkg]
+  field_simp [hden, hk]
   ring
 
 /-- Evolution equation `Q_t = Q_{ss} + 2 (k_s / k) Q_s + 2 Q² + k_s² / k` for the Harnack quantity
@@ -1039,7 +1054,9 @@ theorem closedHeatFlow_harnackQuantity_ge {L t₀ T_max : ℝ} {r T Y : ℝ → 
     ring
   linarith
 
-/-- Li-Yau differential Harnack inequality: along any closed light-cone heat flow on `[t₀, T_max)`
+/-- Theorem 1.2 (`thm-hk`, `cfc250204.tex:255-260`): Li-Yau differential Harnack inequality.
+Along any closed light-cone heat flow on `[t₀, T_max)` (making the spatial `L`-periodicity /
+closedness needed by the compact maximum principle explicit via `IsClosedLightConeHeatFlow`)
 with `k = -k_g > 0`, `k_t - k_s² / k - k² + k / (2 (t - t₀)) ≥ 0` on `ℝ × (t₀, T_max)`. -/
 theorem closedHeatFlow_harnack_inequality {L t₀ T_max : ℝ} {r T Y : ℝ → ℝ → Fin 3 → ℝ}
     {g kg : ℝ → ℝ → ℝ} (h : IsClosedLightConeHeatFlow L t₀ T_max r T Y g kg)
@@ -1050,7 +1067,7 @@ theorem closedHeatFlow_harnack_inequality {L t₀ T_max : ℝ} {r T Y : ℝ → 
   have ht_int : t ∈ interior (Ico t₀ T_max) := by rwa [interior_Ico]
   have hk_p : 0 < -kg p t := hk_pos p t ⟨ht.1.le, ht.2⟩
   rw [heatFlow_harnackDifferential_eq h.flow (by simp : p ∈ interior (univ : Set ℝ)) ht_int
-    (neg_ne_zero.mp hk_p.ne')]
+    ht.1.ne' (neg_ne_zero.mp hk_p.ne')]
   have hQ := closedHeatFlow_harnackQuantity_ge h hk_pos p t ht
   have hsum : 0 ≤ harnackQuantity g (fun q τ ↦ -kg q τ) p t + 1 / (2 * (t - t₀)) := by
     linarith [show -1 / (2 * (t - t₀)) = -(1 / (2 * (t - t₀))) by ring]

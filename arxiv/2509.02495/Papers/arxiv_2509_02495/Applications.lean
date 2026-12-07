@@ -21,8 +21,11 @@ probability: a representation theorem and applications* (`arXiv:2509.02495v1`).
 ## Main declarations
 
 - `RatioRepresents`, `IsRatioRepresentable`, `IsRegularRatioRepresentable`, `SatisfiesRatioScott`,
+  `SatisfiesBooleanScottT`, `SatisfiesBooleanRatioScott`,
   `IsConfigBalanced`, `isBalancedSeq_replicate_iff_isConfigBalanced`,
   `satisfiesBooleanScottT_iff_satisfiesScottT`,
+  `satisfiesBooleanRatioScott_iff_satisfiesRatioScott`,
+  `counterexample_ratioScott_not_booleanRatioScott`,
   `exists_regularRatioRepresentable_not_isRatioRepresentable`.
 - `KBSFormula`, `kbs_valid_rm`, `kbs_valid_s4`, `kbs_valid_sm`, `TypFormula`, `sigmaDepth`,
   `typFormula_hasDepth_iff`, `not_typ_idempotent_nonRationalizableDist`.
@@ -41,6 +44,14 @@ probability: a representation theorem and applications* (`arXiv:2509.02495v1`).
 
 ## Formalization Notes
 
+- Section 5.1 (`main.tex:1547-1549, 1598-1608`): `SatisfiesBooleanScottT` and
+  `SatisfiesBooleanRatioScott` follow `main.tex:1598-1605` verbatim (using `SelDomWeak σ` and
+  `¬ rel (B i) (A i)` in the `false` branch). For selection dominance, `SelDomStrict` is
+  unconditionally irreflexive, so `satisfiesBooleanScottT_iff_satisfiesScottT` holds with no
+  extra hypotheses; for an arbitrary binary relation `rel`, `SatisfiesBooleanRatioScott` implies
+  `SatisfiesRatioScott`, and the converse requires irreflexivity `∀ X, ¬ rel X X`
+  (`satisfiesBooleanRatioScott_iff_satisfiesRatioScott`, refuted without irreflexivity at
+  $p = 2, q = 1$ by `counterexample_ratioScott_not_booleanRatioScott`).
 - Section 5.2 (`main.tex:1640-1642`): $\min\{n \in \mathbb{N} \mid \sigma^n(A) = A\}$ at
   `main.tex:1640` is $0$ at $n = 0$ and for $n \ge 1$ under `(S2)` holds iff $\sigma(A) = A$
   (`iterate_eq_self_iff_of_selS2`, `nonRationalizableDist_no_pos_iter_univ`); `main.tex:1642`
@@ -48,7 +59,7 @@ probability: a representation theorem and applications* (`arXiv:2509.02495v1`).
   `typFormula_hasDepth_iff`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_02495
 
@@ -75,9 +86,14 @@ lemma ratioRepresents_iff [Fintype Ω] {μ : Ω → ℝ} {k : ℝ} {rel : Set Ω
 /-- An event relation `rel` is $k$-representable by a probability distribution. -/
 def IsRatioRepresentable [Fintype Ω] (k : ℝ) (rel : Set Ω → Set Ω → Prop) : Prop :=
   ∃ μ : Ω → ℝ, IsProbDist μ ∧ RatioRepresents μ k rel
+lemma isRatioRepresentable_iff [Fintype Ω] {k : ℝ} {rel : Set Ω → Set Ω → Prop} :
+    IsRatioRepresentable k rel ↔ ∃ μ : Ω → ℝ, IsProbDist μ ∧ RatioRepresents μ k rel := Iff.rfl
 /-- An event relation `rel` is $k$-representable by a regular probability distribution. -/
 def IsRegularRatioRepresentable [Fintype Ω] (k : ℝ) (rel : Set Ω → Set Ω → Prop) : Prop :=
   ∃ μ : Ω → ℝ, IsRegularProbDist μ ∧ RatioRepresents μ k rel
+lemma isRegularRatioRepresentable_iff [Fintype Ω] {k : ℝ} {rel : Set Ω → Set Ω → Prop} :
+    IsRegularRatioRepresentable k rel ↔
+      ∃ μ : Ω → ℝ, IsRegularProbDist μ ∧ RatioRepresents μ k rel := Iff.rfl
 lemma IsRegularRatioRepresentable.isRatioRepresentable [Fintype Ω] {k : ℝ}
     {rel : Set Ω → Set Ω → Prop} (h : IsRegularRatioRepresentable k rel) :
     IsRatioRepresentable k rel := let ⟨μ, hμ, hrep⟩ := h; ⟨μ, hμ.isProbDist, hrep⟩
@@ -164,16 +180,31 @@ def SatisfiesRatioScott (rel : Set Ω → Set Ω → Prop) (p q : ℕ) : Prop :=
   ∀ (m : ℕ) (A B : Fin (m + 1) → Set Ω), IsRatioBalanced rel p q A B →
     (∀ i, i < Fin.last m → rel (A i) (B i) ∨ ¬ rel (B i) (A i)) →
     ¬ rel (A (Fin.last m)) (B (Fin.last m))
+lemma satisfiesRatioScott_iff {rel : Set Ω → Set Ω → Prop} {p q : ℕ} :
+    SatisfiesRatioScott rel p q ↔
+      ∀ (m : ℕ) (A B : Fin (m + 1) → Set Ω), IsRatioBalanced rel p q A B →
+        (∀ i, i < Fin.last m → rel (A i) (B i) ∨ ¬ rel (B i) (A i)) →
+        ¬ rel (A (Fin.last m)) (B (Fin.last m)) := Iff.rfl
 /-- The Boolean cancellation scheme `(S[t])` (`main.tex:1598`) for selection dominance. -/
 def SatisfiesBooleanScottT (σ : Set Ω → Set Ω) (p q : ℕ) : Prop :=
   ∀ (m : ℕ) (A B : Fin (m + 1) → Set Ω) (f : Fin (m + 1) → Bool), f (Fin.last m) = true →
-    (∀ i, if f i then SelDomStrict σ (A i) (B i)
-      else ¬ SelDomStrict σ (A i) (B i) ∧ SelDomWeak σ (A i) (B i)) → ¬ IsConfigBalanced p q f A B
+    (∀ i, if f i then SelDomStrict σ (A i) (B i) else SelDomWeak σ (A i) (B i)) →
+    ¬ IsConfigBalanced p q f A B
+lemma satisfiesBooleanScottT_iff {σ : Set Ω → Set Ω} {p q : ℕ} :
+    SatisfiesBooleanScottT σ p q ↔
+      ∀ (m : ℕ) (A B : Fin (m + 1) → Set Ω) (f : Fin (m + 1) → Bool), f (Fin.last m) = true →
+        (∀ i, if f i then SelDomStrict σ (A i) (B i) else SelDomWeak σ (A i) (B i)) →
+        ¬ IsConfigBalanced p q f A B := Iff.rfl
 /-- The Boolean cancellation scheme `(S[t])` for a comparative ratio relation `rel`. -/
 def SatisfiesBooleanRatioScott (rel : Set Ω → Set Ω → Prop) (p q : ℕ) : Prop :=
   ∀ (m : ℕ) (A B : Fin (m + 1) → Set Ω) (f : Fin (m + 1) → Bool), f (Fin.last m) = true →
-    (∀ i, if f i then rel (A i) (B i) else ¬ rel (A i) (B i) ∧ ¬ rel (B i) (A i)) →
+    (∀ i, if f i then rel (A i) (B i) else ¬ rel (B i) (A i)) →
     ¬ IsConfigBalanced p q f A B
+lemma satisfiesBooleanRatioScott_iff {rel : Set Ω → Set Ω → Prop} {p q : ℕ} :
+    SatisfiesBooleanRatioScott rel p q ↔
+      ∀ (m : ℕ) (A B : Fin (m + 1) → Set Ω) (f : Fin (m + 1) → Bool), f (Fin.last m) = true →
+        (∀ i, if f i then rel (A i) (B i) else ¬ rel (B i) (A i)) →
+        ¬ IsConfigBalanced p q f A B := Iff.rfl
 private lemma configSum_eq_weightedOcc {n : ℕ} (sp wp : Set Ω → Set Ω → Prop) (u v : ℕ)
     (A B S : Fin n → Set Ω) (f : Fin n → Bool)
     (hf : ∀ i, if f i then sp (A i) (B i) else ¬ sp (A i) (B i) ∧ wp (A i) (B i)) (ω : Ω)
@@ -196,59 +227,292 @@ theorem isConfigBalanced_iff_isTBalanced {n : ℕ} (σ : Set Ω → Set Ω) (p q
   rw [occStrictA_def, occWeakA_def, occStrictB_def, occWeakB_def,
     ← configSum_eq_weightedOcc (SelDomStrict σ) (SelDomWeak σ) q p A B A f hf ω,
     ← configSum_eq_weightedOcc (SelDomStrict σ) (SelDomWeak σ) p q A B B f hf ω]; rfl
-private lemma booleanScott_iff (sp wp : Set Ω → Set Ω → Prop) (p q : ℕ)
+private lemma booleanScott_to_scott (sp wp : Set Ω → Set Ω → Prop) (p q : ℕ)
     (bal : ∀ {n}, (Fin n → Set Ω) → (Fin n → Set Ω) → Prop)
     (hiff : ∀ {m : ℕ} (A B : Fin (m + 1) → Set Ω) (f : Fin (m + 1) → Bool),
       (∀ i, if f i then sp (A i) (B i) else ¬ sp (A i) (B i) ∧ wp (A i) (B i)) →
-      (IsConfigBalanced p q f A B ↔ bal A B)) :
-    (∀ (m : ℕ) (A B : Fin (m + 1) → Set Ω) (f : Fin (m + 1) → Bool), f (Fin.last m) = true →
-      (∀ i, if f i then sp (A i) (B i) else ¬ sp (A i) (B i) ∧ wp (A i) (B i)) →
-      ¬ IsConfigBalanced p q f A B) ↔
-    (∀ (m : ℕ) (A B : Fin (m + 1) → Set Ω), bal A B →
+      (IsConfigBalanced p q f A B ↔ bal A B))
+    (hB : ∀ (m : ℕ) (A B : Fin (m + 1) → Set Ω) (f : Fin (m + 1) → Bool), f (Fin.last m) = true →
+      (∀ i, if f i then sp (A i) (B i) else wp (A i) (B i)) → ¬ IsConfigBalanced p q f A B) :
+    ∀ (m : ℕ) (A B : Fin (m + 1) → Set Ω), bal A B →
       (∀ i, i < Fin.last m → sp (A i) (B i) ∨ wp (A i) (B i)) →
-      ¬ sp (A (Fin.last m)) (B (Fin.last m))) := by
+      ¬ sp (A (Fin.last m)) (B (Fin.last m)) := by
   classical
-  refine ⟨fun hB m A B hbal hdom hlast ↦ ?_, fun hS m A B f hflast hf hcfg ↦ ?_⟩
-  · let f : Fin (m + 1) → Bool := fun i ↦ decide (sp (A i) (B i))
-    have hf : ∀ i, if f i then sp (A i) (B i) else ¬ sp (A i) (B i) ∧ wp (A i) (B i) := fun i ↦ by
-      by_cases hs : sp (A i) (B i) <;> [simp [f, hs]; simp [f, hs,
-        ((lt_or_eq_of_le (Fin.le_last i)).elim (hdom i) fun h ↦ h ▸ Or.inl hlast).resolve_left hs]]
-    exact hB m A B f (decide_eq_true hlast) hf ((hiff A B f hf).mpr hbal)
-  · refine hS m A B ((hiff A B f hf).mp hcfg) (fun i _ ↦ ?_)
-      (by simpa [hflast] using hf (Fin.last m))
-    have hi := hf i; cases hfi : f i <;> simp only [hfi, Bool.false_eq_true, ↓reduceIte] at hi
-    exacts [Or.inr hi.2, Or.inl hi]
+  intro m A B hbal hdom hlast
+  let f : Fin (m + 1) → Bool := fun i ↦ decide (sp (A i) (B i))
+  have hf : ∀ i, if f i then sp (A i) (B i) else ¬ sp (A i) (B i) ∧ wp (A i) (B i) := fun i ↦ by
+    by_cases hs : sp (A i) (B i)
+    · simp [f, hs]
+    · simp [f, hs,
+        ((lt_or_eq_of_le (Fin.le_last i)).elim (hdom i) fun h ↦ h ▸ Or.inl hlast).resolve_left hs]
+  refine hB m A B f (decide_eq_true hlast) (fun i ↦ ?_) ((hiff A B f hf).mpr hbal)
+  have hi := hf i; cases hfi : f i <;> simp only [hfi, Bool.false_eq_true, ↓reduceIte] at hi ⊢
+  exacts [hi.2, hi]
+private lemma booleanScott_of_scott (sp wp : Set Ω → Set Ω → Prop) (p q : ℕ)
+    (bal : ∀ {n}, (Fin n → Set Ω) → (Fin n → Set Ω) → Prop)
+    (hdiag : ∀ X Y : Set Ω, sp X Y → wp X Y → (¬ sp X X ∧ wp X X) ∧ (¬ sp Y Y ∧ wp Y Y))
+    (hiff : ∀ {m : ℕ} (A B : Fin (m + 1) → Set Ω) (f : Fin (m + 1) → Bool),
+      (∀ i, if f i then sp (A i) (B i) else ¬ sp (A i) (B i) ∧ wp (A i) (B i)) →
+      (IsConfigBalanced p q f A B ↔ bal A B))
+    (hS : ∀ (m : ℕ) (A B : Fin (m + 1) → Set Ω), bal A B →
+      (∀ i, i < Fin.last m → sp (A i) (B i) ∨ wp (A i) (B i)) →
+      ¬ sp (A (Fin.last m)) (B (Fin.last m))) :
+    ∀ (m : ℕ) (A B : Fin (m + 1) → Set Ω) (f : Fin (m + 1) → Bool), f (Fin.last m) = true →
+      (∀ i, if f i then sp (A i) (B i) else wp (A i) (B i)) → ¬ IsConfigBalanced p q f A B := by
+  classical
+  intro m A B f hflast hf hcfg
+  let entries (i : Fin m) : List (Set Ω × Set Ω × Bool) :=
+    let j := i.castSucc
+    if f j then [(A j, B j, true)]
+    else if sp (A j) (B j) then [(A j, B j, true), (A j, A j, false), (B j, B j, false)]
+    else [(A j, B j, false)]
+  let pref : List (Set Ω × Set Ω × Bool) := (List.finRange m).flatMap entries
+  let all : List (Set Ω × Set Ω × Bool) := pref ++ [(A (Fin.last m), B (Fin.last m), true)]
+  have hall_len : all.length = pref.length + 1 := by simp [all]
+  let A' : Fin (pref.length + 1) → Set Ω := fun k ↦ (all[k.1]'(k.2.trans_eq hall_len.symm)).1
+  let B' : Fin (pref.length + 1) → Set Ω := fun k ↦ (all[k.1]'(k.2.trans_eq hall_len.symm)).2.1
+  let f' : Fin (pref.length + 1) → Bool := fun k ↦ (all[k.1]'(k.2.trans_eq hall_len.symm)).2.2
+  have hlast_sp : sp (A (Fin.last m)) (B (Fin.last m)) := by simpa [hflast] using hf (Fin.last m)
+  have hall_mem : ∀ x ∈ all, if x.2.2 then sp x.1 x.2.1 else ¬ sp x.1 x.2.1 ∧ wp x.1 x.2.1 := by
+    intro x hx
+    rcases List.mem_append.mp hx with hpref | hlast_mem
+    · obtain ⟨i, _, hxi⟩ := List.mem_flatMap.mp hpref
+      have hi := hf i.castSucc
+      dsimp only [entries] at hxi
+      cases hfi : f i.castSucc
+      · simp only [hfi, Bool.false_eq_true, ↓reduceIte] at hi hxi
+        by_cases hsp : sp (A i.castSucc) (B i.castSucc)
+        · simp only [hsp, ↓reduceIte, List.mem_cons, List.not_mem_nil, or_false] at hxi
+          obtain ⟨hX, hY⟩ := hdiag _ _ hsp hi
+          rcases hxi with rfl | rfl | rfl <;> simp [hsp, hX, hY]
+        · simp only [hsp, ↓reduceIte, List.mem_singleton] at hxi
+          subst hxi; simp [hsp, hi]
+      · simp only [hfi, ↓reduceIte, List.mem_singleton] at hxi
+        subst hxi; simpa [hfi] using hi
+    · rw [List.mem_singleton.mp hlast_mem]; exact hlast_sp
+  have hf' : ∀ k, if f' k then sp (A' k) (B' k) else ¬ sp (A' k) (B' k) ∧ wp (A' k) (B' k) :=
+    fun k ↦ hall_mem _ (List.getElem_mem _)
+  have hcfg' : IsConfigBalanced p q f' A' B' := by
+    rw [isConfigBalanced_iff] at hcfg ⊢
+    intro ω
+    let lTerm (X : Set Ω) (b : Bool) : ℕ := if ω ∈ X then leftMult p q b else 0
+    let rTerm (Y : Set Ω) (b : Bool) : ℕ := if ω ∈ Y then rightMult p q b else 0
+    have hpref_sum : ∃ C : ℕ,
+        (pref.map fun x ↦ lTerm x.1 x.2.2).sum =
+          ((List.finRange m).map fun i ↦ lTerm (A i.castSucc) (f i.castSucc)).sum + C ∧
+        (pref.map fun x ↦ rTerm x.2.1 x.2.2).sum =
+          ((List.finRange m).map fun i ↦ rTerm (B i.castSucc) (f i.castSucc)).sum + C := by
+      have hind : ∀ L : List (Fin m), ∃ C : ℕ,
+          ((L.flatMap entries).map fun x ↦ lTerm x.1 x.2.2).sum =
+            (L.map fun i ↦ lTerm (A i.castSucc) (f i.castSucc)).sum + C ∧
+          ((L.flatMap entries).map fun x ↦ rTerm x.2.1 x.2.2).sum =
+            (L.map fun i ↦ rTerm (B i.castSucc) (f i.castSucc)).sum + C := by
+        intro L; induction L with
+        | nil => exact ⟨0, by simp⟩
+        | cons i L ih =>
+          obtain ⟨C, ihL, ihR⟩ := ih
+          have hent : ∃ c : ℕ,
+              ((entries i).map fun x ↦ lTerm x.1 x.2.2).sum =
+                lTerm (A i.castSucc) (f i.castSucc) + c ∧
+              ((entries i).map fun x ↦ rTerm x.2.1 x.2.2).sum =
+                rTerm (B i.castSucc) (f i.castSucc) + c := by
+            dsimp only [entries]
+            cases hfi : f i.castSucc
+            · simp only [Bool.false_eq_true, ↓reduceIte]
+              by_cases hsp : sp (A i.castSucc) (B i.castSucc)
+              · simp only [hsp, ↓reduceIte, List.map_cons, List.map_nil, List.sum_cons,
+                  List.sum_nil, add_zero]
+                refine ⟨(if ω ∈ A i.castSucc then q else 0) +
+                  (if ω ∈ B i.castSucc then p else 0), ?_, ?_⟩ <;>
+                · dsimp [lTerm, rTerm, leftMult, rightMult]
+                  split_ifs <;> omega
+              · simp [hsp, lTerm, rTerm]
+            · simp [lTerm, rTerm]
+          obtain ⟨c, hcl, hcr⟩ := hent
+          refine ⟨c + C, ?_, ?_⟩ <;>
+          · simp only [List.flatMap_cons, List.map_append, List.sum_append, List.map_cons,
+              List.sum_cons, ihL, ihR, hcl, hcr]; omega
+      exact hind (List.finRange m)
+    obtain ⟨C, hCL, hCR⟩ := hpref_sum
+    have hsum_eq : ∀ {k : ℕ} (g : Fin k → ℕ),
+        (∑ i : Fin k, g i) = ((List.finRange k).map g).sum := fun g ↦ by
+      rw [← Fin.sum_ofFn]
+      congr 1
+      refine List.ext_getElem (by simp) fun j hj _ ↦ ?_
+      rw [List.getElem_ofFn, List.getElem_map, List.getElem_finRange]; rfl
+    have hL_all : (∑ k : Fin (pref.length + 1), lTerm (A' k) (f' k)) =
+        (all.map fun x ↦ lTerm x.1 x.2.2).sum := by
+      rw [← Fin.sum_ofFn]
+      congr 1
+      refine List.ext_getElem (by simp [hall_len]) fun j hj _ ↦ ?_
+      rw [List.getElem_ofFn, List.getElem_map]
+    have hR_all : (∑ k : Fin (pref.length + 1), rTerm (B' k) (f' k)) =
+        (all.map fun x ↦ rTerm x.2.1 x.2.2).sum := by
+      rw [← Fin.sum_ofFn]
+      congr 1
+      refine List.ext_getElem (by simp [hall_len]) fun j hj _ ↦ ?_
+      rw [List.getElem_ofFn, List.getElem_map]
+    have hω := hcfg ω
+    change (∑ i : Fin (m + 1), lTerm (A i) (f i)) =
+      ∑ i : Fin (m + 1), rTerm (B i) (f i) at hω
+    rw [Fin.sum_univ_castSucc, hsum_eq (fun i : Fin m ↦ lTerm (A i.castSucc) (f i.castSucc)),
+      Fin.sum_univ_castSucc, hsum_eq (fun i : Fin m ↦ rTerm (B i.castSucc) (f i.castSucc))] at hω
+    change (∑ k : Fin (pref.length + 1), lTerm (A' k) (f' k)) =
+      ∑ k : Fin (pref.length + 1), rTerm (B' k) (f' k)
+    rw [hL_all, hR_all]
+    simp only [all, List.map_append, List.sum_append, List.map_cons, List.map_nil, List.sum_cons,
+      List.sum_nil, add_zero, hCL, hCR]
+    have hlastL : lTerm (A (Fin.last m)) true = lTerm (A (Fin.last m)) (f (Fin.last m)) := by
+      rw [hflast]
+    have hlastR : rTerm (B (Fin.last m)) true = rTerm (B (Fin.last m)) (f (Fin.last m)) := by
+      rw [hflast]
+    rw [hlastL, hlastR]; omega
+  refine hS pref.length A' B' ((hiff A' B' f' hf').mp hcfg') (fun k _ ↦ ?_) ?_
+  · have hk := hf' k; cases hfk : f' k <;> simp only [hfk, Bool.false_eq_true, ↓reduceIte] at hk
+    exacts [Or.inr hk.2, Or.inl hk]
+  · have hlast_get : all[pref.length]'(by simp [all]) =
+        (A (Fin.last m), B (Fin.last m), true) := by simp [all]
+    change sp (all[pref.length]'(by simp [all])).1 (all[pref.length]'(by simp [all])).2.1
+    rw [hlast_get]; exact hlast_sp
 /-- Exact equivalence between Boolean `(S[t])` and `SatisfiesScottT`. -/
 theorem satisfiesBooleanScottT_iff_satisfiesScottT (σ : Set Ω → Set Ω) (p q : ℕ) :
     SatisfiesBooleanScottT σ p q ↔ SatisfiesScottT σ p q := by
   unfold SatisfiesBooleanScottT; rw [satisfiesScottT_iff]; simp_rw [selDomStar_iff]
-  exact booleanScott_iff (SelDomStrict σ) (SelDomWeak σ) p q (fun A B ↦ IsTBalanced σ p q A B)
-    fun A B f hf ↦ isConfigBalanced_iff_isTBalanced σ p q A B f hf
-/-- Exact equivalence between Boolean `(S[t])` for `rel` and `SatisfiesRatioScott`. -/
-theorem satisfiesBooleanRatioScott_iff_satisfiesRatioScott (rel : Set Ω → Set Ω → Prop)
-    (p q : ℕ) : SatisfiesBooleanRatioScott rel p q ↔ SatisfiesRatioScott rel p q := by
-  unfold SatisfiesBooleanRatioScott SatisfiesRatioScott
-  refine booleanScott_iff rel (fun X Y ↦ ¬ rel Y X) p q (fun A B ↦ IsRatioBalanced rel p q A B)
-    fun A B f hf ↦ ?_
+  refine ⟨booleanScott_to_scott (SelDomStrict σ) (SelDomWeak σ) p q
+      (fun A B ↦ IsTBalanced σ p q A B)
+      (fun A B f hf ↦ isConfigBalanced_iff_isTBalanced σ p q A B f hf),
+    booleanScott_of_scott (SelDomStrict σ) (SelDomWeak σ) p q (fun A B ↦ IsTBalanced σ p q A B)
+      (fun X Y ⟨a, ha, _⟩ ⟨b, hb, _⟩ ↦ ?_)
+      (fun A B f hf ↦ isConfigBalanced_iff_isTBalanced σ p q A B f hf)⟩
+  subst ha hb
+  exact ⟨⟨selDomStrict_irrefl σ {a}, ⟨a, rfl, fun hd ↦ (selStateDom_iff.mp hd).1 rfl⟩⟩,
+    ⟨selDomStrict_irrefl σ {b}, ⟨b, rfl, fun hd ↦ (selStateDom_iff.mp hd).1 rfl⟩⟩⟩
+private lemma isConfigBalanced_iff_isRatioBalanced {m : ℕ} (rel : Set Ω → Set Ω → Prop)
+    (p q : ℕ) (A B : Fin (m + 1) → Set Ω) (f : Fin (m + 1) → Bool)
+    (hf : ∀ i, if f i then rel (A i) (B i) else ¬ rel (A i) (B i) ∧ ¬ rel (B i) (A i)) :
+    IsConfigBalanced p q f A B ↔ IsRatioBalanced rel p q A B := by
   classical
   rw [isConfigBalanced_iff]; unfold IsRatioBalanced; refine forall_congr' fun ω ↦ ?_
   rw [← configSum_eq_weightedOcc rel (fun X Y ↦ ¬ rel Y X) q p A B A f hf ω,
     ← configSum_eq_weightedOcc rel (fun X Y ↦ ¬ rel Y X) p q A B B f hf ω]; rfl
-/-- Probabilistic soundness of `(Scott[k])` for $k = p / q$ (`0 < q`). -/
-theorem satisfiesRatioScott_of_ratioRepresents [Fintype Ω] {μ : Ω → ℝ} {p q : ℕ}
+/-- Boolean `(S[t])` for `rel` unconditionally implies `SatisfiesRatioScott`. -/
+theorem SatisfiesBooleanRatioScott.satisfiesRatioScott {rel : Set Ω → Set Ω → Prop} {p q : ℕ}
+    (hB : SatisfiesBooleanRatioScott rel p q) : SatisfiesRatioScott rel p q :=
+  booleanScott_to_scott rel (fun X Y ↦ ¬ rel Y X) p q (fun A B ↦ IsRatioBalanced rel p q A B)
+    (fun A B f hf ↦ isConfigBalanced_iff_isRatioBalanced rel p q A B f hf) hB
+/-- Equivalence between Boolean `(S[t])` for an irreflexive relation `rel` and
+`SatisfiesRatioScott`. -/
+theorem satisfiesBooleanRatioScott_iff_satisfiesRatioScott (rel : Set Ω → Set Ω → Prop)
+    (p q : ℕ) (hirr : ∀ X : Set Ω, ¬ rel X X) :
+    SatisfiesBooleanRatioScott rel p q ↔ SatisfiesRatioScott rel p q :=
+  ⟨SatisfiesBooleanRatioScott.satisfiesRatioScott,
+    booleanScott_of_scott rel (fun X Y ↦ ¬ rel Y X) p q (fun A B ↦ IsRatioBalanced rel p q A B)
+      (fun X Y _ _ ↦ ⟨⟨hirr X, hirr X⟩, ⟨hirr Y, hirr Y⟩⟩)
+      (fun A B f hf ↦ isConfigBalanced_iff_isRatioBalanced rel p q A B f hf)⟩
+/-- Probabilistic soundness of Boolean `(S[t])` for `k = p / q` (`0 < q`). -/
+theorem satisfiesBooleanRatioScott_of_ratioRepresents [Fintype Ω] {μ : Ω → ℝ} {p q : ℕ}
     {rel : Set Ω → Set Ω → Prop} (hq : 0 < q) (hrep : RatioRepresents μ ((p : ℝ) / q) rel) :
-    SatisfiesRatioScott rel p q := by
-  rw [← satisfiesBooleanRatioScott_iff_satisfiesRatioScott]
+    SatisfiesBooleanRatioScott rel p q := by
   have hqR : (0 : ℝ) < q := Nat.cast_pos.mpr hq
   intro m A B f hflast hf; refine not_isConfigBalanced_of_bounds μ (fun i ↦ ?_) ?_
   · have hi := hf i; cases hfi : f i <;> simp only [hfi, Bool.false_eq_true, ↓reduceIte] at hi
-    · have h := not_lt.mp ((hrep (B i) (A i)).not.mp hi.2)
+    · have h := not_lt.mp ((hrep (B i) (A i)).not.mp hi)
       rw [div_mul_eq_mul_div, le_div_iff₀ hqR] at h; dsimp [leftMult, rightMult]; linarith
     · have h := (hrep (A i) (B i)).mp hi
       rw [div_mul_eq_mul_div, div_lt_iff₀ hqR] at h; dsimp [leftMult, rightMult]; linarith
   · have h := (hrep _ _).mp (by simpa [hflast] using hf (Fin.last m))
     rw [div_mul_eq_mul_div, div_lt_iff₀ hqR] at h; rw [hflast]
     dsimp [leftMult, rightMult]; linarith
+/-- Probabilistic soundness of `(Scott[k])` for $k = p / q$ (`0 < q`). -/
+theorem satisfiesRatioScott_of_ratioRepresents [Fintype Ω] {μ : Ω → ℝ} {p q : ℕ}
+    {rel : Set Ω → Set Ω → Prop} (hq : 0 < q) (hrep : RatioRepresents μ ((p : ℝ) / q) rel) :
+    SatisfiesRatioScott rel p q :=
+  (satisfiesBooleanRatioScott_of_ratioRepresents hq hrep).satisfiesRatioScott
+/-- Counterexample on `Fin 2` ($p = 2$, $q = 1$) showing that without irreflexivity
+($\forall X,\, \neg \text{rel } X\, X$), `SatisfiesRatioScott rel 2 1` does not entail
+`SatisfiesBooleanRatioScott rel 2 1`. -/
+theorem counterexample_ratioScott_not_booleanRatioScott :
+    ∃ rel : Set (Fin 2) → Set (Fin 2) → Prop,
+      SatisfiesRatioScott rel 2 1 ∧ ¬ SatisfiesBooleanRatioScott rel 2 1 := by
+  classical
+  let rel : Set (Fin 2) → Set (Fin 2) → Prop := fun X Y ↦
+    let a0 := (0 : Fin 2) ∈ X; let a1 := (1 : Fin 2) ∈ X
+    let b0 := (0 : Fin 2) ∈ Y; let b1 := (1 : Fin 2) ∈ Y
+    (a0 ∧ ¬ a1 ∧ ¬ b0 ∧ b1) ∨ (a0 ∧ a1 ∧ b0 ∧ ¬ b1) ∨ (a0 ∧ ¬ a1 ∧ b0 ∧ ¬ b1) ∨
+      (¬ a0 ∧ a1 ∧ ¬ b0 ∧ b1) ∨ (a0 ∧ a1 ∧ b0 ∧ b1) ∨ (¬ a0 ∧ ¬ a1 ∧ (b0 ∨ b1)) ∨
+      (¬ a0 ∧ a1 ∧ b0 ∧ b1)
+  refine ⟨rel, fun m A B hbal hdom hlast ↦ ?_, fun hB ↦ ?_⟩
+  · have hdom_all : ∀ i : Fin (m + 1), rel (A i) (B i) ∨ ¬ rel (B i) (A i) := fun i ↦
+      (lt_or_eq_of_le (Fin.le_last i)).elim (hdom i) fun h ↦ h ▸ Or.inl hlast
+    have hle_all : ∀ i : Fin (m + 1),
+        (if (0 : Fin 2) ∈ A i ∧ rel (A i) (B i) then 1 else 0) +
+          (if (1 : Fin 2) ∈ A i ∧ rel (A i) (B i) then 1 else 0) +
+          2 * ((if (0 : Fin 2) ∈ A i ∧ ¬ rel (A i) (B i) ∧ ¬ rel (B i) (A i) then 1 else 0) +
+            (if (1 : Fin 2) ∈ A i ∧ ¬ rel (A i) (B i) ∧ ¬ rel (B i) (A i) then 1 else 0)) ≤
+        2 * ((if (0 : Fin 2) ∈ B i ∧ rel (A i) (B i) then 1 else 0) +
+            (if (1 : Fin 2) ∈ B i ∧ rel (A i) (B i) then 1 else 0)) +
+          ((if (0 : Fin 2) ∈ B i ∧ ¬ rel (A i) (B i) ∧ ¬ rel (B i) (A i) then 1 else 0) +
+            (if (1 : Fin 2) ∈ B i ∧ ¬ rel (A i) (B i) ∧ ¬ rel (B i) (A i) then 1 else 0)) ∧
+        ((if (0 : Fin 2) ∈ A i ∧ rel (A i) (B i) then 1 else 0) +
+          (if (1 : Fin 2) ∈ A i ∧ rel (A i) (B i) then 1 else 0) +
+          2 * ((if (0 : Fin 2) ∈ A i ∧ ¬ rel (A i) (B i) ∧ ¬ rel (B i) (A i) then 1 else 0) +
+            (if (1 : Fin 2) ∈ A i ∧ ¬ rel (A i) (B i) ∧ ¬ rel (B i) (A i) then 1 else 0)) =
+        2 * ((if (0 : Fin 2) ∈ B i ∧ rel (A i) (B i) then 1 else 0) +
+            (if (1 : Fin 2) ∈ B i ∧ rel (A i) (B i) then 1 else 0)) +
+          ((if (0 : Fin 2) ∈ B i ∧ ¬ rel (A i) (B i) ∧ ¬ rel (B i) (A i) then 1 else 0) +
+            (if (1 : Fin 2) ∈ B i ∧ ¬ rel (A i) (B i) ∧ ¬ rel (B i) (A i) then 1 else 0)) →
+          ((¬ (0 : Fin 2) ∈ A i ∧ ¬ (1 : Fin 2) ∈ A i ∧ ¬ (0 : Fin 2) ∈ B i ∧
+              ¬ (1 : Fin 2) ∈ B i) ∨
+            ((0 : Fin 2) ∈ A i ∧ (1 : Fin 2) ∈ A i ∧ (0 : Fin 2) ∈ B i ∧
+              ¬ (1 : Fin 2) ∈ B i))) := fun i ↦ by
+      have hi := hdom_all i
+      by_cases ha0 : (0 : Fin 2) ∈ A i <;> by_cases ha1 : (1 : Fin 2) ∈ A i <;>
+        by_cases hb0 : (0 : Fin 2) ∈ B i <;> by_cases hb1 : (1 : Fin 2) ∈ B i <;>
+        simp [rel, ha0, ha1, hb0, hb1] at hi ⊢
+    have h0 := hbal 0; have h1 := hbal 1
+    have hsum : ∑ i : Fin (m + 1),
+        ((if (0 : Fin 2) ∈ A i ∧ rel (A i) (B i) then 1 else 0) +
+          (if (1 : Fin 2) ∈ A i ∧ rel (A i) (B i) then 1 else 0) +
+          2 * ((if (0 : Fin 2) ∈ A i ∧ ¬ rel (A i) (B i) ∧ ¬ rel (B i) (A i) then 1 else 0) +
+            (if (1 : Fin 2) ∈ A i ∧ ¬ rel (A i) (B i) ∧ ¬ rel (B i) (A i) then 1 else 0))) =
+        ∑ i : Fin (m + 1),
+        (2 * ((if (0 : Fin 2) ∈ B i ∧ rel (A i) (B i) then 1 else 0) +
+            (if (1 : Fin 2) ∈ B i ∧ rel (A i) (B i) then 1 else 0)) +
+          ((if (0 : Fin 2) ∈ B i ∧ ¬ rel (A i) (B i) ∧ ¬ rel (B i) (A i) then 1 else 0) +
+            (if (1 : Fin 2) ∈ B i ∧ ¬ rel (A i) (B i) ∧ ¬ rel (B i) (A i) then 1 else 0))) := by
+      simp only [Finset.sum_add_distrib, ← Finset.mul_sum]; linarith
+    have heq_each : ∀ i : Fin (m + 1),
+        (¬ (0 : Fin 2) ∈ A i ∧ ¬ (1 : Fin 2) ∈ A i ∧ ¬ (0 : Fin 2) ∈ B i ∧
+          ¬ (1 : Fin 2) ∈ B i) ∨
+        ((0 : Fin 2) ∈ A i ∧ (1 : Fin 2) ∈ A i ∧ (0 : Fin 2) ∈ B i ∧
+          ¬ (1 : Fin 2) ∈ B i) := fun i ↦ by
+      refine (hle_all i).2 ?_
+      by_contra hne
+      have hlt := lt_of_le_of_ne (hle_all i).1 hne
+      have := Finset.sum_lt_sum (fun j _ ↦ (hle_all j).1) ⟨i, Finset.mem_univ i, hlt⟩
+      omega
+    have h1_lt : ∑ i : Fin (m + 1),
+        (2 * (if (1 : Fin 2) ∈ B i ∧ rel (A i) (B i) then 1 else 0) +
+          (if (1 : Fin 2) ∈ B i ∧ ¬ rel (A i) (B i) ∧ ¬ rel (B i) (A i) then 1 else 0)) <
+        ∑ i : Fin (m + 1),
+        ((if (1 : Fin 2) ∈ A i ∧ rel (A i) (B i) then 1 else 0) +
+          2 * (if (1 : Fin 2) ∈ A i ∧ ¬ rel (A i) (B i) ∧ ¬ rel (B i) (A i) then 1 else 0)) := by
+      refine Finset.sum_lt_sum (fun i _ ↦ ?_) ⟨Fin.last m, Finset.mem_univ _, ?_⟩
+      · rcases heq_each i with ⟨ha0, ha1, hb0, hb1⟩ | ⟨ha0, ha1, hb0, hb1⟩ <;>
+          simp [rel, ha0, ha1, hb0, hb1]
+      · rcases heq_each (Fin.last m) with ⟨ha0, ha1, hb0, hb1⟩ | ⟨ha0, ha1, hb0, hb1⟩
+        · exfalso; simp [rel, ha0, ha1, hb0, hb1] at hlast
+        · simp [rel, ha0, ha1, hb0, hb1]
+    simp only [Finset.sum_add_distrib, ← Finset.mul_sum] at h1_lt
+    simp only [one_mul] at h1; linarith
+  · let A : Fin 3 → Set (Fin 2) := ![{0}, {0, 1}, {0}]
+    let B : Fin 3 → Set (Fin 2) := ![{1}, {0}, {0}]
+    let f : Fin 3 → Bool := ![false, true, true]
+    refine hB 2 A B f rfl (fun i ↦ ?_) ?_
+    · fin_cases i <;> simp [A, B, f, rel]
+    · rw [isConfigBalanced_iff]; intro ω
+      rw [Fin.sum_univ_three, Fin.sum_univ_three]
+      fin_cases ω <;> simp [A, B, f, leftMult, rightMult]
 
 /-- **Corollary (`main.tex:1558`).** Whenever $1 \le k < q$, there exists a regularly
 $k$-representable comparative probability relation on a finite state space that is not
@@ -348,6 +612,25 @@ def KBSFormula.sem {α : Type*} (σ : Set Ω → Set Ω) (val : α → Set Ω) :
   | .know φ => {_ω : Ω | sem σ val φ = Set.univ}
   | .condBel φ ψ => {_ω : Ω | σ (sem σ val φ) ⊆ sem σ val ψ}
   | .condStrong φ ψ => {_ω : Ω | σ (sem σ val φ) = sem σ val ψ}
+@[simp] lemma KBSFormula.sem_atom {α : Type*} (σ : Set Ω → Set Ω) (val : α → Set Ω) (p : α) :
+    KBSFormula.sem σ val (.atom p) = val p := by rfl
+@[simp] lemma KBSFormula.sem_and {α : Type*} (σ : Set Ω → Set Ω) (val : α → Set Ω)
+    (φ ψ : KBSFormula α) :
+    KBSFormula.sem σ val (.and φ ψ) = KBSFormula.sem σ val φ ∩ KBSFormula.sem σ val ψ := by rfl
+@[simp] lemma KBSFormula.sem_neg {α : Type*} (σ : Set Ω → Set Ω) (val : α → Set Ω)
+    (φ : KBSFormula α) :
+    KBSFormula.sem σ val (.neg φ) = (KBSFormula.sem σ val φ)ᶜ := by rfl
+@[simp] lemma KBSFormula.sem_know {α : Type*} (σ : Set Ω → Set Ω) (val : α → Set Ω)
+    (φ : KBSFormula α) :
+    KBSFormula.sem σ val (.know φ) = {_ω : Ω | KBSFormula.sem σ val φ = Set.univ} := by rfl
+@[simp] lemma KBSFormula.sem_condBel {α : Type*} (σ : Set Ω → Set Ω) (val : α → Set Ω)
+    (φ ψ : KBSFormula α) :
+    KBSFormula.sem σ val (.condBel φ ψ) =
+      {_ω : Ω | σ (KBSFormula.sem σ val φ) ⊆ KBSFormula.sem σ val ψ} := by rfl
+@[simp] lemma KBSFormula.sem_condStrong {α : Type*} (σ : Set Ω → Set Ω) (val : α → Set Ω)
+    (φ ψ : KBSFormula α) :
+    KBSFormula.sem σ val (.condStrong φ ψ) =
+      {_ω : Ω | σ (KBSFormula.sem σ val φ) = KBSFormula.sem σ val ψ} := by rfl
 @[simp] lemma KBSFormula.sem_or {α : Type*} (σ : Set Ω → Set Ω) (val : α → Set Ω)
     (φ ψ : KBSFormula α) :
     KBSFormula.sem σ val (.or φ ψ) = KBSFormula.sem σ val φ ∪ KBSFormula.sem σ val ψ := by
@@ -381,7 +664,7 @@ private lemma sem_finConj {α : Type*} (σ : Set Ω → Set Ω) (val : α → Se
     ∀ {n : ℕ} (ψ : Fin (n + 1) → KBSFormula α),
       KBSFormula.sem σ val (KBSFormula.finConj ψ) = ⋂ i, KBSFormula.sem σ val (ψ i)
   | 0, _ => by ext; simp [KBSFormula.finConj]
-  | _ + 1, _ => by ext; simp [KBSFormula.finConj, KBSFormula.sem, sem_finConj, Fin.forall_fin_succ']
+  | _ + 1, _ => by ext; simp [KBSFormula.finConj, sem_finConj, Fin.forall_fin_succ']
 /-- Semantic validity of `(S4_n)` in $\mathcal{L}_{\mathsf{KBS}}$ under `(S4)` (`main.tex:1625`). -/
 theorem kbs_valid_s4 {α : Type*} {σ : Set Ω → Set Ω} (h4 : SelS4 σ) (val : α → Set Ω) (n : ℕ)
     (φ : KBSFormula α) (ψ : Fin (n + 1) → KBSFormula α) :
@@ -419,10 +702,28 @@ def TypFormula.iff {α : Type*} (φ ψ : TypFormula α) : TypFormula α := .and 
 /-- Iterated typicality $\nabla^n \varphi$. -/
 def TypFormula.iterTyp {α : Type*} : ℕ → TypFormula α → TypFormula α
   | 0, φ => φ | n + 1, φ => .typ (TypFormula.iterTyp n φ)
+@[simp] lemma TypFormula.iterTyp_zero {α : Type*} (φ : TypFormula α) :
+    TypFormula.iterTyp 0 φ = φ := by rfl
+@[simp] lemma TypFormula.iterTyp_succ {α : Type*} (n : ℕ) (φ : TypFormula α) :
+    TypFormula.iterTyp (n + 1) φ = .typ (TypFormula.iterTyp n φ) := by rfl
 /-- Truth-set semantics for `TypFormula` (`main.tex:1632`). -/
 def TypFormula.sem {α : Type*} (σ : Set Ω → Set Ω) (val : α → Set Ω) : TypFormula α → Set Ω
   | .atom p => val p | .and φ ψ => sem σ val φ ∩ sem σ val ψ | .neg φ => (sem σ val φ)ᶜ
   | .know φ => {_ω : Ω | sem σ val φ = Set.univ} | .typ φ => σ (sem σ val φ)
+@[simp] lemma TypFormula.sem_atom {α : Type*} (σ : Set Ω → Set Ω) (val : α → Set Ω) (p : α) :
+    TypFormula.sem σ val (.atom p) = val p := by rfl
+@[simp] lemma TypFormula.sem_and {α : Type*} (σ : Set Ω → Set Ω) (val : α → Set Ω)
+    (φ ψ : TypFormula α) :
+    TypFormula.sem σ val (.and φ ψ) = TypFormula.sem σ val φ ∩ TypFormula.sem σ val ψ := by rfl
+@[simp] lemma TypFormula.sem_neg {α : Type*} (σ : Set Ω → Set Ω) (val : α → Set Ω)
+    (φ : TypFormula α) :
+    TypFormula.sem σ val (.neg φ) = (TypFormula.sem σ val φ)ᶜ := by rfl
+@[simp] lemma TypFormula.sem_know {α : Type*} (σ : Set Ω → Set Ω) (val : α → Set Ω)
+    (φ : TypFormula α) :
+    TypFormula.sem σ val (.know φ) = {_ω : Ω | TypFormula.sem σ val φ = Set.univ} := by rfl
+@[simp] lemma TypFormula.sem_typ {α : Type*} (σ : Set Ω → Set Ω) (val : α → Set Ω)
+    (φ : TypFormula α) :
+    TypFormula.sem σ val (.typ φ) = σ (TypFormula.sem σ val φ) := by rfl
 @[simp] lemma TypFormula.sem_imp {α : Type*} (σ : Set Ω → Set Ω) (val : α → Set Ω)
     (φ ψ : TypFormula α) : TypFormula.sem σ val (.imp φ ψ) =
       {ω : Ω | ω ∈ TypFormula.sem σ val φ → ω ∈ TypFormula.sem σ val ψ} := by
@@ -430,7 +731,7 @@ def TypFormula.sem {α : Type*} (σ : Set Ω → Set Ω) (val : α → Set Ω) :
 @[simp] lemma TypFormula.sem_iff {α : Type*} (σ : Set Ω → Set Ω) (val : α → Set Ω)
     (φ ψ : TypFormula α) : TypFormula.sem σ val (.iff φ ψ) =
       {ω : Ω | ω ∈ TypFormula.sem σ val φ ↔ ω ∈ TypFormula.sem σ val ψ} := by
-  ext; simp [TypFormula.iff, TypFormula.sem, iff_iff_implies_and_implies]
+  ext; simp [TypFormula.iff, iff_iff_implies_and_implies]
 @[simp] lemma TypFormula.sem_iterTyp {α : Type*} (σ : Set Ω → Set Ω) (val : α → Set Ω) :
     ∀ (n : ℕ) (φ : TypFormula α),
       TypFormula.sem σ val (TypFormula.iterTyp n φ) = σ^[n] (TypFormula.sem σ val φ)
@@ -490,6 +791,8 @@ theorem exists_sigma_iter_eq_of_selS2 [Finite Ω] {σ : Set Ω → Set Ω} (h2 :
 /-- Stabilization $\sigma$-depth $\min\{n \in \mathbb{N} \mid \sigma^{n+1}(A) = \sigma^n(A)\}$. -/
 noncomputable def sigmaDepth (σ : Set Ω → Set Ω) (A : Set Ω) : ℕ :=
   sInf {n : ℕ | σ^[n + 1] A = σ^[n] A}
+lemma sigmaDepth_def (σ : Set Ω → Set Ω) (A : Set Ω) :
+    sigmaDepth σ A = sInf {n : ℕ | σ^[n + 1] A = σ^[n] A} := by rfl
 /-- Characterization of `sigmaDepth σ ⟦φ⟧ = n + 1` by the typicality formula (`main.tex:1642`). -/
 theorem typFormula_hasDepth_iff [Finite Ω] {α : Type*} {σ : Set Ω → Set Ω} (h2 : SelS2 σ)
     (val : α → Set Ω) (φ : TypFormula α) (n : ℕ) (ω : Ω) :
@@ -541,7 +844,8 @@ def IsQuotaRepresentable [Fintype Ω] (G : SimpleVotingGame Ω) : Prop :=
 
 lemma isQuotaRepresentable_def [Fintype Ω] (G : SimpleVotingGame Ω) :
     IsQuotaRepresentable G =
-      ∃ (m : Ω → ℝ) (q : ℝ), (∀ ω, 0 < m ω) ∧ ∀ X : Set Ω, X ∈ G.winning ↔ q ≤ eventProb m X := rfl
+      ∃ (m : Ω → ℝ) (q : ℝ), (∀ ω, 0 < m ω) ∧ ∀ X : Set Ω, X ∈ G.winning ↔ q ≤ eventProb m X :=
+  by rfl
 
 lemma isQuotaRepresentable_iff [Fintype Ω] {G : SimpleVotingGame Ω} :
     IsQuotaRepresentable G ↔
@@ -568,7 +872,7 @@ def blockingGame (σ : Set Ω → Set Ω) (hM1 : SelM1 σ) (ω : Ω) : SimpleVot
 
 @[simp]
 lemma blockingGame_winning (σ : Set Ω → Set Ω) (hM1 : SelM1 σ) (ω : Ω) :
-    (blockingGame σ hM1 ω).winning = blockingCoalitions σ ω := rfl
+    (blockingGame σ hM1 ω).winning = blockingCoalitions σ ω := by rfl
 
 lemma mem_blockingGame_iff {σ : Set Ω → Set Ω} {hM1 : SelM1 σ} {ω : Ω} {X : Set Ω} :
     X ∈ (blockingGame σ hM1 ω).winning ↔ ¬ SelStateDom σ ω X := Iff.rfl
@@ -709,6 +1013,10 @@ theorem isQuotaRepresentable_blockingGame [Fintype Ω] {σ : Set Ω → Set Ω} 
 def IsStablyDecisive [Fintype Ω] (m : Ω → ℝ) (t : ℝ) (X C : Set Ω) : Prop :=
   C ⊆ X ∧ (X.Nonempty → C.Nonempty) ∧
     ∀ Y ⊆ X, (Y ∩ C).Nonempty → t * eventProb m Y < eventProb m (Y ∩ C)
+lemma isStablyDecisive_iff [Fintype Ω] {m : Ω → ℝ} {t : ℝ} {X C : Set Ω} :
+    IsStablyDecisive m t X C ↔
+      C ⊆ X ∧ (X.Nonempty → C.Nonempty) ∧
+        ∀ Y ⊆ X, (Y ∩ C).Nonempty → t * eventProb m Y < eventProb m (Y ∩ C) := Iff.rfl
 /-- Under regular $\mu$ and $t \in [1/2, 1)$, $\sigma_{\mu, t}(X)$ is stably decisive for $X$. -/
 theorem isStablyDecisive_stableRevisionOp [Fintype Ω] {μ : Ω → ℝ} (hμ : IsRegularProbDist μ)
     {t : ℝ} (ht0 : 1 / 2 ≤ t) (ht1 : t < 1) (X : Set Ω) :
@@ -745,9 +1053,13 @@ theorem stableRevisionOp_subset_of_isStablyDecisive [Fintype Ω] {μ : Ω → �
 
 /-- Real department voting weights `(30, 25, 10, 4, 3, 2, 2)` of the College Council. -/
 def collegeCouncilWeights : Fin 7 → ℝ := ![30, 25, 10, 4, 3, 2, 2]
+lemma collegeCouncilWeights_def : collegeCouncilWeights = ![30, 25, 10, 4, 3, 2, 2] := by rfl
 /-- Normalized probability distribution of the College Council (`total weight = 76`). -/
 noncomputable def collegeCouncilDist : Fin 7 → ℝ := fun i ↦ collegeCouncilWeights i / 76
+lemma collegeCouncilDist_def (i : Fin 7) :
+    collegeCouncilDist i = collegeCouncilWeights i / 76 := by rfl
 /-- Simple-majority selection operator $\sigma$ of the College Council (`main.tex:1695`). -/
+@[expose]
 noncomputable def collegeCouncilOp : Set (Fin 7) → Set (Fin 7) :=
   stableRevisionOp collegeCouncilDist (1 / 2)
 /-- `collegeCouncilDist` is a regular probability distribution on `Fin 7`. -/
@@ -895,7 +1207,7 @@ theorem satisfiesScottT_of_representsSelection [Fintype Ω] {μ : Ω → ℝ} {�
     rw [div_mul_eq_mul_div, div_lt_iff₀ hqR] at hlt; rw [ha, eventProb_singleton]; linarith
   intro m A B f hflast hf; refine not_isConfigBalanced_of_bounds μ (fun i ↦ ?_) ?_
   · have hi := hf i; cases hfi : f i <;> simp only [hfi, Bool.false_eq_true, ↓reduceIte] at hi
-    · obtain ⟨b, hb, hnot⟩ := hi.2; rw [hb, eventProb_singleton]; dsimp [leftMult, rightMult]
+    · obtain ⟨b, hb, hnot⟩ := hi; rw [hb, eventProb_singleton]; dsimp [leftMult, rightMult]
       by_cases hbA : b ∈ A i
       · exact (mul_le_mul_of_nonneg_right hpqR (hμ.nonneg b)).trans
           (mul_le_mul_of_nonneg_left (single_le_eventProb hμ.nonneg hbA) (Nat.cast_nonneg p))
@@ -916,17 +1228,13 @@ theorem collegeCouncilOp_not_satisfiesScottT_two_one :
     rw [collegeCouncilOp, selDomStrict_singleton_iff,
       selStateDom_stableRevisionOp_half_iff hprob, Set.mem_singleton_iff, eventProb_singleton]
     exact ⟨hxy, div_lt_div_of_pos_right hlt (by norm_num)⟩
-  have hns2 : ¬ SelDomStrict collegeCouncilOp (A 2) (B 2) := fun ⟨x, hx, _⟩ ↦ by
-    have h5 : (5 : Fin 7) = x := Set.mem_singleton_iff.mp (hx ▸ by simp [A])
-    have h6 : (6 : Fin 7) = x := Set.mem_singleton_iff.mp (hx ▸ by simp [A])
-    exact absurd (h5.trans h6.symm) (by decide)
   have hw2 : SelDomWeak collegeCouncilOp (A 2) (B 2) := by
     dsimp [A, B, collegeCouncilOp]; rw [selDomWeak_singleton_iff,
       selStateDom_stableRevisionOp_half_iff hprob, eventProb_pair _ (by decide)]
     rintro ⟨_, hlt⟩; norm_num [collegeCouncilDist, collegeCouncilWeights] at hlt
   intro hB; refine hB 3 A B f rfl (fun i ↦ ?_) ?_
   · fin_cases i <;> [exact hs 4 5 (by decide) (by norm_num [collegeCouncilWeights]);
-      exact hs 4 6 (by decide) (by norm_num [collegeCouncilWeights]); exact ⟨hns2, hw2⟩;
+      exact hs 4 6 (by decide) (by norm_num [collegeCouncilWeights]); exact hw2;
       exact hs 3 4 (by decide) (by norm_num [collegeCouncilWeights])]
   · classical
     rw [isConfigBalanced_iff]; intro ω; rw [Fin.sum_univ_four, Fin.sum_univ_four]

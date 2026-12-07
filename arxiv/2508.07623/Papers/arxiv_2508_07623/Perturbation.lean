@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhun Gou, Nan-Jing Huang, Jian-Hao Kang,
    Jen-Chih Yao, "Nash Equilibria of Noncooperative/Mixed Differential Games with Density
-   Constraints in Infinite Dimensions", arXiv:2508.07623 (v1), https://arxiv.org/abs/2508.07623.
+   Constraints in Infinite Dimensions", arXiv:2508.07623 (v2), https://arxiv.org/abs/2508.07623.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,35 +23,35 @@ This module develops the block control operator curve, perturbed equilibrium and
 inequality formulations on `U_ε^n`, perturbed game convergence conditions, and uniform operator-norm
 convergence for backward operator solutions, noncooperative and mixed game operators, and payoff
 drifts, together with eventual coercivity and negative definiteness, formalized in Lean with
-standard axioms.
+standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.«arxiv-2508.07623».blockControlCurve`,
-  `Papers.«arxiv-2508.07623».norm_controlOp_sub_le_norm_blockControlCurve`,
-  `Papers.«arxiv-2508.07623».IsPerturbedNNE`, `Papers.«arxiv-2508.07623».IsPerturbedNNEVI`,
-  `Papers.«arxiv-2508.07623».IsPerturbedMNEVI`, `Papers.«arxiv-2508.07623».TendstoPerturbedGame`,
-  `Papers.«arxiv-2508.07623».tendstoPerturbedGame_const`:
+- `Papers.arxiv_2508_07623.blockControlCurve`,
+  `Papers.arxiv_2508_07623.norm_controlOp_sub_le_norm_blockControlCurve`,
+  `Papers.arxiv_2508_07623.IsPerturbedNNE`, `Papers.arxiv_2508_07623.IsPerturbedNNEVI`,
+  `Papers.arxiv_2508_07623.IsPerturbedMNEVI`, `Papers.arxiv_2508_07623.TendstoPerturbedGame`,
+  `Papers.arxiv_2508_07623.tendstoPerturbedGame_const`:
   block control operator curve `B(t) = [B_{ij}(t)]`, perturbed equilibrium and variational
   inequality problems on `U_ε^n`, and perturbed game convergence conditions.
-- `Papers.«arxiv-2508.07623».tendsto_backwardOperator_of_tendstoPerturbedGame`,
-  `Papers.«arxiv-2508.07623».tendsto_nneGameOperator_of_tendstoPerturbedGame`,
-  `Papers.«arxiv-2508.07623».tendsto_gamePayoffConst_of_tendstoPerturbedGame`,
-  `Papers.«arxiv-2508.07623».tendsto_mneGameOperator_of_tendstoPerturbedGame`,
-  `Papers.«arxiv-2508.07623».eventually_isCoerciveOperator_of_tendsto`,
-  `Papers.«arxiv-2508.07623».exists_nat_isCoerciveOperator_perturbed`:
+- `Papers.arxiv_2508_07623.tendsto_backwardOperator_of_tendstoPerturbedGame`,
+  `Papers.arxiv_2508_07623.tendsto_nneGameOperator_of_tendstoPerturbedGame`,
+  `Papers.arxiv_2508_07623.tendsto_gamePayoffConst_of_tendstoPerturbedGame`,
+  `Papers.arxiv_2508_07623.tendsto_mneGameOperator_of_tendstoPerturbedGame`,
+  `Papers.arxiv_2508_07623.eventually_isCoerciveOperator_of_tendsto`,
+  `Papers.arxiv_2508_07623.exists_nat_isCoerciveOperator_perturbed`:
   uniform operator-norm convergence of backward operator solutions `Y_{ik}`, game operators `P_k`
   and `P_k^{\mathrm{MNE}}`, payoff drifts `Q_k`, and eventual coercivity / negative definiteness.
 
 ## Source correspondence
 
-Anchored to `Gou-2025_Cournot_game.tex` (`arXiv:2508.07623v1`):
+Anchored to `Gou-2025_Cournot_game.tex` (`arXiv:2508.07623v2`):
 
-- Section 3.2, Problem 3.3 (`\label{39}`), Problem 3.4 (`\label{32}`),
-  Assumption 3.2 (`\label{21}`), and Problem 4.2 (`\label{70}`):
+- Section 3.2, Problem 3.3, Problem 3.4,
+  Assumption 3.2, and Problem 4.2:
   `blockControlCurve`, `IsPerturbedNNE`, `IsPerturbedNNEVI`, `IsPerturbedMNEVI`,
   `TendstoPerturbedGame`.
-- Lemma 3.2 (`\label{14}`), Lemma 3.3 (`\label{33}`), and Corollary 3.1 (`\label{37}`):
+- Lemma 3.2, Lemma 3.3, and Corollary 3.1:
   `tendsto_backwardOperator_of_tendstoPerturbedGame`,
   `tendsto_nneGameOperator_of_tendstoPerturbedGame`,
   `tendsto_gamePayoffConst_of_tendstoPerturbedGame`,
@@ -59,7 +59,7 @@ Anchored to `Gou-2025_Cournot_game.tex` (`arXiv:2508.07623v1`):
   `eventually_isCoerciveOperator_of_tendsto`, `exists_nat_isCoerciveOperator_perturbed`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set Filter Topology
 open scoped InnerProductSpace RealInnerProductSpace ENNReal NNReal
@@ -98,6 +98,7 @@ private lemma norm_marketSingle_le {a b : ℝ} {n : ℕ} (j : Fin n) (η : Spati
 
 /-- Continuous block control operator curve `B ∈ C([s, T], L(H^n))` assembled from the cross-market
 control operators `B_{ij}(t) ∈ L(H)` via `(B(t) v)_i = ∑_j B_{ij}(t) v_j`. -/
+@[expose]
 noncomputable def blockControlCurve {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n) :
     C(Icc s T, MarketL2 a b n →L[ℝ] MarketL2 a b n) :=
   ∑ i : Fin n, ∑ j : Fin n,
@@ -198,6 +199,7 @@ theorem norm_controlOp_sub_le_norm_blockControlCurve {a b s T : ℝ} {n : ℕ}
 /-- Perturbed noncooperative Nash equilibrium predicate on `perturbedMarketSet a b ε₁ ε₂`:
 `v ∈ U_ε^n` and for every market `i`, almost everywhere where `0 < v_i(x)`, the market payoff
 satisfies `⟪\widehat{V}_{ik}, v_i⟫_H ≤ \widehat{V}_{ik}(x)`. -/
+@[expose]
 def IsPerturbedNNE {a b s T : ℝ} {n : ℕ} (G_k : DifferentialGame a b s T n) (hsT : s ≤ T)
     (ε₁ : ℝ) (ε₂ : EuclideanSpace ℝ (Fin n)) (v : MarketL2 a b n) : Prop :=
   v ∈ perturbedMarketSet a b ε₁ ε₂ ∧
@@ -213,7 +215,7 @@ theorem isPerturbedNNE_def {a b s T : ℝ} {n : ℕ} (G_k : DifferentialGame a b
           0 < v i x → ⟪marketPayoff G_k hsT v i, v i⟫ ≤ marketPayoff G_k hsT v i x) :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isPerturbedNNE_iff {a b s T : ℝ} {n : ℕ} {G_k : DifferentialGame a b s T n} {hsT : s ≤ T}
     {ε₁ : ℝ} {ε₂ : EuclideanSpace ℝ (Fin n)} {v : MarketL2 a b n} :
     IsPerturbedNNE G_k hsT ε₁ ε₂ v ↔
@@ -225,10 +227,11 @@ theorem isPerturbedNNE_iff {a b s T : ℝ} {n : ℕ} {G_k : DifferentialGame a b
 theorem isPerturbedNNE_zero_iff_isNNE {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n)
     (hsT : s ≤ T) (v : MarketL2 a b n) :
     IsPerturbedNNE G hsT 0 (0 : EuclideanSpace ℝ (Fin n)) v ↔ IsNNE G hsT v := by
-  rw [isPerturbedNNE_iff, isNNE_iff, perturbedMarketSet_zero]
+  rw [isPerturbedNNE_iff (G_k := G), isNNE_iff (G := G), perturbedMarketSet_zero]
 
 /-- Perturbed noncooperative variational inequality formulation on `perturbedMarketSet a b ε₁ ε₂`:
 `v ∈ U_ε^n` and `0 ≤ ⟪P_k v + Q_k, Z - v⟫_{H^n}` for all `Z ∈ U_ε^n`. -/
+@[expose]
 def IsPerturbedNNEVI {a b s T : ℝ} {n : ℕ} (G_k : DifferentialGame a b s T n) (hsT : s ≤ T)
     (ε₁ : ℝ) (ε₂ : EuclideanSpace ℝ (Fin n)) (v : MarketL2 a b n) : Prop :=
   v ∈ perturbedMarketSet a b ε₁ ε₂ ∧
@@ -244,7 +247,7 @@ theorem isPerturbedNNEVI_def {a b s T : ℝ} {n : ℕ} (G_k : DifferentialGame a
           0 ≤ ⟪nneGameOperator G_k hsT v + gamePayoffConst G_k hsT, Z - v⟫) :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isPerturbedNNEVI_iff {a b s T : ℝ} {n : ℕ} {G_k : DifferentialGame a b s T n}
     {hsT : s ≤ T} {ε₁ : ℝ} {ε₂ : EuclideanSpace ℝ (Fin n)} {v : MarketL2 a b n} :
     IsPerturbedNNEVI G_k hsT ε₁ ε₂ v ↔
@@ -256,7 +259,7 @@ theorem isPerturbedNNEVI_iff {a b s T : ℝ} {n : ℕ} {G_k : DifferentialGame a
 theorem isPerturbedNNEVI_zero_iff_isNNEVI {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n)
     (hsT : s ≤ T) (v : MarketL2 a b n) :
     IsPerturbedNNEVI G hsT 0 (0 : EuclideanSpace ℝ (Fin n)) v ↔ IsNNEVI G hsT v := by
-  rw [isPerturbedNNEVI_iff, isNNEVI_iff, perturbedMarketSet_zero]
+  rw [isPerturbedNNEVI_iff (G_k := G), isNNEVI_iff (G := G), perturbedMarketSet_zero]
 
 /-- Equivalence between `IsPerturbedNNEVI` and `GameTheory.IsVariationalInequalitySol` on
 `perturbedMarketSet a b ε₁ ε₂` for `z ↦ nneGameOperator G_k hsT z + gamePayoffConst G_k hsT`. -/
@@ -266,7 +269,7 @@ theorem isPerturbedNNEVI_iff_isVariationalInequalitySol {a b s T : ℝ} {n : ℕ
     IsPerturbedNNEVI G_k hsT ε₁ ε₂ v ↔
       GameTheory.IsVariationalInequalitySol (perturbedMarketSet a b ε₁ ε₂)
         (fun z ↦ nneGameOperator G_k hsT z + gamePayoffConst G_k hsT) v := by
-  rw [isPerturbedNNEVI_iff, GameTheory.isVariationalInequalitySol_iff]
+  rw [isPerturbedNNEVI_iff (G_k := G_k), GameTheory.isVariationalInequalitySol_iff]
 
 /-- At zero perturbation, `errataCounterexampleDensity` satisfies `IsPerturbedNNE` for the
 `1`-coercive game `nneErrataCounterexampleGame`. -/
@@ -284,6 +287,7 @@ theorem not_isPerturbedNNEVI_errataCounterexampleDensity :
 
 /-- Perturbed mixed Nash equilibrium variational inequality on `perturbedMarketSet a b ε₁ ε₂`:
 `v ∈ U_ε^n` and `⟪P_k^{\mathrm{MNE}} v + Q_k, Z - v⟫_{H^n} ≤ 0` for all `Z ∈ U_ε^n`. -/
+@[expose]
 def IsPerturbedMNEVI {a b s T : ℝ} {n : ℕ} (G_k : DifferentialGame a b s T n) (hsT : s ≤ T)
     (ε₁ : ℝ) (ε₂ : EuclideanSpace ℝ (Fin n)) (v : MarketL2 a b n) : Prop :=
   v ∈ perturbedMarketSet a b ε₁ ε₂ ∧
@@ -299,7 +303,7 @@ theorem isPerturbedMNEVI_def {a b s T : ℝ} {n : ℕ} (G_k : DifferentialGame a
           ⟪mneGameOperator G_k hsT v + gamePayoffConst G_k hsT, Z - v⟫ ≤ 0) :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isPerturbedMNEVI_iff {a b s T : ℝ} {n : ℕ} {G_k : DifferentialGame a b s T n}
     {hsT : s ≤ T} {ε₁ : ℝ} {ε₂ : EuclideanSpace ℝ (Fin n)} {v : MarketL2 a b n} :
     IsPerturbedMNEVI G_k hsT ε₁ ε₂ v ↔
@@ -311,7 +315,7 @@ theorem isPerturbedMNEVI_iff {a b s T : ℝ} {n : ℕ} {G_k : DifferentialGame a
 theorem isPerturbedMNEVI_zero_iff_isMNEVI {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n)
     (hsT : s ≤ T) (v : MarketL2 a b n) :
     IsPerturbedMNEVI G hsT 0 (0 : EuclideanSpace ℝ (Fin n)) v ↔ IsMNEVI G hsT v := by
-  rw [isPerturbedMNEVI_iff, isMNEVI_iff, perturbedMarketSet_zero]
+  rw [isPerturbedMNEVI_iff (G_k := G), isMNEVI_iff (G := G), perturbedMarketSet_zero]
 
 /-- Equivalence between `IsPerturbedMNEVI` and `GameTheory.IsVariationalInequalitySol` on
 `perturbedMarketSet a b ε₁ ε₂` for the negated affine operator

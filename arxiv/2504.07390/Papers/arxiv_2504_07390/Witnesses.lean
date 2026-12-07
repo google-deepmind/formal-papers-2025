@@ -12,6 +12,8 @@ module
 -/
 
 public import Papers.arxiv_2504_07390.PatchworkCircuit
+public import Papers.arxiv_2504_07390.UniversalGateGap
+import Papers.arxiv_2504_07390.BHHBridge
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
@@ -20,15 +22,17 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 This file constructs concrete, non-degenerate qubit-circuit witnesses (`d = 2`, `t = 1`, system
 sizes `N = 2, 3, 4, 6`) jointly inhabiting every headline theorem of the formalization:
 
-* `nonHaarTwoQubitMix`: the `1/2`-Haar + `1/2`-identity two-qubit unitary ensemble on `U(4)`,
-  proved to be a probability measure, strictly non-Haar (`nonHaarTwoQubitMix ≠ haarProbUnitary`),
-  with exact spectral gap `spectralGap nonHaarTwoQubitMix 1 = 1 / 2`.
+* `nonHaarTwoQubitMix` (`1/2`-Haar + `1/2`-identity, gap `1 / 2`) and
+  `nonHaarTwoQubitThreeQuarterMix` (`3/4`-Haar + `1/4`-identity, gap `3 / 4`): strictly non-Haar
+  two-qubit unitary ensembles on `U(4)`.
 * `spectralGap_local1DHaarEnsemble_three_two_one`: exact spectral gap `1 / 2` for the 3-qubit
   1D local Haar random circuit at `t = 1`.
 * `spectralGap_brickworkHaarEnsemble_two_two_one`: exact spectral gap `1` for the 4-qubit
   1D brickwork Haar random circuit at `t = 1`.
 * Joint non-vacuity witnesses for Lemma 1, Proposition 1, Theorem 1, Proposition 2, Theorem 2,
-  Brandão–Harrow–Horodecki Lemma 4, and the patchwork circuit depth-scaling theorems.
+  Brandão–Harrow–Horodecki Lemma 4 (both relative-error and additive-error/diamond-norm),
+  universal gate spectral-gap characterization (`UniversalGateGap`), and time-varying-layer /
+  time-varying-block patchwork circuit depth-scaling theorems.
 -/
 
 public section
@@ -481,6 +485,264 @@ theorem witness_bhh_and_patchwork_brickwork :
       linarith)
     (patchworkHaarEnsemble_exact_one_design (by decide) (by decide) (by decide))
   exact hpw.mono (by norm_num)
+
+/-- Second strictly non-Haar two-qubit ensemble on `U(4)`: `3 / 4` Haar + `1 / 4` identity,
+used with `nonHaarTwoQubitMix` to form genuinely time-varying non-Haar circuit ensembles. -/
+noncomputable def nonHaarTwoQubitThreeQuarterMix :
+    Measure (Matrix.unitaryGroup (Fin 2 → Fin 2) ℂ) :=
+  ENNReal.ofReal (3 / 4) • haarProbUnitary (Fin 2 → Fin 2) +
+    ENNReal.ofReal (1 / 4) • Measure.dirac 1
+
+lemma isProbabilityMeasure_nonHaarTwoQubitThreeQuarterMix :
+    IsProbabilityMeasure nonHaarTwoQubitThreeQuarterMix := by
+  have hhaar : IsProbabilityMeasure (haarProbUnitary (Fin 2 → Fin 2)) :=
+    haarProbUnitary_isProbabilityMeasure
+  refine ⟨?_⟩
+  simp only [nonHaarTwoQubitThreeQuarterMix, add_apply, smul_apply, smul_eq_mul,
+    hhaar.measure_univ, Measure.dirac_apply' _ MeasurableSet.univ, Set.indicator_univ,
+    Pi.one_apply, mul_one]
+  rw [← ENNReal.ofReal_add (by norm_num) (by norm_num)]
+  norm_num
+
+/-- Exact `t = 1` spectral gap `3 / 4` for `nonHaarTwoQubitThreeQuarterMix`. -/
+theorem spectralGap_nonHaarTwoQubitThreeQuarterMix_one :
+    spectralGap nonHaarTwoQubitThreeQuarterMix 1 = 3 / 4 := by
+  have hhaar : IsProbabilityMeasure (haarProbUnitary (Fin 2 → Fin 2)) :=
+    haarProbUnitary_isProbabilityMeasure
+  have hfin1 : IsFiniteMeasure (ENNReal.ofReal (3 / 4) • haarProbUnitary (Fin 2 → Fin 2)) :=
+    ⟨by simp [hhaar.measure_univ]⟩
+  have hfin2 : IsFiniteMeasure
+      (ENNReal.ofReal (1 / 4) • Measure.dirac (1 : Matrix.unitaryGroup (Fin 2 → Fin 2) ℂ)) :=
+    ⟨by simp [Measure.dirac_apply' _ MeasurableSet.univ]⟩
+  have hmom : momentOp nonHaarTwoQubitThreeQuarterMix 1 =
+      ((3 / 4 : ℝ) : ℂ) • haarMomentOp (Fin 2 → Fin 2) 1 +
+        ((1 / 4 : ℝ) : ℂ) • (1 : Matrix _ _ ℂ) := by
+    rw [nonHaarTwoQubitThreeQuarterMix, momentOp_add, momentOp_smul, momentOp_smul,
+      ← haarMomentOp_eq_momentOp, momentOp_dirac_one, ENNReal.toReal_ofReal (by norm_num),
+      ENNReal.toReal_ofReal (by norm_num)]
+  let P := haarMomentOp (Fin 2 → Fin 2) 1
+  have hP : IsStarProjection P := haarMomentOp_isStarProjection 1
+  have hres : residualOp nonHaarTwoQubitThreeQuarterMix 1 =
+      ((1 / 4 : ℝ) : ℂ) • ((1 : Matrix _ _ ℂ) - P) := by
+    ext p q
+    simp only [residualOp_eq, hmom, P, Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply,
+      smul_eq_mul]
+    push_cast
+    ring
+  have hQ : IsStarProjection ((1 : Matrix _ _ ℂ) - P) := by
+    refine ⟨?_, ?_⟩
+    · change ((1 : Matrix _ _ ℂ) - P) * ((1 : Matrix _ _ ℂ) - P) = 1 - P
+      simp only [mul_sub, sub_mul, one_mul, mul_one, hP.isIdempotentElem.eq]
+      abel
+    · change ((1 : Matrix _ _ ℂ) - P)ᴴ = 1 - P
+      rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_one, haarMomentOp_conjTranspose 1]
+  have hQ_ne : (1 : Matrix _ _ ℂ) - P ≠ 0 := by
+    intro h0
+    let a : Fin 1 → Fin 2 → Fin 2 := fun _ _ ↦ 0
+    let b : Fin 1 → Fin 2 → Fin 2 := fun _ _ ↦ 1
+    have hab : a ≠ b := fun h ↦ by
+      have := congrFun (congrFun h 0) 0
+      simp [a, b] at this
+    have hent := congrFun (congrFun h0 (a, b)) (a, b)
+    have hPab : P (a, b) (a, b) = 0 := by
+      dsimp only [P]
+      rw [haarMomentOp_one_apply]
+      simp [hab]
+    simp [hPab] at hent
+  have hnorm : opNormMat ((1 : Matrix _ _ ℂ) - P) = 1 :=
+    opNormMat_starProjection_eq_one hQ hQ_ne
+  rw [spectralGap_eq, hres, opNormMat_real_smul, hnorm]
+  norm_num
+
+/-- Joint non-vacuity witness for **UniversalGateGap**: `nonHaarTwoQubitMix` has full support
+containing `1` (hence `\Delta^{(t)} > 0` for all `t : \mathbb{N}`), while omitting `1` in
+`Measure.dirac pauliXUnitary` yields `\Delta^{(1)} = 0`. -/
+theorem witness_universalGateGap :
+    (∀ t : ℕ, 0 < spectralGap nonHaarTwoQubitMix t) ∧
+      spectralGap (Measure.dirac pauliXUnitary) 1 = 0 := by
+  refine ⟨fun t ↦ ?_, spectralGap_dirac_pauliX_eq_zero⟩
+  let _ : IsProbabilityMeasure nonHaarTwoQubitMix := isProbabilityMeasure_nonHaarTwoQubitMix
+  let _ : (haarProbUnitary (Fin 2 → Fin 2)).IsHaarMeasure := haarProbUnitary_isHaarMeasure
+  have hsupp : Measure.support nonHaarTwoQubitMix = Set.univ := by
+    refine Set.eq_univ_iff_forall.mpr fun U ↦ ?_
+    rw [Measure.mem_support_iff, Filter.Frequently]
+    intro hev
+    rw [Filter.eventually_smallSets] at hev
+    obtain ⟨s, hs, hle⟩ := hev
+    obtain ⟨u, hus, hu_open, hUu⟩ := mem_nhds_iff.mp hs
+    have hhaar_pos : 0 < haarProbUnitary (Fin 2 → Fin 2) u := hu_open.measure_pos _ ⟨U, hUu⟩
+    have hpos : 0 < nonHaarTwoQubitMix u := by
+      simp only [nonHaarTwoQubitMix, add_apply, smul_apply, smul_eq_mul]
+      exact lt_of_lt_of_le (ENNReal.mul_pos (by norm_num) hhaar_pos.ne') le_self_add
+    exact (hle u hus) hpos
+  refine spectralGap_pos_of_one_mem_support_of_dense nonHaarTwoQubitMix t ?_ ?_
+  · rw [hsupp]
+    exact Set.mem_univ 1
+  · rw [hsupp]
+    refine dense_iff_closure_eq.mpr ?_
+    have htop : (Subgroup.closure (Set.univ : Set (Matrix.unitaryGroup (Fin 2 → Fin 2) ℂ)) :
+        Set (Matrix.unitaryGroup (Fin 2 → Fin 2) ℂ)) = Set.univ :=
+      Set.eq_univ_of_forall fun x ↦ Subgroup.subset_closure (Set.mem_univ x)
+    rw [htop, closure_univ]
+
+/-- Sharp drop-identity non-vacuity witness for **UniversalGateGap**: `hsCosetMix` omits `1` from
+its support and satisfies the invariant-subspace fixed-vector condition at `t = 1`, yet has zero
+spectral gap (`spectralGap hsCosetMix 1 = 0`). -/
+theorem witness_universalGateGap_coset :
+    (1 : Matrix.unitaryGroup (Fin 2) ℂ) ∉ hsCosetMix.support ∧
+      (∀ v : EuclideanSpace ℂ ((Fin 1 → Fin 2) × (Fin 1 → Fin 2)),
+        (∀ U ∈ hsCosetMix.support,
+          Matrix.toEuclideanCLM (𝕜 := ℂ) (momentKernel (U : Matrix (Fin 2) (Fin 2) ℂ) 1) v = v) →
+        v ∈ momentInvariantSubspace (Fin 2) 1) ∧
+      spectralGap hsCosetMix 1 = 0 :=
+  ⟨one_notMem_support_hsCosetMix, hsCosetMix_fixed_subset_invariant, spectralGap_hsCosetMix_eq_zero⟩
+
+/-- Joint non-vacuity witness for **Brandão–Harrow–Horodecki Lemma 4 (diamond-norm / additive-error
+clause)** and the ancilla trace-distance bound (`BHHBridge`). -/
+theorem witness_bhh_additive_and_traceNorm :
+    IsAdditiveApproxUnitaryDesign (powMconv nonHaarTwoQubitMix 12) 1 (1 / 4) ∧
+      (twirlChannelAncilla (powMconv nonHaarTwoQubitMix 12) 1
+          (1 : Matrix ((Fin 1 → Fin 2 → Fin 2) × Fin 1)
+            ((Fin 1 → Fin 2 → Fin 2) × Fin 1) ℂ) -
+        twirlChannelAncilla (haarProbUnitary (Fin 2 → Fin 2)) 1
+          (1 : Matrix ((Fin 1 → Fin 2 → Fin 2) × Fin 1)
+            ((Fin 1 → Fin 2 → Fin 2) × Fin 1) ℂ)).traceNorm ≤
+        (1 / 4) *
+          (1 : Matrix ((Fin 1 → Fin 2 → Fin 2) × Fin 1)
+            ((Fin 1 → Fin 2 → Fin 2) × Fin 1) ℂ).trace.re := by
+  let _ : IsProbabilityMeasure nonHaarTwoQubitMix := isProbabilityMeasure_nonHaarTwoQubitMix
+  let _ : IsProbabilityMeasure (powMconv nonHaarTwoQubitMix 12) :=
+    isProbabilityMeasure_powMconv nonHaarTwoQubitMix 12
+  exact ⟨witness_lemma1_powMconv.isAdditiveApproxUnitaryDesign,
+    witness_lemma1_powMconv.traceNorm_twirlChannelAncilla_sub_le_of_posSemidef
+      (1 : Matrix _ _ ℂ) (open scoped ComplexOrder in Matrix.PosSemidef.one)⟩
+
+/-- Genuinely time-varying alternating two-qubit gate distribution (`1/2`-Haar vs `3/4`-Haar). -/
+noncomputable def altTwoQubitMix (n : ℕ) (r : Fin n) :
+    Measure (Matrix.unitaryGroup (Fin 2 → Fin 2) ℂ) :=
+  if r.1 % 2 = 0 then nonHaarTwoQubitMix else nonHaarTwoQubitThreeQuarterMix
+
+lemma isProbabilityMeasure_altTwoQubitMix (n : ℕ) (r : Fin n) :
+    IsProbabilityMeasure (altTwoQubitMix n r) := by
+  dsimp [altTwoQubitMix]
+  split_ifs
+  · exact isProbabilityMeasure_nonHaarTwoQubitMix
+  · exact isProbabilityMeasure_nonHaarTwoQubitThreeQuarterMix
+
+lemma spectralGap_altTwoQubitMix_ge (n : ℕ) (r : Fin n) :
+    (1 / 2 : ℝ) ≤ spectralGap (altTwoQubitMix n r) 1 := by
+  dsimp [altTwoQubitMix]
+  split_ifs
+  · rw [spectralGap_nonHaarTwoQubitMix_one]
+  · rw [spectralGap_nonHaarTwoQubitThreeQuarterMix_one]; norm_num
+
+lemma altTwoQubitMix_zero_ne_one {n : ℕ} (hn : 2 ≤ n) :
+    altTwoQubitMix n ⟨0, by omega⟩ ≠ altTwoQubitMix n ⟨1, by omega⟩ := by
+  intro heq
+  have hgap := congrArg (fun μ ↦ spectralGap μ 1) heq
+  simp only [altTwoQubitMix, Nat.zero_mod, ↓reduceIte, Nat.one_mod, one_ne_zero] at hgap
+  rw [spectralGap_nonHaarTwoQubitMix_one, spectralGap_nonHaarTwoQubitThreeQuarterMix_one] at hgap
+  norm_num at hgap
+
+/-- Joint non-vacuity witness for the **time-varying generalizations** of Theorem 1
+(`timeVarying_local1D_depth`), Theorem 2 (`timeVarying_brickwork_depth`), and patchwork depth
+scaling (`timeVarying_patchwork_brickwork_depth`), using the genuinely time-dependent alternating
+ensemble `altTwoQubitMix`. -/
+theorem witness_timeVarying_circuits :
+    (altTwoQubitMix 64 ⟨0, by decide⟩ ≠ altTwoQubitMix 64 ⟨1, by decide⟩) ∧
+      IsApproxUnitaryDesign
+        (listMconv (List.ofFn fun r : Fin 64 ↦
+          local1DEnsemble (N := 3) (d := 2) (fun _ ↦ altTwoQubitMix 64 r))) 1 (1 / 4) ∧
+      IsApproxUnitaryDesign
+        (listMconv (List.ofFn fun b : Fin 40 ↦
+          brickworkEnsemble (k := 2) (d := 2) (fun _ ↦ altTwoQubitMix 40 b))) 1 (1 / 4) ∧
+      IsRelativeApproxUnitaryDesign
+        (patchworkEnsemble (m := 3) (ξ := 2) (d := 2) (fun _ ↦
+          listMconv (List.ofFn fun b : Fin 40 ↦
+            brickworkEnsemble (k := 2) (d := 2) (fun _ ↦ altTwoQubitMix 40 b)))) 1 (9 / 16) := by
+  have hprob64 : ∀ (r : Fin 64) (_ : Fin (3 - 1)), IsProbabilityMeasure (altTwoQubitMix 64 r) :=
+    fun r _ ↦ isProbabilityMeasure_altTwoQubitMix 64 r
+  have hprob40 : ∀ (b : Fin 40) (_ : Fin (2 * 2 - 1)), IsProbabilityMeasure (altTwoQubitMix 40 b) :=
+    fun b _ ↦ isProbabilityMeasure_altTwoQubitMix 40 b
+  have havg1D : (1 / 2 : ℝ) ≤ timeVaryingLocal1DAvgGap (N := 3) (d := 2) (L := 64)
+      (fun r _ ↦ altTwoQubitMix 64 r) 1 := by
+    have hterm : ∀ r : Fin 64,
+        (1 / 2 : ℝ) ≤ local1DMinLocalGap (fun _ : Fin (3 - 1) ↦ altTwoQubitMix 64 r) 1 := by
+      intro r
+      rw [local1DMinLocalGap_eq_inf' (by decide)]
+      exact (Finset.le_inf'_iff _ _).mpr fun _ _ ↦ spectralGap_altTwoQubitMix_ge 64 r
+    rw [timeVaryingLocal1DAvgGap_eq_div, le_div_iff₀ (by norm_num)]
+    calc
+      (1 / 2 : ℝ) * (64 : ℝ) = ∑ _r : Fin 64, (1 / 2 : ℝ) := by simp; ring
+      _ ≤ ∑ r : Fin 64, local1DMinLocalGap (fun _ : Fin (3 - 1) ↦ altTwoQubitMix 64 r) 1 :=
+          Finset.sum_le_sum fun r _ ↦ hterm r
+  have havgBW : (1 / 2 : ℝ) ≤ timeVaryingBrickworkAvgGap (k := 2) (d := 2) (K := 40)
+      (fun b _ ↦ altTwoQubitMix 40 b) 1 := by
+    have hterm : ∀ b : Fin 40,
+        (1 / 2 : ℝ) ≤ brickworkMinLocalGap (fun _ : Fin (2 * 2 - 1) ↦ altTwoQubitMix 40 b) 1 := by
+      intro b
+      rw [brickworkMinLocalGap_eq_inf' (by decide)]
+      exact (Finset.le_inf'_iff _ _).mpr fun _ _ ↦ spectralGap_altTwoQubitMix_ge 40 b
+    rw [timeVaryingBrickworkAvgGap_eq_div, le_div_iff₀ (by norm_num)]
+    calc
+      (1 / 2 : ℝ) * (40 : ℝ) = ∑ _b : Fin 40, (1 / 2 : ℝ) := by simp; ring
+      _ ≤ ∑ b : Fin 40, brickworkMinLocalGap (fun _ : Fin (2 * 2 - 1) ↦ altTwoQubitMix 40 b) 1 :=
+          Finset.sum_le_sum fun b _ ↦ hterm b
+  have h1D_pos : 0 < timeVaryingLocal1DAvgGap (N := 3) (d := 2) (L := 64)
+      (fun r _ ↦ altTwoQubitMix 64 r) 1 := lt_of_lt_of_le (by norm_num) havg1D
+  have hBW_pos : 0 < timeVaryingBrickworkAvgGap (k := 2) (d := 2) (K := 40)
+      (fun b _ ↦ altTwoQubitMix 40 b) 1 := lt_of_lt_of_le (by norm_num) havgBW
+  have hlog2_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hlog4_nonpos : Real.log (1 / 4 : ℝ) ≤ 0 := Real.log_nonpos (by norm_num) (by norm_num)
+  have hL_bound : 2 * (timeVaryingLocal1DAvgGap (N := 3) (d := 2) (L := 64)
+      (fun r _ ↦ altTwoQubitMix 64 r) 1)⁻¹ *
+      singleLayerHaarDepth 3 2 1 (spectralGap (local1DHaarEnsemble 3 2) 1) (1 / 4) ≤ (64 : ℝ) := by
+    rw [spectralGap_local1DHaarEnsemble_three_two_one, singleLayerHaarDepth_eq_div]
+    have h1 := real_log_two_lt_one
+    have h2 := neg_log_one_fourth_lt_two
+    have hinv : (timeVaryingLocal1DAvgGap (N := 3) (d := 2) (L := 64)
+        (fun r _ ↦ altTwoQubitMix 64 r) 1)⁻¹ ≤ 2 := by
+      have := inv_anti₀ (by norm_num : (0 : ℝ) < 1 / 2) havg1D
+      norm_num at this
+      exact this
+    have hnum_pos : 0 ≤ (2 * (3 : ℝ) * 1 * Real.log (2 : ℝ) - Real.log (1 / 4 : ℝ)) / (1 / 2) :=
+      div_nonneg (by linarith) (by norm_num)
+    have hstep := mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left hinv (by norm_num : (0 : ℝ) ≤ 2)) hnum_pos
+    push_cast
+    linarith
+  have hK_bound : ((timeVaryingBrickworkAvgGap (k := 2) (d := 2) (K := 40)
+      (fun b _ ↦ altTwoQubitMix 40 b) 1) ^ 2)⁻¹ *
+      multilayerHaarDepth (2 * 2) 2 2 1 (spectralGap (brickworkHaarEnsemble 2 2) 1) (1 / 4) ≤
+      ((40 * 2 : ℕ) : ℝ) := by
+    rw [spectralGap_brickworkHaarEnsemble_two_two_one, multilayerHaarDepth_eq_div]
+    have h1 := real_log_two_lt_one
+    have h2 := neg_log_one_fourth_lt_two
+    have hsq : (1 / 4 : ℝ) ≤ (timeVaryingBrickworkAvgGap (k := 2) (d := 2) (K := 40)
+        (fun b _ ↦ altTwoQubitMix 40 b) 1) ^ 2 := by nlinarith
+    have hinv : ((timeVaryingBrickworkAvgGap (k := 2) (d := 2) (K := 40)
+        (fun b _ ↦ altTwoQubitMix 40 b) 1) ^ 2)⁻¹ ≤ 4 := by
+      have := inv_anti₀ (by norm_num : (0 : ℝ) < 1 / 4) hsq
+      norm_num at this
+      exact this
+    have hnum_pos : 0 ≤ ((2 : ℝ) * ((2 * 2 : ℕ) : ℝ) * 1 * Real.log 2 -
+        Real.log (1 / 4 : ℝ)) / 1 := by
+      push_cast; linarith
+    have hstep := mul_le_mul_of_nonneg_right hinv hnum_pos
+    push_cast
+    linarith
+  refine ⟨altTwoQubitMix_zero_ne_one (by decide), ?_, ?_, ?_⟩
+  · exact timeVarying_local1D_depth (by decide) (by decide) _ hprob64 1 (by norm_num)
+      h1D_pos (by rw [spectralGap_local1DHaarEnsemble_three_two_one]; norm_num) hL_bound
+  · exact timeVarying_brickwork_depth (by decide) _ hprob40 1 (by norm_num)
+      hBW_pos (by rw [spectralGap_brickworkHaarEnsemble_two_two_one]; norm_num) hK_bound
+  · exact (timeVarying_patchwork_brickwork_depth (m := 3) (ξ := 2) (d := 2) (K := 40)
+      (by decide) (by decide) (fun _ ↦ fun b _ ↦ altTwoQubitMix 40 b) (fun _ ↦ hprob40)
+      1 (ε₀ := 0) (δ := 1 / 4) (by norm_num) (by norm_num)
+      (fun _ ↦ hBW_pos) (by rw [spectralGap_brickworkHaarEnsemble_two_two_one]; norm_num)
+      (fun _ ↦ hK_bound)
+      (patchworkHaarEnsemble_exact_one_design (by decide) (by decide) (by decide))).mono
+      (by norm_num)
 
 end HeadlineWitnesses
 

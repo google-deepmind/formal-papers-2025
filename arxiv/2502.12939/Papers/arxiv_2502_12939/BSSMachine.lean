@@ -30,12 +30,12 @@ compiles structured control-flow graphs into `Fin N`-indexed `BSSMachine`s.
 
 ## Main definitions
 
-* `Papers.«arxiv-2502.12939».Tape`: bi-infinite state space `K_* := ℤ →₀ K` (`main.tex:295`).
-* `Papers.«arxiv-2502.12939».shiftLeft`, `shiftRight`, `shiftBy`: tape shifts (`main.tex:301`).
-* `Papers.«arxiv-2502.12939».inputMap`, `outputMap`: BSS input/output maps `g_I`, `g_O`
+* `Papers.arxiv_2502_12939.Tape`: bi-infinite state space `K_* := ℤ →₀ K` (`main.tex:295`).
+* `Papers.arxiv_2502_12939.shiftLeft`, `shiftRight`, `shiftBy`: tape shifts (`main.tex:301`).
+* `Papers.arxiv_2502_12939.inputMap`, `outputMap`: BSS input/output maps `g_I`, `g_O`
   (`main.tex:345-352`).
-* `Papers.«arxiv-2502.12939».BSSMachine`: `BSS_K` machines (`main.tex:310-356`).
-* `Papers.«arxiv-2502.12939».BSSMachine.RunsInTime`, `RunsInSpace`, `InPK`, `InPSPACEK`:
+* `Papers.arxiv_2502_12939.BSSMachine`: `BSS_K` machines (`main.tex:310-356`).
+* `Papers.arxiv_2502_12939.BSSMachine.RunsInTime`, `RunsInSpace`, `InPK`, `InPSPACEK`:
   deterministic time/space bounds and classes `P_K`, `PSPACE_K` (`main.tex:368-377`).
 -/
 
@@ -458,18 +458,21 @@ theorem step_of_input [Semiring K] (M : BSSMachine K bo) (cfg : BSSConfig K M.nu
     {next : Fin M.numNodes} (h : M.nodes cfg.node = .input next) :
     M.step cfg = ⟨next, cfg.tape⟩ := by
   classical
+  let _ := (M, cfg)
   simp [step, h]
 
 theorem step_of_output [Semiring K] (M : BSSMachine K bo) (cfg : BSSConfig K M.numNodes)
     (h : M.nodes cfg.node = .output) :
     M.step cfg = cfg := by
   classical
+  let _ := (M, cfg)
   simp [step, h]
 
 theorem step_of_compute [Semiring K] (M : BSSMachine K bo) (cfg : BSSConfig K M.numNodes)
     {op : BSSCompOp K} {next : Fin M.numNodes} (h : M.nodes cfg.node = .compute op next) :
     M.step cfg = ⟨next, op.apply cfg.tape⟩ := by
   classical
+  let _ := (M, cfg)
   simp [step, h]
 
 theorem step_of_branch [Semiring K] (M : BSSMachine K bo) (cfg : BSSConfig K M.numNodes)
@@ -479,6 +482,7 @@ theorem step_of_branch [Semiring K] (M : BSSMachine K bo) (cfg : BSSConfig K M.n
       if bo.branchCond (cfg.tape 1) (cfg.tape 2) then ⟨negNext, cfg.tape⟩
       else ⟨posNext, cfg.tape⟩ := by
   classical
+  let _ := (M, cfg)
   simp only [step, h]
   split_ifs <;> rfl
 
@@ -486,6 +490,7 @@ theorem step_of_shift [Semiring K] (M : BSSMachine K bo) (cfg : BSSConfig K M.nu
     {dir : BSSShiftDir} {next : Fin M.numNodes} (h : M.nodes cfg.node = .shift dir next) :
     M.step cfg = ⟨next, dir.apply cfg.tape⟩ := by
   classical
+  let _ := (M, cfg)
   simp [step, h]
 
 /-- Run a `BSS_K` machine for `t` steps from configuration `cfg`. -/
@@ -503,6 +508,7 @@ theorem run_succ [Semiring K] (M : BSSMachine K bo) (t : ℕ) (cfg : BSSConfig K
 
 theorem run_add [Semiring K] (M : BSSMachine K bo) (t₁ t₂ : ℕ) (cfg : BSSConfig K M.numNodes) :
     M.run (t₁ + t₂) cfg = M.run t₂ (M.run t₁ cfg) := by
+  let _ := (M, cfg)
   unfold run
   rw [add_comm, Function.iterate_add_apply]
 
@@ -517,7 +523,7 @@ theorem run_halt [Semiring K] (M : BSSMachine K bo) (t : ℕ) (x : Tape K) :
     M.run t ⟨M.haltNode, x⟩ = ⟨M.haltNode, x⟩ := by
   induction t with
   | zero => rfl
-  | succ t ih => rw [run_succ, step_halt, ih]
+  | succ t ih => rw [M.run_succ, M.step_halt, ih]
 
 /-- `M` halts on input `xs` within `t` steps with output `ys`. -/
 def HaltsWith [Semiring K] [Nontrivial K] (M : BSSMachine K bo) (xs ys : List K) (t : ℕ) : Prop :=
@@ -583,19 +589,24 @@ def nodeCoords (M : BSSMachine K bo) (v : Fin M.numNodes) : Finset ℤ :=
   | .shift _ _ => {0}
 
 theorem nodeCoords_of_input (M : BSSMachine K bo) {v next : Fin M.numNodes}
-    (h : M.nodes v = .input next) : M.nodeCoords v = ∅ := by simp [nodeCoords, h]
+    (h : M.nodes v = .input next) : M.nodeCoords v = ∅ := by
+  let _ := M; simp [nodeCoords, h]
 
 theorem nodeCoords_of_output (M : BSSMachine K bo) {v : Fin M.numNodes}
-    (h : M.nodes v = .output) : M.nodeCoords v = ∅ := by simp [nodeCoords, h]
+    (h : M.nodes v = .output) : M.nodeCoords v = ∅ := by
+  let _ := M; simp [nodeCoords, h]
 
 theorem nodeCoords_of_compute (M : BSSMachine K bo) {v next : Fin M.numNodes} {op : BSSCompOp K}
-    (h : M.nodes v = .compute op next) : M.nodeCoords v = op.coords := by simp [nodeCoords, h]
+    (h : M.nodes v = .compute op next) : M.nodeCoords v = op.coords := by
+  let _ := M; simp [nodeCoords, h]
 
 theorem nodeCoords_of_branch (M : BSSMachine K bo) {v n p : Fin M.numNodes}
-    (h : M.nodes v = .branch n p) : M.nodeCoords v = {1, 2} := by simp [nodeCoords, h]
+    (h : M.nodes v = .branch n p) : M.nodeCoords v = {1, 2} := by
+  let _ := M; simp [nodeCoords, h]
 
 theorem nodeCoords_of_shift (M : BSSMachine K bo) {v next : Fin M.numNodes} {dir : BSSShiftDir}
-    (h : M.nodes v = .shift dir next) : M.nodeCoords v = {0} := by simp [nodeCoords, h]
+    (h : M.nodes v = .shift dir next) : M.nodeCoords v = {0} := by
+  let _ := M; simp [nodeCoords, h]
 
 /-- Absolute coordinates accessed during `t` steps starting from `(cfg, pos)`. -/
 noncomputable def traceCoords [Semiring K] (M : BSSMachine K bo) :
@@ -639,13 +650,15 @@ theorem spaceUsed_eq_card_usedCoords [Semiring K] [Nontrivial K] (M : BSSMachine
 
 theorem input_Icc_subset_usedCoords [Semiring K] [Nontrivial K] (M : BSSMachine K bo)
     (xs : List K) (t : ℕ) :
-    Finset.Icc (-(xs.length : ℤ)) (xs.length : ℤ) ⊆ M.usedCoords xs t := fun _ hp =>
-  Finset.mem_union_left _ (Finset.mem_union_left _ hp)
+    Finset.Icc (-(xs.length : ℤ)) (xs.length : ℤ) ⊆ M.usedCoords xs t := fun _ hp => by
+  let _ := M
+  exact Finset.mem_union_left _ (Finset.mem_union_left _ hp)
 
 theorem traceCoords_subset_usedCoords [Semiring K] [Nontrivial K] (M : BSSMachine K bo)
     (xs : List K) (t : ℕ) :
-    M.traceCoords t (M.initConfig xs) 0 ⊆ M.usedCoords xs t := fun _ hp =>
-  Finset.mem_union_left _ (Finset.mem_union_right _ hp)
+    M.traceCoords t (M.initConfig xs) 0 ⊆ M.usedCoords xs t := fun _ hp => by
+  let _ := M
+  exact Finset.mem_union_left _ (Finset.mem_union_right _ hp)
 
 theorem tracePos_mem_usedCoords [Semiring K] [Nontrivial K] (M : BSSMachine K bo)
     (xs : List K) (t : ℕ) :
@@ -745,23 +758,23 @@ def BSSPolySpaceComputable [Semiring K] [Nontrivial K] (bo : BranchOrder K)
 
 theorem computesInTime_iff [Semiring K] [Nontrivial K] (M : BSSMachine K bo)
     {f : List K → List K} {t : ℕ → ℕ} :
-    M.ComputesInTime f t ↔ ∀ xs : List K, M.HaltsWith xs (f xs) (t xs.length) := Iff.rfl
+    M.ComputesInTime f t ↔ ∀ xs : List K, M.HaltsWith xs (f xs) (t xs.length) := by rfl
 
 theorem computesInSpace_iff [Semiring K] [Nontrivial K] (M : BSSMachine K bo)
     {f : List K → List K} {s : ℕ → ℕ} :
     M.ComputesInSpace f s ↔
-      ∀ xs : List K, ∃ t : ℕ, M.HaltsWith xs (f xs) t ∧ M.spaceUsed xs t ≤ s xs.length := Iff.rfl
+      ∀ xs : List K, ∃ t : ℕ, M.HaltsWith xs (f xs) t ∧ M.spaceUsed xs t ≤ s xs.length := by rfl
 
 theorem inPK_iff [Semiring K] [Nontrivial K] (bo : BranchOrder K) (L : Set (List K)) :
     InPK bo L ↔
       ∃ (M : BSSMachine K bo) (t : ℕ → ℕ),
-        Cslib.PolynomiallyBounded t ∧ M.ComputesInTime (charFun L) t := Iff.rfl
+        Cslib.PolynomiallyBounded t ∧ M.ComputesInTime (charFun L) t := by rfl
 
 theorem bssPolySpaceComputable_iff [Semiring K] [Nontrivial K] (bo : BranchOrder K)
     (f : List K → List K) :
     BSSPolySpaceComputable bo f ↔
       ∃ (M : BSSMachine K bo) (s : ℕ → ℕ),
-        Cslib.PolynomiallyBounded s ∧ M.ComputesInSpace f s := Iff.rfl
+        Cslib.PolynomiallyBounded s ∧ M.ComputesInSpace f s := by rfl
 
 theorem inPSPACEK_iff [Semiring K] [Nontrivial K] (bo : BranchOrder K) (L : Set (List K)) :
     InPSPACEK bo L ↔ BSSPolySpaceComputable bo (charFun L) := Iff.rfl

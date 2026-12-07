@@ -1,17 +1,19 @@
 # LORE: Lagrangian-Optimized Robust Embeddings for Visual Encoders
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below document all statement adjustments and minor preprint discrepancies identified
 while formalizing *LORE: Lagrangian-Optimized Robust Embeddings for Visual Encoders*
-(`arXiv:2505.18884v1`), together with Lean 4 counterexamples satisfying all standing assumptions
+(`arXiv:2505.18884v2`), together with Lean 4 counterexamples satisfying all standing assumptions
 of the preprint and the corresponding formalized theorems.
 
 ---
 
 ### 1. Omission of the First-Argument Lipschitz Constant $L_d$ in Theorem 6.2
 
-- **Compiled source location (`arXiv:2505.18884v1`)**: `sec/experiment.tex:163-187`
+- **Compiled source location (`arXiv:2505.18884v2`)**: `sec/experiment.tex:163-187`
   (Assumption 6.1 and Theorem 6.2), and `sec/appendix.tex:46-54` (Appendix A).
 - **Note**: Assumption 6.1 assumes only that $d(\cdot, c)$ is $L_d$-Lipschitz in its first
   argument (`|d(u_1, c) - d(u_2, c)| \le L_d \|u_1 - u_2\|`) for some constant $L_d$. However,
@@ -38,7 +40,7 @@ of the preprint and the corresponding formalized theorems.
 
 ### 2. Appendix B Parametrization Gap, Strong Duality Scope, and Uniform Residual Bound
 
-- **Compiled source location (`arXiv:2505.18884v1`)**: `sec/appendix.tex:271-351` (Appendix B).
+- **Compiled source location (`arXiv:2505.18884v2`)**: `sec/appendix.tex:271-351` (Appendix B).
 - **Discrepancies and adjustments**:
   1. At `sec/appendix.tex:309-312`, the proof asserts that since $g^*$ is strictly feasible for
      the relaxed constraint, complementary slackness implies $\tilde\lambda^*(x) = 0$ almost
@@ -100,7 +102,7 @@ of the preprint and the corresponding formalized theorems.
 
 ### 3. Appendix E Rademacher Complexity Notation and Regularity Hypotheses
 
-- **Compiled source location (`arXiv:2505.18884v1`)**: `sec/appendix.tex:581-592` (Theorem E.1).
+- **Compiled source location (`arXiv:2505.18884v2`)**: `sec/appendix.tex:581-592` (Theorem E.1).
 - **Note**: Theorem E.1 states the $1 - 2\delta$ two-sided bound
   $2\mathfrak{R}_n(\mathcal{L}_{\mathcal{H}}) + B\sqrt{\log(1/\delta)/(2n)}$ using the
   population Rademacher complexity symbol $\mathfrak{R}_n(\mathcal{L}_{\mathcal{H}})$ and the
@@ -116,7 +118,7 @@ of the preprint and the corresponding formalized theorems.
 
 ### 4. Appendix F Nondegeneracy and Appendix J.7 Supervised KL-Entropy Formulation
 
-- **Compiled source location (`arXiv:2505.18884v1`)**: `sec/appendix.tex:627-646` (Assumption F.1,
+- **Compiled source location (`arXiv:2505.18884v2`)**: `sec/appendix.tex:627-646` (Assumption F.1,
   Proposition F.2) and `sec/appendix.tex:1280-1292` (Appendix J.7).
 - **Note**:
   1. In [`GeneralizationCosine.lean`](Papers/arxiv_2505_18884/GeneralizationCosine.lean),
@@ -140,7 +142,7 @@ of the preprint and the corresponding formalized theorems.
 - **Title**: *LORE: Lagrangian-Optimized Robust Embeddings for Visual Encoders*
 - **Author(s)**: Borna Khodabandeh, Amirabbas Afzali, Amirhossein Afsharrad, Seyed Shahabeddin Mousavi, Sanjay Lall, Sajjad Amini, Seyed-Mohsen Moosavi-Dezfooli
 - **Copyright**: Copyright © 2025 Borna Khodabandeh, Amirabbas Afzali, Amirhossein Afsharrad, Seyed Shahabeddin Mousavi, Sanjay Lall, Sajjad Amini, Seyed-Mohsen Moosavi-Dezfooli (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.18884 (`arXiv:2505.18884v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2505.18884 (`arXiv:2505.18884v2`); arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

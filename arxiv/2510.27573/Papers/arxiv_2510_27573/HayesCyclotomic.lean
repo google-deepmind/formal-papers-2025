@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandra Kowalska, "Sárközy's theorem
-   in $\mathbf{F}_2[x]$", arXiv:2510.27573, https://arxiv.org/abs/2510.27573. Original paper
-   copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   in $\mathbf{F}_2[x]$", arXiv:2510.27573v1, https://arxiv.org/abs/2510.27573v1. Original paper
+   copyright (c) 2025 Aleksandra Kowalska, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,8 +29,8 @@ import TauCeti.FieldTheory.FunctionField.Place.RatFunc.Order
 # Carlitz Cyclotomic Extensions, Infinity Involution, and Ray-Class Compositum
 
 This module formalizes the Carlitz cyclotomic extension theory over $\mathbf{F}_2(x)$ needed
-for Lemma `\label{grhlemma}` (Hayes 1966, Theorem 5.3 & Lemma 7.1) in Aleksandra Kowalska,
-*"Sárközy's theorem in $\mathbf{F}_2[x]$"* (`arXiv:2510.27573`):
+for Lemma 6.2 (Hayes 1966, Theorem 5.3 & Lemma 7.1) in Aleksandra Kowalska,
+*"Sárközy's theorem in $\mathbf{F}_2[x]$"* (`arXiv:2510.27573v1`):
 
 1. **Carlitz congruence and cyclotomic extensions $K(\Lambda_s)$**:
    - `carlitzPolyMap_quot_eq_X_pow` ($C_q(Y) \equiv Y^{2^{\deg q}} \pmod q$), `cField`,
@@ -44,7 +44,7 @@ for Lemma `\label{grhlemma}` (Hayes 1966, Theorem 5.3 & Lemma 7.1) in Aleksandra
    - `rField`, `rayGalHom`, `rayGalHom_injective`, and `isUnramified_and_frobenius_rayCarlitzField`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators IntermediateField Polynomial
 open TauCeti
@@ -283,6 +283,7 @@ lemma algEquiv_eq_one_on_rootSet {f : K2[X]}
   exact hP z hz hz
 
 /-- The Carlitz $s$-torsion cyclotomic field $K(\Lambda_s)$ inside $\overline{\mathbf{F}_2(X)}$. -/
+@[expose]
 noncomputable def cField (s : F2X) : IntermediateField K2 Ω2 :=
   adjoin K2 (rootSet (carlitzPolyMap F2 K2 s) Ω2)
 
@@ -325,6 +326,7 @@ lemma isGalois_cField {s : F2X} (hs : s ≠ 0) : IsGalois K2 (cField s) :=
 
 /-- The $\mathbf{F}_2[x]$-linear automorphism of the Carlitz $s$-torsion module induced by
 $\sigma \in \mathrm{Gal}(K(\Lambda_s)/K)$. -/
+@[expose]
 noncomputable def cTorsionAut {s : F2X} (σ : cField s ≃ₐ[K2] cField s) :
     Carlitz.torsion F2 (cField s) s ≃ₗ[F2X] Carlitz.torsion F2 (cField s) s :=
   let toA (τ : cField s ≃ₐ[K2] cField s) : cField s →ₐ[F2X] cField s :=
@@ -346,6 +348,7 @@ noncomputable def cTorsionAut {s : F2X} (σ : cField s ≃ₐ[K2] cField s) :
 
 /-- The cyclotomic Artin homomorphism
 $\mathrm{Gal}(K(\Lambda_s)/K) \to (\mathbf{F}_2[x]/(s))^\times$. -/
+@[expose]
 noncomputable def cGalUnits {s : F2X} (hs : s ≠ 0) :
     (cField s ≃ₐ[K2] cField s) →* (ModFin s)ˣ :=
   have hinj : Function.Injective (algebraMap F2X (cField s)) :=
@@ -697,6 +700,7 @@ private lemma reverse_reverse_of_coeff_zero_ne_zero {p : F2X} (hc0 : p.coeff 0 �
 
 /-- The $\mathbf{F}_2$-algebra homomorphism $\mathbf{F}_2[x] \to \mathbf{F}_2(x)$ sending
 $x \mapsto x^{-1}$. -/
+@[expose]
 noncomputable def invPolyHom : F2X →ₐ[F2] K2 := aeval (RatFunc.X⁻¹)
 
 private lemma invPolyHom_eq_reverse_mul (p : F2X) :
@@ -730,6 +734,7 @@ lemma invPolyHom_injective : Function.Injective invPolyHom := by
   exact (isUnit_invPolyHom hp0).ne_zero hp
 
 /-- The endomorphism of $K = \mathbf{F}_2(x)$ induced by $x \mapsto x^{-1}$. -/
+@[expose]
 noncomputable def invRatFuncHom : K2 →ₐ[F2] K2 :=
   IsFractionRing.liftAlgHom invPolyHom_injective
 
@@ -743,18 +748,21 @@ lemma ratFunc_algHom_ext {f g : K2 →ₐ[F2] K2} (hX : f RatFunc.X = g RatFunc.
 
 /-- The involutive $\mathbf{F}_2$-automorphism $\iota : K \simeq_{\mathbf{F}_2} K$ sending
 $x \mapsto x^{-1}$. -/
+@[expose]
 noncomputable def invRatFunc : K2 ≃ₐ[F2] K2 :=
   AlgEquiv.ofAlgHom invRatFuncHom invRatFuncHom
     (ratFunc_algHom_ext (by simp [invRatFuncHom_X]))
     (ratFunc_algHom_ext (by simp [invRatFuncHom_X]))
 
 /-- The Carlitz polynomial $\Lambda_{x^{\ell+1}}(T)$ transported along $X \mapsto X^{-1}$. -/
+@[expose]
 noncomputable def cInfPoly (ℓ : ℕ) : K2[X] :=
   (carlitzPolyMap F2 K2 ((X : F2X) ^ (ℓ + 1))).map invRatFunc.toRingHom
 private lemma carlitzInfPoly_separable (ℓ : ℕ) : (cInfPoly ℓ).Separable :=
   (separable_carlitzPolyMap injF2X (pow_ne_zero (ℓ + 1) X_ne_zero)).map
 
 /-- The Carlitz extension at infinity $E_\infty = \iota(K(\Lambda_{x^{\ell+1}}))$. -/
+@[expose]
 noncomputable def cInfField (ℓ : ℕ) : IntermediateField K2 Ω2 :=
   adjoin K2 ((cInfPoly ℓ).rootSet Ω2)
 private lemma carlitzInfField_isSplittingField (ℓ : ℕ) :
@@ -815,6 +823,7 @@ lemma exists_cInfEquiv (ℓ : ℕ) :
   change e2.symm (e1 (algebraMap K2 _ x)) = twHom x
   rw [h1, ← h2, AlgEquiv.symm_apply_apply]; rfl
 /-- Field isomorphism $K(\Lambda_{x^{\ell+1}}) \simeq E_\infty$ lying over $\iota : K \simeq K$. -/
+@[expose]
 noncomputable def cInfEquiv (ℓ : ℕ) : cField ((X : F2X) ^ (ℓ + 1)) ≃+* cInfField ℓ :=
   (exists_cInfEquiv ℓ).choose
 private lemma cInfEquiv_algMap (ℓ : ℕ) (x : K2) :
@@ -827,6 +836,7 @@ private lemma cInfEquiv_symm_algMap (ℓ : ℕ) (x : K2) :
 /-- Conjugation isomorphism
 $\mathrm{Gal}(E_\infty/K) \simeq^* \mathrm{Gal}(K(\Lambda_{x^{\ell+1}})/K)$
 induced by `cInfEquiv ℓ`. -/
+@[expose]
 noncomputable def cInfConj (ℓ : ℕ) :
     (cInfField ℓ ≃ₐ[K2] cInfField ℓ) ≃* (cField ((X : F2X) ^ (ℓ + 1)) ≃ₐ[K2]
         cField ((X : F2X) ^ (ℓ + 1))) where
@@ -841,6 +851,7 @@ noncomputable def cInfConj (ℓ : ℕ) :
   map_mul' _ _ := AlgEquiv.ext fun _ ↦ by simp [AlgEquiv.ofRingEquiv]
 /-- The infinity-place Carlitz Artin homomorphism
 $\mathrm{Gal}(E_\infty/K) \to (\mathbf{F}_2[x]/(x^{\ell+1}))^\times$. -/
+@[expose]
 noncomputable def cInfGalUnits (ℓ : ℕ) :
     (cInfField ℓ ≃ₐ[K2] cInfField ℓ) →* (ModInf ℓ)ˣ :=
   (cGalUnits (pow_ne_zero (ℓ + 1) X_ne_zero)).comp (cInfConj ℓ).toMonoidHom
@@ -1096,6 +1107,7 @@ lemma isGalois_rayCarlitzField {s : F2X} (hs : s ≠ 0) (ℓ : ℕ) :
 
 /-- The product Artin homomorphism $\mathrm{Gal}(E/K) \to \mathrm{RayGroup}(s, \ell)$ on the
 ray-class Carlitz compositum $E = K(\Lambda_s) \cdot E_\infty$. -/
+@[expose]
 noncomputable def rayGalHom {s : F2X} (hs : s ≠ 0) (ℓ : ℕ) :
     (rField s ℓ ≃ₐ[K2] rField s ℓ) →* RayGroup s ℓ :=
   let _ := finiteDimensional_cField hs; let _ := isGalois_cField hs

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-Pierre Fouque, Tomoyuki Ichiba, Ka Lok
-   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v1),
+   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v2),
    https://arxiv.org/abs/2510.12038. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -54,7 +54,7 @@ continuous-time telegraph system and its discrete rescaled Markov-additive appro
 ## Source correspondence
 
 Formalizes the continuous-time carriers and discrete rescaled path bundles in Section 4 of
-`arXiv:2510.12038v1`:
+`arXiv:2510.12038v2`:
 * Section 4 (`\label{lemma: classical_scaling_limit}`, `\label{cvgD1}`, `\label{cvgD2}`,
   `\label{cvgD3}`, `Section4.tex`, lines 7–20): `IsCadlagPoissonProcess`,
   `exists_cadlag_poisson_process`, `maDirContinuous`, `telegraphProcess`, `telegraphPos`,

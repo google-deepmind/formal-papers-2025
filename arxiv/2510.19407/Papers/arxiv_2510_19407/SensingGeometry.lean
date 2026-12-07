@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vanshika Datta, C. Nahak, "A Radius of
-   Robust Feasibility Approach to Directional Sensors in Uncertain Terrain", arXiv:2510.19407 (v1),
+   Robust Feasibility Approach to Directional Sensors in Uncertain Terrain", arXiv:2510.19407 (v2),
    https://arxiv.org/abs/2510.19407. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 This module formalizes Sections 4.1 and 5.1 of Vanshika Datta and C. Nahak,
 *A Radius of Robust Feasibility Approach to Directional Sensors in Uncertain Terrain*
-(`arXiv:2510.19407v1`), under standard Lean axioms:
+(`arXiv:2510.19407v2`), under standard Lean axioms:
 
 1. **Worst-case shifted sensor placement and robust coverage condition**:
    `robustSensorPosToward` and `robustSensorPosAngle` with exact displacement norms, polar

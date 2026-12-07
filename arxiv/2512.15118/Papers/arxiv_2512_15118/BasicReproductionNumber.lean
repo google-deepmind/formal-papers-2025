@@ -67,7 +67,7 @@ respect to model parameters under standard Lean axioms.
 
 ## Formalization Notes
 
-* Equation `\eqref{eqn:R0}` (`main.tex:438-448`) omits the disease-free susceptible population
+* Eq. (6) (`main.tex:438-448`) omits the disease-free susceptible population
   factor $S^* = \Lambda/\mu$ from the environmental term, writing $\beta_B / (K\varepsilon)$
   instead of $\beta_B (\Lambda/\mu) / (K\varepsilon)$ as required by $F_{0,3} = \beta_B S^* / K$
   (`main.tex:399`), $\mathcal{R}_0 = \rho(FV^{-1})$ (`main.tex:421`), the prose explanation
@@ -121,11 +121,13 @@ theorem dfeState_mem_nonnegOrthant {p : EpidemiologicalRates} (hp : NonnegRates 
 
 /-- Total cattle population at the disease-free equilibrium equals $\Lambda/\mu$. -/
 theorem totalPop_dfeState (p : EpidemiologicalRates) :
-    totalPop (dfeState p) = p.Lambda / p.mu := by simp [totalPop_apply]
+    totalPop (dfeState p) = p.Lambda / p.mu := by
+  simp [totalPop_apply, dfeState_apply_S p]
 
 /-- Force of infection vanishes at the disease-free equilibrium. -/
 theorem forceOfInfection_dfeState (p : EpidemiologicalRates) :
-    forceOfInfection p (dfeState p) = 0 := by simp [forceOfInfection_apply]
+    forceOfInfection p (dfeState p) = 0 := by
+  simp [forceOfInfection_apply, dfeState_apply_Is p, dfeState_apply_Ia p, dfeState_apply_B p]
 
 /-- When $0 < \mu$, `dfeState p` is an equilibrium of the deterministic drift `odeDrift p`. -/
 theorem odeDrift_dfeState {p : EpidemiologicalRates} (hmu : 0 < p.mu) :
@@ -161,7 +163,9 @@ theorem sdeDiff_dfeState_infected_eq_zero (p : EpidemiologicalRates) (k : Fin 5)
     (hi : i ∈ ({idxE, idxIs, idxIa, idxR, idxB} : Finset (Fin 6))) :
     sdeDiff p k (dfeState p) i = 0 := by
   simp only [Finset.mem_insert, Finset.mem_singleton] at hi
-  rcases hi with rfl | rfl | rfl | rfl | rfl <;> fin_cases k <;> simp
+  rcases hi with rfl | rfl | rfl | rfl | rfl <;> fin_cases k <;>
+    simp [sdeDiff_apply, dfeState_apply_E p, dfeState_apply_Is p, dfeState_apply_Ia p,
+      dfeState_apply_B p]
 
 /-! ## Next-Generation Matrices and Genuine Fréchet Linearization at the DFE -/
 

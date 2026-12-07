@@ -1,5 +1,7 @@
 # Probabilistically Stable Revision and Comparative Probability: A Representation Theorem and Applications
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2509.02495v1` in `namespace Papers.arxiv_2509_02495`. Every
 formalizable mathematical definition, lemma, proposition, theorem, corollary, observation, and
 concrete mathematical example in Sections 2–5 of `arXiv:2509.02495v1` is formalized and proved under
@@ -181,6 +183,59 @@ counterexample to the literal formulation and the corresponding sharp amended th
       \sigma(\bigcup_i X_i)$, is formalized as `SelInterSubUnion` and holds for
       `stableRevisionOp` (`selInterSubUnion_stableRevisionOp`).
 
+12. **Section 5.1, Boolean Scheme $\mathsf{(S[}t\mathsf{])}_n$ (`main.tex:1598–1608`, `arXiv:2509.02495v1`) —
+    Irreflexivity guard in the equivalence with $\mathsf{(Scott[}k\mathsf{])}$ for general relations**:
+    - `SatisfiesBooleanScottT` and `SatisfiesBooleanRatioScott` in
+      [`Applications.lean`](Papers/arxiv_2509_02495/Applications.lean) match `main.tex:1598–1605`
+      literally, assigning $\bowtie_0 := \not\prec$ (`SelDomWeak σ` resp. `¬ rel (B i) (A i)`)
+      whenever $f(i) = 0$. For selection dominance, `SelDomStrict` is unconditionally irreflexive
+      (`selDomStrict_irrefl`), so `satisfiesBooleanScottT_iff_satisfiesScottT` holds unconditionally
+      (by padding any strict $f(i)=0$ entry with $(A_i, A_i)$ and $(B_i, B_i)$).
+    - For a general comparative ratio relation `rel`, `SatisfiesBooleanRatioScott` unconditionally
+      entails `SatisfiesRatioScott` (`SatisfiesBooleanRatioScott.satisfiesRatioScott`), and both
+      hold unconditionally for any $p/q$-representable `rel` with $q > 0$
+      (`satisfiesBooleanRatioScott_of_ratioRepresents`). However, the converse equivalence with
+      `SatisfiesRatioScott` requires irreflexivity ($\forall X,\, \neg (X \succ X)$): on `Fin 2`
+      at $p = 2, q = 1$, a relation with $\{0\} \succ \{0\}$ satisfies `SatisfiesRatioScott`
+      while failing `SatisfiesBooleanRatioScott` (`counterexample_ratioScott_not_booleanRatioScott`).
+    - **Amended statement**: `satisfiesBooleanRatioScott_iff_satisfiesRatioScott` (with explicit
+      irreflexivity hypothesis `∀ X, ¬ rel X X`) in
+      [`Applications.lean`](Papers/arxiv_2509_02495/Applications.lean).
+
+13. **Routine domain and boundary guards relative to literal displays in `main.tex`**:
+    - **Nonemptiness and strict threshold $t < 1$ in stability and Lockean consequence
+      (`main.tex:135, 386`, `arXiv:2509.02495v1`)**: The literal display of $(\mu, t)$-stability
+      at `main.tex:135` omits $X \neq \emptyset$ (under which $\emptyset$ would be vacuously stable,
+      contradicting consistency of belief sets at `main.tex:106, 152`), and both `main.tex:135`
+      and `main.tex:386` allow $t \in [0.5, 1]$ resp. $t \in [0, 1]$ despite using strict
+      inequalities ($> t$). Accordingly, `IsProbStable` in [`Defs.lean`](Papers/arxiv_2509_02495/Defs.lean)
+      conjoins `X.Nonempty`, and stability theorems together with `isSystemO_lockeanConseq` in
+      [`NonmonotonicLogic.lean`](Papers/arxiv_2509_02495/NonmonotonicLogic.lean) assume $t < 1$.
+    - **Nonemptiness $(A \cup B) \neq \emptyset$ in dominance and strong set preference
+      (`main.tex:1125, 1156, 1833`, `arXiv:2509.02495v1`)**: When $A = B = \emptyset$,
+      $\sigma(\emptyset) = \emptyset \subseteq \emptyset^c$ and $\sigma(\emptyset) \subseteq
+      \emptyset \setminus \emptyset$ hold vacuously while $\mu(\emptyset) < \mu(\emptyset)$ fails.
+      Accordingly, `eventProb_lt_of_sel_union_subset_compl`, `eventProb_lt_of_sel_union_subset_diff`,
+      and `SelDominates` in [`FishburnMinimization.lean`](Papers/arxiv_2509_02495/FishburnMinimization.lean),
+      as well as `StrongSetPref` in [`ChoiceRevealedPref.lean`](Papers/arxiv_2509_02495/ChoiceRevealedPref.lean),
+      conjoin `(A ∪ B).Nonempty`.
+    - **Subset guard $X \subseteq Z$ in set-rationalizability (`main.tex:1789` vs `1792`,
+      `arXiv:2509.02495v1`)**: The displayed biconditional at `main.tex:1789` omits $X \subseteq Z$,
+      which is stated explicitly in the accompanying prose at `main.tex:1792` (*"selects, from each
+      set $Z$, exactly the (unique) undominated subset among those in $Z$"*); `IsSetRationalizable`
+      in [`ChoiceRevealedPref.lean`](Papers/arxiv_2509_02495/ChoiceRevealedPref.lean) includes `X ⊆ Z`.
+    - **Nonempty index family in `ChoiceGamma` (`main.tex:1749`, `arXiv:2509.02495v1`)**: An empty
+      index set $I = \emptyset$ yields $\bigcap_{i \in \emptyset} X_i = \Omega$ and
+      $\bigcup_{i \in \emptyset} X_i = \emptyset$, trivializing $(\gamma)$ to $\sigma(\Omega)
+      \subseteq \sigma(\emptyset)$; `ChoiceGamma` in
+      [`ChoiceRevealedPref.lean`](Papers/arxiv_2509_02495/ChoiceRevealedPref.lean) takes `[Nonempty I]`.
+    - **Nonemptiness guards in `IsDominanceStable` (`main.tex:1833, 1842`, `arXiv:2509.02495v1`)**:
+      Matching `main.tex:1842` (*"any nonempty subset of the selected options is strongly preferred
+      to any subset of non-selected options"*), `IsDominanceStable` in
+      [`ChoiceRevealedPref.lean`](Papers/arxiv_2509_02495/ChoiceRevealedPref.lean) restricts `A` to
+      `A.Nonempty` and includes `X.Nonempty → S.Nonempty` (preventing `S = ∅` from being
+      vacuously dominance-stable for nonempty `X`).
+
 ## Source & Attribution
 
 - **Title**: *Probabilistically stable revision and comparative probability: a representation theorem and applications*
@@ -189,7 +244,7 @@ counterexample to the literal formulation and the corresponding sharp amended th
 - **Source**: https://arxiv.org/abs/2509.02495 (`arXiv:2509.02495v1`); arXiv cs.LO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope & Canonical Carriers
 
@@ -206,8 +261,9 @@ All mathematical results in Sections 2–5 are stated on shared upstream carrier
 - **Propositional syntax and semantics**: `PropositionalLogic.PropFormula`, `truthSet`, `Entails`,
   and `SemEquiv` from `PaperLib.Logic.Propositional.Basic`.
 - **Shannon entropy and Kullback–Leibler divergence**: `InformationTheory.finiteShannonEntropy`
-  from `PaperLib.InformationTheory.Entropy.Tsallis` and `InformationTheory.discreteKLDiv` from
-  `PaperLib.InformationTheory.Entropy.Shannon`.
+  from `PaperLib.InformationTheory.Entropy.Tsallis`, `InformationTheory.discreteKLDiv` from
+  `PaperLib.InformationTheory.Entropy.Shannon`, and extended divergence
+  `InformationTheory.klDivWithTop` from `PaperLib.InformationTheory.KullbackLeibler.ExtendedDiscrete`.
 
 Minor implicit boundary hypotheses and repaired side conditions in `arXiv:2509.02495v1` (verified
 with finite-state counterexamples alongside sharp amended theorems) are documented in
@@ -226,6 +282,6 @@ with finite-state counterexamples alongside sharp amended theorems) are document
 | Sections 3.6, 4.3 & 4.7 (`738, 1032–1117, 1379–1435`): `(Sc)`, $\succcurlyeq^\ast_\sigma$, $t = 1/2$ representation, and $t$-balancedness | [`SelectionOrder.lean`](Papers/arxiv_2509_02495/SelectionOrder.lean) | `SelSc`, `selSc_stableRevisionOp`, `SelDomStrict`, `SelDomWeak`, `SelDomStar`, `notLtOfGe_selDom`, `compA1_selDom`, `SatisfiesSelScott`, `satisfiesSelScott_stableRevisionOp`, `isRegularRepresentableSelection_half_iff`, `selS5_of_s1_s4_scott`, `IsTBalanced`, `SatisfiesScottT` |
 | Sections 4.4–4.5 (`1119–1309`): Separation/dominance, Fishburn structures, minimization, and weak `Or` `(wO)` | [`FishburnMinimization.lean`](Papers/arxiv_2509_02495/FishburnMinimization.lean) | `Separates`, `SelDominates`, `SatisfiesGFA`, `IsFishburnStructure`, `partiallyRepresentable_and_isProbStable_of_isFishburnStructure`, `exists_minOrder_eq_iff`, `exists_asymm_minOrder_eq_iff`, `SelWeakOr`, `selWeakOr_stableRevisionOp`, `speciesDist`, `selS4_of_selWeakOr`, `isRegularRepresentableSelection_half_iff_weakOr` |
 | Sections 4.6–4.7 (`1310–1535`): Threshold separation, general rational-threshold representation, and threshold rationality | [`GeneralThreshold.lean`](Papers/arxiv_2509_02495/GeneralThreshold.lean) | `ThresholdChainConstraints`, `exists_regularRepresentable_thresholdChainConstraints_iff`, `dense_solutions_pow_sub_nat_mul_in_Ici_one`, `exists_regularRepresentable_not_representable_of_lt`, `threeStatePowerDist_not_trans_not_scott_not_half_rep`, `satisfiesSelScott_iff_satisfiesScottT_one_one`, `isRegularRepresentableSelection_div_iff`, `isRegularRepresentableSelection_rat_iff`, `exists_rat_representsSelection`, `representsSelection_threshold_set_eq_Ico` |
-| Sections 5.1–5.4 (`1539–1733`): Ratio comparative probability, modal logics $\mathcal{L}_{\mathsf{KBS}}$/$\nabla$, and voting games | [`Applications.lean`](Papers/arxiv_2509_02495/Applications.lean) | `IsRatioRepresentable`, `exists_regularRatioRepresentable_not_isRatioRepresentable`, `IsConfigBalanced`, `satisfiesBooleanScottT_iff_satisfiesScottT`, `KBSFormula`, `kbs_valid_rm`, `kbs_valid_s4`, `kbs_valid_sm`, `TypFormula`, `sigmaDepth`, `typFormula_hasDepth_iff`, `SimpleVotingGame`, `IsQuotaRepresentable`, `blockingGame`, `exists_simultaneous_quota_blockingGame_iff_satisfiesSelScott`, `isQuotaRepresentable_blockingGame`, `IsStablyDecisive`, `collegeCouncilOp_table`, `not_isRepresentableSelection_two_thirds_collegeCouncilOp` |
+| Sections 5.1–5.4 (`1539–1733`): Ratio comparative probability, modal logics $\mathcal{L}_{\mathsf{KBS}}$/$\nabla$, and voting games | [`Applications.lean`](Papers/arxiv_2509_02495/Applications.lean) | `IsRatioRepresentable`, `exists_regularRatioRepresentable_not_isRatioRepresentable`, `IsConfigBalanced`, `SatisfiesBooleanScottT`, `SatisfiesBooleanRatioScott`, `satisfiesBooleanScottT_iff_satisfiesScottT`, `satisfiesBooleanRatioScott_iff_satisfiesRatioScott`, `KBSFormula`, `kbs_valid_rm`, `kbs_valid_s4`, `kbs_valid_sm`, `TypFormula`, `sigmaDepth`, `typFormula_hasDepth_iff`, `SimpleVotingGame`, `IsQuotaRepresentable`, `blockingGame`, `exists_simultaneous_quota_blockingGame_iff_satisfiesSelScott`, `isQuotaRepresentable_blockingGame`, `IsStablyDecisive`, `collegeCouncilOp_table`, `not_isRepresentableSelection_two_thirds_collegeCouncilOp` |
 | Sections 5.6–5.8 (`1738–1973`): Choice axioms, set-rationalizability, dominance-stability, convexity, and definability | [`ChoiceRevealedPref.lean`](Papers/arxiv_2509_02495/ChoiceRevealedPref.lean) | `ChoiceAlpha`, `ChoiceBeta`, `ChoiceGamma`, `ChoiceAizerman`, `choiceBeta_stableRevisionOp`, `choiceAizerman_stableRevisionOp`, `alphaCounterexampleDist_fails_alpha_gamma_riia`, `SatisfiesWARP`, `SatisfiesWIIA`, `SatisfiesRIIA`, `satisfiesWARP_tfae`, `satisfiesWARP_iff_idempotent_of_wiia`, `StrongSetPref`, `IsDominanceStable`, `isRegularRepresentableSelection_iff_dominanceStable_singleton_util`, `convex_representingMeasures`, `not_convex_unconditionalAcceptanceZone`, `strongestStablePred_prenex_iff`, `condStableStrongestPred_iff`, `lehrerAccepts`, `IsSelfUndermining`, `douvenAccepts`, `douvenAccepts_univ`, `lottery3_isSelfUndermining_and_not_douvenAccepts` |
 | Section 5.5 (`1734–1737`) & Section 5.8, Voronoi/KL example (`1944–1965`): Safe stacking interpretation and Voronoi/KL acceptance rules | [`StackingVoronoi.lean`](Papers/arxiv_2509_02495/StackingVoronoi.lean) | `IsSafeBottomLayer`, `isSafeBottomLayer_iff_isProbStable_half`, `IsSafeStacking`, `stableRevisionOp_half_subset_head_of_isSafeStacking`, `exists_finestSafeStacking_head_eq_stableRevisionOp_half`, `voronoiClosestPred`, `voronoiAcceptanceZone`, `klVoronoiClosestPred_rep_self`, `IsMaxEntRepresentative`, `maxEntEventDist`, `isMaxEntRepresentative_maxEntEventDist` |

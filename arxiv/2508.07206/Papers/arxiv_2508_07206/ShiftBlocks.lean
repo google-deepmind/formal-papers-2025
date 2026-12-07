@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Konstantin A. Rybakov, Egor D. Shermatov,
    "Applying the Spectral Method for Modeling Linear Filters: Butterworth, Linkwitz-Riley, and
-   Chebyshev filters", arXiv:2508.07206 (v1), https://arxiv.org/abs/2508.07206, DOI:
+   Chebyshev filters", arXiv:2508.07206 (v2), https://arxiv.org/abs/2508.07206, DOI:
    https://doi.org/10.1016/j.fraope.2026.100508. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,12 +22,12 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Closed-Form Pure Time-Shift Spectral Block Matrices (`arXiv:2508.07206v1`)
+# Closed-Form Pure Time-Shift Spectral Block Matrices (`arXiv:2508.07206v2`)
 
 Closed-form cosine-basis matrix entries for the pure time-shift linear-system blocks $S(\tau)$,
 $S^+(\tau)$, and $S^-(\tau)$ studied in Section 3 and the Appendix of Konstantin A. Rybakov and
 Egor D. Shermatov, *Applying the Spectral Method for Modeling Linear Filters: Butterworth,
-Linkwitz--Riley, and Chebyshev Filters* (`arXiv:2508.07206v1`), proved under standard Lean
+Linkwitz--Riley, and Chebyshev Filters* (`arXiv:2508.07206v2`), proved under standard Lean
 axioms.
 
 ## Main results

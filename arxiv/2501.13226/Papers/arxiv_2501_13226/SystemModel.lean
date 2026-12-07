@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Saad Kriouile, Mohamad Assaad, and Touraj Soleymani, "Semantics of Instability in Networked
-Control", arXiv:2501.13226 (v1), https://arxiv.org/abs/2501.13226. Original paper copyright (c)
+Control", arXiv:2501.13226 (v2), https://arxiv.org/abs/2501.13226. Original paper copyright (c)
 2025 Saad Kriouile, Mohamad Assaad, and Touraj Soleymani, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -15,7 +15,7 @@ public import TauCeti.Probability.Kernel.PMF
 # System Model, AoSI Transition Kernels, and Multi-Threshold Policies
 
 This module formalizes Sections II.A–II.B and the multi-threshold policy family of Section III
-of Kriouile, Assaad, and Soleymani (`arXiv:2501.13226v1`).
+of Kriouile, Assaad, and Soleymani (`arXiv:2501.13226v2`).
 
 At each discrete time step, a binary dynamical source occupies either the stable mode `0` or the
 unstable mode `1`, with persistence probabilities `r₀` and `r₁` satisfying `r₀ + r₁ ≥ 1`. The
@@ -40,7 +40,7 @@ remains in the unstable mode and resets to `0` upon stabilization.
 
 ## Source correspondence
 
-`arXiv:2501.13226v1` (`main_appendix_conf.tex`):
+`arXiv:2501.13226v2` (`main_appendix_conf.tex`):
 
 * Section II.A (Fig. 1): `sourceModeTransProb`, `sourceModePMF`, `sourceModeKernel`,
   `stabilizationEff`, `actionEnergy`.

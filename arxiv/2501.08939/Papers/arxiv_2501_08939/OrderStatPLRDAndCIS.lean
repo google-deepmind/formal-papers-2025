@@ -15,6 +15,7 @@ public import PaperLib.Statistics.Dependence.OrderStatisticMarginals
 public import PaperLib.Statistics.Dependence.TotalPositivity
 public import PaperLib.Statistics.Survival.MonotoneHazard
 
+import Mathlib.Probability.Distributions.Exponential
 import TauCeti.MeasureTheory.Measure.PiWithDensity
 
 /-!
@@ -25,9 +26,9 @@ Formalization of Section 4 (first half) of de Amo, Quesada-Molina, and Úbeda-Fl
 Equations (4.1)–(4.2), Definitions 3–5, and Propositions 12–13):
 
 1. **Joint Order-Statistic Densities (Eqs. (4.1)–(4.2))**:
-   - `Papers.«arxiv-2501.08939».orderStatPairDensity_eq_paper_formula`: explicit piecewise
+   - `Papers.arxiv_2501_08939.orderStatPairDensity_eq_paper_formula`: explicit piecewise
      expression for the bivariate joint density $h_{i,j}$ of $(X_{(i)}, X_{(j)})$ (Eq. (4.1)).
-   - `Papers.«arxiv-2501.08939».orderStatInitDensity_eq_paper_formula`: explicit piecewise
+   - `Papers.arxiv_2501_08939.orderStatInitDensity_eq_paper_formula`: explicit piecewise
      expression for the joint density $h_{0,\dots,r-1}$ of $(X_{(0)}, \dots, X_{(r-1)})$
      (Eq. (4.2)).
 2. **Aging and Conditional Dependence Definitions (Definitions 3–5)**:
@@ -38,16 +39,16 @@ Equations (4.1)–(4.2), Definitions 3–5, and Propositions 12–13):
    - Definition 5 ($\mathrm{CIS}$): `ProbabilityTheory.IsCondIncInSeq`
      (`PaperLib.Statistics.Dependence.OrderStatistics`).
 3. **PLRD of Pairs of Order Statistics (Proposition 12)**:
-   - `Papers.«arxiv-2501.08939».IsPLRD`: positive likelihood ratio dependence via a Borel-measurable
+   - `Papers.arxiv_2501_08939.IsPLRD`: positive likelihood ratio dependence via a Borel-measurable
      bivariate $\mathrm{TP}_2$ joint Lebesgue density.
-   - `Papers.«arxiv-2501.08939».orderStatPairDensity_isTotallyPositiveTwo`: $\mathrm{TP}_2$ property
+   - `Papers.arxiv_2501_08939.orderStatPairDensity_isTotallyPositiveTwo`: $\mathrm{TP}_2$ property
      of the bivariate order-statistic density $h_{i,j}$.
-   - `Papers.«arxiv-2501.08939».orderStat_isPLRD`: for any distinct $i, j \in \mathrm{Fin}\,d$,
+   - `Papers.arxiv_2501_08939.orderStat_isPLRD`: for any distinct $i, j \in \mathrm{Fin}\,d$,
      $(X_{(i)}, X_{(j)})$ is $\mathrm{PLRD}$ (Proposition 12).
 4. **CIS of Order Statistics (Proposition 13)**:
-   - `Papers.«arxiv-2501.08939».setLIntegral_Ici_survivalFun_pow_mul_density`: exact upper-tail
+   - `Papers.arxiv_2501_08939.setLIntegral_Ici_survivalFun_pow_mul_density`: exact upper-tail
      integral identity $\int_{[c,\infty)} (m+1) S_\mu(t)^m f(t)\,dt = S_\mu(c)^{m+1}$.
-   - `Papers.«arxiv-2501.08939».orderStatVec_isCondIncInSeq`: the order statistics
+   - `Papers.arxiv_2501_08939.orderStatVec_isCondIncInSeq`: the order statistics
      $X_{(0)}, \dots, X_{(d-1)}$ of an i.i.d. sample with density $f$ are always $\mathrm{CIS}$
      (Proposition 13).
 -/
@@ -777,7 +778,10 @@ theorem orderStatVec_isCondIncInSeq {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
       simp_rw [hzero, lintegral_zero]
   have h_eval : ∀ (z : Fin r → ℝ) (t : ℝ),
       (κ z).real (Set.Ioi t) =
-        if t < z lastIdx then 1 else (survivalFun μ t / survivalFun μ (z lastIdx)) ^ (m + 1) := by
+        if t < z lastIdx then 1
+        else if 0 < survivalFun μ (z lastIdx) then
+          (survivalFun μ t / survivalFun μ (z lastIdx)) ^ (m + 1)
+        else 0 := by
     intro z t
     dsimp [κ, κFun]
     split_ifs with hc htc htc
@@ -804,31 +808,53 @@ theorem orderStatVec_isCondIncInSeq {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
         ENNReal.toReal_ofReal (pow_nonneg (div_nonneg (survivalFun_nonneg μ t) hc.le) _)]
     · rw [measureReal_def, Measure.dirac_apply' _ measurableSet_Ioi,
         Set.indicator_of_mem htc, Pi.one_apply, ENNReal.toReal_one]
-    · have hsurv0 : survivalFun μ (z lastIdx) = 0 :=
-        le_antisymm (not_lt.mp hc) (survivalFun_nonneg μ _)
-      rw [measureReal_def, Measure.dirac_apply' _ measurableSet_Ioi,
-        Set.indicator_of_notMem htc, ENNReal.toReal_zero, hsurv0, div_zero,
-        zero_pow (Nat.succ_ne_zero m)]
+    · rw [measureReal_def, Measure.dirac_apply' _ measurableSet_Ioi,
+        Set.indicator_of_notMem htc, ENNReal.toReal_zero]
   refine ⟨κ, hmarkov, hcond, fun t z z' hzz' ↦ ?_⟩
   dsimp only
   rw [h_eval z t, h_eval z' t]
   have hcc' : z lastIdx ≤ z' lastIdx := hzz' lastIdx
-  split_ifs with h1 h2 h2
-  · exact le_rfl
-  · exact absurd (h1.trans_le hcc') h2
-  · exact pow_le_one₀ (div_nonneg (survivalFun_nonneg μ t) (survivalFun_nonneg μ _))
-      (div_le_one_of_le₀ (antitone_survivalFun μ (not_lt.mp h1)) (survivalFun_nonneg μ _))
-  · rcases (survivalFun_nonneg μ (z lastIdx)).eq_or_lt with h0 | hc_pos
-    · rw [← h0, div_zero, zero_pow (Nat.succ_ne_zero m)]
-      exact pow_nonneg (div_nonneg (survivalFun_nonneg μ t) (survivalFun_nonneg μ _)) _
-    · rcases (survivalFun_nonneg μ (z' lastIdx)).eq_or_lt with h0' | hc'_pos
-      · have ht0 : survivalFun μ t = 0 :=
-          le_antisymm ((antitone_survivalFun μ (not_lt.mp h2)).trans h0'.symm.le)
+  by_cases h1 : t < z lastIdx
+  · have h2 : t < z' lastIdx := h1.trans_le hcc'
+    simp [h1, h2]
+  · simp only [h1, ↓reduceIte]
+    by_cases h2 : t < z' lastIdx
+    · simp only [h2, ↓reduceIte]
+      split_ifs with hc
+      · exact pow_le_one₀ (div_nonneg (survivalFun_nonneg μ t) hc.le)
+          (div_le_one_of_le₀ (antitone_survivalFun μ (not_lt.mp h1)) hc.le)
+      · exact zero_le_one
+    · simp only [h2, ↓reduceIte]
+      split_ifs with hc hc' hc'
+      · exact pow_le_pow_left₀ (div_nonneg (survivalFun_nonneg μ t) hc.le)
+          (div_le_div_of_nonneg_left (survivalFun_nonneg μ t) hc' (antitone_survivalFun μ hcc')) _
+      · have hsurv0' : survivalFun μ (z' lastIdx) = 0 :=
+          le_antisymm (not_lt.mp hc') (survivalFun_nonneg μ _)
+        have ht0 : survivalFun μ t = 0 :=
+          le_antisymm ((antitone_survivalFun μ (not_lt.mp h2)).trans hsurv0'.le)
             (survivalFun_nonneg μ t)
-        rw [ht0, ← h0', zero_div, zero_div, zero_pow (Nat.succ_ne_zero m)]
-      · refine pow_le_pow_left₀ (div_nonneg (survivalFun_nonneg μ t) hc_pos.le) ?_ (m + 1)
-        exact div_le_div_of_nonneg_left (survivalFun_nonneg μ t) hc'_pos
-          (antitone_survivalFun μ hcc')
+        rw [ht0, zero_div, zero_pow (Nat.succ_ne_zero m)]
+      · exact pow_nonneg (div_nonneg (survivalFun_nonneg μ t) hc'.le) _
+      · exact le_rfl
+
+private theorem witness_orderStat_expMeasure :
+    let P : Measure (Fin 2 → ℝ) := Measure.pi fun _ : Fin 2 ↦ expMeasure 1
+    let X : Fin 2 → (Fin 2 → ℝ) → ℝ := fun k ω ↦ ω k
+    IsPLRD (fun ω ↦ TauCeti.orderStatistic 0 (fun k ↦ X k ω))
+        (fun ω ↦ TauCeti.orderStatistic 1 (fun k ↦ X k ω)) P ∧
+      IsCondIncInSeq (fun k ω ↦ orderStatVec X ω k) P := by
+  have hprob_exp : IsProbabilityMeasure (expMeasure 1) := isProbabilityMeasure_expMeasure one_pos
+  have hμ : expMeasure 1 = volume.withDensity fun t ↦ ENNReal.ofReal (exponentialPDFReal 1 t) :=
+    rfl
+  let P : Measure (Fin 2 → ℝ) := Measure.pi fun _ : Fin 2 ↦ expMeasure 1
+  let X : Fin 2 → (Fin 2 → ℝ) → ℝ := fun k ω ↦ ω k
+  have hindep : iIndepFun X P := iIndepFun_pi fun _ ↦ measurable_id.aemeasurable
+  have hlaw : ∀ k, HasLaw (X k) (expMeasure 1) P := fun k ↦
+    ⟨(measurable_pi_apply k).aemeasurable, (measurePreserving_eval _ k).map_eq⟩
+  exact ⟨orderStat_isPLRD (measurable_exponentialPDFReal 1)
+      (exponentialPDFReal_nonneg one_pos) hμ hindep hlaw (i := 0) (j := 1) (by decide),
+    orderStatVec_isCondIncInSeq (measurable_exponentialPDFReal 1)
+      (exponentialPDFReal_nonneg one_pos) hμ hindep hlaw⟩
 
 end OrderStatCIS
 

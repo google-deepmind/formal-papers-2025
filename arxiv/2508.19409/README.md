@@ -1,10 +1,12 @@
 # Numerical Optimization for Tensor Disentanglement
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 ### 1. Threshold Inequality and Piecewise Branch Orientation in Section 2, Equation (2.5)
 
-- **Source location**: `arXiv:2508.19409v2`, Section 2 (*Problem Formulation and Notation*), Equation (2.5) (`\label{eq:Heaviside}`, `main.tex` lines 195–204).
+- **Source location**: `arXiv:2508.19409v1`, Section 2 (*Problem Formulation and Notation*), Equation (2.5) (`\label{eq:Heaviside}`, `main.tex` lines 195–204).
 - **Statement in source**: The paper defines
   $$\phi_\mu(t) = \begin{cases} 0 & \text{if } t \le \mu, \\ t^2 & \text{if } t > \mu, \end{cases}$$
   and states that for a thresholding parameter $\mu$ satisfying $\sigma_k < \mu < \sigma_{k+1}$, the objective $f(Q) = \sum_{i=1}^m \phi_\mu(\sigma_i(\mathbf{A}(QX)))$ is equivalent to the singular-value tail cost $c_k(Q) = \sum_{i=k+1}^m \sigma_i^2(\mathbf{A}(QX))$ in Equation (2.1).
@@ -22,14 +24,14 @@
 - **Title**: *Numerical Optimization for Tensor Disentanglement*
 - **Author(s)**: Julia Wei, Alec Dektor, Chungen Shen, Zaiwen Wen, Chao Yang
 - **Copyright**: Copyright © 2025 Julia Wei, Alec Dektor, Chungen Shen, Zaiwen Wen, Chao Yang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.19409 (`arXiv:2508.19409v2`); arXiv math.NA (2025)
+- **Source**: https://arxiv.org/abs/2508.19409 (`arXiv:2508.19409v1`); arXiv math.NA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Verification Scope
 
-This directory formalizes the mathematical definitions, propositions, theorems, algorithms, and rank-determination analyses of Wei, Dektor, Shen, Wen, and Yang (`arXiv:2508.19409v2`) in Lean 4 inside `namespace Papers.arxiv_2508_19409`. Every theorem is proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This directory formalizes the mathematical definitions, propositions, theorems, algorithms, and rank-determination analyses of Wei, Dektor, Shen, Wen, and Yang (`arXiv:2508.19409v1`) in Lean 4 inside `namespace Papers.arxiv_2508_19409`. Every theorem is proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 Numerical benchmark experiments and runtime plots in Section 7 are outside theorem scope; all mathematical claims, parameter counts, and discrete rank formulas referenced in Sections 1–7 are formalized.
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andreu Ballus Santacana, "An Incremental
    Framework for Topological Dialogue Semantics: Efficient Reasoning in Discrete Spaces",
-   arXiv:2506.00615 (v1), https://arxiv.org/abs/2506.00615v1. Original paper copyright (c) 2025
+   arXiv:2506.00615 (v2), https://arxiv.org/abs/2506.00615v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.Tactic.FinCases
 This module formalizes Sections 5 and 6 (and Theorem 4 of Appendix A.1, the reference algorithms
 of Appendix A.2, and the negative nerve worked example of Appendix A.3) of Andreu Ballús Santacana,
 *"An Incremental Framework for Topological Dialogue Semantics: Efficient Reasoning in Discrete
-Spaces"* (`arXiv:2506.00615v1`).
+Spaces"* (`arXiv:2506.00615v2`).
 
 ## Main declarations
 

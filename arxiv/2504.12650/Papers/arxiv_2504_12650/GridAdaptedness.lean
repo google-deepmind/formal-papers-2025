@@ -42,7 +42,7 @@ $\hat{R}_k \in \mathrm{SO}(n)$ is $\mathcal{F}_{k\delta}$-measurable
   continuity on $\mathrm{SO}(n)$ of Frobenius-Lipschitz SDE coefficients.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -53,7 +53,7 @@ namespace Papers.arxiv_2504_12650
 
 /-- Discrete-time filtration $\mathcal{G}_k = \mathcal{F}_{k\delta}$ obtained by sampling
 $\mathcal{F}$ along the uniform S-TaSP time grid $t_k = k\delta$. -/
-def taspGridFiltration {Ω : Type*} {mΩ : MeasurableSpace Ω}
+@[expose] def taspGridFiltration {Ω : Type*} {mΩ : MeasurableSpace Ω}
     (ℱ : Filtration ℝ≥0 mΩ) (T : ℝ) (M : ℕ) (hT : 0 ≤ T) : Filtration ℕ mΩ where
   seq k := ℱ (taspGridTime T M k)
   mono' _ _ hkl := ℱ.mono (taspGridTime_mono hT M hkl)
@@ -231,8 +231,9 @@ private lemma measurable_taspStep_coe (n : ℕ) :
         ((continuous_apply_apply i k).comp hfst).mul
           ((continuous_apply_apply k j).comp hsnd)
     have hcorr_on : ContinuousOn
-        (fun p : Matrix (Fin n) (Fin n) ℝ × Matrix (Fin n) (Fin n) ℝ ↦ taspCorrection p.2) V :=
-      hsqrt_contOn.sub continuousOn_const
+        (fun p : Matrix (Fin n) (Fin n) ℝ × Matrix (Fin n) (Fin n) ℝ ↦ taspCorrection p.2) V := by
+      simp_rw [taspCorrection_def]
+      exact hsqrt_contOn.sub continuousOn_const
     have hmul_on : ContinuousOn
         (fun p : Matrix (Fin n) (Fin n) ℝ × Matrix (Fin n) (Fin n) ℝ ↦
           p.1 * taspCorrection p.2) V := by
@@ -325,7 +326,7 @@ theorem measurable_taspIterate_grid {n d : ℕ} {Ω : Type*} {mΩ : MeasurableSp
             ∑ j : Fin d,
               (W j (taspGridTime T M (k + 1)) ω - W j (taspGridTime T M k) ω) •
                 B j (taspIterate BoI B R₀ T M W k ω : Matrix (Fin n) (Fin n) ℝ) :=
-        funext fun _ ↦ rfl
+        by funext ω; rw [taspTangentIncrement_def]; rfl
       rw [hdef]
       refine measurable_matrix_add.comp (Measurable.prodMk ?_ ?_)
       · refine measurable_matrix_smul.comp (measurable_const.prodMk ?_)

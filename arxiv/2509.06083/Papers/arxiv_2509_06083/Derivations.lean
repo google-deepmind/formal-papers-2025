@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matteo Piu, Giuseppe Visconti, Gabriella
    Puppo, "Second-order multilane traffic flow models: from the microscopic to the macroscopic
-   scale", arXiv:2509.06083 (v1), https://arxiv.org/abs/2509.06083, DOI:
+   scale", arXiv:2509.06083 (v2), https://arxiv.org/abs/2509.06083, DOI:
    https://doi.org/10.1051/m2an/2026055. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -30,7 +30,7 @@ Microscopic-to-macroscopic derivations of Model 1 (velocity formulation) and Mod
 momentum formulation), classical PDE solution predicates, and smooth positive-density equivalence
 between the conservative and non-conservative forms of Model 2, from Matteo Piu, Giuseppe
 Visconti, and Gabriella Puppo, *Second-order multilane traffic flow models: from the microscopic
-to the macroscopic scale* (`arXiv:2509.06083v1`), proved under standard Lean axioms.
+to the macroscopic scale* (`arXiv:2509.06083v2`), proved under standard Lean axioms.
 
 ## Main declarations
 

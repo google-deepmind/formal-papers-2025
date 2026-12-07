@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yajing Chen, Yanrong Li, Xiao-Lin Wang,
    Zhi-Sheng Ye, "Joint Bundle Design and Pricing for Extended Warranty Providers Servicing
-   Multi-Tier Products", arXiv:2501.18203v1, https://arxiv.org/abs/2501.18203v1. Original paper
+   Multi-Tier Products", arXiv:2501.18203v2, https://arxiv.org/abs/2501.18203v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,7 +39,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Iterative Two-Stage (ITS) Algorithm, Subproblem MISOCPs, and Benchmarks
 
-Formalizes Section 4.2, Appendix A, and Appendix B of Chen, Li, Wang, and Ye (`arXiv:2501.18203v1`):
+Formalizes Section 4.2, Appendix A, and Appendix B of Chen, Li, Wang, and Ye (`arXiv:2501.18203v2`):
 
 - **Step 1 & Step 2 subproblems**: `IsStep1Optimal` (EW design), `IsStep2Optimal` (EW pricing),
   finiteness of feasible sets (`finite_designFeasible`, `finite_pricingFeasible`,
@@ -57,7 +57,7 @@ Formalizes Section 4.2, Appendix A, and Appendix B of Chen, Li, Wang, and Ye (`a
 
 ## Source correspondence
 
-Corresponds to `IISE-Trans.tex` (`arXiv:2501.18203v1`): Section 4.2
+Corresponds to `IISE-Trans.tex` (`arXiv:2501.18203v2`): Section 4.2
 (`IISE-Trans.tex:481–555`), Appendix A (`IISE-Trans.tex:967–1080`), and Appendix B
 (`IISE-Trans.tex:1086–1196`).
 -/

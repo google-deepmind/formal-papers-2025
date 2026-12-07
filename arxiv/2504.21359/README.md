@@ -1,8 +1,10 @@
-# Formalization of `arXiv:2504.21359v1`
+# Formalization of `arXiv:2504.21359v3`
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-Source: Hiroki Kondo, Sachiko Nakajima, and Makiko Sasada, *Ultra-Discretization of Yang-Baxter Maps, Probability Distributions and Independence Preserving Property*, `arXiv:2504.21359v1` (SIGMA 21 (2025), 084, DOI `10.3842/SIGMA.2025.084`).
+Source: Hiroki Kondo, Sachiko Nakajima, and Makiko Sasada, *Ultra-Discretization of Yang-Baxter Maps, Probability Distributions and Independence Preserving Property*, `arXiv:2504.21359v3` (SIGMA 21 (2025), 084, DOI `10.3842/SIGMA.2025.084`).
 
 None.
 
@@ -11,14 +13,14 @@ None.
 - **Title**: *Ultra-Discretization of Yang-Baxter Maps, Probability Distributions and Independence Preserving Property*
 - **Author(s)**: Hiroki Kondo, Sachiko Nakajima, Makiko Sasada
 - **Copyright**: Copyright © 2025 Hiroki Kondo, Sachiko Nakajima, Makiko Sasada (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.21359 (`arXiv:2504.21359v1`); DOI: https://doi.org/10.3842/SIGMA.2025.084; SIGMA 21 (2025), 084, 16 pages
+- **Source**: https://arxiv.org/abs/2504.21359 (`arXiv:2504.21359v3`); DOI: https://doi.org/10.3842/SIGMA.2025.084; SIGMA 21 (2025), 084, 16 pages
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This directory contains a complete, `sorry`-free Lean 4 formalization of every definition, lemma, proposition, theorem, and mathematical remark in `sigma25-084.tex` (`arXiv:2504.21359v1`), verified unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). In particular, both the cited positive-temperature quadrirational independence preserving theorem (`[SU, Theorem 1.1]`, Theorem 3.8) and `[PSTV, Proposition 2]` are proved directly from first principles under standard Lean axioms, with zero additional axioms or external assumptions.
+This directory contains a complete, `sorry`-free Lean 4 formalization of every definition, lemma, proposition, theorem, and mathematical remark in `sigma25-084.tex` (`arXiv:2504.21359v3`), verified unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). In particular, both the cited positive-temperature quadrirational independence preserving theorem (`[SU, Theorem 1.1]`, Theorem 3.8) and `[PSTV, Proposition 2]` are proved directly from first principles under standard Lean axioms, with zero additional axioms or external assumptions.
 
 ## Module Structure
 

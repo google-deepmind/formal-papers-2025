@@ -56,21 +56,21 @@ Lean axioms.
 
 ## Source correspondence
 
-* Section 4.2 (`\eqref{eq:caij}`, Proposition 2): `mpcmDenominator_eq_const_eta_mul_sq`,
+* Section 4.2 (Equation (7), Proposition 2): `mpcmDenominator_eq_const_eta_mul_sq`,
   `mpcmDenominator_pos_of_pos_weights`, `mpcmDenominator_denomCounter_eq_zero`,
   `no_correctionFactor_preserves_mass_at_denomCounter`.
-* Section 5.2 and Appendix E (`\label{app:taulp}`, Algorithm 2):
+* Section 5.2 and Appendix E (Algorithm 2):
   `integrable_natCast_poissonMeasure`, `integral_natCast_poissonMeasure`,
   `variance_ensembleMean_poissonMeasure_pi`, `tauLeapPropensity`, `tauLeapChannelDelta`,
   `tauLeapStep`, `totalBinParticles_tauLeapStep`, `integral_tauLeapChannelDelta_div_tau`.
-* Section 5.2 and Appendix F (`\label{app:hybrid}`, Algorithm 3): `isDeterministicRegime`,
+* Section 5.2 and Appendix F (Algorithm 3): `isDeterministicRegime`,
   `hybridPairLambda`, `hybridLoss`, `hybridGain`, `hybridStep`,
   `sum_hybridStep_mul_du_eq_of_all_deterministic`, `hybridStep_at_poissonMean_indep_theta`,
   `sum_hybridStep_at_poissonMean_mul_du`.
 
 ## Regularity and Domain Notes
 
-* Section 4.2, Proposition 2 and `\eqref{eq:caij}`: dividing by the discrete outflow denominator
+* Section 4.2, Proposition 2 and Equation (7): dividing by the discrete outflow denominator
   $B = \sum_{i,j} a_{ij} w_{ij} \sum_{l,q} M_{ijlq} a_{lq}$ requires $B \neq 0$. Although the text
   notes that singularities are avoided whenever interactions are present, high-order Lagrange basis
   weights can be negative (`collocWeight_denomCounter` gives $w_2 = -1/6$ for $N = 2$ on

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Phanindra Tallapragada, "Flow primitives
    and infinitesimal generators of Perron-Frobenius and Koopman operators", arXiv:2511.07832
-   (v1), https://arxiv.org/abs/2511.07832. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2511.07832. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -33,7 +33,7 @@ import TauCeti.Dynamics.Flow.Variational
 
 This module formalizes Section 3.3 (`\label{sec:params}`) and the parameter-perturbation
 analysis of Section 4.2 (`\label{sec:examples2}`) of Phanindra Tallapragada, *"Flow primitives
-and infinitesimal generators of Perron-Frobenius and Koopman operators"* (`arXiv:2511.07832v1`),
+and infinitesimal generators of Perron-Frobenius and Koopman operators"* (`arXiv:2511.07832v2`),
 under standard Lean axioms:
 
 1. **Linear scaling of vector fields**: homogeneity of the Perron-Frobenius and Koopman
@@ -84,7 +84,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-Corresponds to `PFK_tallapragada_srep.tex` (`arXiv:2511.07832v1`):
+Corresponds to `PFK_tallapragada_srep.tex` (`arXiv:2511.07832v2`):
 - Section 3.3 (`\label{sec:params}`): Eq. `\eqref{eq:scale}` (line 412), generator scaling
   (line 414), Eq. on line 417 ($\mathcal{P}_2^t = \mathcal{P}_1^{\epsilon t}$) and line 419
   ($\mathcal{C}_2^t = \mathcal{C}_1^{\epsilon t}$), parameter expansion (lines 422–429), and

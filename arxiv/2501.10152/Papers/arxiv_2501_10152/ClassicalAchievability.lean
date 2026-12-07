@@ -22,7 +22,7 @@ Balanced incomplete block designs (BIBDs), parameter identities and boundary cas
 block-design privacy mechanisms, closed-form symmetric (`η = 1`) and asymmetric (`η ∈ (0, 1]`)
 error-exponent utilities, and achievability of the classical privacy-utility trade-off (PUT)
 bounds, corresponding to Sections VI.2 and VIII.5 of Nam, Park, Lee, and Bae
-(`arXiv:2501.10152v1`).
+(`arXiv:2501.10152v4`).
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ bounds, corresponding to Sections VI.2 and VIII.5 of Nam, Park, Lee, and Bae
 ## Source correspondence
 
 - `draft.tex`, Section `\label{sec:CPUT}`, Subsection
-  `Achievability: Classical PUT`, and Section `\label{sec:CPUT_achieve_pf}` (`arXiv:2501.10152v1`).
+  `Achievability: Classical PUT`, and Section `\label{sec:CPUT_achieve_pf}` (`arXiv:2501.10152v4`).
 
 ## Formalization Notes
 

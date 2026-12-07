@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mikhail Muzychuk, Christian Pech, Andrew
-   Woldar, "Classification of thin Jordan schemes", arXiv:2509.04068v1,
-   https://arxiv.org/abs/2509.04068v1, DOI: https://doi.org/10.5802/alco.489. Original paper
+   Woldar, "Classification of thin Jordan schemes", arXiv:2509.04068v3,
+   https://arxiv.org/abs/2509.04068v3, DOI: https://doi.org/10.5802/alco.489. Original paper
    copyright (c) 2026 Mikhail Muzychuk, Christian Pech, Andrew Woldar, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -18,12 +18,12 @@ public import PaperLib.Combinatorics.AssociationScheme.JordanAut
 public import PaperLib.Combinatorics.AssociationScheme.JordanConfig
 public import PaperLib.Combinatorics.AssociationScheme.Rainbow
 public import PaperLib.Combinatorics.AssociationScheme.RainbowFusion
-public import Papers.arxiv_2509_04068.AutonomyMain
-public import Papers.arxiv_2509_04068.Background
 public import Papers.arxiv_2509_04068.NonregularThin
 public import Papers.arxiv_2509_04068.RegularThinLoop
-public import Papers.arxiv_2509_04068.RegularThinRA
 
+import Papers.arxiv_2509_04068.AutonomyMain
+import Papers.arxiv_2509_04068.Background
+import Papers.arxiv_2509_04068.RegularThinRA
 import Mathlib.Data.ZMod.Basic
 import Mathlib.GroupTheory.SpecificGroups.Dihedral
 
@@ -32,13 +32,13 @@ import Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 Formalizes verified counterexamples demonstrating the necessity of the repaired hypotheses for
 Proposition 2.1(c) (`mainArXiv.tex:169-176`) and Theorem 3.17 (`mainArXiv.tex:788-790`) of
-`arXiv:2509.04068v1`, together with joint non-vacuity witnesses for the main classification and
+`arXiv:2509.04068v3`, together with joint non-vacuity witnesses for the main classification and
 autonomy theorems:
 
 * `errata_prop_L169_c_counterexample`: Under all standing assumptions (`Nonempty X`,
   `char(F) ≠ 2`), Proposition 2.1(c) (L169(c)) fails on `Fin 5` over `ZMod 3`: the rainbow algebra
   of `finFiveModThreeRainbow` is regular while the underlying rainbow is not regular. See
-  `Background.prop_L169_reg_of_char` for the sharp repair (`|X| < char(F) ∨ char(F) = 0`).
+  `Background.prop_L169_reg_of_char` for the sharp repair (`|X| ≤ char(F) + 1 ∨ char(F) = 0`).
 * `errata_thm_L788_counterexample`: Theorem 3.17 (L788) omits the *nonassociative* hypothesis in
   its converse: `Multiplicative (ZMod 2)` is a finite RA-loop (`Loop.Group.isRALoop`) that is not
   isomorphic to any Chein loop `Loop.CheinLoop G hV4 g₀`. See `RegularThinRA.thm_L788_nonassoc`
@@ -58,7 +58,7 @@ section ErrataCounterexamples
 
 /-- **Counterexample to unguarded Proposition (L169(c))** (`mainArXiv.tex:169-176`):
 Over `ZMod 3` (which satisfies the standing hypothesis `char(F) ≠ 2`), on the nonempty `5`-element
-set `Fin 5`, the rainbow algebra of `finFiveModThreeRainbow` is regular while
+set `Fin 5` (`|X| = char(F) + 2`), the rainbow algebra of `finFiveModThreeRainbow` is regular while
 `finFiveModThreeRainbow` is not combinatorially regular. Compare with `prop_L169_reg_of_char`. -/
 theorem errata_prop_L169_c_counterexample :
     ∃ (X F : Type) (_ : Fintype X) (_ : DecidableEq X) (_ : Field F) (_ : NeZero (2 : F))
@@ -73,7 +73,7 @@ theorem errata_prop_L169_c_counterexample :
 /-- **Counterexample to unguarded Theorem (L788)** (`mainArXiv.tex:788-790`):
 `Multiplicative (ZMod 2)` is a finite RA-loop (since every group is an RA-loop), yet it cannot be
 isomorphic to any Chein loop `Loop.CheinLoop G hV4 g₀` because every `CheinLoop` is nonassociative
-(and has order at least `8`). Compare with `thm_L788_nonassoc`. -/
+(and has order at least `16`). Compare with `thm_L788_nonassoc`. -/
 theorem errata_thm_L788_counterexample :
     ∃ (L : Type) (_ : Loop L) (_ : Finite L),
       Loop.IsRALoop L ∧
@@ -106,11 +106,11 @@ theorem nonvacuity_prop_L169_charZero :
 `jGroupRelSet (Multiplicative (ZMod 2))` on `4` points is a nonregular thin Jordan scheme of rank
 `6` attaining the equality bound `6 / 4 = 3 / 2`. -/
 theorem nonvacuity_nonregular_thin_zmod2 :
-    let G := Multiplicative (ZMod 2)
-    IsThinRelJordanScheme (jGroupRelSet G) ∧
-      ¬ IsRegularRelRainbow (jGroupRelSet G) ∧
-      (rainbowRank (jGroupRelSet G) : ℚ) / Nat.card (G ⊕ G) = 3 / 2 := by
-  intro G
+    IsThinRelJordanScheme (jGroupRelSet (Multiplicative (ZMod 2))) ∧
+      ¬ IsRegularRelRainbow (jGroupRelSet (Multiplicative (ZMod 2))) ∧
+      (rainbowRank (jGroupRelSet (Multiplicative (ZMod 2))) : ℚ) /
+        Nat.card (Multiplicative (ZMod 2) ⊕ Multiplicative (ZMod 2)) = 3 / 2 := by
+  let G := Multiplicative (ZMod 2)
   have hJ : IsThinRelJordanScheme (jGroupRelSet G) := isThinRelJordanScheme_jGroupRelSet
   have hnreg : ¬ IsRegularRelRainbow (jGroupRelSet G) := not_isRegularRelRainbow_jGroupRelSet
   have hbound := (prop_L300 hJ.1 hnreg).2.2.mpr hJ.2
@@ -120,13 +120,20 @@ theorem nonvacuity_nonregular_thin_zmod2 :
 the `16`-element Chein loop over `DihedralGroup 4` is a finite nonassociative RA-loop whose
 left-multiplication relations form an autonomous regular thin Jordan scheme. -/
 theorem nonvacuity_regular_thin_dihedral4 :
-    let S := Loop.CheinLoop (DihedralGroup 4) Loop.dihedralFour_isKleinFourCentralQuotient 1
-    Loop.IsRALoop S ∧
-      (¬ ∀ u v w : S, (u * v) * w = u * (v * w)) ∧
-      IsThinRelJordanScheme (hatRelSet S) ∧
-      IsRegularRelRainbow (hatRelSet S) ∧
-      IsAutonomous (hatRelSet S) := by
-  intro S
+    Loop.IsRALoop
+        (Loop.CheinLoop (DihedralGroup 4) Loop.dihedralFour_isKleinFourCentralQuotient 1) ∧
+      (¬ ∀ u v w : Loop.CheinLoop (DihedralGroup 4)
+          Loop.dihedralFour_isKleinFourCentralQuotient 1, (u * v) * w = u * (v * w)) ∧
+      IsThinRelJordanScheme
+        (hatRelSet
+          (Loop.CheinLoop (DihedralGroup 4) Loop.dihedralFour_isKleinFourCentralQuotient 1)) ∧
+      IsRegularRelRainbow
+        (hatRelSet
+          (Loop.CheinLoop (DihedralGroup 4) Loop.dihedralFour_isKleinFourCentralQuotient 1)) ∧
+      IsAutonomous
+        (hatRelSet
+          (Loop.CheinLoop (DihedralGroup 4) Loop.dihedralFour_isKleinFourCentralQuotient 1)) := by
+  let S := Loop.CheinLoop (DihedralGroup 4) Loop.dihedralFour_isKleinFourCentralQuotient 1
   have hg1 : (1 : DihedralGroup 4) ∈ Subgroup.center (DihedralGroup 4) := Subgroup.one_mem _
   have hRA : Loop.IsRALoop S := Loop.CheinLoop.isRALoop hg1
   have hna : ¬ ∀ u v w : S, (u * v) * w = u * (v * w) := Loop.CheinLoop.not_mul_assoc

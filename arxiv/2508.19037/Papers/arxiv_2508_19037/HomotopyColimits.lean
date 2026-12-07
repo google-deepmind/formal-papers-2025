@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2508_19037.ModelCategories
 public import Papers.arxiv_2508_19037.SequentialHomotopy
 public import Papers.arxiv_2508_19037.MappingCylinderCofibrations
 
@@ -62,7 +63,7 @@ This module formalizes Section 3.3 of `arXiv:2508.19037v1` (*"$G\mathrm{-CGWH}$ 
 None.
 -/
 
-@[expose] public section
+public section
 
 universe u
 
@@ -890,7 +891,7 @@ theorem colimit_map_mem_standardGWeakEquivalences_of_isClosedEmbedding
     exact hcolimWHE
   exact hcolimWHE'
 
-/-- **Proposition 3.10 (`\label{lc25}`, homotopy-category isomorphism)**: For a sequence `X` of
+/-- **Proposition 3.10 (homotopy-category isomorphism)**: For a sequence `X` of
 `G`-CGWH spaces along closed `G`-inclusions, `(hocolimFunctor ...).obj (L₁.obj X) ≅ L₂.obj cX.pt`
 in `Ho(G-CGWH)`. -/
 noncomputable def isColimit_homotopyColimit_of_isClosedEmbedding
@@ -933,6 +934,7 @@ noncomputable def isColimit_homotopyColimit_of_isClosedEmbedding
 
 /-- Canonical cocone on `EquivariantMap H K (colim_{n ∈ ℕ} CX_n)` induced by a colimit cocone `cCX`
 of a sequential diagram `CX : ℕ ⥤ GCGWHObj.{u, u} G`. -/
+@[expose]
 def hocolimConjMapCocone
     (K : CompHaus.{u}) [MulAction G K]
     (CX : ℕ ⥤ GCGWHObj.{u, u} G) (cCX : Cocone CX) (H : Subgroup G) :

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2505.22589v2`: *On dual regime in Yang-Baxter deformed $\mathrm{O}(2N)$ sigma models*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This package formalizes Alexey Bychkov and Alexey Litvinov, *"On dual regime in Yang-Baxter deformed $\mathrm{O}(2N)$ sigma models"*, pinned to `arXiv:2505.22589v2` (published as DOI `10.1007/JHEP10(2025)080`, 2025-10-16).
 
 ## Source & Attribution

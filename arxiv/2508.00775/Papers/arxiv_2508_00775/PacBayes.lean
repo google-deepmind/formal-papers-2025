@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrea Martin, Ian R. Manchester, Luca
    Furieri, "Learning to optimize with guarantees: a complete characterization of linearly
-   convergent algorithms", arXiv:2508.00775 (v1), https://arxiv.org/abs/2508.00775. Original
+   convergent algorithms", arXiv:2508.00775 (v2), https://arxiv.org/abs/2508.00775. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

@@ -19,7 +19,7 @@ import Mathlib.Probability.ProductMeasure
 # General Filtration Sufficiency-MLR Supermartingale Engine
 
 This module formalizes the general filtration martingale and supermartingale engine of Grünwald
-and Koolen (`arXiv:2502.04208v1`, Section 1, Equation (1), and Section 2, Theorem 4) in Lean with
+and Koolen (`arXiv:2502.04208v2`, Section 1, Equation (1), and Section 2, Theorem 4) in Lean with
 standard axioms:
 
 1. **Filtration likelihood ratios and simple-null test martingales**:
@@ -50,7 +50,7 @@ standard axioms:
 
 ## Source correspondence
 
-From `arxivsubmission.tex` (`arXiv:2502.04208v1`):
+From `arxivsubmission.tex` (`arXiv:2502.04208v2`):
 
 - `\label{eq:testmart}` (Section 1, Eq. (1)): `isTestMartingale_of_filtrationLikelihoodRatio`.
 - `\label{thm:main}` (Section 2, Theorem 4): `isTestSupermartingale_of_sufficient_mlr`,

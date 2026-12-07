@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muhammad Bilal, "Network-Optimised Spiking
-   Neural Network for Event-Driven Networking", arXiv:2509.23516 (v1),
-   https://arxiv.org/abs/2509.23516v1. Original paper copyright (c) 2026 the author(s), licensed
+   Neural Network for Event-Driven Networking", arXiv:2509.23516 (v4),
+   https://arxiv.org/abs/2509.23516v4. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -53,15 +53,15 @@ for the Network-Optimised Spiking (NOS) architecture under standard Lean axioms.
 
 ## Source correspondence
 
-- `references.tex` (`arXiv:2509.23516v1`):
-  `\ref{sec:delayed-gates}` (lines 1294--1327), `\ref{app:delay_stability}` (lines 1647--1687),
-  and `\ref{sec:gershgorin}` (lines 1863--1916).
+- `references.tex` (`arXiv:2509.23516v4`):
+  Appendix J (`L1294`--`1327`), Appendix K.4 (`L1647`--`1687`), and Appendix K.7
+  (`L1863`--`1916`).
 
 ## Formalization notes
 
-See `## Formalization Notes` in `Papers/arxiv_2509_23516/README.md` for Item 3 (heterogeneous
-sign swap between $-\min_i \bar d_i$ and $-\max_i \bar d_i$ in the $\ell_\infty$-norm Gershgorin
-bound at lines 1886--1890).
+See `## Formalization Notes` in `README.md` for Item 3 (heterogeneous sign swap between
+$-\min_i \bar d_i$ and $-\max_i \bar d_i$ in the $\ell_\infty$-norm Gershgorin bound at
+`L1886`--`1890`).
 -/
 
 public section
@@ -726,7 +726,7 @@ theorem lt_ddeCritGain_zero_iff_add_fSatDeriv_lt_netDrain {α κ vStar β lam χ
   rw [ddeCritGain_zero_nosDamping haμ hsub]; constructor <;> intro h <;> linarith
 
 /-- Undelayed, ungated, noise-free reduction of `nosGraphDelayedInput` to
-$I_i(t) = \sum_j w_{ij} S_j(t)$ (`\eqref{eq:nos_start_input}`). -/
+$I_i(t) = \sum_j w_{ij} S_j(t)$ (Equation (1)). -/
 theorem nosGraphDelayedInput_undelayed_eq_mulVec {ι : Type*} [Fintype ι]
     (W : Matrix ι ι ℝ) (q : ι → ι → ℝ → ℝ) (S : ι → ℝ → ℝ) (i : ι) (t : ℝ) :
     nosGraphDelayedInput W (fun _ ↦ 1) q S (fun _ _ ↦ 0) (fun _ _ ↦ 0) i t =
@@ -734,7 +734,7 @@ theorem nosGraphDelayedInput_undelayed_eq_mulVec {ι : Type*} [Fintype ι]
   simp only [nosGraphDelayedInput_eq, mul_one, sub_zero, add_zero, Matrix.mulVec, dotProduct]
 
 /-- Steady-state reduction of `nosGraphDelayedInput` to $I_i^* = \sum_j w_{ij} S_j^*$
-(`\eqref{eq:nos-Istar-bounds}`). -/
+(Equation (88)). -/
 theorem nosGraphDelayedInput_steadyState_eq_mulVec {ι : Type*} [Fintype ι]
     (W : Matrix ι ι ℝ) (q : ι → ι → ℝ → ℝ) (sStar : ι → ℝ) (τ : ι → ι → ℝ)
     (i : ι) (t : ℝ) :
@@ -743,7 +743,7 @@ theorem nosGraphDelayedInput_steadyState_eq_mulVec {ι : Type*} [Fintype ι]
   simp only [nosGraphDelayedInput_eq, mul_one, add_zero, Matrix.mulVec, dotProduct]
 
 /-- Gated steady-state reduction of `nosGraphDelayedInput` to
-$I_i^* = \sum_j w_{ij} g(q_{ij}^*) S_j^*$ using `effWeight` (`\eqref{eq:weff}`). -/
+$I_i^* = \sum_j w_{ij} g(q_{ij}^*) S_j^*$ using `effWeight` (Equation (45)). -/
 theorem nosGraphDelayedInput_gated_steadyState_eq_mulVec {ι : Type*} [Fintype ι]
     (W : Matrix ι ι ℝ) (g : ℝ → ℝ) (qStar : ι → ι → ℝ) (sStar : ι → ℝ)
     (τ : ι → ι → ℝ) (i : ι) (t : ℝ) :

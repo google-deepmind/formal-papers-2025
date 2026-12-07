@@ -50,7 +50,7 @@ and establishes its exact integer derivatives up to order $3$ (`lem:second-deriv
   $m$ has remainder $O(|\eta|^3)$ rather than $O(\eta^4)$ (witnessed in `ErrataDetails.lean`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_12297
 
@@ -154,7 +154,7 @@ theorem norm_fejerTerm_sub_fejerInf_le {R : ℝ} (hR : 0 ≤ R) {z : ℂ} (hz : 
 /-! ### Real Restriction `phiReal` -/
 
 /-- Real-axis normalized Fejér kernel $\phi_i(x) = F(x, i) / i^2$ for $x \in \mathbb{R}$. -/
-noncomputable def phiReal (x : ℝ) (i : ℕ) : ℝ :=
+@[expose] noncomputable def phiReal (x : ℝ) (i : ℕ) : ℝ :=
   (fejerTerm (x : ℂ) i).re
 
 /-- Definitional unfolding of `phiReal`. -/

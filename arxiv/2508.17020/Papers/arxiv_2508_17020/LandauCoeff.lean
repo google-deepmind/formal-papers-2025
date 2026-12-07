@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vasudevarao Allu, Raju Biswas, Rajib
    Mandal, Hiroshi Yanagihara, "Landau-type theorems for certain bounded poly-analytic and
-   reduced poly-analytic functions", arXiv:2508.17020, https://arxiv.org/abs/2508.17020v1.
+   reduced poly-analytic functions", arXiv:2508.17020, https://arxiv.org/abs/2508.17020v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.Analysis.Complex.Conformal.SchwarzPick.Derivative
 # Landau Coefficient Estimates and Extremal Functions
 
 This module formalizes Lemma 2.2 of Allu, Biswas, Mandal, and Yanagihara
-(`arXiv:2508.17020v1`) under standard Lean axioms: if `f(z) = ∑_{n=1}^∞ a_n z^n` is holomorphic in
+(`arXiv:2508.17020v2`) under standard Lean axioms: if `f(z) = ∑_{n=1}^∞ a_n z^n` is holomorphic in
 the unit disk `𝔻` with `|f'(0)| = 1` and `|f(z)| ≤ M` (`M > 0`), then `M ≥ 1` and
 `|a_n| ≤ M - 1 / M` for all `n ≥ 2`, and these bounds are sharp with extremal Blaschke-type maps
 `f_n(z) = M z (1 - M z^{n-1}) / (M - z^{n-1})`.
@@ -44,7 +44,7 @@ the unit disk `𝔻` with `|f'(0)| = 1` and `|f(z)| ≤ M` (`M > 0`), then `M �
 ## Source correspondence
 
 Corresponds to Section 2 (Lemma 2.2) of
-`P9_Allu_Biswas_Mandal_Yanagihara.tex` (`arXiv:2508.17020v1`):
+`P9_Allu_Biswas_Mandal_Yanagihara.tex` (`arXiv:2508.17020v2`):
 - Lemma 2.2 (, lines 155–160): `lem_landau_coeff_bound`,
   `lem_landau_coeff_bound_sharp`.
 

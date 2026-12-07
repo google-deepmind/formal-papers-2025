@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Naudts, Jun Zhang, "Pairs of Subspaces,
-   Split Quaternions and the Modular Operator", arXiv:2501.04010 (v1),
+   Split Quaternions and the Modular Operator", arXiv:2501.04010 (v2),
    https://arxiv.org/abs/2501.04010. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 # Complementary Subspace Pairs and Uniqueness of the Conjugation Isometry $J$
 
 Formalization of Sections 2.4 and 2.5 of Jan Naudts and Jun Zhang,
-*Pairs of Subspaces, Split Quaternions and the Modular Operator* (`arXiv:2501.04010v1`),
+*Pairs of Subspaces, Split Quaternions and the Modular Operator* (`arXiv:2501.04010v2`),
 under standard Lean axioms.
 
 Given two closed complementary subspaces $K, L$ of a real Hilbert space $V$ ($K + L = V$ and

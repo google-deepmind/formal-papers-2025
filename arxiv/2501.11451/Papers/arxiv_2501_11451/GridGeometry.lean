@@ -63,7 +63,7 @@ theorem pixelOpenSquare_eq_preimage_prod (d : Discretization) (i j : Fin d.Nx) :
 
 theorem isClosed_pixelSquare (d : Discretization) (i j : Fin d.Nx) :
     IsClosed (d.pixelSquare i j) := by
-  rw [pixelSquare_eq_preimage_prod]
+  rw [d.pixelSquare_eq_preimage_prod]
   exact (isClosed_Icc.prod isClosed_Icc).preimage planarEuclideanEquiv.symm.continuous
 
 theorem measurableSet_pixelSquare (d : Discretization) (i j : Fin d.Nx) :
@@ -72,7 +72,7 @@ theorem measurableSet_pixelSquare (d : Discretization) (i j : Fin d.Nx) :
 
 theorem isOpen_pixelOpenSquare (d : Discretization) (i j : Fin d.Nx) :
     IsOpen (d.pixelOpenSquare i j) := by
-  rw [pixelOpenSquare_eq_preimage_prod]
+  rw [d.pixelOpenSquare_eq_preimage_prod]
   exact (isOpen_Ioo.prod isOpen_Ioo).preimage planarEuclideanEquiv.symm.continuous
 
 theorem measurableSet_pixelOpenSquare (d : Discretization) (i j : Fin d.Nx) :
@@ -81,7 +81,7 @@ theorem measurableSet_pixelOpenSquare (d : Discretization) (i j : Fin d.Nx) :
 
 theorem interior_pixelSquare_eq_pixelOpenSquare (d : Discretization) (i j : Fin d.Nx) :
     interior (d.pixelSquare i j) = d.pixelOpenSquare i j := by
-  rw [pixelSquare_eq_preimage_prod, pixelOpenSquare_eq_preimage_prod,
+  rw [d.pixelSquare_eq_preimage_prod, d.pixelOpenSquare_eq_preimage_prod,
     show (⇑planarEuclideanEquiv.symm : EuclideanSpace ℝ (Fin 2) → ℝ × ℝ) =
       ⇑planarEuclideanEquiv.symm.toHomeomorph from rfl,
     ← planarEuclideanEquiv.symm.toHomeomorph.preimage_interior,
@@ -679,11 +679,11 @@ theorem detCenter_mem_Ioo (d : Discretization) (p : Fin d.Ns) :
 
 theorem detCenter_succ_sub (d : Discretization) (p : Fin d.Ns) (hp : p.1 + 1 < d.Ns) :
     d.detCenter ⟨p.1 + 1, hp⟩ - d.detCenter p = d.δs := by
-  simp only [detCenter_def, Nat.cast_add, Nat.cast_one]; ring
+  simp only [detCenter_def d, Nat.cast_add, Nat.cast_one]; ring
 
 theorem detCenter_zero (d : Discretization) :
     d.detCenter ⟨0, d.hNs⟩ = -1 + d.δs / 2 := by
-  simp only [detCenter_def, Nat.cast_zero]; ring
+  simp only [detCenter_def d, Nat.cast_zero]; ring
 
 theorem detCenter_last (d : Discretization) :
     d.detCenter ⟨d.Ns - 1, Nat.sub_lt d.hNs Nat.one_pos⟩ = 1 - d.δs / 2 := by
@@ -694,7 +694,7 @@ theorem detCenter_last (d : Discretization) :
 
 theorem detPixel_eq_Ico (d : Discretization) (p : Fin d.Ns) :
     d.detPixel p = Ico ((p : ℝ) * d.δs - 1) (((p : ℝ) + 1) * d.δs - 1) := by
-  rw [detPixel_def, detCenter_def]; congr 1 <;> ring
+  rw [detPixel_def d, detCenter_def d]; congr 1 <;> ring
 
 theorem detCenter_mem_detPixel (d : Discretization) (p : Fin d.Ns) :
     d.detCenter p ∈ d.detPixel p := by

@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andreas Habring, Alexander Falk, Martin
    Zach, Thomas Pock, "Diffusion at Absolute Zero: Langevin Sampling using Successive Moreau
-   Envelopes [journal paper]", arXiv:2503.22258, https://arxiv.org/abs/2503.22258. Original
+   Envelopes [journal paper]", arXiv:2503.22258v3, https://arxiv.org/abs/2503.22258. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,11 +26,12 @@ import TauCeti.MeasureTheory.Integral.Exp.Decay
 import TauCeti.Probability.Distributions.Gaussian.ChiSquared
 
 /-!
-# Convex-Case Discrete Ergodicity and Uniform Exponential Moment Bounds (`arXiv:2503.22258`)
+# Convex-Case Discrete Ergodicity and Uniform Exponential Moment Bounds (`arXiv:2503.22258v3`)
 
-Formalizes the convex-case ULA ergodicity theorem (repaired Part 1 of the convex-setting theorem
-from §4.1, `main.tex:464-472`) and establishes the $\tau$-uniform exponential Lyapunov moment
-estimate needed to pass to the small-step limit $\tau \to 0^+$:
+Formalizes the convex-case ULA ergodicity theorem (repaired Part 1 of Theorem 4.5,
+`main.tex:464-472`, specialized to finite-valued convex `G : Euc(d) → ℝ` matching the standing §1
+setting `main.tex:68`) and establishes the $\tau$-uniform exponential Lyapunov moment estimate
+needed to pass to the small-step limit $\tau \to 0^+$:
 
 1. **Convex Moreau regularity for arbitrary $t > 0$**: `convexOn_moreauEnv`,
    `convexOn_dazPotential`, `hasGradientAt_dazPotential_of_convex`, and exact nonexpansive gradient
@@ -56,10 +57,10 @@ estimate needed to pass to the small-step limit $\tau \to 0^+$:
   moment bound
   $\int \exp(\alpha_0 \sqrt{1 + \|y - x^*\|^2})\,\mathrm{d}\pi_\tau^t \le K_{\mathrm{unif}}$.
 * `Papers.«arxiv-2503.22258».thm_convex_ula_ergodic`: repaired convex-setting geometric ergodicity
-  (Part 1 of the theorem at `main.tex:464-472`) under standard Lean axioms.
+  (Part 1 of Theorem 4.5, `main.tex:464-472`) under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -1062,12 +1063,14 @@ theorem thm_convex_ula_uniform_moment {d : ℕ} {F G : Euc(d) → ℝ} {LF : ℝ
   field_simp [hc_unif_pos.ne', hτ_pos.ne']
   ring
 
-/-- **Convex-case geometric ergodicity (repaired `main.tex:464-472`, Part 1)** under standard
-Lean axioms: assuming lower bounds on `F` and `G`, convexity of `F` and `G`, `LF`-Lipschitzness
-of `∇F`, finite Gibbs normalization `∫ exp(-(F + G)) < ∞`, and step size
-`τ ∈ Ioo 0 (2 / (LF + t⁻¹))` for `t > 0`, the DAZ ULA chain `dazKernel F G t τ` has a unique
-invariant probability measure `piStat` with finite exponential moment and converges geometrically
-in both exponential-Lyapunov weighted TV distance and `tvDist`. -/
+/-- **Convex-case geometric ergodicity (repaired Theorem 4.5, `main.tex:464-472`, Part 1)** under
+standard Lean axioms: assuming lower bounds on `F` and `G`, convexity of `F` and `G` (specializing
+proper convex l.s.c. $G$ at `main.tex:465` to finite-valued `G : Euc(d) → ℝ` matching the §1
+standing setting `main.tex:68`), `LF`-Lipschitzness of `∇F`, finite Gibbs normalization
+`∫ exp(-(F + G)) < ∞`, and step size `τ ∈ Ioo 0 (2 / (LF + t⁻¹))` for `t > 0`, the DAZ ULA chain
+`dazKernel F G t τ` has a unique invariant probability measure `piStat` with finite exponential
+moment and converges geometrically in both exponential-Lyapunov weighted TV distance and
+`tvDist`. -/
 theorem thm_convex_ula_ergodic {d : ℕ} {F G : Euc(d) → ℝ} {LF : ℝ≥0} {cF cG t : ℝ}
     (hcF : ∀ x, cF ≤ F x) (hcG : ∀ x, cG ≤ G x)
     (hF_conv : ConvexOn ℝ Set.univ F) (hF_grad : ∀ x, HasGradientAt F (gradient F x) x)

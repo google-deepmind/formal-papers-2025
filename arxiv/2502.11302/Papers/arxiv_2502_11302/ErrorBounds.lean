@@ -3,17 +3,18 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Frank E. Curtis, Shima Dezfulian, Andreas
    Waechter, "An interior-point algorithm for continuous nonlinearly constrained optimization
-   with noisy function and derivative evaluations", arXiv:2502.11302,
+   with noisy function and derivative evaluations", arXiv:2502.11302 (v1),
    https://arxiv.org/abs/2502.11302, DOI: https://doi.org/10.1007/s10107-026-02433-2. Original
-   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.Matrix.SqrtPerturbation
 public import Papers.arxiv_2502_11302.Algorithm
+
+import PaperLib.Analysis.Matrix.SqrtPerturbation
 
 /-!
 # Iteration Error Bounds, Gram Perturbation, and Cauchy Decrease for `arxiv-2502.11302`
@@ -23,15 +24,15 @@ noiseless Cauchy decrease lower bound from Section 4.3 of Curtis, Dezfulian, and
 (*An Interior-Point Algorithm for Continuous Nonlinearly Constrained Optimization with Noisy
 Function and Derivative Evaluations*):
 
-1. **Iteration error quantities (`\eqref{eq.errors3}`, `\eqref{eq.errors_k}`)**: `epskv`, `epsku`,
+1. **Iteration error quantities (`(11)`, `(27)`)**: `epskv`, `epsku`,
    `epskd`, `epsktau`, `epskf`, `epskg`, `epskc`, `epskJ`, `epsk`, together with `_def` lemmas,
    `epskd_eq_epskv_add_epsku`, `AssumptionErr0` bounds, `epsktau_le_tau0`, `epsk_pos`, and
    `epsC_le_epsk`.
-2. **Gram & constraint-gradient perturbation (`Lemma \ref{lemma.violet_orange_olive}` and
-   `body.tex:245`)**: `eq.green0`, `eq.violet0`, `eq.orange0` (via
-   `Matrix.norm_cfcSqrt_mul_transpose_sub_le`), `eq.olive0`, and the uniform `body.tex:245`
+2. **Gram & constraint-gradient perturbation (`Lemma 4.2` and
+   `body.tex:245`)**: `Eq. (28a)`, `Eq. (28b)`, `Eq. (28c)` (via
+   `Matrix.norm_cfcSqrt_mul_transpose_sub_le`), `Eq. (28d)`, and the uniform `body.tex:245`
    infeasibility-gradient error bound under `AssumptionErr0` + `AssumptionSBounded`.
-3. **Noiseless Cauchy decrease (`Lemma \ref{lemma.prelim_cauchy_det}`)**: `xiOne` with `_def`,
+3. **Noiseless Cauchy decrease (`Lemma 4.4`)**: `xiOne` with `_def`,
    nonnegativity, strict positivity for nonzero Jacobians, upper-norm lower bound, and
    `prelim_cauchy_det` / `prelim_cauchy_det_one`.
 
@@ -52,20 +53,20 @@ Function and Derivative Evaluations*):
 ## Source correspondence
 
 * `body.tex`:
-  - `body.tex:194, 334-337`, `\eqref{eq.errors3}`, `\eqref{eq.errors_k}`: Section 1.
-  - `body.tex:245`, `Lemma \ref{lemma.violet_orange_olive}` (`\eqref{eq.green0}`–
-    `\eqref{eq.olive0}`, `body.tex:341-363`): Section 2.
-  - `Lemma \ref{lemma.prelim_cauchy_det}` (`\eqref{eq.cauchy_dec_lb}`, `body.tex:380-405`):
+  - `body.tex:194, 334-337`, `(11)`, `(27)`: Section 1.
+  - `body.tex:245`, `Lemma 4.2` (`(28a)`–
+    `(28d)`, `body.tex:341-363`): Section 2.
+  - `Lemma 4.4` (`(29)`, `body.tex:380-405`):
     Section 3.
 
 ## Formalization notes
 
-* `Assumption \ref{assumption.bounded}` is stated in `body.tex:342, 381`
-  (`lemma.violet_orange_olive`, `lemma.prelim_cauchy_det`), yet neither result depends on `W_k`,
+* `Assumption 4.1` is stated in `body.tex:342, 381`
+  (`Lemma 4.2`, `Lemma 4.4`), yet neither result depends on `W_k`,
   `d_k`, or `u_k`; we generalize away the unused `AssumptionBounded` hypothesis.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set
 open scoped BigOperators InnerProductSpace Matrix.Norms.L2Operator MatrixOrder Topology
@@ -74,7 +75,7 @@ namespace Papers.arxiv_2502_11302
 
 noncomputable section
 
-/-! ### 1. Iteration Error Quantities (`\eqref{eq.errors3}`, `\eqref{eq.errors_k}`) -/
+/-! ### 1. Iteration Error Quantities (`(11)`, `(27)`) -/
 
 section IterationErrors
 
@@ -120,27 +121,27 @@ def epskJ (P : NlpProblem n q) (O : NoisyOracle n q)
 def epsk (ε : NoiseBounds) (tauSeq : ℕ → ℝ) (k : ℕ) : ℝ := tauSeq k * ε.epsF + ε.epsC
 
 theorem epskv_def (vSeq vBarSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q)) (k : ℕ) :
-    epskv vSeq vBarSeq k = vSeq k - vBarSeq k := rfl
+    epskv vSeq vBarSeq k = vSeq k - vBarSeq k := by rfl
 theorem epsku_def (uSeq uBarSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q)) (k : ℕ) :
-    epsku uSeq uBarSeq k = uSeq k - uBarSeq k := rfl
+    epsku uSeq uBarSeq k = uSeq k - uBarSeq k := by rfl
 theorem epskd_def (dSeq dBarSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q)) (k : ℕ) :
-    epskd dSeq dBarSeq k = dSeq k - dBarSeq k := rfl
+    epskd dSeq dBarSeq k = dSeq k - dBarSeq k := by rfl
 theorem epsktau_def (tauSeq tauBarSeq : ℕ → ℝ) (k : ℕ) :
-    epsktau tauSeq tauBarSeq k = tauSeq k - tauBarSeq k := rfl
+    epsktau tauSeq tauBarSeq k = tauSeq k - tauBarSeq k := by rfl
 theorem epskf_def (P : NlpProblem n q) (O : NoisyOracle n q) (μ : ℝ)
     (zSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q)) (k : ℕ) :
-    epskf P O μ zSeq k = O.barrierObj μ (zSeq k) - P.trueBarrierObj μ (zSeq k) := rfl
+    epskf P O μ zSeq k = O.barrierObj μ (zSeq k) - P.trueBarrierObj μ (zSeq k) := by rfl
 theorem epskg_def (P : NlpProblem n q) (O : NoisyOracle n q) (μ : ℝ)
     (zSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q)) (k : ℕ) :
-    epskg P O μ zSeq k = O.barrierGrad μ (zSeq k) - P.trueBarrierGrad μ (zSeq k) := rfl
+    epskg P O μ zSeq k = O.barrierGrad μ (zSeq k) - P.trueBarrierGrad μ (zSeq k) := by rfl
 theorem epskc_def (P : NlpProblem n q) (O : NoisyOracle n q)
     (zSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q)) (k : ℕ) :
-    epskc P O zSeq k = O.barrierCon (zSeq k) - P.trueBarrierCon (zSeq k) := rfl
+    epskc P O zSeq k = O.barrierCon (zSeq k) - P.trueBarrierCon (zSeq k) := by rfl
 theorem epskJ_def (P : NlpProblem n q) (O : NoisyOracle n q)
     (zSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q)) (k : ℕ) :
-    epskJ P O zSeq k = O.barrierJac (zSeq k) - P.trueBarrierJac (zSeq k) := rfl
+    epskJ P O zSeq k = O.barrierJac (zSeq k) - P.trueBarrierJac (zSeq k) := by rfl
 theorem epsk_def (ε : NoiseBounds) (tauSeq : ℕ → ℝ) (k : ℕ) :
-    epsk ε tauSeq k = tauSeq k * ε.epsF + ε.epsC := rfl
+    epsk ε tauSeq k = tauSeq k * ε.epsF + ε.epsC := by rfl
 
 /-- Step-error decomposition `ε_k^d = ε_k^v + ε_k^u`. -/
 theorem epskd_eq_epskv_add_epsku
@@ -206,7 +207,7 @@ theorem epsC_le_epsk {ε : NoiseBounds} (hε : ε.IsPos) {tauSeq : ℕ → ℝ} 
 
 end IterationErrors
 
-/-! ### 2. `Lemma \ref{lemma.violet_orange_olive}` and `body.tex:245` -/
+/-! ### 2. `Lemma 4.2` and `body.tex:245` -/
 
 section GramAndGradientPerturbation
 
@@ -386,7 +387,7 @@ theorem exists_norm_barrierJac_transpose_barrierCon_sub_le {P : NlpProblem n q}
 
 end GramAndGradientPerturbation
 
-/-! ### 3. Noiseless Cauchy Decrease Lower Bound (`Lemma \ref{lemma.prelim_cauchy_det}`) -/
+/-! ### 3. Noiseless Cauchy Decrease Lower Bound (`Lemma 4.4`) -/
 
 section CauchyDecreaseDet
 
@@ -397,7 +398,7 @@ def xiOne {col : Type*} [Fintype col] [DecidableEq col] (J : Matrix (Fin q) col 
     (ω δv : ℝ) : ℝ := (1 / 2 : ℝ) * δv * min (‖Jᵀ * J‖⁻¹) ω
 
 theorem xiOne_def {col : Type*} [Fintype col] [DecidableEq col] (J : Matrix (Fin q) col ℝ)
-    (ω δv : ℝ) : xiOne J ω δv = (1 / 2 : ℝ) * δv * min (‖Jᵀ * J‖⁻¹) ω := rfl
+    (ω δv : ℝ) : xiOne J ω δv = (1 / 2 : ℝ) * δv * min (‖Jᵀ * J‖⁻¹) ω := by rfl
 
 /-- Nonnegativity of `xiOne` when `0 ≤ ω` and `0 ≤ δ_v`. -/
 theorem xiOne_nonneg {col : Type*} [Fintype col] [DecidableEq col] (J : Matrix (Fin q) col ℝ)

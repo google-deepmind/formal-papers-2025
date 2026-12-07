@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Alice C. Quillen, Nathan Skerrett,
 Damian R. Sowinski, and Abobakar Sediq Miakhel, "Notions of Adiabatic Drift in the Quantized
-Harper model", arXiv:2507.11696 (v1), https://arxiv.org/abs/2507.11696.
+Harper model", arXiv:2507.11696 (v2), https://arxiv.org/abs/2507.11696.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -28,7 +28,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 # Eigenvalue Multiplicity Bounds, Distinctness, and Generalized Potentials
 
 This module formalizes Appendices A.6 (`ap:degen`) and A.7 (`ap:other`) of Quillen, Skerrett,
-Sowinski, and Miakhel (arXiv:2507.11696v1): simple spectrum of Hermitian tridiagonal matrices
+Sowinski, and Miakhel (arXiv:2507.11696v2): simple spectrum of Hermitian tridiagonal matrices
 with nonzero subdiagonal, the Cauchy interlacing multiplicity bound `≤ 2` and multiplicity-`2`
 eigenvalue inheritance for the quantized shifted Harper operator `ĥ(a, b, ε)`, Molinari's
 Rolle/intermediate-value real-root separation theorem, strict distinctness and non-crossing of

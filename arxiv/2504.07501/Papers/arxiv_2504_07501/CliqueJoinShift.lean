@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
   Adapted (AI-generated Lean 4 formalization) from: Xiangge Liu, Yong Lu, Caili Jia, Qiannan
   Zhou, Yue Cui, "Distance signless Laplacian spectral radius and tough graphs involving
-  minimun degree", arXiv:2504.07501, https://arxiv.org/abs/2504.07501v1. Public domain dedication
+  minimun degree", arXiv:2504.07501, https://arxiv.org/abs/2504.07501v2. Public domain dedication
   under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
   warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
   formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -45,7 +45,7 @@ polynomial formulas for `SimpleGraph.extremalJoinClique` under standard Lean axi
   polynomial of `extremalJoinClique s 1 b 1`.
 
 ## Source correspondence
-- `arXiv:2504.07501v1` (`lu.tex`, Lemma 2.4 lines 212–216,
+- `arXiv:2504.07501v2` (`lu.tex`, Lemma 2.4 lines 212–216,
   Lemma 2.5 lines 233–238, and equitable quotient matrices `B`, `B*`, `B_2`, `\widetilde{B}` at
   lines 275–280, 516–522, 729–734, and 914–919).
 

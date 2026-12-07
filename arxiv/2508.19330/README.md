@@ -1,5 +1,7 @@
 # Thermodynamics in a Split Hilbert Space: Quantum Impurity at the Edge of a 1D Superconductor (`arXiv:2508.19330v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Pradip Kattel, Abay Zhakenov, and Natan Andrei, *"Thermodynamics in a split Hilbert space: Quantum impurity at the edge of a one-dimensional superconductor"* (`arXiv:2508.19330v1`).
 
 All definitions and theorems live inside `namespace Papers.arxiv_2508_19330` and are proved with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

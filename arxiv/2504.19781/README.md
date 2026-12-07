@@ -1,5 +1,7 @@
 # Non-reflexivity of the Banach space $\Lambda\mathrm{BV}^{(p)}$ (`arXiv:2504.19781v4`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Two intermediate proof steps in Section 2 of Batoul S. Mortazavi-Samarin and Mehdi Rostami, *"Non-reflexivity of the Banach space $\Lambda\mathrm{BV}^{(p)}$"* (`arXiv:2504.19781v4`), do not hold as stated; the main result (**Theorem 2.1**) remains valid and is proved unconditionally in `Papers/arxiv_2504_19781/NonReflexivity.lean`.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Georg Schildbach,
    "Contingency Model-based Control (CMC) for Communicationless Cooperative
-   Collision Avoidance in Robot Swarms", arXiv:2512.20391 (v1),
+   Collision Avoidance in Robot Swarms", arXiv:2512.20391 (v3),
    https://arxiv.org/abs/2512.20391. Original paper copyright (c) 2025
    Georg Schildbach, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -18,7 +18,7 @@ public import Papers.arxiv_2512_20391.Contingency
 # Cooperative Model-Based Control: Predictions, Horizon Change, FTOCP, and Convexity
 
 Formalization of Sections V-A through V-C of Georg Schildbach, *Contingency Model-based Control
-(CMC) for Communicationless Cooperative Collision Avoidance in Robot Swarms* (`arXiv:2512.20391v1`),
+(CMC) for Communicationless Cooperative Collision Avoidance in Robot Swarms* (`arXiv:2512.20391v3`),
 proved under standard Lean axioms:
 
 1. **Nominal predictions and horizon step bounds**: finite-horizon rollout `nominalPredState`,
@@ -67,7 +67,7 @@ proved under standard Lean axioms:
 
 ## Source correspondence
 
-In `MultiAgentMPC_vf.tex` (`arXiv:2512.20391v1`):
+In `MultiAgentMPC_vf.tex` (`arXiv:2512.20391v3`):
 - Section V (`MultiAgentMPC_vf.tex:439-475`) and Eq. (19) (`MultiAgentMPC_vf.tex:468-473`):
   `nominalPredState`, `nominalPredState_eq_pow_add_sum`, `continuous_nominalPredState`.
 - Proposition 8 (`MultiAgentMPC_vf.tex:501-512`) and Eq. (23) (`MultiAgentMPC_vf.tex:532-534`):
@@ -88,7 +88,7 @@ In `MultiAgentMPC_vf.tex` (`arXiv:2512.20391v1`):
 
 ## Formalization Notes
 
-In Eq. (26h) (`MultiAgentMPC_vf.tex:584-585`) of `arXiv:2512.20391v1`, the collision-avoidance
+In Eq. (26h) (`MultiAgentMPC_vf.tex:584-585`) of `arXiv:2512.20391v3`, the collision-avoidance
 index runs over $i = 1, \dots, \hat{N}_{k+1}^{(m)} + 1$, whereas Step (2) of the CMC algorithm and
 the recursive feasibility / collision-avoidance analysis require the augmented stationary
 contingency state to satisfy the bisecting half-space constraints across all prediction steps

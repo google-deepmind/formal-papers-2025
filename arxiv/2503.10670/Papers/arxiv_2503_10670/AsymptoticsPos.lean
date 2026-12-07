@@ -11,9 +11,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2503_10670.GlobalExistence
 public import Papers.arxiv_2503_10670.Model
 
+import Papers.arxiv_2503_10670.GlobalExistence
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 # Global Asymptotics of the Untreated Tumor-Vasculature System for `λ₁ > 0`
 
 Global asymptotic convergence of solutions to the untreated Gompertz-Hahnfeldt system
-(`\eqref{EVK}`) when `λ₁ > 0` (Theorem 1):
+(Eq. (9)) when `λ₁ > 0` (Theorem 1):
 
 - When `b > λ₂`, every solution starting in `(0, ∞)²` converges to the unique positive
   equilibrium `(V_c, V_c)` as `t → +∞` via a Liénard-type energy functional.
@@ -38,7 +38,7 @@ Global asymptotic convergence of solutions to the untreated Gompertz-Hahnfeldt s
 
 ## Source correspondence
 
-* `arxiv.tex`: Theorem 1 (`\label{T1}`, lines 147–161).
+* `arxiv.tex`: Theorem 1 (lines 147–161).
 
 ## Formalization Notes
 
@@ -202,7 +202,7 @@ private lemma taylor_rem_bound_Ici {z z' z'' : ℝ → ℝ} {C : ℝ} (hC : 0 �
   rw [hgeq] at hrem; nlinarith
 
 /-- **Theorem 1(b)** (`arxiv.tex:153`): when `λ₁, b, d > 0`, `λ₂ ≥ 0`, and `b ≤ λ₂`, every global
-forward solution `(V, K)` of (`\eqref{EVK}`) in `(0, ∞)²` satisfies
+forward solution `(V, K)` of (Eq. (9)) in `(0, ∞)²` satisfies
 `lim_{t → +∞} (V(t), K(t)) = (0, 0)`. -/
 theorem untreated_tendsto_zero_of_le {lam1 lam2 b d : ℝ}
     (hlam1 : 0 < lam1) (hlam2 : 0 ≤ lam2) (hb : 0 < b) (hd : 0 < d) (hbl : b ≤ lam2)
@@ -484,7 +484,7 @@ theorem untreated_tendsto_zero_of_le {lam1 lam2 b d : ℝ}
   exact ⟨hV_tendsto, hK_tendsto⟩
 
 /-- **Theorem 1(a)** (`arxiv.tex:152`): when `λ₁, b, d > 0`, `λ₂ ≥ 0`, and `b > λ₂`, every global
-forward solution `(V, K)` of (`\eqref{EVK}`) in `(0, ∞)²` converges to the unique positive
+forward solution `(V, K)` of (Eq. (9)) in `(0, ∞)²` converges to the unique positive
 equilibrium `(V_c, V_c)` as `t → +∞`. -/
 theorem untreated_tendsto_criticalVolume_of_gt {lam1 lam2 b d : ℝ}
     (hlam1 : 0 < lam1) (hlam2 : 0 ≤ lam2) (hd : 0 < d) (hbl : lam2 < b)
@@ -738,8 +738,8 @@ theorem untreated_tendsto_criticalVolume_of_gt {lam1 lam2 b d : ℝ}
       mul_div_cancel₀ _ (hV_pos t ht).ne']
   exact ⟨hV_tendsto, hK_tendsto⟩
 
-/-- **Theorem 1** (`\label{T1}`, `arxiv.tex:147-156`): for `λ₁, b, d > 0`, `λ₂ ≥ 0`, and
-`(V₀, K₀) ∈ (0, ∞)²`, the untreated system (`\eqref{EVK}`) admits a unique `C^∞` solution `(V, K)`
+/-- **Theorem 1** (`arxiv.tex:147-156`): for `λ₁, b, d > 0`, `λ₂ ≥ 0`, and
+`(V₀, K₀) ∈ (0, ∞)²`, the untreated system (Eq. (9)) admits a unique `C^∞` solution `(V, K)`
 on `[0, ∞)` staying in `(0, ∞)²`, converging to `(V_c, V_c)` when `b > λ₂` and to `(0, 0)` when
 `b ≤ λ₂`. -/
 theorem theorem1_untreated_pos_lam1 {lam1 lam2 b d V0 K0 : ℝ}

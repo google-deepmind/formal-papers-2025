@@ -22,7 +22,7 @@ import Mathlib.Order.Interval.Finset.Fin
 /-!
 # Conformal Polygons, Open and Closed Chambers, Angle Sums, and Leg-Factors
 
-This module formalizes Sections 2.2 and 3.1 of Alkalaev and Mandrygin (`arXiv:2507.01904v1`)
+This module formalizes Sections 2.2 and 3.1 of Alkalaev and Mandrygin (`arXiv:2507.01904v2`)
 under standard Lean axioms:
 
 1. Conformal polygon interior angles `polygonAngle`, their total angle sum $(n - 2)\pi$, and the
@@ -68,7 +68,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-* `Arxiv_1.tex` (`arXiv:2507.01904v1`):
+* `Arxiv_1.tex` (`arXiv:2507.01904v2`):
   - Eq. `\eqref{angle}` and Section 2.2: `polygonAngle`, `polygonAngle_eq_dualWeight`,
     `sum_polygonAngle_eq`, `polygonAngle_nonparametric`, `convexPolygon`, `basisTriangle`,
     `convexPolygon_eq_iUnion_basisTriangle`, `cycArcOpen`, `openChamber`, `closedChamber`,
@@ -84,7 +84,7 @@ under standard Lean axioms:
 
 ## Formalization Notes
 
-* `Arxiv_1.tex` (`arXiv:2507.01904v1`), Section 3.1:
+* `Arxiv_1.tex` (`arXiv:2507.01904v2`), Section 3.1:
   - In lines 616–618, the closed chamber $\bar{\mathbb{C}}_n^{(k)}$ contains $L_n^{(k)} + 2$
     vertices, so $|\mathbf{a}_{i,j}| = \frac{D}{2\pi}(2\pi + \pi L_n^{(k)} - \mathcal{A}_n^{(k)})$
     and $|\mathbf{a}_{i,j}|' = \frac{D}{2\pi}(-\pi - \pi L_n^{(k)} + \mathcal{A}_n^{(k)})$

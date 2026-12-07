@@ -1,6 +1,8 @@
-# Left Invariant Complex Finsler Metrics on a Complex Lie Group (`arXiv:2512.19353v1`)
+# Left Invariant Complex Finsler Metrics on a Complex Lie Group (`arXiv:2512.19353v2`)
 
-Lean 4 formalization of Xiyun Xu and Ming Xu, *Left invariant complex Finsler metrics on a complex Lie group* ([arXiv:2512.19353v1](https://arxiv.org/abs/2512.19353v1)).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Xiyun Xu and Ming Xu, *Left invariant complex Finsler metrics on a complex Lie group* ([arXiv:2512.19353v2](https://arxiv.org/abs/2512.19353v2)).
 
 All results in this package are formalized inside `namespace Papers.arxiv_2512_19353` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -41,17 +43,17 @@ All results in this package are formalized inside `namespace Papers.arxiv_2512_1
 
 ## Formalization Notes
 
-- **Section 2.3 weakly Kähler formula (`manuscript-20251126.tex:515`, `arXiv:2512.19353v1`)**: In Section 2.3 (line 515), the definition of a weakly Kähler complex Finsler metric is written with an extra factor $\mathrm{G}_i$ inside the parentheses:
+- **Section 2.3 weakly Kähler formula (`manuscript-20251126.tex:515`, `arXiv:2512.19353v2`)**: In Section 2.3 (line 515), the definition of a weakly Kähler complex Finsler metric is written with an extra factor $\mathrm{G}_i$ inside the parentheses:
   $$w^k(\Gamma^i_{j;k} - \mathrm{G}_i \Gamma^i_{k;j})\mathrm{G}_i = 0.$$
   Even on the $1$-dimensional complex Lie group $\mathbb{C}^\times$ equipped with the standard left-invariant Hermitian metric `stdNormCX` ($F(z, w) = \|w\|/\|z\|$), which is strongly Kähler and satisfies the intended Abate–Patrizio weakly Kähler condition `ComplexFinsler.IsWeaklyKahler` ($w^k(\Gamma^i_{j;k} - \Gamma^i_{k;j})\mathrm{G}_i = 0$, as used in Equation (4.12) at `manuscript-20251126.tex:839`), the literal line-515 expression evaluates to `4 ≠ 0` at $(z, w) = (1, 2)$ in `chartAt ℂ (1 : ℂˣ)`. This is formalized and refuted under standard Lean axioms in `Papers.arxiv_2512_19353.errata_sec23_weaklyKahler_typo_counterexample` (`Papers/arxiv_2512_19353/KahlerAbelian.lean`), and the formalization uses the intended Equation (4.12) definition `ComplexFinsler.IsWeaklyKahler` (`PaperLib.Geometry.Finsler.Complex.ChernConnection`).
-- **Connectedness assumption in Section 4.2 (`manuscript-20251126.tex:819`, `arXiv:2512.19353v1`)**: Section 4.2 assumes $G$ is connected "without loss of generality" when passing from infinitesimal $\mathfrak{g}$-invariance of $F_0$ to $\mathrm{Ad}(G)$-invariance. In `Papers.arxiv_2512_19353.isLieAbelian_of_ad_deriv_sqNorm_zero` and `isWeaklyKahler_iff_isLieAbelian` (`Papers/arxiv_2512_19353/KahlerAbelian.lean`), Lie algebra Abelianness is proved directly from the infinitesimal derivative condition using `NormedSpace.exp (z • adC X)` and Liouville's theorem (`Differentiable.apply_eq_apply_of_bounded`), avoiding any connectedness hypothesis on $G$.
+- **Connectedness assumption in Section 4.2 (`manuscript-20251126.tex:819`, `arXiv:2512.19353v2`)**: Section 4.2 assumes $G$ is connected "without loss of generality" when passing from infinitesimal $\mathfrak{g}$-invariance of $F_0$ to $\mathrm{Ad}(G)$-invariance. In `Papers.arxiv_2512_19353.isLieAbelian_of_ad_deriv_sqNorm_zero` and `isWeaklyKahler_iff_isLieAbelian` (`Papers/arxiv_2512_19353/KahlerAbelian.lean`), Lie algebra Abelianness is proved directly from the infinitesimal derivative condition using `NormedSpace.exp (z • adC X)` and Liouville's theorem (`Differentiable.apply_eq_apply_of_bounded`), avoiding any connectedness hypothesis on $G$.
 
 ## Source & Attribution
 
 - **Title:** Left invariant complex Finsler metrics on a complex Lie group
 - **Authors:** Xiyun Xu, Ming Xu
 - **Original copyright:** Copyright (c) 2025 the author(s)
-- **Source:** [https://arxiv.org/abs/2512.19353v1](https://arxiv.org/abs/2512.19353v1) (`arXiv:2512.19353v1`)
+- **Source:** [https://arxiv.org/abs/2512.19353v2](https://arxiv.org/abs/2512.19353v2) (`arXiv:2512.19353v2`)
 - **License:** [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) ([legal code](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Warranty disclaimer:** The original work is provided "as is", without warranties of any kind (CC BY 4.0 Section 5).
 - **Modification notice:** Adapted (AI-generated Lean 4 formalization) by translating and formalizing the mathematical definitions, statements, and proofs in Lean 4; the Lean 4 formalization code is released under the Apache-2.0 license.

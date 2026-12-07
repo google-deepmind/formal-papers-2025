@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Blaschke, T. Romańczukiewicz, K.
-   Sławińska, A. Wereszczyński, "Oscillons from $Q$-balls", arXiv:2502.09136 (v1),
-   https://arxiv.org/abs/2502.09136v1. Original paper copyright (c) 2025 the author(s), licensed
+   Sławińska, A. Wereszczyński, "Oscillons from $Q$-balls", arXiv:2502.09136 (v2),
+   https://arxiv.org/abs/2502.09136v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Section 2: Renormalization Group Perturbation Expansion for the Anharmonic Oscillator
 
-Formalizes Section 2 of *Oscillons from $Q$-balls* (`arXiv:2502.09136v1`, Eqs. 228–320): the
+Formalizes Section 2 of *Oscillons from $Q$-balls* (`arXiv:2502.09136v2`, Eqs. 228–320): the
 quartic anharmonic oscillator `\ddot{y} + y + y^3 = 0`, energy conservation and global a priori
 bounds, regularized secular inverse, `\varepsilon^1`/`\varepsilon^3` perturbation hierarchy,
 bare solution `y_B`, dressed amplitude renormalization group equation `A(\tau)`, bounded
@@ -66,7 +66,7 @@ counterexamples to the two typographical errata in Eqs. (307)–(309) and line 3
 
 ## Source correspondence
 
-* `RG_oscillon_long_v9.tex` (`arXiv:2502.09136v1`), Section 2, Eqs. (228)–(320).
+* `RG_oscillon_long_v9.tex` (`arXiv:2502.09136v2`), Section 2, Eqs. (228)–(320).
 
 ## Formalization Notes
 

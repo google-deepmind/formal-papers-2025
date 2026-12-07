@@ -28,7 +28,8 @@ unamended inequalities in the differential privacy analysis follow in `PrivacyPa
 
 ## Main declarations
 
-- **Theorem 3 (`\label{theorem:dp}` and Definition 2 Bayesian posterior privacy)**:
+- **Theorem 3 (`single-column_SupplementaryMaterial.tex:544-548` and Definition 2 Bayesian
+  posterior privacy at `single-column_SupplementaryMaterial.tex:250-256`)**:
   `dpp2GenTranscript_isApproxIndistinguishable`, `dpp2Transcript_isApproxIndistinguishable`,
   `dpp2GenTranscript_posterior_prob_le`, `dpp2Transcript_posterior_prob_le`.
 
@@ -36,7 +37,8 @@ unamended inequalities in the differential privacy analysis follow in `PrivacyPa
 
 From `single-column_SupplementaryMaterial.tex`
 (`arXiv:2511.02283v1`), proved under standard Lean axioms:
-- Section V, Theorem 3 and Appendix `\label{section:appendix proof of dp}`:
+- Section V, Theorem 3 (`single-column_SupplementaryMaterial.tex:544-548`) and Appendix Proof of
+  Theorem 3 (`single-column_SupplementaryMaterial.tex:902-953`):
   `dpp2GenTranscript_isApproxIndistinguishable`, `dpp2Transcript_isApproxIndistinguishable`,
   `dpp2GenTranscript_posterior_prob_le`, `dpp2Transcript_posterior_prob_le`.
 
@@ -1288,10 +1290,10 @@ section Theorem3
 
 variable {N d : ℕ}
 
-/-- **Theorem 3 (`\label{theorem:dp}`, generalized $\mathrm{DPP}^2$)**: under local $M$-smoothness
-of $F_1$, node-$i_0$ $\delta$-adjacency between $F_1$ and $F_2$, positive Laplace scales and decay
-rates $r_i \in (0, 1)$, stepsize $\alpha > 0$ with $\alpha \bar{M} < 1$, and privacy-budget
-condition
+/-- **Theorem 3 (`single-column_SupplementaryMaterial.tex:544-548`, generalized $\mathrm{DPP}^2$)**:
+under local $M$-smoothness of $F_1$, node-$i_0$ $\delta$-adjacency between $F_1$ and $F_2$,
+positive Laplace scales and decay rates $r_i \in (0, 1)$, stepsize $\alpha > 0$ with
+$\alpha \bar{M} < 1$, and privacy-budget condition
 $\sum_{k=1}^K \sqrt{d}((\alpha u_{e,i_0})^{-1} + u_{w,i_0}^{-1}) \alpha \delta /
 (r_{i_0}^k (1 - \alpha \bar{M})) \le \varepsilon$, the $K$-round transcript laws of
 `dpp2GenState` are pure $(\varepsilon, 0)$-indistinguishable. -/
@@ -1335,8 +1337,8 @@ theorem dpp2GenTranscript_isApproxIndistinguishable [NeZero N]
       ((r i₀) ^ k * (1 - α * maxSmoothness M))) K] at hind
   exact hind.mono hbud le_rfl
 
-/-- **Theorem 3 (`\label{theorem:dp}`, standard $\mathrm{DPP}^2$)**: for every
-$\rho \in \mathbb{R}$ (including $\rho = 0$), under the same hypotheses as
+/-- **Theorem 3 (`single-column_SupplementaryMaterial.tex:544-548`, standard $\mathrm{DPP}^2$)**:
+for every $\rho \in \mathbb{R}$ (including $\rho = 0$), under the same hypotheses as
 `dpp2GenTranscript_isApproxIndistinguishable`, the $K$-round transcript laws of `dpp2State` are
 pure $(\varepsilon, 0)$-indistinguishable. -/
 theorem dpp2Transcript_isApproxIndistinguishable [NeZero N]
@@ -1379,10 +1381,10 @@ theorem dpp2Transcript_isApproxIndistinguishable [NeZero N]
       ((r i₀) ^ k * (1 - α * maxSmoothness M))) K] at hind
   exact hind.mono hbud le_rfl
 
-/-- **Theorem 3 in Bayesian posterior form (Definition 2 `\label{def DP}`, generalized
-$\mathrm{DPP}^2$)**: for every measurable transcript event $E$ of nonzero marginal probability
-under the uniform binary prior `jointPriorObs`,
-$\mathbb{P}(F_1 \mid E) \le e^\varepsilon \mathbb{P}(F_2 \mid E)$. -/
+/-- **Theorem 3 in Bayesian posterior form (Definition 2 at
+`single-column_SupplementaryMaterial.tex:250-256`, generalized $\mathrm{DPP}^2$)**: for every
+measurable transcript event $E$ of nonzero marginal probability under the uniform binary prior
+`jointPriorObs`, $\mathbb{P}(F_1 \mid E) \le e^\varepsilon \mathbb{P}(F_2 \mid E)$. -/
 theorem dpp2GenTranscript_posterior_prob_le [NeZero N]
     {M : Fin N → ℝ} {F₁ F₂ : Fin N → EuclideanSpace ℝ (Fin d) → ℝ}
     (hF₁ : IsSmoothLocalObjectives M F₁) {δ : ℝ} {i₀ : Fin N}
@@ -1411,10 +1413,10 @@ theorem dpp2GenTranscript_posterior_prob_le [NeZero N]
       hbud)
     hE hpos
 
-/-- **Theorem 3 in Bayesian posterior form (Definition 2 `\label{def DP}`, standard
-$\mathrm{DPP}^2$)**: for every measurable transcript event $E$ of nonzero marginal probability
-under the uniform binary prior `jointPriorObs`,
-$\mathbb{P}(F_1 \mid E) \le e^\varepsilon \mathbb{P}(F_2 \mid E)$. -/
+/-- **Theorem 3 in Bayesian posterior form (Definition 2 at
+`single-column_SupplementaryMaterial.tex:250-256`, standard $\mathrm{DPP}^2$)**: for every
+measurable transcript event $E$ of nonzero marginal probability under the uniform binary prior
+`jointPriorObs`, $\mathbb{P}(F_1 \mid E) \le e^\varepsilon \mathbb{P}(F_2 \mid E)$. -/
 theorem dpp2Transcript_posterior_prob_le [NeZero N]
     {M : Fin N → ℝ} {F₁ F₂ : Fin N → EuclideanSpace ℝ (Fin d) → ℝ}
     (hF₁ : IsSmoothLocalObjectives M F₁) {δ : ℝ} {i₀ : Fin N}

@@ -15,7 +15,7 @@ public import Papers.arxiv_2507_03481.TwoClassPartition
 import Mathlib.Data.Nat.Choose.Central
 
 /-!
-# Counterexample Model for Fixed-Threshold `lem-partition` (`arXiv:2507.03481v1`)
+# Counterexample Model for Fixed-Threshold `lem-partition` (`arXiv:2507.03481v3`)
 
 Defines the finite-alphabet DMS `pcPV`, DMC `pcW`, and channel input pair `pcQ` used in
 `PartitionCounterexample`, proves `0 < dualPartitionExp pcPV pcW 1 pcQ < ⊤` with explicit

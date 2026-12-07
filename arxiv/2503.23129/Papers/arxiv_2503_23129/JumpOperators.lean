@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michaël Darche, Raphaël Assier, Sébastien
    Guenneau, Bruno Lombard, Marie Touboul, "Scattering of transient waves by an interface with
-   time-modulated jump conditions", arXiv:2503.23129 (v1), https://arxiv.org/abs/2503.23129.
+   time-modulated jump conditions", arXiv:2503.23129 (v2), https://arxiv.org/abs/2503.23129.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Topology.Separation.Hausdorff
 
 One-sided trace operators `g^±(x₀)`, jump operator `⟦g⟧_{x₀}`, mean operator `⟪g⟫_{x₀}`, and the
 product identity `⟦g h⟧_{x₀} = ⟦g⟧_{x₀} ⟪h⟫_{x₀} + ⟪g⟫_{x₀} ⟦h⟧_{x₀}` for 1D wave scattering
-across an imperfect interface (`arXiv:2503.23129v1`).
+across an imperfect interface (`arXiv:2503.23129v2`).
 
 ## Main declarations
 
@@ -32,8 +32,7 @@ across an imperfect interface (`arXiv:2503.23129v1`).
 
 ## Source correspondence
 
-- `crmeca-V2_clean.tex`, Section 2.1 (`\label{SecContinutPb}`, equations `\eqref{jump_mean}`,
-  `\eqref{Gpm}`, `\eqref{PropJumpMean}`).
+- `crmeca-V2_clean.tex`, Section 2.1 (Eqs. (2.2)–(2.4)).
 
 ## Formalization Notes
 
@@ -59,7 +58,6 @@ theorem hasSideLimitsAt_def (g : ℝ → E) (x₀ : ℝ) :
       ((∃ a : E, Tendsto g (𝓝[>] x₀) (𝓝 a)) ∧ (∃ b : E, Tendsto g (𝓝[<] x₀) (𝓝 b))) := by
   rfl
 
-@[simp]
 theorem hasSideLimitsAt_iff {g : ℝ → E} {x₀ : ℝ} :
     HasSideLimitsAt g x₀ ↔
       (∃ a : E, Tendsto g (𝓝[>] x₀) (𝓝 a)) ∧ (∃ b : E, Tendsto g (𝓝[<] x₀) (𝓝 b)) := by

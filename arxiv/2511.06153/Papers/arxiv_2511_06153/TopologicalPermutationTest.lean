@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sixtus Dakurah, "Topologically Invariant
-   Permutation Test", arXiv:2511.06153 (v1), https://arxiv.org/abs/2511.06153v1. Original paper
+   Permutation Test", arXiv:2511.06153 (v2), https://arxiv.org/abs/2511.06153v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,10 +17,10 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Topologically Invariant Permutation Test (`arXiv:2511.06153v1`)
+# Topologically Invariant Permutation Test (`arXiv:2511.06153v2`)
 
 This module formalizes the topological permutation test framework for two-sample network
-inference using 0D birth barcodes and 1D death barcodes (`arXiv:2511.06153v1`, Section 2.4,
+inference using 0D birth barcodes and 1D death barcodes (`arXiv:2511.06153v2`, Section 2.4,
 Equations `(15)`–`(20)`):
 
 1. **Within-Group Loss, Between-Group Loss, and Test Statistic (`Eq. (18)–(20)`)**: Equivalent

@@ -1,5 +1,7 @@
 # IDP for 2-Partition Maximal Symmetric Polytopes (`arXiv:2501.04191`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Su Ji Hong and George D. Nasr, *IDP for 2-Partition Maximal Symmetric Polytopes* (`arXiv:2501.04191v1`, 2025-01-07).
 
 ## Formalization Notes

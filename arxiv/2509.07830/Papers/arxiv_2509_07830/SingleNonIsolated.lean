@@ -20,14 +20,14 @@ import Mathlib.Topology.Baire.Lemmas
 /-!
 # Spaces with a Unique Non-Isolated Point (Examples 3.10, 3.12 and Proposition 3.11)
 
-This module formalizes Examples 3.10 and 3.12 and Proposition 3.11 (`\label{jan}`) of
+This module formalizes Examples 3.10 and 3.12 and Proposition 3.11 of
 A. R. Aliabad and A. Taherifar, *An extension of $F$-spaces and its applications*
 (`arXiv:2509.07830`):
 
 - **Example 3.10**: for an infinite cardinal $\alpha$ and a set $D$, `CardinalLindelof D α` is a
   $T_{3.5}$ $P$-space (hence a $WCF$-space) whose points of $D$ are isolated, while $\sigma$ is
   non-isolated whenever $\alpha < |D|$.
-- **Proposition 3.11 (`\label{jan}`)**: if $X$ has a unique non-isolated point $\sigma$ which is
+- **Proposition 3.11**: if $X$ has a unique non-isolated point $\sigma$ which is
   not a $G_\delta$-point, then $X$ is a $WCF$-space if and only if for any two disjoint
   cozero-sets in $X$, at least one is clopen
   (`isWCFSpace_iff_disjoint_cozero_isClopen_of_unique_nonIsolated`).
@@ -233,11 +233,11 @@ theorem isWCFSpace_cardinalLindelof (D : Type*) (α : Cardinal) [Fact (ℵ₀ �
 
 end Example310
 
-/-! ### 2. Proposition 3.11 (`\label{jan}`): Single Non-Isolated Point Characterization -/
+/-! ### 2. Proposition 3.11: Single Non-Isolated Point Characterization -/
 
 section Proposition311
 
-/-- **Proposition 3.11 (`\label{jan}`)**: Let $X$ be a topological space with a unique
+/-- **Proposition 3.11**: Let $X$ be a topological space with a unique
 non-isolated point $\sigma$ such that $\{\sigma\}$ is not a $G_\delta$-set. Then $X$ is a
 $WCF$-space if and only if for any two disjoint cozero-sets in $X$, at least one of them is
 clopen. -/

@@ -1,7 +1,9 @@
 # Odd Nilpotent Elements and $\mathfrak{osp}(1|2)$-Subalgebras in $\mathfrak{gl}(m|n)$
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Junseo Ko, *"Odd nilpotent element and
-$\mathfrak{osp}(1|2)$-subalgebra in $\mathfrak{gl}(m|n)$"*, `arXiv:2510.21477v1` (`math.RT`),
+$\mathfrak{osp}(1|2)$-subalgebra in $\mathfrak{gl}(m|n)$"*, `arXiv:2510.21477v2` (`math.RT`),
 verified with zero `sorry` declarations and zero custom axioms under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -10,7 +12,7 @@ verified with zero `sorry` declarations and zero custom axioms under standard Le
 - **Title**: *Odd nilpotent element and $\mathfrak{osp}(1|2)$-subalgebra in $\mathfrak{gl}(m|n)$*
 - **Author(s)**: Junseo Ko
 - **Copyright**: Copyright © 2025 Junseo Ko (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2510.21477 (`arXiv:2510.21477v1`); arXiv `math.RT` (2025)
+- **Source**: https://arxiv.org/abs/2510.21477 (`arXiv:2510.21477v2`); arXiv `math.RT` (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -68,7 +70,7 @@ $e = 0$ in Theorem 1) are documented with machine-checked counterexamples and sh
 
 ## Formalization Notes
 
-During the formalization of `arXiv:2510.21477v1`, four precision and boundary-condition
+During the formalization of `arXiv:2510.21477v2`, four precision and boundary-condition
 clarifications were identified and proved with both machine-checked counterexamples to the literal
 unguarded reading and the corresponding sharp theorems:
 

@@ -1,5 +1,7 @@
 # The Fundamental Limits of Recovering Planted Subgraphs (`arXiv:2503.15723`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Confirmed statement discrepancies found while formalizing *The Fundamental Limits of Recovering Planted Subgraphs* (`arXiv:2503.15723`) in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Each entry below pairs the compiled TeX location with a compiling counterexample on genuine objects and a amended theorem.

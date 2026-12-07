@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Szilárd Szalay, "The three kinds of
-   three-qubit entanglement", arXiv:2511.07617 (v1), https://arxiv.org/abs/2511.07617v1, DOI:
+   three-qubit entanglement", arXiv:2511.07617 (v3), https://arxiv.org/abs/2511.07617v3, DOI:
    https://doi.org/10.22331/q-2026-10-22-2242. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -56,7 +56,7 @@ $c_{b|ac} = 1$), and the explicit superposition families of Figures 2 and 4.
 
 ## Source correspondence
 
-Corresponds to `3qbW.tex` (`arXiv:2511.07617v1`), Section 3
+Corresponds to `3qbW.tex` (`arXiv:2511.07617v3`), Section 3
 (lines 577--603, 785--827) and Appendix A.3 (lines 1155--1235), proved under standard Lean axioms.
 
 ## Formalization notes

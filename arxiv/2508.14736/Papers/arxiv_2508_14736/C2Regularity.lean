@@ -32,7 +32,7 @@ import Papers.arxiv_2508_14736.TwoPhaseHolderStep
 # $C^2$ Regularity at the Free Boundary for $\mathrm{o}(t)$ Potentials
 
 This module formalizes Section 5, Proposition 5.1 (`ASTU4-FINAL.tex`, lines 753–769) of *Borderline
-regularity in singular free boundary problems* (`arXiv:2508.14736v2`), under standard Lean axioms.
+regularity in singular free boundary problems* (`arXiv:2508.14736v1`), under standard Lean axioms.
 
 When `u ∈ W^{1,2}(B_1(0))` is a nonnegative local energy minimizer of a measurable bounded modulus
 of continuity `σ : ℝ → ℝ` satisfying `σ(t) = o(t)` as `t → 0⁺`, we establish a quadratic modulus
@@ -60,14 +60,14 @@ vanishing Fréchet derivative and is `o(‖x - x₀‖ ^ 2)` at `x₀`.
 
 ## Source correspondence
 
-Corresponds to Section 5 of `ASTU4-FINAL.tex` (`arXiv:2508.14736v2`):
+Corresponds to Section 5 of `ASTU4-FINAL.tex` (`arXiv:2508.14736v1`):
 * Proposition 5.1 (lines 755–769): `exists_c2_regularity_at_zero_point`,
   `exists_c2_regularity_at_freeBoundary_ball_three_quarters`,
   `exists_c2_regularity_at_freeBoundary`, `hasFDerivAt_zero_and_isLittleO_sq_at_freeBoundary`.
 
 ## Formalization notes
 
-* In `ASTU4-FINAL.tex` (`arXiv:2508.14736v2`, Section 5, Proposition 5.1, lines 755–769), two
+* In `ASTU4-FINAL.tex` (`arXiv:2508.14736v1`, Section 5, Proposition 5.1, lines 755–769), two
   refinements from the upstream modules are incorporated:
   1. Rescaling on `B_{1/4}(x₀) ⊆ B_{3/4}(0)` rather than `B_{1/2}(x₀)` keeps the rescaled domain
      inside `B_{3/4}(0)` for all `x₀ ∈ B_{1/2}(0)`.

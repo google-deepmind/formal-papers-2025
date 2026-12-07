@@ -1,18 +1,20 @@
-# Sárközy's Theorem in $\mathbf{F}_2[x]$ (`arXiv:2510.27573`)
+# Sárközy's Theorem in $\mathbf{F}_2[x]$ (`arXiv:2510.27573v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Sárközy's theorem in $\mathbf{F}_2[x]$*
 - **Author(s)**: Aleksandra Kowalska
 - **Copyright**: Copyright © 2025 Aleksandra Kowalska (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.27573 (`arXiv:2510.27573`); arXiv math.NT (2025)
+- **Source**: https://arxiv.org/abs/2510.27573v1 (`arXiv:2510.27573v1`); arXiv math.NT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all definitions, lemmas, propositions, and theorems of Aleksandra Kowalska, *"Sárközy's theorem in $\mathbf{F}_2[x]$"* (`arXiv:2510.27573`, compiled source `main.tex`), unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with two formalization notes documented in [Formalization Notes](#formalization-notes). Every declaration in this project lives inside `namespace Papers.arxiv_2510_27573`.
+This formalization covers all definitions, lemmas, propositions, and theorems of Aleksandra Kowalska, *"Sárközy's theorem in $\mathbf{F}_2[x]$"* (`arXiv:2510.27573v1`, compiled source `main.tex`), unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with two formalization notes documented in [Formalization Notes](#formalization-notes). Every declaration in this project lives inside `namespace Papers.arxiv_2510_27573`.
 
 The main theorem is `Papers.arxiv_2510_27573.sarkozy_f2_poly` (Theorem 1.1): for every $\varepsilon > 0$, there exists $C > 0$ such that for all $N \in \mathbb{N}$ and every subset $A \subseteq G_N = \{f \in \mathbf{F}_2[x] : \deg f < N\}$ whose difference set $A - A$ contains no polynomial of the form $r - 1$ with $r \in \mathbf{F}_2[x]$ irreducible,
 $$|A| \le C \cdot 2^{(\frac{7}{8} + \varepsilon) N}.$$
@@ -43,7 +45,7 @@ Hayes's prime polynomial exponential sum bound (`hayes_prime_exp_sum_bound`, Lem
 
 ## Formalization Notes
 
-Below are the two source-to-Lean adjustments identified in the compiled preprint (`main.tex`, `arXiv:2510.27573`):
+Below are the two source-to-Lean adjustments identified in the compiled preprint (`main.tex`, `arXiv:2510.27573v1`):
 
 ### 1. Section 6, Lemma 6.1 (`main.tex`, Section 6, lines 434–449)
 

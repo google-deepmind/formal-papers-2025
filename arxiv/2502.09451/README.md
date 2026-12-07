@@ -1,5 +1,7 @@
 # Notes on Ultrafilter Extensions of Almost Bounded Structures (`arXiv:2502.09451`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Zalán Molnár, *"Notes on ultrafilter extensions of almost bounded
 structures"* (`arXiv:2502.09451`), proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
@@ -7,13 +9,13 @@ structures"* (`arXiv:2502.09451`), proved under standard Lean axioms (`propext`,
 ## Formalization Notes
 
 Source: Zalán Molnár, *"Notes on ultrafilter extensions of almost bounded structures"*
-(`arXiv:2502.09451v1`, https://arxiv.org/abs/2502.09451).
+(`arXiv:2502.09451v2`, https://arxiv.org/abs/2502.09451).
 
 All discrepancies below are local or typographical and are resolved under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) without affecting the paper's main theorems
 (Theorems 2.11, 2.15, 2.19, 2.21, Corollary 2.20, and Proposition 2.24).
 
-### 1. Example 2.16, Claim 2.17 (`main.tex:766-798`, `arXiv:2502.09451v1`)
+### 1. Example 2.16, Claim 2.17 (`main.tex:766-798`, `arXiv:2502.09451v2`)
 
 - **Source statement**: Claim 2.17 (`main.tex:766-768`) asserts that the modal formula
   $\varphi:= \bigl(p \land \neg q \land \Box(p \land q \to \Box(p \land q)) \land
@@ -34,7 +36,7 @@ All discrepancies below are local or typographical and are resolved under standa
   $w$ or reaches every $v \in R[w]$ by a directed walk whose non-final vertices lie in $R[w]$)
   proved in `Papers.arxiv_2502_09451.phi_local_correspondence_iff`.
 
-### 2. Example 2.16, Claim 2.18 (`main.tex:799-807`, `arXiv:2502.09451v1`)
+### 2. Example 2.16, Claim 2.18 (`main.tex:799-807`, `arXiv:2502.09451v2`)
 
 - **Source statement**: `main.tex:799-804` considers any almost bounded frame
   $\mathcal{A} = \langle A, R \rangle$ (with degree bound $n$ outside $R_\infty$) in which every
@@ -70,7 +72,7 @@ All discrepancies below are local or typographical and are resolved under standa
   `Papers.arxiv_2502_09451.claim_alt_or_phi_not_preserved` and instantiated on $\mathbb{N}$ in
   `Papers.arxiv_2502_09451.exists_concrete_almostBounded_modal_nonpreservation`.
 
-### 3. Example 2.23 (`main.tex:908-912`, `arXiv:2502.09451v1`)
+### 3. Example 2.23 (`main.tex:908-912`, `arXiv:2502.09451v2`)
 
 - **Source statement**: For $\mathcal{A} = \langle A \uplus B, \mathrm{id}_A \rangle$ with
   $|A| = \aleph_0 < |B|$ and any regular ultrapower $\mathcal{A}^*$ with
@@ -96,7 +98,7 @@ All discrepancies below are local or typographical and are resolved under standa
   `Papers.arxiv_2502_09451.not_forall_example_ex2_isEmpty_equiv_of_two_pow_eq`; exact
   characterization proved in `Papers.arxiv_2502_09451.example_ex2_forall_isEmpty_equiv_iff`.
 
-### 4. Typographical Formula Corrections (`main.tex:356` and `main.tex:1072`, `arXiv:2502.09451v1`)
+### 4. Typographical Formula Corrections (`main.tex:356` and `main.tex:1072`, `arXiv:2502.09451v2`)
 
 - **Section 1.2(c) (`main.tex:356`)**: The first-order sentence separating
   $\mathcal{A}_\alpha = \langle \alpha, \le \rangle$ from $\mathcal{A}_\alpha^{\mathrm{ue}}$ for
@@ -119,7 +121,7 @@ All discrepancies below are local or typographical and are resolved under standa
 - **Title**: *Notes on ultrafilter extensions of almost bounded structures*
 - **Author(s)**: Zalán Molnár
 - **Copyright**: Copyright © 2025 Zalán Molnár (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.09451 (`arXiv:2502.09451v1`); arXiv math.LO (2025)
+- **Source**: https://arxiv.org/abs/2502.09451 (`arXiv:2502.09451v2`); arXiv math.LO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -127,7 +129,7 @@ All discrepancies below are local or typographical and are resolved under standa
 ## Scope & Overview
 
 This formalization covers the definitions, observations, lemmas, propositions, theorems,
-corollaries, and counterexamples in `arXiv:2502.09451v1` under standard Lean axioms (`propext`,
+corollaries, and counterexamples in `arXiv:2502.09451v2` under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), including a direct proof (via finite filtrations) for limit
 ordinals $\alpha \ge \omega^2$ in Section 1.2(c), along with formal counterexamples and repaired
 statements for local source discrepancies in Examples 2.16 and 2.23 (see `## Formalization Notes`).

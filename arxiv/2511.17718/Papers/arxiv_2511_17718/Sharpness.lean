@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nazanin Mirhosseini, Jie Luo, "Unified
    Error Analysis for Synchronous and Asynchronous Two-User Random Access", arXiv:2511.17718
-   (v1), https://arxiv.org/abs/2511.17718. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2511.17718. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # End-to-End Combined Receiver Achievability and Intended-Domain Witnesses
 
 Complements the sub-decoder bounds and receiver synthesis theorems of Mirhosseini and Luo
-(`arXiv:2511.17718v1`) with:
+(`arXiv:2511.17718v2`) with:
 
 1. End-to-end combined synchronous receiver achievability (`exists_syncAvgGEP_combine_le`,
    `exists_syncGEP_combine_le`), exhibiting a single deterministic codebook `C : SyncCodebook E₁ E₂`
@@ -51,7 +51,7 @@ Counterexamples to the literal printed Theorem 1, 2, and 4 discrepancies logged 
 
 ## Source correspondence
 
-In `ISIT2026_Arxiv_Version.tex` (`arXiv:2511.17718v1`):
+In `ISIT2026_Arxiv_Version.tex` (`arXiv:2511.17718v2`):
 - Section II-A (`Theorem 1`, lines 115–147).
 - Section II-B (`Theorem 2`, lines 170–196).
 - Section II-C (`Theorem 3`, lines 202–207).

@@ -47,16 +47,15 @@ specialization to the `k`-bonacci PLRS in Lean with standard axioms.
 ## Source correspondence
 
 * Definition 3.13 & Section 3.4 (line 912): `IsSummandMinimalPLRS`, `isSummandMinimalPLRS_iff`.
-* Theorem 3.14 (`\label{thm:plrs-summand-minimality}`), sufficiency direction:
-  `isSummandMinimalPLRS_of_antitone` (see `PLRSCounterexamples.lean` for the converse
-  counterexample `σ = (1, 2)` and sharpness witness `σ = (1, 3)`).
-* Corollary 3.15 (`\label{lem:kbonacci-number-minimality}`):
-  `isSummandMinimalPLRS_kbonacciSignature`, `kbonacci_zeckendorf_summand_minimal`,
+* Theorem 3.14, sufficiency direction: `isSummandMinimalPLRS_of_antitone` (see
+  `PLRSCounterexamples.lean` for the converse counterexample `σ = (1, 2)` and sharpness witness
+  `σ = (1, 3)`).
+* Corollary 3.15: `isSummandMinimalPLRS_kbonacciSignature`, `kbonacci_zeckendorf_summand_minimal`,
   `kbonacci_zeckendorf_summand_minimal_with_x1`.
 
 ## Formalization notes
 
-* Theorem 3.14 (`arXiv:2510.15923v1`, lines 914–916) quotes Cordwell et al. (2018, Theorem 1.1)
+* Theorem 3.14 (`arXiv:2510.15923v2`, lines 914–916) quotes Cordwell et al. (2018, Theorem 1.1)
   as stating that a PLRS with signature `σ = (c₁, …, c_L)` is summand minimal if and only if
   `c₁ ≥ c₂ ≥ ⋯ ≥ c_L`. Weak decrease is sufficient (`isSummandMinimalPLRS_of_antitone`) but not
   necessary; the counterexample `σ = (1, 2)` is formalized in `PLRSCounterexamples.lean`. Only
@@ -80,7 +79,7 @@ def IsSummandMinimalPLRS (σ : PLRSSignature) : Prop :=
       (∑ i ∈ d.support, d i * plrsSeq σ i = N) →
       (plrsGreedy σ N).sum ≤ ∑ i ∈ d.support, d i
 
-@[simp, grind =]
+@[grind =]
 theorem isSummandMinimalPLRS_iff (σ : PLRSSignature) :
     IsSummandMinimalPLRS σ ↔
       σ.IsNonDegenerate ∧

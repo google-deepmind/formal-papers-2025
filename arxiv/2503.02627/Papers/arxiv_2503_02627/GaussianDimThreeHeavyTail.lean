@@ -25,9 +25,9 @@ import TauCeti.Probability.Distributions.Cauchy.Basic
 /-!
 # Gaussian Limits in Dimensions $d \ge 3$ and Heavy-Tailed Perturbations in Dimension $2$
 
-Formalization of Sections 3.1 (`\label{sec_clt_inf_d}`, lines 284–340) and 3.2.2
-(`\label{sec:clt_ht}`, lines 489–536) of Gabriel Mastrilli, *Asymptotic fluctuations of smooth
-linear statistics of independently perturbed lattices*, `arXiv:2503.02627v1`. Main declarations:
+Formalization of Sections 3.1 (lines 284–340) and 3.2.2 (lines 489–536) of Gabriel
+Mastrilli, *Asymptotic fluctuations of smooth linear statistics of independently perturbed
+lattices*, `arXiv:2503.02627v1`. Main declarations:
 `diagCumulant_add_const`, `diagCumulant_sub_const`, `lower_bound_weighted_charFun_integral`,
 `lemma_var_d3`, `thm_tcl_var_unbouded`, `lemma_var_wtr_tail`, `thm_tcl_var_unbounded_2_ss`, and
 `not_thm_tcl_var_unbounded_2_ss_of_zero` (see `Papers/arxiv_2503_02627/README.md`).

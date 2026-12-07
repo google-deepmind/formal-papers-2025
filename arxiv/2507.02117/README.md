@@ -1,5 +1,7 @@
 # A Computational Proof of the Highest-Scoring Boggle Board (`arXiv:2507.02117`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical foundations, algorithms, complexity reduction, and worked
 examples from Dan Vanderkam, *"A Computational Proof of the Highest-Scoring Boggle Board"*
 (`arXiv:2507.02117v1`). All declarations are exported in `namespace Papers.arxiv_2507_02117` via

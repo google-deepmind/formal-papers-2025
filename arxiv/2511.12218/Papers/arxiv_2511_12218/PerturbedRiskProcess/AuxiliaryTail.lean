@@ -10,8 +10,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2511_12218.PerturbedRiskProcess.Surplus
-public import Papers.arxiv_2511_12218.WeightedRuinMetrics
+public import PaperLib.Probability.Renewal.CramerLundberg
+public import PaperLib.Probability.Renewal.IntegratedTail.Basic
+public import TauCeti.MeasureTheory.Group.Convolution.Power
 
 import PaperLib.Probability.Renewal.IntegratedTail.Laplace
 import PaperLib.Probability.Renewal.PollaczekKhinchine.Volterra
@@ -27,12 +28,10 @@ import TauCeti.Probability.Independence.ConvolutionPower
 
 This module formalizes the oscillation record law `H_1 = Exp(c / D)`, the claim-oscillation
 convolution `A = H_1 * H_2` with density `a`, Tsai's compound-geometric auxiliary survival tail
-`\overline{K}(u)` (`\label{K(u)-equation}`, eq. 19), the total ruin convolution tail
-`\overline{K * H_1}(u)` (`\label{psit}`, eq. 20), the defective renewal equation
-`\label{K(u)-equation-2}` (eq. 21), and the renewal operator `T_d` (`\label{T-operator-Ku}`,
-eq. 22) from Section 4 and Section 4.1 of Lazaros Kanellopoulos, *"Some continuity estimates for
-ruin probability and other ruin-related quantities"* (`arXiv:2511.12218v1`), in Lean with standard
-axioms.
+`\overline{K}(u)` (eq. 23), the total ruin convolution tail `\overline{K * H_1}(u)` (eq. 24),
+the defective renewal equation (eq. 25), and the renewal operator `T_d` (eq. 26) from Section 4
+and Section 4.1 of Lazaros Kanellopoulos, *"Some continuity estimates for ruin probability and
+other ruin-related quantities"* (`arXiv:2511.12218v1`), in Lean with standard axioms.
 
 ## Main declarations
 
@@ -50,11 +49,11 @@ axioms.
 
 ## Source correspondence
 
-* Section 4, `\label{K(u)-equation}` and `\label{psit}` (lines 625–634):
+* Section 4, eqs. (23)–(24) (lines 625–634):
   `oscillationLaw`, `oscillationDensity`, `oscillationTail`, `oscillationClaimDensity`,
   `oscillationClaimLaw`, `oscillationClaimTail`, `perturbedAuxTail`,
   `perturbedConvolutionTail`, `perturbedConvolutionTail_eq_tsum`.
-* Section 4.1, `\label{K(u)-equation-2}` and `\label{T-operator-Ku}` (lines 656–672):
+* Section 4.1, eqs. (25)–(26) (lines 656–672):
   `perturbedAuxTail_eq_renewal`, `perturbedRenewalOp`, `perturbedRenewalOp_mem_unitInterval`.
 -/
 
@@ -63,6 +62,7 @@ public section
 noncomputable section
 
 open ContinuousLinearMap Filter Function MeasureTheory ProbabilityTheory Set
+open PaperLib.MeasureTheory.Measure
 open scoped Convolution ENNReal NNReal Topology
 
 namespace Papers.arxiv_2511_12218
@@ -111,20 +111,20 @@ theorem oscillationTail_apply (c D u : ℝ) :
 /-- Density `a(t) = \int_0^t (c / D) e^{-(c / D)(t - z)} f_e(z)\,dz` of `A = H_1 * H_2`. -/
 def oscillationClaimDensity (c D : ℝ) (μX : Measure ℝ) (t : ℝ) : ℝ :=
   if 0 < t then
-    ∫ z in Set.Ioc 0 t, (c / D) * Real.exp (-(c / D) * (t - z)) * μX.integratedTailDensity z
+    ∫ z in Set.Ioc 0 t, (c / D) * Real.exp (-(c / D) * (t - z)) * integratedTailDensity μX z
   else 0
 
 /-- Function-level unfolding of `oscillationClaimDensity`. -/
 theorem oscillationClaimDensity_def (c D : ℝ) (μX : Measure ℝ) :
     oscillationClaimDensity c D μX = fun t ↦ if 0 < t then
-      ∫ z in Set.Ioc 0 t, (c / D) * Real.exp (-(c / D) * (t - z)) * μX.integratedTailDensity z
+      ∫ z in Set.Ioc 0 t, (c / D) * Real.exp (-(c / D) * (t - z)) * integratedTailDensity μX z
     else 0 := (rfl)
 
 /-- Pointwise evaluation of `oscillationClaimDensity`. -/
 @[simp, grind =]
 theorem oscillationClaimDensity_apply (c D : ℝ) (μX : Measure ℝ) (t : ℝ) :
     oscillationClaimDensity c D μX t = if 0 < t then
-      ∫ z in Set.Ioc 0 t, (c / D) * Real.exp (-(c / D) * (t - z)) * μX.integratedTailDensity z
+      ∫ z in Set.Ioc 0 t, (c / D) * Real.exp (-(c / D) * (t - z)) * integratedTailDensity μX z
     else 0 := (rfl)
 
 /-- Claim-oscillation record law `A = H_1 * H_2` with Lebesgue density `a`. -/
@@ -227,24 +227,24 @@ theorem prob_withDensity_Ioc_add_Ioi {f : ℝ → ℝ} {μ : Measure ℝ} [IsPro
 
 /-- Nonnegativity of `oscillationClaimDensity c D μX t`. -/
 theorem oscillationClaimDensity_nonneg {c D : ℝ} {μX : Measure ℝ}
-    (hc : 0 < c) (hD : 0 < D) (hm : 0 ≤ ∫ x, x ∂μX) (t : ℝ) :
+    (hc : 0 < c) (hD : 0 < D) (_hm : 0 ≤ ∫ x, x ∂μX) (t : ℝ) :
     0 ≤ oscillationClaimDensity c D μX t := by
   rw [oscillationClaimDensity_apply]
   split_ifs
   · exact setIntegral_nonneg measurableSet_Ioc fun z _ ↦
-      mul_nonneg (by positivity) (Measure.integratedTailDensity_nonneg_of_integral_nonneg hm z)
+      mul_nonneg (by positivity) (integratedTailDensity_nonneg μX z)
   · exact le_rfl
 
 /-- Measurability of `oscillationClaimDensity c D μX`. -/
 theorem measurable_oscillationClaimDensity (c D : ℝ) (μX : Measure ℝ) :
     Measurable (oscillationClaimDensity c D μX) := by
   let F : ℝ × ℝ → ℝ := fun p ↦ if 0 < p.2 ∧ p.2 ≤ p.1 then
-    (c / D) * Real.exp (-(c / D) * (p.1 - p.2)) * μX.integratedTailDensity p.2 else 0
+    (c / D) * Real.exp (-(c / D) * (p.1 - p.2)) * integratedTailDensity μX p.2 else 0
   have hF_meas : Measurable F :=
     Measurable.ite ((measurableSet_lt measurable_const measurable_snd).inter
         (measurableSet_le measurable_snd measurable_fst))
       ((((measurable_fst.sub measurable_snd).const_mul (-(c / D))).exp.const_mul (c / D)).mul
-        ((Measure.measurable_integratedTailDensity μX).comp measurable_snd)) measurable_const
+        ((measurable_integratedTailDensity μX).comp measurable_snd)) measurable_const
   have h_eq : oscillationClaimDensity c D μX = fun t ↦ if 0 < t then ∫ z, F (t, z) else 0 := by
     ext t; rw [oscillationClaimDensity_apply]
     split_ifs with ht
@@ -261,7 +261,7 @@ theorem measurable_oscillationClaimDensity (c D : ℝ) (μX : Measure ℝ) :
 theorem oscillationClaimLaw_eq_conv {c D : ℝ} {μX : Measure ℝ} [IsFiniteMeasure μX]
     (h_supp : μX (Set.Iio 0) = 0) (h_int : Integrable (fun x : ℝ ↦ |x|) μX)
     (hc : 0 < c) (hD : 0 < D) :
-    oscillationClaimLaw c D μX = (oscillationLaw c D) ∗ μX.integratedTailMeasure := by
+    oscillationClaimLaw c D μX = (oscillationLaw c D) ∗ integratedTailMeasure μX := by
   let _ : IsProbabilityMeasure (oscillationLaw c D) := isProbabilityMeasure_oscillationLaw hc hD
   have hm : 0 ≤ ∫ x, x ∂μX :=
     integral_nonneg_of_ae (by simpa [Filter.EventuallyLE, ae_iff, Set.Iio_def] using h_supp)
@@ -272,7 +272,7 @@ theorem oscillationClaimLaw_eq_conv {c D : ℝ} {μX : Measure ℝ} [IsFiniteMea
         (Real.exp_le_one_iff.mpr
           (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (by positivity)) hz.le))
     · positivity
-  have hconv_eq : (μX.integratedTailDensity ⋆[mul ℝ ℝ, volume] oscillationDensity c D) =
+  have hconv_eq : (integratedTailDensity μX ⋆[mul ℝ ℝ, volume] oscillationDensity c D) =
       oscillationClaimDensity c D μX := by
     ext t; rw [convolution_def, oscillationClaimDensity_apply]; simp only [mul_apply']
     split_ifs with ht
@@ -283,7 +283,7 @@ theorem oscillationClaimLaw_eq_conv {c D : ℝ} {μX : Measure ℝ} [IsFiniteMea
         ring
       · rw [Set.indicator_of_notMem hz]
         by_cases hz0 : z ≤ 0
-        · simp [hz0]
+        · simp [integratedTailDensity_of_nonpos μX hz0]
         · have hzpos : 0 < z := lt_of_not_ge hz0
           have htz : t ≤ z := by
             simp only [Set.mem_Ioo, not_and_or, not_lt] at hz
@@ -293,23 +293,19 @@ theorem oscillationClaimLaw_eq_conv {c D : ℝ} {μX : Measure ℝ} [IsFiniteMea
           simp [oscillationDensity_apply, show ¬ 0 < t - z by linarith]
     · refine integral_eq_zero_of_ae (ae_of_all _ fun z ↦ ?_)
       by_cases hz0 : z ≤ 0
-      · simp [hz0]
+      · simp [integratedTailDensity_of_nonpos μX hz0]
       · have hzpos : 0 < z := lt_of_not_ge hz0
         have ht0 : t ≤ 0 := le_of_not_gt ht
         simp [oscillationDensity_apply, show ¬ 0 < t - z by linarith]
-  have h_ce : ConvolutionExists μX.integratedTailDensity (oscillationDensity c D)
+  have h_ce : ConvolutionExists (integratedTailDensity μX) (oscillationDensity c D)
       (mul ℝ ℝ) volume :=
     convolutionExists_of_integrable_of_ae_norm_le (ContinuousLinearMap.mul ℝ ℝ)
-      (Measure.integrable_integratedTailDensity h_int)
+      (integrable_integratedTailDensity h_int)
       (measurable_oscillationDensity c D).aestronglyMeasurable hg_bdd
-  have h_it_eq : (volume.withDensity fun x ↦ ENNReal.ofReal (max (μX.integratedTailDensity x) 0)) =
-      volume.withDensity fun x ↦ ENNReal.ofReal (μX.integratedTailDensity x) :=
-    withDensity_congr_ae (ae_of_all _ fun x ↦ congrArg ENNReal.ofReal
-      (max_eq_left (Measure.integratedTailDensity_nonneg_of_integral_nonneg hm x)))
-  rw [Measure.conv_comm, oscillationLaw_eq_withDensity c D, Measure.integratedTailMeasure_def,
-    h_it_eq, conv_withDensity_ofReal_eq_withDensity_convolution
-      (Measure.measurable_integratedTailDensity μX) (measurable_oscillationDensity c D)
-      (Measure.integratedTailDensity_nonneg_of_integral_nonneg hm)
+  rw [Measure.conv_comm, oscillationLaw_eq_withDensity c D, integratedTailMeasure_def,
+    conv_withDensity_ofReal_eq_withDensity_convolution
+      (measurable_integratedTailDensity μX) (measurable_oscillationDensity c D)
+      (integratedTailDensity_nonneg μX)
       (oscillationDensity_nonneg hc hD) (ae_of_all _ h_ce),
     hconv_eq, oscillationClaimLaw_def]
   exact withDensity_congr_ae (ae_of_all _ fun t ↦
@@ -321,8 +317,8 @@ theorem isProbabilityMeasure_oscillationClaimLaw {c D : ℝ} {μX : Measure ℝ}
     (h_pos : 0 < ∫ x, x ∂μX) (hc : 0 < c) (hD : 0 < D) :
     IsProbabilityMeasure (oscillationClaimLaw c D μX) := by
   let _ : IsProbabilityMeasure (oscillationLaw c D) := isProbabilityMeasure_oscillationLaw hc hD
-  let _ : IsProbabilityMeasure μX.integratedTailMeasure :=
-    Measure.isProbabilityMeasure_integratedTailMeasure h_supp h_int h_pos
+  let _ : IsProbabilityMeasure (integratedTailMeasure μX) :=
+    isProbabilityMeasure_integratedTailMeasure h_supp h_int h_pos
   rw [oscillationClaimLaw_eq_conv h_supp h_int hc hD]; infer_instance
 
 /-- Density representation of `oscillationClaimLaw c D μX` when `0 ≤ ∫ x, x ∂μX`. -/
@@ -376,7 +372,7 @@ end OscillationAndClaimLaw
 
 section AuxiliaryTailAndRenewal
 
-/-- Tsai's auxiliary compound-geometric tail `\overline{K}(u)` (`\label{K(u)-equation}`, eq. 19). -/
+/-- Tsai's auxiliary compound-geometric tail `\overline{K}(u)` (Section 4, eq. 23). -/
 def perturbedAuxTail (lam c D : ℝ) (μX : Measure ℝ) (u : ℝ) : ℝ :=
   if 0 ≤ u then
     (1 - claimLoadRatio lam μX c) * ∑' n : ℕ,
@@ -401,7 +397,7 @@ theorem perturbedAuxTail_apply (lam c D : ℝ) (μX : Measure ℝ) (u : ℝ) :
           ((oscillationClaimLaw c D μX).convolutionPower (n + 1)).real (Set.Ioi u)
     else 1 := (rfl)
 
-/-- Ruin convolution tail `\overline{K * H_1}(u)` (`\label{psit}`, eq. 20). -/
+/-- Ruin convolution tail `\overline{K * H_1}(u)` (Section 4, eq. 24). -/
 def perturbedConvolutionTail (lam c D : ℝ) (μX : Measure ℝ) (u : ℝ) : ℝ :=
   if 0 ≤ u then
     oscillationTail c D u +
@@ -722,7 +718,7 @@ theorem measurable_perturbedAuxTail {lam c D : ℝ} {μX : Measure ℝ} [IsFinit
   rw [perturbedAuxTail_def]
   exact Measurable.ite measurableSet_Ici hanti.measurable measurable_const
 
-/-- Tsai's defective renewal equation `\label{K(u)-equation-2}` (eq. 21):
+/-- Tsai's defective renewal equation (Section 4.1, eq. 25):
 `\overline{K}(u) = (\lambda \mu / c) (\overline{A}(u) + \int_0^u \overline{K}(u - t) a(t)\,dt)`
 for all `0 ≤ u`. -/
 theorem perturbedAuxTail_eq_renewal {lam c D : ℝ} {μX : Measure ℝ} [IsFiniteMeasure μX]
@@ -762,7 +758,7 @@ theorem perturbedAuxTail_eq_renewal {lam c D : ℝ} {μX : Measure ℝ} [IsFinit
     h_tail, ← oscillationClaimTail_apply]
   dsimp only [ρ]; ring
 
-/-- Compound-geometric convolution expansion `\overline{K * H_1}(u)` (`\label{psit}`, eq. 20). -/
+/-- Compound-geometric convolution expansion `\overline{K * H_1}(u)` (Section 4, eq. 24). -/
 theorem perturbedConvolutionTail_eq_tsum {lam c D : ℝ} {μX : Measure ℝ} [IsFiniteMeasure μX]
     (h_supp : μX (Set.Iio 0) = 0) (h_int : Integrable (fun x : ℝ ↦ |x|) μX)
     (h_pos : 0 < ∫ x, x ∂μX) (hlam : 0 < lam) (hc : 0 < c) (hD : 0 < D)
@@ -802,7 +798,7 @@ theorem perturbedConvolutionTail_eq_tsum {lam c D : ℝ} {μX : Measure ℝ} [Is
     perturbedConvolutionTail_apply, ite_eq_left hu]
   dsimp only [ρ]; ring
 
-/-- Defective renewal operator `T_d` for the perturbed auxiliary tail (`\label{T-operator-Ku}`). -/
+/-- Defective renewal operator `T_d` for the perturbed auxiliary tail (Section 4.1, eq. 26). -/
 def perturbedRenewalOp (lam c D : ℝ) (μX : Measure ℝ) (x : ℝ → ℝ) (u : ℝ) : ℝ :=
   claimLoadRatio lam μX c *
     (oscillationClaimTail c D μX u +

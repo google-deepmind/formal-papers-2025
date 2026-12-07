@@ -20,7 +20,7 @@ import PaperLib.Probability.CentralLimitTheorem.PolyaSlutsky
 /-!
 # Stationary Limit Theorems and Unified Synthesis (Theorems 5.1 and 1.1)
 
-Formalizes Theorem 5.1, Remark 7, and
+Formalizes Theorem 5.1, Remark 8, and
 the unified synthesis Theorem 1.1 for both non-stationary ($i = 0$) and
 stationary ($i = 1$) independently perturbed lattices from Gabriel Mastrilli, *Asymptotic
 fluctuations of smooth linear statistics of independently perturbed lattices*,
@@ -48,13 +48,13 @@ fluctuations of smooth linear statistics of independently perturbed lattices*,
 ## Source correspondence
 
 - `main.tex`:
-  - `\label{thm_cv_stat}`: `thm_cv_stat_dim_ge_three`, `thm_cv_stat_dim_two_L2`,
+  - Theorem 5.1: `thm_cv_stat_dim_ge_three`, `thm_cv_stat_dim_two_L2`,
     `thm_cv_stat_dim_two_heavy_tail`, `thm_cv_stat_regVar_gen`, `thm_cv_stat_regVar`,
     `thm_cv_stat_no_clt_alpha_1`, `thm_cv_stat_no_clt_alpha_1_dim_one`,
     `thm_cv_stat_alpha_stable`, `thm_cv_stat_alpha_stable_dim_one`.
-  - `\label{rmk_non_centered_rv}`: `thm_tcl_var_unbounded_2_non_centered`,
+  - Remark 8: `thm_tcl_var_unbounded_2_non_centered`,
     `thm_cv_alpha_stable_non_centered`.
-  - `\label{thm_synthese}`: `thm_synthese_1` through `thm_synthese_6`.
+  - Theorem 1.1: `thm_synthese_1` through `thm_synthese_6`.
 -/
 
 public section
@@ -672,7 +672,7 @@ theorem thm_cv_stat_alpha_stable {Ω Ω' : Type*} [MeasurableSpace Ω] [Measurab
   tendstoInDistribution_stat1D_of_rpow_norm f hindep hξ hα hc hφ hU_meas hU_int hU_indep
     (thm_cv_alpha_stable hindep hξ hα hc hφ f hS)
 
-/-! ### 3. Non-Zero Mean Perturbations (Remark 7) -/
+/-! ### 3. Non-Zero Mean Perturbations (Remark 8) -/
 
 /-- Non-zero mean extension of Theorem 3.4: if $(\xi_x - \mu)$ satisfies the regularly varying
 characteristic-function hypothesis, then $T_r^0$ for $(\xi_x)$ satisfies the same CLT, proved by

@@ -882,12 +882,12 @@ private theorem hasEqualMomentsUpTo_map_smul {d p : ℕ} {c : ℝ}
 
 /-- **Theorem 1.2** (`Cramer-Wold.for.Zolotarev.distance.4.tex:228-237`, eq. `(1.4)`,
 homogeneous repair `b^{p(1 - β)}`):
-for all `d ≥ 1`, `p ≥ 1`, `q > p`, `b ≥ 0`, and probability measures `μ, ν ∈ 𝔓_q(b)` on `ℝ^d`
+for all `d : ℕ`, `p ≥ 1`, `q > p`, `b ≥ 0`, and probability measures `μ, ν ∈ 𝔓_q(b)` on `ℝ^d`
 with equal mixed moments up to order `p - 1`,
 `ζ_p(μ, ν) ≤ (c d)^p b^{p(1 - β)} (sup_{|θ| = 1} ζ_p(μ_θ, ν_θ))^β`,
 where `β = 2 / (2 + d q / (p (q - p)))` and `c > 0` is an absolute constant. -/
 theorem theorem_1_2_zolotarev_cramer_wold :
-    ∃ c : ℝ, 0 < c ∧ ∀ {d p : ℕ}, 1 ≤ d → 1 ≤ p → ∀ {q b : ℝ}, (p : ℝ) < q → 0 ≤ b →
+    ∃ c : ℝ, 0 < c ∧ ∀ {d p : ℕ}, 1 ≤ p → ∀ {q b : ℝ}, (p : ℝ) < q → 0 ≤ b →
       ∀ {μ ν : Measure (EuclideanSpace ℝ (Fin d))},
         [IsProbabilityMeasure μ] → [IsProbabilityMeasure ν] →
         HasMomentBound q b μ → HasMomentBound q b ν → HasEqualMomentsUpTo p μ ν →
@@ -895,7 +895,28 @@ theorem theorem_1_2_zolotarev_cramer_wold :
           (c * (d : ℝ)) ^ p * b ^ ((p : ℝ) * (1 - zolotarevBeta d p q)) *
             (maxSlicedZolotarevDist p μ ν) ^ (zolotarevBeta d p q) := by
   refine ⟨48 * truncConst, by have := truncConst_pos; positivity,
-    fun {d p} hd hp {q b} hq hb {μ ν} _ _ hμ hν heq ↦ ?_⟩
+    fun {d p} hp {q b} hq hb {μ ν} _ _ hμ hν heq ↦ ?_⟩
+  rcases Nat.eq_zero_or_pos d with rfl | hd
+  · have hμν : μ = ν := by
+      ext s _
+      by_cases h0 : (0 : EuclideanSpace ℝ (Fin 0)) ∈ s
+      · have hs : s = Set.univ := Set.eq_univ_iff_forall.mpr fun x ↦ by
+          simpa [Subsingleton.elim x 0] using h0
+        simp [hs]
+      · have hs : s = ∅ := Set.eq_empty_iff_forall_notMem.mpr fun x hx ↦
+          h0 (by simpa [Subsingleton.elim x 0] using hx)
+        simp [hs]
+    subst hμν
+    have hz : zolotarevDist p μ μ = 0 := by
+      rw [zolotarevDist_def, zolotarevEDist_def, sub_self, zolotarevESeminorm_def]
+      simp [signedIntegral_zero_measure]
+    rw [hz]
+    have h1 : 0 ≤ (48 * truncConst * ((0 : ℕ) : ℝ)) ^ p := by
+      have := truncConst_pos; positivity
+    have h2 : 0 ≤ b ^ ((p : ℝ) * (1 - zolotarevBeta 0 p q)) := Real.rpow_nonneg hb _
+    have h3 : 0 ≤ (maxSlicedZolotarevDist p μ μ) ^ (zolotarevBeta 0 p q) :=
+      Real.rpow_nonneg (maxSlicedZolotarevDist_nonneg p μ μ) _
+    positivity
   have hp_pos : (0 : ℝ) < (p : ℝ) := Nat.cast_pos.mpr (by omega)
   have hq1 : 1 < q := lt_of_le_of_lt (by exact_mod_cast hp) hq
   rcases eq_or_lt_of_le hb with rfl | hb_pos
@@ -962,11 +983,11 @@ theorem theorem_1_2_zolotarev_cramer_wold :
             maxSlicedZolotarevDist p μ ν ^ zolotarevBeta d p q := by rw [hbp]
 
 /-- **Corollary 1.3** (`Cramer-Wold.for.Zolotarev.distance.4.tex:246-252`):
-for probability measures `μ, ν` supported on the closed unit Euclidean ball `B_1 ⊆ ℝ^d` with
-equal mixed moments up to order `p - 1`,
+for all `d : ℕ`, `p ≥ 1`, and probability measures `μ, ν` supported on the closed unit Euclidean
+ball `B_1 ⊆ ℝ^d` with equal mixed moments up to order `p - 1`,
 `ζ_p(μ, ν) ≤ (c d)^p (sup_{|θ| = 1} ζ_p(μ_θ, ν_θ))^{2 / (2 + d / p)}`. -/
 theorem corollary_1_3_zolotarev_unit_ball :
-    ∃ c : ℝ, 0 < c ∧ ∀ {d p : ℕ}, 1 ≤ d → 1 ≤ p →
+    ∃ c : ℝ, 0 < c ∧ ∀ {d p : ℕ}, 1 ≤ p →
       ∀ {μ ν : Measure (EuclideanSpace ℝ (Fin d))},
         [IsProbabilityMeasure μ] → [IsProbabilityMeasure ν] →
         μ (Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) 1)ᶜ = 0 →
@@ -976,7 +997,7 @@ theorem corollary_1_3_zolotarev_unit_ball :
           (c * (d : ℝ)) ^ p *
             (maxSlicedZolotarevDist p μ ν) ^ ((2 : ℝ) / (2 + (d : ℝ) / (p : ℝ))) := by
   obtain ⟨c, hc, hthm⟩ := theorem_1_2_zolotarev_cramer_wold
-  refine ⟨c, hc, fun {d p} hd hp {μ ν} _ _ hμ_supp hν_supp heq ↦ ?_⟩
+  refine ⟨c, hc, fun {d p} hp {μ ν} _ _ hμ_supp hν_supp heq ↦ ?_⟩
   have hp_pos : (0 : ℝ) < (p : ℝ) := Nat.cast_pos.mpr (by omega)
   have hmb : ∀ (ρ : Measure (EuclideanSpace ℝ (Fin d))) [IsProbabilityMeasure ρ],
       ρ (Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) 1)ᶜ = 0 →
@@ -1005,7 +1026,7 @@ theorem corollary_1_3_zolotarev_unit_ball :
   have hbound_all : ∀ q : ℝ, (p : ℝ) < q →
       zolotarevDist p μ ν ≤ (c * (d : ℝ)) ^ p * M ^ (zolotarevBeta d p q) := fun q hq ↦ by
     simpa [Real.one_rpow, M] using
-      hthm hd hp hq zero_le_one (hmb μ hμ_supp hq) (hmb ν hν_supp hq) heq
+      hthm hp hq zero_le_one (hmb μ hμ_supp hq) (hmb ν hν_supp hq) heq
   rcases eq_or_lt_of_le (maxSlicedZolotarevDist_nonneg p μ ν) with hM0 | hM_pos
   · change 0 = M at hM0
     have h1 := hbound_all ((p : ℝ) + 1) (by linarith)

@@ -21,6 +21,7 @@ import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.Set
+import PaperLib.Analysis.OperatorIdeal.NuclearTraceClass
 
 /-!
 # Preliminaries on Causal Fermion Systems
@@ -29,7 +30,8 @@ Formalization of Section 2 ("Preliminaries: Causal Fermion Systems",
 `main.tex:254-451`) of Fischer and Paganini (arXiv:2504.19272v1):
 
 * **Operator set $\mathcal{F}_n$, regular points $\mathcal{F}_n^{\mathrm{reg}}$, and CFS tuple**:
-  `cfsOperatorSet`, `cfsRegularSet`, and `CausalFermionSystem` (`def:cfs`, `main.tex:265-271`).
+  `cfsOperatorSet`, `isClosed_cfsOperatorSet`, `cfsRegularSet`, and `CausalFermionSystem`
+  (`def:cfs`, `main.tex:265-271`).
 * **Local correlation pushforward and spacetime $M = \mathrm{supp}\,\rho$**:
   `localCorrelationPushforward`, `CausalFermionSystem.spacetime`, `spinSpace`, `spinProjection`,
   `physicalWaveFunction`, and `spinInnerProduct` (`main.tex:288-358`).
@@ -43,7 +45,8 @@ Formalization of Section 2 ("Preliminaries: Causal Fermion Systems",
 
 ## Main declarations
 
-* `Papers.arxiv_2504_19272.cfsOperatorSet`, `Papers.arxiv_2504_19272.cfsRegularSet`
+* `Papers.arxiv_2504_19272.cfsOperatorSet`, `Papers.arxiv_2504_19272.isClosed_cfsOperatorSet`,
+  `Papers.arxiv_2504_19272.cfsRegularSet`
 * `Papers.arxiv_2504_19272.CausalFermionSystem`,
   `Papers.arxiv_2504_19272.CausalFermionSystem.spacetime`
 * `Papers.arxiv_2504_19272.localCorrelationPushforward`
@@ -58,11 +61,12 @@ Formalization of Section 2 ("Preliminaries: Causal Fermion Systems",
 
 ## Source correspondence
 
-* `main.tex`, Section 2 (`\label{sec:preliminaries}`, L254-451).
+* `main.tex`, Section 2 (`L254-451`).
 
 ## Formalization Notes
 
-None in Section 2.
+* Boundedness constraint (`main.tex:414` vs. `eq:el-equation-l` at `main.tex:423`): formalized as
+  the double extended-real integral over `x` and `y` (`SatisfiesBoundednessConstraint`).
 -/
 
 public section
@@ -70,7 +74,7 @@ public section
 noncomputable section
 
 open Complex MeasureTheory Set
-open scoped InnerProductSpace Polynomial Topology
+open scoped InnerProductSpace Polynomial Topology ENNReal
 
 namespace Papers.arxiv_2504_19272
 
@@ -90,7 +94,7 @@ theorem cfsOperatorSet_def (n : ℕ) :
       x.posEigenvalueCount ≤ n ∧ x.negEigenvalueCount ≤ n} := by
   rw [cfsOperatorSet]
 
-@[simp, grind =]
+@[grind =]
 theorem mem_cfsOperatorSet_iff (n : ℕ) (x : H →L[ℂ] H) :
     x ∈ cfsOperatorSet H n ↔ IsSelfAdjoint x ∧ x.toLinearMap.HasFiniteRange ∧
       x.posEigenvalueCount ≤ n ∧ x.negEigenvalueCount ≤ n :=
@@ -107,7 +111,7 @@ theorem cfsRegularSet_def (n : ℕ) :
       x.posEigenvalueCount = n ∧ x.negEigenvalueCount = n} := by
   rw [cfsRegularSet]
 
-@[simp, grind =]
+@[grind =]
 theorem mem_cfsRegularSet_iff (n : ℕ) (x : H →L[ℂ] H) :
     x ∈ cfsRegularSet H n ↔ IsSelfAdjoint x ∧ x.toLinearMap.HasFiniteRange ∧
       x.posEigenvalueCount = n ∧ x.negEigenvalueCount = n :=
@@ -172,6 +176,206 @@ theorem secondCountableTopology_cfsOperatorSet [TopologicalSpace.SeparableSpace 
   ContinuousLinearMap.secondCountableTopology_of_subset_hasFiniteRange fun _ hx ↦ hx.2.1
 
 end OperatorSet
+
+/-- In any complex Hilbert space `H` (finite- or infinite-dimensional), `cfsOperatorSet H n` is
+closed in operator norm (and hence Borel measurable). -/
+theorem isClosed_cfsOperatorSet (H : Type*) [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] [CompleteSpace H] (n : ℕ) :
+    IsClosed (cfsOperatorSet H n) := by
+  rw [← isOpen_compl_iff, isOpen_iff_mem_nhds]
+  intro x₀ hx₀
+  rw [Set.mem_compl_iff, mem_cfsOperatorSet_iff] at hx₀
+  by_cases hsa : IsSelfAdjoint x₀
+  · by_cases hfr : x₀.toLinearMap.HasFiniteRange
+    · have hnot : ¬ (x₀.posEigenvalueCount ≤ n ∧ x₀.negEigenvalueCount ≤ n) :=
+        fun h ↦ hx₀ ⟨hsa, hfr, h.1, h.2⟩
+      have hpert (T : H →L[ℂ] H) (_hT : IsSelfAdjoint T) (V : Submodule ℂ H)
+          [FiniteDimensional ℂ V] (hVpos : ∀ v ∈ V, v ≠ 0 → 0 < (⟪v, T v⟫_ℂ).re)
+          (hdim : n < Module.finrank ℂ V) :
+          ∃ r > 0, ∀ x ∈ Metric.ball T r, x ∈ (cfsOperatorSet H n)ᶜ := by
+        have hne : (Metric.sphere (0 : V) 1).Nonempty := by
+          have hpos_dim : 0 < Module.finrank ℂ V := lt_of_le_of_lt (Nat.zero_le n) hdim
+          have hne_bot : V ≠ ⊥ := fun hbot ↦ by rw [hbot, finrank_bot] at hpos_dim; omega
+          obtain ⟨v, hv_mem, hv_ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne_bot
+          exact ⟨‖(⟨v, hv_mem⟩ : V)‖⁻¹ • ⟨v, hv_mem⟩, by simp [norm_smul, hv_ne]⟩
+        let f : V → ℝ := fun v ↦ (⟪(v : H), T (v : H)⟫_ℂ).re
+        have hfcont : Continuous f := Complex.continuous_re.comp <|
+          continuous_inner.comp
+            (continuous_subtype_val.prodMk (T.continuous.comp continuous_subtype_val))
+        obtain ⟨v₀, hv₀_mem, hv₀_min⟩ :=
+          (isCompact_sphere (0 : V) 1).exists_isMinOn hne hfcont.continuousOn
+        have hv₀_ne : (v₀ : H) ≠ 0 := fun h0 ↦ by
+          have hv₀1 : ‖v₀‖ = 1 := mem_sphere_zero_iff_norm.mp hv₀_mem
+          have hv0 : v₀ = 0 := Subtype.ext h0
+          simp [hv0] at hv₀1
+        refine ⟨f v₀, hVpos (v₀ : H) v₀.2 hv₀_ne, fun x hx hmem ↦ ?_⟩
+        rw [mem_cfsOperatorSet_iff] at hmem
+        have hxV : ∀ v ∈ V, v ≠ 0 → 0 < (⟪v, x v⟫_ℂ).re := by
+          intro v hv hv0
+          let w : V := ‖v‖⁻¹ • ⟨v, hv⟩
+          have hw_mem : w ∈ Metric.sphere (0 : V) 1 := by
+            simp [w, norm_smul, inv_mul_cancel₀ (norm_ne_zero_iff.mpr hv0)]
+          have hw_norm : ‖(w : H)‖ = 1 := by simpa using mem_sphere_zero_iff_norm.mp hw_mem
+          have hw_min : (⟪(v₀ : H), T (v₀ : H)⟫_ℂ).re ≤ (⟪(w : H), T (w : H)⟫_ℂ).re :=
+            hv₀_min hw_mem
+          have hre_diff : (⟪(w : H), T (w : H)⟫_ℂ).re - (⟪(w : H), x (w : H)⟫_ℂ).re < f v₀ := by
+            rw [← Complex.sub_re, ← inner_sub_right, ← sub_apply]
+            refine lt_of_le_of_lt (Complex.re_le_norm _) ?_
+            calc ‖⟪(w : H), (T - x) (w : H)⟫_ℂ‖
+                ≤ ‖(w : H)‖ * ‖(T - x) (w : H)‖ := norm_inner_le_norm _ _
+              _ ≤ ‖(w : H)‖ * (‖T - x‖ * ‖(w : H)‖) :=
+                  mul_le_mul_of_nonneg_left ((T - x).le_opNorm _) (norm_nonneg _)
+              _ = ‖T - x‖ := by rw [hw_norm]; ring
+              _ < f v₀ := by simpa [dist_eq_norm, norm_sub_rev] using Metric.mem_ball.mp hx
+          have hwx : 0 < (⟪(w : H), x (w : H)⟫_ℂ).re := by dsimp only [f] at hre_diff; linarith
+          have hscale : (⟪v, x v⟫_ℂ).re = ‖v‖ ^ 2 * (⟪(w : H), x (w : H)⟫_ℂ).re := by
+            have hv_eq : v = (‖v‖ : ℂ) • (w : H) := by
+              rw [Complex.coe_smul]; simp [w, smul_smul, mul_inv_cancel₀ (norm_ne_zero_iff.mpr hv0)]
+            conv_lhs => rw [hv_eq]
+            rw [map_smul, inner_smul_left, inner_smul_right, Complex.conj_ofReal, ← mul_assoc,
+              ← sq, ← Complex.ofReal_pow, Complex.re_ofReal_mul]
+          exact hscale ▸ mul_pos (sq_pos_of_pos (norm_pos_iff.mpr hv0)) hwx
+        have hle_cnt := ContinuousLinearMap.finrank_le_posEigenvalueCount_of_re_inner_pos
+          hmem.1 hmem.2.1 hxV
+        exact absurd (hle_cnt.trans hmem.2.2.1) (not_le_of_gt hdim)
+      rcases not_and_or.mp hnot with hpos_gt | hneg_gt
+      · obtain ⟨V, hVfd, hVdim, hVpos⟩ :=
+          ContinuousLinearMap.exists_subspace_finrank_eq_posEigenvalueCount hsa hfr
+        have _ := hVfd
+        obtain ⟨r, hr, hball⟩ := hpert x₀ hsa V hVpos (hVdim ▸ lt_of_not_ge hpos_gt)
+        exact Filter.mem_of_superset (Metric.ball_mem_nhds x₀ hr) hball
+      · obtain ⟨V, hVfd, hVdim, hVneg⟩ :=
+          ContinuousLinearMap.exists_subspace_finrank_eq_negEigenvalueCount hsa hfr
+        have _ := hVfd
+        obtain ⟨r, hr, hball⟩ := hpert (-x₀) hsa.neg V
+          (fun v hv hv0 ↦ by simpa using hVneg v hv hv0) (hVdim ▸ lt_of_not_ge hneg_gt)
+        refine Filter.mem_of_superset (Metric.ball_mem_nhds x₀ hr) fun x hx hmem ↦ ?_
+        rw [mem_cfsOperatorSet_iff] at hmem
+        exact hball (-x) (by simpa [Metric.mem_ball, dist_neg_neg] using hx) <|
+          (mem_cfsOperatorSet_iff H n (-x)).mpr
+            ⟨hmem.1.neg, hmem.2.1.neg, by simpa using hmem.2.2.2, by simpa using hmem.2.2.1⟩
+    · have hinf : ¬ FiniteDimensional ℂ (LinearMap.range x₀.toLinearMap) := fun hfd ↦
+        hfr (LinearMap.hasFiniteRange_iff_range.mpr
+          ((Submodule.fg_iff_finiteDimensional _).mpr hfd))
+      have hex_indep : ∀ k : ℕ, ∃ v : Fin k → H, LinearIndependent ℂ (fun i ↦ x₀ (v i)) := by
+        intro k
+        induction k with
+        | zero => exact ⟨Fin.elim0, linearIndependent_empty_type⟩
+        | succ k ih =>
+          obtain ⟨v, hv⟩ := ih
+          let S : Submodule ℂ H := Submodule.span ℂ (Set.range fun i ↦ x₀ (v i))
+          have hS_fd : FiniteDimensional ℂ S :=
+            FiniteDimensional.span_of_finite ℂ (Set.finite_range _)
+          have hnot_le : ¬ LinearMap.range x₀.toLinearMap ≤ S := fun hle ↦
+            hinf (Submodule.finiteDimensional_of_le hle)
+          obtain ⟨y, hy_range, hy_nmem⟩ := IsConcreteLE.not_le_iff_exists.mp hnot_le
+          obtain ⟨w, rfl⟩ := hy_range
+          refine ⟨Fin.snoc v w, ?_⟩
+          rw [Fintype.linearIndependent_iff]
+          intro c hc
+          rw [Fin.sum_univ_castSucc] at hc
+          simp only [Fin.snoc_castSucc, Fin.snoc_last] at hc
+          have hlast : c (Fin.last k) = 0 := by
+            by_contra hc_last
+            have h3 := congrArg (fun z : H ↦ (c (Fin.last k))⁻¹ • z)
+              (eq_neg_of_add_eq_zero_right hc)
+            have hx₀w : x₀ w = (c (Fin.last k))⁻¹ • -∑ i : Fin k, c i.castSucc • x₀ (v i) := by
+              simpa [smul_smul, inv_mul_cancel₀ hc_last] using h3
+            have hmem : x₀ w ∈ S := by
+              rw [hx₀w]
+              exact S.smul_mem _ (S.neg_mem (S.sum_mem fun i _ ↦
+                S.smul_mem _ (Submodule.subset_span ⟨i, rfl⟩)))
+            exact hy_nmem hmem
+          have hsum0 : ∑ i : Fin k, c i.castSucc • x₀ (v i) = 0 := by
+            simpa [hlast] using hc
+          have hzero := (Fintype.linearIndependent_iff.mp hv) (fun i ↦ c i.castSucc) hsum0
+          exact Fin.lastCases hlast (fun j ↦ hzero j)
+      obtain ⟨v, hv⟩ := hex_indep (2 * n + 1)
+      let g : EuclideanSpace ℂ (Fin (2 * n + 1)) → ℝ := fun c ↦ ‖∑ i, c i • x₀ (v i)‖
+      have hg_cont : Continuous g := by
+        dsimp only [g]
+        fun_prop
+      have hne_sph : (Metric.sphere (0 : EuclideanSpace ℂ (Fin (2 * n + 1))) 1).Nonempty := by
+        let b0 : EuclideanSpace ℂ (Fin (2 * n + 1)) :=
+          EuclideanSpace.basisFun (Fin (2 * n + 1)) ℂ 0
+        exact ⟨b0, by simp [b0]⟩
+      obtain ⟨c₀, hc₀_mem, hc₀_min⟩ :=
+        (isCompact_sphere (0 : EuclideanSpace ℂ (Fin (2 * n + 1))) 1).exists_isMinOn
+          hne_sph hg_cont.continuousOn
+      have hc₀_ne : c₀ ≠ 0 := fun h0 ↦ by
+        have := mem_sphere_zero_iff_norm.mp hc₀_mem
+        simp [h0] at this
+      have hδ_pos : 0 < g c₀ := by
+        refine norm_pos_iff.mpr fun hsum0 ↦ hc₀_ne ?_
+        have h0 := (Fintype.linearIndependent_iff.mp hv) c₀.ofLp hsum0
+        ext i; exact h0 i
+      let M : ℝ := ∑ i : Fin (2 * n + 1), ‖v i‖ + 1
+      have hM_pos : 0 < M := by positivity
+      refine Filter.mem_of_superset
+        (Metric.ball_mem_nhds x₀ (div_pos hδ_pos hM_pos)) fun x hx hmem ↦ ?_
+      have hdim_le := finrank_range_le_two_mul_of_mem_cfsOperatorSet hmem
+      let _ := finiteDimensional_range_of_mem_cfsOperatorSet hmem
+      have hnot_indep : ¬ LinearIndependent ℂ (fun i : Fin (2 * n + 1) ↦
+          (⟨x (v i), LinearMap.mem_range_self x.toLinearMap (v i)⟩ :
+            LinearMap.range x.toLinearMap)) := by
+        intro hli
+        have hle := hli.fintype_card_le_finrank
+        simp only [Fintype.card_fin] at hle
+        omega
+      have hnot_indep' : ¬ LinearIndependent ℂ (fun i : Fin (2 * n + 1) ↦ x (v i)) := by
+        intro hli
+        apply hnot_indep
+        rw [Fintype.linearIndependent_iff] at hli ⊢
+        intro c hc i
+        exact hli c (by simpa [Submodule.coe_sum] using congrArg Subtype.val hc) i
+      rw [Fintype.linearIndependent_iff] at hnot_indep'
+      push Not at hnot_indep'
+      obtain ⟨c_raw, hsum_raw, i₀, hi₀⟩ := hnot_indep'
+      let c_lp : EuclideanSpace ℂ (Fin (2 * n + 1)) := WithLp.toLp 2 c_raw
+      have hc_lp_ne : c_lp ≠ 0 := fun h0 ↦ hi₀ (congrArg (fun z : EuclideanSpace ℂ _ ↦ z i₀) h0)
+      let c : EuclideanSpace ℂ (Fin (2 * n + 1)) := (‖c_lp‖)⁻¹ • c_lp
+      have hc_mem : c ∈ Metric.sphere (0 : EuclideanSpace ℂ (Fin (2 * n + 1))) 1 := by
+        simp [c, norm_smul, inv_mul_cancel₀ (norm_ne_zero_iff.mpr hc_lp_ne)]
+      have hsum_c : ∑ i : Fin (2 * n + 1), c i • x (v i) = 0 := by
+        have hsm : ∑ i, c i • x (v i) =
+            ((‖c_lp‖⁻¹ : ℝ) : ℂ) • ∑ i, c_raw i • x (v i) := by
+          simp [c, c_lp, smul_smul, Finset.smul_sum]
+        rw [hsm, hsum_raw, smul_zero]
+      have hdist : ‖x - x₀‖ < g c₀ / M := by
+        simpa [Metric.mem_ball, dist_eq_norm] using hx
+      have hge : g c₀ ≤ g c := hc₀_min hc_mem
+      have hle_diff : g c < g c₀ := by
+        have heq : ∑ i, c i • x₀ (v i) = ∑ i, c i • (x₀ - x) (v i) := by
+          rw [show (∑ i, c i • (x₀ - x) (v i)) =
+              (∑ i, c i • x₀ (v i)) - ∑ i, c i • x (v i) by
+            simp [sub_apply, smul_sub, Finset.sum_sub_distrib]]
+          rw [hsum_c, sub_zero]
+        have hc_norm_le : ∀ i, ‖c i‖ ≤ 1 := fun i ↦ by
+          have h1 : ‖c‖ = 1 := mem_sphere_zero_iff_norm.mp hc_mem
+          calc ‖c i‖ ≤ ‖c‖ := PiLp.norm_apply_le c i
+            _ = 1 := h1
+        calc g c = ‖∑ i, c i • (x₀ - x) (v i)‖ := by dsimp [g]; rw [heq]
+          _ ≤ ∑ i, ‖c i • (x₀ - x) (v i)‖ := norm_sum_le _ _
+          _ = ∑ i, ‖c i‖ * ‖(x₀ - x) (v i)‖ := by simp_rw [norm_smul]
+          _ ≤ ∑ i, 1 * (‖x₀ - x‖ * ‖v i‖) := by
+              refine Finset.sum_le_sum fun i _ ↦ ?_
+              exact mul_le_mul (hc_norm_le i) ((x₀ - x).le_opNorm (v i)) (norm_nonneg _)
+                zero_le_one
+          _ = ‖x₀ - x‖ * ∑ i, ‖v i‖ := by simp [← Finset.mul_sum]
+          _ ≤ ‖x - x₀‖ * (M - 1) := by
+              rw [norm_sub_rev]; dsimp [M]; linarith
+          _ < (g c₀ / M) * M := by
+              have hlt1 : M - 1 < M := by linarith
+              have hle1 : ‖x - x₀‖ * (M - 1) ≤ ‖x - x₀‖ * M :=
+                mul_le_mul_of_nonneg_left hlt1.le (norm_nonneg _)
+              exact hle1.trans_lt (mul_lt_mul_of_pos_right hdist hM_pos)
+          _ = g c₀ := div_mul_cancel₀ _ hM_pos.ne'
+      linarith
+  · have hclosed_sa : IsClosed {T : H →L[ℂ] H | IsSelfAdjoint T} := by
+      simp_rw [ContinuousLinearMap.isSelfAdjoint_iff']
+      exact isClosed_eq ContinuousLinearMap.adjoint.continuous continuous_id
+    exact Filter.mem_of_superset (hclosed_sa.isOpen_compl.mem_nhds hsa)
+      fun T hT hmem ↦ hT (mem_cfsOperatorSet_iff H n T |>.mp hmem).1
 
 section CFSDefinition
 
@@ -246,13 +450,13 @@ def CausalFermionSystem.spacetime [CompleteSpace H] [TopologicalSpace.SeparableS
   cfs.measure.support
 
 theorem CausalFermionSystem.spacetime_def [CompleteSpace H] [TopologicalSpace.SeparableSpace H]
-    {n : ℕ} (cfs : CausalFermionSystem H n) : cfs.spacetime = cfs.measure.support := by
-  rw [CausalFermionSystem.spacetime]
+    {n : ℕ} (cfs : CausalFermionSystem H n) : cfs.spacetime = cfs.measure.support :=
+  show cfs.spacetime = cfs.measure.support from by rw [CausalFermionSystem.spacetime]
 
 /-- CFS spacetime $M = \mathrm{supp}\,\rho$ is closed in operator norm. -/
 theorem CausalFermionSystem.isClosed_spacetime [CompleteSpace H] [TopologicalSpace.SeparableSpace H]
     {n : ℕ} (cfs : CausalFermionSystem H n) : IsClosed cfs.spacetime := by
-  rw [CausalFermionSystem.spacetime_def]
+  rw [CausalFermionSystem.spacetime_def cfs]
   exact Measure.isClosed_support
 
 /-- Universal measure of the complement of spacetime $M = \mathrm{supp}\,\rho$ vanishes.
@@ -559,8 +763,8 @@ def causalAction [CompleteSpace H] [TopologicalSpace.SeparableSpace H] {n : ℕ}
 
 theorem causalAction_def [CompleteSpace H] [TopologicalSpace.SeparableSpace H] {n : ℕ}
     (cfs : CausalFermionSystem H n) :
-    causalAction cfs = ∫ x, (∫ y, causalLagrangian n x y ∂cfs.measure) ∂cfs.measure := by
-  rw [causalAction]
+    causalAction cfs = ∫ x, (∫ y, causalLagrangian n x y ∂cfs.measure) ∂cfs.measure :=
+  show causalAction cfs = _ from by rw [causalAction]
 
 /-- The **volume constraint** $\rho(\mathcal{F}_n) = 1$ (`main.tex:412`). -/
 def SatisfiesVolumeConstraint [CompleteSpace H] [TopologicalSpace.SeparableSpace H] {n : ℕ}
@@ -578,11 +782,24 @@ def SatisfiesTraceConstraint [CompleteSpace H] [TopologicalSpace.SeparableSpace 
 def BoundednessIntegrand (n : ℕ) (x y : H →L[ℂ] H) : ℝ :=
   ((eigenvalueMultiset n x y).map norm).sum ^ 2
 
-/-- The **boundedness constraint** $\int (\sum |\lambda^{xy}_j|)^2\, d\rho(x) \le C$
-(`main.tex:414`). -/
+/-- The **boundedness constraint**
+$\iint_{\mathcal{F}_n \times \mathcal{F}_n} (\sum |\lambda^{xy}_j|)^2\, d\rho(x)\, d\rho(y) \le C$
+(`main.tex:414`, carrying the outer $d\rho(y)$ integral matching the Euler–Lagrange variation
+`eq:el-equation-l` at `main.tex:423`, and formulated via extended-real `∫⁻` to avoid Bochner
+`integral_undef` collapse on divergent non-integrable measures). -/
 def SatisfiesBoundednessConstraint [CompleteSpace H] [TopologicalSpace.SeparableSpace H] {n : ℕ}
     (cfs : CausalFermionSystem H n) (C : ℝ) : Prop :=
-  ∀ y ∈ cfsOperatorSet H n, (∫ x, BoundednessIntegrand n x y ∂cfs.measure) ≤ C
+  0 ≤ C ∧
+    (∫⁻ x, (∫⁻ y, ENNReal.ofReal (BoundednessIntegrand n x y) ∂cfs.measure) ∂cfs.measure) ≤
+      ENNReal.ofReal C
+
+theorem satisfiesBoundednessConstraint_def [CompleteSpace H] [TopologicalSpace.SeparableSpace H]
+    {n : ℕ} (cfs : CausalFermionSystem H n) (C : ℝ) :
+    SatisfiesBoundednessConstraint cfs C ↔
+      0 ≤ C ∧
+        (∫⁻ x, (∫⁻ y, ENNReal.ofReal (BoundednessIntegrand n x y) ∂cfs.measure) ∂cfs.measure) ≤
+          ENNReal.ofReal C :=
+  show SatisfiesBoundednessConstraint cfs C ↔ _ from by rw [SatisfiesBoundednessConstraint]
 
 /-- The **Euler–Lagrange function** $\ell : \mathcal{F}_n \to \mathbb{R}$ (`eq:el-equation-l`,
 `main.tex:420-424`). -/
@@ -597,8 +814,8 @@ theorem eulerLagrangeFn_def [CompleteSpace H] [TopologicalSpace.SeparableSpace H
     eulerLagrangeFn cfs κ r s x =
       (∫ y in cfs.spacetime, causalLagrangian n x y ∂cfs.measure) +
         κ * (∫ y in cfs.spacetime, BoundednessIntegrand n x y ∂cfs.measure) -
-        r * x.operatorTrace.re - s := by
-  rw [eulerLagrangeFn]
+        r * x.operatorTrace.re - s :=
+  show eulerLagrangeFn cfs κ r s x = _ from by rw [eulerLagrangeFn]
 
 /-- Spacelike-separated points vanish in the causal Lagrangian and therefore contribute zero to any
 region integral of `causalLagrangian` in the action and Euler–Lagrange equations
@@ -607,7 +824,7 @@ theorem setIntegral_causalLagrangian_eq_zero_of_isSpacelike [CompleteSpace H]
     [TopologicalSpace.SeparableSpace H] {n : ℕ} (hn : 0 < n) (cfs : CausalFermionSystem H n)
     (x : H →L[ℂ] H) {U : Set (H →L[ℂ] H)} (hU : ∀ y ∈ U, IsSpacelike n x y) :
     (∫ y in U, causalLagrangian n x y ∂cfs.measure) = 0 :=
-  MeasureTheory.setIntegral_eq_zero_of_forall_eq_zero fun y hy ↦
+  MeasureTheory.setIntegral_eq_zero_of_forall_eq_zero (μ := cfs.measure) fun y hy ↦
     (causalLagrangian_eq_zero_iff_isSpacelike hn x y).mpr (hU y hy)
 
 end CausalAction
@@ -764,5 +981,224 @@ theorem exists_cfs_not_transitive_timelike :
     isTimelike_one_of_paddedCharpoly (by norm_num) h23, h1z_sp⟩
 
 end NonTransitivityWitness
+
+section BoundednessConstraintWitnesses
+
+private lemma paddedCharpoly_rankOne_smul_e0 (c : ℂ) :
+    ((c • witnessE1).paddedCharpoly 2) = Polynomial.X * (Polynomial.X - Polynomial.C c) := by
+  let b := EuclideanSpace.basisFun (Fin 2) ℂ
+  have horth := orthonormal_iff_ite.mp b.orthonormal
+  have hb01_raw : ⟪EuclideanSpace.single (0 : Fin 2) (1 : ℂ),
+      EuclideanSpace.single (1 : Fin 2) (1 : ℂ)⟫_ℂ = 0 := by
+    have h := horth 0 1; simpa [b, EuclideanSpace.basisFun_apply] using h
+  have hcp_top : (c • witnessE1).paddedCharpoly 2 =
+      (LinearMap.toMatrix b.toBasis b.toBasis (c • witnessE1).toLinearMap).charpoly := by
+    have htop : Module.finrank ℂ (⊤ : Submodule ℂ (EuclideanSpace ℂ (Fin 2))) = 2 := by
+      rw [finrank_top, finrank_euclideanSpace_fin]
+    have hsub := ContinuousLinearMap.paddedCharpoly_eq_of_range_le (m := 2) (T := c • witnessE1)
+      (V := (⊤ : Submodule ℂ (EuclideanSpace ℂ (Fin 2)))) le_top (by rw [htop])
+    rw [htop, Nat.sub_self, pow_zero, one_mul] at hsub
+    rw [← hsub, LinearMap.charpoly_toMatrix (c • witnessE1).toLinearMap b.toBasis]
+    let fTop := (c • witnessE1).toLinearMap.restrict
+      fun x (_ : x ∈ (⊤ : Submodule ℂ (EuclideanSpace ℂ (Fin 2)))) ↦
+      (le_top : LinearMap.range (c • witnessE1).toLinearMap ≤ ⊤)
+        (LinearMap.mem_range_self (c • witnessE1).toLinearMap x)
+    have heq : (Submodule.topEquiv : (⊤ : Submodule ℂ (EuclideanSpace ℂ (Fin 2))) ≃ₗ[ℂ]
+        EuclideanSpace ℂ (Fin 2)).conj fTop = (c • witnessE1).toLinearMap := by
+      ext x; simp [fTop]
+    have hconj := (Submodule.topEquiv : (⊤ : Submodule ℂ (EuclideanSpace ℂ (Fin 2))) ≃ₗ[ℂ]
+      EuclideanSpace ℂ (Fin 2)).charpoly_conj fTop
+    rw [heq] at hconj
+    exact hconj.symm
+  rw [hcp_top]
+  have hmat : LinearMap.toMatrix b.toBasis b.toBasis (c • witnessE1).toLinearMap =
+      Matrix.of ![![c, 0], ![0, 0]] := by
+    ext i j
+    rw [LinearMap.toMatrix_apply]
+    change ((c • witnessE1) (b j)) i = _
+    fin_cases i <;> fin_cases j <;>
+      simp [witnessE1, InnerProductSpace.rankOne_apply, b, hb01_raw]
+  rw [hmat, Matrix.charpoly_fin_two]
+  simp [Matrix.trace, Matrix.det_fin_two]
+  ring
+
+private lemma witnessE1_comp_witnessE1 : witnessE1 ∘L witnessE1 = witnessE1 := by
+  let e0 := EuclideanSpace.basisFun (Fin 2) ℂ 0
+  have he0 : ⟪e0, e0⟫_ℂ = 1 := by
+    have horth := orthonormal_iff_ite.mp (EuclideanSpace.basisFun (Fin 2) ℂ).orthonormal
+    dsimp [e0]; rw [horth]; simp
+  ext w i
+  change (witnessE1 (witnessE1 w)) i = (witnessE1 w) i
+  simp only [witnessE1, InnerProductSpace.rankOne_apply, inner_smul_right]
+  change (⟪e0, w⟫_ℂ * ⟪e0, e0⟫_ℂ) • (e0 : EuclideanSpace ℂ (Fin 2)) i =
+    ⟪e0, w⟫_ℂ • (e0 : EuclideanSpace ℂ (Fin 2)) i
+  rw [he0, mul_one]
+
+private lemma boundednessIntegrand_smul_witnessE1 (c₁ c₂ : ℂ) :
+    BoundednessIntegrand 1 (c₁ • witnessE1) (c₂ • witnessE1) = ‖c₁ * c₂‖ ^ 2 := by
+  rw [BoundednessIntegrand, eigenvalueMultiset_def, show (2 : ℕ) * 1 = 2 from rfl]
+  have hcomp : (c₁ • witnessE1) ∘L (c₂ • witnessE1) = (c₁ * c₂) • witnessE1 := by
+    rw [ContinuousLinearMap.smul_comp, ContinuousLinearMap.comp_smul, witnessE1_comp_witnessE1,
+      smul_smul]
+  rw [hcomp, paddedCharpoly_rankOne_smul_e0 (c₁ * c₂),
+    Polynomial.roots_mul (mul_ne_zero Polynomial.X_ne_zero (Polynomial.X_sub_C_ne_zero _)),
+    Polynomial.roots_X, Polynomial.roots_X_sub_C]
+  simp
+
+private lemma nonneg_real_smul_witnessE1_mem_cfs {r : ℝ} (hr : 0 ≤ r) :
+    ((r : ℂ) • witnessE1) ∈ cfsOperatorSet (EuclideanSpace ℂ (Fin 2)) 1 := by
+  let v : EuclideanSpace ℂ (Fin 2) := (Real.sqrt r : ℂ) • EuclideanSpace.basisFun (Fin 2) ℂ 0
+  have heq : (r : ℂ) • witnessE1 = InnerProductSpace.rankOne ℂ v v := by
+    ext w i
+    simp only [witnessE1, v, FunLike.coe_smul, Pi.smul_apply,
+      InnerProductSpace.rankOne_apply, inner_smul_left, Complex.conj_ofReal]
+    change (r : ℂ) * (⟪EuclideanSpace.basisFun (Fin 2) ℂ 0, w⟫_ℂ *
+      (EuclideanSpace.basisFun (Fin 2) ℂ 0) i) =
+      ((Real.sqrt r : ℂ) * ⟪EuclideanSpace.basisFun (Fin 2) ℂ 0, w⟫_ℂ) *
+        ((Real.sqrt r : ℂ) * (EuclideanSpace.basisFun (Fin 2) ℂ 0) i)
+    have hsq : (Real.sqrt r : ℂ) * (Real.sqrt r : ℂ) = (r : ℂ) := by
+      exact_mod_cast Real.mul_self_sqrt hr
+    calc (r : ℂ) * (⟪EuclideanSpace.basisFun (Fin 2) ℂ 0, w⟫_ℂ *
+          (EuclideanSpace.basisFun (Fin 2) ℂ 0) i)
+        = ((Real.sqrt r : ℂ) * (Real.sqrt r : ℂ)) *
+            (⟪EuclideanSpace.basisFun (Fin 2) ℂ 0, w⟫_ℂ *
+              (EuclideanSpace.basisFun (Fin 2) ℂ 0) i) := by rw [hsq]
+      _ = ((Real.sqrt r : ℂ) * ⟪EuclideanSpace.basisFun (Fin 2) ℂ 0, w⟫_ℂ) *
+            ((Real.sqrt r : ℂ) * (EuclideanSpace.basisFun (Fin 2) ℂ 0) i) := by ring
+  rw [heq]
+  exact witness_rankOne_mem_cfs
+
+/-- Non-vacuity witness for the causal action constraints (`main.tex:412-414`): the Dirac measure
+`Measure.dirac witnessE1` on `EuclideanSpace ℂ (Fin 2)` (`n = 1`) satisfies the volume, trace, and
+boundedness constraints simultaneously (`C = 1`). -/
+theorem exists_satisfiesAllConstraints_witness :
+    ∃ cfs : CausalFermionSystem (EuclideanSpace ℂ (Fin 2)) 1,
+      SatisfiesVolumeConstraint cfs ∧
+      SatisfiesTraceConstraint cfs ∧
+      SatisfiesBoundednessConstraint cfs 1 := by
+  have hmem : witnessE1 ∈ cfsOperatorSet (EuclideanSpace ℂ (Fin 2)) 1 := witness_rankOne_mem_cfs
+  have hcompl : (Measure.dirac witnessE1)
+      (cfsOperatorSet (EuclideanSpace ℂ (Fin 2)) 1)ᶜ = 0 := by
+    rw [Measure.dirac_apply' _ (isClosed_cfsOperatorSet _ 1).measurableSet.compl]
+    simp [hmem]
+  let cfs : CausalFermionSystem (EuclideanSpace ℂ (Fin 2)) 1 :=
+    { measure := Measure.dirac witnessE1
+      measure_compl_cfsOperatorSet := hcompl }
+  refine ⟨cfs, ?_, ?_, ?_⟩
+  · rw [SatisfiesVolumeConstraint]
+    change Measure.dirac witnessE1 (cfsOperatorSet (EuclideanSpace ℂ (Fin 2)) 1) = 1
+    rw [Measure.dirac_apply' _ (isClosed_cfsOperatorSet _ 1).measurableSet]
+    simp [hmem]
+  · rw [SatisfiesTraceConstraint]
+    change (∫ x, x.operatorTrace ∂Measure.dirac witnessE1) = 1
+    rw [MeasureTheory.integral_dirac]
+    rw [witnessE1, ContinuousLinearMap.operatorTrace_rankOne]
+    have horth := orthonormal_iff_ite.mp (EuclideanSpace.basisFun (Fin 2) ℂ).orthonormal
+    rw [horth]; simp
+  · refine ⟨zero_le_one, ?_⟩
+    change (∫⁻ x, (∫⁻ y, ENNReal.ofReal (BoundednessIntegrand 1 x y)
+      ∂Measure.dirac witnessE1) ∂Measure.dirac witnessE1) ≤ ENNReal.ofReal 1
+    rw [MeasureTheory.lintegral_dirac, MeasureTheory.lintegral_dirac]
+    have hbd : BoundednessIntegrand 1 witnessE1 witnessE1 = 1 := by
+      have h := boundednessIntegrand_smul_witnessE1 1 1
+      simpa using h
+    rw [hbd, ENNReal.ofReal_one]
+
+/-- Divergence witness for `SatisfiesBoundednessConstraint`: there exists a probability
+`CausalFermionSystem` on `EuclideanSpace ℂ (Fin 2)` (`n = 1`) satisfying `SatisfiesVolumeConstraint`
+whose double boundedness integral diverges to `⊤`, so `SatisfiesBoundednessConstraint cfs C` fails
+for every `C : ℝ` (preventing Bochner `integral_undef` collapse). -/
+theorem exists_volumeConstraint_not_boundednessConstraint :
+    ∃ cfs : CausalFermionSystem (EuclideanSpace ℂ (Fin 2)) 1,
+      SatisfiesVolumeConstraint cfs ∧
+      ∀ C : ℝ, ¬ SatisfiesBoundednessConstraint cfs C := by
+  let x : ℕ → EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2) :=
+    fun k ↦ (((2 : ℝ) ^ k : ℝ) : ℂ) • witnessE1
+  let w : ℕ → ℝ≥0∞ := fun k ↦ (2 : ℝ≥0∞)⁻¹ ^ (k + 1)
+  let ρ : Measure (EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2)) :=
+    Measure.sum fun k : ℕ ↦ w k • Measure.dirac (x k)
+  have hx_mem : ∀ k : ℕ, x k ∈ cfsOperatorSet (EuclideanSpace ℂ (Fin 2)) 1 := fun k ↦
+    nonneg_real_smul_witnessE1_mem_cfs (pow_nonneg (by norm_num) k)
+  have hsum_w : (∑' k : ℕ, w k) = 1 := by
+    have hgeom := ENNReal.tsum_geometric (2 : ℝ≥0∞)⁻¹
+    have hinv_ne : (1 - (2 : ℝ≥0∞)⁻¹) = (2 : ℝ≥0∞)⁻¹ :=
+      ENNReal.sub_eq_of_eq_add (by simp) ENNReal.inv_two_add_inv_two.symm
+    calc (∑' k : ℕ, w k)
+        = ∑' k : ℕ, ((2 : ℝ≥0∞)⁻¹ * (2 : ℝ≥0∞)⁻¹ ^ k) := by
+            refine tsum_congr fun k ↦ ?_; dsimp [w]; rw [pow_succ']
+      _ = (2 : ℝ≥0∞)⁻¹ * ∑' k : ℕ, (2 : ℝ≥0∞)⁻¹ ^ k := ENNReal.tsum_mul_left
+      _ = (2 : ℝ≥0∞)⁻¹ * (1 - (2 : ℝ≥0∞)⁻¹)⁻¹ := by rw [hgeom]
+      _ = (2 : ℝ≥0∞)⁻¹ * ((2 : ℝ≥0∞)⁻¹)⁻¹ := by rw [hinv_ne]
+      _ = 1 := ENNReal.mul_inv_cancel (by simp) (by simp)
+  have hcompl : ρ (cfsOperatorSet (EuclideanSpace ℂ (Fin 2)) 1)ᶜ = 0 := by
+    rw [Measure.sum_apply _ (isClosed_cfsOperatorSet _ 1).measurableSet.compl, tsum_eq_zero_iff]
+    intro k
+    rw [smul_apply, Measure.dirac_apply' _ (isClosed_cfsOperatorSet _ 1).measurableSet.compl]
+    simp [hx_mem k]
+  let cfs : CausalFermionSystem (EuclideanSpace ℂ (Fin 2)) 1 :=
+    { measure := ρ
+      measure_compl_cfsOperatorSet := hcompl }
+  refine ⟨cfs, ?_, fun C ⟨_, hle⟩ ↦ ?_⟩
+  · rw [SatisfiesVolumeConstraint]
+    change ρ (cfsOperatorSet (EuclideanSpace ℂ (Fin 2)) 1) = 1
+    rw [Measure.sum_apply _ (isClosed_cfsOperatorSet _ 1).measurableSet]
+    simp [Measure.dirac_apply' _ (isClosed_cfsOperatorSet _ 1).measurableSet, hx_mem, hsum_w]
+  · have hinner0 : (∫⁻ y, ENNReal.ofReal (BoundednessIntegrand 1 (x 0) y) ∂ρ) = ⊤ := by
+      change (∫⁻ y, ENNReal.ofReal (BoundednessIntegrand 1 (x 0) y)
+        ∂Measure.sum fun k : ℕ ↦ w k • Measure.dirac (x k)) = ⊤
+      rw [MeasureTheory.lintegral_sum_measure]
+      have hterm : ∀ k : ℕ,
+          (∫⁻ y, ENNReal.ofReal (BoundednessIntegrand 1 (x 0) y)
+            ∂(w k • Measure.dirac (x k))) = w k * ENNReal.ofReal ((4 : ℝ) ^ k) := fun k ↦ by
+        rw [MeasureTheory.lintegral_smul_measure, MeasureTheory.lintegral_dirac]
+        congr 1
+        have hbd := boundednessIntegrand_smul_witnessE1
+          (((2 : ℝ) ^ (0 : ℕ) : ℝ) : ℂ) (((2 : ℝ) ^ k : ℝ) : ℂ)
+        have hx0 : x 0 = (((2 : ℝ) ^ (0 : ℕ) : ℝ) : ℂ) • witnessE1 := rfl
+        have hxk : x k = (((2 : ℝ) ^ k : ℝ) : ℂ) • witnessE1 := rfl
+        rw [hx0, hxk, hbd]
+        have hnorm :
+            ‖(((2 : ℝ) ^ (0 : ℕ) : ℝ) : ℂ) * (((2 : ℝ) ^ k : ℝ) : ℂ)‖ ^ 2 = (4 : ℝ) ^ k := by
+          rw [pow_zero, Complex.ofReal_one, one_mul, Complex.norm_real, Real.norm_of_nonneg
+            (pow_nonneg (by norm_num) k), ← pow_mul, mul_comm k 2, pow_mul]
+          norm_num
+        rw [hnorm]
+      simp_rw [hterm]
+      have hge_half : ∀ k : ℕ, (2 : ℝ≥0∞)⁻¹ ≤ w k * ENNReal.ofReal ((4 : ℝ) ^ k) := fun k ↦ by
+        have hpow_eq : ENNReal.ofReal ((4 : ℝ) ^ k) = (4 : ℝ≥0∞) ^ k := by
+          rw [ENNReal.ofReal_pow (by norm_num)]; norm_num
+        have h4 : (4 : ℝ≥0∞) ^ k = (2 : ℝ≥0∞) ^ k * (2 : ℝ≥0∞) ^ k := by
+          rw [← mul_pow]; norm_num
+        have h2inv : (2 : ℝ≥0∞)⁻¹ ^ k * (2 : ℝ≥0∞) ^ k = 1 := by
+          rw [← mul_pow, ENNReal.inv_mul_cancel (by simp) (by simp), one_pow]
+        calc (2 : ℝ≥0∞)⁻¹
+            ≤ (2 : ℝ≥0∞)⁻¹ * (2 : ℝ≥0∞) ^ k := by
+                exact le_mul_of_one_le_right' (one_le_pow₀ (by norm_num))
+          _ = ((2 : ℝ≥0∞)⁻¹ * (2 : ℝ≥0∞)⁻¹ ^ k) * ((2 : ℝ≥0∞) ^ k * (2 : ℝ≥0∞) ^ k) := by
+                rw [mul_assoc, ← mul_assoc ((2 : ℝ≥0∞)⁻¹ ^ k), h2inv, one_mul]
+          _ = w k * ENNReal.ofReal ((4 : ℝ) ^ k) := by
+                dsimp [w]; rw [pow_succ', hpow_eq, h4]
+      have htop : (∑' k : ℕ, (2 : ℝ≥0∞)⁻¹) = ⊤ :=
+        ENNReal.tsum_const_eq_top_of_ne_zero (by simp)
+      exact top_le_iff.mp (htop ▸ tsum_le_tsum hge_half)
+    have houter : (∫⁻ a, (∫⁻ y, ENNReal.ofReal (BoundednessIntegrand 1 a y) ∂ρ) ∂ρ) = ⊤ := by
+      have hge0 : w 0 * (∫⁻ y, ENNReal.ofReal (BoundednessIntegrand 1 (x 0) y) ∂ρ) ≤
+          ∫⁻ a, (∫⁻ y, ENNReal.ofReal (BoundednessIntegrand 1 a y) ∂ρ) ∂ρ := by
+        conv_rhs =>
+          rw [show ρ = Measure.sum fun k : ℕ ↦ w k • Measure.dirac (x k) from rfl,
+            MeasureTheory.lintegral_sum_measure]
+        have hle0 := le_tsum (fun k : ℕ ↦
+          ∫⁻ a, (∫⁻ y, ENNReal.ofReal (BoundednessIntegrand 1 a y) ∂ρ)
+            ∂(w k • Measure.dirac (x k))) 0
+        rw [MeasureTheory.lintegral_smul_measure, MeasureTheory.lintegral_dirac] at hle0
+        simpa only [smul_eq_mul] using hle0
+      rw [hinner0, ENNReal.mul_top (by dsimp [w]; simp)] at hge0
+      exact top_le_iff.mp hge0
+    change (∫⁻ a, (∫⁻ y, ENNReal.ofReal (BoundednessIntegrand 1 a y) ∂ρ) ∂ρ) ≤
+      ENNReal.ofReal C at hle
+    rw [houter, top_le_iff] at hle
+    exact ENNReal.ofReal_ne_top hle
+
+end BoundednessConstraintWitnesses
 
 end Papers.arxiv_2504_19272

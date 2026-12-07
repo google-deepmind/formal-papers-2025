@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luca Avena, Federico Capannoli, Diego
    Garlaschelli, Rajat Subhra Hazra, "Voter model on heterogeneous directed networks",
-   arXiv:2506.12169v1, https://arxiv.org/abs/2506.12169v1. Original paper copyright (c) 2025 the
+   arXiv:2506.12169v3, https://arxiv.org/abs/2506.12169v3. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import TauCeti.Probability.Distributions.Pareto.Basic
 This module formalizes the random-graph ensembles, stationary-distribution properties,
 permutation-coupled power-law bi-degree sampling, high-probability asymptotic predicates, and
 rescaled maximum-degree Fréchet asymptotics from Section II.B of Avena, Capannoli, Garlaschelli,
-and Hazra, *Voter model on heterogeneous directed networks* (`arXiv:2506.12169v1`), under standard
+and Hazra, *Voter model on heterogeneous directed networks* (`arXiv:2506.12169v3`), under standard
 Lean axioms:
 
 1. **Undirected Configuration Model multigraphs and deterministic reversible stationary laws**:

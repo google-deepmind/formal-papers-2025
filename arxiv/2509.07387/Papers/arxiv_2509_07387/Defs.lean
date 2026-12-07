@@ -33,7 +33,7 @@ Approach* (`arXiv:2509.07387`,
    matrices `DemandMatrix` / `IsNonnegDemand`, transfer schedules `TransferSchedule`, active
    windows `activeWindow` / `pastActiveWindow`, active outbound/inbound staffing flows `activeOut` /
    `activeIn`, planned feasibility `IsPlannedFeasible` (including equivalence with the past-window
-   bound `\label{orginal_model:eq2a}`), and deployment feasibility `IsDeployFeasible`.
+   bound Eq. (9)), and deployment feasibility `IsDeployFeasible`.
 3. **Imbalance, costs, and multi-stage policies**: demand-staffing imbalance
 `staffingImbalance`, planned/emergency/cancellation/shortage costs,
    non-anticipativity (`DemandPrefixEq`, `IsNonanticipative`, `IsPolicyFeasible`), stochastic
@@ -65,22 +65,22 @@ Approach* (`arXiv:2509.07387`,
   - Effective stay $\mu^{ij}(t) = \omega^{ij} \wedge (T - t + 1)$ (L655): `effectiveStay`.
   - Planned cost $c_t^p$, deployment cost $c_t^d$, imbalance $\delta_t^i$ (L663–718):
     `plannedCost`, `dailyDeployCost`, `deployCost`, `staffingImbalance`.
-  - Outer on-call capacity constraint `\label{orginal_model:eq2a}` (L763):
+  - Outer on-call capacity constraint Eq. (9) (L763):
     `isPlannedFeasible_iff_past_cap`.
-  - Multi-stage stochastic optimization `\label{eq:SO}` (L946–956): `IsNonanticipative`,
+  - Multi-stage stochastic optimization Eq. (16) (L946–956): `IsNonanticipative`,
     `IsPolicyFeasible`, `stochasticObj`.
 
 ## Formalization Notes
 
 - For `minStay i j = 0`, the active window `((t + 1) - 0 + 1)..(t + 1)` is empty (`t + 2 > t + 1`),
-  so day-`t` transfers are absent from `activeOut` whereas `\label{orginal_model:eq2a}` explicitly
+  so day-`t` transfers are absent from `activeOut` whereas Eq. (9) explicitly
   keeps `∑ j, a_t^{ij}` on the left-hand side; in the paper's intended regime `1 ≤ minStay i j`,
   both coincide identically (`isPlannedFeasible_iff_past_cap`).
 
 Zero `sorry`s, standard Lean axioms only.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_07387
 
@@ -111,7 +111,7 @@ variable {L T : ℕ}
 
 /-- Remaining-horizon truncated secondment duration `μ^{ij}(t) = ω^{ij} ∧ (T - t)` on 0-based
 day `t : Fin T` (corresponding to `ω^{ij} ∧ (T - (t + 1) + 1)` in 1-based indexing). -/
-def effectiveStay (spec : NetworkSpec L T) (i j : Fin L) (t : Fin T) : ℕ :=
+@[expose] def effectiveStay (spec : NetworkSpec L T) (i j : Fin L) (t : Fin T) : ℕ :=
   min (spec.minStay i j) (T - t.1)
 
 /-- Definitional unfolding lemma for `effectiveStay`. -/
@@ -121,21 +121,22 @@ lemma effectiveStay_def (spec : NetworkSpec L T) (i j : Fin L) (t : Fin T) :
 /-- On every day `t`, `effectiveStay spec i j t ≤ T - t.1`. -/
 lemma effectiveStay_le_rem (spec : NetworkSpec L T) (i j : Fin L) (t : Fin T) :
     effectiveStay spec i j t ≤ T - t.1 :=
-  min_le_right _ _
+  min_le_right (spec.minStay i j) (T - t.1)
 
 /-- On every day `t`, `effectiveStay spec i j t ≤ spec.minStay i j`. -/
 lemma effectiveStay_le_minStay (spec : NetworkSpec L T) (i j : Fin L) (t : Fin T) :
     effectiveStay spec i j t ≤ spec.minStay i j :=
-  min_le_left _ _
+  min_le_left (spec.minStay i j) (T - t.1)
 
 /-- Whenever `1 ≤ spec.minStay i j`, `effectiveStay` is at least `1`. -/
 lemma one_le_effectiveStay (spec : NetworkSpec L T) {i j : Fin L}
     (hω : 1 ≤ spec.minStay i j) (t : Fin T) :
-    1 ≤ effectiveStay spec i j t :=
-  le_min hω (Nat.sub_pos_of_lt t.isLt)
+    1 ≤ effectiveStay spec i j t := by
+  rw [effectiveStay_def spec]
+  exact le_min hω (Nat.sub_pos_of_lt t.isLt)
 
 /-- Maximum nominal secondment stay `ω = max_{i,j} ω^{ij}` (`0` if `L = 0`). -/
-def maxMinStay (spec : NetworkSpec L T) : ℕ :=
+@[expose] def maxMinStay (spec : NetworkSpec L T) : ℕ :=
   Finset.univ.sup fun p : Fin L × Fin L ↦ spec.minStay p.1 p.2
 
 /-- Definitional unfolding lemma for `maxMinStay`. -/
@@ -155,14 +156,14 @@ end EffectiveStay
 abbrev DemandMatrix (L T : ℕ) : Type := Fin T → Fin L → ℝ
 
 /-- Demand support set `Ξ = {ξ ∈ ℝ^{T × L} | ∀ t i, 0 ≤ ξ t i}`. -/
-def IsNonnegDemand {L T : ℕ} (ξ : DemandMatrix L T) : Prop :=
+@[expose] def IsNonnegDemand {L T : ℕ} (ξ : DemandMatrix L T) : Prop :=
   ∀ t i, 0 ≤ ξ t i
 
 /-- Definitional unfolding lemma for `IsNonnegDemand`. -/
 lemma isNonnegDemand_def {L T : ℕ} (ξ : DemandMatrix L T) :
     IsNonnegDemand ξ = ∀ t i, 0 ≤ ξ t i := rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isNonnegDemand_iff {L T : ℕ} {ξ : DemandMatrix L T} :
     IsNonnegDemand ξ ↔ ∀ t i, 0 ≤ ξ t i := Iff.rfl
 
@@ -176,7 +177,7 @@ variable {T : ℕ}
 
 /-- Active secondment departure days `k ≤ t` whose nurses remain on secondment through day `t`,
 namely `((t + 1) - ω^{ij} + 1) ∨ 1 ≤ k + 1 ≤ t + 1`, i.e., `k ≤ t` and `t < k + ω^{ij}`. -/
-def activeWindow (ω : ℕ) (t : Fin T) : Finset (Fin T) :=
+@[expose] def activeWindow (ω : ℕ) (t : Fin T) : Finset (Fin T) :=
   Finset.univ.filter fun k : Fin T ↦ k ≤ t ∧ t.1 < k.1 + ω
 
 /-- Definitional unfolding lemma for `activeWindow`. -/
@@ -198,7 +199,7 @@ lemma self_mem_activeWindow {ω : ℕ} (hω : 1 ≤ ω) (t : Fin T) :
   (mem_activeWindow_iff ω t t).mpr ⟨le_rfl, by omega⟩
 
 /-- Past active secondment departure days strictly before `t` (`k < t` and `t < k + ω`). -/
-def pastActiveWindow (ω : ℕ) (t : Fin T) : Finset (Fin T) :=
+@[expose] def pastActiveWindow (ω : ℕ) (t : Fin T) : Finset (Fin T) :=
   Finset.univ.filter fun k : Fin T ↦ k < t ∧ t.1 < k.1 + ω
 
 /-- Definitional unfolding lemma for `pastActiveWindow`. -/
@@ -237,7 +238,8 @@ section SchedulesAndImbalance
 variable {L T : ℕ}
 
 /-- Total active outbound transfers from hospital `i` on day `t` under schedule `s`. -/
-def activeOut (spec : NetworkSpec L T) (s : TransferSchedule L T) (t : Fin T) (i : Fin L) : ℝ :=
+@[expose] def activeOut (spec : NetworkSpec L T) (s : TransferSchedule L T) (t : Fin T)
+    (i : Fin L) : ℝ :=
   ∑ j : Fin L, ∑ k ∈ activeWindow (spec.minStay i j) t, s k i j
 
 /-- Definitional unfolding lemma for `activeOut`. -/
@@ -245,7 +247,8 @@ lemma activeOut_def (spec : NetworkSpec L T) (s : TransferSchedule L T) (t : Fin
     activeOut spec s t i = ∑ j : Fin L, ∑ k ∈ activeWindow (spec.minStay i j) t, s k i j := rfl
 
 /-- Total active inbound transfers to hospital `i` on day `t` under schedule `s`. -/
-def activeIn (spec : NetworkSpec L T) (s : TransferSchedule L T) (t : Fin T) (i : Fin L) : ℝ :=
+@[expose] def activeIn (spec : NetworkSpec L T) (s : TransferSchedule L T) (t : Fin T)
+    (i : Fin L) : ℝ :=
   ∑ j : Fin L, ∑ k ∈ activeWindow (spec.minStay j i) t, s k j i
 
 /-- Definitional unfolding lemma for `activeIn`. -/
@@ -278,7 +281,7 @@ lemma activeOut_eq_today_add_past (spec : NetworkSpec L T) {i : Fin L}
 
 /-- On-call planned schedule feasibility: nonnegative entries, zero self-transfers `a t i i = 0`,
 and active planned outbound capacity `activeOut spec a t i ≤ spec.capacity i` for all `t, i`. -/
-def IsPlannedFeasible (spec : NetworkSpec L T) (a : TransferSchedule L T) : Prop :=
+@[expose] def IsPlannedFeasible (spec : NetworkSpec L T) (a : TransferSchedule L T) : Prop :=
   (∀ t i j, 0 ≤ a t i j) ∧ (∀ t i, a t i i = 0) ∧
     ∀ t i, activeOut spec a t i ≤ spec.capacity i
 
@@ -288,7 +291,7 @@ lemma isPlannedFeasible_def (spec : NetworkSpec L T) (a : TransferSchedule L T) 
       ((∀ t i j, 0 ≤ a t i j) ∧ (∀ t i, a t i i = 0) ∧
         ∀ t i, activeOut spec a t i ≤ spec.capacity i) := rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isPlannedFeasible_iff {spec : NetworkSpec L T} {a : TransferSchedule L T} :
     IsPlannedFeasible spec a ↔
       (∀ t i j, 0 ≤ a t i j) ∧ (∀ t i, a t i i = 0) ∧
@@ -309,7 +312,7 @@ theorem isPlannedFeasible_iff_past_cap (spec : NetworkSpec L T)
 
 /-- Realized deployment schedule feasibility: nonnegative entries, zero self-transfers
 `b t i i = 0`, and active deployed outbound capacity `activeOut spec b t i ≤ spec.capacity i`. -/
-def IsDeployFeasible (spec : NetworkSpec L T) (b : TransferSchedule L T) : Prop :=
+@[expose] def IsDeployFeasible (spec : NetworkSpec L T) (b : TransferSchedule L T) : Prop :=
   (∀ t i j, 0 ≤ b t i j) ∧ (∀ t i, b t i i = 0) ∧
     ∀ t i, activeOut spec b t i ≤ spec.capacity i
 
@@ -319,7 +322,7 @@ lemma isDeployFeasible_def (spec : NetworkSpec L T) (b : TransferSchedule L T) :
       ((∀ t i j, 0 ≤ b t i j) ∧ (∀ t i, b t i i = 0) ∧
         ∀ t i, activeOut spec b t i ≤ spec.capacity i) := rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isDeployFeasible_iff {spec : NetworkSpec L T} {b : TransferSchedule L T} :
     IsDeployFeasible spec b ↔
       (∀ t i j, 0 ≤ b t i j) ∧ (∀ t i, b t i i = 0) ∧
@@ -327,7 +330,7 @@ lemma isDeployFeasible_iff {spec : NetworkSpec L T} {b : TransferSchedule L T} :
 
 /-- Demand-staffing imbalance `δ_t^i` at location `i` on
 day `t` given realized demand `ξ` and deployment schedule `b`. -/
-def staffingImbalance (spec : NetworkSpec L T) (b : TransferSchedule L T)
+@[expose] def staffingImbalance (spec : NetworkSpec L T) (b : TransferSchedule L T)
     (ξ : DemandMatrix L T) (t : Fin T) (i : Fin L) : ℝ :=
   ξ t i - (spec.capacity i - activeOut spec b t i + activeIn spec b t i)
 
@@ -346,7 +349,7 @@ section Costs
 variable {L T : ℕ}
 
 /-- Unit planned cost `p μ^{ij}(t) + τ^{ij}` on day `t` from hospital `i` to `j`. -/
-def plannedUnitCost (spec : NetworkSpec L T) (t : Fin T) (i j : Fin L) : ℝ :=
+@[expose] def plannedUnitCost (spec : NetworkSpec L T) (t : Fin T) (i j : Fin L) : ℝ :=
   spec.dailyPremium * (effectiveStay spec i j t : ℝ) + spec.travelBonus i j
 
 /-- Definitional unfolding lemma for `plannedUnitCost`. -/
@@ -355,7 +358,7 @@ lemma plannedUnitCost_def (spec : NetworkSpec L T) (t : Fin T) (i j : Fin L) :
       spec.dailyPremium * (effectiveStay spec i j t : ℝ) + spec.travelBonus i j := rfl
 
 /-- Unit emergency adjustment cost `θ_t p μ^{ij}(t) + τ^{ij}` on day `t` from `i` to `j`. -/
-def emergencyUnitCost (spec : NetworkSpec L T) (t : Fin T) (i j : Fin L) : ℝ :=
+@[expose] def emergencyUnitCost (spec : NetworkSpec L T) (t : Fin T) (i j : Fin L) : ℝ :=
   spec.emergencyMult t * spec.dailyPremium * (effectiveStay spec i j t : ℝ) +
     spec.travelBonus i j
 
@@ -368,7 +371,7 @@ lemma emergencyUnitCost_def (spec : NetworkSpec L T) (t : Fin T) (i j : Fin L) :
 /-- Unit cancellation adjustment `(η - 1)(p μ^{ij}(t) + τ^{ij})`. Note that when `η ∈ [0, 1]`
 represents the cancellation fee fraction, adding `(η - 1)(p μ + τ)(a - b)` to `(p μ + τ) a` yields
 `(p μ + τ) b + η (p μ + τ)(a - b)`. -/
-def cancelAdjUnitCost (spec : NetworkSpec L T) (t : Fin T) (i j : Fin L) : ℝ :=
+@[expose] def cancelAdjUnitCost (spec : NetworkSpec L T) (t : Fin T) (i j : Fin L) : ℝ :=
   (spec.cancelFee - 1) * plannedUnitCost spec t i j
 
 /-- Definitional unfolding lemma for `cancelAdjUnitCost`. -/
@@ -382,11 +385,12 @@ lemma emergencyUnitCost_add_cancelAdjUnitCost (spec : NetworkSpec L T) (t : Fin 
       (spec.emergencyMult t + spec.cancelFee - 1) * spec.dailyPremium *
           (effectiveStay spec i j t : ℝ) +
         spec.cancelFee * spec.travelBonus i j := by
-  rw [emergencyUnitCost_def, cancelAdjUnitCost_def, plannedUnitCost_def]
+  rw [emergencyUnitCost_def spec, cancelAdjUnitCost_def spec, plannedUnitCost_def spec]
   ring
 
 /-- Daily planned on-call cost `c_t^p(a_t)`. -/
-def dailyPlannedCost (spec : NetworkSpec L T) (a : TransferSchedule L T) (t : Fin T) : ℝ :=
+@[expose] def dailyPlannedCost (spec : NetworkSpec L T) (a : TransferSchedule L T) (t : Fin T) :
+    ℝ :=
   ∑ i : Fin L, ∑ j : Fin L, plannedUnitCost spec t i j * a t i j
 
 /-- Definitional unfolding lemma for `dailyPlannedCost`. -/
@@ -395,7 +399,7 @@ lemma dailyPlannedCost_def (spec : NetworkSpec L T) (a : TransferSchedule L T) (
       ∑ i : Fin L, ∑ j : Fin L, plannedUnitCost spec t i j * a t i j := rfl
 
 /-- Total planned on-call cost `∑_{t=1}^T c_t^p(a_t)` across the horizon. -/
-def plannedCost (spec : NetworkSpec L T) (a : TransferSchedule L T) : ℝ :=
+@[expose] def plannedCost (spec : NetworkSpec L T) (a : TransferSchedule L T) : ℝ :=
   ∑ t : Fin T, dailyPlannedCost spec a t
 
 /-- Definitional unfolding lemma for `plannedCost`. -/
@@ -403,7 +407,7 @@ lemma plannedCost_def (spec : NetworkSpec L T) (a : TransferSchedule L T) :
     plannedCost spec a = ∑ t : Fin T, dailyPlannedCost spec a t := rfl
 
 /-- Daily deployment adjustment and shortage cost `c_t^d(a_t, b_t, ξ_t)`. -/
-def dailyDeployCost (spec : NetworkSpec L T) (a b : TransferSchedule L T)
+@[expose] def dailyDeployCost (spec : NetworkSpec L T) (a b : TransferSchedule L T)
     (ξ : DemandMatrix L T) (t : Fin T) : ℝ :=
   ∑ i : Fin L, ∑ j : Fin L,
     (emergencyUnitCost spec t i j * max (b t i j - a t i j) 0 +
@@ -420,7 +424,7 @@ lemma dailyDeployCost_def (spec : NetworkSpec L T) (a b : TransferSchedule L T)
         ∑ i : Fin L, spec.shortageCost t i * max (staffingImbalance spec b ξ t i) 0 := rfl
 
 /-- Total second-stage deployment cost `∑_{t=1}^T c_t^d(a_t, b_t, ξ_t)` on sample path `ξ`. -/
-def deployCost (spec : NetworkSpec L T) (a b : TransferSchedule L T)
+@[expose] def deployCost (spec : NetworkSpec L T) (a b : TransferSchedule L T)
     (ξ : DemandMatrix L T) : ℝ :=
   ∑ t : Fin T, dailyDeployCost spec a b ξ t
 
@@ -430,7 +434,7 @@ lemma deployCost_def (spec : NetworkSpec L T) (a b : TransferSchedule L T)
     deployCost spec a b ξ = ∑ t : Fin T, dailyDeployCost spec a b ξ t := rfl
 
 /-- Total realized cost `plannedCost + deployCost` on sample path `ξ`. -/
-def totalCost (spec : NetworkSpec L T) (a b : TransferSchedule L T)
+@[expose] def totalCost (spec : NetworkSpec L T) (a b : TransferSchedule L T)
     (ξ : DemandMatrix L T) : ℝ :=
   plannedCost spec a + deployCost spec a b ξ
 
@@ -449,7 +453,7 @@ lemma planned_add_cancel_of_le (spec : NetworkSpec L T) {a b : ℝ} {t : Fin T} 
       plannedUnitCost spec t i j * b +
         spec.cancelFee * plannedUnitCost spec t i j * (a - b) := by
   rw [max_eq_right (sub_nonpos.mpr hba), max_eq_left (sub_nonneg.mpr hba),
-    cancelAdjUnitCost_def]
+    cancelAdjUnitCost_def spec]
   ring
 
 end Costs
@@ -461,20 +465,20 @@ section Policies
 variable {L T : ℕ}
 
 /-- Two demand trajectories agree on the prefix up to day `t` (`ξ_0, …, ξ_t`). -/
-def DemandPrefixEq (t : Fin T) (ξ₁ ξ₂ : DemandMatrix L T) : Prop :=
+@[expose] def DemandPrefixEq (t : Fin T) (ξ₁ ξ₂ : DemandMatrix L T) : Prop :=
   ∀ s : Fin T, s ≤ t → ξ₁ s = ξ₂ s
 
 /-- Definitional unfolding lemma for `DemandPrefixEq`. -/
 lemma demandPrefixEq_def (t : Fin T) (ξ₁ ξ₂ : DemandMatrix L T) :
     DemandPrefixEq t ξ₁ ξ₂ = ∀ s : Fin T, s ≤ t → ξ₁ s = ξ₂ s := rfl
 
-@[simp, grind =]
+@[grind =]
 lemma demandPrefixEq_iff {t : Fin T} {ξ₁ ξ₂ : DemandMatrix L T} :
     DemandPrefixEq t ξ₁ ξ₂ ↔ ∀ s : Fin T, s ≤ t → ξ₁ s = ξ₂ s := Iff.rfl
 
 /-- Non-anticipative deployment policy: on every day `t`, `π ξ t` depends on `ξ` only through the
 realized prefix `ξ_0, …, ξ_t`. -/
-def IsNonanticipative (π : DemandMatrix L T → TransferSchedule L T) : Prop :=
+@[expose] def IsNonanticipative (π : DemandMatrix L T → TransferSchedule L T) : Prop :=
   ∀ t : Fin T, ∀ ξ₁ ξ₂ : DemandMatrix L T, DemandPrefixEq t ξ₁ ξ₂ → π ξ₁ t = π ξ₂ t
 
 /-- Definitional unfolding lemma for `IsNonanticipative`. -/
@@ -482,7 +486,7 @@ lemma isNonanticipative_def (π : DemandMatrix L T → TransferSchedule L T) :
     IsNonanticipative π =
       ∀ t : Fin T, ∀ ξ₁ ξ₂ : DemandMatrix L T, DemandPrefixEq t ξ₁ ξ₂ → π ξ₁ t = π ξ₂ t := rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isNonanticipative_iff {π : DemandMatrix L T → TransferSchedule L T} :
     IsNonanticipative π ↔
       ∀ t : Fin T, ∀ ξ₁ ξ₂ : DemandMatrix L T, DemandPrefixEq t ξ₁ ξ₂ → π ξ₁ t = π ξ₂ t :=
@@ -490,7 +494,7 @@ lemma isNonanticipative_iff {π : DemandMatrix L T → TransferSchedule L T} :
 
 /-- A non-anticipative deployment policy `π` is feasible across support `support` if it is
 non-anticipative and `π ξ` satisfies `IsDeployFeasible spec (π ξ)` for every `ξ ∈ support`. -/
-def IsPolicyFeasible (spec : NetworkSpec L T) (support : Set (DemandMatrix L T))
+@[expose] def IsPolicyFeasible (spec : NetworkSpec L T) (support : Set (DemandMatrix L T))
     (π : DemandMatrix L T → TransferSchedule L T) : Prop :=
   IsNonanticipative π ∧ ∀ ξ ∈ support, IsDeployFeasible spec (π ξ)
 
@@ -500,15 +504,15 @@ lemma isPolicyFeasible_def (spec : NetworkSpec L T) (support : Set (DemandMatrix
     IsPolicyFeasible spec support π =
       (IsNonanticipative π ∧ ∀ ξ ∈ support, IsDeployFeasible spec (π ξ)) := rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isPolicyFeasible_iff {spec : NetworkSpec L T} {support : Set (DemandMatrix L T)}
     {π : DemandMatrix L T → TransferSchedule L T} :
     IsPolicyFeasible spec support π ↔
       IsNonanticipative π ∧ ∀ ξ ∈ support, IsDeployFeasible spec (π ξ) := Iff.rfl
 
-/-- Finite-scenario stochastic optimization objective `\label{eq:SO}`:
+/-- Finite-scenario stochastic optimization objective Eq. (16):
 `plannedCost spec a + ∑ ω, w ω * deployCost spec a (π (ξ ω)) (ξ ω)`. -/
-def stochasticObj {Ω : Type*} [Fintype Ω] (spec : NetworkSpec L T) (w : Ω → ℝ)
+@[expose] def stochasticObj {Ω : Type*} [Fintype Ω] (spec : NetworkSpec L T) (w : Ω → ℝ)
     (ξ : Ω → DemandMatrix L T) (a : TransferSchedule L T)
     (π : DemandMatrix L T → TransferSchedule L T) : ℝ :=
   plannedCost spec a + ∑ ω : Ω, w ω * deployCost spec a (π (ξ ω)) (ξ ω)

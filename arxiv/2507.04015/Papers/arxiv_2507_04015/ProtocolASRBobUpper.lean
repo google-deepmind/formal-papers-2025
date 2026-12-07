@@ -78,15 +78,24 @@ private noncomputable def asrDiagVal (ε : ℝ) {N : ℕ}
   else
     asrWVal (Real.sqrt ε) (α (untestedIndex sr.1 sr.2))
 
-private noncomputable def asrDiagMat (ε : ℝ) (N : ℕ)
+/-- Bell-diagonal dual certificate matrix on `QReg N` dominating Bob's signed cheating operator
+at tested subset `sr.1` and untested instance `sr.2`. -/
+noncomputable def asrDiagMat (ε : ℝ) (N : ℕ)
     (sr : TestSubset N × UntestedIdx N) : Matrix (QReg N) (QReg N) ℂ :=
   ∑ α : Fin N → Fin 4, ((asrDiagVal ε sr α : ℝ) : ℂ) • pureState (prodBasisKet α)
 
-private noncomputable def asrDiagBound (ε : ℝ) (N : ℕ) : ℝ :=
+/-- Quantitative finite-`N` upper bound on the cheating-Bob dual objective at error `ε`. -/
+noncomputable def asrDiagBound (ε : ℝ) (N : ℕ) : ℝ :=
   1 / 2 + 3 * Real.sqrt ε + 3 * ε +
     4 * (1 - ε / 2) ^ (Nat.sqrt N) + 4 * (1 - ε ^ 2) ^ (Nat.sqrt N)
 
-private theorem asrDiagMat_dom (ε : ℝ) (hε0 : 0 < ε) (N : ℕ)
+theorem asrDiagBound_eq (ε : ℝ) (N : ℕ) :
+    asrDiagBound ε N =
+      1 / 2 + 3 * Real.sqrt ε + 3 * ε +
+        4 * (1 - ε / 2) ^ (Nat.sqrt N) + 4 * (1 - ε ^ 2) ^ (Nat.sqrt N) := by
+  rfl
+
+theorem asrDiagMat_dom (ε : ℝ) (hε0 : 0 < ε) (N : ℕ)
     (sr : TestSubset N × UntestedIdx N) (xS : TestAnn N) (sgn : Bool) :
     (asrDiagMat ε N sr -
       (if sgn then (-1 : ℂ) else 1) • asrPassAndSite sr.1 sr.2 xS asrZXOp).PosSemidef := by
@@ -455,7 +464,7 @@ private theorem asrDiagVal_term3_le (ε : ℝ) (hε0 : 0 < ε) (N : ℕ) (hN : 2
   · simp only [hcond, ite_false, Finset.sum_const_zero, zero_div]
     positivity
 
-private theorem asrDiagMat_avg_le
+theorem asrDiagMat_avg_le
     (ε : ℝ) (hε0 : 0 < ε) (hε8 : ε < 1 / 8) (N : ℕ) (hN4 : 4 ≤ N)
     (hdelta : ((Nat.sqrt N : ℝ) + 1) / ((N : ℝ) - (Nat.sqrt N : ℝ) - 1) ≤ ε / 2) :
     (((asrDiagBound ε N : ℝ) : ℂ) • (1 : Matrix (QReg N) (QReg N) ℂ) -

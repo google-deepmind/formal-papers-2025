@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kevin Schäfers, Jacob Finkenrath, Michael
    Günther, Francesco Knechtli, "Numerical stability of force-gradient integrators and their
-   Hessian-free variants in lattice QCD simulations", arXiv:2506.08813 (v1),
-   https://arxiv.org/abs/2506.08813v1, DOI: https://doi.org/10.1016/j.cpc.2026.110034. Original
+   Hessian-free variants in lattice QCD simulations", arXiv:2506.08813 (v2),
+   https://arxiv.org/abs/2506.08813v2, DOI: https://doi.org/10.1016/j.cpc.2026.110034. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -46,7 +46,7 @@ import TauCeti.Geometry.Lie.Exponential.OneParameter
 Under standard Lean axioms, this module formalizes the lattice $\mathrm{SU}(3)$ Hamiltonian
 framework, equations of motion, exact subsystem flows, and multi-stage splitting methods of
 Appendix A (`Appendix.tex`, lines 1–63) of
-Schäfers, Finkenrath, Günther, and Knechtli (`arXiv:2506.08813v1`) on genuine $\mathrm{SU}(3)$
+Schäfers, Finkenrath, Günther, and Knechtli (`arXiv:2506.08813v2`) on genuine $\mathrm{SU}(3)$
 link configurations `Matrix.specialUnitaryGroup (Fin 3) ℂ` and $\mathfrak{su}(3)$ Lie-algebra
 momenta `LieAlgebra.Unitary.su (Fin 3)`:
 
@@ -85,7 +85,7 @@ variants (Appendix A, lines 64–104) are formalized in
 
 ## Source correspondence
 
-- `Appendix.tex` (`arXiv:2506.08813v1`, Appendix A, lines 1–63):
+- `Appendix.tex` (`arXiv:2506.08813v2`, Appendix A, lines 1–63):
   - Lines 2–13 (HMC Hamiltonian, generators, and Eq. `\label{eq:Hamiltonian_vectorfields_SU3}`):
     `LatticeLinks`, `LatticeMomenta`, `Lattice4DLinks`, `su3KineticEnergy`, `su3Hamiltonian`,
     `Su3OrthonormalBasis`, `gellMannAntiHermitianBasis`, `lieDerivLink`.
@@ -102,7 +102,7 @@ variants (Appendix A, lines 64–104) are formalized in
 
 ## Formalization Notes
 
-- `Appendix.tex`, line 4 (`arXiv:2506.08813v1`):
+- `Appendix.tex`, line 4 (`arXiv:2506.08813v2`):
   With momenta $P_{x,\mu} \in \mathfrak{su}(3)$ defined as traceless anti-Hermitian matrices
   ($P^\dagger = -P$), $\mathrm{tr}(P_{x,\mu}^2) = -\mathrm{tr}(P_{x,\mu}^\dagger P_{x,\mu}) \le 0$,
   so the printed kinetic energy $+\frac{1}{2}\sum_{x,\mu} \mathrm{tr}(P_{x,\mu}^2)$

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jozsef Solymosi, "On the Turán number of the $G_{3\times 3}$ in linear hypergraphs",
-arXiv:2504.16973v1, https://arxiv.org/abs/2504.16973. Original paper copyright (c) 2025 Jozsef
+arXiv:2504.16973v3, https://arxiv.org/abs/2504.16973. Original paper copyright (c) 2025 Jozsef
 Solymosi, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -34,7 +34,7 @@ import Mathlib.Tactic.Zify
 
 Formalization of the probabilistic ratio optimization and the Section 2 subset-covering lemma from
 József Solymosi, *On the Turán number of the $G_{3\times 3}$ in linear hypergraphs*
-(`arXiv:2504.16973v1`):
+(`arXiv:2504.16973v3`):
 
 1. **Random-subset density optimization**: maximization of `(2 * p - p^2) / (4 * (1 + p)^2)` at
    `p = 1/2` (`probabilistic_ratio_le_one_twelfth`, `probabilistic_ratio_eq_one_twelfth_iff`).

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Mircea Merca, Ken Ono, and Wei-Lun Tsai,
-"Do perfect powers repel partition numbers?", arXiv:2501.03754,
-https://arxiv.org/abs/2501.03754. Original paper copyright (c) 2025 Mircea Merca, Ken Ono,
+"Do perfect powers repel partition numbers?", arXiv:2501.03754v2,
+https://arxiv.org/abs/2501.03754v2. Original paper copyright (c) 2025 Mircea Merca, Ken Ono,
 and Wei-Lun Tsai, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,7 +20,7 @@ import Papers.arxiv_2501_03754.PartitionValues
 # Prime-Power Shifts of Squares and Partial Confirmation of Sun's Conjecture
 
 This module formalizes the section *Sun's Conjecture* of Mircea Merca, Ken Ono, and Wei-Lun Tsai,
-*Do perfect powers repel partition numbers?* (`arXiv:2501.03754`), establishing the special index
+*Do perfect powers repel partition numbers?* (`arXiv:2501.03754v2`), establishing the special index
 set $S$ of partition numbers representable as $x^2 + \ell^a$, its exclusion of $k$-th powers for
 $k \ge 3$ via the Bennett–Siksek prime-power gap classification, the conditional reduction of all
 exponents $k > 1$ to `Nat.Partition.SunSquareConjecture`, and the worked finite classifications up
@@ -28,101 +28,106 @@ to $n = 20$:
 
 1. **Prime-power-shifted square representability and the special set $S$** (proved in Lean with
    standard axioms):
-   `Nat.Partition.IsSqAddSmallPrimePow` characterizes natural numbers $m = x^2 + \ell^a$ with
-   $x \in \mathbb{Z}$, $2 \le \ell < 100$ prime, $a \ge 1$, and $\ell \nmid x$ (equivalently over
-   $\mathbb{N}$ with $x \ge 1$, `Nat.Partition.isSqAddSmallPrimePow_iff_nat`). The special index
-   set `Nat.Partition.primePowerGapSet` matches $S$ verbatim
-   (`Nat.Partition.mem_primePowerGapSet_iff`) and satisfies $p(n) \ge 3$ and $n \ge 3$ for every
-   $n \in S$.
+   `Papers.arxiv_2501_03754.IsSqAddSmallPrimePow` characterizes natural numbers $m = x^2 + \ell^a$
+   with $x \in \mathbb{Z}$, $2 \le \ell < 100$ prime, $a \ge 1$, and $\ell \nmid x$ (equivalently
+   over $\mathbb{N}$ with $x \ge 1$, `Papers.arxiv_2501_03754.isSqAddSmallPrimePow_iff_nat`). The
+   special index set `Papers.arxiv_2501_03754.primePowerGapSet` matches $S$ verbatim
+   (`Papers.arxiv_2501_03754.mem_primePowerGapSet_iff`) and satisfies $p(n) \ge 3$ and $n \ge 3$
+   for every $n \in S$.
 2. **Exclusion of $k$-th powers on $S$ and reduction to squares** (using the Bennett–Siksek
    megatheorem `PaperLib.Nat.bennett_siksek_prime_power_gap` via
    `PaperLib.Int.exists_mem_bennettSiksekPowerValues_of_sq_add_prime_pow_eq_pow`, together with
-   `Nat.Partition.card_partition_notMem_bennettSiksekPowerValues`):
-   - `Nat.Partition.card_partition_ne_pow_of_mem_primePowerGapSet` (and its natural-base form
-     `Nat.Partition.card_partition_ne_nat_pow_of_mem_primePowerGapSet`) proves that for every
-     $n \in S$ and $k \ge 3$, $p(n) \ne y^k$ for all $y \in \mathbb{Z}$.
-   - `Nat.Partition.card_partition_ne_pow_of_sunSquareConjecture` (together with the pointwise
-     form `Nat.Partition.card_partition_ne_pow_of_mem_primePowerGapSet_of_ne_sq` and bundled
-     conjunction `Nat.Partition.primePowerGapSet_not_pow_and_sunSquareConjecture`) proves that
+   `Papers.arxiv_2501_03754.card_partition_notMem_bennettSiksekPowerValues`):
+   - `Papers.arxiv_2501_03754.card_partition_ne_pow_of_mem_primePowerGapSet` (and its natural-base
+     form `Papers.arxiv_2501_03754.card_partition_ne_nat_pow_of_mem_primePowerGapSet`) proves that
+     for every $n \in S$ and $k \ge 3$, $p(n) \ne y^k$ for all $y \in \mathbb{Z}$.
+   - `Papers.arxiv_2501_03754.card_partition_ne_pow_of_sunSquareConjecture` (together with the
+     pointwise form `Papers.arxiv_2501_03754.card_partition_ne_pow_of_mem_primePowerGapSet_of_ne_sq`
+     and bundled conjunction
+     `Papers.arxiv_2501_03754.primePowerGapSet_not_pow_and_sunSquareConjecture`) proves that
      assuming `Nat.Partition.SunSquareConjecture`, $p(n) \ne y^k$ for all $n \in S$, $k > 1$, and
      $y \in \mathbb{Z}$.
 3. **Worked example on $3 \le n \le 15$ and missed values up to $183$** (computable decision
    procedure and set identities proved under standard Lean axioms; power exclusion using
    `PaperLib.Nat.bennett_siksek_prime_power_gap`):
-   `Nat.Partition.instDecidablePredIsSqAddSmallPrimePow` equips `IsSqAddSmallPrimePow` with a
-   verified structural decision procedure, proving the exact ten missed positive integers
+   `Papers.arxiv_2501_03754.instDecidablePredIsSqAddSmallPrimePow` equips `IsSqAddSmallPrimePow`
+   with a verified structural decision procedure, proving the exact ten missed positive integers
    $\{1, 2, 37, 64, 121, 136, 139, 156, 165, 166\}$ in $[1, 176]$ and $[1, 183]$, the explicit
    eight-interval union on $[1, 183]$, the inclusion $\{3, \dots, 15\} \subseteq S$, and
    $p(n) \ne y^k$ for $3 \le n \le 15$ and $k \ge 3$.
 4. **Missed indices in $[1, 20]$ and Diophantine non-solvability for $\{2, 231, 490\}$** (proved in
    standard Lean axioms):
-   `Nat.Partition.filter_notMem_primePowerGapSet_Icc_two_twenty` and
-   `Nat.Partition.filter_notMem_primePowerGapSet_Icc_one_twenty` show that among $2 \le n \le 20$
-   (respectively $1 \le n \le 20$), the indices outside $S$ are precisely $\{2, 16, 19\}$
-   (respectively $\{1, 2, 16, 19\}$), and
-   `Nat.Partition.not_exists_sq_add_prime_pow_mem_two_231_490` proves there are no positive integer
-   solutions to $x^2 + \ell^a \in \{2, 231, 490\}$ with $\ell \le 100$ prime and $\ell \nmid x$.
+   `Papers.arxiv_2501_03754.filter_notMem_primePowerGapSet_Icc_two_twenty` and
+   `Papers.arxiv_2501_03754.filter_notMem_primePowerGapSet_Icc_one_twenty` show that among
+   $2 \le n \le 20$ (respectively $1 \le n \le 20$), the indices outside $S$ are precisely
+   $\{2, 16, 19\}$ (respectively $\{1, 2, 16, 19\}$), and
+   `Papers.arxiv_2501_03754.not_exists_sq_add_prime_pow_mem_two_231_490` proves there are no
+   positive integer solutions to $x^2 + \ell^a \in \{2, 231, 490\}$ with $\ell \le 100$ prime and
+   $\ell \nmid x$.
 
 ## Main declarations
 
-- `Nat.Partition.IsSqAddSmallPrimePow`, `Nat.Partition.isSqAddSmallPrimePow_def`,
-  `Nat.Partition.isSqAddSmallPrimePow_iff_nat`,
-  `Nat.Partition.three_le_of_isSqAddSmallPrimePow`,
-  `Nat.Partition.checkSqAddSmallPrimePow`,
-  `Nat.Partition.isSqAddSmallPrimePow_iff_checkSqAddSmallPrimePow`,
-  `Nat.Partition.checkSqAddSmallPrimePow_eq_true_iff`,
-  `Nat.Partition.instDecidablePredIsSqAddSmallPrimePow`
-- `Nat.Partition.primePowerGapSet`, `Nat.Partition.primePowerGapSet_def`,
-  `Nat.Partition.mem_primePowerGapSet_iff`,
-  `Nat.Partition.mem_primePowerGapSet_iff_isSqAddSmallPrimePow`,
-  `Nat.Partition.instDecidablePredMemPrimePowerGapSet`,
-  `Nat.Partition.three_le_card_partition_of_mem_primePowerGapSet`,
-  `Nat.Partition.three_le_of_mem_primePowerGapSet`
-- `Nat.Partition.card_partition_ne_pow_of_mem_primePowerGapSet`,
-  `Nat.Partition.card_partition_ne_nat_pow_of_mem_primePowerGapSet`,
-  `Nat.Partition.card_partition_ne_pow_of_mem_primePowerGapSet_of_ne_sq`,
-  `Nat.Partition.card_partition_ne_pow_of_sunSquareConjecture`,
-  `Nat.Partition.primePowerGapSet_not_pow_and_sunSquareConjecture`
-- `Nat.Partition.missed_isSqAddSmallPrimePow_Icc_183`,
-  `Nat.Partition.missed_isSqAddSmallPrimePow_Icc_176`,
-  `Nat.Partition.filter_isSqAddSmallPrimePow_Icc_183`,
-  `Nat.Partition.mem_primePowerGapSet_of_mem_Icc_three_fifteen`,
-  `Nat.Partition.card_partition_ne_pow_of_mem_Icc_three_fifteen`
-- `Nat.Partition.filter_notMem_primePowerGapSet_Icc_one_twenty`,
-  `Nat.Partition.filter_notMem_primePowerGapSet_Icc_two_twenty`,
-  `Nat.Partition.mem_primePowerGapSet_of_mem_Icc_three_twenty`,
-  `Nat.Partition.not_exists_sq_add_prime_pow_mem_two_231_490`
+- `Papers.arxiv_2501_03754.IsSqAddSmallPrimePow`,
+  `Papers.arxiv_2501_03754.isSqAddSmallPrimePow_def`,
+  `Papers.arxiv_2501_03754.isSqAddSmallPrimePow_iff_nat`,
+  `Papers.arxiv_2501_03754.three_le_of_isSqAddSmallPrimePow`,
+  `Papers.arxiv_2501_03754.checkSqAddSmallPrimePow`,
+  `Papers.arxiv_2501_03754.isSqAddSmallPrimePow_iff_checkSqAddSmallPrimePow`,
+  `Papers.arxiv_2501_03754.checkSqAddSmallPrimePow_eq_true_iff`,
+  `Papers.arxiv_2501_03754.instDecidablePredIsSqAddSmallPrimePow`
+- `Papers.arxiv_2501_03754.primePowerGapSet`, `Papers.arxiv_2501_03754.primePowerGapSet_def`,
+  `Papers.arxiv_2501_03754.mem_primePowerGapSet_iff`,
+  `Papers.arxiv_2501_03754.mem_primePowerGapSet_iff_isSqAddSmallPrimePow`,
+  `Papers.arxiv_2501_03754.instDecidablePredMemPrimePowerGapSet`,
+  `Papers.arxiv_2501_03754.three_le_card_partition_of_mem_primePowerGapSet`,
+  `Papers.arxiv_2501_03754.three_le_of_mem_primePowerGapSet`
+- `Papers.arxiv_2501_03754.card_partition_ne_pow_of_mem_primePowerGapSet`,
+  `Papers.arxiv_2501_03754.card_partition_ne_nat_pow_of_mem_primePowerGapSet`,
+  `Papers.arxiv_2501_03754.card_partition_ne_pow_of_mem_primePowerGapSet_of_ne_sq`,
+  `Papers.arxiv_2501_03754.card_partition_ne_pow_of_sunSquareConjecture`,
+  `Papers.arxiv_2501_03754.primePowerGapSet_not_pow_and_sunSquareConjecture`
+- `Papers.arxiv_2501_03754.missed_isSqAddSmallPrimePow_Icc_183`,
+  `Papers.arxiv_2501_03754.missed_isSqAddSmallPrimePow_Icc_176`,
+  `Papers.arxiv_2501_03754.filter_isSqAddSmallPrimePow_Icc_183`,
+  `Papers.arxiv_2501_03754.mem_primePowerGapSet_of_mem_Icc_three_fifteen`,
+  `Papers.arxiv_2501_03754.card_partition_ne_pow_of_mem_Icc_three_fifteen`
+- `Papers.arxiv_2501_03754.filter_notMem_primePowerGapSet_Icc_one_twenty`,
+  `Papers.arxiv_2501_03754.filter_notMem_primePowerGapSet_Icc_two_twenty`,
+  `Papers.arxiv_2501_03754.mem_primePowerGapSet_of_mem_Icc_three_twenty`,
+  `Papers.arxiv_2501_03754.not_exists_sq_add_prime_pow_mem_two_231_490`
 
 ## Source correspondence
 
-Source file: `main.tex` (Section *Sun's Conjecture*, lines 294–357):
+Source file: `main.tex` (`arXiv:2501.03754v2`, Section *Sun's Conjecture*, lines 294–357):
 - Definition of the special set $S$ (lines 302–304):
-  `Nat.Partition.IsSqAddSmallPrimePow`, `Nat.Partition.isSqAddSmallPrimePow_def`,
-  `Nat.Partition.isSqAddSmallPrimePow_iff_nat`, `Nat.Partition.three_le_of_isSqAddSmallPrimePow`,
-  `Nat.Partition.primePowerGapSet`, `Nat.Partition.primePowerGapSet_def`,
-  `Nat.Partition.mem_primePowerGapSet_iff`,
-  `Nat.Partition.mem_primePowerGapSet_iff_isSqAddSmallPrimePow`,
-  `Nat.Partition.three_le_card_partition_of_mem_primePowerGapSet`,
-  `Nat.Partition.three_le_of_mem_primePowerGapSet`.
+  `Papers.arxiv_2501_03754.IsSqAddSmallPrimePow`,
+  `Papers.arxiv_2501_03754.isSqAddSmallPrimePow_def`,
+  `Papers.arxiv_2501_03754.isSqAddSmallPrimePow_iff_nat`,
+  `Papers.arxiv_2501_03754.three_le_of_isSqAddSmallPrimePow`,
+  `Papers.arxiv_2501_03754.primePowerGapSet`, `Papers.arxiv_2501_03754.primePowerGapSet_def`,
+  `Papers.arxiv_2501_03754.mem_primePowerGapSet_iff`,
+  `Papers.arxiv_2501_03754.mem_primePowerGapSet_iff_isSqAddSmallPrimePow`,
+  `Papers.arxiv_2501_03754.three_le_card_partition_of_mem_primePowerGapSet`,
+  `Papers.arxiv_2501_03754.three_le_of_mem_primePowerGapSet`.
 - Theorem 1(1)–(2) and proof (lines 306–330):
-  `Nat.Partition.card_partition_ne_pow_of_mem_primePowerGapSet`,
-  `Nat.Partition.card_partition_ne_nat_pow_of_mem_primePowerGapSet`,
-  `Nat.Partition.card_partition_ne_pow_of_mem_primePowerGapSet_of_ne_sq`,
-  `Nat.Partition.card_partition_ne_pow_of_sunSquareConjecture`,
-  `Nat.Partition.primePowerGapSet_not_pow_and_sunSquareConjecture`.
+  `Papers.arxiv_2501_03754.card_partition_ne_pow_of_mem_primePowerGapSet`,
+  `Papers.arxiv_2501_03754.card_partition_ne_nat_pow_of_mem_primePowerGapSet`,
+  `Papers.arxiv_2501_03754.card_partition_ne_pow_of_mem_primePowerGapSet_of_ne_sq`,
+  `Papers.arxiv_2501_03754.card_partition_ne_pow_of_sunSquareConjecture`,
+  `Papers.arxiv_2501_03754.primePowerGapSet_not_pow_and_sunSquareConjecture`.
 - Worked Example on $p(3), \dots, p(15) = 176$ and numbers of the form $x^2 + \ell^a$ up to $183$
   (lines 332–348):
-  `Nat.Partition.missed_isSqAddSmallPrimePow_Icc_183`,
-  `Nat.Partition.missed_isSqAddSmallPrimePow_Icc_176`,
-  `Nat.Partition.filter_isSqAddSmallPrimePow_Icc_183`,
-  `Nat.Partition.mem_primePowerGapSet_of_mem_Icc_three_fifteen`,
-  `Nat.Partition.card_partition_ne_pow_of_mem_Icc_three_fifteen`.
+  `Papers.arxiv_2501_03754.missed_isSqAddSmallPrimePow_Icc_183`,
+  `Papers.arxiv_2501_03754.missed_isSqAddSmallPrimePow_Icc_176`,
+  `Papers.arxiv_2501_03754.filter_isSqAddSmallPrimePow_Icc_183`,
+  `Papers.arxiv_2501_03754.mem_primePowerGapSet_of_mem_Icc_three_fifteen`,
+  `Papers.arxiv_2501_03754.card_partition_ne_pow_of_mem_Icc_three_fifteen`.
 - Remark on $p(2) = 2$, $p(16) = 231$, and $p(19) = 490$ among the first $20$ partition numbers
   (lines 350–356):
-  `Nat.Partition.filter_notMem_primePowerGapSet_Icc_one_twenty`,
-  `Nat.Partition.filter_notMem_primePowerGapSet_Icc_two_twenty`,
-  `Nat.Partition.mem_primePowerGapSet_of_mem_Icc_three_twenty`,
-  `Nat.Partition.not_exists_sq_add_prime_pow_mem_two_231_490`.
+  `Papers.arxiv_2501_03754.filter_notMem_primePowerGapSet_Icc_one_twenty`,
+  `Papers.arxiv_2501_03754.filter_notMem_primePowerGapSet_Icc_two_twenty`,
+  `Papers.arxiv_2501_03754.mem_primePowerGapSet_of_mem_Icc_three_twenty`,
+  `Papers.arxiv_2501_03754.not_exists_sq_add_prime_pow_mem_two_231_490`.
 
 ## Formalization Notes
 
@@ -131,7 +136,9 @@ None.
 
 public section
 
-namespace Nat.Partition
+open Nat.Partition
+
+namespace Papers.arxiv_2501_03754
 
 /-! ### 1. Prime-Power Shifts of Squares and the Special Index Set $S$ -/
 
@@ -142,16 +149,16 @@ def IsSqAddSmallPrimePow (m : ℕ) : Prop :=
   ∃ (x : ℤ) (ℓ a : ℕ),
     2 ≤ ℓ ∧ ℓ < 100 ∧ ℓ.Prime ∧ 1 ≤ a ∧ ¬ (ℓ : ℤ) ∣ x ∧ (m : ℤ) = x ^ 2 + (ℓ : ℤ) ^ a
 
-/-- Definitional unfolding of `Nat.Partition.IsSqAddSmallPrimePow`. -/
+/-- Definitional unfolding of `Papers.arxiv_2501_03754.IsSqAddSmallPrimePow`. -/
 theorem isSqAddSmallPrimePow_def (m : ℕ) :
     IsSqAddSmallPrimePow m =
       (∃ (x : ℤ) (ℓ a : ℕ),
         2 ≤ ℓ ∧ ℓ < 100 ∧ ℓ.Prime ∧ 1 ≤ a ∧ ¬ (ℓ : ℤ) ∣ x ∧ (m : ℤ) = x ^ 2 + (ℓ : ℤ) ^ a) := by
   rfl
 
-/-- Natural-number characterization of `Nat.Partition.IsSqAddSmallPrimePow`: $m$ has the form
-$x^2 + \ell^a$ over $\mathbb{Z}$ with $2 \le \ell < 100$ prime, $a \ge 1$, and $\ell \nmid x$ if
-and only if $m = x^2 + \ell^a$ for positive integers $x, a \ge 1$ and a prime $\ell < 100$ with
+/-- Natural-number characterization of `Papers.arxiv_2501_03754.IsSqAddSmallPrimePow`: $m$ has the
+form $x^2 + \ell^a$ over $\mathbb{Z}$ with $2 \le \ell < 100$ prime, $a \ge 1$, and $\ell \nmid x$
+if and only if $m = x^2 + \ell^a$ for positive integers $x, a \ge 1$ and a prime $\ell < 100$ with
 $\ell \nmid x$. -/
 @[simp, grind =]
 theorem isSqAddSmallPrimePow_iff_nat {m : ℕ} :
@@ -188,7 +195,7 @@ def primePowerGapSet : Set ℕ :=
     2 ≤ ℓ ∧ ℓ < 100 ∧ ℓ.Prime ∧ 1 ≤ a ∧ ¬ (ℓ : ℤ) ∣ x ∧
       (Fintype.card n.Partition : ℤ) = x ^ 2 + (ℓ : ℤ) ^ a}
 
-/-- Definitional unfolding of `Nat.Partition.primePowerGapSet`. -/
+/-- Definitional unfolding of `Papers.arxiv_2501_03754.primePowerGapSet`. -/
 theorem primePowerGapSet_def :
     primePowerGapSet =
       {n : ℕ | ∃ (x : ℤ) (ℓ a : ℕ),
@@ -196,7 +203,7 @@ theorem primePowerGapSet_def :
           (Fintype.card n.Partition : ℤ) = x ^ 2 + (ℓ : ℤ) ^ a} := by
   rfl
 
-/-- Membership characterization for `Nat.Partition.primePowerGapSet`. -/
+/-- Membership characterization for `Papers.arxiv_2501_03754.primePowerGapSet`. -/
 @[simp, grind =]
 theorem mem_primePowerGapSet_iff {n : ℕ} :
     n ∈ primePowerGapSet ↔
@@ -245,8 +252,9 @@ theorem card_partition_ne_pow_of_mem_primePowerGapSet
   have hcard : Fintype.card n.Partition = m := Int.ofNat_inj.mp (heq.trans hym)
   exact card_partition_notMem_bennettSiksekPowerValues n (hcard ▸ hm)
 
-/-- Natural-number base form of `Nat.Partition.card_partition_ne_pow_of_mem_primePowerGapSet`:
-for every $n \in$ `primePowerGapSet` and $k \ge 3$, $p(n) \ne y^k$ for all $y \in \mathbb{N}$. -/
+/-- Natural-number base form of
+`Papers.arxiv_2501_03754.card_partition_ne_pow_of_mem_primePowerGapSet`: for every
+$n \in$ `primePowerGapSet` and $k \ge 3$, $p(n) \ne y^k$ for all $y \in \mathbb{N}$. -/
 theorem card_partition_ne_nat_pow_of_mem_primePowerGapSet
     {n k : ℕ} (hn : n ∈ primePowerGapSet) (hk : 3 ≤ k) (y : ℕ) :
     Fintype.card n.Partition ≠ y ^ k := by
@@ -405,8 +413,8 @@ $m = x^2 + \ell^a$ with $x \ge 1$, $\ell < 100$ prime, $a \ge 1$, and $\ell \nmi
 def checkSqAddSmallPrimePow (m : ℕ) : Bool :=
   existsSqShift m m 1
 
-/-- Equivalence between `Nat.Partition.IsSqAddSmallPrimePow` and
-`Nat.Partition.checkSqAddSmallPrimePow`. -/
+/-- Equivalence between `Papers.arxiv_2501_03754.IsSqAddSmallPrimePow` and
+`Papers.arxiv_2501_03754.checkSqAddSmallPrimePow`. -/
 theorem isSqAddSmallPrimePow_iff_checkSqAddSmallPrimePow {m : ℕ} :
     IsSqAddSmallPrimePow m ↔ checkSqAddSmallPrimePow m = true := by
   rw [isSqAddSmallPrimePow_iff_nat, checkSqAddSmallPrimePow, existsSqShift_iff le_rfl]
@@ -441,18 +449,19 @@ theorem isSqAddSmallPrimePow_iff_checkSqAddSmallPrimePow {m : ℕ} :
       omega
     exact ⟨x, ℓ, a, hx, hℓ, hℓ100, ha, hndvd, hm_eq⟩
 
-/-- Simp characterization of `Nat.Partition.checkSqAddSmallPrimePow m = true`. -/
+/-- Simp characterization of `Papers.arxiv_2501_03754.checkSqAddSmallPrimePow m = true`. -/
 @[simp, grind =]
 theorem checkSqAddSmallPrimePow_eq_true_iff {m : ℕ} :
     checkSqAddSmallPrimePow m = true ↔ IsSqAddSmallPrimePow m :=
   isSqAddSmallPrimePow_iff_checkSqAddSmallPrimePow.symm
 
-/-- Computable decision procedure for `Nat.Partition.IsSqAddSmallPrimePow`. -/
+/-- Computable decision procedure for `Papers.arxiv_2501_03754.IsSqAddSmallPrimePow`. -/
 scoped instance instDecidablePredIsSqAddSmallPrimePow : DecidablePred IsSqAddSmallPrimePow :=
   fun m ↦ decidable_of_iff (checkSqAddSmallPrimePow m = true)
     isSqAddSmallPrimePow_iff_checkSqAddSmallPrimePow.symm
 
-/-- Computable decision procedure for membership in `Nat.Partition.primePowerGapSet`. -/
+/-- Computable decision procedure for membership in
+`Papers.arxiv_2501_03754.primePowerGapSet`. -/
 scoped instance instDecidablePredMemPrimePowerGapSet : DecidablePred (· ∈ primePowerGapSet) :=
   fun n ↦ decidable_of_iff (IsSqAddSmallPrimePow (Fintype.card n.Partition))
     mem_primePowerGapSet_iff_isSqAddSmallPrimePow.symm
@@ -473,7 +482,7 @@ theorem missed_isSqAddSmallPrimePow_Icc_183 :
   decide
 
 /-- Among the positive integers not exceeding $p(15) = 176$, the values missed by
-`Nat.Partition.IsSqAddSmallPrimePow` are precisely
+`Papers.arxiv_2501_03754.IsSqAddSmallPrimePow` are precisely
 $\{1, 2, 37, 64, 121, 136, 139, 156, 165, 166\}$. -/
 theorem missed_isSqAddSmallPrimePow_Icc_176 :
     {m ∈ Finset.Icc 1 176 | ¬ IsSqAddSmallPrimePow m} =
@@ -491,7 +500,7 @@ theorem missed_isSqAddSmallPrimePow_Icc_176 :
   omega
 
 /-- Ordered decomposition of the positive integers $1 \le m \le 183$ satisfying
-`Nat.Partition.IsSqAddSmallPrimePow` into eight contiguous intervals:
+`Papers.arxiv_2501_03754.IsSqAddSmallPrimePow` into eight contiguous intervals:
 $[3, 36] \cup [38, 63] \cup [65, 120] \cup [122, 135] \cup [137, 138] \cup [140, 155]
 \cup [157, 164] \cup [167, 183]$. -/
 theorem filter_isSqAddSmallPrimePow_Icc_183 :
@@ -526,8 +535,9 @@ private lemma smallPartList21_mem_Icc_and_notMem_missed :
           ({1, 2, 37, 64, 121, 136, 139, 156, 165, 166} : Finset ℕ) := by
   decide
 
-/-- Every integer $n$ in the range $3 \le n \le 15$ belongs to `Nat.Partition.primePowerGapSet`
-(since $p(3) = 3, p(4) = 5, \dots, p(15) = 176$ avoid the ten missed values up to $176$). -/
+/-- Every integer $n$ in the range $3 \le n \le 15$ belongs to
+`Papers.arxiv_2501_03754.primePowerGapSet` (since $p(3) = 3, p(4) = 5, \dots, p(15) = 176$ avoid
+the ten missed values up to $176$). -/
 theorem mem_primePowerGapSet_of_mem_Icc_three_fifteen {n : ℕ} (hn : n ∈ Finset.Icc 3 15) :
     n ∈ primePowerGapSet := by
   obtain ⟨hIcc, hnot⟩ := smallPartList21_mem_Icc_and_notMem_missed n hn
@@ -551,8 +561,8 @@ theorem card_partition_ne_pow_of_mem_Icc_three_fifteen
 
 /-! ### 4. Missed Indices Among the First $20$ Partition Numbers -/
 
-/-- Among the indices $1 \le n \le 20$, those outside `Nat.Partition.primePowerGapSet` are
-precisely $\{1, 2, 16, 19\}$ (corresponding to $p(1) = 1$, $p(2) = 2$, $p(16) = 231$, and
+/-- Among the indices $1 \le n \le 20$, those outside `Papers.arxiv_2501_03754.primePowerGapSet`
+are precisely $\{1, 2, 16, 19\}$ (corresponding to $p(1) = 1$, $p(2) = 2$, $p(16) = 231$, and
 $p(19) = 490$). -/
 theorem filter_notMem_primePowerGapSet_Icc_one_twenty :
     {n ∈ Finset.Icc 1 20 | n ∉ primePowerGapSet} = {1, 2, 16, 19} := by
@@ -569,8 +579,8 @@ theorem filter_notMem_primePowerGapSet_Icc_one_twenty :
   rw [hcongr]
   decide
 
-/-- Among the indices $2 \le n \le 20$, those outside `Nat.Partition.primePowerGapSet` are
-precisely $\{2, 16, 19\}$ (corresponding to $p(2) = 2$, $p(16) = 231$, and $p(19) = 490$). -/
+/-- Among the indices $2 \le n \le 20$, those outside `Papers.arxiv_2501_03754.primePowerGapSet`
+are precisely $\{2, 16, 19\}$ (corresponding to $p(2) = 2$, $p(16) = 231$, and $p(19) = 490$). -/
 theorem filter_notMem_primePowerGapSet_Icc_two_twenty :
     {n ∈ Finset.Icc 2 20 | n ∉ primePowerGapSet} = {2, 16, 19} := by
   have hsub :
@@ -586,7 +596,7 @@ theorem filter_notMem_primePowerGapSet_Icc_two_twenty :
   omega
 
 /-- Every index $3 \le n \le 20$ other than $n = 16$ and $n = 19$ belongs to
-`Nat.Partition.primePowerGapSet`. -/
+`Papers.arxiv_2501_03754.primePowerGapSet`. -/
 theorem mem_primePowerGapSet_of_mem_Icc_three_twenty
     {n : ℕ} (hn : n ∈ Finset.Icc 3 20) (h16 : n ≠ 16) (h19 : n ≠ 19) :
     n ∈ primePowerGapSet := by
@@ -624,4 +634,4 @@ theorem not_exists_sq_add_prime_pow_mem_two_231_490 :
   · exact Bool.false_ne_true (h231.symm.trans hm)
   · exact Bool.false_ne_true (h490.symm.trans hm)
 
-end Nat.Partition
+end Papers.arxiv_2501_03754

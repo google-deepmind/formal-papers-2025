@@ -28,14 +28,21 @@ axioms.
 
 ## Main declarations
 
-* `discrepancy_kronecker_step3_single`: single-factor Kronecker extension (`main.tex:915–917`).
-* `discrepancy_kronecker_step3_double`: two-factor Kronecker extension (`main.tex:919–921`).
-* `discrepancy_kronecker_step3_rogers`: Rogers-type Kronecker extension (`main.tex:923–926`).
+* `discrepancy_kronecker_step3_single`, `discrepancy_kronecker_step3_single_unit_disk`:
+  single-factor Kronecker extension (`main.tex:915–917`, including open unit disk
+  $0 < \lvert\alpha\rvert < 1$).
+* `discrepancy_kronecker_step3_double`, `discrepancy_kronecker_step3_double_unit_disk`:
+  two-factor Kronecker extension (`main.tex:919–921`, including open unit disk
+  $0 < \lvert\alpha\rvert, \lvert\beta\rvert < 1$).
+* `discrepancy_kronecker_step3_rogers`, `discrepancy_kronecker_step3_rogers_unit_disk`:
+  Rogers-type Kronecker extension (`main.tex:923–926`, including open unit disk
+  $0 < \lvert\alpha\rvert < 1$).
 
 ## Formalization Notes
 
-All three discrepancies are documented under `## Formalization Notes` and `## Refuted Key Results`
-in `Papers/arxiv_2507_15160/README.md`.
+All three discrepancies (both at $\alpha = -1, \beta = -2$ and strictly inside the open unit disk
+$0 < \lvert\alpha\rvert, \lvert\beta\rvert < 1$) are documented under `## Formalization Notes` and
+`## Refuted Key Results` in `README.md`.
 -/
 
 public section
@@ -281,7 +288,7 @@ $q = 1/4$ ($\tau = i \log 4 / (2\pi)$), $y = i \log 2 / 2$, $z = i \log 3 / 2$, 
 all Kronecker hypotheses hold and the bilateral sum is strictly positive, whereas the right-hand
 side is strictly negative ($\le -12/5$). -/
 theorem discrepancy_kronecker_step3_single :
-    let τ : ℂ := Complex.I * (Real.log 4 / (2 * Real.pi))
+    (let τ : ℂ := Complex.I * (Real.log 4 / (2 * Real.pi))
     let q : ℂ := Complex.exp (2 * Real.pi * Complex.I * τ)
     let y : ℂ := Complex.I * (Real.log 2 / 2)
     let z : ℂ := Complex.I * (Real.log 3 / 2)
@@ -292,7 +299,7 @@ theorem discrepancy_kronecker_step3_single :
         ((1 - q ^ n * Complex.exp (2 * Complex.I * z)) * (1 - q ^ n * α))) ∧
       (∑' n : ℤ, Complex.exp (2 * (n : ℂ) * Complex.I * y) /
         ((1 - q ^ n * Complex.exp (2 * Complex.I * z)) * (1 - q ^ n * α))) ≠
-        Complex.I / (2 * (1 - q * α)) * kroneckerFunction y z τ := by
+        Complex.I / (2 * (1 - q * α)) * kroneckerFunction y z τ) := by
   intro τ q y z α
   obtain ⟨⟨hτ, hy0, hyτ, _, _⟩, ⟨hy_ne, hz_ne⟩, ⟨hq_val, hy_val, hz_val⟩⟩ := kron_params
   have hq : q = 1 / 4 := hq_val
@@ -340,7 +347,7 @@ $q = 1/4$, $y = i \log 2 / 2$, $z = i \log 3 / 2$, $\alpha = -1$, $\beta = -2$:
 all hypotheses hold and the bilateral sum is strictly positive, whereas the right-hand side is
 strictly negative ($\le -32/15$). -/
 theorem discrepancy_kronecker_step3_double :
-    let τ : ℂ := Complex.I * (Real.log 4 / (2 * Real.pi))
+    (let τ : ℂ := Complex.I * (Real.log 4 / (2 * Real.pi))
     let q : ℂ := Complex.exp (2 * Real.pi * Complex.I * τ)
     let y : ℂ := Complex.I * (Real.log 2 / 2)
     let z : ℂ := Complex.I * (Real.log 3 / 2)
@@ -356,7 +363,7 @@ theorem discrepancy_kronecker_step3_double :
         ((1 - q ^ n * Complex.exp (2 * Complex.I * z)) * (1 - q ^ n * α) * (1 - q ^ n * β))) ≠
         Complex.I * kroneckerFunction y z τ /
           (2 * (1 - q * α * Complex.exp (2 * Complex.I * y)) *
-            (1 - q * β * Complex.exp (2 * Complex.I * y))) := by
+            (1 - q * β * Complex.exp (2 * Complex.I * y)))) := by
   intro τ q y z α β
   obtain ⟨⟨hτ, hy0, hyτ, _, _⟩, ⟨hy_ne, hz_ne⟩, ⟨hq_val, hy_val, hz_val⟩⟩ := kron_params
   have hq : q = 1 / 4 := hq_val
@@ -456,7 +463,7 @@ all Kronecker hypotheses hold and the double sum converges to a strictly negativ
 ($\le -261/14105$), whereas $z_r + y_r = \pi \tau$ forces $\theta_1(z_r + y_r \mid \tau) = 0$
 and hence the right-hand side vanishes. -/
 theorem discrepancy_kronecker_step3_rogers :
-    let τ : ℂ := Complex.I * (Real.log 4 / (2 * Real.pi))
+    (let τ : ℂ := Complex.I * (Real.log 4 / (2 * Real.pi))
     let q : ℂ := Complex.exp (2 * Real.pi * Complex.I * τ)
     let y_r : ℂ := Complex.I * (Real.log 2 / 2)
     let z_r : ℂ := Complex.I * (Real.log 2 / 2)
@@ -476,7 +483,7 @@ theorem discrepancy_kronecker_step3_rogers :
           ((1 - q ^ n * Complex.exp (2 * Complex.I * z_r)) *
             (1 - q ^ m * Complex.exp (2 * Complex.I * x_r)) * (1 - q ^ (n + m) * α))) ≠
         -(kroneckerFunction y_r z_r τ * kroneckerFunction x_r w_r τ) /
-          (4 * (1 - q ^ 2 * α * Complex.exp (2 * Complex.I * (z_r + w_r)))) := by
+          (4 * (1 - q ^ 2 * α * Complex.exp (2 * Complex.I * (z_r + w_r))))) := by
   intro τ q y_r z_r x_r w_r α
   obtain ⟨⟨hτ, hy0, hyτ, hw0, hwτ⟩, ⟨hy_ne, hx_ne⟩, ⟨hq_val, hy_val, hx_val⟩⟩ := kron_params
   have hq : q = 1 / 4 := hq_val
@@ -568,6 +575,381 @@ theorem discrepancy_kronecker_step3_rogers :
       have hg_mm := hg1.mul_of_nonneg hg2 (fun _ ↦ by positivity) (fun _ ↦ by positivity)
       have hf_mm := summable_mm hrog_sum
       have hts := hf_mm.tsum_le_tsum (fun ⟨j, k⟩ ↦ rogReal_neg_neg_le j k) hg_mm
+      rw [← hg1.tsum_mul_tsum hg2 hg_mm, tsum_mul_left,
+        tsum_geometric_of_lt_one (by norm_num) (by norm_num),
+        tsum_geometric_of_lt_one (by norm_num) (by norm_num), hf_mm.tsum_prod] at hts
+      exact hts.trans_eq (by norm_num)
+    linarith
+  rw [tsum_double_ofReal hLHS_cast, hRHS_zero, ne_eq, Complex.ofReal_inj]; exact hLHS_neg.ne
+
+/-! ### Open-unit-disk Section 7.3 Step 3 Kronecker counterexamples (`main.tex:914–927`) -/
+
+private lemma one_sub_quarter_zpow_mul_ne_zero {d : ℝ} (hd0 : 0 < d) (hd1 : d < 1)
+    (hd4 : 1 < 4 * d) (n : ℤ) : (1 : ℂ) - (1 / 4 : ℂ) ^ n * (d : ℂ) ≠ 0 := by
+  have hreal : (1 : ℝ) - (1 / 4 : ℝ) ^ n * d ≠ 0 := by
+    rcases le_or_gt 0 n with hn | hn
+    · lift n to ℕ using hn
+      have hpow : (1 / 4 : ℝ) ^ (n : ℤ) ≤ 1 := by
+        rw [zpow_natCast]; exact pow_le_one₀ (by norm_num) (by norm_num)
+      nlinarith
+    · obtain ⟨k, rfl⟩ : ∃ k : ℕ, n = -((k + 1 : ℕ) : ℤ) := ⟨(-n - 1).toNat, by omega⟩
+      rw [one_div_zpow_neg]
+      have hpow : (4 : ℝ) ≤ (4 : ℝ) ^ (k + 1) := by
+        calc (4 : ℝ) = (4 : ℝ) ^ 1 := (pow_one _).symm
+          _ ≤ (4 : ℝ) ^ (k + 1) := pow_le_pow_right₀ (by norm_num) (by omega)
+      nlinarith
+  rw [show (1 : ℂ) - (1 / 4 : ℂ) ^ n * (d : ℂ) =
+      (((1 : ℝ) - (1 / 4 : ℝ) ^ n * d : ℝ) : ℂ) by push_cast; rfl]
+  exact Complex.ofReal_ne_zero.mpr hreal
+
+private lemma one_add_pos_mul_quarter_zpow_ne_zero {c : ℝ} (hc : 0 ≤ c) (n : ℤ) :
+    (1 : ℂ) + (c : ℂ) * (1 / 4 : ℂ) ^ n ≠ 0 := by
+  have hpos : (0 : ℝ) < 1 + c * (1 / 4 : ℝ) ^ n := by positivity
+  rw [show (1 : ℂ) + (c : ℂ) * (1 / 4 : ℂ) ^ n =
+      (((1 : ℝ) + c * (1 / 4 : ℝ) ^ n : ℝ) : ℂ) by push_cast; rfl]
+  exact Complex.ofReal_ne_zero.mpr hpos.ne'
+
+private noncomputable def s1UnitReal (n : ℤ) : ℝ :=
+  kronReal n / (1 + (1 / 2 : ℝ) * (1 / 4 : ℝ) ^ n)
+
+private lemma summable_s1UnitReal : Summable s1UnitReal :=
+  summable_div_one_add summable_kronReal (by norm_num)
+
+private lemma s1UnitReal_neg_tail_le (j : ℕ) :
+    -(1 / 8 : ℝ) * (1 / 8) ^ j ≤ s1UnitReal (-(j + 2 : ℤ)) := by
+  have hk : kronReal (-(j + 2 : ℤ)) ≤ 0 := by
+    dsimp only [kronReal]
+    exact kron_neg_nonpos (r := 1 / 2) (d := 1 / 3) (by norm_num) (by norm_num) (j + 1)
+  have h1 : 0 < 1 + (1 / 2 : ℝ) * (1 / 4 : ℝ) ^ (-(j + 2 : ℤ)) := by positivity
+  have hden : 1 + (1 / 4 : ℝ) ^ (-(j + 2 : ℤ)) ≤
+      2 * (1 + (1 / 2 : ℝ) * (1 / 4 : ℝ) ^ (-(j + 2 : ℤ))) := by linarith
+  have hs : 2 * s1Real (-(j + 2 : ℤ)) ≤ s1UnitReal (-(j + 2 : ℤ)) := by
+    dsimp only [s1UnitReal, s1Real]
+    rw [mul_div_assoc', div_le_div_iff₀ (by positivity) h1]
+    nlinarith
+  linarith [s1Real_neg_tail_le j]
+
+/-- Open-unit-disk counterexample to the single-factor Kronecker extension (`main.tex:915–917`) at
+$q = 1/4$ ($\tau = i \log 4 / (2\pi)$), $y = i \log 2 / 2$, $z = i \log 3 / 2$, and
+$\alpha = -1/2$ ($0 < \lvert\alpha\rvert < 1$): all Kronecker hypotheses and nonvanishing
+denominators hold and the bilateral sum is at least $-8/7$, whereas the right-hand side is at most
+$-8/3$. -/
+theorem discrepancy_kronecker_step3_single_unit_disk :
+    (let τ : ℂ := Complex.I * (Real.log 4 / (2 * Real.pi))
+    let q : ℂ := Complex.exp (2 * Real.pi * Complex.I * τ)
+    let y : ℂ := Complex.I * (Real.log 2 / 2)
+    let z : ℂ := Complex.I * (Real.log 3 / 2)
+    let α : ℂ := -1 / 2
+    0 < τ.im ∧ 0 < y.im ∧ y.im < Real.pi * τ.im ∧ 0 < z.im ∧ z.im < Real.pi * τ.im ∧
+      α ≠ 0 ∧ ‖α‖ < 1 ∧ jacobiTheta₁ z τ ≠ 0 ∧ jacobiTheta₁ y τ ≠ 0 ∧ 1 - q * α ≠ 0 ∧
+      (∀ n : ℤ, 1 - q ^ n * Complex.exp (2 * Complex.I * z) ≠ 0) ∧
+      (∀ n : ℤ, 1 - q ^ n * α ≠ 0) ∧
+      Summable (fun n : ℤ ↦ Complex.exp (2 * (n : ℂ) * Complex.I * y) /
+        ((1 - q ^ n * Complex.exp (2 * Complex.I * z)) * (1 - q ^ n * α))) ∧
+      (∑' n : ℤ, Complex.exp (2 * (n : ℂ) * Complex.I * y) /
+        ((1 - q ^ n * Complex.exp (2 * Complex.I * z)) * (1 - q ^ n * α))) ≠
+        Complex.I / (2 * (1 - q * α)) * kroneckerFunction y z τ) := by
+  intro τ q y z α
+  obtain ⟨⟨hτ, hy0, hyτ, hz0, hzτ⟩, ⟨hy_ne, hz_ne⟩, ⟨hq_val, hy_val, hz_val⟩⟩ := kron_params
+  have hq : q = 1 / 4 := hq_val
+  have hca : 1 - q * α ≠ 0 := by rw [hq]; norm_num [α]
+  have hdz : ∀ n : ℤ, 1 - q ^ n * Complex.exp (2 * Complex.I * z) ≠ 0 := fun n ↦ by
+    rw [hq, show z = kronZ from rfl, hz_val]
+    simpa using one_sub_quarter_zpow_mul_ne_zero (d := 1 / 3) (by norm_num) (by norm_num)
+      (by norm_num) n
+  have hda : ∀ n : ℤ, 1 - q ^ n * α ≠ 0 := fun n ↦ by
+    rw [hq, show α = -((1 / 2 : ℝ) : ℂ) by norm_num [α]]
+    simpa [sub_eq_add_neg, mul_neg, mul_comm] using
+      one_add_pos_mul_quarter_zpow_ne_zero (c := 1 / 2) (by norm_num) n
+  have hLHS_cast : (fun n : ℤ ↦ Complex.exp (2 * (n : ℂ) * Complex.I * y) /
+      ((1 - q ^ n * Complex.exp (2 * Complex.I * z)) * (1 - q ^ n * α))) =
+      fun n : ℤ ↦ ((s1UnitReal n : ℝ) : ℂ) := by
+    ext n; dsimp only [s1UnitReal, kronReal, α]
+    rw [exp_two_mul_int_I, hq, show y = kronY from rfl, show z = kronZ from rfl, hy_val, hz_val]
+    push_cast; rw [← div_mul_eq_div_div]; congr 2; ring
+  refine ⟨hτ, hy0, hyτ, hz0, hzτ, by norm_num [α], by norm_num [α], hz_ne, hy_ne, hca, hdz, hda,
+    by rw [hLHS_cast]; exact Complex.ofRealCLM.summable summable_s1UnitReal, ?_⟩
+  have hRHS_real : Complex.I / (2 * (1 - q * α)) * kroneckerFunction y z τ =
+      (((8 / 9 : ℝ) * ∑' n : ℤ, kronReal n : ℝ) : ℂ) := by
+    rw [show Complex.I / (2 * (1 - q * α)) * kroneckerFunction y z τ =
+        (1 / (1 - q * α)) * (Complex.I / 2 * kroneckerFunction kronY kronZ kronTau) by
+        change _ = (1 / (1 - q * α)) * (Complex.I / 2 * kroneckerFunction y z τ); field_simp [hca],
+      kron_rhs_base, show 1 / (1 - q * α) = ((8 / 9 : ℝ) : ℂ) by rw [hq]; norm_num [α],
+      ← Complex.ofReal_mul]
+  have hLHS_ge : (-8 / 7 : ℝ) ≤ ∑' n : ℤ, s1UnitReal n := by
+    rw [tsum_int_split summable_s1UnitReal]
+    have hnat_ge := tsum_nat_ge_sum_range_of_nonneg 1 (summable_int_nat summable_s1UnitReal)
+      fun n ↦ by
+      dsimp only [s1UnitReal, kronReal]
+      have hpow : (1 / 4 : ℝ) ^ n ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
+      exact div_nonneg (div_nonneg (by positivity) (by rw [zpow_natCast]; linarith)) (by positivity)
+    have hneg_ge := ge_sub_geom_of_tsum_nat_neg 1 (summable_int_neg summable_s1UnitReal)
+      (by norm_num : (0 : ℝ) ≤ 1 / 8) (by norm_num : (1 / 8 : ℝ) < 1) (C := (1 / 8 : ℝ))
+      fun j ↦ by
+      simpa only [show -(↑(j + 1) + 1 : ℤ) = -(j + 2 : ℤ) by omega, neg_mul] using
+        s1UnitReal_neg_tail_le j
+    have h0_val : s1UnitReal 0 = 1 := by dsimp only [s1UnitReal, kronReal]; norm_num
+    have hm1_val : s1UnitReal (-1) = -2 := by dsimp only [s1UnitReal, kronReal]; norm_num
+    rw [Finset.sum_range_one, Nat.cast_zero, h0_val] at hnat_ge
+    rw [Finset.sum_range_one, show (-(↑(0 : ℕ) + 1 : ℤ)) = -1 from rfl, hm1_val] at hneg_ge
+    linarith
+  rw [hLHS_cast, ← Complex.ofReal_tsum, hRHS_real, ne_eq, Complex.ofReal_inj]
+  linarith [kronReal_sum_le]
+
+private noncomputable def s2UnitReal (n : ℤ) : ℝ :=
+  s1UnitReal n / (1 + (1 / 3 : ℝ) * (1 / 4 : ℝ) ^ n)
+
+/-- Open-unit-disk counterexample to the two-factor Kronecker extension (`main.tex:919–921`) at
+$q = 1/4$, $y = i \log 2 / 2$, $z = i \log 3 / 2$, $\alpha = -1/2$, $\beta = -1/3$
+($0 < \lvert\alpha\rvert, \lvert\beta\rvert < 1$): all Kronecker hypotheses and nonvanishing
+denominators hold and the bilateral sum is at least $-1/4$, whereas the right-hand side is at most
+$-1152/425$. -/
+theorem discrepancy_kronecker_step3_double_unit_disk :
+    (let τ : ℂ := Complex.I * (Real.log 4 / (2 * Real.pi))
+    let q : ℂ := Complex.exp (2 * Real.pi * Complex.I * τ)
+    let y : ℂ := Complex.I * (Real.log 2 / 2)
+    let z : ℂ := Complex.I * (Real.log 3 / 2)
+    let α : ℂ := -1 / 2
+    let β : ℂ := -1 / 3
+    0 < τ.im ∧ 0 < y.im ∧ y.im < Real.pi * τ.im ∧ 0 < z.im ∧ z.im < Real.pi * τ.im ∧
+      α ≠ 0 ∧ β ≠ 0 ∧ α ≠ β ∧ ‖α‖ < 1 ∧ ‖β‖ < 1 ∧
+      jacobiTheta₁ z τ ≠ 0 ∧ jacobiTheta₁ y τ ≠ 0 ∧
+      1 - q * α * Complex.exp (2 * Complex.I * y) ≠ 0 ∧
+      1 - q * β * Complex.exp (2 * Complex.I * y) ≠ 0 ∧
+      (∀ n : ℤ, 1 - q ^ n * Complex.exp (2 * Complex.I * z) ≠ 0) ∧
+      (∀ n : ℤ, 1 - q ^ n * α ≠ 0) ∧ (∀ n : ℤ, 1 - q ^ n * β ≠ 0) ∧
+      Summable (fun n : ℤ ↦ Complex.exp (2 * (n : ℂ) * Complex.I * y) /
+        ((1 - q ^ n * Complex.exp (2 * Complex.I * z)) * (1 - q ^ n * α) * (1 - q ^ n * β))) ∧
+      (∑' n : ℤ, Complex.exp (2 * (n : ℂ) * Complex.I * y) /
+        ((1 - q ^ n * Complex.exp (2 * Complex.I * z)) * (1 - q ^ n * α) * (1 - q ^ n * β))) ≠
+        Complex.I * kroneckerFunction y z τ /
+          (2 * (1 - q * α * Complex.exp (2 * Complex.I * y)) *
+            (1 - q * β * Complex.exp (2 * Complex.I * y)))) := by
+  intro τ q y z α β
+  obtain ⟨⟨hτ, hy0, hyτ, hz0, hzτ⟩, ⟨hy_ne, hz_ne⟩, ⟨hq_val, hy_val, hz_val⟩⟩ := kron_params
+  have hq : q = 1 / 4 := hq_val
+  have hy : Complex.exp (2 * Complex.I * y) = 1 / 2 := hy_val
+  have hca : 1 - q * α * Complex.exp (2 * Complex.I * y) ≠ 0 := by rw [hq, hy]; norm_num [α]
+  have hcb : 1 - q * β * Complex.exp (2 * Complex.I * y) ≠ 0 := by rw [hq, hy]; norm_num [β]
+  have hdz : ∀ n : ℤ, 1 - q ^ n * Complex.exp (2 * Complex.I * z) ≠ 0 := fun n ↦ by
+    rw [hq, show z = kronZ from rfl, hz_val]
+    simpa using one_sub_quarter_zpow_mul_ne_zero (d := 1 / 3) (by norm_num) (by norm_num)
+      (by norm_num) n
+  have hda : ∀ n : ℤ, 1 - q ^ n * α ≠ 0 := fun n ↦ by
+    rw [hq, show α = -((1 / 2 : ℝ) : ℂ) by norm_num [α]]
+    simpa [sub_eq_add_neg, mul_neg, mul_comm] using
+      one_add_pos_mul_quarter_zpow_ne_zero (c := 1 / 2) (by norm_num) n
+  have hdb : ∀ n : ℤ, 1 - q ^ n * β ≠ 0 := fun n ↦ by
+    rw [hq, show β = -((1 / 3 : ℝ) : ℂ) by norm_num [β]]
+    simpa [sub_eq_add_neg, mul_neg, mul_comm] using
+      one_add_pos_mul_quarter_zpow_ne_zero (c := 1 / 3) (by norm_num) n
+  have hLHS_cast : (fun n : ℤ ↦ Complex.exp (2 * (n : ℂ) * Complex.I * y) /
+      ((1 - q ^ n * Complex.exp (2 * Complex.I * z)) * (1 - q ^ n * α) * (1 - q ^ n * β))) =
+      fun n : ℤ ↦ ((s2UnitReal n : ℝ) : ℂ) := by
+    ext n; dsimp only [s2UnitReal, s1UnitReal, kronReal, α, β]
+    rw [exp_two_mul_int_I, hq, hy, show z = kronZ from rfl, hz_val]
+    push_cast; rw [← div_mul_eq_div_div, ← div_mul_eq_div_div]; congr 1; ring
+  have hs2_sum : Summable s2UnitReal := summable_div_one_add summable_s1UnitReal (by norm_num)
+  refine ⟨hτ, hy0, hyτ, hz0, hzτ, by norm_num [α], by norm_num [β], by norm_num [α, β],
+    by norm_num [α], by norm_num [β], hz_ne, hy_ne, hca, hcb, hdz, hda, hdb,
+    by rw [hLHS_cast]; exact Complex.ofRealCLM.summable hs2_sum, ?_⟩
+  have hRHS_real : Complex.I * kroneckerFunction y z τ /
+      (2 * (1 - q * α * Complex.exp (2 * Complex.I * y)) *
+        (1 - q * β * Complex.exp (2 * Complex.I * y))) =
+      (((384 / 425 : ℝ) * ∑' n : ℤ, kronReal n : ℝ) : ℂ) := by
+    rw [show Complex.I * kroneckerFunction y z τ /
+        (2 * (1 - q * α * Complex.exp (2 * Complex.I * y)) *
+          (1 - q * β * Complex.exp (2 * Complex.I * y))) =
+        (1 / ((1 - q * α * Complex.exp (2 * Complex.I * y)) *
+          (1 - q * β * Complex.exp (2 * Complex.I * y)))) *
+        (Complex.I / 2 * kroneckerFunction kronY kronZ kronTau) by
+        change _ = _ * (Complex.I / 2 * kroneckerFunction y z τ); field_simp [hca, hcb],
+      kron_rhs_base, show 1 / ((1 - q * α * Complex.exp (2 * Complex.I * y)) *
+        (1 - q * β * Complex.exp (2 * Complex.I * y))) = ((384 / 425 : ℝ) : ℂ) by
+        rw [hq, hy]; norm_num [α, β], ← Complex.ofReal_mul]
+  have hLHS_ge : (-1 / 4 : ℝ) ≤ ∑' n : ℤ, s2UnitReal n := by
+    rw [tsum_int_split hs2_sum]
+    have hnat_ge := tsum_nat_ge_sum_range_of_nonneg 1 (summable_int_nat hs2_sum) fun n ↦ by
+      dsimp only [s2UnitReal, s1UnitReal, kronReal]
+      have hpow : (1 / 4 : ℝ) ^ n ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
+      exact div_nonneg (div_nonneg (div_nonneg (by positivity) (by rw [zpow_natCast]; linarith))
+        (by positivity)) (by positivity)
+    have hneg_ge := ge_sub_geom_of_tsum_nat_neg 1 (summable_int_neg hs2_sum)
+      (by norm_num : (0 : ℝ) ≤ 1 / 8) (by norm_num : (1 / 8 : ℝ) < 1) (C := (1 / 8 : ℝ))
+      fun j ↦ by
+      have hs1_le : s1UnitReal (-(j + 2 : ℤ)) ≤ 0 := by
+        dsimp only [s1UnitReal]; exact div_nonpos_of_nonpos_of_nonneg
+          (kron_neg_nonpos (by norm_num) (by norm_num) (j + 1)) (by positivity)
+      have h0 : 0 ≤ (1 / 4 : ℝ) ^ (-(j + 2 : ℤ)) := by positivity
+      have hs1_s2 : s1UnitReal (-(j + 2 : ℤ)) ≤ s2UnitReal (-(j + 2 : ℤ)) := by
+        dsimp only [s2UnitReal]; exact (le_div_iff₀ (by linarith)).mpr (by nlinarith)
+      simpa only [show -(↑(j + 1) + 1 : ℤ) = -(j + 2 : ℤ) by omega, neg_mul] using
+        (s1UnitReal_neg_tail_le j).trans hs1_s2
+    have h0_val : s2UnitReal 0 = 3 / 4 := by
+      simp only [s2UnitReal, s1UnitReal, kronReal]; norm_num
+    have hm1_val : s2UnitReal (-1) = -6 / 7 := by
+      simp only [s2UnitReal, s1UnitReal, kronReal]; norm_num
+    rw [Finset.sum_range_one, Nat.cast_zero, h0_val] at hnat_ge
+    rw [Finset.sum_range_one, show (-(↑(0 : ℕ) + 1 : ℤ)) = -1 from rfl, hm1_val] at hneg_ge
+    linarith
+  rw [hLHS_cast, ← Complex.ofReal_tsum, hRHS_real, ne_eq, Complex.ofReal_inj]
+  linarith [kronReal_sum_le]
+
+private noncomputable def rogUnitReal (n m : ℤ) : ℝ :=
+  aRog n * bRog m / (1 + (1 / 2 : ℝ) * (1 / 4 : ℝ) ^ (n + m))
+
+/-- Open-unit-disk counterexample to the Rogers-type Kronecker extension (`main.tex:923–926`) at
+$q = 1/4$ ($\tau = i \log 4 / (2\pi)$), $y_r = z_r = i \log 2 / 2$,
+$x_r = w_r = i \log 3 / 2$, $\alpha = -1/2$ ($0 < \lvert\alpha\rvert < 1$):
+all Kronecker hypotheses and nonvanishing denominators hold and the double sum converges to a
+strictly negative real number, whereas the right-hand side vanishes. -/
+theorem discrepancy_kronecker_step3_rogers_unit_disk :
+    (let τ : ℂ := Complex.I * (Real.log 4 / (2 * Real.pi))
+    let q : ℂ := Complex.exp (2 * Real.pi * Complex.I * τ)
+    let y_r : ℂ := Complex.I * (Real.log 2 / 2)
+    let z_r : ℂ := Complex.I * (Real.log 2 / 2)
+    let x_r : ℂ := Complex.I * (Real.log 3 / 2)
+    let w_r : ℂ := Complex.I * (Real.log 3 / 2)
+    let α : ℂ := -1 / 2
+    0 < τ.im ∧ 0 < y_r.im ∧ y_r.im < Real.pi * τ.im ∧ 0 < w_r.im ∧ w_r.im < Real.pi * τ.im ∧
+      α ≠ 0 ∧ ‖α‖ < 1 ∧ jacobiTheta₁ y_r τ ≠ 0 ∧ jacobiTheta₁ z_r τ ≠ 0 ∧
+      jacobiTheta₁ x_r τ ≠ 0 ∧ jacobiTheta₁ w_r τ ≠ 0 ∧
+      1 - q ^ 2 * α * Complex.exp (2 * Complex.I * (z_r + w_r)) ≠ 0 ∧
+      (∀ n : ℤ, 1 - q ^ n * Complex.exp (2 * Complex.I * z_r) ≠ 0) ∧
+      (∀ m : ℤ, 1 - q ^ m * Complex.exp (2 * Complex.I * x_r) ≠ 0) ∧
+      (∀ k : ℤ, 1 - q ^ k * α ≠ 0) ∧
+      Summable (Function.uncurry fun n m : ℤ ↦
+        Complex.exp (2 * Complex.I * ((n : ℂ) * z_r + (m : ℂ) * w_r)) /
+          ((1 - q ^ n * Complex.exp (2 * Complex.I * z_r)) *
+            (1 - q ^ m * Complex.exp (2 * Complex.I * x_r)) * (1 - q ^ (n + m) * α))) ∧
+      (∑' n : ℤ, ∑' m : ℤ,
+        Complex.exp (2 * Complex.I * ((n : ℂ) * z_r + (m : ℂ) * w_r)) /
+          ((1 - q ^ n * Complex.exp (2 * Complex.I * z_r)) *
+            (1 - q ^ m * Complex.exp (2 * Complex.I * x_r)) * (1 - q ^ (n + m) * α))) ≠
+        -(kroneckerFunction y_r z_r τ * kroneckerFunction x_r w_r τ) /
+          (4 * (1 - q ^ 2 * α * Complex.exp (2 * Complex.I * (z_r + w_r))))) := by
+  intro τ q y_r z_r x_r w_r α
+  obtain ⟨⟨hτ, hy0, hyτ, hw0, hwτ⟩, ⟨hy_ne, hx_ne⟩, ⟨hq_val, hy_val, hx_val⟩⟩ := kron_params
+  have hq : q = 1 / 4 := hq_val
+  have ha_sum : Summable aRog := summable_kron_real (by norm_num) (by norm_num) (by norm_num)
+  have hb_sum : Summable bRog := summable_kron_real (by norm_num) (by norm_num) (by norm_num)
+  have hrog_sum : Summable (Function.uncurry rogUnitReal) := by
+    refine (summable_prod_mul ha_sum hb_sum).norm.of_norm_bounded fun ⟨n, m⟩ ↦ ?_
+    have h0 : 0 ≤ (1 / 4 : ℝ) ^ (n + m) := by positivity
+    rw [Function.uncurry_apply_pair]; dsimp only [rogUnitReal]
+    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_div,
+      abs_of_pos (by linarith : 0 < 1 + (1 / 2 : ℝ) * (1 / 4 : ℝ) ^ (n + m))]
+    exact div_le_self (abs_nonneg _) (by linarith)
+  have hLHS_cast : (fun p : ℤ × ℤ ↦
+      Complex.exp (2 * Complex.I * ((p.1 : ℂ) * z_r + (p.2 : ℂ) * w_r)) /
+        ((1 - q ^ p.1 * Complex.exp (2 * Complex.I * z_r)) *
+          (1 - q ^ p.2 * Complex.exp (2 * Complex.I * x_r)) * (1 - q ^ (p.1 + p.2) * α))) =
+      fun p : ℤ × ℤ ↦ ((rogUnitReal p.1 p.2 : ℝ) : ℂ) := by
+    ext ⟨n, m⟩; dsimp only [rogUnitReal, aRog, bRog, α]
+    rw [show 2 * Complex.I * ((n : ℂ) * z_r + (m : ℂ) * w_r) =
+        2 * (n : ℂ) * Complex.I * kronY + 2 * (m : ℂ) * Complex.I * kronZ by
+        dsimp only [z_r, w_r, kronY, kronZ]; ring, Complex.exp_add, exp_two_mul_int_I,
+      exp_two_mul_int_I, hq, show z_r = kronY from rfl, show x_r = kronZ from rfl, hy_val, hx_val]
+    push_cast; rw [div_mul_div_comm, div_div]; congr 1; ring
+  have h1_ne : 1 - q ^ 2 * α * Complex.exp (2 * Complex.I * (z_r + w_r)) ≠ 0 := by
+    rw [show 2 * Complex.I * (z_r + w_r) = 2 * Complex.I * kronY + 2 * Complex.I * kronZ by
+      dsimp only [z_r, w_r, kronY, kronZ]; ring, Complex.exp_add, hq, hy_val, hx_val]
+    norm_num [α]
+  have hdz : ∀ n : ℤ, 1 - q ^ n * Complex.exp (2 * Complex.I * z_r) ≠ 0 := fun n ↦ by
+    rw [hq, show z_r = kronY from rfl, hy_val]
+    simpa using one_sub_quarter_zpow_mul_ne_zero (d := 1 / 2) (by norm_num) (by norm_num)
+      (by norm_num) n
+  have hdx : ∀ m : ℤ, 1 - q ^ m * Complex.exp (2 * Complex.I * x_r) ≠ 0 := fun m ↦ by
+    rw [hq, show x_r = kronZ from rfl, hx_val]
+    simpa using one_sub_quarter_zpow_mul_ne_zero (d := 1 / 3) (by norm_num) (by norm_num)
+      (by norm_num) m
+  have hda : ∀ k : ℤ, 1 - q ^ k * α ≠ 0 := fun k ↦ by
+    rw [hq, show α = -((1 / 2 : ℝ) : ℂ) by norm_num [α]]
+    simpa [sub_eq_add_neg, mul_neg, mul_comm] using
+      one_add_pos_mul_quarter_zpow_ne_zero (c := 1 / 2) (by norm_num) k
+  refine ⟨hτ, hy0, hyτ, hw0, hwτ, by norm_num [α], by norm_num [α], hy_ne, hy_ne, hx_ne, hx_ne,
+    h1_ne, hdz, hdx, hda,
+    by rw [show (Function.uncurry _) = _ from hLHS_cast]
+       exact Complex.ofRealCLM.summable hrog_sum, ?_⟩
+  have hRHS_zero : -(kroneckerFunction y_r z_r τ * kroneckerFunction x_r w_r τ) /
+      (4 * (1 - q ^ 2 * α * Complex.exp (2 * Complex.I * (z_r + w_r)))) = ((0 : ℝ) : ℂ) := by
+    have hpi : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
+    have hzy : z_r + y_r = 0 + (Real.pi : ℂ) * τ := by
+      dsimp only [z_r, y_r, τ]
+      rw [show Real.log 4 = 2 * Real.log 2 by
+        rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]; norm_num]
+      push_cast; field_simp [hpi]; ring
+    have htheta_zero : jacobiTheta₁ (z_r + y_r) τ = 0 := by
+      rw [hzy, show τ = kronTau from rfl, jacobiTheta₁_add_pi_mul_tau hτ 0, jacobiTheta₁_zero]
+      simp
+    rw [kroneckerFunction_eq_zero_of_theta_add_eq_zero htheta_zero]
+    simp
+  have hLHS_neg : ∑' n : ℤ, ∑' m : ℤ, rogUnitReal n m < 0 := by
+    rw [tsum_prod_int_split hrog_sum]
+    have ha_nat := summable_int_nat ha_sum; have hb_nat := summable_int_nat hb_sum
+    have ha0 (n : ℕ) : 0 ≤ aRog n := by
+      dsimp only [aRog]; have hpow : (1 / 4 : ℝ) ^ n ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
+      exact div_nonneg (by positivity) (by rw [zpow_natCast]; linarith)
+    have hb0 (m : ℕ) : 0 ≤ bRog m := by
+      dsimp only [bRog]; have hpow : (1 / 4 : ℝ) ^ m ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
+      exact div_nonneg (by positivity) (by rw [zpow_natCast]; linarith)
+    have hQpp : ∑' n : ℕ, ∑' m : ℕ, rogUnitReal n m ≤ 45 / 7 := by
+      have hf_pp := summable_nn hrog_sum; have hab_nat := ha_nat.mul_of_nonneg hb_nat ha0 hb0
+      have hts := hf_pp.tsum_le_tsum (fun ⟨n, m⟩ ↦ by
+        dsimp only [rogUnitReal]; have h0 : 0 ≤ (1 / 4 : ℝ) ^ ((n : ℤ) + (m : ℤ)) := by positivity
+        exact div_le_self (mul_nonneg (ha0 n) (hb0 m)) (by linarith)) hab_nat
+      rw [← ha_nat.tsum_mul_tsum hb_nat hab_nat, hf_pp.tsum_prod] at hts
+      have ha_le := kron_nat_sum_le (r := 1 / 2) (d := 1 / 2) (by norm_num) (by norm_num)
+        (by norm_num) (by norm_num) ha_nat
+      have hb_le := kron_nat_sum_le (r := 1 / 3) (d := 1 / 3) (by norm_num) (by norm_num)
+        (by norm_num) (by norm_num) hb_nat
+      dsimp only [aRog, bRog] at ha_le hb_le hts; norm_num at ha_le hb_le
+      exact hts.trans
+        ((mul_le_mul ha_le hb_le (tsum_nonneg hb0) (by norm_num)).trans_eq (by norm_num))
+    have hQpn : ∑' n : ℕ, ∑' k : ℕ, rogUnitReal n (-(k + 1 : ℤ)) ≤ -2494 / 217 := by
+      have hf_pn := summable_pn hrog_sum
+      have houter : Summable fun n : ℕ ↦ ∑' k : ℕ, rogUnitReal n (-(k + 1 : ℤ)) :=
+        (hf_pn.hasSum.prod_fiberwise fun n ↦ (hf_pn.prod_factor n).hasSum).summable
+      have hneg (n k : ℕ) : rogUnitReal n (-(k + 1 : ℤ)) ≤ 0 := div_nonpos_of_nonpos_of_nonneg
+        (mul_nonpos_of_nonneg_of_nonpos (ha0 n) (kron_neg_nonpos (by norm_num) (by norm_num) k))
+        (by positivity)
+      have h1 := (tsum_nat_le_sum_range_of_nonpos 3 houter fun n ↦ tsum_nonpos (hneg n)).trans
+        (Finset.sum_le_sum fun n _ ↦ by
+          simpa only [Finset.sum_range_one, Nat.cast_zero, zero_add] using
+            tsum_nat_le_sum_range_of_nonpos 1 (g := fun k : ℕ ↦ rogUnitReal n (-(k + 1 : ℤ)))
+              (hf_pn.prod_factor n) (hneg n))
+      exact h1.trans_eq (by
+        simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add,
+          rogUnitReal, aRog, bRog]; norm_num)
+    have hQnp : ∑' j : ℕ, ∑' m : ℕ, rogUnitReal (-(j + 1 : ℤ)) m ≤ 0 :=
+      tsum_nonpos fun j ↦ tsum_nonpos fun m ↦ div_nonpos_of_nonpos_of_nonneg
+        (mul_nonpos_of_nonpos_of_nonneg (kron_neg_nonpos (by norm_num) (by norm_num) j) (hb0 m))
+        (by positivity)
+    have hQmm : ∑' j : ℕ, ∑' k : ℕ, rogUnitReal (-(j + 1 : ℤ)) (-(k + 1 : ℤ)) ≤ 288 / 91 := by
+      have hg1 := (summable_geometric_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 8)
+        (by norm_num)).mul_left (9 / 4 : ℝ)
+      have hg2 := summable_geometric_of_lt_one (by norm_num : (0 : ℝ) ≤ 3 / 16) (by norm_num)
+      have hg_mm := hg1.mul_of_nonneg hg2 (fun _ ↦ by positivity) (fun _ ↦ by positivity)
+      have hf_mm := summable_mm hrog_sum
+      have hpt : ∀ p : ℕ × ℕ,
+          rogUnitReal (-(p.1 + 1 : ℤ)) (-(p.2 + 1 : ℤ)) ≤
+            (9 / 4 : ℝ) * (1 / 8) ^ p.1 * (3 / 16) ^ p.2 := fun ⟨j, k⟩ ↦ by
+        have hpos1 : 0 < 1 + (1 / 2 : ℝ) * (1 / 4 : ℝ) ^ (-(j + 1 : ℤ) + -(k + 1 : ℤ)) := by
+          positivity
+        have hpos2 : 0 < 1 + (1 / 4 : ℝ) ^ (-(j + 1 : ℤ) + -(k + 1 : ℤ)) := by positivity
+        have hnum_nn : 0 ≤ aRog (-(j + 1 : ℤ)) * bRog (-(k + 1 : ℤ)) :=
+          mul_nonneg_of_nonpos_of_nonpos
+            (kron_neg_nonpos (by norm_num) (by norm_num) j)
+            (kron_neg_nonpos (by norm_num) (by norm_num) k)
+        have hden : 1 + (1 / 4 : ℝ) ^ (-(j + 1 : ℤ) + -(k + 1 : ℤ)) ≤
+            2 * (1 + (1 / 2 : ℝ) * (1 / 4 : ℝ) ^ (-(j + 1 : ℤ) + -(k + 1 : ℤ))) := by linarith
+        have hle2 : rogUnitReal (-(j + 1 : ℤ)) (-(k + 1 : ℤ)) ≤
+            2 * rogReal (-(j + 1 : ℤ)) (-(k + 1 : ℤ)) := by
+          dsimp only [rogUnitReal, rogReal]
+          rw [mul_div_assoc', div_le_div_iff₀ hpos1 hpos2]
+          nlinarith
+        linarith [rogReal_neg_neg_le j k]
+      have hts := hf_mm.tsum_le_tsum hpt hg_mm
       rw [← hg1.tsum_mul_tsum hg2 hg_mm, tsum_mul_left,
         tsum_geometric_of_lt_one (by norm_num) (by norm_num),
         tsum_geometric_of_lt_one (by norm_num) (by norm_num), hf_mm.tsum_prod] at hts

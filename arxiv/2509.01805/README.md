@@ -1,5 +1,7 @@
 # Formalization of *Wave-number lock-in in buckled elastic structures: an analogue to parametric instabilities* (`arXiv:2509.01805v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 mathematical formalization of the analytical theory, Floquet–Hill spectral formulation,
 unmodulated buckling thresholds, Bloch wave unit-cell reductions, and statement repairs from
 [`arXiv:2509.01805v1`](https://arxiv.org/abs/2509.01805v1), verified under standard Lean axioms
@@ -19,7 +21,7 @@ unmodulated buckling thresholds, Bloch wave unit-cell reductions, and statement 
 
 - **Verified unconditionally under standard Lean axioms**:
   - Physical parameterizations, dimensional nonlinear and linearized equations of motion, and exact time/space nondimensionalizations for both the vertically driven inverted pendulum (`InvertedPendulum`) and the axially compressed Euler–Bernoulli beam on a spatially modulated Winkler foundation (`WinklerBeam`).
-  - Complete proof of the unmodulated (`K₁ = 0`) Winkler buckling threshold $P_{\mathrm{cr}} = 2\sqrt{K_0 EI}$ ($\bar{P}_{\mathrm{cr}} = 8\pi^2$) and minimal buckling wavelength $\lambda_0 = 2\pi(EI/K_0)^{1/4}$, including nonexistence of bounded nontrivial solutions below threshold via biquadratic characteristic root analysis (`PaperLib.Analysis.ODE.Biquadratic`).
+  - Complete proof of the unmodulated (`K₁ = 0`) Winkler buckling threshold $P_{\mathrm{cr}} = 2\sqrt{K_0 EI}$ ($\bar{P}_{\mathrm{cr}} = 8\pi^2$) and minimal buckling wavelength $\lambda_0 = 2\pi(EI/K_0)^{1/4}$, including nonexistence of nontrivial globally bounded $C^4$ solutions, periodic/sinusoidal modes, and purely imaginary characteristic roots below threshold (`unmod_no_bounded_nontrivial_below_pCritUnmod`, `unmod_eq_zero_of_isBounded_isWinklerSol`, `PaperLib.Analysis.ODE.Biquadratic`).
   - First-order companion systems $J(\xi)$, continuous periodic propagator theory, Liouville–Floquet monodromy determinants ($\exp(-\bar{C} T)$ for the pendulum; $1$ for the Winkler beam), exact three-mode Fourier expansions $J_0 + J_1 e^{i\bar{\Omega}\xi} + J_{-1} e^{-i\bar{\Omega}\xi}$, infinite Hill harmonic-balance equivalence for $C^1$ Floquet series, and finite Hill truncation matrices (`(2M+1)N`, in particular `38 × 38` at `M = 9`) with exact overflow residuals (`PaperLib.Analysis.ODE.HillHarmonicBalance.{Companion,FloquetModes,HarmonicBalance}`).
   - Time-Brillouin zone folding, non-existence of single-harmonic Hill modes under nonzero modulation, exact rational subharmonic periodicity ($qT$-periodicity), and non-periodicity (`¬ Function.IsPosPeriodic`) of irrational Floquet/Bloch modes via Bohr–Fourier spectra (`PaperLib.Analysis.Fourier.Quasiperiodic`).
   - Initial-value unboundedness vs. boundary-value bounded mode selection, Liouville damping-removal transformation, underdamped non-lock-in damping rate ($\Re(s) = -\bar{C}/2$) and exponential decay vs. instability frequency lock-in ($\Im(s)/\bar{\Omega} \in \{0, 1/2\}$), and rigorous Gronwall–Duhamel–Wronskian monodromy bounds for a concrete damped subharmonic lock-in pendulum (`C̄ = 1/80`, `Ā = 1/20`, `Ω̄ = 2`).
@@ -29,19 +31,19 @@ unmodulated buckling thresholds, Bloch wave unit-cell reductions, and statement 
 
 ## Source-to-Formalization Mapping
 
-All paper-specific definitions and theorems live inside `namespace Papers.arxiv_2509_01805`, re-exported by [`Papers/arxiv_2509_01805.lean`](Papers/arxiv_2509_01805/):
+All paper-specific definitions and theorems live inside `namespace Papers.arxiv_2509_01805` under [`Papers/arxiv_2509_01805/`](Papers/arxiv_2509_01805/):
 
 | Source section (`mainPRL.tex`) | Formalization module | Key mathematical content |
 | :--- | :--- | :--- |
 | Main text *"A boundary value analogue"* (ll. 104–147); Appendix B (*Modulated Winkler Foundation*, ll. 350–453); Appendix C.2 (ll. 683–760) | [`Winkler.lean`](Papers/arxiv_2509_01805/Winkler.lean) | `WinklerBeam`, `IsWinklerSol`, `IsNondimWinklerSol`, unmodulated threshold `P_cr = 2√(K₀ EI)` & minimality, `4 × 4` companion `winklerJ`, unit monodromy det, repaired `J₁ = J₋₁` (`-8π⁴ K̄`), `(0.4, 0.42)`, `(0.4, 0.57)`, `(0, 1/3)` benchmarks |
-| Main text *"A physical realization"* (ll. 155–227); Appendix D (Sections D.1–D.2, ll. 763–919, 976) | [`BlochStrip.lean`](Papers/arxiv_2509_01805/BlochStrip.lean) | `ModulatedStrip`, `lamRec = 3.256 H₀`, `IsBlochPerturbation`, conjugation folding to `[0, 0.5/L*]`, `extendedWavenumber`, repaired `blochExtend` & `continuous_blochExtend`, `ZMod (2 ^ 14)` DFT symmetry, experimental/FE strips |
+| Main text *"A physical realization"* (ll. 155–227); Appendix D (Sections D.1–D.2, ll. 763–919, 976) | [`BlochStrip.lean`](Papers/arxiv_2509_01805/BlochStrip.lean) | `ModulatedStrip`, `lamRec = 3.256 H₀`, `IsBlochPerturbation`, conjugation folding to `[0, 0.5/L*]`, `extendedWavenumber`, `paperBlochReconstruction`, repaired `blochExtend` & `continuous_blochExtend`, `ZMod (2 ^ 14)` DFT symmetry, experimental/FE strips |
 | Appendix A (*Parametric Pendulum*, ll. 261–348); Appendix C.1 (ll. 621–654) | [`Pendulum.lean`](Papers/arxiv_2509_01805/Pendulum.lean) | `InvertedPendulum`, `IsNonlinearPendulumSol`, equilibrium `θ = 0`, rescaled & linearized ODEs, `IsNondimPendulumSol`, `2 × 2` companion `pendulumJ`, Liouville det `exp (-C̄ T)`, three-mode Fourier expansion, `paperDampedPendulum`, `lockInCounterexamplePendulum` |
 | Main text (ll. 133–146); Appendix C (*Floquet Theory*, ll. 456–760) | [`FloquetHill.lean`](Papers/arxiv_2509_01805/FloquetHill.lean) | `hasDerivAt_floquetSeries_pendulum_iff_hillApply`, `pendulumHillMatrix` (`38 × 38` at `M = 9`), `winklerHillMatrix`, truncated ODE residuals, Brillouin folding, non-single-harmonic coupling, irrational non-periodicity, IVP vs. BVP stability, Hill & `1/3`-subharmonic errata |
 | Appendix C.1 (Eq. (53), ll. 660–672); Appendix C.2 (l. 748) | [`DampedLockIn.lean`](Papers/arxiv_2509_01805/DampedLockIn.lean) | `liouvilleJ`, `isNondimPendulumSol_iff_liouville`, multiplier scaling, conjugate symmetry, underdamped non-lock-in decay `floquetMode_pendulum_decay_of_nonLockIn`, instability lock-in `floquetMode_pendulum_lockIn_of_re_pos`, Eq. (53) errata, Gronwall/Duhamel/Wronskian `source_erratum_damped_lockIn_threshold` |
 
 ### Reusable Mathematical Infrastructure
 
-- [`PaperLib/Analysis/ODE/Biquadratic.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Analysis/ODE/Biquadratic.lean): fourth-order biquadratic characteristic polynomials and bounded-solution nonexistence below critical damping/load.
+- [`PaperLib/Analysis/ODE/Biquadratic.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Analysis/ODE/Biquadratic.lean): one-dimensional Helmholtz operators, harmonic-oscillator classification, fourth-order biquadratic characteristic polynomials and discriminants (`ODE.biquadraticPoly`, `ODE.biquadraticDisc`), and four-mode classification of `ODE.IsBiquadraticODESol` for `b < 0` (used with `Papers/arxiv_2509_01805/Winkler.lean` for bounded-solution nonexistence below critical load).
 - [`PaperLib/Analysis/ODE/ComplexFloquet.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Analysis/ODE/ComplexFloquet.lean): complex matrix Floquet representations, multiplier characterization, and time-Brillouin folding numbers.
 - [`PaperLib/Analysis/ODE/HillHarmonicBalance/Companion.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Analysis/ODE/HillHarmonicBalance/Companion.lean), [`FloquetModes.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Analysis/ODE/HillHarmonicBalance/FloquetModes.lean), and [`HarmonicBalance.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Analysis/ODE/HillHarmonicBalance/HarmonicBalance.lean): $n$-th order scalar companion systems, `floquetMode` conjugation/stability/subharmonics, Bohr–Fourier quasiperiodic non-periodicity, exact `hillApply` equivalence, and finite `hillTruncMatrix` overflow residuals.
 - [`PaperLib/Analysis/Fourier/Quasiperiodic.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Analysis/Fourier/Quasiperiodic.lean): Bohr–Fourier coefficients and non-periodicity from two incommensurate nonzero frequencies.
@@ -58,9 +60,13 @@ lake exe runLinter --no-build \
   Papers.arxiv_2509_01805.Winkler \
   Papers.arxiv_2509_01805.BlochStrip \
   Papers.arxiv_2509_01805.FloquetHill \
-  Papers.arxiv_2509_01805.DampedLockIn \
-  Papers.arxiv_2509_01805
-lake exe axioms --module Papers.arxiv_2509_01805
+  Papers.arxiv_2509_01805.DampedLockIn
+lake exe axioms \
+  --module Papers.arxiv_2509_01805.Pendulum \
+  --module Papers.arxiv_2509_01805.Winkler \
+  --module Papers.arxiv_2509_01805.BlochStrip \
+  --module Papers.arxiv_2509_01805.FloquetHill \
+  --module Papers.arxiv_2509_01805.DampedLockIn
 ```
 
 ## Formalization Notes
@@ -104,8 +110,8 @@ All line and section references below refer to the compiled text in
 - **Discrepancy**:
   Every rational value $p/q \in \mathbb{Q}$ ($q \in \mathbb{N}_{>0}$) produces a strictly periodic subharmonic mode of period $q\bar{T}$ (respectively $q\lambda_{\mathrm{mod}}$); only irrational values $\Im(s)/\bar{\Omega} \notin \mathbb{Q}$ (with at least two nonzero Fourier harmonics) produce genuine non-periodic modes (`¬ Function.IsPosPeriodic`). In particular, finite-resolution DFT peaks such as $\tilde{\nu}\lambda_{\mathrm{mod}} = 0.71$ (l. 217) correspond mathematically to rational subharmonics of period $100\,\lambda_{\mathrm{mod}}$ unless the true infinite-strip wavenumber ratio is irrational.
 - **Physical counterexamples & repairs**:
-  - `source_erratum_pendulum_rational_subharmonic` (`Papers/arxiv_2509_01805/FloquetHill.lean`): physical unforced undamped pendulum `{ M := 1, L := 1, k := 2, c := 0, g := 1, A := 0, Ω := 3 }` has $s = i$ in the first Brillouin zone with $\Im(s)/\bar{\Omega} = 1/3 \in (0, 1/2)$, and $\cos(\tau)$ is a nontrivial `IsNondimPendulumSol` with exact period $3\bar{T} = 2\pi$ (neither $\bar{T}$- nor $2\bar{T}$-periodic).
-  - `paperWinklerBeam_unmod_subharmonic_regime` (`Papers/arxiv_2509_01805/Winkler.lean`): unmodulated physical beam `paperWinklerBeam 0 (1 / 3) (8 * Real.pi ^ 2)` has $\bar{\lambda} = 1/3$ and critical buckling mode $\cos(2\pi\bar{x})$ of exact period $3\bar{\lambda} = 1$.
+  - `source_erratum_pendulum_rational_subharmonic` (`Papers/arxiv_2509_01805/FloquetHill.lean`): physical unforced undamped pendulum `{ M := 1, L := 1, k := 2, c := 0, g := 1, A := 0, Ω := 3 }` has Floquet mode $(s, r)$ with $s = i$ in the first Brillouin zone ($\Im(s)/\bar{\Omega} = 1/3 \in (0, 1/2)$), $\bar{T}$-periodic factor $r(\tau) = [1, i]^\top$, and real first coordinate $\cos(\tau)$ solving `IsNondimPendulumSol` with exact period $3\bar{T} = 2\pi$ (neither $\bar{T}$- nor $2\bar{T}$-periodic).
+  - `paperWinklerBeam_unmod_subharmonic_regime` (`Papers/arxiv_2509_01805/Winkler.lean`): unmodulated physical beam `paperWinklerBeam 0 (1 / 3) (8 * Real.pi ^ 2)` has $\bar{\lambda} = 1/3$, first-Brillouin Floquet mode $(s, r)$ with $s = 2\pi i$ ($\Im(s)/\bar{\Omega} = 1/3 \in (0, 1/2)$) and $\bar{\lambda}$-periodic factor $r(\bar{x}) = [1, s, s^2, s^3]^\top$, and critical buckling mode $\cos(2\pi\bar{x})$ of exact minimal period $3\bar{\lambda} = 1$ (neither $\bar{\lambda}$- nor $2\bar{\lambda}$-periodic, matching `unmod_exists_bounded_periodic_sol_at_pCritUnmod`).
   - Repaired dichotomy: `ODE.periodic_floquetMode_of_im_div_rat` / `periodic_reBlochMode_of_mul_eq_div_nat` (rational case) and `pendulum_not_isPosPeriodic_hillSol_of_irrational` / `winkler_not_isPosPeriodic_hillSol_of_irrational` / `not_isPosPeriodic_reBlochMode_of_irrational` (irrational case).
 
 ### 5. Real Bloch Unit-Cell Reconstruction Formula (Appendix D.2, ll. 912–915)
@@ -115,7 +121,7 @@ All line and section references below refer to the compiled text in
 - **Discrepancy**:
   From the Bloch periodicity condition $\mathbf{u}(x) = \Re\!\big(e^{i 2\pi \tilde{\nu} L^* \eta} (\mathbf{u}^{\mathrm{Re}}(x_{\mathrm{cell}}) + i\,\mathbf{u}^{\mathrm{Im}}(x_{\mathrm{cell}}))\big)$, the printed formula (i) omits the Bloch wavenumber $\tilde{\nu}$ in the trigonometric arguments $2\pi \tilde{\nu} L^* \eta$, (ii) swaps $\cos$/$\sin$ and flips the minus sign of $\Re((\cos\theta + i\sin\theta)(u^{\mathrm{Re}} + i u^{\mathrm{Im}}))$, and (iii) evaluates the unit-cell eigenmodes at the unbounded ratio $x^* = x / L^*$ rather than the cell-local coordinate $x_{\mathrm{cell}} = x - \eta L^* = L^* \mathrm{fract}(x/L^*) \in [0, L^*)$.
 - **Witness & repair** (`Papers/arxiv_2509_01805/BlochStrip.lean`):
-  `paperReconstruction_not_blochPeriodic_example` records the discrepancy on a unit real eigenmode (`L^* = 1.5`, `ν̃ = 0`, `x = 1.5`), whereas `blochCellCoord`, `blochExtend`, `isBlochPerturbation_blochExtend`, `blochExtend_re_eq`, and `continuous_blochExtend` establish the repaired formula $\mathbf{u}^{\mathrm{Re}}(x_{\mathrm{cell}})\cos(2\pi \tilde{\nu} L^* \eta) - \mathbf{u}^{\mathrm{Im}}(x_{\mathrm{cell}})\sin(2\pi \tilde{\nu} L^* \eta)$ and prove global continuity under the Bloch boundary gluing condition.
+  `paperBlochReconstruction` formalizes the printed formula directly, and `paperReconstruction_not_blochPeriodic_example` witnesses both the pointwise discrepancy on a unit real eigenmode (`L^* = 1.5`, `ν̃ = 0`, `x = 1.5`) and explicit non-Bloch-periodicity of `paperBlochReconstruction` itself (failing `L^*`-periodicity and `IsBlochPerturbation` at `ν̃ = 0` for `(u^{Re}, u^{Im}) = (0, 1)` at `L^* = 1.5` and `(1, 0)` at `L^* = 1.25`), whereas `blochCellCoord`, `blochExtend`, `isBlochPerturbation_blochExtend`, `blochExtend_re_eq`, and `continuous_blochExtend` establish the repaired formula $\mathbf{u}^{\mathrm{Re}}(x_{\mathrm{cell}})\cos(2\pi \tilde{\nu} L^* \eta) - \mathbf{u}^{\mathrm{Im}}(x_{\mathrm{cell}})\sin(2\pi \tilde{\nu} L^* \eta)$ and prove global continuity under the Bloch boundary gluing condition.
 
 ### 6. Hill Harmonic-Balance Matrix and Expansion Typos (Appendix C, ll. 536, 538, 554)
 

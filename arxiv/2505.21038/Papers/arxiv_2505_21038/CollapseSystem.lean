@@ -24,22 +24,22 @@ Educational Feedback Systems* (`arXiv:2505.21038v1`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2505.21038».IsEndofunctorFixedPoint`: fixed-point objects `X ≅ φ.obj X` of an
+* `Papers.arxiv_2505_21038.IsEndofunctorFixedPoint`: fixed-point objects `X ≅ φ.obj X` of an
   endofunctor `φ : C ⥤ C`.
-* `Papers.«arxiv-2505.21038».TransfiniteChain`: ordinal-indexed transfinite iteration chain of an
-  endofunctor starting at an initial object.
-* `Papers.«arxiv-2505.21038».lambek_str_isIso` and
-  `Papers.«arxiv-2505.21038».lambek_fixedPoint`: Lambek's Lemma establishing that the structure
+* `Papers.arxiv_2505_21038.TransfiniteChain`: ordinal-indexed transfinite iteration chain of an
+  endofunctor starting at an initial object with coherent transition morphisms.
+* `Papers.arxiv_2505_21038.lambek_str_isIso` and
+  `Papers.arxiv_2505_21038.lambek_fixedPoint`: Lambek's Lemma establishing that the structure
   morphism of an initial `φ`-algebra is an isomorphism, making its carrier a fixed point of `φ`.
-* `Papers.«arxiv-2505.21038».IsFoldMorph`: fold (entropy-reducing collapse) morphisms, defined as
+* `Papers.arxiv_2505_21038.IsFoldMorph`: fold (entropy-reducing collapse) morphisms, defined as
   non-invertible epimorphisms strictly decreasing an ordinal complexity measure `h`.
-* `Papers.«arxiv-2505.21038».IsIsoInvariant`: isomorphism invariance of an ordinal complexity
+* `Papers.arxiv_2505_21038.IsIsoInvariant`: isomorphism invariance of an ordinal complexity
   measure on objects of a category.
-* `Papers.«arxiv-2505.21038».ExamGradeCollapseSystem`: an exam-grade collapse system (EGCS)
+* `Papers.arxiv_2505_21038.ExamGradeCollapseSystem`: an exam-grade collapse system (EGCS)
   consisting of a category `C` with an initial object, an ordinal complexity measure `entropy`, a
   generative endofunctor `gen`, a collapse endofunctor `collapse`, and a natural transformation
   `collapseNat : gen ⟶ gen ⋙ collapse` whose components are folds.
-* `Papers.«arxiv-2505.21038».ExamGradeCollapseSystem.entropy_reduction`: strict entropy decrease
+* `Papers.arxiv_2505_21038.ExamGradeCollapseSystem.entropy_reduction`: strict entropy decrease
   along every component of `collapseNat`.
 
 ## Source correspondence
@@ -49,7 +49,7 @@ Educational Feedback Systems* (`arXiv:2505.21038v1`).
   `CategoryTheory.Limits.IsInitial`.
 * Definition 1.3 (`arXiv:2505.21038v1`, Section 1): `IsEndofunctorFixedPoint` and
   `TransfiniteChain`.
-* Lemma 1.1 (`arXiv:2505.21038v1`, Section 1): `lambek_str_isIso`, `lambek_iso`, and
+* Lemma 1.1 (`arXiv:2505.21038v1`, Section 1): `lambek_str_isIso`, `lambekIso`, and
   `lambek_fixedPoint`.
 * Definition 2.1 (`arXiv:2505.21038v1`, Section 2): `IsFoldMorph`.
 * Definition 2.2 (`arXiv:2505.21038v1`, Section 2): `ExamGradeCollapseSystem`.
@@ -85,7 +85,7 @@ theorem IsEndofunctorFixedPoint.of_iso {φ : C ⥤ C} {X Y : C} (hX : IsEndofunc
   exact ⟨e.symm ≪≫ i ≪≫ φ.mapIso e⟩
 
 /-- Restriction of an ordinal-indexed diagram to stages strictly below `o`. -/
-def ordinalPrefixDiagram (chain : Ordinal.{w} ⥤ C) (o : Ordinal.{w}) :
+@[expose] def ordinalPrefixDiagram (chain : Ordinal.{w} ⥤ C) (o : Ordinal.{w}) :
     { α : Ordinal.{w} // α < o } ⥤ C where
   obj i := chain.obj i.1
   map f := chain.map (homOfLE (leOfHom f))
@@ -94,7 +94,7 @@ def ordinalPrefixDiagram (chain : Ordinal.{w} ⥤ C) (o : Ordinal.{w}) :
     rfl
 
 /-- Canonical cocone with vertex `chain.obj o` over all strictly earlier stages `α < o`. -/
-def ordinalPrefixCocone (chain : Ordinal.{w} ⥤ C) (o : Ordinal.{w}) :
+@[expose] def ordinalPrefixCocone (chain : Ordinal.{w} ⥤ C) (o : Ordinal.{w}) :
     Limits.Cocone (ordinalPrefixDiagram chain o) where
   pt := chain.obj o
   ι :=
@@ -105,7 +105,8 @@ def ordinalPrefixCocone (chain : Ordinal.{w} ⥤ C) (o : Ordinal.{w}) :
         rfl }
 
 /-- An ordinal-indexed transfinite `φ`-chain starting from an initial object `chain.obj 0`,
-advancing by `φ` at successor ordinals, and taking colimits at limit ordinals. -/
+advancing by `φ` at successor ordinals with coherent transition morphisms, and taking colimits
+at limit ordinals. -/
 structure TransfiniteChain (φ : C ⥤ C) where
   /-- The ordinal-indexed diagram of stages of the chain. -/
   chain : Ordinal.{w} ⥤ C
@@ -116,6 +117,15 @@ structure TransfiniteChain (φ : C ⥤ C) where
   /-- Limit stages are colimits of all strictly earlier stages. -/
   limitColimit : ∀ (o : Ordinal.{w}), Order.IsSuccLimit o →
     Limits.IsColimit (ordinalPrefixCocone chain o)
+  /-- Successor transition maps commute with `φ.map` under `succIso`. -/
+  succ_map_coh : ∀ α : Ordinal.{w},
+    chain.map (homOfLE (Order.le_succ (Order.succ α))) ≫ (succIso (Order.succ α)).hom =
+      (succIso α).hom ≫ φ.map (chain.map (homOfLE (Order.le_succ α)))
+  /-- Limit-to-successor transition maps are induced by the colimit cocone via `succIso`. -/
+  limit_succ_coh : ∀ (o : Ordinal.{w}) (ho : Order.IsSuccLimit o) (α : Ordinal.{w})
+    (hα : α < o),
+    chain.map (homOfLE (le_trans (ho.succ_lt hα).le (Order.le_succ o))) ≫ (succIso o).hom =
+      (succIso α).hom ≫ φ.map (chain.map (homOfLE hα.le))
 
 /-- A transfinite `φ`-chain converges at ordinal stage `stage` when `chain.obj stage` is a fixed
 point of `φ`. -/
@@ -127,7 +137,7 @@ def TransfiniteChain.ConvergesAt {φ : C ⥤ C} (c : TransfiniteChain.{w} φ) (s
 theorem TransfiniteChain.convergesAt_iff {φ : C ⥤ C} (c : TransfiniteChain.{w} φ)
     (stage : Ordinal.{w}) :
     c.ConvergesAt stage ↔ IsEndofunctorFixedPoint φ (c.chain.obj stage) :=
-  Iff.rfl
+  by rfl
 
 /-- Convergence of a transfinite `φ`-chain at `stage` yields a fixed-point object of `φ`. -/
 theorem TransfiniteChain.fixedPoint_of_convergesAt {φ : C ⥤ C} {c : TransfiniteChain.{w} φ}
@@ -142,7 +152,7 @@ theorem lambek_str_isIso {φ : C ⥤ C} {A : Endofunctor.Algebra φ} (hA : Limit
   Endofunctor.Algebra.Initial.str_isIso hA
 
 /-- The carrier of an initial `φ`-algebra is canonically isomorphic to `φ.obj A.a`. -/
-noncomputable def lambek_iso {φ : C ⥤ C} {A : Endofunctor.Algebra φ} (hA : Limits.IsInitial A) :
+noncomputable def lambekIso {φ : C ⥤ C} {A : Endofunctor.Algebra φ} (hA : Limits.IsInitial A) :
     A.a ≅ φ.obj A.a :=
   have : IsIso A.str := lambek_str_isIso hA
   (asIso A.str).symm
@@ -151,7 +161,7 @@ noncomputable def lambek_iso {φ : C ⥤ C} {A : Endofunctor.Algebra φ} (hA : L
 `φ`. -/
 theorem lambek_fixedPoint {φ : C ⥤ C} {A : Endofunctor.Algebra φ} (hA : Limits.IsInitial A) :
     IsEndofunctorFixedPoint φ A.a :=
-  ⟨lambek_iso hA⟩
+  ⟨lambekIso hA⟩
 
 end EndofunctorFixedPoints
 

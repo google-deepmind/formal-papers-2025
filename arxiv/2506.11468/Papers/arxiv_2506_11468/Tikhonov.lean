@@ -62,19 +62,20 @@ axioms for terminal-value problems on compact intervals:
 
 ## Source correspondence
 
-* `\label{th3.1}` (Banach contraction engine in $B_{r,\tau}$):
+* Theorem 3.1 (`LQSNDGBGFT.tex:368–381`, Banach contraction engine in $B_{r,\tau}$):
   `Papers.«arxiv-2506.11468».contDiffOn_one_Icc_of_hasDerivWithinAt`,
   `Papers.«arxiv-2506.11468».contDiffOn_and_hasDerivWithinAt_iff_eq_sub_integral`,
   `Papers.«arxiv-2506.11468».existsUnique_continuousMap_terminal_ode_closedBall`,
   `Papers.«arxiv-2506.11468».existsUnique_terminal_ode_closedBall`.
-* `\label{4-10}`, `\label{tuiguang}`: `Papers.«arxiv-2506.11468».tikhonovDomain`,
+* Theorem 3.3 & Eq. (13) (`LQSNDGBGFT.tex:394–408`):
+  `Papers.«arxiv-2506.11468».tikhonovDomain`,
   `Papers.«arxiv-2506.11468».tikhonovTube`,
   `Papers.«arxiv-2506.11468».eqOn_of_perturbed_terminal_ode_solution`,
   `Papers.«arxiv-2506.11468».exists_perturbed_terminal_ode_solution`.
 
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter MeasureTheory Metric Set Topology
@@ -342,24 +343,24 @@ variable {X : Type*} [NormedAddCommGroup X]
 
 /-- State-time-parameter domain `G = {(y, t, ε) ∈ X × ℝ × ℝ | ‖y‖ < b ∧ |ε| ≤ εbar}` for
 perturbed Banach-space differential equations. -/
-def tikhonovDomain (b εbar : ℝ) : Set (X × ℝ × ℝ) :=
+@[expose] def tikhonovDomain (b εbar : ℝ) : Set (X × ℝ × ℝ) :=
   {p | ‖p.1‖ < b ∧ |p.2.2| ≤ εbar}
 
 lemma tikhonovDomain_def (b εbar : ℝ) :
     tikhonovDomain (X := X) b εbar = {p | ‖p.1‖ < b ∧ |p.2.2| ≤ εbar} := rfl
 
-@[simp, grind =]
+@[grind =]
 lemma mem_tikhonovDomain_iff {b εbar : ℝ} {p : X × ℝ × ℝ} :
     p ∈ tikhonovDomain b εbar ↔ ‖p.1‖ < b ∧ |p.2.2| ≤ εbar := Iff.rfl
 
 /-- State-time open-ball tube `D = {(y, t) ∈ X × ℝ | ‖y‖ < b ∧ t ∈ [0, T]}` over `[0, T]`. -/
-def tikhonovTube (b T : ℝ) : Set (X × ℝ) :=
+@[expose] def tikhonovTube (b T : ℝ) : Set (X × ℝ) :=
   {p | ‖p.1‖ < b ∧ p.2 ∈ Icc 0 T}
 
 lemma tikhonovTube_def (b T : ℝ) :
     tikhonovTube (X := X) b T = {p | ‖p.1‖ < b ∧ p.2 ∈ Icc 0 T} := rfl
 
-@[simp, grind =]
+@[grind =]
 lemma mem_tikhonovTube_iff {b T : ℝ} {p : X × ℝ} :
     p ∈ tikhonovTube b T ↔ ‖p.1‖ < b ∧ p.2 ∈ Icc 0 T := Iff.rfl
 

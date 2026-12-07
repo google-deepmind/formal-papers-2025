@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kashvi Srivastava, Justin Eilertsen,
    Victoria Booth, Santiago Schnell, "Accuracy versus Predominance: Reassessing the validity of
-   the quasi-steady-state approximation", arXiv:2501.06406 (v1),
+   the quasi-steady-state approximation", arXiv:2501.06406 (v2),
    https://arxiv.org/abs/2501.06406. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import Mathlib.Topology.Algebra.Order.Field
 Formalization of Section 5, Section 5.1, Appendix C, Appendix D, and Figures 4--6 parameter
 witnesses in
 Srivastava, Eilertsen, Booth, and Schnell, *"Accuracy versus Predominance: Reassessing the
-validity of the quasi-steady-state approximation"* (`arXiv:2501.06406v1`,
+validity of the quasi-steady-state approximation"* (`arXiv:2501.06406v2`,
 `arXiv:2501.06406`).
 
 ## Main declarations
@@ -73,7 +73,7 @@ validity of the quasi-steady-state approximation"* (`arXiv:2501.06406v1`,
 
 ## Formalization Notes
 
-- `sm145_6-preprint.tex` (`arXiv:2501.06406v1`, Theorem 3 / `\label{thm:trapping_slowproduct}`,
+- `sm145_6-preprint.tex` (`arXiv:2501.06406v2`, Theorem 3 / `\label{thm:trapping_slowproduct}`,
   `L1007-1013`): asserts a finite crossing time $t_{\mathrm{cross\_sp}} > 0$ from `(s₀, 0)`
   whenever $e_0 < 8 K_S$. For $e_0 < K$ and $\gamma_{SP}(s_0) \le 0$ (e.g. `(1, 1, 10, 1, 1)`),
   the trajectory starts in $\Gamma_{SP}$ and satisfies $\gamma_{SP}(s(t)) < 0 < c(t)$ for all

@@ -25,7 +25,7 @@ import Mathlib.Topology.Separation.Basic
 
 This module formalizes Proposition 1 and Theorem 2 from Biagio Ricceri's *A constrained
 approximation theorem for integral functionals on $L^p$* (`arXiv:2512.08347`,
-`arXiv:2512.08347v1`), together with a cocountable-topology counterexample showing the necessity
+`arXiv:2512.08347v2`), together with a cocountable-topology counterexample showing the necessity
 of a first-countability hypothesis in Proposition 1(b) and nonemptiness of the solution
 multifunction $\Phi(f)$.
 

@@ -1,12 +1,14 @@
-# Branch-and-Bound Algorithms as Polynomial-time Approximation Schemes (`arXiv:2504.15885v1`)
+# Branch-and-Bound Algorithms as Polynomial-time Approximation Schemes (`arXiv:2504.15885v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Koppány István Encz, Monaldo Mastrolilli, and Eleonora Vercesi,
-*"Branch-and-Bound Algorithms as Polynomial-time Approximation Schemes"* (`arXiv:2504.15885v1`,
+*"Branch-and-Bound Algorithms as Polynomial-time Approximation Schemes"* (`arXiv:2504.15885v3`,
 *Mathematics of Operations Research*, 2026; extended version of an ICALP 2025 paper).
 
 ## Formalization Notes
 
-Six literal claims in `arXiv:2504.15885v1` require side conditions or restriction from `UB` to
+Six literal claims in `arXiv:2504.15885v3` require side conditions or restriction from `UB` to
 `LB`:
 
 1. **Proposition 1 (`knapsack.tex:44`)**: The floor double-sum formula omits integrally assigned
@@ -34,13 +36,13 @@ Six literal claims in `arXiv:2504.15885v1` require side conditions or restrictio
    `m = 1` (`eqProf_m_one_eps_gt_two_counterexample`), while holding for all `ε > 0` when `m ≥ 2`.
 
 All statements below refer to Koppány István Encz, Monaldo Mastrolilli, and Eleonora Vercesi,
-*"Branch-and-Bound Algorithms as Polynomial-time Approximation Schemes"* (`arXiv:2504.15885v1`),
+*"Branch-and-Bound Algorithms as Polynomial-time Approximation Schemes"* (`arXiv:2504.15885v3`),
 and all Lean identifiers live in `namespace Papers.arxiv_2504_15885` under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Proposition 1 — Floor Double-Sum Formula (`knapsack.tex:42–46`, Section 2.1)
 
-- **Source text (`arXiv:2504.15885v1`, `knapsack.tex:44`)**: Writes the profit of the integer
+- **Source text (`arXiv:2504.15885v3`, `knapsack.tex:44`)**: Writes the profit of the integer
   floor solution $\bm{p} \cdot \lfloor \bm{x}^* \rfloor$ inside the $(m+1)$-approximation display as
   $\sum_{k=1}^m \sum_{j = s_{k-1}+1}^{s_k - 1} p_j$.
 - **Note**: When no item overflows the last knapsack ($\sum_{j=1}^n w_j \le \sum_{i=1}^m C_i$)
@@ -58,7 +60,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 2. Lemma 5 — Longest Fractional Job & Appendix A Perturbation (`js_fptas_proof.tex:22–24`, Section 4; `proofs_appendix.tex:96–130`, Appendix A)
 
-- **Source text (`arXiv:2504.15885v1`, `js_fptas_proof.tex:22–24`)**: Claims that for every
+- **Source text (`arXiv:2504.15885v3`, `js_fptas_proof.tex:22–24`)**: Claims that for every
   uniform scheduling instance $(\bm{P}, \bm{t})$ with $\bm{P} \in \mathbb{N}^{n \times m}$ and
   minimal feasible integer threshold $T'$, if an extreme point $\bm{x}^*$ of
   $\mathrm{PARTIAL\text{-}LP\text{-}MS}_m(\bm{P}, \bm{t}, T')$ has a fractional job, then some
@@ -87,7 +89,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 3. Lemma 8 — Upper-Bound Similarity Inequality (`js_fptas_proof.tex:57–59`, Section 4)
 
-- **Source text (`arXiv:2504.15885v1`, `js_fptas_proof.tex:57–59`)**: Asserts that if
+- **Source text (`arXiv:2504.15885v3`, `js_fptas_proof.tex:57–59`)**: Asserts that if
   $u, v \in F^{\text{full}}_i$ satisfy $u \sim_{i\varepsilon} v$, then both
   $|LB(u) - LB(v)| \le \frac{i\varepsilon}{n}$ and $|UB(u) - UB(v)| \le \frac{i\varepsilon}{n}$.
 - **Note**: Even on a rescaled instance `scaledUniformProc p s` where $u, v \in F^{\text{full}}_2$
@@ -110,7 +112,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 4. Lemma 7 — Unguarded Similarity-Shadow Claim (`js_fptas_proof.tex:49–51`, Section 4)
 
-- **Source text (`arXiv:2504.15885v1`, `js_fptas_proof.tex:49–51`)**: States without restriction
+- **Source text (`arXiv:2504.15885v3`, `js_fptas_proof.tex:49–51`)**: States without restriction
   that for every $0 < i \le n$ and every $v \in F^{\text{full}}_i$, there exists
   $u \in F^{\text{sim-prof}}_i$ with $u \sim_{i\varepsilon} v$.
 - **Note**: Even on a rescaled uniform instance `scaledUniformProc p s` and for a depth-$i$
@@ -135,7 +137,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 5. Lemma 10 & Lemma 12 — Geometric Grid Bound, Profile Count, and `UB` Ratio (`js_ptas_m.tex:16–24, 56–61`, Section 5)
 
-- **Source text (`arXiv:2504.15885v1`, `js_ptas_m.tex:16–24, 56–61`)**:
+- **Source text (`arXiv:2504.15885v3`, `js_ptas_m.tex:16–24, 56–61`)**:
   1. Lemma 10 claims at most $f(\varepsilon) = 8 \cdot (1/\varepsilon)^{\log_{1+\varepsilon}(2(1+\varepsilon)^2/\varepsilon)}$
      distinct rounded completion-time values in $[0, 2(1+\varepsilon)^2]$, and the following
      paragraph (`js_ptas_m.tex:24`) claims at most $m^{f(\varepsilon)}$ distinct profiles.
@@ -172,7 +174,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 6. Lemma 11 & Theorem 4 — Shadow Pruning and `m = 1, ε > 2` Bound (`js_ptas_m.tex:48–50`, Section 5; `intro.tex:52–54`, Section 1)
 
-- **Source text (`arXiv:2504.15885v1`, `js_ptas_m.tex:48–50` and `intro.tex:52–54`)**:
+- **Source text (`arXiv:2504.15885v3`, `js_ptas_m.tex:48–50` and `intro.tex:52–54`)**:
   1. Lemma 11 claims every depth-$i$ node ($0 < i \le d$) of $F^{\text{full}}_{\le d}$ has an
      $\varepsilon$-equivalent witness in $F^{\text{eq-prof}}_i$.
   2. Theorem 4 states the node-count bound $\frac{2 m^{f(\varepsilon)+1}}{\varepsilon}$ for every
@@ -209,7 +211,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Author(s)**: Koppány István Encz, Monaldo Mastrolilli, Eleonora Vercesi
 - **Copyright**: Copyright © 2026 Koppány István Encz, Monaldo Mastrolilli, Eleonora Vercesi
   (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.15885 (`arXiv:2504.15885v1`);
+- **Source**: https://arxiv.org/abs/2504.15885 (`arXiv:2504.15885v3`);
   *Mathematics of Operations Research*, 2026.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:

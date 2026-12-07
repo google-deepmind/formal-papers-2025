@@ -48,8 +48,15 @@ Mehmet Küçükaslan, and Mokhwetha Mabula, *Rough convergence on Riesz spaces* 
   `Papers.arxiv_2508_11320.exists_roughLimitSet_nonempty_of_isOrderBoundedSet`,
   `Papers.arxiv_2508_11320.isOrderBoundedSet_of_tendstoDown_roughLimitSet_nonempty`
 - `Papers.arxiv_2508_11320.not_isCClosed_roughLimitSet_of_linear_lattice`,
+  `Papers.arxiv_2508_11320.not_isCClosed_roughLimitSet_of_closed_cone`,
+  `Papers.arxiv_2508_11320.isCClosed_roughLimitSet_zero`,
   `Papers.arxiv_2508_11320.isClosed_roughLimitSet_locallySolid`,
-  `Papers.arxiv_2508_11320.isCClosed_roughLimitSet_locallySolid`
+  `Papers.arxiv_2508_11320.isCClosed_roughLimitSet_locallySolid`,
+  `Papers.arxiv_2508_11320.isLocallySolid_of_full_lattice`,
+  `Papers.arxiv_2508_11320.isClosed_roughLimitSet_of_topological_full_lattice`,
+  `Papers.arxiv_2508_11320.isCClosed_roughLimitSet_of_topological_full_lattice`,
+  `Papers.arxiv_2508_11320.isCClosed_roughLimitSet_ofOrder`,
+  `Papers.arxiv_2508_11320.isCClosed_roughLimitSet_ofOrderTendsto`
 - `Papers.arxiv_2508_11320.roughLimitSet_convex_comb`,
   `Papers.arxiv_2508_11320.roughLimitSet_convex`,
   `Papers.arxiv_2508_11320.roughLimitSet_not_convex_without_linearity`,
@@ -68,23 +75,27 @@ Mehmet Küçükaslan, and Mokhwetha Mabula, *Rough convergence on Riesz spaces* 
 - `AKM_Manuscript.tex` (`arXiv:2508.11320v1`):
   - Section 2, `limsup` characterization (lines 127–130): `IsOrderLimsup`,
     `roughConverges_veryStrongOrder_iff_isOrderLimsup`, `roughConverges_not_iff_isOrderLimsup`
-  - Section 4, Definition (line 379) & Proposition `\label{the inclusion about r}` (lines 382–384):
+  - Section 4, Definition (line 379) & Proposition 4.1 (lines 382–384):
     `roughLimitSet`, `roughLimitSet_mono`
-  - Section 4, Theorem `\label{order 2r}` & `r = 0` corollary (lines 386–409):
+  - Section 4, Theorem 4.2 & `r = 0` corollary (lines 386–409):
     `roughLimitSet_abs_sub_le`, `roughLimitSet_zero_subsingleton`, `hasUniqueRoughLimits_zero`,
     `roughLimitSet_sSup_le`, `roughLimitSet_eq_orderBall_of_converges`, `roughLimitSet_const_eq`,
     `roughLimitSet_bound_sharp`, `roughLimitSet_bound_fails_without_closed_cone`
-  - Section 4, Theorem `\label{suset inclusion}` (lines 411–413) & Theorem `\label{two properties}`
+  - Section 4, Theorem 4.3 (lines 411–413) & Theorem 4.4
     (lines 417–433): `roughLimitSet_subset_of_isSubnet`,
     `exists_roughLimitSet_nonempty_of_isOrderBoundedSet`,
     `isOrderBoundedSet_of_tendstoDown_roughLimitSet_nonempty`
-  - Section 4, Proposition `\label{closedness}` (lines 435–449):
-    `not_isCClosed_roughLimitSet_of_linear_lattice`, `isClosed_roughLimitSet_locallySolid`,
-    `isCClosed_roughLimitSet_locallySolid`
+  - Section 4, Proposition 4.5 (lines 435–449):
+    `not_isCClosed_roughLimitSet_of_linear_lattice`,
+    `not_isCClosed_roughLimitSet_of_closed_cone`, `isCClosed_roughLimitSet_zero`,
+    `isClosed_roughLimitSet_locallySolid`, `isCClosed_roughLimitSet_locallySolid`,
+    `isLocallySolid_of_full_lattice`, `isClosed_roughLimitSet_of_topological_full_lattice`,
+    `isCClosed_roughLimitSet_of_topological_full_lattice`, `isCClosed_roughLimitSet_ofOrder`,
+    `isCClosed_roughLimitSet_ofOrderTendsto`
   - Section 4, Theorem (lines 451–471) & Remark (lines 473–479): `roughLimitSet_convex_comb`,
     `roughLimitSet_convex`, `roughLimitSet_not_convex_without_linearity`,
     `subset_roughLimitSet_of_abs_le`, `exists_subset_roughLimitSet_of_isOrderBoundedSet`
-  - Section 4, Theorem `\label{order convergence}` (lines 482–488), Theorem (lines 490–500), &
+  - Section 4, Theorem 4.8 (lines 482–488), Theorem (lines 490–500), &
     Theorem (lines 503–513): `mem_roughLimitSet_of_orderConverges`,
     `mem_roughLimitSet_of_orderTendsto`, `mem_roughLimitSet_of_veryStrongOrderTendsto`,
     `roughLimitSet_eq_of_abs_sub_converges`, `roughLimitSet_eq_of_abs_sub_converges_of_linear`,
@@ -93,7 +104,7 @@ Mehmet Küçükaslan, and Mokhwetha Mabula, *Rough convergence on Riesz spaces* 
 ## Formalization Notes
 
 See `README.md#formalization-notes` for Section 2 `limsup` characterization (lines 127–130),
-Theorem `\ref{order 2r}` (line 386), Proposition `\ref{closedness}` (line 435), and the unlabelled
+Theorem 4.2 (line 386), Proposition 4.5 (line 435), and the unlabelled
 convexity theorem (line 451).
 -/
 
@@ -187,7 +198,7 @@ theorem roughConverges_not_iff_isOrderLimsup :
         (∃ l : ℝ, IsOrderLimsup (fun n : ℕ ↦ |x n - 0|) l ∧ l ≤ 1) ∧
         ¬ RoughConverges c 1 x 0 := by
   let c : NetConvergence.{0} ℝ := {
-    Converges := fun {A _ _ _} u b ↦ ∃ α₀ : A, ∀ α : A, α₀ ≤ α → u α = b
+    limits := fun {A _ _ _} u ↦ {b | ∃ α₀ : A, ∀ α : A, α₀ ≤ α → u α = b}
     converges_const := fun {A _ _ _} b ↦ ⟨Classical.arbitrary A, fun _ _ ↦ rfl⟩
     converges_subnet := fun {A B _ _ _ _ _ _ _ _ φ _} ⟨α₀, hα₀⟩ hφ ↦
       let ⟨β₀, hβ₀⟩ := (isSubnet_iff.mp hφ).2 α₀
@@ -528,7 +539,7 @@ theorem roughLimitSet_bound_fails_without_closed_cone :
         (0 : ℝ) ∈ roughLimitSet c 0 (fun _ : ℕ ↦ (0 : ℝ)) ∧
         (1 : ℝ) ∈ roughLimitSet c 0 (fun _ : ℕ ↦ (0 : ℝ)) ∧
         2 • (0 : ℝ) < |(0 : ℝ) - 1| := by
-  let c : NetConvergence.{0} ℝ := ⟨fun _ _ ↦ True, fun _ ↦ trivial, fun _ _ ↦ trivial,
+  let c : NetConvergence.{0} ℝ := ⟨fun _ ↦ Set.univ, fun _ ↦ trivial, fun _ _ ↦ trivial,
     fun _ _ ↦ trivial⟩
   have hlin : IsLinearConvergence c := ⟨fun _ _ ↦ trivial, fun _ _ ↦ trivial⟩
   refine ⟨c, hlin, hlin.isAdditiveConvergence, ?_, ?_, ?_, by norm_num⟩
@@ -542,8 +553,8 @@ theorem roughLimitSet_bound_fails_without_closed_cone :
 /-! ### Closedness: Co-Countable Pointwise Counterexample and Locally Solid Repair -/
 
 private def coCountableConvergence : NetConvergence.{0} (ℝ → ℝ) where
-  Converges u a := ∃ S : Set ℝ, S.Countable ∧ ∀ t : ℝ, t ∉ S →
-    Tendsto (fun α ↦ u α t) atTop (𝓝 (a t))
+  limits u := {a | ∃ S : Set ℝ, S.Countable ∧ ∀ t : ℝ, t ∉ S →
+    Tendsto (fun α ↦ u α t) atTop (𝓝 (a t))}
   converges_const _ := ⟨∅, Set.countable_empty, fun _ _ ↦ tendsto_const_nhds⟩
   converges_subnet {A B _ _ _ _ _ _ u v φ a} hu hφ := by
     obtain ⟨S, hScnt, hS⟩ := hu; obtain ⟨hvu, hcof⟩ := isSubnet_iff.mp hφ
@@ -616,6 +627,244 @@ theorem not_isCClosed_roughLimitSet_of_linear_lattice :
     have h10 : (1 : ℝ) ≤ 0 := ge_of_tendsto' (hS t₀ ht₀) hge1
     norm_num at h10
 
+private abbrev RuUnitSeq : Type :=
+  {y : ℕ → ℝ // (∀ n : ℕ, 0 ≤ y n ∧ y n ≤ 1) ∧ Tendsto y atTop (𝓝 0)}
+
+private def ruConvergence : NetConvergence.{0} (RuUnitSeq → ℝ) where
+  limits u := {a | ∃ e : RuUnitSeq → ℝ, (∀ y : RuUnitSeq, 0 ≤ e y) ∧
+    ∀ ε : ℝ, 0 < ε → ∃ α₀, ∀ α, α₀ ≤ α → ∀ y : RuUnitSeq, |u α y - a y| ≤ ε * e y}
+  converges_const a := ⟨fun _ ↦ 0, fun _ ↦ le_rfl, fun _ _ ↦
+    ⟨Classical.arbitrary _, fun _ _ y ↦ by simp⟩⟩
+  converges_subnet {A B _ _ _ _ _ _ u v φ a} hu hφ := by
+    obtain ⟨e, he, hu⟩ := hu; obtain ⟨hvu, hcof⟩ := isSubnet_iff.mp hφ
+    refine ⟨e, he, fun ε hε ↦ ?_⟩
+    obtain ⟨α₀, hα₀⟩ := hu ε hε; obtain ⟨β₀, hβ₀⟩ := hcof α₀
+    exact ⟨β₀, fun β hβ y ↦ by rw [hvu β]; exact hα₀ (φ β) (hβ₀ β hβ) y⟩
+  converges_of_tail {A _ _ _ u a} α₀ htail := by
+    obtain ⟨e, he, h⟩ := htail
+    refine ⟨e, he, fun ε hε ↦ ?_⟩
+    obtain ⟨⟨ξ₀, hα₀ξ₀⟩, hξ₀⟩ := h ε hε
+    exact ⟨ξ₀, fun α hα y ↦ hξ₀ ⟨α, hα₀ξ₀.trans hα⟩ hα y⟩
+
+private lemma isLinearConvergence_ruConvergence : IsLinearConvergence ruConvergence where
+  add_converges {A B _ _ _ _ _ _ x y a b} hx hy := by
+    obtain ⟨e₁, he₁, hx⟩ := hx; obtain ⟨e₂, he₂, hy⟩ := hy
+    refine ⟨fun t ↦ e₁ t + e₂ t, fun t ↦ add_nonneg (he₁ t) (he₂ t), fun ε hε ↦ ?_⟩
+    obtain ⟨α₀, hα₀⟩ := hx (ε / 2) (half_pos hε)
+    obtain ⟨β₀, hβ₀⟩ := hy (ε / 2) (half_pos hε)
+    refine ⟨(α₀, β₀), fun p hp t ↦ ?_⟩
+    calc |(x p.1 + y p.2) t - (a + b) t|
+        = |(x p.1 t - a t) + (y p.2 t - b t)| := by dsimp; ring_nf
+      _ ≤ |x p.1 t - a t| + |y p.2 t - b t| := abs_add_le _ _
+      _ ≤ (ε / 2) * e₁ t + (ε / 2) * e₂ t := add_le_add (hα₀ p.1 hp.1 t) (hβ₀ p.2 hp.2 t)
+      _ ≤ ε * (e₁ t + e₂ t) := by nlinarith [he₁ t, he₂ t]
+  smul_converges {Γ A _ _ _ _ _ _ t x t₀ a} ht hx := by
+    obtain ⟨e, he, hx⟩ := hx
+    refine ⟨fun y ↦ e y + |a y|, fun y ↦ add_nonneg (he y) (abs_nonneg _), fun ε hε ↦ ?_⟩
+    have hM : (0 : ℝ) < |t₀| + 1 := by positivity
+    have hδ : (0 : ℝ) < min 1 (ε / 3) := lt_min zero_lt_one (by positivity)
+    obtain ⟨γ₀, hγ₀⟩ := Filter.eventually_atTop.mp (ht (Metric.ball_mem_nhds t₀ hδ))
+    obtain ⟨α₀, hα₀⟩ := hx (ε / (3 * (|t₀| + 1))) (by positivity)
+    refine ⟨(γ₀, α₀), fun p hp y ↦ ?_⟩
+    have ht_lt : |t p.1 - t₀| < min 1 (ε / 3) := by
+      simpa only [Metric.mem_ball, Real.dist_eq] using hγ₀ p.1 hp.1
+    have ht1 : |t p.1 - t₀| ≤ 1 := ht_lt.le.trans (min_le_left _ _)
+    have htε : |t p.1 - t₀| ≤ ε / 3 := ht_lt.le.trans (min_le_right _ _)
+    have hx_le : |x p.2 y - a y| ≤ (ε / (3 * (|t₀| + 1))) * e y := hα₀ p.2 hp.2 y
+    have hmul1 : |t p.1 - t₀| * |x p.2 y - a y| ≤ (ε / 3) * e y := by
+      have h1 : |t p.1 - t₀| * |x p.2 y - a y| ≤ 1 * ((ε / (3 * (|t₀| + 1))) * e y) :=
+        mul_le_mul ht1 hx_le (abs_nonneg _) zero_le_one
+      have h2 : ε / (3 * (|t₀| + 1)) ≤ ε / 3 :=
+        div_le_div_of_nonneg_left hε.le (by positivity)
+          (le_mul_of_one_le_right (by positivity) (by linarith [abs_nonneg t₀]))
+      have h3 : (ε / (3 * (|t₀| + 1))) * e y ≤ (ε / 3) * e y :=
+        mul_le_mul_of_nonneg_right h2 (he y)
+      linarith
+    have hmul2 : |t p.1 - t₀| * |a y| ≤ (ε / 3) * |a y| :=
+      mul_le_mul_of_nonneg_right htε (abs_nonneg _)
+    have hmul3 : |t₀| * |x p.2 y - a y| ≤ (ε / 3) * e y := by
+      have h1 : |t₀| * |x p.2 y - a y| ≤ (|t₀| + 1) * ((ε / (3 * (|t₀| + 1))) * e y) :=
+        mul_le_mul (by linarith) hx_le (abs_nonneg _) hM.le
+      have h2 : (|t₀| + 1) * ((ε / (3 * (|t₀| + 1))) * e y) = (ε / 3) * e y := by
+        field_simp [hM.ne']
+      linarith
+    have hdecomp : t p.1 * x p.2 y - t₀ * a y =
+        (t p.1 - t₀) * (x p.2 y - a y) + (t p.1 - t₀) * a y + t₀ * (x p.2 y - a y) := by ring
+    calc |(t p.1 • x p.2 - t₀ • a) y|
+        = |t p.1 * x p.2 y - t₀ * a y| := rfl
+      _ = |(t p.1 - t₀) * (x p.2 y - a y) + (t p.1 - t₀) * a y + t₀ * (x p.2 y - a y)| := by
+            rw [hdecomp]
+      _ ≤ |(t p.1 - t₀) * (x p.2 y - a y) + (t p.1 - t₀) * a y| + |t₀ * (x p.2 y - a y)| :=
+            abs_add_le _ _
+      _ ≤ |(t p.1 - t₀) * (x p.2 y - a y)| + |(t p.1 - t₀) * a y| + |t₀ * (x p.2 y - a y)| :=
+            add_le_add_left (abs_add_le _ _) _
+      _ = |t p.1 - t₀| * |x p.2 y - a y| + |t p.1 - t₀| * |a y| + |t₀| * |x p.2 y - a y| := by
+            simp only [abs_mul]
+      _ ≤ (ε / 3) * e y + (ε / 3) * |a y| + (ε / 3) * e y :=
+            add_le_add (add_le_add hmul1 hmul2) hmul3
+      _ ≤ ε * (e y + |a y|) := by
+            nlinarith [he y, abs_nonneg (a y)]
+
+/-- Even when `c` is a linear, full, lattice convergence whose positive cone `{z | 0 ≤ z}` is
+`c`-closed (here relatively uniform convergence on `RuUnitSeq → ℝ`), `roughLimitSet c r x` need
+not be `c`-closed when `0 < r`. -/
+theorem not_isCClosed_roughLimitSet_of_closed_cone :
+    ∃ c : NetConvergence.{0}
+        ({y : ℕ → ℝ // (∀ n : ℕ, 0 ≤ y n ∧ y n ≤ 1) ∧ Tendsto y atTop (𝓝 0)} → ℝ),
+      IsLinearConvergence c ∧ IsLatticeConvergence c ∧ IsFullConvergence c ∧
+        IsCClosed c {z | 0 ≤ z} ∧
+        ∃ (r : {y : ℕ → ℝ // (∀ n : ℕ, 0 ≤ y n ∧ y n ≤ 1) ∧ Tendsto y atTop (𝓝 0)} → ℝ)
+          (x : ℕ → {y : ℕ → ℝ // (∀ n : ℕ, 0 ≤ y n ∧ y n ≤ 1) ∧ Tendsto y atTop (𝓝 0)} → ℝ),
+          0 ≤ r ∧ ¬ IsCClosed c (roughLimitSet c r x) := by
+  classical
+  refine ⟨ruConvergence, isLinearConvergence_ruConvergence, ?_, ?_, ?_,
+    fun _ ↦ 1, fun n y ↦ 1 + y.1 n, fun _ ↦ zero_le_one, ?_⟩
+  · rw [isLatticeConvergence_iff]
+    rintro A _ _ _ x a ⟨e, he, hx⟩
+    exact ⟨e, he, fun ε hε ↦ let ⟨α₀, hα₀⟩ := hx ε hε; ⟨α₀, fun α hα y ↦
+      (abs_abs_sub_abs_le_abs_sub (x α y) (a y)).trans (hα₀ α hα y)⟩⟩
+  · rw [isFullConvergence_iff]
+    rintro A _ _ _ x y ⟨e, he, hx⟩ hy
+    exact ⟨e, he, fun ε hε ↦ let ⟨α₀, hα₀⟩ := hx ε hε; ⟨α₀, fun α hα t ↦ by
+      have h0 : 0 ≤ y α t := (hy α).1 t
+      have hle : y α t ≤ x α t := (hy α).2 t
+      calc |y α t - 0| = y α t := by rw [sub_zero, abs_of_nonneg h0]
+        _ ≤ x α t := hle
+        _ ≤ |x α t - 0| := by rw [sub_zero]; exact le_abs_self _
+        _ ≤ ε * e t := hα₀ α hα t⟩⟩
+  · rw [isCClosed_iff]
+    rintro A _ _ _ z a hz ⟨e, he, hza⟩
+    intro y
+    by_contra hneg
+    push Not at hneg
+    change a y < 0 at hneg
+    have he_pos : 0 < 2 * (e y + 1) := by linarith [he y]
+    have hε : 0 < (-a y) / (2 * (e y + 1)) := div_pos (neg_pos.mpr hneg) he_pos
+    obtain ⟨α₀, hα₀⟩ := hza _ hε
+    have hle := (abs_le.mp (hα₀ α₀ le_rfl y)).2
+    have hge : 0 ≤ z α₀ y := hz α₀ y
+    have hbound : ((-a y) / (2 * (e y + 1))) * e y ≤ (-a y) / 2 := by
+      have h1 : e y / (2 * (e y + 1)) ≤ 1 / 2 := by
+        rw [div_le_div_iff₀ he_pos two_pos]
+        linarith [he y]
+      have := mul_le_mul_of_nonneg_left h1 (by linarith : 0 ≤ -a y)
+      linarith [show ((-a y) / (2 * (e y + 1))) * e y = (-a y) * (e y / (2 * (e y + 1))) by ring]
+    linarith
+  · intro hclosed
+    let r : RuUnitSeq → ℝ := fun _ ↦ 1
+    let x : ℕ → RuUnitSeq → ℝ := fun n y ↦ 1 + y.1 n
+    let z : ℕ → RuUnitSeq → ℝ := fun m _ ↦ 1 / ((m : ℝ) + 1)
+    have hz_mem : ∀ m : ℕ, z m ∈ roughLimitSet ruConvergence r x := fun m ↦ by
+      rw [mem_roughLimitSet_iff, roughConverges_iff]
+      let w : ℕ → RuUnitSeq → ℝ := fun n y ↦ max (y.1 n - 1 / ((m : ℝ) + 1)) 0
+      let M : RuUnitSeq → ℕ := fun y ↦ Classical.choose
+        (Filter.eventually_atTop.mp (y.2.2.eventually (Iic_mem_nhds (by positivity :
+          (0 : ℝ) < 1 / ((m : ℝ) + 1)))))
+      have hM : ∀ (y : RuUnitSeq) (n : ℕ), M y ≤ n → y.1 n ≤ 1 / ((m : ℝ) + 1) := fun y ↦
+        Classical.choose_spec (Filter.eventually_atTop.mp (y.2.2.eventually (Iic_mem_nhds
+          (by positivity : (0 : ℝ) < 1 / ((m : ℝ) + 1)))))
+      refine ⟨w, ⟨fun y ↦ (M y : ℝ) + 1, fun y ↦ by positivity, fun ε hε ↦
+        ⟨Nat.ceil (1 / ε), fun n hn y ↦ ?_⟩⟩, fun n y ↦ ?_⟩
+      · rw [Pi.zero_apply, sub_zero, abs_of_nonneg (le_max_right _ _)]
+        by_cases hMn : M y ≤ n
+        · have hsub : y.1 n - 1 / ((m : ℝ) + 1) ≤ 0 := sub_nonpos.mpr (hM y n hMn)
+          simp only [w, max_eq_right hsub]
+          positivity
+        · have hn_lt : n < M y := Nat.lt_of_not_ge hMn
+          have h1ε : 1 / ε ≤ (n : ℝ) := (Nat.ceil_le.mp hn).trans (Nat.cast_le.mpr le_rfl)
+          have he_ge : 1 ≤ ε * ((M y : ℝ) + 1) := by
+            have hlt : 1 / ε < (M y : ℝ) + 1 :=
+              lt_of_le_of_lt h1ε (by exact_mod_cast Nat.lt_succ_of_lt hn_lt)
+            exact ((div_le_iff₀ hε).mp hlt.le).trans_eq (mul_comm _ _)
+          have hw_le : w n y ≤ 1 := max_le (by linarith [(y.2.1 n).2,
+            show (0 : ℝ) ≤ 1 / ((m : ℝ) + 1) by positivity]) zero_le_one
+          exact hw_le.trans he_ge
+      · have hpos : 0 ≤ x n y - z m y := by
+          dsimp [x, z]
+          have : 1 / ((m : ℝ) + 1) ≤ 1 := div_le_one_of_le₀ (by linarith) (by positivity)
+          linarith [(y.2.1 n).1]
+        dsimp only [Pi.abs_apply, Pi.sub_apply, Pi.add_apply]
+        rw [abs_of_nonneg hpos]
+        dsimp [x, z, w, r]
+        linarith [le_max_left (y.1 n - 1 / ((m : ℝ) + 1)) 0]
+    have hz_conv : ruConvergence.Converges z 0 :=
+      ⟨fun _ ↦ 1, fun _ ↦ zero_le_one, fun ε hε ↦ by
+        obtain ⟨m₀, hm₀⟩ := exists_nat_one_div_lt hε
+        refine ⟨m₀, fun m hm y ↦ ?_⟩
+        rw [Pi.zero_apply, sub_zero, abs_of_nonneg (by positivity : 0 ≤ z m y), mul_one]
+        have hm' : 1 / ((m : ℝ) + 1) ≤ 1 / ((m₀ : ℝ) + 1) :=
+          one_div_le_one_div_of_le (by positivity) (by exact_mod_cast Nat.succ_le_succ hm)
+        exact hm'.trans hm₀.le⟩
+    have h0_mem := isCClosed_iff.mp hclosed z 0 hz_mem hz_conv
+    rw [mem_roughLimitSet_iff, roughConverges_iff] at h0_mem
+    obtain ⟨w, ⟨e, he, hw⟩, hxw⟩ := h0_mem
+    have hyw : ∀ (n : ℕ) (y : RuUnitSeq), y.1 n ≤ w n y := fun n y ↦ by
+      have h := hxw n y
+      dsimp only [Pi.abs_apply, Pi.sub_apply, Pi.add_apply, Pi.zero_apply] at h
+      have hpos : 0 ≤ 1 + y.1 n - 0 := by linarith [(y.2.1 n).1]
+      rw [abs_of_nonneg hpos] at h
+      linarith
+    let N : ℕ → ℕ := fun k ↦ Classical.choose (hw (1 / ((k : ℝ) + 1) ^ 2) (by positivity))
+    have hN : ∀ (k n : ℕ), N k ≤ n → ∀ y : RuUnitSeq,
+        |w n y - 0| ≤ (1 / ((k : ℝ) + 1) ^ 2) * e y := fun k ↦
+      Classical.choose_spec (hw (1 / ((k : ℝ) + 1) ^ 2) (by positivity))
+    let M : ℕ → ℕ := Nat.rec (N 0) (fun k mk ↦ max (mk + 1) (N (k + 1)))
+    have hM_mono : StrictMono M := strictMono_nat_of_lt_succ fun k ↦
+      Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (le_max_left _ _)
+    have hNM : ∀ k : ℕ, N k ≤ M k := fun k ↦ match k with
+      | 0 => le_rfl
+      | _ + 1 => le_max_right _ _
+    let y₀_fun : ℕ → ℝ := fun n ↦
+      @dite ℝ (∃ k : ℕ, M k = n) (Classical.propDecidable _)
+        (fun h ↦ 1 / (((Classical.choose h : ℕ) : ℝ) + 1)) (fun _ ↦ 0)
+    have hy₀_pos : ∀ {n : ℕ} (h : ∃ k : ℕ, M k = n),
+        y₀_fun n = 1 / (((Classical.choose h : ℕ) : ℝ) + 1) := fun h ↦ by
+      dsimp only [y₀_fun]
+      exact dite_eq_left_of_eq_true (eq_true h)
+    have hy₀_neg : ∀ {n : ℕ}, (¬ ∃ k : ℕ, M k = n) → y₀_fun n = 0 := fun hn ↦ by
+      dsimp only [y₀_fun]
+      exact dite_eq_right_of_eq_false (eq_false hn)
+    have hy₀_mem : ∀ n : ℕ, 0 ≤ y₀_fun n ∧ y₀_fun n ≤ 1 := fun n ↦ by
+      by_cases h : ∃ k : ℕ, M k = n
+      · rw [hy₀_pos h]
+        exact ⟨by positivity, div_le_one_of_le₀ (by linarith) (by positivity)⟩
+      · rw [hy₀_neg h]
+        exact ⟨le_rfl, zero_le_one⟩
+    have hy₀_tendsto : Tendsto y₀_fun atTop (𝓝 0) := by
+      rw [Metric.tendsto_atTop]
+      intro ε hε
+      obtain ⟨K, hK⟩ := exists_nat_one_div_lt hε
+      refine ⟨M K, fun n hn ↦ ?_⟩
+      rw [Real.dist_eq, sub_zero, abs_of_nonneg (hy₀_mem n).1]
+      rcases Classical.em (∃ k : ℕ, M k = n) with h | h
+      · rw [hy₀_pos h]
+        have hMk : M (Classical.choose h) = n := Classical.choose_spec h
+        have hKk : K ≤ Classical.choose h := hM_mono.le_iff_le.mp (hMk.symm ▸ hn)
+        have hdiv : 1 / (((Classical.choose h : ℕ) : ℝ) + 1) ≤ 1 / ((K : ℝ) + 1) :=
+          one_div_le_one_div_of_le (by positivity) (by exact_mod_cast Nat.succ_le_succ hKk)
+        exact hdiv.trans_lt hK
+      · rw [hy₀_neg h]
+        exact hε
+    let y₀ : RuUnitSeq := ⟨y₀_fun, hy₀_mem, hy₀_tendsto⟩
+    obtain ⟨K₀, hK₀⟩ := exists_nat_gt (e y₀)
+    have hy₀_val : y₀.1 (M K₀) = 1 / ((K₀ : ℝ) + 1) := by
+      have hex : ∃ k : ℕ, M k = M K₀ := ⟨K₀, rfl⟩
+      have hk_eq : Classical.choose hex = K₀ := hM_mono.injective (Classical.choose_spec hex)
+      change y₀_fun (M K₀) = _
+      rw [hy₀_pos hex, hk_eq]
+    have hle1 : y₀.1 (M K₀) ≤ w (M K₀) y₀ := hyw (M K₀) y₀
+    have hle2 : w (M K₀) y₀ ≤ (1 / ((K₀ : ℝ) + 1) ^ 2) * e y₀ := by
+      have habs := hN K₀ (M K₀) (hNM K₀) y₀
+      rw [sub_zero] at habs
+      exact (le_abs_self _).trans habs
+    have hlt : (1 / ((K₀ : ℝ) + 1) ^ 2) * e y₀ < 1 / ((K₀ : ℝ) + 1) := by
+      have he_lt : e y₀ < (K₀ : ℝ) + 1 := hK₀.trans (by linarith)
+      calc (1 / ((K₀ : ℝ) + 1) ^ 2) * e y₀
+          < (1 / ((K₀ : ℝ) + 1) ^ 2) * ((K₀ : ℝ) + 1) :=
+            mul_lt_mul_of_pos_left he_lt (by positivity)
+        _ = 1 / ((K₀ : ℝ) + 1) := by field_simp
+    linarith
+
 /-- In any locally solid topological vector lattice `E`, the rough limit set
 `roughLimitSet (NetConvergence.ofTopologicalSpace E) r x` is topologically closed. -/
 theorem isClosed_roughLimitSet_locallySolid {E : Type w} [AddCommGroup E] [Lattice E]
@@ -671,6 +920,233 @@ theorem isCClosed_roughLimitSet_locallySolid {E : Type w} [AddCommGroup E] [Latt
   rw [isCClosed_iff]; intro B _ _ _ z a hz hza
   exact (isClosed_roughLimitSet_locallySolid r x).mem_of_tendsto
     (NetConvergence.ofTopologicalSpace_converges_iff.mp hza) (Filter.Eventually.of_forall hz)
+
+/-- When `r = 0` under an additive convergence `c` with `c`-closed positive cone,
+`roughLimitSet c 0 x` is `c`-closed. -/
+theorem isCClosed_roughLimitSet_zero {E : Type w} [AddCommGroup E] [Lattice E]
+    [IsOrderedAddMonoid E] {c : NetConvergence.{u} E} (hadd : IsAdditiveConvergence c)
+    (hcone : IsCClosed c {z : E | 0 ≤ z}) {A : Type u} [Preorder A] [Nonempty A]
+    [IsDirectedOrder A] (x : A → E) :
+    IsCClosed c (roughLimitSet c 0 x) := by
+  rw [isCClosed_iff]
+  intro B _ _ _ z a hz hza
+  let β₀ : B := Classical.arbitrary B
+  have hconst : z = fun _ : B ↦ z β₀ := funext fun β ↦
+    roughLimitSet_zero_subsingleton hadd hcone x (hz β) (hz β₀)
+  have hz' : c.Converges (fun _ : B ↦ z β₀) a := hconst ▸ hza
+  have hge : 0 ≤ a - z β₀ := isCClosed_iff.mp hcone (fun _ : B ↦ (0 : E)) (a - z β₀)
+    (fun _ ↦ le_rfl)
+    (by simpa only [sub_self] using hadd.sub_converges_same hz' (c.converges_const (z β₀)))
+  have hle : 0 ≤ z β₀ - a := isCClosed_iff.mp hcone (fun _ : B ↦ (0 : E)) (z β₀ - a)
+    (fun _ ↦ le_rfl)
+    (by simpa only [sub_self] using hadd.sub_converges_same (c.converges_const (z β₀)) hz')
+  have ha_eq : a = z β₀ := le_antisymm (sub_nonneg.mp hle) (sub_nonneg.mp hge)
+  exact ha_eq ▸ hz β₀
+
+/-- Every topological additive group with a lattice order whose induced net convergence
+`NetConvergence.ofTopologicalSpace E` is full and lattice is locally solid (`IsLocallySolid E`). -/
+theorem isLocallySolid_of_full_lattice {E : Type w} [AddCommGroup E] [Lattice E]
+    [IsOrderedAddMonoid E] [TopologicalSpace E] [IsTopologicalAddGroup E]
+    (hfull : IsFullConvergence (NetConvergence.ofTopologicalSpace.{w} E))
+    (hlat : IsLatticeConvergence (NetConvergence.ofTopologicalSpace.{w} E)) :
+    IsLocallySolid E := by
+  rw [isLocallySolid_iff]
+  intro U hU
+  have hexW : ∃ W ∈ 𝓝 (0 : E), ∀ x ∈ W, ∀ y : E, |y| ≤ |x| → y ∈ U := by
+    by_contra hnot
+    push Not at hnot
+    let I := {W : (Set E)ᵒᵈ // OrderDual.ofDual W ∈ 𝓝 (0 : E)}
+    let _ : Nonempty I := ⟨⟨OrderDual.toDual Set.univ, Filter.univ_mem⟩⟩
+    let _ : IsDirectedOrder I :=
+      ⟨fun W₁ W₂ ↦ ⟨⟨OrderDual.toDual (OrderDual.ofDual W₁.1 ∩ OrderDual.ofDual W₂.1),
+          Filter.inter_mem W₁.2 W₂.2⟩,
+        Set.inter_subset_left, Set.inter_subset_right⟩⟩
+    choose x hxW y hyx hyU using fun W : I ↦ hnot (OrderDual.ofDual W.1) W.2
+    have hx0 : Tendsto x atTop (𝓝 (0 : E)) := by
+      rw [Filter.tendsto_def]
+      intro V hV
+      exact Filter.eventually_atTop.mpr ⟨⟨OrderDual.toDual V, hV⟩, fun W hW ↦ hW (hxW W)⟩
+    have hxabs : (NetConvergence.ofTopologicalSpace.{w} E).Converges (fun W : I ↦ |x W|) 0 := by
+      simpa only [abs_zero] using
+        isLatticeConvergence_iff.mp hlat (NetConvergence.ofTopologicalSpace_converges_iff.mpr hx0)
+    have hypos : Tendsto (fun W : I ↦ (y W)⁺) atTop (𝓝 (0 : E)) :=
+      NetConvergence.ofTopologicalSpace_converges_iff.mp <|
+        isFullConvergence_iff.mp hfull hxabs fun W ↦
+          ⟨posPart_nonneg (y W), (sup_le (le_abs_self _) (abs_nonneg _)).trans (hyx W)⟩
+    have hyneg : Tendsto (fun W : I ↦ (y W)⁻) atTop (𝓝 (0 : E)) :=
+      NetConvergence.ofTopologicalSpace_converges_iff.mp <|
+        isFullConvergence_iff.mp hfull hxabs fun W ↦
+          ⟨negPart_nonneg (y W), (sup_le (neg_le_abs _) (abs_nonneg _)).trans (hyx W)⟩
+    have hy0 : Tendsto y atTop (𝓝 (0 : E)) := by
+      simpa only [posPart_sub_negPart, sub_zero] using hypos.sub hyneg
+    obtain ⟨W₀, hW₀⟩ := Filter.eventually_atTop.mp (hy0.eventually_mem hU)
+    exact hyU W₀ (hW₀ W₀ le_rfl)
+  obtain ⟨W, hW, hW_sub⟩ := hexW
+  refine ⟨{y : E | ∃ x ∈ W, |y| ≤ |x|}, Filter.mem_of_superset hW fun x hx ↦ ⟨x, hx, le_rfl⟩,
+    ?_, ?_⟩
+  · rintro y ⟨x, hx, hyx⟩ z hzy
+    exact ⟨x, hx, hzy.trans hyx⟩
+  · rintro y ⟨x, hx, hyx⟩
+    exact hW_sub x hx y hyx
+
+/-- For any topological additive group with a lattice order whose induced net convergence is full
+and lattice, the rough limit set `roughLimitSet (NetConvergence.ofTopologicalSpace E) r x` is
+topologically closed. -/
+theorem isClosed_roughLimitSet_of_topological_full_lattice {E : Type w} [AddCommGroup E] [Lattice E]
+    [IsOrderedAddMonoid E] [TopologicalSpace E] [IsTopologicalAddGroup E]
+    (hfull : IsFullConvergence (NetConvergence.ofTopologicalSpace.{w} E))
+    (hlat : IsLatticeConvergence (NetConvergence.ofTopologicalSpace.{w} E))
+    (r : E) {A : Type u} [Preorder A] [Nonempty A] [IsDirectedOrder A] (x : A → E) :
+    IsClosed (roughLimitSet (NetConvergence.ofTopologicalSpace.{u} E) r x) :=
+  let _ : IsLocallySolid E := isLocallySolid_of_full_lattice hfull hlat
+  isClosed_roughLimitSet_locallySolid r x
+
+/-- For any topological additive group with a lattice order whose induced net convergence is full
+and lattice, the rough limit set is `c`-closed with respect to
+`NetConvergence.ofTopologicalSpace E`. -/
+theorem isCClosed_roughLimitSet_of_topological_full_lattice {E : Type w} [AddCommGroup E]
+    [Lattice E] [IsOrderedAddMonoid E] [TopologicalSpace E] [IsTopologicalAddGroup E]
+    (hfull : IsFullConvergence (NetConvergence.ofTopologicalSpace.{w} E))
+    (hlat : IsLatticeConvergence (NetConvergence.ofTopologicalSpace.{w} E))
+    (r : E) {A : Type u} [Preorder A] [Nonempty A] [IsDirectedOrder A] (x : A → E) :
+    IsCClosed (NetConvergence.ofTopologicalSpace.{u} E)
+      (roughLimitSet (NetConvergence.ofTopologicalSpace.{u} E) r x) :=
+  let _ : IsLocallySolid E := isLocallySolid_of_full_lattice hfull hlat
+  isCClosed_roughLimitSet_locallySolid r x
+
+/-- In any Riesz space `E`, `roughLimitSet (NetConvergence.ofOrderTendsto E) r x` is
+order-closed (`c`-closed with respect to `NetConvergence.ofOrderTendsto E`). -/
+theorem isCClosed_roughLimitSet_ofOrderTendsto {E : Type w} [AddCommGroup E] [Lattice E]
+    [IsOrderedAddMonoid E] (r : E) {A : Type u} [Preorder A] [Nonempty A] [IsDirectedOrder A]
+    (x : A → E) :
+    IsCClosed (NetConvergence.ofOrderTendsto.{u} E)
+      (roughLimitSet (NetConvergence.ofOrderTendsto.{u} E) r x) := by
+  rw [isCClosed_iff]
+  intro B _ _ _ z z₀ hz hzz₀
+  rw [NetConvergence.ofOrderTendsto_converges_iff, VectorLattice.orderTendsto_iff] at hzz₀
+  obtain ⟨Sz, hSz_ne, _, hSz_GLB, hSz_cov⟩ := hzz₀
+  let u : A → E := fun α ↦ (|x α - z₀| - r)⁺
+  let S : Set E := {d : E | ∃ α₀ : A, ∀ α ≥ α₀, u α ≤ d}
+  have hS_from : ∀ s' ∈ Sz, ∃ Sy : Set E, Sy.Nonempty ∧ IsGLB Sy 0 ∧
+      ∀ s ∈ Sy, s + s' ∈ S := by
+    intro s' hs'
+    obtain ⟨β₀, hβ₀⟩ := hSz_cov s' hs'
+    have hzβ : z β₀ ∈ roughLimitSet (NetConvergence.ofOrderTendsto.{u} E) r x := hz β₀
+    rw [mem_roughLimitSet_iff, roughConverges_iff] at hzβ
+    obtain ⟨y, hy, hxy⟩ := hzβ
+    rw [NetConvergence.ofOrderTendsto_converges_iff, VectorLattice.orderTendsto_iff] at hy
+    obtain ⟨Sy, hSy_ne, _, hSy_GLB, hSy_cov⟩ := hy
+    refine ⟨Sy, hSy_ne, hSy_GLB, fun s hs ↦ ?_⟩
+    obtain ⟨α₀, hα₀⟩ := hSy_cov s hs
+    refine ⟨α₀, fun α hα ↦ ?_⟩
+    have hyα : y α ≤ s := (le_abs_self (y α)).trans (by simpa only [sub_zero] using hα₀ α hα)
+    have hss' : 0 ≤ s + s' := add_nonneg (hSy_GLB.1 hs) (hSz_GLB.1 hs')
+    have hdiff : |x α - z₀| - r ≤ s + s' := by
+      rw [sub_le_iff_le_add]
+      calc |x α - z₀| = |(x α - z β₀) + (z β₀ - z₀)| := by rw [sub_add_sub_cancel]
+        _ ≤ |x α - z β₀| + |z β₀ - z₀| := abs_add_le _ _
+        _ ≤ (y α + r) + s' := add_le_add (hxy α) (hβ₀ β₀ le_rfl)
+        _ ≤ (s + r) + s' := add_le_add (add_le_add hyα le_rfl) le_rfl
+        _ = (s + s') + r := by ac_rfl
+    exact sup_le hdiff hss'
+  have hS_ne : S.Nonempty := by
+    obtain ⟨s', hs'⟩ := hSz_ne
+    obtain ⟨Sy, hSy_ne, _, hSy_mem⟩ := hS_from s' hs'
+    obtain ⟨s, hs⟩ := hSy_ne
+    exact ⟨s + s', hSy_mem s hs⟩
+  have hS_dir : DirectedOn (· ≥ ·) S := by
+    rintro d₁ ⟨α₁, hα₁⟩ d₂ ⟨α₂, hα₂⟩
+    obtain ⟨α₀, h₁, h₂⟩ := directed_of (· ≤ ·) α₁ α₂
+    exact ⟨d₁ ⊓ d₂, ⟨α₀, fun α hα ↦ le_inf (hα₁ α (h₁.trans hα)) (hα₂ α (h₂.trans hα))⟩,
+      inf_le_left, inf_le_right⟩
+  have hS_GLB : IsGLB S 0 := by
+    refine ⟨?_, fun h hh ↦ hSz_GLB.2 fun s' hs' ↦ ?_⟩
+    · rintro d ⟨α₀, hα₀⟩
+      exact (posPart_nonneg _).trans (hα₀ α₀ le_rfl)
+    · obtain ⟨Sy, _, hSy_GLB, hSy_mem⟩ := hS_from s' hs'
+      have hsub : h - s' ≤ 0 := hSy_GLB.2 fun s hs ↦ sub_le_iff_le_add.mpr (hh (hSy_mem s hs))
+      exact sub_nonpos.mp hsub
+  have hu_conv : VectorLattice.OrderTendsto u 0 :=
+    VectorLattice.orderTendsto_iff.mpr ⟨S, hS_ne, hS_dir, hS_GLB, fun d ⟨α₀, hα₀⟩ ↦
+      ⟨α₀, fun α hα ↦ by
+        have hnonneg : (0 : E) ≤ u α := posPart_nonneg (|x α - z₀| - r)
+        simpa only [sub_zero, abs_of_nonneg hnonneg] using hα₀ α hα⟩⟩
+  rw [mem_roughLimitSet_iff, roughConverges_iff]
+  exact ⟨u, NetConvergence.ofOrderTendsto_converges_iff.mpr hu_conv,
+    fun α ↦ sub_le_iff_le_add.mp (le_posPart (|x α - z₀| - r))⟩
+
+/-- In any Riesz space `E`, `roughLimitSet (NetConvergence.ofOrder E) r x` is order-closed
+(`c`-closed with respect to `NetConvergence.ofOrder E`). -/
+theorem isCClosed_roughLimitSet_ofOrder {E : Type w} [AddCommGroup E] [Lattice E]
+    [IsOrderedAddMonoid E] (r : E) {A : Type u} [Preorder A] [Nonempty A] [IsDirectedOrder A]
+    (x : A → E) :
+    IsCClosed (NetConvergence.ofOrder.{u} E)
+      (roughLimitSet (NetConvergence.ofOrder.{u} E) r x) := by
+  rw [isCClosed_iff]
+  intro B _ _ _ z z₀ hz hzz₀
+  rw [NetConvergence.ofOrder_converges_iff, Order.orderConverges_iff] at hzz₀
+  rcases hzz₀ with ⟨Mz, Nz, hMz_ne, _, hMz_LUB, hNz_ne, _, hNz_GLB, hzz₀_conv⟩
+  let u : A → E := fun α ↦ (|x α - z₀| - r)⁺
+  let S : Set E := {d : E | ∃ α₀ : A, ∀ α ≥ α₀, u α ≤ d}
+  have hS_from : ∀ m' ∈ Mz, ∀ n' ∈ Nz, ∃ Nw : Set E, Nw.Nonempty ∧ IsGLB Nw 0 ∧
+      ∀ n ∈ Nw, n + (n' - m') ∈ S := by
+    intro m' hm' n' hn'
+    obtain ⟨β₀, hβ₀⟩ := hzz₀_conv m' hm' n' hn'
+    have hzm : m' ≤ z β₀ := (hβ₀ β₀ le_rfl).1
+    have hzn : z β₀ ≤ n' := (hβ₀ β₀ le_rfl).2
+    have hz₀m : m' ≤ z₀ := hMz_LUB.1 hm'
+    have hz₀n : z₀ ≤ n' := hNz_GLB.1 hn'
+    have hz_abs : |z β₀ - z₀| ≤ n' - m' :=
+      sup_le (sub_le_sub hzn hz₀m) (by rw [neg_sub]; exact sub_le_sub hz₀n hzm)
+    have hzβ : z β₀ ∈ roughLimitSet (NetConvergence.ofOrder.{u} E) r x := hz β₀
+    rw [mem_roughLimitSet_iff, roughConverges_iff] at hzβ
+    obtain ⟨y, hy, hxy⟩ := hzβ
+    rw [NetConvergence.ofOrder_converges_iff, Order.orderConverges_iff] at hy
+    rcases hy with ⟨Mw, Nw, ⟨m₀, hm₀⟩, _, _, hNw_ne, _, hNw_GLB, hy_conv⟩
+    refine ⟨Nw, hNw_ne, hNw_GLB, fun n hn ↦ ?_⟩
+    obtain ⟨α₀, hα₀⟩ := hy_conv m₀ hm₀ n hn
+    refine ⟨α₀, fun α hα ↦ ?_⟩
+    have hnonneg : 0 ≤ n + (n' - m') :=
+      add_nonneg (hNw_GLB.1 hn) (sub_nonneg.mpr (hz₀m.trans hz₀n))
+    have hdiff : |x α - z₀| - r ≤ n + (n' - m') := by
+      rw [sub_le_iff_le_add]
+      calc |x α - z₀| = |(x α - z β₀) + (z β₀ - z₀)| := by rw [sub_add_sub_cancel]
+        _ ≤ |x α - z β₀| + |z β₀ - z₀| := abs_add_le _ _
+        _ ≤ (y α + r) + (n' - m') := add_le_add (hxy α) hz_abs
+        _ ≤ (n + r) + (n' - m') := add_le_add (add_le_add (hα₀ α hα).2 le_rfl) le_rfl
+        _ = (n + (n' - m')) + r := by ac_rfl
+    exact sup_le hdiff hnonneg
+  have hS_ne : S.Nonempty := by
+    obtain ⟨m', hm'⟩ := hMz_ne; obtain ⟨n', hn'⟩ := hNz_ne
+    obtain ⟨Nw, hNw_ne, _, hNw_mem⟩ := hS_from m' hm' n' hn'
+    obtain ⟨n, hn⟩ := hNw_ne
+    exact ⟨n + (n' - m'), hNw_mem n hn⟩
+  have hS_dir : DirectedOn (· ≥ ·) S := by
+    rintro d₁ ⟨α₁, hα₁⟩ d₂ ⟨α₂, hα₂⟩
+    obtain ⟨α₀, h₁, h₂⟩ := directed_of (· ≤ ·) α₁ α₂
+    exact ⟨d₁ ⊓ d₂, ⟨α₀, fun α hα ↦ le_inf (hα₁ α (h₁.trans hα)) (hα₂ α (h₂.trans hα))⟩,
+      inf_le_left, inf_le_right⟩
+  have hS_GLB : IsGLB S 0 := by
+    refine ⟨?_, fun h hh ↦ ?_⟩
+    · rintro d ⟨α₀, hα₀⟩
+      exact (posPart_nonneg _).trans (hα₀ α₀ le_rfl)
+    · have hle_z₀ : ∀ m' ∈ Mz, h + m' ≤ z₀ := fun m' hm' ↦ hNz_GLB.2 fun n' hn' ↦ by
+        obtain ⟨Nw, _, hNw_GLB, hNw_mem⟩ := hS_from m' hm' n' hn'
+        have hsub : h - (n' - m') ≤ 0 :=
+          hNw_GLB.2 fun n hn ↦ sub_le_iff_le_add.mpr (hh (hNw_mem n hn))
+        exact le_sub_iff_add_le.mp (sub_nonpos.mp hsub)
+      have hz₀_le : z₀ ≤ z₀ - h := hMz_LUB.2 fun m' hm' ↦ le_sub_iff_add_le'.mpr (hle_z₀ m' hm')
+      have hadd_le : z₀ + h ≤ z₀ := le_sub_iff_add_le.mp hz₀_le
+      exact le_of_add_le_add_left (a := z₀) (by simpa only [add_zero] using hadd_le)
+  have hu_conv : Order.OrderConverges u 0 := Order.orderConverges_iff.mpr
+    ⟨{(0 : E)}, S, Set.singleton_nonempty 0,
+      fun _ h₁ _ h₂ ↦ ⟨0, Set.mem_singleton 0, h₁.le, h₂.le⟩, isLUB_singleton,
+      hS_ne, hS_dir, hS_GLB, fun m hm d ⟨α₀, hα₀⟩ ↦ by
+        rw [Set.mem_singleton_iff] at hm; subst hm
+        exact ⟨α₀, fun α hα ↦ ⟨posPart_nonneg _, hα₀ α hα⟩⟩⟩
+  rw [mem_roughLimitSet_iff, roughConverges_iff]
+  exact ⟨u, NetConvergence.ofOrder_converges_iff.mpr hu_conv,
+    fun α ↦ sub_le_iff_le_add.mp (le_posPart (|x α - z₀| - r))⟩
 
 /-! ### Convexity, Linear Operators, and Counterexample Without Linearity -/
 
@@ -767,8 +1243,8 @@ theorem roughLimitSet_not_convex_without_linearity :
           roughLimitSet c 0 (fun _ : ℕ ↦ (0, 0)) ∧
         ¬ Convex ℝ (roughLimitSet c 0 (fun _ : ℕ ↦ (0, 0))) := by
   let c : NetConvergence.{0} (ℝ × ℝ) := {
-    Converges := fun {A _ _ _} u a ↦ ∃ α₀ : A, ∀ α : A, α₀ ≤ α →
-      u α - a = (0, 0) ∨ u α - a = (1, 0) ∨ u α - a = (0, 1)
+    limits := fun {A _ _ _} u ↦ {a | ∃ α₀ : A, ∀ α : A, α₀ ≤ α →
+      u α - a = (0, 0) ∨ u α - a = (1, 0) ∨ u α - a = (0, 1)}
     converges_const := fun {A _ _ _} a ↦ ⟨Classical.arbitrary A, fun _ _ ↦ Or.inl (sub_self a)⟩
     converges_subnet := fun {A B _ _ _ _ _ _ u v φ a} ⟨α₀, hα₀⟩ hφ ↦ by
       obtain ⟨hvu, hcof⟩ := isSubnet_iff.mp hφ; obtain ⟨β₀, hβ₀⟩ := hcof α₀

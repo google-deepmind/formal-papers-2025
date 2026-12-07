@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eduardo Figueiredo, Steven Adams, Peyman
    Mohajerin Esfahani, Luca Laurenti, "Efficient Uncertainty Propagation with Guarantees in
-   Wasserstein Distance", arXiv:2506.08689 (v1), https://arxiv.org/abs/2506.08689. Original
+   Wasserstein Distance", arXiv:2506.08689 (v2), https://arxiv.org/abs/2506.08689. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ This module formalizes Example 2 (`\label{exampl:ImportanceOdAlphaBeta}`, Figure
 `\label{fig:norm-linearization-representation}`) and all benchmark maps and transition operators in
 Appendix B (`\label{appendix:functions}` Subsubsection B.0.1 and
 `\label{subsection:further-details}` Subsection B.1) of *Efficient Uncertainty Propagation with
-Guarantees in Wasserstein Distance* (`arXiv:2506.08689v1`). All results in this module are proved
+Guarantees in Wasserstein Distance* (`arXiv:2506.08689v2`). All results in this module are proved
 under standard Lean axioms.
 
 1. **Elementary activation, clamping, and Example 2 linearizations**:

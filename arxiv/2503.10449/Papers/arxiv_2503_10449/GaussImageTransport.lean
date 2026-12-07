@@ -24,7 +24,7 @@ import TauCeti.Geometry.Euclidean.Volume.Sphere
 # Measure Transport via Pseudo-Cones and the Gauss Image Problem
 
 This module formalizes Section 3 (Part II, lines 286–356) and Theorem 1 of Rolf
-Schneider's *"Measure transport via pseudo-cones"* (`arXiv:2503.10449v1`) in Lean with standard
+Schneider's *"Measure transport via pseudo-cones"* (`arXiv:2503.10449v2`) in Lean with standard
 axioms.
 
 ## Main declarations

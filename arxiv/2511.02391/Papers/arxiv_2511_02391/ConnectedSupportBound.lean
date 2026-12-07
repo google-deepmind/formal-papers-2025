@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: N. T. Dung, H. T. P. Thao, "Total variation
-   bounds in the Lindeberg central limit theorem", arXiv:2511.02391,
+   bounds in the Lindeberg central limit theorem", arXiv:2511.02391v2,
    https://arxiv.org/abs/2511.02391. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -22,7 +22,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 # Connected-Support Total Variation Estimate (Step 1 of Theorem 1.1)
 
 Formalization of Step 1 in the proof of Theorem 1.1 from *Total variation bounds in the Lindeberg
-central limit theorem* (`arXiv:2511.02391` by N. T. Dung and H. T. P. Thao), under standard Lean
+central limit theorem* (`arXiv:2511.02391v2` by N. T. Dung and H. T. P. Thao), under standard Lean
 axioms:
 
 1. **Stein solution increment, Stein-kernel truncation, and Chebyshev association bounds**:
@@ -39,7 +39,7 @@ axioms:
 - `Papers.arxiv_2511_02391.totalVariationDist_partialNormSum_le_of_ordConnected`
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal Topology
@@ -79,6 +79,9 @@ private lemma measurable_steinKernelOfDensity {p : ℝ → ℝ} (hp_meas : Measu
         fun y ↦ y * p y - (∫ u, u * p u) * p y := by ext y; ring
     rw [h_eq]
     exact hxp.sub (hp_int.const_mul _)
+  rw [show steinKernelOfDensity p =
+      fun x ↦ (∫ y in Set.Ioi x, (y - ∫ u, u * p u) * p y) / p x from
+    funext (steinKernelOfDensity_eq p)]
   exact (measurable_setIntegral_Ioi_of_integrable hint).div hp_meas
 
 private lemma integrable_sq_mul_density_of_memLp {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -470,6 +473,7 @@ private lemma indepFun_X_prod_leaveOneOut {Ω : Type*} [MeasurableSpace Ω] {P :
     · refine (Finset.measurable_fun_sum s.attach fun i _ ↦ ?_).div_const b
       exact measurable_pi_apply (⟨i.1, Finset.mem_coe.mpr i.2⟩ : (↑s : Set ℕ))
     · refine (Finset.measurable_fun_sum s.attach fun i _ ↦ ?_).div_const b
+      simp_rw [rawDensityScore_eq]
       exact measurable_const.mul
         (((measurable_deriv (p i.1)).div (hp i.1)).neg.comp
           (measurable_pi_apply (⟨i.1, Finset.mem_coe.mpr i.2⟩ : (↑s : Set ℕ))))

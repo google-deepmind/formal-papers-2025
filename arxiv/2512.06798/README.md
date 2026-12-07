@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2512.06798`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Related Hom-rhizaform algebras and Rota-Baxter Operators, Hom-Rhizaform
 Family Algebras* (`arXiv:2512.06798v1`).
 
@@ -34,12 +36,16 @@ and repaired positive statements inside `namespace Papers.arxiv_2512_06798`.
 3. **Dual of a Hom-anti-associative bimodule (`Lemma` at L352–440, `Basic.lean`)**
    - *Discrepancy*: For a general Hom-anti-associative bimodule `(V, l, r, β)` over `(A, *, α)`,
      the dual map `r*(a)(u*)(v) = u*(r(v)(a))` fails equivariance
-     `β*(r*(a)(u*)) = r*(α(a))(β*(u*))` unless `α` and `β` satisfy additional adjointness
-     relations (e.g. `α = id` and `β = id`).
+     `β*(r*(a)(u*)) = r*(α(a))(β*(u*))` unless `α` is involutive (`α ∘ α = id`, or satisfies
+     compatible adjointness relations). When `α ∘ α = id`, `(V*, r*, l*, β*)` forms a
+     Hom-anti-associative bimodule for an arbitrary module twist `β`.
    - *Counterexample*: `not_isHomAntiAssocBimodule_dual` on the 3-dimensional twisted
      Hom-anti-associative `ℚ`-algebra `threeDimTwistedAntiAssoc` with the regular bimodule.
-   - *Repaired formalization*: `isHomAntiAssocBimodule_dual_untwisted` proves the dual bimodule
-     theorem under `H.twist = LinearMap.id` and `M.twist = LinearMap.id`.
+   - *Repaired formalization*: `isHomAntiAssocBimodule_dual` proves the dual bimodule theorem
+     under `H.twist.comp H.twist = LinearMap.id` with arbitrary `M.twist` (witnessed with
+     `α ≠ id` and non-involutive `β` by `isHomAntiAssocBimodule_dual_witness`), and
+     `isHomAntiAssocBimodule_dual_untwisted` specializes it to `H.twist = LinearMap.id` and
+     `M.twist = LinearMap.id`.
 
 ### Section 4: Splitting from Nondegenerate Connes Cocycles
 
@@ -105,7 +111,7 @@ and repaired positive statements inside `namespace Papers.arxiv_2512_06798`.
 8. **2-dimensional classification (`Theorem` at L890–977, `Classification2D.lean`)**
    - *Discrepancy*: `twoDimA4` prints `e₂ ≺ e₁ = e₁` twice and is labeled `(nm)`, whereas `twoDimA4`
      is multiplicative (`instIsHomRhizaform_twoDimA4`); `twoDimA5` and `twoDimA6` are isomorphic via
-     swapping `e₀ ↔ e₁` (`twoDimA5_equiv_twoDimA6`) and satisfy `IsWeakHomRhizaform` without
+     swapping `e₀ ↔ e₁` (`twoDimA5EquivTwoDimA6`) and satisfy `IsWeakHomRhizaform` without
      `IsMultiplicativeSplit` (`twoDimA5_not_isMultiplicativeSplit`,
      `twoDimA6_not_isMultiplicativeSplit`); and the list omits genuine multiplicative 2D
      Hom-rhizaform algebras such as `twoDimExtraUntwisted` and `twoDimExtraZeroTwist`
@@ -185,7 +191,7 @@ and repaired positive statements inside `namespace Papers.arxiv_2512_06798`.
 | Paper Section | Module | Summary of Contents |
 |:--- |:--- |:--- |
 | Root entry | [Papers/arxiv_2512_06798.lean](Papers/arxiv_2512_06798/) | Re-exports all nine modules |
-| Section 2 | [Basic.lean](Papers/arxiv_2512_06798/Basic.lean) | Split Hom-algebras, Hom-rhizaform/dendriform/pre-Jacobi-Jordan/anti-associative definitions, Theorem 2.9 (`totalMagma`, repaired `preJJMagma`, shared `subAdjacentMagma`), Proposition 2.11 derivation counterexamples & characterization, Hom-anti-associative bimodules, dual counterexample & untwisted repair, bimodule characterization |
+| Section 2 | [Basic.lean](Papers/arxiv_2512_06798/Basic.lean) | Split Hom-algebras, Hom-rhizaform/dendriform/pre-Jacobi-Jordan/anti-associative definitions, Theorem 2.9 (`totalMagma`, repaired `preJJMagma`, shared `subAdjacentMagma`), Proposition 2.11 derivation counterexamples & characterization, Hom-anti-associative bimodules, dual counterexample, involutive dual repair (`α ∘ α = id`, arbitrary `β`) & untwisted specialization, bimodule characterization |
 | Sections 3–4 | [OOperatorsAndConnes.lean](Papers/arxiv_2512_06798/OOperatorsAndConnes.lean) | $\mathcal{O}$-operators and weight-$0$ Rota-Baxter operators, Theorem 3.2 (including range structure without injectivity), Corollary 3.3, Theorem 3.4, scalar Connes cocycles, counterexamples to symmetric and twisted splitting, sharp untwisted skew-symmetric splitting theorems |
 | Section 5 (part 1) | [Nilpotency.lean](Papers/arxiv_2512_06798/Nilpotency.lean) | Right, left, and power nilpotency series, valid inclusions, nilpotency equivalence under surjective `α`, Proposition 5.6 ($2$-nilpotency) |
 | Section 5 (part 2) | [NilpotencyCounterexamples.lean](Papers/arxiv_2512_06798/NilpotencyCounterexamples.lean) | Counterexamples to Lemma 5.2 right-series product inclusion, Lemma 5.3 series equalities and nilpotency equivalences, and Theorem 5.4 for `α = 0` |

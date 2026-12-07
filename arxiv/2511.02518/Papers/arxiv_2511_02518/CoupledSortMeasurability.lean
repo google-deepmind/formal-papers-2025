@@ -3,7 +3,7 @@ module
 /-
 Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paulin Aubert, Etienne Chevalier, Vathana
-   Ly Vath, "Option market making with hedging-induced market impact", arXiv:2511.02518 (v1),
+   Ly Vath, "Option market making with hedging-induced market impact", arXiv:2511.02518 (v2),
    https://arxiv.org/abs/2511.02518, DOI: https://doi.org/10.1080/1350486X.2026.2671725.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ Provides generalized-inverse order-book measurability, explicit insertion sort o
 stopping-time measurability helpers, and measurability of `coupledInterJumpAdvance` and
 `coupledJumpStep` for Equations (2.6)–(2.8) of Paulin Aubert, Etienne Chevalier, and Vathana Ly
 Vath, *Option market making with hedging-induced market impact*
-(`main.tex`, `arXiv:2511.02518v1`, §2.1.3 & §2.3).
+(`main.tex`, `arXiv:2511.02518v2`, §2.1.3 & §2.3).
 
 ## Main declarations
 

@@ -101,26 +101,26 @@ def HilbertControlSystem.openLoopRHS (sys : HilbertControlSystem X X' U Y) (x : 
   sys.A x + sys.B u
 
 theorem HilbertControlSystem.openLoopRHS_def (sys : HilbertControlSystem X X' U Y) (x : X)
-    (u : U) : sys.openLoopRHS x u = sys.A x + sys.B u := by
-  rfl
+    (u : U) : sys.openLoopRHS x u = sys.A x + sys.B u :=
+  by rfl
 
 @[simp, grind =]
 theorem HilbertControlSystem.openLoopRHS_apply (sys : HilbertControlSystem X X' U Y) (x : X)
-    (u : U) : sys.openLoopRHS x u = sys.A x + sys.B u := by
-  rfl
+    (u : U) : sys.openLoopRHS x u = sys.A x + sys.B u :=
+  by rfl
 
 /-- Observation map `C x` of a `HilbertControlSystem`. -/
 def HilbertControlSystem.observation (sys : HilbertControlSystem X X' U Y) (x : X) : Y :=
   sys.C x
 
 theorem HilbertControlSystem.observation_def (sys : HilbertControlSystem X X' U Y) (x : X) :
-    sys.observation x = sys.C x := by
-  rfl
+    sys.observation x = sys.C x :=
+  by rfl
 
 @[simp, grind =]
 theorem HilbertControlSystem.observation_apply (sys : HilbertControlSystem X X' U Y) (x : X) :
-    sys.observation x = sys.C x := by
-  rfl
+    sys.observation x = sys.C x :=
+  by rfl
 
 /-- Closed-loop evolution operator `A + B ∘L (K ∘L C)` under static linear output feedback
 `u = K y`. -/
@@ -129,21 +129,21 @@ def HilbertControlSystem.closedLoopOp (sys : HilbertControlSystem X X' U Y) (K :
   sys.A + sys.B.comp (K.comp sys.C)
 
 theorem HilbertControlSystem.closedLoopOp_def (sys : HilbertControlSystem X X' U Y)
-    (K : Y →L[ℝ] U) : sys.closedLoopOp K = sys.A + sys.B.comp (K.comp sys.C) := by
-  rfl
+    (K : Y →L[ℝ] U) : sys.closedLoopOp K = sys.A + sys.B.comp (K.comp sys.C) :=
+  by rfl
 
 @[simp, grind =]
 theorem HilbertControlSystem.closedLoopOp_apply (sys : HilbertControlSystem X X' U Y)
     (K : Y →L[ℝ] U) (x : X) :
-    sys.closedLoopOp K x = sys.A x + sys.B (K (sys.C x)) := by
-  rfl
+    sys.closedLoopOp K x = sys.A x + sys.B (K (sys.C x)) :=
+  by rfl
 
 /-- Under linear output feedback `y = sys.observation x` and `u = K y`, the open-loop dynamics
 `sys.openLoopRHS x u` reduces to `sys.closedLoopOp K x`. -/
 theorem HilbertControlSystem.openLoopRHS_eq_closedLoopOp (sys : HilbertControlSystem X X' U Y)
     (K : Y →L[ℝ] U) (x : X) {y : Y} {u : U} (hy : y = sys.observation x) (hu : u = K y) :
     sys.openLoopRHS x u = sys.closedLoopOp K x := by
-  rw [hu, hy, observation_apply, openLoopRHS_apply, closedLoopOp_apply]
+  rw [hu, hy, sys.observation_apply, sys.openLoopRHS_apply, sys.closedLoopOp_apply]
 
 /-- Infinite-horizon quadratic cost functional
 `∫ t in [0, ∞), (⟪x t, Q (x t)⟫_ℝ + ⟪u t, R (u t)⟫_ℝ)` on Hilbert-space state and control
@@ -680,7 +680,7 @@ theorem IsHurwitz.lyapunovIntegral_eq {A : Matrix n n ℝ} (hA : IsHurwitz A) (M
 theorem isSymm_lyapunovIntegral {A M : Matrix n n ℝ} (hM : M.IsSymm) :
     (lyapunovIntegral A M).IsSymm := by
   let f : ℝ → Matrix n n ℝ := fun t ↦ NormedSpace.exp (t • Aᵀ) * M * NormedSpace.exp (t • A)
-  by_cases hf : IntegrableOn f (Set.Ici (0 : ℝ))
+  rcases Classical.em (IntegrableOn f (Set.Ici (0 : ℝ))) with hf | hf
   · rw [Matrix.IsSymm, lyapunovIntegral_def]
     have hcomm := (transposeL2CLM (n := n)).integral_comp_comm hf
     change transposeL2CLM (∫ t in Set.Ici (0 : ℝ), f t) = ∫ t in Set.Ici (0 : ℝ), f t

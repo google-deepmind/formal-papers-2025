@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lavinia Corina Ciungu,
-   "Implicative-ortholattices as orthogonality spaces", arXiv:2503.01848 (v1),
+   "Implicative-ortholattices as orthogonality spaces", arXiv:2503.01848 (v5),
    https://arxiv.org/abs/2503.01848. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -18,7 +18,7 @@ import Papers.arxiv_2503_01848.Preliminaries
 # Implicative Ortholattices as Orthogonality Spaces
 
 This module formalizes Section 3 of Lavinia Corina Ciungu,
-*Implicative-ortholattices as orthogonality spaces* (`arXiv:2503.01848v1`), introducing the
+*Implicative-ortholattices as orthogonality spaces* (`arXiv:2503.01848v5`), introducing the
 implicative orthogonality relation $x \perp y \iff x^* = x \to y$ on an implicative ortholattice,
 its basic properties, characterizations of implicative orthomodular lattices via orthogonality,
 the associated orthogonality space $(X', \perp)$ on nonzero elements $X' = X \setminus \{0\}$,
@@ -54,7 +54,7 @@ Corresponds to Section 3 of `Implicative-ortholattices_as_orthogonality_spaces.t
 
 ## Formalization Notes
 
-In `arXiv:2503.01848v1`, Lemma 3.4 (`Implicative-ortholattices_as_orthogonality_spaces.tex:773`)
+In `arXiv:2503.01848v5`, Lemma 3.4 (`Implicative-ortholattices_as_orthogonality_spaces.tex:773`)
 states parts (1)–(4) for an arbitrary implicative ortholattice, with part (3) written literally as
 $(x^* \to y) \to x = x^*$. The literal part (3) already fails on `Bool` for $x = 0, y = 1$ (see
 `not_ooml30_part3_literal_bool`), and part (2), the intended part (3)

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Heiko Hoppe, Léo Baty, Louis Bouvier, Axel
    Parmentier, Maximilian Schiffer, "Structured Reinforcement Learning for Combinatorial
-   Decision-Making", arXiv:2505.19053 (v1), https://arxiv.org/abs/2505.19053. Original paper
+   Decision-Making", arXiv:2505.19053 (v2), https://arxiv.org/abs/2505.19053. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,11 +24,11 @@ import TauCeti.Analysis.Convex.FenchelMoreau
 import TauCeti.Data.EReal.Operations
 
 /-!
-# Sparse Perturbation Smoothing, Conjugate Duality, and Gaussian Sampling Law (`arXiv:2505.19053v1`)
+# Sparse Perturbation Smoothing, Conjugate Duality, and Gaussian Sampling Law (`arXiv:2505.19053v2`)
 
 Variational analysis, Gaussian smoothing differentiability, boundary score extension invariance,
 and Monte Carlo sampling-law equivalence for the sparse perturbation regularizers in
-*Structured Reinforcement Learning for Combinatorial Decision-Making* (`arXiv:2505.19053v1`):
+*Structured Reinforcement Learning for Combinatorial Decision-Making* (`arXiv:2505.19053v2`):
 
 1. **Simplex–moment-polytope duality and Gaussian integrability**: adjointness of `scoreLiftOp`
    and `actionMatrixOp`, simplex parameterization of `momentPolytope`, simplex-max representation
@@ -79,7 +79,7 @@ and Monte Carlo sampling-law equivalence for the sparse perturbation regularizer
 
 ## Source correspondence
 
-Anchored to `neurips_2025.tex` (`arXiv:2505.19053v1`):
+Anchored to `neurips_2025.tex` (`arXiv:2505.19053v2`):
 - `\label{subsec:SRL}`, `\label{eq:FYloss_def}` (lines 409–417):
   `fenchelConjugate_sparsePerturbMomentReg`, `fenchelYoungLoss_sparsePerturbMomentReg_eq`.
 - `\label{subsec:theory}`, `\label{prop:relation_primal_dual_static}`,

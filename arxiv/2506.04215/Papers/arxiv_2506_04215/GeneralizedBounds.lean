@@ -692,6 +692,42 @@ theorem abs_cutoffJointValue_sub_extractedPolicy_le {V_exec ξ : ℝ} (hRV : M.R
           (M.γ ^ ((vB V_exec M.R : ℤ) - 1) / (1 - M.γ)) * M.tildeR :=
   (cJV_sub_exPol_sharp M hRV hξ hcons hρ s).trans
     (alg2 M.γ_nonneg M.γ_lt_one (Nat.cast_nonneg _) M.tildeR_nonneg _ η)
+/-- Near-optimality guarantee for any optimal finite-horizon proper Cutoff policy
+$\pi_{\mathrm{comp}}$ (`main.tex:319-324`). -/
+theorem optJointValue_sub_extractedPolicy_of_optimal_le {V_exec ξ : ℝ} (hRV : M.R ≤ V_exec)
+    (hξ : 0 ≤ ξ) (η : ℕ) {π_comp : PCH N X Y A}
+    (hopt : M.IsOptimalCutoffPolicy (V_exec + ξ) (vB V_exec M.R + η) π_comp)
+    {ρ : ExSt (V_exec + ξ)} (hρ : IVE V_exec (V_exec + ξ) A ρ) (s : JS) :
+    let c := vB V_exec M.R; let c' := vB (V_exec + ξ) M.R
+    M.optJointValue s - M.nonMarkovValue (exP V_exec (π_comp 0) ρ) s ≤
+      (2 * M.γ ^ (c' - c + 1) + 2 * M.γ ^ 2 + M.γ ^ (η + 1) + (2 * M.γ * (1 + M.γ) +
+        4 * (Fintype.card N : ℝ) * (1 + M.γ ^ 2)) / (1 - M.γ)) * (M.γ ^ ((c : ℤ) - 1) /
+          (1 - M.γ)) * M.tildeR := by
+  intro c c'; let W := V_exec + ξ; let H := c + η
+  have hopt_val :
+      M.cutoffStationaryValue W M.optJointPolicy H s ≤ cJV M W π_comp H 0 s (dP W s) := by
+    let su := rS univ s; rw [M.cutoffStationaryValue_def, cJVd M, cVal_sum_coarse M _ le_rfl,
+      cSubVd M]; simp only [Nat.zero_le, ↓reduceIte, Nat.sub_zero,
+        M.cutoffStepsVal_eq_sum_coarse W M.optJointPolicy.toCutoff 0 (H + 1) _ le_rfl _]
+    refine sum_le_sum fun q _ ↦ ?_
+    have hq := hopt.cutoffGroupValue_eq_of_mem_parts (Nat.zero_le H) su
+      (distPartition_def W s).le q.2
+    simp only [Nat.sub_zero] at hq
+    exact (M.cutoffGroupValue_le_opt_of_mem_parts W _ q.2 _ 0 (H + 1) su).trans_eq hq.symm
+  rw [← M.stationaryValue_optJointPolicy]
+  rcases Nat.eq_zero_or_pos (Fintype.card N) with hn0 | hn_pos
+  · have := Fintype.card_eq_zero_iff.1 hn0; have hr0 : M.tildeR = 0 := (by simp [M.tildeR_def])
+    have hv1 := M.nonMarkovValue_ofStationary M.optJointPolicy ▸ M.abs_nonMarkovValue_le _ s
+    have hv2 := M.abs_nonMarkovValue_le (exP V_exec (π_comp 0) ρ) s
+    simp only [hr0, zero_div, abs_nonpos_iff] at hv1 hv2; simp [hv1, hv2, hr0]
+  · have hsame := (abs_le.1 (M.abs_stationaryValue_sub_cutoffStationaryValue_le_min
+      (by linarith : M.R ≤ V_exec + ξ) M.optJointPolicy H s)).2
+    have hth2 := (abs_le.1 (cJV_sub_exPol_sharp M hRV hξ
+      hopt.isConsistentPerformancePolicy hρ s)).2
+    have halg := alg1 M.γ_nonneg M.γ_lt_one (Nat.one_le_cast.2 hn_pos) M.tildeR_nonneg
+      (visBuffer_mono (R := M.R) (by linarith : V_exec ≤ V_exec + ξ)) η
+    simp only [betaGen, ← add_assoc] at halg; dsimp only [W, c, H] at hopt_val hsame
+    dsimp only [c, c']; linarith
 /-- Near-optimality guarantee for `optExtractedPolicy` (`main.tex:319-324`). -/
 theorem optJointValue_sub_optExtractedPolicy_le {V_exec ξ : ℝ} (hRV : M.R ≤ V_exec) (hξ : 0 ≤ ξ)
     (η : ℕ) {ρ : ExSt (V_exec + ξ)} (hρ : IVE V_exec (V_exec + ξ) A ρ) (s : JS) :
@@ -700,27 +736,23 @@ theorem optJointValue_sub_optExtractedPolicy_le {V_exec ξ : ℝ} (hRV : M.R ≤
       (2 * M.γ ^ (c' - c + 1) + 2 * M.γ ^ 2 + M.γ ^ (η + 1) + (2 * M.γ * (1 + M.γ) +
         4 * (Fintype.card N : ℝ) * (1 + M.γ ^ 2)) / (1 - M.γ)) * (M.γ ^ ((c : ℤ) - 1) /
           (1 - M.γ)) * M.tildeR := by
-  intro c c'; let W := V_exec + ξ; let H := c + η; let π_opt := M.optCutoffPolicy W H
-  have hopt : M.cutoffStationaryValue W M.optJointPolicy H s ≤ cJV M W π_opt H 0 s (dP W s) := by
-    let su := rS univ s; rw [M.cutoffStationaryValue_def, cJVd M, cVal_sum_coarse M _ le_rfl,
-      cSubVd M]; simp only [Nat.zero_le, ↓reduceIte, Nat.sub_zero,
-        M.cutoffStepsVal_eq_sum_coarse W M.optJointPolicy.toCutoff 0 (H + 1) _ le_rfl _]
-    exact sum_le_sum fun q _ ↦ (M.cutoffGroupValue_le_opt_of_mem_parts W _ q.2 _ 0 (H + 1)
-      su).trans_eq (M.cutoffGroupValue_optCutoffPolicy_of_mem_parts W (Nat.zero_le H) su q.2).symm
-  rw [← M.stationaryValue_optJointPolicy, M.optExtractedPolicy_def]
-  rcases Nat.eq_zero_or_pos (Fintype.card N) with hn0 | hn_pos
-  · have := Fintype.card_eq_zero_iff.1 hn0; have hr0 : M.tildeR = 0 := (by simp [M.tildeR_def])
-    have hv1 := M.nonMarkovValue_ofStationary M.optJointPolicy ▸ M.abs_nonMarkovValue_le _ s
-    have hv2 := M.abs_nonMarkovValue_le (exP V_exec (π_opt 0) ρ) s; dsimp [W, c, H, π_opt] at hv2
-    simp only [hr0, zero_div, abs_nonpos_iff] at hv1 hv2; simp [hv1, hv2, hr0]
-  · have hsame := (abs_le.1 (M.abs_stationaryValue_sub_cutoffStationaryValue_le_min
-      (by linarith : M.R ≤ V_exec + ξ) M.optJointPolicy H s)).2
-    have hth2 := (abs_le.1 (cJV_sub_exPol_sharp M hRV hξ
-      (M.isConsistentPerformancePolicy_optCutoffPolicy W H) hρ s)).2
-    have halg := alg1 M.γ_nonneg M.γ_lt_one (Nat.one_le_cast.2 hn_pos) M.tildeR_nonneg
-      (visBuffer_mono (R := M.R) (by linarith : V_exec ≤ V_exec + ξ)) η
-    simp only [betaGen, ← add_assoc] at halg; dsimp only [W, c, H, π_opt] at hopt hsame
-    dsimp only [c, c']; linarith
+  rw [M.optExtractedPolicy_def]
+  exact M.optJointValue_sub_extractedPolicy_of_optimal_le hRV hξ η
+    (M.isOptimalCutoffPolicy_optCutoffPolicy _ _) hρ s
+/-- Membership and near-optimality guarantee in `ExtendedCutoffPolicyClass` for any optimal
+finite-horizon proper Cutoff policy $\pi_{\mathrm{comp}}$ (`main.tex:319-324`). -/
+theorem extractedPolicy_mem_and_sub_le_of_optimal {V_exec ξ : ℝ} (hRV : M.R ≤ V_exec) (hξ : 0 ≤ ξ)
+    (η : ℕ) {π_comp : PCH N X Y A}
+    (hopt : M.IsOptimalCutoffPolicy (V_exec + ξ) (vB V_exec M.R + η) π_comp)
+    {ρ : ExSt (V_exec + ξ)} (hρ : IVE V_exec (V_exec + ξ) A ρ) (s : JS) :
+    exP V_exec (π_comp 0) ρ ∈ M.ExtendedCutoffPolicyClass V_exec ∧
+      let c := vB V_exec M.R; let c' := vB (V_exec + ξ) M.R
+      M.optJointValue s - M.nonMarkovValue (exP V_exec (π_comp 0) ρ) s ≤
+        (2 * M.γ ^ (c' - c + 1) + 2 * M.γ ^ 2 + M.γ ^ (η + 1) + (2 * M.γ * (1 + M.γ) +
+          4 * (Fintype.card N : ℝ) * (1 + M.γ ^ 2)) / (1 - M.γ)) * (M.γ ^ ((c : ℤ) - 1) /
+            (1 - M.γ)) * M.tildeR :=
+  ⟨M.extractedPolicy_mem_extendedCutoffPolicyClass hξ η hopt hρ,
+    M.optJointValue_sub_extractedPolicy_of_optimal_le hRV hξ η hopt hρ s⟩
 /-- Membership and near-optimality guarantee in `ExtendedCutoffPolicyClass` (`main.tex:319-324`). -/
 theorem optExtractedPolicy_mem_and_sub_le {V_exec ξ : ℝ} (hRV : M.R ≤ V_exec) (hξ : 0 ≤ ξ) (η : ℕ)
     {ρ : ExSt (V_exec + ξ)} (hρ : IVE V_exec (V_exec + ξ) A ρ) (s : JS) :
@@ -738,11 +770,11 @@ private def gridStep6 (p : ChebyshevGrid 6) : ChebyshevGrid 6 :=
   if h : p.fst.1 + 1 < 6 then ⟨⟨p.fst.1 + 1, h⟩, p.snd⟩ else p
 /-- Concrete 3-agent Generalized LIMDP on `ChebyshevGrid 6` ($R = 1$, $\gamma = 1 / 2$). -/
 def collisionGridLIMDP :
-    GeneralizedLIMDP (Fin 3) (ChebyshevGrid 6) (fun _ ↦ Unit) (fun _ ↦ Fin 2) where
+    GeneralizedLIMDP (Fin 3) (ChebyshevGrid 6) (fun _ ↦ Bool) (fun _ ↦ Fin 2) where
   R := 1; R_nonneg := zero_le_one; γ := 1 / 2; γ_nonneg := (by norm_num); γ_lt_one := (by norm_num)
   pairReward _ _ s_i a_i s_j a_j := if s_i.1 = s_j.1 ∧ a_i = 0 ∧ a_j = 0 then 1 else 0
   agentKernel g i s_g a_g :=
-    if g.card = 1 ∧ a_g i = 1 then PMF.pure (gridStep6 (s_g i).1, ()) else PMF.pure (s_g i)
+    if g.card = 1 ∧ a_g i = 1 then PMF.pure (gridStep6 (s_g i).1, (s_g i).2) else PMF.pure (s_g i)
   speed_limit g i s_g a_g s'_i hd := by
     dsimp only; split_ifs with hc <;> rw [PMF.pure_apply] <;> split_ifs with heq <;> try rfl
     · subst heq; rw [stateDist_apply] at hd; refine (not_le_of_gt hd ?_).elim
@@ -752,13 +784,13 @@ def collisionGridLIMDP :
 theorem exists_nondegenerate_generalizedLIMDP_witness :
     let M := collisionGridLIMDP; let V_exec : ℝ := 3; let ξ : ℝ := 2; let η : ℕ := 1
     let W := V_exec + ξ; let c := vB V_exec M.R; let c' := vB W M.R
-    let ρ := trivialExtraction (N := Fin 3) (X := ChebyshevGrid 6) (Y := fun _ ↦ Unit) W
+    let ρ := trivialExtraction (N := Fin 3) (X := ChebyshevGrid 6) (Y := fun _ ↦ Bool) W
     let π_comp := M.optCutoffPolicy W (c + η); let E := M.γ ^ ((c : ℤ) - 1) / (1 - M.γ)
     let B₀ := 2 * M.γ ^ 2 + M.γ ^ (η + 1) +
       (2 * M.γ * (1 + M.γ) + 4 * (Fintype.card (Fin 3) : ℝ) * (1 + M.γ ^ 2)) / (1 - M.γ)
     Fintype.card (Fin 3) = 3 ∧ M.R < V_exec ∧ 0 < ξ ∧ c = 1 ∧ c' = 2 ∧ 0 < M.tildeR ∧
-    M.agentKernel {0} ⟨0, by decide⟩ (fun _ ↦ (⟨0, 0⟩, ())) (fun _ ↦ 1) ≠
-      M.agentKernel {0, 1} ⟨0, by decide⟩ (fun _ ↦ (⟨0, 0⟩, ())) (fun _ ↦ 1) ∧
+    M.agentKernel {0} ⟨0, by decide⟩ (fun _ ↦ (⟨0, 0⟩, true)) (fun _ ↦ 1) ≠
+      M.agentKernel {0, 1} ⟨0, by decide⟩ (fun _ ↦ (⟨0, 0⟩, true)) (fun _ ↦ 1) ∧
     ICPP M W (c + η) π_comp ∧ IVE V_exec W (fun _ ↦ Fin 2) ρ ∧
     (∀ s, |cJV M W π_comp (c + η) 0 s (dP W s) - M.nonMarkovValue (exP V_exec (π_comp 0) ρ) s| ≤
       B₀ * E * M.tildeR) ∧ ∀ s, M.optJointValue s - M.nonMarkovValue
@@ -767,13 +799,13 @@ theorem exists_nondegenerate_generalizedLIMDP_witness :
   have hRV : M.R ≤ V_exec := (by norm_num [M, collisionGridLIMDP, V_exec])
   let p₀ : ChebyshevGrid 6 := ⟨0, 0⟩; have htilde : 0 < M.tildeR := by
     have h1 : (1 : ℝ) ≤ M.pairRewardMax 0 0 := by
-      simpa [M, collisionGridLIMDP] using M.abs_pairReward_le 0 0 (p₀, ()) 0 (p₀, ()) 0
+      simpa [M, collisionGridLIMDP] using M.abs_pairReward_le 0 0 (p₀, true) 0 (p₀, true) 0
     rw [M.tildeR_def]; linarith [(single_le_sum (fun j _ ↦ M.pairRewardMax_nonneg 0 j)
       (mem_univ 0)).trans (single_le_sum (fun i _ ↦ sum_nonneg fun j _ ↦
         M.pairRewardMax_nonneg i j) (mem_univ 0))]
   have hcons := M.isConsistentPerformancePolicy_optCutoffPolicy W (c + η)
   have hρ := isValidExtraction_trivialExtraction (N := Fin 3) (X := ChebyshevGrid 6)
-    (Y := fun _ ↦ Unit) (by linarith : V_exec ≤ W) (fun _ ↦ Fin 2)
+    (Y := fun _ ↦ Bool) (by linarith : V_exec ≤ W) (fun _ ↦ Fin 2)
   refine ⟨by decide, by norm_num [M, collisionGridLIMDP, V_exec], by norm_num [ξ],
     by norm_num [c, visBuffer_def, M, collisionGridLIMDP, V_exec],
     by norm_num [c', W, visBuffer_def, M, collisionGridLIMDP, V_exec, ξ], htilde,
@@ -781,8 +813,8 @@ theorem exists_nondegenerate_generalizedLIMDP_witness :
     fun s ↦ M.abs_cutoffJointValue_sub_extractedPolicy_le hRV hξ η hcons hρ s, fun s ↦
       (M.optJointValue_sub_optExtractedPolicy_le hRV hξ η hρ s).trans_eq
         (by dsimp only [B₀, E, W, c, c']; ring)⟩
-  have hval := congrArg (fun ν ↦ ν (p₀, ())) heq; dsimp only [M, collisionGridLIMDP] at hval
-  have hne : (p₀, ()) ≠ (gridStep6 p₀, ()) := fun h ↦ by
+  have hval := congrArg (fun ν ↦ ν (p₀, true)) heq; dsimp only [M, collisionGridLIMDP] at hval
+  have hne : (p₀, true) ≠ (gridStep6 p₀, true) := fun h ↦ by
     have hf := congrArg (fun x ↦ x.1.fst.1) h; dsimp [p₀, gridStep6] at hf; omega
   rw [ite_eq_left_iff.2 fun h ↦ (h (by decide)).elim,
     ite_eq_right_iff.2 fun h ↦ absurd h (by decide), PMF.pure_apply_of_ne _ _ hne,

@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vasudevarao Allu, Raju Biswas, Rajib
    Mandal, Hiroshi Yanagihara, "Landau-type theorems for certain bounded poly-analytic and
-   reduced poly-analytic functions", arXiv:2508.17020, https://arxiv.org/abs/2508.17020v1.
+   reduced poly-analytic functions", arXiv:2508.17020, https://arxiv.org/abs/2508.17020v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ import TauCeti.Analysis.Complex.Wirtinger.Holomorphic
 # Definitions and Wirtinger Calculus for Poly-Analytic Functions
 
 This module formalizes the foundational definitions, differential identities, and PDE
-characterizations in Section 1 of Allu, Biswas, Mandal, and Yanagihara (`arXiv:2508.17020v1`) on
+characterizations in Section 1 of Allu, Biswas, Mandal, and Yanagihara (`arXiv:2508.17020v2`) on
 canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers under standard Lean axioms:
 poly-analytic and reduced poly-analytic functions of order `m` on planar domains, extremal
 directional stretch characterizations on `Complex.maxDirectionalStretch` and
@@ -73,7 +73,7 @@ necessary and sufficient `m`-fold Cauchy–Riemann equation `∂^m F / ∂\bar{z
 ## Source correspondence
 
 Corresponds to Section 1 of `P9_Allu_Biswas_Mandal_Yanagihara.tex`
-(`arXiv:2508.17020v1`):
+(`arXiv:2508.17020v2`):
 - Equation `\ref{e1}` (lines 87–90): `polyAnalyticFun`, `polyAnalyticFun_def`.
 - Poly-analytic PDE characterization `∂^m F / ∂\bar{z}^m = 0` (lines 94–95):
   `iteratedConjWirtingerDeriv`, `iteratedConjWirtingerDeriv_polyAnalyticFun_eq_zero`,

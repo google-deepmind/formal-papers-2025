@@ -1,7 +1,9 @@
-# On the 1-Leg Donaldson–Thomas $\mathbb{Z}_2\times\mathbb{Z}_2$-Vertex (`arXiv:2512.24196v1`)
+# On the 1-Leg Donaldson–Thomas $\mathbb{Z}_2\times\mathbb{Z}_2$-Vertex (`arXiv:2512.24196v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Yijie Lin, *"On the 1-leg Donaldson-Thomas
-$\mathbb{Z}_2\times\mathbb{Z}_2$-vertex"* (`arXiv:2512.24196v1`), proved under standard Lean
+$\mathbb{Z}_2\times\mathbb{Z}_2$-vertex"* (`arXiv:2512.24196v2`), proved under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`). All sound definitions, lemmas,
 propositions, theorems, corollaries, and remarks in the compiled paper are formalized alongside
 standard-Lean-axiom counterexamples refuting four printed source equations—including the literal
@@ -13,7 +15,7 @@ with sharp mathematical repairs and all downstream results; see `## Formalizatio
 - **Title**: *On the 1-leg Donaldson-Thomas $\mathbb{Z}_2\times\mathbb{Z}_2$-vertex*
 - **Author(s)**: Yijie Lin
 - **Copyright**: Copyright © 2026 Yijie Lin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2512.24196 (`arXiv:2512.24196`, formalized `arXiv:2512.24196v1`); arXiv math.AG (2026)
+- **Source**: https://arxiv.org/abs/2512.24196 (`arXiv:2512.24196`, formalized `arXiv:2512.24196v2`); arXiv math.AG (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -28,14 +30,14 @@ below—via both explicit standard-Lean-axiom counterexample theorems disproving
 statements and sharp repaired theorems establishing the corrected statements and all downstream
 consequences:
 
-1. **Lemma 2.1(ii) (`On_the_one_leg_Donaldson-Thomas_Z2Z2_vertex.tex:253`, `arXiv:2512.24196v1`)**:
+1. **Lemma 2.1(ii) (`On_the_one_leg_Donaldson-Thomas_Z2Z2_vertex.tex:253`, `arXiv:2512.24196v2`)**:
    under `0`-indexed columns $(\lambda'_0, \lambda'_1, \dots)$, condition `(ii)` prints
    $\lambda'_i - \mu'_i \in \{0, 1\}$ for $i \ge 1$, omitting $i = 0$. Refuted by
    `Papers.arxiv_2512_24196.lemma2_1_unrepaired_counterexample` (`VertexOperators.lean`) at
    $\lambda = (1, 1)$, $\mu = \emptyset$; repaired across all $i \ge 0$ (`∀ i : ℕ`) in
    `Papers.arxiv_2512_24196.lemma2_1_interlacing_tfae` and
    `Papers.arxiv_2512_24196.lemma2_1_interlacing_int_tfae`.
-2. **Theorem 2.21 (`On_the_one_leg_Donaldson-Thomas_Z2Z2_vertex.tex:560`, `arXiv:2512.24196v1`, citing Bryan–Cadman–Young Theorem 12)**:
+2. **Theorem 2.21 (`On_the_one_leg_Donaldson-Thomas_Z2Z2_vertex.tex:560`, `arXiv:2512.24196v2`, citing Bryan–Cadman–Young Theorem 12)**:
    swaps $\nu'$ and $\nu$ between the two skew Schur factors, writing
    $\overline{s_{\lambda'/\eta}(\tilde{\mathbf{q}}_{\bullet - \nu'})} \cdot s_{\mu/\eta}(\tilde{\mathbf{q}}_{\bullet - \nu})$.
    Refuted at $n = 2$, $\lambda = (1)$, $\mu = \emptyset$, $\nu = (2)$ by
@@ -48,7 +50,7 @@ consequences:
    `Papers.arxiv_2512_24196.theorem4_35_z2z2_one_leg_leg3`,
    `Papers.arxiv_2512_24196.theorem4_35_z2z2_one_leg_repaired`, and
    `Papers.arxiv_2512_24196.corollary4_36_rpc_withleg`).
-3. **Theorems 1.1 & 4.32 (`On_the_one_leg_Donaldson-Thomas_Z2Z2_vertex.tex:179-181,188-189,2746-2748,2755-2756`, `arXiv:2512.24196v1`) and Theorems 1.2 & 4.35 (`On_the_one_leg_Donaldson-Thomas_Z2Z2_vertex.tex:203-204,2879-2880`, `arXiv:2512.24196v1`)**:
+3. **Theorems 1.1 & 4.32 (`On_the_one_leg_Donaldson-Thomas_Z2Z2_vertex.tex:179-181,188-189,2746-2748,2755-2756`, `arXiv:2512.24196v2`) and Theorems 1.2 & 4.35 (`On_the_one_leg_Donaldson-Thomas_Z2Z2_vertex.tex:203-204,2879-2880`, `arXiv:2512.24196v2`)**:
    the third-leg equations (`Papers.arxiv_2512_24196.theorem4_32_z2z2_z4_leg3`,
    `Papers.arxiv_2512_24196.theorem4_35_z2z2_one_leg_leg3`) hold verbatim for all
    $m \in \mathbb{N}$; the verbatim printed first-leg and second-leg equations double-apply the
@@ -62,7 +64,7 @@ consequences:
    $m \in \mathbb{N}$ in `Papers.arxiv_2512_24196.theorem4_32_z2z2_z4_repaired` and
    `Papers.arxiv_2512_24196.theorem4_35_z2z2_one_leg_repaired` (plus
    `Papers.arxiv_2512_24196.oneLegVertex_nonvacuity`).
-4. **Lemma 4.30 proof index note (`On_the_one_leg_Donaldson-Thomas_Z2Z2_vertex.tex:2711`, `arXiv:2512.24196v1`)**:
+4. **Lemma 4.30 proof index note (`On_the_one_leg_Donaldson-Thomas_Z2Z2_vertex.tex:2711`, `arXiv:2512.24196v2`)**:
    the statement of Lemma 4.30 holds verbatim (`Papers.arxiv_2512_24196.lemma4_30_rpcMinus_eq_z4`,
    `DiagStaircase.lean`); inside the proof for $m \equiv 1 \pmod 4$, the display for
    $C_7(\{q_\star\}; m)$ prints $\widehat{\mathbf{M}}_2(q q_c^{-1}, q; \frac{m-1}{2})$ instead of

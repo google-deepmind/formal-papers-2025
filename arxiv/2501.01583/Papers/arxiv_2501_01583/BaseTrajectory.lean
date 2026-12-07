@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 # Multi-Impulse 3D Base Trajectories and Multi-Anchor Keplerian Chains
 
 Formalization of the foundational 3D impulsive trajectory and multi-anchor base chain carriers of
-Sections I, II, part of III.B (`TOF_p`), and Section V of Keziban Saloglu and Ehsan Taheri,
+Sections II, III, part of IV.B (`TOF_p`), and Section VI of Keziban Saloglu and Ehsan Taheri,
 *"Classification and Feasibility Assessment of Infinitely Many Iso-Impulse Three-Dimensional
 Trajectories"* (`arXiv:2501.01583v1`), under standard Lean axioms.
 
@@ -42,20 +42,19 @@ Trajectories"* (`arXiv:2501.01583v1`), under standard Lean axioms.
 ## Source correspondence
 
 From `arXiv:2501.01583v1`:
-- `Methods.tex` Eqs. `\eqref{eq:biimpopt}` (1), `\eqref{eq:Tava2imp}` (2),
-  `\eqref{eq:threeimpopt}` (7), `\eqref{eq:Tava3imp0}` (8), and line 232 (Eq. (12), `TOF_p`):
+- `Methods.tex` Eqs. (1), (2), (7), (8), and line 232 (Eq. (12), `TOF_p`):
   `ImpulsiveKeplerTrajectory`, `BaseAnchorChain`, `TwoImpulseBaseTrajectory`,
   `ThreeImpulseBaseTrajectory`, `availableTOF`, `phasingAvailableTOF`.
-- `Methods.tex` Sec. II (line 75) & `Discussion.tex` Sec. V.B (line 67 Remark):
+- `Methods.tex` Sec. III (line 75) & `Discussion.tex` Sec. VI.B (line 67 Remark):
   `sphericalAnchorPos`, `yzMirrorEquiv`, `ImpulsiveKeplerTrajectory.yzMirror`,
   `totalImpulse_yzMirror`.
-- `Methods.tex` Sec. II.A (line 155) & `Discussion.tex` Sec. V.A (lines 41–43):
+- `Methods.tex` Sec. III.A (line 155) & `Discussion.tex` Sec. VI.A (lines 41–43):
   `phaseFreeLowerBound_le_timeFixedRendezvous`.
 
 ## Formalization notes
 
 None in this module (see `Papers/arxiv_2501_01583/README.md` for compiled-source discrepancy
-analyses in Sections I.B, III, III.B, and the Appendix).
+analyses in Sections II.B, IV, IV.B, and the Appendix).
 -/
 
 public section
@@ -95,7 +94,7 @@ lemma isImpulsiveKeplerTrajectory_def (mu : ℝ) {m : ℕ} (traj : ImpulsiveKepl
       (∀ i : Fin m, traj.arcs i.castSucc (traj.times i.succ.castSucc) =
         traj.arcs i.succ (traj.times i.succ.castSucc))) := by rfl
 
-@[simp, grind =] lemma isImpulsiveKeplerTrajectory_iff {mu : ℝ} {m : ℕ}
+@[grind =] lemma isImpulsiveKeplerTrajectory_iff {mu : ℝ} {m : ℕ}
     {traj : ImpulsiveKeplerTrajectory m} : IsImpulsiveKeplerTrajectory mu traj ↔
       Monotone traj.times ∧ (∀ j : Fin (m + 1), Dynamics.IsKeplerSolutionOn mu (traj.arcs j)
         (Set.Icc (traj.times j.castSucc) (traj.times j.succ))) ∧
@@ -123,31 +122,31 @@ lemma missionDuration_def {m : ℕ} (traj : ImpulsiveKeplerTrajectory m) :
 /-- Initial 3D position vector at `departureTime`. -/
 def departurePos {m : ℕ} (traj : ImpulsiveKeplerTrajectory m) : EuclideanSpace ℝ (Fin 3) :=
   traj.arcs 0 (traj.times 0)
-@[simp, grind =] lemma departurePos_def {m : ℕ} (traj : ImpulsiveKeplerTrajectory m) :
+@[grind =] lemma departurePos_def {m : ℕ} (traj : ImpulsiveKeplerTrajectory m) :
     traj.departurePos = traj.arcs 0 (traj.times 0) := by rfl
 
 /-- Initial 3D velocity vector immediately prior to any impulse at `departureTime`. -/
 noncomputable def departureVel {m : ℕ} (traj : ImpulsiveKeplerTrajectory m) :
     EuclideanSpace ℝ (Fin 3) := deriv (traj.arcs 0) (traj.times 0)
-@[simp, grind =] lemma departureVel_def {m : ℕ} (traj : ImpulsiveKeplerTrajectory m) :
+@[grind =] lemma departureVel_def {m : ℕ} (traj : ImpulsiveKeplerTrajectory m) :
     traj.departureVel = deriv (traj.arcs 0) (traj.times 0) := by rfl
 
 /-- Terminal 3D position vector at `arrivalTime`. -/
 def arrivalPos {m : ℕ} (traj : ImpulsiveKeplerTrajectory m) : EuclideanSpace ℝ (Fin 3) :=
   traj.arcs (Fin.last m) (traj.times (Fin.last (m + 1)))
-@[simp, grind =] lemma arrivalPos_def {m : ℕ} (traj : ImpulsiveKeplerTrajectory m) :
+@[grind =] lemma arrivalPos_def {m : ℕ} (traj : ImpulsiveKeplerTrajectory m) :
     traj.arrivalPos = traj.arcs (Fin.last m) (traj.times (Fin.last (m + 1))) := by rfl
 
 /-- Terminal 3D velocity vector on the final coast segment at `arrivalTime`. -/
 noncomputable def arrivalVel {m : ℕ} (traj : ImpulsiveKeplerTrajectory m) :
     EuclideanSpace ℝ (Fin 3) := deriv (traj.arcs (Fin.last m)) (traj.times (Fin.last (m + 1)))
-@[simp, grind =] lemma arrivalVel_def {m : ℕ} (traj : ImpulsiveKeplerTrajectory m) :
+@[grind =] lemma arrivalVel_def {m : ℕ} (traj : ImpulsiveKeplerTrajectory m) :
     traj.arrivalVel = deriv (traj.arcs (Fin.last m)) (traj.times (Fin.last (m + 1))) := by rfl
 
 /-- Three-dimensional position of the `i`-th impulse switching instant. -/
 def impulseAnchorPos {m : ℕ} (traj : ImpulsiveKeplerTrajectory m) (i : Fin m) :
     EuclideanSpace ℝ (Fin 3) := traj.arcs i.castSucc (traj.times i.succ.castSucc)
-@[simp, grind =] lemma impulseAnchorPos_def {m : ℕ} (traj : ImpulsiveKeplerTrajectory m)
+@[grind =] lemma impulseAnchorPos_def {m : ℕ} (traj : ImpulsiveKeplerTrajectory m)
     (i : Fin m) : traj.impulseAnchorPos i = traj.arcs i.castSucc (traj.times i.succ.castSucc) := by
   rfl
 
@@ -185,7 +184,7 @@ def IsWithinImpulseBound (dvMax : ℝ) {m : ℕ} (traj : ImpulsiveKeplerTrajecto
   ∀ i : Fin m, ‖impulseVector traj i‖ ≤ dvMax
 lemma isWithinImpulseBound_def (dvMax : ℝ) {m : ℕ} (traj : ImpulsiveKeplerTrajectory m) :
     IsWithinImpulseBound dvMax traj = ∀ i : Fin m, ‖impulseVector traj i‖ ≤ dvMax := by rfl
-@[simp, grind =] lemma isWithinImpulseBound_iff {dvMax : ℝ} {m : ℕ}
+@[grind =] lemma isWithinImpulseBound_iff {dvMax : ℝ} {m : ℕ}
     {traj : ImpulsiveKeplerTrajectory m} :
     IsWithinImpulseBound dvMax traj ↔ ∀ i : Fin m, ‖impulseVector traj i‖ ≤ dvMax := by rfl
 
@@ -204,7 +203,7 @@ lemma isPhaseFreeTransfer_def (mu : ℝ) (r₀ r_f : ℝ → EuclideanSpace ℝ 
         ∃ s₀ s_f : ℝ, traj.departurePos = r₀ s₀ ∧ traj.departureVel = deriv r₀ s₀ ∧
           traj.arrivalPos = r_f s_f ∧ traj.arrivalVel = deriv r_f s_f) := by rfl
 
-@[simp, grind =] lemma isPhaseFreeTransfer_iff {mu : ℝ} {r₀ r_f : ℝ → EuclideanSpace ℝ (Fin 3)}
+@[grind =] lemma isPhaseFreeTransfer_iff {mu : ℝ} {r₀ r_f : ℝ → EuclideanSpace ℝ (Fin 3)}
     {m : ℕ} {traj : ImpulsiveKeplerTrajectory m} :
     IsPhaseFreeTransfer mu r₀ r_f traj ↔
       IsImpulsiveKeplerTrajectory mu traj ∧
@@ -226,7 +225,7 @@ lemma isTimeFixedRendezvous_def (mu : ℝ) (r₀ r_f : ℝ → EuclideanSpace �
         traj.departurePos = r₀ t₀ ∧ traj.departureVel = deriv r₀ t₀ ∧
         traj.arrivalPos = r_f t_f ∧ traj.arrivalVel = deriv r_f t_f) := by rfl
 
-@[simp, grind =] lemma isTimeFixedRendezvous_iff {mu : ℝ}
+@[grind =] lemma isTimeFixedRendezvous_iff {mu : ℝ}
     {r₀ r_f : ℝ → EuclideanSpace ℝ (Fin 3)} {t₀ t_f : ℝ} {m : ℕ}
     {traj : ImpulsiveKeplerTrajectory m} :
     IsTimeFixedRendezvous mu r₀ r_f t₀ t_f traj ↔
@@ -250,7 +249,7 @@ theorem phaseFreeLowerBound_le_timeFixedRendezvous {mu dvMin : ℝ}
       IsPhaseFreeTransfer mu r₀ r_f tr → dvMin ≤ tr.totalImpulse)
     {m : ℕ} {traj : ImpulsiveKeplerTrajectory m}
     (hFixed : IsTimeFixedRendezvous mu r₀ r_f t₀ t_f traj) :
-    dvMin ≤ traj.totalImpulse := hLower traj hFixed.isPhaseFreeTransfer
+    dvMin ≤ traj.totalImpulse := by exact (fun tr ↦ hLower tr) traj hFixed.isPhaseFreeTransfer
 
 /-! ### Spherical midcourse anchor parametrization and $y$-$z$ mirror symmetry -/
 
@@ -817,7 +816,7 @@ theorem IsBoundKeplerChain.isTimeFixedRendezvous_toImpulsiveTrajectory {mu : ℝ
   refine ⟨h.isImpulsiveKeplerTrajectory_toImpulsiveTrajectory t₀,
     departureTime_toImpulsiveTrajectory t₀ chain,
     by rw [arrivalTime_toImpulsiveTrajectory]; linarith,
-    by simp [BaseAnchorChain.toImpulsiveTrajectory, cumCoastTime_zero, hr₀], ?_,
+    by simp [departurePos_def, BaseAnchorChain.toImpulsiveTrajectory, cumCoastTime_zero, hr₀], ?_,
     by dsimp [arrivalPos, BaseAnchorChain.toImpulsiveTrajectory]; rwa [hsub_last],
     by dsimp [arrivalVel, BaseAnchorChain.toImpulsiveTrajectory]; rwa [deriv_shift_sub, hsub_last]⟩
   dsimp [departureVel, BaseAnchorChain.toImpulsiveTrajectory]

@@ -1,12 +1,14 @@
 # Revisiting Products and Powers of $(m,p)$ and $(m,\infty)$-Isometries
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Michael Mackey's paper *Revisiting products and powers of $(m,p)$ and
-$(m,\infty)$-isometries* (`arXiv:2503.09654v1`).
+$(m,\infty)$-isometries* (`arXiv:2503.09654v2`).
 
 ## Formalization Notes
 
 The notes below record five minor statement discrepancies encountered while formalizing Michael Mackey,
-*Revisiting products and powers of $(m,p)$ and $(m,\infty)$-isometries*, `arXiv:2503.09654v1`
+*Revisiting products and powers of $(m,p)$ and $(m,\infty)$-isometries*, `arXiv:2503.09654v2`
 (`main.tex`), together with the corresponding counterexample
 witnesses in `Papers/arxiv_2503_09654/Errata.lean` and the amended statements proved under
 standard Lean axioms.
@@ -145,7 +147,7 @@ standard Lean axioms.
 - **Title**: *Revisiting products and powers of $(m,p)$ and $(m,\infty)$-isometries*
 - **Author(s)**: Michael Mackey
 - **Copyright**: Copyright © 2025 Michael Mackey (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.09654 (`arXiv:2503.09654v1`); arXiv math.CO (2025)
+- **Source**: https://arxiv.org/abs/2503.09654 (`arXiv:2503.09654v2`); arXiv math.CO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -153,7 +155,7 @@ standard Lean axioms.
 ## Scope
 
 Every theorem, proposition, lemma, corollary, definition, example, remark, and directed transition
-graph figure (`Figures 1–3`) in the compiled source of `arXiv:2503.09654v1` is formalized inside
+graph figure (`Figures 1–3`) in the compiled source of `arXiv:2503.09654v2` is formalized inside
 `namespace Papers.arxiv_2503_09654` and verified under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`). No external megatheorems or conditional conjecture hypotheses
 are used. Minor statement discrepancies in the compiled preprint are documented alongside concrete

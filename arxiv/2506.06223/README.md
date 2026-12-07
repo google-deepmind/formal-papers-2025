@@ -1,5 +1,7 @@
 # A Direct Reduction from Stochastic Parity Games to Simple Stochastic Games
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Raphaël Berthon, Joost-Pieter Katoen, and Zihan Zhou, *"A Direct Reduction from Stochastic Parity Games to Simple Stochastic Games"* (`arXiv:2506.06223v1`). All definitions and theorems live in `namespace Papers.arxiv_2506_06223` and are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), building on `Mathlib`, `TauCeti`, and `Cslib`.
 
 ## Source & Attribution
@@ -46,8 +48,8 @@ Lean 4 (`v4.36.0`) formalization of Raphaël Berthon, Joost-Pieter Katoen, and Z
 | Theorem `th:size` (`main.tex:1150`) | `Papers.arxiv_2506_06223.polynomial_size_reduction`, `priority_compression` |
 | Lemma `lm:lower_bound_general` (`main.tex:1189`) | `Papers.arxiv_2506_06223.lower_bound_sink_reachability` |
 | Remark `fig:worst-case-mc` (`main.tex:1268`) | `Papers.arxiv_2506_06223.worstCaseMC`, `worst_case_mc_equality` |
-| Lemma `lm:decreasing_reachability` (`main.tex:1499`) | `Papers.arxiv_2506_06223.non_increasing_reachability` |
-| Algorithm `DFV` (`main.tex:1544`) | `Papers.arxiv_2506_06223.dfv_reduce_frontier` |
+| Lemma `lm:decreasing_reachability` (`main.tex:1631`) | `Papers.arxiv_2506_06223.non_increasing_reachability` |
+| Algorithm `DFV` (`main.tex:1564`) | `Papers.arxiv_2506_06223.dfv_reduce_frontier` |
 | Corollary `coro:actual-crosspath` (`main.tex:1933`) | `Papers.arxiv_2506_06223.actual_crosspath`, `actual_crosspath_of_le`, `actual_crosspath_bound` |
 | Corollary `coro:actual-wineven` (`main.tex:1986`) | `Papers.arxiv_2506_06223.actual_wineven_even`, `actual_wineven_odd`, `actual_wineven_bound` |
 | Running example (Figures 2–3, `main.tex:566`) | `Papers.arxiv_2506_06223.runningExampleArena`, `running_example_witness` |

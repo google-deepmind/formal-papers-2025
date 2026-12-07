@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Meng Hua, Chenghong Bian, Haotian Wu, Deniz
    Gündüz, "Realizing Fully-Connected Layers Over the Air via Reconfigurable Intelligent
-   Surfaces", arXiv:2505.01170 (v1), https://arxiv.org/abs/2505.01170. Original paper copyright
+   Surfaces", arXiv:2505.01170 (v2), https://arxiv.org/abs/2505.01170. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -56,7 +56,7 @@ multi-RIS line-of-sight (LoS) non-vacuity witnesses:
 
 ## Source correspondence
 
-- `AirFC_Conference.tex` (`arXiv:2505.01170v1`):
+- `AirFC_Conference.tex` (`arXiv:2505.01170v2`):
   - Section III.4, Algorithm 1 (`\label{alg1}`, lines 299–316): `aoStep`, `aoStep_indep_precoder`,
     `aoStep_feasible`, `aoStep_block_descent`, `aoStep_obj_le`, `aoIterate`,
     `aoIterate_feasible`, `aoIterate_feasible_of_pos`, `aoIterate_obj_antitone`,

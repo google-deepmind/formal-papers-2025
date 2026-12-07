@@ -23,7 +23,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 # Growth Bounds on $n$ and Proximity Estimates for $\Gamma$
 
 This module formalizes Section 6.1 (Lemma 6.1) and the exponential/logarithmic proximity
-estimates of Section 6.2 (Eq. `(6.3)`) of Batte and Luca (`arXiv:2504.02514v1`) under standard
+estimates of Section 6.2 (Eq. `(6.4)`) of Batte and Luca (`arXiv:2504.02514v1`) under standard
 Lean axioms.
 
 ## Main declarations
@@ -43,8 +43,8 @@ Lean axioms.
 
 Formalizes Section 6.1 and Section 6.2 of Batte and Luca (`arXiv:2504.02514v1`,
 `main.tex`):
-- Lemma 6.1 (`\label{lem:n}`, lines 339--413): `lemma_n_bounds`.
-- Eq. `(6.3)` (`\label{g1}`, lines 422--455): `exists_sign_abs_gamma_lt`, `abs_log_gamma_lt`.
+- Lemma 6.1 (Eq. `(6.3)`, lines 339--413): `lemma_n_bounds`.
+- Eq. `(6.4)` (lines 422--455): `exists_sign_abs_gamma_lt`, `abs_log_gamma_lt`.
 
 ## Formalization Notes
 

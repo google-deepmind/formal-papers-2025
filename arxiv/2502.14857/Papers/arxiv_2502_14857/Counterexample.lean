@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kada Williams, "A Correlation Inequality on
-   Three Functions", arXiv:2502.14857, https://arxiv.org/abs/2502.14857v1. Original paper
+   Three Functions", arXiv:2502.14857, https://arxiv.org/abs/2502.14857v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -81,9 +81,9 @@ standard axioms.
 
 ## Source correspondence
 
-* `arXiv:2502.14857v1` (`main.tex`), Section 1, Conjecture 4 (`\label{Kahn}`, lines 69–74):
+* `arXiv:2502.14857v2` (`main.tex`), Section 1, Conjecture 4 (`\label{Kahn}`, lines 69–74):
   Statement of Kahn's conjecture and $n = 21$ counterexample announcement.
-* `arXiv:2502.14857v1` (`main.tex`), Section 4 (lines 95–110): Weighted hypercube $Q_n(p)$ and FKG
+* `arXiv:2502.14857v2` (`main.tex`), Section 4 (lines 95–110): Weighted hypercube $Q_n(p)$ and FKG
   inequality (line 97), general $(n, l)$ construction, exact measure $q$, split binomial identity,
   and $q(1/3) = 4/9$ (lines 99–104), specialization at $n = 7, l = 3, p = 3/8$ (lines 105–106),
   dyadic block map $f : Q_{21} \to Q_7(3/8)$ via $I \subset Q_3$ (line 107), and maximal-element

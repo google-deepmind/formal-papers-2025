@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Brian Liu, Rahul Mazumder, "MOSS:
-   Multi-Objective Optimization for Stable Rule Sets", arXiv:2506.08030 (v1),
+   Multi-Objective Optimization for Stable Rule Sets", arXiv:2506.08030 (v2),
    https://arxiv.org/abs/2506.08030. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ Formalization of the bi-objective `ε`-constraint and Rashomon Pareto characteri
 outer-approximation cutting-plane algorithm with its finite-termination and global-optimality
 guarantee, the multi-stage Efficient Pareto Method (EPM), and concrete counterexamples documenting
 source-level algorithmic discrepancies for Brian Liu and Rahul Mazumder,
-*MOSS: Multi-Objective Optimization for Stable Rule Sets* (`arXiv:2506.08030v1`), proved under
+*MOSS: Multi-Objective Optimization for Stable Rule Sets* (`arXiv:2506.08030v2`), proved under
 standard Lean axioms.
 
 ## Main declarations
@@ -60,7 +60,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- `KDD2025/MOSS_arxiv.tex` (`arXiv:2506.08030v1`), Sections 3.1.1, 3.2, 3.3, Section 5, and
+- `KDD2025/MOSS_arxiv.tex` (`arXiv:2506.08030v2`), Sections 3.1.1, 3.2, 3.3, Section 5, and
   Appendix A.3.
 
 ## Formalization Notes

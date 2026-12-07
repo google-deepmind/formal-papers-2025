@@ -30,7 +30,7 @@ import TauCeti.Data.EReal.Operations
 Section 3 (lines 602–634) Legendre–Fenchel dual Lagrangian, backward separable Hamilton–Jacobi
 viscosity solutions `\eqref{HJb}`, and continuous-time Bolza value representation `\eqref{value}`
 for Alessio Basti and Fabio Camilli, *"$L^p$ error estimates for numerical approximation of convex
-Hamilton–Jacobi equations"* (`arXiv:2512.24051v1`), proved under standard Lean axioms (`propext`,
+Hamilton–Jacobi equations"* (`arXiv:2512.24051v2`), proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 1. **Legendre–Fenchel dual Lagrangian** (`lagrangianEReal`, `lagrangianDom`, `lagrangianOf`,
@@ -51,7 +51,7 @@ The time-discrete semi-Lagrangian scheme (`Lemma 3.1`, `Theorem 3.2`), discrete 
 
 ## Source correspondence
 
-- `error_et_adjoint_6.tex` (`arXiv:2512.24051v1`), lines 602–634:
+- `error_et_adjoint_6.tex` (`arXiv:2512.24051v2`), lines 602–634:
   - Equations `\eqref{HJb}`–`\eqref{value}` (lines 605–633): `IsBackwardSeparableHJSolution`,
     `lagrangianOf`, `bolzaTrajectory`, `bolzaAdmissible`, `bolzaCost`, `bolzaValue`,
     `bolzaValue_dpp`, `isBackwardSeparableHJSolution_bolzaValue`,

@@ -1,5 +1,7 @@
 # A Variant of Game of Sliding Coins
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ryohei Miyadera, Hikaru Manabe, and Unchon Lee, *"A Variant of Game of Sliding Coins"* (`arXiv:2504.18606v1`, 2025-04-25).
 
 ## Formalization Notes

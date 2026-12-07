@@ -1,5 +1,7 @@
 # Further results on $r$-Euler-Mahonian statistics (`arXiv:2501.12083v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Kaimei Huang and Sherry H. F. Yan, *"Further results on $r$-Euler-Mahonian statistics"* (`arXiv:2501.12083v1`, `Advances in Applied Mathematics`, DOI `10.1016/j.aam.2025.102882`).
 
 All formalized results in `Papers.arxiv_2501_12083` and the underlying `PaperLib` modules are verified strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and no additional axioms.

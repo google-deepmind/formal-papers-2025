@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: José A. Carrillo, Young-Pil Choi, Dowan Koo,
    Oliver Tse, "Exponential and algebraic decay in Euler--alignment system with nonlocal
-   interaction forces", arXiv:2510.14123, https://arxiv.org/abs/2510.14123v1. Original paper
+   interaction forces", arXiv:2510.14123, https://arxiv.org/abs/2510.14123v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -55,8 +55,8 @@ diameter bound for the repulsive--attractive Coulomb--quadratic potential.
 ## Source correspondence (`arXiv:2510.14123`, `LT_hydro_final_v2.tex`)
 
 - Equation `(3.6)`: `diam_v_le_diam_auxOmega_add_psiPrimitive`.
-- Proposition 3.1(i) (`\label{prop:1dlc:0}` (i)): `prop_1dlc_0_i`.
-- Proposition 3.1(ii) (`\label{prop:1dlc:0}` (ii)): `prop_1dlc_0_ii`.
+- Proposition 3.1(i) (`LT_hydro_final_v2.tex:1038-1051`): `prop_1dlc_0_i`.
+- Proposition 3.1(ii) (`LT_hydro_final_v2.tex:1038-1051`): `prop_1dlc_0_ii`.
 -/
 
 open Filter MeasureTheory Set Topology

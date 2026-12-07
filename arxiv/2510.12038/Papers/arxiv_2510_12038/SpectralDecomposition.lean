@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-Pierre Fouque, Tomoyuki Ichiba, Ka Lok
-   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v1),
+   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v2),
    https://arxiv.org/abs/2510.12038. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -44,7 +44,7 @@ coordinate counterexample for `(3.11)–(3.12)`, proved under standard Lean axio
 
 ## Source correspondence
 
-Formalizes `(3.10)–(3.12)` and `(A.11)`/`(A.19)` of `arXiv:2510.12038v1`:
+Formalizes `(3.10)–(3.12)` and `(A.11)`/`(A.19)` of `arXiv:2510.12038v2`:
 * Section 3.2, equations `(3.10)–(3.12)` (`Section3.tex` lines 173–195) & Appendix A line 17:
   `spectralIntegralA`, `spectralIntegralB`, `jointPMF_eq_sum_spectralIntegrals`.
 * Appendix A, equations `(A.11)` and `(A.19)` (`Appendix1.tex` lines 18–56):

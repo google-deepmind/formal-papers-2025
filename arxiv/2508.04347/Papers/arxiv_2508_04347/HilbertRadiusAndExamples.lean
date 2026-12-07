@@ -21,9 +21,9 @@ Vladimir Müller, *Real linear operators and numerical ranges* (`arXiv:2508.0434
   circle `{z | ‖z - α‖ = ‖β‖}` and is convex if and only if `β = 0`.
 * Self-adjoint / skew-adjoint decomposition `A = A₁ + A₂` of antilinear operators
   (`A₁ = (A + A^*)/2`, `A₂ = (A - A^*)/2`) and invariance `W(T + A) = W(T + A₁)`.
-* **Theorem 6.6** (`\label{T6.6}`): `w(Φ) = ‖Φ‖` whenever `Φ^* = Φ`.
-* **Corollary 6.7** (`\label{corol}`): `W(A) = W((A + A^*)/2)` and `w(A) = ‖A + A^*‖ / 2`.
-* **Theorem 6.8** (`\label{T6.8}`): `r(Φ) = w(Φ) = ‖Φ‖` whenever `w(Φ) = ‖Φ‖` (in particular
+* **Theorem 6.6** (`main.tex:1167-1169`): `w(Φ) = ‖Φ‖` whenever `Φ^* = Φ`.
+* **Corollary 6.7** (`main.tex:1207-1213`): `W(A) = W((A + A^*)/2)` and `w(A) = ‖A + A^*‖ / 2`.
+* **Theorem 6.8** (`main.tex:1219-1225`): `r(Φ) = w(Φ) = ‖Φ‖` whenever `w(Φ) = ‖Φ‖` (in particular
   when `Φ^* = Φ`).
 * **Theorem 6.9**: four-way equivalence between `w(A) = ‖A‖`, `‖A‖ = ‖A₁‖`,
   `{z | ‖z‖ = ‖A‖} ⊆ σ_{ap}(A)`, and `{z | ‖z‖ = ‖A‖} ⊆ σ_{ap}(A₁)`.
@@ -37,7 +37,7 @@ Vladimir Müller, *Real linear operators and numerical ranges* (`arXiv:2508.0434
 * `main.tex` (`arXiv:2508.04347v1`, Sections 6 and 7).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_04347
 
@@ -52,6 +52,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
 lemma hilbertNumericalRadius_nonneg (Φ : H →L[ℝ] H) :
     0 ≤ hilbertNumericalRadius Φ := by
+  rw [hilbertNumericalRadius_def]
   by_cases hne : (hilbertNumericalRange Φ).Nonempty
   · obtain ⟨z, hz⟩ := hne
     have hbdd : BddAbove (norm '' hilbertNumericalRange Φ) := by
@@ -62,7 +63,7 @@ lemma hilbertNumericalRadius_nonneg (Φ : H →L[ℝ] H) :
         _ = ‖Φ‖ := by rw [hx]; ring
     exact (norm_nonneg z).trans (le_csSup hbdd ⟨z, hz, rfl⟩)
   · rw [Set.not_nonempty_iff_eq_empty] at hne
-    rw [hilbertNumericalRadius_def, hne, Set.image_empty, Real.sSup_empty]
+    rw [hne, Set.image_empty, Real.sSup_empty]
 
 lemma bddAbove_norm_image_hilbertNumericalRange (Φ : H →L[ℝ] H) :
     BddAbove (norm '' hilbertNumericalRange Φ) := by
@@ -75,6 +76,7 @@ lemma bddAbove_norm_image_hilbertNumericalRange (Φ : H →L[ℝ] H) :
 /-- `w(Φ) ≤ ‖Φ‖` for every continuous real-linear operator `Φ : H →L[ℝ] H`. -/
 theorem hilbertNumericalRadius_le_opNorm (Φ : H →L[ℝ] H) :
     hilbertNumericalRadius Φ ≤ ‖Φ‖ := by
+  rw [hilbertNumericalRadius_def]
   by_cases hne : (hilbertNumericalRange Φ).Nonempty
   · refine csSup_le (hne.image norm) ?_
     rintro _ ⟨z, ⟨x, hx, rfl⟩, rfl⟩
@@ -82,7 +84,7 @@ theorem hilbertNumericalRadius_le_opNorm (Φ : H →L[ℝ] H) :
       _ ≤ 1 * (‖Φ‖ * ‖x‖) := mul_le_mul (le_of_eq hx) (Φ.le_opNorm x) (norm_nonneg _) zero_le_one
       _ = ‖Φ‖ := by rw [hx]; ring
   · rw [Set.not_nonempty_iff_eq_empty] at hne
-    rw [hilbertNumericalRadius_def, hne, Set.image_empty, Real.sSup_empty]
+    rw [hne, Set.image_empty, Real.sSup_empty]
     exact norm_nonneg Φ
 
 lemma norm_inner_apply_self_le_hilbertNumericalRadius (Φ : H →L[ℝ] H) (x : H) :
@@ -102,6 +104,7 @@ lemma norm_inner_apply_self_le_hilbertNumericalRadius (Φ : H →L[ℝ] H) (x : 
       field_simp [Complex.ofReal_ne_zero.mpr hx_pos.ne']
     rw [hscale, norm_mul, Complex.norm_real, Real.norm_of_nonneg (sq_nonneg _), mul_comm]
     refine mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)
+    rw [hilbertNumericalRadius_def]
     exact le_csSup (bddAbove_norm_image_hilbertNumericalRange Φ)
       ⟨inner ℂ u (Φ u), ⟨u, hu_norm, rfl⟩, rfl⟩
 
@@ -175,7 +178,7 @@ section HilbertRadiusTheorems
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- **Theorem 6.6** (`\label{T6.6}` in source): if `Φ : H →L[ℝ] H` is self-adjoint
+/-- **Theorem 6.6** (`main.tex:1167-1169`): if `Φ : H →L[ℝ] H` is self-adjoint
 (`hilbertRealAdjoint Φ = Φ`), then `w(Φ) = ‖Φ‖`. -/
 theorem hilbertNumericalRadius_eq_opNorm_of_isSelfAdjoint {Φ : H →L[ℝ] H}
     (hΦ : hilbertRealAdjoint Φ = Φ) :
@@ -288,7 +291,7 @@ theorem hilbertNumericalRadius_eq_opNorm_of_isSelfAdjoint {Φ : H →L[ℝ] H}
   rw [hinner_vu, abs_of_pos (div_pos hΦy_pos hy_pos), div_le_iff₀ hy_pos] at hb
   exact hb
 
-/-- **Corollary 6.7 (part 1)** (`\label{corol}` in source): for any continuous antilinear
+/-- **Corollary 6.7 (part 1)** (`main.tex:1207-1213`): for any continuous antilinear
 operator `A : H →L⋆[ℂ] H`, `W(A) = W((A + A^*) / 2)`. -/
 theorem hilbertNumericalRange_antilinear_eq_antilinearRealPart (A : H →L⋆[ℂ] H) :
     hilbertNumericalRange (antilinearToReal A) =
@@ -298,7 +301,7 @@ theorem hilbertNumericalRange_antilinear_eq_antilinearRealPart (A : H →L⋆[�
   refine exists_congr fun x ↦ and_congr_right fun _ ↦ ?_
   rw [inner_self_antilinear_eq_antilinearRealPart]
 
-/-- **Corollary 6.7 (part 2)** (`\label{corol}` in source): for any continuous antilinear
+/-- **Corollary 6.7 (part 2)** (`main.tex:1207-1213`): for any continuous antilinear
 operator `A : H →L⋆[ℂ] H`, `w(A) = ‖A + A^*‖ / 2`. -/
 theorem hilbertNumericalRadius_antilinear_eq (A : H →L⋆[ℂ] H) :
     hilbertNumericalRadius (antilinearToReal A) = ‖antilinearRealPart A‖ := by
@@ -326,14 +329,14 @@ lemma realSpectralRadius_le_hilbertNumericalRadius (Φ : H →L[ℝ] H) :
     have hsub : closure (hilbertNumericalRange Φ) ⊆
         Metric.closedBall (0 : ℂ) (hilbertNumericalRadius Φ) := by
       refine closure_minimal (fun z hz ↦ ?_) Metric.isClosed_closedBall
-      rw [Metric.mem_closedBall, dist_zero_right]
+      rw [Metric.mem_closedBall, dist_zero_right, hilbertNumericalRadius_def]
       exact le_csSup (bddAbove_norm_image_hilbertNumericalRange Φ) ⟨z, hz, rfl⟩
     have hball := hsub hmem
     rwa [Metric.mem_closedBall, dist_zero_right] at hball
   · rw [Set.not_nonempty_iff_eq_empty] at hne
     simp [realSpectralRadius, hne, hilbertNumericalRadius_nonneg Φ]
 
-/-- **Theorem 6.8 (part 1)** (`\label{T6.8}` in source): if `w(Φ) = ‖Φ‖`, then
+/-- **Theorem 6.8 (part 1)** (`main.tex:1219-1225`): if `w(Φ) = ‖Φ‖`, then
 `r(Φ) = w(Φ) = ‖Φ‖`. -/
 theorem realSpectralRadius_eq_hilbertNumericalRadius_of_eq_opNorm {Φ : H →L[ℝ] H}
     (hw : hilbertNumericalRadius Φ = ‖Φ‖) :
@@ -354,6 +357,7 @@ theorem realSpectralRadius_eq_hilbertNumericalRadius_of_eq_opNorm {Φ : H →L[�
     by_contra hno
     push Not at hno
     have hsup_le : hilbertNumericalRadius Φ ≤ ‖Φ‖ - 1 / ((n : ℝ) + 1) := by
+      rw [hilbertNumericalRadius_def]
       by_cases hne : (hilbertNumericalRange Φ).Nonempty
       · refine csSup_le (hne.image norm) ?_
         rintro _ ⟨z, ⟨x, hx, rfl⟩, rfl⟩
@@ -465,7 +469,7 @@ theorem realSpectralRadius_eq_hilbertNumericalRadius_of_eq_opNorm {Φ : H →L[�
   rw [← hlam_norm]
   exact le_csSup hbdd_spec ⟨lam, hlam_spec, rfl⟩
 
-/-- **Theorem 6.8 (part 2)** (`\label{T6.8}` in source): if `Φ^* = Φ`, then
+/-- **Theorem 6.8 (part 2)** (`main.tex:1219-1225`): if `Φ^* = Φ`, then
 `r(Φ) = w(Φ) = ‖Φ‖`. -/
 theorem realSpectralRadius_eq_hilbertNumericalRadius_of_isSelfAdjoint {Φ : H →L[ℝ] H}
     (hΦ : hilbertRealAdjoint Φ = Φ) :
@@ -564,12 +568,15 @@ private lemma circle_subset_realApproxPointSpectrum_antilinear_of_opNorm_eq
     linarith
   exact (frontier_realSpectrum_subset (antilinearToReal B) hz_frontier).1
 
-/-- **Theorem 6.9**: for a continuous antilinear operator `A : H →L⋆[ℂ] H` and its self-adjoint
-part `A₁ = (A + A^*) / 2`, the four conditions are equivalent:
+/-- **Theorem 6.9** (`main.tex:1242-1250`): for a continuous antilinear operator `A : H →L⋆[ℂ] H`
+on a nonzero complex Hilbert space `H` (`[Nontrivial H]`) and its self-adjoint part
+`A₁ = (A + A^*) / 2`, the four conditions are equivalent:
 (i) `w(A) = ‖A‖`;
 (ii) `‖A‖ = ‖A₁‖`;
 (iii) `{z ∈ ℂ | ‖z‖ = ‖A‖} ⊆ σ_{ap}(A)`;
-(iv) `{z ∈ ℂ | ‖z‖ = ‖A‖} ⊆ σ_{ap}(A₁)`. -/
+(iv) `{z ∈ ℂ | ‖z‖ = ‖A‖} ⊆ σ_{ap}(A₁)`.
+See `antilinear_numericalRadius_eq_opNorm_tfae_counterexample_zero_space` for why `[Nontrivial H]`
+is necessary on `H = {0}`. -/
 theorem antilinear_numericalRadius_eq_opNorm_tfae [Nontrivial H] (A : H →L⋆[ℂ] H) :
     List.TFAE
       [ hilbertNumericalRadius (antilinearToReal A) = ‖A‖,
@@ -640,9 +647,11 @@ theorem antilinear_numericalRadius_eq_opNorm_tfae [Nontrivial H] (A : H →L⋆[
   tfae_have 4 → 2 := h42
   tfae_finish
 
-/-- **Theorem 6.10**: for a continuous antilinear operator `A : H →L⋆[ℂ] H` on a complex Hilbert
-space `H` of dimension at least `2`, with self-adjoint part `A₁ = (A + A^*) / 2`, `‖A₁‖ ∈ σ_p(A₁)`
-if and only if `W(A) = {z ∈ ℂ | ‖z‖ ≤ ‖A₁‖}`. -/
+/-- **Theorem 6.10** (`main.tex:1271-1274`): for a continuous antilinear operator `A : H →L⋆[ℂ] H`
+on a complex Hilbert space `H` of dimension at least `2`, with self-adjoint part
+`A₁ = (A + A^*) / 2`, `‖A₁‖ ∈ σ_p(A₁)` if and only if `W(A) = {z ∈ ℂ | ‖z‖ ≤ ‖A₁‖}`.
+See `opNorm_mem_realPointSpectrum_iff_hilbertNumericalRange_eq_closedBall_counterexample_one_dim`
+for why `2 ≤ Module.rank ℂ H` is necessary on 1-dimensional spaces. -/
 theorem opNorm_mem_realPointSpectrum_iff_hilbertNumericalRange_eq_closedBall
     (hdim : 2 ≤ Module.rank ℂ H) (A : H →L⋆[ℂ] H) :
     (‖antilinearRealPart A‖ : ℂ) ∈ realPointSpectrum (antilinearToReal (antilinearRealPart A)) ↔
@@ -1096,5 +1105,125 @@ theorem convex_hilbertNumericalRange_circletOperator_iff (α β : ℂ) :
     exact convex_singleton α
 
 end Circlet
+
+/-! ### Dimension-guard counterexamples for Theorems 6.9 and 6.10 -/
+
+section Counterexamples
+
+/-- Counterexample showing that **Theorem 6.9** (`main.tex:1242-1250`) fails on the zero
+Hilbert space `H₀ = EuclideanSpace ℂ (Fin 0)` without `[Nontrivial H]`: for `A = 0`,
+`w(A) = ‖A‖ = 0` and `‖A‖ = ‖A₁‖ = 0`, whereas `σ_{ap}(A) = σ_{ap}(A₁) = ∅` does not contain
+`{z ∈ ℂ | ‖z‖ = ‖A‖} = {0}`. -/
+theorem antilinear_numericalRadius_eq_opNorm_tfae_counterexample_zero_space :
+    let H₀ := EuclideanSpace ℂ (Fin 0)
+    let A : H₀ →L⋆[ℂ] H₀ := 0
+    hilbertNumericalRadius (antilinearToReal A) = ‖A‖ ∧
+      ‖A‖ = ‖antilinearRealPart A‖ ∧
+      ¬ ({z : ℂ | ‖z‖ = ‖A‖} ⊆ realApproxPointSpectrum (antilinearToReal A)) ∧
+      ¬ ({z : ℂ | ‖z‖ = ‖A‖} ⊆
+          realApproxPointSpectrum (antilinearToReal (antilinearRealPart A))) ∧
+      ¬ List.TFAE
+        [ hilbertNumericalRadius (antilinearToReal A) = ‖A‖,
+          ‖A‖ = ‖antilinearRealPart A‖,
+          {z : ℂ | ‖z‖ = ‖A‖} ⊆ realApproxPointSpectrum (antilinearToReal A),
+          {z : ℂ | ‖z‖ = ‖A‖} ⊆
+            realApproxPointSpectrum (antilinearToReal (antilinearRealPart A)) ] := by
+  intro H₀ A
+  have hA0 : A = 0 := rfl
+  have hA1 : antilinearRealPart A = 0 := by simp [antilinearRealPart, hA0]
+  have hw : hilbertNumericalRadius (antilinearToReal A) = ‖A‖ := by
+    rw [hilbertNumericalRadius_antilinear_eq, hA1, hA0]
+  have hnorm : ‖A‖ = ‖antilinearRealPart A‖ := by
+    rw [hA1, hA0]
+  have hnot3 : ¬ ({z : ℂ | ‖z‖ = ‖A‖} ⊆ realApproxPointSpectrum (antilinearToReal A)) := by
+    intro hsub
+    have h0mem : (0 : ℂ) ∈ {z : ℂ | ‖z‖ = ‖A‖} := by simp [hA0]
+    have h0spec := hsub h0mem
+    rw [mem_realApproxPointSpectrum_iff] at h0spec
+    apply h0spec
+    refine ⟨1, zero_lt_one, fun x ↦ ?_⟩
+    have hx0 : x = 0 := Subsingleton.elim x 0
+    simp [hx0]
+  have hnot4 : ¬ ({z : ℂ | ‖z‖ = ‖A‖} ⊆
+      realApproxPointSpectrum (antilinearToReal (antilinearRealPart A))) := by
+    rwa [hA1, ← hA0]
+  have hnot_tfae : ¬ List.TFAE
+      [ hilbertNumericalRadius (antilinearToReal A) = ‖A‖,
+        ‖A‖ = ‖antilinearRealPart A‖,
+        {z : ℂ | ‖z‖ = ‖A‖} ⊆ realApproxPointSpectrum (antilinearToReal A),
+        {z : ℂ | ‖z‖ = ‖A‖} ⊆
+          realApproxPointSpectrum (antilinearToReal (antilinearRealPart A)) ] := by
+    intro htfae
+    have h13 : (hilbertNumericalRadius (antilinearToReal A) = ‖A‖) ↔
+        ({z : ℂ | ‖z‖ = ‖A‖} ⊆ realApproxPointSpectrum (antilinearToReal A)) :=
+      htfae (hilbertNumericalRadius (antilinearToReal A) = ‖A‖) (by simp)
+        ({z : ℂ | ‖z‖ = ‖A‖} ⊆ realApproxPointSpectrum (antilinearToReal A)) (by simp)
+    exact hnot3 (h13.mp hw)
+  exact ⟨hw, hnorm, hnot3, hnot4, hnot_tfae⟩
+
+/-- Counterexample showing that **Theorem 6.10** (`main.tex:1271-1274`) fails on the
+one-dimensional complex Hilbert space `H = ℂ` without `2 ≤ Module.rank ℂ H`: for the conjugation
+operator `A(z) = conj z`, `A₁ = A`, `‖A₁‖ = 1 ∈ σ_p(A₁)`, whereas
+`W(A) = {z ∈ ℂ | ‖z‖ = 1} ≠ {z ∈ ℂ | ‖z‖ ≤ 1}`. -/
+theorem opNorm_mem_realPointSpectrum_iff_hilbertNumericalRange_eq_closedBall_counterexample_one_dim
+    :
+    let A : ℂ →L⋆[ℂ] ℂ :=
+      { toLinearMap := (starRingEnd ℂ).toSemilinearMap
+        cont := continuous_star }
+    (‖antilinearRealPart A‖ : ℂ) ∈
+        realPointSpectrum (antilinearToReal (antilinearRealPart A)) ∧
+      hilbertNumericalRange (antilinearToReal A) ≠
+        Metric.closedBall (0 : ℂ) ‖antilinearRealPart A‖ ∧
+      ¬ ((‖antilinearRealPart A‖ : ℂ) ∈
+          realPointSpectrum (antilinearToReal (antilinearRealPart A)) ↔
+        hilbertNumericalRange (antilinearToReal A) =
+          Metric.closedBall (0 : ℂ) ‖antilinearRealPart A‖) := by
+  intro A
+  have hA_apply : ∀ z : ℂ, A z = star z := fun _ ↦ rfl
+  have hadj : hilbertAntilinearAdjoint A = A := by
+    ext y
+    refine ext_inner_left ℂ fun x ↦ ?_
+    rw [inner_hilbertAntilinearAdjoint_right]
+    simp only [RCLike.inner_apply, hA_apply, starRingEnd_apply]
+    ring
+  have hA1 : antilinearRealPart A = A := by
+    ext x
+    simp only [antilinearRealPart, hadj, smul_apply, add_apply, Complex.coe_smul]
+    change (1 / 2 : ℝ) • (A x + A x) = A x
+    rw [← two_smul ℝ (A x), smul_smul]
+    norm_num
+  have hnormA : ‖A‖ = 1 := by
+    refine le_antisymm ?_ ?_
+    · refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun z ↦ ?_
+      rw [hA_apply, norm_star, one_mul]
+    · have h1 := A.le_opNorm (1 : ℂ)
+      rw [hA_apply, star_one, norm_one, mul_one] at h1
+      exact h1
+  have hnormA1 : ‖antilinearRealPart A‖ = 1 := by rw [hA1, hnormA]
+  have hp : (‖antilinearRealPart A‖ : ℂ) ∈
+      realPointSpectrum (antilinearToReal (antilinearRealPart A)) := by
+    rw [hnormA1, hA1, mem_realPointSpectrum_iff, injective_iff_map_eq_zero]
+    push Not
+    refine ⟨1, ?_, one_ne_zero⟩
+    rw [sub_apply, smul_apply, ContinuousLinearMap.id_apply, antilinearToReal_apply,
+      hA_apply, star_one, Complex.ofReal_one, one_smul, sub_self]
+  have hW_eq : hilbertNumericalRange (antilinearToReal A) = Metric.sphere (0 : ℂ) 1 := by
+    have hcirc : antilinearToReal A = circletOperator 0 1 := by
+      ext z
+      rw [antilinearToReal_apply, circletOperator_apply, hA_apply]
+      ring
+    rw [hcirc, hilbertNumericalRange_circletOperator]
+    simp
+  have hW_ne : hilbertNumericalRange (antilinearToReal A) ≠
+      Metric.closedBall (0 : ℂ) ‖antilinearRealPart A‖ := by
+    intro heq
+    have h0_mem : (0 : ℂ) ∈ Metric.closedBall (0 : ℂ) ‖antilinearRealPart A‖ := by
+      rw [hnormA1, Metric.mem_closedBall, dist_self]
+      norm_num
+    rw [← heq, hW_eq, Metric.mem_sphere, dist_self] at h0_mem
+    norm_num at h0_mem
+  exact ⟨hp, hW_ne, fun hiff ↦ hW_ne (hiff.mp hp)⟩
+
+end Counterexamples
 
 end Papers.arxiv_2508_04347

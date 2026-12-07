@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sebastián Roca-Jerat, Juan Román-Roche, "A
    genetic algorithm to generate maximally orthogonal frames in complex space", arXiv:2504.21084
-   (v1), https://arxiv.org/abs/2504.21084v1, DOI: https://doi.org/10.1088/2632-2153/adf53d.
+   (v2), https://arxiv.org/abs/2504.21084v2, DOI: https://doi.org/10.1088/2632-2153/adf53d.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,11 +20,11 @@ import Mathlib.Analysis.Matrix.Spectrum
 # Bukh–Cox Coherence Lower Bound
 
 This module formalizes the Bukh–Cox lower bound on the coherence of unit-norm vector
-configurations in complex space (`arXiv:2504.21084v1` / `main_v2.tex`, Section 2.2.5, Eq. (12),
+configurations in complex space (`arXiv:2504.21084v2` / `main_v2.tex`, Section 2.2.5, Eq. (12),
 `eq:bukh`), together with its Grassmannian bound-saturation corollary (`main_v2.tex:269`), all
 proved under standard Lean axioms.
 
-## Source correspondence (`arXiv:2504.21084v1` / `main_v2.tex`)
+## Source correspondence (`arXiv:2504.21084v2` / `main_v2.tex`)
 
 - Section 2.2.5, Eq. (12) (`eq:bukh`, `main_v2.tex:255-257`): `bukh_cox_bound`.
 - Section 2.2.5 (`main_v2.tex:269`): `isGrassmannianFrame_of_coherence_eq_bukh_cox`.

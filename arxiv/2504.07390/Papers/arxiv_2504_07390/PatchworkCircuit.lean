@@ -11,8 +11,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2504_07390.BHHBridge
 public import Papers.arxiv_2504_07390.MultilayerCircuit
+public import Papers.arxiv_2504_07390.RelativeDesign
+import Papers.arxiv_2504_07390.BHHBridge
 
 /-!
 # Patchwork Random Circuits and Relative-Error Depth Transfer (`arXiv:2504.07390`)
@@ -33,8 +34,10 @@ of Yada, Suzuki, Mitsuhashi, and Yoshioka (`arXiv:2504.07390`,
 * `patchwork_relativeApproxDesign_of_haar` and
   `patchwork_relativeApproxDesign_of_small_patch_error`: relative-error design transfer from Haar
   patchwork to non-Haar patchwork circuits.
-* `patchwork_brickwork_depth`, `patchwork_singleLayer_depth`, and `patchwork_multilayer_depth`
-  (`main.tex` L284–289): combining the unconditional Brandão–Harrow–Horodecki Lemma 4 bridge
+* `patchwork_brickwork_depth`, `patchwork_singleLayer_depth`, `patchwork_multilayer_depth`, and
+  their time-varying generalizations (`timeVarying_patchwork_brickwork_depth`,
+  `timeVarying_patchwork_singleLayer_depth`, `timeVarying_patchwork_multilayer_depth`,
+  `main.tex` L284–289): combining the unconditional Brandão–Harrow–Horodecki Lemma 4 bridge
   (`IsApproxUnitaryDesign.isRelativeApproxUnitaryDesign`) with Proposition 2, Theorem 1, and
   Theorem 2 to show that non-Haar patchwork circuits match Haar patchwork depth up to the exact
   constant factors `(\Delta_{\mathrm{loc}})^{-2}`, `2 (\Delta_{\mathrm{loc}})^{-1}`, and
@@ -569,6 +572,107 @@ theorem patchwork_multilayer_depth {m ξ d l : ℕ} (hm : 1 ≤ m) (hd : 1 ≤ d
   have : IsProbabilityMeasure (powMconv (architectureBlockEnsemble (layers j)) K) := hprob_patch j
   exact (multilayer_connected_depth hd hl (layers j) (hpw j) (hprob j) K t hδ0 (hLB_pos j)
     (hLB j) (hΔloc j) (hK j)).isRelativeApproxUnitaryDesign
+
+/-- **Time-varying non-Haar patchwork depth scaling with 1D brickwork patches**:
+each `2 * \xi`-qudit patch uses `K` time-varying two-layer 1D brickwork blocks with averaged
+local spectral gap `\overline{\Delta}_{\mathrm{loc}, j}^{(t)} > 0` across the `K` blocks. -/
+theorem timeVarying_patchwork_brickwork_depth {m ξ d K : ℕ} (hm : 1 ≤ m) (hd : 1 ≤ d)
+    (ν_patch_loc :
+      Fin (m - 1) → Fin K → Fin (2 * ξ - 1) → Measure (Matrix.unitaryGroup (Fin 2 → Fin d) ℂ))
+    (hprob : ∀ j b i, IsProbabilityMeasure (ν_patch_loc j b i))
+    (t : ℕ) {ε₀ δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1)
+    (hΔavg : ∀ j, 0 < timeVaryingBrickworkAvgGap (ν_patch_loc j) t)
+    (hΔH : 0 < spectralGap (brickworkHaarEnsemble ξ d) t)
+    (hK : ∀ j, ((timeVaryingBrickworkAvgGap (ν_patch_loc j) t) ^ 2)⁻¹ *
+        multilayerHaarDepth (2 * ξ) d 2 t (spectralGap (brickworkHaarEnsemble ξ d) t) δ ≤
+      ((K * 2 : ℕ) : ℝ))
+    (hhaar : IsRelativeApproxUnitaryDesign (patchworkHaarEnsemble m ξ d) t ε₀) :
+    IsRelativeApproxUnitaryDesign
+      (patchworkEnsemble (fun j ↦
+        listMconv (List.ofFn fun b : Fin K ↦ brickworkEnsemble (ν_patch_loc j b)))) t
+      (max ((1 + δ) ^ (m - 1) * (1 + ε₀) - 1) (1 - (1 - δ) ^ (m - 1) * (1 - ε₀))) := by
+  have hprob_patch : ∀ j, IsProbabilityMeasure
+      (listMconv (List.ofFn fun b : Fin K ↦ brickworkEnsemble (ν_patch_loc j b))) := by
+    intro j
+    refine isProbabilityMeasure_listMconv fun μ hμ ↦ ?_
+    obtain ⟨b, rfl⟩ := List.mem_ofFn.mp hμ
+    exact isProbabilityMeasure_brickworkEnsemble (ν_patch_loc j b) (hprob j b)
+  refine patchwork_relativeApproxDesign_of_haar hm _ hprob_patch t hδ0.le hδ1 hhaar fun j ↦ ?_
+  have : IsProbabilityMeasure
+      (listMconv (List.ofFn fun b : Fin K ↦ brickworkEnsemble (ν_patch_loc j b))) :=
+    hprob_patch j
+  exact (timeVarying_brickwork_depth hd (ν_patch_loc j) (hprob j) t hδ0
+    (hΔavg j) hΔH (hK j)).isRelativeApproxUnitaryDesign
+
+/-- **Time-varying non-Haar patchwork depth scaling with single-layer-connected patches**:
+each `2 * \xi`-qudit patch uses a depth-`L` sequence of time-varying single-layer-connected
+mixtures with averaged local spectral gap `\overline{\Delta}_{\mathrm{loc}, j}^{(t)} > 0`. -/
+theorem timeVarying_patchwork_singleLayer_depth {α : Type*} {m ξ d L : ℕ}
+    (hm : 1 ≤ m) (hd : 1 ≤ d)
+    (s : Fin (m - 1) → Fin L → Finset α)
+    (w : Fin (m - 1) → Fin L → α → ℝ)
+    (layers : Fin (m - 1) → Fin L → α → List (PlacedEnsemble (Fin (2 * ξ)) d 2))
+    (hw0 : ∀ j r, ∀ a ∈ s j r, 0 ≤ w j r a)
+    (hw1 : ∀ j r, ∑ a ∈ s j r, w j r a = 1)
+    (hpw : ∀ j r, ∀ a ∈ s j r, PairwiseDisjointLayer (layers j r a))
+    (hprob : ∀ j r, ∀ a ∈ s j r, IsProbLayer (layers j r a))
+    (t : ℕ) {ε₀ δ : ℝ} (ΔH : Fin (m - 1) → ℝ) (hδ0 : 0 < δ) (hδ1 : δ ≤ 1)
+    (hΔH_pos : ∀ j, 0 < ΔH j)
+    (hΔH : ∀ j r, ΔH j ≤ spectralGap (singleLayerHaarMixture (s j r) (w j r) (layers j r)) t)
+    (hΔavg : ∀ j, 0 < timeVaryingSingleLayerAvgGap (s j) (layers j) t)
+    (hL : ∀ j, 2 * (timeVaryingSingleLayerAvgGap (s j) (layers j) t)⁻¹ *
+        singleLayerHaarDepth (2 * ξ) d t (ΔH j) δ ≤ (L : ℝ))
+    (hhaar : IsRelativeApproxUnitaryDesign (patchworkHaarEnsemble m ξ d) t ε₀) :
+    IsRelativeApproxUnitaryDesign
+      (patchworkEnsemble (fun j ↦
+        listMconv (List.ofFn fun r : Fin L ↦ singleLayerMixture (s j r) (w j r) (layers j r)))) t
+      (max ((1 + δ) ^ (m - 1) * (1 + ε₀) - 1) (1 - (1 - δ) ^ (m - 1) * (1 - ε₀))) := by
+  have hprob_patch : ∀ j, IsProbabilityMeasure
+      (listMconv (List.ofFn fun r : Fin L ↦ singleLayerMixture (s j r) (w j r) (layers j r))) := by
+    intro j
+    refine isProbabilityMeasure_listMconv fun μ hμ ↦ ?_
+    obtain ⟨r, rfl⟩ := List.mem_ofFn.mp hμ
+    exact isProbabilityMeasure_singleLayerMixture (s j r) (w j r) (layers j r)
+      (hw0 j r) (hw1 j r) (hprob j r)
+  refine patchwork_relativeApproxDesign_of_haar hm _ hprob_patch t hδ0.le hδ1 hhaar fun j ↦ ?_
+  have : IsProbabilityMeasure
+      (listMconv (List.ofFn fun r : Fin L ↦ singleLayerMixture (s j r) (w j r) (layers j r))) :=
+    hprob_patch j
+  exact (timeVarying_single_layer_connected_depth hd (s j) (w j) (layers j)
+    (hw0 j) (hw1 j) (hpw j) (hprob j) t hδ0 (hΔH_pos j) (hΔH j) (hΔavg j)
+    (hL j)).isRelativeApproxUnitaryDesign
+
+/-- **Time-varying non-Haar patchwork depth scaling with `l`-layer blocks**:
+each `2 * \xi`-qudit patch uses `K` time-varying `l`-layer blocks with averaged local spectral gap
+`\overline{\Delta}_{\mathrm{loc}, j}^{(t)} > 0`. -/
+theorem timeVarying_patchwork_multilayer_depth {m ξ d K l : ℕ}
+    (hm : 1 ≤ m) (hd : 1 ≤ d) (hl : 1 ≤ l)
+    (layers : Fin (m - 1) → Fin K → Fin l → List (PlacedEnsemble (Fin (2 * ξ)) d 2))
+    (hpw : ∀ j b r, PairwiseDisjointLayer (layers j b r))
+    (hprob : ∀ j b r, IsProbLayer (layers j b r))
+    (t : ℕ) {ε₀ δ : ℝ} (LB : Fin (m - 1) → ℝ) (hδ0 : 0 < δ) (hδ1 : δ ≤ 1)
+    (hLB_pos : ∀ j, 0 < LB j)
+    (hLB : ∀ j b, LB j ≤ spectralGap (architectureHaarBlockEnsemble (layers j b)) t)
+    (hΔavg : ∀ j, 0 < timeVaryingArchitectureAvgGap (layers j) t)
+    (hK : ∀ j, ((timeVaryingArchitectureAvgGap (layers j) t) ^ l)⁻¹ *
+        multilayerHaarDepth (2 * ξ) d l t (LB j) δ ≤ ((K * l : ℕ) : ℝ))
+    (hhaar : IsRelativeApproxUnitaryDesign (patchworkHaarEnsemble m ξ d) t ε₀) :
+    IsRelativeApproxUnitaryDesign
+      (patchworkEnsemble (fun j ↦
+        listMconv (List.ofFn fun b : Fin K ↦ architectureBlockEnsemble (layers j b)))) t
+      (max ((1 + δ) ^ (m - 1) * (1 + ε₀) - 1) (1 - (1 - δ) ^ (m - 1) * (1 - ε₀))) := by
+  have hprob_patch : ∀ j, IsProbabilityMeasure
+      (listMconv (List.ofFn fun b : Fin K ↦ architectureBlockEnsemble (layers j b))) := by
+    intro j
+    refine isProbabilityMeasure_listMconv fun μ hμ ↦ ?_
+    obtain ⟨b, rfl⟩ := List.mem_ofFn.mp hμ
+    exact isProbabilityMeasure_architectureBlockEnsemble (layers j b) (hprob j b)
+  refine patchwork_relativeApproxDesign_of_haar hm _ hprob_patch t hδ0.le hδ1 hhaar fun j ↦ ?_
+  have : IsProbabilityMeasure
+      (listMconv (List.ofFn fun b : Fin K ↦ architectureBlockEnsemble (layers j b))) :=
+    hprob_patch j
+  exact (timeVarying_multilayer_connected_depth hd hl (layers j) (hpw j) (hprob j)
+    t hδ0 (hLB_pos j) (hLB j) (hΔavg j) (hK j)).isRelativeApproxUnitaryDesign
 
 end NonHaarPatchworkDepth
 

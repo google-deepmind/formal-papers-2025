@@ -33,11 +33,11 @@ argument geometry of nonnegative `2 × n` columns from Section 4 ("2xn Case") of
 
 - `nonzeroList`, `adjSignChanges`, `listSignVar`, `vecSignVar`: sign variation `var(v)` of lists
   and finite vectors, together with `listSignVar_eq_card_filter`.
-- `listCvar`, `vecCvar`: cyclic sign variation `cvar(v)` (`\label{def:cvar0}`), equivalence with
+- `listCvar`, `vecCvar`: cyclic sign variation `cvar(v)`, equivalence with
   the first-nonzero-entry formula, evenness (`even_listCvar`, `even_vecCvar`), rotation, reversal,
   positive rescaling invariance, and combinatorial cone/sign-condition bounds.
 - `cyclicMinor`, `cvar`: consecutive cyclic `m x m` minors and matrix cyclic sign variation
-  `cvar(M)` (`\label{def:cvar_matrix}`), rotation/rescaling invariance, and alternating-minor bound.
+  `cvar(M)`, rotation/rescaling invariance, and alternating-minor bound.
 - `det2`, `colArg`: planar `2 x 2` determinant and principal argument angle in `[0, pi/2]`, polar
   determinant identity, angle monotonicity equivalence, and nonnegative cone/sum angle bounds.
 
@@ -46,13 +46,14 @@ argument geometry of nonnegative `2 × n` columns from Section 4 ("2xn Case") of
 - `main.tex`, lines 66-72 and 553-644.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_19275
 
 /-! ### 1. Sign variation `listSignVar` and `vecSignVar` -/
 
 /-- Filter out all zero entries of a real list. -/
+@[expose]
 noncomputable def nonzeroList (l : List ℝ) : List ℝ :=
   l.filter (· ≠ 0)
 
@@ -86,6 +87,7 @@ theorem nonzeroList_eq_self_of_forall_ne_zero {l : List ℝ} (h : ∀ x ∈ l, x
   rw [nonzeroList_def, List.filter_eq_self]; intro x hx; simp [h x hx]
 
 /-- Count adjacent pairs `(a, b)` in a list of reals with `a * b < 0`. -/
+@[expose]
 noncomputable def adjSignChanges : List ℝ → ℕ
   | [] => 0
   | [_] => 0
@@ -202,8 +204,10 @@ theorem adjSignChanges_eq_length_sub_one_of_alternating :
 
 /-- Sign variation `var(l)` of a list of reals: number of adjacent sign changes after removing
 zeros. -/
+@[expose]
 noncomputable def listSignVar (l : List ℝ) : ℕ := adjSignChanges (nonzeroList l)
 /-- Sign variation `var(v)` of a finite vector `v : Fin n → ℝ`. -/
+@[expose]
 noncomputable def vecSignVar {n : ℕ} (v : Fin n → ℝ) : ℕ := listSignVar (List.ofFn v)
 theorem listSignVar_def (l : List ℝ) : listSignVar l = adjSignChanges (nonzeroList l) := rfl
 theorem vecSignVar_def {n : ℕ} (v : Fin n → ℝ) : vecSignVar v = listSignVar (List.ofFn v) := rfl
@@ -302,12 +306,14 @@ theorem listSignVar_eq_card_filter (l : List ℝ) :
 /-! ### 2. Cyclic sign variation `listCvar` and `vecCvar` -/
 
 /-- Cyclic sign variation `cvar(l)` of a list of reals. -/
+@[expose]
 noncomputable def listCvar (l : List ℝ) : ℕ :=
   match nonzeroList l with
   | [] => 0
   | a :: tl => adjSignChanges (a :: tl ++ [a])
 
 /-- Cyclic sign variation `cvar(v)` of a finite vector `v : Fin n → ℝ`. -/
+@[expose]
 noncomputable def vecCvar {n : ℕ} (v : Fin n → ℝ) : ℕ := listCvar (List.ofFn v)
 
 theorem listCvar_def (l : List ℝ) :
@@ -790,11 +796,13 @@ theorem listCvar_cons_cons_le_of_sign_cond {a b c : ℝ} (rest : List ℝ)
 /-! ### 3. Matrix cyclic sign variation `cyclicMinor` and `cvar` -/
 
 /-- Consecutive `m × m` minor `\Delta_i` of an `m × n` matrix taken cyclically modulo `n`. -/
+@[expose]
 noncomputable def cyclicMinor {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ) (i : Fin n) : ℝ :=
   (Matrix.of fun (r k : Fin m) ↦
     M r ⟨(i.val + k.val) % n, Nat.mod_lt _ (Nat.zero_lt_of_lt i.isLt)⟩).det
 
 /-- Cyclic sign variation `cvar(M)` of an `m × n` real matrix. -/
+@[expose]
 noncomputable def cvar {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ) : ℕ :=
   vecCvar (cyclicMinor M)
 
@@ -912,8 +920,10 @@ theorem cvar_le_two_of_le_two {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ) (hn :
 /-! ### 4. Principal argument `colArg` and `2 × n` geometry -/
 
 /-- Oriented `2 × 2` determinant of two column vectors in `ℝ²`. -/
+@[expose]
 def det2 (u w : Fin 2 → ℝ) : ℝ := u 0 * w 1 - u 1 * w 0
 /-- Principal argument in `(-π, π]` of a vector in `ℝ²`, computed via `Complex.arg`. -/
+@[expose]
 noncomputable def colArg (v : Fin 2 → ℝ) : ℝ := Complex.arg ⟨v 0, v 1⟩
 
 theorem det2_def (u w : Fin 2 → ℝ) : det2 u w = u 0 * w 1 - u 1 * w 0 := rfl

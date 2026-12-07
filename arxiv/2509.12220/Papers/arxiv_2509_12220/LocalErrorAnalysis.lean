@@ -30,9 +30,8 @@ revision) under standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2509.12220` (`2026-03-13` revision): Section VI.A--C (`\label{subsec:assump}`,
-  `\label{eq:coarse-consistency}`, `\label{subsec:onestep}`, `\label{eq:step-error-def}`,
-  `\label{eqn:e_n,r_n,b_n}`, `\label{sec:phase2-implications}`).
+- `arXiv:2509.12220` (`2026-03-13` revision): Section VI.A--C (`main.tex:1268--1576`,
+  Eqs. (9), (11), (12)).
 -/
 
 public section
@@ -557,40 +556,41 @@ private theorem iterate_semigroup_mul {U_c : Type*} (P_c_exact : ℝ → U_c →
       iterate_semigroup_mul P_c_exact h0 hadd hh k w, Function.iterate_succ_apply']
 
 private theorem norm_iterate_sub_iterate_nonexpansive {U_c : Type*} [SeminormedAddCommGroup U_c]
-    {F G : U_c → U_c} {ε : ℝ} (hF : LipschitzWith 1 F)
-    (hstep : ∀ u : U_c, ‖F u - G u‖ ≤ ε) (w : U_c) :
-    ∀ k : ℕ, ‖F^[k] w - G^[k] w‖ ≤ (k : ℝ) * ε
-  | 0 => by simp
-  | k + 1 => by
+    {F G : U_c → U_c} {ε : ℝ} (hF : LipschitzWith 1 F) (w : U_c) :
+    ∀ k : ℕ, (∀ j < k, ‖F (G^[j] w) - G (G^[j] w)‖ ≤ ε) →
+      ‖F^[k] w - G^[k] w‖ ≤ (k : ℝ) * ε
+  | 0, _ => by simp
+  | k + 1, hstep => by
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
     have h1 : ‖F (F^[k] w) - F (G^[k] w)‖ ≤ ‖F^[k] w - G^[k] w‖ := by
       simpa [dist_eq_norm] using hF.dist_le_mul (F^[k] w) (G^[k] w)
+    have hih := norm_iterate_sub_iterate_nonexpansive hF w k
+      (fun j hj ↦ hstep j (Nat.lt_succ_of_lt hj))
     calc
       ‖F (F^[k] w) - G (G^[k] w)‖
           ≤ ‖F (F^[k] w) - F (G^[k] w)‖ + ‖F (G^[k] w) - G (G^[k] w)‖ :=
         norm_sub_le_norm_sub_add_norm_sub _ _ _
-      _ ≤ (k : ℝ) * ε + ε :=
-        add_le_add (h1.trans (norm_iterate_sub_iterate_nonexpansive hF hstep w k)) (hstep _)
+      _ ≤ (k : ℝ) * ε + ε := add_le_add (h1.trans hih) (hstep k (Nat.lt_succ_self k))
       _ = ((k + 1 : ℕ) : ℝ) * ε := by push_cast; ring
 
 /-- Uniform $\nu$-substepping error reduction: for a nonexpansive exact coarse semigroup and a
 $q$-th order coarse integrator `P_c`, $\nu$ substeps of step `dt / ν` reduce the coarse error to
-`C * dt ^ (q + 1) / ν ^ q`. -/
+`C * dt ^ (q + 1) / ν ^ q` whenever local truncation holds along the $\nu$ substep iterates. -/
 theorem norm_substep_error_le {U_c : Type*} [SeminormedAddCommGroup U_c]
     {P_c_exact P_c : ℝ → U_c → U_c} {dt C : ℝ} {ν q : ℕ}
     (h0 : ∀ w, P_c_exact 0 w = w)
     (hadd : ∀ s t w, 0 ≤ s → 0 ≤ t → P_c_exact (s + t) w = P_c_exact s (P_c_exact t w))
     (hdt : 0 ≤ dt) (hν : 0 < ν)
-    (hnonexp : LipschitzWith 1 (P_c_exact (dt / (ν : ℝ))))
-    (htrunc : ∀ u : U_c,
-      ‖P_c_exact (dt / (ν : ℝ)) u - P_c (dt / (ν : ℝ)) u‖ ≤ C * (dt / (ν : ℝ)) ^ (q + 1))
-    (w : U_c) :
+    (hnonexp : LipschitzWith 1 (P_c_exact (dt / (ν : ℝ)))) (w : U_c)
+    (htrunc : ∀ j < ν,
+      ‖P_c_exact (dt / (ν : ℝ)) ((P_c (dt / (ν : ℝ)))^[j] w) -
+        P_c (dt / (ν : ℝ)) ((P_c (dt / (ν : ℝ)))^[j] w)‖ ≤ C * (dt / (ν : ℝ)) ^ (q + 1)) :
     ‖P_c_exact dt w - (P_c (dt / (ν : ℝ)))^[ν] w‖ ≤ C * dt ^ (q + 1) / (ν : ℝ) ^ q := by
   have hν_pos : (0 : ℝ) < ν := Nat.cast_pos.mpr hν
   have hh : 0 ≤ dt / (ν : ℝ) := div_nonneg hdt hν_pos.le
   have hdt_eq : (ν : ℝ) * (dt / (ν : ℝ)) = dt := mul_div_cancel₀ dt hν_pos.ne'
   rw [← hdt_eq, iterate_semigroup_mul P_c_exact h0 hadd hh ν w, hdt_eq]
-  refine (norm_iterate_sub_iterate_nonexpansive hnonexp htrunc w ν).trans_eq ?_
+  refine (norm_iterate_sub_iterate_nonexpansive hnonexp w ν htrunc).trans_eq ?_
   have hν_ne : (ν : ℝ) ≠ 0 := hν_pos.ne'
   rw [div_pow, pow_succ]; field_simp; ring
 
@@ -604,15 +604,16 @@ theorem tendsto_substep_bound_zero (C dt : ℝ) {q : ℕ} (hq : 1 ≤ q) :
 
 /-- Substepping error reduction specialized to any `TauCeti.Semigroups.ContractionSemigroup` `S`
 on a normed space `U_c`: since `‖S.realOperator t‖ ≤ 1`, `ν` substeps of a $q$-th order coarse
-integrator reduce the coarse integration error to `C * dt ^ (q + 1) / ν ^ q`. -/
+integrator reduce the coarse integration error to `C * dt ^ (q + 1) / ν ^ q` along any iterate
+orbit satisfying the local truncation bound. -/
 theorem norm_substep_error_contractionSemigroup_le {U_c : Type*}
     [NormedAddCommGroup U_c] [NormedSpace ℝ U_c]
     (S : TauCeti.Semigroups.ContractionSemigroup U_c)
     {P_c : ℝ → U_c → U_c} {dt C : ℝ} {ν q : ℕ}
-    (hdt : 0 ≤ dt) (hν : 0 < ν)
-    (htrunc : ∀ u : U_c,
-      ‖S.realOperator (dt / (ν : ℝ)) u - P_c (dt / (ν : ℝ)) u‖ ≤ C * (dt / (ν : ℝ)) ^ (q + 1))
-    (w : U_c) :
+    (hdt : 0 ≤ dt) (hν : 0 < ν) (w : U_c)
+    (htrunc : ∀ j < ν,
+      ‖S.realOperator (dt / (ν : ℝ)) ((P_c (dt / (ν : ℝ)))^[j] w) -
+        P_c (dt / (ν : ℝ)) ((P_c (dt / (ν : ℝ)))^[j] w)‖ ≤ C * (dt / (ν : ℝ)) ^ (q + 1)) :
     ‖S.realOperator dt w - (P_c (dt / (ν : ℝ)))^[ν] w‖ ≤ C * dt ^ (q + 1) / (ν : ℝ) ^ q := by
   have hnonexp : LipschitzWith 1 (fun u : U_c ↦ S.realOperator (dt / (ν : ℝ)) u) :=
     (S.realOperator (dt / (ν : ℝ))).lipschitzWith.weaken
@@ -620,6 +621,102 @@ theorem norm_substep_error_contractionSemigroup_le {U_c : Type*}
   exact norm_substep_error_le (P_c_exact := fun t u ↦ S.realOperator t u)
     S.realOperator_zero_apply
     (fun s t u hs ht ↦ S.realOperator_add_apply s t hs ht u)
-    hdt hν hnonexp htrunc w
+    hdt hν hnonexp w htrunc
+
+private theorem expPropagator_neg_id (N : ℕ) [Fact (0 < N)] (t : ℝ) :
+    expPropagator (-ContinuousLinearMap.id ℝ (AvgL1Grid N)) t =
+      Real.exp (-t) • ContinuousLinearMap.id ℝ (AvgL1Grid N) := by
+  let instRat : NormedAlgebra ℚ (AvgL1Grid N →L[ℝ] AvgL1Grid N) :=
+    NormedAlgebra.restrictScalars ℚ ℝ (AvgL1Grid N →L[ℝ] AvgL1Grid N)
+  have hsmul : t • (-ContinuousLinearMap.id ℝ (AvgL1Grid N)) =
+      algebraMap ℝ (AvgL1Grid N →L[ℝ] AvgL1Grid N) (-t) := by
+    ext u i; simp [Algebra.algebraMap_eq_smul_one]
+  have hmap : algebraMap ℝ (AvgL1Grid N →L[ℝ] AvgL1Grid N) (NormedSpace.exp (-t)) =
+      NormedSpace.exp (algebraMap ℝ (AvgL1Grid N →L[ℝ] AvgL1Grid N) (-t)) :=
+    NormedSpace.map_exp (algebraMap ℝ (AvgL1Grid N →L[ℝ] AvgL1Grid N))
+      (continuous_algebraMap ℝ _) (-t)
+  rw [expPropagator_def, hsmul, ← hmap, ← congrFun Real.exp_eq_exp_ℝ (-t)]
+  ext u i; simp [Algebra.algebraMap_eq_smul_one]
+
+/-- Non-vacuity witness showing `norm_substep_error_le` is inhabited by a non-exact linear
+dissipative exponential semigroup `expPropagator (-id)` and forward Euler `eulerPropagator (-id)`
+on `AvgL1Grid 2` with `C > 0`, `ν = 2`, `q = 1`, `dt = 1`, and `w ≠ 0`. -/
+theorem exists_norm_substep_error_witness :
+    ∃ (L_c : AvgL1Grid 2 →L[ℝ] AvgL1Grid 2) (C : ℝ) (w : AvgL1Grid 2),
+      0 < C ∧ w ≠ 0 ∧
+      expPropagator L_c (1 / 2) w ≠ eulerPropagator L_c (1 / 2) w ∧
+      (∀ t ≥ (0 : ℝ), LipschitzWith 1 (fun u ↦ expPropagator L_c t u)) ∧
+      (∀ j < 2,
+        ‖expPropagator L_c (1 / (2 : ℕ)) ((eulerPropagator L_c (1 / (2 : ℕ)))^[j] w) -
+          eulerPropagator L_c (1 / (2 : ℕ)) ((eulerPropagator L_c (1 / (2 : ℕ)))^[j] w)‖ ≤
+          C * (1 / (2 : ℕ)) ^ (1 + 1)) ∧
+      ‖expPropagator L_c 1 w - (eulerPropagator L_c (1 / (2 : ℕ)))^[2] w‖ ≤
+        C * 1 ^ (1 + 1) / (2 : ℝ) ^ 1 := by
+  obtain ⟨L_c, hL_c⟩ :
+      ∃ L : AvgL1Grid 2 →L[ℝ] AvgL1Grid 2, L = -ContinuousLinearMap.id ℝ (AvgL1Grid 2) := ⟨_, rfl⟩
+  obtain ⟨w, hw⟩ : ∃ v : AvgL1Grid 2, v = AvgL1Grid.ofFn ![1, 0] := ⟨_, rfl⟩
+  have hw_ne : w ≠ 0 := fun h ↦ by
+    have h0 := congrArg (fun v : AvgL1Grid 2 ↦ v 0) h; rw [hw] at h0; norm_num at h0
+  have hnonexp : ∀ t ≥ (0 : ℝ), LipschitzWith 1 (fun u ↦ expPropagator L_c t u) := by
+    intro t ht
+    have hnorm_le : ‖expPropagator L_c t‖ ≤ 1 := by
+      rw [hL_c, expPropagator_neg_id 2 t, norm_smul, Real.norm_of_nonneg (Real.exp_nonneg _)]
+      have hnorm1 : ‖ContinuousLinearMap.id ℝ (AvgL1Grid 2)‖ ≤ 1 := ContinuousLinearMap.norm_id_le
+      have hexp_le : Real.exp (-t) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
+      exact (mul_le_of_le_one_right (Real.exp_nonneg _) hnorm1).trans hexp_le
+    exact (expPropagator L_c t).lipschitzWith.weaken (by exact_mod_cast hnorm_le)
+  have hne_step : expPropagator L_c (1 / 2) w ≠ eulerPropagator L_c (1 / 2) w := by
+    intro h
+    have h0 := congrArg (fun v : AvgL1Grid 2 ↦ v 0) h
+    rw [hL_c, expPropagator_neg_id 2 (1 / 2)] at h0
+    simp [hw, eulerPropagator_apply] at h0
+    have hlt := Real.add_one_lt_exp (show (-(1 / 2 : ℝ)) ≠ 0 by norm_num)
+    linarith
+  obtain ⟨C, hC_eq⟩ : ∃ c : ℝ, c = ‖L_c‖ ^ 2 * Real.exp ((1 / 2 : ℝ) * ‖L_c‖) * ‖w‖ := ⟨_, rfl⟩
+  have hL_pos : 0 < ‖L_c‖ := by
+    rw [norm_pos_iff]; intro h0
+    have := congrArg (fun T : AvgL1Grid 2 →L[ℝ] AvgL1Grid 2 ↦ T w) h0
+    rw [hL_c] at this
+    exact hw_ne (neg_eq_zero.mp this)
+  have hw_pos : 0 < ‖w‖ := norm_pos_iff.mpr hw_ne
+  have hC_pos : 0 < C := by rw [hC_eq]; positivity
+  have hE_norm : ‖eulerPropagator L_c (1 / (2 : ℕ)) w‖ ≤ ‖w‖ := by
+    have hhalf : eulerPropagator L_c (1 / (2 : ℕ)) w = (1 / 2 : ℝ) • w := by
+      ext i; rw [hL_c]; simp [eulerPropagator_apply]; ring
+    rw [hhalf, norm_smul, Real.norm_of_nonneg (by norm_num)]; linarith [norm_nonneg w]
+  have htrunc : ∀ j < 2,
+      ‖expPropagator L_c (1 / (2 : ℕ)) ((eulerPropagator L_c (1 / (2 : ℕ)))^[j] w) -
+        eulerPropagator L_c (1 / (2 : ℕ)) ((eulerPropagator L_c (1 / (2 : ℕ)))^[j] w)‖ ≤
+        C * (1 / (2 : ℕ)) ^ (1 + 1) := by
+    intro j hj
+    have hj_norm : ‖(eulerPropagator L_c (1 / (2 : ℕ)))^[j] w‖ ≤ ‖w‖ := by
+      interval_cases j
+      · exact le_rfl
+      · simpa only [Function.iterate_one] using hE_norm
+    have hbase := norm_expPropagator_sub_eulerPropagator_le L_c (1 / (2 : ℕ))
+      ((eulerPropagator L_c (1 / (2 : ℕ)))^[j] w)
+    have habs : |(1 / (2 : ℕ) : ℝ)| = 1 / 2 := by norm_num
+    rw [habs] at hbase
+    have hcoeff_nonneg : 0 ≤ ‖L_c‖ ^ 2 * Real.exp ((1 / 2 : ℝ) * ‖L_c‖) := by positivity
+    calc
+      ‖expPropagator L_c (1 / (2 : ℕ)) ((eulerPropagator L_c (1 / (2 : ℕ)))^[j] w) -
+          eulerPropagator L_c (1 / (2 : ℕ)) ((eulerPropagator L_c (1 / (2 : ℕ)))^[j] w)‖
+          ≤ ‖L_c‖ ^ 2 * Real.exp ((1 / 2 : ℝ) * ‖L_c‖) *
+              ‖(eulerPropagator L_c (1 / (2 : ℕ)))^[j] w‖ * (1 / 2) ^ 2 := hbase
+      _ ≤ ‖L_c‖ ^ 2 * Real.exp ((1 / 2 : ℝ) * ‖L_c‖) * ‖w‖ * (1 / 2) ^ 2 :=
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hj_norm hcoeff_nonneg)
+            (by norm_num)
+      _ = C * (1 / (2 : ℕ)) ^ (1 + 1) := by rw [hC_eq]; norm_num
+  have hfinal := norm_substep_error_le
+    (P_c_exact := fun t u ↦ expPropagator L_c t u)
+    (P_c := fun t u ↦ eulerPropagator L_c t u)
+    (dt := 1) (C := C) (ν := 2) (q := 1)
+    (fun u ↦ by simp [expPropagator_zero])
+    (fun s t u _ _ ↦ by rw [expPropagator_add]; rfl)
+    (by norm_num) (by decide)
+    (by simpa only [Nat.cast_ofNat] using hnonexp (1 / 2) (by norm_num))
+    w (by simpa only [Nat.cast_ofNat] using htrunc)
+  refine ⟨L_c, C, w, hC_pos, hw_ne, hne_step, hnonexp, htrunc, ?_⟩
+  simpa only [Nat.cast_ofNat] using hfinal
 
 end Papers.arxiv_2509_12220

@@ -29,15 +29,15 @@ import TauCeti.Analysis.Distribution.TestFunction.PartitionOfUnity
 /-!
 # Example 1: Linear First-Order PID Control and Distributional Step Responses
 
-Formalizes Example 1 and Remark `\ref{rem:nonzero}` of Section 8 of `arXiv:2501.00820`
-(`ms.tex`, lines 833–940) under standard Lean axioms: closed-loop PID transfer functions,
+Formalizes Example 1 and Remark 4 of Section 8 of `arXiv:2501.00820`
+(`ms.tex`, lines 828–1022) under standard Lean axioms: closed-loop PID transfer functions,
 initial-value jump (`K_d / (1 + K_d)`), closed-form damped harmonic step response and Laplace
 transform, causal distributional solutions in `𝓓𝓢`, and
 `ODE.IsDistributionalDampedSecondOrderSol`, plus non-causal raw-solution failure.
 
 ## Source correspondence
 
-- `ms.tex`, Section 8 (`ms.tex` lines 833–940):
+- `ms.tex`, Section 8 (`ms.tex` lines 828–1022):
   - `closedLoopStepTF_unitGain_eq`, `tendsto_mul_closedLoopStepTF_atTop`,
     `postInit_riseSlope_eq`, `ex1StepSol`, `laplace_ex1StepSol`,
     `ex1TrueDist_distributional_ode`, `ex1StepDist_not_distributional_ode`,
@@ -45,7 +45,7 @@ transform, causal distributional solutions in `𝓓𝓢`, and
     `isDistributionalDampedSecondOrderSol_ex1PsoTrueFun`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

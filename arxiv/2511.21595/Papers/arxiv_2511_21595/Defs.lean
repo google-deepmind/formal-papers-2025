@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mauro Bernardi, Antonio Canale, Marco
    Stefanucci, "Degrees of Freedom in Penalized Regression: Model Selection with Adaptive
-   Penalties", arXiv:2511.21595 (v1), https://arxiv.org/abs/2511.21595. Original paper copyright
+   Penalties", arXiv:2511.21595 (v3), https://arxiv.org/abs/2511.21595. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

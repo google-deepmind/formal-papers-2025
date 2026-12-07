@@ -1,20 +1,22 @@
-# Formalization of `arXiv:2507.04045v2`
+# Formalization of `arXiv:2507.04045v1`
 
-Lean 4 formalization of Adya Musson-Leymarie, *Computing in complete local equicharacteristic Noetherian rings via topological rewriting on commutative formal power series* (`arXiv:2507.04045v2`).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Adya Musson-Leymarie, *Computing in complete local equicharacteristic Noetherian rings via topological rewriting on commutative formal power series* (`arXiv:2507.04045v1`).
 
 ## Source & Attribution
 
 - **Title**: *Computing in complete local equicharacteristic Noetherian rings via topological rewriting on commutative formal power series*
 - **Author(s)**: Adya Musson-Leymarie
 - **Copyright**: Copyright © 2025 Adya Musson-Leymarie (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.04045 (`arXiv:2507.04045v2`); DOI: https://doi.org/10.1007/s11786-025-00618-0; Springer Mathematics Journals
+- **Source**: https://arxiv.org/abs/2507.04045 (`arXiv:2507.04045v1`); DOI: https://doi.org/10.1007/s11786-025-00618-0; Springer Mathematics Journals
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Coverage**: Formalizes all definitions, lemmas, propositions, theorems, and corollaries of Sections 1–3 of `arXiv:2507.04045v2` (`sn-article.tex`), together with non-vacuity witnesses for the main theorems. (Unproved open problems mentioned only in the prose Conclusion, such as the chains conjecture, are outside the formal theorems of the paper.)
+- **Coverage**: Formalizes all definitions, lemmas, propositions, theorems, and corollaries of Sections 1–3 of `arXiv:2507.04045v1` (`sn-article.tex`), together with non-vacuity witnesses for the main theorems. (Unproved open problems mentioned only in the prose Conclusion, such as the chains conjecture, are outside the formal theorems of the paper.)
 
 ## Module Overview
 

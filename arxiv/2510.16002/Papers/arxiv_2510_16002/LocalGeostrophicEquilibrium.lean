@@ -54,9 +54,9 @@ finite volumes numerical schemes for the 2D rotating NLSWE in spherical coordina
 ## Source correspondence
 
 - `review1_ex_article.tex`:
-  - Section 4.2.2: eqs. `\label{localVelocityFieldSecondOrder}`, least-squares system
+  - Section 4.2.2: eqs. `(4.7)`–`(4.9)`, least-squares system
     $A X = B$, and condition number $\mathrm{cond}_2(A^T A) = 2$ for $\Delta\theta = \Delta\varphi$.
-  - Section 4.2.3: eqs. `\label{localVelocityFieldThirdOrder}`, 2-point Gauss quadrature
+  - Section 4.2.3: eqs. `(4.10)`–`(4.12)`, 2-point Gauss quadrature
     constant $C$, third-order least-squares normal matrix $A^T A$ and 4-fold growth of
     $\mathrm{cond}_2(A^T A)$ under mesh halving, and CWENO null-divergence coefficient projection.
 
@@ -64,9 +64,9 @@ finite volumes numerical schemes for the 2D rotating NLSWE in spherical coordina
 
 - **Sign of the second bracketed term in the third-order Gauss quadrature constant $C$**
   (`review1_ex_article.tex`, `arXiv:2510.16002v1`, Section 4.2.3, unnumbered display for $C$
-  following `\label{DN_conditionsThirdOrder}`):
+  following `(4.12)`):
   Evaluating the 4-point $2 \times 2$ Gauss quadrature average of
-  $\eta^*(\theta, \varphi)\cos\varphi$ from `\label{localEtaThirdOrder}` at
+  $\eta^*(\theta, \varphi)\cos\varphi$ from `(4.11)` at
   $(\theta_i \pm \Delta\theta/\sqrt{12},\, \varphi_i \pm \Delta\varphi/\sqrt{12})$ gives
   $C\overline{\sigma}_i - \frac{R f}{216 g}\bigl[\frac{9}{2}(\Delta\varphi^2 u_2 -
   \Delta\theta^2 v_1)(\cos\varphi_+ + \cos\varphi_-) + \sqrt{3}\Delta\varphi(18 u_0 -
@@ -80,7 +80,7 @@ finite volumes numerical schemes for the 2D rotating NLSWE in spherical coordina
   expression and its discrepancy on `earthParams`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_16002
 
@@ -93,7 +93,7 @@ section SecondOrderGeostrophic
 
 /-- Second-order local longitudinal velocity approximation
 $u_\theta^*(\theta, \varphi) = u_0 + u_1(\theta - \theta_i) + u_2(\varphi - \varphi_i)$. -/
-noncomputable def localVelTheta2 (u0 u1 u2 θi φi θ φ : ℝ) : ℝ :=
+@[expose] noncomputable def localVelTheta2 (u0 u1 u2 θi φi θ φ : ℝ) : ℝ :=
   u0 + u1 * (θ - θi) + u2 * (φ - φi)
 
 theorem localVelTheta2_def (u0 u1 u2 θi φi θ φ : ℝ) :
@@ -102,7 +102,7 @@ theorem localVelTheta2_def (u0 u1 u2 θi φi θ φ : ℝ) :
 /-- Second-order local $\sigma$-weighted meridional velocity approximation with $v_2 = -u_1$:
 $(\sigma u_\varphi^*)(\theta, \varphi) =
 v_0 + v_1(\theta - \theta_i) - u_1(\varphi - \varphi_i)$. -/
-noncomputable def localSigmaVelPhi2 (v0 v1 u1 θi φi θ φ : ℝ) : ℝ :=
+@[expose] noncomputable def localSigmaVelPhi2 (v0 v1 u1 θi φi θ φ : ℝ) : ℝ :=
   v0 + v1 * (θ - θi) - u1 * (φ - φi)
 
 theorem localSigmaVelPhi2_def (v0 v1 u1 θi φi θ φ : ℝ) :
@@ -111,7 +111,7 @@ theorem localSigmaVelPhi2_def (v0 v1 u1 θi φi θ φ : ℝ) :
 /-- Second-order local free-surface elevation $\eta^*(\theta, \varphi)$ in geostrophic balance
 with $(u_\theta^*, \sigma u_\varphi^*)$ using frozen cell-center Coriolis parameter
 $f_i = 2\Omega\sin\varphi_i$. -/
-noncomputable def localEta2 (P : SphericalParams) (C u0 u1 u2 v0 v1 θi φi θ φ : ℝ) : ℝ :=
+@[expose] noncomputable def localEta2 (P : SphericalParams) (C u0 u1 u2 v0 v1 θi φi θ φ : ℝ) : ℝ :=
   let f := coriolisParam P.Ω φi
   C - (P.R * f / P.g) *
     (u0 * (φ - φi) + (u2 / 2) * (φ - φi) ^ 2 -
@@ -125,14 +125,14 @@ theorem localEta2_def (P : SphericalParams) (C u0 u1 u2 v0 v1 θi φi θ φ : �
 
 /-- Second-order integration constant $C = \eta_{\sigma, i} / \cos\varphi_i$ matching the midpoint
 cell average of $\eta^* \sigma$ on $V_i$. -/
-noncomputable def localC2 (ησi φi : ℝ) : ℝ :=
+@[expose] noncomputable def localC2 (ησi φi : ℝ) : ℝ :=
   ησi / sigmaCoord φi
 
 theorem localC2_def (ησi φi : ℝ) : localC2 ησi φi = ησi / sigmaCoord φi := rfl
 
 /-- Exact least-squares velocity coefficients $(u_0, u_1, u_2, v_0, v_1)$ on the 5-cell stencil
 $\Omega_0, \dots, \Omega_4$ for the second-order local geostrophic reconstruction. -/
-noncomputable def localCoeffs2 (dθ dφ : ℝ) (uθ σuφ : Fin 5 → ℝ) :
+@[expose] noncomputable def localCoeffs2 (dθ dφ : ℝ) (uθ σuφ : Fin 5 → ℝ) :
     ℝ × ℝ × ℝ × ℝ × ℝ :=
   (uθ 0,
    (dθ * (uθ 3 - uθ 2) + dφ * (σuφ 4 - σuφ 1)) / (2 * (dθ ^ 2 + dφ ^ 2)),
@@ -265,7 +265,7 @@ theorem localGeostrophic2_cellAvg_stencil5 (u0 u1 u2 v0 v1 θi φi dθ dφ : ℝ
 
 /-- Eight-row neighbor least-squares design matrix $A \in \mathbb{R}^{8 \times 3}$ for
 $X = (u_1, u_2, v_1)^T$ across the four edge neighbors $\Omega_1, \Omega_2, \Omega_3, \Omega_4$. -/
-noncomputable def designMatrix2 (dθ dφ : ℝ) : Matrix (Fin 8) (Fin 3) ℝ :=
+@[expose] noncomputable def designMatrix2 (dθ dφ : ℝ) : Matrix (Fin 8) (Fin 3) ℝ :=
   ![![0, dφ, 0],
     ![-dθ, 0, 0],
     ![dθ, 0, 0],
@@ -288,7 +288,7 @@ theorem designMatrix2_def (dθ dφ : ℝ) :
 
 /-- Eight-component neighbor velocity difference right-hand side $B \in \mathbb{R}^8$ for the
 second-order least-squares system $A X = B$. -/
-noncomputable def rhsVector2 (uθ σuφ : Fin 5 → ℝ) : Fin 8 → ℝ :=
+@[expose] noncomputable def rhsVector2 (uθ σuφ : Fin 5 → ℝ) : Fin 8 → ℝ :=
   ![uθ 1 - uθ 0,
     uθ 2 - uθ 0,
     uθ 3 - uθ 0,
@@ -310,7 +310,7 @@ theorem rhsVector2_def (uθ σuφ : Fin 5 → ℝ) :
         σuφ 4 - σuφ 0] := rfl
 
 /-- Sum-of-squares objective $\sum_{k=0}^7 (A X - B)_k^2$ for the 8 neighbor velocity equations. -/
-noncomputable def leastSquaresObj2 (dθ dφ : ℝ) (uθ σuφ : Fin 5 → ℝ) (X : Fin 3 → ℝ) : ℝ :=
+@[expose] noncomputable def leastSquaresObj2 (dθ dφ : ℝ) (uθ σuφ : Fin 5 → ℝ) (X : Fin 3 → ℝ) : ℝ :=
   ∑ k : Fin 8, ((designMatrix2 dθ dφ *ᵥ X - rhsVector2 uθ σuφ) k) ^ 2
 
 theorem leastSquaresObj2_def (dθ dφ : ℝ) (uθ σuφ : Fin 5 → ℝ) (X : Fin 3 → ℝ) :
@@ -319,7 +319,7 @@ theorem leastSquaresObj2_def (dθ dφ : ℝ) (uθ σuφ : Fin 5 → ℝ) (X : Fi
 
 /-- Normal matrix $A^T A \in \mathbb{R}^{3 \times 3}$ of the second-order neighbor least-squares
 system. -/
-noncomputable def normalMatrix2 (dθ dφ : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+@[expose] noncomputable def normalMatrix2 (dθ dφ : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   (designMatrix2 dθ dφ)ᵀ * designMatrix2 dθ dφ
 
 theorem normalMatrix2_def (dθ dφ : ℝ) :
@@ -452,7 +452,7 @@ $u_\theta^*(\theta, \varphi) = u_0 + u_1(\theta - \theta_i) + u_2(\varphi - \var
 u_3\bigl[(\theta - \theta_i)^2 - \frac{\Delta\theta^2}{12}\bigr] +
 u_4\bigl[(\varphi - \varphi_i)^2 - \frac{\Delta\varphi^2}{12}\bigr] +
 u_5(\theta - \theta_i)(\varphi - \varphi_i)$. -/
-noncomputable def localVelTheta3 (u0 u1 u2 u3 u4 u5 θi φi dθ dφ θ φ : ℝ) : ℝ :=
+@[expose] noncomputable def localVelTheta3 (u0 u1 u2 u3 u4 u5 θi φi dθ dφ θ φ : ℝ) : ℝ :=
   u0 + u1 * (θ - θi) + u2 * (φ - φi) +
     u3 * ((θ - θi) ^ 2 - dθ ^ 2 / 12) +
     u4 * ((φ - φi) ^ 2 - dφ ^ 2 / 12) +
@@ -467,7 +467,7 @@ theorem localVelTheta3_def (u0 u1 u2 u3 u4 u5 θi φi dθ dφ θ φ : ℝ) :
 
 /-- Third-order local $\sigma$-weighted meridional velocity approximation enforcing the
 null-divergence relations $v_2 = -u_1$, $v_4 = -u_5 / 2$, and $v_5 = -2 u_3$. -/
-noncomputable def localSigmaVelPhi3 (v0 v1 u1 v3 u5 u3 θi φi dθ dφ θ φ : ℝ) : ℝ :=
+@[expose] noncomputable def localSigmaVelPhi3 (v0 v1 u1 v3 u5 u3 θi φi dθ dφ θ φ : ℝ) : ℝ :=
   v0 + v1 * (θ - θi) - u1 * (φ - φi) +
     v3 * ((θ - θi) ^ 2 - dθ ^ 2 / 12) -
     (u5 / 2) * ((φ - φi) ^ 2 - dφ ^ 2 / 12) -
@@ -483,7 +483,7 @@ theorem localSigmaVelPhi3_def (v0 v1 u1 v3 u5 u3 θi φi dθ dφ θ φ : ℝ) :
 /-- Third-order local free-surface elevation $\eta^*(\theta, \varphi)$ in geostrophic balance
 with $(u_\theta^*, \sigma u_\varphi^*)$ using frozen cell-center Coriolis parameter
 $f_i = 2\Omega\sin\varphi_i$. -/
-noncomputable def localEta3 (P : SphericalParams)
+@[expose] noncomputable def localEta3 (P : SphericalParams)
     (C u0 u1 u2 u3 u4 u5 v0 v1 v3 θi φi dθ dφ θ φ : ℝ) : ℝ :=
   let f := coriolisParam P.Ω φi
   C - (P.R * f / P.g) *
@@ -509,7 +509,7 @@ theorem localEta3_def (P : SphericalParams)
 requiring the 4-point $2 \times 2$ Gauss quadrature average of $\eta^*(\theta, \varphi)\cos\varphi$
 on $V_i$ to equal $\eta_{\sigma, i}$ (incorporating the repaired minus sign on the
 $\sqrt{3}\Delta\varphi(-18 u_0 + \Delta\varphi^2 u_4)(\cos\varphi_+ - \cos\varphi_-)$ term). -/
-noncomputable def localC3 (P : SphericalParams)
+@[expose] noncomputable def localC3 (P : SphericalParams)
     (ησi σbar u0 u2 u4 v1 φi dθ dφ : ℝ) : ℝ :=
   let f := coriolisParam P.Ω φi
   let φPlus := φi + dφ / Real.sqrt 12
@@ -529,7 +529,7 @@ theorem localC3_def (P : SphericalParams) (ησi σbar u0 u2 u4 v1 φi dθ dφ :
 /-- Literal printed expression for $C$ in Section 4.2.3 of `arXiv:2510.16002v1` (with `+` before
 $\sqrt{3}\Delta\varphi(-18 u_0 + \Delta\varphi^2 u_4)$), recorded to witness the sign discrepancy in
 `localC3Unrepaired_gauss2x2_avg_ne`. -/
-noncomputable def localC3Unrepaired (P : SphericalParams)
+@[expose] noncomputable def localC3Unrepaired (P : SphericalParams)
     (ησi σbar u0 u2 u4 v1 φi dθ dφ : ℝ) : ℝ :=
   let f := coriolisParam P.Ω φi
   let φPlus := φi + dφ / Real.sqrt 12
@@ -543,15 +543,64 @@ $v_2 = -u_1$, $v_4 = -u_5 / 2$, $v_5 = -2 u_3$. -/
 def IsDivFreeCoeffs3 (u v : Fin 6 → ℝ) : Prop :=
   v 2 = -u 1 ∧ v 4 = -(u 5 / 2) ∧ v 5 = -2 * u 3
 
-@[simp, grind =] theorem isDivFreeCoeffs3_iff (u v : Fin 6 → ℝ) :
+@[grind =] theorem isDivFreeCoeffs3_iff (u v : Fin 6 → ℝ) :
     IsDivFreeCoeffs3 u v ↔ v 2 = -u 1 ∧ v 4 = -(u 5 / 2) ∧ v 5 = -2 * u 3 := Iff.rfl
+
+/-- Abstract third-order null-divergence approximation criterion (Section 4.2.3 of
+`arXiv:2510.16002v1`): given unconstrained quadratic velocity coefficients `(u', v')`,
+`proj u' v'` keeps the six coefficients not involved in `IsDivFreeCoeffs3`
+($u_0 = u'_0, u_2 = u'_2, u_4 = u'_4, v_0 = v'_0, v_1 = v'_1, v_3 = v'_3$), enforces
+`IsDivFreeCoeffs3`, and preserves approximation errors around any divergence-free `(u0, v0)`
+with stability factor `L ≥ 0`. -/
+@[expose] def IsDivFreeProjection3
+    (proj : (Fin 6 → ℝ) → (Fin 6 → ℝ) → (Fin 6 → ℝ) × (Fin 6 → ℝ)) : Prop :=
+  (∀ u' v' : Fin 6 → ℝ,
+    (proj u' v').1 0 = u' 0 ∧ (proj u' v').1 2 = u' 2 ∧ (proj u' v').1 4 = u' 4 ∧
+    (proj u' v').2 0 = v' 0 ∧ (proj u' v').2 1 = v' 1 ∧ (proj u' v').2 3 = v' 3) ∧
+  (∀ u' v' : Fin 6 → ℝ, IsDivFreeCoeffs3 (proj u' v').1 (proj u' v').2) ∧
+  (∃ L : ℝ, 0 ≤ L ∧ ∀ (u' v' u0 v0 : Fin 6 → ℝ), IsDivFreeCoeffs3 u0 v0 →
+    ∀ e0 e1 e2 : ℝ,
+      |u' 0 - u0 0| ≤ e0 → |v' 0 - v0 0| ≤ e0 →
+      |u' 1 - u0 1| ≤ e1 → |u' 2 - u0 2| ≤ e1 →
+      |v' 1 - v0 1| ≤ e1 → |v' 2 - v0 2| ≤ e1 →
+      |u' 3 - u0 3| ≤ e2 → |u' 4 - u0 4| ≤ e2 → |u' 5 - u0 5| ≤ e2 →
+      |v' 3 - v0 3| ≤ e2 → |v' 4 - v0 4| ≤ e2 → |v' 5 - v0 5| ≤ e2 →
+      let uR := (proj u' v').1
+      let vR := (proj u' v').2
+      (|uR 0 - u0 0| ≤ e0 ∧ |vR 0 - v0 0| ≤ e0) ∧
+      (|uR 1 - u0 1| ≤ L * e1 ∧ |uR 2 - u0 2| ≤ L * e1 ∧
+       |vR 1 - v0 1| ≤ L * e1 ∧ |vR 2 - v0 2| ≤ L * e1) ∧
+      (|uR 3 - u0 3| ≤ L * e2 ∧ |uR 4 - u0 4| ≤ L * e2 ∧ |uR 5 - u0 5| ≤ L * e2 ∧
+       |vR 3 - v0 3| ≤ L * e2 ∧ |vR 4 - v0 4| ≤ L * e2 ∧ |vR 5 - v0 5| ≤ L * e2))
+
+theorem IsDivFreeProjection3.zero_eq
+    {proj : (Fin 6 → ℝ) → (Fin 6 → ℝ) → (Fin 6 → ℝ) × (Fin 6 → ℝ)}
+    (hp : IsDivFreeProjection3 proj) : proj 0 0 = (0, 0) := by
+  obtain ⟨L, _, hL⟩ := hp.2.2
+  have hdiv0 : IsDivFreeCoeffs3 0 0 := by rw [isDivFreeCoeffs3_iff]; norm_num
+  have hb := hL 0 0 0 0 hdiv0 0 0 0
+  simp only [Pi.zero_apply, sub_zero, abs_zero, le_refl, mul_zero, forall_const] at hb
+  ext i <;> fin_cases i
+  · exact abs_nonpos_iff.mp hb.1.1
+  · exact abs_nonpos_iff.mp hb.2.1.1
+  · exact abs_nonpos_iff.mp hb.2.1.2.1
+  · exact abs_nonpos_iff.mp hb.2.2.1
+  · exact abs_nonpos_iff.mp hb.2.2.2.1
+  · exact abs_nonpos_iff.mp hb.2.2.2.2.1
+  · exact abs_nonpos_iff.mp hb.1.2
+  · exact abs_nonpos_iff.mp hb.2.1.2.2.1
+  · exact abs_nonpos_iff.mp hb.2.1.2.2.2
+  · exact abs_nonpos_iff.mp hb.2.2.2.2.2.1
+  · exact abs_nonpos_iff.mp hb.2.2.2.2.2.2.1
+  · exact abs_nonpos_iff.mp hb.2.2.2.2.2.2.2
+
 
 /-- Orthogonal $\ell^2$ projection of unconstrained quadratic velocity coefficients
 $(u'_0,\dots,u'_5, v'_0,\dots,v'_5)$ onto the null-divergence subspace `IsDivFreeCoeffs3`,
 preserving $u_0 = u'_0, u_2 = u'_2, u_4 = u'_4, v_0 = v'_0, v_1 = v'_1, v_3 = v'_3$ and
 projecting $(u_1, v_2)$, $(u_3, v_5)$, and $(u_5, v_4)$ orthogonally onto $v_2 = -u_1$,
 $v_5 = -2 u_3$, and $v_4 = -u_5 / 2$. -/
-noncomputable def cwenoDivFreeCoeffs3 (u' v' : Fin 6 → ℝ) : (Fin 6 → ℝ) × (Fin 6 → ℝ) :=
+@[expose] noncomputable def cwenoDivFreeCoeffs3 (u' v' : Fin 6 → ℝ) : (Fin 6 → ℝ) × (Fin 6 → ℝ) :=
   (![u' 0, (u' 1 - v' 2) / 2, u' 2, (u' 3 - 2 * v' 5) / 5, u' 4, (4 * u' 5 - 2 * v' 4) / 5],
    ![v' 0, v' 1, (v' 2 - u' 1) / 2, v' 3, (v' 4 - 2 * u' 5) / 5, -(2 * (u' 3 - 2 * v' 5) / 5)])
 
@@ -563,7 +612,7 @@ theorem cwenoDivFreeCoeffs3_def (u' v' : Fin 6 → ℝ) :
 
 /-- Squared $\ell^2$ distance between two pairs of quadratic velocity coefficient tuples
 `(u, v)` and `(u', v')` in $\mathbb{R}^6 \times \mathbb{R}^6$. -/
-noncomputable def coeffDistSq3 (u v u' v' : Fin 6 → ℝ) : ℝ :=
+@[expose] noncomputable def coeffDistSq3 (u v u' v' : Fin 6 → ℝ) : ℝ :=
   ∑ k : Fin 6, (u k - u' k) ^ 2 + ∑ k : Fin 6, (v k - v' k) ^ 2
 
 theorem coeffDistSq3_def (u v u' v' : Fin 6 → ℝ) :
@@ -945,7 +994,7 @@ theorem cwenoDivFreeCoeffs3_id_of_isDivFree {u v : Fin 6 → ℝ} (h : IsDivFree
 
 /-- Cell-center offsets $(\delta_{\theta, k}, \delta_{\varphi, k})$ of the 8 outer cells
 $\Omega_1, \dots, \Omega_8$ of `stencil9Cell θi φi dθ dφ` relative to $(\theta_i, \varphi_i)$. -/
-def stencil9OuterOffset (dθ dφ : ℝ) : Fin 8 → ℝ × ℝ :=
+@[expose] def stencil9OuterOffset (dθ dφ : ℝ) : Fin 8 → ℝ × ℝ :=
   ![(-dθ, dφ), (0, dφ), (dθ, dφ), (-dθ, 0), (dθ, 0), (-dθ, -dφ), (0, -dφ), (dθ, -dφ)]
 
 theorem stencil9OuterOffset_def (dθ dφ : ℝ) :
@@ -1011,7 +1060,7 @@ theorem evalQuadBasis2D_eq_localGeostrophic3_of_isDivFree {u v : Fin 6 → ℝ}
 7 non-constant third-order divergence-free velocity coefficients
 $X = (u_1, u_2, v_1, u_3, u_4, u_5, v_3)^T$ across the 8 outer cells $\Omega_1, \dots, \Omega_8$
 of `stencil9Cell`. -/
-noncomputable def designMatrix3 (dθ dφ : ℝ) : Matrix (Fin 16) (Fin 7) ℝ :=
+@[expose] noncomputable def designMatrix3 (dθ dφ : ℝ) : Matrix (Fin 16) (Fin 7) ℝ :=
   Matrix.of fun r ↦
     if hr : r.1 < 8 then
       let δ := stencil9OuterOffset dθ dφ ⟨r.1, hr⟩
@@ -1115,7 +1164,7 @@ theorem localGeostrophic3_cellAvg_stencil9
 
 /-- Normal matrix $A^T A \in \mathbb{R}^{7 \times 7}$ of the third-order neighbor least-squares
 system. -/
-noncomputable def normalMatrix3 (dθ dφ : ℝ) : Matrix (Fin 7) (Fin 7) ℝ :=
+@[expose] noncomputable def normalMatrix3 (dθ dφ : ℝ) : Matrix (Fin 7) (Fin 7) ℝ :=
   (designMatrix3 dθ dφ)ᵀ * designMatrix3 dθ dφ
 
 theorem normalMatrix3_def (dθ dφ : ℝ) :
@@ -1236,7 +1285,7 @@ theorem normalMatrix3_isotropic_blocks (h : ℝ) :
 
 /-- Spectral condition number $\mathrm{cond}_2(A^T A) = \lambda_{\max} / \lambda_{\min}$ of
 `normalMatrix3 h h` on isotropic meshes $\Delta\theta = \Delta\varphi = h \in (0, 1/2]$. -/
-noncomputable def normalMatrix3Cond2 (h : ℝ) : ℝ :=
+@[expose] noncomputable def normalMatrix3Cond2 (h : ℝ) : ℝ :=
   (12 * h ^ 2) / (((23 - Real.sqrt 65) / 4) * h ^ 4)
 
 theorem normalMatrix3Cond2_def (h : ℝ) :

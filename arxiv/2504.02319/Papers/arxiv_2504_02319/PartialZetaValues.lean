@@ -57,18 +57,18 @@ $\mathbb{Q}(\sqrt{9m^2+2m})$"* (`arXiv:2504.02319v1`).
 
 - Section 1 & Section 2 setup (`main.tex`, lines 72–95, 156–180): `radicand` through
   `closure_fundUnit_sup_torsion_eq_top`.
-- Theorem A (`\label{thmlang}`, `main.tex`, lines 113–126): `thmA_lang` (from
+- Theorem A (`main.tex`, lines 113–126): `thmA_lang` (from
   `NumberField.partialDedekindZetaC_neg_one_eq_lang`).
-- Lemma 2.1 (`\label{lem1}`, `main.tex`, lines 131–142): `lem_2_1`.
-- Lemma 2.2 (`\label{lem2}`, `main.tex`, lines 144–150): `lem_2_2_s3_pos`, `lem_2_2_s3_neg`,
+- Lemma 2.1 (`main.tex`, lines 131–142): `lem_2_1`.
+- Lemma 2.2 (`main.tex`, lines 144–150): `lem_2_2_s3_pos`, `lem_2_2_s3_neg`,
   `lem_2_2_s2_pos`, `lem_2_2_s2_neg`.
-- Equation (2.1) (`\label{eqP}`, `main.tex`, lines 156–160): `classP`, `partialZeta_classP`.
-- Equation (2.2) (`\label{eqA}`, `main.tex`, lines 162–168): `idealA`, `span_two_eq_idealA_sq`,
+- Equation (2.1) (`main.tex`, lines 156–160): `classP`, `partialZeta_classP`.
+- Equation (2.2) (`main.tex`, lines 162–168): `idealA`, `span_two_eq_idealA_sq`,
   `classA`, `classA_sq_eq_one`, `partialZeta_classA`.
-- Equation (2.3) (`\label{eqB}`, `main.tex`, lines 170–175): `idealB`, `idealBConj`,
+- Equation (2.3) (`main.tex`, lines 170–175): `idealB`, `idealBConj`,
   `span_three_eq_idealB_mul_conj`, `classB`, `mk0_idealBConj_eq_classB_inv`, `partialZeta_classB`,
   `partialZeta_classB_inv`.
-- Equation (2.4) (`\label{eqC}`, `main.tex`, lines 176–180): `idealC`, `span_prime_eq_idealC_sq`,
+- Equation (2.4) (`main.tex`, lines 176–180): `idealC`, `span_prime_eq_idealC_sq`,
   `classC`, `classC_sq_eq_one`, `partialZeta_classC`.
 
 ## Formalization notes

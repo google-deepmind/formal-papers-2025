@@ -43,7 +43,7 @@ $\mathcal{M}$.
 
 ## Source correspondence
 
-- `final_wild_refitting.tex` (`arXiv:2506.21460v1`):
+- `final_wild_refitting.tex` (`arXiv:2506.21460v2`):
   - Section 3.1.1, Section 3.2, and Section 3.3: compact constraint set
     $\mathcal{C} \subset \mathbb{R}^n$ without convexity in Theorem 1 and Theorem 2(a), requiring
     Borel measurability of $Z_n(r)$, $Z_n^\varepsilon(r)$, and $W_n^{\mathrm{ideal}}(r)$ for the

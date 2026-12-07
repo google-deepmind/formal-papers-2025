@@ -29,7 +29,7 @@ import TauCeti.Probability.Distributions.Uniform.Finite
 Defines the auxiliary coin-model probability laws (`coinNullLaw`, `coinParamRound`,
 `coinParamLaw`, `coinAltLaw`), coin-selection and head-count statistics (`coinCount`,
 `coinHeads`), and the uniform simplex `uniformFinSimplex` used to prove indistinguishability
-between consecutive hard-instance mixtures (`Section 5.3.1` of `arXiv:2511.03708v1`).
+between consecutive hard-instance mixtures (`Section 5.3.1` of `arXiv:2511.03708v2`).
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ between consecutive hard-instance mixtures (`Section 5.3.1` of `arXiv:2511.03708
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.03708v1`):
+From `main.tex` (`arXiv:2511.03708v2`):
 
 - Section 5.3.1: null model `P₀` (`coinNullLaw`), fixed-parameter
   alternative `P_{S,σ}` (`coinParamLaw`), mixture alternative `Q` (`coinAltLaw`), and multinomial

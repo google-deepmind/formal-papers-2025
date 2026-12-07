@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Borinsky, Mathijs Fraaije,
-   "Tropical sampling from Feynman measures", arXiv:2504.09613 (v1),
+   "Tropical sampling from Feynman measures", arXiv:2504.09613 (v2),
    https://arxiv.org/abs/2504.09613, DOI: https://doi.org/10.1016/j.cpc.2025.109846. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 Formalizes almost-everywhere strict positivity of all Euclidean propagators `D_e(k)` on loop
 momentum space under positive edge weights `ν_e > 0`, `∅` not mass-momentum spanning, and
 `ω(γ) > 0` for every nonempty proper subgraph `γ ⊂ E(G)` of
-`feynsamp.tex` (`arXiv:2504.09613v1`) under standard Lean axioms.
+`feynsamp.tex` (`arXiv:2504.09613v2`) under standard Lean axioms.
 
 ## Main declarations
 

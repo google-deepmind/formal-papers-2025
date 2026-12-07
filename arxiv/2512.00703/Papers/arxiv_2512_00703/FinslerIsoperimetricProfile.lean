@@ -25,25 +25,25 @@ the concentration function `α_{(M, F, 𝔪)}`, all under standard Lean axioms.
 ## Main declarations & source correspondence (`arXiv:2512.00703v1`)
 
 * `finsler_hasNormalConcentration_iff_lipschitz_mean_tail`,
-  `finsler_hasExponentialConcentration_iff_lipschitz_mean_tail` — Theorems 3.12–3.13 (§3.4).
+  `finsler_hasExponentialConcentration_iff_lipschitz_mean_tail` — Theorems 3.12–3.13 (§3).
 * `finsler_hasMomentConcentration_two_of_hasNormalConcentration`,
-  `finsler_hasMomentConcentration_one_of_hasExponentialConcentration` — Theorems 3.14–3.15 (§3.4).
-* `finslerIsoperimetricProfile` — profile `I_𝔪` (§5.1, eqs. `\label{Mcontent}`).
+  `finsler_hasMomentConcentration_one_of_hasExponentialConcentration` — Theorems 3.14–3.15 (§3).
+* `finslerIsoperimetricProfile` — profile `I_𝔪` (§5, eqs. (5.1)–(5.2)).
 * `finsler_forward_isoperimetric_comparison`,
   `finsler_forward_isoperimetric_comparison_of_reversibility`,
   `finsler_backward_isoperimetric_comparison`,
   `finsler_backward_isoperimetric_comparison_of_reversibility`,
   `finsler_min_isoperimetric_comparison`,
-  `finsler_min_isoperimetric_comparison_of_reversibility` — repaired Lemma 5.1 (`\label{iso-I}`,
-  §5.2) without compactness assumptions (together with compact convenience specializations).
+  `finsler_min_isoperimetric_comparison_of_reversibility` — repaired Lemma 5.1 (§5) without
+  compactness assumptions (together with compact convenience specializations).
 * `finsler_concentrationFunction_le_of_isoperimetricProfile_on`,
   `finsler_concentrationFunction_le_of_isoperimetricProfile`,
   `finsler_concentrationFunction_le_of_isoperimetricProfile_on_of_reversibility`,
-  `finsler_concentrationFunction_le_of_isoperimetricProfile_of_reversibility` — Lemma 5.2 (§5.2).
+  `finsler_concentrationFunction_le_of_isoperimetricProfile_of_reversibility` — Lemma 5.2 (§5).
 
 ## Formalization Notes (`arXiv:2512.00703v1`)
 
-In `arXiv:2512.00703v1`, Lemma 5.1 (`\label{iso-I}`, p. 11) states that for any `n`-dimensional
+In `arXiv:2512.00703v1`, Lemma 5.1 (§5, p. 11) states that for any `n`-dimensional
 Finsler metric measure manifold `(M, F, 𝔪)` and strictly increasing differentiable
 `φ : I ⊆ ℝ → [0, 𝔪(M)]` with `I_𝔪 ≥ φ' ∘ φ⁻¹`, every `E ⊆ M` and `r > 0` satisfy
 `min {φ⁻¹(𝔪(B⁺(E, r))), φ⁻¹(𝔪(B⁻(E, r)))} ≥ φ⁻¹(𝔪(E)) + r` by dividing by `φ'(φ⁻¹(𝔪(B⁺(E, s))))`.

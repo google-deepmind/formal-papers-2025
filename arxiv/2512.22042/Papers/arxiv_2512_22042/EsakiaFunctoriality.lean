@@ -62,24 +62,22 @@ locally Esakia spaces* (`arXiv:2512.22042v1`), formalized in Lean under standard
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2512.22042v1`), Section 5
-(`\label{sec: preEsakia}`, lines 1193–1399):
+Corresponds to `main.tex` (`arXiv:2512.22042v1`), Section 5 (lines 1193–1399):
 - Category $\mathsf{OZD}$ and adjunction $\eta_0 \dashv (\mathsf{Pries} \hookrightarrow
   \mathsf{OZD})$ (line 1193): `OZDCat`, `priestleyToOZD`, `etaZeroLift`, `existsUnique_etaZeroLift`,
   `etaZeroOZDFunctor`, `etaZeroOZDHomEquiv`, `etaZeroOZDAdjunction`, `instReflectivePriestleyToOZD`.
-- Proposition 5.6 (`\label{prop: Explicit Construction of lifts}`, lines 1197–1283):
-  `singleton_etaZeroLift_eq_inter` (`\label{eq: Formula for the lift}`) and
-  `etaZeroLift_mem_sdiff_iff` (`\label{eq: Properties of Lift}`).
-- Proposition 5.7 (`\label{Prop: Esakias lemma}`, lines 1308–1317) and Remark 5.8 (lines
-  1319–1325): `esakia_lemma`, `esakia_lemma_of_isClosed`, `esakia_lemma_of_isCompact`.
-- Proposition 5.9 (`\label{Liftings are p-morphisms}`, lines 1329–1369):
-  `isPMorphism_etaZeroLift`, `isPMorphism_etaZeroLift_of_isOrderZeroDimensional`.
-- Theorem 5.10 (`\label{Left adjoint functor to preEsakia}`, lines 1393–1399):
-  `etaZeroLiftEsakiaHom`, `existsUnique_etaZeroLiftEsakiaHom`, `etaZeroLocEsaFunctor`,
-  `etaZeroLocEsaHomEquiv`, `etaZeroLocEsaAdjunction`, `instReflectiveLocEsaInclusion`.
+- Proposition 5.6 (lines 1197–1283): `singleton_etaZeroLift_eq_inter` and
+  `etaZeroLift_mem_sdiff_iff`.
+- Proposition 5.7 (lines 1308–1317) and Remark 5.8 (lines 1319–1325): `esakia_lemma`,
+  `esakia_lemma_of_isClosed`, `esakia_lemma_of_isCompact`.
+- Proposition 5.9 (lines 1329–1369): `isPMorphism_etaZeroLift`,
+  `isPMorphism_etaZeroLift_of_isOrderZeroDimensional`.
+- Theorem 5.10 (lines 1393–1399): `etaZeroLiftEsakiaHom`, `existsUnique_etaZeroLiftEsakiaHom`,
+  `etaZeroLocEsaFunctor`, `etaZeroLocEsaHomEquiv`, `etaZeroLocEsaAdjunction`,
+  `instReflectiveLocEsaInclusion`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_22042
 
@@ -97,7 +95,9 @@ continuous order-preserving maps. -/
 structure OZDCat where
   /-- The underlying partially ordered order-zero-dimensional space. -/
   carrier : Type u
+  /-- Partial order on `carrier`. -/
   [partialOrder : PartialOrder carrier]
+  /-- Topology on `carrier`. -/
   [topSpace : TopologicalSpace carrier]
   [isOrderZeroDimensional : IsOrderZeroDimensional carrier]
 
@@ -174,7 +174,7 @@ end Morphisms
 instance instInhabited : Inhabited OZDCat.{u} := ⟨of PUnit⟩
 
 /-- Categorical isomorphism in `OZDCat.{u}` induced by an order-homeomorphism `X ≃ₑ Y`. -/
-def Iso.mk {X Y : OZDCat.{u}} (e : X ≃ₑ Y) : X ≅ Y where
+@[expose] def Iso.mk {X Y : OZDCat.{u}} (e : X ≃ₑ Y) : X ≅ Y where
   hom := ofHom e.toEsakiaHom.toContinuousOrderHom
   inv := ofHom e.symm.toEsakiaHom.toContinuousOrderHom
   hom_inv_id := ext fun x ↦ e.symm_apply_apply x
@@ -189,7 +189,7 @@ def Iso.mk {X Y : OZDCat.{u}} (e : X ≃ₑ Y) : X ≅ Y where
 end OZDCat
 
 /-- Canonical full subcategory inclusion functor $\mathsf{Pries} \hookrightarrow \mathsf{OZD}$. -/
-def priestleyToOZD : PriestleyCat.{u} ⥤ OZDCat.{u} where
+@[expose] def priestleyToOZD : PriestleyCat.{u} ⥤ OZDCat.{u} where
   obj X := OZDCat.of X
   map f := OZDCat.ofHom f.hom
 
@@ -209,7 +209,7 @@ instance instFaithfulPriestleyToOZD : priestleyToOZD.{u}.Faithful where
 
 /-- Canonical continuous order-preserving lift $\eta_0 f : \eta_0 X \to Z$ of `f : X →Co Z` into a
 compact Priestley space `Z`. -/
-noncomputable def etaZeroLift {X Z : Type*} [Preorder X] [TopologicalSpace X]
+@[expose] noncomputable def etaZeroLift {X Z : Type*} [Preorder X] [TopologicalSpace X]
     [PartialOrder Z] [TopologicalSpace Z] [CompactSpace Z] [PriestleySpace Z] (f : X →Co Z) :
     PriestleySpectrum (ClopenUpperSet X) →Co Z :=
   (evalPriestleyIso Z).symm.toEsakiaHom.toContinuousOrderHom.comp
@@ -264,7 +264,7 @@ theorem existsUnique_etaZeroLift {X Z : Type*} [Preorder X] [TopologicalSpace X]
       (hg x).trans (etaZeroLift_evalPriestleySpectrum f x).symm) P
 
 /-- Banaschewski–Priestley compactification functor $\eta_0 : \mathsf{OZD} \to \mathsf{Pries}$. -/
-noncomputable def etaZeroOZDFunctor : OZDCat.{u} ⥤ PriestleyCat.{u} where
+@[expose] noncomputable def etaZeroOZDFunctor : OZDCat.{u} ⥤ PriestleyCat.{u} where
   obj X := PriestleyCat.of (PriestleySpectrum (ClopenUpperSet X))
   map {X Y} f := PriestleyCat.ofHom
     (etaZeroLift (evalPriestleyContinuousOrderHom.comp f.hom))
@@ -373,7 +373,7 @@ theorem etaZeroLift_mem_sdiff_iff (f : X →Co Z) (P : PriestleySpectrum (Clopen
     (U V : ClopenUpperSet Z) :
     etaZeroLift f P ∈ (U : Set Z) \ V ↔
       ClopenUpperSet.comap f U ∈ P ∧ ClopenUpperSet.comap f V ∉ P := by
-  simp only [Set.mem_sdiff, SetLike.mem_coe, etaZeroLift_mem_clopenUpperSet_iff]
+  simp only [Set.mem_sdiff, SetLike.mem_coe, etaZeroLift_mem_clopenUpperSet_iff f P]
 
 /-- Explicit singleton intersection formula for `etaZeroLift f`: for each prime filter `P` in
 `PriestleySpectrum (ClopenUpperSet X)`, `{etaZeroLift f P}` equals the intersection of
@@ -696,7 +696,7 @@ theorem existsUnique_etaZeroLiftEsakiaHom {X Z : Type*} [PartialOrder X] [Topolo
 /-- Esakia reflection functor $\eta_0 : \mathsf{LocEsa} \to \mathsf{Esa}$ sending a locally Esakia
 space `X` to `PriestleySpectrum (ClopenUpperSet X)` and morphisms `f` to their unique p-morphism
 lifts. -/
-noncomputable def etaZeroLocEsaFunctor : LocEsaCat.{u} ⥤ EsakiaCat.{u} where
+@[expose] noncomputable def etaZeroLocEsaFunctor : LocEsaCat.{u} ⥤ EsakiaCat.{u} where
   obj X := EsakiaCat.of (PriestleySpectrum (ClopenUpperSet X))
   map {X Y} f := EsakiaCat.ofHom (etaZeroLiftEsakiaHom ((etaZeroEmbEsakiaHom Y).comp f.hom))
   map_id X := EsakiaCat.ext fun P ↦ congrFun

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yufeng Yang, Yi Zhou, Zhaosong Lu, "Nested
    Stochastic Algorithm for Generalized Sinkhorn distance-Regularized Distributionally Robust
-   Optimization", arXiv:2503.22923v1, https://arxiv.org/abs/2503.22923v1. Original paper
+   Optimization", arXiv:2503.22923v2, https://arxiv.org/abs/2503.22923v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Convex.Deriv
 # Inner Strong Duality and Quantile Reformulation for Generalized Sinkhorn DRO
 
 Measurable rational selection, inner strong duality (`innerPrimalSup = dualPsi`), and the
-data-processing and inverse-CDF (`Measure.quantile`) reformulations (`arXiv:2503.22923v1`,
+data-processing and inverse-CDF (`Measure.quantile`) reformulations (`arXiv:2503.22923v2`,
 Theorem `\ref{thm: dual formulation}`) under standard Lean axioms.
 
 ## Main declarations
@@ -38,7 +38,7 @@ Theorem `\ref{thm: dual formulation}`) under standard Lean axioms.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2503.22923v1`):
+From `main.tex` (`arXiv:2503.22923v2`):
 
 * Theorem `\ref{thm: dual formulation}` (inner conditional strong duality and quantile
   reformulation): `innerPrimalSup_eq_dualPsi`, `dualInnerObj_eq_setIntegral_quantile`,

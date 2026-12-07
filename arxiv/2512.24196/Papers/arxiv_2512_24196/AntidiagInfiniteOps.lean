@@ -17,7 +17,7 @@ public import Papers.arxiv_2512_24196.MacMahonRatios
 # Half-Variable Ambient Ring, MacMahon Bridges, and Infinite $E_\pm$ Products
 
 Infrastructure for Section 4.2 (lines 2302–2499) of Yijie Lin, *"On the 1-leg Donaldson-Thomas
-$\mathbb{Z}_2\times\mathbb{Z}_2$-vertex"* (`arXiv:2512.24196v1`), proved under standard Lean
+$\mathbb{Z}_2\times\mathbb{Z}_2$-vertex"* (`arXiv:2512.24196v2`), proved under standard Lean
 axioms:
 
 1. **Half-variable formal power series & MacMahon bridges**: `HalfIdx`, `PSHalf`, `FSHalf`,

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2502.04698v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Title**: *Rigorous Perturbation Bounds for the `QX` Decomposition for Centrosymmetric Matrices*
 - **Authors**: Aamir Farooq, Rewayat Khan, Uzma Rani, M. Tariq Rahim
 - **Source**: `arXiv:2502.04698v1` (`paper_2.tex`, DOI `10.1080/03081087.2025.2464652`, CC BY 4.0)

@@ -19,7 +19,7 @@ public import Mathlib.Topology.UrysohnsLemma
 /-!
 # Generalized Moment Framework for the Smoluchowski Coagulation Equation
 
-This module formalizes Section 2 of Kimura and Miyata (`arXiv:2506.08017v2`), introducing
+This module formalizes Section 2 of Kimura and Miyata (`arXiv:2506.08017v1`), introducing
 classical and generalized truncated moments, extended-real and Bochner generalized moments, and
 subadditivity/superadditivity criteria derived from concavity and convexity.
 

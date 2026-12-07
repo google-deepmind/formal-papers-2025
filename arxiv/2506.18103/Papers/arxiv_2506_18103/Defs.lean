@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benoit Cloitre, "A study of a family of
-   self-referential sequences", arXiv:2506.18103 (v1), https://arxiv.org/abs/2506.18103.
+   self-referential sequences", arXiv:2506.18103 (v2), https://arxiv.org/abs/2506.18103.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.FinCases
 
 Formalizes Definition 1.1 (`def:sxyz`) and Remark 1.2 of Benoit Cloitre,
 *A study of a family of self-referential sequences: Asymptotics, exact forms and combinatorial
-connections* (`arXiv:2506.18103v1`), together with the exact telescoping identity (Step 1 of
+connections* (`arXiv:2506.18103v2`), together with the exact telescoping identity (Step 1 of
 Theorem 2.1), monotonicity, linear growth bounds, and the `CompleteKaryTree` data type with its
 node, leaf, height, balance, promotion, and demotion API (Section 6.1).
 

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Dimitrios Tyrovolas, Sotiris A. Tegos, Yue
    Xiao, Panagiotis D. Diamantoulakis, Sotiris Ioannidis, Christos Liaskos, George K.
    Karagiannidis, Stylianos D. Asimonis, "Ergodic Rate Analysis of Two-State Pinching-Antenna
-   Systems", arXiv:2511.01798 (v1), https://arxiv.org/abs/2511.01798. Original paper copyright
+   Systems", arXiv:2511.01798 (v2), https://arxiv.org/abs/2511.01798. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Papers.arxiv_2511_01798.SystemModel
 
 This module formalizes Section III ("Rate Analysis") and the analytical and numerical properties
 of Section IV ("Numerical Results") of *Ergodic Rate Analysis of Two-State Pinching-Antenna
-Systems* (`arXiv:2511.01798v1`).
+Systems* (`arXiv:2511.01798v2`).
 
 We define the normalized signal-to-noise ratio (SNR) scale factor $C = \eta P_t / \sigma^2$, the
 two-state pinching-antenna system (PAS) ergodic data rate $\overline{R}$ (Eq. (9)), the
@@ -71,7 +71,7 @@ parameters ($D_x = 10\text{ m}$, $D_y = 10\text{ m}$, $h = 3\text{ m}$, $M \in \
 
 * `main.tex`, Section III ("Rate Analysis"), lines 291–398,
   Proposition 1 and Eqs. (6), (9)–(11), (14), and Section IV ("Numerical Results"), lines 399–700
-  (`arXiv:2511.01798v1`).
+  (`arXiv:2511.01798v2`).
 -/
 
 @[expose] public section

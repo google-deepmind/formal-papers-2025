@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Gaigall, Stefan Weber, "Jointly
    Exchangeable Collective Risk Models: Interaction, Structure, and Limit Theorems",
-   arXiv:2504.06287 (v1), https://arxiv.org/abs/2504.06287. Original paper copyright (c) 2026
+   arXiv:2504.06287 (v2), https://arxiv.org/abs/2504.06287. Original paper copyright (c) 2026
    Daniel Gaigall, Stefan Weber (retained under CC BY 4.0:
    https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -39,7 +39,7 @@ import TauCeti.Probability.Renewal.Exponential.Independence
 /-!
 # Relation to the Collective Risk Model, Remark 15, and Inheritance
 
-Formalizes Theorem 14 (`\label{thmrel}`, `thmrel`, `thmrel_sameSpace`), Remark 15 (`\label{rmk4}`,
+Formalizes Theorem 14 (Section 3.5, `thmrel`, `thmrel_sameSpace`), Remark 15 (Section 3.5,
 `rmk4_claimCount_eq_diag`, `rmk4_a`, `rmk4_b`), and Section 2.4 inheritance
 (`actualLoss_jointlyExchangeable_of_indep`, `actualLoss_jointlyDissociated_of_indep`).
 
@@ -55,7 +55,7 @@ namespace Papers.arxiv_2504_06287
 open Filter MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal Topology
 
-/-! ## Theorem 14 (`\label{thmrel}`): Relation to the Collective Risk Model -/
+/-! ## Theorem 14 (Section 3.5): Relation to the Collective Risk Model -/
 section CollectiveModelEquivalence
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -572,7 +572,7 @@ private lemma thmrel_of_pointwise {N : ℝ≥0 → Ω → ℕ} {I : ℕ × ℕ �
     exact (hMt_ident.symm.comp (measurable_of_countable (fun m : ℕ ↦ z ^ m))).integral_eq
   exact ⟨hf₁, hf₂, hφ_emb.map_injective hmap_real⟩
 
-/-- **Theorem 14** (`\label{thmrel}`): when conditional loss expenditures `Z` are i.i.d. and
+/-- **Theorem 14** (Section 3.5): when conditional loss expenditures `Z` are i.i.d. and
 independent of `I`, `(totalLoss Gₖ N n t, claimCount Iₖ N n t)` has the same joint distribution
 as a classical collective risk model `(∑ i ∈ range (M_count t), Ztilde i, M_count t)`. -/
 theorem thmrel
@@ -596,7 +596,7 @@ theorem thmrel
   thmrel_of_pointwise h3 h4 hIZ hZ_indep hZ_ident n t (hM_ident.comp (measurable_pi_apply t))
     hZtilde_indep hZtilde_ident (hMZtilde_indep.comp (measurable_pi_apply t) measurable_id)
 
-/-- Same-space specialization of **Theorem 14** (`\label{thmrel}`), with `P' = P` and
+/-- Same-space specialization of **Theorem 14** (Section 3.5), with `P' = P` and
 `M_count = claimCount Iₖ N n`. -/
 theorem thmrel_sameSpace
     {N : ℝ≥0 → Ω → ℕ} {I : ℕ × ℕ → Ω → ℕ} {Z : ℕ × ℕ → Ω → ℝ} {G : ℕ × ℕ → Ω → ℝ}
@@ -623,12 +623,12 @@ theorem thmrel_sameSpace
 
 end CollectiveModelEquivalence
 
-/-! ## Remark 15 (`\label{rmk4}`): Binomial and Poisson Claim-Count Specializations -/
+/-! ## Remark 15 (Section 3.5): Binomial and Poisson Claim-Count Specializations -/
 section Remark4
 
 variable {Ω : Type*}
 
-/-- **Remark 15** (`\label{rmk4}`, diagonal reduction): when off-diagonal transmission
+/-- **Remark 15** (Section 3.5, diagonal reduction): when off-diagonal transmission
 indicators vanish, the claim
 count reduces to the sum of diagonal infection indicators. -/
 theorem rmk4_claimCount_eq_diag (Iₖ : ℕ → ℕ × ℕ → Ω → ℕ) (N : ℝ≥0 → Ω → ℕ)
@@ -640,7 +640,7 @@ theorem rmk4_claimCount_eq_diag (Iₖ : ℕ → ℕ × ℕ → Ω → ℕ) (N : 
 
 variable [MeasurableSpace Ω] {P : Measure Ω}
 
-/-- **Remark 15(a)** (`\label{rmk4}`): when `N t ≡ 1`, off-diagonal indicators vanish, and
+/-- **Remark 15(a)** (Section 3.5): when `N t ≡ 1`, off-diagonal indicators vanish, and
 diagonal indicators are
 i.i.d. Bernoulli(`pJ`), `claimCount Iₖ N n t` has the Binomial(`n`, `pJ`) law. -/
 theorem rmk4_a
@@ -677,21 +677,23 @@ theorem rmk4_a
   convert hfin_law using 1
   ext ω; exact (Fin.sum_univ_eq_sum_range (fun i ↦ I (i, i) ω) n).symm
 
-/-- **Remark 15(b)** (`\label{rmk4}`): when `N` is a homogeneous Poisson process with rate `r`,
+/-- **Remark 15(b)** (Section 3.5): when `N` is a homogeneous Poisson process with rate `r`,
 `n = 1`, and
-`I (0, 0) ≡ 1`, `claimCount Iₖ N 1 t` has law `poissonMeasure (r * t)`. -/
+`P(I (0, 0) = 1) = 1`, `claimCount Iₖ N 1 t` has law `poissonMeasure (r * t)`. -/
 theorem rmk4_b
     {N : ℝ≥0 → Ω → ℕ} {I : ℕ × ℕ → Ω → ℕ} {Z : ℕ × ℕ → Ω → ℝ} {G : ℕ × ℕ → Ω → ℝ}
     {Iₖ : ℕ → ℕ × ℕ → Ω → ℕ} {Zₖ : ℕ → ℕ × ℕ → Ω → ℝ} {Gₖ : ℕ → ℕ × ℕ → Ω → ℝ}
     (h4 : Assumption4 P N I Z G Iₖ Zₖ Gₖ) {r : ℝ≥0} (hN : IsHomogeneousPoissonProcess P N r)
-    (hI0 : ∀ ω, I (0, 0) ω = 1) (t : ℝ≥0) :
+    (hI0 : P.real {ω | I (0, 0) ω = 1} = 1) (t : ℝ≥0) :
     HasLaw (claimCount Iₖ N 1 t) (poissonMeasure (r * t)) P := by
   have := h4.isProbabilityMeasure
   have hae_k (k : ℕ) : ∀ᵐ ω ∂P, Iₖ k (0, 0) ω = 1 := by
     have hprob := ((h4.identDistrib_triple k).comp ((measurable_pi_apply (0, 0)).comp
       (measurable_fst.comp measurable_snd))).measure_mem_eq (measurableSet_singleton 1)
-    change P (Iₖ k (0, 0) ⁻¹' {1}) = P (I (0, 0) ⁻¹' {1}) at hprob
-    rw [show (fun ω ↦ I (0, 0) ω) ⁻¹' {1} = Set.univ by ext ω; simp [hI0 ω], measure_univ] at hprob
+    change P (Iₖ k (0, 0) ⁻¹' {1}) = P {ω | I (0, 0) ω = 1} at hprob
+    have hP1 : P {ω | I (0, 0) ω = 1} = 1 := by
+      rw [← ofReal_measureReal, hI0, ENNReal.ofReal_one]
+    rw [hP1] at hprob
     rw [ae_iff, show {ω | Iₖ k (0, 0) ω ≠ 1} = (Iₖ k (0, 0) ⁻¹' {1})ᶜ by ext; simp]
     simpa only [hprob, measure_univ, tsub_self] using
       measure_compl ((h4.isLossIndicators_copy k).measurable (0, 0) (measurableSet_singleton 1))
@@ -746,7 +748,7 @@ private lemma map_prodProdProdComm_eq {A B C D : Type*}
     (hf.comp ((measurable_const.prodMk (measurable_snd.comp measurable_fst)).prodMk
       ((measurable_fst.comp measurable_fst).prodMk measurable_snd)))).aemeasurable
 
-/-- Section 2.4 inheritance (`Risk-model.tex:272`): if `I` and `Z` are independent and both are
+/-- Section 2.4 inheritance (`Risk-model.tex:271`): if `I` and `Z` are independent and both are
 jointly exchangeable, then `actualLoss I Z` is jointly exchangeable. -/
 theorem actualLoss_jointlyExchangeable_of_indep [IsProbabilityMeasure P]
     {I : ℕ × ℕ → Ω → ℕ} {Z : ℕ × ℕ → Ω → ℝ} (hI_m : ∀ p, Measurable (I p))
@@ -787,7 +789,7 @@ theorem actualLoss_jointlyExchangeable_of_indep [IsProbabilityMeasure P]
   have hc := congrArg (Measure.map comb) h_map
   rwa [Measure.map_map hcomb h_m1, Measure.map_map hcomb h_m2, ← h1, ← h2] at hc
 
-/-- Section 2.4 inheritance (`Risk-model.tex:272`): if `I` and `Z` are independent and both are
+/-- Section 2.4 inheritance (`Risk-model.tex:271`): if `I` and `Z` are independent and both are
 jointly dissociated, then `actualLoss I Z` satisfies `Assumption2` (`JointlyDissociated`). -/
 theorem actualLoss_jointlyDissociated_of_indep [IsProbabilityMeasure P]
     {I : ℕ × ℕ → Ω → ℕ} {Z : ℕ × ℕ → Ω → ℝ} (hI_m : ∀ p, Measurable (I p))

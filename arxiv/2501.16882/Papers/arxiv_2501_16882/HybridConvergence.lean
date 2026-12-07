@@ -50,7 +50,7 @@ In `arXiv:2501.16882v1` Section 3.2:
   line 517). All formalized theorems incorporate the explicit thresholds and exact constants.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

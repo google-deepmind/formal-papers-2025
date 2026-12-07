@@ -1,5 +1,7 @@
 # Formalization of *Momentum-based Accelerated Algorithm for Distributed Optimization under Sector-Bound Nonlinearity* (`arXiv:2506.22855v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mohammadreza Doostmohammadian and Hamid R. Rabiee, *Momentum-based Accelerated Algorithm for Distributed Optimization under Sector-Bound Nonlinearity* (`arXiv:2506.22855v1`, `elsarticle_MomentOpt_rev1.tex`).
 
 ## Scope
@@ -73,16 +75,6 @@ Notes on statement discrepancies encountered when formalizing `elsarticle_Moment
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-Detailed mathematical analysis, counterexamples, and amended statements are documented in `## Formalization Notes`.
-
-- **Theorem 1 (`elsarticle_MomentOpt_rev1.tex:397-399`, `arXiv:2506.22855v1`)** — refuted under Assumptions 1–3 (`AssumpNonconv`, `AssumpNet`, `IsOddSignPreservingSectorBound`) by `Papers.arxiv_2506_22855.theorem1_refuted_sectorBound` (sector-bound instability on the 3-node cycle `undirectedCycle3`), `Papers.arxiv_2506_22855.theorem1_refuted_linearChannel` (linear-channel `g = id` instability on the 3-node path `WPath3`), and `Papers.arxiv_2506_22855.theorem1_refuted_convergence_zeroInit` (non-convergence under Algorithm 1 initialization `z(0) = 0` on the 2-node complete graph `WTwo`). Downstream results not formalized (depend on refuted Theorem 1): the parameter trade-off and non-convexity remarks (Remarks 2–3) interpreting Eqs. (34)–(35) (`elsarticle_MomentOpt_rev1.tex:486-494`).
-- **Lemma 2 and Eq. (10) (`elsarticle_MomentOpt_rev1.tex:304-309`, `arXiv:2506.22855v1`)** — refuted under `z(0) = 0` by `Papers.arxiv_2506_22855.lemma2_literal_counterexample`; repaired under `∑ i, zᵢ(0) = ∑ i, ∇fᵢ(xᵢ(0))` and `β ≠ 1` in `Papers.arxiv_2506_22855.lemma2_repaired`.
-- **Lemma 3 and Eq. (23) (`elsarticle_MomentOpt_rev1.tex:372-381`, `arXiv:2506.22855v1`)** — refuted for Euclidean unit-norm eigenvectors by `Papers.arxiv_2506_22855.lemma3_literal_counterexample`; repaired under biorthogonal normalization `u ⬝ᵥ v = 1` in `Papers.arxiv_2506_22855.lemma3_repaired_biorthogonal_simple`.
-- **Lemma 4 and Eqs. (24)–(25) (`elsarticle_MomentOpt_rev1.tex:382-395`, `arXiv:2506.22855v1`)** — refuted in `1 × 1` and `2 × 2` by `Papers.arxiv_2506_22855.lemma4_literal_counterexample_fin_one` and `Papers.arxiv_2506_22855.lemma4_literal_counterexample_fin_two`; repaired in `Papers.arxiv_2506_22855.lemma4_repaired_det_fromBlocks_offDiag`.
-- **Logarithmic-quantization upper linear bound, Eq. (42) (`elsarticle_MomentOpt_rev1.tex:532-534`, `arXiv:2506.22855v1`)** — refuted for every `ρ > 0` by `Papers.arxiv_2506_22855.logQuant_linear_upper_counterexample`; sharp exponential bounds `exp(-ρ/2) z ≤ h_l(z) ≤ exp(ρ/2) z` proved in `Papers.arxiv_2506_22855.logQuant_sectorBound`.
 
 ## Module Map
 

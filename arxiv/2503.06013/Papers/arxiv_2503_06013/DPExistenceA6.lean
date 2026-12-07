@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nobutaka Nakazono, "Solutions to an
    autonomous discrete KdV equation via Painlevé-type ordinary difference equations",
-   arXiv:2503.06013 (v1), https://arxiv.org/abs/2503.06013v1. Original paper copyright (c) 2026
+   arXiv:2503.06013 (v4), https://arxiv.org/abs/2503.06013v4. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 # Existence and Pole-Avoidance of $A_6^{(1)}$-Type Discrete Painlevé Transcendents
 
 This module formalizes Lemma 2.1 (i) of Nobutaka Nakazono's
-paper (`arXiv:2503.06013v1`) directly over the base rational function field
+paper (`arXiv:2503.06013v4`) directly over the base rational function field
 $K(F_{0,0}, G_{0,0}) \cong \mathbb{C}(\alpha_0, \beta_0, \varepsilon, F_{0,0}, G_{0,0})$
 (`BaseRatFuncA6 := RatFunc 5`) and across arbitrary field extensions (`BaseRatFuncA6 →+* L`),
 instantiated to the canonical embedding `baseToExtA6 : BaseRatFuncA6 →+* ExtRatFuncA6` into

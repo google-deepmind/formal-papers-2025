@@ -22,7 +22,7 @@ Formalization of the position decomposition associativity laws (`assoc_pos_1`, `
 ## Main declarations
 
 - `Papers.arxiv_2503_17191.CompatibleComposite.compOfDistrLaw_assoc_pos`: combined position
-  associativity theorem for `compOfDistrLaw_pr`.
+  associativity theorem for `compOfDistrLawPr`.
 
 ## Source correspondence
 
@@ -644,11 +644,11 @@ private def triple0 {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB�
     {x : (C_S.comp C_T).A} {f : (C_S.comp C_T).B x → (C_S.comp C_T).A}
     {g : (Σ pq : (C_S.comp C_T).B x, (C_S.comp C_T).B (f pq)) → (C_S.comp C_T).A}
     (r₀ : (C_S.comp C_T).B
-      (compOfDistrLaw_σ d x (fun pq ↦ compOfDistrLaw_σ d (f pq) (fun pq' ↦ g ⟨pq, pq'⟩)))) :
+      (compOfDistrLawSigma d x (fun pq ↦ compOfDistrLawSigma d (f pq) (fun pq' ↦ g ⟨pq, pq'⟩)))) :
     AssocTriple x f g where
-  p := (compOfDistrLaw_pr d r₀).1
-  m := (compOfDistrLaw_pr d (compOfDistrLaw_pr d r₀).2).1
-  l := (compOfDistrLaw_pr d (compOfDistrLaw_pr d r₀).2).2
+  p := (compOfDistrLawPr d r₀).1
+  m := (compOfDistrLawPr d (compOfDistrLawPr d r₀).2).1
+  l := (compOfDistrLawPr d (compOfDistrLawPr d r₀).2).2
 
 private def triple4 {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB₂}}
     {M_S : MonadicContainer C_S} {M_T : MonadicContainer C_T}
@@ -656,11 +656,11 @@ private def triple4 {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB�
     {x : (C_S.comp C_T).A} {f : (C_S.comp C_T).B x → (C_S.comp C_T).A}
     {g : (Σ pq : (C_S.comp C_T).B x, (C_S.comp C_T).B (f pq)) → (C_S.comp C_T).A}
     (r₄ : (C_S.comp C_T).B
-      (compOfDistrLaw_σ d (compOfDistrLaw_σ d x f) (g ∘ compOfDistrLaw_pr d))) :
+      (compOfDistrLawSigma d (compOfDistrLawSigma d x f) (g ∘ compOfDistrLawPr d))) :
     AssocTriple x f g where
-  p := (compOfDistrLaw_pr d (compOfDistrLaw_pr d r₄).1).1
-  m := (compOfDistrLaw_pr d (compOfDistrLaw_pr d r₄).1).2
-  l := (compOfDistrLaw_pr d r₄).2
+  p := (compOfDistrLawPr d (compOfDistrLawPr d r₄).1).1
+  m := (compOfDistrLawPr d (compOfDistrLawPr d r₄).1).2
+  l := (compOfDistrLawPr d r₄).2
 
 private structure Step12Coords {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB₂}}
     {M_S : MonadicContainer C_S} {M_T : MonadicContainer C_T}
@@ -978,7 +978,7 @@ private lemma p12_p1Fiber_eq_step0 {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunct
     (d : MonadicDistributiveLaw M_T M_S)
     (x : (C_S.comp C_T).A) (f : (C_S.comp C_T).B x → (C_S.comp C_T).A)
     (g : (Σ pq : (C_S.comp C_T).B x, (C_S.comp C_T).B (f pq)) → (C_S.comp C_T).A) :
-    (fun y ↦ d.u₁ (x.2 y) (fun z ↦ (compOfDistrLaw_σ d (f ⟨y, z⟩)
+    (fun y ↦ d.u₁ (x.2 y) (fun z ↦ (compOfDistrLawSigma d (f ⟨y, z⟩)
       (fun pq' ↦ g ⟨⟨y, z⟩, pq'⟩)).1)) =
       (step12ParamsOf d x f g).p1Fiber :=
   rfl
@@ -1014,7 +1014,7 @@ private lemma step4A_eq_p34 {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA�
     (d : MonadicDistributiveLaw M_T M_S)
     (x : (C_S.comp C_T).A) (f : (C_S.comp C_T).B x → (C_S.comp C_T).A)
     (g : (Σ pq : (C_S.comp C_T).B x, (C_S.comp C_T).B (f pq)) → (C_S.comp C_T).A) :
-    compOfDistrLaw_σ d (compOfDistrLaw_σ d x f) (g ∘ compOfDistrLaw_pr d) =
+    compOfDistrLawSigma d (compOfDistrLawSigma d x f) (g ∘ compOfDistrLawPr d) =
       (step34ParamsOf d x f g).shape4 :=
   rfl
 
@@ -1078,7 +1078,7 @@ private lemma bridge_0_1 {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂,
     {x : (C_S.comp C_T).A} {f : (C_S.comp C_T).B x → (C_S.comp C_T).A}
     {g : (Σ pq : (C_S.comp C_T).B x, (C_S.comp C_T).B (f pq)) → (C_S.comp C_T).A}
     (r₀ : (C_S.comp C_T).B
-      (compOfDistrLaw_σ d x (fun pq ↦ compOfDistrLaw_σ d (f pq) (fun pq' ↦ g ⟨pq, pq'⟩))))
+      (compOfDistrLawSigma d x (fun pq ↦ compOfDistrLawSigma d (f pq) (fun pq' ↦ g ⟨pq, pq'⟩))))
     (r₁ : (C_S.comp C_T).B (step12ParamsOf d x f g).shape1)
     (hr : r₀ ≍ r₁) :
     triple0 d r₀ = toTriple12 ((step12ParamsOf d x f g).coords1 r₁.1 r₁.2) := by
@@ -1340,19 +1340,19 @@ private lemma step34_q_fiber
     {x : (C_S.comp C_T).A} {f : (C_S.comp C_T).B x → (C_S.comp C_T).A}
     {g : (Σ pq : (C_S.comp C_T).B x, (C_S.comp C_T).B (f pq)) → (C_S.comp C_T).A}
     {p₃ : C_S.B (M_S.σ x.1 (step34ParamsOf d x f g).fS)}
-    {p₄ : C_S.B (compOfDistrLaw_σ d x f).1} (hp : p₃ = p₄)
+    {p₄ : C_S.B (compOfDistrLawSigma d x f).1} (hp : p₃ = p₄)
     {c₃ : C_S.B (((step34ParamsOf d x f g).gS ∘ M_S.pr) p₃)}
-    {c₄ : C_S.B (d.u₁ ((compOfDistrLaw_σ d x f).2 p₄)
-      (fun q ↦ ((g ∘ compOfDistrLaw_pr d) ⟨p₄, q⟩).1))}
+    {c₄ : C_S.B (d.u₁ ((compOfDistrLawSigma d x f).2 p₄)
+      (fun q ↦ ((g ∘ compOfDistrLawPr d) ⟨p₄, q⟩).1))}
     (hc : c₃ ≍ c₄)
     (q₃ : C_T.B ((step34ParamsOf d x f g).qAt (M_S.pr p₃).1 (M_S.pr p₃).2 c₃))
     (q₄ : C_T.B (M_T.σ
-      (d.u₂ ((compOfDistrLaw_σ d x f).2 p₄)
-        (fun q ↦ ((g ∘ compOfDistrLaw_pr d) ⟨p₄, q⟩).1) c₄)
-      (fun q ↦ ((g ∘ compOfDistrLaw_pr d) ⟨p₄, d.v₁ c₄ q⟩).2 (d.v₂ c₄ q))))
+      (d.u₂ ((compOfDistrLawSigma d x f).2 p₄)
+        (fun q ↦ ((g ∘ compOfDistrLawPr d) ⟨p₄, q⟩).1) c₄)
+      (fun q ↦ ((g ∘ compOfDistrLawPr d) ⟨p₄, d.v₁ c₄ q⟩).2 (d.v₂ c₄ q))))
     (hq : q₃ ≍ q₄) :
     (M_T.pr q₃).1 ≍ (M_T.pr q₄).1 ∧ (M_T.pr q₃).2 ≍ (M_T.pr q₄).2 := by
-  simp only [compOfDistrLaw_σ_apply, Function.comp_apply] at p₃ p₄ hp c₃ c₄ hc q₃ q₄ hq ⊢
+  simp only [compOfDistrLawSigma_apply, Function.comp_apply] at p₃ p₄ hp c₃ c₄ hc q₃ q₄ hq ⊢
   dsimp only [step34ParamsOf, Step34Params.qAt] at p₃ p₄ hp c₃ c₄ hc q₃ q₄ hq ⊢
   subst hp; cases eq_of_heq hc; cases eq_of_heq hq
   exact ⟨HEq.rfl, HEq.rfl⟩
@@ -1362,25 +1362,25 @@ private lemma step34_triple_congr
     {x : (C_S.comp C_T).A} {f : (C_S.comp C_T).B x → (C_S.comp C_T).A}
     {g : (Σ pq : (C_S.comp C_T).B x, (C_S.comp C_T).B (f pq)) → (C_S.comp C_T).A}
     {p₃ : C_S.B (M_S.σ x.1 (step34ParamsOf d x f g).fS)}
-    {p₄ : C_S.B (compOfDistrLaw_σ d x f).1} (hp : p₃ = p₄)
+    {p₄ : C_S.B (compOfDistrLawSigma d x f).1} (hp : p₃ = p₄)
     {c₃ : C_S.B (((step34ParamsOf d x f g).gS ∘ M_S.pr) p₃)}
-    {c₄ : C_S.B (d.u₁ ((compOfDistrLaw_σ d x f).2 p₄)
-      (fun q ↦ ((g ∘ compOfDistrLaw_pr d) ⟨p₄, q⟩).1))}
+    {c₄ : C_S.B (d.u₁ ((compOfDistrLawSigma d x f).2 p₄)
+      (fun q ↦ ((g ∘ compOfDistrLawPr d) ⟨p₄, q⟩).1))}
     (hc : c₃ ≍ c₄)
     {u₃ : C_T.B ((step34ParamsOf d x f g).u_body (M_S.pr p₃).1 (M_S.pr p₃).2 c₃)}
-    {u₄ : C_T.B (d.u₂ ((compOfDistrLaw_σ d x f).2 p₄)
-      (fun q ↦ ((g ∘ compOfDistrLaw_pr d) ⟨p₄, q⟩).1) c₄)}
+    {u₄ : C_T.B (d.u₂ ((compOfDistrLawSigma d x f).2 p₄)
+      (fun q ↦ ((g ∘ compOfDistrLawPr d) ⟨p₄, q⟩).1) c₄)}
     (hu : u₃ ≍ u₄)
     {v₃ : C_T.B ((step34ParamsOf d x f g).g_body (M_S.pr p₃).1 (M_S.pr p₃).2 c₃ u₃)}
-    {v₄ : C_T.B (((g ∘ compOfDistrLaw_pr d) ⟨p₄, d.v₁ c₄ u₄⟩).2 (d.v₂ c₄ u₄))}
+    {v₄ : C_T.B (((g ∘ compOfDistrLawPr d) ⟨p₄, d.v₁ c₄ u₄⟩).2 (d.v₂ c₄ u₄))}
     (hv : v₃ ≍ v₄) :
     ({ p := ⟨(M_S.pr p₃).1, d.v₁ (M_S.pr p₃).2 (M_T.pr (d.v₁ c₃ u₃)).1⟩,
        m := ⟨d.v₂ (M_S.pr p₃).2 (M_T.pr (d.v₁ c₃ u₃)).1, (M_T.pr (d.v₁ c₃ u₃)).2⟩,
        l := ⟨d.v₂ c₃ u₃, v₃⟩ } : AssocTriple x f g) =
-    { p := (compOfDistrLaw_pr d ⟨p₄, d.v₁ c₄ u₄⟩).1,
-      m := (compOfDistrLaw_pr d ⟨p₄, d.v₁ c₄ u₄⟩).2,
+    { p := (compOfDistrLawPr d ⟨p₄, d.v₁ c₄ u₄⟩).1,
+      m := (compOfDistrLawPr d ⟨p₄, d.v₁ c₄ u₄⟩).2,
       l := ⟨d.v₂ c₄ u₄, v₄⟩ } := by
-  simp only [compOfDistrLaw_σ_apply, Function.comp_apply]
+  simp only [compOfDistrLawSigma_apply, Function.comp_apply]
     at p₃ p₄ hp c₃ c₄ hc u₃ u₄ hu v₃ v₄ hv ⊢
   dsimp only [step34ParamsOf] at p₃ p₄ hp c₃ c₄ hc u₃ u₄ hu v₃ v₄ hv ⊢
   subst hp; cases eq_of_heq hc; cases eq_of_heq hu; cases eq_of_heq hv; rfl
@@ -1391,16 +1391,16 @@ private lemma bridge_3_4
     {g : (Σ pq : (C_S.comp C_T).B x, (C_S.comp C_T).B (f pq)) → (C_S.comp C_T).A}
     (r₃ : (C_S.comp C_T).B (step34ParamsOf d x f g).shape4)
     (r₄ : (C_S.comp C_T).B
-      (compOfDistrLaw_σ d (compOfDistrLaw_σ d x f) (g ∘ compOfDistrLaw_pr d)))
+      (compOfDistrLawSigma d (compOfDistrLawSigma d x f) (g ∘ compOfDistrLawPr d)))
     (hr : r₃ ≍ r₄) :
     toTriple34 ((step34ParamsOf d x f g).coords4 r₃.1 r₃.2) = triple4 d r₄ := by
   have h := compB_heq_unpack (step4A_eq_p34 d x f g).symm hr
-  have hs_in : M_S.σ x.1 (step34ParamsOf d x f g).fS = (compOfDistrLaw_σ d x f).1 := rfl
+  have hs_in : M_S.σ x.1 (step34ParamsOf d x f g).fS = (compOfDistrLawSigma d x f).1 := rfl
   have hG :
       ((step34ParamsOf d x f g).gS ∘ M_S.pr) ≍
-        (fun p ↦ d.u₁ ((compOfDistrLaw_σ d x f).2 p)
-          (fun q ↦ ((g ∘ compOfDistrLaw_pr d) ⟨p, q⟩).1)) := by
-    simp only [compOfDistrLaw_σ_apply]
+        (fun p ↦ d.u₁ ((compOfDistrLawSigma d x f).2 p)
+          (fun q ↦ ((g ∘ compOfDistrLawPr d) ⟨p, q⟩).1)) := by
+    simp only [compOfDistrLawSigma_apply]
     dsimp only [step34ParamsOf]
     exact HEq.rfl
   have hpr := heq_M_pr M_S hs_in hG h.1
@@ -1419,22 +1419,22 @@ private lemma AssocTriple.proj_eq {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFuncto
     t₁.p = t₂.p ∧ t₁.m ≍ t₂.m ∧ t₁.l ≍ t₂.l := by
   subst h; exact ⟨rfl, HEq.rfl, HEq.rfl⟩
 
-/-- Combined position associativity law for `compOfDistrLaw_pr` (`proofs/mnd-comp-assoc.tex`). -/
+/-- Combined position associativity law for `compOfDistrLawPr` (`proofs/mnd-comp-assoc.tex`). -/
 lemma compOfDistrLaw_assoc_pos {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB₂}}
     {M_S : MonadicContainer C_S} {M_T : MonadicContainer C_T}
     (d : MonadicDistributiveLaw M_T M_S)
     {x : (C_S.comp C_T).A} {f : (C_S.comp C_T).B x → (C_S.comp C_T).A}
     {g : (Σ pq : (C_S.comp C_T).B x, (C_S.comp C_T).B (f pq)) → (C_S.comp C_T).A}
     (r : (C_S.comp C_T).B
-      (compOfDistrLaw_σ d x (fun pq ↦ compOfDistrLaw_σ d (f pq) (fun pq' ↦ g ⟨pq, pq'⟩)))) :
-    (compOfDistrLaw_pr d r).1 =
-        (compOfDistrLaw_pr d
-          (compOfDistrLaw_pr d (compOfDistrLaw_assoc_shape d x f g ▸ r)).1).1 ∧
-      (compOfDistrLaw_pr d (compOfDistrLaw_pr d r).2).1 ≍
-        (compOfDistrLaw_pr d
-          (compOfDistrLaw_pr d (compOfDistrLaw_assoc_shape d x f g ▸ r)).1).2 ∧
-      (compOfDistrLaw_pr d (compOfDistrLaw_pr d r).2).2 ≍
-        (compOfDistrLaw_pr d (compOfDistrLaw_assoc_shape d x f g ▸ r)).2 := by
+      (compOfDistrLawSigma d x (fun pq ↦ compOfDistrLawSigma d (f pq) (fun pq' ↦ g ⟨pq, pq'⟩)))) :
+    (compOfDistrLawPr d r).1 =
+        (compOfDistrLawPr d
+          (compOfDistrLawPr d (compOfDistrLaw_assoc_shape d x f g ▸ r)).1).1 ∧
+      (compOfDistrLawPr d (compOfDistrLawPr d r).2).1 ≍
+        (compOfDistrLawPr d
+          (compOfDistrLawPr d (compOfDistrLaw_assoc_shape d x f g ▸ r)).1).2 ∧
+      (compOfDistrLawPr d (compOfDistrLawPr d r).2).2 ≍
+        (compOfDistrLawPr d (compOfDistrLaw_assoc_shape d x f g ▸ r)).2 := by
   let P₁₂ := step12ParamsOf d x f g
   let P₂₃ := step23ParamsOf d x f g
   let P₃₄ := step34ParamsOf d x f g

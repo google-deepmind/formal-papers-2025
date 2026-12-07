@@ -17,30 +17,29 @@ public import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
 /-!
 # Coefficient-Score Identities, Score Bounds, and Gram–Schmidt Decomposition
 
-Formalizes Lemma 1 (`\label{L1.1}`), Remark 1 (`\label{R1.1}`, `\eqref{A-3}`), Lemma 2
-(`\label{L1.3}`), non-strict monotonicity `\eqref{S-5}`, and the Gram–Schmidt orthogonal
-telescoping decomposition `\eqref{S-3}`–`\eqref{S-4}` from Sections 2–3 of `arXiv:2512.14404v1`.
+Formalizes Lemma 1, Remark 1 (Eq. (2.2)), Lemma 3, non-strict monotonicity (Eq. (3.3)), and
+the Gram–Schmidt orthogonal telescoping decomposition (Eqs. (3.1)–(3.2)) from Sections 2–3 of
+`arXiv:2512.14404v1`.
 
 ## Main declarations
 
 * `norm_sub_dictProj_erase_pos`, `dictProj_sub_erase_eq`, `abs_constrainedPinvCoeffs_eq`,
   `abs_pinv_mulVec_eq`, `stls_first_drop_iff`, `stls_first_drop_of_mem_colSubspace_erase`:
-  Lemma 1 (`\label{L1.1}`) and Remark 1 (`\label{R1.1}`, `\eqref{A-3}`).
+  Lemma 1 and Remark 1 (Eq. (2.2)).
 * `dictScore_nonneg`, `dictScore_le_one`, `dictScore_mono`, `itemScore_le_dictScore_of_mem`,
   `dictScore_sq_add_step`:
-  Lemma 2 (`\label{L1.3}`), repaired non-strict monotonicity `\eqref{S-5}`, and stepwise score
-  update identity.
+  Lemma 3, repaired non-strict monotonicity (Eq. (3.3)), and stepwise score update identity.
 * `norm_sq_projDiff_eq_sum_telescoping`, `norm_sq_projDiff_eq_sum_gramSchmidt`,
   `dictScore_sq_eq_sum_stepwise_itemScore`:
-  Gram–Schmidt orthogonal decomposition `\eqref{S-3}`–`\eqref{S-4}`.
+  Gram–Schmidt orthogonal decomposition (Eqs. (3.1)–(3.2)).
 
 ## Source correspondence
 
-* Section 2.2 (`L1.1`, `R1.1`, `A-3`, lines 329–346; proof lines 1208–1240):
+* Section 2.2 (Lemma 1, Remark 1, Eq. (2.2), lines 329–346; proof lines 1208–1240):
   `abs_pinv_mulVec_eq`, `stls_first_drop_iff`, `stls_first_drop_of_mem_colSubspace_erase`.
-* Section 3.1 (`L1.3`, lines 464–470; proof lines 1242–1255): `dictScore_nonneg`,
+* Section 3.1 (Lemma 3, lines 464–470; proof lines 1242–1255): `dictScore_nonneg`,
   `dictScore_le_one`.
-* Section 3.1 (`S-3`, `S-4`, `S-5`, lines 472–491):
+* Section 3.1 (Eqs. (3.1)–(3.3), lines 472–491):
   `norm_sq_projDiff_eq_sum_gramSchmidt`, `dictScore_sq_eq_sum_stepwise_itemScore`,
   `itemScore_le_dictScore_of_mem`.
 -/

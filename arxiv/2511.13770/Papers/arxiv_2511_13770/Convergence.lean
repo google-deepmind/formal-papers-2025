@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jaehan Im, Daniel Delahaye, David
    Fridovich-Keil, Ufuk Topcu, "Game-theoretic Regulated Decentralized Coordination for Airspace
-   Sector Overload Mitigation", arXiv:2511.13770 (v1), https://arxiv.org/abs/2511.13770.
+   Sector Overload Mitigation", arXiv:2511.13770 (v3), https://arxiv.org/abs/2511.13770.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.NormNum
 # Finite Termination, Best-Response Convergence, and Feasibility Optimality
 
 This module formalizes Sections 4.3–4.5 and Appendix A of Im, Delahaye, Fridovich-Keil, and Topcu
-(`arXiv:2511.13770v1`), establishing:
+(`arXiv:2511.13770v3`), establishing:
 
 - Constrained best responses (`IsAdmissibleBestResponse`), constrained pure Nash equilibria under
   the no-new-overload restriction (`IsAdmissibleNashEquilibrium`), restricted better- and
@@ -62,7 +62,7 @@ This module formalizes Sections 4.3–4.5 and Appendix A of Im, Delahaye, Fridov
 
 ## Source correspondence
 
-Anchored to `main.tex` and `appendix.tex` (`arXiv:2511.13770v1`):
+Anchored to `main.tex` and `appendix.tex` (`arXiv:2511.13770v3`):
 
 - Definition 1 (`main.tex:151-166`): `BestResponseStep`, `IsBestResponsePath`,
   `RestrictedBestResponseStep`, `IsRestrictedBestResponsePath`.

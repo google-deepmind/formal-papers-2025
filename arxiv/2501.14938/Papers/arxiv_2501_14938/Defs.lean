@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John Jasper, Dustin G. Mixon, "Nearly tight
-   weighted 2-designs in complex projective spaces of every dimension", arXiv:2501.14938,
+   weighted 2-designs in complex projective spaces of every dimension", arXiv:2501.14938v1,
    https://arxiv.org/abs/2501.14938. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.Analysis.InnerProductSpace.Projection.Completeness
 import TauCeti.LinearAlgebra.Matrix.Trace.Partial
 
 /-!
-# Core Definitions for Weighted Complex Projective `2`-Designs (`arXiv:2501.14938`)
+# Core Definitions for Weighted Complex Projective `2`-Designs (`arXiv:2501.14938v1`)
 
 Weighted complex projective `2`-designs, the Pandey--Iverson--King--Mixon symmetric quantum
 channel and its entanglement breaking rank, the Bodmann--Haas vector family, and Sidon sets.
@@ -46,15 +46,15 @@ channel and its entanglement breaking rank, the Bodmann--Haas vector family, and
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2501.14938`):
-  * Weighted `2`-design definition (`main.tex:66-72`): `IsWeightedTwoDesignOn`,
+* `main.tex` (`arXiv:2501.14938v1`):
+  * Definition 2 (weighted `2`-design, `main.tex:66-72`): `IsWeightedTwoDesignOn`,
     `IsWeightedTwoDesign`, `minWeightedTwoDesignSize`.
   * Symmetric quantum channel `Φ_d` and entanglement breaking rank `n(d)` (`main.tex:54, 64`):
     `pandeyChannel`, `isCPTP_pandeyChannel`, `IsEntanglementBreakingWithRank`,
     `entanglementBreakingRank`.
-  * Bodmann--Haas construction (`main.tex:116-133`): `bodmannHaasCharVec`,
+  * Definition 5 (Bodmann--Haas construction, `main.tex:116-133`): `bodmannHaasCharVec`,
     `bodmannHaasBasisVec`, `bodmannHaasVectors`.
-  * Sidon set definition and `m(d)` (`main.tex:138-140, 225`): `isAddSidon_iff_sym2_injective`,
+  * Definition 6 (Sidon set) and `m(d)` (`main.tex:138-140, 225`): `isAddSidon_iff_sym2_injective`,
     `minSidonGroupSize`.
 
 ## Formalization Notes

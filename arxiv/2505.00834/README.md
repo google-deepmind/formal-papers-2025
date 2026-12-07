@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2505.00834v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of C. K. Cocke, A. Akerson, S. F. Gorske, K. T. Faber, and K. Bhattacharya,
 *"On recovering intragranular strain fields from grain-averaged strains obtained by high-energy
 X-ray diffraction microscopy"* (`arXiv:2505.00834v1`, `hedm_strain_recovery.tex`).

@@ -19,8 +19,8 @@ import TauCeti.Analysis.CStarAlgebra.MatrixOrder
 /-!
 # Operational Noise-Robustness Orderings, Non-Local Reductions, and State-Level LOSR
 
-Formalization of Sections VI.A–VI.B, VII (`def:noise-rob-1`, `def:gapped-score-def-of-noise-rob`),
-and IX.A (`Non-Local Reductions`) of `arXiv:2505.13537v1` under standard Lean axioms.
+Formalization of Sections VI.A–VI.B, VII (Definitions VII.42–VII.43), and XI.A
+(`Non-Local Reductions`) of `arXiv:2505.13537v1` under standard Lean axioms.
 
 ## Main declarations
 
@@ -29,16 +29,16 @@ and IX.A (`Non-Local Reductions`) of `arXiv:2505.13537v1` under standard Lean ax
    asymptotic equal-resource and equal-EPR-supply rankings (`CHSH > 2-CHSH > MSG`), exact
    gapped-score rankings (`moreNoiseRobustGapped_chsh_twoChsh`,
    `moreNoiseRobustGapped_twoChsh_msg`), and finite-trial unequal-resource crossing inversion
-   (`Obs. obs:CHSH-best-different-Nres`).
-2. **Non-local reduction preorder (`Sec. IX.A`)**: `ViolatingStates`, `NonLocalReduction`,
+   (Observation 2).
+2. **Non-local reduction preorder (`Sec. XI.A`)**: `ViolatingStates`, `NonLocalReduction`,
    preorder laws (`nonLocalReduction_refl`, `nonLocalReduction_trans`), and entanglement inclusion
    `violatingStates_subset_entangled`.
-3. **State-level LOSR operations (`Sec. IX.A`)**: convex mixtures of local CPTP channels
+3. **State-level LOSR operations (`Sec. XI.A`)**: convex mixtures of local CPTP channels
    `StateLOSR`, channel bundling `StateLOSR.toQuantumChannel`, identity and composition, preorder
    `IsLOSRStateConvertible`, Heisenberg-dual POVM pullback `pullbackObservable`, separability
    preservation `isSeparable_of_losrStateConvertible`, and monotonicity of Bell-violation capability
    `stateViolatesGame_of_losrStateConvertible` (LOSR cannot create Bell violations).
-4. **State-level vs. box-level separation (`Sec. IX.A`, `App. app:non-convertability`)**: on
+4. **State-level vs. box-level separation (`Sec. XI.A`, Appendix E)**: on
    `msgOptFlatState = msgFlattenState msgOptState`, `msgGame` is violated via `msgOptCorrelation`,
    `IsLOSRStateConvertible msgOptFlatState eprState` and
    `StateViolatesGame chshGame msgOptFlatState` both hold (realizing `tsirelsonBox`), whereas
@@ -47,15 +47,13 @@ and IX.A (`Non-Local Reductions`) of `arXiv:2505.13537v1` under standard Lean ax
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2505.13537v1`, Secs. VI.A–VI.B, VII, IX.A):
-  - `Obs. \ref{obs:CHSH-best-constant-Nres}` & `Obs. \ref{obs:CHSH-best-different-Nres}`
-    (lines 1035–1077).
-  - `Def. \ref{def:noise-rob-1}` & `Def. \ref{def:gapped-score-def-of-noise-rob}`
-    (lines 1226–1242).
-  - Sec. IX.A "Non-Local Reductions" (lines 1264–1293).
+- `main.tex` (`arXiv:2505.13537v1`, Secs. VI.A–VI.B, VII, XI.A):
+  - Observations 1 & 2 (lines 1035–1077).
+  - Noise-robustness Definitions VII.42 & VII.43 (lines 1223–1232).
+  - Sec. XI.A "Non-Local Reductions" (lines 1259–1293).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_13537
 
@@ -87,7 +85,7 @@ theorem moreNoiseRobustConv_def (n₁ n₂ : ℕ) (ωc₁ ωc₂ : unitInterval)
     MoreNoiseRobustConv n₁ n₂ ωc₁ ωc₂ ωfn₁ ωfn₂ α =
       ((sigCrossingSet n₁ ωc₁ ωfn₁ α).Nonempty ∧
         (¬ (sigCrossingSet n₂ ωc₂ ωfn₂ α).Nonempty ∨
-          sigCrossing n₁ ωc₁ ωfn₁ α < sigCrossing n₂ ωc₂ ωfn₂ α)) := rfl
+          sigCrossing n₁ ωc₁ ωfn₁ α < sigCrossing n₂ ωc₂ ωfn₂ α)) := by rfl
 
 /-- Characterization of `MoreNoiseRobustConv`. -/
 theorem moreNoiseRobustConv_iff (n₁ n₂ : ℕ) (ωc₁ ωc₂ : unitInterval)
@@ -95,7 +93,7 @@ theorem moreNoiseRobustConv_iff (n₁ n₂ : ℕ) (ωc₁ ωc₂ : unitInterval)
     MoreNoiseRobustConv n₁ n₂ ωc₁ ωc₂ ωfn₁ ωfn₂ α ↔
       (sigCrossingSet n₁ ωc₁ ωfn₁ α).Nonempty ∧
         (¬ (sigCrossingSet n₂ ωc₂ ωfn₂ α).Nonempty ∨
-          sigCrossing n₁ ωc₁ ωfn₁ α < sigCrossing n₂ ωc₂ ωfn₂ α) := Iff.rfl
+          sigCrossing n₁ ωc₁ ωfn₁ α < sigCrossing n₂ ωc₂ ωfn₂ α) := by exact Iff.rfl
 
 /-- When configuration `2` has a nonempty crossing set, `MoreNoiseRobustConv` reduces to
 nonemptiness of configuration `1`'s crossing set and `sigCrossing n₁ < sigCrossing n₂`. -/
@@ -262,12 +260,12 @@ noncomputable def MoreNoiseRobustGapped (c₁₁ c₁₂ d₁ ωc₁ c₂₁ c�
 /-- Definitional unfolding of `MoreNoiseRobustGapped`. -/
 theorem moreNoiseRobustGapped_def (c₁₁ c₁₂ d₁ ωc₁ c₂₁ c₂₂ d₂ ωc₂ N_res₁ N_res₂ α : ℝ) :
     MoreNoiseRobustGapped c₁₁ c₁₂ d₁ ωc₁ c₂₁ c₂₂ d₂ ωc₂ N_res₁ N_res₂ α =
-      (gappedScore c₂₁ c₂₂ d₂ ωc₂ N_res₂ α < gappedScore c₁₁ c₁₂ d₁ ωc₁ N_res₁ α) := rfl
+      (gappedScore c₂₁ c₂₂ d₂ ωc₂ N_res₂ α < gappedScore c₁₁ c₁₂ d₁ ωc₁ N_res₁ α) := by rfl
 
 /-- Characterization of `MoreNoiseRobustGapped`. -/
 theorem moreNoiseRobustGapped_iff (c₁₁ c₁₂ d₁ ωc₁ c₂₁ c₂₂ d₂ ωc₂ N_res₁ N_res₂ α : ℝ) :
     MoreNoiseRobustGapped c₁₁ c₁₂ d₁ ωc₁ c₂₁ c₂₂ d₂ ωc₂ N_res₁ N_res₂ α ↔
-      gappedScore c₂₁ c₂₂ d₂ ωc₂ N_res₂ α < gappedScore c₁₁ c₁₂ d₁ ωc₁ N_res₁ α := Iff.rfl
+      gappedScore c₂₁ c₂₂ d₂ ωc₂ N_res₂ α < gappedScore c₁₁ c₁₂ d₁ ωc₁ N_res₁ α := by exact Iff.rfl
 
 /-- `MoreNoiseRobustGapped` is irreflexive. -/
 theorem MoreNoiseRobustGapped.irrefl (c₁ c₂ d ωc N_res α : ℝ) :
@@ -418,7 +416,7 @@ theorem twoChsh_moreNoiseRobustConv_chsh_of_unequal_resources :
 
 end NoiseRobustnessOrderings
 
-/-! ### Non-Local Reduction Preorder (`Sec. IX.A`) -/
+/-! ### Non-Local Reduction Preorder (`Sec. XI.A`) -/
 
 section NonLocalReductions
 
@@ -431,13 +429,14 @@ def ViolatingStates {X Y A B : Type*} [Fintype X] [Fintype Y] [Fintype A] [Finty
 /-- Definitional unfolding of `ViolatingStates`. -/
 theorem violatingStates_def {X Y A B : Type*} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
     (G : NonLocalGame X Y A B) (dA dB : ℕ) :
-    ViolatingStates G dA dB = { ρ | StateViolatesGame G ρ } := rfl
+    ViolatingStates G dA dB = { ρ | StateViolatesGame G ρ } := by rfl
 
 /-- Membership characterization for `ViolatingStates`. -/
 @[simp] theorem mem_violatingStates_iff {X Y A B : Type*} [Fintype X] [Fintype Y]
     [Fintype A] [Fintype B] (G : NonLocalGame X Y A B) {dA dB : ℕ}
     (ρ : CStarMatrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) :
-    ρ ∈ ViolatingStates G dA dB ↔ StateViolatesGame G ρ := Iff.rfl
+    ρ ∈ ViolatingStates G dA dB ↔ StateViolatesGame G ρ := by
+  rw [violatingStates_def G dA dB]; rfl
 
 /-- **Non-local reduction preorder (`B ⪯_NR A`)**: every bipartite quantum state violating `B`
 (for any finite local dimensions `dA, dB`) also violates `A`. -/
@@ -453,19 +452,21 @@ theorem nonLocalReduction_def {X₁ Y₁ A₁ B₁ X₂ Y₂ A₂ B₂ : Type*} 
     (B : NonLocalGame X₁ Y₁ A₁ B₁) (A : NonLocalGame X₂ Y₂ A₂ B₂) :
     NonLocalReduction B A =
       ∀ (dA dB : ℕ) (ρ : CStarMatrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ),
-        StateViolatesGame B ρ → StateViolatesGame A ρ := rfl
+        StateViolatesGame B ρ → StateViolatesGame A ρ := by rfl
 
 /-- Equivalence `B ⪯_NR A ↔ ∀ dA dB, ViolatingStates B dA dB ⊆ ViolatingStates A dA dB`. -/
 theorem nonLocalReduction_iff_subset {X₁ Y₁ A₁ B₁ X₂ Y₂ A₂ B₂ : Type*} [Fintype X₁] [Fintype Y₁]
     [Fintype A₁] [Fintype B₁] [Fintype X₂] [Fintype Y₂] [Fintype A₂] [Fintype B₂]
     (B : NonLocalGame X₁ Y₁ A₁ B₁) (A : NonLocalGame X₂ Y₂ A₂ B₂) :
-    NonLocalReduction B A ↔ ∀ dA dB : ℕ, ViolatingStates B dA dB ⊆ ViolatingStates A dA dB :=
-  Iff.rfl
+    NonLocalReduction B A ↔ ∀ dA dB : ℕ, ViolatingStates B dA dB ⊆ ViolatingStates A dA dB := by
+  rw [nonLocalReduction_def B A]
+  simp only [Set.subset_def, mem_violatingStates_iff]
 
 /-- Reflexivity of `NonLocalReduction`. -/
 theorem nonLocalReduction_refl {X Y A B : Type*} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
-    (G : NonLocalGame X Y A B) : NonLocalReduction G G :=
-  fun _ _ _ h ↦ h
+    (G : NonLocalGame X Y A B) : NonLocalReduction G G := by
+  rw [nonLocalReduction_def G G]
+  exact fun _ _ _ h ↦ h
 
 /-- Transitivity of `NonLocalReduction`. -/
 theorem nonLocalReduction_trans {X₁ Y₁ A₁ B₁ X₂ Y₂ A₂ B₂ X₃ Y₃ A₃ B₃ : Type*}
@@ -506,7 +507,7 @@ theorem maximallyMixed_not_mem_violatingStates {X Y A B : Type*} [Fintype X] [Fi
 
 end NonLocalReductions
 
-/-! ### State-Level LOSR Operations and Monotonicity of Non-Locality (`Sec. IX.A`) -/
+/-! ### State-Level LOSR Operations and Monotonicity of Non-Locality (`Sec. XI.A`) -/
 
 section StateLevelLOSR
 
@@ -551,7 +552,7 @@ noncomputable def StateLOSR.apply {dA₁ dB₁ dA₂ dB₂ : ℕ} (Λ : StateLOS
 theorem StateLOSR.toQuantumChannel_apply {dA₁ dB₁ dA₂ dB₂ : ℕ}
     (Λ : StateLOSR dA₁ dB₁ dA₂ dB₂)
     (X : CStarMatrix (Fin dA₁ × Fin dB₁) (Fin dA₁ × Fin dB₁) ℂ) :
-    Λ.toQuantumChannel X = Λ.apply X := rfl
+    Λ.toQuantumChannel X = Λ.apply X := by rfl
 
 /-- Convex-sum expansion of `StateLOSR.apply`. -/
 theorem StateLOSR.apply_def {dA₁ dB₁ dA₂ dB₂ : ℕ} (Λ : StateLOSR dA₁ dB₁ dA₂ dB₂)
@@ -640,7 +641,7 @@ theorem isLOSRStateConvertible_def {dA₁ dB₁ dA₂ dB₂ : ℕ}
     (ρ₁ : CStarMatrix (Fin dA₁ × Fin dB₁) (Fin dA₁ × Fin dB₁) ℂ)
     (ρ₂ : CStarMatrix (Fin dA₂ × Fin dB₂) (Fin dA₂ × Fin dB₂) ℂ) :
     IsLOSRStateConvertible ρ₁ ρ₂ =
-      ∃ Λ : StateLOSR dA₁ dB₁ dA₂ dB₂, Λ.apply ρ₁ = ρ₂ := rfl
+      ∃ Λ : StateLOSR dA₁ dB₁ dA₂ dB₂, Λ.apply ρ₁ = ρ₂ := by rfl
 
 /-- State-level LOSR convertibility is reflexive. -/
 theorem isLOSRStateConvertible_refl {dA dB : ℕ}
@@ -672,7 +673,7 @@ noncomputable def pullbackObservable {n k Ω : Type*} [Fintype n] [Fintype k] [F
 /-- Pointwise evaluation of `pullbackObservable`. -/
 @[simp] theorem pullbackObservable_apply {n k Ω : Type*} [Fintype n] [Fintype k] [Fintype Ω]
     [DecidableEq n] [DecidableEq k] (Φ : QuantumChannel n k) (M : QuantumObservable k Ω)
-    (ω : Ω) : pullbackObservable Φ M ω = Φ.toCP.dual (M ω) := rfl
+    (ω : Ω) : pullbackObservable Φ M ω = Φ.toCP.dual (M ω) := by rfl
 
 /-- Tensor-product Heisenberg duality:
 `Tr(((Φ₁ ⊗ Φ₂) X) * (A ⊗ B)) = Tr(X * (Φ₁†(A) ⊗ Φ₂†(B)))`. -/
@@ -844,7 +845,7 @@ theorem stateViolatesGame_of_losrStateConvertible {X Y A B : Type*} [Fintype X] 
   have hlin := gameScore_convex_apply G Λ hρ₁ M N
   have hcorr_eq :
       gameScore G (quantumCorrelation (Λ.apply ρ₁) hρ₂ M N) =
-        gameScore G (quantumCorrelation (Λ.apply ρ₁) (Λ.apply_isDensityMatrix hρ₁) M N) := rfl
+        gameScore G (quantumCorrelation (Λ.apply ρ₁) (Λ.apply_isDensityMatrix hρ₁) M N) := by rfl
   rw [hcorr_eq, hlin] at hscore
   obtain ⟨r₀, hr₀⟩ : ∃ r : Fin Λ.numSeeds,
       classicalBound G < gameScore G (quantumCorrelation (((Λ.chanA r).kronecker (Λ.chanB r)) ρ₁)
@@ -887,7 +888,7 @@ theorem not_stateViolatesGame_of_losrStateConvertible_of_not {X Y A B : Type*}
 
 end StateLevelLOSR
 
-/-! ### State-Level vs. Box-Level (DI-LOSR) Separation (`Sec. IX.A`, `App. E`) -/
+/-! ### State-Level vs. Box-Level (DI-LOSR) Separation (`Sec. XI.A`, `App. E`) -/
 
 section StateVsDILOSRSeparation
 
@@ -897,7 +898,7 @@ noncomputable def msgOptFlatState : CStarMatrix (Fin 4 × Fin 4) (Fin 4 × Fin 4
   msgFlattenState msgOptState
 
 /-- Definitional unfolding of `msgOptFlatState`. -/
-theorem msgOptFlatState_def : msgOptFlatState = msgFlattenState msgOptState := rfl
+theorem msgOptFlatState_def : msgOptFlatState = msgFlattenState msgOptState := by rfl
 
 /-- `msgOptFlatState` is a valid density matrix. -/
 theorem isDensityMatrix_msgOptFlatState : CStarMatrix.IsDensityMatrix msgOptFlatState :=
@@ -1127,19 +1128,31 @@ theorem isLOSRStateConvertible_msgOptFlatState_epr :
 
 /-- Alice's optimal CHSH POVM lifted to act on qubit 1 of `Fin 4` (`(chshOptAlice x a) ⊗ 1`,
 reindexed along `finProdFinEquiv`). -/
-noncomputable def chshOnTwoQubitsAlice (x : Fin 2) : QuantumObservable (Fin 4) (Fin 2) :=
+@[expose] noncomputable def chshOnTwoQubitsAlice (x : Fin 2) : QuantumObservable (Fin 4) (Fin 2) :=
   reindexObservable finProdFinEquiv
     (QuantumObservable.mk (fun a ↦ kron (chshOptAlice x a) (1 : CStarMatrix (Fin 2) (Fin 2) ℂ))
       (fun a ↦ kron_nonneg ((chshOptAlice x).nonneg a) zero_le_one)
       (by rw [← kron_sum_left, (chshOptAlice x).sum_eq_one, kron_one_one]))
 
+/-- Effect evaluation for `chshOnTwoQubitsAlice`. -/
+@[simp] theorem chshOnTwoQubitsAlice_apply (x a : Fin 2) :
+    chshOnTwoQubitsAlice x a =
+      reindexCStar finProdFinEquiv (kron (chshOptAlice x a) (1 : CStarMatrix (Fin 2) (Fin 2) ℂ)) :=
+  by simp [chshOnTwoQubitsAlice]
+
 /-- Bob's optimal CHSH POVM lifted to act on qubit 2 of `Fin 4` (`(chshOptBob y b) ⊗ 1`,
 reindexed along `finProdFinEquiv`). -/
-noncomputable def chshOnTwoQubitsBob (y : Fin 2) : QuantumObservable (Fin 4) (Fin 2) :=
+@[expose] noncomputable def chshOnTwoQubitsBob (y : Fin 2) : QuantumObservable (Fin 4) (Fin 2) :=
   reindexObservable finProdFinEquiv
     (QuantumObservable.mk (fun b ↦ kron (chshOptBob y b) (1 : CStarMatrix (Fin 2) (Fin 2) ℂ))
       (fun b ↦ kron_nonneg ((chshOptBob y).nonneg b) zero_le_one)
       (by rw [← kron_sum_left, (chshOptBob y).sum_eq_one, kron_one_one]))
+
+/-- Effect evaluation for `chshOnTwoQubitsBob`. -/
+@[simp] theorem chshOnTwoQubitsBob_apply (y b : Fin 2) :
+    chshOnTwoQubitsBob y b =
+      reindexCStar finProdFinEquiv (kron (chshOptBob y b) (1 : CStarMatrix (Fin 2) (Fin 2) ℂ)) :=
+  by simp [chshOnTwoQubitsBob]
 
 /-- `eprState` violates `chshGame` (realizing `tsirelsonBox`). -/
 theorem eprState_violates_chsh : StateViolatesGame chshGame eprState := by
@@ -1166,6 +1179,7 @@ theorem msgOptFlatState_realizes_tsirelsonBox :
           msgFlattenState (kron (kron (chshOptAlice x a) (1 : CStarMatrix (Fin 2) (Fin 2) ℂ))
             (kron (chshOptBob y b) (1 : CStarMatrix (Fin 2) (Fin 2) ℂ))) := by
       ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
+      simp only [chshOnTwoQubitsAlice, chshOnTwoQubitsBob, reindexObservable_apply]
       rfl
     have hperm_op :
         kron (kron (chshOptAlice x a) (1 : CStarMatrix (Fin 2) (Fin 2) ℂ))

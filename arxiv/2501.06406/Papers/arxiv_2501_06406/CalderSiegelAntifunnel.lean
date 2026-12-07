@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kashvi Srivastava, Justin Eilertsen,
    Victoria Booth, Santiago Schnell, "Accuracy versus Predominance: Reassessing the validity of
-   the quasi-steady-state approximation", arXiv:2501.06406 (v1),
+   the quasi-steady-state approximation", arXiv:2501.06406 (v2),
    https://arxiv.org/abs/2501.06406. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ narrowing anti-funnel $\Gamma_{cs}$, existence and uniqueness of the distinguish
 $S_0^\varepsilon$ via the Hubbard--West anti-funnel theorem, positive invariance of
 $\Gamma_{cs}$ for $a = 0$, and Proposition 1 (`\eqref{bound1}`) in Srivastava, Eilertsen, Booth,
 and Schnell, *"Accuracy versus Predominance: Reassessing the validity of the quasi-steady-state
-approximation"* (`arXiv:2501.06406v1`).
+approximation"* (`arXiv:2501.06406v2`).
 
 ## Main declarations
 

@@ -18,7 +18,7 @@ import TauCeti.Topology.NoetherianSpace.Decomposition
 /-!
 # Irreducible Spectra, Distinguished Opens, and Prime Decompositions
 
-This module formalizes Sections 5.1 and 5.2 of `arXiv:2510.23647v2` inside
+This module formalizes Sections 5.1 and 5.2 of `arXiv:2510.23647v1` inside
 `namespace Papers.arxiv_2510_23647`, proved completely under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 
@@ -66,7 +66,7 @@ This module formalizes Sections 5.1 and 5.2 of `arXiv:2510.23647v2` inside
 
 ## Source correspondence
 
-- `UAGfromCoherentConditions.tex` (`arXiv:2510.23647v2`, submitted 2025-10-25, updated 2025-10-29):
+- `UAGfromCoherentConditions.tex` (`arXiv:2510.23647v1`, submitted 2025-10-25, updated 2025-10-29):
   Section 5.1 (Corollary 5.3, Proposition 5.4) and Section 5.2 (Lemma 5.7, Theorem 5.8, Lemma 5.9,
   Theorem 5.10, Theorem 5.11).
 

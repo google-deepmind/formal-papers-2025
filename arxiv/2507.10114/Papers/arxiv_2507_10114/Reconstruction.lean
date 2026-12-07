@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stijn Cambie, Carla Groenland, "Note on
    extremal problems about connected subgraph sums", arXiv:2507.10114,
-   https://arxiv.org/abs/2507.10114v2. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2507.10114v1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Mathlib.NumberTheory.Bertrand
 # Graph Reconstruction from Connected Subgraph Sums
 
 This module formalizes the graph reconstruction results of Cambie and Groenland
-(`arXiv:2507.10114v2`), resolving Solomon Lo's conjecture in strong form and establishing cubic
+(`arXiv:2507.10114v1`), resolving Solomon Lo's conjecture in strong form and establishing cubic
 optimality up to constants.
 
 ## Main declarations
@@ -55,7 +55,7 @@ optimality up to constants.
 
 ## Source correspondence
 
-Compiled Sections 1, 2, and 4 of `arXiv:2507.10114v2`:
+Compiled Sections 1, 2, and 4 of `arXiv:2507.10114v1`:
 * Section 1, Conjecture 1.1: `Papers.arxiv_2507_10114.subgraphSumCollections_two_pow_sub_one_ne`
 * Section 1, Theorem 1.2:
   `Papers.arxiv_2507_10114.exists_weight_sum_eq_two_pow_sub_one_reconstructs`

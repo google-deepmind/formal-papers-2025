@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthew S. Scott, "Bilateral facial
    reduction: qualification-free subdifferential calculus and exact duality", arXiv:2510.12244
-   (v1), https://arxiv.org/abs/2510.12244v1. Original paper copyright (c) 2026 the author(s),
+   (v5), https://arxiv.org/abs/2510.12244v5. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Convex.Intrinsic
 /-!
 # The Joint Supporting Subspace, Qualification-Free Regularity, and Bilateral Reduction
 
-Formalization of Section 4 and Sections 7.1–7.3 of `arXiv:2510.12244v1`:
+Formalization of Section 4 and Sections 7.1–7.3 of `arXiv:2510.12244v5`:
 
 1. Affine translation characterization of `T_a(C, D)`
    (`affineJointSupportingSubspace_eq_add_singleton`).
@@ -46,7 +46,7 @@ Formalization of Section 4 and Sections 7.1–7.3 of `arXiv:2510.12244v1`:
 ## Source correspondence
 
 Read against `Longform_calculus_of_sub-differentials_output.tex`
-(`arXiv:2510.12244v1`):
+(`arXiv:2510.12244v5`):
 
 * Section 4 (`\label{loc:body.the_joint_supporting_subspace}`, lines 249–415):
   - `\label{loc:the_joint_supporting_subspace.statement}`:

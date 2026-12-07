@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikolaos Bousias, Stefanos Pertigkiozoglou,
    Kostas Daniilidis, George Pappas, "Symmetries-enhanced Multi-Agent Reinforcement Learning",
-   arXiv:2501.01136 (v1), https://arxiv.org/abs/2501.01136. Original paper copyright (c) 2025
+   arXiv:2501.01136 (v2), https://arxiv.org/abs/2501.01136. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.Pi
 Formalization of Section 3 (`files/DynamicalSystemSymmetries.tex:1-27`) and Appendix I
 (`files/Appendix.tex:4-40`) of Bousias,
 Pertigkiozoglou, Daniilidis, and Pappas, *Symmetries-enhanced Multi-Agent Reinforcement Learning*
-(`arXiv:2501.01136v1`), proved under standard Lean axioms.
+(`arXiv:2501.01136v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ Pertigkiozoglou, Daniilidis, and Pappas, *Symmetries-enhanced Multi-Agent Reinfo
 
 ## Source correspondence
 
-Corresponds to `arXiv:2501.01136v1`:
+Corresponds to `arXiv:2501.01136v2`:
 * `files/DynamicalSystemSymmetries.tex:17-27`:
   `theorem_equivariant_optimal_control_hjb`, `isEquivariant_of_unique_optimalControlPolicy`,
   `theorem_equivariant_optimal_control_orbit_generalization`.

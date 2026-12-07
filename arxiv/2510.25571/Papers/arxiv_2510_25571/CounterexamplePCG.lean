@@ -13,11 +13,11 @@ module
 public import Papers.arxiv_2510_25571.Counterexamples
 
 /-!
-# Counterexamples to Un-Repaired Corollary `\label{cor: PCG}` (`arXiv:2510.25571v1`)
+# Counterexamples to Un-Repaired Corollary B.1 (`arXiv:2510.25571v1`)
 
 This module formalizes the two compiling counterexamples for the statement discrepancies in
-Corollary `\label{cor: PCG}` and `\eqref{kappabound}` (`inverse-arxiv.tex`, lines 1431–1525;
-see `Papers/arxiv_2510_25571/README.md`, `## Formalization Notes`), showing why the repaired
+Corollary B.1 and Eq. (15) (`inverse-arxiv.tex`, lines 1431–1525;
+see `README.md`, `## Formalization Notes`), showing why the repaired
 statements require both:
 1. the regularization constraint `τ ≤ ‖A‖⁻¹` stated explicitly as a hypothesis
    (`erratum_cor_PCG_tau_counterexample`), and
@@ -26,8 +26,8 @@ statements require both:
 
 ## Source correspondence
 
-- `inverse-arxiv.tex`, Corollary `\label{cor: PCG}` and
-  `\eqref{kappabound}`, lines 1431–1525.
+- `inverse-arxiv.tex`, Corollary B.1 and
+  Eq. (15), lines 1431–1525.
 -/
 
 public section
@@ -92,13 +92,13 @@ private lemma l2_opNorm_diagonal_real {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 private def swap2 : Equiv.Perm (Fin 2) := Equiv.swap 0 1
 
-/-- **Counterexample 1 to un-repaired Corollary `\label{cor: PCG}` and `\eqref{kappabound}`
+/-- **Counterexample 1 to un-repaired Corollary B.1 and Eq. (15)
 (`inverse-arxiv.tex`, lines 1431–1525)**: without the hypothesis `τ ≤ ‖A‖⁻¹`, for every
 constant `C > 0` there exist a `2 × 2` SPD matrix `A`, perturbation `E = 0`, `p = 1`, `τ > ‖A‖⁻¹`,
 `b`, `x₀ = 0`, `ε = 1 / 2`, and `k = 1` such that:
 1. `4 ‖E‖ ≤ min λ_2 δ_1` and the un-repaired iteration threshold for `k = 1` hold (both with `C`
    inside `√(C K)` and outside `C √K`),
-2. `\eqref{kappabound}` fails
+2. Eq. (15) fails
    (`C * ((1 + ‖(Ã⁻¹)_1 - A⁻¹_1‖ ‖A‖) / (τ λ_2)) < κ₂(M^{1/2} A M^{1/2})`),
 3. both the Euclidean error bound `‖x̂^{(1)} - A⁻¹ b‖ < 1 / 2` and the `A`-energy error bounds
    fail. -/
@@ -747,7 +747,7 @@ private lemma pcg_init_data (k : ℕ) (hk10 : 10 ≤ k) :
   exact ⟨A, E, hA, hE, hpert, ⟨hnormA, hnormE, hmin⟩, τ, rfl, hτ_pos, hτ_le, hk_rep,
     b, 0, hx0_ne, henergy, hnorm_eq1⟩
 
-/-- **Counterexample 2 to un-repaired Corollary `\label{cor: PCG}` (`inverse-arxiv.tex`,
+/-- **Counterexample 2 to un-repaired Corollary B.1 (`inverse-arxiv.tex`,
 lines 1431–1471)**: without the initial error factor `‖x₀ - A⁻¹ b‖_A` in the logarithm of the
 Euclidean bound, even when `0 < τ ≤ ‖A‖⁻¹` and `4 ‖E‖ ≤ min λ_n δ_{n-p}`, for every constant
 `C > 0` there exist dimension `n = m + 2 ≥ 12`, SPD `A`, `E = 0`, `p = 1`, `τ = ‖A‖⁻¹`, `b`,

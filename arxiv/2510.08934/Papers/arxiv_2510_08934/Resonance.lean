@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milan Rosko, "On the Golden Ratio and
-   Stable Self-Application", arXiv:2510.08934 (v1), https://arxiv.org/abs/2510.08934v1. Original
+   Stable Self-Application", arXiv:2510.08934 (v3), https://arxiv.org/abs/2510.08934v3. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of Section 2.1, Section 2.2, and the Fibonacci alignment identities illustrated in
 Figure 1 (`content.tex:24–29`) and Figure 2 (`content.tex:263–272`) of Milan Rosko, *On the Golden
-Ratio and Stable Self-Application* (`arXiv:2510.08934v1`).
+Ratio and Stable Self-Application* (`arXiv:2510.08934v3`).
 
 ## Main declarations
 

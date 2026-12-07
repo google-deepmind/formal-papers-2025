@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniil Medyakov, Gleb Molodtsov, Savelii
    Chezhegov, Alexey Rebrikov, Aleksandr Beznosikov, "Variance Reduction Methods Do Not Need to
-   Compute Full Gradients: Improved Efficiency through Shuffling", arXiv:2502.14648 (v1),
+   Compute Full Gradients: Improved Efficiency through Shuffling", arXiv:2502.14648 (v2),
    https://arxiv.org/abs/2502.14648. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

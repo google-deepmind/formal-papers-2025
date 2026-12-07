@@ -269,7 +269,6 @@ private lemma continuous_hsNorm_comp_right
         ‖X - Y‖ * Φ.hilbertSchmidtNorm := by
     have h1 := ContinuousLinearMap.hilbertSchmidtNorm_add_le ((X - Y) ∘L Φ) (Y ∘L Φ) b
       ((hΦ.comp_left (X - Y)).hilbertSchmidtEnergy_ne_top b)
-
     have h2 : (X - Y) ∘L Φ + Y ∘L Φ = X ∘L Φ := by
       rw [← ContinuousLinearMap.add_comp, sub_add_cancel]
     rw [h2] at h1; linarith [hilbertSchmidtNorm_comp_left_le hΦ (X - Y)]

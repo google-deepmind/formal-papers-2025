@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Franciszek Kobus, "Certain Representation
-   of the Rationals With Bounded Partial Quotients", arXiv:2504.07970 (v1),
+   of the Rationals With Bounded Partial Quotients", arXiv:2504.07970 (v4),
    https://arxiv.org/abs/2504.07970. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # Inverse Collatz Representation for Eventually Periodic Sequences
 
 This module formalizes the second half of Section 2 of *Collatz Representations With Bounded
-Partial Quotients* (`arXiv:2504.07970v1`): the affine inverse maps $f_a(y) = (2^a y - 1) / 3$,
+Partial Quotients* (`arXiv:2504.07970v4`): the affine inverse maps $f_a(y) = (2^a y - 1) / 3$,
 the closed-form formula for $C^{-1}$ on purely periodic and eventually periodic sequences,
 global injectivity of $C$ on admissible rationals via $2$-adic valuations, Lemma 2.10 (existence
 and uniqueness of $C^{-1}$), and Corollary 2.11 (the bijection between eventually periodic

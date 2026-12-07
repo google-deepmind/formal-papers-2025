@@ -46,7 +46,7 @@ Almkvist–Zudilin numbers (`azCoeff_recurrence`) via explicit creative-telescop
 `apery.tex`:
 * Introduction (L259): order-2, degree-3 difference equations satisfied by `α_n`, `δ_n`, and
   `ξ_n` (`aperyCoeff_recurrence`, `dombCoeff_recurrence`, `azCoeff_recurrence`).
-* Section 2, `\label{eq:deq:h}` (L339–341): recurrence equivalent to the second-order linear
+* Section 2, Equation (1) (L339–341): recurrence equivalent to the second-order linear
   differential equation for the Franel generating series (`franelCoeff_recurrence`).
 
 ## Formalization notes

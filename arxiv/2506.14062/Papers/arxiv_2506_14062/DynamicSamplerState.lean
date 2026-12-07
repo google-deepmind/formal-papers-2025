@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lilith Orion Hafner, Adriano Meligrana,
    "Exact and Efficient Sampling from Dynamic Discrete Distributions with Finite-Precision
-   Weights", arXiv:2506.14062 (v1), https://arxiv.org/abs/2506.14062. Original paper copyright
+   Weights", arXiv:2506.14062 (v2), https://arxiv.org/abs/2506.14062. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 Formalizes the stateful Exact BUcket Sampling (`EBUSSampler`) data structure, `DynamicBucketTable`
 item-weight and bounded-capacity invariants, choice-free slot bijections, word-RAM bit-width bounds,
 internal summary-repair primitives, empty initialization, and pre-sample lazy shift restoration
-(`arXiv:2506.14062v1`) in Lean with standard Lean axioms.
+(`arXiv:2506.14062v2`) in Lean with standard Lean axioms.
 
 ## Main declarations
 - `DynamicBucketTable`: `deleteItem_itemWeight_self`, `deleteItem_itemWeight_ne`,
@@ -56,7 +56,7 @@ internal summary-repair primitives, empty initialization, and pre-sample lazy sh
 
 ## Formalization notes
 All definitions and theorems in this module follow Sections 3.1, 3.3–3.5 and Appendix B of
-`arXiv:2506.14062v1` directly; see `Papers/arxiv-2506.14062/README.md` (`## Formalization Notes`).
+`arXiv:2506.14062v2` directly; see `Papers/arxiv-2506.14062/README.md` (`## Formalization Notes`).
 -/
 
 public section

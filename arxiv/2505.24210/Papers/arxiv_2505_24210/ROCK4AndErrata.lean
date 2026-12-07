@@ -39,7 +39,7 @@ and the `s = 1` Euler collapse (Appendix D.1).
   `Papers.«arxiv-2505.24210».not_literalRock4W4_order_four`,
   `Papers.«arxiv-2505.24210».repairedRock4W4`,
   `Papers.«arxiv-2505.24210».repairedRock4W4_zero`:
-  disproof of normalization `w_4(0) = 1` for the literal `w_4` expression at `appendix.tex:105`
+  disproof of normalization `w_4(0) = 1` for literal `w_4` (`iclr2026_conference.tex:942`)
   and repaired polynomial `w_4(z)` with `w_4(0) = 1`.
 * `Papers.«arxiv-2505.24210».rock4ChebMatrixRaw`,
   `Papers.«arxiv-2505.24210».rock4ChebNode`,
@@ -67,7 +67,7 @@ and the `s = 1` Euler collapse (Appendix D.1).
   `Papers.«arxiv-2505.24210».not_rkg2W1_one_defined`,
   `Papers.«arxiv-2505.24210».not_rkg2Weight_one_euler`,
   `Papers.«arxiv-2505.24210».literalRock4Step_one_eq_euler_iff`:
-  `s = 1` Euler step collapse (`main.tex:568`) and unconditional `s = 1` parameter errata.
+  `s = 1` Euler step collapse (`iclr2026_conference.tex:958`) and `s = 1` parameter errata.
 
 ## Source correspondence (`arXiv:2505.24210v2`, `iclr2026_conference.tex`)
 
@@ -90,7 +90,7 @@ open NumericalAnalysis
 
 /-! ### Literal `eqn:rock4` Recursion and Erratum 3 Disproofs -/
 
-/-- Literal stage recursion `Y_j` from Equation `(eqn:rock4)` (`main.tex:404-409`):
+/-- Literal stage recursion `Y_j` from Equation `(eqn:rock4)` (`iclr2026_conference.tex:571-578`):
 `Y₀ = x₀`, `Y₁ = x₀ - (h * μ 1) • v t₀ x₀`, the three-term branch for `2 ≤ j ≤ s - 4`, and
 `Y_j = Y_{s-4} - (h * μ j) • v (t₀ - h * c (j - 1)) Y_{j-1}` for `j > s - 4`. -/
 noncomputable def literalRock4Stages {E : Type*} [AddCommGroup E] [Module ℝ E]
@@ -138,7 +138,7 @@ lemma literalRock4Stages_add_two {E : Type*} [AddCommGroup E] [Module ℝ E]
   conv_lhs => unfold literalRock4Stages
   split_ifs <;> rfl
 
-/-- One-step update `Y_s` of the literal `eqn:rock4` recursion (`main.tex:409`). -/
+/-- One-step update `Y_s` of the literal `eqn:rock4` recursion (`iclr2026_conference.tex:576`). -/
 noncomputable def literalRock4Step {E : Type*} [AddCommGroup E] [Module ℝ E]
     (s : ℕ) (μ ν κ c : ℕ → ℝ) (v : ℝ → E → E) (t₀ h : ℝ) (x₀ : E) : E :=
   literalRock4Stages s μ ν κ c v t₀ h x₀ s
@@ -236,9 +236,9 @@ private lemma eq_of_pow_mul_abs_le_const_mul_pow_five {a C : ℝ} (hC : 0 ≤ C)
     linarith
   linarith
 
-/-- **Erratum 3 Disproof (`main.tex:404-409`)**: for ANY parameter choice `μ ν κ c : ℕ → ℝ`, the
-literal 5-stage `eqn:rock4` scheme fails fourth-order accuracy `O(h^5)` on the polynomial ODEs
-`dx/dt = t^k` (`k ∈ {1, 2, 3}`). -/
+/-- **Erratum 3 Disproof (`iclr2026_conference.tex:571-578`)**: for ANY parameter choice
+`μ ν κ c : ℕ → ℝ`, the literal 5-stage `eqn:rock4` scheme fails fourth-order accuracy `O(h^5)` on
+the polynomial ODEs `dx/dt = t^k` (`k ∈ {1, 2, 3}`). -/
 theorem not_literalRock4Step_five_fourth_order (μ ν κ c : ℕ → ℝ) :
     ¬ ∃ C : ℝ, 0 ≤ C ∧
       ∀ h ∈ Set.Ioc (0 : ℝ) 1, ∀ k ∈ ({1, 2, 3} : Finset ℕ),
@@ -272,8 +272,8 @@ theorem not_literalRock4Step_five_fourth_order (μ ν κ c : ℕ → ℝ) :
   have ⟨hforced, hne⟩ := literalRock4Step_five_order_three_forces_two_ninths hord1 hord2
   exact hne (hforced.symm.trans hord3)
 
-/-- Literal `w_4` formula from `appendix.tex:105`, which omits the variable `z` in every factor
-and therefore ignores its third argument. -/
+/-- Literal `w_4` formula from `iclr2026_conference.tex:942`, which omits the variable `z` in every
+factor and therefore ignores its third argument. -/
 noncomputable def literalRock4W4 (z₁ z₂ _ : ℂ) : ℂ :=
   (1 - 1 / z₁) * (1 - 1 / star z₁) * (1 - 1 / z₂) * (1 - 1 / star z₂)
 
@@ -283,8 +283,8 @@ lemma literalRock4W4_def (z₁ z₂ z : ℂ) :
       (1 - 1 / z₁) * (1 - 1 / star z₁) * (1 - 1 / z₂) * (1 - 1 / star z₂) := by
   rfl
 
-/-- **Erratum (`appendix.tex:105`)**: the literal `w_4` formula fails consistency `w_4(0) = 1`
-at `z₁ = 2, z₂ = 2`, evaluating to `1 / 16 ≠ 1`. -/
+/-- **Erratum (`iclr2026_conference.tex:942`)**: the literal `w_4` formula fails consistency
+`w_4(0) = 1` at `z₁ = 2, z₂ = 2`, evaluating to `1 / 16 ≠ 1`. -/
 theorem not_literalRock4W4_order_four :
     literalRock4W4 2 2 0 = 1 / 16 ∧ literalRock4W4 2 2 0 ≠ 1 := by
   rw [literalRock4W4_def]
@@ -293,7 +293,8 @@ theorem not_literalRock4W4_order_four :
   constructor <;> norm_num
 
 /-- Repaired fourth-order ROCK4 stabilizing factor
-`w_4(z) = (1 - z / z₁)(1 - z / conj z₁)(1 - z / z₂)(1 - z / conj z₂)` (`appendix.tex:105`). -/
+`w_4(z) = (1 - z / z₁)(1 - z / conj z₁)(1 - z / z₂)(1 - z / conj z₂)`
+(`iclr2026_conference.tex:942`). -/
 noncomputable def repairedRock4W4 (z₁ z₂ z : ℂ) : ℂ :=
   (1 - z / z₁) * (1 - z / star z₁) * (1 - z / z₂) * (1 - z / star z₂)
 
@@ -400,10 +401,10 @@ theorem rock4ChebNode_add_two (μ ν : ℕ → ℝ) (j : ℕ) :
   simp_rw [rock4ChebNode_def]
   ring
 
-/-- Repaired `s`-stage ROCK4 Butcher tableau (`appendix.tex:102-109`): for `s ≥ 5`, stages
-`0, ..., s - 4` implement the Chebyshev three-term recurrence with `κ_j = -1 - ν_j` while stages
-`s - 4, ..., s - 1` and the final readout apply the 4-stage explicit finishing Butcher tableau
-`(aFin, bFin, cFin)` relative to stage `s - 4`. Falls back to `rkg2Tableau s` for `s < 5`. -/
+/-- Repaired `s`-stage ROCK4 Butcher tableau (`iclr2026_conference.tex:939-945`): for `s ≥ 5`,
+stages `0, ..., s - 4` implement the Chebyshev three-term recurrence with `κ_j = -1 - ν_j` while
+stages `s - 4, ..., s - 1` and the final readout apply the 4-stage explicit finishing Butcher
+tableau `(aFin, bFin, cFin)` relative to stage `s - 4`. Falls back to `rkg2Tableau s` (`s < 5`). -/
 noncomputable def rock4Tableau (s : ℕ) (μ ν : ℕ → ℝ)
     (aFin : Fin 4 → Fin 4 → ℝ) (bFin cFin : Fin 4 → ℝ) : ButcherTableau s :=
   if _hs : s < 5 then
@@ -560,7 +561,7 @@ noncomputable def rock4FinishNodes5 (k : Fin 4) : ℝ :=
   | _ => 5 / 6
 
 /-- Concrete rational 5-stage explicit fourth-order ROCK4 Butcher tableau (`μ₁ = 1 / 6`)
-from `appendix.tex:102-109`. -/
+from `iclr2026_conference.tex:939-945`. -/
 noncomputable def rock4Tableau5 : ButcherTableau 5 where
   matrix := Matrix.of fun i j ↦ match i.1, j.1 with
     | 1, 0 => 1 / 6
@@ -706,7 +707,7 @@ theorem rock4Tableau5_isOrder_four : rock4Tableau5.IsOrder 4 := by
   · simpa [Matrix.mulVec, dotProduct, Finset.mul_sum, mul_assoc] using h.2.2.1
   · simpa [Matrix.mulVec, dotProduct, Finset.mul_sum, mul_assoc] using h.2.2.2.2
 
-/-! ### `s = 1` Euler Collapse (`main.tex:568`) -/
+/-! ### `s = 1` Euler Collapse (`iclr2026_conference.tex:958`) -/
 
 /-- Any explicit, node-consistent, order-1 `1`-stage Butcher tableau collapses in non-autonomous
 explicit step form to the forward Euler step `y₀ + h • v t₀ y₀`. -/
@@ -749,9 +750,10 @@ theorem explicitStepNonauto_one_eq_forwardEuler {E : Type*} [AddCommGroup E] [Mo
   rw [explicitStepNonauto_one_eq_euler hExp hnc hOrd,
     forwardEulerTableau_explicitStepNonauto_eq]
 
-/-- **Erratum 7 (`main.tex:400, 568`)**: at `s = 1`, the RKG2 denominator `(s + 4)(s - 1)`
-vanishes (`(1 + 4)(1 - 1) = 0`) so no real `w₁` satisfies `w₁ * ((1 + 4)(1 - 1)) = 6`, whereas
-matching Euler's unit weight `μ₁ * w₁ = 1` (`μ₁ = 1 / 5`) requires `w₁ = 5`. -/
+/-- **Erratum 7 (`iclr2026_conference.tex:914,958`)**: at `s = 1`, the RKG2 denominator
+`(s + 4)(s - 1)` vanishes (`(1 + 4)(1 - 1) = 0`) so no real `w₁` satisfies
+`w₁ * ((1 + 4)(1 - 1)) = 6`, whereas matching Euler's unit weight `μ₁ * w₁ = 1` (`μ₁ = 1 / 5`)
+requires `w₁ = 5`. -/
 theorem not_rkg2W1_one_defined :
     ((((1 : ℕ) : ℝ) + 4) * (((1 : ℕ) : ℝ) - 1) = 0) ∧
       (¬ ∃ w₁ : ℝ, w₁ * ((((1 : ℕ) : ℝ) + 4) * (((1 : ℕ) : ℝ) - 1)) = 6) ∧

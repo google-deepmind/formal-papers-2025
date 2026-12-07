@@ -52,7 +52,9 @@ This module covers the PDE operator layer on $\mathbb{R}^d$:
   `Papers.arxiv_2501_17054.reverseFokkerPlanckOp`,
   `Papers.arxiv_2501_17054.reverseTransportOp`,
   `Papers.arxiv_2501_17054.brownianReverseFokkerPlanckOp`.
-* `Papers.arxiv_2501_17054.eucLaplacian_eq_eucDiv_smul_eucGrad_log`,
+* `Papers.arxiv_2501_17054.eucGrad_log`,
+  `Papers.arxiv_2501_17054.smul_eucGrad_log`,
+  `Papers.arxiv_2501_17054.eucLaplacian_eq_eucDiv_smul_eucGrad_log`,
   `Papers.arxiv_2501_17054.eucLaplacian_eq_two_mul_eucDiv_log_sub`,
   `Papers.arxiv_2501_17054.neg_eucLaplacian_timeReversal_eq`,
   `Papers.arxiv_2501_17054.ouFokkerPlanckOp_mul`.
@@ -68,34 +70,34 @@ This module covers the PDE operator layer on $\mathbb{R}^d$:
 ## Source correspondence
 
 `reverse_diff.tex`:
-*  (PDE approach to reverse diffusion):
-  * `\eqref{eq:forward_PDE}`: `ouFokkerPlanckOp`,
+* Section 2.1 (PDE approach to reverse diffusion):
+  * Eq. (2.1): `ouFokkerPlanckOp`,
     `ouFokkerPlanckOp_multivariateGaussianPDFReal_zero_one`.
-  * `\eqref{eq:reverse_rho}` & `\eqref{eq:naive_pde}`:
+  * Eq. (2.2) & Eq. (2.3):
     `hasDerivAt_timeReversal_eq_neg_ouFokkerPlanckOp`.
-  * `\eqref{eq:diffusion_transport}`: `eucLaplacian_eq_eucDiv_smul_eucGrad_log`.
-  * `\eqref{eq:trick_thomas}`: `eucLaplacian_eq_two_mul_eucDiv_log_sub`.
-  * `\eqref{eq:minus_delta_q}`: `neg_eucLaplacian_timeReversal_eq`.
-  * `\eqref{eq:reverse_diffusion}` & Figure 3 caption: `reverseFokkerPlanckOp`,
+  * Eq. (2.4): `eucLaplacian_eq_eucDiv_smul_eucGrad_log`.
+  * Eq. (2.5): `eucLaplacian_eq_two_mul_eucDiv_log_sub`.
+  * Eq. (2.6): `neg_eucLaplacian_timeReversal_eq`.
+  * Eq. (2.7) & Figure 3 caption: `reverseFokkerPlanckOp`,
     `hasDerivAt_timeReversal_eq_reverseFokkerPlanckOp`,
     `reverseFokkerPlanckOp_multivariateGaussianPDFReal_zero_one_ne_of_eucLaplacian_log_ne`.
-  * `\eqref{eq:reverse_no_diff}`: `reverseTransportOp`,
+  * Eq. (2.8): `reverseTransportOp`,
     `hasDerivAt_timeReversal_eq_reverseTransportOp`.
-  * `\eqref{eq:forward_basic_diffusion}`: `brownianReverseFokkerPlanckOp`,
+  * Eq. (2.9): `brownianReverseFokkerPlanckOp`,
     `hasDerivAt_timeReversal_eq_brownianReverseFokkerPlanckOp`.
-*  (SDE generator and adjoint formulation):
-  * `\eqref{eq:L}`: `ouGenerator`.
-  * `\eqref{eq:L_star}`: `ouFokkerPlanckOp`, `ouFokkerPlanckOp_eq`.
-  *  (`\eqref{eq:L_product}`): `ouFokkerPlanckOp_mul`.
-  * `\eqref{eq:R}`: `reverseGenerator`.
-  * `\eqref{eq:ds_q}` & `\eqref{eq:R_adjoint}`: `reverseFokkerPlanckOp`.
+* Section 2.2 (SDE generator and adjoint formulation):
+  * Eq. (2.13): `ouGenerator`.
+  * Eq. (2.16) (Remark 1): `ouFokkerPlanckOp`, `ouFokkerPlanckOp_eq`.
+  * Lemma 2.2 (Eq. (2.32)): `ouFokkerPlanckOp_mul`.
+  * Eq. (2.35): `reverseGenerator`.
+  * Eq. (2.36) & Eq. (2.37): `reverseFokkerPlanckOp`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -235,13 +237,15 @@ def ouGenerator (φ : EuclideanSpace ℝ (Fin d) → ℝ)
 
 /-- Definitional unfolding of `ouGenerator`. -/
 theorem ouGenerator_def (φ : EuclideanSpace ℝ (Fin d) → ℝ) :
-    ouGenerator φ = fun x ↦ -⟪x, eucGrad φ x⟫ + eucLaplacian φ x := rfl
+    ouGenerator φ = fun x ↦ -⟪x, eucGrad φ x⟫ + eucLaplacian φ x := by
+  unfold ouGenerator; rfl
 
 /-- Pointwise evaluation of `ouGenerator`. -/
 @[simp, grind =]
 theorem ouGenerator_apply (φ : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) :
-    ouGenerator φ x = -⟪x, eucGrad φ x⟫ + eucLaplacian φ x := rfl
+    ouGenerator φ x = -⟪x, eucGrad φ x⟫ + eucLaplacian φ x := by
+  unfold ouGenerator; rfl
 
 /-- Constant functions belong to the kernel of `ouGenerator`. -/
 theorem ouGenerator_const (c : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
@@ -275,13 +279,15 @@ def ouFokkerPlanckOp (φ : EuclideanSpace ℝ (Fin d) → ℝ)
 
 /-- Definitional unfolding of `ouFokkerPlanckOp`. -/
 theorem ouFokkerPlanckOp_def (φ : EuclideanSpace ℝ (Fin d) → ℝ) :
-    ouFokkerPlanckOp φ = fun x ↦ eucDiv (fun y ↦ φ y • y) x + eucLaplacian φ x := rfl
+    ouFokkerPlanckOp φ = fun x ↦ eucDiv (fun y ↦ φ y • y) x + eucLaplacian φ x := by
+  unfold ouFokkerPlanckOp; rfl
 
 /-- Pointwise evaluation of `ouFokkerPlanckOp`. -/
 @[simp, grind =]
 theorem ouFokkerPlanckOp_apply (φ : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) :
-    ouFokkerPlanckOp φ x = eucDiv (fun y ↦ φ y • y) x + eucLaplacian φ x := rfl
+    ouFokkerPlanckOp φ x = eucDiv (fun y ↦ φ y • y) x + eucLaplacian φ x := by
+  unfold ouFokkerPlanckOp; rfl
 
 /-- Expanded product-rule representation of `ouFokkerPlanckOp` at a differentiable point:
 $L^*[\varphi](x) = d\,\varphi(x) + \langle \nabla \varphi(x), x \rangle + \Delta \varphi(x)$. -/
@@ -337,7 +343,8 @@ theorem reverseGenerator_def (ρ : EuclideanSpace ℝ (Fin d) → ℝ → ℝ) (
     (φ : EuclideanSpace ℝ (Fin d) → ℝ) (s : ℝ) :
     reverseGenerator ρ T_star φ s = fun x ↦
       ⟪x + (2 : ℝ) • eucGrad (fun y ↦ Real.log (ρ y (T_star - s))) x, eucGrad φ x⟫ +
-        eucLaplacian φ x := rfl
+        eucLaplacian φ x := by
+  unfold reverseGenerator; rfl
 
 /-- Pointwise evaluation of `reverseGenerator`. -/
 @[simp, grind =]
@@ -345,7 +352,8 @@ theorem reverseGenerator_apply (ρ : EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
     (φ : EuclideanSpace ℝ (Fin d) → ℝ) (s : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     reverseGenerator ρ T_star φ s x =
       ⟪x + (2 : ℝ) • eucGrad (fun y ↦ Real.log (ρ y (T_star - s))) x, eucGrad φ x⟫ +
-        eucLaplacian φ x := rfl
+        eucLaplacian φ x := by
+  unfold reverseGenerator; rfl
 
 /-- Constant functions belong to the kernel of `reverseGenerator`. -/
 theorem reverseGenerator_const (ρ : EuclideanSpace ℝ (Fin d) → ℝ → ℝ) (T_star : ℝ)
@@ -365,7 +373,8 @@ theorem reverseFokkerPlanckOp_def (ρ : EuclideanSpace ℝ (Fin d) → ℝ → �
     (q : EuclideanSpace ℝ (Fin d) → ℝ) (s : ℝ) :
     reverseFokkerPlanckOp ρ T_star q s = fun x ↦
       eucDiv (fun y ↦ q y • (-y - (2 : ℝ) • eucGrad (fun z ↦ Real.log (ρ z (T_star - s))) y)) x +
-        eucLaplacian q x := rfl
+        eucLaplacian q x := by
+  unfold reverseFokkerPlanckOp; rfl
 
 /-- Pointwise evaluation of `reverseFokkerPlanckOp`. -/
 @[simp, grind =]
@@ -373,7 +382,8 @@ theorem reverseFokkerPlanckOp_apply (ρ : EuclideanSpace ℝ (Fin d) → ℝ →
     (q : EuclideanSpace ℝ (Fin d) → ℝ) (s : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     reverseFokkerPlanckOp ρ T_star q s x =
       eucDiv (fun y ↦ q y • (-y - (2 : ℝ) • eucGrad (fun z ↦ Real.log (ρ z (T_star - s))) y)) x +
-        eucLaplacian q x := rfl
+        eucLaplacian q x := by
+  unfold reverseFokkerPlanckOp; rfl
 
 /-- Deterministic probability-flow reverse transport operator:
 $\mathrm{div}((-x - \nabla\log \rho(\cdot, T_* - s))\,q)(x)$. -/
@@ -385,14 +395,16 @@ def reverseTransportOp (ρ : EuclideanSpace ℝ (Fin d) → ℝ → ℝ) (T_star
 theorem reverseTransportOp_def (ρ : EuclideanSpace ℝ (Fin d) → ℝ → ℝ) (T_star : ℝ)
     (q : EuclideanSpace ℝ (Fin d) → ℝ) (s : ℝ) :
     reverseTransportOp ρ T_star q s = fun x ↦
-      eucDiv (fun y ↦ q y • (-y - eucGrad (fun z ↦ Real.log (ρ z (T_star - s))) y)) x := rfl
+      eucDiv (fun y ↦ q y • (-y - eucGrad (fun z ↦ Real.log (ρ z (T_star - s))) y)) x := by
+  unfold reverseTransportOp; rfl
 
 /-- Pointwise evaluation of `reverseTransportOp`. -/
 @[simp, grind =]
 theorem reverseTransportOp_apply (ρ : EuclideanSpace ℝ (Fin d) → ℝ → ℝ) (T_star : ℝ)
     (q : EuclideanSpace ℝ (Fin d) → ℝ) (s : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     reverseTransportOp ρ T_star q s x =
-      eucDiv (fun y ↦ q y • (-y - eucGrad (fun z ↦ Real.log (ρ z (T_star - s))) y)) x := rfl
+      eucDiv (fun y ↦ q y • (-y - eucGrad (fun z ↦ Real.log (ρ z (T_star - s))) y)) x := by
+  unfold reverseTransportOp; rfl
 
 /-- Reverse Fokker--Planck operator associated with pure Brownian forward diffusion
 $\partial_t \rho = \Delta \rho$:
@@ -407,7 +419,8 @@ theorem brownianReverseFokkerPlanckOp_def (ρ : EuclideanSpace ℝ (Fin d) → �
     (q : EuclideanSpace ℝ (Fin d) → ℝ) (s : ℝ) :
     brownianReverseFokkerPlanckOp ρ T_star q s = fun x ↦
       eucDiv (fun y ↦ q y • (-(2 : ℝ) • eucGrad (fun z ↦ Real.log (ρ z (T_star - s))) y)) x +
-        eucLaplacian q x := rfl
+        eucLaplacian q x := by
+  unfold brownianReverseFokkerPlanckOp; rfl
 
 /-- Pointwise evaluation of `brownianReverseFokkerPlanckOp`. -/
 @[simp, grind =]
@@ -415,7 +428,8 @@ theorem brownianReverseFokkerPlanckOp_apply (ρ : EuclideanSpace ℝ (Fin d) →
     (q : EuclideanSpace ℝ (Fin d) → ℝ) (s : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     brownianReverseFokkerPlanckOp ρ T_star q s x =
       eucDiv (fun y ↦ q y • (-(2 : ℝ) • eucGrad (fun z ↦ Real.log (ρ z (T_star - s))) y)) x +
-        eucLaplacian q x := rfl
+        eucLaplacian q x := by
+  unfold brownianReverseFokkerPlanckOp; rfl
 
 end Operators
 

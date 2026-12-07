@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fabia Bayer, Remco I. Leine, "Explicit
    error bounds and guaranteed convergence of the Koopman-Hill projection stability method for
-   linear time-periodic dynamics", arXiv:2503.21318v1, https://arxiv.org/abs/2503.21318, DOI:
+   linear time-periodic dynamics", arXiv:2503.21318v2, https://arxiv.org/abs/2503.21318, DOI:
    https://doi.org/10.1007/s00332-026-10287-3. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Normed.Ring.InfiniteSum
 /-!
 # Appendix A: Constructive Taylor Series for $\Phi(t)$ and $Q(t)$
 
-Formalizes Appendix A of `arXiv:2503.21318v1`, establishing closed-form series and recursive block
+Formalizes Appendix A of `arXiv:2503.21318v2`, establishing closed-form series and recursive block
 expressions for all higher time derivatives $\frac{d^l}{dt^l}\Phi(t)$ and
 $\frac{d^l}{dt^l}Q(t)$ of `TauCeti.dysonSeriesLeft J t` and `hillQ N ω Jc t`.
 
@@ -42,7 +42,7 @@ $\frac{d^l}{dt^l}Q(t)$ of `TauCeti.dysonSeriesLeft J t` and `hillQ N ω Jc t`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2503.21318v1`):
+* `main.tex` (`arXiv:2503.21318v2`):
   `\label{lem:app:Phi:Jn}` (L1378--L1425), `\label{eq:app:Phi:JPhi}` (L1381),
   `\label{eq:app:Phi:Jn:dot}` (L1396--L1408), `\label{eq:app:Phi:Jn:J}` (L1410--L1422),
   `\label{lem:app:Q:An}` (L1435--L1448), `\label{eq:app:Q:Qdot}` (L1438),

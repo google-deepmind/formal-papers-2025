@@ -30,7 +30,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 # Boundary-Constrained Approximation in $AC([a, b], E)$ (Theorem 3) and Non-RNP Counterexample
 
 This module formalizes **Theorem 3** of Biagio Ricceri's *A constrained approximation theorem for
-integral functionals on $L^p$* (`arXiv:2512.08347`, `arXiv:2512.08347v1`) together with its
+integral functionals on $L^p$* (`arXiv:2512.08347`, `arXiv:2512.08347v2`) together with its
 finite-dimensional specialization and a genuine separable Banach counterexample on
 $C_0(\mathbb{N}, \mathbb{R})$:
 

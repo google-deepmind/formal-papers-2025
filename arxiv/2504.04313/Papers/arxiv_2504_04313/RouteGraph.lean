@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ivan Z. Feng, "The Math Teaching Atlas:
-   Trails, Anchors, and Compass in Action", arXiv:2504.04313 (v1),
-   https://arxiv.org/abs/2504.04313v1, DOI: https://doi.org/10.5642/jhummath.ZXTF5739. Original
+   Trails, Anchors, and Compass in Action", arXiv:2504.04313 (v3),
+   https://arxiv.org/abs/2504.04313v3, DOI: https://doi.org/10.5642/jhummath.ZXTF5739. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Mathlib.Data.Set.Basic
 
 This module formalizes the foundational objects and elementary results from Sections 1--3 of
 Ivan Z. Feng, *The Math Teaching Atlas: Trails, Anchors, and Compass in Action*
-(`arXiv:2504.04313v1`):
+(`arXiv:2504.04313v3`):
 
 1. **Waypoints, route units, and pedagogical base fields**:
    directed route units `RouteUnit` (`A \xRightarrow{P} B`) with optional trail justifications,
@@ -55,7 +55,7 @@ Ivan Z. Feng, *The Math Teaching Atlas: Trails, Anchors, and Compass in Action*
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2504.04313v1`):
+- `main.tex` (`arXiv:2504.04313v3`):
   - Section 1.1: `RouteUnit`, `RouteUnit.isDefective`,
     `TwoWayRouteUnit`, `IsIrreducible`.
   - `\label{def:basefield}`: pedagogical base field `B : Set T`.

@@ -61,7 +61,7 @@ Formalizes Section 5 (`sec:application-key-results`) and Appendix C (`thm:polylo
   positivity in the Remark (L1135--1137) requires real $s > 1$ (witnessed in `Errata.lean`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_12297
 
@@ -142,12 +142,6 @@ theorem LSeriesSummable_rawWeight (s : ℂ) {q : ℂ} (hq : 1 < ‖q‖) :
       one_div_pow_eq_cpow_neg]
     push_cast; rfl
 
-/-- `LSeries` evaluation for the unnormalized weights `i ↦ 1_{i ≥ 2} q^{-i}` when `1 < ‖q‖`. -/
-theorem LSeries_rawWeight (s : ℂ) {q : ℂ} (hq : 1 < ‖q‖) :
-    LSeries (fun i : ℕ ↦ if i < 2 then 0 else q ^ (-(i : ℂ))) s =
-      Complex.polylog s (1 / q) - q⁻¹ := by
-  rw [LSeries_def₀ (by simp), polylog_sub_inv_eq_tsum s hq]
-
 /-- `LSeriesSummable` for `primeWeight q` when `1 < ‖q‖` and arbitrary `s : ℂ`. -/
 theorem LSeriesSummable_primeWeight (s : ℂ) {q : ℂ} (hq : 1 < ‖q‖) :
     LSeriesSummable (primeWeight q) s := by
@@ -166,7 +160,7 @@ theorem LSeriesSummable_primeWeight (s : ℂ) {q : ℂ} (hq : 1 < ‖q‖) :
 $A(s) = (q - 1) q (\mathrm{Li}_s(1/q) - q^{-1})$. -/
 theorem LSeries_primeWeight (s : ℂ) {q : ℂ} (hq : 1 < ‖q‖) :
     LSeries (primeWeight q) s = (q - 1) * q * (Complex.polylog s (1 / q) - q⁻¹) := by
-  rw [LSeries_def₀ (by simp), ← LSeries_rawWeight s hq, LSeries_def₀ (by simp), ← tsum_mul_left]
+  rw [LSeries_def₀ (by simp), polylog_sub_inv_eq_tsum s hq, ← tsum_mul_left]
   exact tsum_congr fun i ↦ by rw [primeWeight_def]; split_ifs <;> ring
 
 /-- Absolute convergence of $\sum_{n \ge 1} \mathfrak{S}(n, q) n^{-s}$ for $|q| > 1$ and
@@ -441,7 +435,7 @@ theorem riemannZeta_eq_LSeries_fejerSum_div_of_five_thirds_le {q s : ℂ} (hs : 
 /-- Analytic $q$-analog of the divisor-counting function $\tau(n)$ (Section 5.2, principal
 branch $(1/q)^z$):
 $\mathfrak{F}_\tau(z, q) = \sum_{i \ge 2} \frac{F(z, i)}{i^2} (1/q)^i - (1/q)^z$. -/
-noncomputable def qAnalogTau (q z : ℂ) : ℂ :=
+@[expose] noncomputable def qAnalogTau (q z : ℂ) : ℂ :=
   (∑' i : ℕ, if i < 2 then 0 else fejerTerm z i * (1 / q) ^ i) - (1 / q) ^ z
 
 /-- Definitional unfolding of `qAnalogTau`. -/
@@ -452,7 +446,7 @@ theorem qAnalogTau_def (q z : ℂ) :
 /-- Analytic $q$-analog of the sum-of-divisors function $\sigma(n)$ (Section 5.2, principal
 branch $(1/q)^z$):
 $\mathfrak{F}_\sigma(z, q) = \sum_{i \ge 2} \frac{F(z, i)}{i} (1/q)^i - z (1/q)^z$. -/
-noncomputable def qAnalogSigma (q z : ℂ) : ℂ :=
+@[expose] noncomputable def qAnalogSigma (q z : ℂ) : ℂ :=
   (∑' i : ℕ, if i < 2 then 0 else (fejerKernel z i / (i : ℂ)) * (1 / q) ^ i) -
     z * (1 / q) ^ z
 

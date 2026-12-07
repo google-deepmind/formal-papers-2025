@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christopher D. Sinclair, Jonathan M. Wells,
    "Hyperpfaffian Correlations for Beta-Ensembles: Beta an Even Square Integer",
-   arXiv:2509.05487 (v1), https://arxiv.org/abs/2509.05487. Original paper copyright (c) 2026
+   arXiv:2509.05487 (v2), https://arxiv.org/abs/2509.05487. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.Pi
 
 Formalizes Section 4 opening (`\label{sec:results}`, L571–628, including `\label{eq:Z}` and
 `\label{thm:main}`) and Section 5.1 (L1308–1383) of Christopher D. Sinclair and Jonathan M. Wells,
-*Hyperpfaffian Correlations for Beta-Ensembles: Beta an Even Square Integer* (`arXiv:2509.05487v1`).
+*Hyperpfaffian Correlations for Beta-Ensembles: Beta an Even Square Integer* (`arXiv:2509.05487v2`).
 
 ## Main declarations
 
@@ -48,13 +48,13 @@ Formalizes Section 4 opening (`\label{sec:results}`, L571–628, including `\lab
 
 ## Source correspondence
 
-* `arXiv:2509.05487v1`, Section 4 opening (`pfaffianext2_revised.tex`, L571–615, `\label{eq:Z}`):
+* `arXiv:2509.05487v2`, Section 4 opening (`pfaffianext2_revised.tex`, L571–615, `\label{eq:Z}`):
   `weightedPolyBlade`–`unifiedCorrelationFn_eq_integral_topIntegral_weightedPolyBlade`,
   `integralExteriorPower`–`integral_pi_topIntegral_mul_prod_real`, `gramVector`, `realGramVector`,
   `unifiedPartitionFn_eq_hyperpfaffianVec`, `betaPartitionFn_eq_hyperpfaffianVec_real`,
   `unifiedCorrelationFn_eq_topIntegral_gramVector`, `hyperpfaffianVec_gramVector_eq`,
   `topIntegral_prod_weightedPolyBlade_mul_gramVector_pow_eq`.
-* `arXiv:2509.05487v1`, Section 4 (`\label{thm:main}`, L616–628) & Section 5.1 (L1308–1383):
+* `arXiv:2509.05487v2`, Section 4 (`\label{thm:main}`, L616–628) & Section 5.1 (L1308–1383):
   `nodeShiftPoly`–`adaptedMonicFamily`, `isCompleteMonicFamily_adaptedMonicFamily`,
   `prod_polyBlade_adaptedMonicFamily`, `topIntegral_prefixIndices_mul_pow_pi`, `shiftedTailBlade`,
   `unifiedCorrelationFn_eq_hyperpfaffian_shiftedTailBlade`, `correlationGramVector`,

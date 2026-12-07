@@ -1,14 +1,16 @@
 # On Key Exchange Protocol Based on Two-Side Multiplication Action
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Alvaro Otero Sanchez, *On key exchange protocol based on Two-side
-multiplication action* (`arXiv:2504.15880v1`).
+multiplication action* (`arXiv:2504.15880v2`).
 
 ## Source & Attribution
 
 - **Title**: *On key exchange protocol based on Two-side multiplication action*
 - **Author(s)**: Alvaro Otero Sanchez
 - **Copyright**: Copyright © 2025 Alvaro Otero Sanchez (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.15880 (`arXiv:2504.15880v1`); arXiv cs.CR (2025)
+- **Source**: https://arxiv.org/abs/2504.15880 (`arXiv:2504.15880v2`); arXiv cs.CR (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ multiplication action* (`arXiv:2504.15880v1`).
 ## Overview and Mathematical Scope
 
 This formalization covers all definitions, cryptographic protocols, hardness problems, lemmas,
-propositions, and theorems of `arXiv:2504.15880v1` under standard Lean axioms (`propext`,
+propositions, and theorems of `arXiv:2504.15880v2` under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`):
 
 1. **General linear cryptanalysis of two-sided semiring action key exchange (Section 1)**:
@@ -70,7 +72,7 @@ propositions, and theorems of `arXiv:2504.15880v1` under standard Lean axioms (`
 
 ## Section-to-Module Mapping
 
-| Paper Section (`arXiv:2504.15880v1`) | Lean Module | Key Declarations |
+| Paper Section (`arXiv:2504.15880v2`) | Lean Module | Key Declarations |
 | :--- | :--- | :--- |
 | Section 1: General attack against two-side action | `Papers/arxiv_2504_15880/TwoSidedAction.lean` | `IsLeftSemimoduleAction`, `IsRightSemimoduleAction`, `moduleOfIsLeftSemimoduleAction`, `moduleOfIsRightSemimoduleAction`, `IsCommutativeSet`, `centralPolynomialSet`, `isCommutativeSet_centralPolynomialSet`, `twoSidedPublicKey`, `aliceSharedKey_eq_bobSharedKey`, `IsSAPSolution`, `IsSemiringDiffieHellmanKey`, `SemiringDecisionalProblem`, `diffieHellman_of_isSAPSolution`, `twoSidedPublicKey_centerLinearComb`, `general_attack_key_recovery`, `general_attack_exists_solution`, `exists_nontrivial_matrix_twoSidedAttack` |
 | Section 2.1: Digital semiring and circulant matrices | `Papers/arxiv_2504_15880/DigitalSemiring.lean` | `natDigitSum`, `DigitsSemiring`, `DigitsSemiring.add_eq_ite`, `DigitsSemiring.mul_eq_ite`, `DigitsSemiring.mul_le_left`, `DigitsSemiring.mul_le_right`, `circulantSubsemiring`, `circulantSubsemiring_mul_comm`, `circulantBasis`, `circulant_eq_sum_smul_circulantBasis` |
@@ -83,10 +85,10 @@ propositions, and theorems of `arXiv:2504.15880v1` under standard Lean axioms (`
 
 ## Formalization Notes
 
-Three minor statement slips in `Arkiv.tex` (`arXiv:2504.15880v1`) are
+Three minor statement slips in `Arkiv.tex` (`arXiv:2504.15880v2`) are
 repaired in the formalization while proving every downstream cryptanalysis theorem in full:
 
-1. **Digit-sum tie condition in Section 2.1 (`Arkiv.tex:267`, `arXiv:2504.15880v1`)**:
+1. **Digit-sum tie condition in Section 2.1 (`Arkiv.tex:267`, `arXiv:2504.15880v2`)**:
    - The prose on line 267 states that if $\delta(a) \leq \delta(y)$, then $x \otimes a \leq_W y$
      for all $x \in W$. In the tie case $\delta(a) = \delta(y)$ with $y <_N a$, the tie-breaking
      rule of Definition 2.1 yields $y <_W a$, so taking $x = \infty$ gives $x \otimes a = a
@@ -98,7 +100,7 @@ repaired in the formalization while proving every downstream cryptanalysis theor
      `Papers.arxiv_2504_15880.DigitsSemiring.mul_le_iff` and
      `Papers.arxiv_2504_15880.mul_add_eq_right_iff_le_digitsCoordBound`.
 
-2. **Active-coordinate minimum in $\max T_i$ over the digits semiring $W$ (`Arkiv.tex:269-274`, `arXiv:2504.15880v1`)**:
+2. **Active-coordinate minimum in $\max T_i$ over the digits semiring $W$ (`Arkiv.tex:269-274`, `arXiv:2504.15880v2`)**:
    - For a linear system $X H = Y$ over $W = \mathbb{N} \cup \{\infty\}$ and
      $T_i = \{x \in W : x \otimes H_i \oplus Y = Y\}$, the displayed formula on lines 269–273 writes
      $\max T_i = \infty$ if $H_i \leq_W Y$ and $\min_W Y$ otherwise. For a single scalar equation
@@ -118,7 +120,7 @@ repaired in the formalization while proving every downstream cryptanalysis theor
      `Papers.arxiv_2504_15880.digitsComponentMax_isMaximalLinearSolution`, and
      `Papers.arxiv_2504_15880.digital_attack_key_recovery`.
 
-3. **Explicit $\mathbb{F}_p$-bases of $A_2$ in Section 2.2 (`Arkiv.tex:446-454`, Equations (14)–(15), `arXiv:2504.15880v1`)**:
+3. **Explicit $\mathbb{F}_p$-bases of $A_2$ in Section 2.2 (`Arkiv.tex:446-454`, Equations (14)–(15), `arXiv:2504.15880v2`)**:
    - The displayed basis sets for $A_2 \leq R_2 = K^\alpha C_m y$ in Equations (14) and (15) omit
      the right reflection factor $y$ (writing elements in $R_1 = K C_m$ instead of $R_2$) and swap
      the parity labels ("if $m$ is even" vs. "if $m$ is odd"), placing the midpoint term

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. A. Vyguzov, F. S. Stonyakin,
-   "Frank-Wolfe Algorithms for (L0, L1)-smooth functions", arXiv:2510.16468,
+   "Frank-Wolfe Algorithms for (L0, L1)-smooth functions", arXiv:2510.16468 (v5),
    https://arxiv.org/abs/2510.16468, DOI: https://doi.org/10.23952/jnva.10.2026.3.05. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -13,9 +13,10 @@ module
 
 public import PaperLib.Optimization.FirstOrder.ProximalGradient
 public import Papers.arxiv_2510_16468.FixedStepsize
-public import Papers.arxiv_2510_16468.Geometry
 public import Papers.arxiv_2510_16468.Smoothness
 public import Papers.arxiv_2510_16468.StronglyConvexSet
+
+import Papers.arxiv_2510_16468.Geometry
 
 /-!
 # Linear Convergence Rates for Fixed-Stepsize $(L_0, L_1)$-Frank–Wolfe
@@ -23,12 +24,12 @@ public import Papers.arxiv_2510_16468.StronglyConvexSet
 Formalization of the regime-split linear convergence theorems for the fixed-parameter
 $(L_0, L_1)$-Frank–Wolfe algorithm on strongly convex domains and under the Polyak–Łojasiewicz
 condition from A. A. Vyguzov and F. S. Stonyakin, *Frank-Wolfe Algorithms for $(L_0, L_1)$-smooth
-functions* (`arXiv:2510.16468`, compiled source `FW_L0,L1.tex`), on
+functions* (`arXiv:2510.16468v5`, compiled source `FW_L0,L1.tex`), on
 general real Hilbert spaces `E`.
 
 ## Main declarations
 
-In `Papers.«arxiv-2510.16468».IsL0L1FWTraj`:
+In `Papers.arxiv_2510_16468.IsL0L1FWTraj`:
 
 - **Linear convergence on strongly convex sets**:
   `linear_rate_of_isStronglyConvexSet_of_isLocalL0L1Smooth`,
@@ -41,14 +42,14 @@ In `Papers.«arxiv-2510.16468».IsL0L1FWTraj`:
 
 ## Source correspondence
 
-Read against `FW_L0,L1.tex` (`arXiv:2510.16468v5`, in `Papers.«arxiv-2510.16468».IsL0L1FWTraj`):
+Read against `FW_L0,L1.tex` (`arXiv:2510.16468v5`, in `Papers.arxiv_2510_16468.IsL0L1FWTraj`):
 
-- Section 3.1, `\label{th:linear_strong_conv_set}` and Section 2,
-  `\label{tab:fw_convergence_summary}`:
+- Section 3.1, Theorem 1 (`FW_L0,L1.tex`, lines 331–340) and Section 2, Table 1
+  (`FW_L0,L1.tex`, lines 120–163):
   `linear_rate_of_isStronglyConvexSet_of_isLocalL0L1Smooth`,
   `linear_rate_of_isStronglyConvexSet_of_isL0L1Smooth`.
-- Section 3.2, `\label{th:linear_conv_pl_cond}` and Section 2,
-  `\label{tab:fw_convergence_summary}`:
+- Section 3.2, Theorem 2 (`FW_L0,L1.tex`, lines 444–454) and Section 2, Table 1
+  (`FW_L0,L1.tex`, lines 120–163):
   `linear_rate_of_isPolyakLojasiewicz_of_isLocalL0L1Smooth`,
   `linear_rate_of_isPolyakLojasiewicz_of_isL0L1Smooth`,
   `linear_rate_of_isPolyakLojasiewicz_diam_of_isLocalL0L1Smooth`,

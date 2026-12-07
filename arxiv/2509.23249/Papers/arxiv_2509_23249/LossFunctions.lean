@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir Fanaskov, Vladislav Trifonov,
    Alexander Rudikov, Ekaterina Muravleva, Ivan Oseledets, "Deep Learning for Subspace
-   Regression", arXiv:2509.23249 (v1), https://arxiv.org/abs/2509.23249. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Regression", arXiv:2509.23249 (v4), https://arxiv.org/abs/2509.23249. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import Mathlib.Tactic
 
 This module formalizes the subspace regression loss functions `L_1` and `L_2`, their Grassmannian
 and orthogonal-projector characterizations, and Theorem 1 of Fanaskov–Trifonov–Rudikov–Muravleva–
-Oseledets (*Deep Learning for Subspace Regression*, `arXiv:2509.23249v1`).
+Oseledets (*Deep Learning for Subspace Regression*, `arXiv:2509.23249v4`).
 
 ## Main declarations
 
@@ -52,14 +52,14 @@ Oseledets (*Deep Learning for Subspace Regression*, `arXiv:2509.23249v1`).
 
 - Section 2.1 (`subreg.tex:70-78`, `eq:loss_properties`): `loss1_eq_of_isRightGLEquiv`,
   `loss1_nonneg`, `loss1_eq_zero_iff`, `not_always_loss1_pos`.
-- Section 2.2.1 (`subreg.tex:123-134`, Theorem 1 `\label{th:loss_functions}`) & Appendix A
-  (`subreg.tex:364-402`, `\label{appendix:theorem_1}`): `orthProjector_eq_of_isReducedQR`,
-  `orthProjector_mul_unit`, `loss1OfQR_eq_loss1`, `theorem1_part1`,
-  `loss2_eq_norm_sq_orth_proj`, `loss2_eq_of_isRightGLEquiv`, `integral_loss2_eq_loss1`.
+- Section 2.2.1 (`subreg.tex:123-134`, Theorem 1) & Appendix A (`subreg.tex:364-402`):
+  `orthProjector_eq_of_isReducedQR`, `orthProjector_mul_unit`, `loss1OfQR_eq_loss1`,
+  `theorem1_part1`, `loss2_eq_norm_sq_orth_proj`, `loss2_eq_of_isRightGLEquiv`,
+  `integral_loss2_eq_loss1`.
 
 ## Formalization notes
 
-- `eq:loss_properties` (`subreg.tex:75`, `arXiv:2509.23249v1`) writes `L(A, B) > 0` alongside
+- `eq:loss_properties` (`subreg.tex:75`, `arXiv:2509.23249v4`) writes `L(A, B) > 0` alongside
   `L(A, B) = 0 iff S(B) ⊂ S(A)`. Since `L(A, B) = 0` when `S(B) ⊆ S(A)`, strict positivity
   fails in general (`not_always_loss1_pos`); the sharp repair is `0 ≤ loss1 A B`
   (`loss1_nonneg`, matching `L_1(A, B) ≥ 0` in `subreg.tex:134`).
@@ -233,7 +233,7 @@ private lemma orthProjector_mulVec_eq_self_iff {n k : ℕ} {A : Matrix (Fin n) (
 
 end OrthogonalProjectors
 
-/-! ### 2. Loss Function `L_1`, Chordal Distance, Theorem 1(1), and Case-1 Erratum -/
+/-! ### 2. Loss Function `L_1`, Chordal Distance, Theorem 1(1), and Nonnegativity Repair -/
 
 section LossOne
 
@@ -288,7 +288,8 @@ theorem loss1_eq_frobenius_norm_sq {n k p : ℕ}
       (1 / 2 : ℝ) * ‖orthProjector B - orthProjector A‖ ^ 2 - ((k : ℝ) - (p : ℝ)) / 2 := by
   rw [loss1_def, frobeniusSq_eq_frobenius_norm_sq]
 
-/-- Combined Frobenius-norm squared identity `(371)` under `Matrix.Norms.Frobenius`. -/
+/-- Combined Frobenius-norm squared identity `eq:L1_equivalent_form` (`subreg.tex:371`) under
+`Matrix.Norms.Frobenius`. -/
 theorem loss1_frobenius_norm_eq_of_isReducedQR {n k p : ℕ}
     {A Q_A : Matrix (Fin n) (Fin k) ℝ} {R_A : Matrix (Fin k) (Fin k) ℝ}
     {B Q_B : Matrix (Fin n) (Fin p) ℝ} {R_B : Matrix (Fin p) (Fin p) ℝ}
@@ -468,7 +469,7 @@ theorem loss1OfQR_eq_of_isReducedQR_isRightGLEquiv {n k p : ℕ}
     loss1_eq_of_isRightGLEquiv heqA heqB]
 
 /-- Counterexample refuting the literal strict inequality `L(A, B) > 0` in
-`eq:loss_properties` (`subreg.tex:75`, `arXiv:2509.23249v1`): when `S(B) ≤ S(A)`, `loss1 A B = 0`,
+`eq:loss_properties` (`subreg.tex:75`, `arXiv:2509.23249v4`): when `S(B) ≤ S(A)`, `loss1 A B = 0`,
 so `¬ (0 < loss1 A B)`. The sharp repair is `0 ≤ loss1 A B` (`loss1_nonneg`). -/
 theorem not_always_loss1_pos :
     ∃ A : Matrix (Fin 2) (Fin 2) ℝ, ∃ B : Matrix (Fin 2) (Fin 1) ℝ,

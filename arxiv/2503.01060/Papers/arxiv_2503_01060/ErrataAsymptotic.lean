@@ -46,10 +46,12 @@ necessity, and asymptotic convergence sections of `arXiv:2503.01060v1`:
    assumption holds at `(0, 0)`, including `IsMinOn`, `IsLocalMinOn`, and `SatisfiesCQ`, yet
    `¬ ce0Problem.IsKKTPoint 0 0`.
 2. **`ceRProblem` (Erratum R1/R2 — nonconvex compact `Sx`, `Sy` in Remark 1 and Remark 2)**:
-   `f = 0`, `g = 0`, `h(y) = 3 y₀² - 2 y₀³`, `F(x) = (x₀ + 99 (3 x₀² - 2 x₀³)) e₀`, `G = [1]`,
-   `Y = ℝ` on the compact nonconvex set `ceRS = {0, e₀}`. `SatisfiesSmoothAssump` holds with
-   `L_f = L_h = L_F = 1/10`, `M_F = 1`, `M_w = 102`, yet Remark 1's `psiLipConst` fails and
-   Remark 2's bounds `θ ≤ 2 L_h` and `β ≤ 2 L_ψ` fail.
+   `f = 0`, `g = δ_{ceRS}`, `h(y) = 3 y₀² - 2 y₀³`, `F(x) = (x₀ + 99 (3 x₀² - 2 x₀³)) e₀`,
+   `G = [1]`, `Y = ℝ` on the compact nonconvex set `ceRS = {0, e₀}`. All standing assumptions
+   hold (`g` is proper, lower semicontinuous, and prox-bounded, the feasible set is nonempty,
+   and the optimal value is finite), `SatisfiesSmoothAssump` holds with `L_f = L_h = L_F = 1/10`,
+   `M_F = 1`, `M_w = 102`, yet Remark 1's `psiLipConst` fails and Remark 2's bounds `θ ≤ 2 L_h`
+   and `β ≤ 2 L_ψ` fail.
 3. **`ce1Problem` (Erratum 1 — unguarded Hausdorff-distance dual step & Lyapunov decrease)**:
    `f = g = h = 0`, `F(x) = x`, `G = 1`, `Y = {0}`. Every standing assumption and the penalty
    threshold hold, the iterates converge to `0`, yet the unguarded dual-step bound and Lyapunov
@@ -67,6 +69,8 @@ necessity, and asymptotic convergence sections of `arXiv:2503.01060v1`:
   `ce0Problem_isMinOn`, `ce0Problem_isLocalMinOn`, `ce0Problem_satisfiesCQ`,
   `counterexample_lemma1_kkt`.
 - **Erratum R1/R2**: `ceRProblem`, `ceRS`, `ceRProblem_compact`,
+  `ceRProblem_g_lowerSemicontinuous`, `ceRProblem_g_proxBounded`,
+  `ceRProblem_feasible_nonempty`, `ceRProblem_optVal_bddBelow`,
   `ceRProblem_satisfiesSmoothAssump`, `ceRProblem_fderiv_F_bound`, `ceRProblem_mw_bound`,
   `counterexample_remark1_psiLipConst`, `counterexample_remark2_theta_bound`,
   `counterexample_remark2_beta_bound`.
@@ -320,7 +324,8 @@ theorem ce0Problem_isLocalMinOn :
 /-- Constraint qualification holds at `(0, 0)` for `ce0Problem`. -/
 theorem ce0Problem_satisfiesCQ : ce0Problem.SatisfiesCQ 0 0 := by
   rw [ConstrainedOptProblem.satisfiesCQ_iff]
-  refine ⟨ce0Problem_isFeasible_zero, fun v _ hv ↦ ?_, fun w _ hw ↦ ?_⟩
+  refine ⟨ce0Problem_isFeasible_zero, ce0Problem_contDiff_F.differentiable one_ne_zero 0,
+    fun v _ hv ↦ ?_, fun w _ hw ↦ ?_⟩
   · obtain ⟨lam, rfl⟩ := hv
     rw [ce0Problem_fderiv_F_zero, map_zero, zero_apply]
   · obtain ⟨lam, rfl⟩ := hw
@@ -334,7 +339,7 @@ theorem counterexample_lemma1_kkt : ¬ ce0Problem.IsKKTPoint 0 0 := by
   rw [ConstrainedOptProblem.isKKTPoint_iff]
   rintro ⟨lamStar, h⟩
   rw [ConstrainedOptProblem.isKKTWith_iff] at h
-  obtain ⟨_, _, hsub, _, _⟩ := h
+  obtain ⟨_, _, _, _, _, hsub, _, _⟩ := h
   rw [ce0Problem_grad_f_zero, ce0Problem_fderiv_F_zero, map_zero,
     zero_apply, sub_zero, VariationalAnalysis.mem_innerLimitingSubdiff_iff] at hsub
   have hg_eq : ce0Problem.g = fun _ : EuclideanSpace ℝ (Fin 1) ↦ ((0 : ℝ) : EReal) := by
@@ -574,6 +579,9 @@ theorem ce1Problem_satisfiesSmoothAssump :
   Lf_pos := one_pos
   Lh_pos := one_pos
   LF_pos := one_pos
+  diff_f := fun _ _ ↦ differentiableAt_const _
+  diff_h := fun _ _ ↦ differentiableAt_const _
+  diff_F := fun _ _ ↦ differentiableAt_id
   lip_grad_f := fun x _ x' _ ↦ by
     dsimp only [ce1Problem]
     rw [gradient_const_zero x, gradient_const_zero x']
@@ -893,6 +901,10 @@ theorem ce2Problem_satisfiesSmoothAssump :
   Lf_pos := one_pos
   Lh_pos := one_pos
   LF_pos := one_pos
+  diff_f := fun x _ ↦
+    ((hasStrictFDerivAt_norm_sq x).hasFDerivAt.const_mul (1 / 2 : ℝ)).differentiableAt
+  diff_h := fun _ _ ↦ differentiableAt_const _
+  diff_F := fun _ _ ↦ differentiableAt_const _
   lip_grad_f := fun x _ x' _ ↦ by
     dsimp only [ce2Problem]
     rw [gradient_half_norm_sq x, gradient_half_norm_sq x', one_mul]
@@ -1011,7 +1023,7 @@ theorem counterexample_theorem1_lsc_noncontinuous :
   rw [ConstrainedOptProblem.isKKTPoint_iff]
   rintro ⟨lamStar, h⟩
   rw [ConstrainedOptProblem.isKKTWith_iff] at h
-  obtain ⟨_, _, hsub, _, _⟩ := h
+  obtain ⟨_, _, _, _, _, hsub, _, _⟩ := h
   have hgf : gradient ce2Problem.f (0 : EuclideanSpace ℝ (Fin 1)) = 0 := by
     dsimp only [ce2Problem]; exact gradient_half_norm_sq 0
   have hdF : fderiv ℝ ce2Problem.F (0 : EuclideanSpace ℝ (Fin 1)) = 0 := by
@@ -1027,24 +1039,24 @@ end Counterexample2
 
 section CounterexampleRemark12
 
-/-- One-dimensional constrained problem with `f = 0`, `g = 0`, `h(y) = 3 y₀² - 2 y₀³`,
-`F(x) = (x₀ + 99 (3 x₀² - 2 x₀³)) e₀`, `G = [1]`, and `Y = ℝ`. On the nonconvex compact set
-`ceRS = {0, e₀}`, `∇h` and `DF` are `0`-Lipschitz (hence `1/10`-Lipschitz), while `ψ_ρ` and `h`
-violate Remark 1's `psiLipConst` and Remark 2's `2 L_h`, `2 L_ψ` majorization bounds. -/
-noncomputable def ceRProblem : ConstrainedOptProblem 1 1 1 where
-  f := fun _ ↦ 0
-  g := fun _ ↦ (0 : EReal)
-  h := fun y ↦ 3 * (y 0) ^ 2 - 2 * (y 0) ^ 3
-  F := fun x ↦ (x 0 + 99 * (3 * (x 0) ^ 2 - 2 * (x 0) ^ 3)) • EuclideanSpace.single 0 1
-  G := !![(1 : ℝ)]
-  Y := Set.univ
-
 /-- Nonconvex two-point compact subset `{0, e₀} ⊆ ℝ¹`. -/
 noncomputable def ceRS : Set (EuclideanSpace ℝ (Fin 1)) := {0, EuclideanSpace.single 0 1}
 
 private lemma ceRS_mem_iff (z : EuclideanSpace ℝ (Fin 1)) :
     z ∈ ceRS ↔ z = 0 ∨ z = EuclideanSpace.single 0 1 := by
   simp [ceRS]
+
+/-- One-dimensional constrained problem with `f = 0`, `g = δ_{ceRS}`, `h(y) = 3 y₀² - 2 y₀³`,
+`F(x) = (x₀ + 99 (3 x₀² - 2 x₀³)) e₀`, `G = [1]`, and `Y = ℝ`. On the nonconvex compact set
+`ceRS = {0, e₀}`, `∇h` and `DF` are `0`-Lipschitz (hence `1/10`-Lipschitz), while `ψ_ρ` and `h`
+violate Remark 1's `psiLipConst` and Remark 2's `2 L_h`, `2 L_ψ` majorization bounds. -/
+noncomputable def ceRProblem : ConstrainedOptProblem 1 1 1 where
+  f := fun _ ↦ 0
+  g := VariationalAnalysis.charIndicator ceRS
+  h := fun y ↦ 3 * (y 0) ^ 2 - 2 * (y 0) ^ 3
+  F := fun x ↦ (x 0 + 99 * (3 * (x 0) ^ 2 - 2 * (x 0) ^ 3)) • EuclideanSpace.single 0 1
+  G := !![(1 : ℝ)]
+  Y := Set.univ
 
 private lemma ceRProblem_grad_h (y : EuclideanSpace ℝ (Fin 1)) :
     gradient ceRProblem.h y = (6 * y 0 - 6 * (y 0) ^ 2) • EuclideanSpace.single 0 1 := by
@@ -1100,6 +1112,77 @@ private lemma ceRProblem_matrixCLM_G :
 theorem ceRProblem_compact : IsCompact ceRS := by
   simp [ceRS]
 
+/-- `ceRProblem.g = δ_{ceRS}` is lower semicontinuous. -/
+theorem ceRProblem_g_lowerSemicontinuous : LowerSemicontinuous ceRProblem.g := by
+  rw [lowerSemicontinuous_iff_isClosed_preimage]
+  intro c
+  rcases le_or_gt (0 : EReal) c with hc0 | hc0
+  · rcases eq_or_ne c ⊤ with rfl | htop
+    · convert isClosed_univ using 1
+      ext x; simp
+    · have hsub : ceRProblem.g ⁻¹' Iic c = ceRS := by
+        ext x
+        simp only [Set.mem_preimage, Set.mem_Iic, ceRProblem]
+        by_cases hx : x ∈ ceRS
+        · rw [VariationalAnalysis.charIndicator_of_mem hx]
+          simp [hc0, hx]
+        · rw [VariationalAnalysis.charIndicator_of_notMem hx]
+          simp [htop, hx]
+      rw [hsub]
+      exact ceRProblem_compact.isClosed
+  · have hsub : ceRProblem.g ⁻¹' Iic c = ∅ := by
+      ext x
+      simp only [Set.mem_preimage, Set.mem_Iic, Set.mem_empty_iff_false, iff_false, not_le,
+        ceRProblem]
+      by_cases hx : x ∈ ceRS
+      · rw [VariationalAnalysis.charIndicator_of_mem hx]
+        exact hc0
+      · rw [VariationalAnalysis.charIndicator_of_notMem hx]
+        exact hc0.trans_le le_top
+    rw [hsub]
+    exact isClosed_empty
+
+/-- `ceRProblem.g = δ_{ceRS}` is prox-bounded (of order `2`). -/
+theorem ceRProblem_g_proxBounded : VariationalAnalysis.IsHighOrderProxBounded ceRProblem.g 2 := by
+  dsimp only [ceRProblem]
+  rw [VariationalAnalysis.isHighOrderProxBounded_iff_pos_threshold,
+    VariationalAnalysis.highOrderProxThreshold_eq_top_of_bddBelow (c := 0) two_pos
+      (fun y ↦ by simpa using VariationalAnalysis.charIndicator_nonneg ceRS y)]
+  exact ENNReal.zero_lt_top
+
+/-- The feasible set of `ceRProblem` is nonempty (`(0, 0)` is feasible). -/
+theorem ceRProblem_feasible_nonempty : ∃ x y, ceRProblem.IsFeasible x y := by
+  refine ⟨0, 0, ?_⟩
+  rw [ConstrainedOptProblem.isFeasible_iff]
+  refine ⟨?_, trivial, ?_⟩
+  · have hmem : (0 : EuclideanSpace ℝ (Fin 1)) ∈ ceRS := by simp [ceRS]
+    simp [Convex.mem_effectiveDomain_iff, ceRProblem, VariationalAnalysis.charIndicator_of_mem hmem]
+  · simp [ConstrainedOptProblem.residual_def, ceRProblem]
+
+/-- The objective value of `ceRProblem` is bounded below by `0` on the feasible set (hence its
+optimal value is finite). -/
+theorem ceRProblem_optVal_bddBelow :
+    ∀ x y, ceRProblem.IsFeasible x y → ((0 : ℝ) : EReal) ≤ ceRProblem.objVal x y := by
+  intro x y hfeas
+  rw [ConstrainedOptProblem.isFeasible_iff] at hfeas
+  rcases hfeas with ⟨hx_dom, _, hres⟩
+  have hx_mem : x ∈ ceRS := by
+    by_contra hx
+    rw [Convex.mem_effectiveDomain_iff] at hx_dom
+    exact hx_dom.2 (by simp [ceRProblem, VariationalAnalysis.charIndicator_of_notMem hx])
+  have hy_eq : y = -ceRProblem.F x := by
+    rw [ConstrainedOptProblem.residual_def, ceRProblem_matrixCLM_G,
+      ContinuousLinearMap.id_apply] at hres
+    exact eq_neg_of_add_eq_zero_right hres
+  rw [ConstrainedOptProblem.objVal_def]
+  simp only [ceRProblem, zero_add, VariationalAnalysis.charIndicator_of_mem hx_mem, add_zero]
+  rw [EReal.coe_le_coe_iff, hy_eq]
+  rcases (ceRS_mem_iff x).1 hx_mem with rfl | rfl
+  · simp [ceRProblem]
+  · simp only [ceRProblem, PiLp.neg_apply, PiLp.smul_apply, PiLp.single_apply, ite_true,
+      one_pow, mul_one, smul_eq_mul]
+    norm_num
+
 /-- Global `C¹` smoothness of `ceRProblem.f`, `ceRProblem.h`, and `ceRProblem.F`. -/
 theorem ceRProblem_contDiff :
     ContDiff ℝ 1 ceRProblem.f ∧ ContDiff ℝ 1 ceRProblem.h ∧ ContDiff ℝ 1 ceRProblem.F := by
@@ -1116,13 +1199,17 @@ theorem ceRProblem_contDiff :
 theorem ceRProblem_satisfiesSmoothAssump :
     ceRProblem.SatisfiesSmoothAssump ceRS ceRS 1 (1 / 10) (1 / 10) (1 / 10) where
   compact_Sx := ceRProblem_compact
-  Sx_sub_dom := fun _ _ ↦ by simp [Convex.mem_effectiveDomain_iff, ceRProblem]
+  Sx_sub_dom := fun x hx ↦ by
+    simp [Convex.mem_effectiveDomain_iff, ceRProblem, VariationalAnalysis.charIndicator_of_mem hx]
   compact_Sy := ceRProblem_compact
   Sy_sub_Y := fun _ _ ↦ trivial
   sigma_pos := one_pos
   Lf_pos := by norm_num
   Lh_pos := by norm_num
   LF_pos := by norm_num
+  diff_f := fun x _ ↦ ceRProblem_contDiff.1.differentiable one_ne_zero x
+  diff_h := fun y _ ↦ ceRProblem_contDiff.2.1.differentiable one_ne_zero y
+  diff_F := fun x _ ↦ ceRProblem_contDiff.2.2.differentiable one_ne_zero x
   lip_grad_f := fun x _ x' _ ↦ by
     dsimp only [ceRProblem]
     rw [gradient_const_zero x, gradient_const_zero x', sub_self, norm_zero]

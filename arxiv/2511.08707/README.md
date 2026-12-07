@@ -1,5 +1,7 @@
 # Compositional Distributed Learning for Multi-View Perception: A Maximal Coding Rate Reduction Perspective (`arXiv:2511.08707v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the sound mathematical definitions, algorithm constructions, coding-rate
 bounds, and SVD subspace-fusion consistency theorems of Zhuojun Tian and Mehdi Bennis,
 *"Compositional Distributed Learning for Multi-View Perception: A Maximal Coding Rate Reduction
@@ -7,7 +9,7 @@ Perspective"*, `arXiv:2511.08707v1` (2025), together with formal counterexamples
 unqualified heterogeneous class-wise coding-rate claims in Lemma 2 and Theorem 1 and repairing the unshifted-denominator Wedin proof step in Theorem 2. Every declaration in `Papers.arxiv_2511_08707` is proved under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`), and unqualified heterogeneous class-wise
 extensions depending on the refuted Lemma 2 / Theorem 1 claims are omitted rather than proved
-conditionally; see `## Refuted Key Results` and `## Formalization Notes`.
+conditionally; see `## Formalization Notes`.
 
 ## Source & Attribution
 
@@ -33,50 +35,6 @@ conditionally; see `## Refuted Key Results` and `## Formalization Notes`.
 - **Out of Theorem Scope**: Section V (`Full.tex:285-400`, Figures 2–3, Table I) consists of
   empirical neural-network experiments on CIFAR-10 and ModelNet-10 and contains no mathematical
   theorems.
-
-## Refuted Key Results
-
-Two compiled coding-rate claims involving heterogeneous per-class orthogonal projections
-$\tilde{\bm{P}}_i = \mathrm{diag}(\{\bm{P}_{i,k}\}_{k=1}^K)$ and one proof step in Lemma 2 do not
-hold in the stated generality under standard Lean axioms (see `## Formalization Notes` below for
-mathematical details):
-
-- **Loewner sandwiching step in Proof of Lemma 2** (`\label{l2}`, `Full.tex:502`, `arXiv:2511.08707v1`):
-  The intermediate assertion $\bm{P}\bm{S}\bm{P} \preceq \bm{S}$ for an orthogonal projection
-  $\bm{P}$ and $\bm{S} \succeq 0$ is refuted by `Papers.arxiv_2511_08707.loewner_proj_sandwiched_not_le`.
-  (Both single-projection whole-space Lemma 2 and per-class $R^c$ Lemma 2 remain true and are
-  proved via Sylvester's determinant identity in `lemma2_codingRate_projected_le` and
-  `lemma2_blockClassCodingRate_projected_le`.)
-- **Heterogeneous class-wise whole-space coding-rate monotonicity in Lemma 2** (`\label{l2}`,
-  `Full.tex:214-215, 494-497`, `arXiv:2511.08707v1`): For distinct class-dependent orthogonal
-  projections $\{\bm{P}_{i,k}\}_{k=1}^K$ forming $\bm{Z}_i^P = [\bm{P}_{i,1}\bm{Z}_{i,1}, \dots,
-  \bm{P}_{i,K}\bm{Z}_{i,K}]$, the inequality $R(\bm{Z}_i^P, \epsilon) \le R(\bm{Z}_i, \epsilon)$
-  is refuted even for distinct unit-sphere normalized class feature blocks by
-  `Papers.arxiv_2511_08707.lemma2_classwise_projected_codingRate_refuted`.
-- **Heterogeneous class-wise linear trace bound and asymptotic scaling in Theorem 1** (`\label{t1}`,
-  `Full.tex:223-231, 509-531`, `arXiv:2511.08707v1`): Under class-dependent orthogonal projections
-  $\{\bm{P}_{i,k}\}_{k=1}^K$, both the linear residual bound
-  $|\mathcal{M}(\bm{Z}_i) - \mathcal{M}(\bm{Z}_i^P)| \le \frac{d}{m_i\epsilon^2}\varepsilon_i +
-  \sum_{k=1}^K \frac{d}{m_i\epsilon^2}\varepsilon_{i,k}$ and the $O(\delta + \sum_k \delta_k)$
-  corollary are refuted on unit-sphere features by
-  `Papers.arxiv_2511_08707.theorem1_classwise_linear_bound_refuted` and
-  `Papers.arxiv_2511_08707.theorem1_classwise_asymptotic_linear_refuted` (true scaling is
-  $\Omega(\sqrt{\varepsilon_i})$, matched by `mcr2_blockProjected_abs_sub_le_sqrt`). Joint
-  non-vacuity of the standing hypotheses is verified in
-  `Papers.arxiv_2511_08707.lemma2_and_theorem1_hypotheses_nonvacuous`.
-- **Dependents omitted (depend on refuted Lemma 2 `\label{l2}` and Theorem 1 `\label{t1}`)**:
-  unqualified heterogeneous class-wise whole-space monotonicity $R(\bm{Z}_i^P, \epsilon) \le
-  R(\bm{Z}_i, \epsilon)$ (`Full.tex:214-215, 494-497`), the heterogeneous class-wise linear MCR²
-  bound (`Full.tex:223-229, 509-529`), and the heterogeneous $O(\delta + \sum_k \delta_k)$
-  tolerance corollary (`Full.tex:230, 530`). The uniform-projection ($\bm{P}_{i,k} = \bm{P}$)
-  Theorem 1 holds in full and is proved in `theorem1_mcr2_projection_bound_uniform_sharp`,
-  `theorem1_mcr2_projection_bound_uniform`, `theorem1_mcr2_projection_bound_concat`, and
-  `theorem1_mcr2_tolerance_bound_uniform`.
-
-Additionally, the factor-1 unshifted-denominator Wedin proof step in Theorem 2 (`Full.tex:559-570`)
-is refuted by `Papers.arxiv_2511_08707.wedin_unshifted_ratio_refuted` and repaired via the
-unconditional factor-2 Yu–Wang–Samworth bound and the shifted-gap factor-1 bound (see
-`## Formalization Notes`).
 
 ## Formalization Notes
 
@@ -138,7 +96,8 @@ unconditional factor-2 Yu–Wang–Samworth bound and the shifted-gap factor-1 b
        (`codingRate_blockProjected_abs_sub_le_sqrt`, `mcr2_blockProjected_abs_sub_le_sqrt`, and
        `mcr2_blockProjected_abs_sub_le_sqrt_of_normalized` giving
        $\frac{d}{m_i\epsilon^2}\sqrt{m_i}\sqrt{\varepsilon_i} + \frac{d}{m_i\epsilon^2}\varepsilon_i$
-       under Eq. (5) normalization). The unqualified linear heterogeneous claims (`Full.tex:223-231`)
+       under Eq. (5) normalization). The unqualified linear heterogeneous claims (`Full.tex:223-229, 509-529`)
+       and the heterogeneous $O(\delta + \sum_k \delta_k)$ tolerance corollary (`Full.tex:230, 530`)
        are omitted.
 
 3. **Unshifted-Denominator Wedin Step in the Proof of Theorem 2 (`\label{t2}`, `Full.tex:559-570`, `arXiv:2511.08707v1`)**:

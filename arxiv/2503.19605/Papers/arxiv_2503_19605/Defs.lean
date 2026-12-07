@@ -27,7 +27,7 @@ bounds, sign-orthogonality identities, and exact bridges to `ProbabilityTheory` 
   with `signsEquivUnits` and sign-flip involution `rademacherFlip`.
 - `Papers.«arxiv-2503.19605».empiricalRademacherComplexity`: empirical Rademacher complexity
   $\widehat{\mathfrak{R}}_n(f; S)$ with absolute value inside the supremum.
-- `Papers.«arxiv-2503.19605».empiricalRademacherComplexity_without_abs`: one-sided empirical
+- `Papers.«arxiv-2503.19605».empiricalRademacherComplexityWithoutAbs`: one-sided empirical
   Rademacher complexity without absolute value inside the supremum.
 - `Papers.«arxiv-2503.19605».rademacherComplexity`: expected Rademacher complexity
   $\mathfrak{R}_n(f; \mu, X)$ over the i.i.d. product measure $\mu^{\otimes n}$.
@@ -49,11 +49,11 @@ Notational Conventions", and Section 7):
 - `empiricalRademacherComplexity` (Section 3)
 - `rademacherComplexity` (Section 3)
 - `uniformDeviation` (Section 3)
-- `empiricalRademacherComplexity_without_abs` and
+- `empiricalRademacherComplexityWithoutAbs` and
   `empiricalRademacherComplexity_without_abs_le` (Sections 3 and 7)
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -92,7 +92,7 @@ theorem sign_val_eq_neg_one_or_one {n : ℕ} (σ : Signs n) (k : Fin n) :
   rcases sign_val_eq_neg_one_or_one σ k with h | h <;> simp [h]
 
 /-- Canonical equivalence between `Signs n` and `Fin n → ℤˣ`. -/
-def signsEquivUnits (n : ℕ) : Signs n ≃ (Fin n → ℤˣ) where
+@[expose] def signsEquivUnits (n : ℕ) : Signs n ≃ (Fin n → ℤˣ) where
   toFun σ k := if (σ k : ℤ) = 1 then (1 : ℤˣ) else (-1 : ℤˣ)
   invFun ε k := ⟨(ε k : ℤ), by rcases Int.units_eq_one_or (ε k) with h | h <;> simp [h]⟩
   left_inv σ := by
@@ -118,7 +118,7 @@ def signsEquivUnits (n : ℕ) : Signs n ≃ (Fin n → ℤˣ) where
     (((signsEquivUnits n).symm ε k : ℤ) : ℝ) = ((ε k : ℤ) : ℝ) := rfl
 
 /-- Sign-flip involution flipping coordinate `k₀` of a Rademacher sign vector. -/
-def rademacherFlip {n : ℕ} (k₀ : Fin n) : Signs n ≃ Signs n where
+@[expose] def rademacherFlip {n : ℕ} (k₀ : Fin n) : Signs n ≃ Signs n where
   toFun σ k := if k = k₀ then ⟨-(σ k : ℤ), by
     have hs := (σ k).2
     simp only [Finset.mem_insert, Finset.mem_singleton] at hs ⊢
@@ -160,7 +160,8 @@ theorem sum_signs_mul_eq_zero {n : ℕ} {k₁ k₂ : Fin n} (hne : k₁ ≠ k₂
 
 /-- Empirical Rademacher complexity $\widehat{\mathfrak{R}}_n(f; S)$ of an indexed family
 `f : ι → α → ℝ` on sample `S : Fin n → α`. -/
-def empiricalRademacherComplexity {ι α : Type*} (n : ℕ) (f : ι → α → ℝ) (S : Fin n → α) : ℝ :=
+@[expose] def empiricalRademacherComplexity {ι α : Type*}
+    (n : ℕ) (f : ι → α → ℝ) (S : Fin n → α) : ℝ :=
   (Fintype.card (Signs n) : ℝ)⁻¹ *
     ∑ σ : Signs n, ⨆ i, |(n : ℝ)⁻¹ * ∑ k : Fin n, ((σ k : ℤ) : ℝ) * f i (S k)|
 
@@ -171,21 +172,21 @@ lemma empiricalRademacherComplexity_def {ι α : Type*} (n : ℕ) (f : ι → α
         ∑ σ : Signs n, ⨆ i, |(n : ℝ)⁻¹ * ∑ k : Fin n, ((σ k : ℤ) : ℝ) * f i (S k)| := rfl
 
 /-- One-sided empirical Rademacher complexity without absolute value inside the supremum. -/
-def empiricalRademacherComplexity_without_abs {ι α : Type*}
+@[expose] def empiricalRademacherComplexityWithoutAbs {ι α : Type*}
     (n : ℕ) (f : ι → α → ℝ) (S : Fin n → α) : ℝ :=
   (Fintype.card (Signs n) : ℝ)⁻¹ *
     ∑ σ : Signs n, ⨆ i, (n : ℝ)⁻¹ * ∑ k : Fin n, ((σ k : ℤ) : ℝ) * f i (S k)
 
-/-- Definitional expansion of `empiricalRademacherComplexity_without_abs`. -/
+/-- Definitional expansion of `empiricalRademacherComplexityWithoutAbs`. -/
 lemma empiricalRademacherComplexity_without_abs_def {ι α : Type*}
     (n : ℕ) (f : ι → α → ℝ) (S : Fin n → α) :
-    empiricalRademacherComplexity_without_abs n f S =
+    empiricalRademacherComplexityWithoutAbs n f S =
       (Fintype.card (Signs n) : ℝ)⁻¹ *
         ∑ σ : Signs n, ⨆ i, (n : ℝ)⁻¹ * ∑ k : Fin n, ((σ k : ℤ) : ℝ) * f i (S k) := rfl
 
 /-- Expected (distribution-dependent) Rademacher complexity $\mathfrak{R}_n(f; \mu, X)$ over the
 `n`-fold product measure $\mu^{\otimes n}$. -/
-def rademacherComplexity {ι α Ω : Type*} [MeasurableSpace Ω]
+@[expose] def rademacherComplexity {ι α Ω : Type*} [MeasurableSpace Ω]
     (n : ℕ) (f : ι → α → ℝ) (μ : Measure Ω) (X : Ω → α) : ℝ :=
   ∫ ω : Fin n → Ω, empiricalRademacherComplexity n f (X ∘ ω) ∂(Measure.pi fun _ : Fin n ↦ μ)
 
@@ -197,7 +198,7 @@ lemma rademacherComplexity_def {ι α Ω : Type*} [MeasurableSpace Ω]
   rfl
 
 /-- Uniform deviation (ULLN) functional $\mathrm{UD}_n(f; \mu, X; S)$. -/
-def uniformDeviation {ι α Ω : Type*} [MeasurableSpace Ω]
+@[expose] def uniformDeviation {ι α Ω : Type*} [MeasurableSpace Ω]
     (n : ℕ) (f : ι → α → ℝ) (μ : Measure Ω) (X : Ω → α) (S : Fin n → α) : ℝ :=
   ⨆ i, |(n : ℝ)⁻¹ * ∑ k : Fin n, f i (S k) - ∫ ω', f i (X ω') ∂μ|
 
@@ -262,7 +263,7 @@ theorem empiricalRademacherComplexity_le_of_bdd {ι α : Type*} {n : ℕ} {f : �
 complexity when the family is bounded on `S`. -/
 theorem empiricalRademacherComplexity_without_abs_le {ι α : Type*} {n : ℕ}
     {f : ι → α → ℝ} {S : Fin n → α} {b : ℝ} (hb : 0 ≤ b) (hf : ∀ i k, |f i (S k)| ≤ b) :
-    empiricalRademacherComplexity_without_abs n f S ≤ empiricalRademacherComplexity n f S := by
+    empiricalRademacherComplexityWithoutAbs n f S ≤ empiricalRademacherComplexity n f S := by
   rw [empiricalRademacherComplexity_without_abs_def, empiricalRademacherComplexity_def]
   refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun σ _ ↦ ?_)
     (inv_nonneg.mpr (Nat.cast_nonneg _))
@@ -295,11 +296,11 @@ theorem empiricalRademacherComplexity_eq_absEmpiricalRademacherComplexity
     div_eq_inv_mul (∑ σ : Signs n, g (signsEquivUnits n σ)) (Fintype.card (Signs n) : ℝ)]
   convert rfl
 
-/-- `empiricalRademacherComplexity_without_abs n f S` agrees with
+/-- `empiricalRademacherComplexityWithoutAbs n f S` agrees with
 `ProbabilityTheory.empiricalRademacherComplexity (Set.range f) S`. -/
 theorem empiricalRademacherComplexity_without_abs_eq
     {ι α : Type*} (n : ℕ) (f : ι → α → ℝ) (S : Fin n → α) :
-    empiricalRademacherComplexity_without_abs n f S =
+    empiricalRademacherComplexityWithoutAbs n f S =
       ProbabilityTheory.empiricalRademacherComplexity (Set.range f) S := by
   let g : (Fin n → ℤˣ) → ℝ := fun ε ↦
     sSup ((fun h : α → ℝ ↦

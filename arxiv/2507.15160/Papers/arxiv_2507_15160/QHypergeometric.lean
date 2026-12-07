@@ -44,15 +44,13 @@ Lean axioms.
 
 ## Source correspondence
 
-* Section 2 (`main.tex:228–256`): `\label{cauchy}` (`qBinomial_eq_tsum`), `\label{eqn_qgauss}`
-  (`qGauss_sum`), `\label{eqn_iden1}` (`qPochhammer_eq_div_qPochhammerInf`), `\label{eqn_iden2}`
-  (`qPochhammer_add_eq`), `\label{eqn2}` (`qPochhammerInf_neg_pow_mul`), and
-  `\label{eqn_ramanujan}` (`ramanujan_psi11`, `ramanujan_psi11_eq_tsum`).
-* Section 4 (`main.tex:479–503`): Corollary 1 `\label{cor_CGL}` (`genLambertSeries_cauchy`,
-  `cauchy_genLambert`).
-* Section 5 (`main.tex:559–588`): Corollary 2 `\label{cor_CGML}` (`genLambertMehler_cauchy`,
+* Section 2 (`main.tex:228–256`): Eq. (1) (`qBinomial_eq_tsum`), Eq. (2) (`qGauss_sum`),
+  Eq. (3) (`qPochhammer_eq_div_qPochhammerInf`), Eq. (4) (`qPochhammer_add_eq`), Eq. (5)
+  (`qPochhammerInf_neg_pow_mul`), and Eq. (8) (`ramanujan_psi11`, `ramanujan_psi11_eq_tsum`).
+* Section 4 (`main.tex:479–503`): Corollary 1 (`genLambertSeries_cauchy`, `cauchy_genLambert`).
+* Section 5 (`main.tex:559–588`): Corollary 2 (`genLambertMehler_cauchy`,
   `cauchy_genLambertMehler`).
-* Section 6 (`main.tex:627–654`): Corollary 3 `\label{cor_CGRL}` (`genLambertRogers_cauchy`,
+* Section 6 (`main.tex:627–654`): Corollary 3 (`genLambertRogers_cauchy`,
   `cauchy_genLambertRogers`).
 
 ## Formalization Notes

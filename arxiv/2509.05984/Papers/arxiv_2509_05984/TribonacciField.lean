@@ -18,9 +18,9 @@ import TauCeti.NumberTheory.Height.Absolute
 # Characteristic Polynomial, Binet Formula, Galois Structure, and Weil Height
 
 Characteristic cubic polynomial, Cardano radicals (`tribonacciW₁_def`, `tribonacciW₂_def`,
-`\label{Trib1}`–`\label{Trib2}`), bridges to `PaperLib.Real.tribonacciConstant`,
+Eqs. (2)–(3)), bridges to `PaperLib.Real.tribonacciConstant`,
 `PaperLib.Complex.tribonacciConj`, and `PaperLib.Polynomial.tribonacciPoly`, Vieta relations,
-Binet-like formula, enclosures, error bound, Lemma `\label{lem1}`, $\mathbb{Q}(\alpha)$,
+Binet-like formula, enclosures, error bound, Lemma 1, $\mathbb{Q}(\alpha)$,
 splitting field $\mathbb{K} = \mathbb{Q}(\alpha, \beta)$ with
 $\mathrm{Gal}(\mathbb{K}/\mathbb{Q}) \cong S_3$, Galois non-rationality of $\alpha^n$, and
 Weil height (`arXiv:2509.05984v1`, Section 2.1 lines 57–110 and Section 3.2 lines 308–312, 327).

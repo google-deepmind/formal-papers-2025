@@ -1,5 +1,7 @@
 # Cut Tracing with E-Graphs for Boolean FHE Circuit Synthesis (`arXiv:2506.12883`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the circuit model, cut-based optimization framework, e-graph cut-tracing
 architecture, HE-cost extraction algorithm, and concrete circuit and cycle-banning results from
 *Cut Tracing with E-Graphs for Boolean FHE Circuit Synthesis* (`arXiv:2506.12883v1`).

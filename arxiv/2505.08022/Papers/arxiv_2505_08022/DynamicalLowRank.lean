@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Steffen Schotthöfer, H. Lexie Yang, Stefan
    Schnake, "Dynamical Low-Rank Compression of Neural Networks with Robustness under Adversarial
-   Attacks", arXiv:2505.08022 (v1), https://arxiv.org/abs/2505.08022. Original paper copyright
+   Attacks", arXiv:2505.08022 (v3), https://arxiv.org/abs/2505.08022. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.NormNum
 This module formalizes Section 5 (`\label{sec:robustdlrt}`, `\label{alg_efficient_TDLRT}`,
 `\label{eq_basis_augmentation}`, `\label{eq_coeff_update}`, `output.tex:349-424`,
 `algs/main_algo.tex`, Figure 3 `\label{fig_manifold}`) of Schotthöfer, Yang, and Schnake
-(`arXiv:2505.08022v1`):
+(`arXiv:2505.08022v3`):
 
 - **Basis augmentation (`exists_augmented_basis_factor`)**: real column-space QR
   orthonormalization (`Matrix.exists_real_colSpace_factor`) of `Matrix.concatCols U G_U`,
@@ -66,7 +66,7 @@ This module formalizes Section 5 (`\label{sec:robustdlrt}`, `\label{alg_efficien
 
 ## Source correspondence
 
-- `output.tex` and `algs/main_algo.tex` (`arXiv:2505.08022v1`):
+- `output.tex` and `algs/main_algo.tex` (`arXiv:2505.08022v3`):
   - Section 5, Equation (6) (`\label{eq_basis_augmentation}`, lines 379–398) and Algorithm 1
     (`\label{alg_efficient_TDLRT}`, lines 11–14): `HasOrthonormalBasisSpan`,
     `exists_augmented_basis_factor`, `initAugmentedCoeff`, `augmented_reconstruct_eq`,

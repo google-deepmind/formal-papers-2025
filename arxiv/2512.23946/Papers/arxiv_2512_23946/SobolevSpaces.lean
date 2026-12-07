@@ -44,8 +44,8 @@ lemmas under standard Lean axioms.
 
 ## Source correspondence
 
-- `Navier-revision.tex` (`\label{PropMuC}`, `\label{PropOpe_P}`,
-  `\label{PropOpe_S}`, `\label{ThmSpectral}`): `unitIntervalOpens`, `L2Slab1D`, `H1ZeroSlab`,
+- `Navier-revision.tex` (Proposition 2.1, Proposition 3.1,
+  Proposition 3.2, Theorem 2.1): `unitIntervalOpens`, `L2Slab1D`, `H1ZeroSlab`,
   `H2ZeroSlab`, `H4Slab`.
 -/
 

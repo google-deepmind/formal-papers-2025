@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christoph Benzmüller, "Faithful Logic
-   Embeddings in HOL -- Deep and Shallow", arXiv:2502.19311 (v1),
+   Embeddings in HOL -- Deep and Shallow", arXiv:2502.19311 (v3),
    https://arxiv.org/abs/2502.19311. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ and 42 invalid formula–logic pairs out of 80) for $F_1$–$F_{10}$ across all 
 modal logic cube (`K`, `KT`, `KB`, `K4`, `KTB`, `KB4`, `S4`, `S5`) and across minimal shallow,
 maximal shallow, and deep embeddings (Section 8 and Appendix `*_further_tests_{1,2}*.thy`) from
 Christoph Benzmüller, *Faithful Logic Embeddings in HOL -- Deep and Shallow*
-(`arXiv:2502.19311v1`), under standard Lean axioms.
+(`arXiv:2502.19311v3`), under standard Lean axioms.
 
 ## Main declarations
 

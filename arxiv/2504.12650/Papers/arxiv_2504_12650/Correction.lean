@@ -87,7 +87,7 @@ Schur and matrix exponential formulas), and Appendix B Lemma 2 of Xi Wang and Vi
   (`mul_taspCorrection_mem_normalSpaceSO`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -106,7 +106,7 @@ def taspCorrection (Z : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
 
 /-- Definitional expansion of `taspCorrection`. -/
 theorem taspCorrection_def (Z : Matrix ι ι ℝ) :
-    taspCorrection Z = CFC.sqrt (1 - Zᵀ * Z) - 1 := rfl
+    taspCorrection Z = CFC.sqrt (1 - Zᵀ * Z) - 1 := by unfold taspCorrection; rfl
 
 /-- `taspCorrection Z` is always a symmetric matrix (`C ∈ \mathrm{Sym}(n)`). -/
 theorem taspCorrection_transpose (Z : Matrix ι ι ℝ) :
@@ -119,7 +119,7 @@ theorem taspCorrection_transpose (Z : Matrix ι ι ℝ) :
 /-- `taspCorrection Z` belongs to `symmSubmodule ι`. -/
 theorem taspCorrection_mem_symmSubmodule (Z : Matrix ι ι ℝ) :
     taspCorrection Z ∈ symmSubmodule ι :=
-  taspCorrection_transpose Z
+  mem_symmSubmodule_iff.mpr (taspCorrection_transpose Z)
 
 /-- For any $R_0 \in \mathrm{SO}(n)$, $R_0 \mathbf{C} \in N_{R_0}\mathrm{SO}(n)$. -/
 theorem mul_taspCorrection_mem_normalSpaceSO (R₀ : Matrix.specialOrthogonalGroup ι ℝ)
@@ -408,6 +408,7 @@ def blockIdDiag (n l : ℕ) (lam : Fin l → ℝ) : Matrix (Fin n) (Fin n) ℝ :
 /-- `blockSkewDiag n l lam` is skew-symmetric (`E_n(λ) ∈ \mathfrak{so}(n)`). -/
 theorem blockSkewDiag_mem_skewSymmSubmodule (n l : ℕ) (lam : Fin l → ℝ) :
     blockSkewDiag n l lam ∈ skewSymmSubmodule (Fin n) := by
+  rw [mem_skewSymmSubmodule_iff]
   ext i j
   simp only [Matrix.transpose_apply, Matrix.neg_apply, blockSkewDiag, Matrix.of_apply]
   by_cases h : j.1 / 2 < l ∧ j.1 / 2 = i.1 / 2

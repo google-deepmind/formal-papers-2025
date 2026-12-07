@@ -21,7 +21,7 @@ Depolarized pure-state quantum privacy mechanisms `Q_x = (μ / d) I_d + (1 - μ)
 classical-quantum channel validity range `μ ∈ [0, d / (d - 1)]`, pure-state overlap extrema,
 depolarizing-parameter thresholds, and necessary and sufficient `ε`-QLDP characterization,
 corresponding to Section V (up to Subsection V.A) and Section VIII.1 of Nam, Park, Lee, and Bae
-(`arXiv:2501.10152v1`).
+(`arXiv:2501.10152v4`).
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ corresponding to Section V (up to Subsection V.A) and Section VIII.1 of Nam, Par
 
 - `draft.tex`, Section `\label{sec:Q_mech}` (Footnote 1 and
   Subsection `Depolarizing parameter to satisfy \epsilon-QLDP`) and
-  Section `\label{sec:pfs}`, Subsection `\label{sec:Q_achiev_QLDP_pf}` (`arXiv:2501.10152v1`).
+  Section `\label{sec:pfs}`, Subsection `\label{sec:Q_achiev_QLDP_pf}` (`arXiv:2501.10152v4`).
 
 ## Formalization Notes
 

@@ -73,7 +73,7 @@ From `main.tex` (`arXiv:2504.19052v1`), Subsection 4.1
   `exists_primitive_prime_dvd_fib`.
 - Fibonacci powers of two ($1, 2, 8$, line 585): `fib_eq_two_pow_iff`,
   `exists_two_pow_fib_iff`.
-- $\{2, 3, 5, 7\}$-smooth Fibonacci classification (`\eqref{fm}`, lines 573–583):
+- $\{2, 3, 5, 7\}$-smooth Fibonacci classification (equation (4.1), lines 573–583):
   `maxPrimeFac_le_seven_iff_exists_sevenSmooth`, `fib_eq_sevenSmooth_iff`,
   `exists_sevenSmooth_fib_iff`, `maxPrimeFac_fib_le_seven_iff`.
 - Elimination of $4 \le n \le k + 1$ for $P_n^{(k)}$ (`main.tex` lines 571–587):
@@ -88,7 +88,7 @@ From `main.tex` (`arXiv:2504.19052v1`), Subsection 4.1
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_19052
 

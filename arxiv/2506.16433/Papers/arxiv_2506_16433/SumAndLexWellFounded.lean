@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iosif Petrakis, "Coinductive
-   well-foundedness", arXiv:2506.16433 (v1), https://arxiv.org/abs/2506.16433v1. Original paper
+   well-foundedness", arXiv:2506.16433 (v2), https://arxiv.org/abs/2506.16433v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.Data.Fin.Basic
 # Ordinal Sums, Coproducts, and Lexicographic Products of Well-Founded Sets
 
 This module formalizes Section 6 Part 2 (`\label{sec: wfs}`, `Constructive_LNP2.tex:1698-1783`) of
-Iosif Petrakis, *Coinductive well-foundedness* (`arXiv:2506.16433v1`), under standard Lean axioms:
+Iosif Petrakis, *Coinductive well-foundedness* (`arXiv:2506.16433v2`), under standard Lean axioms:
 the ordinal sum `\mathcal{X} + \mathcal{Y}`, the coproduct counterexample and sharp categorical
 repairs in `(\mathbf{SetExtIneq}, \mathbf{StrExtFun})` and
 `(\exists\mathbf{WFSet}, \mathbf{StrExtFunRel})`, and the lexicographic product

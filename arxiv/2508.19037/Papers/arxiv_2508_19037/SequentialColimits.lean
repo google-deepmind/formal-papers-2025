@@ -551,7 +551,7 @@ theorem colimitToContinuousMap_ι_app (c : Cocone X) (mc : Cocone (continuousMap
     colimitToContinuousMap K X c mc hmc (mc.ι.app n f) = (c.ι.app n).hom.comp f :=
   ConcreteCategory.congr_hom (hmc.fac _ n) f
 
-/-- **Proposition 3.6 (`\label{tfact}`, part 1)**: For a compact space `K` and a sequential
+/-- **Proposition 3.6 (part 1)**: For a compact space `K` and a sequential
 colimit `c` of `T₁` spaces along closed embeddings, `τ : colim_{n ∈ ℕ} C(K, X_n) → C(K, c.pt)` is
 bijective. -/
 theorem colimitToContinuousMap_bijective [CompactSpace K] (c : Cocone X) (hc : IsColimit c)
@@ -596,7 +596,7 @@ noncomputable def colimitToContinuousMapEquiv [CompactSpace K] (c : Cocone X) (h
     mc.pt ≃ C(K, c.pt) :=
   Equiv.ofBijective _ (colimitToContinuousMap_bijective K X c hc hstep mc hmc)
 
-/-- **Proposition 3.6 (`\label{tfact}`, equivariance)**: The bijection `τ` is `G`-equivariant
+/-- **Proposition 3.6 (equivariance)**: The bijection `τ` is `G`-equivariant
 with respect to the conjugation action `conjAct` on mapping spaces. -/
 theorem colimitToContinuousMap_equivariant [MulAction G K] [ContinuousConstSMul G K]
     [∀ n : ℕ, MulAction G (X.obj n)] [∀ n : ℕ, ContinuousConstSMul G (X.obj n)]
@@ -719,7 +719,7 @@ theorem colimitToEquivariantMap_ι_app (H : Subgroup G) [MulAction G K]
     ConcreteCategory.congr_hom (hemc.fac _ n) f
   exact congrArg EquivariantMap.toContinuousMap h1
 
-/-- **Proposition 3.6 (`\label{tfact}`, part 2)**: For every subgroup `H ≤ G` and compact
+/-- **Proposition 3.6 (part 2)**: For every subgroup `H ≤ G` and compact
 `G`-space `K`, `τ^H : colim_{n ∈ ℕ} EquivariantMap H K X_n ≃ EquivariantMap H K c.pt` is a
 bijection. -/
 noncomputable def colimitToEquivariantMapEquiv [CompactSpace K] (H : Subgroup G) [MulAction G K]

@@ -49,7 +49,7 @@ results (`prop:adanag_local_smooth`, `thm:adanag_local_smooth`) from Appendix B.
 All theorems are proved under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -72,7 +72,7 @@ def adaNAGRadiusSeq (g : E → E) (x₀ xStar : E) (s₀ : ℝ) (x : ℕ → E) 
 /-- Definitional unfolding of `adaNAGRadiusSeq`. -/
 theorem adaNAGRadiusSeq_def (g : E → E) (x₀ xStar : E) (s₀ : ℝ) (x : ℕ → E) (s : ℕ → ℝ) (k : ℕ) :
     adaNAGRadiusSeq g x₀ xStar s₀ x s k =
-      Real.sqrt (2 * adaNAGLyapM1 g x₀ s₀ xStar) + ∑ i ∈ Finset.range k, s i * ‖g (x i)‖ := rfl
+      Real.sqrt (2 * adaNAGLyapM1 g x₀ s₀ xStar) + ∑ i ∈ Finset.range k, s i * ‖g (x i)‖ := by rfl
 
 /-- At `k = 0`, `adaNAGRadiusSeq ... 0 = √(2 * V_{-1})`. -/
 @[simp] theorem adaNAGRadiusSeq_zero (g : E → E) (x₀ xStar : E) (s₀ : ℝ) (x : ℕ → E)
@@ -90,7 +90,8 @@ theorem adaNAGRadiusSeq_succ (g : E → E) (x₀ xStar : E) (s₀ : ℝ) (x : �
 private theorem norm_x0_sq_le_two_lyapM1 (g : E → E) (x₀ xStar : E) (s₀ : ℝ) :
     ‖x₀ - xStar‖ ^ 2 ≤ 2 * adaNAGLyapM1 g x₀ s₀ xStar := by
   rw [adaNAGLyapM1_def]
-  have hsum : 0 < alphaTilde0 + alphaSeq 0 := add_pos (alphaPos_mem_Ioo 0).1 (alphaSeq_pos 0)
+  have hsum : 0 < alphaTilde0 + alphaSeq 0 :=
+    add_pos (lt_trans (by norm_num) alphaTilde0_bounds.1) (alphaSeq_pos 0)
   have ha0 := alphaSeq_pos 0; have hth2 := thetaSeq_pos 2
   have hnn : 0 ≤ s₀ ^ 2 * (alphaTilde0 + alphaSeq 0) * alphaSeq 0 * thetaSeq 2 ^ 2 * ‖g x₀‖ ^ 2 :=
     by positivity
@@ -290,8 +291,10 @@ theorem adaNAGRelaxed_boundedness_locally {N : ℕ} (hN : 3 ≤ N) {ε : ℝ} (h
       linarith
     · rw [show m = N + (m - N) by omega, Finset.sum_range_add]
       exact add_le_add_right (htail_bd (m - N)) _
-  refine boundedness_of_summable_sq_mul rfl (adaNAGRelaxedS_pos N hε.le hconv hf x₀ hs₀)
-    (fun k ↦ adaNAGRelaxedX_succ N ε f g x₀ s₀ k) (fun k ↦ ?_) hsum_sq
+  refine boundedness_of_summable_sq_mul (adaNAGRelaxedX_zero ..)
+    (adaNAGRelaxedS_pos N hε.le hconv hf x₀ hs₀)
+    (fun k ↦ by rw [← adaNAGRelaxedY_def]; exact adaNAGRelaxedX_succ N ε f g x₀ s₀ k)
+    (fun k ↦ ?_) hsum_sq
   have hVk : (1 / 2 : ℝ) * ‖adaNAGRelaxedZ N ε f g x₀ s₀ (k + 1) - xStar‖ ^ 2 ≤
       adaNAGRelaxedLyap N ε f g x₀ s₀ xStar k := by
     rw [adaNAGRelaxedLyap_def]
@@ -367,8 +370,8 @@ theorem adaNAG_boundedness {f : E → ℝ} {g : E → E} {L : ℝ}
             (L ^ 2 * (1 / adaNAGConstTight) ^ 2 * adaNAGRExact g x₀ s₀ L xStar) :=
         mul_le_mul_of_nonneg_left
           (adaNAG_grad_norm_sum_bound hconv hsmooth hL hmin hL₀ hs₀_ge n) (by positivity)
-  refine boundedness_of_summable_sq_mul rfl (adaNAGS_pos hconv hf x₀ hs₀)
-    (fun k ↦ adaNAGX_succ f g x₀ s₀ k) (fun k ↦ ?_) hsum_sq
+  refine boundedness_of_summable_sq_mul (adaNAGX_zero ..) (adaNAGS_pos hconv hf x₀ hs₀)
+    (fun k ↦ by rw [← adaNAGY_def]; exact adaNAGX_succ f g x₀ s₀ k) (fun k ↦ ?_) hsum_sq
   have hVk : (1 / 2 : ℝ) * ‖adaNAGZ f g x₀ s₀ (k + 1) - xStar‖ ^ 2 ≤
       adaNAGLyap f g x₀ s₀ xStar k := by
     rw [adaNAGLyap_def]
@@ -399,7 +402,7 @@ def adaNAGLocalRegion (x₀Tilde xStar : E) (Rbar : ℝ) : Set E :=
 /-- Definitional unfolding of `adaNAGLocalRegion`. -/
 theorem adaNAGLocalRegion_def (x₀Tilde xStar : E) (Rbar : ℝ) :
     adaNAGLocalRegion x₀Tilde xStar Rbar =
-      closedBall xStar (3 * Rbar) ∪ closedBall xStar (3 * ‖x₀Tilde - xStar‖) := rfl
+      closedBall xStar (3 * Rbar) ∪ closedBall xStar (3 * ‖x₀Tilde - xStar‖) := by rfl
 
 end LocalRegion
 
@@ -547,13 +550,16 @@ theorem one_div_le_adaNAGRelaxedBigS_of_ball {N : ℕ} {ε : ℝ} {f : E → ℝ
     rw [mem_closedBall, dist_eq_norm]; linarith [norm_nonneg (x₀Tilde - xStar)]
   have hL₀_le : initialGuessL0 g x₀ x₀Tilde ≤ L :=
     initialGuessL0_le_of_lipschitzOn hL.le hlip (Or.inl hx0_ball) (Or.inr hx0T_ball)
-  refine one_div_le_recInvMin hL₀ hL k
+  rw [adaNAGRelaxedBigS_def]
+  refine one_div_le_recInvMin (by rw [adaNAGRelaxedLSeq_zero]; exact hL₀) hL k
     (fun j _ ↦ match j with
-      | 0 => hL₀.le
-      | m + 1 => adaNAGRelaxedL_nonneg N ε hconv hf x₀ s₀ m)
+      | 0 => by rw [adaNAGRelaxedLSeq_zero]; exact hL₀.le
+      | m + 1 => by rw [adaNAGRelaxedLSeq_succ]; exact adaNAGRelaxedL_nonneg N ε hconv hf x₀ s₀ m)
     (fun j _ ↦ match j with
-      | 0 => hL₀_le
-      | m + 1 => stepLipEst_le_of_closedBall hconv hf hL
+      | 0 => by rw [adaNAGRelaxedLSeq_zero]; exact hL₀_le
+      | m + 1 => by
+        rw [adaNAGRelaxedLSeq_succ, adaNAGRelaxedL_def]
+        exact stepLipEst_le_of_closedBall hconv hf hL
           (fun u hu v hv ↦ hlip u (Or.inl hu) v (Or.inl hv)) (hx_ball m) (hx_ball (m + 1)))
 
 /-- **Repaired Corollary B.5 (`lemma:stepsize_constant_lowerbound_locally_smooth`,
@@ -633,7 +639,7 @@ theorem adaNAGRates_def (f : E → ℝ) (g : E → E) (x : ℕ → E) (xStar : E
             (163 * L ^ 2 / ∑ i ∈ Finset.Icc 1 k, thetaSeq (i + 2) ^ 2) * R ∧
           (163 * L ^ 2 / ∑ i ∈ Finset.Icc 1 k, thetaSeq (i + 2) ^ 2) * R ≤
             (1956 * L ^ 2 / ((k : ℝ) * ((k : ℝ) ^ 2 + 12 * (k : ℝ) + 47))) * R) ∧
-        (fun k : ℕ ↦ adaNAGMinGradSq g x k) =O[atTop] (fun k : ℕ ↦ L ^ 2 / (k : ℝ) ^ 3)) := rfl
+        (fun k : ℕ ↦ adaNAGMinGradSq g x k) =O[atTop] (fun k : ℕ ↦ L ^ 2 / (k : ℝ) ^ 3)) := by rfl
 
 private theorem adaNAGRates_mono_R {f : E → ℝ} {g : E → E} {x : ℕ → E} {xStar : E}
     {L R₁ R₂ : ℝ} (hL : 0 < L) (hR12 : R₁ ≤ R₂) (hR1 : 0 ≤ R₁)
@@ -796,8 +802,9 @@ private theorem adaNAGRelaxed_rates_of_ball {N : ℕ} (hN : 3 ≤ N) {ε : ℝ} 
         · refine le_min hbranch1 ?_
           have hL_pos := lt_of_le_of_ne
             (adaNAGRelaxedL_nonneg N ε hconv hf x₀ s₀ (m + 1)) (Ne.symm hL0)
-          have hL_ub : adaNAGRelaxedL N ε f g x₀ s₀ (m + 1) ≤ L :=
-            stepLipEst_le_of_closedBall hconv hf hL
+          have hL_ub : adaNAGRelaxedL N ε f g x₀ s₀ (m + 1) ≤ L := by
+            rw [adaNAGRelaxedL_def]
+            exact stepLipEst_le_of_closedBall hconv hf hL
               (fun u hu v hv ↦ hlip u (Or.inl hu) v (Or.inl hv))
               (hx_ball (m + 1)) (hx_ball (m + 2))
           have hdiv_ge := div_le_div₀
@@ -1046,5 +1053,285 @@ theorem adaNAG_thm_local_smooth_rounded_proper [ProperSpace E] {f : E → ℝ} {
     ((by norm_num : (1e-6 : ℝ) ≤ 0.3).trans barEpsilon_three_gt.le) hconv hf hmin hL₀
 
 end StepsizeAndRates
+
+section ConditionalMainTight
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- **Conditional `lemma:stepsize_lowerbound`**: whenever the `k = 2` step-size condition
+`s₂ ≥ (adaNAGConst / α₂) * S₂` holds, the paper's `adaNAGConst = α₂² α₃ / (α₃ + α₂²)` step-size
+lower bound `s_k ≥ (adaNAGConst / α_k) * S_k` holds for all `k ≥ 1`. -/
+theorem adaNAG_stepsize_lowerbound_of_step2 {f : E → ℝ} {g : E → E}
+    (hconv : ConvexOn ℝ univ f) (hf : IsLocallySmooth f g) (x₀ : E) {s₀ L₀ : ℝ}
+    (hL₀ : 0 < L₀) (hs₀ : adaNAGR0 / L₀ ≤ s₀)
+    (hstep2 : (adaNAGConst / alphaSeq 2) * adaNAGBigS f g x₀ s₀ L₀ 2 ≤ adaNAGS f g x₀ s₀ 2)
+    {k : ℕ} (hk : 1 ≤ k) :
+    (adaNAGConst / alphaSeq k) * adaNAGBigS f g x₀ s₀ L₀ k ≤ adaNAGS f g x₀ s₀ k := by
+  rcases eq_or_lt_of_le hk with rfl | hk2
+  · exact adaNAGS_one_ge_adaNAGConst f g x₀ hL₀ hs₀
+  · have hk_ge2 : 2 ≤ k := hk2
+    clear hk hk2
+    induction k, hk_ge2 using Nat.le_induction with
+    | base => exact hstep2
+    | succ m hm ih =>
+      obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le hm
+      have ha2 := alphaSeq_pos (n + 2)
+      have ha3 := alphaSeq_pos (n + 3)
+      have hc_pos : 0 < adaNAGConst / alphaSeq (n + 3) := div_pos adaNAGConst_pos ha3
+      rw [show 2 + n + 1 = (n + 1) + 2 by omega, adaNAGS_succ_succ]
+      refine le_adaMinInv_of_le ?_ (fun hne ↦ ?_)
+      · have hS_le : adaNAGBigS f g x₀ s₀ L₀ (n + 3) ≤ adaNAGBigS f g x₀ s₀ L₀ (n + 2) := by
+          rw [show n + 3 = (n + 2) + 1 by omega, adaNAGBigS_succ]; exact adaMinInv_le_left _ _ _
+        have heq : (adaNAGConst / alphaSeq (n + 3)) * adaNAGBigS f g x₀ s₀ L₀ (n + 2) =
+            (alphaSeq (n + 2) / alphaSeq (n + 3)) *
+              ((adaNAGConst / alphaSeq (n + 2)) * adaNAGBigS f g x₀ s₀ L₀ (n + 2)) := by
+          field_simp [ha2.ne', ha3.ne']
+        have h1 : (adaNAGConst / alphaSeq (n + 3)) * adaNAGBigS f g x₀ s₀ L₀ (n + 3) ≤
+            (adaNAGConst / alphaSeq (n + 3)) * adaNAGBigS f g x₀ s₀ L₀ (n + 2) :=
+          mul_le_mul_of_nonneg_left hS_le hc_pos.le
+        have ih' : (adaNAGConst / alphaSeq (n + 2)) * adaNAGBigS f g x₀ s₀ L₀ (n + 2) ≤
+            adaNAGS f g x₀ s₀ (n + 2) := by
+          simpa only [show 2 + n = n + 2 by omega] using ih
+        have h2 : (adaNAGConst / alphaSeq (n + 3)) * adaNAGBigS f g x₀ s₀ L₀ (n + 2) ≤
+            (alphaSeq (n + 2) / alphaSeq (n + 3)) * adaNAGS f g x₀ s₀ (n + 2) :=
+          heq ▸ mul_le_mul_of_nonneg_left ih' (div_nonneg ha2.le ha3.le)
+        simpa only [show n + 1 + 1 = n + 2 by omega, show n + 1 + 2 = n + 3 by omega] using
+          h1.trans h2
+      · have hS_div : adaNAGBigS f g x₀ s₀ L₀ (n + 3) ≤ 1 / adaNAGL f g x₀ s₀ (n + 2) := by
+          rw [show n + 3 = (n + 2) + 1 by omega, adaNAGBigS_succ]; exact adaMinInv_le_div hne
+        have hL_pos := lt_of_le_of_ne (adaNAGL_nonneg hconv hf x₀ s₀ (n + 2)) (Ne.symm hne)
+        have hmono := adaNAG_step_coeff_mono (le_refl 0) (by omega : 2 ≤ 2) (by omega : 2 ≤ n + 2)
+        simp only [add_zero, mul_one] at hmono
+        have hC_le : adaNAGConst ≤ alphaSeq (n + 2) ^ 2 * alphaSeq (n + 3) /
+            (alphaSeq (n + 3) + alphaSeq (n + 2) ^ 2) := by
+          simpa [adaNAGConst_def] using hmono
+        have hden : alphaSeq (n + 3) + alphaSeq (n + 2) ^ 2 ≠ 0 := by positivity
+        have hid : (alphaSeq (n + 2) ^ 2 * alphaSeq (n + 3) /
+            (alphaSeq (n + 3) + alphaSeq (n + 2) ^ 2)) / alphaSeq (n + 3) =
+            alphaSeq (n + 2) ^ 2 / (alphaSeq (n + 3) + alphaSeq (n + 2) ^ 2) := by
+          field_simp [ha3.ne', hden]
+        have hcoeff : adaNAGConst / alphaSeq (n + 3) ≤
+            alphaSeq (n + 2) ^ 2 / (alphaSeq (n + 3) + alphaSeq (n + 2) ^ 2) := by
+          linarith [div_le_div_of_nonneg_right hC_le ha3.le]
+        have h1 := mul_le_mul_of_nonneg_left hS_div hc_pos.le
+        have h2 := div_le_div_of_nonneg_right hcoeff hL_pos.le
+        have h3 : (adaNAGConst / alphaSeq (n + 3)) * (1 / adaNAGL f g x₀ s₀ (n + 2)) =
+            (adaNAGConst / alphaSeq (n + 3)) / adaNAGL f g x₀ s₀ (n + 2) := by ring
+        simpa only [show n + 1 + 1 = n + 2 by omega, show n + 1 + 2 = n + 3 by omega] using
+          h1.trans (h3.symm ▸ h2)
+
+private theorem div_thetaSeq_add_two_sq_le {c : ℝ} (hc : 0 ≤ c) (k : ℕ) :
+    (c / 4) / thetaSeq (k + 2) ^ 2 ≤ c / ((k : ℝ) + 4) ^ 2 := by
+  have hth := half_add_two_le_thetaSeq (k + 2)
+  have hsq : ((k : ℝ) + 4) ^ 2 ≤ 4 * thetaSeq (k + 2) ^ 2 := by
+    have hpow := pow_le_pow_left₀ (by positivity : (0 : ℝ) ≤ (((k + 2 : ℕ) : ℝ) + 2) / 2) hth 2
+    push_cast at hpow; linarith
+  exact (div_le_div_of_nonneg_left hc (by positivity) hsq).trans_eq' (by ring)
+
+/-- **Conditional `thm:main_tight` with paper's exact constants `5.5 / 22 / 120 / 1440`**:
+whenever `s₂ ≥ (adaNAGConst / α₂) * S₂` holds (the sole step where `adaNAGConst` fails in
+general), all four bounds of `thm:main_tight` hold with `adaNAGRExact` and the paper's stated
+rate constants `5.5`, `22`, `120`, `1440`. -/
+theorem adaNAG_main_tight_exact_of_step2 {f : E → ℝ} {g : E → E} {L : ℝ}
+    (hconv : ConvexOn ℝ univ f) (hsmooth : TauCeti.HasLipschitzGrad L f g) (hL : 0 < L)
+    {x₀ x₀Tilde xStar : E} (hmin : IsMinOn f univ xStar)
+    (hL₀ : 0 < initialGuessL0 g x₀ x₀Tilde)
+    {s₀ : ℝ} (hs₀_ge : adaNAGR0 / initialGuessL0 g x₀ x₀Tilde ≤ s₀)
+    (hstep2 : (adaNAGConst / alphaSeq 2) *
+      adaNAGBigS f g x₀ s₀ (initialGuessL0 g x₀ x₀Tilde) 2 ≤ adaNAGS f g x₀ s₀ 2) :
+    let R := adaNAGRExact g x₀ s₀ L xStar
+    (∀ k : ℕ, f (adaNAGX f g x₀ s₀ k) - f xStar ≤ (5.5 * L / thetaSeq (k + 2) ^ 2) * R ∧
+      (5.5 * L / thetaSeq (k + 2) ^ 2) * R ≤ (22 * L / ((k : ℝ) + 4) ^ 2) * R) ∧
+    (fun k : ℕ ↦ f (adaNAGX f g x₀ s₀ k) - f xStar) =O[atTop] (fun k : ℕ ↦ L / (k : ℝ) ^ 2) ∧
+    (∀ k : ℕ, ∀ hk : 0 < k,
+      (Finset.Icc 1 k).inf' (Finset.nonempty_Icc.mpr hk)
+          (fun i ↦ ‖g (adaNAGX f g x₀ s₀ i)‖ ^ 2) ≤
+        (120 * L ^ 2 / ∑ i ∈ Finset.Icc 1 k, thetaSeq (i + 2) ^ 2) * R ∧
+      (120 * L ^ 2 / ∑ i ∈ Finset.Icc 1 k, thetaSeq (i + 2) ^ 2) * R ≤
+        (1440 * L ^ 2 / ((k : ℝ) * ((k : ℝ) ^ 2 + 12 * (k : ℝ) + 47))) * R) ∧
+    (fun k : ℕ ↦ adaNAGMinGradSq g (adaNAGX f g x₀ s₀) k) =O[atTop]
+      (fun k : ℕ ↦ L ^ 2 / (k : ℝ) ^ 3) := by
+  intro R
+  let L₀ := initialGuessL0 g x₀ x₀Tilde
+  have hf := IsLocallySmooth.of_hasLipschitzGrad hsmooth
+  have hs₀ : 0 < s₀ := lt_of_lt_of_le (div_pos adaNAGR0_pos hL₀) hs₀_ge
+  have hL₀_le := initialGuessL0_le_of_hasLipschitzGrad hsmooth x₀ x₀Tilde
+  have hR_nn : 0 ≤ R :=
+    adaNAGRExact_nonneg hconv hf x₀ hmin hs₀ hL fun u _ v _ ↦ hsmooth.lipschitz u v
+  have hV0_le : adaNAGLyap f g x₀ s₀ xStar 0 ≤ (1 / 2) * R := by
+    have := adaNAG_lyapunov_k0_of_hasLipschitzGrad hconv hsmooth x₀ hmin hs₀ hL
+    dsimp only [R]; rw [adaNAGRExact_def]; linarith
+  have hs_lb : ∀ j : ℕ, 1 ≤ j → (adaNAGConst / alphaSeq j) * (1 / L) ≤ adaNAGS f g x₀ s₀ j :=
+    fun j hj ↦ (mul_le_mul_of_nonneg_left
+      (one_div_le_adaNAGBigS_of_hasLipschitzGrad hconv hsmooth hL x₀ s₀ hL₀ hL₀_le j)
+      (div_nonneg adaNAGConst_pos.le (alphaSeq_pos j).le)).trans
+      (adaNAG_stepsize_lowerbound_of_step2 hconv hf x₀ hL₀ hs₀_ge hstep2 hj)
+  have hsub_all : ∀ k : ℕ,
+      f (adaNAGX f g x₀ s₀ k) - f xStar ≤ (5.5 * L / thetaSeq (k + 2) ^ 2) * R ∧
+      (5.5 * L / thetaSeq (k + 2) ^ 2) * R ≤ (22 * L / ((k : ℝ) + 4) ^ 2) * R := by
+    intro k
+    have hVk := (adaNAG_lyapunov_antitone hconv hf x₀ hmin hs₀ (Nat.zero_le k)).trans hV0_le
+    have hVk_lb : adaNAGS f g x₀ s₀ (k + 1) * adaNAGA k * (f (adaNAGX f g x₀ s₀ k) - f xStar) ≤
+        adaNAGLyap f g x₀ s₀ xStar k := by
+      rw [adaNAGLyap_def]
+      have := adaNAGS_pos hconv hf x₀ hs₀ k; have := adaNAGB_pos k
+      linarith [show 0 ≤ (1 / 2 : ℝ) * adaNAGS f g x₀ s₀ k ^ 2 * adaNAGB k *
+          ‖g (adaNAGX f g x₀ s₀ k)‖ ^ 2 by positivity,
+        show 0 ≤ (1 / 2 : ℝ) * ‖adaNAGZ f g x₀ s₀ (k + 1) - xStar‖ ^ 2 by positivity]
+    have ha1 := alphaSeq_pos (k + 1); have hA := adaNAGA_pos k
+    have hth2 := thetaSeq_pos (k + 2); have hC := adaNAGConst_pos
+    have hf_nn : 0 ≤ f (adaNAGX f g x₀ s₀ k) - f xStar := sub_nonneg.mpr (hmin (mem_univ _))
+    have hden_lb : adaNAGConst / L * thetaSeq (k + 2) ^ 2 ≤
+        adaNAGS f g x₀ s₀ (k + 1) * adaNAGA k := by
+      have hm := mul_le_mul_of_nonneg_right (hs_lb (k + 1) (by omega)) hA.le
+      have hid : (adaNAGConst / alphaSeq (k + 1)) * (1 / L) * adaNAGA k =
+          adaNAGConst / L * thetaSeq (k + 2) ^ 2 := by
+        rw [adaNAGA_def, mul_assoc (alphaSeq (k + 1)), thetaSeq_mul_sub_one (k + 2)]
+        field_simp [ha1.ne', hL.ne']
+      linarith
+    have hprod : adaNAGConst / L * thetaSeq (k + 2) ^ 2 * (f (adaNAGX f g x₀ s₀ k) - f xStar) ≤
+        (1 / 2) * R := (mul_le_mul_of_nonneg_right hden_lb hf_nn).trans (hVk_lb.trans hVk)
+    have hf_le :
+        f (adaNAGX f g x₀ s₀ k) - f xStar ≤
+          (1 / (2 * adaNAGConst)) * (L / thetaSeq (k + 2) ^ 2) * R := by
+      have hp : 0 < adaNAGConst / L * thetaSeq (k + 2) ^ 2 := by positivity
+      exact ((le_div_iff₀' hp).mpr hprod).trans_eq (by field_simp [hC.ne', hL.ne', hth2.ne'])
+    have hsub1 : f (adaNAGX f g x₀ s₀ k) - f xStar ≤ (5.5 * L / thetaSeq (k + 2) ^ 2) * R :=
+      hf_le.trans ((mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_right one_div_two_mul_adaNAGConst_lt.le (by positivity))
+        hR_nn).trans_eq (by ring))
+    have hdiv : 5.5 * L / thetaSeq (k + 2) ^ 2 ≤ 22 * L / ((k : ℝ) + 4) ^ 2 := by
+      simpa only [show (22 * L : ℝ) / 4 = 5.5 * L by ring] using
+        div_thetaSeq_add_two_sq_le (by positivity : 0 ≤ 22 * L) k
+    exact ⟨hsub1, mul_le_mul_of_nonneg_right hdiv hR_nn⟩
+  have hf_bigO : (fun k : ℕ ↦ f (adaNAGX f g x₀ s₀ k) - f xStar) =O[atTop]
+      (fun k : ℕ ↦ L / (k : ℝ) ^ 2) := by
+    refine Asymptotics.IsBigO.of_bound (22 * R) (Filter.eventually_atTop.mpr ⟨1, fun k hk ↦ ?_⟩)
+    have hk_real : (1 : ℝ) ≤ k := by exact_mod_cast hk
+    have hdiv := div_le_div_of_nonneg_left (by positivity : 0 ≤ 22 * L)
+      (by positivity : (0 : ℝ) < (k : ℝ) ^ 2) (by nlinarith : (k : ℝ) ^ 2 ≤ ((k : ℝ) + 4) ^ 2)
+    rw [Real.norm_of_nonneg (sub_nonneg.mpr (hmin (mem_univ _))),
+      Real.norm_of_nonneg (by positivity : 0 ≤ L / (k : ℝ) ^ 2)]
+    exact ((hsub_all k).1.trans (hsub_all k).2).trans
+      ((mul_le_mul_of_nonneg_right hdiv hR_nn).trans_eq (by ring))
+  have hgrad_sum : ∀ k : ℕ,
+      ∑ i ∈ Finset.Icc 1 k, thetaSeq (i + 2) ^ 2 * ‖g (adaNAGX f g x₀ s₀ i)‖ ^ 2 ≤
+        L ^ 2 * (1 / adaNAGConst) ^ 2 * R := by
+    intro k
+    have hsa : ∀ j, 1 ≤ j → adaNAGConst / L ≤ adaNAGS f g x₀ s₀ j * alphaSeq j := fun j hj ↦ by
+      have h := mul_le_mul_of_nonneg_right (hs_lb j hj) (alphaSeq_pos j).le
+      rwa [div_mul_eq_mul_div, div_mul_cancel₀ _ (alphaSeq_pos j).ne', mul_one_div] at h
+    have hstep : ∀ i, 1 ≤ i →
+        (1 / 2 : ℝ) * (adaNAGConst ^ 2 / L ^ 2) * thetaSeq (i + 2) ^ 2 *
+            ‖g (adaNAGX f g x₀ s₀ i)‖ ^ 2 ≤
+          adaNAGLyap f g x₀ s₀ xStar i - adaNAGLyap f g x₀ s₀ xStar (i + 1) := by
+      intro i hi
+      obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : i ≠ 0)
+      have hV := adaNAG_lyapunov_analysis hconv hf x₀ hmin hs₀ (m + 1)
+      have hsa_i := hsa (m + 1) (by omega); have hsa_ip1 := hsa (m + 2) (by omega)
+      have hC := adaNAGConst_pos; have hC_lt := adaNAGConst_lt_one
+      have hth_nn : 0 ≤ thetaSeq (m + 3) ^ 2 := sq_nonneg _
+      have hbranch1 : (adaNAGConst ^ 2 / L ^ 2) * thetaSeq (m + 3) ^ 2 ≤
+          adaNAGS f g x₀ s₀ (m + 1) ^ 2 * adaNAGB (m + 1) := by
+        have hsq : (adaNAGConst / L) ^ 2 ≤ (adaNAGS f g x₀ s₀ (m + 1) * alphaSeq (m + 1)) ^ 2 := by
+          nlinarith [div_nonneg hC.le hL.le]
+        rw [adaNAGB_succ]
+        exact ((mul_le_mul_of_nonneg_right hsq hth_nn).trans_eq (by ring)).trans_eq' (by ring)
+      have hcoeff_le : (adaNAGConst ^ 2 / L ^ 2) * thetaSeq (m + 3) ^ 2 ≤
+          if adaNAGL f g x₀ s₀ (m + 1) = 0 then adaNAGS f g x₀ s₀ (m + 1) ^ 2 * adaNAGB (m + 1)
+          else min (adaNAGS f g x₀ s₀ (m + 1) ^ 2 * adaNAGB (m + 1))
+            ((adaNAGS f g x₀ s₀ (m + 2) / adaNAGL f g x₀ s₀ (m + 1)) * adaNAGA (m + 1)) := by
+        split_ifs with hL_eq
+        · exact hbranch1
+        · refine le_min hbranch1 ?_
+          have hL_pos := lt_of_le_of_ne (adaNAGL_nonneg hconv hf x₀ s₀ (m + 1)) (Ne.symm hL_eq)
+          have hdiv_ge := div_le_div₀
+            (mul_nonneg (adaNAGS_pos hconv hf x₀ hs₀ (m + 2)).le (alphaSeq_pos (m + 2)).le)
+            hsa_ip1 hL_pos ((adaNAGL_def ..).trans_le
+              (stepLipEst_le_of_hasLipschitzGrad hL hconv hsmooth _ _))
+          have hC_sq : adaNAGConst ^ 2 / L ^ 2 ≤ (adaNAGConst / L) / L := by
+            rw [div_div, ← sq]; exact div_le_div_of_nonneg_right (by nlinarith) (sq_nonneg L)
+          rw [adaNAGA_def, mul_assoc (alphaSeq (m + 2)),
+            show m + 1 + 3 = (m + 3) + 1 by omega, thetaSeq_mul_sub_one (m + 3)]
+          exact (mul_le_mul_of_nonneg_right (hC_sq.trans hdiv_ge) hth_nn).trans_eq (by ring)
+      nlinarith [mul_le_mul_of_nonneg_right hcoeff_le (sq_nonneg ‖g (adaNAGX f g x₀ s₀ (m + 1))‖)]
+    have hsum_le : (1 / 2 : ℝ) * (adaNAGConst ^ 2 / L ^ 2) *
+        ∑ i ∈ Finset.Icc 1 k, thetaSeq (i + 2) ^ 2 * ‖g (adaNAGX f g x₀ s₀ i)‖ ^ 2 ≤
+        adaNAGLyap f g x₀ s₀ xStar 1 - adaNAGLyap f g x₀ s₀ xStar (k + 1) := by
+      rw [Finset.mul_sum]
+      have hbd : ∑ i ∈ Finset.Icc 1 k, (1 / 2 : ℝ) * (adaNAGConst ^ 2 / L ^ 2) *
+          (thetaSeq (i + 2) ^ 2 * ‖g (adaNAGX f g x₀ s₀ i)‖ ^ 2) ≤
+          ∑ i ∈ Finset.Icc 1 k,
+            (adaNAGLyap f g x₀ s₀ xStar i - adaNAGLyap f g x₀ s₀ xStar (i + 1)) :=
+        Finset.sum_le_sum fun i hi ↦ by linarith [hstep i (Finset.mem_Icc.mp hi).1]
+      refine hbd.trans_eq ?_; clear hbd
+      induction k with
+      | zero => simp
+      | succ m ihm =>
+        rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ m + 1)]
+        cases m with | zero => simp | succ r => linarith [ihm]
+    have hV1_le : adaNAGLyap f g x₀ s₀ xStar 1 ≤ (1 / 2) * R :=
+      (adaNAG_lyapunov_antitone hconv hf x₀ hmin hs₀ (show 0 ≤ 1 by omega)).trans hV0_le
+    have hVk_nn := adaNAGLyap_nonneg hconv hf x₀ hmin hs₀ (k + 1)
+    have hden : (0 : ℝ) < (1 / 2 : ℝ) * (adaNAGConst ^ 2 / L ^ 2) := by
+      have := adaNAGConst_pos; positivity
+    have hres : ∑ i ∈ Finset.Icc 1 k, thetaSeq (i + 2) ^ 2 * ‖g (adaNAGX f g x₀ s₀ i)‖ ^ 2 ≤
+        ((1 / 2 : ℝ) * R) / ((1 / 2 : ℝ) * (adaNAGConst ^ 2 / L ^ 2)) :=
+      (le_div_iff₀' hden).mpr (by linarith)
+    exact hres.trans_eq (by field_simp [hL.ne', adaNAGConst_pos.ne'])
+  have hgrad_all : ∀ k : ℕ, ∀ hk : 0 < k,
+      (Finset.Icc 1 k).inf' (Finset.nonempty_Icc.mpr hk)
+          (fun i ↦ ‖g (adaNAGX f g x₀ s₀ i)‖ ^ 2) ≤
+        (120 * L ^ 2 / ∑ i ∈ Finset.Icc 1 k, thetaSeq (i + 2) ^ 2) * R ∧
+      (120 * L ^ 2 / ∑ i ∈ Finset.Icc 1 k, thetaSeq (i + 2) ^ 2) * R ≤
+        (1440 * L ^ 2 / ((k : ℝ) * ((k : ℝ) ^ 2 + 12 * (k : ℝ) + 47))) * R := by
+    intro k hk
+    have hsum_pos : 0 < ∑ i ∈ Finset.Icc 1 k, thetaSeq (i + 2) ^ 2 :=
+      Finset.sum_pos' (fun _ _ ↦ sq_nonneg _)
+        ⟨1, Finset.mem_Icc.mpr ⟨le_rfl, hk⟩, sq_pos_of_pos (thetaSeq_pos _)⟩
+    have hm_sum : (Finset.Icc 1 k).inf' (Finset.nonempty_Icc.mpr hk)
+          (fun i ↦ ‖g (adaNAGX f g x₀ s₀ i)‖ ^ 2) *
+        ∑ i ∈ Finset.Icc 1 k, thetaSeq (i + 2) ^ 2 ≤
+        ∑ i ∈ Finset.Icc 1 k, thetaSeq (i + 2) ^ 2 * ‖g (adaNAGX f g x₀ s₀ i)‖ ^ 2 := by
+      rw [Finset.mul_sum]; refine Finset.sum_le_sum fun i hi ↦ ?_
+      rw [mul_comm]; exact mul_le_mul_of_nonneg_left (Finset.inf'_le _ hi) (sq_nonneg _)
+    have hmin_bd : (Finset.Icc 1 k).inf' (Finset.nonempty_Icc.mpr hk)
+          (fun i ↦ ‖g (adaNAGX f g x₀ s₀ i)‖ ^ 2) ≤
+        (L ^ 2 / ∑ i ∈ Finset.Icc 1 k, thetaSeq (i + 2) ^ 2) * (1 / adaNAGConst) ^ 2 * R :=
+      ((le_div_iff₀ hsum_pos).mpr (hm_sum.trans (hgrad_sum k))).trans_eq (by ring)
+    have hC_sq : (1 / adaNAGConst) ^ 2 ≤ 120 := by
+      rw [show (1 / adaNAGConst) ^ 2 = 1 / adaNAGConst ^ 2 by ring]
+      exact one_div_adaNAGConst_sq_lt.le
+    have h1_step :
+        (L ^ 2 / ∑ i ∈ Finset.Icc 1 k, thetaSeq (i + 2) ^ 2) * (1 / adaNAGConst) ^ 2 * R ≤
+          (120 * L ^ 2 / ∑ i ∈ Finset.Icc 1 k, thetaSeq (i + 2) ^ 2) * R := by
+      have hm := mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left hC_sq (div_nonneg (sq_nonneg L) hsum_pos.le)) hR_nn
+      linarith [show (L ^ 2 / ∑ i ∈ Finset.Icc 1 k, thetaSeq (i + 2) ^ 2) * 120 * R =
+        (120 * L ^ 2 / ∑ i ∈ Finset.Icc 1 k, thetaSeq (i + 2) ^ 2) * R by ring]
+    have hdiv := div_le_div_of_nonneg_left (by positivity : 0 ≤ 1440 * L ^ 2)
+      (by positivity : 0 < (k : ℝ) * ((k : ℝ) ^ 2 + 12 * (k : ℝ) + 47))
+      (show (k : ℝ) * ((k : ℝ) ^ 2 + 12 * (k : ℝ) + 47) ≤
+        12 * ∑ i ∈ Finset.Icc 1 k, thetaSeq (i + 2) ^ 2 by linarith [poly_le_sum_Icc_thetaSeq_sq k])
+    rw [show 1440 * L ^ 2 / (12 * ∑ i ∈ Finset.Icc 1 k, thetaSeq (i + 2) ^ 2) =
+      120 * L ^ 2 / ∑ i ∈ Finset.Icc 1 k, thetaSeq (i + 2) ^ 2 by ring] at hdiv
+    exact ⟨hmin_bd.trans h1_step, mul_le_mul_of_nonneg_right hdiv hR_nn⟩
+  have hg_bigO : (fun k : ℕ ↦ adaNAGMinGradSq g (adaNAGX f g x₀ s₀) k) =O[atTop]
+      (fun k : ℕ ↦ L ^ 2 / (k : ℝ) ^ 3) := by
+    refine Asymptotics.IsBigO.of_bound (1440 * R) (Filter.eventually_atTop.mpr ⟨1, fun k hk ↦ ?_⟩)
+    rw [adaNAGMinGradSq_of_pos g (adaNAGX f g x₀ s₀) hk]
+    have hmin_nn : 0 ≤ (Finset.Icc 1 k).inf' (Finset.nonempty_Icc.mpr hk)
+        (fun i ↦ ‖g (adaNAGX f g x₀ s₀ i)‖ ^ 2) := Finset.le_inf' _ _ fun _ _ ↦ sq_nonneg _
+    have hk_real : (1 : ℝ) ≤ k := by exact_mod_cast hk
+    have hdiv := div_le_div_of_nonneg_left (by positivity : 0 ≤ 1440 * L ^ 2)
+      (by positivity : (0 : ℝ) < (k : ℝ) ^ 3)
+      (by nlinarith : (k : ℝ) ^ 3 ≤ (k : ℝ) * ((k : ℝ) ^ 2 + 12 * (k : ℝ) + 47))
+    rw [Real.norm_of_nonneg hmin_nn,
+      Real.norm_of_nonneg (by positivity : 0 ≤ L ^ 2 / (k : ℝ) ^ 3)]
+    exact ((hgrad_all k hk).1.trans (hgrad_all k hk).2).trans
+      ((mul_le_mul_of_nonneg_right hdiv hR_nn).trans_eq (by ring))
+  exact ⟨hsub_all, hf_bigO, hgrad_all, hg_bigO⟩
+
+end ConditionalMainTight
 
 end Papers.arxiv_2505_11670

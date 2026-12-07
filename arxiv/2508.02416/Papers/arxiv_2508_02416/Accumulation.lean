@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julien Guyon, Thibault Jeannin, Benjamin
    Jourdain, "On the surjectivity of the conditional expectation given a real random variable",
-   arXiv:2508.02416 (v1), https://arxiv.org/abs/2508.02416v1. Original paper copyright (c) 2025
+   arXiv:2508.02416 (v2), https://arxiv.org/abs/2508.02416v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -42,7 +42,7 @@ endpoints `L_x`, and the countable-closure conditional probability reduction for
 ## Source correspondence
 
 Corresponds to Definition `\label{13}`, Lemma `\label{lemdisj}`, Lemma `\label{rrrrrrr}`, and
-Proposition `\label{hhhhhhh}` (Section `\ref{sec:hhhhhhh}`) of `arXiv:2508.02416v1`.
+Proposition `\label{hhhhhhh}` (Section `\ref{sec:hhhhhhh}`) of `arXiv:2508.02416v2`.
 
 ## Formalization Notes
 

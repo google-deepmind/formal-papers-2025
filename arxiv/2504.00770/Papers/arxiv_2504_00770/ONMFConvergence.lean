@@ -18,7 +18,9 @@ public import Papers.arxiv_2504_00770.ONMF
 
 import Mathlib.Analysis.Asymptotics.Defs
 import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Gradient.Basic
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Data.Fintype.Prod
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 import Mathlib.Topology.MetricSpace.ProperSpace
@@ -28,7 +30,7 @@ import Mathlib.Topology.MetricSpace.ProperSpace
 
 Completes Section IV of Chorobura, Lupu, and Necoara (`arXiv:2504.00770v1`):
 
-1. **Concave-Quadratic Absorption & `Assumption1` (`onmfShifted_assumption1`)**: absorbs
+1. **Concave-Quadratic Absorption & `Assumption1` (`onmfShiftedAssumption1`)**: absorbs
    `-λ ‖V‖_F^2` into `f̃(W, V)` so that `L₂(W) = ‖Wᵀ * W‖_F + 2 λ` and `H_{ψ̃, 2} = 6 λ`.
 2. **Explicit CPGD Projection & Cubic Step Rule**: closed-form entrywise positive-part projection
    `max(A, 0)`, explicit `W_{k+1}` and `V_{k+1}` updates, and the depressed cubic root equation
@@ -36,11 +38,12 @@ Completes Section IV of Chorobura, Lupu, and Necoara (`arXiv:2504.00770v1`):
 3. **Semialgebraicity, KL Property & Convergence Rates**: unconditional `SatisfiesPaperKL` on
    compact constant-level sets via
    `VariationalAnalysis.exists_lojasiewiczProfile_subdiffKL_of_isSemialgebraicEReal`, specialization
-   of Theorem 1 (`onmf_kl_convergence_rates`), and a concrete `2 × 2` (`m = 2, r = 1, n = 2`)
-   intended-domain joint non-vacuity witness.
+   of Theorem 3 (`onmf_kl_convergence_rates`, `RCD_matrix_fact_cdc22_vers2.tex:380-398`), literal
+   `‖V‖_F`-step descent (`onmf_cpgd_V_update_Vnorm_descent`, lines 455–463), and a concrete
+   `2 × 2` (`m = 2, r = 1, n = 2`) intended-domain joint non-vacuity witness.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set MvPolynomial
 open scoped Topology NNReal InnerProductSpace Matrix Matrix.Norms.Frobenius
@@ -59,7 +62,7 @@ noncomputable def onmfFShifted (m r n : ℕ) (X : Matrix (Fin m) (Fin n) ℝ) (l
 
 theorem onmfFShifted_def (m r n : ℕ) (X : Matrix (Fin m) (Fin n) ℝ) (lam : ℝ)
     (z : ONMFBlockSpace m r n) :
-    onmfFShifted m r n X lam z = onmfF m r n X z - lam * ‖onmfV z‖ ^ 2 := rfl
+    onmfFShifted m r n X lam z = onmfF m r n X z - lam * ‖onmfV z‖ ^ 2 := by rfl
 
 /-- Shifted quartic orthogonality penalty `ψ̃(W, V) = ψ(W, V) + λ ‖V‖_F^2`, which has positive
 semidefinite Hessian `2 λ (Z Vᵀ V + V Zᵀ V + V Vᵀ Z)` satisfying `Assumption1.[A.2]`. -/
@@ -67,7 +70,7 @@ noncomputable def onmfPsiShifted (m r n : ℕ) (lam : ℝ) (z : ONMFBlockSpace m
   onmfPsi m r n lam z + lam * ‖onmfV z‖ ^ 2
 
 theorem onmfPsiShifted_def (m r n : ℕ) (lam : ℝ) (z : ONMFBlockSpace m r n) :
-    onmfPsiShifted m r n lam z = onmfPsi m r n lam z + lam * ‖onmfV z‖ ^ 2 := rfl
+    onmfPsiShifted m r n lam z = onmfPsi m r n lam z + lam * ‖onmfV z‖ ^ 2 := by rfl
 
 theorem onmfFShifted_add_onmfPsiShifted (m r n : ℕ) (X : Matrix (Fin m) (Fin n) ℝ)
     (lam : ℝ) (z : ONMFBlockSpace m r n) :
@@ -158,17 +161,15 @@ private lemma hasFDerivAt_gradient_onmfPsiShifted {m r n : ℕ} (lam : ℝ)
           (blockProj (ONMFBlockFamily m r n) 1))) z := by
   have heq : gradient (onmfPsiShifted m r n lam) =
       fun w ↦ gradient (onmfPsi m r n lam) w +
-        (2 * lam) • blockInject (ONMFBlockFamily m r n) 1 (w.ofLp 1) := by
+        (2 * lam) • blockInject (ONMFBlockFamily m r n) 1
+          (blockProj (ONMFBlockFamily m r n) 1 w) := by
     funext w
     rw [(hasGradientAt_onmfPsiShifted lam w).gradient, gradient_onmfPsi]
     apply onmfBlockSpace_ext
     · rw [onmfW_add, onmfW_onmfPair, onmfW_onmfPair, onmfW_smul,
         onmfW_blockInject_one, smul_zero, add_zero]
     · rw [onmfV_add, onmfV_onmfPair, onmfV_onmfPair, onmfV_smul,
-        onmfV_blockInject_one, smul_sub]
-      change (2 * lam) • (onmfV w * (onmfV w)ᵀ * onmfV w) =
-        (2 * lam) • (onmfV w * (onmfV w)ᵀ * onmfV w) - (2 * lam) • onmfV w +
-          (2 * lam) • onmfV w
+        onmfV_blockInject_one, smul_sub, ← onmfV_eq_val_blockProj]
       abel
   rw [heq]
   exact (hasFDerivAt_gradient_onmfPsi lam z).add
@@ -193,10 +194,10 @@ private lemma frobenius_norm_smul_mat {a b : ℕ} (c : ℝ) (A : Matrix (Fin a) 
   exact norm_smul c (⟨A⟩ : FrobMat a b)
 
 /-- Shifted ONMF decomposition `(onmfFShifted m r n X lam, onmfPsiShifted m r n lam)` satisfies
-`Assumption1` with `p = 2`, `H_psi 0 = 0`, `H_psi 1 = 6 * lam`, `L 0 z = ‖V * Vᵀ‖_F`, and
+`Assumption1` with `p = 2`, `HPsi 0 = 0`, `HPsi 1 = 6 * lam`, `L 0 z = ‖V * Vᵀ‖_F`, and
 `L 1 z = ‖Wᵀ * W‖_F + 2 * lam` whenever a global minimizer exists on
 `Optimization.productSet (onmfConstraintSet m r n)`. -/
-noncomputable def onmfShifted_assumption1 {m r n : ℕ}
+noncomputable def onmfShiftedAssumption1 {m r n : ℕ}
     (X : Matrix (Fin m) (Fin n) ℝ) {lam : ℝ} (hlam : 0 ≤ lam)
     (FStar : ℝ)
     (hmin : ∃ zStar ∈ Optimization.productSet (onmfConstraintSet m r n),
@@ -237,7 +238,7 @@ noncomputable def onmfShifted_assumption1 {m r n : ℕ}
         intro w
         rw [(hasGradientAt_onmfFShifted X lam w).gradient, gradient_onmfF]
         apply FrobMat.ext
-        rfl
+        rw [← onmfW_eq_val_blockProj, ← onmfW_eq_val_blockProj, onmfW_onmfPair, onmfW_onmfPair]
       rw [hgrad0, hgrad0]
       exact norm_blockProj_zero_gradient_onmfF_sub_le X z (h : FrobMat m r)
     · change ‖blockProj (ONMFBlockFamily m r n) 1
@@ -251,13 +252,13 @@ noncomputable def onmfShifted_assumption1 {m r n : ℕ}
         intro w
         rw [(hasGradientAt_onmfFShifted X lam w).gradient, gradient_onmfF,
           onmfV_onmfPair, onmfV_onmfPair]
-      rw [FrobMat.norm_eq_val, FrobMat.norm_eq_val]
-      change ‖onmfV (gradient (onmfFShifted m r n X lam)
-          (z + blockInject (ONMFBlockFamily m r n) 1 h)) -
-        onmfV (gradient (onmfFShifted m r n X lam) z)‖ ≤ _
+      rw [FrobMat.norm_eq_val, FrobMat.norm_eq_val, FrobMat.val_sub,
+        ← onmfV_eq_val_blockProj, ← onmfV_eq_val_blockProj]
       rw [hgrad1, hgrad1, onmfV_add, onmfV_blockInject_one, smul_add,
         sub_sub_sub_comm, add_sub_cancel_left]
       have hgDiff_le := norm_blockProj_one_gradient_onmfF_sub_le X z (h : FrobMat r n)
+      rw [FrobMat.norm_eq_val, FrobMat.val_sub, ← onmfV_eq_val_blockProj,
+        ← onmfV_eq_val_blockProj] at hgDiff_le
       calc ‖onmfV (gradient (onmfF m r n X)
               (z + blockInject (ONMFBlockFamily m r n) 1 h)) -
             onmfV (gradient (onmfF m r n X) z) - (2 * lam) • (h : FrobMat r n).val‖
@@ -267,15 +268,15 @@ noncomputable def onmfShifted_assumption1 {m r n : ℕ}
             ‖(2 * lam) • (h : FrobMat r n).val‖ := norm_sub_le _ _
         _ ≤ ‖(onmfW z)ᵀ * onmfW z‖ * ‖(h : FrobMat r n)‖ +
               |2 * lam| * ‖(h : FrobMat r n)‖ := by
-            rw [frobenius_norm_smul_mat, ← FrobMat.norm_eq_val]
-            exact add_le_add hgDiff_le (by rw [FrobMat.norm_eq_val])
+            rw [frobenius_norm_smul_mat, ← FrobMat.norm_eq_val (h : FrobMat r n)]
+            exact add_le_add hgDiff_le le_rfl
         _ = (‖(onmfW z)ᵀ * onmfW z‖ + 2 * lam) * ‖(h : FrobMat r n).val‖ := by
             rw [abs_of_nonneg (by linarith), FrobMat.norm_eq_val]; ring
     · omega
   psi_contDiff := contDiff_onmfPsiShifted m r n lam
   p := 2
   one_le_p := by norm_num
-  H_psi := fun i ↦ match i with | ⟨0, _⟩ => 0 | ⟨1, _⟩ => 6 * lam
+  HPsi := fun i ↦ match i with | ⟨0, _⟩ => 0 | ⟨1, _⟩ => 6 * lam
   H_psi_nonneg := fun i ↦ by fin_cases i <;> dsimp only <;> linarith
   hess_psi_bound := fun i y h ↦ by
     rcases i with ⟨_ | _ | i, hi⟩
@@ -288,22 +289,18 @@ noncomputable def onmfShifted_assumption1 {m r n : ℕ}
         ContinuousLinearMap.map_add, ContinuousLinearMap.map_smul,
         blockProj_blockInject_of_ne (ONMFBlockFamily m r n) (j := 0) (i := 1) (by decide),
         smul_zero, add_zero, onmfHessPsiCLM_apply]
-      rw [FrobMat.norm_eq_val]
-      change ‖onmfW (onmfPair 0 (0 : Matrix (Fin r) (Fin n) ℝ))‖ ≤ _
-      rw [onmfW_onmfPair, norm_zero]
+      rw [FrobMat.norm_eq_val, ← onmfW_eq_val_blockProj, onmfW_onmfPair, norm_zero]
       positivity
     · change ‖blockProj (ONMFBlockFamily m r n) 1
           ((fderiv ℝ (gradient (onmfPsiShifted m r n lam)) y)
             (blockInject (ONMFBlockFamily m r n) 1 h))‖ ≤
         6 * lam * ‖y‖ ^ 2 * ‖(h : FrobMat r n)‖
-      rw [(hasFDerivAt_gradient_onmfPsiShifted lam y).fderiv, add_apply, smul_apply,
-        ContinuousLinearMap.comp_apply,
-        blockProj_blockInject_same (ONMFBlockFamily m r n) 1,
-        onmfHessPsiCLM_apply]
-      rw [FrobMat.norm_eq_val, FrobMat.norm_eq_val]
-      change ‖onmfV (onmfPair (0 : Matrix (Fin m) (Fin r) ℝ) _) +
-        (2 * lam) • (h : FrobMat r n).val‖ ≤ _
-      rw [onmfV_onmfPair, onmfV_blockInject_one]
+      rw [(hasFDerivAt_gradient_onmfPsiShifted lam y).fderiv]
+      simp only [add_apply, smul_apply, ContinuousLinearMap.comp_apply,
+        ContinuousLinearMap.map_add, ContinuousLinearMap.map_smul,
+        blockProj_blockInject_same (ONMFBlockFamily m r n) 1, onmfHessPsiCLM_apply]
+      rw [FrobMat.norm_eq_val, FrobMat.norm_eq_val, FrobMat.val_add, FrobMat.val_smul,
+        ← onmfV_eq_val_blockProj, onmfV_onmfPair, onmfV_blockInject_one]
       have hV_le : ‖onmfV y‖ ^ 2 ≤ ‖y‖ ^ 2 := by
         rw [norm_sq_onmfBlockSpace]
         linarith [sq_nonneg ‖onmfW y‖]
@@ -345,14 +342,17 @@ theorem metricProj_onmfConstraintSet_zero (m r n : ℕ) (A : ONMFBlockFamily m r
   symm
   rw [Optimization.eq_metricProj_iff (nonempty_onmfConstraintSet m r n 0)
     (isClosed_onmfConstraintSet m r n 0) (convex_onmfConstraintSet m r n 0)]
-  refine ⟨fun i j ↦ le_max_right _ _, fun Y hY ↦ ?_⟩
-  rw [FrobMat.inner_eq_val, Matrix.frobenius_real_inner_eq_sum_mul]
-  refine Finset.sum_nonpos fun i _ ↦ Finset.sum_nonpos fun j _ ↦ ?_
-  simp only [FrobMat.val_sub, Matrix.sub_apply, Matrix.of_apply]
-  rcases le_total 0 (A.val i j) with hA | hA
-  · rw [max_eq_left hA, sub_self, zero_mul]
-  · rw [max_eq_right hA, sub_zero]
-    exact mul_nonpos_of_nonpos_of_nonneg hA (sub_nonneg.2 (hY i j))
+  refine ⟨?_, fun Y hY ↦ ?_⟩
+  · rw [mem_onmfConstraintSet_zero_iff, mem_nonnegMatSet_iff]
+    exact fun i j ↦ le_max_right _ _
+  · rw [mem_onmfConstraintSet_zero_iff, mem_nonnegMatSet_iff] at hY
+    rw [FrobMat.inner_eq_val, Matrix.frobenius_real_inner_eq_sum_mul]
+    refine Finset.sum_nonpos fun i _ ↦ Finset.sum_nonpos fun j _ ↦ ?_
+    simp only [FrobMat.val_sub, Matrix.sub_apply, Matrix.of_apply]
+    rcases le_total 0 (A.val i j) with hA | hA
+    · rw [max_eq_left hA, sub_self, zero_mul]
+    · rw [max_eq_right hA, sub_zero]
+      exact mul_nonpos_of_nonpos_of_nonneg hA (sub_nonneg.2 (hY i j))
 
 /-- Closed-form Frobenius metric projection onto the nonnegative `V`-block constraint set
 `onmfConstraintSet m r n 1`: entrywise positive part `max(A_{i,j}, 0)`. -/
@@ -362,14 +362,17 @@ theorem metricProj_onmfConstraintSet_one (m r n : ℕ) (A : ONMFBlockFamily m r 
   symm
   rw [Optimization.eq_metricProj_iff (nonempty_onmfConstraintSet m r n 1)
     (isClosed_onmfConstraintSet m r n 1) (convex_onmfConstraintSet m r n 1)]
-  refine ⟨fun i j ↦ le_max_right _ _, fun Y hY ↦ ?_⟩
-  rw [FrobMat.inner_eq_val, Matrix.frobenius_real_inner_eq_sum_mul]
-  refine Finset.sum_nonpos fun i _ ↦ Finset.sum_nonpos fun j _ ↦ ?_
-  simp only [FrobMat.val_sub, Matrix.sub_apply, Matrix.of_apply]
-  rcases le_total 0 (A.val i j) with hA | hA
-  · rw [max_eq_left hA, sub_self, zero_mul]
-  · rw [max_eq_right hA, sub_zero]
-    exact mul_nonpos_of_nonpos_of_nonneg hA (sub_nonneg.2 (hY i j))
+  refine ⟨?_, fun Y hY ↦ ?_⟩
+  · rw [mem_onmfConstraintSet_one_iff, mem_nonnegMatSet_iff]
+    exact fun i j ↦ le_max_right _ _
+  · rw [mem_onmfConstraintSet_one_iff, mem_nonnegMatSet_iff] at hY
+    rw [FrobMat.inner_eq_val, Matrix.frobenius_real_inner_eq_sum_mul]
+    refine Finset.sum_nonpos fun i _ ↦ Finset.sum_nonpos fun j _ ↦ ?_
+    simp only [FrobMat.val_sub, Matrix.sub_apply, Matrix.of_apply]
+    rcases le_total 0 (A.val i j) with hA | hA
+    · rw [max_eq_left hA, sub_self, zero_mul]
+    · rw [max_eq_right hA, sub_zero]
+      exact mul_nonpos_of_nonpos_of_nonneg hA (sub_nonneg.2 (hY i j))
 
 private lemma gradient_onmfShifted_sum {m r n : ℕ} (X : Matrix (Fin m) (Fin n) ℝ)
     (lam : ℝ) (z : ONMFBlockSpace m r n) :
@@ -399,9 +402,7 @@ theorem onmf_cpgd_W_update {m r n : ℕ} (X : Matrix (Fin m) (Fin n) ℝ)
         (onmfPair W V)) =
       (⟨W * V * Vᵀ - X * Vᵀ⟩ : ONMFBlockFamily m r n 0) := by
     apply FrobMat.ext
-    change onmfW (gradient (fun z ↦ onmfFShifted m r n X lam z + onmfPsiShifted m r n lam z)
-      (onmfPair W V)) = _
-    rw [gradient_onmfShifted_sum, onmfW_add, onmfW_gradient_onmfF,
+    rw [← onmfW_eq_val_blockProj, gradient_onmfShifted_sum, onmfW_add, onmfW_gradient_onmfF,
       onmfW_gradient_onmfPsi, add_zero, onmfW_onmfPair, onmfV_onmfPair]
   have hHF : adaptiveStepHF 2 0 ‖onmfPair W V‖ H_fW
       ‖blockProj (ONMFBlockFamily m r n) 0
@@ -411,15 +412,14 @@ theorem onmf_cpgd_W_update {m r n : ℕ} (X : Matrix (Fin m) (Fin n) ℝ)
   rw [cpgdBlockUpdate_def]
   dsimp only [H_psi]
   rw [hHF, hgrad, onmfW_add, onmfW_blockInject_zero, FrobMat.val_sub,
-    metricProj_onmfConstraintSet_zero]
-  change onmfW (onmfPair W V) +
-    ((Matrix.of fun i j ↦ max ((onmfW (onmfPair W V) - (1 / H_fW) • (W * V * Vᵀ - X * Vᵀ)) i j) 0) -
-      onmfW (onmfPair W V)) = _
-  rw [onmfW_onmfPair, add_sub_cancel]
+    metricProj_onmfConstraintSet_zero, FrobMat.val_sub, FrobMat.val_smul,
+    ← onmfW_eq_val_blockProj, onmfW_onmfPair, add_sub_cancel]
 
-/-- Explicit `V_{k+1}` block update (lines 455–456 of Section IV):
-`V_{k+1} = max(V_k - (1 / H_F) (W_{k+1}ᵀ W_{k+1} V_k - W_{k+1}ᵀ X + 2 λ (V_k V_kᵀ V_k - V_k)), 0)`.
--/
+/-- Explicit `V_{k+1}` block update for the shifted ONMF decomposition via `cpgdBlockUpdate`:
+`V_{k+1} = max(V_k - (1 / H_F) (W_{k+1}ᵀ W_{k+1} V_k - W_{k+1}ᵀ X + 2 λ (V_k V_kᵀ V_k - V_k)), 0)`,
+where `H_F` evaluates `adaptiveStepHF` at `‖onmfPair W V‖` (matching `Assumption1.[A.2]`'s `‖y‖^p`).
+See `onmf_cpgd_V_update_Vnorm_descent` for the literal Section IV variant
+(`RCD_matrix_fact_cdc22_vers2.tex:455-463`) using `‖V‖` directly. -/
 theorem onmf_cpgd_V_update {m r n : ℕ} (X : Matrix (Fin m) (Fin n) ℝ)
     (lam H_fV : ℝ) (W : Matrix (Fin m) (Fin r) ℝ) (V : Matrix (Fin r) (Fin n) ℝ) :
     let H_psi : Fin 2 → ℝ := fun i ↦ match i with | ⟨0, _⟩ => 0 | ⟨1, _⟩ => 6 * lam
@@ -433,9 +433,7 @@ theorem onmf_cpgd_V_update {m r n : ℕ} (X : Matrix (Fin m) (Fin n) ℝ)
       (gradient (fun z ↦ onmfFShifted m r n X lam z + onmfPsiShifted m r n lam z)
         (onmfPair W V)) = (⟨gV⟩ : ONMFBlockFamily m r n 1) := by
     apply FrobMat.ext
-    change onmfV (gradient (fun z ↦ onmfFShifted m r n X lam z + onmfPsiShifted m r n lam z)
-      (onmfPair W V)) = gV
-    rw [gradient_onmfShifted_sum, onmfV_add, onmfV_gradient_onmfF,
+    rw [← onmfV_eq_val_blockProj, gradient_onmfShifted_sum, onmfV_add, onmfV_gradient_onmfF,
       onmfV_gradient_onmfPsi, onmfW_onmfPair, onmfV_onmfPair]
   have hnorm_g : ‖blockProj (ONMFBlockFamily m r n) 1
       (gradient (fun z ↦ onmfFShifted m r n X lam z + onmfPsiShifted m r n lam z)
@@ -445,15 +443,252 @@ theorem onmf_cpgd_V_update {m r n : ℕ} (X : Matrix (Fin m) (Fin n) ℝ)
   rw [cpgdBlockUpdate_def]
   dsimp only [H_psi]
   rw [hnorm_g, hgrad, onmfV_add, onmfV_blockInject_one, FrobMat.val_sub,
-    metricProj_onmfConstraintSet_one]
-  change onmfV (onmfPair W V) +
-    ((Matrix.of fun i j ↦ max ((onmfV (onmfPair W V) - (1 / H_F) • gV) i j) 0) -
-      onmfV (onmfPair W V)) = _
-  rw [onmfV_onmfPair, add_sub_cancel]
+    metricProj_onmfConstraintSet_one, FrobMat.val_sub, FrobMat.val_smul,
+    ← onmfV_eq_val_blockProj, onmfV_onmfPair, add_sub_cancel]
 
-/-- Depressed cubic step rule (lines 460–463 of Section IV): for `0 ≤ lam`, `0 ≤ vNorm`, `0 < H_fV`,
-`0 ≤ gNorm`, `adaptiveStepAlpha 2 (6 * lam) vNorm H_fV gNorm` is the unique nonnegative root of
-`12 λ α^3 + (12 λ vNorm^2 + H_fV) α - gNorm = 0`. -/
+private lemma onmf_cpgd_V_update_Vnorm_descent_aux {m r n : ℕ} (X : Matrix (Fin m) (Fin n) ℝ)
+    {lam H_fV H_F α : ℝ} (hlam : 0 ≤ lam) (W : Matrix (Fin m) (Fin r) ℝ)
+    {V : Matrix (Fin r) (Fin n) ℝ} (hV_nn : V ∈ nonnegMatSet r n)
+    (hHF_pos : 0 < H_F) (hHF_ge : H_fV ≤ H_F)
+    (hHF_sub : H_F - H_fV = 12 * lam * ‖V‖ ^ 2 + 12 * lam * α ^ 2)
+    {gV : Matrix (Fin r) (Fin n) ℝ}
+    (hgV_eq : gV = (Wᵀ * W * V - Wᵀ * X) + (2 * lam) • (V * Vᵀ * V - V))
+    (hstep_norm : ‖(⟨V⟩ : FrobMat r n) - (1 / H_F) • ⟨gV⟩ - ⟨V⟩‖ = α) :
+    let V_next : Matrix (Fin r) (Fin n) ℝ := Matrix.of (fun i j ↦ max ((V - (1 / H_F) • gV) i j) 0)
+    onmfF m r n X (onmfPair W V_next) + onmfPsi m r n lam (onmfPair W V_next) ≤
+      onmfF m r n X (onmfPair W V) + onmfPsi m r n lam (onmfPair W V) -
+        (H_fV - ‖Wᵀ * W‖ / 2) * ‖V_next - V‖ ^ 2 := by
+  intro V_next
+  let z : ONMFBlockSpace m r n := onmfPair W V
+  let z_next : ONMFBlockSpace m r n := onmfPair W V_next
+  let D : FrobMat r n := ⟨V_next - V⟩
+  have hV_mem : (⟨V⟩ : ONMFBlockFamily m r n 1) ∈ onmfConstraintSet m r n 1 :=
+    (mem_onmfConstraintSet_one_iff ⟨V⟩).2 hV_nn
+  have hbar : (⟨V - (1 / H_F) • gV⟩ : ONMFBlockFamily m r n 1) - (⟨V_next⟩ : FrobMat r n) =
+      -D - (1 / H_F) • ⟨gV⟩ := by
+    apply FrobMat.ext
+    change (V - (1 / H_F) • gV) - V_next = -(V_next - V) - (1 / H_F) • gV
+    abel
+  have hVnext_proj :
+      Optimization.metricProj (onmfConstraintSet m r n 1) ⟨V - (1 / H_F) • gV⟩ =
+        (⟨V_next⟩ : FrobMat r n) :=
+    metricProj_onmfConstraintSet_one m r n ⟨V - (1 / H_F) • gV⟩
+  have hD_norm : ‖D‖ = ‖V_next - V‖ := FrobMat.norm_eq_val D
+  have hz_next_eq : z_next = z + blockInject (ONMFBlockFamily m r n) 1 D := by
+    apply onmfBlockSpace_ext
+    · rw [onmfW_add, onmfW_blockInject_one, add_zero, onmfW_onmfPair, onmfW_onmfPair]
+    · rw [onmfV_add, onmfV_blockInject_one, onmfV_onmfPair, onmfV_onmfPair]
+      change V_next = V + (V_next - V)
+      abel
+  -- Block Lipschitz descent for `onmfF`
+  have hf_desc : onmfF m r n X z_next ≤
+      onmfF m r n X z + ⟪blockProj (ONMFBlockFamily m r n) 1 (gradient (onmfF m r n X) z), D⟫_ℝ +
+        (‖Wᵀ * W‖ / 2) * ‖D‖ ^ 2 := by
+    rw [hz_next_eq]
+    have hlip : ∀ H' : ONMFBlockFamily m r n 1,
+        ‖blockProj (ONMFBlockFamily m r n) 1
+            (gradient (onmfF m r n X) (z + blockInject (ONMFBlockFamily m r n) 1 H')) -
+          blockProj (ONMFBlockFamily m r n) 1 (gradient (onmfF m r n X) z)‖ ≤
+          ‖Wᵀ * W‖ * ‖H'‖ := by
+      intro H'
+      simpa [z, onmfW_onmfPair] using norm_blockProj_one_gradient_onmfF_sub_le X z H'
+    exact block_descent_of_grad_lip (E := ONMFBlockFamily m r n) (i := 1) (x := z)
+      (L_i := ‖Wᵀ * W‖) (differentiable_onmfF X) hlip D
+  -- Variational inequality for `V_next = proj_{Q_1}(V - (1 / H_F) gV)`
+  have hvi : ⟪(⟨gV⟩ : FrobMat r n), D⟫_ℝ ≤ -H_F * ‖D‖ ^ 2 := by
+    have hobtuse : ⟪(⟨V - (1 / H_F) • gV⟩ : FrobMat r n) - ⟨V_next⟩,
+        (⟨V⟩ : FrobMat r n) - ⟨V_next⟩⟫_ℝ ≤ 0 := by
+      rw [← hVnext_proj]
+      exact Optimization.inner_sub_metricProj_le_zero (nonempty_onmfConstraintSet m r n 1)
+        (isClosed_onmfConstraintSet m r n 1) (convex_onmfConstraintSet m r n 1)
+        ⟨V - (1 / H_F) • gV⟩ hV_mem
+    have hV_sub : (⟨V⟩ : FrobMat r n) - ⟨V_next⟩ = -D := by
+      apply FrobMat.ext; change V - V_next = -(V_next - V); abel
+    rw [hbar, hV_sub, inner_sub_left, inner_neg_left, inner_neg_right, inner_neg_right, neg_neg,
+      real_inner_self_eq_norm_sq, real_inner_smul_left] at hobtuse
+    have hmul := mul_le_mul_of_nonneg_left hobtuse hHF_pos.le
+    have hcancel : H_F * (1 / H_F) = 1 := mul_one_div_cancel hHF_pos.ne'
+    have hexp : H_F * (‖D‖ ^ 2 - -(1 / H_F * ⟪(⟨gV⟩ : FrobMat r n), D⟫_ℝ)) =
+        H_F * ‖D‖ ^ 2 + ⟪(⟨gV⟩ : FrobMat r n), D⟫_ℝ := by
+      calc H_F * (‖D‖ ^ 2 - -(1 / H_F * ⟪(⟨gV⟩ : FrobMat r n), D⟫_ℝ))
+          = H_F * ‖D‖ ^ 2 + (H_F * (1 / H_F)) * ⟪(⟨gV⟩ : FrobMat r n), D⟫_ℝ := by ring
+        _ = H_F * ‖D‖ ^ 2 + ⟪(⟨gV⟩ : FrobMat r n), D⟫_ℝ := by rw [hcancel, one_mul]
+    rw [hexp] at hmul
+    linarith
+  -- Non-expansiveness of projection: `‖D‖ ≤ α`
+  have hD_le_alpha : ‖D‖ ≤ α := by
+    have hproj_V : Optimization.metricProj (onmfConstraintSet m r n 1) ⟨V⟩ =
+        (⟨V⟩ : FrobMat r n) :=
+      Optimization.metricProj_eq_self hV_mem
+    have hlip1 :=
+      (Optimization.lipschitzWith_one_metricProj (onmfConstraintSet m r n 1)).dist_le_mul
+        ⟨V - (1 / H_F) • gV⟩ ⟨V⟩
+    rw [NNReal.coe_one, one_mul, dist_eq_norm, dist_eq_norm, hVnext_proj, hproj_V] at hlip1
+    have hdiff_D : (⟨V_next⟩ : FrobMat r n) - ⟨V⟩ = D := by
+      apply FrobMat.ext
+      rw [FrobMat.val_sub]
+    have hsub_bar : (⟨V - (1 / H_F) • gV⟩ : FrobMat r n) - ⟨V⟩ =
+        (⟨V⟩ - (1 / H_F) • ⟨gV⟩) - ⟨V⟩ := by
+      apply FrobMat.ext
+      simp only [FrobMat.val_sub, FrobMat.val_smul]
+    rwa [hdiff_D, hsub_bar, hstep_norm] at hlip1
+  -- Second-order directional Hessian bound for `onmfPsi` along `V + s • (V_next - V)`
+  have hpsi_diff : Differentiable ℝ (onmfPsi m r n lam) := differentiable_onmfPsi lam
+  let γ : ℝ → ℝ := fun s ↦ onmfPsi m r n lam (z + s • blockInject (ONMFBlockFamily m r n) 1 D)
+  let δ : ℝ → ℝ := fun s ↦
+    ⟪blockProj (ONMFBlockFamily m r n) 1
+      (gradient (onmfPsi m r n lam) (z + s • blockInject (ONMFBlockFamily m r n) 1 D)), D⟫_ℝ
+  have hγ_deriv : ∀ s : ℝ, HasDerivAt γ (δ s) s := by
+    intro s
+    have hline : HasDerivAt (fun u : ℝ ↦ z + u • blockInject (ONMFBlockFamily m r n) 1 D)
+        (blockInject (ONMFBlockFamily m r n) 1 D) s := by
+      simpa using
+        ((hasDerivAt_id s).smul_const (blockInject (ONMFBlockFamily m r n) 1 D)).const_add z
+    have hgrad : HasFDerivAt (onmfPsi m r n lam)
+        (InnerProductSpace.toDual ℝ (ONMFBlockSpace m r n)
+          (gradient (onmfPsi m r n lam) (z + s • blockInject (ONMFBlockFamily m r n) 1 D)))
+        (z + s • blockInject (ONMFBlockFamily m r n) 1 D) :=
+      (hpsi_diff _).hasGradientAt
+    have hcomp := hgrad.comp_hasDerivAt s hline
+    have hval : (InnerProductSpace.toDual ℝ (ONMFBlockSpace m r n)
+        (gradient (onmfPsi m r n lam) (z + s • blockInject (ONMFBlockFamily m r n) 1 D)))
+        (blockInject (ONMFBlockFamily m r n) 1 D) = δ s := by
+      change ⟪gradient (onmfPsi m r n lam) _, blockInject (ONMFBlockFamily m r n) 1 D⟫_ℝ = _
+      exact inner_blockInject_right (ONMFBlockFamily m r n) 1 _ D
+    rwa [hval] at hcomp
+  obtain ⟨t, ht, hpsi_mvt⟩ := exists_hasDerivAt_eq_slope γ δ zero_lt_one
+    (fun s _ ↦ (hγ_deriv s).continuousAt.continuousWithinAt) (fun s _ ↦ hγ_deriv s)
+  rw [sub_zero, div_one] at hpsi_mvt
+  dsimp only [γ] at hpsi_mvt
+  rw [zero_smul, add_zero, one_smul, ← hz_next_eq] at hpsi_mvt
+  have hδ_deriv : ∀ s : ℝ,
+      HasDerivAt δ
+        ⟪D, blockProj (ONMFBlockFamily m r n) 1
+          (fderiv ℝ (gradient (onmfPsi m r n lam))
+            (z + s • blockInject (ONMFBlockFamily m r n) 1 D)
+            (blockInject (ONMFBlockFamily m r n) 1 D))⟫_ℝ s := by
+    intro s
+    have hline : HasDerivAt (fun u : ℝ ↦ z + u • blockInject (ONMFBlockFamily m r n) 1 D)
+        (blockInject (ONMFBlockFamily m r n) 1 D) s := by
+      simpa using
+        ((hasDerivAt_id s).smul_const (blockInject (ONMFBlockFamily m r n) 1 D)).const_add z
+    have hgf := (hasFDerivAt_gradient_onmfPsi lam
+      (z + s • blockInject (ONMFBlockFamily m r n) 1 D)).comp_hasDerivAt s hline
+    have hproj := (blockProj (ONMFBlockFamily m r n) 1).hasFDerivAt.comp_hasDerivAt s hgf
+    have hdual := (InnerProductSpace.toDual ℝ (FrobMat r n) D).hasFDerivAt.comp_hasDerivAt s hproj
+    have hderiv_eq : fderiv ℝ (gradient (onmfPsi m r n lam))
+        (z + s • blockInject (ONMFBlockFamily m r n) 1 D) =
+        onmfHessPsiCLM lam (z + s • blockInject (ONMFBlockFamily m r n) 1 D) :=
+      (hasFDerivAt_gradient_onmfPsi lam _).fderiv
+    have hfn :
+        ((InnerProductSpace.toDual ℝ (FrobMat r n) D : FrobMat r n → ℝ) ∘
+          ⇑(blockProj (ONMFBlockFamily m r n) 1) ∘
+          gradient (onmfPsi m r n lam) ∘
+          fun u : ℝ ↦ z + u • blockInject (ONMFBlockFamily m r n) 1 D) = δ := by
+      funext u
+      exact real_inner_comm _ _
+    rw [hfn, ← hderiv_eq] at hdual
+    exact hdual
+  have hδ_bound : ∀ s ∈ Icc (0 : ℝ) t,
+      ⟪D, blockProj (ONMFBlockFamily m r n) 1
+        (fderiv ℝ (gradient (onmfPsi m r n lam))
+          (z + s • blockInject (ONMFBlockFamily m r n) 1 D)
+          (blockInject (ONMFBlockFamily m r n) 1 D))⟫_ℝ ≤
+        (H_F - H_fV) * ‖D‖ ^ 2 := by
+    intro s hs
+    have hquad := inner_blockProj_one_hess_onmfPsi_le hlam
+      (z + s • blockInject (ONMFBlockFamily m r n) 1 D) D
+    have hVs_le : ‖onmfV (z + s • blockInject (ONMFBlockFamily m r n) 1 D)‖ ^ 2 ≤
+        2 * (‖V‖ ^ 2 + ‖D‖ ^ 2) := by
+      rw [onmfV_add, onmfV_smul, onmfV_blockInject_one, onmfV_onmfPair]
+      have htri : ‖V + s • D.val‖ ≤ ‖V‖ + ‖D‖ := by
+        calc ‖V + s • D.val‖ ≤ ‖V‖ + ‖s • D.val‖ := norm_add_le _ _
+          _ = ‖V‖ + |s| * ‖D.val‖ := by rw [frobenius_norm_smul_mat]
+          _ ≤ ‖V‖ + 1 * ‖D‖ := by
+              rw [abs_of_nonneg hs.1, FrobMat.norm_eq_val]
+              gcongr
+              exact hs.2.trans ht.2.le
+          _ = ‖V‖ + ‖D‖ := by ring
+      have hsq : ‖V + s • D.val‖ ^ 2 ≤ (‖V‖ + ‖D‖) ^ 2 :=
+        pow_le_pow_left₀ (norm_nonneg _) htri 2
+      nlinarith [sq_nonneg (‖V‖ - ‖D‖)]
+    calc ⟪D, blockProj (ONMFBlockFamily m r n) 1
+            (fderiv ℝ (gradient (onmfPsi m r n lam))
+              (z + s • blockInject (ONMFBlockFamily m r n) 1 D)
+              (blockInject (ONMFBlockFamily m r n) 1 D))⟫_ℝ
+        ≤ 6 * lam * ‖D‖ ^ 2 * ‖onmfV (z + s • blockInject (ONMFBlockFamily m r n) 1 D)‖ ^ 2 :=
+          hquad
+      _ ≤ 6 * lam * ‖D‖ ^ 2 * (2 * (‖V‖ ^ 2 + ‖D‖ ^ 2)) := by
+          have h1 : 0 ≤ 6 * lam * ‖D‖ ^ 2 := by positivity
+          exact mul_le_mul_of_nonneg_left hVs_le h1
+      _ = (12 * lam * ‖V‖ ^ 2 + 12 * lam * ‖D‖ ^ 2) * ‖D‖ ^ 2 := by ring
+      _ ≤ (12 * lam * ‖V‖ ^ 2 + 12 * lam * α ^ 2) * ‖D‖ ^ 2 := by
+          have hD2 : ‖D‖ ^ 2 ≤ α ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hD_le_alpha 2
+          gcongr
+      _ = (H_F - H_fV) * ‖D‖ ^ 2 := by rw [hHF_sub]
+  have hδ_inc : δ t - δ 0 ≤ (H_F - H_fV) * ‖D‖ ^ 2 := by
+    obtain ⟨s, hs, hs_eq⟩ := exists_hasDerivAt_eq_slope δ _ ht.1
+      (fun u _ ↦ (hδ_deriv u).continuousAt.continuousWithinAt) (fun u _ ↦ hδ_deriv u)
+    have hsb := hδ_bound s ⟨hs.1.le, hs.2.le⟩
+    have hslope : δ t - δ 0 ≤ (H_F - H_fV) * ‖D‖ ^ 2 * (t - 0) := by
+      have ht0 : 0 < t - 0 := sub_pos.2 ht.1
+      rw [hs_eq] at hsb
+      exact (div_le_iff₀ ht0).1 hsb
+    have hnn : 0 ≤ (H_F - H_fV) * ‖D‖ ^ 2 := by
+      positivity [sub_nonneg.2 hHF_ge]
+    calc δ t - δ 0 ≤ (H_F - H_fV) * ‖D‖ ^ 2 * (t - 0) := hslope
+      _ ≤ (H_F - H_fV) * ‖D‖ ^ 2 * 1 := mul_le_mul_of_nonneg_left (by linarith [ht.2]) hnn
+      _ = (H_F - H_fV) * ‖D‖ ^ 2 := by ring
+  have hgrad_split :
+      ⟪blockProj (ONMFBlockFamily m r n) 1 (gradient (onmfF m r n X) z), D⟫_ℝ + δ 0 =
+        ⟪(⟨gV⟩ : FrobMat r n), D⟫_ℝ := by
+    dsimp only [δ]
+    rw [zero_smul, add_zero, ← inner_add_left]
+    congr 1
+    apply FrobMat.ext
+    rw [FrobMat.val_add, ← onmfV_eq_val_blockProj, ← onmfV_eq_val_blockProj,
+      onmfV_gradient_onmfF, onmfV_gradient_onmfPsi, hgV_eq]
+    dsimp [z]
+    rw [onmfW_onmfPair, onmfV_onmfPair]
+  rw [← hD_norm]
+  change onmfF m r n X z_next + onmfPsi m r n lam z_next ≤
+    onmfF m r n X z + onmfPsi m r n lam z - (H_fV - ‖Wᵀ * W‖ / 2) * ‖D‖ ^ 2
+  linarith
+
+/-- **Literal Section IV `V`-step descent (`RCD_matrix_fact_cdc22_vers2.tex:455-463`)**: using the
+paper's `V`-only norm `‖V‖_F` in `adaptiveStepHF` (`H_F = 12 λ ‖V‖_F^2 + 12 λ α^2 + H_{f,V}`)
+and the unshifted condition `H_{f,V} > ‖Wᵀ W‖_F / 2`, the projected update
+`V_next = max(V - (1 / H_F) g_V, 0)` directly satisfies block descent for `onmfF + onmfPsi` via
+the quadratic Hessian bound `inner_blockProj_one_hess_onmfPsi_le`. -/
+theorem onmf_cpgd_V_update_Vnorm_descent {m r n : ℕ} (X : Matrix (Fin m) (Fin n) ℝ)
+    {lam H_fV : ℝ} (hlam : 0 ≤ lam) (W : Matrix (Fin m) (Fin r) ℝ)
+    {V : Matrix (Fin r) (Fin n) ℝ} (hV_nn : V ∈ nonnegMatSet r n)
+    (hHfV : ‖Wᵀ * W‖ / 2 < H_fV) :
+    let gV : Matrix (Fin r) (Fin n) ℝ := (Wᵀ * W * V - Wᵀ * X) + (2 * lam) • (V * Vᵀ * V - V)
+    let H_F := adaptiveStepHF 2 (6 * lam) ‖V‖ H_fV ‖gV‖
+    let V_next : Matrix (Fin r) (Fin n) ℝ := Matrix.of (fun i j ↦ max ((V - (1 / H_F) • gV) i j) 0)
+    onmfF m r n X (onmfPair W V_next) + onmfPsi m r n lam (onmfPair W V_next) ≤
+      onmfF m r n X (onmfPair W V) + onmfPsi m r n lam (onmfPair W V) -
+        (H_fV - ‖Wᵀ * W‖ / 2) * ‖V_next - V‖ ^ 2 := by
+  intro gV H_F V_next
+  have hHfV_pos : 0 < H_fV := lt_of_le_of_lt (div_nonneg (norm_nonneg _) zero_le_two) hHfV
+  have hHpsi_nn : 0 ≤ 6 * lam := by linarith
+  have hHF_pos : 0 < H_F :=
+    adaptiveStepHF_pos 2 hHpsi_nn (norm_nonneg V) hHfV_pos (norm_nonneg gV)
+  have hHF_ge : H_fV ≤ H_F :=
+    adaptiveStepHF_ge 2 hHpsi_nn (norm_nonneg V) hHfV_pos (norm_nonneg gV)
+  let α : ℝ := adaptiveStepAlpha 2 (6 * lam) ‖V‖ H_fV ‖gV‖
+  have hHF_sub : H_F - H_fV = 12 * lam * ‖V‖ ^ 2 + 12 * lam * α ^ 2 := by
+    dsimp [H_F, α]; rw [adaptiveStepHF_def]; ring
+  have hstep_norm : ‖(⟨V⟩ : FrobMat r n) - (1 / H_F) • ⟨gV⟩ - ⟨V⟩‖ = α := by
+    have hng : ‖(⟨gV⟩ : FrobMat r n)‖ = ‖gV‖ := FrobMat.norm_eq_val ⟨gV⟩
+    simpa [α, H_F, hng] using
+      norm_xbar_sub_eq_alpha 2 hHpsi_nn (norm_nonneg V) hHfV_pos (⟨V⟩ : FrobMat r n) ⟨gV⟩
+  exact onmf_cpgd_V_update_Vnorm_descent_aux X hlam W hV_nn hHF_pos hHF_ge hHF_sub rfl hstep_norm
+
+/-- Depressed cubic step rule (`RCD_matrix_fact_cdc22_vers2.tex:460-463`): for `0 ≤ lam`,
+`0 ≤ vNorm`, `0 < H_fV`, `0 ≤ gNorm`, `adaptiveStepAlpha 2 (6 * lam) vNorm H_fV gNorm` is the
+unique nonnegative root of `12 λ α^3 + (12 λ vNorm^2 + H_fV) α - gNorm = 0`. -/
 theorem onmf_adaptiveStepAlpha_cubic_root {lam vNorm H_fV gNorm : ℝ}
     (hlam : 0 ≤ lam) (hv : 0 ≤ vNorm) (hHf : 0 < H_fV) (hg : 0 ≤ gNorm) :
     let α := adaptiveStepAlpha 2 (6 * lam) vNorm H_fV gNorm
@@ -471,7 +706,7 @@ theorem onmf_adaptiveStepAlpha_cubic_root {lam vNorm H_fV gNorm : ℝ}
 
 end ProjectionAndCubicStep
 
-/-! ### Semialgebraicity, KL Property, ONMF Theorem 1 Specialization, and Non-Vacuity -/
+/-! ### Semialgebraicity, KL Property, ONMF Theorem 3 Specialization, and Non-Vacuity -/
 
 section SemialgebraicKLAndWitness
 
@@ -480,7 +715,7 @@ private lemma contDiff_onmfEntryFst (m r n : ℕ) (i : Fin m) (k : Fin r) :
   let L : ONMFBlockSpace m r n →L[ℝ] ℝ :=
     LinearMap.mkContinuous
       { toFun := fun z ↦ onmfW z i k
-        map_add' := fun _ _ ↦ rfl
+        map_add' := fun _ _ ↦ by simp
         map_smul' := fun _ _ ↦ by simp }
       1
       (fun z ↦ by
@@ -538,14 +773,14 @@ noncomputable def onmfCoordEquiv (m r n : ℕ) :
   (onmfCoordLinearEquiv m r n).toContinuousLinearEquiv
 
 theorem onmfCoordEquiv_def (m r n : ℕ) :
-    onmfCoordEquiv m r n = (onmfCoordLinearEquiv m r n).toContinuousLinearEquiv := rfl
+    onmfCoordEquiv m r n = (onmfCoordLinearEquiv m r n).toContinuousLinearEquiv := by rfl
 
 @[simp, grind =]
 theorem onmfCoordEquiv_apply (m r n : ℕ) (x : Fin (m * r + r * n) → ℝ) :
     onmfCoordEquiv m r n x =
       onmfPair
         (Matrix.of fun i j ↦ x ((onmfCoordSumEquiv m r n).symm (Sum.inl (i, j))))
-        (Matrix.of fun i j ↦ x ((onmfCoordSumEquiv m r n).symm (Sum.inr (i, j)))) := rfl
+        (Matrix.of fun i j ↦ x ((onmfCoordSumEquiv m r n).symm (Sum.inr (i, j)))) := by rfl
 
 /-- In flattened Euclidean coordinates, `onmfObj m r n X lam` is an `IsSemialgebraicEReal`
 function (lines 431–433 of Section IV). -/
@@ -680,11 +915,13 @@ theorem onmfObj_satisfiesPaperKL {m r n : ℕ}
   have hq_gt_one : 1 < q := (one_lt_div hθ_pos).2 hθ_lt_one
   let σ_q : ℝ := (A * C_e) ^ q
   have hσq_pos : 0 < σ_q := Real.rpow_pos_of_pos (mul_pos hA_pos hCe_pos) q
-  refine ⟨q, σ_q, δ, η₀, hq_gt_one, hσq_pos, hδ_pos, hη₀_pos,
-    hΩ_comp, hconst, by linarith, hσq_pos, hδ_pos, hη₀_pos, ?_⟩
+  refine ⟨q, σ_q, δ, η₀, hq_gt_one, hσq_pos, hδ_pos, hη₀_pos, ?_⟩
+  rw [satisfiesPaperKL_def]
+  refine ⟨hΩ_comp, hconst, by linarith, hσq_pos, hδ_pos, hη₀_pos, ?_⟩
   intro w hw_dist hw_bot hw_top hw_gt hw_lt
-  have hw_dom : w ∈ Optimization.productSet (onmfConstraintSet m r n) :=
-    (mem_dom_compositeObj_iff).1 ⟨hw_bot, hw_top⟩
+  have hw_dom : w ∈ Optimization.productSet (onmfConstraintSet m r n) := by
+    rw [onmfObj_def] at hw_bot hw_top
+    exact (mem_dom_compositeObj_iff).1 ⟨hw_bot, hw_top⟩
   have hsub_ne : (VariationalAnalysis.limitingSubdiff (onmfObj m r n X lam) w).Nonempty := by
     have hcd : ContDiffAt ℝ 1 (fun u ↦ onmfF m r n X u + onmfPsi m r n lam u) w :=
       (((contDiff_onmfF m r n X).add (contDiff_onmfPsi m r n lam)).contDiffAt).of_le
@@ -788,12 +1025,13 @@ theorem onmfObj_satisfiesPaperKL {m r n : ℕ}
     _ = σ_q * subdiffDist (onmfObj m r n X lam) w ^ q :=
         Real.mul_rpow (mul_nonneg hA_pos.le hCe_pos.le) (subdiffDist_nonneg _ _)
 
-/-- **ONMF Convergence Rates (Section IV + Theorem 1)**: for any bounded CPGD sequence
+/-- **ONMF Convergence Rates (Section IV + Theorem 3)**: for any bounded CPGD sequence
 `z_k = (W_k, V_k)` generated on the shifted ONMF decomposition with `0 ≤ lam`, `0 < eta_min`, and
 a global minimizer, `onmfObj m r n X lam` automatically satisfies the KL property on its cluster
 set (`onmfObj_satisfiesPaperKL`), and `onmfF m r n X z_k + onmfPsi m r n lam z_k` converges
 monotonically to a limit `F_lim` at the sublinear (`1 < q < 2`), linear (`q = 2`), or superlinear
-(`q > 2`) rate of Theorem 1 (`cpgdSeq_kl_convergence_rates`). -/
+(`q > 2`) rate of Theorem 3 (`cpgdSeq_kl_convergence_rates`, lines 380–398 of
+`RCD_matrix_fact_cdc22_vers2.tex`). -/
 theorem onmf_kl_convergence_rates {m r n : ℕ}
     (X : Matrix (Fin m) (Fin n) ℝ) {lam : ℝ} (hlam : 0 ≤ lam)
     (FStar : ℝ)
@@ -803,14 +1041,14 @@ theorem onmf_kl_convergence_rates {m r n : ℕ}
         FStar ≤ onmfFShifted m r n X lam z + onmfPsiShifted m r n lam z)
     {H_f_seq : ℕ → Fin 2 → ℝ} {z₀ : ONMFBlockSpace m r n}
     (hz₀ : z₀ ∈ Optimization.productSet (onmfConstraintSet m r n))
-    (A2 : Assumption2 (onmfShifted_assumption1 X hlam FStar hmin) H_f_seq z₀)
+    (A2 : Assumption2 (onmfShiftedAssumption1 X hlam FStar hmin) H_f_seq z₀)
     {eta_min : ℝ} (heta : 0 < eta_min)
     (hHf : ∀ (k : ℕ) (i : Fin 2),
-      let A1 := onmfShifted_assumption1 X hlam FStar hmin
+      let A1 := onmfShiftedAssumption1 X hlam FStar hmin
       (A1.L i (cpgdInnerState (onmfFShifted m r n X lam) (onmfPsiShifted m r n lam)
-        (onmfConstraintSet m r n) A1.p A1.H_psi H_f_seq k i.1
+        (onmfConstraintSet m r n) A1.p A1.HPsi H_f_seq k i.1
         (cpgdSeq (onmfFShifted m r n X lam) (onmfPsiShifted m r n lam)
-          (onmfConstraintSet m r n) A1.p A1.H_psi H_f_seq z₀ k)) + eta_min) / 2 ≤
+          (onmfConstraintSet m r n) A1.p A1.HPsi H_f_seq z₀ k)) + eta_min) / 2 ≤
         H_f_seq k i)
     {L : ℝ≥0}
     (hL : LipschitzOnWith L (gradient (onmfFShifted m r n X lam)) (Metric.closedBall 0 (2 * A2.R)))
@@ -821,18 +1059,18 @@ theorem onmf_kl_convergence_rates {m r n : ℕ}
           (fderiv ℝ (gradient (onmfPsiShifted m r n lam)) y v)‖ ≤ L_psi_max * ‖v‖)
     {H_F_max : ℝ}
     (hHF_max : ∀ (k : ℕ) (i : Fin 2),
-      let A1 := onmfShifted_assumption1 X hlam FStar hmin
+      let A1 := onmfShiftedAssumption1 X hlam FStar hmin
       let x_ki := cpgdInnerState (onmfFShifted m r n X lam) (onmfPsiShifted m r n lam)
-        (onmfConstraintSet m r n) A1.p A1.H_psi H_f_seq k i.1
+        (onmfConstraintSet m r n) A1.p A1.HPsi H_f_seq k i.1
         (cpgdSeq (onmfFShifted m r n X lam) (onmfPsiShifted m r n lam)
-          (onmfConstraintSet m r n) A1.p A1.H_psi H_f_seq z₀ k)
-      adaptiveStepHF A1.p (A1.H_psi i) ‖x_ki‖ (H_f_seq k i)
+          (onmfConstraintSet m r n) A1.p A1.HPsi H_f_seq z₀ k)
+      adaptiveStepHF A1.p (A1.HPsi i) ‖x_ki‖ (H_f_seq k i)
         ‖blockProj (ONMFBlockFamily m r n) i
           (gradient (fun z ↦ onmfFShifted m r n X lam z + onmfPsiShifted m r n lam z) x_ki)‖ ≤
         H_F_max) :
-    let A1 := onmfShifted_assumption1 X hlam FStar hmin
+    let A1 := onmfShiftedAssumption1 X hlam FStar hmin
     let x := cpgdSeq (onmfFShifted m r n X lam) (onmfPsiShifted m r n lam)
-      (onmfConstraintSet m r n) A1.p A1.H_psi H_f_seq z₀
+      (onmfConstraintSet m r n) A1.p A1.HPsi H_f_seq z₀
     let C := 4 * (2 : ℝ) * (L : ℝ) ^ 2 + 4 * (2 : ℝ) * L_psi_max ^ 2 + 2 * H_F_max ^ 2
     let D := eta_min / (2 * C)
     ∃ (F_lim q σ_q δ ε : ℝ) (K₀ : ℕ),
@@ -883,7 +1121,7 @@ theorem onmf_kl_convergence_rates {m r n : ℕ}
 
 /-- **Intended-domain joint non-vacuity witness** on `2 × 2` ONMF (`m = 2, r = 1, n = 2`) with
 `X = !![1, 0; 0, 0]`, `lam = 1`, `W₀ = !![1; 0]`, `V₀ = !![1, 0]`: jointly satisfies
-`Assumption1` (`onmfShifted_assumption1`), `W₀ ∈ nonnegMatSet 2 1`,
+`Assumption1` (`onmfShiftedAssumption1`), `W₀ ∈ nonnegMatSet 2 1`,
 `V₀ ∈ nonnegMatSet 1 2`, `onmfObj 2 1 2 X 1 z₀ = (0 : EReal)`, and `SatisfiesPaperKL`. -/
 theorem onmf_joint_nonvacuity_witness :
     let X : Matrix (Fin 2) (Fin 2) ℝ :=
@@ -901,12 +1139,15 @@ theorem onmf_joint_nonvacuity_witness :
       ∃ q σ_q δ ε : ℝ, 1 < q ∧ 0 < σ_q ∧ 0 < δ ∧ 0 < ε ∧
         SatisfiesPaperKL (onmfObj 2 1 2 X 1) {z₀} 0 q σ_q δ ε := by
   intro X W₀ V₀ z₀
-  have hW₀ : W₀ ∈ nonnegMatSet 2 1 := fun i j ↦ by
-    dsimp [W₀]; split_ifs <;> norm_num
-  have hV₀ : V₀ ∈ nonnegMatSet 1 2 := fun i j ↦ by
-    dsimp [V₀]; split_ifs <;> norm_num
-  have hz₀_mem : z₀ ∈ Optimization.productSet (onmfConstraintSet 2 1 2) :=
-    (mem_productSet_onmfConstraintSet_iff z₀).2 ⟨hW₀, hV₀⟩
+  have hW₀ : W₀ ∈ nonnegMatSet 2 1 := by
+    rw [mem_nonnegMatSet_iff]
+    intro i j; dsimp [W₀]; split_ifs <;> norm_num
+  have hV₀ : V₀ ∈ nonnegMatSet 1 2 := by
+    rw [mem_nonnegMatSet_iff]
+    intro i j; dsimp [V₀]; split_ifs <;> norm_num
+  have hz₀_mem : z₀ ∈ Optimization.productSet (onmfConstraintSet 2 1 2) := by
+    rw [mem_productSet_onmfConstraintSet_iff]
+    exact ⟨by simpa [z₀] using hW₀, by simpa [z₀] using hV₀⟩
   have hWV : W₀ * V₀ = X := by
     ext i j
     fin_cases i <;> fin_cases j <;> simp [W₀, V₀, X, Matrix.mul_apply]
@@ -933,7 +1174,7 @@ theorem onmf_joint_nonvacuity_witness :
     rw [onmfFShifted_add_onmfPsiShifted, hf0, hpsi0, add_zero]
   have hass1 : Assumption1 (onmfFShifted 2 1 2 X 1) (onmfPsiShifted 2 1 2 1)
       (onmfConstraintSet 2 1 2) :=
-    onmfShifted_assumption1 X zero_le_one 0 hmin
+    onmfShiftedAssumption1 X zero_le_one 0 hmin
   have hkl := onmfObj_satisfiesPaperKL X 1 isCompact_singleton (singleton_nonempty z₀)
     (fun z hz ↦ by rw [mem_singleton_iff.1 hz, hobj0, EReal.coe_zero])
   exact ⟨⟨hass1⟩, hW₀, hV₀, hobj0, hkl⟩

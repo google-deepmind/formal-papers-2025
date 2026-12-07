@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ardian Selmonaj, Miroslav Strupl, Oleg
    Szehr, Alessandro Antonucci, "Understanding Action Effects through Instrumental Empowerment
-   in Multi-Agent Reinforcement Learning", arXiv:2508.15652 (v1),
+   in Multi-Agent Reinforcement Learning", arXiv:2508.15652 (v2),
    https://arxiv.org/abs/2508.15652. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,21 +14,22 @@ module
 public import PaperLib.Optimization.GameTheory.CooperativeGame
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Data.Fintype.Perm
-public import Mathlib.Data.Fintype.Pi
-public import Mathlib.GroupTheory.Perm.Fin
-public import Mathlib.Logic.Equiv.Fin.Basic
-public import Mathlib.Order.Interval.Finset.Nat
-public import Mathlib.Tactic.Ring
+
+import Mathlib.Data.Fintype.Pi
+import Mathlib.GroupTheory.Perm.Fin
+import Mathlib.Logic.Equiv.Fin.Basic
+import Mathlib.Order.Interval.Finset.Nat
+import Mathlib.Tactic.Ring
 
 /-!
 # Shapley Values and Intended Cooperation Value Action Attribution
 
 Formalizes Sections 3.2, 4.2, and Appendix A of Selmonaj, Štrupl, Szehr, and Antonucci
-(`arXiv:2508.15652v1`):
+(`arXiv:2508.15652v2`):
 - Partial feature observations (`partialObservation`), the
   coalitional Shapley value (`paperShapleyValue`), its
   equivalence with `GameTheory.shapleyValue`, and the four Shapley axioms
-  (`\label{app:shapley_axioms}`: efficiency, symmetry, additivity, dummy player).
+  (Appendix A, `main.tex:1454-1482`: efficiency, symmetry, additivity, dummy player).
 - Succeeding-agent coalitions (`succeedingCoalition`), active
   execution orderings (`activeOrders`) with exact cardinality
   $|\Sigma^i_+| = n! - (n-1)!$, marginal contribution $\Delta \nu$ (`marginalContribution`),
@@ -48,10 +49,10 @@ Formalizes Sections 3.2, 4.2, and Appendix A of Selmonaj, Štrupl, Szehr, and An
 - `Papers.arxiv_2508_15652.mcIntendedCooperationValue`: Monte Carlo ICV estimator $\hat{\Phi}_i$.
 
 ## Source correspondence
-- `main.tex` `\label{def:input_features}`, `\label{def:shapley_def_standard}` (Section 3.2).
-- `main.tex` `\label{def:agent_coalitions}`,
-  `\label{eq:icv_avg_mc}` (Section 4.2).
-- `main.tex` `\label{eq:shap_axiom_efficiency}`, `\label{eq:shap_axioms_dummy}` (Appendix A).
+- `main.tex` Definition 3 (`main.tex:240-243`), Definition 4 (`main.tex:245-251`) (Section 3.2).
+- `main.tex` Definition 7 (`main.tex:404-407`), Definition 8 (`main.tex:409-413`),
+  Definition 9 (`main.tex:424-428`), Eq. (4) (`main.tex:431-434`) (Section 4.2).
+- `main.tex` Eqs. (8)–(11) (`main.tex:1458-1482`) (Appendix A).
 -/
 
 public section

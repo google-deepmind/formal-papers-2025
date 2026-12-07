@@ -14,7 +14,6 @@ public import Papers.arxiv_2503_01070.ExamplesCompositeMinimax
 public import Papers.arxiv_2503_01070.ExamplesFractional
 public import Papers.arxiv_2503_01070.StepsizeChoice1
 public import Papers.arxiv_2503_01070.StepsizeChoice2
-public import Papers.arxiv_2503_01070.UniformPseudoMonotone
 
 /-!
 # End-to-End Convergence and Complexity Corollaries for Concrete Optimization Problems
@@ -38,7 +37,7 @@ Section 4 (`arXiv:2503.01070v1`), proved under standard Lean axioms.
 Anchored to `MOR_feb25_vers1.tex` (`arXiv:2503.01070v1`):
 - Section 3
   coupled with Section 4 and
-  Section 6 (`\label{sec:Conclusion}`, lines 1972–1973, $\mathcal{O}(\epsilon^{-2/\nu})$ rate when
+  Section 6 (lines 1972–1973, $\mathcal{O}(\epsilon^{-2/\nu})$ rate when
   $\mu = 2\nu$).
 
 ## Formalization Notes
@@ -47,7 +46,7 @@ See `README.md#formalization-notes` for the repaired linear-fractional modulus u
 `afbf_linFrac_smul_left_convergence`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_01070
 

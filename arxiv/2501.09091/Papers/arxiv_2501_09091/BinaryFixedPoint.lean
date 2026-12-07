@@ -766,8 +766,9 @@ def deepestIdx {m : ℕ} {prec : J → J → Prop} [DecidableRel prec] {t F : �
 /-- Characterization of `superLevel ρ fp j < k` via `deepestLevel fp j < k * ρ` when `0 < ρ`. -/
 theorem superLevel_lt_iff {m : ℕ} {prec : J → J → Prop} [DecidableRel prec] {t F : ℕ}
     {sOpt : J → ℕ} {ρ : ℕ} (hρ : 0 < ρ) (fp : FixedPointG m prec t F sOpt) (j : J) (k : ℕ) :
-    superLevel ρ fp j < k ↔ deepestLevel fp j < k * ρ :=
-  Nat.div_lt_iff_lt_mul hρ
+    superLevel ρ fp j < k ↔ deepestLevel fp j < k * ρ := by
+  cases fp
+  exact Nat.div_lt_iff_lt_mul hρ
 
 /-- Set of non-guessed jobs belonging to superlevel `s`. -/
 @[expose] def superLevelSet [Fintype J] [DecidableEq J] {m : ℕ} {prec : J → J → Prop}
@@ -872,8 +873,9 @@ def boundaryClosureAdd [DecidableEq J] {m : ℕ} {prec : J → J → Prop} [Deci
 theorem boundaryClosureAdd_subset [DecidableEq J] {m : ℕ} {prec : J → J → Prop} [DecidableRel prec]
     {t F : ℕ} {sOpt : J → ℕ}
     (fp : FixedPointG m prec t F sOpt) (H₀ H₁ idx₀ : ℕ) (J_bottom : Finset J) :
-    boundaryClosureAdd fp H₀ H₁ idx₀ J_bottom ⊆ J_bottom :=
-  Finset.filter_subset _ _
+    boundaryClosureAdd fp H₀ H₁ idx₀ J_bottom ⊆ J_bottom := by
+  cases fp
+  exact Finset.filter_subset _ _
 
 /-- Every job added by `boundaryClosureAdd` belongs to the global fixed-point guess set `fp.G`. -/
 theorem boundaryClosureAdd_subset_fpG [DecidableEq J] {m : ℕ} {prec : J → J → Prop}
@@ -881,6 +883,7 @@ theorem boundaryClosureAdd_subset_fpG [DecidableEq J] {m : ℕ} {prec : J → J 
     (fp : FixedPointG m prec t F sOpt) (H₀ H₁ idx₀ : ℕ) (J_bottom : Finset J) :
     boundaryClosureAdd fp H₀ H₁ idx₀ J_bottom ⊆ fp.G := by
   intro g hg
+  cases fp
   unfold boundaryClosureAdd at hg
   exact (Finset.mem_filter.mp hg).2.1
 

@@ -21,7 +21,7 @@ import TauCeti.LinearAlgebra.Matrix.Triangular
 # Block Cholesky Likelihood Factorization and Non-Identifiability
 
 This module formalizes Section 2.1, equations (6)–(7), of Olivier Besson, *"Covariance matrix
-estimation in the singular case using regularized Cholesky factor"* (`arXiv:2505.16302v1`),
+estimation in the singular case using regularized Cholesky factor"* (`arXiv:2505.16302v2`),
 under standard Lean axioms.
 
 When `n < p` independent zero-mean Gaussian samples of dimension `p` yield a rank-`n` sample
@@ -53,7 +53,7 @@ unbounded above as `L₂₂ → 0` when `n < p`.
 
 ## Source correspondence
 
-Corresponds to `reg_chol_singular_arxiv.tex` (`arXiv:2505.16302v1`),
+Corresponds to `reg_chol_singular_arxiv.tex` (`arXiv:2505.16302v2`),
 Section 2.1, equations (6)–(7).
 -/
 

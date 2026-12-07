@@ -1,20 +1,22 @@
-# Extension of a Problem of Euler in the Lorentz--Minkowski Plane (`arXiv:2508.17314v5`)
+# Extension of a Problem of Euler in the Lorentz--Minkowski Plane (`arXiv:2508.17314v1`)
 
-Lean 4 formalization of **Muhittin Evren Aydin and Rafael López**, *"Extension of a problem of Euler in Lorentz-Minkowski plane"* (`arXiv:2508.17314v5`), under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external `megatheorem` or conjecture assumptions.
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Muhittin Evren Aydin and Rafael López**, *"Extension of a problem of Euler in Lorentz-Minkowski plane"* (`arXiv:2508.17314v1`), under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external `megatheorem` or conjecture assumptions.
 
 ## Formalization Notes
 
 The notes below record mathematical statement discrepancies encountered while formalizing
 
-> Muhittin Evren Aydin and Rafael López, *"Extension of a problem of Euler in Lorentz-Minkowski plane"*, `arXiv:2508.17314v5` (`stationary-curves-minkowski-v5.tex`), *Expositiones Mathematicae*, DOI: `10.1016/j.exmath.2026.125811`.
+> Muhittin Evren Aydin and Rafael López, *"Extension of a problem of Euler in Lorentz-Minkowski plane"*, `arXiv:2508.17314v1` (`stationary-curves-minkowski-v5.tex`), *Expositiones Mathematicae*, DOI: `10.1016/j.exmath.2026.125811`.
 
-Each item below cites the compiled TeX location in `arXiv:2508.17314v5`, explains the mathematical point under the paper's standing assumptions, and lists both the compiling counterexample theorem and the amended theorem proved under standard Lean axioms in `namespace Papers.arxiv_2508_17314`.
+Each item below cites the compiled TeX location in `arXiv:2508.17314v1`, explains the mathematical point under the paper's standing assumptions, and lists both the compiling counterexample theorem and the amended theorem proved under standard Lean axioms in `namespace Papers.arxiv_2508_17314`.
 
 ---
 
 ### 1. Sign of $\alpha$ in the Variational Euler--Lagrange Equation on $\mathcal{C}^-$
 
-- **Source location**: Section 1, Eq. (3) (line 85) and Section 2, Eq. (7) (lines 126--133; see also lines 143--145 for timelike graphs) of `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v5`).
+- **Source location**: Section 1, Eq. (3) (line 85) and Section 2, Eq. (7) (lines 126--133; see also lines 143--145 for timelike graphs) of `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v1`).
 - **Mathematical note**: For a spacelike graph $\gamma(x) = (x, y(x))$ in $\mathcal{C}^-$ ($x^2 - y(x)^2 < 0$, $y'(x)^2 < 1$), the energy integrand $J(x, y, y') = (y^2 - x^2)^{\alpha/2}\sqrt{1 - y'^2}$ satisfies
   $$\frac{\partial J}{\partial y} = \alpha y (y^2 - x^2)^{\alpha/2 - 1}\sqrt{1 - y'^2},$$
   so the Euler--Lagrange equation $\frac{\partial J}{\partial y} = \frac{d}{dx}\!\left(\frac{\partial J}{\partial y'}\right)$ reduces to
@@ -27,7 +29,7 @@ Each item below cites the compiled TeX location in `arXiv:2508.17314v5`, explain
 
 ### 2. Straight Lines at $\alpha = 0$ in Proposition 2.3(1)
 
-- **Source location**: Section 2, Proposition 2.3(1) (lines 186 and 201) of `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v5`).
+- **Source location**: Section 2, Proposition 2.3(1) (lines 186 and 201) of `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v1`).
 - **Mathematical note**: Proposition 2.3(1) states that non-degenerate straight lines crossing $(0, 0)$ are the only straight lines that are $\alpha$-stationary curves, for any value of $\alpha$. When $\alpha = 0$, Eq. (4) simplifies to $\kappa = 0$ (as noted in Section 3, line 345), which holds for every non-degenerate affine straight line avoiding $\mathcal{C}$ regardless of whether it passes through $(0, 0)$.
 - **Counterexample**: `Papers.arxiv_2508_17314.counterexample_affineLineParam_alpha_zero` (`Papers/arxiv_2508_17314/ConstantCurvature.lean`) — the horizontal spacelike straight line $\gamma(s) = (s, 1)$ on $(-1/2, 1/2)$ lies in $\mathcal{C}^-$, is $0$-stationary, and never crosses $(0, 0)$.
 - **Sharp formulation**: `Papers.arxiv_2508_17314.isAlphaStationaryOn_affineLineParam_iff` (for $\alpha \ne 0$) and `Papers.arxiv_2508_17314.isAlphaStationaryOn_zero_affineLineParam` (for $\alpha = 0$) (`Papers/arxiv_2508_17314/ConstantCurvature.lean`).
@@ -36,7 +38,7 @@ Each item below cites the compiled TeX location in `arXiv:2508.17314v5`, explain
 
 ### 3. Lower-Cone Component of $\mathcal{C}_\delta$ in Theorem 2.4
 
-- **Source location**: Section 2, definition of $\mathcal{C}_\delta$ and Theorem 2.4 (lines 248--256) of `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v5`).
+- **Source location**: Section 2, definition of $\mathcal{C}_\delta$ and Theorem 2.4 (lines 248--256) of `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v1`).
 - **Mathematical note**: Line 249 defines a set $S \subset \mathbb{L}^2$ to be far away from the lightlike cone if $S \subset \mathcal{C}_\delta := \{(x, y) \in \mathbb{L}^2 : x^2 - (y - \delta)^2 < 0\}$ for some $\delta > 0$. On the upper half-plane $y \ge \delta$, $\mathcal{C}_\delta^+ = \{(x, y) : y - \delta > |x|\}$ separates $S$ strictly from $\mathcal{C}$ (and matches the causal future $J^+((0, \delta))$). On the lower half-plane $y < 0$, however, shifting by $(0, +\delta)$ widens the cone to $y < \delta - |x|$, which contains the entire lower timelike cone $\mathcal{C}^- \cap \{y < 0\}$ up to its null boundary; reflection $(x, y) \mapsto (x, -y)$ maps $\mathcal{C}^- \cap \{y < -\delta - |x|\}$ (i.e. $J^-((0, -\delta))$) rather than $\mathcal{C}_\delta \cap \{y < 0\}$ into $\mathcal{C}_\delta^+$.
 - **Counterexample**: `Papers.arxiv_2508_17314.counterexample_literalShiftedCone_alpha_one` (`Papers/arxiv_2508_17314/MaximumPrinciple.lean`) — the lower unit hyperbolic circle $\gamma(s) = (\sinh s, -\cosh s)$ is a properly immersed $1$-stationary spacelike curve on $\mathbb{R}$ contained in both $\mathcal{C}^-$ and `literalShiftedCone 1`, with $\alpha = 1 \not> 1$.
 - **Sharp formulation**: `Papers.arxiv_2508_17314.one_lt_of_isAlphaStationaryOn_upperShiftedCone` (on $\mathcal{C}_\delta^+$) and `Papers.arxiv_2508_17314.one_lt_of_isAlphaStationaryOn_farFromLightlikeCone` (on the reflection-symmetric locus $|y| - |x| > \delta$) (`Papers/arxiv_2508_17314/MaximumPrinciple.lean`).
@@ -45,7 +47,7 @@ Each item below cites the compiled TeX location in `arXiv:2508.17314v5`, explain
 
 ### 4. Timelike Exponent Shift Under Lightlike-Cone Inversion $\Psi$ in Theorem 3.2
 
-- **Source location**: Section 3, line 301, Theorem 3.2 (lines 331--337), and Example (4) (line 352) of `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v5`).
+- **Source location**: Section 3, line 301, Theorem 3.2 (lines 331--337), and Example (4) (line 352) of `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v1`).
 - **Mathematical note**: On $\mathcal{C}^-$, $\langle p, p\rangle < 0$, so $\Psi(p) = p / \langle p, p\rangle$ interchanges the upper and lower components of $\mathcal{C}^-$ (`coneInversion_hyperbolicCircle`, matching lines 340 and 349). Furthermore, Theorem 3.2 states uniformly for all non-degenerate curves that $\Psi$ sends $\alpha$-stationary curves to $(2 - \alpha)$-stationary curves in $\mathcal{C}^-$ and $(-2 - \alpha)$-stationary curves in $\mathcal{C}^+$. While this holds for all spacelike curves, reducing the timelike case via $\Phi(x, y) = (y, x)$ swaps $\mathcal{C}^-$ and $\mathcal{C}^+$ because $\Psi(\Phi(p)) = -\Phi(\Psi(p))$, so for timelike curves the shifts are reversed: $\alpha \mapsto -2 - \alpha$ in $\mathcal{C}^-$ and $\alpha \mapsto 2 - \alpha$ in $\mathcal{C}^+$. Consequently, in Example (4) (line 352), the image under $\Psi$ of the $0$-stationary vertical timelike line $x = 1$ on $|y| < 1$ ($\mathcal{C}^+$) is $2$-stationary (`2 - 0 = 2`, matching Proposition 2.3(3a)), while on $|y| > 1$ ($\mathcal{C}^-$) its image branches are $(-2)$-stationary.
 - **Counterexamples**: `Papers.arxiv_2508_17314.counterexample_coneInversion_timelike_posLorentzCone` and `Papers.arxiv_2508_17314.counterexample_coneInversion_timelike_negLorentzCone` (`Papers/arxiv_2508_17314/ConeInversion.lean`).
 - **Sharp formulation**: `Papers.arxiv_2508_17314.isAlphaStationaryOn_coneInversion_spacelike_negLorentzCone_iff`, `Papers.arxiv_2508_17314.isAlphaStationaryOn_coneInversion_spacelike_posLorentzCone_iff`, `Papers.arxiv_2508_17314.isAlphaStationaryOn_coneInversion_timelike_negLorentzCone_iff`, `Papers.arxiv_2508_17314.isAlphaStationaryOn_coneInversion_timelike_posLorentzCone_iff`, and `Papers.arxiv_2508_17314.isAlphaStationaryOn_coneInversion_verticalLine_posLorentzCone` (`Papers/arxiv_2508_17314/ConeInversion.lean`).
@@ -54,7 +56,7 @@ Each item below cites the compiled TeX location in `arXiv:2508.17314v5`, explain
 
 ### 5. Radial Straight-Line Branch in Theorems 4.3, 4.5, and Corollary 4.6(2)
 
-- **Source location**: Section 4, Theorem 4.3 (lines 432--439), Theorem 4.5 (lines 529--537), and Corollary 4.6(2) (lines 559--563) of `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v5`).
+- **Source location**: Section 4, Theorem 4.3 (lines 432--439), Theorem 4.5 (lines 529--537), and Corollary 4.6(2) (lines 559--563) of `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v1`).
 - **Mathematical note**: Writing a curve in hyperbolic polar graph form $s \mapsto \rho(s)(\cosh s, \sinh s)$ in $\mathcal{C}^+$ (or $s \mapsto \rho(s)(\sinh s, \cosh s)$ in $\mathcal{C}^-$) requires non-constant hyperbolic angle, i.e. $\langle N, \gamma\rangle \ne 0$. Radial straight lines through $(0, 0)$ — spacelike rays in $\mathcal{C}^+$ such as $t \mapsto (t, 0)$ ($t > 0$) and timelike rays in $\mathcal{C}^-$ such as $t \mapsto (0, t)$ ($t > 0$) — have constant hyperbolic angle, satisfy $\kappa = 0$ and $\langle N, \gamma\rangle = 0$ (hence are $\alpha$-stationary for every $\alpha \in \mathbb{R}$, as noted in Example 2.2(1)), and are mapped onto radial straight lines through $(0, 0)$ by $\Psi$.
 - **Counterexamples**: `Papers.arxiv_2508_17314.counterexample_radial_spacelike_pos` (`Papers/arxiv_2508_17314/SpacelikePosClassification.lean`), `Papers.arxiv_2508_17314.counterexample_radial_timelike_neg` (`Papers/arxiv_2508_17314/TimelikeClassification.lean`), and `Papers.arxiv_2508_17314.counterexample_coneInversion_origin_spacelike_line` (`Papers/arxiv_2508_17314/MixedCausalCurves.lean`).
 - **Sharp formulation**: `Papers.arxiv_2508_17314.exists_radial_or_isometry_smul_spacelikePosModel` (`Papers/arxiv_2508_17314/SpacelikePosClassification.lean`), `Papers.arxiv_2508_17314.exists_radial_or_isometry_smul_timelikeNegModel` (`Papers/arxiv_2508_17314/TimelikeClassification.lean`), and `Papers.arxiv_2508_17314.exists_radial_or_isometry_smul_coneInversion_affineLineParam_posLorentzCone` (`Papers/arxiv_2508_17314/MixedCausalCurves.lean`).
@@ -63,7 +65,7 @@ Each item below cites the compiled TeX location in `arXiv:2508.17314v5`, explain
 
 ### 6. Parameter Bound at $\alpha = 1$ and Shifted-Cone Direction in Theorem 4.4
 
-- **Source location**: Section 4, Theorem 4.4 (Eq. (15), lines 495--515) of `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v5`).
+- **Source location**: Section 4, Theorem 4.4 (Eq. (15), lines 495--515) of `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v1`).
 - **Mathematical note**:
   1. For $\alpha = 1$, $\gamma(s) = e^{c s}(\cosh s, \sinh s)$ in $\mathcal{C}^+$ satisfies $\langle \gamma'(s), \gamma'(s)\rangle = (c^2 - 1)e^{2cs}$, so $\gamma$ is timelike if and only if $c^2 < 1$ (matching Theorem 4.1 via $\Phi$), rather than $c > 1$ (for $c > 1$ the curve is spacelike).
   2. In Theorem 4.4(1) ($\alpha > 1$, line 505), applying $\Phi(x, y) = (y, x)$ to the vertical cone translation $(0, 2^{1/(1-\alpha)}) + \mathcal{C}$ of Theorem 4.1(1) yields the horizontal translation $(2^{1/(1-\alpha)}, 0) + \mathcal{C}$; no vertical translation $(0, b) + \mathcal{C}$ is asymptotic to both branches.
@@ -74,7 +76,7 @@ Each item below cites the compiled TeX location in `arXiv:2508.17314v5`, explain
 
 ### 7. Exponential Branch Exponent and Limit Locus in Theorem 4.5
 
-- **Source location**: Section 4, Theorem 4.5 (Eq. (16), lines 529--545) of `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v5`).
+- **Source location**: Section 4, Theorem 4.5 (Eq. (16), lines 529--545) of `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v1`).
 - **Mathematical note**:
   1. In Eq. (16) (line 534), transporting Eq. (12) of Theorem 4.3 via $\Phi$ places the exponential profile $\rho(s) = e^{c s}$ ($c^2 > 1$) at $\alpha = -1$ (matching Theorem 4.5(3)), rather than $\alpha = 1$.
   2. In Theorem 4.5(2) ($-1 < \alpha < 0$, line 541), as $s \to +\infty$ the curve approaches the lightlike cone $\mathcal{C}$ tangentially at $(2^{-\alpha/(\alpha+1)}, 2^{-\alpha/(\alpha+1)}) \in \mathcal{C}$ (which lies on $\partial\mathcal{C}^-$ rather than in $\mathcal{C}^-$).
@@ -86,20 +88,20 @@ Each item below cites the compiled TeX location in `arXiv:2508.17314v5`, explain
 - **Title**: *Extension of a problem of Euler in Lorentz-Minkowski plane*
 - **Author(s)**: Muhittin Evren Aydin, Rafael López
 - **Copyright**: Copyright © 2026 Muhittin Evren Aydin, Rafael López (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.17314 (`arXiv:2508.17314v5`); DOI: https://doi.org/10.1016/j.exmath.2026.125811; *Expositiones Mathematicae*
+- **Source**: https://arxiv.org/abs/2508.17314 (`arXiv:2508.17314v1`); DOI: https://doi.org/10.1016/j.exmath.2026.125811; *Expositiones Mathematicae*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` form an AI-generated mathematical formalization adapted from the source preprint `arXiv:2508.17314v5`. Mathematical statements and proofs have been translated and formalized in Lean 4; no endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` form an AI-generated mathematical formalization adapted from the source preprint `arXiv:2508.17314v1`. Mathematical statements and proofs have been translated and formalized in Lean 4; no endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-Every definition, remark, example, proposition, theorem, corollary, and proof in `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v5`) is formalized inside `namespace Papers.arxiv_2508_17314` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), bridged directly to canonical shared geometry and variational carriers (`TauCeti.Manifold.minkowskiMetric2`, `TauCeti.Manifold.minkowskiTimeOrientation2`, `TauCeti.Manifold.CausalLe`, `TauCeti.lorentzForm`, `TauCeti.minkowskiNormSq`, `PseudoEuclidean.signedBilinForm`, `TauCeti.BilinForm.IsIsometry`, `TauCeti.Manifold.IsSpacelikeVec`, `TauCeti.Manifold.IsTimelikeVec`, `TauCeti.lagrangianAction`, `TauCeti.IsActionStationary`, `IsProperMap`, `Collinear`, and `segment`). Minor statement discrepancies in `arXiv:2508.17314v5` are documented with compiling counterexamples and sharp amended theorems in `## Formalization Notes`.
+Every definition, remark, example, proposition, theorem, corollary, and proof in `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v1`) is formalized inside `namespace Papers.arxiv_2508_17314` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), bridged directly to canonical shared geometry and variational carriers (`TauCeti.Manifold.minkowskiMetric2`, `TauCeti.Manifold.minkowskiTimeOrientation2`, `TauCeti.Manifold.CausalLe`, `TauCeti.lorentzForm`, `TauCeti.minkowskiNormSq`, `PseudoEuclidean.signedBilinForm`, `TauCeti.BilinForm.IsIsometry`, `TauCeti.Manifold.IsSpacelikeVec`, `TauCeti.Manifold.IsTimelikeVec`, `TauCeti.lagrangianAction`, `TauCeti.IsActionStationary`, `IsProperMap`, `Collinear`, and `segment`). Minor statement discrepancies in `arXiv:2508.17314v1` are documented with compiling counterexamples and sharp amended theorems in `## Formalization Notes`.
 
 ## Module Map
 
 All modules are re-exported by [`Papers/arxiv_2508_17314.lean`](Papers/arxiv_2508_17314/):
 
-| Module | Source Coverage (`arXiv:2508.17314v5`) | Highlights |
+| Module | Source Coverage (`arXiv:2508.17314v1`) | Highlights |
 |:--- |:--- |:--- |
 | [`Defs.lean`](Papers/arxiv_2508_17314/Defs.lean) | Section 1 (lines 73--82), Section 2 (lines 248--257), Section 3 (lines 274--277, 311--312) | Lorentz--Minkowski metric $\langle \cdot, \cdot\rangle = dx^2 - dy^2$ bridged to `minkowskiMetric2` and `lorentzForm`; cones $\mathcal{C}$, $\mathcal{C}^-$, $\mathcal{C}^+$ and their four connected components; shifted cones and `CausalLe` future bridge; $\Phi(x, y) = (y, x)$, reflections, boosts, and $O(1, 1)$ classification (`isIsometry_lorentzPlaneBilin_iff`). |
 | [`MovingFrame.lean`](Papers/arxiv_2508_17314/MovingFrame.lean) | Section 1 (Eq. (1), Definition 1.1, Eq. (4)) & Section 2 (Eqs. (5), (8), Remark 2.1) | $C^2$ spacelike, timelike, and non-degenerate curves; $C^1$ spacelike curves; Lorentzian moving frame $(T, N)$, geodesic curvature $\kappa$, Frenet/Weingarten equations; `IsAlphaStationaryOn` and invariance under reparametrizations, $O(1, 1)$, and dilations; real and `ENNReal` $\alpha$-energy functionals. |

@@ -13,7 +13,7 @@ module
 public import Papers.arxiv_2507_03481.PartitionCounterexampleModel
 
 /-!
-# Collision and Balanced-Rate Counterexample Subcases (`arXiv:2507.03481v1`)
+# Collision and Balanced-Rate Counterexample Subcases (`arXiv:2507.03481v3`)
 
 Provides the deterministic `Sum.inl` collision lower bound, coordinate support lemmas, and
 contradiction arguments for Subcases 1–4 of

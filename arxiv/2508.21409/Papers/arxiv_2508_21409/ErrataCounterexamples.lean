@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. J. E. M. Janssen, "Analysis of
    quantities determining the critical inverse temperature in the annealed Potts model with
-   Pareto vertex weights", arXiv:2508.21409 (v1), https://arxiv.org/abs/2508.21409. Original
+   Pareto vertex weights", arXiv:2508.21409 (v3), https://arxiv.org/abs/2508.21409. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ Formalization of concrete parameter counterexamples on genuine Pareto vertex wei
 ($\tau = 4, q = 3$) and the corresponding sharp repaired identities and inequalities for the
 three compiled-TeX discrepancies in A. J. E. M. Janssen, *Analysis of quantities determining the
 critical inverse temperature in the annealed Potts model with Pareto vertex weights*
-(`arXiv:2508.21409v1`).
+(`arXiv:2508.21409v3`).
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ critical inverse temperature in the annealed Potts model with Pareto vertex weig
 
 ## Source correspondence
 
-* `2026juliArxiv.tex` (`arXiv:2508.21409v1`), Section 6
+* `2026juliArxiv.tex` (`arXiv:2508.21409v3`), Section 6
   (`\ref{e88}`, line 506), Section 8 (`\ref{e139}`, line 797), and Appendix B
   (`\ref{b3}`, line 1163).
 -/
@@ -93,7 +93,7 @@ theorem pareto_kprime_kdoubleprime_homogeneous_relation {τ q t : ℝ}
   ring
 
 /-- Counterexample on genuine Pareto parameters ($\tau = 4, q = 3, t = 1$) to the first equation in
-`\ref{e139}` of `arXiv:2508.21409v1`: the left-hand side equals $\mathcal{K}_H(1)$, whereas the
+`\ref{e139}` of `arXiv:2508.21409v3`: the left-hand side equals $\mathcal{K}_H(1)$, whereas the
 published right-hand side adds an extraneous $1 / (\tau - 2)^2 = 1 / 4$. -/
 theorem erratum_e139_counterexample :
     ((4 - 1) / (4 - 2)) * annealedK (paretoWeightMeasure 4) 3 1 -
@@ -145,7 +145,7 @@ theorem paretoF0_bounds_nonneg {τ q t : ℝ} (hτ : 2 < τ) (hq : 2 < q) (ht : 
   · exact ⟨(paretoF0_bounds_pos hτ hq hpos).1.le, (paretoF0_bounds_pos hτ hq hpos).2⟩
 
 /-- Boundary counterexample on genuine Pareto parameters ($\tau = 4, q = 3, t = 0$) to the strict
-lower bound in `\ref{e88}` of `arXiv:2508.21409v1`: at $t = 0$, both sides equal $0$. -/
+lower bound in `\ref{e88}` of `arXiv:2508.21409v3`: at $t = 0$, both sides equal $0$. -/
 theorem erratum_e88_boundary_counterexample :
     ¬ (1 - 3 / (Real.exp 0 + 3 - 1) < annealedF0 (paretoWeightMeasure 4) 3 0) := by
   simp only [Real.exp_zero, annealedF0_zero]
@@ -154,7 +154,7 @@ theorem erratum_e88_boundary_counterexample :
 /-! ### Counterexample to the Misprinted Coefficient in Appendix B (`\ref{b3}`) -/
 
 /-- Counterexample on genuine Pareto parameters ($\tau = 4, q = 3, t = 1$) to the restated formula
-for $\mathcal{K}(t)$ in Appendix B (`\ref{b3}`, line 1163 of `arXiv:2508.21409v1`), where the
+for $\mathcal{K}(t)$ in Appendix B (`\ref{b3}`, line 1163 of `arXiv:2508.21409v3`), where the
 coefficient of $t$ is written $\frac{1}{\tau - 2} - \frac{q + 1}{2q}$ instead of the correct
 $\frac{1}{\tau - 1} - \frac{q + 1}{2q}$ from `\ref{e16}` (off by $\frac{t}{(\tau - 1)(\tau - 2)}
 = \frac{1}{6}$ at $\tau = 4, t = 1$). -/

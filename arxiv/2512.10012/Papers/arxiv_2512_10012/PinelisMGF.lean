@@ -3,30 +3,30 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mattes Mollenhauer, Christian Fiedler,
    "Fuk-Nagaev inequality in smooth Banach spaces: Optimum bounds for distributions of
-   heavy-tailed martingales", arXiv:2512.10012, https://arxiv.org/abs/2512.10012. Original paper
-   copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   heavy-tailed martingales", arXiv:2512.10012v2, https://arxiv.org/abs/2512.10012v2. Original
+   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2512_10012.ChernoffOptimization
-public import Papers.arxiv_2512_10012.PinelisInequality
+public import Mathlib.Probability.Martingale.Basic
+public import PaperLib.Analysis.NormedSpace.TwoSmooth
 
 import Mathlib.Analysis.MeanInequalities
+import Papers.arxiv_2512_10012.PinelisInequality
 import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 import Mathlib.MeasureTheory.Function.SimpleFuncDense
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.Probability.Martingale.Basic
 
 /-!
-# Pinelis Exponential Supermartingale and Moment Generating Function Bound (arXiv:2512.10012)
+# Pinelis Exponential Supermartingale and Moment Generating Function Bound (arXiv:2512.10012v2)
 
 Formalization of Section 4.3 (*Bounding the truncated martingale*, Lemma 4.1, and equations
 (4.4)–(4.5)) of Mollenhauer–Fiedler (2025), *"Fuk–Nagaev inequality in smooth Banach spaces"*
-(`arXiv:2512.10012`), together with the linear-`D` drift generalization for arbitrary adapted
+(`arXiv:2512.10012v2`), together with the linear-`D` drift generalization for arbitrary adapted
 processes:
 
 1. **One-step conditional expectation inequalities** (`setIntegral_cosh_norm_add_le_drift`,
@@ -49,11 +49,10 @@ processes:
 
 ## Source correspondence
 
-* `main.tex` (Section 4.3, lines 847–905, Lemma 4.1, equations
-  (4.4)–(4.5) `\label{eq:pinelis_cos_bound}`).
+* `main.tex` (Section 4.3, lines 847–905, Lemma 4.1 and Eq. (4.4) at line 883).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_10012
 
@@ -755,6 +754,7 @@ theorem ae_condExp_cosh_norm_add_le
 /-- One-step linear-`D` drift cumulant majorant
 $d_i = t \|\mathbb{E}[\xi_{i+1} \mid \mathcal{F}_i]\| +
 D \mathbb{E}[\exp(t \|\xi_{i+1}\|) - 1 - t \|\xi_{i+1}\| \mid \mathcal{F}_i]$. -/
+@[expose]
 noncomputable def pinelisDriftIncrement {Ω E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {m0 : MeasurableSpace Ω} (μ : Measure Ω) (ℱ : Filtration ℕ m0) (D t : ℝ) (ξ : ℕ → Ω → E)
     (i : ℕ) : Ω → ℝ :=
@@ -763,7 +763,7 @@ noncomputable def pinelisDriftIncrement {Ω E : Type*} [NormedAddCommGroup E] [N
 
 /-- Linear-`D` drift Pinelis exponential supermartingale process
 $G_k^{\mathrm{drift}} = \cosh(t \|M_k\|) / \prod_{i=0}^{k-1} (1 + d_i)$. -/
-noncomputable def pinelisDriftSupermartingale {Ω E : Type*} [NormedAddCommGroup E]
+@[expose] noncomputable def pinelisDriftSupermartingale {Ω E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {m0 : MeasurableSpace Ω} (μ : Measure Ω) (ℱ : Filtration ℕ m0) (D t : ℝ)
     (M ξ : ℕ → Ω → E) (k : ℕ) : Ω → ℝ :=
   fun ω ↦ Real.cosh (t * ‖M k ω‖) /
@@ -1197,14 +1197,14 @@ theorem integral_exp_norm_le_two_mul_exp_of_sum_drift_le
 /-- One-step exponential cumulant majorant
 $e_i = D^2 \mathbb{E}[\exp(t \|\xi_{i+1}\|) - 1 - t \|\xi_{i+1}\| \mid \mathcal{F}_i]$ (with
 0-indexed `i` corresponding to step `i + 1`). -/
-noncomputable def pinelisExpIncrement {Ω E : Type*} [SeminormedAddCommGroup E]
+@[expose] noncomputable def pinelisExpIncrement {Ω E : Type*} [SeminormedAddCommGroup E]
     {m0 : MeasurableSpace Ω} (μ : Measure Ω) (ℱ : Filtration ℕ m0) (D t : ℝ) (ξ : ℕ → Ω → E)
     (i : ℕ) : Ω → ℝ :=
   fun ω ↦ D ^ 2 * μ[fun ω' ↦ Real.exp (t * ‖ξ (i + 1) ω'‖) - 1 - t * ‖ξ (i + 1) ω'‖ | ℱ i] ω
 
 /-- Pinelis exponential supermartingale process
 $G_k = \cosh(t \|M_k\|) / \prod_{i=0}^{k-1} (1 + e_i)$. -/
-noncomputable def pinelisSupermartingale {Ω E : Type*} [SeminormedAddCommGroup E]
+@[expose] noncomputable def pinelisSupermartingale {Ω E : Type*} [SeminormedAddCommGroup E]
     {m0 : MeasurableSpace Ω} (μ : Measure Ω) (ℱ : Filtration ℕ m0) (D t : ℝ) (M ξ : ℕ → Ω → E)
     (k : ℕ) : Ω → ℝ :=
   fun ω ↦ Real.cosh (t * ‖M k ω‖) /

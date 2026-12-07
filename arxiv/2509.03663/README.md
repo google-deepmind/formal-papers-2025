@@ -1,21 +1,23 @@
-# The Multiplicative Kowalski-Słodkowski Theorem for Hermitian Algebras (`arXiv:2509.03663v1`)
+# The Multiplicative Kowalski-Słodkowski Theorem for Hermitian Algebras (`arXiv:2509.03663v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of **Rudi Brits, Muhammad Hassen, and Cheick Touré**, *"The Multiplicative
-Kowalski-Słodkowski Theorem for Hermitian Algebras"* (`arXiv:2509.03663v1`, 2025-09-06).
+Kowalski-Słodkowski Theorem for Hermitian Algebras"* (`arXiv:2509.03663v2`, 2025-09-06).
 
 ## Source & Attribution
 
 - **Title**: *The Multiplicative Kowalski-Slodkowski Theorem for Hermitian Algebras*
 - **Author(s)**: Rudi Brits, Muhammad Hassen, Cheick Toure
 - **Copyright**: Copyright © 2025 Rudi Brits, Muhammad Hassen, Cheick Toure (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.03663 (`arXiv:2509.03663v1`); arXiv math.FA (2025-09-06)
+- **Source**: https://arxiv.org/abs/2509.03663 (`arXiv:2509.03663v2`); arXiv math.FA (2025-09-06)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-Every definition, preliminary identity, lemma, theorem, and corollary in `arXiv:2509.03663v1`
+Every definition, preliminary identity, lemma, theorem, and corollary in `arXiv:2509.03663v2`
 (`Hermitian_star_Kowalski-Slodkowski.tex`) is formalized and proved
 without custom axioms, external megatheorems, or conditional hypothesis predicates.
 

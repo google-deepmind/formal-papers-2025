@@ -44,15 +44,15 @@ every normalized dual pair `(x, x^*) ∈ Π(X)` whenever `2 ≤ Module.rank ℂ 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2508.04347v1`, Section 5):
-  - Proposition 5.7 (`\label{smooth}`): `closedBall_subset_banachNumericalRange_of_isSmoothNorm`,
+  - Proposition 5.7 (`main.tex:743-756`): `closedBall_subset_banachNumericalRange_of_isSmoothNorm`,
     `closedBall_subset_banachNumericalRange_add_of_isSmoothNorm`.
-  - Theorem 5.8 (`\label{T5.6}`): `closedBall_subset_banachNumericalRange_add`.
-  - Corollary 5.9 (`\label{C2}`): `banachNumericalRange_add_eq_iUnion_closedBall`.
+  - Theorem 5.8 (`main.tex:798-803`): `closedBall_subset_banachNumericalRange_add`.
+  - Corollary 5.9 (`main.tex:862-869`): `banachNumericalRange_add_eq_iUnion_closedBall`.
   - Corollary 5.10: `banachNumericalRange_add_smul_subset`,
     `banachNumericalRange_subset_banachNumericalRange_add`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_04347
 
@@ -160,7 +160,7 @@ end Helpers
 
 section DiskInclusion
 
-/-- **Proposition 5.7** (`\label{smooth}` in source, localized form): on a smooth complex Banach
+/-- **Proposition 5.7** (`main.tex:743-756`, localized form): on a smooth complex Banach
 space `X` of rank at least `2`, for any `(x, x^*) ∈ Π(X)` and any finite-dimensional submodule
 `M₀ ≤ X` of rank at least `2` containing `x`, the closed disk `{z | ‖z - x^*(T x)‖ ≤ ‖x^*(A x)‖}`
 is contained in `{y^*((T + A) m) | m ∈ M₀ ⊔ T(M₀) ⊔ A(M₀), (m, y^*) ∈ Π(X)}`. -/
@@ -479,7 +479,7 @@ theorem closedBall_subset_banachNumericalRange_of_isSmoothNorm {X : Type*}
     exact not_zero_free_periodic_homotopy_neg_two_to_const
       hH_cont hH_per hH_nz one_ne_zero hH_0 hH_1
 
-/-- **Proposition 5.7** (`\label{smooth}` in source): on a smooth complex Banach space `X` of rank
+/-- **Proposition 5.7** (`main.tex:743-756`): on a smooth complex Banach space `X` of rank
 at least `2`, `W(T + A)` contains `{z ∈ ℂ | ‖z - x^*(T x)‖ ≤ ‖x^*(A x)‖}` for every
 `(x, x^*) ∈ Π(X)`. -/
 theorem closedBall_subset_banachNumericalRange_add_of_isSmoothNorm {X : Type*}
@@ -1116,7 +1116,7 @@ private theorem exists_fd_smooth_approx {X : Type*} [NormedAddCommGroup X]
       exact ⟨vn, vstarn, hvn_ge, hvn_le, hvstarn_le, hvstarn_vn, hvstarn_eval⟩
     exact ⟨T₃, A₃, N₀, hT₃_on_M₂, hA₃_on_M₂, h_approx⟩
 
-/-- **Theorem 5.8** (`\label{T5.6}` in source): on any complex Banach space `X` of rank at least
+/-- **Theorem 5.8** (`main.tex:798-803`): on any complex Banach space `X` of rank at least
 `2`, for any `T : X →L[ℂ] X`, `A : X →L⋆[ℂ] X`, and `(x, x^*) ∈ Π(X)`,
 `{z ∈ ℂ | ‖z - x^*(T x)‖ ≤ ‖x^*(A x)‖} ⊆ W(T + A)`. -/
 theorem closedBall_subset_banachNumericalRange_add {X : Type*} [NormedAddCommGroup X]
@@ -1277,7 +1277,7 @@ theorem closedBall_subset_banachNumericalRange_add {X : Type*} [NormedAddCommGro
       rw [hop_eq]
       exact (hwstar_ext _).trans hvstar_eval
 
-/-- **Corollary 5.9** (`\label{C2}` in source): if `X` is a complex Banach space of rank at least
+/-- **Corollary 5.9** (`main.tex:862-869`): if `X` is a complex Banach space of rank at least
 `2`, `T : X →L[ℂ] X`, and `A : X →L⋆[ℂ] X`, then `W(T + A)` is the union over `(x, x^*) ∈ Π(X)`
 of the closed disks `{z ∈ ℂ | ‖z - x^*(T x)‖ ≤ ‖x^*(A x)‖}`. -/
 theorem banachNumericalRange_add_eq_iUnion_closedBall {X : Type*} [NormedAddCommGroup X]

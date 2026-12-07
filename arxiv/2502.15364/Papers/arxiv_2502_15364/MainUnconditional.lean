@@ -15,6 +15,7 @@ public import Papers.arxiv_2502_15364.UncondShortDirichletPoly
 public import Papers.arxiv_2502_15364.PhaseApproxBridge
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 
+import Papers.arxiv_2502_15364.DiscLogarithm
 import PaperLib.NumberTheory.RiemannHypothesis.Generalized
 import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -23,7 +24,7 @@ import TauCeti.Analysis.Complex.Conformal.Rouche
 /-!
 # Unconditional Positive Upper Density Universality in Short Intervals
 
-This module formalizes Section 4 and **Theorem 1.2** (`\label{main theorem uncond}`, lines
+This module formalizes Section 4 and **Theorem 1.2** (lines
 100–105 and 309–321) of Yoonbok Lee and Łukasz Pańkowski, *Universality of the zeta function in
 short intervals* (`arXiv:2502.15364v1`, *The Ramanujan Journal*, 2025). All declarations are
 proved strictly under standard Lean axioms.
@@ -331,7 +332,7 @@ theorem not_universality_shortInterval_uncond_without_nonvanishing_of_rh
   exact lt_irrefl (0 : ℝ) hlim
 
 /-- Rouché counterexample showing that the non-vanishing condition on $f$ on $D_r(s_0)$ cannot be
-omitted in Theorem 1.2 (`\label{main theorem uncond}`), under explicit `(hRH : RiemannHypothesis)`
+omitted in Theorem 1.2 (Section 1, lines 100–105), under explicit `(hRH : RiemannHypothesis)`
 and standard Lean axioms. -/
 theorem not_universality_shortInterval_uncond_without_nonvanishing
     (hRH : RiemannHypothesis) :

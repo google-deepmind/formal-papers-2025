@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Steffen Schotthöfer, H. Lexie Yang, Stefan
    Schnake, "Dynamical Low-Rank Compression of Neural Networks with Robustness under Adversarial
-   Attacks", arXiv:2505.08022 (v1), https://arxiv.org/abs/2505.08022. Original paper copyright
+   Attacks", arXiv:2505.08022 (v3), https://arxiv.org/abs/2505.08022. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Calculus.Gradient
 
 This module formalizes Proposition 1 (`\label{prop:grad_regularizer}`) in Section 4 and Appendix C
 and the gradient bounds used in Proposition 3 of Schotthöfer, Yang, and Schnake
-(`arXiv:2505.08022v1`):
+(`arXiv:2505.08022v3`):
 
 - For $\mathcal{Q}(S) = \mathcal{R}(S)^2$, $\nabla \mathcal{Q}(S) = 4 S (S^\top S - \alpha_S^2 I_r)$
   for every $S \in \mathbb{R}^{r \times r}$ with $r > 0$.
@@ -54,7 +54,7 @@ and the gradient bounds used in Proposition 3 of Schotthöfer, Yang, and Schnake
 
 ## Source correspondence
 
-- `output.tex` (`arXiv:2505.08022v1`):
+- `output.tex` (`arXiv:2505.08022v3`):
   - Section 4, Proposition 1 (`\label{prop:grad_regularizer}`, lines 261–264) and Appendix C
     (`\label{eqn:grad_regularizer:2}`–`\label{eqn:grad_regularizer:5}`, lines 954–983):
     `hasGradientAt_robustnessRegularizerSq`, `hasGradientAt_robustnessRegularizer`,

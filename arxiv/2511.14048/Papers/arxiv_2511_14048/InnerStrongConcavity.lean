@@ -19,7 +19,7 @@ public import Papers.arxiv_2511_14048.LagrangianFormulation
 This module formalizes Assumption 5, Lemma 6, and the canonical inner-maximizer map
 $\bar{M}_i(x, \hat{\xi}_i)$ from Section 3.1 of Zifan Wang, Georgios Pantazis, Sergio Grammatico,
 Michael M. Zavlanos, and Karl H. Johansson, *Wasserstein Distributionally Robust Nash Equilibrium
-Seeking with Heterogeneous Data: A Lagrangian Approach* (`arXiv:2511.14048v1`), in Lean with
+Seeking with Heterogeneous Data: A Lagrangian Approach* (`arXiv:2511.14048v2`), in Lean with
 standard axioms:
 
 1. **Standing assumptions**: closedness, convexity, and nonemptiness of decision sets

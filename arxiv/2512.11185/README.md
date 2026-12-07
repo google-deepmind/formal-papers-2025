@@ -1,5 +1,7 @@
 # Positional Queuetions (`arXiv:2512.11185v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains the Lean 4 formalization of Vladimir Yankovskiy, *"Positional queuetions"*
 (`arXiv:2512.11185v1`, `main.tex`), inside
 `namespace Papers.arxiv_2512_11185` under standard Lean axioms (`propext`, `Classical.choice`,

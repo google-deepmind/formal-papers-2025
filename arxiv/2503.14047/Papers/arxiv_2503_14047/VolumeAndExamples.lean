@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Basheer Joudeh, Boris Škorić, "Numerical
-   evaluation of Gaussian mixture entropy", arXiv:2503.14047 (v1),
+   evaluation of Gaussian mixture entropy", arXiv:2503.14047 (v2),
    https://arxiv.org/abs/2503.14047. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 This module formalizes Appendix F (`\label{app:volume}`, Eq. (50)–(51)), the Section 4 small-$s$
 asymptotic discussion, and concrete Section 3 Table 1 Gaussian mixture non-vacuity witnesses of
 Basheer Joudeh and Boris Škorić, *"Numerical evaluation of Gaussian mixture entropy"*
-(`arXiv:2503.14047v1`):
+(`arXiv:2503.14047v2`):
 * **Appendix F radial & $n$-dimensional superlevel volume analysis**:
   `singleGaussianPeak`, `singleGaussianRadialProfile`, `singleGaussianRadialInv`,
   `singleGaussianVolumeProfile`, Jacobian derivation `singleGaussianVolumeKernel_eq`, small-$s$

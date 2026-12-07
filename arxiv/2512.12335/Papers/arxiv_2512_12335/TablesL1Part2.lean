@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anup Kushwaha, Om Prakash, "Hulls of Free
-   Linear Codes over a Non-Unital Ring", arXiv:2512.12335 (v1),
+   Linear Codes over a Non-Unital Ring", arXiv:2512.12335 (v2),
    https://arxiv.org/abs/2512.12335. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2512_12335.TableHelpers
 # Classification Tables 3–5 (`#28..#48`): `l₁`-Optimal Free Codes (`n = 7`, `n = 8` Ranks `1..4`)
 
 Formalizes entries `#28..#48` from Tables 3–5 in Section 4 (`L1341–L1527`) of Anup Kushwaha and
-Om Prakash, *Hulls of Free Linear Codes over a Non-Unital Ring* (`arXiv:2512.12335v1`), covering
+Om Prakash, *Hulls of Free Linear Codes over a Non-Unital Ring* (`arXiv:2512.12335v2`), covering
 `l₁`-optimal free `FineRingE`-linear codes of length `7` and length `8` (`ranks 1..4`).
 
 Two errata in the source tables are formally verified:

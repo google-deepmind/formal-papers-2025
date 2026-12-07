@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Frank E. Curtis, Shima Dezfulian, Andreas
    Waechter, "An interior-point algorithm for continuous nonlinearly constrained optimization
-   with noisy function and derivative evaluations", arXiv:2502.11302,
+   with noisy function and derivative evaluations", arXiv:2502.11302 (v1),
    https://arxiv.org/abs/2502.11302, DOI: https://doi.org/10.1007/s10107-026-02433-2. Original
-   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,9 +18,9 @@ public import Papers.arxiv_2502_11302.Assumptions
 /-!
 # Algorithm Parameters, Normal Trust-Region Step, and Perturbed Newton System
 
-Formalizes `AlgoParams`, the normal trust-region step (`\eqref{eq.normal_tr_step}`,
-`\eqref{eq.cauchy_dec}`, `\eqref{eq.bar_alpha}`), the block Hessian matrix (`\eqref{eq.W}`),
-and the perturbed Newton KKT system (`\eqref{eq.perturbed_newton_sys}`) for `arxiv-2502.11302`.
+Formalizes `AlgoParams`, the normal trust-region step (`(12)`,
+`(25)`, `(26)`), the block Hessian matrix (`(13)`),
+and the perturbed Newton KKT system (`(14)`) for `arxiv-2502.11302`.
 
 ## Main declarations
 
@@ -34,16 +34,16 @@ and the perturbed Newton KKT system (`\eqref{eq.perturbed_newton_sys}`) for `arx
 
 ## Source correspondence
 
-* `body.tex`, Section `\ref{sec.algorithm}`:
-  `alg.exact_alg`, `eq.normal_tr_step`, `eq.W`, `eq.perturbed_newton_sys`, `eq.cauchy_dec`,
-  `eq.bar_alpha`.
+* `body.tex`, Section 3:
+  `Algorithm 1`, `Eq. (12)`, `Eq. (13)`, `Eq. (14)`, `Eq. (25)`,
+  `Eq. (26)`.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set
 open scoped BigOperators InnerProductSpace Matrix.Norms.L2Operator MatrixOrder Topology
@@ -52,11 +52,11 @@ namespace Papers.arxiv_2502_11302
 
 noncomputable section
 
-/-! ### 1. Algorithm Parameters (`alg.exact_alg`) -/
+/-! ### 1. Algorithm Parameters (`Algorithm 1`) -/
 
 section AlgoParameters
 
-/-- Prescribed hyperparameters `(τ_{-1}, ω, σ, δ_τ, η_s, η_φ, ζ)` (`\ref{alg.exact_alg}`). -/
+/-- Prescribed hyperparameters `(τ_{-1}, ω, σ, δ_τ, η_s, η_φ, ζ)` (`Algorithm 1`). -/
 structure AlgoParams where
   /-- Initial merit parameter upper threshold `τ_{-1} > 0`. -/
   tauNegOne : ℝ
@@ -74,16 +74,15 @@ structure AlgoParams where
   zeta : ℝ
 
 /-- Admissible open-interval range conditions on algorithm parameters. -/
-def AlgoParams.InRange (p : AlgoParams) : Prop :=
+@[expose] def AlgoParams.InRange (p : AlgoParams) : Prop :=
   0 < p.tauNegOne ∧ 0 < p.omega ∧ (0 < p.sigma ∧ p.sigma < 1) ∧
     (0 < p.deltaTau ∧ p.deltaTau < 1) ∧ (0 < p.etaS ∧ p.etaS < 1) ∧
     (0 < p.etaPhi ∧ p.etaPhi < 1) ∧ 0 < p.zeta
 
-@[simp, grind =]
 theorem AlgoParams.inRange_iff (p : AlgoParams) :
     p.InRange ↔ 0 < p.tauNegOne ∧ 0 < p.omega ∧ (0 < p.sigma ∧ p.sigma < 1) ∧
       (0 < p.deltaTau ∧ p.deltaTau < 1) ∧ (0 < p.etaS ∧ p.etaS < 1) ∧
-      (0 < p.etaPhi ∧ p.etaPhi < 1) ∧ 0 < p.zeta := Iff.rfl
+      (0 < p.etaPhi ∧ p.etaPhi < 1) ∧ 0 < p.zeta := by rfl
 
 namespace AlgoParams.InRange
 theorem tauNegOne_pos {p : AlgoParams} (h : p.InRange) : 0 < p.tauNegOne := h.1
@@ -100,7 +99,7 @@ theorem zeta_pos {p : AlgoParams} (h : p.InRange) : 0 < p.zeta := h.2.2.2.2.2.2
 end AlgoParams.InRange
 
 /-- Concrete default choice of admissible algorithm parameters. -/
-def AlgoParams.standard : AlgoParams where
+@[expose] def AlgoParams.standard : AlgoParams where
   tauNegOne := 1; omega := 1; sigma := 1 / 2; deltaTau := 1 / 2
   etaS := 1 / 2; etaPhi := 1 / 2; zeta := 1 / 10
 
@@ -114,15 +113,15 @@ theorem exists_not_algoParams_inRange : ∃ p : AlgoParams, ¬ p.InRange :=
 
 end AlgoParameters
 
-/-! ### 2. Normal Trust-Region Step (`eq.normal_tr_step`, `eq.cauchy_dec`, `eq.bar_alpha`) -/
+/-! ### 2. Normal Trust-Region Step (`Eq. (12)`, `Eq. (25)`, `Eq. (26)`) -/
 
 section NormalTRStep
 
 variable {n q : ℕ}
 
-/-- Optimality predicate for `\eqref{eq.normal_tr_step}`: `v ∈ range(Jᵀ)`, `‖v‖ ≤ ω ‖Jᵀ c‖`,
+/-- Optimality predicate for `(12)`: `v ∈ range(Jᵀ)`, `‖v‖ ≤ ω ‖Jᵀ c‖`,
 and `v` minimizes `1/2 ‖c + J w‖^2` over that feasible set. -/
-def IsNormalTRStep (J : Matrix (Fin q) (Fin n ⊕ Fin q) ℝ) (c : EuclideanSpace ℝ (Fin q))
+@[expose] def IsNormalTRStep (J : Matrix (Fin q) (Fin n ⊕ Fin q) ℝ) (c : EuclideanSpace ℝ (Fin q))
     (ω : ℝ) (v : EuclideanSpace ℝ (Fin n ⊕ Fin q)) : Prop :=
   v ∈ LinearMap.range Jᵀ.toEuclideanLin ∧ ‖v‖ ≤ ω * ‖Jᵀ.toEuclideanLin c‖ ∧
     ∀ w ∈ LinearMap.range Jᵀ.toEuclideanLin, ‖w‖ ≤ ω * ‖Jᵀ.toEuclideanLin c‖ →
@@ -134,7 +133,7 @@ theorem isNormalTRStep_def (J : Matrix (Fin q) (Fin n ⊕ Fin q) ℝ) (c : Eucli
       v ∈ LinearMap.range Jᵀ.toEuclideanLin ∧ ‖v‖ ≤ ω * ‖Jᵀ.toEuclideanLin c‖ ∧
         ∀ w ∈ LinearMap.range Jᵀ.toEuclideanLin, ‖w‖ ≤ ω * ‖Jᵀ.toEuclideanLin c‖ →
           (1 / 2 : ℝ) * ‖c + J.toEuclideanLin v‖ ^ 2 ≤
-            (1 / 2 : ℝ) * ‖c + J.toEuclideanLin w‖ ^ 2 := Iff.rfl
+            (1 / 2 : ℝ) * ‖c + J.toEuclideanLin w‖ ^ 2 := by rfl
 
 theorem IsNormalTRStep.mem_range {J : Matrix (Fin q) (Fin n ⊕ Fin q) ℝ}
     {c : EuclideanSpace ℝ (Fin q)} {ω : ℝ} {v : EuclideanSpace ℝ (Fin n ⊕ Fin q)}
@@ -210,7 +209,7 @@ theorem existsUnique_isNormalTRStep (J : Matrix (Fin q) (Fin n ⊕ Fin q) ℝ)
       hv_min ⟨by simpa [B, Metric.mem_closedBall, dist_zero_right] using hw_norm, hw_mem⟩⟩
   exact ⟨v, hv_spec, fun v' hv' ↦ hv'.unique hv_spec⟩
 
-/-- Canonical unique solution of `\eqref{eq.normal_tr_step}` (defaulting to `0` if `ω < 0`). -/
+/-- Canonical unique solution of `(12)` (defaulting to `0` if `ω < 0`). -/
 noncomputable def normalTRStep (J : Matrix (Fin q) (Fin n ⊕ Fin q) ℝ)
     (c : EuclideanSpace ℝ (Fin q)) (ω : ℝ) : EuclideanSpace ℝ (Fin n ⊕ Fin q) :=
   if hω : 0 ≤ ω then Classical.choose (existsUnique_isNormalTRStep J c hω).exists else 0
@@ -337,18 +336,18 @@ theorem IsNormalTRStep.progress_pos_iff {J : Matrix (Fin q) (Fin n ⊕ Fin q) �
 
 end NormalTRStep
 
-/-! ### 3. Hessian Block `eq.W` and Perturbed Newton System `eq.perturbed_newton_sys` -/
+/-! ### 3. Hessian Block `Eq. (13)` and Perturbed Newton System `Eq. (14)` -/
 
 section PerturbedNewton
 
 variable {n q : ℕ}
 
-/-- Block-diagonal Hessian approximation `W = [[H, 0], [0, Σ]]` (`\eqref{eq.W}`). -/
+/-- Block-diagonal Hessian approximation `W = [[H, 0], [0, Σ]]` (`(13)`). -/
 def hessianBlock (H : Matrix (Fin n) (Fin n) ℝ) (SigmaMat : Matrix (Fin q) (Fin q) ℝ) :
     Matrix (Fin n ⊕ Fin q) (Fin n ⊕ Fin q) ℝ := Matrix.fromBlocks H 0 0 SigmaMat
 
 theorem hessianBlock_def (H : Matrix (Fin n) (Fin n) ℝ) (SigmaMat : Matrix (Fin q) (Fin q) ℝ) :
-    hessianBlock H SigmaMat = Matrix.fromBlocks H 0 0 SigmaMat := rfl
+    hessianBlock H SigmaMat = Matrix.fromBlocks H 0 0 SigmaMat := by rfl
 
 theorem isSymm_hessianBlock {H : Matrix (Fin n) (Fin n) ℝ} {SigmaMat : Matrix (Fin q) (Fin q) ℝ}
     (hH : H.IsSymm) (hS : SigmaMat.IsSymm) : (hessianBlock H SigmaMat).IsSymm := by
@@ -386,21 +385,21 @@ theorem posSemidef_hessianBlock {H : Matrix (Fin n) (Fin n) ℝ}
       rw [dotProduct_hessianBlock]
       exact add_nonneg (hH.dotProduct_mulVec_nonneg _) (hS.dotProduct_mulVec_nonneg _)
 
-/-- Symmetric KKT saddle-point matrix `[[W, Jᵀ], [J, 0]]` in `\eqref{eq.perturbed_newton_sys}`. -/
+/-- Symmetric KKT saddle-point matrix `[[W, Jᵀ], [J, 0]]` in `(14)`. -/
 def kktMatrix (W : Matrix (Fin n ⊕ Fin q) (Fin n ⊕ Fin q) ℝ)
     (J : Matrix (Fin q) (Fin n ⊕ Fin q) ℝ) :
     Matrix ((Fin n ⊕ Fin q) ⊕ Fin q) ((Fin n ⊕ Fin q) ⊕ Fin q) ℝ := Matrix.fromBlocks W Jᵀ J 0
 
 theorem kktMatrix_def (W : Matrix (Fin n ⊕ Fin q) (Fin n ⊕ Fin q) ℝ)
-    (J : Matrix (Fin q) (Fin n ⊕ Fin q) ℝ) : kktMatrix W J = Matrix.fromBlocks W Jᵀ J 0 := rfl
+    (J : Matrix (Fin q) (Fin n ⊕ Fin q) ℝ) : kktMatrix W J = Matrix.fromBlocks W Jᵀ J 0 := by rfl
 
 theorem isSymm_kktMatrix {W : Matrix (Fin n ⊕ Fin q) (Fin n ⊕ Fin q) ℝ} (hW : W.IsSymm)
     (J : Matrix (Fin q) (Fin n ⊕ Fin q) ℝ) : (kktMatrix W J).IsSymm := by
   rw [kktMatrix_def, Matrix.IsSymm, Matrix.fromBlocks_transpose, hW.eq, Matrix.transpose_transpose,
     Matrix.transpose_zero]
 
-/-- Solution predicate for `\eqref{eq.perturbed_newton_sys}`: `W d + Jᵀ y = -g` and `J d = J v`. -/
-def IsPerturbedNewtonSol (W : Matrix (Fin n ⊕ Fin q) (Fin n ⊕ Fin q) ℝ)
+/-- Solution predicate for `(14)`: `W d + Jᵀ y = -g` and `J d = J v`. -/
+@[expose] def IsPerturbedNewtonSol (W : Matrix (Fin n ⊕ Fin q) (Fin n ⊕ Fin q) ℝ)
     (J : Matrix (Fin q) (Fin n ⊕ Fin q) ℝ) (g v d : EuclideanSpace ℝ (Fin n ⊕ Fin q))
     (y : EuclideanSpace ℝ (Fin q)) : Prop :=
   W.toEuclideanLin d + Jᵀ.toEuclideanLin y = -g ∧ J.toEuclideanLin d = J.toEuclideanLin v
@@ -409,7 +408,7 @@ theorem isPerturbedNewtonSol_def (W : Matrix (Fin n ⊕ Fin q) (Fin n ⊕ Fin q)
     (J : Matrix (Fin q) (Fin n ⊕ Fin q) ℝ) (g v d : EuclideanSpace ℝ (Fin n ⊕ Fin q))
     (y : EuclideanSpace ℝ (Fin q)) : IsPerturbedNewtonSol W J g v d y ↔
       W.toEuclideanLin d + Jᵀ.toEuclideanLin y = -g ∧ J.toEuclideanLin d = J.toEuclideanLin v :=
-  Iff.rfl
+  by rfl
 
 theorem isPerturbedNewtonSol_iff_kktMatrix_mulVec
     (W : Matrix (Fin n ⊕ Fin q) (Fin n ⊕ Fin q) ℝ) (J : Matrix (Fin q) (Fin n ⊕ Fin q) ℝ)
@@ -428,7 +427,7 @@ theorem isPerturbedNewtonSol_iff_kktMatrix_mulVec
 
 /-- Tangential step `u = d - v`. -/
 def tangStep (d v : EuclideanSpace ℝ (Fin n ⊕ Fin q)) : EuclideanSpace ℝ (Fin n ⊕ Fin q) := d - v
-theorem tangStep_def (d v : EuclideanSpace ℝ (Fin n ⊕ Fin q)) : tangStep d v = d - v := rfl
+theorem tangStep_def (d v : EuclideanSpace ℝ (Fin n ⊕ Fin q)) : tangStep d v = d - v := by rfl
 theorem IsPerturbedNewtonSol.J_tangStep_eq_zero
     {W : Matrix (Fin n ⊕ Fin q) (Fin n ⊕ Fin q) ℝ} {J : Matrix (Fin q) (Fin n ⊕ Fin q) ℝ}
     {g v d : EuclideanSpace ℝ (Fin n ⊕ Fin q)} {y : EuclideanSpace ℝ (Fin q)}

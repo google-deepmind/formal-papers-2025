@@ -287,11 +287,9 @@ private theorem parity_winProb_rational {V : Type*} [Fintype V] [MeasurableSpace
         · simp
       let xVec : S → ℝ := fun i => reachProb P T i.1
       have hsol : (1 - reachMatrix P T) *ᵥ xVec = reachTargetVec P T := by
-        obtain ⟨x', ⟨hx'_eq, hx'_val⟩, _⟩ := reachability_unique_solution P T
-        have hxx' : xVec = x' := funext fun u => (hx'_val u).symm
-        rw [hxx']
+        have hx_eq := (reachability_unique_solution P T).2
         ext i
-        have hi := congrFun hx'_eq i
+        have hi := congrFun hx_eq i
         simp only [Matrix.sub_mulVec, Matrix.one_mulVec, Pi.sub_apply]
         simp only [Pi.add_apply] at hi
         linarith
@@ -1137,14 +1135,13 @@ noncomputable def runningExampleArena : StochasticArena (Fin 6) where
     | 3 => Owner.eve
     | 4 => Owner.adam
     | _ => Owner.rand
-  edge u w :=
-    match u.1 with
-    | 0 => w = 0 ∨ w = 1
-    | 1 => w = 0 ∨ w = 2
-    | 2 => w = 0 ∨ w = 4
-    | 3 => w = 2 ∨ w = 5
-    | 4 => w = 1 ∨ w = 3 ∨ w = 5
-    | _ => w = 3 ∨ w = 4
+  edges := {e | match e.1.1 with
+    | 0 => e.2 = 0 ∨ e.2 = 1
+    | 1 => e.2 = 0 ∨ e.2 = 2
+    | 2 => e.2 = 0 ∨ e.2 = 4
+    | 3 => e.2 = 2 ∨ e.2 = 5
+    | 4 => e.2 = 1 ∨ e.2 = 3 ∨ e.2 = 5
+    | _ => e.2 = 3 ∨ e.2 = 4}
   nonBlocking u := by
     fin_cases u
     · exact ⟨0, Or.inl rfl⟩

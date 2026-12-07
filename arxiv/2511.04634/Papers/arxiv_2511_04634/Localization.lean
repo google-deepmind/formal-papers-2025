@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Koki Okada, Kenta Kasai, "Random
-   Construction of Quantum LDPC Codes", arXiv:2511.04634 (v1), https://arxiv.org/abs/2511.04634.
+   Construction of Quantum LDPC Codes", arXiv:2511.04634 (v2), https://arxiv.org/abs/2511.04634.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.InformationTheory.Coding.Binary.Basic
 # Violation Localization and Signed-Balance Weight Preservation
 
 Formalizes Sections II-C and II-D of Okada and Kasai,
-*Random Construction of Quantum LDPC Codes* (`arXiv:2511.04634v1`).
+*Random Construction of Quantum LDPC Codes* (`arXiv:2511.04634v2`).
 
 ## Main declarations
 
@@ -38,9 +38,9 @@ Formalizes Sections II-C and II-D of Okada and Kasai,
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2511.04634v1`), Section II-C:
+* `main.tex` (`arXiv:2511.04634v2`), Section II-C:
   `violatedRows`, `affectedCols`, `affectedChecks`, `isCSSPair_add_iff_submatrix_eq`.
-* `main.tex` (`arXiv:2511.04634v1`), Section II-D:
+* `main.tex` (`arXiv:2511.04634v2`), Section II-D:
   `signedBalanceTerm`, `rowSignedBalance`, `colSignedBalance`,
   `rowSignedBalance_eq_zero_iff_card_flips`, `hammingNorm_row_add_iff_rowSignedBalance`,
   `hammingNorm_col_add_iff_colSignedBalance`.

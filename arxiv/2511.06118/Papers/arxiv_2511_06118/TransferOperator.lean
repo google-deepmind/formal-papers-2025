@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Reza Rastegar, "Growing Avoiders from the Right: An Operator-Theoretic Approach",
-   arXiv:2511.06118, https://arxiv.org/abs/2511.06118v1. Original paper copyright (c) 2025 Reza
+   arXiv:2511.06118, https://arxiv.org/abs/2511.06118v4. Original paper copyright (c) 2025 Reza
    Rastegar, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the

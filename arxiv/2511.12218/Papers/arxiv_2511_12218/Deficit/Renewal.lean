@@ -26,7 +26,7 @@ import TauCeti.Probability.Distributions.Gamma.Cdf
 # Defective Renewal Equation for the Deficit at Ruin
 
 This module proves the Gerber–Goovaerts–Kaas / Willmot defective renewal equation for the
-defective tail of the deficit at ruin (`deficitTail_eq_renewal`, `\label{deficit-1}`) in Section
+defective tail of the deficit at ruin (`deficitTail_eq_renewal`, eq. 16) in Section
 3.2 of Lazaros Kanellopoulos, *"Some continuity estimates for ruin probability and other
 ruin-related quantities"* (`arXiv:2511.12218v1`), under standard Lean axioms.
 
@@ -36,7 +36,7 @@ ruin-related quantities"* (`arXiv:2511.12218v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 3.2, `\label{deficit-1}` and `\label{deficit-2}` (lines 348–358):
+* Section 3.2, eqs. (16)–(17) (lines 348–358):
   `deficitTail_eq_renewal`.
 -/
 
@@ -45,6 +45,7 @@ public section
 noncomputable section
 
 open Filter Function MeasureTheory ProbabilityTheory Set
+open PaperLib.MeasureTheory.Measure
 open scoped ENNReal NNReal Topology
 
 namespace Papers.arxiv_2511_12218
@@ -609,7 +610,7 @@ theorem stepDeficitTail_eq_renewal {lam c u y : ℝ} {μX : Measure ℝ}
         rw [heq_ind, integral_indicator measurableSet_Ioi, setIntegral_const, smul_eq_mul, mul_comm]
     rw [← h_lhs2, h_swap2, integral_congr_ae h_x_eq, ← integral_integral_swap hK₃_int, h_rhs3]
   have h_tail_int : ∀ a : ℝ, IntegrableOn (fun s ↦ μX.real (Set.Ioi s)) (Set.Ioi a) :=
-    fun a ↦ μX.integrableOn_Ioi_measureReal_Ioi h_int a
+    fun a ↦ integrableOn_Ioi_measureReal_Ioi h_int a
   have h_shift_tail : ∀ w : ℝ, 0 ≤ w →
       ∫ v in Set.Ioc 0 w, μX.real (Set.Ioi (v + y)) =
         (∫ t in Set.Ioi y, μX.real (Set.Ioi t)) -

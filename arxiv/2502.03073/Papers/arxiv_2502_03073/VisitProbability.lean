@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Taha Shah, "A Note on Exact State
-   Visit Probabilities in Two-State Markov Chains", arXiv:2502.03073 (v1),
+   Visit Probabilities in Two-State Markov Chains", arXiv:2502.03073 (v2),
    https://arxiv.org/abs/2502.03073. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Papers.arxiv_2502_03073.PathEnumeration
 
 Measure-theoretic formalization (under standard Lean axioms) of the exact state visit
 probability identities of Mohammad Taha Shah, *A Note on Exact State Visit Probabilities in
-Two-State Markov Chains* (`arXiv:2502.03073v1`,
+Two-State Markov Chains* (`arXiv:2502.03073v2`,
 `ArticleTemplate.tex`), connecting the finite-horizon trajectory
 enumeration of `Papers.arxiv_2502_03073.PathEnumeration` and the closed-form binomial sums of
 `Papers.arxiv_2502_03073.VisitFormula` to the homogeneous Markov chain path law
@@ -85,7 +85,7 @@ All public declarations live in `namespace Papers.arxiv_2502_03073`:
 
 ## Source correspondence
 
-Source file: `ArticleTemplate.tex` (`arXiv:2502.03073v1`):
+Source file: `ArticleTemplate.tex` (`arXiv:2502.03073v2`):
 
 - Section 1 (`\mathbb{P}(N_l = k \mid N)`, line 83) and Section 2 (`S_0` adaptation and
   `N = 2, k = 1` illustration, line 103):
@@ -109,7 +109,7 @@ Source file: `ArticleTemplate.tex` (`arXiv:2502.03073v1`):
 
 ## Formalization Notes
 
-Two localized statement and typographical discrepancies in `arXiv:2502.03073v1` affect intermediate
+Two localized statement and typographical discrepancies in `arXiv:2502.03073v2` affect intermediate
 displays while leaving `\label{th:main_th}` (`\eqref{eq:main}`, `\eqref{eq:eq_A}`,
 `\eqref{eq:eq_B}`) true as proved in `markovChainLaw_real_visitCount_one_eq`:
 

@@ -1,12 +1,14 @@
-# Formalization of `arXiv:2506.11303`
+# Formalization of `arXiv:2506.11303v6`
 
-Lean 4 formalization of Yoav Segev, *Two axes in non-associative algebras with a Frobenius form* (`arXiv:2506.11303`).
+> This formalization is of v6 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Yoav Segev, *Two axes in non-associative algebras with a Frobenius form* (`arXiv:2506.11303v6`).
 
 ## Formalization Notes
 
-The notes below record statement discrepancies found while formalizing Sections 1–8 of Yoav Segev, *Two axes in non-associative algebras with a Frobenius form* (`arXiv:2506.11303`, `Yoav261final.tex`, dated 2026-01-28, compiled scope up to `\end{document}` at line 8793; commented-out blocks and post-`\end{document}` draft text are excluded).
+The notes below record statement discrepancies and implicit domain conventions found while formalizing Sections 1–8 of Yoav Segev, *Two axes in non-associative algebras with a Frobenius form* (`arXiv:2506.11303v6`, `Yoav261final.tex`, dated 2026-01-28, compiled scope up to `\end{document}` at line 8793; commented-out blocks and post-`\end{document}` draft text are excluded).
 
-All discrepancies below are minor omissions of a $0$-eigenspace projection $(\cdot)_0$, a placeholder letter `m`, or a characteristic hypothesis $\mathrm{char}\, K \ne 3$. None affects the main conclusions of the paper, and in every case the formalization proves the proof-aligned statement together with a compiling Lean 4 counterexample to the literal unprojected or characteristic-unrestricted wording in [`ExamplesAndErrata.lean`](Papers/arxiv_2506_11303/ExamplesAndErrata.lean).
+Eight discrepancies below are minor omissions of a $0$-eigenspace projection $(\cdot)_0$, a placeholder letter `m`, or a characteristic hypothesis $\mathrm{char}\, K \ne 3$, and one (Lemma 2.3(1)–(2)) makes explicit the standard axial-algebra convention that idempotents are nonzero ($c \ne 0$). None affects the main conclusions of the paper, and in every testable case the formalization proves the proof-aligned statement together with a compiling Lean 4 counterexample to the literal unprojected, characteristic-unrestricted, or zero-idempotent wording in [`ExamplesAndErrata.lean`](Papers/arxiv_2506_11303/ExamplesAndErrata.lean).
 
 ### 1. Omitted $0$-Eigenspace Projections $(\cdot)_0$
 
@@ -68,7 +70,14 @@ Because the product of two elements of $A_{1/2}(a)$ lies in $K a \oplus A_0(a)$,
    - **Proof-aligned statement (`fact7_part3` in [`CasePairingOne.lean`](Papers/arxiv_2506_11303/CasePairingOne.lean))**: Formalized with the hypothesis `hchar3 : ringChar K ≠ 3`. Note that Lemma 8.5(4)(i) (`fact7_part4i`) and the projected Lemma 8.5(4)(ii) (`fact7_part4ii`) still hold over every field of characteristic $\ne 2$ without assuming $\mathrm{char}\, K \ne 3$, via Lemma 8.3(6) and Lemma 8.4.
    - **Counterexample (`counterexample_fact7_part3_char3` in [`ExamplesAndErrata.lean`](Papers/arxiv_2506_11303/ExamplesAndErrata.lean))**: In the $6$-dimensional commutative nonassociative algebra `CharThreeAlg` over $\mathbb{F}_3$ with Frobenius form $B(p, q) = p_a q_a$ and primitive axes $a = (1, 0, 0, 0, 0, 0)$ and $b = (1, 1, 0, 0, 1, 0)$ of Jordan type $1/2$, we have $B(a, b) = 1$, while for $x_0 = y_0 = (0, 0, 1, 0, 0, 0) \in A_0(a)$ the left-hand side has $u$-coordinate $2$ and the right-hand side has $u$-coordinate $0$. The companion theorem `sharpness_char3_pairing_one` shows on the same algebra that $\mathrm{char}\, K \ne 3$ cannot be dropped from Theorem 8.1(2)(ii) (nor $B(a, b) \ne 4^{-1}$ from Theorem 5.1).
 
-### 4. Minor Typographical Notes (Statements Unaffected)
+### 4. Implicit Nonzero-Idempotent Convention
+
+9. **Lemma 2.3(1)–(2) (lines 488–525)**
+   - **Printed statement**: Begins *"Let $c \in A$ be an idempotent"*, without stating $c \ne 0$, and in the proof (lines 519 and 525) cancels $c$ from $P_c(c, c) = 3(1 - (c, c))c = 0$ and $Q_c(c) = \tfrac{1}{2}(1 - (c, c))c = 0$ to conclude $(c, c) = 1$.
+   - **Proof-aligned statement (`frobenius_self_eq_one_of_polyP_self_eq_zero` and `forall_polyQ_eq_zero_iff` in [`Defs.lean`](Papers/arxiv_2506_11303/Defs.lean))**: Formalized with the explicit hypothesis `hc0 : c ≠ 0`, reflecting the standard axial-algebra convention that idempotents under consideration are nonzero.
+   - **Counterexample (`counterexample_lemma2_3_zero` in [`ExamplesAndErrata.lean`](Papers/arxiv_2506_11303/ExamplesAndErrata.lean))**: In `SymMatrix3 ℚ`, the zero element $c = 0$ is trivially an idempotent ($c^2 = c$) with $\mathrm{char}\,\mathbb{Q} \ne 3$, $P_0(0, 0) = 0$, and $Q_0(x) = 0$ for all $x$, whereas $(0, 0) = 0 \ne 1$.
+
+### 5. Minor Typographical Notes (Statements Unaffected)
 
 - **Lemma 6.2(3) (line 5279)**: A `+` sign before $\tfrac{1}{4}[(b, y_{1/2}) x_{1/2} b_0 + (b, x_{1/2}) y_{1/2} b_0]$ is omitted in the statement display and present in the proof (`lem121212_part3`).
 - **Proposition 7.8(2) (line 5775)**: A closing parenthesis is omitted in $\tfrac{1}{2}(1 - (a, b) z$ (`prop120b_part2`).
@@ -80,10 +89,10 @@ Because the product of two elements of $A_{1/2}(a)$ lies in $K a \oplus A_0(a)$,
 - **Title**: *Two axes in non-associative algebras with a Frobenius form* (arXiv metadata title: *Two axes in non-commutative algebras with a Frobenius form*)
 - **Author(s)**: Yoav Segev
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2506.11303 (`arXiv:2506.11303`, compiled source `Yoav261final.tex`, dated 2026-01-28); arXiv math.RA (2026)
+- **Source**: https://arxiv.org/abs/2506.11303v6 (`arXiv:2506.11303v6`, compiled source `Yoav261final.tex`, dated 2026-01-28); arXiv math.RA (2026)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
@@ -96,7 +105,7 @@ Let $A$ be a commutative nonassociative algebra over a field $K$ of characterist
 
 As stated in Section 1 of the paper, the remaining case $B(a, b) = 4^{-1}$ is left for future work.
 
-All compiled definitions, lemmas, propositions, corollaries, and theorems in Sections 1–8 of `Yoav261final.tex` (up to `\end{document}` at line 8793; commented-out blocks and post-`\end{document}` draft text are excluded) are formalized with zero `sorry`s and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Eight minor compiled-source statement discrepancies are documented in `## Formalization Notes`, accompanied by compiling counterexamples in [`ExamplesAndErrata.lean`](Papers/arxiv_2506_11303/ExamplesAndErrata.lean).
+All compiled definitions, lemmas, propositions, corollaries, and theorems in Sections 1–8 of `Yoav261final.tex` (up to `\end{document}` at line 8793; commented-out blocks and post-`\end{document}` draft text are excluded) are formalized with zero `sorry`s and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Eight minor compiled-source statement discrepancies and one implicit nonzero-idempotent convention are documented in `## Formalization Notes`, accompanied by compiling counterexamples in [`ExamplesAndErrata.lean`](Papers/arxiv_2506_11303/ExamplesAndErrata.lean).
 
 ## Mathematical Setup
 
@@ -111,7 +120,6 @@ All declarations reside inside `namespace Papers.arxiv_2506_11303` and are state
 
 | Module | Paper Section(s) | Main Lean Declarations |
 |:--- |:--- |:--- |
-| [`Papers/arxiv-2506.11303.lean`](Papers/arxiv_2506_11303/) | Sections 1–8 | Public re-export of all modules below |
 | [`Defs.lean`](Papers/arxiv_2506_11303/Defs.lean) | Sec. 1 (Defs. & Not. 1.1), Sec. 2 (Lemmas 2.1–2.4) | `IsJordanHalfAxis`, `polyQ`, `polyP`, `frobenius_eigenspace_eq_zero`, `axis_mul_assoc_of_mem_span_sup_zero`, `isJordanHalfAxis_iff_forall_polyP_eq_zero`, `jordanZeroPart_eq`, `jordanEtaPart_eq` |
 | [`Derivations.lean`](Papers/arxiv_2506_11303/Derivations.lean) | Sec. 3 (Def. 3.1, Lemmas 3.2–3.6, Thm. 3.7 / Thm. 1.2) | `mulLeftCommutator`, `der1_part1`–`der5_part4`, `mulLeftCommutator_half_mem_derivation_iff`, `thm_der` |
 | [`IdentitiesQAndP.lean`](Papers/arxiv_2506_11303/IdentitiesQAndP.lean) | Sec. 4 Part 1 (Lemmas 4.1, 4.2, 4.6, 4.8, Thm. 4.9 / Thm. 1.4) | `lemmaQ_part1`–`lemmaQ_part5b`, `lemmaP_part1`–`lemmaP_part10b`, `lemmaP1_part1`–`lemmaP1_part5`, `lemmaPa0_part1`–`lemmaPa0_part4`, `thmSI_part1`–`thmSI_part8`, `thmSI` |
@@ -138,6 +146,6 @@ See `## Formalization Notes` for the complete list of statement discrepancies ve
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe module-system 'Papers.arxiv_2506_11303'
-lake exe axioms --module 'Papers.arxiv_2506_11303'
+lake exe module-system Papers.arxiv_2506_11303.CasePairingOne Papers.arxiv_2506_11303.ExamplesAndErrata
+lake exe axioms --module Papers.arxiv_2506_11303.CasePairingOne --module Papers.arxiv_2506_11303.ExamplesAndErrata
 ```

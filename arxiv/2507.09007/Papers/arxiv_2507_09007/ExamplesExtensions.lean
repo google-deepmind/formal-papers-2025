@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryan Martin, "Possibilistic inferential
-   models: a review", arXiv:2507.09007, https://arxiv.org/abs/2507.09007, DOI:
-   https://doi.org/10.1080/01621459.2025.2606127. Original paper copyright (c) 2025 the
+   models: a review", arXiv:2507.09007 (v2), https://arxiv.org/abs/2507.09007, DOI:
+   https://doi.org/10.1080/01621459.2025.2606127. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,18 +24,19 @@ import TauCeti.Probability.Distributions.Gaussian.Affine
 import TauCeti.Probability.Distributions.Gamma.PDF
 
 /-!
-# Statistical Examples and Simulation Extensions (`arXiv:2507.09007`)
+# Statistical Examples and Simulation Extensions (`arXiv:2507.09007v2`)
 
 Statistical examples, Monte Carlo SLLN consistency, linear regression false confidence,
 Student-`t` Cochran marginalization, Gamma shape-scale MLE/validity, and logistic/multinomial
-extensions for `imreview.tex` (`arXiv:2507.09007`):
-1. **Naive Monte Carlo SLLN** (`\label{eq:pi.naive}`, `imreview.tex:589`).
-2. **Linear regression root false confidence** (`\label{SS:false.conf}`, `imreview.tex:289-293`).
-3. **Darwin Student-`t` profile likelihood & Cochran's theorem** (`\label{S:marginal}`,
-   `imreview.tex:769-771`).
-4. **Hamada Gamma shape-scale & mean `Φ = Θ₁ Θ₂`** (`imreview.tex:666-668, 783-785`).
-5. **Binomial logistic regression & multinomial education marginal**
-   (`imreview.tex:1130-1136, 1173-1177`).
+extensions for `imreview.tex` (`arXiv:2507.09007v2`):
+1. **Naive Monte Carlo SLLN** (Section 3.5, Eq. (7), `imreview.tex:555-559`).
+2. **Linear regression root false confidence** (Section 2.4, `imreview.tex:286-296`).
+3. **Darwin Student-`t` profile likelihood & Cochran's theorem** (Section 5,
+   `imreview.tex:733-735`).
+4. **Hamada Gamma shape-scale & mean `Φ = Θ₁ Θ₂`** (Sections 3.6 & 5,
+   `imreview.tex:637-639, 747-749`).
+5. **Binomial logistic regression & multinomial education marginal** (Appendix E.1–E.2,
+   `imreview.tex:1178-1189, 1210-1231`).
 -/
 
 public section
@@ -44,7 +45,7 @@ namespace Papers.arxiv_2507_09007
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped ENNReal Function NNReal ProbabilityTheory Topology
 
-/-! ### 1. Naive Monte Carlo SLLN (`imreview.tex:589`) -/
+/-! ### 1. Naive Monte Carlo SLLN (`imreview.tex:557`) -/
 section NaiveMonteCarloSLLN
 
 /-- **Strong Law Consistency of Naive Monte Carlo IM Contour Approximation** (general i.i.d.
@@ -94,7 +95,7 @@ theorem tendsto_ae_naiveMonteCarlo_possibilisticIMContour_of_iid {Z TT Ω : Type
   rw [hexp] at hω_lim; refine hω_lim.congr fun M ↦ ?_; rw [div_eq_inv_mul]
   congr 1; exact Finset.sum_congr rfl fun m _ ↦ by dsimp [X, g]; rw [hω_eq m]
 
-/-- **Strong Law Consistency on the Canonical Product Space (`imreview.tex:589`)**: under
+/-- **Strong Law Consistency on the Canonical Product Space (`imreview.tex:557`)**: under
 `Measure.infinitePi (fun _ : ℕ ↦ P θ)`, the naive Monte Carlo estimator converges almost surely to
 `possibilisticIMContour P p z θ`. -/
 theorem tendsto_ae_naiveMonteCarlo_possibilisticIMContour {Z TT : Type*} [MeasurableSpace Z]
@@ -112,7 +113,7 @@ theorem tendsto_ae_naiveMonteCarlo_possibilisticIMContour {Z TT : Type*} [Measur
       fun _ ↦ measurable_id).indepFun hij)
 end NaiveMonteCarloSLLN
 
-/-! ### 2. Linear Regression Root False Confidence (`imreview.tex:289-293`) -/
+/-! ### 2. Linear Regression Root False Confidence (`imreview.tex:286-296`) -/
 section LinearRegressionFalseConfidence
 
 /-- Linear regression mean `β₀ + β₁ * x` for parameter vector `θ = (β₀, β₁, σ²) ∈ ℝ³`. -/
@@ -146,7 +147,7 @@ theorem isProbabilityMeasure_linRegMeasure {n : ℕ} (x : Fin n → ℝ) (θ : l
 local instance instIsProbabilityMeasureLinReg {n : ℕ} (x : Fin n → ℝ) (θ : linRegParamSet) :
     IsProbabilityMeasure (linRegMeasure x θ) := isProbabilityMeasure_linRegMeasure x θ
 
-/-- Regression root hypothesis `H = {θ | β₁ ≠ 0 ∧ -β₀ / β₁ > -1}` (`imreview.tex:292`),
+/-- Regression root hypothesis `H = {θ | β₁ ≠ 0 ∧ -β₀ / β₁ > -1}` (`imreview.tex:287`),
 explicitly guarding totalized division at `β₁ = 0`. -/
 def linRegRootHypothesis : Set linRegParamSet :=
   {θ | θ.1.ofLp 1 ≠ 0 ∧ -1 < -(θ.1.ofLp 0) / (θ.1.ofLp 1)}
@@ -155,7 +156,7 @@ lemma linRegRootHypothesis_def : linRegRootHypothesis =
 @[simp, grind =] lemma mem_linRegRootHypothesis_iff {θ : linRegParamSet} :
     θ ∈ linRegRootHypothesis ↔ θ.1.ofLp 1 ≠ 0 ∧ -1 < -(θ.1.ofLp 0) / (θ.1.ofLp 1) := by rfl
 
-/-- True parameter `(0.3, 0.1, 1)` from `imreview.tex:293`. -/
+/-- True parameter `(0.3, 0.1, 1)` from `imreview.tex:288`. -/
 def linRegTrueParam : linRegParamSet := ⟨WithLp.toLp 2 ![0.3, 0.1, 1], by simp⟩
 lemma linRegTrueParam_def : linRegTrueParam = ⟨WithLp.toLp 2 ![0.3, 0.1, 1], by simp⟩ := by rfl
 
@@ -187,7 +188,7 @@ theorem exists_falseConfidence_linReg_subspace {n : ℕ} (x : Fin n → ℝ)
   false_confidence_theorem_subspace measurableSet_linRegParamSet linRegParamSet_nonempty
     (linRegMeasure x) Q hQ_ac hα hτ
 
-/-- **Non-Null-Complement False Confidence Near `linRegTrueParam` (`imreview.tex:289-293`)**:
+/-- **Non-Null-Complement False Confidence Near `linRegTrueParam` (`imreview.tex:286-296`)**:
 there exists `r ∈ (0, 1/20]` whose ball around `linRegTrueParam` has strictly positive subspace
 Lebesgue measure and is disjoint from `linRegRootHypothesis`, yet its complement suffers false
 confidence exceeding `τ`. -/
@@ -260,7 +261,7 @@ theorem exists_openBall_compl_falseConfidence_linReg {n : ℕ} (x : Fin n → �
     ⟨linRegTrueParam, not_not_intro (Metric.mem_ball_self hr_pos), rfl⟩)
 end LinearRegressionFalseConfidence
 
-/-! ### 3. Darwin Student-`t` Profile Likelihood & Cochran's Theorem (`imreview.tex:769-771`) -/
+/-! ### 3. Darwin Student-`t` Profile Likelihood & Cochran's Theorem (`imreview.tex:733-735`) -/
 section DarwinStudentT
 
 /-- Two-sided Student-`t` statistic `√(n - 1) * (z̄ - μ) / √σ̂²` (for MLE variance `σ̂²`). -/
@@ -272,7 +273,7 @@ lemma studentTStat_def {n : ℕ} (z : Fin n → ℝ) (μ : ℝ) :
     studentTStat z μ = √((n : ℝ) - 1) * (empiricalMean z - μ) / √(empiricalVariance z) := by rfl
 
 /-- Exact closed-form profile relative likelihood `(1 + (z̄ - μ)² / σ̂²) ^ (-n / 2)` for the
-normal location-scale model (`imreview.tex:769-771`). -/
+normal location-scale model (`imreview.tex:733-735`). -/
 theorem relativeProfileLikelihood_normalLocScaleLikelihood {n : ℕ} [NeZero n]
     {z : Fin n → ℝ} (hvar : 0 < empiricalVariance z) (μ : ℝ) :
     relativeProfileLikelihood (normalLocScaleLikelihood (n := n)) Prod.fst z μ =
@@ -464,7 +465,7 @@ private lemma cochran_normal_components {n : ℕ} (hn : 1 < n) (μ : ℝ) {σ : 
       exact Fintype.sum_equiv (Equiv.subtypeEquivRight fun _ ↦ by simp) _ _ fun _ ↦ rfl
     rw [hcard, ← hV_fun] at hsum_law; exact hsum_law
 
-/-- **Cochran's Theorem for Student's `t`-Statistic (`imreview.tex:769-771`)**: for `1 < n`, any
+/-- **Cochran's Theorem for Student's `t`-Statistic (`imreview.tex:733-735`)**: for `1 < n`, any
 location `μ : ℝ`, and scale `0 < σ`, under i.i.d. `N(μ, σ²)` sampling `studentTStat z μ` has the
 exact Student-`t` law `TauCeti.Probability.studentTMeasure ((n : ℝ) - 1)`. -/
 theorem hasLaw_studentTStat {n : ℕ} (hn : 1 < n) (μ : ℝ) {σ : ℝ} (hσ : 0 < σ) :
@@ -489,7 +490,7 @@ theorem hasLaw_studentTStat {n : ℕ} (hn : 1 < n) (μ : ℝ) {σ : ℝ} (hσ : 
         (Real.sqrt_pos.mpr hv_pos).ne']] at ht_law
 
 /-- **Exact Two-Sided Student-`t` Equivalence for the Darwin Profile Marginal Contour
-(`imreview.tex:769-771`)**: for `1 < n` and `0 < empiricalVariance z`, the profile marginal
+(`imreview.tex:733-735`)**: for `1 < n` and `0 < empiricalVariance z`, the profile marginal
 contour at `μ` equals `(studentTMeasure (n - 1)).real {t | |studentTStat z μ| ≤ |t|}`. -/
 theorem profileMarginalContour_normalLocScale_eq_studentT {n : ℕ} (hn : 1 < n)
     {z : Fin n → ℝ} (hvar : 0 < empiricalVariance z) (μ : ℝ) :
@@ -544,7 +545,7 @@ theorem profileMarginalContour_normalLocScale_eq_studentT {n : ℕ} (hn : 1 < n)
     csSup_singleton]
 end DarwinStudentT
 
-/-! ### 4. Hamada Gamma Shape-Scale Model & Mean `Φ = Θ₁ Θ₂` (`imreview.tex:666-668, 783-785`) -/
+/-! ### 4. Hamada Gamma Shape-Scale Model & Mean `Φ = Θ₁ Θ₂` (`imreview.tex:637-639, 747-749`) -/
 section HamadaGamma
 
 /-- Parameter space `(a, b) ∈ (0, ∞) × (0, ∞)` of shape and scale for the Gamma model. -/
@@ -667,7 +668,7 @@ private lemma gamma_add_one_ge_of_Ioc {a c : ℝ} (ha : 0 < a) (hc : 0 ≤ c)
           fun x hx ↦ mul_nonneg (Real.exp_nonneg _) (Real.rpow_nonneg (mem_Ioi.mp hx).le _)))
           (Eventually.of_forall fun _ hx ↦ hsub hx)
 
-/-- **Existence of Joint Gamma Shape-Scale MLE (`imreview.tex:666-668`)**: for `n > 0`, positive
+/-- **Existence of Joint Gamma Shape-Scale MLE (`imreview.tex:637-639`)**: for `n > 0`, positive
 observations `∀ i, 0 < z i`, and non-constancy `∃ i j, z i ≠ z j`, `gammaShapeScaleLikelihood · z`
 attains a strictly positive global maximum. -/
 theorem gammaShapeScaleLikelihood_exists_mle {n : ℕ} [NeZero n] {z : Fin n → ℝ}
@@ -962,7 +963,7 @@ private lemma aemeasurable_relativeLikelihood_gammaShapeScale {n : ℕ} (hn : 1 
   filter_upwards [hs_ae] with w hw
   rw [Pi.div_apply, relativeLikelihood_def, hw, gammaShapeScaleLikelihood_def]; rfl
 
-/-- **Possibility Contour Normality for the Hamada Gamma IM (`imreview.tex:666-668`)**. -/
+/-- **Possibility Contour Normality for the Hamada Gamma IM (`imreview.tex:637-639`)**. -/
 theorem isPossibilityContour_gammaShapeScaleIM {n : ℕ} (hn : 1 < n) {z : Fin n → ℝ}
     (hz : ∀ i : Fin n, 0 < z i) (hneq : ∃ i j : Fin n, z i ≠ z j) :
     IsPossibilityContour (possibilisticIMContour
@@ -977,20 +978,20 @@ theorem isPossibilityContour_gammaShapeScaleIM {n : ℕ} (hn : 1 < n) {z : Fin n
   exact ⟨fun ϑ ↦ gammaShapeScaleLikelihood_nonneg ϑ w, gammaShapeScaleLikelihood ϑ₀ w,
     by rintro _ ⟨ϑ, rfl⟩; exact hmax_w ϑ⟩
 
-/-- **Strong Validity of the Hamada Gamma Joint IM (`imreview.tex:666-668`)**. -/
+/-- **Strong Validity of the Hamada Gamma Joint IM (`imreview.tex:637-639`)**. -/
 theorem stronglyValid_gammaShapeScaleIM {n : ℕ} (hn : 1 < n) :
     IsStronglyValidContour (gammaShapeScaleMeasure (n := n))
       (possibilisticIMContour (gammaShapeScaleMeasure (n := n)) gammaShapeScaleLikelihood) :=
   stronglyValid_possibilisticIMContour (gammaShapeScaleMeasure (n := n))
     gammaShapeScaleLikelihood (aemeasurable_relativeLikelihood_gammaShapeScale hn)
 
-/-- Gamma mean feature map `Φ(θ₁, θ₂) = θ₁ * θ₂` (`imreview.tex:784`). -/
+/-- Gamma mean feature map `Φ(θ₁, θ₂) = θ₁ * θ₂` (`imreview.tex:748`). -/
 def gammaMeanMap (θ : GammaShapeScaleParam) : ℝ := θ.1.1 * θ.2.1
 lemma gammaMeanMap_def (θ : GammaShapeScaleParam) : gammaMeanMap θ = θ.1.1 * θ.2.1 := by rfl
 @[simp, grind =] lemma gammaMeanMap_apply (θ : GammaShapeScaleParam) :
     gammaMeanMap θ = θ.1.1 * θ.2.1 := by rfl
 
-/-- **Strong Validity of Extension-Based Gamma Mean Marginal IM (`imreview.tex:783-785`)**. -/
+/-- **Strong Validity of Extension-Based Gamma Mean Marginal IM (`imreview.tex:747-749`)**. -/
 theorem stronglyValid_gammaMean_extension {n : ℕ} (hn : 1 < n) :
     ∀ α ∈ Icc (0 : ℝ) 1, sSup (Set.range fun θ : GammaShapeScaleParam ↦
       (gammaShapeScaleMeasure (n := n) θ).real {z |
@@ -1001,7 +1002,7 @@ theorem stronglyValid_gammaMean_extension {n : ℕ} (hn : 1 < n) :
     (fun _ ↦ ⟨1, by rintro _ ⟨_, rfl⟩; rw [possibilisticIMContour_eq_scoreContour]
                     exact scoreContour_le_one _ _ _ _⟩) gammaMeanMap
 
-/-- **Strong Validity of Profile-Based Gamma Mean Marginal IM (`imreview.tex:783-785`)**. -/
+/-- **Strong Validity of Profile-Based Gamma Mean Marginal IM (`imreview.tex:747-749`)**. -/
 theorem stronglyValid_gammaMean_profile {n : ℕ} (hn : 1 < n) :
     ∀ α ∈ Icc (0 : ℝ) 1, sSup (Set.range fun θ : GammaShapeScaleParam ↦
       (gammaShapeScaleMeasure (n := n) θ).real {z |
@@ -1062,7 +1063,7 @@ theorem stronglyValid_gammaMean_profile {n : ℕ} (hn : 1 < n) :
 end HamadaGamma
 
 /-! ### 5. Binomial Logistic Regression & Multinomial Education Marginal
-(`imreview.tex:1130-1177`) -/
+(`imreview.tex:1178-1231`) -/
 section BinomialLogisticAndMultinomial
 
 /-- Binomial logistic regression sampling measure `∏_{i=1}^n Bin(N, F(θ₁ + θ₂ x_i))`. -/
@@ -1100,14 +1101,14 @@ theorem binomialLogisticLikelihood_eq_measureReal_singleton {n : ℕ} (N : ℕ) 
     rw [← measureReal_def, ProbabilityTheory.binomial_real_singleton]
 
 /-- Strong validity of the joint binomial logistic regression possibilistic IM
-(`imreview.tex:1130-1133`). -/
+(`imreview.tex:1183-1186`). -/
 theorem stronglyValid_binomialLogisticIM {n : ℕ} (N : ℕ) (x : Fin n → ℝ) :
     IsStronglyValidContour (binomialLogisticMeasure N x)
       (possibilisticIMContour (binomialLogisticMeasure N x) (binomialLogisticLikelihood N x)) :=
   stronglyValid_possibilisticIMContour (binomialLogisticMeasure N x)
     (binomialLogisticLikelihood N x) fun _ ↦ (measurable_of_countable _).aemeasurable
 
-/-- Challenger `x = 31` log-odds feature `Φ(θ₁, θ₂) = θ₁ + θ₂ * 31` (`imreview.tex:1134-1136`):
+/-- Challenger `x = 31` log-odds feature `Φ(θ₁, θ₂) = θ₁ + θ₂ * 31` (`imreview.tex:1187-1189`):
 exact log-odds inversion together with strong validity of its extension and profile marginal
 IMs. -/
 theorem challenger_31_logOdds_and_marginal_validity {n : ℕ} (N : ℕ) (x : Fin n → ℝ) :
@@ -1128,7 +1129,7 @@ theorem challenger_31_logOdds_and_marginal_validity {n : ℕ} (N : ℕ) (x : Fin
     stronglyValid_profileMarginalContour fun _ ↦ (measurable_of_countable _).aemeasurable⟩
 
 /-- Marginalization of the `3 × 3` simplex `StdSimplex ℝ≥0 (Fin 9)` onto the 3-category
-education-level marginal simplex `StdSimplex ℝ≥0 (Fin 3)` (`imreview.tex:1174-1175`). -/
+education-level marginal simplex `StdSimplex ℝ≥0 (Fin 3)` (`imreview.tex:1227-1228`). -/
 def multinomialEducationMarginal (θ : Convexity.StdSimplex ℝ≥0 (Fin 9)) :
     Convexity.StdSimplex ℝ≥0 (Fin 3) where
   weights := Finsupp.equivFunOnFinite.symm ![
@@ -1156,13 +1157,13 @@ lemma multinomialEducationMarginal_def (θ : Convexity.StdSimplex ℝ≥0 (Fin 9
         θ.weights 6 + θ.weights 7 + θ.weights 8] k := by simp [multinomialEducationMarginal_def]
 
 /-- Down-scaled 9-cell contingency table `z = (10, 8, 6, 34, 38, 26, 8, 15, 15)`
-(`imreview.tex:1173`). -/
+(`imreview.tex:1226`). -/
 def agrestiScaledData : Fin 9 → ℕ := ![10, 8, 6, 34, 38, 26, 8, 15, 15]
 lemma agrestiScaledData_def :
     agrestiScaledData = ![10, 8, 6, 34, 38, 26, 8, 15, 15] := by rfl
 theorem agrestiScaledData_sum : ∑ k : Fin 9, agrestiScaledData k = 160 := by decide
 
-/-- Exact projected MLE `(0.15, 0.6125, 0.2375)` for education level (`imreview.tex:1177`). -/
+/-- Exact projected MLE `(0.15, 0.6125, 0.2375)` for education level (`imreview.tex:1230`). -/
 theorem multinomialEducationMarginal_agrestiScaledData :
     let φ := multinomialEducationMarginal
       (empiricalMultinomialSimplex agrestiScaledData (by rw [agrestiScaledData_sum]; norm_num))

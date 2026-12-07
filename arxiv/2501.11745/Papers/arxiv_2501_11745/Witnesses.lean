@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Krishnendu S. Tharakan, Hayssam Dahrouj,
    Nour Kouzayha, Hesham ElSawy, Tareq Y. Al-Naffouri, "Personalized Federated Learning for
-   Cellular VR: Online Learning and Dynamic Caching", arXiv:2501.11745 (v1),
+   Cellular VR: Online Learning and Dynamic Caching", arXiv:2501.11745 (v2),
    https://arxiv.org/abs/2501.11745. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ Establishes convexity and closedness of the delay-aware caching feasibility set 
 reuses `Optimization.stdSimplex`, `MeasureTheory.fairCoinFiltration`, and
 `ProbabilityTheory.bernoulliMeasure`, and provides self-certifying non-degenerate intended-domain
 joint-satisfiability witnesses for the wireless delay system model and Theorems 1–3 of
-`arXiv:2501.11745v1`.
+`arXiv:2501.11745v2`.
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ joint-satisfiability witnesses for the wireless delay system model and Theorems 
 
 ## Source correspondence
 
-* `single_main.tex` (`arXiv:2501.11745v1`): feasibility sets in
+* `single_main.tex` (`arXiv:2501.11745v2`): feasibility sets in
   Eqs. (177), (233), (470)–(475), and Theorems `\label{thm:mainresult_cachingvr}`,
   `\label{thm:guarant}`, and `\label{thm:guarant_delay}`.
 

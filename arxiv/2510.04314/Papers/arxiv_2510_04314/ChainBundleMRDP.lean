@@ -18,13 +18,12 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Relative Divergence and MRDP on Chain Bundles
 
-Formalization of Section 4 (`\label{RD and MRDP on Bundles}`) and Section 4.1
-(`\label{MRDP for controlled GFs}`) of Dukhovny (`arXiv:2510.04314v1`):
+Formalization of Section 4 and Section 4.1 of Dukhovny (`arXiv:2510.04314v1`):
 direct products of finite chains ("chain bundles") $W = \prod_{k=1}^K \{0, \dots, n_k\}$,
 height grading functions, characterization of maximal chains, height-dependent
-grading functions (Equation `(10)`), Proposition 4.1.1 on additively separable
-grading functions (Equation `(11)`), and parameter-controlled grading functions
-with unique Gibbs-exponential optimal distribution (Equation `(12)`).
+grading functions (Equation `(11)`), Proposition 4.1.1 on additively separable
+grading functions (Equation `(12)`), and parameter-controlled grading functions
+with unique Gibbs-exponential optimal distribution (Equation `(13)`).
 
 ## Main declarations
 
@@ -34,27 +33,25 @@ with unique Gibbs-exponential optimal distribution (Equation `(12)`).
 - `chainBundle_maxChain_props`: every maximal chain in `ChainBundle K n` starts
   at $\bot$, ends at $\top$, has length $Q = \sum_{k=1}^K n_k$, and advances by
   $+1$ in a single coordinate at each step.
-- `heightDependent_mrdp_unique_max`: Equation `(10)`, unique linear-in-height
+- `heightDependent_mrdp_unique_max`: Equation `(11)`, unique linear-in-height
   MRDP maximizer $F(\vec{i}) = m + N(\vec{i})(M - m)/Q$.
 - `prop_4_1_1_additively_separable`: Proposition 4.1.1, decomposition of
   Relative Divergence for additively separable grading functions.
-- `paramControlled_mrdp_unique_max`: Equation `(12)`, existence and uniqueness of
+- `paramControlled_mrdp_unique_max`: Equation `(13)`, existence and uniqueness of
   the normalizing multiplier $\lambda$ and unique optimal probability vector
   $p_k = \exp(-1 + (D_k - \lambda)/(M_k - m_k))$.
 
 ## Source correspondence
 
-- Section 4 (`\label{RD and MRDP on Bundles}`), Equations `(10)` (`\label{MRDP for F(N)}`),
-  `(11)` (`\label{RD all +separable}`), and `(12)` (`\label{probs}`), and
-  Proposition 4.1.1 in `MRDP_for_GFs_on_Posets.tex`
-  (lines 360--466).
+- Section 4, Section 4.1, Equations `(11)`, `(12)`, and `(13)`, and Proposition 4.1.1
+  in `MRDP_for_GFs_on_Posets.tex` (lines 360--466).
 -/
 
 namespace Papers.arxiv_2510_04314
 
 open Finset Real
 
-@[expose] public section
+public section
 
 /-! ### Chain bundles, height function, and maximal chains -/
 
@@ -63,7 +60,7 @@ abbrev ChainBundle (K : ℕ) (n : Fin K → ℕ) : Type :=
   ∀ k : Fin K, Fin (n k + 1)
 
 /-- Height function $N(\vec{i}) = \sum_{k=1}^K i_k$ on a chain bundle. -/
-def bundleHeight {K : ℕ} {n : Fin K → ℕ} (v : ChainBundle K n) : ℝ :=
+@[expose] def bundleHeight {K : ℕ} {n : Fin K → ℕ} (v : ChainBundle K n) : ℝ :=
   ∑ k : Fin K, (v k : ℝ)
 
 @[simp]
@@ -72,7 +69,7 @@ theorem bundleHeight_apply {K : ℕ} {n : Fin K → ℕ} (v : ChainBundle K n) :
   rfl
 
 /-- Natural-number height $\sum_{k=1}^K i_k$ on a chain bundle. -/
-def bundleHeightNat {K : ℕ} {n : Fin K → ℕ} (v : ChainBundle K n) : ℕ :=
+@[expose] def bundleHeightNat {K : ℕ} {n : Fin K → ℕ} (v : ChainBundle K n) : ℕ :=
   ∑ k : Fin K, (v k : ℕ)
 
 @[simp]
@@ -245,6 +242,7 @@ theorem chainBundle_height_increment_one {K : ℕ} {n : Fin K → ℕ} {L : ℕ}
 
 /-- Relative Divergence on a chain bundle $W = \prod_{k=1}^K \{0, \dots, n_k\}$,
 defined as the infimum of chain Relative Divergences over all maximal chains in $W$. -/
+@[expose]
 noncomputable def bundleRelDiv {K : ℕ} {n : Fin K → ℕ}
     (F G : ChainBundle K n → ℝ) : ℝ :=
   sInf {r : ℝ | ∃ (L : ℕ) (c : Fin (L + 1) ↪o ChainBundle K n),
@@ -252,6 +250,7 @@ noncomputable def bundleRelDiv {K : ℕ} {n : Fin K → ℕ}
 
 /-- General Entropy $\mathcal{H}(F)\vert_W = \mathcal{D}(F \Vert N)\vert_W$ on a
 chain bundle with respect to the height function `bundleHeight`. -/
+@[expose]
 noncomputable def bundleGeneralEntropy {K : ℕ} {n : Fin K → ℕ}
     (F : ChainBundle K n → ℝ) : ℝ :=
   bundleRelDiv F (bundleHeight (n := n))
@@ -302,10 +301,11 @@ private lemma exists_maxChain_chainBundle {K : ℕ} (n : Fin K → ℕ) :
       rw [e0.apply_symm_apply]
   exact ⟨L, c, hrange ▸ hCmax⟩
 
-/-! ### Height-dependent grading functions on chain bundles (Equation 10) -/
+/-! ### Height-dependent grading functions on chain bundles (Equation 11) -/
 
 /-- A height-dependent grading function $F(\vec{i}) = \varphi(N(\vec{i}))$ on
 `ChainBundle K n`, where $Q = \sum_{k=1}^K n_k$. -/
+@[expose]
 def heightDependentGF {K : ℕ} (n : Fin K → ℕ)
     (φ : Fin ((∑ k : Fin K, n k) + 1) → ℝ) (v : ChainBundle K n) : ℝ :=
   φ ⟨bundleHeightNat v, Nat.lt_succ_of_le (Finset.sum_le_sum fun k _ ↦
@@ -372,7 +372,7 @@ theorem bundleGeneralEntropy_heightDependent {K : ℕ} (n : Fin K → ℕ)
       exact ⟨L, c, hmax, (hconst L c hmax).symm⟩
   rw [heq_set, csInf_singleton]
 
-/-- **Equation `(10)` (Height-dependent MRDP on chain bundles)**: for $Q = \sum_{k=1}^K n_k > 0$
+/-- **Equation `(11)` (Height-dependent MRDP on chain bundles)**: for $Q = \sum_{k=1}^K n_k > 0$
 and fixed boundary values $F(\vec{0}) = m < M = F(\vec{n})$, the General Entropy of any
 height-dependent grading function $F(\vec{i}) = \varphi(N(\vec{i}))$ is bounded above by
 $(M - m)\ln Q - (M - m)\ln(M - m)$, with equality if and only if
@@ -486,6 +486,7 @@ theorem heightDependent_mrdp_unique_max {K : ℕ} (n : Fin K → ℕ)
 /-! ### Proposition 4.1.1: Additively separable grading functions on chain bundles -/
 
 /-- Additively separable function $F(\vec{i}) = \sum_{k=1}^K F_k(i_k)$ on a chain bundle. -/
+@[expose]
 def addSepGF {K : ℕ} {n : Fin K → ℕ}
     (F : ∀ k : Fin K, Fin (n k + 1) → ℝ) (v : ChainBundle K n) : ℝ :=
   ∑ k : Fin K, F k (v k)
@@ -642,7 +643,7 @@ theorem prop_4_1_1_additively_separable {K : ℕ} {n : Fin K → ℕ}
       exact ⟨L, c, hmax, (hconst L c hmax).symm⟩
   rw [heq_set, csInf_singleton]
 
-/-- Specialization of Proposition 4.1.1 (Equation `(11)`) to the height null function
+/-- Specialization of Proposition 4.1.1 (Equation `(12)`) to the height null function
 $N(\vec{i}) = \sum_{k=1}^K i_k$: $\mathcal{D}(F \Vert N)\vert_W = \sum_{k=1}^K
 \mathcal{D}(F_k \Vert N_k)\vert_{W_k}$. -/
 theorem prop_4_1_1_generalEntropy {K : ℕ} {n : Fin K → ℕ}
@@ -654,7 +655,7 @@ theorem prop_4_1_1_generalEntropy {K : ℕ} {n : Fin K → ℕ}
   rw [bundleGeneralEntropy, hN, prop_4_1_1_additively_separable]
   refine Finset.sum_congr rfl fun k _ ↦ chainRelDiv_natChainGF_refl (F k)
 
-/-! ### Section 4.1: Parameter-controlled grading functions (Equation 12) -/
+/-! ### Section 4.1: Parameter-controlled grading functions (Equation 13) -/
 
 /-- Exact Relative Divergence of a parameter-controlled additively separable grading
 function $F(\vec{i}) = \sum_{k=1}^K p_k F_k(i_k)$ from $G(\vec{i}) = c \sum_{k=1}^K i_k$
@@ -706,11 +707,13 @@ theorem bundleRelDiv_paramControlled {K : ℕ} {n : Fin K → ℕ}
     ring
   simp only [hterm, Finset.sum_add_distrib, Finset.mul_sum]
 
-/-- Objective functional $\sum_{k=1}^K p_k [D_k - (M_k - m_k)\ln p_k]$ of Equation `(12)`. -/
+/-- Objective functional $\sum_{k=1}^K p_k [D_k - (M_k - m_k)\ln p_k]$ of Equation `(13)`. -/
+@[expose]
 noncomputable def paramControlledObj {K : ℕ} (D m M p : Fin K → ℝ) : ℝ :=
   ∑ k : Fin K, p k * (D k - (M k - m k) * Real.log (p k))
 
 /-- Optimal probability weights $p_k(\lambda) = \exp(-1 + (D_k - \lambda)/(M_k - m_k))$. -/
+@[expose]
 noncomputable def paramControlledOptProb {K : ℕ} (D m M : Fin K → ℝ) (lam : ℝ)
     (k : Fin K) : ℝ :=
   Real.exp (- 1 + (D k - lam) / (M k - m k))
@@ -786,15 +789,15 @@ theorem existsUnique_lagrangeMultiplier {K : ℕ} (hK : 0 < K) (D m M : Fin K �
   · rfl
   · exact absurd (hS_strictAnti hgt) (by linarith)
 
-/-- **Equation `(12)` (MRDP for parameter-controlled grading functions)**: if $\lambda$ is the
+/-- **Equation `(13)` (MRDP for parameter-controlled grading functions)**: if $\lambda$ is the
 unique normalizing multiplier satisfying $\sum_{k=1}^K \exp(-1 + (D_k - \lambda)/(M_k - m_k)) = 1$,
 then $p^*_k = \exp(-1 + (D_k - \lambda)/(M_k - m_k))$ uniquely maximizes
-$\sum_{k=1}^K p_k [D_k - (M_k - m_k)\ln p_k]$ over all strictly positive probability
+$\sum_{k=1}^K p_k [D_k - (M_k - m_k)\ln p_k]$ over all nonnegative probability
 vectors $p$. -/
 theorem paramControlled_mrdp_unique_max {K : ℕ} (D m M : Fin K → ℝ)
     (hmM : ∀ k : Fin K, m k < M k) {lam : ℝ}
     (hnorm : ∑ k : Fin K, paramControlledOptProb D m M lam k = 1)
-    {p : Fin K → ℝ} (hp_pos : ∀ k : Fin K, 0 < p k) (hp_sum : ∑ k : Fin K, p k = 1) :
+    {p : Fin K → ℝ} (hp_nonneg : ∀ k : Fin K, 0 ≤ p k) (hp_sum : ∑ k : Fin K, p k = 1) :
     paramControlledObj D m M p ≤ paramControlledObj D m M (paramControlledOptProb D m M lam) ∧
     (paramControlledObj D m M p = paramControlledObj D m M (paramControlledOptProb D m M lam) ↔
       p = paramControlledOptProb D m M lam) := by
@@ -822,17 +825,19 @@ theorem paramControlled_mrdp_unique_max {K : ℕ} (D m M : Fin K → ℝ)
           (M k - m k) * p k + lam * p k -
             ((M k - m k) * p k) * Real.log (p k / pStar k) := by
       intro k
-      have hlog_div : Real.log (p k / pStar k) = Real.log (p k) - Real.log (pStar k) :=
-        Real.log_div (hp_pos k).ne' (hpStar_pos k).ne'
-      have hD := hlog_pStar k
-      rw [hlog_div]
-      linear_combination p k * hD
+      rcases eq_or_lt_of_le (hp_nonneg k) with hk0 | hkpos
+      · simp [← hk0]
+      · have hlog_div : Real.log (p k / pStar k) = Real.log (p k) - Real.log (pStar k) :=
+          Real.log_div hkpos.ne' (hpStar_pos k).ne'
+        have hD := hlog_pStar k
+        rw [hlog_div]
+        linear_combination p k * hD
     simp only [paramControlledObj, hterm, Finset.sum_sub_distrib, Finset.sum_add_distrib,
       ← Finset.mul_sum, hp_sum, mul_one]
   let f : Fin K → ℝ := fun k ↦ (M k - m k) * p k
   let a : Fin K → ℝ := fun k ↦ (M k - m k) * pStar k
   have hf_nonneg : ∀ k ∈ (Finset.univ : Finset (Fin K)), 0 ≤ f k := fun k _ ↦
-    mul_nonneg (sub_pos.mpr (hmM k)).le (hp_pos k).le
+    mul_nonneg (sub_pos.mpr (hmM k)).le (hp_nonneg k)
   have ha_pos : ∀ k ∈ (Finset.univ : Finset (Fin K)), 0 < a k := fun k _ ↦
     mul_pos (sub_pos.mpr (hmM k)) (hpStar_pos k)
   have hdiv_eq : ∀ k : Fin K, f k / a k = p k / pStar k := by

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikhil S. Mande, Swagato Sanyal, Viktor
    Zamaraev, "Complexity of learning matchings and half graphs via edge queries",
-   arXiv:2507.03151 (v1), https://arxiv.org/abs/2507.03151. Original paper copyright (c) 2026
+   arXiv:2507.03151 (v2), https://arxiv.org/abs/2507.03151. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Zify
 This module formalizes Section 4.3 (`\label{subsec:row-column-permuted-half-graph-learning}`),
 Algorithm 1 (`\label{algo:qqrowpermutation}`), Lemma 4.6 (`\label{lem:quantum-lower-half-graphs}`),
 and Theorem 1.3 (`\label{thm-general-half-graphs}`) of Mande, Sanyal, and Zamaraev
-(`arXiv:2507.03151v1`) under standard Lean axioms.
+(`arXiv:2507.03151v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ and Theorem 1.3 (`\label{thm-general-half-graphs}`) of Mande, Sanyal, and Zamara
 
 ## Source correspondence
 
-Anchored to `main-journal.tex` (`arXiv:2507.03151v1`):
+Anchored to `main-journal.tex` (`arXiv:2507.03151v2`):
 
 - `\label{lem:quantum-lower-half-graphs}` (lines 735–741): `lem_quantum_lower_half_graphs`,
   `quantumGraphComplexity_halfGraphFamily_logb_lower`.

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oliver Schnetz, "Graphical functions with
-   spin", arXiv:2504.05850 (v1), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
+   spin", arXiv:2504.05850 (v2), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # Position-Space Euclidean Spin Propagators
 
-Formalizes Section 2 of `arXiv:2504.05850v1` (`gft2.tex`): the dimension parameter $\lambda$ with
+Formalizes Section 2 of `arXiv:2504.05850v2` (`gft2.tex`): the dimension parameter $\lambda$ with
 $D = 2\lambda + 2$, numerator-form spin-$k$ propagators $Q_\nu^\alpha(x, y)$ (`\label{numform}`),
 differential-form spin-$k$ propagators $Q_{\nu;\alpha}(x, y)$, endpoint swap antisymmetry,
 double-edge product (`gft2.tex:347`), repeated-index contraction (`gft2.tex:352`), coordinate
@@ -37,7 +37,7 @@ identities (`\label{ex1}`, `\label{ex2}`), and double-index Laplacian contractio
 
 ## Source correspondence
 
-Corresponds to `gft2.tex` (`arXiv:2504.05850v1`), Section 2
+Corresponds to `gft2.tex` (`arXiv:2504.05850v2`), Section 2
 (`\label{Dl}`, `\label{numform}`, `\label{Qbb}`, `\label{partialQ}`, `\label{ex1}`,
 `\label{ex2}`, lines 174--402).
 

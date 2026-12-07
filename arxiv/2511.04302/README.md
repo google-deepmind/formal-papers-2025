@@ -1,10 +1,12 @@
-# Two-Scale Frostman Measures (`arXiv:2511.04302v1`)
+# Two-Scale Frostman Measures (`arXiv:2511.04302v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of:
 
 - **Authors**: Nicolás Angelini, Úrsula Molter
 - **Title**: *Two-Scale Frostman Measures*
-- **Preprint**: `arXiv:2511.04302v1` (https://arxiv.org/abs/2511.04302)
+- **Preprint**: `arXiv:2511.04302v2` (https://arxiv.org/abs/2511.04302)
 
 All definitions, intermediate lemmas, propositions, theorems, and proofs are formalized in
 `namespace Papers.arxiv_2511_04302` on the canonical Euclidean space carrier
@@ -15,11 +17,10 @@ All definitions, intermediate lemmas, propositions, theorems, and proofs are for
 
 | Module | Contents |
 | :--- | :--- |
-| `Papers/arxiv_2511_04302/Defs.lean` | Classical dyadic partition `𝒟_n` of `ℝ^d` (`dyadicCoord`, `dyadicCubeSet`, `dyadicAncestor`, `dyadicChildren`, `nearbyDyadicCubes`, `activeDyadicCubes`), Definition 2.1 of lower and upper `θ`-intermediate dimensions (`IsIntermediateCover`, `lowerIntermediateDim`, `upperIntermediateDim`), Definition 3.1 of dyadic branching number `𝒩_n(E)` and dyadic dimension `𝒟(E)` (`activeChildCount`, `dyadicMinBranching`, `dyadicDim`), Frostman measure predicates (`IsClassicalFrostmanMeasure`, `IsIntermediateFrostmanMeasure`, `twoScaleFrostmanBound`, `IsTwoScaleFrostmanMeasure`), and Question 3.1 (`TwoScaleLowerDimQuestion`, `TwoScaleHausdorffDimQuestion`). |
-| `Papers/arxiv_2511_04302/Preliminaries.lean` | Classical Frostman's lemma equivalence (Eq. (1), `classical_frostman_closed_iff`, `exists_classicalFrostmanMeasure_of_lt_dimH`), closed axis-aligned cubes (`closedAxisCube`), Section 2 intermediate dimension bounds (`upperIntermediateDim_le_upperBoxDim`, `lowerIntermediateDim_le_lowerBoxDim`, `dimH_le_lowerIntermediateDim`, `dimension_chain_of_isCompact`), isolated-point vanishing of lower dimension (`lowerDim_eq_zero_of_hasIsolatedPoint`), and Section 3 dyadic dimension comparisons (`dyadicDim_le_lowerDim`, `dyadicDim_eq_zero_of_isCompact_dim_one`, `dyadicDim_lt_lowerDim_unitCube_one`). |
+| `Papers/arxiv_2511_04302/Defs.lean` | Classical dyadic partition `𝒟_n` of `ℝ^d` (`dyadicCoord`, `dyadicCubeSet`, `dyadicAncestor`, `dyadicChildren`, `nearbyDyadicCubes`, `activeDyadicCubes`), Definition 2.1 countable-cover intermediate-dimension definitions (`lowerDiamBound`, `IsIntermediateCover`, `coverDiamSum`, `lowerIntermediateDimSet`, `lowerIntermediateDim`, `upperIntermediateDimSet`, `upperIntermediateDim`) paired with `PaperLib`'s `Metric.lowerIntermediateDim` and `Metric.upperIntermediateDim`, Definition 3.1 of dyadic branching number `𝒩_n(E)` and dyadic dimension `𝒟(E)` (`activeChildCount`, `dyadicMinBranching`, `dyadicDim`), Frostman measure predicates (`IsClassicalFrostmanMeasure`, `IsIntermediateFrostmanMeasure`, `twoScaleFrostmanBound`, `IsTwoScaleFrostmanMeasure`), and Question 3.1 (`TwoScaleLowerDimQuestion`, `TwoScaleHausdorffDimQuestion`). |
+| `Papers/arxiv_2511_04302/Preliminaries.lean` | Classical Frostman's lemma equivalence (Eq. (1), `classical_frostman_closed_iff`, `exists_classicalFrostmanMeasure_of_lt_dimH`), closed axis-aligned cubes (`closedAxisCube`), Section 2 intermediate-dimension inequalities and `PaperLib` bridges (`upperIntermediateDim_le_upperBoxDim`, `lowerIntermediateDim_le_lowerBoxDim`, `dimH_le_lowerIntermediateDim`, `lowerIntermediateDim_eq_metric`, `upperIntermediateDim_eq_metric`, `upperIntermediateDim_le_of_isBounded`, `dimension_chain_of_isCompact`, `intermediateDims_zero_eq_zero_of_countable`), isolated-point vanishing of lower dimension (`lowerDim_eq_zero_of_hasIsolatedPoint`), and Section 3 dyadic dimension comparisons (`dyadicDim_le_lowerDim`, `dyadicDim_eq_zero_of_isCompact_dim_one`, `dyadicDim_lt_lowerDim_unitCube_one`). |
 | `Papers/arxiv_2511_04302/DyadicConstruction.lean` | Section 3 dyadic measure construction: branching products `Φ_{m+1}(Q)` (`dyadicBranchingProd`, `rpow_le_dyadicBranchingProd`), initial level-`m` dyadic weights `μ_m` and inductive proportional capping `μ_{m-k}` (`dyadicInitWeight`, `dyadicCappedWeight`, `dyadicLevelMass`, `sum_dyadicCappedWeight_le`, `exists_saturated_dyadicAncestor`), maximal saturated dyadic covers and total mass lower bounds (`div_lt_sum_dyadicCappedWeight_of_cover_lower_bound`), and Prokhorov weak-* extraction of intermediate and two-scale `(δ, s, t)`-Frostman Radon probability measures (`exists_intermediateFrostmanMeasure_of_cover_lower_bound`, `exists_twoScaleFrostmanMeasure_of_cover_lower_bound`). |
 | `Papers/arxiv_2511_04302/MainResults.lean` | Proposition 1.1 (Eq. (2), `proposition_1_1_lower`, `proposition_1_1_upper`, `proposition_1_1`), Theorem 3.2 (Eq. (4), `theorem_3_2_upper`, `theorem_3_2_lower`, `theorem_3_2`) and the unnumbered Introduction Theorem (Eq. (3), `intro_main_theorem`), Question 3.1 hierarchy (`twoScaleLowerDimQuestion_of_twoScaleHausdorffDimQuestion`), and concrete joint non-vacuity on the compact alternating binary Cantor set `alternatingDyadicCantorSet ⊆ EuclideanSpace ℝ (Fin 2)` (`dyadicDim_alternatingDyadicCantorSet`, `theorem_3_2_nonvacuous_on_alternatingDyadicCantorSet`). |
-| `Papers/arxiv_2511_04302.lean` | Top-level umbrella exporting all modules of the formalization. |
 
 ## Conditional Hypotheses
 
@@ -31,7 +32,7 @@ Open Question 3.1 is formalized as two named `Prop` definitions (`TwoScaleLowerD
 - **Title**: *Two-Scale Frostman Measures*
 - **Author(s)**: Nicolas Angelini, Ursula Molter
 - **Copyright**: Copyright © 2025 Nicolas Angelini, Ursula Molter (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.04302 (`arXiv:2511.04302v1`); arXiv math.CA (2025)
+- **Source**: https://arxiv.org/abs/2511.04302 (`arXiv:2511.04302v2`); arXiv math.CA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -40,14 +41,14 @@ Open Question 3.1 is formalized as two named `Prop` definitions (`TwoScaleLowerD
 
 This section records mathematical discrepancies, minor typographical alignments, and convention
 clarifications identified in the source preprint `Two-Scale_Frostman_Measures__2_.tex`
-(`arXiv:2511.04302v1`), together with their formal counterexamples and repairs in
+(`arXiv:2511.04302v2`), together with their formal counterexamples and repairs in
 `namespace Papers.arxiv_2511_04302`.
 
 ### 1. Section 3, Proof of Theorem 3.2 (line 311): Inductive Capping Formula vs. Monotonicity Eq. (8)
 
 - **Compiled source location**: `Two-Scale_Frostman_Measures__2_.tex`, Section 3, proof of
   Theorem 3.2, line 311 and Eq. (8) (line 326).
-- **Statement in `arXiv:2511.04302v1`**:
+- **Statement in `arXiv:2511.04302v2`**:
   In the inductive step from `μ_{m-k}` to `μ_{m-k-1}` (line 311), for `Q ∈ 𝒟_n` with `n ≥ m - k`,
   the paper writes `μ_{m-k-1}(Q) = 2^{-(m-k-1)t} / Φ_{m-k}(Q)` when
   `μ_{m-k}(Q^{*(n-(m-k-1))}) > 2^{-(m-k-1)t}`, and `μ_{m-k}(Q)` otherwise, and then asserts in
@@ -83,7 +84,7 @@ clarifications identified in the source preprint `Two-Scale_Frostman_Measures__2
 
 - **Compiled source location**: `Two-Scale_Frostman_Measures__2_.tex`, Section 2 (line 135) and
   Section 3, Definition 3.1 (lines 197–203) and Theorem 3.2 (lines 208–214).
-- **Statement in `arXiv:2511.04302v1`**:
+- **Statement in `arXiv:2511.04302v2`**:
   Line 135 defines `𝒟_n` as the partition of `ℝ^d` into half-open disjoint dyadic cubes, and
   Definition 3.1 defines `𝒩_n(E) = min_{Q ∈ 𝒟_n} #{Q' ∈ 𝒟_{n+1} : Q' ∩ (E ∩ Q) ≠ ∅}` (over active
   cubes `Q ∈ 𝒟_n` intersecting `E`) and `𝒟(E) = liminf_{n → ∞} (log 𝒩_n(E) / log 2)`.
@@ -133,3 +134,5 @@ clarifications identified in the source preprint `Two-Scale_Frostman_Measures__2
   two-scale exponent ordering `s ≤ t` used throughout the paper. Both
   `TwoScaleLowerDimQuestion` and `TwoScaleHausdorffDimQuestion` in
   `Papers/arxiv_2511_04302/Defs.lean` formalize the intended condition `s ≤ t`.
+- **Intermediate dimensions via `PaperLib`, countable covers, and `θ = 0` convention in Definition 2.1**:
+  Definition 2.1 uses canonical `ℝ≥0∞`-valued intermediate dimensions (`Metric.lowerIntermediateDim` and `Metric.upperIntermediateDim` from `PaperLib.Topology.MetricSpace.IntermediateDimension.Basic`) matching `dimH`, `Metric.lowerDim`, and `Metric.lowerBoxDim`/`Metric.upperBoxDim`, agreeing with `dimH` at `θ = 0` (`Metric.lowerIntermediateDim_zero`, `Metric.upperIntermediateDim_zero`, and `intermediateDims_zero_eq_zero_of_countable` in `Preliminaries.lean`) and with the indexed/countable `[δ^{1/θ}, δ]` diameter-window formulation for `θ ∈ (0, 1]` (`Metric.lowerIntermediateDim_euclidean_eq_iInf_indexed_diam`, `Metric.upperIntermediateDim_euclidean_eq_iInf_indexed_diam`). In `Defs.lean`, `IsIntermediateCover`, `lowerIntermediateDimSet`, `lowerIntermediateDim`, `upperIntermediateDimSet`, and `upperIntermediateDim` quantify over countable covers `{U_i}_{i ∈ I}` (`Countable I`) with `lowerDiamBound δ 0 = 0` guarding `δ^{1/θ}` at `θ = 0`, and `coverDiamSum` (`∑' i, |U_i|^s`) paired with `Summable`; in `Preliminaries.lean`, `lowerIntermediateDim_eq_metric` and `upperIntermediateDim_eq_metric` prove they coincide with `Metric.lowerIntermediateDim` and `Metric.upperIntermediateDim` on bounded sets for `θ ∈ (0, 1]`.

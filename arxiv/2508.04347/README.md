@@ -1,5 +1,7 @@
 # Real Linear Operators and Numerical Ranges (`arXiv:2508.04347v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Real linear operators and numerical ranges*
@@ -22,14 +24,19 @@ All results are stated directly on Mathlib's `NormedSpace ℂ X`, `InnerProductS
 
 ## Formalization Notes
 
-* **Theorem 6.9 (`antilinear_numericalRadius_eq_opNorm_tfae`)**: The formalization includes the
-  standard implicit nonzero-space assumption `[Nontrivial H]`. On the zero space `H = {0}`,
-  `‖0‖ = 0` and `w(0) = 0`, whereas `realApproxPointSpectrum 0 = ∅` does not contain `{z | ‖z‖ = 0} = {0}`.
-* **Theorem 6.10 (`opNorm_mem_realPointSpectrum_iff_hilbertNumericalRange_eq_closedBall`)**: The
-  formalization explicitly includes `(hdim : 2 ≤ Module.rank ℂ H)`, which is needed for the
-  disk-filling conclusion. As noted in Remark 6.5, on a one-dimensional Hilbert space such as
-  `H = ℂ`, the antilinear conjugation operator `z ↦ conj z` has `1 ∈ σ_p(conj)` while its
-  numerical range is the unit circle `{z | ‖z‖ = 1}` rather than the closed unit disk `{z | ‖z‖ ≤ 1}`.
+* **Theorem 6.9 (`antilinear_numericalRadius_eq_opNorm_tfae`, `main.tex:1242-1250`)**: The
+  formalization includes the nonzero-space assumption `[Nontrivial H]`. On the zero space
+  `H₀ = EuclideanSpace ℂ (Fin 0)` (proved in
+  `antilinear_numericalRadius_eq_opNorm_tfae_counterexample_zero_space`), `A = 0` satisfies
+  `w(0) = ‖0‖ = 0` and `‖0‖ = ‖A₁‖ = 0`, whereas `realApproxPointSpectrum 0 = ∅` does not contain
+  `{z | ‖z‖ = 0} = {0}`.
+* **Theorem 6.10 (`opNorm_mem_realPointSpectrum_iff_hilbertNumericalRange_eq_closedBall`,
+  `main.tex:1271-1274`)**: The formalization explicitly includes `(hdim : 2 ≤ Module.rank ℂ H)`,
+  matching the standing `dim H ≥ 2` dichotomy cited immediately before Theorem 6.10
+  (`main.tex:1266`). On the one-dimensional Hilbert space `H = ℂ` (proved in
+  `opNorm_mem_realPointSpectrum_iff_hilbertNumericalRange_eq_closedBall_counterexample_one_dim`),
+  the conjugation operator `A(z) = conj z` has `A₁ = A` and `1 ∈ σ_p(A₁)`, while its numerical
+  range is the unit circle `{z | ‖z‖ = 1}` rather than the closed unit disk `{z | ‖z‖ ≤ 1}`.
 
 ## Module Map
 
@@ -42,5 +49,5 @@ All results are stated directly on Mathlib's `NormedSpace ℂ X`, `InnerProductS
 | Section 5, Part 2a (Zero in Antilinear Range) | [`AntilinearZeroRange.lean`](Papers/arxiv_2508_04347/AntilinearZeroRange.lean) | Theorem 5.6 (`exists_spatialPair_antilinear_eq_zero`, `zero_mem_banachNumericalRange_antilinear`: `0 ∈ W(A)` when `rank_ℂ X ≥ 2`). |
 | Section 5, Part 2b (Disk Union Structure) | [`BanachNumericalRange.lean`](Papers/arxiv_2508_04347/BanachNumericalRange.lean) | Proposition 5.7 (`closedBall_subset_banachNumericalRange_of_isSmoothNorm`, `closedBall_subset_banachNumericalRange_add_of_isSmoothNorm`), Theorem 5.8 (`closedBall_subset_banachNumericalRange_add`), Corollary 5.9 (`banachNumericalRange_add_eq_iUnion_closedBall`), Corollary 5.10 (`banachNumericalRange_add_smul_subset`, `banachNumericalRange_subset_banachNumericalRange_add`). |
 | Section 6, Part 1 (Hilbert Numerical Range & Convexity) | [`HilbertConvexity.lean`](Papers/arxiv_2508_04347/HilbertConvexity.lean) | Hilbert real adjoint `hilbertAntilinearAdjoint` / `hilbertRealAdjoint`, spectral conjugation (`realSpectrum_hilbertRealAdjoint`), Hilbert numerical range `hilbertNumericalRange` & radius `hilbertNumericalRadius` (Definition 6.1), Theorem 6.2 (`closedBall_subset_hilbertNumericalRange_add`), Corollary 6.3, **Theorem 6.4 (`convex_hilbertNumericalRange`)**. |
-| Section 6.2 (Numerical Radius & Duality) | [`HilbertRadiusAndExamples.lean`](Papers/arxiv_2508_04347/HilbertRadiusAndExamples.lean) | Remark 6.5 (`circletOperator`, `convex_hilbertNumericalRange_circletOperator_iff`), self-adjoint/skew-adjoint antilinear parts (`antilinearRealPart`, `antilinearImagPart`), Theorem 6.6 (`hilbertNumericalRadius_eq_opNorm_of_isSelfAdjoint`), Corollary 6.7 (`hilbertNumericalRange_antilinear_eq_antilinearRealPart`, `hilbertNumericalRadius_antilinear_eq`), Theorem 6.8 (`realSpectralRadius_eq_hilbertNumericalRadius_of_eq_opNorm`), Theorem 6.9 (`antilinear_numericalRadius_eq_opNorm_tfae`), Theorem 6.10 (`opNorm_mem_realPointSpectrum_iff_hilbertNumericalRange_eq_closedBall`), Theorem 6.11 (`half_opNorm_add_two_smul_le_hilbertNumericalRadius`), Proposition 6.12 (`hilbertNumericalRange_hilbertRealAdjoint`). |
-| Sections 6.3 & 7 (2D Numerical Range Examples) | [`Examples2D.lean`](Papers/arxiv_2508_04347/Examples2D.lean) | Examples 6.13, 6.14, 7.1, and 7.2 (`hilbertNumericalRange_example613Operator_eq_iUnion`, `hilbertNumericalRange_example613Operator_eq_convexHull`, `hilbertNumericalRange_example614Operator`, `convexHull_iUnion_sphere_subset_hilbertNumericalRange`, `hilbertNumericalRange_example72Operator_re_nonneg`, `imag_segment_subset_frontier_hilbertNumericalRange_example72Operator`). |
+| Section 6.2 (Numerical Radius & Duality) | [`HilbertRadiusAndExamples.lean`](Papers/arxiv_2508_04347/HilbertRadiusAndExamples.lean) | Remark 6.5 (`circletOperator`, `convex_hilbertNumericalRange_circletOperator_iff`), self-adjoint/skew-adjoint antilinear parts (`antilinearRealPart`, `antilinearImagPart`), Theorem 6.6 (`hilbertNumericalRadius_eq_opNorm_of_isSelfAdjoint`), Corollary 6.7 (`hilbertNumericalRange_antilinear_eq_antilinearRealPart`, `hilbertNumericalRadius_antilinear_eq`), Theorem 6.8 (`realSpectralRadius_eq_hilbertNumericalRadius_of_eq_opNorm`), Theorem 6.9 (`antilinear_numericalRadius_eq_opNorm_tfae`, `antilinear_numericalRadius_eq_opNorm_tfae_counterexample_zero_space`), Theorem 6.10 (`opNorm_mem_realPointSpectrum_iff_hilbertNumericalRange_eq_closedBall`, `opNorm_mem_realPointSpectrum_iff_hilbertNumericalRange_eq_closedBall_counterexample_one_dim`), Theorem 6.11 (`half_opNorm_add_two_smul_le_hilbertNumericalRadius`), Proposition 6.12 (`hilbertNumericalRange_hilbertRealAdjoint`). |
+| Sections 6.3 & 7 (2D Numerical Range Examples) | [`Examples2D.lean`](Papers/arxiv_2508_04347/Examples2D.lean) | Examples 6.13, 6.14, 7.1, and 7.2 (`hilbertNumericalRange_example613Operator_eq_iUnion`, `hilbertNumericalRange_example613Operator_eq_convexHull`, `not_centrally_symmetric_hilbertNumericalRange_example613Operator`, `not_ellipticalDisc_hilbertNumericalRange_example613Operator`, `hilbertNumericalRange_example614Operator`, `convexHull_iUnion_sphere_subset_hilbertNumericalRange`, `hilbertNumericalRange_example72Operator_re_nonneg`, `isLeast_re_hilbertNumericalRange_example72Operator`, `im_inner_example72Operator_eq_Icc`, `imag_segment_subset_frontier_hilbertNumericalRange_example72Operator`). |

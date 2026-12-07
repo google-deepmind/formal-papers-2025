@@ -20,9 +20,9 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 # Unitary PDE Residual Bounds, Reachability, and Simplified 4-Mode System
 
 This module builds the Grönwall-free unitary Duhamel stability bound, approximate reachability
-transitivity, and 4-mode simplified Schrödinger system `\eqref{eq:schro-simplified}` on
+transitivity, and 4-mode Schrödinger system Eq. (1.3) on
 $\mathbb{T} = \mathrm{AddCircle}(2\pi)$ for Eugenio Pozzoli and Alessandro Scagliotti,
-*Approximation of diffeomorphisms for quantum state transfers* (`arXiv:2503.14450v1`).
+*Approximation of diffeomorphisms for quantum state transfers* (`arXiv:2503.14450v3`).
 
 ## Main declarations
 
@@ -35,12 +35,11 @@ $\mathbb{T} = \mathrm{AddCircle}(2\pi)$ for Eugenio Pozzoli and Alessandro Scagl
   $\mathbb{T}$ and concatenation closure.
 * `Papers.«arxiv-2503.14450».simplifiedPotentials`,
   `Papers.«arxiv-2503.14450».continuous_simplifiedPotentials`: the four-mode trigonometric control
-  potentials $(\cos x, \sin x, \cos 2x, \cos 4x)$ of `\eqref{eq:schro-simplified}`.
+  potentials $(\cos x, \sin x, \cos 2x, \cos 4x)$ of Eq. (1.3).
 
 ## Source correspondence
 
-* `main.tex`, Section 1.1–1.2 (`\eqref{eq:schro}`,
-  `\eqref{eq:rotor}`) and Section 2 (`\eqref{eq:schro-simplified}`, lines 180–212).
+* `main.tex`, Section 1.1–1.2 (Eq. (1.1), Eq. (1.3), lines 93–153) and Section 2 (lines 197–225).
 
 ## Formalization notes
 
@@ -572,8 +571,8 @@ private lemma fourier_coe_two_pi (k : ℤ) (x : ℝ) :
   have hpi : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
   field_simp [hpi]
 
-/-- The four trigonometric control potentials of the simplified Schrödinger system
-`\eqref{eq:schro-simplified}` on $\mathbb{T} = \mathrm{AddCircle}(2\pi)$:
+/-- The four trigonometric control potentials of the 4-mode Schrödinger system
+Eq. (1.3) on $\mathbb{T} = \mathrm{AddCircle}(2\pi)$:
 $W_{\mathrm{simp}}(x) = (\cos x, \sin x, \cos 2x, \cos 4x)$. -/
 @[expose] def simplifiedPotentials : Fin 4 → C(AddCircle (2 * Real.pi), ℝ)
   | 0 => fourierCosMode 1

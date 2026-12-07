@@ -61,7 +61,7 @@ counterexample to the printed acoustic nonlinearity expression.
 
 ## Source correspondence
 
-Appendix A (`\label{appendix a}`) of `arXiv:2508.16909v1`
+Appendix A (`\label{appendix a}`) of `arXiv:2508.16909v2`
 (`Main-v6.tex:1653–1736`) and `\label{state eq for hsd}`
 (`Main-v6.tex:298–300`):
 - `\label{state eq for hsd}`, `\label{0.1}`, `\label{0.2}` (`Main-v6.tex:298–300, 1657–1679`):
@@ -83,7 +83,7 @@ Appendix A (`\label{appendix a}`) of `arXiv:2508.16909v1`
 
 ## Formalization Notes
 
-- **Admissibility sign condition in `\label{0.5}` (`arXiv:2508.16909v1`,
+- **Admissibility sign condition in `\label{0.5}` (`arXiv:2508.16909v2`,
   `Main-v6.tex:1680, 1715`)**: `Main-v6.tex:1715` asserts four real eigenvalues whenever
   $\gamma > 1$, $\bar{\rho} \neq 0$, and $\bar{p} \neq 0$. Whenever $\bar{p} / \bar{\rho} < 0$,
   $\bar{c}^2 = \gamma \bar{p} / \bar{\rho} < 0$ has no real square root, so
@@ -92,7 +92,7 @@ Appendix A (`\label{appendix a}`) of `arXiv:2508.16909v1`
   $\bar{c}^2 = -1/2$), the characteristic equation has only $\mu = 0$
   (`counterexample_hsd_eigenvalues_printed`). `IsAdmissibleHSDState` enforces $\bar{\rho} > 0$
   (`Main-v6.tex:1680`) and $\bar{p} > 0$.
-- **Statement discrepancy in `\label{0.9}` (`arXiv:2508.16909v1`, `Main-v6.tex:1730–1734`)**:
+- **Statement discrepancy in `\label{0.9}` (`arXiv:2508.16909v2`, `Main-v6.tex:1730–1734`)**:
   The directional derivatives $\nabla_{\bar{U}} \lambda_1(\bar{U}) \cdot \mathbf{r}_1$ and
   $\nabla_{\bar{U}} \lambda_4(\bar{U}) \cdot \mathbf{r}_4$ are printed as $(\gamma - 1)\bar{c} + 1$
   and $1 + (\gamma - 1)\bar{c}$. Differentiating $\bar{c} =

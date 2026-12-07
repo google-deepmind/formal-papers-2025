@@ -1,5 +1,7 @@
 # High-Order Fully Well-Balanced Numerical Methods for One-Dimensional Blood Flow
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical model, path-conservative finite-volume methods, Gauss–Legendre collocation steady-state solver, transcritical slope analysis, network coupling conditions, and analytical test verifications from Ernesto Pimentel-García, Lucas O. Müller, and Carlos Parés, *High-order fully well-balanced numerical methods for one-dimensional blood flow with discontinuous properties, friction and gravity* (`arXiv:2508.20638v1`).
 
 ## Source & Attribution

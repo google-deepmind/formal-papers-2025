@@ -27,7 +27,7 @@ sources:
     url: "https://arxiv.org/abs/2508.19409"
     source_category: "arxiv"
     arxiv: "2508.19409"
-    arxiv_version: "v2"
+    arxiv_version: "v1"
     submitted_date: "2025-08-26"
     updated_date: "2025-08-28"
 

@@ -60,19 +60,19 @@ of Ridgway, Dalwadi, Pearce, and Chapman (`arXiv:2510.20781v1`).
 
 ## Source correspondence
 
-- `\label{sec:prelim}` (`main.tex`, lines 116–153):
+- Section 3 (`main.tex`, lines 116–153):
   exponentially small terms (`\est`) and Gaussian localization in
-  `\label{eqn:canonical_density_ss}`, and `\label{eqn:steady_c}`.
-- `\label{sec:weakly_nonlinear}` (`main.tex`, lines 275–323,
+  Eq. (3.1a), and Eq. (3.2b).
+- Section 4 (`main.tex`, lines 275–323,
   488–556, and 593–616): Laplace-method evaluations of WKBJ state-space integrals in
-  `\label{eqn:wna_eta_alg_eqn}`, and `\label{eqn:wna_integrals_simp}`.
+  Eq. (4.8b), and Eq. (4.44).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -90,10 +90,12 @@ def IsExpSmall (r : ℝ → ℝ) : Prop :=
   ∃ C > 0, ∃ c > 0, ∀ᶠ ε in 𝓝[>] (0 : ℝ), |r ε| ≤ C * Real.exp (-c / ε)
 
 theorem isExpSmall_def (r : ℝ → ℝ) :
-    IsExpSmall r ↔ ∃ C > 0, ∃ c > 0, ∀ᶠ ε in 𝓝[>] (0 : ℝ), |r ε| ≤ C * Real.exp (-c / ε) := Iff.rfl
-@[simp, grind =]
+    IsExpSmall r ↔ ∃ C > 0, ∃ c > 0, ∀ᶠ ε in 𝓝[>] (0 : ℝ), |r ε| ≤ C * Real.exp (-c / ε) :=
+  by rfl
+@[grind =]
 theorem isExpSmall_iff (r : ℝ → ℝ) :
-    IsExpSmall r ↔ ∃ C > 0, ∃ c > 0, ∀ᶠ ε in 𝓝[>] (0 : ℝ), |r ε| ≤ C * Real.exp (-c / ε) := Iff.rfl
+    IsExpSmall r ↔ ∃ C > 0, ∃ c > 0, ∀ᶠ ε in 𝓝[>] (0 : ℝ), |r ε| ≤ C * Real.exp (-c / ε) :=
+  by rfl
 
 namespace IsExpSmall
 
@@ -222,12 +224,12 @@ def IsPolyBoundedOnIoi (ϕ : ℝ → ℝ) (uStar : ℝ) : Prop :=
   ∃ C ≥ 0, ∃ N : ℕ, ∀ u > 0, |ϕ u| ≤ C * (1 + |u - uStar| ^ N)
 
 theorem isPolyBoundedOnIoi_def (ϕ : ℝ → ℝ) (uStar : ℝ) :
-    IsPolyBoundedOnIoi ϕ uStar ↔ ∃ C ≥ 0, ∃ N : ℕ, ∀ u > 0, |ϕ u| ≤ C * (1 + |u - uStar| ^ N) :=
-  Iff.rfl
-@[simp, grind =]
+    IsPolyBoundedOnIoi ϕ uStar ↔ ∃ C ≥ 0, ∃ N : ℕ, ∀ u > 0, |ϕ u| ≤ C * (1 + |u - uStar| ^ N) := by
+  rfl
+@[grind =]
 theorem isPolyBoundedOnIoi_iff (ϕ : ℝ → ℝ) (uStar : ℝ) :
-    IsPolyBoundedOnIoi ϕ uStar ↔ ∃ C ≥ 0, ∃ N : ℕ, ∀ u > 0, |ϕ u| ≤ C * (1 + |u - uStar| ^ N) :=
-  Iff.rfl
+    IsPolyBoundedOnIoi ϕ uStar ↔ ∃ C ≥ 0, ∃ N : ℕ, ∀ u > 0, |ϕ u| ≤ C * (1 + |u - uStar| ^ N) := by
+  rfl
 
 private lemma pow_le_one_add_pow_of_le {x : ℝ} (hx : 0 ≤ x) {n m : ℕ} (hnm : n ≤ m) :
     x ^ n ≤ 1 + x ^ m := by
@@ -335,10 +337,10 @@ concentrated near $u^*$. -/
 def gaussKernel (lam uStar ε u : ℝ) : ℝ := Real.exp (-lam * (u - uStar) ^ 2 / (2 * ε))
 
 theorem gaussKernel_def (lam uStar ε u : ℝ) :
-    gaussKernel lam uStar ε u = Real.exp (-lam * (u - uStar) ^ 2 / (2 * ε)) := rfl
+    gaussKernel lam uStar ε u = Real.exp (-lam * (u - uStar) ^ 2 / (2 * ε)) := by rfl
 @[simp, grind =]
 theorem gaussKernel_apply (lam uStar ε u : ℝ) :
-    gaussKernel lam uStar ε u = Real.exp (-lam * (u - uStar) ^ 2 / (2 * ε)) := rfl
+    gaussKernel lam uStar ε u = Real.exp (-lam * (u - uStar) ^ 2 / (2 * ε)) := by rfl
 
 /-- Strict positivity of `gaussKernel`. -/
 theorem gaussKernel_pos (lam uStar ε u : ℝ) : 0 < gaussKernel lam uStar ε u := Real.exp_pos _
@@ -595,7 +597,8 @@ theorem exists_integral_abs_sub_pow_gaussKernel {lam : ℝ} (hlam : 0 < lam) (k 
       (∫ u : ℝ, |u - uStar| ^ k * gaussKernel lam uStar ε u) = C * ε ^ (((k : ℝ) + 1) / 2) := by
   let g : ℝ → ℝ := fun y ↦ |y| ^ k * Real.exp (-(lam / 2) * y ^ 2)
   have hg_int : Integrable g := (integrable_abs_sub_pow_gaussKernel hlam zero_lt_one 0 k).congr
-    (Eventually.of_forall fun y ↦ by dsimp only [g, gaussKernel_def]; rw [sub_zero]; congr 2; ring)
+    (Eventually.of_forall fun y ↦ by
+      dsimp only [g]; rw [gaussKernel_def, sub_zero]; congr 2; ring)
   have hg_pos : 0 < ∫ y : ℝ, g y := by
     have hmin : ∀ y ∈ Icc (1 : ℝ) 2, Real.exp (-(2 * lam)) ≤ g y := fun y hy ↦ by
       have hy1 : 1 ≤ |y| := by linarith [hy.1, le_abs_self y]

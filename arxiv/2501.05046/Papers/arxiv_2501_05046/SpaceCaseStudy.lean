@@ -14,16 +14,18 @@ Adaptation notice: AI-generated Lean 4 formalization adapted from the source pre
 Non-endorsement: The original authors do not endorse this adapted work.
 See README.md. -/
 
+public import Papers.arxiv_2501_05046.SimplexEncoding
 public import Papers.arxiv_2501_05046.SpaceNetworkData
 
 /-!
 # Earth–Moon–Mars Space Logistics Optimality, Post-Processing, and Ground-State Synthesis
 
 This module formalizes (under standard Lean axioms) the feasibility, post-processing, table
-consistency, schedule optimality, dynamic-range comparison, and penalty-Hamiltonian ground-state
-theorems on the seven-depot, two-commodity, six-step Earth–Moon–Mars logistics network from
-Section IV of *Quantum-Assisted Space Logistics Mission Planning* by Amiratabak Bahengam,
-Mohammad-Ali Miri, R. Joseph Rupert, Wesley Dyk, and Hao Chen (`arXiv:2501.05046v1`).
+consistency, schedule optimality, full-Hamiltonian dynamic-range comparison, and
+continuous-simplex Dirac-3 ground-state theorems on the seven-depot, two-commodity, six-step
+Earth–Moon–Mars logistics network from Section IV of *Quantum-Assisted Space Logistics Mission
+Planning* by Amiratabak Bahengam, Mohammad-Ali Miri, R. Joseph Rupert, Wesley Dyk, and Hao Chen
+(`arXiv:2501.05046v1`).
 
 ## Main declarations
 
@@ -47,23 +49,31 @@ Mohammad-Ali Miri, R. Joseph Rupert, Wesley Dyk, and Hao Chen (`arXiv:2501.05046
   `Papers.arxiv_2501_05046.objectiveCost_improvedDeparture`,
   `Papers.arxiv_2501_05046.not_isMCNFOptimal_diracDeparture`,
   `Papers.arxiv_2501_05046.isMCNFOptimal_improvedDeparture`,
-  `Papers.arxiv_2501_05046.exists_deltaV_not_isMCNFOptimal_improvedDeparture`: 16-vehicle
+  `Papers.arxiv_2501_05046.exists_deltaV_not_isMCNFOptimal_improvedDeparture`,
+  `Papers.arxiv_2501_05046.improvedDeparture_objectiveCost_bounds_of_table4_eq`: 16-vehicle
   schedule, strict suboptimality of the 17-vehicle schedule, global optimality under nonnegative
-  costs satisfying `deltaV (.leo, .lto) + deltaV (.lto, .llo) ≤ deltaV (.leo, .llo)`, and
-  sharpness of the transfer-shortcut triangle inequality.
+  costs satisfying `deltaV (.leo, .lto) + deltaV (.lto, .llo) ≤ deltaV (.leo, .llo)`, sharpness of
+  the transfer-shortcut triangle inequality, and source-constrained cost bounds independent of
+  `space.drawio.png`.
 - `Papers.arxiv_2501_05046.benchmarkDeltaV`,
   `Papers.arxiv_2501_05046.smallCostArcs_benchmarkDeltaV`,
   `Papers.arxiv_2501_05046.objectiveCost_benchmark_table4`,
   `Papers.arxiv_2501_05046.objectiveCost_benchmark_improved`,
   `Papers.arxiv_2501_05046.isMCNFOptimal_benchmark_improved`,
-  `Papers.arxiv_2501_05046.dynamicRangeDb_benchmark_strict_increase`: rational `ΔV` benchmark,
-  `62.08` vs. `61.22` Km/s costs, and strict decibel dynamic-range inflation from small-cost arcs.
+  `Papers.arxiv_2501_05046.dynamicRangeDb_benchmark_strict_increase`,
+  `Papers.arxiv_2501_05046.withoutSmallSpaceCosts`,
+  `Papers.arxiv_2501_05046.dynamicRangeDb_mcnfHamiltonian_strict_increase`,
+  `Papers.arxiv_2501_05046.dynamicRangeDb_mcnfHamiltonian_benchmark_strict_increase`: rational `ΔV`
+  realizability witness, `62.08` vs. `61.22` Km/s costs, and strict decibel dynamic-range
+  inflation on both route costs and the full penalty Hamiltonian `P_1 + α P_2`.
 - `Papers.arxiv_2501_05046.isIntegrallyScaled_spaceNetwork`,
   `Papers.arxiv_2501_05046.improvedCapacitySlack`,
   `Papers.arxiv_2501_05046.isMCNFGroundState_space_improved`,
   `Papers.arxiv_2501_05046.not_isMCNFGroundState_space_diracDeparture`,
-  `Papers.arxiv_2501_05046.isMCNFGroundState_benchmark_improved`: end-to-end penalty-Hamiltonian
-  ground-state optimality and suboptimality on the Earth–Moon–Mars network.
+  `Papers.arxiv_2501_05046.isMCNFGroundState_benchmark_improved`,
+  `Papers.arxiv_2501_05046.exists_scaledSimplex_space_improved_diracQuintic`: end-to-end
+  penalty-Hamiltonian and continuous-simplex Dirac-3 ground-state optimality on the
+  Earth–Moon–Mars network.
 
 ## Source correspondence
 
@@ -74,9 +84,11 @@ Mohammad-Ali Miri, R. Joseph Rupert, Wesley Dyk, and Hao Chen (`arXiv:2501.05046
   `spaceRetainDemand`, and `cumulativeArrivalInventory_diracArrival_eq_table6`.
 - **Excess-vehicle suboptimality, global optimality, and dynamic range (`quantumresults.tex`,
   line 24)**: `improvedDepartureVehicles`, `not_isMCNFOptimal_diracDeparture`,
-  `isMCNFOptimal_improvedDeparture`, `benchmarkDeltaV`, `smallCostArcs_benchmarkDeltaV`,
-  `objectiveCost_benchmark_table4`, `objectiveCost_benchmark_improved`, and
-  `dynamicRangeDb_benchmark_strict_increase`.
+  `isMCNFOptimal_improvedDeparture`, `improvedDeparture_objectiveCost_bounds_of_table4_eq`,
+  `benchmarkDeltaV`, `smallCostArcs_benchmarkDeltaV`, `objectiveCost_benchmark_table4`,
+  `objectiveCost_benchmark_improved`, `dynamicRangeDb_benchmark_strict_increase`,
+  `dynamicRangeDb_mcnfHamiltonian_strict_increase`, and
+  `exists_scaledSimplex_space_improved_diracQuintic`.
 
 ## Formalization Notes
 
@@ -88,13 +100,18 @@ Mohammad-Ali Miri, R. Joseph Rupert, Wesley Dyk, and Hao Chen (`arXiv:2501.05046
   `not_exists_flow_table5PrintedCargo_capacityFeasible`). Unshifting to `table5RestoredCargo`
   aligns with `diracArrivalFlow` (`arcCargoLoad_diracArrivalFlow_eq_table5Restored`) and reproduces
   all 84 entries of Table 6 (`cumulativeArrivalInventory_diracArrival_eq_table6`).
-- **Graphical velocity-change parameters (`main.tex`, Section IV.A, Equation (6) and
-  `\label{fig:network}`)**: Because `space.drawio.png` is not bundled in
-  `arXiv:2501.05046`, optimality and ground-state theorems are proved universally
-  over `deltaV : SpaceDepot × SpaceDepot → ℝ` and instantiated at `benchmarkDeltaV`.
+- **Graphical velocity-change parameters (`main.tex`, Section IV.A, Equation (6) and Figure 1)**:
+  Because `space.drawio.png` is not bundled in `arXiv:2501.05046`, optimality, cost-bound,
+  full-Hamiltonian dynamic-range, and continuous-simplex ground-state theorems are proved
+  universally over `deltaV : SpaceDepot × SpaceDepot → ℝ` (with
+  `improvedDeparture_objectiveCost_bounds_of_table4_eq` and
+  `dynamicRangeDb_mcnfHamiltonian_strict_increase` depending only on printed `quantumresults.tex`
+  data) and instantiated at the explicit rational realizability witness `benchmarkDeltaV`.
 -/
 
-@[expose] public section
+public section
+
+open Optimization.SimplexPolynomial
 
 namespace Papers.arxiv_2501_05046
 
@@ -232,7 +249,8 @@ theorem objectiveCost_diracDeparture_eq_table4 (deltaV : SpaceDepot × SpaceDepo
 /-- Raw pre-postprocessing arrival-indexed commodity flow described in Section IV.B, containing
 spurious unit flows of `.c1` on `(.earth, .leo)`, `(.leo, .lto)`, and `(.lto, .llo)` at printed
 Times `4, 5, 6` (`t = 3, 4, 5`) and `.c2` on `(.leo, .lto)` at printed Time `5` (`t = 4`). -/
-def diracRawArrivalFlow (k : PayloadCommodity) (t : Fin 6) (e : SpaceDepot × SpaceDepot) : ℤ :=
+@[expose] def diracRawArrivalFlow (k : PayloadCommodity) (t : Fin 6)
+    (e : SpaceDepot × SpaceDepot) : ℤ :=
   diracArrivalFlow k t e +
     match k, e, t.1 with
     | .c1, (.earth, .leo), 3 | .c1, (.leo, .lto), 4 | .c1, (.lto, .llo), 5 => 1
@@ -309,7 +327,7 @@ theorem isCapacityFeasible_diracArrivalFlow_table4 (deltaV : SpaceDepot × Space
 
 /-- Destination-demand retention flag for Table 6 (`true` at `.ls` and `.mars`, `false` at all
 other depots). -/
-def spaceRetainDemand (i : SpaceDepot) : Bool := (i == .ls) || (i == .mars)
+@[expose] def spaceRetainDemand (i : SpaceDepot) : Bool := (i == .ls) || (i == .mars)
 
 theorem spaceRetainDemand_def (i : SpaceDepot) :
     spaceRetainDemand i = ((i == .ls) || (i == .mars)) := rfl
@@ -361,7 +379,7 @@ theorem cumulativeArrivalInventory_diracArrival_eq_table6 (deltaV : SpaceDepot �
 
 /-- Tight 16-vehicle departure schedule removing the single excess vehicle on `(.lto, .llo)` at
 departure step `2` (which corresponds to arrival Time `4`, i.e. index `3 : Fin 6`, in Table 4). -/
-def improvedDepartureVehicles (t : Fin 6) (e : SpaceDepot × SpaceDepot) : ℤ :=
+@[expose] def improvedDepartureVehicles (t : Fin 6) (e : SpaceDepot × SpaceDepot) : ℤ :=
   match e, t.1 with
   | (.earth, .leo), 0 | (.earth, .leo), 1 => 2
   | (.leo, .lto), 1 | (.leo, .lto), 2 => 2
@@ -711,12 +729,27 @@ theorem exists_deltaV_not_isMCNFOptimal_improvedDeparture :
     simp only [sum_spaceArcs] at hLe
     norm_num [shortcutDeltaV, shortcutVehicles] at hLe
 
-/-! ### 5. Benchmark `ΔV` Profile (`benchmarkDeltaV`) and Dynamic Range Inflation -/
+/-- Model-level cost bounds implied solely by the reported `quantumresults.tex` (line 24) data
+(`objectiveCost table4Vehicles = 62.08` Km/s and `0 < deltaV (.lto, .llo) ≤ 0.86` Km/s), without
+requiring the unbundled `space.drawio.png` figure: the 16-vehicle schedule satisfies
+`61.22 ≤ objectiveCost improvedDepartureVehicles < 62.08`. -/
+theorem improvedDeparture_objectiveCost_bounds_of_table4_eq
+    (deltaV : SpaceDepot × SpaceDepot → ℝ)
+    (hTable4 : objectiveCost (spaceNetwork deltaV) table4Vehicles = 6208 / 100)
+    (hPos : 0 < deltaV (.lto, .llo)) (hLe : deltaV (.lto, .llo) ≤ 86 / 100) :
+    (6122 / 100 : ℝ) ≤ objectiveCost (spaceNetwork deltaV) improvedDepartureVehicles ∧
+      objectiveCost (spaceNetwork deltaV) improvedDepartureVehicles < 6208 / 100 := by
+  have h1 := objectiveCost_diracDeparture_eq_table4 deltaV
+  have h2 := objectiveCost_improvedDeparture deltaV
+  constructor <;> linarith
 
-/-- Explicit rational velocity-change cost assignment (in Km/s) on `spaceArcs` realizing the
-reported `62.08` Km/s Dirac-3 objective value, `61.22` Km/s global optimum, and small-cost arc
-subset `{(.lto, .llo), (.lmo, .mars)}` at threshold `0.86` Km/s. -/
-noncomputable def benchmarkDeltaV : SpaceDepot × SpaceDepot → ℝ
+/-! ### 5. Benchmark `ΔV` Realizability Witness (`benchmarkDeltaV`) and Dynamic Range Inflation -/
+
+/-- Explicit rational velocity-change realizability witness (in Km/s) on `spaceArcs` (supplied
+because `space.drawio.png` is unbundled in the source archive) matching the reported `62.08` Km/s
+Dirac-3 objective value, `61.22` Km/s global optimum, and small-cost arc subset
+`{(.lto, .llo), (.lmo, .mars)}` at threshold `0.86` Km/s. -/
+@[expose] noncomputable def benchmarkDeltaV : SpaceDepot × SpaceDepot → ℝ
   | (.earth, .leo) => 95 / 10
   | (.leo, .lto) => 32 / 10
   | (.leo, .llo) => 41 / 10
@@ -828,6 +861,197 @@ theorem dynamicRangeDb_benchmark_strict_increase :
     hne₁.mono (Finset.filter_subset_filter _ (Finset.subset_insert _ _))
   exact hlt.trans_le (Optimization.SimplexPolynomial.dynamicRangeDb_mono hsub hne_ins)
 
+/-- Route-cost profile obtained from `deltaV` by suppressing the two small-cost routes
+`(.lto, .llo)` ($N_3 \to N_4$) and `(.lmo, .mars)` ($N_6 \to N_7$). -/
+@[expose] def withoutSmallSpaceCosts (deltaV : SpaceDepot × SpaceDepot → ℝ) :
+    SpaceDepot × SpaceDepot → ℝ :=
+  fun e ↦ if e = (.lto, .llo) ∨ e = (.lmo, .mars) then 0 else deltaV e
+
+theorem withoutSmallSpaceCosts_def (deltaV : SpaceDepot × SpaceDepot → ℝ)
+    (e : SpaceDepot × SpaceDepot) :
+    withoutSmallSpaceCosts deltaV e =
+      if e = (.lto, .llo) ∨ e = (.lmo, .mars) then 0 else deltaV e := rfl
+
+private lemma mcnfMatrix_spaceNetwork_int (deltaV : SpaceDepot × SpaceDepot → ℝ)
+    (c : MCNFConstraint SpaceDepot PayloadCommodity 6 (spaceNetwork deltaV).arcs)
+    (v : MCNFVar SpaceDepot PayloadCommodity 6 (spaceNetwork deltaV).arcs) :
+    ∃ m : ℤ, mcnfMatrix (spaceNetwork deltaV) c v = (m : ℝ) := by
+  rcases c with ⟨k, t, i⟩ | ⟨t, e⟩
+  · rcases v with ⟨k', t', e'⟩ | q
+    · rw [mcnfMatrix_inl_inl, spaceNetwork_loadSize]
+      by_cases hk : k' = k
+      · cases k
+        · simp only [hk, ↓reduceIte, spaceLoadSize_c1]
+          split_ifs <;> [exact ⟨0, by norm_num⟩; exact ⟨10, by norm_num⟩;
+            exact ⟨-10, by norm_num⟩; exact ⟨0, by norm_num⟩]
+        · simp only [hk, ↓reduceIte, spaceLoadSize_c2]
+          split_ifs <;> [exact ⟨0, by norm_num⟩; exact ⟨20, by norm_num⟩;
+            exact ⟨-20, by norm_num⟩; exact ⟨0, by norm_num⟩]
+      · exact ⟨0, by simp [hk]⟩
+    · exact ⟨0, by rw [mcnfMatrix_inl_inr]; norm_num⟩
+  · rcases v with ⟨k', t', e'⟩ | ⟨t', e'⟩ | ⟨t', e'⟩
+    · rw [mcnfMatrix_inr_inl, spaceNetwork_loadSize]
+      cases k'
+      · split_ifs <;> [exact ⟨10, by norm_num⟩; exact ⟨0, by norm_num⟩]
+      · split_ifs <;> [exact ⟨20, by norm_num⟩; exact ⟨0, by norm_num⟩]
+    · rw [mcnfMatrix_inr_inr_inl, spaceNetwork_vehicleCap, spaceVehicleCap_def]
+      split_ifs <;> [exact ⟨-100, by norm_num⟩; exact ⟨0, by norm_num⟩]
+    · rw [mcnfMatrix_inr_inr_inr]
+      split_ifs <;> [exact ⟨1, by norm_num⟩; exact ⟨0, by norm_num⟩]
+
+private lemma mcnfRhs_spaceNetwork_int (deltaV : SpaceDepot × SpaceDepot → ℝ)
+    (c : MCNFConstraint SpaceDepot PayloadCommodity 6 (spaceNetwork deltaV).arcs) :
+    ∃ m : ℤ, mcnfRhs (spaceNetwork deltaV) table1SupplyDemand c = (m : ℝ) := by
+  rcases c with ⟨k, t, i⟩ | p
+  · cases k
+    · exact ⟨table1UnitMultiplicity .c1 t i * 10, by
+        rw [mcnfRhs_inl, table1SupplyDemand_apply]; simp⟩
+    · exact ⟨table1UnitMultiplicity .c2 t i * 20, by
+        rw [mcnfRhs_inl, table1SupplyDemand_apply]; simp⟩
+  · exact ⟨0, by rw [mcnfRhs_inr]; simp⟩
+
+private lemma exists_int_sum {ι : Type*} [Fintype ι] {f : ι → ℝ}
+    (hf : ∀ x : ι, ∃ m : ℤ, f x = (m : ℝ)) : ∃ m : ℤ, (∑ x : ι, f x) = (m : ℝ) :=
+  Finset.sum_induction f (fun s ↦ ∃ m : ℤ, s = (m : ℝ))
+    (fun _ _ ⟨a, ha⟩ ⟨b, hb⟩ ↦ ⟨a + b, by push_cast [ha, hb]; rfl⟩)
+    ⟨0, by simp⟩ fun x _ ↦ hf x
+
+private lemma mcnfQuboMatrix_spaceNetwork_int_mul (deltaV : SpaceDepot × SpaceDepot → ℝ) (α : ℝ)
+    (u v : MCNFVar SpaceDepot PayloadCommodity 6 (spaceNetwork deltaV).arcs) :
+    ∃ m : ℤ, mcnfQuboMatrix (spaceNetwork deltaV) α u v = α * (m : ℝ) := by
+  rw [mcnfQuboMatrix_apply]
+  obtain ⟨m, hm⟩ := exists_int_sum
+    (f := fun c ↦ mcnfMatrix (spaceNetwork deltaV) c u * mcnfMatrix (spaceNetwork deltaV) c v)
+    fun c ↦ by
+      obtain ⟨a, ha⟩ := mcnfMatrix_spaceNetwork_int deltaV c u
+      obtain ⟨b, hb⟩ := mcnfMatrix_spaceNetwork_int deltaV c v
+      exact ⟨a * b, by rw [ha, hb]; push_cast; ring⟩
+  exact ⟨m, by rw [hm]⟩
+
+private lemma mcnfQuboLinear_flow_spaceNetwork_int_mul (deltaV : SpaceDepot × SpaceDepot → ℝ)
+    (α : ℝ) (p : PayloadCommodity × Fin 6 × MCNFArc (spaceNetwork deltaV).arcs) :
+    ∃ m : ℤ, mcnfQuboLinear (spaceNetwork deltaV) table1SupplyDemand α (Sum.inl p) =
+      α * (m : ℝ) := by
+  rw [mcnfQuboLinear_inl]
+  obtain ⟨m, hm⟩ := exists_int_sum
+    (f := fun c ↦ mcnfMatrix (spaceNetwork deltaV) c (Sum.inl p) *
+      mcnfRhs (spaceNetwork deltaV) table1SupplyDemand c)
+    fun c ↦ by
+      obtain ⟨a, ha⟩ := mcnfMatrix_spaceNetwork_int deltaV c (Sum.inl p)
+      obtain ⟨b, hb⟩ := mcnfRhs_spaceNetwork_int deltaV c
+      exact ⟨a * b, by rw [ha, hb]; push_cast; ring⟩
+  refine ⟨-(2 * m), ?_⟩
+  rw [hm]
+  push_cast
+  ring
+
+private lemma abs_lt_of_eq_mul_int {α y : ℝ} {m : ℤ} (hα : (86 / 100 : ℝ) < |α|)
+    (hy : y = α * (m : ℝ)) (hy0 : y ≠ 0) : (86 / 100 : ℝ) < |y| := by
+  have hm0 : m ≠ 0 := by
+    rintro rfl
+    rw [Int.cast_zero, mul_zero] at hy
+    exact hy0 hy
+  have hm1 : (1 : ℝ) ≤ |(m : ℝ)| := by exact_mod_cast Int.one_le_abs hm0
+  rw [hy, abs_mul]
+  nlinarith [abs_nonneg α]
+
+/-- Universal full-Hamiltonian dynamic-range inflation theorem: for any `deltaV` with small route
+cost `0 < deltaV (.lto, .llo) ≤ 86 / 100` (`0.86` Km/s), all remaining six routes having
+`86 / 100 < |deltaV e|`, and penalty multiplier `86 / 100 < |α|`, restoring the two small-cost
+routes (`(.lto, .llo)` and `(.lmo, .mars)`) strictly increases `dynamicRangeDb` of the full
+penalty Hamiltonian coefficient set `mcnfHamiltonianCoeffSet (spaceNetwork deltaV) ... α`
+(`P_1(z) + α P_2(x, z, s)`), independently of the unbundled `space.drawio.png` figure. -/
+theorem dynamicRangeDb_mcnfHamiltonian_strict_increase
+    (deltaV : SpaceDepot × SpaceDepot → ℝ) {α : ℝ}
+    (hPosLto : 0 < deltaV (.lto, .llo)) (hLeLto : deltaV (.lto, .llo) ≤ 86 / 100)
+    (hLarge : ∀ e ∈ spaceArcs, e ≠ (.lto, .llo) → e ≠ (.lmo, .mars) → 86 / 100 < |deltaV e|)
+    (hα : (86 / 100 : ℝ) < |α|) :
+    dynamicRangeDb
+        (mcnfHamiltonianCoeffSet (spaceNetwork (withoutSmallSpaceCosts deltaV))
+          table1SupplyDemand α) <
+      dynamicRangeDb
+        (mcnfHamiltonianCoeffSet (spaceNetwork deltaV) table1SupplyDemand α) := by
+  have hEarthVal : mcnfQuboLinear (spaceNetwork (withoutSmallSpaceCosts deltaV)) table1SupplyDemand
+      α (Sum.inr (Sum.inl (0, ⟨(.earth, .leo), by rw [spaceNetwork_arcs]; decide⟩))) =
+      deltaV (.earth, .leo) := by
+    rw [mcnfQuboLinear_vehicle]
+    simp [spaceNetwork_arcCost, withoutSmallSpaceCosts]
+  have hMemEarth : deltaV (.earth, .leo) ∈
+      mcnfHamiltonianCoeffSet (spaceNetwork (withoutSmallSpaceCosts deltaV))
+        table1SupplyDemand α := by
+    rw [← hEarthVal]
+    exact mcnfQuboLinear_mem_mcnfHamiltonianCoeffSet _ _ _ _
+  have hEarthNe : deltaV (.earth, .leo) ≠ 0 := by
+    have hgt := hLarge (.earth, .leo) (by decide) (by decide) (by decide)
+    intro h0; rw [h0, abs_zero] at hgt; norm_num at hgt
+  have hne₁ : ((mcnfHamiltonianCoeffSet (spaceNetwork (withoutSmallSpaceCosts deltaV))
+      table1SupplyDemand α).filter (· ≠ 0)).Nonempty :=
+    ⟨deltaV (.earth, .leo), Finset.mem_filter.mpr ⟨hMemEarth, hEarthNe⟩⟩
+  have hlt : dynamicRangeDb
+      (mcnfHamiltonianCoeffSet (spaceNetwork (withoutSmallSpaceCosts deltaV))
+        table1SupplyDemand α) <
+      dynamicRangeDb (insert (deltaV (.lto, .llo))
+        (mcnfHamiltonianCoeffSet (spaceNetwork (withoutSmallSpaceCosts deltaV))
+          table1SupplyDemand α)) := by
+    refine dynamicRangeDb_lt_of_abs_lt_min hne₁ hPosLto.ne' fun y hy hy0 ↦ ?_
+    have hy86 : (86 / 100 : ℝ) < |y| := by
+      rcases (mem_mcnfHamiltonianCoeffSet_iff _ _ _ _).mp hy with ⟨v, rfl⟩ | ⟨u, v, rfl⟩
+      · rcases v with p | ⟨t, e⟩ | ⟨t, e⟩
+        · obtain ⟨m, hm⟩ :=
+            mcnfQuboLinear_flow_spaceNetwork_int_mul (withoutSmallSpaceCosts deltaV) α p
+          exact abs_lt_of_eq_mul_int hα hm hy0
+        · rw [mcnfQuboLinear_vehicle] at hy0 ⊢
+          simp only [spaceNetwork_arcCost, withoutSmallSpaceCosts_def] at hy0 ⊢
+          split_ifs at hy0 ⊢ with hsm
+          · exact absurd rfl hy0
+          · rw [not_or] at hsm
+            exact hLarge e.1 (by simpa [spaceNetwork_arcs] using e.2) hsm.1 hsm.2
+        · rw [mcnfQuboLinear_slack] at hy0
+          exact absurd rfl hy0
+      · obtain ⟨m, hm⟩ := mcnfQuboMatrix_spaceNetwork_int_mul (withoutSmallSpaceCosts deltaV) α u v
+        exact abs_lt_of_eq_mul_int hα hm hy0
+    rw [abs_of_pos hPosLto]
+    exact hLeLto.trans_lt hy86
+  have hsub : insert (deltaV (.lto, .llo))
+      (mcnfHamiltonianCoeffSet (spaceNetwork (withoutSmallSpaceCosts deltaV))
+        table1SupplyDemand α) ⊆
+      mcnfHamiltonianCoeffSet (spaceNetwork deltaV) table1SupplyDemand α := by
+    refine Finset.insert_subset ?_ ?_
+    · have hlto : mcnfQuboLinear (spaceNetwork deltaV) table1SupplyDemand α
+          (Sum.inr (Sum.inl (0, ⟨(.lto, .llo), by rw [spaceNetwork_arcs]; decide⟩))) =
+          deltaV (.lto, .llo) := by
+        rw [mcnfQuboLinear_vehicle]; rfl
+      rw [← hlto]
+      exact mcnfQuboLinear_mem_mcnfHamiltonianCoeffSet _ _ _ _
+    · rw [spaceNetwork_def, spaceNetwork_def]
+      refine mcnfHamiltonianCoeffSet_mk_subset spaceArcs (withoutSmallSpaceCosts deltaV) deltaV
+        (fun _ ↦ 1) spaceVehicleCap spaceLoadSize table1SupplyDemand α fun e _ ↦ ?_
+      rw [withoutSmallSpaceCosts_def]
+      split_ifs <;> [exact Or.inl rfl; exact Or.inr rfl]
+  have hne_ins : ((insert (deltaV (.lto, .llo))
+      (mcnfHamiltonianCoeffSet (spaceNetwork (withoutSmallSpaceCosts deltaV))
+        table1SupplyDemand α)).filter (· ≠ 0)).Nonempty :=
+    hne₁.mono (Finset.filter_subset_filter _ (Finset.subset_insert _ _))
+  exact hlt.trans_le (dynamicRangeDb_mono hsub hne_ins)
+
+/-- Under `benchmarkDeltaV` and any penalty multiplier `86 / 100 < α` (in particular for every
+ground-state penalty `6122 / 100 < α`), restoring the small-cost routes `(.lto, .llo)` and
+`(.lmo, .mars)` strictly increases `dynamicRangeDb` of the full penalty Hamiltonian coefficient
+set `mcnfHamiltonianCoeffSet (spaceNetwork benchmarkDeltaV) table1SupplyDemand α`. -/
+theorem dynamicRangeDb_mcnfHamiltonian_benchmark_strict_increase {α : ℝ}
+    (hα : (86 / 100 : ℝ) < α) :
+    dynamicRangeDb
+        (mcnfHamiltonianCoeffSet (spaceNetwork (withoutSmallSpaceCosts benchmarkDeltaV))
+          table1SupplyDemand α) <
+      dynamicRangeDb
+        (mcnfHamiltonianCoeffSet (spaceNetwork benchmarkDeltaV) table1SupplyDemand α) := by
+  refine dynamicRangeDb_mcnfHamiltonian_strict_increase benchmarkDeltaV
+    (by norm_num) (by norm_num) (fun e he h1 h2 ↦ ?_) ?_
+  · rw [mem_spaceArcs_iff] at he
+    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    all_goals first | exact absurd rfl h1 | exact absurd rfl h2 | norm_num
+  · exact hα.trans_le (le_abs_self α)
+
 /-! ### 6. Penalty-Hamiltonian Ground-State Synthesis on the Earth–Moon–Mars Network -/
 
 /-- For every velocity-change profile `deltaV`, `(spaceNetwork deltaV, table1SupplyDemand)` is
@@ -844,7 +1068,7 @@ theorem isIntegrallyScaled_spaceNetwork (deltaV : SpaceDepot × SpaceDepot → �
 
 /-- Canonical integer capacity-slack schedule on `spaceArcs` for
 `(diracDepartureFlow, improvedDepartureVehicles)`. -/
-def improvedCapacitySlack (t : Fin 6) (e : SpaceDepot × SpaceDepot) : ℤ :=
+@[expose] def improvedCapacitySlack (t : Fin 6) (e : SpaceDepot × SpaceDepot) : ℤ :=
   100 * improvedDepartureVehicles t e -
     (10 * diracDepartureFlow .c1 t e + 20 * diracDepartureFlow .c2 t e)
 
@@ -922,6 +1146,52 @@ theorem isMCNFGroundState_benchmark_improved {α : ℝ} (hα : (6122 / 100 : ℝ
   rw [mcnfHamiltonian_of_mcnfConstraintPenalty_eq_zero α
     (mcnfConstraintPenalty_space_improved_eq_zero benchmarkDeltaV),
     objectiveCost_benchmark_improved]
+
+/-- Explicit binary multi-time-bin (`B = Fin 7`) continuous-simplex Dirac-3 quintic polynomial
+encoding and global ground-state optimality of `(diracDepartureFlow, improvedDepartureVehicles,
+improvedCapacitySlack)` on `spaceNetwork deltaV`: for any nonnegative `deltaV` satisfying
+`deltaV (.leo, .lto) + deltaV (.lto, .llo) ≤ deltaV (.leo, .llo)` and
+`objectiveCost (spaceNetwork deltaV) improvedDepartureVehicles < α`, there exists a simplex vector
+`p` realizing the optimal energy `objectiveCost (spaceNetwork deltaV) improvedDepartureVehicles` on
+`scaledSimplex ((MCNFVar SpaceDepot PayloadCommodity 6 spaceArcs × Fin 7) ⊕ Unit) R` and
+minimizing `diracQuinticEnergy` over all natural photon-occupation simplex points. -/
+theorem exists_scaledSimplex_space_improved_diracQuintic (deltaV : SpaceDepot × SpaceDepot → ℝ)
+    {α : ℝ} (hNonneg : ∀ e ∈ spaceArcs, 0 ≤ deltaV e)
+    (hTri : deltaV (.leo, .lto) + deltaV (.lto, .llo) ≤ deltaV (.leo, .llo))
+    (hα : objectiveCost (spaceNetwork deltaV) improvedDepartureVehicles < α) :
+    let R : ℝ := ((Fintype.card (MCNFVar SpaceDepot PayloadCommodity 6 spaceArcs) * 7 : ℕ) : ℝ)
+    let w : Fin 7 → ℕ := fun b ↦ 2 ^ (b : ℕ)
+    let coeffs := mcnfDiracQuintic (spaceNetwork deltaV) table1SupplyDemand α R
+      (fun b ↦ (w b : ℝ))
+    coeffs.IsFullySymmetric ∧
+      ∃ p ∈ scaledSimplex ((MCNFVar SpaceDepot PayloadCommodity 6 spaceArcs × Fin 7) ⊕ Unit) R,
+        multiBinDecode (fun b ↦ (w b : ℝ)) (photonDecode p) =
+            mcnfEncodeVec (spaceNetwork deltaV) diracDepartureFlow
+              improvedDepartureVehicles improvedCapacitySlack ∧
+          diracQuinticEnergy coeffs p =
+            objectiveCost (spaceNetwork deltaV) improvedDepartureVehicles ∧
+          ∀ (n : MCNFVar SpaceDepot PayloadCommodity 6 spaceArcs × Fin 7 → ℕ),
+            photonLift R n ∈
+                scaledSimplex ((MCNFVar SpaceDepot PayloadCommodity 6 spaceArcs × Fin 7) ⊕ Unit)
+                  R →
+              diracQuinticEnergy coeffs p ≤ diracQuinticEnergy coeffs (photonLift R n) := by
+  dsimp only
+  set R : ℝ := ((Fintype.card (MCNFVar SpaceDepot PayloadCommodity 6 spaceArcs) * 7 : ℕ) : ℝ)
+  have hcard : 0 < Fintype.card (MCNFVar SpaceDepot PayloadCommodity 6 spaceArcs) :=
+    Fintype.card_pos_iff.mpr ⟨Sum.inr (Sum.inl (0, ⟨(.earth, .leo), by decide⟩))⟩
+  have hR : 0 < R := by dsimp [R]; exact_mod_cast Nat.mul_pos hcard (by decide)
+  have hFeas := isMCNFFeasible_improvedDeparture deltaV
+  have hFlowB : ∀ k t, ∀ e ∈ spaceArcs, diracDepartureFlow k t e < (2 : ℤ) ^ 7 := by decide
+  have hVehB : ∀ t, ∀ e ∈ spaceArcs, improvedDepartureVehicles t e < (2 : ℤ) ^ 7 := by decide
+  have hSlackB : ∀ t, ∀ e ∈ spaceArcs, improvedCapacitySlack t e < (2 : ℤ) ^ 7 := by decide
+  obtain ⟨p, hp, hdec, _⟩ := exists_scaledSimplex_binary_mcnf_encoding (spaceNetwork deltaV)
+    table1SupplyDemand α hR le_rfl diracDepartureFlow improvedDepartureVehicles
+    improvedCapacitySlack hFeas.2.2 isNonnegSlack_improvedCapacitySlack hFlowB hVehB hSlackB
+  have hGS := isMCNFGroundState_diracQuintic_of_isMCNFOptimal
+    (fun b : Fin 7 ↦ 2 ^ (b : ℕ)) (isIntegrallyScaled_spaceNetwork deltaV) hNonneg hFeas hα hR
+    (isMCNFOptimal_improvedDeparture deltaV hNonneg hTri) isNonnegSlack_improvedCapacitySlack
+    (mcnfConstraintPenalty_space_improved_eq_zero deltaV) hp (by simpa using hdec)
+  exact ⟨isFullySymmetric_mcnfDiracQuintic _ _ _ _ _, p, hp, by simpa using hdec, hGS.1, hGS.2⟩
 
 
 end Papers.arxiv_2501_05046

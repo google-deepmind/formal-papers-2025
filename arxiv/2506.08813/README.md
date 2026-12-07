@@ -1,16 +1,18 @@
 # Numerical Stability of Force-Gradient Integrators and Their Hessian-Free Variants in Lattice QCD Simulations
 
-Lean 4 formalization of Kevin Schäfers, Jacob Finkenrath, Michael Günther, and Francesco Knechtli, *"Numerical stability of force-gradient integrators and their Hessian-free variants in lattice QCD simulations"*, `arXiv:2506.08813v1` (*Comput. Phys. Commun.* 321 (2026) 110034).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Kevin Schäfers, Jacob Finkenrath, Michael Günther, and Francesco Knechtli, *"Numerical stability of force-gradient integrators and their Hessian-free variants in lattice QCD simulations"*, `arXiv:2506.08813v2` (*Comput. Phys. Commun.* 321 (2026) 110034).
 
 ## Formalization Notes
 
-This document records the statement discrepancies and typographic slips identified during the Lean 4 formalization of Kevin Schäfers, Jacob Finkenrath, Michael Günther, and Francesco Knechtli, *"Numerical stability of force-gradient integrators and their Hessian-free variants in lattice QCD simulations"*, `arXiv:2506.08813v1` (DOI: `10.1016/j.cpc.2026.110034`). Each mathematical discrepancy is accompanied by a machine-checked counterexample under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) using genuine carriers satisfying all standing and local hypotheses of the source, together with the amended theorem used downstream.
+This document records the statement discrepancies and typographic slips identified during the Lean 4 formalization of Kevin Schäfers, Jacob Finkenrath, Michael Günther, and Francesco Knechtli, *"Numerical stability of force-gradient integrators and their Hessian-free variants in lattice QCD simulations"*, `arXiv:2506.08813v2` (DOI: `10.1016/j.cpc.2026.110034`). Each mathematical discrepancy is accompanied by a machine-checked counterexample under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) using genuine carriers satisfying all standing and local hypotheses of the source, together with the amended theorem used downstream.
 
 ---
 
 ### 1. Symplecticity Condition for Hessian-Free Updates with General Mass Matrix
 
-- **Source location**: `integrators.tex`, Section 2.4, line 179 (`arXiv:2506.08813v1`), referring to Eqs. (13)–(14).
+- **Source location**: `integrators.tex`, Section 2.4, line 179 (`arXiv:2506.08813v2`), referring to Eqs. (13)–(14).
 - **Source statement**: Line 179 states that the Hessian-free update is no longer a symplectic map *"except in the special cases where either $c_\ell = 0$ or the Hessian of the potential commutes with itself when evaluated at (in general, different) $\mathbf{q}$."*
 - **Note**: Section 2.1 (`integrators.tex:7`) takes a general symmetric positive definite mass matrix $\mathbf{M}$. For a general symmetric $\mathbf{M}$ and nonzero $b, c, h$, the exact symplecticity condition for the Hessian-free step $\Phi_{\mathrm{HF}}$ at $(\mathbf{q}_0, \mathbf{p}_0)$ with $\tilde{\mathbf{q}} = \mathbf{q}_0 - \frac{2ch^2}{b}\mathbf{M}\nabla\mathcal{V}(\mathbf{q}_0)$ is symmetry of the lower-left Jacobian block $H(\tilde{\mathbf{q}})\,(I - \frac{2ch^2}{b}\mathbf{M} H(\mathbf{q}_0))$, which is equivalent to
   $$H(\tilde{\mathbf{q}})\,\mathbf{M}\,H(\mathbf{q}_0) = H(\mathbf{q}_0)\,\mathbf{M}\,H(\tilde{\mathbf{q}}).$$
@@ -25,7 +27,7 @@ This document records the statement discrepancies and typographic slips identifi
 
 ### 2. One-Sided Remainder Order in Eq. (21)
 
-- **Source location**: `detection.tex`, Section 4.1, lines 15–20, Eq. (21) (`\label{eq:local_truncation_error_2nd_order}`, `arXiv:2506.08813v1`).
+- **Source location**: `detection.tex`, Section 4.1, lines 15–20, Eq. (21) (`\label{eq:local_truncation_error_2nd_order}`, `arXiv:2506.08813v2`).
 - **Source statement**: Eq. (21) writes the one-sided difference between the integrator and the exact trajectory at time $h$ as
   $$\Phi_h(\mathbf{q}_0, \mathbf{p}_0) - (\mathbf{q}(h), \mathbf{p}(h)) = h^3\bigl(\alpha [\hat{\mathcal{T}},[\hat{\mathcal{T}},\hat{\mathcal{V}}]] + \beta [\hat{\mathcal{V}},[\hat{\mathcal{T}},\hat{\mathcal{V}}]]\bigr) + \mathcal{O}(h^5).$$
 - **Note**: Because $\Phi_h$ is self-adjoint, its BCH modified generator $\tilde{H}_h = L_H + h^2 E_3 + \mathcal{O}(h^4)$ omits odd powers of $h$, so the *flow exponential difference* between $e^{h(L_H + h^2 E_3)}$ and $e^{h L_H}$ picks up a nonzero $\frac{1}{2} h^4 [L_H, E_3]$ Lie-series term (from the cross-product of $h L_H$ and $h^3 E_3$ in the Taylor series) alongside the symmetric $\mathcal{O}(h^5)$ BCH term. Consequently, the antisymmetric time-odd combination $\frac{1}{2}((\Phi_h - \varphi_h) - (\Phi_{-h} - \varphi_{-h}))$ does satisfy $\mathcal{O}(h^5)$, whereas the literal one-sided difference $\Phi_h(\mathbf{q}_0, \mathbf{p}_0) - (\mathbf{q}(h), \mathbf{p}(h)) - h^3(\alpha [\hat{\mathcal{T}},[\hat{\mathcal{T}},\hat{\mathcal{V}}]] + \beta [\hat{\mathcal{V}},[\hat{\mathcal{T}},\hat{\mathcal{V}}]])$ has sharp remainder order $\mathcal{O}(h^4)$.
@@ -38,7 +40,7 @@ This document records the statement discrepancies and typographic slips identifi
 
 ### 3. Vanishing $\alpha \cdot \beta$ for Strict Second-Order Integrators
 
-- **Source location**: `detection.tex`, Section 4.1, line 22, immediately following Eq. (21) (`arXiv:2506.08813v1`).
+- **Source location**: `detection.tex`, Section 4.1, line 22, immediately following Eq. (21) (`arXiv:2506.08813v2`).
 - **Source statement**: After Eq. (21), the text states *"with leading error coefficients $\alpha, \beta \in \mathbb{R}$, $\alpha \cdot \beta \neq 0$."*
 - **Note**: Having strict convergence order $2$ only requires $(\alpha, \beta) \neq (0, 0)$ (equivalently, $\sqrt{\alpha^2 + \beta^2} > 0$). One of the two coefficients can vanish while the other remains nonzero.
 - **Formalized counterexample & repair** (`Papers/arxiv_2506_08813/NonDominatedDetection.lean` & `EfficiencyMeasures.lean`):
@@ -49,7 +51,7 @@ This document records the statement discrepancies and typographic slips identifi
 
 ### 4. Piecewise Branch $\lambda = 0$ in Eq. (30)
 
-- **Source location**: `detection.tex`, Section 4.3.1, line 240, Eq. (30) (`\label{eq:Eff_stab_OMF2}`, `arXiv:2506.08813v1`).
+- **Source location**: `detection.tex`, Section 4.3.1, line 240, Eq. (30) (`\label{eq:Eff_stab_OMF2}`, `arXiv:2506.08813v2`).
 - **Source statement**: Eq. (30) prints the $\lambda = 0$ branch of $\mathrm{Eff}_{\mathtt{stab}}(\lambda)$ for `BABAB`/`ABABA` as $1 / (1 - 2\lambda)^{1/2}$ (which evaluates to $1$ at $\lambda = 0$), while the prose on `detection.tex:259` and Figure 3 (`OMF2_analysis.pdf`) state $\mathrm{Eff}_{\mathtt{stab}}(0) = 2$.
 - **Note**: At $\lambda = 0$, the outer zero-weight force stage in `BABAB(0)` and `ABABA(0)` collapses, reducing the methods to single-force Strang splittings `ABA` and `BAB` with $n_f = 1$ force evaluation and stability threshold $z_* = 2$, so $\mathrm{Eff}_{\mathtt{stab}}(0) = z_* / n_f = 2 / 1 = 2$.
 - **Formalized counterexample & repair** (`Papers/arxiv_2506_08813/NonDominatedDetection.lean`):
@@ -60,7 +62,7 @@ This document records the statement discrepancies and typographic slips identifi
 
 ### 5. Sign of the Lattice $\mathrm{SU}(3)$ Kinetic Energy in Appendix A
 
-- **Source location**: `Appendix.tex`, Appendix A, line 4 (`arXiv:2506.08813v1`).
+- **Source location**: `Appendix.tex`, Appendix A, line 4 (`arXiv:2506.08813v2`).
 - **Source statement**: Line 4 defines the HMC kinetic energy as $K([P]) = +\frac{1}{2} \sum_{x,\mu} \mathrm{tr}(P_{x,\mu}^2)$ with momenta $P_{x,\mu} \in \mathfrak{su}(3)$ defined as traceless anti-Hermitian matrices ($P^\dagger = -P$).
 - **Note**: Because $P_{x,\mu}^\dagger = -P_{x,\mu}$, one has $\mathrm{tr}(P_{x,\mu}^2) = -\mathrm{tr}(P_{x,\mu}^\dagger P_{x,\mu}) \le 0$. With a $+$ sign, $K_{\mathrm{paper}}([P])$ is negative semi-definite (strictly negative on every nonzero momentum configuration) and is **not** conserved along the exact equations of motion Eq. (A.2) (`\label{eq:equations_of_motion_SU3}`, `Appendix.tex:16`), where $\dot{U} = -P U$ and $\dot{P} = -\boldsymbol{e}_i(\mathcal{S}) T^i$ with kinetic vector field $\hat{\mathcal{T}} = p^i \boldsymbol{e}_i$ (`Appendix.tex:10`).
 - **Formalized counterexample & repair** (`Papers/arxiv_2506_08813/LatticeSU3.lean`):
@@ -72,7 +74,7 @@ This document records the statement discrepancies and typographic slips identifi
 
 ### 6. Sign in the Hessian-Free $\mathrm{SU}(3)$ Matrix Exponential Update Eq. (A.5)
 
-- **Source location**: `Appendix.tex`, Appendix A, lines 92–101, Eq. (A.5) (`\label{eq:approx_fg-step_SU3}`, `arXiv:2506.08813v1`).
+- **Source location**: `Appendix.tex`, Appendix A, lines 92–101, Eq. (A.5) (`\label{eq:approx_fg-step_SU3}`, `arXiv:2506.08813v2`).
 - **Source statement**: Eq. (A.5) defines the Hessian-free $\mathrm{SU}(3)$ update using the auxiliary link evaluation
   $$\tilde{U} = \exp\!\left(-\frac{2 c_\ell h^2}{b_\ell} \boldsymbol{F}^j T_j\right) U_0$$
   and states on line 101 that this approximation agrees with the exact force-gradient step Eq. (A.4) up to $\mathcal{O}(h^5)$.
@@ -93,14 +95,14 @@ This document records the statement discrepancies and typographic slips identifi
 - **Title**: *Numerical stability of force-gradient integrators and their Hessian-free variants in lattice QCD simulations*
 - **Author(s)**: Kevin Schäfers, Jacob Finkenrath, Michael Günther, Francesco Knechtli
 - **Copyright**: Copyright © 2026 Kevin Schäfers, Jacob Finkenrath, Michael Günther, Francesco Knechtli (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.08813 (`arXiv:2506.08813v1`); DOI: https://doi.org/10.1016/j.cpc.2026.110034; Comput. Phys. Commun. 321 (2026) 110034
+- **Source**: https://arxiv.org/abs/2506.08813 (`arXiv:2506.08813v2`); DOI: https://doi.org/10.1016/j.cpc.2026.110034; Comput. Phys. Commun. 321 (2026) 110034
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized mathematical scope**: All compiled deductive mathematics in `arXiv:2506.08813v1` is formalized inside `namespace Papers.arxiv_2506_08813` on shared canonical carriers (`Mathlib`, `TauCeti`, and `PaperLib`):
+- **Formalized mathematical scope**: All compiled deductive mathematics in `arXiv:2506.08813v2` is formalized inside `namespace Papers.arxiv_2506_08813` on shared canonical carriers (`Mathlib`, `TauCeti`, and `PaperLib`):
   - **HMC tuning criterion** (`introduction.tex`, §1.2, Eq. (1)).
   - **Separable Hamiltonian integrators** (`integrators.tex`, §2.1–2.4 & Remark 1, Eqs. (2)–(14)): splitting methods, exact force-gradient integrators, modified potentials, Hessian-free force-gradient approximations, $\mathcal{O}(h^5)$ equivalence, volume preservation, time-reversibility, symplecticity criterion, quadratic exactness, and `StageLetter` sequence words.
   - **Linear stability theory** (`linear_stability_analysis.tex`, §3, Eqs. (15a)–(20), Definitions 1–2, Propositions 1–2, Remark 2, Examples 1–2): harmonic oscillator ODE and transfer matrix $\mathbf{K}(z)$, stability polynomial $\mathfrak{p}(z)$, spectral power-boundedness equivalences, Blanes–Casas–Murua root-multiplicity determination of $z_*$, and optimality of `BACAB`/`BADAB` ($z_* = 2\sqrt{3}$).

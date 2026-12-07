@@ -53,7 +53,7 @@ Constraints: Convergence Analysis"* (`arXiv:2503.05181`), proved under standard 
 
 ## Formalization notes
 
-- In `arXiv:2503.05181v1`, Theorem 1 (`root.tex`, eq. `(23)`) states
+- In `arXiv:2503.05181v2`, Theorem 1 (`root.tex`, eq. `(23)`) states
   `D^2(J(x^*) + g(x^*); d, d) ≥ 0` on `C(x^*)` for general $LC^2$ equality constraints `h(x) = 0`,
   and Appendix A (`root.tex`, eqs. `(43)`–`(48)`) expands along `x^* + t d + t^2 d`. That arc is
   only feasible to second order when `h` is affine (or `∑ j, γ^*_j D^2(h_j(x^*); d, d) = 0`).

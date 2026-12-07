@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Junkai Hu, Li Xia, "Policy Optimization and
    Multi-agent Reinforcement Learning for Mean-variance Team Stochastic Games", arXiv:2503.22779
-   (v1), https://arxiv.org/abs/2503.22779v1. Original paper copyright (c) 2025 the author(s),
+   (v3), https://arxiv.org/abs/2503.22779v3. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,7 +17,7 @@ public import Papers.arxiv_2503_22779.Model
 
 This module formalizes finite-state product Markov transition matrices together with structural
 storage-conservation and exogenous average-reward invariance theorems for team stochastic games
-from Section 5 and Appendix C of `main.tex` (`arXiv:2503.22779v1`)
+from Section 5 and Appendix C of `main.tex` (`arXiv:2503.22779v3`)
 under standard Lean axioms.
 
 ## Main declarations
@@ -34,7 +34,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2503.22779v1`), Section `\label{sec:exp_results}`,
+`main.tex` (`arXiv:2503.22779v3`), Section `\label{sec:exp_results}`,
 Subsection `\label{sec:exp_model based}`, and Appendix `\label{sec:app_setting_details}`:
 * Storage dynamics $E_{i, t+1} = E_{i, t} - c_{i, t}$ and policy invariance of the long-run
   average exchanged power under zero curtailment (Corollary `\label{coro:eq_eta_NE}`):

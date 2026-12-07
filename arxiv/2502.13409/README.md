@@ -1,5 +1,7 @@
 # On Bass' Conjecture of the Small Davenport Constant (`arXiv:2502.13409`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Guoqing Wang and Yang Zhao, *"On Bass' conjecture of the small Davenport constant"*,
@@ -12,7 +14,7 @@ None.
 - **Title**: *On Bass' conjecture of the small Davenport constant*
 - **Authors**: Guoqing Wang and Yang Zhao (School of Mathematical Sciences, Tiangong University)
 - **Copyright**: Copyright © 2025–2026 Guoqing Wang and Yang Zhao, retained under the Creative Commons Attribution 4.0 International License.
-- **Source**: https://arxiv.org/abs/2502.13409 (`arXiv:2502.13409`; staged source version from arXiv; published in *Journal of Number Theory*, 2026-02-01, DOI: https://doi.org/10.1016/j.jnt.2025.06.009)
+- **Source**: https://arxiv.org/abs/2502.13409 (`arXiv:2502.13409v1`; staged source version from arXiv; published in *Journal of Number Theory*, 2026-02-01, DOI: https://doi.org/10.1016/j.jnt.2025.06.009)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — https://creativecommons.org/licenses/by/4.0/ (full legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original paper is licensed as-is and as-available without warranties of any kind, as set forth in Section 5 of `CC BY 4.0` (https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv-2502.13409/` and `Papers/arxiv-2502.13409.lean`, together with `README.md`, constitute an AI-generated formalization adapted from the source paper by translating its mathematical definitions, lemmas, theorems, and proofs into machine-checked Lean 4 code. No endorsement by, or affiliation with, the original authors or copyright holders is implied.

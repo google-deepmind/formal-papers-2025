@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andreas Habring, Alexander Falk, Martin
    Zach, Thomas Pock, "Diffusion at Absolute Zero: Langevin Sampling using Successive Moreau
-   Envelopes [journal paper]", arXiv:2503.22258, https://arxiv.org/abs/2503.22258. Original
+   Envelopes [journal paper]", arXiv:2503.22258v3, https://arxiv.org/abs/2503.22258. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,13 +27,14 @@ import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 import TauCeti.Probability.Kernel.Composition.Power
 
 /-!
-# Small-$t$ Convergence, Discretization Bounds, and Step-Size Regimes (`arXiv:2503.22258`)
+# Small-$t$ Convergence, Discretization Bounds, and Step-Size Regimes (`arXiv:2503.22258v3`)
 
-Formalizes Part 2 of the convex-case ULA theorem (`thm:convex_ula`, `main.tex:464-472`),
-the repaired small-$t$ total-variation convergence and complexity theorem (`prop:erg_small_t`,
+Formalizes Part 2 of the convex-case ULA theorem (Theorem 4.5, `main.tex:464-472`, specialized
+to finite-valued convex `G : Euc(d) → ℝ` matching the standing §1 setting `main.tex:68`), the
+repaired small-$t$ total-variation convergence and complexity theorem (Theorem 4.15,
 `main.tex:677-786`, including the `d = 0` and `0 < d` cases, global gradient Lipschitzness,
 uniform-in-$\tau$ second moments, and corrected $N(\varepsilon, \tau)$ quantifier order), and the
-large-$t$ / small-$t$ step-size regimes (`rmk:step_size`, `main.tex:790-825`).
+large-$t$ / small-$t$ step-size regimes (Remark 4.17, `main.tex:790-825`).
 
 ## Main declarations
 
@@ -48,13 +49,14 @@ large-$t$ / small-$t$ step-size regimes (`rmk:step_size`, `main.tex:790-825`).
   `Papers.«arxiv-2503.22258».tendsto_tvDist_small_t`: repaired TV convergence of both
   $\pi_\tau^t$ and $\delta_{x_0} R_\tau^k$ to $\pi^t$ for $t < 1 / \rho_G$, with step-size
   scaling $\bar{\tau}(\varepsilon) = \Theta(-\log^{-1}(\varepsilon)\varepsilon^2)$ and
-  iteration complexity $N(\varepsilon, \tau) = \mathcal{O}(\log^2(\varepsilon)\varepsilon^{-2})$.
+  iteration complexity $N(\varepsilon, \tau) = \mathcal{O}(\log^2(\varepsilon)\varepsilon^{-2})$
+  on $\tau \in [\bar{\tau}(\varepsilon)/2, \bar{\tau}(\varepsilon))$.
 * `Papers.«arxiv-2503.22258».rmk_step_size_large_t`,
   `Papers.«arxiv-2503.22258».rmk_step_size_small_t`: large-$t$ ($F \equiv 0$) and small-$t$
-  (Lipschitz $\nabla G$) step-size threshold analyses from Remark `rmk:step_size`.
+  (Lipschitz $\nabla G$) step-size threshold analyses from Remark 4.17.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -236,13 +238,13 @@ end AuxiliaryHelpers
 
 section ConvexTVConvergence
 
-/-- **Convex-case stationary total-variation convergence (repaired `main.tex:471`, Part 2)** under
-standard Lean axioms (via `durmusMoulines_ula_langevin_tvDist` and
+/-- **Convex-case stationary total-variation convergence (repaired Theorem 4.5, `main.tex:471`,
+Part 2)** under standard Lean axioms (via `durmusMoulines_ula_langevin_tvDist` and
 `tvDist_langevinSemigroup_comp_le_of_exp_ergodic` when `d > 0`): under `cF ≤ F`, `cG ≤ G`,
-convexity of `F` and `G`, `LF`-Lipschitzness of `∇F`, and finite Gibbs normalization
-`∫ exp(-(F + G)) < ∞`, any family `piTau` of invariant probability measures for
-`dazKernel F G t τ` on `Ioo 0 (2 / (LF + t⁻¹))` converges in `tvDist` to `gibbsMeasure U^t` as
-`τ → 0⁺`. -/
+convexity of `F` and finite-valued `G : Euc(d) → ℝ` (matching `main.tex:68`), `LF`-Lipschitzness
+of `∇F`, and finite Gibbs normalization `∫ exp(-(F + G)) < ∞`, any family `piTau` of invariant
+probability measures for `dazKernel F G t τ` on `Ioo 0 (2 / (LF + t⁻¹))` converges in `tvDist` to
+`gibbsMeasure U^t` as `τ → 0⁺`. -/
 theorem thm_convex_ula_tendsto_tvDist {d : ℕ} {F G : Euc(d) → ℝ} {LF : ℝ≥0} {cF cG t : ℝ}
     (hcF : ∀ x, cF ≤ F x) (hcG : ∀ x, cG ≤ G x)
     (hF_conv : ConvexOn ℝ Set.univ F) (hF_grad : ∀ x, HasGradientAt F (gradient F x) x)
@@ -450,10 +452,11 @@ theorem thm_convex_ula_tendsto_tvDist {d : ℕ} {F G : Euc(d) → ℝ} {LF : ℝ
   rw [Real.dist_eq, sub_zero, abs_of_nonneg tvDist_nonneg]
   exact h_tv_lt
 
-/-- **Convex-case geometric ergodicity and stationary TV convergence (repaired `main.tex:464-472`)**
-under standard Lean axioms (via `durmusMoulines_ula_langevin_tvDist` and
-`tvDist_langevinSemigroup_comp_le_of_exp_ergodic` when `d > 0`): combines Part 1
-(`thm_convex_ula_ergodic`) and Part 2 (`thm_convex_ula_tendsto_tvDist`). -/
+/-- **Convex-case geometric ergodicity and stationary TV convergence (repaired Theorem 4.5,
+`main.tex:464-472`)** under standard Lean axioms (via `durmusMoulines_ula_langevin_tvDist` and
+`tvDist_langevinSemigroup_comp_le_of_exp_ergodic` when `d > 0`, specialized to finite-valued
+convex `G : Euc(d) → ℝ` matching `main.tex:68`): combines Part 1 (`thm_convex_ula_ergodic`) and
+Part 2 (`thm_convex_ula_tendsto_tvDist`). -/
 theorem thm_convex_ula {d : ℕ} {F G : Euc(d) → ℝ} {LF : ℝ≥0} {cF cG t : ℝ}
     (hcF : ∀ x, cF ≤ F x) (hcG : ∀ x, cG ≤ G x)
     (hF_conv : ConvexOn ℝ Set.univ F) (hF_grad : ∀ x, HasGradientAt F (gradient F x) x)
@@ -790,7 +793,7 @@ private lemma pow_add_kernel_comp_dirac {d : ℕ} (κ : Kernel (Euc(d)) (Euc(d))
     rfl
   rw [h1, ← Measure.comp_assoc, Measure.dirac_bind (Kernel.measurable _) x₀]
 
-/-- **Small-$t$ TV convergence and complexity (repaired `prop:erg_small_t`,
+/-- **Small-$t$ TV convergence and complexity (repaired Theorem 4.15,
 `main.tex:677-786`)** under standard Lean axioms (via `robertsTweedie_langevin_quad_ergodic`,
 `tvDist_langevinSemigroup_comp_le_of_quad_ergodic`, and `durmusMoulines_ula_langevin_tvDist` when
 `d > 0`):
@@ -804,8 +807,10 @@ For `0 < t < 1 / ρG`, under `StandingPotential`, `RegularAssumptions`, and
    - `tvDist (piTau τ) (gibbsMeasure (dazPotential F G t)) < ε`, and
    - for all `k ≥ NFun ε τ`,
      `tvDist ((dazKernel F G t τ ^ k) ∘ₘ Measure.dirac x₀) (gibbsMeasure (dazPotential F G t)) < ε`;
-3. For `ε ∈ Ioo 0 (1 / 2)`, `τBarFun ε` is of exact order `(-Real.log ε)⁻¹ * ε ^ 2`, and whenever
-   `τ ∈ Ico (τBarFun ε / 2) (τBarFun ε)`, `NFun ε τ ≤ c_N * (Real.log ε) ^ 2 * ε ^ (-2 : ℝ)`. -/
+3. For `ε ∈ Ioo 0 (1 / 2)`, `τBarFun ε` is of exact order `(-Real.log ε)⁻¹ * ε ^ 2`, and on the
+   upper step-size window `τ ∈ Ico (τBarFun ε / 2) (τBarFun ε)` (representing `τ ≍ τBarFun ε`,
+   since in general `NFun ε τ = O((-log ε)/τ)` as `τ → 0⁺`),
+   `NFun ε τ ≤ c_N * (Real.log ε) ^ 2 * ε ^ (-2 : ℝ)`. -/
 theorem prop_erg_small_t {d : ℕ} {F G : Euc(d) → ℝ} {ρG M tmax t : ℝ}
     (hStand : StandingPotential F G) (hAss : RegularAssumptions F G ρG M tmax)
     (ht : 0 < t) (ht_lt : t < 1 / ρG) (hs : IsSuperexponential G ∨ IsSuperexponential F)

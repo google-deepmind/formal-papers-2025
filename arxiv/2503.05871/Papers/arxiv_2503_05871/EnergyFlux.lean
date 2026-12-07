@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Javier Carballo, Christiana Pantelidou,
    Benjamin Withers, "Non-modal effects in black hole perturbation theory: Transient
-   Superradiance", arXiv:2503.05871 (v1), https://arxiv.org/abs/2503.05871v1, DOI:
+   Superradiance", arXiv:2503.05871 (v2), https://arxiv.org/abs/2503.05871v2, DOI:
    https://doi.org/10.1007/JHEP08(2025)179. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -34,10 +34,8 @@ import Mathlib.Tactic.Ring
 This module formalizes the $2 \times 2$ non-normal hyperboloidal Hamiltonian operator
 $\mathcal{H}$, the radial $U(1)$ charge flux $J_z^{\mathrm{dens}} = \sqrt{-g} J^z$
 and energy Poynting flux $S_E$, their pole-free regular continuations across $[0, 1]$ along any
-subextremal Cauchy horizon root ($\mu^2 < 12$), the pointwise and integrated charge and energy
-balance identities, and an explicit closed-form smooth counterexample
-disproving the unshifted integration-by-parts claim in Line 2 of `\label{eq:Epsi_flux}`, all
-proved under standard Lean axioms.
+subextremal Cauchy horizon root ($\mu^2 < 12$), and the pointwise and integrated charge and energy
+balance identities, all proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -60,13 +58,10 @@ proved under standard Lean axioms.
   `Papers.arxiv_2503_05871.hasDerivAt_scalarEnergy`,
   `Papers.arxiv_2503_05871.hasDerivAt_canonicalScalarEnergy`: parametric time-differentiation
   and integrated flux theorems for $Q_\psi$, $E_\psi$, and $\tilde{E}_\psi$.
-- `Papers.arxiv_2503_05871.unshifted_energy_flux_counterexample`: closed-form solution at
-  $\mu = \sqrt{7/2}, z_c = 2, q = 1, \vec{k}^2 = 0$ disproving Line 2 of `\label{eq:Epsi_flux}`
-  for unshifted $E_\psi$.
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:2503.05871v1`), Sections 3.2, 3.3, and 4:
+- `paper.tex` (`arXiv:2503.05871v2`), Sections 3.2, 3.3, and 4:
   - `\label{eq:Hamiltonian}`: `hamiltonianL1Action`, `hamiltonianL2Action`, `hamiltonianAction`.
   - `\label{Epsicons}`, `\label{eq:Epsi_flux}`: `chargeFluxDensity`, `energyPoyntingFlux`,
     `canonicalEnergyPoyntingFlux`, `hasDerivAt_scalarCharge`, `hasDerivAt_scalarEnergy`,
@@ -74,11 +69,13 @@ proved under standard Lean axioms.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` regarding Line 2 of `\label{eq:Epsi_flux}`: integrating
+See `README.md#formalization-notes` and `Papers/arxiv_2503_05871/EnergyFluxCounterexample.lean`
+regarding Line 2 of `\label{eq:Epsi_flux}`: integrating
 $\int_0^1 J_z^{\mathrm{dens}}\, dz$ by parts via $\partial_z J_z^{\mathrm{dens}} =
 \partial_\tau \rho_Q$ yields $\partial_\tau Q_\psi - \partial_\tau \int_0^1 z \rho_Q\, dz$
 rather than $\partial_\tau Q_\psi$, so Line 2 holds for $\tilde{E}_\psi$ (`canonicalScalarEnergy`)
-and fails for unshifted $E_\psi$ (`unshifted_energy_flux_counterexample`).
+and fails for unshifted $E_\psi$ (`unshifted_energy_flux_counterexample_universal` and
+`unshifted_energy_flux_counterexample`).
 -/
 
 public section
@@ -1113,11 +1110,12 @@ theorem hasDerivAt_canonicalScalarEnergy {μ q kSq zc τ₀ : ℝ} (hμ12 : μ ^
   rw [hfun]
   exact (hE.fun_add (hz_int.const_mul μ)).congr_deriv (by ring)
 
-/-! ### Closed-Form Counterexample for Unshifted `scalarEnergy` -/
-
-/-- Pole-free rational continuation of $-i (\mathcal{L}_1 \chi_0 + \mathcal{L}_2 \pi_0)$ on
-$[0, 1]$ at $\mu = \sqrt{7/2}, z_c = 2, q = 1, \vec{k}^2 = 0$, $\chi_0(z) = z^2$,
-$\pi_0(z) = i z^2 (1 - z)$. -/
+/-- Pole-free rational expression for $-i (\mathcal{L}_1 \chi_0 + \mathcal{L}_2 \pi_0)$ on
+$[0, 1]$ at $\mu = \sqrt{7/2}, z_c = 2, q = 1, \vec{k}^2 = 0$ for the polynomial Cauchy data
+$\chi_0(z) = z^2$, $\pi_0(z) = i z^2 (1 - z)$ (note that this polynomial data fails 2nd-order AdS
+conformal boundary compatibility at $z = 0$; see `EnergyFluxCounterexample.lean` for the
+boundary-compatible compactly supported $C_c^\infty((1/4, 3/4))$ counterexample
+`unshifted_energy_flux_counterexample_universal` and `unshifted_energy_flux_counterexample`). -/
 def counterexampleAcc (z : ℝ) : ℂ :=
   let den : ℝ := (42 * z ^ 2 + 113 * z + 167) * (42 * z ^ 3 + 71 * z ^ 2 + 54 * z + 207)
   let re0 : ℝ := -(34969 / 16) * (245 * z ^ 7 - 700 * z ^ 6 + 200 * z ^ 5 + 200 * z ^ 4 +
@@ -1139,256 +1137,5 @@ theorem counterexampleAcc_def (z : ℝ) :
               ((42 * z ^ 2 + 113 * z + 167) *
                 (42 * z ^ 3 + 71 * z ^ 2 + 54 * z + 207)) : ℝ) : ℂ) := by
   unfold counterexampleAcc; rfl
-
-private lemma counterexample_den_pos {z : ℝ} (hz0 : 0 ≤ z) :
-    0 < (42 * z ^ 2 + 113 * z + 167) * (42 * z ^ 3 + 71 * z ^ 2 + 54 * z + 207) := by
-  positivity
-
-private lemma counterexample_pde {z : ℝ} (hz0 : 0 < z) (hz1 : z < 1) :
-    hamiltonianAction (Real.sqrt (7 / 2)) 1 0 z (hyperboloidalBlackening (Real.sqrt (7 / 2)) z)
-        (hyperboloidalBlackeningDeriv (Real.sqrt (7 / 2)) z)
-        (hyperboloidalHeightDeriv (Real.sqrt (7 / 2)) 2 z)
-        (hyperboloidalHeightSecondDeriv (Real.sqrt (7 / 2)) 2 z)
-        ((z ^ 2 : ℝ) : ℂ) ((2 * z : ℝ) : ℂ) (2 : ℂ)
-        (Complex.I * ((z ^ 2 * (1 - z) : ℝ) : ℂ))
-        (Complex.I * ((2 * z - 3 * z ^ 2 : ℝ) : ℂ)) =
-      (Complex.I * (Complex.I * ((z ^ 2 * (1 - z) : ℝ) : ℂ)),
-        Complex.I * counterexampleAcc z) := by
-  set μ := Real.sqrt (7 / 2)
-  have hμ2 : μ ^ 2 = 7 / 2 := Real.sq_sqrt (by norm_num)
-  have hμ12 : μ ^ 2 < 12 := by linarith
-  have hroot : IsCauchyHorizonRoot μ 2 := isCauchyHorizonRoot_two
-  set ft := hyperboloidalBlackening μ z
-  set dft := hyperboloidalBlackeningDeriv μ z
-  set hp := hyperboloidalHeightDeriv μ 2 z
-  set hpp := hyperboloidalHeightSecondDeriv μ 2 z
-  have hgam : z ^ 2 * ft * hp = -((6 * z + 5) * (7 * z ^ 2 + 6 * z + 4) / 187) := by
-    rw [mul_hyperboloidalBlackening_heightDeriv_eq_shiftPoly hμ12 hroot hz0.ne' hz1,
-      hyperboloidalShiftPoly_def]; ring
-  have hdgam : z ^ 4 * dft * hp + z ^ 3 * ft * (4 * hp + z * hpp) =
-      -((2 * z * (6 * z + 5) * (7 * z ^ 2 + 6 * z + 4) +
-        z ^ 2 * (6 * (7 * z ^ 2 + 6 * z + 4) + (6 * z + 5) * (14 * z + 6))) / 187) := by
-    have hd1 := hasDerivAt_mul_sq_shiftPoly hμ12 hroot hz0 hz1
-    have hfun : (fun x : ℝ ↦ x ^ 2 * hyperboloidalShiftPoly 2 x) =
-        fun x ↦ -(x ^ 2 * (6 * x + 5) * (7 * x ^ 2 + 6 * x + 4) / 187) :=
-      funext fun x ↦ by rw [hyperboloidalShiftPoly_def]; ring
-    have hq1 : HasDerivAt (fun x : ℝ ↦ 6 * x + 5) 6 z :=
-      (hasDerivAt_const_mul 6 (x := z)).add_const 5
-    have hq2 : HasDerivAt (fun x : ℝ ↦ 7 * x ^ 2 + 6 * x + 4) (14 * z + 6) z :=
-      ((((hasDerivAt_pow 2 z).const_mul 7).fun_add
-        (hasDerivAt_const_mul 6 (x := z))).add_const 4).congr_deriv (by norm_num; ring)
-    have hd2 : HasDerivAt (fun x : ℝ ↦ x ^ 2 * hyperboloidalShiftPoly 2 x)
-        (-((2 * z * (6 * z + 5) * (7 * z ^ 2 + 6 * z + 4) +
-          z ^ 2 * (6 * (7 * z ^ 2 + 6 * z + 4) + (6 * z + 5) * (14 * z + 6))) / 187)) z := by
-      rw [hfun]
-      exact ((((hasDerivAt_pow 2 z).fun_mul hq1).fun_mul hq2).div_const 187).neg.congr_deriv
-        (by norm_num; ring)
-    exact hd1.unique hd2
-  have hft : ft = (1 - z) * (2 - z) * (7 * z ^ 2 + 6 * z + 4) / (8 * z ^ 2) := by
-    dsimp only [ft]
-    rw [hyperboloidalBlackening_eq_factor μ hz0.ne', blackeningCubicFactor_def, hμ2]
-    field_simp [hz0.ne']; ring
-  have hdft : dft = -2 / z ^ 3 - 15 / 8 + 7 / 4 * z := by
-    dsimp only [dft]; rw [hyperboloidalBlackeningDeriv_def, hμ2]; ring
-  have h1mz : 1 - z ≠ 0 := sub_ne_zero.mpr hz1.ne'
-  have hden1 : (42 * z ^ 2 + 113 * z + 167) * (42 * z ^ 3 + 71 * z ^ 2 + 54 * z + 207) ≠ 0 :=
-    (counterexample_den_pos hz0.le).ne'
-  have hden_eq : -1 + z ^ 4 * ft ^ 2 * hp ^ 2 =
-      -((1 - z) * (42 * z ^ 2 + 113 * z + 167) * (42 * z ^ 3 + 71 * z ^ 2 + 54 * z + 207) /
-        34969) := by
-    have hsq : z ^ 4 * ft ^ 2 * hp ^ 2 = (z ^ 2 * ft * hp) ^ 2 := by ring
-    rw [hsq, hgam]; ring
-  have hden_ne : ((-1 + z ^ 4 * ft ^ 2 * hp ^ 2 : ℝ) : ℂ) ≠ 0 := by
-    have hsl := hyperboloidal_spacelike_bound hμ12 hroot hz0 hz1
-    exact_mod_cast (by linarith : -1 + z ^ 4 * ft ^ 2 * hp ^ 2 ≠ 0)
-  have hL2_fac1 : z ^ 4 * ft * dft * hp + z ^ 3 * ft ^ 2 * (4 * hp + z * hpp) =
-      ft * (z ^ 4 * dft * hp + z ^ 3 * ft * (4 * hp + z * hpp)) := by ring
-  have hL2_fac2 : 2 * z ^ 4 * ft ^ 2 * hp = 2 * z ^ 2 * ft * (z ^ 2 * ft * hp) := by ring
-  ext
-  · rfl
-  · rw [hamiltonianAction_def, hamiltonianL1Action_def, hamiltonianL2Action_def,
-      counterexampleAcc_def, hL2_fac1, hL2_fac2, hdgam, hgam, hft, hdft]
-    have hden_eq' : ((-1 + z ^ 4 * ((1 - z) * (2 - z) * (7 * z ^ 2 + 6 * z + 4) /
-          (8 * z ^ 2)) ^ 2 * hp ^ 2 : ℝ) : ℂ) =
-        ((-((1 - z) * (42 * z ^ 2 + 113 * z + 167) * (42 * z ^ 3 + 71 * z ^ 2 + 54 * z + 207) /
-          34969) : ℝ) : ℂ) := by exact_mod_cast (hft ▸ hden_eq)
-    rw [hden_eq']
-    have hden_ne' : ((-((1 - z) * (42 * z ^ 2 + 113 * z + 167) *
-        (42 * z ^ 3 + 71 * z ^ 2 + 54 * z + 207) / 34969) : ℝ) : ℂ) ≠ 0 := by
-      rw [← hden_eq']; exact_mod_cast (hft ▸ hden_ne)
-    push_cast at hden_ne' ⊢
-    have hzC : (z : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hz0.ne'
-    have h1mzC : (1 - (z : ℂ)) ≠ 0 := by exact_mod_cast h1mz
-    have hden1C : ((42 * (z : ℂ) ^ 2 + 113 * (z : ℂ) + 167) *
-        (42 * (z : ℂ) ^ 3 + 71 * (z : ℂ) ^ 2 + 54 * (z : ℂ) + 207)) ≠ 0 := by
-      exact_mod_cast hden1
-    have hμC : (μ : ℂ) = (Real.sqrt (7 / 2) : ℂ) := rfl
-    have hμ2C : (Real.sqrt (7 / 2) : ℂ) ^ 2 = (7 / 2 : ℂ) := by
-      have hμ2' : Real.sqrt (7 / 2) ^ 2 = (7 / 2 : ℝ) := hμ2
-      rw [← Complex.ofReal_pow, hμ2']
-      push_cast; rfl
-    rw [hμC]
-    field_simp [hzC, h1mzC, hden1C, hden_ne']
-    ring_nf
-    simp only [Complex.I_sq, hμ2C]
-    ring
-
-/-- **Counterexample Disproving Line 2 of `\label{eq:Epsi_flux}` for Unshifted `scalarEnergy`**:
-at $\mu = \sqrt{7/2}, z_c = 2, q = 1, \vec{k}^2 = 0$, the explicit smooth solution
-$\chi(\tau, z) = z^2 + i \tau z^2 (1 - z) + \frac{\tau^2}{2} \mathrm{counterexampleAcc}(z)$
-satisfies `\label{eq:Hamiltonian}` at $\tau = 0$ and has
-$\frac{d}{d\tau}\big|_{\tau=0} E_\psi = \sqrt{7/2} \cdot \frac{31571}{1295910} > 0$ even though
-$-2 |\partial_\tau \chi(0, 1)|^2 + \mu J_z^{\mathrm{reg}}(1) = 0$.
-In contrast, $\frac{d}{d\tau}\big|_{\tau=0} \tilde{E}_\psi = 0$. -/
-theorem unshifted_energy_flux_counterexample :
-    let μ : ℝ := Real.sqrt (7 / 2)
-    let hp : ℝ → ℝ := hyperboloidalHeightDeriv μ 2
-    let χ : ℝ → ℝ → ℂ := fun τ z ↦
-      ((z ^ 2 : ℝ) : ℂ) + (τ : ℂ) * (Complex.I * ((z ^ 2 * (1 - z) : ℝ) : ℂ)) +
-        ((τ ^ 2 / 2 : ℝ) : ℂ) * counterexampleAcc z
-    let χ_z : ℝ → ℝ → ℂ := fun τ z ↦
-      ((2 * z : ℝ) : ℂ) + (τ : ℂ) * (Complex.I * ((2 * z - 3 * z ^ 2 : ℝ) : ℂ))
-    let χ_t : ℝ → ℝ → ℂ := fun τ z ↦
-      Complex.I * ((z ^ 2 * (1 - z) : ℝ) : ℂ) + (τ : ℂ) * counterexampleAcc z
-    IsCauchyHorizonRoot μ 2 ∧ μ ^ 2 < 8 ∧
-      (∀ z ∈ Set.Ioo (0 : ℝ) 1,
-        hamiltonianAction μ 1 0 z (hyperboloidalBlackening μ z)
-          (hyperboloidalBlackeningDeriv μ z) (hp z) (hyperboloidalHeightSecondDeriv μ 2 z)
-          (χ 0 z) (χ_z 0 z) (2 : ℂ) (χ_t 0 z) (Complex.I * ((2 * z - 3 * z ^ 2 : ℝ) : ℂ)) =
-          (Complex.I * χ_t 0 z, Complex.I * counterexampleAcc z)) ∧
-      deriv (fun τ ↦ scalarEnergy μ 1 0 hp ⟨χ τ, χ_z τ, χ_t τ⟩) 0 =
-        μ * (31571 / 1295910) ∧
-      0 < deriv (fun τ ↦ scalarEnergy μ 1 0 hp ⟨χ τ, χ_z τ, χ_t τ⟩) 0 ∧
-      -2 * Complex.normSq (χ_t 0 1) +
-        μ * chargeFluxRegular μ 1 2 (χ 0 1) (χ_z 0 1) (χ_t 0 1) 1 = 0 ∧
-      deriv (fun τ ↦ scalarCharge μ 1 (hyperboloidalHeightDeriv μ 2) ⟨χ τ, χ_z τ, χ_t τ⟩) 0 = 0 ∧
-      deriv (fun τ ↦ canonicalScalarEnergy μ 1 0 hp ⟨χ τ, χ_z τ, χ_t τ⟩) 0 = 0 := by
-  intro μ hp χ χ_z χ_t
-  have hμ2 : μ ^ 2 = 7 / 2 := Real.sq_sqrt (by norm_num)
-  have hμ8 : μ ^ 2 < 8 := by linarith
-  have hμ12 : μ ^ 2 < 12 := by linarith
-  have hroot : IsCauchyHorizonRoot μ 2 := isCauchyHorizonRoot_two
-  have hμ_pos : 0 < μ := Real.sqrt_pos.mpr (by norm_num)
-  let χ_zz : ℝ → ℝ → ℂ := fun _ _ ↦ 2
-  let χ_tz : ℝ → ℝ → ℂ := fun _ z ↦ Complex.I * ((2 * z - 3 * z ^ 2 : ℝ) : ℂ)
-  let χ_tt : ℝ → ℝ → ℂ := fun _ z ↦ counterexampleAcc z
-  have hacc_cont : ContinuousOn counterexampleAcc (Set.Icc 0 1) := by
-    rw [funext counterexampleAcc_def]
-    fun_prop (disch := intro z hz; exact (counterexample_den_pos hz.1).ne')
-  have hacc_prod : ContinuousOn (fun p : ℝ × ℝ ↦ counterexampleAcc p.2)
-      (Set.univ ×ˢ Set.Icc (0 : ℝ) 1) :=
-    hacc_cont.comp continuous_snd.continuousOn fun _ h ↦ h.2
-  have hχ_cont : ContinuousOn χ.uncurry (Set.univ ×ˢ Set.Icc (0 : ℝ) 1) := by
-    change ContinuousOn (fun p : ℝ × ℝ ↦ ((p.2 ^ 2 : ℝ) : ℂ) +
-      (p.1 : ℂ) * (Complex.I * ((p.2 ^ 2 * (1 - p.2) : ℝ) : ℂ)) +
-      ((p.1 ^ 2 / 2 : ℝ) : ℂ) * counterexampleAcc p.2) (Set.univ ×ˢ Set.Icc 0 1)
-    fun_prop
-  have hχz_cont : ContinuousOn χ_z.uncurry (Set.univ ×ˢ Set.Icc (0 : ℝ) 1) := by
-    change ContinuousOn (fun p : ℝ × ℝ ↦ ((2 * p.2 : ℝ) : ℂ) +
-      (p.1 : ℂ) * (Complex.I * ((2 * p.2 - 3 * p.2 ^ 2 : ℝ) : ℂ))) (Set.univ ×ˢ Set.Icc 0 1)
-    fun_prop
-  have hχt_cont : ContinuousOn χ_t.uncurry (Set.univ ×ˢ Set.Icc (0 : ℝ) 1) := by
-    change ContinuousOn (fun p : ℝ × ℝ ↦ Complex.I * ((p.2 ^ 2 * (1 - p.2) : ℝ) : ℂ) +
-      (p.1 : ℂ) * counterexampleAcc p.2) (Set.univ ×ˢ Set.Icc 0 1)
-    fun_prop
-  have hχtz_cont : ContinuousOn χ_tz.uncurry (Set.univ ×ˢ Set.Icc (0 : ℝ) 1) := by
-    change ContinuousOn (fun p : ℝ × ℝ ↦ Complex.I * ((2 * p.2 - 3 * p.2 ^ 2 : ℝ) : ℂ))
-      (Set.univ ×ˢ Set.Icc 0 1)
-    fun_prop
-  have hχtt_cont : ContinuousOn χ_tt.uncurry (Set.univ ×ˢ Set.Icc (0 : ℝ) 1) := hacc_prod
-  have hofR : ∀ {f : ℝ → ℝ} {f' τ : ℝ}, HasDerivAt f f' τ →
-      HasDerivAt (fun t : ℝ ↦ (f t : ℂ)) (f' : ℂ) τ :=
-    fun h ↦ Complex.ofRealCLM.hasFDerivAt.comp_hasDerivAt _ h
-  have hχ_dt : ∀ τ ∈ Set.univ, ∀ z ∈ Set.Icc (0 : ℝ) 1,
-      HasDerivAt (fun t ↦ χ t z) (χ_t τ z) τ := fun τ _ z _ ↦ by
-    have h1 := ((hofR (hasDerivAt_id' τ)).mul_const
-      (Complex.I * ((z ^ 2 * (1 - z) : ℝ) : ℂ))).const_add ((z ^ 2 : ℝ) : ℂ)
-    have h2 := (hofR (((hasDerivAt_pow 2 τ).div_const 2).congr_deriv
-      (by norm_num; ring))).mul_const (counterexampleAcc z)
-    exact (h1.fun_add h2).congr_deriv (by simp [χ_t])
-  have hχz_dt : ∀ τ ∈ Set.univ, ∀ z ∈ Set.Icc (0 : ℝ) 1,
-      HasDerivAt (fun t ↦ χ_z t z) (χ_tz τ z) τ := fun τ _ z _ ↦
-    (((hofR (hasDerivAt_id' τ)).mul_const
-      (Complex.I * ((2 * z - 3 * z ^ 2 : ℝ) : ℂ))).const_add ((2 * z : ℝ) : ℂ)).congr_deriv
-      (by simp [χ_tz])
-  have hχt_dt : ∀ τ ∈ Set.univ, ∀ z ∈ Set.Icc (0 : ℝ) 1,
-      HasDerivAt (fun t ↦ χ_t t z) (χ_tt τ z) τ := fun τ _ z _ ↦
-    (((hofR (hasDerivAt_id' τ)).mul_const (counterexampleAcc z)).const_add
-      (Complex.I * ((z ^ 2 * (1 - z) : ℝ) : ℂ))).congr_deriv (by simp [χ_tt])
-  have hχ0 : ∀ x, χ 0 x = ((x ^ 2 : ℝ) : ℂ) := fun x ↦ by simp [χ]
-  have hχz0 : ∀ x, χ_z 0 x = ((2 * x : ℝ) : ℂ) := fun x ↦ by simp [χ_z]
-  have hχt0 : ∀ x, χ_t 0 x = Complex.I * ((x ^ 2 * (1 - x) : ℝ) : ℂ) := fun x ↦ by simp [χ_t]
-  have hχ_dz : ∀ z ∈ Set.Ioo (0 : ℝ) 1, HasDerivAt (χ 0) (χ_z 0 z) z := fun z _ ↦ by
-    rw [funext hχ0]
-    exact (hofR (hasDerivAt_pow 2 z)).congr_deriv (by simp [hχz0])
-  have hχz_dz : ∀ z ∈ Set.Ioo (0 : ℝ) 1, HasDerivAt (χ_z 0) (χ_zz 0 z) z := fun z _ ↦ by
-    rw [funext hχz0]
-    exact (hofR (hasDerivAt_const_mul 2 (x := z))).congr_deriv (by simp [χ_zz])
-  have hχt_dz : ∀ z ∈ Set.Ioo (0 : ℝ) 1, HasDerivAt (χ_t 0) (χ_tz 0 z) z := fun z _ ↦ by
-    rw [funext hχt0]
-    have hd_r : HasDerivAt (fun x : ℝ ↦ x ^ 2 * (1 - x)) (2 * z - 3 * z ^ 2) z :=
-      ((hasDerivAt_pow 2 z).fun_mul ((hasDerivAt_const z (1 : ℝ)).fun_sub
-        (hasDerivAt_id' z))).congr_deriv (by norm_num; ring)
-    exact (hofR hd_r).const_mul Complex.I
-  have hpde : ∀ z ∈ Set.Ioo (0 : ℝ) 1,
-      hamiltonianAction μ 1 0 z (hyperboloidalBlackening μ z)
-        (hyperboloidalBlackeningDeriv μ z) (hp z) (hyperboloidalHeightSecondDeriv μ 2 z)
-        (χ 0 z) (χ_z 0 z) (χ_zz 0 z) (χ_t 0 z) (χ_tz 0 z) =
-        (Complex.I * χ_t 0 z, Complex.I * χ_tt 0 z) := fun z hz ↦ by
-    simpa [χ, χ_z, χ_zz, χ_t, χ_tz, χ_tt, μ, hp] using counterexample_pde hz.1 hz.2
-  have hQ := hasDerivAt_scalarCharge hμ12 hroot Filter.univ_mem hχ_cont hχz_cont hχt_cont
-    hχtz_cont hχtt_cont hχ_dt hχz_dt hχt_dt hχ_dz hχz_dz hχt_dz hpde
-  have hE := (hasDerivAt_scalarEnergy hμ12 hroot Filter.univ_mem hχ_cont hχz_cont hχt_cont
-    hχtz_cont hχtt_cont hχ_dt hχz_dt hχt_dt hχ_dz hχz_dz hχt_dz hpde).1
-  have hC := hasDerivAt_canonicalScalarEnergy hμ12 hroot Filter.univ_mem hχ_cont hχz_cont hχt_cont
-    hχtz_cont hχtt_cont hχ_dt hχz_dt hχt_dt hχ_dz hχz_dz hχt_dz hpde
-  have hbdry : -2 * Complex.normSq (χ_t 0 1) +
-      μ * chargeFluxRegular μ 1 2 (χ 0 1) (χ_z 0 1) (χ_t 0 1) 1 = 0 := by simp [χ_t]
-  have hQ_zero :
-      deriv (fun τ ↦ scalarCharge μ 1 (hyperboloidalHeightDeriv μ 2) ⟨χ τ, χ_z τ, χ_t τ⟩) 0 =
-        0 := by
-    rw [hQ.deriv, chargeFluxRegular_one]; simp [χ_t]
-  have hint_J : ∫ z in (0 : ℝ)..1, chargeFluxRegular μ 1 2 (χ 0 z) (χ_z 0 z) (χ_t 0 z) z =
-      31571 / 1295910 := by
-    let F : ℝ → ℝ := fun z ↦ (2 / 187 : ℝ) *
-      (-(42 / 11) * z ^ 11 - (29 / 10) * z ^ 10 + (17 / 9) * z ^ 9 +
-        (34 / 8) * z ^ 8 + (20 / 7) * z ^ 7)
-    have hrew : (fun z ↦ chargeFluxRegular μ 1 2 (χ 0 z) (χ_z 0 z) (χ_t 0 z) z) =
-        fun z ↦ (2 / 187 : ℝ) * (-42 * z ^ 10 - 29 * z ^ 9 + 17 * z ^ 8 +
-          34 * z ^ 7 + 20 * z ^ 6) := by
-      ext z; rw [chargeFluxRegular_def, hyperboloidalShiftPoly_def, hχ0, hχz0, hχt0]
-      have hre1 : (Complex.I * starRingEnd ℂ ((z ^ 2 : ℝ) : ℂ) *
-          (Complex.I * ((z ^ 2 * (1 - z) : ℝ) : ℂ))).re = -(z ^ 4 * (1 - z)) := by
-        have h : Complex.I * starRingEnd ℂ ((z ^ 2 : ℝ) : ℂ) *
-            (Complex.I * ((z ^ 2 * (1 - z) : ℝ) : ℂ)) =
-            (Complex.I * Complex.I) * ((z ^ 4 * (1 - z) : ℝ) : ℂ) := by
-          rw [Complex.conj_ofReal]; push_cast; ring
-        rw [h, Complex.I_mul_I, neg_one_mul, Complex.neg_re, Complex.ofReal_re]
-      have hre2 : (Complex.I * starRingEnd ℂ ((z ^ 2 : ℝ) : ℂ) * ((2 * z : ℝ) : ℂ)).re = 0 := by
-        simp only [Complex.conj_ofReal, Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im,
-          Complex.ofReal_re, Complex.ofReal_im]; ring
-      rw [hre1, hre2]; ring
-    rw [hrew]
-    have hF_deriv : ∀ z ∈ Set.uIcc (0 : ℝ) 1, HasDerivAt F
-        ((2 / 187 : ℝ) * (-42 * z ^ 10 - 29 * z ^ 9 + 17 * z ^ 8 + 34 * z ^ 7 + 20 * z ^ 6)) z :=
-      fun z _ ↦ by
-        have d11 := (hasDerivAt_pow 11 z).const_mul (-(42 / 11 : ℝ))
-        have d10 := (hasDerivAt_pow 10 z).const_mul (29 / 10 : ℝ)
-        have d9 := (hasDerivAt_pow 9 z).const_mul (17 / 9 : ℝ)
-        have d8 := (hasDerivAt_pow 8 z).const_mul (34 / 8 : ℝ)
-        have d7 := (hasDerivAt_pow 7 z).const_mul (20 / 7 : ℝ)
-        exact (((((d11.fun_sub d10).fun_add d9).fun_add d8).fun_add d7).const_mul
-          (2 / 187 : ℝ)).congr_deriv (by norm_num; ring)
-    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hF_deriv
-      (Continuous.intervalIntegrable (by fun_prop) 0 1)]
-    dsimp only [F]; norm_num
-  have hnorm0 : -2 * Complex.normSq (χ_t 0 1) = 0 := by simp [χ_t]
-  have hE_val : deriv (fun τ ↦ scalarEnergy μ 1 0 hp ⟨χ τ, χ_z τ, χ_t τ⟩) 0 =
-      μ * (31571 / 1295910) := by rw [hE.deriv, hint_J, hnorm0, zero_add]
-  have hE_pos : 0 < deriv (fun τ ↦ scalarEnergy μ 1 0 hp ⟨χ τ, χ_z τ, χ_t τ⟩) 0 := by
-    rw [hE_val]; positivity
-  have hC_zero : deriv (fun τ ↦ canonicalScalarEnergy μ 1 0 hp ⟨χ τ, χ_z τ, χ_t τ⟩) 0 = 0 := by
-    rw [hC.deriv, hbdry]
-  exact ⟨hroot, hμ8, hpde, hE_val, hE_pos, hbdry, hQ_zero, hC_zero⟩
 
 end Papers.arxiv_2503_05871

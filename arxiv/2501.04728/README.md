@@ -1,5 +1,7 @@
 # Sequential Cone-Compactness Does Not Imply Cone-Compactness
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Marius Durea** and **Elena-Andreea Florea**, *"Sequential cone-compactness does not imply cone-compactness"* (`arXiv:2501.04728v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero custom axioms.
 
 ## Source & Attribution

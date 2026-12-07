@@ -414,7 +414,7 @@ theorem l0Norm_eq_card_of_support_eq {n : Type*} [Fintype n] {x : n → ℝ} {S 
     Finset.Subset.antisymm hsub fun i hi ↦ mem_vecSupport.mpr (hnz i hi)
   rw [l0Norm_def, heq]
 
-/-- `ℓ⁰`-penalized least-squares objective (`sec:l0-minimization`, Proposition `\ref{thm_l0min}`):
+/-- `ℓ⁰`-penalized least-squares objective (Section 4.1, Proposition 1):
 `F(x) = ‖D x - y‖₂² + α² ‖x‖₀`. -/
 def l0Obj {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n] (D : Matrix m n ℝ)
     (y : EuclideanSpace ℝ m) (α : ℝ) (x : n → ℝ) : ℝ :=

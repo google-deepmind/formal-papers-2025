@@ -1,5 +1,7 @@
 # Backcasting the Optimal Decisions in Transport Systems (`arXiv:2502.02622`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical models, analytical optimality derivations, sensitivity
 analysis, and policy-comparison results from *Backcasting the Optimal Decisions in Transport
 Systems: An Example with Electric Vehicle Purchase Incentives* (`arXiv:2502.02622v1`,

@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kevin Schäfers, Jacob Finkenrath, Michael
    Günther, Francesco Knechtli, "Numerical stability of force-gradient integrators and their
-   Hessian-free variants in lattice QCD simulations", arXiv:2506.08813 (v1),
-   https://arxiv.org/abs/2506.08813v1, DOI: https://doi.org/10.1016/j.cpc.2026.110034. Original
+   Hessian-free variants in lattice QCD simulations", arXiv:2506.08813 (v2),
+   https://arxiv.org/abs/2506.08813v2, DOI: https://doi.org/10.1016/j.cpc.2026.110034. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import Mathlib.Topology.Algebra.Polynomial
 Under standard Lean axioms, this module formalizes Section 4.3.1 (Eqs. (27a)–(31)) and the
 associated Section 5.3 stability ratio from Schäfers, Finkenrath, Günther, and Knechtli,
 *Numerical stability of force-gradient integrators and their Hessian-free variants in lattice QCD
-simulations* (`arXiv:2506.08813v1`), building on
+simulations* (`arXiv:2506.08813v2`), building on
 `Papers.arxiv_2506_08813.StabilityEfficiency`. Fourth- and sixth-order non-dominated
 stage-family templates and minimum-error variants are formalized in
 `Papers.arxiv_2506_08813.MinimumErrorVariants`.
@@ -61,14 +61,14 @@ stage-family templates and minimum-error variants are formalized in
 
 ## Source correspondence
 
-- `detection.tex` (`arXiv:2506.08813v1`, Section 4.3.1):
+- `detection.tex` (`arXiv:2506.08813v2`, Section 4.3.1):
   - Lines 194–275, Eqs. (27a)–(31): `ParetoDominates`, `IsParetoNonDominated`, `babStages`,
     `abaStages`, `bababStages`, `ababaStages`, `omf2Alpha`, `omf2Beta`, `effErrOMF2`,
     `oscStabilityThreshold_bababStages_of_lt`, `oscStabilityThreshold_bababStages_one_fourth`,
     `oscStabilityThreshold_bababStages_of_gt`, `oscStabilityThreshold_ababaStages_eq`,
     `effStabOMF2Paper`, `effStabOMF2`, `omf2LambdaErr`, `paretoNonDominated_omf2_twoForce_eq_Icc`,
     `paretoNonDominated_omf2_univ_eq_Icc`.
-- `numerical_tests.tex` (`arXiv:2506.08813v1`, Section 5.3,
+- `numerical_tests.tex` (`arXiv:2506.08813v2`, Section 5.3,
   lines 127–133): `omf2_stab_ratio_bounds`.
 
 ## Formalization Notes

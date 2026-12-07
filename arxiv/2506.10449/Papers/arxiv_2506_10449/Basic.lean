@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ezequiel Smucler, Ludovico Lanni, David
    Masip, "A note on the properties of the confidence set for the local average treatment effect
-   obtained by inverting the score test", arXiv:2506.10449, https://arxiv.org/abs/2506.10449.
+   obtained by inverting the score test", arXiv:2506.10449v1, https://arxiv.org/abs/2506.10449v1.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -59,7 +59,7 @@ effect obtained by inverting the score test"* (`arXiv:2506.10449`):
   * Line 69 (`\varphi(P)`): `lateFunctional`.
   * Lines 80–82 (Imbens–Angrist LATE identification): `lateFunctional_eq_localAvgTreatmentEffect`.
   * Lines 87–92 (`\eta_P = (m_P, r_P, g_P)`): `IsTrueNuisance`.
-  * Eq. `\eqref{eq:eff_IF}` (line 96) and line 101: `psiB`, `psiA`, `nonparamInfluenceFn`.
+  * Equation (1) (line 96) and line 101: `psiB`, `psiA`, `nonparamInfluenceFn`.
   * Line 105 (`\varphi(P) = E_P\{\psi_{b,\eta_P}\} / E_P\{\psi_{a,\eta_P}\}`):
     `lateFunctional_eq_div_integral_psi`.
 
@@ -72,7 +72,7 @@ effect obtained by inverting the score test"* (`arXiv:2506.10449`):
 * See `Papers/arxiv_2506_10449/README.md` for Section 5 asymptotic denominator sign notes.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped ENNReal MeasureTheory Topology
@@ -93,54 +93,55 @@ variable {𝒳 : Type*}
 def outcome (o : Obs 𝒳) : ℝ := o.1
 
 /-- Definitional equality for `outcome`. -/
-theorem outcome_def (o : Obs 𝒳) : outcome o = o.1 := rfl
+theorem outcome_def (o : Obs 𝒳) : outcome o = o.1 := by rfl
 
 /-- Evaluation of `outcome` on a tuple `(y, a, z, x)`. -/
 @[simp, grind =]
-theorem outcome_mk (y : ℝ) (a z : Bool) (x : 𝒳) : outcome (y, a, z, x) = y := rfl
+theorem outcome_mk (y : ℝ) (a z : Bool) (x : 𝒳) : outcome (y, a, z, x) = y := by rfl
 
 /-- Binary treatment indicator `A ∈ {0, 1}` of an observation `o = (Y, A, Z, X)`. -/
 def treatment (o : Obs 𝒳) : ℝ := if o.2.1 then 1 else 0
 
 /-- Definitional equality for `treatment`. -/
-theorem treatment_def (o : Obs 𝒳) : treatment o = if o.2.1 then 1 else 0 := rfl
+theorem treatment_def (o : Obs 𝒳) : treatment o = if o.2.1 then 1 else 0 := by rfl
 
 /-- Evaluation of `treatment` on a treated observation (`a = true`). -/
 @[simp, grind =]
-theorem treatment_true (y : ℝ) (z : Bool) (x : 𝒳) : treatment (y, true, z, x) = 1 := rfl
+theorem treatment_true (y : ℝ) (z : Bool) (x : 𝒳) : treatment (y, true, z, x) = 1 := by rfl
 
 /-- Evaluation of `treatment` on an untreated observation (`a = false`). -/
 @[simp, grind =]
-theorem treatment_false (y : ℝ) (z : Bool) (x : 𝒳) : treatment (y, false, z, x) = 0 := rfl
+theorem treatment_false (y : ℝ) (z : Bool) (x : 𝒳) : treatment (y, false, z, x) = 0 := by rfl
 
 /-- Binary instrument indicator `Z ∈ {0, 1}` of an observation `o = (Y, A, Z, X)`. -/
 def instrument (o : Obs 𝒳) : ℝ := if o.2.2.1 then 1 else 0
 
 /-- Definitional equality for `instrument`. -/
-theorem instrument_def (o : Obs 𝒳) : instrument o = if o.2.2.1 then 1 else 0 := rfl
+theorem instrument_def (o : Obs 𝒳) : instrument o = if o.2.2.1 then 1 else 0 := by rfl
 
 /-- Evaluation of `instrument` when `z = true`. -/
 @[simp, grind =]
-theorem instrument_true (y : ℝ) (a : Bool) (x : 𝒳) : instrument (y, a, true, x) = 1 := rfl
+theorem instrument_true (y : ℝ) (a : Bool) (x : 𝒳) : instrument (y, a, true, x) = 1 := by rfl
 
 /-- Evaluation of `instrument` when `z = false`. -/
 @[simp, grind =]
-theorem instrument_false (y : ℝ) (a : Bool) (x : 𝒳) : instrument (y, a, false, x) = 0 := rfl
+theorem instrument_false (y : ℝ) (a : Bool) (x : 𝒳) : instrument (y, a, false, x) = 0 := by rfl
 
 /-- Signed instrument indicator `2Z - 1 ∈ {-1, 1}` of an observation `o = (Y, A, Z, X)`. -/
 def instrumentSign (o : Obs 𝒳) : ℝ := if o.2.2.1 then 1 else -1
 
 /-- Definitional equality for `instrumentSign`. -/
-theorem instrumentSign_def (o : Obs 𝒳) : instrumentSign o = if o.2.2.1 then 1 else -1 := rfl
+theorem instrumentSign_def (o : Obs 𝒳) : instrumentSign o = if o.2.2.1 then 1 else -1 := by rfl
 
 /-- Evaluation of `instrumentSign` when `z = true`. -/
 @[simp, grind =]
-theorem instrumentSign_true (y : ℝ) (a : Bool) (x : 𝒳) : instrumentSign (y, a, true, x) = 1 := rfl
+theorem instrumentSign_true (y : ℝ) (a : Bool) (x : 𝒳) :
+    instrumentSign (y, a, true, x) = 1 := by rfl
 
 /-- Evaluation of `instrumentSign` when `z = false`. -/
 @[simp, grind =]
 theorem instrumentSign_false (y : ℝ) (a : Bool) (x : 𝒳) :
-    instrumentSign (y, a, false, x) = -1 := rfl
+    instrumentSign (y, a, false, x) = -1 := by rfl
 
 /-- Identity `instrumentSign o = 2 * instrument o - 1`. -/
 theorem instrumentSign_eq_two_mul_sub_one (o : Obs 𝒳) :
@@ -151,11 +152,11 @@ theorem instrumentSign_eq_two_mul_sub_one (o : Obs 𝒳) :
 def covariate (o : Obs 𝒳) : 𝒳 := o.2.2.2
 
 /-- Definitional equality for `covariate`. -/
-theorem covariate_def (o : Obs 𝒳) : covariate o = o.2.2.2 := rfl
+theorem covariate_def (o : Obs 𝒳) : covariate o = o.2.2.2 := by rfl
 
 /-- Evaluation of `covariate` on a tuple `(y, a, z, x)`. -/
 @[simp, grind =]
-theorem covariate_mk (y : ℝ) (a z : Bool) (x : 𝒳) : covariate (y, a, z, x) = x := rfl
+theorem covariate_mk (y : ℝ) (a z : Bool) (x : 𝒳) : covariate (y, a, z, x) = x := by rfl
 
 end ObservationCarrier
 
@@ -164,23 +165,23 @@ end ObservationCarrier
 section InfluenceFunctionDefs
 
 /-- The covariate sub-$\sigma$-algebra $\sigma(X)$ on `Obs 𝒳`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def covarSigma (𝒳 : Type*) [m𝒳 : MeasurableSpace 𝒳] : MeasurableSpace (Obs 𝒳) :=
   m𝒳.comap covariate
 
 /-- Definitional equality for `covarSigma`. -/
 theorem covarSigma_def (𝒳 : Type*) [m𝒳 : MeasurableSpace 𝒳] :
-    covarSigma 𝒳 = m𝒳.comap covariate := rfl
+    covarSigma 𝒳 = m𝒳.comap covariate := by rfl
 
 /-- The covariate-instrument sub-$\sigma$-algebra $\sigma(Z, X)$ on `Obs 𝒳`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def covarInstSigma (𝒳 : Type*) [MeasurableSpace 𝒳] : MeasurableSpace (Obs 𝒳) :=
   MeasurableSpace.comap (fun o : Obs 𝒳 ↦ (o.2.2.1, o.2.2.2)) inferInstance
 
 /-- Definitional equality for `covarInstSigma`. -/
 theorem covarInstSigma_def (𝒳 : Type*) [MeasurableSpace 𝒳] :
     covarInstSigma 𝒳 =
-      MeasurableSpace.comap (fun o : Obs 𝒳 ↦ (o.2.2.1, o.2.2.2)) inferInstance := rfl
+      MeasurableSpace.comap (fun o : Obs 𝒳 ↦ (o.2.2.1, o.2.2.2)) inferInstance := by rfl
 
 variable {𝒳 : Type*} [MeasurableSpace 𝒳]
 
@@ -214,17 +215,17 @@ theorem isTrueNuisance_def (P : Measure (Obs 𝒳)) (m r g : Bool → 𝒳 → �
       (∀ x, m true x + m false x = 1) ∧
       (P[instrument | covarSigma 𝒳] =ᵐ[P] fun o ↦ m true (covariate o)) ∧
       (P[treatment | covarInstSigma 𝒳] =ᵐ[P] fun o ↦ r o.2.2.1 (covariate o)) ∧
-      (P[outcome | covarInstSigma 𝒳] =ᵐ[P] fun o ↦ g o.2.2.1 (covariate o))) := rfl
+      (P[outcome | covarInstSigma 𝒳] =ᵐ[P] fun o ↦ g o.2.2.1 (covariate o))) := by rfl
 
 /-- Characterization of `IsTrueNuisance`. -/
-@[simp, grind =]
+@[grind =]
 theorem isTrueNuisance_iff {P : Measure (Obs 𝒳)} {m r g : Bool → 𝒳 → ℝ} :
     IsTrueNuisance P m r g ↔
       (∀ z, Measurable (m z)) ∧ (∀ z, Measurable (r z)) ∧ (∀ z, Measurable (g z)) ∧
       (∀ x, m true x + m false x = 1) ∧
       (P[instrument | covarSigma 𝒳] =ᵐ[P] fun o ↦ m true (covariate o)) ∧
       (P[treatment | covarInstSigma 𝒳] =ᵐ[P] fun o ↦ r o.2.2.1 (covariate o)) ∧
-      (P[outcome | covarInstSigma 𝒳] =ᵐ[P] fun o ↦ g o.2.2.1 (covariate o)) := Iff.rfl
+      (P[outcome | covarInstSigma 𝒳] =ᵐ[P] fun o ↦ g o.2.2.1 (covariate o)) := by exact Iff.rfl
 
 /-- Target LATE functional
 $\varphi(P) = \frac{E_P\{g_P(1, X) - g_P(0, X)\}}{E_P\{r_P(1, X) - r_P(0, X)\}}$. -/
@@ -236,7 +237,7 @@ noncomputable def lateFunctional (P : Measure (Obs 𝒳)) (r g : Bool → 𝒳 �
 theorem lateFunctional_def (P : Measure (Obs 𝒳)) (r g : Bool → 𝒳 → ℝ) :
     lateFunctional P r g =
       (∫ o, (g true (covariate o) - g false (covariate o)) ∂P) /
-        (∫ o, (r true (covariate o) - r false (covariate o)) ∂P) := rfl
+        (∫ o, (r true (covariate o) - r false (covariate o)) ∂P) := by rfl
 
 /-- Outcome influence component
 $\psi_{b,\eta}(O) = \frac{2Z - 1}{m(Z \mid X)}(Y - g(Z, X)) + g(1, X) - g(0, X)$. -/
@@ -249,14 +250,14 @@ omit [MeasurableSpace 𝒳] in
 theorem psiB_def (m g : Bool → 𝒳 → ℝ) (o : Obs 𝒳) :
     psiB m g o =
       instrumentSign o / m o.2.2.1 (covariate o) * (outcome o - g o.2.2.1 (covariate o)) +
-        g true (covariate o) - g false (covariate o) := rfl
+        g true (covariate o) - g false (covariate o) := by rfl
 
 omit [MeasurableSpace 𝒳] in
 /-- Pointwise evaluation of `psiB`. -/
 @[simp, grind =]
 theorem psiB_apply (m g : Bool → 𝒳 → ℝ) (y : ℝ) (a z : Bool) (x : 𝒳) :
     psiB m g (y, a, z, x) =
-      (if z then (1 : ℝ) else -1) / m z x * (y - g z x) + g true x - g false x := rfl
+      (if z then (1 : ℝ) else -1) / m z x * (y - g z x) + g true x - g false x := by rfl
 
 /-- Treatment influence component
 $\psi_{a,\eta}(O) = \frac{2Z - 1}{m(Z \mid X)}(A - r(Z, X)) + r(1, X) - r(0, X)$. -/
@@ -269,7 +270,7 @@ omit [MeasurableSpace 𝒳] in
 theorem psiA_def (m r : Bool → 𝒳 → ℝ) (o : Obs 𝒳) :
     psiA m r o =
       instrumentSign o / m o.2.2.1 (covariate o) * (treatment o - r o.2.2.1 (covariate o)) +
-        r true (covariate o) - r false (covariate o) := rfl
+        r true (covariate o) - r false (covariate o) := by rfl
 
 omit [MeasurableSpace 𝒳] in
 /-- Pointwise evaluation of `psiA`. -/
@@ -277,12 +278,12 @@ omit [MeasurableSpace 𝒳] in
 theorem psiA_apply (m r : Bool → 𝒳 → ℝ) (y : ℝ) (a z : Bool) (x : 𝒳) :
     psiA m r (y, a, z, x) =
       (if z then (1 : ℝ) else -1) / m z x * ((if a then (1 : ℝ) else 0) - r z x) +
-        r true x - r false x := rfl
+        r true x - r false x := by rfl
 
 /-- Nonparametric influence function
 $\varphi^1_P(O) =
 \frac{\psi_{b,\eta_P}(O) - \varphi(P)\psi_{a,\eta_P}(O)}{E_P\{r_P(1, X) - r_P(0, X)\}}$
-(Equation `\eqref{eq:eff_IF}`). -/
+(Equation (1), line 96). -/
 noncomputable def nonparamInfluenceFn (P : Measure (Obs 𝒳)) (m r g : Bool → 𝒳 → ℝ)
     (o : Obs 𝒳) : ℝ :=
   (psiB m g o - lateFunctional P r g * psiA m r o) /
@@ -292,7 +293,7 @@ noncomputable def nonparamInfluenceFn (P : Measure (Obs 𝒳)) (m r g : Bool →
 theorem nonparamInfluenceFn_def (P : Measure (Obs 𝒳)) (m r g : Bool → 𝒳 → ℝ) (o : Obs 𝒳) :
     nonparamInfluenceFn P m r g o =
       (psiB m g o - lateFunctional P r g * psiA m r o) /
-        (∫ o', (r true (covariate o') - r false (covariate o')) ∂P) := rfl
+        (∫ o', (r true (covariate o') - r false (covariate o')) ∂P) := by rfl
 
 end InfluenceFunctionDefs
 
@@ -339,12 +340,12 @@ private theorem stronglyMeasurable_covarInstSigma_nuis {f : Bool → 𝒳 → �
   rw [heq]
   exact (hh.comp (comap_measurable _)).stronglyMeasurable
 
-/-- Under `IsTrueNuisance P m r g`, bounded positivity of `m`, and integrability of `Y` and
-`g z (covariate ·)`, the augmentation term of `psiB` has zero expectation and
-`∫ o, psiB m g o ∂P = ∫ o, (g true (covariate o) - g false (covariate o)) ∂P`. -/
+/-- Under `IsTrueNuisance P m r g`, almost-sure overlap `c_m ≤ m z (covariate ·)`, and
+integrability of `Y` and `g z (covariate ·)`, the augmentation term of `psiB` has zero expectation
+and `∫ o, psiB m g o ∂P = ∫ o, (g true (covariate o) - g false (covariate o)) ∂P`. -/
 theorem integral_psiB_true_eq {P : Measure (Obs 𝒳)} [IsProbabilityMeasure P]
     {m r g : Bool → 𝒳 → ℝ} {c_m : ℝ} (hnuis : IsTrueNuisance P m r g)
-    (hc_pos : 0 < c_m) (hm_pos : ∀ z x, c_m ≤ m z x)
+    (hc_pos : 0 < c_m) (hm_pos : ∀ z, ∀ᵐ o ∂P, c_m ≤ m z (covariate o))
     (hY : Integrable outcome P)
     (hg_int : ∀ z, Integrable (fun o : Obs 𝒳 ↦ g z (covariate o)) P) :
     ∫ o, psiB m g o ∂P = ∫ o, (g true (covariate o) - g false (covariate o)) ∂P := by
@@ -364,13 +365,16 @@ theorem integral_psiB_true_eq {P : Measure (Obs 𝒳)} [IsProbabilityMeasure P]
     have heq : w = h ∘ (fun o : Obs 𝒳 ↦ (o.2.2.1, o.2.2.2)) := by
       ext ⟨y, a, z, x⟩; cases z <;> simp [w, h]
     rw [heq]; exact (hh.comp (comap_measurable _)).stronglyMeasurable
-  have hw_bd : ∀ o, ‖w o‖ ≤ c_m⁻¹ := fun o ↦ by
+  have hw_bd : ∀ᵐ o ∂P, ‖w o‖ ≤ c_m⁻¹ := by
+    filter_upwards [hm_pos true, hm_pos false] with o h1 h0
+    have hm_ge : c_m ≤ m o.2.2.1 (covariate o) := by
+      cases o.2.2.1 with | false => exact h0 | true => exact h1
     dsimp [w]
-    rw [abs_div, abs_of_pos (hc_pos.trans_le (hm_pos _ _)), ← one_div]
-    have h1 : |instrumentSign o| = 1 := by
+    rw [abs_div, abs_of_pos (hc_pos.trans_le hm_ge), ← one_div]
+    have h1' : |instrumentSign o| = 1 := by
       rcases o with ⟨y, a, z, x⟩; cases z <;> simp
-    rw [h1]
-    exact div_le_div₀ zero_le_one le_rfl hc_pos (hm_pos _ _)
+    rw [h1']
+    exact div_le_div₀ zero_le_one le_rfl hc_pos hm_ge
   have hg_obs_int : Integrable (fun o : Obs 𝒳 ↦ g o.2.2.1 (covariate o)) P := by
     let s : Set (Obs 𝒳) := (fun o : Obs 𝒳 ↦ o.2.2.1) ⁻¹' {true}
     have hs : MeasurableSet s :=
@@ -384,7 +388,7 @@ theorem integral_psiB_true_eq {P : Measure (Obs 𝒳)} [IsProbabilityMeasure P]
   have hdiff_int : Integrable (fun o : Obs 𝒳 ↦ outcome o - g o.2.2.1 (covariate o)) P :=
     hY.sub hg_obs_int
   have hprod_int : Integrable (w * (fun o : Obs 𝒳 ↦ outcome o - g o.2.2.1 (covariate o))) P :=
-    hdiff_int.bdd_mul hw_meas.aestronglyMeasurable (Filter.Eventually.of_forall hw_bd)
+    hdiff_int.bdd_mul hw_meas.aestronglyMeasurable hw_bd
   have haug_zero : ∫ o, w o * (outcome o - g o.2.2.1 (covariate o)) ∂P = 0 := by
     rw [← integral_condExp covarInstSigma_le]
     refine integral_eq_zero_of_ae ?_
@@ -416,12 +420,12 @@ theorem integral_psiB_true_eq {P : Measure (Obs 𝒳)} [IsProbabilityMeasure P]
     hprod_int ((hg_int true).sub (hg_int false))]
   exact (congrArg₂ (· + ·) haug_zero rfl).trans (zero_add _)
 
-/-- Under `IsTrueNuisance P m r g`, bounded positivity of `m`, and integrability of
-`r z (covariate ·)`, the augmentation term of `psiA` has zero expectation and
+/-- Under `IsTrueNuisance P m r g`, almost-sure overlap `c_m ≤ m z (covariate ·)`, and
+integrability of `r z (covariate ·)`, the augmentation term of `psiA` has zero expectation and
 `∫ o, psiA m r o ∂P = ∫ o, (r true (covariate o) - r false (covariate o)) ∂P`. -/
 theorem integral_psiA_true_eq {P : Measure (Obs 𝒳)} [IsProbabilityMeasure P]
     {m r g : Bool → 𝒳 → ℝ} {c_m : ℝ} (hnuis : IsTrueNuisance P m r g)
-    (hc_pos : 0 < c_m) (hm_pos : ∀ z x, c_m ≤ m z x)
+    (hc_pos : 0 < c_m) (hm_pos : ∀ z, ∀ᵐ o ∂P, c_m ≤ m z (covariate o))
     (hr_int : ∀ z, Integrable (fun o : Obs 𝒳 ↦ r z (covariate o)) P) :
     ∫ o, psiA m r o ∂P = ∫ o, (r true (covariate o) - r false (covariate o)) ∂P := by
   classical
@@ -440,13 +444,16 @@ theorem integral_psiA_true_eq {P : Measure (Obs 𝒳)} [IsProbabilityMeasure P]
     have heq : w = h ∘ (fun o : Obs 𝒳 ↦ (o.2.2.1, o.2.2.2)) := by
       ext ⟨y, a, z, x⟩; cases z <;> simp [w, h]
     rw [heq]; exact (hh.comp (comap_measurable _)).stronglyMeasurable
-  have hw_bd : ∀ o, ‖w o‖ ≤ c_m⁻¹ := fun o ↦ by
+  have hw_bd : ∀ᵐ o ∂P, ‖w o‖ ≤ c_m⁻¹ := by
+    filter_upwards [hm_pos true, hm_pos false] with o h1 h0
+    have hm_ge : c_m ≤ m o.2.2.1 (covariate o) := by
+      cases o.2.2.1 with | false => exact h0 | true => exact h1
     dsimp [w]
-    rw [abs_div, abs_of_pos (hc_pos.trans_le (hm_pos _ _)), ← one_div]
-    have h1 : |instrumentSign o| = 1 := by
+    rw [abs_div, abs_of_pos (hc_pos.trans_le hm_ge), ← one_div]
+    have h1' : |instrumentSign o| = 1 := by
       rcases o with ⟨y, a, z, x⟩; cases z <;> simp
-    rw [h1]
-    exact div_le_div₀ zero_le_one le_rfl hc_pos (hm_pos _ _)
+    rw [h1']
+    exact div_le_div₀ zero_le_one le_rfl hc_pos hm_ge
   have hA_int : Integrable (treatment (𝒳 := 𝒳)) P :=
     (integrable_const (1 : ℝ)).mono' measurable_treatment_obs.aestronglyMeasurable
       (Filter.Eventually.of_forall fun o ↦ by
@@ -464,7 +471,7 @@ theorem integral_psiA_true_eq {P : Measure (Obs 𝒳)} [IsProbabilityMeasure P]
   have hdiff_int : Integrable (fun o : Obs 𝒳 ↦ treatment o - r o.2.2.1 (covariate o)) P :=
     hA_int.sub hr_obs_int
   have hprod_int : Integrable (w * (fun o : Obs 𝒳 ↦ treatment o - r o.2.2.1 (covariate o))) P :=
-    hdiff_int.bdd_mul hw_meas.aestronglyMeasurable (Filter.Eventually.of_forall hw_bd)
+    hdiff_int.bdd_mul hw_meas.aestronglyMeasurable hw_bd
   have haug_zero : ∫ o, w o * (treatment o - r o.2.2.1 (covariate o)) ∂P = 0 := by
     rw [← integral_condExp covarInstSigma_le]
     refine integral_eq_zero_of_ae ?_
@@ -500,7 +507,7 @@ theorem integral_psiA_true_eq {P : Measure (Obs 𝒳)} [IsProbabilityMeasure P]
 (Equation on line 105). -/
 theorem lateFunctional_eq_div_integral_psi {P : Measure (Obs 𝒳)} [IsProbabilityMeasure P]
     {m r g : Bool → 𝒳 → ℝ} {c_m : ℝ} (hnuis : IsTrueNuisance P m r g)
-    (hc_pos : 0 < c_m) (hm_pos : ∀ z x, c_m ≤ m z x)
+    (hc_pos : 0 < c_m) (hm_pos : ∀ z, ∀ᵐ o ∂P, c_m ≤ m z (covariate o))
     (hY : Integrable outcome P)
     (hg_int : ∀ z, Integrable (fun o : Obs 𝒳 ↦ g z (covariate o)) P)
     (hr_int : ∀ z, Integrable (fun o : Obs 𝒳 ↦ r z (covariate o)) P) :
@@ -511,7 +518,7 @@ theorem lateFunctional_eq_div_integral_psi {P : Measure (Obs 𝒳)} [IsProbabili
 /-- Mean-zero property $E_P[\varphi^1_P(O)] = 0$ of the nonparametric influence function. -/
 theorem integral_nonparamInfluenceFn_eq_zero {P : Measure (Obs 𝒳)} [IsProbabilityMeasure P]
     {m r g : Bool → 𝒳 → ℝ} {c_m : ℝ} (hnuis : IsTrueNuisance P m r g)
-    (hc_pos : 0 < c_m) (hm_pos : ∀ z x, c_m ≤ m z x)
+    (hc_pos : 0 < c_m) (hm_pos : ∀ z, ∀ᵐ o ∂P, c_m ≤ m z (covariate o))
     (hY : Integrable outcome P)
     (hg_int : ∀ z, Integrable (fun o : Obs 𝒳 ↦ g z (covariate o)) P)
     (hr_int : ∀ z, Integrable (fun o : Obs 𝒳 ↦ r z (covariate o)) P)
@@ -534,22 +541,23 @@ private lemma condExp_indicator_instrument_eq {Ω 𝒳 : Type*} [MeasurableSpace
     (hOZ : ∀ ω, (O ω).2.2.1 = Z ω) (hOX : ∀ ω, covariate (O ω) = X ω)
     {P : Measure (Obs 𝒳)} (hP : P = μ.map O)
     {m : Bool → 𝒳 → ℝ} (hm_meas : ∀ z, Measurable (m z))
-    (hm_sum : ∀ x, m true x + m false x = 1) (hm_pos : ∀ z x, 0 < m z x)
+    (hm_sum : ∀ x, m true x + m false x = 1) (hm_pos : ∀ z, ∀ᵐ ω ∂μ, 0 < m z (X ω))
     (hm_ce : P[instrument | covarSigma 𝒳] =ᵐ[P] fun o ↦ m true (covariate o)) (z : Bool) :
     μ[(Z ⁻¹' {z}).indicator (fun _ ↦ (1 : ℝ)) | m𝒳.comap X] =ᵐ[μ] fun ω ↦ m z (X ω) := by
   have hP_prob : IsProbabilityMeasure P :=
     ⟨by rw [hP, Measure.map_apply hO MeasurableSet.univ, Set.preimage_univ, measure_univ]⟩
-  have hm_le : ∀ z' x, m z' x ≤ 1 := by
-    intro z' x
+  have hm_le : ∀ z', ∀ᵐ ω ∂μ, m z' (X ω) ≤ 1 := by
+    intro z'
+    filter_upwards [hm_pos true, hm_pos false] with ω h1 h0
     cases z'
-    · linarith [hm_sum x, hm_pos true x]
-    · linarith [hm_sum x, hm_pos false x]
+    · linarith [hm_sum (X ω)]
+    · linarith [hm_sum (X ω)]
   have hm_int : ∀ z', Integrable (fun ω ↦ m z' (X ω)) μ := by
     intro z'
-    refine (integrable_const (1 : ℝ)).mono' ((hm_meas z').comp hX).aestronglyMeasurable
-      (Filter.Eventually.of_forall fun ω ↦ ?_)
-    rw [Real.norm_eq_abs, abs_of_pos (hm_pos z' (X ω))]
-    exact hm_le z' (X ω)
+    refine (integrable_const (1 : ℝ)).mono' ((hm_meas z').comp hX).aestronglyMeasurable ?_
+    filter_upwards [hm_pos z', hm_le z'] with ω hp hl
+    rw [Real.norm_eq_abs, abs_of_pos hp]
+    exact hl
   have h_true : ∀ S : Set 𝒳, MeasurableSet S →
       ∫ ω in X ⁻¹' S, m true (X ω) ∂μ =
         ∫ ω in X ⁻¹' S, (Z ⁻¹' {true}).indicator (fun _ ↦ (1 : ℝ)) ω ∂μ := by
@@ -598,7 +606,7 @@ private lemma setIntegral_indicator_mul_eq_of_condIndepFun {Ω 𝒳 : Type*} [Me
     [StandardBorelSpace Ω] [m𝒳 : MeasurableSpace 𝒳] {μ : Measure Ω} [IsProbabilityMeasure μ]
     {X : Ω → 𝒳} (hX : Measurable X) {Z : Ω → Bool} (hZ : Measurable Z)
     {m : Bool → 𝒳 → ℝ} (hm_meas : ∀ z, Measurable (m z))
-    (hm_pos : ∀ z x, 0 < m z x) (hm_le : ∀ z x, m z x ≤ 1)
+    (hm_pos : ∀ z, ∀ᵐ ω ∂μ, 0 < m z (X ω)) (hm_le : ∀ z, ∀ᵐ ω ∂μ, m z (X ω) ≤ 1)
     (hm_ind_ce : ∀ z,
       μ[(Z ⁻¹' {z}).indicator (fun _ ↦ (1 : ℝ)) | m𝒳.comap X] =ᵐ[μ] fun ω ↦ m z (X ω))
     {f : Ω → ℝ} (hf_meas : Measurable f) (hf_int : Integrable f μ)
@@ -609,10 +617,11 @@ private lemma setIntegral_indicator_mul_eq_of_condIndepFun {Ω 𝒳 : Type*} [Me
   let Iz : Ω → ℝ := (Z ⁻¹' {z}).indicator (fun _ ↦ (1 : ℝ))
   have hm_sm : StronglyMeasurable[m𝒳.comap X] (fun ω ↦ m z (X ω)) :=
     ((hm_meas z).comp (comap_measurable X)).stronglyMeasurable
-  have hm_bd : ∀ ω, ‖m z (X ω)‖ ≤ 1 := fun ω ↦ by
-    rw [Real.norm_eq_abs, abs_of_pos (hm_pos z (X ω))]
-    exact hm_le z (X ω)
-  have hIz_bd : ∀ ω, ‖Iz ω‖ ≤ 1 := fun ω ↦ by
+  have hm_bd : ∀ᵐ ω ∂μ, ‖m z (X ω)‖ ≤ 1 := by
+    filter_upwards [hm_pos z, hm_le z] with ω hp hl
+    rw [Real.norm_eq_abs, abs_of_pos hp]
+    exact hl
+  have hIz_bd : ∀ᵐ ω ∂μ, ‖Iz ω‖ ≤ 1 := Filter.Eventually.of_forall fun ω ↦ by
     by_cases h : ω ∈ Z ⁻¹' {z} <;> simp [Iz, h]
   have h_ind : ∀ T : Set ℝ, MeasurableSet T →
       ∫ ω in X ⁻¹' S, Iz ω * (f ⁻¹' T).indicator (fun _ ↦ (1 : ℝ)) ω ∂μ =
@@ -628,8 +637,7 @@ private lemma setIntegral_indicator_mul_eq_of_condIndepFun {Ω 𝒳 : Type*} [Me
       (integrable_const (1 : ℝ)).indicator (hf_meas hT)
     have hmfT_int :
         Integrable (fun ω ↦ m z (X ω) * (f ⁻¹' T).indicator (fun _ ↦ (1 : ℝ)) ω) μ :=
-      hfT_int.bdd_mul (hm_sm.mono hX.comap_le).aestronglyMeasurable
-        (Filter.Eventually.of_forall hm_bd)
+      hfT_int.bdd_mul (hm_sm.mono hX.comap_le).aestronglyMeasurable hm_bd
     have hS_comap : MeasurableSet[m𝒳.comap X] (X ⁻¹' S) := ⟨S, hS, rfl⟩
     rw [show (∫ ω in X ⁻¹' S, Iz ω * (f ⁻¹' T).indicator (fun _ ↦ (1 : ℝ)) ω ∂μ) =
         ∫ ω in X ⁻¹' S, (Z ⁻¹' {z} ∩ f ⁻¹' T).indicator (fun _ ↦ (1 : ℝ)) ω ∂μ by rw [hmul]]
@@ -645,16 +653,16 @@ private lemma setIntegral_indicator_mul_eq_of_condIndepFun {Ω 𝒳 : Type*} [Me
     rw [hω1, hω3]
     dsimp only [Pi.mul_apply]
     rw [hω2]
-  have h_sf_int : ∀ (w : Ω → ℝ), Measurable w → (∀ ω, ‖w ω‖ ≤ 1) → ∀ (φ : SimpleFunc ℝ ℝ),
+  have h_sf_int : ∀ (w : Ω → ℝ), Measurable w → (∀ᵐ ω ∂μ, ‖w ω‖ ≤ 1) → ∀ (φ : SimpleFunc ℝ ℝ),
       IntegrableOn (fun ω ↦ w ω * φ (f ω)) (X ⁻¹' S) μ := by
     intro w hw_meas hw_bd φ
     obtain ⟨C, hC⟩ := φ.exists_forall_norm_le
     refine ((integrable_const C).mono'
-      (hw_meas.mul (φ.comp f hf_meas).measurable).aestronglyMeasurable
-      (Filter.Eventually.of_forall fun ω ↦ ?_)).integrableOn
+      (hw_meas.mul (φ.comp f hf_meas).measurable).aestronglyMeasurable ?_).integrableOn
+    filter_upwards [hw_bd] with ω hω
     dsimp only [Pi.mul_apply, SimpleFunc.coe_comp, Function.comp_apply]
     rw [norm_mul]
-    calc ‖w ω‖ * ‖φ (f ω)‖ ≤ 1 * C := mul_le_mul (hw_bd ω) (hC (f ω)) (norm_nonneg _) zero_le_one
+    calc ‖w ω‖ * ‖φ (f ω)‖ ≤ 1 * C := mul_le_mul hω (hC (f ω)) (norm_nonneg _) zero_le_one
       _ = C := one_mul C
   have hIz_meas : Measurable Iz := measurable_const.indicator (hZ (MeasurableSet.singleton z))
   have hm_meas' : Measurable (fun ω ↦ m z (X ω)) := (hm_meas z).comp hX
@@ -686,23 +694,25 @@ private lemma setIntegral_indicator_mul_eq_of_condIndepFun {Ω 𝒳 : Type*} [Me
         integral_add (h_sf_int _ hm_meas' hm_bd φ₁) (h_sf_int _ hm_meas' hm_bd φ₂),
         h₁, h₂]
   let φ : ℕ → SimpleFunc ℝ ℝ := SimpleFunc.approxOn id measurable_id Set.univ 0 (Set.mem_univ 0)
-  have h_dom : ∀ (w : Ω → ℝ), Measurable w → (∀ ω, ‖w ω‖ ≤ 1) →
+  have h_dom : ∀ (w : Ω → ℝ), Measurable w → (∀ᵐ ω ∂μ, ‖w ω‖ ≤ 1) →
       Tendsto (fun n ↦ ∫ ω in X ⁻¹' S, w ω * φ n (f ω) ∂μ) atTop
         (𝓝 (∫ ω in X ⁻¹' S, w ω * f ω ∂μ)) := by
     intro w hw_meas hw_bd
+    have h_ae : ∀ᵐ ω ∂μ.restrict (X ⁻¹' S), ‖w ω‖ ≤ 1 := ae_restrict_of_ae hw_bd
     refine tendsto_integral_of_dominated_convergence (fun ω ↦ 2 * ‖f ω‖)
       (fun n ↦ (hw_meas.mul ((φ n).comp f hf_meas).measurable).aestronglyMeasurable)
       (hf_int.norm.const_mul 2).integrableOn
-      (fun n ↦ Filter.Eventually.of_forall fun ω ↦ ?_)
-      (Filter.Eventually.of_forall fun ω ↦ ?_)
-    · have happrox : ‖φ n (f ω)‖ ≤ ‖f ω‖ + ‖f ω‖ :=
-        SimpleFunc.norm_approxOn_zero_le hf_meas (Set.mem_univ (0 : ℝ)) ω n
-      rw [norm_mul]
-      calc ‖w ω‖ * ‖φ n (f ω)‖
-          ≤ 1 * (‖f ω‖ + ‖f ω‖) := mul_le_mul (hw_bd ω) happrox (norm_nonneg _) zero_le_one
-        _ = 2 * ‖f ω‖ := by ring
-    · exact (SimpleFunc.tendsto_approxOn measurable_id (Set.mem_univ (0 : ℝ))
-        (x := f ω) (by simp)).const_mul (w ω)
+      (fun n ↦ by
+        filter_upwards [h_ae] with ω hω
+        have happrox : ‖φ n (f ω)‖ ≤ ‖f ω‖ + ‖f ω‖ :=
+          SimpleFunc.norm_approxOn_zero_le hf_meas (Set.mem_univ (0 : ℝ)) ω n
+        rw [norm_mul]
+        calc ‖w ω‖ * ‖φ n (f ω)‖
+            ≤ 1 * (‖f ω‖ + ‖f ω‖) := mul_le_mul hω happrox (norm_nonneg _) zero_le_one
+          _ = 2 * ‖f ω‖ := by ring)
+      (Filter.Eventually.of_forall fun ω ↦
+        (SimpleFunc.tendsto_approxOn measurable_id (Set.mem_univ (0 : ℝ))
+          (x := f ω) (by simp)).const_mul (w ω))
   exact tendsto_nhds_unique ((h_dom Iz hIz_meas hIz_bd).congr fun n ↦ h_simple (φ n))
     (h_dom _ hm_meas' hm_bd)
 
@@ -713,7 +723,7 @@ private lemma integral_nuisance_eq_integral_potential {Ω 𝒳 : Type*} [Measura
     (hOZ : ∀ ω, (O ω).2.2.1 = Z ω) (hOX : ∀ ω, covariate (O ω) = X ω)
     {P : Measure (Obs 𝒳)} (hP : P = μ.map O)
     {m : Bool → 𝒳 → ℝ} (hm_meas : ∀ z, Measurable (m z))
-    (hm_pos : ∀ z x, 0 < m z x) (hm_le : ∀ z x, m z x ≤ 1)
+    (hm_pos : ∀ z, ∀ᵐ ω ∂μ, 0 < m z (X ω)) (hm_le : ∀ z, ∀ᵐ ω ∂μ, m z (X ω) ≤ 1)
     (hm_ind_ce : ∀ z,
       μ[(Z ⁻¹' {z}).indicator (fun _ ↦ (1 : ℝ)) | m𝒳.comap X] =ᵐ[μ] fun ω ↦ m z (X ω))
     {h_obs : Obs 𝒳 → ℝ} (hh_obs_meas : Measurable h_obs)
@@ -744,15 +754,14 @@ private lemma integral_nuisance_eq_integral_potential {Ω 𝒳 : Type*} [Measura
     exact hη_P_int z
   have hm_sm : StronglyMeasurable[m𝒳.comap X] (fun ω ↦ m z (X ω)) :=
     ((hm_meas z).comp (comap_measurable X)).stronglyMeasurable
-  have hm_bd : ∀ ω, ‖m z (X ω)‖ ≤ 1 := fun ω ↦ by
-    rw [Real.norm_eq_abs, abs_of_pos (hm_pos z (X ω))]
-    exact hm_le z (X ω)
+  have hm_bd : ∀ᵐ ω ∂μ, ‖m z (X ω)‖ ≤ 1 := by
+    filter_upwards [hm_pos z, hm_le z] with ω hp hl
+    rw [Real.norm_eq_abs, abs_of_pos hp]
+    exact hl
   have hmU_int : Integrable (fun ω ↦ m z (X ω) * U_pot z ω) μ :=
-    (hU_pot_int z).bdd_mul (hm_sm.mono hX.comap_le).aestronglyMeasurable
-      (Filter.Eventually.of_forall hm_bd)
+    (hU_pot_int z).bdd_mul (hm_sm.mono hX.comap_le).aestronglyMeasurable hm_bd
   have hmη_int : Integrable (fun ω ↦ m z (X ω) * η z (X ω)) μ :=
-    hη_int.bdd_mul (hm_sm.mono hX.comap_le).aestronglyMeasurable
-      (Filter.Eventually.of_forall hm_bd)
+    hη_int.bdd_mul (hm_sm.mono hX.comap_le).aestronglyMeasurable hm_bd
   have hmη_sm : StronglyMeasurable[m𝒳.comap X] (fun ω ↦ m z (X ω) * η z (X ω)) :=
     (((hm_meas z).mul (hη_meas z)).comp (comap_measurable X)).stronglyMeasurable
   have hce_prod :
@@ -806,8 +815,8 @@ private lemma integral_nuisance_eq_integral_potential {Ω 𝒳 : Type*} [Measura
     exact h_ceB'.symm
   have hpull := condExp_mul_of_stronglyMeasurable_left hm_sm hmU_int (hU_pot_int z)
   have hae : (fun ω ↦ η z (X ω)) =ᵐ[μ] μ[U_pot z | m𝒳.comap X] := by
-    filter_upwards [hce_prod, hpull] with ω h1 h2
-    exact mul_left_cancel₀ (hm_pos z (X ω)).ne' (h1.symm.trans h2)
+    filter_upwards [hce_prod, hpull, hm_pos z] with ω h1 h2 hpos
+    exact mul_left_cancel₀ hpos.ne' (h1.symm.trans h2)
   have hint_eq : ∫ o, η z (covariate o) ∂P = ∫ ω, η z (X ω) ∂μ := by
     change ∫ o, (η z ∘ covariate) o ∂P = ∫ ω, η z (X ω) ∂μ
     rw [hP, integral_map hO.aemeasurable
@@ -819,7 +828,7 @@ private lemma integral_nuisance_eq_integral_potential {Ω 𝒳 : Type*} [Measura
 under potential-outcome exclusion `Y(z, a) = Y(a)`, covariate-conditional instrument independence
 `CondIndepFun (m𝒳.comap X) hX.comap_le Z (fun ω ↦ (D false ω, D true ω, Y₀ ω, Y₁ ω)) μ`,
 instrument monotonicity `IsMonotoneInstrument D μ`, positive complier measure
-`μ (complierSet D) ≠ 0`, and positive conditional propensity bounds `0 < c_m ≤ m z x`, the
+`μ (complierSet D) ≠ 0`, and almost-sure propensity overlap `0 < m true (covariate o) < 1`, the
 population functional `lateFunctional P r g` equals `localAvgTreatmentEffect D Y₀ Y₁ μ`. -/
 theorem lateFunctional_eq_localAvgTreatmentEffect {Ω : Type*} [MeasurableSpace Ω]
     [StandardBorelSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -828,9 +837,10 @@ theorem lateFunctional_eq_localAvgTreatmentEffect {Ω : Type*} [MeasurableSpace 
     (hD0 : Measurable (D false)) (hD1 : Measurable (D true))
     {Y₀ Y₁ : Ω → ℝ} (hY0_meas : Measurable Y₀) (hY1_meas : Measurable Y₁)
     (hY0_int : Integrable Y₀ μ) (hY1_int : Integrable Y₁ μ)
-    {P : Measure (Obs 𝒳)} {m r g : Bool → 𝒳 → ℝ} {c_m : ℝ}
+    {P : Measure (Obs 𝒳)} {m r g : Bool → 𝒳 → ℝ}
     (hP : P = μ.map (fun ω ↦ ((if D (Z ω) ω then Y₁ ω else Y₀ ω), D (Z ω) ω, Z ω, X ω)))
-    (hnuis : IsTrueNuisance P m r g) (hc_pos : 0 < c_m) (hm_pos : ∀ z x, c_m ≤ m z x)
+    (hnuis : IsTrueNuisance P m r g)
+    (hm_pos : ∀ᵐ o ∂P, 0 < m true (covariate o) ∧ m true (covariate o) < 1)
     (hg_int : ∀ z, Integrable (fun o : Obs 𝒳 ↦ g z (covariate o)) P)
     (hr_int : ∀ z, Integrable (fun o : Obs 𝒳 ↦ r z (covariate o)) P)
     (hind : CondIndepFun (m𝒳.comap X) hX.comap_le Z
@@ -851,12 +861,24 @@ theorem lateFunctional_eq_localAvgTreatmentEffect {Ω : Type*} [MeasurableSpace 
   have hY_obs_meas : Measurable Y_obs :=
     Measurable.ite (hDZ (MeasurableSet.singleton true)) hY1_meas hY0_meas
   have hO : Measurable O := hY_obs_meas.prodMk (hDZ.prodMk (hZ.prodMk hX))
-  have hm_pos' : ∀ z x, 0 < m z x := fun z x ↦ hc_pos.trans_le (hm_pos z x)
-  have hm_le : ∀ z x, m z x ≤ 1 := by
-    intro z x
+  have hm_pos_μ : ∀ᵐ ω ∂μ, 0 < m true (X ω) ∧ m true (X ω) < 1 := by
+    have hset : MeasurableSet {o : Obs 𝒳 | 0 < m true (covariate o) ∧ m true (covariate o) < 1} :=
+      (measurableSet_lt measurable_const ((hm_meas true).comp measurable_covariate)).inter
+        (measurableSet_lt ((hm_meas true).comp measurable_covariate) measurable_const)
+    have hmap : ∀ᵐ o ∂(μ.map O), 0 < m true (covariate o) ∧ m true (covariate o) < 1 :=
+      hP ▸ hm_pos
+    exact ((ae_map_iff hO.aemeasurable hset).mp hmap).mono fun ω hω ↦ by
+      simpa [O, covariate] using hω
+  have hm_pos' : ∀ z, ∀ᵐ ω ∂μ, 0 < m z (X ω) := fun z ↦ by
+    filter_upwards [hm_pos_μ] with ω ⟨h0, h1⟩
     cases z
-    · linarith [hm_sum x, hm_pos' true x]
-    · linarith [hm_sum x, hm_pos' false x]
+    · linarith [hm_sum (X ω)]
+    · exact h0
+  have hm_le : ∀ z, ∀ᵐ ω ∂μ, m z (X ω) ≤ 1 := fun z ↦ by
+    filter_upwards [hm_pos_μ] with ω ⟨h0, h1⟩
+    cases z
+    · linarith [hm_sum (X ω)]
+    · exact h1.le
   have hm_ind_ce : ∀ z,
       μ[(Z ⁻¹' {z}).indicator (fun _ ↦ (1 : ℝ)) | m𝒳.comap X] =ᵐ[μ] fun ω ↦ m z (X ω) :=
     condExp_indicator_instrument_eq hX hZ hO (fun _ ↦ rfl) (fun _ ↦ rfl) hP
@@ -1174,7 +1196,7 @@ theorem exists_lateIdentification_witness :
     rw [← lateFunctional_eq_localAvgTreatmentEffect hX measurable_fst
       measurable_const measurable_const measurable_const (measurable_of_finite Y₁)
       (integrable_const 0) hY1_int
-      rfl hnuis (by norm_num : (0 : ℝ) < 1 / 4) (fun _ _ ↦ by norm_num [m])
+      rfl hnuis (Filter.Eventually.of_forall fun _ ↦ by norm_num [m])
       hg_int hr_int hind hmono hcomp_ne]
     exact hlate
   refine ⟨μ, hμ_prob, X, hX, Z, D, Y₀, Y₁, m, r, g, measurable_fst,

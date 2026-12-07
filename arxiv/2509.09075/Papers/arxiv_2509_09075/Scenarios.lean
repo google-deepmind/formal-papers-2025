@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chloe Ngo, Christian Parkinson, Weinan
    Wang, "Optimal Control of an SIR Model with Noncompliance as a Social Contagion",
-   arXiv:2509.09075 (v1), https://arxiv.org/abs/2509.09075. Original paper copyright (c) 2026
+   arXiv:2509.09075 (v3), https://arxiv.org/abs/2509.09075. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
 Concrete cost functional (`\eqref{eq:rl}`), closed-form Borel-measurable SQH pointwise minimizer
 `policyAuxHMinimizer` (unconditional Algorithm 1 convergence on `\eqref{eq:rl}`), $L^1$
 bang-no-bang property ($d_2 = 0$), invariant initial condition `paperInitState`, and joint
-non-vacuity across Figure 1 Scenarios 1–3 (`arXiv:2509.09075v1`).
+non-vacuity across Figure 1 Scenarios 1–3 (`arXiv:2509.09075v3`).
 
 ## Source correspondence
 

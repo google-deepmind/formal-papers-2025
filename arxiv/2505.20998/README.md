@@ -1,18 +1,20 @@
-# Formalization of `arXiv:2505.20998v1` (*Compression and complexity for sumset sizes in additive number theory*)
+# Formalization of `arXiv:2505.20998v2` (*Compression and complexity for sumset sizes in additive number theory*)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Compression and complexity for sumset sizes in additive number theory*
 - **Author(s)**: Melvyn B. Nathanson
 - **Copyright**: Copyright © 2026 Melvyn B. Nathanson (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.20998 (`arXiv:2505.20998v1`); DOI: https://doi.org/10.1016/j.jnt.2025.09.025; Journal of Number Theory (Rank #80)
+- **Source**: https://arxiv.org/abs/2505.20998 (`arXiv:2505.20998v2`); DOI: https://doi.org/10.1016/j.jnt.2025.09.025; Journal of Number Theory (Rank #80)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Source version & compiled range**: Covers the entire compiled manuscript in `Compression_of_sumsets.tex` (`arXiv:2505.20998v1`, Journal of Number Theory accepted manuscript dated September 15, 2025; `\maketitle` through `\end{document}`, lines 1–1434). Lines 1435–1605 follow `\end{document}` as uncompiled draft open-problem notes and are intentionally excluded from formalization.
+- **Source version & compiled range**: Covers the entire compiled manuscript in `Compression_of_sumsets.tex` (`arXiv:2505.20998v2`, Journal of Number Theory accepted manuscript dated September 15, 2025; `\maketitle` through `\end{document}`, lines 1–1434). Lines 1435–1605 follow `\end{document}` as uncompiled draft open-problem notes and are intentionally excluded from formalization.
 - **Verification status**: Every theorem in Sections 1–5—including the base-$g$ Freiman isomorphism, Euclidean/lattice compression, $N(2, k) \le 2^k$, $\mathcal{R}_{\mathbb{Z}}(3, 3) = \{7, 9, 10\}$, $N(3, 3) = 5$, and the Kravitz–Nathanson upper bound $N(h, k) < 4(8h)^{k-1}$—is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 ## Architecture & Module Map
@@ -41,14 +43,14 @@ All paper-specific declarations are isolated inside `namespace Papers.arxiv_2505
 
 ### Statement Discrepancies & Sharp Repairs (Section 2)
 
-1. **Uniqueness of the compression index in Theorem `compression:theorem:Delta-1` (`Compression_of_sumsets.tex:369–398`, `arXiv:2505.20998v1`)**:
+1. **Uniqueness of the compression index in Theorem `compression:theorem:Delta-1` (`Compression_of_sumsets.tex:369–398`, `arXiv:2505.20998v2`)**:
    - **Literal statement vs. counterexample**: Lines 372–377 state that for any positive integer $h \ge 1$ and $k \ge 3$, if $a_{j+1} - a_j = 1 + \delta_j + (h - 1)\max(a_j - a_1, a_k - a_{j+1})$ for some $j \in [1, k - 1]$ and $\delta_j > 0$, then $j$ is unique. At $h = 1$, the $(h - 1)\max(\dots)$ term vanishes identically, so $a_{j+1} - a_j = 1 + \delta_j \ge 2$ can hold at multiple indices simultaneously. Specifically, for $k = 3$, $h = 1$, and $A = \{0, 2, 4\}$, both $j = 0$ ($\delta = 1$) and $j = 1$ ($\delta = 1$) satisfy the gap equality.
    - **Formalized counterexample & sharp repair**:
      - Disproof of the literal $h \ge 1$ uniqueness claim (under standard Lean axioms): `Papers.arxiv_2505_20998.disproof_unique_compression_index_one_left`.
      - Compression construction for all $h \ge 1$ and $j + 1 < k$: `Papers.arxiv_2505_20998.compress_delta_one_int`.
      - Sharp repaired uniqueness for $h \ge 2$: `Papers.arxiv_2505_20998.unique_compression_index_delta_one` (consistent with Theorem `compression:theorem:big` at `Compression_of_sumsets.tex:834`, which assumes $h \ge 2$).
 
-2. **Index range $j \in [1, h - 1]$ vs. $j \in [1, k - 1]$ in Theorem `compression:theorem:ShortForm` (`Compression_of_sumsets.tex:594–609`, `arXiv:2505.20998v1`)**:
+2. **Index range $j \in [1, h - 1]$ vs. $j \in [1, k - 1]$ in Theorem `compression:theorem:ShortForm` (`Compression_of_sumsets.tex:594–609`, `arXiv:2505.20998v2`)**:
    - **Literal statement vs. counterexample**: Line 600 assumes the compression inequality only for $j \in [1, h - 1]$ (`j + 1 < h` in 0-based indexing), leaving gaps at indices $j \ge h$ unconstrained whenever $h < k$. Taking $k = 4$, $h = 2$, and $A = \{0, 1, 2, 10\}$ ($a_0 = 0$), the compression inequality holds for $j \in [1, h - 1] = \{1\}$ (0-based $j = 0$), $r = 2$ (1-based $3 \in [2, 3]$) is the unique index with $a_1 + a_2 = 3 < 10 \le 2 + 10 = a_2 + a_3$, yet at $j = 2$ (1-based $3 \in [r, k - 1]$) the bound requires $10 \le 1 + 2 \cdot 2 = 5$, which fails. (At `Compression_of_sumsets.tex:674`, the worked example for $k = 7, h = 3$ explicitly verifies $j \in [1, 6]$, confirming $j \in [1, k - 1]$ was intended.)
    - **Formalized counterexample & sharp repair**:
      - Disproof of the literal $j \in [1, h - 1]$ statement (under standard Lean axioms): `Papers.arxiv_2505_20998.disproof_shortForm_of_lt_h`.

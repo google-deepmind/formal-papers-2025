@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leighton Barnes, Alex Dytso, "Functional
-   uniqueness and stability of Gaussian priors in optimal L1 estimation", arXiv:2511.16864 (v1),
+   uniqueness and stability of Gaussian priors in optimal L1 estimation", arXiv:2511.16864 (v2),
    https://arxiv.org/abs/2511.16864. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Intermediate analytical estimates of Section 3.2 (Eqs. (53), (57)–(74)) of Barnes and Dytso,
 *Functional uniqueness and stability of Gaussian priors in optimal $L^1$ estimation*
-(`arXiv:2511.16864v1`).
+(`arXiv:2511.16864v2`).
 
 ## Main declarations
 

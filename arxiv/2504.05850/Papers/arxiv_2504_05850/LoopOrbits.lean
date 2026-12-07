@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oliver Schnetz, "Graphical functions with
-   spin", arXiv:2504.05850 (v1), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
+   spin", arXiv:2504.05850 (v2), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.GroupTheory.OrderOfElement
 For two involutions $\sigma_1, \sigma_2$ on a finite spin index set $I$, the subgroup generated
 by $\{\sigma_1, \sigma_2\}$ decomposes $I$ into closed alternating loops and open strings,
 providing the combinatorial loop count $L(\pi_1, \pi_2)$ used in the proofs of Lemmas
-`lemnondeg1`, `lemnondeg2`, and the three-point nondegeneracy lemma in `arXiv:2504.05850v1`.
+`lemnondeg1`, `lemnondeg2`, and the three-point nondegeneracy lemma in `arXiv:2504.05850v2`.
 
 ## Main declarations
 
@@ -31,7 +31,7 @@ providing the combinatorial loop count $L(\pi_1, \pi_2)$ used in the proofs of L
 
 ## Source correspondence
 
-Corresponds to `gft2.tex` (`arXiv:2504.05850v1`), Section 4
+Corresponds to `gft2.tex` (`arXiv:2504.05850v2`), Section 4
 (lines 495--500), Section 5 (lines 623--636), and Section 6 (lines 728--758).
 
 ## Formalization notes

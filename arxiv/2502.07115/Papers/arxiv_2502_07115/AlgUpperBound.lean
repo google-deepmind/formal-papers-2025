@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Patrick Jaillet, Jiashuo Jiang, Konstantina
    Mellou, Marco Molinaro, Chara Podimata, Zijie Zhou, "Online Scheduling for LLM Inference with
-   KV Cache Constraints", arXiv:2502.07115 (v1), https://arxiv.org/abs/2502.07115v1. Original
+   KV Cache Constraints", arXiv:2502.07115 (v5), https://arxiv.org/abs/2502.07115v5. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 Formalization of the dyadic bucket decomposition, peak-to-volume inequality (`claim:vol-around`,
 `claim:vol-around2`), per-bucket active span bound (`lemma:UBo`, `lemma:UBo2`), and total
 end-to-end latency upper bound (`lemma:UBAlg`, `lemma:UBAlg2`) for Algorithm 1 (`MC-SF`) in
-`arXiv:2502.07115v1` under standard Lean axioms.
+`arXiv:2502.07115v5` under standard Lean axioms.
 
 ## Main declarations
 

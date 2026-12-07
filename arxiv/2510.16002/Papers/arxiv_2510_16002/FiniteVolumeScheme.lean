@@ -69,7 +69,7 @@ finite volumes numerical schemes for the 2D rotating NLSWE in spherical coordina
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_16002
 
@@ -96,28 +96,28 @@ structure CartesianCell2D where
   hdφ : 0 < dφ
 
 /-- Coordinate area $|V_i| = \Delta\theta \, \Delta\varphi$ of a Cartesian cell. -/
-def cellArea (c : CartesianCell2D) : ℝ := c.dθ * c.dφ
+@[expose] def cellArea (c : CartesianCell2D) : ℝ := c.dθ * c.dφ
 
-@[simp] theorem cellArea_def (c : CartesianCell2D) : cellArea c = c.dθ * c.dφ := rfl
+theorem cellArea_def (c : CartesianCell2D) : cellArea c = c.dθ * c.dφ := rfl
 
 theorem cellArea_pos (c : CartesianCell2D) : 0 < cellArea c := mul_pos c.hdθ c.hdφ
 
 /-- Western edge coordinate $\theta_{i-1/2} = \theta_i - \Delta\theta / 2$. -/
-noncomputable def θLeft (c : CartesianCell2D) : ℝ := c.θc - c.dθ / 2
+@[expose] noncomputable def θLeft (c : CartesianCell2D) : ℝ := c.θc - c.dθ / 2
 
 /-- Eastern edge coordinate $\theta_{i+1/2} = \theta_i + \Delta\theta / 2$. -/
-noncomputable def θRight (c : CartesianCell2D) : ℝ := c.θc + c.dθ / 2
+@[expose] noncomputable def θRight (c : CartesianCell2D) : ℝ := c.θc + c.dθ / 2
 
 /-- Southern edge coordinate $\varphi_{i-1/2} = \varphi_i - \Delta\varphi / 2$. -/
-noncomputable def φBottom (c : CartesianCell2D) : ℝ := c.φc - c.dφ / 2
+@[expose] noncomputable def φBottom (c : CartesianCell2D) : ℝ := c.φc - c.dφ / 2
 
 /-- Northern edge coordinate $\varphi_{i+1/2} = \varphi_i + \Delta\varphi / 2$. -/
-noncomputable def φTop (c : CartesianCell2D) : ℝ := c.φc + c.dφ / 2
+@[expose] noncomputable def φTop (c : CartesianCell2D) : ℝ := c.φc + c.dφ / 2
 
-@[simp] theorem θLeft_def (c : CartesianCell2D) : θLeft c = c.θc - c.dθ / 2 := rfl
-@[simp] theorem θRight_def (c : CartesianCell2D) : θRight c = c.θc + c.dθ / 2 := rfl
-@[simp] theorem φBottom_def (c : CartesianCell2D) : φBottom c = c.φc - c.dφ / 2 := rfl
-@[simp] theorem φTop_def (c : CartesianCell2D) : φTop c = c.φc + c.dφ / 2 := rfl
+theorem θLeft_def (c : CartesianCell2D) : θLeft c = c.θc - c.dθ / 2 := rfl
+theorem θRight_def (c : CartesianCell2D) : θRight c = c.θc + c.dθ / 2 := rfl
+theorem φBottom_def (c : CartesianCell2D) : φBottom c = c.φc - c.dφ / 2 := rfl
+theorem φTop_def (c : CartesianCell2D) : φTop c = c.φc + c.dφ / 2 := rfl
 
 theorem θLeft_lt_θRight (c : CartesianCell2D) : θLeft c < θRight c := by
   simp only [θLeft_def, θRight_def]; linarith [c.hdθ]
@@ -133,13 +133,13 @@ theorem φTop_sub_φBottom (c : CartesianCell2D) : φTop c - φBottom c = c.dφ 
 
 /-- Closed rectangular domain $V_i = [\theta_{i-1/2}, \theta_{i+1/2}] \times
 [\varphi_{i-1/2}, \varphi_{i+1/2}]$. -/
-noncomputable def cellSet (c : CartesianCell2D) : Set (ℝ × ℝ) :=
+@[expose] noncomputable def cellSet (c : CartesianCell2D) : Set (ℝ × ℝ) :=
   Set.Icc (θLeft c) (θRight c) ×ˢ Set.Icc (φBottom c) (φTop c)
 
 theorem cellSet_def (c : CartesianCell2D) :
     cellSet c = Set.Icc (θLeft c) (θRight c) ×ˢ Set.Icc (φBottom c) (φTop c) := rfl
 
-@[simp] theorem mem_cellSet_iff (c : CartesianCell2D) (x : ℝ × ℝ) :
+theorem mem_cellSet_iff (c : CartesianCell2D) (x : ℝ × ℝ) :
     x ∈ cellSet c ↔ θLeft c ≤ x.1 ∧ x.1 ≤ θRight c ∧ φBottom c ≤ x.2 ∧ x.2 ≤ φTop c := by
   simp only [cellSet_def, Set.mem_prod, Set.mem_Icc, and_assoc]
 
@@ -149,7 +149,7 @@ theorem center_mem_cellSet (c : CartesianCell2D) : (c.θc, c.φc) ∈ cellSet c 
     linarith [c.hdθ, c.hdφ]
 
 /-- Mid-latitude benchmark cell at $(0, \pi / 4)$ with $1^\circ$ mesh $\pi / 180$. -/
-noncomputable def sampleMidlatCell : CartesianCell2D where
+@[expose] noncomputable def sampleMidlatCell : CartesianCell2D where
   θc := 0
   φc := Real.pi / 4
   dθ := Real.pi / 180
@@ -169,7 +169,7 @@ inductive NeighborDir
   deriving DecidableEq, Repr
 
 /-- Opposite neighbor direction across a shared cell edge. -/
-def NeighborDir.opposite : NeighborDir → NeighborDir
+@[expose] def NeighborDir.opposite : NeighborDir → NeighborDir
   | .north => .south
   | .west => .east
   | .east => .west
@@ -183,7 +183,7 @@ def NeighborDir.opposite : NeighborDir → NeighborDir
     dir.opposite.opposite = dir := by cases dir <;> rfl
 
 /-- Equivalence between `NeighborDir` and `Fin 4` matching $\Omega_1, \dots, \Omega_4$. -/
-def neighborDirEquivFin4 : NeighborDir ≃ Fin 4 where
+@[expose] def neighborDirEquivFin4 : NeighborDir ≃ Fin 4 where
   toFun | .north => 0 | .west => 1 | .east => 2 | .south => 3
   invFun | ⟨0, _⟩ => .north | ⟨1, _⟩ => .west | ⟨2, _⟩ => .east | ⟨3, _⟩ => .south
   left_inv dir := by cases dir <;> rfl
@@ -198,7 +198,7 @@ theorem sum_neighborDir {M : Type*} [AddCommMonoid M] (f : NeighborDir → M) :
   simp [Fin.sum_univ_four, neighborDirEquivFin4, add_assoc]
 
 /-- Outward unit normal $\vec{n}_{i,j} = (n_{i,j}^\theta, n_{i,j}^\varphi)$ on edge `dir`. -/
-def edgeNormal : NeighborDir → ℝ × ℝ
+@[expose] def edgeNormal : NeighborDir → ℝ × ℝ
   | .north => (0, 1)
   | .west => (-1, 0)
   | .east => (1, 0)
@@ -217,7 +217,7 @@ def edgeNormal : NeighborDir → ℝ × ℝ
   cases dir <;> simp
 
 /-- Coordinate length $|E_{i,j}|$ of edge `dir` of cell `c`. -/
-def edgeLength (c : CartesianCell2D) : NeighborDir → ℝ
+@[expose] def edgeLength (c : CartesianCell2D) : NeighborDir → ℝ
   | .north => c.dθ | .west => c.dφ | .east => c.dφ | .south => c.dθ
 
 @[simp] theorem edgeLength_north (c : CartesianCell2D) : edgeLength c .north = c.dθ := rfl
@@ -229,7 +229,7 @@ theorem edgeLength_pos (c : CartesianCell2D) (dir : NeighborDir) : 0 < edgeLengt
   cases dir <;> simp [c.hdθ, c.hdφ]
 
 /-- Midpoint $\mathbf{x}_{i,j}$ of edge `dir` of cell `c`. -/
-noncomputable def edgeMidpoint (c : CartesianCell2D) : NeighborDir → ℝ × ℝ
+@[expose] noncomputable def edgeMidpoint (c : CartesianCell2D) : NeighborDir → ℝ × ℝ
   | .north => (c.θc, φTop c)
   | .west => (θLeft c, c.φc)
   | .east => (θRight c, c.φc)
@@ -246,7 +246,7 @@ noncomputable def edgeMidpoint (c : CartesianCell2D) : NeighborDir → ℝ × �
 
 /-- Parameterization $\gamma(s)$ of edge $E_{i,j}$ for $s \in [-1/2, 1/2]$ centered at
 $\mathbf{x}_{i,j} = \gamma(0)$. -/
-noncomputable def edgePoint (c : CartesianCell2D) (dir : NeighborDir) (s : ℝ) : ℝ × ℝ :=
+@[expose] noncomputable def edgePoint (c : CartesianCell2D) (dir : NeighborDir) (s : ℝ) : ℝ × ℝ :=
   match dir with
   | .north => (c.θc + s * c.dθ, φTop c)
   | .west => (θLeft c, c.φc + s * c.dφ)
@@ -275,6 +275,7 @@ theorem edgePoint_mem_cellSet (c : CartesianCell2D) (dir : NeighborDir) {s : ℝ
     refine ⟨?_, ?_, ?_, ?_⟩ <;> nlinarith
 
 /-- Neighboring cell sharing edge `dir` with `c`. -/
+@[expose]
 noncomputable def neighborCell (c : CartesianCell2D) (dir : NeighborDir) : CartesianCell2D :=
   match dir with
   | .north => ⟨c.θc, c.φc + c.dφ, c.dθ, c.dφ, c.hdθ, c.hdφ⟩
@@ -308,7 +309,7 @@ noncomputable def neighborCell (c : CartesianCell2D) (dir : NeighborDir) : Carte
 
 /-- Five-cell stencil $(\Omega_0, \Omega_1, \Omega_2, \Omega_3, \Omega_4)$ for the second-order
 scheme. -/
-noncomputable def stencil5 (c : CartesianCell2D) : Fin 5 → CartesianCell2D
+@[expose] noncomputable def stencil5 (c : CartesianCell2D) : Fin 5 → CartesianCell2D
   | ⟨0, _⟩ => c
   | ⟨1, _⟩ => neighborCell c .north
   | ⟨2, _⟩ => neighborCell c .west
@@ -323,7 +324,7 @@ noncomputable def stencil5 (c : CartesianCell2D) : Fin 5 → CartesianCell2D
 
 /-- Nine-cell $3 \times 3$ stencil $(\Omega_0, \Omega_1, \dots, \Omega_8)$ for the third-order
 scheme. -/
-noncomputable def stencil9 (c : CartesianCell2D) : Fin 9 → CartesianCell2D
+@[expose] noncomputable def stencil9 (c : CartesianCell2D) : Fin 9 → CartesianCell2D
   | ⟨0, _⟩ => c
   | ⟨1, _⟩ => ⟨c.θc - c.dθ, c.φc + c.dφ, c.dθ, c.dφ, c.hdθ, c.hdφ⟩
   | ⟨2, _⟩ => neighborCell c .north
@@ -399,7 +400,7 @@ structure CellQuadRule (K : ℕ) where
 
 /-- Construct a tensor-product 2D quadrature rule on $[-1/2, 1/2]^2$ from two `PaperLib` unit
 interval rules `qx, qy : Quadrature.UnitRule` shifted by $-1/2$. -/
-noncomputable def CellQuadRule.ofUnitRules {m n : ℕ}
+@[expose] noncomputable def CellQuadRule.ofUnitRules {m n : ℕ}
     (qx : Quadrature.UnitRule m) (qy : Quadrature.UnitRule n) : CellQuadRule (m * n) where
   nodes k :=
     let ij := finProdFinEquiv.symm k
@@ -409,15 +410,16 @@ noncomputable def CellQuadRule.ofUnitRules {m n : ℕ}
     qx.weights ij.1 * qy.weights ij.2
 
 /-- Evaluate a 2D reference cell quadrature rule on a vector-valued function. -/
-def CellQuadRule.apply {K : ℕ} {E : Type*} [AddCommMonoid E] [Module ℝ E]
+@[expose] def CellQuadRule.apply {K : ℕ} {E : Type*} [AddCommMonoid E] [Module ℝ E]
     (q : CellQuadRule K) (f : ℝ × ℝ → E) : E :=
   ∑ l : Fin K, q.weights l • f (q.nodes l)
 
-@[simp] theorem CellQuadRule.apply_def {K : ℕ} {E : Type*} [AddCommMonoid E] [Module ℝ E]
+theorem CellQuadRule.apply_def {K : ℕ} {E : Type*} [AddCommMonoid E] [Module ℝ E]
     (q : CellQuadRule K) (f : ℝ × ℝ → E) :
     q.apply f = ∑ l : Fin K, q.weights l • f (q.nodes l) := rfl
 
 /-- One-point midpoint unit quadrature rule from `PaperLib` (`gaussLegendreUnitRule 0`). -/
+@[expose]
 noncomputable def midpointRule1D : Quadrature.UnitRule 1 := Quadrature.gaussLegendreUnitRule 0
 
 theorem midpointRule1D_def : midpointRule1D = Quadrature.gaussLegendreUnitRule 0 := rfl
@@ -434,6 +436,7 @@ theorem midpointRule1D_nodes_sub_half (l : Fin 1) :
 
 /-- Two-point Gauss-Legendre unit quadrature rule from `PaperLib` (`gaussLegendreUnitRule 1`),
 giving reference nodes $\pm 1/\sqrt{12}$ on $[-1/2, 1/2]$. -/
+@[expose]
 noncomputable def gauss2Rule1D : Quadrature.UnitRule 2 := Quadrature.gaussLegendreUnitRule 1
 
 theorem gauss2Rule1D_def : gauss2Rule1D = Quadrature.gaussLegendreUnitRule 1 := rfl
@@ -474,7 +477,7 @@ theorem gauss2Rule1D_weights_one : gauss2Rule1D.weights 1 = 1 / 2 :=
   · exact gauss2Rule1D_weights_one
 
 /-- One-point cell midpoint quadrature rule built as `midpointRule1D × midpointRule1D`. -/
-noncomputable def midpointCellRule : CellQuadRule 1 :=
+@[expose] noncomputable def midpointCellRule : CellQuadRule 1 :=
   CellQuadRule.ofUnitRules midpointRule1D midpointRule1D
 
 @[simp] theorem midpointCellRule_nodes (l : Fin 1) : midpointCellRule.nodes l = (0, 0) := by
@@ -485,7 +488,7 @@ noncomputable def midpointCellRule : CellQuadRule 1 :=
 
 /-- Four-point $2 \times 2$ cell Gauss quadrature rule built as `gauss2Rule1D × gauss2Rule1D`,
 with nodes $(\pm 1/\sqrt{12}, \pm 1/\sqrt{12})$. -/
-noncomputable def gauss2x2CellRule : CellQuadRule 4 :=
+@[expose] noncomputable def gauss2x2CellRule : CellQuadRule 4 :=
   CellQuadRule.ofUnitRules gauss2Rule1D gauss2Rule1D
 
 @[simp] theorem gauss2x2CellRule_nodes_zero :
@@ -516,31 +519,33 @@ noncomputable def gauss2x2CellRule : CellQuadRule 4 :=
   simp only [gauss2x2CellRule, CellQuadRule.ofUnitRules, gauss2Rule1D_weights]; norm_num
 
 /-- Physical edge quadrature point $\gamma_{i,j}^l$ on edge `dir` of cell `c` for a `UnitRule`. -/
-noncomputable def edgeQuadPoint {n : ℕ} (c : CartesianCell2D) (dir : NeighborDir)
+@[expose] noncomputable def edgeQuadPoint {n : ℕ} (c : CartesianCell2D) (dir : NeighborDir)
     (q : Quadrature.UnitRule n) (l : Fin n) : ℝ × ℝ :=
   edgePoint c dir (q.nodes l - 1 / 2)
 
-@[simp] theorem edgeQuadPoint_def {n : ℕ} (c : CartesianCell2D) (dir : NeighborDir)
+theorem edgeQuadPoint_def {n : ℕ} (c : CartesianCell2D) (dir : NeighborDir)
     (q : Quadrature.UnitRule n) (l : Fin n) :
     edgeQuadPoint c dir q l = edgePoint c dir (q.nodes l - 1 / 2) := rfl
 
 theorem edgeQuadPoint_midpoint (c : CartesianCell2D) (dir : NeighborDir) (l : Fin 1) :
-    edgeQuadPoint c dir midpointRule1D l = edgeMidpoint c dir := by simp
+    edgeQuadPoint c dir midpointRule1D l = edgeMidpoint c dir := by
+  simp [edgeQuadPoint_def]
 
 /-- Physical cell quadrature point $\mathbf{x}_i^l$ inside cell `c`. -/
-noncomputable def cellQuadPoint {K : ℕ} (c : CartesianCell2D) (q : CellQuadRule K)
+@[expose] noncomputable def cellQuadPoint {K : ℕ} (c : CartesianCell2D) (q : CellQuadRule K)
     (l : Fin K) : ℝ × ℝ :=
   (c.θc + (q.nodes l).1 * c.dθ, c.φc + (q.nodes l).2 * c.dφ)
 
-@[simp] theorem cellQuadPoint_def {K : ℕ} (c : CartesianCell2D) (q : CellQuadRule K) (l : Fin K) :
+theorem cellQuadPoint_def {K : ℕ} (c : CartesianCell2D) (q : CellQuadRule K) (l : Fin K) :
     cellQuadPoint c q l = (c.θc + (q.nodes l).1 * c.dθ, c.φc + (q.nodes l).2 * c.dφ) := rfl
 
 theorem cellQuadPoint_midpoint (c : CartesianCell2D) (l : Fin 1) :
-    cellQuadPoint c midpointCellRule l = (c.θc, c.φc) := by simp
+    cellQuadPoint c midpointCellRule l = (c.θc, c.φc) := by
+  simp [cellQuadPoint_def]
 
 /-- Evaluate a `PaperLib` 1D unit quadrature rule along edge `dir` of cell `c` (parameterized
 over $s \in [-1/2, 1/2]$ via `Quadrature.UnitRule.evalInterval (-1 / 2) 1`). -/
-noncomputable def unitRuleApplyOn {n : ℕ} {E : Type*} [AddCommMonoid E] [Module ℝ E]
+@[expose] noncomputable def unitRuleApplyOn {n : ℕ} {E : Type*} [AddCommMonoid E] [Module ℝ E]
     (q : Quadrature.UnitRule n) (c : CartesianCell2D) (dir : NeighborDir)
     (f : ℝ × ℝ → E) : E :=
   q.evalInterval (-1 / 2 : ℝ) 1 (fun s => f (edgePoint c dir s))
@@ -559,11 +564,11 @@ theorem unitRuleApplyOn_eq_sum {n : ℕ} {E : Type*} [AddCommMonoid E] [Module �
   rw [show (-1 / 2 : ℝ) + q.nodes l = q.nodes l - 1 / 2 by ring]
 
 /-- Evaluate a 2D cell quadrature rule on cell `c`. -/
-noncomputable def CellQuadRule.applyOn {K : ℕ} {E : Type*} [AddCommMonoid E] [Module ℝ E]
+@[expose] noncomputable def CellQuadRule.applyOn {K : ℕ} {E : Type*} [AddCommMonoid E] [Module ℝ E]
     (q : CellQuadRule K) (c : CartesianCell2D) (f : ℝ × ℝ → E) : E :=
   ∑ l : Fin K, q.weights l • f (cellQuadPoint c q l)
 
-@[simp] theorem CellQuadRule.applyOn_def {K : ℕ} {E : Type*} [AddCommMonoid E] [Module ℝ E]
+theorem CellQuadRule.applyOn_def {K : ℕ} {E : Type*} [AddCommMonoid E] [Module ℝ E]
     (q : CellQuadRule K) (c : CartesianCell2D) (f : ℝ × ℝ → E) :
     q.applyOn c f = ∑ l : Fin K, q.weights l • f (cellQuadPoint c q l) := rfl
 
@@ -729,11 +734,11 @@ theorem cellGauss2x2_exact_bicubic (c : CartesianCell2D) (a : Fin 4 → Fin 4 �
 /-! ### 3. 1D PVM and 2D Path-Conservative Fluctuations -/
 
 /-- Evaluate a polynomial $P_n(x)$ on a $3 \times 3$ real matrix $A$. -/
-noncomputable def evalMatrixPoly (P : Polynomial ℝ) (A : Matrix (Fin 3) (Fin 3) ℝ) :
+@[expose] noncomputable def evalMatrixPoly (P : Polynomial ℝ) (A : Matrix (Fin 3) (Fin 3) ℝ) :
     Matrix (Fin 3) (Fin 3) ℝ :=
   Polynomial.aeval A P
 
-@[simp] theorem evalMatrixPoly_def (P : Polynomial ℝ) (A : Matrix (Fin 3) (Fin 3) ℝ) :
+theorem evalMatrixPoly_def (P : Polynomial ℝ) (A : Matrix (Fin 3) (Fin 3) ℝ) :
     evalMatrixPoly P A = Polynomial.aeval A P := rfl
 
 theorem evalMatrixPoly_eq_sum (P : Polynomial ℝ) (A : Matrix (Fin 3) (Fin 3) ℝ) :
@@ -742,15 +747,15 @@ theorem evalMatrixPoly_eq_sum (P : Polynomial ℝ) (A : Matrix (Fin 3) (Fin 3) �
   simp [map_sum, Polynomial.aeval_monomial, ← Algebra.smul_def]
 
 /-- Roe-averaged normal velocity $\tilde{u}_1$ for system `(SM1.1)`. -/
-noncomputable def roeU1 (UL UR : Fin 3 → ℝ) : ℝ :=
+@[expose] noncomputable def roeU1 (UL UR : Fin 3 → ℝ) : ℝ :=
   (UL 1 / Real.sqrt (UL 0) + UR 1 / Real.sqrt (UR 0)) / (Real.sqrt (UL 0) + Real.sqrt (UR 0))
 
 /-- Roe-averaged tangential velocity $\tilde{u}_2$ for system `(SM1.1)`. -/
-noncomputable def roeU2 (UL UR : Fin 3 → ℝ) : ℝ :=
+@[expose] noncomputable def roeU2 (UL UR : Fin 3 → ℝ) : ℝ :=
   (UL 2 / Real.sqrt (UL 0) + UR 2 / Real.sqrt (UR 0)) / (Real.sqrt (UL 0) + Real.sqrt (UR 0))
 
 /-- Standard Roe matrix $J_F(g, \sigma, U_{\sigma,L}, U_{\sigma,R})$ for `(SM1.1)`. -/
-noncomputable def roeMatrix1D (g σ : ℝ) (UL UR : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+@[expose] noncomputable def roeMatrix1D (g σ : ℝ) (UL UR : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   let hHalf := g * (UL 0 + UR 0) / (2 * σ)
   let u1 := roeU1 UL UR
   let u2 := roeU2 UL UR
@@ -800,7 +805,7 @@ theorem roeMatrix1D_mulVec_sub (g σ : ℝ) (UL UR : Fin 3 → ℝ)
 (\eta_{\sigma,R} - \eta_{\sigma,L}) T^p(h_{1/2})$ whenever $h_{1/2} - \tilde{u}_1^2 \neq 0$,
 agreeing with $J_F^{-1}\big((\eta_{\sigma,R} - \eta_{\sigma,L}) T^p(h_{1/2})\big)$ whenever
 $\det J_F \neq 0$ and extending smoothly across the shear surface $\tilde{u}_1 = 0$. -/
-noncomputable def roePressurePreimage (g σ : ℝ) (UL UR : Fin 3 → ℝ)
+@[expose] noncomputable def roePressurePreimage (g σ : ℝ) (UL UR : Fin 3 → ℝ)
     (ησL ησR : ℝ) : Fin 3 → ℝ :=
   let hHalf := g * (UL 0 + UR 0) / (2 * σ)
   let u1 := roeU1 UL UR
@@ -863,7 +868,7 @@ theorem roeMatrix1D_inv_pressure_eq_preimage (g σ : ℝ) (UL UR : Fin 3 → ℝ
 U_{\sigma,R}, \eta_{\sigma,R})$ from `(SM1.2)`, using the smooth acoustic pressure preimage
 `roePressurePreimage` (which agrees identically with $J_F^{-1} T^p(h_{1/2})(\eta_{\sigma,R} -
 \eta_{\sigma,L})$ wherever $\det J_F \neq 0$ and remains smooth across $\tilde{u}_1 = 0$). -/
-noncomputable def fluctuation1D (g : ℝ) (P : Polynomial ℝ) (σ : ℝ)
+@[expose] noncomputable def fluctuation1D (g : ℝ) (P : Polynomial ℝ) (σ : ℝ)
     (UL : Fin 3 → ℝ) (ησL : ℝ) (UR : Fin 3 → ℝ) (ησR : ℝ) : Fin 3 → ℝ :=
   let hHalf := g * (UL 0 + UR 0) / (2 * σ)
   let JF := roeMatrix1D g σ UL UR
@@ -873,13 +878,13 @@ noncomputable def fluctuation1D (g : ℝ) (P : Polynomial ℝ) (σ : ℝ)
     (1 / 2 : ℝ) • (QHalf *ᵥ (UR - UL + roePressurePreimage g σ UL UR ησL ησR))
 
 /-- 2D rotated path-conservative fluctuation $\mathcal{D}_{i,j}^-(\gamma)$ from `(3.2)`. -/
-noncomputable def fluctuation2D (g : ℝ) (P : Polynomial ℝ) (n : ℝ × ℝ) (σ : ℝ)
+@[expose] noncomputable def fluctuation2D (g : ℝ) (P : Polynomial ℝ) (n : ℝ × ℝ) (σ : ℝ)
     (wL : Fin 3 → ℝ) (ησL : ℝ) (wR : Fin 3 → ℝ) (ησR : ℝ) : Fin 3 → ℝ :=
   let ν := unitNormalNu n.1 n.2 σ
   (rotMatrix ν)⁻¹ *ᵥ fluctuation1D g P σ (rotMatrix ν *ᵥ wL) ησL (rotMatrix ν *ᵥ wR) ησR
 
 /-- 2D edge numerical flux $F_{\vec{n}}(W_L) + \delta \, \mathcal{D}_{i,j}^-$. -/
-noncomputable def numericalFlux2D (g : ℝ) (P : Polynomial ℝ) (n : ℝ × ℝ) (σ : ℝ)
+@[expose] noncomputable def numericalFlux2D (g : ℝ) (P : Polynomial ℝ) (n : ℝ × ℝ) (σ : ℝ)
     (wL : Fin 3 → ℝ) (ησL : ℝ) (wR : Fin 3 → ℝ) (ησR : ℝ) : Fin 3 → ℝ :=
   normalFlux n.1 n.2 (augState4 wL σ) +
     normalDelta n.1 n.2 σ • fluctuation2D g P n σ wL ησL wR ησR
@@ -1251,7 +1256,7 @@ theorem fluctuation2D_sub_bound (g : ℝ) (P : Polynomial ℝ) (n : ℝ × ℝ) 
 /-! ### 4. Semidiscrete Path-Conservative Finite Volume Scheme -/
 
 /-- Edge flux-plus-fluctuation integrand on neighbor edge `dir`. -/
-noncomputable def semidiscreteEdgeIntegrand (g : ℝ) (Pvisc : Polynomial ℝ) (σ : ℝ × ℝ → ℝ)
+@[expose] noncomputable def semidiscreteEdgeIntegrand (g : ℝ) (Pvisc : Polynomial ℝ) (σ : ℝ × ℝ → ℝ)
     (wMinus wPlus : NeighborDir → ℝ × ℝ → Fin 3 → ℝ)
     (ησMinus ησPlus : NeighborDir → ℝ × ℝ → ℝ) (dir : NeighborDir) (γ : ℝ × ℝ) : Fin 3 → ℝ :=
   numericalFlux2D g Pvisc (edgeNormal dir) (σ γ)
@@ -1265,7 +1270,7 @@ theorem semidiscreteEdgeIntegrand_def (g : ℝ) (Pvisc : Polynomial ℝ) (σ : �
         (wMinus dir γ) (ησMinus dir γ) (wPlus dir γ) (ησPlus dir γ) := rfl
 
 /-- Cell interior non-conservative pressure and geometric source integrand. -/
-noncomputable def semidiscreteVolumeIntegrand (P : SphericalParams) (σ dσdφ : ℝ × ℝ → ℝ)
+@[expose] noncomputable def semidiscreteVolumeIntegrand (P : SphericalParams) (σ dσdφ : ℝ × ℝ → ℝ)
     (Pcell : ℝ × ℝ → Fin 3 → ℝ) (pησTilde dpησdθ dpησdφ : ℝ × ℝ → ℝ)
     (x : ℝ × ℝ) : Fin 3 → ℝ :=
   let W := augState4 (Pcell x) (σ x)
@@ -1281,7 +1286,7 @@ theorem semidiscreteVolumeIntegrand_def (P : SphericalParams) (σ dσdφ : ℝ �
         dσdφ x • (sourcePhi1 P.R P.Ω W + dimSourcePhi2 P.g (W 0) (pησTilde x) (W 3)) := rfl
 
 /-- General quadrature-based semidiscrete path-conservative finite volume operator `(3.3)`. -/
-noncomputable def semidiscreteRHS {k K : ℕ} (P : SphericalParams) (Pvisc : Polynomial ℝ)
+@[expose] noncomputable def semidiscreteRHS {k K : ℕ} (P : SphericalParams) (Pvisc : Polynomial ℝ)
     (c : CartesianCell2D) (σ dσdφ : ℝ × ℝ → ℝ)
     (wMinus wPlus : NeighborDir → ℝ × ℝ → Fin 3 → ℝ)
     (ησMinus ησPlus : NeighborDir → ℝ × ℝ → ℝ)
@@ -1296,7 +1301,7 @@ noncomputable def semidiscreteRHS {k K : ℕ} (P : SphericalParams) (Pvisc : Pol
         qCell.applyOn c (semidiscreteVolumeIntegrand P σ dσdφ Pcell pησTilde dpησdθ dpησdφ))
 
 /-- Second-order midpoint specialization ($k = 0, K = 0$) of `(3.3)`. -/
-noncomputable def semidiscreteRHSOrder2 (P : SphericalParams) (Pvisc : Polynomial ℝ)
+@[expose] noncomputable def semidiscreteRHSOrder2 (P : SphericalParams) (Pvisc : Polynomial ℝ)
     (c : CartesianCell2D) (σ dσdφ : ℝ × ℝ → ℝ)
     (wMinus wPlus : NeighborDir → ℝ × ℝ → Fin 3 → ℝ)
     (ησMinus ησPlus : NeighborDir → ℝ × ℝ → ℝ)
@@ -1305,7 +1310,7 @@ noncomputable def semidiscreteRHSOrder2 (P : SphericalParams) (Pvisc : Polynomia
     Pcell pησTilde dpησdθ dpησdφ midpointRule1D midpointCellRule
 
 /-- Third-order 2-point Gauss specialization ($k = 1, K = 3$) of `(3.3)`. -/
-noncomputable def semidiscreteRHSOrder3 (P : SphericalParams) (Pvisc : Polynomial ℝ)
+@[expose] noncomputable def semidiscreteRHSOrder3 (P : SphericalParams) (Pvisc : Polynomial ℝ)
     (c : CartesianCell2D) (σ dσdφ : ℝ × ℝ → ℝ)
     (wMinus wPlus : NeighborDir → ℝ × ℝ → Fin 3 → ℝ)
     (ησMinus ησPlus : NeighborDir → ℝ × ℝ → ℝ)
@@ -1314,7 +1319,7 @@ noncomputable def semidiscreteRHSOrder3 (P : SphericalParams) (Pvisc : Polynomia
     Pcell pησTilde dpησdθ dpησdφ gauss2Rule1D gauss2x2CellRule
 
 /-- Exact integral semidiscrete path-conservative finite volume operator `(3.1)`. -/
-noncomputable def semidiscreteRHSIntegral (P : SphericalParams) (Pvisc : Polynomial ℝ)
+@[expose] noncomputable def semidiscreteRHSIntegral (P : SphericalParams) (Pvisc : Polynomial ℝ)
     (c : CartesianCell2D) (σ dσdφ : ℝ × ℝ → ℝ)
     (wMinus wPlus : NeighborDir → ℝ × ℝ → Fin 3 → ℝ)
     (ησMinus ησPlus : NeighborDir → ℝ × ℝ → ℝ)

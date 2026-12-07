@@ -1,5 +1,7 @@
 # Tropical Fermat–Weber Points over Spaces of $M$-Ultrametrics (`arXiv:2505.09584v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Shelby Cox, John Sabol, Roan Talbut, and Ruriko Yoshida, *Tropical Fermat-Weber Points over Spaces of $M$-Ultrametrics* (`arXiv:2505.09584v1`; compiled TeX title: *Tropical Fermat-Weber Points over Bergman Fans*).
 
 All mathematical definitions, lemmas, propositions, theorems, and counterexamples in Sections 1–3 of `prototype.tex` are formalized inside `namespace Papers.arxiv_2505_09584` and exported via `Papers/arxiv_2505_09584.lean`. Section 4 (`Experimental Results`, including `Algorithm 1`, DendroPy/R UPGMA simulations, and empirical Apicomplexa and Lungfish datasets) and Appendix A (`Additional Computational Results`) report computational experiments and empirical plots and contain no additional mathematical theorems.

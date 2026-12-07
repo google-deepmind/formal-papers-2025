@@ -42,7 +42,7 @@ and disjoint Voronoi partitions (`arXiv:2508.18747v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 open TopologicalSpace
 open scoped ENNReal NNReal
@@ -63,7 +63,7 @@ variable [PseudoMetricSpace X]
 def IsDistMeasurable (f : T → X) : Prop := ∀ x : X, Measurable fun t ↦ dist (f t) x
 
 theorem isDistMeasurable_iff {f : T → X} :
-    IsDistMeasurable f ↔ ∀ x : X, Measurable fun t ↦ dist (f t) x := Iff.rfl
+    IsDistMeasurable f ↔ ∀ x : X, Measurable fun t ↦ dist (f t) x := by exact Iff.rfl
 
 @[simp] theorem isDistMeasurable_const (x₀ : X) :
     IsDistMeasurable (fun _ : T ↦ x₀) := fun _ ↦ measurable_const
@@ -150,7 +150,7 @@ variable [PseudoMetricSpace X]
 def IsMetricBounded (f : T → X) : Prop := ∃ C > 0, ∃ x : X, ∀ t : T, dist (f t) x < C
 
 theorem isMetricBounded_iff {f : T → X} :
-    IsMetricBounded f ↔ ∃ C > 0, ∃ x : X, ∀ t : T, dist (f t) x < C := Iff.rfl
+    IsMetricBounded f ↔ ∃ C > 0, ∃ x : X, ∀ t : T, dist (f t) x < C := by exact Iff.rfl
 
 theorem isMetricBounded_iff_forall_exists_lt [Nonempty X] {f : T → X} :
     IsMetricBounded f ↔ ∀ x : X, ∃ C > 0, ∀ t : T, dist (f t) x < C := by
@@ -227,9 +227,9 @@ instance instFunLike : FunLike (BoundedMeasurableFun T X) T X :=
 @[ext] theorem ext {f g : BoundedMeasurableFun T X} (h : ∀ t : T, f t = g t) : f = g :=
   DFunLike.ext f g h
 
-@[simp, grind =] theorem coe_mk (u : T → X) (hm hb) : ⇑(mk u hm hb) = u := rfl
+@[simp, grind =] theorem coe_mk (u : T → X) (hm hb) : ⇑(mk u hm hb) = u := by rfl
 
-@[simp, grind =] theorem const_apply (x : X) (t : T) : const T x t = x := rfl
+@[simp, grind =] theorem const_apply (x : X) (t : T) : const T x t = x := by rfl
 
 theorem distMeasurable : IsDistMeasurable f := f.distMeasurable'
 
@@ -252,7 +252,7 @@ noncomputable instance instMetricSpace : MetricSpace (BoundedMeasurableFun T X) 
   eq_of_dist_eq_zero {u v} h := ext fun t ↦ dist_eq_zero.mp <|
     le_antisymm ((le_ciSup (bddAbove_range_dist u v) t).trans_eq h) dist_nonneg
 
-theorem dist_eq_iSup : dist f g = ⨆ t : T, dist (f t) (g t) := rfl
+theorem dist_eq_iSup : dist f g = ⨆ t : T, dist (f t) (g t) := by rfl
 
 theorem dist_apply_le_dist (t : T) : dist (f t) (g t) ≤ dist f g :=
   le_ciSup (bddAbove_range_dist f g) t
@@ -276,7 +276,7 @@ def distFun (f g : BoundedMeasurableFun T X) : BoundedMeasurableFun T ℝ :=
         dist_apply_le_dist f g t⟩
 
 @[simp, grind =] theorem distFun_apply (f g : BoundedMeasurableFun T X) (t : T) :
-    distFun f g t = dist (f t) (g t) := rfl
+    distFun f g t = dist (f t) (g t) := by rfl
 
 variable [MetricSpace Y]
 
@@ -287,7 +287,7 @@ def compLipschitz {K : ℝ≥0} (lam : X → Y) (hlam : LipschitzWith K lam)
     f.isMetricBounded.comp_lipschitz hlam⟩
 
 @[simp, grind =] theorem compLipschitz_apply {K : ℝ≥0} (lam : X → Y) (hlam : LipschitzWith K lam)
-    (f : BoundedMeasurableFun T X) (t : T) : compLipschitz lam hlam f t = lam (f t) := rfl
+    (f : BoundedMeasurableFun T X) (t : T) : compLipschitz lam hlam f t = lam (f t) := by rfl
 
 /-- Post-composition of `f ∈ B(T, X)` (separable `X`) with a nonexpansive map `lam : X → Y`. -/
 def compNonexpansive (lam : X → Y) (hlam : IsNonexpansiveMap lam)
@@ -295,7 +295,7 @@ def compNonexpansive (lam : X → Y) (hlam : IsNonexpansiveMap lam)
   compLipschitz lam hlam.lipschitzWith f
 
 @[simp, grind =] theorem compNonexpansive_apply (lam : X → Y) (hlam : IsNonexpansiveMap lam)
-    (f : BoundedMeasurableFun T X) (t : T) : compNonexpansive lam hlam f t = lam (f t) := rfl
+    (f : BoundedMeasurableFun T X) (t : T) : compNonexpansive lam hlam f t = lam (f t) := by rfl
 
 end Separable
 
@@ -310,7 +310,7 @@ def ofHoelder (hf : f ∈ hoelderClass ω T X) : BoundedMeasurableFun T X :=
     Continuous.isMetricBounded (continuous_of_mem_hoelderClass hf)⟩
 
 @[simp, grind =] theorem ofHoelder_apply (hf : f ∈ hoelderClass ω T X) (t : T) :
-    ofHoelder hf t = f t := rfl
+    ofHoelder hf t = f t := by rfl
 
 end HoelderEmbed
 
@@ -321,7 +321,7 @@ variable {T X : Type*} [MeasurableSpace T] [MetricSpace X] [Zero X]
 /-- Zero element `t ↦ 0` of `B(T, X)`. -/
 instance instZero : Zero (BoundedMeasurableFun T X) := ⟨const T 0⟩
 
-@[simp, grind =] theorem zero_apply (t : T) : (0 : BoundedMeasurableFun T X) t = 0 := rfl
+@[simp, grind =] theorem zero_apply (t : T) : (0 : BoundedMeasurableFun T X) t = 0 := by rfl
 
 end ZeroFun
 
@@ -336,38 +336,43 @@ instance instAdd : Add (BoundedMeasurableFun T X) :=
   ⟨fun f g ↦ ⟨fun t ↦ f t + g t, f.distMeasurable.add g.distMeasurable,
     f.isMetricBounded.add g.isMetricBounded⟩⟩
 
-@[simp, grind =] theorem add_apply (t : T) : (f + g) t = f t + g t := rfl
+@[simp, grind =] theorem add_apply (t : T) : (f + g) t = f t + g t := by rfl
 
 /-- Pointwise `AddCommMonoid` structure on `B(T, X)` for an $L$-space `X`. -/
 instance instAddCommMonoid : AddCommMonoid (BoundedMeasurableFun T X) where
-  add_assoc _ _ _ := ext fun _ ↦ add_assoc _ _ _; zero_add _ := ext fun _ ↦ zero_add _
-  add_zero _ := ext fun _ ↦ add_zero _; add_comm _ _ := ext fun _ ↦ add_comm _ _; nsmul := nsmulRec
+  add_assoc _ _ _ := by ext; simp [add_assoc]
+  zero_add _ := by ext; simp
+  add_zero _ := by ext; simp
+  add_comm _ _ := by ext; simp [add_comm]
+  nsmul := nsmulRec
 
 /-- Pointwise scalar multiplication `u • f` of `u ∈ B(T, ℝ)` and `f ∈ B(T, X)`. -/
 def smulFun : BoundedMeasurableFun T X :=
   ⟨fun t ↦ u t • f t, u.distMeasurable.smul f.distMeasurable,
     u.isMetricBounded.smul f.isMetricBounded⟩
 
-@[simp, grind =] theorem smulFun_apply (t : T) : smulFun u f t = u t • f t := rfl
+@[simp, grind =] theorem smulFun_apply (t : T) : smulFun u f t = u t • f t := by rfl
 
 /-- Pointwise scalar product `t ↦ u t • x` of `u ∈ B(T, ℝ)` with `x : X`. -/
 def smulConst (x : X) : BoundedMeasurableFun T X := smulFun u (const T x)
 
-@[simp, grind =] theorem smulConst_apply (x : X) (t : T) : smulConst u x t = u t • x := rfl
+@[simp, grind =] theorem smulConst_apply (x : X) (t : T) : smulConst u x t = u t • x := by rfl
 
 /-- Constant real scalar multiplication on `B(T, X)`. -/
 instance instSMulReal : SMul ℝ (BoundedMeasurableFun T X) := ⟨fun α h ↦ smulFun (const T α) h⟩
 
-@[simp, grind =] theorem smul_apply (α : ℝ) (t : T) : (α • f) t = α • f t := rfl
+@[simp, grind =] theorem smul_apply (α : ℝ) (t : T) : (α • f) t = α • f t := by rfl
 
 /-- Distributive real scalar action on `B(T, X)`. -/
 instance instDistribMulAction : DistribMulAction ℝ (BoundedMeasurableFun T X) where
-  one_smul _ := (by ext; simp); mul_smul _ _ _ := (by ext; simp [mul_smul])
-  smul_zero _ := (by ext; simp); smul_add _ _ _ := (by ext; simp [smul_add])
+  one_smul _ := by ext; simp
+  mul_smul _ _ _ := by ext; simp [mul_smul]
+  smul_zero _ := by ext; simp [zero_apply, smul_apply]
+  smul_add _ _ _ := by ext; simp [add_apply, smul_apply, smul_add]
 
 /-- `B(T, X)` is a semilinear space whenever `X` is an $L$-space. -/
 instance instIsSemilinearSpace : IsSemilinearSpace (BoundedMeasurableFun T X) :=
-  ⟨fun _ ↦ by ext; simp⟩
+  ⟨fun _ ↦ by ext; simp [zero_apply, smul_apply]⟩
 
 end LSpaceAlgebra
 
@@ -389,17 +394,21 @@ instance instSubReal : Sub (BoundedMeasurableFun T ℝ) := ⟨fun a b ↦ a + -b
 
 /-- Pointwise additive group structure on `B(T, ℝ)`. -/
 instance instAddCommGroupReal : AddCommGroup (BoundedMeasurableFun T ℝ) where
-  neg := Neg.neg; sub := Sub.sub; zsmul := zsmulRec
-  sub_eq_add_neg _ _ := rfl; neg_add_cancel _ := (by ext; simp)
+  neg := Neg.neg
+  sub := Sub.sub
+  zsmul := zsmulRec
+  sub_eq_add_neg _ _ := by rfl
+  neg_add_cancel _ := by ext; simp
 
 /-- Real module structure on `B(T, ℝ)`. -/
 instance instModuleReal : Module ℝ (BoundedMeasurableFun T ℝ) where
-  add_smul _ _ _ := (by ext; simp [add_mul]); zero_smul _ := (by ext; simp)
+  add_smul _ _ _ := by ext; simp [add_apply, smul_apply, add_mul]
+  zero_smul _ := by ext; simp [zero_apply]
 
 /-- Pointwise multiplication on `B(T, ℝ)`. -/
 instance instMulReal : Mul (BoundedMeasurableFun T ℝ) := ⟨smulFun⟩
 
-@[simp, grind =] theorem mul_apply (t : T) : (u * v) t = u t * v t := rfl
+@[simp, grind =] theorem mul_apply (t : T) : (u * v) t = u t * v t := by rfl
 
 /-- Characteristic function `χ_Q : B(T, ℝ)` of a measurable set `Q ⊆ T`. -/
 noncomputable def indicatorOne {Q : Set T} (hQ : MeasurableSet Q) : BoundedMeasurableFun T ℝ :=
@@ -408,21 +417,21 @@ noncomputable def indicatorOne {Q : Set T} (hQ : MeasurableSet Q) : BoundedMeasu
     IsMetricBounded.of_dist_le (C := 1) 0 fun t ↦ by by_cases ht : t ∈ Q <;> simp [ht]⟩
 
 @[simp, grind =] theorem indicatorOne_apply {Q : Set T} (hQ : MeasurableSet Q) (t : T) :
-    indicatorOne hQ t = Q.indicator (fun _ ↦ (1 : ℝ)) t := rfl
+    indicatorOne hQ t = Q.indicator (fun _ ↦ (1 : ℝ)) t := by rfl
 
 /-- Positive part `u_+ ∈ B(T, ℝ)` of `u ∈ B(T, ℝ)`. -/
 def posPart : BoundedMeasurableFun T ℝ :=
   compLipschitz Papers.arxiv_2508_18747.posPart lipschitzWith_posPart u
 
 @[simp, grind =] theorem posPart_apply (t : T) :
-    u.posPart t = Papers.arxiv_2508_18747.posPart (u t) := rfl
+    u.posPart t = Papers.arxiv_2508_18747.posPart (u t) := by rfl
 
 /-- Negative part `u_- ∈ B(T, ℝ)` of `u ∈ B(T, ℝ)`. -/
 def negPart : BoundedMeasurableFun T ℝ :=
   compLipschitz Papers.arxiv_2508_18747.negPart lipschitzWith_negPart u
 
 @[simp, grind =] theorem negPart_apply (t : T) :
-    u.negPart t = Papers.arxiv_2508_18747.negPart (u t) := rfl
+    u.negPart t = Papers.arxiv_2508_18747.negPart (u t) := by rfl
 
 variable {X : Type*} [MetricSpace X] [AddCommMonoid X] [DistribMulAction ℝ X] [IsLSpace X]
 
@@ -431,7 +440,8 @@ noncomputable def signedLift (x : X) : BoundedMeasurableFun T X :=
   u.posPart.smulConst x + u.negPart.smulConst (invElem x)
 
 @[simp, grind =] theorem signedLift_apply (x : X) (t : T) :
-    u.signedLift x t = Papers.arxiv_2508_18747.signedLift u x t := rfl
+    u.signedLift x t = Papers.arxiv_2508_18747.signedLift u x t := by
+  simp [signedLift, Papers.arxiv_2508_18747.signedLift_apply]
 
 end RealAlgebra
 
@@ -447,7 +457,7 @@ variable {X Y : Type*} [SMul ℝ X] [SMul ℝ Y] {lam : X → Y}
 def IsPosHomogeneous (lam : X → Y) : Prop := ∀ ⦃α : ℝ⦄, 0 ≤ α → ∀ x : X, lam (α • x) = α • lam x
 
 theorem isPosHomogeneous_iff :
-    IsPosHomogeneous lam ↔ ∀ ⦃α : ℝ⦄, 0 ≤ α → ∀ x, lam (α • x) = α • lam x := Iff.rfl
+    IsPosHomogeneous lam ↔ ∀ ⦃α : ℝ⦄, 0 ≤ α → ∀ x, lam (α • x) = α • lam x := by exact Iff.rfl
 
 variable [PseudoMetricSpace X] [PseudoMetricSpace Y]
 
@@ -455,7 +465,7 @@ variable [PseudoMetricSpace X] [PseudoMetricSpace Y]
 def IsHomogeneousLipschitz (lam : X → Y) : Prop := IsPosHomogeneous lam ∧ IsNonexpansiveMap lam
 
 theorem isHomogeneousLipschitz_iff :
-    IsHomogeneousLipschitz lam ↔ IsPosHomogeneous lam ∧ IsNonexpansiveMap lam := Iff.rfl
+    IsHomogeneousLipschitz lam ↔ IsPosHomogeneous lam ∧ IsNonexpansiveMap lam := by exact Iff.rfl
 
 theorem IsHomogeneousLipschitz.isPosHomogeneous (h : IsHomogeneousLipschitz lam) :
     IsPosHomogeneous lam := h.1
@@ -483,7 +493,8 @@ def IsMonotoneFunctional (φ : BoundedMeasurableFun T ℝ → ℝ) : Prop :=
   ∀ ⦃f g : BoundedMeasurableFun T ℝ⦄, (∀ t, 0 ≤ f t) → (∀ t, f t ≤ g t) → φ f ≤ φ g
 
 theorem isMonotoneFunctional_iff : IsMonotoneFunctional φ ↔
-    ∀ ⦃f g : BoundedMeasurableFun T ℝ⦄, (∀ t, 0 ≤ f t) → (∀ t, f t ≤ g t) → φ f ≤ φ g := Iff.rfl
+    ∀ ⦃f g : BoundedMeasurableFun T ℝ⦄, (∀ t, 0 ≤ f t) → (∀ t, f t ≤ g t) → φ f ≤ φ g := by
+  exact Iff.rfl
 
 end MonotoneFunctional
 
@@ -543,13 +554,13 @@ def voronoiCell (x : Fin n → T) (j : Fin n) : Set T :=
   voronoiRawCell x j \ ⋃ (i : Fin n) (_ : i < j), voronoiRawCell x i
 
 theorem voronoiRawCell_def (x : Fin n → T) (i : Fin n) :
-    voronoiRawCell x i = {t : T | ∀ j : Fin n, dist t (x i) ≤ dist t (x j)} := rfl
+    voronoiRawCell x i = {t : T | ∀ j : Fin n, dist t (x i) ≤ dist t (x j)} := by rfl
 
 theorem voronoiCell_def (x : Fin n → T) (j : Fin n) :
-    voronoiCell x j = voronoiRawCell x j \ ⋃ (i : Fin n) (_ : i < j), voronoiRawCell x i := rfl
+    voronoiCell x j = voronoiRawCell x j \ ⋃ (i : Fin n) (_ : i < j), voronoiRawCell x i := by rfl
 
 @[simp, grind =] theorem mem_voronoiRawCell_iff {x : Fin n → T} {i : Fin n} {t : T} :
-    t ∈ voronoiRawCell x i ↔ ∀ j : Fin n, dist t (x i) ≤ dist t (x j) := Iff.rfl
+    t ∈ voronoiRawCell x i ↔ ∀ j : Fin n, dist t (x i) ≤ dist t (x j) := by exact Iff.rfl
 
 @[simp, grind =] theorem mem_voronoiCell_iff {x : Fin n → T} {j : Fin n} {t : T} :
     t ∈ voronoiCell x j ↔

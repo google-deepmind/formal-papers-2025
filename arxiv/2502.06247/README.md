@@ -1,5 +1,7 @@
 # Advance Sharing for Stabilizer-Based Quantum Secret Sharing Schemes (`arXiv:2502.06247v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mamoru Shibata, *Advance sharing for stabilizer-based quantum secret
 sharing schemes* (`arXiv:2502.06247v1`, `arXiv.tex`).
 

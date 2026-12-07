@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michaël Darche, Raphaël Assier, Sébastien
    Guenneau, Bruno Lombard, Marie Touboul, "Scattering of transient waves by an interface with
-   time-modulated jump conditions", arXiv:2503.23129 (v1), https://arxiv.org/abs/2503.23129.
+   time-modulated jump conditions", arXiv:2503.23129 (v2), https://arxiv.org/abs/2503.23129.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,19 +19,22 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 import Mathlib.Topology.Order.Compact
+import Papers.arxiv_2503_23129.PointSource
 
 /-!
 # Bounded Amplification for Sinusoidally Modulated Interfaces
 
 Boundedness of interface traces and scattered 1D wave fields for sinusoidally modulated compliance
-or inertia interfaces (`arXiv:2503.23129v1`, Section 2.3 and Appendix C) under standard Lean axioms.
+or inertia interfaces (`arXiv:2503.23129v2`, Section 2.3 and Appendix C) under standard Lean axioms.
 
 ## Main declarations
 
 - `Papers.arxiv_2503_23129.periodicMean`, `Papers.arxiv_2503_23129.duhamelSolution`,
   `Papers.arxiv_2503_23129.duhamel_linear_ode_Ici`,
+  `Papers.arxiv_2503_23129.duhamel_linear_ode_Ici_of_continuousOn`,
   `Papers.arxiv_2503_23129.duhamel_linear_ode`,
   `Papers.arxiv_2503_23129.lemmaDuhamel_bounded_of_neg_mean`,
+  `Papers.arxiv_2503_23129.lemmaDuhamel_bounded_of_neg_mean_of_continuousOn`,
   `Papers.arxiv_2503_23129.lemmaDuhamel_homogeneous_bounded_of_nonpos_mean`,
   `Papers.arxiv_2503_23129.lemmaDuhamel_zero_mean_counterexample`: Duhamel ODE representation,
   negative-mean boundedness, homogeneous nonpositive-mean boundedness, and zero-mean counterexample.
@@ -44,24 +47,26 @@ or inertia interfaces (`arXiv:2503.23129v1`, Section 2.3 and Appendix C) under s
   strictly negative mean damping rate `ā < 0`, and forward-time ODE boundedness.
 - `Papers.arxiv_2503_23129.sinusoidal_compliance_scattered_fields_bounded`,
   `Papers.arxiv_2503_23129.sinusoidal_inertia_scattered_fields_bounded`,
-  `Papers.arxiv_2503_23129.plexiglass_modulated_scattering_nondegenerate`: uniform spatiotemporal
-  bounds for scattered velocity and stress fields and non-degenerate Plexiglass instantiation.
+  `Papers.arxiv_2503_23129.sinusoidal_compliance_pointSource_uniqueness_and_bounded`,
+  `Papers.arxiv_2503_23129.sinusoidal_inertia_pointSource_uniqueness_and_bounded`,
+  `Papers.arxiv_2503_23129.plexiglass_modulated_scattering_nondegenerate`,
+  `Papers.arxiv_2503_23129.plexiglass_pointSource_uniqueness_nondegenerate`: constructive and
+  universal distributional point-source uniqueness/boundedness theorems and Plexiglass witnesses.
 
 ## Source correspondence
 
-- `crmeca-V2_clean.tex`, Section 2.3 and Appendix C
-  (`\label{AppAmpli}`, `\eqref{Duhamel}`,
-  `\eqref{ODE-bounded}`–`\eqref{1390}`).
+- `crmeca-V2_clean.tex`, Section 2.3 (lines 361–370, `Proposition 2`) and Appendix C
+  (`Eq. (C.2)`–`Eq. (C.3)`, lines 1267–1392).
 
 ## Formalization Notes
 
-- Appendix C, Lemma 1 (`\label{LemmaDuhamel}`, lines 1283–1300): for inhomogeneous bounded forcing
-  `β`, boundedness on `[0, +∞)` requires strict negativity `ᾱ < 0` (`ᾱ = 0` allows unbounded growth,
+- Appendix C, `Lemma 1` (lines 1283–1300): for inhomogeneous bounded forcing `β`, boundedness
+  on `[0, +∞)` requires strict negativity `ᾱ < 0` (`ᾱ = 0` allows unbounded growth,
   witnessed by `lemmaDuhamel_zero_mean_counterexample`), while `ᾱ ≤ 0` holds for `β = 0`.
-- Appendix C (`\eqref{1385}` and `\eqref{1390}`, lines 1383–1392): the trigonometric evaluation of
-  `f̄` yields `𝔤(ε_{Q_C}, ε_C)` rather than the transposed `\mathfrak{g}(ε_C, ε_{Q_C})`
-  (witnessed by `modulationAuxF_swapped_args_discrepancy`); since `𝔤 > 0` on `𝒟` in either argument
-  order, `ā < 0` and Proposition 2 hold unconditionally.
+- Appendix C (lines 1383–1392): the trigonometric evaluation of `f̄` yields `𝔤(ε_{Q_C}, ε_C)`
+  rather than the transposed `𝔤(ε_C, ε_{Q_C})` (witnessed by
+  `modulationAuxF_swapped_args_discrepancy`); since `𝔤 > 0` on `𝒟` in either argument order,
+  `ā < 0` and `Proposition 2` hold unconditionally.
 -/
 public section
 namespace Papers.arxiv_2503_23129
@@ -188,6 +193,77 @@ theorem lemmaDuhamel_bounded_of_neg_mean {T : ℝ} (hT : 0 < T) {α β y : ℝ �
     div_le_div_of_nonneg_right (by linarith [Real.exp_pos (-μ * t)]) hμ.le
   exact (abs_add_le _ _).trans (add_le_add hterm1 (hnorm.trans ((mul_le_mul_of_nonneg_left hle1
     (mul_nonneg (le_max_right B₀ 0) (Real.exp_pos _).le)).trans_eq (by ring))))
+/-- Duhamel formula on `[0, b]` for `ContinuousOn` `y, β` solving `y' = α y + β` on `(0, b)`. -/
+theorem duhamel_linear_ode_Icc_of_continuousOn {α β y : ℝ → ℝ} {b : ℝ}
+    (hα : Continuous α) (hβ : ContinuousOn β (Icc 0 b)) (hyc : ContinuousOn y (Icc 0 b))
+    (hy : ∀ t ∈ Ioo 0 b, HasDerivAt y (α t * y t + β t) t) {t : ℝ} (ht : t ∈ Icc 0 b) :
+    y t = duhamelSolution α β (y 0) t := by
+  rcases eq_or_lt_of_le ht.1 with rfl | ht0; · simp
+  have hA : Continuous fun s ↦ ∫ r in (0 : ℝ)..s, α r := Differentiable.continuous fun s ↦
+    ((hα.integral_hasStrictDerivAt 0 s).hasDerivAt).differentiableAt
+  have hsub : Icc 0 t ⊆ Icc 0 b := Icc_subset_Icc_right ht.2
+  have hF : ContinuousOn (fun s ↦ Real.exp (-(∫ r in (0 : ℝ)..s, α r)) * y s) (Icc 0 t) :=
+    (Real.continuous_exp.comp hA.neg).continuousOn.mul (hyc.mono hsub)
+  have hint : IntervalIntegrable (fun s ↦ Real.exp (-(∫ r in (0 : ℝ)..s, α r)) * β s)
+      volume 0 t :=
+    ((Real.continuous_exp.comp hA.neg).continuousOn.mul (hβ.mono hsub)).intervalIntegrable_of_Icc
+      ht0.le
+  rw [duhamelSolution, intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le ht0.le hF
+    (fun s hs ↦ hasDerivAt_integrating_factor hα (hy s ⟨hs.1, hs.2.trans_le ht.2⟩)) hint,
+    intervalIntegral.integral_same, neg_zero, Real.exp_zero, one_mul, add_sub_cancel, ← mul_assoc,
+    ← Real.exp_add, add_neg_cancel, Real.exp_zero, one_mul]
+/-- Duhamel formula on `[0, +∞)` for `ContinuousOn` `y, β` solving `y' = α y + β` on `(0, +∞)`. -/
+theorem duhamel_linear_ode_Ici_of_continuousOn {α β y : ℝ → ℝ} (hα : Continuous α)
+    (hβ : ContinuousOn β (Ici 0)) (hyc : ContinuousOn y (Ici 0))
+    (hy : ∀ t ∈ Ioi 0, HasDerivAt y (α t * y t + β t) t) {t : ℝ} (ht : 0 ≤ t) :
+    y t = duhamelSolution α β (y 0) t :=
+  duhamel_linear_ode_Icc_of_continuousOn hα (hβ.mono Icc_subset_Ici_self)
+    (hyc.mono Icc_subset_Ici_self) (fun s hs ↦ hy s hs.1) ⟨ht, le_rfl⟩
+/-- Forward-time boundedness for `ContinuousOn` forcing `β` and `ContinuousOn` solution `y`. -/
+theorem lemmaDuhamel_bounded_of_neg_mean_of_continuousOn {T : ℝ} (hT : 0 < T) {α β y : ℝ → ℝ}
+    (hα : Continuous α) (hper : Function.Periodic α T) (hmean : periodicMean T α < 0)
+    (hβ : ContinuousOn β (Ici 0)) (hβB : ∃ B : ℝ, ∀ t ≥ 0, |β t| ≤ B)
+    (hyc : ContinuousOn y (Ici 0)) (hy : ∀ t ∈ Ioi 0, HasDerivAt y (α t * y t + β t) t) :
+    ∃ M, ∀ t ≥ 0, |y t| ≤ M := by
+  obtain ⟨B₀, hB₀⟩ := hβB; let B := max B₀ 0; let μ := -periodicMean T α
+  obtain ⟨P, C, hPC, hAdecomp⟩ := periodic_primitive_decomp hT hα hper
+  have hμ : 0 < μ := neg_pos.mpr hmean; refine ⟨Real.exp C * |y 0| + B * Real.exp (2 * C) / μ, ?_⟩
+  intro t ht; rw [duhamel_linear_ode_Ici_of_continuousOn hα hβ hyc hy ht, duhamelSolution, mul_add,
+    ← intervalIntegral.integral_const_mul]
+  have hAt_le : (∫ s in (0 : ℝ)..t, α s) ≤ C := by
+    rw [hAdecomp t]; linarith [mul_nonpos_of_nonpos_of_nonneg hmean.le ht, (abs_le.mp (hPC t)).2]
+  have hterm1 : |Real.exp (∫ s in (0 : ℝ)..t, α s) * y 0| ≤ Real.exp C * |y 0| := by
+    rw [abs_mul, abs_of_pos (Real.exp_pos _)]; exact mul_le_mul_of_nonneg_right
+      (Real.exp_le_exp.mpr hAt_le) (abs_nonneg _)
+  have hker : ∀ s ∈ Ioc 0 t, ‖Real.exp (∫ r in (0 : ℝ)..t, α r) *
+      (Real.exp (-(∫ r in (0 : ℝ)..s, α r)) * β s)‖ ≤
+      B * Real.exp (2 * C) * Real.exp (-μ * (t - s)) := fun s hs ↦ by
+    rw [← mul_assoc, ← Real.exp_add, Real.norm_eq_abs, abs_mul, abs_of_pos (Real.exp_pos _)]
+    have hexp_le : (∫ r in (0 : ℝ)..t, α r) + -(∫ r in (0 : ℝ)..s, α r) ≤ 2 * C + -μ * (t - s) := by
+      rw [hAdecomp t, hAdecomp s]; linarith [(abs_le.mp (hPC t)).2, (abs_le.mp (hPC s)).1]
+    exact (mul_le_mul (Real.exp_le_exp.mpr hexp_le) ((hB₀ s hs.1.le).trans (le_max_left _ _))
+      (abs_nonneg _) (Real.exp_pos _).le).trans_eq (by rw [Real.exp_add]; ring)
+  have hexp_cont : Continuous fun s ↦ Real.exp (-μ * (t - s)) := by fun_prop
+  have hexp_int : ∫ s in (0 : ℝ)..t, Real.exp (-μ * (t - s)) = (1 - Real.exp (-μ * t)) / μ := by
+    have hd : ∀ s ∈ uIcc 0 t, HasDerivAt (fun u ↦ Real.exp (-μ * (t - u)) / μ)
+        (Real.exp (-μ * (t - s))) s := fun s _ ↦ by
+      have hlin : HasDerivAt (fun u ↦ -μ * (t - u)) μ s := by
+        simpa using (((hasDerivAt_id s).const_sub t).const_mul (-μ))
+      exact ((hlin.exp).div_const μ).congr_deriv (by field_simp [hμ.ne'])
+    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd (hexp_cont.intervalIntegrable 0 t)]
+    simp [sub_div]
+  have hnorm := (intervalIntegral.norm_integral_le_of_norm_le (μ := volume) ht
+    (Eventually.of_forall hker) ((hexp_cont.const_mul (B * Real.exp (2 * C))).intervalIntegrable
+      0 t)).trans_eq (by rw [intervalIntegral.integral_const_mul, hexp_int])
+  rw [Real.norm_eq_abs] at hnorm; have hle1 : (1 - Real.exp (-μ * t)) / μ ≤ 1 / μ :=
+    div_le_div_of_nonneg_right (by linarith [Real.exp_pos (-μ * t)]) hμ.le
+  exact (abs_add_le _ _).trans (add_le_add hterm1 (hnorm.trans ((mul_le_mul_of_nonneg_left hle1
+    (mul_nonneg (le_max_right B₀ 0) (Real.exp_pos _).le)).trans_eq (by ring))))
+private theorem periodicMean_shift {T : ℝ} {α : ℝ → ℝ} (_hα : Continuous α)
+    (hper : Function.Periodic α T) (τ₀ : ℝ) :
+    periodicMean T (fun u ↦ α (τ₀ + u)) = periodicMean T α := by
+  simp only [periodicMean, intervalIntegral.integral_comp_add_left α τ₀]
+  rw [add_zero, hper.intervalIntegral_add_eq τ₀ 0, zero_add]
 private theorem duhamelSolution_eq_zero_of_le_zero {α β : ℝ → ℝ} (hβ0 : ∀ t ≤ 0, β t = 0)
     {t : ℝ} (ht : t ≤ 0) : duhamelSolution α β 0 t = 0 := by
   have hint0 : ∫ s in (0 : ℝ)..t, Real.exp (-(∫ r in (0 : ℝ)..s, α r)) * β s = 0 := by
@@ -484,94 +560,12 @@ noncomputable def scatteredPointSourceStress (ρ c x₀ x_s : ℝ) (S vPlus : �
   -(ρ * c) * if x < x₀ then
     vPlus (t - (x₀ - x) / c) - S (t - (x₀ - x) / c - (x₀ - x_s) / c) / (2 * (ρ * c))
   else vPlus (t - (x - x₀) / c) - S (t - (x - x₀) / c - (x₀ - x_s) / c) / (2 * (ρ * c))
-private noncomputable def outWave (c x₀ : ℝ) (wL wR : ℝ → ℝ) (x t : ℝ) : ℝ :=
-  if x < x₀ then wL (t - (x₀ - x) / c) else wR (t - (x - x₀) / c)
 private theorem incidentVel_eq_outWave (ρ c x_s : ℝ) (S : ℝ → ℝ) : incidentPointSourceVel ρ c x_s
-    S = outWave c x_s (fun τ ↦ S τ / (2 * (ρ * c))) (fun τ ↦ S τ / (2 * (ρ * c))) := by rfl
+    S = outWave c x_s (fun τ ↦ S τ / (2 * (ρ * c))) (fun τ ↦ S τ / (2 * (ρ * c))) := by
+  ext x t; simp only [incidentPointSourceVel, outWave_apply]
 private theorem incidentStress_eq_outWave (c x_s : ℝ) (S : ℝ → ℝ) : incidentPointSourceStress c x_s
-    S = outWave c x_s (fun τ ↦ S τ / 2) (fun τ ↦ -S τ / 2) := by rfl
-private theorem outWave_sum_limits {c x_s x₀ : ℝ} (hxs : x_s < x₀) (uL uR wL wR : ℝ → ℝ)
-    (huR : Continuous uR) (hwL : Continuous wL) (hwR : Continuous wR) (t : ℝ) :
-    HasSideLimitsAt (fun x ↦ outWave c x_s uL uR x t + outWave c x₀ wL wR x t) x₀ ∧
-      rightLimit (fun x ↦ outWave c x_s uL uR x t + outWave c x₀ wL wR x t) x₀ =
-        uR (t - (x₀ - x_s) / c) + wR t ∧
-      jumpAt (fun x ↦ outWave c x_s uL uR x t + outWave c x₀ wL wR x t) x₀ = wR t - wL t ∧
-      meanAt (fun x ↦ outWave c x_s uL uR x t + outWave c x₀ wL wR x t) x₀ =
-        uR (t - (x₀ - x_s) / c) + (wR t + wL t) / 2 := by
-  have hev : (fun x ↦ outWave c x_s uL uR x t) =ᶠ[𝓝 x₀] fun x ↦ uR (t - (x - x_s) / c) := by
-    filter_upwards [Ioi_mem_nhds hxs] with x hx; simp [outWave, not_lt_of_gt hx]
-  have hc0 : Continuous fun x ↦ uR (t - (x - x_s) / c) := huR.comp (by fun_prop)
-  have hinc : ContinuousAt (fun x ↦ outWave c x_s uL uR x t) x₀ :=
-    hc0.continuousAt.congr_of_eventuallyEq hev
-  have hinc0 : outWave c x_s uL uR x₀ t = uR (t - (x₀ - x_s) / c) := by
-    simp [outWave, not_lt_of_gt hxs]
-  have hR0 : Continuous fun x ↦ wR (t - (x - x₀) / c) := hwR.comp (by fun_prop)
-  have hL0 : Continuous fun x ↦ wL (t - (x₀ - x) / c) := hwL.comp (by fun_prop)
-  have hR : Tendsto (fun x ↦ wR (t - (x - x₀) / c)) (𝓝[>] x₀) (𝓝 (wR t)) := by
-    simpa using (hR0.continuousAt (x := x₀)).tendsto.mono_left nhdsWithin_le_nhds
-  have hL : Tendsto (fun x ↦ wL (t - (x₀ - x) / c)) (𝓝[<] x₀) (𝓝 (wL t)) := by
-    simpa using (hL0.continuousAt (x := x₀)).tendsto.mono_left nhdsWithin_le_nhds
-  have hsc := hasSideLimitsAt_piecewise (gL := fun x ↦ wL (t - (x₀ - x) / c))
-    (gR := fun x ↦ wR (t - (x - x₀) / c)) hR hL
-  have htr : Tendsto (fun x ↦ outWave c x_s uL uR x t + outWave c x₀ wL wR x t) (𝓝[>] x₀)
-      (𝓝 (uR (t - (x₀ - x_s) / c) + wR t)) := (hinc0 ▸ hinc.tendsto.mono_left nhdsWithin_le_nhds)
-    |>.add (rightLimit_piecewise (gL := fun x ↦ wL (t - (x₀ - x) / c)) hR ▸ hsc.tendsto_right)
-  have htl : Tendsto (fun x ↦ outWave c x_s uL uR x t + outWave c x₀ wL wR x t) (𝓝[<] x₀)
-      (𝓝 (uR (t - (x₀ - x_s) / c) + wL t)) := (hinc0 ▸ hinc.tendsto.mono_left nhdsWithin_le_nhds)
-    |>.add (leftLimit_piecewise (gR := fun x ↦ wR (t - (x - x₀) / c)) hL ▸ hsc.tendsto_left)
-  refine ⟨hasSideLimitsAt_iff.mpr ⟨⟨_, htr⟩, ⟨_, htl⟩⟩, rightLimit_eq_of_tendsto htr,
-    (jumpAt_eq_of_tendsto htr htl).trans (by ring),
-    (meanAt_eq_of_tendsto htr htl).trans (by rw [smul_eq_mul]; ring)⟩
-private theorem traveling_branch_pde {ρ c : ℝ} (hc : 0 < c) {a x₀ x t : ℝ} (ha : a ^ 2 = 1)
-    {w : ℝ → ℝ} (hw : Differentiable ℝ w) {v σ : ℝ → ℝ → ℝ} {U : Set ℝ} (hU : U ∈ 𝓝 x)
-    (hvU : ∀ y ∈ U, ∀ s, v y s = w (s + a * (y - x₀) / c))
-    (hσU : ∀ y ∈ U, ∀ s, σ y s = a * (ρ * c) * w (s + a * (y - x₀) / c)) :
-    DifferentiableAt ℝ (fun s ↦ v x s) t ∧ DifferentiableAt ℝ (fun y ↦ σ y t) x ∧
-      DifferentiableAt ℝ (fun y ↦ v y t) x ∧ DifferentiableAt ℝ (fun s ↦ σ x s) t ∧
-      ρ * deriv (fun s ↦ v x s) t = deriv (fun y ↦ σ y t) x + 0 ∧
-      deriv (fun s ↦ σ x s) t = ρ * c ^ 2 * deriv (fun y ↦ v y t) x := by
-  let ξ := t + a * (x - x₀) / c; have hdw := (hw ξ).hasDerivAt; have hxU := mem_of_mem_nhds hU
-  have hlt : HasDerivAt (fun s : ℝ ↦ s + a * (x - x₀) / c) 1 t := (hasDerivAt_id t).add_const _
-  have hlx : HasDerivAt (fun y : ℝ ↦ t + a * (y - x₀) / c) (a / c) x :=
-    (((((hasDerivAt_id x).sub_const x₀).const_mul a).div_const c).const_add t).congr_deriv (by ring)
-  have hvt : HasDerivAt (fun s ↦ v x s) (deriv w ξ) t := by
-    simp_rw [hvU x hxU]; exact (hdw.comp t hlt).congr_deriv (mul_one _)
-  have hσt : HasDerivAt (fun s ↦ σ x s) (a * (ρ * c) * deriv w ξ) t := by
-    simp_rw [hσU x hxU]; exact ((hdw.comp t hlt).const_mul (a * (ρ * c))).congr_deriv (by ring)
-  have hvx := (hdw.comp x hlx).congr_of_eventuallyEq
-    (by filter_upwards [hU] with y hy; exact hvU y hy t)
-  have hσx := ((hdw.comp x hlx).const_mul (a * (ρ * c))).congr_of_eventuallyEq
-    (by filter_upwards [hU] with y hy; exact hσU y hy t)
-  refine ⟨hvt.differentiableAt, hσx.differentiableAt, hvx.differentiableAt, hσt.differentiableAt,
-    by rw [hvt.deriv, hσx.deriv]; field_simp [hc.ne']; linear_combination -ρ * deriv w ξ * ha,
-    by rw [hσt.deriv, hvx.deriv]; field_simp [hc.ne']⟩
-private theorem outgoing_pair_props {ρ c x₀ Mv : ℝ} (hρ : 0 < ρ) (hc : 0 < c) {wL wR : ℝ → ℝ}
-    (hwL : Differentiable ℝ wL) (hwR : Differentiable ℝ wR) (hwL0 : ∀ τ ≤ 0, wL τ = 0)
-    (hwR0 : ∀ τ ≤ 0, wR τ = 0) (hwLb : ∀ τ, |wL τ| ≤ Mv) (hwRb : ∀ τ, |wR τ| ≤ Mv) :
-    (∀ x : ℝ, outWave c x₀ wL wR x 0 = 0 ∧
-      outWave c x₀ (fun τ ↦ (ρ * c) * wL τ) (fun τ ↦ -(ρ * c) * wR τ) x 0 = 0) ∧
-    IsWaveFieldOffOn (homogeneousMedium ρ c hρ hc) x₀ (Ioi 0) (fun _ _ ↦ 0) (outWave c x₀ wL wR)
-      (outWave c x₀ (fun τ ↦ (ρ * c) * wL τ) (fun τ ↦ -(ρ * c) * wR τ)) ∧
-    (∀ x ≠ x₀, ∀ t ≥ 0, |outWave c x₀ wL wR x t| ≤ Mv ∧
-      |outWave c x₀ (fun τ ↦ (ρ * c) * wL τ) (fun τ ↦ -(ρ * c) * wR τ) x t| ≤ (ρ * c) * Mv) := by
-  have hZ : 0 < ρ * c := mul_pos hρ hc; refine ⟨fun x ↦ ?_, ?_, fun x _ t _ ↦ ?_⟩
-  · unfold outWave; split_ifs with hx <;> dsimp only
-    · rw [hwL0 _ (by linarith [div_pos (sub_pos.mpr hx) hc]), mul_zero]; exact ⟨rfl, rfl⟩
-    · rw [hwR0 _ (by linarith [div_nonneg (sub_nonneg.mpr (not_lt.mp hx)) hc.le]), mul_zero]
-      exact ⟨rfl, rfl⟩
-  · rw [isWaveFieldOffOn_def]; intro x hx t _
-    rw [homogeneousMedium_density, homogeneousMedium_youngModulus]
-    rcases lt_or_gt_of_ne hx with hlt | hgt
-    · exact traveling_branch_pde hc (a := 1) (x₀ := x₀) (by norm_num) hwL (Iio_mem_nhds hlt)
-        (fun y (hy : y < x₀) s ↦ by simp only [outWave, hy, ↓reduceIte]; congr 1; ring)
-        (fun y (hy : y < x₀) s ↦ by simp only [outWave, hy, ↓reduceIte, one_mul]; congr 2; ring)
-    · exact traveling_branch_pde hc (a := -1) (x₀ := x₀) (by norm_num) hwR (Ioi_mem_nhds hgt)
-        (fun y (hy : x₀ < y) s ↦ by simp only [outWave, not_lt_of_gt hy, ↓reduceIte]; congr 1; ring)
-        (fun y (hy : x₀ < y) s ↦ by
-          simp only [outWave, not_lt_of_gt hy, ↓reduceIte, neg_one_mul]; congr 2; ring)
-  · unfold outWave; split_ifs <;> dsimp only
-    · rw [abs_mul, abs_of_pos hZ]; exact ⟨hwLb _, mul_le_mul_of_nonneg_left (hwLb _) hZ.le⟩
-    · rw [abs_mul, abs_neg, abs_of_pos hZ]; exact ⟨hwRb _, mul_le_mul_of_nonneg_left (hwRb _) hZ.le⟩
+    S = outWave c x_s (fun τ ↦ S τ / 2) (fun τ ↦ -S τ / 2) := by
+  ext x t; simp only [incidentPointSourceStress, outWave_apply]
 private theorem sinusoidalProfile_lower_bound {X₀ ε : ℝ} (hX₀ : 0 < X₀) (Ω t : ℝ) :
     X₀ * (1 - |ε|) ≤ sinusoidalProfile X₀ ε Ω t := by
   rw [sinusoidalProfile_apply]; have h1 : |ε * Real.sin (Ω * t)| ≤ |ε| := by
@@ -670,10 +664,11 @@ theorem sinusoidal_compliance_scattered_fields_bounded {ρ c x₀ x_s C₀ QC₀
   obtain ⟨h0, hpde, hbdd⟩ := outgoing_pair_props (x₀ := x₀) (wL := fun τ ↦ -w τ) hρ hc hw_diff.neg
     hw_diff (fun τ hτ ↦ by rw [hw_le0 τ hτ, neg_zero]) hw_le0
     (fun τ ↦ by rw [abs_neg]; exact hwb τ) hwb
-  have hsc_v : scatteredPointSourceVel ρ c x₀ x_s S vPlus = outWave c x₀ (fun τ ↦ -w τ) w := rfl
+  have hsc_v : scatteredPointSourceVel ρ c x₀ x_s S vPlus = outWave c x₀ (fun τ ↦ -w τ) w := by
+    ext x t; simp only [scatteredPointSourceVel, outWave_apply, w]
   have hsc_σ : scatteredPointSourceStress ρ c x₀ x_s S vPlus =
       outWave c x₀ (fun τ ↦ (ρ * c) * (-w τ)) (fun τ ↦ -(ρ * c) * w τ) := by
-    ext x t; simp only [scatteredPointSourceStress, outWave, w]; split_ifs <;> ring
+    ext x t; simp only [scatteredPointSourceStress, outWave_apply, w]; split_ifs <;> ring
   refine ⟨vPlus, hv0, ⟨Mv0, hMv0⟩, hv_ode, hsc_v ▸ hsc_σ ▸ h0, hsc_v ▸ hsc_σ ▸ hpde, fun t _ ↦ ?_,
     Mw, (ρ * c) * Mw, hsc_v ▸ hsc_σ ▸ hbdd⟩
   rw [incidentVel_eq_outWave, incidentStress_eq_outWave, hsc_v, hsc_σ]
@@ -756,7 +751,7 @@ theorem sinusoidal_inertia_scattered_fields_bounded {ρ c x₀ x_s M₀ QM₀ ε
     have hp := (sinusoidalProfile_pos hM₀ hεM Ω t).ne'; dsimp only [uV, wv]
     field_simp [hZ.ne', hp]; ring
 /-- Joint nondegenerate instantiation on `plexiglassMedium` and `truncatedSinusoidPulse 45`. -/
-theorem plexiglass_modulated_scattering_nondegenerate {x₀ x_s : ℝ} (hxs : x_s < x₀) :
+theorem plexiglass_modulated_scattering_nondegenerate (x₀ x_s : ℝ) (hxs : x_s < x₀) :
     let C₀ : ℝ := (2450000000 : ℝ)⁻¹; let QC₀ : ℝ := 2e-7; let S := truncatedSinusoidPulse 45
     let εC : ℝ := 3 / 4; let εQC : ℝ := 1 / 2; let Ω : ℝ := 200 * Real.pi
     let I := sinusoidalInterfaceModulation C₀ 0 QC₀ 0 εC 0 εQC 0 Ω (by norm_num) le_rfl
@@ -813,4 +808,675 @@ theorem plexiglass_modulated_scattering_nondegenerate {x₀ x_s : ℝ} (hxs : x_
     show S (1 / (4 * 45)) = 1 from truncatedSinusoidPulse_quarter_inv hfc] at hpeak0
   linarith [mul_pos (sinusoidalProfile_pos (X₀ := C₀) (ε := εC) (by norm_num) (by norm_num) Ω
     (τ₀ + 1 / (4 * 45))) (by norm_num : (0 : ℝ) < 1 / (2 * (1200 * 2800)))]
+
+/-! ### Distributional uniqueness and boundedness for Proposition 2 -/
+
+private theorem sinusoidal_alpha_eff_periodicMean {Zeff X₀ QX₀ εX εQX Ω : ℝ}
+    (hZ : 0 < Zeff) (hX₀ : 0 < X₀) (hQX₀ : 0 ≤ QX₀) (hεX : |εX| < 1) (hεQX : |εQX| < 1)
+    (hΩ : 0 < Ω) :
+    let T := 2 * Real.pi / Ω
+    let α_eff : ℝ → ℝ := fun t ↦
+      -((2 / Zeff + sinusoidalProfile QX₀ εQX Ω t) / sinusoidalProfile X₀ εX Ω t)
+    Continuous α_eff ∧ Function.Periodic α_eff T ∧
+      periodicMean T α_eff = periodicMean T (complianceOdeCoeffA Zeff X₀ QX₀ εX εQX Ω) ∧
+      periodicMean T α_eff < 0 := by
+  intro T α_eff
+  have hX_cont : Continuous (sinusoidalProfile X₀ εX Ω) := continuous_sinusoidalProfile X₀ εX Ω
+  have hQX_cont : Continuous (sinusoidalProfile QX₀ εQX Ω) := continuous_sinusoidalProfile QX₀ εQX Ω
+  have hX_pos (t : ℝ) : sinusoidalProfile X₀ εX Ω t ≠ 0 := (sinusoidalProfile_pos hX₀ hεX Ω t).ne'
+  have hα_cont : Continuous α_eff :=
+    ((continuous_const.add hQX_cont).div hX_cont hX_pos).neg
+  have hα_per : Function.Periodic α_eff T := fun t ↦ by
+    dsimp only [α_eff, T]; simp only [sinusoidalProfile_apply]
+    rw [show Ω * (t + 2 * Real.pi / Ω) = Ω * t + 2 * Real.pi by field_simp [hΩ.ne'],
+      Real.sin_add_two_pi]
+  have hdiff_eq : (fun t ↦ α_eff t - complianceOdeCoeffA Zeff X₀ QX₀ εX εQX Ω t) =
+      fun t ↦ (εX * Ω) * (Real.cos (Ω * t) / (1 + εX * Real.sin (Ω * t))) := funext fun t ↦ by
+    dsimp only [α_eff, complianceOdeCoeffA, modulationAuxF]; simp only [sinusoidalProfile_apply]
+    have hden := (one_add_mul_sin_pos hεX (Ω * t)).ne'
+    field_simp [hZ.ne', hX₀.ne', hden]; ring
+  have hdiff_int : ∫ t in (0 : ℝ)..T,
+      (α_eff t - complianceOdeCoeffA Zeff X₀ QX₀ εX εQX Ω t) = 0 := by
+    rw [hdiff_eq, intervalIntegral.integral_const_mul]
+    have hcomp := intervalIntegral.integral_comp_mul_left
+      (f := fun s ↦ Real.cos s / (1 + εX * Real.sin s)) hΩ.ne' (a := (0 : ℝ)) (b := T)
+    rw [mul_zero, show Ω * T = 2 * Real.pi by dsimp [T]; field_simp [hΩ.ne']] at hcomp
+    rw [hcomp, smul_eq_mul, integral_cos_div_one_add_mul_sin hεX, mul_zero, mul_zero]
+  have hmean_eq :
+      periodicMean T α_eff = periodicMean T (complianceOdeCoeffA Zeff X₀ QX₀ εX εQX Ω) := by
+    have h1 := intervalIntegral.integral_sub (μ := volume) (hα_cont.intervalIntegrable 0 T)
+      ((continuous_complianceOdeCoeffA Zeff X₀ QX₀ hεX εQX Ω).intervalIntegrable 0 T)
+    rw [hdiff_int, eq_comm, sub_eq_zero] at h1
+    simp only [periodicMean, h1]
+  exact ⟨hα_cont, hα_per, hmean_eq,
+    hmean_eq ▸ periodicMean_complianceOdeCoeffA_neg hZ hX₀ hQX₀ hεX hεQX hΩ⟩
+
+private theorem sinusoidal_interface_ode_uniqueness_and_bounded
+    {Zeff X₀ QX₀ εX εQX Ω τ₀ cForce : ℝ}
+    (hZ : 0 < Zeff) (hX₀ : 0 < X₀) (hQX₀ : 0 ≤ QX₀) (hεX : |εX| < 1) (hεQX : |εQX| < 1)
+    (hΩ : 0 < Ω) (hτ₀ : 0 < τ₀) {S w : ℝ → ℝ}
+    (hS : ContinuousOn S (Ici 0)) (hSB : ∃ B : ℝ, ∀ t ≥ 0, |S t| ≤ B)
+    (hwc : ContinuousOn w (Ici 0)) (hw0 : w 0 = 0)
+    (hy_ode1 : ∀ t ∈ Ioo 0 τ₀, HasDerivAt (fun s ↦ sinusoidalProfile X₀ εX Ω s * w s)
+      (-(2 / Zeff + sinusoidalProfile QX₀ εQX Ω t) * w t) t)
+    (hy_ode2 : ∀ t ∈ Ioi τ₀, HasDerivAt (fun s ↦ sinusoidalProfile X₀ εX Ω s * w s)
+      (-(2 / Zeff + sinusoidalProfile QX₀ εQX Ω t) * w t + cForce * S (t - τ₀)) t) :
+    let α_eff : ℝ → ℝ := fun t ↦
+      -((2 / Zeff + sinusoidalProfile QX₀ εQX Ω t) / sinusoidalProfile X₀ εX Ω t)
+    let w_canon : ℝ → ℝ := fun t ↦ if t ≤ τ₀ then 0 else
+      duhamelSolution (fun u ↦ α_eff (τ₀ + u)) (fun u ↦ cForce * S u) 0 (t - τ₀) /
+        sinusoidalProfile X₀ εX Ω t
+    (∀ t ≥ 0, w t = w_canon t) ∧ (∃ Mw : ℝ, ∀ t ≥ 0, |w t| ≤ Mw) := by
+  intro α_eff w_canon
+  let T := 2 * Real.pi / Ω
+  have hT : 0 < T := div_pos Real.two_pi_pos hΩ
+  obtain ⟨hα_cont, hα_per, _, hα_mean⟩ :=
+    sinusoidal_alpha_eff_periodicMean hZ hX₀ hQX₀ hεX hεQX hΩ
+  let y : ℝ → ℝ := fun s ↦ sinusoidalProfile X₀ εX Ω s * w s
+  have hyc : ContinuousOn y (Ici 0) := (continuous_sinusoidalProfile X₀ εX Ω).continuousOn.mul hwc
+  have hy0 : y 0 = 0 := by simp [y, hw0]
+  have hy_init : ∀ t ∈ Icc 0 τ₀, y t = 0 ∧ w t = 0 := fun t ht ↦ by
+    have hsol := duhamel_linear_ode_Icc_of_continuousOn hα_cont (β := fun _ ↦ (0 : ℝ))
+      continuousOn_const (hyc.mono fun s hs ↦ hs.1) (fun s hs ↦ by
+        refine (hy_ode1 s hs).congr_deriv ?_
+        have hpos := (sinusoidalProfile_pos hX₀ hεX Ω s).ne'
+        dsimp [α_eff, y]; field_simp [hpos]; ring) ht
+    rw [hy0, duhamelSolution] at hsol
+    simp only [mul_zero, intervalIntegral.integral_zero, add_zero] at hsol
+    exact ⟨hsol, (mul_eq_zero.mp hsol).resolve_left (sinusoidalProfile_pos hX₀ hεX Ω t).ne'⟩
+  let yS : ℝ → ℝ := fun u ↦ y (τ₀ + u)
+  let αS : ℝ → ℝ := fun u ↦ α_eff (τ₀ + u)
+  let βS : ℝ → ℝ := fun u ↦ cForce * S u
+  have hySc : ContinuousOn yS (Ici 0) :=
+    hyc.comp (continuous_const.add continuous_id).continuousOn
+      fun u hu ↦ by change 0 ≤ τ₀ + u; linarith [show 0 ≤ u from hu, hτ₀]
+  have hβSc : ContinuousOn βS (Ici 0) := continuousOn_const.mul hS
+  have hyS0 : yS 0 = 0 := by simpa [yS] using (hy_init τ₀ ⟨hτ₀.le, le_rfl⟩).1
+  have hyS_ode : ∀ u ∈ Ioi 0, HasDerivAt yS (αS u * yS u + βS u) u := fun u hu ↦ by
+    have hd := (hy_ode2 (τ₀ + u) (by change τ₀ < τ₀ + u; linarith [show 0 < u from hu])).comp
+      u ((hasDerivAt_id' u).const_add τ₀)
+    refine hd.congr_deriv ?_
+    have hpos := (sinusoidalProfile_pos hX₀ hεX Ω (τ₀ + u)).ne'
+    dsimp [αS, α_eff, yS, y, βS]; simp only [mul_one, add_sub_cancel_left]
+    field_simp [hpos]
+  have hw_eq : ∀ t ≥ 0, w t = w_canon t := fun t ht ↦ by
+    dsimp only [w_canon]
+    by_cases hle : t ≤ τ₀
+    · rw [ite_eq_left_iff.mpr fun h ↦ absurd hle h]; exact (hy_init t ⟨ht, hle⟩).2
+    · rw [ite_eq_right_iff.mpr fun h ↦ absurd h hle]
+      have hu0 : 0 ≤ t - τ₀ := by linarith
+      have hαS : Continuous αS := hα_cont.comp (continuous_const.add continuous_id)
+      have hsol := duhamel_linear_ode_Ici_of_continuousOn hαS hβSc hySc hyS_ode hu0
+      rw [hyS0] at hsol; dsimp only [yS, y, αS, βS] at hsol; rw [add_sub_cancel] at hsol
+      exact eq_div_of_mul_eq (sinusoidalProfile_pos hX₀ hεX Ω t).ne'
+        ((mul_comm (w t) (sinusoidalProfile X₀ εX Ω t)).trans hsol)
+  obtain ⟨B₀, hB₀⟩ := hSB
+  obtain ⟨My, hMy⟩ := lemmaDuhamel_bounded_of_neg_mean_of_continuousOn hT
+    (hα_cont.comp (continuous_const.add continuous_id)) (fun u ↦ by
+      dsimp [αS]; rw [show τ₀ + (u + T) = (τ₀ + u) + T by ring]; exact hα_per _)
+    ((periodicMean_shift hα_cont hα_per τ₀).trans_lt hα_mean)
+    hβSc ⟨|cForce| * max B₀ 0, fun u hu ↦ by
+      dsimp [βS]; rw [abs_mul]
+      exact mul_le_mul_of_nonneg_left ((hB₀ u hu).trans (le_max_left _ _)) (abs_nonneg _)⟩
+    hySc hyS_ode
+  have hc_low : 0 < X₀ * (1 - |εX|) := mul_pos hX₀ (sub_pos.mpr hεX)
+  refine ⟨hw_eq, max (My / (X₀ * (1 - |εX|))) 0, fun t ht ↦ ?_⟩
+  by_cases hle : t ≤ τ₀
+  · rw [(hy_init t ⟨ht, hle⟩).2, abs_zero]; exact le_max_right _ _
+  · have hu0 : 0 ≤ t - τ₀ := by linarith
+    have hy_le : |y t| ≤ My := by simpa [yS] using hMy (t - τ₀) hu0
+    have hXp : 0 < sinusoidalProfile X₀ εX Ω t := sinusoidalProfile_pos hX₀ hεX Ω t
+    have hw_abs : |w t| = |y t| / sinusoidalProfile X₀ εX Ω t := by
+      dsimp only [y]; rw [abs_mul, abs_of_pos hXp, mul_div_cancel_left₀ _ hXp.ne']
+    calc |w t| = |y t| / sinusoidalProfile X₀ εX Ω t := hw_abs
+      _ ≤ My / sinusoidalProfile X₀ εX Ω t := div_le_div_of_nonneg_right hy_le hXp.le
+      _ ≤ My / (X₀ * (1 - |εX|)) := div_le_div_of_nonneg_left ((abs_nonneg (y t)).trans hy_le)
+          hc_low (sinusoidalProfile_lower_bound hX₀ Ω t)
+      _ ≤ max (My / (X₀ * (1 - |εX|))) 0 := le_max_left _ _
+
+
+/-- Universal Proposition 2 (compliance modulation): ANY causal 3-strip piecewise-smooth solution
+with `ℳ = 𝒬_M = 0` driven distributionally by `δ(x - x_s) S(t)` for bounded `ContinuousOn S (Ici 0)`
+coincides off `{x_s, x₀}` with the unique analytical solution and remains uniformly bounded. -/
+theorem sinusoidal_compliance_pointSource_uniqueness_and_bounded
+    {ρ c x₀ x_s C₀ QC₀ εC εQC Ω : ℝ}
+    (hρ : 0 < ρ) (hc : 0 < c) (hxs : x_s < x₀) (hC₀ : 0 < C₀) (hQC₀ : 0 ≤ QC₀)
+    (hεC : |εC| < 1) (hεQC : |εQC| < 1) (hΩ : 0 < Ω) {S : ℝ → ℝ}
+    (hS : ContinuousOn S (Ici 0)) (hSB : ∃ B : ℝ, ∀ t ≥ 0, |S t| ≤ B)
+    {v σ : ℝ → ℝ → ℝ}
+    (hpde : ∀ x, x ≠ x_s → x ≠ x₀ → ∀ t > 0,
+      DifferentiableAt ℝ (Function.uncurry v) (x, t) ∧
+      DifferentiableAt ℝ (Function.uncurry σ) (x, t) ∧
+      ρ * deriv (fun s ↦ v x s) t = deriv (fun y ↦ σ y t) x ∧
+      deriv (fun s ↦ σ x s) t = ρ * c ^ 2 * deriv (fun y ↦ v y t) x)
+    (h1v : ContinuousOn (fun p : ℝ × ℝ ↦
+      if p.1 < x_s then v p.1 p.2 else leftLimit (fun y ↦ v y p.2) x_s) (Iic x_s ×ˢ Ici 0))
+    (h1σ : ContinuousOn (fun p : ℝ × ℝ ↦
+      if p.1 < x_s then σ p.1 p.2 else leftLimit (fun y ↦ σ y p.2) x_s) (Iic x_s ×ˢ Ici 0))
+    (h2v : ContinuousOn (fun p : ℝ × ℝ ↦ if p.1 ≤ x_s then rightLimit (fun y ↦ v y p.2) x_s else
+      if p.1 < x₀ then v p.1 p.2 else leftLimit (fun y ↦ v y p.2) x₀) (Icc x_s x₀ ×ˢ Ici 0))
+    (h2σ : ContinuousOn (fun p : ℝ × ℝ ↦ if p.1 ≤ x_s then rightLimit (fun y ↦ σ y p.2) x_s else
+      if p.1 < x₀ then σ p.1 p.2 else leftLimit (fun y ↦ σ y p.2) x₀) (Icc x_s x₀ ×ˢ Ici 0))
+    (h3v : ContinuousOn (fun p : ℝ × ℝ ↦
+      if x₀ < p.1 then v p.1 p.2 else rightLimit (fun y ↦ v y p.2) x₀) (Ici x₀ ×ˢ Ici 0))
+    (h3σ : ContinuousOn (fun p : ℝ × ℝ ↦
+      if x₀ < p.1 then σ p.1 p.2 else rightLimit (fun y ↦ σ y p.2) x₀) (Ici x₀ ×ˢ Ici 0))
+    (hinit : ∀ x, x ≠ x_s → x ≠ x₀ → v x 0 = 0 ∧ σ x 0 = 0)
+    (hvt_int : ∀ t > 0, ∀ a b : ℝ, a < x_s → x_s < b → b < x₀ →
+      IntervalIntegrable (fun x ↦ deriv (fun s ↦ v x s) t) volume a x_s ∧
+      IntervalIntegrable (fun x ↦ deriv (fun s ↦ v x s) t) volume x_s b)
+    (hσt_int : ∀ t > 0, ∀ a b : ℝ, a < x_s → x_s < b → b < x₀ →
+      IntervalIntegrable (fun x ↦ deriv (fun s ↦ σ x s) t) volume a x_s ∧
+      IntervalIntegrable (fun x ↦ deriv (fun s ↦ σ x s) t) volume x_s b)
+    (hdist : ∀ t > 0, ∀ φ : ℝ → ℝ, ContDiff ℝ 1 φ → HasCompactSupport φ → tsupport φ ⊆ Iio x₀ →
+      (∫ x : ℝ, (ρ * deriv (fun s ↦ v x s) t * φ x + σ x t * deriv φ x)) = S t * φ x_s ∧
+      (∫ x : ℝ, (deriv (fun s ↦ σ x s) t * φ x + ρ * c ^ 2 * v x t * deriv φ x)) = 0)
+    (hjump : ∀ t > 0, HasModulatedJumpAt
+      (sinusoidalInterfaceModulation C₀ 0 QC₀ 0 εC 0 εQC 0 Ω
+        hC₀.le le_rfl hQC₀ le_rfl hεC (by norm_num) hεQC (by norm_num)) x₀ v σ t) :
+    let S_pos : ℝ → ℝ := fun τ ↦ if 0 < τ then S τ else 0
+    let τ₀ : ℝ := (x₀ - x_s) / c
+    let α_eff : ℝ → ℝ := fun t ↦
+      -((2 / (ρ * c) + sinusoidalProfile QC₀ εQC Ω t) / sinusoidalProfile C₀ εC Ω t)
+    let vPlus_canon : ℝ → ℝ := fun t ↦ if t ≤ τ₀ then 0 else
+      duhamelSolution (fun u ↦ α_eff (τ₀ + u)) (fun u ↦ S u / (ρ * c) ^ 2) 0 (t - τ₀) /
+        sinusoidalProfile C₀ εC Ω t
+    (∀ t ≥ 0, rightLimit (fun y ↦ v y t) x₀ = vPlus_canon t) ∧
+    (∀ x, x ≠ x_s → x ≠ x₀ → ∀ t ≥ 0,
+      v x t = incidentPointSourceVel ρ c x_s S_pos x t +
+        scatteredPointSourceVel ρ c x₀ x_s S_pos vPlus_canon x t ∧
+      σ x t = incidentPointSourceStress c x_s S_pos x t +
+        scatteredPointSourceStress ρ c x₀ x_s S_pos vPlus_canon x t) ∧
+    (∃ Mv Mσ MtV Mtσ : ℝ, ∀ x, x ≠ x_s → x ≠ x₀ → ∀ t ≥ 0,
+      |v x t - incidentPointSourceVel ρ c x_s S_pos x t| ≤ Mv ∧
+      |σ x t - incidentPointSourceStress c x_s S_pos x t| ≤ Mσ ∧
+      |v x t| ≤ MtV ∧ |σ x t| ≤ Mtσ) := by
+  intro S_pos τ₀ α_eff vPlus_canon
+  have hZ : 0 < ρ * c := mul_pos hρ hc
+  have hτ₀ : 0 < τ₀ := div_pos (sub_pos.mpr hxs) hc
+  have hjs := pointSource_strips_hasPointSourceJump hρ hc hxs hpde h1v h1σ h2v h2σ hvt_int hσt_int
+    hdist
+  obtain ⟨hJR1, hJR2, hJR2_tr, hJL2, hJL1, hJL3, hJL3_tr, hJR3, ⟨hv3_0, _⟩, ⟨hv20_0, hσ20_0⟩⟩ :=
+    three_strip_char_transport hρ hc hxs hpde h1v h1σ h2v h2σ h3v h3σ hinit hjs
+  let vPlus : ℝ → ℝ := fun t ↦ rightLimit (fun y ↦ v y t) x₀
+  have hvPlus_c : ContinuousOn vPlus (Ici 0) := continuousOn_rightLimit_of_strip3 h3v
+  have hj_deriv : ∀ t > 0, HasDerivAt (fun s ↦ sinusoidalProfile C₀ εC Ω s * vPlus s)
+      (-(2 / (ρ * c) + sinusoidalProfile QC₀ εQC Ω t) * vPlus t +
+        S_pos (t - τ₀) / (ρ * c) ^ 2) t := fun t ht ↦ by
+    let IM := sinusoidalInterfaceModulation C₀ 0 QC₀ 0 εC 0 εQC 0 Ω
+      hC₀.le le_rfl hQC₀ le_rfl hεC (by norm_num) hεQC (by norm_num)
+    have hmean_eq : ∀ s > 0, IM.compliance s * meanAt (fun x ↦ σ x s) x₀ =
+        -(ρ * c) * (sinusoidalProfile C₀ εC Ω s * vPlus s) := fun s hs ↦ by
+      obtain ⟨_, _, _, _, _, heq_σ⟩ := (hasModulatedJumpAt_def _ _ _ _ _).mp (hjump s hs)
+      have h0 : jumpAt (fun x ↦ σ x s) x₀ = 0 := by
+        simpa only [IM, sinusoidalInterfaceModulation_inertia,
+          sinusoidalInterfaceModulation_inertiaDissip, Pi.zero_apply, zero_mul, deriv_const,
+          add_zero] using heq_σ
+      have hσ_eq : leftLimit (fun x ↦ σ x s) x₀ = rightLimit (fun x ↦ σ x s) x₀ :=
+        (sub_eq_zero.mp (by rwa [jumpAt_def] at h0)).symm
+      have hm : meanAt (fun x ↦ σ x s) x₀ = -(ρ * c) * vPlus s := by
+        rw [meanAt_real_eq, hσ_eq, hJL3_tr s hs.le]; dsimp [vPlus]; ring
+      rw [hm]; simp only [IM, sinusoidalInterfaceModulation_compliance, sinusoidalProfile_apply]
+      ring
+    obtain ⟨_, _, hd_cap, _, heq_v, heq_σ⟩ := (hasModulatedJumpAt_def _ _ _ _ _).mp (hjump t ht)
+    have h0 : jumpAt (fun x ↦ σ x t) x₀ = 0 := by
+      simpa only [IM, sinusoidalInterfaceModulation_inertia,
+        sinusoidalInterfaceModulation_inertiaDissip, Pi.zero_apply, zero_mul, deriv_const,
+        add_zero] using heq_σ
+    have hσ_eq : leftLimit (fun x ↦ σ x t) x₀ = rightLimit (fun x ↦ σ x t) x₀ :=
+      (sub_eq_zero.mp (by rwa [jumpAt_def] at h0)).symm
+    have hσL : leftLimit (fun x ↦ σ x t) x₀ = -(ρ * c) * vPlus t := by
+      rw [hσ_eq, hJL3_tr t ht.le]
+    have hvL : leftLimit (fun x ↦ v x t) x₀ = S_pos (t - τ₀) / (ρ * c) - vPlus t := by
+      have h2 := hJR2_tr t ht.le; rw [hσL] at h2
+      dsimp only [S_pos, τ₀]; field_simp [hZ.ne'] at h2 ⊢; linarith
+    have hjv : jumpAt (fun x ↦ v x t) x₀ = 2 * vPlus t - S_pos (t - τ₀) / (ρ * c) := by
+      rw [jumpAt_def, hvL]; dsimp [vPlus]; ring
+    have hev : (fun s ↦ -(ρ * c) * (sinusoidalProfile C₀ εC Ω s * vPlus s)) =ᶠ[𝓝 t]
+        fun s ↦ IM.compliance s * meanAt (fun x ↦ σ x s) x₀ := by
+      filter_upwards [Ioi_mem_nhds ht] with s hs; exact (hmean_eq s hs).symm
+    have hd0 := (hd_cap.hasDerivAt.congr_of_eventuallyEq hev).const_mul (-(ρ * c)⁻¹)
+    refine (hd0.congr_of_eventuallyEq (Eventually.of_forall fun s ↦ by
+      field_simp [hZ.ne'])).congr_deriv ?_
+    have hm : meanAt (fun x ↦ σ x t) x₀ = -(ρ * c) * vPlus t := by
+      rw [meanAt_real_eq, hσL, hJL3_tr t ht.le]; dsimp [vPlus]; ring
+    have hdv_t : deriv (fun s ↦ IM.compliance s * meanAt (fun x ↦ σ x s) x₀) t =
+        jumpAt (fun x ↦ v x t) x₀ - sinusoidalProfile QC₀ εQC Ω t * meanAt (fun x ↦ σ x t) x₀ := by
+      simp only [sinusoidalInterfaceModulation_complianceDissip] at heq_v
+      dsimp only [IM] at *; rw [sinusoidalProfile_apply] at *; linarith [heq_v]
+    rw [hdv_t, hjv, hm]; field_simp [hZ.ne']; ring
+  have hy_ode1 : ∀ t ∈ Ioo 0 τ₀, HasDerivAt (fun s ↦ sinusoidalProfile C₀ εC Ω s * vPlus s)
+      (-(2 / (ρ * c) + sinusoidalProfile QC₀ εQC Ω t) * vPlus t) t := fun t ht ↦ by
+    have hS0 : S_pos (t - τ₀) = 0 := by
+      dsimp only [S_pos]; rw [ite_eq_right_iff]; intro h; linarith [ht.2]
+    simpa [hS0] using hj_deriv t ht.1
+  have hy_ode2 : ∀ t ∈ Ioi τ₀, HasDerivAt (fun s ↦ sinusoidalProfile C₀ εC Ω s * vPlus s)
+      (-(2 / (ρ * c) + sinusoidalProfile QC₀ εQC Ω t) * vPlus t +
+        (1 / (ρ * c) ^ 2) * S (t - τ₀)) t := fun t ht ↦ by
+    have hSp : S_pos (t - τ₀) = S (t - τ₀) := by
+      dsimp only [S_pos]; rw [ite_eq_left_iff]; intro h; exact absurd (sub_pos.mpr ht.out) h
+    have hd := hj_deriv t (hτ₀.trans ht); rw [hSp] at hd; exact hd.congr_deriv (by ring)
+  obtain ⟨hv_canon, ⟨Mw, hMw⟩⟩ := sinusoidal_interface_ode_uniqueness_and_bounded
+    hZ hC₀ hQC₀ hεC hεQC hΩ hτ₀ hS hSB hvPlus_c hv3_0 hy_ode1 hy_ode2
+  have hcForce : (fun u ↦ (1 / (ρ * c) ^ 2) * S u) = fun u ↦ S u / (ρ * c) ^ 2 :=
+    funext fun u ↦ by ring
+  have hv_eq : ∀ t ≥ 0, vPlus t = vPlus_canon t := fun t ht ↦ by
+    simpa only [hcForce] using hv_canon t ht
+  have hv_canon_neg : ∀ τ ≤ 0, vPlus_canon τ = 0 := fun τ hτ ↦ by
+    dsimp only [vPlus_canon]; rw [ite_eq_left_iff]; intro h; linarith
+  have hS_pos_neg : ∀ τ ≤ 0, S_pos τ = 0 := fun τ hτ ↦ by
+    dsimp only [S_pos]; rw [ite_eq_right_iff]; intro h; linarith
+  have hv_canon_bdd : ∀ τ : ℝ, |vPlus_canon τ| ≤ Mw := fun τ ↦ by
+    by_cases hτ : 0 ≤ τ
+    · rw [← hv_eq τ hτ]; exact hMw τ hτ
+    · rw [hv_canon_neg τ (le_of_not_ge hτ), abs_zero]
+      exact (abs_nonneg (vPlus 0)).trans (hMw 0 le_rfl)
+  have hjL0 : ∀ s ≥ 0, (1 / 2 : ℝ) *
+      (leftLimit (fun y ↦ v y s) x₀ + leftLimit (fun y ↦ σ y s) x₀ / (ρ * c)) =
+      -(vPlus_canon s - S_pos (s - τ₀) / (2 * (ρ * c))) := fun s hs ↦ by
+    rcases eq_or_lt_of_le hs with rfl | hs0
+    · rw [hv20_0, hσ20_0, hv_canon_neg 0 le_rfl, hS_pos_neg (0 - τ₀) (by linarith)]; ring
+    · obtain ⟨_, _, _, _, _, heq_σ⟩ := (hasModulatedJumpAt_def _ _ _ _ _).mp (hjump s hs0)
+      have h0 : jumpAt (fun x ↦ σ x s) x₀ = 0 := by
+        simpa only [sinusoidalInterfaceModulation_inertia,
+          sinusoidalInterfaceModulation_inertiaDissip, Pi.zero_apply, zero_mul, deriv_const,
+          add_zero] using heq_σ
+      have hσ_lim : leftLimit (fun x ↦ σ x s) x₀ = rightLimit (fun x ↦ σ x s) x₀ :=
+        (sub_eq_zero.mp (by rwa [jumpAt_def] at h0)).symm
+      have hσL : leftLimit (fun x ↦ σ x s) x₀ = -(ρ * c) * vPlus_canon s := by
+        rw [hσ_lim, hJL3_tr s hs0.le]; change -(ρ * c) * vPlus s = _; rw [hv_eq s hs0.le]
+      have h2 := hJR2_tr s hs0.le; rw [hσL] at h2
+      dsimp only [S_pos, τ₀] at h2 ⊢
+      generalize (if 0 < s - (x₀ - x_s) / c then S (s - (x₀ - x_s) / c) else 0) = a at h2 ⊢
+      field_simp [hZ.ne'] at h2 ⊢; linarith
+  let wL : ℝ → ℝ := fun τ ↦ -(vPlus_canon τ - S_pos (τ - τ₀) / (2 * (ρ * c)))
+  let wR : ℝ → ℝ := fun τ ↦ vPlus_canon τ - S_pos (τ - τ₀) / (2 * (ρ * c))
+  obtain ⟨B, hB⟩ := hSB
+  let B₀ := max B 0
+  have hS_pos_all : ∀ τ : ℝ, |S_pos τ| ≤ B₀ := fun τ ↦ by
+    dsimp only [S_pos, B₀]; split_ifs with hτ
+    · exact (hB τ hτ.le).trans (le_max_left B 0)
+    · rw [abs_zero]; exact le_max_right B 0
+  let Mw_tot := Mw + B₀ / (2 * (ρ * c))
+  have hwR_b : ∀ τ : ℝ, |wR τ| ≤ Mw_tot := fun τ ↦ by
+    dsimp only [wR, Mw_tot]
+    refine (abs_sub _ _).trans (add_le_add (hv_canon_bdd τ) ?_)
+    rw [abs_div, abs_of_pos (mul_pos two_pos hZ)]
+    exact div_le_div_of_nonneg_right (hS_pos_all _) (mul_pos two_pos hZ).le
+  have hwL_neg : ∀ τ ≤ 0, wL τ = 0 := fun τ hτ ↦ by
+    dsimp only [wL]
+    rw [hv_canon_neg τ hτ, hS_pos_neg _ (by linarith), zero_div, sub_zero, neg_zero]
+  have hwR_neg : ∀ τ ≤ 0, wR τ = 0 := fun τ hτ ↦ by
+    dsimp only [wR]; rw [hv_canon_neg τ hτ, hS_pos_neg _ (by linarith), zero_div, sub_zero]
+  have hvR_eq : ∀ s ≥ 0, rightLimit (fun y ↦ v y s) x₀ =
+      (if 0 < s - (x₀ - x_s) / c then S_pos (s - (x₀ - x_s) / c) else 0) / (2 * (ρ * c)) +
+        wR s := fun s hs ↦ by
+    change vPlus s = _; rw [hv_eq s hs]; dsimp only [wR, S_pos, τ₀]; split_ifs <;> ring
+  have hjs_pos : ∀ t > 0, HasPointSourceJumpAt x_s S_pos v σ t := fun t ht ↦ by
+    rw [hasPointSourceJumpAt_def]
+    simpa only [S_pos, ite_eq_left_iff.mpr fun h ↦ absurd ht h] using
+      (hasPointSourceJumpAt_def x_s S v σ t).mp (hjs t ht)
+  obtain ⟨hrecon_out, Mv, Mσ, MtV, Mtσ, hbdd_out⟩ :=
+    three_strip_pointSource_recon_and_bounds hρ hc hxs (fun t ht ↦ hS_pos_all t) hwL_neg hwR_neg
+    (fun τ ↦ by dsimp only [wL]; rw [abs_neg]; exact hwR_b τ) hwR_b
+    hpde h1v h1σ h2v h2σ h3v h3σ hinit hjs_pos hjL0 hvR_eq
+  have hS_pos_pos : (fun τ ↦ if 0 < τ then S_pos τ else 0) = S_pos := funext fun τ ↦ by
+    dsimp only [S_pos]; split_ifs <;> rfl
+  have hsc_v_eq : outWave c x₀ wL wR = scatteredPointSourceVel ρ c x₀ x_s S_pos vPlus_canon := by
+    ext x t; simp only [outWave_apply, scatteredPointSourceVel, wL, wR, τ₀]
+  have hsc_σ_eq : outWave c x₀ (fun τ ↦ (ρ * c) * wL τ) (fun τ ↦ -(ρ * c) * wR τ) =
+      scatteredPointSourceStress ρ c x₀ x_s S_pos vPlus_canon := by
+    ext x t; simp only [outWave_apply, scatteredPointSourceStress, wL, wR, τ₀]; split_ifs <;> ring
+  have hrecon : ∀ x, x ≠ x_s → x ≠ x₀ → ∀ t ≥ 0,
+      v x t = incidentPointSourceVel ρ c x_s S_pos x t +
+        scatteredPointSourceVel ρ c x₀ x_s S_pos vPlus_canon x t ∧
+      σ x t = incidentPointSourceStress c x_s S_pos x t +
+        scatteredPointSourceStress ρ c x₀ x_s S_pos vPlus_canon x t := fun x hx1 hx2 t ht ↦ by
+    have hxy := hrecon_out x hx1 hx2 t ht
+    simpa only [hS_pos_pos, ← incidentVel_eq_outWave, ← incidentStress_eq_outWave,
+      hsc_v_eq, hsc_σ_eq] using hxy
+  refine ⟨hv_eq, hrecon, Mv, Mσ, MtV, Mtσ, fun x hx1 hx2 t ht ↦ ?_⟩
+  simpa only [hS_pos_pos, ← incidentVel_eq_outWave, ← incidentStress_eq_outWave] using
+    hbdd_out x hx1 hx2 t ht
+
+/-- Universal Proposition 2 (inertia modulation): ANY causal 3-strip piecewise-smooth solution
+with `𝒞 = 𝒬_C = 0` driven distributionally by `δ(x - x_s) S(t)` for bounded `ContinuousOn S (Ici 0)`
+coincides off `{x_s, x₀}` with the unique analytical solution and remains uniformly bounded. -/
+theorem sinusoidal_inertia_pointSource_uniqueness_and_bounded
+    {ρ c x₀ x_s M₀ QM₀ εM εQM Ω : ℝ}
+    (hρ : 0 < ρ) (hc : 0 < c) (hxs : x_s < x₀) (hM₀ : 0 < M₀) (hQM₀ : 0 ≤ QM₀)
+    (hεM : |εM| < 1) (hεQM : |εQM| < 1) (hΩ : 0 < Ω) {S : ℝ → ℝ}
+    (hS : ContinuousOn S (Ici 0)) (hSB : ∃ B : ℝ, ∀ t ≥ 0, |S t| ≤ B)
+    {v σ : ℝ → ℝ → ℝ}
+    (hpde : ∀ x, x ≠ x_s → x ≠ x₀ → ∀ t > 0,
+      DifferentiableAt ℝ (Function.uncurry v) (x, t) ∧
+      DifferentiableAt ℝ (Function.uncurry σ) (x, t) ∧
+      ρ * deriv (fun s ↦ v x s) t = deriv (fun y ↦ σ y t) x ∧
+      deriv (fun s ↦ σ x s) t = ρ * c ^ 2 * deriv (fun y ↦ v y t) x)
+    (h1v : ContinuousOn (fun p : ℝ × ℝ ↦
+      if p.1 < x_s then v p.1 p.2 else leftLimit (fun y ↦ v y p.2) x_s) (Iic x_s ×ˢ Ici 0))
+    (h1σ : ContinuousOn (fun p : ℝ × ℝ ↦
+      if p.1 < x_s then σ p.1 p.2 else leftLimit (fun y ↦ σ y p.2) x_s) (Iic x_s ×ˢ Ici 0))
+    (h2v : ContinuousOn (fun p : ℝ × ℝ ↦ if p.1 ≤ x_s then rightLimit (fun y ↦ v y p.2) x_s else
+      if p.1 < x₀ then v p.1 p.2 else leftLimit (fun y ↦ v y p.2) x₀) (Icc x_s x₀ ×ˢ Ici 0))
+    (h2σ : ContinuousOn (fun p : ℝ × ℝ ↦ if p.1 ≤ x_s then rightLimit (fun y ↦ σ y p.2) x_s else
+      if p.1 < x₀ then σ p.1 p.2 else leftLimit (fun y ↦ σ y p.2) x₀) (Icc x_s x₀ ×ˢ Ici 0))
+    (h3v : ContinuousOn (fun p : ℝ × ℝ ↦
+      if x₀ < p.1 then v p.1 p.2 else rightLimit (fun y ↦ v y p.2) x₀) (Ici x₀ ×ˢ Ici 0))
+    (h3σ : ContinuousOn (fun p : ℝ × ℝ ↦
+      if x₀ < p.1 then σ p.1 p.2 else rightLimit (fun y ↦ σ y p.2) x₀) (Ici x₀ ×ˢ Ici 0))
+    (hinit : ∀ x, x ≠ x_s → x ≠ x₀ → v x 0 = 0 ∧ σ x 0 = 0)
+    (hvt_int : ∀ t > 0, ∀ a b : ℝ, a < x_s → x_s < b → b < x₀ →
+      IntervalIntegrable (fun x ↦ deriv (fun s ↦ v x s) t) volume a x_s ∧
+      IntervalIntegrable (fun x ↦ deriv (fun s ↦ v x s) t) volume x_s b)
+    (hσt_int : ∀ t > 0, ∀ a b : ℝ, a < x_s → x_s < b → b < x₀ →
+      IntervalIntegrable (fun x ↦ deriv (fun s ↦ σ x s) t) volume a x_s ∧
+      IntervalIntegrable (fun x ↦ deriv (fun s ↦ σ x s) t) volume x_s b)
+    (hdist : ∀ t > 0, ∀ φ : ℝ → ℝ, ContDiff ℝ 1 φ → HasCompactSupport φ → tsupport φ ⊆ Iio x₀ →
+      (∫ x : ℝ, (ρ * deriv (fun s ↦ v x s) t * φ x + σ x t * deriv φ x)) = S t * φ x_s ∧
+      (∫ x : ℝ, (deriv (fun s ↦ σ x s) t * φ x + ρ * c ^ 2 * v x t * deriv φ x)) = 0)
+    (hjump : ∀ t > 0, HasModulatedJumpAt
+      (sinusoidalInterfaceModulation 0 M₀ 0 QM₀ 0 εM 0 εQM Ω
+        le_rfl hM₀.le le_rfl hQM₀ (by norm_num) hεM (by norm_num) hεQM) x₀ v σ t) :
+    let S_pos : ℝ → ℝ := fun τ ↦ if 0 < τ then S τ else 0
+    let τ₀ : ℝ := (x₀ - x_s) / c
+    let α_eff : ℝ → ℝ := fun t ↦
+      -((2 * (ρ * c) + sinusoidalProfile QM₀ εQM Ω t) / sinusoidalProfile M₀ εM Ω t)
+    let σPlus_canon : ℝ → ℝ := fun t ↦ if t ≤ τ₀ then 0 else
+      -((ρ * c) * duhamelSolution (fun u ↦ α_eff (τ₀ + u)) S 0 (t - τ₀) /
+        sinusoidalProfile M₀ εM Ω t)
+    let wv_canon : ℝ → ℝ := fun τ ↦ -((σPlus_canon τ + S_pos (τ - τ₀) / 2) / (ρ * c))
+    (∀ t ≥ 0, rightLimit (fun y ↦ σ y t) x₀ = σPlus_canon t) ∧
+    (∀ x, x ≠ x_s → x ≠ x₀ → ∀ t ≥ 0,
+      v x t = incidentPointSourceVel ρ c x_s S_pos x t +
+        (if x < x₀ then wv_canon (t - (x₀ - x) / c) else wv_canon (t - (x - x₀) / c)) ∧
+      σ x t = incidentPointSourceStress c x_s S_pos x t +
+        (if x < x₀ then (ρ * c) * wv_canon (t - (x₀ - x) / c) else
+          -(ρ * c) * wv_canon (t - (x - x₀) / c))) ∧
+    (∃ Mv Mσ MtV Mtσ : ℝ, ∀ x, x ≠ x_s → x ≠ x₀ → ∀ t ≥ 0,
+      |v x t - incidentPointSourceVel ρ c x_s S_pos x t| ≤ Mv ∧
+      |σ x t - incidentPointSourceStress c x_s S_pos x t| ≤ Mσ ∧
+      |v x t| ≤ MtV ∧ |σ x t| ≤ Mtσ) := by
+  intro S_pos τ₀ α_eff σPlus_canon wv_canon
+  have hZ : 0 < ρ * c := mul_pos hρ hc
+  have hZinv : 0 < (ρ * c)⁻¹ := inv_pos.mpr hZ
+  have hτ₀ : 0 < τ₀ := div_pos (sub_pos.mpr hxs) hc
+  have hjs := pointSource_strips_hasPointSourceJump hρ hc hxs hpde h1v h1σ h2v h2σ hvt_int hσt_int
+    hdist
+  obtain ⟨hJR1, hJR2, hJR2_tr, hJL2, hJL1, hJL3, hJL3_tr, hJR3, ⟨hv3_0, hσ3_0⟩,
+    ⟨hv20_0, hσ20_0⟩⟩ :=
+    three_strip_char_transport hρ hc hxs hpde h1v h1σ h2v h2σ h3v h3σ hinit hjs
+  let σPlus : ℝ → ℝ := fun t ↦ rightLimit (fun y ↦ σ y t) x₀
+  let w : ℝ → ℝ := fun t ↦ -(σPlus t / (ρ * c))
+  have hwc : ContinuousOn w (Ici 0) :=
+    ((continuousOn_rightLimit_of_strip3 h3σ).div_const (ρ * c)).neg
+  have hw0 : w 0 = 0 := by simp [w, σPlus, hσ3_0]
+  have hw_deriv : ∀ t > 0, HasDerivAt (fun s ↦ sinusoidalProfile M₀ εM Ω s * w s)
+      (-(2 * (ρ * c) + sinusoidalProfile QM₀ εQM Ω t) * w t + S_pos (t - τ₀)) t := fun t ht ↦ by
+    have hmean_eq : ∀ s > 0,
+        (sinusoidalInterfaceModulation 0 M₀ 0 QM₀ 0 εM 0 εQM Ω
+          le_rfl hM₀.le le_rfl hQM₀ (by norm_num) hεM (by norm_num) hεQM).inertia s *
+          meanAt (fun x ↦ v x s) x₀ = sinusoidalProfile M₀ εM Ω s * w s := fun s hs ↦ by
+      obtain ⟨_, _, _, _, heq_v, _⟩ := (hasModulatedJumpAt_def _ _ _ _ _).mp (hjump s hs)
+      have h0 : jumpAt (fun x ↦ v x s) x₀ = 0 := by
+        simpa only [sinusoidalInterfaceModulation_compliance,
+          sinusoidalInterfaceModulation_complianceDissip, Pi.zero_apply, zero_mul, deriv_const,
+          add_zero] using heq_v
+      have hvL : leftLimit (fun x ↦ v x s) x₀ = rightLimit (fun x ↦ v x s) x₀ :=
+        (sub_eq_zero.mp (by rwa [jumpAt_def] at h0)).symm
+      have hvR : rightLimit (fun x ↦ v x s) x₀ = w s := by
+        dsimp [w, σPlus]; rw [hJL3_tr s hs.le]; field_simp [hZ.ne']
+      have hm : meanAt (fun x ↦ v x s) x₀ = w s := by rw [meanAt_real_eq, hvL, hvR]; ring
+      rw [hm]; simp only [sinusoidalInterfaceModulation_inertia, sinusoidalProfile_apply]
+    obtain ⟨_, _, _, hd_inert, heq_v, heq_σ⟩ := (hasModulatedJumpAt_def _ _ _ _ _).mp (hjump t ht)
+    have h0 : jumpAt (fun x ↦ v x t) x₀ = 0 := by
+      simpa only [sinusoidalInterfaceModulation_compliance,
+        sinusoidalInterfaceModulation_complianceDissip, Pi.zero_apply, zero_mul, deriv_const,
+        add_zero] using heq_v
+    have hvR : rightLimit (fun x ↦ v x t) x₀ = w t := by
+      dsimp [w, σPlus]; rw [hJL3_tr t ht.le]; field_simp [hZ.ne']
+    have hv_lim : leftLimit (fun x ↦ v x t) x₀ = rightLimit (fun x ↦ v x t) x₀ :=
+      (sub_eq_zero.mp (by rwa [jumpAt_def] at h0)).symm
+    have hvL : leftLimit (fun x ↦ v x t) x₀ = w t := hv_lim.trans hvR
+    have hσL : leftLimit (fun x ↦ σ x t) x₀ = -σPlus t - S_pos (t - τ₀) := by
+      have h2 := hJR2_tr t ht.le; rw [hvL] at h2
+      dsimp [w, σPlus, S_pos, τ₀] at h2 ⊢; field_simp [hZ.ne'] at h2 ⊢; linarith
+    have hjσ : jumpAt (fun x ↦ σ x t) x₀ = -2 * (ρ * c) * w t + S_pos (t - τ₀) := by
+      rw [jumpAt_def, hσL]; dsimp [w, σPlus]; field_simp [hZ.ne']; ring
+    have hev : (fun s ↦ sinusoidalProfile M₀ εM Ω s * w s) =ᶠ[𝓝 t]
+        fun s ↦ (sinusoidalInterfaceModulation 0 M₀ 0 QM₀ 0 εM 0 εQM Ω
+          le_rfl hM₀.le le_rfl hQM₀ (by norm_num) hεM (by norm_num) hεQM).inertia s *
+          meanAt (fun x ↦ v x s) x₀ := by
+      filter_upwards [Ioi_mem_nhds ht] with s hs; exact (hmean_eq s hs).symm
+    refine (hd_inert.hasDerivAt.congr_of_eventuallyEq hev).congr_deriv ?_
+    have hm : meanAt (fun x ↦ v x t) x₀ = w t := by rw [meanAt_real_eq, hvL, hvR]; ring
+    have hd_m : deriv (fun s ↦ (sinusoidalInterfaceModulation 0 M₀ 0 QM₀ 0 εM 0 εQM Ω
+          le_rfl hM₀.le le_rfl hQM₀ (by norm_num) hεM (by norm_num) hεQM).inertia s *
+        meanAt (fun x ↦ v x s) x₀) t =
+        jumpAt (fun x ↦ σ x t) x₀ - sinusoidalProfile QM₀ εQM Ω t * meanAt (fun x ↦ v x t) x₀ := by
+      simp only [sinusoidalInterfaceModulation_inertiaDissip] at heq_σ
+      rw [sinusoidalProfile_apply]; linarith [heq_σ]
+    rw [hd_m, hjσ, hm]; ring
+  have hy_ode1 : ∀ t ∈ Ioo 0 τ₀, HasDerivAt (fun s ↦ sinusoidalProfile M₀ εM Ω s * w s)
+      (-(2 / (ρ * c)⁻¹ + sinusoidalProfile QM₀ εQM Ω t) * w t) t := fun t ht ↦ by
+    have hS0 : S_pos (t - τ₀) = 0 := by
+      dsimp only [S_pos]; rw [ite_eq_right_iff]; intro h; linarith [ht.2]
+    have hd := hw_deriv t ht.1; rw [hS0, add_zero] at hd
+    exact hd.congr_deriv (by rw [div_inv_eq_mul])
+  have hy_ode2 : ∀ t ∈ Ioi τ₀, HasDerivAt (fun s ↦ sinusoidalProfile M₀ εM Ω s * w s)
+      (-(2 / (ρ * c)⁻¹ + sinusoidalProfile QM₀ εQM Ω t) * w t + 1 * S (t - τ₀)) t := fun t ht ↦ by
+    have hSp : S_pos (t - τ₀) = S (t - τ₀) := by
+      dsimp only [S_pos]; rw [ite_eq_left_iff]; intro h; exact absurd (sub_pos.mpr ht.out) h
+    have hd := hw_deriv t (hτ₀.trans ht); rw [hSp] at hd
+    exact hd.congr_deriv (by rw [div_inv_eq_mul, one_mul])
+  obtain ⟨hw_canon, ⟨Mw, hMw⟩⟩ := sinusoidal_interface_ode_uniqueness_and_bounded
+    hZinv hM₀ hQM₀ hεM hεQM hΩ hτ₀ hS hSB hwc hw0 hy_ode1 hy_ode2
+  have hα_pt : ∀ u, -((2 / (ρ * c)⁻¹ + sinusoidalProfile QM₀ εQM Ω (τ₀ + u)) /
+      sinusoidalProfile M₀ εM Ω (τ₀ + u)) = α_eff (τ₀ + u) := fun u ↦ by
+    simp only [α_eff, div_inv_eq_mul]
+  have hσ_eq : ∀ t ≥ 0, rightLimit (fun y ↦ σ y t) x₀ = σPlus_canon t := fun t ht ↦ by
+    have hwt := hw_canon t ht
+    have hsig : rightLimit (fun y ↦ σ y t) x₀ = -(ρ * c) * w t := by
+      dsimp [w, σPlus]; field_simp [hZ.ne']
+    rw [hsig, hwt]; dsimp only [σPlus_canon]
+    rw [show (fun u ↦ -((2 / (ρ * c)⁻¹ + sinusoidalProfile QM₀ εQM Ω (τ₀ + u)) /
+      sinusoidalProfile M₀ εM Ω (τ₀ + u))) = fun u ↦ α_eff (τ₀ + u) from funext hα_pt,
+      show (fun u : ℝ ↦ (1 : ℝ) * S u) = S from funext fun u ↦ one_mul _]
+    split_ifs <;> ring
+  have hS_pos_neg : ∀ τ ≤ 0, S_pos τ = 0 := fun τ hτ ↦ by
+    dsimp only [S_pos]; rw [ite_eq_right_iff]; intro h; linarith
+  have hσ_canon_neg : ∀ τ ≤ 0, σPlus_canon τ = 0 := fun τ hτ ↦ by
+    dsimp only [σPlus_canon]; rw [ite_eq_left_iff]; intro h; linarith
+  have hwv_canon_neg : ∀ τ ≤ 0, wv_canon τ = 0 := fun τ hτ ↦ by
+    dsimp only [wv_canon]; rw [hσ_canon_neg τ hτ, hS_pos_neg (τ - τ₀) (by linarith)]; ring
+  have hσ_canon_bdd : ∀ τ : ℝ, |σPlus_canon τ| ≤ (ρ * c) * Mw := fun τ ↦ by
+    by_cases hτ : 0 ≤ τ
+    · have heq : σPlus_canon τ = -(ρ * c) * w τ := by
+        rw [← hσ_eq τ hτ]; dsimp [w, σPlus]; field_simp [hZ.ne']
+      rw [heq, abs_mul, abs_neg, abs_of_pos hZ]; exact mul_le_mul_of_nonneg_left (hMw τ hτ) hZ.le
+    · rw [hσ_canon_neg τ (le_of_not_ge hτ), abs_zero]
+      exact mul_nonneg hZ.le ((abs_nonneg (w 0)).trans (hMw 0 le_rfl))
+  have hjL0 : ∀ s ≥ 0, (1 / 2 : ℝ) *
+      (leftLimit (fun y ↦ v y s) x₀ + leftLimit (fun y ↦ σ y s) x₀ / (ρ * c)) =
+      wv_canon s := fun s hs ↦ by
+    rcases eq_or_lt_of_le hs with rfl | hs0
+    · rw [hv20_0, hσ20_0]; dsimp only [wv_canon]
+      rw [hσ_canon_neg 0 le_rfl, hS_pos_neg (0 - τ₀) (by linarith)]; ring
+    · obtain ⟨_, _, _, _, heq_v, _⟩ := (hasModulatedJumpAt_def _ _ _ _ _).mp (hjump s hs0)
+      have h0 : jumpAt (fun x ↦ v x s) x₀ = 0 := by
+        simpa only [sinusoidalInterfaceModulation_compliance,
+          sinusoidalInterfaceModulation_complianceDissip, Pi.zero_apply, zero_mul, deriv_const,
+          add_zero] using heq_v
+      have hvR : rightLimit (fun x ↦ v x s) x₀ = -(σPlus_canon s / (ρ * c)) := by
+        have htr := hJL3_tr s hs0.le; rw [hσ_eq s hs0.le] at htr
+        field_simp [hZ.ne'] at htr ⊢; linarith
+      have hv_lim : leftLimit (fun x ↦ v x s) x₀ = rightLimit (fun x ↦ v x s) x₀ :=
+        (sub_eq_zero.mp (by rwa [jumpAt_def] at h0)).symm
+      have hvL : leftLimit (fun x ↦ v x s) x₀ = -(σPlus_canon s / (ρ * c)) := hv_lim.trans hvR
+      have h2 := hJR2_tr s hs0.le; rw [hvL] at h2 ⊢
+      dsimp only [wv_canon, S_pos, τ₀] at h2 ⊢
+      generalize (if 0 < s - (x₀ - x_s) / c then S (s - (x₀ - x_s) / c) else 0) = a at h2 ⊢
+      field_simp [hZ.ne'] at h2 ⊢; linarith
+  obtain ⟨B, hB⟩ := hSB
+  let B₀ := max B 0
+  have hS_pos_all : ∀ τ : ℝ, |S_pos τ| ≤ B₀ := fun τ ↦ by
+    dsimp only [S_pos, B₀]; split_ifs with hτ
+    · exact (hB τ hτ.le).trans (le_max_left B 0)
+    · rw [abs_zero]; exact le_max_right B 0
+  let Mv := Mw + B₀ / (2 * (ρ * c))
+  have hwv_b : ∀ τ : ℝ, |wv_canon τ| ≤ Mv := fun τ ↦ by
+    calc |wv_canon τ| = |σPlus_canon τ + S_pos (τ - τ₀) / 2| / (ρ * c) := by
+          dsimp only [wv_canon]; rw [abs_neg, abs_div, abs_of_pos hZ]
+      _ ≤ (|σPlus_canon τ| + |S_pos (τ - τ₀)| / 2) / (ρ * c) := by
+          refine div_le_div_of_nonneg_right ((abs_add_le _ _).trans ?_) hZ.le
+          rw [abs_div, show |(2 : ℝ)| = 2 by norm_num]
+      _ ≤ ((ρ * c) * Mw + B₀ / 2) / (ρ * c) :=
+          div_le_div_of_nonneg_right (add_le_add (hσ_canon_bdd τ)
+            (div_le_div_of_nonneg_right (hS_pos_all _) two_pos.le)) hZ.le
+      _ = Mv := by dsimp only [Mv]; field_simp [hZ.ne']
+  have hvR_eq : ∀ s ≥ 0, rightLimit (fun y ↦ v y s) x₀ =
+      (if 0 < s - (x₀ - x_s) / c then S_pos (s - (x₀ - x_s) / c) else 0) / (2 * (ρ * c)) +
+        wv_canon s := fun s hs ↦ by
+    have htr := hJL3_tr s hs; rw [hσ_eq s hs] at htr
+    have hvR : rightLimit (fun y ↦ v y s) x₀ = -(σPlus_canon s / (ρ * c)) := by
+      field_simp [hZ.ne'] at htr ⊢; linarith
+    rw [hvR]; dsimp only [wv_canon, S_pos, τ₀]; split_ifs <;> field_simp [hZ.ne'] <;> ring
+  have hjs_pos : ∀ t > 0, HasPointSourceJumpAt x_s S_pos v σ t := fun t ht ↦ by
+    rw [hasPointSourceJumpAt_def]
+    simpa only [S_pos, ite_eq_left_iff.mpr fun h ↦ absurd ht h] using
+      (hasPointSourceJumpAt_def x_s S v σ t).mp (hjs t ht)
+  obtain ⟨hrecon_out, Mv', Mσ', MtV', Mtσ', hbdd_out⟩ := three_strip_pointSource_recon_and_bounds
+    hρ hc hxs (fun t ht ↦ hS_pos_all t) hwv_canon_neg hwv_canon_neg hwv_b hwv_b
+    hpde h1v h1σ h2v h2σ h3v h3σ hinit hjs_pos hjL0 hvR_eq
+  have hS_pos_pos : (fun τ ↦ if 0 < τ then S_pos τ else 0) = S_pos := funext fun τ ↦ by
+    dsimp only [S_pos]; split_ifs <;> rfl
+  refine ⟨hσ_eq, fun x hx1 hx2 t ht ↦ ?_, Mv', Mσ', MtV', Mtσ', fun x hx1 hx2 t ht ↦ ?_⟩
+  · have hxy := hrecon_out x hx1 hx2 t ht
+    rw [hS_pos_pos, ← incidentVel_eq_outWave, ← incidentStress_eq_outWave] at hxy
+    simpa only [outWave_apply] using hxy
+  · simpa only [hS_pos_pos, ← incidentVel_eq_outWave, ← incidentStress_eq_outWave] using
+      hbdd_out x hx1 hx2 t ht
+
+/-- Joint nondegenerate witness verifying all hypotheses and conclusions of
+`sinusoidal_compliance_pointSource_uniqueness_and_bounded` on `plexiglassMedium` and
+`truncatedSinusoidPulse 45`. -/
+theorem plexiglass_pointSource_uniqueness_nondegenerate (x₀ x_s : ℝ) (hxs : x_s < x₀) :
+    let C₀ : ℝ := (2450000000 : ℝ)⁻¹; let QC₀ : ℝ := 2e-7; let S := truncatedSinusoidPulse 45
+    let εC : ℝ := 3 / 4; let εQC : ℝ := 1 / 2; let Ω : ℝ := 200 * Real.pi
+    let I := sinusoidalInterfaceModulation C₀ 0 QC₀ 0 εC 0 εQC 0 Ω
+      (by norm_num) le_rfl (by norm_num) le_rfl (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num)
+    let τ₀ : ℝ := (x₀ - x_s) / 2800
+    let α_eff : ℝ → ℝ := fun t ↦
+      -((2 / (1200 * 2800) + sinusoidalProfile QC₀ εQC Ω t) / sinusoidalProfile C₀ εC Ω t)
+    let vPlus_canon : ℝ → ℝ := fun t ↦ if t ≤ τ₀ then 0 else
+      duhamelSolution (fun u ↦ α_eff (τ₀ + u)) (fun u ↦ S u / (1200 * 2800) ^ 2) 0 (t - τ₀) /
+        sinusoidalProfile C₀ εC Ω t
+    ∃ v σ : ℝ → ℝ → ℝ,
+      (∀ t ≥ 0, rightLimit (fun y ↦ v y t) x₀ = vPlus_canon t) ∧
+      (∀ t > 0, HasModulatedJumpAt I x₀ v σ t) ∧
+      (∀ t > 0, ∀ φ : ℝ → ℝ, ContDiff ℝ 1 φ → HasCompactSupport φ → tsupport φ ⊆ Iio x₀ →
+        (∫ x : ℝ, (1200 * deriv (fun s ↦ v x s) t * φ x + σ x t * deriv φ x)) = S t * φ x_s ∧
+        (∫ x : ℝ, (deriv (fun s ↦ σ x s) t * φ x + 1200 * 2800 ^ 2 * v x t * deriv φ x)) = 0) ∧
+      (∃ x, x ≠ x_s ∧ x ≠ x₀ ∧ ∃ t > 0, v x t ≠ 0) ∧
+      (∃ Mv Mσ MtV Mtσ : ℝ, ∀ x, x ≠ x_s → x ≠ x₀ → ∀ t ≥ 0,
+        |v x t - incidentPointSourceVel 1200 2800 x_s (fun τ ↦ if 0 < τ then S τ else 0) x t| ≤ Mv ∧
+        |σ x t - incidentPointSourceStress 2800 x_s (fun τ ↦ if 0 < τ then S τ else 0) x t| ≤ Mσ ∧
+        |v x t| ≤ MtV ∧ |σ x t| ≤ Mtσ) := by
+  intro C₀ QC₀ S εC εQC Ω I τ₀ α_eff vPlus_canon
+  have hfc : (0 : ℝ) < 45 := by norm_num
+  have hS6 : ContDiff ℝ 6 S := contDiff_six_truncatedSinusoidPulse hfc
+  have hS1 : ContDiff ℝ 1 S := hS6.of_le (by decide)
+  have hS_diff : Differentiable ℝ S := hS1.differentiable (by decide)
+  have hdS_cont : Continuous (deriv S) := hS1.continuous_deriv le_rfl
+  have hS_neg : ∀ τ ≤ 0, S τ = 0 := fun _ hτ ↦ truncatedSinusoidPulse_eq_zero_of_le_zero hτ
+  obtain ⟨hρ, hc, hZ⟩ : (0 : ℝ) < 1200 ∧ (0 : ℝ) < 2800 ∧ (0 : ℝ) < 1200 * 2800 := by norm_num
+  obtain ⟨vPlus, hv0, _, hvode, hsc0, _, hsc_jump, _⟩ :=
+    sinusoidal_compliance_scattered_fields_bounded (ρ := 1200) (c := 2800) hρ hc hxs
+      (C₀ := C₀) (QC₀ := QC₀) (εC := εC) (εQC := εQC) (Ω := Ω) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) (mul_pos (by norm_num) Real.pi_pos) hS_diff hS_neg
+      ⟨2, fun t _ ↦ truncatedSinusoidPulse_bounded 45 t⟩
+  have hvPlus_le0 : ∀ τ ≤ 0, vPlus τ = 0 := fun τ hτ ↦ by
+    rcases eq_or_lt_of_le hτ with rfl | hlt
+    · exact hv0
+    · have h0 := (hsc0 (x₀ - 2800 * τ)).1
+      simp only [scatteredPointSourceVel, show ¬ (x₀ - 2800 * τ < x₀) by linarith, ↓reduceIte,
+        show 0 - (x₀ - 2800 * τ - x₀) / 2800 = τ by ring] at h0
+      rw [hS_neg (τ - (x₀ - x_s) / 2800) (by linarith [div_pos (sub_pos.mpr hxs) hc]), zero_div,
+        sub_zero] at h0; exact h0
+  let w : ℝ → ℝ := fun τ ↦ vPlus τ - S (τ - τ₀) / (2 * (1200 * 2800))
+  have hvPlus_diff : Differentiable ℝ vPlus := fun s ↦ (hvode s).differentiableAt
+  have hw_diff : Differentiable ℝ w :=
+    hvPlus_diff.sub ((hS_diff.comp (differentiable_id.sub_const τ₀)).div_const _)
+  have hdw_c : Continuous (deriv w) := by
+    let αc := complianceOdeCoeffA (1200 * 2800) C₀ QC₀ εC εQC Ω
+    have : deriv w = fun τ ↦ (αc τ * vPlus τ + S (τ - τ₀) / ((1200 * 2800) ^ 2 *
+        sinusoidalProfile C₀ εC Ω τ)) - deriv S (τ - τ₀) / (2 * (1200 * 2800)) := by
+      ext τ
+      have hds : HasDerivAt (fun r ↦ S (r - τ₀) / (2 * (1200 * 2800)))
+          (deriv S (τ - τ₀) / (2 * (1200 * 2800))) τ := by
+        simpa using ((hS_diff (τ - τ₀)).hasDerivAt.comp τ
+          ((hasDerivAt_id τ).sub_const τ₀)).div_const (2 * (1200 * 2800))
+      exact ((hvode τ).sub hds).deriv
+    rw [this]
+    exact (((continuous_complianceOdeCoeffA (1200 * 2800) C₀ QC₀ (by norm_num) εQC Ω).mul
+      hvPlus_diff.continuous).add (hS_diff.continuous.comp (continuous_id.sub continuous_const)
+        |>.div (continuous_const.mul (continuous_sinusoidalProfile C₀ εC Ω)) fun τ ↦
+          mul_ne_zero (pow_ne_zero 2 hZ.ne') (sinusoidalProfile_pos (by norm_num) (by norm_num)
+            Ω τ).ne')).sub ((hdS_cont.comp (continuous_id.sub continuous_const)).div_const _)
+  have hdneg_c : Continuous (deriv fun τ ↦ -w τ) := by
+    rw [show deriv (fun τ ↦ -w τ) = fun τ ↦ -deriv w τ from funext fun τ ↦ deriv.fun_neg]
+    exact hdw_c.neg
+  have hτ₀ : 0 < τ₀ := div_pos (sub_pos.mpr hxs) hc
+  have hw_le0 : ∀ τ ≤ 0, w τ = 0 := fun τ hτ ↦ by
+    dsimp only [w]; rw [hvPlus_le0 τ hτ, hS_neg _ (by linarith), zero_div, sub_zero]
+  obtain ⟨hpde, h1v, h1σ, h2v, h2σ, h3v, h3σ, hinit, hvt_int, hσt_int, hdist⟩ :=
+    two_outWave_pointSource_hypotheses hρ hc hxs hS_diff hdS_cont hS_neg hw_diff.neg hdneg_c
+      (fun τ hτ ↦ by change -w τ = 0; rw [hw_le0 τ hτ, neg_zero]) hw_diff hw_le0
+  let uV : ℝ → ℝ := fun τ ↦ S τ / (2 * (1200 * 2800))
+  let v : ℝ → ℝ → ℝ := fun x t ↦ outWave 2800 x_s uV uV x t + outWave 2800 x₀ (fun τ ↦ -w τ) w x t
+  let σ : ℝ → ℝ → ℝ := fun x t ↦
+    outWave 2800 x_s (fun τ ↦ S τ / 2) (fun τ ↦ -S τ / 2) x t +
+    outWave 2800 x₀ (fun τ ↦ (1200 * 2800) * (-w τ)) (fun τ ↦ -(1200 * 2800) * w τ) x t
+  have hv_id : v = fun x t ↦ incidentPointSourceVel 1200 2800 x_s S x t +
+      scatteredPointSourceVel 1200 2800 x₀ x_s S vPlus x t := by
+    ext x t
+    simp only [v, incidentPointSourceVel, scatteredPointSourceVel, outWave_apply, w, uV, τ₀]
+  have hσ_id : σ = fun x t ↦ incidentPointSourceStress 2800 x_s S x t +
+      scatteredPointSourceStress 1200 2800 x₀ x_s S vPlus x t := by
+    ext x t; simp only [σ, incidentPointSourceStress, scatteredPointSourceStress, outWave_apply,
+      w, τ₀]; split_ifs <;> ring
+  have hjump : ∀ t > 0, HasModulatedJumpAt I x₀ v σ t := fun t ht ↦ by
+    simpa only [← hv_id, ← hσ_id] using (hsc_jump t ht).1
+  obtain ⟨hv_eq, _, Mv, Mσ, MtV, Mtσ, hbdd⟩ :=
+    sinusoidal_compliance_pointSource_uniqueness_and_bounded hρ hc hxs
+      (C₀ := C₀) (QC₀ := QC₀) (εC := εC) (εQC := εQC) (Ω := Ω) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) (mul_pos (by norm_num) Real.pi_pos)
+      hS_diff.continuous.continuousOn ⟨2, fun t _ ↦ truncatedSinusoidPulse_bounded 45 t⟩
+      hpde h1v h1σ h2v h2σ h3v h3σ hinit hvt_int hσt_int hdist hjump
+  have hnontriv : ∃ x, x ≠ x_s ∧ x ≠ x₀ ∧ ∃ t > 0, v x t ≠ 0 := by
+    by_contra hzero; push Not at hzero
+    have hvPlus_pos : ∀ s > 0, vPlus s = 0 := fun s hs ↦ by
+      have hval := hzero (x₀ + 2800) (by linarith) (by linarith) (s + 1) (by linarith)
+      simp only [v, outWave_apply, w, uV, τ₀, show ¬ (x₀ + 2800 < x_s) by linarith,
+        show ¬ (x₀ + 2800 < x₀) by linarith, ↓reduceIte] at hval
+      rw [show s + 1 - (x₀ + 2800 - x_s) / 2800 = s - (x₀ - x_s) / 2800 by ring,
+        show s + 1 - (x₀ + 2800 - x₀) / 2800 = s by ring] at hval
+      linarith
+    let t₁ := τ₀ + 1 / (4 * 45)
+    have ht₁ : 0 < t₁ := add_pos hτ₀ (by norm_num)
+    have hev : vPlus =ᶠ[𝓝 t₁] 0 := by
+      filter_upwards [(isOpen_Ioi (a := (0 : ℝ))).mem_nhds ht₁] with s hs
+      exact hvPlus_pos s hs
+    have h0 := ((hvode t₁).congr_of_eventuallyEq hev.symm).unique (hasDerivAt_const t₁ 0)
+    rw [hvPlus_pos t₁ ht₁, mul_zero, zero_add] at h0
+    have hS14 : S (t₁ - (x₀ - x_s) / 2800) = 1 := by
+      rw [show t₁ - (x₀ - x_s) / 2800 = 1 / (4 * 45) by dsimp [t₁, τ₀]; ring]
+      exact truncatedSinusoidPulse_quarter_inv hfc
+    rw [hS14] at h0
+    have hpos := mul_pos (pow_pos hZ 2)
+      (sinusoidalProfile_pos (X₀ := C₀) (ε := εC) (by norm_num) (by norm_num) Ω t₁)
+    exact (div_pos one_pos hpos).ne' h0
+  exact ⟨v, σ, hv_eq, hjump, hdist, hnontriv, Mv, Mσ, MtV, Mtσ, hbdd⟩
+
 end Papers.arxiv_2503_23129

@@ -24,7 +24,8 @@ import TauCeti.NumberTheory.ModularForms.Newforms.BadPrime.AtkinLehner
 /-!
 # Auxiliary Automorphic $L$-Functions, Logarithmic Derivatives, and Trigonometric Positivity
 
-Foundational definitions, logarithmic-derivative Dirichlet series identities, Stechkin
+Foundational definitions, logarithmic-derivative Dirichlet series identities (including reality
+of symmetric-power coefficients `im_symmPowerLogDerivCoeff_eq_zero_of_χ_eq_one`), Stechkin
 differences, ramified prime sums, and trigonometric positivity inequalities from Sections 2, 4,
 5, and 7 of Creech, Hamieh, Khunger, Sinha, Streipel, and Tsang, *Explicit zero-free regions
 for automorphic $L$-functions* (`arXiv:2509.20873v1`). Unconditional modular-form base-case
@@ -674,7 +675,7 @@ private lemma hasSum_neg_logDeriv_symmPowerLData {N : ℕ} [NeZero N] (hN : Squa
     (f.LSeriesSummable_symmPowerLogDerivCoeff_mul_vonMangoldt_of_two_le hk2 m hs).hasSum
     fun n ↦ mul_comm _ _
 
-/-- Lemma 2.1 (`\label{L_q-log-der}`): logarithmic-derivative Dirichlet series identity for the
+/-- Lemma 2.1: logarithmic-derivative Dirichlet series identity for the
 auxiliary $L$-functions ($0 \le m \le 4$): on `1 < s.re`, `-logDeriv (auxLFunction f m) s` equals
 $\sum_{n \ge 1} \Lambda(n) \Lambda_f(n)^m n^{-s}$. -/
 theorem neg_logDeriv_auxLFunction_eq_LSeries {N : ℕ} [NeZero N] (hN : Squarefree N) {k : ℤ}

@@ -27,7 +27,7 @@ sources:
     url: "https://arxiv.org/abs/2507.12201"
     source_category: "arxiv"
     arxiv: "2507.12201"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2025-10-21"
     updated_date: "2025-10-22"
     venue: "arXiv cs.CV (2025)"

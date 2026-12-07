@@ -39,7 +39,7 @@ of Catteau, Glancy, Holder, Milkowski, Renner, Tasik, and Testa, *Central Path A
    `contDiffOn_centralPath_paths`, and `contDiffOn_primalPath`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_01933
 
@@ -72,7 +72,7 @@ private lemma posDef_quad_pos {k : ℕ} {A : Matrix (Fin k) (Fin k) ℝ}
   ext i
   exact DFunLike.congr_fun h0 i
 
-/-- **Lemma 1** (`\label{lemma-invMat}`, lines 326–335): If $Q \in \mathbb{R}^{n \times n}$ is
+/-- **Lemma 1** (lines 326–335): If $Q \in \mathbb{R}^{n \times n}$ is
 positive semidefinite, $D \in \mathbb{R}^{m \times m}$ is positive definite, and
 $B \in \mathbb{R}^{m \times n}$ has full column rank, then the $(n + m) \times (n + m)$ block matrix
 $\begin{bmatrix} Q & B^T \\ D B & -I_m \end{bmatrix}$ has injective `mulVec` and nonzero

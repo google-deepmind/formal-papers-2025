@@ -23,7 +23,7 @@ import TauCeti.Analysis.CStarAlgebra.MatrixOrder
 Formalization of the CHSH non-local game (`chshGame`), binary signed observables, the CHSH Bell
 operator `chshBellOperator`, classical and quantum (Tsirelson) bounds on both probability and
 shifted scales, the optimal Pauli strategy on `eprState`, and the 2-qubit depolarized score from
-`arXiv:2505.13537v1` (Sections II.C.1, IV.B.1, and V.A), verified under standard Lean axioms.
+`arXiv:2505.13537v1` (Sections II.D.1, IV.A, and V.A), verified under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,13 +43,14 @@ shifted scales, the optimal Pauli strategy on `eprState`, and the 2-qubit depola
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2505.13537v1`, Secs. II.C.1, IV.B.1, V.A):
-  - CHSH Game definition, `\label{def:CHSH-score}`, Theorem "CHSH Optimal Scores", and
-    Theorem "CHSH Optimal Quantum Strategy" (lines 366–401).
+- `main.tex` (`arXiv:2505.13537v1`, Secs. II.D.1, IV.A, V.A):
+  - CHSH Game definition (Definition II.26), General CHSH Strategy & Score (Definition II.27),
+    CHSH Optimal Scores (Theorem II.2), and CHSH Optimal Quantum Strategy (Theorem II.3,
+    lines 366–401).
   - 2-qubit depolarized CHSH score (Sec. V.A, Table 1).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_13537
 
@@ -115,13 +116,13 @@ end Helpers
 section SignedObservables
 
 /-- The signed `±1` Hermitian operator `M 0 - M 1` associated with a binary POVM `M`. -/
-def signedObservable {d : ℕ} (M : QuantumObservable (Fin d) (Fin 2)) :
+@[expose] def signedObservable {d : ℕ} (M : QuantumObservable (Fin d) (Fin 2)) :
     CStarMatrix (Fin d) (Fin d) ℂ :=
   M 0 - M 1
 
 /-- Definitional unfolding of `signedObservable`. -/
 theorem signedObservable_def {d : ℕ} (M : QuantumObservable (Fin d) (Fin 2)) :
-    signedObservable M = M 0 - M 1 := rfl
+    signedObservable M = M 0 - M 1 := by rfl
 
 /-- `signedObservable M` is self-adjoint (`star (signedObservable M) = signedObservable M`). -/
 @[simp] theorem star_signedObservable {d : ℕ} (M : QuantumObservable (Fin d) (Fin 2)) :
@@ -303,7 +304,7 @@ private lemma half_sub_sq {d : ℕ} {U : CStarMatrix (Fin d) (Fin d) ℂ} (hsq :
 
 /-- Lift any self-adjoint unitary involution `U` (`star U = U`, `U * U = 1`) to a binary
 projective `QuantumObservable`. -/
-noncomputable def observableOfInvolution {d : ℕ} (U : CStarMatrix (Fin d) (Fin d) ℂ)
+@[expose] noncomputable def observableOfInvolution {d : ℕ} (U : CStarMatrix (Fin d) (Fin d) ℂ)
     (hstar : star U = U) (hsq : U * U = 1) : QuantumObservable (Fin d) (Fin 2) :=
   QuantumObservable.mk
     (fun a ↦ if a = 0 then (1 / 2 : ℂ) • (1 + U) else (1 / 2 : ℂ) • (1 - U))
@@ -329,7 +330,7 @@ noncomputable def observableOfInvolution {d : ℕ} (U : CStarMatrix (Fin d) (Fin
 @[simp] theorem observableOfInvolution_apply {d : ℕ} (U : CStarMatrix (Fin d) (Fin d) ℂ)
     (hstar : star U = U) (hsq : U * U = 1) (a : Fin 2) :
     observableOfInvolution U hstar hsq a =
-      if a = 0 then (1 / 2 : ℂ) • (1 + U) else (1 / 2 : ℂ) • (1 - U) := rfl
+      if a = 0 then (1 / 2 : ℂ) • (1 + U) else (1 / 2 : ℂ) • (1 - U) := by rfl
 
 /-- The signed observable of `observableOfInvolution U` recovers `U`. -/
 @[simp] theorem signedObservable_ofInvolution {d : ℕ} (U : CStarMatrix (Fin d) (Fin d) ℂ)
@@ -380,11 +381,11 @@ def pauliXMat : CStarMatrix (Fin 2) (Fin 2) ℂ :=
 
 /-- Entrywise evaluation of `pauliZMat`. -/
 @[simp] theorem pauliZMat_apply (i j : Fin 2) :
-    pauliZMat i j = (QuantumInformation.pauliZMat i j : ℂ) := rfl
+    pauliZMat i j = (QuantumInformation.pauliZMat i j : ℂ) := by rfl
 
 /-- Entrywise evaluation of `pauliXMat`. -/
 @[simp] theorem pauliXMat_apply (i j : Fin 2) :
-    pauliXMat i j = (QuantumInformation.pauliXMat i j : ℂ) := rfl
+    pauliXMat i j = (QuantumInformation.pauliXMat i j : ℂ) := by rfl
 
 /-- `pauliZMat` is self-adjoint. -/
 @[simp] theorem star_pauliZMat : star pauliZMat = pauliZMat := by
@@ -416,11 +417,11 @@ def pauliXMat : CStarMatrix (Fin 2) (Fin 2) ℂ :=
   simp [CStarMatrix.trace_def, Matrix.trace, Fin.sum_univ_two]
 
 /-- Projective Pauli-$Z$ `QuantumObservable` lifted from `pauliZMat`. -/
-noncomputable def pauliZObs : QuantumObservable (Fin 2) (Fin 2) :=
+@[expose] noncomputable def pauliZObs : QuantumObservable (Fin 2) (Fin 2) :=
   observableOfInvolution pauliZMat star_pauliZMat pauliZMat_mul_self
 
 /-- Projective Pauli-$X$ `QuantumObservable` lifted from `pauliXMat`. -/
-noncomputable def pauliXObs : QuantumObservable (Fin 2) (Fin 2) :=
+@[expose] noncomputable def pauliXObs : QuantumObservable (Fin 2) (Fin 2) :=
   observableOfInvolution pauliXMat star_pauliXMat pauliXMat_mul_self
 
 /-- `pauliZObs` coincides with `QuantumObservable.pauliZ`. -/
@@ -446,11 +447,11 @@ noncomputable def chshGame : NonLocalGame (Fin 2) (Fin 2) (Fin 2) (Fin 2) where
   win x y a b := a + b == x * y
 
 /-- Question probability of `chshGame` is uniform `1 / 4`. -/
-@[simp, grind =] theorem chshGame_pi (x y : Fin 2) : chshGame.pi x y = 1 / 4 := rfl
+@[simp, grind =] theorem chshGame_pi (x y : Fin 2) : chshGame.pi x y = 1 / 4 := by rfl
 
 /-- Winning predicate of `chshGame` is `a + b == x * y`. -/
 @[simp, grind =] theorem chshGame_win (x y a b : Fin 2) :
-    chshGame.win x y a b = (a + b == x * y) := rfl
+    chshGame.win x y a b = (a + b == x * y) := by rfl
 
 /-- Any four Boolean deterministic responses satisfy at most `3` of the `4` CHSH congruence
 equations `a_x + b_y = x * y + c` over `Fin 2`. -/
@@ -497,7 +498,7 @@ theorem chshBellOperator_def {dA dB : ℕ}
       kron (signedObservable (M 0)) (signedObservable (N 0)) +
       kron (signedObservable (M 0)) (signedObservable (N 1)) +
       kron (signedObservable (M 1)) (signedObservable (N 0)) -
-      kron (signedObservable (M 1)) (signedObservable (N 1)) := rfl
+      kron (signedObservable (M 1)) (signedObservable (N 1)) := by rfl
 
 /-- `chshBellOperator M N` is self-adjoint (Hermitian). -/
 theorem isSelfAdjoint_chshBellOperator {dA dB : ℕ}
@@ -659,12 +660,12 @@ theorem inv_sqrt2_smul_pm_sq (s : ℂ) (hs : s * s = 1) :
   rw [hsum, smul_smul]; norm_num
 
 /-- Alice's optimal CHSH strategy (`A₀ = Z`, `A₁ = X`). -/
-noncomputable def chshOptAlice : Fin 2 → QuantumObservable (Fin 2) (Fin 2)
+@[expose] noncomputable def chshOptAlice : Fin 2 → QuantumObservable (Fin 2) (Fin 2)
   | 0 => pauliZObs
   | 1 => pauliXObs
 
 /-- Bob's optimal CHSH strategy (`B₀ = (Z + X)/√2`, `B₁ = (Z - X)/√2`). -/
-noncomputable def chshOptBob : Fin 2 → QuantumObservable (Fin 2) (Fin 2)
+@[expose] noncomputable def chshOptBob : Fin 2 → QuantumObservable (Fin 2) (Fin 2)
   | 0 => observableOfInvolution ((Real.sqrt 2 : ℂ)⁻¹ • (pauliZMat + (1 : ℂ) • pauliXMat))
       (star_inv_sqrt2_smul_add 1 (by simp)) (inv_sqrt2_smul_pm_sq 1 (by simp))
   | 1 => observableOfInvolution ((Real.sqrt 2 : ℂ)⁻¹ • (pauliZMat + (-1 : ℂ) • pauliXMat))

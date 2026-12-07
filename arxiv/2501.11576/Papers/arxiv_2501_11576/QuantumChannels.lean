@@ -36,35 +36,35 @@ and regularized classical capacity for finite-dimensional quantum channels on `C
 
 ## Main declarations
 
-- `Papers.«arxiv-2501.11576».entropy2`, `Papers.«arxiv-2501.11576».entropy2_nonneg`,
-  `Papers.«arxiv-2501.11576».entropy2_le_logb_card`,
-  `Papers.«arxiv-2501.11576».sum_mul_entropy2_le`,
-  `Papers.«arxiv-2501.11576».entropy2_pureState`.
-- `Papers.«arxiv-2501.11576».binEntropy2`, `Papers.«arxiv-2501.11576».binEntropy2_nonneg`,
-  `Papers.«arxiv-2501.11576».binEntropy2_le_one`,
-  `Papers.«arxiv-2501.11576».concaveOn_binEntropy2`.
-- `Papers.«arxiv-2501.11576».relEntropy2`, `Papers.«arxiv-2501.11576».relEntropy2Real`,
-  `Papers.«arxiv-2501.11576».relEntropy2Real_nonneg`,
-  `Papers.«arxiv-2501.11576».donald_identity`.
-- `Papers.«arxiv-2501.11576».entropy2_kronecker`,
-  `Papers.«arxiv-2501.11576».relEntropy2Real_kronecker`.
-- `Papers.«arxiv-2501.11576».holevoChiEnsemble`, `Papers.«arxiv-2501.11576».holevoChi`,
-  `Papers.«arxiv-2501.11576».holevoChi_add_le_kronecker`,
-  `Papers.«arxiv-2501.11576».channelKronPow`, `Papers.«arxiv-2501.11576».classicalCapacity`,
-  `Papers.«arxiv-2501.11576».tendsto_classicalCapacity`,
-  `Papers.«arxiv-2501.11576».holevoChi_le_classicalCapacity`.
+- `Papers.arxiv_2501_11576.entropy2`, `Papers.arxiv_2501_11576.entropy2_nonneg`,
+  `Papers.arxiv_2501_11576.entropy2_le_logb_card`,
+  `Papers.arxiv_2501_11576.sum_mul_entropy2_le`,
+  `Papers.arxiv_2501_11576.entropy2_pureState`.
+- `Papers.arxiv_2501_11576.binEntropy2`, `Papers.arxiv_2501_11576.binEntropy2_nonneg`,
+  `Papers.arxiv_2501_11576.binEntropy2_le_one`,
+  `Papers.arxiv_2501_11576.concaveOn_binEntropy2`.
+- `Papers.arxiv_2501_11576.relEntropy2`, `Papers.arxiv_2501_11576.relEntropy2Real`,
+  `Papers.arxiv_2501_11576.relEntropy2Real_nonneg`,
+  `Papers.arxiv_2501_11576.donald_identity`.
+- `Papers.arxiv_2501_11576.entropy2_kronecker`,
+  `Papers.arxiv_2501_11576.relEntropy2Real_kronecker`.
+- `Papers.arxiv_2501_11576.holevoChiEnsemble`, `Papers.arxiv_2501_11576.holevoChi`,
+  `Papers.arxiv_2501_11576.holevoChi_add_le_kronecker`,
+  `Papers.arxiv_2501_11576.channelKronPow`, `Papers.arxiv_2501_11576.classicalCapacity`,
+  `Papers.arxiv_2501_11576.tendsto_classicalCapacity`,
+  `Papers.arxiv_2501_11576.holevoChi_le_classicalCapacity`.
 
 ## Source correspondence
 
 `arxiv_v1.tex` (`arXiv:2501.11576v1`), Sections I–II:
-- `\label{def:holevo_cap}`: `holevoChiEnsemble`, `holevoChi`.
-- `\label{Eq:classical_cap}`: `channelKronPow`, `classicalCapacity`,
+- Eq. (2) (lines 63–65): `holevoChiEnsemble`, `holevoChi`.
+- Eq. (1) (lines 59–61): `channelKronPow`, `classicalCapacity`,
   `tendsto_classicalCapacity`, `holevoChi_le_classicalCapacity`.
 - Section II definitions: `entropy2`, `binEntropy2`, `relEntropy2`, `relEntropy2Real`.
 
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -97,12 +97,12 @@ def entropy2 {n : Type*} [Fintype n] [DecidableEq n] (ρ : CStarMatrix n n ℂ) 
 
 /-- Definitional unfolding of `entropy2`. -/
 theorem entropy2_def {n : Type*} [Fintype n] [DecidableEq n] (ρ : CStarMatrix n n ℂ) :
-    entropy2 ρ = (CStarMatrix.ofMatrix.symm ρ).vonNeumannEntropy / Real.log 2 := rfl
+    entropy2 ρ = (CStarMatrix.ofMatrix.symm ρ).vonNeumannEntropy / Real.log 2 := by rfl
 
 /-- Evaluation of `entropy2` on `CStarMatrix.ofMatrix M`. -/
 @[simp, grind =] theorem entropy2_ofMatrix {n : Type*} [Fintype n] [DecidableEq n]
     (M : Matrix n n ℂ) :
-    entropy2 (CStarMatrix.ofMatrix M) = M.vonNeumannEntropy / Real.log 2 := rfl
+    entropy2 (CStarMatrix.ofMatrix M) = M.vonNeumannEntropy / Real.log 2 := by rfl
 
 /-- The base-2 von Neumann entropy of `0` is `0`. -/
 @[simp] theorem entropy2_zero {n : Type*} [Fintype n] [DecidableEq n] :
@@ -198,7 +198,7 @@ def binEntropy2 (p : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `binEntropy2`. -/
 theorem binEntropy2_def (p : ℝ) :
-    binEntropy2 p = (Real.negMulLog p + Real.negMulLog (1 - p)) / Real.log 2 := rfl
+    binEntropy2 p = (Real.negMulLog p + Real.negMulLog (1 - p)) / Real.log 2 := by rfl
 
 /-- Symmetry $h_2(1 - p) = h_2(p)$ of the base-2 binary entropy. -/
 theorem binEntropy2_symm (p : ℝ) : binEntropy2 (1 - p) = binEntropy2 p := by
@@ -275,7 +275,7 @@ def relEntropy2 {n : Type*} [Fintype n] [DecidableEq n]
 theorem relEntropy2_def {n : Type*} [Fintype n] [DecidableEq n]
     (ρ σ : CStarMatrix n n ℂ) :
     relEntropy2 ρ σ = (((Real.log 2)⁻¹ : ℝ) : EReal) *
-      (CStarMatrix.ofMatrix.symm ρ).relativeEntropy (CStarMatrix.ofMatrix.symm σ) := rfl
+      (CStarMatrix.ofMatrix.symm ρ).relativeEntropy (CStarMatrix.ofMatrix.symm σ) := by rfl
 
 /-- The base-2 quantum relative entropy of a state with respect to itself vanishes. -/
 @[simp] theorem relEntropy2_self {n : Type*} [Fintype n] [DecidableEq n]
@@ -306,7 +306,7 @@ theorem relEntropy2Real_def {n : Type*} [Fintype n] [DecidableEq n]
     relEntropy2Real ρ σ =
       RCLike.re ((CStarMatrix.ofMatrix.symm ρ) *
         (cfc Real.log (CStarMatrix.ofMatrix.symm ρ) -
-          cfc Real.log (CStarMatrix.ofMatrix.symm σ))).trace / Real.log 2 := rfl
+          cfc Real.log (CStarMatrix.ofMatrix.symm σ))).trace / Real.log 2 := by rfl
 
 /-- When $\sigma$ is positive definite, `relEntropy2 ρ σ` agrees with `relEntropy2Real ρ σ`. -/
 theorem relEntropy2_of_posDef {n : Type*} [Fintype n] [DecidableEq n]
@@ -528,7 +528,7 @@ def holevoChiEnsemble {ι n k : Type*} [Fintype ι] [Fintype n] [Fintype k] [Dec
 theorem holevoChiEnsemble_def {ι n k : Type*} [Fintype ι] [Fintype n] [Fintype k] [DecidableEq k]
     (Φ : QuantumChannel n k) (p : ι → ℝ) (ρ : ι → CStarMatrix n n ℂ) :
     holevoChiEnsemble Φ p ρ =
-      entropy2 (∑ i, p i • Φ (ρ i)) - ∑ i, p i * entropy2 (Φ (ρ i)) := rfl
+      entropy2 (∑ i, p i • Φ (ρ i)) - ∑ i, p i * entropy2 (Φ (ρ i)) := by rfl
 
 /-- Nonnegativity of the Holevo information $\chi(\{p_i, \rho_i\}) \ge 0$ by concavity of
 von Neumann entropy. -/
@@ -567,7 +567,7 @@ theorem holevoChi_def {n k : Type*} [Fintype n] [Fintype k] [DecidableEq k]
     holevoChi Φ =
       sSup { x : ℝ | ∃ (m : ℕ) (p : Fin m → ℝ) (ρ : Fin m → CStarMatrix n n ℂ),
         (∀ i, 0 ≤ p i) ∧ (∑ i, p i = 1) ∧
-        (∀ i, CStarMatrix.IsDensityMatrix (ρ i)) ∧ x = holevoChiEnsemble Φ p ρ } := rfl
+        (∀ i, CStarMatrix.IsDensityMatrix (ρ i)) ∧ x = holevoChiEnsemble Φ p ρ } := by rfl
 
 private lemma holevoChi_bddAbove {n k : Type*} [Fintype n] [Fintype k] [DecidableEq k]
     (Φ : QuantumChannel n k) :
@@ -746,7 +746,7 @@ section TensorPower
 universe u₁ v₁ u₂ v₂
 
 /-- Recursive `m`-fold Cartesian product index type for iterated Kronecker products. -/
-def KronPowIdx (n : Type u₁) : ℕ → Type u₁
+@[expose] def KronPowIdx (n : Type u₁) : ℕ → Type u₁
   | 0 => PUnit.{u₁ + 1}
   | m + 1 => KronPowIdx n m × n
 

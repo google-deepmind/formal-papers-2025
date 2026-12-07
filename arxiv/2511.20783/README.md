@@ -1,5 +1,7 @@
 # Derivative-Free Trust-Region Method for Low Order-Value Optimization (`arXiv:2511.20783v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Anderson E. Schwertner and Francisco N. C. Sobral,
 *A derivative-free trust-region approach for Low Order-Value Optimization problems*
 (`arXiv:2511.20783v2`, compiled source `ss2.tex`).
@@ -28,28 +30,6 @@ mathematical claims.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-Under all standing problem, parameter, and run assumptions of `arXiv:2511.20783v2`—jointly
-witnessed on a concrete 2D $C^\infty$ LOVO problem with strict parameter inequalities
-(`0 < η`, `τ₁ < τ₂`, `1 < τ₃ < τ₄`) by
-`Papers.arxiv_2511_20783.standing_hypotheses_nonvacuous`—the following two compiled key claims
-are formally refuted strictly under standard Lean axioms (see [Formalization Notes](#formalization-notes) for the
-explicit counterexample construction and root-cause analysis):
-
-- **Lemma 3.8** (`\label{lema_pi_converge_zero}`, `ss2.tex:582-590`, `arXiv:2511.20783v2`):
-  refuted by `Papers.arxiv_2511_20783.lema_pi_converge_zero_refuted`.
-- **Theorem 3.9(ii)** (`\label{teorema_principal}` / `\label{t:princ:ponto2}`,
-  `ss2.tex:734-737`, `arXiv:2511.20783v2`):
-  refuted by `Papers.arxiv_2511_20783.teorema_principal_part2_refuted`.
-
-All downstream results in Sections 3–4 are formalized in full without relying on Lemma 3.8 or
-Theorem 3.9(ii). In particular, **Corollary 3.11** (`\label{corollary_weak1}`, `ss2.tex:793-795`) and
-**Corollary 3.12** (`\label{corollary_weak2}`, `ss2.tex:806-808`) remain mathematically true
-without Theorem 3.9(ii) and are proved directly in [`Convergence.lean`](Papers/arxiv_2511_20783/Convergence.lean) using
-Theorem 3.9(i)/(iii), the stationarity-discrepancy bound `abs_pi_sub_piF_le`, and a finite-horizon
-trust-region ball-exit argument for Corollary 3.11.
 
 ## Module Architecture
 
@@ -175,10 +155,13 @@ paired with the standing-hypothesis non-vacuity witness
 - **Formal refutation & downstream status:**
   - `Papers.arxiv_2511_20783.teorema_principal_part2_refuted` proves the negation of Theorem 3.9(ii)
     under all standing assumptions strictly under standard Lean axioms.
-  - **Downstream impact:** Corollaries 3.11 (`\label{corollary_weak1}`, `ss2.tex:793-795`) and
-    3.12 (`\label{corollary_weak2}`, `ss2.tex:806-808`) do not mathematically require
-    Theorem 3.9(ii) and are formally proved in [`Convergence.lean`](Papers/arxiv_2511_20783/Convergence.lean) without it;
-    all remaining results in Sections 3–4 are formalized in full.
+  - **Downstream impact:** All downstream results in Sections 3–4 are formalized in full without
+    relying on Lemma 3.8 or Theorem 3.9(ii). In particular, **Corollary 3.11**
+    (`\label{corollary_weak1}`, `ss2.tex:793-795`) and **Corollary 3.12**
+    (`\label{corollary_weak2}`, `ss2.tex:806-808`) remain mathematically true without
+    Theorem 3.9(ii) and are proved directly in [`Convergence.lean`](Papers/arxiv_2511_20783/Convergence.lean) using
+    Theorem 3.9(i)/(iii), the stationarity-discrepancy bound `abs_pi_sub_piF_le`, and a
+    finite-horizon trust-region ball-exit argument for Corollary 3.11.
 
 ### 3. Corollary 3.3 (`\label{corolario_Delta_min}`, `ss2.tex:448-453`, `arXiv:2511.20783v2`) — Pointwise statement counterexample and prefix/tail repair
 

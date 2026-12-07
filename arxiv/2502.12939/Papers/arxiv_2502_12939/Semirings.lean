@@ -32,15 +32,15 @@ domains.
 
 ## Main definitions
 
-* `Papers.«arxiv-2502.12939».IsPaperOrderedSemiring`: ordered semiring as defined in Section 2
+* `Papers.arxiv_2502_12939.IsPaperOrderedSemiring`: ordered semiring as defined in Section 2
   (`main.tex:267`).
-* `Papers.«arxiv-2502.12939».IsPositiveSemiring`: positive semiring (`NoZeroDivisors` and
+* `Papers.arxiv_2502_12939.IsPositiveSemiring`: positive semiring (`NoZeroDivisors` and
   `Subsingleton (AddUnits K)`, `main.tex:269`).
-* `Papers.«arxiv-2502.12939».BoolSemiring`: the Boolean semiring `(Bool, ||, &&, false, true)`
+* `Papers.arxiv_2502_12939.BoolSemiring`: the Boolean semiring `(Bool, ||, &&, false, true)`
   with `0 < 1`.
-* `Papers.«arxiv-2502.12939».xiHom`: the characteristic semiring homomorphism
+* `Papers.arxiv_2502_12939.xiHom`: the characteristic semiring homomorphism
   `ξ_K : K →+* BoolSemiring` (`main.tex:956`).
-* `Papers.«arxiv-2502.12939».RelOp`, `Papers.«arxiv-2502.12939».BranchOrder`: uniform treatment of
+* `Papers.arxiv_2502_12939.RelOp`, `Papers.arxiv_2502_12939.BranchOrder`: uniform treatment of
   comparison operators `O ⊆ {=, ≠, ≤, ≰}` for unordered and ordered semirings.
 -/
 

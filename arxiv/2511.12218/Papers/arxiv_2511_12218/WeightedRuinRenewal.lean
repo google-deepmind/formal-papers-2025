@@ -26,7 +26,7 @@ import TauCeti.Probability.Independence.ConvolutionPower
 
 This module formalizes the defective renewal equation for the classical ruin probability, the
 contractive renewal operator `ruinRenewalOp` on weighted `L¹` spaces, and the moment bounds for
-maximal aggregate loss in Section 3.1 (`\label{ruin-1}`, `\label{operator-1}`, `\label{operator-2}`)
+maximal aggregate loss in Section 3.1 (eqs. 8–10)
 of Lazaros Kanellopoulos, *"Some continuity estimates for ruin probability and other ruin-related
 quantities"* (`arXiv:2511.12218v1`), under standard Lean axioms.
 
@@ -44,7 +44,7 @@ quantities"* (`arXiv:2511.12218v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 3.1, `\label{ruin-1}`, `\label{operator-1}`, `\label{operator-2}` (lines 140–171, 255):
+* Section 3.1, eqs. (8)–(10) (lines 140–171, 255):
   `strictRuinProb_eq_renewal`, `ruinRenewalOp`, `ruinRenewalOp_strictRuinProb`,
   `integrableOn_weighted_ruinRenewalOp`, `weightedDist_ruinRenewalOp_le`,
   `integrableOn_ruinWeightedMoment`, `ruinWeightedMoment_le`, `ruinWeightedMoment_zero`,
@@ -56,6 +56,7 @@ public section
 noncomputable section
 
 open Filter Function MeasureTheory ProbabilityTheory Set
+open PaperLib.MeasureTheory.Measure
 open scoped ENNReal Topology
 
 namespace Papers.arxiv_2511_12218
@@ -611,7 +612,7 @@ theorem strictRuinProb_eq_renewal {Ω : Type*} [MeasurableSpace Ω] {P : Measure
   obtain ⟨hψ_meas, hψ_b⟩ := strictRuinProb_meas_and_bounds hlam hT_meas h0 hΔ_indep hΔ_law hN
     hX_meas hX_indep hX_law h_indep hc.le
   have h_tail_int : IntegrableOn (fun t ↦ μX.real (Set.Ioi t)) (Set.Ioi 0) :=
-    μX.integrableOn_Ioi_measureReal_Ioi h_int 0
+    integrableOn_Ioi_measureReal_Ioi h_int 0
   have h_tail_ioc : IntegrableOn (fun t ↦ μX.real (Set.Ioi t)) (Set.Ioc 0 u) :=
     h_tail_int.mono_set Set.Ioc_subset_Ioi_self
   have h_prod_ioc : IntegrableOn
@@ -625,15 +626,15 @@ theorem strictRuinProb_eq_renewal {Ω : Type*} [MeasurableSpace Ω] {P : Measure
       (∫ t in Set.Ioi u, μX.real (Set.Ioi t)) = ∫ x, x ∂μX := by
     rw [← setIntegral_union (Set.Ioc_disjoint_Ioi le_rfl) measurableSet_Ioi h_tail_ioc
       (h_tail_int.mono_set (Set.Ioi_subset_Ioi hu)), Set.Ioc_union_Ioi_eq_Ioi hu,
-      μX.setIntegral_Ioi_zero_measureReal_Ioi h_supp h_int]
+      setIntegral_Ioi_zero_measureReal_Ioi h_supp h_int]
   have h_conv_eq : claimLoadRatio lam μX c *
-      (∫ s in Set.Ioc 0 u, (1 - strictRuinProb P (u - s) c N X) * μX.integratedTailDensity s) =
+      (∫ s in Set.Ioc 0 u,
+        (1 - strictRuinProb P (u - s) c N X) * integratedTailDensity μX s) =
       (lam / c) * ((∫ t in Set.Ioc 0 u, μX.real (Set.Ioi t)) -
         ∫ t in Set.Ioc 0 u, strictRuinProb P (u - t) c N X * μX.real (Set.Ioi t)) := by
     rw [← integral_sub h_tail_ioc h_prod_ioc, ← integral_const_mul, ← integral_const_mul]
     refine setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_
-    rw [claimLoadRatio_apply, Measure.integratedTailDensity_of_pos hs.1 (measure_lt_top μX _)
-      h_pos.ne']
+    rw [claimLoadRatio_apply, integratedTailDensity_of_pos hs.1 (measure_lt_top μX _) h_pos]
     field_simp [hc.ne', h_pos.ne']
   rw [h_zero, h_conv_eq, claimLoadRatio_apply] at h_vol
   have h_mean_scale : (lam * ∫ x, x ∂μX) / c =
@@ -730,25 +731,24 @@ theorem weightedDist_ruinRenewalOp_le {lam c γ : ℝ} {μX : Measure ℝ} [IsFi
 private lemma integrable_abs_rpow_integratedTailMeasure {γ : ℝ} {μX : Measure ℝ}
     [IsProbabilityMeasure μX] (h_pos : 0 < ∫ x, x ∂μX) (hγ : 0 ≤ γ)
     (h_mom : Integrable (fun z : ℝ ↦ |z| ^ (γ + 2)) μX) :
-    Integrable (fun x : ℝ ↦ |x| ^ (γ + 1)) μX.integratedTailMeasure := by
-  rw [Measure.integrable_integratedTailMeasure_iff]
+    Integrable (fun x : ℝ ↦ |x| ^ (γ + 1)) (integratedTailMeasure μX) := by
+  rw [integrable_integratedTailMeasure_iff]
   have h_tail : IntegrableOn (fun x ↦ (1 + x) ^ (γ + 1) * μX.real (Set.Ioi x)) (Set.Ioi 0) :=
     integrableOn_weightedTail (by linarith : 0 ≤ γ + 1)
       (by simpa only [add_assoc, one_add_one_eq_two] using h_mom)
   refine (IntegrableOn.integrable_indicator (h_tail.div_const (∫ y, y ∂μX)) measurableSet_Ioi).mono'
-    (((Measure.measurable_integratedTailDensity μX).max measurable_const).mul
+    ((measurable_integratedTailDensity μX).mul
       (measurable_id.norm.pow_const (γ + 1))).aestronglyMeasurable (ae_of_all _ fun x ↦ ?_)
   dsimp only [smul_eq_mul]
   by_cases hx : 0 < x
   · rw [Set.indicator_of_mem hx,
-      max_eq_left (Measure.integratedTailDensity_nonneg_of_integral_nonneg h_pos.le x),
-      Measure.integratedTailDensity_of_pos hx (measure_lt_top μX _) h_pos.ne',
+      integratedTailDensity_of_pos hx (measure_lt_top μX _) h_pos,
       abs_of_pos hx, Real.norm_of_nonneg (mul_nonneg (div_nonneg measureReal_nonneg h_pos.le)
         (Real.rpow_nonneg hx.le _)), div_mul_eq_mul_div, mul_comm (μX.real _)]
     exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right
       (Real.rpow_le_rpow hx.le (by linarith) (by linarith)) measureReal_nonneg) h_pos.le
-  · rw [Set.indicator_of_notMem hx, Measure.integratedTailDensity_of_nonpos μX (not_lt.mp hx),
-      max_self, zero_mul, norm_zero]
+  · rw [Set.indicator_of_notMem hx, integratedTailDensity_of_nonpos μX (not_lt.mp hx),
+      zero_mul, norm_zero]
 
 private lemma integrable_and_bound_convolutionPower {γ : ℝ} {ν : Measure ℝ}
     [IsProbabilityMeasure ν] (hγ : 0 ≤ γ) (hν : Integrable (fun x : ℝ ↦ |x| ^ (γ + 1)) ν)
@@ -879,9 +879,9 @@ theorem integrableOn_ruinWeightedMoment {Ω : Type*} [MeasurableSpace Ω] {P : M
     IntegrableOn (fun t ↦ (1 + t) ^ γ * strictRuinProb P t c N X) (Set.Ioi 0) volume := by
   let _ : IsProbabilityMeasure μX := (hX_law 0).isProbabilityMeasure_iff.mp inferInstance
   have h_int : Integrable (fun x : ℝ ↦ |x|) μX := integrable_abs_of_abs_rpow (by linarith) h_mom
-  let ν := μX.integratedTailMeasure
+  let ν := integratedTailMeasure μX
   let _ : IsProbabilityMeasure ν :=
-    Measure.isProbabilityMeasure_integratedTailMeasure h_supp h_int h_pos
+    isProbabilityMeasure_integratedTailMeasure h_supp h_int h_pos
   have h_conv := integrable_and_bound_convolutionPower hγ
     (integrable_abs_rpow_integratedTailMeasure h_pos hγ h_mom)
   obtain ⟨hψ_meas, hψ_b⟩ := strictRuinProb_meas_and_bounds hlam hT_meas h0 hΔ_indep hΔ_law hN
@@ -1043,7 +1043,7 @@ theorem ruinWeightedMoment_zero {Ω : Type*} [MeasurableSpace Ω] {P : Measure �
     integrableOn_weightedTail (by norm_num)
       (by simpa only [zero_add, one_add_one_eq_two] using h_mom_rpow)
   have h_tail_0 : IntegrableOn (fun t ↦ μX.real (Set.Ioi t)) (Set.Ioi 0) :=
-    μX.integrableOn_Ioi_measureReal_Ioi h_int 0
+    integrableOn_Ioi_measureReal_Ioi h_int 0
   obtain ⟨_, h_t1_int0, h_t1_eq0, _⟩ := weighted_tail_integral_props (γ := 0) le_rfl
     (measurable_measureReal_Ioi μX) (fun _ _ ↦ measureReal_nonneg) h_tail_γ1
   have h_t1_int : IntegrableOn (fun u ↦ ∫ t in Set.Ioi u, μX.real (Set.Ioi t)) (Set.Ioi 0) := by
@@ -1078,7 +1078,7 @@ theorem ruinWeightedMoment_zero {Ω : Type*} [MeasurableSpace Ω] {P : Measure �
       (∫ x, x ∂μX) * ruinWeightedMoment 0 P c N X := by
     rw [volterra_conv_integral_zero_eq hψ_meas (fun z _ ↦ (hψ_b z).1) hψ_int
         (measurable_measureReal_Ioi μX) (fun _ _ ↦ measureReal_nonneg) h_tail_0,
-      μX.setIntegral_Ioi_zero_measureReal_Ioi h_supp h_int, ruinWeightedMoment_apply]
+      setIntegral_Ioi_zero_measureReal_Ioi h_supp h_int, ruinWeightedMoment_apply]
     simp [Real.rpow_zero]
   have h_fp : ruinWeightedMoment 0 P c N X =
       (lam / c) * ((∫ x, x ^ 2 ∂μX) / 2 + (∫ x, x ∂μX) * ruinWeightedMoment 0 P c N X) := by

@@ -72,11 +72,9 @@ under standard Lean axioms.
 ## Source correspondence
 
 * `Inverse_p_SW.tex`, `arXiv:2510.03505v1`:
-  `\label{sh1}`–`\label{sh3}` (L134–169), `\label{sh4}` (L229–237), `\label{supercritical}`
-  (L245–248), `\label{sh5}`–`\label{simpliciation for discharge}` (L262–272),
-  `\label{subcriticalflow}`–`\label{condition on bottom}` (L283–295),
-  `\label{condition on bottom modified}` (L413–419), `\label{exactsystem}`–`\label{stability}`
-  (L448–491), and `\label{sh6}` (L514–525).
+  Equations (2)–(4) (L134–169), Equation (6) (L229–237), Equation (8) (L245–248),
+  Equations (9)–(10) (L262–272), Equations (11)–(12) (L283–295), Equation (24) (L413–419),
+  Equations (27)–(29) (L448–491), and Equation (33) (L514–525).
 -/
 
 public section
@@ -471,8 +469,8 @@ theorem bernoulli_steady_discharge_sq_recovery {δ : ℝ} (hδ : δ ∈ Set.Ioo 
     (bernoulliDepth_bounds_of_mem_Ioo hδ 0).2.2 (bernoulliDepth_bounds_of_mem_Ioo hδ 2).2.2
     (bernoulli_two_ne_zero hδ).1 (hinv 2 (by norm_num)).1
 
-/-- Direct steady-state reduction from `isInverseModelAt_bernoulli` (`\eqref{sh4}` to
-`\eqref{sh5}`) together with single-instant `surfaceMeasurement` evaluation at `t★ = 10`. -/
+/-- Direct steady-state reduction from `isInverseModelAt_bernoulli` (Equations (6) to (9))
+together with single-instant `surfaceMeasurement` evaluation at `t★ = 10`. -/
 theorem bernoulli_steady_reduction_from_inverse_model {δ : ℝ} (hδ : δ ∈ Set.Ioo 0 (1 / 10)) :
     (∀ x ∈ Set.Icc 0 4,
       surfaceMeasurement (subSurface δ) 10 x = (bernoulliSurface δ x, 0, 0)) ∧

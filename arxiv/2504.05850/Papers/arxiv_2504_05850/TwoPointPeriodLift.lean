@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oliver Schnetz, "Graphical functions with
-   spin", arXiv:2504.05850 (v1), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
+   spin", arXiv:2504.05850 (v2), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,7 +13,7 @@ public import Papers.arxiv_2504_05850.TwoPointSphereDuality
 /-!
 # Spin-0 Closed Period Lifts for Two-Point Functions
 
-Section 5 of `arXiv:2504.05850v1` (`gft2.tex:650--686`): closing a two-point graph $G$ with
+Section 5 of `arXiv:2504.05850v2` (`gft2.tex:650--686`): closing a two-point graph $G$ with
 spin tensor $\sigma \in \Pi_1^I$ into the spin-0 period graph $G \cup g^{\sigma^0}
 Q_{\nu_{01}}^{\sigma^1}$ (`\label{PGpi1}`), dual-period representation $P_{G,\pi} =
 P_{G_{\hat\pi}}$ (`\label{PGpihat}`), spin-0 period expansion (`\label{AGPhat}`), real/rational
@@ -30,7 +30,7 @@ graph-algebra lift consistency, and explicit small-spin dual lifts (`\label{ex2p
 
 ## Source correspondence
 
-Corresponds to `gft2.tex` (`arXiv:2504.05850v1`), Section 5
+Corresponds to `gft2.tex` (`arXiv:2504.05850v2`), Section 5
 (`\label{PGpi1}`, `\label{PGpihat}`, `\label{AGPhat}`, `\label{ex2pta}`, lines 650--686).
 
 ## Formalization notes

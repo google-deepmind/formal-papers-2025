@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jia-Yin Peng, Bing-Zhao Li, "The 2p order
    Heisenberg-Pauli-Weyl uncertainty principles related to the offset linear canonical
-   transform", arXiv:2507.00010 (v1), https://arxiv.org/abs/2507.00010. Original paper copyright
+   transform", arXiv:2507.00010 (v2), https://arxiv.org/abs/2507.00010. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
 This module formalizes Subsections 3.1–3.2 and Appendix A of Jia-Yin Peng and Bing-Zhao Li, *"The
 $2p$ order Heisenberg–Pauli–Weyl uncertainty principles related to the offset linear canonical
-transform"*, `arXiv:2507.00010v1`:
+transform"*, `arXiv:2507.00010v2`:
 
 1. **Chirp modulation and OLCT PPR identity** (Subsection 3.1, Theorem 3.1 `\label{thm3.1}`,
    `\eqref{14}`): `olctChirp`, `olctModChirp`, `olctShiftFreq`, `olctChirpSchwartz`,

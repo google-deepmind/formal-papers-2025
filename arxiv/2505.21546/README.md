@@ -1,5 +1,7 @@
 # `arXiv:2505.21546v1` — *Image denoising as a conditional expectation*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Authors**: Sajal Chakroborty, Suddhasattwa Das  
 **Source**: [arXiv:2505.21546v1](https://arxiv.org/abs/2505.21546) (`arXiv:2505.21546v1`, `eess.IV`, May 2025)
 
@@ -16,19 +18,6 @@ While the probabilistic conditional-expectation framework (`eqn:scheme:1`, `eqn:
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
----
-
-## Refuted Key Results
-
-1. **Lemma 1 (`lem:scheme:6`, `main.tex:377–384`, `arXiv:2505.21546v1`)**: False even when `fbar ∈ ℋ` and at the exact limit measures `β = μ`, `ν = μ_X` because `A:1`–`A:5` impose no injectivity on the Markov operator `P^{μ_X}` (e.g., `p ≡ 1`), and weak convergence `β_n → μ` fails for unbounded `f(x, y) = fbar(x) + y` even with `markovGaussianKernel`. Disproved by `Papers.arxiv_2505_21546.refute_lem_scheme_6`, `Papers.arxiv_2505_21546.refute_lem_scheme_6_unsquared`, and `Papers.arxiv_2505_21546.refute_lem_scheme_6_weak_limit`.
-2. **Equation `eqn:scheme:7` (`main.tex:552–554`, `arXiv:2505.21546v1`)**: False almost-sure uniform convergence `lim_{M → ∞} lim_{N → ∞, θ → 0⁺} ‖\hat{f}_{N,M,θ} - \bar{f}‖_{\sup} = 0` under `A:1`–`A:5` and `fbar ∈ ℋ`. Disproved by `Papers.arxiv_2505_21546.refute_eqn_scheme_7` and `Papers.arxiv_2505_21546.refute_eqn_scheme_7_grid`.
-3. **Equation `eqn:def:err:1` (`main.tex:579–581, 586, 595`, `arXiv:2505.21546v1`)**: False noise-residual identity `\noise_β := (P̃^β - P̃^μ) f + (P^{β_X} - P^{μ_X}) fbar` (sign discrepancy on the second difference, introducing bias `2 (P^{β_X} - P^{μ_X}) fbar` even at zero noise). Disproved by `Papers.arxiv_2505_21546.refute_eqn_def_err_1`.
-4. **Equation `eqn:approx:1` (`main.tex:604–610`, `arXiv:2505.21546v1`)**: False density claim `closure (⋃_N ℋ_N(ε₁)) = B(X)` (fails on discontinuous bounded functions for *every* continuous SPD kernel, and fails even on `C(X)` for non-universal continuous SPD kernels such as `nonUnivZeroMeanCosKernel`). Disproved by `Papers.arxiv_2505_21546.refute_eqn_approx_1_bounded` and `Papers.arxiv_2505_21546.refute_eqn_approx_1_continuous_nonuniversal`.
-5. **Theorem 2 (`thm:2(i)–(iii)`, `main.tex:691–702`, `arXiv:2505.21546v1`)**: All three parts fail under `A:1`–`A:5` (non-universal SPD kernels refute `(i)`, non-injective Markov kernels refute `(ii)` under both error and norm readings, and omitted noise variance / `‖K^ν‖²` factors refute `(iii)` for i.i.d. `N(0, 100²)` noise). Disproved by `Papers.arxiv_2505_21546.refute_thm_2_part_i`, `Papers.arxiv_2505_21546.refute_thm_2_part_ii`, and `Papers.arxiv_2505_21546.refute_thm_2_part_iii`.
-6. **Corollary 3 (`corr:3`, `main.tex:706–713`, `eqn:scheme:8`, `arXiv:2505.21546v1`)**: False uniform convergence `‖\hat{f}_{N,M,θ} - \bar{f}‖_{\sup X} < ε₁ + ε₂ + ε₃` for bounded grayscale images (and even under full `StandingAssumptions` `A:1`–`A:5`). Disproved by `Papers.arxiv_2505_21546.refute_corr_3_bounded` and `Papers.arxiv_2505_21546.refute_corr_3_standing`.
-
-Downstream results not formalized (depend on refuted `lem:scheme:6`, `eqn:scheme:7`, `eqn:def:err:1`, `eqn:approx:1`, `thm:2`, `corr:3`): no conditional wrappers are proved for the refuted claims above; all sound upstream results and sharp repairs are proved unconditionally in `Kernels.lean` and `AlgorithmAndRegression.lean`, and all six refuted statements are explicitly disproved in `Refutations.lean` and `DiscreteRefutations.lean`.
 
 ---
 
@@ -49,6 +38,8 @@ Downstream results not formalized (depend on refuted `lem:scheme:6`, `eqn:scheme
    - `(i)` fails under `A:1`–`A:5` for `k = nonUnivZeroMeanCosKernel` and `fbar ≡ 1` (`Papers.arxiv_2505_21546.refute_thm_2_part_i`); `(ii)` fails for `k = gaussianKernel 1`, `p ≡ 1`, `M = 2`, `x' = [(0,0), (1,1)]`, `abar = [1, 0]` (`Papers.arxiv_2505_21546.refute_thm_2_part_ii`); `(iii)` omits noise variance `σ²` and `‖K^ν‖²` in `(θ N^{1/2} ε₄^{1/2})⁻¹`, failing for `Y_n ~ N(0, 100²)` and `ε₄ = 1/4` (`Papers.arxiv_2505_21546.refute_thm_2_part_iii`).
 6. **Corollary 3 (`corr:3`, `main.tex:706–713`, `eqn:scheme:8`, `arXiv:2505.21546v1`)**:
    - Fails for bounded discontinuous `edgeIndicatorFn` even with `gaussianKernel 1` (`Papers.arxiv_2505_21546.refute_corr_3_bounded`) and under full `StandingAssumptions` with `nonUnivZeroMeanCosKernel` and `fbar ≡ 1` (`Papers.arxiv_2505_21546.refute_corr_3_standing`).
+
+Downstream results not formalized (depend on `lem:scheme:6`, `eqn:scheme:7`, `eqn:def:err:1`, `eqn:approx:1`, `thm:2`, `corr:3`): no conditional wrappers are proved for these six claims; all sound upstream results and sharp repairs are proved unconditionally in `Kernels.lean` and `AlgorithmAndRegression.lean`, and all six statements are explicitly disproved in `Refutations.lean` and `DiscreteRefutations.lean`.
 
 ### 2. Local Repairs and Notational Discrepancies (Case 1 — Proved in Lean)
 

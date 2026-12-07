@@ -11,12 +11,14 @@ module
 -/
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Topology.UniformSpace.UniformConvergence
-public import Papers.arxiv_2501_00820.Preliminaries
 
+import Papers.arxiv_2501_00820.Preliminaries
 import PaperLib.Analysis.LaplaceTransform.AbelianTheorem
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -27,12 +29,12 @@ import TauCeti.Analysis.Complex.LaplaceTransform
 /-!
 # One-Sided Laplace Transform on Exponentially Bounded Functions
 
-Formalizes the Section 5 Laplace-transform remark (`ms.tex`, lines 489–527) and the Section 7
-uniform-convergence interchange (`ms.tex`, lines 770–773) from `arXiv:2501.00820`:
+Formalizes the Section 5 Laplace-transform remark (`ms.tex`, lines 488–528) and the Section 7
+uniform-convergence interchange (`ms.tex`, lines 767–768) from `arXiv:2501.00820`:
 integrability and holomorphy on right half-planes `{s : ℂ | r < s.re}` under exponential growth
 bounds `|g(t)| ≤ K exp(r t)`, linearity and constant evaluation, first- and higher-order derivative
 rules via integration by parts, the Initial-Value Theorem along the positive real axis
-(`\ref{initialValueThm}`), and uniform convergence of Laplace transforms on right half-planes.
+(Equation (4)), and uniform convergence of Laplace transforms on right half-planes.
 
 ## Main declarations
 
@@ -43,15 +45,14 @@ rules via integration by parts, the Initial-Value Theorem along the positive rea
 
 ## Source correspondence
 
-- `ms.tex`, Section 5 Remark (lines 489–527), eq.
-  `\ref{initialValueThm}`, and Section 7 (lines 770–773).
+- `ms.tex`, Section 5 Remark 2 (lines 488–528), Equation (4), and Section 7 (lines 767–768).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -65,7 +66,7 @@ namespace Papers.arxiv_2501_00820
 section LaplaceTransform
 
 /-- One-sided Laplace transform `\mathcal{L}_-[g](s) = ∫_{0^-}^\infty g(t) e^{-s t} dt`. -/
-def laplaceTransform (g : ℝ → ℝ) (s : ℂ) : ℂ :=
+@[expose] def laplaceTransform (g : ℝ → ℝ) (s : ℂ) : ℂ :=
   ∫ t in Ici (0 : ℝ), (g t : ℂ) * Complex.exp (-s * t)
 
 theorem laplaceTransform_def (g : ℝ → ℝ) (s : ℂ) :
@@ -549,7 +550,7 @@ theorem tendsto_mul_laplaceTransform_atTop_of_continuousWithinAt {g : ℝ → �
     Tendsto (fun σ : ℝ ↦ (σ : ℂ) * laplaceTransform g (σ : ℂ)) atTop (𝓝 (g 0 : ℂ)) :=
   tendsto_mul_laplaceTransform_atTop hg_meas hg_bound (hg_cont.mono Ioi_subset_Ici_self)
 
-/-- **Interchange of uniform limit and one-sided Laplace transform** (`ms.tex`, lines 770–772):
+/-- **Interchange of uniform limit and one-sided Laplace transform** (`ms.tex`, lines 767–768):
 if `g_h h → g` uniformly on every `[0, T]` (`T ≥ 0`) and `|g_h h t| ≤ K exp(r t)` uniformly in `h`
 on `[0, ∞)`, then `laplaceTransform (g_h h) → laplaceTransform g` uniformly on every closed right
 half-plane `{s : ℂ | r' ≤ s.re}` with `r < r'`. -/

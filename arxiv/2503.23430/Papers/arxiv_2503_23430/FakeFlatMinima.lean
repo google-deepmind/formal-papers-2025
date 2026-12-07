@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Youngjun Song, Youngsik Hwang, Jonghun Lee,
    Heechang Lee, Dong-Young Lim, "DGSAM: Domain Generalization via Individual Sharpness-Aware
-   Minimization", arXiv:2503.23430 (v1), https://arxiv.org/abs/2503.23430. Original paper
+   Minimization", arXiv:2503.23430 (v2), https://arxiv.org/abs/2503.23430. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 
 Formalization of Proposition `\ref{thm:cancel_out}` and both proof mechanisms in Appendix B.1 of
 Song, Hwang, Lee, Lee, and Lim, *DGSAM: Domain Generalization via
-Individual Sharpness-Aware Minimization*, `arXiv:2503.23430v1`.
+Individual Sharpness-Aware Minimization*, `arXiv:2503.23430v2`.
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ Individual Sharpness-Aware Minimization*, `arXiv:2503.23430v1`.
 
 Formalizes Proposition `\ref{thm:cancel_out}` in Section 3.1
 and both proof mechanisms (Hessian eigenvalue subadditivity and opposite-gradient cancellation)
-in Appendix B.1 of `arXiv:2503.23430v1`.
+in Appendix B.1 of `arXiv:2503.23430v2`.
 
 ## Formalization Notes
 

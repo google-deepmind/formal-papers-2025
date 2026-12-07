@@ -1,5 +1,7 @@
 # Interpolated Multiple $t$-Values of General Level with Fixed Weight, Depth and Height
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Zhonghua Li and Zhenlu Wang, *Interpolated multiple $t$-values of general level with fixed weight, depth and height* (`arXiv:2504.14599`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Formalization in Lean 4 of Zhonghua Li and Zhenlu Wang, *Interpolated multiple $
 - **Title**: *Interpolated multiple $t$-values of general level with fixed weight, depth and height*
 - **Author(s)**: Zhonghua Li, Zhenlu Wang
 - **Copyright**: Copyright © 2025 Zhonghua Li, Zhenlu Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.14599 (`arXiv:2504.14599`); arXiv math.NT (2025)
+- **Source**: https://arxiv.org/abs/2504.14599 (`arXiv:2504.14599v1`); arXiv math.NT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

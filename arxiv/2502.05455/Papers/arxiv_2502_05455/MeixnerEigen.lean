@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryu Sasaki, "Exactly solvable
-   multicomponent spinless fermions", arXiv:2502.05455 (v1), https://arxiv.org/abs/2502.05455v1.
+   multicomponent spinless fermions", arXiv:2502.05455 (v2), https://arxiv.org/abs/2502.05455v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecificLimits.Normed
 /-!
 # Multivariate Meixner Hamiltonian, Orthonormal Eigenfunctions, and Summability
 
-Formalizes the second half of Section 3.1 of `arXiv:2502.05455v1` (`main.tex` lines 420–491,
+Formalizes the second half of Section 3.1 of `arXiv:2502.05455v2` (`main.tex` lines 420–491,
 equations `(3.5)`–`(3.13)` and `(I.4.14)`–`(I.4.20)`): birth-and-death Hamiltonian `meixnerHam`,
 normalized eigenfunctions `meixnerPhi`, eigenvalue equation, orthonormality, completeness, and
 absolute summability bounds supporting the §3.2 infinite-lattice fermion system.

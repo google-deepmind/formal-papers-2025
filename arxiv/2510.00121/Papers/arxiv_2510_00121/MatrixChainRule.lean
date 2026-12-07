@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Curt Healey, "On a comprehensive review of
-   a proof of Löwner's theorem", arXiv:2510.00121, https://arxiv.org/abs/2510.00121v1. Original
+   a proof of Löwner's theorem", arXiv:2510.00121, https://arxiv.org/abs/2510.00121v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,7 +14,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Curt Healey,
 "On a comprehensive review of a proof of Löwner's theorem",
-arXiv:2510.00121 (v1), https://arxiv.org/abs/2510.00121v1.
+arXiv:2510.00121 (v2), https://arxiv.org/abs/2510.00121v2.
 Original paper copyright (c) 2025 Curt Healey, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -43,7 +43,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.Continuous
 # The Daleckii–Krein First and Second Matrix Chain Rules
 
 Formalization of Theorem `\label{chain-rule-for-matrices}` (parts I and II) in Section 3.2 of
-Curt Healey's review of Löwner's theorem (`arXiv:2510.00121v1`), proving `C¹` and `C²` smoothness
+Curt Healey's review of Löwner's theorem (`arXiv:2510.00121v2`), proving `C¹` and `C²` smoothness
 and explicit divided-difference Schur-product derivative formulas for `t ↦ cfc f (γ t)` along
 `C¹` and `C²` Hermitian matrix curves `γ`.
 
@@ -58,7 +58,7 @@ and explicit divided-difference Schur-product derivative formulas for `t ↦ cfc
 
 ## Source correspondence
 
-Read against Section 3.2 (`loewner_theorem_review.tex`, lines 642–657, `arXiv:2510.00121v1`):
+Read against Section 3.2 (`loewner_theorem_review.tex`, lines 642–657, `arXiv:2510.00121v2`):
 * `\label{chain-rule-for-matrices}` (I): `OperatorMonotone.contDiffOn_one_cfc_comp`,
   `OperatorMonotone.deriv_cfc_comp`, `OperatorMonotone.contDiffOn_one_cfc_comp_Ioo`,
   `OperatorMonotone.deriv_cfc_comp_Ioo`.

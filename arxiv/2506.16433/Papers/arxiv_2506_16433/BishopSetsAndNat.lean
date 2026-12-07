@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iosif Petrakis, "Coinductive
-   well-foundedness", arXiv:2506.16433 (v1), https://arxiv.org/abs/2506.16433v1. Original paper
+   well-foundedness", arXiv:2506.16433 (v2), https://arxiv.org/abs/2506.16433v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Data.Fin.Basic
 # Natural Numbers and Categories of Sets with Inequality in Bishop Set Theory
 
 This module formalizes Section 2 (`\label{sec: nat}`, `Constructive_LNP2.tex:1196-1286`) of
-Iosif Petrakis, *Coinductive well-foundedness* (`arXiv:2506.16433v1`), under standard Lean
+Iosif Petrakis, *Coinductive well-foundedness* (`arXiv:2506.16433v2`), under standard Lean
 axioms: minimal-logic constants `\top_{\mathbb{N}}`, `\bot_{\mathbb{N}}`, and `\neg_{\mathbb{N}}`,
 `\mathrm{LNP} \Rightarrow \mathrm{PEM}_{\mathbb{N}}`, minimal-logic arithmetic consequences of
 `0 = 1`, and the categories `(\mathbf{Set}, \mathbf{Fun})`,

@@ -26,7 +26,7 @@ import TauCeti.Probability.Process.StoppedValue
 # Growth-Rate Optimality (GRO), LOAVEV, and Repaired GROW
 
 This module formalizes Section 3 ("Further Discussion and Future Work", `\label{sec:discussion}`,
-lines 344–358) of Grünwald and Koolen (`arXiv:2502.04208v1`) under standard Lean axioms:
+lines 344–358) of Grünwald and Koolen (`arXiv:2502.04208v2`) under standard Lean axioms:
 
 1. **E-variable classes, GRO, LOAVEV, and GROW**: `eVariableClass`, `stoppedEVariableClass`,
    `IsGRO`, `IsLOAVEV`, and `IsGROW`, explicitly guarding against Mathlib's `Real.log 0 = 0`
@@ -64,7 +64,7 @@ lines 344–358) of Grünwald and Koolen (`arXiv:2502.04208v1`) under standard L
 
 ## Source correspondence
 
-From `arxivsubmission.tex` (`arXiv:2502.04208v1`, Section 3):
+From `arxivsubmission.tex` (`arXiv:2502.04208v2`, Section 3):
 
 - Eq. `\label{eq:GRO}` and null enlargement (lines 348–354): `eVariableClass`,
   `stoppedEVariableClass`, `IsGRO`, `isGRO_likelihoodRatio_simpleNull`, `isGRO_rnDeriv_klDiv`,

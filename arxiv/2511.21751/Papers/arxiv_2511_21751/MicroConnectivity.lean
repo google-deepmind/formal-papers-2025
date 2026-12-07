@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohsen Soltanifar, "A Classification of
-   Elements of Sequence Space $Seq(\mathbb{R})$", arXiv:2511.21751 (v1),
+   Elements of Sequence Space $Seq(\mathbb{R})$", arXiv:2511.21751 (v2),
    https://arxiv.org/abs/2511.21751, DOI: https://doi.org/10.22052/mir.2026.259151.1595.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ import Mathlib.Tactic.NormNum
 Formalizes Section 3.2.2 (Microscale relationships between blocks, Definition 3.7, Remarks 3.8–3.9,
 Theorem 3.10, Remark 3.11) and Section 4.2 (Comparison of Macroscale Matrix $U$ versus Microscale
 Matrix $V$) of Mohsen Soltanifar, *A Classification of Elements of Sequence Space
-$Seq(\mathbb{R})$*, `arXiv:2511.21751v1`.
+$Seq(\mathbb{R})$*, `arXiv:2511.21751v2`.
 
 ## Main declarations
 

@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maria Loukaki, "Groups with 5 nontrivial
-   conjugacy classes of non self-normalizing subgroups are solvable", arXiv:2502.14480,
-   https://arxiv.org/abs/2502.14480, DOI: https://doi.org/10.1007/s00025-025-02560-w. Original
-   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   conjugacy classes of non self-normalizing subgroups are solvable", arXiv:2502.14480v2,
+   https://arxiv.org/abs/2502.14480v2, DOI: https://doi.org/10.1007/s00025-025-02560-w. Original
+   paper copyright (c) 2025 Maria Loukaki, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -43,7 +43,7 @@ import Papers.arxiv_2502_14480.SmallSolvable
 /-!
 # Classification of Solvable Groups in $\mathcal{D}_4$
 
-Formalizes Bullet 4 of Proposition `Prop:D_{0-4}` (`main.tex`,
+Formalizes bullet 4 of Proposition 1 (`main.tex`,
 line 128) directly under standard Lean axioms.
 
 ## Main declarations
@@ -53,7 +53,7 @@ line 128) directly under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex`, line 128 (`Prop:D_{0-4}`, bullet 4):
+- `main.tex`, line 128 (Proposition 1, bullet 4):
   `prop_D_eq_four_isSolvable_derivedLength_or_sl2`.
 
 ## Formalization Notes

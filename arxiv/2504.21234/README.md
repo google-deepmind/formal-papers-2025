@@ -1,8 +1,10 @@
-# Formalization of `arXiv:2504.21234v1` in Lean 4
+# Formalization of `arXiv:2504.21234v2` in Lean 4
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record five mathematical discrepancies identified in the source preprint (`arXiv:2504.21234v1`) during Lean 4 formalization under standard Lean axioms. For each item, the Lean development proves both the corrected statement and a compiling counterexample demonstrating that the literal printed expression fails under the paper's standing assumptions.
+The notes below record five mathematical discrepancies identified in the source preprint (`arXiv:2504.21234v2`) during Lean 4 formalization under standard Lean axioms. For each item, the Lean development proves both the corrected statement and a compiling counterexample demonstrating that the literal printed expression fails under the paper's standing assumptions.
 
 ### 1. Steady-state coherence $\rho_{12}$ and upper-level decay assumptions (Section II-B, eq. (6))
 
@@ -56,14 +58,14 @@ The notes below record five mathematical discrepancies identified in the source 
 - **Title**: *Realizing Quantum Wireless Sensing Without Extra Reference Sources: Architecture, Algorithm, and Sensitivity Maximization*
 - **Author(s)**: Mingyao Cui, Qunsong Zeng, Zhanwei Wang, Kaibin Huang
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2504.21234 (`arXiv:2504.21234v1`); arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2504.21234 (`arXiv:2504.21234v2`); arXiv cs.IT (2025)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all analytical definitions, derivations, propositions, theorems, remarks, algorithmic steps, and optimization formulations in `arXiv:2504.21234v1` strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero extra axioms and zero `sorry`s. Five typographical/mathematical discrepancies verified in the source preprint are documented with compiling counterexamples and exact amended statements in `## Formalization Notes`. Numerical Monte Carlo and simulation curves in Section VI are empirical validations outside the formal theorem inventory; the physical system parameters of Table I are instantiated in `end_to_end_selfHet_synthesis` to verify joint satisfiability of all hypotheses.
+This formalization covers all analytical definitions, derivations, propositions, theorems, remarks, algorithmic steps, and optimization formulations in `arXiv:2504.21234v2` strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero extra axioms and zero `sorry`s. Five typographical/mathematical discrepancies verified in the source preprint are documented with compiling counterexamples and exact amended statements in `## Formalization Notes`. Numerical Monte Carlo and simulation curves in Section VI are empirical validations outside the formal theorem inventory; the physical system parameters of Table I are instantiated in `end_to_end_selfHet_synthesis` to verify joint satisfiability of all hypotheses.
 
 ## Module Structure
 

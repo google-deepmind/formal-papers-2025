@@ -1,5 +1,7 @@
 # Near-Optimal Minimum Cuts in Hypergraphs at Scale (`arXiv:2504.19842`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This package formalizes in Lean 4 the mathematical definitions, exact hypergraph minimum-cut
 reduction rules, binary integer linear programming (BIP) formulation, absorption-clustering /
 clique-expansion equivalence, Algorithm 1 (`HeiCut`) exact-mode invariant, `(k, 2)`-core
@@ -21,22 +23,21 @@ rather than mathematical theorems, while the mathematical constructions appearin
 - **Title**: *Near-Optimal Minimum Cuts in Hypergraphs at Scale*
 - **Author(s)**: Adil Chhabra, Christian Schulz, Bora Uçar, Loris Wilwert
 - **Copyright**: Copyright © 2025 Adil Chhabra, Christian Schulz, Bora Uçar, Loris Wilwert
-- **Source**: https://arxiv.org/abs/2504.19842 (`arXiv:2504.19842`)
+- **Source**: https://arxiv.org/abs/2504.19842 (`arXiv:2504.19842v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Module Structure & Main Results
 
-All declarations live in `namespace Papers.arxiv_2504_19842` and are re-exported by
-`Papers/arxiv_2504_19842.lean`:
+All declarations live in `namespace Papers.arxiv_2504_19842`:
 
 | Module | Source Reference (`main.tex`) | Key Definitions & Theorems |
 | :--- | :--- | :--- |
 | `Defs.lean` | §2.1, Eq. (1) (`126–157`) | `weightedDegree`, `minWeightedDegree`, `IsNonTrivialCut`, `minCut`, `contractSet`, `contractEdge`, `IsConnectedEdgePath`, `minCut_le_minWeightedDegree`, `safeContraction_minCut`, `exactContraction_minCut`, `exists_isConnectedEdgePath_iff_vertReachable` |
 | `ExactReductions.lean` | §3.1 Rules 1–4 (`218–248`) | `applySingletonRule`, `singletonRule_minCut_eq`, `heavyEdge_contract_minCut`, `heavyEdge_batch_contract_minCut`, `hyperedgeOverlap`, `heavyOverlap_contract_minCut`, `heavyOverlap_batch_contract_minCut`, `NoEscapeEdgePath`, `nestedSubstructure_preserves_minCut` |
 | `GraphReductions.lean` | §3.1 Rules 5–7 (`249–278`) | `imbalancedVertex_single_contract_minCut`, `imbalancedVertex_strict_batch_contract_minCut`, `imbalancedTriangle_single_contract_minCut`, `imbalancedTriangle_strict_batch_contract_minCut`, `imbalancedTriangle_matching_contract_minCut`, `heavyNeighborhood_contract_minCut`, `heavyNeighborhood_batch_contract_minCut` |
-| `BIPAndPipeline.lean` | §2.2, §3 Alg. 1, §3.2 Eq. (2)–(3), §3.3 Eq. (4), §4, App. A (`165–200`, `280–322`, `347`, `493–532`) | `IsBIPFeasible`, `bipOpt_eq_minCut`, `lpRelaxOpt_eq_zero`, `cliqueEdgeWeight`, `absorptionScore_eq_cliqueExpansion_sum`, `absorptionScoreLoopless_eq_cliqueExpansion_sum`, `absorptionScore_eq_loopless_add_selfLoop`, `sum_cliqueEdgeWeight_eq_weightedDegree`, `HeiCutInvariant`, `HeiCutExactStep`, `heiCutInvariant_rtc`, `heiCut_termination_exact`, `kTwoCore`, `kTwoCore_spec`, `isSubhypergraph_kTwoCore_of_hasMinDegree`, `IsKTrimmedCertificate`, `isKTrimmedCertificate_minCut_eq`, `trimmer_doubling_terminates`, `card_backwardEdges_union_le` |
+| `BIPAndPipeline.lean` | §2.2, §3 Alg. 1, §3.2 Eq. (2)–(3), §3.3 Eq. (4), §4, App. A (`165–200`, `280–322`, `347`, `493–532`) | `IsBIPFeasible`, `bipOpt_eq_minCut`, `lpRelaxOpt_eq_zero`, `cliqueEdgeWeight`, `absorptionScore_eq_cliqueExpansion_sum`, `absorptionScoreLoopless_eq_cliqueExpansion_sum`, `absorptionScore_eq_loopless_add_selfLoop`, `sum_cliqueEdgeWeight_eq_weightedDegree`, `HeiCutInvariant`, `HeiCutExactStep`, `heiCutInvariant_rtc`, `heiCut_termination_exact`, `IsWeakSubhypergraph`, `restrictVerts`, `kTwoCore`, `isWeakSubhypergraph_kTwoCoreStep`, `isSubhypergraph_kTwoCoreStep`, `isWeakSubhypergraph_kTwoCore_self`, `isSubhypergraph_kTwoCore_self`, `kTwoCore_spec`, `isWeakSubhypergraph_kTwoCore_of_hasMinDegree`, `isSubhypergraph_kTwoCore_of_hasMinDegree`, `kTwoCore_pinRemoval_witness`, `IsKTrimmedCertificate`, `isKTrimmedCertificate_minCut_eq`, `trimmer_doubling_terminates`, `card_backwardEdges_union_le` |
 | `Counterexamples.lean` | §3, §3.1, Fig. 2, §3.3 (`188–196`, `230–278`, `315–319`) | `heavyEdge_bound_tight_increase_witness`, `heicut_singleEdge_collapse_witness`, `nestedSubstructure_spanning_edge_counterexample`, `imbalancedVertex_nonstrict_simultaneous_counterexample`, `imbalancedTriangle_disjunction_counterexample`, `absorptionScore_selfLoop_argmax_witness`, `intended_domain_joint_nonvacuity_witness` |
 
 ### Upstream `PaperLib` Reuse
@@ -92,7 +93,7 @@ precise mathematical edge cases were identified, witnessed under standard Lean a
      simultaneous batch contraction when both inequalities are strict
      (`Papers.arxiv_2504_19842.imbalancedTriangle_strict_batch_contract_minCut`).
 
-3. **Algorithm 1 (`\ouralg` / `HeiCut`, `main.tex:188, 192–198`) — `|V| = 1` / `|E| = 0` boundary and `min(λ̂, λ(H'))` invariant**:
+3. **Algorithm 1 (`HeiCut`, `main.tex:188, 192–198`) — `|V| = 1` / `|E| = 0` boundary and `min(λ̂, λ(H'))` invariant**:
    Line 188 updates `λ̂ ← min(λ̂, δ_ω(H))` unconditionally after contraction, and line 192 checks
    `|E| = 0` before `|V| = 1`. On a single hyperedge of weight `5` on `2` vertices, Rule 2 contracts
    the hypergraph to `|V'| = 1`, `E' = ∅`, and `δ_ω(H') = 0`, which would overwrite `λ̂ = 5` with
@@ -106,7 +107,7 @@ precise mathematical edge cases were identified, witnessed under standard Lean a
      and `heiCut_termination_exact` verifies all three termination cases (`#H.verts = 1 → lamHat = λ(H₀)`,
      `2 ≤ #H.verts ∧ H.edges = ∅ → 0 = λ(H₀)`, and `2 ≤ #H.verts → min lamHat (bipOpt H ω) = λ(H₀)`).
 
-4. **Absorption clustering Eq. (4) (`\label{eq:absorptionclusteringusingpins}`, `main.tex:315, 319`) — self-loop term**:
+4. **Absorption clustering Eq. (4) (`main.tex:315, 319`) — self-loop term**:
    Literal Eq. (4) sums `|e ∩ C_l| · ω(e) / (|e| - 1)` over `e ∈ I(v)`, which includes `v` itself
    when `v ∈ C_l`. This equals clique-expansion label propagation *with* self-loops
    (`absorptionScore_eq_cliqueExpansion_sum`), whereas loopless clique expansion (`main.tex:319`)

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Brian Nelson, Behrouz Farhang-Boroujeny,
    "Theoretical Analysis of Multi-coding with Arbitrary Correlations Among the Codes",
-   arXiv:2503.07765 (v1), https://arxiv.org/abs/2503.07765. Original paper copyright (c) 2025
+   arXiv:2503.07765 (v3), https://arxiv.org/abs/2503.07765. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -54,7 +54,7 @@ under orthogonal projection.
 Formalizes Section II.A (`sec:system_model`), equations (1)–(18) of Section II.B
 (`sec:general_symbol_error`), and the lower integration limits in equations (34) and (40) of
 Section III.B (`sec:quasi-biortho`) in `non_ortho.tex`
-(`arXiv:2503.07765v1`).
+(`arXiv:2503.07765v3`).
 
 ## Formalization Notes
 

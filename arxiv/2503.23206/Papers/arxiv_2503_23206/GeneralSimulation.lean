@@ -127,7 +127,7 @@ Kozik, and Tułowiecki, *Classical Simulation of Quantum CSP Strategies* (`arXiv
   $|Y| \le n$ in `prop34_repaired_card_le`) — are formalized and proved.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace ComplexOrder
 
@@ -145,7 +145,7 @@ noncomputable scoped instance instFintypeSetoid {α : Type*} [Fintype α] : Fint
 
 /-- The equality-kernel partition $\pi_{\mathbf{s}}$ of $[r]$ (`Fin r`) induced by an $r$-tuple
 $\mathbf{s} : \mathrm{Fin}\,r \to S$, where $i \sim j \iff s_i = s_j$. -/
-def tuplePartition {S : Type*} {r : ℕ} (s : Fin r → S) : Setoid (Fin r) :=
+@[expose] def tuplePartition {S : Type*} {r : ℕ} (s : Fin r → S) : Setoid (Fin r) :=
   Setoid.ker s
 
 lemma tuplePartition_def {S : Type*} {r : ℕ} (s : Fin r → S) :
@@ -185,7 +185,7 @@ abbrev SigmaPattern (σ : RelSignature) : Type _ :=
 /-- The $\sigma$-pattern $\mathrm{ptn}(\mathbf{Y}) = (P_R)_{R \in \sigma}$ of a $\sigma$-structure
 $\mathbf{Y}$, where $P_R$ consists of all partitions $\pi$ of $[\mathrm{ar}(R)]$ such that
 $\pi \preceq \pi_{\mathbf{y}}$ for some $\mathbf{y} \in R^{\mathbf{Y}}$. -/
-def structurePattern {σ : RelSignature} (Y : RelStructure σ) : SigmaPattern σ :=
+@[expose] def structurePattern {σ : RelSignature} (Y : RelStructure σ) : SigmaPattern σ :=
   fun R => {π : Setoid (Fin (σ.arity R)) | ∃ y ∈ Y.rel R, π ≤ tuplePartition y}
 
 lemma structurePattern_def {σ : RelSignature} (Y : RelStructure σ) :
@@ -233,6 +233,7 @@ lemma structurePattern_mono_of_homomorphic {σ : RelSignature} {X Y : RelStructu
 $\mathcal{P} = (P_R)_{R \in \sigma}$, with carrier $[n]$ (`Fin n`) and relations
 $R^{\mathbf{K}_{n, \mathcal{P}}} = \{\mathbf{a} \in [n]^{\mathrm{ar}(R)} \mid \exists \pi \in P_R,\,
 \pi_{\mathbf{a}} \preceq \pi\}$. -/
+@[expose]
 def completePatternStructure {σ : RelSignature} (n : ℕ) (P : SigmaPattern σ) : RelStructure σ where
   Carrier := Fin n
   rel R := {a : Fin (σ.arity R) → Fin n | ∃ π ∈ P R, tuplePartition a ≤ π}
@@ -359,7 +360,7 @@ theorem completePatternStructure_completeGraph_eq {n : ℕ} (hn : 2 ≤ n) (m : 
 /-- The general chromatic number
 $\chi(\mathbf{Y}) = \min \{n \in \mathbb{N} \mid \mathbf{Y} \to
 \mathbf{K}_{n, \mathrm{ptn}(\mathbf{Y})}\}$ of a finite $\sigma$-structure $\mathbf{Y}$. -/
-noncomputable def chromaticNumber {σ : RelSignature} (Y : RelStructure σ) : ℕ :=
+@[expose] noncomputable def chromaticNumber {σ : RelSignature} (Y : RelStructure σ) : ℕ :=
   sInf {n : ℕ | Homomorphic Y (completePatternStructure n (structurePattern Y))}
 
 lemma chromaticNumber_def {σ : RelSignature} (Y : RelStructure σ) :
@@ -501,7 +502,7 @@ variable {d : ℕ}
 /-- Conjugate a linear operator $T : H \to_{\mathbb{C}} H$ by a linear isometry equivalence
 $e : H \simeq_{\mathbb{C}} \mathbb{C}^d$ and view the result as a continuous linear operator on
 `EuclideanSpace ℂ (Fin d)`. -/
-noncomputable def conjCLM (e : H ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin d)) (T : H →ₗ[ℂ] H) :
+@[expose] noncomputable def conjCLM (e : H ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin d)) (T : H →ₗ[ℂ] H) :
     EuclideanSpace ℂ (Fin d) →L[ℂ] EuclideanSpace ℂ (Fin d) :=
   (e.toLinearMap.comp (T.comp e.symm.toLinearMap)).toContinuousLinearMap
 
@@ -552,7 +553,7 @@ lemma isOrthogonalProj_conjCLM [FiniteDimensional ℂ H]
 /-- Transport a `PVM H S` along $e : H \simeq_{\mathbb{C}} \mathbb{C}^d$ and an outcome equivalence
 $e_S : S \simeq \mathrm{Fin}\,|S|$ to a `Type 0`-indexed continuous-operator family
 `Fin (Fintype.card S) → (EuclideanSpace ℂ (Fin d) →L[ℂ] EuclideanSpace ℂ (Fin d))`. -/
-noncomputable def PVM.toCLMFamily [FiniteDimensional ℂ H] {S : Type*} [Fintype S]
+@[expose] noncomputable def PVM.toCLMFamily [FiniteDimensional ℂ H] {S : Type*} [Fintype S]
     (e : H ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin d)) (P : PVM H S) :
     Fin (Fintype.card S) → (EuclideanSpace ℂ (Fin d) →L[ℂ] EuclideanSpace ℂ (Fin d)) :=
   fun k => conjCLM e (P.E ((Fintype.equivFin S).symm k))
@@ -636,7 +637,7 @@ theorem quBasisFinset_nonempty (d : ℕ) : (quBasisFinset d).Nonempty := by
 
 /-- The universal dimension-dependent basis-indicator count $f(d) = |\mathcal{B}_d|$ appearing in
 Proposition 22 and Remark 27. -/
-noncomputable def quColoringFactor (d : ℕ) : ℕ :=
+@[expose] noncomputable def quColoringFactor (d : ℕ) : ℕ :=
   (quBasisFinset d).card
 
 /-- For every $d \in \mathbb{N}$, $1 \le f(d)$. -/
@@ -830,7 +831,7 @@ private lemma exists_tuple_covering_matrix {Y : Type*} [Nonempty Y] {r : ℕ}
 $k = \sum_{R \in \sigma} |\mathrm{ptn}(\mathbf{Y})_R| \cdot
 \mathrm{coveringMatrixCols}(\max 1\,\mathrm{ar}(R), \mathrm{ar}(R), n)$
 used to embed $\mathbf{K}_{n, \mathrm{ptn}(\mathbf{Y})}$ into $\mathbf{Y}^{\to k}$. -/
-noncomputable def aliceCliqueBound (σ : RelSignature) [Fintype σ.Symbol]
+@[expose] noncomputable def aliceCliqueBound (σ : RelSignature) [Fintype σ.Symbol]
     (Y : RelStructure σ) (n : ℕ) : ℕ := by
   classical
   exact ∑ R : σ.Symbol,
@@ -1081,7 +1082,7 @@ theorem thm_main_bob_general
 every partition $\pi \in \mathrm{ptn}(\mathbf{Y})_R$, and every equivalence class $V$ of $\pi$
 (represented by $p_0 \in [\mathrm{ar}(R)]$), there exists a tuple $\mathbf{y} \in R^{\mathbf{Y}}$
 such that $y_p = v$ for all $p \in V$ ($\pi.r\,p\,p_0$). -/
-def IsCentralVertex {σ : RelSignature} (Y : RelStructure σ) (v : Y.Carrier) : Prop :=
+@[expose] def IsCentralVertex {σ : RelSignature} (Y : RelStructure σ) (v : Y.Carrier) : Prop :=
   ∀ (R : σ.Symbol) (π : Setoid (Fin (σ.arity R))),
     π ∈ structurePattern Y R →
     ∀ p₀ : Fin (σ.arity R), ∃ y ∈ Y.rel R, ∀ p : Fin (σ.arity R), π.r p p₀ → y p = v
@@ -1116,18 +1117,18 @@ theorem isCentralVertex_iff_forall_rel {σ : RelSignature} (Y : RelStructure σ)
 /-! ### Example 33: Central Vertex Not Appearing in Any Constraint of Maximal Pattern -/
 
 /-- First constraint tuple $(0, 0, 1, 2)$ (representing $(1, 1, 2, 3)$ on $[7]$). -/
-def example33Tuple1 : Fin 4 → Fin 7 := ![0, 0, 1, 2]
+@[expose] def example33Tuple1 : Fin 4 → Fin 7 := ![0, 0, 1, 2]
 
 /-- Second constraint tuple $(3, 4, 0, 0)$ (representing $(4, 5, 1, 1)$ on $[7]$). -/
-def example33Tuple2 : Fin 4 → Fin 7 := ![3, 4, 0, 0]
+@[expose] def example33Tuple2 : Fin 4 → Fin 7 := ![3, 4, 0, 0]
 
 /-- Third constraint tuple $(5, 5, 6, 6)$ (representing $(6, 6, 7, 7)$ on $[7]$). -/
-def example33Tuple3 : Fin 4 → Fin 7 := ![5, 5, 6, 6]
+@[expose] def example33Tuple3 : Fin 4 → Fin 7 := ![5, 5, 6, 6]
 
 /-- The $4$-ary relational structure on `Fin 7` with relation
 $\{(0, 0, 1, 2), (3, 4, 0, 0), (5, 5, 6, 6)\}$ illustrating that a central vertex need not appear
 in any constraint tuple realizing a maximal equality pattern. -/
-def example33Structure : RelStructure (nArySig 4) where
+@[expose] def example33Structure : RelStructure (nArySig 4) where
   Carrier := Fin 7
   rel _ := {example33Tuple1, example33Tuple2, example33Tuple3}
 

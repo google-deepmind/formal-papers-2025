@@ -16,22 +16,22 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# Trivalent Perfect Join Collar and `Lemma 2.7` (`\label{lem:perfect_networks}`)
+# Trivalent Perfect Join Collar and `Lemma 2.7`
 
 This module completes `HasPerfectCollarNetwork.colJoin` and proves `Lemma 2.7`
-(`\label{lem:perfect_networks}`, `main.tex`, lines 191–195) of David Whiting,
+(`main.tex`, lines 191–195) of David Whiting,
 *Boundary measurements of positive networks on a cylinder of maximal rank 2 and 3*
 (`arXiv:2503.19275`), for all cylindrical networks without isolated boundary vertices.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_19275
 
 section PerfectCollarJoin
 
 /-- Edge embedding of inherited edges `N.E` in `colJoinNet`. -/
-noncomputable abbrev colJoinEmbedEF_inl {n : ℕ} (N : CylindricalNetwork)
+noncomputable abbrev colJoinEmbedEFInl {n : ℕ} (N : CylindricalNetwork)
     (snks : Fin (n + 2) ↪ N.V) (i : Fin (n + 1)) (θ : ℝ)
     (hsnk : ∀ j : Fin (n + 2), N.IsSink (snks j))
     (hsnk_surj : ∀ v : N.V, N.IsSink v → v ∈ Set.range snks) :
@@ -66,7 +66,7 @@ noncomputable abbrev colJoinEmbedEF {n : ℕ} (N : CylindricalNetwork)
     Complex.arg ((Circle.exp (-θ) * (N.embedV (snks j)).1 : Circle) : ℂ)
   let μ : ℝ := (α i₀ + α i₁) / 2
   fun e ↦ match e with
-  | Sum.inl e => colJoinEmbedEF_inl N snks i θ hsnk hsnk_surj e
+  | Sum.inl e => colJoinEmbedEFInl N snks i θ hsnk hsnk_surj e
   | Sum.inr _ =>
       straightCylinderArc (by linarith [N.hab]) (θ + μ) (θ + μ)
         ⟨N.b + 1 / 2, by linarith [N.hab], by linarith⟩
@@ -124,16 +124,16 @@ theorem colJoin_embedE_disjoint {n : ℕ} (N : CylindricalNetwork)
     else if N.dst x = snks i₁ then N.b + 1 / 2
     else N.b + 1
   have harc_eq : ∀ (x : N.E) (hx : N.IsSink (N.dst x)),
-      colJoinEmbedEF_inl N snks i θ hsnk hsnk_surj x =
+      colJoinEmbedEFInl N snks i θ hsnk hsnk_surj x =
         extendSinkEdgeArc N x (θStart x hx) (θEnd x hx) (zEnd x) hx
           (by dsimp [zEnd]; split_ifs <;> linarith)
           (by dsimp [zEnd]; split_ifs <;> linarith) := by
     intro x hx
-    dsimp only [colJoinEmbedEF_inl, θStart, θEnd, zEnd]
+    dsimp only [colJoinEmbedEFInl, θStart, θEnd, zEnd]
     split_ifs with h0 h1 <;> rfl
   have harc_nonsink : ∀ (x : N.E), ¬ N.IsSink (N.dst x) →
-      colJoinEmbedEF_inl N snks i θ hsnk hsnk_surj x = liftCylinderArc N x := by
-    intro x hx; dsimp only [colJoinEmbedEF_inl]
+      colJoinEmbedEFInl N snks i θ hsnk hsnk_surj x = liftCylinderArc N x := by
+    intro x hx; dsimp only [colJoinEmbedEFInl]
     split_ifs with h0 h1
     · exact absurd (hs_of_eq0 h0) hx
     · exact absurd (hs_of_eq1 h1) hx
@@ -142,8 +142,8 @@ theorem colJoin_embedE_disjoint {n : ℕ} (N : CylindricalNetwork)
       N.IsSink (N.dst x₁) → ¬ N.IsSink (N.dst x₂) →
       ∀ (t₁ t₂ : Set.Icc (0 : ℝ) 1),
         0 < (t₁ : ℝ) → (t₁ : ℝ) < 1 → 0 < (t₂ : ℝ) → (t₂ : ℝ) < 1 →
-        colJoinEmbedEF_inl N snks i θ hsnk hsnk_surj x₁ t₁ ≠
-          colJoinEmbedEF_inl N snks i θ hsnk hsnk_surj x₂ t₂ := by
+        colJoinEmbedEFInl N snks i θ hsnk hsnk_surj x₁ t₁ ≠
+          colJoinEmbedEFInl N snks i θ hsnk hsnk_surj x₂ t₂ := by
     intro x₁ x₂ hxne hs1 hs2 t₁ t₂ _ht₁0 _ht₁1 ht₂0 ht₂1 heq
     rw [harc_eq x₁ hs1, harc_nonsink x₂ hs2] at heq
     have hz_eq := congrArg (fun p ↦ (p.2 : ℝ)) heq; rw [liftCylinderArc_apply_snd] at hz_eq
@@ -182,8 +182,8 @@ theorem colJoin_embedE_disjoint {n : ℕ} (N : CylindricalNetwork)
   have inl_inl : ∀ {x₁ x₂ : N.E}, x₁ ≠ x₂ →
       ∀ (t₁ t₂ : Set.Icc (0 : ℝ) 1),
         0 < (t₁ : ℝ) → (t₁ : ℝ) < 1 → 0 < (t₂ : ℝ) → (t₂ : ℝ) < 1 →
-        colJoinEmbedEF_inl N snks i θ hsnk hsnk_surj x₁ t₁ ≠
-          colJoinEmbedEF_inl N snks i θ hsnk hsnk_surj x₂ t₂ := by
+        colJoinEmbedEFInl N snks i θ hsnk hsnk_surj x₁ t₁ ≠
+          colJoinEmbedEFInl N snks i θ hsnk hsnk_surj x₂ t₂ := by
     intro x₁ x₂ hxne t₁ t₂ ht₁0 ht₁1 ht₂0 ht₂1 heq
     by_cases hs1 : N.IsSink (N.dst x₁) <;> by_cases hs2 : N.IsSink (N.dst x₂)
     · rw [harc_eq x₁ hs1, harc_eq x₂ hs2] at heq
@@ -380,10 +380,10 @@ theorem colJoin_embedE_disjoint {n : ℕ} (N : CylindricalNetwork)
       exact N.embedE_disjoint hxne t₁ t₂ ht₁0 ht₁1 ht₂0 ht₂1 (Prod.ext hc_eq (Subtype.ext hz_eq))
   have inl_inr : ∀ (x : N.E) (t₁ t₂ : Set.Icc (0 : ℝ) 1),
       0 < (t₁ : ℝ) → (t₁ : ℝ) < 1 → 0 < (t₂ : ℝ) → (t₂ : ℝ) < 1 →
-      colJoinEmbedEF_inl N snks i θ hsnk hsnk_surj x t₁ ≠
+      colJoinEmbedEFInl N snks i θ hsnk hsnk_surj x t₁ ≠
         colJoinEmbedEF N snks i θ hsnk hsnk_surj (Sum.inr ()) t₂ := by
     intro x t₁ t₂ ht₁0 ht₁1 ht₂0 _ht₂1 heq
-    dsimp only [colJoinEmbedEF_inl, colJoinEmbedEF] at heq
+    dsimp only [colJoinEmbedEFInl, colJoinEmbedEF] at heq
     have ht₂0' : 0 < (t₂ : ℝ) := ht₂0
     by_cases h0 : N.dst x = snks i₀
     · rw [dite_eq_left h0] at heq
@@ -590,7 +590,7 @@ noncomputable abbrev colJoinNet {n : ℕ} (N : CylindricalNetwork) (snks : Fin (
     | inl e =>
         have hns : ¬ isOtherSink ⟨N.src e, hsrc_keep e⟩ :=
           fun hs ↦ N.boundary_out (N.src e) hs e rfl
-        dsimp only [embedEF, colJoinEmbedEF, colJoinEmbedEF_inl, embedVF_raw, srcF]
+        dsimp only [embedEF, colJoinEmbedEF, colJoinEmbedEFInl, embedVF_raw, srcF]
         rw [ite_eq_right hns]
         split_ifs with h0 h1 hs
         · exact extendSinkEdgeArc_zero N e _ _ _ _ _ _
@@ -610,7 +610,7 @@ noncomputable abbrev colJoinNet {n : ℕ} (N : CylindricalNetwork) (snks : Fin (
     intro e
     cases e with
     | inl e =>
-        dsimp only [embedEF, colJoinEmbedEF, colJoinEmbedEF_inl, dstF]
+        dsimp only [embedEF, colJoinEmbedEF, colJoinEmbedEFInl, dstF]
         by_cases h0 : N.dst e = snks i₀
         · rw [dite_eq_left h0, dite_eq_left h0]
           have hc : Circle.exp (θ + α i₀) = (N.embedV (N.dst e)).1 := by rw [hexp_α i₀, h0]
@@ -646,7 +646,7 @@ noncomputable abbrev colJoinNet {n : ℕ} (N : CylindricalNetwork) (snks : Fin (
   have hemb_mono : ∀ (e : N.E ⊕ Unit) (s₁ s₂ : Set.Icc (0 : ℝ) 1),
       s₁ < s₂ → ((embedEF e s₁).2 : ℝ) < ((embedEF e s₂).2 : ℝ) := by
     rintro (e | _) s₁ s₂ hlt
-    · dsimp only [embedEF, colJoinEmbedEF, colJoinEmbedEF_inl]; split_ifs with h0 h1 hs_e
+    · dsimp only [embedEF, colJoinEmbedEF, colJoinEmbedEFInl]; split_ifs with h0 h1 hs_e
       · exact extendSinkEdgeArc_strictMono N e _ _ _ _ _ _ s₁ s₂ hlt
       · exact extendSinkEdgeArc_strictMono N e _ _ _ _ _ _ s₁ s₂ hlt
       · exact extendSinkEdgeArc_strictMono N e _ _ _ _ _ _ s₁ s₂ hlt
@@ -664,7 +664,7 @@ noncomputable abbrev colJoinNet {n : ℕ} (N : CylindricalNetwork) (snks : Fin (
         dsimp only [embedVF_raw] at hz; rw [ite_eq_left hm_u] at hz; dsimp only at hz; linarith
       · cases e with
         | inl e =>
-            dsimp only [embedVF_raw, embedEF, colJoinEmbedEF, colJoinEmbedEF_inl] at huv
+            dsimp only [embedVF_raw, embedEF, colJoinEmbedEF, colJoinEmbedEFInl] at huv
             rw [ite_eq_right hm_u] at huv
             by_cases h0 : N.dst e = snks i₀
             · rw [dite_eq_left h0] at huv
@@ -757,7 +757,7 @@ noncomputable abbrev colJoinNet {n : ℕ} (N : CylindricalNetwork) (snks : Fin (
             linarith [(N.embedV u.1).2.2.2]
     · cases e with
       | inl e =>
-          dsimp only [embedVF_raw, embedEF, colJoinEmbedEF, colJoinEmbedEF_inl] at huv
+          dsimp only [embedVF_raw, embedEF, colJoinEmbedEF, colJoinEmbedEFInl] at huv
           by_cases h0 : N.dst e = snks i₀
           · rw [dite_eq_left h0] at huv
             have hz := congrArg (fun p ↦ (p.2 : ℝ)) huv
@@ -1361,7 +1361,7 @@ theorem hasPerfectCollarNetwork_of_isPosConstructibleFrom_one {m n : ℕ}
         | rescale M' i ha => exact hA.colRescale_pos i ha
   exact hstep_pres hcons (hasPerfectCollarNetwork_one m)
 
-/-- **Lemma 2.7 (`\label{lem:perfect_networks}`, repaired for isolated boundary vertices)**:
+/-- **Lemma 2.7 (repaired for isolated boundary vertices)**:
 Every cylindrical network `N` without isolated boundary vertices
 (`∀ v, (N.IsSource v ∨ N.IsSink v) → 0 < N.degree v`), together with any coherent ordering
 `(srcs, snks)` of all its sources and sinks, can be represented by a perfect cylindrical network

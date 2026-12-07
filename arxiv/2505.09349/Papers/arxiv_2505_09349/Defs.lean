@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Ilnura Usmanova and Kfir Yehuda Levy, "Safe Primal-Dual Optimization with a Single Smooth
-Constraint", arXiv:2505.09349, https://arxiv.org/abs/2505.09349. Original paper copyright
+Constraint", arXiv:2505.09349v1, https://arxiv.org/abs/2505.09349. Original paper copyright
 (c) 2025 Ilnura Usmanova and Kfir Yehuda Levy, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -53,7 +53,7 @@ domains (without finite-dimensionality restrictions), and the canonical primal m
 ## Source correspondence
 
 From `Ilnura Usmanova and Kfir Yehuda Levy, Safe Primal-Dual Optimization with a Single Smooth`
-`Constraint, arXiv:2505.09349`:
+`Constraint, arXiv:2505.09349v1`:
 
 * Section 2, Problem ($\mathcal{P}$):
   `Papers.arxiv_2505_09349.feasibleSet`, `Papers.arxiv_2505_09349.lagrangian`.
@@ -67,7 +67,7 @@ From `Ilnura Usmanova and Kfir Yehuda Levy, Safe Primal-Dual Optimization with a
 * Assumption 16: `Papers.arxiv_2505_09349.HasExtendedMFCQ`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -83,6 +83,7 @@ section ProblemDefs
 variable {E : Type*}
 
 /-- The inequality-constrained feasible set `{x : E | g x ≤ 0}` for a single constraint `g`. -/
+@[expose]
 def feasibleSet (g : E → ℝ) : Set E := {x : E | g x ≤ 0}
 
 /-- Definitional formula for `Papers.arxiv_2505_09349.feasibleSet`. -/
@@ -99,6 +100,7 @@ theorem feasibleSet_eq_ineqFeasibleSet (g : E → ℝ) :
   simp [feasibleSet_def]
 
 /-- The single-constraint Lagrangian `L(x, λ) = f x + λ * g x`. -/
+@[expose]
 def lagrangian (f g : E → ℝ) (x : E) (lam : ℝ) : ℝ := f x + lam * g x
 
 /-- Definitional formula for `Papers.arxiv_2505_09349.lagrangian`. -/
@@ -120,6 +122,7 @@ theorem lagrangian_zero (f g : E → ℝ) (x : E) : lagrangian f g x 0 = f x := 
   simp
 
 /-- The Lagrange dual function `d(λ) = inf_{x ∈ E} L(x, λ)`. -/
+@[expose]
 def dualFun (f g : E → ℝ) (lam : ℝ) : ℝ := ⨅ x : E, lagrangian f g x lam
 
 /-- Definitional formula for `Papers.arxiv_2505_09349.dualFun`. -/
@@ -146,6 +149,7 @@ section LipschitzOnDefs
 variable {E : Type*} [NormedAddCommGroup E]
 
 /-- `L`-Lipschitz continuity of `g : E → ℝ` restricted to a subset `S : Set E`. -/
+@[expose]
 def HasLipschitzOn (L : ℝ) (g : E → ℝ) (S : Set E) : Prop :=
   0 ≤ L ∧ ∀ x ∈ S, ∀ y ∈ S, |g x - g y| ≤ L * ‖x - y‖
 
@@ -269,6 +273,7 @@ section SlaterAndOptimality
 variable {E : Type*}
 
 /-- Strict feasibility point `xHat` with slackness margin `0 < β` and `g xHat ≤ -β`. -/
+@[expose]
 def HasSlaterPoint (g : E → ℝ) (xHat : E) (β : ℝ) : Prop := 0 < β ∧ g xHat ≤ -β
 
 /-- Definitional unfolding of `Papers.arxiv_2505_09349.HasSlaterPoint`. -/
@@ -291,6 +296,7 @@ theorem HasSlaterPoint.hasSlaterCondition {g : E → ℝ} {xHat : E} {β : ℝ}
   TauCeti.hasSlaterCondition_iff.2 ⟨xHat, mem_univ xHat, fun _ ↦ by linarith [hs.1, hs.2]⟩
 
 /-- An `ε`-approximate feasible solution relative to constrained optimum `xStar`. -/
+@[expose]
 def IsApproxFeasibleSol (f g : E → ℝ) (xStar x : E) (ε : ℝ) : Prop :=
   f x - f xStar ≤ ε ∧ g x ≤ 0
 
@@ -311,6 +317,7 @@ variable {E : Type*} [NormedAddCommGroup E]
 
 /-- Extended Mangasarian–Fromovitz constraint qualification (MFCQ) in the boundary band
 `{x ∈ feasibleSet g | -θ ≤ g x}`: gradient norm of `g` is uniformly lower bounded by `l > 0`. -/
+@[expose]
 def HasExtendedMFCQ (g : E → ℝ) (gg : E → E) (θ l : ℝ) : Prop :=
   0 < θ ∧ 0 < l ∧ ∀ x : E, g x ≤ 0 → -θ ≤ g x → l ≤ ‖gg x‖
 
@@ -328,6 +335,7 @@ theorem hasExtendedMFCQ_iff {g : E → ℝ} {gg : E → E} {θ l : ℝ} :
 /-- `(ε_p, ε_c)`-approximate KKT point `(x, lam)` with gradients `gf` and `gg`: stationarity
 `‖gf x + lam • gg x‖ ≤ ε_p`, complementary slackness `-g x * lam ≤ ε_c`, dual nonnegativity
 `0 ≤ lam`, and primal feasibility `g x ≤ 0`. -/
+@[expose]
 def IsApproxKKT [SMul ℝ E] (gf gg : E → E) (g : E → ℝ) (x : E) (lam ε_p ε_c : ℝ) : Prop :=
   ‖gf x + lam • gg x‖ ≤ ε_p ∧ -g x * lam ≤ ε_c ∧ 0 ≤ lam ∧ 0 ≤ -g x
 
@@ -542,6 +550,7 @@ section PrimalOptDef
 variable {E : Type*} [Nonempty E]
 
 /-- Canonical primal Lagrangian minimizer `x_λ = arg min_{x ∈ E} L(x, λ)`. -/
+@[expose]
 def primalOpt (f g : E → ℝ) (lam : ℝ) : E :=
   Classical.epsilon (fun x : E ↦ IsMinOn (fun z ↦ lagrangian f g z lam) univ x)
 

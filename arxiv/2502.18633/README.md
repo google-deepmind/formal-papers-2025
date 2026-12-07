@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2502.18633`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *An NEPv Approach for Feature Selection via Orthogonal OCCA with the `(2,1)`-norm Regularization* (`arXiv:2502.18633`, submitted February 25, 2025) by Li Wang, Lei-Hong Zhang, and Ren-Cang Li.
 
 ## Formalization Notes

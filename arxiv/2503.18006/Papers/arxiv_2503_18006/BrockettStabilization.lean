@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Zuyev, Victoria Grushkovskaya,
    "On classical solutions in the stabilization problem for nonholonomic control systems with
-   time-varying feedback laws", arXiv:2503.18006 (v1), https://arxiv.org/abs/2503.18006, DOI:
+   time-varying feedback laws", arXiv:2503.18006 (v2), https://arxiv.org/abs/2503.18006, DOI:
    https://doi.org/10.1109/CDC57313.2025.11312233. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -912,7 +912,7 @@ theorem brockett_p3_stabilization_of_gain {γ : ℝ} (hγ : 0 < |γ|)
     (subset_univ _) h0_int hV_pos (brockett_weighted_negDef_closedBall hγ hγ_lt)
     zero_lt_one hc_r hrem brockettG0_zero (fun I _ k ↦ brockettGI_p3_zero I k)
 
-/-- **Section 3 Case Study Stabilization Corollary (`arXiv:2503.18006v1`, Section 3, `p = 3`).**
+/-- **Section 3 Case Study Stabilization Corollary (`arXiv:2503.18006v2`, Section 3, `p = 3`).**
 There exist `γ > 0`, `δ > 0`, and `ε₂ > 0` such that for every `ε ∈ (0, ε₂)`:
 1. every initial condition `x⁰ ∈ Metric.ball 0 δ` admits a global classical solution `x` of the
    10-state Brockett closed-loop system `(3.4)` on `[0, +∞)` satisfying `x(0) = x⁰` and

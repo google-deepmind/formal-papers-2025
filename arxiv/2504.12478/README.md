@@ -1,14 +1,16 @@
-# Moment Inequalities for Suprema of Gaussian Random Processes (`arXiv:2504.12478v1`)
+# Moment Inequalities for Suprema of Gaussian Random Processes (`arXiv:2504.12478v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 * **Author:** Simona Diaconu
 * **Title:** *Moment Inequalities for Suprema of Gaussian Random Processes*
-* **arXiv:** [`arXiv:2504.12478v1`](https://arxiv.org/abs/2504.12478) (20 May 2025, `math.PR`)
+* **arXiv:** [`arXiv:2504.12478v2`](https://arxiv.org/abs/2504.12478) (20 May 2025, `math.PR`)
 * **Lean Namespace:** `Papers.arxiv_2504_12478`
 * **Scope & Axioms:** Complete formalization of all definitions, lemmas, propositions, theorems, and corollaries of the paper, verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The following discrepancies appear in the compiled LaTeX source (`main.tex`, `arXiv:2504.12478v1`, 20 May 2025):
+The following discrepancies appear in the compiled LaTeX source (`main.tex`, `arXiv:2504.12478v2`, 20 May 2025):
 
 1. **Reversed cross-row inequality in Gordon's minimax inequality (Section 1, (Gor), line 68)**
    * **Compiled source statement:** Line 68 states that if $\mathbb{E}[X_{ut}^2] = \mathbb{E}[Y_{ut}^2]$, $\mathbb{E}[(X_{ut} - X_{us})^2] \le \mathbb{E}[(Y_{ut} - Y_{us})^2]$ for $t, s \in T$, and

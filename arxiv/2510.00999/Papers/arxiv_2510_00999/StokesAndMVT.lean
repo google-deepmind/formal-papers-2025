@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Daniel Fadel, Henrique N. Sá Earp, Tomás S. R. Silva, "The exterior derivative and the mean value
-equality in \mathbb{R}^n", arXiv:2510.00999 (dated 2026-03-24), https://arxiv.org/abs/2510.00999.
+equality in \mathbb{R}^n", arXiv:2510.00999v3 (dated 2026-03-24), https://arxiv.org/abs/2510.00999.
 Original paper copyright (c) 2025-2026 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -27,13 +27,13 @@ and translated rectangles in $\mathbb{R}^2$.
 
 - `hasFluxExtDerivAt_mean_value_theorem_forms`, `mean_value_theorem_forms`,
   `mean_value_theorem_forms_continuous`: Mean Value Theorem for differential forms
-  (Introduction Theorem).
+  (Theorem 1 and Theorem 5).
 - `divergence_theorem_flux_of_hasFluxExtDerivAt`, `divergence_theorem_flux`: divergence theorem
   for $\mathrm{D}$ on $(k + 1)$-boxes.
 - `stokes_flux`, `fluxExtDeriv_fluxExtDeriv`: Stokes' theorem for $\mathrm{D}$ and $\mathrm{D}^2
   = 0$.
 - `stokes_without_c1_block`, `stokes_without_c1_chain`: Stokes' theorem without $C^1$ regularity
-  (`\label{thm: Stokes without C1}` / `\label{thm: diff_stokes}`).
+  (Theorem 2).
 - `planarRigidMotion`, `rectangleBlock`, `planarOneForm`, `planarTwoForm`,
   `singularBlockIntegral_rectangleBlock_planarTwoForm`, `greens_theorem_rectangle`,
   `greens_theorem_box`: Green's theorem without $C^1$ on rectangles.
@@ -44,24 +44,30 @@ and translated rectangles in $\mathbb{R}^2$.
 ## Source correspondence
 
 - `sections/introduction.tex`:
-  - Mean Value Theorem for continuous differential forms (L61–71):
-    `mean_value_theorem_forms_continuous`.
-  - `\label{thm: Stokes without C1}` (L75–81): `stokes_without_c1_block`, `stokes_without_c1_chain`.
+  - Theorem 1 (`sections/introduction.tex:61–71`): `mean_value_theorem_forms_continuous`.
+  - Theorem 2 (`sections/introduction.tex:75–81`): `stokes_without_c1_block`,
+    `stokes_without_c1_chain`.
 - `sections/exterior-derivative.tex`:
-  - `\label{thm: mvt}` (L230–240): `hasFluxExtDerivAt_mean_value_theorem_forms`,
-    `mean_value_theorem_forms`.
-  - `\label{prop: stokes}` (L275–283): `divergence_theorem_flux_of_hasFluxExtDerivAt`,
-    `divergence_theorem_flux`.
-  - `\label{thm: gstokes}` (L314–323): `stokes_flux`.
-  - `\label{thm: D^2=0}` (L346–352): `fluxExtDeriv_fluxExtDeriv`.
+  - Theorem 5 (`sections/exterior-derivative.tex:232–242`):
+    `hasFluxExtDerivAt_mean_value_theorem_forms`, `mean_value_theorem_forms`.
+  - Proposition 12 (`sections/exterior-derivative.tex:277–285`):
+    `divergence_theorem_flux_of_hasFluxExtDerivAt`, `divergence_theorem_flux`.
+  - Theorem 6 (`sections/exterior-derivative.tex:316–325`): `stokes_flux`.
+  - Theorem 7 (`sections/exterior-derivative.tex:348–354`): `fluxExtDeriv_fluxExtDeriv`.
 - `sections/applications.tex`:
-  - `\label{thm: diff_stokes}` (L9–13): `stokes_without_c1_block`, `stokes_without_c1_chain`.
-  - `\label{thm: green}` (L15–20): `planarRigidMotion`, `rectangleBlock`, `planarOneForm`,
-    `planarTwoForm`, `greens_theorem_rectangle`, `greens_theorem_box`.
+  - Theorem 2 (`sections/applications.tex:9–13`): `stokes_without_c1_block`,
+    `stokes_without_c1_chain`.
+  - Theorem 9 (`sections/applications.tex:17–20`): `planarRigidMotion`, `rectangleBlock`,
+    `planarOneForm`, `planarTwoForm`, `greens_theorem_rectangle`, `greens_theorem_box`.
 
 ## Formalization Notes
 
-None.
+In `sections/exterior-derivative.tex`, Theorem 6 (line 318) writes "$c : B \subset \mathbb{R}^k
+\to U$ a $k$-singular block of class $C^1$" for a $k$-form $\omega$; as its proof (lines 327–330)
+pulls back $\omega$ along $c$ and applies Proposition 12
+(`sections/exterior-derivative.tex:277–285`), the block dimension must be $k + 1$ (matching
+Theorem 2). `stokes_flux` formalizes the intended $(k + 1)$-singular block statement
+`c : SingularBlock U (k + 1)` for a `k`-form `ω`.
 -/
 
 public section

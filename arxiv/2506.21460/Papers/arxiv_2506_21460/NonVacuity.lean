@@ -21,7 +21,7 @@ public import Papers.arxiv_2506_21460.NRSFM
 
 This module verifies joint intended-domain non-vacuity of the main definitions, assumptions, and
 theorems in the formalization of Martin J. Wainwright, *"Wild refitting for black box prediction"*
-(`arXiv:2506.21460v1`), under standard Lean axioms:
+(`arXiv:2506.21460v2`), under standard Lean axioms:
 
 1. **Convex 3-point regression witness (`nonvacuous_wild_refitting_guarantees`)**: $n = 3$, nonzero
    noise, strictly positive approximation bias $\|f^\dagger - f^*\|_n > 0$, strictly positive wild

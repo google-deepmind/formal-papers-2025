@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rudi Brits, Muhammad Hassen, Cheick Toure,
    "The Multiplicative Kowalski-Slodkowski Theorem for Hermitian Algebras", arXiv:2509.03663,
-   https://arxiv.org/abs/2509.03663v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2509.03663v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,11 +17,11 @@ import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.RingTheory.Jacobson.Ideal
 
 /-!
-# Section 3 Perturbation Lemmas for `arXiv:2509.03663v1`
+# Section 3 Perturbation Lemmas for `arXiv:2509.03663v2`
 
 Exponential and resolvent perturbation lemmas (Lemmas 3.5–3.7: , ,
 ) from Section 3 of Brits, Hassen, and Touré, *"The Multiplicative
-Kowalski-Słodkowski Theorem for Hermitian Algebras"* (`arXiv:2509.03663v1`), on unital Hermitian
+Kowalski-Słodkowski Theorem for Hermitian Algebras"* (`arXiv:2509.03663v2`), on unital Hermitian
 complex Banach `⋆`-algebras without assuming `[ContinuousStar A]`.
 -/
 

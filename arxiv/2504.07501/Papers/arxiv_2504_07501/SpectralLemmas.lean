@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
   Adapted (AI-generated Lean 4 formalization) from: Xiangge Liu, Yong Lu, Caili Jia, Qiannan
   Zhou, Yue Cui, "Distance signless Laplacian spectral radius and tough graphs involving
-  minimun degree", arXiv:2504.07501, https://arxiv.org/abs/2504.07501v1. Public domain dedication
+  minimun degree", arXiv:2504.07501, https://arxiv.org/abs/2504.07501v2. Public domain dedication
   under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
   warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
   formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -59,7 +59,7 @@ standard Lean axioms:
   rigidity of `SimpleGraph.distSignlessLapSpectralRadius`.
 
 ## Source correspondence
-- `arXiv:2504.07501v1` (`lu.tex`):
+- `arXiv:2504.07501v2` (`lu.tex`):
   - Lemma 2.1 (lines 174–176) and spanning-subgraph monotonicity (lines 477–481, 883–887).
   - Lemma 2.2 (lines 195–198).
   - Lemma 2.3 (lines 206–210) and Section 4 Wiener/edge inequality (lines 1008–1014).

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abdelhay Benmoussa, "A New Identity Linking
    Bernoulli Numbers, Stirling Numbers of the First Kind, and Bessel Numbers of the First Kind",
-   arXiv:2505.22819 (v1), https://arxiv.org/abs/2505.22819. Original paper copyright (c) 2025
+   arXiv:2505.22819 (v5), https://arxiv.org/abs/2505.22819. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 This module formalizes the classical Stirling--Bernoulli relation, the scaled falling-factorial
 lemma, and the operational-identity monomial expansion from Abdelhay Benmoussa,
 *A New Identity Linking Bernoulli Numbers, Stirling Numbers of the First Kind, and Bessel Numbers
-of the First Kind* (`arXiv:2505.22819v1`).
+of the First Kind* (`arXiv:2505.22819v5`).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ of the First Kind* (`arXiv:2505.22819v1`).
 
 ## Source correspondence
 
-Source file: `bernoulli-bessel-stirling.tex` (`arXiv:2505.22819v1`):
+Source file: `bernoulli-bessel-stirling.tex` (`arXiv:2505.22819v5`):
 
 - Equation (1): `bernoulli_eq_sum_stirlingSecond`.
 - Lemma 1 (Equation (6)):

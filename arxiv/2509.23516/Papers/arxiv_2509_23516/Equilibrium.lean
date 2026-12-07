@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muhammad Bilal, "Network-Optimised Spiking
-   Neural Network for Event-Driven Networking", arXiv:2509.23516 (v1),
-   https://arxiv.org/abs/2509.23516v1. Original paper copyright (c) 2026 the author(s), licensed
+   Neural Network for Event-Driven Networking", arXiv:2509.23516 (v4),
+   https://arxiv.org/abs/2509.23516v4. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -48,16 +48,13 @@ Network-Optimised Spiking (NOS) model under standard Lean axioms.
 
 ## Source correspondence
 
-- `references.tex` (`arXiv:2509.23516v1`):
-  `\eqref{eq:nos-v-null}`, `\eqref{eq:nos-u-null}`, `\eqref{eq:eq_u}`--`\eqref{eq:eq_dc_gain}`,
-  `\eqref{eq:dc_gain_repeat}`, `\eqref{eq:nos-Istar-bounds}`--`\eqref{eq:nos-op-margin}`,
-  `\eqref{eq:nos-F}`, Lemma `\ref{lem:nos-exist-unique}`, Corollary `\ref{cor:nos-algebra}`,
-  `\eqref{eq:nos-rule}`.
+- `references.tex` (`arXiv:2509.23516v4`):
+  Equations (28), (29), (48)–(58), (81), (88)–(95), (101), Lemma 2 (L2001–2019), Corollary 2.1
+  (L2025–2039), and Equation (106).
 
 ## Formalization notes
 
-See `## Formalization Notes` in `Papers/arxiv_2509_23516/README.md` for statement repairs and
-counterexamples.
+See `## Formalization Notes` in `README.md` for statement repairs and counterexamples.
 -/
 
 public section
@@ -671,7 +668,7 @@ theorem opMargin_strictMono_chi {α β lam χ₁ χ₂ a b μ γ IMax : ℝ}
     (div_lt_div_iff_of_pos_right (by positivity)).mpr (by nlinarith)
   rw [opMargin_eq, opMargin_eq]; linarith
 
-/-- Unconditional Table 3 witness yielding a unique equilibrium $v^* \in [0, 1]$ lying strictly
+/-- Unconditional Table 4 witness yielding a unique equilibrium $v^* \in [0, 1]$ lying strictly
 inside $(0, 1)$. -/
 theorem exists_unique_equilibrium_Icc_zero_one_witness :
     let α : ℝ := 7 / 10; let κ : ℝ := 2; let β : ℝ := 1 / 10; let γ : ℝ := 1 / 10

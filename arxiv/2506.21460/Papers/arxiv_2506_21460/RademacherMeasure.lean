@@ -52,9 +52,9 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2506.21460v1`, Section 3.1.1: independent symmetric observation
+- `arXiv:2506.21460v2`, Section 3.1.1: independent symmetric observation
   noise assumption on $(w_1, \dots, w_n)$.
-- `arXiv:2506.21460v1`, Section 5.1 and Section 5.2 (`\label{SecLemOptBound}`, Lemma 2,
+- `arXiv:2506.21460v2`, Section 5.1 and Section 5.2 (`\label{SecLemOptBound}`, Lemma 2,
   Equations (21a)--(21b)): conditioning on noise magnitudes via Rademacher sign randomization and
   single linear-form Hoeffding concentration.
 
@@ -665,7 +665,7 @@ theorem measureReal_rademacherLinear_le_two_ge {n : ℕ} {v : Fin n → ℝ} {L 
 /-! ### 4. General independent symmetric noise model and sign-randomization lifts
 
 This section formalizes the general independent symmetric noise assumption
-(`arXiv:2506.21460v1`) and the conditional sign-randomization principle lifting fixed-magnitude
+(`arXiv:2506.21460v2`) and the conditional sign-randomization principle lifting fixed-magnitude
 Rademacher tail bounds to arbitrary independent
 symmetric observation noise. -/
 

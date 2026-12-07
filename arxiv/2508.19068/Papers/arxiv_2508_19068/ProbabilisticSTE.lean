@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Serban Cristian Tudosie, Alexander Denker,
    Zeljko Kereta, Simon Arridge, "Learning Binary Sampling Patterns for Single-Pixel Imaging
-   using Bilevel Optimisation", arXiv:2508.19068 (v1), https://arxiv.org/abs/2508.19068v1.
+   using Bilevel Optimisation", arXiv:2508.19068 (v2), https://arxiv.org/abs/2508.19068v2.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 This module formalizes Section III (`\label{sec:prob_inter_ste}`, lines 322–397) of
 Tudosie, Denker, Kereta, and Arridge, *"Learning Binary Sampling Patterns for Single-Pixel Imaging
-using Bilevel Optimisation"* (`arXiv:2508.19068v1`): probabilistic sign smoothing under additive
+using Bilevel Optimisation"* (`arXiv:2508.19068v2`): probabilistic sign smoothing under additive
 noise, its convolution representation, Lemma 1 on uniform noise and the clipped STE (including
 one-sided derivatives and non-differentiability at the corners $|z| = a$), Lemma 2 on logistic
 noise and the hyperbolic-tangent STE, and the impossibility of obtaining the identity STE from a

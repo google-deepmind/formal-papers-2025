@@ -1,5 +1,7 @@
 # Normalized Stochastic First-Order Methods with Momentum under Heavy-Tailed Noise
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of *Complexity of normalized stochastic first-order methods with momentum under heavy-tailed noise* by Chuan He, Zhaosong Lu, Defeng Sun, and Zhanwang Deng (`arXiv:2506.11214v2`, compiled source `main.tex`).
 
 ## Source & Attribution

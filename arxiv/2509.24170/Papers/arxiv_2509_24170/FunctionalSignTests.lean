@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mark J. Meyer, "Sign and signed rank tests
-   for paired functions", arXiv:2509.24170 (v1), https://arxiv.org/abs/2509.24170. Original
+   for paired functions", arXiv:2509.24170 (v2), https://arxiv.org/abs/2509.24170. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Probability.Distributions.Binomial.Basic
 # Functional Sign Tests for Paired Functions
 
 This module formalizes Sections 2 and 3 of Mark J. Meyer, *Sign and signed rank tests for paired
-functions* (`arXiv:2509.24170v1`, `signed_drt.tex`, lines 76–177):
+functions* (`arXiv:2509.24170v2`, `signed_drt.tex`, lines 76–177):
 
 1. **Paired functions and discrete grids (Section 2)**: pointwise difference curves
    $D_i(s) = X_{i1}(s) - X_{i0}(s)$ (`pairedDiff`), discrete grid evaluation (`evalOnGrid`,
@@ -76,7 +76,7 @@ functions* (`arXiv:2509.24170v1`, `signed_drt.tex`, lines 76–177):
 
 ## Source correspondence
 
-From `signed_drt.tex` (`arXiv:2509.24170v1`, lines 76–177):
+From `signed_drt.tex` (`arXiv:2509.24170v2`, lines 76–177):
 
 - Section 2 (`\label{s:paired}`, lines 76–100): `pairedDiff`, `evalOnGrid`, `pairedGridDiff`,
   `pairedGridDiff_swap`.
@@ -100,7 +100,7 @@ From `signed_drt.tex` (`arXiv:2509.24170v1`, lines 76–177):
 
 ## Formalization notes
 
-Four discrepancies in Section 3 of `signed_drt.tex` (`arXiv:2509.24170v1`) are recorded and
+Four discrepancies in Section 3 of `signed_drt.tex` (`arXiv:2509.24170v2`) are recorded and
 resolved under standard Lean axioms:
 
 1. **Proposition 3.2 (`\label{prop:suffCat}`, lines 147–153)**: the text asserts that the scalar

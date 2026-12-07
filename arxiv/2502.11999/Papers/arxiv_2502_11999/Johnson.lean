@@ -400,19 +400,309 @@ theorem exists_validPotential_iff_not_hasNegCycle [Finite V] (adj : V → List (
     | none => exact absurd ((implicitSourcePotential_eq_none_iff hvs).1 hpot) hnoneg
     | some φ => exact ⟨φ, (implicitSourcePotential_spec hvs hpot).1⟩
 
+/-! ### Dijkstra's algorithm on non-negative reweighted graphs (`main.tex:220`) -/
+
+/-- Pick a vertex in a nonempty list `l` minimizing `d : V → WithTop ℤ`. -/
+private def extractMinTop (d : V → WithTop ℤ) : (u : V) → List V → V
+  | u, [] => u
+  | u, v :: rest => extractMinTop d (if d v < d u then v else u) rest
+
+private theorem extractMinTop_mem (d : V → WithTop ℤ) :
+    ∀ (u : V) (l : List V), extractMinTop d u l ∈ u :: l
+  | u, [] => List.mem_cons_self
+  | u, v :: rest => by
+    unfold extractMinTop
+    split_ifs
+    · have h := extractMinTop_mem d v rest
+      exact List.mem_cons_of_mem u h
+    · have h := extractMinTop_mem d u rest
+      rcases List.mem_cons.1 h with h1 | hrest
+      · rw [h1]; exact List.mem_cons_self
+      · exact List.mem_cons_of_mem u (List.mem_cons_of_mem v hrest)
+
+private theorem extractMinTop_le (d : V → WithTop ℤ) :
+    ∀ (u : V) (l : List V) {x : V}, x ∈ u :: l → d (extractMinTop d u l) ≤ d x
+  | u, [], x, hx => by
+    simp only [List.mem_singleton] at hx
+    subst hx
+    exact le_rfl
+  | u, v :: rest, x, hx => by
+    unfold extractMinTop
+    split_ifs with hlt
+    · have hmin : d (extractMinTop d v rest) ≤ d v :=
+        extractMinTop_le d v rest List.mem_cons_self
+      rcases List.mem_cons.1 hx with rfl | hrest
+      · exact hmin.trans (le_of_lt hlt)
+      · exact extractMinTop_le d v rest hrest
+    · have hmin : d (extractMinTop d u rest) ≤ d u :=
+        extractMinTop_le d u rest List.mem_cons_self
+      rcases List.mem_cons.1 hx with rfl | hrest
+      · exact hmin
+      · rcases List.mem_cons.1 hrest with rfl | hrest'
+        · exact hmin.trans (not_lt.1 hlt)
+        · exact extractMinTop_le d u rest (List.mem_cons_of_mem u hrest')
+
+/-- Relax all outgoing edges of `u` in `adjPos` on `d : V → WithTop ℤ`. -/
+private def relaxOutTop [DecidableEq V] (adjPos : V → List (V × ℤ)) (u : V)
+    (d : V → WithTop ℤ) : V → WithTop ℤ :=
+  (adjPos u).foldl (fun d e => relax d u e.1 e.2) d
+
+private theorem foldl_relaxOutTop_le [DecidableEq V] (u : V) :
+    ∀ (l : List (V × ℤ)) (d : V → WithTop ℤ) (x : V),
+      l.foldl (fun d e => relax d u e.1 e.2) d x ≤ d x
+  | [], _, _ => le_rfl
+  | e :: rest, d, x =>
+    (foldl_relaxOutTop_le u rest (relax d u e.1 e.2) x).trans (relax_le d u e.1 e.2 x)
+
+private theorem relaxOutTop_le [DecidableEq V] (adjPos : V → List (V × ℤ)) (u : V)
+    (d : V → WithTop ℤ) (x : V) : relaxOutTop adjPos u d x ≤ d x :=
+  foldl_relaxOutTop_le u (adjPos u) d x
+
+private theorem foldl_relaxOutTop_apply_le [DecidableEq V] (u : V) :
+    ∀ (l : List (V × ℤ)) (v : V) (w : ℤ), (v, w) ∈ l →
+      ∀ (d : V → WithTop ℤ) (c : WithTop ℤ), d u ≤ c →
+        l.foldl (fun d e => relax d u e.1 e.2) d v ≤ c + (w : WithTop ℤ)
+  | [], _, _, h, _, _, _ => absurd h List.not_mem_nil
+  | (v', w') :: rest, v, w, h, d, c, hdu => by
+    rcases List.mem_cons.1 h with hhead | htail
+    · cases hhead
+      have h1 : relax d u v' w' v' ≤ d u + (w' : WithTop ℤ) := relax_apply_le d u v' w'
+      have h2 : d u + (w' : WithTop ℤ) ≤ c + (w' : WithTop ℤ) := add_le_add_left hdu _
+      exact (foldl_relaxOutTop_le u rest (relax d u v' w') v').trans (h1.trans h2)
+    · exact foldl_relaxOutTop_apply_le u rest v w htail _ c ((relax_le d u v' w' u).trans hdu)
+
+private theorem relaxOutTop_apply_le [DecidableEq V] {adjPos : V → List (V × ℤ)} {u v : V}
+    {w : ℤ} (h : (v, w) ∈ adjPos u) (d : V → WithTop ℤ) :
+    relaxOutTop adjPos u d v ≤ d u + (w : WithTop ℤ) :=
+  foldl_relaxOutTop_apply_le u (adjPos u) v w h d (d u) le_rfl
+
+/-- Executable Dijkstra loop on non-negative edge list `adjPos` with distances in `WithTop ℤ`
+(`main.tex:220`). -/
+def dijkstraSSSPLoop [DecidableEq V] (adjPos : V → List (V × ℤ)) :
+    ℕ → List V → (V → WithTop ℤ) → V → WithTop ℤ
+  | 0, _, d => d
+  | _, [], d => d
+  | k + 1, x :: rest, d =>
+    let u := extractMinTop d x rest
+    let d' := relaxOutTop adjPos u d
+    let remaining := (x :: rest).filter fun y => decide (y ≠ u)
+    dijkstraSSSPLoop adjPos k remaining d'
+
+/-- **Dijkstra's algorithm** from source `s` on a graph `adjPos` with non-negative edge weights
+(`main.tex:220`). -/
+def dijkstraSSSP [DecidableEq V] (adjPos : V → List (V × ℤ)) (vs : List V) (s : V) :
+    V → WithTop ℤ :=
+  dijkstraSSSPLoop adjPos vs.length vs (init s)
+
+private def DijkstraTopSound (adjPos : V → List (V × ℤ)) (s : V) (d : V → WithTop ℤ) : Prop :=
+  ∀ v (x : ℤ), d v = (x : WithTop ℤ) → ∃ p : Walk adjPos s v, walkWeight p = x
+
+private theorem dijkstraTopSound_init [DecidableEq V] (adjPos : V → List (V × ℤ)) (s : V) :
+    DijkstraTopSound adjPos s (init s) := by
+  intro v x h
+  by_cases hvs : v = s
+  · subst hvs
+    rw [init_self] at h
+    cases WithTop.coe_inj.1 h
+    exact ⟨.nil, walkWeight_nil⟩
+  · simp [init, hvs] at h
+
+private theorem dijkstraTopSound_relax [DecidableEq V] {adjPos : V → List (V × ℤ)} {s : V}
+    {d : V → WithTop ℤ} (hs : DijkstraTopSound adjPos s d) {u v : V} {w : ℤ}
+    (huv : (v, w) ∈ adjPos u) : DijkstraTopSound adjPos s (relax d u v w) := by
+  intro y x hy
+  unfold relax at hy
+  split_ifs at hy with hlt
+  · rcases eq_or_ne y v with rfl | hyne
+    · rw [Function.update_self] at hy
+      cases hdu : d u with
+      | top => simp [hdu] at hy
+      | coe a =>
+        rw [hdu, ← WithTop.coe_add, WithTop.coe_inj] at hy
+        obtain ⟨p, hp⟩ := hs u a hdu
+        refine ⟨Walk.snoc p huv, ?_⟩
+        rw [walkWeight_snoc, hp, hy]
+    · rw [Function.update_of_ne hyne] at hy
+      exact hs y x hy
+  · exact hs y x hy
+
+private theorem foldl_dijkstraTopSound_relaxOutTop [DecidableEq V] {adjPos : V → List (V × ℤ)}
+    {s u : V} : ∀ (l : List (V × ℤ)), (∀ v w, (v, w) ∈ l → (v, w) ∈ adjPos u) →
+      ∀ {d : V → WithTop ℤ}, DijkstraTopSound adjPos s d →
+        DijkstraTopSound adjPos s (l.foldl (fun d e => relax d u e.1 e.2) d)
+  | [], _, _, hs => hs
+  | (v, w) :: rest, hl, _d, hs =>
+    foldl_dijkstraTopSound_relaxOutTop rest (fun v' w' h => hl v' w' (List.mem_cons_of_mem _ h))
+      (dijkstraTopSound_relax hs (hl v w List.mem_cons_self))
+
+private theorem dijkstraTopSound_relaxOutTop [DecidableEq V] {adjPos : V → List (V × ℤ)} {s : V}
+    {d : V → WithTop ℤ} (hs : DijkstraTopSound adjPos s d) (u : V) :
+    DijkstraTopSound adjPos s (relaxOutTop adjPos u d) :=
+  foldl_dijkstraTopSound_relaxOutTop (adjPos u) (fun _ _ h => h) hs
+
+private structure DijkstraTopInv [DecidableEq V] (adjPos : V → List (V × ℤ)) (s : V)
+    (rem : List V) (d : V → WithTop ℤ) : Prop where
+  le_init : ∀ x, d x ≤ init s x
+  sound : DijkstraTopSound adjPos s d
+  settled_opt : ∀ v, v ∉ rem → ∀ (p : Walk adjPos s v),
+    d v ≤ ((walkWeight (adj := adjPos) p : ℤ) : WithTop ℤ)
+  frontier : ∀ a, a ∉ rem → ∀ b w, (b, w) ∈ adjPos a → d b ≤ d a + (w : WithTop ℤ)
+  cut_min : ∀ a, a ∉ rem → ∀ b, b ∈ rem → d a ≤ d b
+
+private theorem dijkstraTop_min_opt [DecidableEq V] {adjPos : V → List (V × ℤ)} {s : V}
+    (hnn : ∀ u v w, (v, w) ∈ adjPos u → 0 ≤ w) {d : V → WithTop ℤ} {rem : List V}
+    (hinv : DijkstraTopInv adjPos s rem d) {u : V} (hu_min : ∀ x ∈ rem, d u ≤ d x)
+    {y : V} (hy : y ∈ rem) (p : Walk adjPos s y) :
+    d u ≤ ((walkWeight (adj := adjPos) p : ℤ) : WithTop ℤ) := by
+  have aux : ∀ {v : V} (q : Walk adjPos s v), v ∈ rem →
+      ∃ a ∈ rem, d a ≤ ((walkWeight (adj := adjPos) q : ℤ) : WithTop ℤ) := by
+    intro v q
+    induction q using Walk.induction with
+    | nil =>
+      intro hs
+      refine ⟨s, hs, ?_⟩
+      simpa [init_self] using hinv.le_init s
+    | @snoc b c w q' h ih =>
+      intro hc
+      have hw0 : (0 : WithTop ℤ) ≤ (w : WithTop ℤ) := WithTop.coe_le_coe.2 (hnn b c w h)
+      by_cases hb : b ∈ rem
+      · obtain ⟨a, ha, hle⟩ := ih hb
+        refine ⟨a, ha, hle.trans ?_⟩
+        rw [walkWeight_snoc, WithTop.coe_add]
+        exact le_add_of_nonneg_right hw0
+      · have hdb := hinv.settled_opt b hb q'
+        have hdc := hinv.frontier b hb c w h
+        refine ⟨c, hc, hdc.trans ?_⟩
+        rw [walkWeight_snoc, WithTop.coe_add]
+        exact add_le_add_left hdb _
+  obtain ⟨a, ha, hle⟩ := aux p hy
+  exact (hu_min a ha).trans hle
+
+private theorem dijkstraTopInv_step [DecidableEq V] {adjPos : V → List (V × ℤ)} {s : V}
+    (hnn : ∀ u v w, (v, w) ∈ adjPos u → 0 ≤ w) {d : V → WithTop ℤ} {x : V} {rest : List V}
+    (hinv : DijkstraTopInv adjPos s (x :: rest) d) :
+    let u := extractMinTop d x rest
+    DijkstraTopInv adjPos s ((x :: rest).filter fun y => decide (y ≠ u))
+      (relaxOutTop adjPos u d) := by
+  intro u
+  set d' := relaxOutTop adjPos u d
+  have hu_mem : u ∈ x :: rest := extractMinTop_mem d x rest
+  have hu_min : ∀ y ∈ x :: rest, d u ≤ d y := fun y hy => extractMinTop_le d x rest hy
+  have hu_opt : ∀ (p : Walk adjPos s u),
+      d u ≤ ((walkWeight (adj := adjPos) p : ℤ) : WithTop ℤ) :=
+    fun p => dijkstraTop_min_opt hnn hinv hu_min hu_mem p
+  have hd'_le : ∀ y, d' y ≤ d y := relaxOutTop_le adjPos u d
+  have hsound' : DijkstraTopSound adjPos s d' := dijkstraTopSound_relaxOutTop hinv.sound u
+  have hsettled_eq : ∀ v, (v ∉ x :: rest ∨ v = u) → d' v = d v := by
+    intro v hv
+    refine le_antisymm (hd'_le v) ?_
+    cases hdv' : d' v with
+    | top => exact le_top
+    | coe b =>
+      obtain ⟨p, hp⟩ := hsound' v b hdv'
+      rw [← hp]
+      rcases hv with hnot | rfl
+      · exact hinv.settled_opt v hnot p
+      · exact hu_opt p
+  have hge_u : ∀ y ∈ x :: rest, d u ≤ d' y := by
+    intro y hy
+    cases hdy' : d' y with
+    | top => exact le_top
+    | coe b =>
+      obtain ⟨p, hp⟩ := hsound' y b hdy'
+      rw [← hp]
+      exact dijkstraTop_min_opt hnn hinv hu_min hy p
+  refine ⟨fun y => (hd'_le y).trans (hinv.le_init y), hsound', ?_, ?_, ?_⟩
+  · intro v hv p
+    simp only [List.mem_filter, decide_eq_true_eq, not_and, not_not] at hv
+    by_cases hvrem : v ∈ x :: rest
+    · have rfl_v : v = u := hv hvrem
+      subst rfl_v
+      rw [hsettled_eq u (Or.inr rfl)]
+      exact hu_opt p
+    · exact (hd'_le v).trans (hinv.settled_opt v hvrem p)
+  · intro a ha b w hab
+    simp only [List.mem_filter, decide_eq_true_eq, not_and, not_not] at ha
+    by_cases harem : a ∈ x :: rest
+    · have rfl_a : a = u := ha harem
+      subst rfl_a
+      rw [hsettled_eq u (Or.inr rfl)]
+      exact relaxOutTop_apply_le hab d
+    · rw [hsettled_eq a (Or.inl harem)]
+      exact (hd'_le b).trans (hinv.frontier a harem b w hab)
+  · intro a ha b hb
+    simp only [List.mem_filter, decide_eq_true_eq] at ha hb
+    by_cases harem : a ∈ x :: rest
+    · have rfl_a : a = u := by tauto
+      subst rfl_a
+      rw [hsettled_eq u (Or.inr rfl)]
+      exact hge_u b hb.1
+    · rw [hsettled_eq a (Or.inl harem)]
+      exact (hinv.cut_min a harem u hu_mem).trans (hge_u b hb.1)
+
+private theorem length_filter_ne_lt_top [DecidableEq V] {u : V} {l : List V} (hu : u ∈ l) :
+    (l.filter fun y => decide (y ≠ u)).length < l.length := by
+  induction l with
+  | nil => simp at hu
+  | cons a rest ih =>
+    rw [List.filter_cons]
+    rcases List.mem_cons.1 hu with rfl | hrest
+    · simp only [ne_eq, not_true_eq_false, decide_false, Bool.false_eq_true, ↓reduceIte,
+        List.length_cons]
+      exact Nat.lt_succ_of_le (List.length_filter_le _ _)
+    · split_ifs
+      · simp only [List.length_cons]
+        exact Nat.succ_lt_succ (ih hrest)
+      · simp only [List.length_cons]
+        exact Nat.lt_succ_of_le (List.length_filter_le _ _)
+
+private theorem dijkstraSSSPLoop_inv [DecidableEq V] {adjPos : V → List (V × ℤ)} {s : V}
+    (hnn : ∀ u v w, (v, w) ∈ adjPos u → 0 ≤ w) :
+    ∀ (k : ℕ) (rem : List V) (d : V → WithTop ℤ),
+      rem.length ≤ k → DijkstraTopInv adjPos s rem d →
+      DijkstraTopInv adjPos s [] (dijkstraSSSPLoop adjPos k rem d)
+  | 0, [], d, _, hinv => hinv
+  | 0, x :: rest, _, hlen, _ => by simp at hlen
+  | k + 1, [], d, _, hinv => hinv
+  | k + 1, x :: rest, d, hlen, hinv => by
+    have hstep := dijkstraTopInv_step hnn hinv
+    have hlt := length_filter_ne_lt_top (extractMinTop_mem d x rest)
+    exact dijkstraSSSPLoop_inv hnn k _ _ (by omega) hstep
+
+/-- **Correctness of `dijkstraSSSP`**: on any non-negative edge list `adjPos` and vertex cover
+`vs`, `dijkstraSSSP adjPos vs s` computes exact shortest-path distances from `s`
+(`main.tex:220`). -/
+theorem dijkstraSSSP_spec [DecidableEq V] {adjPos : V → List (V × ℤ)} {vs : List V}
+    (hvs : ∀ v, v ∈ vs) (hnn : ∀ u v w, (v, w) ∈ adjPos u → 0 ≤ w) (s : V) :
+    ∀ v : V, IsShortestDist adjPos s v (dijkstraSSSP adjPos vs s v) := by
+  have hinit : DijkstraTopInv adjPos s vs (init s) :=
+    ⟨fun _ => le_rfl, dijkstraTopSound_init adjPos s,
+      fun v hv => absurd (hvs v) hv, fun a ha => absurd (hvs a) ha,
+      fun a ha => absurd (hvs a) ha⟩
+  have hfin := dijkstraSSSPLoop_inv hnn vs.length vs (init s) le_rfl hinit
+  intro v
+  refine ⟨?_, ?_⟩
+  · cases hdv : dijkstraSSSP adjPos vs s v with
+    | top => exact Or.inl rfl
+    | coe a =>
+      obtain ⟨p, hp⟩ := hfin.sound v a hdv
+      exact Or.inr ⟨p, by simp [hp]⟩
+  · rintro y (rfl | ⟨p, rfl⟩)
+    · exact le_top
+    · exact hfin.settled_opt v (by simp) p
+
 /-! ### Complete SSSP with Negative Weights via Johnson's Trick -/
 
 /-- Solve SSSP with Negative Weights (`main.tex:209-220`): compute a valid potential `φ` via the
-implicit super-source (detecting any negative cycle), run shortest paths on the non-negative
+implicit super-source (detecting any negative cycle), run Dijkstra's algorithm on the non-negative
 reweighted graph `G_φ`, and reconstruct original distances via `φ`. -/
 def solveSSSPNeg [DecidableEq V] (adj : V → List (V × ℤ)) (vs : List V) (s : V) :
     Option (V → WithTop ℤ) :=
   match implicitSourcePotential adj vs with
   | none => none
   | some φ =>
-    match bellmanFord (reweight adj φ) vs s with
-    | none => none
-    | some dφ => some fun v => shiftDist (φ v - φ s) (dφ v)
+    let dφ := dijkstraSSSP (reweight adj φ) vs s
+    some fun v => shiftDist (φ v - φ s) (dφ v)
 
 /-- `solveSSSPNeg` satisfies the *SSSP with Negative Weights* specification (`main.tex:209-211`). -/
 theorem solveSSSPNeg_spec [DecidableEq V] {adj : V → List (V × ℤ)} {vs : List V}
@@ -425,20 +715,16 @@ theorem solveSSSPNeg_spec [DecidableEq V] {adj : V → List (V × ℤ)} {vs : Li
     exact isSSSPNegResult_none_iff.2 ((implicitSourcePotential_eq_none_iff hvs).1 hpot)
   | some φ =>
     simp only
-    have hnoneg : ¬ HasNegCycle adj := by
-      intro hneg
-      have hnone := (implicitSourcePotential_eq_none_iff hvs).2 hneg
-      rw [hpot] at hnone
-      cases hnone
-    cases hbf : bellmanFord (reweight adj φ) vs s with
-    | none =>
-      have hreach := (bellmanFord_eq_none_iff hvs).1 hbf
-      obtain ⟨v, _, c, hc⟩ := hreach
-      exact absurd ((hasNegCycle_reweight_iff φ).1 (hasNegCycle_iff.2 ⟨v, c, hc⟩)) hnoneg
-    | some dφ =>
-      simp only
-      refine isSSSPNegResult_some_iff.2 ⟨hnoneg, fun v => ?_⟩
-      exact reconstruct_shortestDist φ (isShortestDist_of_bellmanFord_eq_some hvs hbf v)
+    have hspec := implicitSourcePotential_spec hvs hpot
+    have hnoneg : ¬ HasNegCycle adj :=
+      fun hneg => by
+        have hnone := (implicitSourcePotential_eq_none_iff hvs).2 hneg
+        rw [hpot] at hnone
+        cases hnone
+    have hnn : ∀ u v w', (v, w') ∈ reweight adj φ u → 0 ≤ w' :=
+      (isValidPotential_iff_nonneg_reweight).1 hspec.1
+    refine isSSSPNegResult_some_iff.2 ⟨hnoneg, fun v => ?_⟩
+    exact reconstruct_shortestDist φ (dijkstraSSSP_spec hvs hnn s v)
 
 /-! ### Cycle decomposition and restricted graphs (`main.tex:222-230`) -/
 

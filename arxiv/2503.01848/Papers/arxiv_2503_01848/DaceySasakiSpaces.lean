@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lavinia Corina Ciungu,
-   "Implicative-ortholattices as orthogonality spaces", arXiv:2503.01848 (v1),
+   "Implicative-ortholattices as orthogonality spaces", arXiv:2503.01848 (v5),
    https://arxiv.org/abs/2503.01848. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -17,7 +17,7 @@ public import Papers.arxiv_2503_01848.SasakiSets
 # Dacey, Sasaki, and Normal Orthogonality Spaces of Implicative Ortholattices
 
 This module formalizes Section 7 of Lavinia Corina Ciungu,
-*Implicative-ortholattices as orthogonality spaces* (`arXiv:2503.01848v1`), characterizing Dacey
+*Implicative-ortholattices as orthogonality spaces* (`arXiv:2503.01848v5`), characterizing Dacey
 spaces associated with implicative ortholattices, establishing principal-ideal calculus and the
 isomorphism $X \cong \mathcal{CL}(X', \perp)$ for complete implicative ortholattices, constructing
 Sasaki maps from Sasaki projections on complete implicative orthomodular lattices (and complete

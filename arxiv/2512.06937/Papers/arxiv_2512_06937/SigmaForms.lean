@@ -106,16 +106,16 @@ Coverage of the algebraic and analytic matrix foundations in Section 3 of
   `Papers.arxiv_2512_06937.IsSigmaSymm`, `Papers.arxiv_2512_06937.sigmaForm`,
   `Papers.arxiv_2512_06937.sigmaForm_eq_oneByOne_entry`.
 - Matrix $\sigma$-congruence $X_{g,\sigma} = (g^t)^\sigma X g$ and quantitative bounds in the proof
-  of Theorem 3.1 (`\label{finmat}`, `lines 367–399`) and Remark 3.2 (`\label{thebound}`,
-  `lines 401–403`): `Papers.arxiv_2512_06937.sigmaCongr`,
+  of Theorem 3.1 (`lines 367–399`) and Remark 3.2 (`lines 401–403`):
+  `Papers.arxiv_2512_06937.sigmaCongr`,
   `Papers.arxiv_2512_06937.norm_sigmaForm_le_of_zero`,
   `Papers.arxiv_2512_06937.norm_mul_root_le_of_sigmaForm_zero`,
   `Papers.arxiv_2512_06937.sigmaCongrEntryBound`,
   `Papers.arxiv_2512_06937.norm_sigmaCongr_entry_le_sigmaCongrEntryBound`,
   `Papers.arxiv_2512_06937.sigmaCongr_mem_invScaleMatrixAddSubgroup`.
 - Hermitian quadratic polynomials $P(z) = a z \bar{z} + b \bar{z} + \bar{b} z + c$ and their circle,
-  singleton, empty, and affine-line zero sets in Section 3.3, Remark 3.8 (`\label{rem:zero}`,
-  `lines 468–470`): `Papers.arxiv_2512_06937.hermitianQuadPoly`,
+  singleton, empty, and affine-line zero sets in Section 3.3, Remark 3.8 (`lines 468–470`):
+  `Papers.arxiv_2512_06937.hermitianQuadPoly`,
   `Papers.arxiv_2512_06937.hermitianQuadPoly_eq_zero_iff_of_ne_zero`,
   `Papers.arxiv_2512_06937.setOf_hermitianQuadPoly_eq_zero_eq_empty_iff`,
   `Papers.arxiv_2512_06937.setOf_hermitianQuadPoly_eq_zero_eq_singleton_iff`,
@@ -128,7 +128,7 @@ Coverage of the algebraic and analytic matrix foundations in Section 3 of
 
 Two minor typographical slips in `Lagrange.tex`
 (`arXiv:2512.06937v1`) are repaired in the statements proved here:
-- In Remark 3.8 (`\label{rem:zero}`, `line 469`), for $a \neq 0$ with $a, c \in \mathbb{R}$, the
+- In Remark 3.8 (`line 469`), for $a \neq 0$ with $a, c \in \mathbb{R}$, the
   right-hand side of the circle equation $|z + b/a|^2 = (|b|^2 - ac)/a^2$ is printed with
   denominator $a$ rather than $a^2$.
   `Papers.arxiv_2512_06937.hermitianQuadPoly_eq_zero_iff_of_ne_zero` establishes
@@ -136,7 +136,7 @@ Two minor typographical slips in `Lagrange.tex`
   `Papers.arxiv_2512_06937.hermitianQuadPoly_remark_denom_counterexample`
   exhibits integer coefficients ($a = -1$, $b = 0$, $c = 2$) with a real irrational root
   $z = \sqrt{2}$ for which $(|b|^2 - ac)/a < 0$.
-- In the proof of Theorem 3.1 (`\label{finmat}`, `line 392`), the quadratic error term in the upper
+- In the proof of Theorem 3.1 (`line 392`), the quadratic error term in the upper
   bound for $|D_n| = |f(p_{n-1}, q_{n-1})|$ is printed as $|Az|\,|\delta_{n-1}|^2$ rather than
   $|A|\,|\delta_{n-1}|^2$ (cf. `line 390` for $|A_n|$).
   `Papers.arxiv_2512_06937.norm_sigmaForm_le_of_zero` proves

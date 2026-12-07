@@ -21,19 +21,19 @@ import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 Formalizes Sections 3.1.1 and 3.1.2 of Rolando Rubilar-Torrealba, Lisandro Fermin, and
 Soledad Torres, *Modeling Maximum drawdown Records with Piecewise Deterministic Markov Processe
 in Capital Markets* (`arXiv:2503.23221v1`), reusing the canonical 4-stage Runge–Kutta solver
-`PaperLib.Analysis.Numerical.RungeKuttaFour`.
+`PaperLib.NumericalAnalysis.TimeIntegration.RungeKuttaFour`.
 
 ## Main declarations
 
 - **One-state specialization (§3.1.1)**: `hasDerivWithinAt_condMean_oneState`,
-  `condMean_oneState_eq` (repaired `\label{ec: primer momento 1-s}` with `\lambda_{\nu_0}`),
+  `condMean_oneState_eq` (repaired Eq. (17) with `\lambda_{\nu_0}`),
   `tendsto_condMean_oneState_zero`, `tendsto_condMean_oneState_atTop`.
 - **Two-state specialization & RK4 scheme (§3.1.2)**: `TwoStateMeanCoeffs`,
   `twoStateMeanCoeffs`, `twoStateMeanRHS`, `hasDerivWithinAt_condMean_twoState`,
   `twoStateMeanRK4Step`, `twoStateMeanRK4Step_eq_affine`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory ProbabilityTheory Set
 open scoped BigOperators Matrix NNReal Topology
@@ -67,7 +67,7 @@ theorem hasDerivWithinAt_condMean_oneState {K : Type*} [Unique K] [DecidableEq K
   rw [hq1, one_mul]
   ring
 
-/-- **One-state closed-form mean** (§3.1.1, repaired Equation `\label{ec: primer momento 1-s}`):
+/-- **One-state closed-form mean** (§3.1.1, repaired Eq. (17)):
 on `[Unique K]`, for all `t \ge 0` and `r \in [0, 1]`,
 `m(t, r, \nu_0) = 1 - (1 - r) e^{-\lambda_{\nu_0} \mu_{\nu_0} t}`. -/
 theorem condMean_oneState_eq {K : Type*} [Unique K] [DecidableEq K]
@@ -117,7 +117,7 @@ theorem tendsto_condMean_oneState_zero {K : Type*} [Unique K] [DecidableEq K]
   exact hcont
 
 /-- Asymptotic limit `\lim_{t \to \infty} m(t, r, \nu_0) = 1` for the one-state mean
-(Equation `\label{eq: lim_mean}`, §3.1.1) whenever `0 < \mu_{\nu_0}`. -/
+(Eq. (18), §3.1.1) whenever `0 < \mu_{\nu_0}`. -/
 theorem tendsto_condMean_oneState_atTop {K : Type*} [Unique K] [DecidableEq K]
     [MeasurableSpace K] [MeasurableSingletonClass K]
     (lam : K → ℝ) (hlam : ∀ i, 0 < lam i)
@@ -150,7 +150,7 @@ end OneStateFirstMoment
 section TwoStateFirstMoment
 
 /-- Six scalar coefficients `(a, b, c, d, e, f)` of the two-state first-moment ODE system
-(Section 3.1.2, Equation `\label{2-states}`, indexed by `0` = state `j` and `1` = state `i`). -/
+(Section 3.1.2, Eq. (19), indexed by `0` = state `j` and `1` = state `i`). -/
 @[ext]
 structure TwoStateMeanCoeffs where
   /-- Coefficient `a = \lambda_j q_{1,1} (1 - \mu_j) - \lambda_j`. -/
@@ -167,8 +167,8 @@ structure TwoStateMeanCoeffs where
   f : ℝ
 
 /-- Explicit two-state first-moment ODE coefficients from `(λ, Q, G)` (Section 3.1.2,
-Equation `\label{2-states}`). -/
-noncomputable def twoStateMeanCoeffs (lam : Fin 2 → ℝ) (Q : Matrix (Fin 2) (Fin 2) ℝ)
+Eq. (19)). -/
+@[expose] noncomputable def twoStateMeanCoeffs (lam : Fin 2 → ℝ) (Q : Matrix (Fin 2) (Fin 2) ℝ)
     (G : Fin 2 → Measure ℝ) : TwoStateMeanCoeffs :=
   let μ0 := jumpMean G 0
   let μ1 := jumpMean G 1
@@ -179,7 +179,7 @@ noncomputable def twoStateMeanCoeffs (lam : Fin 2 → ℝ) (Q : Matrix (Fin 2) (
     e := lam 0 * (Q 0 0 * μ0 + Q 0 1 * μ1)
     f := lam 1 * (Q 1 0 * μ0 + Q 1 1 * μ1) }
 
-/-- **Two-state ODE system for the conditional mean** (Section 3.1.2, Equation `\label{2-states}`):
+/-- **Two-state ODE system for the conditional mean** (Section 3.1.2, Eq. (19)):
 `\partial_t m(t, r, 0) = a \, m(t, r, 0) + b \, m(t, r, 1) + e` and
 `\partial_t m(t, r, 1) = c \, m(t, r, 0) + d \, m(t, r, 1) + f`. -/
 theorem hasDerivWithinAt_condMean_twoState
@@ -211,7 +211,7 @@ theorem hasDerivWithinAt_condMean_twoState
     linear_combination lam 1 * condMean lam hlam Q hQ G hG t r 1 * hrow1
 
 /-- Linear operator `L : (ℝ × ℝ) →ₗ[ℝ] (ℝ × ℝ)` of the two-state mean ODE system
-`\label{2-states}`. -/
+(Eq. (19)). -/
 def twoStateMeanLinear (K : TwoStateMeanCoeffs) : (ℝ × ℝ) →ₗ[ℝ] (ℝ × ℝ) where
   toFun y := (K.a * y.1 + K.b * y.2, K.c * y.1 + K.d * y.2)
   map_add' y₁ y₂ := by
@@ -220,13 +220,13 @@ def twoStateMeanLinear (K : TwoStateMeanCoeffs) : (ℝ × ℝ) →ₗ[ℝ] (ℝ 
     ext <;> simp <;> ring
 
 /-- Autonomous vector field `f(t, y) = L(y) + (e, f)` of the two-state first-moment ODE
-(Section 3.1.2, Equation `\label{2-states}`). -/
-def twoStateMeanRHS (K : TwoStateMeanCoeffs) (_ : ℝ) (y : ℝ × ℝ) : ℝ × ℝ :=
+(Section 3.1.2, Eq. (19)). -/
+@[expose] def twoStateMeanRHS (K : TwoStateMeanCoeffs) (_ : ℝ) (y : ℝ × ℝ) : ℝ × ℝ :=
   (K.a * y.1 + K.b * y.2 + K.e, K.c * y.1 + K.d * y.2 + K.f)
 
 /-- Single 4-stage Runge–Kutta step `_root_.rk4Step`
-with step size `Δ` applied to the two-state first-moment ODE system (`\label{2-states}`, §3.1.2). -/
-noncomputable def twoStateMeanRK4Step (K : TwoStateMeanCoeffs) (Δ t : ℝ) (y : ℝ × ℝ) :
+with step size `Δ` applied to the two-state first-moment ODE system (Eq. (19), §3.1.2). -/
+@[expose] noncomputable def twoStateMeanRK4Step (K : TwoStateMeanCoeffs) (Δ t : ℝ) (y : ℝ × ℝ) :
     ℝ × ℝ :=
   _root_.rk4Step (twoStateMeanRHS K) Δ t y
 

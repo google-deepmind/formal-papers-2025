@@ -70,7 +70,7 @@ variants; and faithful Dirac and Lebesgue `L²` trace measures on reference cell
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_20188
 

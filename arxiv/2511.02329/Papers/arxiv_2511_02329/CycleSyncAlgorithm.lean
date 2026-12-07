@@ -457,7 +457,9 @@ theorem cycleSyncRun_def {V : Type*} [Fintype V]
       match n with
       | 0 => init
       | k + 1 => cycleSyncStep G γ hγ β δ lam (cycleSyncRun G γ hγ β δ lam init k) := by
-  cases n <;> rfl
+  cases n with
+  | zero => exact Eq.refl init
+  | succ k => rfl
 
 /-- Step counter invariant along `cycleSyncRun`. -/
 @[simp, grind =]
@@ -480,7 +482,7 @@ theorem isFeasibleLocationState_cycleSyncRun {V : Type*} [Fintype V]
     IsFeasibleLocationState G
       (cycleSyncRun G γ hγ β δ lam init (n + 1)).locations
       (cycleSyncRun G γ hγ β δ lam init (n + 1)).scales :=
-  isFeasibleLocationState_cycleSyncStep G γ hγ β δ lam _
+  isFeasibleLocationState_cycleSyncStep G γ hγ β δ lam (cycleSyncRun G γ hγ β δ lam init n)
 
 /-- For every positive iteration count `n + 1`, all edge weights of `cycleSyncRun ... (n + 1)`
 are strictly positive whenever `0 < δ` and `lam` maps positive steps into `[0, 1]`. -/

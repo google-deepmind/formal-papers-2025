@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gil Goldshlager, Jiang Hu, Lin Lin, "Worth
    Their Weight: Randomized and Regularized Block Kaczmarz Algorithms without Preprocessing",
-   arXiv:2502.00882 (v1), https://arxiv.org/abs/2502.00882v1. Original paper copyright (c) 2025
+   arXiv:2502.00882 (v3), https://arxiv.org/abs/2502.00882v3. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import TauCeti.Topology.Instances.Matrix
 
 Formalizes Section 5 (`sec:reblock`, `thm:reblock`, `eq:reblock_exp`, `eq:reblock_converge`,
 `eq:reblock_bounds`) and Appendix C (`app:reblock`, `lemma:reblock`) from Goldshlager, Hu, and
-Lin (`arXiv:2502.00882v1`).
+Lin (`arXiv:2502.00882v3`).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ Lin (`arXiv:2502.00882v1`).
 ## Source correspondence
 
 * `reblock_article.tex`: Section 5 and Appendix C,
-  `arXiv:2502.00882v1`.
+  `arXiv:2502.00882v3`.
 
 ## Formalization Notes
 

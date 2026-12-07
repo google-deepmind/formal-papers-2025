@@ -1,8 +1,10 @@
-# Formalization of `arXiv:2508.21005v1` (Tyagi & Murugesan)
+# Formalization of `arXiv:2508.21005v2` (Tyagi & Murugesan)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`) formalization of Satyam Tyagi and Ganesh Murugesan,
 *"Measuring Ransomware Lateral Movement Susceptibility via Privilege-Weighted Adjacency Matrix
-Exponentiation"*, `arXiv:2508.21005v1` (`cs.DM`, `cs.CR`, `math.CO`), verifying every compiled
+Exponentiation"*, `arXiv:2508.21005v2` (`cs.DM`, `cs.CR`, `math.CO`), verifying every compiled
 mathematical definition, construction, metric, bound, lifted model property, worked figure
 calculation (Figures 1–14), and counterexample-backed repair in `namespace Papers.arxiv_2508_21005`
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and
@@ -13,7 +15,7 @@ zero external megatheorems or conjecture axioms.
 - **Title**: *Measuring Ransomware Lateral Movement Susceptibility via Privilege-Weighted Adjacency Matrix Exponentiation*
 - **Author(s)**: Satyam Tyagi, Ganesh Murugesan
 - **Copyright**: Copyright © 2025 Satyam Tyagi, Ganesh Murugesan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.21005 (`arXiv:2508.21005v1`); arXiv cs.DM (2025)
+- **Source**: https://arxiv.org/abs/2508.21005 (`arXiv:2508.21005v2`); arXiv cs.DM (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -81,7 +83,7 @@ carriers:
   `liftedNodeReach_ge_finWalk_prod` prove the bound without requiring injectivity or `1 ≤ L`,
   strictly generalizing the compiled statement to arbitrary directed walks of length `L ≤ K`.
 - **Statement discrepancies and repairs**: Five compiled statements and remarks in
-  `arXiv:2508.21005v1` require explicit hypotheses or repairs (Boolean power `A^[k]` vs.
+  `arXiv:2508.21005v2` require explicit hypotheses or repairs (Boolean power `A^[k]` vs.
   cumulative closure `R_K`, stopping test and `n - 1` truncation on cyclic graphs, the
   algebraic-path fixed-point equality `P = P ⊕ (P ⊗ W)`, and the non-collapse
   undercounting/overcounting distinction in Section 6.7). Each has a concrete counterexample and
@@ -98,7 +100,7 @@ carriers:
 
 Statement discrepancies observed between the compiled text of Satyam Tyagi and Ganesh Murugesan,
 *Measuring Ransomware Lateral Movement Susceptibility via Privilege-Weighted Adjacency Matrix
-Exponentiation*, `arXiv:2508.21005v1` (`Tyagi_Murugesan_ICRAGT2025_IJDM.tex`),
+Exponentiation*, `arXiv:2508.21005v2` (`Tyagi_Murugesan_ICRAGT2025_IJDM.tex`),
 and their machine-checked repairs in `Papers.arxiv_2508_21005` (proved under standard Lean axioms
 with no `sorry`s):
 

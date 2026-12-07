@@ -379,10 +379,10 @@ section SemigroupLemma
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
-/-- **Lemma 2 (`lem:semigroup`)**: if `F_b, h_b ∈ C¹`, `safeSet h_b` is compact, `0` is a regular
-value of `h_b`, `ϕ` is a two-sided flow of `F_b` on `[-T, T]` (`0 ≤ T`), and `F_b` is strictly
-safe with respect to `safeSet h_b`, then `backwardReachableSet h_b ϕ T` is compact and `F_b` is
-strictly safe with respect to `backwardReachableSet h_b ϕ T`. -/
+/-- **Lemma 2 (`ECC2025.tex`, lines 808–812)**: if `F_b, h_b ∈ C¹`, `safeSet h_b` is compact,
+`0` is a regular value of `h_b`, `ϕ` is a two-sided flow of `F_b` on `[-T, T]` (`0 ≤ T`), and
+`F_b` is strictly safe with respect to `safeSet h_b`, then `backwardReachableSet h_b ϕ T` is
+compact and `F_b` is strictly safe with respect to `backwardReachableSet h_b ϕ T`. -/
 theorem semigroup_backwardSet {F_b : E → E} {h_b : E → ℝ} {ϕ : E → ℝ → E} {T : ℝ}
     (hT : 0 ≤ T) (hF : ContDiff ℝ 1 F_b) (hh : ContDiff ℝ 1 h_b) (hcomp : IsCompact (safeSet h_b))
     (hreg : RegularValue h_b 0) (hϕ : IsFlowOn F_b T ϕ) (hss : IsStrictlySafe F_b (safeSet h_b)) :

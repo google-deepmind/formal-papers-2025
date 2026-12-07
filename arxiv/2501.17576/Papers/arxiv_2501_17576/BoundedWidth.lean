@@ -833,21 +833,21 @@ theorem boundedWidth_termination {Q : Type*} [Finite Q] (M k : ℕ) (seq : ℕ �
 /-! ### Part 3: Compound Timed Automaton × 1-ATA Model Checking (`sec:zg-mc`) -/
 
 /-- A timed automaton `A` with locations `P`, clocks `C`, alphabet `S`, initial location `init`,
-accepting predicate `accepting`, and transitions `(p, a, guard, reset, p')`
+accepting locations `accepting : Set P`, and transitions `trans p a g R : Set P`
 (`main.tex:1800-1813`). -/
 structure TimedAutomaton (P C S : Type*) where
   /-- Initial location of the timed automaton. -/
   init : P
   /-- Accepting locations of the timed automaton. -/
-  accepting : P → Prop
-  /-- Transition relation: `trans p a g R p'` means location `p` can take an `a`-transition
+  accepting : Set P
+  /-- Transition relation: `p' ∈ trans p a g R` means location `p` can take an `a`-transition
   to `p'` when every clock `c` satisfies guard interval `g c`, resetting clocks `c ∈ R` to `0`. -/
-  trans : P → S → (C → Interval) → (C → Bool) → P → Prop
+  trans : P → S → (C → Interval) → (C → Bool) → Set P
 
 /-- All guard constants appearing in a timed automaton `A` are bounded by `M`. -/
 @[expose] def TimedAutomaton.ConstBoundedBy {P C S : Type*} (A : TimedAutomaton P C S) (M : ℕ) :
     Prop :=
-  ∀ p a g R p', A.trans p a g R p' → ∀ c, (g c).maxConst ≤ M
+  ∀ p a g R p', p' ∈ A.trans p a g R → ∀ c, (g c).maxConst ≤ M
 
 /-- A compound configuration `{(p, ȳ), γ}` of `A × B` (`main.tex:1806-1809`). -/
 structure CompoundConfig (P C Q : Type*) where
@@ -864,7 +864,7 @@ structure CompoundConfig (P C Q : Type*) where
 @[expose] def CompoundStep {P C Q S : Type*}
     (A : TimedAutomaton P C S) (B : OneATA Q S)
     (c₁ : CompoundConfig P C Q) (t : NNReal) (a : S) (c₂ : CompoundConfig P C Q) : Prop :=
-  (∃ g R, A.trans c₁.loc a g R c₂.loc ∧
+  (∃ g R, c₂.loc ∈ A.trans c₁.loc a g R ∧
     (∀ cl, (g cl).mem ((c₁.clocks cl + t : NNReal) : ℝ)) ∧
     ∀ cl, c₂.clocks cl = if R cl then 0 else c₁.clocks cl + t) ∧
   B.Step t a c₁.ataCfg c₂.ataCfg
@@ -874,7 +874,7 @@ inductive CompoundAcceptsFrom {P C Q S : Type*}
     (A : TimedAutomaton P C S) (B : OneATA Q S) :
     CompoundConfig P C Q → TimedWord S → Prop
   | nil {c : CompoundConfig P C Q} :
-      A.accepting c.loc → Config.IsAccepting B.accepting c.ataCfg → CompoundAcceptsFrom A B c []
+      c.loc ∈ A.accepting → Config.IsAccepting B.accepting c.ataCfg → CompoundAcceptsFrom A B c []
   | cons {c₁ c₂ : CompoundConfig P C Q} {t : NNReal} {a : S} {w : TimedWord S} :
       CompoundStep A B c₁ t a c₂ → CompoundAcceptsFrom A B c₂ w →
       CompoundAcceptsFrom A B c₁ ((t, a) :: w)

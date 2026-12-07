@@ -43,10 +43,10 @@ and the main result):
   for any projection $P$ onto $V$ and any $S$ with $\det(F_S) \ne 0$ and $\det(I - P_S^S) \ne 0$,
   `\max_{k \in S} \|h(S)^k\|_1 - 1 \le 1 + (\|P\| - 1) \|(I - P_S^S)^{-1}\|`.
 - Main equivalence (`isometricallyIsomorphic_linfty_iff_of_cols`,
-  `isometricallyIsomorphic_linfty_tfae_of_cols`, `isometricallyIsomorphic_linfty_tfae`,
-  `projectionConstant_eq_one_iff_banachMazurDist_eq_one`): equivalence of
-  intrinsic-basis $\ell_1$-norm bounds $\|h(S)^k\|_1 \le 2$, isometric isomorphism with
-  $\ell_\infty^n$, unit Banach–Mazur distance, and unit projection constant.
+  `isometricallyIsomorphic_linfty_iff`, `isometricallyIsomorphic_linfty_tfae_of_cols`,
+  `isometricallyIsomorphic_linfty_tfae`, `projectionConstant_eq_one_iff_banachMazurDist_eq_one`):
+  equivalence of intrinsic-basis $\ell_1$-norm bounds $\|h(S)^k\|_1 \le 2$, isometric isomorphism
+  with $\ell_\infty^n$, unit Banach–Mazur distance, and unit projection constant.
 
 ## Main declarations
 
@@ -57,8 +57,10 @@ and the main result):
 - `Papers.arxiv_2509_16807.maxIntrinsicL1Norm_sub_one_le_of_proj`
 - `Papers.arxiv_2509_16807.maxIntrinsicL1Norm_sub_one_le_of_minimal_proj`
 - `Papers.arxiv_2509_16807.isometricallyIsomorphic_linfty_iff_of_cols`
+- `Papers.arxiv_2509_16807.isometricallyIsomorphic_linfty_iff`
 - `Papers.arxiv_2509_16807.isometricallyIsomorphic_linfty_tfae_of_cols`
 - `Papers.arxiv_2509_16807.isometricallyIsomorphic_linfty_tfae`
+- `Papers.arxiv_2509_16807.projectionConstant_eq_one_iff_banachMazurDist_eq_one`
 
 ## Source correspondence
 
@@ -67,20 +69,29 @@ and the main result):
     `exists_projection_norm_le_of_cle`, `projectionConstant_le_banachMazurDist`,
     `projectionConstant_toReal_le_banachMazurDist`,
     `projectionConstant_eq_one_iff_banachMazurDist_eq_one`.
-  - `\label{Lem1}` (lines 494--500, 517--553): `banachMazurDist_le_max_intrinsicL1Norm`.
-  - `\label{Lem2}` (lines 502--514, 556--680): `proj_factorization_exists_det_ne_zero`,
+  - Lemma 1 (lines 494--500, 517--553): `banachMazurDist_le_max_intrinsicL1Norm`.
+  - Lemma 2 (lines 502--514, 556--680): `proj_factorization_exists_det_ne_zero`,
     `maxIntrinsicL1Norm_sub_one_le_of_proj`, `maxIntrinsicL1Norm_sub_one_le_of_minimal_proj`.
-  - `\label{Thm??}` (lines 474--492): `isometricallyIsomorphic_linfty_iff_of_cols`,
-    `isometricallyIsomorphic_linfty_tfae_of_cols`, `isometricallyIsomorphic_linfty_tfae`.
+  - Theorem 1 (lines 474--492): `isometricallyIsomorphic_linfty_iff_of_cols`,
+    `isometricallyIsomorphic_linfty_iff`, `isometricallyIsomorphic_linfty_tfae_of_cols`,
+    `isometricallyIsomorphic_linfty_tfae`.
 
 ## Formalization Notes
 
-None in the statements of Section `The main result` (`MainResults.lean`); the ambient-index sign
-erratum on line 455 of `Codim_v3.tex` occurs inside the background formula already formalized with
-`rowIndexPos` in `Papers.arxiv_2509_16807.IntrinsicBasis`.
+- `Codim_v3.tex`, line 455: the ambient-index sign mismatch in the Laplace-expansion background
+  formula is formalized using `rowIndexPos` in `Papers.arxiv_2509_16807.IntrinsicBasis`.
+- `Codim_v3.tex`, lines 474--486 (Theorem 1):
+  - Item `(i)` explicitly requires `(rowSubmatrix F S hS).det ≠ 0` to guard Lean's `div_zero`
+    totalization of `intrinsicBasisVec` (reflecting the paper's implicit assumption `det(F_S) ≠ 0`
+    so that `h(S)^k` is defined and forms a basis of `V^\perp`).
+  - The 4-way equivalences involving `d(V, ℓ_∞^n) = 1` and `λ(V) = 1` assume `1 ≤ n` (`V ≠ {0}`),
+    since for `n = 0` (`V = {0}`), `(i)` and `V ≃ₗᵢ ℓ_∞^0` hold whereas `d({0}, ℓ_∞^0) = 0 ≠ 1` and
+    `λ({0}) = 0 ≠ 1`. Meanwhile, `(i) ↔ (ii)` (`isometricallyIsomorphic_linfty_iff_of_cols`,
+    `isometricallyIsomorphic_linfty_iff`) and `λ(V) = 1 ↔ d(V, ℓ_∞^n) = 1`
+    (`projectionConstant_eq_one_iff_banachMazurDist_eq_one`) hold unconditionally for all `n ≥ 0`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix NormedSpace TauCeti
 open scoped BigOperators ENNReal
@@ -95,7 +106,7 @@ section ProjectionsAndBanachMazur
 
 /-- The standard `N × N` matrix associated with a continuous linear endomorphism `P` of
 `PiLp ∞ (fun _ : Fin N ↦ ℝ)`. -/
-noncomputable def projMatrix {N : ℕ}
+@[expose] noncomputable def projMatrix {N : ℕ}
     (P : PiLp ∞ (fun _ : Fin N ↦ ℝ) →L[ℝ] PiLp ∞ (fun _ : Fin N ↦ ℝ)) :
     Matrix (Fin N) (Fin N) ℝ :=
   Matrix.of fun i j ↦ P (PiLp.single ∞ j 1) i
@@ -887,7 +898,7 @@ theorem maxIntrinsicL1Norm_sub_one_le_of_proj {N m : ℕ}
     rw [hl] at hlb
     linarith
 
-/-- Minimal-projection form of `Codim_v3.tex`, `\label{Lem2}`: when `P` attains the projection
+/-- Minimal-projection form of `Codim_v3.tex`, Lemma 2: when `P` attains the projection
 constant `‖P‖ = (NormedSpace.projectionConstant ℝ (subspaceOfCols F)).toReal`,
 `max_{k ∈ S} ‖h(S)^k‖₁ - 1 ≤ 1 + (λ(V) - 1) ‖(I - P_S^S)⁻¹‖`. -/
 theorem maxIntrinsicL1Norm_sub_one_le_of_minimal_proj {N m : ℕ}
@@ -1033,7 +1044,7 @@ theorem isometricallyIsomorphic_linfty_tfae_of_cols {N m n : ℕ} (hN : m + n = 
     exact (maxIntrinsicL1Norm_le_iff_of_nonneg F S hS (by norm_num)).mp hmax_le k hk
   tfae_finish
 
-/-- Basis-independence equivalence for condition `(i)` of `\label{Thm??}`: for an
+/-- Basis-independence equivalence for condition `(i)` of `Codim_v3.tex`, Theorem 1: for an
 `m`-codimensional subspace `V ⊆ ℓ_∞^N`, the existence of `S` with `det(F_S) ≠ 0` and
 `‖h(S)^k‖₁ ≤ 2` holds for *some* basis matrix `F` of `V^\perp` iff it holds for *every* basis
 matrix `F` of `V^\perp`. -/
@@ -1083,7 +1094,23 @@ theorem exists_intrinsic_bound_basis_independent {N m : ℕ}
     obtain ⟨F, hFli, hFspan, -⟩ := exists_basisMatrix_of_finrank_add_eq V hcodim
     exact ⟨F, hFli, hFspan, hall F hFli hFspan⟩
 
-/-- Main theorem (`Codim_v3.tex`): given an `m`-codimensional subspace
+/-- All-dimension `(i) ↔ (ii)` characterization (`Codim_v3.tex`, Theorem 1, including `n = 0`)
+for any `m`-codimensional subspace `V ⊆ ℓ_∞^N` (`m + dim V = N`). -/
+theorem isometricallyIsomorphic_linfty_iff {N m n : ℕ} (hN : m + n = N)
+    (V : Submodule ℝ (PiLp ∞ (fun _ : Fin N ↦ ℝ))) (hcodim : m + Module.finrank ℝ V = N) :
+    Nonempty (V ≃ₗᵢ[ℝ] PiLp ∞ (fun _ : Fin n ↦ ℝ)) ↔
+      ∃ (F : Matrix (Fin N) (Fin m) ℝ),
+        LinearIndependent ℝ (fun j i ↦ F i j) ∧
+        Submodule.span ℝ (Set.range fun j i ↦ F i j) = orthoComplement V ∧
+        ∃ (S : Finset (Fin N)) (hS : S.card = m),
+          (rowSubmatrix F S hS).det ≠ 0 ∧ ∀ k ∈ S, l1Norm (intrinsicBasisVec F S hS k) ≤ 2 := by
+  obtain ⟨F, hFli, hFspan, hFV⟩ := exists_basisMatrix_of_finrank_add_eq V hcodim
+  have hiff := isometricallyIsomorphic_linfty_iff_of_cols hN F hFli
+  rw [hFV] at hiff
+  refine hiff.trans ⟨fun h ↦ ⟨F, hFli, hFspan, h⟩, fun h ↦ ?_⟩
+  exact (exists_intrinsic_bound_basis_independent V hcodim).mp h F hFli hFspan
+
+/-- Main theorem (`Codim_v3.tex`, Theorem 1): given an `m`-codimensional subspace
 `V ⊆ ℓ_∞^N` (`m + dim V = N`, `n = N - m ≥ 1`), the following are equivalent:
 (i) for a basis matrix `F` of `V^\perp`, there exists `S` of size `m` with `det(F_S) ≠ 0` and
 `‖h(S)^k‖₁ ≤ 2` for all `k ∈ S`;
@@ -1122,20 +1149,52 @@ theorem isometricallyIsomorphic_linfty_tfae {N m n : ℕ} (hN : m + n = N) (hn :
   tfae_have 3 ↔ 4 := hbase.out 3 4
   tfae_finish
 
-/-- Equivalence of `λ(V) = 1` and `d(V, ℓ_∞^n) = 1` for every nontrivial subspace `V ⊆ ℓ_∞^N`
-(`Codim_v3.tex`, line 418). -/
+/-- Unconditional equivalence of `λ(V) = 1` and `d(V, ℓ_∞^n) = 1` for every subspace
+`V ⊆ ℓ_∞^N` (`Codim_v3.tex`, line 418), including `V = {0}` (where both constants vanish). -/
 theorem projectionConstant_eq_one_iff_banachMazurDist_eq_one {N : ℕ}
-    (V : Submodule ℝ (PiLp ∞ (fun _ : Fin N ↦ ℝ))) [Nontrivial V] :
+    (V : Submodule ℝ (PiLp ∞ (fun _ : Fin N ↦ ℝ))) :
     NormedSpace.projectionConstant ℝ V = 1 ↔
       TauCeti.banachMazurDist ℝ V (PiLp ∞ (fun _ : Fin (Module.finrank ℝ V) ↦ ℝ)) = 1 := by
-  have hdim_le : Module.finrank ℝ V ≤ N := by
-    have := finrank_orthoComplement_add_finrank V
-    omega
-  have hn : 1 ≤ Module.finrank ℝ V := Module.finrank_pos
-  have hbase := isometricallyIsomorphic_linfty_tfae
-    (N := N) (m := N - Module.finrank ℝ V) (n := Module.finrank ℝ V)
-    (by omega) hn V (by omega)
-  exact (hbase.out 3 4).symm
+  by_cases hnt : Nontrivial V
+  · have hdim_le : Module.finrank ℝ V ≤ N := by
+      have := finrank_orthoComplement_add_finrank V
+      omega
+    have hn : 1 ≤ Module.finrank ℝ V := Module.finrank_pos
+    have hbase := isometricallyIsomorphic_linfty_tfae
+      (N := N) (m := N - Module.finrank ℝ V) (n := Module.finrank ℝ V)
+      (by omega) hn V (by omega)
+    exact (hbase.out 3 4).symm
+  · rw [not_nontrivial_iff_subsingleton] at hnt
+    have hlam0 : NormedSpace.projectionConstant ℝ V = 0 :=
+      NormedSpace.projectionConstant_subsingleton (𝕜 := ℝ) (E := V)
+    have hdim0 : Module.finrank ℝ V = 0 := Module.finrank_zero_of_subsingleton
+    have hsub0 : Subsingleton (PiLp ∞ (fun _ : Fin (Module.finrank ℝ V) ↦ ℝ)) := by
+      rw [hdim0]
+      infer_instance
+    let T : V ≃L[ℝ] PiLp ∞ (fun _ : Fin (Module.finrank ℝ V) ↦ ℝ) :=
+      { toFun := fun _ ↦ 0
+        invFun := fun _ ↦ 0
+        map_add' := fun _ _ ↦ (add_zero 0).symm
+        map_smul' := fun _ _ ↦ (smul_zero _).symm
+        left_inv := fun _ ↦ Subsingleton.elim _ _
+        right_inv := fun _ ↦ Subsingleton.elim _ _
+        continuous_toFun := continuous_const
+        continuous_invFun := continuous_const }
+    have hT0 : (T : V →L[ℝ] PiLp ∞ (fun _ : Fin (Module.finrank ℝ V) ↦ ℝ)) = 0 := by
+      ext v
+      simp [Subsingleton.elim v 0]
+    have hbm_le0 :
+        TauCeti.banachMazurDist ℝ V (PiLp ∞ (fun _ : Fin (Module.finrank ℝ V) ↦ ℝ)) ≤ 0 := by
+      calc TauCeti.banachMazurDist ℝ V (PiLp ∞ (fun _ : Fin (Module.finrank ℝ V) ↦ ℝ))
+          ≤ ‖(T : V →L[ℝ] PiLp ∞ (fun _ : Fin (Module.finrank ℝ V) ↦ ℝ))‖ *
+              ‖(T.symm : PiLp ∞ (fun _ : Fin (Module.finrank ℝ V) ↦ ℝ) →L[ℝ] V)‖ :=
+            TauCeti.banachMazurDist_le T
+        _ = 0 := by rw [hT0, norm_zero, zero_mul]
+    have hbm0 :
+        TauCeti.banachMazurDist ℝ V (PiLp ∞ (fun _ : Fin (Module.finrank ℝ V) ↦ ℝ)) = 0 :=
+      le_antisymm hbm_le0 TauCeti.banachMazurDist_nonneg
+    rw [hlam0, hbm0]
+    simp
 
 end MainTheorem
 

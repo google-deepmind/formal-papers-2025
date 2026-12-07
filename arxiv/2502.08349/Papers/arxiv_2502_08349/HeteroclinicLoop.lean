@@ -1,12 +1,12 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Kuehn, Pascal Sedlmeier,
-   "Stability of N-front and N-back solutions in the Barkley model", arXiv:2502.08349,
-   https://arxiv.org/abs/2502.08349. Original paper copyright (c) 2025 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   "Stability of N-front and N-back solutions in the Barkley model", arXiv:2502.08349v1,
+   https://arxiv.org/abs/2502.08349v1. Original paper copyright (c) 2025 Christian Kuehn,
+   Pascal Sedlmeier, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4;
+   no endorsement by the original authors is implied. See README.md.
 -/
 
 public import PaperLib.Dynamics.Flow.TwistedHeteroclinic.FastSlowLoop
@@ -31,7 +31,7 @@ This module formalizes in Lean the slow-fast singular loop construction, Feniche
 persistence of the twisted heteroclinic loop, asymptotic decay and positivity hypotheses
 (`H_2`-`H_6`, Theorem 3.11, Appendices A-B), and the Melnikov-Evans mass-operator negativity
 theorem (`H_7`, Theorem 3.14) for Christian Kuehn and Pascal Sedlmeier, *"Stability of
-$N$-front and $N$-back solutions in the Barkley model"*, `arXiv:2502.08349`:
+$N$-front and $N$-back solutions in the Barkley model"*, `arXiv:2502.08349v1`:
 
 1. **Barkley slow-fast formulation (`barkleySlowPsi`, `barkleyKappa1`, `barkleyKappa2`,
    `barkleyODEVecField_eq_fastSlowVecField`)**: exact identification of `barkleyODEVecField` at
@@ -51,7 +51,7 @@ $N$-front and $N$-back solutions in the Barkley model"*, `arXiv:2502.08349`:
    `barkleyMassOp_apply_deriv_eq_dmu`, `barkley_melnikov_evans_negative`)**: $C^3$ regularity of
    the $3 \times 3$ mass operator on $\Omega \times W$, exact derivative identity
    $\mathcal{B}(\gamma, \omega)\dot{\gamma} = \partial_\mu \mathcal{F}(\gamma, \omega)$
-   (`\eqref{dmu}`), and strict negativity $M_f(\varepsilon) < 0$ and $M_b(\varepsilon) < 0$
+   (Eq. (180)), and strict negativity $M_f(\varepsilon) < 0$ and $M_b(\varepsilon) < 0$
    (`PaperLib.Dynamics.IsSandstedeStableMassOperator`, Hypothesis `H_7`) for small
    $\varepsilon > 0$.
 
@@ -81,7 +81,7 @@ $N$-front and $N$-back solutions in the Barkley model"*, `arXiv:2502.08349`:
   `barkleyK10`, `barkleyK20`, `barkley_isFastSlowSingularLoop`,
   `barkley_transverse_crossing_cor39`, `barkley_persisted_twisted_loop`,
   `barkley_persisted_loop_tendsto_thm311`, `barkley_persisted_loop_twist_H6`.
-* Section 3.10 (`H_7`), Eq. `\eqref{dmu}`, Theorem 3.14 (`\label{Melnikovtheorem}`):
+* Section 3.10 (`H_7`), Eq. (180), Theorem 3.14:
   `barkleyMassOp`, `contDiffOn_barkleyMassOp`, `barkleyMassOp_apply_deriv_eq_dmu`,
   `isSandstedeStableMassOperator_barkley_eventually`, `barkley_melnikov_evans_negative`.
 
@@ -981,7 +981,7 @@ private lemma barkleyMassE22_apply (y : EuclideanSpace ℝ (Fin 3)) :
 
 /-- Barkley generalized-eigenvalue mass operator
 $\mathcal{B}_\zeta(x, (D, \mu)) = \begin{pmatrix} 0 & 0 & 0 \\ 1 / D & 0 & 0 \\
-0 & 0 & -1 / (x_2 + \mu + \zeta) \end{pmatrix}$ matching $\lambda B(\xi)$ in `\eqref{eq251}`
+0 & 0 & -1 / (x_2 + \mu + \zeta) \end{pmatrix}$ matching $\lambda B(\xi)$ in Eq. (176)
 under $c = -(\mu + \zeta)$. -/
 noncomputable def barkleyMassOp (ζ : ℝ) (p : EuclideanSpace ℝ (Fin 3) × (ℝ × ℝ)) :
     EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3) :=
@@ -1061,7 +1061,7 @@ private lemma hasDerivAt_toLp_three {f₀ f₁ f₂ : ℝ → ℝ} {v₀ v₁ v�
   rw [hfun, hval]
   exact ((h₀.smul_const e₀).add (h₁.smul_const e₁)).add (h₂.smul_const e₂)
 
-/-- **Pointwise Mass-Operator Parameter Identity (Eq. `\eqref{dmu}`)**: at any point $\xi$ where
+/-- **Pointwise Mass-Operator Parameter Identity (Eq. (180))**: at any point $\xi$ where
 $\dot{\gamma}(\xi) = \mathcal{V}(\gamma(\xi), \omega)$ and $\gamma(\xi)_2 + \omega_2 + \zeta \neq
 0$, $\mathcal{B}_\zeta(\gamma(\xi), \omega)\dot{\gamma}(\xi) =
 \partial_\mu \mathcal{V}(\gamma(\xi), \omega)$. -/
@@ -1121,7 +1121,7 @@ theorem barkleyMassOp_apply_deriv_eq_dmu_at {r ζ : ℝ} {ω : ℝ × ℝ} {ε :
   · simp [barkleyMassOp_apply_two, PaperLib.Dynamics.fastSlowVecField_apply_two,
       barkleySlowPsi_apply]
 
-/-- **Global Mass-Operator Parameter Identity (Eq. `\eqref{dmu}`)**: along any integral curve
+/-- **Global Mass-Operator Parameter Identity (Eq. (180))**: along any integral curve
 $\gamma$ of the Barkley fast-slow vector field inside $\Omega$ avoiding $u + \mu + \zeta = 0$,
 $\mathcal{B}_\zeta(\gamma(\xi), \omega)\dot{\gamma}(\xi) =
 \partial_\mu \mathcal{V}(\gamma(\xi), \omega)$ for every $\xi \in \mathbb{R}$. -/

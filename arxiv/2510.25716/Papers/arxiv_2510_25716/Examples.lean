@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nadja Vater, Katherine Rossella Foglia,
    Vittorio Colao, Alfio Borzì, "A Low-Rank Symplectic Gradient Adjustment Method for Computing
-   Nash Equilibria", arXiv:2510.25716 (v1), https://arxiv.org/abs/2510.25716v1. Original paper
+   Nash Equilibria", arXiv:2510.25716 (v2), https://arxiv.org/abs/2510.25716v2. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2510_25716.QuadraticGames
 This module formalizes the explicit 1D motivating example, Neumann CGD inverse bound, indefinite
 potential game counterexample, and variable-skew non-cocoercivity counterexample from Vater, Foglia,
 Colao, and Borzì, *A Low-Rank Symplectic Gradient Adjustment Method for Computing Nash Equilibria*
-(`arXiv:2510.25716v1`, Sections 1, 3, and 4.2):
+(`arXiv:2510.25716v2`, Sections 1, 3, and 4.2):
 
 * Motivating bilinear-quadratic game `(eNEsimple)` (`main.tex:357-434`): unique Nash equilibrium
   `(0, 0)`, 4-cycle non-convergence of GDA at `η = 1`, `0.58`-rate Euclidean contraction of GDA at

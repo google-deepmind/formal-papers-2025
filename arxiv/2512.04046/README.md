@@ -1,5 +1,7 @@
 # Greedy Techniques for Inverse Problems
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **L. Bruni Bruno, P. Massa, E. Perracchione, and M. Trombini**,
 *"Greedy techniques for inverse problems"*, `arXiv:2512.04046v1` (2025), proved in Lean with
 standard axioms (`propext`, `Classical.choice`, `Quot.sound`).

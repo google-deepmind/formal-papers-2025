@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shengyu Li, Zhigang Wang, "Combinatorial
-   Calabi flow for ideal circle pattern", arXiv:2501.01678v1, https://arxiv.org/abs/2501.01678,
+   Calabi flow for ideal circle pattern", arXiv:2501.01678v2, https://arxiv.org/abs/2501.01678,
    DOI: https://doi.org/10.1007/s12220-025-01993-7. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -30,7 +30,7 @@ import Mathlib.Analysis.Convex.Deriv
 
 This module formalizes Section 3 (together with the uniform two-circle decay form of Lemma 3 and
 both the sharp statement and boundary counterexample for Lemma 7) of Shengyu Li and Zhigang Wang,
-*Combinatorial Calabi flow for ideal circle pattern* (`arXiv:2501.01678v1`), under standard Lean
+*Combinatorial Calabi flow for ideal circle pattern* (`arXiv:2501.01678v2`), under standard Lean
 axioms:
 
 1. **Uniform two-circle hyperbolic angle decay (Lemma 3)**:
@@ -77,7 +77,7 @@ axioms:
 
 ## Source correspondence
 
-Read against `ideal-circle-pattern.tex` (`arXiv:2501.01678v1`):
+Read against `ideal-circle-pattern.tex` (`arXiv:2501.01678v2`):
 * Section 2, Lemma 3: `exists_radius_hyperTwoCircleAngle_lt_uniform`.
 * Section 3.1, flow Eq. (3.1), Eq. (1.4), Lemma 6, Lemma 7:
   `hyperCalabiFieldU`, `hyperCurvaturePartialR`, `hyperCalabiFieldR`,

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yahya Sattar, Yassir Jedra, Maryam Fazel,
    Sarah Dean, "Finite Sample Identification of Partially Observed Bilinear Dynamical Systems",
-   arXiv:2501.07652 (v1), https://arxiv.org/abs/2501.07652. Original paper copyright (c) 2025
+   arXiv:2501.07652 (v2), https://arxiv.org/abs/2501.07652. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -14,10 +14,10 @@ public import TauCeti.Analysis.Matrix.L2OpNorm
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
-# Bilinear State-Space Dynamics and Uniform Stability (`arXiv:2501.07652v1`)
+# Bilinear State-Space Dynamics and Uniform Stability (`arXiv:2501.07652v2`)
 
 Formalizes the state-space representation, trajectory unrolling, joint spectral radius limit in
-the Euclidean `L²` operator norm, and uniform stability theory from `arXiv:2501.07652v1`
+the Euclidean `L²` operator norm, and uniform stability theory from `arXiv:2501.07652v2`
 (`sec:problem`, `sec:stability`, `app:stability`,
 `eqn:bilinear sys`, `eqn:bilinear sys state`, `def:stability`,
 `ass:stability`, `eqn:unrolled dynamics`, `eqn:util_wtil_vec`,

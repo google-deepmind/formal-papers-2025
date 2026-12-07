@@ -40,7 +40,7 @@ Section 5 of Basdouri, Jendoubi, and Damdji (`arXiv:2512.06798`), complementing
   `(A, ≺, α)` are nilpotent of index `3`, yet `A^k = ⊤` for all `k ≥ 1`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_06798
 

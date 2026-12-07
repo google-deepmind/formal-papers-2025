@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Franciszek Kobus, "Certain Representation
-   of the Rationals With Bounded Partial Quotients", arXiv:2504.07970 (v1),
+   of the Rationals With Bounded Partial Quotients", arXiv:2504.07970 (v4),
    https://arxiv.org/abs/2504.07970. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Tactic.NormNum
 # Concrete Examples and Integer Loops
 
 This module formalizes all explicit numerical examples in Sections 2, 3, and 4 of
-*Collatz Representations With Bounded Partial Quotients* (`arXiv:2504.07970v1`):
+*Collatz Representations With Bounded Partial Quotients* (`arXiv:2504.07970v4`):
 
 1. **Section 2 Examples (`main.tex:92–120`)**:
    - `C(1) = [(2)]` and `C(-1) = [(1)]` (re-exported from `Basic.lean`).

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Johannes Lederer, Anne Sabourin, Mahsa
    Taheri, "Adaptive tail index estimation: minimal assumptions and non-asymptotic guarantees",
-   arXiv:2505.22371 (v1), https://arxiv.org/abs/2505.22371. Original paper copyright (c) 2025
+   arXiv:2505.22371 (v2), https://arxiv.org/abs/2505.22371. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import TauCeti.Probability.Distributions.Gamma.Basic
 # Sharpness Counterexamples and Joint Non-Vacuity under Von Mises Conditions
 
 Establishes sharpness counterexamples for the un-repaired second-order displays in
-`arXiv:2505.22371v1` and verifies joint intended-domain satisfiability of all second-order
+`arXiv:2505.22371v2` and verifies joint intended-domain satisfiability of all second-order
 oracle and adaptive hypotheses on `shiftedParetoMeasure` under standard Lean axioms:
 
 1. `counterexample_vonMises_oracle_unrepaired_sqrt_log`: for every `c₁ ∈ (0, 1]`, `c₂ ∈ (0, 2]`,
@@ -38,7 +38,7 @@ oracle and adaptive hypotheses on `shiftedParetoMeasure` under standard Lean axi
 
 ## Source correspondence & errata
 
-Corresponds to `arXiv:2505.22371v1`, `SecondOrder.tex` (`\label{prop:lowerBoundKstar}`,
+Corresponds to `arXiv:2505.22371v2`, `SecondOrder.tex` (`\label{prop:lowerBoundKstar}`,
 `\label{cor:minsamplesize}`, `\label{theo:errorOracle_vonMises}`,
 `\label{cor:bound_error_kav_secondOrder}`) and `README.md#formalization-notes`.
 -/

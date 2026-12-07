@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Harshwardhan Praveen, Jacob Brown,
    Christopher Earls, "chebgreen: Learning and Interpolating Continuous Empirical Green's
-   Functions from Data", arXiv:2501.18715 (v1), https://arxiv.org/abs/2501.18715v1. Original paper
+   Functions from Data", arXiv:2501.18715 (v5), https://arxiv.org/abs/2501.18715v5. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 This module formalizes Algorithm 2 (manifold interpolation of continuous empirical Green's
 functions on the Hilbert–Stiefel manifold $S_K(H)$), the superposition solution operator and
 relative error metrics, the one-dimensional Helmholtz singular value mode-swap threshold, and the
-closed-form Poisson Green's function boundary value verification from `arXiv:2501.18715v1` under
+closed-form Poisson Green's function boundary value verification from `arXiv:2501.18715v5` under
 standard Lean axioms.
 
 ## Main declarations

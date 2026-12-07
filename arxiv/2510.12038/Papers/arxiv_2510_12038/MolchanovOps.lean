@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-Pierre Fouque, Tomoyuki Ichiba, Ka Lok
-   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v1),
+   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v2),
    https://arxiv.org/abs/2510.12038. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -57,7 +57,7 @@ Schrödinger equation (Molchanov formula).
 ## Source correspondence
 
 Formalizes operator carriers and exponential identities for Section 5.4 (`\subsection{Yet another
-walk}`) of `arXiv:2510.12038v1`:
+walk}`) of `arXiv:2510.12038v2`:
 * `Section5.tex`, lines 269–273: `LatticeL2`, `nnTransitionOp`, `potentialOp`, `phaseOp`,
   `splitStepOp`, `combinedExpOp`, `splitStepOp_eq_combinedExpOp_of_const`.
 * `Section5.tex`, `\label{Molchanov}` (lines 292–298): `schrodingerHamiltonian`,

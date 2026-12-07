@@ -37,7 +37,7 @@ in Distribution for Borel Transformations of Random Fields* (`arXiv:2512.24441`)
 * Section 2 (reduction to $W = \mathbb{C}^{\mathbb{N}}$, lines 226–228 and line 285)
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set Topology
 open scoped BoundedContinuousFunction ENNReal NNReal
@@ -165,6 +165,7 @@ theorem thm1_1_uniformContinuous {W : Type*} [MetricSpace W] [CompleteSpace W]
     have hgη : Measurable (g η) := g.measurable_apply η
     let μV := restrictToSubtype hV η.1 (h𝔑V η.1 η.2)
     have hcomp_fn : (fun v : V ↦ Φ (g η v)) = Φ ∘ g η := rfl
+    rw [pushforwardMap_def, pushforwardMap_def]
     change ((μV.map (fun v : V ↦ Φ (g η v)) : ProbabilityMeasure (ℕ → ℂ)) : Measure (ℕ → ℂ)) A =
       (((μV.map (g η)).map Φ : ProbabilityMeasure (ℕ → ℂ)) : Measure (ℕ → ℂ)) A
     rw [hcomp_fn, ProbabilityMeasure.map_apply' μV (hΦ_cont.measurable.comp hgη).aemeasurable hA,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mattes Mollenhauer, Nicole Mücke, Dimitri
    Meunier, Arthur Gretton, "Regularized least squares learning with heavy-tailed noise is
-   minimax optimal", arXiv:2505.14214 (v1), https://arxiv.org/abs/2505.14214. Original paper
+   minimax optimal", arXiv:2505.14214 (v3), https://arxiv.org/abs/2505.14214. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 
 Shared deterministic spectral bias and weighted-residual bounds, exact algebraic variance
 decompositions, conditional-moment noise bounds, and product-measure pullback/union-bound helpers
-for `arXiv:2505.14214v1`.
+for `arXiv:2505.14214v3`.
 
 ## Main Declarations
 
@@ -50,7 +50,7 @@ for `arXiv:2505.14214v1`.
   `one_sub_le_measureReal_inter_three`, `one_sub_le_measureReal_inter_of_compl`:
   sample-measure pushforward and union-bound helpers.
 
-## Source Correspondence (`arXiv:2505.14214v1`)
+## Source Correspondence (`arXiv:2505.14214v3`)
 
 - Qualification repair (`appendix.tex:345–349`, `595–629`, `671–681`, `704–708`,
   `\label{lem:qualification}`): `qualFactor`, `tikhonov_qualification_le_qualFactor`,

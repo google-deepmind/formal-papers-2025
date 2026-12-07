@@ -42,7 +42,7 @@ bijection `twoModEquivOddDistinct` between `{g : TwoModGraph // g.size = n}` and
 ## Source correspondence
 
 Corresponds to Section 9 (`eq:9.1`, `eq:9.8`, `eq:9.12`, `eq:9.13`) of K. Alladi,
-*Basis partitions and their signature* (`arXiv:2507.14734v1`).
+*Basis partitions and their signature* (`arXiv:2507.14734v2`).
 
 ## Formalization notes
 

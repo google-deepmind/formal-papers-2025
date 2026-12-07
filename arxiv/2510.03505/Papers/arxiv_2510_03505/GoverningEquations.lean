@@ -54,12 +54,12 @@ acceleration `g > 0`, free surface elevation `ζ = h + b`, water depth `h > 0`, 
 ## Source correspondence
 
 * `Inverse_p_SW.tex`, `arXiv:2510.03505v1`:
-  - `\label{surafcemeasurement}` (L111–113): `surfaceMeasurement`.
-  - `\label{sh1}` (L134–139), `\label{sh2}` (L143–148), `\label{sh6}` (L514–525):
+  - Equation (1) (L111–113): `surfaceMeasurement`.
+  - Equation (2) (L134–139), Equation (3) (L143–148), Equation (33) (L514–525):
     `IsVelocitySurfaceSolution`, `IsDischargeDepthSolution`, `IsConservativeFluxSolution`,
     `isVelocitySurfaceSolution_iff_isDischargeDepthSolution`,
     `isDischargeDepthSolution_iff_isConservativeFluxSolution`.
-  - `\label{sh3}` (L164–169), `\label{bottomsolution}` (L238–240):
+  - Equation (4) (L164–169), Equation (7) (L238–240):
     `IsIntegratedShallowWaterSystem`, `isIntegratedShallowWaterSystem_of_isDischargeDepthSolution`,
     `momentumFlux`, `reconstructedBottom`.
 

@@ -66,7 +66,7 @@ in real Banach spaces (`arXiv:2501.03347`, Section 1).
   blocks, and cited properties from Veselý (1997, Proposition 1.4).
 -/
 
-@[expose] public section
+public section
 
 open Bornology Filter Metric Set Topology
 open scoped NNReal
@@ -87,29 +87,29 @@ section TopologyAPI
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- A subset `V : Set E` is closed with respect to `mode`. -/
-def IsClosedTau (mode : TopologyMode) (V : Set E) : Prop :=
+@[expose] def IsClosedTau (mode : TopologyMode) (V : Set E) : Prop :=
   match mode with
   | .norm => IsClosed V
   | .weak => IsClosed (toWeakSpace ℝ E '' V)
 
 /-- Convergence of a sequence `u : ℕ → E` to `x : E` with respect to `mode`. -/
-def TendstoTau (mode : TopologyMode) (u : ℕ → E) (x : E) : Prop :=
+@[expose] def TendstoTau (mode : TopologyMode) (u : ℕ → E) (x : E) : Prop :=
   match mode with
   | .norm => Tendsto u atTop (𝓝 x)
   | .weak => Tendsto (fun n ↦ toWeakSpace ℝ E (u n)) atTop (𝓝 (toWeakSpace ℝ E x))
 
 /-- Existence of a `mode`-convergent subsequence of `u : ℕ → E` with limit in `V`. -/
-def HasSubseqTau (mode : TopologyMode) (V : Set E) (u : ℕ → E) : Prop :=
+@[expose] def HasSubseqTau (mode : TopologyMode) (V : Set E) (u : ℕ → E) : Prop :=
   ∃ v ∈ V, ∃ φ : ℕ → ℕ, StrictMono φ ∧ TendstoTau mode (u ∘ φ) v
 
 /-- Compactness of `K : Set E` with respect to `mode`. -/
-def IsCompactTau (mode : TopologyMode) (K : Set E) : Prop :=
+@[expose] def IsCompactTau (mode : TopologyMode) (K : Set E) : Prop :=
   match mode with
   | .norm => IsCompact K
   | .weak => IsCompact (toWeakSpace ℝ E '' K)
 
 /-- `W : Set E` is a `mode`-neighborhood of `x : E`. -/
-def IsNhdsTau (mode : TopologyMode) (x : E) (W : Set E) : Prop :=
+@[expose] def IsNhdsTau (mode : TopologyMode) (x : E) (W : Set E) : Prop :=
   match mode with
   | .norm => W ∈ 𝓝 x
   | .weak => toWeakSpace ℝ E '' W ∈ 𝓝 (toWeakSpace ℝ E x)
@@ -195,15 +195,15 @@ section Collections
 variable (X : Type*) [NormedAddCommGroup X]
 
 /-- $\mathcal{F}(X)$: the collection of all nonempty finite subsets of `X`. -/
-def NonemptyFiniteSets : Set (Set X) :=
+@[expose] def NonemptyFiniteSets : Set (Set X) :=
   {F : Set X | F.Nonempty ∧ F.Finite}
 
 /-- $\mathcal{CC}(X)$: the collection of all nonempty closed and convex subsets of `X`. -/
-def NonemptyClosedConvexSets [NormedSpace ℝ X] : Set (Set X) :=
+@[expose] def NonemptyClosedConvexSets [NormedSpace ℝ X] : Set (Set X) :=
   {V : Set X | V.Nonempty ∧ IsClosed V ∧ Convex ℝ V}
 
 /-- $\mathcal{CB}(X)$: the collection of all nonempty closed and bounded subsets of `X`. -/
-def NonemptyClosedBoundedSets : Set (Set X) :=
+@[expose] def NonemptyClosedBoundedSets : Set (Set X) :=
   {F : Set X | F.Nonempty ∧ IsClosed F ∧ IsBounded F}
 
 variable {X}
@@ -218,12 +218,12 @@ theorem nonemptyFiniteSets_subset_nonemptyClosedBoundedSets :
 variable [NormedSpace ℝ X]
 
 /-- For $f \in S_{X^*}$, the support set $J_X(f) = \{x \in S_X \mid f(x) = 1\}$. -/
-def dualAttainmentSet (f : StrongDual ℝ X) : Set X :=
+@[expose] def dualAttainmentSet (f : StrongDual ℝ X) : Set X :=
   {x ∈ sphere (0 : X) 1 | f x = 1}
 
 /-- $NA(X)$: the set of norm-one continuous linear functionals $f \in S_{X^*}$ that attain their
 norm on the unit sphere (equivalently on the closed unit ball). -/
-def normAttainingDuals : Set (StrongDual ℝ X) :=
+@[expose] def normAttainingDuals : Set (StrongDual ℝ X) :=
   {f ∈ sphere (0 : StrongDual ℝ X) 1 | (dualAttainmentSet f).Nonempty}
 
 @[simp]
@@ -241,7 +241,7 @@ variable (X)
 
 /-- A Banach space `X` is **$L$-embedded** if its canonical image in `StrongDual ℝ (StrongDual ℝ X)`
 is an $L$-summand (`Submodule.IsLSummand`). -/
-def IsLEmbedded : Prop :=
+@[expose] def IsLEmbedded : Prop :=
   (LinearMap.range (NormedSpace.inclusionInDoubleDual ℝ X).toLinearMap).IsLSummand
 
 end Collections
@@ -280,7 +280,7 @@ instance : PartialOrder (BoundedNonnegFn F) where
   le_antisymm _ _ h₁₂ h₂₁ := BoundedNonnegFn.ext (funext fun t ↦ le_antisymm (h₁₂ t) (h₂₁ t))
 
 /-- The constant function `c : ℝ` in `BoundedNonnegFn F` for `0 ≤ c`. -/
-def const (c : ℝ) (hc : 0 ≤ c) : BoundedNonnegFn F where
+@[expose] def const (c : ℝ) (hc : 0 ≤ c) : BoundedNonnegFn F where
   toFun _ := c
   nonneg' _ := hc
   bddAbove' := ⟨c, by rintro _ ⟨_, rfl⟩; exact le_rfl⟩
@@ -290,7 +290,7 @@ theorem const_apply (c : ℝ) (hc : 0 ≤ c) (t : F) : const (F := F) c hc t = c
 
 /-- Nonnegative linear combination $a \varphi_1 + b \varphi_2$ in $\ell_\infty^+(F)$ for
 $a, b \ge 0$. -/
-def linComb (a : ℝ) (ha : 0 ≤ a) (φ₁ : BoundedNonnegFn F)
+@[expose] def linComb (a : ℝ) (ha : 0 ≤ a) (φ₁ : BoundedNonnegFn F)
     (b : ℝ) (hb : 0 ≤ b) (φ₂ : BoundedNonnegFn F) : BoundedNonnegFn F where
   toFun t := a * φ₁ t + b * φ₂ t
   nonneg' t := add_nonneg (mul_nonneg ha (φ₁.nonneg t)) (mul_nonneg hb (φ₂.nonneg t))
@@ -308,7 +308,7 @@ theorem linComb_apply (a : ℝ) (ha : 0 ≤ a) (φ₁ : BoundedNonnegFn F)
     linComb a ha φ₁ b hb φ₂ t = a * φ₁ t + b * φ₂ t := rfl
 
 /-- The supremum norm $\|\varphi\|_\infty = \sup_{t \in F} \varphi(t)$ on $\ell_\infty^+(F)$. -/
-noncomputable def supNorm (φ : BoundedNonnegFn F) : ℝ :=
+@[expose] noncomputable def supNorm (φ : BoundedNonnegFn F) : ℝ :=
   sSup (range φ)
 
 theorem supNorm_nonneg (hF : F.Nonempty) (φ : BoundedNonnegFn F) : 0 ≤ φ.supNorm := by
@@ -328,7 +328,7 @@ theorem supNorm_le_iff (hF : F.Nonempty) (φ : BoundedNonnegFn F) {M : ℝ} :
   exact h t
 
 /-- The supremum distance $\sup_{t \in F} |\varphi_1(t) - \varphi_2(t)|$ on $\ell_\infty^+(F)$. -/
-noncomputable def supDist (φ₁ φ₂ : BoundedNonnegFn F) : ℝ :=
+@[expose] noncomputable def supDist (φ₁ φ₂ : BoundedNonnegFn F) : ℝ :=
   sSup (range fun t : F ↦ |φ₁ t - φ₂ t|)
 
 theorem bddAbove_abs_sub (φ₁ φ₂ : BoundedNonnegFn F) :
@@ -373,42 +373,42 @@ variable {α : Type*} {F : Set α}
 
 /-- Definition 1.1(a): `f : BoundedNonnegFn F → ℝ` is **monotone** if
 `φ₁ ≤ φ₂ → f φ₁ ≤ f φ₂`. -/
-def IsMonotoneFn (f : BoundedNonnegFn F → ℝ) : Prop :=
+@[expose] def IsMonotoneFn (f : BoundedNonnegFn F → ℝ) : Prop :=
   ∀ ⦃φ₁ φ₂ : BoundedNonnegFn F⦄, φ₁ ≤ φ₂ → f φ₁ ≤ f φ₂
 
 /-- Definition 1.1(b): `f : BoundedNonnegFn F → ℝ` is **weakly strictly monotone** if it is
 monotone and strict pointwise inequality `∀ t, φ₁ t < φ₂ t` implies `f φ₁ < f φ₂`. -/
-def IsWeaklyStrictlyMonotoneFn (f : BoundedNonnegFn F → ℝ) : Prop :=
+@[expose] def IsWeaklyStrictlyMonotoneFn (f : BoundedNonnegFn F → ℝ) : Prop :=
   IsMonotoneFn f ∧ ∀ ⦃φ₁ φ₂ : BoundedNonnegFn F⦄, (∀ t : F, φ₁ t < φ₂ t) → f φ₁ < f φ₂
 
 /-- Definition 1.1(c): `f : BoundedNonnegFn F → ℝ` is **coercive** if `f φ → ∞` as
 `‖φ‖_∞ → ∞`. -/
-def IsCoerciveFn (f : BoundedNonnegFn F → ℝ) : Prop :=
+@[expose] def IsCoerciveFn (f : BoundedNonnegFn F → ℝ) : Prop :=
   ∀ M : ℝ, ∃ R : ℝ, ∀ φ : BoundedNonnegFn F, R ≤ φ.supNorm → M ≤ f φ
 
 /-- Convexity of `f : BoundedNonnegFn F → ℝ` on the convex cone $\ell_\infty^+(F)$. -/
-def IsConvexConeFn (f : BoundedNonnegFn F → ℝ) : Prop :=
+@[expose] def IsConvexConeFn (f : BoundedNonnegFn F → ℝ) : Prop :=
   ∀ ⦃φ₁ φ₂ : BoundedNonnegFn F⦄ ⦃a b : ℝ⦄ (ha : 0 ≤ a) (hb : 0 ≤ b),
     a + b = 1 → f (BoundedNonnegFn.linComb a ha φ₁ b hb φ₂) ≤ a * f φ₁ + b * f φ₂
 
-/-- Notation 1.2(1): $\mathscr{F}_{cm}(F)$, the class of convex monotone functions
+/-- Section 1 Notation (1): $\mathscr{F}_{cm}(F)$, the class of convex monotone functions
 `BoundedNonnegFn F → ℝ` taking nonnegative values. -/
-def familyCm (F : Set α) : Set (BoundedNonnegFn F → ℝ) :=
+@[expose] def familyCm (F : Set α) : Set (BoundedNonnegFn F → ℝ) :=
   {f | (∀ φ, 0 ≤ f φ) ∧ IsConvexConeFn f ∧ IsMonotoneFn f}
 
-/-- Notation 1.2(2): $\mathscr{F}_{cwm}(F)$, the class of convex weakly strictly monotone
+/-- Section 1 Notation (2): $\mathscr{F}_{cwm}(F)$, the class of convex weakly strictly monotone
 nonnegative functions on $\ell_\infty^+(F)$. -/
-def familyCwm (F : Set α) : Set (BoundedNonnegFn F → ℝ) :=
+@[expose] def familyCwm (F : Set α) : Set (BoundedNonnegFn F → ℝ) :=
   {f | (∀ φ, 0 ≤ f φ) ∧ IsConvexConeFn f ∧ IsWeaklyStrictlyMonotoneFn f}
 
-/-- Notation 1.2(3): $\mathscr{F}_{cmc}(F)$, the class of convex monotone coercive nonnegative
-functions on $\ell_\infty^+(F)$. -/
-def familyCmc (F : Set α) : Set (BoundedNonnegFn F → ℝ) :=
+/-- Section 1 Notation (3): $\mathscr{F}_{cmc}(F)$, the class of convex monotone coercive
+nonnegative functions on $\ell_\infty^+(F)$. -/
+@[expose] def familyCmc (F : Set α) : Set (BoundedNonnegFn F → ℝ) :=
   {f | (∀ φ, 0 ≤ f φ) ∧ IsConvexConeFn f ∧ IsMonotoneFn f ∧ IsCoerciveFn f}
 
-/-- Notation 1.2(4): $\mathscr{F}_{cwmc}(F)$, the class of convex weakly strictly monotone
+/-- Section 1 Notation (4): $\mathscr{F}_{cwmc}(F)$, the class of convex weakly strictly monotone
 coercive nonnegative functions on $\ell_\infty^+(F)$. -/
-def familyCwmc (F : Set α) : Set (BoundedNonnegFn F → ℝ) :=
+@[expose] def familyCwmc (F : Set α) : Set (BoundedNonnegFn F → ℝ) :=
   {f | (∀ φ, 0 ≤ f φ) ∧ IsConvexConeFn f ∧ IsWeaklyStrictlyMonotoneFn f ∧ IsCoerciveFn f}
 
 theorem familyCwm_subset_familyCm : familyCwm F ⊆ familyCm F :=
@@ -525,7 +525,7 @@ variable {X : Type*} [NormedAddCommGroup X] {F : Set X}
 
 /-- The distance profile $t \mapsto \|x - t\|$ on a bounded set `F : Set X` as an element of
 $\ell_\infty^+(F)$. -/
-def distProfile (x : X) (hF : IsBounded F) : BoundedNonnegFn F where
+@[expose] def distProfile (x : X) (hF : IsBounded F) : BoundedNonnegFn F where
   toFun t := ‖x - (t : X)‖
   nonneg' _ := norm_nonneg _
   bddAbove' := by
@@ -549,28 +549,30 @@ theorem distProfile_supNorm_le (x : X) (hne : F.Nonempty) (hF : IsBounded F)
     ‖x - (t : X)‖ ≤ ‖x‖ + ‖(t : X)‖ := norm_sub_le _ _
     _ ≤ ‖x‖ + M := by linarith [hM t t.2]
 
-/-- Notation 1.4(1): $r_f(x, F) = f((\|x - a\|)_{a \in F})$. -/
-def genRadius (f : BoundedNonnegFn F → ℝ) (x : X) (hF : IsBounded F) : ℝ :=
+/-- Section 1 Notation(1): $r_f(x, F) = f((\|x - a\|)_{a \in F})$. -/
+@[expose] def genRadius (f : BoundedNonnegFn F → ℝ) (x : X) (hF : IsBounded F) : ℝ :=
   f (distProfile x hF)
 
 theorem genRadius_def (f : BoundedNonnegFn F → ℝ) (x : X) (hF : IsBounded F) :
     genRadius f x hF = f (distProfile x hF) := rfl
 
-/-- Notation 1.4(2): $\mathrm{rad}_V^f(F) = \inf_{v \in V} r_f(v, F)$. -/
-noncomputable def restrictedRad (V : Set X) (f : BoundedNonnegFn F → ℝ) (hF : IsBounded F) : ℝ :=
+/-- Section 1 Notation(2): $\mathrm{rad}_V^f(F) = \inf_{v \in V} r_f(v, F)$. -/
+@[expose] noncomputable def restrictedRad (V : Set X) (f : BoundedNonnegFn F → ℝ)
+    (hF : IsBounded F) : ℝ :=
   sInf ((fun v : X ↦ genRadius f v hF) '' V)
 
 theorem restrictedRad_def (V : Set X) (f : BoundedNonnegFn F → ℝ) (hF : IsBounded F) :
     restrictedRad V f hF = sInf ((fun v : X ↦ genRadius f v hF) '' V) := rfl
 
-/-- Notation 1.4(3): $\mathrm{Cent}_V^f(F) = \{v \in V \mid r_f(v, F) = \mathrm{rad}_V^f(F)\}$. -/
-noncomputable def restrictedCent (V : Set X) (f : BoundedNonnegFn F → ℝ)
+/-- Section 1 Notation(3):
+$\mathrm{Cent}_V^f(F) = \{v \in V \mid r_f(v, F) = \mathrm{rad}_V^f(F)\}$. -/
+@[expose] noncomputable def restrictedCent (V : Set X) (f : BoundedNonnegFn F → ℝ)
     (hF : IsBounded F) : Set X :=
   {v ∈ V | genRadius f v hF = restrictedRad V f hF}
 
-/-- Notation 1.4(4): $\delta\text{-}\mathrm{Cent}_V^f(F) =
+/-- Section 1 Notation(4): $\delta\text{-}\mathrm{Cent}_V^f(F) =
 \{v \in V \mid r_f(v, F) \le \mathrm{rad}_V^f(F) + \delta\}$. -/
-noncomputable def approxRestrictedCent (δ : ℝ) (V : Set X) (f : BoundedNonnegFn F → ℝ)
+@[expose] noncomputable def approxRestrictedCent (δ : ℝ) (V : Set X) (f : BoundedNonnegFn F → ℝ)
     (hF : IsBounded F) : Set X :=
   {v ∈ V | genRadius f v hF ≤ restrictedRad V f hF + δ}
 
@@ -593,33 +595,34 @@ theorem restrictedCent_subset_approxRestrictedCent {δ : ℝ} (hδ : 0 ≤ δ) (
 
 /-- The weighted functional $f_\rho(a) = \sup_{t \in F} \rho(t) a(t)$ for
 $\rho \in \ell_\infty^+(F)$. -/
-noncomputable def weightedFn (ρ : BoundedNonnegFn F) (a : BoundedNonnegFn F) : ℝ :=
+@[expose] noncomputable def weightedFn (ρ : BoundedNonnegFn F) (a : BoundedNonnegFn F) : ℝ :=
   sSup (range fun t : F ↦ ρ t * a t)
 
-/-- Notation 1.4: weighted farthest distance $r_\rho(x, F)$. -/
-noncomputable def weightedRadius (ρ : BoundedNonnegFn F) (x : X) (hF : IsBounded F) : ℝ :=
+/-- Section 1 Notation: weighted farthest distance $r_\rho(x, F)$. -/
+@[expose] noncomputable def weightedRadius (ρ : BoundedNonnegFn F) (x : X)
+    (hF : IsBounded F) : ℝ :=
   genRadius (weightedFn ρ) x hF
 
-/-- Notation 1.4: restricted weighted radius $\mathrm{rad}_V^\rho(F)$. -/
-noncomputable def restrictedWeightedRad (V : Set X) (ρ : BoundedNonnegFn F)
+/-- Section 1 Notation: restricted weighted radius $\mathrm{rad}_V^\rho(F)$. -/
+@[expose] noncomputable def restrictedWeightedRad (V : Set X) (ρ : BoundedNonnegFn F)
     (hF : IsBounded F) : ℝ :=
   restrictedRad V (weightedFn ρ) hF
 
-/-- Notation 1.4: restricted weighted center $\mathrm{Cent}_V^\rho(F)$. -/
-noncomputable def restrictedWeightedCent (V : Set X) (ρ : BoundedNonnegFn F)
+/-- Section 1 Notation: restricted weighted center $\mathrm{Cent}_V^\rho(F)$. -/
+@[expose] noncomputable def restrictedWeightedCent (V : Set X) (ρ : BoundedNonnegFn F)
     (hF : IsBounded F) : Set X :=
   restrictedCent V (weightedFn ρ) hF
 
-/-- Notation 1.4: farthest distance $r(x, F) = \sup_{t \in F} \|x - t\|$. -/
-noncomputable def chebyshevRadius (x : X) (hF : IsBounded F) : ℝ :=
+/-- Section 1 Notation: farthest distance $r(x, F) = \sup_{t \in F} \|x - t\|$. -/
+@[expose] noncomputable def chebyshevRadius (x : X) (hF : IsBounded F) : ℝ :=
   weightedRadius (BoundedNonnegFn.const 1 zero_le_one) x hF
 
-/-- Notation 1.4: restricted Chebyshev radius $\mathrm{rad}_V(F)$. -/
-noncomputable def restrictedChebyshevRad (V : Set X) (hF : IsBounded F) : ℝ :=
+/-- Section 1 Notation: restricted Chebyshev radius $\mathrm{rad}_V(F)$. -/
+@[expose] noncomputable def restrictedChebyshevRad (V : Set X) (hF : IsBounded F) : ℝ :=
   restrictedWeightedRad V (BoundedNonnegFn.const 1 zero_le_one) hF
 
-/-- Notation 1.4: restricted Chebyshev center $\mathrm{Cent}_V(F)$. -/
-noncomputable def restrictedChebyshevCent (V : Set X) (hF : IsBounded F) : Set X :=
+/-- Section 1 Notation: restricted Chebyshev center $\mathrm{Cent}_V(F)$. -/
+@[expose] noncomputable def restrictedChebyshevCent (V : Set X) (hF : IsBounded F) : Set X :=
   restrictedWeightedCent V (BoundedNonnegFn.const 1 zero_le_one) hF
 
 theorem bddBelow_genRadius_image (V : Set X) {f : BoundedNonnegFn F → ℝ}
@@ -639,8 +642,10 @@ theorem le_restrictedRad_iff {V : Set X} (hV : V.Nonempty)
   exact le_csInf (hV.image _) (by rintro _ ⟨v, hv, rfl⟩; exact h v hv)
 
 theorem approxRestrictedCent_nonempty {V : Set X} (hV : V.Nonempty)
-    {f : BoundedNonnegFn F → ℝ} (hF : IsBounded F) {δ : ℝ} (hδ : 0 < δ) :
+    {f : BoundedNonnegFn F → ℝ} (hf : ∀ φ, 0 ≤ f φ) (hF : IsBounded F)
+    {δ : ℝ} (hδ : 0 < δ) :
     (approxRestrictedCent δ V f hF).Nonempty := by
+  have _ := bddBelow_genRadius_image V hf hF
   have hlt : restrictedRad V f hF < restrictedRad V f hF + δ := lt_add_of_pos_right _ hδ
   obtain ⟨_, ⟨v, hv, rfl⟩, hvlt⟩ := exists_lt_of_csInf_lt (hV.image _) hlt
   exact ⟨v, hv, hvlt.le⟩
@@ -757,7 +762,7 @@ theorem genRadius_le_liminf_of_tendstoTau (mode : TopologyMode) (hne : F.Nonempt
 
 /-- For $f \in \mathscr{F}_{cm}(F)$ and $F \subseteq X$ bounded, the canonical bidual extension
 $\Lambda \mapsto f((\|\Lambda - \iota(t)\|)_{t \in F})$ (Veselý 1997, Proposition 1.4(iv)). -/
-noncomputable def genRadiusDoubleDual (f : BoundedNonnegFn F → ℝ)
+@[expose] noncomputable def genRadiusDoubleDual (f : BoundedNonnegFn F → ℝ)
     (Λ : StrongDual ℝ (StrongDual ℝ X)) (hF : IsBounded F) : ℝ :=
   f { toFun := fun t ↦ ‖Λ - NormedSpace.inclusionInDoubleDual ℝ X (t : X)‖
       nonneg' := fun _ ↦ norm_nonneg _
@@ -777,7 +782,7 @@ theorem genRadiusDoubleDual_apply_inclusion (f : BoundedNonnegFn F → ℝ) (x :
     (hF : IsBounded F) :
     genRadiusDoubleDual f (NormedSpace.inclusionInDoubleDual ℝ X x) hF = genRadius f x hF := by
   simp only [genRadiusDoubleDual, genRadius]
-  congr 1
+  refine congrArg f ?_
   ext t
   simp only [distProfile_apply, ← map_sub]
   exact (NormedSpace.inclusionInDoubleDualLi ℝ (E := X)).norm_map (x - (t : X))
@@ -792,23 +797,23 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
 /-- The $\delta$-metric projection set
 $P_V(x, \delta) = \{v \in V \mid \|v - x\| < d(x, V) + \delta\}$. -/
-def approxMetricProjSet (V : Set X) (x : X) (δ : ℝ) : Set X :=
+@[expose] def approxMetricProjSet (V : Set X) (x : X) (δ : ℝ) : Set X :=
   {v ∈ V | ‖v - x‖ < infDist x V + δ}
 
-/-- Definition 1.3(a): a `mode`-closed subset `V` of `X` is **$\tau$-strongly proximinal** if
+/-- Definition 1.2(a): a `mode`-closed subset `V` of `X` is **$\tau$-strongly proximinal** if
 `P_V(x)` is nonempty for every `x : X` and for every `mode`-neighborhood `W` of `0`, there exists
 `δ > 0` such that `P_V(x, δ) ⊆ P_V(x) + W`. -/
-def IsTauStronglyProximinal (mode : TopologyMode) (V : Set X) : Prop :=
+@[expose] def IsTauStronglyProximinal (mode : TopologyMode) (V : Set X) : Prop :=
   ∀ x : X, (NormedSpace.metricProjSet V x).Nonempty ∧
     ∀ W : Set X, IsNhdsTau mode 0 W →
       ∃ δ : ℝ, 0 < δ ∧
         approxMetricProjSet V x δ ⊆
           {z : X | ∃ p ∈ NormedSpace.metricProjSet V x, ∃ w ∈ W, z = p + w}
 
-/-- Definition 1.3(b): a `mode`-closed subset `V` of `X` is **approximatively $\tau$-compact** if
+/-- Definition 1.2(b): a `mode`-closed subset `V` of `X` is **approximatively $\tau$-compact** if
 for every `x : X` and every sequence `v : ℕ → X` in `V` satisfying `‖x - v n‖ → infDist x V`,
 `(v n)` has a `mode`-convergent subsequence with limit in `V`. -/
-def IsApproxTauCompact (mode : TopologyMode) (V : Set X) : Prop :=
+@[expose] def IsApproxTauCompact (mode : TopologyMode) (V : Set X) : Prop :=
   ∀ x : X, ∀ v : ℕ → X, (∀ n, v n ∈ V) →
     Tendsto (fun n ↦ ‖x - v n‖) atTop (𝓝 (infDist x V)) → HasSubseqTau mode V v
 
@@ -817,16 +822,17 @@ def IsApproxTauCompact (mode : TopologyMode) (V : Set X) : Prop :=
 abbrev FunctionFamily (X : Type*) :=
   ∀ F : Set X, Set (BoundedNonnegFn F → ℝ)
 
-/-- Definition 1.5(a): the triplet `(X, V, 𝔉)` has the **restricted $\mathscr{F}$-center property**
+/-- Definition 1.3(a): the triplet `(X, V, 𝔉)` has the **restricted $\mathscr{F}$-center property**
 ($\mathscr{F}$-rcp) if $\mathrm{Cent}_V^f(F) \neq \emptyset$ for all $F \in \mathfrak{F}$ and
 $f \in \mathscr{F}(F)$. -/
-def HasRestrictedFCenterProp (V : Set X) (𝔉 : Set (Set X)) (ℱ : FunctionFamily X) : Prop :=
+@[expose] def HasRestrictedFCenterProp (V : Set X) (𝔉 : Set (Set X))
+    (ℱ : FunctionFamily X) : Prop :=
   ∀ F ∈ 𝔉, ∀ hF : IsBounded F, ∀ f ∈ ℱ F, (restrictedCent V f hF).Nonempty
 
-/-- Definition 1.5(b): the triplet `(X, V, 𝔉)` has **$\tau$-$\mathscr{F}$-property-$(P_1)$** if
+/-- Definition 1.3(b): the triplet `(X, V, 𝔉)` has **$\tau$-$\mathscr{F}$-property-$(P_1)$** if
 $\mathrm{Cent}_V^f(F) \neq \emptyset$ and for all `mode`-neighborhoods `W` of `0`, there exists
-`δ > 0` such that $\delta\text{-}\mathrm{Cent}_V^f(F) \subseteq \mathrm{Cent}_V^f(F) + W$. -/
-def HasTauFPropertyP1 (mode : TopologyMode) (V : Set X) (𝔉 : Set (Set X))
+`δ > 0` such that $\delta\text{-}\mathrm{Cent}_V^f(F) \subseteq \mathrm{Cent}_V^f(F) + W`. -/
+@[expose] def HasTauFPropertyP1 (mode : TopologyMode) (V : Set X) (𝔉 : Set (Set X))
     (ℱ : FunctionFamily X) : Prop :=
   ∀ F ∈ 𝔉, ∀ hF : IsBounded F, ∀ f ∈ ℱ F,
     (restrictedCent V f hF).Nonempty ∧
@@ -835,11 +841,11 @@ def HasTauFPropertyP1 (mode : TopologyMode) (V : Set X) (𝔉 : Set (Set X))
           approxRestrictedCent δ V f hF ⊆
             {z : X | ∃ p ∈ restrictedCent V f hF, ∃ w ∈ W, z = p + w}
 
-/-- Definition 1.5(c): the triplet `(X, V, 𝔉)` has the **$\mathscr{F}$-simultaneous approximative
+/-- Definition 1.3(c): the triplet `(X, V, 𝔉)` has the **$\mathscr{F}$-simultaneous approximative
 $\tau$-compactness property** ($\tau$-$\mathscr{F}$-SACP) if for all $F \in \mathfrak{F}$,
 $f \in \mathscr{F}(F)$, and every `(v n)` in `V` with $r_f(v_n, F) \to \mathrm{rad}_V^f(F)$,
 `(v n)` has a `mode`-convergent subsequence with limit in `V`. -/
-def HasTauFSACP (mode : TopologyMode) (V : Set X) (𝔉 : Set (Set X))
+@[expose] def HasTauFSACP (mode : TopologyMode) (V : Set X) (𝔉 : Set (Set X))
     (ℱ : FunctionFamily X) : Prop :=
   ∀ F ∈ 𝔉, ∀ hF : IsBounded F, ∀ f ∈ ℱ F, ∀ v : ℕ → X, (∀ n, v n ∈ V) →
     Tendsto (fun n ↦ genRadius f (v n) hF) atTop (𝓝 (restrictedRad V f hF)) →
@@ -850,7 +856,7 @@ $\tau$-compactness property** (weighted-$\tau$-SACP) if for all $F \in \mathfrak
 nontrivial bounded weights $\rho \in \ell_\infty^+(F)$ (i.e., `∃ t : F, 0 < ρ t`), and any
 sequence `(v n)` in `V` with $r_\rho(v_n, F) \to \mathrm{rad}_V^\rho(F)$, `(v n)` has a
 `mode`-convergent subsequence in `V`. -/
-def HasWeightedTauSACP (mode : TopologyMode) (V : Set X) (𝔉 : Set (Set X)) : Prop :=
+@[expose] def HasWeightedTauSACP (mode : TopologyMode) (V : Set X) (𝔉 : Set (Set X)) : Prop :=
   ∀ F ∈ 𝔉, ∀ hF : IsBounded F, ∀ ρ : BoundedNonnegFn F, (∃ t : F, 0 < ρ t) →
     ∀ v : ℕ → X, (∀ n, v n ∈ V) →
       Tendsto (fun n ↦ weightedRadius ρ (v n) hF) atTop (𝓝 (restrictedWeightedRad V ρ hF)) →
@@ -878,7 +884,7 @@ theorem HasTauFSACP.nonempty_restrictedCent {mode : TopologyMode} {V : Set X}
     {f : BoundedNonnegFn F → ℝ} (hf : f ∈ ℱ F) (hf_cm : f ∈ familyCm F) :
     (restrictedCent V f hF).Nonempty := by
   have hex (n : ℕ) : ∃ v ∈ V, genRadius f v hF ≤ restrictedRad V f hF + 1 / ((n : ℝ) + 1) :=
-    approxRestrictedCent_nonempty hV_ne hF (by positivity)
+    approxRestrictedCent_nonempty hV_ne hf_cm.1 hF (by positivity)
   choose v hvV hv_le using hex
   have hlim : Tendsto (fun n ↦ genRadius f (v n) hF) atTop (𝓝 (restrictedRad V f hF)) := by
     have hup : Tendsto (fun n : ℕ ↦ restrictedRad V f hF + 1 / ((n : ℝ) + 1)) atTop
@@ -901,47 +907,47 @@ section GeometryProperties
 
 variable (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X]
 
-/-- Definition 1.7(a) (Vlasov 1973): `X` is **$\tau$-compactly locally uniformly rotund**
+/-- Definition 1.5(a) (Vlasov 1973): `X` is **$\tau$-compactly locally uniformly rotund**
 ($\tau$-CLUR) if for every $x \in S_X$ and every sequence $(x_n) \subseteq B_X$ with
 $\|\frac{1}{2}(x_n + x)\| \to 1$, `(x n)` has a `mode`-convergent subsequence. -/
-def IsTauCLUR (mode : TopologyMode) : Prop :=
+@[expose] def IsTauCLUR (mode : TopologyMode) : Prop :=
   ∀ x : X, ‖x‖ = 1 → ∀ u : ℕ → X, (∀ n, ‖u n‖ ≤ 1) →
     Tendsto (fun n ↦ ‖(2 : ℝ)⁻¹ • (u n + x)‖) atTop (𝓝 1) → HasSubseqTau mode univ u
 
-/-- Definition 1.7(b) (Bandyopadhyay–Huang–Lin 2004, sequential double-limit form): `X` is
+/-- Definition 1.5(b) (Bandyopadhyay–Huang–Lin 2004, sequential double-limit form): `X` is
 **$\tau$-almost locally uniformly rotund** ($\tau$-ALUR) if for all $x, x_n \in S_X$ and
 $h_m \in S_{X^*}$ such that $\lim_m \lim_n h_m(\frac{1}{2}(x_n + x)) = 1$,
 $x_n \xrightarrow{\tau} x$. -/
-def IsTauALURDoubleLimit (mode : TopologyMode) : Prop :=
+@[expose] def IsTauALURDoubleLimit (mode : TopologyMode) : Prop :=
   ∀ (x : X) (u : ℕ → X) (h : ℕ → StrongDual ℝ X) (c : ℕ → ℝ),
     ‖x‖ = 1 → (∀ n, ‖u n‖ = 1) → (∀ m, ‖h m‖ = 1) →
     (∀ m, Tendsto (fun n ↦ h m ((2 : ℝ)⁻¹ • (u n + x))) atTop (𝓝 (c m))) →
     Tendsto c atTop (𝓝 1) → TendstoTau mode u x
 
-/-- Definition 1.7(b) (Bandyopadhyay–Huang–Lin 2004, norm-attaining functional characterization):
+/-- Definition 1.5(b) (Bandyopadhyay–Huang–Lin 2004, norm-attaining functional characterization):
 `X` is **$\tau$-ALUR** if for every $f \in NA(X)$ and every sequence $(x_n) \subseteq B_X$ with
 $f(x_n) \to 1$, `(x n)` is `mode`-convergent. -/
-def IsTauALUR (mode : TopologyMode) : Prop :=
+@[expose] def IsTauALUR (mode : TopologyMode) : Prop :=
   ∀ f ∈ normAttainingDuals (X := X), ∀ u : ℕ → X, (∀ n, ‖u n‖ ≤ 1) →
     Tendsto (fun n ↦ f (u n)) atTop (𝓝 1) → ∃ x : X, TendstoTau mode u x
 
-/-- Definition 1.8 (Namioka–Phelps 1975): `X` has the **Namioka–Phelps property** if weak-*
+/-- Definition 1.6 (Namioka–Phelps 1975): `X` has the **Namioka–Phelps property** if weak-*
 and norm convergence coincide on the dual unit sphere $S_{X^*}$. -/
-def HasNamiokaPhelps : Prop :=
+@[expose] def HasNamiokaPhelps : Prop :=
   ∀ f : StrongDual ℝ X, ∀ fn : ℕ → StrongDual ℝ X,
     ‖f‖ = 1 → (∀ n, ‖fn n‖ = 1) →
     Tendsto (fun n ↦ StrongDual.toWeakDual (fn n)) atTop (𝓝 (StrongDual.toWeakDual f)) →
     Tendsto fn atTop (𝓝 f)
 
-/-- Definition 1.9(b): `X` is **Fréchet smooth** if the norm function `x ↦ ‖x‖` is Fréchet
+/-- Definition 1.7(b): `X` is **Fréchet smooth** if the norm function `x ↦ ‖x‖` is Fréchet
 differentiable at every point of the unit sphere $S_X$. -/
-def IsFrechetSmooth : Prop :=
+@[expose] def IsFrechetSmooth : Prop :=
   ∀ x : X, ‖x‖ = 1 → DifferentiableAt ℝ (norm : X → ℝ) x
 
 variable {X}
 
 /-- Forward implication from the double-limit definition of $\tau$-ALUR to the `NA(X)`
-characterization (Definition 1.7(b)). -/
+characterization (Definition 1.5(b)). -/
 theorem IsTauALURDoubleLimit.toIsTauALUR {mode : TopologyMode}
     (h : IsTauALURDoubleLimit X mode) : IsTauALUR X mode := by
   intro f hf u hu_ball hfu

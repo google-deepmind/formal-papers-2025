@@ -59,14 +59,14 @@ theorem (`W(Φ)` is convex whenever `dim_ℂ H ≥ 2`).
     `hilbertAntilinearAdjoint`, `hilbertRealAdjoint`, `realSpectrum_hilbertRealAdjoint`,
     `realApproxPointSpectrum_hilbertRealAdjoint`, `realSurjectiveSpectrum_hilbertRealAdjoint`.
   - Definition 6.1: `hilbertNumericalRange`, `hilbertNumericalRadius`.
-  - Theorem 6.2 (`\label{L1}`): `closedBall_subset_hilbertNumericalRange_add`.
-  - Corollary 6.3 (`\label{C4}`): `hilbertNumericalRange_add_eq_iUnion_closedBall`,
+  - Theorem 6.2 (`main.tex:926-931`): `closedBall_subset_hilbertNumericalRange_add`.
+  - Corollary 6.3 (`main.tex:971-983`): `hilbertNumericalRange_add_eq_iUnion_closedBall`,
     `hilbertNumericalRange_add_smul_subset`,
     `hilbertNumericalRange_subset_hilbertNumericalRange_add`.
-  - Theorem 6.4 (`\label{theo:convexity}`): `convex_hilbertNumericalRange`.
+  - Theorem 6.4 (`main.tex:1009-1012`): `convex_hilbertNumericalRange`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_04347
 
@@ -466,7 +466,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
 /-- **Definition 6.1** (part 1): the numerical range `W(Φ) = {⟪x, Φ x⟫_ℂ : x ∈ H, ‖x‖ = 1}` of a
 real-linear operator `Φ : H →L[ℝ] H` on a complex Hilbert space `H`. -/
-def hilbertNumericalRange (Φ : H →L[ℝ] H) : Set ℂ :=
+@[expose] def hilbertNumericalRange (Φ : H →L[ℝ] H) : Set ℂ :=
   {z : ℂ | ∃ x : H, ‖x‖ = 1 ∧ inner ℂ x (Φ x) = z}
 
 /-- **Definition 6.1** (part 2): the numerical radius `w(Φ) = sup {|λ| : λ ∈ W(Φ)}` of a
@@ -475,14 +475,13 @@ noncomputable def hilbertNumericalRadius (Φ : H →L[ℝ] H) : ℝ :=
   sSup (norm '' hilbertNumericalRange Φ)
 
 theorem hilbertNumericalRadius_def (Φ : H →L[ℝ] H) :
-    hilbertNumericalRadius Φ = sSup (norm '' hilbertNumericalRange Φ) := rfl
+    hilbertNumericalRadius Φ = sSup (norm '' hilbertNumericalRange Φ) := by rfl
 
 lemma mem_hilbertNumericalRange_iff {Φ : H →L[ℝ] H} {z : ℂ} :
-    z ∈ hilbertNumericalRange Φ ↔ ∃ x : H, ‖x‖ = 1 ∧ inner ℂ x (Φ x) = z := Iff.rfl
+    z ∈ hilbertNumericalRange Φ ↔ ∃ x : H, ‖x‖ = 1 ∧ inner ℂ x (Φ x) = z := by exact Iff.rfl
 
 lemma inner_apply_self_mem_hilbertNumericalRange (Φ : H →L[ℝ] H) {x : H} (hx : ‖x‖ = 1) :
-    inner ℂ x (Φ x) ∈ hilbertNumericalRange Φ :=
-  ⟨x, hx, rfl⟩
+    inner ℂ x (Φ x) ∈ hilbertNumericalRange Φ := by exact ⟨x, hx, rfl⟩
 
 lemma hilbertNumericalRange_restrictScalars_eq (T : H →L[ℂ] H) :
     hilbertNumericalRange (T.restrictScalars ℝ) = T.numericalRange := by
@@ -535,7 +534,7 @@ theorem hilbertNumericalRange_eq_banachNumericalRange [CompleteSpace H] (Φ : H 
     rw [hxstar_eq]
     rfl
 
-/-- **Theorem 6.2** (`\label{L1}` in source): if `H` is a complex Hilbert space of dimension at
+/-- **Theorem 6.2** (`main.tex:926-931`): if `H` is a complex Hilbert space of dimension at
 least `2`, `T : H →L[ℂ] H`, `A : H →L⋆[ℂ] H`, and `x ∈ H` satisfies `‖x‖ = 1`, then
 `{z ∈ ℂ | ‖z - ⟪x, T x⟫_ℂ‖ ≤ ‖⟪x, A x⟫_ℂ‖} ⊆ W(T + A)`. -/
 theorem closedBall_subset_hilbertNumericalRange_add [CompleteSpace H]
@@ -553,7 +552,7 @@ theorem closedBall_subset_hilbertNumericalRange_add [CompleteSpace H]
       norm_num
   exact closedBall_subset_banachNumericalRange_add hdim T A hpair
 
-/-- **Corollary 6.3 (i)** (`\label{C4}` in source): if `2 ≤ Module.rank ℂ H`, then
+/-- **Corollary 6.3 (i)** (`main.tex:971-983`): if `2 ≤ Module.rank ℂ H`, then
 `W(T + A) = ⋃_{‖x‖ = 1} {z ∈ ℂ | ‖z - ⟪x, T x⟫_ℂ‖ ≤ ‖⟪x, A x⟫_ℂ‖}`. -/
 theorem hilbertNumericalRange_add_eq_iUnion_closedBall [CompleteSpace H]
     (hdim : 2 ≤ Module.rank ℂ H) (T : H →L[ℂ] H) (A : H →L⋆[ℂ] H) :

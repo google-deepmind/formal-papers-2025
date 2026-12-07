@@ -1,14 +1,16 @@
 # Formalization of `arXiv:2506.05541` — *The coordinate functions of the Heighway dragon curve*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-Source: Danilo Antonio Caprio, *The coordinate functions of the Heighway dragon curve*, [`arXiv:2506.05541v1`](https://arxiv.org/abs/2506.05541) (2025-06-24), `dragoncurve.tex`.
+Source: Danilo Antonio Caprio, *The coordinate functions of the Heighway dragon curve*, [`arXiv:2506.05541v2`](https://arxiv.org/abs/2506.05541) (2025-06-24), `dragoncurve.tex`.
 
-All items below concern compiled material preceding `\end{document}` in `arXiv:2506.05541v1` and are verified by compiling Lean counterexamples on the genuine dragon-curve objects together with repaired formal theorems.
+All items below concern compiled material preceding `\end{document}` in `arXiv:2506.05541v2` and are verified by compiling Lean counterexamples on the genuine dragon-curve objects together with repaired formal theorems.
 
 ### 1. Angle Alphabet Excludes Negative Multiples (Section 2, line 151)
 
-- **Source location**: Section 2 (`dragoncurve.tex`, line 151, `arXiv:2506.05541v1`).
+- **Source location**: Section 2 (`dragoncurve.tex`, line 151, `arXiv:2506.05541v2`).
 - **Note**: The text sets $B := \{n\alpha : n \ge 0\}$ and defines $\psi : B^* \to B^*$ recursively starting from $b_0 = 0$ via $(a_i + \alpha), (a_i - \alpha)$ and $(a_i - \alpha), (a_i + \alpha)$, concluding $b_k = \psi^k(b_0) \in B^*$. When $\alpha > 0$, subtracting $\alpha$ immediately leaves the nonnegative set $B$: at step $k = 1$, $b_1 = (\alpha, -\alpha)$, and $-\alpha < 0$ is not of the form $n\alpha$ for any $n \in \mathbb{N}$. (In Section 3 line 478, the rational case $\alpha = \frac{p}{q} 2\pi$ identifies segment angles with $\{0, \alpha, \dots, (q-1)\alpha\}$ modulo $2\pi$.)
 - **Lean counterexample**: `Papers.arxiv_2506_05541.erratum_angle_alphabet_nonneg_false` in `Papers/arxiv_2506_05541/MainTheorem.lean` evaluates the classical Heighway dragon curve $\theta = \pi / 2$ ($\alpha = \pi / 4$) at $k = 1$ (0-based index $1$, corresponding to the second segment) and proves:
   - `dragonAngle (dragonAlpha (Real.pi / 2)) 1 ⟨1, by decide⟩ = -(Real.pi / 4)`, and
@@ -17,7 +19,7 @@ All items below concern compiled material preceding `\end{document}` in `arXiv:2
 
 ### 2. Fixed-$m$ Irrational-Angle Covering and Dimension Transfer (Section 4, lines 716–771)
 
-- **Source location**: Section 4 (`dragoncurve.tex`, lines 716–771, `arXiv:2506.05541v1`), in the irrational-angle proof of Theorem 2.2.
+- **Source location**: Section 4 (`dragoncurve.tex`, lines 716–771, `arXiv:2506.05541v2`), in the irrational-angle proof of Theorem 2.2.
 - **Note**: For an irrational angle $\alpha = (\pi - \theta) / 2$ and a sequence of rational angles $\alpha_m = \frac{p_m}{q_m} 2\pi$ with $\|x_{\theta_m} - x_\theta\|_\infty < 2^{-(m+1)}$, the proof takes a single fixed $m$ and claims:
   1. *(Lower bound, lines 732–746)*: $X_\theta$ cannot be covered by $2^{k-1}(\lfloor \lambda_1 / (2(\cos\alpha_m)^k)\rfloor - 1)$ cubes of side $2^{-k}$ for all sufficiently large $k \ge m$, and hence $\dim X_\theta \ge 1 - \frac{\log\cos\alpha_m}{\log 2}$;
   2. *(Upper bound, lines 755–767)*: $X_\theta$ is covered by $2^k(\lfloor 2^{k+1} / (|2\cos\alpha_m|^{k-1}(|2\cos\alpha_m| - 1))\rfloor + 1) + 2^k$ cubes of side $2^{-k}$ for all $k \ge m$, and hence $\dim_B X_\theta \le 1 - \frac{\log\cos\alpha_m}{\log 2}$.
@@ -34,7 +36,7 @@ All items below concern compiled material preceding `\end{document}` in `arXiv:2
 
 - **Title**: *The coordinate functions of the Heighway dragon curve*
 - **Author**: Danilo Antonio Caprio
-- **Source**: [`arXiv:2506.05541v1`](https://arxiv.org/abs/2506.05541) (2025-06-24; LaTeX source `dragoncurve.tex`)
+- **Source**: [`arXiv:2506.05541v2`](https://arxiv.org/abs/2506.05541) (2025-06-24; LaTeX source `dragoncurve.tex`)
 - **Copyright**: Copyright © 2025 Danilo Antonio Caprio (retained by the author under the CC BY 4.0 license)
 - **Source Paper License**: Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); full legal text at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original work and this adapted formalization are provided as-is without warranties of any kind (see Section 5 of the [CC BY 4.0 legal code](https://creativecommons.org/licenses/by/4.0/legalcode)).
@@ -42,7 +44,7 @@ All items below concern compiled material preceding `\end{document}` in `arXiv:2
 
 ## Scope
 
-This formalization establishes under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`, zero custom axioms, and zero megatheorems every mathematical definition, proposition, lemma, and theorem from Sections 2, 3, and 4 of `arXiv:2506.05541v1` across the full angle range $\theta \in (\pi / 3, 5\pi / 3)$ with $\alpha = (\pi - \theta) / 2$:
+This formalization establishes under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`, zero custom axioms, and zero megatheorems every mathematical definition, proposition, lemma, and theorem from Sections 2, 3, and 4 of `arXiv:2506.05541v2` across the full angle range $\theta \in (\pi / 3, 5\pi / 3)$ with $\alpha = (\pi - \theta) / 2$:
 
 - **Coordinate parametrization and uniform convergence (Section 2)**: the alternating angle-word substitution $\psi$, angle words $b_k$, piecewise-affine approximations $x_{\theta,k}, y_{\theta,k} \in \mathcal{C}[0,1]$ (Proposition 1), uniform Cauchy convergence to $x_\theta, y_\theta$ (Lemma 2.1), reflection symmetries $\theta \mapsto 2\pi - \theta$, and the planar graphs $X_\theta, Y_\theta \subseteq \mathbb{R}^2$.
 - **Auxiliary structural and covering results (Section 3)**: dyadic nodal persistence $x_\theta(j / 2^k) = x_{\theta,k}(j / 2^k)$ and $y_\theta(j / 2^k) = y_{\theta,k}(j / 2^k)$ (Lemma 3.1), the $2^{-k}$-mesh covering upper bound (Lemma 3.2), the angle-multiplicity relation $\sim$ (Definition 3.3) and Pascal's triangle binomial profile (Lemma 3.4), the rational-angle $2^{-k}$-mesh non-covering lower bound (Lemma 3.5) together with its uniform extension across all $\theta \in (\pi/3, 5\pi/3) \setminus \{\pi\}$, and continuous dependence on $\theta$ with uniform convergence along sequences of rational angles (Lemma 3.6).
@@ -54,7 +56,7 @@ This formalization establishes under standard Lean axioms (`propext`, `Classical
 *Notes*:
 1. Section 5 poses three unnumbered open problems (exact Hausdorff dimension equality $\dim_{\mathrm{H}}(X_\theta) = \dim_{\mathrm{H}}(Y_\theta) = 1 - \log(\cos\alpha)/\log 2$ for general $\theta$, self-intersection vs box-counting dimension, and interior/measure/complement-connectedness of $\mathcal{D}_\alpha$), and Remark 1 mentions without proof that $\dim_{\mathrm{H}}(X_{\pi/2}) = \dim_{\mathrm{H}}(Y_{\pi/2}) = 3/2$ (citing Allaart–Kawamura). These are unproved open questions rather than claimed theorems of the paper.
 2. The source archive contains `dragoncurve.tex` and `SOURCE_LICENSE.txt` (the illustrative `.png` figures are not included in the source archive); every mathematical object and theorem is formalized directly from the compiled TeX source.
-3. Two formalization discrepancies identified in `arXiv:2506.05541v1` (the angle-alphabet sign restriction in Section 2 line 151 and the fixed-$m$ irrational-angle transfer inequalities in Section 4 lines 716–771) are documented with compiling Lean counterexamples and amended statements in `## Formalization Notes`.
+3. Two formalization discrepancies identified in `arXiv:2506.05541v2` (the angle-alphabet sign restriction in Section 2 line 151 and the fixed-$m$ irrational-angle transfer inequalities in Section 4 lines 716–771) are documented with compiling Lean counterexamples and amended statements in `## Formalization Notes`.
 
 ## Source-to-Module Map
 

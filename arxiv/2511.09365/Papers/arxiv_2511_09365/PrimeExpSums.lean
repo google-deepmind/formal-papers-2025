@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ben Green, Mehtaab Sawhney, "Bounds for
-   monochromatic solutions to $\{x+y,xy\}$", arXiv:2511.09365, https://arxiv.org/abs/2511.09365v1.
+   monochromatic solutions to $\{x+y,xy\}$", arXiv:2511.09365, https://arxiv.org/abs/2511.09365v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -45,7 +45,7 @@ von Mangoldt Weyl lemma, all under standard Lean axioms.
 
 ## Source correspondence
 
-`sums-products-main.tex` (`arXiv:2511.09365v1`), Appendix B
+`sums-products-main.tex` (`arXiv:2511.09365v2`), Appendix B
 (`\label{appC}`, lines 1069--1105):
 * `\label{log-free-weyl}`: `log_free_weyl` and
   `log_free_weyl_erratum_counterexample`.
@@ -53,7 +53,7 @@ von Mangoldt Weyl lemma, all under standard Lean axioms.
 
 ## Formalization Notes
 
-* In `\label{log-free-weyl}` (`\label{log-free-0}`, line 1076 of `arXiv:2511.09365v1`), the
+* In `\label{log-free-weyl}` (`\label{log-free-0}`, line 1076 of `arXiv:2511.09365v2`), the
   approximation bound is printed as $\|\theta q\|_{\mathbb{R}/\mathbb{Z}} \le \varepsilon^{O_m(1)}
   X^{-m}$ with a missing minus sign in the exponent of $\varepsilon$ (whereas `\label{with-logs}`
   on line 1082 and line 1085 show $\eta X^m \ll \varepsilon^{-1}$). This literal positive exponent

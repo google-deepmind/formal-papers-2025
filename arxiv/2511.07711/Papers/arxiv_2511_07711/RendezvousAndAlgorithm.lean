@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Felipe Arenas-Uribe, Hasan A. Poonawala,
    Jesse B. Hoagg, "Geometric Conditions for Lossless Convexification in Linear Optimal Control
    with Discrete-Valued Inputs: Real-Time Implementation for Spacecraft Rendezvous",
-   arXiv:2511.07711 (v1), https://arxiv.org/abs/2511.07711v1. Original paper copyright (c) 2026
+   arXiv:2511.07711 (v3), https://arxiv.org/abs/2511.07711v3. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Linter.Style
 # Spacecraft Rendezvous Dynamics, ZOH Discretization, and Time-Horizon Bisection
 
 Formalizes Section 5 of `main.tex`
-(`arXiv:2511.07711v1`):
+(`arXiv:2511.07711v3`):
 
 - **Yamanaka–Ankersen (YA) relative orbital motion**: Keplerian orbital radius $r_c(\nu)$,
   angular momentum $h = \sqrt{\mu a (1 - e^2)}$, angular rate $\dot{\nu} = h / r_c^2$, the
@@ -61,7 +61,7 @@ Formalizes Section 5 of `main.tex`
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2511.07711v1`, Section 5):
+`main.tex` (`arXiv:2511.07711v3`, Section 5):
 - Section 5 (`main.tex:436-468`): `keplerAngularMomentum`,
   `keplerOrbitalRadius`, `keplerTrueAnomalyRate`, `yaStateMatrix`, `yaInputMatrix`,
   `yaPair_isControllable`, `yaStateMatrix_continuousOn`, `rendezvousInputSet_satisfies_A1`.

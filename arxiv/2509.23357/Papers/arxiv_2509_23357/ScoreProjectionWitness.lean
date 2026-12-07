@@ -258,6 +258,20 @@ theorem hasSmoothManifoldDensity_unitCircle_uniform :
     ⟨Set.univ, isOpen_univ, mem_univ p, fun _ ↦ (2 * Real.pi)⁻¹, contDiffOn_const,
       fun _ _ ↦ rfl⟩⟩, fun _ _ ↦ by positivity⟩
 
+/-- Integration against `unitCircleUniformMeasure` reduces to the interval integral over
+$(-\pi, \pi)$. -/
+theorem integral_unitCircleUniformMeasure {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (g : EuclideanSpace ℝ (Fin 2) → F) :
+    ∫ y, g y ∂unitCircleUniformMeasure =
+      ∫ θ in (-Real.pi)..Real.pi,
+        (2 * Real.pi)⁻¹ • g (Real.cos θ • EuclideanSpace.single 0 (1 : ℝ) +
+          Real.sin θ • EuclideanSpace.single 1 (1 : ℝ)) := by
+  rw [unitCircleUniformMeasure_def, integral_withDensity_eq_integral_toReal_smul
+    measurable_const (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top),
+    integral_manifoldVolume_unitCircle]
+  exact intervalIntegral.integral_congr fun θ _ ↦ by
+    rw [ENNReal.toReal_ofReal (by positivity)]; rfl
+
 /-- Joint non-vacuity witness instantiating Theorem 1 (`uniformScoreProjectionJacobian`,
 `uniformScoreProjectionJacobian_tweedie`) and Corollary 2 (`tendsto_scoreProjector_tangentProj`)
 on the curved compact manifold $(\mathbb{S}^1, \mathrm{Unif}(\mathbb{S}^1))$ with radius

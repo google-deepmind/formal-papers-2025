@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaetano Agazzotti, Jean-Philippe Aguilar,
    "Fast and explicit European option pricing under tempered stable processes", arXiv:2510.01211
-   (v1), https://arxiv.org/abs/2510.01211. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2510.01211. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 
 Formalization of Sections 5.1–5.2 (`sections/6_particular_cases.tex`, lines 8–49) and the
 admissibility check for the Section 7.1 benchmark parameters (`sections/7_numerical_results.tex`,
-Eq. `(7.1)`, lines 29–41) of Agazzotti and Aguilar (`arXiv:2510.01211v1`) under standard Lean
+Eq. `(7.1)`, lines 29–41) of Agazzotti and Aguilar (`arXiv:2510.01211v2`) under standard Lean
 axioms.
 
 ## Main declarations
@@ -277,7 +277,7 @@ theorem kobolEURPrice_pos_moneyness_eq_tsum_triple {S₀ K r q αPos αNeg β la
       hS₀ hK hαPos hlamPos hαNeg hlamNeg hT hdio hk
 
 /-- **Section 5.1 sign erratum** (`sections/6_particular_cases.tex`, `\eqref{eur-series-KoBoL}`,
-line 16, `arXiv:2510.01211v1`): replacing `- e^{\gamma T}` by `+ e^{\gamma T}` fails on the
+line 16, `arXiv:2510.01211v2`): replacing `- e^{\gamma T}` by `+ e^{\gamma T}` fails on the
 KoBoL model (inheriting the sign error from Eq. `(4.18)`). -/
 theorem kobolEURPrice_eq_tsum_ne_source_plus_sign :
     let αPos : ℝ := 1; let αNeg : ℝ := 2; let β : ℝ := Real.sqrt 2 - 1
@@ -464,7 +464,7 @@ theorem cgmyEURPrice_pos_moneyness_eq_tsum_triple {S₀ K r q C G M Y T : ℝ}
     _ = _ := by rw [hc]
 
 /-- **Section 5.2 sign erratum** (`sections/6_particular_cases.tex`, `\eqref{eur-series-CGMY}`,
-line 40, `arXiv:2510.01211v1`): replacing `- e^{\gamma T}` by `+ e^{\gamma T}` fails on the
+line 40, `arXiv:2510.01211v2`): replacing `- e^{\gamma T}` by `+ e^{\gamma T}` fails on the
 CGMY model. -/
 theorem cgmyEURPrice_eq_tsum_ne_source_plus_sign :
     let C : ℝ := 1; let G : ℝ := 1; let M : ℝ := 2; let Y : ℝ := Real.sqrt 2 - 1

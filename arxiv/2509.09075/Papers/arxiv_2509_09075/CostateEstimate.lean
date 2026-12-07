@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chloe Ngo, Christian Parkinson, Weinan
    Wang, "Optimal Control of an SIR Model with Noncompliance as a Social Contagion",
-   arXiv:2509.09075 (v1), https://arxiv.org/abs/2509.09075. Original paper copyright (c) 2026
+   arXiv:2509.09075 (v3), https://arxiv.org/abs/2509.09075. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ public import Papers.arxiv_2509_09075.CostateHamiltonian
 Exact integral remainder identity (`\eqref{eq:B1}`–`\eqref{eq:B3}`) and quadratic $L^2$ error
 bounds (**Lemma 4.1**, `\label{lem:JHrelation}`, `\eqref{eq:B0}`–`\eqref{eq:B4}`) relating the
 objective difference $J(x, u) - J(y, v)$ to the Pontryagin Hamiltonian difference for Ngo,
-Parkinson, and Wang (`arXiv:2509.09075v1`), formalized under standard Lean axioms.
+Parkinson, and Wang (`arXiv:2509.09075v3`), formalized under standard Lean axioms.
 
 ## Main declarations
 

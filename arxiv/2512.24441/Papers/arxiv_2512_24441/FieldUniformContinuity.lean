@@ -44,7 +44,7 @@ Formalization of Corollary 4.1 (`cor:4.1`, Section 4, lines 383–414) of Bufeto
   \widetilde{\ell}_2^+))$ endowed with the Tchebycheff uniform metric.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set Topology
 open scoped BoundedContinuousFunction ENNReal NNReal
@@ -345,7 +345,7 @@ lemma l2FieldDist_triangle {S : Type*}
 
 /-- `PseudoMetricSpace` structure on `BorelKernelMap (M2Set ℓ₁ ℓ₂) V (S → ℂ)` induced by
 `l2FieldDist` (`eq:d2`, lines 400–407). -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def l2FieldPseudoMetricSpace {S : Type*}
     {ℓ₁ : S → ℝ} {ℓ₂ : S × S → ℝ}
     {V : Set (S → ℂ)} (hV : MeasurableSet V)
@@ -473,7 +473,7 @@ lemma evalSeqMeasure_isCompact_closure {S : Type*}
 /-- The canonical weak-topology-inducing metric on $\mathfrak{M}_2(\ell_1^+, \ell_2^+)$ obtained
 by pulling back the Lévy–Prokhorov distance on $\mathfrak{M}_1(\mathbb{C}^{\mathbb{N}})$ along
 `evalSeqMeasure s` via Proposition 4.3 (`evalSeqMeasure_isEmbedding`). -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def m2MetricSpace {S : Type*} [MetricSpace S]
     {ℓ₁ : S → ℝ} {ℓ₂ : S × S → ℝ}
     (hℓ₁ : ∀ s : S, 0 ≤ ℓ₁ s) (hℓ₂_nonneg : ∀ p : S × S, 0 ≤ ℓ₂ p)
@@ -491,7 +491,7 @@ noncomputable def m2MetricSpace {S : Type*} [MetricSpace S]
 
 /-- The Tchebycheff uniform `MetricSpace` on $\mathscr{B}(\mathfrak{M}_2(\ell_1^+, \ell_2^+),
 \mathfrak{M}_2(\widetilde{\ell}_1^+, \widetilde{\ell}_2^+))$ induced by `m2MetricSpace`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def m2ChebyshevMetricSpace {S : Type*} [MetricSpace S]
     {ℓ₁ ℓtilde₁ : S → ℝ} {ℓ₂ ℓtilde₂ : S × S → ℝ}
     (hℓtilde₁ : ∀ s : S, 0 ≤ ℓtilde₁ s)
@@ -611,6 +611,7 @@ theorem cor4_1_uniformContinuous {S : Type*} [MetricSpace S]
     have hsup_le : probSupTail hV h𝔑V (mapSeq g₁).1 (mapSeq g₂).1 ε ≤ ε := by
       by_cases hne : Nonempty (M2Set ℓ₁ ℓ₂)
       · have : Nonempty (M2Set ℓ₁ ℓ₂) := hne
+        rw [probSupTail_def]
         refine Real.iSup_le (fun η ↦ ?_) hε_pos.le
         let μ := restrictToSubtype hV η.1 (h𝔑V η.1 η.2)
         have hsub_union : {v : V | ε < dist ((mapSeq g₁).1 η v) ((mapSeq g₂).1 η v)} ⊆
@@ -855,5 +856,188 @@ theorem cor4_1_nonvacuous_real :
       (continuous_abs.comp (continuous_fst.sub continuous_snd))
       (fun x ↦ by simp)
       MeasurableSet.univ (fun _ _ ↦ by simp) hs⟩
+
+/-- **Counterexample showing density of `S₀` is necessary in Corollary 4.1 (`cor:4.1`)**:
+taking `S = ℝ`, `ℓ₁ ≡ 1`, `ℓ₂(s₁, s₂) = |s₁ - s₂|`, `V = univ`, and the constant (non-dense)
+sequence `s l = 0`, there exist `g₁, g₂ ∈ ℬ(ℓ₁, ℓ₂; ℓ₁, ℓ₂)` with `l2FieldDist ... s g₁ g₂ = 0`
+whose induced pushforward maps `g₁_* ≠ g₂_*` differ (hence `g ↦ g_*` is not continuous, let
+alone uniformly continuous, for any `T₀`/metric topology on `BorelTargetMeasureMap`). -/
+theorem cor4_1_without_dense_counterexample :
+    let ℓ₁ : ℝ → ℝ := fun _ ↦ 1
+    let ℓ₂ : ℝ × ℝ → ℝ := fun p ↦ |p.1 - p.2|
+    let s : ℕ → ℝ := fun _ ↦ 0
+    ∃ g₁ g₂ : BorelTargetKernelMap (𝔑 := M2Set ℓ₁ ℓ₂) (V := Set.univ)
+        MeasurableSet.univ (fun _ _ ↦ by simp) (M2Set ℓ₁ ℓ₂),
+      ¬ DenseRange s ∧
+      l2FieldDist (V := Set.univ) MeasurableSet.univ (fun _ _ ↦ by simp) s g₁.1 g₂.1 = 0 ∧
+      pushforwardBorelMap MeasurableSet.univ (fun _ _ ↦ by simp) g₁.1 ≠
+        pushforwardBorelMap MeasurableSet.univ (fun _ _ ↦ by simp) g₂.1 := by
+  intro ℓ₁ ℓ₂ s
+  let f : ℝ → ℂ := fun r ↦ ((min (1 : ℝ) |r| : ℝ) : ℂ)
+  let δ₀ : ProbabilityMeasure (ℝ → ℂ) := ⟨Measure.dirac 0, inferInstance⟩
+  let δf : ProbabilityMeasure (ℝ → ℂ) := ⟨Measure.dirac f, inferInstance⟩
+  have hδ₀_mem : δ₀ ∈ M2Set ℓ₁ ℓ₂ := by
+    refine ⟨fun x ↦ ?_, fun x₁ x₂ ↦ ?_⟩
+    · have hae : (fun t : ℝ → ℂ ↦ t x) =ᵐ[(δ₀ : Measure (ℝ → ℂ))] 0 := by
+        rw [Filter.EventuallyEq, ae_iff]
+        have hm : MeasurableSet ((fun t : ℝ → ℂ ↦ t x) ⁻¹' {0})ᶜ :=
+          ((measurable_pi_apply x) (measurableSet_singleton 0)).compl
+        change Measure.dirac (0 : ℝ → ℂ) ((fun t : ℝ → ℂ ↦ t x) ⁻¹' {0})ᶜ = 0
+        rw [Measure.dirac_apply' _ hm]
+        simp
+      refine ⟨MemLp.zero.ae_eq hae.symm, ?_⟩
+      rw [eLpNorm_congr_ae hae, eLpNorm_zero]
+      simp [ℓ₁]
+    · have hae : (fun t : ℝ → ℂ ↦ t x₁ - t x₂) =ᵐ[(δ₀ : Measure (ℝ → ℂ))] 0 := by
+        rw [Filter.EventuallyEq, ae_iff]
+        have hm : MeasurableSet ((fun t : ℝ → ℂ ↦ t x₁ - t x₂) ⁻¹' {0})ᶜ :=
+          (((measurable_pi_apply x₁).sub (measurable_pi_apply x₂))
+            (measurableSet_singleton 0)).compl
+        change Measure.dirac (0 : ℝ → ℂ) ((fun t : ℝ → ℂ ↦ t x₁ - t x₂) ⁻¹' {0})ᶜ = 0
+        rw [Measure.dirac_apply' _ hm]
+        simp
+      refine ⟨MemLp.zero.ae_eq hae.symm, ?_⟩
+      rw [eLpNorm_congr_ae hae, eLpNorm_zero]
+      simp [ℓ₂, abs_nonneg]
+  have hδf_mem : δf ∈ M2Set ℓ₁ ℓ₂ := by
+    refine ⟨fun x ↦ ?_, fun x₁ x₂ ↦ ?_⟩
+    · have hae : (fun t : ℝ → ℂ ↦ t x) =ᵐ[(δf : Measure (ℝ → ℂ))] fun _ ↦ f x := by
+        rw [Filter.EventuallyEq, ae_iff]
+        have hm : MeasurableSet ((fun t : ℝ → ℂ ↦ t x) ⁻¹' {f x})ᶜ :=
+          ((measurable_pi_apply x) (measurableSet_singleton (f x))).compl
+        change Measure.dirac f ((fun t : ℝ → ℂ ↦ t x) ⁻¹' {f x})ᶜ = 0
+        rw [Measure.dirac_apply' _ hm]
+        simp
+      have hmem : MemLp (fun t : ℝ → ℂ ↦ t x) 2 (δf : Measure (ℝ → ℂ)) :=
+        (memLp_const (f x)).ae_eq hae.symm
+      refine ⟨hmem, ?_⟩
+      rw [eLpNorm_congr_ae hae, eLpNorm_const _ (by norm_num) (IsProbabilityMeasure.ne_zero _)]
+      simp only [measure_univ, ENNReal.one_rpow, mul_one, toReal_eNorm,
+        f, Complex.norm_real, Real.norm_eq_abs]
+      calc
+        |(min (1 : ℝ) |x|)| = min (1 : ℝ) |x| :=
+          abs_of_nonneg (le_min zero_le_one (abs_nonneg x))
+        _ ≤ 1 := min_le_left _ _
+    · have hae : (fun t : ℝ → ℂ ↦ t x₁ - t x₂) =ᵐ[(δf : Measure (ℝ → ℂ))]
+          fun _ ↦ f x₁ - f x₂ := by
+        rw [Filter.EventuallyEq, ae_iff]
+        have hm : MeasurableSet ((fun t : ℝ → ℂ ↦ t x₁ - t x₂) ⁻¹' {f x₁ - f x₂})ᶜ :=
+          (((measurable_pi_apply x₁).sub (measurable_pi_apply x₂))
+            (measurableSet_singleton (f x₁ - f x₂))).compl
+        change Measure.dirac f ((fun t : ℝ → ℂ ↦ t x₁ - t x₂) ⁻¹' {f x₁ - f x₂})ᶜ = 0
+        rw [Measure.dirac_apply' _ hm]
+        simp
+      have hmem : MemLp (fun t : ℝ → ℂ ↦ t x₁ - t x₂) 2 (δf : Measure (ℝ → ℂ)) :=
+        (memLp_const (f x₁ - f x₂)).ae_eq hae.symm
+      refine ⟨hmem, ?_⟩
+      rw [eLpNorm_congr_ae hae, eLpNorm_const _ (by norm_num) (IsProbabilityMeasure.ne_zero _)]
+      simp only [measure_univ, ENNReal.one_rpow, mul_one, toReal_eNorm,
+        f, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
+      have hmin1 : |(min (1 : ℝ) |x₁| - min (1 : ℝ) |x₂|)| ≤ |(|x₁| - |x₂|)| := by
+        rw [abs_le]
+        constructor
+        · have h1 := min_le_min_left (1 : ℝ) (show |x₂| ≤ |x₁| + |(|x₁| - |x₂|)| by
+            linarith [neg_le_abs (|x₁| - |x₂|)])
+          have h2 : min (1 : ℝ) (|x₁| + |(|x₁| - |x₂|)|) ≤
+              min (1 : ℝ) |x₁| + |(|x₁| - |x₂|)| := by
+            rcases le_total 1 |x₁| with hle | hle
+            · simp [min_eq_left hle,
+                min_eq_left (hle.trans (le_add_of_nonneg_right (abs_nonneg _))), abs_nonneg]
+            · rw [min_eq_right hle]
+              exact min_le_right _ _
+          linarith
+        · have h1 := min_le_min_left (1 : ℝ) (show |x₁| ≤ |x₂| + |(|x₁| - |x₂|)| by
+            linarith [le_abs_self (|x₁| - |x₂|)])
+          have h2 : min (1 : ℝ) (|x₂| + |(|x₁| - |x₂|)|) ≤
+              min (1 : ℝ) |x₂| + |(|x₁| - |x₂|)| := by
+            rcases le_total 1 |x₂| with hle | hle
+            · simp [min_eq_left hle,
+                min_eq_left (hle.trans (le_add_of_nonneg_right (abs_nonneg _))), abs_nonneg]
+            · rw [min_eq_right hle]
+              exact min_le_right _ _
+          linarith
+      exact hmin1.trans (abs_abs_sub_abs_le_abs_sub x₁ x₂)
+  let g₁ : BorelTargetKernelMap (𝔑 := M2Set ℓ₁ ℓ₂) (V := Set.univ)
+      MeasurableSet.univ (fun _ _ ↦ by simp) (M2Set ℓ₁ ℓ₂) :=
+    ⟨⟨fun _ _ ↦ 0, measurable_const⟩, fun η ↦ by
+      have hpush : pushforwardMap MeasurableSet.univ (fun _ _ ↦ by simp)
+          ⟨fun _ _ ↦ (0 : ℝ → ℂ), measurable_const⟩ η = δ₀ := by
+        apply ProbabilityMeasure.toMeasure_injective
+        ext A hA
+        rw [pushforwardMap_apply MeasurableSet.univ (fun _ _ ↦ by simp) _ η hA]
+        simp only [restrictToSubtype_apply]
+        by_cases h0 : (0 : ℝ → ℂ) ∈ A
+        · have hpre : (fun _ : (Set.univ : Set (ℝ → ℂ)) ↦ (0 : ℝ → ℂ)) ⁻¹' A = Set.univ := by
+            ext v; simp [h0]
+          have huniv : (η.1 : Measure (ℝ → ℂ)) Set.univ = 1 := by simp
+          rw [hpre, Set.image_univ, Subtype.range_coe, huniv]
+          simp [δ₀, Measure.dirac_apply' _ hA, h0]
+        · have hpre : (fun _ : (Set.univ : Set (ℝ → ℂ)) ↦ (0 : ℝ → ℂ)) ⁻¹' A = ∅ := by
+            ext v; simp [h0]
+          rw [hpre, Set.image_empty, measure_empty]
+          simp [δ₀, Measure.dirac_apply' _ hA, h0]
+      rwa [hpush]⟩
+  let g₂ : BorelTargetKernelMap (𝔑 := M2Set ℓ₁ ℓ₂) (V := Set.univ)
+      MeasurableSet.univ (fun _ _ ↦ by simp) (M2Set ℓ₁ ℓ₂) :=
+    ⟨⟨fun _ _ ↦ f, measurable_const⟩, fun η ↦ by
+      have hpush : pushforwardMap MeasurableSet.univ (fun _ _ ↦ by simp)
+          ⟨fun _ _ ↦ f, measurable_const⟩ η = δf := by
+        apply ProbabilityMeasure.toMeasure_injective
+        ext A hA
+        rw [pushforwardMap_apply MeasurableSet.univ (fun _ _ ↦ by simp) _ η hA]
+        simp only [restrictToSubtype_apply]
+        by_cases hfA : f ∈ A
+        · have hpre : (fun _ : (Set.univ : Set (ℝ → ℂ)) ↦ f) ⁻¹' A = Set.univ := by
+            ext v; simp [hfA]
+          have huniv : (η.1 : Measure (ℝ → ℂ)) Set.univ = 1 := by simp
+          rw [hpre, Set.image_univ, Subtype.range_coe, huniv]
+          simp [δf, Measure.dirac_apply' _ hA, hfA]
+        · have hpre : (fun _ : (Set.univ : Set (ℝ → ℂ)) ↦ f) ⁻¹' A = ∅ := by
+            ext v; simp [hfA]
+          rw [hpre, Set.image_empty, measure_empty]
+          simp [δf, Measure.dirac_apply' _ hA, hfA]
+      rwa [hpush]⟩
+  refine ⟨g₁, g₂, ?_, ?_, ?_⟩
+  · intro hdense
+    obtain ⟨n, hn⟩ := Metric.mem_closure_range_iff.mp
+      (hdense.closure_eq ▸ Set.mem_univ (1 : ℝ)) (1 / 2 : ℝ) (by norm_num)
+    simp only [s, Real.dist_eq, sub_zero, abs_one] at hn
+    norm_num at hn
+  · unfold l2FieldDist
+    have hterm0 : ∀ l : ℕ,
+        l2FieldTerm MeasurableSet.univ (fun _ _ ↦ by simp) s g₁.1 g₂.1 l = 0 := by
+      intro l
+      unfold l2FieldTerm
+      have hzero : ∀ η : M2Set ℓ₁ ℓ₂,
+          ennrealRatioOneAdd (eLpNorm (fun v : (Set.univ : Set (ℝ → ℂ)) ↦
+            g₁.1 η v (s l) - g₂.1 η v (s l)) 2
+            (restrictToSubtype MeasurableSet.univ η.1 (by simp))) = 0 := by
+        intro η
+        have hfn : (fun v : (Set.univ : Set (ℝ → ℂ)) ↦ g₁.1 η v (s l) - g₂.1 η v (s l)) = 0 := by
+          ext v
+          simp [g₁, g₂, s, f]
+        rw [hfn, eLpNorm_zero, ennrealRatioOneAdd_zero]
+      simp_rw [hzero]
+      have : Nonempty (M2Set ℓ₁ ℓ₂) := ⟨⟨δ₀, hδ₀_mem⟩⟩
+      exact le_antisymm (csSup_le (Set.range_nonempty _) (by rintro _ ⟨_, rfl⟩; rfl))
+        (le_csSup ⟨0, by rintro _ ⟨_, rfl⟩; rfl⟩ ⟨⟨δ₀, hδ₀_mem⟩, rfl⟩)
+    simp [hterm0]
+  · intro heq
+    have hη₀ : pushforwardMap MeasurableSet.univ (fun _ _ ↦ by simp) g₁.1 ⟨δ₀, hδ₀_mem⟩ =
+        pushforwardMap MeasurableSet.univ (fun _ _ ↦ by simp) g₂.1 ⟨δ₀, hδ₀_mem⟩ :=
+      congrFun (congrArg BorelMeasureMap.toFun heq) ⟨δ₀, hδ₀_mem⟩
+    let A : Set (ℝ → ℂ) := {t : ℝ → ℂ | t 1 = 0}
+    have hA : MeasurableSet A := (measurable_pi_apply (1 : ℝ)) (measurableSet_singleton 0)
+    have h1 := congrArg (fun μ : ProbabilityMeasure (ℝ → ℂ) ↦ (μ : Measure (ℝ → ℂ)) A) hη₀
+    rw [pushforwardMap_apply MeasurableSet.univ (fun _ _ ↦ by simp) g₁.1 ⟨δ₀, hδ₀_mem⟩ hA,
+      pushforwardMap_apply MeasurableSet.univ (fun _ _ ↦ by simp) g₂.1 ⟨δ₀, hδ₀_mem⟩ hA] at h1
+    simp only [g₁, g₂, restrictToSubtype_apply] at h1
+    have hpre1 : (fun _ : (Set.univ : Set (ℝ → ℂ)) ↦ (0 : ℝ → ℂ)) ⁻¹' A = Set.univ := by
+      ext v; simp [A]
+    have hpre2 : (fun _ : (Set.univ : Set (ℝ → ℂ)) ↦ f) ⁻¹' A = ∅ := by
+      ext v; simp [A, f]
+    rw [hpre1, hpre2, Set.image_univ, Subtype.range_coe, Set.image_empty, measure_empty] at h1
+    simp only [δ₀] at h1
+    norm_num at h1
 
 end Papers.arxiv_2512_24441

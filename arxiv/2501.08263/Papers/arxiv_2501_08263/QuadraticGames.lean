@@ -19,7 +19,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 # Quadratic Minimax, Quadratic N-Player, and Mobile Robot Control Games
 
 Formalizes the quadratic and distributed control game classes from Section 4 and Appendices C–D of
-Yoon–Choudhury–Loizou (`arXiv:2501.08263v1`):
+Yoon–Choudhury–Loizou (`arXiv:2501.08263v2`):
 
 - **Regularized bilinear minimax game** (`1_arxiv.tex:609-615, 1522-1537`):
   `bilinearMinimaxGame`, `lmax_bilinearMinimaxGame`, `existsUnique_equilibrium_bilinearMinimaxGame`,

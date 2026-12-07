@@ -68,7 +68,7 @@ particle system on `EuclideanSpace ℝ (Fin d)` (arXiv:2508.08157, Section 2):
 
 ## Formalization Notes
 
-* Remark `\ref{2.5}` (`Notes_11_08_2025-v2.tex:602`, `arXiv:2508.08157v2`): the source writes
+* Remark `\ref{2.5}` (`Notes_11_08_2025-v2.tex:602`, `arXiv:2508.08157v1`): the source writes
   `\phi_0 := \min_{|z_1|, |z_2| \le C_0} \psi(z_1, z_2)` instead of `\phi(z_1, z_2)`. Repaired in
   `ballKernelMin_le_particleWeights`; literal statement disproved in
   `not_remark25_psi_min_bound`.

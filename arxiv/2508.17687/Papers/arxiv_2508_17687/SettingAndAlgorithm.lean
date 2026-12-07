@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexandre Magueresse, Santiago Badia, "A
    convergence framework for energy minimisation of linear self-adjoint elliptic PDEs in
-   nonlinear approximation spaces", arXiv:2508.17687 (v1), https://arxiv.org/abs/2508.17687v1.
+   nonlinear approximation spaces", arXiv:2508.17687 (v2), https://arxiv.org/abs/2508.17687v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 /-!
 # Variational Setting, Envelope Theorem, Alternating Algorithm, and Linear Energy Decrease
 
-Formalization of `arXiv:2508.17687v1`: energy-norm geometry (`2.setting.tex` §2.1), Lemma 1
+Formalization of `arXiv:2508.17687v2`: energy-norm geometry (`2.setting.tex` §2.1), Lemma 1
 consistency and minimum-norm solution,
 Assumption 1 spectral bounds, `bestLinearParams`, reduced energy, and Envelope Theorem
 (`2.setting.tex` `\label{assumption:spd}`), Algorithm 1 two-step

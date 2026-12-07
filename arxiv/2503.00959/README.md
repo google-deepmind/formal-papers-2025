@@ -1,10 +1,12 @@
 # Formalizing Zeta and L-Functions in Lean (`arXiv:2503.00959`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of:
 
 - **Title**: *Formalizing zeta and L-functions in Lean*
 - **Authors**: David Loeffler, Michael Stoll
-- **Source**: [`arXiv:2503.00959`](https://arxiv.org/abs/2503.00959) (*Annals of Formalized Mathematics*, Vol. 1, 2025, Art./ID `afm:15328`, starting page 43, DOI `https://doi.org/10.46298/afm.15328`; compiled manuscript `lean_zeta_func.tex`)
+- **Source**: [`arXiv:2503.00959v4`](https://arxiv.org/abs/2503.00959) (*Annals of Formalized Mathematics*, Vol. 1, 2025, Art./ID `afm:15328`, starting page 43, DOI `https://doi.org/10.46298/afm.15328`; compiled manuscript `lean_zeta_func.tex`)
 - **Version provenance**: `SOURCE_LICENSE.txt` (`arxiv_metadata.json` is not present in the staged source directory) records `arXiv ID: 2503.00959` without an explicit `vN` version suffix and identifies the staged source as the accepted *Annals of Formalized Mathematics* manuscript (`afm:15328`, accepted June 23, 2025; published June 25, 2025).
 
 ## Scope

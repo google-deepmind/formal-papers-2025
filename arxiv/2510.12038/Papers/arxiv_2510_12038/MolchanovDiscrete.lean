@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-Pierre Fouque, Tomoyuki Ichiba, Ka Lok
-   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v1),
+   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v2),
    https://arxiv.org/abs/2510.12038. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -53,7 +53,7 @@ for the combined exponential operator when the potential is non-constant.
 ## Source correspondence
 
 Formalizes the discrete-time portion of Section 5.4 (`\subsection{Yet another walk}`) of
-`arXiv:2510.12038v1`:
+`arXiv:2510.12038v2`:
 * `Section5.tex`, Theorem (`\label{MolchanovDiscrete}`, lines 269–290):
   `partialJumpCount`, `symmWalk`, `subordWalk`, `discreteMolchanovSol`,
   `discreteMolchanovSol_eq_splitStep_pow`, `discreteMolchanovSol_eq_combined_exp_of_const`,

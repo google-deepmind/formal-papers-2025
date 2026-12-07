@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roger Lidón, Darío Martínez, Patrick
    Morris, Miquel Ortega, "Monochromatic products in random integer sets",
-   arXiv:2512.04916 (v1), https://arxiv.org/abs/2512.04916v1. Original paper copyright (c) 2026
+   arXiv:2512.04916 (v2), https://arxiv.org/abs/2512.04916v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 This module proves the Janson-inequality counterexample showing that the `(log n)^{-1/3}` factor in
 `SmallColorRefinement.lean` (`remark_rmrk_three`, `remark_rmrk_four`) is sharp for Remark 4.2's
 `I_1`-`I_2` same-color logarithmic-block construction in *Monochromatic products in random integer
-sets* (`arXiv:2512.04916v1`), proved under standard Lean axioms.
+sets* (`arXiv:2512.04916v2`), proved under standard Lean axioms.
 
 Specifically, for any `M ≥ 2` and the probability sequence
 `blockCounterexampleProb M n = min(1, n^{-1/(M+1)} (log n)^{-1/6}) = o(n^{-1/(M+1)})`:
@@ -45,7 +45,7 @@ Specifically, for any `M ≥ 2` and the probability sequence
 ## Source correspondence
 
 Formalizes the sharpness counterexample accompanying Remark 4.2 (`\label{rmrk}`,
-`main.tex:295--297, 1187--1192`) of `main.tex` (`arXiv:2512.04916v1`)
+`main.tex:295--297, 1187--1192`) of `main.tex` (`arXiv:2512.04916v2`)
 under standard Lean axioms.
 
 ## Formalization Notes

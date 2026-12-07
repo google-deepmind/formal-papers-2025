@@ -73,7 +73,7 @@ From `main.tex` (`arXiv:2502.09983v1`):
   uniformly in `q ≥ p` (`isPInftyVanishingFockCarleson_iff_uniform_isPQVanishing`).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Filter Metric Set TopologicalSpace Topology
 open scoped Real ENNReal NNReal

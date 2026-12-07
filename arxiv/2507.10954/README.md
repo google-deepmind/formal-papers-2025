@@ -1,5 +1,7 @@
 # Extension of a Complete Monotonicity Theorem with Applications
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, `module` system) of Zhen-Hang Yang,
 *Extension of a complete monotonicity theorem with applications* (`arXiv:2507.10954v1`,
 dated 2025-07-15).

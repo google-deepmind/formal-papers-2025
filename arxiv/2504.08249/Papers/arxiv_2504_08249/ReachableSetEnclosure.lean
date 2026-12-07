@@ -40,9 +40,9 @@ Function-Based Safe Controllers* (`arXiv:2504.08249v1`).
 ## Source correspondence
 
 - `main.tex` (`arXiv:2504.08249v1`), Section 3.2, Theorem 2
-  (`\label{eq:mink}`, Eq. (`\label{eq:minkowski}`), lines 307–321) and $\ell_\infty$ box-ball
+  (Eq. (11), lines 307–321) and $\ell_\infty$ box-ball
   identity (lines 323–324):
-  - Repaired Theorem 2 (`\label{eq:mink}`, Eq. (`\label{eq:minkowski}`)):
+  - Repaired Theorem 2 (Eq. (11)):
     `filteredReachSet_subset_minkowskiSum_normBall`,
     `filteredReachSet_subset_minkowskiSum_nonneg`,
     `filteredReachSet_subset_minkowskiSum_nonneg_of_assumption3`, and

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Viacheslav Goncharov, "An easier way to
-   compute 2-cocycles coming from a reduction for semidirect products", arXiv:2509.16169,
+   compute 2-cocycles coming from a reduction for semidirect products", arXiv:2509.16169v2,
    https://arxiv.org/abs/2509.16169, DOI: https://doi.org/10.1016/j.geomphys.2026.105878.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -31,7 +31,7 @@ import TauCeti.Geometry.Manifold.DifferentialForm.Squared
 This module formalizes the `2`-dimensional surface `\Sigma` gauge-theoretic differential-form
 calculus from Section 3.2 (`Paper/Sec3/3.2_Ex2/3.2.0_Intro.tex` and `3.2.2_Diff.tex`) of
 Viacheslav Goncharov, *"An easier way to compute 2-cocycles coming from a reduction for
-semidirect products"* (`arXiv:2509.16169`), under standard Lean axioms (`propext`,
+semidirect products"* (`arXiv:2509.16169v2`), under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -49,7 +49,7 @@ semidirect products"* (`arXiv:2509.16169`), under standard Lean axioms (`propext
 * `Papers.arxiv_2509_16169.atiyahBottIntegrand`,
   `Papers.arxiv_2509_16169.atiyahBottIntegrand_skew`,
   `Papers.arxiv_2509_16169.atiyahBottIntegrand_exact_of_mextDeriv`: the Atiyah–Bott
-  `2`-form integrand `\mathrm{tr}(A_1 \wedge A_2)` (`3.2.0_Intro.tex`, Eq. (16)).
+  `2`-form integrand `\mathrm{tr}(A_1 \wedge A_2)` (`3.2.0_Intro.tex`, Eq. (3.26)).
 * `Papers.arxiv_2509_16169.infGaugeAction`, `Papers.arxiv_2509_16169.linearizedCurvature`,
   `Papers.arxiv_2509_16169.curvature_add_smul`,
   `Papers.arxiv_2509_16169.linearizedCurvature_infGaugeAction`,
@@ -353,7 +353,7 @@ private theorem sl2Wedge_one_one_eval₂ {F₃ : Type*} [NormedAddCommGroup F₃
   SmoothForm.wedgeWith_apply_one_one μ A B p v w
 
 /-- Curvature `F_A = dA + \frac{1}{2}[A, A]` of an `\mathfrak{sl}_2(\mathbb{R})`-valued
-connection `1`-form `A` (`3.2.0_Intro.tex`, Eq. (28) and `3.3.0_Intro.tex`, line 16). -/
+connection `1`-form `A` (`3.2.0_Intro.tex`, Eq. (3.27) and `3.3.0_Intro.tex`, line 16). -/
 def curvature (A : SmoothForm I M Sl2Alg 1) : SmoothForm I M Sl2Alg 2 :=
   mextDerivₗ I 1 A + SmoothForm.wedgeWith sl2HalfBracketBilin A A
 
@@ -379,7 +379,7 @@ theorem curvature_eval₂ (A : SmoothForm I M Sl2Alg 1) (p : M) (v w : TangentSp
   module
 
 /-- In `\mathfrak{gl}_2(\mathbb{R})`, the curvature `2`-form equals `dA + A \wedge A`
-(`3.2.0_Intro.tex`, Eq. (28)). -/
+(`3.2.0_Intro.tex`, Eq. (3.27)). -/
 theorem coe_curvature_eq_mextDeriv_add_wedge_mul (A : SmoothForm I M Sl2Alg 1) :
     SmoothForm.mapCoeff sl2ToGl2CLM (curvature A) =
       mextDerivₗ I 1 (SmoothForm.mapCoeff sl2ToGl2CLM A) +
@@ -410,7 +410,7 @@ theorem mpullback_curvature {E' H' M' : Type*} [NormedAddCommGroup E'] [NormedSp
 /-! ### 3. Atiyah–Bott `2`-Form Integrand -/
 
 /-- The Atiyah–Bott `2`-form integrand `\mathrm{tr}(A_1 \wedge A_2)` on `\Sigma`
-(`3.2.0_Intro.tex`, Eq. (16)). -/
+(`3.2.0_Intro.tex`, Eq. (3.26)). -/
 def atiyahBottIntegrand (A₁ A₂ : SmoothForm I M Sl2Alg 1) : SmoothForm I M ℝ 2 :=
   SmoothForm.wedgeWith sl2TraceBilin A₁ A₂
 
@@ -452,7 +452,7 @@ theorem atiyahBottIntegrand_skew (A₁ A₂ : SmoothForm I M Sl2Alg 1) :
   ring
 
 /-- Exactness of `\mathrm{tr}(dx \wedge dy) = d(\mathrm{tr}(x\,dy))` for `0`-forms `x, y`,
-producing the boundary cocycle integrand (`3.2.0_Intro.tex`, Eq. `\label{CocycleCon}`). -/
+producing the boundary cocycle integrand (`3.2.0_Intro.tex`, Eq. (3.28)). -/
 theorem atiyahBottIntegrand_exact_of_mextDeriv (x y : SmoothForm I M Sl2Alg 0) :
     atiyahBottIntegrand (mextDerivₗ I 0 x) (mextDerivₗ I 0 y) =
       mextDerivₗ I 1 (SmoothForm.wedgeWith sl2TraceBilin x (mextDerivₗ I 0 y)) := by
@@ -475,7 +475,7 @@ def infGaugeAction (x : SmoothForm I M Sl2Alg 0) (A : SmoothForm I M Sl2Alg 1) :
 theorem infGaugeAction_def (x : SmoothForm I M Sl2Alg 0) (A : SmoothForm I M Sl2Alg 1) :
     infGaugeAction x A = SmoothForm.wedgeWith sl2BracketBilin x A - mextDerivₗ I 0 x := by rfl
 
-/-- Linearized curvature `DF_A(B) = dB + [A, B]` (`3.2.0_Intro.tex`, Eq. (28)). -/
+/-- Linearized curvature `DF_A(B) = dB + [A, B]` (`3.2.0_Intro.tex`, lines 23–28). -/
 def linearizedCurvature (A B : SmoothForm I M Sl2Alg 1) : SmoothForm I M Sl2Alg 2 :=
   mextDerivₗ I 1 B + SmoothForm.wedgeWith sl2BracketBilin A B
 
@@ -754,7 +754,7 @@ theorem lieDeriv_sl2OneForm_eq (V : Cₛ^∞⟮I; E, (TangentSpace I : M → Typ
   abel
 
 /-- On a flat `\mathfrak{sl}_2(\mathbb{R})`-connection `A`, Cartan's magic formula simplifies to
-`\mathcal{L}_V A = d(\iota_V A) - [\iota_V A, A]` (`3.2.2_Diff.tex`, Eq. (13)). -/
+`\mathcal{L}_V A = d(\iota_V A) - [\iota_V A, A]` (`3.2.2_Diff.tex`, Eq. (3.33)). -/
 theorem lieDeriv_sl2OneForm_of_isFlat (V : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯)
     {A : SmoothForm I M Sl2Alg 1} (hA : IsFlatConnection A) :
     smoothFormLieDeriv V A =

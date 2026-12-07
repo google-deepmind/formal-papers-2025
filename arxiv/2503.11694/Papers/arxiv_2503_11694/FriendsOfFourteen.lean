@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sagar Mandal, "A note on solitary numbers",
-   arXiv:2503.11694 (v1), https://arxiv.org/abs/2503.11694v1, DOI:
+   arXiv:2503.11694 (v2), https://arxiv.org/abs/2503.11694v2, DOI:
    https://doi.org/10.7546/nntdm.2025.31.3.617-623. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -27,7 +27,7 @@ import TauCeti.NumberTheory.ArithmeticFunction.Sigma.Basic
 
 Necessary arithmetic and structural conditions for a positive integer $F$ to be a friend of
 $14$, formalized under standard Lean axioms from Section 3 of Sagar Mandal, *"A note on
-solitary numbers"* (`arXiv:2503.11694v1`).
+solitary numbers"* (`arXiv:2503.11694v2`).
 
 ## Main declarations
 
@@ -76,7 +76,7 @@ solitary numbers"* (`arXiv:2503.11694v1`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2503.11694v1`):
+- `main.tex` (`arXiv:2503.11694v2`):
   - `\label{thm 3.1}`: `IsFriendOfFourteen.odd`, `IsFriendOfFourteen.not_isSquare`,
     `IsFriendOfFourteen.odd_and_not_isSquare`;
   - `\label{rem3.1}`: `IsFriendOfFourteen.four_dvd_and_not_eight_dvd_sigma_one`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andreu Ballus Santacana, "An Incremental
    Framework for Topological Dialogue Semantics: Efficient Reasoning in Discrete Spaces",
-   arXiv:2506.00615 (v1), https://arxiv.org/abs/2506.00615v1. Original paper copyright (c) 2025
+   arXiv:2506.00615 (v2), https://arxiv.org/abs/2506.00615v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Mathlib.Tactic.FinCases
 
 This module formalizes Section 4 (and Lemma 3 of Appendix A.1) of Andreu Ballús Santacana,
 *"An Incremental Framework for Topological Dialogue Semantics: Efficient Reasoning in Discrete
-Spaces"* (`arXiv:2506.00615v1`), connecting the dialogue nerve to the canonical simplicial complex
+Spaces"* (`arXiv:2506.00615v2`), connecting the dialogue nerve to the canonical simplicial complex
 carriers `PreAbstractSimplicialComplex.nerve`, `PreAbstractSimplicialComplex.IsMinimalNonFace`,
 `PreAbstractSimplicialComplex.IsFlag`, and `AbstractSimplicialComplex.IsFlag`.
 

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2502.02604v1` in Lean 4
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of Arindam Chakraborty, *"A novel construction of Jacobi's elliptic functions from
 deformed Lie algebra"* (`arXiv:2502.02604v1`, `main.tex`), verified
 in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

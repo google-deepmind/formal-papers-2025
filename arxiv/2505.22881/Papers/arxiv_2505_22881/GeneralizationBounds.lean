@@ -12,8 +12,8 @@ module
 -/
 
 public import PaperLib.Probability.EmpiricalProcess.Generalization
-public import Papers.arxiv_2505_22881.ConformalAndReweighting
 public import Papers.arxiv_2505_22881.CostAndSurrogate
+import Papers.arxiv_2505_22881.LinearCoveringHelpers
 import Mathlib.Analysis.Real.Cardinality
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Measure.Typeclasses.NullSingletonClass
@@ -34,7 +34,8 @@ with Robust Constraints* (`arXiv:2505.22881v1`), under standard Lean axioms.
   `Papers.arxiv_2505_22881.reweightedEmpiricalCostRisk`,
   `Papers.arxiv_2505_22881.costRademacherComplexity`, `Papers.arxiv_2505_22881.omegaBound`,
   `Papers.arxiv_2505_22881.feasibleSetFamily`, `Papers.arxiv_2505_22881.feasibleRadiusBound`,
-  `Papers.arxiv_2505_22881.linearHypothesisClass`.
+  `Papers.arxiv_2505_22881.linearHypothesisClass`, `Papers.arxiv_2505_22881.IsStronglyConvexSet`,
+  `Papers.arxiv_2505_22881.isStronglyConvexSet_closedBall`.
 - `Papers.arxiv_2505_22881.bartlett_cost_generalization_bound`,
   `Papers.arxiv_2505_22881.costRademacherComplexity_linear_le`,
   `Papers.arxiv_2505_22881.counterexample_prop_linear_unconstrained`,
@@ -49,14 +50,20 @@ with Robust Constraints* (`arXiv:2505.22881v1`), under standard Lean axioms.
 
 ## Formalization Notes
 
-- Appendix B.1, Proposition B.2 (`\label{prop:linear}`, `arXiv-supp.tex:87-94`,
-  `arXiv:2505.22881v1`) requires $2n\rho(\mathbb{S})d \ge 1$
-  (`counterexample_prop_linear_unconstrained`) and the finite $(C_0/n)$-covering hypothesis of El
-  Balghiti et al. (2023) Corollary 3 (`counterexample_prop_linear_context_shattering`; repaired in
-  `costRademacherComplexity_linear_le`).
+- Appendix B.1, Theorem B.1 (`arXiv-supp.tex:80-85`, `arXiv:2505.22881v1`):
+  `bartlett_cost_generalization_bound` explicitly includes the `[0, omegaBound S C]`
+  nonnegativity/range bound on the support `X ×ˢ C` (`D (X ×ˢ C)ᶜ = 0`) inherited from
+  Bartlett and Mendelson (2002) together with measurability and pointwise separability, both
+  left implicit in `arXiv-supp.tex`.
+- Appendix B.1, Proposition B.2 (`arXiv-supp.tex:87-94`, `arXiv:2505.22881v1`) requires
+  $2n\rho(\mathbb{S})d \ge 1$ (`counterexample_prop_linear_unconstrained`) and geometric
+  regularity of the feasible sets (`counterexample_prop_linear_context_shattering`; derived in
+  `costRademacherComplexity_linear_le` from uniform radius strong convexity
+  `IsStronglyConvexSet R_sc (contextFeasibleSet S h U x)` via Vial's normal-cone Lipschitz bound
+  and linear halfspace VC dimension).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_22881
 
@@ -71,7 +78,7 @@ private abbrev CtxCost (p d : ℕ) := EuclideanSpace ℝ (Fin p) × EuclideanSpa
 /-- The decision cost evaluation $(x, c) \mapsto \mathrm{cost}(f(x), c; \mathcal{U}(x))$ induced by
 a selection oracle $w^*$, context-indexed uncertainty set family $\mathcal{U}$, and cost predictor
 $f : \mathbb{R}^p \to \mathbb{R}^d$. -/
-noncomputable def inducedCostFn {p d m : ℕ}
+@[expose] noncomputable def inducedCostFn {p d m : ℕ}
     (wStar : EuclideanSpace ℝ (Fin d) → Set (EuclideanSpace ℝ (Fin m)) → EuclideanSpace ℝ (Fin d))
     (U : EuclideanSpace ℝ (Fin p) → Set (EuclideanSpace ℝ (Fin m)))
     (f : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin d))
@@ -97,7 +104,7 @@ theorem inducedCostFn_apply {p d m : ℕ}
 
 /-- The function class $\{(x, c) \mapsto \mathrm{cost}(f(x), c; \mathcal{U}(x)) \mid f \in
 \mathcal{F}\}$ of induced cost functions associated with a hypothesis class $\mathcal{F}$. -/
-noncomputable def inducedCostClass {p d m : ℕ}
+@[expose] noncomputable def inducedCostClass {p d m : ℕ}
     (wStar : EuclideanSpace ℝ (Fin d) → Set (EuclideanSpace ℝ (Fin m)) → EuclideanSpace ℝ (Fin d))
     (U : EuclideanSpace ℝ (Fin p) → Set (EuclideanSpace ℝ (Fin m)))
     (F : Set (EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin d))) :
@@ -122,7 +129,7 @@ theorem mem_inducedCostClass_iff {p d m : ℕ}
 
 /-- The population cost risk $\mathcal{R}_{\mathcal{D}}(f) := \mathbb{E}_{(\mathbf{x}, \mathbf{c})
 \sim \mathcal{D}}[\mathrm{cost}(f(\mathbf{x}), \mathbf{c}; \mathcal{U}(\mathbf{x}))]$. -/
-noncomputable def populationCostRisk {p d m : ℕ}
+@[expose] noncomputable def populationCostRisk {p d m : ℕ}
     (wStar : EuclideanSpace ℝ (Fin d) → Set (EuclideanSpace ℝ (Fin m)) → EuclideanSpace ℝ (Fin d))
     (U : EuclideanSpace ℝ (Fin p) → Set (EuclideanSpace ℝ (Fin m)))
     (D : Measure (EuclideanSpace ℝ (Fin p) × EuclideanSpace ℝ (Fin d)))
@@ -139,7 +146,7 @@ theorem populationCostRisk_def {p d m : ℕ}
 
 /-- The empirical cost risk $\hat{\mathcal{R}}_{\mathcal{D}}^n(f) := \frac{1}{n} \sum_{i=1}^n
 \mathrm{cost}(f(\mathbf{x}_i), \mathbf{c}_i; \mathcal{U}(\mathbf{x}_i))$. -/
-noncomputable def empiricalCostRisk {p d m n : ℕ}
+@[expose] noncomputable def empiricalCostRisk {p d m n : ℕ}
     (wStar : EuclideanSpace ℝ (Fin d) → Set (EuclideanSpace ℝ (Fin m)) → EuclideanSpace ℝ (Fin d))
     (U : EuclideanSpace ℝ (Fin p) → Set (EuclideanSpace ℝ (Fin m)))
     (sample : Fin n → EuclideanSpace ℝ (Fin p) × EuclideanSpace ℝ (Fin d))
@@ -168,7 +175,7 @@ theorem empiricalCostRisk_eq_sum {p d m n : ℕ}
 /-- The importance-reweighted truncated empirical cost risk
 $\hat{\mathcal{R}}_{\beta\tilde{\mathcal{D}}}^n(f) := \frac{1}{n} \sum_{i=1}^n \beta(\mathbf{x}_i)\,
 \mathrm{cost}(f(\mathbf{x}_i), \mathbf{c}_i; \mathcal{U}(\mathbf{x}_i))$. -/
-noncomputable def reweightedEmpiricalCostRisk {p d m n : ℕ}
+@[expose] noncomputable def reweightedEmpiricalCostRisk {p d m n : ℕ}
     (wStar : EuclideanSpace ℝ (Fin d) → Set (EuclideanSpace ℝ (Fin m)) → EuclideanSpace ℝ (Fin d))
     (U : EuclideanSpace ℝ (Fin p) → Set (EuclideanSpace ℝ (Fin m)))
     (β : EuclideanSpace ℝ (Fin p) → ℝ)
@@ -202,7 +209,7 @@ theorem reweightedEmpiricalCostRisk_eq_sum {p d m n : ℕ}
 \mathbb{E}_{\mathbf{x}, \mathbf{c}}\,\mathbb{E}_{\boldsymbol{\sigma}}\left[\sup_{f \in \mathcal{F}}
 \frac{1}{n}\sum_{i=1}^n \sigma_i\,\mathrm{cost}(f(\mathbf{x}_i), \mathbf{c}_i;
 \mathcal{U}(\mathbf{x}_i))\right]$. -/
-noncomputable def costRademacherComplexity {p d m : ℕ}
+@[expose] noncomputable def costRademacherComplexity {p d m : ℕ}
     (wStar : EuclideanSpace ℝ (Fin d) → Set (EuclideanSpace ℝ (Fin m)) → EuclideanSpace ℝ (Fin d))
     (U : EuclideanSpace ℝ (Fin p) → Set (EuclideanSpace ℝ (Fin m))) (n : ℕ)
     (D : Measure (EuclideanSpace ℝ (Fin p) × EuclideanSpace ℝ (Fin d)))
@@ -220,7 +227,7 @@ theorem costRademacherComplexity_def {p d m : ℕ}
 
 /-- The maximum objective value bound $\Omega_S(\mathcal{C}) := \sup_{\mathbf{c} \in \mathcal{C}}
 \sup_{\mathbf{w} \in S} \mathbf{c}^\top \mathbf{w}$ over $S, \mathcal{C} \subseteq \mathbb{R}^d$. -/
-noncomputable def omegaBound {d : ℕ} (S C : Set (EuclideanSpace ℝ (Fin d))) : ℝ :=
+@[expose] noncomputable def omegaBound {d : ℕ} (S C : Set (EuclideanSpace ℝ (Fin d))) : ℝ :=
   sSup ((fun c ↦ sSup ((fun w ↦ ⟪c, w⟫) '' S)) '' C)
 
 /-- Definitional unfolding of `omegaBound`. -/
@@ -270,7 +277,7 @@ theorem costMetric_le_omegaBound {d m : ℕ} {S C : Set (EuclideanSpace ℝ (Fin
 
 /-- The collection $\mathbb{S} := \{\mathcal{S}(\mathbf{x}) : \mathbf{x} \in \mathcal{X}\}$ of all
 context-dependent robust feasible sets across $\mathcal{X} \subseteq \mathbb{R}^p$. -/
-def feasibleSetFamily {p d m l : ℕ} (S : Set (EuclideanSpace ℝ (Fin d)))
+@[expose] def feasibleSetFamily {p d m l : ℕ} (S : Set (EuclideanSpace ℝ (Fin d)))
     (h : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin m) → (Fin l → ℝ))
     (U : EuclideanSpace ℝ (Fin p) → Set (EuclideanSpace ℝ (Fin m)))
     (X : Set (EuclideanSpace ℝ (Fin p))) : Set (Set (EuclideanSpace ℝ (Fin d))) :=
@@ -293,7 +300,8 @@ theorem mem_feasibleSetFamily_iff {p d m l : ℕ} {S : Set (EuclideanSpace ℝ (
 
 /-- The upper bound $\rho(\mathbb{S}) := \sup_{\mathcal{S} \in \mathbb{S}} \sup_{\mathbf{w} \in
 \mathcal{S}} \|\mathbf{w}\|_2$ on the Euclidean radius of all feasible sets in $\mathbb{S}$. -/
-noncomputable def feasibleRadiusBound {d : ℕ} (SS : Set (Set (EuclideanSpace ℝ (Fin d)))) : ℝ :=
+@[expose] noncomputable def feasibleRadiusBound {d : ℕ}
+    (SS : Set (Set (EuclideanSpace ℝ (Fin d)))) : ℝ :=
   sSup ((fun A ↦ sSup ((fun w ↦ ‖w‖) '' A)) '' SS)
 
 /-- Definitional unfolding of `feasibleRadiusBound`. -/
@@ -327,7 +335,7 @@ theorem norm_le_feasibleRadiusBound {d : ℕ} {S : Set (EuclideanSpace ℝ (Fin 
 
 /-- The linear hypothesis class $\mathcal{F}_{\mathrm{lin}} := \{\mathbf{x} \mapsto \mathbf{B}
 \mathbf{x} \mid \mathbf{B} \in \mathbb{R}^{d \times p}\}$ of continuous linear predictors. -/
-def linearHypothesisClass (p d : ℕ) :
+@[expose] def linearHypothesisClass (p d : ℕ) :
     Set (EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin d)) :=
   range fun B : EuclideanSpace ℝ (Fin p) →L[ℝ] EuclideanSpace ℝ (Fin d) ↦ (fun x ↦ B x)
 
@@ -365,11 +373,13 @@ private lemma measureReal_ge_one_sub_of_omega {Ω_sp : Type*} [MeasurableSpace �
 private lemma exists_countable_neg_cost_excess {p d m n : ℕ}
     {S C : Set (Vec d)} {wStar : Vec d → Set (Vec m) → Vec d} {U : Vec p → Set (Vec m)}
     (D : Measure (CtxCost p d)) [IsProbabilityMeasure D] {F : Set (Vec p → Vec d)}
+    {M : Set (CtxCost p d)} (hM_meas : MeasurableSet M) (hM_null : D Mᶜ = 0)
     (hn : 0 < n) (hΩ : 0 ≤ omegaBound S C)
     (hsep : HasCountablePointwiseDense (inducedCostClass wStar U F))
     (hmeas : ∀ f ∈ F, Measurable (inducedCostFn wStar U f))
-    (hbdd : ∀ f ∈ F, ∀ z, inducedCostFn wStar U f z ∈ Icc 0 (omegaBound S C)) :
-    ∃ 𝒢₀ : Set (CtxCost p d → ℝ), (∀ s₁ : Fin n → CtxCost p d, ∀ f ∈ F,
+    (hbdd : ∀ f ∈ F, ∀ z ∈ M, inducedCostFn wStar U f z ∈ Icc 0 (omegaBound S C)) :
+    ∃ 𝒢₀ : Set (CtxCost p d → ℝ),
+      (∀ s₁ : Fin n → CtxCost p d, (∀ i : Fin n, s₁ i ∈ M) → ∀ f ∈ F,
         populationCostRisk wStar U D f - empiricalCostRisk wStar U s₁ f ≤
           empiricalSupExcess D 𝒢₀ s₁) ∧
       (∫ y, empiricalSupExcess D 𝒢₀ y ∂Measure.pi (fun _ : Fin n ↦ D) ≤
@@ -379,14 +389,31 @@ private lemma exists_countable_neg_cost_excess {p d m n : ℕ}
       HasSubgaussianMGF (fun s₁ : Fin n → CtxCost p d ↦ empiricalSupExcess D 𝒢₀ s₁ -
           ∫ y, empiricalSupExcess D 𝒢₀ y ∂Measure.pi (fun _ : Fin n ↦ D))
         ((omegaBound S C).toNNReal ^ 2 / (4 * (n : ℝ≥0))) (Measure.pi fun _ : Fin n ↦ D) := by
+  classical
   have : Nonempty (Fin n) := Fin.pos_iff_nonempty.mp hn
   let Ω := omegaBound S C
-  let ℱ : Set (CtxCost p d → ℝ) := inducedCostClass wStar U F
+  let clamp : (CtxCost p d → ℝ) → CtxCost p d → ℝ := fun g z ↦ if z ∈ M then g z else 0
+  let ℱ₀ : Set (CtxCost p d → ℝ) := inducedCostClass wStar U F
+  let ℱ : Set (CtxCost p d → ℝ) := clamp '' ℱ₀
   let 𝒢 : Set (CtxCost p d → ℝ) := (-·) '' ℱ
-  have hg_meas : ∀ g ∈ 𝒢, Measurable g := by rintro _ ⟨_, ⟨f, hf, rfl⟩, rfl⟩; exact (hmeas f hf).neg
+  have hsep_clamp : HasCountablePointwiseDense ℱ := by
+    obtain ⟨𝒞₀, hsub, hcnt, hlim⟩ := hsep
+    refine ⟨clamp '' 𝒞₀, image_mono hsub, hcnt.image _, ?_⟩
+    rintro _ ⟨g, hg, rfl⟩
+    obtain ⟨u, hu, htu⟩ := hlim g hg
+    refine ⟨fun k ↦ clamp (u k), fun k ↦ mem_image_of_mem _ (hu k), fun z ↦ ?_⟩
+    by_cases hz : z ∈ M
+    · simpa only [clamp, hz, ↓reduceIte] using htu z
+    · simpa only [clamp, hz, ↓reduceIte] using tendsto_const_nhds
+  have hg_meas : ∀ g ∈ 𝒢, Measurable g := by
+    rintro _ ⟨_, ⟨_, ⟨f, hf, rfl⟩, rfl⟩, rfl⟩
+    exact ((hmeas f hf).ite hM_meas measurable_const).neg
   have hg_Icc : ∀ g ∈ 𝒢, ∀ z, g z ∈ Icc (-Ω) 0 := by
-    rintro _ ⟨_, ⟨f, hf, rfl⟩, rfl⟩ z
-    exact ⟨neg_le_neg (hbdd f hf z).2, neg_nonpos.mpr (hbdd f hf z).1⟩
+    rintro _ ⟨_, ⟨_, ⟨f, hf, rfl⟩, rfl⟩, rfl⟩ z
+    dsimp only [clamp]; rw [Pi.neg_apply]
+    split_ifs with hz
+    · exact ⟨neg_le_neg (hbdd f hf z hz).2, neg_nonpos.mpr (hbdd f hf z hz).1⟩
+    · rw [neg_zero]; exact ⟨neg_nonpos.mpr hΩ, le_rfl⟩
   have hg_abs : ∀ g ∈ 𝒢, ∀ z, |g z| ≤ Ω := fun g hg z ↦
     abs_le.mpr ⟨(hg_Icc g hg z).1, (hg_Icc g hg z).2.trans hΩ⟩
   have hg_osc : ∀ g ∈ 𝒢, ∀ z₁ z₂ : CtxCost p d, |g z₁ - g z₂| ≤ Ω := fun g hg z₁ z₂ ↦
@@ -395,42 +422,70 @@ private lemma exists_countable_neg_cost_excess {p d m n : ℕ}
   have hg_int : ∀ g ∈ 𝒢, Integrable g D := fun g hg ↦
     Integrable.of_bound (hg_meas g hg).aestronglyMeasurable Ω
       (ae_of_all D fun z ↦ (Real.norm_eq_abs _).trans_le (hg_abs g hg z))
-  obtain ⟨𝒢₀, hsub, hcnt, hlim⟩ := hsep.neg
+  obtain ⟨𝒢₀, hsub, hcnt, hlim⟩ := hsep_clamp.neg
   have hm₀ : ∀ g ∈ 𝒢₀, Measurable g := fun g hg ↦ hg_meas g (hsub hg)
   have hint₀ : ∀ g ∈ 𝒢₀, Integrable g D := fun g hg ↦ hg_int g (hsub hg)
   have habs₀ : ∀ g ∈ 𝒢₀, ∀ z, |g z| ≤ Ω := fun g hg ↦ hg_abs g (hsub hg)
   have hosc₀ : ∀ g ∈ 𝒢₀, ∀ z₁ z₂ : CtxCost p d, |g z₁ - g z₂| ≤ Ω := fun g hg ↦ hg_osc g (hsub hg)
   have heq_exc := empiricalSupExcess_eq_of_pointwiseDense (κ := Fin n) D hsub hg_meas hg_abs hlim
   have heq_rad₀ := populationRademacherComplexity_eq_of_pointwiseDense D (Fin n) hsub hg_abs hlim
+  have hD_ae : ∀ᵐ z ∂D, z ∈ M := ae_iff.mpr hM_null
+  have hPn_ae : ∀ᵐ s₁ ∂(Measure.pi fun _ : Fin n ↦ D), ∀ i : Fin n, s₁ i ∈ M := by
+    rw [ae_all_iff]; intro i
+    exact ae_of_ae_map (measurable_pi_apply i).aemeasurable
+      ((measurePreserving_eval (fun _ : Fin n ↦ D) i).map_eq.symm ▸ hD_ae)
   have hrad_eq : populationRademacherComplexity (Fin n) D 𝒢₀ =
       costRademacherComplexity wStar U n D F := by
     rw [← heq_rad₀, costRademacherComplexity_def, populationRademacherComplexity_def,
       populationRademacherComplexity_def]
-    congr 1; ext s₁; exact empiricalRademacherComplexity_neg ℱ s₁
-  refine ⟨𝒢₀, fun s₁ f hf ↦ ?_,
+    refine integral_congr_ae ?_
+    filter_upwards [hPn_ae] with s₁ hs₁
+    rw [empiricalRademacherComplexity_neg ℱ s₁]
+    rw [empiricalRademacherComplexity_eq_expect, empiricalRademacherComplexity_eq_expect]
+    congr 1; ext ε; congr 1; ext r; constructor
+    · rintro ⟨_, ⟨g, hg, rfl⟩, rfl⟩
+      refine ⟨g, hg, ?_⟩
+      refine congrArg ((Fintype.card (Fin n) : ℝ)⁻¹ * ·) (Finset.sum_congr rfl fun i _ ↦ ?_)
+      simp only [clamp, hs₁ i, ↓reduceIte]
+    · rintro ⟨g, hg, rfl⟩
+      refine ⟨clamp g, ⟨g, hg, rfl⟩, ?_⟩
+      refine congrArg ((Fintype.card (Fin n) : ℝ)⁻¹ * ·) (Finset.sum_congr rfl fun i _ ↦ ?_)
+      simp only [clamp, hs₁ i, ↓reduceIte]
+  refine ⟨𝒢₀, fun s₁ hs₁ f hf ↦ ?_,
     hrad_eq ▸ integral_empiricalSupExcess_le_two_mul_of_bdd (κ := Fin n) D hcnt hm₀ hΩ habs₀, ?_,
     fun s₁ ↦ abs_empiricalSupExcess_le_of_osc D hint₀ hΩ hosc₀ s₁, ?_⟩
   · rw [← heq_exc s₁]
-    have hmem : -inducedCostFn wStar U f ∈ 𝒢 := ⟨inducedCostFn wStar U f, ⟨f, hf, rfl⟩, rfl⟩
+    have hmem : -clamp (inducedCostFn wStar U f) ∈ 𝒢 :=
+      ⟨clamp (inducedCostFn wStar U f), ⟨inducedCostFn wStar U f, ⟨f, hf, rfl⟩, rfl⟩, rfl⟩
     have hle := le_empiricalSupExcess (bddAbove_empiricalSupExcess_of_osc D hg_int hg_osc s₁) hmem
-    have hrew : empiricalExpectation s₁ (-inducedCostFn wStar U f) -
-        ∫ z, (-inducedCostFn wStar U f) z ∂D =
-        populationCostRisk wStar U D f - empiricalCostRisk wStar U s₁ f := by
-      change empiricalExpectation s₁ (fun z ↦ -inducedCostFn wStar U f z) -
-        ∫ z, -inducedCostFn wStar U f z ∂D = _
-      rw [empiricalExpectation_neg, integral_neg, populationCostRisk_def, empiricalCostRisk_def]
-      ring
-    rwa [hrew] at hle
+    have hemp_eq : empiricalExpectation s₁ (-clamp (inducedCostFn wStar U f)) =
+        -empiricalCostRisk wStar U s₁ f := by
+      rw [empiricalCostRisk_def, empiricalExpectation_def, empiricalExpectation_def, ← mul_neg]
+      refine congrArg ((Fintype.card (Fin n) : ℝ)⁻¹ * ·) ?_
+      rw [← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      change -(clamp (inducedCostFn wStar U f) (s₁ i)) = -(inducedCostFn wStar U f (s₁ i))
+      simp only [clamp, hs₁ i, ↓reduceIte]
+    have hint_eq : ∫ z, (-clamp (inducedCostFn wStar U f)) z ∂D =
+        -populationCostRisk wStar U D f := by
+      rw [populationCostRisk_def, ← integral_neg]
+      refine integral_congr_ae ?_
+      filter_upwards [hD_ae] with z hz
+      change -(clamp (inducedCostFn wStar U f) z) = -(inducedCostFn wStar U f z)
+      simp only [clamp, hz, ↓reduceIte]
+    rw [hemp_eq, hint_eq] at hle
+    linarith
   · rw [← hrad_eq, populationRademacherComplexity_def]
     exact integral_nonneg fun s₁ ↦ empiricalRademacherComplexity_nonneg
       ⟨Ω, fun g hg i ↦ habs₀ g hg (s₁ i)⟩
   · simpa only [Fintype.card_fin] using
       hasSubgaussianMGF_empiricalSupExcess_of_osc (κ := Fin n) D hcnt hm₀ hint₀ hΩ hosc₀
 
-/-- High-probability generalization bound for the decision cost metric: if $\mathcal{F}$ is a
-pointwise-separable hypothesis class whose induced cost functions take values in
-$[0, \Omega_S(\mathcal{C})]$, then with probability at least $1 - \delta$ over an i.i.d. sample of
-size $n$ drawn from $\mathcal{D}$, every $f \in \mathcal{F}$ satisfies
+/-- High-probability generalization bound for the decision cost metric: if $\mathcal{D}$ is
+supported on $X \times \mathcal{C}$ and $\mathcal{F}$ is a pointwise-separable hypothesis class
+whose induced cost functions take values in $[0, \Omega_S(\mathcal{C})]$ on $X \times \mathcal{C}$,
+then with probability at least $1 - \delta$ over an i.i.d. sample of size $n$ drawn from
+$\mathcal{D}$, every $f \in \mathcal{F}$ satisfies
 $\mathcal{R}_{\mathcal{D}}(f) \le \hat{\mathcal{R}}_{\mathcal{D}}^n(f) +
 2\mathfrak{R}_{\mathrm{cost}}^n(\mathcal{F}) +
 \Omega_S(\mathcal{C})\sqrt{\frac{\log(1/\delta)}{2n}}$. -/
@@ -438,174 +493,489 @@ theorem bartlett_cost_generalization_bound {p d m n : ℕ}
     {S C : Set (EuclideanSpace ℝ (Fin d))}
     {wStar : EuclideanSpace ℝ (Fin d) → Set (EuclideanSpace ℝ (Fin m)) → EuclideanSpace ℝ (Fin d)}
     {U : EuclideanSpace ℝ (Fin p) → Set (EuclideanSpace ℝ (Fin m))}
+    {X : Set (EuclideanSpace ℝ (Fin p))}
     {D : Measure (EuclideanSpace ℝ (Fin p) × EuclideanSpace ℝ (Fin d))} [IsProbabilityMeasure D]
     {F : Set (EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin d))}
     (hn : 0 < n) {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hΩ : 0 ≤ omegaBound S C)
+    (hD_supp : D (X ×ˢ C)ᶜ = 0)
     (hsep : HasCountablePointwiseDense (inducedCostClass wStar U F))
     (hmeas : ∀ f ∈ F, Measurable (inducedCostFn wStar U f))
-    (hbdd : ∀ f ∈ F, ∀ z, inducedCostFn wStar U f z ∈ Icc 0 (omegaBound S C)) :
+    (hbdd : ∀ f ∈ F, ∀ z ∈ X ×ˢ C, inducedCostFn wStar U f z ∈ Icc 0 (omegaBound S C)) :
     1 - δ ≤ (Measure.pi fun _ : Fin n ↦ D).real
       {sample : Fin n → EuclideanSpace ℝ (Fin p) × EuclideanSpace ℝ (Fin d) |
         ∀ f ∈ F, populationCostRisk wStar U D f ≤
           empiricalCostRisk wStar U sample f + 2 * costRademacherComplexity wStar U n D F +
             omegaBound S C * √(Real.log (1 / δ) / (2 * (n : ℝ)))} := by
   let Ω := omegaBound S C
+  obtain ⟨N, hN_sub, hN_meas, hN_null⟩ := exists_measurable_superset_of_null hD_supp
+  let M : Set (CtxCost p d) := Nᶜ
+  have hM_meas : MeasurableSet M := hN_meas.compl
+  have hM_sub : M ⊆ X ×ˢ C := fun z hz ↦ by
+    by_contra hnot; exact hz (hN_sub hnot)
+  have hM_null : D Mᶜ = 0 := by simpa only [M, compl_compl] using hN_null
+  have hbdd_M : ∀ f ∈ F, ∀ z ∈ M, inducedCostFn wStar U f z ∈ Icc 0 Ω :=
+    fun f hf z hz ↦ hbdd f hf z (hM_sub hz)
   obtain ⟨𝒢₀, hpt_le, hsym, hrad_nn, habs_exc, hsubG⟩ :=
-    exists_countable_neg_cost_excess D hn hΩ hsep hmeas hbdd
+    exists_countable_neg_cost_excess D hM_meas hM_null hn hΩ hsep hmeas hbdd_M
   let t : ℝ := Ω * √(Real.log (1 / δ) / (2 * (n : ℝ)))
-  refine measureReal_ge_one_sub_of_omega hδ hΩ (t := t)
-    (W := fun sample ↦ empiricalSupExcess D 𝒢₀ sample -
-      ∫ y, empiricalSupExcess D 𝒢₀ y ∂Measure.pi (fun _ : Fin n ↦ D))
-    (fun hΩ0 sample f hf ↦ ?_) (fun sample hbad f hf ↦ ?_) (fun hΩ_pos ↦ ?_)
-  · have h1 := (hpt_le sample f hf).trans ((le_abs_self _).trans ((habs_exc sample).trans hΩ0.le))
-    have h2 : 0 ≤ Ω * √(Real.log (1 / δ) / (2 * (n : ℝ))) := mul_nonneg hΩ (Real.sqrt_nonneg _)
-    linarith
-  · have hpt := hpt_le sample f hf; linarith
-  · have hlog_nn : 0 ≤ Real.log (1 / δ) := Real.log_nonneg ((one_le_div hδ).mpr hδ1)
-    refine (hsubG.measure_ge_le (mul_nonneg hΩ (Real.sqrt_nonneg _))).trans_eq ?_
-    have hn_ne : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
-    have hΩ_ne : Ω ≠ 0 := hΩ_pos.ne'
-    push_cast; rw [Real.coe_toNNReal _ hΩ]
-    have harg : -t ^ 2 / (2 * (Ω ^ 2 / (4 * (n : ℝ)))) = -Real.log (1 / δ) := by
-      dsimp [t]; rw [mul_pow, Real.sq_sqrt (div_nonneg hlog_nn (by positivity))]; field_simp; ring
-    rw [harg, Real.exp_neg, Real.exp_log (div_pos zero_lt_one hδ)]; field_simp
+  let B_bad : Set (Fin n → CtxCost p d) := {sample | ¬ ∀ i : Fin n, sample i ∈ M}
+  have hD_ae : ∀ᵐ z ∂D, z ∈ M := ae_iff.mpr hM_null
+  have hPn_ae : ∀ᵐ sample ∂(Measure.pi fun _ : Fin n ↦ D), ∀ i : Fin n, sample i ∈ M := by
+    rw [ae_all_iff]; intro i
+    exact ae_of_ae_map (measurable_pi_apply i).aemeasurable
+      ((measurePreserving_eval (fun _ : Fin n ↦ D) i).map_eq.symm ▸ hD_ae)
+  have hB_zero : (Measure.pi fun _ : Fin n ↦ D).real B_bad = 0 := by
+    rw [measureReal_def, show B_bad = {sample : Fin n → CtxCost p d | ¬ ∀ i : Fin n, sample i ∈ M}
+      from rfl, ae_iff.mp hPn_ae, ENNReal.toReal_zero]
+  have h_le_A : 1 - δ ≤ (Measure.pi fun _ : Fin n ↦ D).real
+      {sample : Fin n → CtxCost p d | (∀ i : Fin n, sample i ∈ M) →
+        ∀ f ∈ F, populationCostRisk wStar U D f ≤
+          empiricalCostRisk wStar U sample f + 2 * costRademacherComplexity wStar U n D F + t} := by
+    refine measureReal_ge_one_sub_of_omega hδ hΩ (t := t)
+      (W := fun sample ↦ empiricalSupExcess D 𝒢₀ sample -
+        ∫ y, empiricalSupExcess D 𝒢₀ y ∂Measure.pi (fun _ : Fin n ↦ D))
+      (fun hΩ0 sample hs f hf ↦ ?_) (fun sample hbad hs f hf ↦ ?_) (fun hΩ_pos ↦ ?_)
+    · have h1 := (hpt_le sample hs f hf).trans
+        ((le_abs_self _).trans ((habs_exc sample).trans hΩ0.le))
+      have h2 : 0 ≤ Ω * √(Real.log (1 / δ) / (2 * (n : ℝ))) := mul_nonneg hΩ (Real.sqrt_nonneg _)
+      linarith
+    · have hpt := hpt_le sample hs f hf; linarith
+    · have hlog_nn : 0 ≤ Real.log (1 / δ) := Real.log_nonneg ((one_le_div hδ).mpr hδ1)
+      refine (hsubG.measure_ge_le (mul_nonneg hΩ (Real.sqrt_nonneg _))).trans_eq ?_
+      have hn_ne : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
+      have hΩ_ne : Ω ≠ 0 := hΩ_pos.ne'
+      push_cast; rw [Real.coe_toNNReal _ hΩ]
+      have harg : -t ^ 2 / (2 * (Ω ^ 2 / (4 * (n : ℝ)))) = -Real.log (1 / δ) := by
+        dsimp [t]; rw [mul_pow, Real.sq_sqrt (div_nonneg hlog_nn (by positivity))]; field_simp; ring
+      rw [harg, Real.exp_neg, Real.exp_log (div_pos zero_lt_one hδ)]; field_simp
+  have hsub_union :
+      {sample : Fin n → CtxCost p d | (∀ i : Fin n, sample i ∈ M) →
+        ∀ f ∈ F, populationCostRisk wStar U D f ≤
+          empiricalCostRisk wStar U sample f + 2 * costRademacherComplexity wStar U n D F + t} ⊆
+        {sample : Fin n → CtxCost p d |
+          ∀ f ∈ F, populationCostRisk wStar U D f ≤
+            empiricalCostRisk wStar U sample f + 2 * costRademacherComplexity wStar U n D F + t} ∪
+          B_bad := by
+    intro sample hsample
+    by_cases hs : ∀ i : Fin n, sample i ∈ M
+    · exact Or.inl (hsample hs)
+    · exact Or.inr hs
+  have hreal_le := (measureReal_mono (μ := Measure.pi fun _ : Fin n ↦ D) hsub_union).trans
+    (measureReal_union_le _ _)
+  rw [hB_zero, add_zero] at hreal_le
+  exact h_le_A.trans hreal_le
 
 /-! ### 3. Rademacher Complexity Bound for the Linear Hypothesis Class and Counterexamples -/
 
-private lemma integral_le_const_of_forall_le {Ω : Type*} [MeasurableSpace Ω]
+private lemma integral_le_const_of_ae_le {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {g : Ω → ℝ} {M : ℝ} (hM : 0 ≤ M)
-    (hle : ∀ ω, g ω ≤ M) : ∫ ω, g ω ∂μ ≤ M := by
+    (hle : ∀ᵐ ω ∂μ, g ω ≤ M) : ∫ ω, g ω ∂μ ≤ M := by
   by_cases hg : Integrable g μ
-  · exact (integral_mono hg (integrable_const M) hle).trans_eq (by simp)
+  · exact (integral_mono_ae hg (integrable_const M) hle).trans_eq (by simp)
   · rw [integral_undef hg]; exact hM
 
-private lemma abs_unit_mul_real (u : ℤˣ) (r : ℝ) : |((u : ℤ) : ℝ) * r| = |r| := by
-  rcases Int.units_eq_one_or u with rfl | rfl <;> simp
-
-private lemma empiricalRademacherComplexity_eq_expect {α : Type*} {n : ℕ}
-    (ℱ : Set (α → ℝ)) (s : Fin n → α) :
-    empiricalRademacherComplexity ℱ s = 𝔼 ε : Fin n → ℤˣ, sSup ((fun g : α → ℝ ↦
-        (Fintype.card (Fin n) : ℝ)⁻¹ * ∑ i : Fin n, ((ε i : ℤ) : ℝ) * g (s i)) '' ℱ) := by
-  rw [empiricalRademacherComplexity_def]
-  exact congrArg (fun u : Finset (Fin n → ℤˣ) ↦ u.expect _) (by ext; simp)
-
 private lemma empiricalRademacherComplexity_eq_of_forall_sSup {α : Type*} {n : ℕ}
-    {ℱ : Set (α → ℝ)} {s : Fin n → α} {c : ℝ} (hsup : ∀ ε : Fin n → ℤˣ,
-      sSup ((fun g : α → ℝ ↦ (Fintype.card (Fin n) : ℝ)⁻¹ *
-        ∑ i : Fin n, ((ε i : ℤ) : ℝ) * g (s i)) '' ℱ) = c) :
+    {ℱ : Set (α → ℝ)} {s : Fin n → α} {c : ℝ}
+    (h : ∀ ε : Fin n → ℤˣ, sSup ((fun g : α → ℝ ↦
+        (Fintype.card (Fin n) : ℝ)⁻¹ * ∑ i : Fin n, ((ε i : ℤ) : ℝ) * g (s i)) '' ℱ) = c) :
     empiricalRademacherComplexity ℱ s = c := by
+  have : Nonempty (Fin n → ℤˣ) := ⟨fun _ ↦ 1⟩
   rw [empiricalRademacherComplexity_eq_expect]
-  simp_rw [hsup, Finset.expect_const Finset.univ_nonempty]
+  simp_rw [h]
+  exact Finset.expect_const Finset.univ_nonempty c
+
+/-- A set $T \subseteq E$ is strongly convex with radius $R > 0$ (in the sense of Vial 1982) if
+for all $x, y \in T$ and $t \in [0, 1]$, the closed ball of radius
+$\frac{t(1 - t)}{2 R} \|x - y\|^2$ centered at $t x + (1 - t) y$ is contained in $T$. -/
+def IsStronglyConvexSet {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (R : ℝ) (T : Set E) : Prop :=
+  0 < R ∧ ∀ x ∈ T, ∀ y ∈ T, ∀ t ∈ Icc (0 : ℝ) 1,
+    Metric.closedBall (t • x + (1 - t) • y) (t * (1 - t) / (2 * R) * ‖x - y‖ ^ 2) ⊆ T
+
+/-- Definitional unfolding of `IsStronglyConvexSet`. -/
+theorem isStronglyConvexSet_def {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (R : ℝ) (T : Set E) :
+    IsStronglyConvexSet R T ↔ 0 < R ∧ ∀ x ∈ T, ∀ y ∈ T, ∀ t ∈ Icc (0 : ℝ) 1,
+      Metric.closedBall (t • x + (1 - t) • y) (t * (1 - t) / (2 * R) * ‖x - y‖ ^ 2) ⊆ T :=
+  Iff.rfl
+
+/-- Any closed Euclidean ball of radius `R > 0` in a real inner product space is strongly convex
+with radius `R`. -/
+theorem isStronglyConvexSet_closedBall {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] {R : ℝ} (hR : 0 < R) (c : E) :
+    IsStronglyConvexSet R (Metric.closedBall c R) :=
+  ⟨hR, closedBall_stronglyConvex_subset hR c⟩
+
+private lemma isStronglyConvexSet_norm_sub_le {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] {R : ℝ} {T : Set E} (hT : IsStronglyConvexSet R T)
+    {x₁ x₂ v₁ v₂ : E} (hx₁ : x₁ ∈ T) (hx₂ : x₂ ∈ T) (hv₁ : ‖v₁‖ = 1) (hv₂ : ‖v₂‖ = 1)
+    (hmin₁ : IsMinOn (fun w ↦ ⟪v₁, w⟫) T x₁) (hmin₂ : IsMinOn (fun w ↦ ⟪v₂, w⟫) T x₂) :
+    ‖x₁ - x₂‖ ≤ (2 * R) * ‖v₁ - v₂‖ :=
+  stronglyConvex_norm_sub_le hT.1 hT.2 hx₁ hx₂ hv₁ hv₂ hmin₁ hmin₂
 
 /-- Upper bound on the multivariate cost Rademacher complexity
 $\mathfrak{R}_{\mathrm{cost}}^n(\mathcal{F}_{\mathrm{lin}})$ of the linear hypothesis class
-$\mathcal{F}_{\mathrm{lin}}$ when $2n\rho(\mathbb{S})d \ge 1$ and each $n$-sample evaluation trace
-of `inducedCostClass wStar U (linearHypothesisClass p d)` admits a $(C_0/n)$-cover in
-$[-\Omega_S(\mathcal{C}), \Omega_S(\mathcal{C})]^n$ of cardinality at most
-$(2n\rho(\mathbb{S})d)^{4 d^2 p}$:
+$\mathcal{F}_{\mathrm{lin}}$ under uniform $R_{\mathrm{sc}}$-strong convexity of the context
+feasible sets $\mathcal{S}(\mathbf{x}) = \mathcal{S}(\mathcal{U}(\mathbf{x}))$ (El Balghiti et
+al. 2023 Corollary 3): there exists $C_0 \ge 0$ (independent of $n$) such that for all $n \ge 1$
+with $2 n \rho(\mathbb{S}) d \ge 1$,
 $\mathfrak{R}_{\mathrm{cost}}^n(\mathcal{F}_{\mathrm{lin}}) \le
 2 d \Omega_S(\mathcal{C}) \sqrt{\frac{2 p \log(2 n \rho(\mathbb{S}) d)}{n}} + \frac{C_0}{n}$. -/
-theorem costRademacherComplexity_linear_le {p d m l n : ℕ}
+theorem costRademacherComplexity_linear_le {p d m l : ℕ}
     {S C : Set (EuclideanSpace ℝ (Fin d))}
     {h : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin m) → (Fin l → ℝ)}
     {wStar : EuclideanSpace ℝ (Fin d) → Set (EuclideanSpace ℝ (Fin m)) → EuclideanSpace ℝ (Fin d)}
     {U : EuclideanSpace ℝ (Fin p) → Set (EuclideanSpace ℝ (Fin m))}
     {X : Set (EuclideanSpace ℝ (Fin p))}
     {D : Measure (EuclideanSpace ℝ (Fin p) × EuclideanSpace ℝ (Fin d))} [IsProbabilityMeasure D]
-    {C₀ : ℝ} (hn : 0 < n) (hΩ : 0 ≤ omegaBound S C)
-    (hlog_arg : 1 ≤ 2 * (n : ℝ) * feasibleRadiusBound (feasibleSetFamily S h U X) * (d : ℝ))
-    (hcov : ∀ sample : Fin n → EuclideanSpace ℝ (Fin p) × EuclideanSpace ℝ (Fin d),
-      ∃ 𝒩 : Finset (Fin n → ℝ), (𝒩.card : ℝ) ≤
-          (2 * (n : ℝ) * feasibleRadiusBound (feasibleSetFamily S h U X) * (d : ℝ)) ^
-            (4 * d ^ 2 * p) ∧
-        (∀ v ∈ 𝒩, ∀ i : Fin n, |v i| ≤ omegaBound S C) ∧
-        ∀ g ∈ inducedCostClass wStar U (linearHypothesisClass p d),
-          ∃ v ∈ 𝒩, ∀ i : Fin n, |g (sample i) - v i| ≤ C₀ / (n : ℝ)) :
-    costRademacherComplexity wStar U n D (linearHypothesisClass p d) ≤
-      2 * (d : ℝ) * omegaBound S C * √(2 * (p : ℝ) *
-          Real.log (2 * (n : ℝ) * feasibleRadiusBound (feasibleSetFamily S h U X) * (d : ℝ)) /
-          (n : ℝ)) + C₀ / (n : ℝ) := by
+    {R_sc : ℝ} (hC : Bornology.IsBounded C)
+    (hvalid : IsValidOracle S h wStar)
+    (hD_supp : D (X ×ˢ C)ᶜ = 0)
+    (hX_nonempty : ∀ x ∈ X, (contextFeasibleSet S h U x).Nonempty)
+    (hX_compact : ∀ x ∈ X, IsCompact (contextFeasibleSet S h U x))
+    (hX_strong : ∀ x ∈ X, IsStronglyConvexSet R_sc (contextFeasibleSet S h U x))
+    (hbdd_abs : ∀ c ∈ C, ∀ w ∈ S, |⟪c, w⟫| ≤ omegaBound S C) :
+    ∃ C₀ : ℝ, 0 ≤ C₀ ∧ ∀ n : ℕ, 0 < n →
+      1 ≤ 2 * (n : ℝ) * feasibleRadiusBound (feasibleSetFamily S h U X) * (d : ℝ) →
+      costRademacherComplexity wStar U n D (linearHypothesisClass p d) ≤
+        2 * (d : ℝ) * omegaBound S C * √(2 * (p : ℝ) *
+            Real.log (2 * (n : ℝ) * feasibleRadiusBound (feasibleSetFamily S h U X) * (d : ℝ)) /
+            (n : ℝ)) + C₀ / (n : ℝ) := by
+  classical
+  let ρ := feasibleRadiusBound (feasibleSetFamily S h U X)
   let Ω := omegaBound S C
-  let Bbase := 2 * (n : ℝ) * feasibleRadiusBound (feasibleSetFamily S h U X) * (d : ℝ)
-  let ℱ : Set (CtxCost p d → ℝ) := inducedCostClass wStar U (linearHypothesisClass p d)
-  have hg₀ : inducedCostFn wStar U 0 ∈ ℱ := ⟨0, ⟨0, rfl⟩, rfl⟩
-  have hℱ_ne : ℱ.Nonempty := ⟨inducedCostFn wStar U 0, hg₀⟩
+  have hD_ae : ∀ᵐ z ∂D, z.1 ∈ X ∧ z.2 ∈ C := by
+    rw [ae_iff]; convert hD_supp using 2; ext z; simp [mem_prod]
+  have hXC_ne : (X ×ˢ C).Nonempty := by
+    by_contra hemp
+    rw [Set.not_nonempty_iff_eq_empty] at hemp
+    rw [hemp, compl_empty, measure_univ] at hD_supp
+    exact one_ne_zero hD_supp
+  rcases hXC_ne with ⟨⟨x₀, c₀⟩, hx₀, hc₀⟩
+  rcases hX_nonempty x₀ hx₀ with ⟨w₀, hw₀⟩
+  have hR_sc : 0 < R_sc := (hX_strong x₀ hx₀).1
+  have hΩ_nn : 0 ≤ Ω := (abs_nonneg _).trans (hbdd_abs c₀ hc₀ w₀ hw₀.1)
+  rcases hC.subset_closedBall 0 with ⟨Rc_raw, hRc_raw⟩
+  let Rc : ℝ := max Rc_raw 0
+  have hRc_nn : 0 ≤ Rc := le_max_right _ _
+  have hc_norm_le : ∀ c ∈ C, ‖c‖ ≤ Rc := fun c hc ↦
+    (mem_closedBall_zero_iff.mp (hRc_raw hc)).trans (le_max_left _ _)
+  by_cases hd0 : d = 0
+  · subst hd0
+    refine ⟨0, le_rfl, fun n hn hlog_arg ↦ ?_⟩
+    exfalso; norm_num at hlog_arg
+  have hd_pos : 1 ≤ d := Nat.pos_of_ne_zero hd0
+  by_cases hρ0 : ρ ≤ 0
+  · refine ⟨0, le_rfl, fun n hn hlog_arg ↦ ?_⟩
+    exfalso
+    have hle0 : 2 * (n : ℝ) * ρ * (d : ℝ) ≤ 0 :=
+      mul_nonpos_of_nonpos_of_nonneg
+        (mul_nonpos_of_nonneg_of_nonpos (by positivity) hρ0) (Nat.cast_nonneg d)
+    linarith
+  have hρ_pos : 0 < ρ := lt_of_not_ge hρ0
+  let N₀ : ℕ := if d = 1 then Nat.ceil (√(10 / (16 * ρ ^ 4))) + 1 else
+    Nat.ceil (((2 : ℝ) ^ (1 + d) * (3 * (d : ℝ)) ^ (2 * d ^ 2)) /
+      ((2 * ρ * (d : ℝ)) ^ (4 * d ^ 2))) + 1
+  let C₀ : ℝ := max (Rc * (2 * R_sc)) ((N₀ : ℝ) * Ω)
+  have hC₀_nn : 0 ≤ C₀ := le_max_of_le_left (mul_nonneg hRc_nn (by positivity))
+  refine ⟨C₀, hC₀_nn, fun n hn hlog_arg ↦ ?_⟩
   have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+  let Bbase : ℝ := 2 * (n : ℝ) * ρ * (d : ℝ)
   have hlog_nn : 0 ≤ Real.log Bbase := Real.log_nonneg hlog_arg
-  have hC₀_div_nn : 0 ≤ C₀ / (n : ℝ) := by
-    obtain ⟨𝒩, _, _, hnet⟩ := hcov (fun _ ↦ (0, 0))
-    obtain ⟨v₀, _, hgv₀⟩ := hnet (inducedCostFn wStar U 0) hg₀
-    exact (abs_nonneg _).trans (hgv₀ ⟨0, hn⟩)
-  have hRHS_nn : 0 ≤ 2 * (d : ℝ) * Ω * √(2 * (p : ℝ) * Real.log Bbase / (n : ℝ)) +
-      C₀ / (n : ℝ) := add_nonneg (by positivity) hC₀_div_nn
+  let ℱ : Set (CtxCost p d → ℝ) := inducedCostClass wStar U (linearHypothesisClass p d)
+  have hRHS_nn : 0 ≤ 2 * (d : ℝ) * Ω * √(2 * (p : ℝ) * Real.log Bbase / (n : ℝ)) + C₀ / (n : ℝ) :=
+    add_nonneg (by positivity) (div_nonneg hC₀_nn hn_pos.le)
+  let Pn : Measure (Fin n → CtxCost p d) := Measure.pi fun _ : Fin n ↦ D
+  have hPn_ae : ∀ᵐ sample ∂Pn, ∀ i : Fin n, (sample i).1 ∈ X ∧ (sample i).2 ∈ C := by
+    rw [ae_all_iff]; intro i
+    exact ae_of_ae_map (measurable_pi_apply i).aemeasurable
+      ((measurePreserving_eval (fun _ : Fin n ↦ D) i).map_eq.symm ▸ hD_ae)
   rw [costRademacherComplexity_def, populationRademacherComplexity_def]
-  refine integral_le_const_of_forall_le hRHS_nn fun sample ↦ ?_
-  obtain ⟨𝒩, hcard, hvbdd, hnet⟩ := hcov sample
-  obtain ⟨v₀, hv₀, _⟩ := hnet (inducedCostFn wStar U 0) hg₀
-  have h𝒩 : 𝒩.Nonempty := ⟨v₀, hv₀⟩
-  have hpt_sup : ∀ ε : Fin n → ℤˣ, sSup ((fun g : CtxCost p d → ℝ ↦
-        (Fintype.card (Fin n) : ℝ)⁻¹ * ∑ i : Fin n, ((ε i : ℤ) : ℝ) * g (sample i)) '' ℱ) ≤
-      (n : ℝ)⁻¹ * 𝒩.sup' h𝒩 (fun v ↦ ∑ i : Fin n, ((ε i : ℤ) : ℝ) * v i) + C₀ / (n : ℝ) := by
-    intro ε; refine csSup_le (hℱ_ne.image _) ?_; rintro _ ⟨g, hg, rfl⟩
-    dsimp only; rw [Fintype.card_fin]; obtain ⟨v, hv, hgv⟩ := hnet g hg
-    have hsplit : (n : ℝ)⁻¹ * (∑ i : Fin n, ((ε i : ℤ) : ℝ) * g (sample i)) =
-        (n : ℝ)⁻¹ * (∑ i : Fin n, ((ε i : ℤ) : ℝ) * v i) +
-          (n : ℝ)⁻¹ * ∑ i : Fin n, ((ε i : ℤ) : ℝ) * (g (sample i) - v i) := by
-      rw [← mul_add, ← Finset.sum_add_distrib]
-      exact congrArg _ (Finset.sum_congr rfl fun _ _ ↦ by ring)
-    have h1 : (n : ℝ)⁻¹ * (∑ i : Fin n, ((ε i : ℤ) : ℝ) * v i) ≤
-        (n : ℝ)⁻¹ * 𝒩.sup' h𝒩 (fun w ↦ ∑ i : Fin n, ((ε i : ℤ) : ℝ) * w i) :=
-      mul_le_mul_of_nonneg_left
-        (Finset.le_sup' (fun w : Fin n → ℝ ↦ ∑ i : Fin n, ((ε i : ℤ) : ℝ) * w i) hv)
-        (inv_nonneg.mpr hn_pos.le)
-    have h2 : (n : ℝ)⁻¹ * (∑ i : Fin n, ((ε i : ℤ) : ℝ) * (g (sample i) - v i)) ≤
-        C₀ / (n : ℝ) := by
+  refine integral_le_const_of_ae_le hRHS_nn ?_
+  filter_upwards [hPn_ae] with sample hsample
+  by_cases hn_lt : n < N₀
+  · have hℱ_ne : ℱ.Nonempty := ⟨inducedCostFn wStar U 0, ⟨0, ⟨0, rfl⟩, rfl⟩⟩
+    have hpt_bdd : ∀ g ∈ ℱ, ∀ i : Fin n, |g (sample i)| ≤ Ω := by
+      rintro _ ⟨f, _, rfl⟩ i
+      have hiX : (sample i).1 ∈ X := (hsample i).1
+      have hiC : (sample i).2 ∈ C := (hsample i).2
+      have hw_mem : wStar (f (sample i).1) (U (sample i).1) ∈ S :=
+        (hvalid (f (sample i).1) (U (sample i).1) (hX_nonempty _ hiX) (hX_compact _ hiX)).1.1
+      exact hbdd_abs _ hiC _ hw_mem
+    have hrad_le_Ω : empiricalRademacherComplexity ℱ sample ≤ Ω := by
+      have : Nonempty (Fin n → ℤˣ) := ⟨fun _ ↦ 1⟩
+      rw [empiricalRademacherComplexity_eq_expect,
+        ← Finset.expect_const (Finset.univ_nonempty (α := Fin n → ℤˣ)) Ω]
+      refine Finset.expect_le_expect fun ε _ ↦ csSup_le (hℱ_ne.image _) ?_
+      rintro _ ⟨g, hg, rfl⟩
+      dsimp only; rw [Fintype.card_fin]
       refine (le_abs_self _).trans ?_; rw [abs_mul, abs_of_pos (inv_pos.mpr hn_pos)]
-      calc (n : ℝ)⁻¹ * |∑ i : Fin n, ((ε i : ℤ) : ℝ) * (g (sample i) - v i)|
-          ≤ (n : ℝ)⁻¹ * ∑ i : Fin n, |((ε i : ℤ) : ℝ) * (g (sample i) - v i)| :=
+      calc (n : ℝ)⁻¹ * |∑ i : Fin n, ((ε i : ℤ) : ℝ) * g (sample i)|
+          ≤ (n : ℝ)⁻¹ * ∑ i : Fin n, |((ε i : ℤ) : ℝ) * g (sample i)| :=
             mul_le_mul_of_nonneg_left (Finset.abs_sum_le_sum_abs _ _) (inv_nonneg.mpr hn_pos.le)
-        _ ≤ (n : ℝ)⁻¹ * ∑ _i : Fin n, (C₀ / (n : ℝ)) :=
+        _ ≤ (n : ℝ)⁻¹ * ∑ _i : Fin n, Ω :=
             mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ ↦ by
-              rw [abs_unit_mul_real]; exact hgv i) (inv_nonneg.mpr hn_pos.le)
-        _ = C₀ / (n : ℝ) := by
+              rw [abs_unit_mul_real]; exact hpt_bdd g hg i) (inv_nonneg.mpr hn_pos.le)
+        _ = Ω := by
             rw [Finset.sum_const, Finset.card_fin, nsmul_eq_mul, inv_mul_cancel_left₀ hn_pos.ne']
-    rw [hsplit]; exact add_le_add h1 h2
-  have hexp_le : empiricalRademacherComplexity ℱ sample ≤ (n : ℝ)⁻¹ * (𝔼 ε : Fin n → ℤˣ,
-        𝒩.sup' h𝒩 (fun v ↦ ∑ i : Fin n, ((ε i : ℤ) : ℝ) * v i)) + C₀ / (n : ℝ) := by
-    rw [empiricalRademacherComplexity_eq_expect]
-    have hsum_exp : (𝔼 ε : Fin n → ℤˣ,
-        ((n : ℝ)⁻¹ * 𝒩.sup' h𝒩 (fun v ↦ ∑ i : Fin n, ((ε i : ℤ) : ℝ) * v i) + C₀ / (n : ℝ))) =
-        (n : ℝ)⁻¹ * (𝔼 ε : Fin n → ℤˣ,
-          𝒩.sup' h𝒩 (fun v ↦ ∑ i : Fin n, ((ε i : ℤ) : ℝ) * v i)) + C₀ / (n : ℝ) := by
-      rw [Finset.expect_add_distrib, ← Finset.mul_expect, Finset.expect_const Finset.univ_nonempty]
-    rw [← hsum_exp]; exact Finset.expect_le_expect fun ε _ ↦ hpt_sup ε
-  have hR : ∀ v ∈ 𝒩, √(∑ i : Fin n, (v i) ^ 2) ≤ √(n : ℝ) * Ω := fun v hv ↦ by
-    have hsum : ∑ i : Fin n, (v i) ^ 2 ≤ (n : ℝ) * Ω ^ 2 :=
-      (Finset.sum_le_sum fun i _ ↦ (sq_abs (v i)).symm.trans_le
-        (pow_le_pow_left₀ (abs_nonneg _) (hvbdd v hv i) 2)).trans_eq (by dsimp [Ω]; simp)
-    exact (Real.sqrt_le_sqrt hsum).trans_eq (by rw [Real.sqrt_mul hn_pos.le, Real.sqrt_sq hΩ])
-  have hmass := expect_sup'_sum_rademacher_le h𝒩 (by positivity) hR
-  have hlog_card : Real.log (𝒩.card : ℝ) ≤ ((4 * d ^ 2 * p : ℕ) : ℝ) * Real.log Bbase :=
-    (Real.log_le_log (Nat.cast_pos.mpr h𝒩.card_pos) hcard).trans_eq (Real.log_pow Bbase _)
-  have halg : (n : ℝ)⁻¹ * ((√(n : ℝ) * Ω) * √(2 * (((4 * d ^ 2 * p : ℕ) : ℝ) * Real.log Bbase))) =
-      2 * (d : ℝ) * Ω * √(2 * (p : ℝ) * Real.log Bbase / (n : ℝ)) := by
-    have hsq_rad : 2 * (((4 * d ^ 2 * p : ℕ) : ℝ) * Real.log Bbase) =
-        (2 * (d : ℝ)) ^ 2 * (2 * (p : ℝ) * Real.log Bbase) := by push_cast; ring
-    have hdiv_sqrt : (n : ℝ)⁻¹ * √(n : ℝ) * √(2 * (p : ℝ) * Real.log Bbase) =
-        √(2 * (p : ℝ) * Real.log Bbase / (n : ℝ)) := by
-      rw [Real.sqrt_div (by positivity)]
-      have hsq : √(n : ℝ) * √(n : ℝ) = (n : ℝ) := Real.mul_self_sqrt hn_pos.le
-      have hsqrt_ne : √(n : ℝ) ≠ 0 := (Real.sqrt_pos.mpr hn_pos).ne'
-      calc (n : ℝ)⁻¹ * √(n : ℝ) * √(2 * (p : ℝ) * Real.log Bbase)
-          = (√(n : ℝ) * √(n : ℝ))⁻¹ * √(n : ℝ) * √(2 * (p : ℝ) * Real.log Bbase) := by rw [hsq]
-        _ = √(2 * (p : ℝ) * Real.log Bbase) / √(n : ℝ) := by field_simp
-    rw [hsq_rad, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by positivity), ← hdiv_sqrt]; ring
-  calc empiricalRademacherComplexity ℱ sample ≤ (n : ℝ)⁻¹ * (𝔼 ε : Fin n → ℤˣ,
-          𝒩.sup' h𝒩 (fun v ↦ ∑ i : Fin n, ((ε i : ℤ) : ℝ) * v i)) + C₀ / (n : ℝ) := hexp_le
-    _ ≤ (n : ℝ)⁻¹ * ((√(n : ℝ) * Ω) * √(2 * Real.log (𝒩.card : ℝ))) + C₀ / (n : ℝ) := by gcongr
-    _ ≤ (n : ℝ)⁻¹ * ((√(n : ℝ) * Ω) *
-          √(2 * (((4 * d ^ 2 * p : ℕ) : ℝ) * Real.log Bbase))) + C₀ / (n : ℝ) := by gcongr
-    _ = 2 * (d : ℝ) * Ω * √(2 * (p : ℝ) * Real.log Bbase / (n : ℝ)) + C₀ / (n : ℝ) := by rw [halg]
+    have hΩ_le : Ω ≤ C₀ / (n : ℝ) := by
+      rw [le_div_iff₀ hn_pos, mul_comm]
+      have hn_le_N₀ : (n : ℝ) ≤ (N₀ : ℝ) := by exact_mod_cast hn_lt.le
+      exact (mul_le_mul_of_nonneg_right hn_le_N₀ hΩ_nn).trans (le_max_right _ _)
+    have hlead_nn : 0 ≤ 2 * (d : ℝ) * Ω * √(2 * (p : ℝ) * Real.log Bbase / (n : ℝ)) := by
+      positivity
+    linarith
+  · have hN₀_le : N₀ ≤ n := not_lt.mp hn_lt
+    obtain ⟨U_net, hU_ne, hU_unit, hU_cover, hU_card⟩ := exists_unitSphere_net hd_pos hn
+    let K : ℕ := U_net.card
+    have hK_pos : 0 < K := hU_ne.card_pos
+    let eU : Fin K ≃ U_net := U_net.equivFin.symm
+    let uFin : Fin K → Vec d := fun a ↦ (eU a).1
+    have huFin_unit : ∀ a : Fin K, ‖uFin a‖ = 1 := fun a ↦ hU_unit _ (eU a).2
+    let zeroSet : (Vec p →L[ℝ] Vec d) → Finset (Fin n) :=
+      fun B ↦ Finset.univ.filter fun i : Fin n ↦ B (sample i).1 = 0
+    let 𝒵 : Finset (Finset (Fin n)) := (Set.range zeroSet).toFinite.toFinset
+    have h𝒵_card : 𝒵.card ≤ (n + 1) ^ p := card_range_zeroSet_le (fun i ↦ (sample i).1)
+    let vLin : (Fin n × Fin K × Fin K) → (Fin d × Fin p → ℝ) := fun ⟨i, a, b⟩ jk ↦
+      (sample i).1 jk.2 * (uFin a - uFin b) jk.1
+    let posSet : (Fin d × Fin p → ℝ) → Finset (Fin n × Fin K × Fin K) := fun M ↦
+      Finset.univ.filter fun iab ↦ 0 < ∑ jk : Fin d × Fin p, vLin iab jk * M jk
+    let 𝒜 : Finset (Finset (Fin n × Fin K × Fin K)) := (Set.range posSet).toFinite.toFinset
+    have h𝒜_card : 𝒜.card ≤ (n * K ^ 2 + 1) ^ (d * p) := by
+      have h1 := card_range_linear_posSet_le vLin
+      have hι : Fintype.card (Fin n × Fin K × Fin K) = n * K ^ 2 := by
+        rw [Fintype.card_prod, Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]; ring
+      have hκ : Fintype.card (Fin d × Fin p) = d * p := by
+        rw [Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]
+      rwa [hι, hκ] at h1
+    let matOf : (Vec p →L[ℝ] Vec d) → (Fin d × Fin p → ℝ) := fun B jk ↦
+      (B (EuclideanSpace.single jk.2 (1 : ℝ))) jk.1
+    have hinner_eq : ∀ B : Vec p →L[ℝ] Vec d, ∀ i : Fin n, ∀ a b : Fin K,
+        ⟪B (sample i).1, uFin a - uFin b⟫ =
+          ∑ jk : Fin d × Fin p, vLin (i, a, b) jk * matOf B jk := fun B i a b ↦ by
+      rw [clm_inner_eq_sum]
+      refine Finset.sum_congr rfl fun jk _ ↦ by dsimp only [vLin, matOf]; ring
+    let vecOf : Finset (Fin n) × Finset (Fin n × Fin K × Fin K) → (Fin n → ℝ) := fun ⟨Z, P⟩ i ↦
+      if i ∈ Z then ⟪(sample i).2, wStar 0 (U (sample i).1)⟫
+      else
+        let cands : Finset (Fin K) := Finset.univ.filter fun a ↦ ∀ b : Fin K, (i, b, a) ∉ P
+        if hc : cands.Nonempty then ⟪(sample i).2, wStar (uFin (cands.min' hc)) (U (sample i).1)⟫
+        else ⟪(sample i).2, wStar 0 (U (sample i).1)⟫
+    let 𝒩 : Finset (Fin n → ℝ) := (𝒵 ×ˢ 𝒜).image vecOf
+    have h𝒵_ne : 𝒵.Nonempty := ⟨zeroSet 0, (Set.Finite.mem_toFinset _).mpr ⟨0, rfl⟩⟩
+    have h𝒜_ne : 𝒜.Nonempty := ⟨posSet 0, (Set.Finite.mem_toFinset _).mpr ⟨0, rfl⟩⟩
+    have h𝒩_ne : 𝒩.Nonempty :=
+      ⟨vecOf (zeroSet 0, posSet 0), Finset.mem_image_of_mem _ (Finset.mem_product.mpr
+        ⟨(Set.Finite.mem_toFinset _).mpr ⟨0, rfl⟩, (Set.Finite.mem_toFinset _).mpr ⟨0, rfl⟩⟩)⟩
+    have h𝒩_vbdd : ∀ v ∈ 𝒩, ∀ i : Fin n, |v i| ≤ Ω := by
+      intro v hv i
+      rcases Finset.mem_image.mp hv with ⟨⟨Z, P⟩, _, rfl⟩
+      have hiX : (sample i).1 ∈ X := (hsample i).1
+      have hiC : (sample i).2 ∈ C := (hsample i).2
+      dsimp only [vecOf]
+      split_ifs with hiZ hc
+      · exact hbdd_abs _ hiC _
+          (hvalid 0 (U (sample i).1) (hX_nonempty _ hiX) (hX_compact _ hiX)).1.1
+      · exact hbdd_abs _ hiC _
+          (hvalid _ (U (sample i).1) (hX_nonempty _ hiX) (hX_compact _ hiX)).1.1
+      · exact hbdd_abs _ hiC _
+          (hvalid 0 (U (sample i).1) (hX_nonempty _ hiX) (hX_compact _ hiX)).1.1
+    have h𝒩_card : (𝒩.card : ℝ) ≤ Bbase ^ (4 * d ^ 2 * p) := by
+      have hnat_card : 𝒩.card ≤ (n + 1) ^ p * (n * K ^ 2 + 1) ^ (d * p) :=
+        Finset.card_image_le.trans ((Finset.card_product _ _).le.trans
+          (Nat.mul_le_mul h𝒵_card h𝒜_card))
+      have hcast_le : (𝒩.card : ℝ) ≤ ((n + 1 : ℝ) ^ p) * ((n : ℝ) * (K : ℝ) ^ 2 + 1) ^ (d * p) := by
+        exact_mod_cast hnat_card
+      refine hcast_le.trans ?_
+      rcases hU_card with ⟨rfl, hK2⟩ | ⟨hd2, hKd⟩
+      · have hN₀_ge : √(10 / (16 * ρ ^ 4)) ≤ (n : ℝ) := by
+          have : Nat.ceil (√(10 / (16 * ρ ^ 4))) ≤ n := by
+            simp only [N₀, ↓reduceIte] at hN₀_le; omega
+          exact (Nat.le_ceil _).trans (by exact_mod_cast this)
+        have h10_le : 10 ≤ 16 * ρ ^ 4 * (n : ℝ) ^ 2 := by
+          have hsq : 10 / (16 * ρ ^ 4) ≤ (n : ℝ) ^ 2 := by
+            have := pow_le_pow_left₀ (Real.sqrt_nonneg _) hN₀_ge 2
+            rwa [Real.sq_sqrt (by positivity)] at this
+          exact (div_le_iff₀ (by positivity : (0 : ℝ) < 16 * ρ ^ 4)).mp hsq |>.trans_eq (by ring)
+        have hK_le : (K : ℝ) ≤ 2 := by exact_mod_cast hK2
+        have hK_sq_le : (K : ℝ) ^ 2 ≤ 4 := by
+          nlinarith [show (0 : ℝ) ≤ K by exact_mod_cast Nat.zero_le K]
+        have hn1 : (n : ℝ) + 1 ≤ 2 * (n : ℝ) := by
+          have : (1 : ℝ) ≤ n := Nat.one_le_cast.mpr hn; linarith
+        have h5n : (n : ℝ) * (K : ℝ) ^ 2 + 1 ≤ 5 * (n : ℝ) := by
+          have hn_one : (1 : ℝ) ≤ n := Nat.one_le_cast.mpr hn
+          have hmul : (n : ℝ) * (K : ℝ) ^ 2 ≤ (n : ℝ) * 4 :=
+            mul_le_mul_of_nonneg_left hK_sq_le (Nat.cast_nonneg n)
+          linarith
+        have hprod_le : ((n + 1 : ℝ) ^ p) * ((n : ℝ) * (K : ℝ) ^ 2 + 1) ^ (1 * p) ≤
+            (10 * (n : ℝ) ^ 2) ^ p := by
+          rw [one_mul, ← mul_pow]
+          exact pow_le_pow_left₀ (by positivity)
+            ((mul_le_mul hn1 h5n (by positivity) (by positivity)).trans_eq (by ring)) p
+        have hrhs_eq : Bbase ^ (4 * 1 ^ 2 * p) = (16 * ρ ^ 4 * (n : ℝ) ^ 4) ^ p := by
+          rw [show 4 * 1 ^ 2 * p = 4 * p by ring, pow_mul]
+          congr 1; dsimp only [Bbase]; push_cast; ring
+        rw [hrhs_eq]
+        refine hprod_le.trans (pow_le_pow_left₀ (by positivity) ?_ p)
+        nlinarith [sq_nonneg (n : ℝ)]
+      · have hK_le : (K : ℝ) ≤ (3 * (n : ℝ) * (d : ℝ)) ^ d := by exact_mod_cast hKd
+        have hn1 : (n : ℝ) + 1 ≤ 2 * (n : ℝ) := by
+          have : (1 : ℝ) ≤ n := Nat.one_le_cast.mpr hn; linarith
+        have hKK_le : (n : ℝ) * (K : ℝ) ^ 2 + 1 ≤
+            2 * (3 * (d : ℝ)) ^ (2 * d) * (n : ℝ) ^ (2 * d + 1) := by
+          have hpowK : (K : ℝ) ^ 2 ≤ (3 * (d : ℝ)) ^ (2 * d) * (n : ℝ) ^ (2 * d) := by
+            calc (K : ℝ) ^ 2 ≤ ((3 * (n : ℝ) * (d : ℝ)) ^ d) ^ 2 :=
+                  pow_le_pow_left₀ (Nat.cast_nonneg _) hK_le 2
+              _ = (3 * (d : ℝ)) ^ (2 * d) * (n : ℝ) ^ (2 * d) := by
+                  rw [← pow_mul, mul_comm d 2, mul_pow, mul_pow, mul_pow]; ring
+          have hn_ge1 : (1 : ℝ) ≤ (3 * (d : ℝ)) ^ (2 * d) * (n : ℝ) ^ (2 * d + 1) := by
+            have h3d : (1 : ℝ) ≤ 3 * (d : ℝ) := by
+              have : (1 : ℝ) ≤ d := Nat.one_le_cast.mpr hd_pos; linarith
+            have hn_one : (1 : ℝ) ≤ n := Nat.one_le_cast.mpr hn
+            exact one_le_mul_of_one_le_of_one_le (one_le_pow₀ h3d) (one_le_pow₀ hn_one)
+          calc (n : ℝ) * (K : ℝ) ^ 2 + 1
+              ≤ (n : ℝ) * ((3 * (d : ℝ)) ^ (2 * d) * (n : ℝ) ^ (2 * d)) + 1 := by gcongr
+            _ = (3 * (d : ℝ)) ^ (2 * d) * (n : ℝ) ^ (2 * d + 1) + 1 := by
+                rw [pow_succ']; ring
+            _ ≤ 2 * (3 * (d : ℝ)) ^ (2 * d) * (n : ℝ) ^ (2 * d + 1) := by linarith
+        have hLHS_pow : ((n + 1 : ℝ) ^ p) * ((n : ℝ) * (K : ℝ) ^ 2 + 1) ^ (d * p) ≤
+            ((2 : ℝ) ^ (1 + d) * (3 * (d : ℝ)) ^ (2 * d ^ 2) *
+              (n : ℝ) ^ (2 * d ^ 2 + d + 1)) ^ p := by
+          have h1 : (n + 1 : ℝ) ^ p ≤ (2 * (n : ℝ)) ^ p :=
+            pow_le_pow_left₀ (by positivity) hn1 p
+          have h2 : ((n : ℝ) * (K : ℝ) ^ 2 + 1) ^ (d * p) ≤
+              (2 * (3 * (d : ℝ)) ^ (2 * d) * (n : ℝ) ^ (2 * d + 1)) ^ (d * p) :=
+            pow_le_pow_left₀ (by positivity) hKK_le (d * p)
+          refine (mul_le_mul h1 h2 (by positivity) (by positivity)).trans_eq ?_
+          rw [pow_mul, ← mul_pow]
+          congr 1
+          rw [mul_pow, mul_pow, ← pow_mul, ← pow_mul,
+            show 2 * d * d = 2 * d ^ 2 by ring,
+            show (2 * d + 1) * d = 2 * d ^ 2 + d by ring]
+          simp only [pow_add, pow_succ]
+          ring
+        have hRHS_pow : Bbase ^ (4 * d ^ 2 * p) =
+            ((2 * ρ * (d : ℝ)) ^ (4 * d ^ 2) * (n : ℝ) ^ (4 * d ^ 2)) ^ p := by
+          rw [pow_mul, ← mul_pow]
+          congr 1; dsimp only [Bbase]; ring_nf
+        have hN₀_ge : ((2 : ℝ) ^ (1 + d) * (3 * (d : ℝ)) ^ (2 * d ^ 2)) /
+            ((2 * ρ * (d : ℝ)) ^ (4 * d ^ 2)) ≤ (n : ℝ) := by
+          have hd1_ne : d ≠ 1 := by omega
+          have : Nat.ceil (((2 : ℝ) ^ (1 + d) * (3 * (d : ℝ)) ^ (2 * d ^ 2)) /
+              ((2 * ρ * (d : ℝ)) ^ (4 * d ^ 2))) ≤ n := by
+            simp only [N₀, hd1_ne, ↓reduceIte] at hN₀_le; omega
+          exact (Nat.le_ceil _).trans (by exact_mod_cast this)
+        have hconst_mul : (2 : ℝ) ^ (1 + d) * (3 * (d : ℝ)) ^ (2 * d ^ 2) ≤
+            (2 * ρ * (d : ℝ)) ^ (4 * d ^ 2) * (n : ℝ) :=
+          (div_le_iff₀ (by positivity)).mp hN₀_ge |>.trans_eq (mul_comm _ _)
+        have hexp_le : 2 * d ^ 2 + d + 2 ≤ 4 * d ^ 2 := by nlinarith
+        have hn_pow_le : (n : ℝ) ^ (2 * d ^ 2 + d + 2) ≤ (n : ℝ) ^ (4 * d ^ 2) :=
+          pow_le_pow_right₀ (by exact_mod_cast hn) hexp_le
+        rw [hRHS_pow]
+        refine hLHS_pow.trans (pow_le_pow_left₀ (by positivity) ?_ p)
+        calc (2 : ℝ) ^ (1 + d) * (3 * (d : ℝ)) ^ (2 * d ^ 2) * (n : ℝ) ^ (2 * d ^ 2 + d + 1)
+            ≤ ((2 * ρ * (d : ℝ)) ^ (4 * d ^ 2) * (n : ℝ)) * (n : ℝ) ^ (2 * d ^ 2 + d + 1) := by
+              gcongr
+          _ = (2 * ρ * (d : ℝ)) ^ (4 * d ^ 2) * (n : ℝ) ^ (2 * d ^ 2 + d + 2) := by
+              rw [show 2 * d ^ 2 + d + 2 = (2 * d ^ 2 + d + 1) + 1 by ring, pow_succ']; ring
+          _ ≤ (2 * ρ * (d : ℝ)) ^ (4 * d ^ 2) * (n : ℝ) ^ (4 * d ^ 2) := by gcongr
+    have h𝒩_net : ∀ g ∈ ℱ, ∃ v ∈ 𝒩, ∀ i : Fin n, |g (sample i) - v i| ≤ C₀ / (n : ℝ) := by
+      rintro _ ⟨_, ⟨B, rfl⟩, rfl⟩
+      let Z := zeroSet B
+      let P := posSet (matOf B)
+      refine ⟨vecOf (Z, P), Finset.mem_image_of_mem _ (Finset.mem_product.mpr
+        ⟨(Set.Finite.mem_toFinset _).mpr ⟨B, rfl⟩,
+         (Set.Finite.mem_toFinset _).mpr ⟨matOf B, rfl⟩⟩), fun i ↦ ?_⟩
+      have hiX : (sample i).1 ∈ X := (hsample i).1
+      have hiC : (sample i).2 ∈ C := (hsample i).2
+      dsimp only [vecOf]
+      by_cases hBx : B (sample i).1 = 0
+      · have hiZ : i ∈ Z := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hBx⟩
+        simp only [hiZ, ↓reduceIte, inducedCostFn_apply, hBx, sub_self, abs_zero]
+        exact div_nonneg hC₀_nn hn_pos.le
+      · have hiZ : i ∉ Z := fun hmem ↦ hBx (Finset.mem_filter.mp hmem).2
+        simp only [hiZ, ↓reduceIte]
+        let cands : Finset (Fin K) := Finset.univ.filter fun a ↦ ∀ b : Fin K, (i, b, a) ∉ P
+        have hcands_ne : cands.Nonempty := by
+          have hk_ne : (Finset.univ : Finset (Fin K)).Nonempty :=
+            Finset.univ_nonempty_iff.mpr (Fin.pos_iff_nonempty.mp hK_pos)
+          obtain ⟨a_max, _, ha_max⟩ :=
+            Finset.exists_max_image Finset.univ (fun a : Fin K ↦ ⟪B (sample i).1, uFin a⟫) hk_ne
+          refine ⟨a_max, Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun b hbP ↦ ?_⟩⟩
+          have hpos : 0 < ∑ jk : Fin d × Fin p, vLin (i, b, a_max) jk * matOf B jk :=
+            (Finset.mem_filter.mp hbP).2
+          rw [← hinner_eq B i b a_max, inner_sub_right] at hpos
+          linarith [ha_max b (Finset.mem_univ b)]
+        have hcands_ne' : (Finset.univ.filter fun a ↦ ∀ b : Fin K, (i, b, a) ∉ P).Nonempty :=
+          hcands_ne
+        simp only [hcands_ne', ↓reduceDIte]
+        let a_star : Fin K := cands.min' hcands_ne
+        let u_star : Vec d := uFin a_star
+        have hu_star_unit : ‖u_star‖ = 1 := huFin_unit a_star
+        have ha_star_max : ∀ b : Fin K, ⟪B (sample i).1, uFin b⟫ ≤ ⟪B (sample i).1, u_star⟫ := by
+          intro b
+          have hnotP : (i, b, a_star) ∉ P :=
+            (Finset.mem_filter.mp (Finset.min'_mem cands hcands_ne)).2 b
+          by_contra hlt
+          apply hnotP
+          refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
+          rw [← hinner_eq B i b a_star, inner_sub_right]
+          linarith
+        let v_dir : Vec d := ‖B (sample i).1‖⁻¹ • B (sample i).1
+        have hv_dir_unit : ‖v_dir‖ = 1 := by
+          dsimp only [v_dir]
+          rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (norm_ne_zero_iff.mpr hBx)]
+        obtain ⟨u', hu'_mem, hu'_close⟩ := hU_cover v_dir hv_dir_unit
+        let b' : Fin K := U_net.equivFin ⟨u', hu'_mem⟩
+        have hb'_eq : uFin b' = u' := by
+          dsimp only [uFin, b', eU]
+          exact congrArg Subtype.val (U_net.equivFin.symm_apply_apply ⟨u', hu'_mem⟩)
+        have hinner_v : ⟪v_dir, u'⟫ ≤ ⟪v_dir, u_star⟫ := by
+          have hle := ha_star_max b'
+          rw [hb'_eq] at hle
+          dsimp only [v_dir]
+          rw [real_inner_smul_left, real_inner_smul_left]
+          exact mul_le_mul_of_nonneg_left hle (inv_nonneg.mpr (norm_nonneg _))
+        have hu_star_close : ‖v_dir - u_star‖ ≤ 1 / (n : ℝ) := by
+          have hsq : ‖v_dir - u_star‖ ^ 2 ≤ ‖v_dir - u'‖ ^ 2 := by
+            rw [norm_sub_sq_real, norm_sub_sq_real, hv_dir_unit, hu_star_unit,
+              hU_unit u' hu'_mem]
+            linarith
+          have hle := Real.sqrt_le_sqrt (hsq.trans (pow_le_pow_left₀ (norm_nonneg _) hu'_close 2))
+          rwa [Real.sqrt_sq (norm_nonneg _), Real.sqrt_sq (by positivity)] at hle
+        have hw1 := hvalid (B (sample i).1) (U (sample i).1)
+          (hX_nonempty _ hiX) (hX_compact _ hiX)
+        have hw2 := hvalid u_star (U (sample i).1) (hX_nonempty _ hiX) (hX_compact _ hiX)
+        have hmin1 : IsMinOn (fun w ↦ ⟪v_dir, w⟫) (contextFeasibleSet S h U (sample i).1)
+            (wStar (B (sample i).1) (U (sample i).1)) := by
+          intro w hw
+          change ⟪v_dir, wStar (B (sample i).1) (U (sample i).1)⟫ ≤ ⟪v_dir, w⟫
+          dsimp only [v_dir]
+          rw [real_inner_smul_left, real_inner_smul_left]
+          exact mul_le_mul_of_nonneg_left (hw1.2 w hw) (inv_nonneg.mpr (norm_nonneg _))
+        have hmin2 : IsMinOn (fun w ↦ ⟪u_star, w⟫) (contextFeasibleSet S h U (sample i).1)
+            (wStar u_star (U (sample i).1)) := fun w hw ↦ hw2.2 w hw
+        have hlip := isStronglyConvexSet_norm_sub_le (hX_strong _ hiX) hw1.1 hw2.1
+          hv_dir_unit hu_star_unit hmin1 hmin2
+        have hw_dist :
+            ‖wStar (B (sample i).1) (U (sample i).1) - wStar u_star (U (sample i).1)‖ ≤
+              (2 * R_sc) / (n : ℝ) := by
+          calc ‖wStar (B (sample i).1) (U (sample i).1) - wStar u_star (U (sample i).1)‖
+              ≤ (2 * R_sc) * ‖v_dir - u_star‖ := hlip
+            _ ≤ (2 * R_sc) * (1 / (n : ℝ)) :=
+                mul_le_mul_of_nonneg_left hu_star_close (by positivity)
+            _ = (2 * R_sc) / (n : ℝ) := by ring
+        rw [inducedCostFn_apply, ← inner_sub_right]
+        let diff := wStar (B (sample i).1) (U (sample i).1) - wStar u_star (U (sample i).1)
+        calc |⟪(sample i).2, diff⟫|
+            ≤ ‖(sample i).2‖ * ‖diff‖ := abs_real_inner_le_norm _ _
+          _ ≤ Rc * ((2 * R_sc) / (n : ℝ)) :=
+              mul_le_mul (hc_norm_le _ hiC) hw_dist (norm_nonneg _) hRc_nn
+          _ = (Rc * (2 * R_sc)) / (n : ℝ) := by ring
+          _ ≤ C₀ / (n : ℝ) := div_le_div_of_nonneg_right (le_max_left _ _) hn_pos.le
+    have hℱ_ne : ℱ.Nonempty := ⟨inducedCostFn wStar U 0, ⟨0, ⟨0, rfl⟩, rfl⟩⟩
+    exact empiricalRademacherComplexity_le_of_finite_cover hℱ_ne hn hΩ_nn hlog_nn
+      h𝒩_ne h𝒩_card h𝒩_vbdd h𝒩_net
 
 /-! #### 1D and 2D Euclidean Space Helpers for Sharpness Counterexamples -/
 
@@ -898,16 +1268,18 @@ private lemma abs_inner_e1Fin2_le_of_mem_cap {Uset : Set (Vec 1)} (hU : Uset.Non
     nlinarith [norm_sq_fin2 w, norm_nonneg w]
   exact (sq_le_sq.mp hsq).trans_eq (by norm_num)
 
-/-- Counterexample showing that without the finite $(C_0/n)$-covering hypothesis of El Balghiti et
-al. (2023) Corollary 3 across context-dependent feasible sets and tie-breaking selection rules, a
+/-- Counterexample showing that without strong convexity (`IsStronglyConvexSet R_sc`, Vial 1982)
+of the feasible sets—allowing a flat boundary face together with context-dependent tie-breaking—a
 valid optimization oracle $w^* \in W^*(\hat{\mathbf{c}}, \mathcal{U}(\mathbf{x}))$ satisfying
 `IsValidOracle S h wStar` on $p = 1$, $d = 2$, $m = 1$, $l = 1$ with compact convex base domain
 $S = \overline{B}(0, 1) \subseteq \mathbb{R}^2$, affine constraint $h(\mathbf{w}; \mathbf{a}) =
-\langle e_0, \mathbf{w}\rangle + 3/5$, and compact convex context-dependent feasible sets
-$\mathcal{S}(\mathbf{x})$ with nonempty interior ($\Omega_S(\mathcal{C}) = \rho(\mathbb{S}) = 1$,
-$2 n \rho(\mathbb{S}) d = 4 n \ge 4 > 1$) shatters every sample of distinct contexts via linear
-predictors in $\mathcal{F}_{\mathrm{lin}}$ and achieves
-$\mathfrak{R}_{\mathrm{cost}}^n(\mathcal{F}_{\mathrm{lin}}) = 4/5 > 0$ for every $n \ge 1$. -/
+\langle e_0, \mathbf{w}\rangle + 3/5$, compact convex context-dependent feasible sets
+$\mathcal{S}(\mathbf{x})$ with nonempty interior, and a probability measure $\mathcal{D}$
+supported on $X \times \mathcal{C}$ ($\mathcal{D}((X \times \mathcal{C})^c) = 0$,
+$\Omega_S(\mathcal{C}) = \rho(\mathbb{S}) = 1$, $2 n \rho(\mathbb{S}) d = 4 n \ge 4 > 1$)
+shatters every sample of distinct contexts via linear predictors in $\mathcal{F}_{\mathrm{lin}}$
+and achieves $\mathfrak{R}_{\mathrm{cost}}^n(\mathcal{F}_{\mathrm{lin}}) = 4/5 > 0$ for every
+$n \ge 1$. -/
 theorem counterexample_prop_linear_context_shattering :
     let S : Set (EuclideanSpace ℝ (Fin 2)) := Metric.closedBall 0 1
     let C : Set (EuclideanSpace ℝ (Fin 2)) := {EuclideanSpace.single 1 (1 : ℝ)}
@@ -917,6 +1289,7 @@ theorem counterexample_prop_linear_context_shattering :
       (U : EuclideanSpace ℝ (Fin 1) → Set (EuclideanSpace ℝ (Fin 1)))
       (D : Measure (EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 2))),
       IsCompact S ∧ Convex ℝ S ∧ (interior S).Nonempty ∧ IsProbabilityMeasure D ∧
+      D (Set.univ ×ˢ C)ᶜ = 0 ∧
       IsValidOracle S h wStar ∧
       (∀ x, IsCompact (contextFeasibleSet S h U x) ∧ Convex ℝ (contextFeasibleSet S h U x) ∧
         (interior (contextFeasibleSet S h U x)).Nonempty) ∧
@@ -944,6 +1317,13 @@ theorem counterexample_prop_linear_context_shattering :
   let D : Measure (CtxCost 1 2) := μ₀.map emb
   have hD_prob : IsProbabilityMeasure D := ⟨by
     rw [Measure.map_apply hemb_meas MeasurableSet.univ, preimage_univ, measure_univ]⟩
+  have hD_supp : D ((univ : Set (Vec 1)) ×ˢ capC)ᶜ = 0 := by
+    have hm : MeasurableSet ((univ : Set (Vec 1)) ×ˢ capC)ᶜ :=
+      (MeasurableSet.univ.prod (measurableSet_singleton e1Fin2)).compl
+    rw [Measure.map_apply hemb_meas hm]
+    have hpre : emb ⁻¹' ((univ : Set (Vec 1)) ×ˢ capC)ᶜ = ∅ := by
+      ext t; simp [emb, capC]
+    rw [hpre, measure_empty]
   have hΩ : omegaBound capS capC = 1 := omegaBound_capS_capC
   have hρ : feasibleRadiusBound (feasibleSetFamily capS capH U univ) = 1 :=
     feasibleRadiusBound_cap_eq U
@@ -966,7 +1346,7 @@ theorem counterexample_prop_linear_context_shattering :
   refine ⟨wStar, U, D, isCompact_closedBall 0 1, convex_closedBall 0 1,
     ⟨0, Metric.isOpen_ball.subset_interior_iff.mpr Metric.ball_subset_closedBall
       (Metric.mem_ball_self zero_lt_one)⟩,
-    hD_prob, hvalid,
+    hD_prob, hD_supp, hvalid,
     fun x ↦ ⟨isCompact_cap_robustFeasibleSet (U x), convex_cap_robustFeasibleSet (U x),
       interior_nonempty_cap_robustFeasibleSet (U x)⟩,
     hwStar_opt, hbdd, hΩ, hρ, fun n hn ↦ ⟨?_, ?_⟩⟩

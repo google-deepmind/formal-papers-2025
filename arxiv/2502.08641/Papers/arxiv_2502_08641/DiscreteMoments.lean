@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hanwen Zhang, "Constructing optimal Wannier
    functions via potential theory: isolated single band for matrix models", arXiv:2502.08641
-   (v1), https://arxiv.org/abs/2502.08641v1. Original paper copyright (c) 2025 the author(s),
+   (v3), https://arxiv.org/abs/2502.08641v3. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,7 +23,7 @@ This file formalizes the spectral-differentiation quadrature formulas for the Wa
 second moment (`rmk:var`) and their uniform exponential convergence on `N × N` grids for
 real-analytic $\Lambda^*$-periodic eigenvector assignments from Section 7 of Hanwen Zhang,
 *"Constructing optimal Wannier functions via potential theory: isolated single band for matrix
-models"* (`arXiv:2502.08641v1`):
+models"* (`arXiv:2502.08641v3`):
 
 * `discreteDerivX`, `discreteDerivY`: discrete Cartesian derivatives via spectral partials and
   chain rule.

@@ -14,8 +14,8 @@ public import PaperLib.AlgebraicTopology.ToricTopology.BottTower.Manifold
 public import PaperLib.AlgebraicTopology.ToricTopology.BosioMeersseman
 public import Papers.arxiv_2503_00446.ComplexToCorners
 public import Papers.arxiv_2503_00446.CornersCollar
-public import Papers.arxiv_2503_00446.MomentAngleQuadrics
 
+import Papers.arxiv_2503_00446.MomentAngleQuadrics
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -31,7 +31,7 @@ Completes Section 4 and Section 1 of `arXiv:2503.00446`:
   `D.f` is $C^\infty$ on `D.A`, both `signedRadiusMap D.f` on `realSlice D.A` and `radiusMap D.f`
   on `nonnegSlice D.A` are $C^\infty$;
 - Smooth quadratic-corners upgrade `quadraticCornersSmoothDiffeomorphOfComplex` of Theorem 4.1(2);
-- Theorem 4.1(3) (`\label{RPth}`, `main.tex:530–536`) and bundled Theorem 4.1
+- Theorem 4.1(3) (`main.tex:530–536`) and bundled Theorem 4.1
   (`equivariant_polar_and_real_diffeomorph_of_complex`): induced $(\mathbb{Z}^\times)$-equivariant
   diffeomorphism `realMomentAngleSmoothDiffeomorphOfComplex` ($C^\infty$) and
   `realMomentAngleC1DiffeomorphOfComplex` ($C^1$) between `P.QuadricRealMomentAngle` and

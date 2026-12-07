@@ -22,23 +22,24 @@ Theorem 1.5 of Isneri, Baca, and Fernandes (*Norms and Non-Equivalence in Infini
 Banach Spaces*, `arXiv:2508.15686`):
 - Cardinality of infinite-dimensional separable normed spaces (`card_eq_continuum_of_separable`)
   and of Hamel bases of infinite-dimensional Banach spaces (`continuum_le_card_basis_of_complete`,
-  `card_basis_eq_card_of_complete`, `linearEquiv_of_card_eq_of_complete`), recalled from
+  `card_basis_eq_card_of_complete`, `linearEquivOfCardEqOfComplete`), recalled from
   `PaperLib.Analysis.Normed.BanachBasisCardinality`.
 - **Section 1 Remark** (`discontinuous_isometric_embedding_of_not_equiv`): if `T : (E, ν₁) → F`
   is a linear isometry into a normed space `F` and `ν₂` is a non-equivalent complete norm on
   `E` (with `(E, ν₁)` also complete), then `T : (E, ν₂) → F` is not continuous.
-- **Theorem 1.4** (`\label{theorem1.4}`, `theorem1_4`): every infinite-dimensional separable
-  Banach space `(E, ‖·‖₁)` admits a non-equivalent norm `‖·‖₂` making `(E, ‖·‖₂)` a
+- **Theorem 1.4** (`Ren-Jos-Luc__2025_.tex:188-190`, `theorem1_4`): every infinite-dimensional
+  separable Banach space `(E, ‖·‖₁)` admits a non-equivalent norm `‖·‖₂` making `(E, ‖·‖₂)` a
   non-separable Banach space.
-- **Section 3 Remark** (`theorem1_4_operator_discontinuous`): any linear bijection
-  `T : E ≃ₗ[𝕜] ℓ^∞` fails to be a homeomorphism when `E` is separable.
-- **Section 3 unnumbered Corollary 1** (`separable_hilbert_nonInner_nonSeparable_norm`): every
-  separable infinite-dimensional Hilbert space admits a non-equivalent complete norm that is
-  non-separable and not induced by any inner product (violating the parallelogram identity).
-- **Section 3 unnumbered Corollary 2** (`unitSphere_separable_and_nonSeparable`): an
+- **Remark 3.5** (`Ren-Jos-Luc__2025_.tex:419-421`, `theorem1_4_operator_discontinuous`): any linear
+  bijection `T : E ≃ₗ[𝕜] ℓ^∞` fails to be a homeomorphism when `E` is separable.
+- **Corollary 3.6** (`Ren-Jos-Luc__2025_.tex:425-427`,
+  `separable_hilbert_nonInner_nonSeparable_norm`): every separable infinite-dimensional Hilbert
+  space admits a non-equivalent complete norm that is non-separable and not induced by any inner
+  product (violating the parallelogram identity).
+- **Corollary 3.7** (`Ren-Jos-Luc__2025_.tex:444-446`, `unitSphere_separable_and_nonSeparable`): an
   infinite-dimensional separable Banach space admits both a norm whose unit sphere is separable
   and a norm whose unit sphere is non-separable.
-- **Theorem 1.5** (`\label{NewTheorem}`, `theorem1_5`, `theorem1_5_of_isometries`): if
+- **Theorem 1.5** (`Ren-Jos-Luc__2025_.tex:196-198`, `theorem1_5`, `theorem1_5_of_isometries`): if
   `(E, ‖·‖₁)` and `(F, ‖·‖_F)` are infinite-dimensional Banach spaces of the same cardinality
   and `P` is a property preserved under equivalent norms and (linear or metric) isometries with
   `P E ‖·‖₁` and `¬ P F ‖·‖_F`, then there exists a norm `‖·‖₂` on `E` not equivalent to
@@ -47,21 +48,22 @@ Banach Spaces*, `arXiv:2508.15686`):
 ## Main declarations
 
 - `card_eq_continuum_of_separable`, `continuum_le_card_basis_of_complete`,
-  `card_basis_eq_card_of_complete`, `linearEquiv_of_card_eq_of_complete`: cardinality and Hamel
+  `card_basis_eq_card_of_complete`, `linearEquivOfCardEqOfComplete`: cardinality and Hamel
   basis recalls from `PaperLib.Analysis.Normed.BanachBasisCardinality`.
-- `discontinuous_isometric_embedding_of_not_equiv`: Section 1 Remark (lines 182–185).
-- `theorem1_4`: Theorem 1.4.
-- `theorem1_4_operator_discontinuous`: Section 3 Remark on non-continuity of `T` or `T⁻¹`.
-- `separable_hilbert_nonInner_nonSeparable_norm`: Section 3 unnumbered Corollary 1.
-- `unitSphere_separable_and_nonSeparable`: Section 3 unnumbered Corollary 2.
-- `theorem1_5`, `theorem1_5_of_isometries`: Theorem 1.5.
+- `discontinuous_isometric_embedding_of_not_equiv`: Section 1 Remark
+  (`Ren-Jos-Luc__2025_.tex:182-185`).
+- `theorem1_4`: Theorem 1.4 (`Ren-Jos-Luc__2025_.tex:188-190`).
+- `theorem1_4_operator_discontinuous`: Remark 3.5 (`Ren-Jos-Luc__2025_.tex:419-421`).
+- `separable_hilbert_nonInner_nonSeparable_norm`: Corollary 3.6 (`Ren-Jos-Luc__2025_.tex:425-427`).
+- `unitSphere_separable_and_nonSeparable`: Corollary 3.7 (`Ren-Jos-Luc__2025_.tex:444-446`).
+- `theorem1_5`, `theorem1_5_of_isometries`: Theorem 1.5 (`Ren-Jos-Luc__2025_.tex:196-198`).
 
 ## Formalization Notes
 
-- Section 3 unnumbered Corollary 2 and Theorem 1.5 implicitly assume
-  the Banach spaces under consideration are infinite-dimensional; explicit `¬ FiniteDimensional`
-  hypotheses are included here (see `Papers/arxiv_2508_15686/README.md` `## Formalization Notes`
-  and `Papers/arxiv_2508_15686/ErrataCounterexamples.lean`).
+- Corollary 3.7 (`Ren-Jos-Luc__2025_.tex:444-446`) and Theorem 1.5
+  (`Ren-Jos-Luc__2025_.tex:196-198`) implicitly assume the Banach spaces under consideration are
+  infinite-dimensional; explicit `¬ FiniteDimensional` hypotheses are included here (see
+  `README.md ## Formalization Notes` and `Papers/arxiv_2508_15686/ErrataCounterexamples.lean`).
 -/
 
 public section
@@ -99,7 +101,7 @@ theorem card_basis_eq_card_of_complete {𝕜 : Type w} [RCLike 𝕜] {E : Type u
 
 /-- Any two infinite-dimensional Banach spaces `E` and `F` over `𝕜` (`ℝ` or `ℂ`) with the same
 cardinality admit a linear bijection `E ≃ₗ[𝕜] F`. -/
-noncomputable def linearEquiv_of_card_eq_of_complete {𝕜 : Type*} [RCLike 𝕜]
+noncomputable def linearEquivOfCardEqOfComplete {𝕜 : Type*} [RCLike 𝕜]
     {E : Type u} {F : Type v}
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] [CompleteSpace E]
     [NormedAddCommGroup F] [NormedSpace 𝕜 F] [CompleteSpace F]
@@ -184,7 +186,7 @@ theorem theorem1_4 {𝕜 : Type u} [RCLike 𝕜] {E : Type v} [AddCommGroup E] [
       Cardinal.lift.{v} (Cardinal.mk (lp (fun _ : ℕ ↦ 𝕜) ⊤)) := by
     rw [hcardE, hcardL, Cardinal.lift_continuum, Cardinal.lift_continuum]
   let T : E ≃ₗ[𝕜] lp (fun _ : ℕ ↦ 𝕜) ⊤ :=
-    @linearEquiv_of_card_eq_of_complete 𝕜 _ E (lp (fun _ : ℕ ↦ 𝕜) ⊤)
+    @linearEquivOfCardEqOfComplete 𝕜 _ E (lp (fun _ : ℕ ↦ 𝕜) ⊤)
       ν₁.toNormedAddCommGroup ν₁.toNormedSpace hc₁ inferInstance inferInstance inferInstance
       hinf (lp.not_finiteDimensional_top 𝕜) hcard
   refine ⟨VectorNorm.induced T, lemma3_1_c T, lemma3_1_d (lp.not_separableSpace_top 𝕜) T, ?_⟩
@@ -210,9 +212,9 @@ theorem theorem1_4_operator_discontinuous {𝕜 : Type*} [RCLike 𝕜] {E : Type
   exact lemma3_1_d (lp.not_separableSpace_top 𝕜) T
     (separableSpace_of_continuous_id ν₁ (VectorNorm.induced T) hsep₁ hcont12)
 
-/-- **Section 3, unnumbered Corollary** (p. 8): For every separable infinite-dimensional Hilbert
-space `(E, ‖·‖₁)`, there exists another norm `‖·‖₂` on `E` that is not induced by any inner
-product (in particular violating the parallelogram identity) such that `(E, ‖·‖₂)` is a
+/-- **Corollary 3.6** (`Ren-Jos-Luc__2025_.tex:425-427`): For every separable infinite-dimensional
+Hilbert space `(E, ‖·‖₁)`, there exists another norm `‖·‖₂` on `E` that is not induced by any
+inner product (in particular violating the parallelogram identity) such that `(E, ‖·‖₂)` is a
 non-separable Banach space and `‖·‖₁ ≁ ‖·‖₂`. -/
 theorem separable_hilbert_nonInner_nonSeparable_norm {𝕜 : Type u} [RCLike 𝕜] {E : Type v}
     [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [CompleteSpace E]
@@ -232,7 +234,7 @@ theorem separable_hilbert_nonInner_nonSeparable_norm {𝕜 : Type u} [RCLike �
       Cardinal.lift.{v} (Cardinal.mk (lp (fun _ : ℕ ↦ 𝕜) ⊤)) := by
     rw [hcardE, hcardL, Cardinal.lift_continuum, Cardinal.lift_continuum]
   let T : E ≃ₗ[𝕜] lp (fun _ : ℕ ↦ 𝕜) ⊤ :=
-    linearEquiv_of_card_eq_of_complete hinf (lp.not_finiteDimensional_top 𝕜) hcard
+    linearEquivOfCardEqOfComplete hinf (lp.not_finiteDimensional_top 𝕜) hcard
   let ν₂ : VectorNorm 𝕜 E := VectorNorm.induced T
   let e₀ : lp (fun _ : ℕ ↦ 𝕜) ⊤ := lp.single (⊤ : ℝ≥0∞) (0 : ℕ) (1 : 𝕜)
   let e₁ : lp (fun _ : ℕ ↦ 𝕜) ⊤ := lp.single (⊤ : ℝ≥0∞) (1 : ℕ) (1 : 𝕜)
@@ -281,9 +283,9 @@ private noncomputable def unitVec {𝕜 : Type*} [RCLike 𝕜] {E : Type*} [AddC
     change ν (((ν x : 𝕜)⁻¹) • x) = 1
     rw [ν.map_smul', norm_inv, RCLike.norm_ofReal, abs_of_pos hpos, inv_mul_cancel₀ hpos.ne']⟩
 
-/-- **Section 3, unnumbered Corollary** (pp. 8–9): Let `(E, ‖·‖₁)` be an infinite-dimensional
-separable Banach space. Among the norms on `E`, there exist norms whose unit spheres are
-separable and non-separable, respectively. -/
+/-- **Corollary 3.7** (`Ren-Jos-Luc__2025_.tex:444-446`): Let `(E, ‖·‖₁)` be an
+infinite-dimensional separable Banach space. Among the norms on `E`, there exist norms whose unit
+spheres are separable and non-separable, respectively. -/
 theorem unitSphere_separable_and_nonSeparable {𝕜 : Type*} [RCLike 𝕜] {E : Type*}
     [AddCommGroup E] [Module 𝕜 E] (ν₁ : VectorNorm 𝕜 E)
     (hc₁ : @CompleteSpace E ν₁.toNormedAddCommGroup.toUniformSpace)
@@ -394,7 +396,7 @@ end Theorem14AndCorollaries
 
 section Theorem15
 
-/-- **Theorem 1.5**: Let `(E, ‖·‖₁)` and `(F, ‖·‖_F)` be
+/-- **Theorem 1.5** (`Ren-Jos-Luc__2025_.tex:196-198`): Let `(E, ‖·‖₁)` and `(F, ‖·‖_F)` be
 infinite-dimensional Banach spaces of the same cardinality, and let `P` be a property preserved
 under equivalent norms and bijective linear isometries. If `(E, ‖·‖₁)` satisfies `P` and
 `(F, ‖·‖_F)` does not satisfy `P`, then there exists a norm `‖·‖₂` on `E` making `(E, ‖·‖₂)` a
@@ -418,7 +420,7 @@ theorem theorem1_5 {𝕜 : Type*} [RCLike 𝕜] {E F : Type u}
   have hcard' : Cardinal.lift.{u} (Cardinal.mk E) = Cardinal.lift.{u} (Cardinal.mk F) := by
     rw [hcard]
   let T : E ≃ₗ[𝕜] F :=
-    @linearEquiv_of_card_eq_of_complete 𝕜 _ E F
+    @linearEquivOfCardEqOfComplete 𝕜 _ E F
       ν₁.toNormedAddCommGroup ν₁.toNormedSpace hcE
       ν_F.toNormedAddCommGroup ν_F.toNormedSpace hcF
       hinfE hinfF hcard'

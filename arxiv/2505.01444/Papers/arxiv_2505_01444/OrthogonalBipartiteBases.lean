@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alejandro González Nevado, "Order
-   Structures around Evolution Algebras", arXiv:2505.01444, https://arxiv.org/abs/2505.01444.
+   Structures around Evolution Algebras", arXiv:2505.01444v1, https://arxiv.org/abs/2505.01444.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -11,8 +11,8 @@ module
 -/
 
 public import Papers.arxiv_2505_01444.NaturalElementsAndOrthogonality
-public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
+import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 import Mathlib.LinearAlgebra.Basis.VectorSpace
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Tactic.ComputeDegree
@@ -23,10 +23,10 @@ import Mathlib.Tactic.Ring
 /-!
 # Orthogonal Bipartite Bases, `n`-Natural Elements, and the `2`-FSEANI Disproof
 
-This module formalizes the universal refutation of Conjecture `\ref{Con}` (`main.tex` lines
-920–922) at dimension `n = 2` over every field, together with the concluding definitions and
-theorems of Section 4.2 (`main.tex` lines 1106–1129) of Alejandro González Nevado's *Order
-Structures around Evolution Algebras* (`arXiv:2505.01444`) under standard Lean axioms.
+This module formalizes the universal refutation of Conjecture 60 (`main.tex` lines 920–922) at
+dimension `n = 2` over every field, together with the concluding definitions and theorems of
+Section 4.2 (`main.tex` lines 1106–1129) of Alejandro González Nevado's *Order Structures around
+Evolution Algebras* (`arXiv:2505.01444v1`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -36,7 +36,7 @@ Structures around Evolution Algebras* (`arXiv:2505.01444`) under standard Lean a
   `not_isFSEANI_two_of_isAlgClosed`, `not_fseani_conjecture_real_and_complex`.
 - **Element dimension, orthogonal bipartite bases, and orthogonal complements**: `elemDim`,
   `IsOrthogonalBipartiteBasis`, `IsNNatural`, `not_isNNatural_zero`.
-- **Theorem `\ref{88}` counterexamples and two-sided repairs**: `thm88Part1Alg`,
+- **Theorem 88 counterexamples and two-sided repairs**: `thm88Part1Alg`,
   `isMinimalIdempotent_thm88Part1E`, `not_isNNatural_and_not_isNaturalIdempotent_thm88Part1E`,
   `not_isSimpleIdeal_thm88Part1_p1Ideal`, `thm88Part2Alg`, `thm88Part2_witness`,
   `isNNatural_of_orth`, `isNaturalIdempotent_of_twoSidedOrth_naturalBasis`,
@@ -44,33 +44,34 @@ Structures around Evolution Algebras* (`arXiv:2505.01444`) under standard Lean a
   `exists_isMinimalIdempotent_of_twoSidedOrth_of_simpleEvolHasIdemp`,
   `exists_isMinimalIdempotent_of_twoSidedOrth_of_isRealClosed`,
   `exists_isMinimalIdempotent_of_twoSidedOrth_of_isAlgClosed`,
-  `exists_isMinimalIdempotent_of_twoSidedOrth_of_isFSEANI`.
+  `exists_isMinimalIdempotent_of_twoSidedOrth_of_isFSEANI`,
+  `thm88_diag_fin2_rat_witness`.
 
 ## Source correspondence
 
 - `main.tex`:
-  - Section 4.1 Conjecture `\ref{Con}` (lines 920–922): universal disproof `not_isFSEANI_two`.
-  - Section 4.2 element dimension, Definitions `\ref{86}`–`\ref{87}`, Theorem `\ref{88}`, and
-    scalar-idempotent remark (lines 1106–1129).
+  - Section 4.1 Conjecture 60 (lines 920–922): universal disproof `not_isFSEANI_two`.
+  - Section 4.2 element dimension, Definitions 86–87 (lines 1108–1116), Theorem 88 (line 1118),
+    and scalar-idempotent remark (line 1122).
 
 ## Formalization notes
 
-- **Conjecture `\ref{Con}` (line 920)**: `IsFSEANI 2 K` fails over every field `K` (including `ℝ`,
+- **Conjecture 60 (`main.tex:920`)**: `IsFSEANI 2 K` fails over every field `K` (including `ℝ`,
   `ℂ`, and every algebraically closed field). Over fields with `∃ c : K, c ≠ 0 ∧ c ≠ 1`,
   `fseaniTwoMatrix c` (`[[c^2, c^3], [-1, -c]]`) has a non-CFET quadratic idempotent system
   with only the zero solution; over binary fields (`K ≅ 𝔽₂`), `[[1, 1], [1, 0]]` has only
   `(0, 0)` in `K` yet `(t, t^2)` with `t^3 + t + 1 = 0` in `AlgebraicClosure K`. Meanwhile,
   `SimpleEvolHasIdemp m K` holds for every `m` over real closed and algebraically closed fields.
-- **Definition `\ref{86}` (`main.tex` line 1109)**: the bipartite decomposition `B = C₁ ∪ C₂`
-  implicitly requires `Disjoint C₁ C₂` (as for Definition `\ref{83}`), which is included explicitly
+- **Definition 86 (`main.tex:1109`)**: the bipartite decomposition `B = C₁ ∪ C₂`
+  implicitly requires `Disjoint C₁ C₂` (as for Definition 83), which is included explicitly
   in `IsOrthogonalBipartiteBasis` and `IsNNatural`.
-- **Remark L1050 (Part 2) & Theorem `\ref{88}` (lines 1050–1052, 1118)**:
+- **Remark 78 (`main.tex:1050–1052`, Part 2) & Theorem 88 (`main.tex:1118`)**:
   1. Part 1 omits two-sided orthogonality (`id({e}) ⊥ E`) and nonemptiness of `E` (`E ≠ ⊥`):
      `thm88Part1Alg` (3D non-commutative algebra `e₀² = e₀ + e₁, e₁ e₂ = e₀, e₂² = e₂`)
      satisfies every literal hypothesis of Part 1 with `E = span {e₂} ⊥ id({e₀ + e₁})`, yet
      `e₀ + e₁` is neither `2`-natural nor a natural idempotent; moreover `p1Ideal` is a minimal
      nonzero-product ideal with one-sided orthogonal complement `p1Comp` that is not simple
-     (`not_isSimpleIdeal_thm88Part1_p1Ideal`, refuting literal Remark L1050 Part 2). Adding
+     (`not_isSimpleIdeal_thm88Part1_p1Ideal`, refuting literal Remark 78 Part 2). Adding
      `id({e}) ⊥ E` and `E ≠ ⊥` makes Part 1 (and its scalar generalization at line 1122) hold.
   2. Part 2 omits two-sided orthogonality (`E ⊥ id({a})` and `id({a}) ⊥ E`) and inherits the
      vacuous `IsFSEANI` hypothesis: `thm88Part2Alg ℂ` (`e₀² = e₁, e₂ e₁ = e₀`) satisfies every
@@ -79,32 +80,29 @@ Structures around Evolution Algebras* (`arXiv:2505.01444`) under standard Lean a
      `SimpleEvolHasIdemp` (automatically satisfied over `ℝ` and `ℂ`) gives the repaired theorem.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_01444
 
-/-! ### 1. Universal resolution of `n`-FSEANI for `n = 0, 1, 2` and Conjecture `\ref{Con}` -/
+/-! ### 1. Universal resolution of `n`-FSEANI for `n = 0, 1, 2` and Conjecture 60 -/
 
 section ConjectureDisproof
 
 /-- Every field `K` is vacuously `0`-FSEANI because `Fin 0` has no indices. -/
 theorem isFSEANI_zero (K : Type*) [Field K] : IsFSEANI 0 K := by
-  intro ω hnt
-  exfalso
-  exact hnt.2 fun i ↦ Fin.elim0 i
+  rw [isFSEANI_iff]
+  exact fun _ hnt ↦
+    (((isNonTrivialZeroAxis_iff _).mp hnt).2 ((isCFET_iff _ _).mpr fun i ↦ Fin.elim0 i)).elim
 
 /-- Every field `K` is `1`-FSEANI: a non-CFET `1 × 1` matrix has nonzero entry `ω 0 0`, giving
 the nonzero idempotent `(ω 0 0)⁻¹`. -/
 theorem isFSEANI_one (K : Type*) [Field K] : IsFSEANI 1 K := by
-  intro ω hnt
+  rw [isFSEANI_iff]; intro ω hnt
   have hω0 : ω 0 0 ≠ 0 := by
-    intro h0
-    apply hnt.2
-    intro i
-    fin_cases i
-    have hp0 : idempPolyOfMatrix ω 0 = 0 := by
-      simp [idempPolyOfMatrix_def, h0]
+    intro h0; apply ((isNonTrivialZeroAxis_iff _).mp hnt).2; rw [isCFET_iff]; intro i; fin_cases i
+    have hp0 : idempPolyOfMatrix ω 0 = 0 := by simp [idempPolyOfMatrix_def, h0]
     simpa [hp0] using CFETDerives.eq_sys (p := idempPolyOfMatrix ω) 0
+  rw [isNnidempMatrix_iff]
   refine ⟨fun _ ↦ (ω 0 0)⁻¹, fun h0 ↦ inv_ne_zero hω0 (congrFun h0 0), fun j ↦ ?_⟩
   fin_cases j
   change (ω 0 0)⁻¹ = MvPolynomial.aeval (fun _ : Fin 1 ↦ (ω 0 0)⁻¹) (idempPolyOfMatrix ω 0)
@@ -114,7 +112,7 @@ theorem isFSEANI_one (K : Type*) [Field K] : IsFSEANI 1 K := by
 
 /-- Explicit `2 × 2` structure matrix `[[c^2, c^3], [-1, -c]]` giving a non-CFET zero-axis system
 with only the zero solution over any field containing `c ∉ {0, 1}`. -/
-def fseaniTwoMatrix {K : Type*} [Ring K] (c : K) : Matrix (Fin 2) (Fin 2) K :=
+@[expose] def fseaniTwoMatrix {K : Type*} [Ring K] (c : K) : Matrix (Fin 2) (Fin 2) K :=
   Matrix.of fun i j ↦
     if i = 0 ∧ j = 0 then c ^ 2
     else if i = 1 ∧ j = 0 then -1
@@ -130,6 +128,7 @@ def fseaniTwoMatrix {K : Type*} [Ring K] (c : K) : Matrix (Fin 2) (Fin 2) K :=
 
 theorem not_isNnidempMatrix_fseaniTwoMatrix {K : Type*} [Field K] (c : K) :
     ¬ IsNnidempMatrix (fseaniTwoMatrix c) := by
+  rw [isNnidempMatrix_iff]
   rintro ⟨x, hxne, hx⟩
   have hx0 : x 0 = c ^ 2 * x 0 ^ 2 - x 1 ^ 2 := by
     simpa [Fin.sum_univ_two, sub_eq_add_neg] using hx 0
@@ -243,7 +242,7 @@ theorem not_isCFET_fseaniTwoMatrix {K : Type*} [Field K] {c : K} (hc0 : c ≠ 0)
       rw [MvPolynomial.C_mul', map_smul, smul_eq_mul, hφ0] at ih
       rw [hφ0]
       exact (mul_eq_zero.mp ih).resolve_left ha
-  have hzero : φ (MvPolynomial.X 0) = φ 0 := hinv (hcfet 0)
+  have hzero : φ (MvPolynomial.X 0) = φ 0 := hinv ((isCFET_iff _ _).mp hcfet 0)
   rw [hφX0, hφ0] at hzero
   exact pow_ne_zero 2 hc0 hzero
 
@@ -289,7 +288,9 @@ private lemma not_isFSEANI_two_of_binary (K : Type*) [Field K] (hbin : ∀ x : K
       · simp [v, ω]
     have hv0 := congrFun (hcfet.eq_zero_of_aeval (L := L) hvsol) 0
     exact ht0 (by simpa [v] using hv0)
-  obtain ⟨x, hxne, hx⟩ := hfseani ω ⟨zeroAxisForm_idempPolyOfMatrix ω, hncfet⟩
+  obtain ⟨x, hxne, hx⟩ := (isNnidempMatrix_iff _).mp
+    ((isFSEANI_iff _ _).mp hfseani ω
+      ((isNonTrivialZeroAxis_iff _).mpr ⟨zeroAxisForm_idempPolyOfMatrix ω, hncfet⟩))
   have hx0 : x 0 = x 0 ^ 2 + x 1 ^ 2 := by
     simpa [ω, Fin.sum_univ_two] using hx 0
   have hx1 : x 1 = x 0 ^ 2 := by
@@ -300,15 +301,16 @@ private lemma not_isFSEANI_two_of_binary (K : Type*) [Field K] (hbin : ∀ x : K
   · rw [h0, h1] at hx1; simp at hx1
   · rw [h0, h1, one_pow, h2] at hx0; exact one_ne_zero hx0
 
-/-- Universal refutation of Conjecture `\ref{Con}` at dimension `n = 2`: **no** field `K` is
+/-- Universal refutation of Conjecture 60 at dimension `n = 2`: **no** field `K` is
 `2`-FSEANI. -/
 theorem not_isFSEANI_two (K : Type*) [Field K] : ¬ IsFSEANI 2 K := by
   by_cases hc : ∃ c : K, c ≠ 0 ∧ c ≠ 1
   · obtain ⟨c, hc0, hc1⟩ := hc
     intro hfseani
     have hnt : IsNonTrivialZeroAxis (idempPolyOfMatrix (fseaniTwoMatrix c)) :=
-      ⟨zeroAxisForm_idempPolyOfMatrix _, not_isCFET_fseaniTwoMatrix hc0 hc1⟩
-    exact not_isNnidempMatrix_fseaniTwoMatrix c (hfseani _ hnt)
+      (isNonTrivialZeroAxis_iff _).mpr
+        ⟨zeroAxisForm_idempPolyOfMatrix _, not_isCFET_fseaniTwoMatrix hc0 hc1⟩
+    exact not_isNnidempMatrix_fseaniTwoMatrix c ((isFSEANI_iff _ _).mp hfseani _ hnt)
   · push Not at hc
     exact not_isFSEANI_two_of_binary K fun x ↦ by
       by_cases hx0 : x = 0
@@ -326,8 +328,9 @@ theorem not_isFSEANI_two_of_isAlgClosed (K : Type*) [Field K] [IsAlgClosed K] :
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hc
   intro hfseani
   have hnt : IsNonTrivialZeroAxis (idempPolyOfMatrix (fseaniTwoMatrix c)) :=
-    ⟨zeroAxisForm_idempPolyOfMatrix _, not_isCFET_fseaniTwoMatrix hc.1 hc.2⟩
-  exact not_isNnidempMatrix_fseaniTwoMatrix c (hfseani _ hnt)
+    (isNonTrivialZeroAxis_iff _).mpr
+      ⟨zeroAxisForm_idempPolyOfMatrix _, not_isCFET_fseaniTwoMatrix hc.1 hc.2⟩
+  exact not_isNnidempMatrix_fseaniTwoMatrix c ((isFSEANI_iff _ _).mp hfseani _ hnt)
 
 theorem not_fseani_conjecture_real_and_complex :
     (¬ ∀ n : ℕ, 1 ≤ n → IsFSEANI n ℝ) ∧ (¬ ∀ n : ℕ, 1 ≤ n → IsFSEANI n ℂ) :=
@@ -369,9 +372,9 @@ def IsOrthogonalBipartiteBasis {ι : Type*} (b : Module.Basis ι K A) : Prop :=
 theorem isOrthogonalBipartiteBasis_def {ι : Type*} (b : Module.Basis ι K A) :
     IsOrthogonalBipartiteBasis b =
       (∃ C₁ C₂ : Set ι, C₁.Nonempty ∧ C₂.Nonempty ∧ Disjoint C₁ C₂ ∧ C₁ ∪ C₂ = Set.univ ∧
-        ∀ i ∈ C₁, ∀ j ∈ C₂, b i * b j = 0) := rfl
+        ∀ i ∈ C₁, ∀ j ∈ C₂, b i * b j = 0) := by rfl
 
-@[simp, grind =] theorem isOrthogonalBipartiteBasis_iff {ι : Type*} (b : Module.Basis ι K A) :
+@[grind =] theorem isOrthogonalBipartiteBasis_iff {ι : Type*} (b : Module.Basis ι K A) :
     IsOrthogonalBipartiteBasis b ↔
       ∃ C₁ C₂ : Set ι, C₁.Nonempty ∧ C₂.Nonempty ∧ Disjoint C₁ C₂ ∧ C₁ ∪ C₂ = Set.univ ∧
         ∀ i ∈ C₁, ∀ j ∈ C₂, b i * b j = 0 := Iff.rfl
@@ -393,9 +396,9 @@ theorem isNNatural_def (n : ℕ) (c : A) :
         C.Nonempty ∧ C'.Nonempty ∧ Disjoint C C' ∧ C ∪ C' = Set.univ ∧
         (∀ i ∈ C, ∀ j ∈ C', b i * b j = 0) ∧
         C.Finite ∧ C.ncard = n ∧ (∃ i₀ ∈ C, b i₀ = c) ∧
-        tidSpan K {c} = Submodule.span K (b '' C)) := rfl
+        tidSpan K {c} = Submodule.span K (b '' C)) := by rfl
 
-@[simp, grind =] theorem isNNatural_iff (n : ℕ) (c : A) :
+@[grind =] theorem isNNatural_iff (n : ℕ) (c : A) :
     IsNNatural K n c ↔
       ∃ (s : Set A) (b : Module.Basis s K A) (C C' : Set s),
         C.Nonempty ∧ C'.Nonempty ∧ Disjoint C C' ∧ C ∪ C' = Set.univ ∧
@@ -409,13 +412,13 @@ theorem not_isNNatural_zero [Nontrivial K] (n : ℕ) : ¬ IsNNatural K n (0 : A)
 
 end Defs86_87
 
-/-! ### 3. Theorem `\ref{88}` literal counterexamples and two-sided repairs (`main.tex` L1118–1129)
+/-! ### 3. Theorem 88 literal counterexamples and two-sided repairs (`main.tex` L1118–1129)
 -/
 
 section Thm88Counterexamples
 
 /-- 3D non-commutative `ℚ`-algebra (`e₀² = e₀ + e₁`, `e₁ e₂ = e₀`, `e₂² = e₂`, others `0`)
-refuting the literal Part 1 of Theorem `\ref{88}` (`E ⊥ id({e})` without `id({e}) ⊥ E`). -/
+refuting the literal Part 1 of Theorem 88 (`E ⊥ id({e})` without `id({e}) ⊥ E`). -/
 @[ext] structure thm88Part1Alg : Type where
   /-- Coordinate function on `Fin 3`. -/
   toFun : Fin 3 → ℚ
@@ -516,7 +519,7 @@ lemma p1Ideal_isTwoSided : NonAssocAlgebra.IsTwoSidedIdealSubmodule ℚ p1Ideal 
    fun x hx a ↦ by change (x * a).toFun 2 = 0; simp [show x.toFun 2 = 0 from hx]⟩
 
 private lemma p1Ideal_isEvolutionIdeal : IsEvolutionIdeal ℚ p1Ideal := by
-  refine ⟨p1Ideal_isTwoSided, ?_⟩
+  rw [isEvolutionIdeal_def]; refine ⟨p1Ideal_isTwoSided, ?_⟩
   let be : Fin 2 → idealToSubalgebra p1Ideal_isTwoSided :=
     ![⟨p1E 0, by simp [p1Ideal]⟩, ⟨p1E 1, by simp [p1Ideal]⟩]
   have hli : LinearIndependent ℚ be := Fintype.linearIndependent_iff.mpr fun c hc i ↦ by
@@ -533,6 +536,7 @@ private lemma p1Ideal_isEvolutionIdeal : IsEvolutionIdeal ℚ p1Ideal := by
     rw [hx_eq]
     exact Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span ⟨0, rfl⟩))
       (Submodule.smul_mem _ _ (Submodule.subset_span ⟨1, rfl⟩))
+  rw [isEvolutionSubalgebra_iff]
   refine EvolutionAlgebra.IsEvolutionAlgebra.of_basis (Module.Basis.mk hli hsp) fun i j hij ↦ ?_
   apply Subtype.ext; rw [Module.Basis.mk_apply, Module.Basis.mk_apply]
   fin_cases i <;> fin_cases j
@@ -552,7 +556,8 @@ theorem isMinimalIdempotent_thm88Part1E :
   have he_sq : e * e = e := by
     ext i; fin_cases i <;> simp [he_toFun.1, he_toFun.2.1, he_toFun.2.2]
   have hp1_min : IsMinimalIdeal ℚ p1Ideal := by
-    refine ⟨fun hbot ↦ ?_, p1Ideal_isTwoSided, fun J hJ hJne hJI ↦ le_antisymm hJI ?_⟩
+    refine (isMinimalIdeal_iff _ _).mpr
+      ⟨fun hbot ↦ ?_, p1Ideal_isTwoSided, fun J hJ hJne hJI ↦ le_antisymm hJI ?_⟩
     · have h0 : (p1E 0).toFun 0 = 0 := congrArg (fun x : thm88Part1Alg ↦ x.toFun 0)
         ((Submodule.mem_bot ℚ).mp (hbot ▸ (by simp [p1Ideal] : p1E 0 ∈ p1Ideal)))
       simp at h0
@@ -616,15 +621,16 @@ theorem isMinimalIdempotent_thm88Part1E :
       exact Submodule.mem_sup.mpr
         ⟨x.toFun 2 • p1E 2, p1Comp.smul_mem _ ⟨by simp, by simp⟩,
          ⟨![x.toFun 0, x.toFun 1, 0]⟩, rfl, by ext i; fin_cases i <;> simp⟩
-  exact ⟨⟨he_sq, htid.symm ▸ hp1_min⟩, htid, hev, hdim,
-    ⟨fun y hy x hx ↦ horth y hy x (htid ▸ hx), hcompl⟩, horth⟩
+  exact ⟨(isMinimalIdempotent_iff _ _).mpr ⟨he_sq, htid.symm ▸ hp1_min⟩, htid, hev, hdim,
+    (isOrthogonalComplement_iff _ _).mpr
+      ⟨(submoduleOrth_iff _ _).mpr fun y hy x hx ↦ horth y hy x (htid ▸ hx), hcompl⟩, horth⟩
 
-/-- Refutation of the literal Part 1 of Theorem `\ref{88}`: `e = p1E 0 + p1E 1` satisfies all
+/-- Refutation of the literal Part 1 of Theorem 88: `e = p1E 0 + p1E 1` satisfies all
 explicit hypotheses of Part 1 (including a 1-element natural basis `{p1E 2}` of `p1Comp`), yet `e`
 is neither `2`-natural nor a natural idempotent. -/
 theorem not_isNNatural_and_not_isNaturalIdempotent_thm88Part1E :
     let e : thm88Part1Alg := p1E 0 + p1E 1
-    let B₀ : Fin 2 → p1Ideal := ![⟨p1E 0, rfl⟩, ⟨p1E 1, rfl⟩]
+    let B₀ : Fin 2 → p1Ideal := ![⟨p1E 0, by simp [p1Ideal]⟩, ⟨p1E 1, by simp [p1Ideal]⟩]
     IsMinimalIdempotent ℚ e ∧ IsOrthogonalComplement p1Comp (tidSpan ℚ {e}) ∧
       (∀ i j : Fin 2, i ≠ j → (B₀ i : thm88Part1Alg) * (B₀ j : thm88Part1Alg) = 0) ∧
       ((B₀ 1 : thm88Part1Alg) * e = 0 ∧ (B₀ 0 : thm88Part1Alg) * e ≠ 0) ∧
@@ -661,6 +667,7 @@ theorem not_isNNatural_and_not_isNaturalIdempotent_thm88Part1E :
     change (b j').toFun 2 = 0
     linarith
   have hnot_nat : ¬ IsNaturalIdempotent ℚ e := by
+    rw [isNaturalIdempotent_iff, isNaturalElement_iff]
     rintro ⟨_, s, b, hb, i₀, hi₀⟩
     have hex_out : ∃ j : s, j ≠ i₀ ∧ b j ∉ p1Ideal := by
       by_contra hall; push Not at hall
@@ -698,13 +705,15 @@ theorem not_isSimpleIdeal_thm88Part1_p1Ideal :
       ¬ IsSimpleIdeal ℚ thm88Part1Alg p1Ideal := by
   have hinfo := isMinimalIdempotent_thm88Part1E
   have htid : tidSpan ℚ {p1E 0 + p1E 1} = p1Ideal := hinfo.2.1
-  have hmin : IsMinimalIdeal ℚ p1Ideal := htid ▸ hinfo.1.2
+  have hmin : IsMinimalIdeal ℚ p1Ideal :=
+    htid ▸ ((isMinimalIdempotent_iff _ _).mp hinfo.1).2
   have horth : IsOrthogonalComplement p1Comp p1Ideal := htid ▸ hinfo.2.2.2.2.1
   have hmul : NonAssocAlgebra.IsNonZeroMul (idealToSubalgebra p1Ideal_isTwoSided) := by
     refine ⟨⟨p1E 0, by simp [p1Ideal]⟩, ⟨p1E 0, by simp [p1Ideal]⟩, fun h0 ↦ ?_⟩
     have hz := congrArg (fun x : idealToSubalgebra p1Ideal_isTwoSided ↦ x.1.toFun 0) h0
     simp at hz
   have hnot_simple : ¬ IsSimpleIdeal ℚ thm88Part1Alg p1Ideal := by
+    rw [isSimpleIdeal_iff]
     rintro ⟨hid, hS⟩
     let w : idealToSubalgebra hid := ⟨p1E 1, by simp [p1Ideal]⟩
     let J : Submodule ℚ (idealToSubalgebra hid) := Submodule.span ℚ {w}
@@ -732,7 +741,7 @@ theorem not_isSimpleIdeal_thm88Part1_p1Ideal :
   exact ⟨hmin, hmul, horth, hnot_simple⟩
 
 /-- 3D non-commutative algebra (`e₀² = e₁`, `e₂ e₁ = e₀`, all other products `0`) over any
-field `K`, refuting the literal Part 2 of Theorem `\ref{88}` (when combined with
+field `K`, refuting the literal Part 2 of Theorem 88 (when combined with
 `SimpleEvolHasIdemp`, which holds for `ℝ` and `ℂ`). -/
 @[ext] structure thm88Part2Alg (K : Type*) : Type _ where
   /-- Coordinate function on `Fin 3`. -/
@@ -836,7 +845,8 @@ theorem thm88Part2_witness (K : Type*) [Field K] :
   have ha0 : a ≠ 0 := fun h0 ↦ (one_ne_zero : (1 : K) ≠ 0) (by
     simpa [a] using congrArg (fun x : thm88Part2Alg K ↦ x.toFun 0) h0)
   have hp2_min : IsMinimalIdeal K (p2Ideal K) := by
-    refine ⟨fun hbot ↦ ?_, p2Ideal_isTwoSided K, fun J hJ hJne hJI ↦ le_antisymm hJI ?_⟩
+    refine (isMinimalIdeal_iff _ _).mpr
+      ⟨fun hbot ↦ ?_, p2Ideal_isTwoSided K, fun J hJ hJne hJI ↦ le_antisymm hJI ?_⟩
     · have h0 : (p2E (K := K) 0).toFun 0 = 0 := congrArg (fun x : thm88Part2Alg K ↦ x.toFun 0)
         ((Submodule.mem_bot K).mp (hbot ▸ (by simp [p2Ideal] : p2E (K := K) 0 ∈ p2Ideal K)))
       simp at h0
@@ -876,8 +886,7 @@ theorem thm88Part2_witness (K : Type*) [Field K] :
   have htid : tidSpan K {a} = p2Ideal K :=
     tidSpan_singleton_eq_of_isMinimalIdeal hp2_min (by simp [p2Ideal, a]) ha0
   have hev : IsEvolutionIdeal K (tidSpan K {a}) := by
-    rw [htid]
-    refine ⟨p2Ideal_isTwoSided K, ?_⟩
+    rw [htid, isEvolutionIdeal_def]; refine ⟨p2Ideal_isTwoSided K, ?_⟩
     let b : Fin 2 → idealToSubalgebra (p2Ideal_isTwoSided K) :=
       ![⟨p2E 0, by simp [p2Ideal]⟩, ⟨p2E 1, by simp [p2Ideal]⟩]
     have hli : LinearIndependent K b := Fintype.linearIndependent_iff.mpr fun c hc i ↦ by
@@ -893,6 +902,7 @@ theorem thm88Part2_witness (K : Type*) [Field K] :
       rw [hx_eq]
       exact Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span ⟨0, rfl⟩))
         (Submodule.smul_mem _ _ (Submodule.subset_span ⟨1, rfl⟩))
+    rw [isEvolutionSubalgebra_iff]
     refine EvolutionAlgebra.IsEvolutionAlgebra.of_basis (Module.Basis.mk hli hsp) fun i j hij ↦ ?_
     apply Subtype.ext; rw [Module.Basis.mk_apply, Module.Basis.mk_apply]
     fin_cases i <;> fin_cases j
@@ -1104,13 +1114,14 @@ omit [IsScalarTower K A A] [SMulCommClass K A A] in
   exact zero_add (bE j : A)
 
 omit [IsScalarTower K A A] in
-/-- Repaired Theorem `\ref{88}` (Part 1, generalized beyond scalar idempotents at line 1122): if
+/-- Repaired Theorem 88 (Part 1, generalized beyond scalar idempotents at line 1122): if
 `e : A` generates a finite-dimensional evolution ideal `I = tidSpan K {e}` with natural basis
 `b`, `c` is the unique basis index with `(b c : A) * e ≠ 0`, and `E` is a nonzero complement of
 `I` satisfying `I ⊥ E`, then `e` is `elemDim K e`-natural. -/
 theorem isNNatural_of_orth [FiniteDimensional K A] {e : A}
     (hev : IsEvolutionIdeal K (tidSpan K {e}))
-    {ι : Type*} [Finite ι] (b : Module.Basis ι K (idealToSubalgebra hev.1))
+    {ι : Type*} [Finite ι]
+    (b : Module.Basis ι K (idealToSubalgebra hev.toIsTwoSidedIdealSubmodule))
     (hb : EvolutionAlgebra.IsNaturalBasis b) {c : ι}
     (hbe0 : ∀ j : ι, j ≠ c → (b j : A) * e = 0) (hce : (b c : A) * e ≠ 0)
     {E : Submodule K A} (hEne : E ≠ ⊥) (horthI : SubmoduleOrth (tidSpan K {e}) E)
@@ -1118,7 +1129,7 @@ theorem isNNatural_of_orth [FiniteDimensional K A] {e : A}
     IsNNatural K (elemDim K e) e := by
   classical
   have := Fintype.ofFinite ι
-  let I : NonUnitalSubalgebra K A := idealToSubalgebra hev.1
+  let I : NonUnitalSubalgebra K A := idealToSubalgebra hev.toIsTwoSidedIdealSubmodule
   have he_mem : e ∈ I := mem_tidSpan_of_mem (Set.mem_singleton e)
   let eI : I := ⟨e, he_mem⟩
   have hrep_ne : b.repr eI c ≠ 0 := by
@@ -1181,7 +1192,7 @@ theorem isNNatural_of_orth [FiniteDimensional K A] {e : A}
   have horth_CC' : ∀ x ∈ C, ∀ y ∈ C', bNat x * bNat y = 0 := by
     rintro _ ⟨_, ⟨i, rfl⟩, rfl⟩ _ ⟨_, ⟨j, rfl⟩, rfl⟩
     simp only [bNat, Module.Basis.reindex_apply, Equiv.symm_apply_apply, hbSum_inl, hbSum_inr]
-    exact horthI (bI i) (bI i).2 (bE j) (bE j).2
+    exact (submoduleOrth_iff _ _).mp horthI (bI i) (bI i).2 (bE j) (bE j).2
   have hC_fin : C.Finite := (Set.finite_range Sum.inl).image eqvS
   have hncard : C.ncard = elemDim K e := by
     rw [Set.ncard_image_of_injective _ eqvS.injective,
@@ -1212,12 +1223,13 @@ theorem isNNatural_of_orth [FiniteDimensional K A] {e : A}
     exact Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
   exact ⟨s, bNat, C, C', hC_ne, hC'_ne, hdisj, hunion, horth_CC', hC_fin, hncard, he_in_C, hspan_C⟩
 
-/-- Repaired Theorem `\ref{88}` (Part 1, natural idempotent conclusion): under two-sided
+/-- Repaired Theorem 88 (Part 1, natural idempotent conclusion): under two-sided
 orthogonality `tidSpan K {e} ⊥ E` and `E ⊥ tidSpan K {e}`, if `e * e = e` and `E` has a natural
 basis `bE`, then `e` is a natural idempotent (without needing `E ≠ ⊥`). -/
 theorem isNaturalIdempotent_of_twoSidedOrth_naturalBasis {e : A} (hesq : e * e = e)
     (hev : IsEvolutionIdeal K (tidSpan K {e}))
-    {ι : Type*} [Finite ι] (b : Module.Basis ι K (idealToSubalgebra hev.1))
+    {ι : Type*} [Finite ι]
+    (b : Module.Basis ι K (idealToSubalgebra hev.toIsTwoSidedIdealSubmodule))
     (hb : EvolutionAlgebra.IsNaturalBasis b) {c : ι}
     (hbe0 : ∀ j : ι, j ≠ c → (b j : A) * e = 0) (hce : (b c : A) * e ≠ 0)
     {E : Submodule K A} (horthI : SubmoduleOrth (tidSpan K {e}) E)
@@ -1227,7 +1239,7 @@ theorem isNaturalIdempotent_of_twoSidedOrth_naturalBasis {e : A} (hesq : e * e =
     IsNaturalIdempotent K e := by
   classical
   have := Fintype.ofFinite ι
-  let I : NonUnitalSubalgebra K A := idealToSubalgebra hev.1
+  let I : NonUnitalSubalgebra K A := idealToSubalgebra hev.toIsTwoSidedIdealSubmodule
   have he_mem : e ∈ I := mem_tidSpan_of_mem (Set.mem_singleton e)
   let eI : I := ⟨e, he_mem⟩
   have hrep_ne : b.repr eI c ≠ 0 := by
@@ -1280,22 +1292,23 @@ theorem isNaturalIdempotent_of_twoSidedOrth_naturalBasis {e : A} (hesq : e * e =
           rw [hb'_i, hb'_j]
           exact congrArg Subtype.val (hb i j hij)
     · rw [basisSumCompl_inl, basisSumCompl_inr]
-      exact horthI (bI i) (bI i).2 (bE n) (bE n).2
+      exact (submoduleOrth_iff _ _).mp horthI (bI i) (bI i).2 (bE n) (bE n).2
     · rw [basisSumCompl_inr, basisSumCompl_inl]
-      exact horthE (bE m) (bE m).2 (bI j) (bI j).2
+      exact (submoduleOrth_iff _ _).mp horthE (bE m) (bE m).2 (bI j) (bI j).2
     · rw [basisSumCompl_inr, basisSumCompl_inr]
       exact hbE m n (fun h ↦ huv (congrArg Sum.inr h))
-  refine ⟨hesq, ?_⟩
+  refine (isNaturalIdempotent_iff _ _).mpr ⟨hesq, ?_⟩
   have hnat := isNaturalElement_of_basis bSum hbSum_nat (Sum.inl c)
   have hval_c : bSum (Sum.inl c) = e := by rw [basisSumCompl_inl]; exact hb'_c
   rwa [hval_c] at hnat
 
-/-- Repaired Theorem `\ref{88}` (Part 1 combined): under two-sided orthogonality and `E ≠ ⊥`,
+/-- Repaired Theorem 88 (Part 1 combined): under two-sided orthogonality and `E ≠ ⊥`,
 an idempotent `e` satisfying the hypothesis of Part 1 is both `elemDim K e`-natural and a
 natural idempotent. -/
 theorem isNNatural_and_isNaturalIdempotent_of_twoSidedOrth [FiniteDimensional K A]
     {e : A} (hesq : e * e = e) (hev : IsEvolutionIdeal K (tidSpan K {e}))
-    {ι : Type*} [Finite ι] (b : Module.Basis ι K (idealToSubalgebra hev.1))
+    {ι : Type*} [Finite ι]
+    (b : Module.Basis ι K (idealToSubalgebra hev.toIsTwoSidedIdealSubmodule))
     (hb : EvolutionAlgebra.IsNaturalBasis b) {c : ι}
     (hbe0 : ∀ j : ι, j ≠ c → (b j : A) * e = 0) (hce : (b c : A) * e ≠ 0)
     {E : Submodule K A} (hEne : E ≠ ⊥) (horthI : SubmoduleOrth (tidSpan K {e}) E)
@@ -1307,7 +1320,7 @@ theorem isNNatural_and_isNaturalIdempotent_of_twoSidedOrth [FiniteDimensional K 
    isNaturalIdempotent_of_twoSidedOrth_naturalBasis hesq hev b hb hbe0 hce horthI horthE hcompl
      bE hbE⟩
 
-/-- Repaired Theorem `\ref{88}` (Part 2): if `a ≠ 0` generates a finite-dimensional minimal
+/-- Repaired Theorem 88 (Part 2): if `a ≠ 0` generates a finite-dimensional minimal
 evolution ideal `I = tidSpan K {a}` with nonzero internal multiplication and a two-sided
 orthogonal complement `E`, then `I` is a simple evolution algebra; hence whenever
 `SimpleEvolHasIdemp (elemDim K a) K` holds, `I` is generated by a minimal idempotent `e`. -/
@@ -1318,7 +1331,7 @@ theorem exists_isMinimalIdempotent_of_twoSidedOrth_of_simpleEvolHasIdemp [Finite
     (horthI : SubmoduleOrth (tidSpan K {a}) E) (hcompl : IsCompl (tidSpan K {a}) E)
     (hhas : SimpleEvolHasIdemp (elemDim K a) K) :
     ∃ e : A, IsMinimalIdempotent K e ∧ tidSpan K {e} = tidSpan K {a} := by
-  let I := idealToSubalgebra hev.1
+  let I := idealToSubalgebra hev.toIsTwoSidedIdealSubmodule
   have hmul : NonAssocAlgebra.IsNonZeroMul I := by
     obtain ⟨f, hf, hne⟩ := hprod
     rcases hne with haf | hfa
@@ -1328,15 +1341,16 @@ theorem exists_isMinimalIdempotent_of_twoSidedOrth_of_simpleEvolHasIdemp [Finite
         fun h0 ↦ hfa (congrArg Subtype.val h0)⟩
   have hsimp : NonAssocAlgebra.IsSimple K I :=
     isSimple_idealToSubalgebra_of_isMinimalIdeal_of_twoSidedOrth
-      hmin hev.1 hmul horthE horthI hcompl
+      hmin hev.toIsTwoSidedIdealSubmodule hmul horthE horthI hcompl
   let eqvI : ↥I ≃ₗ[K] ↥(tidSpan K {a}) := I.toSubmoduleEquiv
   have : FiniteDimensional K I := eqvI.symm.finiteDimensional
-  obtain ⟨ω, ⟨eAlg⟩⟩ := exists_equiv_ofMatrix_of_isEvolutionAlgebra hev.2
+  obtain ⟨ω, ⟨eAlg⟩⟩ := exists_equiv_ofMatrix_of_isEvolutionAlgebra
+    ((isEvolutionSubalgebra_iff _ _).mp hev.isEvolutionSubalgebra)
   have hSω : NonAssocAlgebra.IsSimple K (EvolutionAlgebra.OfMatrix ω) :=
     (NonAssocAlgebra.isSimple_congr eAlg).mp hsimp
   have hfin_eq : Module.finrank K I = elemDim K a := by rw [elemDim_def]; exact eqvI.finrank_eq
   have hhas' : SimpleEvolHasIdemp (Module.finrank K I) K := hfin_eq.symm ▸ hhas
-  obtain ⟨u, hu_ne, hu_sq⟩ := hhas' ω hSω
+  obtain ⟨u, hu_ne, hu_sq⟩ := (simpleEvolHasIdemp_iff _ _).mp hhas' ω hSω
   let e : A := (eAlg.symm u).1
   have he_mem : e ∈ tidSpan K {a} := (eAlg.symm u).2
   have he_ne : e ≠ 0 := fun h0 ↦ hu_ne <| by
@@ -1345,7 +1359,7 @@ theorem exists_isMinimalIdempotent_of_twoSidedOrth_of_simpleEvolHasIdemp [Finite
   have he_sq : e * e = e := congrArg Subtype.val (map_mul eAlg.symm u u ▸ congrArg eAlg.symm hu_sq)
   have htid_eq : tidSpan K {e} = tidSpan K {a} :=
     tidSpan_singleton_eq_of_isMinimalIdeal hmin he_mem he_ne
-  exact ⟨e, ⟨he_sq, htid_eq.symm ▸ hmin⟩, htid_eq⟩
+  exact ⟨e, (isMinimalIdempotent_iff _ _).mpr ⟨he_sq, htid_eq.symm ▸ hmin⟩, htid_eq⟩
 
 theorem exists_isMinimalIdempotent_of_twoSidedOrth_of_isRealClosed {R B : Type*} [Field R]
     [IsRealClosed R] [NonUnitalNonAssocRing B] [Module R B] [IsScalarTower R B B]
@@ -1377,12 +1391,103 @@ theorem exists_isMinimalIdempotent_of_twoSidedOrth_of_isFSEANI [FiniteDimensiona
     (hfseani : IsFSEANI (elemDim K a) K) :
     ∃ e : A, IsMinimalIdempotent K e ∧ tidSpan K {e} = tidSpan K {a} :=
   exists_isMinimalIdempotent_of_twoSidedOrth_of_simpleEvolHasIdemp hmin hev hprod horthE horthI
-    hcompl fun ω hS ↦ by
+    hcompl ((simpleEvolHasIdemp_iff _ _).mpr fun ω hS ↦ by
       have hnt : IsNonTrivialZeroAxis (idempPolyOfMatrix ω) := by
         have h := isNonTrivialZeroAxis_of_isSimple hS
           (EvolutionAlgebra.stdBasis ω) (EvolutionAlgebra.isNaturalBasis_stdBasis ω)
         rwa [EvolutionAlgebra.structureMatrix_stdBasis] at h
-      exact (isNnidempMatrix_iff_exists_isNonzeroIdempotent ω).mp (hfseani ω hnt)
+      exact (isNnidempMatrix_iff_exists_isNonzeroIdempotent ω).mp
+        ((isFSEANI_iff _ _).mp hfseani ω hnt))
+
+/-- Joint non-vacuity witness for the repaired Theorem 88 results on
+`OfMatrix (diagMatrix (Fin 2) ℚ)` with `e = e₀` and two-sided orthogonal complement
+`E = span_ℚ {e₁}`. -/
+theorem thm88_diag_fin2_rat_witness :
+    let ω := EvolutionAlgebra.diagMatrix (Fin 2) ℚ
+    let A := EvolutionAlgebra.OfMatrix ω
+    let e₀ : A := EvolutionAlgebra.stdBasis ω 0
+    let e₁ : A := EvolutionAlgebra.stdBasis ω 1
+    let E : Submodule ℚ A := Submodule.span ℚ {e₁}
+    IsMinimalIdempotent ℚ e₀ ∧ IsEvolutionIdeal ℚ (tidSpan ℚ {e₀}) ∧
+      (∃ f ∈ tidSpan ℚ {e₀}, e₀ * f ≠ 0 ∨ f * e₀ ≠ 0) ∧
+      E ≠ ⊥ ∧ SubmoduleOrth (tidSpan ℚ {e₀}) E ∧ SubmoduleOrth E (tidSpan ℚ {e₀}) ∧
+      IsCompl (tidSpan ℚ {e₀}) E ∧ Module.finrank ℚ (tidSpan ℚ {e₀}) = 1 ∧
+      SimpleEvolHasIdemp 1 ℚ ∧ IsNNatural ℚ 1 e₀ ∧ IsNaturalIdempotent ℚ e₀ := by
+  intro ω A e₀ e₁ E
+  have he₀_sq : e₀ * e₀ = e₀ := funext fun j ↦ by
+    rw [EvolutionAlgebra.ofMatrix_mul_apply, Fin.sum_univ_two]
+    fin_cases j <;> simp [e₀, ω, EvolutionAlgebra.stdBasis_apply]
+  have he₀₁ : e₀ * e₁ = 0 :=
+    EvolutionAlgebra.isNaturalBasis_stdBasis ω 0 1 (by decide)
+  have he₁₀ : e₁ * e₀ = 0 :=
+    EvolutionAlgebra.isNaturalBasis_stdBasis ω 1 0 (by decide)
+  have he₀_nat : IsNaturalIdempotent ℚ e₀ :=
+    (isNaturalIdempotent_iff ℚ _).mpr
+      ⟨he₀_sq, isNaturalElement_of_basis (EvolutionAlgebra.stdBasis ω)
+        (EvolutionAlgebra.isNaturalBasis_stdBasis ω) 0⟩
+  have hmin_data := isMinimalIdempotent_of_isNaturalIdempotent he₀_nat
+  have htid_eq : tidSpan ℚ {e₀} = Submodule.span ℚ {e₀} := hmin_data.2.2.2.1
+  have hev : IsEvolutionIdeal ℚ (tidSpan ℚ {e₀}) := by
+    have h := (algSpan_eq_span_and_isEvolutionIdeal_of_naturalIdempotents
+      (fun _ : Fin 1 ↦ e₀) (fun _ ↦ he₀_nat) (fun i j _ ↦ Subsingleton.elim i j)).2.2.2.1
+    simpa [Set.range_const] using h
+  have hEne : E ≠ ⊥ := by
+    intro hbot
+    have hmem : e₁ ∈ (⊥ : Submodule ℚ A) := hbot ▸ Submodule.subset_span (Set.mem_singleton e₁)
+    rw [Submodule.mem_bot] at hmem
+    have h1 := congrFun hmem 1
+    simp [A, e₁, EvolutionAlgebra.stdBasis_apply, EvolutionAlgebra.ofMatrix_zero_apply] at h1
+  have horthI : SubmoduleOrth (tidSpan ℚ {e₀}) E := by
+    rw [submoduleOrth_iff]; intro x hx y hy
+    obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp (htid_eq ▸ hx)
+    obtain ⟨b, rfl⟩ := Submodule.mem_span_singleton.mp hy
+    rw [smul_mul_assoc, mul_smul_comm, he₀₁, smul_zero, smul_zero]
+  have horthE : SubmoduleOrth E (tidSpan ℚ {e₀}) := by
+    rw [submoduleOrth_iff]; intro y hy x hx
+    obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp (htid_eq ▸ hx)
+    obtain ⟨b, rfl⟩ := Submodule.mem_span_singleton.mp hy
+    rw [smul_mul_assoc, mul_smul_comm, he₁₀, smul_zero, smul_zero]
+  have hcompl : IsCompl (tidSpan ℚ {e₀}) E := by
+    rw [isCompl_iff, disjoint_iff, codisjoint_iff]
+    refine ⟨?_, ?_⟩
+    · rw [eq_bot_iff]
+      intro x hx
+      obtain ⟨hxI, hxE⟩ := Submodule.mem_inf.mp hx
+      obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp (htid_eq ▸ hxI)
+      obtain ⟨b, hb⟩ := Submodule.mem_span_singleton.mp hxE
+      have ha0 : a = 0 := by
+        simpa [A, e₀, e₁, EvolutionAlgebra.stdBasis_apply,
+          EvolutionAlgebra.ofMatrix_smul_apply] using congrFun (ha.trans hb.symm) 0
+      rw [← ha, ha0, zero_smul]; exact Submodule.zero_mem _
+    · rw [eq_top_iff]
+      intro x _
+      have hx : x = x 0 • e₀ + x 1 • e₁ := funext fun i ↦ by
+        fin_cases i <;> simp [A, e₀, e₁, EvolutionAlgebra.stdBasis_apply,
+          EvolutionAlgebra.ofMatrix_add_apply, EvolutionAlgebra.ofMatrix_smul_apply]
+      rw [hx]
+      exact Submodule.add_mem _
+        (Submodule.mem_sup_left (htid_eq ▸ Submodule.smul_mem _ _
+          (Submodule.subset_span (Set.mem_singleton _))))
+        (Submodule.mem_sup_right (Submodule.smul_mem _ _
+          (Submodule.subset_span (Set.mem_singleton _))))
+  have hnnat : IsNNatural ℚ 1 e₀ := by
+    let b := EvolutionAlgebra.stdBasis ω
+    refine ⟨Set.range b, b.reindex (Equiv.ofInjective b b.injective),
+      {⟨b 0, ⟨0, rfl⟩⟩}, {⟨b 1, ⟨1, rfl⟩⟩}, ⟨⟨b 0, ⟨0, rfl⟩⟩, rfl⟩, ⟨⟨b 1, ⟨1, rfl⟩⟩, rfl⟩, ?_,
+      ?_, ?_, Set.finite_singleton _, Set.ncard_singleton _, ⟨⟨b 0, ⟨0, rfl⟩⟩, rfl, ?_⟩, ?_⟩
+    · rw [Set.disjoint_singleton]
+      intro h; have h1 := congrFun (congrArg Subtype.val h) 0
+      simp [b, EvolutionAlgebra.stdBasis_apply] at h1
+    · ext ⟨x, i, rfl⟩
+      fin_cases i <;> simp [b]
+    · intro i hi j hj; rw [Set.mem_singleton_iff] at hi hj; subst hi; subst hj
+      simpa [Module.Basis.reindex_apply, b] using he₀₁
+    · simp [Module.Basis.reindex_apply, b, e₀]
+    · rw [htid_eq]; congr 1; ext x; simp [Module.Basis.reindex_apply, b, e₀]
+  refine ⟨hmin_data.1, hev, ⟨e₀, mem_tidSpan_of_mem (Set.mem_singleton _), Or.inl ?_⟩,
+    hEne, horthI, horthE, hcompl, hmin_data.2.2.1, simpleEvolHasIdemp_one ℚ, hnnat, he₀_nat⟩
+  rw [he₀_sq]; intro hzero; have h1 := congrFun hzero 0
+  simp [A, e₀, EvolutionAlgebra.stdBasis_apply, EvolutionAlgebra.ofMatrix_zero_apply] at h1
 
 end Thm88Repaired
 

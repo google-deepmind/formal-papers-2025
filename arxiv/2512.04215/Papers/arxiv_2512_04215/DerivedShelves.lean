@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marzia Mazzotta, Paola Stefanelli,
    Magdalena Wiertel, "Quasi racks, quasi bijective and quasi non-degenerate set-theoretic
-   solutions of the Yang-Baxter equation", arXiv:2512.04215 (v1),
+   solutions of the Yang-Baxter equation", arXiv:2512.04215 (v2),
    https://arxiv.org/abs/2512.04215, DOI: https://doi.org/10.1142/s0219498827501982. Original
    paper copyright (c) 2026 Marzia Mazzotta, Paola Stefanelli, Magdalena Wiertel, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -18,9 +18,9 @@ public import Mathlib.Data.Fin.VecNotation
 /-!
 # Derived Shelves, Dual Weak Brace Solutions, and Quasi Rack Questions
 
-This module formalizes the second part of Section 3 (`\label{Section3}`, lines 1881–2050) of
+This module formalizes the second part of Section 3 (lines 1881–2050) of
 Mazzotta, Stefanelli, and Wiertel, *Quasi racks, quasi bijective and quasi non-degenerate
-set-theoretic solutions of the Yang--Baxter equation* (`arXiv:2512.04215v1`), establishing left
+set-theoretic solutions of the Yang--Baxter equation* (`arXiv:2512.04215v2`), establishing left
 self-distributivity of the derived binary operation $\triangleright_r$ under conditions (A), (B),
 and (C), the 3-element quasi-Lyubashenko counterexample showing (B) is not necessary, the
 $x$-independent left-map corollary, the dual weak brace conjugation quasi quandle example, and the
@@ -59,8 +59,8 @@ open question on quasi rack structures for derived shelves of quasi bijective so
 
 ## Source correspondence
 
-- `arXiv:2512.04215v1`, Section 3 (`\label{Section3}`, lines 1881–2050):
-  - Theorem 3.8 (`\label{theo-shelf-special-lnd-sol}`, lines 1881–1959):
+- `arXiv:2512.04215v2`, Section 3 (lines 1881–2050):
+  - Theorem 3.8 (lines 1881–1959):
     `derivedShelfOp_self_distrib`, `DerivedShelf`, `DerivedShelf.shelfOfCondABC`.
   - Example 3.9 (lines 1967–1969): `fin3IdemLeft`, `fin3IdemRight`, `fin3NotCondBSol`,
     `isQuasiLeftNondegenerate_fin3NotCondBSol`, `condA_fin3NotCondBSol`,
@@ -68,7 +68,7 @@ open question on quasi rack structures for derived shelves of quasi bijective so
     `instShelfDerivedShelfFin3NotCondBSol`, `instQuasiRackDerivedShelfFin3NotCondBSol`.
   - Corollary 3.10 (lines 1977–1998): `constLeftTwistSol`,
     `isQuasiLeftNondegenerate_constLeftTwistSol`.
-  - Example 3.11 (`\label{prop_L_dual}`, lines 2007–2038):
+  - Example 3.11 (lines 2007–2038):
     `dualWeakBrace_relIdem_lambdaFun_apply`,
     `dualWeakBrace_isQuasiBijective_toBraidSolution`,
     `dualWeakBrace_isQuasiLeftNondegenerate_toBraidSolution`,

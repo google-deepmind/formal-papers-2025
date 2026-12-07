@@ -39,7 +39,7 @@ $\ell \not\equiv 1 \pmod p$ and $p \equiv 3 \pmod 4$, and re-exports `CodeDPrime
 
 ## Source correspondence
 
-* `main.tex`: Section 4 (`\label{Th2}` part `(4)`, lines 1320–1343).
+* `main.tex`: Section 4 (Theorem 2 part `(4)`, lines 1320–1343).
 
 ## Formalization notes
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Norbert Hegyvari, Janos Pach, Thang Pham,
    "Polynomial extensions of Raimi's theorem", arXiv:2511.06650,
-   https://arxiv.org/abs/2511.06650v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2511.06650v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Mathlib.Topology.UrysohnsLemma
 # Torus Equidistribution, Annihilator Duality, and Weyl Polynomial Prerequisites
 
 This module formalizes the harmonic-analysis and equidistribution prerequisites from Section 3 of
-Hegyvári, Pach, and Pham (`arXiv:2511.06650v1`, "Polynomial extensions of Raimi's theorem")
+Hegyvári, Pach, and Pham (`arXiv:2511.06650v3`, "Polynomial extensions of Raimi's theorem")
 under standard Lean axioms:
 
 - The one-dimensional polynomial Weyl criterion (`Papers.arxiv_2511_06650.theorem_pro31`,
@@ -56,7 +56,7 @@ under standard Lean axioms:
   probability measure, Weyl's criterion on closed subgroups $H \le \mathbb{T}^f$, and positive
   lower density of visits to an $\varepsilon$-neighborhood of $0 \in H$.
 
-## Source correspondence (`arXiv:2511.06650v1`)
+## Source correspondence (`arXiv:2511.06650v3`)
 
 - Section 3, Lemma [Weyl] (lines 528--534): `weyl_poly_intervals_counterexample`,
   `weyl_poly_intervals_repaired`.
@@ -69,7 +69,7 @@ under standard Lean axioms:
 
 ## Formalization Notes
 
-- Section 3, Lemma [Weyl] (lines 528--534 of `arXiv:2511.06650v1`): states that for
+- Section 3, Lemma [Weyl] (lines 528--534 of `arXiv:2511.06650v3`): states that for
   $\beta \notin \mathbb{Q}$, $P \in \mathbb{Z}[x]$, and a finite union of intervals
   $J \subseteq (0, 1)$, the set $\{n \in \mathbb{N} : \{\beta P(n)\} \in J\}$ has asymptotic
   density equal to the Lebesgue measure $\mu(J)$, omitting the hypothesis that $P$ is non-constant

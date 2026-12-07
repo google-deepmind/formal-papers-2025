@@ -18,7 +18,7 @@ public import Papers.arxiv_2508_05284.FailureAnalysis
 public import PaperLib.InformationTheory.Coding.RationalFunction.PolynomialQuotient
 public import PaperLib.InformationTheory.Coding.RationalFunction.SplitPolynomial
 public import PaperLib.InformationTheory.Coding.RationalFunction.CoprimeTupleCount
-public import TauCeti.Probability.Distributions.Uniform.Finite
+public import Mathlib.Probability.Distributions.Uniform
 
 /-!
 # Hybrid Error-Model Decoding Failure Analysis
@@ -65,7 +65,7 @@ Lemma 3.6 (`BaseLemmaRNHybrid`), Lemma 3.7 (`lm:boundfailureprobabilityhybrid`),
 
 ## Formalization notes
 
-* Example 3.4 (`\label{example}`, `main.tex:1448`, `arXiv:2508.05284v1`): for `t_u = 50` and
+* Example 3.4 (`main.tex:1448`, `arXiv:2508.05284v1`): for `t_u = 50` and
   `t_i = 74`, the total distance parameter `t = t_u + t_i` is `124` rather than `134`
   (`hybrid_example_parameters`).
 -/
@@ -476,7 +476,7 @@ theorem ncard_srfHybModel1Set [Fintype ι] [DecidableEq F] {ℓ : ℕ} (hℓ : 0
     (srfHybModel1Set hℓ α lam Λ_u Λ_i eps).ncard = (Polynomial.coprimeTupleSet Λ_i 1 ℓ).ncard :=
   Set.ncard_congr' (bijOn_srfHybModel1QuotMap hℓ hα lam hcop_ui hΛum hΛim hΛd heps).equiv
 
-/-- **Lemma 3.1** (`\label{lm:randomuniform}`, `main.tex:1364-1380`): uniform distribution on
+/-- **Lemma 3.1** (`main.tex:1364-1380`): uniform distribution on
 `srfHybModel1Set` pushes forward via `srfHybModel1QuotMap` to the uniform distribution on
 `Polynomial.coprimeTupleSet Λ_i 1 ℓ`. -/
 theorem map_srfHybModel1QuotMap_uniformOfFinset [Fintype ι] [DecidableEq F]
@@ -491,14 +491,9 @@ theorem map_srfHybModel1QuotMap_uniformOfFinset [Fintype ι] [DecidableEq F]
         (srfHybModel1QuotMap hα lam Λ_u Λ_i)
         (@MeasureTheory.Measure.uniformOfFinset _ ⊤ hfin₁.toFinset) =
       @MeasureTheory.Measure.uniformOfFinset _ ⊤ hfin_cop.toFinset := by
-  let _ : MeasurableSpace (SrfWord F α lam ℓ) := ⊤
-  let _ : MeasurableSpace (Fin ℓ → F[X] ⧸ Ideal.span {Λ_i}) := ⊤
-  have _ : MeasurableSingletonClass (SrfWord F α lam ℓ) := ⟨fun _ ↦ trivial⟩
-  have _ : MeasurableSingletonClass (Fin ℓ → F[X] ⧸ Ideal.span {Λ_i}) := ⟨fun _ ↦ trivial⟩
-  rw [← Finset.uniformOn_coe_finset_eq_uniformOfFinset hfin₁.toFinset,
-    ← Finset.uniformOn_coe_finset_eq_uniformOfFinset hfin_cop.toFinset,
-    Set.Finite.coe_toFinset, Set.Finite.coe_toFinset]
-  exact (bijOn_srfHybModel1QuotMap hℓ hα lam hcop_ui hΛum hΛim hΛd heps).map_uniformOn
+  refine bijOn_map_uniformOfFinset ?_
+  simpa only [Set.Finite.coe_toFinset] using
+    bijOn_srfHybModel1QuotMap hℓ hα lam hcop_ui hΛum hΛim hΛd heps
 
 end HybridModel1
 
@@ -718,7 +713,7 @@ def srfHybTmax (L d_f d_g t_u ℓ : ℕ) : ℝ :=
 theorem srfHybTmax_def (L d_f d_g t_u ℓ : ℕ) : srfHybTmax L d_f d_g t_u ℓ =
     (ℓ : ℝ) / ((ℓ : ℝ) + 1) * ((L : ℝ) - (d_f : ℝ) - (d_g : ℝ) + 1 - 2 * (t_u : ℝ)) := by rfl
 
-/-- **Constraint 3.5** (`\label{cst: ParamHybridVers}`, `main.tex:1466-1469`): whenever `0 < ℓ`
+/-- **Constraint 3.5** (`main.tex:1466-1469`): whenever `0 < ℓ`
 and `(t_i : ℝ) ≤
   srfHybTmax L d_f d_g t_u ℓ`, we have `srfParamB L d_f d_g (t_u + t_i) + t_u < 0`. -/
 theorem srfParamB_add_lt_zero_of_le_srfHybTmax {L d_f d_g t_u t_i ℓ : ℕ} (hℓ : 0 < ℓ)
@@ -772,8 +767,8 @@ theorem mem_srfHybBadSet_iff {ℓ : ℕ} (Λ_u Λ_i g : F[X])
         Polynomial.polyModDegLe Λ_i (B + (Λ_u.natDegree : ℤ) + (Λ_i.natDegree : ℤ)) := by
   simp [srfHybBadSet_eq_srfBadSet, mem_srfBadSet_iff, add_assoc]
 
-/-- **Lemma 3.6** (`\label{BaseLemmaRNHybrid}`, `main.tex:1470-1486`): under Constraint 3.5
-(`cst: ParamHybridVers`, `B + t_u < 0` and `Λ_u.natDegree ≤ t_u`), if `S_E^h = {0}`, then every
+/-- **Lemma 3.6** (`main.tex:1470-1486`): under Constraint 3.5
+(`B + t_u < 0` and `Λ_u.natDegree ≤ t_u`), if `S_E^h = {0}`, then every
 solution `(φ, ψ) ∈ srfKeyEqSpace` is a polynomial multiple of `(Λ * g, Λ * f)`. -/
 theorem srfKeyEqSpace_subset_span_of_srfHybBadSet_eq_zero [Fintype ι] {ℓ : ℕ} (hℓ : 0 < ℓ)
     {α : ι → F} (hα : Function.Injective α) (lam : ι → ℕ) (R : SrfWord F α lam ℓ)
@@ -966,7 +961,7 @@ theorem sum_prob_coprimeTupleSet_hybBad_le
     (Real.rpow_le_rpow_of_exponent_le hq.le hexp) (Real.rpow_nonneg hq_pos.le _))
     (prod_rootRatio_nonneg hℓ hℓ Λ_i)
 
-/-- **Lemma 3.7** (`\label{lm:boundfailureprobabilityhybrid}`, `main.tex:1497-1542`): probability
+/-- **Lemma 3.7** (`main.tex:1497-1542`): probability
 that `srfHybBadSet Λ_u Λ_i g E'_i B ≠ {0}` over `Polynomial.coprimeTupleSet Λ_i 1 ℓ`. -/
 theorem prob_srfHybBadSet_ne_zero_le
     {F : Type*} [Field F] [Fintype F] [DecidableEq F]
@@ -1077,7 +1072,7 @@ private theorem srfDecode_failProb_hybModel1_exact_le
           hfin_cop.toFinset).real Bad := (uniformOfFinset_real_eq_ncard_div hfin_cop Bad).symm
     _ ≤ _ := prob_srfHybBadSet_ne_zero_le hΛim hΛis hcop_Λi B hℓ hΛu_deg hfin_cop
 
-/-- **Theorem 3.2** (`\label{thm:main1hyb}`, `main.tex:1407-1423, 1545-1569`): decoding failure
+/-- **Theorem 3.2** (`main.tex:1407-1423, 1545-1569`): decoding failure
 probability upper bound for `srfDecode` under Hybrid Error Model 1. -/
 theorem srfDecode_failProb_hybModel1_le
     {F ι : Type*} [Field F] [Fintype F] [DecidableEq F] [Fintype ι]
@@ -1122,7 +1117,7 @@ theorem srfDecode_failProb_hybModel1_le
           (prod_rootRatio_nonneg hℓ hℓ Λ_i)
     _ = _ := by rw [div_mul_eq_mul_div, rpow_hybParamB_mul_rpow_eq hq_pos]
 
-/-- **Theorem 3.3** (`\label{thm:main2hyb}`, `main.tex:1424-1441, 1572-1637`): decoding failure
+/-- **Theorem 3.3** (`main.tex:1424-1441, 1572-1637`): decoding failure
 probability upper bound for `srfDecode` under Hybrid Error Model 2. -/
 theorem srfDecode_failProb_hybModel2_le
     {F ι : Type*} [Field F] [Fintype F] [DecidableEq F] [Fintype ι]
@@ -1264,7 +1259,7 @@ theorem srfDecode_failProb_hybModel2_le
           (prod_rootRatio_nonneg hℓ (Nat.add_pos_left hℓ 1) Λ_mi)
     _ = _ := by rw [div_mul_eq_mul_div, rpow_hybParamB_mul_rpow_eq hq_pos]
 
-/-- **Example 3.4** (`\label{example}`, `main.tex:1443-1452`): numerical parameters for
+/-- **Example 3.4** (`main.tex:1443-1452`): numerical parameters for
 `L - d_f - d_g + 1 = 200`, `ℓ = 4`, `t_u = 50`, `t_i = 74`, verifying `srfTmax = 160`,
 `srfHybTmax = 80`, `(74 : ℝ) ≤ srfHybTmax`, target exponent `-31`, and correcting the prose
 arithmetic typo `t = 134` to `t_u + t_i = 124 ≠ 134`. -/

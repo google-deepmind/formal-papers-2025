@@ -37,7 +37,7 @@ in the proof of Lemma 1 (`Appendix B`, `lines 466–532`) of Xi Wang and Victor 
   centered squared increment variance and eighth-moment bounds for pre-Brownian motion.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -49,12 +49,13 @@ namespace Papers.arxiv_2504_12650
 section DiscreteMartingaleBounds
 
 /-- Predictable discrete-time stochastic sum $\sum_{k=0}^{m-1} H_k \xi_k$. -/
-def discretePredictableSum {Ω : Type*} (H ξ : ℕ → Ω → ℝ) (m : ℕ) (ω : Ω) : ℝ :=
+@[expose] def discretePredictableSum {Ω : Type*} (H ξ : ℕ → Ω → ℝ) (m : ℕ) (ω : Ω) : ℝ :=
   ∑ k ∈ Finset.range m, H k ω * ξ k ω
 
 /-- Definitional expansion of `discretePredictableSum`. -/
 theorem discretePredictableSum_def {Ω : Type*} (H ξ : ℕ → Ω → ℝ) (m : ℕ) (ω : Ω) :
-    discretePredictableSum H ξ m ω = ∑ k ∈ Finset.range m, H k ω * ξ k ω := rfl
+    discretePredictableSum H ξ m ω = ∑ k ∈ Finset.range m, H k ω * ξ k ω := by
+  unfold discretePredictableSum; rfl
 
 /-- Finset-indexed sum of integrable real random variables is integrable. -/
 theorem integrable_finset_sum_nat {Ω : Type*} {mΩ : MeasurableSpace Ω}

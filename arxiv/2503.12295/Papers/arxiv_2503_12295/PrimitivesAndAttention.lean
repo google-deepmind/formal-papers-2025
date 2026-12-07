@@ -11,13 +11,16 @@ module
 -/
 
 public import Mathlib.Data.Nat.Log
+public import Papers.arxiv_2503_12295.CyclicRemember
 public import Papers.arxiv_2503_12295.Defs
+public import Papers.arxiv_2503_12295.FftConvolution
 
 /-!
 # Sequence Shifting, Remembering, and BaseConv Parameter/Runtime Bounds
 
 Formalizes the `BaseConv` shift-down kernel (`prop:shift_down_kernel`), 1-layer and multi-layer
-`remember` constructions (`prop: prim-remember`, `cor:remember:extended`), and Kaleidoscope
+`remember` constructions (`prop: prim-remember`, `cor:remember:extended`, both cyclic `O(N)`-width
+and strictly causal unrolled variants), and Kaleidoscope + instantiated FFT circuit
 parameter/runtime bounds (`prop: single-baseconv`, `arXiv:2503.12295v1`), under standard Lean
 axioms. Single-layer linear algebra primitive realizations and algorithm compositions are in
 `Papers.«arxiv-2503.12295».PrimitiveAlgorithms`.
@@ -98,35 +101,6 @@ theorem acyclicConv_shiftDownKernel {N D : ℕ} (u : Matrix (Fin (2 * N)) (Fin D
     show ¬ i.1 < N → i.1 - N < N by omega]
 
 /-! ### 2. The Remembering Primitive and Multi-Layer Generalization -/
-
-/-- Pads an `n × d'` bias matrix on the bottom with `s` rows of ones to form `[b₁; 1^{s × d'}]`. -/
-def stackPadTopOne {n s d' : ℕ} (b₁ : Matrix (Fin n) (Fin d') ℝ) :
-    Matrix (Fin (n + s)) (Fin d') ℝ :=
-  Matrix.of fun i j ↦ if hi : i.1 < n then b₁ ⟨i.1, hi⟩ j else 1
-theorem stackPadTopOne_def {n s d' : ℕ} (b₁ : Matrix (Fin n) (Fin d') ℝ) :
-    stackPadTopOne (s := s) b₁ =
-      Matrix.of fun i j ↦ if hi : i.1 < n then b₁ ⟨i.1, hi⟩ j else 1 := by rfl
-@[simp, grind =] theorem stackPadTopOne_apply {n s d' : ℕ} (b₁ : Matrix (Fin n) (Fin d') ℝ)
-    (i : Fin (n + s)) (j : Fin d') :
-    stackPadTopOne (s := s) b₁ i j = if hi : i.1 < n then b₁ ⟨i.1, hi⟩ j else 1 := by rfl
-
-/-- One-layer padded `BaseConv` map `([u W; 0] + [b₁; 1]) ⊙ (h * [u; 0] + [b₂; 0])`. -/
-def rememberOneLayerFn {n s d' : ℕ} (W : Matrix (Fin d') (Fin d') ℝ)
-    (h : Matrix (Fin (n + s)) (Fin d') ℝ) (b₁ b₂ : Matrix (Fin n) (Fin d') ℝ)
-    (u : Matrix (Fin n) (Fin d') ℝ) : Matrix (Fin (n + s)) (Fin d') ℝ :=
-  Matrix.hadamard (zeroPadMat (u * W) + stackPadTopOne b₁)
-    (acyclicConv h (zeroPadMat u) + zeroPadMat b₂)
-theorem rememberOneLayerFn_def {n s d' : ℕ} (W : Matrix (Fin d') (Fin d') ℝ)
-    (h : Matrix (Fin (n + s)) (Fin d') ℝ) (b₁ b₂ : Matrix (Fin n) (Fin d') ℝ)
-    (u : Matrix (Fin n) (Fin d') ℝ) : rememberOneLayerFn W h b₁ b₂ u =
-      Matrix.hadamard (zeroPadMat (u * W) + stackPadTopOne b₁)
-        (acyclicConv h (zeroPadMat u) + zeroPadMat b₂) := by rfl
-@[simp, grind =] theorem rememberOneLayerFn_apply {n s d' : ℕ} (W : Matrix (Fin d') (Fin d') ℝ)
-    (h : Matrix (Fin (n + s)) (Fin d') ℝ) (b₁ b₂ : Matrix (Fin n) (Fin d') ℝ)
-    (u : Matrix (Fin n) (Fin d') ℝ) (i : Fin (n + s)) (j : Fin d') :
-    rememberOneLayerFn W h b₁ b₂ u i j =
-      (zeroPadMat (u * W) i j + stackPadTopOne b₁ i j) *
-        (acyclicConv h (zeroPadMat u) i j + zeroPadMat b₂ i j) := by rfl
 
 /-- Evaluates `ℓ` inner `BaseConvLayer N' d'` layers followed by `shiftUp rowOff`. -/
 def evalShiftedLayerSeq {N' d' ℓ : ℕ} (rowOff : ℕ) (ls : Fin ℓ → BaseConvLayer N' d')
@@ -910,7 +884,7 @@ theorem exists_baseConv_remember_extended {r n m₂ L N' d' : ℕ}
         (v₂ : Matrix (Fin m₂) (Fin d') ℝ),
         shiftUp ((5 * (r + n + m₂) + 2 * n) * L)
           (evalLayerSeq ls (packRememberInput 0 N' v₁ x v₂)) =
-          rememberMap N' (s := 0) (evalLayerSeq fs) v₁ x v₂ := by
+    rememberMap N' (s := 0) (evalLayerSeq fs) v₁ x v₂ := by
   let stride := 5 * (r + n + m₂) + 2 * n
   obtain ⟨ls, hls⟩ := exists_baseConv_remember_extended_aux (r := r) (m₂ := m₂) L 0 fs
   refine ⟨ls, fun v₁ x v₂ ↦ ?_⟩
@@ -1108,8 +1082,11 @@ def KaleidoscopeFactorization.paramCount {n r w : ℕ} (K : KaleidoscopeFactoriz
   ∑ k : Fin w, ((K.factors k).1.paramCount + (K.factors k).2.paramCount)
 theorem KaleidoscopeFactorization.paramCount_eq {n r w : ℕ}
     (K : KaleidoscopeFactorization n r w) : K.paramCount = 2 * w * (2 * r + 1) * 2 ^ r := by
-  simp only [paramCount, ButterflyDecomp.paramCount_eq, Finset.sum_const, Finset.card_fin,
-    smul_eq_mul]; ring
+  calc K.paramCount
+      = ∑ k : Fin w, ((K.factors k).1.paramCount + (K.factors k).2.paramCount) := rfl
+    _ = 2 * w * (2 * r + 1) * 2 ^ r := by
+        simp only [ButterflyDecomp.paramCount_eq, Finset.sum_const, Finset.card_fin, smul_eq_mul]
+        ring
 
 /-- Fast Kaleidoscope matrix-vector multiplication `K.toMatrix *ᵥ v`. -/
 def KaleidoscopeFactorization.mulVec {n r w : ℕ} (K : KaleidoscopeFactorization n r w)
@@ -1123,8 +1100,11 @@ def KaleidoscopeFactorization.matVecOps {n r w : ℕ} (K : KaleidoscopeFactoriza
   ∑ k : Fin w, ((K.factors k).1.mulVecOps + (K.factors k).2.mulVecOps)
 theorem KaleidoscopeFactorization.matVecOps_eq {n r w : ℕ}
     (K : KaleidoscopeFactorization n r w) : K.matVecOps = 2 * w * (3 * r + 1) * 2 ^ r := by
-  simp only [matVecOps, ButterflyDecomp.mulVecOps_eq, Finset.sum_const, Finset.card_fin,
-    smul_eq_mul]; ring
+  calc K.matVecOps
+      = ∑ k : Fin w, ((K.factors k).1.mulVecOps + (K.factors k).2.mulVecOps) := rfl
+    _ = 2 * w * (3 * r + 1) * 2 ^ r := by
+        simp only [ButterflyDecomp.mulVecOps_eq, Finset.sum_const, Finset.card_fin, smul_eq_mul]
+        ring
 
 private theorem foldr_butterfly_eq_prod {r w : ℕ}
     (fs : Fin w → ButterflyDecomp r × ButterflyDecomp r) (v : Fin (2 ^ r) → ℝ) :
@@ -1145,6 +1125,43 @@ theorem KaleidoscopeFactorization.mulVec_eq {n r w : ℕ} (K : KaleidoscopeFacto
     (fun j ↦ j.1 < n)]
   have hzero : (∑ j ∈ Finset.univ.filter (fun j : Fin (2 ^ r) ↦ ¬ j.1 < n),
       K.fullMatrix ⟨i.1, Nat.lt_of_lt_of_le i.isLt K.hn⟩ j *
+        (if hi : j.1 < n then v ⟨j.1, hi⟩ else 0)) = 0 :=
+    Finset.sum_eq_zero fun j hj ↦ by simp [(Finset.mem_filter.mp hj).2]
+  simp only [fullMatrix] at hzero; rw [hzero, add_zero]; symm
+  refine Finset.sum_bij (fun j _ ↦ ⟨j.1, Nat.lt_of_lt_of_le j.isLt K.hn⟩)
+    (fun j _ ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _, j.isLt⟩)
+    (fun _ _ _ _ h ↦ Fin.ext (by simpa [Fin.ext_iff] using h))
+    (fun b hb ↦ ⟨⟨b.1, (Finset.mem_filter.mp hb).2⟩, Finset.mem_univ _, rfl⟩)
+    (fun j _ ↦ by simp [sliceMat_apply, j.isLt, fullMatrix])
+
+/-- Fast Kaleidoscope row-vector product `K.toMatrixᵀ *ᵥ v` (computing `(v ᵥ* K.toMatrix)`). -/
+def KaleidoscopeFactorization.vecMul {n r w : ℕ} (K : KaleidoscopeFactorization n r w)
+    (v : Fin n → ℝ) : Fin n → ℝ :=
+  let v₀ : Fin (2 ^ r) → ℝ := fun i ↦ if hi : i.1 < n then v ⟨i.1, hi⟩ else 0
+  let y := Fin.foldl w (fun acc k ↦ (K.factors k).2.mulVec ((K.factors k).1.mulVecT acc)) v₀
+  fun i ↦ y ⟨i.1, Nat.lt_of_lt_of_le i.isLt K.hn⟩
+
+private theorem foldl_butterfly_eq_prod_transpose {r w : ℕ}
+    (fs : Fin w → ButterflyDecomp r × ButterflyDecomp r) (v : Fin (2 ^ r) → ℝ) :
+    Fin.foldl w (fun acc k ↦ (fs k).2.mulVec ((fs k).1.mulVecT acc)) v =
+      (List.ofFn fun k ↦ (fs k).1.toMatrix * (fs k).2.toMatrixᵀ).prodᵀ *ᵥ v := by
+  induction w generalizing v with
+  | zero => simp [Fin.foldl_zero, Matrix.one_mulVec]
+  | succ w ih =>
+      rw [Fin.foldl_succ, ih (fun k ↦ fs k.succ), ButterflyDecomp.mulVec_eq,
+        ButterflyDecomp.mulVecT_eq, Matrix.mulVec_mulVec, List.ofFn_succ, List.prod_cons,
+        Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose,
+        Matrix.mulVec_mulVec, Matrix.mul_assoc]
+
+/-- Correctness of `KaleidoscopeFactorization.vecMul`: `K.vecMul v = K.toMatrixᵀ *ᵥ v`. -/
+theorem KaleidoscopeFactorization.vecMul_eq {n r w : ℕ} (K : KaleidoscopeFactorization n r w)
+    (v : Fin n → ℝ) : K.vecMul v = K.toMatrixᵀ *ᵥ v := by
+  ext i; simp only [vecMul, toMatrix, foldl_butterfly_eq_prod_transpose, Matrix.mulVec,
+    dotProduct, Matrix.transpose_apply]
+  rw [← Finset.sum_filter_add_sum_filter_not (Finset.univ : Finset (Fin (2 ^ r)))
+    (fun j ↦ j.1 < n)]
+  have hzero : (∑ j ∈ Finset.univ.filter (fun j : Fin (2 ^ r) ↦ ¬ j.1 < n),
+      K.fullMatrix j ⟨i.1, Nat.lt_of_lt_of_le i.isLt K.hn⟩ *
         (if hi : j.1 < n then v ⟨j.1, hi⟩ else 0)) = 0 :=
     Finset.sum_eq_zero fun j hj ↦ by simp [(Finset.mem_filter.mp hj).2]
   simp only [fullMatrix] at hzero; rw [hzero, add_zero]; symm
@@ -1194,51 +1211,61 @@ def BaseConvFactorization.toLayer {N D r w : ℕ} (F : BaseConvFactorization N D
     BaseConvLayer N D where
   W := F.kaleidoscope.toMatrix; B₁ := F.B₁; H := F.H; B₂ := F.B₂
 
-/-- Radix-2 FFT convolution arithmetic operation count with padding `2^(Nat.log 2 N + 2)`. -/
-def fftConvOpCount (N : ℕ) : ℕ :=
-  let m := Nat.log 2 N + 2; 3 * (3 * m + 1) * 2 ^ m + 2 ^ m
+/-- Fast evaluation of a `BaseConvFactorization` using Kaleidoscope butterfly matrix-vector
+multiplication `F.kaleidoscope.vecMul` and the instantiated radix-2 FFT circuit
+`fftAcyclicConv`. -/
+noncomputable def BaseConvFactorization.eval {N D r w : ℕ} (F : BaseConvFactorization N D r w)
+    (u : Matrix (Fin N) (Fin D) ℝ) : Matrix (Fin N) (Fin D) ℝ :=
+  Matrix.hadamard (Matrix.of (fun i j ↦ F.kaleidoscope.vecMul (u i) j) + F.B₁)
+    (fftAcyclicConv F.H u + F.B₂)
 
-/-- Upper bound `4 * N * (9 * Nat.log 2 N + 22)` on `fftConvOpCount N` for `1 ≤ N`. -/
-theorem fftConvOpCount_le {N : ℕ} (hN : 1 ≤ N) :
-    fftConvOpCount N ≤ 4 * N * (9 * Nat.log 2 N + 22) := by
-  have hpow : 2 ^ (Nat.log 2 N + 2) ≤ 4 * N := by
-    have hlog := Nat.pow_log_le_self 2 (by omega : N ≠ 0)
-    rw [show Nat.log 2 N + 2 = Nat.log 2 N + 1 + 1 from rfl, pow_succ, pow_succ]; omega
-  dsimp only [fftConvOpCount]
-  calc 3 * (3 * (Nat.log 2 N + 2) + 1) * 2 ^ (Nat.log 2 N + 2) + 2 ^ (Nat.log 2 N + 2)
-      = (9 * Nat.log 2 N + 22) * 2 ^ (Nat.log 2 N + 2) := by ring
-    _ ≤ (9 * Nat.log 2 N + 22) * (4 * N) := Nat.mul_le_mul_left _ hpow
-    _ = 4 * N * (9 * Nat.log 2 N + 22) := by ring
+/-- Correctness of `BaseConvFactorization.eval`: `F.eval u = F.toLayer.eval u`. -/
+theorem BaseConvFactorization.eval_eq {N D r w : ℕ} (F : BaseConvFactorization N D r w)
+    (u : Matrix (Fin N) (Fin D) ℝ) : F.eval u = F.toLayer.eval u := by
+  ext i j
+  rw [BaseConvFactorization.eval, BaseConvLayer.eval_apply, Matrix.hadamard_apply,
+    Matrix.add_apply, Matrix.add_apply, Matrix.of_apply, F.kaleidoscope.vecMul_eq,
+    fftAcyclicConv_eq]
+  have hmul : (F.kaleidoscope.toMatrixᵀ *ᵥ u i) j = (u * F.kaleidoscope.toMatrix) i j := by
+    simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, Matrix.mul_apply]
+    refine Finset.sum_congr rfl fun k _ ↦ mul_comm _ _
+  rw [hmul]; rfl
 
 /-- Total stored scalar parameters of a `BaseConvFactorization`. -/
 def BaseConvFactorization.paramCount {N D r w : ℕ} (F : BaseConvFactorization N D r w) : ℕ :=
   F.kaleidoscope.paramCount + 3 * (N * D)
 
-/-- Total scalar arithmetic operations to evaluate `F.toLayer` on an `N × D` sequence. -/
-def BaseConvFactorization.opCount {N D r w : ℕ} (F : BaseConvFactorization N D r w) : ℕ :=
+/-- Total scalar arithmetic operations to evaluate `F.toLayer` on an `N × D` sequence via
+Kaleidoscope matvec (`F.kaleidoscope.matVecOps`) and the instantiated FFT circuit
+(`fftConvOpCount N`). -/
+noncomputable def BaseConvFactorization.opCount {N D r w : ℕ}
+    (F : BaseConvFactorization N D r w) : ℕ :=
   N * F.kaleidoscope.matVecOps + D * fftConvOpCount N + 3 * (N * D)
 
 /-- Parameter and runtime complexity bounds for a single `BaseConv(N, 1, D, N, D)` layer with
-`W ∈ (BB^*)^w_e` (`prop: single-baseconv`). -/
+`W ∈ (BB^*)^w_e` (`prop: single-baseconv`), constructively verified via `KaleidoscopeFactorization`
+and the instantiated FFT circuit `fftAcyclicVecCircuit`. -/
 theorem exists_baseConvFactorization_le {N D w e : ℕ} (hN : 1 ≤ N) (hD : 1 ≤ D) (he : 1 ≤ e)
     (L : BaseConvLayer N D) (hW : InKaleidoscope w e L.W) :
-    ∃ (r : ℕ) (F : BaseConvFactorization N D r w), F.toLayer = L ∧ 2 ^ r ≤ e * D ∧
+    ∃ (r : ℕ) (F : BaseConvFactorization N D r w), F.toLayer = L ∧
+      (∀ u, F.eval u = L.eval u) ∧ 2 ^ r ≤ e * D ∧
       F.paramCount ≤ 2 * w * e * D * (2 * Nat.log 2 (e * D) + 1) + 3 * (N * D) ∧
       F.opCount ≤ 2 * w * e * N * D * (3 * Nat.log 2 (e * D) + 1) +
-        4 * N * D * (9 * Nat.log 2 N + 22) + 3 * (N * D) := by
+        4 * N * D * (121 * Nat.log 2 N + 242) + 3 * (N * D) := by
   obtain ⟨r, K, hbd, hK⟩ := exists_kaleidoscopeFactorization hW
   have hbd' : 2 ^ r ≤ e * D := by simpa [Nat.max_eq_right (Nat.mul_pos he hD)] using hbd
   have hr : r ≤ Nat.log 2 (e * D) := Nat.le_log_of_pow_le (by omega) hbd'
-  refine ⟨r, ⟨K, L.B₁, L.H, L.B₂⟩, by ext <;> simp [BaseConvFactorization.toLayer, hK], hbd',
-    ?_, ?_⟩
-  · simp only [BaseConvFactorization.paramCount, K.paramCount_eq]
+  let F : BaseConvFactorization N D r w := ⟨K, L.B₁, L.H, L.B₂⟩
+  have hto : F.toLayer = L := by ext <;> simp [F, BaseConvFactorization.toLayer, hK]
+  refine ⟨r, F, hto, fun u ↦ by rw [F.eval_eq, hto], hbd', ?_, ?_⟩
+  · simp only [F, BaseConvFactorization.paramCount, K.paramCount_eq]
     have hk : 2 * w * (2 * r + 1) * 2 ^ r ≤ 2 * w * (2 * Nat.log 2 (e * D) + 1) * (e * D) := by
       gcongr
     linarith
-  · simp only [BaseConvFactorization.opCount, K.matVecOps_eq]
+  · simp only [F, BaseConvFactorization.opCount, K.matVecOps_eq]
     have hk : N * (2 * w * (3 * r + 1) * 2 ^ r) ≤
         N * (2 * w * (3 * Nat.log 2 (e * D) + 1) * (e * D)) := by gcongr
-    have hf : D * fftConvOpCount N ≤ D * (4 * N * (9 * Nat.log 2 N + 22)) :=
+    have hf : D * fftConvOpCount N ≤ D * (4 * N * (121 * Nat.log 2 N + 242)) :=
       Nat.mul_le_mul_left D (fftConvOpCount_le hN)
     linarith
 

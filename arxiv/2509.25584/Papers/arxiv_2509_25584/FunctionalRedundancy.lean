@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Hartman, Vidhata Jayaraman, Moulik
    Choraria, Akhil Bhimaraju, Lav R. Varshney, "Skip-It? Theoretical Conditions for Layer
-   Skipping in Vision-Language Models", arXiv:2509.25584 (v1), https://arxiv.org/abs/2509.25584.
+   Skipping in Vision-Language Models", arXiv:2509.25584 (v2), https://arxiv.org/abs/2509.25584.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ Formalization of the Hilbert-space minimum mean-squared-error projection propert
 expectation and the geometric-to-functional redundancy theorems (both optimal and finite-sample
 empirical) from Hartman, Jayaraman, Choraria, Bhimaraju, and Varshney,
 "Skip-It? Theoretical Conditions for Layer Skipping in Vision-Language Models"
-(`arXiv:2509.25584v1`).
+(`arXiv:2509.25584v2`).
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ empirical) from Hartman, Jayaraman, Choraria, Bhimaraju, and Varshney,
 
 ## Formalization notes
 
-- In Theorems 1 and 2 (`example_paper.tex:190–208`, `arXiv:2509.25584v1`), the strict
+- In Theorems 1 and 2 (`example_paper.tex:190–208`, `arXiv:2509.25584v2`), the strict
   inequality `<` requires at least one nonzero Lipschitz constant or nonzero estimator MSE
   (`0 < α ^ 2 + β ^ 2` for `functionalRedundant_of_geometricRedundant`, and
   `0 < η_curr + η_prev + α ^ 2 + β ^ 2` for

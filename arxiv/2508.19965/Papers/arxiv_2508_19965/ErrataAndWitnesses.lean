@@ -36,11 +36,11 @@ the periodic grid `ZMod 2 × ZMod 2 → ℝ`:
    grid $t_j = j$ with $\alpha = 1 / 2$, $n = 4$, and $k = 1$ that all mesh ratios satisfy
    $r_j \ge 4 / 7$ yet $B_3^{(4)} < 4 / (11 \Gamma(2 - \alpha) \tau_4^\alpha)$
    (`erratum_l21_dc_part1_counterexample`).
-3. **Erratum 3 (Remark 6 / `\eqref{sch:L21_3}` history-sum sign)**: shows at $n = 2$ on the
+3. **Erratum 3 (Remark 6 / Eq. (4.11) history-sum sign)**: shows at $n = 2$ on the
    uniform grid $t_j = j$ with $\alpha = 1 / 2$ that moving the history sum
-   $B_1^{(2)} \nabla_\tau \phi^1$ to the right-hand side of `\eqref{sch:L21_n_1}` carries a minus
-   sign (`IsL21UniformForm`), whereas the printed `+` sign in `\eqref{sch:L21_3}` disagrees with
-   `\eqref{sch:L21_n_1}` on non-constant temporal increments (`erratum_sch_L21_3_sign_mismatch`).
+   $B_1^{(2)} \nabla_\tau \phi^1$ to the right-hand side of Eq. (4.6) carries a minus
+   sign (`IsL21UniformForm`), whereas the printed `+` sign in Eq. (4.11) disagrees with
+   Eq. (4.6) on non-constant temporal increments (`erratum_sch_L21_3_sign_mismatch`).
 4. **Intended-domain joint non-vacuity witnesses**: proves an explicit derivative bound on
    $[-\beta, \beta]$ for the Flory–Huggins reaction (`floryHugginsf_deriv_bound`), exhibits the
    checkerboard eigenmode of `periodicLaplacian2DMatrix 2 h`
@@ -72,14 +72,13 @@ the periodic grid `ZMod 2 × ZMod 2 → ℝ`:
 ## Source correspondence
 
 - `tFAC_sESAV_MBP.tex` (`arXiv:2508.19965`):
-  - Theorem `\ref{thm:cover_L1_iter}` / `\eqref{Cover:L1_tau}` (L605–616, L660):
+  - Theorem 2.5 / Eq. (2.19) (L605–616, L660):
     `erratumReaction`, `erratum_cover_L1_tau_contraction_factor_one`,
     `erratum_cover_L1_tau_equality_nonunique`.
-  - Lemma `\ref{lem:L21_DC}` part (i) (L1399–1417): `erratum_l21_dc_part1_counterexample`.
-  - Remark 6 / `\eqref{sch:L21_3}` (L1491–1498): `erratum_sch_L21_3_sign_mismatch`.
-  - Potentials `\eqref{poten:dw}`–`\eqref{poten:fh}`, auxiliary functional `\eqref{f_cut}`, and
-    time-step conditions `\eqref{Cover:L1_tau}`, `\eqref{MBP:L21_inner_tau}`,
-    `\eqref{Cover:L21_tau}`, `\eqref{MBP:L21_tau}`, `\eqref{MBP:un_L21_tau}`:
+  - Lemma 4.1 part (i) (L1399–1417): `erratum_l21_dc_part1_counterexample`.
+  - Remark 6 / Eq. (4.11) (L1491–1498): `erratum_sch_L21_3_sign_mismatch`.
+  - Potentials Eqs. (2.2)–(2.3), auxiliary functional Eq. (3.1), and
+    time-step conditions Eq. (2.19), Eq. (4.9), Eq. (4.10), Eq. (4.17), Eq. (4.29):
     `floryHugginsf_deriv_bound`, `witnessCheckerboard`, `witnessPhi0`,
     `periodicLaplacian2DMatrix_checkerboard`, `geomGrid`,
     `doubleWell_joint_hypotheses_inhabited`, `floryHuggins_joint_hypotheses_inhabited`.
@@ -97,7 +96,7 @@ namespace Papers.arxiv_2508_19965
 open Filter Matrix NumericalAnalysis Real Set
 open scoped ContDiff Topology
 
-/-! ### 1. Erratum 1: Equality Non-Uniqueness Counterexample for `\eqref{Cover:L1_tau}` -/
+/-! ### 1. Erratum 1: Equality Non-Uniqueness Counterexample for Eq. (2.19) -/
 
 section ErratumCoverL1Tau
 
@@ -308,7 +307,7 @@ private lemma erratum_l1Kernel_eq_one :
     norm_num
   rw [hpow, div_self hΓ.ne']
 
-/-- **Erratum 1 contraction-factor witness (`\eqref{Cover:L1_tau}` equality)**: when
+/-- **Erratum 1 contraction-factor witness (Eq. (2.19) equality)**: when
 $\alpha = 1 / 2$, $m = 1$, $\kappa = 1$, and
 $\tau_1 = (\kappa m \Gamma(2 - \alpha))^{-1/\alpha}$, the diagonal L1 weight satisfies
 $A_0^{(1)} = 1 = \kappa m$, so the contraction factor $\ell_{\mathcal{T}} = 2 \kappa m /
@@ -327,13 +326,13 @@ theorem erratum_cover_L1_tau_contraction_factor_one :
   refine ⟨hstep, hk, ?_⟩
   rw [hk]; norm_num [κ, m]
 
-/-- **Erratum 1 counterexample (`\eqref{Cover:L1_tau}` equality non-uniqueness)**: at the equality
+/-- **Erratum 1 counterexample (Eq. (2.19) equality non-uniqueness)**: at the equality
 threshold $\tau_1 = (\kappa m \Gamma(2 - \alpha))^{-1/\alpha}$ with $\alpha = 1/2$, $m = 1$,
 $\varepsilon = 1$, $h = 1$, $\kappa = 1$, $\beta = 1$, $\phi^0 = 0$, and $t_k = k \tau_1$, the
 reaction `erratumReaction` satisfies all standing regularity, monotonicity, and derivative-bound
 hypotheses, yet every constant grid function $p \mapsto c$ ($c \in [-1/8, 1/8]$) lies in the
 closed ball $\|v\|_\infty \le 1$, is a fixed point of `l1PredIterMap`, and solves
-`IsL1PredSolution`, refuting uniqueness under non-strict $\le$ in `\eqref{Cover:L1_tau}`. -/
+`IsL1PredSolution`, refuting uniqueness under non-strict $\le$ in Eq. (2.19). -/
 theorem erratum_cover_L1_tau_equality_nonunique :
     let τ₁ : ℝ := (1 * 1 * Real.Gamma (2 - (1 / 2 : ℝ))) ^ (-(1 / (1 / 2 : ℝ)))
     let t : ℕ → ℝ := fun k ↦ (k : ℝ) * τ₁
@@ -412,7 +411,7 @@ theorem erratum_cover_L1_tau_equality_nonunique :
 
 end ErratumCoverL1Tau
 
-/-! ### 2. Erratum 2: Off-Diagonal Step-Index Counterexample for Lemma `\ref{lem:L21_DC}` (i) -/
+/-! ### 2. Erratum 2: Off-Diagonal Step-Index Counterexample for Lemma 4.1(i) -/
 
 section ErratumL21DCPart1
 
@@ -455,18 +454,18 @@ theorem erratum_l21_dc_part1_counterexample :
 
 end ErratumL21DCPart1
 
-/-! ### 3. Erratum 3: History-Sum Sign Discrepancy in Remark 6 (`\eqref{sch:L21_3}`) -/
+/-! ### 3. Erratum 3: History-Sum Sign Discrepancy in Remark 6 (Eq. (4.11)) -/
 
 section ErratumSchL21Sign
 
-/-- **Erratum 3 counterexample (Remark 6 / `\eqref{sch:L21_3}` sign discrepancy)**: on the uniform
+/-- **Erratum 3 counterexample (Remark 6 / Eq. (4.11) sign discrepancy)**: on the uniform
 grid $t_j = j$ with $\alpha = 1 / 2$, $M = 2$, $h = 1$, $m = 1$, $\varepsilon = 1$, $\kappa = 0$,
 $\beta = 1$, $F(z) = 0$, $f(u) = 0$, $V(z) = 0$, and $R \equiv 1$, choosing $\phi^0 = 0$,
 $\phi^1 \equiv 1$, and choosing $\phi^2$ to solve `IsL21UniformForm` (so `IsL21StepN` holds at
 $n = 2$), the kernel $B_1^{(2)}$ is strictly positive and moving the history sum
 $\sum_{k=1}^{1} B_{2-k}^{(2)} \nabla_\tau \phi^k = B_1^{(2)} (\phi^1 - \phi^0)$ to the
-right-hand side of `\eqref{sch:L21_n_1}` yields $- B_1^{(2)} (\phi^1 - \phi^0)$ rather than the
-printed $+ B_1^{(2)} (\phi^1 - \phi^0)$ in `\eqref{sch:L21_3}`, which differs pointwise at $(0, 0)$
+right-hand side of Eq. (4.6) yields $- B_1^{(2)} (\phi^1 - \phi^0)$ rather than the
+printed $+ B_1^{(2)} (\phi^1 - \phi^0)$ in Eq. (4.11), which differs pointwise at $(0, 0)$
 by $2 B_1^{(2)} > 0$. -/
 theorem erratum_sch_L21_3_sign_mismatch :
     let α : ℝ := 1 / 2

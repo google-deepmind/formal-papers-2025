@@ -13,15 +13,16 @@ module
 public import Papers.arxiv_2511_00385.Convergence
 
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import PaperLib.Analysis.Matrix.RayleighBound
 import TauCeti.Analysis.Convex.FenchelMoreau
 
 /-!
 # Formalization Notes Counterexamples, Non-Vacuity Witness, and Section 4 Models
 
-1. **Counterexamples to the literal statement of Lemma 2 (`\eqref{lm2eq1}`):**
+1. **Counterexamples to the literal statement of Lemma 6.2 (Eq. (6.3)):**
    `lemma2_literal_primal_counterexample` and `lemma2_literal_dual_counterexample` show that
    replacing `θ_k^2 / (2 γ_k)` and `γ_k / 2` by `θ_k / (2 γ_k)` and `θ_k / 2` (as printed in
-   `\eqref{lm2eq1}`, `main.tex` lines 766–767) produces false inequalities even when all standing
+   Eq. (6.3), `main.tex:760-769`) produces false inequalities even when all standing
    and local assumptions of the paper hold (`B ≠ 0`, `0 < L_f`, `f` convex `L_f`-smooth, `g`
    convex `K`-Lipschitz, `0 < λ ≤ 1 / ρ_max(B Bᵀ)`, `0 < γ_k ≤ 1 / L_f`, `0 < θ_k ≤ 1`).
 2. **Non-degenerate `Fin 2` intended-domain witness:**
@@ -30,10 +31,11 @@ import TauCeti.Analysis.Convex.FenchelMoreau
    `B = diagonal ![1, 2]`, `f(x) = ‖x‖^2 / 2`, and `g(y) = ‖y‖`.
 3. **Section 4 models:**
    Formulations and convexity/Lipschitzness of the graph-guided logistic regression model
-   (`\eqref{GGLST}`) and the 2D CT isotropic TV-`L_2` reconstruction model (`\eqref{TVl2}`).
+   (Eq. (4.1), `main.tex:493-495`) and the 2D CT isotropic TV-`L_2` reconstruction model
+   (Eq. (4.2), `main.tex:560-613`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -42,13 +44,13 @@ open scoped InnerProductSpace NNReal RealInnerProductSpace
 
 namespace Papers.arxiv_2511_00385
 
-/-! ### 1. Counterexamples to Literal Lemma 2 (`\eqref{lm2eq1}`) -/
+/-! ### 1. Counterexamples to Literal Lemma 6.2 (Eq. (6.3)) -/
 
 section Lemma2Counterexamples
 
 /-- Right-hand side of the literal one-step primal–dual inequality with quadratic coefficients
 `θ_k / (2 γ_k)` and `θ_k / 2` in place of `θ_k^2 / (2 γ_k)` and `γ_k / 2`. -/
-def literalLemma2RHS {d r : ℕ} (B : Matrix (Fin r) (Fin d) ℝ) (lam θk γk L_f : ℝ)
+@[expose] def literalLemma2RHS {d r : ℕ} (B : Matrix (Fin r) (Fin d) ℝ) (lam θk γk L_f : ℝ)
     (s s' : APDFPState d r) (x : EuclideanSpace ℝ (Fin d)) (y : EuclideanSpace ℝ (Fin r)) : ℝ :=
   let M := metricMat B lam
   θk * ⟪x - s'.x, Bᵀ.toEuclideanLin s'.y⟫_ℝ -
@@ -56,6 +58,18 @@ def literalLemma2RHS {d r : ℕ} (B : Matrix (Fin r) (Fin d) ℝ) (lam θk γk L
     (θk / (2 * γk)) * (‖s.x - x‖ ^ 2 - ‖s'.x - x‖ ^ 2 - ‖s'.x - s.x‖ ^ 2) +
     (θk ^ 2 * L_f / 2) * ‖s'.x - s.x‖ ^ 2 +
     (θk / 2) * (matNormSq M (s.y - y) - matNormSq M (s'.y - y) - matNormSq M (s'.y - s.y))
+
+/-- Defining formula for `literalLemma2RHS`. -/
+theorem literalLemma2RHS_def {d r : ℕ} (B : Matrix (Fin r) (Fin d) ℝ) (lam θk γk L_f : ℝ)
+    (s s' : APDFPState d r) (x : EuclideanSpace ℝ (Fin d)) (y : EuclideanSpace ℝ (Fin r)) :
+    literalLemma2RHS B lam θk γk L_f s s' x y =
+      let M := metricMat B lam
+      θk * ⟪x - s'.x, Bᵀ.toEuclideanLin s'.y⟫_ℝ -
+        θk * ⟪y - s'.y, B.toEuclideanLin s'.x⟫_ℝ +
+        (θk / (2 * γk)) * (‖s.x - x‖ ^ 2 - ‖s'.x - x‖ ^ 2 - ‖s'.x - s.x‖ ^ 2) +
+        (θk ^ 2 * L_f / 2) * ‖s'.x - s.x‖ ^ 2 +
+        (θk / 2) *
+          (matNormSq M (s.y - y) - matNormSq M (s'.y - y) - matNormSq M (s'.y - s.y)) := rfl
 
 private lemma fenchelConjugate_zero_apply {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] (y : H) :
@@ -226,7 +240,7 @@ theorem lemma2_literal_primal_counterexample :
       ext i j; fin_cases i; fin_cases j; simp [B]
     have hle := eigenvalues₀_zero_diagonal_le (d := fun _ : Fin 1 ↦ (1 : ℝ)) (C := 1) fun _ ↦ le_rfl
     have hrho : rhoMax (isHermitian_mul_transpose B) ≤ 1 := by
-      rw [rhoMax_def]
+      rw [rhoMax_eq_eigenvalues₀]
       simpa [hBBt] using hle
     linarith
   have h0_dom : (0 : EuclideanSpace ℝ (Fin 1)) ∈ conjDom g := by
@@ -235,7 +249,9 @@ theorem lemma2_literal_primal_counterexample :
     rw [fenchelConjugate_zero_apply]
     simp
   have hs_eval : s = ⟨e₀, 0, e₀, 0⟩ := by
-    have hs2 : s = apdfpStep grad_f g B 1 (θ 1) (γ 1) ⟨x₁, 0, x₁, 0⟩ := rfl
+    have hs2 : s = apdfpStep grad_f g B 1 (θ 1) (γ 1) ⟨x₁, 0, x₁, 0⟩ := by
+      rw [show s = apdfpIter grad_f g B 1 θ γ x₁ 0 2 from rfl,
+        apdfpIter_succ_of_one_le _ _ _ _ _ _ _ _ le_rfl, apdfpIter_one]
     have hy2 : (apdfpStep grad_f g B 1 (θ 1) (γ 1) ⟨x₁, 0, x₁, 0⟩).y = 0 := by
       rw [apdfpStep_y]
       exact proximalMap_conj_zero (Real.toNNReal_pos.mpr (by simp [θ, γ])) _
@@ -258,7 +274,9 @@ theorem lemma2_literal_primal_counterexample :
     rw [hs2]
     ext1 <;> simp only [hx2, hy2, hxAg2, hyAg2]
   have hs'_eval : s' = ⟨(-1 : ℝ) • e₀, 0, 0, 0⟩ := by
-    have hs3 : s' = apdfpStep grad_f g B 1 (θ 2) (γ 2) s := rfl
+    have hs3 : s' = apdfpStep grad_f g B 1 (θ 2) (γ 2) s := by
+      rw [show s' = apdfpIter grad_f g B 1 θ γ x₁ 0 3 from rfl,
+        apdfpIter_succ_of_one_le _ _ _ _ _ _ _ _ (by omega)]
     have hy3 : (apdfpStep grad_f g B 1 (θ 2) (γ 2) s).y = 0 := by
       rw [apdfpStep_y]
       exact proximalMap_conj_zero (Real.toNNReal_pos.mpr (by simp [θ, γ])) _
@@ -360,19 +378,21 @@ theorem lemma2_literal_dual_counterexample :
     have hle := eigenvalues₀_zero_diagonal_le (d := fun _ : Fin 1 ↦ (1 / 4 : ℝ)) (C := 1 / 4)
       fun _ ↦ le_rfl
     have hrho : rhoMax (isHermitian_mul_transpose B) ≤ 1 / 4 := by
-      rw [rhoMax_def]
+      rw [rhoMax_eq_eigenvalues₀]
       simpa [hBBt] using hle
     linarith
   have h0_dom : (0 : EuclideanSpace ℝ (Fin 1)) ∈ conjDom g := by
     rw [mem_conjDom_iff]
     simp [g, fenchelConjugate_norm_apply]
-  have hs_eval : s = ⟨e₀, 0, e₀, 0⟩ := rfl
+  have hs_eval : s = ⟨e₀, 0, e₀, 0⟩ := apdfpIter_one _ _ _ _ _ _ _ _
   have hBe₀ : B.toEuclideanLin e₀ = (1 / 2 : ℝ) • e₀ := by
     ext i; fin_cases i; simp [B, e₀, toEuclideanLin]
   have hBte₀ : Bᵀ.toEuclideanLin e₀ = (1 / 2 : ℝ) • e₀ := by
     ext i; fin_cases i; simp [B, e₀, toEuclideanLin]
   have hs'_eval : s' = ⟨(7 / 8 : ℝ) • e₀, e₀, (7 / 8 : ℝ) • e₀, e₀⟩ := by
-    have hs2 : s' = apdfpStep grad_f g B 1 (θ 1) (γ 1) ⟨e₀, 0, e₀, 0⟩ := rfl
+    have hs2 : s' = apdfpStep grad_f g B 1 (θ 1) (γ 1) ⟨e₀, 0, e₀, 0⟩ := by
+      rw [show s' = apdfpIter grad_f g B 1 θ γ e₀ 0 2 from rfl,
+        apdfpIter_succ_of_one_le _ _ _ _ _ _ _ _ le_rfl, apdfpIter_one]
     have hy2 : (apdfpStep grad_f g B 1 (θ 1) (γ 1) ⟨e₀, 0, e₀, 0⟩).y = e₀ := by
       rw [apdfpStep_y, apdfpXBar_def]
       simp only [grad_f, θ, γ, smul_zero, map_zero, sub_zero, add_zero, hBe₀, smul_smul]
@@ -491,7 +511,7 @@ theorem intendedDomain_fin2_witness :
     have hle := eigenvalues₀_zero_diagonal_le (d := ![(1 : ℝ), 4]) (C := 4) fun i ↦ by
       fin_cases i <;> norm_num
     have hrho : rhoMax (isHermitian_mul_transpose B) ≤ 4 := by
-      rw [rhoMax_def]
+      rw [rhoMax_eq_eigenvalues₀]
       simpa [hBBt] using hle
     linarith
   have hB₁_ne : B₁.Nonempty := ⟨0, Metric.mem_closedBall_self zero_le_one⟩
@@ -504,7 +524,7 @@ theorem intendedDomain_fin2_witness :
     simp [g, fenchelConjugate_norm_apply, hy_le]
   have hsad : ∃ xHat ∈ B₁, ∃ yHat ∈ B₂, IsSaddlePoint f g B xHat yHat := by
     refine ⟨0, Metric.mem_closedBall_self zero_le_one, 0,
-      Metric.mem_closedBall_self zero_le_one, ?_, fun x y hy ↦ ?_⟩
+      Metric.mem_closedBall_self zero_le_one, isSaddlePoint_iff.mpr ⟨?_, fun x y hy ↦ ?_⟩⟩
     · exact hB₂_dom (Metric.mem_closedBall_self zero_le_one)
     · have hy_norm : ‖y‖ ≤ 1 := norm_le_of_fenchelConjugate_coe_ne_top hg_lip hy
       have hcy : conjReal g y = 0 := by
@@ -525,24 +545,40 @@ theorem intendedDomain_fin2_witness :
 
 end NonVacuityWitness
 
-/-! ### 3. Section 4 Optimization Models (`\eqref{GGLST}` and `\eqref{TVl2}`) -/
+/-! ### 3. Section 4 Optimization Models (Eqs. (4.1) and (4.2)) -/
 
 section NumericalModels
 
 /-- Logistic loss `x ↦ N⁻¹ ∑ i, log(1 + exp(-b_i ⟪s_i, x⟫)) + (μ₁ / 2) ‖x‖^2` for
 graph-guided logistic regression. -/
-def gglrSmooth {N d : ℕ} (s : Fin N → EuclideanSpace ℝ (Fin d)) (b : Fin N → ℝ) (μ₁ : ℝ)
-    (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
+@[expose] def gglrSmooth {N d : ℕ} (s : Fin N → EuclideanSpace ℝ (Fin d)) (b : Fin N → ℝ)
+    (μ₁ : ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ((N : ℝ)⁻¹) * ∑ i : Fin N, Real.log (1 + Real.exp (-b i * ⟪s i, x⟫_ℝ)) + (μ₁ / 2) * ‖x‖ ^ 2
 
+/-- Defining formula for `gglrSmooth`. -/
+theorem gglrSmooth_def {N d : ℕ} (s : Fin N → EuclideanSpace ℝ (Fin d)) (b : Fin N → ℝ)
+    (μ₁ : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
+    gglrSmooth s b μ₁ x =
+      ((N : ℝ)⁻¹) * ∑ i : Fin N, Real.log (1 + Real.exp (-b i * ⟪s i, x⟫_ℝ)) +
+        (μ₁ / 2) * ‖x‖ ^ 2 := rfl
+
 /-- Graph-guided `ℓ₁`-regularizer `y ↦ μ₂ ∑ j, |y_j|`. -/
-def gglrNonsmooth {r : ℕ} (μ₂ : ℝ) (y : EuclideanSpace ℝ (Fin r)) : ℝ :=
+@[expose] def gglrNonsmooth {r : ℕ} (μ₂ : ℝ) (y : EuclideanSpace ℝ (Fin r)) : ℝ :=
   μ₂ * ∑ j : Fin r, |y j|
 
+/-- Defining formula for `gglrNonsmooth`. -/
+theorem gglrNonsmooth_def {r : ℕ} (μ₂ : ℝ) (y : EuclideanSpace ℝ (Fin r)) :
+    gglrNonsmooth μ₂ y = μ₂ * ∑ j : Fin r, |y j| := rfl
+
 /-- Full graph-guided logistic regression objective. -/
-def gglrObj {N d r : ℕ} (s : Fin N → EuclideanSpace ℝ (Fin d)) (b : Fin N → ℝ)
+@[expose] def gglrObj {N d r : ℕ} (s : Fin N → EuclideanSpace ℝ (Fin d)) (b : Fin N → ℝ)
     (μ₁ μ₂ : ℝ) (B : Matrix (Fin r) (Fin d) ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   gglrSmooth s b μ₁ x + gglrNonsmooth μ₂ (B.toEuclideanLin x)
+
+/-- Defining formula for `gglrObj`. -/
+theorem gglrObj_def {N d r : ℕ} (s : Fin N → EuclideanSpace ℝ (Fin d)) (b : Fin N → ℝ)
+    (μ₁ μ₂ : ℝ) (B : Matrix (Fin r) (Fin d) ℝ) (x : EuclideanSpace ℝ (Fin d)) :
+    gglrObj s b μ₁ μ₂ B x = gglrSmooth s b μ₁ x + gglrNonsmooth μ₂ (B.toEuclideanLin x) := rfl
 
 /-- `gglrNonsmooth μ₂` is convex for `0 ≤ μ₂`. -/
 theorem convexOn_gglrNonsmooth {r : ℕ} {μ₂ : ℝ} (hμ₂ : 0 ≤ μ₂) :
@@ -593,7 +629,7 @@ theorem lipschitzWith_gglrNonsmooth {r : ℕ} {μ₂ : ℝ} (hμ₂ : 0 ≤ μ�
     _ = μ₂ * Real.sqrt r * ‖x - y‖ := by ring
 
 /-- Discrete 2D image gradient `∇x` on an `m × n` grid with Neumann boundary conditions. -/
-def discreteGrad2D (m n : ℕ) (x : EuclideanSpace ℝ (Fin m × Fin n)) :
+@[expose] def discreteGrad2D (m n : ℕ) (x : EuclideanSpace ℝ (Fin m × Fin n)) :
     EuclideanSpace ℝ ((Fin m × Fin n) × Fin 2) :=
   WithLp.toLp 2 fun p ↦
     let i := p.1.1
@@ -603,21 +639,51 @@ def discreteGrad2D (m n : ℕ) (x : EuclideanSpace ℝ (Fin m × Fin n)) :
     else
       if h : (j : ℕ) + 1 < n then x (i, ⟨j + 1, h⟩) - x (i, j) else 0
 
+/-- Defining formula for `discreteGrad2D`. -/
+theorem discreteGrad2D_def (m n : ℕ) (x : EuclideanSpace ℝ (Fin m × Fin n)) :
+    discreteGrad2D m n x =
+      WithLp.toLp 2 fun p : (Fin m × Fin n) × Fin 2 ↦
+        let i := p.1.1
+        let j := p.1.2
+        if p.2 = 0 then
+          if h : (i : ℕ) + 1 < m then x (⟨i + 1, h⟩, j) - x (i, j) else 0
+        else
+          if h : (j : ℕ) + 1 < n then x (i, ⟨j + 1, h⟩) - x (i, j) else 0 := rfl
+
 /-- Isotropic total variation regularizer `μ * ‖p‖_{1,2}`. -/
-def isotropicTV (m n : ℕ) (μ : ℝ) (p : EuclideanSpace ℝ ((Fin m × Fin n) × Fin 2)) : ℝ :=
+@[expose] def isotropicTV (m n : ℕ) (μ : ℝ)
+    (p : EuclideanSpace ℝ ((Fin m × Fin n) × Fin 2)) : ℝ :=
   μ * ∑ ij : Fin m × Fin n, Real.sqrt (p (ij, 0) ^ 2 + p (ij, 1) ^ 2)
 
+/-- Defining formula for `isotropicTV`. -/
+theorem isotropicTV_def (m n : ℕ) (μ : ℝ) (p : EuclideanSpace ℝ ((Fin m × Fin n) × Fin 2)) :
+    isotropicTV m n μ p =
+      μ * ∑ ij : Fin m × Fin n, Real.sqrt (p (ij, 0) ^ 2 + p (ij, 1) ^ 2) := rfl
+
 /-- Smooth least-squares data-fidelity term `x ↦ (1/2) ‖A x - y‖^2`. -/
-def tvL2Smooth {k d : ℕ} (A : Matrix (Fin k) (Fin d) ℝ) (y : EuclideanSpace ℝ (Fin k))
+@[expose] def tvL2Smooth {k d : ℕ} (A : Matrix (Fin k) (Fin d) ℝ) (y : EuclideanSpace ℝ (Fin k))
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   (1 / 2 : ℝ) * ‖A.toEuclideanLin x - y‖ ^ 2
 
+/-- Defining formula for `tvL2Smooth`. -/
+theorem tvL2Smooth_def {k d : ℕ} (A : Matrix (Fin k) (Fin d) ℝ) (y : EuclideanSpace ℝ (Fin k))
+    (x : EuclideanSpace ℝ (Fin d)) :
+    tvL2Smooth A y x = (1 / 2 : ℝ) * ‖A.toEuclideanLin x - y‖ ^ 2 := rfl
+
 /-- Full 2D CT TV-`L_2` objective. -/
-def tvL2Obj {k m n : ℕ} (A : Matrix (Fin k) (Fin (m * n)) ℝ) (y : EuclideanSpace ℝ (Fin k))
-    (μ : ℝ) (x : EuclideanSpace ℝ (Fin (m * n))) : ℝ :=
+@[expose] def tvL2Obj {k m n : ℕ} (A : Matrix (Fin k) (Fin (m * n)) ℝ)
+    (y : EuclideanSpace ℝ (Fin k)) (μ : ℝ) (x : EuclideanSpace ℝ (Fin (m * n))) : ℝ :=
   tvL2Smooth A y x +
     isotropicTV m n μ (discreteGrad2D m n
       (WithLp.toLp 2 fun ij : Fin m × Fin n ↦ x (finProdFinEquiv ij)))
+
+/-- Defining formula for `tvL2Obj`. -/
+theorem tvL2Obj_def {k m n : ℕ} (A : Matrix (Fin k) (Fin (m * n)) ℝ)
+    (y : EuclideanSpace ℝ (Fin k)) (μ : ℝ) (x : EuclideanSpace ℝ (Fin (m * n))) :
+    tvL2Obj A y μ x =
+      tvL2Smooth A y x +
+        isotropicTV m n μ (discreteGrad2D m n
+          (WithLp.toLp 2 fun ij : Fin m × Fin n ↦ x (finProdFinEquiv ij))) := rfl
 
 /-- `isotropicTV m n μ` is convex for `0 ≤ μ`. -/
 theorem convexOn_isotropicTV {m n : ℕ} {μ : ℝ} (hμ : 0 ≤ μ) :

@@ -17,11 +17,10 @@ public import Papers.arxiv_2512_14404.ScoresAndGramSchmidt
 # Alignment of ESR and GBSR with STLS
 
 Formalizes the projected Gram matrix and Rayleigh-quotient lower bound, the repaired support
-recovery result for Exhaustive Stepwise Regressor (Proposition `\ref{P1.2}`), the repaired support
-recovery and alignment theorem for Greedy Backward Stepwise Regressor (Theorem `\ref{P1.3}` and
-its remark without `\eqref{S-11}`), the orthonormal specialization (Remark after Proposition
-`\ref{P1.2}`), and an explicit non-orthogonal joint witness from Section 4.3 (`sec:4`) of
-`arXiv:2512.14404v1`.
+recovery result for Exhaustive Stepwise Regressor (Proposition 3), the repaired support recovery
+and alignment theorem for Greedy Backward Stepwise Regressor (Theorem 1 and its remark without
+Eq. (4.3)), the orthonormal specialization (Remark after Proposition 3), and an explicit
+non-orthogonal joint witness from Section 4.3 of `arXiv:2512.14404v1`.
 
 ## Main declarations
 
@@ -31,20 +30,20 @@ its remark without `\eqref{S-11}`), the orthonormal specialization (Remark after
   `norm_subvec_ge_sqrt_card_mul`, `norm_projDiff_ge_rayleigh`:
   projected Gram matrix and Rayleigh quotient calculus.
 * `isEsrRemovalSet_compl_of_rayleigh_le`, `esr_recovers_stls_support_unique`,
-  `esr_recovers_stls_support_of_fullProj`: repaired Proposition `\ref{P1.2}` and uniqueness of the
+  `esr_recovers_stls_support_of_fullProj`: repaired Proposition 3 and uniqueness of the
   ESR sub-dictionary `D_{n-k} = S⁰`.
-* `gbsr_removes_compl_support`, `gbsr_aligns_with_esr`: repaired Remark without `\eqref{S-11}` and
-  repaired Theorem `\ref{P1.3}` aligning GBSR with ESR and STLS.
+* `gbsr_removes_compl_support`, `gbsr_aligns_with_esr`: repaired Remark without Eq. (4.3) and
+  repaired Theorem 1 aligning GBSR with ESR and STLS.
 * `orthonormal_projectedGram_eq_one`, `exists_isGbsrRun`, `exists_nonorthogonal_alignment_witness`:
   orthonormal specialization, general GBSR run existence, and a joint non-orthogonal noisy witness.
 
 ## Source correspondence
 
-* Section 4.3 (`\label{P1.2}`, `\eqref{S-11}`, lines 689–705; proof lines 1270–1310):
+* Section 4.3 (Proposition 3, Eq. (4.3), lines 689–705; proof lines 1270–1310):
   `projectedGram`, `norm_projDiff_le_of_compl`, `norm_projDiff_ge_rayleigh`,
   `isEsrRemovalSet_compl_of_rayleigh_le`, `esr_recovers_stls_support_unique`,
   `esr_recovers_stls_support_of_fullProj`, `orthonormal_projectedGram_eq_one`.
-* Section 4.3 (`\label{P1.3}`, `\eqref{S-12}`, lines 708–718; proof lines 1313–1354):
+* Section 4.3 (Theorem 1, Eq. (4.4), lines 708–718; proof lines 1313–1354):
   `gbsr_removes_compl_support`, `gbsr_aligns_with_esr`.
 
 ## Formalization notes
@@ -65,7 +64,7 @@ namespace Papers.arxiv_2512_14404
 section ProjectedGramAndRayleigh
 
 /-- Projected Gram matrix `G = D_{T ∩ S⁰}ᵀ (I - P_{D_{[n] \ T}}) D_{T ∩ S⁰}` appearing in
-`\eqref{S-11}`. -/
+Proposition 3 (Eq. (4.3)). -/
 def projectedGram {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
     (D : Matrix m n ℝ) (T S₀ : Finset n) : Matrix ↥(T ∩ S₀) ↥(T ∩ S₀) ℝ :=
   (subDict D (T ∩ S₀))ᵀ * Matrix.orthComplementProjMatrix (subDict D (Finset.univ \ T)) *
@@ -210,7 +209,7 @@ theorem projDiff_decomp_of_add_err {m n : Type*} [Fintype m] [Fintype n] [Decida
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [← smul_sub]
 
-/-- Upper bound `\eqref{S-8}` / `\eqref{S-13}` on `‖(P_D - P_{D_{[n] \ R}}) y‖` when `|c_i| ≤ λ₂`
+/-- Upper bound (Appendix C.4 / Appendix C.5) on `‖(P_D - P_{D_{[n] \ R}}) y‖` when `|c_i| ≤ λ₂`
 on `R`. -/
 theorem norm_projDiff_le_of_compl {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
     {D : Matrix m n ℝ} (hnorm : ∀ i : n, ‖colVec D i‖ = 1)
@@ -326,7 +325,7 @@ theorem norm_subvec_ge_sqrt_card_mul {n : Type*} [DecidableEq n]
   nlinarith [mul_nonneg (Real.sqrt_nonneg ((T ∩ S₀).card : ℝ)) hlam1,
     norm_nonneg (WithLp.toLp 2 (fun i : ↥(T ∩ S₀) ↦ c i.1))]
 
-/-- Repaired Rayleigh-quotient lower bound `\eqref{S-9}` on `‖(P_D - P_{D_{[n] \ T}}) y‖₂`
+/-- Repaired Rayleigh-quotient lower bound (Appendix C.4) on `‖(P_D - P_{D_{[n] \ T}}) y‖₂`
 with the sharp `√|T ∩ S⁰|` multiplicity factor. -/
 theorem norm_projDiff_ge_rayleigh {m n : Type*} [Fintype m] [DecidableEq m]
     [Fintype n] [DecidableEq n]
@@ -424,7 +423,7 @@ private lemma two_mul_sub_card_cast {N k l : ℕ} (hk : k ≤ N) (hl : l ≤ N -
   have hNkl : ((N - k - l : ℕ) : ℝ) = ((N - k : ℕ) : ℝ) - (l : ℝ) := Nat.cast_sub hl
   linarith
 
-/-- Repaired Proposition `\ref{P1.2}` (non-strict `\eqref{S-11}`): under the signal/noise gap
+/-- Repaired Proposition 3 (non-strict Eq. (4.3)): under the signal/noise gap
 condition with the sharp `√|T ∩ S⁰|` factor, `Finset.univ \ S⁰` is an ESR removal set of size
 `n - k`. -/
 theorem isEsrRemovalSet_compl_of_rayleigh_le {m n : Type*} [Fintype m] [DecidableEq m]
@@ -482,7 +481,7 @@ theorem isEsrRemovalSet_compl_of_rayleigh_le {m n : Type*} [Fintype m] [Decidabl
     rw [dictScore_def, dictScore_def]
     exact div_le_div_of_nonneg_right hnorm_le (norm_nonneg y)
 
-/-- Repaired Proposition `\ref{P1.2}` (strict `\eqref{S-11}`): when the Rayleigh inequality is
+/-- Repaired Proposition 3 (strict Eq. (4.3)): when the Rayleigh inequality is
 strict, `Finset.univ \ S⁰` is the unique ESR removal set of size `n - k`, so
 `esrRemovalSet` equals `Finset.univ \ S⁰` and `esrRetainedSet` equals `S⁰`. -/
 theorem esr_recovers_stls_support_unique {m n : Type*} [Fintype m] [DecidableEq m]
@@ -564,7 +563,7 @@ theorem esr_recovers_stls_support_unique {m n : Type*} [Fintype m] [DecidableEq 
   exact ⟨hiff, hrem, hret⟩
 
 /-- Corollary of `esr_recovers_stls_support_unique` under the exact decomposition hypotheses of
-Condition (1) in Proposition `\ref{P1.2}`: `P_D y = D c` and `y = P_D y + e`. -/
+Condition (1) in Proposition 3: `P_D y = D c` and `y = P_D y + e`. -/
 theorem esr_recovers_stls_support_of_fullProj {m n : Type*} [Fintype m] [DecidableEq m]
     [Fintype n] [DecidableEq n]
     {D : Matrix m n ℝ} (hnorm : ∀ i : n, ‖colVec D i‖ = 1)
@@ -709,8 +708,8 @@ private lemma gbsr_step_not_mem_support {m n : Type*} [Fintype m] [Fintype n] [D
     exact div_lt_div_of_pos_right hlt_norm hy_pos
   exact (not_le_of_gt hlt_score) (hj_min i₀ hi₀_notR)
 
-/-- Repaired Remark after Theorem `\ref{P1.3}` (WITHOUT `\eqref{S-11}`): under the repaired
-coherence gap `\eqref{S-12}` (`2(n - k) - 1` replacing `2k - 1`), any `n - k` steps of GBSR
+/-- Repaired Remark after Theorem 1 (without Eq. (4.3)): under the repaired
+coherence gap (Eq. (4.4), `2(n - k) - 1` replacing `2k - 1`), any `n - k` steps of GBSR
 exclusively remove `[n] \ S⁰` and terminate at `J^{n - k - 1} = S⁰`. -/
 theorem gbsr_removes_compl_support {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
     {D : Matrix m n ℝ} (hnorm : ∀ i : n, ‖colVec D i‖ = 1)
@@ -793,10 +792,9 @@ theorem gbsr_removes_compl_support {m n : Type*} [Fintype m] [Fintype n] [Decida
     rw [hJ_last, himg_eq, Finset.sdiff_sdiff_eq_self (Finset.subset_univ S₀)]
   exact ⟨fun r hr ↦ (hind r hr).1, hJ_eq, himg_eq⟩
 
-/-- Repaired Theorem `\ref{P1.3}`: under the hypotheses of Proposition `\ref{P1.2}` (strict
-`\eqref{S-11}`) and the coherence condition `\eqref{S-12}`, GBSR and ESR produce the same
-retained and removed sub-dictionaries `J^{n-k-1} = D_{n-k} = S⁰` and
-`[n] \ J^{n-k-1} = A_{n-k} = [n] \ S⁰`. -/
+/-- Repaired Theorem 1: under the hypotheses of Proposition 3 (strict Eq. (4.3)) and the
+coherence condition Eq. (4.4), GBSR and ESR produce the same retained and removed sub-dictionaries
+`J^{n-k-1} = D_{n-k} = S⁰` and `[n] \ J^{n-k-1} = A_{n-k} = [n] \ S⁰`. -/
 theorem gbsr_aligns_with_esr {m n : Type*} [Fintype m] [DecidableEq m]
     [Fintype n] [DecidableEq n]
     {D : Matrix m n ℝ} (hnorm : ∀ i : n, ‖colVec D i‖ = 1)
@@ -829,7 +827,7 @@ end RepairedTheoremOne
 
 section OrthonormalAndWitness
 
-/-- Remark after Proposition `\ref{P1.2}` (line 704): if the dictionary columns are orthonormal,
+/-- Remark after Proposition 3 (line 704): if the dictionary columns are orthonormal,
 then `projectedGram D T S⁰ = 1` and `Matrix.rayleighQuotient (projectedGram D T S⁰) x = 1` for
 every `x ≠ 0`. -/
 theorem orthonormal_projectedGram_eq_one {m n : Type*} [Fintype m] [DecidableEq m]

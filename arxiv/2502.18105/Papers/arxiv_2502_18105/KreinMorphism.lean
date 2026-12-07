@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaston Nieuviarts, "Emergence of Lorentz
-   symmetry from an almost-commutative twisted spectral triple", arXiv:2502.18105 (v1),
+   symmetry from an almost-commutative twisted spectral triple", arXiv:2502.18105 (v3),
    https://arxiv.org/abs/2502.18105. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.LinearAlgebra.LinearPMap.Basic
 
 Formalization of §4.1 (`K`-morphism `Φ^K`) and §4.2 (algebraic and trace metric signature change)
 of Gaston Nieuviarts, *Emergence of Lorentz symmetry from an almost-commutative twisted spectral
-triple* (`arXiv:2502.18105v1`), under standard Lean axioms:
+triple* (`arXiv:2502.18105v3`), under standard Lean axioms:
 1. Operator and spectral-triple `K`-morphism `Φ^K` (`D ↦ D^K := K ∘ D`), self-adjointness and
    Lipschitz equivalences, `[D, a]_ρ = K [D^K, a]`, and the bijection `kreinMorphismEquiv`.
 2. Transport of `J` and `Γ` (`ε₀^K = ε₀`, `ε₁^K = ε * ε₁`, `ε₂^K = ε₂`, `ε₃ = ε' * ε₃^K`,

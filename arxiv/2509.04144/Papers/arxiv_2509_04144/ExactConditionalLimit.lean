@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Malte Londschien, "The exact distribution
    of the conditional likelihood-ratio test in instrumental variables regression",
-   arXiv:2509.04144 (v1), https://arxiv.org/abs/2509.04144. Original paper copyright (c) 2025
+   arXiv:2509.04144 (v2), https://arxiv.org/abs/2509.04144. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -32,7 +32,7 @@ specializations to Moreira (2003) for `m = 1` (`\label{cor:1}`, `main.tex:205-21
 (2007) stochastic dominance (`\label{cor:2}`, `main.tex:227-261`), and rotational invariance in
 terms of `k`, `m`, and the eigenvalues of `μ̃ = Ω̃_{V_X}⁻¹ Π₀ᵀ Q Π₀` (`§4`, `main.tex:324-325`)
 from Malte Londschien, *The exact distribution of the conditional likelihood-ratio test in
-instrumental variables regression* (`arXiv:2509.04144v1`).
+instrumental variables regression* (`arXiv:2509.04144v2`).
 
 ## Main declarations & source correspondence (`main.tex`)
 

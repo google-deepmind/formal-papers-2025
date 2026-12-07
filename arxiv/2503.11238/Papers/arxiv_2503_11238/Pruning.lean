@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. Lakshmanan, "Computational Complexity of
-   Finding Subgroups of a Given Order", arXiv:2503.11238 (v1), https://arxiv.org/abs/2503.11238.
+   Finding Subgroups of a Given Order", arXiv:2503.11238 (v2), https://arxiv.org/abs/2503.11238.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2503_11238.PrimaryDecomposition
 This module formalizes the cyclic-component pruning loop of Section 2 (Algorithm 1:
 `FindSubgroup`) and Section 3.3 (Structure of the Remaining Elements, Lemma 3.2
 `\label{generatedequals}`) of K. Lakshmanan, *Computational Complexity of Finding Subgroups of a
-Given Order* (`arXiv:2503.11238v1`).
+Given Order* (`arXiv:2503.11238v2`).
 
 All loop definitions and invariants are parameterized over an arbitrary non-identity element
 selection rule `(pick, hpick)` matching Line 4 of Algorithm 1 (*Choose $a \in U, a \neq e$*), with
@@ -47,7 +47,7 @@ default specializations using `Classical.choice`.
 
 ## Source correspondence
 
-- `recnew.tex` (`arXiv:2503.11238v1`):
+- `recnew.tex` (`arXiv:2503.11238v2`):
   - Section 2, lines 117--152 (Algorithm 1 pruning steps): `removeCyclic`, `updateGenerators`,
     `PruningInvariant`, `prunedGeneratorsWithAux`, `prunedGeneratorsWith`, `prunedGenerators`.
   - Section 3.3, lines 200--214 (`\label{generatedequals}`, Lemma 3.2):

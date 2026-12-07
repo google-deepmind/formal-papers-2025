@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dang Tuan Hiep, Khai-Hoan Nguyen-Dang,
-   "Supersymmetric Schur polynomials have saturated Newton polytopes", arXiv:2507.22528v1,
+   "Supersymmetric Schur polynomials have saturated Newton polytopes", arXiv:2507.22528v2,
    https://arxiv.org/abs/2507.22528. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.RingTheory.MvPolynomial.Symmetric.Schur.Skew
 # Saturated Newton Polytopes for Skew Schur Polynomials and Schur-Product Summands
 
 This module proves the claim at L109 of `SuperSchur.tex`
-(`arXiv:2507.22528v1`): every skew Schur polynomial `skewSchurPoly ℓ R κ ν` and every summand
+(`arXiv:2507.22528v2`): every skew Schur polynomial `skewSchurPoly ℓ R κ ν` and every summand
 `s_μ(x) * s_{(λ / μ)'}(y)` in `\eqref{SchurExpansion}` has a saturated Newton polytope over any
 characteristic-zero commutative semiring `R`.
 
@@ -44,7 +44,7 @@ characteristic-zero commutative semiring `R`.
 
 ## Source correspondence
 
-Formalization of L109 of `SuperSchur.tex` (`arXiv:2507.22528v1`)
+Formalization of L109 of `SuperSchur.tex` (`arXiv:2507.22528v2`)
 under standard Lean axioms:
 
 * Support and SNP of skew Schur polynomials: `skewCapacity`, `isSubmodular_skewCapacity`,

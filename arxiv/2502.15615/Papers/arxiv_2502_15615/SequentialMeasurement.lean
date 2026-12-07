@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alisson Tezzin, Bárbara Amaral, Jonte R.
    Hance, "Sufficiency of the counterfactual account of Lüders' rule to rule out ontological
-   models of quantum mechanics", arXiv:2502.15615 (v1), https://arxiv.org/abs/2502.15615v1, DOI:
+   models of quantum mechanics", arXiv:2502.15615 (v3), https://arxiv.org/abs/2502.15615v3, DOI:
    https://doi.org/10.1103/65zd-1lys. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Analysis.InnerProductSpace.Trace.Free
 
 Formalization of the sequential measurement definitions and probability-measure constructions from
 Section 4 (`sec:compatibility`) of Tezzin, Amaral, and Hance (*Phys. Rev. A* 112, 052208,
-`arXiv:2502.15615v1`).
+`arXiv:2502.15615v3`).
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ Section 4 (`sec:compatibility`) of Tezzin, Amaral, and Hance (*Phys. Rev. A* 112
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2502.15615v1`, Section 4 `sec:compatibility`):
+- `main.tex` (`arXiv:2502.15615v3`, Section 4 `sec:compatibility`):
   - Eq. (24) (`ll. 245–248`): `seqCondProb`.
   - Eqs. (25)–(26) (`eq:sequentialDistribution`, `eq:sequentialDistributionQuantum`,
     `ll. 255–259`): `seqProbVal`, `seqProbVal_eq_expectation`.

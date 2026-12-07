@@ -67,18 +67,18 @@ Dimola, Franco, and Zunino (`arXiv:2505.08491v1`):
 ## Source correspondence
 
 - `preprint.tex` (`arXiv:2505.08491v1`):
-  - Section 4.0 (`\label{sec:Realization}`): `toLp_col_mem_sphere_of_isUnitaryCols`,
+  - Section 4.0: `toLp_col_mem_sphere_of_isUnitaryCols`,
     `nonlinearPrecondBasis`, `nonlinearPrecondBasis_congr_sphere`, `nonlinearStepMatrix`,
     `nonlinearStepMatrix_mulVec_col`, `varPrecondBasis_nonlinearStepMatrix`,
     `isLeast_norm_linearResidual_nonlinearPrecond`.
-  - Section 4.1 (`\label{subsec:Kmu}`, Fig. 2 `\label{fig:TrainSet_scheme}`):
+  - Section 4.1 (Fig. 2):
     `HasKernelDecomposition`, `inf_add_iSup_inf_le_ker`,
     `hasKernelDecomposition_iff_forall_mem_ker`, `exists_hasKernelDecomposition_and_not_fin_three`,
     `normalize_mem_sphere`, `unitNormalizeSet`,
     `unitNormalizeSet_subset_sphere`, `augmentedTrainingSet`,
     `augmentedTrainingSet_subset_sphere`, `ensembleTrainingSet`,
     `ensembleTrainingSet_subset_sphere`, `ensembleTrainingSet_empty_eq_unitNormalizeSet_range`.
-  - Section 4.1.1 (`\label{SubSec:Kry_train}`): `krylovSubspace_eq_span_image_pow`,
+  - Section 4.1.1: `krylovSubspace_eq_span_image_pow`,
     `krylovSubspace_eq_span_range_fin`, `IsOrthonormalKrylovBasis`,
     `not_exists_orthonormal_mem_krylovSubspace`,
     `IsOrthonormalKrylovBasis.span_range_eq_krylovSubspace`, `krylovAugmentSet`,
@@ -87,7 +87,7 @@ Dimola, Franco, and Zunino (`arXiv:2505.08491v1`):
     `IsOrthonormalKrylovBasis.linearIndependent_shifted`,
     `IsOrthonormalKrylovBasis.normalize_notMem_krylovAugmentSet`,
     `exists_isOrthonormalKrylovBasis_fin_three`.
-  - Section 4.1.2 (`\label{SubSec:hf_train}`): `randomSphereAugmentSet`,
+  - Section 4.1.2: `randomSphereAugmentSet`,
     `randomSphereAugmentSet_subset_sphere`,
     `augmentedTrainingSet_randomSphereAugmentSet_subset_sphere`,
     `multivariateGaussian_map_normalize_eq_uniformSphereMeasure`, `meshMaxFrequency`,
@@ -100,7 +100,7 @@ namespace Papers.arxiv_2505_08491
 
 open scoped Matrix InnerProductSpace
 
-/-! ### 1. AMG Kernel Decomposition Condition (`\label{subsec:Kmu}`) -/
+/-! ### 1. AMG Kernel Decomposition Condition (Section 4.1) -/
 
 section KernelDecomposition
 variable {R V : Type*} [Ring R] [AddCommGroup V] [Module R V] {J : Type*}
@@ -199,7 +199,7 @@ theorem exists_hasKernelDecomposition_and_not_fin_three :
     have h0 := congr_fun heq 0; simp [ha0, hxf] at h0
 
 /-! ### 2. Unit-Sphere Normalization and Augmented Training Sets
-(`\label{subsec:Kmu}`, Fig. 2 `\label{fig:TrainSet_scheme}`) -/
+(Section 4.1, Fig. 2) -/
 
 section UnitSphereTraining
 
@@ -307,7 +307,7 @@ theorem unitNormalizeSet_acceptableRhsSet_subset_sphere {n₀ n₁ : ℕ} {P : T
 end UnitSphereTraining
 
 /-! ### 3. Krylov Subspace and Random Sphere Augmentation
-(`\label{SubSec:Kry_train}`, `\label{SubSec:hf_train}`) -/
+(Sections 4.1.1–4.1.2) -/
 
 section KrylovAndRandomAugmentation
 
@@ -343,8 +343,8 @@ theorem isOrthonormalKrylovBasis_def {n m : ℕ} (C : Matrix (Fin n) (Fin n) ℝ
       Orthonormal ℝ q ∧ q 0 = NormedSpace.normalize b ∧
         ∀ i : Fin (m + 1), q i ∈ Module.End.krylovSubspace C.toEuclideanLin b (m + 1) := by rfl
 
-/-- Simp characterization of `IsOrthonormalKrylovBasis`. -/
-@[simp, grind =] theorem isOrthonormalKrylovBasis_iff {n m : ℕ} {C : Matrix (Fin n) (Fin n) ℝ}
+/-- Characterization of `IsOrthonormalKrylovBasis`. -/
+@[grind =] theorem isOrthonormalKrylovBasis_iff {n m : ℕ} {C : Matrix (Fin n) (Fin n) ℝ}
     {b : EuclideanSpace ℝ (Fin n)} {q : Fin (m + 1) → EuclideanSpace ℝ (Fin n)} :
     IsOrthonormalKrylovBasis C b q ↔
       Orthonormal ℝ q ∧ q 0 = NormedSpace.normalize b ∧
@@ -598,7 +598,7 @@ theorem meshMaxFrequency_lt_meshMaxFrequency {volOmega h₁ h₂ : ℝ}
 
 end KrylovAndRandomAugmentation
 
-/-! ### 4. Nonlinear Preconditioning Inside Flexible GMRES (`\label{sec:Realization}`) -/
+/-! ### 4. Nonlinear Preconditioning Inside Flexible GMRES (Section 4) -/
 
 section NonlinearFGMRES
 open Matrix

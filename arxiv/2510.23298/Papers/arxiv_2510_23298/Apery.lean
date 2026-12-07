@@ -25,36 +25,34 @@ import TauCeti.FieldTheory.IntermediateField.Quadratic
 # Galois Groups and Truncation Factorizations for the Apéry Series Modulo Primes
 
 This module formalizes under standard Lean axioms the Galois-group and polynomial-factorization
-theorems for the Apéry generating series modulo primes (`\label{thm:apery}`, `\label{thm:Ap}`)
-together with the rational-parameter tower over `𝔽_p(t)` (`\label{lem:extensionxt}`,
-`\label{lem:sigmaH}`, the abelian Galois property of `𝔽_p(x, h^2) / 𝔽_p(t)`,
-`\label{lem:extsigma}`, and `\label{prop:Galh}`) from `arXiv:2510.23298`.
+theorems for the Apéry generating series modulo primes (Theorem 1 and Theorem 2) together with
+the rational-parameter tower over `𝔽_p(t)` (Lemma 5, Lemma 7, Proposition 8 on the abelian
+Galois property of `𝔽_p(x, h^2) / 𝔽_p(t)`, Lemma 9, and Proposition 10) from `arXiv:2510.23298`.
 
 ## Main declarations
 
-* **Rational parameterization & quadratic extension (`\label{lem:extensionxt}`)**:
+* **Rational parameterization & quadratic extension (Lemma 5)**:
   - `aperyT`, `aperyFt`, `aperyDiscPoly`, `aperyDiscFt`, `aperySqrtGen`: canonical realization of
     `t = x(1 - 8x) / (1 + x)`, `𝔽_p(t)`, discriminant `t^2 - 34t + 1`, and square-root generator
     `16x + t - 1`.
   - `aperyT_three_eq_X`, `not_isQuadraticExtension_aperyFt_three`,
-    `not_forall_odd_prime_apery_isQuadraticExtension`: disproof of `\label{lem:extensionxt}` at the
-    odd prime `p = 3`, where `t = x` and `[𝔽_3(x) : 𝔽_3(t)] = 1`.
+    `not_forall_odd_prime_apery_isQuadraticExtension`: disproof of Lemma 5 at the odd prime
+    `p = 3`, where `t = x` and `[𝔽_3(x) : 𝔽_3(t)] = 1`.
   - `apery_isQuadraticExtension`, `apery_isQuadraticExtension_five`, `aperySigma`,
     `aperySigma_ne_one`, `aperySigma_sq`, `aperySigma_X`: sharp `p ≠ 2, 3` quadratic extension and
     nontrivial Galois involution `x ↦ (1 - 8x) / (8 + 8x)`, plus non-vacuity witness at `p = 5`.
-* **Action on `H_p` & abelian Galois tower (`\label{lem:sigmaH}`, `\label{lem:extsigma}`,
-  `\label{prop:Galh}`)**:
+* **Action on `H_p` & abelian Galois tower (Lemma 7, Lemma 9, Proposition 10)**:
   - `HPoly_ratFunc_eq_aperySigma_of_mod_six_eq_one`,
     `HPoly_ratFunc_eq_neg_aperySigma_of_mod_six_eq_five`: Möbius symmetry of `H_p` under `σ`.
   - `apery_franelSqField_isAbelianGalois`: `𝔽_p(x, h^2) / 𝔽_p(t)` is abelian Galois for every odd
     prime `p` (including `p = 3`).
   - `apery_exists_involution_notMem_range_iff`, `apery_liftInvolution_sq_eq_one_iff`: involution
-    criterion `u = ±8 / 9` (`\label{lem:extsigma}`).
+    criterion `u = ±8 / 9` (Lemma 9).
   - `not_apery_gal_card_at_three`, `apery_gal_seven_nonvacuous`, `apery_gal_of_mod_four_eq_three`,
     `apery_gal_of_mod_twentyFour_eq_thirteen_or_seventeen`,
     `apery_gal_of_mod_twentyFour_eq_one_or_five`: `p = 3` counterexample, `p = 7` witness, and
-    sharp `p ≠ 2, 3` Galois-group classification (`\label{prop:Galh}`).
-* **Main Apéry theorems (`\label{thm:apery}`, `\label{thm:Ap}`)**:
+    sharp `p ≠ 2, 3` Galois-group classification (Proposition 10).
+* **Main Apéry theorems (Theorem 1 and Theorem 2)**:
   - `apery_kummerRange_eq_squaresSubgroup`, `apery_kummerRange_eq_top`, `thm_apery`: Galois group
     image `S` for `p ≡ 1, 5, 7, 11 (mod 24)` and `𝔽_pˣ` for `p ≡ 13, 17, 19, 23 (mod 24)`.
   - `aperyPoly_eq_sq`, `aperyPoly_eq_disc_mul_sq`, `thm_Ap`: polynomial factorization
@@ -63,11 +61,9 @@ together with the rational-parameter tower over `𝔽_p(t)` (`\label{lem:extensi
 ## Source correspondence
 
 `apery.tex`:
-* Introduction, `\label{thm:apery}` (L217–226) and `\label{thm:Ap}` (L232–239).
-* Apéry section, `\label{lem:extensionxt}` (L321–328), `\label{lem:sigmaH}` (L370–405),
-  abelian Galois proposition (L408–420), `\label{lem:extsigma}` (L422–429),
-  `\label{prop:Galh}` (L431–456), and proofs of `\label{thm:apery}` and `\label{thm:Ap}`
-  (L460–485).
+* Introduction, Theorem 1 (L217–226) and Theorem 2 (L232–239).
+* Apéry section, Lemma 5 (L321–328), Lemma 7 (L370–405), Proposition 8 (L408–420), Lemma 9
+  (L422–429), Proposition 10 (L431–456), and proofs of Theorems 1 and 2 (L460–485).
 
 ## Formalization notes
 
@@ -75,10 +71,9 @@ together with the rational-parameter tower over `𝔽_p(t)` (`\label{lem:extensi
   `p = 3` one has `1 - 8x = 1 + x` in `𝔽_3[x]`, so `t = x(1 - 8x)/(1 + x) = x`, `[𝔽_3(x) : 𝔽_3(t)]
   = 1` (`not_isQuadraticExtension_aperyFt_three`), `9 = 0` in `𝔽_3`, and `|Gal(𝔽_3(x, h^2) /
   𝔽_3(t))| = 1 ≠ 2 = |ℤ/(3 - 1)ℤ|` despite `3 ≡ 3 (mod 4)` (`not_apery_gal_card_at_three`).
-  Adding `p ≠ 3` repairs `\label{lem:extensionxt}`, `\label{lem:extsigma}`, and
-  `\label{prop:Galh}`, while the abelian Galois property still holds at `p = 3`
-  (`apery_franelSqField_isAbelianGalois`). Note `\label{thm:apery}` and `\label{thm:Ap}` already
-  exclude `p = 2, 3` via `p mod 24`.
+  Adding `p ≠ 3` repairs Lemma 5, Lemma 9, and Proposition 10, while the abelian Galois property
+  still holds at `p = 3` (`apery_franelSqField_isAbelianGalois`). Note Theorem 1 and Theorem 2
+  already exclude `p = 2, 3` via `p mod 24`.
 -/
 
 public section
@@ -314,7 +309,7 @@ theorem finrank_aperyFt_three_eq_one :
         fun r ↦ ⟨⟨r, by rw [htop]; exact IntermediateField.mem_top⟩, rfl⟩⟩
   rw [← e.finrank_eq, Module.finrank_self]
 
-/-- Counterexample refuting `\label{lem:extensionxt}` at the odd prime `p = 3`:
+/-- Counterexample refuting Lemma 5 at the odd prime `p = 3`:
 `𝔽_3(x) / 𝔽_3(t)` is not a quadratic extension. -/
 theorem not_isQuadraticExtension_aperyFt_three :
     (have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -325,7 +320,7 @@ theorem not_isQuadraticExtension_aperyFt_three :
   rw [finrank_aperyFt_three_eq_one] at h2
   omega
 
-/-- Refutation of the unguarded odd-prime quantification of `\label{lem:extensionxt}`. -/
+/-- Refutation of the unguarded odd-prime quantification of Lemma 5. -/
 theorem not_forall_odd_prime_apery_isQuadraticExtension :
     ¬ ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 →
       Algebra.IsQuadraticExtension (aperyFt p) (RatFunc (ZMod p)) := by
@@ -398,14 +393,14 @@ theorem adjoin_aperySqrtGen_eq_top {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
   exact E.mul_mem (E.inv_mem h16_mem)
     (E.add_mem (E.sub_mem (IntermediateField.mem_adjoin_simple_self _ _) ht_mem) E.one_mem)
 
-/-- Repaired `\label{lem:extensionxt}`: for any prime `p ≠ 2, 3`, `RatFunc (ZMod p)` is a quadratic
+/-- Repaired Lemma 5: for any prime `p ≠ 2, 3`, `RatFunc (ZMod p)` is a quadratic
 extension of `aperyFt p`. -/
 theorem apery_isQuadraticExtension {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hp3 : p ≠ 3) :
     Algebra.IsQuadraticExtension (aperyFt p) (RatFunc (ZMod p)) :=
   isQuadraticExtension_of_sq_eq_and_adjoin_eq_top (aperySqrtGen_sq p)
     (not_isSquare_aperyDiscFt hp2 hp3) (adjoin_aperySqrtGen_eq_top hp2)
 
-/-- Non-vacuity witness for `\label{lem:extensionxt}` at `p = 5`. -/
+/-- Non-vacuity witness for Lemma 5 at `p = 5`. -/
 theorem apery_isQuadraticExtension_five :
     (have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
      Algebra.IsQuadraticExtension (aperyFt 5) (RatFunc (ZMod 5))) := by
@@ -443,7 +438,7 @@ theorem aperySigma_mul_self {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hp3 : p �
   change aperySigma hp2 hp3 (aperySigma hp2 hp3 (aperySqrtGen p)) = aperySqrtGen p
   rw [aperySigma_apply_sqrtGen, map_neg, aperySigma_apply_sqrtGen, neg_neg]
 
-/-- Explicit Möbius formula `σ(X) = (1 - 8X) / (8 + 8X)` (`\label{lem:extensionxt}`). -/
+/-- Explicit Möbius formula `σ(X) = (1 - 8X) / (8 + 8X)` (Lemma 5). -/
 theorem aperySigma_X {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hp3 : p ≠ 3) :
     aperySigma hp2 hp3 RatFunc.X = (1 - 8 * RatFunc.X) / (8 + 8 * RatFunc.X) := by
   have hs := aperySigma_apply_sqrtGen hp2 hp3
@@ -479,7 +474,7 @@ end QuadraticExtensionAndLemmaFive
 
 section SigmaHAndAbelianTower
 
-/-- Sign unit `a₀ = +1` (`p % 6 = 1`) or `-1` (`p % 6 = 5`) in `\label{lem:sigmaH}`. -/
+/-- Sign unit `a₀ = +1` (`p % 6 = 1`) or `-1` (`p % 6 = 5`) in Lemma 7. -/
 def aperySign (p : ℕ) : (ZMod p)ˣ :=
   if p % 6 = 1 then 1 else -1
 
@@ -546,7 +541,7 @@ theorem HPoly_ratFunc_aperySym {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hp3 : p
     simp only [h6', ↓reduceIte, HPoly_eval_neg_one_of_mod_six_eq_five h6, Units.val_neg,
       Units.val_one]
 
-/-- First branch of `\label{lem:sigmaH}` (`p ≡ 1 (mod 6)`):
+/-- First branch of Lemma 7 (`p ≡ 1 (mod 6)`):
 `H_p = σ(H_p) * (X + 1)^{p - 1}` in `RatFunc (ZMod p)`. -/
 theorem HPoly_ratFunc_eq_aperySigma_of_mod_six_eq_one {p : ℕ} [Fact p.Prime] (hp : p % 6 = 1) :
     algebraMap (ZMod p)[X] (RatFunc (ZMod p)) (HPoly p) =
@@ -557,7 +552,7 @@ theorem HPoly_ratFunc_eq_aperySigma_of_mod_six_eq_one {p : ℕ} [Fact p.Prime] (
   simp only [aperySign, hp, ↓reduceIte, Units.val_one, map_one, one_mul] at h
   exact h
 
-/-- Second branch of `\label{lem:sigmaH}` (`p ≡ 5 (mod 6)`):
+/-- Second branch of Lemma 7 (`p ≡ 5 (mod 6)`):
 `H_p = -σ(H_p) * (X + 1)^{p - 1}` in `RatFunc (ZMod p)`. -/
 theorem HPoly_ratFunc_eq_neg_aperySigma_of_mod_six_eq_five {p : ℕ} [Fact p.Prime]
     (hp : p % 6 = 5) :
@@ -708,7 +703,7 @@ noncomputable def aperyLiftInvolution {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (
     hp2 (HPoly_ratFunc_ne_zero p) (franelSqGen_pow_div_two hp2) (adjoin_franelSqGen_eq_top p)
     (HPoly_ratFunc_not_pow_prime hp2 hp3) (HPoly_ratFunc_aperySym_unit hp2 hp3) u hu
 
-/-- `\label{lem:extsigma}` (prolongation form): for `p ≠ 2, 3`, `aperyLiftInvolution hp2 hp3 u hu`
+/-- Lemma 9 (prolongation form): for `p ≠ 2, 3`, `aperyLiftInvolution hp2 hp3 u hu`
 is an involution if and only if `(u : ZMod p) = 8 / 9` or `(u : ZMod p) = -8 / 9`. -/
 theorem apery_liftInvolution_sq_eq_one_iff {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hp3 : p ≠ 3)
     (u : (ZMod p)ˣ) (hu : u ^ ((p - 1) / 2) = aperySign p) :
@@ -724,7 +719,7 @@ theorem apery_liftInvolution_sq_eq_one_iff {p : ℕ} [Fact p.Prime] (hp2 : p ≠
     (aperyCUnit_mul_sigma hp2 hp3) u hu]
   rw [Units.ext_iff, Units.ext_iff, Units.val_neg, val_inv_aperyNormUnit, neg_div]
 
-/-- `\label{lem:extsigma}` (existence form): for `p ≠ 2, 3`, `Gal(franelSqField p / aperyFt p)`
+/-- Lemma 9 (existence form): for `p ≠ 2, 3`, `Gal(franelSqField p / aperyFt p)`
 contains an involution outside `Gal(franelSqField p / RatFunc (ZMod p))` if and only if
 `(8 / 9 : (ZMod p)ˣ) ^ ((p - 1) / 2) = aperySign p` or
 `(-8 / 9 : (ZMod p)ˣ) ^ ((p - 1) / 2) = aperySign p`. -/
@@ -744,7 +739,7 @@ theorem apery_exists_involution_notMem_range_iff {p : ℕ} [Fact p.Prime] (hp2 :
     (HPoly_ratFunc_not_pow_prime hp2 hp3) (HPoly_ratFunc_aperySym hp2 hp3)
     (aperySigma_ne_one hp2 hp3) (aperySign_eq_one_or_neg_one p) (aperyCUnit_mul_sigma hp2 hp3)
 
-/-- Counterexample refuting `\label{prop:Galh}` at the odd prime `p = 3`:
+/-- Counterexample refuting Proposition 10 at the odd prime `p = 3`:
 `3 % 4 = 3`, yet `Gal(franelSqField 3 / aperyFt 3)` has cardinality `1` rather than `3 - 1 = 2`,
 so it is not isomorphic to `Multiplicative (ZMod (3 - 1))`. -/
 theorem not_apery_gal_card_at_three :
@@ -800,7 +795,7 @@ private theorem aperyNormUnit_inv_pow_eq_aperySign_iff {p : ℕ} [Fact p.Prime] 
     simp [aperySign, h24, h6, hpm1.resolve_left hnot, hne1]
   · simp [aperySign, h24, h6, hmem.mpr (by omega), hne1.symm]
 
-/-- First branch of repaired `\label{prop:Galh}` (`p ≠ 2, 3` and `p ≡ 3 (mod 4)`):
+/-- First branch of repaired Proposition 10 (`p ≠ 2, 3` and `p ≡ 3 (mod 4)`):
 `Gal(𝔽_p(x, h^2) / 𝔽_p(t))` is isomorphic both to `Multiplicative (ZMod (p - 1))` and to
 `Multiplicative (ZMod ((p - 1) / 2) × ZMod 2)`, with a unique involution outside
 `Gal(𝔽_p(x, h^2) / 𝔽_p(x))`. -/
@@ -833,7 +828,7 @@ theorem apery_gal_of_mod_four_eq_three {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) 
       (aperySigma_ne_one hp2 hp3) (aperySign_eq_one_or_neg_one p)
       (aperyCUnit_mul_sigma hp2 hp3) hp4⟩
 
-/-- Non-vacuity witness for `\label{prop:Galh}` at `p = 7` (`7 ≡ 3 (mod 4)`). -/
+/-- Non-vacuity witness for Proposition 10 at `p = 7` (`7 ≡ 3 (mod 4)`). -/
 theorem apery_gal_seven_nonvacuous :
     (have : Fact (Nat.Prime 7) := ⟨by decide⟩
      Nonempty ((franelSqField 7 ≃ₐ[aperyFt 7] franelSqField 7) ≃*
@@ -841,7 +836,7 @@ theorem apery_gal_seven_nonvacuous :
   have : Fact (Nat.Prime 7) := ⟨by decide⟩
   exact (apery_gal_of_mod_four_eq_three (by decide) (by decide) (by decide)).1
 
-/-- Second branch of `\label{prop:Galh}` (`p ≡ 13, 17 (mod 24)`):
+/-- Second branch of Proposition 10 (`p ≡ 13, 17 (mod 24)`):
 `Gal(𝔽_p(x, h^2) / 𝔽_p(t))` is cyclic and isomorphic to `Multiplicative (ZMod (p - 1))`. -/
 theorem apery_gal_of_mod_twentyFour_eq_thirteen_or_seventeen {p : ℕ} [Fact p.Prime]
     (hp : p % 24 = 13 ∨ p % 24 = 17) :
@@ -867,7 +862,7 @@ theorem apery_gal_of_mod_twentyFour_eq_thirteen_or_seventeen {p : ℕ} [Fact p.P
       (aperySigma_ne_one hp2 hp3) (aperySign_eq_one_or_neg_one p)
       (aperyCUnit_mul_sigma hp2 hp3) hp4 hne⟩
 
-/-- Third branch of `\label{prop:Galh}` (`p ≡ 1, 5 (mod 24)`):
+/-- Third branch of Proposition 10 (`p ≡ 1, 5 (mod 24)`):
 `Gal(𝔽_p(x, h^2) / 𝔽_p(t))` is not cyclic and is isomorphic to
 `Multiplicative (ZMod ((p - 1) / 2) × ZMod 2)`. -/
 theorem apery_gal_of_mod_twentyFour_eq_one_or_five {p : ℕ} [Fact p.Prime]
@@ -1107,7 +1102,7 @@ theorem aperyKummerHom_injective (p : ℕ) [Fact p.Prime] :
   kummerRatioHom_injective (RatFunc (ZMod p)) (aperyLaurentField p) p (aperyLaurentGen p) _ _
     (adjoin_aperyLaurentGen_eq_top p)
 
-/-- First branch of `\label{thm:apery}`: for `p ≡ 1, 5, 7, 11 (mod 24)`, the image of
+/-- First branch of Theorem 1: for `p ≡ 1, 5, 7, 11 (mod 24)`, the image of
 `Gal(𝔽_p(t, f_α) / 𝔽_p(t))` in `(ZMod p)ˣ` is `squaresSubgroup p`. -/
 theorem apery_kummerRange_eq_squaresSubgroup {p : ℕ} [Fact p.Prime]
     (hp : p % 24 = 1 ∨ p % 24 = 5 ∨ p % 24 = 7 ∨ p % 24 = 11) :
@@ -1123,7 +1118,7 @@ theorem apery_kummerRange_eq_squaresSubgroup {p : ℕ} [Fact p.Prime]
     (aperyLaurentGen p) _ _ hp2 (adjoin_aperyLaurentGen_eq_top p)
     (finrank_aperyLaurentField_of_first_set hp)
 
-/-- Second branch of `\label{thm:apery}`: for `p ≡ 13, 17, 19, 23 (mod 24)`, the image of
+/-- Second branch of Theorem 1: for `p ≡ 13, 17, 19, 23 (mod 24)`, the image of
 `Gal(𝔽_p(t, f_α) / 𝔽_p(t))` in `(ZMod p)ˣ` is the full group `⊤`. -/
 theorem apery_kummerRange_eq_top {p : ℕ} [Fact p.Prime]
     (hp : p % 24 = 13 ∨ p % 24 = 17 ∨ p % 24 = 19 ∨ p % 24 = 23) :
@@ -1138,7 +1133,7 @@ theorem apery_kummerRange_eq_top {p : ℕ} [Fact p.Prime]
     (aperyLaurentGen p) _ _ (adjoin_aperyLaurentGen_eq_top p)
     (finrank_aperyLaurentField_of_second_set hp)
 
-/-- Complete statement of `\label{thm:apery}` (`apery.tex:217–226`). -/
+/-- Complete statement of Theorem 1 (`apery.tex:217–226`). -/
 theorem thm_apery (p : ℕ) [Fact p.Prime] :
     ((p % 24 = 1 ∨ p % 24 = 5 ∨ p % 24 = 7 ∨ p % 24 = 11) →
         (aperyKummerHom p).range = squaresSubgroup p) ∧
@@ -1146,7 +1141,7 @@ theorem thm_apery (p : ℕ) [Fact p.Prime] :
         (aperyKummerHom p).range = ⊤) :=
   ⟨apery_kummerRange_eq_squaresSubgroup, apery_kummerRange_eq_top⟩
 
-/-- First branch of `\label{thm:Ap}`: for `p ≡ 1, 5, 7, 11 (mod 24)`, `aperyPoly p = B ^ 2` for
+/-- First branch of Theorem 2: for `p ≡ 1, 5, 7, 11 (mod 24)`, `aperyPoly p = B ^ 2` for
 some `B ∈ (ZMod p)[X]`. -/
 theorem aperyPoly_eq_sq {p : ℕ} [Fact p.Prime]
     (hp : p % 24 = 1 ∨ p % 24 = 5 ∨ p % 24 = 7 ∨ p % 24 = 11) :
@@ -1161,7 +1156,7 @@ theorem aperyPoly_eq_sq {p : ℕ} [Fact p.Prime]
   obtain ⟨B, hB⟩ := hsq
   exact ⟨B, by rw [hB, sq]⟩
 
-/-- Second branch of `\label{thm:Ap}`: for `p ≡ 13, 17, 19, 23 (mod 24)`,
+/-- Second branch of Theorem 2: for `p ≡ 13, 17, 19, 23 (mod 24)`,
 `aperyPoly p = (X^2 - 34X + 1) * B ^ 2` for some `B ∈ (ZMod p)[X]`. -/
 theorem aperyPoly_eq_disc_mul_sq {p : ℕ} [Fact p.Prime]
     (hp : p % 24 = 13 ∨ p % 24 = 17 ∨ p % 24 = 19 ∨ p % 24 = 23) :
@@ -1205,7 +1200,7 @@ theorem aperyPoly_eq_disc_mul_sq {p : ℕ} [Fact p.Prime]
     (aperyDiscPoly_squarefree hp2 hp3) (aperySubst_spec p).1
     (by rw [(aperySubst_spec p).2.1]; exact one_ne_zero) (aperySubst_clear p) hv
 
-/-- Complete statement of `\label{thm:Ap}` (`apery.tex:232–239`). -/
+/-- Complete statement of Theorem 2 (`apery.tex:232–239`). -/
 theorem thm_Ap (p : ℕ) [Fact p.Prime] :
     ((p % 24 = 1 ∨ p % 24 = 5 ∨ p % 24 = 7 ∨ p % 24 = 11) →
         ∃ B : (ZMod p)[X], aperyPoly p = B ^ 2) ∧

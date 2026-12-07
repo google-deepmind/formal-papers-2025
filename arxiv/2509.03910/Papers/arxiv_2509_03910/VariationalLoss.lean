@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christoph Brune, Marcello Carioni, Tristan
    van Leeuwen, Lasse Veenstra, "An invertible generative model for forward and inverse
-   problems", arXiv:2509.03910 (v1), https://arxiv.org/abs/2509.03910. Original paper copyright
+   problems", arXiv:2509.03910 (v2), https://arxiv.org/abs/2509.03910. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,8 +23,8 @@ import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Pushforward
 /-!
 # Variational Loss Formulation and Quantitative Wasserstein Approximation
 
-This module formalizes Section 3.3 (`\label{cor:J1J2}` and `\label{eq:appr1}`–`\label{eq:appr4}`)
-of Brune, Carioni, van Leeuwen, and Veenstra (`arXiv:2509.03910v1`) under standard Lean axioms.
+This module formalizes Section 3.3 (Lemma 3.7 and Corollary 3.8, Eqs. (13)–(16))
+of Brune, Carioni, van Leeuwen, and Veenstra (`arXiv:2509.03910v2`) under standard Lean axioms.
 
 Given an invertible candidate map $S : E_U \times E_Y \simeq^m E_X \times E_F$ with inverse
 $R = S^{-1}$, reference measures $\mu_X, \mu_Y$, and target joint measure $\mu_{U,F}$, Section 3.3
@@ -54,10 +54,10 @@ conditions, and establishes quantitative stability bounds when $\mathcal{M} = W_
   `Papers.arxiv_2509_03910.lossJ3_eq_zero_iff_lossJ4_eq_zero`,
   `Papers.arxiv_2509_03910.lossJ2_eq_zero_of_lossJ3_of_lossJ1`, and
   `Papers.arxiv_2509_03910.lossJ1_eq_zero_of_lossJ2_of_lossJ4`: the five variational zero-loss
-  equivalences and implications (`\label{cor:J1J2}` i)–v)), plus
+  equivalences and implications (Lemma 3.7 i)–v)), plus
   `Papers.arxiv_2509_03910.isReversibleSimulator_iff_losses_eq_zero`.
 * `Papers.arxiv_2509_03910.wassersteinLoss_variational_iff`: specialization of all five parts of
-  `\label{cor:J1J2}` directly to $p$-Wasserstein distance `TauCeti.wassersteinEDist p`
+  Lemma 3.7 directly to $p$-Wasserstein distance `TauCeti.wassersteinEDist p`
   ($1 \le p < \infty$) with zero abstract callback binders.
 * `Papers.arxiv_2509_03910.wassersteinLossJ4_le_of_lossJ3_le`,
   `Papers.arxiv_2509_03910.wassersteinLossJ3_le_of_lossJ4_le`,
@@ -68,22 +68,22 @@ conditions, and establishes quantitative stability bounds when $\mathcal{M} = W_
 
 ## Source correspondence
 
-* Lemma 3.7 (`\label{cor:J1J2}`, lines 703–733): `lossJ1_eq_zero_iff`, `lossJ2_eq_zero_iff`,
+* Lemma 3.7 (lines 703–733): `lossJ1_eq_zero_iff`, `lossJ2_eq_zero_iff`,
   `lossJ3_eq_zero_iff_lossJ4_eq_zero`, `lossJ2_eq_zero_of_lossJ3_of_lossJ1`,
   `lossJ1_eq_zero_of_lossJ2_of_lossJ4`, `wassersteinLoss_variational_iff`.
-* Corollary 3.8 (`\label{eq:appr1}`,
+* Corollary 3.8 (Eqs. (13)–(16),
   lines 736–782): `wassersteinLossJ4_le_of_lossJ3_le`, `wassersteinLossJ3_le_of_lossJ4_le`,
   `wassersteinLossJ2_le_of_add_le`, `wassersteinLossJ1_le_of_add_le`,
   `wassersteinLoss_approx_bounds`.
 
 ## Formalization Notes
 
-* Minor notation shifts in Lemma 3.7 (`\label{cor:J1J2}`, lines 715–732 of
-  `reversible_simulator.tex` in `arXiv:2509.03910v1`): the statement writes $\pi_\Y$ and $\pi_\X$
+* Minor notation shifts in Lemma 3.7 (lines 715–732 of
+  `reversible_simulator.tex` in `arXiv:2509.03910v2`): the statement writes $\pi_\Y$ and $\pi_\X$
   for the reference measures $\mu_\Y$ and $\mu_\X$ introduced on line 704, and the proof writes
   $S(\y, \u)$, $S_2(\y, \u)$, and $\pi_{\F \times \X}$ with transposed argument order where the
   definition uses $S(\u, \y)$, $S_2(\u, \y)$, and $\mu_\X \otimes \mu_\F$. All mathematical claims
-  i)–v) and quantitative bounds \eqref{eq:appr1}–\eqref{eq:appr4} hold verbatim once stated with
+  i)–v) and quantitative bounds Eqs. (13)–(16) hold verbatim once stated with
   consistent reference measures $\mu_X, \mu_Y$ and argument order $(u, y)$ / $(x, f)$.
 -/
 
@@ -131,7 +131,7 @@ theorem measurable_posteriorGraphMap (S : E_U × E_Y ≃ᵐ E_X × E_F) :
 
 /-- Composing `posteriorGraphMap S` with $S$ recovers `likelihoodGraphMap S`, since
 $R_1(S(u, y)) = (S^{-1}(S(u, y)))_1 = u$ (key algebraic step in the proofs of Lemma 3.7 iv) and
-Corollary 3.8 \eqref{eq:appr3}). -/
+Corollary 3.8, Eq. (15)). -/
 @[simp]
 theorem posteriorGraphMap_comp_sim (S : E_U × E_Y ≃ᵐ E_X × E_F) :
     posteriorGraphMap S ∘ S = likelihoodGraphMap S := by
@@ -139,7 +139,7 @@ theorem posteriorGraphMap_comp_sim (S : E_U × E_Y ≃ᵐ E_X × E_F) :
 
 /-- Composing `likelihoodGraphMap S` with $R = S^{-1}$ recovers `posteriorGraphMap S`, since
 $S_2(S^{-1}(x, f)) = (S(S^{-1}(x, f)))_2 = f$ (key algebraic step in Lemma 3.7 v) and Corollary
-3.8 \eqref{eq:appr4}). -/
+3.8, Eq. (16)). -/
 @[simp]
 theorem likelihoodGraphMap_comp_symm (S : E_U × E_Y ≃ᵐ E_X × E_F) :
     likelihoodGraphMap S ∘ S.symm = posteriorGraphMap S := by
@@ -435,7 +435,7 @@ noncomputable def wassersteinLossJ4
     (toLpProdMeasure ((μ_X.prod μ_UF.snd).map S.symm))
     (toLpProdMeasure (μ_UF.fst.prod μ_Y))
 
-/-- **Concrete $p$-Wasserstein Variational Lemma** (`\label{cor:J1J2}` for $\mathcal{M} = W_p$,
+/-- **Concrete $p$-Wasserstein Variational Lemma** (Lemma 3.7 for $\mathcal{M} = W_p$,
 $1 \le p < \infty$): all five statements i)–v) of the Variational Lemma hold unconditionally for
 the $p$-Wasserstein losses on Polish metric spaces without any callback hypotheses. -/
 theorem wassersteinLoss_variational_iff
@@ -629,7 +629,7 @@ theorem lipschitzWith_onLpProd_likelihoodGraphMap
     pow_le_pow_left₀ dist_nonneg hS2_le 2
   linarith [show ((α : ℝ) * dist z w) ^ 2 = (α : ℝ) ^ 2 * dist z w ^ 2 by ring]
 
-/-- **Quantitative Wasserstein Approximation, bound 1** (`\label{eq:appr1}`, lines 738–740):
+/-- **Quantitative Wasserstein Approximation, bound 1** (Eq. (13), lines 738–740):
 if $R = S^{-1}$ is $\alpha$-Lipschitz on $\ell^2$-products, then
 $\mathcal{J}_4(R) \le \alpha \, \mathcal{J}_3(S)$, so $\mathcal{J}_3(S) \le \varepsilon$ implies
 $\mathcal{J}_4(R) \le \alpha \varepsilon$. -/
@@ -673,7 +673,7 @@ theorem wassersteinLossJ4_le_of_lossJ3_le
           rw [TauCeti.wassersteinEDist_comm hdXF, wassersteinLossJ3]
     _ ≤ (α : ℝ≥0∞) * ε := mul_le_mul_right hε _
 
-/-- **Quantitative Wasserstein Approximation, bound 2** (`\label{eq:appr2}`, lines 741–743):
+/-- **Quantitative Wasserstein Approximation, bound 2** (Eq. (14), lines 741–743):
 if $S$ is $\alpha$-Lipschitz on $\ell^2$-products, then
 $\mathcal{J}_3(S) \le \alpha \, \mathcal{J}_4(R)$, so $\mathcal{J}_4(R) \le \varepsilon$ implies
 $\mathcal{J}_3(S) \le \alpha \varepsilon$. -/
@@ -717,7 +717,7 @@ theorem wassersteinLossJ3_le_of_lossJ4_le
           rw [TauCeti.wassersteinEDist_comm hdUY, wassersteinLossJ4]
     _ ≤ (α : ℝ≥0∞) * ε := mul_le_mul_right hε _
 
-/-- **Quantitative Wasserstein Approximation, bound 3** (`\label{eq:appr3}`, lines 745–747 &
+/-- **Quantitative Wasserstein Approximation, bound 3** (Eq. (15), lines 745–747 &
 767–780): for $1 \le p$, if $R = S^{-1}$ is $\alpha$-Lipschitz on $\ell^2$-products, then
 $$\mathcal{J}_2(R) \le \sqrt{1 + \alpha^2}\,\mathcal{J}_3(S) + \mathcal{J}_1(S),$$
 and therefore $\mathcal{J}_1(S) + \mathcal{J}_3(S) \le \varepsilon$ implies
@@ -802,7 +802,7 @@ theorem wassersteinLossJ2_le_of_add_le
     _ ≤ (K : ℝ≥0∞) * ε := mul_le_mul_right hε _
     _ = ENNReal.ofReal (Real.sqrt (1 + (α : ℝ) ^ 2)) * ε := by rw [hK_eq]
 
-/-- **Quantitative Wasserstein Approximation, bound 4** (`\label{eq:appr4}`, lines 749–751):
+/-- **Quantitative Wasserstein Approximation, bound 4** (Eq. (16), lines 749–751):
 for $1 \le p$, if $S$ is $\alpha$-Lipschitz on $\ell^2$-products, then
 $$\mathcal{J}_1(S) \le \sqrt{1 + \alpha^2}\,\mathcal{J}_4(R) + \mathcal{J}_2(R),$$
 and therefore $\mathcal{J}_2(R) + \mathcal{J}_4(R) \le \varepsilon$ implies
@@ -889,8 +889,8 @@ theorem wassersteinLossJ1_le_of_add_le
     _ ≤ (K : ℝ≥0∞) * ε := mul_le_mul_right hε _
     _ = ENNReal.ofReal (Real.sqrt (1 + (α : ℝ) ^ 2)) * ε := by rw [hK_eq]
 
-/-- **Combined Bi-Lipschitz Wasserstein Approximation Corollary** (`\label{eq:appr1}`–
-`\label{eq:appr4}`, lines 736–752): if $1 \le p < \infty$ and $S$ is bi-Lipschitz with constant
+/-- **Combined Bi-Lipschitz Wasserstein Approximation Corollary** (Corollary 3.8, Eqs. (13)–(16),
+lines 736–752): if $1 \le p < \infty$ and $S$ is bi-Lipschitz with constant
 $\alpha$ (both $S$ and $R = S^{-1}$ are $\alpha$-Lipschitz on $\ell^2$-products), then all four
 quantitative stability implications hold simultaneously. -/
 theorem wassersteinLoss_approx_bounds

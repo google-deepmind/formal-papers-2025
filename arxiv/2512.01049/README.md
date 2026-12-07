@@ -1,5 +1,7 @@
 # A Fast Algorithm for Finding Minimum Weight Cycles in Mining Cyclic Graph Topologies
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Heman Shakeri, Torben Amtoft, Behnaz Moradi-Jamei, Nathan Albin, and
 Pietro Poggi-Corradini, *"A Fast Algorithm for Finding Minimum Weight Cycles in Mining Cyclic Graph
 Topologies"*, `arXiv:2512.01049v1`.
@@ -13,7 +15,7 @@ mathematical propositions or theorems. During formalization, Algorithm 1's verte
 (referred to in the paper's prose as Lines 30–36, corresponding to Lines 24–27 in the compiled
 algorithm; Lemma 3, Lemma 2 Invariant (16), and Theorem 3) was found to be false as stated;
 standard-Lean-axioms counterexamples are proved in `NoCutoffDisproof.lean` and
-`VertexDiscardingDisproof.lean` (see `## Formalization Notes` and `## Refuted Key Results` below),
+`VertexDiscardingDisproof.lean` (see `## Formalization Notes` below),
 while core Algorithm 1 without the vertex-discarding step is proved sound in
 `OuterLoopAndCorrectness.lean`.
 
@@ -60,11 +62,13 @@ algorithm) were found not to hold as stated under the paper's standing hypothese
    `mwcCounterexampleCycle` of length $18$), processing `init 0` yields $\gamma = 19$ while
    preserving `OuterLoopInvariant`, and processing `root 0` next triggers the vertex-discarding
    step ($\ell_{\mathrm{best}} = 20 > 19$, $d_{\mathrm{to\_cycle}} = 4$,
-   $d^+_{\min} = 24 < 28.5 = 3\gamma / 2$) and discards `mwc 0`, refuting Lemma 3 and Lemma 2
-   Invariant (16) (`Papers.arxiv_2512_01049.disproof_lem_vertex_discarding`). Completing the
+   $d^+_{\min} = 24 < 28.5 = 3\gamma / 2$) and discards `mwc 0`, negating Lemma 3 and Lemma 2
+   Invariant (16) (`Papers.arxiv_2512_01049.disproof_lem_vertex_discarding` in
+   `Papers/arxiv_2512_01049/VertexDiscardingDisproof.lean`). Completing the
    remaining outer-loop iterations yields $V_{\mathrm{active}} \subseteq X$ with
    $\gamma = 19 \neq 18 = \mathrm{mwcLength}(G, w)$
-   (`Papers.arxiv_2512_01049.disproof_thm_overall_correctness`).
+   (`Papers.arxiv_2512_01049.disproof_thm_overall_correctness` in
+   `Papers/arxiv_2512_01049/VertexDiscardingDisproof.lean`).
 3. **Sound core algorithm without vertex discarding**: Lemma 2 Invariants (14)–(15) hold
    unconditionally for exact Algorithm 1 (`lem_outer_gamma_invariants`), Remark 1 holds
    (`rem_practical_discarding`), vertex exclusion holds whenever $d^+(x, c) = d^+(x)$
@@ -72,7 +76,7 @@ algorithm) were found not to hold as stated under the paper's standing hypothese
    (prose Lines 30–36 / compiled Lines 24–27) satisfies all three outer-loop invariants (14)–(16)
    (`lem_outer_no_discard`) and terminates with $\gamma = \ell(c^*) = \mathrm{mwcLength}(G, w)$
    (`thm_overall_correctness_no_discard`, non-vacuity witness
-   `nonvacuity_thm_overall_correctness_no_discard`).
+   `nonvacuity_thm_overall_correctness_no_discard`) in `OuterLoopAndCorrectness.lean`.
 4. **Algorithm 2 early-exit guard (compiled Algorithm 2 Lines 17 and 19, `main.tex:626, 629`; Section 3.2 `main.tex:470`)**:
    Literal Lines 17 and 19 of compiled Algorithm 2 (`main.tex:626, 629`) execute `break` whenever
    `L_viol` or `L'_new` is empty, even when searching a strictly pruned view
@@ -87,19 +91,10 @@ algorithm) were found not to hold as stated under the paper's standing hypothese
    (`algo2_convergence_of_full_graph_no_violation`, `Algo2Run_convergence`,
    `algo2_nonvacuity_witness`, `nonvacuity_algo2_run_convergence`).
 
-## Refuted Key Results
-
-The following three claims from Section 2.2 concerning Algorithm 1 with its vertex-discarding step
-(referred to in the paper's prose as Lines 30–36, corresponding to Lines 24–27 in the compiled
-algorithm) are refuted under all standing and local hypotheses using standard Lean axioms only:
-
-- **Lemma 3 (`main.tex:363-392`, `arXiv:2512.01049v1`)** — refuted even without any $\gamma / 2$ cutoff (`Q = Set.univ`) by `Papers.arxiv_2512_01049.disproof_lem_vertex_discarding_no_cutoff` (`Papers/arxiv_2512_01049/NoCutoffDisproof.lean`, on the 8-vertex connected graph `noCutoffGraph`) and in full end-to-end Algorithm 1 execution (with vertex discarding) by `Papers.arxiv_2512_01049.disproof_lem_vertex_discarding` (`Papers/arxiv_2512_01049/VertexDiscardingDisproof.lean`, on the 18-vertex connected graph `mwcCounterexampleGraph`; standing-hypothesis non-vacuity witness: `Papers.arxiv_2512_01049.nonvacuity_algo1_counterexample`).
-- **Lemma 2, Invariant (16) (`main.tex:333`, `arXiv:2512.01049v1`)** — refuted for exact Algorithm 1 with vertex discarding by `Papers.arxiv_2512_01049.disproof_lem_vertex_discarding` (`Papers/arxiv_2512_01049/VertexDiscardingDisproof.lean`).
-- **Theorem 3 (`main.tex:396-410`, `arXiv:2512.01049v1`)** — refuted for exact Algorithm 1 with vertex discarding by `Papers.arxiv_2512_01049.disproof_thm_overall_correctness` (`Papers/arxiv_2512_01049/VertexDiscardingDisproof.lean`), which exhibits a complete execution terminating with $V_{\mathrm{active}} \subseteq X$ and $\gamma = 19 \neq 18 = \mathrm{mwcLength}(G, w)$.
-
-**Dependent downstream claims omitted (depend on refuted Lemma 3, Lemma 2 Invariant (16), and Theorem 3):** positive correctness claims of Lemma 3 (`main.tex:363-392`), Lemma 2 Invariant (16) (`main.tex:333`), and Theorem 3 (`main.tex:396-410`) when Algorithm 1's vertex-discarding step (prose Lines 30–36 / compiled Lines 24–27) is active (no `(hFalse : ...) → ...` conditional wrappers are included; all remaining theorems in Sections 1–4 are proved).
-
-By contrast, Lemma 2 Invariants (14)–(15) (`lem_outer_gamma_invariants`), Remark 1 (`rem_practical_discarding`), vertex exclusion when $d^+(x, c) = d^+(x)$ (`thm_exclude_vertices_of_delta_le`), and core Algorithm 1 without vertex discarding (`lem_outer_no_discard`, `thm_overall_correctness_no_discard`, and `nonvacuity_thm_overall_correctness_no_discard`) are proved in `OuterLoopAndCorrectness.lean`.
+**Dependent downstream claims omitted:** positive correctness claims of Lemma 3 (`main.tex:363-392`),
+Lemma 2 Invariant (16) (`main.tex:333`), and Theorem 3 (`main.tex:396-410`) when Algorithm 1's
+vertex-discarding step (prose Lines 30–36 / compiled Lines 24–27) is active (no `(hFalse : ...) → ...`
+conditional wrappers are included; all remaining theorems in Sections 1–4 are proved).
 
 ## Canonical Carriers & Mathematical Overview
 

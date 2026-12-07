@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Dor Tsur, Carol Xuan Long, Claudio Mayrink
    Verdun, Hsiang Hsu, Chen-Fu Chen, Haim Permuter, Sajani Vithana, Flavio P. Calmon,
    "HeavyWater and SimplexWater: Distortion-Free LLM Watermarks for Low-Entropy Next-Token
-   Predictions", arXiv:2506.06409 (v1), https://arxiv.org/abs/2506.06409v1. Original paper
+   Predictions", arXiv:2506.06409 (v2), https://arxiv.org/abs/2506.06409v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,6 +18,7 @@ public import TauCeti.Probability.Distributions.Gumbel.Basic
 public import TauCeti.Probability.Distributions.Gumbel.Moments
 public import TauCeti.Probability.Distributions.Gumbel.PDF
 
+import Mathlib.Probability.StrongLaw
 import TauCeti.Probability.Distributions.Logistic.Gumbel
 
 /-!
@@ -25,7 +26,7 @@ import TauCeti.Probability.Distributions.Logistic.Gumbel
 
 This module formalizes Theorem 3 (`thm:gumbel_as_ot`) of Tsur, Long, Mayrink Verdun, Hsu, Chen,
 Permuter, Vithana, and Calmon, *"HeavyWater and SimplexWater: Distortion-Free LLM Watermarks for
-Low-Entropy Next-Token Predictions"*, `arXiv:2506.06409v1`.
+Low-Entropy Next-Token Predictions"*, `arXiv:2506.06409v2`.
 
 When the score random variables $f(x, s)$ are sampled i.i.d. from $\mathrm{Gumbel}(0, 1)$, the
 population dual objective reduces to a log-sum-exp variational problem whose unique normalized
@@ -61,10 +62,12 @@ trick establishes that, on a single full-measure event as $k \to \infty$:
 
 ## Formalization Notes
 
-None in this module.
+See `README.md#formalization-notes`: `gumbel_unique_minimizer`, `gumbelMax_prob_optPot`,
+`thm_gumbel_as_ot`, and `gumbel_as_ot_coupling_tendsto_ae` explicitly assume full token support
+`∀ i : ι, 0 < (p i).toReal` so `Real.log (p i).toReal` is finite and the dual problem is coercive.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_06409
 
@@ -197,7 +200,7 @@ noncomputable def gumbelOptPot {ι : Type*} (p : PMF ι) (i₀ : ι) : NormPot �
   ⟨fun i ↦ Real.log (p i₀).toReal - Real.log (p i).toReal, sub_self _⟩
 
 lemma gumbelOptPot_apply {ι : Type*} (p : PMF ι) (i₀ i : ι) :
-    (gumbelOptPot p i₀).1 i = Real.log (p i₀).toReal - Real.log (p i).toReal := rfl
+    (gumbelOptPot p i₀).1 i = Real.log (p i₀).toReal - Real.log (p i).toReal := (rfl)
 
 variable {ι Ω : Type*} [Fintype ι]
 
@@ -460,7 +463,7 @@ def nearTieSet (α : ι → ℝ) (ε : ℝ) : Set (ι → ℝ) :=
   {v : ι → ℝ | ∃ i j : ι, i ≠ j ∧ |(v i - α i) - (v j - α j)| ≤ ε}
 
 lemma nearTieSet_def (α : ι → ℝ) (ε : ℝ) :
-    nearTieSet α ε = {v : ι → ℝ | ∃ i j : ι, i ≠ j ∧ |(v i - α i) - (v j - α j)| ≤ ε} := rfl
+    nearTieSet α ε = {v : ι → ℝ | ∃ i j : ι, i ≠ j ∧ |(v i - α i) - (v j - α j)| ≤ ε} := (rfl)
 
 /-- Deterministic argmax stability outside `nearTieSet`: if all pairwise gaps exceed `ε` at `αStar`
 and `‖α' - αStar‖ < ε / 2`, then weak argmax at `α'` coincides with strict argmax at `αStar`. -/
@@ -989,17 +992,18 @@ theorem thm_gumbel_as_ot (p : PMF ι) (hp : ∀ i : ι, 0 < (p i).toReal) (i₀ 
       refine Finset.sum_le_sum fun s _ ↦ ?_
       by_cases htie : (fun j ↦ Z s.1 j ω) ∈ nearTieSet αStar.1 ε
       · rw [Set.indicator_of_mem htie, Pi.one_apply, mul_one]
-        exact sum_abs_coupling_sub_gumbelMax_col_le (A_k k) (sampleScore Z k ω) αStar.1 s
+        simpa only [sampleScore_def] using
+          sum_abs_coupling_sub_gumbelMax_col_le (A_k k) (sampleScore Z k ω) αStar.1 s
       · rw [Set.indicator_of_notMem htie, mul_zero, mul_zero]
         have hzero :
             ∀ x : ι,
               |(A_k k).toRealFun (x, s) -
                 if (∀ j ≠ x, Z s.1 j ω - αStar.1 j < Z s.1 x ω - αStar.1 x)
                 then ((k + 1 : ℝ)⁻¹) else 0| = 0 := fun x ↦ by
-          have heq := coupling_col_eq_gumbelMax_of_not_mem_nearTieSet hε.le hdist_k hcs_k htie x
-          change (A_k k).toRealFun (x, s) =
-            if (∀ j ≠ x, Z s.1 j ω - αStar.1 j < Z s.1 x ω - αStar.1 x)
-            then ((k + 1 : ℝ)⁻¹) else 0 at heq
+          have htie' : (fun i ↦ sampleScore Z k ω i s) ∉ nearTieSet αStar.1 ε := by
+            simpa only [sampleScore_def] using htie
+          have heq := coupling_col_eq_gumbelMax_of_not_mem_nearTieSet hε.le hdist_k hcs_k htie' x
+          simp only [sampleScore_def] at heq
           rw [heq, sub_self, abs_zero]
         rw [Finset.sum_eq_zero fun x _ ↦ hzero x]
     have hnn :

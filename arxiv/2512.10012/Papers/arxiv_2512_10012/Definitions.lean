@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mattes Mollenhauer, Christian Fiedler,
    "Fuk-Nagaev inequality in smooth Banach spaces: Optimum bounds for distributions of
-   heavy-tailed martingales", arXiv:2512.10012, https://arxiv.org/abs/2512.10012. Original paper
+   heavy-tailed martingales", arXiv:2512.10012v2, https://arxiv.org/abs/2512.10012v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,10 +17,10 @@ public import Mathlib.Probability.Martingale.Basic
 import Mathlib.MeasureTheory.Function.ConditionalExpectation.CondJensen
 
 /-!
-# Definitions, Truncation Operators, and Conditional Centering Bounds (arXiv:2512.10012)
+# Definitions, Truncation Operators, and Conditional Centering Bounds (arXiv:2512.10012v2)
 
 Foundational definitions and conditional truncation bounds for Mollenhauer–Fiedler (2025),
-*"Fuk–Nagaev inequality in smooth Banach spaces"* (arXiv:2512.10012):
+*"Fuk–Nagaev inequality in smooth Banach spaces"* (`arXiv:2512.10012v2`):
 
 1. **Fuk–Nagaev constant** (`Papers.arxiv_2512_10012.fnConst`):
    $c_{q,D} = \frac{1}{2q} + \min\{\frac{1}{q}, \frac{1}{5}\} + 1 +
@@ -49,7 +49,7 @@ Foundational definitions and conditional truncation bounds for Mollenhauer–Fie
 
 ## Source correspondence
 
-* `main.tex`: `\label{thm:main}`, `\label{eq:assumptions_truncated}`.
+* `main.tex` (Theorem 2.2, lines 240–278; Eq. (4.6), line 911).
 
 ## Source notes
 
@@ -60,7 +60,7 @@ Foundational definitions and conditional truncation bounds for Mollenhauer–Fie
   moment bounds for reference.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_10012
 
@@ -71,7 +71,7 @@ open scoped ENNReal
 
 /-- Explicit constant $c_{q, D} = \frac{1}{2q} + \min\{\frac{1}{q}, \frac{1}{5}\} + 1 +
 \mathbf{1}_{\{q > 3\}} \frac{D^2 q}{3}$ in the Banach-space Fuk–Nagaev inequality. -/
-noncomputable def fnConst (q D : ℝ) : ℝ :=
+@[expose] noncomputable def fnConst (q D : ℝ) : ℝ :=
   1 / (2 * q) + min (1 / q) (1 / 5) + 1 + if 3 < q then D ^ 2 * q / 3 else 0
 
 /-- Definitional equality for `Papers.arxiv_2512_10012.fnConst`. -/
@@ -104,7 +104,7 @@ variable {Ω E : Type*}
 
 /-- Running maximum norm $\max_{1 \le i \le n} \|M_i(\omega)\|$ of `M`, defaulting to `0` at
 `n = 0`. -/
-noncomputable def martingaleRunningMax [SeminormedAddCommGroup E] (M : ℕ → Ω → E) (n : ℕ)
+@[expose] noncomputable def martingaleRunningMax [SeminormedAddCommGroup E] (M : ℕ → Ω → E) (n : ℕ)
     (ω : Ω) : ℝ :=
   if h : 1 ≤ n then (Finset.Icc 1 n).sup' (Finset.nonempty_Icc.mpr h) (fun i ↦ ‖M i ω‖) else 0
 
@@ -180,6 +180,7 @@ section ClampedTrunc
 variable {E : Type*}
 
 /-- Continuous radial **clamped truncation** at radius `L`: `min 1 (L / ‖x‖) • x`. -/
+@[expose]
 noncomputable def clampedTrunc [SeminormedAddCommGroup E] [Module ℝ E] (L : ℝ) (x : E) : E :=
   min 1 (L / ‖x‖) • x
 
@@ -299,7 +300,7 @@ section HardTrunc
 variable {E : Type*}
 
 /-- Discontinuous indicator **hard truncation** at radius `L`: `if ‖x‖ ≤ L then x else 0`. -/
-noncomputable def hardTrunc [Zero E] [Norm E] (L : ℝ) (x : E) : E :=
+@[expose] noncomputable def hardTrunc [Zero E] [Norm E] (L : ℝ) (x : E) : E :=
   if ‖x‖ ≤ L then x else 0
 
 /-- Definitional equality for `Papers.arxiv_2512_10012.hardTrunc`. -/

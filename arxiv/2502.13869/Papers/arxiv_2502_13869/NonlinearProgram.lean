@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sakshi Naik, Lorenz Biegler, Russell Bent,
    Robert Parker, "Variable aggregation for nonlinear optimization problems",
-   arXiv:2502.13869 (v2), https://arxiv.org/abs/2502.13869. Original paper copyright (c) 2026 the
+   arXiv:2502.13869 (v3), https://arxiv.org/abs/2502.13869. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -64,7 +64,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `var-elim.tex` (`arXiv:2502.13869v2`):
+Anchored to `var-elim.tex` (`arXiv:2502.13869v3`):
 * `\label{sec:nlopt}`, `\label{eqn:nlopt}`: `Papers.«arxiv-2502.13869».ConstrainedNLP`,
   `Papers.«arxiv-2502.13869».WithinBounds`,
   `Papers.«arxiv-2502.13869».ConstrainedNLP.IsFeasible`,
@@ -83,7 +83,7 @@ Anchored to `var-elim.tex` (`arXiv:2502.13869v2`):
 
 ## Formalization notes
 
-* `var-elim.tex` (`arXiv:2502.13869v2`, Section 2.1, Equation (2), line 212):
+* `var-elim.tex` (`arXiv:2502.13869v3`, Section 2.1, Equation (2), line 212):
   under the paper's variable-by-constraint Jacobian convention (`∇g ∈ ℝ^{n × m_g}`,
   `∇h ∈ ℝ^{n × m_h}`, lines 200 and 230–231), the primal Lagrangian gradient residual in row 1 of
   the right-hand side is `∇f + ∇g λ + ∇h ν` (`gradVec_nlpLagrangian`, `ipmKKTRhs`) rather than

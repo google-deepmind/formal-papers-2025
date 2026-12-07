@@ -60,7 +60,7 @@ Corresponds to `main-cdc2025.tex`, Section II-C (Problem (7),
 lines 279--286) and Section III-A (`Optimal Signaling`, Proposition 1, lines 307--351).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_02743
 
@@ -71,11 +71,11 @@ open scoped ENNReal NNReal MeasureTheory ProbabilityTheory
 
 section SignalingObjective
 
-/-- Fused-belief signaling objective (`\eqref{Problem 3}` via `\eqref{Eq: Probability of error}`):
+/-- Fused-belief signaling objective (Problem (7) via Eq. (5)):
 conditional error probability of agent $\sim i$ under fusion weight $w_{\mathrm{other}} \in [0, 1]$,
 thresholds $(T_0, T_1)$, local belief $\pi_{\mathrm{other}}$, sender belief $\pi_{\mathrm{own}}$,
 and truthfulness parameter $\alpha \in [0, 1]$. -/
-noncomputable def fusedSignalingObjective (wOther T₀ T₁ : ℝ) (hw0 : 0 ≤ wOther)
+@[expose] noncomputable def fusedSignalingObjective (wOther T₀ T₁ : ℝ) (hw0 : 0 ≤ wOther)
     (hw1 : wOther ≤ 1) (πOther πOwn : BinaryBelief) (α : ℝ) (hα0 : 0 ≤ α) (hα1 : α ≤ 1) :
     ℝ :=
   let πbar := fusedBelief wOther hw0 hw1 πOther (inducedSignaledBelief α hα0 hα1 πOwn)
@@ -104,7 +104,7 @@ theorem fusedSignalingObjective_zero_weight_map (hw0 : 0 ≤ (0 : ℝ)) (hw1 : (
     inducedSignaledBelief_prob, inducedSignaledBelief_prob]
   rfl
 
-/-- **Counterexample 1 to literal `\label{Proposition 2}` (sub-MAP thresholds)**: even at
+/-- **Counterexample 1 to literal Proposition 1 (sub-MAP thresholds, lines 307--351)**: even at
 $w^{\sim i}_n = 0$, when $T^{\sim i}_{\theta^0} = T^{\sim i}_{\theta^1} = 1/5 < 1/2$ and
 $\pi^i_n = [1/10, 9/10]^T$, choosing $\alpha^i = 1/2$ yields continuation error `0` whereas
 $\alpha^i = 0$ yields strictly positive error `1/10`. -/
@@ -130,9 +130,9 @@ theorem proposition2_counterexample_threshold :
   simp only [BinaryBelief.prob_theta1, πOwn]
   norm_num
 
-/-- **Counterexample 2 to literal `\label{Proposition 2}` (positive fusion weight under MAP
-thresholds)**: even with MAP thresholds $T^{\sim i}_{\theta^0} = T^{\sim i}_{\theta^1} = 1/2$, at
-$w^{\sim i}_n = 1/2$, $\pi^{\sim i}_n = [9/20, 11/20]^T$, and $\pi^i_n = [1/10, 9/10]^T$,
+/-- **Counterexample 2 to literal Proposition 1 (positive fusion weight under MAP thresholds,
+lines 307--351)**: even with MAP thresholds $T^{\sim i}_{\theta^0} = T^{\sim i}_{\theta^1} = 1/2$,
+at $w^{\sim i}_n = 1/2$, $\pi^{\sim i}_n = [9/20, 11/20]^T$, and $\pi^i_n = [1/10, 9/10]^T$,
 choosing $\alpha^i = 1/2$ yields fused error `19/40` whereas $\alpha^i = 7/16$ yields `1/2`. -/
 theorem proposition2_counterexample_weight :
     ∃ (wOther : ℝ) (hw0 : 0 ≤ wOther) (hw1 : wOther ≤ 1)
@@ -323,11 +323,12 @@ private lemma spec0_decision_eq_ae (spec0 : CondIIDHypothesisSpec Bool Bool)
       BinaryBelief.prob_theta0, hinv_prob, hy]
     norm_num
 
-/-- **Counterexample 3 to literal `\label{Proposition 2}` (true error probability on a canonical
-conditionally i.i.d. experiment)**: on `asymmetricSignalingSpec`, at iteration $n = 1$ with
-$w^{\mathsf{B}}_1 = 0$ and MAP thresholds $T^{\mathsf{B}}_0 = T^{\mathsf{B}}_1 = 1/2$, the true
-unconditional error probability $\mathbb{P}(D^{\mathsf{B}}_1 \ne \theta)$ under distributional
-fusion is `9/10` at $\alpha^{\mathsf{A}} = 0$ versus `1/2` at $\alpha^{\mathsf{A}} = 1/2$. -/
+/-- **Counterexample 3 to literal Proposition 1 (true error probability on a canonical
+conditionally i.i.d. experiment, lines 307--351)**: on `asymmetricSignalingSpec`, at iteration
+$n = 1$ with $w^{\mathsf{B}}_1 = 0$ and MAP thresholds $T^{\mathsf{B}}_0 = T^{\mathsf{B}}_1 = 1/2$,
+the true unconditional error probability $\mathbb{P}(D^{\mathsf{B}}_1 \ne \theta)$ under
+distributional fusion is `9/10` at $\alpha^{\mathsf{A}} = 0$ versus `1/2` at
+$\alpha^{\mathsf{A}} = 1/2$. -/
 theorem proposition2_counterexample_true_error :
     let err : ∀ (α : ℝ), 0 ≤ α → α ≤ 1 → ℝ := fun α h0 h1 ↦
       let sp := asymmetricSignalingSpec α h0 h1
@@ -515,9 +516,9 @@ private lemma spec_event_obsA0_obsB0_prob (spec : CondIIDHypothesisSpec Bool Boo
     rw [hE_eq, measure_union hdisj hm1, hP0, hP1]
   exact ⟨hP0, hP1, hPE⟩
 
-/-- **Counterexample 4 to literal `\label{Proposition 2}` (true conditional error probability on
-a canonical conditionally i.i.d. experiment)**: on `asymmetricSignalingSpec`, conditioned on the
-positive-probability observation event $E = \{Y^{\mathsf{A}}_0 = \mathrm{true},\,
+/-- **Counterexample 4 to literal Proposition 1 (source label `Proposition 2`, true conditional
+error probability on a canonical conditionally i.i.d. experiment)**: on `asymmetricSignalingSpec`,
+conditioned on the positive-probability observation event $E = \{Y^{\mathsf{A}}_0 = \mathrm{true},\,
 Y^{\mathsf{B}}_0 = \mathrm{true}\}$ ($\mathbb{P}(E) = 29/100 > 0$), at iteration $n = 1$ with
 $w^{\mathsf{B}}_1 = 0$ and MAP thresholds $T^{\mathsf{B}}_0 = T^{\mathsf{B}}_1 = 1/2$, the true
 conditional error probability $\mathbb{P}(D^{\mathsf{B}}_1 \ne \theta \mid E)$ equals `27/29` at

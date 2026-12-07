@@ -1,13 +1,15 @@
 # RODS: Robust Optimization Inspired Diffusion Sampling for Detecting and Reducing Hallucination in Generative Models
 
-Lean 4 formalization of Yiqi Tian, Pengfei Jin, Mingze Yuan, Na Li, Bo Zeng, and Quanzheng Li, *"RODS: Robust Optimization Inspired Diffusion Sampling for Detecting and Reducing Hallucination in Generative Models"* (`arXiv:2507.12201v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Yiqi Tian, Pengfei Jin, Mingze Yuan, Na Li, Bo Zeng, and Quanzheng Li, *"RODS: Robust Optimization Inspired Diffusion Sampling for Detecting and Reducing Hallucination in Generative Models"* (`arXiv:2507.12201v2`).
 
 ## Source & Attribution
 
 - **Title**: *RODS: Robust Optimization Inspired Diffusion Sampling for Detecting and Reducing Hallucination in Generative Models*
 - **Author(s)**: Yiqi Tian, Pengfei Jin, Mingze Yuan, Na Li, Bo Zeng, Quanzheng Li
 - **Copyright**: Copyright © 2025 Yiqi Tian, Pengfei Jin, Mingze Yuan, Na Li, Bo Zeng, Quanzheng Li (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.12201 (`arXiv:2507.12201v1`); arXiv cs.CV (2025)
+- **Source**: https://arxiv.org/abs/2507.12201 (`arXiv:2507.12201v2`); arXiv cs.CV (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -29,7 +31,7 @@ All mathematical definitions, theorems, algorithms, intended-domain non-vacuity 
 
 ## Formalization Notes
 
-All references below are to the compiled LaTeX source `ArXiv_2.tex` of `arXiv:2507.12201v1` strictly before `\end{document}`.
+All references below are to the compiled LaTeX source `ArXiv_2.tex` of `arXiv:2507.12201v2` strictly before `\end{document}`.
 
 1. **Unguarded converse in proximal fixed-point equivalence (`ArXiv_2.tex:270-279`, `ArXiv_2.tex:662-687`, )**:
    - **Statement discrepancy**: Theorem 2 states an unconditional equivalence
@@ -53,7 +55,7 @@ All references below are to the compiled LaTeX source `ArXiv_2.tex` of `arXiv:25
 
 ## Source-to-Module Mapping
 
-| Source Section (`ArXiv_2.tex`, `arXiv:2507.12201v1`) | Lean Module | Main Declarations |
+| Source Section (`ArXiv_2.tex`, `arXiv:2507.12201v2`) | Lean Module | Main Declarations |
 | :--- | :--- | :--- |
 | Section 2.1 (`sec:RW`: Forward SDE, PF-ODE, EDM parameterization, Gaussian convolution) | [DiffusionFoundations.lean](Papers/arxiv_2507_12201/DiffusionFoundations.lean) | `pfOdeVelocity`, `edmPfOdeVelocity`, `edm_integrated_variance`, `pfOdeVelocity_edm_eq`, `edm_parameterizations_eq`, `isoGaussianDensity`, `gaussianMixtureDensity`, `integral_gaussianMixtureDensity_conv`, `mmseDenoiser`, `tweedie_denoiser_eq_smul_gradient` |
 | Section 3 (`thm:equivalence`: Procedure Equivalence) & Appendix A.1 (`contiuation method`, Cases 1–3) | [DiffusionFoundations.lean](Papers/arxiv_2507_12201/DiffusionFoundations.lean) | `tildeWeight`, `continuationReg`, `continuationObj`, `neg_log_gaussianMixtureDensity_eq_continuationObj_add`, `isMinOn_continuationObj_iff`, `setOf_isMinOn_continuationObj_eq`, `isLocalMin_continuationObj_iff`, `continuationObj_zero`, `continuous_continuationObj`, `antitoneOn_continuationReg`, `gradHessian_continuationObj_eq`, `existsUnique_isMinOn_continuationObj_of_large_time`, `exists_isMinOn_continuationObj`, `tendsto_rescaled_continuationObj_sub_atTop` |

@@ -29,14 +29,14 @@ Yoonbok Lee and Łukasz Pańkowski (`arXiv:2502.15364v1`, *Universality of the z
 short intervals*):
 
 * **Exact $L^2$ orthogonality on $C(\delta, \mathrm{univ} \setminus S)$**:
-  `Papers.«arxiv-2502.15364».integral_phaseTorusSet_norm_sum_eulerLog_sq`.
+  `Papers.arxiv_2502_15364.integral_phaseTorusSet_norm_sum_eulerLog_sq`.
 * **Prime-tail upper bound**:
-  `Papers.«arxiv-2502.15364».integral_phaseTorusSet_norm_sum_eulerLog_sq_le`.
+  `Papers.arxiv_2502_15364.integral_phaseTorusSet_norm_sum_eulerLog_sq_le`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2502.15364».integral_phaseTorusSet_norm_sum_eulerLog_sq`
-* `Papers.«arxiv-2502.15364».integral_phaseTorusSet_norm_sum_eulerLog_sq_le`
+* `Papers.arxiv_2502_15364.integral_phaseTorusSet_norm_sum_eulerLog_sq`
+* `Papers.arxiv_2502_15364.integral_phaseTorusSet_norm_sum_eulerLog_sq_le`
 
 ## Source correspondence
 

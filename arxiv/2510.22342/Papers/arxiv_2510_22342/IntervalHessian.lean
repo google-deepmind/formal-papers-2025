@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Krishan Kumar, Ashutosh Sharma, Gauransh
    Dingwani, Nikhil Gupta, Vaishnavi Gupta, Ishan Bajaj, "INTHOP: A Second-Order Globally
-   Convergent Method for Nonconvex Optimization", arXiv:2510.22342 (v1),
+   Convergent Method for Nonconvex Optimization", arXiv:2510.22342 (v4),
    https://arxiv.org/abs/2510.22342. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -63,7 +63,7 @@ illustrative example. All proofs rely only on standard Lean axioms.
 
 ## Source correspondence
 
-From `Version1.tex` (`arXiv:2510.22342v1`, L292–393):
+From `Version1.tex` (`arXiv:2510.22342v4`, L292–393):
 - `Section 3.2` (L292–335): interval Hessian enclosures (`IsIntervalHessianOn`),
   entrywise global min/max united interval Hessian (`unitedIntervalHessian`), Beale's objective
   `Eq. (3.16)` (`bealeObj`) and exact second partials (L309–311), Gaol enclosure

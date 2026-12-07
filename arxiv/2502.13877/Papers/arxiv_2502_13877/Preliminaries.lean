@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ray Li, Nikhil Shagrithaya, "Near-Optimal
-   List-Recovery of Linear Code Families", arXiv:2502.13877 (v1),
+   List-Recovery of Linear Code Families", arXiv:2502.13877 (v2),
    https://arxiv.org/abs/2502.13877. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import TauCeti.InformationTheory.Coding.Matrix
 # Section 2 Preliminaries: Code Parameters, Random Ensembles, and LCL Threshold Hypotheses
 
 This module formalizes Section 2 and Section 2.1 of Ray Li and Nikhil Shagrithaya, *Near-Optimal
-List-Recovery of Linear Code Families* (`arXiv:2502.13877v1`, lines 157–245):
+List-Recovery of Linear Code Families* (`arXiv:2502.13877v2`, lines 157–245):
 
 1. Linear code rate (`codeRate`, `HasRate`), relative minimum Hamming distance
    (`HasRelativeDistance`), column-generator matrix presentation (`IsColumnGeneratorMatrix`) and
@@ -68,7 +68,7 @@ List-Recovery of Linear Code Families* (`arXiv:2502.13877v1`, lines 157–245):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2502.13877v1`), Section 2 and Section 2.1
+* `main.tex` (`arXiv:2502.13877v2`), Section 2 and Section 2.1
   (lines 157–245):
   Equation (2),
   Theorem 2.1,

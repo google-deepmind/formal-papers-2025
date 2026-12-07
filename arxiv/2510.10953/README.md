@@ -1,5 +1,7 @@
 # Distributionally Robust Optimization for Chemotherapy Scheduling under Asymmetric and Multi-Modal Uncertainty (`arXiv:2510.10953`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Qing Zhu, Xian Yu, and Yu-Li Huang, *"Distributionally Robust Optimization
 for Chemotherapy Scheduling under Asymmetric and Multi-Modal Uncertainty"* (`arXiv:2510.10953`).
 
@@ -13,7 +15,7 @@ verification results in `Papers/arxiv-2510.10953/` live strictly inside
 - **Title**: *Distributionally Robust Optimization for Chemotherapy Scheduling under Asymmetric and Multi-Modal Uncertainty*
 - **Author(s)**: Qing Zhu, Xian Yu, Yu-Li Huang
 - **Copyright**: Copyright © 2025 Qing Zhu, Xian Yu, Yu-Li Huang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.10953 (`arXiv:2510.10953`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2510.10953 (`arXiv:2510.10953v1`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: This Lean 4 formalization and companion documentation are an AI-generated mathematical adaptation of the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

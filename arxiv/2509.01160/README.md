@@ -1,7 +1,9 @@
-# Formalization of arXiv:2509.01160v2 — *A LYM inequality for product measures*
+# Formalization of arXiv:2509.01160v1 — *A LYM inequality for product measures*
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 - **Paper**: Gal Yehuda and Amir Yehudayoff, *A LYM inequality for product measures*
-  ([arXiv:2509.01160v2](https://arxiv.org/abs/2509.01160))
+  ([arXiv:2509.01160v1](https://arxiv.org/abs/2509.01160))
 - **Source**: `main.tex` (active text in lines 113–401; lines 402–841
   are commented out in the upstream TeX source)
 - **Root module**: `Papers/arxiv_2509_01160.lean` (`Papers.arxiv_2509_01160`)
@@ -31,7 +33,7 @@ None. (See `## Formalization Notes`.)
 - **Title**: *A LYM Inequality For Product Measures*
 - **Author(s)**: Gal Yehuda, Amir Yehudayoff
 - **Copyright**: Copyright © 2025 Gal Yehuda, Amir Yehudayoff (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.01160 (`arXiv:2509.01160v2`; Discrete Mathematics (2026), DOI: https://doi.org/10.1016/j.disc.2025.114779)
+- **Source**: https://arxiv.org/abs/2509.01160 (`arXiv:2509.01160v1`; Discrete Mathematics (2026), DOI: https://doi.org/10.1016/j.disc.2025.114779)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

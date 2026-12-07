@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. Lakshmanan, "Computational Complexity of
-   Finding Subgroups of a Given Order", arXiv:2503.11238 (v1), https://arxiv.org/abs/2503.11238.
+   Finding Subgroups of a Given Order", arXiv:2503.11238 (v2), https://arxiv.org/abs/2503.11238.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.Algebra.Group.Primary.Decomposition
 
 This module formalizes Section 1.2 (Basic Results), Section 3.1 (Structural Preliminaries), and
 Section 3.2 (Justification of the Removal Step) of K. Lakshmanan, *Computational Complexity of
-Finding Subgroups of a Given Order* (`arXiv:2503.11238v1`).
+Finding Subgroups of a Given Order* (`arXiv:2503.11238v2`).
 
 ## Main declarations
 
@@ -59,7 +59,7 @@ Finding Subgroups of a Given Order* (`arXiv:2503.11238v1`).
 
 ## Source correspondence
 
-- `recnew.tex` (`arXiv:2503.11238v1`):
+- `recnew.tex` (`arXiv:2503.11238v2`):
   - Section 1.2, lines 83--87 (Lagrange's identity): `card_eq_index_mul_card`,
     `card_subgroup_dvd_card`.
   - Section 1.2, lines 89--91 (Theorem 1.1): `exists_subgroup_card_eq_of_dvd_order`.

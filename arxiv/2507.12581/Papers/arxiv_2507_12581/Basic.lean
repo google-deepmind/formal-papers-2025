@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juraj Bodik, Yaxuan Huang, Bin Yu,
    "Cross-World Assumption and Refining Prediction Intervals for Individual Treatment Effects",
-   arXiv:2507.12581 (v1), https://arxiv.org/abs/2507.12581. Original paper copyright (c) 2026
+   arXiv:2507.12581 (v2), https://arxiv.org/abs/2507.12581. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,40 +25,40 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 
 Core definitions and elementary properties from Sections 1–4 of Bodik, Huang, and Yu,
 *Cross-World Assumption and Refining Prediction Intervals for Individual Treatment Effects*
-(`arXiv:2507.12581v1`).
+(`arXiv:2507.12581v2`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2507.12581».crossWorldCorr`: the cross-world conditional correlation
+* `Papers.arxiv_2507_12581.crossWorldCorr`: the cross-world conditional correlation
   $\rho(x) = \mathrm{cor}(Y(1), Y(0) \mid X = x)$ defined via `ProbabilityTheory.pearsonCorr` and
   `ProbabilityTheory.condDistrib`.
-* `Papers.«arxiv-2507.12581».corrAdjEuclidDist`: the correlation-adjusted Euclidean distance
-  $D_\rho(x, y) = \sqrt{x^2 + y^2 - 2 \rho x y}$ (`\label{D_rho_intervals_definition}`), together
+* `Papers.arxiv_2507_12581.corrAdjEuclidDist`: the correlation-adjusted Euclidean distance
+  $D_\rho(x, y) = \sqrt{x^2 + y^2 - 2 \rho x y}$ (`D_rho_intervals_definition`), together
   with nonnegativity, exact evaluations at $\rho \in \{0, -1, 1\}$, and antitonicity in $\rho$.
-* `Papers.«arxiv-2507.12581».cwInterval`, `Papers.«arxiv-2507.12581».cwUpper`,
-  `Papers.«arxiv-2507.12581».cwPlusCIInterval`, `Papers.«arxiv-2507.12581».cwPlusCIUpper`: the
+* `Papers.arxiv_2507_12581.cwInterval`, `Papers.arxiv_2507_12581.cwUpper`,
+  `Papers.arxiv_2507_12581.cwPlusCIInterval`, `Papers.arxiv_2507_12581.cwPlusCIUpper`: the
   $CW(\rho)$ and $CW^{+CI}(\rho)$ ITE prediction intervals and upper bounds
   (`sections/3.tex`, `sections/4.tex`).
-* `Papers.«arxiv-2507.12581».measureReal_eq_integral_condDistrib`,
-  `Papers.«arxiv-2507.12581».marginal_coverage_of_cond_coverage`: disintegration of marginal
+* `Papers.arxiv_2507_12581.measureReal_eq_integral_condDistrib`,
+  `Papers.arxiv_2507_12581.marginal_coverage_of_cond_coverage`: disintegration of marginal
   coverage probabilities and conditional-implies-marginal validity (`sections/1_Introduction.tex`,
   `sections/3.tex`).
-* `Papers.«arxiv-2507.12581».cwVarWeight`, `Papers.«arxiv-2507.12581».cwTangentWeight`,
-  `Papers.«arxiv-2507.12581».rhoLowerUnrestricted`, `Papers.«arxiv-2507.12581».rhoLowerPosCov`:
+* `Papers.arxiv_2507_12581.cwVarWeight`, `Papers.arxiv_2507_12581.cwTangentWeight`,
+  `Papers.arxiv_2507_12581.rhoLowerUnrestricted`, `Papers.arxiv_2507_12581.rhoLowerPosCov`:
   auxiliary-data lower bounds (`sections/2.tex`) and coverage-variance weights (`sections/4.tex`).
-* `Papers.«arxiv-2507.12581».crossWorldCorr_additive_exogenous`,
-  `Papers.«arxiv-2507.12581».crossWorldCorr_eq_one_of_const_effect`,
-  `Papers.«arxiv-2507.12581».crossWorldCorr_latent_additive`,
-  `Papers.«arxiv-2507.12581».crossWorldCorr_nonadditive_gaussian_sq_eq_zero`,
-  `Papers.«arxiv-2507.12581».avgTreatmentEffect_eq_zero_of_sharp_null`,
-  `Papers.«arxiv-2507.12581».exists_avgTreatmentEffect_eq_zero_and_not_sharp_null`: Section 1–2
+* `Papers.arxiv_2507_12581.crossWorldCorr_additive_exogenous`,
+  `Papers.arxiv_2507_12581.crossWorldCorr_eq_one_of_const_effect`,
+  `Papers.arxiv_2507_12581.crossWorldCorr_latent_additive`,
+  `Papers.arxiv_2507_12581.crossWorldCorr_nonadditive_gaussian_sq_eq_zero`,
+  `Papers.arxiv_2507_12581.avgTreatmentEffect_eq_zero_of_sharp_null`,
+  `Papers.arxiv_2507_12581.exists_avgTreatmentEffect_eq_zero_and_not_sharp_null`: Section 1–2
   causal and domain-reasoning benchmarks.
 
 ## Source correspondence
 
-* `\label{rho_definition}` (`sections/1_Introduction.tex:12-23`): `crossWorldCorr`,
+* `rho_definition` (`sections/1_Introduction.tex:12-23`): `crossWorldCorr`,
   `crossWorldCorr_additive_exogenous`.
-* `\label{marginal_coverage_definition}`, `\label{def_cond_coverage}`
+* `marginal_coverage_definition`, `def_cond_coverage`
   (`sections/1_Introduction.tex:41-49`, `sections/3.tex:10-18`):
   `measureReal_eq_integral_condDistrib`, `marginal_coverage_of_cond_coverage`.
 * `sections/2.tex:23-24` (Fisher sharp null vs. Neyman null):
@@ -68,7 +68,7 @@ Core definitions and elementary properties from Sections 1–4 of Bodik, Huang, 
   `crossWorldCorr_nonadditive_gaussian_sq_eq_zero`.
 * `sections/2.tex:68-86` (constant-effect & latent-structure benchmarks):
   `crossWorldCorr_eq_one_of_const_effect`, `crossWorldCorr_latent_additive`.
-* `\label{D_rho_intervals_definition}` (`sections/3.tex:39-50`), `\label{Naive_definition}`
+* `D_rho_intervals_definition` (`sections/3.tex:39-50`), `Naive_definition`
   (`sections/appendix_C_simulations.tex:8-9`): `corrAdjEuclidDist`, `cwInterval`, `cwUpper`,
   `naiveITEInterval`, `cwInterval_neg_one_eq_naiveITEInterval`.
 * `sections/4.tex:66-76` ($CW^{+CI}(\rho)$ definition): `cwPlusCIInterval`, `cwPlusCIUpper`.
@@ -241,7 +241,7 @@ theorem cwInterval_def (ρ τHat l₀ u₀ l₁ u₁ : ℝ) :
 
 /-- The naive Minkowski-difference ITE prediction set
 $C_{\mathrm{ITE}}^{\mathrm{naive}} = \{c_1 - c_0 : c_1 \in C_1,\, c_0 \in C_0\}$
-(`\label{Naive_definition}`, `sections/appendix_C_simulations.tex:8-9`). -/
+(`Naive_definition`, `sections/appendix_C_simulations.tex:8-9`). -/
 def naiveITEInterval (C₀ C₁ : Set ℝ) : Set ℝ :=
   {y : ℝ | ∃ c₁ ∈ C₁, ∃ c₀ ∈ C₀, y = c₁ - c₀}
 

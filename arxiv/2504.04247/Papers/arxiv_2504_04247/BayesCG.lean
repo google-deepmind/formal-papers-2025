@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Niall Vyas, Disha Hegde, Jon Cockayne,
-   "Randomised Postiterations for Calibrated BayesCG", arXiv:2504.04247 (v1),
+   "Randomised Postiterations for Calibrated BayesCG", arXiv:2504.04247 (v2),
    https://arxiv.org/abs/2504.04247. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

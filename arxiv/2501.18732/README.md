@@ -1,11 +1,13 @@
-# Formalization of arXiv:2501.18732v1 — *Optimizing Bidding Curves for Renewable Energy in Two-Settlement Electricity Markets*
+# Formalization of arXiv:2501.18732v2 — *Optimizing Bidding Curves for Renewable Energy in Two-Settlement Electricity Markets*
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Optimizing Bidding Curves for Renewable Energy in Two-Settlement Electricity Markets*
 - **Authors**: Dongwei Zhao, Stefanos Delikaraoglou, Vladimir Dvorkin, Alberto J. Lamadrid L., Audun Botterud
 - **Copyright**: Copyright © 2025 Dongwei Zhao, Stefanos Delikaraoglou, Vladimir Dvorkin, Alberto J. Lamadrid L., and Audun Botterud (retained under CC BY 4.0; no explicit copyright notice was supplied in `Main_text.tex`)
-- **Source**: [`https://arxiv.org/abs/2501.18732`](https://arxiv.org/abs/2501.18732) (`arXiv:2501.18732v1`, `eess.SY`, 2025; DOI [`https://doi.org/10.1109/PMAPS70385.2026.11762301`](https://doi.org/10.1109/PMAPS70385.2026.11762301); compiled source `Main_text.tex`)
+- **Source**: [`https://arxiv.org/abs/2501.18732`](https://arxiv.org/abs/2501.18732) (`arXiv:2501.18732v2`, `eess.SY`, 2025; DOI [`https://doi.org/10.1109/PMAPS70385.2026.11762301`](https://doi.org/10.1109/PMAPS70385.2026.11762301); compiled source `Main_text.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — canonical URL [`https://creativecommons.org/licenses/by/4.0/`](https://creativecommons.org/licenses/by/4.0/) and legalcode [`https://creativecommons.org/licenses/by/4.0/legalcode`](https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The source work is provided "as is" without warranties or representations of any kind (see Section 5 of CC BY 4.0, [`https://creativecommons.org/licenses/by/4.0/legalcode`](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: This Lean 4 formalization (the modules under `Papers/arxiv_2501_18732/` and `Papers/arxiv_2501_18732.lean`), together with `README.md`, is an AI-generated mathematical formalization adapted from the source preprint by translating and formalizing its mathematical definitions, theorem statements, and proofs in Lean 4.
@@ -17,7 +19,7 @@
 - **Library dependencies**: `Mathlib` and `PaperLib.Optimization.{StochasticProgramming.Basic,LinearProgramming.UnrestrictedDual,PerspectiveCut.Basic}`.
 - **Umbrella module**: [`Papers/arxiv_2501_18732.lean`](Papers/arxiv_2501_18732/) (`Papers.arxiv_2501_18732`).
 - **Scope notes**:
-  - Formalizes every mathematical definition, market-clearing formulation, bilevel optimization problem, equivalence theorem, corollary, duality/relaxation theorem, and benchmark ordering inequality in `arXiv:2501.18732v1` (Sections 2–5 and Appendix A).
+  - Formalizes every mathematical definition, market-clearing formulation, bilevel optimization problem, equivalence theorem, corollary, duality/relaxation theorem, and benchmark ordering inequality in `arXiv:2501.18732v2` (Sections 2–5 and Appendix A).
   - Sections 5.2, 5.4, and 5.5 present empirical computational simulations on a 1576-bus NYISO test system (reporting hourly simulation costs $S^{\mathrm{MyD}} = \$430\mathrm{k}$, $S^{\mathrm{BiD}} = \$275\mathrm{k}$, and $S^{\mathrm{StD}} = \$263\mathrm{k}$ in Figures 3–5); those empirical simulation datasets and plots are outside the formal mathematical statements proved in Lean. To witness joint satisfiability and strict separation across all formulations (`160 = S^{StD} < 200 = S^{BiD} = S^{BiD-q} < 220 = S^{MyD} < 240 = S^{BiD}(20)`), [`Witnesses.lean`](Papers/arxiv_2501_18732/Witnesses.lean) and [`SeparationWitnesses.lean`](Papers/arxiv_2501_18732/SeparationWitnesses.lean) construct an explicit two-bus physical electricity market and prove exact closed-form optimal values for every model.
   - Routine mathematical hypotheses left tacit in the preprint — nonnegative VRE bidding prices $C_{k,t,s}^W \ge 0$ in Theorem 1 (matching Section 2.1's standing assumption), physical generator/network/probability conditions (`TwoSettlementMarket.IsPhysical`) for uniform lower-boundedness and benchmark dominance, and nonemptiness of feasible cost sets for $\inf$ inequalities — are stated explicitly in the Lean theorem signatures.
 

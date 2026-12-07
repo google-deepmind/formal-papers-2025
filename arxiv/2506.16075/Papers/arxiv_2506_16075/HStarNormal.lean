@@ -17,7 +17,7 @@ public import Papers.arxiv_2506_16075.HStarClosed
 
 This module formalizes Definition 1.8, Remark 1.9, Example 1.10, and Theorem 1.11 of Neeraj Kumar
 Tomar, M. C. Sharma, and Amit Ujlayan, *H\*-Normal Spaces and Some Related Functions*
-(`arXiv:2506.16075v1`):
+(`arXiv:2506.16075v2`):
 
 1. **$H^*$-normal spaces (`IsHStarNormalSpace`)**: topological spaces in which any two disjoint
    closed subsets are separated by disjoint $H^*$-open neighborhoods (Definition 1.8).
@@ -65,17 +65,17 @@ Tomar, M. C. Sharma, and Amit Ujlayan, *H\*-Normal Spaces and Some Related Funct
 
 ## Source correspondence
 
-- `arXiv:2506.16075v1`, Section 1, Definition 1.8 (`main.tex` lines 252–254):
+- `arXiv:2506.16075v2`, Section 1, Definition 1.8 (`main.tex` lines 252–254):
   `IsHStarNormalSpace`, `isHStarNormalSpace_def`, `isHStarNormalSpace_iff`.
-- `arXiv:2506.16075v1`, Section 1, Remark 1.9 (`main.tex` lines 255–268):
+- `arXiv:2506.16075v2`, Section 1, Remark 1.9 (`main.tex` lines 255–268):
   `NormalSpace.toIsHStarNormalSpace`, `IsGNormalSpace.toIsHStarNormalSpace`,
   `fin4HStarNormalNotNormalTopology`, `isHStarNormalSpace_fin4HStarNormalNotNormal`,
   `not_normalSpace_fin4HStarNormalNotNormal`, `not_isGNormalSpace_fin4HStarNormalNotNormal`,
   `not_exists_isGNormalSpace_not_normalSpace`.
-- `arXiv:2506.16075v1`, Section 1, Example 1.10 (`main.tex` lines 270–280):
+- `arXiv:2506.16075v2`, Section 1, Example 1.10 (`main.tex` lines 270–280):
   `fin4Ex10Topology`, `normalSpace_fin4Ex10`, `isGNormalSpace_fin4Ex10`,
   `isHStarNormalSpace_fin4Ex10`, `not_isClosed_singleton_three_fin4Ex10`.
-- `arXiv:2506.16075v1`, Section 1, Theorem 1.11 (`main.tex` lines 282–310):
+- `arXiv:2506.16075v2`, Section 1, Theorem 1.11 (`main.tex` lines 282–310):
   `isHStarNormalSpace_tfae`, `isHStarNormalSpace_iff_closed_cover`,
   `isHStarNormalSpace_iff_between`.
 -/

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alejandro González Nevado, "Order
-   Structures around Evolution Algebras", arXiv:2505.01444, https://arxiv.org/abs/2505.01444.
+   Structures around Evolution Algebras", arXiv:2505.01444v1, https://arxiv.org/abs/2505.01444.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the evolution-ideal evlattice theory, definable lattices over and below a
 subset, Zorn's theorem, cuts of unicity, and uniqueness criteria for extrema from Section 3 of
-Alejandro González Nevado's *Order Structures around Evolution Algebras* (`arXiv:2505.01444`).
+Alejandro González Nevado's *Order Structures around Evolution Algebras* (`arXiv:2505.01444v1`).
 
 ## Main declarations
 
@@ -56,19 +56,19 @@ Alejandro González Nevado's *Order Structures around Evolution Algebras* (`arXi
 
 ## Formalization notes
 
-- In `arXiv:2505.01444` (line 528), the definition of a supremum-semilatticed algebra quantifies
+- In `arXiv:2505.01444v1` (line 528), the definition of a supremum-semilatticed algebra quantifies
   over all subsets `S ⊆ A` without requiring `0 ∈ S`. For `S = ∅` (or any `S` omitting `0`),
   `Evidb(S) = ∅` and `MaxEvid(S) = ∅` (`evidb_eq_empty_of_zero_not_mem`,
   `not_forall_existsUnique_maxEvid_without_zero_mem`). Requiring `0 ∈ S` in
   `IsSupSemilatticedForEvId` resolves this.
-- In `arXiv:2505.01444` (line 559), the nonemptiness claim for `MinEvid(X ∪ Y)` in an arbitrary
+- In `arXiv:2505.01444v1` (line 559), the nonemptiness claim for `MinEvid(X ∪ Y)` in an arbitrary
   algebra fails when `X, Y` are evolution ideals with no common evolution ideal above them. The 3D
   commutative algebra `peaAlg` provides a counterexample (`minEvid_pea_empty`), while
   `evlattid_isEvLatticeSet` and `isEvLattice_evlattid_of_bounded` give the partial-set and
   sharp bounded versions.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_01444
 
@@ -77,8 +77,8 @@ namespace Papers.arxiv_2505_01444
 section IdealGeneration
 
 /-- The complete lattice of two-sided ideals of `A` over `K`. -/
-abbrev TwoSidedIdeal (K A : Type*) [Semiring K] [NonUnitalNonAssocSemiring A] [Module K A] :
-    Type _ :=
+abbrev TwoSidedIdeal (K A : Type*) [Semiring K] [NonUnitalNonAssocSemiring A]
+    [Module K A] : Type _ :=
   twoSidedIdealOver K (∅ : Set A)
 
 /-- The set `evlattid(A)` of two-sided evolution ideals of `A`. -/
@@ -111,14 +111,14 @@ section BasicHelpers
 variable {K A : Type*} [CommSemiring K] [NonUnitalNonAssocSemiring A] [Module K A]
 
 theorem TwoSidedIdeal.coe_sup_submodule (X Y : TwoSidedIdeal K A) :
-    (X ⊔ Y).1 = X.1 ⊔ Y.1 := rfl
+    (X ⊔ Y).1 = X.1 ⊔ Y.1 := by rfl
 
 theorem TwoSidedIdeal.coe_bot_submodule :
     (⊥ : TwoSidedIdeal K A).1 = (⊥ : Submodule K A) := by
   rw [twoSidedIdealOver.coe_bot, tidSpan_empty]
 
 theorem TwoSidedIdeal.coe_top_submodule :
-    (⊤ : TwoSidedIdeal K A).1 = (⊤ : Submodule K A) := rfl
+    (⊤ : TwoSidedIdeal K A).1 = (⊤ : Submodule K A) := by rfl
 
 theorem TwoSidedIdeal.coe_sInf_set (T : Set (TwoSidedIdeal K A)) :
     ((sInf T : TwoSidedIdeal K A) : Set A) = ⋂ I ∈ T, (I : Set A) := by
@@ -130,7 +130,7 @@ theorem TwoSidedIdeal.coe_sInf_set (T : Set (TwoSidedIdeal K A)) :
     fun h _ ⟨I, hI, hJ⟩ ↦ hJ ▸ h I hI⟩
 
 theorem evlattid_def :
-    evlattid K A = {I : TwoSidedIdeal K A | IsEvolutionIdeal K I.1} := rfl
+    evlattid K A = {I : TwoSidedIdeal K A | IsEvolutionIdeal K I.1} := by rfl
 
 @[simp, grind =] theorem mem_evlattid_iff {I : TwoSidedIdeal K A} :
     I ∈ evlattid K A ↔ IsEvolutionIdeal K I.1 := Iff.rfl
@@ -144,27 +144,27 @@ theorem top_mem_evlattid_iff [IsScalarTower K A A] [SMulCommClass K A A] :
   isEvolutionIdeal_top_iff
 
 theorem evido_def (S : Set A) :
-    evido K S = {I : TwoSidedIdeal K A | I ∈ evlattid K A ∧ S ⊆ (I : Set A)} := rfl
+    evido K S = {I : TwoSidedIdeal K A | I ∈ evlattid K A ∧ S ⊆ (I : Set A)} := by rfl
 
 theorem minEvid_def (S : Set A) :
-    minEvid K S = {B ∈ evido K S | ∀ C ∈ evido K S, C ≤ B → C = B} := rfl
+    minEvid K S = {B ∈ evido K S | ∀ C ∈ evido K S, C ≤ B → C = B} := by rfl
 
 theorem evidb_def (S : Set A) :
-    evidb K S = {I : TwoSidedIdeal K A | I ∈ evlattid K A ∧ (I : Set A) ⊆ S} := rfl
+    evidb K S = {I : TwoSidedIdeal K A | I ∈ evlattid K A ∧ (I : Set A) ⊆ S} := by rfl
 
 theorem maxEvid_def (S : Set A) :
-    maxEvid K S = {B ∈ evidb K S | ∀ C ∈ evidb K S, B ≤ C → B = C} := rfl
+    maxEvid K S = {B ∈ evidb K S | ∀ C ∈ evidb K S, B ≤ C → B = C} := by rfl
 
-@[simp, grind =] theorem mem_evido_iff {S : Set A} {I : TwoSidedIdeal K A} :
+@[grind =] theorem mem_evido_iff {S : Set A} {I : TwoSidedIdeal K A} :
     I ∈ evido K S ↔ I ∈ evlattid K A ∧ S ⊆ (I : Set A) := Iff.rfl
 
-@[simp, grind =] theorem mem_minEvid_iff {S : Set A} {B : TwoSidedIdeal K A} :
+@[grind =] theorem mem_minEvid_iff {S : Set A} {B : TwoSidedIdeal K A} :
     B ∈ minEvid K S ↔ B ∈ evido K S ∧ ∀ C ∈ evido K S, C ≤ B → C = B := Iff.rfl
 
-@[simp, grind =] theorem mem_evidb_iff {S : Set A} {I : TwoSidedIdeal K A} :
+@[grind =] theorem mem_evidb_iff {S : Set A} {I : TwoSidedIdeal K A} :
     I ∈ evidb K S ↔ I ∈ evlattid K A ∧ (I : Set A) ⊆ S := Iff.rfl
 
-@[simp, grind =] theorem mem_maxEvid_iff {S : Set A} {B : TwoSidedIdeal K A} :
+@[grind =] theorem mem_maxEvid_iff {S : Set A} {B : TwoSidedIdeal K A} :
     B ∈ maxEvid K S ↔ B ∈ evidb K S ∧ ∀ C ∈ evidb K S, B ≤ C → B = C := Iff.rfl
 
 theorem evido_subset_evlattid (S : Set A) : evido K S ⊆ evlattid K A := fun _ h ↦ h.1
@@ -292,25 +292,25 @@ def IsLatticedForEvId : Prop :=
   IsInfSemilatticedForEvId K A ∧ IsSupSemilatticedForEvId K A
 
 theorem isInfSemilatticedForEvId_def :
-    IsInfSemilatticedForEvId K A = ∀ S : Set A, ∃! B : TwoSidedIdeal K A, B ∈ minEvid K S := rfl
+    IsInfSemilatticedForEvId K A = ∀ S : Set A, ∃! B : TwoSidedIdeal K A, B ∈ minEvid K S := by rfl
 
 theorem isSupSemilatticedForEvId_def :
     IsSupSemilatticedForEvId K A =
-      ∀ S : Set A, (0 : A) ∈ S → ∃! B : TwoSidedIdeal K A, B ∈ maxEvid K S := rfl
+      ∀ S : Set A, (0 : A) ∈ S → ∃! B : TwoSidedIdeal K A, B ∈ maxEvid K S := by rfl
 
 theorem isLatticedForEvId_def :
     IsLatticedForEvId K A =
-      (IsInfSemilatticedForEvId K A ∧ IsSupSemilatticedForEvId K A) := rfl
+      (IsInfSemilatticedForEvId K A ∧ IsSupSemilatticedForEvId K A) := by rfl
 
-@[simp, grind =] theorem isInfSemilatticedForEvId_iff :
+@[grind =] theorem isInfSemilatticedForEvId_iff :
     IsInfSemilatticedForEvId K A ↔ ∀ S : Set A, ∃! B : TwoSidedIdeal K A, B ∈ minEvid K S :=
   Iff.rfl
 
-@[simp, grind =] theorem isSupSemilatticedForEvId_iff :
+@[grind =] theorem isSupSemilatticedForEvId_iff :
     IsSupSemilatticedForEvId K A ↔
       ∀ S : Set A, (0 : A) ∈ S → ∃! B : TwoSidedIdeal K A, B ∈ maxEvid K S := Iff.rfl
 
-@[simp, grind =] theorem isLatticedForEvId_iff :
+@[grind =] theorem isLatticedForEvId_iff :
     IsLatticedForEvId K A ↔ IsInfSemilatticedForEvId K A ∧ IsSupSemilatticedForEvId K A := Iff.rfl
 
 /-- Without the `0 ∈ S` hypothesis, no algebra has a maximal evolution ideal below `S = ∅`. -/
@@ -427,6 +427,7 @@ theorem evsupSet_eq_minEvid {X Y : evlattid K A} (hXY : X ≠ Y) :
 evlattice over `(TwoSidedIdeal K A, ≤)`. -/
 theorem evlattid_isEvLatticeSet :
     IsEvLatticeSet (· ≤ ·) (evlattid K A) (evinfSet K) (evsupSet K) := by
+  rw [isEvLatticeSet_iff_and, isInfEvLatticeSet_iff_rel, isSupEvLatticeSet_iff_rel]
   refine ⟨⟨isInfLatticeRel_of_semilatticeInf, fun p i hi Z hZ ↦ ?_⟩,
     ⟨isSupLatticeRel_of_semilatticeSup, fun p s hs Z hZ ↦ ?_⟩⟩
   · obtain ⟨X, Y, _, hpeq⟩ := p.val.exists_eq
@@ -474,11 +475,11 @@ def evsupPair [IsScalarTower K A A] [SMulCommClass K A A]
   ⟨evsupSet K p, evsupSet_nonempty hA p⟩
 
 @[simp] theorem coe_evinfPair (p : UnorderedPair (evlattid K A)) :
-    (evinfPair p : Set (TwoSidedIdeal K A)) = evinfSet K p := rfl
+    (evinfPair p : Set (TwoSidedIdeal K A)) = evinfSet K p := by rfl
 
 @[simp] theorem coe_evsupPair [IsScalarTower K A A] [SMulCommClass K A A]
     (hA : EvolutionAlgebra.IsEvolutionAlgebra K A) (p : UnorderedPair (evlattid K A)) :
-    (evsupPair hA p : Set (TwoSidedIdeal K A)) = evsupSet K p := rfl
+    (evsupPair hA p : Set (TwoSidedIdeal K A)) = evsupSet K p := by rfl
 
 /-- For a finite-dimensional evolution algebra `A`, `(evlattid(A), ≤, evinfPair, evsupPair)` is
 an evlattice over the lattice of two-sided ideals of `A`. -/
@@ -511,7 +512,7 @@ section PeaCounterexample
 /-- Three-dimensional commutative non-associative `ℚ`-algebra on `Fin 3 → ℚ` with
 `(u * v) = (u 0 * v 0, u 1 * v 1, u 0 * v 1 + u 1 * v 0 + u 2 * v 2)`, disproving the
 arbitrary-algebra nonemptiness claim for `MinEvid(X ∪ Y)`. -/
-def peaAlg : Type := Fin 3 → ℚ
+@[expose] def peaAlg : Type := Fin 3 → ℚ
 
 instance : AddCommGroup peaAlg := inferInstanceAs (AddCommGroup (Fin 3 → ℚ))
 instance : Module ℚ peaAlg := inferInstanceAs (Module ℚ (Fin 3 → ℚ))
@@ -643,6 +644,7 @@ private lemma mem_peaIdealY_iff {x : peaAlg} : x ∈ peaIdealY ↔ x 0 = 0 := by
     fin_cases i <;> simp [peaAlg_add, peaAlg_smul, h]
 
 theorem peaIdealX_mem_evlattid : peaIdealX ∈ evlattid ℚ peaAlg := by
+  rw [mem_evlattid_iff, isEvolutionIdeal_def]
   refine ⟨peaIdealX.2.1, ?_⟩
   let u₀ : idealToSubalgebra peaIdealX.2.1 :=
     ⟨peaE 0, Submodule.subset_span (Set.mem_insert _ _)⟩
@@ -673,6 +675,7 @@ theorem peaIdealX_mem_evlattid : peaIdealX ∈ evlattid ℚ peaAlg := by
     rw [hEq]
     exact Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span ⟨0, rfl⟩))
       (Submodule.smul_mem _ _ (Submodule.subset_span ⟨1, rfl⟩))
+  rw [isEvolutionSubalgebra_iff]
   exact EvolutionAlgebra.IsEvolutionAlgebra.of_basis (Module.Basis.mk hli hsp) fun i j hij ↦ by
     rw [Module.Basis.mk_apply, Module.Basis.mk_apply]
     fin_cases i <;> fin_cases j
@@ -682,6 +685,7 @@ theorem peaIdealX_mem_evlattid : peaIdealX ∈ evlattid ℚ peaAlg := by
     · exact absurd rfl hij
 
 theorem peaIdealY_mem_evlattid : peaIdealY ∈ evlattid ℚ peaAlg := by
+  rw [mem_evlattid_iff, isEvolutionIdeal_def]
   refine ⟨peaIdealY.2.1, ?_⟩
   let u₁ : idealToSubalgebra peaIdealY.2.1 :=
     ⟨peaE 1, Submodule.subset_span (Set.mem_insert _ _)⟩
@@ -712,6 +716,7 @@ theorem peaIdealY_mem_evlattid : peaIdealY ∈ evlattid ℚ peaAlg := by
     rw [hEq]
     exact Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span ⟨0, rfl⟩))
       (Submodule.smul_mem _ _ (Submodule.subset_span ⟨1, rfl⟩))
+  rw [isEvolutionSubalgebra_iff]
   exact EvolutionAlgebra.IsEvolutionAlgebra.of_basis (Module.Basis.mk hli hsp) fun i j hij ↦ by
     rw [Module.Basis.mk_apply, Module.Basis.mk_apply]
     fin_cases i <;> fin_cases j
@@ -870,15 +875,15 @@ def IsCutOfBelowUnicity (S : Set A) : Prop :=
   ∃! M : BelowEvid K S, IsMax M
 
 theorem isCutOfOverUnicity_def (S : Set A) :
-    IsCutOfOverUnicity K S = ∃! M : OverEvid K S, IsMax M := rfl
+    IsCutOfOverUnicity K S = ∃! M : OverEvid K S, IsMax M := by rfl
 
 theorem isCutOfBelowUnicity_def (S : Set A) :
-    IsCutOfBelowUnicity K S = ∃! M : BelowEvid K S, IsMax M := rfl
+    IsCutOfBelowUnicity K S = ∃! M : BelowEvid K S, IsMax M := by rfl
 
-@[simp, grind =] theorem isCutOfOverUnicity_iff (S : Set A) :
+@[grind =] theorem isCutOfOverUnicity_iff (S : Set A) :
     IsCutOfOverUnicity K S ↔ ∃! M : OverEvid K S, IsMax M := Iff.rfl
 
-@[simp, grind =] theorem isCutOfBelowUnicity_iff (S : Set A) :
+@[grind =] theorem isCutOfBelowUnicity_iff (S : Set A) :
     IsCutOfBelowUnicity K S ↔ ∃! M : BelowEvid K S, IsMax M := Iff.rfl
 
 end DefinitionsAndZorn
@@ -996,16 +1001,20 @@ private lemma over_diamond_uniqueness {S : Set A} (hcut : IsCutOfOverUnicity K S
     (DefinableLattice.le_def.mp hD₂M₂).2.2 p hp₂
   have hR₁_val : D₁.infOp p hp₁ = R₁ := by
     dsimp only [D₁, mkTightOverDiamond]
-    exact DefinableLattice.ofTightDiamond_infOp_pair _ _ _ _ _ _ _ _ _ _ _ _ p hp₁ rfl
+    exact DefinableLattice.ofTightDiamond_infOp_pair _ _ _ _ _ _ _ _ _ _ _ _ p hp₁
+      (UnorderedPair.coe_mkPair hIJ)
   have hR₂_val : D₂.infOp p hp₂ = R₂ := by
     dsimp only [D₂, mkTightOverDiamond]
-    exact DefinableLattice.ofTightDiamond_infOp_pair _ _ _ _ _ _ _ _ _ _ _ _ p hp₂ rfl
+    exact DefinableLattice.ofTightDiamond_infOp_pair _ _ _ _ _ _ _ _ _ _ _ _ p hp₂
+      (UnorderedPair.coe_mkPair hIJ)
   have hT₁_val : D₁.supOp p hp₁ = T₁ := by
     dsimp only [D₁, mkTightOverDiamond]
-    exact DefinableLattice.ofTightDiamond_supOp_pair _ _ _ _ _ _ _ _ _ _ _ _ p hp₁ rfl
+    exact DefinableLattice.ofTightDiamond_supOp_pair _ _ _ _ _ _ _ _ _ _ _ _ p hp₁
+      (UnorderedPair.coe_mkPair hIJ)
   have hT₂_val : D₂.supOp p hp₂ = T₂ := by
     dsimp only [D₂, mkTightOverDiamond]
-    exact DefinableLattice.ofTightDiamond_supOp_pair _ _ _ _ _ _ _ _ _ _ _ _ p hp₂ rfl
+    exact DefinableLattice.ofTightDiamond_supOp_pair _ _ _ _ _ _ _ _ _ _ _ _ p hp₂
+      (UnorderedPair.coe_mkPair hIJ)
   exact ⟨hR₁_val.symm.trans (hinf₁.trans (hinf₂.symm.trans hR₂_val)),
     hT₁_val.symm.trans (hsup₁.trans (hsup₂.symm.trans hT₂_val))⟩
 
@@ -1039,16 +1048,20 @@ private lemma below_diamond_uniqueness {S : Set A} (hcut : IsCutOfBelowUnicity K
     (DefinableLattice.le_def.mp hD₂M₂).2.2 p hp₂
   have hT₁_val : D₁.infOp p hp₁ = T₁ := by
     dsimp only [D₁, mkTightBelowDiamond]
-    exact DefinableLattice.ofTightDiamond_infOp_pair _ _ _ _ _ _ _ _ _ _ _ _ p hp₁ rfl
+    exact DefinableLattice.ofTightDiamond_infOp_pair _ _ _ _ _ _ _ _ _ _ _ _ p hp₁
+      (UnorderedPair.coe_mkPair hIJ)
   have hT₂_val : D₂.infOp p hp₂ = T₂ := by
     dsimp only [D₂, mkTightBelowDiamond]
-    exact DefinableLattice.ofTightDiamond_infOp_pair _ _ _ _ _ _ _ _ _ _ _ _ p hp₂ rfl
+    exact DefinableLattice.ofTightDiamond_infOp_pair _ _ _ _ _ _ _ _ _ _ _ _ p hp₂
+      (UnorderedPair.coe_mkPair hIJ)
   have hR₁_val : D₁.supOp p hp₁ = R₁ := by
     dsimp only [D₁, mkTightBelowDiamond]
-    exact DefinableLattice.ofTightDiamond_supOp_pair _ _ _ _ _ _ _ _ _ _ _ _ p hp₁ rfl
+    exact DefinableLattice.ofTightDiamond_supOp_pair _ _ _ _ _ _ _ _ _ _ _ _ p hp₁
+      (UnorderedPair.coe_mkPair hIJ)
   have hR₂_val : D₂.supOp p hp₂ = R₂ := by
     dsimp only [D₂, mkTightBelowDiamond]
-    exact DefinableLattice.ofTightDiamond_supOp_pair _ _ _ _ _ _ _ _ _ _ _ _ p hp₂ rfl
+    exact DefinableLattice.ofTightDiamond_supOp_pair _ _ _ _ _ _ _ _ _ _ _ _ p hp₂
+      (UnorderedPair.coe_mkPair hIJ)
   exact ⟨hT₁_val.symm.trans (hinf₁.trans (hinf₂.symm.trans hT₂_val)),
     hR₁_val.symm.trans (hsup₁.trans (hsup₂.symm.trans hR₂_val))⟩
 
@@ -1085,9 +1098,10 @@ private lemma unique_max_evidb_of_below_unicity {S : Set A} (hcut : IsCutOfBelow
   have hR₁M : R₁ ∈ M.carrier := (DefinableLattice.le_def.mp hD₁M₁).1 rfl
   have hR₂M : R₂ ∈ M.carrier := (DefinableLattice.le_def.mp hD₂M₂).1 rfl
   let U := M.supPair hR₁M hR₂M hne
-  have hU_mem : U ∈ evidb K S := M.subset (M.isSupremumIn_supPair hR₁M hR₂M hne).1
-  have hR₁U : R₁ ≤ U := (M.isSupremumIn_supPair hR₁M hR₂M hne).2.1 R₁ (by simp)
-  have hR₂U : R₂ ≤ U := (M.isSupremumIn_supPair hR₁M hR₂M hne).2.1 R₂ (by simp)
+  have hUsup := (isSupremumIn_iff _ _ _ _).mp (M.isSupremumIn_supPair hR₁M hR₂M hne)
+  have hU_mem : U ∈ evidb K S := M.subset hUsup.1
+  have hR₁U : R₁ ≤ U := hUsup.2.1 R₁ (by simp)
+  have hR₂U : R₂ ≤ U := hUsup.2.1 R₂ (by simp)
   exact hne ((hmax₁ U hU_mem hR₁U).trans (hmax₂ U hU_mem hR₂U).symm)
 
 /-- In any algebra bounded above by a unique maximal evolution ideal `M`, if `¬ (S ⊆ M)` then
@@ -1100,7 +1114,7 @@ theorem over_unicity_empty_of_not_subset_unique_max {S : Set A} {M : TwoSidedIde
     intro hC; exact hSM (Set.Subset.trans hC.2 (hM_top C hC.1))
   refine ⟨hemp, fun D ↦ ?_⟩
   have hc : D.carrier = ∅ := Set.subset_empty_iff.mp (hemp ▸ D.subset)
-  exact DefinableLattice.ext hc
+  exact DefinableLattice.ext (hc.trans DefinableLattice.empty_carrier.symm)
     (fun p hp ↦ False.elim (let ⟨_, hx⟩ := p.nonempty; (hc ▸ hp) hx))
     (fun p hp ↦ False.elim (let ⟨_, hx⟩ := p.nonempty; (hc ▸ hp) hx))
 
@@ -1236,6 +1250,7 @@ noncomputable def diag2Ideal0 : TwoSidedIdeal ℚ diag2Alg := by
   exact ⟨fun a x hx ↦ mul_comm a x ▸ hr x hx a, hr⟩
 
 private lemma diag2Ideal0_mem_evlattid : diag2Ideal0 ∈ evlattid ℚ diag2Alg := by
+  rw [mem_evlattid_iff, isEvolutionIdeal_def]
   refine ⟨diag2Ideal0.2.1, ?_⟩
   let u₀ : idealToSubalgebra diag2Ideal0.2.1 :=
     ⟨diag2E0, Submodule.subset_span (Set.mem_singleton _)⟩
@@ -1251,6 +1266,7 @@ private lemma diag2Ideal0_mem_evlattid : diag2Ideal0 ∈ evlattid ℚ diag2Alg :
     have heq : (⟨x, hx⟩ : idealToSubalgebra diag2Ideal0.2.1) = c • u₀ := Subtype.ext hc.symm
     rw [heq]
     exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨0, rfl⟩)
+  rw [isEvolutionSubalgebra_iff]
   exact EvolutionAlgebra.IsEvolutionAlgebra.of_basis (Module.Basis.mk hli hsp) fun i j hij ↦
     absurd (Subsingleton.elim i j) hij
 
@@ -1343,24 +1359,25 @@ private lemma existsUnique_isMax_of_pair {L : Type*} [PartialOrder L]
   let M₀ := DefinableLattice.ofComparable E f g a b haE hbE hab haf hbg
   have hle : ∀ D : DefinableLattice (· ≤ ·) E f g, D ≤ M₀ := fun D ↦ by
     have hsub : D.carrier ⊆ M₀.carrier := by simpa [M₀, hE] using D.subset
+    have hsub_ab : D.carrier ⊆ ({a, b} : Set L) := by simpa [M₀] using hsub
     refine ⟨hsub, fun p hp ↦ ?_, fun p hp ↦ ?_⟩
-    · have hp_eq : (p : Set L) = {a, b} :=
-        UnorderedPair.eq_pair_of_subset (hp.trans (by simpa [M₀] using hsub))
-      have hDinf := D.isInf p hp
+    · have hp_eq : (p : Set L) = {a, b} := UnorderedPair.eq_pair_of_subset (hp.trans hsub_ab)
+      have hDinf := (isInfimumIn_iff _ _ _ _).mp (D.isInf p hp)
       have hle_a : D.infOp p hp ≤ a := hDinf.2.1 a (hp_eq ▸ by simp)
       have ha_le : a ≤ D.infOp p hp := by
-        rcases (hsub hDinf.1 : D.infOp p hp ∈ ({a, b} : Set L)) with h1 | h2
+        rcases hsub_ab hDinf.1 with h1 | h2
         · exact h1 ▸ le_rfl
         · exact h2 ▸ hab.le
+      rw [DefinableLattice.ofComparable_infOp]
       exact le_antisymm hle_a ha_le
-    · have hp_eq : (p : Set L) = {a, b} :=
-        UnorderedPair.eq_pair_of_subset (hp.trans (by simpa [M₀] using hsub))
-      have hDsup := D.isSup p hp
+    · have hp_eq : (p : Set L) = {a, b} := UnorderedPair.eq_pair_of_subset (hp.trans hsub_ab)
+      have hDsup := (isSupremumIn_iff _ _ _ _).mp (D.isSup p hp)
       have hb_le : b ≤ D.supOp p hp := hDsup.2.1 b (hp_eq ▸ by simp)
       have hle_b : D.supOp p hp ≤ b := by
-        rcases (hsub hDsup.1 : D.supOp p hp ∈ ({a, b} : Set L)) with h1 | h2
+        rcases hsub_ab hDsup.1 with h1 | h2
         · exact h1 ▸ hab.le
         · exact h2 ▸ le_rfl
+      rw [DefinableLattice.ofComparable_supOp]
       exact le_antisymm hle_b hb_le
   refine ⟨M₀, fun _ _ ↦ hle _, fun M hM ↦ le_antisymm (hle M) (hM (hle M))⟩
 

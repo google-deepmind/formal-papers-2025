@@ -58,7 +58,7 @@ truncated invariants, the consistency analysis of the printed `α` factor in eqs
 ## Formalization Notes
 
 * Section 4.2, eqs. (32) and (36) (`\label{projmethod12}`, line 588 and
-  `\label{truncatedprojmethod12}`, line 623 of `arXiv:2504.01307v1`) print an extraneous scalar
+  `\label{truncatedprojmethod12}`, line 623 of `arXiv:2504.01307v2`) print an extraneous scalar
   factor `α` in front of `∫_{-l}^l ω(x) ψ_h(ω(x)ᵀ u^k) dx` inside the predictor increment
   (in addition to the extraneous step-size factor `h` / `Δt` outside `I - P`). At `ψ_h = id`, the
   exact coordinate predictor `spectralAnalysis l N (id (spectralSynthesis l N c)) - c` vanishes

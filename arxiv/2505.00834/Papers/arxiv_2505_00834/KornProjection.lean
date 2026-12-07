@@ -25,8 +25,8 @@ import TauCeti.Analysis.Sobolev.WeakDeriv.Lipschitz
 # Korn's Inequality, Pure-Neumann Coercivity, and Rigid-Body Projection
 
 Establishes coercivity of the heterogeneous elastic energy form on `RigidBodyFreeH1Vec`
-(`\ref{eq:elas_constraint}`) and constructs the rigid-motion projection decomposition used to
-recover the full weak Neumann elasticity equations (`\ref{eq:elas}`) in Cocke et al.
+(Eq. (1d)) and constructs the rigid-motion projection decomposition used to
+recover the full weak Neumann elasticity equations (Eqs. (1a)–(1d)) in Cocke et al.
 (`arXiv:2505.00834v1`, Section 2):
 
 1. **Korn's Inequality on `RigidBodyFreeH1Vec`**: combines Korn's second inequality
@@ -55,7 +55,7 @@ recover the full weak Neumann elasticity equations (`\ref{eq:elas}`) in Cocke et
 
 ## Source correspondence
 
-* `\label{eq:elas}` (`hedm_strain_recovery.tex:74-81`): `korn_rigidBodyFree_inequality`,
+* Section 2, Eqs. (1a)–(1d) (`hedm_strain_recovery.tex:74-81`): `korn_rigidBodyFree_inequality`,
   `isCoercive_rigidElasticBilin`, `exists_rigidMotion_sub_mem_rigidBodyFreeSubmodule`.
 
 ## Formalization Notes

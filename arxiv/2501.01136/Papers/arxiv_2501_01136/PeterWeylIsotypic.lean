@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikolaos Bousias, Stefanos Pertigkiozoglou,
    Kostas Daniilidis, George Pappas, "Symmetries-enhanced Multi-Agent Reinforcement Learning",
-   arXiv:2501.01136 (v1), https://arxiv.org/abs/2501.01136. Original paper copyright (c) 2025
+   arXiv:2501.01136 (v2), https://arxiv.org/abs/2501.01136. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import TauCeti.RepresentationTheory.Continuous.StronglyContinuous
 This module formalizes matrix coefficients and the Peter-Weyl Theorem Parts 1 and 2 from
 Appendix IV (`files/Appendix.tex:255-263`) of Nikolaos Bousias, Stefanos Pertigkiozoglou, Kostas
 Daniilidis, and George Pappas, *Symmetries-enhanced Multi-Agent Reinforcement Learning*,
-`arXiv:2501.01136v1`, under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+`arXiv:2501.01136v2`, under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 orthonormal-basis matrix coefficients, Part 1 (uniform density and approximation in `C(G, ℂ)`),
 and Part 2 (general Hilbert isotypic decomposition and finite-dimensional multiplicity
 specialization).
@@ -52,7 +52,7 @@ specialization).
 
 ## Source correspondence
 
-Corresponds to `arXiv:2501.01136v1`, `files/Appendix.tex:255-263`:
+Corresponds to `arXiv:2501.01136v2`, `files/Appendix.tex:255-263`:
 * `files/Appendix.tex:255-263` (Matrix coefficients and Theorem `Peter-Weyl` Parts 1--2):
   `basisMatrixCoeff`, `peterWeyl_part1_dense`, `peterWeyl_part1_uniform_approx`,
   `hilbertIsotypicSubspace`, `peterWeyl_part2_hilbertSum_isotypic`,

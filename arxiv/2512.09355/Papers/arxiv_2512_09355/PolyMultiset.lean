@@ -707,15 +707,17 @@ private lemma sum_monomLift_nodeLift_eq_map {d N : ℕ} {α₁ α₂ β : Type*}
     simpa only [S₁, S₂, Finset.sum_eq_multiset_sum, Multiset.map_map, Function.comp_def] using hsum
   exact multiset_map_eq_of_rel_mem (fun x _ y _ hnode ↦ hiff x y (nodeLift_injective hnode)) hS
 
-private lemma polyBipartiteMPNN_layerStates_iff {m n L : ℕ} (P₁ P₂ : StandardMILP m n) :
+private lemma polyBipartiteMPNN_layerStates_iff_of_le {M N L m₁ n₁ m₂ n₂ : ℕ}
+    (hm₁ : m₁ ≤ M) (hn₁ : n₁ ≤ N) (hm₂ : m₂ ≤ M) (hn₂ : n₂ ≤ N)
+    (P₁ : StandardMILP m₁ n₁) (P₂ : StandardMILP m₂ n₂) :
     ∀ l ≤ L,
-      (∀ i₁ i₂ : Fin m,
-        ((polyBipartiteMPNN m n L).layerStates P₁ l).1 i₁ =
-          ((polyBipartiteMPNN m n L).layerStates P₂ l).1 i₂ ↔
+      (∀ (i₁ : Fin m₁) (i₂ : Fin m₂),
+        ((polyBipartiteMPNN M N L).layerStates P₁ l).1 i₁ =
+          ((polyBipartiteMPNN M N L).layerStates P₂ l).1 i₂ ↔
         bipartiteConsColor P₁ l i₁ = bipartiteConsColor P₂ l i₂) ∧
-      (∀ j₁ j₂ : Fin n,
-        ((polyBipartiteMPNN m n L).layerStates P₁ l).2 j₁ =
-          ((polyBipartiteMPNN m n L).layerStates P₂ l).2 j₂ ↔
+      (∀ (j₁ : Fin n₁) (j₂ : Fin n₂),
+        ((polyBipartiteMPNN M N L).layerStates P₁ l).2 j₁ =
+          ((polyBipartiteMPNN M N L).layerStates P₂ l).2 j₂ ↔
         bipartiteVarColor P₁ l j₁ = bipartiteVarColor P₂ l j₂) := by
   intro l
   induction l with
@@ -742,8 +744,8 @@ private lemma polyBipartiteMPNN_layerStates_iff {m n L : ℕ} (P₁ P₂ : Stand
       refine Iff.trans (and_congr (ihV i₁ i₂) ?_)
         ⟨fun h ↦ Prod.ext h.1 h.2, fun h ↦ Prod.mk.inj h⟩
       exact sum_monomLift_edgeLift_iff
-        ((Finset.card_le_univ _).trans_eq (Fintype.card_fin n))
-        ((Finset.card_le_univ _).trans_eq (Fintype.card_fin n))
+        ((Finset.card_le_univ _).trans (by simpa using hn₁))
+        ((Finset.card_le_univ _).trans (by simpa using hn₂))
         (fun j hj ↦ (StandardMILP.mem_varNeighbors_iff P₁ i₁ j).mp hj)
         (fun j hj ↦ (StandardMILP.mem_varNeighbors_iff P₂ i₂ j).mp hj)
         fun j₁ j₂ ↦ by rw [(castVec_injective (polyDW_of_le hlt.le).symm).eq_iff]; exact ihW j₁ j₂
@@ -756,11 +758,45 @@ private lemma polyBipartiteMPNN_layerStates_iff {m n L : ℕ} (P₁ P₂ : Stand
       refine Iff.trans (and_congr (ihW j₁ j₂) ?_)
         ⟨fun h ↦ Prod.ext h.1 h.2, fun h ↦ Prod.mk.inj h⟩
       exact sum_monomLift_edgeLift_iff
-        ((Finset.card_le_univ _).trans_eq (Fintype.card_fin m))
-        ((Finset.card_le_univ _).trans_eq (Fintype.card_fin m))
+        ((Finset.card_le_univ _).trans (by simpa using hm₁))
+        ((Finset.card_le_univ _).trans (by simpa using hm₂))
         (fun i hi ↦ (StandardMILP.mem_consNeighbors_iff P₁ j₁ i).mp hi)
         (fun i hi ↦ (StandardMILP.mem_consNeighbors_iff P₂ j₂ i).mp hi)
         fun i₁ i₂ ↦ by rw [(castVec_injective (polyDV_of_le hlt.le).symm).eq_iff]; exact ihV i₁ i₂
+
+/-- Heterogeneous-dimension injectivity of `polyBipartiteMPNN M N L`: equality of the
+`(L + 1)`-layer readout tuple `(∑ s_i, ∑ t_{j'}, t_j)` for any two MILPs of dimensions
+`m₁, m₂ ≤ M` and `n₁, n₂ ≤ N` implies equality of `(bipartiteConsMultiset, bipartiteVarMultiset,
+bipartiteVarColor)` at round `L`. -/
+theorem polyBipartiteMPNN_injective_of_le {M N L m₁ n₁ m₂ n₂ : ℕ}
+    (hm₁ : m₁ ≤ M) (hn₁ : n₁ ≤ N) (hm₂ : m₂ ≤ M) (hn₂ : n₂ ≤ N)
+    {P₁ : StandardMILP m₁ n₁} {P₂ : StandardMILP m₂ n₂} {j₁ : Fin n₁} {j₂ : Fin n₂}
+    (hVsum : ∑ i : Fin m₁, ((polyBipartiteMPNN M N L).layerStates P₁ (L + 1)).1 i =
+      ∑ i : Fin m₂, ((polyBipartiteMPNN M N L).layerStates P₂ (L + 1)).1 i)
+    (hWsum : ∑ j' : Fin n₁, ((polyBipartiteMPNN M N L).layerStates P₁ (L + 1)).2 j' =
+      ∑ j' : Fin n₂, ((polyBipartiteMPNN M N L).layerStates P₂ (L + 1)).2 j')
+    (hWj : ((polyBipartiteMPNN M N L).layerStates P₁ (L + 1)).2 j₁ =
+      ((polyBipartiteMPNN M N L).layerStates P₂ (L + 1)).2 j₂) :
+    bipartiteConsMultiset P₁ L = bipartiteConsMultiset P₂ L ∧
+      bipartiteVarMultiset P₁ L = bipartiteVarMultiset P₂ L ∧
+      bipartiteVarColor P₁ L j₁ = bipartiteVarColor P₂ L j₂ := by
+  obtain ⟨hV_iff, hW_iff⟩ := polyBipartiteMPNN_layerStates_iff_of_le hm₁ hn₁ hm₂ hn₂ P₁ P₂ L le_rfl
+  refine ⟨?_, ?_, ?_⟩
+  · simp only [BipartiteMPNN.layerStates_succ, polyBipartiteMPNN_p_of_eq rfl, castVec_sum,
+      (castVec_injective (polyDV_succ_of_eq rfl)).eq_iff] at hVsum
+    rw [bipartiteConsMultiset_def, bipartiteConsMultiset_def]
+    exact sum_monomLift_nodeLift_eq_map (by simpa using hm₁) (by simpa using hm₂)
+      (fun i₁ i₂ h ↦ (hV_iff i₁ i₂).mp ((castVec_injective (polyDV_of_eq rfl).symm) h)) hVsum
+  · simp only [BipartiteMPNN.layerStates_succ, polyBipartiteMPNN_q_of_eq rfl, castVec_sum,
+      (castVec_injective (polyDW_succ_of_eq rfl)).eq_iff, fin_append_sum, fin_append_inj] at hWsum
+    rw [bipartiteVarMultiset_def, bipartiteVarMultiset_def]
+    exact sum_monomLift_nodeLift_eq_map (by simpa using hn₁) (by simpa using hn₂)
+      (fun j₁' j₂' h ↦ (hW_iff j₁' j₂').mp ((castVec_injective (polyDW_of_eq rfl).symm) h))
+      hWsum.2
+  · simp only [BipartiteMPNN.layerStates_succ, polyBipartiteMPNN_q_of_eq rfl,
+      (castVec_injective (polyDW_succ_of_eq rfl)).eq_iff, fin_append_inj,
+      (castVec_injective (polyDW_of_eq rfl).symm).eq_iff] at hWj
+    exact (hW_iff j₁ j₂).mp hWj.1
 
 /-- Equality of the `(L + 1)`-layer readout tuple `(∑ s_i, ∑ t_{j'}, t_j)` of
 `polyBipartiteMPNN m n L` implies equality of `(bipartiteConsMultiset, bipartiteVarMultiset,
@@ -775,23 +811,7 @@ theorem polyBipartiteMPNN_injective {m n L : ℕ}
       ((polyBipartiteMPNN m n L).layerStates P₂ (L + 1)).2 j₂) :
     bipartiteConsMultiset P₁ L = bipartiteConsMultiset P₂ L ∧
       bipartiteVarMultiset P₁ L = bipartiteVarMultiset P₂ L ∧
-      bipartiteVarColor P₁ L j₁ = bipartiteVarColor P₂ L j₂ := by
-  obtain ⟨hV_iff, hW_iff⟩ := polyBipartiteMPNN_layerStates_iff (L := L) P₁ P₂ L le_rfl
-  refine ⟨?_, ?_, ?_⟩
-  · simp only [BipartiteMPNN.layerStates_succ, polyBipartiteMPNN_p_of_eq rfl, castVec_sum,
-      (castVec_injective (polyDV_succ_of_eq rfl)).eq_iff] at hVsum
-    rw [bipartiteConsMultiset_def, bipartiteConsMultiset_def]
-    exact sum_monomLift_nodeLift_eq_map (by simp) (by simp)
-      (fun i₁ i₂ h ↦ (hV_iff i₁ i₂).mp ((castVec_injective (polyDV_of_eq rfl).symm) h)) hVsum
-  · simp only [BipartiteMPNN.layerStates_succ, polyBipartiteMPNN_q_of_eq rfl, castVec_sum,
-      (castVec_injective (polyDW_succ_of_eq rfl)).eq_iff, fin_append_sum, fin_append_inj] at hWsum
-    rw [bipartiteVarMultiset_def, bipartiteVarMultiset_def]
-    exact sum_monomLift_nodeLift_eq_map (by simp) (by simp)
-      (fun j₁' j₂' h ↦ (hW_iff j₁' j₂').mp ((castVec_injective (polyDW_of_eq rfl).symm) h))
-      hWsum.2
-  · simp only [BipartiteMPNN.layerStates_succ, polyBipartiteMPNN_q_of_eq rfl,
-      (castVec_injective (polyDW_succ_of_eq rfl)).eq_iff, fin_append_inj,
-      (castVec_injective (polyDW_of_eq rfl).symm).eq_iff] at hWj
-    exact (hW_iff j₁ j₂).mp hWj.1
+      bipartiteVarColor P₁ L j₁ = bipartiteVarColor P₂ L j₂ :=
+  polyBipartiteMPNN_injective_of_le le_rfl le_rfl le_rfl le_rfl hVsum hWsum hWj
 
 end Papers.arxiv_2512_09355

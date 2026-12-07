@@ -26,8 +26,9 @@ parameter-count-independent discrete adjoint gradient accumulation, and the repa
 Hermite jet recursion with exact matrix-vector multiplication complexity bounds.
 
 ## Main declarations
-* `linearControlPulse`, `controlPulseAnsatz`, `blockControlBasis`, `controlPulseAnsatzJet`: linear
-  pulse ansatz, drift-plus-control generator, disjoint per-channel multi-index basis, and jets.
+* `linearControlPulse`, `controlPulseAnsatz`, `blockControlBasis`, `controlPulseAnsatzJet`,
+  `controlPulseAnsatzJetWithin`: linear pulse ansatz, drift-plus-control generator, disjoint
+  per-channel multi-index basis, and time-derivative jets.
 * `bsplineEnvelope`, `bsplineCarrierPulse`, `bsplineEnvelope_mem_Icc_of_mem_Icc`,
   `abs_bsplineEnvelope_le_of_mem_Icc`, `abs_bsplineCarrierPulse_le_of_mem_Icc`,
   `bsplineEnvelope_update_eq_of_lt`: clamped B-spline carrier pulses, partition-of-unity amplitude
@@ -40,9 +41,9 @@ Hermite jet recursion with exact matrix-vector multiplication complexity bounds.
   recursion, benchmark Rabi counterexample, `2^q - 1` matvec count, and sharp `q ≤ 6` `3×` bound.
 
 ## Source correspondence
-Corresponds to Section 3.3 (`\label{eq:control_pulse_ansatz}`, lines 453–472) and Section 3.4
+Corresponds to Section 3.3 (Eq. (18), lines 453–472) and Section 3.4
 Part II (lines 657–785) of `arXiv:2505.09857` (`revised_manuscript.tex`):
-* `\label{eq:control_pulse_ansatz}` (lines 453–469): `linearControlPulse`, `controlPulseAnsatz`,
+* Eq. (18) (lines 453–469): `linearControlPulse`, `controlPulseAnsatz`,
   `controlPulseAnsatz_transpose_eq_neg`,
   `realSchrodingerMatrix_hamiltonianWithControl_eq_controlPulseAnsatz`, `blockControlBasis`,
   `card_sigma_fin_eq_sum`, `linearControlPulse_blockControlBasis`,
@@ -55,10 +56,7 @@ Part II (lines 657–785) of `arXiv:2505.09857` (`revised_manuscript.tex`):
   `abs_bsplineEnvelope_le_of_mem_Icc`, `abs_carrier_mul_bsplineEnvelope_le_of_mem_Icc`,
   `abs_bsplineCarrierPulse_le_of_mem_Icc`, `bsplineEnvelope_update_eq_of_lt`,
   `bsplineCarrierPulse_update_eq_of_lt`, `bsplineEnvelope_right_endpoint`.
-* `\label{thm:efficient_gradient_accumulation}`, `\label{eq:grad_accum_inner_products_separated}`,
-  `\label{eq:gradient_accumulation_recursion_1}`, `\label{eq:gradient_accumulation_recursion_2}`,
-  `\label{eq:grad_accum_efficent_inner_product}`, `\label{rmk:efficient_gradient_accumulation}`,
-  `\label{alg:efficient_gradient}` (lines 658–728): `derivMatrixParamDeriv`,
+* Theorem 2, Eqs. (29)–(32), Remark 3, Algorithm 3 (lines 658–728): `derivMatrixParamDeriv`,
   `hasDerivAt_derivMatrix`, `hermiteLeftOpParamDeriv`, `hermiteRightOpParamDeriv`,
   `hasDerivAt_hermiteLeftOp`, `hasDerivAt_hermiteRightOp`, `neg_add_hermiteOpParamDeriv_dotProduct`,
   `derivMatrixParamDeriv_mulVec_dotProduct_untransposed`, `derivMatrixParamDeriv_mulVec_dotProduct`,
@@ -69,8 +67,7 @@ Part II (lines 657–785) of `arXiv:2505.09857` (`revised_manuscript.tex`):
   `derivMatrixParamDeriv_dotProduct_eq_sum_channelBasisPairing`, `efficientStepGradCoeff`,
   `neg_add_hermiteOpParamDeriv_eq_efficientStepGradCoeff`,
   `hasDerivAt_step_lagrangian_controlPulseAnsatzJet`.
-* `\label{eq:linear_derivative_matrix_transpose}`, `\label{tab:num_matrix_vec_multiplications}`,
-  `\label{alg:adjoint_evolution}` (lines 730–785): `scaledDerivMatrixTranspose`,
+* Eq. (33), Table 2, Algorithm 4 (lines 730–785): `scaledDerivMatrixTranspose`,
   `scaledDerivMatrixTranspose_eq`, `sum_alg4_left_eq_neg_hermiteLeftOp_transpose`,
   `sum_alg4_right_eq_hermiteRightOp_transpose`, `alg4UnshiftedStepOne`,
   `alg4UnshiftedStepOne_ne_of_transpose_mulVec_ne_zero`, `exists_rabi_alg4UnshiftedStepOne_ne`,
@@ -78,7 +75,7 @@ Part II (lines 657–785) of `arXiv:2505.09857` (`revised_manuscript.tex`):
   `sum_adjointStepMatvecCost_le_three_mul_forward_iff`, `two_pow_sub_one_le_three_mul_forward_iff`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open scoped Matrix Nat
@@ -116,7 +113,7 @@ variable {P : Type*} [Fintype P]
 def linearControlPulse (ϕ : P → ℝ → ℝ) (θ : P → ℝ) (t : ℝ) : ℝ := ∑ k : P, θ k * ϕ k t
 /-- Definitional expansion of `linearControlPulse`. -/
 theorem linearControlPulse_def (ϕ : P → ℝ → ℝ) (θ : P → ℝ) (t : ℝ) :
-    linearControlPulse ϕ θ t = ∑ k : P, θ k * ϕ k t := rfl
+    linearControlPulse ϕ θ t = ∑ k : P, θ k * ϕ k t := by rfl
 @[simp, grind =] theorem linearControlPulse_zero_basis (θ : P → ℝ) (t : ℝ) :
     linearControlPulse (0 : P → ℝ → ℝ) θ t = 0 := by simp [linearControlPulse_def]
 @[simp, grind =] theorem linearControlPulse_zero_param (ϕ : P → ℝ → ℝ) (t : ℝ) :
@@ -142,6 +139,35 @@ theorem hasDerivAt_param_iteratedDeriv_linearControlPulse [DecidableEq P] {r i :
       fun s : ℝ ↦ ∑ l : P, Function.update θ k s l * iteratedDeriv i (ϕ l) t :=
     funext fun s ↦ iteratedDeriv_linearControlPulse hϕ hi (Function.update θ k s) t
   rw [heq]; exact hasDerivAt_sum_update_mul θ (fun l ↦ iteratedDeriv i (ϕ l) t) k
+/-- `C^r` smoothness of `linearControlPulse ϕ θ` on `I` when each `ϕ k` is `C^r` on `I`. -/
+theorem contDiffOn_linearControlPulse {r : ℕ} {ϕ : P → ℝ → ℝ} {I : Set ℝ}
+    (hϕ : ∀ k : P, ContDiffOn ℝ r (ϕ k) I) (θ : P → ℝ) :
+    ContDiffOn ℝ r (linearControlPulse ϕ θ) I :=
+  ContDiffOn.sum fun k _ ↦ contDiffOn_const.mul (hϕ k)
+/-- Exact `i`-th domain derivative of `linearControlPulse` (`i ≤ r`) on `UniqueDiffOn` `I`. -/
+theorem iteratedDerivWithin_linearControlPulse {r i : ℕ} {ϕ : P → ℝ → ℝ} {I : Set ℝ}
+    (hI : UniqueDiffOn ℝ I) (hϕ : ∀ k : P, ContDiffOn ℝ r (ϕ k) I) (hi : i ≤ r) (θ : P → ℝ)
+    {t : ℝ} (ht : t ∈ I) :
+    iteratedDerivWithin i (linearControlPulse ϕ θ) I t =
+      ∑ k : P, θ k * iteratedDerivWithin i (ϕ k) I t := by
+  have hfun : linearControlPulse ϕ θ = fun s ↦ ∑ k : P, θ k * ϕ k s := rfl
+  have hc : ∀ k ∈ (Finset.univ : Finset P),
+      ContDiffWithinAt ℝ i (fun s ↦ θ k * ϕ k s) I t := fun k _ ↦
+    contDiffWithinAt_const.mul (((hϕ k).of_le (Nat.cast_le.mpr hi)) t ht)
+  rw [hfun, iteratedDerivWithin_fun_sum ht hI hc]
+  exact Finset.sum_congr rfl fun k _ ↦ iteratedDerivWithin_const_mul_field (θ k) (ϕ k)
+/-- Parameter partial derivative of `iteratedDerivWithin i (linearControlPulse ϕ ·) I t`. -/
+theorem hasDerivAt_param_iteratedDerivWithin_linearControlPulse [DecidableEq P] {r i : ℕ}
+    {ϕ : P → ℝ → ℝ} {I : Set ℝ} (hI : UniqueDiffOn ℝ I) (hϕ : ∀ l : P, ContDiffOn ℝ r (ϕ l) I)
+    (hi : i ≤ r) (θ : P → ℝ) (k : P) {t : ℝ} (ht : t ∈ I) :
+    HasDerivAt
+      (fun s : ℝ ↦ iteratedDerivWithin i (linearControlPulse ϕ (Function.update θ k s)) I t)
+      (iteratedDerivWithin i (ϕ k) I t) (θ k) := by
+  have heq : (fun s : ℝ ↦
+      iteratedDerivWithin i (linearControlPulse ϕ (Function.update θ k s)) I t) =
+      fun s : ℝ ↦ ∑ l : P, Function.update θ k s l * iteratedDerivWithin i (ϕ l) I t :=
+    funext fun s ↦ iteratedDerivWithin_linearControlPulse hI hϕ hi (Function.update θ k s) ht
+  rw [heq]; exact hasDerivAt_sum_update_mul θ (fun l ↦ iteratedDerivWithin i (ϕ l) I t) k
 end ScalarPulse
 
 section MatrixAnsatz
@@ -153,7 +179,7 @@ def controlPulseAnsatz (A_d : Matrix α α ℝ) (A_ctrl : M → Matrix α α ℝ
 theorem controlPulseAnsatz_def (A_d : Matrix α α ℝ) (A_ctrl : M → Matrix α α ℝ)
     (ϕ : M → P → ℝ → ℝ) (t : ℝ) (θ : P → ℝ) :
     controlPulseAnsatz A_d A_ctrl ϕ t θ =
-      A_d + ∑ m : M, linearControlPulse (ϕ m) θ t • A_ctrl m := rfl
+      A_d + ∑ m : M, linearControlPulse (ϕ m) θ t • A_ctrl m := by rfl
 @[simp, grind =] theorem controlPulseAnsatz_apply (A_d : Matrix α α ℝ) (A_ctrl : M → Matrix α α ℝ)
     (ϕ : M → P → ℝ → ℝ) (t : ℝ) (θ : P → ℝ) (a b : α) :
     controlPulseAnsatz A_d A_ctrl ϕ t θ a b =
@@ -178,7 +204,7 @@ def controlPulseAnsatzJet (A_d : Matrix α α ℝ) (A_ctrl : M → Matrix α α 
 theorem controlPulseAnsatzJet_def (A_d : Matrix α α ℝ) (A_ctrl : M → Matrix α α ℝ)
     (ϕ : M → P → ℝ → ℝ) (t : ℝ) (θ : P → ℝ) (i : ℕ) :
     controlPulseAnsatzJet A_d A_ctrl ϕ t θ i = (if i = 0 then A_d else 0) +
-      ∑ m : M, (∑ k : P, θ k * iteratedDeriv i (ϕ m k) t) • A_ctrl m := rfl
+      ∑ m : M, (∑ k : P, θ k * iteratedDeriv i (ϕ m k) t) • A_ctrl m := by rfl
 @[simp, grind =] theorem controlPulseAnsatzJet_zero (A_d : Matrix α α ℝ)
     (A_ctrl : M → Matrix α α ℝ) (ϕ : M → P → ℝ → ℝ) (t : ℝ) (θ : P → ℝ) :
     controlPulseAnsatzJet A_d A_ctrl ϕ t θ 0 = controlPulseAnsatz A_d A_ctrl ϕ t θ := by
@@ -198,6 +224,46 @@ theorem hasDerivAt_param_controlPulseAnsatzJet [Finite α] [DecidableEq P] (A_d 
     smul_eq_mul]
   have hsum := HasDerivAt.fun_sum (u := Finset.univ) fun m _ ↦
     (hasDerivAt_sum_update_mul θ (fun l ↦ iteratedDeriv i (ϕ m l) t) k).mul_const (A_ctrl m a b)
+  exact ((hasDerivAt_const (θ k) ((if i = 0 then A_d else 0) a b)).fun_add hsum).congr_deriv
+    (zero_add _)
+/-- Domain-restricted `i`-th time-derivative jet matrix `A^{(i)}(t; \theta)` on `I`. -/
+def controlPulseAnsatzJetWithin (I : Set ℝ) (A_d : Matrix α α ℝ) (A_ctrl : M → Matrix α α ℝ)
+    (ϕ : M → P → ℝ → ℝ) (t : ℝ) (θ : P → ℝ) (i : ℕ) : Matrix α α ℝ :=
+  (if i = 0 then A_d else 0) +
+    ∑ m : M, (∑ k : P, θ k * iteratedDerivWithin i (ϕ m k) I t) • A_ctrl m
+/-- Definitional expansion of `controlPulseAnsatzJetWithin`. -/
+theorem controlPulseAnsatzJetWithin_def (I : Set ℝ) (A_d : Matrix α α ℝ)
+    (A_ctrl : M → Matrix α α ℝ) (ϕ : M → P → ℝ → ℝ) (t : ℝ) (θ : P → ℝ) (i : ℕ) :
+    controlPulseAnsatzJetWithin I A_d A_ctrl ϕ t θ i = (if i = 0 then A_d else 0) +
+      ∑ m : M, (∑ k : P, θ k * iteratedDerivWithin i (ϕ m k) I t) • A_ctrl m := by rfl
+@[simp, grind =] theorem controlPulseAnsatzJetWithin_zero (I : Set ℝ) (A_d : Matrix α α ℝ)
+    (A_ctrl : M → Matrix α α ℝ) (ϕ : M → P → ℝ → ℝ) (t : ℝ) (θ : P → ℝ) :
+    controlPulseAnsatzJetWithin I A_d A_ctrl ϕ t θ 0 = controlPulseAnsatz A_d A_ctrl ϕ t θ := by
+  simp [controlPulseAnsatzJetWithin_def, controlPulseAnsatz_def, linearControlPulse_def,
+    iteratedDerivWithin_zero]
+@[simp, grind =] theorem controlPulseAnsatzJetWithin_succ (I : Set ℝ) (A_d : Matrix α α ℝ)
+    (A_ctrl : M → Matrix α α ℝ) (ϕ : M → P → ℝ → ℝ) (t : ℝ) (θ : P → ℝ) (i : ℕ) :
+    controlPulseAnsatzJetWithin I A_d A_ctrl ϕ t θ (i + 1) =
+      ∑ m : M, (∑ k : P, θ k * iteratedDerivWithin (i + 1) (ϕ m k) I t) • A_ctrl m := by
+  simp [controlPulseAnsatzJetWithin_def]
+@[simp, grind =] theorem controlPulseAnsatzJetWithin_univ (A_d : Matrix α α ℝ)
+    (A_ctrl : M → Matrix α α ℝ) (ϕ : M → P → ℝ → ℝ) (t : ℝ) (θ : P → ℝ) (i : ℕ) :
+    controlPulseAnsatzJetWithin Set.univ A_d A_ctrl ϕ t θ i =
+      controlPulseAnsatzJet A_d A_ctrl ϕ t θ i := by
+  simp [controlPulseAnsatzJetWithin_def, controlPulseAnsatzJet_def, iteratedDerivWithin_univ]
+/-- Parameter partial derivative of `controlPulseAnsatzJetWithin` along `Function.update θ k`. -/
+theorem hasDerivAt_param_controlPulseAnsatzJetWithin [Finite α] [DecidableEq P] (I : Set ℝ)
+    (A_d : Matrix α α ℝ) (A_ctrl : M → Matrix α α ℝ) (ϕ : M → P → ℝ → ℝ) (t : ℝ)
+    (θ : P → ℝ) (k : P) (i : ℕ) :
+    HasDerivAt
+      (fun s : ℝ ↦ controlPulseAnsatzJetWithin I A_d A_ctrl ϕ t (Function.update θ k s) i)
+      (∑ m : M, iteratedDerivWithin i (ϕ m k) I t • A_ctrl m) (θ k) := by
+  rw [hasDerivAt_realMatrix_iff]; intro a b
+  simp only [controlPulseAnsatzJetWithin_def, Matrix.add_apply, Matrix.sum_apply,
+    Matrix.smul_apply, smul_eq_mul]
+  have hsum := HasDerivAt.fun_sum (u := Finset.univ) fun m _ ↦
+    (hasDerivAt_sum_update_mul θ (fun l ↦ iteratedDerivWithin i (ϕ m l) I t) k).mul_const
+      (A_ctrl m a b)
   exact ((hasDerivAt_const (θ k) ((if i = 0 then A_d else 0) a b)).fun_add hsum).congr_deriv
     (zero_add _)
 end MatrixAnsatz
@@ -232,7 +298,7 @@ def blockControlBasis {N_C : ℕ} (n_j : Fin N_C → ℕ)
 theorem blockControlBasis_def {N_C : ℕ} (n_j : Fin N_C → ℕ)
     (basis : ∀ j : Fin N_C, Fin (n_j j) → ℝ → ℝ) (j : Fin N_C)
     (p : Σ m : Fin N_C, Fin (n_j m)) (t : ℝ) :
-    blockControlBasis n_j basis j p t = if h : p.1 = j then basis j (h ▸ p.2) t else 0 := rfl
+    blockControlBasis n_j basis j p t = if h : p.1 = j then basis j (h ▸ p.2) t else 0 := by rfl
 @[simp, grind =] theorem blockControlBasis_same {N_C : ℕ} (n_j : Fin N_C → ℕ)
     (basis : ∀ j : Fin N_C, Fin (n_j j) → ℝ → ℝ) (j : Fin N_C) (k : Fin (n_j j)) (t : ℝ) :
     blockControlBasis n_j basis j ⟨j, k⟩ t = basis j k t := by simp [blockControlBasis_def]
@@ -327,6 +393,77 @@ theorem hasDerivAt_param_iteratedDeriv_controlPulseAnsatz [DecidableEq P] {r i :
       fun s : ℝ ↦ controlPulseAnsatzJet A_d A_ctrl ϕ t (Function.update θ k s) i :=
     funext fun s ↦ iteratedDeriv_controlPulseAnsatz A_d A_ctrl hϕ hi t (Function.update θ k s)
   rw [heq]; exact hasDerivAt_param_controlPulseAnsatzJet A_d A_ctrl ϕ t θ k i
+private lemma iteratedDerivWithin_clm_comp {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (L : E →L[ℝ] ℝ) {f : ℝ → E} {I : Set ℝ} (hI : UniqueDiffOn ℝ I) {r : ℕ}
+    (hf : ContDiffOn ℝ r f I) :
+    ∀ {i : ℕ}, i ≤ r → ∀ {t : ℝ}, t ∈ I →
+      iteratedDerivWithin i (fun s ↦ L (f s)) I t = L (iteratedDerivWithin i f I t) := by
+  intro i; induction i generalizing f r with
+  | zero => intro _ t ht; simp [iteratedDerivWithin_zero]
+  | succ i ih =>
+    intro hi t ht; obtain ⟨m, rfl⟩ : ∃ m, r = m + 1 := ⟨r - 1, by omega⟩
+    have hf' := hf; rw [Nat.cast_add, Nat.cast_one, contDiffOn_succ_iff_derivWithin hI] at hf'
+    have hEq : Set.EqOn (derivWithin (fun s ↦ L (f s)) I) (fun s ↦ L (derivWithin f I s)) I :=
+      fun s hs ↦ (L.hasFDerivAt.comp_hasDerivWithinAt s
+        (hf'.1 s hs).hasDerivWithinAt).derivWithin (hI s hs)
+    rw [iteratedDerivWithin_succ', iteratedDerivWithin_congr hEq ht,
+      ih hf'.2.2 (by omega) ht, ← iteratedDerivWithin_succ']
+/-- `C^r` smoothness of `s ↦ controlPulseAnsatz A_d A_ctrl ϕ s θ` on `I`. -/
+theorem contDiffOn_controlPulseAnsatz {r : ℕ} {I : Set ℝ} (A_d : Matrix α α ℝ)
+    (A_ctrl : M → Matrix α α ℝ) {ϕ : M → P → ℝ → ℝ}
+    (hϕ : ∀ m k, ContDiffOn ℝ r (ϕ m k) I) (θ : P → ℝ) :
+    ContDiffOn ℝ r (fun s ↦ controlPulseAnsatz A_d A_ctrl ϕ s θ) I := by
+  change ContDiffOn ℝ r
+    (fun s ↦ ofEntryCLM α (fun a b ↦ controlPulseAnsatz A_d A_ctrl ϕ s θ a b)) I
+  refine (ofEntryCLM α).contDiff.comp_contDiffOn
+    (contDiffOn_pi.mpr fun a ↦ contDiffOn_pi.mpr fun b ↦ ?_)
+  simp only [controlPulseAnsatz_apply]
+  exact contDiffOn_const.add (ContDiffOn.sum fun m _ ↦
+    (contDiffOn_linearControlPulse (hϕ m) θ).mul contDiffOn_const)
+/-- Exact `i`-th domain time derivative (`i ≤ r`) of `controlPulseAnsatz` on `UniqueDiffOn` `I`
+equals `controlPulseAnsatzJetWithin`. -/
+theorem iteratedDerivWithin_controlPulseAnsatz {r i : ℕ} {I : Set ℝ} (hI : UniqueDiffOn ℝ I)
+    (A_d : Matrix α α ℝ) (A_ctrl : M → Matrix α α ℝ) {ϕ : M → P → ℝ → ℝ}
+    (hϕ : ∀ m k, ContDiffOn ℝ r (ϕ m k) I) (hi : i ≤ r) {t : ℝ} (ht : t ∈ I) (θ : P → ℝ) :
+    iteratedDerivWithin i (fun s ↦ controlPulseAnsatz A_d A_ctrl ϕ s θ) I t =
+      controlPulseAnsatzJetWithin I A_d A_ctrl ϕ t θ i := by
+  have hcA := contDiffOn_controlPulseAnsatz A_d A_ctrl hϕ θ; ext a b
+  have hproj := iteratedDerivWithin_clm_comp (entryCLM α a b) hI hcA hi ht
+  change iteratedDerivWithin i (fun s ↦ controlPulseAnsatz A_d A_ctrl ϕ s θ a b) I t =
+    (iteratedDerivWithin i (fun s ↦ controlPulseAnsatz A_d A_ctrl ϕ s θ) I t) a b at hproj
+  rw [← hproj]; simp only [controlPulseAnsatz_apply, controlPulseAnsatzJetWithin_def,
+    Matrix.add_apply, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
+  have hc_pulse : ∀ m : M,
+      ContDiffWithinAt ℝ i (fun s ↦ linearControlPulse (ϕ m) θ s * A_ctrl m a b) I t :=
+    fun m ↦ (((contDiffOn_linearControlPulse (hϕ m) θ).of_le
+      (Nat.cast_le.mpr hi)) t ht).mul contDiffWithinAt_const
+  change iteratedDerivWithin i ((fun _ ↦ A_d a b) +
+    fun s ↦ ∑ m : M, linearControlPulse (ϕ m) θ s * A_ctrl m a b) I t = _
+  rw [iteratedDerivWithin_add ht hI contDiffWithinAt_const
+      (ContDiffWithinAt.sum fun m _ ↦ hc_pulse m),
+    iteratedDerivWithin_fun_sum ht hI fun m _ ↦ hc_pulse m]; congr 1
+  · rcases i with _ | i <;> simp [iteratedDerivWithin_const]
+  · refine Finset.sum_congr rfl fun m _ ↦ ?_
+    have hmul : (fun s ↦ linearControlPulse (ϕ m) θ s * A_ctrl m a b) =
+        fun s ↦ A_ctrl m a b * linearControlPulse (ϕ m) θ s := funext fun _ ↦ mul_comm _ _
+    rw [hmul, iteratedDerivWithin_const_mul_field,
+      iteratedDerivWithin_linearControlPulse hI (hϕ m) hi θ ht, mul_comm]
+/-- Parameter partial derivative of the `i`-th domain time derivative (`i ≤ r`) of
+`controlPulseAnsatz`. -/
+theorem hasDerivAt_param_iteratedDerivWithin_controlPulseAnsatz [DecidableEq P] {r i : ℕ}
+    {I : Set ℝ} (hI : UniqueDiffOn ℝ I) (A_d : Matrix α α ℝ) (A_ctrl : M → Matrix α α ℝ)
+    {ϕ : M → P → ℝ → ℝ} (hϕ : ∀ m l, ContDiffOn ℝ r (ϕ m l) I) (hi : i ≤ r) {t : ℝ}
+    (ht : t ∈ I) (θ : P → ℝ) (k : P) :
+    HasDerivAt
+      (fun s : ℝ ↦ iteratedDerivWithin i
+        (fun u ↦ controlPulseAnsatz A_d A_ctrl ϕ u (Function.update θ k s)) I t)
+      (∑ m : M, iteratedDerivWithin i (ϕ m k) I t • A_ctrl m) (θ k) := by
+  have heq : (fun s : ℝ ↦ iteratedDerivWithin i
+      (fun u ↦ controlPulseAnsatz A_d A_ctrl ϕ u (Function.update θ k s)) I t) =
+      fun s : ℝ ↦ controlPulseAnsatzJetWithin I A_d A_ctrl ϕ t (Function.update θ k s) i :=
+    funext fun s ↦ iteratedDerivWithin_controlPulseAnsatz hI A_d A_ctrl hϕ hi ht
+      (Function.update θ k s)
+  rw [heq]; exact hasDerivAt_param_controlPulseAnsatzJetWithin I A_d A_ctrl ϕ t θ k i
 end SmoothAnsatzJet
 end ControlPulseAnsatz
 
@@ -338,20 +475,20 @@ def bsplineEnvelope (knots : ℕ → ℝ) (deg n : ℕ) (θ : Fin (n + 1) → �
 /-- Definitional expansion of `bsplineEnvelope`. -/
 theorem bsplineEnvelope_def (knots : ℕ → ℝ) (deg n : ℕ) (θ : Fin (n + 1) → ℝ) (t : ℝ) :
     bsplineEnvelope knots deg n θ t =
-      ∑ i : Fin (n + 1), θ i * BSpline.clampedBasis knots deg n i.1 t := rfl
+      ∑ i : Fin (n + 1), θ i * BSpline.clampedBasis knots deg n i.1 t := by rfl
 @[simp, grind =] theorem bsplineEnvelope_zero_param (knots : ℕ → ℝ) (deg n : ℕ) (t : ℝ) :
     bsplineEnvelope knots deg n 0 t = 0 := by simp [bsplineEnvelope_def]
 /-- `bsplineEnvelope` as a `linearControlPulse` over `Fin (n + 1)`. -/
 theorem bsplineEnvelope_eq_linearControlPulse (knots : ℕ → ℝ) (deg n : ℕ)
     (θ : Fin (n + 1) → ℝ) (t : ℝ) : bsplineEnvelope knots deg n θ t =
-      linearControlPulse (fun i : Fin (n + 1) ↦ BSpline.clampedBasis knots deg n i.1) θ t := rfl
+      linearControlPulse (fun i : Fin (n + 1) ↦ BSpline.clampedBasis knots deg n i.1) θ t := by rfl
 /-- Carrier-modulated B-spline control pulse `\cos(\omega t + \mathrm{phase}) S(t; \theta)`. -/
 def bsplineCarrierPulse (knots : ℕ → ℝ) (deg n : ℕ) (ω phase : ℝ) (θ : Fin (n + 1) → ℝ)
     (t : ℝ) : ℝ := Real.cos (ω * t + phase) * bsplineEnvelope knots deg n θ t
 /-- Definitional expansion of `bsplineCarrierPulse`. -/
 theorem bsplineCarrierPulse_def (knots : ℕ → ℝ) (deg n : ℕ) (ω phase : ℝ)
     (θ : Fin (n + 1) → ℝ) (t : ℝ) : bsplineCarrierPulse knots deg n ω phase θ t =
-      Real.cos (ω * t + phase) * bsplineEnvelope knots deg n θ t := rfl
+      Real.cos (ω * t + phase) * bsplineEnvelope knots deg n θ t := by rfl
 @[simp, grind =] theorem bsplineCarrierPulse_zero_param (knots : ℕ → ℝ) (deg n : ℕ)
     (ω phase t : ℝ) : bsplineCarrierPulse knots deg n ω phase 0 t = 0 := by
   simp [bsplineCarrierPulse_def]
@@ -672,7 +809,7 @@ def hermiteLeftOpParamDeriv (p q : ℕ) (Δt : ℝ) (A_deriv dA_deriv : ℕ → 
 theorem hermiteLeftOpParamDeriv_def (p q : ℕ) (Δt : ℝ) (A_deriv dA_deriv : ℕ → Matrix α α ℝ) :
     hermiteLeftOpParamDeriv p q Δt A_deriv dA_deriv =
       -∑ j ∈ Finset.Icc 1 q, ((-1 : ℝ) ^ j * (hermiteCoeff q p j / (j ! : ℝ)) * Δt ^ j) •
-        derivMatrixParamDeriv A_deriv dA_deriv j := rfl
+        derivMatrixParamDeriv A_deriv dA_deriv j := by rfl
 @[simp, grind =] theorem hermiteLeftOpParamDeriv_zero_right (p q : ℕ) (Δt : ℝ)
     (A_deriv : ℕ → Matrix α α ℝ) : hermiteLeftOpParamDeriv p q Δt A_deriv 0 = 0 := by
   simp [hermiteLeftOpParamDeriv_def]
@@ -684,7 +821,8 @@ def hermiteRightOpParamDeriv (p q : ℕ) (Δt : ℝ) (A_deriv dA_deriv : ℕ →
 /-- Definitional expansion of `hermiteRightOpParamDeriv`. -/
 theorem hermiteRightOpParamDeriv_def (p q : ℕ) (Δt : ℝ) (A_deriv dA_deriv : ℕ → Matrix α α ℝ) :
     hermiteRightOpParamDeriv p q Δt A_deriv dA_deriv = ∑ j ∈ Finset.Icc 1 p,
-      ((hermiteCoeff p q j / (j ! : ℝ)) * Δt ^ j) • derivMatrixParamDeriv A_deriv dA_deriv j := rfl
+      ((hermiteCoeff p q j / (j ! : ℝ)) * Δt ^ j) • derivMatrixParamDeriv A_deriv dA_deriv j := by
+  rfl
 @[simp, grind =] theorem hermiteRightOpParamDeriv_zero_right (p q : ℕ) (Δt : ℝ)
     (A_deriv : ℕ → Matrix α α ℝ) : hermiteRightOpParamDeriv p q Δt A_deriv 0 = 0 := by
   simp [hermiteRightOpParamDeriv_def]
@@ -793,7 +931,7 @@ theorem efficientStepGradCoeff_def {M : Type*} (p q : ℕ) (Δt : ℝ)
         fun m r ↦ ∑ j ∈ Finset.Icc 1 q,
           ((-1 : ℝ) ^ j * (hermiteCoeff q p j / (j ! : ℝ)) * Δt ^ j) *
             channelBasisPairing A_next (fun m' i ↦ A_ctrl m' *ᵥ (derivMatrix A_next i *ᵥ w_next))
-              j lam m r) := rfl
+              j lam m r) := by rfl
 /-- Exact reduction of `-\langle (\partial L_{n+1,q}) w_{n+1} + (\partial R_{n,p}) w_n,
 \lambda_{n+1} \rangle` to scalar contractions with `efficientStepGradCoeff`. -/
 theorem neg_add_hermiteOpParamDeriv_eq_efficientStepGradCoeff {M : Type*} [Fintype M]
@@ -838,6 +976,34 @@ theorem hasDerivAt_step_lagrangian_controlPulseAnsatzJet {M P : Type*} [Fintype 
   rw [Function.update_eq_self k θ] at hL hR
   have hdot := hasDerivAt_neg_mulVec_add_dotProduct hL hR w_curr w_next lam
   rwa [neg_add_hermiteOpParamDeriv_eq_efficientStepGradCoeff] at hdot
+/-- End-to-end exact parameter derivative of the single-step discrete Lagrangian inner product for
+`controlPulseAnsatzJetWithin` on `I` via `efficientStepGradCoeff`. -/
+theorem hasDerivAt_step_lagrangian_controlPulseAnsatzJetWithin {M P : Type*} [Fintype M]
+    [Fintype P] [DecidableEq P] (I : Set ℝ) (p q : ℕ) (Δt t_curr t_next : ℝ)
+    (A_d : Matrix α α ℝ) (A_ctrl : M → Matrix α α ℝ) (ϕ : M → P → ℝ → ℝ) (θ : P → ℝ)
+    (w_curr w_next lam : α → ℝ) (k : P) :
+    let coeff := efficientStepGradCoeff p q Δt
+      (controlPulseAnsatzJetWithin I A_d A_ctrl ϕ t_curr θ)
+      (controlPulseAnsatzJetWithin I A_d A_ctrl ϕ t_next θ) A_ctrl w_curr w_next lam;
+    HasDerivAt
+      (fun s : ℝ ↦ -((hermiteLeftOp p q Δt
+          (controlPulseAnsatzJetWithin I A_d A_ctrl ϕ t_next (Function.update θ k s)) *ᵥ w_next +
+        hermiteRightOp p q Δt
+          (controlPulseAnsatzJetWithin I A_d A_ctrl ϕ t_curr (Function.update θ k s)) *ᵥ
+            w_curr) ⬝ᵥ lam))
+      ((∑ m : M, ∑ r ∈ Finset.range p, iteratedDerivWithin r (ϕ m k) I t_curr * coeff.1 m r) +
+        (∑ m : M, ∑ r ∈ Finset.range q, iteratedDerivWithin r (ϕ m k) I t_next * coeff.2 m r))
+      (θ k) := by
+  intro coeff
+  have hL := hasDerivAt_hermiteLeftOp p q Δt
+    (A_fam := fun s ↦ controlPulseAnsatzJetWithin I A_d A_ctrl ϕ t_next (Function.update θ k s))
+    fun r _ ↦ hasDerivAt_param_controlPulseAnsatzJetWithin I A_d A_ctrl ϕ t_next θ k r
+  have hR := hasDerivAt_hermiteRightOp p q Δt
+    (A_fam := fun s ↦ controlPulseAnsatzJetWithin I A_d A_ctrl ϕ t_curr (Function.update θ k s))
+    fun r _ ↦ hasDerivAt_param_controlPulseAnsatzJetWithin I A_d A_ctrl ϕ t_curr θ k r
+  rw [Function.update_eq_self k θ] at hL hR
+  have hdot := hasDerivAt_neg_mulVec_add_dotProduct hL hR w_curr w_next lam
+  rwa [neg_add_hermiteOpParamDeriv_eq_efficientStepGradCoeff] at hdot
 end DecidableCarrier
 end FintypeCarrier
 end EfficientGradientAccumulation
@@ -867,7 +1033,7 @@ decreasing_by have := Finset.mem_range.mp i.2; omega
 def alg4UnshiftedStepOne (A_deriv : ℕ → Matrix α α ℝ) (x : α → ℝ) : α → ℝ := (A_deriv 1)ᵀ *ᵥ x
 /-- Definitional expansion of `alg4UnshiftedStepOne`. -/
 theorem alg4UnshiftedStepOne_def (A_deriv : ℕ → Matrix α α ℝ) (x : α → ℝ) :
-    alg4UnshiftedStepOne A_deriv x = (A_deriv 1)ᵀ *ᵥ x := rfl
+    alg4UnshiftedStepOne A_deriv x = (A_deriv 1)ᵀ *ᵥ x := by rfl
 @[simp, grind =] theorem alg4UnshiftedStepOne_constMatrixDeriv (A_d : Matrix α α ℝ) (x : α → ℝ) :
     alg4UnshiftedStepOne (constMatrixDeriv A_d) x = 0 := by simp [alg4UnshiftedStepOne_def]
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Noah Amsel, Pratyush Avi, Tyler Chen, Feyza
    Duman Keles, Chinmay Hegde, Cameron Musco, Christopher Musco, David Persson, "Query Efficient
-   Structured Matrix Learning", arXiv:2507.19290 (v1), https://arxiv.org/abs/2507.19290.
+   Structured Matrix Learning", arXiv:2507.19290 (v2), https://arxiv.org/abs/2507.19290.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 # Lower Bound for One-Sided Adaptive Matvec and VMV Queries
 
 Formalizes `\label{thm:lower_bound_onesided}` of Appendix A.2 of
-`arXiv:2507.19290v1` on top of `GaussianAntiConcentration`, `OneSidedHiddenGaussian`,
+`arXiv:2507.19290v2` on top of `GaussianAntiConcentration`, `OneSidedHiddenGaussian`,
 `OneSidedMatvecReduction`, and `OneSidedBlockEmbedding`:
 
 1. **Large-`k` volumetric construction (`onesided_lower_bound_large_k`)**: For `60 log γ ≤ k ≤`
@@ -43,7 +43,7 @@ Formalizes `\label{thm:lower_bound_onesided}` of Appendix A.2 of
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2507.19290v1`):
+- `main.tex` (`arXiv:2507.19290v2`):
   - `\label{thm:lower_bound_onesided}` (L1033–1040, L1097–1132): `thm_lower_bound_onesided`,
     `lower_bound_onesided_sqrt_corollary`, `vmv_lower_bound_of_onesided`.
 

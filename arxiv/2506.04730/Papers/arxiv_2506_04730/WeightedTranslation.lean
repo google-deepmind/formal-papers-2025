@@ -10,6 +10,7 @@ module
    original authors is implied. See README.md.
 -/
 
+public import PaperLib.MeasureTheory.Group.WeightedTranslation
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
 public import Mathlib.MeasureTheory.Function.SimpleFuncDenseLp
 public import Mathlib.MeasureTheory.Group.Measure
@@ -54,7 +55,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - `forwardWeightProd`, `invBackwardWeightProd`, and algebraic identities: Section 1
   (`jvectoronLCG-77-arxiv.tex`).
 - `weightedTranslation` and `weightedTranslation_pow_ae`: Section 1 (`jvectoronLCG-77-arxiv.tex`),
-  encoding $\omega \in L^\infty(G)$ pointwise via `hω_bdd : BddAbove (Set.range ω)`.
+  requiring $\omega \in L^\infty(G, \mu)$ via `hω_bdd : MemLp ω ∞ μ`.
 - `innerRegularCompactLTTop_of_isMulRightInvariant`, `exists_compact_simple_approx_Lp`, and
   `measure_ge_lt_of_norm_Lp_lt`: regularity, density, and Chebyshev estimates invoked in
   Section 2 (`jvectoronLCG-77-arxiv.tex`).
@@ -108,26 +109,34 @@ section WeightProducts
 variable {G : Type*} [Group G] (a : G) (ω : G → ℝ)
 
 /-- The forward weight product $\omega_m(x) = \prod_{i=1}^m \omega(x a^i)$ for $m \in \mathbb{N}$
-and $x \in G$. -/
+and $x \in G$, defined via `MeasureTheory.backwardWeightProd`. -/
 @[expose]
 def forwardWeightProd (m : ℕ) (x : G) : ℝ :=
-  ∏ i ∈ Finset.range m, ω (x * a ^ (i + 1))
-
-theorem forwardWeightProd_def :
-    forwardWeightProd a ω = fun m x ↦ ∏ i ∈ Finset.range m, ω (x * a ^ (i + 1)) :=
-  rfl
+  MeasureTheory.backwardWeightProd a ω m x
 
 @[simp, grind =]
 theorem forwardWeightProd_apply (m : ℕ) (x : G) :
-    forwardWeightProd a ω m x = ∏ i ∈ Finset.range m, ω (x * a ^ (i + 1)) :=
-  rfl
+    forwardWeightProd a ω m x = ∏ i ∈ Finset.range m, ω (x * a ^ (i + 1)) := by
+  rw [forwardWeightProd, MeasureTheory.backwardWeightProd_def]
+  symm
+  refine Finset.prod_bij (fun i _ ↦ i + 1)
+    (fun i hi ↦ Finset.mem_Icc.mpr ⟨by omega, Finset.mem_range.mp hi⟩)
+    (fun _ _ _ _ h ↦ by omega)
+    (fun j hj ↦ ⟨j - 1, Finset.mem_range.mpr (by have := Finset.mem_Icc.mp hj; omega),
+      by have := Finset.mem_Icc.mp hj; omega⟩)
+    (fun i _ ↦ by simp [MeasureTheory.rightTranslateFun_apply, inv_pow])
+
+theorem forwardWeightProd_def :
+    forwardWeightProd a ω = fun m x ↦ ∏ i ∈ Finset.range m, ω (x * a ^ (i + 1)) := by
+  funext m x
+  exact forwardWeightProd_apply a ω m x
 
 theorem forwardWeightProd_zero (x : G) : forwardWeightProd a ω 0 x = 1 := by
-  simp [forwardWeightProd]
+  simp [forwardWeightProd_apply]
 
 theorem forwardWeightProd_succ (m : ℕ) (x : G) :
     forwardWeightProd a ω (m + 1) x = forwardWeightProd a ω m x * ω (x * a ^ (m + 1)) := by
-  simp [forwardWeightProd, Finset.prod_range_succ]
+  simp [forwardWeightProd_apply, Finset.prod_range_succ]
 
 theorem forwardWeightProd_succ' (m : ℕ) (x : G) :
     forwardWeightProd a ω (m + 1) x = ω (x * a) * forwardWeightProd a ω m (x * a) := by
@@ -139,34 +148,40 @@ theorem forwardWeightProd_succ' (m : ℕ) (x : G) :
 
 /-- The inverse backward weight product
 $\tilde{\omega}_m(x) = \bigl(\prod_{i=0}^{m-1} \omega(x a^{-i})\bigr)^{-1}$ for $m \in \mathbb{N}$
-and $x \in G$. -/
+and $x \in G$, defined via `MeasureTheory.forwardWeightProd`. -/
 @[expose]
 noncomputable def invBackwardWeightProd (m : ℕ) (x : G) : ℝ :=
-  (∏ i ∈ Finset.range m, ω (x * a ^ (-(i : ℤ))))⁻¹
-
-theorem invBackwardWeightProd_def :
-    invBackwardWeightProd a ω = fun m x ↦ (∏ i ∈ Finset.range m, ω (x * a ^ (-(i : ℤ))))⁻¹ :=
-  rfl
+  (MeasureTheory.forwardWeightProd a ω m x)⁻¹
 
 @[simp, grind =]
 theorem invBackwardWeightProd_apply (m : ℕ) (x : G) :
-    invBackwardWeightProd a ω m x = (∏ i ∈ Finset.range m, ω (x * a ^ (-(i : ℤ))))⁻¹ :=
-  rfl
+    invBackwardWeightProd a ω m x = (∏ i ∈ Finset.range m, ω (x * a ^ (-(i : ℤ))))⁻¹ := by
+  rw [invBackwardWeightProd, MeasureTheory.forwardWeightProd_def]
+  congr 1
+  refine Finset.prod_congr rfl fun i _ ↦ ?_
+  simp [MeasureTheory.rightTranslateFun_apply, zpow_neg, zpow_natCast]
+
+theorem invBackwardWeightProd_def :
+    invBackwardWeightProd a ω = fun m x ↦ (∏ i ∈ Finset.range m, ω (x * a ^ (-(i : ℤ))))⁻¹ := by
+  funext m x
+  exact invBackwardWeightProd_apply a ω m x
 
 theorem invBackwardWeightProd_zero (x : G) : invBackwardWeightProd a ω 0 x = 1 := by
-  simp [invBackwardWeightProd]
+  simp [invBackwardWeightProd_apply]
 
 theorem forwardWeightProd_pos {ω : G → ℝ} (hω_pos : ∀ x, 0 < ω x) (m : ℕ) (x : G) :
-    0 < forwardWeightProd a ω m x :=
-  Finset.prod_pos fun _ _ ↦ hω_pos _
+    0 < forwardWeightProd a ω m x := by
+  rw [forwardWeightProd_apply]
+  exact Finset.prod_pos fun _ _ ↦ hω_pos _
 
 theorem forwardWeightProd_ne_zero {ω : G → ℝ} (hω_pos : ∀ x, 0 < ω x) (m : ℕ) (x : G) :
     forwardWeightProd a ω m x ≠ 0 :=
   (forwardWeightProd_pos a hω_pos m x).ne'
 
 theorem invBackwardWeightProd_pos {ω : G → ℝ} (hω_pos : ∀ x, 0 < ω x) (m : ℕ) (x : G) :
-    0 < invBackwardWeightProd a ω m x :=
-  inv_pos.mpr (Finset.prod_pos fun _ _ ↦ hω_pos _)
+    0 < invBackwardWeightProd a ω m x := by
+  rw [invBackwardWeightProd_apply]
+  exact inv_pos.mpr (Finset.prod_pos fun _ _ ↦ hω_pos _)
 
 theorem invBackwardWeightProd_ne_zero {ω : G → ℝ} (hω_pos : ∀ x, 0 < ω x) (m : ℕ) (x : G) :
     invBackwardWeightProd a ω m x ≠ 0 :=
@@ -234,182 +249,50 @@ end WeightProducts
 
 section WeightedTranslation
 
-private noncomputable def weightBound {G : Type*} (ω : G → ℝ)
-    (hω_bdd : BddAbove (Set.range ω)) : ℝ :=
-  max (Classical.choose hω_bdd) 0
-
-private lemma weightBound_nonneg {G : Type*} (ω : G → ℝ) (hω_bdd : BddAbove (Set.range ω)) :
-    0 ≤ weightBound ω hω_bdd :=
-  le_max_right _ _
-
-private lemma norm_ofReal_weight_le {G : Type*} (ω : G → ℝ) (hω_pos : ∀ x, 0 < ω x)
-    (hω_bdd : BddAbove (Set.range ω)) (x : G) :
-    ‖(ω x : ℂ)‖ ≤ weightBound ω hω_bdd := by
-  rw [Complex.norm_real, Real.norm_of_nonneg (hω_pos x).le]
-  exact (Classical.choose_spec hω_bdd ⟨x, rfl⟩).trans (le_max_left _ _)
-
-private lemma memLp_weightedTranslation_raw {G : Type*} [Group G] [TopologicalSpace G]
-    [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G] (μ : Measure G)
-    [μ.IsMulRightInvariant] {p : ℝ≥0∞} (a : G) (ω : G → ℝ) (hω_meas : Measurable ω)
-    (hω_pos : ∀ x, 0 < ω x) (hω_bdd : BddAbove (Set.range ω)) {f : G → ℂ} (hf : MemLp f p μ) :
-    MemLp (fun x ↦ (ω x : ℂ) * f (x * a⁻¹)) p μ := by
-  have hmp : MeasurePreserving (fun x : G ↦ x * a⁻¹) μ μ := by
-    simpa only [div_eq_mul_inv] using measurePreserving_div_right μ a
-  have hf_shift : MemLp (fun x ↦ f (x * a⁻¹)) p μ := hf.comp_measurePreserving hmp
-  have hmeas : AEStronglyMeasurable (fun x : G ↦ (ω x : ℂ) * f (x * a⁻¹)) μ :=
-    ((Complex.continuous_ofReal.measurable.comp hω_meas).aestronglyMeasurable).mul
-      hf_shift.aestronglyMeasurable
-  refine hf_shift.of_le_mul (c := weightBound ω hω_bdd) hmeas
-    (Filter.Eventually.of_forall fun x ↦ ?_)
-  rw [norm_mul]
-  exact mul_le_mul_of_nonneg_right (norm_ofReal_weight_le ω hω_pos hω_bdd x) (norm_nonneg _)
-
-private lemma eLpNorm_weightedTranslation_raw_le {G : Type*} [Group G] [TopologicalSpace G]
-    [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G] (μ : Measure G)
-    [μ.IsMulRightInvariant] {p : ℝ≥0∞} (a : G) (ω : G → ℝ) (hω_meas : Measurable ω)
-    (hω_pos : ∀ x, 0 < ω x) (hω_bdd : BddAbove (Set.range ω)) {f : G → ℂ} (hf : MemLp f p μ) :
-    eLpNorm (fun x ↦ (ω x : ℂ) * f (x * a⁻¹)) p μ ≤
-      ENNReal.ofReal (weightBound ω hω_bdd) * eLpNorm f p μ := by
-  have hmp : MeasurePreserving (fun x : G ↦ x * a⁻¹) μ μ := by
-    simpa only [div_eq_mul_inv] using measurePreserving_div_right μ a
-  have hf_shift : MemLp (fun x ↦ f (x * a⁻¹)) p μ := hf.comp_measurePreserving hmp
-  have hmeas : AEStronglyMeasurable (fun x : G ↦ (ω x : ℂ) * f (x * a⁻¹)) μ :=
-    ((Complex.continuous_ofReal.measurable.comp hω_meas).aestronglyMeasurable).mul
-      hf_shift.aestronglyMeasurable
-  have hbound : ∀ᵐ x ∂μ, ‖(ω x : ℂ) * f (x * a⁻¹)‖ ≤ weightBound ω hω_bdd * ‖f (x * a⁻¹)‖ := by
-    refine Filter.Eventually.of_forall fun x ↦ ?_
-    rw [norm_mul]
-    exact mul_le_mul_of_nonneg_right (norm_ofReal_weight_le ω hω_pos hω_bdd x) (norm_nonneg _)
-  calc
-    eLpNorm (fun x ↦ (ω x : ℂ) * f (x * a⁻¹)) p μ
-      ≤ ENNReal.ofReal (weightBound ω hω_bdd) * eLpNorm (fun x ↦ f (x * a⁻¹)) p μ :=
-        eLpNorm_le_mul_eLpNorm_of_ae_le_mul hmeas hbound p
-    _ = ENNReal.ofReal (weightBound ω hω_bdd) * eLpNorm f p μ := by
-        change ENNReal.ofReal (weightBound ω hω_bdd) * eLpNorm (f ∘ fun x ↦ x * a⁻¹) p μ = _
-        rw [eLpNorm_comp_measurePreserving hf.aestronglyMeasurable hmp]
-
-private lemma weightedTranslation_map_add {G : Type*} [Group G] [TopologicalSpace G]
-    [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G] (μ : Measure G)
-    [μ.IsMulRightInvariant] {p : ℝ≥0∞} (a : G) (ω : G → ℝ) (hω_meas : Measurable ω)
-    (hω_pos : ∀ x, 0 < ω x) (hω_bdd : BddAbove (Set.range ω)) (f g : Lp ℂ p μ) :
-    (memLp_weightedTranslation_raw μ a ω hω_meas hω_pos hω_bdd (Lp.memLp (f + g))).toLp _ =
-      (memLp_weightedTranslation_raw μ a ω hω_meas hω_pos hω_bdd (Lp.memLp f)).toLp _ +
-        (memLp_weightedTranslation_raw μ a ω hω_meas hω_pos hω_bdd (Lp.memLp g)).toLp _ := by
-  rw [Lp.ext_iff]
-  have hmp : MeasurePreserving (fun y : G ↦ y * a⁻¹) μ μ := by
-    simpa only [div_eq_mul_inv] using measurePreserving_div_right μ a
-  have hfg_shift : ∀ᵐ y ∂μ, (f + g) (y * a⁻¹) = f (y * a⁻¹) + g (y * a⁻¹) :=
-    hmp.quasiMeasurePreserving.ae (by
-      filter_upwards [Lp.coeFn_add f g] with y hy
-      exact hy)
-  refine (MemLp.coeFn_toLp _).trans ?_
-  filter_upwards [MemLp.coeFn_toLp (memLp_weightedTranslation_raw μ a ω hω_meas hω_pos hω_bdd
-      (Lp.memLp f)),
-    MemLp.coeFn_toLp (memLp_weightedTranslation_raw μ a ω hω_meas hω_pos hω_bdd (Lp.memLp g)),
-    Lp.coeFn_add (memLp_weightedTranslation_raw μ a ω hω_meas hω_pos hω_bdd (Lp.memLp f)).toLp
-      (memLp_weightedTranslation_raw μ a ω hω_meas hω_pos hω_bdd (Lp.memLp g)).toLp,
-    hfg_shift] with x hfx hgx hsum hfg_x
-  rw [hsum, Pi.add_apply, hfx, hgx, hfg_x, mul_add]
-
-private lemma weightedTranslation_map_smul {G : Type*} [Group G] [TopologicalSpace G]
-    [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G] (μ : Measure G)
-    [μ.IsMulRightInvariant] {p : ℝ≥0∞} (a : G) (ω : G → ℝ) (hω_meas : Measurable ω)
-    (hω_pos : ∀ x, 0 < ω x) (hω_bdd : BddAbove (Set.range ω)) (c : ℂ) (f : Lp ℂ p μ) :
-    (memLp_weightedTranslation_raw μ a ω hω_meas hω_pos hω_bdd (Lp.memLp (c • f))).toLp _ =
-      RingHom.id ℂ c •
-        (memLp_weightedTranslation_raw μ a ω hω_meas hω_pos hω_bdd (Lp.memLp f)).toLp _ := by
-  rw [Lp.ext_iff, RingHom.id_apply]
-  have hmp : MeasurePreserving (fun y : G ↦ y * a⁻¹) μ μ := by
-    simpa only [div_eq_mul_inv] using measurePreserving_div_right μ a
-  have hcf_shift : ∀ᵐ y ∂μ, (c • f) (y * a⁻¹) = c • f (y * a⁻¹) :=
-    hmp.quasiMeasurePreserving.ae (by
-      filter_upwards [Lp.coeFn_smul c f] with y hy
-      exact hy)
-  refine (MemLp.coeFn_toLp _).trans ?_
-  filter_upwards [MemLp.coeFn_toLp (memLp_weightedTranslation_raw μ a ω hω_meas hω_pos hω_bdd
-      (Lp.memLp f)),
-    Lp.coeFn_smul c (memLp_weightedTranslation_raw μ a ω hω_meas hω_pos hω_bdd (Lp.memLp f)).toLp,
-    hcf_shift] with x hfx hsmul hcf_x
-  rw [hsmul, Pi.smul_apply, hfx, hcf_x, smul_eq_mul, smul_eq_mul, mul_left_comm]
-
-private lemma weightedTranslation_norm_le {G : Type*} [Group G] [TopologicalSpace G]
-    [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G] (μ : Measure G)
-    [μ.IsMulRightInvariant] {p : ℝ≥0∞} (a : G) (ω : G → ℝ)
-    (hω_meas : Measurable ω) (hω_pos : ∀ x, 0 < ω x) (hω_bdd : BddAbove (Set.range ω))
-    (f : Lp ℂ p μ) :
-    ‖(memLp_weightedTranslation_raw μ a ω hω_meas hω_pos hω_bdd (Lp.memLp f)).toLp _‖ ≤
-      weightBound ω hω_bdd * ‖f‖ := by
-  rw [Lp.norm_toLp, Lp.norm_def]
-  calc
-    (eLpNorm (fun x ↦ (ω x : ℂ) * f (x * a⁻¹)) p μ).toReal
-      ≤ (ENNReal.ofReal (weightBound ω hω_bdd) * eLpNorm f p μ).toReal :=
-        ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (Lp.eLpNorm_ne_top f))
-          (eLpNorm_weightedTranslation_raw_le μ a ω hω_meas hω_pos hω_bdd (Lp.memLp f))
-    _ = weightBound ω hω_bdd * (eLpNorm f p μ).toReal := by
-        rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (weightBound_nonneg ω hω_bdd)]
-
 /-- The bounded linear weighted translation operator $T_{a,\omega} : L^p(G, \mu) \to L^p(G, \mu)$
-defined by $(T_{a,\omega} f)(x) = \omega(x) f(x a^{-1})$. -/
+defined by $(T_{a,\omega} f)(x) = \omega(x) f(x a^{-1})$, reusing
+`MeasureTheory.weightedTranslationLp`. -/
 noncomputable def weightedTranslation {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G] (μ : Measure G)
     [μ.IsMulRightInvariant] {p : ℝ≥0∞} [Fact (1 ≤ p)] (a : G) (ω : G → ℝ)
-    (hω_meas : Measurable ω) (hω_pos : ∀ x, 0 < ω x) (hω_bdd : BddAbove (Set.range ω)) :
+    (hω_meas : Measurable ω) (_hω_pos : ∀ x, 0 < ω x) (hω_bdd : MemLp ω ∞ μ) :
     Lp ℂ p μ →L[ℂ] Lp ℂ p μ :=
-  LinearMap.mkContinuous
-    { toFun := fun f ↦
-        (memLp_weightedTranslation_raw μ a ω hω_meas hω_pos hω_bdd (Lp.memLp f)).toLp _
-      map_add' := weightedTranslation_map_add μ a ω hω_meas hω_pos hω_bdd
-      map_smul' := weightedTranslation_map_smul μ a ω hω_meas hω_pos hω_bdd }
-    (weightBound ω hω_bdd)
-    (weightedTranslation_norm_le μ a ω hω_meas hω_pos hω_bdd)
+  MeasureTheory.weightedTranslationLp μ p a ω hω_meas.aestronglyMeasurable
+    hω_bdd.eLpNorm_lt_top.ne
 
 /-- Almost-everywhere action of $T_{a,\omega}$ on $f \in L^p(G, \mu)$:
 $(T_{a,\omega} f)(x) = \omega(x) f(x a^{-1})$ for $\mu$-a.e. $x \in G$. -/
 theorem weightedTranslation_ae {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G] (μ : Measure G)
     [μ.IsMulRightInvariant] {p : ℝ≥0∞} [Fact (1 ≤ p)] (a : G) (ω : G → ℝ)
-    (hω_meas : Measurable ω) (hω_pos : ∀ x, 0 < ω x) (hω_bdd : BddAbove (Set.range ω))
+    (hω_meas : Measurable ω) (_hω_pos : ∀ x, 0 < ω x) (hω_bdd : MemLp ω ∞ μ)
     (f : Lp ℂ p μ) :
-    ((weightedTranslation μ a ω hω_meas hω_pos hω_bdd f : Lp ℂ p μ) : G → ℂ) =ᵐ[μ]
-      fun x ↦ (ω x : ℂ) * f (x * a⁻¹) :=
-  MemLp.coeFn_toLp (memLp_weightedTranslation_raw μ a ω hω_meas hω_pos hω_bdd (Lp.memLp f))
+    ((weightedTranslation μ a ω hω_meas _hω_pos hω_bdd f : Lp ℂ p μ) : G → ℂ) =ᵐ[μ]
+      fun x ↦ (ω x : ℂ) * f (x * a⁻¹) := by
+  simpa only [weightedTranslation, MeasureTheory.rightTranslateFun_apply] using
+    MeasureTheory.weightedTranslationLp_ae_eq μ p a ω hω_meas.aestronglyMeasurable
+      hω_bdd.eLpNorm_lt_top.ne f
 
 /-- Almost-everywhere formula for the $m$-th iterate $T_{a,\omega}^m f$:
 $(T_{a,\omega}^m f)(x) = \tilde{\omega}_m(x)^{-1} f(x a^{-m})$ for $\mu$-a.e. $x \in G$. -/
 theorem weightedTranslation_pow_ae {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G] (μ : Measure G)
     [μ.IsMulRightInvariant] {p : ℝ≥0∞} [Fact (1 ≤ p)] (a : G) (ω : G → ℝ)
-    (hω_meas : Measurable ω) (hω_pos : ∀ x, 0 < ω x) (hω_bdd : BddAbove (Set.range ω))
+    (hω_meas : Measurable ω) (_hω_pos : ∀ x, 0 < ω x) (hω_bdd : MemLp ω ∞ μ)
     (m : ℕ) (f : Lp ℂ p μ) :
-    (((weightedTranslation μ a ω hω_meas hω_pos hω_bdd ^ m) f : Lp ℂ p μ) : G → ℂ) =ᵐ[μ]
+    (((weightedTranslation μ a ω hω_meas _hω_pos hω_bdd ^ m) f : Lp ℂ p μ) : G → ℂ) =ᵐ[μ]
       fun x ↦ ((invBackwardWeightProd a ω m x)⁻¹ : ℂ) * f (x * a ^ (-(m : ℤ))) := by
-  induction m with
-  | zero =>
-    simp only [pow_zero, one_apply_eq_self, invBackwardWeightProd_zero, inv_one,
-      Complex.ofReal_one, one_mul, Nat.cast_zero, neg_zero, zpow_zero, mul_one]
-    exact Filter.EventuallyEq.rfl
-  | succ m ih =>
-    rw [pow_succ', mul_apply_eq_comp]
-    have hmp : MeasurePreserving (fun y : G ↦ y * a⁻¹) μ μ := by
-      simpa only [div_eq_mul_inv] using measurePreserving_div_right μ a
-    have h_shift : ∀ᵐ x ∂μ,
-        ((weightedTranslation μ a ω hω_meas hω_pos hω_bdd ^ m) f) (x * a⁻¹) =
-          ((invBackwardWeightProd a ω m (x * a⁻¹))⁻¹ : ℂ) * f ((x * a⁻¹) * a ^ (-(m : ℤ))) :=
-      hmp.quasiMeasurePreserving.ae ih
-    filter_upwards [weightedTranslation_ae μ a ω hω_meas hω_pos hω_bdd
-        ((weightedTranslation μ a ω hω_meas hω_pos hω_bdd ^ m) f), h_shift] with x hx hmx
-    rw [hx, hmx, ← mul_assoc, ← Complex.ofReal_inv, ← Complex.ofReal_mul,
-      ← inv_invBackwardWeightProd_succ, Complex.ofReal_inv, mul_assoc]
-    congr 2
-    have hexp : -((m + 1 : ℕ) : ℤ) = (-1 : ℤ) + -(m : ℤ) := by omega
-    rw [hexp, zpow_add, zpow_neg_one]
+  simpa only [weightedTranslation, invBackwardWeightProd, Complex.ofReal_inv, inv_inv,
+    MeasureTheory.rightTranslateFun_apply, zpow_neg, zpow_natCast] using
+    MeasureTheory.weightedTranslationLp_pow_ae_eq μ p a ω hω_meas.aestronglyMeasurable
+      hω_bdd.eLpNorm_lt_top.ne m f
 
 /-- Change-of-variables $L^p$ seminorm identity for $T_{a,\omega}^m f$:
 $\|T_{a,\omega}^m f\|_{L^p(\mu)} = \|\omega_m \cdot f\|_{L^p(\mu)}$. -/
 theorem eLpNorm_weightedTranslation_pow {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G] (μ : Measure G)
     [μ.IsMulRightInvariant] {p : ℝ≥0∞} [Fact (1 ≤ p)] (a : G) (ω : G → ℝ)
-    (hω_meas : Measurable ω) (hω_pos : ∀ x, 0 < ω x) (hω_bdd : BddAbove (Set.range ω))
+    (hω_meas : Measurable ω) (hω_pos : ∀ x, 0 < ω x) (hω_bdd : MemLp ω ∞ μ)
     (m : ℕ) (f : Lp ℂ p μ) :
     eLpNorm ((weightedTranslation μ a ω hω_meas hω_pos hω_bdd ^ m) f) p μ =
       eLpNorm (fun x ↦ (forwardWeightProd a ω m x : ℂ) * f x) p μ := by
@@ -424,7 +307,7 @@ theorem eLpNorm_weightedTranslation_pow {G : Type*} [Group G] [TopologicalSpace 
       rw [div_eq_mul_inv, zpow_neg, zpow_natCast]
     simpa only [hdiv] using measurePreserving_div_right μ (a ^ m)
   have hmeas_fw : Measurable (forwardWeightProd a ω m) := by
-    unfold forwardWeightProd
+    simp only [forwardWeightProd_def]
     refine Finset.measurable_prod _ fun i _ ↦ hω_meas.comp (measurable_mul_const _)
   have hmeas_prod : AEStronglyMeasurable (fun y ↦ (forwardWeightProd a ω m y : ℂ) * f y) μ :=
     ((Complex.continuous_ofReal.measurable.comp hmeas_fw).aestronglyMeasurable).mul
@@ -437,7 +320,7 @@ theorem eLpNorm_pow_weightedTranslation_pow_eq {G : Type*} [Group G] [Topologica
     [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G] (μ : Measure G)
     [μ.IsMulRightInvariant] {p : ℝ≥0∞} [hp : Fact (1 ≤ p)] (hp_top : p ≠ ∞)
     (a : G) (ω : G → ℝ) (hω_meas : Measurable ω) (hω_pos : ∀ x, 0 < ω x)
-    (hω_bdd : BddAbove (Set.range ω)) (m : ℕ) (f : Lp ℂ p μ) :
+    (hω_bdd : MemLp ω ∞ μ) (m : ℕ) (f : Lp ℂ p μ) :
     eLpNorm ((weightedTranslation μ a ω hω_meas hω_pos hω_bdd ^ m) f) p μ ^ p.toReal =
       ∫⁻ x, ENNReal.ofReal (forwardWeightProd a ω m x ^ p.toReal) * ‖f x‖ₑ ^ p.toReal ∂μ := by
   have hp_pos : 0 < p.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le hp.out).ne' hp_top
@@ -449,7 +332,7 @@ theorem eLpNorm_pow_weightedTranslation_pow_eq {G : Type*} [Group G] [Topologica
       Complex.norm_real, Real.norm_of_nonneg (forwardWeightProd_pos a hω_pos m x).le,
       ENNReal.ofReal_rpow_of_pos (forwardWeightProd_pos a hω_pos m x)]
   · have hmeas_fw : Measurable (forwardWeightProd a ω m) := by
-      unfold forwardWeightProd
+      simp only [forwardWeightProd_def]
       refine Finset.measurable_prod _ fun i _ ↦ hω_meas.comp (measurable_mul_const _)
     exact ((Complex.continuous_ofReal.measurable.comp hmeas_fw).aestronglyMeasurable).mul
       (Lp.aestronglyMeasurable f)
@@ -459,7 +342,7 @@ $\int \|(T_{a,\omega}^m f)(x)\|^p \, d\mu(x) = \int \omega_m(x)^p \|f(x)\|^p \, 
 theorem integral_norm_rpow_weightedTranslation_pow_eq {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G] (μ : Measure G)
     [μ.IsMulRightInvariant] {p : ℝ≥0∞} [Fact (1 ≤ p)] (a : G) (ω : G → ℝ)
-    (hω_meas : Measurable ω) (hω_pos : ∀ x, 0 < ω x) (hω_bdd : BddAbove (Set.range ω))
+    (hω_meas : Measurable ω) (hω_pos : ∀ x, 0 < ω x) (hω_bdd : MemLp ω ∞ μ)
     (m : ℕ) (f : Lp ℂ p μ) :
     ∫ x, ‖((weightedTranslation μ a ω hω_meas hω_pos hω_bdd ^ m) f) x‖ ^ p.toReal ∂μ =
       ∫ x, forwardWeightProd a ω m x ^ p.toReal * ‖f x‖ ^ p.toReal ∂μ := by

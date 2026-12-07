@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marie Dorchain, S. Nirmala Jenifer, Timoteo
-   Carletti, "Turing patterns on adaptive networks", arXiv:2509.10124 (v1),
-   https://arxiv.org/abs/2509.10124v1. Original paper copyright (c) 2026 the author(s), licensed
+   Carletti, "Turing patterns on adaptive networks", arXiv:2509.10124 (v2),
+   https://arxiv.org/abs/2509.10124v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # Adaptive Network Reaction-Diffusion Model and Adaptive Mechanisms
 
 This module formalizes Section 2 and Subsection 2.1
-of *Turing patterns on adaptive networks* (`arXiv:2509.10124v1`), covering:
+of *Turing patterns on adaptive networks* (`arXiv:2509.10124v2`), covering:
 
 1. Underlying symmetric simple graphs `G : SimpleGraph V`, the unweighted network Laplacian
    `unweightedLaplacian G`, node strengths `s_i`, and the weighted time-varying
@@ -48,14 +48,10 @@ homogeneous equilibria
 
 ## Source correspondence
 
-- `MainDocument.tex` Section 2, Eq. `\eqref{eq:Laplwt}`,
-  Eq. `\eqref{eq:modeluv}`, Eq. `\eqref{eq:fgzero}`, Eq. `\eqref{eq:J0}`.
-- `MainDocument.tex` Subsection 2.1, Eq. `\eqref{eq:Amp}`,
-  Eq. `\eqref{eq:Aloc}`, Eq. `\eqref{eq:modelw3a}`.
-- `MainDocument.tex` Subsection 2.2, Eq. `\eqref{eq:modeluvw}`,
-  Eq. `\eqref{eq:Lap}`.
-- `MainDocument.tex` Section 3, Eq. `\eqref{eq:adaptrespparab}`,
-  Eq. `\eqref{eq:adaptrespcub}`, and Footnote 3.
+- `MainDocument.tex` Section 2, Eq. (1), Eq. (2), Eq. (3), Eq. (4).
+- `MainDocument.tex` Subsection 2.1, Eq. (5), Eq. (6), Eq. (7).
+- `MainDocument.tex` Subsection 2.2, Eq. (8), Eq. (10).
+- `MainDocument.tex` Section 3, Eq. (18), Eq. (20), and Footnote 3.
 
 ## Formalization Notes
 

@@ -1,17 +1,19 @@
 # Deep Network Trainability via Persistent Subspace Orthogonality
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, architectural constructions, and limit-layer
 analysis from:
 
 - **Authors**: Alex Massucco, Davide Murari, Carola-Bibiane Schönlieb
 - **Title**: *Deep Network Trainability via Persistent Subspace Orthogonality*
-- **Source**: `arXiv:2508.02882v1` (https://arxiv.org/abs/2508.02882)
+- **Source**: `arXiv:2508.02882v2` (https://arxiv.org/abs/2508.02882)
 
 ## Formalization Notes
 
 This document records mathematical statement discrepancies identified while formalizing
 Alex Massucco, Davide Murari, and Carola-Bibiane Schönlieb, *Deep Network Trainability via
-Persistent Subspace Orthogonality*, `arXiv:2508.02882v1`
+Persistent Subspace Orthogonality*, `arXiv:2508.02882v2`
 (`mainArxiv_new.tex`). For each item below, the exact location in
 `mainArxiv_new.tex` is cited, the mathematical discrepancy under the paper's standing assumptions
 is explained, a compiling counterexample on genuine Euclidean and matrix carriers is proved in
@@ -137,7 +139,7 @@ conditional theorem is proved in the corresponding paper module.
 - **Title**: *Deep Network Trainability via Persistent Subspace Orthogonality*
 - **Author(s)**: Alex Massucco, Davide Murari, Carola-Bibiane Schönlieb
 - **Copyright**: Copyright © 2026 Alex Massucco, Davide Murari, Carola-Bibiane Schönlieb (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.02882 (`arXiv:2508.02882v1`); arXiv cs.LG (2026)
+- **Source**: https://arxiv.org/abs/2508.02882 (`arXiv:2508.02882v2`); arXiv cs.LG (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -150,10 +152,10 @@ and proved strictly under **standard Lean axioms** (`propext`, `Classical.choice
 with zero megatheorems and zero open-conjecture or preprint hypotheses.
 
 Empirical classification experiments and training ablations on MNIST, Fashion-MNIST, and CIFAR-10
-(Sections 5, 6, and Appendix D of `arXiv:2508.02882v1`) are numerical benchmark evaluations rather
+(Sections 5, 6, and Appendix D of `arXiv:2508.02882v2`) are numerical benchmark evaluations rather
 than mathematical theorems and lie outside the scope of theorem formalization. Every mathematical
 definition, lemma, proposition, theorem, corollary, and architectural construction in Sections 1,
-3, 4, and Appendices A, B, C is formalized. Where literal statements in `arXiv:2508.02882v1` omit
+3, 4, and Appendices A, B, C is formalized. Where literal statements in `arXiv:2508.02882v2` omit
 a required hypothesis or edge branch, `## Formalization Notes` documents the discrepancy
 alongside both the sharp amended theorem and a compiling genuine-carrier counterexample in
 `Papers/arxiv-2508.02882/ErrataCounterexamples.lean` or

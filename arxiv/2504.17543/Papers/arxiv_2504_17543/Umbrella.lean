@@ -24,13 +24,13 @@ Top-level umbrella module for the Lean 4 formalization (under standard Lean axio
 
 > Hubert Villuendas, Mathieu Besançon, and Jérôme Malick,
 > *"Knapsack with compactness: a semidefinite approach"*,
-> `arXiv:2504.17543` (`arXiv:2504.17543v1`, 2025), https://arxiv.org/abs/2504.17543.
+> `arXiv:2504.17543` (`arXiv:2504.17543v2`, 2025), https://arxiv.org/abs/2504.17543.
 
 ## Scope and Mathematical Coverage
 
 Every mathematical definition, optimization formulation, proposition, theorem, algorithm, open
 conjecture (`Prop` predicate), solution-quality indicator, and counterexample in Sections 1–3 and
-Appendices A–B of `arXiv:2504.17543v1` is formalized under standard Lean axioms (`propext`,
+Appendices A–B of `arXiv:2504.17543v2` is formalized under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`). Section 4 and Appendix C report empirical solver benchmarks and
 random instance-generation recipes rather than formal theorems, and are outside formal theorem
 scope. The two open conjectures formulated in the paper (Conjecture 1 on SDP vs. LP bounds and
@@ -78,7 +78,7 @@ instance `(CE)_5`.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for three statement discrepancies in `arXiv:2504.17543v1`
+See `README.md#formalization-notes` for three statement discrepancies in `arXiv:2504.17543v2`
 (Appendix A Theorem 1, Section 2.1 Proposition 2, and Section 3.2 Proposition 3), each accompanied
 by a standing-assumption-compliant counterexample and a sharp repaired theorem.
 -/

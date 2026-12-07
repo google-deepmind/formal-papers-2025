@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Owen Lynch, Markus Lohmayer, "Directories:
    A Convenient and Well-Behaved Formalism for Hierarchical Organization in Categorical Systems
-   Theory", arXiv:2504.19389, https://arxiv.org/abs/2504.19389v1. Original paper copyright (c)
+   Theory", arXiv:2504.19389, https://arxiv.org/abs/2504.19389v2. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Papers.arxiv_2504_19389.TwoAlgebras
 
 Formalization of the companion strict 2-monads `DtryCat_≅` and `DtryCat((-)^{op})^{op}` on
 `Cat.{u, u}` from Section 3.3–3.4 (`directories.tex` lines 1550–1576) of Owen Lynch and Markus
-Lohmayer (`arXiv:2504.19389v1`), together with their strict monad morphisms to `finFamEqMonad`
+Lohmayer (`arXiv:2504.19389v2`), together with their strict monad morphisms to `finFamEqMonad`
 and `finFamFunEqOpMonad` and non-vacuity witnesses.
 
 ## Main declarations

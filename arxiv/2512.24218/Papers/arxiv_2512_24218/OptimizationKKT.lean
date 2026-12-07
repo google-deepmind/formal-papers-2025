@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Yuhki Hosoya, "An Equivalence Result on the
-Order of Differentiability in Frobenius' Theorem", arXiv:2512.24218 (v1),
+Order of Differentiability in Frobenius' Theorem", arXiv:2512.24218 (v3),
 https://arxiv.org/abs/2512.24218 (DOI: 10.23952/cot.2027.11). Original paper copyright (c)
 2025-2026 Yuhki Hosoya, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,7 +24,7 @@ quasiconvex regular solutions to total differential equations (`∇u = λ g`) un
 constraint qualification, together with the linear-objective convex programming KKT theorem,
 sublevel and level-set geometry of regular solutions, and half-space minimization corollaries for
 Yuhki Hosoya's "An Equivalence Result on the Order of Differentiability in Frobenius' Theorem"
-(`arXiv:2512.24218v1`).
+(`arXiv:2512.24218v3`).
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ Yuhki Hosoya's "An Equivalence Result on the Order of Differentiability in Frobe
 
 ## Source correspondence
 
-Read against `LI4.tex` (`arXiv:2512.24218v1`):
+Read against `LI4.tex` (`arXiv:2512.24218v3`):
 - Section 4, Theorem 2 (`\label{KKT}`, lines 481-541): KKT theorem for minimizing a quasiconvex
   regular solution `u : U → ℝ` subject to convex constraints `h_1(x) ≤ 0, ..., h_k(x) ≤ 0`
   under Slater's condition, including the sublevel closure/interior geometry (lines 498-504),

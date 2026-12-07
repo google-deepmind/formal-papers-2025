@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kurt Butler, Guanchao Feng, Petar Djuric,
    "Higher-Order Feature Attribution: Bridging Statistics, Explainable AI, and Topological
-   Signal Processing", arXiv:2510.06165 (v1), https://arxiv.org/abs/2510.06165, DOI:
+   Signal Processing", arXiv:2510.06165 (v2), https://arxiv.org/abs/2510.06165, DOI:
    https://doi.org/10.1109/ICASSP55912.2026.11461829. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -46,7 +46,7 @@ contraction, second-order interaction graphs, and third-order simplicial signal 
 Formalizes Section 3 (higher-order paragraph, line 197), Subsection 3.1 (`Connections to
 topological signal processing`), and Figure 1 (`fig:overview`) of Kurt Butler, Guanchao Feng, and
 Petar M. Djurić, *Higher-Order Feature Attribution: Bridging Statistics, Explainable AI, and
-Topological Signal Processing* (`arXiv:2510.06165v1`).
+Topological Signal Processing* (`arXiv:2510.06165v2`).
 -/
 
 public section

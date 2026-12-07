@@ -257,6 +257,11 @@ def flipV' [Ring R] (S : Scheme R m n p r) (i j : Fin r) : Scheme R m n p r :=
 def flipW' [Ring R] (S : Scheme R m n p r) (i j : Fin r) : Scheme R m n p r :=
   (S.swapUW.flipU i j).swapUW
 
+/-- Signed dual-direction `W`-flip handling `W i = s • W j` (`s = ±1`, `main.tex:297, 563`). -/
+@[expose]
+def flipW'Signed [Ring R] (S : Scheme R m n p r) (i j : Fin r) (s : R) : Scheme R m n p r :=
+  (S.swapUW.flipUSigned i j s).swapUW
+
 /-- `V`-flip preserves the Brent equations when `i ≠ j` and `V i = V j`. -/
 theorem satisfiesBrent_flipV [CommRing R] {S : Scheme R m n p r} {i j : Fin r}
     (hij : i ≠ j) (hV : S.V i = S.V j) (hS : S.SatisfiesBrent) :
@@ -297,6 +302,14 @@ theorem satisfiesBrent_flipW' [CommRing R] {S : Scheme R m n p r} {i j : Fin r}
   satisfiesBrent_swapUW (satisfiesBrent_flipU hij (congrArg Matrix.transpose hW)
     (satisfiesBrent_swapUW hS))
 
+/-- Signed dual-direction `W`-flip preserves the Brent equations when `i ≠ j`, `s * s = 1`, and
+`W i = s • W j` (`main.tex:297, 563`). -/
+theorem satisfiesBrent_flipW'Signed [CommRing R] {S : Scheme R m n p r} {i j : Fin r} {s : R}
+    (hij : i ≠ j) (hs : s * s = 1) (hW : S.W i = s • S.W j) (hS : S.SatisfiesBrent) :
+    (S.flipW'Signed i j s).SatisfiesBrent :=
+  satisfiesBrent_swapUW (satisfiesBrent_flipUSigned hij hs (congrArg Matrix.transpose hW)
+    (satisfiesBrent_swapUW hS))
+
 /-- `V`-flip preserves ternarity when `W i + W j` and `U j - U i` are ternary. -/
 theorem isTernary_flipV {S : Scheme ℤ m n p r} {i j : Fin r}
     (hS : S.IsTernary) (hW : IsTernaryMat (S.W i + S.W j))
@@ -317,6 +330,38 @@ theorem isTernary_flipW {S : Scheme ℤ m n p r} {i j : Fin r}
     (hV : IsTernaryMat (S.V j - S.V i)) :
     (S.flipW i j).IsTernary :=
   isTernary_flipWSigned hS (by simpa using hU) hV
+
+/-- Dual-direction `U`-flip preserves ternarity when `W i + W j` and `V j - V i` are ternary. -/
+theorem isTernary_flipU' {S : Scheme ℤ m n p r} {i j : Fin r}
+    (hS : S.IsTernary) (hW : IsTernaryMat (S.W i + S.W j))
+    (hV : IsTernaryMat (S.V j - S.V i)) :
+    (S.flipU' i j).IsTernary :=
+  isTernary_swapVW (isTernary_flipU (isTernary_swapVW hS)
+    (fun a b ↦ hW b a) (fun a b ↦ hV b a))
+
+/-- Dual-direction `V`-flip preserves ternarity when `U i + U j` and `W j - W i` are ternary. -/
+theorem isTernary_flipV' {S : Scheme ℤ m n p r} {i j : Fin r}
+    (hS : S.IsTernary) (hU : IsTernaryMat (S.U i + S.U j))
+    (hW : IsTernaryMat (S.W j - S.W i)) :
+    (S.flipV' i j).IsTernary :=
+  isTernary_swapUV (isTernary_flipU (isTernary_swapUV hS)
+    (fun a b ↦ hU b a) (fun a b ↦ hW b a))
+
+/-- Signed dual-direction `W`-flip preserves ternarity when `V i + s • V j` and `U j - U i` are
+ternary. -/
+theorem isTernary_flipW'Signed {S : Scheme ℤ m n p r} {i j : Fin r} {s : ℤ}
+    (hS : S.IsTernary) (hV : IsTernaryMat (S.V i + s • S.V j))
+    (hU : IsTernaryMat (S.U j - S.U i)) :
+    (S.flipW'Signed i j s).IsTernary :=
+  isTernary_swapUW (isTernary_flipUSigned (isTernary_swapUW hS)
+    (fun a b ↦ hV b a) (fun a b ↦ hU b a))
+
+/-- Dual-direction `W`-flip preserves ternarity when `V i + V j` and `U j - U i` are ternary. -/
+theorem isTernary_flipW' {S : Scheme ℤ m n p r} {i j : Fin r}
+    (hS : S.IsTernary) (hV : IsTernaryMat (S.V i + S.V j))
+    (hU : IsTernaryMat (S.U j - S.U i)) :
+    (S.flipW' i j).IsTernary :=
+  isTernary_flipW'Signed hS (by simpa using hV) hU
 
 /-- The `plus` operator (`main.tex:273–279`), expanding rank `r` to `r + 1` by replacing
 `uᵢ ⊗ vᵢ ⊗ wᵢ + uⱼ ⊗ vⱼ ⊗ wⱼ` with
@@ -417,6 +462,74 @@ theorem satisfiesBrent_plusW [CommRing R] {S : Scheme R m n p r} {i j : Fin r}
     (hij : i ≠ j) (hS : S.SatisfiesBrent) : (S.plusW i j).SatisfiesBrent :=
   satisfiesBrent_cycleLeft (satisfiesBrent_plusU hij (satisfiesBrent_cycleRight hS))
 
+/-- Swapped-`VW` `plus` operator (`main.tex:273–279, 297`). -/
+@[expose]
+def plusU' [Ring R] (S : Scheme R m n p r) (i j : Fin r) : Scheme R m n p (r + 1) :=
+  (S.swapVW.plusU i j).swapVW
+
+/-- Swapped-`UV` `plus` operator (`main.tex:273–279, 297`). -/
+@[expose]
+def plusV' [Ring R] (S : Scheme R m n p r) (i j : Fin r) : Scheme R m n p (r + 1) :=
+  (S.swapUV.plusU i j).swapUV
+
+/-- Swapped-`UW` `plus` operator (`main.tex:273–279, 297`). -/
+@[expose]
+def plusW' [Ring R] (S : Scheme R m n p r) (i j : Fin r) : Scheme R m n p (r + 1) :=
+  (S.swapUW.plusU i j).swapUW
+
+/-- `plusU'` preserves the Brent equations. -/
+theorem satisfiesBrent_plusU' [CommRing R] {S : Scheme R m n p r} {i j : Fin r}
+    (hij : i ≠ j) (hS : S.SatisfiesBrent) : (S.plusU' i j).SatisfiesBrent :=
+  satisfiesBrent_swapVW (satisfiesBrent_plusU hij (satisfiesBrent_swapVW hS))
+
+/-- `plusV'` preserves the Brent equations. -/
+theorem satisfiesBrent_plusV' [CommRing R] {S : Scheme R m n p r} {i j : Fin r}
+    (hij : i ≠ j) (hS : S.SatisfiesBrent) : (S.plusV' i j).SatisfiesBrent :=
+  satisfiesBrent_swapUV (satisfiesBrent_plusU hij (satisfiesBrent_swapUV hS))
+
+/-- `plusW'` preserves the Brent equations. -/
+theorem satisfiesBrent_plusW' [CommRing R] {S : Scheme R m n p r} {i j : Fin r}
+    (hij : i ≠ j) (hS : S.SatisfiesBrent) : (S.plusW' i j).SatisfiesBrent :=
+  satisfiesBrent_swapUW (satisfiesBrent_plusU hij (satisfiesBrent_swapUW hS))
+
+/-- `plusV` preserves ternarity. -/
+theorem isTernary_plusV {S : Scheme ℤ m n p r} {i j : Fin r}
+    (hS : S.IsTernary) (hV : IsTernaryMat (S.V j - S.V i))
+    (hW : IsTernaryMat (S.W i + S.W j)) (hU : IsTernaryMat (S.U j - S.U i)) :
+    (S.plusV i j).IsTernary :=
+  isTernary_cycleRight (isTernary_plusU (isTernary_cycleLeft hS) hV hW hU)
+
+/-- `plusW` preserves ternarity. -/
+theorem isTernary_plusW {S : Scheme ℤ m n p r} {i j : Fin r}
+    (hS : S.IsTernary) (hW : IsTernaryMat (S.W j - S.W i))
+    (hU : IsTernaryMat (S.U i + S.U j)) (hV : IsTernaryMat (S.V j - S.V i)) :
+    (S.plusW i j).IsTernary :=
+  isTernary_cycleLeft (isTernary_plusU (isTernary_cycleRight hS) hW hU hV)
+
+/-- `plusU'` preserves ternarity. -/
+theorem isTernary_plusU' {S : Scheme ℤ m n p r} {i j : Fin r}
+    (hS : S.IsTernary) (hU : IsTernaryMat (S.U j - S.U i))
+    (hW : IsTernaryMat (S.W i + S.W j)) (hV : IsTernaryMat (S.V j - S.V i)) :
+    (S.plusU' i j).IsTernary :=
+  isTernary_swapVW (isTernary_plusU (isTernary_swapVW hS)
+    (fun a b ↦ hU b a) (fun a b ↦ hW b a) (fun a b ↦ hV b a))
+
+/-- `plusV'` preserves ternarity. -/
+theorem isTernary_plusV' {S : Scheme ℤ m n p r} {i j : Fin r}
+    (hS : S.IsTernary) (hV : IsTernaryMat (S.V j - S.V i))
+    (hU : IsTernaryMat (S.U i + S.U j)) (hW : IsTernaryMat (S.W j - S.W i)) :
+    (S.plusV' i j).IsTernary :=
+  isTernary_swapUV (isTernary_plusU (isTernary_swapUV hS)
+    (fun a b ↦ hV b a) (fun a b ↦ hU b a) (fun a b ↦ hW b a))
+
+/-- `plusW'` preserves ternarity. -/
+theorem isTernary_plusW' {S : Scheme ℤ m n p r} {i j : Fin r}
+    (hS : S.IsTernary) (hW : IsTernaryMat (S.W j - S.W i))
+    (hV : IsTernaryMat (S.V i + S.V j)) (hU : IsTernaryMat (S.U j - S.U i)) :
+    (S.plusW' i j).IsTernary :=
+  isTernary_swapUW (isTernary_plusU (isTernary_swapUW hS)
+    (fun a b ↦ hW b a) (fun a b ↦ hV b a) (fun a b ↦ hU b a))
+
 /-- The `split` operator (`main.tex:281–287`), expanding rank `r` to `r + 1` by replacing
 `uᵢ ⊗ vᵢ ⊗ wᵢ + uⱼ ⊗ vⱼ ⊗ wⱼ` with
 `uⱼ ⊗ vᵢ ⊗ wᵢ + uⱼ ⊗ vⱼ ⊗ wⱼ + (uᵢ - uⱼ) ⊗ vᵢ ⊗ wᵢ`. -/
@@ -504,6 +617,18 @@ theorem satisfiesBrent_splitW [CommRing R] {S : Scheme R m n p r} (i j : Fin r)
     (hS : S.SatisfiesBrent) : (S.splitW i j).SatisfiesBrent :=
   satisfiesBrent_cycleLeft (satisfiesBrent_splitU i j (satisfiesBrent_cycleRight hS))
 
+/-- `splitV` preserves ternarity whenever `V i - V j` is ternary. -/
+theorem isTernary_splitV {S : Scheme ℤ m n p r} {i j : Fin r}
+    (hS : S.IsTernary) (hV : IsTernaryMat (S.V i - S.V j)) :
+    (S.splitV i j).IsTernary :=
+  isTernary_cycleRight (isTernary_splitU (isTernary_cycleLeft hS) hV)
+
+/-- `splitW` preserves ternarity whenever `W i - W j` is ternary. -/
+theorem isTernary_splitW {S : Scheme ℤ m n p r} {i j : Fin r}
+    (hS : S.IsTernary) (hW : IsTernaryMat (S.W i - S.W j)) :
+    (S.splitW i j).IsTernary :=
+  isTernary_cycleLeft (isTernary_splitU (isTernary_cycleRight hS) hW)
+
 /-- The `reduction` operator (`main.tex:289–294`), decreasing rank from `r + 1` to `r` by combining
 term `j : Fin (r + 1)` into the distinct term `j.succAbove i` when `U (j.succAbove i) = U j` and
 `V (j.succAbove i) = V j`, replacing `W (j.succAbove i)` by `W (j.succAbove i) + W j`. -/
@@ -582,6 +707,18 @@ theorem satisfiesBrent_reduceWU [CommSemiring R] {S : Scheme R m n p (r + 1)}
     (hW : S.W (j.succAbove i) = S.W j) (hU : S.U (j.succAbove i) = S.U j)
     (hS : S.SatisfiesBrent) : (S.reduceWU i j).SatisfiesBrent :=
   satisfiesBrent_cycleLeft (satisfiesBrent_reduceUV hW hU (satisfiesBrent_cycleRight hS))
+
+/-- `reduceVW` preserves ternarity when `U (j.succAbove i) + U j` is ternary. -/
+theorem isTernary_reduceVW {S : Scheme ℤ m n p (r + 1)} {i : Fin r} {j : Fin (r + 1)}
+    (hS : S.IsTernary) (hU : IsTernaryMat (S.U (j.succAbove i) + S.U j)) :
+    (S.reduceVW i j).IsTernary :=
+  isTernary_cycleRight (isTernary_reduceUV (isTernary_cycleLeft hS) hU)
+
+/-- `reduceWU` preserves ternarity when `V (j.succAbove i) + V j` is ternary. -/
+theorem isTernary_reduceWU {S : Scheme ℤ m n p (r + 1)} {i : Fin r} {j : Fin (r + 1)}
+    (hS : S.IsTernary) (hV : IsTernaryMat (S.V (j.succAbove i) + S.V j)) :
+    (S.reduceWU i j).IsTernary :=
+  isTernary_cycleLeft (isTernary_reduceUV (isTernary_cycleRight hS) hV)
 
 /-- Remove a single rank-one term `j : Fin (r + 1)` from a scheme. -/
 @[expose]
@@ -688,6 +825,9 @@ inductive FlipStep [Ring R] : ∀ {r : ℕ}, Scheme R m n p r → Scheme R m n p
       FlipStep S (S.flipV' i j)
   | flipW' {r : ℕ} (S : Scheme R m n p r) (i j : Fin r) (hij : i ≠ j) (hW : S.W i = S.W j) :
       FlipStep S (S.flipW' i j)
+  | flipW'Signed {r : ℕ} (S : Scheme R m n p r) (i j : Fin r) (s : R)
+      (hij : i ≠ j) (hs : s * s = 1) (hW : S.W i = s • S.W j) :
+      FlipStep S (S.flipW'Signed i j s)
 
 /-- Single ternary-safe flip edge in the ternary flip graph (`main.tex:255, 264–297`). -/
 def TernaryFlipStep {r : ℕ} (S₁ S₂ : Scheme ℤ m n p r) : Prop :=
@@ -708,6 +848,12 @@ inductive CoreStep [Ring R] : DynScheme R m n p → DynScheme R m n p → Prop
       CoreStep ⟨r, S⟩ ⟨r + 1, S.plusV i j⟩
   | plusW {r : ℕ} (S : Scheme R m n p r) (i j : Fin r) (hij : i ≠ j) :
       CoreStep ⟨r, S⟩ ⟨r + 1, S.plusW i j⟩
+  | plusU' {r : ℕ} (S : Scheme R m n p r) (i j : Fin r) (hij : i ≠ j) :
+      CoreStep ⟨r, S⟩ ⟨r + 1, S.plusU' i j⟩
+  | plusV' {r : ℕ} (S : Scheme R m n p r) (i j : Fin r) (hij : i ≠ j) :
+      CoreStep ⟨r, S⟩ ⟨r + 1, S.plusV' i j⟩
+  | plusW' {r : ℕ} (S : Scheme R m n p r) (i j : Fin r) (hij : i ≠ j) :
+      CoreStep ⟨r, S⟩ ⟨r + 1, S.plusW' i j⟩
   | splitU {r : ℕ} (S : Scheme R m n p r) (i j : Fin r) :
       CoreStep ⟨r, S⟩ ⟨r + 1, S.splitU i j⟩
   | splitV {r : ℕ} (S : Scheme R m n p r) (i j : Fin r) :
@@ -742,6 +888,7 @@ theorem flipStep_preserves_brent [CommRing R] {r : ℕ} {S₁ S₂ : Scheme R m 
   | flipU' _ _ hij hU => exact satisfiesBrent_flipU' hij hU hS₁
   | flipV' _ _ hij hV => exact satisfiesBrent_flipV' hij hV hS₁
   | flipW' _ _ hij hW => exact satisfiesBrent_flipW' hij hW hS₁
+  | flipW'Signed _ _ _ hij hs hW => exact satisfiesBrent_flipW'Signed hij hs hW hS₁
 
 /-- Every core-operator step preserves the Brent equations. -/
 theorem coreStep_preserves_brent [CommRing R] {D₁ D₂ : DynScheme R m n p}
@@ -751,6 +898,9 @@ theorem coreStep_preserves_brent [CommRing R] {D₁ D₂ : DynScheme R m n p}
   | plusU _ _ _ hij => exact satisfiesBrent_plusU hij hD₁
   | plusV _ _ _ hij => exact satisfiesBrent_plusV hij hD₁
   | plusW _ _ _ hij => exact satisfiesBrent_plusW hij hD₁
+  | plusU' _ _ _ hij => exact satisfiesBrent_plusU' hij hD₁
+  | plusV' _ _ _ hij => exact satisfiesBrent_plusV' hij hD₁
+  | plusW' _ _ _ hij => exact satisfiesBrent_plusW' hij hD₁
   | splitU _ i j => exact satisfiesBrent_splitU i j hD₁
   | splitV _ i j => exact satisfiesBrent_splitV i j hD₁
   | splitW _ i j => exact satisfiesBrent_splitW i j hD₁

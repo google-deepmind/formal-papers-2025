@@ -102,7 +102,7 @@ exponential benchmark functions under standard Lean axioms:
 * Section 6.1: writes
   $E^\alpha(\xi_k) = |y(\xi_k) - (D^\alpha \mathcal{M}_4[y])(\xi_k)|$ with an undifferentiated
   first term $y(\xi_k)$ instead of $(D^\alpha f)(\xi_k)$ (compare the subsection heading and the
-  exact $(D^\alpha f)(x)$ formulas evaluated in `\label{example_1}`–`\label{example_3}`);
+  exact $(D^\alpha f)(x)$ formulas evaluated in Examples 1–3);
   `MultinodeCovering.caputoPointwiseError` compares `MeasureTheory.caputoDerivOrder m α 0 f`
   against `C.caputoShepardQuad 4 m α f`, while
   `unitThreeNodeCovering_literal_pointwiseError_ne_zero` and
@@ -111,7 +111,7 @@ exponential benchmark functions under standard Lean axioms:
   $f(t) = \mathrm{e}^{2t}$ at $\xi = 0$) where the exact fractional derivative error vanishes.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped ContDiff Nat Polynomial Topology
@@ -247,7 +247,7 @@ end MultinodeCovering
 
 /-- Gauss–Jacobi quadrature order $N = \lceil (n - m) / 2 \rceil$ associated with `n` global
 interpolation nodes and derivative ceiling `m`. -/
-noncomputable def quadOrder (n m : ℕ) : ℕ :=
+@[expose] noncomputable def quadOrder (n m : ℕ) : ℕ :=
   Nat.ceil (((n : ℝ) - (m : ℝ)) / 2)
 
 theorem quadOrder_def (n m : ℕ) :
@@ -300,7 +300,7 @@ theorem quadOrder_eq_div (n m : ℕ) : quadOrder n m = (n - m + 1) / 2 := by
 
 /-- Affine-mapped Gauss–Jacobi quadrature evaluation point
 $\frac{x}{2}\, x_k^{(m - \alpha - 1, 0)} + \frac{x}{2}$ on $[0, x]$. -/
-noncomputable def caputoQuadNode (x : ℝ) (N m : ℕ) (α : ℝ) (k : Fin N) : ℝ :=
+@[expose] noncomputable def caputoQuadNode (x : ℝ) (N m : ℕ) (α : ℝ) (k : Fin N) : ℝ :=
   (x / 2) * Polynomial.jacobiZero ((m : ℝ) - α - 1) 0 N k + x / 2
 
 theorem caputoQuadNode_def (x : ℝ) (N m : ℕ) (α : ℝ) (k : Fin N) :
@@ -369,7 +369,7 @@ variable {n s p : ℕ} (C : MultinodeCovering n s p)
 
 /-- Gauss–Jacobi quadrature approximation of the Caputo fractional derivative of the `i`-th
 cardinal basis function $g_i$ of covering `C`. -/
-noncomputable def caputoCardinalQuad (μ : ℝ) (m : ℕ) (α : ℝ) (i : Fin n) (x : ℝ) : ℝ :=
+@[expose] noncomputable def caputoCardinalQuad (μ : ℝ) (m : ℕ) (α : ℝ) (i : Fin n) (x : ℝ) : ℝ :=
   (1 / Real.Gamma ((m : ℝ) - α)) * (x / 2) ^ ((m : ℝ) - α) *
     ∑ k : Fin (quadOrder n m),
       Polynomial.gaussJacobiWeight ((m : ℝ) - α - 1) 0 (quadOrder n m) k *
@@ -385,7 +385,7 @@ theorem caputoCardinalQuad_def (μ : ℝ) (m : ℕ) (α : ℝ) (i : Fin n) (x : 
 
 /-- Gauss–Jacobi multinode Shepard approximation operator for the Caputo fractional derivative of
 order `α` with integer ceiling `m` and smoothness exponent `μ`. -/
-noncomputable def caputoShepardQuad (μ : ℝ) (m : ℕ) (α : ℝ) (f : ℝ → ℝ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def caputoShepardQuad (μ : ℝ) (m : ℕ) (α : ℝ) (f : ℝ → ℝ) (x : ℝ) : ℝ :=
   (1 / Real.Gamma ((m : ℝ) - α)) * (x / 2) ^ ((m : ℝ) - α) *
     ∑ i : Fin n, ∑ k : Fin (quadOrder n m),
       Polynomial.gaussJacobiWeight ((m : ℝ) - α - 1) 0 (quadOrder n m) k *
@@ -402,7 +402,8 @@ theorem caputoShepardQuad_def (μ : ℝ) (m : ℕ) (α : ℝ) (f : ℝ → ℝ) 
 
 /-- Nodal-vector form of the Gauss–Jacobi multinode Shepard Caputo fractional derivative operator:
 $\sum_{i=1}^n \widetilde{D}^\alpha g_i(x)\, y_i$. -/
-noncomputable def caputoShepardVecQuad (μ : ℝ) (m : ℕ) (α : ℝ) (y : Fin n → ℝ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def caputoShepardVecQuad (μ : ℝ) (m : ℕ) (α : ℝ) (y : Fin n → ℝ)
+    (x : ℝ) : ℝ :=
   ∑ i : Fin n, C.caputoCardinalQuad μ m α i x * y i
 
 theorem caputoShepardVecQuad_def (μ : ℝ) (m : ℕ) (α : ℝ) (y : Fin n → ℝ) (x : ℝ) :
@@ -650,7 +651,7 @@ end MultinodeCovering
 
 /-- Pointwise absolute approximation error $|\mathrm{exact}(\xi) - \mathrm{approx}(\xi)|$ at an
 evaluation point $\xi \in \mathbb{R}$. -/
-def pointwiseError (exact approx : ℝ → ℝ) (ξ : ℝ) : ℝ :=
+@[expose] def pointwiseError (exact approx : ℝ → ℝ) (ξ : ℝ) : ℝ :=
   |exact ξ - approx ξ|
 
 theorem pointwiseError_def (exact approx : ℝ → ℝ) (ξ : ℝ) :
@@ -672,7 +673,7 @@ theorem pointwiseError_nonneg (exact approx : ℝ → ℝ) (ξ : ℝ) :
 
 /-- Mean absolute approximation error $\frac{1}{N} \sum_{k=1}^N |\mathrm{exact}(\xi_k) -
 \mathrm{approx}(\xi_k)|$ over `N` evaluation points. -/
-noncomputable def meanAbsError {N : ℕ} (exact approx : ℝ → ℝ) (ξ : Fin N → ℝ) : ℝ :=
+@[expose] noncomputable def meanAbsError {N : ℕ} (exact approx : ℝ → ℝ) (ξ : Fin N → ℝ) : ℝ :=
   (1 / (N : ℝ)) * ∑ k : Fin N, pointwiseError exact approx (ξ k)
 
 theorem meanAbsError_def {N : ℕ} (exact approx : ℝ → ℝ) (ξ : Fin N → ℝ) :
@@ -703,7 +704,7 @@ variable {n s p : ℕ} (C : MultinodeCovering n s p)
 /-- Pointwise absolute Caputo fractional derivative approximation error
 $|(D^\alpha f)(\xi) - \widetilde{D}^\alpha \mathcal{M}_4[f](\xi)|$ at smoothness exponent
 $\mu = 4$. -/
-noncomputable def caputoPointwiseError (m : ℕ) (α : ℝ) (f : ℝ → ℝ) (ξ : ℝ) : ℝ :=
+@[expose] noncomputable def caputoPointwiseError (m : ℕ) (α : ℝ) (f : ℝ → ℝ) (ξ : ℝ) : ℝ :=
   pointwiseError (MeasureTheory.caputoDerivOrder m α 0 f) (C.caputoShepardQuad 4 m α f) ξ
 
 theorem caputoPointwiseError_def (m : ℕ) (α : ℝ) (f : ℝ → ℝ) (ξ : ℝ) :
@@ -713,7 +714,8 @@ theorem caputoPointwiseError_def (m : ℕ) (α : ℝ) (f : ℝ → ℝ) (ξ : �
 
 /-- Mean absolute Caputo fractional derivative approximation error at smoothness exponent
 $\mu = 4$ over evaluation points `ξ : Fin N → ℝ`. -/
-noncomputable def caputoMeanAbsError {N : ℕ} (m : ℕ) (α : ℝ) (f : ℝ → ℝ) (ξ : Fin N → ℝ) : ℝ :=
+@[expose] noncomputable def caputoMeanAbsError {N : ℕ} (m : ℕ) (α : ℝ) (f : ℝ → ℝ)
+    (ξ : Fin N → ℝ) : ℝ :=
   meanAbsError (MeasureTheory.caputoDerivOrder m α 0 f) (C.caputoShepardQuad 4 m α f) ξ
 
 theorem caputoMeanAbsError_def {N : ℕ} (m : ℕ) (α : ℝ) (f : ℝ → ℝ) (ξ : Fin N → ℝ) :

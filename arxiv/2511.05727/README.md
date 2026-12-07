@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2511.05727v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This formalization covers Kirone Mallick, Gabriel Téllez, and Frédéric van Wijland, *"Weakly
 universal dynamical correlations between eigenvalues of large random matrices"* (`arXiv:2511.05727v1`,
 compiled from `mainNPB.tex`, 784 lines, 90 numbered equations) in
@@ -11,7 +13,7 @@ vanishing claim (`Eq. (52)` and `mainNPB.tex:495`), the central higher-degree (`
 resolvent correlation formula (`Eqs. (3), (55)`), and the downstream Section 5.2 quartic
 asymptotic correlations and `a^2 √3` decay-rate claims (`Eqs. (67)–(73)`) under all standing and
 local hypotheses and omitting strictly dependent broken downstream claims rather than proving them
-conditionally (see [## Refuted Key Results](#refuted-key-results) and [Formalization Notes](#formalization-notes)).
+conditionally (see [Formalization Notes](#formalization-notes)).
 
 ## Source & Attribution
 
@@ -49,16 +51,6 @@ conditionally (see [## Refuted Key Results](#refuted-key-results) and [Formaliza
   and relaxation rates) are verified mathematically via exact symbolic Taylor directions, explicit
   closed-form imaginary-axis quartic flows, and polynomial factorizations / relaxation-scale bounds
   in `CharacteristicsAndAppendixB.lean` and `LocalErrataRepairs.lean`.
-
-## Refuted Key Results
-
-(Note: `mainNPB.tex` numbers displayed results sequentially as `Eq. (1)`–`Eq. (90)` without `\begin{theorem|proposition|corollary}` environments.)
-
-- Proposition 52 (mainNPB.tex:447, arXiv:2511.05727v1) — Section 4.2–4.3 counterterm vanishing (`Eq. (52)` and its invocation for `P_Γ` at `mainNPB.tex:446–450, 495`): disproved by `Papers.arxiv_2511_05727.eqResolventCorr_firstMoment_ne_zero`, `Papers.arxiv_2511_05727.tendsto_sq_mul_eqResolventCorr_cobounded`, `Papers.arxiv_2511_05727.eqResolventCorr_firstMoment_quartic_concrete`, `Papers.arxiv_2511_05727.quartic_moment_conservation_eq44`, `Papers.arxiv_2511_05727.eq44_moment_conservation_and_nonvanishing_pos`, and `Papers.arxiv_2511_05727.eq44_no_vanishing_counterterm_solution` (logged in [Formalization Notes](#formalization-notes)). Because `Z^2 Γ_eq(Z, z')` tends as `Z → ∞` to `(β N^2)⁻¹ (z' / √(z'^2 - a^2) - 1) ≠ 0` for all `0 < β`, `0 < N`, `0 < a`, and `z' ∈ ℂ \ [-a, a]`, `δm₁(0)` in `Eq. (44)` is nonzero, `deriv δm₁ t₀ = -δm₃ t₀`, and no solution matching `Γ_eq` at `t = 0` with regular `Z⁻²` asymptotics can have `δm₁ ≡ 0` on `(0, ε)`.
-- Theorem 3 (mainNPB.tex:184, arXiv:2511.05727v1) — central dynamical resolvent correlation formula (`Eq. (3)`, repeated as `Eq. (55)` at `mainNPB.tex:485`): disproved for `V(λ) = λ^4 / 4` at both `t = 0` and `t > 0` by `Papers.arxiv_2511_05727.claimedDynResolventCorr_eq44_pdeResidual_ne_zero`, `Papers.arxiv_2511_05727.claimedDynResolventCorr_eq44_pdeResidual_ne_eventually_pos`, `Papers.arxiv_2511_05727.claimedDynResolventCorr_quartic_eq44_pde_ne_eventually_pos` (nonzero `Eq. (44)` PDE residual equal to `δm₁(t) ≠ 0`), `Papers.arxiv_2511_05727.claimedDynResolventCorr_pdeResidual_dual_ne_zero`, `Papers.arxiv_2511_05727.claimedDynResolventCorr_pdeResidual_dual_ne_eventually_pos`, `Papers.arxiv_2511_05727.claimedDynResolventCorr_quartic_dual_pde_ne_eventually_pos` (fails the dual `z'`-variable transport PDE even with `P_Γ = 0`), `Papers.arxiv_2511_05727.quarticRealChar_blowup_before_time`, `Papers.arxiv_2511_05727.norm_claimedDynResolventCorr_tendsto_atTop_of_blowup` (real characteristics on `(a, ∞)` blow up before any `t > 0`, creating poles on `(a, ∞)`), and `Papers.arxiv_2511_05727.claimedDynResolventCorr_symm_deriv_ne_zero`, `Papers.arxiv_2511_05727.claimedDynResolventCorr_symm_ne_eventually_pos`, `Papers.arxiv_2511_05727.claimedDynResolventCorr_quartic_symm_ne_eventually_pos` (breaks two-point exchange symmetry `Γ(z, z'; t) = Γ(z', z; t)` at `t = 0⁺` and concretely for `t > 0` on `quarticLocalFlow`), logged in [Formalization Notes](#formalization-notes).
-- Corollary 68 (mainNPB.tex:595, arXiv:2511.05727v1) — Section 5.2 quartic asymptotic correlations and `a^2 √3` decay rate (`Eqs. (67)–(73)`, `mainNPB.tex:589–642`): disproved by `Papers.arxiv_2511_05727.sec52_asymp_eq68_asymm` and `Papers.arxiv_2511_05727.sec52_asymp_eq72_asymm` (violating two-point exchange symmetry), and spectrally refuted by `Papers.arxiv_2511_05727.hasDerivAt_quarticPde_chebyshevMode_one`, `Papers.arxiv_2511_05727.hasDerivAt_quarticPde_chebyshevMode_ge_three`, `Papers.arxiv_2511_05727.quarticOddModeOp_posDef`, `Papers.arxiv_2511_05727.quarticOddModeOp_rayleigh_e0`, `Papers.arxiv_2511_05727.quarticOddModeOp_exists_eigenvalue_lt_decay`, and `Papers.arxiv_2511_05727.quarticOddModeOp_linearizedPde_eigenmode_lt_decay` (the counterterm-corrected linearized quartic `Eq. (44)` operator yields a self-adjoint positive-definite odd-mode Jacobi Galerkin operator bounded below by `a^2 / 2` with a genuine `Eq. (44)` eigenmode in `[a^2 / 2, (3 / 4) a^2]`, strictly `< (3 / 4) a^2` for `M ≥ 1` and strictly `< a^2 √3`), logged in [Formalization Notes](#formalization-notes).
-
-Downstream results not formalized (depend on refuted Proposition 52, Theorem 3, and Corollary 68): Section 4.3 `Eq. (55)` (`eq:kgf`) as a valid dynamical resolvent correlation for `n ≥ 4`, and Section 5.2 `Eqs. (67)–(73)` as valid large-`t` quartic dynamical correlations or slowest decay rate of the quartic Dyson Brownian motion (sound characteristic-ODE / trigonometric / algebraic statements `Eqs. (63)–(66)` and the algebraic equivalence between repaired `Eq. (73)` and `Eq. (72)` are formalized). See [Formalization Notes](#formalization-notes) for full details and local statement repairs.
 
 ## Module Map
 
@@ -99,11 +91,12 @@ This document records the formal verification findings for Kirone Mallick, Gabri
 Frédéric van Wijland, *"Weakly universal dynamical correlations between eigenvalues of large random
 matrices"* (`mainNPB.tex`, `arXiv:2511.05727v1`). All disproofs,
 counterexamples, and repairs are verified in Lean 4 under standard Lean axioms (`propext`,
-`Classical.choice`, `Quot.sound`).
+`Classical.choice`, `Quot.sound`). (Note: `mainNPB.tex` numbers displayed results sequentially as
+`Eq. (1)`–`Eq. (90)` without `\begin{theorem|proposition|corollary}` environments.)
 
 ---
 
-### Part I. Refuted Key Results
+### Part I. Counterterm, Dynamical Correlation, and Decay-Rate Findings
 
 For even confining polynomial potentials `V` of degree `n ≥ 4`, the counterterm-neglect reduction
 in Sections 4.2–4.3 does not hold, and the resulting closed-form dynamical resolvent correlation
@@ -112,27 +105,29 @@ in `Eqs. (3), (55)` and its downstream Section 5.2 quartic asymptotic prediction
 jointly inhabited on the even quartic potential `V(λ) = λ^4 / 4` by
 `Papers.arxiv_2511_05727.quartic_standing_hypotheses_inhabited`.
 
-1. **Counterterm vanishing for `n ≥ 4` (`Eq. (52)`, `mainNPB.tex:447`, and `mainNPB.tex:495`, `arXiv:2511.05727v1`)**
+1. **Proposition 52 (`mainNPB.tex:447`, `arXiv:2511.05727v1`) — Counterterm vanishing for `n ≥ 4` (`Eq. (52)` and its invocation for `P_Γ` at `mainNPB.tex:446–450, 495`)**
    - **Claimed**: At fixed `t > 0`, `lim_{Z→∞} Z^k R(Z, z'; t) = 0` for `k = 0, ..., n - 2`, and
      analogously `∂_z P_Γ(z; z', t) = 0` so the counterterm `P_Γ` in `Eq. (42)` / `Eq. (44)`
      contributes nothing to `Γ(z, z'; t)` (`mainNPB.tex:446–450, 495`).
-   - **Formal finding**: For `Γ_eq(z, z')`, `Z^2 Γ_eq(Z, z')` tends as `Z → ∞` to the strictly
-     nonzero limit `(β N^2)⁻¹ (z' / √(z'^2 - a^2) - 1) ≠ 0` for all `0 < β`, `0 < N`, `0 < a`, and
+   - **Formal finding**: The literal statement as formalized is negated: for `Γ_eq(z, z')`,
+     `Z^2 Γ_eq(Z, z')` tends as `Z → ∞` to the strictly nonzero limit
+     `(β N^2)⁻¹ (z' / √(z'^2 - a^2) - 1) ≠ 0` for all `0 < β`, `0 < N`, `0 < a`, and
      `z' ∈ ℂ \ [-a, a]` (`Papers.arxiv_2511_05727.tendsto_sq_mul_eqResolventCorr_cobounded`,
      `Papers.arxiv_2511_05727.eqResolventCorr_firstMoment_ne_zero`, concrete quartic evaluation
-     `Papers.arxiv_2511_05727.eqResolventCorr_firstMoment_quartic_concrete`), any quartic
-     `Eq. (44)` solution with regular `Z⁻²` expansion satisfies the non-trivial moment
+     `Papers.arxiv_2511_05727.eqResolventCorr_firstMoment_quartic_concrete`). Any quartic
+     `Eq. (44)` solution with regular `Z⁻²` asymptotics satisfies the non-trivial moment
      conservation law `deriv δm₁ t₀ = -δm₃ t₀`
      (`Papers.arxiv_2511_05727.quartic_moment_conservation_eq44`), and no continuous-in-time
      solution matching `Γ_eq` at `t = 0` can have vanishing counterterm `δm₁(t) = 0` on `(0, ε)`
      (`Papers.arxiv_2511_05727.eq44_moment_conservation_and_nonvanishing_pos`,
      `Papers.arxiv_2511_05727.eq44_no_vanishing_counterterm_solution`).
 
-2. **Central dynamical resolvent correlation formula for `n ≥ 4` (`Eqs. (3), (55)`, `mainNPB.tex:184, 485`, `arXiv:2511.05727v1`)**
+2. **Theorem 3 (`mainNPB.tex:184`, `arXiv:2511.05727v1`) — Central dynamical resolvent correlation formula for `n ≥ 4` (`Eq. (3)`, repeated as `Eq. (55)` at `mainNPB.tex:485`)**
    - **Claimed**: `Γ(z, z'; t) = -(β N^2)⁻¹ (Q(ζ)/Q(z)) (a^2 - ζ z' + √(ζ^2-a^2) √(z'^2-a^2)) / (√(z^2-a^2) √(z'^2-a^2) (ζ - z')^2)` where `dζ/dt = Q(ζ) √(ζ^2 - a^2)`, `ζ(0) = z`.
-   - **Formal refutation for `V(λ) = λ^4 / 4`** (general results in `RefutationAndErrata.lean` and
-     concrete `t > 0` witnesses `(β = 2, N = 2, a = quarticEdge, z = 2a, z' = 3a)` via
-     `quarticLocalFlow` in `QuarticFlowRefutation.lean`):
+   - **Formal finding for `V(λ) = λ^4 / 4`** (general results at both `t = 0` and `t > 0` in
+     `RefutationAndErrata.lean`, and concrete `t > 0` witnesses
+     `(β = 2, N = 2, a = quarticEdge, z = 2a, z' = 3a)` via `quarticLocalFlow` in
+     `QuarticFlowRefutation.lean`):
      - `Papers.arxiv_2511_05727.claimedDynResolventCorr_eq44_pdeResidual_ne_zero`,
        `Papers.arxiv_2511_05727.claimedDynResolventCorr_eq44_pdeResidual_ne_eventually_pos`, and
        `Papers.arxiv_2511_05727.claimedDynResolventCorr_quartic_eq44_pde_ne_eventually_pos`:
@@ -148,39 +143,43 @@ jointly inhabited on the even quartic potential `V(λ) = λ^4 / 4` by
      - `Papers.arxiv_2511_05727.quarticRealChar_blowup_before_time` and
        `Papers.arxiv_2511_05727.norm_claimedDynResolventCorr_tendsto_atTop_of_blowup`: for every
        `t > 0`, there exist `z₀ ∈ (a, ∞)` and `τ ∈ (0, t)` such that the real quartic characteristic
-       reaches `+∞` at time `τ < t`, causing `‖Γ_claimed(ζ, z, z')‖ → ∞` and preventing global
-       analyticity on `ℂ \ [-a, a]`.
+       reaches `+∞` at time `τ < t`, creating poles on `(a, ∞)` with `‖Γ_claimed(ζ, z, z')‖ → ∞`
+       and preventing global analyticity on `ℂ \ [-a, a]`.
      - `Papers.arxiv_2511_05727.claimedDynResolventCorr_symm_deriv_ne_zero`,
        `Papers.arxiv_2511_05727.claimedDynResolventCorr_symm_ne_eventually_pos`, and
        `Papers.arxiv_2511_05727.claimedDynResolventCorr_quartic_symm_ne_eventually_pos`: at
        `t = 0⁺`, `∂_t|_{t=0} (Γ_claimed(z, z'; t) - Γ_claimed(z', z; t)) ≠ 0` whenever `z ≠ ±z'`,
-       so `Γ_claimed(ζ(t, z), z, z') ≠ Γ_claimed(ζ(t, z'), z', z)` for small `t > 0`, breaking
-       stationary two-point symmetry.
+       so `Γ_claimed(ζ(t, z), z, z') ≠ Γ_claimed(ζ(t, z'), z', z)` for small `t > 0` (and
+       concretely for `t > 0` on `quarticLocalFlow`), breaking stationary two-point exchange
+       symmetry `Γ(z, z'; t) = Γ(z', z; t)`.
 
-3. **Section 5.2 quartic asymptotic correlations and `a^2 √3` decay rate (`Eqs. (67)–(73)`, `mainNPB.tex:589–642`, `arXiv:2511.05727v1`)**
+3. **Corollary 68 (`mainNPB.tex:595`, `arXiv:2511.05727v1`) — Section 5.2 quartic asymptotic correlations and `a^2 √3` decay rate (`Eqs. (67)–(73)`, `mainNPB.tex:589–642`)**
    - **Claimed**: At large `t`, quartic resolvent and density correlations take the forms in
      `Eqs. (68), (72), (73)` with slowest exponential decay rate `a^2 √3`.
-   - **Formal refutation**:
+   - **Formal finding**:
      - `Papers.arxiv_2511_05727.sec52_asymp_eq68_asymm` and
        `Papers.arxiv_2511_05727.sec52_asymp_eq72_asymm`: `Eq. (68)` (at `χ = log 2, χ' = log 3`)
        and `Eq. (72)` (at `θ = π/6, θ' = π/3`) are not symmetric under `(χ, χ') ↦ (χ', χ)` or
-       `(θ, θ') ↦ (θ', θ)`.
+       `(θ, θ') ↦ (θ', θ)`, violating two-point exchange symmetry.
      - `Papers.arxiv_2511_05727.hasDerivAt_quarticPde_chebyshevMode_one`,
        `Papers.arxiv_2511_05727.hasDerivAt_quarticPde_chebyshevMode_ge_three`,
        `Papers.arxiv_2511_05727.quarticOddModeOp_posDef`,
        `Papers.arxiv_2511_05727.quarticOddModeOp_rayleigh_e0`,
        `Papers.arxiv_2511_05727.quarticOddModeOp_exists_eigenvalue_lt_decay`, and
        `Papers.arxiv_2511_05727.quarticOddModeOp_linearizedPde_eigenmode_lt_decay`: acting with
-       the exact `Eq. (44)` linearized quartic PDE operator (including `δP₁ = (a / 2) z`) on the
-       Chebyshev resolvent basis yields a real symmetric positive-definite odd-mode Jacobi
-       operator bounded below by `(a^2 / 2) I` whose finite `(M + 1) × (M + 1)` Galerkin
-       truncation admits a genuine `Eq. (44)` eigenmode with eigenvalue in `[a^2 / 2, (3 / 4) a^2]`
-       (strictly `< (3 / 4) a^2` for `M ≥ 1`), strictly smaller than `a^2 √3`.
+       the exact counterterm-corrected `Eq. (44)` linearized quartic PDE operator (including
+       `δP₁ = (a / 2) z`) on the Chebyshev resolvent basis yields a real symmetric positive-definite
+       odd-mode Jacobi Galerkin operator bounded below by `(a^2 / 2) I` whose finite
+       `(M + 1) × (M + 1)` truncation admits a genuine `Eq. (44)` eigenmode with eigenvalue in
+       `[a^2 / 2, (3 / 4) a^2]` (strictly `< (3 / 4) a^2` for `M ≥ 1`), strictly smaller than
+       `a^2 √3`.
 
-- **Downstream results not formalized (depend on refuted `Eqs. (3), (52), (55)`)**:
-  Section 4.3 `Eq. (55)` as a dynamical resolvent correlation for `n ≥ 4`, and Section 5.2
-  `Eqs. (67)–(73)` as valid dynamical correlations or slowest decay rate of the quartic Dyson
-  Brownian motion.
+- **Downstream results not formalized (depend on Proposition 52, Theorem 3, and Corollary 68 above)**:
+  Section 4.3 `Eq. (55)` (`eq:kgf`) as a valid dynamical resolvent correlation for `n ≥ 4`, and
+  Section 5.2 `Eqs. (67)–(73)` as valid large-`t` quartic dynamical correlations or slowest decay
+  rate of the quartic Dyson Brownian motion (sound characteristic-ODE / trigonometric / algebraic
+  statements `Eqs. (63)–(66)` and the algebraic equivalence between repaired `Eq. (73)` and
+  `Eq. (72)` are formalized).
 
 ---
 

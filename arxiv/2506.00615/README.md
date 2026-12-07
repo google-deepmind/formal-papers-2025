@@ -1,9 +1,11 @@
 # An Incremental Framework for Topological Dialogue Semantics: Efficient Reasoning in Discrete Spaces
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record minor statement discrepancies observed while formalizing
-`JoLLI.tex` (`arXiv:2506.00615v1`). Every counterexample and repair
+`JoLLI.tex` (`arXiv:2506.00615v2`). Every counterexample and repair
 below is formally proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Missing nonemptiness hypothesis (or redundant singleton union) in Algorithm 1 and Theorems 2 & 4
@@ -63,14 +65,14 @@ below is formally proved under standard Lean axioms (`propext`, `Classical.choic
 - **Title**: *An Incremental Framework for Topological Dialogue Semantics: Efficient Reasoning in Discrete Spaces*
 - **Author(s)**: Andreu Ballús Santacana
 - **Copyright**: Copyright © 2025 Andreu Ballús Santacana (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.00615 (`arXiv:2506.00615v1`); arXiv cs.LO (2025)
+- **Source**: https://arxiv.org/abs/2506.00615 (`arXiv:2506.00615v2`); arXiv cs.LO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This directory contains a Lean 4 formalization of `arXiv:2506.00615v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). It covers all mathematical definitions, lemmas, theorems, algorithmic specifications, complexity bounds, and worked examples from the paper, together with two minor statement-discrepancy counterexamples and repairs documented in `## Formalization Notes`:
+This directory contains a Lean 4 formalization of `arXiv:2506.00615v2` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). It covers all mathematical definitions, lemmas, theorems, algorithmic specifications, complexity bounds, and worked examples from the paper, together with two minor statement-discrepancy counterexamples and repairs documented in `## Formalization Notes`:
 
 1. **Propositional Dialogue Language and Discrete Topological Semantics (Section 3)**:
    - Syntax of the propositional language $\mathcal{L}$ generated from atomic propositions by $\neg, \land, \lor$ (`Formula`) and recursive interpretation (`Formula.eval`).

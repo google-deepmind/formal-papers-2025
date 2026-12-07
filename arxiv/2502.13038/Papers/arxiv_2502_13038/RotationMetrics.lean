@@ -79,12 +79,12 @@ detection"* (`arXiv:2502.13038v1`).
 ## Source correspondence
 
 Corresponds to `mptnumanalpaperv8.tex` (`arXiv:2502.13038v1`):
-* Section 2 (`\label{sect:define}`, lines 141–164): Frobenius inner product and norm, commutator
+* Section 2 (lines 141–164): Frobenius inner product and norm, commutator
   `[A, B]`, spectral radius `ρ(A)`, operator norm `‖T‖_{op}`, deviatoric part `dev(A)`, cyclic
   trace, sum of squared eigenvalues, and `SO(n)`/`O(n)` Frobenius invariance.
-* Section 3, introductory properties and metric axioms (`\label{sect:metrics}`, lines 170–185):
+* Section 3, introductory properties and metric axioms (lines 170–185):
   commutator vanishing, diagonal/identity/zero/shared-eigenbasis commutativity, and metric axioms.
-* Section 3.1 (`\label{sect:commonmetrics}`, lines 187–219): cross-product
+* Section 3.1 (lines 187–219): cross-product
   matrix `K`, Rodrigues' rotation formula (eq. 1), Riemannian geodesic distance `d_R`, involution
   non-uniqueness at `θ = π`, chordal distance `d_F`, small-angle comparison, and bi-invariance
   (plus Section 3.4 line 545 complex eigenvalues `{0, ±i}` of unit-axis `K`).

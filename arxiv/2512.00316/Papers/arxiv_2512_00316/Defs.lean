@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Onrina Chandra, Min-ge Xie, "Finite-Sample
    Valid Rank Confidence Sets for a Broad Class of Statistical and Machine Learning Models",
-   arXiv:2512.00316 (v1), https://arxiv.org/abs/2512.00316. Original paper copyright (c) 2025
+   arXiv:2512.00316 (v2), https://arxiv.org/abs/2512.00316. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # Rank Confidence Sets and Discordance: Core Definitions
 
 Core combinatorial and set-theoretic definitions for finite-sample valid rank confidence sets from
-Chandra and Xie (arXiv:2512.00316v1, Sections 1 and 2):
+Chandra and Xie (arXiv:2512.00316v2, Sections 1 and 2):
 
 - Population rank operator `rankVector` (with `1`-indexed ranks in `{1, ..., K}` consistent with
   the paper's codomain `[K]^K` and bracket inequalities), subset restriction `rankSubset`,
@@ -51,7 +51,7 @@ Chandra and Xie (arXiv:2512.00316v1, Sections 1 and 2):
 
 ## Formalization Notes
 
-Equation `(1)` in `arXiv:2512.00316v1` omits the leading `1 +` in the displayed formula
+Equation `(1)` in `arXiv:2512.00316v2` omits the leading `1 +` in the displayed formula
 `r_k = \sum_{i \ne k} \mathbf{1}(\theta_i \le \theta_k)` while simultaneously declaring codomain
 `[K]^K = \{1,\dots,K\}^K` and proving `|\mathcal N_k^-| + 1 \le r_k^{(0)} \le K - |\mathcal N_k^+|`;
 we formalize the intended `1`-based rank `1 + \sum_{i \ne k} \mathbf{1}(\theta_i \le \theta_k)`.

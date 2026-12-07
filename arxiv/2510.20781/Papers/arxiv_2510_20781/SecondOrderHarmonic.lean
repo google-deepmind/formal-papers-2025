@@ -53,23 +53,23 @@ cancellation identity, and smooth Taylor jet uniqueness from Ridgway, Dalwadi, P
 
 ## Source correspondence
 
-- `\label{sec:Odelta2}` (`main.tex`, lines 502–543, building on
-  `\label{eqn:wna_Odelta2_cos2kx_prob}` / `\label{eqn:wna_Odelta2_eta22_eqn}` at lines 471–477):
-  `\label{eqn:wna_eta22_wkb}`, and `\label{eqn:wna_s_ps_coeffs}`.
+- Section 4.2 (`main.tex`, lines 502–543, building on
+  Eq. (4.31) / Eq. (4.31a) at lines 471–477):
+  Eq. (4.34), and Eq. (4.39).
 
 ## Formalization Notes
 
-- In `\label{eqn:wna_s_eqn}` (`main.tex`, line 509,
+- In Eq. (4.35) (`main.tex`, line 509,
   `arXiv:2510.20781v1`), the last inhomogeneous term omits $(u - u^*)$ from
-  $\mathrm{d}n^*/\mathrm{d}u$; this factor is restored in `\label{eqn:wna_sj_eqns}` (line 522) and
+  $\mathrm{d}n^*/\mathrm{d}u$; this factor is restored in Eq. (4.37) (line 522) and
   retained in `wkbjEta22_ode_iff` (`wkbjEta22_ode_unrepaired_ne`).
-- In `\label{eqn:wna_s_ps_coeffs}` (`main.tex`, lines 535–538,
+- In Eq. (4.39) (`main.tex`, lines 535–538,
   `arXiv:2510.20781v1`), the displayed recurrence omits $\lambda$ multiplying
   $\frac{1}{2} g_c' \updown{q}{0}{\ell - 1}$ in $\updown{s}{0}{\ell}$ (line 535), omits
   $-\frac{1}{2} g_c' \updown{q}{j - 1}{1}$ in $\updown{s}{j}{0}$ (line 536), and writes
   $\updown{s}{j - 1}{\ell}$ for $\updown{s}{j - 1}{\ell + 2}$ and $\mathcal{D}_{0*}$ for
   $\mathcal{D}_{0*}^{(m)}$ in $\updown{s}{j}{\ell}$ (line 537). All repaired entries follow from
-  `\label{eqn:wna_sj_eqns}` via `iteratedDeriv_eq_sCoeff` and satisfy
+  Eq. (4.37) via `iteratedDeriv_eq_sCoeff` and satisfy
   $\updown{s}{0}{2} / \lambda + \updown{s}{1}{0} = 0$ (`sCoeff_zero_two_div_lam_add_one_zero`).
 -/
 

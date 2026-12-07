@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yongsheng Chen, Wei Guo, Qi Tang, Xinghui
    Zhong, "Reduced-Order Modeling of Hamiltonian Dynamics Based on Symplectic Neural Networks",
-   arXiv:2508.11911, https://arxiv.org/abs/2508.11911, DOI: https://doi.org/10.1137/25m1791238.
-   Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   arXiv:2508.11911v2, https://arxiv.org/abs/2508.11911, DOI: https://doi.org/10.1137/25m1791238.
+   Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,10 +24,10 @@ import TauCeti.Analysis.Calculus.Gradient
 /-!
 # Linear and Parametric Wave Benchmark PDEs, Discretizations, and Discrete Hamiltonians
 
-Formalization of Section 5 (`\label{sec:results}`, lines 1450–1455, 1463–1466; Example 5.1
-`\label{ex:linear-wave}`, lines 1475–1653; and Example 5.2 `\label{ex:param-linear}`, lines
+Formalization of Section 5 (lines 1450–1455, 1463–1466; Example 5.1,
+lines 1475–1653; and Example 5.2, lines
 1655–1810) of Yongsheng Chen, Wei Guo, Qi Tang, and Xinghui Zhong, *Reduced-Order Modeling of
-Hamiltonian Dynamics Based on Symplectic Neural Networks* (`arXiv:2508.11911`,
+Hamiltonian Dynamics Based on Symplectic Neural Networks* (`arXiv:2508.11911v2`,
 `ex_article.tex`) under standard Lean axioms.
 
 ## Main declarations
@@ -83,10 +83,11 @@ Hamiltonian Dynamics Based on Symplectic Neural Networks* (`arXiv:2508.11911`,
 - **Traveling-wave reflection (lines 1481, 1498–1501)**: `u^0(x - ω t)` vanishes at `x = 0, 1` at
   `t = 0` for `(a₀, x₀) ∈ [7, 9] × [-0.2, 0.2]`, whereas at `a₀ = 8, x₀ = 0, ω = 0.1, t = 5` it
   evaluates to `u(1, 5) = 1 ≠ 0` (`Papers.arxiv_2508_11911.waveTravelingSol_one_five_eq_one`).
-- **Discrete linear wave block order & boundary stiffness (lines 1517–1529 & 1699–1711)**:
-  `L = diag(I_N, κ D_{xx})` yields `J_{2N} L (q, p) = (κ D_{xx} p, -q)`, and the printed discrete
-  Hamiltonian sum halves the boundary stiffness coefficients (`3 / 2 ≠ 2` at `N = 2, κ = 1, Δx = 1`;
-  `Papers.arxiv_2508_11911.gradient_printedWaveDiscreteHamiltonian_two_ne`).
+- **Discrete linear wave block order, outer `Δx`, and boundary stiffness (lines 1517–1529 &
+  1699–1711)**: `L = diag(I_N, κ D_{xx})` yields `J_{2N} L (q, p) = (κ D_{xx} p, -q)`, and the
+  printed discrete Hamiltonian sum halves the boundary stiffness coefficients (`3 / 2 ≠ 2` at
+  `N = 2, κ = 1, Δx = 1`; `Papers.arxiv_2508_11911.gradient_printedWaveDiscreteHamiltonian_two_ne`)
+  and carries an outer `Δx` scaling factor (`∇(Δx H) = Δx L z` when `Δx ≠ 1`).
 -/
 
 public section

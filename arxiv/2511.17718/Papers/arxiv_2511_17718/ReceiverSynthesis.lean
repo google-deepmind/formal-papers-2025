@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nazanin Mirhosseini, Jie Luo, "Unified
    Error Analysis for Synchronous and Asynchronous Two-User Random Access", arXiv:2511.17718
-   (v1), https://arxiv.org/abs/2511.17718. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2511.17718. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 Formalizes Section II-C (`\label{UltimateOutput}`, Theorem 3 `\label{THM}`) and Section IV
 (temporary user identification collision probability bound, Eq. (28)) of Mirhosseini and Luo
-(`arXiv:2511.17718v1`):
+(`arXiv:2511.17718v2`):
 
 - Four-case receiver synthesis rule `combineSubDecoders` combining joint sub-decoder `D_{12}` and
   single-user sub-decoder `D_1`.
@@ -48,7 +48,7 @@ Formalizes Section II-C (`\label{UltimateOutput}`, Theorem 3 `\label{THM}`) and 
 
 ## Source correspondence
 
-In `ISIT2026_Arxiv_Version.tex` (`arXiv:2511.17718v1`):
+In `ISIT2026_Arxiv_Version.tex` (`arXiv:2511.17718v2`):
 - Section II-C (`\label{UltimateOutput}`, lines 198–209, Theorem 3 `\label{THM}`):
   `combineSubDecoders`, `syncReceiverCondErr_combine_le`, `syncGEP_combine_le_add`,
   `syncGEP_le_sup_opSplit`, `syncAvgGEP_le_sup_opSplit`.
@@ -500,7 +500,7 @@ private lemma card_fin_lt_pairs (K : ℕ) :
   have h2eq : 2 * ltSet.card = 2 * K.choose 2 := by omega
   exact Nat.eq_of_mul_eq_mul_left (by decide : 0 < 2) h2eq
 
-/-- Section IV temporary user ID collision bound (`arXiv:2511.17718v1`, Eq. (28), line 309):
+/-- Section IV temporary user ID collision bound (`arXiv:2511.17718v2`, Eq. (28), line 309):
 for `K` active users independently choosing temporary IDs from `ID`,
 `P_{IDC} ≤ K.choose 2 / |ID|`. -/
 theorem tempIDCollisionProb_le (ID : Type*) [Fintype ID] [Nonempty ID] (K : ℕ) :

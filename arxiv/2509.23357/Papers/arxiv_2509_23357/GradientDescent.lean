@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2509_23357.LandingFlowBase
 
+import Papers.arxiv_2509_23357.ScoreProjection
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Topology.ClusterPt
@@ -23,7 +24,7 @@ import Mathlib.Topology.Compactness.Compact
 Formalizes Appendix G Lemma 23 (`lem:estimatesFlow`), Appendix G.1 Theorem 24 (`tubularStepBound`
 and forward invariance of $\mathcal{T}(\tau)$ under discretized landing iterations), and Section 5
 Theorem 5 (`thm:riemannianGradientDescent`, Denoising Riemannian Gradient Descent convergence) of
-`arXiv:2509.23357v2` under standard Lean axioms inside `namespace Papers.«arxiv-2509.23357»`.
+`arXiv:2509.23357v2` under standard Lean axioms inside `namespace Papers.arxiv_2509_23357`.
 -/
 
 public section
@@ -1383,6 +1384,101 @@ theorem drgd_convergence_of_projUniformApproxStrict {d k r : ℕ} {τ₀ M_bound
             (by rw [dist_eq_norm]; exact (hs _ hy_tub).1)
         exact ⟨tubularNhbd_mono M hε'_le hmem_eps, fun _ ↦ hmem_eps⟩
   exact ⟨fun k hk ↦ ⟨(hall k).2 hk, (hall k).1⟩, hstat⟩
+
+/-- Section 5 Theorem 5 (`thm:riemannianGradientDescent`, direct `ScoreUniformApprox` form):
+for $\tau \in (0, \tau_{\mathcal{M}}/2)$ and a compact $C^3$ submanifold $\mathcal{M}$ with
+strictly positive $C^3$ manifold density $\rho$, there exist $K > 0$ and $\bar{\sigma} > 0$
+such that for any $\sigma \in (0, \bar{\sigma})$, $\epsilon > 0$ with
+$\epsilon' := \epsilon + K\sigma\lvert\log\sigma\rvert^3 \le \tau / 2$, and any score estimate
+$s$ satisfying `ScoreUniformApprox μ σ M τ ε s`, Denoising Riemannian Gradient Descent achieves the
+tubular invariance, averaged Riemannian gradient, and accumulation-point stationarity bounds of
+Theorem 5 with repaired smoothness constant `drgdSmoothnessConstRepaired`. -/
+theorem drgd_convergence_of_scoreUniformApprox {d k r : ℕ} {τ₀ M_bound : ℝ}
+    {M : Set (EuclideanSpace ℝ (Fin d))} (hM : InManifoldClass k r τ₀ M_bound M) (hr : 3 ≤ r)
+    {μ : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMeasure μ]
+    {ρ : EuclideanSpace ℝ (Fin d) → ℝ}
+    (hμ : HasSmoothManifoldDensity k 3 M μ ρ) (hρ_pos : ∀ p ∈ M, 0 < ρ p)
+    {τ : ℝ} (hτ_pos : 0 < τ) (h2τ_lt : ENNReal.ofReal (2 * τ) < Metric.federerReachEdist M) :
+    ∃ K > 0, ∃ σBar > 0,
+      ∀ {C L D ε σ γ_min γ_max : ℝ}
+        (_hC0 : 0 ≤ C) (_hL0 : 0 ≤ L) (_hD0 : 0 ≤ D)
+        (_hε_pos : 0 < ε) (_hσ : σ ∈ Set.Ioo 0 σBar)
+        (_hε'_le : ε + K * (σ * |Real.log σ| ^ 3) ≤ τ / 2)
+        {f : EuclideanSpace ℝ (Fin d) → ℝ}
+        (_hf_diff : DifferentiableOn ℝ f (tubularNhbd M τ))
+        (_hC : ∀ y ∈ tubularNhbd M τ, ‖∇ f y‖ ≤ C)
+        (_hL : ∀ x ∈ tubularNhbd M τ, ∀ y ∈ tubularNhbd M τ, ‖∇ f x - ∇ f y‖ ≤ L * ‖x - y‖)
+        (_hD : ∀ y ∈ tubularNhbd M τ, |f y| ≤ D)
+        {s : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
+        (_hs : ScoreUniformApprox μ σ M τ ε s)
+        (_hγ_min_pos : 0 < γ_min) (_hγ_le : γ_min ≤ γ_max)
+        (_hγ_L₀ : γ_max * drgdSmoothnessConstRepaired M C L τ M_bound < 2)
+        (_hγ_τ : γ_max * (C * (4 + τ)) < τ)
+        {γ : ℕ → ℝ} (_hγ : ∀ k, γ k ∈ Set.Icc γ_min γ_max)
+        {x₀ : EuclideanSpace ℝ (Fin d)} (_hx₀ : x₀ ∈ tubularNhbd M (τ / 2)),
+        let ε' := ε + K * (σ * |Real.log σ| ^ 3)
+        let L₀ := drgdSmoothnessConstRepaired M C L τ M_bound
+        let x := drgdIterates s f γ x₀
+        (∀ k ≥ 1, x k ∈ closedTubularNhbd M ε' ∧ x k ∈ closedTubularNhbd M (τ / 2) ∧
+          x k ∈ tubularNhbd M τ ∧ (ε' < τ / 2 → x k ∈ tubularNhbd M (τ / 2))) ∧
+        drgdStationarityBounds M f C L D ε' γ_min γ_max L₀ x := by
+  have hτ_lt : ENNReal.ofReal τ < Metric.federerReachEdist M :=
+    (ENNReal.ofReal_le_ofReal (by linarith)).trans_lt h2τ_lt
+  obtain ⟨K, hK, σBar, hσBar, hthm1⟩ := uniformScoreProjectionJacobian_tweedie hM.1 hM.2.1
+    (Manifold.isEmbeddedSubmanifold_mono_regularity (by exact_mod_cast hr) hM.2.2.1)
+    hμ hρ_pos hτ_pos hτ_lt
+  refine ⟨K, hK, σBar, hσBar, ?_⟩
+  intro C L D ε σ γ_min γ_max hC0 hL0 hD0 hε_pos hσ hε'_le f hf_diff hC hL hD s hs
+    hγ_min_pos hγ_le hγ_L₀ hγ_τ γ hγ x₀ hx₀
+  have hε'_pos : 0 < ε + K * (σ * |Real.log σ| ^ 3) := by
+    have hσ0 : 0 ≤ K * (σ * |Real.log σ| ^ 3) :=
+      mul_nonneg hK.le (mul_nonneg hσ.1.le (pow_nonneg (abs_nonneg _) 3))
+    linarith
+  exact drgd_convergence_of_projUniformApprox hM hr hτ_pos h2τ_lt hC0 hL0 hD0 hε'_pos hε'_le
+    hf_diff hC hL hD (projUniformApprox_of_scoreUniformApprox hσ.1 hs (hthm1 σ hσ))
+    hγ_min_pos hγ_le hγ_L₀ hγ_τ hγ hx₀
+
+/-- Division-form variant of `drgd_convergence_of_scoreUniformApprox` when $0 < C$, $0 < L$, and
+$\gamma_{\max} < \min\{\frac{2}{L_0^{\mathrm{rep}}}, \frac{\tau}{C(4 + \tau)}\}$. -/
+theorem drgd_convergence_of_scoreUniformApprox_of_lt_min {d k r : ℕ} {τ₀ M_bound : ℝ}
+    {M : Set (EuclideanSpace ℝ (Fin d))} (hM : InManifoldClass k r τ₀ M_bound M) (hr : 3 ≤ r)
+    {μ : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMeasure μ]
+    {ρ : EuclideanSpace ℝ (Fin d) → ℝ}
+    (hμ : HasSmoothManifoldDensity k 3 M μ ρ) (hρ_pos : ∀ p ∈ M, 0 < ρ p)
+    {τ : ℝ} (hτ_pos : 0 < τ) (h2τ_lt : ENNReal.ofReal (2 * τ) < Metric.federerReachEdist M) :
+    ∃ K > 0, ∃ σBar > 0,
+      ∀ {C L D ε σ γ_min γ_max : ℝ}
+        (_hC_pos : 0 < C) (_hL_pos : 0 < L) (_hD0 : 0 ≤ D)
+        (_hε_pos : 0 < ε) (_hσ : σ ∈ Set.Ioo 0 σBar)
+        (_hε'_le : ε + K * (σ * |Real.log σ| ^ 3) ≤ τ / 2)
+        {f : EuclideanSpace ℝ (Fin d) → ℝ}
+        (_hf_diff : DifferentiableOn ℝ f (tubularNhbd M τ))
+        (_hC : ∀ y ∈ tubularNhbd M τ, ‖∇ f y‖ ≤ C)
+        (_hL : ∀ x ∈ tubularNhbd M τ, ∀ y ∈ tubularNhbd M τ, ‖∇ f x - ∇ f y‖ ≤ L * ‖x - y‖)
+        (_hD : ∀ y ∈ tubularNhbd M τ, |f y| ≤ D)
+        {s : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
+        (_hs : ScoreUniformApprox μ σ M τ ε s)
+        (_hγ_min_pos : 0 < γ_min) (_hγ_le : γ_min ≤ γ_max)
+        (_hγ_lt : γ_max < min (2 / drgdSmoothnessConstRepaired M C L τ M_bound) (τ / (C * (4 + τ))))
+        {γ : ℕ → ℝ} (_hγ : ∀ k, γ k ∈ Set.Icc γ_min γ_max)
+        {x₀ : EuclideanSpace ℝ (Fin d)} (_hx₀ : x₀ ∈ tubularNhbd M (τ / 2)),
+        let ε' := ε + K * (σ * |Real.log σ| ^ 3)
+        let L₀ := drgdSmoothnessConstRepaired M C L τ M_bound
+        let x := drgdIterates s f γ x₀
+        (∀ k ≥ 1, x k ∈ closedTubularNhbd M ε' ∧ x k ∈ closedTubularNhbd M (τ / 2) ∧
+          x k ∈ tubularNhbd M τ ∧ (ε' < τ / 2 → x k ∈ tubularNhbd M (τ / 2))) ∧
+        drgdStationarityBounds M f C L D ε' γ_min γ_max L₀ x := by
+  obtain ⟨K, hK, σBar, hσBar, hthm⟩ :=
+    drgd_convergence_of_scoreUniformApprox hM hr hμ hρ_pos hτ_pos h2τ_lt
+  refine ⟨K, hK, σBar, hσBar, ?_⟩
+  intro C L D ε σ γ_min γ_max hC_pos hL_pos hD0 hε_pos hσ hε'_le f hf_diff hC hL hD s hs
+    hγ_min_pos hγ_le hγ_lt γ hγ x₀ hx₀
+  have hL₀_pos : 0 < drgdSmoothnessConstRepaired M C L τ M_bound := by
+    have := hM.2.2.2.2.2.1.le; have := invReach_nonneg M
+    rw [drgdSmoothnessConstRepaired_def]; positivity
+  exact hthm hC_pos.le hL_pos.le hD0 hε_pos hσ hε'_le hf_diff hC hL hD hs hγ_min_pos hγ_le
+    ((lt_div_iff₀ hL₀_pos).mp (hγ_lt.trans_le (min_le_left _ _)))
+    ((lt_div_iff₀ (by positivity)).mp (hγ_lt.trans_le (min_le_right _ _))) hγ hx₀
 
 end Section5Theorem5
 

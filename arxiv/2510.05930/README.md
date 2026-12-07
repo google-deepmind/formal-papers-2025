@@ -1,9 +1,11 @@
-# Carré du Champ Flow Matching (`arXiv:2510.05930v1`)
+# Carré du Champ Flow Matching (`arXiv:2510.05930v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Formalization in Lean 4 of the mathematical definitions, constructions, algorithms, propositions,
 theorems, and appendices of Jacob Bamberger, Iolo Jones, Dennis Duncan, Michael M. Bronstein,
 Pierre Vandergheynst, and Adam Gosztolai, *"Carré du champ flow matching: better
-quality-generalisation tradeoff in generative models"* (`arXiv:2510.05930v1`).
+quality-generalisation tradeoff in generative models"* (`arXiv:2510.05930v2`).
 
 All results in this formalization are proved **under standard Lean axioms** (`propext`,
 `Classical.choice`, `Quot.sound`), with no additional axioms, megatheorems, or external conjecture
@@ -14,7 +16,7 @@ hypotheses, and all declarations live inside `namespace Papers.arxiv_2510_05930`
 - **Title**: *Carré du champ flow matching: better quality-generalisation tradeoff in generative models*
 - **Author(s)**: Jacob Bamberger, Iolo Jones, Dennis Duncan, Michael M. Bronstein, Pierre Vandergheynst, Adam Gosztolai
 - **Copyright**: Copyright © 2026 Jacob Bamberger, Iolo Jones, Dennis Duncan, Michael M. Bronstein, Pierre Vandergheynst, Adam Gosztolai (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.05930 (`arXiv:2510.05930v1`); arXiv cs.LG (2026)
+- **Source**: https://arxiv.org/abs/2510.05930 (`arXiv:2510.05930v2`); arXiv cs.LG (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -60,7 +62,7 @@ lake exe axioms --module Papers.arxiv_2510_05930
 
 This section records statement discrepancies identified between the compiled LaTeX source of
 *Carré du champ flow matching: better quality-generalisation tradeoff in generative models*
-(`CDC-FM_iclr.tex`, `arXiv:2510.05930v1`) and the Lean 4
+(`CDC-FM_iclr.tex`, `arXiv:2510.05930v2`) and the Lean 4
 formalization under `namespace Papers.arxiv_2510_05930`, together with verified Lean
 counterexamples and the repaired statements proved in full.
 

@@ -27,28 +27,28 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `so
 
 ## Main declarations
 
-- `Papers.«arxiv-2506.10951».VCapSpace`,
-  `Papers.«arxiv-2506.10951».IsVContraction`,
-  `Papers.«arxiv-2506.10951».VContraction`,
-  `Papers.«arxiv-2506.10951».VCapCat`: `V`-valued convergence approach spaces and contractions.
-- `Papers.«arxiv-2506.10951».thetaV`,
-  `Papers.«arxiv-2506.10951».thetaV_injective`,
-  `Papers.«arxiv-2506.10951».thetaPreimageV`,
-  `Papers.«arxiv-2506.10951».thetaImageV`,
-  `Papers.«arxiv-2506.10951».thetaPreimageV_thetaImageV`: `V`-valued indicator bridge for
+- `Papers.arxiv_2506_10951.VCapSpace`,
+  `Papers.arxiv_2506_10951.IsVContraction`,
+  `Papers.arxiv_2506_10951.VContraction`,
+  `Papers.arxiv_2506_10951.VCapCat`: `V`-valued convergence approach spaces and contractions.
+- `Papers.arxiv_2506_10951.thetaV`,
+  `Papers.arxiv_2506_10951.thetaV_injective`,
+  `Papers.arxiv_2506_10951.thetaPreimageV`,
+  `Papers.arxiv_2506_10951.thetaImageV`,
+  `Papers.arxiv_2506_10951.thetaPreimageV_thetaImageV`: `V`-valued indicator bridge for
   `Nontrivial V` (`card V ≥ 2`).
-- `Papers.«arxiv-2506.10951».VCompatibleData`,
-  `Papers.«arxiv-2506.10951».generalPointfreeLimit`,
-  `Papers.«arxiv-2506.10951».isContinuous_powMap_of_isVContraction`,
-  `Papers.«arxiv-2506.10951».generalPointfreeFunctor`,
-  `Papers.«arxiv-2506.10951».generalPointfreeFunctor_faithful`,
-  `Papers.«arxiv-2506.10951».generalPointfreeLimit_injective`: general contravariant embedding
+- `Papers.arxiv_2506_10951.VCompatibleData`,
+  `Papers.arxiv_2506_10951.generalPointfreeLimit`,
+  `Papers.arxiv_2506_10951.isContinuous_powMap_of_isVContraction`,
+  `Papers.arxiv_2506_10951.generalPointfreeFunctor`,
+  `Papers.arxiv_2506_10951.generalPointfreeFunctor_faithful`,
+  `Papers.arxiv_2506_10951.generalPointfreeLimit_injective`: general contravariant embedding
   `V^{(-)} : VCapCat V ⥤ (ConvergenceCat U)ᵒᵖ` (`prop:Vfunctor`, `eq:limlambda`).
-- `Papers.«arxiv-2506.10951».unitIntervalPointfreeFunctor`,
-  `Papers.«arxiv-2506.10951».unitIntervalPointfreeFunctor_faithful`,
-  `Papers.«arxiv-2506.10951».frmVCompatibleData`,
-  `Papers.«arxiv-2506.10951».completeLatVCompatibleData`,
-  `Papers.«arxiv-2506.10951».unitIntervalPointfreeFunctor_frm_lim`: `[0, 1]` specialization on
+- `Papers.arxiv_2506_10951.unitIntervalPointfreeFunctor`,
+  `Papers.arxiv_2506_10951.unitIntervalPointfreeFunctor_faithful`,
+  `Papers.arxiv_2506_10951.frmVCompatibleData`,
+  `Papers.arxiv_2506_10951.completeLatVCompatibleData`,
+  `Papers.arxiv_2506_10951.unitIntervalPointfreeFunctor_frm_lim`: `[0, 1]` specialization on
   `CapCat` and concrete `Frm`/`CompleteLat` witnesses.
 
 ## Source correspondence
@@ -109,11 +109,13 @@ def IsVContraction {X : Type t} {Y : Type w'}
 lemma isVContraction_iff {X : Type t} {Y : Type w'}
     (S_X : VCapSpace V X) (S_Y : VCapSpace V Y) (f : X → Y) :
     IsVContraction S_X S_Y f ↔
-      ∀ (F : Filter X) (x : X), S_X.limit F x ≤ S_Y.limit (Filter.map f F) (f x) := Iff.rfl
+      ∀ (F : Filter X) (x : X), S_X.limit F x ≤ S_Y.limit (Filter.map f F) (f x) := by rfl
 
 /-- The identity map is a `V`-contraction. -/
 lemma isVContraction_id {X : Type t} (S : VCapSpace V X) : IsVContraction S S id := fun F x ↦ by
-  rw [Filter.map_id]; exact le_rfl
+  have h : S.limit (Filter.map id F) (id x) = S.limit F x := by
+    rw [Filter.map_id, id_eq]
+  exact h.ge
 
 /-- Composition of `V`-contractions is a `V`-contraction. -/
 lemma IsVContraction.comp {X : Type t} {Y : Type w'} {Z : Type u}

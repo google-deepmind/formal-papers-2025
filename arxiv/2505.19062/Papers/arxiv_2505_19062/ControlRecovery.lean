@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ulrich Langer, Richard Löscher, Olaf
    Steinbach, Huidong Yang, "State-based nested iteration solution of optimal control problems
-   with PDE constraints", arXiv:2505.19062, https://arxiv.org/abs/2505.19062. Original paper
+   with PDE constraints", arXiv:2505.19062v1, https://arxiv.org/abs/2505.19062. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,23 +22,23 @@ public import Papers.arxiv_2505_19062.Regularization
 This module formalizes Section 2.3 of Langer, Löscher, Steinbach, and Yang (`arXiv:2505.19062`,
 `LLSY2024MCRF.tex`, lines 1262–1675):
 
-* **Control reconstruction** (`\eqref{Eqn:AbstractOCP:Control VF}`, lines 1270–1348): `evalBilin`,
+* **Control reconstruction** (Eq. (2.19), lines 1270–1348): `evalBilin`,
   `controlProjector` (via Riesz transport from `ContinuousLinearMap.petrovGalerkinProjector`),
   Babuška–Aziz and sharp Hilbert-space (Xu–Zikatanov) quasi-optimality bounds, `recoveredControl`
   (`ũ_{ρh}`), `exactControlProj` (`u_{ρh}`), perturbed Galerkin orthogonality, and
   `‖u_ρ - ũ_{ρh}‖_{X*} ≤ C ‖y_ρ‖_D`.
-* **Lemma 3** (`\eqref{Eqn:AbstractOCP:Final Error 1}`–`\eqref{Eqn:AbstractOCP:Final Error 2}`,
+* **Lemma 3** (Eq. (2.22)–Eq. (2.23),
   lines 1350–1464): Aubin–Nitsche duality via `adjointInv` for `ỹ_ρ = B⁻¹ ũ_{ρh}`
   (`associatedState`), yielding `O(1)` stability on `H_Y` and `O(h^α)` error on `Y` for
   `ρ = h^(2α)`.
-* **Theorem 2** (`\eqref{Eqn:AbstractOCP:Final Error 3}`, lines 1473–1489): interpolation bound on
+* **Theorem 2** (Eq. (2.24), lines 1473–1489): interpolation bound on
   `[H_Y, Y]_{|s}` for `s ∈ [0, 1]` via `norm_apply_sumSpaceEmbed_le_of_kMethod`.
-* **Lemma 4** (`\label{Lem:AbstractOCP:bound for the cost via state}`, lines 1497–1538): upper and
+* **Lemma 4** (lines 1497–1538): upper and
   repaired lower equivalence between `‖ũ_{ρh}‖_{X*}` and `‖y_{ρh}‖_D` (`c̃_S⁻¹`), plus a concrete
   Hilbert-space counterexample (`lemma_cost_bound_via_state_counterexample`) refuting the printed
   uninverted factor `c̃_S`.
 * **Theorem 3** (lines 1541–1675): `O(h^α)` control error in `X*` for `u_ρ ∈ H_X` via the auxiliary
-  Céa estimate `\eqref{Eqn:AbstractOCP:auxiliary Cea}`, `Q_h`-stability, and the inverse inequality.
+  Céa estimate Eq. (2.28), `Q_h`-stability, and the inverse inequality.
 
 ## Main declarations
 
@@ -103,7 +103,7 @@ theorem evalBilin_apply {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
 /-- In finite dimensions with `finrank ℝ U_h = finrank ℝ X_h`, the discrete inf–sup condition
-`\eqref{Eqn:AbstractOCP:Control inf-sup}` implies adjoint-nondegeneracy on `X_h`. -/
+Eq. (2.21) implies adjoint-nondegeneracy on `X_h`. -/
 theorem evalBilin_isAdjointNondegenerate_of_finrank_eq
     (U_h : Submodule ℝ (StrongDual ℝ X)) (X_h : Submodule ℝ X)
     [FiniteDimensional ℝ U_h] [FiniteDimensional ℝ X_h] {c_S : ℝ}
@@ -170,7 +170,7 @@ variable (U_h : Submodule ℝ (StrongDual ℝ X)) [CompleteSpace U_h]
   (hnd_h : ((evalBilin X).bilinearComp U_h.subtypeL X_h.subtypeL).IsAdjointNondegenerate)
 
 /-- The discrete Petrov–Galerkin control projector `StrongDual ℝ X →L[ℝ] StrongDual ℝ X`
-associated with `\eqref{Eqn:AbstractOCP:Control VF}`, built from
+associated with Eq. (2.19), built from
 `ContinuousLinearMap.petrovGalerkinProjector` via `InnerProductSpace.toDual ℝ X`. -/
 def controlProjector : StrongDual ℝ X →L[ℝ] StrongDual ℝ X :=
   have : CompleteSpace (rieszSubmodule U_h) := rieszSubmodule_complete U_h
@@ -361,7 +361,7 @@ section DiscreteControl
 variable (Y_h : Submodule ℝ Y) [CompleteSpace Y_h]
 
 /-- The reconstructed discrete control `ũ_{ρh} ∈ U_h ⊂ X*` solving
-`\eqref{Eqn:AbstractOCP:Control VF}`, as a continuous linear map `H_Y →L[ℝ] StrongDual ℝ X`. -/
+Eq. (2.19), as a continuous linear map `H_Y →L[ℝ] StrongDual ℝ X`. -/
 @[expose]
 def recoveredControl : H_Y →L[ℝ] StrongDual ℝ X :=
   (controlProjector U_h X_h hc_S hnd_h).comp
@@ -380,19 +380,19 @@ theorem recoveredControl_mem (yBar : H_Y) :
     recoveredControl ι_Y D hD ρ hρ B U_h X_h hc_S hnd_h Y_h yBar ∈ U_h :=
   controlProjector_mem U_h X_h hc_S hnd_h _
 
-/-- Variational identity `\eqref{Eqn:AbstractOCP:Control VF}` satisfied by `recoveredControl`. -/
+/-- Variational identity Eq. (2.19) satisfied by `recoveredControl`. -/
 theorem recoveredControl_vf (yBar : H_Y) {x_h : X} (hx_h : x_h ∈ X_h) :
     recoveredControl ι_Y D hD ρ hρ B U_h X_h hc_S hnd_h Y_h yBar x_h =
       B (galerkinStateSolution ι_Y D hD ρ hρ Y_h yBar : Y) x_h :=
   controlProjector_apply_eq U_h X_h hc_S hnd_h _ hx_h
 
-/-- Uniqueness of the solution to `\eqref{Eqn:AbstractOCP:Control VF}`. -/
+/-- Uniqueness of the solution to Eq. (2.19). -/
 theorem eq_recoveredControl {yBar : H_Y} {u_h : StrongDual ℝ X} (hu_h : u_h ∈ U_h)
     (hvf : ∀ x_h ∈ X_h, u_h x_h = B (galerkinStateSolution ι_Y D hD ρ hρ Y_h yBar : Y) x_h) :
     u_h = recoveredControl ι_Y D hD ρ hρ B U_h X_h hc_S hnd_h Y_h yBar :=
   eq_controlProjector U_h X_h hc_S hnd_h hu_h hvf
 
-/-- Existence and uniqueness for `\eqref{Eqn:AbstractOCP:Control VF}`. -/
+/-- Existence and uniqueness for Eq. (2.19). -/
 theorem existsUnique_recoveredControl
     (hc_S : ((evalBilin X).bilinearComp U_h.subtypeL X_h.subtypeL).SatisfiesInfSupWith c_S)
     (hnd_h : ((evalBilin X).bilinearComp U_h.subtypeL X_h.subtypeL).IsAdjointNondegenerate)
@@ -707,7 +707,7 @@ theorem norm_associatedState_sub_stateSolution_energy_le (yBar : H_Y) :
     (mul_nonneg hc_Pi (Real.rpow_nonneg hh.le α))
   linarith
 
-/-- Lemma 3, Part 1 (`\eqref{Eqn:AbstractOCP:Final Error 1}`): for `ρ = h^(2α)` and `yBar ∈ H_Y`,
+/-- Lemma 3, Part 1 (Eq. (2.22)): for `ρ = h^(2α)` and `yBar ∈ H_Y`,
 `‖ι_Y ỹ_ρ - yBar‖_{H_Y} ≤ C₁ * ‖yBar‖_{H_Y}`. -/
 theorem recoveredState_error_HY (yBar : H_Y) :
     let hρ := Real.rpow_pos_of_pos hh (2 * α)
@@ -747,7 +747,7 @@ theorem recoveredState_error_HY (yBar : H_Y) :
   have hreg := norm_stateSolution_sub_le ι_Y hD hρ yBar
   linarith
 
-/-- Lemma 3, Part 2 (`\eqref{Eqn:AbstractOCP:Final Error 2}`, energy-norm form): for `ρ = h^(2α)`
+/-- Lemma 3, Part 2 (Eq. (2.23), energy-norm form): for `ρ = h^(2α)`
 and `yBar = ι_Y yBar₀`, `‖ι_Y ỹ_ρ - ι_Y yBar₀‖_{H_Y} ≤ C₂ * h^α * ‖yBar₀‖_D`. -/
 theorem recoveredState_error_Y (yBar₀ : Y) :
     let hρ := Real.rpow_pos_of_pos hh (2 * α)
@@ -794,7 +794,7 @@ theorem recoveredState_error_Y (yBar₀ : Y) :
     rwa [sqrt_rpow_two_mul' hh] at h1
   linarith
 
-/-- Lemma 3, Part 2 (`\eqref{Eqn:AbstractOCP:Final Error 2}`, `Y`-norm form): for `ρ = h^(2α)`
+/-- Lemma 3, Part 2 (Eq. (2.23), `Y`-norm form): for `ρ = h^(2α)`
 and `yBar = ι_Y yBar₀`, `‖ι_Y ỹ_ρ - ι_Y yBar₀‖_{H_Y} ≤ C₂' * h^α * ‖yBar₀‖_Y`. -/
 theorem recoveredState_error_Y_norm (yBar₀ : Y) :
     let hρ := Real.rpow_pos_of_pos hh (2 * α)
@@ -821,7 +821,7 @@ theorem recoveredState_error_Y_norm (yBar₀ : Y) :
         (mul_nonneg hC₂ (Real.rpow_nonneg hh.le α))
     _ = (C₂ * Real.sqrt ‖D‖) * h ^ α * ‖yBar₀‖ := by ring
 
-/-- **Lemma 3** (`\eqref{Eqn:AbstractOCP:Final Error 1}` & `\eqref{Eqn:AbstractOCP:Final Error 2}`,
+/-- **Lemma 3** (Eq. (2.22) & Eq. (2.23),
 lines 1350–1464): combined `H_Y`-stability and `O(h^α)` `Y`-error bounds for `ỹ_ρ = B⁻¹ ũ_{ρh}`
 with `ρ = h^(2α)`. -/
 theorem lemma_recoveredState_error :
@@ -841,7 +841,7 @@ theorem lemma_recoveredState_error :
     recoveredState_error_Y_norm ι_Y hD hDsym B hβ hnd U_h X_h hc_S hnd_h Y_h hh hc₁D hc_Pi
       hD_coer hP_mem hP_H hP_D Pi_h hPi_mem hPi⟩
 
-/-- **Theorem 2** (`\eqref{Eqn:AbstractOCP:Final Error 3}`, lines 1473–1489, interior `s ∈ (0, 1)`):
+/-- **Theorem 2** (Eq. (2.24), lines 1473–1489, interior `s ∈ (0, 1)`):
 real interpolation error bound on `(gelfandCouple ι_Y hι).KMethodSpace s q` for `ỹ_ρ = B⁻¹ ũ_{ρh}`
 with `ρ = h^(2α)`. -/
 theorem recoveredState_error_interpolation (hι : Function.Injective ι_Y)
@@ -908,7 +908,7 @@ theorem recoveredState_error_interpolation (hι : Function.Injective ι_Y)
     rw [Real.mul_rpow hM₁_pos.le (Real.rpow_nonneg hh.le α), ← Real.rpow_mul hh.le] at hkm
     simpa only [mul_assoc] using hkm
 
-/-- **Theorem 2** (`\eqref{Eqn:AbstractOCP:Final Error 3}`, lines 1473–1489, `s ∈ [0, 1]`):
+/-- **Theorem 2** (Eq. (2.24), lines 1473–1489, `s ∈ [0, 1]`):
 endpoint `s = 0` (`H_Y`) and `s = 1` (`Y`) bounds together with the Hilbert real interpolation
 bound on `(gelfandCouple ι_Y hι).KMethodSpace s 2` (`[H_Y, Y]_{|s}`) for `s ∈ (0, 1)`. -/
 theorem recoveredState_error_interpolation_Icc (hι : Function.Injective ι_Y) :
@@ -976,7 +976,7 @@ theorem norm_recoveredControl_le_energyNorm (ι_Y : Y →L[ℝ] H_Y) (D : Y →L
   linarith
 
 /-- Lemma 4, Part 2 (lines 1505–1514 & 1531–1536, repaired): under discrete inf–sup stability
-`\eqref{Eqn:AbstractOCP:discrete inf sup Y}`, `‖y_{ρh}‖_D ≤ c̃_S⁻¹ * ‖ũ_{ρh}‖_{X*}`. -/
+Eq. (2.25), `‖y_{ρh}‖_D ≤ c̃_S⁻¹ * ‖ũ_{ρh}‖_{X*}`. -/
 theorem energyNorm_galerkinState_le_recoveredControl (ι_Y : Y →L[ℝ] H_Y)
     (D : Y →L[ℝ] StrongDual ℝ Y) (hD : IsCoercive D) (ρ : ℝ) (hρ : 0 < ρ)
     (B : Y →L[ℝ] StrongDual ℝ X)
@@ -1001,7 +1001,7 @@ theorem energyNorm_galerkinState_le_recoveredControl (ι_Y : Y →L[ℝ] H_Y)
   rw [inv_mul_eq_div, le_div_iff₀' hcTilde]
   exact hmul
 
-/-- **Lemma 4** (`\label{Lem:AbstractOCP:bound for the cost via state}`, lines 1497–1538, with
+/-- **Lemma 4** (lines 1497–1538, with
 repaired constant `c̃_S⁻¹`): two-sided computable equivalence between `‖ũ_{ρh}‖_{X*}` and
 `‖y_{ρh}‖_D`. -/
 theorem lemma_cost_bound_via_state (ι_Y : Y →L[ℝ] H_Y) (D : Y →L[ℝ] StrongDual ℝ Y)
@@ -1124,7 +1124,7 @@ variable {X H_X H_Y Y : Type*}
   [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y]
 
 omit [InnerProductSpace ℝ H_X] in
-/-- Auxiliary Céa estimate `\eqref{Eqn:AbstractOCP:auxiliary Cea}` (lines 1589–1598): under
+/-- Auxiliary Céa estimate Eq. (2.28) (lines 1589–1598): under
 Assumption (iv) (`D y_ρ = ι_Y.gelfandDual w_ρ` with `‖w_ρ‖_{H_Y} ≤ c_reg ‖u_ρ_H‖_{H_X}`) and the
 second-order approximation property of `P_h`,
 `‖y_ρ - y_{ρh}‖_D ≤ c_reg * h^α * √(c₄² + c₃² * (h^(2α) / ρ)) * ‖u_ρ_H‖_{H_X}`. -/

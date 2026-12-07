@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oliver Schnetz, "Graphical functions with
-   spin", arXiv:2504.05850 (v1), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
+   spin", arXiv:2504.05850 (v2), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import TauCeti.MeasureTheory.Constructions.HaarToSphere
 # 4D Yukawa Star-Triangle Uniqueness
 
 Formalizes the orthonormal Euclidean gamma-matrix basis and the 4D Clifford-valued Yukawa
-star-triangle uniqueness identity from Section 11 of `arXiv:2504.05850v1` (`gft2.tex:1954--1965`,
+star-triangle uniqueness identity from Section 11 of `arXiv:2504.05850v2` (`gft2.tex:1954--1965`,
 `2008--2015`, `fig:yukawaphi4`, `Yukawaphi4.pdf`):
 
 * **Gamma basis** (`gammaMat`, `diracSlash_eq_sum_gammaMat`, `spinHalfPropagator_eq_sum_gammaMat`,
@@ -36,7 +36,7 @@ star-triangle uniqueness identity from Section 11 of `arXiv:2504.05850v1` (`gft2
 
 ## Source correspondence
 
-Corresponds to `gft2.tex` (`arXiv:2504.05850v1`), Section 11
+Corresponds to `gft2.tex` (`arXiv:2504.05850v2`), Section 11
 (lines 1954--1965, 2008--2015), and source figure `Yukawaphi4.pdf`.
 -/
 

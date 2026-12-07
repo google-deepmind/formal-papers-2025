@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lindsey Knowles, Cesar Ceballos, Rodrigo
    Pena, "A Single-Equation Approach to Classifying Neuronal Operational Modes",
-   arXiv:2510.01386 (v1), https://arxiv.org/abs/2510.01386v1. Original paper copyright (c) 2025
+   arXiv:2510.01386 (v2), https://arxiv.org/abs/2510.01386v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.Algebra.Polynomial.Degree.Lemmas
 # Definitions for the Rest-Centered Nondimensional Polynomial Neuron Reduction
 
 Core definitions and algebraic/analytic APIs for the single-compartment Hodgkin–Huxley
-polynomial reduction of Knowles, Ceballos, and Pena (`arXiv:2510.01386v1`).
+polynomial reduction of Knowles, Ceballos, and Pena (`arXiv:2510.01386v2`).
 
 ## Main declarations
 

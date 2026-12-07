@@ -1,6 +1,0 @@
-Build completed successfully (10264 jobs).
-duplicate-declarations: checked 8 local modules and 7539 dependency modules; no duplicate declarations.
-axioms: audited 633 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
-axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.FinslerGeometry.ohta_needle_decomposition"]
-OK   /work/paper/formalization.yaml
-eligible for public

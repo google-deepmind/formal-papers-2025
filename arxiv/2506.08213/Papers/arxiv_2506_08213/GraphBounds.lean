@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of **Lemma 2.1**, **Theorem 2.2 (`\cite{Sekar}`)**, and
 **Theorem 2.3 (`\cite{GutmanTogan}`)** in Section 2 (`\section{Preliminaries}\label{sec2}`) of
-Hamoud and Kornosov (`arXiv:2506.08213v1`):
+Hamoud and Kornosov (`arXiv:2506.08213v3`):
 
 1. **Lemma 2.1**: Upper bound on $\mathrm{irr}(G)$ in terms of
    minimum degree $\delta$, maximum degree $\Delta$, edge count $\lvert E \rvert$, and canonical

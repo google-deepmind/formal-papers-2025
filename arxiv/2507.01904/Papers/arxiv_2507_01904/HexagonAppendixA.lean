@@ -18,7 +18,7 @@ import Mathlib.Data.Finset.Sort
 # Hexagon Appendix B.2: Orbits $\langle 123 \rangle$ and $\langle 124 \rangle$
 
 Formalizes the ten non-master hexagon ordered triples of Appendix B.2 in Alkalaev and Mandrygin
-(`arXiv:2507.01904v1`) belonging to the $\mathbb{Z}_6$-orbits of the master triples
+(`arXiv:2507.01904v2`) belonging to the $\mathbb{Z}_6$-orbits of the master triples
 $\langle 123 \rangle$ and $\langle 124 \rangle$:
 * Orbit $\{\mathbb{Z}_6 \circ \langle 123 \rangle\}$: $\langle 234 \rangle$,
   $\langle 345 \rangle$, $\langle 456 \rangle$, $\langle 156 \rangle$, $\langle 126 \rangle$.
@@ -32,7 +32,7 @@ all under standard Lean axioms.
 
 ## Source correspondence
 
-* `Arxiv_1.tex` (`arXiv:2507.01904v1`), Appendix B.2:
+* `Arxiv_1.tex` (`arXiv:2507.01904v2`), Appendix B.2:
   - Orbit $\{\mathbb{Z}_6 \circ \langle 123 \rangle\}$: `\eqref{V_6_234}`–`\eqref{cross_6_126}`.
   - Orbit $\{\mathbb{Z}_6 \circ \langle 124 \rangle\}$: `\eqref{V_6_235}`–`\eqref{cross_6_136}`.
   - Cyclic basis-function relations: `\eqref{basis_6_orbit_123}`, `\eqref{basis_6_orbit_124}`.

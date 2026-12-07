@@ -1,5 +1,7 @@
 # Fixed Point Theorems for Kannan and Chatterjea-type Mappings in Probabilistic Cone Metric Spaces (`arXiv:2509.06962v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Elvin Rada, *"Fixed Point Theorems for Kannan and Chatterjea-type Mappings in Probabilistic Cone Metric Spaces"* (`arXiv:2509.06962v1`, dated 2025-08-18), including sharpened statements and compiling counterexamples for the points discussed under [Formalization Notes](#formalization-notes).
 
 ## Source & Attribution

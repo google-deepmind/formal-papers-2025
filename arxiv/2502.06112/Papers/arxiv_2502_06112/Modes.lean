@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Loncaric, Niels Jeppesen, Ben
-   Zinberg, "Pcodec: Better Compression for Numerical Sequences", arXiv:2502.06112 (v1),
-   https://arxiv.org/abs/2502.06112v1. Original paper copyright (c) 2025 the author(s), licensed
+   Zinberg, "Pcodec: Better Compression for Numerical Sequences", arXiv:2502.06112 (v2),
+   https://arxiv.org/abs/2502.06112v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -56,15 +56,14 @@ and order-preservation properties:
 - `Papers.arxiv_2502_06112.floatMultEquiv`
 
 ## Source correspondence
-- Section 2.1 (`\subsection{Modes}`), Table `\label{tab:modes}`, and Table
-  `\label{tab:classic_float_examples}` of `arXiv:2502.06112v1` (Loncaric, Jeppesen, and
-  Zinberg, 2025).
+- Section 2.1 ("Modes"), Table 1, and Table 2 of `arXiv:2502.06112v2` (Loncaric, Jeppesen,
+  and Zinberg, 2025).
 
 ## Formalization Notes
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_06112
 
@@ -139,13 +138,13 @@ private theorem toNat_xor_signMask_of_msb_true {n : ℕ} {x : BitVec (n + 1)}
 /-- Encodes an `(n + 1)`-bit IEEE-754 floating-point bit pattern into an order-preserving
 unsigned latent by toggling the sign bit when `x.msb` is `false` and toggling all bits when
 `x.msb` is `true`. -/
-def classicFloatEncode {n : ℕ} (x : BitVec (n + 1)) : BitVec (n + 1) :=
+@[expose] def classicFloatEncode {n : ℕ} (x : BitVec (n + 1)) : BitVec (n + 1) :=
   if x.msb then ~~~ x else x ^^^ (1#(n + 1) <<< n)
 
 /-- Decodes an `(n + 1)`-bit unsigned latent back into an IEEE-754 floating-point bit pattern
 by toggling the sign bit when `y.msb` is `true` and toggling all bits when `y.msb` is
 `false`. -/
-def classicFloatDecode {n : ℕ} (y : BitVec (n + 1)) : BitVec (n + 1) :=
+@[expose] def classicFloatDecode {n : ℕ} (y : BitVec (n + 1)) : BitVec (n + 1) :=
   if y.msb then y ^^^ (1#(n + 1) <<< n) else ~~~ y
 
 @[simp]
@@ -174,11 +173,11 @@ def classicFloatEquiv (n : ℕ) : BitVec (n + 1) ≃ BitVec (n + 1) where
 
 @[simp]
 theorem classicFloatEquiv_apply {n : ℕ} (x : BitVec (n + 1)) :
-    classicFloatEquiv n x = classicFloatEncode x := rfl
+    classicFloatEquiv n x = classicFloatEncode x := by rfl
 
 @[simp]
 theorem classicFloatEquiv_symm_apply {n : ℕ} (y : BitVec (n + 1)) :
-    (classicFloatEquiv n).symm y = classicFloatDecode y := rfl
+    (classicFloatEquiv n).symm y = classicFloatDecode y := by rfl
 
 /-- Sign-magnitude total ordering on `(n + 1)`-bit IEEE-754 floating-point bit patterns:
 negative sign bit (`true`) precedes nonnegative sign bit (`false`), nonnegative patterns are
@@ -343,11 +342,11 @@ def classicIntEquiv (n : ℕ) : BitVec (n + 1) ≃ BitVec (n + 1) where
 
 @[simp]
 theorem classicIntEquiv_apply {n : ℕ} (x : BitVec (n + 1)) :
-    classicIntEquiv n x = classicIntEncode x := rfl
+    classicIntEquiv n x = classicIntEncode x := by rfl
 
 @[simp]
 theorem classicIntEquiv_symm_apply {n : ℕ} (y : BitVec (n + 1)) :
-    (classicIntEquiv n).symm y = classicIntEncode y := rfl
+    (classicIntEquiv n).symm y = classicIntEncode y := by rfl
 
 private theorem toNat_classicIntEncode_eq {n : ℕ} (x : BitVec (n + 1)) :
     ((classicIntEncode x).toNat : ℤ) = x.toInt + (2 ^ n : ℤ) := by
@@ -396,11 +395,11 @@ def intMultNatEquiv (m : ℕ) (hm : 0 < m) : ℕ ≃ ℕ × Fin m where
 
 @[simp]
 theorem intMultNatEquiv_apply (m : ℕ) (hm : 0 < m) (x : ℕ) :
-    intMultNatEquiv m hm x = (x / m, ⟨x % m, Nat.mod_lt x hm⟩) := rfl
+    intMultNatEquiv m hm x = (x / m, ⟨x % m, Nat.mod_lt x hm⟩) := by rfl
 
 @[simp]
 theorem intMultNatEquiv_symm_apply (m : ℕ) (hm : 0 < m) (qr : ℕ × Fin m) :
-    (intMultNatEquiv m hm).symm qr = qr.1 * m + qr.2.1 := rfl
+    (intMultNatEquiv m hm).symm qr = qr.1 * m + qr.2.1 := by rfl
 
 /-- Left roundtrip identity for `intMultNatEquiv`. -/
 theorem intMultNatEquiv_symm_apply_apply (m : ℕ) (hm : 0 < m) (x : ℕ) :
@@ -458,11 +457,11 @@ def intMultIntEquiv (m : ℤ) (hm : 0 < m) : ℤ ≃ ℤ × Fin m.natAbs where
 
 @[simp]
 theorem intMultIntEquiv_apply (m : ℤ) (hm : 0 < m) (x : ℤ) :
-    intMultIntEquiv m hm x = (x / m, ⟨(x % m).natAbs, intMultInt_rem_lt hm x⟩) := rfl
+    intMultIntEquiv m hm x = (x / m, ⟨(x % m).natAbs, intMultInt_rem_lt hm x⟩) := by rfl
 
 @[simp]
 theorem intMultIntEquiv_symm_apply (m : ℤ) (hm : 0 < m) (qr : ℤ × Fin m.natAbs) :
-    (intMultIntEquiv m hm).symm qr = qr.1 * m + (qr.2.1 : ℤ) := rfl
+    (intMultIntEquiv m hm).symm qr = qr.1 * m + (qr.2.1 : ℤ) := by rfl
 
 /-- Left roundtrip identity for `intMultIntEquiv`. -/
 theorem intMultIntEquiv_symm_apply_apply (m : ℤ) (hm : 0 < m) (x : ℤ) :
@@ -522,11 +521,11 @@ def floatQuantEquiv (e k r : ℕ) :
 
 @[simp]
 theorem floatQuantEquiv_apply (e k r : ℕ) (x : BitVec (1 + e + k + r)) :
-    floatQuantEquiv e k r x = (x.extractLsb' r (1 + e + k), x.extractLsb' 0 r) := rfl
+    floatQuantEquiv e k r x = (x.extractLsb' r (1 + e + k), x.extractLsb' 0 r) := by rfl
 
 @[simp]
 theorem floatQuantEquiv_symm_apply (e k r : ℕ) (qs : BitVec (1 + e + k) × BitVec r) :
-    (floatQuantEquiv e k r).symm qs = qs.1 ++ qs.2 := rfl
+    (floatQuantEquiv e k r).symm qs = qs.1 ++ qs.2 := by rfl
 
 /-- Left roundtrip identity for `floatQuantEquiv`. -/
 theorem floatQuantEquiv_symm_apply_apply (e k r : ℕ) (x : BitVec (1 + e + k + r)) :
@@ -574,11 +573,11 @@ noncomputable def floatMultEquiv (s : ℝ) (hs : 0 < s) : ℝ ≃ ℤ × Set.Ico
 @[simp]
 theorem floatMultEquiv_apply (s : ℝ) (hs : 0 < s) (x : ℝ) :
     floatMultEquiv s hs x =
-      (⌊x / s⌋, ⟨x - (⌊x / s⌋ : ℝ) * s, floatMult_rem_mem hs x⟩) := rfl
+      (⌊x / s⌋, ⟨x - (⌊x / s⌋ : ℝ) * s, floatMult_rem_mem hs x⟩) := by rfl
 
 @[simp]
 theorem floatMultEquiv_symm_apply (s : ℝ) (hs : 0 < s) (qr : ℤ × Set.Ico (0 : ℝ) s) :
-    (floatMultEquiv s hs).symm qr = (qr.1 : ℝ) * s + qr.2.1 := rfl
+    (floatMultEquiv s hs).symm qr = (qr.1 : ℝ) * s + qr.2.1 := by rfl
 
 /-- Left roundtrip identity for `floatMultEquiv`. -/
 theorem floatMultEquiv_symm_apply_apply (s : ℝ) (hs : 0 < s) (x : ℝ) :

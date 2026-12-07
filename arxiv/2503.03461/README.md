@@ -1,6 +1,8 @@
 # Formalization of `arxiv-2503.03461`: *Irrationality of the Length Spectrum*
 
-- **Source**: George Peterzil and Guy Sapire, *Irrationality of the Length Spectrum* (`arXiv:2503.03461v2`, `Main.tex`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+- **Source**: George Peterzil and Guy Sapire, *Irrationality of the Length Spectrum* (`arXiv:2503.03461v3`, `Main.tex`).
 - **Lean umbrella**: `Papers.arxiv_2503_03461` (`Papers/arxiv_2503_03461.lean`).
 - **Axioms**: standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Zero `sorry`, zero `admit`, and zero custom axioms.
 
@@ -29,7 +31,7 @@
 - **Title**: *Irrationality of the Length Spectrum*
 - **Author(s)**: George Peterzil, Guy Sapire
 - **Copyright**: Copyright © 2025 George Peterzil, Guy Sapire (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.03461v2 (`arXiv:2503.03461v2`)
+- **Source**: https://arxiv.org/abs/2503.03461v3 (`arXiv:2503.03461v3`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

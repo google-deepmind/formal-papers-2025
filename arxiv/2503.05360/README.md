@@ -1,5 +1,7 @@
 # On an Inferential Semantics for Intuitionistic Sentential Logic
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Alexander V. Gheorghiu's paper
 *On an inferential semantics for intuitionistic sentential logic* (`arXiv:2503.05360`).
 
@@ -110,7 +112,7 @@ All declarations live inside `namespace Papers.arxiv_2503_05360`.
 - **Author**: Alexander V. Gheorghiu
 - **Copyright**: Copyright © 2025 Alexander V. Gheorghiu (retained by the author under CC BY 4.0;
   the source LaTeX does not carry a separate publisher copyright line)
-- **Source**: <https://arxiv.org/abs/2503.05360> (`arXiv:2503.05360`, March 2025, updated April
+- **Source**: <https://arxiv.org/abs/2503.05360> (`arXiv:2503.05360v2`, March 2025, updated April
   2025; *Journal of Logic and Computation*, 2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) —
   <https://creativecommons.org/licenses/by/4.0/> (Legal Code:

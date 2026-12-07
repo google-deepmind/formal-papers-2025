@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarosh Adenwalla, "On a Generalisation of a
-   Function of Ron Graham's", arXiv:2504.19196 (v1), https://arxiv.org/abs/2504.19196v1. Original
+   Function of Ron Graham's", arXiv:2504.19196 (v2), https://arxiv.org/abs/2504.19196v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic
 # Preliminaries and Foundational Properties of Generalized Graham Functions
 
 This module formalizes the foundational definitions, sequence operations, and prime-valuation tools
-for the generalized Graham function $g_m(n)$ studied by Sarosh Adenwalla (`arXiv:2504.19196v1`),
+for the generalized Graham function $g_m(n)$ studied by Sarosh Adenwalla (`arXiv:2504.19196v2`),
 proved under standard Lean axioms.
 
 For an exponent $m \ge 2$ and a non-negative integer $n \in \mathbb{N}$, an $m$-product sequence is

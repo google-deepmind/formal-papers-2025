@@ -1,8 +1,10 @@
 # `arxiv-2503.23430`: DGSAM: Domain Generalization via Individual Sharpness-Aware Minimization
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-The notes below record mathematical discrepancies identified in the compiled LaTeX source (`main_neurips.tex`) of Youngjun Song, Youngsik Hwang, Jonghun Lee, Heechang Lee, and Dong-Young Lim, *DGSAM: Domain Generalization via Individual Sharpness-Aware Minimization* (`arXiv:2503.23430v1`). Every item below holds under the standing assumptions stated in the paper, is shown not to hold as stated by a compiling genuine-carrier counterexample in [Errata.lean](Papers/arxiv_2503_23430/Errata.lean) (`namespace Papers.arxiv_2503_23430`) under standard Lean axioms, and is paired with an amended theorem in the corresponding module.
+The notes below record mathematical discrepancies identified in the compiled LaTeX source (`main_neurips.tex`) of Youngjun Song, Youngsik Hwang, Jonghun Lee, Heechang Lee, and Dong-Young Lim, *DGSAM: Domain Generalization via Individual Sharpness-Aware Minimization* (`arXiv:2503.23430v2`). Every item below holds under the standing assumptions stated in the paper, is shown not to hold as stated by a compiling genuine-carrier counterexample in [Errata.lean](Papers/arxiv_2503_23430/Errata.lean) (`namespace Papers.arxiv_2503_23430`) under standard Lean axioms, and is paired with an amended theorem in the corresponding module.
 
 ### Summary of Statement Discrepancies
 
@@ -62,7 +64,7 @@ The notes below record mathematical discrepancies identified in the compiled LaT
 - **Title**: *DGSAM: Domain Generalization via Individual Sharpness-Aware Minimization*
 - **Author(s)**: Youngjun Song, Youngsik Hwang, Jonghun Lee, Heechang Lee, Dong-Young Lim
 - **Copyright**: Copyright © 2025 Youngjun Song, Youngsik Hwang, Jonghun Lee, Heechang Lee, Dong-Young Lim (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.23430 (`arXiv:2503.23430v1`); arXiv stat.ML (2025)
+- **Source**: https://arxiv.org/abs/2503.23430 (`arXiv:2503.23430v2`); arXiv stat.ML (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -73,7 +75,7 @@ The notes below record mathematical discrepancies identified in the compiled LaT
 
 ## Overview & Verification Scope
 
-This directory contains a Lean 4 formalization (`Papers.arxiv_2503_23430`) of the mathematical framework, definitions, propositions, lemmas, algorithm dynamics, and convergence theorems in `arXiv:2503.23430v1`, proved completely **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms, zero megatheorems, and zero `sorry`s.
+This directory contains a Lean 4 formalization (`Papers.arxiv_2503_23430`) of the mathematical framework, definitions, propositions, lemmas, algorithm dynamics, and convergence theorems in `arXiv:2503.23430v2`, proved completely **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms, zero megatheorems, and zero `sorry`s.
 
 - **Formalized mathematical scope**: All definitions, propositions, lemmas, algorithms, and theorems in Sections 2–4 and Appendices B, D, and F of `main_neurips.tex`, together with the analytical per-iteration gradient cost model from Section 5.3 / Appendix F and the mathematical figures in Sections 3–4 and Appendices A and F. Five statement discrepancies discovered during formalization are proved via compiling counterexamples in [Errata.lean](Papers/arxiv_2503_23430/Errata.lean), paired with amended theorems and documented in `## Formalization Notes`.
 - **Non-theorem experimental content**: Section 5 (Sections 5.1–5.2 and empirical measurements in Section 5.3), Section 6 (discussion), and Appendices A, C, E, and G consist of empirical DomainBed benchmarks (`PACS`, `VLCS`, `OfficeHome`, `TerraIncognita`, `DomainNet`), ResNet-50 visualizations, and hyperparameter tables rather than mathematical theorems, and lie outside formal theorem scope.

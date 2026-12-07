@@ -19,9 +19,8 @@ public import Papers.arxiv_2506_01972.SystemModel
 /-!
 # Weighted K-Means Multi-UAV Deployment (WKD, Algorithm 1)
 
-Formalization of Section IV-A (`\label{subsection-5}`, Algorithm 1
-`\label{alg1:K-means}`) of `arXiv:2506.01972v1`, bridged to the canonical clustering and
-generalized Lloyd iteration library (`PaperLib.Statistics.Clustering.KMeans` and
+Formalization of Section IV-A (Algorithm 1) of `arXiv:2506.01972v1`, bridged to the canonical
+clustering and generalized Lloyd iteration library (`PaperLib.Statistics.Clustering.KMeans` and
 `PaperLib.Statistics.Clustering.GeneralizedVoronoi`):
 - Task importance weight coefficients $\iota_m = \varsigma_1 L_m + \varsigma_2 c_m +
   \frac{1 - \varsigma_1 - \varsigma_2}{T_m^{\max}}$ (`wkdTaskWeight`);
@@ -227,7 +226,7 @@ theorem isUavInDeployBox_iff_forall_mem (v : Fin N → EuclideanSpace ℝ (Fin 2
       ∀ n : Fin N, v n ∈ wkdDeployBox X_min X_max Y_min Y_max := by
   simp only [isUavInDeployBox_iff, mem_wkdDeployBox_iff]
 
-/-- Deployment box invariance of the WKD cluster centroid (`\label{equation47}` → `\label{c12}`):
+/-- Deployment box invariance of the WKD cluster centroid (Eq. (25) → Eq. (24e)):
 if every GU `m ∈ U_n` has nonnegative weight `0 ≤ ι m`, total cluster weight is positive, and all
 GUs in `U_n` lie in `[X_min, X_max] × [Y_min, Y_max]`, then `wkdCentroid U_n ι w` also lies in
 `wkdDeployBox X_min X_max Y_min Y_max`. -/
@@ -312,7 +311,7 @@ theorem isInGenVoronoiCell_wkdPairLoss_iff_guUavDist_le (z₀ : ℝ)
   have hj : 0 ≤ guUavDist w v (fun _ ↦ z₀) m j := guUavDist_nonneg w v (fun _ ↦ z₀) m j
   exact sq_le_sq₀ hn hj
 
-/-- Nearest-UAV Voronoi cluster assignment for WKD (`\label{alg1:K-means}`, lines 4–5), defined
+/-- Nearest-UAV Voronoi cluster assignment for WKD (Algorithm 1, lines 4–5), defined
 directly via `ProbabilityTheory.genVoronoiAssign`. -/
 noncomputable def wkdAssign [NeZero N] (z₀ : ℝ) (w : Fin M → EuclideanSpace ℝ (Fin 2))
     (ι : Fin M → ℝ) (v : Fin N → EuclideanSpace ℝ (Fin 2)) : Fin M → Fin N :=
@@ -593,8 +592,8 @@ theorem exists_isGenCVTStopped_wkdLloydStep [NeZero N] (z₀ : ℝ)
   · rw [hstep_eq]
     exact isIndexedGenCVT_of_isGenCVTStopped hstop hcent
 
-/-- GU-to-UAV connection matrix `\delta_m^n` produced by Algorithm 1 (`\label{alg1:K-means}`,
-line 12) from a cluster assignment `assign : Fin M → Fin N`. -/
+/-- GU-to-UAV connection matrix `\delta_m^n` produced by Algorithm 1 (line 12) from a cluster
+assignment `assign : Fin M → Fin N`. -/
 def wkdConnectionMatrix (assign : Fin M → Fin N) (m : Fin M) (n : Fin N) : ℝ :=
   if n = assign m then 1 else 0
 

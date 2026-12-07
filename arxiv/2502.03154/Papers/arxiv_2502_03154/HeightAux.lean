@@ -50,23 +50,23 @@ and proves the Liouville–Mignotte separation inequality.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2502.03154v1`, Section 2):
-  - : `absMulHeight₁_eq_mahlerMeasure_rpow`.
-  - : `absMulHeight₁_le_house_and_house_le_mahlerMeasure`,
+  - Theorem 3 (`thm:height_measure`): `absMulHeight₁_eq_mahlerMeasure_rpow`.
+  - Lemma 4 (`lem:height_house_measure`): `absMulHeight₁_le_house_and_house_le_mahlerMeasure`,
     `absMulHeight₁_le_house_of_isIntegral`, `house_le_mahlerMeasure_of_isIntegral`,
     `absMulHeight₁_natCast_eq`, `absMulHeight₁_eq_house_and_mahlerMeasure_natCast`.
-  - : `absMulHeight₁_one_div`, `absMulHeight₁_div_le`.
-  - : `absMulHeight₁_sum_Icc_le`, `absMulHeight₁_prod_Icc_le`.
-  - : `norm_sub_ge_two_mul_absMulHeight₁_rpow`,
+  - Lemma 5 (`lem:reciprocal`): `absMulHeight₁_one_div`, `absMulHeight₁_div_le`.
+  - Lemma 6 (`lem:elementary`): `absMulHeight₁_sum_Icc_le`, `absMulHeight₁_prod_Icc_le`.
+  - Lemma 7 (`lem:liouville`): `norm_sub_ge_two_mul_absMulHeight₁_rpow`,
     `norm_ge_two_mul_absMulHeight₁_rpow`.
 
 ## Formalization notes
 
-- In  (`main.tex:218–222`), `H(α) ≤ ⌈α⌉` requires `α ≠ 0`; see
+- In Lemma 4 (`lem:height_house_measure`, `main.tex:218–222`), `H(α) ≤ ⌈α⌉` requires `α ≠ 0`; see
   `Papers.arxiv_2502_03154.not_absMulHeight₁_le_house_zero` in `Counterexamples.lean` and
   `Papers/arxiv_2502_03154/README.md`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_03154
 

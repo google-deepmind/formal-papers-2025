@@ -12,7 +12,6 @@ module
 public import PaperLib.Geometry.Finsler.ManifoldMetric
 public import PaperLib.Geometry.Finsler.SmoothMeasure
 public import PaperLib.Geometry.Finsler.WeightedRicci
-public import Papers.arxiv_2512_00703.IrreversibleMetric
 public import Papers.arxiv_2512_00703.ObservableDiameter
 public import Papers.arxiv_2512_00703.FinslerIsoperimetricProfile
 public import Papers.arxiv_2512_00703.FirstEigenvalue
@@ -20,6 +19,7 @@ public import Papers.arxiv_2512_00703.ChengEigenvalueBound
 public import TauCeti.Geometry.Euclidean.Circle
 public import TauCeti.Geometry.Manifold.Instances.Sphere
 public import TauCeti.Geometry.Manifold.Riemannian.Sphere.Basic
+import Papers.arxiv_2512_00703.IrreversibleMetric
 import PaperLib.Geometry.Riemannian.WarpedSphereDiameter
 import Mathlib.Analysis.Normed.Module.Connected
 import Mathlib.Analysis.Real.Pi.Bounds

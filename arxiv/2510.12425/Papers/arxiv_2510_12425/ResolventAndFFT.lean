@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peng Chen, Deliang Wei, Jiale Yao, Fang Li,
    "Tensor Completion via Monotone Inclusion: Generalized Low-Rank Priors Meet Deep Denoisers",
-   arXiv:2510.12425 (v1), https://arxiv.org/abs/2510.12425v1. Original paper copyright (c) 2025
+   arXiv:2510.12425 (v2), https://arxiv.org/abs/2510.12425v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,16 +23,15 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 # Data-Consistency Resolvent, Multi-Dimensional FFT Solver, and Matrix $f$-Shrinkage
 
 Formalizes the three computational and variational building blocks underlying the GTCTV-DPC
-algorithm of `arXiv:2510.12425v1`:
+algorithm of `arXiv:2510.12425v2`:
 * Regularity, normal-cone characterization, and closed-form resolvent of the data-consistency
-  indicator $\delta_{\mathcal{Y}, \Omega}$ (Eq. `\eqref{eq:resolvent-delta}`, `main.tex` L440–446,
-  L694–702).
+  indicator $\delta_{\mathcal{Y}, \Omega}$ (Eq. (13), `main.tex` L440–446, L694–702).
 * Exact quadratic optimality characterization of the ADMM $\mathcal{M}$-subproblem
-  (Eq. `\eqref{eq:linear_system_m}`, `main.tex` L465–480) and its multi-dimensional FFT
-  closed-form solution (Eq. `\eqref{eq:M-solution-gtctv}`, `main.tex` L482–486).
+  (Eq. (15), `main.tex` L465–480) and its multi-dimensional FFT
+  closed-form solution (Eq. (16), `main.tex` L482–486).
 * The complex von Neumann trace inequality, Frobenius singular-value lower bound, and the
-  matrix-level $f$-shrinkage proximal optimality theorem supporting Lemma
-  `\label{lem:tensor-f-shrinkage}` (`main.tex` L494–500).
+  matrix-level $f$-shrinkage proximal optimality theorem supporting Lemma 6
+  (`main.tex` L494–500).
 
 ## Main declarations
 
@@ -40,16 +39,15 @@ algorithm of `arXiv:2510.12425v1`:
   `mem_subdifferential_dataIndicator_iff`,
   `mem_subdifferential_dataIndicator_iff_maskProjCompl_eq_zero`,
   `zero_mem_subdifferential_dataIndicator_of_mem`, `resolvent_subdifferential_dataIndicator`,
-  `proximalOp_dataIndicator`: data-consistency indicator subdifferential and Eq.
-  `\eqref{eq:resolvent-delta}`.
+  `proximalOp_dataIndicator`: data-consistency indicator subdifferential and Eq. (13).
 * `mSubproblemObj`, `mSystemOp`, `mSystemRHS`, `mSystemOp_selfAdjoint`, `inner_mSystemOp_self_ge`,
-  `isMinOn_mSubproblemObj_iff`: ADMM $\mathcal{M}$-subproblem and Eq. `\eqref{eq:linear_system_m}`.
+  `isMinOn_mSubproblemObj_iff`: ADMM $\mathcal{M}$-subproblem and Eq. (15).
 * `fullDFT`, `fullIDFT`, `unnormalizedFullDFT`, `unnormalizedFullIDFT`, `diffEigenvalue`,
   `diffKernelTensor`, `unnormalizedFullDFT_diffKernelTensor`, `fullDFT_modeGrad`,
   `fullDFT_modeGradAdj`, `mSubproblemFFTSolC`, `mSubproblemFFTSolC_eq_unnormalizedFullDFT`,
   `mSubproblemFFTSol`, `realToComplexTensor_mSubproblemFFTSol`, `mSystemOp_mSubproblemFFTSol`,
   `isMinOn_mSubproblemFFTSol`, `eq_mSubproblemFFTSol_of_isMinOn`: multi-dimensional FFT
-  diagonalization and Eq. `\eqref{eq:M-solution-gtctv}`.
+  diagonalization and Eq. (16).
 * `rectDiagC`, `re_trace_conjTranspose_mul_le_sum_singularValues`,
   `sum_sq_singularValues_eq_frobenius_sq`, `sum_sq_sub_singularValues_le_frobenius_sq`,
   `singularValues_matrix_f_shrinkage`, `matrix_f_shrinkage_minimizes`: complex von Neumann trace
@@ -57,12 +55,11 @@ algorithm of `arXiv:2510.12425v1`:
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2510.12425v1`):
-* Section 3.3 "Resolvent of $\tau \partial \delta_{\mathcal{Y}, \Omega}$" (L440–446) and
-  Section 5.1 normal cone characterization (L694–702): Eq. `\eqref{eq:resolvent-delta}`.
-* Section 3.3 ADMM $\mathcal{M}$-subproblem (L465–486): Eqs. `\eqref{eq:lagrange-gtctv}`,
-  `\eqref{eq:linear_system_m}`, and `\eqref{eq:M-solution-gtctv}`.
-* Section 3.3 matrix core of Lemma `\label{lem:tensor-f-shrinkage}` (L494–500).
+Corresponds to `main.tex` (`arXiv:2510.12425v2`):
+* Section 3.4.1 "Resolvent of $\tau \partial \delta_{\mathcal{Y}, \Omega}$" (L440–446) and
+  Section 4.3 normal cone characterization (L694–702): Eq. (13).
+* Section 3.4.2 ADMM $\mathcal{M}$-subproblem (L465–486): Eqs. (14), (15), and (16).
+* Section 3.4.3 matrix core of Lemma 6 (`main.tex` L494–500).
 
 ## Formalization Notes
 
@@ -186,7 +183,7 @@ theorem zero_mem_subdifferential_dataIndicator_of_mem {Y : TensorSpace dims}
       TauCeti.subdifferential (innerₗ (TensorSpace dims)) (dataIndicator Y Ω) X :=
   mem_subdifferential_dataIndicator_iff_maskProjCompl_eq_zero.mpr ⟨hX, map_zero _⟩
 
-/-- **Closed-form resolvent Eq. `\eqref{eq:resolvent-delta}`**: for every $\tau > 0$ and
+/-- **Closed-form resolvent Eq. (13)**: for every $\tau > 0$ and
 $\mathcal{X} \in \mathbb{V}$,
 $\mathrm{J}_{\tau \partial \delta_{\mathcal{Y}, \Omega}}(\mathcal{X}) =
 \mathcal{P}_\Omega(\mathcal{Y}) + \mathcal{P}_{\Omega^\perp}(\mathcal{X})$. -/
@@ -201,7 +198,7 @@ theorem resolvent_subdifferential_dataIndicator (Y : TensorSpace dims) (Ω : Set
   rw [map_smul, map_sub, map_add, maskProjCompl_maskProj, maskProjCompl_maskProjCompl,
     zero_add, sub_self, smul_zero]
 
-/-- **Closed-form proximal operator Eq. `\eqref{eq:resolvent-delta}`**: for every $\tau > 0$ and
+/-- **Closed-form proximal operator Eq. (13)**: for every $\tau > 0$ and
 $\mathcal{X} \in \mathbb{V}$,
 $\mathrm{Prox}_{\tau \delta_{\mathcal{Y}, \Omega}}(\mathcal{X}) =
 \mathcal{P}_\Omega(\mathcal{Y}) + \mathcal{P}_{\Omega^\perp}(\mathcal{X})$. -/
@@ -221,7 +218,7 @@ section ADMMMSubproblem
 variable {N : ℕ} {dims : Fin N → ℕ}
 
 /-- $\mathcal{M}$-subproblem quadratic objective isolating the $\mathcal{M}$-dependent terms in
-the augmented Lagrangian Eq. `\eqref{eq:lagrange-gtctv}` (`main.tex` L465–471). -/
+the augmented Lagrangian Eq. (14) (`main.tex` L465–471). -/
 noncomputable def mSubproblemObj (Γ : Finset (Fin N)) (τ ρ μ : ℝ)
     (X : TensorSpace dims) (G B : Fin N → TensorSpace dims) (M : TensorSpace dims) : ℝ :=
   (∑ d ∈ Γ, (ρ / 2) * ‖modeGrad d M - G d + ρ⁻¹ • B d‖ ^ 2) +
@@ -233,7 +230,7 @@ theorem mSubproblemObj_def (Γ : Finset (Fin N)) (τ ρ μ : ℝ)
       (∑ d ∈ Γ, (ρ / 2) * ‖modeGrad d M - G d + ρ⁻¹ • B d‖ ^ 2) +
         2 * μ * ‖M‖ ^ 2 + (2 * τ)⁻¹ * ‖M - X‖ ^ 2 := by rfl
 
-/-- Left-hand-side linear operator of Eq. `\eqref{eq:linear_system_m}` (`main.tex` L475–480):
+/-- Left-hand-side linear operator of Eq. (15) (`main.tex` L475–480):
 $\mathcal{M} \mapsto \tau \rho \sum_{d \in \Gamma} \nabla_d^\top \nabla_d \mathcal{M} +
 (4 \tau \mu + 1) \mathcal{M}$. -/
 noncomputable def mSystemOp (Γ : Finset (Fin N)) (τ ρ μ : ℝ) :
@@ -245,7 +242,7 @@ theorem mSystemOp_apply (Γ : Finset (Fin N)) (τ ρ μ : ℝ) (M : TensorSpace 
       (τ * ρ) • (∑ d ∈ Γ, modeGradAdj d (modeGrad d M)) + (4 * τ * μ + 1) • M := by
   simp [mSystemOp, LinearMap.sum_apply]
 
-/-- Right-hand-side tensor of Eq. `\eqref{eq:linear_system_m}` (`main.tex` L475–480):
+/-- Right-hand-side tensor of Eq. (15) (`main.tex` L475–480):
 $\tau \sum_{d \in \Gamma} \nabla_d^\top (\rho \mathcal{G}_d - \mathcal{B}_d) + \mathcal{X}$. -/
 noncomputable def mSystemRHS (Γ : Finset (Fin N)) (τ ρ : ℝ)
     (X : TensorSpace dims) (G B : Fin N → TensorSpace dims) : TensorSpace dims :=
@@ -350,7 +347,7 @@ theorem mSubproblemObj_add_sub (Γ : Finset (Fin N)) {τ ρ : ℝ} (hτ : τ ≠
         ((2 * τ)⁻¹ * ‖M + H - X‖ ^ 2 - (2 * τ)⁻¹ * ‖M - X‖ ^ 2) := by ring
   rw [hcomb, hsum_term, hnormM, hnormX]; field_simp [hτ]; ring
 
-/-- **Exact optimality characterization Eq. `\eqref{eq:linear_system_m}`**: for $\tau > 0$,
+/-- **Exact optimality characterization Eq. (15)**: for $\tau > 0$,
 $\rho > 0$, and $\mu \ge 0$, $\mathcal{M}$ globally minimizes `mSubproblemObj` if and only if
 $\mathrm{mSystemOp}(\mathcal{M}) = \mathrm{mSystemRHS}$. -/
 theorem isMinOn_mSubproblemObj_iff (Γ : Finset (Fin N)) {τ ρ μ : ℝ} (hτ : 0 < τ) (hρ : 0 < ρ)
@@ -391,7 +388,7 @@ theorem isMinOn_mSubproblemObj_iff (Γ : Finset (Fin N)) {τ ρ μ : ℝ} (hτ :
       mul_nonneg (inv_nonneg.mpr (by positivity)) hquad
     linarith
 
-/-! #### Multi-dimensional DFT and closed-form solution Eq. `\eqref{eq:M-solution-gtctv}` -/
+/-! #### Multi-dimensional DFT and closed-form solution Eq. (16) -/
 
 /-- Unitary multi-dimensional DFT along all modes $d \in \mathrm{Fin}\,N$, using
 `(Matrix.dftMatrix (dims d))ᴴ` on every mode. -/
@@ -680,7 +677,7 @@ theorem fullDFT_modeGradAdj_modeGrad [∀ e : Fin N, NeZero (dims e)] (d : Fin N
         fullDFT (realToComplexTensor A) ω := by
   rw [fullDFT_modeGradAdj, fullDFT_modeGrad, mul_assoc]
 
-/-- Frequency-domain denominator of Eq. `\eqref{eq:M-solution-gtctv}` at multi-index `ω`. -/
+/-- Frequency-domain denominator of Eq. (16) at multi-index `ω`. -/
 noncomputable def mSystemDenom (Γ : Finset (Fin N)) (τ ρ μ : ℝ) (ω : TensorIdx dims) : ℂ :=
   ((4 * τ * μ + 1 : ℝ) : ℂ) +
     ((τ * ρ : ℝ) : ℂ) * ∑ d ∈ Γ, star (diffEigenvalue d (ω d)) * diffEigenvalue d (ω d)
@@ -724,7 +721,7 @@ theorem mSystemDenom_ne_zero (Γ : Finset (Fin N)) {τ ρ μ : ℝ} (hτ : 0 < �
   rw [h0, Complex.zero_re] at hre
   nlinarith
 
-/-- Frequency-domain numerator of Eq. `\eqref{eq:M-solution-gtctv}` at multi-index `ω`. -/
+/-- Frequency-domain numerator of Eq. (16) at multi-index `ω`. -/
 noncomputable def mSystemNumer (Γ : Finset (Fin N)) (τ ρ : ℝ)
     (X : TensorSpace dims) (G B : Fin N → TensorSpace dims) (ω : TensorIdx dims) : ℂ :=
   fullDFT (realToComplexTensor X) ω +
@@ -778,7 +775,7 @@ theorem fullDFT_mSystemRHS [∀ e : Fin N, NeZero (dims e)] (Γ : Finset (Fin N)
   congr 2
   exact Finset.sum_congr rfl fun d _ ↦ fullDFT_modeGradAdj d (ρ • G d - B d) ω
 
-/-- Complex-valued multi-dimensional FFT formula of Eq. `\eqref{eq:M-solution-gtctv}`. -/
+/-- Complex-valued multi-dimensional FFT formula of Eq. (16). -/
 noncomputable def mSubproblemFFTSolC (Γ : Finset (Fin N)) (τ ρ μ : ℝ)
     (X : TensorSpace dims) (G B : Fin N → TensorSpace dims) : ComplexTensorSpace dims :=
   fullIDFT (WithLp.toLp 2 fun ω ↦ mSystemNumer Γ τ ρ X G B ω / mSystemDenom Γ τ ρ μ ω)
@@ -790,7 +787,7 @@ theorem mSubproblemFFTSolC_def (Γ : Finset (Fin N)) (τ ρ μ : ℝ)
   rfl
 
 /-- Exact match between `mSubproblemFFTSolC` and the unnormalized multi-dimensional FFT formula
-Eq. `\eqref{eq:M-solution-gtctv}` (`main.tex` L482–486) written in terms of
+Eq. (16) (`main.tex` L482–486) written in terms of
 `unnormalizedFullDFT` and the circular difference kernel tensors `diffKernelTensor d`. -/
 theorem mSubproblemFFTSolC_eq_unnormalizedFullDFT [∀ e : Fin N, NeZero (dims e)]
     (Γ : Finset (Fin N)) (τ ρ μ : ℝ) (X : TensorSpace dims) (G B : Fin N → TensorSpace dims) :
@@ -843,8 +840,7 @@ theorem mSubproblemFFTSolC_eq_unnormalizedFullDFT [∀ e : Fin N, NeZero (dims e
   rw [unnormalizedFullIDFT_def, harg, fullIDFT_smul, smul_smul, inv_mul_cancel₀ hs, one_smul,
     mSubproblemFFTSolC_def]
 
-/-- Real tensor extracted from the multi-dimensional FFT formula Eq. `\eqref{eq:M-solution-gtctv}`.
--/
+/-- Real tensor extracted from the multi-dimensional FFT formula Eq. (16). -/
 noncomputable def mSubproblemFFTSol (Γ : Finset (Fin N)) (τ ρ μ : ℝ)
     (X : TensorSpace dims) (G B : Fin N → TensorSpace dims) : TensorSpace dims :=
   WithLp.toLp 2 fun idx ↦ (mSubproblemFFTSolC Γ τ ρ μ X G B idx).re
@@ -854,7 +850,7 @@ theorem mSubproblemFFTSol_def (Γ : Finset (Fin N)) (τ ρ μ : ℝ)
     mSubproblemFFTSol Γ τ ρ μ X G B =
       WithLp.toLp 2 fun idx ↦ (mSubproblemFFTSolC Γ τ ρ μ X G B idx).re := by rfl
 
-/-- Exact reality of Eq. `\eqref{eq:M-solution-gtctv}`: for $\tau > 0$, $\rho > 0$, $\mu \ge 0$,
+/-- Exact reality of Eq. (16): for $\tau > 0$, $\rho > 0$, $\mu \ge 0$,
 the complex FFT formula `mSubproblemFFTSolC` is automatically real-valued. -/
 theorem realToComplexTensor_mSubproblemFFTSol [∀ e : Fin N, NeZero (dims e)]
     (Γ : Finset (Fin N)) {τ ρ μ : ℝ} (hτ : 0 < τ) (hρ : 0 < ρ) (hμ : 0 ≤ μ)
@@ -875,7 +871,7 @@ theorem realToComplexTensor_mSubproblemFFTSol [∀ e : Fin N, NeZero (dims e)]
     rw [← hC, realToComplexTensor_apply, Complex.ofReal_re]
   rw [← hR, hC]
 
-/-- **Eq. `\eqref{eq:M-solution-gtctv}` solves Eq. `\eqref{eq:linear_system_m}`**. -/
+/-- **Eq. (16) solves Eq. (15)**. -/
 theorem mSystemOp_mSubproblemFFTSol [∀ e : Fin N, NeZero (dims e)]
     (Γ : Finset (Fin N)) {τ ρ μ : ℝ} (hτ : 0 < τ) (hρ : 0 < ρ) (hμ : 0 ≤ μ)
     (X : TensorSpace dims) (G B : Fin N → TensorSpace dims) :
@@ -888,7 +884,7 @@ theorem mSystemOp_mSubproblemFFTSol [∀ e : Fin N, NeZero (dims e)]
     mSubproblemFFTSolC_def, fullDFT_fullIDFT, WithLp.ofLp_toLp]
   exact mul_div_cancel₀ _ (mSystemDenom_ne_zero Γ hτ hρ hμ ω)
 
-/-- **Global optimality of the multi-dimensional FFT solution Eq. `\eqref{eq:M-solution-gtctv}`**
+/-- **Global optimality of the multi-dimensional FFT solution Eq. (16)**
 for the ADMM $\mathcal{M}$-subproblem. -/
 theorem isMinOn_mSubproblemFFTSol [∀ e : Fin N, NeZero (dims e)]
     (Γ : Finset (Fin N)) {τ ρ μ : ℝ} (hτ : 0 < τ) (hρ : 0 < ρ) (hμ : 0 ≤ μ)
@@ -1284,8 +1280,8 @@ private lemma frobenius_sq_rectDiagC {m n : ℕ} (s : Fin (min m n) → ℝ) :
       Fin.ext rfl⟩)
     (fun k _ ↦ by simp [lt_of_lt_of_le k.isLt (min_le_right m n)])
 
-/-- **Matrix $f$-shrinkage proximal optimality theorem** (matrix-level core of Lemma
-`\label{lem:tensor-f-shrinkage}`, `main.tex` L494–500): for any $T = U S V^*$ with unitary $U, V$
+/-- **Matrix $f$-shrinkage proximal optimality theorem** (matrix-level core of Lemma 6,
+`main.tex` L494–500): for any $T = U S V^*$ with unitary $U, V$
 and diagonal singular-value matrix $S$, the matrix
 $G_* = U \, \mathrm{diag}(\mathrm{proxF}(\sigma_i(T))) \, V^*$ globally minimizes
 $G \mapsto \sum_j f(\sigma_j(G)) + (2\eta)^{-1} \|G - T\|_F^2$ over all

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wouter Buijsman, "Average weighted ratio of
    consecutive level spacings for infinite-dimensional orthogonal random matrices",
-   arXiv:2508.14172 (v1), https://arxiv.org/abs/2508.14172v1, DOI:
+   arXiv:2508.14172 (v2), https://arxiv.org/abs/2508.14172v2, DOI:
    https://doi.org/10.1103/ny3r-6cmg. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2508_14172.PainleveGapProbabilities
 This module publicly re-exports the formalizations of Section 4 (Painlevé V $\sigma$-system,
 small-$t$ boundary asymptotics, and Fredholm gap probabilities $E_2(s), E_1(s), E_4(s/2)$) and
 Section 5 (algebraic and Haar/pushforward measure properties of $\mathrm{GinUE}_N$,
-$\mathrm{CUE}_N$, and $\mathrm{COE}_N$) from `arXiv:2508.14172v1`:
+$\mathrm{CUE}_N$, and $\mathrm{COE}_N$) from `arXiv:2508.14172v2`:
 
 * `PainleveGapProbabilities`: Eqs. (17)–(23), including small-$t$ asymptotics, Painlevé V
   differential identities, real exponential and hyperbolic cosine formulas for $E_1(s)$ and

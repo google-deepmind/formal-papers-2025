@@ -30,9 +30,8 @@ sources:
     year: 2025
     url: "https://arxiv.org/abs/2502.12939v1"
     source_category: "arxiv"
-    arxiv: "2502.12939v1"
-    submitted_date: "2025-05-20"
-    updated_date: "2025-05-21"
+    arxiv: "2502.12939"
+    arxiv_version: "v1"
 
 classification:
   arxiv:
@@ -55,9 +54,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

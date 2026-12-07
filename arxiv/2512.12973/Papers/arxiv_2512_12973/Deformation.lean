@@ -61,11 +61,11 @@ Moser trivialization theorem.
 ## Source correspondence
 
 - `deformation-crossed-morphism.tex` (Sections 2 & 3):
-  - `\eqref{defileib}`: `hasMFDerivAt_mul_curves`.
+  - Equation (1): `hasMFDerivAt_mul_curves`.
   - Definition 3.1: `CrossedHomDeformation`, `CrossedHomDeformation.atTime`,
     `CrossedHomDeformation.const`.
   - Definition 3.2: `CrossedHomDeformation.AreEquivOn`.
-  - `\eqref{eqcoD}` and Proposition `\ref{cocycle}`:
+  - Equation (8) and Proposition 3.3:
     `CrossedHomDeformation.infinitesimalCocycleFun`, `CrossedHomDeformation.infinitesimalCochain`,
     `CrossedHomDeformation.infinitesimalCocycleFun_mul`,
     `CrossedHomDeformation.infinitesimalCochain_mem_cocycles`,
@@ -74,22 +74,22 @@ Moser trivialization theorem.
     `CrossedHomDeformation.IsPointwiseTrivial`, `IsRigid`,
     `IsWeaklyRigid`.
   - Definition 3.5: `CrossedHomDeformation.SmoothlyVanishesOn`.
-  - Theorem `\ref{trivial}`: `CrossedHomDeformation.smoothlyVanishesOn_of_isTrivialOnUniv`,
+  - Theorem 3.6: `CrossedHomDeformation.smoothlyVanishesOn_of_isTrivialOnUniv`,
     `CrossedHomDeformation.isTrivial_of_smoothlyVanishesOn`,
     `CrossedHomDeformation.isPointwiseTrivial_of_smoothlyVanishesOn`.
-  - Proposition `\ref{ctri}`: `CrossedHomDeformation.isTrivial_of_compact`,
+  - Proposition 3.7: `CrossedHomDeformation.isTrivial_of_compact`,
     `isRigid_of_compact`.
 
 ## Formalization Notes
 
-- In the proof of Theorem `\ref{trivial}`, the paper obtains a local agreement interval `I_a`
-  depending on `a` and concludes pointwise triviality, then cites Theorem `\ref{trivial}` in
-  Proposition `\ref{ctri}` to claim uniform triviality on compact groups. Because the two integral
+- In the proof of Theorem 3.6, the paper obtains a local agreement interval `I_a`
+  depending on `a` and concludes pointwise triviality, then cites Theorem 3.6 in
+  Proposition 3.7 to claim uniform triviality on compact groups. Because the two integral
   curves of the autonomous vector field on `ℝ × H` are both defined on the entire uniform interval
   `I = (-ε, ε)` on which the curve `τ` exists, global uniqueness on the connected open interval
-  `I` upgrades the converse of Theorem `\ref{trivial}` directly to uniform triviality
-  (`isTrivial_of_smoothlyVanishesOn`), closing the gap in Proposition `\ref{ctri}`.
-- In line 745 of the source proof of Theorem `\ref{trivial}`, `R_{(D(a)·Θ(a)τ(s))}` has a missing
+  `I` upgrades the converse of Theorem 3.6 directly to uniform triviality
+  (`isTrivial_of_smoothlyVanishesOn`), closing the gap in Proposition 3.7.
+- In lines 745–746 of the source proof of Theorem 3.6, `R_{(D(a)·Θ(a)τ(s))}` has a missing
   inverse exponent on `τ(s)`; the exact factor is `D(a) · Θ(a)(τ(s)⁻¹)`.
 -/
 
@@ -959,7 +959,7 @@ end CrossedHomDeformation
 
 end LeibnizAndCocycle
 
-/-! ### 3. Smooth vanishing and Moser trivialization (Theorem `\ref{trivial}`) -/
+/-! ### 3. Smooth vanishing and Moser trivialization (Theorem 3.6) -/
 
 section MoserRigidity
 
@@ -1316,7 +1316,7 @@ end CrossedHomDeformation
 
 end MoserRigidity
 
-/-! ### 4. Compact rigidity theorem (Proposition `\ref{ctri}`) -/
+/-! ### 4. Compact rigidity theorem (Proposition 3.7) -/
 
 section CompactRigidity
 

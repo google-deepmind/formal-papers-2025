@@ -17,7 +17,7 @@ public import Papers.arxiv_2506_16075.HStarNormal
 # Functions Associated with $H^*$-Normal Spaces
 
 This module formalizes Section 2 of Neeraj Kumar Tomar, M. C. Sharma, and Amit Ujlayan,
-*H\*-Normal Spaces and Some Related Functions* (`arXiv:2506.16075v1`):
+*H\*-Normal Spaces and Some Related Functions* (`arXiv:2506.16075v2`):
 
 1. **Map classes (Definition 2.1)**: `IsRMap`, `IsCompletelyContinuous`, `IsRCContinuous`,
    `IsStronglyHStarOpen`, `IsStronglyHStarClosed`, `IsHStarNhds`, and
@@ -54,21 +54,21 @@ This module formalizes Section 2 of Neeraj Kumar Tomar, M. C. Sharma, and Amit U
 
 ## Source correspondence
 
-- `arXiv:2506.16075v1`, Section 2, Definition 2.1(1)–(6) (`main.tex` lines 316–325):
+- `arXiv:2506.16075v2`, Section 2, Definition 2.1(1)–(6) (`main.tex` lines 316–325):
   `IsRMap`, `IsCompletelyContinuous`, `IsRCContinuous`, `IsStronglyHStarOpen`,
   `IsStronglyHStarClosed`, `IsHStarNhds`, `IsAlmostHStarIrresolute`.
-- `arXiv:2506.16075v1`, Section 2, Theorem 2.2 (`main.tex` lines 327–345):
+- `arXiv:2506.16075v2`, Section 2, Theorem 2.2 (`main.tex` lines 327–345):
   `isStronglyHStarClosed_iff`.
-- `arXiv:2506.16075v1`, Section 2, Lemma 2.3 (`main.tex` lines 347–356):
+- `arXiv:2506.16075v2`, Section 2, Lemma 2.3 (`main.tex` lines 347–356):
   `isAlmostHStarIrresolute_iff_subset_hStarInterior_hStarClosure`.
-- `arXiv:2506.16075v1`, Section 2, Theorem 2.4 (`main.tex` lines 358–408):
+- `arXiv:2506.16075v2`, Section 2, Theorem 2.4 (`main.tex` lines 358–408):
   `isAlmostHStarIrresolute_iff_image_hStarClosure_subset`.
-- `arXiv:2506.16075v1`, Section 2, Theorem 2.5 (`main.tex` lines 411–439):
+- `arXiv:2506.16075v2`, Section 2, Theorem 2.5 (`main.tex` lines 411–439):
   refuted in `Papers.arxiv_2506_16075.HStarFunctionCounterexample`
   (`not_isHStarNormalSpace_of_continuous_stronglyHStarOpen_almostHStarIrresolute`).
-- `arXiv:2506.16075v1`, Section 2, Theorem 2.6 (`main.tex` lines 442–458):
+- `arXiv:2506.16075v2`, Section 2, Theorem 2.6 (`main.tex` lines 442–458):
   `IsHStarNormalSpace.of_continuous_stronglyHStarClosed`.
-- `arXiv:2506.16075v1`, Section 2, Theorem 2.7 (`main.tex` lines 461–484):
+- `arXiv:2506.16075v2`, Section 2, Theorem 2.7 (`main.tex` lines 461–484):
   `IsAlmostHStarGClosed`, `isAlmostHStarGClosed_iff`.
 -/
 

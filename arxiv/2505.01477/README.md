@@ -1,5 +1,7 @@
 # Optimal Discrete Morse Vector Field on $M_7$ (`arXiv:2505.01477v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the corrigendum establishing an optimal gradient vector field $\mathcal{M}^\odot$ on the matching complex $M_7$ of the complete graph $K_7$ and refuting Conjecture 5.1 of Mondal–Mukherjee–Saha (2024).
 
 ## Source & Attribution

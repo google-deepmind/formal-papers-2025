@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Dor Tsur, Carol Xuan Long, Claudio Mayrink
    Verdun, Hsiang Hsu, Chen-Fu Chen, Haim Permuter, Sajani Vithana, Flavio P. Calmon,
    "HeavyWater and SimplexWater: Distortion-Free LLM Watermarks for Low-Entropy Next-Token
-   Predictions", arXiv:2506.06409 (v1), https://arxiv.org/abs/2506.06409v1. Original paper
+   Predictions", arXiv:2506.06409 (v2), https://arxiv.org/abs/2506.06409v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,8 +27,8 @@ import Mathlib.Probability.Independence.Integration
 
 This module provides the deterministic order-statistic / Kolmogorov–Smirnov bounds,
 sub-exponential Bernstein/Chernoff tail bounds, and symmetry / second-moment estimates
-underlying Remark 1 (`thm:detection-lb`, `appendix.tex:919-953`) of Tsur et al.,
-`arXiv:2506.06409v1`.
+underlying Remark 2 / Theorem 5 (`thm:detection-lb`, `appendix.tex:919-953`) of Tsur et al.,
+`arXiv:2506.06409v2`.
 
 ## Main declarations
 
@@ -48,10 +48,10 @@ underlying Remark 1 (`thm:detection-lb`, `appendix.tex:919-953`) of Tsur et al.,
 
 ## Source correspondence
 
-- `appendix.tex` Section B.5, Remark 1 / Theorem `thm:detection-lb` (lines 919–953).
+- `appendix.tex` Section B.5, Remark 2 / Theorem 5 (`thm:detection-lb`, lines 919–953).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_06409
 
@@ -295,7 +295,7 @@ noncomputable def subexpMeanRadius (ν b δ : ℝ) (k : ℕ) : ℝ :=
 
 lemma subexpMeanRadius_def (ν b δ : ℝ) (k : ℕ) :
     subexpMeanRadius ν b δ k =
-      Real.sqrt (2 * ν ^ 2 * Real.log (1 / δ) / (k : ℝ)) + b * Real.log (1 / δ) / (k : ℝ) := rfl
+      Real.sqrt (2 * ν ^ 2 * Real.log (1 / δ) / (k : ℝ)) + b * Real.log (1 / δ) / (k : ℝ) := (rfl)
 
 /-- Sub-exponential single-variable lower-tail radius $t_*(\delta')$ from
 `appendix.tex:934-935`. -/
@@ -304,7 +304,7 @@ noncomputable def subexpTailRadius (ν b δ : ℝ) : ℝ :=
 
 lemma subexpTailRadius_def (ν b δ : ℝ) :
     subexpTailRadius ν b δ =
-      max (2 * ν * Real.sqrt (Real.log (1 / δ))) (2 * b * Real.log (1 / δ)) := rfl
+      max (2 * ν * Real.sqrt (Real.log (1 / δ))) (2 * b * Real.log (1 / δ)) := (rfl)
 
 lemma subexpTailRadius_nonneg {ν b δ : ℝ} (hν : 0 < ν) (hδ0 : 0 < δ) (hδ1 : δ ≤ 1) :
     0 ≤ subexpTailRadius ν b δ := by
@@ -852,7 +852,7 @@ noncomputable def subexpSharpMeanRadius (ν b δ : ℝ) (k : ℕ) : ℝ :=
 lemma subexpSharpMeanRadius_def (ν b δ : ℝ) (k : ℕ) :
     subexpSharpMeanRadius ν b δ k =
       max (2 * ν * Real.sqrt (Real.log (1 / δ) / (k : ℝ)))
-        (2 * b * Real.log (1 / δ) / (k : ℝ)) := rfl
+        (2 * b * Real.log (1 / δ) / (k : ℝ)) := (rfl)
 
 lemma subexpSharpMeanRadius_le_two_mul_meanRadius {ν b δ : ℝ} {k : ℕ}
     (hν : 0 < ν) (hb : 0 < b) (hδ0 : 0 < δ) (hδ1 : δ < 1) [NeZero k] :
@@ -951,5 +951,44 @@ lemma measureReal_mean_diff_ge_sharp_le {Ω : Type*} [MeasurableSpace Ω] {P : M
     rw [show -L = Real.log δ by simp [L, one_div, Real.log_inv], Real.exp_log hδ0])
 
 end SymmetryAndMoments
+
+/-- Nonzero evaluation witnesses for `subexpMeanRadius`, `subexpTailRadius`, and
+`subexpSharpMeanRadius` at `ν = 1`, `b = 1`, `δ = exp (-1)`, `k = 4`. -/
+theorem subexpRadii_eval :
+    0 < subexpMeanRadius 1 1 (Real.exp (-1)) 4 ∧
+      subexpTailRadius 1 1 (Real.exp (-1)) = 2 ∧
+      subexpSharpMeanRadius 1 1 (Real.exp (-1)) 4 = 1 := by
+  have hlog : Real.log (1 / Real.exp (-1)) = 1 := by
+    rw [one_div, Real.exp_neg, inv_inv, Real.log_exp]
+  refine ⟨?_, ?_, ?_⟩
+  · rw [subexpMeanRadius_def, hlog]
+    positivity
+  · rw [subexpTailRadius_def, hlog]
+    norm_num
+  · rw [subexpSharpMeanRadius_def, hlog]
+    have hsq4 : Real.sqrt 4 = 2 := by
+      rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+    norm_num [hsq4]
+
+/-- Unconditional non-degenerate witness for `HasCenteredSubexpMGF` via a symmetric `±1`
+Rademacher variable on uniform `Bool`. -/
+theorem hasCenteredSubexpMGF_rademacher :
+    HasCenteredSubexpMGF (fun b : Bool ↦ if b then (1 : ℝ) else -1) 1 1
+      (PMF.uniformFintype Bool).toMeasure := by
+  let P : Measure Bool := (PMF.uniformFintype Bool).toMeasure
+  let X : Bool → ℝ := fun b ↦ if b then 1 else -1
+  have hmean : P[X] = 0 := by
+    rw [integral_fintype Integrable.of_finite]
+    simp [Measure.real_def, P, X, PMF.uniformFintype_apply]
+  have hIcc : ∀ᵐ b ∂P, X b ∈ Set.Icc (-1 : ℝ) 1 := ae_of_all P fun b ↦ by
+    cases b <;> simp [X]
+  have hsubg : HasSubgaussianMGF X ((‖(1 : ℝ) - (-1 : ℝ)‖₊ / 2) ^ 2) P :=
+    hasSubgaussianMGF_of_mem_Icc_of_integral_eq_zero Measurable.of_discrete.aemeasurable hIcc hmean
+  have hc : ((‖(1 : ℝ) - (-1 : ℝ)‖₊ / 2) ^ 2 : ℝ≥0) = 1 := by
+    ext; norm_num
+  rw [hc] at hsubg
+  have hsubg' : HasSubgaussianMGF (fun b ↦ X b - P[X]) 1 P := by
+    simpa [hmean] using hsubg
+  simpa [X, Real.sqrt_one] using hasCenteredSubexpMGF_of_hasSubgaussianMGF hsubg' 1
 
 end Papers.arxiv_2506_06409

@@ -102,7 +102,7 @@ under standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_16549
 
@@ -117,7 +117,7 @@ variable {X : Type*} (𝒯 : Set (FuzzySubset X))
 
 /-- For fixed `α ∈ [0, 1)`, the horizontal slice map `x ↦ (x, α)` from `(X, ι_X(𝒯))` into
 `(X × [0, 1), ι(𝒯))` is continuous. -/
-def horizontalSection (α : HalfOpenUnit) : C(BaseSpace 𝒯, ProdSpace 𝒯) where
+@[expose] def horizontalSection (α : HalfOpenUnit) : C(BaseSpace 𝒯, ProdSpace 𝒯) where
   toFun x := ⟨x.val, α⟩
   continuous_toFun := by
     rw [continuous_into_prodSpace_iff]
@@ -147,7 +147,7 @@ lemma mk_zeroSliceHomeomorph_zero (a : ZeroSlice 𝒯) :
 
 /-- For any path `p` in `X × {0}` and fixed `α ∈ [0, 1)`, the horizontal lift `${}_α p` in
 `X × [0, 1)` sending `u ↦ (π₁(p(u)), α)`. -/
-def horizontalLift {a b : ZeroSlice 𝒯} (p : Path a b) (α : HalfOpenUnit) :
+@[expose] def horizontalLift {a b : ZeroSlice 𝒯} (p : Path a b) (α : HalfOpenUnit) :
     Path (⟨(zeroSliceHomeomorph 𝒯 a).val, α⟩ : ProdSpace 𝒯)
       ⟨(zeroSliceHomeomorph 𝒯 b).val, α⟩ where
   toFun u := ⟨(zeroSliceHomeomorph 𝒯 (p u)).val, α⟩
@@ -406,7 +406,7 @@ lemma affine_mem_Icc_min_max (s t x : unitInterval) :
   · rw [min_eq_right hts, max_eq_left hts]; exact ⟨by nlinarith [x.2.2], by nlinarith [x.2.1]⟩
 
 /-- Affine path `κ(s, t) : I → I` from `s` to `t` in `[0, 1]`, given by `x ↦ (t - s) x + s`. -/
-def kappa (s t : unitInterval) : Path s t where
+@[expose] def kappa (s t : unitInterval) : Path s t where
   toFun x := ⟨((t : ℝ) - (s : ℝ)) * (x : ℝ) + (s : ℝ), by
     have h := affine_mem_Icc_min_max s t x
     exact ⟨(le_min s.2.1 t.2.1).trans h.1, h.2.trans (max_le s.2.2 t.2.2)⟩⟩
@@ -439,7 +439,7 @@ variable {X : Type*} {𝒯 : Set (FuzzySubset X)}
 
 /-- Given a path `γ : Path p q` in `ProdSpace 𝒯` and fixed `t ∈ [0, 1]`, the horizontal slice
 path `γ_t : Path (t, p) (t, q)` in `I × ProdSpace 𝒯` sending `s ↦ (t, γ s)`. -/
-def slicePath {p q : ProdSpace 𝒯} (γ : Path p q) (t : unitInterval) :
+@[expose] def slicePath {p q : ProdSpace 𝒯} (γ : Path p q) (t : unitInterval) :
     Path (t, p) (t, q) where
   toFun s := (t, γ s)
   continuous_toFun := by fun_prop
@@ -463,7 +463,7 @@ variable {X : Type*} (𝒯 : Set (FuzzySubset X))
 
 /-- The retracted slice path `H ∘ γ_t` in `ProdSpace 𝒯` obtained by composing `slicePath γ t`
 with the deformation retraction homotopy `retractHomotopy 𝒯`. -/
-noncomputable def retractSlicePath {p q : ProdSpace 𝒯} (γ : Path p q) (t : unitInterval) :
+@[expose] noncomputable def retractSlicePath {p q : ProdSpace 𝒯} (γ : Path p q) (t : unitInterval) :
     Path (retractHomotopy 𝒯 (t, p)) (retractHomotopy 𝒯 (t, q)) :=
   (slicePath γ t).map (retractHomotopy 𝒯).continuous
 
@@ -472,7 +472,8 @@ lemma retractSlicePath_def {p q : ProdSpace 𝒯} (γ : Path p q) (t : unitInter
 @[simp, grind =] lemma retractSlicePath_apply {p q : ProdSpace 𝒯} (γ : Path p q)
     (t s : unitInterval) : retractSlicePath 𝒯 γ t s = retractHomotopy 𝒯 (t, γ s) := rfl
 @[simp] lemma retractSlicePath_refl (p : ProdSpace 𝒯) (t : unitInterval) :
-    retractSlicePath 𝒯 (Path.refl p) t = Path.refl (retractHomotopy 𝒯 (t, p)) := by ext s <;> rfl
+    retractSlicePath 𝒯 (Path.refl p) t = Path.refl (retractHomotopy 𝒯 (t, p)) :=
+  Path.ext (funext fun s ↦ retractSlicePath_apply 𝒯 (Path.refl p) t s)
 
 /-- Endpoint-relative path homotopy is preserved under `retractSlicePath 𝒯 · t`. -/
 theorem retractSlicePath_homotopic {p q : ProdSpace 𝒯} {γ δ : Path p q} (h : γ.Homotopic δ)
@@ -525,7 +526,7 @@ theorem retractSlicePath_zero_eq_cast {p q : ProdSpace 𝒯} (γ : Path p q) :
 
 /-- The continuous two-parameter map `χ_{ρ, κ(s, t)} : I × I → X × [0, 1)` sending
 `(η, x) ↦ H(κ(s, t)(x), ρ(η))`. -/
-noncomputable def chiMap {p q : ProdSpace 𝒯} (ρ : Path p q) (s t : unitInterval) :
+@[expose] noncomputable def chiMap {p q : ProdSpace 𝒯} (ρ : Path p q) (s t : unitInterval) :
     C(unitInterval × unitInterval, ProdSpace 𝒯) where
   toFun w := retractHomotopy 𝒯 (kappa s t w.2, ρ w.1)
   continuous_toFun := by
@@ -546,7 +547,8 @@ theorem chiMap_one_right {p q : ProdSpace 𝒯} (ρ : Path p q) (s t η : unitIn
     chiMap 𝒯 ρ s t (η, 1) = retractSlicePath 𝒯 ρ t η := by simp
 
 /-- Free homotopy from `H ∘ ρ_s` to `H ∘ ρ_t` induced by `(x, η) ↦ χ_{ρ, κ(s, t)}(η, x)`. -/
-noncomputable def retractSliceHomotopy {p q : ProdSpace 𝒯} (ρ : Path p q) (s t : unitInterval) :
+@[expose] noncomputable def retractSliceHomotopy {p q : ProdSpace 𝒯} (ρ : Path p q)
+    (s t : unitInterval) :
     (retractSlicePath 𝒯 ρ s).toContinuousMap.Homotopy
       (retractSlicePath 𝒯 ρ t).toContinuousMap where
   toFun w := chiMap 𝒯 ρ s t (w.2, w.1)
@@ -567,7 +569,8 @@ theorem homotopic_retractSlicePath {p q : ProdSpace 𝒯} (ρ : Path p q) (s t :
 
 /-- Cross-sectional trace path `x ↦ χ_{ρ, κ(s, t)}(η, x)` at a fixed parameter `η ∈ I`, joining
 `(H ∘ ρ_s)(η)` to `(H ∘ ρ_t)(η)`. -/
-noncomputable def chiParamTrace {p q : ProdSpace 𝒯} (ρ : Path p q) (s t η : unitInterval) :
+@[expose] noncomputable def chiParamTrace {p q : ProdSpace 𝒯} (ρ : Path p q)
+    (s t η : unitInterval) :
     Path (retractSlicePath 𝒯 ρ s η) (retractSlicePath 𝒯 ρ t η) where
   toFun x := chiMap 𝒯 ρ s t (η, x)
   continuous_toFun := by
@@ -580,7 +583,7 @@ noncomputable def chiParamTrace {p q : ProdSpace 𝒯} (ρ : Path p q) (s t η :
     chiParamTrace 𝒯 ρ s t η x = retractHomotopy 𝒯 (kappa s t x, ρ η) := rfl
 
 /-- Left endpoint trace path `p(x) = χ_{ρ, κ(s, t)}(0, x)` joining `H(s, ρ(0))` to `H(t, ρ(0))`. -/
-noncomputable def chiLeftTrace {p q : ProdSpace 𝒯} (ρ : Path p q) (s t : unitInterval) :
+@[expose] noncomputable def chiLeftTrace {p q : ProdSpace 𝒯} (ρ : Path p q) (s t : unitInterval) :
     Path (retractHomotopy 𝒯 (s, p)) (retractHomotopy 𝒯 (t, p)) where
   toFun x := chiMap 𝒯 ρ s t (0, x)
   continuous_toFun := by
@@ -596,7 +599,7 @@ lemma chiLeftTrace_def {p q : ProdSpace 𝒯} (ρ : Path p q) (s t x : unitInter
 
 /-- Right endpoint trace path `q(x) = χ_{ρ, κ(s, t)}(1, x)` joining `H(s, ρ(1))` to
 `H(t, ρ(1))`. -/
-noncomputable def chiRightTrace {p q : ProdSpace 𝒯} (ρ : Path p q) (s t : unitInterval) :
+@[expose] noncomputable def chiRightTrace {p q : ProdSpace 𝒯} (ρ : Path p q) (s t : unitInterval) :
     Path (retractHomotopy 𝒯 (s, q)) (retractHomotopy 𝒯 (t, q)) where
   toFun x := chiMap 𝒯 ρ s t (1, x)
   continuous_toFun := by
@@ -623,7 +626,7 @@ lemma convex_halfOpenUnit_mem_Icc (α β : HalfOpenUnit) (u : unitInterval) :
 
 /-- Vertical fiber path in `ProdSpace 𝒯` connecting `(y, α)` to `(y, β)` via
 `u ↦ (y, (1 - u) α + u β)`. -/
-noncomputable def fiberPath (y : X) (α β : HalfOpenUnit) :
+@[expose] noncomputable def fiberPath (y : X) (α β : HalfOpenUnit) :
     Path (⟨y, α⟩ : ProdSpace 𝒯) ⟨y, β⟩ where
   toFun u := ⟨y, ⟨(1 - (u : ℝ)) * (α : ℝ) + (u : ℝ) * (β : ℝ), by
     have h := convex_halfOpenUnit_mem_Icc α β u
@@ -814,8 +817,8 @@ theorem retractSlicePath_concat {n : ℕ} (pts : Fin (n + 1) → ProdSpace 𝒯)
 
 /-- Left-associated concatenation `γ₀ * γ₁ * ⋯ * γₙ` of `n + 1` composable paths without a leading
 constant path. -/
-noncomputable def chainTrans {Y : Type*} [TopologicalSpace Y] {n : ℕ} (pts : Fin (n + 2) → Y)
-    (γ : (k : Fin (n + 1)) → Path (pts k.castSucc) (pts k.succ)) :
+@[expose] noncomputable def chainTrans {Y : Type*} [TopologicalSpace Y] {n : ℕ}
+    (pts : Fin (n + 2) → Y) (γ : (k : Fin (n + 1)) → Path (pts k.castSucc) (pts k.succ)) :
     Path (pts 0) (pts (Fin.last (n + 1))) :=
   match n with
   | 0 => γ 0

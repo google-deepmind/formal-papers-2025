@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Hammerl, Ravi Seshadri, Thomas
    Kjær Rasmussen, Otto Anker Nielsen, "Travel Time Reliability in Stochastic Kinematic Flow
-   Models", arXiv:2502.17359 (v1), https://arxiv.org/abs/2502.17359v1. Original paper copyright
+   Models", arXiv:2502.17359 (v2), https://arxiv.org/abs/2502.17359v2. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ rate identity, Newell-Lax-Hopf variational characterization (Lemma 2.1) includin
 derivatives, literal Eq. (1) integral conservation law, classical PDE conservation law
 Eqs. (2)-(4), a non-constant rarefaction witness, and non-vacuity of the standing hypotheses from
 Alexander Hammerl, Ravi Seshadri, Thomas Kjær Rasmussen, and Otto Anker Nielsen,
-*Travel Time Reliability in Stochastic Kinematic Wave Models* (`arXiv:2502.17359v1`).
+*Travel Time Reliability in Stochastic Kinematic Wave Models* (`arXiv:2502.17359v2`).
 
 All results are proved with zero `sorry` under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
@@ -54,7 +54,8 @@ length `l > 0` and bottleneck capacity `qbn > 0`. -/
 def greenshieldsDiagram (l qbn : ℝ) (hl : 0 < l) (hqbn : 0 < qbn) : FundamentalDiagramData where
   kj := 1
   q := TrafficNetwork.greenshieldsFlux 1 1
-  hk := TrafficNetwork.isConcaveTrafficFlux_greenshieldsFlux zero_lt_one zero_lt_one
+  hk := isConcaveDiagramFlux_of_isConcaveTrafficFlux
+    (TrafficNetwork.isConcaveTrafficFlux_greenshieldsFlux zero_lt_one zero_lt_one)
   l := l
   hl := hl
   qbn := qbn
@@ -62,14 +63,16 @@ def greenshieldsDiagram (l qbn : ℝ) (hl : 0 < l) (hqbn : 0 < qbn) : Fundamenta
 
 /-- The critical density of the normalized Greenshields diagram is `1 / 2`. -/
 theorem greenshieldsDiagram_kCrit (l qbn : ℝ) (hl : 0 < l) (hqbn : 0 < qbn) :
-    (greenshieldsDiagram l qbn hl hqbn).kCrit = 1 / 2 := by
-  simp [greenshieldsDiagram, TrafficNetwork.fluxMaximizer_greenshieldsFlux zero_lt_one zero_lt_one]
+    (greenshieldsDiagram l qbn hl hqbn).kCrit = 1 / 2 :=
+  ((greenshieldsDiagram l qbn hl hqbn).kCrit_eq_fluxMaximizer
+    (TrafficNetwork.isConcaveTrafficFlux_greenshieldsFlux zero_lt_one zero_lt_one)).trans
+    (TrafficNetwork.fluxMaximizer_greenshieldsFlux zero_lt_one zero_lt_one)
 
 /-- The maximum capacity flow of the normalized Greenshields diagram is `1 / 4`. -/
 theorem greenshieldsDiagram_qMax (l qbn : ℝ) (hl : 0 < l) (hqbn : 0 < qbn) :
     (greenshieldsDiagram l qbn hl hqbn).qMax = 1 / 4 := by
-  simp [greenshieldsDiagram, TrafficNetwork.fluxMaximizer_greenshieldsFlux zero_lt_one zero_lt_one,
-    TrafficNetwork.greenshieldsFlux_apply]
+  rw [FundamentalDiagramData.qMax_def, greenshieldsDiagram_kCrit]
+  simp [greenshieldsDiagram, TrafficNetwork.greenshieldsFlux_apply]
   norm_num
 
 private lemma greenshieldsDiagram_avgSpeed_eqOn (l qbn : ℝ) (hl : 0 < l) (hqbn : 0 < qbn) :
@@ -106,9 +109,6 @@ theorem greenshieldsDiagram_freeFlowDensity (l qbn : ℝ) (hl : 0 < l) (hqbn : 0
     {q : ℝ} (hq : q ∈ Set.Icc (0 : ℝ) (1 / 4)) :
     (greenshieldsDiagram l qbn hl hqbn).freeFlowDensity q =
       (1 - Real.sqrt (1 - 4 * q)) / 2 := by
-  have hf := TrafficNetwork.isConcaveTrafficFlux_greenshieldsFlux zero_lt_one zero_lt_one
-  have hmax : TrafficNetwork.fluxMaximizer (TrafficNetwork.greenshieldsFlux 1 1) 1 = 1 / 2 :=
-    TrafficNetwork.fluxMaximizer_greenshieldsFlux zero_lt_one zero_lt_one
   have hdisc_nonneg : 0 ≤ 1 - 4 * q := by linarith [hq.2]
   have hdisc_le_one : 1 - 4 * q ≤ 1 := by linarith [hq.1]
   have hsqrt_nonneg : 0 ≤ Real.sqrt (1 - 4 * q) := Real.sqrt_nonneg _
@@ -117,11 +117,11 @@ theorem greenshieldsDiagram_freeFlowDensity (l qbn : ℝ) (hl : 0 < l) (hqbn : 0
       Real.sqrt (1 - 4 * q) ≤ Real.sqrt 1 := Real.sqrt_le_sqrt hdisc_le_one
       _ = 1 := Real.sqrt_one
   let k : ℝ := (1 - Real.sqrt (1 - 4 * q)) / 2
-  have hk_mem : k ∈ Set.Icc 0 (TrafficNetwork.fluxMaximizer (TrafficNetwork.greenshieldsFlux 1 1) 1)
-    := by
-    rw [hmax]
+  have hk_mem : k ∈ Set.Icc 0 (greenshieldsDiagram l qbn hl hqbn).kCrit := by
+    rw [greenshieldsDiagram_kCrit]
     exact ⟨by dsimp [k]; linarith, by dsimp [k]; linarith⟩
-  have hfk : TrafficNetwork.greenshieldsFlux 1 1 k = q := by
+  have hfk : (greenshieldsDiagram l qbn hl hqbn).q k = q := by
+    change TrafficNetwork.greenshieldsFlux 1 1 k = q
     simp only [TrafficNetwork.greenshieldsFlux_apply, k]
     have hsq : Real.sqrt (1 - 4 * q) ^ 2 = 1 - 4 * q := Real.sq_sqrt hdisc_nonneg
     calc
@@ -130,9 +130,78 @@ theorem greenshieldsDiagram_freeFlowDensity (l qbn : ℝ) (hl : 0 < l) (hqbn : 0
         = (1 - Real.sqrt (1 - 4 * q) ^ 2) / 4 := by ring
       _ = (1 - (1 - 4 * q)) / 4 := by rw [hsq]
       _ = q := by ring
-  have happ := hf.freeFlowInv_apply hk_mem
-  rw [hfk] at happ
-  simpa [FundamentalDiagramData.freeFlowDensity_def, greenshieldsDiagram, k] using happ
+  have happ := (greenshieldsDiagram l qbn hl hqbn).freeFlowDensity_apply hk_mem
+  rwa [hfk] at happ
+
+/-- Piecewise-linear triangular fundamental diagram from Section 4
+(`Reliability_KinematicFlow.tex:820`: free-flow speed `1`, critical density `k_c = 60`, jam density
+`k_j = 240`, corridor length `l = 40`, bottleneck capacity `q_{bn} = 25`), demonstrating that
+`FundamentalDiagramData` encompasses non-strictly-concave triangular diagrams. -/
+@[expose] def triangularSection4Diagram : FundamentalDiagramData where
+  kj := 240
+  q := fun k ↦ min k ((240 - k) / 3)
+  hk := by
+    refine ⟨by norm_num, ?_, ?_, by norm_num, by norm_num, 60, ⟨by norm_num, by norm_num⟩,
+      by norm_num⟩
+    · exact (continuous_id.min ((continuous_const.sub continuous_id).div_const 3)).continuousOn
+    · refine ⟨convex_Icc 0 240, fun x _ y _ a b ha hb hab ↦ ?_⟩
+      simp only [smul_eq_mul]
+      refine le_min ?_ ?_
+      · have hx : min x ((240 - x) / 3) ≤ x := min_le_left _ _
+        have hy : min y ((240 - y) / 3) ≤ y := min_le_left _ _
+        nlinarith
+      · have hx : min x ((240 - x) / 3) ≤ (240 - x) / 3 := min_le_right _ _
+        have hy : min y ((240 - y) / 3) ≤ (240 - y) / 3 := min_le_right _ _
+        nlinarith
+  l := 40
+  hl := by norm_num
+  qbn := 25
+  hqbn := by norm_num
+
+@[simp]
+theorem triangularSection4Diagram_kj : triangularSection4Diagram.kj = 240 := by rfl
+
+@[simp]
+theorem triangularSection4Diagram_q (k : ℝ) :
+    triangularSection4Diagram.q k = min k ((240 - k) / 3) := by rfl
+
+@[simp]
+theorem triangularSection4Diagram_l : triangularSection4Diagram.l = 40 := by rfl
+
+@[simp]
+theorem triangularSection4Diagram_qbn : triangularSection4Diagram.qbn = 25 := by rfl
+
+/-- Critical density `k_c = 60` and maximum flow `q_max = 60` for `triangularSection4Diagram`. -/
+theorem triangularSection4Diagram_kCrit_qMax :
+    triangularSection4Diagram.kCrit = 60 ∧ triangularSection4Diagram.qMax = 60 := by
+  have hkj : triangularSection4Diagram.kj = 240 := rfl
+  have hmax60 : IsMaxOn triangularSection4Diagram.q (Set.Icc 0 240) 60 := by
+    intro k _
+    change min k ((240 - k) / 3) ≤ min (60 : ℝ) ((240 - 60) / 3)
+    have hval : min (60 : ℝ) ((240 - 60) / 3) = 60 := by norm_num
+    rw [hval]
+    rcases le_or_gt k 60 with h | h
+    · exact (min_le_left _ _).trans h
+    · exact (min_le_right _ _).trans (by linarith)
+  have huniq : ∀ σ ∈ Set.Icc (0 : ℝ) 240,
+      IsMaxOn triangularSection4Diagram.q (Set.Icc 0 240) σ → σ = 60 := by
+    intro σ _ hmax
+    have h60 := hmax (⟨by norm_num, by norm_num⟩ : (60 : ℝ) ∈ Set.Icc (0 : ℝ) 240)
+    change min (60 : ℝ) ((240 - 60) / 3) ≤ min σ ((240 - σ) / 3) at h60
+    have hval : min (60 : ℝ) ((240 - 60) / 3) = 60 := by norm_num
+    rw [hval, le_min_iff] at h60
+    linarith
+  have hkcrit : triangularSection4Diagram.kCrit = 60 := by
+    rw [FundamentalDiagramData.kCrit_def, hkj]
+    refine le_antisymm ?_ ?_
+    · exact csInf_le ⟨0, fun _ h ↦ h.1.1⟩ ⟨⟨by norm_num, by norm_num⟩, hmax60⟩
+    · refine le_csInf ⟨60, ⟨by norm_num, by norm_num⟩, hmax60⟩ ?_
+      rintro σ ⟨hmem, hmax⟩
+      exact (huniq σ hmem hmax).ge
+  refine ⟨hkcrit, ?_⟩
+  rw [FundamentalDiagramData.qMax_def, hkcrit]
+  change min (60 : ℝ) ((240 - 60) / 3) = 60
+  norm_num
 
 /-- Characteristic cumulative count gradient `dN/dx = q / q'(k(q)) - k(q)` along the free-flow
 branch of the normalized Greenshields diagram. -/
@@ -627,21 +696,21 @@ theorem greenshieldsLegendreFlux_eq_sSup {w : ℝ} (hw : -1 ≤ w) :
       rintro y ⟨k, hk, rfl⟩
       nlinarith [hk.1, hk.2]
 
-/-- Supporting upper bound for Lemma 2.1 (`\label{lemma:newell}`,
-`Reliability_KinematicFlow.tex:154-157`): the Newell-Lax-Hopf variational cumulative count
-`N(x, t)` does not exceed the characteristic candidate `N(0, s) + (t - s) R(x / (t - s))` for
-any `s < t`. Combined with characteristic attainment, `lemma_2_1_newell_integral_conservation`
-establishes satisfaction of the integral conservation law Eq. (1). -/
+/-- Supporting upper bound for Lemma 2.1 (`Reliability_KinematicFlow.tex:154-157`): the
+Newell-Lax-Hopf variational cumulative count `N(x, t)` does not exceed the characteristic candidate
+`N(0, s) + (t - s) R(x / (t - s))` for any `s < t`. Combined with characteristic attainment,
+`lemma_2_1_newell_integral_conservation` establishes satisfaction of the integral conservation law
+Eq. (1). -/
 theorem lemma_2_1_newell_variational_le {N0 : ℝ → ℝ} {x t s : ℝ}
     (hbdd : BddBelow { y : ℝ | ∃ s' < t, y = newellCharCount N0 x t s' }) (hs : s < t) :
     newellVariationalCount N0 x t ≤ newellCharCount N0 x t s :=
   csInf_le hbdd ⟨s, hs, rfl⟩
 
-/-- Supporting infimum attainment lemma for Lemma 2.1 (`\label{lemma:newell}`,
-`Reliability_KinematicFlow.tex:154-157`): if an upstream emission time `s₀ < t` attains the
-minimum candidate count over all `s < t`, then `newellVariationalCount N0 x t` equals
-`newellCharCount N0 x t s₀`. See `lemma_2_1_newell_integral_conservation` and
-`lemma_2_1_newell_classical_conservation` for the conservation-law conclusions of Lemma 2.1. -/
+/-- Supporting infimum attainment lemma for Lemma 2.1 (`Reliability_KinematicFlow.tex:154-157`):
+if an upstream emission time `s₀ < t` attains the minimum candidate count over all `s < t`, then
+`newellVariationalCount N0 x t` equals `newellCharCount N0 x t s₀`. See
+`lemma_2_1_newell_integral_conservation` and `lemma_2_1_newell_classical_conservation` for the
+conservation-law conclusions of Lemma 2.1. -/
 theorem lemma_2_1_newell_characteristic_attains {N0 : ℝ → ℝ} {x t s₀ : ℝ} (hs₀ : s₀ < t)
     (hmin : ∀ s < t, newellCharCount N0 x t s₀ ≤ newellCharCount N0 x t s) :
     newellVariationalCount N0 x t = newellCharCount N0 x t s₀ := by
@@ -792,7 +861,7 @@ private lemma newell_hasDerivAt_t_of_differentiable {N0 : ℝ → ℝ} {x t s₀
   exact hdeq ▸ hdt.hasDerivAt
 
 /-- Spatial and temporal partial derivatives of the Newell-Lax-Hopf variational count `N(x, t)`
-(`\label{lemma:newell}`, `Reliability_KinematicFlow.tex:154-157`) at a differentiability point
+(`Reliability_KinematicFlow.tex:154-157`) at a differentiability point
 attained by characteristic `s₀ < t` with `x / (t - s₀) < 1`: comparing with
 `newellCharCount N0 · · s₀` via `IsLocalMin` forces `∂N/∂x = -k₀` and `∂N/∂t = Q(k₀)` for
 `k₀ = (1 - x / (t - s₀)) / 2`. -/
@@ -816,7 +885,7 @@ theorem lemma_2_1_newell_derivs_of_differentiable {N0 : ℝ → ℝ} {x t s₀ :
     newell_hasDerivAt_t_of_differentiable hs₀ hw hatt hbdd_t hdt⟩
 
 /-- Envelope-theorem derivative formula for the Newell-Lax-Hopf variational count `N(x, t)`
-(`\label{lemma:newell}`, `Reliability_KinematicFlow.tex:154-157`): if a differentiable
+(`Reliability_KinematicFlow.tex:154-157`): if a differentiable
 characteristic selector `sStar x' t'` attains `N(x', t')` near `(x, t)`, `N0` has derivative
 `q₀` at `s₀ = sStar x t`, `s₀ < t`, `x / (t - s₀) < 1`, and the candidate set at `(x, t)` is
 bounded below, then optimality of `s₀` annihilates the `∂/∂s` term (`q₀ = Q(k₀)`) and yields
@@ -918,7 +987,7 @@ theorem lemma_2_1_newell_envelope_derivs {N0 : ℝ → ℝ} {sStar : ℝ → ℝ
   exact ⟨hNx, hNt⟩
 
 /-- Normalized Greenshields integral conservation law (Eq. (1),
-`Reliability_KinematicFlow.tex:78-81`) for Lemma 2.1 (`\label{lemma:newell}`, lines 154-157):
+`Reliability_KinematicFlow.tex:78-81`) for Lemma 2.1 (lines 154-157):
 if `k t' x' = -∂N/∂x(x', t')` is spatially continuous on `[x₁, x₂]` for `t'` near `t`, and
 lowest-`N` characteristics `s₁, s₂ < t` attain `N(x₁, t)` and `N(x₂, t)` with `xᵢ / (t - sᵢ) < 1`,
 local lower-boundedness, and temporal differentiability of `N(xᵢ, ·)` at `t`, then
@@ -1259,6 +1328,7 @@ theorem standing_hypotheses_nonvacuous :
       IsAggressiveDriving D ∧
       D.qbn < D.qMax ∧
       IsProbabilityMeasure μ ∧
+      μ (({3 / 16, 1 / 4} : Set ℝ)ᶜ) = 0 ∧
       (0 < ∫ q, q ∂μ) ∧
       (0 < variance (fun q : ℝ ↦ q) μ) ∧
       (∀ qp ∈ ({3 / 16, 1 / 4} : Set ℝ),
@@ -1285,6 +1355,14 @@ theorem standing_hypotheses_nonvacuous :
   have hprob : IsProbabilityMeasure μ := by
     refine ⟨?_⟩
     simp [μ, ENNReal.inv_two_add_inv_two]
+  have hsupp : μ (({3 / 16, 1 / 4} : Set ℝ)ᶜ) = 0 := by
+    have hs : MeasurableSet (({3 / 16, 1 / 4} : Set ℝ)ᶜ) :=
+      (measurableSet_singleton (1 / 4 : ℝ) |>.insert (3 / 16 : ℝ)).compl
+    dsimp [μ]
+    rw [FunLike.coe_add, FunLike.coe_smul, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply,
+      Pi.smul_apply, smul_eq_mul, smul_eq_mul, Measure.dirac_apply' _ hs,
+      Measure.dirac_apply' _ hs]
+    simp
   have hint_id : Integrable (fun q : ℝ ↦ q) μ :=
     ((integrable_dirac (by simp)).smul_measure (by norm_num)).add_measure
       ((integrable_dirac (by simp)).smul_measure (by norm_num))
@@ -1310,7 +1388,7 @@ theorem standing_hypotheses_nonvacuous :
   have hqmax : D.qMax = 1 / 4 := greenshieldsDiagram_qMax 1 (1 / 8) zero_lt_one (by norm_num)
   have hqbn : D.qbn = 1 / 8 := rfl
   refine ⟨D, P, μ, greenshieldsDiagram_isAggressiveDriving 1 (1 / 8) zero_lt_one (by norm_num),
-    ?_, hprob, ?_, hvar, ?_⟩
+    ?_, hprob, hsupp, ?_, hvar, ?_⟩
   · rw [hqmax, hqbn]
     norm_num
   · rw [hmean]

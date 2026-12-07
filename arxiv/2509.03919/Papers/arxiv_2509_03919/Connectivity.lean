@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sudip Bera, Peter J. Cameron, "On the
    difference of the intersection power graph and the power graph of a finite group",
-   arXiv:2509.03919, https://arxiv.org/abs/2509.03919, DOI:
-   https://doi.org/10.1016/j.disc.2026.115387. Original paper copyright (c) 2026 the author(s),
+   arXiv:2509.03919v2, https://arxiv.org/abs/2509.03919v2, DOI:
+   https://doi.org/10.1016/j.disc.2026.115387. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import Papers.arxiv_2509_03919.PGroups
 # Connectivity, Diameter Bounds, and Isolated Vertices of Difference Graphs
 
 Section 4 main theorems and Subsections 4.2–4.3 of S. Bera and P. J. Cameron, *"On the difference
-of the intersection power graph and the power graph of a finite group"* (`arXiv:2509.03919`),
+of the intersection power graph and the power graph of a finite group"* (`arXiv:2509.03919v2`),
 formalized on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers under standard Lean
 axioms:
 
@@ -38,7 +38,7 @@ axioms:
    $\lvert\pi(Z(G))\rvert \ge 2$.
 4. **Main Section 4 classifications**: connectedness criterion and diameter bound $\le 6$ when
    $\lvert\pi(Z(G))\rvert \ge 2$, counterexample on `Multiplicative (ZMod 12)` to the cyclic branch
-   of `\label{t:isol}`, and the sharp 3-way classification of `isolatedVertices G`.
+   of Theorem 4.2, and the sharp 3-way classification of `isolatedVertices G`.
 
 ## Main declarations
 
@@ -84,7 +84,7 @@ axioms:
 
 ## Formalization Notes
 
-1. **`\label{t:isol}` (lines 412–422)**: In the cyclic non-semiprime branch ($G \cong \mathbb{Z}_m$,
+1. **Theorem 4.2 (lines 412–422)**: In the cyclic non-semiprime branch ($G \cong \mathbb{Z}_m$,
    $m \neq pq$), the formula $\mathcal{G}(\mathbb{Z}_m) \cup \{e\}$ omits elements of prime order:
    on `Multiplicative (ZMod 12)` (`\lvert\pi(Z(G))\rvert = 2`), `Multiplicative.ofAdd 6` has order
    $2$ and is isolated in $\mathbb{D}(G)$, yet lies outside `cyclicGenSet G ∪ {1}`

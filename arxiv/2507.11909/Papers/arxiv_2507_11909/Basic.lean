@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: V. A. Buslov, "Splitting a graph by a
    given partition of the set of vertices based on the minimum weight of the induced trees",
-   arXiv:2507.11909 (v1) (2025-09-21), https://arxiv.org/abs/2507.11909v1. Original paper
+   arXiv:2507.11909 (v2) (2025-09-21), https://arxiv.org/abs/2507.11909v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ public import Mathlib.Order.Partition.Finpartition
 
 Formalization of Section 1 (Designations and definitions, and **Property 3**) from V. A. Buslov,
 *Splitting a graph by a given partition of the set of vertices based on the minimum weight of the
-induced trees* (`Splitting.tex`, `arXiv:2507.11909v1`).
+induced trees* (`Splitting.tex`, `arXiv:2507.11909v2`).
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ induced trees* (`Splitting.tex`, `arXiv:2507.11909v1`).
 None in the sections formalized here.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function Relation Digraph
 
@@ -68,7 +68,7 @@ variable {V : Type*}
 
 /-- An *entering forest* is a digraph in which every vertex has outdegree at most `1` and there
 are no directed cycles, equivalently `F.reverse.IsOutForest`. -/
-def IsEnteringForest (F : Digraph V) : Prop := F.reverse.IsOutForest
+@[expose] def IsEnteringForest (F : Digraph V) : Prop := F.reverse.IsOutForest
 
 /-- Definitional unfolding of `Digraph.IsEnteringForest`. -/
 lemma isEnteringForest_def (F : Digraph V) : IsEnteringForest F = F.reverse.IsOutForest := rfl
@@ -127,7 +127,7 @@ theorem IsEnteringForest.isAcyclic_toSimpleGraphInclusive {F : Digraph V}
   exact IsOutForest.isAcyclic_toSimpleGraphInclusive h
 
 /-- The set of roots (sinks) of an entering forest `F`, denoted `K_F` in the paper. -/
-def enteringRoots (F : Digraph V) : Set V := {v | F.IsSink v}
+@[expose] def enteringRoots (F : Digraph V) : Set V := {v | F.IsSink v}
 
 lemma enteringRoots_def (F : Digraph V) : enteringRoots F = {v | F.IsSink v} := rfl
 
@@ -179,7 +179,7 @@ theorem IsEnteringForest.toWCC_eq_iff_of_isSink {F : Digraph V} (h : IsEnteringF
 
 /-- An *entering tree* is an entering forest whose inclusive underlying simple graph is
 connected. -/
-def IsEnteringTree (T : Digraph V) : Prop :=
+@[expose] def IsEnteringTree (T : Digraph V) : Prop :=
   IsEnteringForest T ∧ T.toSimpleGraphInclusive.Connected
 
 lemma isEnteringTree_def (T : Digraph V) :
@@ -305,66 +305,88 @@ section Subdigraphs
 variable {V : Type*}
 
 /-- A subdigraph of a digraph `D : Digraph V`, consisting of a vertex subset `verts : Set V` and
-an adjacency relation `Adj` supported on `verts × verts` and contained in `D.Adj`. -/
-@[ext]
+an arc set `arcs : Set (V × V)` supported on `verts × verts` and contained in `D.Adj`. -/
 structure Subdigraph (D : Digraph V) where
   /-- The vertex set of the subdigraph. -/
   verts : Set V
-  /-- The arc relation of the subdigraph. -/
-  Adj : V → V → Prop
-  adj_sub : ∀ {u v : V}, Adj u v → D.Adj u v
-  fst_mem : ∀ {u v : V}, Adj u v → u ∈ verts
-  snd_mem : ∀ {u v : V}, Adj u v → v ∈ verts
+  /-- The arc set of the subdigraph. -/
+  arcs : Set (V × V)
+  adj_sub' : ∀ {u v : V}, (u, v) ∈ arcs → D.Adj u v
+  fst_mem' : ∀ {u v : V}, (u, v) ∈ arcs → u ∈ verts
+  snd_mem' : ∀ {u v : V}, (u, v) ∈ arcs → v ∈ verts
 
 namespace Subdigraph
 
 variable {D : Digraph V}
 
+/-- The arc relation of a subdigraph `G : Subdigraph D`. -/
+abbrev Adj (G : Subdigraph D) (u v : V) : Prop := (u, v) ∈ G.arcs
+
+theorem adj_sub {G : Subdigraph D} {u v : V} (h : G.Adj u v) : D.Adj u v := G.adj_sub' h
+
+theorem fst_mem {G : Subdigraph D} {u v : V} (h : G.Adj u v) : u ∈ G.verts := G.fst_mem' h
+
+theorem snd_mem {G : Subdigraph D} {u v : V} (h : G.Adj u v) : v ∈ G.verts := G.snd_mem' h
+
+@[ext]
+theorem ext {G H : Subdigraph D} (hv : G.verts = H.verts)
+    (ha : ∀ u v, G.Adj u v ↔ H.Adj u v) : G = H := by
+  cases G; cases H
+  simp only [mk.injEq]
+  exact ⟨hv, Set.ext fun ⟨u, v⟩ ↦ ha u v⟩
+
+@[simp]
+theorem adj_mk (verts : Set V) (arcs : Set (V × V))
+    (h1 : ∀ {u v : V}, (u, v) ∈ arcs → D.Adj u v)
+    (h2 : ∀ {u v : V}, (u, v) ∈ arcs → u ∈ verts)
+    (h3 : ∀ {u v : V}, (u, v) ∈ arcs → v ∈ verts) (u v : V) :
+    (Subdigraph.mk verts arcs h1 h2 h3 : Subdigraph D).Adj u v ↔ (u, v) ∈ arcs := by rfl
+
 /-- The spanning digraph on `V` having the arcs of `G : D.Subdigraph`. -/
-def toDigraph (G : Subdigraph D) : Digraph V where Adj := G.Adj
+@[expose] def toDigraph (G : Subdigraph D) : Digraph V where Adj := G.Adj
 
 lemma toDigraph_def (G : Subdigraph D) : G.toDigraph = ⟨G.Adj⟩ := rfl
 
 @[simp, grind =]
-theorem toDigraph_adj (G : Subdigraph D) (u v : V) : G.toDigraph.Adj u v ↔ G.Adj u v := .rfl
+theorem toDigraph_adj (G : Subdigraph D) (u v : V) : G.toDigraph.Adj u v ↔ G.Adj u v := by rfl
 
 theorem toDigraph_le (G : Subdigraph D) : G.toDigraph ≤ D := fun _ _ h ↦ G.adj_sub h
 
 /-- The induced digraph `G.coe : Digraph G.verts` on the vertex subtype `G.verts`. -/
-def coe (G : Subdigraph D) : Digraph G.verts := G.toDigraph.induce G.verts
+@[expose] def coe (G : Subdigraph D) : Digraph G.verts := G.toDigraph.induce G.verts
 
 lemma coe_def (G : Subdigraph D) : G.coe = G.toDigraph.induce G.verts := rfl
 
 @[simp, grind =]
-theorem coe_adj (G : Subdigraph D) (u v : G.verts) : G.coe.Adj u v ↔ G.Adj u.1 v.1 :=
-  Digraph.induce_adj
+theorem coe_adj (G : Subdigraph D) (u v : G.verts) : G.coe.Adj u v ↔ G.Adj u.1 v.1 := by
+  simp only [coe, Digraph.induce_adj, G.toDigraph_adj]
 
 /-- Promote a spanning subdigraph `F ≤ D` to a `D.Subdigraph` with `verts = Set.univ`. -/
-def ofDigraph (F : Digraph V) (hF : F ≤ D) : Subdigraph D where
+@[expose] def ofDigraph (F : Digraph V) (hF : F ≤ D) : Subdigraph D where
   verts := Set.univ
-  Adj := F.Adj
-  adj_sub h := hF h
-  fst_mem _ := Set.mem_univ _
-  snd_mem _ := Set.mem_univ _
+  arcs := {p | F.Adj p.1 p.2}
+  adj_sub' h := hF h
+  fst_mem' _ := Set.mem_univ _
+  snd_mem' _ := Set.mem_univ _
 
 @[simp]
 theorem ofDigraph_verts (F : Digraph V) (hF : F ≤ D) : (ofDigraph F hF).verts = Set.univ := rfl
 
 @[simp, grind =]
 theorem ofDigraph_adj (F : Digraph V) (hF : F ≤ D) (u v : V) :
-    (ofDigraph F hF).Adj u v ↔ F.Adj u v := .rfl
+    (ofDigraph F hF).Adj u v ↔ F.Adj u v := by rfl
 
 /-- The induced subdigraph `G|_S` with vertex set `G.verts ∩ S` and all arcs of `G` with both
 endpoints in `S`. -/
-def induce (G : Subdigraph D) (S : Set V) : Subdigraph D where
+@[expose] def induce (G : Subdigraph D) (S : Set V) : Subdigraph D where
   verts := G.verts ∩ S
-  Adj u v := G.Adj u v ∧ u ∈ S ∧ v ∈ S
-  adj_sub h := G.adj_sub h.1
-  fst_mem h := ⟨G.fst_mem h.1, h.2.1⟩
-  snd_mem h := ⟨G.snd_mem h.1, h.2.2⟩
+  arcs := {p | G.Adj p.1 p.2 ∧ p.1 ∈ S ∧ p.2 ∈ S}
+  adj_sub' h := G.adj_sub h.1
+  fst_mem' h := ⟨G.fst_mem h.1, h.2.1⟩
+  snd_mem' h := ⟨G.snd_mem h.1, h.2.2⟩
 
 lemma induce_def (G : Subdigraph D) (S : Set V) :
-    G.induce S = ⟨G.verts ∩ S, fun u v ↦ G.Adj u v ∧ u ∈ S ∧ v ∈ S,
+    G.induce S = ⟨G.verts ∩ S, {p | G.Adj p.1 p.2 ∧ p.1 ∈ S ∧ p.2 ∈ S},
       fun h ↦ G.adj_sub h.1, fun h ↦ ⟨G.fst_mem h.1, h.2.1⟩, fun h ↦ ⟨G.snd_mem h.1, h.2.2⟩⟩ :=
   rfl
 
@@ -373,20 +395,20 @@ theorem induce_verts (G : Subdigraph D) (S : Set V) : (G.induce S).verts = G.ver
 
 @[simp, grind =]
 theorem induce_adj (G : Subdigraph D) (S : Set V) (u v : V) :
-    (G.induce S).Adj u v ↔ G.Adj u v ∧ u ∈ S ∧ v ∈ S := .rfl
+    (G.induce S).Adj u v ↔ G.Adj u v ∧ u ∈ S ∧ v ∈ S := by rfl
 
 /-- The outgoing restriction `G|_{↑S}`: vertex set `(G.verts ∩ S) ∪ {v | ∃ u ∈ S, G.Adj u v}`
 and all arcs of `G` emanating from `S`. -/
-def outRestrict (G : Subdigraph D) (S : Set V) : Subdigraph D where
+@[expose] def outRestrict (G : Subdigraph D) (S : Set V) : Subdigraph D where
   verts := (G.verts ∩ S) ∪ {v | ∃ u ∈ S, G.Adj u v}
-  Adj u v := G.Adj u v ∧ u ∈ S
-  adj_sub h := G.adj_sub h.1
-  fst_mem h := Or.inl ⟨G.fst_mem h.1, h.2⟩
-  snd_mem h := Or.inr ⟨_, h.2, h.1⟩
+  arcs := {p | G.Adj p.1 p.2 ∧ p.1 ∈ S}
+  adj_sub' h := G.adj_sub h.1
+  fst_mem' h := Or.inl ⟨G.fst_mem h.1, h.2⟩
+  snd_mem' h := Or.inr ⟨_, h.2, h.1⟩
 
 lemma outRestrict_def (G : Subdigraph D) (S : Set V) :
     G.outRestrict S =
-      ⟨(G.verts ∩ S) ∪ {v | ∃ u ∈ S, G.Adj u v}, fun u v ↦ G.Adj u v ∧ u ∈ S,
+      ⟨(G.verts ∩ S) ∪ {v | ∃ u ∈ S, G.Adj u v}, {p | G.Adj p.1 p.2 ∧ p.1 ∈ S},
         fun h ↦ G.adj_sub h.1, fun h ↦ Or.inl ⟨G.fst_mem h.1, h.2⟩,
         fun h ↦ Or.inr ⟨_, h.2, h.1⟩⟩ := rfl
 
@@ -396,10 +418,10 @@ theorem outRestrict_verts (G : Subdigraph D) (S : Set V) :
 
 @[simp, grind =]
 theorem outRestrict_adj (G : Subdigraph D) (S : Set V) (u v : V) :
-    (G.outRestrict S).Adj u v ↔ G.Adj u v ∧ u ∈ S := .rfl
+    (G.outRestrict S).Adj u v ↔ G.Adj u v ∧ u ∈ S := by rfl
 
 /-- A subdigraph `G` is an entering forest if `G.coe` is an entering forest. -/
-def IsEnteringForest (G : Subdigraph D) : Prop :=
+@[expose] def IsEnteringForest (G : Subdigraph D) : Prop :=
   Papers.arxiv_2507_11909.IsEnteringForest G.coe
 
 lemma isEnteringForest_def (G : Subdigraph D) :
@@ -410,7 +432,7 @@ theorem isEnteringForest_iff {G : Subdigraph D} :
     G.IsEnteringForest ↔ Papers.arxiv_2507_11909.IsEnteringForest G.coe := .rfl
 
 /-- A subdigraph `G` is an entering tree if `G.coe` is an entering tree. -/
-def IsEnteringTree (G : Subdigraph D) : Prop :=
+@[expose] def IsEnteringTree (G : Subdigraph D) : Prop :=
   Papers.arxiv_2507_11909.IsEnteringTree G.coe
 
 lemma isEnteringTree_def (G : Subdigraph D) :
@@ -467,7 +489,7 @@ theorem IsEnteringForest.outRestrict {G : Subdigraph D} (h : G.IsEnteringForest)
   exact h.anti fun _ _ h' ↦ h'.1
 
 /-- The roots (sinks) of `G : D.Subdigraph` within `G.verts`. -/
-def enteringRoots (G : Subdigraph D) : Set V := {v ∈ G.verts | ∀ w, ¬ G.Adj v w}
+@[expose] def enteringRoots (G : Subdigraph D) : Set V := {v ∈ G.verts | ∀ w, ¬ G.Adj v w}
 
 lemma enteringRoots_def (G : Subdigraph D) :
     G.enteringRoots = {v ∈ G.verts | ∀ w, ¬ G.Adj v w} := rfl
@@ -495,17 +517,17 @@ theorem IsEnteringTree.existsUnique_root [Finite V] {T : Subdigraph D} (h : T.Is
 
 /-- Arc replacement `F.replaceOut G S` on `D.Subdigraph` when `G.verts ⊆ F.verts`, replacing
 outgoing arcs of vertices in `S` by those of `G`. -/
-def replaceOut (F G : Subdigraph D) (S : Set V)
+@[expose] def replaceOut (F G : Subdigraph D) (S : Set V)
     (hGF : G.verts ⊆ F.verts) : Subdigraph D where
   verts := F.verts
-  Adj u v := (u ∈ S ∧ G.Adj u v) ∨ (u ∉ S ∧ F.Adj u v)
-  adj_sub h := by
+  arcs := {p | (p.1 ∈ S ∧ G.Adj p.1 p.2) ∨ (p.1 ∉ S ∧ F.Adj p.1 p.2)}
+  adj_sub' h := by
     rcases h with ⟨_, hG⟩ | ⟨_, hF⟩
     exacts [G.adj_sub hG, F.adj_sub hF]
-  fst_mem h := by
+  fst_mem' h := by
     rcases h with ⟨_, hG⟩ | ⟨_, hF⟩
     exacts [hGF (G.fst_mem hG), F.fst_mem hF]
-  snd_mem h := by
+  snd_mem' h := by
     rcases h with ⟨_, hG⟩ | ⟨_, hF⟩
     exacts [hGF (G.snd_mem hG), F.snd_mem hF]
 
@@ -515,13 +537,13 @@ theorem replaceOut_verts (F G : Subdigraph D) (S : Set V) (hGF : G.verts ⊆ F.v
 
 @[simp, grind =]
 theorem replaceOut_adj (F G : Subdigraph D) (S : Set V) (hGF : G.verts ⊆ F.verts) (u v : V) :
-    (F.replaceOut G S hGF).Adj u v ↔ (u ∈ S ∧ G.Adj u v) ∨ (u ∉ S ∧ F.Adj u v) := .rfl
+    (F.replaceOut G S hGF).Adj u v ↔ (u ∈ S ∧ G.Adj u v) ∨ (u ∉ S ∧ F.Adj u v) := by rfl
 
 end Subdigraph
 
 /-- Spanning arc replacement `F.replaceOut G S` (`F^G_{↑S}`): vertices in `S` take outgoing arcs
 from `G`, and vertices outside `S` keep outgoing arcs from `F`. -/
-def replaceOut (F G : Digraph V) (S : Set V) : Digraph V where
+@[expose] def replaceOut (F G : Digraph V) (S : Set V) : Digraph V where
   Adj u v := (u ∈ S ∧ G.Adj u v) ∨ (u ∉ S ∧ F.Adj u v)
 
 lemma replaceOut_def (F G : Digraph V) (S : Set V) :
@@ -542,7 +564,8 @@ theorem replaceOut_le_of_le {F G Ψ : Digraph V} (S : Set V) (hF : F ≤ Ψ) (hG
 
 /-- The incoming neighborhood `N^{in}_S(F)` of `S` in `F`: vertices outside `S` having an arc into
 `S`. -/
-def inNeighborhood (F : Digraph V) (S : Set V) : Set V := {u | u ∉ S ∧ ∃ v ∈ S, F.Adj u v}
+@[expose] def inNeighborhood (F : Digraph V) (S : Set V) : Set V :=
+  {u | u ∉ S ∧ ∃ v ∈ S, F.Adj u v}
 
 lemma inNeighborhood_def (F : Digraph V) (S : Set V) :
     inNeighborhood F S = {u | u ∉ S ∧ ∃ v ∈ S, F.Adj u v} := rfl
@@ -553,7 +576,8 @@ theorem mem_inNeighborhood_iff {F : Digraph V} {S : Set V} {u : V} :
 
 /-- The outgoing neighborhood `N^{out}_S(G)` of `S` in `G`: vertices outside `S` receiving an arc
 from `S`. -/
-def outNeighborhood (G : Digraph V) (S : Set V) : Set V := {v | v ∉ S ∧ ∃ u ∈ S, G.Adj u v}
+@[expose] def outNeighborhood (G : Digraph V) (S : Set V) : Set V :=
+  {v | v ∉ S ∧ ∃ u ∈ S, G.Adj u v}
 
 lemma outNeighborhood_def (G : Digraph V) (S : Set V) :
     outNeighborhood G S = {v | v ∉ S ∧ ∃ u ∈ S, G.Adj u v} := rfl
@@ -681,14 +705,15 @@ variable {V : Type*} [Fintype V]
 
 /-- Outgoing weight `Υ^G_D` of a digraph `G` on a vertex subset `D : Set V` with respect to an arc
 weight matrix `w : V → V → ℝ`: sum of `w i j` over all arcs `(i, j)` of `G` with `i ∈ D`. -/
-noncomputable def outWeight (G : Digraph V) (w : V → V → ℝ) (D : Set V) : ℝ :=
+@[expose] noncomputable def outWeight (G : Digraph V) (w : V → V → ℝ) (D : Set V) : ℝ :=
   @Finset.sum (V × V) ℝ _
     (@Finset.filter (V × V) (fun p : V × V ↦ p.1 ∈ D ∧ G.Adj p.1 p.2)
       (Classical.decPred _) Finset.univ)
     (fun p ↦ w p.1 p.2)
 
 /-- Total arc weight `Υ^G = Υ^G_V` of a digraph `G`. -/
-noncomputable def totalWeight (G : Digraph V) (w : V → V → ℝ) : ℝ := outWeight G w Set.univ
+@[expose] noncomputable def totalWeight (G : Digraph V) (w : V → V → ℝ) : ℝ :=
+  outWeight G w Set.univ
 
 lemma outWeight_def (G : Digraph V) (w : V → V → ℝ) (D : Set V) :
     outWeight G w D =
@@ -809,7 +834,7 @@ theorem totalWeight_replaceOut_sub (F G : Digraph V) (w : V → V → ℝ) (D : 
 
 /-- The set `F^k(Ψ)` of spanning `k`-component entering forests of `Ψ`, i.e., entering forests
 `F ≤ Ψ` with exactly `k` roots (equivalently `k` weakly connected components). -/
-def kEnteringForests (Ψ : Digraph V) (k : ℕ) : Set (Digraph V) :=
+@[expose] def kEnteringForests (Ψ : Digraph V) (k : ℕ) : Set (Digraph V) :=
   {F | F ≤ Ψ ∧ IsEnteringForest F ∧
     (@Finset.filter V (fun v ↦ F.IsSink v) (Classical.decPred _) Finset.univ).card = k}
 
@@ -894,7 +919,7 @@ theorem mem_kEnteringForestFinset {Ψ : Digraph V} {k : ℕ} {F : Digraph V} :
 
 /-- Minimum weight `φ^k(Ψ) = min_{F ∈ F^k} Υ^F` as a `WithTop ℝ`, equal to `⊤` (`∞`) when
 `F^k = ∅`. -/
-noncomputable def minForestWeight (Ψ : Digraph V) (w : V → V → ℝ) (k : ℕ) : WithTop ℝ :=
+@[expose] noncomputable def minForestWeight (Ψ : Digraph V) (w : V → V → ℝ) (k : ℕ) : WithTop ℝ :=
   (kEnteringForestFinset Ψ k).inf fun F ↦ (totalWeight F w : WithTop ℝ)
 
 lemma minForestWeight_def (Ψ : Digraph V) (w : V → V → ℝ) (k : ℕ) :
@@ -933,7 +958,7 @@ theorem exists_mem_kEnteringForests_totalWeight_eq {Ψ : Digraph V} {w : V → V
   exact ⟨F, mem_kEnteringForestFinset.mp hFfin, hFeq⟩
 
 /-- The set `tilde F^k(Ψ)` of minimal `k`-component spanning entering forests of `Ψ`. -/
-def minKEnteringForests (Ψ : Digraph V) (w : V → V → ℝ) (k : ℕ) : Set (Digraph V) :=
+@[expose] def minKEnteringForests (Ψ : Digraph V) (w : V → V → ℝ) (k : ℕ) : Set (Digraph V) :=
   {F ∈ kEnteringForests Ψ k | (totalWeight F w : WithTop ℝ) = minForestWeight Ψ w k}
 
 lemma minKEnteringForests_def (Ψ : Digraph V) (w : V → V → ℝ) (k : ℕ) :
@@ -977,7 +1002,7 @@ lemma mem_minForestTreeVerts_iff {Ψ : Digraph V} {w : V → V → ℝ} {k : ℕ
 
 /-- The finite partition `ℵ_k(Ψ)` of `Finset.univ : Finset V` into atoms of the subset algebra
 generated by `B_k(Ψ)`, implemented canonically via `Finpartition.atomise`. -/
-noncomputable def minForestAtomPartition [DecidableEq V] (Ψ : Digraph V) (w : V → V → ℝ)
+@[expose] noncomputable def minForestAtomPartition [DecidableEq V] (Ψ : Digraph V) (w : V → V → ℝ)
     (k : ℕ) : Finpartition (Finset.univ : Finset V) :=
   Finpartition.atomise Finset.univ (minForestTreeVerts Ψ w k)
 
@@ -989,7 +1014,7 @@ lemma minForestAtomPartition_def [DecidableEq V] (Ψ : Digraph V) (w : V → V �
 subset `A ⊆ Finset.univ` belonging to `Finpartition.atomise Finset.univ B`. Equivalently (§1 line
 114), `A` is minimal nonempty in the Boolean algebra generated by `B`: every generator `S ∈ B`
 either contains `A` or is disjoint from `A`, and `A` is maximal with this property. -/
-def IsAtomOfAlgebra [DecidableEq V] (B : Finset (Finset V)) (A : Finset V) : Prop :=
+@[expose] def IsAtomOfAlgebra [DecidableEq V] (B : Finset (Finset V)) (A : Finset V) : Prop :=
   A ∈ (Finpartition.atomise Finset.univ B).parts
 
 lemma isAtomOfAlgebra_def [DecidableEq V] (B : Finset (Finset V)) (A : Finset V) :

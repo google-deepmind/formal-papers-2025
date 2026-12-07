@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qifeng Hu, Shamsulhaq Basir, Inanc Senocak,
    "Conditionally adaptive augmented Lagrangian method for physics-informed learning of forward
-   and inverse problems", arXiv:2508.15695 (v1), https://arxiv.org/abs/2508.15695v1. Original
+   and inverse problems", arXiv:2508.15695 (v2), https://arxiv.org/abs/2508.15695v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 Formalization of the point-wise and constraint-aggregated forward/inverse PECANN formulations,
 their exact feasibility equivalence and objective scaling, the SA-PINN penalty comparison, the
 single Fourier feature embedding, `TauCeti.Neuromanifold.MLPSpec` smoothness, and discrete error
-metrics from `arXiv:2508.15695v1` (Sections 3.1–3.2 and Section 4 intro).
+metrics from `arXiv:2508.15695v2` (Sections 3.1–3.2 and Section 4 intro).
 
 ## Main declarations
 
@@ -43,17 +43,17 @@ metrics from `arXiv:2508.15695v1` (Sections 3.1–3.2 and Section 4 intro).
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2508.15695v1`):
-- `\label{eq:pntw_formulation}` (`main.tex:416-423`) & `\label{eq:avg_formulation}`
+Anchored to `main.tex` (`arXiv:2508.15695v2`):
+- Section 3.1.1 Eq. (13) (`main.tex:416-423`) & Section 3.1.2 Eq. (14)
   (`main.tex:435-441`): `pecannPointwiseObjective`, `pecannPointwiseConstraints`,
   `pecannForwardObjective`, `pecannForwardConstraints`,
   `pecannPointwiseObjective_eq_card_mul_forward`, `isFeasible_pecannPointwise_iff_aggregated`.
-- `\label{eq:inv_formulation}` (`main.tex:455-462`): `pecannInverseObjective`,
+- Section 3.1.3 Eq. (15) (`main.tex:455-462`): `pecannInverseObjective`,
   `pecannInverseConstraints`, `isFeasible_pecannInverse_iff`.
-- `\label{eq:distance_abs}`, `\label{eq:mask}`:
+- Section 3.1.4 Eqs. (17), (19) (`main.tex:472-489`):
   `quadraticDistance_penalty_degree`, `saPinnPolyMask`, `saPinnObjective`,
   `saPinnObjective_eq_heteroAugLagrangian_zero_lam`.
-- Section 3.2 (`main.tex:521-534`) & `\label{eq:relative_L2_Error}` (`main.tex:574-579`):
+- Section 3.2 (`main.tex:521-534`) & Section 4 Eq. (24) (`main.tex:574-579`):
   `fourierFeatureMap`, `fourierFeatureMap_castAdd`, `fourierFeatureMap_natAdd`,
   `fourierFeatureMap_norm_sq`, `contDiff_fourierFeatureMap`, `fourierMlpRealize`,
   `contDiff_mlpSpec_realize`, `contDiff_fourierMlpRealize`, `pecannRelativeL2Error`,
@@ -64,7 +64,7 @@ Anchored to `main.tex` (`arXiv:2508.15695v1`):
 None in the sections formalized in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_15695
 
@@ -84,7 +84,7 @@ noncomputable def pecannPointwiseObjective {X Y W ι_p : Type*} [SeminormedAddCo
 theorem pecannPointwiseObjective_def {X Y W ι_p : Type*} [SeminormedAddCommGroup W]
     [Fintype ι_p] (D : (X → Y) → X → W) (f : X → W) (pts_p : ι_p → X) (u : X → Y) :
     pecannPointwiseObjective D f pts_p u =
-      ∑ i : ι_p, ‖NeuralNetwork.physicsResidual D f u (pts_p i)‖ ^ 2 := rfl
+      ∑ i : ι_p, ‖NeuralNetwork.physicsResidual D f u (pts_p i)‖ ^ 2 := by rfl
 
 /-- Point-wise PECANN boundary and initial constraints with
 quadratic distance $\phi(\cdot) = \|\cdot\|^2$, indexed by `ι_b ⊕ ι_i`: `Sum.inl j` enforces
@@ -106,7 +106,7 @@ theorem pecannPointwiseConstraints_inl {X Y B B₀ ι_b ι_i : Type*}
     (B_op : (X → Y) → X → B) (g : X → B) (pts_b : ι_b → X) (I_op : (X → Y) → X → B₀)
     (h : X → B₀) (pts_i : ι_i → X) (u : X → Y) (j : ι_b) :
     pecannPointwiseConstraints B_op g pts_b I_op h pts_i u (Sum.inl j) =
-      ‖B_op u (pts_b j) - g (pts_b j)‖ ^ 2 := rfl
+      ‖B_op u (pts_b j) - g (pts_b j)‖ ^ 2 := by rfl
 
 /-- Definitional evaluation of `pecannPointwiseConstraints` at an initial point `Sum.inr k`. -/
 @[simp, grind =]
@@ -115,7 +115,7 @@ theorem pecannPointwiseConstraints_inr {X Y B B₀ ι_b ι_i : Type*}
     (B_op : (X → Y) → X → B) (g : X → B) (pts_b : ι_b → X) (I_op : (X → Y) → X → B₀)
     (h : X → B₀) (pts_i : ι_i → X) (u : X → Y) (k : ι_i) :
     pecannPointwiseConstraints B_op g pts_b I_op h pts_i u (Sum.inr k) =
-      ‖I_op u (pts_i k) - h (pts_i k)‖ ^ 2 := rfl
+      ‖I_op u (pts_i k) - h (pts_i k)‖ ^ 2 := by rfl
 
 section AggregatedAndInversePECANN
 
@@ -131,7 +131,7 @@ noncomputable def pecannForwardObjective (D : (X → Y) → X → W) (f : X → 
 /-- Definitional unfolding of `pecannForwardObjective`. -/
 theorem pecannForwardObjective_def (D : (X → Y) → X → W) (f : X → W)
     (pts_p : ι_p → X) (u : X → Y) :
-    pecannForwardObjective D f pts_p u = NeuralNetwork.physicsLoss D f pts_p u := rfl
+    pecannForwardObjective D f pts_p u = NeuralNetwork.physicsLoss D f pts_p u := by rfl
 
 /-- Forward PECANN aggregated constraints indexed by `Fin 2`:
 constraint `0` is the averaged boundary loss and constraint `1` is the averaged initial-condition
@@ -151,7 +151,7 @@ theorem pecannForwardConstraints_zero {B₀ : Type*} [SeminormedAddCommGroup B�
     [Fintype ι_i] (B_op : (X → Y) → X → B) (g : X → B) (pts_b : ι_b → X)
     (I_op : (X → Y) → X → B₀) (h : X → B₀) (pts_i : ι_i → X) (u : X → Y) :
     pecannForwardConstraints B_op g pts_b I_op h pts_i u 0 =
-      NeuralNetwork.boundaryLoss B_op g pts_b u := rfl
+      NeuralNetwork.boundaryLoss B_op g pts_b u := by rfl
 
 /-- Definitional unfolding of `pecannForwardConstraints` at index `1` (initial constraint). -/
 @[simp, grind =]
@@ -159,7 +159,7 @@ theorem pecannForwardConstraints_one {B₀ : Type*} [SeminormedAddCommGroup B₀
     [Fintype ι_i] (B_op : (X → Y) → X → B) (g : X → B) (pts_b : ι_b → X)
     (I_op : (X → Y) → X → B₀) (h : X → B₀) (pts_i : ι_i → X) (u : X → Y) :
     pecannForwardConstraints B_op g pts_b I_op h pts_i u 1 =
-      NeuralNetwork.boundaryLoss I_op h pts_i u := rfl
+      NeuralNetwork.boundaryLoss I_op h pts_i u := by rfl
 
 /-- Inverse PECANN objective: averaged squared observational data
 loss `NeuralNetwork.dataLoss` on noisy measurements `(obs_x, obs_u)`. -/
@@ -170,7 +170,7 @@ noncomputable def pecannInverseObjective [SeminormedAddCommGroup Y]
 /-- Definitional unfolding of `pecannInverseObjective`. -/
 theorem pecannInverseObjective_def [SeminormedAddCommGroup Y]
     (obs_x : ι_d → X) (obs_u : ι_d → Y) (u : X → Y) :
-    pecannInverseObjective obs_x obs_u u = NeuralNetwork.dataLoss obs_x obs_u u := rfl
+    pecannInverseObjective obs_x obs_u u = NeuralNetwork.dataLoss obs_x obs_u u := by rfl
 
 /-- Inverse PECANN aggregated constraints indexed by `Fin 3`:
 PDE physics residual loss (`0`), boundary loss (`1`), and initial-condition loss (`2`). -/
@@ -192,7 +192,7 @@ theorem pecannInverseConstraints_zero {B₀ : Type*} [SeminormedAddCommGroup B�
     (B_op : (X → Y) → X → B) (g : X → B) (pts_b : ι_b → X)
     (I_op : (X → Y) → X → B₀) (h : X → B₀) (pts_i : ι_i → X) (u : X → Y) :
     pecannInverseConstraints D f pts_p B_op g pts_b I_op h pts_i u 0 =
-      NeuralNetwork.physicsLoss D f pts_p u := rfl
+      NeuralNetwork.physicsLoss D f pts_p u := by rfl
 
 /-- Definitional evaluation of `pecannInverseConstraints` at index `1` (boundary condition). -/
 @[simp, grind =]
@@ -201,7 +201,7 @@ theorem pecannInverseConstraints_one {B₀ : Type*} [SeminormedAddCommGroup B₀
     (B_op : (X → Y) → X → B) (g : X → B) (pts_b : ι_b → X)
     (I_op : (X → Y) → X → B₀) (h : X → B₀) (pts_i : ι_i → X) (u : X → Y) :
     pecannInverseConstraints D f pts_p B_op g pts_b I_op h pts_i u 1 =
-      NeuralNetwork.boundaryLoss B_op g pts_b u := rfl
+      NeuralNetwork.boundaryLoss B_op g pts_b u := by rfl
 
 /-- Definitional evaluation of `pecannInverseConstraints` at index `2` (initial condition). -/
 @[simp, grind =]
@@ -210,7 +210,7 @@ theorem pecannInverseConstraints_two {B₀ : Type*} [SeminormedAddCommGroup B₀
     (B_op : (X → Y) → X → B) (g : X → B) (pts_b : ι_b → X)
     (I_op : (X → Y) → X → B₀) (h : X → B₀) (pts_i : ι_i → X) (u : X → Y) :
     pecannInverseConstraints D f pts_p B_op g pts_b I_op h pts_i u 2 =
-      NeuralNetwork.boundaryLoss I_op h pts_i u := rfl
+      NeuralNetwork.boundaryLoss I_op h pts_i u := by rfl
 
 end AggregatedAndInversePECANN
 
@@ -290,7 +290,7 @@ def saPinnPolyMask {ι : Type*} (c : ℝ) (q : ℕ) (ω : ι → ℝ) (i : ι) :
 
 /-- Definitional unfolding of `saPinnPolyMask`. -/
 theorem saPinnPolyMask_def {ι : Type*} (c : ℝ) (q : ℕ) (ω : ι → ℝ) (i : ι) :
-    saPinnPolyMask c q ω i = c * ω i ^ q := rfl
+    saPinnPolyMask c q ω i = c * ω i ^ q := by rfl
 
 /-- SA-PINN minimax objective:
 $J(\theta) + \sum_i m_i(\omega) C_i(\theta)^2$, lacking the linear Lagrange-multiplier term
@@ -302,7 +302,7 @@ def saPinnObjective {E' ι : Type*} [Fintype ι] (J : E' → ℝ) (C : ι → E'
 /-- Definitional unfolding of `saPinnObjective`. -/
 theorem saPinnObjective_def {E' ι : Type*} [Fintype ι] (J : E' → ℝ) (C : ι → E' → ℝ)
     (m : (ι → ℝ) → ι → ℝ) (θ : E') (ω : ι → ℝ) :
-    saPinnObjective J C m θ ω = J θ + ∑ i : ι, m ω i * C i θ ^ 2 := rfl
+    saPinnObjective J C m θ ω = J θ + ∑ i : ι, m ω i * C i θ ^ 2 := by rfl
 
 /-- Exact bridge between SA-PINN and `heteroAugLagrangian`: `saPinnObjective` coincides with
 `heteroAugLagrangian` at zero Lagrange multipliers `lam = 0` and penalty vector `2 • m ω`. -/
@@ -326,7 +326,7 @@ noncomputable def fourierFeatureMap {m d : ℕ} (Bmat : Matrix (Fin m) (Fin d) �
 theorem fourierFeatureMap_def {m d : ℕ} (Bmat : Matrix (Fin m) (Fin d) ℝ)
     (x : Fin d → ℝ) :
     fourierFeatureMap Bmat x =
-      NeuralNetwork.fourierFeatureMap ((2 * Real.pi) • Bmat) x := rfl
+      NeuralNetwork.fourierFeatureMap ((2 * Real.pi) • Bmat) x := by rfl
 
 /-- Cosine block coordinate evaluation of `fourierFeatureMap`. -/
 theorem fourierFeatureMap_castAdd {m d : ℕ} (Bmat : Matrix (Fin m) (Fin d) ℝ)
@@ -369,7 +369,7 @@ theorem fourierMlpRealize_def {m d L : ℕ} (Bmat : Matrix (Fin m) (Fin d) ℝ)
     (A : TauCeti.Neuromanifold.MLPSpec ℝ L) (hwidth : A.width 0 = 2 * m)
     (θ : A.Parameters) (x : Fin d → ℝ) :
     fourierMlpRealize Bmat A hwidth θ x =
-      A.realize θ fun k ↦ fourierFeatureMap Bmat x (k.cast hwidth) := rfl
+      A.realize θ fun k ↦ fourierFeatureMap Bmat x (k.cast hwidth) := by rfl
 
 private theorem contDiff_mlpSpec_evalPrefix {L : ℕ} (A : TauCeti.Neuromanifold.MLPSpec ℝ L)
     (θ : A.Parameters) {k : WithTop ℕ∞} (hact : ∀ i : Fin (L - 1), ContDiff ℝ k (A.activation i))
@@ -421,7 +421,7 @@ noncomputable def pecannRelativeL2Error {ι : Type*} [Fintype ι] (uHat u : ι �
 
 /-- Definitional unfolding of `pecannRelativeL2Error`. -/
 theorem pecannRelativeL2Error_def {ι : Type*} [Fintype ι] (uHat u : ι → ℝ) :
-    pecannRelativeL2Error uHat u = NumericalAnalysis.relativeL2Error u uHat := rfl
+    pecannRelativeL2Error uHat u = NumericalAnalysis.relativeL2Error u uHat := by rfl
 
 /-- Maximum discrete $\ell^\infty$ error metric $\mathcal{E}_\infty(\hat{u}, u)$. -/
 noncomputable def pecannMaxAbsError {ι : Type*} [Fintype ι] [Nonempty ι] (uHat u : ι → ℝ) : ℝ :=
@@ -429,7 +429,7 @@ noncomputable def pecannMaxAbsError {ι : Type*} [Fintype ι] [Nonempty ι] (uHa
 
 /-- Definitional unfolding of `pecannMaxAbsError`. -/
 theorem pecannMaxAbsError_def {ι : Type*} [Fintype ι] [Nonempty ι] (uHat u : ι → ℝ) :
-    pecannMaxAbsError uHat u = NeuralNetwork.maxAbsError uHat u := rfl
+    pecannMaxAbsError uHat u = NeuralNetwork.maxAbsError uHat u := by rfl
 
 end PECANNAndFourierFeatures
 

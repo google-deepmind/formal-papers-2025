@@ -77,12 +77,12 @@ from Section 3:
     `PaperLib.Topology.ConeMetricSpace.Basic`), `roughConvergesTo_iff_limsup_le`,
     `roughConvergesTo_of_tendsto`, `exists_roughConvergesTo_not_tendsto`
   - Section 2, Definition (lines 74–79): `IsSubnet`
-  - Section 2, Definition `\label{convergence}` (lines 82–89): `NetConvergence`
+  - Section 2, Definition 2.2 (lines 82–89): `NetConvergence`
   - Section 2, convergence properties (lines 93–102): `NetConvergence.ofTopologicalSpace`,
     `IsTopologicalConvergence`, `IsCClosed`, `IsLinearConvergence`, `IsAdditiveConvergence`,
     `IsFullConvergence`, `IsLatticeConvergence`, `SConverges`, `IsSequentialConvergence`,
     `fullification`, `IsCContinuous`
-  - Section 2, Definition `\label{monoton and ordr conv}` (lines 106–112):
+  - Section 2, Definition 2.3 (lines 106–112):
     `VectorLattice.TendstoDown` and `VectorLattice.VeryStrongOrderTendsto` (reused from
     `PaperLib.Algebra.VectorLattice.OrderConvergence` and
     `PaperLib.Algebra.VectorLattice.OrderCauchy`), `NetConvergence.ofOrder`,
@@ -91,10 +91,10 @@ from Section 3:
     `roughConverges_zero_iff_fullification`, `RoughConverges.of_fullification`,
     `RoughConverges.of_converges_abs_sub_le`, `of_converges_abs_sub_le_fails_without_additivity`,
     `roughConvergesTo_iff_roughConverges_real`
-  - Section 2, Remark `\label{full conv}` (lines 160–166): `RoughConverges.isFullConvergence`,
+  - Section 2, Remark 2.7 (lines 160–166): `RoughConverges.isFullConvergence`,
     `RoughConverges.isLatticeConvergence`, `isFullConvergence_rough`,
     `isLatticeConvergence_rough`
-  - Section 3, Theorem `\label{rc is a convergence}` (lines 206–224): `NetConvergence.rough`
+  - Section 3, Theorem 3.3 (lines 206–224): `NetConvergence.rough`
 
 ## Formalization Notes
 
@@ -204,25 +204,30 @@ assigns a convergence relation `c.Converges x a` to nets `x : A → X` and point
 the constant-net, subnet, and tail axioms. -/
 @[ext]
 structure NetConvergence (X : Type w) where
-  /-- The convergence relation pairing nets `x : A → X` with limit points `a : X`. -/
-  Converges : ∀ {A : Type u} [Preorder A] [Nonempty A] [IsDirectedOrder A], (A → X) → X → Prop
+  /-- The set of limit points assigned to each net `x : A → X`. -/
+  limits : ∀ {A : Type u} [Preorder A] [Nonempty A] [IsDirectedOrder A], (A → X) → Set X
   /-- Every constant net converges to its constant value. -/
   converges_const : ∀ {A : Type u} [Preorder A] [Nonempty A] [IsDirectedOrder A] (a : X),
-    Converges (fun _ : A ↦ a) a
+    a ∈ limits (fun _ : A ↦ a)
   /-- Every subnet of a convergent net converges to the same limit point. -/
   converges_subnet : ∀ {A B : Type u} [Preorder A] [Nonempty A] [IsDirectedOrder A]
     [Preorder B] [Nonempty B] [IsDirectedOrder B]
     {x : A → X} {y : B → X} {φ : B → A} {a : X},
-    Converges x a → IsSubnet y x φ → Converges y a
+    a ∈ limits x → IsSubnet y x φ → a ∈ limits y
   /-- Convergence of a tail `{ξ : A // α₀ ≤ ξ}` implies convergence of the entire net. -/
   converges_of_tail : ∀ {A : Type u} [Preorder A] [Nonempty A] [IsDirectedOrder A]
     {x : A → X} {a : X} (α₀ : A),
-    Converges (fun ξ : {ξ : A // α₀ ≤ ξ} ↦ x ξ.1) a → Converges x a
+    a ∈ limits (fun ξ : {ξ : A // α₀ ≤ ξ} ↦ x ξ.1) → a ∈ limits x
+
+/-- The convergence relation pairing nets `x : A → X` with limit points `a : X`. -/
+abbrev NetConvergence.Converges {X : Type w} (c : NetConvergence.{u} X)
+    {A : Type u} [Preorder A] [Nonempty A] [IsDirectedOrder A] (x : A → X) (a : X) : Prop :=
+  a ∈ c.limits x
 
 /-- The net convergence structure induced by a `TopologicalSpace` via `Tendsto · atTop (𝓝 a)`. -/
 def NetConvergence.ofTopologicalSpace (X : Type w) [TopologicalSpace X] :
     NetConvergence.{u} X where
-  Converges x a := Tendsto x atTop (𝓝 a)
+  limits x := {a | Tendsto x atTop (𝓝 a)}
   converges_const _ := tendsto_const_nhds
   converges_subnet hx hφ := by
     have hfun : _ = _ := funext hφ.1
@@ -231,6 +236,7 @@ def NetConvergence.ofTopologicalSpace (X : Type w) [TopologicalSpace X] :
     obtain ⟨β₀, hβ₀⟩ := hφ.2 α
     exact Filter.eventually_atTop.mpr ⟨β₀, fun β hβ ↦ hβ₀ β hβ⟩
   converges_of_tail {A _ _ _ x a} α₀ htail := by
+    simp only [Set.mem_ofPred_eq] at htail ⊢
     rw [Filter.tendsto_def] at htail ⊢
     intro U hU
     obtain ⟨⟨ξ₀, hα₀ξ₀⟩, hξ₀⟩ := Filter.eventually_atTop.mp (htail U hU)
@@ -245,9 +251,10 @@ lemma NetConvergence.ofTopologicalSpace_converges_iff {X : Type w} [TopologicalS
 /-- Order convergence of nets on a partial order via `Order.OrderConverges`, packaged as a
 `NetConvergence` structure. -/
 def NetConvergence.ofOrder (P : Type w) [PartialOrder P] : NetConvergence.{u} P where
-  Converges x a := Order.OrderConverges x a
+  limits x := {a | Order.OrderConverges x a}
   converges_const a := Order.orderConverges_const a
   converges_subnet {A B _ _ _ _ _ _ x y φ a} hx hφ := by
+    simp only [Set.mem_ofPred_eq] at hx ⊢
     rw [Order.orderConverges_iff] at hx ⊢
     rcases hx with ⟨M, N, hM, hMdir, hMLUB, hN, hNdir, hNGLB, hconv⟩
     refine ⟨M, N, hM, hMdir, hMLUB, hN, hNdir, hNGLB, fun m hm n hn ↦ ?_⟩
@@ -257,6 +264,7 @@ def NetConvergence.ofOrder (P : Type w) [PartialOrder P] : NetConvergence.{u} P 
     rw [hφ.1 β]
     exact hα₀ (φ β) (hβ₀ β hβ)
   converges_of_tail {A _ _ _ x a} α₀ htail := by
+    simp only [Set.mem_ofPred_eq] at htail ⊢
     rw [Order.orderConverges_iff] at htail ⊢
     rcases htail with ⟨M, N, hM, hMdir, hMLUB, hN, hNdir, hNGLB, hconv⟩
     refine ⟨M, N, hM, hMdir, hMLUB, hN, hNdir, hNGLB, fun m hm n hn ↦ ?_⟩
@@ -273,9 +281,10 @@ lemma NetConvergence.ofOrder_converges_iff {P : Type w} [PartialOrder P]
 packaged as a `NetConvergence` structure. -/
 def NetConvergence.ofOrderTendsto (E : Type w) [AddCommGroup E] [Lattice E]
     [IsOrderedAddMonoid E] : NetConvergence.{u} E where
-  Converges x a := VectorLattice.OrderTendsto x a
+  limits x := {a | VectorLattice.OrderTendsto x a}
   converges_const a := VectorLattice.orderTendsto_const a
   converges_subnet {A B _ _ _ _ _ _ x y φ a} hx hφ := by
+    simp only [Set.mem_ofPred_eq] at hx ⊢
     rw [VectorLattice.orderTendsto_iff] at hx ⊢
     rcases hx with ⟨S, hS, hSdir, hSGLB, hconv⟩
     refine ⟨S, hS, hSdir, hSGLB, fun s hs ↦ ?_⟩
@@ -285,6 +294,7 @@ def NetConvergence.ofOrderTendsto (E : Type w) [AddCommGroup E] [Lattice E]
     rw [hφ.1 β]
     exact hα₀ (φ β) (hβ₀ β hβ)
   converges_of_tail {A _ _ _ x a} α₀ htail := by
+    simp only [Set.mem_ofPred_eq] at htail ⊢
     rw [VectorLattice.orderTendsto_iff] at htail ⊢
     rcases htail with ⟨S, hS, hSdir, hSGLB, hconv⟩
     refine ⟨S, hS, hSdir, hSGLB, fun s hs ↦ ?_⟩
@@ -583,7 +593,7 @@ lemma roughConverges_iff {E : Type w} [AddCommGroup E] [Lattice E]
 `NetConvergence` structure on `E`. -/
 def NetConvergence.rough {E : Type w} [AddCommGroup E] [Lattice E] [IsOrderedAddMonoid E]
     (c : NetConvergence.{u} E) {r : E} (hr : 0 ≤ r) : NetConvergence.{u} E where
-  Converges x a := RoughConverges c r x a
+  limits x := {a | RoughConverges c r x a}
   converges_const a := by
     refine ⟨fun _ ↦ 0, c.converges_const 0, fun _ ↦ ?_⟩
     simpa using hr
@@ -621,7 +631,11 @@ theorem roughConverges_zero_iff_fullification {E : Type w} [AddCommGroup E] [Lat
     {A : Type u} [Preorder A] [Nonempty A] [IsDirectedOrder A]
     (x : A → E) (a : E) :
     RoughConverges c 0 x a ↔ fullification c x a := by
-  simp [RoughConverges, fullification]
+  constructor
+  · rintro ⟨y, (hy : (0 : E) ∈ c.limits y), hxy⟩
+    exact ⟨y, hy, fun α ↦ by simpa using hxy α⟩
+  · rintro ⟨y, (hy : (0 : E) ∈ c.limits y), hxy⟩
+    exact ⟨y, hy, fun α ↦ by simpa using hxy α⟩
 
 /-- Every fullification-convergent net is `rc`-convergent for every `0 ≤ r`. -/
 theorem RoughConverges.of_fullification {E : Type w} [AddCommGroup E] [Lattice E]
@@ -717,7 +731,7 @@ theorem roughConvergesTo_iff_roughConverges_real {r : ℝ} {u : ℕ → ℝ} {a 
     linarith [huy n]
 
 private def zeroDiscreteRealConvergence : NetConvergence.{0} ℝ where
-  Converges u b := (b = 0 ∧ ∃ α₀, ∀ α, α₀ ≤ α → u α = 0) ∨ (b ≠ 0 ∧ Tendsto u atTop (𝓝 b))
+  limits u := {b | (b = 0 ∧ ∃ α₀, ∀ α, α₀ ≤ α → u α = 0) ∨ (b ≠ 0 ∧ Tendsto u atTop (𝓝 b))}
   converges_const b := if hb : b = 0 then Or.inl ⟨hb, Classical.arbitrary _, fun _ _ ↦ hb⟩
     else Or.inr ⟨hb, tendsto_const_nhds⟩
   converges_subnet {_ _ _ _ _ _ _ _ _ _ φ _} hx hφ := hx.imp

@@ -1,5 +1,7 @@
 # Post-Quantum Stealth Address Protocols (`arXiv:2501.13733`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the mathematical definitions, algorithms, theorems, and
 post-quantum stealth address protocols (MLWE SAP, RLWE SAP, and LWE SAP) from *Post-Quantum
 Stealth Address Protocols* by Marija Mikić, Mihajlo Srbakoski, and Strahinja Praška.

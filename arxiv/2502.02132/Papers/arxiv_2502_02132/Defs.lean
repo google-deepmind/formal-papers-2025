@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matias D. Cattaneo, Boris Shigida, "How
-   Memory in Optimization Algorithms Implicitly Modifies the Loss", arXiv:2502.02132 (v1),
-   https://arxiv.org/abs/2502.02132v1. Original paper copyright (c) 2026 the author(s), licensed
+   Memory in Optimization Algorithms Implicitly Modifies the Loss", arXiv:2502.02132 (v3),
+   https://arxiv.org/abs/2502.02132v3. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Order
 Fundamental definitions and coordinate-calculus API for first-order optimization algorithms with
 history dependence on an open convex domain `D ⊆ Fin d → ℝ` (equipped with the canonical `ℓ_∞`
 norm `‖·‖` on `Fin d → ℝ`, alongside `EuclideanSpace ℝ (Fin d)` for Euclidean `ℓ_2` gradient
-norms), following Cattaneo and Shigida (`arXiv:2502.02132v1`).
+norms), following Cattaneo and Shigida (`arXiv:2502.02132v3`).
 
 ## Main declarations
 

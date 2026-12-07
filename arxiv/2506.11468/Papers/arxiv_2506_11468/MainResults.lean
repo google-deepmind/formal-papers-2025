@@ -15,6 +15,7 @@ public import Papers.arxiv_2506_11468.RiccatiExistence
 
 import Mathlib.Analysis.ODE.Gronwall
 import Mathlib.Topology.Bases
+import Papers.arxiv_2506_11468.Tikhonov
 
 /-!
 # End-to-End Two-Team Graphon Differential Game Equilibrium Results and Witnesses
@@ -27,8 +28,8 @@ linear-quadratic graphon differential game (`arXiv:2506.11468v1`) under standard
 1. **Small-coupling Riccati existence in `DiagSelfAdjointOp` and `IsCoupledRiccatiSolution`**
    (`Papers.«arxiv-2506.11468».thm_exists_bigRiccati_smallEps`,
    `Papers.«arxiv-2506.11468».thm_exists_coupledRiccati_smallEps_sol`):
-   `C¹([0, P.T]; 𝒟)` solutions to `\eqref{4-9}` and `IsCoupledRiccatiSolution` solutions to
-   `\eqref{4-8}` for small coupling `|ε| ≤ ε₀`.
+   `C¹([0, P.T]; 𝒟)` solutions to Eq. (12) and `IsCoupledRiccatiSolution` solutions to
+   Eq. (10) for small coupling `|ε| ≤ ε₀`.
 2. **Small-coupling feedback Nash equilibrium and value identification**
    (`Papers.«arxiv-2506.11468».thm_exists_feedbackNash_value_smallEps`,
    `Papers.«arxiv-2506.11468».thm_exists_feedbackNashEquilibrium_smallEps`):
@@ -48,17 +49,17 @@ linear-quadratic graphon differential game (`arXiv:2506.11468v1`) under standard
 ## Source correspondence
 
 Cites `LQSNDGBGFT.tex` (`arXiv:2506.11468v1`):
-* Problem 1 (`\label{twonash}`, line 196): `thm_openLoopNash_zeroCoupling`.
-* Theorem 2.1 (`\label{4-8}`) and Theorem 3.2 (`\label{existencethm}`):
+* Problem 1.1 (`LQSNDGBGFT.tex:96–102`): `thm_openLoopNash_zeroCoupling`.
+* Theorem 2.1 (Eq. (10)) and Theorem 3.2 (Eq. (12)):
   `thm_exists_bigRiccati_smallEps`, `thm_exists_coupledRiccati_smallEps_sol`,
   `thm_exists_feedbackNash_value_smallEps`, `thm_exists_feedbackNashEquilibrium_smallEps`.
-* Theorem 3.1 (`\label{th3.1}`): `exists_unitCoupling_witness`.
+* Theorem 3.1 (`LQSNDGBGFT.tex:368–381`): `exists_unitCoupling_witness`.
 
 ## Formalization notes
 
 Problem 1.1 (`LQSNDGBGFT.tex:96–102`) literally defines open-loop Nash
 (`IsTwoTeamNashEquilibrium`), while Proposition 2.1 (line 252) and Theorem 2.1
-(`lines 297–322`) evaluate `ū²_s = K̄₂(s, x_s)` along the deviated trajectory `x_s`
+(lines 297–322) evaluate `ū²_s = K̄₂(s, x_s)` along the deviated trajectory `x_s`
 (closed-loop `IsFeedbackNashEquilibrium`). Literal open-loop `IsTwoTeamNashEquilibrium` is
 false for `ε ≠ 0` under `TeamGameParams.IsStandard` (disproved in `OpenLoopDisproof.lean`);
 see `README.md#formalization-notes`.
@@ -646,7 +647,7 @@ section ConcreteWitness
 
 /-- Non-degenerate concrete `TeamGameParams` instance with unit time horizon, unit control/state
 weights, nontrivial mean-field graphons `meanGraphon`, and nonzero cross-team couplings. -/
-def standardGameParamsExample : TeamGameParams where
+@[expose] def standardGameParamsExample : TeamGameParams where
   T := 1
   A₁ := 1; B₁ := 1; D₁ := 1; F₁ := 1; σ₁ := 1
   A₂ := 1; B₂ := 1; D₂ := 1; F₂ := 1; σ₂ := 1

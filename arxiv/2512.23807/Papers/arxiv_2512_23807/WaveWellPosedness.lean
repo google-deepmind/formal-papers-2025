@@ -3,7 +3,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Marco Zank, "A note on the space-time
 variational formulation for the wave equation with source term in $L^2(Q)$", arXiv:2512.23807
-(arXiv:2512.23807v1), https://arxiv.org/abs/2512.23807. Original paper copyright (c) 2026 Marco
+(arXiv:2512.23807v2), https://arxiv.org/abs/2512.23807. Original paper copyright (c) 2026 Marco
 Zank, licensed under Creative Commons Attribution 4.0 International (CC BY 4.0,
 https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,7 +16,7 @@ public import Papers.arxiv_2512_23807.WaveH1WellPosedness
 /-!
 # Norm Equivalence, Inf-Sup Theorem, and Solution Isomorphisms on $H^1_{0;0,}(Q;\square)$
 
-This module formalizes the main functional-analytic theorems of Marco Zank (`arXiv:2512.23807v1`,
+This module formalizes the main functional-analytic theorems of Marco Zank (`arXiv:2512.23807v2`,
 Section 1, line 97, and Section 3, lines 141–215):
 
 1. **Norm equivalence on $H^1_{0;0,}(Q;\square)$ (`zank.tex`, Lemma at lines 141–154)**: proves
@@ -55,7 +55,7 @@ Section 1, line 97, and Section 3, lines 141–215):
 
 ## Source correspondence
 
-Corresponds to `zank.tex` (`arXiv:2512.23807v1`):
+Corresponds to `zank.tex` (`arXiv:2512.23807v2`):
 * Section 1, solution operator isomorphism $\mathcal{L}_{H^1_{0;0,}(Q;\square)}$ (line 97)
 * Section 3, norm equivalence on $H^1_{0;0,}(Q;\square)$ (lines 141–154)
 * Section 3, inf-sup conditions, unique solvability, and stability (lines 170–211)

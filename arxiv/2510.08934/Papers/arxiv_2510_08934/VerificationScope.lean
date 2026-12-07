@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milan Rosko, "On the Golden Ratio and
-   Stable Self-Application", arXiv:2510.08934 (v1), https://arxiv.org/abs/2510.08934v1. Original
+   Stable Self-Application", arXiv:2510.08934 (v3), https://arxiv.org/abs/2510.08934v3. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.FinCases
 Formalization of Section 4.2 (`content.tex:310–322`) and the proof-theoretic boundaries discussed
 in Section 3.2 (`content.tex:228–247`, Hilbert--Ackermann 1928) and Section 4.3
 (`content.tex:324–328`, Gödel 1931 and Löb 1955) of Milan Rosko,
-*On the Golden Ratio and Stable Self-Application* (`arXiv:2510.08934v1`).
+*On the Golden Ratio and Stable Self-Application* (`arXiv:2510.08934v3`).
 
 ## Main declarations
 

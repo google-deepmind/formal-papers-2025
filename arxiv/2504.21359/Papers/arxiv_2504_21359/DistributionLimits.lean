@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hiroki Kondo, Sachiko Nakajima, Makiko
    Sasada, "Ultra-Discretization of Yang-Baxter Maps, Probability Distributions and Independence
-   Preserving Property", arXiv:2504.21359 (v1), https://arxiv.org/abs/2504.21359v1, DOI:
+   Preserving Property", arXiv:2504.21359 (v3), https://arxiv.org/abs/2504.21359v3, DOI:
    https://doi.org/10.3842/SIGMA.2025.084. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ This module formalizes the abstract weak pushforward convergence results, inheri
 independence preserving (IP) property under ultra-discretization, and the zero-temperature limits
 of the Gamma (`Ga_⋆ = sExp`), generalized beta prime (`gBe'_⋆ = mExpB`), Kummer Type 2
 (`K_⋆ = mExpK`), generalized inverse Gaussian (`GIG_⋆ = mExpGIG`), and beta prime (`Be'_⋆ = AL`)
-probability distributions for Kondo, Nakajima, and Sasada (`arXiv:2504.21359v1`), under standard
+probability distributions for Kondo, Nakajima, and Sasada (`arXiv:2504.21359v3`), under standard
 Lean axioms.
 
 ## Main declarations

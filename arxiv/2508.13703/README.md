@@ -1,13 +1,15 @@
 # Minimizing the Weighted Number of Tardy Jobs: Data-Driven Heuristic for Single-Machine Scheduling
 
-Lean 4 formalization of the combinatorial optimization model, scheduling algorithms, and theoretical results from *Minimizing the Weighted Number of Tardy Jobs: Data-Driven Heuristic for Single-Machine Scheduling* (`arXiv:2508.13703v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the combinatorial optimization model, scheduling algorithms, and theoretical results from *Minimizing the Weighted Number of Tardy Jobs: Data-Driven Heuristic for Single-Machine Scheduling* (`arXiv:2508.13703v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Minimizing the Weighted Number of Tardy Jobs: Data-Driven Heuristic for Single-Machine Scheduling*
 - **Author(s)**: Nikolai Antonov, Přemysl Šůcha, Mikoláš Janota, Jan Hůla
 - **Copyright**: Copyright © 2025 Nikolai Antonov, Přemysl Šůcha, Mikoláš Janota, Jan Hůla (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.13703 (`arXiv:2508.13703v1`); DOI: https://doi.org/10.1016/j.cor.2025.107281; arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2508.13703 (`arXiv:2508.13703v2`); DOI: https://doi.org/10.1016/j.cor.2025.107281; arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -29,7 +31,7 @@ This formalization covers the single-machine non-preemptive scheduling problem $
 
 ## Formalization Notes
 
-1. **Theorem 1 (Reduction theorem, Section 4.2, `main.tex:302-305`, `arXiv:2508.13703v1`) — Early-pivot membership condition and early-set containment**:
+1. **Theorem 1 (Reduction theorem, Section 4.2, `main.tex:302-305`, `arXiv:2508.13703v2`) — Early-pivot membership condition and early-set containment**:
    - **Clarification**: The prose immediately preceding Theorem 1 (`main.tex:280`) assumes job $j \in N$ is fixed as early ($D_j = d_j$) or tardy ($D_j = \tilde{d}_j$), while the theorem statement itself reads: *"There exists a feasible schedule $s$ with an early set of jobs $E_s$ if and only if there exists a feasible schedule $s'$ with an early set of jobs $E'_s = E_s \setminus \{j\}$ for the reduced problem."* Without requiring $j \in E_s$ in the $D_j = d_j$ case, the forward implication fails whenever $s$ is feasible with $j \notin E_s$; furthermore, in both cases ($D_j = d_j$ and $D_j = \tilde{d}_j$), removing $j$ from $s$ preserves target early subsets $E' \subseteq E_s \setminus \{j\}$ rather than exact set equality $E'_{s'} = E_s \setminus \{j\}$ (since scheduling $j$ before a job $i$ with $d_i < D_j$ can prevent $i$ from being early in $s$ while $i$ becomes early in $s' = s \setminus \{j\}$).
    - **Counterexamples**: On $N = \{0, 1\}$ with $p_0 = p_1 = 3$, $d_0 = d_1 = 3$, $\tilde{d}_0 = \tilde{d}_1 = 6$, and $w_0 = w_1 = 1$, fixing pivot $j = 0$ as early ($D_0 = d_0 = 3$), the schedule $s = [1, 0]$ is feasible with $E_s = \{1\}$ ($0 \notin E_s$), whereas in the reduced problem on $N' = \{1\}$ we have $d'_1 = 0$ and the unique reduced schedule $s' = [1]$ has $E'_{s'} = \emptyset \neq \{1\}$ (`Papers.arxiv_2508_13703.reduction_theorem_unconditional_early_counterexample` in `Papers/arxiv-2508.13703/ReductionAndDominance.lean`). Even when $j \in E_s$ (early pivot) or $j \in T_s$ (tardy pivot), exact set equality $E'_{s'} = E_s \setminus \{j\}$ fails on 2- and 3-job instances (`Papers.arxiv_2508_13703.reduction_theorem_exact_equality_early_counterexample` and `Papers.arxiv_2508_13703.reduction_theorem_exact_equality_tardy_counterexample` in `Papers/arxiv-2508.13703/Refinement.lean`).
    - **Repaired formulation**: Formulated in terms of feasible early subsets $E' \subseteq N \setminus \{j\}$ and optimal early weight:

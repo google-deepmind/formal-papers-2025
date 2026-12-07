@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Herrera, U. A. Rozikov, M. V. Velasco,
    "Ising Models with Hidden Markov Structure: Applications to Probabilistic Inference in
-   Machine Learning", arXiv:2504.13927 (v1), https://arxiv.org/abs/2504.13927. Original paper
+   Machine Learning", arXiv:2504.13927 (v2), https://arxiv.org/abs/2504.13927. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of Section 2 (Remark 2 item 3) and Subsection 5.1 (posterior exponential form,
 asymptotic concentration, edge-posterior ordering, MAP criteria, and $\mu_3$ root-box bounds) of
-F. Herrera, U. A. Rozikov, and M. V. Velasco (`arXiv:2504.13927v1`), under standard Lean axioms,
+F. Herrera, U. A. Rozikov, and M. V. Velasco (`arXiv:2504.13927v2`), under standard Lean axioms,
 together with concrete counterexamples for sign, ordering, and numerical claims in Subsection 5.1.
 -/
 

@@ -9,10 +9,10 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2501_18236.ChannelResolvability
 public import Papers.arxiv_2501_18236.Reliability
 
 import PaperLib.InformationTheory.Renyi.DataProcessing
+import Papers.arxiv_2501_18236.ChannelResolvability
 
 /-!
 # Distinguishing and Semantic Security Achievability for RIS-Assisted Wiretap Channels
@@ -24,15 +24,15 @@ axioms, together with operational achievable secrecy rate corollaries and a non-
 
 ## Source correspondence
 
-In `arXiv:2501.18236`:
-- `sections/2-Semantic_Security.tex:27-33, 74-81` (rate parameterization and Definition
-  `def. Achievable`): `secrecyMsgCount`, `secrecyRandCount`, `exp_le_secrecyMsgCount`,
+In `arXiv:2501.18236v1`:
+- `sections/2-Semantic_Security.tex:27-33, 74-81` (Eqs. (1)–(2) and Definition 5):
+  `secrecyMsgCount`, `secrecyRandCount`, `exp_le_secrecyMsgCount`,
   `secrecyMsgCount_le_two_mul_exp`, `le_infoRate_secrecyMsgCount`,
   `ris_exists_simultaneous_secure_code_sequence`, and `ris_isAchievableSecrecyRate`.
 - `sections/4-Main_Results.tex:311-319` (Subsection 4.2.3 union-bound failure probability):
   `double_exp_sum_add_exp_eventually_le`.
-- `sections/4-Main_Results.tex:55-71, 302-319` (Theorem `Distinguishing achievablity` and
-  `\eqref{eq. semantic-theorem}`): `ris_distinguishing_and_semantic_achievability`.
+- `sections/4-Main_Results.tex:55-71, 302-319` (Theorem 4.2 and semantic-security advantage bound):
+  `ris_distinguishing_and_semantic_achievability`.
 - Intended-domain joint non-vacuity instantiation on a two-stream, two-eavesdropper binary
   `RISWiretapChannel`: `exists_nondegenerate_ris_secrecy_achievability`.
 -/
@@ -415,8 +415,9 @@ theorem ris_distinguishing_and_semantic_achievability
     (T.eveKernel θ j) (codeOf C).encode (unifFinMeasure L₁)).trans hds⟩
 
 private lemma nonempty_of_measureReal_pos {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    {s : Set Ω} (h : 0 < μ.real s) : s.Nonempty :=
-  nonempty_iff_ne_empty.mpr fun hs ↦ h.ne' (by simp [hs])
+    {s : Set Ω} (h : 0 < μ.real s) : s.Nonempty := by
+  by_contra hne
+  simp [Set.not_nonempty_iff_eq_empty.mp hne] at h
 
 /-- Deterministic simultaneous wiretap-code existence for an `RISWiretapChannel`: under the
 hypotheses of `ris_distinguishing_and_semantic_achievability`, there exists a single sequence of

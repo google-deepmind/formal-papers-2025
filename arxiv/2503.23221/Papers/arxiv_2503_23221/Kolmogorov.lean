@@ -39,16 +39,16 @@ drawdown Records with Piecewise Deterministic Markov Processe in Capital Markets
 
 ## Source correspondence
 
-- Equation `\label{eq.1.3.1}`: transition probability
+- Eq. (9): transition probability
   `P_{\nu j}(r, B, t) = \mathbb{P}(R_t \in B, \nu_t = j \mid R_0 = r, \nu_0 = \nu)` and
   unconditional law
   `\mathbb{P}(R_t \in B, \nu_t = j \mid R_0 = r) = \sum_{\nu \in K} \pi_\nu P_{\nu j}(r, B, t)`.
-- Equation `\label{eq.1.4}`: conditional expectation
+- Eq. (10): conditional expectation
   `z(t, r, \nu) = \mathbb{E}_{(r, \nu)}[f(R_t, \nu_t)] = (\mathcal{P}_t f)(r, \nu)` and
   first-jump renewal Volterra integral equation.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Function MeasureTheory ProbabilityTheory Set
 open scoped BigOperators ENNReal NNReal Topology
@@ -167,7 +167,7 @@ section TransitionProbabilities
 
 /-- Transition probability `P_{\nu j}(r, B, t) = \mathbb{P}(R_t \in B, \nu_t = j \mid
 R_0 = r, \nu_0 = \nu)` of the PDMP record-regime process `(R_t, \nu_t)`. -/
-noncomputable def pdmpTransitionProb {K : Type*} [Fintype K] [DecidableEq K]
+@[expose] noncomputable def pdmpTransitionProb {K : Type*} [Fintype K] [DecidableEq K]
     [MeasurableSpace K] [MeasurableSingletonClass K]
     (lam : K → ℝ) (hlam : ∀ i, 0 < lam i)
     (Q : Matrix K K ℝ) (hQ : Q ∈ Matrix.rowStochastic ℝ K)
@@ -189,7 +189,7 @@ theorem pdmpTransitionProb_def {K : Type*} [Fintype K] [DecidableEq K]
 
 /-- Unconditional path measure `\sum_{\nu \in K} \pi_\nu \mathbb{P}_{(r, \nu)}` for initial
 regime weights `\pi : K → ℝ` and initial record `r`. -/
-noncomputable def pdmpUncondPathLaw {K : Type*} [Fintype K] [DecidableEq K]
+@[expose] noncomputable def pdmpUncondPathLaw {K : Type*} [Fintype K] [DecidableEq K]
     [MeasurableSpace K] [MeasurableSingletonClass K]
     (lam : K → ℝ) (hlam : ∀ i, 0 < lam i)
     (Q : Matrix K K ℝ) (hQ : Q ∈ Matrix.rowStochastic ℝ K)
@@ -233,7 +233,7 @@ noncomputable def pdmpUncondProb {K : Type*} [Fintype K] [DecidableEq K]
   (pdmpUncondPathLaw lam hlam Q hQ G hG pi r).real
     {ω | pdmpRecordProcess ω t ∈ B ∧ pdmpRegimeProcess ω t = j}
 
-/-- **Unconditional probability law** (Equation `\label{eq.1.3.1}`):
+/-- **Unconditional probability law** (Eq. (9)):
 `\mathbb{P}(R_t \in B, \nu_t = j \mid R_0 = r) = \sum_{\nu \in K} \pi_\nu P_{\nu j}(r, B, t)`
 for every measurable set `B \subseteq \mathbb{R}` and nonnegative initial weights
 `\pi_\nu \ge 0`. -/
@@ -301,8 +301,8 @@ end TransitionProbabilities
 section ExpectationsAndRenewal
 
 /-- Conditional expectation `\mathcal{P}_t f(r, \nu) = \mathbb{E}_{(r, \nu)}[f(R_t, \nu_t)]`
-for continuous observables `f : PDMPObs K`. -/
-noncomputable def pdmpExpectation {K : Type*} [Fintype K] [DecidableEq K]
+for bounded measurable observables `f : PDMPObs K` (`\mathcal{M}_0`). -/
+@[expose] noncomputable def pdmpExpectation {K : Type*} [Fintype K] [DecidableEq K]
     [MeasurableSpace K] [MeasurableSingletonClass K]
     (lam : K → ℝ) (hlam : ∀ i, 0 < lam i)
     (Q : Matrix K K ℝ) (hQ : Q ∈ Matrix.rowStochastic ℝ K)
@@ -325,7 +325,7 @@ theorem pdmpExpectation_def {K : Type*} [Fintype K] [DecidableEq K]
 lemma extendPDMPObs_abs_le {K : Type*} [Fintype K] (f : PDMPObs K) (r : ℝ) (ν : K) :
     |extendPDMPObs f r ν| ≤ ‖f‖ := by
   rw [extendPDMPObs_def]
-  exact (ContinuousMap.norm_coe_le_norm (f ν) _).trans (norm_le_pi_norm f ν)
+  exact (BoundedMeasurableIcc.norm_coe_le_norm (f ν) _).trans (norm_le_pi_norm f ν)
 
 lemma measurable_extendPDMPObs_pair {K : Type*} [Finite K]
     [MeasurableSpace K] [MeasurableSingletonClass K] (f : PDMPObs K) :
@@ -339,7 +339,7 @@ lemma measurable_extendPDMPObs_pair {K : Type*} [Finite K]
   rw [hfin]
   refine Finset.measurable_sum Finset.univ fun j _ ↦ Measurable.ite
     (measurableSet_eq_fun measurable_snd measurable_const)
-    ((continuous_extendPDMPObs f j).measurable.comp measurable_fst) measurable_const
+    ((measurable_extendPDMPObs f j).comp measurable_fst) measurable_const
 
 /-- Uniform sup-norm bound `|\mathbb{E}_{(r, \nu)}[f(R_t, \nu_t)]| \le \|f\|`. -/
 theorem pdmpExpectation_abs_le {K : Type*} [Fintype K] [DecidableEq K]
@@ -413,7 +413,7 @@ theorem pdmpExpectation_of_nonpos {K : Type*} [Fintype K] [DecidableEq K]
     ENNReal.toReal_one, one_smul]
 
 /-- Initial condition at `t = 0`: `z(0, r, \nu) = extendPDMPObs f r \nu`
-(Equation `\label{eq.1.4}`). -/
+(Eq. (10)). -/
 @[simp]
 theorem pdmpExpectation_zero {K : Type*} [Fintype K] [DecidableEq K]
     [MeasurableSpace K] [MeasurableSingletonClass K]
@@ -525,14 +525,15 @@ lemma integrable_abs_pdmpExpectation_update {K : Type*} [Fintype K] [DecidableEq
     lam hlam Q hQ G hG hG_supp f j measurable_const
     (measurable_const.add (measurable_id.mul measurable_const)))).aestronglyMeasurable
 
-/-- Continuity of `r ↦ \mathbb{E}_{(r, \nu)}[f(R_t, \nu_t)]` on `\mathbb{R}` for fixed `t, \nu`. -/
+/-- Continuity of `r ↦ \mathbb{E}_{(r, \nu)}[f(R_t, \nu_t)]` on `\mathbb{R}` for fixed `t, \nu`
+when `f` is continuous in `r`. -/
 theorem continuous_pdmpExpectation_record {K : Type*} [Fintype K] [DecidableEq K]
     [MeasurableSpace K] [MeasurableSingletonClass K]
     (lam : K → ℝ) (hlam : ∀ i, 0 < lam i)
     (Q : Matrix K K ℝ) (hQ : Q ∈ Matrix.rowStochastic ℝ K)
     (G : K → Measure ℝ) (hG : ∀ i, IsProbabilityMeasure (G i))
     (hG_supp : ∀ i, G i (Set.Icc (0 : ℝ) 1)ᶜ = 0)
-    (f : PDMPObs K) (t : ℝ) (ν : K) :
+    {f : PDMPObs K} (hf : ∀ j, Continuous (f j)) (t : ℝ) (ν : K) :
     Continuous (fun r : ℝ ↦ pdmpExpectation lam hlam Q hQ G hG f t r ν) := by
   have hfun : (fun r : ℝ ↦ pdmpExpectation lam hlam Q hQ G hG f t r ν) =
       fun r : ℝ ↦ ∫ ω,
@@ -549,7 +550,7 @@ theorem continuous_pdmpExpectation_record {K : Type*} [Fintype K] [DecidableEq K
         (measurable_pdmpRecordProcess t))).prodMk (measurable_pdmpRegimeProcess t))
   · intro r
     exact ae_of_all _ fun ω ↦ by simpa using extendPDMPObs_abs_le f _ _
-  · refine ae_of_all _ fun ω ↦ (continuous_extendPDMPObs f (pdmpRegimeProcess ω t)).comp
+  · refine ae_of_all _ fun ω ↦ (continuous_extendPDMPObs hf (pdmpRegimeProcess ω t)).comp
       (continuous_id.add ((continuous_const.sub continuous_id).mul continuous_const))
 
 private lemma recordState_rezeroTail_eq {K : Type*} (ω : ℕ → PDMPStepState K)
@@ -692,7 +693,7 @@ private lemma integral_ite_lt_expMeasure {r : ℝ} (hr : 0 < r) {t : ℝ} (ht : 
   rw [← integral_add_compl (s := Set.Ioi t) measurableSet_Ioi hint_univ, h1, h2]
 
 /-- **First-jump renewal Volterra integral equation** for `\mathbb{E}_{(r, \nu)}[f(R_t, \nu_t)]`
-on `t \ge 0` (Equation `\label{eq.1.4}`). -/
+on `t \ge 0` (Eq. (10)). -/
 theorem pdmpExpectation_renewal_eq {K : Type*} [Fintype K] [DecidableEq K]
     [MeasurableSpace K] [MeasurableSingletonClass K] [Nonempty K]
     (lam : K → ℝ) (hlam : ∀ i, 0 < lam i)

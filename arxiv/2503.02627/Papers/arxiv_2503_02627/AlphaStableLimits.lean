@@ -23,7 +23,7 @@ import TauCeti.Analysis.Normed.Ring.ProdSubProd
 # Convergence Toward $\alpha$-Stable Laws in Dimension $1$ (Section 4.2)
 
 Formalizes the Riemann-sum convergence and main weak-convergence theorem of Section 4.2
-(`\label{sec_no_clt}`, lines 647–819 of `main.tex`) of Gabriel Mastrilli,
+(lines 647–819 of `main.tex`) of Gabriel Mastrilli,
 *Asymptotic fluctuations of smooth linear statistics of independently perturbed lattices*,
 `arXiv:2503.02627v1`, under standard Lean axioms.
 
@@ -38,8 +38,8 @@ Formalizes the Riemann-sum convergence and main weak-convergence theorem of Sect
 ## Source correspondence
 
 - `main.tex`:
-  - `\label{lemma_riemann_f_alpha}` (lines 741–765): `lemma_riemann_f_alpha`.
-  - `\label{thm_cv_alpha_stable}` (lines 651–655, 768–818): `thm_cv_alpha_stable`,
+  - Lemma 4.4 (lines 741–765): `lemma_riemann_f_alpha`.
+  - Theorem 4.2 (lines 651–655, 768–818): `thm_cv_alpha_stable`,
     `thm_cv_alpha_stable_dim_one`.
 -/
 

@@ -28,15 +28,18 @@ Appendix A `app:1D_local`, lines 338–382):
   random circuits formed by sampling a pairwise-disjoint parallel gate layer according to a finite
   probability distribution (covering 1D local, 1D parallel, all-to-all, and general-connectivity
   circuits).
-* `singleLayer_spectralGap_ge`: Eq. (3) (`eq:spectral_gap_single_layer`, `main.tex` L209–212),
+* `singleLayer_spectralGap_ge`: Eq. (4) (`eq:spectral_gap_single_layer`, `main.tex` L209–212),
   `\Delta_\nu^{(t)} \ge (\Delta_{\mathrm{loc},\nu}^{(t)} / 2) \Delta_{\nu^{\mathrm{H}}}^{(t)}`.
-* `singleLayerHaarDepth` and `single_layer_connected_depth`: Eq. (2)
+* `singleLayerHaarDepth` and `single_layer_connected_depth`: Eq. (3)
   (`eq:depth_single_layer_connected_Haar`, L202–205) and **Theorem 1**
   (`thm:single_layer_connected_depth`, L220–226).
-* `local1DEnsemble`, `local1DHaarEnsemble`, `local1D_momentOp_mul_conjTranspose_le` (Eq. 7,
-  `eq:1d_local_mom_op_bound`), `local1D_one_sub_spectralGap_sq_le` (Eq. 8,
+* `timeVaryingSingleLayerAvgGap`, `timeVarying_single_layer_connected_depth`, and
+  `timeVarying_local1D_depth`: time-varying-layer generalizations of Theorem 1 in terms of the
+  time-averaged local spectral gap.
+* `local1DEnsemble`, `local1DHaarEnsemble`, `local1D_momentOp_mul_conjTranspose_le` (Eq. 11,
+  `eq:1d_local_mom_op_bound`), `local1D_one_sub_spectralGap_sq_le` (Eq. 12,
   `eq:1d_local_spectral_gap_prf`), and **Proposition 1** (`local1D_spectralGap_ge`,
-  `prop:local_gap`, L348–382).
+  `prop:local_gap`, Eq. 10, L348–382).
 -/
 
 public section
@@ -110,8 +113,7 @@ lemma layerMinLocalGap_nil {S : Type*} {d k : ℕ} (t : ℕ) :
 
 lemma layerMinLocalGap_cons {S : Type*} {d k : ℕ}
     (g : PlacedEnsemble S d k) (rest : List (PlacedEnsemble S d k)) (t : ℕ) :
-    layerMinLocalGap (g :: rest) t = min (spectralGap g.dist t) (layerMinLocalGap rest t) := by
-  rfl
+    layerMinLocalGap (g :: rest) t = min (spectralGap g.dist t) (layerMinLocalGap rest t) := by rfl
 
 lemma layerMinLocalGap_nonneg {S : Type*} {d k : ℕ}
     {layer : List (PlacedEnsemble S d k)} (hprob : IsProbLayer layer) (t : ℕ) :
@@ -267,7 +269,7 @@ lemma momentOp_singleLayerHaarMixture {α S : Type*} [Fintype S] [DecidableEq S]
       isProbabilityMeasure_layerHaarMeasure (layers a)
     exact ⟨by simp [smul_apply]⟩
 
-/-- General single-layer Loewner upper bound (generalizing Appendix A Eq. (7),
+/-- General single-layer Loewner upper bound (generalizing Appendix A Eq. (11),
 `eq:1d_local_mom_op_bound`, `main.tex` L361):
 `M_\nu M_\nu^\dagger \le g^2 \mathbb{1} + (1 - g^2) M_{\nu^{\mathrm{H}}}`
 where `g = 1 - \Delta_{\mathrm{loc},\nu}^{(t)}`. -/
@@ -345,7 +347,7 @@ theorem singleLayer_momentOp_mul_conjTranspose_le {α S : Type*} [Fintype S] [De
       (ih fun b hb ↦ hterm' b (Finset.mem_insert_of_mem hb))
 
 /-- Quadratic residual bound for general single-layer-connected circuits (generalizing Appendix A
-Eq. (8), `eq:1d_local_spectral_gap_prf`, `main.tex` L379):
+Eq. (12), `eq:1d_local_spectral_gap_prf`, `main.tex` L379):
 `(1 - \Delta_\nu^{(t)})^2 \le g^2 + (1 - g^2)(1 - \Delta_{\nu^{\mathrm{H}}}^{(t)})`. -/
 theorem singleLayer_one_sub_spectralGap_sq_le {α S : Type*} [Fintype S] [DecidableEq S]
     {d k : ℕ} (s : Finset α) (w : α → ℝ) (layers : α → List (PlacedEnsemble S d k))
@@ -408,7 +410,7 @@ theorem singleLayer_one_sub_spectralGap_sq_le {α S : Type*} [Fintype S] [Decida
         exact opNormMat_one_sub_haarMomentOp_le_one t
     _ = g ^ 2 + (1 - g ^ 2) * (1 - spectralGap νH t) := by ring
 
-/-- **Eq. (3)** (`eq:spectral_gap_single_layer`, `main.tex` L209–212):
+/-- **Eq. (4)** (`eq:spectral_gap_single_layer`, `main.tex` L209–212):
 For any single-layer-connected random circuit `\nu` with corresponding Haar circuit
 `\nu^{\mathrm{H}}` and minimum local spectral gap `\Delta_{\mathrm{loc},\nu}^{(t)}`,
 `\Delta_\nu^{(t)} \ge (\Delta_{\mathrm{loc},\nu}^{(t)} / 2) \cdot \Delta_{\nu^{\mathrm{H}}}^{(t)}`.
@@ -441,7 +443,7 @@ theorem singleLayer_spectralGap_ge {α S : Type*} [Fintype S] [DecidableEq S]
     mul_le_mul_of_nonneg_right h1mg2 hΔH0
   linarith
 
-/-- **Eq. (2)** (`eq:depth_single_layer_connected_Haar`, `main.tex` L202–205):
+/-- **Eq. (3)** (`eq:depth_single_layer_connected_Haar`, `main.tex` L202–205):
 Circuit depth `L^{\mathrm{H}} = (\Delta_{\nu^{\mathrm{H}}}^{(t)})^{-1} (2 N t \log d - \log ε)`
 for an `N`-qudit Haar single-layer-connected random circuit. -/
 noncomputable def singleLayerHaarDepth (N d t : ℕ) (Δ_H ε : ℝ) : ℝ :=
@@ -491,6 +493,123 @@ theorem single_layer_connected_depth {α : Type*} {N d : ℕ} (hd : 1 ≤ d)
     rw [hlog, hγ_inv, mul_assoc]
     exact hL
   exact isApproxUnitaryDesign_powMconv_of_gap_le (singleLayerMixture s w layers) L t hε hγ hgap hL'
+
+/-- Time-averaged local spectral gap
+`\overline{\Delta}_{\mathrm{loc}}^{(t)} = \frac{1}{L} \sum_{r=1}^L \Delta_{\mathrm{loc}, r}^{(t)}`
+for a depth-`L` sequence of time-varying single-layer mixtures. -/
+noncomputable def timeVaryingSingleLayerAvgGap {α S : Type*} {d k L : ℕ}
+    (s : Fin L → Finset α) (layers : Fin L → α → List (PlacedEnsemble S d k)) (t : ℕ) : ℝ :=
+  (∑ r : Fin L, singleLayerMinLocalGap (s r) (layers r) t) / (L : ℝ)
+
+lemma timeVaryingSingleLayerAvgGap_nonneg {α S : Type*} {d k L : ℕ}
+    (s : Fin L → Finset α) (layers : Fin L → α → List (PlacedEnsemble S d k))
+    (hprob : ∀ r, ∀ a ∈ s r, IsProbLayer (layers r a)) (t : ℕ) :
+    0 ≤ timeVaryingSingleLayerAvgGap s layers t :=
+  div_nonneg (Finset.sum_nonneg fun r _ ↦ singleLayerMinLocalGap_nonneg (s r) (layers r)
+    (hprob r) t) (Nat.cast_nonneg L)
+
+/-- Layerwise spectral-gap sum lower bound for a depth-`L` time-varying single-layer circuit. -/
+theorem timeVarying_singleLayer_spectralGap_sum_ge {α S : Type*} [Fintype S] [DecidableEq S]
+    {d k L : ℕ} (s : Fin L → Finset α) (w : Fin L → α → ℝ)
+    (layers : Fin L → α → List (PlacedEnsemble S d k))
+    (hw0 : ∀ r, ∀ a ∈ s r, 0 ≤ w r a) (hw1 : ∀ r, ∑ a ∈ s r, w r a = 1)
+    (hpw : ∀ r, ∀ a ∈ s r, PairwiseDisjointLayer (layers r a))
+    (hprob : ∀ r, ∀ a ∈ s r, IsProbLayer (layers r a)) (t : ℕ) :
+    ∑ r : Fin L, (singleLayerMinLocalGap (s r) (layers r) t / 2) *
+        spectralGap (singleLayerHaarMixture (s r) (w r) (layers r)) t ≤
+      ∑ r : Fin L, spectralGap (singleLayerMixture (s r) (w r) (layers r)) t :=
+  Finset.sum_le_sum fun r _ ↦
+    singleLayer_spectralGap_ge (s r) (w r) (layers r) (hw0 r) (hw1 r) (hpw r) (hprob r) t
+
+/-- **Time-varying generalization of Theorem 1** (averaged local spectral gap):
+a depth-`L` sequence `\nu_L * \cdots * \nu_1` of time-varying single-layer-connected random circuits
+of two-qudit gates on `N` qudits (`d \ge 1`), whose layerwise Haar spectral gaps satisfy
+`\Delta_H \le \Delta_{\nu_r^{\mathrm{H}}}^{(t)}` (`\Delta_H > 0`) and whose time-averaged local
+spectral gap `\overline{\Delta}_{\mathrm{loc}}^{(t)} > 0`, forms an `\varepsilon`-approximate
+unitary `t`-design whenever `L \ge 2 (\overline{\Delta}_{\mathrm{loc}}^{(t)})^{-1} L^{\mathrm{H}}`.
+-/
+theorem timeVarying_single_layer_connected_depth {α : Type*} {N d L : ℕ} (hd : 1 ≤ d)
+    (s : Fin L → Finset α) (w : Fin L → α → ℝ)
+    (layers : Fin L → α → List (PlacedEnsemble (Fin N) d 2))
+    (hw0 : ∀ r, ∀ a ∈ s r, 0 ≤ w r a) (hw1 : ∀ r, ∑ a ∈ s r, w r a = 1)
+    (hpw : ∀ r, ∀ a ∈ s r, PairwiseDisjointLayer (layers r a))
+    (hprob : ∀ r, ∀ a ∈ s r, IsProbLayer (layers r a))
+    (t : ℕ) {ΔH ε : ℝ} (hε : 0 < ε) (hΔH_pos : 0 < ΔH)
+    (hΔH : ∀ r, ΔH ≤ spectralGap (singleLayerHaarMixture (s r) (w r) (layers r)) t)
+    (hΔavg : 0 < timeVaryingSingleLayerAvgGap s layers t)
+    (hL : 2 * (timeVaryingSingleLayerAvgGap s layers t)⁻¹ *
+        singleLayerHaarDepth N d t ΔH ε ≤ (L : ℝ)) :
+    IsApproxUnitaryDesign
+      (listMconv (List.ofFn fun r : Fin L ↦ singleLayerMixture (s r) (w r) (layers r))) t ε := by
+  have hprob_mix : ∀ r : Fin L, IsProbabilityMeasure (singleLayerMixture (s r) (w r) (layers r)) :=
+    fun r ↦ isProbabilityMeasure_singleLayerMixture (s r) (w r) (layers r)
+      (hw0 r) (hw1 r) (hprob r)
+  have : Nonempty (Fin N → Fin d) := ⟨fun _ ↦ ⟨0, by omega⟩⟩
+  have hL_ne : (L : ℝ) ≠ 0 := by
+    intro h0
+    simp [timeVaryingSingleLayerAvgGap, h0] at hΔavg
+  set Δavg := timeVaryingSingleLayerAvgGap s layers t
+  have hsum_avg : ∑ r : Fin L, singleLayerMinLocalGap (s r) (layers r) t = (L : ℝ) * Δavg := by
+    dsimp [Δavg, timeVaryingSingleLayerAvgGap]
+    field_simp [hL_ne]
+  have hgap_sum :
+      (L : ℝ) * (Δavg / 2) * ΔH ≤
+        ∑ r : Fin L, spectralGap (singleLayerMixture (s r) (w r) (layers r)) t := by
+    calc
+      (L : ℝ) * (Δavg / 2) * ΔH
+        = ((∑ r : Fin L, singleLayerMinLocalGap (s r) (layers r) t) / 2) * ΔH := by
+            rw [hsum_avg]; ring
+      _ = ∑ r : Fin L, (singleLayerMinLocalGap (s r) (layers r) t / 2) * ΔH := by
+            rw [Finset.sum_div, Finset.sum_mul]
+      _ ≤ ∑ r : Fin L, (singleLayerMinLocalGap (s r) (layers r) t / 2) *
+            spectralGap (singleLayerHaarMixture (s r) (w r) (layers r)) t := by
+            refine Finset.sum_le_sum fun r _ ↦ mul_le_mul_of_nonneg_left (hΔH r) ?_
+            exact div_nonneg (singleLayerMinLocalGap_nonneg (s r) (layers r) (hprob r) t)
+              (by norm_num)
+      _ ≤ ∑ r : Fin L, spectralGap (singleLayerMixture (s r) (w r) (layers r)) t :=
+            timeVarying_singleLayer_spectralGap_sum_ge s w layers hw0 hw1 hpw hprob t
+  have hcard : (Fintype.card (Fin N → Fin d) : ℝ) = (d : ℝ) ^ N := by
+    simp [Fintype.card_fin]
+  have hlog : 2 * (t : ℝ) * Real.log (Fintype.card (Fin N → Fin d) : ℝ) =
+      2 * (N : ℝ) * (t : ℝ) * Real.log (d : ℝ) := by
+    rw [hcard, Real.log_pow]
+    ring
+  have htarget :
+      2 * (t : ℝ) * Real.log (Fintype.card (Fin N → Fin d) : ℝ) - Real.log ε ≤
+        ∑ r : Fin L, spectralGap (singleLayerMixture (s r) (w r) (layers r)) t := by
+    have hmul := mul_le_mul_of_nonneg_right hL
+      (mul_nonneg (half_pos hΔavg).le hΔH_pos.le)
+    have hlhs : (2 * Δavg⁻¹ * singleLayerHaarDepth N d t ΔH ε) * ((Δavg / 2) * ΔH) =
+        2 * (N : ℝ) * (t : ℝ) * Real.log (d : ℝ) - Real.log ε := by
+      dsimp [singleLayerHaarDepth]
+      field_simp [hΔavg.ne', hΔH_pos.ne']
+    rw [hlhs, ← hlog] at hmul
+    exact le_trans hmul (by simpa [mul_assoc] using hgap_sum)
+  rw [isApproxUnitaryDesign_iff, residualOp_eq]
+  refine ⟨hε.le, ?_⟩
+  have hnorm := momentOp_listMconv_sub_haar_norm_le
+    (fun r : Fin L ↦ singleLayerMixture (s r) (w r) (layers r)) hprob_mix t
+  have hcard_pos : (0 : ℝ) < (Fintype.card (Fin N → Fin d) : ℝ) := by
+    exact_mod_cast Fintype.card_pos (α := Fin N → Fin d)
+  calc
+    opNormMat (momentOp (listMconv
+        (List.ofFn fun r : Fin L ↦ singleLayerMixture (s r) (w r) (layers r))) t -
+        haarMomentOp (Fin N → Fin d) t)
+      ≤ Real.exp (-∑ r : Fin L,
+          spectralGap (singleLayerMixture (s r) (w r) (layers r)) t) := hnorm
+    _ ≤ Real.exp (Real.log ε -
+          2 * (t : ℝ) * Real.log (Fintype.card (Fin N → Fin d) : ℝ)) := by
+        apply Real.exp_le_exp.mpr
+        linarith
+    _ = ε / (Fintype.card (Fin N → Fin d) : ℝ) ^ (2 * t) := by
+        rw [Real.exp_sub, Real.exp_log hε]
+        have hpow : Real.exp (2 * (t : ℝ) * Real.log (Fintype.card (Fin N → Fin d) : ℝ)) =
+            (Fintype.card (Fin N → Fin d) : ℝ) ^ (2 * t) := by
+          have h1 : 2 * (t : ℝ) * Real.log (Fintype.card (Fin N → Fin d) : ℝ) =
+              ((2 * t : ℕ) : ℝ) * Real.log (Fintype.card (Fin N → Fin d) : ℝ) := by
+            push_cast; ring
+          rw [h1, mul_comm, Real.exp_mul, Real.exp_log hcard_pos, Real.rpow_natCast]
+        rw [hpow]
 
 end SingleLayerConnected
 
@@ -594,6 +713,11 @@ noncomputable def local1DMinLocalGap {N d : ℕ}
     (ν_loc : Fin (N - 1) → Measure (Matrix.unitaryGroup (Fin 2 → Fin d) ℂ)) (t : ℕ) : ℝ :=
   singleLayerMinLocalGap Finset.univ (local1DLayer ν_loc) t
 
+lemma local1DMinLocalGap_eq {N d : ℕ}
+    (ν_loc : Fin (N - 1) → Measure (Matrix.unitaryGroup (Fin 2 → Fin d) ℂ)) (t : ℕ) :
+    local1DMinLocalGap ν_loc t = singleLayerMinLocalGap Finset.univ (local1DLayer ν_loc) t := by
+  rw [local1DMinLocalGap]
+
 lemma local1DMinLocalGap_eq_inf' {N d : ℕ} (hN : 2 ≤ N)
     (ν_loc : Fin (N - 1) → Measure (Matrix.unitaryGroup (Fin 2 → Fin d) ℂ)) (t : ℕ) :
     local1DMinLocalGap ν_loc t =
@@ -606,7 +730,7 @@ lemma local1DMinLocalGap_eq_inf' {N d : ℕ} (hN : 2 ≤ N)
   funext i
   exact layerMinLocalGap_singleton ⟨twoSiteEmb i, ν_loc i⟩ t
 
-/-- **Eq. (7)** (`eq:1d_local_mom_op_bound`, `main.tex` L361):
+/-- **Eq. (11)** (`eq:1d_local_mom_op_bound`, `main.tex` L361):
 `M_{\nu_{\mathrm{lr}}} M_{\nu_{\mathrm{lr}}}^\dagger \le`
 `g^2 \mathbb{1} + (1 - g^2) M_{\nu_{\mathrm{lr}}^{\mathrm{H}}}`. -/
 theorem local1D_momentOp_mul_conjTranspose_le {N d : ℕ} (hN : 2 ≤ N)
@@ -623,7 +747,7 @@ theorem local1D_momentOp_mul_conjTranspose_le {N d : ℕ} (hN : 2 ≤ N)
     (fun i _ ↦ local1DLayer_pairwiseDisjoint ν_loc i)
     (fun i _ ↦ local1DLayer_isProb ν_loc hprob i) t
 
-/-- **Eq. (8)** (`eq:1d_local_spectral_gap_prf`, `main.tex` L379):
+/-- **Eq. (12)** (`eq:1d_local_spectral_gap_prf`, `main.tex` L379):
 `(1 - \Delta_{\nu_{\mathrm{lr}}})^2 \le`
 `g^2 + (1 - g^2)(1 - \Delta_{\nu_{\mathrm{lr}}^{\mathrm{H}}})`. -/
 theorem local1D_one_sub_spectralGap_sq_le {N d : ℕ} (hN : 2 ≤ N)
@@ -638,7 +762,7 @@ theorem local1D_one_sub_spectralGap_sq_le {N d : ℕ} (hN : 2 ≤ N)
     (fun i _ ↦ local1DLayer_pairwiseDisjoint ν_loc i)
     (fun i _ ↦ local1DLayer_isProb ν_loc hprob i) t
 
-/-- **Proposition 1** (`prop:local_gap`, Eq. `eq:1d_loca_spectral_gap`, `main.tex` L348–382):
+/-- **Proposition 1** (`prop:local_gap`, Eq. (10) `eq:1d_loca_spectral_gap`, `main.tex` L348–382):
 For a 1D local random circuit on `N \ge 2` qudits,
 `\Delta_{\nu_{\mathrm{lr}}}^{(t)} \ge`
 `(\Delta_{\mathrm{loc},\nu_{\mathrm{lr}}}^{(t)} / 2)`
@@ -670,6 +794,44 @@ theorem local1D_depth {N d : ℕ} (hN : 2 ≤ N) (hd : 1 ≤ d)
     (fun i _ ↦ local1DWeight_nonneg N i) (local1DWeight_sum hN)
     (fun i _ ↦ local1DLayer_pairwiseDisjoint ν_loc i)
     (fun i _ ↦ local1DLayer_isProb ν_loc hprob i) L t hε hΔloc hΔH hL
+
+/-- Time-averaged local spectral gap across a depth-`L` time-varying 1D local random circuit. -/
+noncomputable def timeVaryingLocal1DAvgGap {N d L : ℕ}
+    (ν_loc : Fin L → Fin (N - 1) → Measure (Matrix.unitaryGroup (Fin 2 → Fin d) ℂ))
+    (t : ℕ) : ℝ :=
+  timeVaryingSingleLayerAvgGap (fun _ : Fin L ↦ Finset.univ) (fun r ↦ local1DLayer (ν_loc r)) t
+
+lemma timeVaryingLocal1DAvgGap_eq_div {N d L : ℕ}
+    (ν_loc : Fin L → Fin (N - 1) → Measure (Matrix.unitaryGroup (Fin 2 → Fin d) ℂ))
+    (t : ℕ) :
+    timeVaryingLocal1DAvgGap ν_loc t =
+      (∑ r : Fin L, local1DMinLocalGap (ν_loc r) t) / (L : ℝ) := by
+  rw [timeVaryingLocal1DAvgGap, timeVaryingSingleLayerAvgGap]
+  simp_rw [local1DMinLocalGap_eq]
+
+/-- Time-varying generalization of Theorem 1 specialized to a depth-`L` 1D local random circuit
+with time-dependent local gate distributions `ν_loc r`. -/
+theorem timeVarying_local1D_depth {N d L : ℕ} (hN : 2 ≤ N) (hd : 1 ≤ d)
+    (ν_loc : Fin L → Fin (N - 1) → Measure (Matrix.unitaryGroup (Fin 2 → Fin d) ℂ))
+    (hprob : ∀ r i, IsProbabilityMeasure (ν_loc r i))
+    (t : ℕ) {ε : ℝ} (hε : 0 < ε)
+    (hΔavg : 0 < timeVaryingLocal1DAvgGap ν_loc t)
+    (hΔH : 0 < spectralGap (local1DHaarEnsemble N d) t)
+    (hL : 2 * (timeVaryingLocal1DAvgGap ν_loc t)⁻¹ *
+        singleLayerHaarDepth N d t (spectralGap (local1DHaarEnsemble N d) t) ε ≤
+      (L : ℝ)) :
+    IsApproxUnitaryDesign
+      (listMconv (List.ofFn fun r : Fin L ↦ local1DEnsemble (ν_loc r))) t ε := by
+  have hΔH_layer : ∀ r : Fin L, spectralGap (local1DHaarEnsemble N d) t ≤
+      spectralGap (singleLayerHaarMixture Finset.univ (local1DWeight N)
+        (local1DLayer (ν_loc r))) t := fun r ↦ by
+    rw [local1DHaarEnsemble_eq (ν_loc r)]
+  exact timeVarying_single_layer_connected_depth hd (fun _ ↦ Finset.univ)
+    (fun _ ↦ local1DWeight N) (fun r ↦ local1DLayer (ν_loc r))
+    (fun _ i _ ↦ local1DWeight_nonneg N i) (fun _ ↦ local1DWeight_sum hN)
+    (fun r i _ ↦ local1DLayer_pairwiseDisjoint (ν_loc r) i)
+    (fun r i _ ↦ local1DLayer_isProb (ν_loc r) (hprob r) i)
+    t hε hΔH hΔH_layer hΔavg hL
 
 end Local1DCircuit
 

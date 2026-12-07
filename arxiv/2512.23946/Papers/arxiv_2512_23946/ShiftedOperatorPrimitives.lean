@@ -18,15 +18,14 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.Primitive
 # Primitive, Trace, and Integration Helpers for $Y_\nu$ $H^4$ Regularity
 
 Provides integration-by-parts, double-primitive, and uniqueness helpers on $(-1, 1)$ used in
-`Papers.arxiv_2512_23946.ShiftedOperatorRegularity` for Proposition 3.1(iii)
-(`\label{PropOpe_P}`).
+`Papers.arxiv_2512_23946.ShiftedOperatorRegularity` for Proposition 3.1(iii).
 
 ## Main declarations
 
 * `Papers.arxiv_2512_23946.exists_wkp2_double_primitive`: double primitive in $W^{2,2}(-1, 1)$
   and twofold integration by parts against `H2ZeroSlab`.
 * `Papers.arxiv_2512_23946.opYnu_h4_sol_uniq`: uniqueness of $H^4((-1, 1))$ solutions of
-  $Y_\nu \phi = f$ under `\eqref{BoundOde}`.
+  $Y_\nu \phi = f$ under Eq. (2.8).
 -/
 
 public section
@@ -246,7 +245,7 @@ theorem exists_wkp2_double_primitive {g : ℝ → ℝ} (hg : MemLp g 2 slabMeasu
   dsimp only at hibp2
   linarith
 
-/-- Uniqueness of $H^4((-1, 1))$ solutions of $Y_\nu \phi = f$ under `\eqref{BoundOde}` for
+/-- Uniqueness of $H^4((-1, 1))$ solutions of $Y_\nu \phi = f$ under Eq. (2.8) for
 $\nu \ge \mathrm{shiftedBilinearShift}\,\mu\,\Xi$. -/
 theorem opYnu_h4_sol_uniq {k μ ν : ℝ} {Ξ : ℝ × ℝ}
     (hμ : 0 < μ) (hν : shiftedBilinearShift μ Ξ ≤ ν) {f : L2Slab1D} {ϕ₁ ϕ₂ : H4Slab}
@@ -360,7 +359,7 @@ theorem exists_id_wkp2 :
     (by rw [hd2_id]; exact MemLp.zero)
   exact ⟨z, h0, hd2_id ▸ h2⟩
 
-/-- Recovers the boundary equations `\eqref{BoundOde}` from the affine span representation of
+/-- Recovers the boundary equations Eq. (2.8) from the affine span representation of
 $W$ via cubic test functions $(x \mp 1)(x \pm 1)^2$. -/
 theorem opYnu_h4_bc_of_span {W : L2Slab1D} {u : H2ZeroSlab} {Ξ : ℝ × ℝ}
     {a b c₀ P₂_1 F₂_1 : ℝ}

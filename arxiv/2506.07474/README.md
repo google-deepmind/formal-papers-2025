@@ -1,5 +1,7 @@
 # Erdős-Kac type theorem for the number of scattering geodesics on modular surface (`arXiv:2506.07474`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 See `## Formalization Notes` (`None.`).
@@ -11,7 +13,7 @@ Source checked: `EKS_arxiv_.tex` (`arXiv:2506.07474`, dated 2025-06-09; *"Erdős
 - **Title**: *Erdős-Kac type theorem for the number of scattering geodesics on modular surface*
 - **Author(s)**: Sudhir Pujahari, Punya Plaban Satpathy
 - **Copyright**: Copyright © 2025 Sudhir Pujahari, Punya Plaban Satpathy (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.07474 (`arXiv:2506.07474`); arXiv math.NT (2025), dated 2025-06-09
+- **Source**: https://arxiv.org/abs/2506.07474 (`arXiv:2506.07474v1`); arXiv math.NT (2025), dated 2025-06-09
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

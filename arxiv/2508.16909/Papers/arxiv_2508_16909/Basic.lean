@@ -46,7 +46,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2508.16909v1` (`Main-v6.tex`):
+Corresponds to `arXiv:2508.16909v2` (`Main-v6.tex`):
 - Section 2.1 (`Main-v6.tex:138–353`): `\label{state eq}`, `\label{slip boundary}`,
   `\label{E p for onflow}`, `\label{state eq scaling}`, `\label{E p for onflow scaling}`,
   `\label{domain scaling}`, `\label{slip boundary scaling}`, `\label{prop 2D-Euler eq}`,
@@ -58,7 +58,7 @@ Corresponds to `arXiv:2508.16909v1` (`Main-v6.tex`):
 
 ## Formalization Notes
 
-- **Coefficient typo in `\label{Diff type for hl}` (`arXiv:2508.16909v1`, `Main-v6.tex:278`)**:
+- **Coefficient typo in `\label{Diff type for hl}` (`arXiv:2508.16909v2`, `Main-v6.tex:278`)**:
   Inverting $\bar{E}_\infty = 2 / ((\gamma - 1) K^2)$ yields $K^2 = 2 / ((\gamma - 1)
   \bar{E}_\infty)$ (`similarityParam_sq_eq_two_div_scaledOncomingEnthalpy`) rather than
   $1 / ((\gamma - 1)\bar{E}_\infty)$; both fixed-$\tau$ limit equivalences hold unchanged.

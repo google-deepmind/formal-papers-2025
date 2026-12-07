@@ -1,24 +1,26 @@
-# Formalization of `arXiv:2508.21409v1`
+# Formalization of `arXiv:2508.21409v3`
 
-Formalization in Lean 4 of A. J. E. M. Janssen, *Analysis of quantities determining the critical inverse temperature in the annealed Potts model with Pareto vertex weights* (`arXiv:2508.21409v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of A. J. E. M. Janssen, *Analysis of quantities determining the critical inverse temperature in the annealed Potts model with Pareto vertex weights* (`arXiv:2508.21409v3`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-Three minor discrepancies in the compiled source text `2026juliArxiv.tex` (`arXiv:2508.21409v1`) were identified during formalization, verified with explicit Lean counterexamples on genuine Pareto parameters, and repaired in the formal statements.
+Three minor discrepancies in the compiled source text `2026juliArxiv.tex` (`arXiv:2508.21409v3`) were identified during formalization, verified with explicit Lean counterexamples on genuine Pareto parameters, and repaired in the formal statements.
 
 ## Source & Attribution
 
 - **Title**: *Analysis of quantities determining the critical inverse temperature in the annealed Potts model with Pareto vertex weights*
 - **Author(s)**: A. J. E. M. Janssen
 - **Copyright**: Copyright © 2026 A. J. E. M. Janssen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.21409 (`arXiv:2508.21409v1`); arXiv math-ph (2026)
+- **Source**: https://arxiv.org/abs/2508.21409 (`arXiv:2508.21409v3`); arXiv math-ph (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
-This formalization covers all analytical definitions, identities, root characterizations, upper bounds, asymptotic regimes ($q \to \infty$ and $q \downarrow 2$), homogeneous-limit sharpness ($\tau \to \infty$, modeled by `MeasureTheory.Measure.dirac 1`), and Lemmas 9.1–9.3 in Sections 1–9 and Appendices A–B of `arXiv:2508.21409v1`, stated on Mathlib's probability-measure and Pareto-distribution carriers (`ProbabilityTheory.paretoMeasure 1 (τ - 1)`).
+This formalization covers all analytical definitions, identities, root characterizations, upper bounds, asymptotic regimes ($q \to \infty$ and $q \downarrow 2$), homogeneous-limit sharpness ($\tau \to \infty$, modeled by `MeasureTheory.Measure.dirac 1`), and Lemmas 9.1–9.3 in Sections 1–9 and Appendices A–B of `arXiv:2508.21409v3`, stated on Mathlib's probability-measure and Pareto-distribution carriers (`ProbabilityTheory.paretoMeasure 1 (τ - 1)`).
 
 All declarations live inside `namespace Papers.arxiv_2508_21409`. Floating-point numerical tables in Sections 5, 6, and Appendix B (such as numerical approximations of $t_c'$ or $x_c$ at specific parameter tuples) are illustrative examples and are not formalized as floating-point approximations; the conjectured lower bound `(e83)` for all $q > 2$ is formalized in its proven large-$q$ asymptotic regime for $\tau > 4$ (`paretoTc_gt_conjectured_lower_eventually`) and its conditional consequence (`(b19)`, `paretoTc_div_log_of_conjectured_lower`). Three minor discrepancies in the compiled source text are documented with compiling counterexamples and amended statements in `## Formalization Notes`.
 
@@ -39,7 +41,7 @@ All declarations live inside `namespace Papers.arxiv_2508_21409`. Floating-point
 
 ## 1. Spurious Remainder Term in the First Differential Identity (`(e139)`, Section 8)
 
-- **Source location**: `2026juliArxiv.tex`, Section 8, Equation `(e139)`, line 797 (`arXiv:2508.21409v1`).
+- **Source location**: `2026juliArxiv.tex`, Section 8, Equation `(e139)`, line 797 (`arXiv:2508.21409v3`).
 - **Note**: The first identity in `(e139)` is written as
   $$\frac{\tau - 1}{\tau - 2}\mathcal{K}(t) - \frac{t}{\tau - 2}\mathcal{K}'(t) = \mathcal{K}_H(t) + \frac{t}{(\tau - 2)^2},$$
   whereas substituting `(e16)`, `(e17)`, and `(e136)` cancels all $D(t)$ and $t/(\tau - 2)$ terms identically, leaving zero remainder:
@@ -49,7 +51,7 @@ All declarations live inside `namespace Papers.arxiv_2508_21409`. Floating-point
 
 ## 2. Boundary Case $t = 0$ in the Strict Lower Bound for $\mathcal{F}_0(t)$ (`(e88)`, Section 6)
 
-- **Source location**: `2026juliArxiv.tex`, Section 6, Equation `(e88)`, line 506 (`arXiv:2508.21409v1`).
+- **Source location**: `2026juliArxiv.tex`, Section 6, Equation `(e88)`, line 506 (`arXiv:2508.21409v3`).
 - **Note**: Equation `(e88)` states the strict inequality
   $$1 - \frac{q}{e^t + q - 1} < \mathcal{F}_0(t) < 1, \qquad t \ge 0.$$
   At the boundary $t = 0$, both $1 - \frac{q}{e^0 + q - 1}$ and $\mathcal{F}_0(0)$ equal $0$, so strict inequality holds for $t > 0$ (in particular at $t = t_c > 0$, where `(e88)` is applied to obtain `(e89)`), while non-strict inequality holds at $t = 0$.
@@ -58,7 +60,7 @@ All declarations live inside `namespace Papers.arxiv_2508_21409`. Floating-point
 
 ## 3. Misprinted Coefficient in the Appendix B Restatement of $\mathcal{K}(t)$ (`(b3)`, Appendix B)
 
-- **Source location**: `2026juliArxiv.tex`, Appendix B, Equation `(b3)`, line 1163 (and lines 1179, 1181 in `(b7)`, `arXiv:2508.21409v1`).
+- **Source location**: `2026juliArxiv.tex`, Appendix B, Equation `(b3)`, line 1163 (and lines 1179, 1181 in `(b7)`, `arXiv:2508.21409v3`).
 - **Note**: Equation `(b3)` restates `(e16)` with linear-term coefficient $\left(\frac{1}{\tau - 2} - \frac{q + 1}{2q}\right) t$ instead of $\left(\frac{1}{\tau - 1} - \frac{q + 1}{2q}\right) t$, differing from the true $\mathcal{K}(t)$ in `(e16)` by $\frac{t}{(\tau - 1)(\tau - 2)} \ne 0$ for all $\tau \ge 4$, $q > 2$, and $t > 0$. The downstream simplification in line 1183 of `(b7)` and the fixed-point equation `(b8)` use the correct $\frac{1}{\tau - 1}$ coefficient from `(e16)`.
 - **Counterexample**: At the standing Pareto parameters $\tau = 4$, $q = 3$, and $t = 1$, $\mathcal{K}(1)$ differs from the right-hand side of `(b3)` by $\frac{1}{6}$. Formalized in `Papers.arxiv_2508_21409.erratum_b3_counterexample` (`ErrataCounterexamples.lean`).
 - **Formalized statement**: The correct formula `(e16)` is formalized in `Papers.arxiv_2508_21409.paretoK_eq` (`ParetoSetup.lean`) and its $t = x \ln p$ form `(b15)` in `Papers.arxiv_2508_21409.paretoK_at_mul_log` (`LargeQAsymptotics.lean`).

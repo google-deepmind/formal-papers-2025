@@ -21,7 +21,7 @@ import Mathlib.Data.Nat.Pairing
 # Sequent-Based Base-Extension Semantics: Quasi-Simulation Bases and Cut-Free Completeness
 
 Cut-free completeness of `IntFormula.CLpProves` with respect to cut-free validity `CutFreeValid`
-(`arXiv:2505.18589v1`, Section 5): failure of the structural simulation lemma over cut-free
+(`arXiv:2505.18589v2`, Section 5): failure of the structural simulation lemma over cut-free
 simulation bases `uHS`, quasi-simulation bases `quasiBase` and `qBase`, cut-free simulation
 equivalence `mainlemmacutfree`, rule-replacement translation into `IntFormula.CLpCutDeriv`,
 cut-free completeness `cutFree_completeness`, and adequacy equivalences between `CLpProves`,

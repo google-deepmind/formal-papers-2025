@@ -1,10 +1,12 @@
 # Wasserstein Distributionally Robust Nash Equilibrium Seeking with Heterogeneous Data: A Lagrangian Approach
 
-Lean 4 formalization of the definitions, theorems, proofs, and analytical model in Zifan Wang, Georgios Pantazis, Sergio Grammatico, Michael M. Zavlanos, and Karl H. Johansson, *Wasserstein Distributionally Robust Nash Equilibrium Seeking with Heterogeneous Data: A Lagrangian Approach* (`arXiv:2511.14048v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the definitions, theorems, proofs, and analytical model in Zifan Wang, Georgios Pantazis, Sergio Grammatico, Michael M. Zavlanos, and Karl H. Johansson, *Wasserstein Distributionally Robust Nash Equilibrium Seeking with Heterogeneous Data: A Lagrangian Approach* (`arXiv:2511.14048v2`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The notes below record mathematical statement discrepancies identified while formalizing the compiled LaTeX source (`ifacconf.tex`) of Zifan Wang, Georgios Pantazis, Sergio Grammatico, Michael M. Zavlanos, and Karl H. Johansson, *Wasserstein Distributionally Robust Nash Equilibrium Seeking with Heterogeneous Data: A Lagrangian Approach* (`arXiv:2511.14048v1`). Each item cites the exact compiled location, summarizes the mathematical discrepancy under the paper's standing assumptions, references a compiling counterexample on genuine carriers in `Papers.arxiv_2511_14048`, and identifies the corresponding amended theorem.
+The notes below record mathematical statement discrepancies identified while formalizing the compiled LaTeX source (`ifacconf.tex`) of Zifan Wang, Georgios Pantazis, Sergio Grammatico, Michael M. Zavlanos, and Karl H. Johansson, *Wasserstein Distributionally Robust Nash Equilibrium Seeking with Heterogeneous Data: A Lagrangian Approach* (`arXiv:2511.14048v2`). Each item cites the exact compiled location, summarizes the mathematical discrepancy under the paper's standing assumptions, references a compiling counterexample on genuine carriers in `Papers.arxiv_2511_14048`, and identifies the corresponding amended theorem.
 
 ### 1. Lemma 2.2 (`ifacconf.tex`, lines 196–208): Exponent of the Wasserstein Penalty
 
@@ -63,7 +65,7 @@ The notes below record mathematical statement discrepancies identified while for
 - **Title**: *Wasserstein Distributionally Robust Nash Equilibrium Seeking with Heterogeneous Data: A Lagrangian Approach*
 - **Author(s)**: Zifan Wang, Georgios Pantazis, Sergio Grammatico, Michael M. Zavlanos, Karl H. Johansson
 - **Copyright**: Copyright © 2025 Zifan Wang, Georgios Pantazis, Sergio Grammatico, Michael M. Zavlanos, Karl H. Johansson (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.14048 (`arXiv:2511.14048v1`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2511.14048 (`arXiv:2511.14048v2`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -71,7 +73,7 @@ The notes below record mathematical statement discrepancies identified while for
 ## Scope & Formalization Notes
 
 - **Compiled TeX scope**: Formalizes all compiled mathematical definitions, constructions, lemmas, propositions, theorems, and analytical game models in `ifacconf.tex` (Sections 2, 3.1, 3.2, and 4; uncompiled `\begin{comment}...\end{comment}` draft blocks are inactive in TeX and empirical Monte Carlo trajectories are numerical illustrations rather than mathematical claims).
-- **Statement clarifications (`## Formalization Notes`)**: Where compiled statements in `arXiv:2511.14048v1` omit tacit regularity/convexity hypotheses, substitute the action dimension $\sqrt{n}$ for the player count $\sqrt{N}$, or omit strong monotonicity from Theorem 3.9, `## Formalization Notes` documents the exact compiled locations, provides compiling counterexamples on genuine carriers, and records the corresponding amended theorems.
+- **Statement clarifications (`## Formalization Notes`)**: Where compiled statements in `arXiv:2511.14048v2` omit tacit regularity/convexity hypotheses, substitute the action dimension $\sqrt{n}$ for the player count $\sqrt{N}$, or omit strong monotonicity from Theorem 3.9, `## Formalization Notes` documents the exact compiled locations, provides compiling counterexamples on genuine carriers, and records the corresponding amended theorems.
 
 ## Module Map
 

@@ -45,7 +45,7 @@ ratio prefactor in `problem_MLQMC.tex` (Section 3.3, line 279):
 - `problem_MLQMC.tex`: line 279 (Section 3.3).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

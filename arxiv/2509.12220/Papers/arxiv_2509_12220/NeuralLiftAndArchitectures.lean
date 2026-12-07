@@ -31,9 +31,9 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2509.12220` (`2026-03-13` revision): Section II (`\label{sec:srafte}`), Section III
-  (`\label{sec:models}`), Section VI.A (`\label{subsec:assump}`, `(A2)`), and Appendix B
-  (`\label{sec:model-summaries}`).
+- `arXiv:2509.12220` (`2026-03-13` revision): Section II (`main.tex:340--380`), Section III
+  (`main.tex:476--505`), Section VI.A (`main.tex:1293--1300`, `(A2)`), and Appendix B
+  (`main.tex:2883--2900`).
 -/
 
 public section

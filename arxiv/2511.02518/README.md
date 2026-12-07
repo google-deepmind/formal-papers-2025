@@ -1,18 +1,20 @@
 # Option Market Making with Hedging-Induced Market Impact
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical model, structural microstructure results, no-arbitrage and
 no-manipulation theorems, coupled jump-ODE state dynamics, moment stability estimates, and
-well-posedness bounds from `arXiv:2511.02518v1` under **standard Lean axioms** (`propext`,
+well-posedness bounds from `arXiv:2511.02518v2` under **standard Lean axioms** (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 All entries below reference the compiled source `main.tex`
-(`arXiv:2511.02518v1`, DOI `10.1080/1350486X.2026.2671725`).
+(`arXiv:2511.02518v2`, DOI `10.1080/1350486X.2026.2671725`).
 
 ### 1. Non-negativity preservation of bid–ask quotes (Lemma 2.2)
 
-- **Source location**: `main.tex`, lines 418–467 (Lemma 2.2, `arXiv:2511.02518v1`).
+- **Source location**: `main.tex`, lines 418–467 (Lemma 2.2, `arXiv:2511.02518v2`).
 - **Note**: Lemma 2.2 assumes only the initial conditions $B_0 = p - s/2 \ge 0$ and
   $B_0 \ge D_0$. While jumps preserve $B_{t^+} \ge 0$ under the admissibility constraint
   $q^- \le \Phi_B(B_{t^-})$, a bid-side trade shifts the bid by $-\Phi_B^{-1}(q^-)$ and the
@@ -38,7 +40,7 @@ All entries below reference the compiled source `main.tex`
 ### 2. Terminal no-arbitrage condition in the coupled market (Proposition 3.3 and Equations (3.2), (3.5))
 
 - **Source location**: `main.tex`, lines 674–743 (Proposition 3.3, Equation (3.2), and Equation
-  (3.5), `arXiv:2511.02518v1`).
+  (3.5), `arXiv:2511.02518v2`).
 - **Discrepancies**:
   1. Proposition 3.3 assumes only an upper bound $f_A(u) \le m$ ($u \ge 0$) and $f_B(u) \le m$
      ($u \le 0$) with $m > 0$, from which line 724 correctly deduces $\Phi^{-1}(y) \ge y/m$ and
@@ -73,7 +75,7 @@ All entries below reference the compiled source `main.tex`
 ### 3. Well-posedness and upper growth bound of the value function (Proposition A.3 and Theorem 3.1)
 
 - **Source location**: `main.tex`, lines 398–415 (Definition 2.2), lines 754–764 (Theorem 3.1),
-  and lines 1839–1919 (Proposition A.3, `arXiv:2511.02518v1`).
+  and lines 1839–1919 (Proposition A.3, `arXiv:2511.02518v2`).
 - **Note**: Definition 2.2 (line 412) requires only
   strategy-by-strategy moment finiteness $\mathbb{E}[H_T^\pm] < \infty$ and
   $\mathbb{E}[(H_T^\pm)^2] < \infty$, without a uniform bound across $\gamma \in \mathcal{A}(p,s,q)$.
@@ -109,7 +111,7 @@ All entries below reference the compiled source `main.tex`
 
 ### 4. No transaction-triggered price manipulation on the underlying (Proposition 3.2)
 
-- **Source location**: `main.tex`, lines 620–653 (Proposition 3.2, `arXiv:2511.02518v1`).
+- **Source location**: `main.tex`, lines 620–653 (Proposition 3.2, `arXiv:2511.02518v2`).
 - **Discrepancies**:
   1. In the proof of Proposition 3.2 (lines 638, 642, and 646), the displays for $\Pi_T^{(z)}$ and
      $\Pi_T^{(0)}$ include extra terms $-\tfrac{\eta}{2} z \Phi_A^{-1}(z)$ and
@@ -141,7 +143,7 @@ All entries below reference the compiled source `main.tex`
 ### 5. Admissible inventory domain boundary and ask-liquidity inverse domain (Definition 2.2, Proposition A.2, and Theorem 3.1)
 
 - **Source location**: `main.tex`, lines 411 (Definition 2.2), 757 (Theorem 3.1), and 1792, 1815
-  (Proposition A.2 and its terminal ask-cost bound, `arXiv:2511.02518v1`).
+  (Proposition A.2 and its terminal ask-cost bound, `arXiv:2511.02518v2`).
 - **Discrepancies**:
   1. Definition 2.2 (line 411) requires $q - \xi_i^- > -\Phi_A(+\infty)$ for all $i$ with
      $\xi_i^- \ge 0$. Whenever $q \le -\Phi_A(+\infty)$, no strategy can satisfy this constraint,
@@ -174,7 +176,7 @@ All entries below reference the compiled source `main.tex`
 - **Title**: *Option market making with hedging-induced market impact*
 - **Author(s)**: Paulin Aubert, Etienne Chevalier, Vathana Ly Vath
 - **Copyright**: Copyright © 2026 Paulin Aubert, Etienne Chevalier, Vathana Ly Vath (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.02518 (`arXiv:2511.02518v1`); DOI: https://doi.org/10.1080/1350486X.2026.2671725; Applied Mathematical Finance (2026)
+- **Source**: https://arxiv.org/abs/2511.02518 (`arXiv:2511.02518v2`); DOI: https://doi.org/10.1080/1350486X.2026.2671725; Applied Mathematical Finance (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -185,7 +187,7 @@ All entries below reference the compiled source `main.tex`
   `propext`, `Classical.choice`, and `Quot.sound`, with zero custom axioms.
 - **Theoretical coverage**: Covers the assumptions, definitions, propositions, lemmas, corollaries,
   and main well-posedness theorem in Sections 2, 3, and Appendix A of
-  `main.tex` (`arXiv:2511.02518v1`), together with the §4.1 coupled
+  `main.tex` (`arXiv:2511.02518v2`), together with the §4.1 coupled
   discrete-time simulator and §4.2 parametric model formulas (logistic option arrival intensities
   using Mathlib's `Real.sigmoid`, Beta mark second moments via `TauCeti.Probability.betaMeasure`,
   Black–Scholes effective-volatility reference prices and deltas via `TauCeti.BlackScholes`,
@@ -202,7 +204,7 @@ All entries below reference the compiled source `main.tex`
   domain `-Φ_A(+∞) < q`. Both existence of a non-trivial controlled market system and Theorem 3.1
   even for `q > Φ_A(+∞)` are witnessed on the canonical unit-rate Poisson probability space
   (`PoissonMarketCarrier.lean`).
-- **Amended statements**: Five compiled-source statement discrepancies in `arXiv:2511.02518v1`
+- **Amended statements**: Five compiled-source statement discrepancies in `arXiv:2511.02518v2`
   (Lemma 2.2, Proposition 3.3, Proposition A.3 / Theorem 3.1, Proposition 3.2, and Definition 2.2 /
   Proposition A.2's `q`-domain boundary) require strengthened hypotheses or corrected formulas; each
   compiling counterexample on genuine canonical objects and its sharp amended theorem are

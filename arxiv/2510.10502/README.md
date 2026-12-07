@@ -1,5 +1,7 @@
 # Exact Deflation for Accurate SVD Computation of Nonnegative Bidiagonal Products of Arbitrary Rank (`arXiv:2510.10502v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Rong Huang and Jungong Xue's paper on exact zero-singular-value deflation, submatrix representation extraction, and high-relative-accuracy floating-point singular value computation for nonnegative bidiagonal matrix products of arbitrary rank.
 
 ## Source & Attribution

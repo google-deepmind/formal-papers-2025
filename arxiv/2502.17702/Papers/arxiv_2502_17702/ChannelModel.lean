@@ -11,7 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Complex.Basic
@@ -47,12 +47,11 @@ standard Lean axioms.
 ## Source correspondence
 
 Formalized from `nlse_cap_sub_18_02_25.tex` (`arXiv:2502.17702v1`):
-`\eqref{nlse_def}`, `\eqref{nlse_rescaled}`, `\eqref{w-corrs}`, `\eqref{u-corrs}`,
-`\eqref{SE_upper_bound}`, `\eqref{eq:invloclength}`, `tab:parameters`, lines 159, 166, 175, 178,
+Eq. (1), Eq. (3), Eq. (4), Eq. (6), Eq. (47), Section 5, Table 1, lines 159, 166, 175, 178,
 194, 531, 569, 595–621.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_17702
 
@@ -71,7 +70,7 @@ noncomputable def nlseResidual (β₂ γ : ℝ) (A : ℝ → ℝ → ℂ) (z t :
 theorem nlseResidual_def (β₂ γ : ℝ) (A : ℝ → ℝ → ℂ) (z t : ℝ) :
     nlseResidual β₂ γ A z t = Complex.I * deriv (fun s ↦ A s t) z +
       ((β₂ / 2 : ℝ) : ℂ) * deriv (fun τ ↦ deriv (fun s ↦ A z s) τ) t +
-      (γ : ℂ) * (Complex.normSq (A z t) : ℂ) * A z t := rfl
+      (γ : ℂ) * (Complex.normSq (A z t) : ℂ) * A z t := by rfl
 
 /-- Reformulation of `nlseResidual` using `‖A z t‖ ^ 2`. -/
 theorem nlseResidual_eq_norm_sq (β₂ γ : ℝ) (A : ℝ → ℝ → ℂ) (z t : ℝ) :
@@ -89,7 +88,7 @@ noncomputable def rescaledNlseResidual (u : ℝ → ℝ → ℂ) (x τ : ℝ) : 
 theorem rescaledNlseResidual_def (u : ℝ → ℝ → ℂ) (x τ : ℝ) :
     rescaledNlseResidual u x τ = Complex.I * deriv (fun s ↦ u s τ) x +
       deriv (fun σ ↦ deriv (fun s ↦ u x s) σ) τ +
-      2 * (Complex.normSq (u x τ) : ℂ) * u x τ := rfl
+      2 * (Complex.normSq (u x τ) : ℂ) * u x τ := by rfl
 
 /-- Reformulation of `rescaledNlseResidual` using `‖u x τ‖ ^ 2`. -/
 theorem rescaledNlseResidual_eq_norm_sq (u : ℝ → ℝ → ℂ) (x τ : ℝ) :
@@ -104,12 +103,12 @@ noncomputable def rescaledField (R ell ts : ℝ) (u : ℝ → ℝ → ℂ) (z t 
 
 /-- Definitional unfolding of `rescaledField` as a function. -/
 theorem rescaledField_def (R ell ts : ℝ) (u : ℝ → ℝ → ℂ) :
-    rescaledField R ell ts u = fun z t ↦ (√R : ℂ) * u (z / ell) (t / ts) := rfl
+    rescaledField R ell ts u = fun z t ↦ (√R : ℂ) * u (z / ell) (t / ts) := by rfl
 
 /-- Pointwise evaluation of `rescaledField`. -/
 @[simp]
 theorem rescaledField_apply (R ell ts : ℝ) (u : ℝ → ℝ → ℂ) (z t : ℝ) :
-    rescaledField R ell ts u z t = (√R : ℂ) * u (z / ell) (t / ts) := rfl
+    rescaledField R ell ts u z t = (√R : ℂ) * u (z / ell) (t / ts) := by rfl
 
 private lemma deriv_const_mul_comp_div (c : ℂ) (a x : ℝ) {g : ℝ → ℂ}
     (hg : DifferentiableAt ℝ g (x / a)) :
@@ -192,20 +191,21 @@ theorem nlseResidual_rescaledField_eq_zero_iff {β₂ γ R ell ts z t : ℝ} {u 
 noncomputable def rescaledNoiseVar (σSq R ts : ℝ) : ℝ := σSq / (R * ts)
 
 /-- Definitional unfolding of `rescaledNoiseVar`. -/
-theorem rescaledNoiseVar_def (σSq R ts : ℝ) : rescaledNoiseVar σSq R ts = σSq / (R * ts) := rfl
+theorem rescaledNoiseVar_def (σSq R ts : ℝ) : rescaledNoiseVar σSq R ts = σSq / (R * ts) := by rfl
 
 /-- Normalized signal spectral variance `D = P / (R * B * t_s)` per complex d.o.f. -/
 noncomputable def signalDiffusivity (P R B ts : ℝ) : ℝ := P / (R * B * ts)
 
 /-- Definitional unfolding of `signalDiffusivity`. -/
-theorem signalDiffusivity_def (P R B ts : ℝ) : signalDiffusivity P R B ts = P / (R * B * ts) := rfl
+theorem signalDiffusivity_def (P R B ts : ℝ) :
+    signalDiffusivity P R B ts = P / (R * B * ts) := by rfl
 
 /-- Canonical rescaling time unit `t_s = β₂ B / (γ P)`. -/
 noncomputable def canonicalTimeScale (β₂ γ P B : ℝ) : ℝ := β₂ * B / (γ * P)
 
 /-- Definitional unfolding of `canonicalTimeScale`. -/
 theorem canonicalTimeScale_def (β₂ γ P B : ℝ) :
-    canonicalTimeScale β₂ γ P B = β₂ * B / (γ * P) := rfl
+    canonicalTimeScale β₂ γ P B = β₂ * B / (γ * P) := by rfl
 
 /-- Positivity of `canonicalTimeScale` for positive physical parameters. -/
 theorem canonicalTimeScale_pos {β₂ γ P B : ℝ}
@@ -217,7 +217,7 @@ noncomputable def canonicalAmpScale (β₂ γ P B : ℝ) : ℝ := γ * P ^ 2 / (
 
 /-- Definitional unfolding of `canonicalAmpScale`. -/
 theorem canonicalAmpScale_def (β₂ γ P B : ℝ) :
-    canonicalAmpScale β₂ γ P B = γ * P ^ 2 / (β₂ * B ^ 2) := rfl
+    canonicalAmpScale β₂ γ P B = γ * P ^ 2 / (β₂ * B ^ 2) := by rfl
 
 /-- Positivity of `canonicalAmpScale` for positive physical parameters. -/
 theorem canonicalAmpScale_pos {β₂ γ P B : ℝ}
@@ -229,7 +229,7 @@ noncomputable def canonicalLengthScaleInv (β₂ γ P B : ℝ) : ℝ := (γ * P)
 
 /-- Definitional unfolding of `canonicalLengthScaleInv`. -/
 theorem canonicalLengthScaleInv_def (β₂ γ P B : ℝ) :
-    canonicalLengthScaleInv β₂ γ P B = (γ * P) ^ 2 / (2 * β₂ * B ^ 2) := rfl
+    canonicalLengthScaleInv β₂ γ P B = (γ * P) ^ 2 / (2 * β₂ * B ^ 2) := by rfl
 
 /-- Positivity of `canonicalLengthScaleInv` for positive physical parameters. -/
 theorem canonicalLengthScaleInv_pos {β₂ γ P B : ℝ}
@@ -242,7 +242,7 @@ noncomputable def canonicalRescaledAmpDist (L β₂ γ P B : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `canonicalRescaledAmpDist`. -/
 theorem canonicalRescaledAmpDist_def (L β₂ γ P B : ℝ) :
-    canonicalRescaledAmpDist L β₂ γ P B = L * canonicalLengthScaleInv β₂ γ P B := rfl
+    canonicalRescaledAmpDist L β₂ γ P B = L * canonicalLengthScaleInv β₂ γ P B := by rfl
 
 /-- Positivity of `canonicalRescaledAmpDist` for positive physical parameters. -/
 theorem canonicalRescaledAmpDist_pos {L β₂ γ P B : ℝ}
@@ -254,7 +254,7 @@ theorem canonicalRescaledAmpDist_pos {L β₂ γ P B : ℝ}
 def complexDof (B T : ℝ) : ℝ := B * T
 
 /-- Definitional unfolding of `complexDof`. -/
-theorem complexDof_def (B T : ℝ) : complexDof B T = B * T := rfl
+theorem complexDof_def (B T : ℝ) : complexDof B T = B * T := by rfl
 
 /-- Positivity of `complexDof` for positive bandwidth and duration. -/
 theorem complexDof_pos {B T : ℝ} (hB : 0 < B) (hT : 0 < T) : 0 < complexDof B T := mul_pos hB hT
@@ -267,7 +267,7 @@ noncomputable def noiseVarianceFromLoss (n_sp E_ph α_loss L : ℝ) : ℝ :=
 /-- Definitional unfolding of `noiseVarianceFromLoss`. -/
 theorem noiseVarianceFromLoss_def (n_sp E_ph α_loss L : ℝ) :
     noiseVarianceFromLoss n_sp E_ph α_loss L =
-      n_sp * E_ph * ((10 : ℝ) ^ (0.1 * α_loss * L) - 1) := rfl
+      n_sp * E_ph * ((10 : ℝ) ^ (0.1 * α_loss * L) - 1) := by rfl
 
 /-- Positivity of `noiseVarianceFromLoss` for positive physical parameters. -/
 theorem noiseVarianceFromLoss_pos {n_sp E_ph α_loss L : ℝ}
@@ -282,7 +282,7 @@ noncomputable def noiseVarianceExp (n_sp E_ph α_loss L : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `noiseVarianceExp`. -/
 theorem noiseVarianceExp_def (n_sp E_ph α_loss L : ℝ) :
-    noiseVarianceExp n_sp E_ph α_loss L = n_sp * E_ph * (Real.exp (α_loss * L) - 1) := rfl
+    noiseVarianceExp n_sp E_ph α_loss L = n_sp * E_ph * (Real.exp (α_loss * L) - 1) := by rfl
 
 /-- Positivity of `noiseVarianceExp` for positive physical parameters. -/
 theorem noiseVarianceExp_pos {n_sp E_ph α_loss L : ℝ}
@@ -390,10 +390,10 @@ theorem canonical_scaling_satisfies {β₂ γ P B : ℝ}
 noncomputable def bandlimitedDelta (Q t : ℝ) : ℝ := Q * Real.sinc (Q * t)
 
 /-- Definitional unfolding of `bandlimitedDelta` as a function of time `t`. -/
-theorem bandlimitedDelta_def (Q : ℝ) : bandlimitedDelta Q = fun t ↦ Q * Real.sinc (Q * t) := rfl
+theorem bandlimitedDelta_def (Q : ℝ) : bandlimitedDelta Q = fun t ↦ Q * Real.sinc (Q * t) := by rfl
 
 /-- Pointwise evaluation of `bandlimitedDelta`. -/
-theorem bandlimitedDelta_apply (Q t : ℝ) : bandlimitedDelta Q t = Q * Real.sinc (Q * t) := rfl
+theorem bandlimitedDelta_apply (Q t : ℝ) : bandlimitedDelta Q t = Q * Real.sinc (Q * t) := by rfl
 
 /-- Origin value `δ_Q(0) = Q`. -/
 @[simp, grind =]
@@ -450,7 +450,7 @@ noncomputable def invLocLength (D η : ℝ) : ℝ := (D / 2) * (Real.mulCoth (2 
 
 /-- Definitional unfolding of `invLocLength`. -/
 theorem invLocLength_def (D η : ℝ) :
-    invLocLength D η = (D / 2) * (Real.mulCoth (2 * η / D) - 1) := rfl
+    invLocLength D η = (D / 2) * (Real.mulCoth (2 * η / D) - 1) := by rfl
 
 /-- Vanishing on the real axis `κ(ξ + i · 0) = 0`. -/
 @[simp, grind =]
@@ -510,49 +510,49 @@ theorem tendsto_invLocLength_sub_atTop {D : ℝ} (hD : 0 < D) :
 def table1Beta2 : ℝ := 21.67
 
 /-- Definitional unfolding of `table1Beta2`. -/
-theorem table1Beta2_def : table1Beta2 = 21.67 := rfl
+theorem table1Beta2_def : table1Beta2 = 21.67 := by rfl
 
 /-- Table 1 Kerr nonlinearity parameter `γ = 1.27` (`W⁻¹ km⁻¹`). -/
 def table1Gamma : ℝ := 1.27
 
 /-- Definitional unfolding of `table1Gamma`. -/
-theorem table1Gamma_def : table1Gamma = 1.27 := rfl
+theorem table1Gamma_def : table1Gamma = 1.27 := by rfl
 
 /-- Table 1 signal and noise bandwidth `B = 100` (`GHz`). -/
 def table1Bandwidth : ℝ := 100
 
 /-- Definitional unfolding of `table1Bandwidth`. -/
-theorem table1Bandwidth_def : table1Bandwidth = 100 := rfl
+theorem table1Bandwidth_def : table1Bandwidth = 100 := by rfl
 
 /-- Table 1 amplifier spacing `L = 100` (`km`). -/
 def table1AmpDist : ℝ := 100
 
 /-- Definitional unfolding of `table1AmpDist`. -/
-theorem table1AmpDist_def : table1AmpDist = 100 := rfl
+theorem table1AmpDist_def : table1AmpDist = 100 := by rfl
 
 /-- Table 1 maximum number of amplifier spans `K_max = 20` (total distance `2000 km`). -/
 def table1MaxSpans : ℕ := 20
 
 /-- Definitional unfolding of `table1MaxSpans`. -/
-theorem table1MaxSpans_def : table1MaxSpans = 20 := rfl
+theorem table1MaxSpans_def : table1MaxSpans = 20 := by rfl
 
 /-- Table 1 photon energy `E_ph = 13.2 × 10⁻²⁰` J. -/
 def table1PhotonEnergy : ℝ := 13.2e-20
 
 /-- Definitional unfolding of `table1PhotonEnergy`. -/
-theorem table1PhotonEnergy_def : table1PhotonEnergy = 13.2e-20 := rfl
+theorem table1PhotonEnergy_def : table1PhotonEnergy = 13.2e-20 := by rfl
 
 /-- Table 1 spontaneous emission factor `n_sp = 1`. -/
 def table1EmissionFactor : ℝ := 1
 
 /-- Definitional unfolding of `table1EmissionFactor`. -/
-theorem table1EmissionFactor_def : table1EmissionFactor = 1 := rfl
+theorem table1EmissionFactor_def : table1EmissionFactor = 1 := by rfl
 
 /-- Table 1 fiber attenuation coefficient `α_loss = 0.2` (`dB / km`). -/
 def table1Attenuation : ℝ := 0.2
 
 /-- Definitional unfolding of `table1Attenuation`. -/
-theorem table1Attenuation_def : table1Attenuation = 0.2 := rfl
+theorem table1Attenuation_def : table1Attenuation = 0.2 := by rfl
 
 /-- Positivity of `table1Beta2`. -/
 theorem table1Beta2_pos : 0 < table1Beta2 := by dsimp [table1Beta2]; norm_num

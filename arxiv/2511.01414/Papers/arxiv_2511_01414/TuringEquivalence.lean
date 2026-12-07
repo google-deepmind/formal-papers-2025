@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Angelos Gkekas, Nikos A. Mitsiou, Ioannis
    Souldatos, George K. Karagiannidis, "On the Computability of Finding Capacity-Achieving
-   Codes", arXiv:2511.01414 (v1), https://arxiv.org/abs/2511.01414v1. Original paper copyright (c)
+   Codes", arXiv:2511.01414 (v2), https://arxiv.org/abs/2511.01414v2. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Data.Fintype.Prod
 
 Completes the Turing-machine characterization of general recursive partial functions in Section
 III.B of Gkekas, Mitsiou, Souldatos, and Karagiannidis, *On the Computability of Finding
-Capacity-Achieving Codes* (`arXiv:2511.01414v1`), under standard Lean axioms
+Capacity-Achieving Codes* (`arXiv:2511.01414v2`), under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 
 - `outputTM_reaches`: end-to-end reachability of `outputTM` from `coreOutputWord y` to
@@ -31,7 +31,7 @@ Capacity-Achieving Codes* (`arXiv:2511.01414v1`), under standard Lean axioms
 
 ## Source correspondence & errata
 
-From `main.tex` (`arXiv:2511.01414v1`), Section III.B.
+From `main.tex` (`arXiv:2511.01414v2`), Section III.B.
 Source discrepancies: None.
 -/
 

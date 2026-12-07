@@ -50,9 +50,9 @@ Brownian Motion* (`arXiv:2503.04575v3`, `Rybakov_arXiv_v3.tex`).
 
 Read against `Rybakov_arXiv_v3.tex` (`arXiv:2503.04575v3`):
 Section 2 (unlabelled displays for `k_H` and `a_H`, lines 105–112; covariance and `L²([0, T]²)`
-norm `\label{eqKHSquaredNorm}`, lines 123–134); Section 3
-(`\label{eqLinearIO}`–`\label{eqDefFBMFiniteOper}`, lines 149–168); Section 4 (`\label{eqFracInt}`,
-line 289; Remark 2 `\label{remOper}` and `\label{eqDefFBMFiniteOperNew}`, lines 392–418); Section 5,
+norm Eq. (4), lines 123–134); Section 3
+(Eqs. (6)–(7), lines 149–168); Section 4 (Eq. (20),
+line 289; Remark 2 and Eq. (23), lines 392–418); Section 5,
 Remark 3 (line 629).
 -/
 
@@ -332,7 +332,7 @@ def fbmKernelOp (H : ℝ) (g : ℝ → ℝ) (t : ℝ) : ℝ :=
 theorem fbmKernelOp_def (H : ℝ) (g : ℝ → ℝ) (t : ℝ) :
     fbmKernelOp H g t = ∫ τ in Set.Ioo 0 t, fbmKernel H t τ * g τ := by rfl
 
-/-- Four-operator Riemann–Liouville factorization of `𝒦_H` (`\label{eqDefFBMFiniteOper}`). -/
+/-- Four-operator Riemann–Liouville factorization of `𝒦_H` (Eq. (7)). -/
 def fbmFactoredOp (H : ℝ) (g : ℝ → ℝ) (t : ℝ) : ℝ :=
   if H < 1 / 2 then
     fbmKernelConst H *
@@ -425,7 +425,7 @@ theorem fbmFactoredOp_pow {H t : ℝ} (hH0 : 0 < H) (hH1 : H < 1) (ht : 0 < t) (
     rw [hG1, Real.Gamma_add_one hne, hG3, hGk1, ← hG2]
     field_simp [hfac_ne, hne]
 
-/-- Unified left four-operator factorization (`\label{eqDefFBMFiniteOperNew}`, Remark 2):
+/-- Unified left four-operator factorization (Eq. (23), Remark 2):
 for every `H ∈ (0, 1)`, `0 < t`, and `k : ℕ`,
 `a_H (𝒥_{0+}^{2H} ∘ 𝒜_{f_{1/2-H}} ∘ 𝒥_{0+}^{1/2-H} ∘ 𝒜_{f_{H-1/2}})(· ^ k)(t)
   = (𝒦_H (· ^ k))(t)`. -/
@@ -477,7 +477,7 @@ theorem fbmFactoredOp_unified_left {H t : ℝ} (hH0 : 0 < H) (hH1 : H < 1) (ht :
     have hGne2 : H + 1 / 2 + (k : ℝ) ≠ 0 := by linarith
     field_simp [hfac_ne, hGne1, hGne2]
 
-/-- Unified right four-operator factorization (`\label{eqDefFBMFiniteOperNew}`, Remark 2):
+/-- Unified right four-operator factorization (Eq. (23), Remark 2):
 for every `H ∈ (0, 1)`, `0 < t`, and `k : ℕ`,
 `a_H (𝒥_{0+}^1 ∘ 𝒜_{f_{H-1/2}} ∘ 𝒥_{0+}^{H-1/2} ∘ 𝒜_{f_{1/2-H}})(· ^ k)(t) = (𝒦_H (· ^ k))(t)`. -/
 theorem fbmFactoredOp_unified_right {H t : ℝ} (hH0 : 0 < H) (hH1 : H < 1) (ht : 0 < t) (k : ℕ) :

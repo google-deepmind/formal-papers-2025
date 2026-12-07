@@ -46,16 +46,15 @@ product spaces, specializing the reusable theory in
 ## Source correspondence
 
 Formalizes Section III.A (`ECC2025.tex`, lines 330–447: Equations (11)--(19) and Remark 2
-`\label{rem:conservativeness}` lines 437–447; Remark 3 lines 449–453 is a qualitative comparison
-with `[rabiee2025soft]` whose a priori $\tilde{\mathcal{S}}_\theta$ feasibility results reside in
-`CompactSoftMin` and `UnboundedSoftMin`) and Section III.B (lines 460–486: Equations (20)--(22))
-in `arXiv:2511.13499v2`.
+lines 437–447; Remark 3 lines 449–453 is a qualitative comparison with `[rabiee2025soft]` whose a
+priori $\tilde{\mathcal{S}}_\theta$ feasibility results reside in `CompactSoftMin` and
+`UnboundedSoftMin`) and Section III.B (lines 460–486: Equations (20)--(22)) in `arXiv:2511.13499v2`.
 
 ## Formalization Notes
 
-See `Papers/arxiv_2511_13499/README.md` (`## Formalization Notes`, item 2) for the Section III.A
-`\label{eq:safetyassumption}` (`ECC2025.tex:398–402`) counterexample and repair formalized in
-`CompactCounterexamples.lean` (`counterexample_strictSafety_not_strictLieBoundary`).
+See `README.md` (`## Formalization Notes`, item 2) for the Section III.A Eq. (16)
+(`ECC2025.tex:398–402`) counterexample and repair formalized in `CompactCounterexamples.lean`
+(`counterexample_strictSafety_not_strictLieBoundary`).
 -/
 
 public section
@@ -277,7 +276,7 @@ lemma softMinSet_subset_pointwiseSafeSet {θ : ℝ} (hθ : 0 < θ) (h : Fin N �
     {x : E | 0 ≤ softMin h θ x} ⊆ {x : E | 0 ≤ pointwiseMin h x} :=
   Dynamics.softMinSet_subset_pointwiseSafeSet hθ h
 
-/-- Two-sided conservativeness bound (`ECC2025.tex`, Remark `\label{rem:conservativeness}`,
+/-- Two-sided conservativeness bound (`ECC2025.tex`, Remark 2,
 lines 437–447): for `θ > 0`, `softMin h θ` satisfies
 `pointwiseMin h x - Real.log N / θ ≤ softMin h θ x ≤ pointwiseMin h x` for every `x` (and in
 particular on `safeSet (pointwiseMin h)`), and

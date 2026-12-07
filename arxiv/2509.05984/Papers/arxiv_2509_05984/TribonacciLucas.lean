@@ -30,7 +30,7 @@ repdigits* (`arXiv:2509.05984v1`). All results in this module rely solely on sta
 - `Papers.arxiv_2509_05984.repdigit`, `Papers.arxiv_2509_05984.palinRepdigitConcat`,
   `Papers.arxiv_2509_05984.IsPalinTwoDistinctRepdigits`: base-$10$ repdigits, palindromic
   concatenations, `Nat.repunit`, `Nat.IsRepdigit`, `Nat.IsPalindromicInBase`, and `Nat.digits 10`
-  characterizations, Eq. (3), and decimal magnitude bounds.
+  characterizations, Eq. (8), and decimal magnitude bounds.
 - `Papers.arxiv_2509_05984.tribonacciLucas_eq_palinRepdigitConcat_iff_of_le_500`,
   `Papers.arxiv_2509_05984.tribonacciLucas_eq_palinRepdigitConcat_iff_of_le_660`: verified
   classification showing that $S_8 = 131$ is the unique solution up to $n \le 500$ and $n \le 660$.
@@ -53,7 +53,7 @@ repdigits* (`arXiv:2509.05984v1`). All results in this module rely solely on sta
 
 ## Formalization Notes
 
-- In Section 1 (`\label{eq1}`, line 42), the displayed parameter constraints omit $d_1 \ne d_2$,
+- In Section 1 (Eq. (1), line 42), the displayed parameter constraints omit $d_1 \ne d_2$,
   which is stated in the main theorem ("two distinct repdigits", line 47) and in Section 3.1
   (line 219); `Papers.arxiv_2509_05984.IsPalinTwoDistinctRepdigits` includes `d₁ ≠ d₂`.
 - In Section 3.1 (lines 218–219), the subsection heading writes $n \in [0, 300]$ while the body

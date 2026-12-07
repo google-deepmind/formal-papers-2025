@@ -14,6 +14,7 @@ module
 public import Papers.arxiv_2509_21101.EqualAndSymmetric
 
 import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # Hermitian, Skew-Hermitian, $*$-Even, and $*$-Odd Structured Condition Numbers
@@ -21,7 +22,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 This module formalizes Section 3.2 of Kalita, Prajapati, and Sharma (*On structured condition
 number of rational matrix functions*, `arXiv:2509.21101`):
 
-1. **Theorem 3.5** (`\label{thm:herm}`): for a Hermitian RMF $G$ of degree $d \ge 1$ and a
+1. **Theorem 3.5**: for a Hermitian RMF $G$ of degree $d \ge 1$ and a
    normalized eigentriplet $(\lambda, x, y)$ satisfying Assumption `(2.1)`,
    - $\kappa^{\mathrm{Herm}}(\lambda, G) = \kappa(\lambda, G) \iff
        x^* y = 0 \lor \lambda \in \mathbb{R}$
@@ -29,27 +30,29 @@ number of rational matrix functions*, `arXiv:2509.21101`):
    - $\kappa^{\mathrm{Herm}}(0, G) = \kappa(0, G) \iff
        x^* y = 0 \lor \forall j,\, w_j(0) \in \mathbb{R}$
      (`scond_herm_zero_eq_ucond_iff`),
-   - $\frac{1}{2}\kappa(\lambda, G) \le \kappa^{\mathrm{Herm}}(\lambda, G)$
-     (`half_ucond_le_scond_herm`).
-2. **Theorem 3.6** (`\label{thm:herm1}`): reduction of skew-Hermitian, $*$-even, and $*$-odd
+   - $\frac{2}{\pi}\kappa(\lambda, G) \le \kappa^{\mathrm{Herm}}(\lambda, G)$
+     (`two_div_pi_ucond_le_scond_herm`, and corollary `half_ucond_le_scond_herm`).
+2. **Theorem 3.6**: reduction of skew-Hermitian, $*$-even, and $*$-odd
    structured condition numbers to the Hermitian case via $i G(z)$, $G(iz)$, and $i G(iz)$
    (`scond_sherm_eq`, `scond_starEven_eq`, `scond_starOdd_eq`).
 3. **Corollary 3.7**: equality characterizations for $\lambda \neq 0$ and $\lambda = 0$ and
-   the $\frac{1}{2}\kappa(\lambda, G) \le \kappa^{\mathbb{S}}(\lambda, G)$ lower bound for
+   the $\frac{2}{\pi}\kappa(\lambda, G) \le \kappa^{\mathbb{S}}(\lambda, G)$ lower bound for
    $\mathbb{S} \in \{\mathrm{SHerm}(n)^{d+m+1}, \mathbb{S}_e, \mathbb{S}_o\}$.
 
 ## Source correspondence
 
-- Theorem 3.5 (`\label{thm:herm}`): `scond_herm_eq_ucond_iff`, `scond_herm_zero_eq_ucond_iff`,
-  `half_ucond_le_scond_herm`.
-- Theorem 3.6 (`\label{thm:herm1}`): `scond_sherm_eq`, `scond_starEven_eq`, `scond_starOdd_eq`.
+- Theorem 3.5: `scond_herm_eq_ucond_iff`, `scond_herm_zero_eq_ucond_iff`,
+  `two_div_pi_ucond_le_scond_herm`, `half_ucond_le_scond_herm`.
+- Theorem 3.6: `scond_sherm_eq`, `scond_starEven_eq`, `scond_starOdd_eq`.
 - Corollary 3.7: `scond_sherm_eq_ucond_iff`, `scond_sherm_zero_eq_ucond_iff`,
   `scond_starEven_eq_ucond_iff`, `scond_starEven_zero_eq_ucond_iff`,
   `scond_starOdd_eq_ucond_iff`, `scond_starOdd_zero_eq_ucond_iff`,
-  `half_ucond_le_scond_sherm`, `half_ucond_le_scond_starEven`, `half_ucond_le_scond_starOdd`.
+  `two_div_pi_ucond_le_scond_sherm`, `two_div_pi_ucond_le_scond_starEven`,
+  `two_div_pi_ucond_le_scond_starOdd`, `half_ucond_le_scond_sherm`,
+  `half_ucond_le_scond_starEven`, `half_ucond_le_scond_starOdd`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_21101
 
@@ -93,13 +96,13 @@ theorem csign_mul_im_eq_zero_iff {u v : ℂ} (hv : v ≠ 0) :
 
 end ComplexPhaseHelpers
 
-/-! ### Theorem 3.5 (`\label{thm:herm}`): Hermitian Rational Matrix Functions -/
+/-! ### Theorem 3.5: Hermitian Rational Matrix Functions -/
 
 section Theorem35
 
 variable {d m n : ℕ}
 
-/-- **Theorem 3.5** (`\label{thm:herm}`, $\lambda \neq 0$): For a Hermitian RMF $G$ of degree
+/-- **Theorem 3.5** ($\lambda \neq 0$): For a Hermitian RMF $G$ of degree
 $d \ge 1$ and a normalized eigentriplet $(\lambda, x, y)$ with $\lambda \neq 0$ satisfying
 Assumption `(2.1)`, $\kappa^{\mathrm{Herm}}(\lambda, G) = \kappa(\lambda, G)$ if and only if
 $x^* y = 0$ or $\lambda \in \mathbb{R}$. -/
@@ -212,7 +215,7 @@ theorem scond_herm_eq_ucond_iff (G : RationalMatrixFunction d m n)
     choose Hj hHj_herm hHj_norm hHj_eq using hj_exists
     exact ⟨ω, ⟨Hk, Hj⟩, hω, ⟨hHk_herm, hHj_herm⟩, ⟨hHk_norm, hHj_norm⟩, hHk_eq, hHj_eq⟩
 
-/-- **Theorem 3.5** (`\label{thm:herm}`, $\lambda = 0$): For a Hermitian RMF $G$ and a
+/-- **Theorem 3.5** ($\lambda = 0$): For a Hermitian RMF $G$ and a
 normalized eigentriplet $(0, x, y)$ satisfying Assumption `(2.1)`,
 $\kappa^{\mathrm{Herm}}(0, G) = \kappa(0, G)$ if and only if $x^* y = 0$ or $w_j(0) \in \mathbb{R}$
 for all $j = 1, \dots, m$. -/
@@ -298,12 +301,14 @@ theorem scond_herm_zero_eq_ucond_iff (G : RationalMatrixFunction d m n)
     exact ⟨ω, ⟨fun _ ↦ H₀, Hj⟩, hω, ⟨fun _ ↦ hH₀_herm, hHj_herm⟩,
       ⟨fun _ ↦ hH₀_norm, hHj_norm⟩, hH₀_eq, hHj_eq⟩
 
-/-- **Theorem 3.5** (universal lower bound): For any RMF $G$, any $\lambda \in \mathbb{C}$, and
-unit vectors $x, y \in \mathbb{C}^n$,
-$\frac{1}{2}\kappa(\lambda, G) \le \kappa^{\mathrm{Herm}}(\lambda, G)$. -/
-theorem half_ucond_le_scond_herm (G : RationalMatrixFunction d m n) (lam : ℂ)
-    {x y : EuclideanSpace ℂ (Fin n)} (hx1 : ‖x‖ = 1) (hy1 : ‖y‖ = 1) :
-    (1 / 2 : ℝ) * ucond G lam x y ≤ scond (hermSet d m n) G lam x y := by
+/-- **Theorem 3.5** (universal lower bound): For any RMF $G$, any simple eigenvalue
+$\lambda \in \mathbb{C}$, and normalized eigentriplet $(\lambda, x, y)$,
+$\frac{2}{\pi}\kappa(\lambda, G) \le \kappa^{\mathrm{Herm}}(\lambda, G)$. -/
+theorem two_div_pi_ucond_le_scond_herm (G : RationalMatrixFunction d m n) {lam : ℂ}
+    (hsimple : G.IsSimpleEigenvalue lam) {x y : EuclideanSpace ℂ (Fin n)}
+    (htrip : G.IsEigenTriplet lam x y) :
+    (2 / Real.pi : ℝ) * ucond G lam x y ≤ scond (hermSet d m n) G lam x y := by
+  have ⟨_, hx1, hy1, _, _⟩ := htrip
   have h0_mem : ∃ H₀ : Matrix (Fin n) (Fin n) ℂ, H₀.IsHermitian ∧ ‖H₀‖ ≤ 1 ∧
       ⟪y, H₀.toEuclideanLin x⟫_ℂ = csign ⟪x, y⟫_ℂ := by
     have hmem : csign ⟪x, y⟫_ℂ ∈ structuredBilinearImage {A | A.IsHermitian} x y := by
@@ -313,152 +318,67 @@ theorem half_ucond_le_scond_herm (G : RationalMatrixFunction d m n) (lam : ℂ)
     simpa [structuredBilinearImage_def] using hmem
   obtain ⟨H₀, hH₀_herm, hH₀_norm, hH₀_inner⟩ := h0_mem
   have ⟨_, hbdd⟩ := scond_set_nonempty_bddAbove hermSet_isRealSubspace.zero_mem G lam hx1 hy1
-  let M : ℝ := sSup {r : ℝ | ∃ dG ∈ hermSet d m n, dG.InUnitBall ∧
-    r = ‖⟪y, (dG.evalAt G lam).toEuclideanLin x⟫_ℂ‖}
-  have hsign_bound : ∀ (ε : Fin (d + 1) → ℝ) (η : Fin m → ℝ),
-      (∀ k, |ε k| = 1) → (∀ j, |η j| = 1) →
-      ‖(∑ k : Fin (d + 1), (ε k : ℂ) * lam ^ k.1) +
-        ∑ j : Fin m, (η j : ℂ) * G.weight j lam‖ ≤ M := by
-    intro ε η hε hη
-    let dG : PerturbationTuple d m n := ⟨fun k ↦ (ε k : ℂ) • H₀, fun j ↦ (η j : ℂ) • H₀⟩
-    have hdGHerm : dG ∈ hermSet d m n := by
-      refine ⟨fun k ↦ ?_, fun j ↦ ?_⟩
-      · dsimp only [dG]
-        rw [Matrix.IsHermitian, Matrix.conjTranspose_smul, Complex.star_def,
-          Complex.conj_ofReal, hH₀_herm.eq]
-      · dsimp only [dG]
-        rw [Matrix.IsHermitian, Matrix.conjTranspose_smul, Complex.star_def,
-          Complex.conj_ofReal, hH₀_herm.eq]
-    have hdGball : dG.InUnitBall := by
-      refine ⟨fun k ↦ ?_, fun j ↦ ?_⟩
-      · rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, hε k, one_mul]; exact hH₀_norm
-      · rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, hη j, one_mul]; exact hH₀_norm
-    have heval : ⟪y, (dG.evalAt G lam).toEuclideanLin x⟫_ℂ =
-        csign ⟪x, y⟫_ℂ *
-          ((∑ k : Fin (d + 1), (ε k : ℂ) * lam ^ k.1) +
-            ∑ j : Fin m, (η j : ℂ) * G.weight j lam) := by
-      have hsplit : (dG.evalAt G lam).toEuclideanLin x =
-          (∑ k : Fin (d + 1), (lam ^ k.1 * (ε k : ℂ)) • H₀.toEuclideanLin x) +
-          (∑ j : Fin m, (G.weight j lam * (η j : ℂ)) • H₀.toEuclideanLin x) := by
-        apply WithLp.ofLp_injective 2
-        ext i
-        simp [dG, PerturbationTuple.evalAt_def, MatrixPolynomial.eval_def, Matrix.toLpLin_apply,
-          Matrix.smul_mulVec, Pi.smul_apply, smul_eq_mul, mul_assoc]
-      rw [hsplit, inner_add_right, inner_sum (𝕜 := ℂ), inner_sum (𝕜 := ℂ)]
-      simp only [inner_smul_right, hH₀_inner]
-      rw [← Finset.sum_mul, ← Finset.sum_mul, ← add_mul, mul_comm _ (csign _)]
-      congr 1
-      refine congrArg₂ (· + ·) (Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _)
-        (Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _)
-    have hnorm_eq : ‖⟪y, (dG.evalAt G lam).toEuclideanLin x⟫_ℂ‖ =
-        ‖(∑ k : Fin (d + 1), (ε k : ℂ) * lam ^ k.1) +
-          ∑ j : Fin m, (η j : ℂ) * G.weight j lam‖ := by
-      rw [heval, norm_mul, norm_csign, one_mul]
-    rw [← hnorm_eq]
-    exact le_csSup hbdd ⟨dG, hdGHerm, hdGball, rfl⟩
-  let εRe : Fin (d + 1) → ℝ := fun k ↦ if 0 ≤ (lam ^ k.1).re then 1 else -1
-  let ηRe : Fin m → ℝ := fun j ↦ if 0 ≤ (G.weight j lam).re then 1 else -1
-  have hRe_sum : (∑ k : Fin (d + 1), |(lam ^ k.1).re|) +
-      ∑ j : Fin m, |(G.weight j lam).re| ≤ M := by
-    have hb := hsign_bound εRe ηRe
-      (fun k ↦ by dsimp [εRe]; split_ifs <;> norm_num)
-      (fun j ↦ by dsimp [ηRe]; split_ifs <;> norm_num)
-    have hre_val : ((∑ k : Fin (d + 1), (εRe k : ℂ) * lam ^ k.1) +
-        ∑ j : Fin m, (ηRe j : ℂ) * G.weight j lam).re =
-        (∑ k : Fin (d + 1), |(lam ^ k.1).re|) + ∑ j : Fin m, |(G.weight j lam).re| := by
-      rw [Complex.add_re]
-      change Complex.reAddGroupHom (∑ k : Fin (d + 1), (εRe k : ℂ) * lam ^ k.1) +
-          Complex.reAddGroupHom (∑ j : Fin m, (ηRe j : ℂ) * G.weight j lam) = _
-      rw [map_sum, map_sum]
-      refine congrArg₂ (· + ·) ?_ ?_
-      · refine Finset.sum_congr rfl fun k _ ↦ ?_
-        change ((εRe k : ℂ) * lam ^ k.1).re = |(lam ^ k.1).re|
-        rw [Complex.re_ofReal_mul]
-        dsimp [εRe]; split_ifs with h
-        · rw [one_mul, abs_of_nonneg h]
-        · push Not at h; rw [neg_one_mul, abs_of_neg h]
-      · refine Finset.sum_congr rfl fun j _ ↦ ?_
-        change ((ηRe j : ℂ) * G.weight j lam).re = |(G.weight j lam).re|
-        rw [Complex.re_ofReal_mul]
-        dsimp [ηRe]; split_ifs with h
-        · rw [one_mul, abs_of_nonneg h]
-        · push Not at h; rw [neg_one_mul, abs_of_neg h]
-    calc (∑ k : Fin (d + 1), |(lam ^ k.1).re|) + ∑ j : Fin m, |(G.weight j lam).re|
-        ≤ |((∑ k : Fin (d + 1), (εRe k : ℂ) * lam ^ k.1) +
-            ∑ j : Fin m, (ηRe j : ℂ) * G.weight j lam).re| := by
-          rw [hre_val]; exact le_abs_self _
-      _ ≤ ‖(∑ k : Fin (d + 1), (εRe k : ℂ) * lam ^ k.1) +
-            ∑ j : Fin m, (ηRe j : ℂ) * G.weight j lam‖ := Complex.abs_re_le_norm _
-      _ ≤ M := hb
-  let εIm : Fin (d + 1) → ℝ := fun k ↦ if 0 ≤ (lam ^ k.1).im then 1 else -1
-  let ηIm : Fin m → ℝ := fun j ↦ if 0 ≤ (G.weight j lam).im then 1 else -1
-  have hIm_sum : (∑ k : Fin (d + 1), |(lam ^ k.1).im|) +
-      ∑ j : Fin m, |(G.weight j lam).im| ≤ M := by
-    have hb := hsign_bound εIm ηIm
-      (fun k ↦ by dsimp [εIm]; split_ifs <;> norm_num)
-      (fun j ↦ by dsimp [ηIm]; split_ifs <;> norm_num)
-    have him_val : ((∑ k : Fin (d + 1), (εIm k : ℂ) * lam ^ k.1) +
-        ∑ j : Fin m, (ηIm j : ℂ) * G.weight j lam).im =
-        (∑ k : Fin (d + 1), |(lam ^ k.1).im|) + ∑ j : Fin m, |(G.weight j lam).im| := by
-      rw [Complex.add_im]
-      change Complex.imAddGroupHom (∑ k : Fin (d + 1), (εIm k : ℂ) * lam ^ k.1) +
-          Complex.imAddGroupHom (∑ j : Fin m, (ηIm j : ℂ) * G.weight j lam) = _
-      rw [map_sum, map_sum]
-      refine congrArg₂ (· + ·) ?_ ?_
-      · refine Finset.sum_congr rfl fun k _ ↦ ?_
-        change ((εIm k : ℂ) * lam ^ k.1).im = |(lam ^ k.1).im|
-        rw [Complex.im_ofReal_mul]
-        dsimp [εIm]; split_ifs with h
-        · rw [one_mul, abs_of_nonneg h]
-        · push Not at h; rw [neg_one_mul, abs_of_neg h]
-      · refine Finset.sum_congr rfl fun j _ ↦ ?_
-        change ((ηIm j : ℂ) * G.weight j lam).im = |(G.weight j lam).im|
-        rw [Complex.im_ofReal_mul]
-        dsimp [ηIm]; split_ifs with h
-        · rw [one_mul, abs_of_nonneg h]
-        · push Not at h; rw [neg_one_mul, abs_of_neg h]
-    calc (∑ k : Fin (d + 1), |(lam ^ k.1).im|) + ∑ j : Fin m, |(G.weight j lam).im|
-        ≤ |((∑ k : Fin (d + 1), (εIm k : ℂ) * lam ^ k.1) +
-            ∑ j : Fin m, (ηIm j : ℂ) * G.weight j lam).im| := by
-          rw [him_val]; exact le_abs_self _
-      _ ≤ ‖(∑ k : Fin (d + 1), (εIm k : ℂ) * lam ^ k.1) +
-            ∑ j : Fin m, (ηIm j : ℂ) * G.weight j lam‖ := Complex.abs_im_le_norm _
-      _ ≤ M := hb
-  have hunstr_le : unstrWeightSum G lam ≤ 2 * M := by
-    rw [unstrWeightSum_def]
-    have hk_le : ∑ k : Fin (d + 1), ‖lam‖ ^ k.1 ≤
-        (∑ k : Fin (d + 1), |(lam ^ k.1).re|) + ∑ k : Fin (d + 1), |(lam ^ k.1).im| := by
-      rw [← Finset.sum_add_distrib]
-      refine Finset.sum_le_sum fun k _ ↦ ?_
-      rw [← norm_pow]
-      exact Complex.norm_le_abs_re_add_abs_im _
-    have hj_le : ∑ j : Fin m, ‖G.weight j lam‖ ≤
-        (∑ j : Fin m, |(G.weight j lam).re|) + ∑ j : Fin m, |(G.weight j lam).im| := by
-      rw [← Finset.sum_add_distrib]
-      refine Finset.sum_le_sum fun j _ ↦ Complex.norm_le_abs_re_add_abs_im _
-    linarith
-  rw [ucond_def, scond_def, scond_def]
-  have huniv_le : sSup {r : ℝ | ∃ dG ∈ (Set.univ : Set (PerturbationTuple d m n)),
-      dG.InUnitBall ∧ r = ‖⟪y, (dG.evalAt G lam).toEuclideanLin x⟫_ℂ‖} ≤
-      unstrWeightSum G lam := by
-    refine csSup_le ⟨0, 0, Set.mem_univ _, PerturbationTuple.zero_inUnitBall, by
-      simp [PerturbationTuple.evalAt_zero]⟩ ?_
-    rintro r ⟨dG, _, hdGball, rfl⟩
-    exact norm_inner_evalAt_le dG hdGball G lam hx1 hy1
-  have hden_nonneg : 0 ≤ ‖⟪y, (G.derivEval lam).toEuclideanLin x⟫_ℂ‖ := norm_nonneg _
-  calc (1 / 2 : ℝ) * (sSup {r : ℝ | ∃ dG ∈ (Set.univ : Set (PerturbationTuple d m n)),
-        dG.InUnitBall ∧ r = ‖⟪y, (dG.evalAt G lam).toEuclideanLin x⟫_ℂ‖} /
-        ‖⟪y, (G.derivEval lam).toEuclideanLin x⟫_ℂ‖)
-      ≤ (1 / 2 : ℝ) * (unstrWeightSum G lam /
-          ‖⟪y, (G.derivEval lam).toEuclideanLin x⟫_ℂ‖) :=
-        mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right huniv_le hden_nonneg) (by norm_num)
-    _ ≤ (1 / 2 : ℝ) * ((2 * M) / ‖⟪y, (G.derivEval lam).toEuclideanLin x⟫_ℂ‖) :=
-        mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hunstr_le hden_nonneg) (by norm_num)
-    _ = M / ‖⟪y, (G.derivEval lam).toEuclideanLin x⟫_ℂ‖ := by ring
+  let I := Fin (d + 1) ⊕ Fin m
+  let f : I → ℂ := Sum.elim (fun k ↦ lam ^ k.1) (fun j ↦ G.weight j lam)
+  obtain ⟨σ, hσ_sign, hσ_ge⟩ := exists_signs_norm_sum_ge_two_div_pi Finset.univ f
+  let dG : PerturbationTuple d m n :=
+    ⟨fun k ↦ (σ (Sum.inl k) : ℂ) • H₀, fun j ↦ (σ (Sum.inr j) : ℂ) • H₀⟩
+  have hdGHerm : dG ∈ hermSet d m n := by
+    refine ⟨fun k ↦ ?_, fun j ↦ ?_⟩ <;>
+    · dsimp only [dG]
+      rw [Matrix.IsHermitian, Matrix.conjTranspose_smul, Complex.star_def,
+        Complex.conj_ofReal, hH₀_herm.eq]
+  have hdGball : dG.InUnitBall := by
+    refine ⟨fun k ↦ ?_, fun j ↦ ?_⟩ <;>
+    · rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, hσ_sign, one_mul]; exact hH₀_norm
+  have heval : ⟪y, (dG.evalAt G lam).toEuclideanLin x⟫_ℂ =
+      csign ⟪x, y⟫_ℂ * ∑ i : I, (σ i : ℂ) * f i := by
+    have hsplit : (dG.evalAt G lam).toEuclideanLin x =
+        (∑ k : Fin (d + 1), (lam ^ k.1 * (σ (Sum.inl k) : ℂ)) • H₀.toEuclideanLin x) +
+        (∑ j : Fin m, (G.weight j lam * (σ (Sum.inr j) : ℂ)) • H₀.toEuclideanLin x) := by
+      apply WithLp.ofLp_injective 2
+      ext i
+      simp [dG, PerturbationTuple.evalAt_def, MatrixPolynomial.eval_def, Matrix.toLpLin_apply,
+        Matrix.smul_mulVec, Pi.smul_apply, smul_eq_mul, mul_assoc]
+    rw [hsplit, inner_add_right, inner_sum (𝕜 := ℂ), inner_sum (𝕜 := ℂ)]
+    simp only [inner_smul_right, hH₀_inner]
+    rw [← Finset.sum_mul, ← Finset.sum_mul, ← add_mul, mul_comm _ (csign _)]
+    congr 1
+    dsimp only [I, f]
+    rw [Fintype.sum_sum_type]
+    simp only [Sum.elim_inl, Sum.elim_inr]
+    refine congrArg₂ (· + ·) (Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _)
+      (Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _)
+  have hf_sum : ∑ i : I, ‖f i‖ = unstrWeightSum G lam := by
+    rw [Fintype.sum_sum_type, unstrWeightSum_def]
+    simp [f, norm_pow]
+  have hnorm_ge : (2 / Real.pi : ℝ) * unstrWeightSum G lam ≤
+      ‖⟪y, (dG.evalAt G lam).toEuclideanLin x⟫_ℂ‖ := by
+    rw [heval, norm_mul, norm_csign, one_mul, ← hf_sum]
+    exact hσ_ge
+  have hle_sup := le_csSup hbdd ⟨dG, hdGHerm, hdGball, rfl⟩
+  rw [ucond_eq G hsimple htrip,
+    scond_eq_scondVar hermSet_isRealSubspace.toIsRealCone G hsimple htrip, scondVar_def,
+    mul_div_assoc']
+  exact div_le_div_of_nonneg_right (hnorm_ge.trans hle_sup) (norm_nonneg _)
+
+/-- **Theorem 3.5** (universal $\frac{1}{2}$ lower bound corollary): For any RMF $G$, any simple
+eigenvalue $\lambda \in \mathbb{C}$, and normalized eigentriplet $(\lambda, x, y)$,
+$\frac{1}{2}\kappa(\lambda, G) \le \kappa^{\mathrm{Herm}}(\lambda, G)$. -/
+theorem half_ucond_le_scond_herm (G : RationalMatrixFunction d m n) {lam : ℂ}
+    (hsimple : G.IsSimpleEigenvalue lam) {x y : EuclideanSpace ℂ (Fin n)}
+    (htrip : G.IsEigenTriplet lam x y) :
+    (1 / 2 : ℝ) * ucond G lam x y ≤ scond (hermSet d m n) G lam x y := by
+  have h2pi := two_div_pi_ucond_le_scond_herm G hsimple htrip
+  have hu : 0 ≤ ucond G lam x y := (ucond_pos G hsimple htrip).le
+  have hconst : (1 / 2 : ℝ) ≤ 2 / Real.pi := by
+    rw [div_le_div_iff₀ (by norm_num) Real.pi_pos]
+    linarith [Real.pi_lt_four]
+  exact (mul_le_mul_of_nonneg_right hconst hu).trans h2pi
 
 end Theorem35
 
-/-! ### Theorem 3.6 (`\label{thm:herm1}`) and Corollary 3.7 -/
+/-! ### Theorem 3.6 and Corollary 3.7 -/
 
 section Theorem36AndCorollary37
 
@@ -476,11 +396,13 @@ noncomputable def smulI (G : RationalMatrixFunction d m n) : RationalMatrixFunct
 
 @[simp]
 theorem smulI_weight (G : RationalMatrixFunction d m n) (j : Fin m) (z : ℂ) :
-    G.smulI.weight j z = G.weight j z := rfl
+    G.smulI.weight j z = G.weight j z := by
+  rw [G.smulI.weight_def, G.weight_def]; dsimp [smulI]
 
 @[simp]
 theorem smulI_weightDeriv (G : RationalMatrixFunction d m n) (j : Fin m) (z : ℂ) :
-    G.smulI.weightDeriv j z = G.weightDeriv j z := rfl
+    G.smulI.weightDeriv j z = G.weightDeriv j z := by
+  rw [G.smulI.weightDeriv_def, G.weightDeriv_def]; dsimp [smulI]
 
 theorem smulI_eval (G : RationalMatrixFunction d m n) (z : ℂ) :
     G.smulI.eval z = Complex.I • G.eval z := by
@@ -508,7 +430,7 @@ theorem smulI_derivEval (G : RationalMatrixFunction d m n) (z : ℂ) :
 
 theorem isSkewHermitianRMF_iff_smulI_isHermitianRMF (G : RationalMatrixFunction d m n) :
     G.IsSkewHermitianRMF ↔ G.smulI.IsHermitianRMF := by
-  simp only [isSkewHermitianRMF_def, isHermitianRMF_def, smulI_weight]
+  simp only [G.isSkewHermitianRMF_def, G.smulI.isHermitianRMF_def, smulI_weight]
   dsimp only [smulI]
   simp only [isSkewHermitian_iff_isHermitian_I_smul]
 
@@ -603,10 +525,9 @@ private theorem analyticOrderAt_eq_one_of_deriv_ne_zero {f : ℂ → ℂ} {z : �
   have hlt2 : analyticOrderAt f z < 2 := lt_of_not_ge hnot2
   exact le_antisymm (Order.le_of_lt_add_one hlt2) hle1
 
-theorem smulI_satisfiesAssumption (G : RationalMatrixFunction d m n) {lam : ℂ}
-    (hassump : G.SatisfiesAssumption lam) : G.smulI.SatisfiesAssumption lam := by
-  refine ⟨?_, hassump.2.1, hassump.2.2⟩
-  obtain ⟨⟨z₀, hz₀_pole, hz₀_det⟩, hpole, hord⟩ := hassump.1
+theorem smulI_isSimpleEigenvalue (G : RationalMatrixFunction d m n) {lam : ℂ}
+    (hsimple : G.IsSimpleEigenvalue lam) : G.smulI.IsSimpleEigenvalue lam := by
+  obtain ⟨⟨z₀, hz₀_pole, hz₀_det⟩, hpole, hord⟩ := hsimple
   refine ⟨⟨z₀, hz₀_pole, ?_⟩, hpole, ?_⟩
   · rw [smulI_eval, Matrix.det_smul, Fintype.card_fin]
     exact mul_ne_zero (pow_ne_zero n Complex.I_ne_zero) hz₀_det
@@ -619,6 +540,10 @@ theorem smulI_satisfiesAssumption (G : RationalMatrixFunction d m n) {lam : ℂ}
       (analyticAt_const.analyticOrderAt_eq_zero).mpr (pow_ne_zero n Complex.I_ne_zero),
       zero_add]
     exact hord
+
+theorem smulI_satisfiesAssumption (G : RationalMatrixFunction d m n) {lam : ℂ}
+    (hassump : G.SatisfiesAssumption lam) : G.smulI.SatisfiesAssumption lam :=
+  ⟨G.smulI_isSimpleEigenvalue hassump.1, hassump.2.1, hassump.2.2⟩
 
 theorem smulI_isEigenTriplet (G : RationalMatrixFunction d m n) {lam : ℂ}
     {x y : EuclideanSpace ℂ (Fin n)} (htrip : G.IsEigenTriplet lam x y) :
@@ -654,7 +579,8 @@ theorem substI_weight (G : RationalMatrixFunction d m n) (isEvenWeight : Fin m �
     (G.substI isEvenWeight).weight j z =
       if isEvenWeight j then G.weight j (Complex.I * z)
       else Complex.I * G.weight j (Complex.I * z) := by
-  dsimp only [substI, weight]
+  rw [(G.substI isEvenWeight).weight_def, G.weight_def]
+  dsimp only [substI]
   split_ifs <;>
     simp [Polynomial.eval_comp, Polynomial.eval_monomial, div_eq_mul_inv, mul_assoc]
 
@@ -759,10 +685,10 @@ theorem substI_isEigenTriplet (G : RationalMatrixFunction d m n) (isEvenWeight :
   · rw [substI_eval, harg]; exact hGx
   · rw [substI_eval, harg]; exact hGy
 
-theorem substI_satisfiesAssumption (G : RationalMatrixFunction d m n) (isEvenWeight : Fin m → Bool)
-    {lam : ℂ} (hassump : G.SatisfiesAssumption lam) :
-    (G.substI isEvenWeight).SatisfiesAssumption (-Complex.I * lam) := by
-  obtain ⟨⟨⟨z₀, hz₀_pole, hz₀_det⟩, hpole, hord⟩, hw_ne, _⟩ := hassump
+theorem substI_isSimpleEigenvalue (G : RationalMatrixFunction d m n)
+    (isEvenWeight : Fin m → Bool) {lam : ℂ} (hsimple : G.IsSimpleEigenvalue lam) :
+    (G.substI isEvenWeight).IsSimpleEigenvalue (-Complex.I * lam) := by
+  obtain ⟨⟨z₀, hz₀_pole, hz₀_det⟩, hpole, hord⟩ := hsimple
   have harg : Complex.I * (-Complex.I * lam) = lam := by
     calc Complex.I * (-Complex.I * lam) = -(Complex.I * Complex.I) * lam := by ring
       _ = lam := by rw [Complex.I_mul_I]; ring
@@ -781,248 +707,292 @@ theorem substI_satisfiesAssumption (G : RationalMatrixFunction d m n) (isEvenWei
       rw [harg_z₀] at hj
       exact hz₀_pole ⟨j, hj⟩
     · rw [substI_eval, harg_z₀]; exact hz₀_det
-  refine ⟨⟨hreg', hpole', ?_⟩, ?_, hpole'⟩
-  · have hana_orig : AnalyticAt ℂ (fun w ↦ (G.eval w).det) lam := G.analyticAt_det_eval hpole
-    have hdet0 : (G.eval lam).det = 0 := by
-      by_contra hne
-      rw [hana_orig.analyticOrderAt_eq_zero.mpr hne] at hord
-      exact absurd hord (by decide)
-    have hderiv_orig : deriv (fun w ↦ (G.eval w).det) lam ≠ 0 := by
-      intro hd0
-      have h1le : (1 : ℕ∞) ≤ analyticOrderAt (deriv fun w ↦ (G.eval w).det) lam :=
-        Order.one_le_iff_ne_zero.mpr (hana_orig.deriv.analyticOrderAt_ne_zero.mpr hd0)
-      have hge2 : (2 : ℕ∞) ≤ analyticOrderAt (fun w ↦ (G.eval w).det) lam :=
-        (analyticOrderAt_deriv_ge_iff hana_orig hdet0 (n := 1)).mp h1le
-      rw [hord] at hge2
-      exact absurd hge2 (by decide)
-    have hana_sub : AnalyticAt ℂ (fun z ↦ ((G.substI isEvenWeight).eval z).det)
-        (-Complex.I * lam) :=
-      (G.substI isEvenWeight).analyticAt_det_eval hpole'
-    have hsub0 : ((G.substI isEvenWeight).eval (-Complex.I * lam)).det = 0 := by
-      rw [substI_eval, harg]; exact hdet0
-    have hderiv_sub :
-        deriv (fun z ↦ ((G.substI isEvenWeight).eval z).det) (-Complex.I * lam) ≠ 0 := by
-      have hcomp : (fun z ↦ ((G.substI isEvenWeight).eval z).det) =
-          (fun w ↦ (G.eval w).det) ∘ (fun z ↦ Complex.I * z) := by
-        ext z; simp [substI_eval]
-      have hd_inner : HasDerivAt (fun z : ℂ ↦ Complex.I * z) Complex.I (-Complex.I * lam) := by
-        simpa using HasDerivAt.const_mul Complex.I (hasDerivAt_id (-Complex.I * lam))
-      have hd_outer : HasDerivAt (fun w ↦ (G.eval w).det)
-          (deriv (fun w ↦ (G.eval w).det) lam) (Complex.I * (-Complex.I * lam)) := by
-        rw [harg]; exact hana_orig.differentiableAt.hasDerivAt
-      have hd_tot := hd_outer.comp (-Complex.I * lam) hd_inner
-      rw [hcomp, hd_tot.deriv]
-      exact mul_ne_zero hderiv_orig Complex.I_ne_zero
-    exact analyticOrderAt_eq_one_of_deriv_ne_zero hana_sub hsub0 hderiv_sub
-  · intro j
-    rw [substI_weight, harg]
-    split_ifs
-    · exact hw_ne j
-    · exact mul_ne_zero Complex.I_ne_zero (hw_ne j)
+  refine ⟨hreg', hpole', ?_⟩
+  have hana_orig : AnalyticAt ℂ (fun w ↦ (G.eval w).det) lam := G.analyticAt_det_eval hpole
+  have hdet0 : (G.eval lam).det = 0 := by
+    by_contra hne
+    rw [hana_orig.analyticOrderAt_eq_zero.mpr hne] at hord
+    exact absurd hord (by decide)
+  have hderiv_orig : deriv (fun w ↦ (G.eval w).det) lam ≠ 0 := by
+    intro hd0
+    have h1le : (1 : ℕ∞) ≤ analyticOrderAt (deriv fun w ↦ (G.eval w).det) lam :=
+      Order.one_le_iff_ne_zero.mpr (hana_orig.deriv.analyticOrderAt_ne_zero.mpr hd0)
+    have hge2 : (2 : ℕ∞) ≤ analyticOrderAt (fun w ↦ (G.eval w).det) lam :=
+      (analyticOrderAt_deriv_ge_iff hana_orig hdet0 (n := 1)).mp h1le
+    rw [hord] at hge2
+    exact absurd hge2 (by decide)
+  have hana_sub : AnalyticAt ℂ (fun z ↦ ((G.substI isEvenWeight).eval z).det)
+      (-Complex.I * lam) :=
+    (G.substI isEvenWeight).analyticAt_det_eval hpole'
+  have hsub0 : ((G.substI isEvenWeight).eval (-Complex.I * lam)).det = 0 := by
+    rw [substI_eval, harg]; exact hdet0
+  have hderiv_sub :
+      deriv (fun z ↦ ((G.substI isEvenWeight).eval z).det) (-Complex.I * lam) ≠ 0 := by
+    have hcomp : (fun z ↦ ((G.substI isEvenWeight).eval z).det) =
+        (fun w ↦ (G.eval w).det) ∘ (fun z ↦ Complex.I * z) := by
+      ext z; simp [substI_eval]
+    have hd_inner : HasDerivAt (fun z : ℂ ↦ Complex.I * z) Complex.I (-Complex.I * lam) := by
+      simpa using HasDerivAt.const_mul Complex.I (hasDerivAt_id (-Complex.I * lam))
+    have hd_outer : HasDerivAt (fun w ↦ (G.eval w).det)
+        (deriv (fun w ↦ (G.eval w).det) lam) (Complex.I * (-Complex.I * lam)) := by
+      rw [harg]; exact hana_orig.differentiableAt.hasDerivAt
+    have hd_tot := hd_outer.comp (-Complex.I * lam) hd_inner
+    rw [hcomp, hd_tot.deriv]
+    exact mul_ne_zero hderiv_orig Complex.I_ne_zero
+  exact analyticOrderAt_eq_one_of_deriv_ne_zero hana_sub hsub0 hderiv_sub
+
+theorem substI_satisfiesAssumption (G : RationalMatrixFunction d m n) (isEvenWeight : Fin m → Bool)
+    {lam : ℂ} (hassump : G.SatisfiesAssumption lam) :
+    (G.substI isEvenWeight).SatisfiesAssumption (-Complex.I * lam) := by
+  have hsimple' := G.substI_isSimpleEigenvalue isEvenWeight hassump.1
+  have harg : Complex.I * (-Complex.I * lam) = lam := by
+    calc Complex.I * (-Complex.I * lam) = -(Complex.I * Complex.I) * lam := by ring
+      _ = lam := by rw [Complex.I_mul_I]; ring
+  refine ⟨hsimple', ?_, hsimple'.2.1⟩
+  intro j
+  rw [substI_weight, harg]
+  split_ifs
+  · exact hassump.2.1 j
+  · exact mul_ne_zero Complex.I_ne_zero (hassump.2.1 j)
 
 end RationalMatrixFunction
 
-/-- **Theorem 3.6(1)** (`\label{thm:herm1}`):
+private theorem toEuclideanLin_smul_c (c : ℂ) (M : Matrix (Fin n) (Fin n) ℂ)
+    (v : EuclideanSpace ℂ (Fin n)) :
+    (c • M).toEuclideanLin v = c • M.toEuclideanLin v := by
+  apply WithLp.ofLp_injective 2; ext i; simp [Matrix.toLpLin_apply]
+
+private theorem toEuclideanLin_add_c (A B : Matrix (Fin n) (Fin n) ℂ)
+    (v : EuclideanSpace ℂ (Fin n)) :
+    (A + B).toEuclideanLin v = A.toEuclideanLin v + B.toEuclideanLin v := by
+  apply WithLp.ofLp_injective 2; ext i; simp [Matrix.toLpLin_apply]
+
+private theorem evalAt_smulI (G : RationalMatrixFunction d m n)
+    (dG : PerturbationTuple d m n) (z : ℂ) :
+    (⟨fun k ↦ Complex.I • dG.dPoly k, fun j ↦ Complex.I • dG.dRat j⟩ :
+      PerturbationTuple d m n).evalAt G.smulI z = Complex.I • dG.evalAt G z := by
+  ext a b
+  simp only [PerturbationTuple.evalAt_def, MatrixPolynomial.eval_def, Matrix.add_apply,
+    Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, RationalMatrixFunction.smulI_weight]
+  rw [mul_add, Finset.mul_sum, Finset.mul_sum]
+  refine congrArg₂ (· + ·)
+    (Finset.sum_congr rfl fun _ _ ↦ by ring) (Finset.sum_congr rfl fun _ _ ↦ by ring)
+
+private theorem perturbedEigenSet_smulI {S₁ S₂ : Set (PerturbationTuple d m n)}
+    (hbij : ∀ dG : PerturbationTuple d m n, dG ∈ S₁ ↔
+      (⟨fun k ↦ Complex.I • dG.dPoly k, fun j ↦ Complex.I • dG.dRat j⟩ :
+        PerturbationTuple d m n) ∈ S₂)
+    (G : RationalMatrixFunction d m n) (lam : ℂ) (x : EuclideanSpace ℂ (Fin n))
+    (δ ε : ℝ) :
+    perturbedEigenSet S₁ G lam x δ ε = perturbedEigenSet S₂ G.smulI lam x δ ε := by
+  ext r
+  constructor
+  · rintro ⟨dlam, dx, dG, hdlam, hdx, hdG, hdGball, heq, rfl⟩
+    let dH : PerturbationTuple d m n :=
+      ⟨fun k ↦ Complex.I • dG.dPoly k, fun j ↦ Complex.I • dG.dRat j⟩
+    refine ⟨dlam, dx, dH, hdlam, hdx, (hbij dG).mp hdG, ⟨fun k ↦ ?_, fun j ↦ ?_⟩, ?_, rfl⟩
+    · change ‖Complex.I • dG.dPoly k‖ ≤ ε
+      rw [norm_smul, Complex.norm_I, one_mul]; exact hdGball.1 k
+    · change ‖Complex.I • dG.dRat j‖ ≤ ε
+      rw [norm_smul, Complex.norm_I, one_mul]; exact hdGball.2 j
+    · have hsum : G.smulI.eval (lam + dlam) + dH.evalAt G.smulI (lam + dlam) =
+          Complex.I • (G.eval (lam + dlam) + dG.evalAt G (lam + dlam)) := by
+        rw [G.smulI_eval, evalAt_smulI, smul_add]
+      rw [hsum, toEuclideanLin_smul_c, heq, smul_zero]
+  · rintro ⟨dlam, dx, dH, hdlam, hdx, hdH, hdHball, heq, rfl⟩
+    let dG : PerturbationTuple d m n :=
+      ⟨fun k ↦ (-Complex.I) • dH.dPoly k, fun j ↦ (-Complex.I) • dH.dRat j⟩
+    have hdH_eq : (⟨fun k ↦ Complex.I • dG.dPoly k, fun j ↦ Complex.I • dG.dRat j⟩ :
+        PerturbationTuple d m n) = dH := by
+      ext k a b
+      · dsimp [dG]
+        calc (Complex.I • (-Complex.I) • dH.dPoly k) a b
+            = -(Complex.I * Complex.I) * dH.dPoly k a b := by
+                simp only [Matrix.smul_apply, smul_eq_mul]; ring
+          _ = dH.dPoly k a b := by rw [Complex.I_mul_I]; ring
+      · dsimp [dG]
+        calc (Complex.I • (-Complex.I) • dH.dRat k) a b
+            = -(Complex.I * Complex.I) * dH.dRat k a b := by
+                simp only [Matrix.smul_apply, smul_eq_mul]; ring
+          _ = dH.dRat k a b := by rw [Complex.I_mul_I]; ring
+    refine ⟨dlam, dx, dG, hdlam, hdx, (hbij dG).mpr (hdH_eq ▸ hdH),
+      ⟨fun k ↦ ?_, fun j ↦ ?_⟩, ?_, rfl⟩
+    · change ‖(-Complex.I) • dH.dPoly k‖ ≤ ε
+      rw [norm_smul, norm_neg, Complex.norm_I, one_mul]; exact hdHball.1 k
+    · change ‖(-Complex.I) • dH.dRat j‖ ≤ ε
+      rw [norm_smul, norm_neg, Complex.norm_I, one_mul]; exact hdHball.2 j
+    · have hsum : G.smulI.eval (lam + dlam) + dH.evalAt G.smulI (lam + dlam) =
+          Complex.I • (G.eval (lam + dlam) + dG.evalAt G (lam + dlam)) := by
+        rw [← hdH_eq, G.smulI_eval, evalAt_smulI, smul_add]
+      rw [hsum, toEuclideanLin_smul_c, smul_eq_zero] at heq
+      exact heq.resolve_left Complex.I_ne_zero
+
+private noncomputable def substIPerturb (isEvenWeight : Fin m → Bool)
+    (dG : PerturbationTuple d m n) : PerturbationTuple d m n :=
+  ⟨fun k ↦ (Complex.I ^ k.1) • dG.dPoly k,
+   fun j ↦ if isEvenWeight j then dG.dRat j else (-Complex.I) • dG.dRat j⟩
+
+private theorem evalAt_substIPerturb (G : RationalMatrixFunction d m n)
+    (isEvenWeight : Fin m → Bool) (dG : PerturbationTuple d m n) (z : ℂ) :
+    (substIPerturb isEvenWeight dG).evalAt (G.substI isEvenWeight) z =
+      dG.evalAt G (Complex.I * z) := by
+  ext a b
+  simp only [PerturbationTuple.evalAt_def, MatrixPolynomial.eval_def, Matrix.add_apply,
+    Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, G.substI_weight, substIPerturb]
+  refine congrArg₂ (· + ·) ?_ ?_
+  · refine Finset.sum_congr rfl fun k _ ↦ ?_
+    rw [mul_pow]; ring
+  · refine Finset.sum_congr rfl fun j _ ↦ ?_
+    split_ifs
+    · rfl
+    · calc (Complex.I * G.weight j (Complex.I * z)) * ((-Complex.I) * dG.dRat j a b)
+          = (-(Complex.I * Complex.I)) * (G.weight j (Complex.I * z) * dG.dRat j a b) := by ring
+        _ = G.weight j (Complex.I * z) * dG.dRat j a b := by rw [Complex.I_mul_I]; ring
+
+private theorem perturbedEigenSet_substI (isEvenWeight : Fin m → Bool)
+    {S₁ S₂ : Set (PerturbationTuple d m n)}
+    (hbij : ∀ dG : PerturbationTuple d m n, dG ∈ S₁ ↔ substIPerturb isEvenWeight dG ∈ S₂)
+    (G : RationalMatrixFunction d m n) (lam : ℂ) (x : EuclideanSpace ℂ (Fin n))
+    (δ ε : ℝ) :
+    perturbedEigenSet S₁ G lam x δ ε =
+      perturbedEigenSet S₂ (G.substI isEvenWeight) (-Complex.I * lam) x δ ε := by
+  ext r
+  constructor
+  · rintro ⟨dlam, dx, dG, hdlam, hdx, hdG, hdGball, heq, rfl⟩
+    let dlam' : ℂ := -Complex.I * dlam
+    have hnorm' : ‖dlam'‖ = ‖dlam‖ := by
+      dsimp [dlam']; rw [norm_mul, norm_neg, Complex.norm_I, one_mul]
+    have harg : Complex.I * (-Complex.I * lam + dlam') = lam + dlam := by
+      dsimp [dlam']
+      calc Complex.I * (-Complex.I * lam + -Complex.I * dlam)
+          = -(Complex.I * Complex.I) * (lam + dlam) := by ring
+        _ = lam + dlam := by rw [Complex.I_mul_I]; ring
+    refine ⟨dlam', dx, substIPerturb isEvenWeight dG, hnorm' ▸ hdlam, hdx,
+      (hbij dG).mp hdG, ⟨fun k ↦ ?_, fun j ↦ ?_⟩, ?_, by rw [hnorm']⟩
+    · change ‖(Complex.I ^ k.1) • dG.dPoly k‖ ≤ ε
+      rw [norm_smul, norm_pow, Complex.norm_I, one_pow, one_mul]; exact hdGball.1 k
+    · dsimp only [substIPerturb]; split_ifs
+      · exact hdGball.2 j
+      · rw [norm_smul, norm_neg, Complex.norm_I, one_mul]; exact hdGball.2 j
+    · rw [G.substI_eval, evalAt_substIPerturb, harg]; exact heq
+  · rintro ⟨dlam', dx, dH, hdlam', hdx, hdH, hdHball, heq, rfl⟩
+    let dlam : ℂ := Complex.I * dlam'
+    have hnorm : ‖dlam‖ = ‖dlam'‖ := by
+      dsimp [dlam]; rw [norm_mul, Complex.norm_I, one_mul]
+    let dG : PerturbationTuple d m n :=
+      ⟨fun k ↦ ((-Complex.I) ^ k.1) • dH.dPoly k,
+       fun j ↦ if isEvenWeight j then dH.dRat j else Complex.I • dH.dRat j⟩
+    have hdH_eq : substIPerturb isEvenWeight dG = dH := by
+      ext k a b
+      · dsimp [substIPerturb, dG]
+        simp only [← mul_assoc, ← mul_pow]
+        have h1 : Complex.I * (-Complex.I) = 1 := by
+          rw [mul_neg, Complex.I_mul_I, neg_neg]
+        rw [h1, one_pow, one_mul]
+      · dsimp [substIPerturb, dG]
+        split_ifs
+        · rfl
+        · simp only [Matrix.smul_apply, smul_eq_mul, ← mul_assoc]
+          have h1 : -Complex.I * Complex.I = 1 := by
+            rw [neg_mul, Complex.I_mul_I, neg_neg]
+          rw [h1, one_mul]
+    have harg : Complex.I * (-Complex.I * lam + dlam') = lam + dlam := by
+      dsimp [dlam]
+      calc Complex.I * (-Complex.I * lam + dlam')
+          = -(Complex.I * Complex.I) * lam + Complex.I * dlam' := by ring
+        _ = lam + Complex.I * dlam' := by rw [Complex.I_mul_I]; ring
+    refine ⟨dlam, dx, dG, hnorm ▸ hdlam', hdx, (hbij dG).mpr (hdH_eq ▸ hdH),
+      ⟨fun k ↦ ?_, fun j ↦ ?_⟩, ?_, by rw [hnorm]⟩
+    · change ‖((-Complex.I) ^ k.1) • dH.dPoly k‖ ≤ ε
+      rw [norm_smul, norm_pow, norm_neg, Complex.norm_I, one_pow, one_mul]; exact hdHball.1 k
+    · dsimp only [dG]; split_ifs
+      · exact hdHball.2 j
+      · rw [norm_smul, Complex.norm_I, one_mul]; exact hdHball.2 j
+    · rw [← hdH_eq, G.substI_eval, evalAt_substIPerturb, harg] at heq
+      exact heq
+
+/-- **Theorem 3.6(1)**:
 $\kappa^{\mathrm{SHerm}}(\lambda, G) = \kappa^{\mathrm{Herm}}(\lambda, i G)$. -/
 theorem scond_sherm_eq (G : RationalMatrixFunction d m n) (lam : ℂ)
     (x y : EuclideanSpace ℂ (Fin n)) :
     scond (shermSet d m n) G lam x y = scond (hermSet d m n) G.smulI lam x y := by
   rw [scond_def, scond_def]
-  have hden : ‖⟪y, (G.smulI.derivEval lam).toEuclideanLin x⟫_ℂ‖ =
-      ‖⟪y, (G.derivEval lam).toEuclideanLin x⟫_ℂ‖ := by
-    rw [G.smulI_derivEval]
-    simp [map_smul, inner_smul_right]
-  rw [hden]
-  congr 2
-  refine Set.ext fun r ↦ ?_
-  constructor
-  · rintro ⟨dG, hdG, hdGball, rfl⟩
-    let dH : PerturbationTuple d m n :=
-      ⟨fun k ↦ Complex.I • dG.dPoly k, fun j ↦ Complex.I • dG.dRat j⟩
-    refine ⟨dH, ?_, ?_, ?_⟩
-    · exact ⟨fun k ↦ isSkewHermitian_iff_isHermitian_I_smul.mp (hdG.1 k),
-        fun j ↦ isSkewHermitian_iff_isHermitian_I_smul.mp (hdG.2 j)⟩
-    · refine ⟨fun k ↦ ?_, fun j ↦ ?_⟩
-      · change ‖Complex.I • dG.dPoly k‖ ≤ 1
-        rw [norm_smul, Complex.norm_I, one_mul]; exact hdGball.1 k
-      · change ‖Complex.I • dG.dRat j‖ ≤ 1
-        rw [norm_smul, Complex.norm_I, one_mul]; exact hdGball.2 j
-    · have heval : dH.evalAt G.smulI lam = Complex.I • dG.evalAt G lam := by
-        ext a b
-        simp only [PerturbationTuple.evalAt_def, MatrixPolynomial.eval_def,
-          Matrix.add_apply, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
-          RationalMatrixFunction.smulI_weight]
-        dsimp only [dH, RationalMatrixFunction.smulI]
-        simp only [Matrix.smul_apply, smul_eq_mul]
-        rw [mul_add, Finset.mul_sum, Finset.mul_sum]
-        refine congrArg₂ (· + ·)
-          (Finset.sum_congr rfl fun _ _ ↦ by ring) (Finset.sum_congr rfl fun _ _ ↦ by ring)
-      rw [heval]
-      simp [map_smul, inner_smul_right]
-  · rintro ⟨dH, hdH, hdHball, rfl⟩
-    let dG : PerturbationTuple d m n :=
-      ⟨fun k ↦ (-Complex.I) • dH.dPoly k, fun j ↦ (-Complex.I) • dH.dRat j⟩
-    refine ⟨dG, ?_, ?_, ?_⟩
-    · refine ⟨fun k ↦ isSkewHermitian_iff_isHermitian_I_smul.mpr ?_,
-        fun j ↦ isSkewHermitian_iff_isHermitian_I_smul.mpr ?_⟩
-      · dsimp only [dG]
-        rw [smul_smul, show Complex.I * (-Complex.I) = 1 by rw [mul_neg, Complex.I_mul_I, neg_neg],
-          one_smul]
-        exact hdH.1 k
-      · dsimp only [dG]
-        rw [smul_smul, show Complex.I * (-Complex.I) = 1 by rw [mul_neg, Complex.I_mul_I, neg_neg],
-          one_smul]
-        exact hdH.2 j
-    · refine ⟨fun k ↦ ?_, fun j ↦ ?_⟩
-      · change ‖(-Complex.I) • dH.dPoly k‖ ≤ 1
-        rw [norm_smul, norm_neg, Complex.norm_I, one_mul]; exact hdHball.1 k
-      · change ‖(-Complex.I) • dH.dRat j‖ ≤ 1
-        rw [norm_smul, norm_neg, Complex.norm_I, one_mul]; exact hdHball.2 j
-    · have heval : dH.evalAt G.smulI lam = Complex.I • dG.evalAt G lam := by
-        ext a b
-        simp only [PerturbationTuple.evalAt_def, MatrixPolynomial.eval_def,
-          Matrix.add_apply, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
-          RationalMatrixFunction.smulI_weight]
-        dsimp only [dG, RationalMatrixFunction.smulI]
-        simp only [Matrix.smul_apply, smul_eq_mul]
-        rw [mul_add, Finset.mul_sum, Finset.mul_sum]
-        refine congrArg₂ (· + ·) ?_ ?_
-        · refine Finset.sum_congr rfl fun k _ ↦ ?_
-          calc lam ^ k.1 * dH.dPoly k a b
-              = (Complex.I * (-Complex.I)) * (lam ^ k.1 * dH.dPoly k a b) := by
-                  rw [mul_neg, Complex.I_mul_I, neg_neg, one_mul]
-            _ = Complex.I * (lam ^ k.1 * (-Complex.I * dH.dPoly k a b)) := by ring
-        · refine Finset.sum_congr rfl fun j _ ↦ ?_
-          calc G.weight j lam * dH.dRat j a b
-              = (Complex.I * (-Complex.I)) * (G.weight j lam * dH.dRat j a b) := by
-                  rw [mul_neg, Complex.I_mul_I, neg_neg, one_mul]
-            _ = Complex.I * (G.weight j lam * (-Complex.I * dH.dRat j a b)) := by ring
-      rw [heval]
-      simp [map_smul, inner_smul_right]
+  have hbij : ∀ dG : PerturbationTuple d m n, dG ∈ shermSet d m n ↔
+      (⟨fun k ↦ Complex.I • dG.dPoly k, fun j ↦ Complex.I • dG.dRat j⟩ :
+        PerturbationTuple d m n) ∈ hermSet d m n := fun dG ↦
+    ⟨fun h ↦ ⟨fun k ↦ isSkewHermitian_iff_isHermitian_I_smul.mp (h.1 k),
+       fun j ↦ isSkewHermitian_iff_isHermitian_I_smul.mp (h.2 j)⟩,
+     fun h ↦ ⟨fun k ↦ isSkewHermitian_iff_isHermitian_I_smul.mpr (h.1 k),
+       fun j ↦ isSkewHermitian_iff_isHermitian_I_smul.mpr (h.2 j)⟩⟩
+  simp_rw [perturbedEigenSet_smulI hbij G lam x]
 
-/-- **Theorem 3.6(2)** (`\label{thm:herm1}`):
+/-- **Theorem 3.6(2)**:
 $\kappa^{\mathrm{even}_*}(\lambda, G) = \kappa^{\mathrm{Herm}}(\lambda / i, R)$, where
 $R(z) = G(iz)$. -/
 theorem scond_starEven_eq (G : RationalMatrixFunction d m n) (isEvenWeight : Fin m → Bool)
-    {lam : ℂ} (hpole : ¬ G.IsPole lam) (x y : EuclideanSpace ℂ (Fin n)) :
+    {lam : ℂ} (_hpole : ¬ G.IsPole lam) (x y : EuclideanSpace ℂ (Fin n)) :
     scond (starEvenSet d m n isEvenWeight) G lam x y =
       scond (hermSet d m n) (G.substI isEvenWeight) (-Complex.I * lam) x y := by
-  have harg : Complex.I * (-Complex.I * lam) = lam := by
-    calc Complex.I * (-Complex.I * lam) = -(Complex.I * Complex.I) * lam := by ring
-      _ = lam := by rw [Complex.I_mul_I]; ring
-  have hpole' : ¬ G.IsPole (Complex.I * (-Complex.I * lam)) := by rwa [harg]
   rw [scond_def, scond_def]
-  have hden : ‖⟪y, ((G.substI isEvenWeight).derivEval (-Complex.I * lam)).toEuclideanLin x⟫_ℂ‖ =
-      ‖⟪y, (G.derivEval lam).toEuclideanLin x⟫_ℂ‖ := by
-    rw [G.substI_derivEval isEvenWeight hpole', harg]
-    simp [map_smul, inner_smul_right]
-  rw [hden]
-  congr 2
-  refine Set.ext fun r ↦ ?_
-  constructor
-  · rintro ⟨dG, hdG, hdGball, rfl⟩
-    let dH : PerturbationTuple d m n :=
-      ⟨fun k ↦ (Complex.I ^ k.1) • dG.dPoly k,
-       fun j ↦ if isEvenWeight j then dG.dRat j else (-Complex.I) • dG.dRat j⟩
-    refine ⟨dH, ⟨fun k ↦ ?_, fun j ↦ ?_⟩, ⟨fun k ↦ ?_, fun j ↦ ?_⟩, ?_⟩
-    · ext a b
-      have hk := congrFun (congrFun (hdG.1 k) a) b
-      simp only [dH, Matrix.conjTranspose_apply, Matrix.smul_apply, smul_eq_mul, star_mul',
-        Complex.star_def] at hk ⊢
-      rw [map_pow, Complex.conj_I, hk]
-      have hpow : (-Complex.I) ^ k.1 * (-1 : ℂ) ^ k.1 = Complex.I ^ k.1 := by
-        rw [← mul_pow]; ring_nf
-      calc (-Complex.I) ^ k.1 * ((-1 : ℂ) ^ k.1 * dG.dPoly k a b)
-          = ((-Complex.I) ^ k.1 * (-1 : ℂ) ^ k.1) * dG.dPoly k a b := by ring
-        _ = Complex.I ^ k.1 * dG.dPoly k a b := by rw [hpow]
-    · have hrj := hdG.2 j
-      dsimp only [dH]
-      split_ifs at hrj ⊢
-      · exact hrj
-      · have hIherm := isSkewHermitian_iff_isHermitian_I_smul.mp hrj
-        have hneg : (-Complex.I) • dG.dRat j = -(Complex.I • dG.dRat j) := by
-          rw [neg_smul]
-        rw [hneg]
-        exact hIherm.neg
-    · change ‖(Complex.I ^ k.1) • dG.dPoly k‖ ≤ 1
-      rw [norm_smul, norm_pow, Complex.norm_I, one_pow, one_mul]; exact hdGball.1 k
-    · dsimp only [dH]
-      split_ifs
-      · exact hdGball.2 j
-      · rw [norm_smul, norm_neg, Complex.norm_I, one_mul]; exact hdGball.2 j
-    · congr 4
-      ext a b
-      simp only [PerturbationTuple.evalAt_def, MatrixPolynomial.eval_def, Matrix.add_apply,
-        Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, G.substI_weight, harg]
-      dsimp only [dH]
-      simp only [Matrix.smul_apply, smul_eq_mul]
-      refine congrArg₂ (· + ·) ?_ ?_
-      · refine Finset.sum_congr rfl fun k _ ↦ ?_
-        have hpow : (-Complex.I * lam) ^ k.1 * Complex.I ^ k.1 = lam ^ k.1 := by
-          rw [← mul_pow]
-          have h1 : (-Complex.I * lam) * Complex.I = lam := by
-            calc (-Complex.I * lam) * Complex.I = -(Complex.I * Complex.I) * lam := by ring
-              _ = lam := by rw [Complex.I_mul_I]; ring
-          rw [h1]
-        calc lam ^ k.1 * dG.dPoly k a b
-            = ((-Complex.I * lam) ^ k.1 * Complex.I ^ k.1) * dG.dPoly k a b := by rw [hpow]
-          _ = (-Complex.I * lam) ^ k.1 * (Complex.I ^ k.1 * dG.dPoly k a b) := by ring
-      · refine Finset.sum_congr rfl fun j _ ↦ ?_
-        split_ifs
-        · rfl
-        · calc G.weight j lam * dG.dRat j a b
-              = (-(Complex.I * Complex.I)) * (G.weight j lam * dG.dRat j a b) := by
-                  rw [Complex.I_mul_I]; ring
-            _ = (Complex.I * G.weight j lam) * ((-Complex.I) * dG.dRat j a b) := by ring
-  · rintro ⟨dH, hdH, hdHball, rfl⟩
-    let dG : PerturbationTuple d m n :=
-      ⟨fun k ↦ ((-Complex.I) ^ k.1) • dH.dPoly k,
-       fun j ↦ if isEvenWeight j then dH.dRat j else Complex.I • dH.dRat j⟩
-    refine ⟨dG, ⟨fun k ↦ ?_, fun j ↦ ?_⟩, ⟨fun k ↦ ?_, fun j ↦ ?_⟩, ?_⟩
-    · ext a b
-      have hk := congrFun (congrFun (hdH.1 k).eq a) b
-      simp only [dG, Matrix.conjTranspose_apply, Matrix.smul_apply, smul_eq_mul, star_mul',
-        Complex.star_def] at hk ⊢
-      have hconj : (starRingEnd ℂ) ((-Complex.I) ^ k.1) = Complex.I ^ k.1 := by
-        rw [map_pow, map_neg, Complex.conj_I, neg_neg]
-      rw [hconj, hk]
-      have hpow : (-1 : ℂ) ^ k.1 * (-Complex.I) ^ k.1 = Complex.I ^ k.1 := by
-        rw [← mul_pow]; ring_nf
-      calc Complex.I ^ k.1 * dH.dPoly k a b
-          = ((-1 : ℂ) ^ k.1 * (-Complex.I) ^ k.1) * dH.dPoly k a b := by rw [hpow]
-        _ = (-1 : ℂ) ^ k.1 * ((-Complex.I) ^ k.1 * dH.dPoly k a b) := by ring
-    · have hrj := hdH.2 j
-      dsimp only [dG]
-      split_ifs
-      · exact hrj
-      · refine isSkewHermitian_iff_isHermitian_I_smul.mpr ?_
-        rw [smul_smul, Complex.I_mul_I, neg_one_smul]
-        exact hrj.neg
-    · change ‖((-Complex.I) ^ k.1) • dH.dPoly k‖ ≤ 1
-      rw [norm_smul, norm_pow, norm_neg, Complex.norm_I, one_pow, one_mul]; exact hdHball.1 k
-    · dsimp only [dG]
-      split_ifs
-      · exact hdHball.2 j
-      · rw [norm_smul, Complex.norm_I, one_mul]; exact hdHball.2 j
-    · congr 4
-      ext a b
-      simp only [PerturbationTuple.evalAt_def, MatrixPolynomial.eval_def, Matrix.add_apply,
-        Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, G.substI_weight, harg]
-      dsimp only [dG]
-      simp only [Matrix.smul_apply, smul_eq_mul]
-      refine congrArg₂ (· + ·) ?_ ?_
-      · refine Finset.sum_congr rfl fun k _ ↦ ?_
-        have hpow : lam ^ k.1 * (-Complex.I) ^ k.1 = (-Complex.I * lam) ^ k.1 := by
-          rw [← mul_pow, mul_comm]
-        calc (-Complex.I * lam) ^ k.1 * dH.dPoly k a b
-            = (lam ^ k.1 * (-Complex.I) ^ k.1) * dH.dPoly k a b := by rw [hpow]
-          _ = lam ^ k.1 * ((-Complex.I) ^ k.1 * dH.dPoly k a b) := by ring
-      · refine Finset.sum_congr rfl fun j _ ↦ ?_
-        split_ifs
-        · rfl
-        · simp only [Matrix.smul_apply, smul_eq_mul]; ring
+  have hbij : ∀ dG : PerturbationTuple d m n,
+      dG ∈ starEvenSet d m n isEvenWeight ↔
+        substIPerturb isEvenWeight dG ∈ hermSet d m n := by
+    intro dG
+    constructor
+    · intro hdG
+      refine ⟨fun k ↦ ?_, fun j ↦ ?_⟩
+      · ext a b
+        have hk := congrFun (congrFun (hdG.1 k) a) b
+        simp only [substIPerturb, Matrix.conjTranspose_apply, Matrix.smul_apply, smul_eq_mul,
+          star_mul', Complex.star_def] at hk ⊢
+        rw [map_pow, Complex.conj_I, hk]
+        have hpow : (-Complex.I) ^ k.1 * (-1 : ℂ) ^ k.1 = Complex.I ^ k.1 := by
+          rw [← mul_pow]; ring_nf
+        calc (-Complex.I) ^ k.1 * ((-1 : ℂ) ^ k.1 * dG.dPoly k a b)
+            = ((-Complex.I) ^ k.1 * (-1 : ℂ) ^ k.1) * dG.dPoly k a b := by ring
+          _ = Complex.I ^ k.1 * dG.dPoly k a b := by rw [hpow]
+      · have hrj := hdG.2 j
+        dsimp only [substIPerturb]
+        split_ifs at hrj ⊢
+        · exact hrj
+        · have hIherm := isSkewHermitian_iff_isHermitian_I_smul.mp hrj
+          have hneg : (-Complex.I) • dG.dRat j = -(Complex.I • dG.dRat j) := by rw [neg_smul]
+          rw [hneg]; exact hIherm.neg
+    · intro hdH
+      refine ⟨fun k ↦ ?_, fun j ↦ ?_⟩
+      · ext a b
+        have hk := congrFun (congrFun (hdH.1 k).eq a) b
+        simp only [substIPerturb, Matrix.conjTranspose_apply, Matrix.smul_apply, smul_eq_mul,
+          star_mul', Complex.star_def, map_pow, Complex.conj_I] at hk ⊢
+        have hk' : (dG.dPoly k)ᴴ a b =
+            Complex.I ^ k.1 * dG.dPoly k a b * Complex.I ^ k.1 := by
+          have hpow : Complex.I ^ k.1 * (-Complex.I) ^ k.1 = 1 := by
+            rw [← mul_pow, mul_neg, Complex.I_mul_I, neg_neg, one_pow]
+          have hk_star : (-Complex.I) ^ k.1 * star (dG.dPoly k b a) =
+              Complex.I ^ k.1 * dG.dPoly k a b := hk
+          calc (dG.dPoly k)ᴴ a b
+              = (Complex.I ^ k.1 * (-Complex.I) ^ k.1) * (dG.dPoly k)ᴴ a b := by
+                  rw [hpow, one_mul]
+            _ = Complex.I ^ k.1 * ((-Complex.I) ^ k.1 * star (dG.dPoly k b a)) := by
+                  simp [Matrix.conjTranspose_apply]; ring
+            _ = Complex.I ^ k.1 * (Complex.I ^ k.1 * dG.dPoly k a b) := by rw [hk_star]
+            _ = _ := by ring
+        have hsq : Complex.I ^ k.1 * Complex.I ^ k.1 = (-1 : ℂ) ^ k.1 := by
+          rw [← mul_pow, Complex.I_mul_I]
+        calc (dG.dPoly k)ᴴ a b
+            = (Complex.I ^ k.1 * Complex.I ^ k.1) * dG.dPoly k a b := by rw [hk']; ring
+          _ = (-1 : ℂ) ^ k.1 * dG.dPoly k a b := by rw [hsq]
+      · have hrj := hdH.2 j
+        dsimp only [substIPerturb] at hrj
+        split_ifs at hrj ⊢
+        · exact hrj
+        · refine isSkewHermitian_iff_isHermitian_I_smul.mpr ?_
+          have hneg : Complex.I • dG.dRat j = -((-Complex.I) • dG.dRat j) := by
+            rw [← neg_smul, neg_neg]
+          rw [hneg]; exact hrj.neg
+  simp_rw [perturbedEigenSet_substI isEvenWeight hbij G lam x]
 
-/-- **Theorem 3.6(3)** (`\label{thm:herm1}`):
+/-- **Theorem 3.6(3)**:
 $\kappa^{\mathrm{odd}_*}(\lambda, G) = \kappa^{\mathrm{Herm}}(\lambda / i, i R)$, where
 $R(z) = G(iz)$. -/
 theorem scond_starOdd_eq (G : RationalMatrixFunction d m n) (isOddWeight : Fin m → Bool)
@@ -1032,137 +1002,78 @@ theorem scond_starOdd_eq (G : RationalMatrixFunction d m n) (isOddWeight : Fin m
   have hodd_even : scond (starOddSet d m n isOddWeight) G lam x y =
       scond (starEvenSet d m n fun j ↦ !isOddWeight j) G.smulI lam x y := by
     rw [scond_def, scond_def]
-    have hden : ‖⟪y, (G.smulI.derivEval lam).toEuclideanLin x⟫_ℂ‖ =
-        ‖⟪y, (G.derivEval lam).toEuclideanLin x⟫_ℂ‖ := by
-      rw [G.smulI_derivEval]
-      simp [map_smul, inner_smul_right]
-    rw [hden]
-    congr 2
-    refine Set.ext fun r ↦ ?_
-    constructor
-    · rintro ⟨dG, hdG, hdGball, rfl⟩
-      let dH : PerturbationTuple d m n :=
-        ⟨fun k ↦ Complex.I • dG.dPoly k, fun j ↦ Complex.I • dG.dRat j⟩
-      refine ⟨dH, ⟨fun k ↦ ?_, fun j ↦ ?_⟩, ⟨fun k ↦ ?_, fun j ↦ ?_⟩, ?_⟩
-      · ext a b
-        have hk := congrFun (congrFun (hdG.1 k) a) b
-        simp only [dH, Matrix.conjTranspose_apply, Matrix.smul_apply, smul_eq_mul, star_mul',
-          Complex.star_def, Complex.conj_I] at hk ⊢
-        rw [hk, pow_succ']
-        ring
-      · have hrj := hdG.2 j
-        change if (!isOddWeight j) = true then (Complex.I • dG.dRat j).IsHermitian
-          else IsSkewHermitian (Complex.I • dG.dRat j)
-        cases hpar : isOddWeight j <;> simp only [hpar, Bool.not_true, Bool.not_false,
-          Bool.false_eq_true, ↓reduceIte] at hrj ⊢
-        · exact isSkewHermitian_iff_isHermitian_I_smul.mp hrj
-        · rw [isSkewHermitian_iff_isHermitian_I_smul, smul_smul, Complex.I_mul_I, neg_one_smul]
-          exact hrj.neg
-      · change ‖Complex.I • dG.dPoly k‖ ≤ 1
-        rw [norm_smul, Complex.norm_I, one_mul]; exact hdGball.1 k
-      · change ‖Complex.I • dG.dRat j‖ ≤ 1
-        rw [norm_smul, Complex.norm_I, one_mul]; exact hdGball.2 j
-      · have heval : dH.evalAt G.smulI lam = Complex.I • dG.evalAt G lam := by
-          ext a b
-          simp only [PerturbationTuple.evalAt_def, MatrixPolynomial.eval_def,
-            Matrix.add_apply, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
-            RationalMatrixFunction.smulI_weight]
-          dsimp only [dH, RationalMatrixFunction.smulI]
-          simp only [Matrix.smul_apply, smul_eq_mul]
-          rw [mul_add, Finset.mul_sum, Finset.mul_sum]
-          refine congrArg₂ (· + ·)
-            (Finset.sum_congr rfl fun _ _ ↦ by ring) (Finset.sum_congr rfl fun _ _ ↦ by ring)
-        rw [heval]
-        simp [map_smul, inner_smul_right]
-    · rintro ⟨dH, hdH, hdHball, rfl⟩
-      let dG : PerturbationTuple d m n :=
-        ⟨fun k ↦ (-Complex.I) • dH.dPoly k, fun j ↦ (-Complex.I) • dH.dRat j⟩
-      refine ⟨dG, ⟨fun k ↦ ?_, fun j ↦ ?_⟩, ⟨fun k ↦ ?_, fun j ↦ ?_⟩, ?_⟩
-      · ext a b
-        have hk := congrFun (congrFun (hdH.1 k) a) b
-        simp only [dG, Matrix.conjTranspose_apply, Matrix.smul_apply, smul_eq_mul, star_mul',
-          Complex.star_def, map_neg, Complex.conj_I, neg_neg] at hk ⊢
-        rw [hk, pow_succ']
-        ring
-      · have hrj := hdH.2 j
-        change if (!isOddWeight j) = true then (dH.dRat j).IsHermitian
-          else IsSkewHermitian (dH.dRat j) at hrj
-        cases hpar : isOddWeight j <;> simp only [hpar, Bool.not_true, Bool.not_false,
-          Bool.false_eq_true, ↓reduceIte] at hrj ⊢
-        · refine isSkewHermitian_iff_isHermitian_I_smul.mpr ?_
-          dsimp only [dG]
-          have hII : Complex.I * (-Complex.I) = 1 := by
-            rw [mul_neg, Complex.I_mul_I, neg_neg]
-          rw [smul_smul, hII, one_smul]
-          exact hrj
-        · dsimp only [dG]
-          have hneg : (-Complex.I) • dH.dRat j = -(Complex.I • dH.dRat j) := by rw [neg_smul]
-          rw [hneg]
-          exact (isSkewHermitian_iff_isHermitian_I_smul.mp hrj).neg
-      · change ‖(-Complex.I) • dH.dPoly k‖ ≤ 1
-        rw [norm_smul, norm_neg, Complex.norm_I, one_mul]; exact hdHball.1 k
-      · change ‖(-Complex.I) • dH.dRat j‖ ≤ 1
-        rw [norm_smul, norm_neg, Complex.norm_I, one_mul]; exact hdHball.2 j
-      · have heval : dH.evalAt G.smulI lam = Complex.I • dG.evalAt G lam := by
-          ext a b
-          simp only [PerturbationTuple.evalAt_def, MatrixPolynomial.eval_def,
-            Matrix.add_apply, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
-            RationalMatrixFunction.smulI_weight]
-          dsimp only [dG, RationalMatrixFunction.smulI]
-          simp only [Matrix.smul_apply, smul_eq_mul]
-          rw [mul_add, Finset.mul_sum, Finset.mul_sum]
-          refine congrArg₂ (· + ·) ?_ ?_
-          · refine Finset.sum_congr rfl fun k _ ↦ ?_
-            calc lam ^ k.1 * dH.dPoly k a b
-                = (Complex.I * (-Complex.I)) * (lam ^ k.1 * dH.dPoly k a b) := by
-                    rw [mul_neg, Complex.I_mul_I, neg_neg, one_mul]
-              _ = Complex.I * (lam ^ k.1 * (-Complex.I * dH.dPoly k a b)) := by ring
-          · refine Finset.sum_congr rfl fun j _ ↦ ?_
-            calc G.weight j lam * dH.dRat j a b
-                = (Complex.I * (-Complex.I)) * (G.weight j lam * dH.dRat j a b) := by
-                    rw [mul_neg, Complex.I_mul_I, neg_neg, one_mul]
-              _ = Complex.I * (G.weight j lam * (-Complex.I * dH.dRat j a b)) := by ring
-        rw [heval]
-        simp [map_smul, inner_smul_right]
+    have hbij : ∀ dG : PerturbationTuple d m n,
+        dG ∈ starOddSet d m n isOddWeight ↔
+          (⟨fun k ↦ Complex.I • dG.dPoly k, fun j ↦ Complex.I • dG.dRat j⟩ :
+            PerturbationTuple d m n) ∈ starEvenSet d m n (fun j ↦ !isOddWeight j) := by
+      intro dG
+      constructor
+      · intro hdG
+        refine ⟨fun k ↦ ?_, fun j ↦ ?_⟩
+        · ext a b
+          have hk := congrFun (congrFun (hdG.1 k) a) b
+          simp only [Matrix.conjTranspose_apply, Matrix.smul_apply, smul_eq_mul, star_mul',
+            Complex.star_def, Complex.conj_I] at hk ⊢
+          rw [hk, pow_succ']; ring
+        · have hrj := hdG.2 j
+          change if (!isOddWeight j) = true then (Complex.I • dG.dRat j).IsHermitian
+            else IsSkewHermitian (Complex.I • dG.dRat j)
+          cases hpar : isOddWeight j <;> simp only [hpar, Bool.not_true, Bool.not_false,
+            Bool.false_eq_true, ↓reduceIte] at hrj ⊢
+          · exact isSkewHermitian_iff_isHermitian_I_smul.mp hrj
+          · rw [isSkewHermitian_iff_isHermitian_I_smul, smul_smul, Complex.I_mul_I, neg_one_smul]
+            exact hrj.neg
+      · intro hdH
+        refine ⟨fun k ↦ ?_, fun j ↦ ?_⟩
+        · ext a b
+          have hk := congrFun (congrFun (hdH.1 k) a) b
+          simp only [Matrix.conjTranspose_apply, Matrix.smul_apply, smul_eq_mul, star_mul',
+            Complex.star_def, Complex.conj_I] at hk ⊢
+          have hk' : (-Complex.I) * (dG.dPoly k)ᴴ a b =
+              (-1 : ℂ) ^ k.1 * (Complex.I * dG.dPoly k a b) := hk
+          calc (dG.dPoly k)ᴴ a b
+              = Complex.I * ((-Complex.I) * (dG.dPoly k)ᴴ a b) := by
+                  rw [← mul_assoc, mul_neg, Complex.I_mul_I, neg_neg, one_mul]
+            _ = Complex.I * ((-1 : ℂ) ^ k.1 * (Complex.I * dG.dPoly k a b)) := by rw [hk']
+            _ = (-1 : ℂ) ^ k.1 * (Complex.I * Complex.I) * dG.dPoly k a b := by ring
+            _ = (-1 : ℂ) ^ (k.1 + 1) * dG.dPoly k a b := by
+                  rw [Complex.I_mul_I, pow_succ']; ring
+        · have hrj := hdH.2 j
+          change if (!isOddWeight j) = true then (Complex.I • dG.dRat j).IsHermitian
+            else IsSkewHermitian (Complex.I • dG.dRat j) at hrj
+          cases hpar : isOddWeight j <;> simp only [hpar, Bool.not_true, Bool.not_false,
+            Bool.false_eq_true, ↓reduceIte] at hrj ⊢
+          · exact isSkewHermitian_iff_isHermitian_I_smul.mpr hrj
+          · have hneg : dG.dRat j = -(Complex.I • (Complex.I • dG.dRat j)) := by
+              rw [smul_smul, Complex.I_mul_I, neg_one_smul, neg_neg]
+            rw [hneg]
+            exact (isSkewHermitian_iff_isHermitian_I_smul.mp hrj).neg
+    simp_rw [perturbedEigenSet_smulI hbij G lam x]
   rw [hodd_even, scond_starEven_eq G.smulI (fun j ↦ !isOddWeight j) hpole x y]
 
 /-- Auxiliary bridge: $u_{\mathrm{cond}}(i G, \lambda) = u_{\mathrm{cond}}(G, \lambda)$. -/
 private theorem ucond_smulI (G : RationalMatrixFunction d m n) (lam : ℂ)
     (x y : EuclideanSpace ℂ (Fin n)) :
     ucond G.smulI lam x y = ucond G lam x y := by
-  rw [ucond_def, scond_def, ucond_def, scond_def]
-  have hden : ‖⟪y, (G.smulI.derivEval lam).toEuclideanLin x⟫_ℂ‖ =
-      ‖⟪y, (G.derivEval lam).toEuclideanLin x⟫_ℂ‖ := by
-    rw [G.smulI_derivEval]; simp [map_smul, inner_smul_right]
-  simp only [PerturbationTuple.evalAt_def, G.smulI_weight, hden]
+  rw [ucond_def, ucond_def, scond_def, scond_def]
+  have hbij : ∀ dG : PerturbationTuple d m n,
+      dG ∈ (Set.univ : Set (PerturbationTuple d m n)) ↔
+        (⟨fun k ↦ Complex.I • dG.dPoly k, fun j ↦ Complex.I • dG.dRat j⟩ :
+          PerturbationTuple d m n) ∈ (Set.univ : Set (PerturbationTuple d m n)) := fun _ ↦
+    Iff.rfl
+  simp_rw [perturbedEigenSet_smulI hbij G lam x]
 
 /-- Auxiliary bridge: $u_{\mathrm{cond}}(G.\mathrm{substI}, -i\lambda) =
 u_{\mathrm{cond}}(G, \lambda)$. -/
 private theorem ucond_substI (G : RationalMatrixFunction d m n) (isEvenWeight : Fin m → Bool)
-    {lam : ℂ} (hassump : G.SatisfiesAssumption lam) {x y : EuclideanSpace ℂ (Fin n)}
-    (htrip : G.IsEigenTriplet lam x y) :
+    (lam : ℂ) (x y : EuclideanSpace ℂ (Fin n)) :
     ucond (G.substI isEvenWeight) (-Complex.I * lam) x y = ucond G lam x y := by
-  rw [ucond_eq _ (G.substI_isEigenTriplet isEvenWeight htrip),
-    ucond_eq G htrip]
-  have harg : Complex.I * (-Complex.I * lam) = lam := by
-    calc Complex.I * (-Complex.I * lam) = -(Complex.I * Complex.I) * lam := by ring
-      _ = lam := by rw [Complex.I_mul_I]; ring
-  have hnum : unstrWeightSum (G.substI isEvenWeight) (-Complex.I * lam) = unstrWeightSum G lam := by
-    rw [unstrWeightSum_def, unstrWeightSum_def]
-    refine congrArg₂ (· + ·) ?_ ?_
-    · refine Finset.sum_congr rfl fun k _ ↦ ?_
-      rw [norm_mul, norm_neg, Complex.norm_I, one_mul]
-    · refine Finset.sum_congr rfl fun j _ ↦ ?_
-      rw [G.substI_weight, harg]
-      split_ifs
-      · rfl
-      · rw [norm_mul, Complex.norm_I, one_mul]
-  have hden : ‖⟪y, ((G.substI isEvenWeight).derivEval (-Complex.I * lam)).toEuclideanLin x⟫_ℂ‖ =
-      ‖⟪y, (G.derivEval lam).toEuclideanLin x⟫_ℂ‖ := by
-    have hpole' : ¬ G.IsPole (Complex.I * (-Complex.I * lam)) := by rw [harg]; exact hassump.2.2
-    rw [G.substI_derivEval isEvenWeight hpole', harg]
-    simp [map_smul, inner_smul_right]
-  rw [hnum, hden]
+  rw [ucond_def, ucond_def, scond_def, scond_def]
+  have hbij : ∀ dG : PerturbationTuple d m n,
+      dG ∈ (Set.univ : Set (PerturbationTuple d m n)) ↔
+        substIPerturb isEvenWeight dG ∈ (Set.univ : Set (PerturbationTuple d m n)) := fun _ ↦
+    Iff.rfl
+  simp_rw [perturbedEigenSet_substI isEvenWeight hbij G lam x]
 
 /-- **Corollary 3.7** (skew-Hermitian, $\lambda \neq 0$): For a skew-Hermitian RMF $G$ of degree
 $d \ge 1$ and $\lambda \neq 0$, $\kappa^{\mathrm{SHerm}}(\lambda, G) = \kappa(\lambda, G) \iff
@@ -1204,7 +1115,7 @@ theorem scond_starEven_eq_ucond_iff (G : RationalMatrixFunction d m n)
     scond (starEvenSet d m n isEvenWeight) G lam x y = ucond G lam x y ↔
       ⟪x, y⟫_ℂ = 0 ∨ lam.re = 0 := by
   rw [scond_starEven_eq G isEvenWeight hassump.2.2 x y,
-    ← ucond_substI G isEvenWeight hassump htrip]
+    ← ucond_substI G isEvenWeight lam x y]
   have hlam' : -Complex.I * lam ≠ 0 := mul_ne_zero (neg_ne_zero.mpr Complex.I_ne_zero) hlam
   rw [scond_herm_eq_ucond_iff (G.substI isEvenWeight)
     (G.substI_isHermitianRMF_of_isStarEvenRMF isEvenWeight hEven hpar)
@@ -1223,7 +1134,7 @@ theorem scond_starEven_zero_eq_ucond_iff (G : RationalMatrixFunction d m n)
       ⟪x, y⟫_ℂ = 0 ∨ ∀ j : Fin m,
         if isEvenWeight j then (G.weight j 0).im = 0 else (G.weight j 0).re = 0 := by
   rw [scond_starEven_eq G isEvenWeight hassump.2.2 x y,
-    ← ucond_substI G isEvenWeight hassump htrip]
+    ← ucond_substI G isEvenWeight 0 x y]
   have h0 : (-Complex.I * (0 : ℂ)) = 0 := by ring
   rw [h0, scond_herm_zero_eq_ucond_iff (G.substI isEvenWeight)
     (by simpa [h0] using G.substI_satisfiesAssumption isEvenWeight hassump)
@@ -1304,113 +1215,75 @@ theorem scond_starOdd_zero_eq_ucond_iff (G : RationalMatrixFunction d m n)
   simp only [RationalMatrixFunction.smulI_weight]
   cases isOddWeight j <;> simp
 
-/-- **Corollary 3.7** (skew-Hermitian lower bound):
+/-- **Corollary 3.7** (skew-Hermitian $\frac{2}{\pi}$ lower bound):
+$\frac{2}{\pi}\kappa(\lambda, G) \le \kappa^{\mathrm{SHerm}}(\lambda, G)$. -/
+theorem two_div_pi_ucond_le_scond_sherm (G : RationalMatrixFunction d m n) {lam : ℂ}
+    (hsimple : G.IsSimpleEigenvalue lam) {x y : EuclideanSpace ℂ (Fin n)}
+    (htrip : G.IsEigenTriplet lam x y) :
+    (2 / Real.pi : ℝ) * ucond G lam x y ≤ scond (shermSet d m n) G lam x y := by
+  rw [scond_sherm_eq, ← ucond_smulI G lam x y]
+  exact two_div_pi_ucond_le_scond_herm G.smulI (G.smulI_isSimpleEigenvalue hsimple)
+    (G.smulI_isEigenTriplet htrip)
+
+/-- **Corollary 3.7** (skew-Hermitian $\frac{1}{2}$ lower bound):
 $\frac{1}{2}\kappa(\lambda, G) \le \kappa^{\mathrm{SHerm}}(\lambda, G)$. -/
-theorem half_ucond_le_scond_sherm (G : RationalMatrixFunction d m n) (lam : ℂ)
-    {x y : EuclideanSpace ℂ (Fin n)} (hx1 : ‖x‖ = 1) (hy1 : ‖y‖ = 1) :
+theorem half_ucond_le_scond_sherm (G : RationalMatrixFunction d m n) {lam : ℂ}
+    (hsimple : G.IsSimpleEigenvalue lam) {x y : EuclideanSpace ℂ (Fin n)}
+    (htrip : G.IsEigenTriplet lam x y) :
     (1 / 2 : ℝ) * ucond G lam x y ≤ scond (shermSet d m n) G lam x y := by
   rw [scond_sherm_eq, ← ucond_smulI G lam x y]
-  exact half_ucond_le_scond_herm G.smulI lam hx1 hy1
+  exact half_ucond_le_scond_herm G.smulI (G.smulI_isSimpleEigenvalue hsimple)
+    (G.smulI_isEigenTriplet htrip)
 
-/-- **Corollary 3.7** ($*$-even lower bound):
+/-- **Corollary 3.7** ($*$-even $\frac{2}{\pi}$ lower bound):
+$\frac{2}{\pi}\kappa(\lambda, G) \le \kappa^{\mathrm{even}_*}(\lambda, G)$. -/
+theorem two_div_pi_ucond_le_scond_starEven (G : RationalMatrixFunction d m n)
+    (isEvenWeight : Fin m → Bool) {lam : ℂ} (hsimple : G.IsSimpleEigenvalue lam)
+    {x y : EuclideanSpace ℂ (Fin n)} (htrip : G.IsEigenTriplet lam x y) :
+    (2 / Real.pi : ℝ) * ucond G lam x y ≤ scond (starEvenSet d m n isEvenWeight) G lam x y := by
+  rw [scond_starEven_eq G isEvenWeight htrip.1 x y, ← ucond_substI G isEvenWeight lam x y]
+  exact two_div_pi_ucond_le_scond_herm (G.substI isEvenWeight)
+    (G.substI_isSimpleEigenvalue isEvenWeight hsimple)
+    (G.substI_isEigenTriplet isEvenWeight htrip)
+
+/-- **Corollary 3.7** ($*$-even $\frac{1}{2}$ lower bound):
 $\frac{1}{2}\kappa(\lambda, G) \le \kappa^{\mathrm{even}_*}(\lambda, G)$. -/
 theorem half_ucond_le_scond_starEven (G : RationalMatrixFunction d m n)
-    (isEvenWeight : Fin m → Bool) {lam : ℂ} (hpole : ¬ G.IsPole lam)
-    {x y : EuclideanSpace ℂ (Fin n)} (hx1 : ‖x‖ = 1) (hy1 : ‖y‖ = 1) :
+    (isEvenWeight : Fin m → Bool) {lam : ℂ} (hsimple : G.IsSimpleEigenvalue lam)
+    {x y : EuclideanSpace ℂ (Fin n)} (htrip : G.IsEigenTriplet lam x y) :
     (1 / 2 : ℝ) * ucond G lam x y ≤ scond (starEvenSet d m n isEvenWeight) G lam x y := by
-  rw [scond_starEven_eq G isEvenWeight hpole x y]
-  have hu : ucond (G.substI isEvenWeight) (-Complex.I * lam) x y = ucond G lam x y := by
-    rw [ucond_def, scond_def, ucond_def, scond_def]
-    have harg : Complex.I * (-Complex.I * lam) = lam := by
-      calc Complex.I * (-Complex.I * lam) = -(Complex.I * Complex.I) * lam := by ring
-        _ = lam := by rw [Complex.I_mul_I]; ring
-    have hpole' : ¬ G.IsPole (Complex.I * (-Complex.I * lam)) := by rwa [harg]
-    have hden : ‖⟪y, ((G.substI isEvenWeight).derivEval (-Complex.I * lam)).toEuclideanLin x⟫_ℂ‖ =
-        ‖⟪y, (G.derivEval lam).toEuclideanLin x⟫_ℂ‖ := by
-      rw [G.substI_derivEval isEvenWeight hpole', harg]
-      simp [map_smul, inner_smul_right]
-    rw [hden]
-    congr 2
-    refine Set.ext fun r ↦ ?_
-    constructor
-    · rintro ⟨dH, _, hdHball, rfl⟩
-      let dG : PerturbationTuple d m n :=
-        ⟨fun k ↦ ((-Complex.I) ^ k.1) • dH.dPoly k,
-         fun j ↦ if isEvenWeight j then dH.dRat j else Complex.I • dH.dRat j⟩
-      refine ⟨dG, Set.mem_univ _, ⟨fun k ↦ ?_, fun j ↦ ?_⟩, ?_⟩
-      · change ‖((-Complex.I) ^ k.1) • dH.dPoly k‖ ≤ 1
-        rw [norm_smul, norm_pow, norm_neg, Complex.norm_I, one_pow, one_mul]; exact hdHball.1 k
-      · dsimp only [dG]
-        split_ifs
-        · exact hdHball.2 j
-        · rw [norm_smul, Complex.norm_I, one_mul]; exact hdHball.2 j
-      · congr 4
-        ext a b
-        simp only [PerturbationTuple.evalAt_def, MatrixPolynomial.eval_def, Matrix.add_apply,
-          Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, G.substI_weight, harg]
-        dsimp only [dG]
-        simp only [Matrix.smul_apply, smul_eq_mul]
-        refine congrArg₂ (· + ·) ?_ ?_
-        · refine Finset.sum_congr rfl fun k _ ↦ ?_
-          have hpow : lam ^ k.1 * (-Complex.I) ^ k.1 = (-Complex.I * lam) ^ k.1 := by
-            rw [← mul_pow, mul_comm]
-          calc (-Complex.I * lam) ^ k.1 * dH.dPoly k a b
-              = (lam ^ k.1 * (-Complex.I) ^ k.1) * dH.dPoly k a b := by rw [hpow]
-            _ = lam ^ k.1 * ((-Complex.I) ^ k.1 * dH.dPoly k a b) := by ring
-        · refine Finset.sum_congr rfl fun j _ ↦ ?_
-          split_ifs
-          · rfl
-          · simp only [Matrix.smul_apply, smul_eq_mul]; ring
-    · rintro ⟨dG, _, hdGball, rfl⟩
-      let dH : PerturbationTuple d m n :=
-        ⟨fun k ↦ (Complex.I ^ k.1) • dG.dPoly k,
-         fun j ↦ if isEvenWeight j then dG.dRat j else (-Complex.I) • dG.dRat j⟩
-      refine ⟨dH, Set.mem_univ _, ⟨fun k ↦ ?_, fun j ↦ ?_⟩, ?_⟩
-      · change ‖(Complex.I ^ k.1) • dG.dPoly k‖ ≤ 1
-        rw [norm_smul, norm_pow, Complex.norm_I, one_pow, one_mul]; exact hdGball.1 k
-      · dsimp only [dH]
-        split_ifs
-        · exact hdGball.2 j
-        · rw [norm_smul, norm_neg, Complex.norm_I, one_mul]; exact hdGball.2 j
-      · congr 4
-        ext a b
-        simp only [PerturbationTuple.evalAt_def, MatrixPolynomial.eval_def, Matrix.add_apply,
-          Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, G.substI_weight, harg]
-        dsimp only [dH]
-        simp only [Matrix.smul_apply, smul_eq_mul]
-        refine congrArg₂ (· + ·) ?_ ?_
-        · refine Finset.sum_congr rfl fun k _ ↦ ?_
-          have hpow : (-Complex.I * lam) ^ k.1 * Complex.I ^ k.1 = lam ^ k.1 := by
-            rw [← mul_pow]
-            have h1 : (-Complex.I * lam) * Complex.I = lam := by
-              calc (-Complex.I * lam) * Complex.I = -(Complex.I * Complex.I) * lam := by ring
-                _ = lam := by rw [Complex.I_mul_I]; ring
-            rw [h1]
-          calc lam ^ k.1 * dG.dPoly k a b
-              = ((-Complex.I * lam) ^ k.1 * Complex.I ^ k.1) * dG.dPoly k a b := by rw [hpow]
-            _ = (-Complex.I * lam) ^ k.1 * (Complex.I ^ k.1 * dG.dPoly k a b) := by ring
-        · refine Finset.sum_congr rfl fun j _ ↦ ?_
-          split_ifs
-          · rfl
-          · calc G.weight j lam * dG.dRat j a b
-                = (-(Complex.I * Complex.I)) * (G.weight j lam * dG.dRat j a b) := by
-                    rw [Complex.I_mul_I]; ring
-              _ = (Complex.I * G.weight j lam) * ((-Complex.I) * dG.dRat j a b) := by ring
-  rw [← hu]
-  exact half_ucond_le_scond_herm (G.substI isEvenWeight) (-Complex.I * lam) hx1 hy1
+  rw [scond_starEven_eq G isEvenWeight htrip.1 x y, ← ucond_substI G isEvenWeight lam x y]
+  exact half_ucond_le_scond_herm (G.substI isEvenWeight)
+    (G.substI_isSimpleEigenvalue isEvenWeight hsimple)
+    (G.substI_isEigenTriplet isEvenWeight htrip)
 
-/-- **Corollary 3.7** ($*$-odd lower bound):
+/-- **Corollary 3.7** ($*$-odd $\frac{2}{\pi}$ lower bound):
+$\frac{2}{\pi}\kappa(\lambda, G) \le \kappa^{\mathrm{odd}_*}(\lambda, G)$. -/
+theorem two_div_pi_ucond_le_scond_starOdd (G : RationalMatrixFunction d m n)
+    (isOddWeight : Fin m → Bool) {lam : ℂ} (hsimple : G.IsSimpleEigenvalue lam)
+    {x y : EuclideanSpace ℂ (Fin n)} (htrip : G.IsEigenTriplet lam x y) :
+    (2 / Real.pi : ℝ) * ucond G lam x y ≤ scond (starOddSet d m n isOddWeight) G lam x y := by
+  have hodd_even : scond (starOddSet d m n isOddWeight) G lam x y =
+      scond (starEvenSet d m n fun j ↦ !isOddWeight j) G.smulI lam x y := by
+    rw [scond_starOdd_eq G isOddWeight htrip.1 x y,
+      scond_starEven_eq G.smulI (fun j ↦ !isOddWeight j) htrip.1 x y]
+  rw [hodd_even, ← ucond_smulI G lam x y]
+  exact two_div_pi_ucond_le_scond_starEven G.smulI (fun j ↦ !isOddWeight j)
+    (G.smulI_isSimpleEigenvalue hsimple) (G.smulI_isEigenTriplet htrip)
+
+/-- **Corollary 3.7** ($*$-odd $\frac{1}{2}$ lower bound):
 $\frac{1}{2}\kappa(\lambda, G) \le \kappa^{\mathrm{odd}_*}(\lambda, G)$. -/
 theorem half_ucond_le_scond_starOdd (G : RationalMatrixFunction d m n)
-    (isOddWeight : Fin m → Bool) {lam : ℂ} (hpole : ¬ G.IsPole lam)
-    {x y : EuclideanSpace ℂ (Fin n)} (hx1 : ‖x‖ = 1) (hy1 : ‖y‖ = 1) :
+    (isOddWeight : Fin m → Bool) {lam : ℂ} (hsimple : G.IsSimpleEigenvalue lam)
+    {x y : EuclideanSpace ℂ (Fin n)} (htrip : G.IsEigenTriplet lam x y) :
     (1 / 2 : ℝ) * ucond G lam x y ≤ scond (starOddSet d m n isOddWeight) G lam x y := by
   have hodd_even : scond (starOddSet d m n isOddWeight) G lam x y =
       scond (starEvenSet d m n fun j ↦ !isOddWeight j) G.smulI lam x y := by
-    rw [scond_starOdd_eq G isOddWeight hpole x y,
-      scond_starEven_eq G.smulI (fun j ↦ !isOddWeight j) hpole x y]
+    rw [scond_starOdd_eq G isOddWeight htrip.1 x y,
+      scond_starEven_eq G.smulI (fun j ↦ !isOddWeight j) htrip.1 x y]
   rw [hodd_even, ← ucond_smulI G lam x y]
-  exact half_ucond_le_scond_starEven G.smulI (fun j ↦ !isOddWeight j) hpole hx1 hy1
+  exact half_ucond_le_scond_starEven G.smulI (fun j ↦ !isOddWeight j)
+    (G.smulI_isSimpleEigenvalue hsimple) (G.smulI_isEigenTriplet htrip)
 
 end Theorem36AndCorollary37
 

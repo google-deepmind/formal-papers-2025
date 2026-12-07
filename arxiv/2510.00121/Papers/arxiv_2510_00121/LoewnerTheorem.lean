@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Curt Healey, "On a comprehensive review of
-   a proof of Löwner's theorem", arXiv:2510.00121, https://arxiv.org/abs/2510.00121v1. Original
+   a proof of Löwner's theorem", arXiv:2510.00121, https://arxiv.org/abs/2510.00121v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,7 +14,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Curt Healey,
 "On a comprehensive review of a proof of Löwner's theorem",
-arXiv:2510.00121 (v1), https://arxiv.org/abs/2510.00121v1.
+arXiv:2510.00121 (v2), https://arxiv.org/abs/2510.00121v2.
 Original paper copyright (c) 2025 Curt Healey, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -39,7 +39,7 @@ import Papers.arxiv_2510_00121.Regularisation
 # Löwner's Integral Representation Theorem on the Positive Half-Line
 
 Formalization of Section 4.1 ("Introduction", lines 803–821) and Section 4.4 ("Proof",
-lines 970–1071) of Curt Healey's review of Löwner's theorem (`arXiv:2510.00121v1`), completing the
+lines 970–1071) of Curt Healey's review of Löwner's theorem (`arXiv:2510.00121v2`), completing the
 Choquet-theoretic proof of Löwner's integral representation theorem for positive operator monotone
 functions on `(0, ∞)`:
 
@@ -98,7 +98,7 @@ functions on `(0, ∞)`:
 ## Source correspondence
 
 Read against Section 4.1 (lines 803–821) and Section 4.4 (lines 970–1071) of
-`loewner_theorem_review.tex` (`arXiv:2510.00121v1`):
+`loewner_theorem_review.tex` (`arXiv:2510.00121v2`):
 * `\label{several-operator-monotone-functions}` (lines 972–990):
   `OperatorMonotone.isOperatorMonotoneOn_Ioi_neg_inv_mul`,
   `OperatorMonotone.isOperatorMonotoneOn_Ioi_mul_inv`,
@@ -135,7 +135,7 @@ Read against Section 4.1 (lines 803–821) and Section 4.4 (lines 970–1071) of
 ## Formalization Notes
 
 * Section 4.4, unnumbered Proposition (`loewner_theorem_review.tex`, lines 993–1003,
-  `arXiv:2510.00121v1`, citing Hansen, Corollary 4.7): there is a statement discrepancy in omitting
+  `arXiv:2510.00121v2`, citing Hansen, Corollary 4.7): there is a statement discrepancy in omitting
   the normalization hypothesis `f(1) = 1` (and writing `(f'(t))²` for `(f(t))²` in the quotient
   derivative on line 998). Without `f(1) = 1`, `f(t) = 2t` is a positive operator monotone function
   on `(0, ∞)` satisfying `f'(1) = 2 > 1` (`OperatorMonotone.counterexample_deriv_one_gt_one`). For

@@ -19,7 +19,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 Uniqueness of the global minimizer of a function with a positive Clarke condition number in
 Hilbert spaces of dimension at least two. This geometric companion result supports the
 sublevel-set invariance and all-step convergence analysis for Section 3 (Theorems 1 and 2) of
-`arXiv:2508.13569v1` when $n \ge 2$ and $x_0 \notin \mathcal{X}^*$.
+`arXiv:2508.13569v3` when $n \ge 2$ and $x_0 \notin \mathcal{X}^*$.
 
 ## Main declarations
 
@@ -31,7 +31,7 @@ sublevel-set invariance and all-step convergence analysis for Section 3 (Theorem
 ## Source correspondence
 
 - Geometric companion supporting `revisit.tex`
-  (`arXiv:2508.13569v1`), Section 3 (`\label{theorem1}` and `\label{theorem2}`) in dimension
+  (`arXiv:2508.13569v3`), Section 3 (`\label{theorem1}` and `\label{theorem2}`) in dimension
   $n \ge 2$:
   `subsingleton_minimizers_of_hasPositiveConditionNumber_of_two_le`,
   `unique_minimizer_of_hasPositiveConditionNumber_of_two_le`.

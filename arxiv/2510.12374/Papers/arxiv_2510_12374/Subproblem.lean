@@ -16,8 +16,9 @@ public import Papers.arxiv_2510_12374.ExactPenalty
 
 This module formalizes the feasible-matrix families $\mathcal{W}, \mathcal{W}_1, \mathcal{W}_2,
 \mathcal{W}_3, \mathcal{W}_4$ from Sections 2.3–2.4, their subset inclusions and lower-approximation
-models, and the spectral and polyhedral minimax-to-QP reformulations (`eq:sub2`–`eq:sub4`). The
-$\xi$-regularized QP subproblem (`eq:sub5`), its dual (`eq:sub6`), Algorithm 2 (`alg:2`), and the
+models, and the spectral and polyhedral minimax-to-QP reformulations (2.9)–(2.13)
+(`jcm_template.tex:246–295`). The $\xi$-regularized QP subproblem (2.14) (`jcm_template.tex:300`),
+its dual (2.15) (`jcm_template.tex:307`), Algorithm 3.1 (`jcm_template.tex:384`), and the
 subproblem counterexamples live in `Papers.arxiv_2510_12374.RegularizedQP`.
 
 ## Main declarations
@@ -29,7 +30,7 @@ subproblem counterexamples live in `Papers.arxiv_2510_12374.RegularizedQP`.
   `Papers.arxiv_2510_12374.spectralLowerApproxModel`,
   `Papers.arxiv_2510_12374.spectralMinimax_saddle_value`:
   $\mathcal{W}_1 \subset \mathcal{W}_2 \subset \mathcal{W}$ and spectral minimax saddle-point
-  identity (`eq:sub2`, Section 2.3).
+  identity ((2.9), Section 2.3, `jcm_template.tex:246–254`).
 - `Papers.arxiv_2510_12374.polyhedralBundleSet3`,
   `Papers.arxiv_2510_12374.polyhedralBundleSet4`,
   `Papers.arxiv_2510_12374.polyhedralBundleMatrix`:
@@ -40,17 +41,17 @@ subproblem counterexamples live in `Papers.arxiv_2510_12374.RegularizedQP`.
 - `Papers.arxiv_2510_12374.polyhedralQPObj`,
   `Papers.arxiv_2510_12374.proximal_lowerApprox_eq_of_qp_min`,
   `Papers.arxiv_2510_12374.polyhedral_subproblem_min_eq_qp`,
-  `Papers.arxiv_2510_12374.exists_min_polyhedralQPObj`: QP reformulation (`eq:sub3`–`eq:sub4`)
-  and minimax exchange on the compact simplex
+  `Papers.arxiv_2510_12374.exists_min_polyhedralQPObj`: QP reformulation ((2.10)–(2.13),
+  `jcm_template.tex:262–295`) and minimax exchange on the compact simplex
   $\{u \in \mathbb{R}_{\ge 0}^{l+1} : \sum u_i \le \rho\}$.
 
 ## Source correspondence
 
 Formalizes Sections 2.3–2.4 of `arXiv:2510.12374v1`:
-- Section 2.3: `penaltyTraceBall`, `spectralBundleSet1`,
+- Section 2.3 (`jcm_template.tex:223–255`): `penaltyTraceBall`, `spectralBundleSet1`,
   `spectralBundleSet2`, `spectralBundleSet1_subset_two`, `spectralBundleSet2_subset_ball`,
   `spectralLowerApproxModel`, `spectralMinimax_saddle_value`.
-- Section 2.4:
+- Section 2.4 (`jcm_template.tex:256–296`):
   `polyhedralBundleSet3`, `polyhedralBundleSet4`, `polyhedralBundleSet3_subset_four`,
   `polyhedralBundleSet4_subset_ball`, `lowerApproxModel`, `lowerApproxModel_le_dualPenalty`,
   `proximal_lowerApprox_eq_of_qp_min`, `polyhedral_subproblem_min_eq_qp`,
@@ -58,15 +59,15 @@ Formalizes Sections 2.3–2.4 of `arXiv:2510.12374v1`:
 
 ## Formalization Notes
 
-In `arXiv:2510.12374v1`, the final equalities in `\ref{eq:sub2}`, `\ref{eq:sub3}`, and line 287
-omit the leading minus sign (and constant shift $-\langle b, y\rangle - \frac{t}{2}\|b\|^2$ in
-line 287) after negating the inner maximum to a minimization problem. `spectralMinimax_saddle_value`
-and `polyhedral_subproblem_min_eq_qp` prove the exact signed/shifted equalities; see
-`README.md#formalization-notes`
-and `subproblem_literal_sign_shift_counterexample` in `RegularizedQP.lean`.
+In `arXiv:2510.12374v1`, the final equalities in (2.9) (`jcm_template.tex:252`), (2.10)
+(`jcm_template.tex:269`), and `jcm_template.tex:287` omit the leading minus sign (and constant
+shift $-\langle b, y\rangle - \frac{t}{2}\|b\|^2$ on line 287) after negating the inner maximum to
+a minimization problem. `spectralMinimax_saddle_value` and `polyhedral_subproblem_min_eq_qp` prove
+the exact signed/shifted equalities; see `README.md#formalization-notes` and
+`subproblem_literal_sign_shift_counterexample` in `RegularizedQP.lean`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix InnerProductSpace RealInnerProductSpace
 
@@ -86,11 +87,11 @@ def penaltyTraceBall (n : ℕ) (ρ : ℝ) : Set (Matrix.SymmFrobenius (Fin n)) :
 /-- Definitional equality for `Papers.arxiv_2510_12374.penaltyTraceBall`. -/
 lemma penaltyTraceBall_def (n : ℕ) (ρ : ℝ) :
     penaltyTraceBall n ρ =
-      {X : Matrix.SymmFrobenius (Fin n) | X.toMatrix.PosSemidef ∧ X.toMatrix.trace ≤ ρ} := rfl
+      {X : Matrix.SymmFrobenius (Fin n) | X.toMatrix.PosSemidef ∧ X.toMatrix.trace ≤ ρ} := by rfl
 
 /-- Membership characterization for `Papers.arxiv_2510_12374.penaltyTraceBall`. -/
 @[simp, grind =] lemma mem_penaltyTraceBall_iff {ρ : ℝ} {X : Matrix.SymmFrobenius (Fin n)} :
-    X ∈ penaltyTraceBall n ρ ↔ X.toMatrix.PosSemidef ∧ X.toMatrix.trace ≤ ρ := .rfl
+    X ∈ penaltyTraceBall n ρ ↔ X.toMatrix.PosSemidef ∧ X.toMatrix.trace ≤ ρ := by rfl
 
 /-- Helper bundling $P S P^T \in \mathbb{S}^n$ from $P \in \mathbb{R}^{n \times r}$ and
 $S \in \mathbb{S}^r$. -/
@@ -103,7 +104,7 @@ noncomputable def conjSymm {r : ℕ} (P : Matrix (Fin n) (Fin r) ℝ)
 /-- Definitional matrix formula for `Papers.arxiv_2510_12374.conjSymm`. -/
 @[simp, grind =] lemma toMatrix_conjSymm {r : ℕ} (P : Matrix (Fin n) (Fin r) ℝ)
     (S : Matrix.SymmFrobenius (Fin r)) :
-    (conjSymm P S).toMatrix = P * S.toMatrix * Pᵀ := rfl
+    (conjSymm P S).toMatrix = P * S.toMatrix * Pᵀ := by rfl
 
 lemma conjSymm_posSemidef {r : ℕ} (P : Matrix (Fin n) (Fin r) ℝ)
     {S : Matrix.SymmFrobenius (Fin r)} (hS : S.toMatrix.PosSemidef) :
@@ -119,7 +120,7 @@ lemma trace_conjSymm_eq_of_transpose_mul {r : ℕ} {P : Matrix (Fin n) (Fin r) �
 /-- Spectral-bundle set
 $\mathcal{W}_1 = \{P S P^T : S \in \mathbb{S}_+^r, \mathrm{Tr}(S) \le \rho\}$
 for a fixed orthonormal matrix `P` (`Pᵀ * P = 1`). -/
-def spectralBundleSet1 {r : ℕ} (P : Matrix (Fin n) (Fin r) ℝ) (ρ : ℝ) :
+@[expose] def spectralBundleSet1 {r : ℕ} (P : Matrix (Fin n) (Fin r) ℝ) (ρ : ℝ) :
     Set (Matrix.SymmFrobenius (Fin n)) :=
   {X | ∃ S : Matrix.SymmFrobenius (Fin r),
     S.toMatrix.PosSemidef ∧ S.toMatrix.trace ≤ ρ ∧ X = conjSymm P S}
@@ -127,7 +128,7 @@ def spectralBundleSet1 {r : ℕ} (P : Matrix (Fin n) (Fin r) ℝ) (ρ : ℝ) :
 /-- Extended spectral-bundle set
 $\mathcal{W}_2 = \{\eta W + P S P^T : \eta \ge 0, S \in \mathbb{S}_+^r,
 \eta + \mathrm{Tr}(S) \le \rho\}$. -/
-def spectralBundleSet2 {r : ℕ} (W : Matrix.SymmFrobenius (Fin n))
+@[expose] def spectralBundleSet2 {r : ℕ} (W : Matrix.SymmFrobenius (Fin n))
     (P : Matrix (Fin n) (Fin r) ℝ) (ρ : ℝ) :
     Set (Matrix.SymmFrobenius (Fin n)) :=
   {X | ∃ (η : ℝ) (S : Matrix.SymmFrobenius (Fin r)),
@@ -153,7 +154,7 @@ theorem spectralBundleSet2_subset_ball {r : ℕ}
     trace_conjSymm_eq_of_transpose_mul hP S]
   nlinarith
 
-/-- Spectral bundle lower approximation model (`eq:sub2`):
+/-- Spectral bundle lower approximation model ((2.9), `jcm_template.tex:246–254`):
 $F_{\mathcal{W}_2}(y) = -b^T y + \sup_{X \in \mathcal{W}_2} \langle X, \mathcal{A}^T y - C \rangle$.
 -/
 noncomputable def spectralLowerApproxModel {m r : ℕ}
@@ -170,7 +171,7 @@ lemma spectralLowerApproxModel_def {m r : ℕ}
     (P : Matrix (Fin n) (Fin r) ℝ) (ρ : ℝ) (y : EuclideanSpace ℝ (Fin m)) :
     spectralLowerApproxModel A b C W P ρ y =
       -⟪b, y⟫_ℝ + sSup ((fun X : Matrix.SymmFrobenius (Fin n) ↦
-        ⟪X, A.adjoint y - C⟫_ℝ) '' spectralBundleSet2 W P ρ) := rfl
+        ⟪X, A.adjoint y - C⟫_ℝ) '' spectralBundleSet2 W P ρ) := by rfl
 
 private lemma convex_spectralBundleSet2 {r : ℕ}
     (W : Matrix.SymmFrobenius (Fin n)) (P : Matrix (Fin n) (Fin r) ℝ) (ρ : ℝ) :
@@ -192,9 +193,9 @@ private lemma convex_spectralBundleSet2 {r : ℕ}
       Matrix.mul_smul, Matrix.smul_mul, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
     ring
 
-/-- **Spectral bundle minimax saddle-point identity (`eq:sub2`)**: for `0 < t`, `W ⪰ 0` with
-`Tr(W) ≤ 1`, and orthonormal columns `Pᵀ * P = 1`, if `WStar ∈ spectralBundleSet2 W P ρ`
-minimizes the quadratic SDP objective
+/-- **Spectral bundle minimax saddle-point identity ((2.9), `jcm_template.tex:246–254`)**: for
+`0 < t`, `W ⪰ 0` with `Tr(W) ≤ 1`, and orthonormal columns `Pᵀ * P = 1`, if
+`WStar ∈ spectralBundleSet2 W P ρ` minimizes the quadratic SDP objective
 `X ↦ (t / 2) * ‖A X - b‖ ^ 2 + ⟪X, C - A.adjoint y⟫_ℝ + ⟪b, y⟫_ℝ`, then
 `zStar = y + t • (b - A WStar)` minimizes `z ↦ spectralLowerApproxModel ... z + ‖z - y‖^2 / (2 t)`
 and achieves the exact negated quadratic SDP minimum value. -/
@@ -364,7 +365,7 @@ lemma polyhedralBundleMatrix_def {l : ℕ}
     (W : Matrix.SymmFrobenius (Fin n)) (P : Fin l → EuclideanSpace ℝ (Fin n))
     (η : ℝ) (x : Fin l → ℝ) :
     polyhedralBundleMatrix W P η x =
-      η • W + ∑ j : Fin l, x j • Matrix.SymmFrobenius.outerSelf (P j) := rfl
+      η • W + ∑ j : Fin l, x j • Matrix.SymmFrobenius.outerSelf (P j) := by rfl
 
 lemma polyhedralBundleMatrix_toMatrix {l : ℕ}
     (W : Matrix.SymmFrobenius (Fin n)) (P : Fin l → EuclideanSpace ℝ (Fin n))
@@ -410,7 +411,7 @@ lemma trace_polyhedralBundleMatrix {l : ℕ}
 
 /-- Polyhedral bundle matrix set without historical aggregate term:
 $\mathcal{W}_3 = \{\sum_{j=1}^l x_j v_j v_j^T : x \ge 0, \sum x_j \le \rho\}$. -/
-def polyhedralBundleSet3 {l : ℕ} (P : Fin l → EuclideanSpace ℝ (Fin n)) (ρ : ℝ) :
+@[expose] def polyhedralBundleSet3 {l : ℕ} (P : Fin l → EuclideanSpace ℝ (Fin n)) (ρ : ℝ) :
     Set (Matrix.SymmFrobenius (Fin n)) :=
   {X | ∃ x : Fin l → ℝ, (∀ j, 0 ≤ x j) ∧ (∑ j, x j ≤ ρ) ∧
     X = polyhedralBundleMatrix 0 P 0 x}
@@ -418,7 +419,7 @@ def polyhedralBundleSet3 {l : ℕ} (P : Fin l → EuclideanSpace ℝ (Fin n)) (�
 /-- Polyhedral bundle matrix set with historical aggregate term:
 $\mathcal{W}_4 = \{\eta W + \sum_{j=1}^l x_j v_j v_j^T : \eta \ge 0, x \ge 0,
 \eta + \sum x_j \le \rho\}$. -/
-def polyhedralBundleSet4 {l : ℕ} (W : Matrix.SymmFrobenius (Fin n))
+@[expose] def polyhedralBundleSet4 {l : ℕ} (W : Matrix.SymmFrobenius (Fin n))
     (P : Fin l → EuclideanSpace ℝ (Fin n)) (ρ : ℝ) :
     Set (Matrix.SymmFrobenius (Fin n)) :=
   {X | ∃ (η : ℝ) (x : Fin l → ℝ), 0 ≤ η ∧ (∀ j, 0 ≤ x j) ∧ η + (∑ j, x j) ≤ ρ ∧
@@ -456,7 +457,7 @@ theorem polyhedralBundleSet4_subset_ball {l : ℕ}
 
 end BundleSets
 
-/-! ### 2. Polyhedral lower approximation model and QP reformulation (eq:sub3 - eq:sub4) -/
+/-! ### 2. Polyhedral lower approximation model and QP reformulation ((2.10)–(2.13)) -/
 
 section PolyhedralSubproblem
 
@@ -471,7 +472,7 @@ noncomputable def polyhedralDataVec
 
 /-- Combined constraint-image columns $B = [\mathcal{A}(W), \mathcal{A}(v_1 v_1^T), \dots]$ as a
 linear map $\mathbb{R}^{l+1} \to \mathbb{R}^m$ (columns indexed by `Fin (l + 1)`). -/
-noncomputable def polyhedralDataOp
+@[expose] noncomputable def polyhedralDataOp
     (A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m))
     (W : Matrix.SymmFrobenius (Fin n)) (P : Fin l → EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin (l + 1)) →L[ℝ] EuclideanSpace ℝ (Fin m) where
@@ -490,7 +491,7 @@ noncomputable def polyhedralDataOp
 
 @[simp, grind =] lemma polyhedralDataVec_zero
     (C W : Matrix.SymmFrobenius (Fin n)) (P : Fin l → EuclideanSpace ℝ (Fin n)) :
-    (polyhedralDataVec C W P).ofLp 0 = ⟪C, W⟫_ℝ := rfl
+    (polyhedralDataVec C W P).ofLp 0 = ⟪C, W⟫_ℝ := by rfl
 
 @[simp, grind =] lemma polyhedralDataVec_succ
     (C W : Matrix.SymmFrobenius (Fin n)) (P : Fin l → EuclideanSpace ℝ (Fin n)) (j : Fin l) :
@@ -523,7 +524,7 @@ theorem polyhedralDataOp_apply_eq
 
 /-- Compact simplex feasible domain for $u = [\eta; x] \in \mathbb{R}^{l+1}$:
 $\{u \in \mathbb{R}_{\ge 0}^{l+1} : \sum_i u_i \le \rho\}$. -/
-def simplexBall (d : ℕ) (ρ : ℝ) : Set (EuclideanSpace ℝ (Fin d)) :=
+@[expose] def simplexBall (d : ℕ) (ρ : ℝ) : Set (EuclideanSpace ℝ (Fin d)) :=
   {u | (∀ i : Fin d, 0 ≤ u.ofLp i) ∧ ∑ i : Fin d, u.ofLp i ≤ ρ}
 
 /-- Convexity and compactness of `simplexBall d ρ` for `0 ≤ ρ`. -/
@@ -581,7 +582,7 @@ lemma lowerApproxModel_def
       -⟪b, y⟫_ℝ +
         sSup ((fun u : EuclideanSpace ℝ (Fin (l + 1)) ↦
           ⟪polyhedralDataOp A W P u, y⟫_ℝ - ⟪polyhedralDataVec C W P, u⟫_ℝ) ''
-          simplexBall (l + 1) ρ) := rfl
+          simplexBall (l + 1) ρ) := by rfl
 
 /-- The polyhedral lower approximation model is a global minorant of `dualPenalty` whenever
 $W \succeq 0$, $\mathrm{Tr}(W) \le 1$, $\|v_j\| \le 1$, and $0 \le \rho$. -/
@@ -658,7 +659,7 @@ theorem convexOn_lowerApproxModel
   rw [hlin]
   nlinarith
 
-/-- Proximal QP objective (`eq:sub4` / `eq:sub5` with parameter $\xi \ge 0$):
+/-- Proximal QP objective ((2.13) / (2.14) with parameter $\xi \ge 0$):
 $\frac{1}{2} t \|B u\|_2^2 + \frac{\xi}{2} \|u\|_2^2 + (a - B^T (y_k + t b))^T u$. -/
 noncomputable def polyhedralQPObj
     (A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m))
@@ -676,10 +677,10 @@ lemma polyhedralQPObj_def
     (y : EuclideanSpace ℝ (Fin m)) (u : EuclideanSpace ℝ (Fin (l + 1))) :
     polyhedralQPObj A b C W P t ξ y u =
       (t / 2) * ‖polyhedralDataOp A W P u‖ ^ 2 + (ξ / 2) * ‖u‖ ^ 2 +
-        (⟪polyhedralDataVec C W P, u⟫_ℝ - ⟪polyhedralDataOp A W P u, y + t • b⟫_ℝ) := rfl
+        (⟪polyhedralDataVec C W P, u⟫_ℝ - ⟪polyhedralDataOp A W P u, y + t • b⟫_ℝ) := by rfl
 
-/-- Saddle-point identity linking `lowerApproxModel` proximal minimization (`eq:sub3`) to the
-unregularized QP (`eq:sub4`, $\xi = 0$): for every $t > 0$ and $\rho \ge 0$, any minimizer
+/-- Saddle-point identity linking `lowerApproxModel` proximal minimization ((2.10)) to the
+unregularized QP ((2.13), $\xi = 0$): for every $t > 0$ and $\rho \ge 0$, any minimizer
 $u^\star \in \text{simplexBall}$ of `polyhedralQPObj A b C W P t 0 y` yields the closed-form
 candidate $z^\star = y + t(b - B u^\star)$ minimizing
 `z ↦ lowerApproxModel ... z + (1 / (2 t)) ‖z - y‖^2` and attaining the exact model value
@@ -813,9 +814,9 @@ theorem proximal_lowerApprox_eq_of_qp_min
   have hnn : 0 ≤ (1 / (2 * t)) * ‖z - zStar‖ ^ 2 := by positivity
   linarith
 
-/-- **Polyhedral subproblem minimax value identity (`eq:sub3`–`eq:sub4`)**: for any minimizer
+/-- **Polyhedral subproblem minimax value identity ((2.10)–(2.13))**: for any minimizer
 `uStar ∈ simplexBall (l + 1) ρ` of the unregularized QP (`ξ = 0`), the optimal value of the
-proximal lower-model subproblem `eq:sub3` equals
+proximal lower-model subproblem (2.10) equals
 `-⟪b, y⟫_ℝ - (t / 2) * ‖b‖ ^ 2 - polyhedralQPObj A b C W P t 0 y uStar`. -/
 theorem polyhedral_subproblem_min_eq_qp
     {A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m)}

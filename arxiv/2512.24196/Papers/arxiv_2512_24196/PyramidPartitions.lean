@@ -20,7 +20,7 @@ public import Mathlib.Data.ZMod.Basic
 # Conifold Quiver, Bricks, and Pyramid Partitions
 
 Formalization of Section 2.2 of Yijie Lin, *On the 1-leg Donaldson-Thomas
-$\mathbb{Z}_2\times\mathbb{Z}_2$-vertex* (`arXiv:2512.24196v1`), together with the canonical
+$\mathbb{Z}_2\times\mathbb{Z}_2$-vertex* (`arXiv:2512.24196v2`), together with the canonical
 brick grids $\mathbf{S}_k(i, j)$ and $\widetilde{\mathbf{S}}_k(i, j)$ from Section 3.1, under
 standard Lean axioms.
 

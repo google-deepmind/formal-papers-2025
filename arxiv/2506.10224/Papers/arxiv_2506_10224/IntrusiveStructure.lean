@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alejandro N Diaz, Shane A McQuarrie, John T
    Tencer, Patrick J Blonigan, "Interpretable and flexible non-intrusive reduced-order models
-   using reproducing kernel Hilbert spaces", arXiv:2506.10224 (v1),
+   using reproducing kernel Hilbert spaces", arXiv:2506.10224 (v2),
    https://arxiv.org/abs/2506.10224, DOI: https://doi.org/10.1016/j.cma.2026.118734. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ public import Papers.arxiv_2506_10224.ModelReduction
 
 This module formalizes the polynomial structure preservation derivations for intrusive projection-
 based reduced-order models of linear-quadratic full-order models from Section 3.3 and Appendix A
-of Diaz, McQuarrie, Tencer, and Blonigan (`arXiv:2506.10224v1`) under standard Lean axioms:
+of Diaz, McQuarrie, Tencer, and Blonigan (`arXiv:2506.10224v2`) under standard Lean axioms:
 
 - Full-order model vector field `linQuadFomRhs` ($f(q) = A q + H [q \otimes q]$) and symmetry
   predicate `IsSymmQuadOperator`.

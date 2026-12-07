@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bart Jacobs, "A Fresh Look at Bivariate
-   Binomial Distributions", arXiv:2512.04132, https://arxiv.org/abs/2512.04132, DOI:
+   Binomial Distributions", arXiv:2512.04132v4, https://arxiv.org/abs/2512.04132, DOI:
    https://doi.org/10.46298/entics.17042. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,10 +23,9 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-!
 # Binomial and Multinomial Preliminary Lemmas
 
-Formalization of Section 2.4 (`\label{BinomMulnomSubsec}`, and
-`\label{MultinomialLem}`) of Bart Jacobs, *A Fresh Look at Bivariate Binomial Distributions*
-(`arXiv:2512.04132`), built on `TauCeti.Probability` and `Mathlib` carriers under standard Lean
-axioms.
+Formalization of Section 2.4 (Lemma 2.1 and Lemma 2.2) of Bart Jacobs, *A Fresh Look at Bivariate
+Binomial Distributions* (`arXiv:2512.04132v4`), built on `TauCeti.Probability` and `Mathlib`
+carriers under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,27 +42,30 @@ axioms.
 - `binCountEquiv`, `map_binCountEquiv_binomialPMF`,
   `map_binCountEquiv_symm_multinomialSubPMF`: identification of binomial distributions with
   two-color multinomial distributions.
-- `pmfConv_multinomialPMF`: closure of multinomial distributions under convolution.
+- `pmfConv_multinomialPMF`, `pmfConv_multinomialFinSuppPMF`: closure of multinomial distributions
+  under convolution (for finite types and finite-support distributions on arbitrary carriers).
 - `sum_multinomialPMF_mul_count`, `sum_multinomialPMF_mul_count_mul_count`,
-  `sum_multinomialPMF_mul_count_sq`: first, cross-second, and second moments of multinomial cell
-  counts.
+  `sum_multinomialPMF_mul_count_sq`, `tsum_multinomialFinSuppPMF_mul_count`,
+  `tsum_multinomialFinSuppPMF_mul_count_mul_count`, `tsum_multinomialFinSuppPMF_mul_count_sq`:
+  first, cross-second, and second moments of multinomial cell counts.
 
 ## Source correspondence
 
-- `bivariate-binomial.tex` (`arXiv:2512.04132`):
-  - `\label{BinomialLemConv}`: `binomialNatPMF_eq_pmfConvPow`, `pmfConv_binomialNatPMF`.
-  - `\label{BinomialLemMeanVar}`: `validity_binomialNatPMF`, `validity_binomialPMF`,
-    `pmfVar_binomialNatPMF`, `pmfVar_binomialPMF` (repairing the source's `K * (K - 1) * r`).
-  - `\label{MultinomialLemBin}`: `binCountEquiv`, `map_binCountEquiv_binomialPMF`,
+- `bivariate-binomial.tex` (`arXiv:2512.04132v4`):
+  - Lemma 2.1(1): `binomialNatPMF_eq_pmfConvPow`, `pmfConv_binomialNatPMF`.
+  - Lemma 2.1(2): `validity_binomialNatPMF`, `validity_binomialPMF`, `pmfVar_binomialNatPMF`,
+    `pmfVar_binomialPMF` (repairing the source's `K * (K - 1) * r`).
+  - Lemma 2.2(1): `binCountEquiv`, `map_binCountEquiv_binomialPMF`,
     `map_binCountEquiv_symm_multinomialSubPMF`.
-  - `\label{MultinomialLemConv}`: `pmfConv_multinomialPMF`.
-  - `\label{MultinomialLemElts}`: `sum_multinomialPMF_mul_count`,
-    `sum_multinomialPMF_mul_count_mul_count`, `sum_multinomialPMF_mul_count_sq`.
+  - Lemma 2.2(2): `pmfConv_multinomialPMF`, `pmfConv_multinomialFinSuppPMF`.
+  - Lemma 2.2(3): `sum_multinomialPMF_mul_count`, `sum_multinomialPMF_mul_count_mul_count`,
+    `sum_multinomialPMF_mul_count_sq`, `tsum_multinomialFinSuppPMF_mul_count`,
+    `tsum_multinomialFinSuppPMF_mul_count_mul_count`, `tsum_multinomialFinSuppPMF_mul_count_sq`.
 
 ## Formalization Notes
 
-- `\label{BinomialLemMeanVar}` (`bivariate-binomial.tex:1106-1108`) states
-  `\var(\binomial[K](r)) = K \cdot (K - 1) \cdot r`. This is false: the true variance is
+- Lemma 2.1(2) (`bivariate-binomial.tex:1106-1108`) states
+  `var(binomial[K](r)) = K * (K - 1) * r`. This is false: the true variance is
   `K * r * (1 - r)` (`pmfVar_binomialPMF`, `pmfVar_binomialNatPMF`), refuted at `K = 1, r = 1/2`
   and `K = 2, r = 1/2` and universally by `not_forall_pmfVar_binomial_eq_erratum` and
   `not_forall_ge_two_pmfVar_binomial_eq_erratum`. See `README.md#formalization-notes`.
@@ -472,5 +474,165 @@ theorem sum_multinomialPMF_mul_count_sq {X : Type*} [Fintype X] [DecidableEq X]
     ring
   rw [hsq]
   linarith
+
+/-- Finite-support multinomial distributions on an arbitrary carrier `X` are closed under
+convolution. -/
+theorem pmfConv_multinomialFinSuppPMF {X : Type*} [DecidableEq X]
+    (K L : ℕ) (ω : PMF X) (hω : ω.support.Finite) :
+    pmfConv (multinomialFinSuppPMF K ω hω) (multinomialFinSuppPMF L ω hω) =
+      multinomialFinSuppPMF (K + L) ω hω := by
+  let f : Multiset hω.toFinset →+ Multiset X :=
+    { toFun := Multiset.map Subtype.val
+      map_zero' := Multiset.map_zero _
+      map_add' := fun φ ψ ↦ Multiset.map_add _ φ ψ }
+  have hdef (n : ℕ) :
+      multinomialFinSuppPMF n ω hω = (multinomialPMF n (restrictSupportPMF ω hω)).map f := by
+    rw [multinomialFinSuppPMF_def, multinomialPMF_def]
+    rfl
+  rw [hdef K, hdef L, hdef (K + L), ← map_pmfConv f, pmfConv_multinomialPMF]
+
+private lemma multinomialFinSuppPMF_map_val {X : Type*} [DecidableEq X]
+    (K : ℕ) (ω : PMF X) (hω : ω.support.Finite) (ψ : Multiset hω.toFinset) :
+    multinomialFinSuppPMF K ω hω (ψ.map Subtype.val) =
+      multinomialPMF K (restrictSupportPMF ω hω) ψ := by
+  rw [multinomialFinSuppPMF_def, ← multinomialPMF_def, PMF.map_apply, tsum_eq_single ψ]
+  · simp
+  · intro χ hχ
+    have hne : ψ.map Subtype.val ≠ χ.map Subtype.val :=
+      fun h ↦ hχ (Multiset.map_injective Subtype.val_injective h.symm)
+    simp [hne]
+
+private lemma tsum_multinomialFinSuppPMF_mul_eq_sum {X : Type*} [DecidableEq X]
+    (K : ℕ) (ω : PMF X) (hω : ω.support.Finite) (g : Multiset X → ℝ) :
+    ∑' φ : Multiset X, (multinomialFinSuppPMF K ω hω φ).toReal * g φ =
+      ∑ ψ ∈ multisetCardFinset hω.toFinset K,
+        (multinomialPMF K (restrictSupportPMF ω hω) ψ).toReal * g (ψ.map Subtype.val) := by
+  let S : Finset (Multiset X) := (multisetCardFinset hω.toFinset K).image (Multiset.map Subtype.val)
+  rw [tsum_eq_sum (s := S)]
+  · rw [Finset.sum_image]
+    · refine Finset.sum_congr rfl fun ψ _ ↦ ?_
+      rw [multinomialFinSuppPMF_map_val]
+    · intro ψ₁ _ ψ₂ _ h
+      exact Multiset.map_injective Subtype.val_injective h
+  · intro φ hφ
+    have h0 : multinomialFinSuppPMF K ω hω φ = 0 := by
+      rw [multinomialFinSuppPMF_apply]
+      split_ifs with h
+      · exfalso
+        apply hφ
+        rw [Finset.mem_image]
+        let ψ : Multiset hω.toFinset := φ.pmap (fun x hx ↦ ⟨x, hx⟩) h.2
+        refine ⟨ψ, mem_multisetCardFinset.mpr ?_, ?_⟩
+        · rw [Multiset.card_pmap, h.1]
+        · rw [Multiset.map_pmap]
+          exact (Multiset.pmap_eq_map (p := fun x ↦ x ∈ hω.toFinset) (fun x ↦ x) φ h.2).trans
+            (Multiset.map_id' φ)
+      · rfl
+    simp [h0]
+
+private lemma count_map_val_eq_zero_of_notMem_support {X : Type*} [DecidableEq X]
+    {ω : PMF X} {hω : ω.support.Finite} {y : X} (hy : y ∉ ω.support)
+    (ψ : Multiset hω.toFinset) :
+    (ψ.map Subtype.val).count y = 0 :=
+  Multiset.count_eq_zero_of_notMem fun hmem ↦ hy (by
+    rw [Multiset.mem_map] at hmem
+    rcases hmem with ⟨x, _, rfl⟩
+    exact hω.mem_toFinset.mp x.2)
+
+/-- First moment of a multinomial cell count for a finite-support distribution on an arbitrary
+carrier `X`: `∑' φ, mn[K](ω)(φ) * φ(y) = K * ω(y)`. -/
+theorem tsum_multinomialFinSuppPMF_mul_count {X : Type*} [DecidableEq X]
+    (K : ℕ) (ω : PMF X) (hω : ω.support.Finite) (y : X) :
+    ∑' φ : Multiset X, (multinomialFinSuppPMF K ω hω φ).toReal * (φ.count y : ℝ) =
+      (K : ℝ) * (ω y).toReal := by
+  rw [tsum_multinomialFinSuppPMF_mul_eq_sum]
+  by_cases hy : y ∈ ω.support
+  · let yS : hω.toFinset := ⟨y, hω.mem_toFinset.mpr hy⟩
+    have hsum : ∑ ψ ∈ multisetCardFinset hω.toFinset K,
+        (multinomialPMF K (restrictSupportPMF ω hω) ψ).toReal *
+          ((ψ.map Subtype.val).count y : ℝ) =
+        ∑ ψ ∈ multisetCardFinset hω.toFinset K,
+          (multinomialPMF K (restrictSupportPMF ω hω) ψ).toReal * (ψ.count yS : ℝ) := by
+      refine Finset.sum_congr rfl fun ψ _ ↦ ?_
+      rw [Multiset.count_map_eq_count' Subtype.val ψ Subtype.val_injective yS]
+    rw [hsum, sum_multinomialPMF_mul_count K (restrictSupportPMF ω hω) yS, restrictSupportPMF_apply]
+  · have hy0 : ω y = 0 := (PMF.mem_support_iff _ _).not_left.mp hy
+    have hsum0 : ∑ ψ ∈ multisetCardFinset hω.toFinset K,
+        (multinomialPMF K (restrictSupportPMF ω hω) ψ).toReal *
+          ((ψ.map Subtype.val).count y : ℝ) = 0 :=
+      Finset.sum_eq_zero fun ψ _ ↦ by
+        rw [count_map_val_eq_zero_of_notMem_support hy ψ]; simp
+    rw [hsum0, hy0]; simp
+
+/-- Cross second moment of distinct multinomial cell counts for a finite-support distribution on an
+arbitrary carrier `X`: `∑' φ, mn[K](ω)(φ) * φ(y) * φ(z) = K * (K - 1) * ω(y) * ω(z)` for
+`y ≠ z`. -/
+theorem tsum_multinomialFinSuppPMF_mul_count_mul_count {X : Type*} [DecidableEq X]
+    (K : ℕ) (ω : PMF X) (hω : ω.support.Finite) {y z : X} (hyz : y ≠ z) :
+    ∑' φ : Multiset X,
+      (multinomialFinSuppPMF K ω hω φ).toReal * (φ.count y : ℝ) * (φ.count z : ℝ) =
+      (K : ℝ) * ((K : ℝ) - 1) * (ω y).toReal * (ω z).toReal := by
+  have hassoc : (∑' φ : Multiset X,
+        (multinomialFinSuppPMF K ω hω φ).toReal * (φ.count y : ℝ) * (φ.count z : ℝ)) =
+      ∑' φ : Multiset X,
+        (multinomialFinSuppPMF K ω hω φ).toReal * ((φ.count y : ℝ) * (φ.count z : ℝ)) := by
+    refine tsum_congr fun φ ↦ mul_assoc _ _ _
+  rw [hassoc, tsum_multinomialFinSuppPMF_mul_eq_sum]
+  by_cases hy : y ∈ ω.support
+  · by_cases hz : z ∈ ω.support
+    · let yS : hω.toFinset := ⟨y, hω.mem_toFinset.mpr hy⟩
+      let zS : hω.toFinset := ⟨z, hω.mem_toFinset.mpr hz⟩
+      have hyzS : yS ≠ zS := fun h ↦ hyz (congrArg Subtype.val h)
+      have hsum : ∑ ψ ∈ multisetCardFinset hω.toFinset K,
+          (multinomialPMF K (restrictSupportPMF ω hω) ψ).toReal *
+            (((ψ.map Subtype.val).count y : ℝ) * ((ψ.map Subtype.val).count z : ℝ)) =
+          ∑ ψ ∈ multisetCardFinset hω.toFinset K,
+            (multinomialPMF K (restrictSupportPMF ω hω) ψ).toReal *
+              (ψ.count yS : ℝ) * (ψ.count zS : ℝ) := by
+        refine Finset.sum_congr rfl fun ψ _ ↦ ?_
+        rw [Multiset.count_map_eq_count' Subtype.val ψ Subtype.val_injective yS,
+          Multiset.count_map_eq_count' Subtype.val ψ Subtype.val_injective zS, mul_assoc]
+      rw [hsum, sum_multinomialPMF_mul_count_mul_count K (restrictSupportPMF ω hω) hyzS,
+        restrictSupportPMF_apply, restrictSupportPMF_apply]
+    · have hz0 : ω z = 0 := (PMF.mem_support_iff _ _).not_left.mp hz
+      have hsum0 : ∑ ψ ∈ multisetCardFinset hω.toFinset K,
+          (multinomialPMF K (restrictSupportPMF ω hω) ψ).toReal *
+            (((ψ.map Subtype.val).count y : ℝ) * ((ψ.map Subtype.val).count z : ℝ)) = 0 :=
+        Finset.sum_eq_zero fun ψ _ ↦ by
+          rw [count_map_val_eq_zero_of_notMem_support hz ψ]; simp
+      rw [hsum0, hz0]; simp
+  · have hy0 : ω y = 0 := (PMF.mem_support_iff _ _).not_left.mp hy
+    have hsum0 : ∑ ψ ∈ multisetCardFinset hω.toFinset K,
+        (multinomialPMF K (restrictSupportPMF ω hω) ψ).toReal *
+          (((ψ.map Subtype.val).count y : ℝ) * ((ψ.map Subtype.val).count z : ℝ)) = 0 :=
+      Finset.sum_eq_zero fun ψ _ ↦ by
+        rw [count_map_val_eq_zero_of_notMem_support hy ψ]; simp
+    rw [hsum0, hy0]; simp
+
+/-- Second moment of a multinomial cell count for a finite-support distribution on an arbitrary
+carrier `X`: `∑' φ, mn[K](ω)(φ) * φ(y)^2 = K * (K - 1) * ω(y)^2 + K * ω(y)`. -/
+theorem tsum_multinomialFinSuppPMF_mul_count_sq {X : Type*} [DecidableEq X]
+    (K : ℕ) (ω : PMF X) (hω : ω.support.Finite) (y : X) :
+    ∑' φ : Multiset X, (multinomialFinSuppPMF K ω hω φ).toReal * (φ.count y : ℝ) ^ 2 =
+      (K : ℝ) * ((K : ℝ) - 1) * (ω y).toReal ^ 2 + (K : ℝ) * (ω y).toReal := by
+  rw [tsum_multinomialFinSuppPMF_mul_eq_sum]
+  by_cases hy : y ∈ ω.support
+  · let yS : hω.toFinset := ⟨y, hω.mem_toFinset.mpr hy⟩
+    have hsum : ∑ ψ ∈ multisetCardFinset hω.toFinset K,
+        (multinomialPMF K (restrictSupportPMF ω hω) ψ).toReal *
+          ((ψ.map Subtype.val).count y : ℝ) ^ 2 =
+        ∑ ψ ∈ multisetCardFinset hω.toFinset K,
+          (multinomialPMF K (restrictSupportPMF ω hω) ψ).toReal * (ψ.count yS : ℝ) ^ 2 := by
+      refine Finset.sum_congr rfl fun ψ _ ↦ ?_
+      rw [Multiset.count_map_eq_count' Subtype.val ψ Subtype.val_injective yS]
+    rw [hsum, sum_multinomialPMF_mul_count_sq K (restrictSupportPMF ω hω) yS,
+      restrictSupportPMF_apply]
+  · have hy0 : ω y = 0 := (PMF.mem_support_iff _ _).not_left.mp hy
+    have hsum0 : ∑ ψ ∈ multisetCardFinset hω.toFinset K,
+        (multinomialPMF K (restrictSupportPMF ω hω) ψ).toReal *
+          ((ψ.map Subtype.val).count y : ℝ) ^ 2 = 0 :=
+      Finset.sum_eq_zero fun ψ _ ↦ by
+        rw [count_map_val_eq_zero_of_notMem_support hy ψ]; simp
+    rw [hsum0, hy0]; simp
 
 end Papers.arxiv_2512_04132

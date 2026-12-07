@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleksandr Mokliachuk, "Modelling with given
    reliability and accuracy in the space $L_p(T)$ of stochastic processes from $Sub_\varphi(\Omega)$
-   decomposable in series with independent elements", arXiv:2505.02302,
+   decomposable in series with independent elements", arXiv:2505.02302v1,
    https://arxiv.org/abs/2505.02302. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,9 +11,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2505_02302.ExponentialTail
-public import Papers.arxiv_2505_02302.SeriesModels
+public import Papers.arxiv_2505_02302.Defs
 
+import Papers.arxiv_2505_02302.ExponentialTail
+import Papers.arxiv_2505_02302.SeriesModels
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -26,7 +27,7 @@ Formalizes the Orlicz generator properties for `powerOrliczGen` and `piecewisePo
 together with Theorems 3, 4, 5, 7, and 8 from:
 Oleksandr Mokliachuk, *Modelling with given reliability and accuracy in the space $L_p(T)$ of
 stochastic processes from $\mathrm{Sub}_\varphi(\Omega)$ decomposable in series with independent
-elements* (`arXiv:2505.02302`, Sections 2–3, `\label{thm3}`–`\label{thm5}`).
+elements* (`arXiv:2505.02302v1`, Sections 2–3, Theorems 3–5, 7–8).
 
 All proofs are established under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
@@ -45,7 +46,8 @@ All proofs are established under standard Lean axioms (`propext`, `Classical.cho
   `piecewisePowerOrliczGen γ` for `2 < γ`.
 * `Papers.arxiv_2505_02302.theorem_3_power_orlicz_approx`: **Theorem 3**.
 * `Papers.arxiv_2505_02302.theorem_4_piecewise_orlicz_approx`: **Theorem 4**.
-* `Papers.arxiv_2505_02302.theorem_5_series_general_approx`: **Theorem 5**.
+* `Papers.arxiv_2505_02302.theorem_5_series_general_approx`,
+  `Papers.arxiv_2505_02302.theorem_5_series_signed_approx`: **Theorem 5**.
 * `Papers.arxiv_2505_02302.theorem_7_series_piecewise_approx`: **Theorem 7**.
 * `Papers.arxiv_2505_02302.theorem_8_series_power_approx`: **Theorem 8**.
 -/
@@ -689,14 +691,14 @@ end GeneratorProperties
 section MainTheorems
 
 /-- **Theorem 3** (`Mokliachuk_Appl_Stat-ArXiv-2025.tex`, lines 166–188):
-for `φ(t) = |t|^γ / γ` with `1 < γ ≤ 2`, `1 / β + 1 / γ = 1`, and `0 < c_N`, if
+for `φ(t) = |t|^γ / γ` with `1 < γ ≤ 2` and `1 / β + 1 / γ = 1`, if
 `c_N ≤ δ / (β ln(2 / α))^{p / β}` and `c_N < δ / p^{p(1 - 1/γ)}`, then `X_N` approximates `X`
-with reliability `1 - α` and accuracy `δ^{1/p}` in `L_p(0, T)`. Established under standard Lean
-axioms. -/
+with reliability `1 - α` and accuracy `δ^{1/p}` in `L_p(0, T)`. Handles both `0 < c_N` and
+`c_N = 0`. Established under standard Lean axioms. -/
 theorem theorem_3_power_orlicz_approx {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P]
     {γ β T p α δ cN : ℝ} (hγ1 : 1 < γ) (hγ2 : γ ≤ 2) (hconj : 1 / β + 1 / γ = 1)
-    (hT : 0 < T) (hp : 1 ≤ p) (hα1 : 0 < α) (hα2 : α < 2) (hδ : 0 < δ) (hcN_pos : 0 < cN)
+    (hT : 0 < T) (hp : 1 ≤ p) (hα1 : 0 < α) (hα2 : α < 2) (hδ : 0 < δ)
     {X XN : ℝ → Ω → ℝ}
     (hX_meas : AEStronglyMeasurable (Function.uncurry X)
       ((volume.restrict (Set.Ioc (0 : ℝ) T)).prod P))
@@ -710,166 +712,53 @@ theorem theorem_3_power_orlicz_approx {Ω : Type*} [MeasurableSpace Ω]
     (hcN_le1 : cN ≤ δ / (β * Real.log (2 / α)) ^ (p / β))
     (hcN_lt2 : cN < δ / p ^ (p * (1 - 1 / γ))) :
     ApproxInLp T X XN p α (δ ^ (1 / p)) P := by
-  have hγ0 : 0 < γ := by linarith
-  have hp0 : 0 < p := zero_lt_one.trans_le hp
-  have hβ2 : 2 ≤ β := by
-    have hinv_le : 1 / 2 ≤ 1 / γ := one_div_le_one_div_of_le hγ0 hγ2
-    have hβ_pos : 0 < β := by
-      by_contra! hle
-      have h1 : 1 / β ≤ 0 := div_nonpos_of_nonneg_of_nonpos zero_le_one hle
-      have h2 : 1 / γ < 1 := (div_lt_one hγ0).mpr hγ1
-      linarith
-    exact (one_div_le_one_div hβ_pos zero_lt_two).mp (by linarith)
-  have hβ0 : 0 < β := by linarith
-  have hleg : Real.log (2 / α) ≤ youngFenchel (powerOrliczGen γ) ((δ / cN) ^ (1 / p)) := by
-    have hlog_pos : 0 < Real.log (2 / α) := Real.log_pos ((one_lt_div hα1).mpr hα2)
-    set L : ℝ := β * Real.log (2 / α)
-    have hL_pos : 0 < L := mul_pos hβ0 hlog_pos
-    have hL_pow_pos : 0 < L ^ (p / β) := Real.rpow_pos_of_pos hL_pos _
-    have h1 : L ^ (p / β) ≤ δ / cN := by
-      rw [le_div_iff₀ hcN_pos]
-      have h2 := (le_div_iff₀ hL_pow_pos).mp hcN_le1
-      linarith
-    have h2 := Real.rpow_le_rpow hL_pow_pos.le h1 (div_nonneg hβ0.le hp0.le)
-    rw [← Real.rpow_mul hL_pos.le, div_mul_div_cancel₀ hβ0.ne', div_self hp0.ne',
-      Real.rpow_one] at h2
-    have h3 : ((δ / cN) ^ (1 / p)) ^ β = (δ / cN) ^ (β / p) := by
-      rw [← Real.rpow_mul (div_nonneg hδ.le hcN_pos.le)]
-      congr 1
-      ring
-    rw [youngFenchel_powerOrliczGen hγ1 hconj (Real.rpow_nonneg (div_nonneg hδ.le hcN_pos.le) _),
-      h3, le_div_iff₀ hβ0]
-    linarith [show Real.log (2 / α) * β = L by dsimp [L]; ring]
-  have hcond : cN * ((fun t ↦ if 0 < t then t ^ (γ - 1) else 0)
-      (cN ^ (1 / p) * p / δ ^ (1 / p))) ^ p < δ := by
-    set x : ℝ := cN ^ (1 / p) * p / δ ^ (1 / p)
-    have hx_pos : 0 < x := by positivity
-    simp only [hx_pos, ↓reduceIte]
-    have hp_pow_pos : 0 < p ^ (p * (1 - 1 / γ)) := Real.rpow_pos_of_pos hp0 _
-    have h1 : cN * p ^ (p * (1 - 1 / γ)) < δ := (lt_div_iff₀ hp_pow_pos).mp hcN_lt2
-    have h2 : (cN * p ^ (p * (1 - 1 / γ))) ^ γ < δ ^ γ :=
-      Real.rpow_lt_rpow (by positivity) h1 hγ0
-    rw [Real.mul_rpow hcN_pos.le hp_pow_pos.le, ← Real.rpow_mul hp0.le] at h2
-    have hexp_eq : p * (1 - 1 / γ) * γ = (γ - 1) * p := by
-      field_simp [hγ0.ne']
-    rw [hexp_eq] at h2
-    have h3 : cN ^ γ * p ^ ((γ - 1) * p) / δ ^ (γ - 1) < δ := by
-      rw [div_lt_iff₀ (Real.rpow_pos_of_pos hδ _)]
-      have hδ_split : δ * δ ^ (γ - 1) = δ ^ γ := by
-        calc δ * δ ^ (γ - 1) = δ ^ (1 : ℝ) * δ ^ (γ - 1) := by rw [Real.rpow_one]
-          _ = δ ^ (1 + (γ - 1)) := (Real.rpow_add hδ _ _).symm
-          _ = δ ^ γ := by rw [add_sub_cancel]
-      linarith
-    have hlhs : cN * (x ^ (γ - 1)) ^ p = cN ^ γ * p ^ ((γ - 1) * p) / δ ^ (γ - 1) := by
-      have hx_eq : x = (cN / δ) ^ (1 / p) * p := by
-        dsimp [x]
-        rw [Real.div_rpow hcN_pos.le hδ.le, div_mul_eq_mul_div]
-      rw [hx_eq, ← Real.rpow_mul (by positivity),
-        Real.mul_rpow (Real.rpow_nonneg (div_nonneg hcN_pos.le hδ.le) _) hp0.le,
-        ← Real.rpow_mul (div_nonneg hcN_pos.le hδ.le),
-        show 1 / p * ((γ - 1) * p) = γ - 1 by field_simp [hp0.ne'],
-        Real.div_rpow hcN_pos.le hδ.le]
-      have hcN_split : cN * cN ^ (γ - 1) = cN ^ γ := by
-        calc cN * cN ^ (γ - 1) = cN ^ (1 : ℝ) * cN ^ (γ - 1) := by rw [Real.rpow_one]
-          _ = cN ^ (1 + (γ - 1)) := (Real.rpow_add hcN_pos _ _).symm
-          _ = cN ^ γ := by ring_nf
-      calc cN * (cN ^ (γ - 1) / δ ^ (γ - 1) * p ^ ((γ - 1) * p))
-          = (cN * cN ^ (γ - 1)) * p ^ ((γ - 1) * p) / δ ^ (γ - 1) := by ring
-        _ = cN ^ γ * p ^ ((γ - 1) * p) / δ ^ (γ - 1) := by rw [hcN_split]
-    rwa [hlhs]
-  exact theorem_2_general_lp_approx_interval hT hp hα1 hδ hcN_pos
-    (isNOrliczFunction_powerOrliczGen hγ1) (hasOrliczDensity_powerOrliczGen hγ1)
-    hX_meas hXN_meas hX_sub hXN_sub hcN_int hcN_eq hleg hcond
-
-/-- **Theorem 4** (`Mokliachuk_Appl_Stat-ArXiv-2025.tex`, lines 190–229):
-for the piecewise quadratic-power generator `piecewisePowerOrliczGen γ` (`γ > 2`),
-`1 / β + 1 / γ = 1`, `1 ≤ β ln(2 / α)`, and `0 < c_N`, if
-`c_N ≤ δ / (β ln(2 / α))^{p / β}` and `c_N < δ / p^{p(1 - 1/γ)}`, then `X_N` approximates `X`
-with reliability `1 - α` and accuracy `δ^{1/p}` in `L_p(0, T)`. Established under standard Lean
-axioms. -/
-theorem theorem_4_piecewise_orlicz_approx {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P]
-    {γ β T p α δ cN : ℝ} (hγ : 2 < γ) (hconj : 1 / β + 1 / γ = 1)
-    (hT : 0 < T) (hp : 1 ≤ p) (hα : 0 < α) (hlog : 1 ≤ β * Real.log (2 / α))
-    (hδ : 0 < δ) (hcN_pos : 0 < cN)
-    {X XN : ℝ → Ω → ℝ}
-    (hX_meas : AEStronglyMeasurable (Function.uncurry X)
-      ((volume.restrict (Set.Ioc (0 : ℝ) T)).prod P))
-    (hXN_meas : AEStronglyMeasurable (Function.uncurry XN)
-      ((volume.restrict (Set.Ioc (0 : ℝ) T)).prod P))
-    (hX_sub : ∀ t : ℝ, MemSubPhi (piecewisePowerOrliczGen γ) (X t) P)
-    (hXN_sub : ∀ t : ℝ, MemSubPhi (piecewisePowerOrliczGen γ) (XN t) P)
-    (hcN_int : Integrable
-      (fun t : ℝ ↦ (tauPhi (piecewisePowerOrliczGen γ) (fun ω ↦ X t ω - XN t ω) P) ^ p)
-      (volume.restrict (Set.Ioc (0 : ℝ) T)))
-    (hcN_eq : cN =
-      ∫ t in (0 : ℝ)..T, (tauPhi (piecewisePowerOrliczGen γ) (fun ω ↦ X t ω - XN t ω) P) ^ p)
-    (hcN_le1 : cN ≤ δ / (β * Real.log (2 / α)) ^ (p / β))
-    (hcN_lt2 : cN < δ / p ^ (p * (1 - 1 / γ))) :
-    ApproxInLp T X XN p α (δ ^ (1 / p)) P := by
-  have hγ0 : 0 < γ := by linarith
-  have hγ1 : 1 < γ := by linarith
-  have hp0 : 0 < p := zero_lt_one.trans_le hp
-  have hconj' : β.HolderConjugate γ := holderConjugate_of_inv_add_inv hγ1 hconj
-  have hβ0 : 0 < β := hconj'.pos
-  have hleg : Real.log (2 / α) ≤
-      youngFenchel (piecewisePowerOrliczGen γ) ((δ / cN) ^ (1 / p)) := by
-    set L : ℝ := β * Real.log (2 / α)
-    have hL_pos : 0 < L := zero_lt_one.trans_le hlog
-    have hL_pow_pos : 0 < L ^ (p / β) := Real.rpow_pos_of_pos hL_pos _
-    have h1 : L ^ (p / β) ≤ δ / cN := by
-      rw [le_div_iff₀ hcN_pos]
-      have h2 := (le_div_iff₀ hL_pow_pos).mp hcN_le1
-      linarith
-    have h2 := Real.rpow_le_rpow hL_pow_pos.le h1 (div_nonneg hβ0.le hp0.le)
-    rw [← Real.rpow_mul hL_pos.le, div_mul_div_cancel₀ hβ0.ne', div_self hp0.ne',
-      Real.rpow_one] at h2
-    have h3 : ((δ / cN) ^ (1 / p)) ^ β = (δ / cN) ^ (β / p) := by
-      rw [← Real.rpow_mul (div_nonneg hδ.le hcN_pos.le)]
-      congr 1
-      ring
-    have hu_ge1 : 1 ≤ (δ / cN) ^ (1 / p) := by
-      have hL_rpow_ge1 : 1 ≤ L ^ (1 / β) := Real.one_le_rpow hlog (one_div_nonneg.mpr hβ0.le)
-      have h4 := Real.rpow_le_rpow hL_pos.le h2 (one_div_nonneg.mpr hβ0.le)
-      rw [← Real.rpow_mul (div_nonneg hδ.le hcN_pos.le),
-        show β / p * (1 / β) = 1 / p by field_simp [hβ0.ne', hp0.ne']] at h4
-      exact hL_rpow_ge1.trans h4
-    rw [youngFenchel_piecewisePowerOrliczGen hγ hconj hu_ge1, h3, le_div_iff₀ hβ0]
-    linarith [show Real.log (2 / α) * β = L by dsimp [L]; ring]
-  have hcond : cN * ((fun t ↦ if t < 1 then (2 / γ) * t else t ^ (γ - 1))
-      (cN ^ (1 / p) * p / δ ^ (1 / p))) ^ p < δ := by
-    set x : ℝ := cN ^ (1 / p) * p / δ ^ (1 / p)
-    have hx_pos : 0 < x := by positivity
-    by_cases hx1 : x < 1
-    · simp only [hx1, ↓reduceIte]
-      have hx_pow : x ^ p = cN * p ^ p / δ := by
-        dsimp [x]
-        rw [Real.div_rpow (by positivity) (Real.rpow_nonneg hδ.le _),
-          Real.mul_rpow (Real.rpow_nonneg hcN_pos.le _) hp0.le,
-          ← Real.rpow_mul hcN_pos.le, ← Real.rpow_mul hδ.le,
-          one_div_mul_cancel hp0.ne', Real.rpow_one, Real.rpow_one]
-      have hcN_pp_lt : cN * p ^ p < δ := by
-        have hlt := Real.rpow_lt_rpow hx_pos.le hx1 hp0
-        rw [hx_pow, Real.one_rpow, div_lt_one hδ] at hlt
-        exact hlt
-      have hratio_le1 : (2 / γ) ^ p ≤ 1 :=
-        Real.rpow_le_one (by positivity) ((div_le_one hγ0).mpr hγ.le) hp0.le
-      have hp_exp_ge1 : 1 ≤ p ^ (p * (1 - 1 / γ)) :=
-        Real.one_le_rpow hp (mul_nonneg hp0.le (sub_nonneg.mpr ((div_le_one hγ0).mpr hγ1.le)))
-      have hcN_lt_δ : cN < δ := by
-        have hdiv_le : δ / p ^ (p * (1 - 1 / γ)) ≤ δ :=
-          div_le_self hδ.le hp_exp_ge1
+  have hcN_nn : 0 ≤ cN := by
+    rw [hcN_eq, intervalIntegral.integral_of_le hT.le]
+    exact integral_nonneg fun t ↦ Real.rpow_nonneg (tauPhi_nonneg _ _ _) p
+  rcases eq_or_lt_of_le hcN_nn with hcN0 | hcN_pos
+  · have hcN0' : ∫ t : ℝ, (tauPhi (powerOrliczGen γ) (fun ω ↦ X t ω - XN t ω) P) ^ p ∂
+        (volume.restrict (Set.Ioc (0 : ℝ) T)) = 0 := by
+      rw [← intervalIntegral.integral_of_le hT.le, ← hcN_eq, ← hcN0]
+    have hres := theorem_2_general_lp_approx_zero hp hα1.le hδ
+      (isNOrliczFunction_powerOrliczGen hγ1) hX_meas hXN_meas hX_sub hXN_sub hcN_int hcN0'
+    rw [approxInLpMeasure_def] at hres
+    rw [approxInLp_def]
+    simpa only [intervalIntegral.integral_of_le hT.le] using hres
+  · have hγ0 : 0 < γ := by linarith
+    have hp0 : 0 < p := zero_lt_one.trans_le hp
+    have hβ2 : 2 ≤ β := by
+      have hinv_le : 1 / 2 ≤ 1 / γ := one_div_le_one_div_of_le hγ0 hγ2
+      have hβ_pos : 0 < β := by
+        by_contra! hle
+        have h1 : 1 / β ≤ 0 := div_nonpos_of_nonneg_of_nonpos zero_le_one hle
+        have h2 : 1 / γ < 1 := (div_lt_one hγ0).mpr hγ1
         linarith
-      have hstep_lt : cN * (cN * p ^ p / δ) < cN * 1 :=
-        mul_lt_mul_of_pos_left ((div_lt_one hδ).mpr hcN_pp_lt) hcN_pos
-      calc cN * ((2 / γ) * x) ^ p
-          = cN * (2 / γ) ^ p * x ^ p := by
-            rw [Real.mul_rpow (by positivity) hx_pos.le]; ring
-        _ = (cN * (2 / γ) ^ p) * (cN * p ^ p / δ) := by rw [hx_pow]
-        _ ≤ (cN * 1) * (cN * p ^ p / δ) := by gcongr
-        _ < cN * 1 := by simpa only [mul_one] using hstep_lt
-        _ < δ := by linarith
-    · simp only [hx1, ↓reduceIte]
+      exact (one_div_le_one_div hβ_pos zero_lt_two).mp (by linarith)
+    have hβ0 : 0 < β := by linarith
+    have hleg : Real.log (2 / α) ≤ youngFenchel (powerOrliczGen γ) ((δ / cN) ^ (1 / p)) := by
+      have hlog_pos : 0 < Real.log (2 / α) := Real.log_pos ((one_lt_div hα1).mpr hα2)
+      set L : ℝ := β * Real.log (2 / α)
+      have hL_pos : 0 < L := mul_pos hβ0 hlog_pos
+      have hL_pow_pos : 0 < L ^ (p / β) := Real.rpow_pos_of_pos hL_pos _
+      have h1 : L ^ (p / β) ≤ δ / cN := by
+        rw [le_div_iff₀ hcN_pos]
+        have h2 := (le_div_iff₀ hL_pow_pos).mp hcN_le1
+        linarith
+      have h2 := Real.rpow_le_rpow hL_pow_pos.le h1 (div_nonneg hβ0.le hp0.le)
+      rw [← Real.rpow_mul hL_pos.le, div_mul_div_cancel₀ hβ0.ne', div_self hp0.ne',
+        Real.rpow_one] at h2
+      have h3 : ((δ / cN) ^ (1 / p)) ^ β = (δ / cN) ^ (β / p) := by
+        rw [← Real.rpow_mul (div_nonneg hδ.le hcN_pos.le)]
+        congr 1
+        ring
+      rw [youngFenchel_powerOrliczGen hγ1 hconj (Real.rpow_nonneg (div_nonneg hδ.le hcN_pos.le) _),
+        h3, le_div_iff₀ hβ0]
+      linarith [show Real.log (2 / α) * β = L by dsimp [L]; ring]
+    have hcond : cN * ((fun t ↦ if 0 < t then t ^ (γ - 1) else 0)
+        (cN ^ (1 / p) * p / δ ^ (1 / p))) ^ p < δ := by
+      set x : ℝ := cN ^ (1 / p) * p / δ ^ (1 / p)
+      have hx_pos : 0 < x := by positivity
+      simp only [hx_pos, ↓reduceIte]
       have hp_pow_pos : 0 < p ^ (p * (1 - 1 / γ)) := Real.rpow_pos_of_pos hp0 _
       have h1 : cN * p ^ (p * (1 - 1 / γ)) < δ := (lt_div_iff₀ hp_pow_pos).mp hcN_lt2
       have h2 : (cN * p ^ (p * (1 - 1 / γ))) ^ γ < δ ^ γ :=
@@ -902,16 +791,153 @@ theorem theorem_4_piecewise_orlicz_approx {Ω : Type*} [MeasurableSpace Ω]
             = (cN * cN ^ (γ - 1)) * p ^ ((γ - 1) * p) / δ ^ (γ - 1) := by ring
           _ = cN ^ γ * p ^ ((γ - 1) * p) / δ ^ (γ - 1) := by rw [hcN_split]
       rwa [hlhs]
-  exact theorem_2_general_lp_approx_interval hT hp hα hδ hcN_pos
-    (isNOrliczFunction_piecewisePowerOrliczGen hγ) (hasOrliczDensity_piecewisePowerOrliczGen hγ)
-    hX_meas hXN_meas hX_sub hXN_sub hcN_int hcN_eq hleg hcond
+    exact theorem_2_general_lp_approx_interval hT hp hα1 hδ
+      (isNOrliczFunction_powerOrliczGen hγ1) (hasOrliczDensity_powerOrliczGen hγ1)
+      hX_meas hXN_meas hX_sub hXN_sub hcN_int hcN_eq hleg hcond
+
+/-- **Theorem 4** (`Mokliachuk_Appl_Stat-ArXiv-2025.tex`, lines 190–229):
+for the piecewise quadratic-power generator `piecewisePowerOrliczGen γ` (`γ > 2`),
+`1 / β + 1 / γ = 1`, and `0 < α < 2`, if
+`c_N ≤ δ / (β ln(2 / α))^{p / β}` and `c_N < δ / p^{p(1 - 1/γ)}`, then `X_N` approximates `X`
+with reliability `1 - α` and accuracy `δ^{1/p}` in `L_p(0, T)`. Handles both `0 < c_N` and
+`c_N = 0`. Established under standard Lean axioms. -/
+theorem theorem_4_piecewise_orlicz_approx {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P]
+    {γ β T p α δ cN : ℝ} (hγ : 2 < γ) (hconj : 1 / β + 1 / γ = 1)
+    (hT : 0 < T) (hp : 1 ≤ p) (hα1 : 0 < α) (hα2 : α < 2) (hδ : 0 < δ)
+    {X XN : ℝ → Ω → ℝ}
+    (hX_meas : AEStronglyMeasurable (Function.uncurry X)
+      ((volume.restrict (Set.Ioc (0 : ℝ) T)).prod P))
+    (hXN_meas : AEStronglyMeasurable (Function.uncurry XN)
+      ((volume.restrict (Set.Ioc (0 : ℝ) T)).prod P))
+    (hX_sub : ∀ t : ℝ, MemSubPhi (piecewisePowerOrliczGen γ) (X t) P)
+    (hXN_sub : ∀ t : ℝ, MemSubPhi (piecewisePowerOrliczGen γ) (XN t) P)
+    (hcN_int : Integrable
+      (fun t : ℝ ↦ (tauPhi (piecewisePowerOrliczGen γ) (fun ω ↦ X t ω - XN t ω) P) ^ p)
+      (volume.restrict (Set.Ioc (0 : ℝ) T)))
+    (hcN_eq : cN =
+      ∫ t in (0 : ℝ)..T, (tauPhi (piecewisePowerOrliczGen γ) (fun ω ↦ X t ω - XN t ω) P) ^ p)
+    (hcN_le1 : cN ≤ δ / (β * Real.log (2 / α)) ^ (p / β))
+    (hcN_lt2 : cN < δ / p ^ (p * (1 - 1 / γ))) :
+    ApproxInLp T X XN p α (δ ^ (1 / p)) P := by
+  have hcN_nn : 0 ≤ cN := by
+    rw [hcN_eq, intervalIntegral.integral_of_le hT.le]
+    exact integral_nonneg fun t ↦ Real.rpow_nonneg (tauPhi_nonneg _ _ _) p
+  rcases eq_or_lt_of_le hcN_nn with hcN0 | hcN_pos
+  · have hcN0' : ∫ t : ℝ,
+        (tauPhi (piecewisePowerOrliczGen γ) (fun ω ↦ X t ω - XN t ω) P) ^ p ∂
+          (volume.restrict (Set.Ioc (0 : ℝ) T)) = 0 := by
+      rw [← intervalIntegral.integral_of_le hT.le, ← hcN_eq, ← hcN0]
+    have hres := theorem_2_general_lp_approx_zero hp hα1.le hδ
+      (isNOrliczFunction_piecewisePowerOrliczGen hγ) hX_meas hXN_meas hX_sub hXN_sub hcN_int hcN0'
+    rw [approxInLpMeasure_def] at hres
+    rw [approxInLp_def]
+    simpa only [intervalIntegral.integral_of_le hT.le] using hres
+  · have hγ0 : 0 < γ := by linarith
+    have hγ1 : 1 < γ := by linarith
+    have hp0 : 0 < p := zero_lt_one.trans_le hp
+    have hconj' : β.HolderConjugate γ := holderConjugate_of_inv_add_inv hγ1 hconj
+    have hβ0 : 0 < β := hconj'.pos
+    have hleg : Real.log (2 / α) ≤
+        youngFenchel (piecewisePowerOrliczGen γ) ((δ / cN) ^ (1 / p)) := by
+      have hlog_pos : 0 < Real.log (2 / α) := Real.log_pos ((one_lt_div hα1).mpr hα2)
+      set L : ℝ := β * Real.log (2 / α)
+      have hL_pos : 0 < L := mul_pos hβ0 hlog_pos
+      have hL_pow_pos : 0 < L ^ (p / β) := Real.rpow_pos_of_pos hL_pos _
+      have h1 : L ^ (p / β) ≤ δ / cN := by
+        rw [le_div_iff₀ hcN_pos]
+        have h2 := (le_div_iff₀ hL_pow_pos).mp hcN_le1
+        linarith
+      have h2 := Real.rpow_le_rpow hL_pow_pos.le h1 (div_nonneg hβ0.le hp0.le)
+      rw [← Real.rpow_mul hL_pos.le, div_mul_div_cancel₀ hβ0.ne', div_self hp0.ne',
+        Real.rpow_one] at h2
+      have h3 : ((δ / cN) ^ (1 / p)) ^ β = (δ / cN) ^ (β / p) := by
+        rw [← Real.rpow_mul (div_nonneg hδ.le hcN_pos.le)]
+        congr 1
+        ring
+      have hu_ge1 : 1 ≤ (δ / cN) ^ (1 / p) := by
+        have hp_exp_ge1 : 1 ≤ p ^ (p * (1 - 1 / γ)) :=
+          Real.one_le_rpow hp (mul_nonneg hp0.le (sub_nonneg.mpr ((div_le_one hγ0).mpr hγ1.le)))
+        have hcN_lt_δ : cN < δ := lt_of_lt_of_le hcN_lt2 (div_le_self hδ.le hp_exp_ge1)
+        exact Real.one_le_rpow ((one_le_div hcN_pos).mpr hcN_lt_δ.le) (one_div_nonneg.mpr hp0.le)
+      rw [youngFenchel_piecewisePowerOrliczGen hγ hconj hu_ge1, h3, le_div_iff₀ hβ0]
+      linarith [show Real.log (2 / α) * β = L by dsimp [L]; ring]
+    have hcond : cN * ((fun t ↦ if t < 1 then (2 / γ) * t else t ^ (γ - 1))
+        (cN ^ (1 / p) * p / δ ^ (1 / p))) ^ p < δ := by
+      set x : ℝ := cN ^ (1 / p) * p / δ ^ (1 / p)
+      have hx_pos : 0 < x := by positivity
+      by_cases hx1 : x < 1
+      · simp only [hx1, ↓reduceIte]
+        have hx_pow : x ^ p = cN * p ^ p / δ := by
+          dsimp [x]
+          rw [Real.div_rpow (by positivity) (Real.rpow_nonneg hδ.le _),
+            Real.mul_rpow (Real.rpow_nonneg hcN_pos.le _) hp0.le,
+            ← Real.rpow_mul hcN_pos.le, ← Real.rpow_mul hδ.le,
+            one_div_mul_cancel hp0.ne', Real.rpow_one, Real.rpow_one]
+        have hcN_pp_lt : cN * p ^ p < δ := by
+          have hlt := Real.rpow_lt_rpow hx_pos.le hx1 hp0
+          rw [hx_pow, Real.one_rpow, div_lt_one hδ] at hlt
+          exact hlt
+        have hratio_le1 : (2 / γ) ^ p ≤ 1 :=
+          Real.rpow_le_one (by positivity) ((div_le_one hγ0).mpr hγ.le) hp0.le
+        have hp_exp_ge1 : 1 ≤ p ^ (p * (1 - 1 / γ)) :=
+          Real.one_le_rpow hp (mul_nonneg hp0.le (sub_nonneg.mpr ((div_le_one hγ0).mpr hγ1.le)))
+        have hcN_lt_δ : cN < δ := by
+          have hdiv_le : δ / p ^ (p * (1 - 1 / γ)) ≤ δ :=
+            div_le_self hδ.le hp_exp_ge1
+          linarith
+        have hstep_lt : cN * (cN * p ^ p / δ) < cN * 1 :=
+          mul_lt_mul_of_pos_left ((div_lt_one hδ).mpr hcN_pp_lt) hcN_pos
+        calc cN * ((2 / γ) * x) ^ p
+            = cN * (2 / γ) ^ p * x ^ p := by
+              rw [Real.mul_rpow (by positivity) hx_pos.le]; ring
+          _ = (cN * (2 / γ) ^ p) * (cN * p ^ p / δ) := by rw [hx_pow]
+          _ ≤ (cN * 1) * (cN * p ^ p / δ) := by gcongr
+          _ < cN * 1 := by simpa only [mul_one] using hstep_lt
+          _ < δ := by linarith
+      · simp only [hx1, ↓reduceIte]
+        have hp_pow_pos : 0 < p ^ (p * (1 - 1 / γ)) := Real.rpow_pos_of_pos hp0 _
+        have h1 : cN * p ^ (p * (1 - 1 / γ)) < δ := (lt_div_iff₀ hp_pow_pos).mp hcN_lt2
+        have h2 : (cN * p ^ (p * (1 - 1 / γ))) ^ γ < δ ^ γ :=
+          Real.rpow_lt_rpow (by positivity) h1 hγ0
+        rw [Real.mul_rpow hcN_pos.le hp_pow_pos.le, ← Real.rpow_mul hp0.le] at h2
+        have hexp_eq : p * (1 - 1 / γ) * γ = (γ - 1) * p := by
+          field_simp [hγ0.ne']
+        rw [hexp_eq] at h2
+        have h3 : cN ^ γ * p ^ ((γ - 1) * p) / δ ^ (γ - 1) < δ := by
+          rw [div_lt_iff₀ (Real.rpow_pos_of_pos hδ _)]
+          have hδ_split : δ * δ ^ (γ - 1) = δ ^ γ := by
+            calc δ * δ ^ (γ - 1) = δ ^ (1 : ℝ) * δ ^ (γ - 1) := by rw [Real.rpow_one]
+              _ = δ ^ (1 + (γ - 1)) := (Real.rpow_add hδ _ _).symm
+              _ = δ ^ γ := by rw [add_sub_cancel]
+          linarith
+        have hlhs : cN * (x ^ (γ - 1)) ^ p = cN ^ γ * p ^ ((γ - 1) * p) / δ ^ (γ - 1) := by
+          have hx_eq : x = (cN / δ) ^ (1 / p) * p := by
+            dsimp [x]
+            rw [Real.div_rpow hcN_pos.le hδ.le, div_mul_eq_mul_div]
+          rw [hx_eq, ← Real.rpow_mul (by positivity),
+            Real.mul_rpow (Real.rpow_nonneg (div_nonneg hcN_pos.le hδ.le) _) hp0.le,
+            ← Real.rpow_mul (div_nonneg hcN_pos.le hδ.le),
+            show 1 / p * ((γ - 1) * p) = γ - 1 by field_simp [hp0.ne'],
+            Real.div_rpow hcN_pos.le hδ.le]
+          have hcN_split : cN * cN ^ (γ - 1) = cN ^ γ := by
+            calc cN * cN ^ (γ - 1) = cN ^ (1 : ℝ) * cN ^ (γ - 1) := by rw [Real.rpow_one]
+              _ = cN ^ (1 + (γ - 1)) := (Real.rpow_add hcN_pos _ _).symm
+              _ = cN ^ γ := by ring_nf
+          calc cN * (cN ^ (γ - 1) / δ ^ (γ - 1) * p ^ ((γ - 1) * p))
+              = (cN * cN ^ (γ - 1)) * p ^ ((γ - 1) * p) / δ ^ (γ - 1) := by ring
+            _ = cN ^ γ * p ^ ((γ - 1) * p) / δ ^ (γ - 1) := by rw [hcN_split]
+        rwa [hlhs]
+    exact theorem_2_general_lp_approx_interval hT hp hα1 hδ
+      (isNOrliczFunction_piecewisePowerOrliczGen hγ) (hasOrliczDensity_piecewisePowerOrliczGen hγ)
+      hX_meas hXN_meas hX_sub hXN_sub hcN_int hcN_eq hleg hcond
 
 /-- **Theorem 5** (`Mokliachuk_Appl_Stat-ArXiv-2025.tex`, lines 263–274):
 general $L_p(0, T)$ reliability and accuracy criterion specialized to the truncated series model
 `seriesModel ξ aHat N`. Established under standard Lean axioms. -/
 theorem theorem_5_series_general_approx {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P]
-    {T p α δ cN : ℝ} (hT : 0 < T) (hp : 1 ≤ p) (hα : 0 < α) (hδ : 0 < δ) (hcN_pos : 0 < cN)
+    {T p α δ cN : ℝ} (hT : 0 < T) (hp : 1 ≤ p) (hα : 0 < α) (hδ : 0 < δ)
     {φ f : ℝ → ℝ} (hφ : IsNOrliczFunction φ) (hf : HasOrliczDensity φ f)
     {ξ : ℕ → Ω → ℝ} {aHat : ℕ → ℝ → ℝ} {N : ℕ} {X : ℝ → Ω → ℝ}
     (hξ_meas : ∀ k : ℕ, AEMeasurable (ξ k) P)
@@ -928,20 +954,112 @@ theorem theorem_5_series_general_approx {Ω : Type*} [MeasurableSpace Ω]
     (hleg : Real.log (2 / α) ≤ youngFenchel φ ((δ / cN) ^ (1 / p)))
     (hcond : cN * (f (cN ^ (1 / p) * p / δ ^ (1 / p))) ^ p < δ) :
     ApproxInLp T X (seriesModel ξ aHat N) p α (δ ^ (1 / p)) P :=
-  theorem_2_general_lp_approx_interval hT hp hα hδ hcN_pos hφ hf hX_meas
+  theorem_2_general_lp_approx_interval hT hp hα hδ hφ hf hX_meas
     (aestronglyMeasurable_seriesModel hξ_meas haHat_meas N) hX_sub
     (memSubPhi_seriesModel hφ hξ_sub aHat N) hcN_int hcN_eq hleg hcond
 
+/-- **Theorem 5 (inverse Young–Fenchel form, equation `(1)`)**
+(`Mokliachuk_Appl_Stat-ArXiv-2025.tex`, lines 263–274):
+when `0 < u_α` satisfies `φ^*(u_α) = ln(2 / α)`, the bound `c_N ≤ δ / u_α^p` together with
+`c_N (f(c_N^{1/p} p / δ^{1/p}))^p < δ` implies `ApproxInLp T X (seriesModel ξ aHat N) p α
+(δ^{1/p}) P`, including `c_N = 0`. Established under standard Lean axioms. -/
+theorem theorem_5_series_general_approx_of_le_div_rpow {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P]
+    {T p α δ cN uα : ℝ} (hT : 0 < T) (hp : 1 ≤ p) (hα : 0 < α) (hδ : 0 < δ)
+    (huα : 0 < uα)
+    {φ f : ℝ → ℝ} (hφ : IsNOrliczFunction φ) (hf : HasOrliczDensity φ f)
+    {ξ : ℕ → Ω → ℝ} {aHat : ℕ → ℝ → ℝ} {N : ℕ} {X : ℝ → Ω → ℝ}
+    (hξ_meas : ∀ k : ℕ, AEMeasurable (ξ k) P)
+    (haHat_meas : ∀ k : ℕ, AEStronglyMeasurable (aHat k) (volume.restrict (Set.Ioc (0 : ℝ) T)))
+    (hξ_sub : ∀ k : ℕ, MemSubPhi φ (ξ k) P)
+    (hX_meas : AEStronglyMeasurable (Function.uncurry X)
+      ((volume.restrict (Set.Ioc (0 : ℝ) T)).prod P))
+    (hX_sub : ∀ t : ℝ, MemSubPhi φ (X t) P)
+    (hcN_int : Integrable
+      (fun t : ℝ ↦ (tauPhi φ (fun ω ↦ X t ω - seriesModel ξ aHat N t ω) P) ^ p)
+      (volume.restrict (Set.Ioc (0 : ℝ) T)))
+    (hcN_eq : cN =
+      ∫ t in (0 : ℝ)..T, (tauPhi φ (fun ω ↦ X t ω - seriesModel ξ aHat N t ω) P) ^ p)
+    (huα_eq : youngFenchel φ uα = Real.log (2 / α))
+    (hcN_le : cN ≤ δ / uα ^ p)
+    (hcond : cN * (f (cN ^ (1 / p) * p / δ ^ (1 / p))) ^ p < δ) :
+    ApproxInLp T X (seriesModel ξ aHat N) p α (δ ^ (1 / p)) P := by
+  have hcN_eq' : cN = ∫ t : ℝ, (tauPhi φ (fun ω ↦ X t ω - seriesModel ξ aHat N t ω) P) ^ p ∂
+      (volume.restrict (Set.Ioc (0 : ℝ) T)) := by
+    rw [hcN_eq, intervalIntegral.integral_of_le hT.le]
+  have hres := theorem_2_general_lp_approx_of_le_div_rpow hp hα hδ huα hφ hf hX_meas
+    (aestronglyMeasurable_seriesModel hξ_meas haHat_meas N) hX_sub
+    (memSubPhi_seriesModel hφ hξ_sub aHat N) hcN_int hcN_eq' huα_eq hcN_le hcond
+  rw [approxInLpMeasure_def] at hres
+  rw [approxInLp_def]
+  simpa only [intervalIntegral.integral_of_le hT.le] using hres
+
+/-- **Theorem 5 (signed-series form)** (`Mokliachuk_Appl_Stat-ArXiv-2025.tex`, lines 254–274):
+for a series process `X(t) = ∑' k, ξ_k a_k(t)` approximated by `seriesModel ξ aHat N`, using the
+repaired signed coefficient difference `a_k(t) - \hat{a}_k(t)` in place of `|a_k(t) - \hat{a}_k(t)|`
+inside `τ_φ(∑_{k < N} ξ_k (a_k(t) - \hat{a}_k(t)) + ∑' k, ξ_{k + N} a_{k + N}(t))`, the general
+Theorem 2 bounds imply `ApproxInLp T X (seriesModel ξ aHat N) p α (δ^{1/p}) P`. Established under
+standard Lean axioms. -/
+theorem theorem_5_series_signed_approx {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P]
+    {T p α δ cN : ℝ} (hT : 0 < T) (hp : 1 ≤ p) (hα : 0 < α) (hδ : 0 < δ)
+    {φ f : ℝ → ℝ} (hφ : IsNOrliczFunction φ) (hf : HasOrliczDensity φ f)
+    {ξ : ℕ → Ω → ℝ} {a aHat : ℕ → ℝ → ℝ} {N : ℕ} {X : ℝ → Ω → ℝ}
+    (hξ_meas : ∀ k : ℕ, AEMeasurable (ξ k) P)
+    (haHat_meas : ∀ k : ℕ, AEStronglyMeasurable (aHat k) (volume.restrict (Set.Ioc (0 : ℝ) T)))
+    (hξ_sub : ∀ k : ℕ, MemSubPhi φ (ξ k) P)
+    (hX_meas : AEStronglyMeasurable (Function.uncurry X)
+      ((volume.restrict (Set.Ioc (0 : ℝ) T)).prod P))
+    (hX_sub : ∀ t : ℝ, MemSubPhi φ (X t) P)
+    (hX_series : ∀ t : ℝ, ∀ᵐ ω ∂P,
+      Summable (fun k : ℕ ↦ ξ k ω * a k t) ∧ X t ω = ∑' k : ℕ, ξ k ω * a k t)
+    (hcN_int : Integrable
+      (fun t : ℝ ↦ (tauPhi φ
+        (fun ω ↦ ∑ k ∈ Finset.range N, ξ k ω * (a k t - aHat k t) +
+          ∑' k : ℕ, ξ (k + N) ω * a (k + N) t) P) ^ p)
+      (volume.restrict (Set.Ioc (0 : ℝ) T)))
+    (hcN_eq : cN = ∫ t in (0 : ℝ)..T, (tauPhi φ
+      (fun ω ↦ ∑ k ∈ Finset.range N, ξ k ω * (a k t - aHat k t) +
+        ∑' k : ℕ, ξ (k + N) ω * a (k + N) t) P) ^ p)
+    (hleg : Real.log (2 / α) ≤ youngFenchel φ ((δ / cN) ^ (1 / p)))
+    (hcond : cN * (f (cN ^ (1 / p) * p / δ ^ (1 / p))) ^ p < δ) :
+    ApproxInLp T X (seriesModel ξ aHat N) p α (δ ^ (1 / p)) P := by
+  have htau_eq : ∀ t : ℝ,
+      tauPhi φ (fun ω ↦ X t ω - seriesModel ξ aHat N t ω) P =
+        tauPhi φ (fun ω ↦ ∑ k ∈ Finset.range N, ξ k ω * (a k t - aHat k t) +
+          ∑' k : ℕ, ξ (k + N) ω * a (k + N) t) P := by
+    intro t
+    simp only [tauPhi_def]
+    congr 1
+    refine subPhiENorm_congr ?_
+    filter_upwards [hX_series t] with ω ⟨hsum, hXeq⟩
+    rw [hXeq, ← hsum.sum_add_tsum_nat_add N, seriesModel_apply]
+    have hsub : ∑ k ∈ Finset.range N, ξ k ω * a k t -
+        ∑ k ∈ Finset.range N, ξ k ω * aHat k t =
+        ∑ k ∈ Finset.range N, ξ k ω * (a k t - aHat k t) := by
+      rw [← Finset.sum_sub_distrib]
+      exact Finset.sum_congr rfl fun k _ ↦ by ring
+    linarith
+  have hcN_int' : Integrable
+      (fun t : ℝ ↦ (tauPhi φ (fun ω ↦ X t ω - seriesModel ξ aHat N t ω) P) ^ p)
+      (volume.restrict (Set.Ioc (0 : ℝ) T)) := by
+    simpa only [htau_eq] using hcN_int
+  have hcN_eq' : cN = ∫ t in (0 : ℝ)..T,
+      (tauPhi φ (fun ω ↦ X t ω - seriesModel ξ aHat N t ω) P) ^ p := by
+    simpa only [htau_eq] using hcN_eq
+  exact theorem_5_series_general_approx hT hp hα hδ hφ hf hξ_meas haHat_meas hξ_sub hX_meas
+    hX_sub hcN_int' hcN_eq' hleg hcond
+
 /-- **Theorem 7** (`Mokliachuk_Appl_Stat-ArXiv-2025.tex`, lines 286–308):
-for `φ = piecewisePowerOrliczGen γ` (`γ > 2`), `1 / β + 1 / γ = 1`, and an independent series
-`X(t) = ∑' k, ξ_k a_k(t)` approximated by `seriesModel ξ aHat N`, if
+for `φ = piecewisePowerOrliczGen γ` (`γ > 2`), `1 / β + 1 / γ = 1`, `0 < α < 2`, and an
+independent series `X(t) = ∑' k, ξ_k a_k(t)` approximated by `seriesModel ξ aHat N`, if
 `c_N ≤ δ / (β ln(2 / α))^{p / β}` and `c_N < δ / p^{p(1 - 1/γ)}`, then `X_N` approximates `X`
 with reliability `1 - α` and accuracy `δ^{1/p}` in `L_p(0, T)`. Handles both `0 < c_N` and the
 degenerate `c_N = 0` case. Established under standard Lean axioms. -/
 theorem theorem_7_series_piecewise_approx {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P]
     {γ β T p α δ cN : ℝ} (hγ : 2 < γ) (hconj : 1 / β + 1 / γ = 1)
-    (hT : 0 < T) (hp : 1 ≤ p) (hα : 0 < α) (hlog : 1 ≤ β * Real.log (2 / α)) (hδ : 0 < δ)
+    (hT : 0 < T) (hp : 1 ≤ p) (hα1 : 0 < α) (hα2 : α < 2) (hδ : 0 < δ)
     {ξ : ℕ → Ω → ℝ} (h_indep : iIndepFun ξ P)
     (hξ_meas : ∀ k : ℕ, AEMeasurable (ξ k) P)
     (hξ_sub : ∀ k : ℕ, MemSubPhi (piecewisePowerOrliczGen γ) (ξ k) P)
@@ -1003,28 +1121,15 @@ theorem theorem_7_series_piecewise_approx {Ω : Type*} [MeasurableSpace Ω]
     rw [Real.norm_eq_abs, abs_of_nonneg (herr_nn t)]
     exact hpt t
   let cN_true : ℝ := ∫ t in (0 : ℝ)..T, errNorm t
-  have hcN_true_nn : 0 ≤ cN_true := by
-    dsimp [cN_true]
-    rw [intervalIntegral.integral_of_le hT.le]
-    exact integral_nonneg herr_nn
   have hcN_true_le : cN_true ≤ cN := by
     dsimp [cN_true]
     rw [hcN_eq, intervalIntegral.integral_of_le hT.le, intervalIntegral.integral_of_le hT.le]
     exact integral_mono herr_int hcN_int hpt
   have hXN_meas := aestronglyMeasurable_seriesModel hξ_meas haHat_meas N
   have hXN_sub := memSubPhi_seriesModel hφ hξ_sub aHat N
-  rcases eq_or_lt_of_le hcN_true_nn with hcN0 | hcN_pos
-  · have hcN0' : ∫ t : ℝ, errNorm t ∂(volume.restrict (Set.Ioc (0 : ℝ) T)) = 0 := by
-      rw [← intervalIntegral.integral_of_le hT.le]
-      exact hcN0.symm
-    have hres := theorem_2_general_lp_approx_zero hp hα.le hδ hφ hX_meas hXN_meas
-      hX_sub hXN_sub herr_int hcN0'
-    rw [approxInLpMeasure_def] at hres
-    rw [approxInLp_def]
-    simpa only [intervalIntegral.integral_of_le hT.le] using hres
-  · exact theorem_4_piecewise_orlicz_approx hγ hconj hT hp hα hlog hδ hcN_pos
-      hX_meas hXN_meas hX_sub hXN_sub herr_int rfl
-      (hcN_true_le.trans hcN_le1) (lt_of_le_of_lt hcN_true_le hcN_lt2)
+  exact theorem_4_piecewise_orlicz_approx hγ hconj hT hp hα1 hα2 hδ
+    hX_meas hXN_meas hX_sub hXN_sub herr_int rfl
+    (hcN_true_le.trans hcN_le1) (lt_of_le_of_lt hcN_true_le hcN_lt2)
 
 /-- **Theorem 8** (`Mokliachuk_Appl_Stat-ArXiv-2025.tex`, lines 310–330):
 for `φ = powerOrliczGen γ` (`1 < γ < 2`), `1 / β + 1 / γ = 1`, and an independent series
@@ -1103,18 +1208,9 @@ theorem theorem_8_series_power_approx {Ω : Type*} [MeasurableSpace Ω]
     exact integral_mono herr_int hcN_int hpt
   have hXN_meas := aestronglyMeasurable_seriesModel hξ_meas haHat_meas N
   have hXN_sub := memSubPhi_seriesModel hφ hξ_sub aHat N
-  rcases eq_or_lt_of_le hcN_true_nn with hcN0 | hcN_pos
-  · have hcN0' : ∫ t : ℝ, errNorm t ∂(volume.restrict (Set.Ioc (0 : ℝ) T)) = 0 := by
-      rw [← intervalIntegral.integral_of_le hT.le]
-      exact hcN0.symm
-    have hres := theorem_2_general_lp_approx_zero hp hα1.le hδ hφ hX_meas hXN_meas
-      hX_sub hXN_sub herr_int hcN0'
-    rw [approxInLpMeasure_def] at hres
-    rw [approxInLp_def]
-    simpa only [intervalIntegral.integral_of_le hT.le] using hres
-  · exact theorem_3_power_orlicz_approx hγ1 hγ2.le hconj hT hp hα1 hα2 hδ hcN_pos
-      hX_meas hXN_meas hX_sub hXN_sub herr_int rfl
-      (hcN_true_le.trans hcN_le1) (lt_of_le_of_lt hcN_true_le hcN_lt2)
+  exact theorem_3_power_orlicz_approx hγ1 hγ2.le hconj hT hp hα1 hα2 hδ
+    hX_meas hXN_meas hX_sub hXN_sub herr_int rfl
+    (hcN_true_le.trans hcN_le1) (lt_of_le_of_lt hcN_true_le hcN_lt2)
 
 end MainTheorems
 

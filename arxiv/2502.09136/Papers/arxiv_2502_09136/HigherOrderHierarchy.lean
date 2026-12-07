@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Blaschke, T. Romańczukiewicz, K.
-   Sławińska, A. Wereszczyński, "Oscillons from $Q$-balls", arXiv:2502.09136 (v1),
-   https://arxiv.org/abs/2502.09136v1. Original paper copyright (c) 2025 the author(s), licensed
+   Sławińska, A. Wereszczyński, "Oscillons from $Q$-balls", arXiv:2502.09136 (v2),
+   https://arxiv.org/abs/2502.09136v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Complex.Trigonometric
 # Section 6 (Part 2): Fifth-Order RGPE Perturbation Hierarchy
 
 Formalizes the fifth-order perturbation hierarchy and harmonic-balance PDE system from Section 6
-of *Oscillons from $Q$-balls* (`arXiv:2502.09136v1`, Eqs. 987–1024):
+of *Oscillons from $Q$-balls* (`arXiv:2502.09136v2`, Eqs. 987–1024):
 * Harmonic coefficients `\alpha_2, \beta_2, \alpha_3, \alpha_4, \alpha_5` (Eqs. 1009–1011).
 * Higher-harmonic secular operator `harmonicSecularOp` and Lorentz-coordinate identity
   `kleinGordonOp_mul_cexp_harmonic_lorentz`.
@@ -37,7 +37,7 @@ cubic `O(\lambda^3)` expansion match lives in `HigherOrderCubicMatch.lean`.
 
 ## Source correspondence
 
-* `RG_oscillon_long_v9.tex` (`arXiv:2502.09136v1`), Section 6, Eqs. (987)–(1024).
+* `RG_oscillon_long_v9.tex` (`arXiv:2502.09136v2`), Section 6, Eqs. (987)–(1024).
 
 ## Formalization Notes
 

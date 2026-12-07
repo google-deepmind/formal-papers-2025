@@ -46,7 +46,7 @@ operator `R`), and Theorem 3.1 / Theorem B.1 of
   `Papers.arxiv_2505_17623.symRepEquiv`: bijection between `ZMod p` and the symmetric residue
   system for primes `p > 2`.
 * `Papers.arxiv_2505_17623.range_arithmetic_correctness`: Theorem 3.1 / Theorem B.1
-  (`\label{Range_arithmetic_correctness}`, `main.tex:392-404`, `main.tex:851-927`), proving that
+  (`main.tex:392-404`, `main.tex:851-927`), proving that
   modular decomposition `a ≡ e₁ + 2^s * a'₁ (mod p)` together with the two range bounds
   `-2^(t+1) ≤ a'₁ < 2^(t+1)` and `-2^(s-1) ≤ e₁ < 2^(s-1)` uniquely forces `a'₁ = R(a)` and
   `e₁ = roundErr s a` whenever `p` is a prime with at least `t + s + 3` bits.
@@ -336,7 +336,7 @@ theorem range_arithmetic_correctness_of_roundOp_bounds {t s p : ℕ} (hs : 1 ≤
     linarith
   exact ⟨ha_eq, he_eq⟩
 
-/-- **Theorem 3.1 / Theorem B.1 (`\label{Range_arithmetic_correctness}`, `main.tex:392-404`,
+/-- **Theorem 3.1 / Theorem B.1 (`main.tex:392-404`,
 `main.tex:851-927`).** Let `a` be a fixed-point number with 1 sign bit, `t` integer bits, and
 `s ≥ 1` fractional bits. Suppose the prover sends integers `a'₁` and `e₁` satisfying:
 - Condition 1: `a ≡ e₁ + 2^s * a'₁ (mod p)` where `p` has at least `t + s + 3` bits (in particular

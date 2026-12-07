@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeison Amorocho, Javier Camargo, Sergio
    Macías, "Orbit sets, transitivity, and sensitivity with upper semicontinuous maps",
-   arXiv:2507.12272, https://arxiv.org/abs/2507.12272. Original paper copyright (c) 2025 the
+   arXiv:2507.12272v1, https://arxiv.org/abs/2507.12272v1. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Papers.arxiv_2507_12272.ContinuumOrbits
 /-!
 # The Infinite Fan Dendrite $F_\omega$ as an Orbit Set
 
-This module formalizes Example 4.4 (`\label{exm8uh6}`) of `arXiv:2507.12272` under standard Lean
+This module formalizes Example 4.4 of `arXiv:2507.12272v1` under standard Lean
 axioms, together with circle-disconnection helpers used to rule out simple closed curves in both
 $F_\omega$ and the Gehman dendrite (`GehmanDendrite`).
 
@@ -37,8 +37,8 @@ $F_\omega$ and the Gehman dendrite (`GehmanDendrite`).
 
 ## Source correspondence
 
-- `arXiv:2507.12272`, Section 4 (`\label{MoreOrbits}`): Example 4.4 (`\label{exm8uh6}`),
-  Figure 2 (`\label{fig:enter-labelegt}`).
+- `arXiv:2507.12272v1`, Section 4: Example 4.4,
+  Figure 2.
 
 ## Formalization notes
 
@@ -160,7 +160,7 @@ end CircleCurveHelpers
 
 section Example44FanDendrite
 
-/-- Set-valued map $F \colon [0, 1] \to 2^{[0, 1]}$ in Example 4.4 (`\label{exm8uh6}`):
+/-- Set-valued map $F \colon [0, 1] \to 2^{[0, 1]}$ in Example 4.4:
 $F(0) = [0, 1]$ and $F(t) = \{t\}$ for $t \neq 0$. -/
 noncomputable def fanDendriteMap (t : unitInterval) :
     TopologicalSpace.NonemptyCompacts unitInterval :=
@@ -183,7 +183,7 @@ theorem upperHemicontinuous_fanDendriteMap :
     (fun _ ht ↦ coe_fanDendriteMap_of_ne_zero ht)
 
 /-- The `n`-th half-open branch $A_n = \{(0, \ldots, 0, s, s, \ldots) : s \in (0, 1]\}$ (with
-$n + 1$ leading zeros) of the dendrite $F_\omega$ in Example 4.4 (`\label{exm8uh6}`). -/
+$n + 1$ leading zeros) of the dendrite $F_\omega$ in Example 4.4. -/
 def fanBranch (n : ℕ) : Set (ℕ → unitInterval) :=
   {x : ℕ → unitInterval | (∀ i ≤ n, x i = 0) ∧ ∃ s : unitInterval, 0 < s ∧ ∀ i ≥ n + 1, x i = s}
 lemma fanBranch_def (n : ℕ) :
@@ -247,7 +247,7 @@ private lemma closure_fanBranch_eq (n : ℕ) :
       · exact tendsto_const_nhds
       · rw [tendsto_subtype_rng]; simpa using tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
 
-/-- Example 4.4 (`\label{exm8uh6}`): The branches $A_n$ are pairwise disjoint. -/
+/-- Example 4.4: The branches $A_n$ are pairwise disjoint. -/
 theorem pairwise_disjoint_fanBranch : Pairwise (Function.onFun Disjoint fanBranch) := by
   intro m n hne
   wlog hlt : m < n generalizing m n
@@ -257,7 +257,7 @@ theorem pairwise_disjoint_fanBranch : Pairwise (Function.onFun Disjoint fanBranc
   exact (ne_of_gt hs_pos) ((hs_eq (m + 1) le_rfl).symm.trans
     ((mem_fanBranch_iff.mp hxn).1 (m + 1) (Nat.succ_le_of_lt hlt)))
 
-/-- Example 4.4 (`\label{exm8uh6}`): $\overline{A_n} \setminus A_n = \{(0, 0, \ldots)\}$ for every
+/-- Example 4.4: $\overline{A_n} \setminus A_n = \{(0, 0, \ldots)\}$ for every
 $n \in \mathbb{N}$. -/
 theorem closure_fanBranch_sdiff (n : ℕ) :
     closure (fanBranch n) \ fanBranch n = {fun _ : ℕ ↦ 0} := by
@@ -268,13 +268,13 @@ theorem closure_fanBranch_sdiff (n : ℕ) :
     obtain ⟨-, s, hs_pos, hs_eq⟩ := mem_fanBranch_iff.mp hmem
     exact (ne_of_gt hs_pos) (hs_eq (n + 1) le_rfl).symm⟩
 
-/-- Example 4.4 (`\label{exm8uh6}`): $\overline{A_n}$ is an arc for each $n \in \mathbb{N}$. -/
+/-- Example 4.4: $\overline{A_n}$ is an arc for each $n \in \mathbb{N}$. -/
 theorem isArc_closure_fanBranch (n : ℕ) :
     TopologicalSpace.IsArcSubset (closure (fanBranch n)) :=
   ⟨((isClosedEmbedding_fanBranchEmb n).isEmbedding.toHomeomorph.trans
     (Homeomorph.setCongr (closure_fanBranch_eq n).symm)).symm⟩
 
-/-- Example 4.4 (`\label{exm8uh6}`): $\mathcal{O}_F(0) = \left(\bigcup_{n \in \mathbb{N}} A_n\right)
+/-- Example 4.4: $\mathcal{O}_F(0) = \left(\bigcup_{n \in \mathbb{N}} A_n\right)
 \cup \{(0, 0, \ldots)\}$. -/
 theorem orbitSet_fanDendriteMap_zero :
     orbitSet (fun t ↦ (fanDendriteMap t : Set unitInterval)) 0 =
@@ -309,7 +309,7 @@ theorem orbitSet_fanDendriteMap_zero :
           hs_eq (i + 1) (by omega), hs_eq i hgt]
     · exact ⟨rfl, fun _ ↦ by rw [coe_fanDendriteMap_zero]; exact mem_univ _⟩
 
-/-- Example 4.4 (`\label{exm8uh6}`): $\lim_{n \to \infty} \mathrm{diam}(A_n) = 0$. -/
+/-- Example 4.4: $\lim_{n \to \infty} \mathrm{diam}(A_n) = 0$. -/
 theorem tendsto_diam_fanBranch :
     Tendsto (fun n : ℕ ↦ Metric.diam (fanBranch n)) atTop (𝓝 0) :=
   tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
@@ -383,7 +383,7 @@ private lemma isOpen_fanBranch_orbitSet (n : ℕ) :
   · exact continuous_subtype_val.comp ((continuous_apply i).comp continuous_subtype_val)
   · exact continuous_subtype_val.comp ((continuous_apply (n + 1)).comp continuous_subtype_val)
 
-/-- Example 4.4 (`\label{exm8uh6}`): $\mathcal{O}_F(0)$ is a dendrite (the infinite fan dendrite
+/-- Example 4.4: $\mathcal{O}_F(0)$ is a dendrite (the infinite fan dendrite
 $F_\omega$). -/
 theorem isDendrite_orbitSet_fanDendriteMap_zero :
     IsDendrite ↥(orbitSet (fun t ↦ (fanDendriteMap t : Set unitInterval)) 0) := by
@@ -543,7 +543,7 @@ theorem isDendrite_orbitSet_fanDendriteMap_zero :
   exact not_isSimpleClosedCurve_of_sub_real f (hf_cont.isClosedEmbedding hf_inj).isEmbedding hC
 
 /-- Tip $(1 / (n + 1), 1 / (n + 1)^2)$ of the `n`-th segment of the planar fan $F_\omega$ in
-Example 4.4 (`\label{exm8uh6}`). -/
+Example 4.4. -/
 noncomputable def planarFanTip (n : ℕ) : ℝ × ℝ :=
   (1 / ((n : ℝ) + 1), 1 / ((n : ℝ) + 1) ^ 2)
 lemma planarFanTip_def (n : ℕ) :
@@ -554,14 +554,14 @@ lemma planarFanTip_fst (n : ℕ) : (planarFanTip n).1 = 1 / ((n : ℝ) + 1) := b
 lemma planarFanTip_snd (n : ℕ) : (planarFanTip n).2 = 1 / ((n : ℝ) + 1) ^ 2 := by rfl
 
 /-- The planar fan $F_\omega = \bigcup_{n \in \mathbb{N}} \overline{(0, 0) (1/(n+1), 1/(n+1)^2)}$
-in $\mathbb{R}^2$ from Example 4.4 (`\label{exm8uh6}`). -/
+in $\mathbb{R}^2$ from Example 4.4. -/
 noncomputable def planarFan : Set (ℝ × ℝ) := ⋃ n : ℕ, segment ℝ (0, 0) (planarFanTip n)
 lemma planarFan_def : planarFan = ⋃ n : ℕ, segment ℝ (0, 0) (planarFanTip n) := by rfl
 @[simp, grind =]
 lemma mem_planarFan_iff {p : ℝ × ℝ} :
     p ∈ planarFan ↔ ∃ n : ℕ, p ∈ segment ℝ (0, 0) (planarFanTip n) := by exact mem_iUnion
 
-/-- Example 4.4 (`\label{exm8uh6}`): $\mathcal{O}_F(0)$ is homeomorphic to the planar fan
+/-- Example 4.4: $\mathcal{O}_F(0)$ is homeomorphic to the planar fan
 $F_\omega$. -/
 theorem nonempty_orbitSet_fanDendriteMap_homeomorph_planarFan :
     Nonempty (↥(orbitSet (fun t ↦ (fanDendriteMap t : Set unitInterval)) 0) ≃ₜ ↥planarFan) := by

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandra Kowalska, "Sárközy's theorem
-   in $\mathbf{F}_2[x]$", arXiv:2510.27573, https://arxiv.org/abs/2510.27573. Original paper
-   copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   in $\mathbf{F}_2[x]$", arXiv:2510.27573v1, https://arxiv.org/abs/2510.27573v1. Original paper
+   copyright (c) 2025 Aleksandra Kowalska, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -30,24 +30,24 @@ import Mathlib.Tactic.Ring
 /-!
 # Torus Convolution and Fourier Class Bounds in $\mathbf{F}_2[x]$
 
-This module formalizes Section 4.4 (`\label{beta_trunc_def}`, `\label{beta_def}`) and Section 5
-(`\label{section_fourier_bounds}`, `\label{original_4_2}`) of Aleksandra Kowalska, *"Sárközy's
-theorem in $\mathbf{F}_2[x]$"* (`arXiv:2510.27573`):
+This module formalizes Section 4 (Eqs. (4.15)–(4.16)) and Section 5
+(Lemma 5.1) of Aleksandra Kowalska, *"Sárközy's
+theorem in $\mathbf{F}_2[x]$"* (`arXiv:2510.27573v1`):
 
 1. **Torus convolution and Fourier expansions of $\beta^{\mathrm{trunc}}, \beta$**:
    - `torusConvOver`: reduced-fraction convolution on $(\mathbf{F}_2[x]/(s))^\times$;
-   - `betaTrunc` (`\label{beta_trunc_def}`) and `betaCoeff` (`\label{beta_def}`) with
+   - `betaTrunc` (Eq. (4.15)) and `betaCoeff` (Eq. (4.16)) with
      multiplication identities `lambdaTrunc_mul_hTrunc_eq_sum_betaTrunc` and
      `lambdaTilde_mul_hTilde_eq_sum_betaCoeff`.
-2. **Fourier class $\mathcal{C}_B(X)$ and Product Bound (`\label{original_4_2}`)**:
+2. **Fourier class $\mathcal{C}_B(X)$ and Product Bound (Lemma 5.1)**:
    - `InFourierClass`, `fourierConv`, `fourierConvExp`, `fourierConvConst`;
-   - `fourierConv_inFourierClass` (`\label{original_4_2}`): if $F \in \mathcal{C}_{B_1}(X)$ and
+   - `fourierConv_inFourierClass` (Lemma 5.1): if $F \in \mathcal{C}_{B_1}(X)$ and
      $G \in \mathcal{C}_{B_2}(Y)$, then $F \cdot G \in C_0(B_1, B_2) (X + 1)^{k_0(B_1, B_2)}
      \mathcal{C}_{B_1 + 2 B_2 + 3}(X + Y)$;
    - `betaTrunc_inFourierClass`: $\Lambda_R(f+1) H_Q(f) \in O(R^{k_0(2,2)}) \mathcal{C}_9(R+Q)$.
 -/
 
-@[expose] public section
+public section
 
 open scoped LaurentSeries Polynomial
 
@@ -196,6 +196,7 @@ $$\sum_{q_1 \in S_1} \sum_{q_2 \in S_2}
   \sum_{\substack{t_1 \in (\mathbf{F}_2[x]/(q_1))^\times,\,
     t_2 \in (\mathbf{F}_2[x]/(q_2))^\times \\
     t_1/q_1 + t_2/q_2 \equiv u/s \pmod{\mathbf{F}_2[x]}}} a(t_1, q_1) b(t_2, q_2).$$ -/
+@[expose]
 noncomputable def torusConvOver (S₁ S₂ : Finset (ZMod 2)[X])
     (a b : (ZMod 2)[X] → (ZMod 2)[X] → ℝ) (u s : (ZMod 2)[X]) : ℝ := by
   classical
@@ -342,7 +343,8 @@ private theorem sum_torusConvOver_eq_mul {S₁ S₂ T : Finset (ZMod 2)[X]}
   · intro hnot; exact absurd hs₀_mem hnot
 
 /-- Fourier coefficient $\beta^{\mathrm{trunc}}(u/s)$ of $\Lambda_R(f+1) H_Q(f)$
-(`\label{beta_trunc_def}`). -/
+(Eq. (4.15)). -/
+@[expose]
 noncomputable def betaTrunc (R Q : ℕ) (u s : (ZMod 2)[X]) : ℝ :=
   torusConvOver (polyDegreeLt R) (polyDegreeLt Q)
     (fun t₁ q₁ ↦ alphaCoeff q₁ * addCharInf (fracToLaurentInf t₁ q₁))
@@ -361,7 +363,8 @@ lemma betaTrunc_def (R Q : ℕ) (u s : (ZMod 2)[X])
   unfold betaTrunc; rw [torusConvOver_def]
 
 /-- Fourier coefficient $\beta(u/s)$ of $\widetilde{\Lambda}_R(f+1) \widetilde{H}_R(f)$
-(`\label{beta_def}`). -/
+(Eq. (4.16)). -/
+@[expose]
 noncomputable def betaCoeff (R : ℕ) (u s : (ZMod 2)[X]) : ℝ :=
   torusConvOver (Polynomial.monicDivisors (prodPrimesLt R))
     (Polynomial.monicDivisors (prodPrimesLt R))
@@ -382,7 +385,7 @@ lemma betaCoeff_def (R : ℕ) (u s : (ZMod 2)[X])
   unfold betaCoeff; rw [torusConvOver_def]
 
 /-- Fourier expansion of $\Lambda_R(f+1) H_Q(f)$ in terms of $\beta^{\mathrm{trunc}}$
-(`\label{beta_trunc_def}`). -/
+(Eq. (4.15)). -/
 theorem lambdaTrunc_mul_hTrunc_eq_sum_betaTrunc (R Q : ℕ) (f : (ZMod 2)[X])
     [∀ q : (ZMod 2)[X], DecidablePred (IsCoprime q)] :
     lambdaTrunc R (f + 1) * hTrunc Q f =
@@ -421,7 +424,7 @@ theorem lambdaTrunc_mul_hTrunc_eq_sum_betaTrunc (R Q : ℕ) (f : (ZMod 2)[X])
     (fun _ q₂ ↦ alphaPrimeCoeff q₂) f).symm
 
 /-- Fourier expansion of $\widetilde{\Lambda}_R(f+1) \widetilde{H}_R(f)$ in terms of $\beta$
-(`\label{beta_def}`). -/
+(Eq. (4.16)). -/
 theorem lambdaTilde_mul_hTilde_eq_sum_betaCoeff (R : ℕ) (f : (ZMod 2)[X])
     [∀ q : (ZMod 2)[X], DecidablePred (IsCoprime q)] :
     lambdaTilde R (f + 1) * hTilde R f =
@@ -485,7 +488,7 @@ theorem lambdaTilde_mul_hTilde_eq_sum_betaCoeff (R : ℕ) (f : (ZMod 2)[X])
 
 end TorusConvAndBeta
 
-/-! ### 2. Fourier class $\mathcal{C}_B(X)$ and Product Bound (`\label{original_4_2}`) -/
+/-! ### 2. Fourier class $\mathcal{C}_B(X)$ and Product Bound (Lemma 5.1) -/
 
 section FourierClassBounds
 
@@ -494,6 +497,7 @@ section FourierClassBounds
 $u \in (\mathbf{F}_2[x]/(s))^\times$,
 - $c(u, s) = 0$ whenever $s$ is not squarefree or $\deg s > X$;
 - $|c(u, s)| \le C \cdot \tau(s)^B / 2^{\deg s}$. -/
+@[expose]
 def InFourierClass (B X : ℕ) (C : ℝ) (c : (ZMod 2)[X] → (ZMod 2)[X] → ℝ) : Prop := by
   classical
   exact ∀ {s u : (ZMod 2)[X]}, s ≠ 0 →
@@ -514,6 +518,7 @@ lemma inFourierClass_iff (B X : ℕ) (C : ℝ) (c : (ZMod 2)[X] → (ZMod 2)[X] 
 
 /-- Dirichlet/torus convolution `(a * b) u s` of Fourier coefficients supported on $G_{X+1}$ and
 $G_{Y+1}$ (Section 5, line 391). -/
+@[expose]
 noncomputable def fourierConv (X Y : ℕ) (a b : (ZMod 2)[X] → (ZMod 2)[X] → ℝ)
     (u s : (ZMod 2)[X]) : ℝ :=
   torusConvOver (polyDegreeLt (X + 1)) (polyDegreeLt (Y + 1)) a b u s
@@ -529,10 +534,12 @@ lemma fourierConv_def (X Y : ℕ) (a b : (ZMod 2)[X] → (ZMod 2)[X] → ℝ) (u
             else 0 := by
   unfold fourierConv; rw [torusConvOver_def]
 
-/-- Degree exponent $k_0(B_1, B_2) = 2^{B_1 + B_2 + 1}$ in Lemma `\label{original_4_2}`. -/
+/-- Degree exponent $k_0(B_1, B_2) = 2^{B_1 + B_2 + 1}$ in Lemma 5.1. -/
+@[expose]
 def fourierConvExp (B₁ B₂ : ℕ) : ℕ := 2 ^ (B₁ + B₂ + 1)
 
-/-- Explicit multiplicative constant $C_0(B_1, B_2) > 0$ in Lemma `\label{original_4_2}`. -/
+/-- Explicit multiplicative constant $C_0(B_1, B_2) > 0$ in Lemma 5.1. -/
+@[expose]
 noncomputable def fourierConvConst (B₁ B₂ : ℕ) : ℝ :=
   ∏ n ∈ Finset.Icc 1 (2 ^ (B₁ + B₂ + 1)),
     (1 + (2 : ℝ) ^ (B₁ + B₂ + 1) / (2 : ℝ) ^ n) ^ (2 ^ n)
@@ -1356,7 +1363,7 @@ private theorem sum_squarefree_polyDivisorCount_gcd_le (B X : ℕ) {s : (ZMod 2)
   exact hsum_le.trans (mul_le_mul hpart1 hpart2 (Finset.prod_nonneg fun _ _ ↦ by positivity)
     (by positivity))
 
-/-- Lemma `\label{original_4_2}`: if $F \in \mathcal{C}_{B_1}(X)$ and $G \in \mathcal{C}_{B_2}(Y)$,
+/-- Lemma 5.1: if $F \in \mathcal{C}_{B_1}(X)$ and $G \in \mathcal{C}_{B_2}(Y)$,
 then their convolution product lies in
 $C_0(B_1, B_2) (X + 1)^{k_0(B_1, B_2)} \mathcal{C}_{B_1 + 2 B_2 + 3}(X + Y)$. -/
 theorem fourierConv_inFourierClass {B₁ B₂ X Y : ℕ} {C₁ C₂ : ℝ}
@@ -1443,7 +1450,7 @@ theorem betaTrunc_eq_zero_of_not_support {R Q : ℕ} {s u : (ZMod 2)[X]} (hs : s
       (hnsupp.imp_right fun h ↦ by omega)
   · exact betaTrunc_eq_zero_of_zero_or (by omega) u s
 
-/-- Application of Lemma `\label{original_4_2}` to $\Lambda_R(f + 1) H_Q(f)$
+/-- Application of Lemma 5.1 to $\Lambda_R(f + 1) H_Q(f)$
 (Section 5, line 423): $\beta^{\mathrm{trunc}} \in C_0(2, 2) (R + 1)^{k_0(2, 2)}
 \mathcal{C}_9(R + Q)$. -/
 theorem betaTrunc_inFourierClass (R Q : ℕ) :

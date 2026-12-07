@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2503.19524v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Subhashree Patra and Subarna Bhattacharjee, *"Use of Lambert $W$ function in the simulation of Weibull and non-Weibull distributions"*, `arXiv:2503.19524v1` (compiled text in `main.tex` up to `\end{document}` at line 1462; excluding `\begin{comment}...\end{comment}` draft blocks and `%`-commented planned Sections 5–6).
 
 All formalized definitions, theorems, and counterexamples live in `namespace Papers.arxiv_2503_19524` and are proved without `sorry` strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). Every compiled mathematical claim in Sections 2–4—including the Lambert $W$ preliminaries, all 14 closed-form Weibull models, all 6 Lambert-$W$-tractable Weibull models (Propositions 1–5) plus failure-rate/bathtub analysis for $WL$, all 4 non-Lambert Weibull models ($XLW, AW, NK, W_5$), and all 5 non-Weibull models (Propositions 6–10)—is formalized, together with explicit counterexamples and sharp repairs in [Formalization Notes](#formalization-notes) for source statement discrepancies in boundary parameter constraints and inverse-CDF/CDF formulas.

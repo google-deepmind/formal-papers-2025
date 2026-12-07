@@ -1,5 +1,7 @@
 # L'Hôpital's Rule is Equivalent to the Least Upper Bound Property
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Martin Grant, Kyle Hambrook, and Alex Rusterholtz, *"L'Hôpital's Rule is
 Equivalent to the Least Upper Bound Property"* (`arXiv:2505.23092v1`).
 

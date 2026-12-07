@@ -1,6 +1,8 @@
 # Nonlocal Conservation Laws for the Two-Dimensional Euler Equation in Vorticity Form
 
-Complete Lean 4 formalization (under standard Lean axioms) of Oleg I. Morozov, *Nonlocal conservation laws for the two-dimensional Euler equation in vorticity form*, Journal of Geometry and Physics **219** (2026), 105722 (`arXiv:2507.22578v2`, source file `Morozov_ncls_for_Euler_eq.tex`).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Complete Lean 4 formalization (under standard Lean axioms) of Oleg I. Morozov, *Nonlocal conservation laws for the two-dimensional Euler equation in vorticity form*, Journal of Geometry and Physics **219** (2026), 105722 (`arXiv:2507.22578v1`, source file `Morozov_ncls_for_Euler_eq.tex`).
 
 ## Module Map
 
@@ -26,33 +28,33 @@ Complete Lean 4 formalization (under standard Lean axioms) of Oleg I. Morozov, *
 
 ## Formalization Notes
 
-Six minor typographical discrepancies in `Morozov_ncls_for_Euler_eq.tex` (`arXiv:2507.22578v2`) are documented below; each is accompanied by a compiling Lean 4 counterexample or distinction theorem under all standing paper assumptions and the corresponding sharp repair in the main theorems.
+Six minor typographical discrepancies in `Morozov_ncls_for_Euler_eq.tex` (`arXiv:2507.22578v1`) are documented below; each is accompanied by a compiling Lean 4 counterexample or distinction theorem under all standing paper assumptions and the corresponding sharp repair in the main theorems.
 
-1. **Fourth contact symmetry generator $\varphi_4$ (Proposition 3, `Morozov_ncls_for_Euler_eq.tex:300`, `arXiv:2507.22578v2`)**:
+1. **Fourth contact symmetry generator $\varphi_4$ (Proposition 3, `Morozov_ncls_for_Euler_eq.tex:300`, `arXiv:2507.22578v1`)**:
    - *Printed formula*: $\varphi_4 = -t x u_x + t y u + x y$ (missing the derivative subscript $y$ on the middle term).
    - *Disproof*: On the global $C^\infty$ solution $u(t, x, y) = x y$ of $\mathcal{D}(u_t) = \mathrm{J}(u, \mathcal{D}(u))$, the universal linearization $\ell_F(\varphi_4^{\mathrm{printed}}[u])$ evaluates to $1 \neq 0$ at $(t, x, y) = (0, 1, 1)$ (`Papers.arxiv_2507_22578.EulerVorticity.printedSymPhi4_not_contactSymmetry` in `ContactClassification.lean`).
    - *Repair*: Restoring $t y u_y$ gives $\varphi_4 = -t x u_x + t y u_y + x y$ (`Papers.arxiv_2507_22578.EulerVorticity.symPhi4`), which satisfies $\ell_F(\varphi_4) = -t x F_x + t y F_y$ off-shell (`linMainOp_symPhi4`), defines an infinitesimal contact symmetry (`isContactSymmetry_symPhi4`), closes under `evoBracket`, and completes the classification of $C^4$ and $C^\infty$ contact symmetries (`contactSymmetry_classification_c4`, `isContactSymmetry_iff_generators`).
 
-2. **Generator index labels in Examples 1 and 2 (`Morozov_ncls_for_Euler_eq.tex:331` and `Morozov_ncls_for_Euler_eq.tex:481`, `arXiv:2507.22578v2`)**:
+2. **Generator index labels in Examples 1 and 2 (`Morozov_ncls_for_Euler_eq.tex:331` and `Morozov_ncls_for_Euler_eq.tex:481`, `arXiv:2507.22578v1`)**:
    - *Printed labels*: Example 1 (line 331) writes $q = \varphi_2 = u - x u_x$ and labels the form $\omega_2$, whereas Proposition 3 (line 296) defines $\varphi_2 = -u_t$; the symmetry $q = u - x u_x$ is the linear combination $\frac{1}{2}(\varphi_3 + \varphi_5)$. Example 2 (line 481) writes $q = \varphi_6 = A(t)$ and labels the form $\omega_6$, whereas Proposition 3 (lines 304, 308) defines $\varphi_6(A_1) = -A_1(t) u_x + A_1'(t) y$ and $\varphi_8(A_3) = A_3(t)$ (consistent with line 325 stating $Q_8 = 0$).
    - *Verification & bridges*: `Papers.arxiv_2507_22578.EulerVorticity.printedEx1Label_ne_symPhi2` and `Papers.arxiv_2507_22578.EulerVorticity.printedEx2Label_ne_symPhi6` witness that the printed indices refer to different generators from Proposition 3, while `ex1Generator_eq_half_symPhi3_add_symPhi5`, `ex2Generator_eq_symPhi8`, and `ex2NCL_eq_omegaNCL_eight` (`ContactLieAlgebra.lean`) establish the exact identifications.
 
-3. **$dx \wedge dy$ coefficient of $\omega_2$ (Example 1, `Morozov_ncls_for_Euler_eq.tex:334`, `arXiv:2507.22578v2`)**:
+3. **$dx \wedge dy$ coefficient of $\omega_2$ (Example 1, `Morozov_ncls_for_Euler_eq.tex:334`, `arXiv:2507.22578v1`)**:
    - *Printed formula*: $-x\,\mathcal{D}(u_x)\,s\,dx \wedge dy + \dots$, writing $s$ in place of $p_0 = s - \lambda t x y - (\mu + 2\varepsilon) t u$.
    - *Disproof*: Substituting $q = u - x u_x$ and $p_0$ into $\mathcal{D}(q) p_0\,dx \wedge dy$ yields $-x\,\mathcal{D}(u_x)\,p_0\,dx \wedge dy$, which is unchanged when $s_y, s_t$ are eliminated. On the global $C^\infty$ covering solution $u(t, x, y) = (x + y)^3$, $s(t, x, y) = \tfrac{1}{2} t (x + y)^2 + \tfrac{1}{6} y$ for $(\lambda, \mu, \varepsilon) = (1, 0, 0)$ (where $\mathcal{D}(u_x) = 6 \neq 0$ everywhere), the exterior derivative of the printed 2-form evaluates at $(0, 1, 1)$ to $-6\,dt \wedge dx \wedge dy \neq 0$ (`Papers.arxiv_2507_22578.EulerVorticity.printedEx1NCL_not_closed_on_covering` in `ExampleOneNCL.lean`).
    - *Repair*: Replacing $-x\,\mathcal{D}(u_x)\,s$ by $-x\,\mathcal{D}(u_x)\,p_0$ (`Papers.arxiv_2507_22578.EulerVorticity.ex1NCL`) yields Green's formula (`ex1NCL_extDeriv`) and on-shell closure (`ex1NCL_extDeriv_eq_zero_of_isCoveringSolutionOn`).
 
-4. **Operator symbols and $A'$ signs in $M_{4,1}, M_{4,2}, M_{4,3}$ (Example 2, `Morozov_ncls_for_Euler_eq.tex:510,515,525–528`, `arXiv:2507.22578v2`)**:
+4. **Operator symbols and $A'$ signs in $M_{4,1}, M_{4,2}, M_{4,3}$ (Example 2, `Morozov_ncls_for_Euler_eq.tex:510,515,525–528`, `arXiv:2507.22578v1`)**:
    - *Printed formulas*: Line 510 prints $L(u_{xx})$ in $M_{4,1}$ and line 515 prints $D(u_{xx})$ in $M_{4,2}$ in place of $\mathcal{D}(u_{xx})$; lines 525–528 print minus signs $-\tfrac{1}{2} A'(y\,\mathcal{D}(u_y) - 2\,\mathcal{D}(u))\,\mathcal{D}(u_x)^{-1} - \tfrac{1}{2} A'(x + 2 t u_y)$ in $M_{4,3}$ in place of $+\tfrac{1}{2} A'(\dots)$.
    - *Disproofs*: Keeping the printed minus signs in $M_{4,3}$ yields a non-closed 2-form on a global $C^\infty$ cubic covering solution on $\mathbb{R}^3$ (`Papers.arxiv_2507_22578.EulerVorticity.printedEx2NCL_not_closed_on_covering` in `ExampleTwoNCL.lean`), while omitting the $\mathcal{D}(u_{xx})$ terms in $M_{4,1}$ or $M_{4,2}$ yields a non-closed 2-form on the open half-space $\{z \mid 0 < x + y\}$ for a smooth quartic covering solution (`ex2M41_dropped_duxx_fails_on_quartic` and `ex2M42_dropped_duxx_fails_on_quartic` in `ExampleTwoNCL.lean`).
    - *Repair*: Using $\mathcal{D}(u_{xx})$ in $M_{4,1}, M_{4,2}$ and $+\tfrac{1}{2} A'(\dots)$ in $M_{4,3}$ gives `Papers.arxiv_2507_22578.EulerVorticity.ex2NCL`, satisfying `ex2NCL_extDeriv` and `ex2NCL_extDeriv_eq_zero_of_isCoveringSolutionOn`.
 
-5. **Real-variable canonical 2-form $\tilde{\Omega}_{q,p}$ (`Morozov_ncls_for_Euler_eq.tex:580,590`, `arXiv:2507.22578v2`)**:
+5. **Real-variable canonical 2-form $\tilde{\Omega}_{q,p}$ (`Morozov_ncls_for_Euler_eq.tex:580,590`, `arXiv:2507.22578v1`)**:
    - *Printed formulas*: Line 580 prints $+\Delta q_y p$ in $N_1$ in place of $+\Delta u\, q_y p$, and line 590 prints $-q p_y$ inside $u_x(q_y p_y - q p_y + q_x p_x - q_{yy} p)$ in $N_2$ in place of $-q p_{yy}$.
    - *Disproof*: On global $C^\infty$ Whitney-sum solutions $(u, q, p)$ of $\Delta u_t = \mathrm{J}(u, \Delta u)$, the printed 2-form $\tilde{\Omega}_{q,p}^{\mathrm{printed}}$ fails to be horizontally closed (`Papers.arxiv_2507_22578.EulerVorticity.printedRealCanonicalCL_not_closed_on_whitneySum` in `RealEulerNCL.lean`).
    - *Repair*: Restoring $+\Delta u\, q_y p$ in $N_1$ and $-q p_{yy}$ in $N_2$ yields `Papers.arxiv_2507_22578.EulerVorticity.realCanonicalCL`, satisfying Green's identity (`realCanonicalCL_extDeriv`), Whitney-sum closure (`realCanonicalCL_extDeriv_eq_zero_of_isEulerWhitneySum`), and $s_{xx}$-independent reduction (`realCanonicalCL_eq_realReducedCL_on_covering`).
 
-6. **Real-variable nonlocal cosymmetry $p_0$ (`Morozov_ncls_for_Euler_eq.tex:597`, `arXiv:2507.22578v2`)**:
+6. **Real-variable nonlocal cosymmetry $p_0$ (`Morozov_ncls_for_Euler_eq.tex:597`, `arXiv:2507.22578v1`)**:
    - *Printed formula*: $p_0 = s - (\mu + 2\varepsilon) t u - \tfrac{1}{4}\lambda (x^2 + y^2)$, omitting the factor $t$ on $-\tfrac{1}{4}\lambda t (x^2 + y^2)$.
    - *Disproof*: On the global $C^\infty$ Laplacian covering solution $u(t, x, y) = \tfrac{1}{6} x^3$, $s(t, x, y) = y + \tfrac{1}{2} t x^2$ for $(\lambda, \mu, \varepsilon) = (1, 0, 0)$, the adjoint operator $\tilde{\ell}^*$ applied to the printed cosymmetry evaluates to $-1 \neq 0$ at $(0, 1, 1)$ (`Papers.arxiv_2507_22578.EulerVorticity.printedRealNonlocalCosym_not_cotangent` in `RealEulerNCL.lean`).
    - *Repair*: Restoring $-\tfrac{1}{4}\lambda t (x^2 + y^2)$ yields `Papers.arxiv_2507_22578.EulerVorticity.realNonlocalCosym`, which satisfies `realNonlocalCosym_isCotangent`, transforms compatibly under `complexRotation` (`cnonlocalCosym_comp_complexRotation`), and produces closed real-variable NCLs (`realOmegaNCL_extDeriv_eq_zero_of_isRealCoveringSolutionOn`).
@@ -62,7 +64,7 @@ Six minor typographical discrepancies in `Morozov_ncls_for_Euler_eq.tex` (`arXiv
 - **Title**: *Nonlocal conservation laws for the two-dimensional Euler equation in vorticity form*
 - **Author(s)**: Oleg I. Morozov
 - **Copyright**: Copyright © 2026 Oleg I. Morozov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.22578 (`arXiv:2507.22578v2`); DOI: https://doi.org/10.1016/j.geomphys.2025.105722; Journal of Geometry and Physics **219** (2026), 105722
+- **Source**: https://arxiv.org/abs/2507.22578 (`arXiv:2507.22578v1`); DOI: https://doi.org/10.1016/j.geomphys.2025.105722; Journal of Geometry and Physics **219** (2026), 105722
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -1,6 +1,8 @@
-# Spectrality of a Measure Consisting of Two Line Segments (`arXiv:2501.11367v1`)
+# Spectrality of a Measure Consisting of Two Line Segments (`arXiv:2501.11367v2`)
 
-Lean 4 formalization of Mihail N. Kolountzakis and Sha Wu, *Spectrality of a measure consisting of two line segments* (`arXiv:2501.11367v1`, *Journal of Fourier Analysis and Applications* 31 (2025), DOI `10.1007/s00041-025-10212-4`, source file `sticks.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Mihail N. Kolountzakis and Sha Wu, *Spectrality of a measure consisting of two line segments* (`arXiv:2501.11367v2`, *Journal of Fourier Analysis and Applications* 31 (2025), DOI `10.1007/s00041-025-10212-4`, source file `sticks.tex`).
 
 ## Scope & Verification
 
@@ -21,7 +23,7 @@ All definitions, intermediate lemmas, propositions, theorems, and corollaries in
 - [`Periodicity.lean`](Papers/arxiv_2501_11367/Periodicity.lean): Half-integer periodicity of coordinate projections (`exists_pos_half_int_period_fst_of_isSpectralPair`, `exists_pos_half_int_period_snd_of_isSpectralPair`).
 - [`Irrational.lean`](Papers/arxiv_2501_11367/Irrational.lean): Infinitely many off-diagonal spectral points (`infinite_off_diag_of_isSpectralPair`), uniqueness of spectral points per anti-diagonal line (`subsingleton_inter_antiDiagLine_of_isSpectralPair`), and Theorem 1.3 (`not_isSpectralPair_twoSegmentMeasure_of_irrational`, `not_isSpectralMeasure_twoSegmentMeasure_of_irrational`) showing non-spectrality for irrational `t`.
 
-## Paper-to-Lean Correspondence (`arXiv:2501.11367v1`)
+## Paper-to-Lean Correspondence (`arXiv:2501.11367v2`)
 
 | Paper Reference (`sticks.tex`) | Lean Declaration(s) in `Papers.arxiv_2501_11367` |
 |:--- |:--- |
@@ -41,7 +43,7 @@ All definitions, intermediate lemmas, propositions, theorems, and corollaries in
 
 ## Formalization Notes
 
-Source verified: Mihail N. Kolountzakis and Sha Wu, *Spectrality of a measure consisting of two line segments* (`arXiv:2501.11367v1`, DOI `10.1007/s00041-025-10212-4`, `sticks.tex`).
+Source verified: Mihail N. Kolountzakis and Sha Wu, *Spectrality of a measure consisting of two line segments* (`arXiv:2501.11367v2`, DOI `10.1007/s00041-025-10212-4`, `sticks.tex`).
 
 None.
 

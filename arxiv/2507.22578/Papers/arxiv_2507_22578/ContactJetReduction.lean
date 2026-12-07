@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleg I. Morozov, "Nonlocal conservation
-   laws for the two-dimensional Euler equation in vorticity form", arXiv:2507.22578v2,
+   laws for the two-dimensional Euler equation in vorticity form", arXiv:2507.22578v1,
    https://arxiv.org/abs/2507.22578, DOI: https://doi.org/10.1016/j.geomphys.2025.105722.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Calculus.ContDiff.Deriv
 
 This module carries out the third-order cubic jet perturbation analysis and derives the
 fiber-affine normal form `contactSymmetry_fiber_affine` for any `C^4` infinitesimal contact
-symmetry `\Phi : Jet1 → ℝ` of `\mathcal{D}(u_t) = J(u, \mathcal{D}u)` (`arXiv:2507.22578v2`,
+symmetry `\Phi : Jet1 → ℝ` of `\mathcal{D}(u_t) = J(u, \mathcal{D}u)` (`arXiv:2507.22578v1`,
 Proposition 3, lines 288–314):
 `\Phi(t, x, y, u, u_t, u_x, u_y) =`
 `b(t) u_t + \alpha(t, x) u_x + \beta(t, y) u_y + \phi_0(t, x, y, u)`.

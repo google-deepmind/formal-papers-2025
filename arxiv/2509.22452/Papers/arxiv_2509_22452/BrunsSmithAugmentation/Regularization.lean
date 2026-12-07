@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Andrea Rotnitzky, Ezequiel Smucler, James
    M. Robins, "A note on the relation between one-step, outcome regression and IPW-type
    estimators of parameters with the mixed bias property", arXiv:2509.22452,
-   https://arxiv.org/abs/2509.22452v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2509.22452v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ public import Papers.arxiv_2509_22452.BrunsSmithAugmentation
 # Regularization Bridge: Canonical Lasso and Dantzig Selector Carriers for Section 4
 
 This module connects Section 4 of Rotnitzky, Smucler, and Robins
-(`arXiv:2509.22452v1`) to the canonical high-dimensional regression carriers
+(`arXiv:2509.22452v2`) to the canonical high-dimensional regression carriers
 `Matrix.IsLassoMinimizer` and `Matrix.IsDantzigSelector` in `PaperLib`, under standard Lean
 axioms.
 

@@ -1,5 +1,7 @@
 # Asynchronous and Stochastic Distributed Resource Allocation (`arXiv:2509.01172v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The entries below document mathematical discrepancies and modeling adjustments identified in the LaTeX source `main_cdc.tex` (`arXiv:2509.01172v1`), together with compiling Lean counterexamples in [`ErrataCounterexamples.lean`](Papers/arxiv_2509_01172/ErrataCounterexamples.lean) and the amended formulations proved in this formalization.

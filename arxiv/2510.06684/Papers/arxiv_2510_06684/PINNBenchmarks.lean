@@ -11,16 +11,20 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.NumericalAnalysis.NeuralNetwork.Feedforward
 public import PaperLib.NumericalAnalysis.NeuralNetwork.PhysicsInformed
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
+import Mathlib.Analysis.Calculus.ContDiff.Comp
 import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.Deriv.Prod
 
 /-!
 # PINN Loss Formulations, Evaluation Metrics, and Benchmark PDEs
@@ -38,8 +42,11 @@ analytical benchmark PDE solutions from An, Si, Yan, and Ma (`arXiv:2510.06684v1
    We prove exact equivalences with `NeuralNetwork.physicsLoss`, `NeuralNetwork.boundaryLoss`,
    `NeuralNetwork.pinnLoss`, `NeuralNetwork.dataLoss`, and `NeuralNetwork.pinnDataLoss`,
    nonnegativity, exact-solution vanishing and characterization lemmas, and `ContDiff ℝ ⊤`
-   smoothness for `Real.tanh`-activated `NeuralNetwork.ANN` scalar realizations and parameter- or
-   shift-dependent loss functionals.
+   smoothness for `Real.tanh`-activated `NeuralNetwork.ANN` and `FeedforwardNet` realizations
+   jointly in all weights, biases, and spatial coordinates, yielding `ContDiff ℝ ⊤` smoothness of
+   `pinnCompositeLoss` and `pinnInverseLoss` with respect to the full network parameter vector for
+   arbitrary-order smooth PDE differential operators (including the 1D reaction-diffusion, 2D
+   Helmholtz, and 2D Poisson inverse PDE operators).
 2. **Test evaluation metrics (Appendix A.3)**:
    We formalize the unnormalized sum of squared errors `testSumSquaredError` and the discrete
    $L^\infty$ norm `testLInfError` (guarded at `N = 0`), establish their nonnegativity, exact-match
@@ -80,7 +87,14 @@ In `namespace Papers.arxiv_2510_06684`:
   `pinnCompositeLoss_eq_zero_iff`, `pinnInverseLoss_eq_zero_iff`,
   `ann_realizeEuclidScalar_tanh_contDiff`, `contDiff_pinnResidualLoss`,
   `contDiff_pinnCompositeLoss`, `contDiff_pinnInverseLoss`,
-  `ann_shift_pinnResidualLoss_tanh_contDiff`, `ann_bias_pinnCompositeLoss_tanh_contDiff`.
+  `ann_shift_pinnResidualLoss_tanh_contDiff`, `ann_bias_pinnCompositeLoss_tanh_contDiff`,
+  `feedforwardScalar`, `feedforwardScalar2D`, `feedforward_evalLayer_joint_contDiff`,
+  `feedforwardScalar_joint_contDiff_tanh`, `feedforwardScalar2D_joint_contDiff_tanh`,
+  `joint_contDiff_iteratedFDeriv`, `feedforward_pinnCompositeLoss_iteratedFDeriv_contDiff`,
+  `feedforward_pinnCompositeLoss_secondOrder_contDiff`,
+  `feedforward_reactionDiffusion_pinnCompositeLoss_contDiff`,
+  `feedforward_helmholtz_pinnCompositeLoss_contDiff`,
+  `feedforward_poissonInverse_pinnInverseLoss_contDiff`.
 - **Evaluation metrics**: `testSumSquaredError`, `testSumSquaredError_def`, `testLInfError`,
   `testLInfError_def`, `testSumSquaredError_nonneg`, `testLInfError_nonneg`,
   `testSumSquaredError_eq_zero_iff`, `testLInfError_eq_zero_iff`,
@@ -102,15 +116,18 @@ In `namespace Papers.arxiv_2510_06684`:
 
 From `main.tex` (`arXiv:2510.06684v1`):
 
-- Section 3.1, Eqs.,,: `pinnResidualLoss`, `pinnBoundaryLoss`, `pinnCompositeLoss`,
+- Section 3.1, Eqs. (1)–(3): `pinnResidualLoss`, `pinnBoundaryLoss`, `pinnCompositeLoss`,
   `pinnResidualLoss_eq_physicsLoss`, `pinnBoundaryLoss_eq_boundaryLoss`,
-  `pinnCompositeLoss_eq_pinnLoss`, `ann_realizeEuclidScalar_tanh_contDiff`.
-- Appendix A.1, Eqs.,,: `pinnDataObservationLoss`, `pinnInverseLoss`,
-  `pinnDataObservationLoss_eq_dataLoss`, `pinnInverseLoss_eq_pinnDataLoss`.
+  `pinnCompositeLoss_eq_pinnLoss`, `ann_realizeEuclidScalar_tanh_contDiff`,
+  `feedforward_pinnCompositeLoss_iteratedFDeriv_contDiff`,
+  `feedforward_pinnCompositeLoss_secondOrder_contDiff`.
+- Appendix A.1, Eqs. (6)–(8): `pinnDataObservationLoss`, `pinnInverseLoss`,
+  `pinnDataObservationLoss_eq_dataLoss`, `pinnInverseLoss_eq_pinnDataLoss`,
+  `feedforward_poissonInverse_pinnInverseLoss_contDiff`.
 - Appendix A.2: `reactionDiffusionExact`,
   `reactionDiffusionSource`, `helmholtzExact`, `helmholtzSource`, `poissonInverseExactU`,
   `poissonInverseExactA`, `poissonInverseSourceF`, and their PDE/boundary theorems.
-- Appendix A.3, Eqs.,: `testSumSquaredError`,
+- Appendix A.3, Eqs. (23)–(24): `testSumSquaredError`,
   `testLInfError`, `testLInfError_eq_maxAbsError`, `testLInfError_le_sqrt_testSumSquaredError`.
 
 ## Formalization Notes
@@ -118,7 +135,7 @@ From `main.tex` (`arXiv:2510.06684v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_06684
 
@@ -135,7 +152,7 @@ noncomputable def pinnResidualLoss {N_f : ℕ} (D : (X → ℝ) → X → ℝ)
 
 /-- Definitional expansion of `pinnResidualLoss`. -/
 lemma pinnResidualLoss_def {N_f : ℕ} (D : (X → ℝ) → X → ℝ) (x_r : Fin N_f → X) (u : X → ℝ) :
-    pinnResidualLoss D x_r u = (1 / (N_f : ℝ)) * ∑ i : Fin N_f, (D u (x_r i)) ^ 2 := rfl
+    pinnResidualLoss D x_r u = (1 / (N_f : ℝ)) * ∑ i : Fin N_f, (D u (x_r i)) ^ 2 := by rfl
 
 /-- Mean-squared boundary collocation loss `(1 / N_b) * ∑ j : Fin N_b, (B u (x_b j)) ^ 2`. -/
 noncomputable def pinnBoundaryLoss {N_b : ℕ} (B : (X → ℝ) → X → ℝ)
@@ -144,7 +161,7 @@ noncomputable def pinnBoundaryLoss {N_b : ℕ} (B : (X → ℝ) → X → ℝ)
 
 /-- Definitional expansion of `pinnBoundaryLoss`. -/
 lemma pinnBoundaryLoss_def {N_b : ℕ} (B : (X → ℝ) → X → ℝ) (x_b : Fin N_b → X) (u : X → ℝ) :
-    pinnBoundaryLoss B x_b u = (1 / (N_b : ℝ)) * ∑ j : Fin N_b, (B u (x_b j)) ^ 2 := rfl
+    pinnBoundaryLoss B x_b u = (1 / (N_b : ℝ)) * ∑ j : Fin N_b, (B u (x_b j)) ^ 2 := by rfl
 
 /-- Weighted composite forward PINN loss `lamF * L_res + lamB * L_bc`. -/
 noncomputable def pinnCompositeLoss {N_f N_b : ℕ} (lamF lamB : ℝ)
@@ -155,7 +172,7 @@ noncomputable def pinnCompositeLoss {N_f N_b : ℕ} (lamF lamB : ℝ)
 lemma pinnCompositeLoss_def {N_f N_b : ℕ} (lamF lamB : ℝ)
     (D B : (X → ℝ) → X → ℝ) (x_r : Fin N_f → X) (x_b : Fin N_b → X) (u : X → ℝ) :
     pinnCompositeLoss lamF lamB D B x_r x_b u =
-      lamF * pinnResidualLoss D x_r u + lamB * pinnBoundaryLoss B x_b u := rfl
+      lamF * pinnResidualLoss D x_r u + lamB * pinnBoundaryLoss B x_b u := by rfl
 
 /-- Mean-squared observational data loss `(1 / N_data) * ∑ j, (u (x_data j) - u_obs j) ^ 2`. -/
 noncomputable def pinnDataObservationLoss {N_data : ℕ} (x_data : Fin N_data → X)
@@ -166,7 +183,7 @@ noncomputable def pinnDataObservationLoss {N_data : ℕ} (x_data : Fin N_data �
 lemma pinnDataObservationLoss_def {N_data : ℕ} (x_data : Fin N_data → X)
     (u_obs : Fin N_data → ℝ) (u : X → ℝ) :
     pinnDataObservationLoss x_data u_obs u =
-      (1 / (N_data : ℝ)) * ∑ j : Fin N_data, (u (x_data j) - u_obs j) ^ 2 := rfl
+      (1 / (N_data : ℝ)) * ∑ j : Fin N_data, (u (x_data j) - u_obs j) ^ 2 := by rfl
 
 /-- Weighted composite inverse-problem PINN loss `lamF * L_res(a, u) + lamData * L_data(u)`. -/
 noncomputable def pinnInverseLoss {P : Type*} {N_f N_data : ℕ} (lamF lamData : ℝ)
@@ -180,7 +197,7 @@ lemma pinnInverseLoss_def {P : Type*} {N_f N_data : ℕ} (lamF lamData : ℝ)
     (x_data : Fin N_data → X) (u_obs : Fin N_data → ℝ) (a : P) (u : X → ℝ) :
     pinnInverseLoss lamF lamData D x_r x_data u_obs a u =
       lamF * pinnResidualLoss (D a) x_r u +
-        lamData * pinnDataObservationLoss x_data u_obs u := rfl
+        lamData * pinnDataObservationLoss x_data u_obs u := by rfl
 
 private lemma mean_sq_eq_div_card {N : ℕ} (g : Fin N → ℝ) :
     (1 / (N : ℝ)) * ∑ i : Fin N, g i ^ 2 =
@@ -407,6 +424,364 @@ theorem ann_bias_pinnCompositeLoss_tanh_contDiff (net : NeuralNetwork.ANN) {d N_
     (fun _ ↦ (contDiff_const.add contDiff_id).sub contDiff_const)
     (fun _ ↦ (contDiff_const.add contDiff_id).sub contDiff_const)
 
+/-! #### Full-Parameter Smoothness of `FeedforwardNet` and Differential-Operator PINN Losses -/
+
+/-- Scalar output `u(x; w)` of a `k`-layer `FeedforwardNet` at output neuron `j_out`,
+parameterized by the full flat vector `w : A.ParameterIndex → ℝ` of all weights and biases. -/
+def feedforwardScalar {k : ℕ} (A : PaperLib.NeuralNetwork.FeedforwardNet ℝ k)
+    (j_out : Fin (A.width (Fin.last k))) (w : A.ParameterIndex → ℝ)
+    (x : Fin (A.width 0) → ℝ) : ℝ :=
+  A.eval (A.parameterEquiv.symm w) x j_out
+
+/-- Definitional unfolding of `feedforwardScalar`. -/
+lemma feedforwardScalar_def {k : ℕ} (A : PaperLib.NeuralNetwork.FeedforwardNet ℝ k)
+    (j_out : Fin (A.width (Fin.last k))) (w : A.ParameterIndex → ℝ)
+    (x : Fin (A.width 0) → ℝ) :
+    feedforwardScalar A j_out w x = A.eval (A.parameterEquiv.symm w) x j_out := by rfl
+
+/-- Scalar 2D output `u((x, y); w)` of a 2-input, 1-output `FeedforwardNet` parameterized by the
+full flat vector `w : A.ParameterIndex → ℝ` of all weights and biases. -/
+def feedforwardScalar2D {k : ℕ} (A : PaperLib.NeuralNetwork.FeedforwardNet ℝ k)
+    (h_in : A.width 0 = 2) (h_out : A.width (Fin.last k) = 1)
+    (w : A.ParameterIndex → ℝ) (p : ℝ × ℝ) : ℝ :=
+  feedforwardScalar A (Fin.cast h_out.symm 0) w
+    (fun i ↦ if Fin.cast h_in i = 0 then p.1 else p.2)
+
+/-- Definitional unfolding of `feedforwardScalar2D`. -/
+lemma feedforwardScalar2D_def {k : ℕ} (A : PaperLib.NeuralNetwork.FeedforwardNet ℝ k)
+    (h_in : A.width 0 = 2) (h_out : A.width (Fin.last k) = 1)
+    (w : A.ParameterIndex → ℝ) (p : ℝ × ℝ) :
+    feedforwardScalar2D A h_in h_out w p =
+      feedforwardScalar A (Fin.cast h_out.symm 0) w
+        (fun i ↦ if Fin.cast h_in i = 0 then p.1 else p.2) := by rfl
+
+/-- Every layer activation of a `FeedforwardNet` with `ContDiff ℝ n` activation functions is
+jointly `ContDiff ℝ n` in all weights, biases, and spatial inputs. -/
+theorem feedforward_evalLayer_joint_contDiff {k : ℕ}
+    (A : PaperLib.NeuralNetwork.FeedforwardNet ℝ k) {n : WithTop ℕ∞}
+    (hact : ∀ ℓ : Fin k, ContDiff ℝ n (A.activation ℓ)) (m : Fin (k + 1)) :
+    ContDiff ℝ n (fun q : (A.ParameterIndex → ℝ) × (Fin (A.width 0) → ℝ) ↦
+      A.evalLayer (A.parameterEquiv.symm q.1) q.2 m) := by
+  induction m using Fin.induction with
+  | zero =>
+      simpa only [PaperLib.NeuralNetwork.FeedforwardNet.evalLayer_zero] using contDiff_snd
+  | succ ℓ ih =>
+      refine contDiff_pi.mpr fun j ↦ ?_
+      have hcoord : (fun q : (A.ParameterIndex → ℝ) × (Fin (A.width 0) → ℝ) ↦
+          A.evalLayer (A.parameterEquiv.symm q.1) q.2 ℓ.succ j) =
+          (fun q ↦ A.activation ℓ
+            (∑ u : Fin (A.width ℓ.castSucc),
+              q.1 (Sum.inl ⟨ℓ, j, u⟩) * A.evalLayer (A.parameterEquiv.symm q.1) q.2 ℓ.castSucc u +
+                q.1 (Sum.inr ⟨ℓ, j⟩))) := by
+        funext q
+        rw [PaperLib.NeuralNetwork.FeedforwardNet.evalLayer_succ_coord,
+          PaperLib.NeuralNetwork.FeedforwardNet.preActivation_coord]
+        simp only [A.parameterEquiv_symm_fst, A.parameterEquiv_symm_snd]
+      rw [hcoord]
+      refine (hact ℓ).comp ((ContDiff.sum fun u _ ↦ ?_).add ?_)
+      · exact ((contDiff_apply ℝ _ _).comp contDiff_fst).mul ((contDiff_apply ℝ _ u).comp ih)
+      · exact (contDiff_apply ℝ _ _).comp contDiff_fst
+
+/-- Full network evaluation of a `FeedforwardNet` with `ContDiff ℝ n` activations is jointly
+`ContDiff ℝ n` in all weights, biases, and spatial inputs. -/
+theorem feedforward_eval_joint_contDiff {k : ℕ}
+    (A : PaperLib.NeuralNetwork.FeedforwardNet ℝ k) {n : WithTop ℕ∞}
+    (hact : ∀ ℓ : Fin k, ContDiff ℝ n (A.activation ℓ)) :
+    ContDiff ℝ n (fun q : (A.ParameterIndex → ℝ) × (Fin (A.width 0) → ℝ) ↦
+      A.eval (A.parameterEquiv.symm q.1) q.2) := by
+  simpa only [PaperLib.NeuralNetwork.FeedforwardNet.eval_eq_evalLayer_last] using
+    feedforward_evalLayer_joint_contDiff A hact (Fin.last k)
+
+private lemma contDiff_tanh_or_id {σ : ℝ → ℝ} (hσ : σ = Real.tanh ∨ σ = id) :
+    ContDiff ℝ ⊤ σ := by
+  rcases hσ with rfl | rfl
+  · exact NeuralNetwork.contDiff_tanh
+  · exact contDiff_id
+
+/-- Any `FeedforwardNet` using `Real.tanh` (or `id`) activations has jointly `ContDiff ℝ ⊤` scalar
+realization `(w, x) ↦ feedforwardScalar A j_out w x` across all weights, biases, and inputs. -/
+theorem feedforwardScalar_joint_contDiff_tanh {k : ℕ}
+    (A : PaperLib.NeuralNetwork.FeedforwardNet ℝ k)
+    (hact : ∀ ℓ : Fin k, A.activation ℓ = Real.tanh ∨ A.activation ℓ = id)
+    (j_out : Fin (A.width (Fin.last k))) :
+    ContDiff ℝ ⊤ (fun q : (A.ParameterIndex → ℝ) × (Fin (A.width 0) → ℝ) ↦
+      feedforwardScalar A j_out q.1 q.2) :=
+  (contDiff_apply ℝ _ j_out).comp
+    (feedforward_eval_joint_contDiff A fun ℓ ↦ contDiff_tanh_or_id (hact ℓ))
+
+/-- On 2D domains `ℝ × ℝ`, any 2-input, 1-output `FeedforwardNet` with `Real.tanh` (or `id`)
+activations has jointly `ContDiff ℝ ⊤` scalar realization
+`(w, p) ↦ feedforwardScalar2D A h_in h_out w p`. -/
+theorem feedforwardScalar2D_joint_contDiff_tanh {k : ℕ}
+    (A : PaperLib.NeuralNetwork.FeedforwardNet ℝ k)
+    (h_in : A.width 0 = 2) (h_out : A.width (Fin.last k) = 1)
+    (hact : ∀ ℓ : Fin k, A.activation ℓ = Real.tanh ∨ A.activation ℓ = id) :
+    ContDiff ℝ ⊤ (fun q : (A.ParameterIndex → ℝ) × (ℝ × ℝ) ↦
+      feedforwardScalar2D A h_in h_out q.1 q.2) := by
+  have hmap : ContDiff ℝ ⊤ (fun q : (A.ParameterIndex → ℝ) × (ℝ × ℝ) ↦
+      (q.1, (fun i : Fin (A.width 0) ↦ if Fin.cast h_in i = 0 then q.2.1 else q.2.2))) := by
+    refine contDiff_fst.prodMk (contDiff_pi.mpr fun i ↦ ?_)
+    split_ifs
+    · exact contDiff_fst.comp contDiff_snd
+    · exact contDiff_snd.comp contDiff_snd
+  exact (feedforwardScalar_joint_contDiff_tanh A hact _).comp hmap
+
+/-- If `u : W → X → ℝ` is jointly `ContDiff ℝ ⊤` in `(w, x)`, then its spatial Fréchet derivative
+`(w, x) ↦ fderiv ℝ (u w) x` is jointly `ContDiff ℝ ⊤`. -/
+theorem joint_contDiff_fderiv {W X E : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
+    [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (u : W → X → E) (hu : ContDiff ℝ ⊤ (Function.uncurry u)) :
+    ContDiff ℝ ⊤ (fun q : W × X ↦ fderiv ℝ (u q.1) q.2) := by
+  have hcomp : ContDiff ℝ ⊤ (Function.uncurry (fun (q : W × X) (y : X) ↦ u q.1 y)) :=
+    hu.comp (contDiff_fst.fst.prodMk contDiff_snd)
+  exact hcomp.fderiv contDiff_snd le_rfl
+
+/-- If `u : W → X → ℝ` is jointly `ContDiff ℝ ⊤` in `(w, x)`, then for every differentiation
+order `m : ℕ`, the `m`-th spatial Fréchet derivative `(w, x) ↦ iteratedFDeriv ℝ m (u w) x` is
+jointly `ContDiff ℝ ⊤`. -/
+theorem joint_contDiff_iteratedFDeriv {W X : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
+    [NormedAddCommGroup X] [NormedSpace ℝ X] (u : W → X → ℝ)
+    (hu : ContDiff ℝ ⊤ (Function.uncurry u)) (m : ℕ) :
+    ContDiff ℝ ⊤ (fun q : W × X ↦ iteratedFDeriv ℝ m (u q.1) q.2) := by
+  induction m with
+  | zero =>
+      have h0 : (fun q : W × X ↦ iteratedFDeriv ℝ 0 (u q.1) q.2) =
+          fun q ↦ (continuousMultilinearCurryFin0 ℝ X ℝ).symm (u q.1 q.2) := by
+        funext q; rfl
+      rw [h0]
+      exact (continuousMultilinearCurryFin0 ℝ X ℝ).symm.toContinuousLinearEquiv.contDiff.comp hu
+  | succ m ih =>
+      have hs : (fun q : W × X ↦ iteratedFDeriv ℝ (m + 1) (u q.1) q.2) =
+          fun q ↦ (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (m + 1) ↦ X) ℝ).symm
+            (fderiv ℝ (fun y ↦ iteratedFDeriv ℝ m (u q.1) y) q.2) := by
+        funext q; rfl
+      rw [hs]
+      exact (continuousMultilinearCurryLeftEquiv ℝ
+        (fun _ : Fin (m + 1) ↦ X) ℝ).symm.toContinuousLinearEquiv.contDiff.comp
+        (joint_contDiff_fderiv (fun w y ↦ iteratedFDeriv ℝ m (u w) y) ih)
+
+/-- Joint `ContDiff ℝ ⊤` smoothness of the directional spatial derivative
+`(w, x) ↦ fderiv ℝ (u w) x v` for jointly smooth `u : W → X → ℝ`. -/
+theorem joint_contDiff_directionalDeriv {W X : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
+    [NormedAddCommGroup X] [NormedSpace ℝ X] (u : W → X → ℝ)
+    (hu : ContDiff ℝ ⊤ (Function.uncurry u)) (v : X) :
+    ContDiff ℝ ⊤ (fun q : W × X ↦ fderiv ℝ (u q.1) q.2 v) :=
+  (joint_contDiff_fderiv u hu).clm_apply contDiff_const
+
+private lemma contDiff_uncurry_of_joint {W X : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
+    [NormedAddCommGroup X] [NormedSpace ℝ X] (u : W → X → ℝ)
+    (hu : ContDiff ℝ ⊤ (Function.uncurry u)) (w : W) :
+    ContDiff ℝ ⊤ (u w) :=
+  hu.comp (contDiff_const.prodMk contDiff_id)
+
+private lemma deriv_fst_eq_fderiv {u : (ℝ × ℝ) → ℝ} (hu : Differentiable ℝ u) (p : ℝ × ℝ) :
+    deriv (fun s ↦ u (s, p.2)) p.1 = fderiv ℝ u p (1, 0) :=
+  ((hu p).hasFDerivAt.comp_hasDerivAt p.1 ((hasDerivAt_id p.1).prodMk (hasDerivAt_const _ _))).deriv
+
+private lemma deriv_snd_eq_fderiv {u : (ℝ × ℝ) → ℝ} (hu : Differentiable ℝ u) (p : ℝ × ℝ) :
+    deriv (fun t ↦ u (p.1, t)) p.2 = fderiv ℝ u p (0, 1) :=
+  ((hu p).hasFDerivAt.comp_hasDerivAt p.2 ((hasDerivAt_const _ _).prodMk (hasDerivAt_id p.2))).deriv
+
+/-- For jointly `ContDiff ℝ ⊤` `u : W → (ℝ × ℝ) → ℝ`, the first partial derivative
+`(w, p) ↦ deriv (fun s ↦ u w (s, p.2)) p.1` is jointly `ContDiff ℝ ⊤`. -/
+theorem joint_contDiff_deriv_fst {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
+    (u : W → (ℝ × ℝ) → ℝ) (hu : ContDiff ℝ ⊤ (Function.uncurry u)) :
+    ContDiff ℝ ⊤ (fun q : W × (ℝ × ℝ) ↦ deriv (fun s ↦ u q.1 (s, q.2.2)) q.2.1) := by
+  have heq : (fun q : W × (ℝ × ℝ) ↦ deriv (fun s ↦ u q.1 (s, q.2.2)) q.2.1) =
+      fun q ↦ fderiv ℝ (u q.1) q.2 (1, 0) := by
+    funext q
+    exact deriv_fst_eq_fderiv ((contDiff_uncurry_of_joint u hu q.1).differentiable (by simp)) q.2
+  rw [heq]
+  exact joint_contDiff_directionalDeriv u hu (1, 0)
+
+/-- For jointly `ContDiff ℝ ⊤` `u : W → (ℝ × ℝ) → ℝ`, the second partial derivative
+`(w, p) ↦ deriv (fun t ↦ u w (p.1, t)) p.2` is jointly `ContDiff ℝ ⊤`. -/
+theorem joint_contDiff_deriv_snd {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
+    (u : W → (ℝ × ℝ) → ℝ) (hu : ContDiff ℝ ⊤ (Function.uncurry u)) :
+    ContDiff ℝ ⊤ (fun q : W × (ℝ × ℝ) ↦ deriv (fun t ↦ u q.1 (q.2.1, t)) q.2.2) := by
+  have heq : (fun q : W × (ℝ × ℝ) ↦ deriv (fun t ↦ u q.1 (q.2.1, t)) q.2.2) =
+      fun q ↦ fderiv ℝ (u q.1) q.2 (0, 1) := by
+    funext q
+    exact deriv_snd_eq_fderiv ((contDiff_uncurry_of_joint u hu q.1).differentiable (by simp)) q.2
+  rw [heq]
+  exact joint_contDiff_directionalDeriv u hu (0, 1)
+
+/-- For jointly `ContDiff ℝ ⊤` `u : W → (ℝ × ℝ) → ℝ`, the pure second partial derivative
+`(w, p) ↦ deriv (deriv (fun s ↦ u w (s, p.2))) p.1` is jointly `ContDiff ℝ ⊤`. -/
+theorem joint_contDiff_secondDeriv_fst {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
+    (u : W → (ℝ × ℝ) → ℝ) (hu : ContDiff ℝ ⊤ (Function.uncurry u)) :
+    ContDiff ℝ ⊤ (fun q : W × (ℝ × ℝ) ↦ deriv (deriv (fun s ↦ u q.1 (s, q.2.2))) q.2.1) := by
+  have heq : (fun q : W × (ℝ × ℝ) ↦ deriv (deriv (fun s ↦ u q.1 (s, q.2.2))) q.2.1) =
+      fun q ↦ deriv (fun s ↦ deriv (fun z ↦ u q.1 (z, q.2.2)) s) q.2.1 := by rfl
+  rw [heq]
+  have h1 : ContDiff ℝ ⊤
+      (Function.uncurry fun (w : W) (p : ℝ × ℝ) ↦ deriv (fun z ↦ u w (z, p.2)) p.1) :=
+    joint_contDiff_deriv_fst u hu
+  exact joint_contDiff_deriv_fst (fun w p ↦ deriv (fun z ↦ u w (z, p.2)) p.1) h1
+
+/-- For jointly `ContDiff ℝ ⊤` `u : W → (ℝ × ℝ) → ℝ`, the pure second partial derivative
+`(w, p) ↦ deriv (deriv (fun t ↦ u w (p.1, t))) p.2` is jointly `ContDiff ℝ ⊤`. -/
+theorem joint_contDiff_secondDeriv_snd {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
+    (u : W → (ℝ × ℝ) → ℝ) (hu : ContDiff ℝ ⊤ (Function.uncurry u)) :
+    ContDiff ℝ ⊤ (fun q : W × (ℝ × ℝ) ↦ deriv (deriv (fun t ↦ u q.1 (q.2.1, t))) q.2.2) := by
+  have heq : (fun q : W × (ℝ × ℝ) ↦ deriv (deriv (fun t ↦ u q.1 (q.2.1, t))) q.2.2) =
+      fun q ↦ deriv (fun t ↦ deriv (fun z ↦ u q.1 (q.2.1, z)) t) q.2.2 := by rfl
+  rw [heq]
+  have h1 : ContDiff ℝ ⊤
+      (Function.uncurry fun (w : W) (p : ℝ × ℝ) ↦ deriv (fun z ↦ u w (p.1, z)) p.2) :=
+    joint_contDiff_deriv_snd u hu
+  exact joint_contDiff_deriv_snd (fun w p ↦ deriv (fun z ↦ u w (p.1, z)) p.2) h1
+
+/-- For any `Real.tanh`-activated `FeedforwardNet` and any smooth differential PDE and boundary
+operators `D v x = G x (fun m ↦ iteratedFDeriv ℝ m.val v x)` and
+`B v x = H x (fun m ↦ iteratedFDeriv ℝ m.val v x)` of arbitrary finite orders `M_D` and `M_B`,
+the composite PINN loss is `ContDiff ℝ ⊤` with respect to **all network weights and biases**
+`w : A.ParameterIndex → ℝ`. -/
+theorem feedforward_pinnCompositeLoss_iteratedFDeriv_contDiff {k N_f N_b M_D M_B : ℕ}
+    (A : PaperLib.NeuralNetwork.FeedforwardNet ℝ k)
+    (hact : ∀ ℓ : Fin k, A.activation ℓ = Real.tanh ∨ A.activation ℓ = id)
+    (j_out : Fin (A.width (Fin.last k))) (lamF lamB : ℝ)
+    (G : (Fin (A.width 0) → ℝ) →
+      ((m : Fin (M_D + 1)) →
+        ContinuousMultilinearMap ℝ (fun _ : Fin m.val ↦ (Fin (A.width 0) → ℝ)) ℝ) → ℝ)
+    (H : (Fin (A.width 0) → ℝ) →
+      ((m : Fin (M_B + 1)) →
+        ContinuousMultilinearMap ℝ (fun _ : Fin m.val ↦ (Fin (A.width 0) → ℝ)) ℝ) → ℝ)
+    (x_r : Fin N_f → (Fin (A.width 0) → ℝ)) (x_b : Fin N_b → (Fin (A.width 0) → ℝ))
+    (hG : ∀ i, ContDiff ℝ ⊤ (G (x_r i))) (hH : ∀ j, ContDiff ℝ ⊤ (H (x_b j))) :
+    ContDiff ℝ ⊤ (fun w : A.ParameterIndex → ℝ ↦
+      pinnCompositeLoss lamF lamB
+        (fun v x ↦ G x (fun m ↦ iteratedFDeriv ℝ m.val v x))
+        (fun v x ↦ H x (fun m ↦ iteratedFDeriv ℝ m.val v x))
+        x_r x_b (feedforwardScalar A j_out w)) := by
+  have hu := feedforwardScalar_joint_contDiff_tanh A hact j_out
+  refine contDiff_pinnCompositeLoss lamF lamB _ _ x_r x_b _ (fun i ↦ ?_) (fun j ↦ ?_)
+  · refine (hG i).comp (contDiff_pi.mpr fun m ↦ ?_)
+    exact (joint_contDiff_iteratedFDeriv (feedforwardScalar A j_out) hu m.val).comp
+      (contDiff_id.prodMk contDiff_const)
+  · refine (hH j).comp (contDiff_pi.mpr fun m ↦ ?_)
+    exact (joint_contDiff_iteratedFDeriv (feedforwardScalar A j_out) hu m.val).comp
+      (contDiff_id.prodMk contDiff_const)
+
+/-- Second-order differential-operator specialization of
+`feedforward_pinnCompositeLoss_iteratedFDeriv_contDiff`: for any `Real.tanh`-activated
+`FeedforwardNet` and any PDE residual `G x (v x) (fderiv ℝ v x) (fderiv ℝ (fderiv ℝ v) x)` and
+boundary operator `H x (v x) (fderiv ℝ v x)` that are `ContDiff ℝ ⊤` in the function value,
+gradient, and Hessian at each collocation point, `pinnCompositeLoss` is `ContDiff ℝ ⊤` with
+respect to all network weights and biases `w : A.ParameterIndex → ℝ`. -/
+theorem feedforward_pinnCompositeLoss_secondOrder_contDiff {k N_f N_b : ℕ}
+    (A : PaperLib.NeuralNetwork.FeedforwardNet ℝ k)
+    (hact : ∀ ℓ : Fin k, A.activation ℓ = Real.tanh ∨ A.activation ℓ = id)
+    (j_out : Fin (A.width (Fin.last k))) (lamF lamB : ℝ)
+    (G : (Fin (A.width 0) → ℝ) → ℝ × ((Fin (A.width 0) → ℝ) →L[ℝ] ℝ) ×
+      ((Fin (A.width 0) → ℝ) →L[ℝ] ((Fin (A.width 0) → ℝ) →L[ℝ] ℝ)) → ℝ)
+    (H : (Fin (A.width 0) → ℝ) → ℝ × ((Fin (A.width 0) → ℝ) →L[ℝ] ℝ) → ℝ)
+    (x_r : Fin N_f → (Fin (A.width 0) → ℝ)) (x_b : Fin N_b → (Fin (A.width 0) → ℝ))
+    (hG : ∀ i, ContDiff ℝ ⊤ (G (x_r i))) (hH : ∀ j, ContDiff ℝ ⊤ (H (x_b j))) :
+    ContDiff ℝ ⊤ (fun w : A.ParameterIndex → ℝ ↦
+      pinnCompositeLoss lamF lamB
+        (fun v x ↦ G x (v x, fderiv ℝ v x, fderiv ℝ (fderiv ℝ v) x))
+        (fun v x ↦ H x (v x, fderiv ℝ v x))
+        x_r x_b (feedforwardScalar A j_out w)) := by
+  have hu := feedforwardScalar_joint_contDiff_tanh A hact j_out
+  have h1 := joint_contDiff_fderiv (feedforwardScalar A j_out) hu
+  have h2 := joint_contDiff_fderiv (fun w y ↦ fderiv ℝ (feedforwardScalar A j_out w) y) h1
+  refine contDiff_pinnCompositeLoss lamF lamB _ _ x_r x_b _ (fun i ↦ ?_) (fun j ↦ ?_)
+  · refine (hG i).comp ((hu.comp (contDiff_id.prodMk contDiff_const)).prodMk
+      ((h1.comp (contDiff_id.prodMk contDiff_const)).prodMk
+        (h2.comp (contDiff_id.prodMk contDiff_const))))
+  · refine (hH j).comp ((hu.comp (contDiff_id.prodMk contDiff_const)).prodMk
+      (h1.comp (contDiff_id.prodMk contDiff_const)))
+
+/-- For the 1D reaction-diffusion differential operator `u_t - u_{xx} - R(x, t)` and Dirichlet
+boundary/initial operator `u - g`, `pinnCompositeLoss` of a `Real.tanh`-activated `FeedforwardNet`
+is `ContDiff ℝ ⊤` in all network weights and biases `w : A.ParameterIndex → ℝ`. -/
+theorem feedforward_reactionDiffusion_pinnCompositeLoss_contDiff {k N_f N_b : ℕ}
+    (A : PaperLib.NeuralNetwork.FeedforwardNet ℝ k)
+    (h_in : A.width 0 = 2) (h_out : A.width (Fin.last k) = 1)
+    (hact : ∀ ℓ : Fin k, A.activation ℓ = Real.tanh ∨ A.activation ℓ = id)
+    (lamF lamB : ℝ) (R g : ℝ → ℝ → ℝ) (x_r : Fin N_f → ℝ × ℝ) (x_b : Fin N_b → ℝ × ℝ) :
+    ContDiff ℝ ⊤ (fun w : A.ParameterIndex → ℝ ↦
+      pinnCompositeLoss lamF lamB
+        (fun u p ↦ deriv (fun s ↦ u (p.1, s)) p.2 -
+          deriv (deriv (fun y ↦ u (y, p.2))) p.1 - R p.1 p.2)
+        (fun u p ↦ u p - g p.1 p.2)
+        x_r x_b (feedforwardScalar2D A h_in h_out w)) := by
+  have hu := feedforwardScalar2D_joint_contDiff_tanh A h_in h_out hact
+  have hut := joint_contDiff_deriv_snd (feedforwardScalar2D A h_in h_out) hu
+  have huxx := joint_contDiff_secondDeriv_fst (feedforwardScalar2D A h_in h_out) hu
+  refine contDiff_pinnCompositeLoss lamF lamB _ _ x_r x_b _ (fun i ↦ ?_) (fun j ↦ ?_)
+  · exact ((hut.comp (contDiff_id.prodMk contDiff_const)).sub
+      (huxx.comp (contDiff_id.prodMk contDiff_const))).sub contDiff_const
+  · exact (hu.comp (contDiff_id.prodMk contDiff_const)).sub contDiff_const
+
+/-- For the 2D Helmholtz differential operator `u_{xx} + u_{yy} + k_wave^2 u - q(x, y)` and
+Dirichlet boundary operator `u`, `pinnCompositeLoss` of a `Real.tanh`-activated `FeedforwardNet`
+is `ContDiff ℝ ⊤` in all network weights and biases `w : A.ParameterIndex → ℝ`. -/
+theorem feedforward_helmholtz_pinnCompositeLoss_contDiff {k N_f N_b : ℕ}
+    (A : PaperLib.NeuralNetwork.FeedforwardNet ℝ k)
+    (h_in : A.width 0 = 2) (h_out : A.width (Fin.last k) = 1)
+    (hact : ∀ ℓ : Fin k, A.activation ℓ = Real.tanh ∨ A.activation ℓ = id)
+    (lamF lamB k_wave : ℝ) (q : ℝ → ℝ → ℝ)
+    (x_r : Fin N_f → ℝ × ℝ) (x_b : Fin N_b → ℝ × ℝ) :
+    ContDiff ℝ ⊤ (fun w : A.ParameterIndex → ℝ ↦
+      pinnCompositeLoss lamF lamB
+        (fun u p ↦ deriv (deriv (fun s ↦ u (s, p.2))) p.1 +
+          deriv (deriv (fun t ↦ u (p.1, t))) p.2 + k_wave ^ 2 * u p - q p.1 p.2)
+        (fun u p ↦ u p)
+        x_r x_b (feedforwardScalar2D A h_in h_out w)) := by
+  have hu := feedforwardScalar2D_joint_contDiff_tanh A h_in h_out hact
+  have huxx := joint_contDiff_secondDeriv_fst (feedforwardScalar2D A h_in h_out) hu
+  have huyy := joint_contDiff_secondDeriv_snd (feedforwardScalar2D A h_in h_out) hu
+  refine contDiff_pinnCompositeLoss lamF lamB _ _ x_r x_b _ (fun i ↦ ?_) (fun j ↦ ?_)
+  · exact (((huxx.comp (contDiff_id.prodMk contDiff_const)).add
+      (huyy.comp (contDiff_id.prodMk contDiff_const))).add
+        (contDiff_const.mul (hu.comp (contDiff_id.prodMk contDiff_const)))).sub contDiff_const
+  · exact hu.comp (contDiff_id.prodMk contDiff_const)
+
+/-- For the 2D Poisson inverse differential operator `-∇ · (a ∇ u) - f(x, y)` with two
+`Real.tanh`-activated `FeedforwardNet` models `A_u` (solution) and `A_a` (diffusion coefficient),
+`pinnInverseLoss` is `ContDiff ℝ ⊤` jointly in all weights and biases
+`(w_u, w_a) : (A_u.ParameterIndex → ℝ) × (A_a.ParameterIndex → ℝ)`. -/
+theorem feedforward_poissonInverse_pinnInverseLoss_contDiff {k_u k_a N_f N_data : ℕ}
+    (A_u : PaperLib.NeuralNetwork.FeedforwardNet ℝ k_u)
+    (hu_in : A_u.width 0 = 2) (hu_out : A_u.width (Fin.last k_u) = 1)
+    (hact_u : ∀ ℓ : Fin k_u, A_u.activation ℓ = Real.tanh ∨ A_u.activation ℓ = id)
+    (A_a : PaperLib.NeuralNetwork.FeedforwardNet ℝ k_a)
+    (ha_in : A_a.width 0 = 2) (ha_out : A_a.width (Fin.last k_a) = 1)
+    (hact_a : ∀ ℓ : Fin k_a, A_a.activation ℓ = Real.tanh ∨ A_a.activation ℓ = id)
+    (lamF lamData : ℝ) (f : ℝ → ℝ → ℝ)
+    (x_r : Fin N_f → ℝ × ℝ) (x_data : Fin N_data → ℝ × ℝ) (u_obs : Fin N_data → ℝ) :
+    ContDiff ℝ ⊤ (fun q : (A_u.ParameterIndex → ℝ) × (A_a.ParameterIndex → ℝ) ↦
+      pinnInverseLoss lamF lamData
+        (fun a u p ↦ -(deriv (fun s ↦ a (s, p.2) * deriv (fun z ↦ u (z, p.2)) s) p.1 +
+          deriv (fun t ↦ a (p.1, t) * deriv (fun z ↦ u (p.1, z)) t) p.2) - f p.1 p.2)
+        x_r x_data u_obs
+        (feedforwardScalar2D A_a ha_in ha_out q.2)
+        (feedforwardScalar2D A_u hu_in hu_out q.1)) := by
+  let uJoint : (A_u.ParameterIndex → ℝ) × (A_a.ParameterIndex → ℝ) → (ℝ × ℝ) → ℝ :=
+    fun q p ↦ feedforwardScalar2D A_u hu_in hu_out q.1 p
+  let aJoint : (A_u.ParameterIndex → ℝ) × (A_a.ParameterIndex → ℝ) → (ℝ × ℝ) → ℝ :=
+    fun q p ↦ feedforwardScalar2D A_a ha_in ha_out q.2 p
+  have hu : ContDiff ℝ ⊤ (Function.uncurry uJoint) :=
+    (feedforwardScalar2D_joint_contDiff_tanh A_u hu_in hu_out hact_u).comp
+      (contDiff_fst.fst.prodMk contDiff_snd)
+  have ha : ContDiff ℝ ⊤ (Function.uncurry aJoint) :=
+    (feedforwardScalar2D_joint_contDiff_tanh A_a ha_in ha_out hact_a).comp
+      (contDiff_fst.snd.prodMk contDiff_snd)
+  have hux := joint_contDiff_deriv_fst uJoint hu
+  have huy := joint_contDiff_deriv_snd uJoint hu
+  have hflux_x : ContDiff ℝ ⊤ (Function.uncurry fun w p ↦
+      aJoint w p * deriv (fun z ↦ uJoint w (z, p.2)) p.1) := ha.mul hux
+  have hflux_y : ContDiff ℝ ⊤ (Function.uncurry fun w p ↦
+      aJoint w p * deriv (fun z ↦ uJoint w (p.1, z)) p.2) := ha.mul huy
+  have hdx := joint_contDiff_deriv_fst _ hflux_x
+  have hdy := joint_contDiff_deriv_snd _ hflux_y
+  refine contDiff_pinnInverseLoss lamF lamData _ x_r x_data u_obs _ _ (fun i ↦ ?_) (fun j ↦ ?_)
+  · exact (((hdx.comp (contDiff_id.prodMk contDiff_const)).add
+      (hdy.comp (contDiff_id.prodMk contDiff_const))).neg).sub contDiff_const
+  · exact hu.comp (contDiff_id.prodMk contDiff_const)
+
 end PINNLosses
 
 /-! ### Section 2: Test Evaluation Metrics (Appendix A.3) -/
@@ -419,7 +794,7 @@ noncomputable def testSumSquaredError {N : ℕ} (u_hat u : Fin N → ℝ) : ℝ 
 
 /-- Definitional expansion of `testSumSquaredError`. -/
 lemma testSumSquaredError_def {N : ℕ} (u_hat u : Fin N → ℝ) :
-    testSumSquaredError u_hat u = ∑ k : Fin N, |u_hat k - u k| ^ 2 := rfl
+    testSumSquaredError u_hat u = ∑ k : Fin N, |u_hat k - u k| ^ 2 := by rfl
 
 /-- Reflexivity of `testSumSquaredError`. -/
 @[simp, grind =]
@@ -437,7 +812,7 @@ lemma testLInfError_def {N : ℕ} (u_hat u : Fin N → ℝ) :
     testLInfError u_hat u =
       if h : 0 < N then
         Finset.univ.sup' ⟨⟨0, h⟩, Finset.mem_univ _⟩ (fun k ↦ |u_hat k - u k|)
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- Reflexivity of `testLInfError`. -/
 @[simp, grind =]
@@ -543,7 +918,7 @@ noncomputable def reactionDiffusionExact (x t : ℝ) : ℝ :=
 lemma reactionDiffusionExact_def (x t : ℝ) :
     reactionDiffusionExact x t =
       Real.exp (-t) * (Real.sin x + Real.sin (2 * x) / 2 + Real.sin (3 * x) / 3 +
-        Real.sin (4 * x) / 4 + Real.sin (8 * x) / 8) := rfl
+        Real.sin (4 * x) / 4 + Real.sin (8 * x) / 8) := by rfl
 
 /-- Reaction source term `R(x, t)` for the 1D reaction-diffusion benchmark. -/
 noncomputable def reactionDiffusionSource (x t : ℝ) : ℝ :=
@@ -555,7 +930,7 @@ noncomputable def reactionDiffusionSource (x t : ℝ) : ℝ :=
 lemma reactionDiffusionSource_def (x t : ℝ) :
     reactionDiffusionSource x t =
       Real.exp (-t) * ((3 / 2) * Real.sin (2 * x) + (8 / 3) * Real.sin (3 * x) +
-        (15 / 4) * Real.sin (4 * x) + (63 / 8) * Real.sin (8 * x)) := rfl
+        (15 / 4) * Real.sin (4 * x) + (63 / 8) * Real.sin (8 * x)) := by rfl
 
 /-- Exact temporal `HasDerivAt` for `reactionDiffusionExact`. -/
 theorem hasDerivAt_reactionDiffusionExact_t (x t : ℝ) :
@@ -632,7 +1007,7 @@ noncomputable def helmholtzExact (a x y : ℝ) : ℝ :=
 
 /-- Definitional expansion of `helmholtzExact`. -/
 lemma helmholtzExact_def (a x y : ℝ) :
-    helmholtzExact a x y = Real.sin (a * Real.pi * x) * Real.sin (a * Real.pi * y) := rfl
+    helmholtzExact a x y = Real.sin (a * Real.pi * x) * Real.sin (a * Real.pi * y) := by rfl
 
 /-- Source term `q(x, y) = (k^2 - 2(aπ)^2) sin(aπx) sin(aπy)` for the 2D Helmholtz benchmark. -/
 noncomputable def helmholtzSource (k a x y : ℝ) : ℝ :=
@@ -642,7 +1017,7 @@ noncomputable def helmholtzSource (k a x y : ℝ) : ℝ :=
 lemma helmholtzSource_def (k a x y : ℝ) :
     helmholtzSource k a x y =
       (k ^ 2 - 2 * (a * Real.pi) ^ 2) * Real.sin (a * Real.pi * x) * Real.sin (a * Real.pi * y) :=
-  rfl
+  by rfl
 
 /-- Coordinate symmetry `helmholtzExact a y x = helmholtzExact a x y`. -/
 lemma helmholtzExact_symm (a x y : ℝ) : helmholtzExact a y x = helmholtzExact a x y := by
@@ -722,7 +1097,7 @@ noncomputable def poissonInverseExactU (x y : ℝ) : ℝ :=
 
 /-- Definitional expansion of `poissonInverseExactU`. -/
 lemma poissonInverseExactU_def (x y : ℝ) :
-    poissonInverseExactU x y = Real.sin (Real.pi * x) * Real.sin (Real.pi * y) := rfl
+    poissonInverseExactU x y = Real.sin (Real.pi * x) * Real.sin (Real.pi * y) := by rfl
 
 /-- Ground-truth diffusion coefficient `a(x, y) = 1 / (1 + x^2 + y^2 + (x - 1)^2 + (y - 1)^2)`. -/
 noncomputable def poissonInverseExactA (x y : ℝ) : ℝ :=
@@ -730,7 +1105,7 @@ noncomputable def poissonInverseExactA (x y : ℝ) : ℝ :=
 
 /-- Definitional expansion of `poissonInverseExactA`. -/
 lemma poissonInverseExactA_def (x y : ℝ) :
-    poissonInverseExactA x y = 1 / (1 + x ^ 2 + y ^ 2 + (x - 1) ^ 2 + (y - 1) ^ 2) := rfl
+    poissonInverseExactA x y = 1 / (1 + x ^ 2 + y ^ 2 + (x - 1) ^ 2 + (y - 1) ^ 2) := by rfl
 
 /-- Known source term `f(x, y) = -∇ · (a ∇ u)` for the 2D Poisson inverse problem. -/
 noncomputable def poissonInverseSourceF (x y : ℝ) : ℝ :=
@@ -747,7 +1122,7 @@ lemma poissonInverseSourceF_def (x y : ℝ) :
         (1 + x ^ 2 + y ^ 2 + (x - 1) ^ 2 + (y - 1) ^ 2) +
       2 * Real.pi * ((2 * x - 1) * Real.cos (Real.pi * x) * Real.sin (Real.pi * y) +
         (2 * y - 1) * Real.cos (Real.pi * y) * Real.sin (Real.pi * x)) /
-        (1 + x ^ 2 + y ^ 2 + (x - 1) ^ 2 + (y - 1) ^ 2) ^ 2 := rfl
+        (1 + x ^ 2 + y ^ 2 + (x - 1) ^ 2 + (y - 1) ^ 2) ^ 2 := by rfl
 
 /-- Global lower bound `1 ≤ 1 + x^2 + y^2 + (x - 1)^2 + (y - 1)^2` on `ℝ^2`. -/
 theorem one_le_poissonInverseDenom (x y : ℝ) :

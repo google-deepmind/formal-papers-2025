@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lilith Orion Hafner, Adriano Meligrana,
    "Exact and Efficient Sampling from Dynamic Discrete Distributions with Finite-Precision
-   Weights", arXiv:2506.14062 (v1), https://arxiv.org/abs/2506.14062. Original paper copyright
+   Weights", arXiv:2506.14062 (v2), https://arxiv.org/abs/2506.14062. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 # Exact Inter-Level Rejection Sampling
 
 This module formalizes exact inter-level rejection sampling for the Exact BUcket Sampling (EBUS)
-algorithm of Hafner and Meligrana (`arXiv:2506.14062v1`).
+algorithm of Hafner and Meligrana (`arXiv:2506.14062v2`).
 
 Given normalized finite-precision weights across `N` exponent levels and a global shift `G`,
 each nonempty level `ℓ` receives `A_ℓ = ⌊W_ℓ * 2 ^ G⌋ + 1` points: `q_ℓ = ⌊W_ℓ * 2 ^ G⌋` safe

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michaël Darche, Raphaël Assier, Sébastien
    Guenneau, Bruno Lombard, Marie Touboul, "Scattering of transient waves by an interface with
-   time-modulated jump conditions", arXiv:2503.23129 (v1), https://arxiv.org/abs/2503.23129.
+   time-modulated jump conditions", arXiv:2503.23129 (v2), https://arxiv.org/abs/2503.23129.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Topology.Algebra.Order.Floor
 /-!
 # Media, Time-Modulated Jump Conditions, and Energies for 1D Wave Scattering
 
-Core physical carriers, wave predicates, and mechanical energy functionals for `arXiv:2503.23129v1`
+Core physical carriers, wave predicates, and mechanical energy functionals for `arXiv:2503.23129v2`
 (*Scattering of transient waves by an interface with time-modulated jump conditions*).
 
 ## Main declarations
@@ -42,12 +42,9 @@ Core physical carriers, wave predicates, and mechanical energy functionals for `
 
 ## Source correspondence
 
-- `crmeca-V2_clean.tex`, Section 2.1 (`\label{SecContinutPb}`, equations `\eqref{EDP-Hooke}`,
-  `\eqref{JC1interf}`).
-- `crmeca-V2_clean.tex`, Section 2.2 (`\label{SecContinuNRJ}`, equations `\eqref{NRJv}`,
-  `\eqref{NRJi}`).
-- `crmeca-V2_clean.tex`, Section 2.4 (`\eqref{ModulSinus}`) and Section 3.3 (`\eqref{KM-T}`,
-  `\eqref{FuncModul}`).
+- `crmeca-V2_clean.tex`, Section 2.1 (Eqs. (2.1), (2.5)).
+- `crmeca-V2_clean.tex`, Section 2.2 (Eqs. (2.10)–(2.11)).
+- `crmeca-V2_clean.tex`, Section 2.4 (Eq. (2.14)) and Section 3.3 (Eqs. (3.13)–(3.14)).
 
 ## Formalization Notes
 
@@ -84,12 +81,10 @@ noncomputable def ElasticMedium.impedance (M : ElasticMedium) (x : ℝ) : ℝ :=
   M.density x * M.soundSpeed x
 
 theorem ElasticMedium.soundSpeed_def (M : ElasticMedium) (x : ℝ) :
-    M.soundSpeed x = √(M.youngModulus x / M.density x) := by
-  rfl
+    M.soundSpeed x = √(M.youngModulus x / M.density x) := by rfl
 
 theorem ElasticMedium.impedance_def (M : ElasticMedium) (x : ℝ) :
-    M.impedance x = M.density x * M.soundSpeed x := by
-  rfl
+    M.impedance x = M.density x * M.soundSpeed x := by rfl
 
 /-- Nonvanishing of `M.density x` at every spatial point `x`. -/
 theorem ElasticMedium.density_ne_zero (M : ElasticMedium) (x : ℝ) : M.density x ≠ 0 :=
@@ -440,13 +435,11 @@ theorem isWaveFieldOffOn_def (M : ElasticMedium) (x₀ : ℝ) (Tset : Set ℝ)
         DifferentiableAt ℝ (fun y ↦ v y t) x ∧
         DifferentiableAt ℝ (fun s ↦ σ x s) t ∧
         M.density x * deriv (fun s ↦ v x s) t = deriv (fun y ↦ σ y t) x + F x t ∧
-        deriv (fun s ↦ σ x s) t = M.youngModulus x * deriv (fun y ↦ v y t) x := by
-  rfl
+        deriv (fun s ↦ σ x s) t = M.youngModulus x * deriv (fun y ↦ v y t) x := by rfl
 
 @[simp]
 theorem isWaveFieldOff_iff (M : ElasticMedium) (x₀ : ℝ) (F v σ : ℝ → ℝ → ℝ) :
-    IsWaveFieldOff M x₀ F v σ ↔ IsWaveFieldOffOn M x₀ univ F v σ := by
-  rfl
+    IsWaveFieldOff M x₀ F v σ ↔ IsWaveFieldOffOn M x₀ univ F v σ := by rfl
 
 /-- Displacement-form linear elastodynamics away from `x₀` for `t ∈ Tset`:
 `v = ∂_t u`, `σ = E(x) ∂_x u`, `ρ(x) ∂_t v = ∂_x σ + F`, and mixed partial compatibility
@@ -474,8 +467,7 @@ theorem isDisplacementWaveOffOn_def (M : ElasticMedium) (x₀ : ℝ) (Tset : Set
         DifferentiableAt ℝ (fun y ↦ σ y t) x ∧
         DifferentiableAt ℝ (fun y ↦ v y t) x ∧
         HasDerivAt (fun s ↦ deriv (fun y ↦ u y s) x) (deriv (fun y ↦ v y t) x) t ∧
-        M.density x * deriv (fun s ↦ v x s) t = deriv (fun y ↦ σ y t) x + F x t := by
-  rfl
+        M.density x * deriv (fun s ↦ v x s) t = deriv (fun y ↦ σ y t) x + F x t := by rfl
 
 /-- Every classical solution of the displacement-Hooke system on an open time interval `Tset`
 induces a solution of the velocity-stress wave system `IsWaveFieldOffOn`. -/
@@ -518,8 +510,7 @@ theorem hasModulatedJumpAt_def (I : InterfaceModulation) (x₀ : ℝ)
            I.complianceDissip t * meanAt (fun x ↦ σ x t) x₀ ∧
        jumpAt (fun x ↦ σ x t) x₀ =
          deriv (fun s ↦ I.inertia s * meanAt (fun x ↦ v x s) x₀) t +
-           I.inertiaDissip t * meanAt (fun x ↦ v x t) x₀) := by
-  rfl
+           I.inertiaDissip t * meanAt (fun x ↦ v x t) x₀) := by rfl
 
 /-- Perfect bonding (`𝒞 = ℳ = 𝒬_C = 𝒬_M = 0`) recovers zero velocity and stress jumps. -/
 theorem hasModulatedJumpAt_perfectBonding_iff {x₀ : ℝ} {v σ : ℝ → ℝ → ℝ} {t : ℝ} :
@@ -557,8 +548,7 @@ theorem hasComplexModulatedJumpAt_def (I : InterfaceModulation) (x₀ : ℝ)
            ((I.complianceDissip t : ℝ) : ℂ) * meanAt (fun x ↦ σ x t) x₀ ∧
        jumpAt (fun x ↦ σ x t) x₀ =
          deriv (fun s ↦ ((I.inertia s : ℝ) : ℂ) * meanAt (fun x ↦ v x s) x₀) t +
-           ((I.inertiaDissip t : ℝ) : ℂ) * meanAt (fun x ↦ v x t) x₀) := by
-  rfl
+           ((I.inertiaDissip t : ℝ) : ℂ) * meanAt (fun x ↦ v x t) x₀) := by rfl
 
 /-! ### Mechanical energy functionals and external power -/
 
@@ -583,23 +573,19 @@ noncomputable def externalPower (F v : ℝ → ℝ → ℝ) (t : ℝ) : ℝ :=
 
 theorem bulkEnergy_def (M : ElasticMedium) (v σ : ℝ → ℝ → ℝ) (t : ℝ) :
     bulkEnergy M v σ t =
-      (1 / 2 : ℝ) * ∫ x : ℝ, (M.density x * (v x t) ^ 2 + (σ x t) ^ 2 / M.youngModulus x) := by
-  rfl
+      (1 / 2 : ℝ) * ∫ x : ℝ, (M.density x * (v x t) ^ 2 + (σ x t) ^ 2 / M.youngModulus x) := by rfl
 
 theorem interfaceEnergy_def (I : InterfaceModulation) (x₀ : ℝ) (v σ : ℝ → ℝ → ℝ) (t : ℝ) :
     interfaceEnergy I x₀ v σ t =
       (1 / 2 : ℝ) * I.inertia t * (meanAt (fun x ↦ v x t) x₀) ^ 2 +
-        (1 / 2 : ℝ) * I.compliance t * (meanAt (fun x ↦ σ x t) x₀) ^ 2 := by
-  rfl
+        (1 / 2 : ℝ) * I.compliance t * (meanAt (fun x ↦ σ x t) x₀) ^ 2 := by rfl
 
 theorem totalEnergy_def (M : ElasticMedium) (I : InterfaceModulation) (x₀ : ℝ)
     (v σ : ℝ → ℝ → ℝ) (t : ℝ) :
-    totalEnergy M I x₀ v σ t = bulkEnergy M v σ t + interfaceEnergy I x₀ v σ t := by
-  rfl
+    totalEnergy M I x₀ v σ t = bulkEnergy M v σ t + interfaceEnergy I x₀ v σ t := by rfl
 
 theorem externalPower_def (F v : ℝ → ℝ → ℝ) (t : ℝ) :
-    externalPower F v t = ∫ x : ℝ, F x t * v x t := by
-  rfl
+    externalPower F v t = ∫ x : ℝ, F x t * v x t := by rfl
 
 @[simp]
 theorem externalPower_zero_left (v : ℝ → ℝ → ℝ) (t : ℝ) :

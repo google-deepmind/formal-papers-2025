@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eduardo Figueiredo, Steven Adams, Peyman
    Mohajerin Esfahani, Luca Laurenti, "Efficient Uncertainty Propagation with Guarantees in
-   Wasserstein Distance", arXiv:2506.08689 (v1), https://arxiv.org/abs/2506.08689. Original
+   Wasserstein Distance", arXiv:2506.08689 (v2), https://arxiv.org/abs/2506.08689. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Papers.arxiv_2506_08689.ErrorBounds
 
 This module formalizes Subsection 6.1 (`\label{subsection:approx-algo}`) and the Theorem 5.2
 bound comparison in Subsection 6.2 eq. (24) (`\label{def:h-function}`) of *Efficient Uncertainty
-Propagation with Guarantees in Wasserstein Distance* (`arXiv:2506.08689v1`). All results are
+Propagation with Guarantees in Wasserstein Distance* (`arXiv:2506.08689v2`). All results are
 proved under standard Lean axioms.
 
 1. **Coordinatewise bound propagation and binary selection**:
@@ -94,7 +94,7 @@ proved under standard Lean axioms.
 
 ## Formalization notes
 
-1. **Algorithm 1 (`\label{alg:compute-bound}`, line 4 and lines 8–12 in `arXiv:2506.08689v1`)**:
+1. **Algorithm 1 (`\label{alg:compute-bound}`, line 4 and lines 8–12 in `arXiv:2506.08689v2`)**:
    - Line 4 sets $\mathcal{W} \gets \max_{\alpha \in \bar{\alpha}} \alpha (\theta + \theta_d)$,
      omitting the $1/\rho$ power on $\alpha_{\max}$ from Theorem 5.1 (`\label{th:bound}`,
      `alg1InitialBound` vs. `alg1FixedInitial`), which underestimates the bound whenever
@@ -109,7 +109,7 @@ proved under standard Lean axioms.
      (witnessed in `alg1EarlyBreak_suboptimal_witness`). Taking the minimum over all
      $k \in \{0, \dots, N\}$ (`repairedAlg1Bound`) is both sound and globally optimal over all
      $2^N$ subsets.
-2. **Coordinatewise bound propagation (eqs. (20)–(21) in `arXiv:2506.08689v1`)**:
+2. **Coordinatewise bound propagation (eqs. (20)–(21) in `arXiv:2506.08689v2`)**:
    - For output dimension $q \ge 2$ under the $L_\rho$ norm, coordinatewise bounds
      $\check{v} \preceq y \preceq \hat{v}$ yield $\|y\|_\rho^\rho \le \|\check{v}\|_\rho^\rho +
      \|\hat{v}\|_\rho^\rho$ (`piLp_norm_rpow_le_sum_of_sandwich`), whereas

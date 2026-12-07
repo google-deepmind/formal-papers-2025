@@ -1,5 +1,7 @@
 # Deformations of Crossed Homomorphisms on Lie Groups (`arXiv:2512.12973v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jun Jiang, *"Deformations of crossed homomorphisms on Lie groups"*,
 `arXiv:2512.12973v1` (DOI: https://doi.org/10.4171/JNCG/695, *Journal of Noncommutative Geometry*).
 
@@ -28,7 +30,7 @@ together with the amended theorems and compiling Lean 4 counterexamples in
 : p, q \in \mathbb{R},\; p \neq 0, -1 \right\},
   \]
   is treated as separated by an open neighborhood $U$ from $\mathcal{D}(g_0, 0) \in \Gamma_1$ (where
-  the diagonal entry is $a_0^{-1} = a_0^{-1}$, i.e. the $p \to -1$ limit) and similarly from the
+  the diagonal entry is $a_0^{-1}$, i.e. the $p \to -1$ limit) and similarly from the
   $\mu = -1$ slice of $\Gamma_2$ (where the diagonal entry is $1 = a_0^0$ and the $-b_0 a_0$ term
   matches $-b_0 a_0^{1+p}$ as $p \to 0$). In fact, as $p \to -1$,
   $\frac{a_0^{2+p} - a_0^{-p}}{2(p+1)} \to a_0 \ln a_0$ smoothly via the hyperbolic sinc function
@@ -124,7 +126,7 @@ together with the amended theorems and compiling Lean 4 counterexamples in
    this strengthened uniform-interval converse (`CrossedHomDeformation.isTrivial_of_smoothlyVanishesOn`)
    and the exact paper statement (`isPointwiseTrivial_of_smoothlyVanishesOn`) in `Deformation.lean`,
    making Proposition 3.7 (`isTrivial_of_compact`, `isRigid_of_compact`) completely
-   rigorous. (Line 745 also omits $^{-1}$ on $\tau(s)$ in $R_{(D(a)\cdot_H \Theta(a)\tau(s))}$.)
+   rigorous. (Lines 745–746 also omit $^{-1}$ on $\tau(s)$ in $R_{(D(a)\cdot_H \Theta(a)\tau(s))}$.)
 2. **Principal square-root sign for $\mu < -1$ in Theorem 4.4 (line 1512)**:
    In the proof of Case 2 (Theorem 4.4), line 1512 writes the upper-right entry of the
    trivializing curve $\tau(s)$ as $\frac{-m(s)(k(0)+1) + m(0)(k(s)+1)}{2\sqrt{(k(0)+1)(k(s)+1)}}$.
@@ -231,5 +233,5 @@ All declarations in `Papers/arxiv_2512_12973/` depend only on Lean's standard fo
 | `Cohomology.lean` | Section 2 | Subsections 2.1 & 2.2: examples, `Θ_D`, `C^*(D)`, integration, `VE`, and `vanEstCohomologyIso` |
 | `Deformation.lean` | Section 3 | Deformations, `\hat{D}_s`, smooth vanishing, uniform Moser rigidity, compact rigidity |
 | `TwoDimModel.lean` | Section 4 | `Aff2D`, `Aff2DLie`, `Γ₁`/`Γ₂`/`Γ₃`, differentials, conjugation actions, `aff2DBridge` |
-| `TwoDimClassify.lean` | Section 4 | Proposition 4.1 (`classfy`), sharp stratum persistence, `flatNegOneFunc`, `erratum3Param` |
+| `TwoDimClassify.lean` | Section 4 | Proposition 4.1, sharp stratum persistence, `flatNegOneFunc`, `erratum3Param` |
 | `TwoDimRigidity.lean` | Section 4 | Cases 1–3 rigidity theorems, formalization notes counterexamples, flat remark, `aff2D_isRigid_iff` |

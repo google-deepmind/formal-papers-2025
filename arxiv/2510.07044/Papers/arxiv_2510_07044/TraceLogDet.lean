@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hendrik Bernd Zarucha, Peter Jung, Giuseppe
    Caire, "Robustness of Covariance Estimators with Application in Activity Detection",
-   arXiv:2510.07044 (v1), https://arxiv.org/abs/2510.07044. Original paper copyright (c) 2025
+   arXiv:2510.07044 (v2), https://arxiv.org/abs/2510.07044. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ $g(x) = x - \ln x$ with Lambert-$W$ inverse branches $g_1(y) = -W_0(-e^{-y})$ an
 $g_2(y) = -W_{-1}(-e^{-y})$, establishes the matrix identity
 $\mathrm{Re}\,\mathrm{tr}(Z^{-1} W) + \ln(\mathrm{Re}\,\det Z) = f(Z, W) + \ln(\mathrm{Re}\,\det W)$
 on $\mathbb{HPD}^M$, and proves quantitative operator-norm robustness with explicit modulus
-$\delta_{\mathrm{tld}}(\varepsilon)$ for `arXiv:2510.07044v1`.
+$\delta_{\mathrm{tld}}(\varepsilon)$ for `arXiv:2510.07044v2`.
 
 ## Main declarations
 

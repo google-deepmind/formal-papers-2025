@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ke He, Le He, Lisheng Fan, Xianfu Lei,
    Thang X. Vu, George K. Karagiannidis, Symeon Chatzinotas, "SCA-LLM: Spectral-Attentive
-   LLM-Based Wireless World Modeling for Agentic Communications", arXiv:2509.08139 (v1),
+   LLM-Based Wireless World Modeling for Agentic Communications", arXiv:2509.08139 (v2),
    https://arxiv.org/abs/2509.08139. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 /-!
 # End-to-End SCA-LLM Framework, NMSE Evaluation, and Ablation Analysis
 
-This module assembles the end-to-end `SCALLMFramework` for `arXiv:2509.08139v1` in Lean with
+This module assembles the end-to-end `SCALLMFramework` for `arXiv:2509.08139v2` in Lean with
 standard axioms, formalizing its forward real-valued and complex MIMO-OFDM uplink/downlink/
 subcarrier-batched predictors, positive affine scale-shift equivariance, continuity, parameter-count
 decompositions, normalized mean squared error (NMSE) evaluation metrics, ablation architectures,
@@ -50,15 +50,14 @@ and a joint non-vacuity witness on the $4 \times 4$ GSCM MIMO-OFDM benchmark cha
 
 From `manuscript.tex` and `figs/proposed_method.pdf`:
 
-- Section III-A/B Eq. (2), Eq. (7), and
-  Section IV Eq. (8) (`\label{eq:vectorization}`, lines 254–263): `SCALLMFramework.predictULBatch`,
-  `SCALLMFramework.predictDLBatch`, `SCALLMFramework.predictULSubcarriers`.
-- Section IV Eqs. (9)–(19) (`\label{sec:proposed_framework}`, lines 240–410) and
-  `figs/proposed_method.pdf`: `SCALLMFramework`, `SCALLMFramework.forwardNormalized`,
-  `SCALLMFramework.forwardReal`, `SCALLMFramework.trainableParamCount`,
-  `SCALLMFramework.frozenParamCount`, `SCALLMFramework.totalParamCount`,
-  `SCALLMFramework.forwardReal_affine`.
-- Section V-A/B (lines 415–444) and Section V-C Eq. (20) (`\label{metric:NMSE}`, lines 448–460):
+- Section III-A/B Eq. (2), Eq. (7), and Section IV Eq. (8) (lines 254–263):
+  `SCALLMFramework.predictULBatch`, `SCALLMFramework.predictDLBatch`,
+  `SCALLMFramework.predictULSubcarriers`.
+- Section IV Eqs. (9)–(19) (lines 240–410) and `figs/proposed_method.pdf`: `SCALLMFramework`,
+  `SCALLMFramework.forwardNormalized`, `SCALLMFramework.forwardReal`,
+  `SCALLMFramework.trainableParamCount`, `SCALLMFramework.frozenParamCount`,
+  `SCALLMFramework.totalParamCount`, `SCALLMFramework.forwardReal_affine`.
+- Section V-A/B (lines 415–444) and Section V-C Eq. (20) (lines 448–460):
   `tensorEnergySq`, `nmseReal`, `nmseComplexUL`, `exists_sca_llm_experimental_budget_vs_fft`,
   `exists_sca_llm_nonvacuous_gscm_4x4`.
 - Section V-D (lines 461–598): `stepEnergySq`, `nmseStep`,
@@ -69,10 +68,19 @@ From `manuscript.tex` and `figs/proposed_method.pdf`:
 
 ## Formalization Notes
 
-None.
+- The experimental parameter-budget witness `exists_sca_llm_experimental_budget_vs_fft` fixes
+  the unspecified MSCA reduction ratio at $R = 16$ (`L_red = 8`, vs. `L_red = 16` in
+  `SpectralDCT.exists_msca_32_4_7_7_separates_gap_blind_mode`), counts the $L \times E_g =
+  24 \times 768$ positional embedding table $\mathbf{P}$ of Eq. (15) rather than GPT-2's full
+  `1024`-position table, and omits GPT-2's standalone final LayerNorm `ln_f`.
+- The analytic non-vacuity witness `exists_sca_llm_nonvacuous_gscm_4x4` uses `benchmarkOFDMGrid`
+  with subcarrier-0 frequency `fBase = 2.4 GHz` (rather than band center `2.4 GHz`) and
+  `benchmarkGSCMSampleSeq` with sampling step $\Delta t = 1/100\;\mathrm{s} = 10\;\mathrm{ms}$
+  (rather than Section V-A's `0.625 ms` SRS periodicity) for closed-form rational phase evaluation.
+  All general framework, NMSE, and ablation theorems hold over arbitrary dimensions and grids.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_08139
 
@@ -92,6 +100,7 @@ lemma Conv2D3x3Same.cast_eval {inCh outCh inCh' outCh' B N E_c : ℕ}
     (X : Fin B → Fin inCh' → Matrix (Fin N) (Fin E_c) ℝ) :
     (C.cast hi ho).eval X =
       fun b c_out ↦ C.eval (fun b' c_in ↦ X b' (c_in.cast hi)) b (c_out.cast ho.symm) := by
+  cases C
   subst hi
   subst ho
   rfl
@@ -133,7 +142,7 @@ noncomputable def forwardNormalized (act : ℝ → ℝ) (eps : ℝ) {B : ℕ}
 lemma forwardNormalized_def (act : ℝ → ℝ) (eps : ℝ) {B : ℕ}
     (H_norm : Fin B → Fin L → Fin N → ℝ) :
     M.forwardNormalized act eps H_norm = M.head.eval
-      (evalGPT2Stack M.backbone act eps (M.llmEmb.eval (M.sca.eval (M.csiEmb.eval H_norm)))) :=
+      (evalGPT2Stack M.backbone act eps (M.llmEmb.eval (M.sca.eval (M.csiEmb.eval H_norm)))) := by
   rfl
 
 @[simp, grind =]
@@ -142,7 +151,7 @@ lemma forwardNormalized_apply (act : ℝ → ℝ) (eps : ℝ) {B : ℕ}
     M.forwardNormalized act eps H_norm b p i =
       M.head.eval
         (evalGPT2Stack M.backbone act eps (M.llmEmb.eval (M.sca.eval (M.csiEmb.eval H_norm))))
-        b p i :=
+        b p i := by
   rfl
 
 /-- End-to-end real-valued forward pass of `SCALLMFramework` wrapping `forwardNormalized` with
@@ -157,7 +166,7 @@ lemma forwardReal_def (act : ℝ → ℝ) (eps : ℝ) {B : ℕ}
     (H : Fin B → Fin L → Fin N → ℝ) :
     M.forwardReal act eps H =
       denormalizeTensor (tensorMean H) (tensorStd H)
-        (M.forwardNormalized act eps (normalizeTensor H)) :=
+        (M.forwardNormalized act eps (normalizeTensor H)) := by
   rfl
 
 @[simp, grind =]
@@ -176,7 +185,7 @@ def trainableParamCount : ℕ :=
 lemma trainableParamCount_def :
     M.trainableParamCount =
       M.csiEmb.paramCount + M.sca.trainableParamCount + M.llmEmb.totalParamCount +
-        gpt2StackTrainableLNParamCount M.backbone + M.head.paramCount :=
+        gpt2StackTrainableLNParamCount M.backbone + M.head.paramCount := by
   rfl
 
 /-- Total frozen pre-trained parameters in the GPT-2 MHSA and FFN sublayers. -/
@@ -184,7 +193,7 @@ def frozenParamCount : ℕ :=
   gpt2StackFrozenParamCount M.backbone
 
 lemma frozenParamCount_def :
-    M.frozenParamCount = gpt2StackFrozenParamCount M.backbone :=
+    M.frozenParamCount = gpt2StackFrozenParamCount M.backbone := by
   rfl
 
 /-- Total scalar parameters (`trainableParamCount + frozenParamCount`) in `M`. -/
@@ -192,7 +201,7 @@ def totalParamCount : ℕ :=
   M.trainableParamCount + M.frozenParamCount
 
 lemma totalParamCount_def :
-    M.totalParamCount = M.trainableParamCount + M.frozenParamCount :=
+    M.totalParamCount = M.trainableParamCount + M.frozenParamCount := by
   rfl
 
 /-- Selective fine-tuning strictly reduces the trainable parameter count below the total parameter
@@ -304,14 +313,14 @@ noncomputable def predictULBatch (act : ℝ → ℝ) (eps : ℝ) {B : ℕ}
 lemma predictULBatch_def (act : ℝ → ℝ) (eps : ℝ) {B : ℕ}
     (H_past : Fin B → Fin L → Matrix (Fin nBS) (Fin nUE) ℂ) :
     M.predictULBatch act eps H_past = fun b p ↦ (csiToRealEquiv nBS nUE).symm
-      (M.forwardReal act eps (fun b' l' ↦ csiToRealEquiv nBS nUE (H_past b' l')) b p) :=
+      (M.forwardReal act eps (fun b' l' ↦ csiToRealEquiv nBS nUE (H_past b' l')) b p) := by
   rfl
 
 @[simp, grind =]
 lemma predictULBatch_apply (act : ℝ → ℝ) (eps : ℝ) {B : ℕ}
     (H_past : Fin B → Fin L → Matrix (Fin nBS) (Fin nUE) ℂ) (b : Fin B) (p : Fin P) :
     M.predictULBatch act eps H_past b p = (csiToRealEquiv nBS nUE).symm
-      (M.forwardReal act eps (fun b' l' ↦ csiToRealEquiv nBS nUE (H_past b' l')) b p) :=
+      (M.forwardReal act eps (fun b' l' ↦ csiToRealEquiv nBS nUE (H_past b' l')) b p) := by
   rfl
 
 /-- Vectorizing the output of `predictULBatch` recovers `forwardReal` on the vectorized input. -/
@@ -332,7 +341,7 @@ noncomputable def predictDLBatch (act : ℝ → ℝ) (eps : ℝ) {B : ℕ}
 lemma predictDLBatch_def (act : ℝ → ℝ) (eps : ℝ) {B : ℕ}
     (H_past : Fin B → Fin L → Matrix (Fin nBS) (Fin nUE) ℂ) :
     M.predictDLBatch act eps H_past =
-      fun b ↦ predictDLSeq (M.predictULBatch act eps H_past b) :=
+      fun b ↦ predictDLSeq (M.predictULBatch act eps H_past b) := by
   rfl
 
 @[simp, grind =]
@@ -393,7 +402,7 @@ lemma predictULSubcarriers_def (act : ℝ → ℝ) (eps : ℝ) {B₀ K : ℕ}
       fun b k p ↦ (csiToRealEquiv nBS nUE).symm
         (((mergeSubcarrierBatchEquiv B₀ K P (csiRealDim nBS nUE)).symm
           (M.forwardReal act eps (mergeSubcarrierBatchEquiv B₀ K L (csiRealDim nBS nUE)
-            fun b' k' l' ↦ csiToRealEquiv nBS nUE (H_past b' k' l')))) b k p) :=
+            fun b' k' l' ↦ csiToRealEquiv nBS nUE (H_past b' k' l')))) b k p) := by
   rfl
 
 /-- Merging subcarriers of the vectorized `predictULSubcarriers` output matches `M.forwardReal`
@@ -429,7 +438,7 @@ noncomputable def tensorEnergySq {B P N : ℕ} (H : Fin B → Fin P → Fin N �
   ∑ b : Fin B, ∑ p : Fin P, ∑ i : Fin N, (H b p i) ^ 2
 
 lemma tensorEnergySq_def {B P N : ℕ} (H : Fin B → Fin P → Fin N → ℝ) :
-    tensorEnergySq H = ∑ b : Fin B, ∑ p : Fin P, ∑ i : Fin N, (H b p i) ^ 2 :=
+    tensorEnergySq H = ∑ b : Fin B, ∑ p : Fin P, ∑ i : Fin N, (H b p i) ^ 2 := by
   rfl
 
 @[simp, grind =]
@@ -482,7 +491,7 @@ noncomputable def nmseReal {B P N : ℕ} (H_pred H_true : Fin B → Fin P → Fi
   tensorEnergySq (H_pred - H_true) / tensorEnergySq H_true
 
 lemma nmseReal_def {B P N : ℕ} (H_pred H_true : Fin B → Fin P → Fin N → ℝ) :
-    nmseReal H_pred H_true = tensorEnergySq (H_pred - H_true) / tensorEnergySq H_true :=
+    nmseReal H_pred H_true = tensorEnergySq (H_pred - H_true) / tensorEnergySq H_true := by
   rfl
 
 theorem nmseReal_nonneg {B P N : ℕ} (H_pred H_true : Fin B → Fin P → Fin N → ℝ) :
@@ -532,7 +541,7 @@ lemma nmseComplexUL_def {B P m n : ℕ}
     (H_pred H_true : Fin B → Fin P → Matrix (Fin m) (Fin n) ℂ) :
     nmseComplexUL H_pred H_true =
       (∑ b : Fin B, ∑ p : Fin P, ‖H_pred b p - H_true b p‖ ^ 2) /
-        (∑ b : Fin B, ∑ p : Fin P, ‖H_true b p‖ ^ 2) :=
+        (∑ b : Fin B, ∑ p : Fin P, ‖H_true b p‖ ^ 2) := by
   rfl
 
 theorem nmseComplexUL_nonneg {B P m n : ℕ}
@@ -691,7 +700,7 @@ noncomputable def stepEnergySq {B P N : ℕ} (H : Fin B → Fin P → Fin N → 
   ∑ b : Fin B, ∑ i : Fin N, (H b p i) ^ 2
 
 lemma stepEnergySq_def {B P N : ℕ} (H : Fin B → Fin P → Fin N → ℝ) (p : Fin P) :
-    stepEnergySq H p = ∑ b : Fin B, ∑ i : Fin N, (H b p i) ^ 2 :=
+    stepEnergySq H p = ∑ b : Fin B, ∑ i : Fin N, (H b p i) ^ 2 := by
   rfl
 
 @[simp, grind =]
@@ -720,7 +729,7 @@ noncomputable def nmseStep {B P N : ℕ} (H_pred H_true : Fin B → Fin P → Fi
   stepEnergySq (H_pred - H_true) p / stepEnergySq H_true p
 
 lemma nmseStep_def {B P N : ℕ} (H_pred H_true : Fin B → Fin P → Fin N → ℝ) (p : Fin P) :
-    nmseStep H_pred H_true p = stepEnergySq (H_pred - H_true) p / stepEnergySq H_true p :=
+    nmseStep H_pred H_true p = stepEnergySq (H_pred - H_true) p / stepEnergySq H_true p := by
   rfl
 
 theorem nmseStep_nonneg {B P N : ℕ} (H_pred H_true : Fin B → Fin P → Fin N → ℝ) (p : Fin P) :
@@ -810,7 +819,7 @@ theorem nmseReal_mem_Icc_of_nmseStep_mem_Icc {B P N : ℕ} (hP : 0 < P)
 noncomputable def nmseDB (x : ℝ) : ℝ :=
   10 * (Real.log x / Real.log 10)
 
-lemma nmseDB_def (x : ℝ) : nmseDB x = 10 * (Real.log x / Real.log 10) :=
+lemma nmseDB_def (x : ℝ) : nmseDB x = 10 * (Real.log x / Real.log 10) := by
   rfl
 
 private lemma log_ten_pos : 0 < Real.log (10 : ℝ) :=
@@ -885,7 +894,7 @@ noncomputable def forwardNormalized {B : ℕ}
 lemma forwardNormalized_def {B : ℕ} (H_norm : Fin B → Fin L → Fin N → ℝ) :
     A.forwardNormalized H_norm =
       A.head.eval (fun b l ↦ flattenFeatureEquiv N E_c (A.sca.eval (A.csiEmb.eval H_norm) b l)) :=
-  rfl
+  by rfl
 
 /-- Real-domain forward pass of `AdapterOnlyPredictor` (`w/o GPT-2`) with global normalization and
 de-normalization. -/
@@ -895,7 +904,7 @@ noncomputable def forwardReal {B : ℕ}
 
 lemma forwardReal_def {B : ℕ} (H : Fin B → Fin L → Fin N → ℝ) :
     A.forwardReal H =
-      denormalizeTensor (tensorMean H) (tensorStd H) (A.forwardNormalized (normalizeTensor H)) :=
+      denormalizeTensor (tensorMean H) (tensorStd H) (A.forwardNormalized (normalizeTensor H)) := by
   rfl
 
 /-- Total trainable scalar parameters in `AdapterOnlyPredictor`. -/
@@ -903,7 +912,7 @@ def paramCount : ℕ :=
   A.csiEmb.paramCount + A.sca.trainableParamCount + A.head.paramCount
 
 lemma paramCount_def :
-    A.paramCount = A.csiEmb.paramCount + A.sca.trainableParamCount + A.head.paramCount :=
+    A.paramCount = A.csiEmb.paramCount + A.sca.trainableParamCount + A.head.paramCount := by
   rfl
 
 /-- Realize `AdapterOnlyPredictor` as an exact special case of `SCALLMFramework` with
@@ -1008,7 +1017,7 @@ lemma forwardNormalized_def (act : ℝ → ℝ) (eps : ℝ) {B : ℕ}
     D.forwardNormalized act eps H_norm =
       D.head.eval
         (evalGPT2Stack D.backbone act eps
-          (fun b l g ↦ D.inputProj.eval (H_norm b l) g + D.posEmb l g)) :=
+          (fun b l g ↦ D.inputProj.eval (H_norm b l) g + D.posEmb l g)) := by
   rfl
 
 /-- Real-domain forward pass of `DirectGPT2Predictor` (`GPT-2` without adapter) with global
@@ -1022,7 +1031,7 @@ lemma forwardReal_def (act : ℝ → ℝ) (eps : ℝ) {B : ℕ}
     (H : Fin B → Fin L → Fin N → ℝ) :
     D.forwardReal act eps H =
       denormalizeTensor (tensorMean H) (tensorStd H)
-        (D.forwardNormalized act eps (normalizeTensor H)) :=
+        (D.forwardNormalized act eps (normalizeTensor H)) := by
   rfl
 
 /-- Total trainable parameters under full fine-tuning (FFT) of `DirectGPT2Predictor`:
@@ -1033,7 +1042,7 @@ def fullFineTuneParamCount : ℕ :=
 lemma fullFineTuneParamCount_def :
     D.fullFineTuneParamCount =
       D.inputProj.paramCount + L * E_g + gpt2StackTotalParamCount D.backbone + D.head.paramCount :=
-  rfl
+  by rfl
 
 /-- Realize `DirectGPT2Predictor` as an exact specialization of `SCALLMFramework` with `E_c = 1`,
 `N_hs = N`, `n = L`, `chPerGroup = 1`, identity `CSIEmbeddingLayer`, and identity `SCAModule`
@@ -1155,10 +1164,12 @@ private lemma stackTrainableParamCount_replicate {n chPerGroup H_dct W_dct L_red
     rw [List.replicate_succ, MSCALayer.stackTrainableParamCount_cons, ih]
     ring
 
-/-- Section V-B parameter efficiency comparison at the `4 × 4` MIMO-OFDM GPT-2 configuration:
-selective fine-tuning (`SCALLMFramework`) uses `2,049,630` trainable parameters (plus `42,508,800`
-frozen backbone parameters), over `20×` fewer trainable parameters than full fine-tuning
-(`DirectGPT2Predictor`, `42,677,542` trainable parameters). -/
+/-- Section V-B parameter efficiency comparison at the `4 × 4` MIMO-OFDM GPT-2 configuration
+(fixing unspecified MSCA reduction ratio $R = 16$, i.e., `L_red = 8`, counting the $24 \times 768$
+positional table of Eq. (15), and omitting standalone final `ln_f`): selective fine-tuning
+(`SCALLMFramework`) uses `2,049,630` trainable parameters (plus `42,508,800` frozen backbone
+parameters), over `20×` fewer trainable parameters than full fine-tuning (`DirectGPT2Predictor`,
+`42,677,542` trainable parameters). -/
 theorem exists_sca_llm_experimental_budget_vs_fft :
     ∃ (M : SCALLMFramework 32 128 64 24 32 4 7 7 8 12 768 64 64 3072 128 128 6)
       (D : DirectGPT2Predictor 32 24 12 768 64 64 3072 128 128 6),
@@ -1222,8 +1233,9 @@ end Ablations
 section NonVacuity
 
 /-- Physical $4 \times 4$ MIMO-OFDM uplink CSI sequence obtained by sampling
-`benchmarkGSCMChannel4x4` across the $K = 12$ subcarriers of `benchmarkOFDMGrid` at time step
-$\Delta t = 1/100\;\mathrm{s}$. -/
+`benchmarkGSCMChannel4x4` across the $K = 12$ subcarriers of `benchmarkOFDMGrid` at analytic
+witness step $\Delta t = 1/100\;\mathrm{s} = 10\;\mathrm{ms}$ (chosen for exact half-period
+Doppler phase reversal, vs. Section V-A's `0.625 ms` SRS periodicity). -/
 noncomputable def benchmarkGSCMSampleSeq (k : Fin 12) (t : ℤ) : Matrix (Fin 4) (Fin 4) ℂ :=
   benchmarkGSCMChannel4x4.uplinkCSI ((t : ℝ) * (1 / 100 : ℝ))
     (benchmarkOFDMGrid.subcarrierFreq (k.cast benchmarkOFDMGrid_numSubcarriers.symm))
@@ -1231,7 +1243,7 @@ noncomputable def benchmarkGSCMSampleSeq (k : Fin 12) (t : ℤ) : Matrix (Fin 4)
 lemma benchmarkGSCMSampleSeq_apply (k : Fin 12) (t : ℤ) :
     benchmarkGSCMSampleSeq k t =
       benchmarkGSCMChannel4x4.uplinkCSI ((t : ℝ) * (1 / 100 : ℝ))
-        (benchmarkOFDMGrid.subcarrierFreq (k.cast benchmarkOFDMGrid_numSubcarriers.symm)) :=
+        (benchmarkOFDMGrid.subcarrierFreq (k.cast benchmarkOFDMGrid_numSubcarriers.symm)) := by
   rfl
 
 /-- Past historical uplink CSI tensor (`B₀ = 1, K = 12, L = 24`) sampled on `t = 0, ..., 23`. -/
@@ -1239,7 +1251,7 @@ noncomputable def benchmarkGSCMPastUL : Fin 1 → Fin 12 → Fin 24 → Matrix (
   fun _ k ↦ pastCSIWindow 24 23 (benchmarkGSCMSampleSeq k)
 
 lemma benchmarkGSCMPastUL_apply (b : Fin 1) (k : Fin 12) (l : Fin 24) :
-    benchmarkGSCMPastUL b k l = pastCSIWindow 24 23 (benchmarkGSCMSampleSeq k) l :=
+    benchmarkGSCMPastUL b k l = pastCSIWindow 24 23 (benchmarkGSCMSampleSeq k) l := by
   rfl
 
 /-- Ground-truth future uplink CSI tensor (`B₀ = 1, K = 12, P = 6`) sampled on `t = 24, ..., 29`.
@@ -1248,7 +1260,7 @@ noncomputable def benchmarkGSCMTrueUL : Fin 1 → Fin 12 → Fin 6 → Matrix (F
   fun _ k ↦ futureCSIWindow 6 23 (benchmarkGSCMSampleSeq k)
 
 lemma benchmarkGSCMTrueUL_apply (b : Fin 1) (k : Fin 12) (p : Fin 6) :
-    benchmarkGSCMTrueUL b k p = futureCSIWindow 6 23 (benchmarkGSCMSampleSeq k) p :=
+    benchmarkGSCMTrueUL b k p = futureCSIWindow 6 23 (benchmarkGSCMSampleSeq k) p := by
   rfl
 
 /-- Subcarrier-merged real historical CSI tensor `Fin (1 * 12) → Fin 24 → Fin 32 → ℝ` for the
@@ -1259,13 +1271,13 @@ noncomputable def benchmarkGSCMPastReal : Fin (1 * 12) → Fin 24 → Fin 32 →
 lemma benchmarkGSCMPastReal_def :
     benchmarkGSCMPastReal =
       mergeSubcarrierBatchEquiv 1 12 24 32
-        fun b k l ↦ csiToRealEquiv 4 4 (benchmarkGSCMPastUL b k l) :=
+        fun b k l ↦ csiToRealEquiv 4 4 (benchmarkGSCMPastUL b k l) := by
   rfl
 
 private lemma benchmarkGSCMPastReal_eq_csiRealDim :
     benchmarkGSCMPastReal =
       mergeSubcarrierBatchEquiv 1 12 24 (csiRealDim 4 4)
-        (fun b k l ↦ csiToRealEquiv 4 4 (benchmarkGSCMPastUL b k l)) :=
+        (fun b k l ↦ csiToRealEquiv 4 4 (benchmarkGSCMPastUL b k l)) := by
   rfl
 
 /-- Subcarrier-merged real future target CSI tensor `Fin (1 * 12) → Fin 6 → Fin 32 → ℝ` for the
@@ -1276,13 +1288,13 @@ noncomputable def benchmarkGSCMTrueReal : Fin (1 * 12) → Fin 6 → Fin 32 → 
 lemma benchmarkGSCMTrueReal_def :
     benchmarkGSCMTrueReal =
       mergeSubcarrierBatchEquiv 1 12 6 32
-        fun b k p ↦ csiToRealEquiv 4 4 (benchmarkGSCMTrueUL b k p) :=
+        fun b k p ↦ csiToRealEquiv 4 4 (benchmarkGSCMTrueUL b k p) := by
   rfl
 
 private lemma benchmarkGSCMTrueReal_eq_csiRealDim :
     benchmarkGSCMTrueReal =
       mergeSubcarrierBatchEquiv 1 12 6 (csiRealDim 4 4)
-        (fun b k p ↦ csiToRealEquiv 4 4 (benchmarkGSCMTrueUL b k p)) :=
+        (fun b k p ↦ csiToRealEquiv 4 4 (benchmarkGSCMTrueUL b k p)) := by
   rfl
 
 private lemma benchmarkGSCMPastReal_zero_entry (l : Fin 24) :

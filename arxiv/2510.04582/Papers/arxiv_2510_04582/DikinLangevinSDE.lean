@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: James Chok, Domenic Petzinna, "Constrained
-   Dikin-Langevin diffusion for polyhedra", arXiv:2510.04582 (v1),
-   https://arxiv.org/abs/2510.04582v1. Original paper copyright (c) 2026 the author(s), licensed
+   Dikin-Langevin diffusion for polyhedra", arXiv:2510.04582 (v3),
+   https://arxiv.org/abs/2510.04582v3. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ variants, the first boundary hitting time `T` and inner slack-threshold exhausti
 `T_ε`, the face slack SDE and normalized geometric Brownian motion coefficients `μ_i` and `ζ_i`,
 the localized log-slack Itô formula and stochastic exponential representation, and the main
 boundary inaccessibility theorem from *Constrained Dikin–Langevin diffusion for polyhedra*
-(`arXiv:2510.04582v1`) under standard Lean axioms.
+(`arXiv:2510.04582v3`) under standard Lean axioms.
 
 ## Main declarations
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: N. T. Dung, H. T. P. Thao, "Total variation
-   bounds in the Lindeberg central limit theorem", arXiv:2511.02391,
+   bounds in the Lindeberg central limit theorem", arXiv:2511.02391v2,
    https://arxiv.org/abs/2511.02391. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -12,12 +12,13 @@ module
 
 public import PaperLib.InformationTheory.FisherInformation.LocallyAC
 public import PaperLib.Probability.SteinMethod.NormalEquation.Basic
-public import PaperLib.Probability.SteinMethod.NormalEquation.Characterization
-public import PaperLib.Probability.SteinMethod.NormalEquation.Regularity
 public import PaperLib.Probability.SteinMethod.SteinKernel.UnboundedTest
 public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.Moments.Variance
 
+import PaperLib.Probability.SteinMethod.NormalEquation.Characterization
+import PaperLib.Probability.SteinMethod.NormalEquation.Regularity
+import Mathlib.Analysis.Calculus.LineDeriv.Basic
 import Mathlib.Probability.Independence.Integration
 import TauCeti.Probability.Distributions.Gaussian.Basic
 import TauCeti.Probability.Distributions.Gaussian.Moments
@@ -27,7 +28,7 @@ import TauCeti.Probability.Independence.DisjointBlocks
 # Stein Regularity, Stein Kernels, and Leave-One-Out Score Bounds
 
 Foundational definitions and auxiliary lemmas for *Total variation bounds in the Lindeberg central
-limit theorem* (`arXiv:2511.02391` by N. T. Dung and H. T. P. Thao), formalized in Lean with
+limit theorem* (`arXiv:2511.02391v2` by N. T. Dung and H. T. P. Thao), formalized in Lean with
 standard axioms:
 
 1. **Normalized partial sums, leave-one-out sums, total variation distance, and Fisher index**:
@@ -65,7 +66,7 @@ standard axioms:
   `Papers.arxiv_2511_02391.leaveOneOutSum_law_and_score`
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal Topology
@@ -85,7 +86,7 @@ noncomputable def partialNormStd {Ω : Type*} [MeasurableSpace Ω] (P : Measure 
 @[simp]
 lemma partialNormStd_eq {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (X : ℕ → Ω → ℝ) (n : ℕ) :
-    partialNormStd P X n = √(∑ k ∈ Finset.range n, ∫ ω, X k ω ^ 2 ∂P) := rfl
+    partialNormStd P X n = √(∑ k ∈ Finset.range n, ∫ ω, X k ω ^ 2 ∂P) := by rfl
 
 /-- Normalized partial sum `S_n = (∑_{k < n} X_k) / b_n`. -/
 noncomputable def partialNormSum {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
@@ -96,7 +97,7 @@ noncomputable def partialNormSum {Ω : Type*} [MeasurableSpace Ω] (P : Measure 
 @[simp]
 lemma partialNormSum_eq {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (X : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) :
-    partialNormSum P X n ω = (∑ k ∈ Finset.range n, X k ω) / partialNormStd P X n := rfl
+    partialNormSum P X n ω = (∑ k ∈ Finset.range n, X k ω) / partialNormStd P X n := by rfl
 
 /-- Leave-one-out standard deviation `b_{k,n} = √(b_n² - E[X_k²])`. -/
 noncomputable def leaveOneOutStd {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
@@ -107,7 +108,7 @@ noncomputable def leaveOneOutStd {Ω : Type*} [MeasurableSpace Ω] (P : Measure 
 @[simp]
 lemma leaveOneOutStd_eq {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (X : ℕ → Ω → ℝ) (n k : ℕ) :
-    leaveOneOutStd P X n k = √(partialNormStd P X n ^ 2 - ∫ ω, X k ω ^ 2 ∂P) := rfl
+    leaveOneOutStd P X n k = √(partialNormStd P X n ^ 2 - ∫ ω, X k ω ^ 2 ∂P) := by rfl
 
 /-- Leave-one-out normalized sum `S_{k,n} = (∑_{i < n, i ≠ k} X_i) / b_{k,n}`. -/
 noncomputable def leaveOneOutSum {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
@@ -119,7 +120,7 @@ noncomputable def leaveOneOutSum {Ω : Type*} [MeasurableSpace Ω] (P : Measure 
 lemma leaveOneOutSum_eq {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (X : ℕ → Ω → ℝ) (n k : ℕ) (ω : Ω) :
     leaveOneOutSum P X n k ω =
-      (∑ i ∈ Finset.range n with i ≠ k, X i ω) / leaveOneOutStd P X n k := rfl
+      (∑ i ∈ Finset.range n with i ≠ k, X i ω) / leaveOneOutStd P X n k := by rfl
 
 /-- Nonnegativity of `partialNormStd`. -/
 theorem partialNormStd_nonneg {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
@@ -326,7 +327,7 @@ noncomputable def totalVariationDist {α : Type*} [MeasurableSpace α]
 /-- Unfolding equation for `totalVariationDist`. -/
 @[simp]
 lemma totalVariationDist_eq {α : Type*} [MeasurableSpace α] (μ ν : Measure α) :
-    totalVariationDist μ ν = (2 : ℝ)⁻¹ * MeasureTheory.tvDist μ ν := rfl
+    totalVariationDist μ ν = (2 : ℝ)⁻¹ * MeasureTheory.tvDist μ ν := by rfl
 
 /-- Nonnegativity of `totalVariationDist`. -/
 theorem totalVariationDist_nonneg {α : Type*} [MeasurableSpace α] (μ ν : Measure α) :
@@ -392,7 +393,7 @@ noncomputable def fisherInfoIndex (μ : Measure ℝ) : ℝ :=
 @[simp]
 lemma fisherInfoIndex_eq (μ : Measure ℝ) :
     fisherInfoIndex μ =
-      ProbabilityTheory.variance id μ * (InformationTheory.locationFisherInfo μ).toReal := rfl
+      ProbabilityTheory.variance id μ * (InformationTheory.locationFisherInfo μ).toReal := by rfl
 
 /-- Standardized Fisher information `J_st(μ) = J(μ) - 1`. -/
 noncomputable def standardizedFisherInfo (μ : Measure ℝ) : ℝ :=
@@ -401,7 +402,7 @@ noncomputable def standardizedFisherInfo (μ : Measure ℝ) : ℝ :=
 /-- Unfolding equation for `standardizedFisherInfo`. -/
 @[simp]
 lemma standardizedFisherInfo_eq (μ : Measure ℝ) :
-    standardizedFisherInfo μ = fisherInfoIndex μ - 1 := rfl
+    standardizedFisherInfo μ = fisherInfoIndex μ - 1 := by rfl
 
 /-- Nonnegativity of `fisherInfoIndex`. -/
 theorem fisherInfoIndex_nonneg (μ : Measure ℝ) : 0 ≤ fisherInfoIndex μ :=
@@ -572,99 +573,156 @@ with `|h| ≤ 1`. -/
 theorem abs_deriv_normalSteinSol_le_four {h : ℝ → ℝ} (hm : Measurable h)
     (hb : ∀ u, |h u| ≤ 1) (x : ℝ) :
     |deriv (ProbabilityTheory.normalSteinSol h) x| ≤ 4 := by
-  by_cases hdiff : DifferentiableAt ℝ (ProbabilityTheory.normalSteinSol h) x
-  · let g : ℝ → ℝ := fun u ↦
-      (h u - ∫ z, h z ∂gaussianReal 0 1) * Real.exp (-(u ^ 2 / 2))
-    have hg_int : Integrable g volume := integrable_centered_mul_exp hm hb
-    let F : ℝ → ℝ := fun y ↦ ∫ u in Set.Iic y, g u
-    have hF_eq (y : ℝ) : Real.exp (-(y ^ 2 / 2)) * ProbabilityTheory.normalSteinSol h y = F y := by
-      rw [ProbabilityTheory.normalSteinSol_apply, ← mul_assoc, ← Real.exp_add, neg_add_cancel,
-        Real.exp_zero, one_mul]
-    have hexp_neg_hd :
-        HasDerivAt (fun y : ℝ ↦ Real.exp (-(y ^ 2 / 2))) (-x * Real.exp (-(x ^ 2 / 2))) x := by
-      convert ((((hasDerivAt_pow 2 x).div_const 2).fun_neg).exp) using 1
-      ring
-    have hF_hd : DifferentiableAt ℝ F x := by
-      rw [show F = fun y ↦ Real.exp (-(y ^ 2 / 2)) * ProbabilityTheory.normalSteinSol h y from
-        funext fun y ↦ (hF_eq y).symm]
-      exact hexp_neg_hd.differentiableAt.mul hdiff
-    have hexp_pos_hd :
-        HasDerivAt (fun y : ℝ ↦ Real.exp (y ^ 2 / 2)) (x * Real.exp (x ^ 2 / 2)) x := by
-      convert (((hasDerivAt_pow 2 x).div_const 2).exp) using 1
-      ring
-    have hsol_eq : ProbabilityTheory.normalSteinSol h = fun y ↦ Real.exp (y ^ 2 / 2) * F y := by
-      ext y
-      rw [ProbabilityTheory.normalSteinSol_apply]
-    have hsol_hd : HasDerivAt (ProbabilityTheory.normalSteinSol h)
-        (x * Real.exp (x ^ 2 / 2) * F x + Real.exp (x ^ 2 / 2) * deriv F x) x := by
-      rw [hsol_eq]
-      exact hexp_pos_hd.mul hF_hd.hasDerivAt
-    have hderiv_sol : deriv (ProbabilityTheory.normalSteinSol h) x =
-        x * ProbabilityTheory.normalSteinSol h x + Real.exp (x ^ 2 / 2) * deriv F x := by
-      rw [hsol_hd.deriv, ← hF_eq x,
-        show x * Real.exp (x ^ 2 / 2) * (Real.exp (-(x ^ 2 / 2)) *
-          ProbabilityTheory.normalSteinSol h x) =
-          x * (Real.exp (x ^ 2 / 2) * Real.exp (-(x ^ 2 / 2))) *
-          ProbabilityTheory.normalSteinSol h x by ring,
-        ← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one]
-    let G : ℝ → ℝ := fun y ↦ ∫ u in (0 : ℝ)..y, Real.exp (-(u ^ 2 / 2))
-    have hcont_exp : Continuous (fun u : ℝ ↦ Real.exp (-(u ^ 2 / 2))) := by fun_prop
-    have hG_hd : HasDerivAt G (Real.exp (-(x ^ 2 / 2))) x :=
-      intervalIntegral.integral_hasDerivAt_right
-        integrable_exp_neg_half_sq.intervalIntegrable
-        (hcont_exp.stronglyMeasurableAtFilter volume (𝓝 x)) hcont_exp.continuousAt
-    have h_slope_bound : ∀ t : ℝ, 0 < t →
-        |t⁻¹ * (F (x + t) - F x)| ≤ 2 * (t⁻¹ * (G (x + t) - G x)) := by
-      intro t ht
-      have hsdiff : F (x + t) - F x = ∫ u in Set.Ioc x (x + t), g u := by
+  let f := ProbabilityTheory.normalSteinSol h
+  have hline_eq : lineDeriv ℝ f x 1 = deriv f x := by
+    change deriv (fun t : ℝ ↦ f (x + t • (1 : ℝ))) 0 = deriv f x
+    simp_rw [smul_eq_mul, mul_one]
+    rw [deriv_comp_const_add f x 0, add_zero]
+  refine le_of_forall_pos_le_add fun ε hε ↦ ?_
+  let g : ℝ → ℝ := fun u ↦
+    (h u - ∫ z, h z ∂gaussianReal 0 1) * Real.exp (-(u ^ 2 / 2))
+  have hg_int : Integrable g volume := integrable_centered_mul_exp hm hb
+  let F : ℝ → ℝ := fun y ↦ ∫ u in Set.Iic y, g u
+  have hF_eq (y : ℝ) : f y = Real.exp (y ^ 2 / 2) * F y :=
+    ProbabilityTheory.normalSteinSol_apply h y
+  have hexp_pos_hd :
+      HasDerivAt (fun y : ℝ ↦ Real.exp (y ^ 2 / 2)) (x * Real.exp (x ^ 2 / 2)) x := by
+    convert (((hasDerivAt_pow 2 x).div_const 2).exp) using 1
+    ring
+  let G : ℝ → ℝ := fun y ↦ ∫ u in (0 : ℝ)..y, Real.exp (-(u ^ 2 / 2))
+  have hcont_exp : Continuous (fun u : ℝ ↦ Real.exp (-(u ^ 2 / 2))) := by fun_prop
+  have hG_hd : HasDerivAt G (Real.exp (-(x ^ 2 / 2))) x :=
+    intervalIntegral.integral_hasDerivAt_right
+      integrable_exp_neg_half_sq.intervalIntegrable
+      (hcont_exp.stronglyMeasurableAtFilter volume (𝓝 x)) hcont_exp.continuousAt
+  have hF_diff_le (y : ℝ) : |F y - F x| ≤ 2 * |G y - G x| := by
+    rcases le_total x y with hxy | hyx
+    · have hsdiff : F y - F x = ∫ u in Set.Ioc x y, g u := by
         have h1 := setIntegral_sdiff measurableSet_Iic hg_int.integrableOn
-          (Set.Iic_subset_Iic.mpr (by linarith : x ≤ x + t))
-        rw [show Set.Iic (x + t) \ Set.Iic x = Set.Ioc x (x + t) by
+          (Set.Iic_subset_Iic.mpr hxy)
+        rw [show Set.Iic y \ Set.Iic x = Set.Ioc x y by
           ext u; simp only [Set.mem_sdiff, Set.mem_Iic, not_le, Set.mem_Ioc]; tauto] at h1
         linarith
-      have hG_sub : G (x + t) - G x = ∫ u in Set.Ioc x (x + t), Real.exp (-(u ^ 2 / 2)) := by
-        rw [← intervalIntegral.integral_of_le (by linarith : x ≤ x + t),
+      have hG_sub : G y - G x = ∫ u in Set.Ioc x y, Real.exp (-(u ^ 2 / 2)) := by
+        rw [← intervalIntegral.integral_of_le hxy,
           intervalIntegral.integral_interval_sub_left
             integrable_exp_neg_half_sq.intervalIntegrable
             integrable_exp_neg_half_sq.intervalIntegrable]
-      have htail := abs_setIntegral_centered_mul_exp_le hm hb measurableSet_Ioc
-        (s := Set.Ioc x (x + t))
-      rw [abs_mul, abs_of_pos (inv_pos.mpr ht), hsdiff, hG_sub]
-      calc t⁻¹ * |∫ u in Set.Ioc x (x + t), g u|
-          ≤ t⁻¹ * (2 * ∫ u in Set.Ioc x (x + t), Real.exp (-(u ^ 2 / 2))) :=
-            mul_le_mul_of_nonneg_left htail (inv_pos.mpr ht).le
-        _ = 2 * (t⁻¹ * ∫ u in Set.Ioc x (x + t), Real.exp (-(u ^ 2 / 2))) := by ring
-    have htend_F : Tendsto (fun t : ℝ ↦ |t⁻¹ * (F (x + t) - F x)|)
-        (𝓝[>] 0) (𝓝 |deriv F x|) := by
-      have hslope := (hasDerivAt_iff_tendsto_slope_zero.mp hF_hd.hasDerivAt).mono_left
-        (nhdsWithin_mono 0 fun _ ht ↦ ne_of_gt (Set.mem_Ioi.mp ht))
-      simpa [slope_def_field] using hslope.abs
-    have htend_G : Tendsto (fun t : ℝ ↦ 2 * (t⁻¹ * (G (x + t) - G x)))
-        (𝓝[>] 0) (𝓝 (2 * Real.exp (-(x ^ 2 / 2)))) := by
-      have hslope := (hasDerivAt_iff_tendsto_slope_zero.mp hG_hd).mono_left
-        (nhdsWithin_mono 0 fun _ ht ↦ ne_of_gt (Set.mem_Ioi.mp ht))
-      simpa [slope_def_field] using hslope.const_mul 2
-    have hderiv_F_le : |deriv F x| ≤ 2 * Real.exp (-(x ^ 2 / 2)) := by
-      have hnn := ge_of_tendsto (htend_G.sub htend_F)
-        (eventually_nhdsWithin_of_forall fun t ht ↦
-          sub_nonneg.mpr (h_slope_bound t (Set.mem_Ioi.mp ht)))
-      linarith
-    have hexp_deriv_F : Real.exp (x ^ 2 / 2) * |deriv F x| ≤ 2 := by
-      calc Real.exp (x ^ 2 / 2) * |deriv F x|
-          ≤ Real.exp (x ^ 2 / 2) * (2 * Real.exp (-(x ^ 2 / 2))) :=
-            mul_le_mul_of_nonneg_left hderiv_F_le (Real.exp_pos _).le
-        _ = 2 * (Real.exp (x ^ 2 / 2) * Real.exp (-(x ^ 2 / 2))) := by ring
-        _ = 2 := by rw [← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one]
-    rw [hderiv_sol]
-    calc |x * ProbabilityTheory.normalSteinSol h x + Real.exp (x ^ 2 / 2) * deriv F x|
-        ≤ |x * ProbabilityTheory.normalSteinSol h x| + |Real.exp (x ^ 2 / 2) * deriv F x| :=
-          abs_add_le _ _
-      _ = |x * ProbabilityTheory.normalSteinSol h x| + Real.exp (x ^ 2 / 2) * |deriv F x| := by
-          rw [abs_mul (Real.exp (x ^ 2 / 2)), abs_of_pos (Real.exp_pos _)]
-      _ ≤ 2 + 2 := add_le_add (abs_mul_normalSteinSol_le_two hm hb x) hexp_deriv_F
-      _ = 4 := by norm_num
-  · rw [deriv_zero_of_not_differentiableAt hdiff, abs_zero]
-    norm_num
+      have hG_nn : 0 ≤ G y - G x := by
+        rw [hG_sub]
+        exact setIntegral_nonneg measurableSet_Ioc fun _ _ ↦ (Real.exp_pos _).le
+      rw [hsdiff, abs_of_nonneg hG_nn, hG_sub]
+      exact abs_setIntegral_centered_mul_exp_le hm hb measurableSet_Ioc
+    · have hsdiff : F x - F y = ∫ u in Set.Ioc y x, g u := by
+        have h1 := setIntegral_sdiff measurableSet_Iic hg_int.integrableOn
+          (Set.Iic_subset_Iic.mpr hyx)
+        rw [show Set.Iic x \ Set.Iic y = Set.Ioc y x by
+          ext u; simp only [Set.mem_sdiff, Set.mem_Iic, not_le, Set.mem_Ioc]; tauto] at h1
+        linarith
+      have hG_sub : G x - G y = ∫ u in Set.Ioc y x, Real.exp (-(u ^ 2 / 2)) := by
+        rw [← intervalIntegral.integral_of_le hyx,
+          intervalIntegral.integral_interval_sub_left
+            integrable_exp_neg_half_sq.intervalIntegrable
+            integrable_exp_neg_half_sq.intervalIntegrable]
+      have hG_nn : 0 ≤ G x - G y := by
+        rw [hG_sub]
+        exact setIntegral_nonneg measurableSet_Ioc fun _ _ ↦ (Real.exp_pos _).le
+      rw [abs_sub_comm (F y) (F x), abs_sub_comm (G y) (G x), hsdiff, abs_of_nonneg hG_nn, hG_sub]
+      exact abs_setIntegral_centered_mul_exp_le hm hb measurableSet_Ioc
+  have hc1_pos : 0 < (ε / 2) / (|F x| + 1) := by positivity
+  have hexp_ev : ∀ᶠ y in 𝓝 x,
+      |Real.exp (y ^ 2 / 2) - Real.exp (x ^ 2 / 2) - (y - x) * (x * Real.exp (x ^ 2 / 2))| ≤
+        ((ε / 2) / (|F x| + 1)) * |y - x| := by
+    simpa [Real.norm_eq_abs, smul_eq_mul] using hexp_pos_hd.isLittleO.bound hc1_pos
+  let η : ℝ := min 1 (ε / 12)
+  have hη_pos : 0 < η := lt_min one_pos (by linarith)
+  have hη_le_one : η ≤ 1 := min_le_left _ _
+  have hη_le_div : η ≤ ε / 12 := min_le_right _ _
+  have hexp_cont : ContinuousAt (fun y : ℝ ↦ Real.exp (y ^ 2 / 2)) x := by fun_prop
+  have hexp_ub : ∀ᶠ y in 𝓝 x, Real.exp (y ^ 2 / 2) < (1 + η) * Real.exp (x ^ 2 / 2) :=
+    hexp_cont.tendsto.eventually
+      (gt_mem_nhds (by nlinarith [Real.exp_pos (x ^ 2 / 2)]))
+  have hc2_pos : 0 < η * Real.exp (-(x ^ 2 / 2)) := by positivity
+  have hG_ev : ∀ᶠ y in 𝓝 x,
+      |G y - G x - (y - x) * Real.exp (-(x ^ 2 / 2))| ≤
+        (η * Real.exp (-(x ^ 2 / 2))) * |y - x| := by
+    simpa [Real.norm_eq_abs, smul_eq_mul] using hG_hd.isLittleO.bound hc2_pos
+  have hlip : ∀ᶠ y in 𝓝 x, ‖f y - f x‖ ≤ (4 + ε) * ‖y - x‖ := by
+    filter_upwards [hexp_ev, hexp_ub, hG_ev] with y hy_exp hy_ub hy_G
+    rw [Real.norm_eq_abs, Real.norm_eq_abs, hF_eq y, hF_eq x]
+    have hsplit : Real.exp (y ^ 2 / 2) * F y - Real.exp (x ^ 2 / 2) * F x =
+        (Real.exp (y ^ 2 / 2) - Real.exp (x ^ 2 / 2)) * F x +
+          Real.exp (y ^ 2 / 2) * (F y - F x) := by ring
+    have hterm1 : |(Real.exp (y ^ 2 / 2) - Real.exp (x ^ 2 / 2)) * F x| ≤
+        (2 + ε / 2) * |y - x| := by
+      have hdecomp : (Real.exp (y ^ 2 / 2) - Real.exp (x ^ 2 / 2)) * F x =
+          (Real.exp (y ^ 2 / 2) - Real.exp (x ^ 2 / 2) -
+            (y - x) * (x * Real.exp (x ^ 2 / 2))) * F x +
+            (y - x) * (x * f x) := by
+        rw [hF_eq x]
+        ring
+      have h1a : |(Real.exp (y ^ 2 / 2) - Real.exp (x ^ 2 / 2) -
+            (y - x) * (x * Real.exp (x ^ 2 / 2))) * F x| ≤ (ε / 2) * |y - x| := by
+        rw [abs_mul]
+        calc |Real.exp (y ^ 2 / 2) - Real.exp (x ^ 2 / 2) -
+                (y - x) * (x * Real.exp (x ^ 2 / 2))| * |F x|
+            ≤ (((ε / 2) / (|F x| + 1)) * |y - x|) * |F x| :=
+              mul_le_mul_of_nonneg_right hy_exp (abs_nonneg _)
+          _ = (ε / 2) * (|F x| / (|F x| + 1)) * |y - x| := by ring
+          _ ≤ (ε / 2) * 1 * |y - x| := by
+              refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ?_ (by positivity))
+                (abs_nonneg _)
+              exact (div_le_one (by positivity)).mpr (by linarith)
+          _ = (ε / 2) * |y - x| := by ring
+      have h1b : |(y - x) * (x * f x)| ≤ 2 * |y - x| := by
+        rw [abs_mul, mul_comm |y - x| _]
+        exact mul_le_mul_of_nonneg_right (abs_mul_normalSteinSol_le_two hm hb x) (abs_nonneg _)
+      rw [hdecomp]
+      calc |((Real.exp (y ^ 2 / 2) - Real.exp (x ^ 2 / 2) -
+              (y - x) * (x * Real.exp (x ^ 2 / 2))) * F x) + (y - x) * (x * f x)|
+          ≤ |((Real.exp (y ^ 2 / 2) - Real.exp (x ^ 2 / 2) -
+              (y - x) * (x * Real.exp (x ^ 2 / 2))) * F x)| + |(y - x) * (x * f x)| :=
+            abs_add_le _ _
+        _ ≤ (ε / 2) * |y - x| + 2 * |y - x| := add_le_add h1a h1b
+        _ = (2 + ε / 2) * |y - x| := by ring
+    have hG_bd : |G y - G x| ≤ (1 + η) * Real.exp (-(x ^ 2 / 2)) * |y - x| := by
+      have hdecomp : G y - G x =
+          (G y - G x - (y - x) * Real.exp (-(x ^ 2 / 2))) + (y - x) * Real.exp (-(x ^ 2 / 2)) := by
+        ring
+      rw [hdecomp]
+      calc |(G y - G x - (y - x) * Real.exp (-(x ^ 2 / 2))) + (y - x) * Real.exp (-(x ^ 2 / 2))|
+          ≤ |G y - G x - (y - x) * Real.exp (-(x ^ 2 / 2))| +
+              |(y - x) * Real.exp (-(x ^ 2 / 2))| := abs_add_le _ _
+        _ ≤ (η * Real.exp (-(x ^ 2 / 2))) * |y - x| +
+              |y - x| * Real.exp (-(x ^ 2 / 2)) := by
+            gcongr
+            rw [abs_mul, abs_of_pos (Real.exp_pos _)]
+        _ = (1 + η) * Real.exp (-(x ^ 2 / 2)) * |y - x| := by ring
+    have hterm2 : |Real.exp (y ^ 2 / 2) * (F y - F x)| ≤ (2 + ε / 2) * |y - x| := by
+      rw [abs_mul, abs_of_pos (Real.exp_pos _)]
+      have hη_sq : 2 * (1 + η) ^ 2 ≤ 2 + ε / 2 := by
+        have h1 : η ^ 2 ≤ η := by nlinarith
+        nlinarith
+      calc Real.exp (y ^ 2 / 2) * |F y - F x|
+          ≤ Real.exp (y ^ 2 / 2) * (2 * |G y - G x|) :=
+            mul_le_mul_of_nonneg_left (hF_diff_le y) (Real.exp_pos _).le
+        _ ≤ ((1 + η) * Real.exp (x ^ 2 / 2)) *
+              (2 * ((1 + η) * Real.exp (-(x ^ 2 / 2)) * |y - x|)) := by
+            gcongr
+        _ = 2 * (1 + η) ^ 2 * (Real.exp (x ^ 2 / 2) * Real.exp (-(x ^ 2 / 2))) * |y - x| := by
+            ring
+        _ = 2 * (1 + η) ^ 2 * |y - x| := by
+            rw [← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one]
+        _ ≤ (2 + ε / 2) * |y - x| := by gcongr
+    rw [hsplit]
+    calc |(Real.exp (y ^ 2 / 2) - Real.exp (x ^ 2 / 2)) * F x +
+            Real.exp (y ^ 2 / 2) * (F y - F x)|
+        ≤ |(Real.exp (y ^ 2 / 2) - Real.exp (x ^ 2 / 2)) * F x| +
+            |Real.exp (y ^ 2 / 2) * (F y - F x)| := abs_add_le _ _
+      _ ≤ (2 + ε / 2) * |y - x| + (2 + ε / 2) * |y - x| := add_le_add hterm1 hterm2
+      _ = (4 + ε) * |y - x| := by ring
+  simpa [hline_eq, Real.norm_eq_abs] using
+    norm_lineDeriv_le_of_lip' ℝ (v := (1 : ℝ)) (by linarith : (0 : ℝ) ≤ 4 + ε) hlip
 
 /-- Combined uniform bounds `|normalSteinSol h x| ≤ √(2 * π)` and
 `|deriv (normalSteinSol h) x| ≤ 4` for measurable `h : ℝ → ℝ` with `|h| ≤ 1`. -/
@@ -687,7 +745,7 @@ noncomputable def steinKernelOfDensity (p : ℝ → ℝ) (x : ℝ) : ℝ :=
 /-- Unfolding equation for `steinKernelOfDensity`. -/
 @[simp]
 lemma steinKernelOfDensity_eq (p : ℝ → ℝ) (x : ℝ) :
-    steinKernelOfDensity p x = (∫ y in Set.Ioi x, (y - ∫ u, u * p u) * p y) / p x :=
+    steinKernelOfDensity p x = (∫ y in Set.Ioi x, (y - ∫ u, u * p u) * p y) / p x := by
   rfl
 
 /-- Nonnegativity of `steinKernelOfDensity p x` for a probability density `p ≥ 0` with finite
@@ -769,7 +827,7 @@ noncomputable def rawDensityScore (p : ℝ → ℝ) (x : ℝ) : ℝ :=
 /-- Unfolding equation for `rawDensityScore`. -/
 @[simp]
 lemma rawDensityScore_eq (p : ℝ → ℝ) (x : ℝ) :
-    rawDensityScore p x = deriv p x / p x := rfl
+    rawDensityScore p x = deriv p x / p x := by rfl
 
 /-- Leave-one-out score weight `(∑_{i < n, i ≠ k} E[X_i²] (p_i'(X_i) / p_i(X_i))) / b_{k,n}`. -/
 noncomputable def leaveOneOutScoreWeight {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
@@ -783,7 +841,7 @@ lemma leaveOneOutScoreWeight_eq {Ω : Type*} [MeasurableSpace Ω] (P : Measure �
     (X : ℕ → Ω → ℝ) (p : ℕ → ℝ → ℝ) (n k : ℕ) (ω : Ω) :
     leaveOneOutScoreWeight P X p n k ω =
       (∑ i ∈ Finset.range n with i ≠ k,
-        (∫ ω', X i ω' ^ 2 ∂P) * rawDensityScore (p i) (X i ω)) / leaveOneOutStd P X n k :=
+        (∫ ω', X i ω' ^ 2 ∂P) * rawDensityScore (p i) (X i ω)) / leaveOneOutStd P X n k := by
   rfl
 
 /-- Leave-one-out Stein integration-by-parts weight `-leaveOneOutScoreWeight P X p n k`. -/
@@ -798,7 +856,7 @@ lemma leaveOneOutSteinWeight_eq {Ω : Type*} [MeasurableSpace Ω] (P : Measure �
     (X : ℕ → Ω → ℝ) (p : ℕ → ℝ → ℝ) (n k : ℕ) (ω : Ω) :
     leaveOneOutSteinWeight P X p n k ω =
       (∑ i ∈ Finset.range n with i ≠ k,
-        (∫ ω', X i ω' ^ 2 ∂P) * (-rawDensityScore (p i) (X i ω))) / leaveOneOutStd P X n k :=
+        (∫ ω', X i ω' ^ 2 ∂P) * (-rawDensityScore (p i) (X i ω))) / leaveOneOutStd P X n k := by
   rfl
 
 private lemma memLp_neg_rawDensityScore {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}

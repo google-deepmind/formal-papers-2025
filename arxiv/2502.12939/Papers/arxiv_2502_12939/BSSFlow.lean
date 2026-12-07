@@ -169,14 +169,16 @@ theorem run_none [Semiring K] (F : BSSFlow K bo S) (t : ℕ) (x : Tape K) (pos :
     F.run t none x pos = (none, x, pos) := by
   induction t with
   | zero => rfl
-  | succ t ih => exact ih
+  | succ t ih => exact (ih : F.run t none x pos = (none, x, pos))
 
 @[simp]
 theorem traceCoords_none [Semiring K] (F : BSSFlow K bo S) (t : ℕ) (x : Tape K) (pos : ℤ) :
     F.traceCoords t none x pos = ∅ := by
   induction t with
   | zero => rfl
-  | succ t ih => simp [traceCoords, optCoords, step, ih]
+  | succ t ih =>
+    let _ := F
+    simp [traceCoords, optCoords, step, ih]
 
 theorem run_add [Semiring K] (F : BSSFlow K bo S) (t₁ t₂ : ℕ) (s : Option S) (x : Tape K)
     (pos : ℤ) :
@@ -559,7 +561,7 @@ theorem Eval.toExecs [Semiring K] {F : BSSFlow K bo S} {lo hi : ℤ} {s : Option
 
 theorem runsTo_iff [Semiring K] (F : BSSFlow K bo S) (x x' : Tape K) (pos pos' lo hi : ℤ)
     (t : ℕ) :
-    F.RunsTo x x' pos pos' lo hi t ↔ F.Eval lo hi F.entry x pos x' pos' t := Iff.rfl
+    F.RunsTo x x' pos pos' lo hi t ↔ F.Eval lo hi F.entry x pos x' pos' t := by rfl
 
 theorem RunsTo.toExecs [Semiring K] {F : BSSFlow K bo S} {x x' : Tape K} {pos pos' lo hi : ℤ}
     {t : ℕ} (h : F.RunsTo x x' pos pos' lo hi t) : F.Execs x x' pos pos' lo hi t :=
@@ -809,6 +811,7 @@ theorem runsTo_whileBranch_true_exit [Semiring K] (body : BSSFlow K bo S)
     (hband : lo ≤ pos + 1 ∧ pos + 2 ≤ hi) :
     (whileBranch true body).RunsTo x x pos pos lo hi 1 := by
   classical
+  let _ := body
   refine .step (fun j hj => ?_) ?_
   · simp only [stateCoords, whileBranch, ↓reduceIte, Finset.mem_insert, Finset.mem_singleton] at hj
     rcases hj with rfl | rfl <;> omega
@@ -840,6 +843,7 @@ theorem runsTo_whileBranch_false_exit [Semiring K] (body : BSSFlow K bo S)
     (hband : lo ≤ pos + 1 ∧ pos + 2 ≤ hi) :
     (whileBranch false body).RunsTo x x pos pos lo hi 1 := by
   classical
+  let _ := body
   refine .step (fun j hj => ?_) ?_
   · simp only [stateCoords, whileBranch, Bool.false_eq_true, ↓reduceIte,
       Finset.mem_insert, Finset.mem_singleton] at hj

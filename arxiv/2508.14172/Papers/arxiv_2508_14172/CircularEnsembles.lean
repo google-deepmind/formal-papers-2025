@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wouter Buijsman, "Average weighted ratio of
    consecutive level spacings for infinite-dimensional orthogonal random matrices",
-   arXiv:2508.14172 (v1), https://arxiv.org/abs/2508.14172v1, DOI:
+   arXiv:2508.14172 (v2), https://arxiv.org/abs/2508.14172v2, DOI:
    https://doi.org/10.1103/ny3r-6cmg. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -45,7 +45,7 @@ import TauCeti.Topology.Instances.Matrix
 This module proves the algebraic and measure-theoretic properties of the Ginibre unitary
 ensemble ($\mathrm{GinUE}_N$), the circular unitary ensemble ($\mathrm{CUE}_N$), and the
 circular orthogonal ensemble ($\mathrm{COE}_N$) in Section 5 (Eqs. 24–26) of
-`arXiv:2508.14172v1`.
+`arXiv:2508.14172v2`.
 
 ## Main declarations
 
@@ -94,7 +94,7 @@ open scoped Matrix ComplexOrder
 /-! ### Unitary and Complex Symmetric Algebraic Properties (Eqs. 25–26) -/
 
 /-- If $U_1, U_2 \in U(n)$ are unitary matrices (such as the left and right singular vector
-matrices in Eq. (25) of `arXiv:2508.14172v1`), then $U = U_1 U_2^\dagger \in U(n)$ is unitary. -/
+matrices in Eq. (25) of `arXiv:2508.14172v2`), then $U = U_1 U_2^\dagger \in U(n)$ is unitary. -/
 theorem cueFromSvd_mem_unitaryGroup {n : Type*} [DecidableEq n] [Fintype n]
     {U₁ U₂ : Matrix n n ℂ}
     (hU₁ : U₁ ∈ Matrix.unitaryGroup n ℂ) (hU₂ : U₂ ∈ Matrix.unitaryGroup n ℂ) :
@@ -102,7 +102,7 @@ theorem cueFromSvd_mem_unitaryGroup {n : Type*} [DecidableEq n] [Fintype n]
   Submonoid.mul_mem _ hU₁ (Unitary.star_mem hU₂)
 
 /-- If $U \in U(n)$ is unitary, then $U^T U \in U(n)$ is unitary (Eq. (26) of
-`arXiv:2508.14172v1` for the circular orthogonal ensemble). -/
+`arXiv:2508.14172v2` for the circular orthogonal ensemble). -/
 theorem coeFromSymmetric_mem_unitaryGroup {n : Type*} [DecidableEq n] [Fintype n]
     {U : Matrix n n ℂ} (hU : U ∈ Matrix.unitaryGroup n ℂ) :
     U.transpose * U ∈ Matrix.unitaryGroup n ℂ := by
@@ -137,7 +137,7 @@ private lemma continuous_ginibreMatOf (N : ℕ) : Continuous (ginibreMatOf N) :=
   exact hmk.comp
     (Continuous.prodMk (continuous_apply (i, j, true)) (continuous_apply (i, j, false)))
 
-/-- The Ginibre unitary ensemble ($\mathrm{GinUE}_N$, Eq. 24 of `arXiv:2508.14172v1`) is a Borel
+/-- The Ginibre unitary ensemble ($\mathrm{GinUE}_N$, Eq. 24 of `arXiv:2508.14172v2`) is a Borel
 probability measure on $N \times N$ complex matrices. -/
 theorem ginibreUnitaryMeasure_isProbability (N : ℕ) :
     @IsProbabilityMeasure _ (borel _) (ginibreUnitaryMeasure N) := by
@@ -185,7 +185,7 @@ theorem cueMeasure_isMulRightInvariant (N : ℕ) :
     rw [cueMeasure_def]; exact Measure.isHaarMeasure_haarMeasure ⊤
   exact Measure.isMulRightInvariant_of_isHaarMeasure_of_isFiniteMeasure (cueMeasure N)
 
-/-- Eq. (25) of `arXiv:2508.14172v1`: if $U_1, U_2$ are independently distributed according to
+/-- Eq. (25) of `arXiv:2508.14172v2`: if $U_1, U_2$ are independently distributed according to
 $\mathrm{CUE}_N$, then $U_1 U_2^\dagger$ is distributed according to $\mathrm{CUE}_N$. -/
 theorem cueMeasure_prod_mul_inv_eq_cueMeasure (N : ℕ) :
     @Measure.map _ _
@@ -264,7 +264,7 @@ theorem coeMeasure_ae_transpose_eq (N : ℕ) :
   · exact Filter.Eventually.of_forall fun U ↦ coeFromSymmetric_transpose U.1
   · exact (isClosed_eq htr_cont continuous_subtype_val).measurableSet
 
-/-- Eq. (26) of `arXiv:2508.14172v1`: the $\mathrm{COE}_N$ distribution is invariant under
+/-- Eq. (26) of `arXiv:2508.14172v2`: the $\mathrm{COE}_N$ distribution is invariant under
 unitary congruence $S \mapsto V^T S V$ for every $V \in U(N)$. -/
 theorem coeMeasure_congruence_invariant (N : ℕ) (V : Matrix.unitaryGroup (Fin N) ℂ) :
     @Measure.map _ _ (borel _) (borel _)
@@ -352,7 +352,7 @@ private lemma svdUnitaryFactor_mem_unitaryGroup {N : ℕ} {M : Matrix (Fin N) (F
 /-- Canonical SVD / polar unitary factor $U = M (M^\dagger M)^{-1/2} \in U(N)$ for an invertible
 matrix $M \in \mathbb{C}^{N \times N}$ (returning $1 \in U(N)$ when $\det M = 0$). Whenever
 $M = U_1 \Sigma U_2^\dagger$ is a singular value decomposition with strictly positive singular
-values, `svdUnitaryFactor N M` equals $U_1 U_2^\dagger$ (Eqs. 24–25 of `arXiv:2508.14172v1`). -/
+values, `svdUnitaryFactor N M` equals $U_1 U_2^\dagger$ (Eqs. 24–25 of `arXiv:2508.14172v2`). -/
 noncomputable def svdUnitaryFactor (N : ℕ) (M : Matrix (Fin N) (Fin N) ℂ) :
     Matrix.unitaryGroup (Fin N) ℂ :=
   dite (M.det ≠ 0)
@@ -405,7 +405,7 @@ private lemma cfc_diagonal_ofReal_local {N : ℕ} (d : Fin N → ℝ) (f : ℝ �
     EuclideanSpace.basisFun_apply, PiLp.ofLp_single, Pi.single_apply, mul_ite, mul_one, mul_zero]
   by_cases hji : j = i <;> simp [hji]
 
-/-- Eqs. (24)–(25) of `arXiv:2508.14172v1`: for any singular value decomposition
+/-- Eqs. (24)–(25) of `arXiv:2508.14172v2`: for any singular value decomposition
 $M = U_1 \Sigma U_2^\dagger$ with $U_1, U_2 \in U(N)$ and strictly positive singular values
 $\sigma_i > 0$, the canonical unitary factor `svdUnitaryFactor N M` equals $U_1 U_2^\dagger$. -/
 theorem svdUnitaryFactor_eq_mul_star {N : ℕ} {M : Matrix (Fin N) (Fin N) ℂ}
@@ -658,7 +658,7 @@ private lemma measurePreserving_ginibreLeftMul (N : ℕ) (V : Matrix.unitaryGrou
     ∫⁻ x, s.indicator ρ x ∂(volume : Measure (Fin N × Fin N × Bool → ℝ))
   rw [hind]; exact hvol.lintegral_comp (hρ_meas.indicator hs)
 
-/-- Left $U(N)$-invariance of the Ginibre unitary ensemble (Eq. 24 of `arXiv:2508.14172v1`):
+/-- Left $U(N)$-invariance of the Ginibre unitary ensemble (Eq. 24 of `arXiv:2508.14172v2`):
 for every $V \in U(N)$, if $M \sim \mathrm{GinUE}_N$ then $V M \stackrel{d}{=} \mathrm{GinUE}_N$. -/
 theorem ginibreUnitaryMeasure_map_left_mul (N : ℕ) (V : Matrix.unitaryGroup (Fin N) ℂ) :
     @Measure.map _ _ (borel (Matrix (Fin N) (Fin N) ℂ)) (borel (Matrix (Fin N) (Fin N) ℂ))
@@ -827,7 +827,7 @@ private lemma volume_det_eq_zero_aux :
       by_contra hne; exact hr (hgood r hne)
     rw [hvol_eq, lintegral_congr_ae hae]; exact lintegral_zero
 
-/-- Almost sure invertibility of $\mathrm{GinUE}_N$ (Eq. 24 of `arXiv:2508.14172v1`):
+/-- Almost sure invertibility of $\mathrm{GinUE}_N$ (Eq. 24 of `arXiv:2508.14172v2`):
 $\mathbb{P}_{M \sim \mathrm{GinUE}_N}(\det M \ne 0) = 1$. -/
 theorem ginibreUnitaryMeasure_ae_det_ne_zero (N : ℕ) :
     Filter.Eventually (fun M : Matrix (Fin N) (Fin N) ℂ ↦ M.det ≠ 0)
@@ -869,7 +869,7 @@ theorem ginibreUnitaryMeasure_ae_det_ne_zero (N : ℕ) :
 
 /-! ### Ginibre SVD Pushforward to $\mathrm{CUE}_N$ and $\mathrm{COE}_N$ (Eqs. 24–26) -/
 
-/-- Eqs. (24)–(25) of `arXiv:2508.14172v1`: pushing forward the Ginibre unitary ensemble
+/-- Eqs. (24)–(25) of `arXiv:2508.14172v2`: pushing forward the Ginibre unitary ensemble
 $\mathrm{GinUE}_N$ by the SVD unitary factor $M = U_1 \Sigma U_2^\dagger \mapsto U = U_1
 U_2^\dagger$
 recovers the circular unitary ensemble $\mathrm{CUE}_N$. -/
@@ -918,7 +918,7 @@ private lemma measurable_unitaryGroup_transpose_mul_self (N : ℕ) :
   have _ : BorelSpace (Matrix.unitaryGroup (Fin N) ℂ) := ⟨rfl⟩
   exact ((continuous_unitaryGroup_transpose N).mul continuous_id).measurable
 
-/-- Eq. (26) of `arXiv:2508.14172v1`: pushing forward the Ginibre unitary ensemble
+/-- Eq. (26) of `arXiv:2508.14172v2`: pushing forward the Ginibre unitary ensemble
 $\mathrm{GinUE}_N$ by $M \mapsto U^T U$ (with $U = U_1 U_2^\dagger$ the SVD unitary factor of $M$)
 recovers the circular orthogonal ensemble $\mathrm{COE}_N$. -/
 theorem ginibreUnitaryMeasure_map_coe_eq_coeMeasure (N : ℕ) :

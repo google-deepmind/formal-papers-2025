@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Davide Murari, Takashi Furuya,
    Carola-Bibiane Schönlieb, "Approximation theory for 1-Lipschitz ResNets", arXiv:2505.12003
-   (v1), https://arxiv.org/abs/2505.12003. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2505.12003. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -16,7 +16,7 @@ public import Papers.arxiv_2505_12003.FixedWidth
 # Fixed-Width Universal Approximation at Width $d + 3$
 
 Formalizes Proposition 4.1, Theorem 4.2, and Theorem 4.1 of Murari, Furuya, and Schönlieb,
-*Approximation theory for 1-Lipschitz ResNets* (`arXiv:2505.12003v1`): exact realization of
+*Approximation theory for 1-Lipschitz ResNets* (`arXiv:2505.12003v2`): exact realization of
 finite maxima and minima of 1-Lipschitz affine forms inside the fixed-width ResNet class
 $\widetilde{\mathcal{G}}_{d,\mathrm{ReLU},d+3}(\mathcal{X},\mathbb{R})$ of width $h = d + 3$
 (Proposition 4.1), exact representation of every continuous piecewise affine 1-Lipschitz function
@@ -35,7 +35,7 @@ arbitrary compact subsets $\mathcal{X} \subset \mathbb{R}^d$ at width $d + 3$ (T
 
 ## Source correspondence
 
-- `mainArxiv.tex` (`\label{sec:second}`, `arXiv:2505.12003v1`):
+- `mainArxiv.tex` (`\label{sec:second}`, `arXiv:2505.12003v2`):
   - Proposition 4.1: `maxAffine_mem_fixedWidthResNetSet`,
     `minAffine_mem_fixedWidthResNetSet`.
   - Theorem 4.2: `mem_fixedWidthResNetSet_of_isPiecewiseAffine`.

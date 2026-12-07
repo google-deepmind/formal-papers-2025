@@ -1,7 +1,9 @@
-# Permutation Equivariant Neural Networks for Symmetric Tensors (`arXiv:2503.11276v1`)
+# Permutation Equivariant Neural Networks for Symmetric Tensors (`arXiv:2503.11276v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Complete Lean 4 formalization of Edward Pearce-Crump, *"Permutation Equivariant Neural Networks for
-Symmetric Tensors"* (`arXiv:2503.11276v1`), proved entirely under standard Lean axioms (`propext`,
+Symmetric Tensors"* (`arXiv:2503.11276v2`), proved entirely under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero extra axioms. All declarations live
 inside `namespace Papers.arxiv_2503_11276` on canonical `Mathlib`, `TauCeti`, and `PaperLib`
 carriers (`Sym[ℝ]^k(Fin n → ℝ)`, `Sym (Fin n) k`, `Representation.IntertwiningMap`,
@@ -11,13 +13,13 @@ carriers (`Sym[ℝ]^k(Fin n → ℝ)`, `Sym (Fin n) k`, `Representation.Intertwi
 ## Formalization Notes
 
 The notes below record four statement discrepancies identified while formalizing Edward Pearce-Crump,
-*"Permutation Equivariant Neural Networks for Symmetric Tensors"* (`arXiv:2503.11276v1`,
+*"Permutation Equivariant Neural Networks for Symmetric Tensors"* (`arXiv:2503.11276v2`,
 `example_paper.tex`), together with the repaired Lean definitions
 and compiling counterexamples.
 
 ---
 
-### 1. Duplication Test & Enumeration $p_3(3, 2) = 12$ in Appendix B (`arXiv:2503.11276v1`)
+### 1. Duplication Test & Enumeration $p_3(3, 2) = 12$ in Appendix B (`arXiv:2503.11276v2`)
 
 - **Source reference**: `example_paper.tex`, Appendix B, Example (`L2409–2504`), specifically the
   $5 \times 6$ validity matrix (`L2474–2482`), the count $p_3(3, 2) = 13$ (`L2484`), and the
@@ -46,7 +48,7 @@ and compiling counterexamples.
 
 ---
 
-### 2. Automorphism-Group Multiplicity in the Direct Orbit Basis Construction (`arXiv:2503.11276v1`)
+### 2. Automorphism-Group Multiplicity in the Direct Orbit Basis Construction (`arXiv:2503.11276v2`)
 
 - **Source reference**: `example_paper.tex`, Section 4 Blue Box (`L928–950`), `L1002–1011`, and
   Appendix A (`L2002–2036`, Figure `\ref{orbitbasissummaryprocedure}`).
@@ -70,7 +72,7 @@ and compiling counterexamples.
 
 ---
 
-### 3. Fiber Double-Counting in Proposition `\ref{diagbasisdirect}` (Orange Box, `arXiv:2503.11276v1`)
+### 3. Fiber Double-Counting in Proposition `\ref{diagbasisdirect}` (Orange Box, `arXiv:2503.11276v2`)
 
 - **Source reference**: `example_paper.tex`, Section 5 Orange Box (`L1118–1161`,
   `diagrambasissummaryprocedure`), Proposition `\ref{diagbasisdirect}` (`L1344–1357`), and
@@ -93,7 +95,7 @@ and compiling counterexamples.
 
 ---
 
-### 4. Spider-Sorting Order in Step 6 of Subprocedure I (`arXiv:2503.11276v1`)
+### 4. Spider-Sorting Order in Step 6 of Subprocedure I (`arXiv:2503.11276v2`)
 
 - **Source reference**: `example_paper.tex`, Appendix D, Subprocedure I Step 6 (`L3395`) and
   corresponding steps at `L2990` and `L3210`, compared with Section 7 Definition (`L1592–1594`).
@@ -120,7 +122,7 @@ and compiling counterexamples.
 - **Title**: *Permutation Equivariant Neural Networks for Symmetric Tensors*
 - **Author(s)**: Edward Pearce-Crump
 - **Copyright**: Copyright © 2025 Edward Pearce-Crump (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.11276 (`arXiv:2503.11276v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2503.11276 (`arXiv:2503.11276v2`); arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

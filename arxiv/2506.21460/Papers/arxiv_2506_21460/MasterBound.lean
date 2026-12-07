@@ -17,7 +17,7 @@ public import Papers.arxiv_2506_21460.GeneralNoiseGuarantees
 # The Master Bound $B(\rho)$ and Linear Estimation Error Guarantees
 
 This module formalizes Section 3.4 of
-Martin J. Wainwright, *"Wild refitting for black box prediction"* (`arXiv:2506.21460v1`):
+Martin J. Wainwright, *"Wild refitting for black box prediction"* (`arXiv:2506.21460v2`):
 
 1. **Master bound functions (`masterBoundB1`, `masterBoundB2`, `masterBoundB`)**:
    $$B_1(\rho) := r_{\mathrm{wild}}, \qquad
@@ -52,7 +52,7 @@ Martin J. Wainwright, *"Wild refitting for black box prediction"* (`arXiv:2506.2
 
 ## Source correspondence
 
-- `final_wild_refitting.tex` (`arXiv:2506.21460v1`):
+- `final_wild_refitting.tex` (`arXiv:2506.21460v2`):
   - Section 3.4: computable master upper
     bound $B(\rho) = \max\{B_1(\rho), B_2(\rho)\}$, monotonicity of $B_1(\rho)$, antitonicity of
     $B_2(\rho)$, and linear upper bounds on $\widehat{r}_n$.

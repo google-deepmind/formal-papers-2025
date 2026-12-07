@@ -26,7 +26,7 @@ import TauCeti.MeasureTheory.Constructions.HaarToSphere
 # Shadow Wave Weak Momentum Residual Asymptotics
 
 Formalizes the master weak momentum residual asymptotic expansion from Section 2 of Nedeljkov
-and Ružičić (`arXiv:2508.12492v2`, `Gravitational_collapse_HE_v2.tex` lines 350–460), building
+and Ružičić (`arXiv:2508.12492v1`, `Gravitational_collapse_HE_v2.tex` lines 350–460), building
 on `Papers.arxiv_2508_12492.ShadowWaveMomentumCore`:
 
 - `sdwCanonicalMomResidual_asymptotic` and `sdwCanonicalMomResidual_asymptotic_of_radNSP`: expand
@@ -54,7 +54,7 @@ Corresponds to `Gravitational_collapse_HE_v2.tex` Section 2:
 
 ## Formalization Notes
 
-- In `arXiv:2508.12492v2` Section 2 (lines 381, 423–424, 485–500), the core viscous stress
+- In `arXiv:2508.12492v1` Section 2 (lines 381, 423–424, 485–500), the core viscous stress
   `S_ε` is claimed to vanish identically because `u_ε(t)` is independent of `x`. Because the
   3D field `u_ε(t) ω(x)` depends on `x` via `ω(x) = x / ‖x‖`, `S_ε` contributes a leading
   volume term `(4 π / 3) cVisc ε^(ν - 1) ∫_a^b t³ α(t) β(t) ∂_{x_i} φ(0, t) dt` (`O(1)` at

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikhil S. Mande, Swagato Sanyal, Viktor
    Zamaraev, "Complexity of learning matchings and half graphs via edge queries",
-   arXiv:2507.03151 (v1), https://arxiv.org/abs/2507.03151. Original paper copyright (c) 2026
+   arXiv:2507.03151 (v2), https://arxiv.org/abs/2507.03151. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 # Sorting Equivalences, Column-Permuted Half Graphs, and Zero-Certificate Bounds
 
 This module formalizes Sections 4.1 and 4.2, Theorem 1.2, and Appendix B Lemma B.1 of Mande,
-Sanyal, and Zamaraev (`arXiv:2507.03151v1`) under standard Lean axioms.
+Sanyal, and Zamaraev (`arXiv:2507.03151v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ Sanyal, and Zamaraev (`arXiv:2507.03151v1`) under standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `main-journal.tex` (`arXiv:2507.03151v1`):
+Anchored to `main-journal.tex` (`arXiv:2507.03151v2`):
 
 - Section 4.1.1 (`\label{lem:sorting-thr-equiv-colpermuted}`, lines 483–508):
   `thresholdSortingOracle`, `thresholdSortingFamily`, `lem_sorting_thr_equiv_colpermuted`.

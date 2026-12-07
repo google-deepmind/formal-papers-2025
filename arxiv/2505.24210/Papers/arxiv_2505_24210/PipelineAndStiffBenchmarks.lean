@@ -12,9 +12,9 @@ module
 -/
 
 public import Papers.arxiv_2505_24210.ModelsAndStiffness
-public import Papers.arxiv_2505_24210.ROCK4AndErrata
 public import Papers.arxiv_2505_24210.AlgorithmsAndTaylor
 
+import Papers.arxiv_2505_24210.ROCK4AndErrata
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
@@ -35,15 +35,16 @@ Appendix B quantitative stiff ODE and stability-region benchmarks from Tan–Wan
   `Papers.«arxiv-2505.24210».stork_nfe_toFinset_card`,
   `Papers.«arxiv-2505.24210».stork_nfe_lt_exact`:
   operational `(t, x)` evaluation trace for `storkTaylorRollout` and `storkExactRollout`, proving
-  `NFE = M + 1` (`1 ≤ M`) and `< M * s` (`2 ≤ s, M`) while witnessing exact evaluation-trace
-  sufficiency (`fig:stork_pipeline`).
+  `NFE = M` (`1 ≤ M`) and `< M * s` (`2 ≤ s`, `1 ≤ M`) while witnessing exact evaluation-trace
+  sufficiency (`fig:stork_pipeline`, `v2` Algorithms 1–2 with single Euler start-up and
+  `order : TaylorOrder`).
 * `Papers.«arxiv-2505.24210».forwardEulerTableau_taylorStepNonauto_eq`,
   `Papers.«arxiv-2505.24210».taylorStepNonauto_one_eq_euler`:
-  `s = 1` Taylor-step Euler collapse (`main.tex:568`).
+  `s = 1` Taylor-step Euler collapse (`iclr2026_conference.tex:958`).
 * `Papers.«arxiv-2505.24210».ab2VarStep_uniform`,
   `Papers.«arxiv-2505.24210».literalSec4AB2Step`,
   `Papers.«arxiv-2505.24210».not_literalSec4AB2_order_two`:
-  Section 4.2 AB2 reduction and `main.tex:581` Erratum 6 disproof.
+  Appendix D.2 AB2 reduction and `iclr2026_conference.tex:971` Erratum 6 disproof.
 * `Papers.«arxiv-2505.24210».rkg2StabilityPoly_four_neg_two`,
   `Papers.«arxiv-2505.24210».fig_stiff_demo_separation`,
   `Papers.«arxiv-2505.24210».rkg2StabilityPolyComplex`,
@@ -64,31 +65,28 @@ namespace Papers.arxiv_2505_24210
 
 open NumericalAnalysis
 
-/-! ### Operational NFE Evaluation Trace (`fig:stork_pipeline`, `main.tex:422-435`) -/
+/-! ### Operational NFE Evaluation Trace (`fig:stork_pipeline`, `iclr2026_conference.tex:487`) -/
 
 /-- Exact ordered list of `(time, state)` query points at which `storkTaylorRollout` evaluates
-the velocity field `v` across `M` steps (`fig:stork_pipeline`, `main.tex:422-435`):
-for `M = 0`, no evaluations occur; for `1 ≤ M`, it evaluates `(grid M, xM)`, the single start-up
-midpoint extra NFE `(grid M - 0.5 * h_M, startUpHalfStep v (grid M) h_M xM)`, and the `M - 1`
-trajectory states `(grid (k + 1), storkTaylorRollout ... (k + 1))` for `0 ≤ k < M - 1` (never
-querying `v` at `grid 0` or on virtual Taylor stages `j ≥ 1`). -/
+the velocity field `v` across `M` steps (`fig:stork_pipeline`, `iclr2026_conference.tex:487,600`):
+for `M = 0`, no evaluations occur; for `1 ≤ M`, `v2` Algorithms 1–2 evaluate `(grid M, xM)` for
+the single full Euler start-up step and the `M - 1` trajectory states
+`(grid (k + 1), storkTaylorRollout ... (k + 1))` for `0 ≤ k < M - 1` (never querying `v` at
+`grid 0`, at a half-step midpoint, or on virtual Taylor stages `j ≥ 1`). -/
 noncomputable def storkTaylorEvalList {s : ℕ} {E : Type*} [AddCommGroup E] [Module ℝ E]
-    (T : ButcherTableau s) (useFourPt : Bool) (v : ℝ → E → E) (grid : ℕ → ℝ)
+    (T : ButcherTableau s) (order : TaylorOrder) (v : ℝ → E → E) (grid : ℕ → ℝ)
     (M : ℕ) (xM : E) : List (ℝ × E) :=
   if M = 0 then []
   else
-    let hM := grid M - grid (M - 1)
-    let tHalf := grid M - (1 / 2 : ℝ) * hM
-    let xHalf := startUpHalfStep v (grid M) hM xM
-    [(grid M, xM), (tHalf, xHalf)] ++
+    (grid M, xM) ::
       (List.range (M - 1)).map fun k ↦
-        (grid (k + 1), storkTaylorRollout T useFourPt v grid M xM (k + 1))
+        (grid (k + 1), storkTaylorRollout T order v grid M xM (k + 1))
 
 /-- Definitional unfolding of `storkTaylorEvalList` at `M = 0`. -/
 @[simp]
 lemma storkTaylorEvalList_zero {s : ℕ} {E : Type*} [AddCommGroup E] [Module ℝ E]
-    (T : ButcherTableau s) (useFourPt : Bool) (v : ℝ → E → E) (grid : ℕ → ℝ) (xM : E) :
-    storkTaylorEvalList T useFourPt v grid 0 xM = [] := by
+    (T : ButcherTableau s) (order : TaylorOrder) (v : ℝ → E → E) (grid : ℕ → ℝ) (xM : E) :
+    storkTaylorEvalList T order v grid 0 xM = [] := by
   simp [storkTaylorEvalList]
 
 /-- Exact list of `(time, state)` query points evaluated by `storkExactRollout` across `M`
@@ -102,27 +100,26 @@ noncomputable def storkExactEvalList {s : ℕ} {E : Type*} [AddCommGroup E] [Mod
       let h := grid k - grid (k + 1)
       (grid (k + 1) + h * T.nodes j, T.explicitStagesNonauto v (grid (k + 1)) h y1 j)
 
-/-- **Pipeline NFE Identity (`fig:stork_pipeline`, `main.tex:429`)**: for every `M ≥ 1` steps (and
-independent of substeps `s` and Taylor order `n ∈ {2, 3}`), the operational evaluation trace
-`storkTaylorEvalList` has exact length `M + 1`. -/
+/-- **Pipeline NFE Identity (`fig:stork_pipeline`, `iclr2026_conference.tex:600`)**: for every
+`M ≥ 1` steps (and independent of substeps `s` and Taylor order `order : TaylorOrder`), the
+operational evaluation trace `storkTaylorEvalList` has exact length `M`. -/
 theorem stork_nfe_count {s : ℕ} {E : Type*} [AddCommGroup E] [Module ℝ E]
-    (T : ButcherTableau s) (useFourPt : Bool) (v : ℝ → E → E) (grid : ℕ → ℝ)
+    (T : ButcherTableau s) (order : TaylorOrder) (v : ℝ → E → E) (grid : ℕ → ℝ)
     {M : ℕ} (hM : 1 ≤ M) (xM : E) :
-    (storkTaylorEvalList T useFourPt v grid M xM).length = M + 1 := by
+    (storkTaylorEvalList T order v grid M xM).length = M := by
   rw [storkTaylorEvalList, ite_eq_right (by omega)]
-  simp only [List.length_append, List.length_cons, List.length_nil, List.length_map,
-    List.length_range]
+  simp only [List.length_cons, List.length_map, List.length_range]
   omega
 
-/-- On any strictly increasing mesh `grid` (`1 ≤ M`), all `M + 1` time coordinates in
+/-- On any strictly increasing mesh `grid` (`1 ≤ M`), all `M` time coordinates in
 `storkTaylorEvalList` are pairwise distinct, so the trace list is duplicate-free and its finite set
-of distinct `(t, x)` NFE queries has cardinality `M + 1`. -/
+of distinct `(t, x)` NFE queries has cardinality `M`. -/
 theorem stork_nfe_toFinset_card {s : ℕ} {E : Type*} [AddCommGroup E] [Module ℝ E]
-    (T : ButcherTableau s) (useFourPt : Bool) (v : ℝ → E → E) {grid : ℕ → ℝ} {M : ℕ}
+    (T : ButcherTableau s) (order : TaylorOrder) (v : ℝ → E → E) {grid : ℕ → ℝ} {M : ℕ}
     (hM : 1 ≤ M) (hgrid : ∀ k < M, 0 < grid (k + 1) - grid k) (xM : E) :
-    (storkTaylorEvalList T useFourPt v grid M xM).Nodup ∧
+    (storkTaylorEvalList T order v grid M xM).Nodup ∧
       ∀ [DecidableEq (ℝ × E)],
-        (storkTaylorEvalList T useFourPt v grid M xM).toFinset.card = M + 1 := by
+        (storkTaylorEvalList T order v grid M xM).toFinset.card = M := by
   have hmono : ∀ {a b : ℕ}, a < b → b ≤ M → grid a < grid b := by
     intro a b hab hbM
     obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_lt hab
@@ -136,26 +133,11 @@ theorem stork_nfe_toFinset_card {s : ℕ} {E : Type*} [AddCommGroup E] [Module �
       have hsum : a + (d + 1) + 1 = a + 1 + d + 1 := by omega
       rw [hsum]
       linarith
-  have hmle : ∀ {a b : ℕ}, a ≤ b → b ≤ M → grid a ≤ grid b := fun {a b} hab hbM ↦ by
-    rcases eq_or_lt_of_le hab with rfl | hlt
-    · exact le_rfl
-    · exact (hmono hlt hbM).le
-  let hMstep := grid M - grid (M - 1)
-  let tHalf := grid M - (1 / 2 : ℝ) * hMstep
-  have hhM_pos : 0 < hMstep := by
-    simpa [hMstep, show M - 1 + 1 = M by omega] using hgrid (M - 1) (by omega)
-  have htHalf_gt : grid (M - 1) < grid M - (1 / 2 : ℝ) * (grid M - grid (M - 1)) := by
-    dsimp [tHalf, hMstep] at *
-    linarith
-  have htHalf_lt : grid M - (1 / 2 : ℝ) * (grid M - grid (M - 1)) < grid M := by
-    dsimp [tHalf, hMstep] at *
-    linarith
-  have htimes_nodup : ((storkTaylorEvalList T useFourPt v grid M xM).map Prod.fst).Nodup := by
-    rw [storkTaylorEvalList, ite_eq_right (by omega), List.cons_append, List.cons_append,
-      List.nil_append, List.map_cons, List.map_cons, List.map_map]
+  have htimes_nodup : ((storkTaylorEvalList T order v grid M xM).map Prod.fst).Nodup := by
+    rw [storkTaylorEvalList, ite_eq_right (by omega), List.map_cons, List.map_map]
     have htail : ((List.range (M - 1)).map
         ((Prod.fst : ℝ × E → ℝ) ∘ fun k ↦
-          (grid (k + 1), storkTaylorRollout T useFourPt v grid M xM (k + 1)))).Nodup := by
+          (grid (k + 1), storkTaylorRollout T order v grid M xM (k + 1)))).Nodup := by
       refine List.nodup_range.map_on fun k₁ hk₁ k₂ hk₂ heq ↦ ?_
       have hk₁' : k₁ < M - 1 := List.mem_range.mp hk₁
       have hk₂' : k₂ < M - 1 := List.mem_range.mp hk₂
@@ -163,67 +145,50 @@ theorem stork_nfe_toFinset_card {s : ℕ} {E : Type*} [AddCommGroup E] [Module �
       rcases lt_or_gt_of_ne hne with hlt | hlt
       · exact (hmono (by omega : k₁ + 1 < k₂ + 1) (by omega)).ne heq
       · exact (hmono (by omega : k₂ + 1 < k₁ + 1) (by omega)).ne heq.symm
-    refine List.nodup_cons.mpr ⟨?_, List.nodup_cons.mpr ⟨?_, htail⟩⟩
-    · simp only [List.mem_cons, List.mem_map, Function.comp_apply, List.mem_range, not_or]
-      refine ⟨htHalf_lt.ne', ?_⟩
-      rintro ⟨k, hk, heq⟩
-      exact (hmono (by omega : k + 1 < M) le_rfl).ne heq
-    · simp only [List.mem_map, Function.comp_apply, List.mem_range]
-      rintro ⟨k, hk, heq⟩
-      have hle : grid (k + 1) ≤ grid (M - 1) := hmle (by omega) (by omega)
-      change grid (k + 1) = grid M - (1 / 2 : ℝ) * (grid M - grid (M - 1)) at heq
-      linarith
-  have hnodup : (storkTaylorEvalList T useFourPt v grid M xM).Nodup :=
+    refine List.nodup_cons.mpr ⟨?_, htail⟩
+    simp only [List.mem_map, Function.comp_apply, List.mem_range]
+    rintro ⟨k, hk, heq⟩
+    exact (hmono (by omega : k + 1 < M) le_rfl).ne heq
+  have hnodup : (storkTaylorEvalList T order v grid M xM).Nodup :=
     List.Nodup.of_map Prod.fst htimes_nodup
   exact ⟨hnodup, by
     intro _
     exact (List.toFinset_card_of_nodup hnodup).trans
-      (stork_nfe_count T useFourPt v grid hM xM)⟩
+      (stork_nfe_count T order v grid hM xM)⟩
 
 /-- **Trace-Sufficiency for `storkTaylorRollout` (`fig:stork_pipeline`)**: if two velocity fields
-`v'` and `v` agree on the `M + 1` query points `(t, x) ∈ storkTaylorEvalList`, then
+`v'` and `v` agree on the `M` query points `(t, x) ∈ storkTaylorEvalList`, then
 `storkTaylorRollout` produces the exact same trajectory (and trace) at every step `i`. -/
 theorem storkTaylorRollout_eq_of_eq_on_evalList {s : ℕ} {E : Type*} [AddCommGroup E] [Module ℝ E]
-    (T : ButcherTableau s) (useFourPt : Bool) (v v' : ℝ → E → E) (grid : ℕ → ℝ)
+    (T : ButcherTableau s) (order : TaylorOrder) (v v' : ℝ → E → E) (grid : ℕ → ℝ)
     (M : ℕ) (xM : E)
-    (hv : ∀ p ∈ storkTaylorEvalList T useFourPt v grid M xM, v' p.1 p.2 = v p.1 p.2) :
+    (hv : ∀ p ∈ storkTaylorEvalList T order v grid M xM, v' p.1 p.2 = v p.1 p.2) :
     ∀ i : ℕ,
-      storkTaylorRollout T useFourPt v' grid M xM i =
-        storkTaylorRollout T useFourPt v grid M xM i := by
+      storkTaylorRollout T order v' grid M xM i =
+        storkTaylorRollout T order v grid M xM i := by
   rcases Nat.eq_zero_or_pos M with rfl | hMpos
   · intro i
     simp [Nat.zero_le i]
-  have hmem_M : (grid M, xM) ∈ storkTaylorEvalList T useFourPt v grid M xM := by
+  have hmem_M : (grid M, xM) ∈ storkTaylorEvalList T order v grid M xM := by
     rw [storkTaylorEvalList, ite_eq_right (by omega)]
     simp
   have hvM : v' (grid M) xM = v (grid M) xM := hv (grid M, xM) hmem_M
-  let hMstep := grid M - grid (M - 1)
-  let tHalf := grid M - (1 / 2 : ℝ) * hMstep
-  let xHalf := startUpHalfStep v (grid M) hMstep xM
-  have hxHalf_eq : startUpHalfStep v' (grid M) hMstep xM = xHalf := by
-    simp only [xHalf, startUpHalfStep_apply, hvM]
-  have hmem_half : (tHalf, xHalf) ∈ storkTaylorEvalList T useFourPt v grid M xM := by
-    rw [storkTaylorEvalList, ite_eq_right (by omega)]
-    simp [tHalf, xHalf, hMstep]
-  have hvHalf : v' tHalf (startUpHalfStep v' (grid M) hMstep xM) = v tHalf xHalf := by
-    rw [hxHalf_eq]
-    exact hv (tHalf, xHalf) hmem_half
   have hvGrid : ∀ j : ℕ, 1 ≤ j → j ≤ M →
-      v' (grid j) (storkTaylorRollout T useFourPt v grid M xM j) =
-        v (grid j) (storkTaylorRollout T useFourPt v grid M xM j) := by
+      v' (grid j) (storkTaylorRollout T order v grid M xM j) =
+        v (grid j) (storkTaylorRollout T order v grid M xM j) := by
     intro j hj1 hjM
     rcases eq_or_lt_of_le hjM with rfl | hjlt
     · simpa using hvM
-    · have hmem : (grid j, storkTaylorRollout T useFourPt v grid M xM j) ∈
-          storkTaylorEvalList T useFourPt v grid M xM := by
+    · have hmem : (grid j, storkTaylorRollout T order v grid M xM j) ∈
+          storkTaylorEvalList T order v grid M xM := by
         rw [storkTaylorEvalList, ite_eq_right (by omega)]
-        refine List.mem_append.mpr (Or.inr (List.mem_map.mpr ⟨j - 1, List.mem_range.mpr (by omega),
-          ?_⟩))
+        refine List.mem_cons_of_mem _ (List.mem_map.mpr ⟨j - 1, List.mem_range.mpr (by omega), ?_⟩)
         rw [show j - 1 + 1 = j by omega]
       exact hv _ hmem
+  have hord_pos : 1 ≤ order.toNat := by cases order <;> simp
   have hmain : ∀ d i : ℕ, M - i = d →
-      storkTaylorRollout T useFourPt v' grid M xM i =
-        storkTaylorRollout T useFourPt v grid M xM i := by
+      storkTaylorRollout T order v' grid M xM i =
+        storkTaylorRollout T order v grid M xM i := by
     intro d
     induction d using Nat.strong_induction_on with
     | ind d ih =>
@@ -232,49 +197,43 @@ theorem storkTaylorRollout_eq_of_eq_on_evalList {s : ℕ} {E : Type*} [AddCommGr
       · simp [hMi]
       · have hi_lt : i < M := hiM
         have heq_step1 : ∀ hstep : i + 1 = M,
-            storkTaylorRollout T useFourPt v' grid M xM i =
-              storkTaylorRollout T useFourPt v grid M xM i := by
+            storkTaylorRollout T order v' grid M xM i =
+              storkTaylorRollout T order v grid M xM i := by
           intro hstep
           have hiM1 : i = M - 1 := by omega
-          cases useFourPt
-          · rw [storkTaylorRollout_startUp_two T v' grid (by omega),
-              storkTaylorRollout_startUp_two T v grid (by omega), hiM1,
-              startUpTraj_M_sub_one v' grid hMpos, startUpTraj_M_sub_one v grid hMpos,
-              startUpStep1_apply, startUpStep1_apply, hvM]
-            dsimp only [tHalf, xHalf, hMstep] at hxHalf_eq hvHalf
-            rw [hxHalf_eq] at hvHalf
-            rw [hxHalf_eq, hvHalf]
-          · rw [storkTaylorRollout_startUp_three T v' grid (by omega),
-              storkTaylorRollout_startUp_three T v grid (by omega), hiM1,
-              startUpTraj_M_sub_one v' grid hMpos, startUpTraj_M_sub_one v grid hMpos,
-              startUpStep1_apply, startUpStep1_apply, hvM]
-            dsimp only [tHalf, xHalf, hMstep] at hxHalf_eq hvHalf
-            rw [hxHalf_eq] at hvHalf
-            rw [hxHalf_eq, hvHalf]
-        have heq_ab2 : ∀ (hm : i + 2 ≤ M)
-            (hs' : storkTaylorRollout T useFourPt v' grid M xM i = startUpTraj v' grid M xM i)
-            (hs : storkTaylorRollout T useFourPt v grid M xM i = startUpTraj v grid M xM i)
-            (hs1' : startUpTraj v' grid M xM (i + 1) =
-              storkTaylorRollout T useFourPt v' grid M xM (i + 1))
-            (hs1 : startUpTraj v grid M xM (i + 1) =
-              storkTaylorRollout T useFourPt v grid M xM (i + 1))
-            (hs2' : startUpTraj v' grid M xM (i + 2) =
-              storkTaylorRollout T useFourPt v' grid M xM (i + 2))
-            (hs2 : startUpTraj v grid M xM (i + 2) =
-              storkTaylorRollout T useFourPt v grid M xM (i + 2)),
-            storkTaylorRollout T useFourPt v' grid M xM i =
-              storkTaylorRollout T useFourPt v grid M xM i := by
-          intro hm hs' hs hs1' hs1 hs2' hs2
-          rw [hs', hs, startUpTraj_step v' grid hm, startUpTraj_step v grid hm,
-            hs1', hs1, hs2', hs2, ab2VarStep_apply, ab2VarStep_apply]
-          have h1 : storkTaylorRollout T useFourPt v' grid M xM (i + 1) =
-              storkTaylorRollout T useFourPt v grid M xM (i + 1) :=
+          rw [storkTaylorRollout_startUp T order v' grid (by omega),
+            storkTaylorRollout_startUp T order v grid (by omega), hiM1,
+            startUpEulerTraj_M_sub_one v' grid hMpos, startUpEulerTraj_M_sub_one v grid hMpos,
+            startUpEulerStep_apply, startUpEulerStep_apply, hvM]
+        have heq_ab2 : ∀ (hm : i + 2 ≤ M) (hsu : M < i + (order.toNat + 1)),
+            storkTaylorRollout T order v' grid M xM i =
+              storkTaylorRollout T order v grid M xM i := by
+          intro hm hsu
+          rw [storkTaylorRollout_startUp T order v' grid hsu,
+            storkTaylorRollout_startUp T order v grid hsu,
+            startUpEulerTraj_step v' grid hm, startUpEulerTraj_step v grid hm,
+            ← storkTaylorRollout_startUp T order v' grid (by omega),
+            ← storkTaylorRollout_startUp T order v grid (by omega),
+            ← storkTaylorRollout_startUp T order v' grid (by omega),
+            ← storkTaylorRollout_startUp T order v grid (by omega),
+            ab2VarStep_apply, ab2VarStep_apply]
+          have h1 : storkTaylorRollout T order v' grid M xM (i + 1) =
+              storkTaylorRollout T order v grid M xM (i + 1) :=
             ih (M - (i + 1)) (by omega) (i + 1) rfl
-          have h2 : storkTaylorRollout T useFourPt v' grid M xM (i + 2) =
-              storkTaylorRollout T useFourPt v grid M xM (i + 2) :=
+          have h2 : storkTaylorRollout T order v' grid M xM (i + 2) =
+              storkTaylorRollout T order v grid M xM (i + 2) :=
             ih (M - (i + 2)) (by omega) (i + 2) rfl
           rw [h1, h2, hvGrid (i + 1) (by omega) (by omega), hvGrid (i + 2) (by omega) (by omega)]
-        cases useFourPt
+        cases order
+        · by_cases hm : i + 2 ≤ M
+          · rw [storkTaylorRollout_step_one T v' grid hm, storkTaylorRollout_step_one T v grid hm]
+            have h1 := ih (M - (i + 1)) (by omega) (i + 1) rfl
+            have h2 := ih (M - (i + 2)) (by omega) (i + 2) rfl
+            dsimp only
+            rw [h1, h2, hvGrid (i + 1) (by omega) (by omega), hvGrid (i + 2) (by omega) (by omega)]
+            simp only [ButcherTableau.taylorStepNonauto_apply,
+              hvGrid (i + 1) (by omega) (by omega)]
+          · exact heq_step1 (by omega)
         · by_cases hm : i + 3 ≤ M
           · rw [storkTaylorRollout_step_two T v' grid hm, storkTaylorRollout_step_two T v grid hm]
             have h1 := ih (M - (i + 1)) (by omega) (i + 1) rfl
@@ -287,13 +246,7 @@ theorem storkTaylorRollout_eq_of_eq_on_evalList {s : ℕ} {E : Type*} [AddCommGr
               hvGrid (i + 1) (by omega) (by omega)]
           · by_cases hstep : i + 1 = M
             · exact heq_step1 hstep
-            · exact heq_ab2 (by omega)
-                (storkTaylorRollout_startUp_two T v' grid (by omega) xM)
-                (storkTaylorRollout_startUp_two T v grid (by omega) xM)
-                (storkTaylorRollout_startUp_two T v' grid (by omega) xM).symm
-                (storkTaylorRollout_startUp_two T v grid (by omega) xM).symm
-                (storkTaylorRollout_startUp_two T v' grid (by omega) xM).symm
-                (storkTaylorRollout_startUp_two T v grid (by omega) xM).symm
+            · exact heq_ab2 (by omega) (by simp only [TaylorOrder.toNat_two]; omega)
         · by_cases hm : i + 4 ≤ M
           · rw [storkTaylorRollout_step_three T v' grid hm,
               storkTaylorRollout_step_three T v grid hm]
@@ -309,13 +262,7 @@ theorem storkTaylorRollout_eq_of_eq_on_evalList {s : ℕ} {E : Type*} [AddCommGr
               hvGrid (i + 1) (by omega) (by omega)]
           · by_cases hstep : i + 1 = M
             · exact heq_step1 hstep
-            · exact heq_ab2 (by omega)
-                (storkTaylorRollout_startUp_three T v' grid (by omega) xM)
-                (storkTaylorRollout_startUp_three T v grid (by omega) xM)
-                (storkTaylorRollout_startUp_three T v' grid (by omega) xM).symm
-                (storkTaylorRollout_startUp_three T v grid (by omega) xM).symm
-                (storkTaylorRollout_startUp_three T v' grid (by omega) xM).symm
-                (storkTaylorRollout_startUp_three T v grid (by omega) xM).symm
+            · exact heq_ab2 (by omega) (by simp only [TaylorOrder.toNat_three]; omega)
   exact fun i ↦ hmain (M - i) i rfl
 
 /-- Total NFE call count `M * s` executed across `M` steps of `storkExactRollout`. -/
@@ -377,22 +324,22 @@ theorem storkExactRollout_eq_of_eq_on_evalList {s : ℕ} {E : Type*} [AddCommGro
         rw [hstages j.1 j rfl, hv _ (hmem_j j)]
   exact fun i ↦ hmain (M - i) i rfl
 
-/-- For `s ≥ 2` and `M ≥ 2`, the `M + 1` operational NFE evaluations of `storkTaylorRollout` are
+/-- For `s ≥ 2` and `M ≥ 1`, the `M` operational NFE evaluations of `storkTaylorRollout` are
 strictly fewer than the `M * s` evaluations of exact `s`-stage `storkExactRollout`
 (`fig:stork_pipeline`). -/
 theorem stork_nfe_lt_exact {s s' M : ℕ} {E : Type*} [AddCommGroup E] [Module ℝ E]
-    (T : ButcherTableau s) (T' : ButcherTableau s') (useFourPt : Bool)
-    (v v' : ℝ → E → E) (grid : ℕ → ℝ) (hs' : 2 ≤ s') (hM : 2 ≤ M) (xM : E) :
+    (T : ButcherTableau s) (T' : ButcherTableau s') (order : TaylorOrder)
+    (v v' : ℝ → E → E) (grid : ℕ → ℝ) (hs' : 2 ≤ s') (hM : 1 ≤ M) (xM : E) :
     (∀ [DecidableEq (ℝ × E)],
-      (storkTaylorEvalList T useFourPt v grid M xM).toFinset.card ≤ M + 1) ∧
-      (storkTaylorEvalList T useFourPt v grid M xM).length = M + 1 ∧
+      (storkTaylorEvalList T order v grid M xM).toFinset.card ≤ M) ∧
+      (storkTaylorEvalList T order v grid M xM).length = M ∧
       (storkExactEvalList T' v' grid M xM).length = M * s' ∧
-      (storkTaylorEvalList T useFourPt v grid M xM).length <
+      (storkTaylorEvalList T order v grid M xM).length <
         (storkExactEvalList T' v' grid M xM).length := by
-  have hcnt := stork_nfe_count T useFourPt v grid (M := M) (by omega) xM
+  have hcnt := stork_nfe_count T order v grid (M := M) hM xM
   have hex := storkExactEvalList_length T' v' grid M xM
   have hfin : ∀ [DecidableEq (ℝ × E)],
-      (storkTaylorEvalList T useFourPt v grid M xM).toFinset.card ≤ M + 1 := by
+      (storkTaylorEvalList T order v grid M xM).toFinset.card ≤ M := by
     intro _
     exact (List.toFinset_card_le _).trans_eq hcnt
   exact ⟨hfin, hcnt, hex, by rw [hcnt, hex]; nlinarith⟩
@@ -414,7 +361,7 @@ theorem forwardEulerTableau_taylorStepNonauto_eq {E : Type*} [AddCommGroup E] [M
 
 /-- For any explicit, node-consistent, order-`1` `1`-stage Butcher tableau `T : ButcherTableau 1`,
 `ButcherTableau.taylorStepNonauto T` collapses to the forward Euler step `y₀ + h • v t₀ y₀`
-(`main.tex:568`). -/
+(`iclr2026_conference.tex:958`). -/
 theorem taylorStepNonauto_one_eq_euler {E : Type*} [AddCommGroup E] [Module ℝ E]
     {T : ButcherTableau 1} (hOrd : T.IsOrderOne) (v : ℝ → E → E) (vApprox : Fin 1 → E)
     (t₀ h : ℝ) (y₀ : E) :
@@ -435,8 +382,8 @@ theorem ab2VarStep_uniform {E : Type*} [AddCommGroup E] [Module ℝ E] (v : ℝ 
   · have h1 : h ^ 2 / (2 * h) = (1 / 2 : ℝ) * h := by field_simp [hh]
     rw [h1, show (1 / 2 : ℝ) * h + h = (3 / 2 : ℝ) * h by ring]
 
-/-- **Erratum 6 (`main.tex:581`)**: literal two-step Adams–Bashforth formula displayed in Section
-4.2: `x_curr - (h / 2) • (f t x_curr + f (t + h) x_prev)`. -/
+/-- **Erratum 6 (`iclr2026_conference.tex:971`)**: literal two-step Adams–Bashforth formula
+displayed in Appendix D.2: `x_curr - (h / 2) • (f t x_curr + f (t + h) x_prev)`. -/
 noncomputable def literalSec4AB2Step {E : Type*} [AddCommGroup E] [Module ℝ E] (f : ℝ → E → E)
     (t h : ℝ) (x_prev x_curr : E) : E :=
   x_curr - (h / 2) • (f t x_curr + f (t + h) x_prev)
@@ -448,9 +395,9 @@ lemma literalSec4AB2Step_def {E : Type*} [AddCommGroup E] [Module ℝ E] (f : �
       x_curr - (h / 2) • (f t x_curr + f (t + h) x_prev) := by
   rfl
 
-/-- **Erratum 6 Disproof (`main.tex:581`)**: on `dx/dt = 2t` (`x(t) = t^2`), `literalSec4AB2Step`
-at `t = h` produces `-2 * h^2`, incurring local error `2 * h^2` relative to `x(0) = 0` and failing
-second-order accuracy `O(h^3)`, whereas `ab2VarStep` is exact (`= 0`). -/
+/-- **Erratum 6 Disproof (`iclr2026_conference.tex:971`)**: on `dx/dt = 2t` (`x(t) = t^2`),
+`literalSec4AB2Step` at `t = h` produces `-2 * h^2`, incurring local error `2 * h^2` relative to
+`x(0) = 0` and failing second-order accuracy `O(h^3)`, whereas `ab2VarStep` is exact (`= 0`). -/
 theorem not_literalSec4AB2_order_two :
     (∀ h : ℝ, literalSec4AB2Step (fun t (_ : ℝ) ↦ 2 * t) h h ((2 * h) ^ 2) (h ^ 2) = -2 * h ^ 2) ∧
     (∀ h : ℝ, ab2VarStep (fun t (_ : ℝ) ↦ 2 * t) (2 * h) h h h ((2 * h) ^ 2) (h ^ 2) = 0) ∧
@@ -482,10 +429,10 @@ theorem not_literalSec4AB2_order_two :
       _ = 1 := mul_one_div_cancel hC1.ne'
   linarith
 
-/-! ### Appendix A Stiff Demo Separation (`fig:app_stiff_demo`) and Stability Region Link -/
+/-! ### Appendix B Stiff Demo Separation (`fig:app_stiff_demo`) and Stability Region Link -/
 
-/-- Exact rational value `NumericalAnalysis.rkg2StabilityPoly 4 (-2) = 11 / 32` (`appendix.tex`,
-`fig:app_stiff_demo`). -/
+/-- Exact rational value `NumericalAnalysis.rkg2StabilityPoly 4 (-2) = 11 / 32`
+(`iclr2026_conference.tex:853-858`, `fig:app_stiff_demo`). -/
 theorem rkg2StabilityPoly_four_neg_two : NumericalAnalysis.rkg2StabilityPoly 4 (-2) = 11 / 32 := by
   have hw1 : NumericalAnalysis.rkg2W1 4 = 1 / 4 := by
     rw [NumericalAnalysis.rkg2W1_def]; norm_num
@@ -510,8 +457,8 @@ theorem rkg2StabilityPoly_four_neg_two : NumericalAnalysis.rkg2StabilityPoly 4 (
     show (1 : ℝ) + (1 / 4) * (-2) = 1 / 2 by norm_num, hc4]
   norm_num
 
-/-- **Figure `fig:app_stiff_demo` (`appendix.tex:16-21`)**: on `dx/dt = -20 * x`, `x(0) = 1`, with
-step `h = 1 / 10` (`10` steps on `[0, 1]`):
+/-- **Figure `fig:app_stiff_demo` (`iclr2026_conference.tex:844-858`)**: on `dx/dt = -20 * x`,
+`x(0) = 1`, with step `h = 1 / 10` (`10` steps on `[0, 1]`):
 1. Forward Euler oscillates as `(-1)^k` and Heun stays constant at `1`, so both incur error at
    least `1 - exp (-2)` for every `1 ≤ k`.
 2. `4`-stage RKG2 (`STORK-2` without Taylor) decays monotonically as `(11 / 32)^k`, staying
@@ -647,8 +594,8 @@ theorem rkg2StabilityPolyComplex_ofReal (s : ℕ) (z : ℝ) :
   push_cast
   rfl
 
-/-- **Figure `fig:region_of_abs` (`appendix.tex:40-53`)**: for every `s ≥ 2`, the entire real
-quadratic stability interval `[-ℓ_s, 0]` (`ℓ_s = (s + 4)(s - 1)/3`) embeds into
+/-- **Figure `fig:region_of_abs` (`iclr2026_conference.tex:877-890`)**: for every `s ≥ 2`, the
+entire real quadratic stability interval `[-ℓ_s, 0]` (`ℓ_s = (s + 4)(s - 1)/3`) embeds into
 `Dahlquist.stabilityRegion (rkg2StabilityPolyComplex s)`, and at `s = 4` contains `(-8 : ℂ)` which
 lies strictly outside Euler's stability region `Metric.closedBall (-1 : ℂ) 1`. -/
 theorem rkg2StabilityPoly_mem_stabilityRegion {s : ℕ} (hs : 2 ≤ s) {z : ℝ}

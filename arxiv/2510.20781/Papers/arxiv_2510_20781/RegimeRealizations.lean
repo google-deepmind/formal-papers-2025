@@ -40,10 +40,10 @@ tricritical transition ($\mu_{\mathrm{lead}} = 0$).
 
 ## Source correspondence
 
-- `\label{sec:Odelta3}` (`main.tex`, lines 625–636):
-  `\label{eqn:wna_rho_nonuniform}`, `\label{eqn:wna_sub_super_cond}`.
-- `\label{sec:numerical_results}` (`main.tex`, lines 638–695):
-  `\label{eqn:D_eg}`, and Figure 2 tricritical
+- Section 4.3 (`main.tex`, lines 625–636):
+  Eq. (4.46), Eq. (4.47).
+- Section 5 (`main.tex`, lines 638–695):
+  Eq. (5.1a), and Figure 2 tricritical
   threshold $\mu = 0$ (line 675).
 
 ## Formalization Notes

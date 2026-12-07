@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2509.16169"
     source_category: "arxiv"
     arxiv: "2509.16169"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2025-09-30"
     updated_date: "2025-10-01"
 
@@ -45,14 +45,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "Theorem 1 shifting-trick orbit term repair (-a * gamma_g(x, y) = eta([x, y])) and Section 3.1.3 (Eqs. (3.21)-(3.23)) sign-convention and 1/4-factor repair (combinedRightMomentum/combinedLeftMomentum vs the paper's additive r_f + N_f formula where [N_f, N_g] was flipped to [N_g, N_f], and (1/2) * int f'' g' = (1/4) c_3) documented in README.md under ## Formalization Notes."
+  divergences: "Theorem 1 shifting-trick orbit term repair (-a * gamma_g(x, y) = eta([x, y])), Section 3.1.3 (Eqs. (3.21)-(3.23)) sign-convention and 1/4-factor repair (combinedRightMomentum/combinedLeftMomentum vs the paper's additive r_f + N_f formula where [N_f, N_g] was flipped to [N_g, N_f], and (1/2) * int f'' g' = (1/4) c_3), and representation scope notes for Section 2.3.1 (smooth-manifold KKS symplectomorphism for finite-dimensional Lie groups in CoadjointOrbitSymplectic.lean alongside Banach/abstract group factorization and algebraic tangent-model KKS symplectomorphism with set-level orbit equality in SemidirectReduction.lean) and Section 3.0 (C^N-continuous 2-cocycle basis dim H^2_cont(g, R) = 3 via Fourier approximation) documented in README.md under ## Formalization Notes."
 
 review:
   status: "agent-reviewed"

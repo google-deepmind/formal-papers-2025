@@ -29,11 +29,17 @@ for `arXiv:2502.03265`.
   canonical `IntervalSubdivision 0 Tf`.
 - `Papers.arxiv_2502_03265.TimeGrid.equidistant`: equidistant time grid on `[0, T_f]` for
   `0 < T_f` and `2 \le N`.
+- `Papers.arxiv_2502_03265.ContinuousGridInterpolator`,
+  `Papers.arxiv_2502_03265.ContinuousGridInterpolator.sample`,
+  `Papers.arxiv_2502_03265.ContinuousGridInterpolator.piecewiseLinear`:
+  general continuous grid interpolation operator `\mathbf{I}_{\mathcal{T}}(x)` and sampling
+  `\mathbf{I}_{\mathcal{T}}(x)(\chi)` (Definition 2), together with its continuous piecewise
+  linear realization.
 - `Papers.arxiv_2502_03265.gridInterp`: continuous piecewise linear interpolation
   `\mathbf{I}_{\mathcal{T}}(x) : \mathbb{R} \to (\mathrm{Fin}\, d \to \mathbb{R})` of nodal data
   `x : \mathrm{Fin}\, N \times \mathrm{Fin}\, d \to \mathbb{R}` on a time grid `\mathcal{T}`.
-- `Papers.arxiv_2502_03265.gridSample`: grid sampling operator
-  `\mathbf{I}_{\mathcal{T}}(x)(\chi)` evaluating the interpolant on a target time grid `\chi`.
+- `Papers.arxiv_2502_03265.gridSample`: piecewise linear grid sampling operator
+  `\mathbf{I}_{\mathcal{T}}(x)(\chi)` evaluating `gridInterp` on a target time grid `\chi`.
 - `Papers.arxiv_2502_03265.interpMatrix`: linear interpolation matrix
   `\Phi_{\mathcal{T}_{\mathrm{src}}, \mathcal{T}_{\mathrm{dst}}}` representing `gridSample`.
 - `Papers.arxiv_2502_03265.lastStepExtract`: final-time-step block projection matrix
@@ -46,7 +52,9 @@ for `arXiv:2502.03265`.
 ## Source correspondence
 
 - Definition 1 (`waveformIterations.tex`, lines 22–26): `TimeGrid`.
-- Definition 2 (`waveformIterations.tex`, lines 30–32): `gridInterp`, `gridSample`,
+- Definition 2 (`waveformIterations.tex`, lines 30–32): `ContinuousGridInterpolator`,
+  `ContinuousGridInterpolator.sample`, `ContinuousGridInterpolator.sample_self`,
+  `ContinuousGridInterpolator.piecewiseLinear`, `gridInterp`, `gridSample`,
   `continuous_gridInterp`, `gridInterp_node`.
 - Linear interpolation matrices (`QuasiNewton.tex`, lines 110, 179–199): `interpMatrix`,
   `interpMatrix_mulVec`, `interpMatrix_self`, `lastStepExtract`,
@@ -54,7 +62,12 @@ for `arXiv:2502.03265`.
 
 ## Formalization Notes
 
-None.
+- Definition 2 (`waveformIterations.tex`, lines 30–32) is formalized in full generality via
+  `ContinuousGridInterpolator` (any interpolant continuous on `[0, T_f]` satisfying the nodal
+  interpolation property `\mathbf{I}_{\mathcal{T}}(x)(t_i) = x_i`). Matching Section 3.3
+  (`QuasiNewton.tex`, line 110, linear interpolation assumption), `gridInterp` and
+  `ContinuousGridInterpolator.piecewiseLinear` specialize Definition 2 to continuous piecewise
+  linear interpolation, from which the matrices `\Phi` and `\Theta` (`interpMatrix`) are built.
 -/
 
 public section
@@ -280,6 +293,73 @@ theorem gridSample_last {N_src N_dst d : ℕ} {Tf : ℝ}
     (x : Fin N_src × Fin d → ℝ) (j : Fin d) :
     gridSample 𝒯_src 𝒯_dst x (𝒯_dst.lastIdx, j) = x (𝒯_src.lastIdx, j) := by
   rw [gridSample_def, 𝒯_dst.nodes_lastIdx, gridInterp_last]
+
+/-- General continuous grid interpolation operator `\mathbf{I}_{\mathcal{T}}(x)`
+(Definition 2 of `waveformIterations.tex`, lines 30–32), mapping a time grid
+`\mathcal{T} \in \mathbb{R}^N` on `[0, T_f]` and nodal data `x \in \mathbb{R}^{d N}` to a
+continuous function on `[0, T_f]` that interpolates `x` at every grid node `t_i`. -/
+structure ContinuousGridInterpolator (d : ℕ) (Tf : ℝ) where
+  /-- Continuous interpolant `\mathbf{I}_{\mathcal{T}}(x) : \mathbb{R} \to \mathbb{R}^d`. -/
+  interp : ∀ {N : ℕ}, TimeGrid N Tf → (Fin N × Fin d → ℝ) → ℝ → (Fin d → ℝ)
+  /-- Continuity of `\mathbf{I}_{\mathcal{T}}(x)` on `[0, T_f]`. -/
+  continuousOn : ∀ {N : ℕ} (𝒯 : TimeGrid N Tf) (x : Fin N × Fin d → ℝ),
+    ContinuousOn (interp 𝒯 x) (Icc 0 Tf)
+  /-- Nodal interpolation condition `\mathbf{I}_{\mathcal{T}}(x)(t_i) = x_i`. -/
+  node_eq : ∀ {N : ℕ} (𝒯 : TimeGrid N Tf) (x : Fin N × Fin d → ℝ) (i : Fin N) (j : Fin d),
+    interp 𝒯 x (𝒯.nodes i) j = x (i, j)
+
+namespace ContinuousGridInterpolator
+
+/-- Grid sampling `\mathbf{I}_{\mathcal{T}}(x)(\chi)` of a general continuous interpolant on a
+target time grid `\chi \in \mathbb{R}^{N_{\mathrm{dst}}}`. -/
+@[expose] def sample {N_src N_dst d : ℕ} {Tf : ℝ}
+    (I : ContinuousGridInterpolator d Tf)
+    (𝒯_src : TimeGrid N_src Tf) (𝒯_dst : TimeGrid N_dst Tf)
+    (x : Fin N_src × Fin d → ℝ) : Fin N_dst × Fin d → ℝ :=
+  fun p ↦ I.interp 𝒯_src x (𝒯_dst.nodes p.1) p.2
+
+/-- Sampling a general continuous interpolant back onto the same grid `𝒯` is the identity map. -/
+@[simp]
+theorem sample_self {N d : ℕ} {Tf : ℝ}
+    (I : ContinuousGridInterpolator d Tf) (𝒯 : TimeGrid N Tf)
+    (x : Fin N × Fin d → ℝ) :
+    I.sample 𝒯 𝒯 x = x := by
+  funext ⟨i, j⟩
+  exact I.node_eq 𝒯 x i j
+
+/-- Sampling a general continuous interpolant at the final node `t_{N_{\mathrm{dst}}-1} = T_f`
+recovers the final nodal vector on `𝒯_src`. -/
+theorem sample_last {N_src N_dst d : ℕ} {Tf : ℝ}
+    (I : ContinuousGridInterpolator d Tf)
+    (𝒯_src : TimeGrid N_src Tf) (𝒯_dst : TimeGrid N_dst Tf)
+    (x : Fin N_src × Fin d → ℝ) (j : Fin d) :
+    I.sample 𝒯_src 𝒯_dst x (𝒯_dst.lastIdx, j) = x (𝒯_src.lastIdx, j) := by
+  calc I.sample 𝒯_src 𝒯_dst x (𝒯_dst.lastIdx, j)
+      = I.interp 𝒯_src x Tf j := by rw [sample, 𝒯_dst.nodes_lastIdx]
+    _ = I.interp 𝒯_src x (𝒯_src.nodes 𝒯_src.lastIdx) j :=
+        congrArg (fun t ↦ I.interp 𝒯_src x t j) 𝒯_src.nodes_lastIdx.symm
+    _ = x (𝒯_src.lastIdx, j) := I.node_eq 𝒯_src x 𝒯_src.lastIdx j
+
+/-- Continuous piecewise linear interpolation `gridInterp` as a `ContinuousGridInterpolator`
+(matching the linear interpolation specialization of Section 3.3, `QuasiNewton.tex`, line 110). -/
+@[expose] noncomputable def piecewiseLinear (d : ℕ) (Tf : ℝ) :
+    ContinuousGridInterpolator d Tf where
+  interp := @fun _ 𝒯 x ↦ gridInterp 𝒯 x
+  continuousOn := fun 𝒯 x ↦ (continuous_gridInterp 𝒯 x).continuousOn
+  node_eq := fun 𝒯 x i j ↦ gridInterp_node 𝒯 x i j
+
+@[simp]
+theorem piecewiseLinear_interp {N d : ℕ} {Tf : ℝ} (𝒯 : TimeGrid N Tf)
+    (x : Fin N × Fin d → ℝ) :
+    (piecewiseLinear d Tf).interp 𝒯 x = gridInterp 𝒯 x := rfl
+
+@[simp]
+theorem piecewiseLinear_sample {N_src N_dst d : ℕ} {Tf : ℝ}
+    (𝒯_src : TimeGrid N_src Tf) (𝒯_dst : TimeGrid N_dst Tf)
+    (x : Fin N_src × Fin d → ℝ) :
+    (piecewiseLinear d Tf).sample 𝒯_src 𝒯_dst x = gridSample 𝒯_src 𝒯_dst x := rfl
+
+end ContinuousGridInterpolator
 
 /-! ### 3. Linear interpolation matrices `\Phi` and `\Theta` -/
 

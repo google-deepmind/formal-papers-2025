@@ -1,5 +1,7 @@
 # Separation of the Initial Conditions in the Inverse Problem for 1D Non-Linear Tsunami Wave Run-Up Theory (`arXiv:2502.07793`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Alexei Rybkin, Oleksandr Bobrovnikov, Noah Palmer, Daniel Abramowicz, and Efim Pelinovsky**, *Separation of the initial conditions in the inverse problem for 1D non-linear tsunami wave run-up theory* (`arXiv:2502.07793`), verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms, zero `megatheorem` dependencies, and zero open-conjecture hypotheses.
 
 ## Formalization Notes

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jinghui Chen, Edward Furman, X. Sheldon
    Lin, "Static marginal expected shortfall: Systemic risk measurement under dependence
-   uncertainty", arXiv:2504.19953 (v1), https://arxiv.org/abs/2504.19953. Original paper
+   uncertainty", arXiv:2504.19953 (v2), https://arxiv.org/abs/2504.19953. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.Gaussian.Quantile
 
 This module formalizes Section 4 (`\label{linear condition}`) of Chen, Furman, and Lin,
 *Static marginal expected shortfall: Systemic risk measurement under dependence uncertainty*
-(`arXiv:2504.19953v1`), under standard Lean axioms.
+(`arXiv:2504.19953v2`), under standard Lean axioms.
 
 Specifically, when individual risks satisfy an affine conditional expectation relation
 $\mathbb{E}[X_j \mid S] = \alpha + \beta S$ almost surely given the aggregate risk $S$:
@@ -81,7 +81,7 @@ $\mathbb{E}[X_j \mid S] = \alpha + \beta S$ almost surely given the aggregate ri
   Proposition `\label{bivariate normal}` (Eq. `\eqref{risk bounds for normal risk}`),
   Theorem `\label{non-positive or negative}` (Eq. `\eqref{risk bounds for nonnegative risk}`),
   and Example `\label{unif example}` of `MES_under_dependence_uncertainty_v4.tex`
-  (`arXiv:2504.19953v1`).
+  (`arXiv:2504.19953v2`).
 
 ## Formalization notes
 

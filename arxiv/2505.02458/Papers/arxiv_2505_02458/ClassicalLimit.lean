@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anouar Kouraich, Chokri Manai, Simone
    Warzel, "The Quantum Random Energy Model is the Limit of Quantum $ p $-Spin Glasses",
-   arXiv:2505.02458 (v1), https://arxiv.org/abs/2505.02458. Original paper copyright (c) 2026
+   arXiv:2505.02458 (v2), https://arxiv.org/abs/2505.02458. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ import Papers.arxiv_2505_02458.LowerBound
 
 Proof of Proposition 1.1 (`\label{prop:Clpinfty}`, Equation (1.7)) of Kouraich, Manai, and
 Warzel, *The Quantum Random Energy Model is the Limit of Quantum $p$-Spin Glasses*
-(`arXiv:2505.02458v1`):
+(`arXiv:2505.02458v2`):
 
 1. **Upper bounds on the classical quenched pressure** (`expected_classicalPressure_le_half_sq`,
    `classicalPressure_sub_le_max_neg_energy`, `expected_classicalPressure_le_remPressure`,

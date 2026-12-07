@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marzia Mazzotta, Paola Stefanelli,
    Magdalena Wiertel, "Quasi racks, quasi bijective and quasi non-degenerate set-theoretic
-   solutions of the Yang-Baxter equation", arXiv:2512.04215 (v1),
+   solutions of the Yang-Baxter equation", arXiv:2512.04215 (v2),
    https://arxiv.org/abs/2512.04215, DOI: https://doi.org/10.1142/s0219498827501982. Original
    paper copyright (c) 2026 Marzia Mazzotta, Paola Stefanelli, Magdalena Wiertel, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -19,7 +19,7 @@ public import PaperLib.GroupTheory.Semigroup.RelativeInverse
 
 This module formalizes the core definitions and immediate algebraic API introduced in Sections 2
 and 3 of Mazzotta, Stefanelli, and Wiertel, *Quasi racks, quasi bijective and quasi
-non-degenerate set-theoretic solutions of the Yang--Baxter equation* (`arXiv:2512.04215v1`).
+non-degenerate set-theoretic solutions of the Yang--Baxter equation* (`arXiv:2512.04215v2`).
 
 ## Main declarations
 
@@ -42,21 +42,20 @@ non-degenerate set-theoretic solutions of the Yang--Baxter equation* (`arXiv:251
 
 ## Source correspondence
 
-- `arXiv:2512.04215v1`, Section 2 (`\label{sec: quasiracks}`, lines 553–830):
-  - Definition 2.1 (`\label{defn-quasi}`, lines 553–558): `IsQuasiBijective`.
-  - Definition 2.3 (`\label{defn-left-right-quasi}`, lines 570–591) & line 616:
+- `arXiv:2512.04215v2`, Section 2 (lines 553–830):
+  - Definition 2.1 (lines 553–558): `IsQuasiBijective`.
+  - Definition 2.3 (lines 570–591) & line 616:
     `IsQuasiLeftNondegenerate`, `IsQuasiRightNondegenerate`, `IsQuasiNondegenerate`,
     `IsQuasiLeftNondegenerate.comm_relInv`, `IsQuasiLeftNondegenerate.comm_relIdem`,
     `IsQuasiRightNondegenerate.comm_relInv`, `IsQuasiRightNondegenerate.comm_relIdem`.
-  - Definition 2.8 (`\label{def:quasi-rack}`, lines 646–659) & Lemma 2.23
-    (`\label{lemma_solu_meno}`, lines 1202–1217): `QuasiRack`, `QuasiQuandle`,
+  - Definition 2.8 (lines 646–659) & Lemma 2.23 (lines 1202–1217): `QuasiRack`, `QuasiQuandle`,
     `QuasiRack.relIdem_leftMul_comp`, `RightShelf`, `RightQuasiRack`.
-  - Definition 2.14 (`\label{def:derived_map}`, lines 824–830) & lines
+  - Definition 2.14 (lines 824–830) & lines
     320–324: `QuasiRack.derivedMap`, `QuasiRack.CondStar`, `QuasiRack.CondDoubleStar`,
     `QuasiRack.CondTripleStar`, `QuasiRack.derivedMap_quasiNondegenerate_of_isYBESolution`.
-- `arXiv:2512.04215v1`, Section 3 (`\label{Section3}`, lines 1351–1570):
+- `arXiv:2512.04215v2`, Section 3 (lines 1351–1570):
   - Derived binary operation (line 1354): `derivedShelfOp`, `derivedShelfOp_eq_invFun`.
-  - Conditions `\label{A}`, `\label{C}` & Remark 3.4:
+  - Conditions (A), (B), (C) (lines 1405, 1432, 1578) & Remark 3.4:
     `CondA`, `CondB`, `CondC`, `IsQuasiLeftRegularY1`.
 
 ## Formalization Notes
@@ -114,7 +113,7 @@ lemma isQuasiBijective_def (r : X × X → X × X) :
 
 /-- A set-theoretic YBE solution $r$ is *quasi left non-degenerate* if each $\lambda_x$ admits a
 commuting relative inverse whose idempotent $\lambda_x^0$ commutes with every $\lambda_y$
-(`\label{defn-left-right-quasi}`(1)). -/
+(Definition 2.3(1)). -/
 def IsQuasiLeftNondegenerate (r : X × X → X × X) : Prop :=
   IsYBESolution r ∧
     (∀ x : X, Function.HasRelInv (ybeLeft r x)) ∧
@@ -140,7 +139,7 @@ lemma isQuasiLeftNondegenerate_def (r : X × X → X × X) :
 
 /-- A set-theoretic YBE solution $r$ is *quasi right non-degenerate* if each $\rho_x$ admits a
 commuting relative inverse whose idempotent $\rho_x^0$ commutes with every $\rho_y$
-(`\label{defn-left-right-quasi}`(2)). -/
+(Definition 2.3(2)). -/
 def IsQuasiRightNondegenerate (r : X × X → X × X) : Prop :=
   IsYBESolution r ∧
     (∀ x : X, Function.HasRelInv (ybeRight r x)) ∧
@@ -165,7 +164,7 @@ lemma isQuasiRightNondegenerate_def (r : X × X → X × X) :
             ybeRight r y ∘ Function.relIdem (ybeRight r x)) := by rfl
 
 /-- A set-theoretic YBE solution $r$ is *quasi non-degenerate* if it is both quasi left and quasi
-right non-degenerate (`\label{defn-left-right-quasi}`(3)). -/
+right non-degenerate (Definition 2.3(3)). -/
 def IsQuasiNondegenerate (r : X × X → X × X) : Prop :=
   IsQuasiLeftNondegenerate r ∧ IsQuasiRightNondegenerate r
 

@@ -1,5 +1,7 @@
 # Adaptive Randomized Tensor Train Rounding Using Khatri–Rao Products (`arXiv:2511.03598`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the tensor-train (TT) rounding algorithms, complexity analyses, and
 Khatri–Rao product (KRP) Frobenius-norm concentration theory from *Adaptive Randomized Tensor Train
 Rounding Using Khatri–Rao Products*, proved under standard Lean axioms (`propext`,
@@ -12,7 +14,7 @@ Rounding Using Khatri–Rao Products*, proved under standard Lean axioms (`prope
   Saibaba, Bhisham Dev Verma
 - **Copyright**: Copyright © 2026 Hussam Al Daas, Grey Ballard, Laura Grigori, Mariana Martinez
   Aguilar, Arvind K. Saibaba, Bhisham Dev Verma (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.03598 (`arXiv:2511.03598`); DOI:
+- **Source**: https://arxiv.org/abs/2511.03598 (`arXiv:2511.03598v1`); DOI:
   https://doi.org/10.1137/25m181708x; SIAM Journal on Scientific Computing
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:

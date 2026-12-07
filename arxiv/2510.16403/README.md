@@ -1,5 +1,7 @@
 # Optimal Error Bounds for Generalized Two-Step Iterative Processes in Banach Spaces (`arXiv:2510.16403v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Applications of optimal error bounds for some generalized two-step iterative processes in Banach spaces*

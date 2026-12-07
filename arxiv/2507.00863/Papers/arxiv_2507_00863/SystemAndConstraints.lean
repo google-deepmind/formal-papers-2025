@@ -85,16 +85,15 @@ and Sections 3.2, 3.3, 3.5):
 ## Source correspondence
 
 Corresponds to `mainarXive.tex`:
-- Section 2, Equations `\eqref{eq:SystemContinous}` and
-  `\eqref{eq:System1}`, and Section 3.2: `ContinuousLTISystem`, `DiscreteLTISystem`,
-  `DiscreteLTISystem.stateTraj`, `DiscreteLTISystem.outputTraj`, `zohDiscretize`,
-  `zohDiscretize_B_eq_integral`, `zohDiscretize_B_eq_inv_mul`,
-  `zohDiscretize_exact_trajectory`, `isControllable_iff_kalmanRank`.
-- Section 2, Equations `\eqref{eq:constraints}`–`\eqref{eq:allConstraints}`: `stateBox` and
-  `inputBox` with convexity, closedness, compactness, nonemptiness, and interior properties.
-- Section 3.3, Equations `\eqref{eq:XConstraintsGUI}`–`\eqref{eq:UConstraintsGUI}`:
-  `extendedStateBox` and `extendedInputBox` supporting `⊤` (`Inf`) and `⊥` (`-Inf`) bounds.
-- Section 2, Equation `\eqref{eq:SteadyState}`, and Section 3.4 (Remarks 3.2 and 3.3):
+- Section 2 (Continuous- and Discrete-Time LTI Systems, Equations `(1)`–`(2)`) and Section 3.2:
+  `ContinuousLTISystem`, `DiscreteLTISystem`, `DiscreteLTISystem.stateTraj`,
+  `DiscreteLTISystem.outputTraj`, `zohDiscretize`, `zohDiscretize_B_eq_integral`,
+  `zohDiscretize_B_eq_inv_mul`, `zohDiscretize_exact_trajectory`, `isControllable_iff_kalmanRank`.
+- Section 2 (State/Input Box Constraints, Equations `(3)`–`(4)`): `stateBox` and `inputBox` with
+  convexity, closedness, compactness, nonemptiness, and interior properties.
+- Section 3.3 (Extended-Real Constraints, Equations `(8)`–`(9)`): `extendedStateBox` and
+  `extendedInputBox` supporting `⊤` (`Inf`) and `⊥` (`-Inf`) bounds.
+- Section 2 (Steady State Equation `(5)`) and Section 3.4 (Remarks 3.2 and 3.3):
   `IsSteadyState`, `IsAdmissibleReference`, `admissibleReferenceSet`,
   `stateTraj_eq_const_of_isSteadyState`, `outputTraj_eq_const_of_isSteadyState`,
   `convex_admissibleReferenceSet`, `isSteadyState_sub_iff`, and
@@ -106,7 +105,7 @@ Corresponds to `mainarXive.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Set
 open scoped Topology Matrix Matrix.Norms.L2Operator
@@ -123,13 +122,13 @@ input index `p`, and output index `m`. -/
 @[ext]
 structure ContinuousLTISystem (n p m : Type*) where
   /-- Continuous-time state matrix $A_c \in \mathbb{R}^{n \times n}$. -/
-  A_c : Matrix n n ℝ
+  Ac : Matrix n n ℝ
   /-- Continuous-time input matrix $B_c \in \mathbb{R}^{n \times p}$. -/
-  B_c : Matrix n p ℝ
+  Bc : Matrix n p ℝ
   /-- Continuous-time output matrix $C_c \in \mathbb{R}^{m \times n}$. -/
-  C_c : Matrix m n ℝ
+  Cc : Matrix m n ℝ
   /-- Continuous-time feedthrough matrix $D_c \in \mathbb{R}^{m \times p}$. -/
-  D_c : Matrix m p ℝ
+  Dc : Matrix m p ℝ
 
 /-- Discrete-time Linear Time-Invariant (LTI) system
 $x(k + 1) = A x(k) + B u(k)$, $y(k) = C x(k) + D u(k)$ with state index `n`,
@@ -147,7 +146,7 @@ structure DiscreteLTISystem (n p m : Type*) where
 
 /-- Discrete-time state trajectory $x(k)$ of `sys` starting from initial state `x₀` under
 input sequence `u : ℕ → p → ℝ`. -/
-def DiscreteLTISystem.stateTraj {n p m : Type*} [Fintype n] [Fintype p]
+@[expose] def DiscreteLTISystem.stateTraj {n p m : Type*} [Fintype n] [Fintype p]
     (sys : DiscreteLTISystem n p m) (x₀ : n → ℝ) (u : ℕ → p → ℝ) (k : ℕ) : n → ℝ :=
   Matrix.controlTrajectory sys.A sys.B x₀ u k
 
@@ -170,7 +169,7 @@ lemma DiscreteLTISystem.stateTraj_succ {n p m : Type*} [Fintype n] [Fintype p]
 
 /-- Discrete-time output trajectory $y(k) = C x(k) + D u(k)$ of `sys` starting from `x₀` under
 input sequence `u`. -/
-def DiscreteLTISystem.outputTraj {n p m : Type*} [Fintype n] [Fintype p]
+@[expose] def DiscreteLTISystem.outputTraj {n p m : Type*} [Fintype n] [Fintype p]
     (sys : DiscreteLTISystem n p m) (x₀ : n → ℝ) (u : ℕ → p → ℝ) (k : ℕ) : m → ℝ :=
   sys.C *ᵥ sys.stateTraj x₀ u k + sys.D *ᵥ u k
 
@@ -187,75 +186,75 @@ lemma DiscreteLTISystem.outputTraj_apply {n p m : Type*} [Fintype n] [Fintype p]
 
 /-- Zero-order hold (ZOH) discretization of a continuous-time LTI system `sys` with sampling
 period `ΔT`. -/
-noncomputable def zohDiscretize {n p m : Type*} [Fintype n] [DecidableEq n]
+@[expose] noncomputable def zohDiscretize {n p m : Type*} [Fintype n] [DecidableEq n]
     (sys : ContinuousLTISystem n p m) (ΔT : ℝ) : DiscreteLTISystem n p m where
-  A := Dynamics.zohStateMat sys.A_c ΔT
-  B := Dynamics.zohInputMat sys.A_c sys.B_c ΔT
-  C := sys.C_c
-  D := sys.D_c
+  A := Dynamics.zohStateMat sys.Ac ΔT
+  B := Dynamics.zohInputMat sys.Ac sys.Bc ΔT
+  C := sys.Cc
+  D := sys.Dc
 
 /-- Definitional unfolding of `zohDiscretize`. -/
 theorem zohDiscretize_def {n p m : Type*} [Fintype n] [DecidableEq n]
     (sys : ContinuousLTISystem n p m) (ΔT : ℝ) :
     zohDiscretize sys ΔT =
-      { A := Dynamics.zohStateMat sys.A_c ΔT
-        B := Dynamics.zohInputMat sys.A_c sys.B_c ΔT
-        C := sys.C_c
-        D := sys.D_c } := rfl
+      { A := Dynamics.zohStateMat sys.Ac ΔT
+        B := Dynamics.zohInputMat sys.Ac sys.Bc ΔT
+        C := sys.Cc
+        D := sys.Dc } := rfl
 
-/-- Discrete state matrix $A = \exp(A_c \Delta T)$ of `zohDiscretize sys ΔT`. -/
+/-- Discrete state matrix $A = \exp(Ac \Delta T)$ of `zohDiscretize sys ΔT`. -/
 @[simp, grind =]
 lemma zohDiscretize_A {n p m : Type*} [Fintype n] [DecidableEq n]
     (sys : ContinuousLTISystem n p m) (ΔT : ℝ) :
-    (zohDiscretize sys ΔT).A = Dynamics.zohStateMat sys.A_c ΔT := rfl
+    (zohDiscretize sys ΔT).A = Dynamics.zohStateMat sys.Ac ΔT := rfl
 
 /-- Discrete input matrix of `zohDiscretize sys ΔT`. -/
 @[simp, grind =]
 lemma zohDiscretize_B {n p m : Type*} [Fintype n] [DecidableEq n]
     (sys : ContinuousLTISystem n p m) (ΔT : ℝ) :
-    (zohDiscretize sys ΔT).B = Dynamics.zohInputMat sys.A_c sys.B_c ΔT := rfl
+    (zohDiscretize sys ΔT).B = Dynamics.zohInputMat sys.Ac sys.Bc ΔT := rfl
 
-/-- Discrete output matrix $C = C_c$ of `zohDiscretize sys ΔT`. -/
+/-- Discrete output matrix $C = Cc$ of `zohDiscretize sys ΔT`. -/
 @[simp, grind =]
 lemma zohDiscretize_C {n p m : Type*} [Fintype n] [DecidableEq n]
     (sys : ContinuousLTISystem n p m) (ΔT : ℝ) :
-    (zohDiscretize sys ΔT).C = sys.C_c := rfl
+    (zohDiscretize sys ΔT).C = sys.Cc := rfl
 
-/-- Discrete feedthrough matrix $D = D_c$ of `zohDiscretize sys ΔT`. -/
+/-- Discrete feedthrough matrix $D = Dc$ of `zohDiscretize sys ΔT`. -/
 @[simp, grind =]
 lemma zohDiscretize_D {n p m : Type*} [Fintype n] [DecidableEq n]
     (sys : ContinuousLTISystem n p m) (ΔT : ℝ) :
-    (zohDiscretize sys ΔT).D = sys.D_c := rfl
+    (zohDiscretize sys ΔT).D = sys.Dc := rfl
 
-/-- Integral representation $B = \bigl(\int_0^{\Delta T} e^{\tau A_c}\,d\tau\bigr) B_c$ for
+/-- Integral representation $B = \bigl(\int_0^{\Delta T} e^{\tau Ac}\,d\tau\bigr) Bc$ for
 the ZOH-discretized input matrix. -/
 theorem zohDiscretize_B_eq_integral {n p m : Type*} [Fintype n] [DecidableEq n]
     (sys : ContinuousLTISystem n p m) (ΔT : ℝ) :
     (zohDiscretize sys ΔT).B =
-      (∫ τ in (0 : ℝ)..ΔT, NormedSpace.exp (τ • sys.A_c)) * sys.B_c := by
-  rw [zohDiscretize_B, Dynamics.zohInputMat_eq_integral_exp_mul]
+      (∫ τ in (0 : ℝ)..ΔT, NormedSpace.exp (τ • sys.Ac)) * sys.Bc := by
+  rw [zohDiscretize_B sys ΔT, Dynamics.zohInputMat_eq_integral_exp_mul sys.Ac sys.Bc ΔT]
 
-/-- Closed-form matrix-inverse formula $B = A_c^{-1} (e^{A_c \Delta T} - I) B_c$ when $A_c$
-is invertible (`IsUnit sys.A_c`). -/
+/-- Closed-form matrix-inverse formula $B = Ac^{-1} (e^{Ac \Delta T} - I) Bc$ when $Ac$
+is invertible (`IsUnit sys.Ac`). -/
 theorem zohDiscretize_B_eq_inv_mul {n p m : Type*} [Fintype n] [DecidableEq n]
-    (sys : ContinuousLTISystem n p m) (ΔT : ℝ) (hA : IsUnit sys.A_c) :
+    (sys : ContinuousLTISystem n p m) (ΔT : ℝ) (hA : IsUnit sys.Ac) :
     (zohDiscretize sys ΔT).B =
-      (sys.A_c)⁻¹ * (Dynamics.zohStateMat sys.A_c ΔT - 1) * sys.B_c := by
-  have hdet : IsUnit sys.A_c.det := (Matrix.isUnit_iff_isUnit_det sys.A_c).mp hA
-  have hmul := Dynamics.mul_zohInputMat_add sys.A_c sys.B_c ΔT
-  have hsub : sys.A_c * Dynamics.zohInputMat sys.A_c sys.B_c ΔT =
-      (Dynamics.zohStateMat sys.A_c ΔT - 1) * sys.B_c := by
+      (sys.Ac)⁻¹ * (Dynamics.zohStateMat sys.Ac ΔT - 1) * sys.Bc := by
+  have hdet : IsUnit sys.Ac.det := (Matrix.isUnit_iff_isUnit_det sys.Ac).mp hA
+  have hmul := Dynamics.mul_zohInputMat_add sys.Ac sys.Bc ΔT
+  have hsub : sys.Ac * Dynamics.zohInputMat sys.Ac sys.Bc ΔT =
+      (Dynamics.zohStateMat sys.Ac ΔT - 1) * sys.Bc := by
     rw [Matrix.sub_mul, Matrix.one_mul]
     exact eq_sub_of_add_eq hmul
   rw [zohDiscretize_B, Matrix.mul_assoc]
   calc
-    Dynamics.zohInputMat sys.A_c sys.B_c ΔT
-        = 1 * Dynamics.zohInputMat sys.A_c sys.B_c ΔT := (Matrix.one_mul _).symm
-    _ = ((sys.A_c)⁻¹ * sys.A_c) * Dynamics.zohInputMat sys.A_c sys.B_c ΔT := by
-      rw [Matrix.nonsing_inv_mul sys.A_c hdet]
-    _ = (sys.A_c)⁻¹ * (sys.A_c * Dynamics.zohInputMat sys.A_c sys.B_c ΔT) :=
+    Dynamics.zohInputMat sys.Ac sys.Bc ΔT
+        = 1 * Dynamics.zohInputMat sys.Ac sys.Bc ΔT := (Matrix.one_mul _).symm
+    _ = ((sys.Ac)⁻¹ * sys.Ac) * Dynamics.zohInputMat sys.Ac sys.Bc ΔT := by
+      rw [Matrix.nonsing_inv_mul sys.Ac hdet]
+    _ = (sys.Ac)⁻¹ * (sys.Ac * Dynamics.zohInputMat sys.Ac sys.Bc ΔT) :=
       Matrix.mul_assoc _ _ _
-    _ = (sys.A_c)⁻¹ * ((Dynamics.zohStateMat sys.A_c ΔT - 1) * sys.B_c) := by rw [hsub]
+    _ = (sys.Ac)⁻¹ * ((Dynamics.zohStateMat sys.Ac ΔT - 1) * sys.Bc) := by rw [hsub]
 
 /-- Exact state trajectory matching between a continuous-time LTI solution driven by a
 piecewise-constant ZOH input on $[0, N \Delta T]$ and `(zohDiscretize sys ΔT).stateTraj` at
@@ -267,8 +266,8 @@ theorem zohDiscretize_exact_trajectory {n p m : Type*} [Fintype n] [DecidableEq 
     (hderiv : ∀ t ∈ Set.Ioo 0 ((N : ℝ) * ΔT) \
         (Dynamics.gridNodesFinset 0 ((N : ℝ) * ΔT) N : Set ℝ),
       HasDerivAt x
-        (sys.A_c *ᵥ x t +
-          sys.B_c *ᵥ Dynamics.piecewiseConstFun 0 ((N : ℝ) * ΔT) N u t) t) :
+        (sys.Ac *ᵥ x t +
+          sys.Bc *ᵥ Dynamics.piecewiseConstFun 0 ((N : ℝ) * ΔT) N u t) t) :
     ∀ k ≤ N, x ((k : ℝ) * ΔT) = (zohDiscretize sys ΔT).stateTraj (x 0) u k := by
   cases N with
   | zero =>
@@ -302,10 +301,10 @@ theorem zohDiscretize_exact_output_trajectory {n p m : Type*}
     (hderiv : ∀ t ∈ Set.Ioo 0 ((N : ℝ) * ΔT) \
         (Dynamics.gridNodesFinset 0 ((N : ℝ) * ΔT) N : Set ℝ),
       HasDerivAt x
-        (sys.A_c *ᵥ x t +
-          sys.B_c *ᵥ Dynamics.piecewiseConstFun 0 ((N : ℝ) * ΔT) N u t) t)
+        (sys.Ac *ᵥ x t +
+          sys.Bc *ᵥ Dynamics.piecewiseConstFun 0 ((N : ℝ) * ΔT) N u t) t)
     (hy : ∀ t, y t =
-      sys.C_c *ᵥ x t + sys.D_c *ᵥ Dynamics.piecewiseConstFun 0 ((N : ℝ) * ΔT) N u t) :
+      sys.Cc *ᵥ x t + sys.Dc *ᵥ Dynamics.piecewiseConstFun 0 ((N : ℝ) * ΔT) N u t) :
     ∀ k < N, y ((k : ℝ) * ΔT) = (zohDiscretize sys ΔT).outputTraj (x 0) u k := by
   intro k hk
   have hN : 0 < N := lt_of_le_of_lt (Nat.zero_le k) hk
@@ -391,7 +390,7 @@ private lemma nonempty_interior_realBox_iff {ι : Type*} [Finite ι] (bMin bMax 
 
 /-- Finite coordinate-box state constraint set
 $\mathcal{X} = \{x \in \mathbb{R}^n : \underline{x}_i \le x_i \le \bar{x}_i\}$. -/
-def stateBox {n : Type*} (xMin xMax : n → ℝ) : Set (n → ℝ) :=
+@[expose] def stateBox {n : Type*} (xMin xMax : n → ℝ) : Set (n → ℝ) :=
   {x | ∀ i, xMin i ≤ x i ∧ x i ≤ xMax i}
 
 /-- Definitional unfolding of `stateBox`. -/
@@ -439,7 +438,7 @@ theorem nonempty_interior_stateBox_iff {n : Type*} [Finite n] (xMin xMax : n →
 
 /-- Finite coordinate-box control input constraint set
 $\mathcal{U} = \{u \in \mathbb{R}^p : \underline{u}_i \le u_i \le \bar{u}_i\}$. -/
-def inputBox {p : Type*} (uMin uMax : p → ℝ) : Set (p → ℝ) :=
+@[expose] def inputBox {p : Type*} (uMin uMax : p → ℝ) : Set (p → ℝ) :=
   {u | ∀ i, uMin i ≤ u i ∧ u i ≤ uMax i}
 
 /-- Definitional unfolding of `inputBox`. -/
@@ -569,7 +568,7 @@ private lemma nonempty_preimage_extendedBox_iff {ι : Type*} (bMin bMax : ι →
 /-- Extended-real state constraint box in `n → ℝ` permitting finite bounds as well as `⊥`
 (`-Inf`) and `⊤` (`Inf`) endpoints, defined as the preimage of `BoxProjection.extendedBox` under
 `WithLp.toLp 2`. -/
-def extendedStateBox {n : Type*} (xMin xMax : n → EReal) : Set (n → ℝ) :=
+@[expose] def extendedStateBox {n : Type*} (xMin xMax : n → EReal) : Set (n → ℝ) :=
   (WithLp.toLp 2) ⁻¹' BoxProjection.extendedBox xMin xMax
 
 /-- Definitional unfolding of `extendedStateBox`. -/
@@ -618,7 +617,7 @@ theorem nonempty_extendedStateBox_iff {n : Type*} (xMin xMax : n → EReal) :
 /-- Extended-real control input constraint box in `p → ℝ` permitting finite bounds as well as `⊥`
 (`-Inf`) and `⊤` (`Inf`) endpoints, defined as the preimage of `BoxProjection.extendedBox` under
 `WithLp.toLp 2`. -/
-def extendedInputBox {p : Type*} (uMin uMax : p → EReal) : Set (p → ℝ) :=
+@[expose] def extendedInputBox {p : Type*} (uMin uMax : p → EReal) : Set (p → ℝ) :=
   (WithLp.toLp 2) ⁻¹' BoxProjection.extendedBox uMin uMax
 
 /-- Definitional unfolding of `extendedInputBox`. -/
@@ -672,7 +671,7 @@ section SteadyStatesAndReferences
 
 /-- Steady-state equilibrium relation for a discrete-time LTI system `sys` and reference `r`:
 $\bar{x}_r = A \bar{x}_r + B \bar{u}_r$ and $r = C \bar{x}_r + D \bar{u}_r$. -/
-def IsSteadyState {n p m : Type*} [Fintype n] [Fintype p]
+@[expose] def IsSteadyState {n p m : Type*} [Fintype n] [Fintype p]
     (sys : DiscreteLTISystem n p m) (r : m → ℝ) (xr : n → ℝ) (ur : p → ℝ) : Prop :=
   xr = sys.A *ᵥ xr + sys.B *ᵥ ur ∧ r = sys.C *ᵥ xr + sys.D *ᵥ ur
 
@@ -692,7 +691,7 @@ lemma isSteadyState_iff {n p m : Type*} [Fintype n] [Fintype p]
 /-- A reference signal `r` is steady-state admissible with respect to state constraints `X` and
 input constraints `U` if there exists a steady-state pair `(xr, ur)` for `r` lying strictly in
 `interior X × interior U`. -/
-def IsAdmissibleReference {n p m : Type*} [Fintype n] [Fintype p]
+@[expose] def IsAdmissibleReference {n p m : Type*} [Fintype n] [Fintype p]
     (sys : DiscreteLTISystem n p m) (X : Set (n → ℝ)) (U : Set (p → ℝ)) (r : m → ℝ) : Prop :=
   ∃ xr ur, IsSteadyState sys r xr ur ∧ xr ∈ interior X ∧ ur ∈ interior U
 
@@ -711,7 +710,7 @@ lemma isAdmissibleReference_iff {n p m : Type*} [Fintype n] [Fintype p]
 
 /-- The set $\mathcal{R} \subset \mathbb{R}^m$ of all steady-state admissible references for
 `sys` under state constraints `X` and input constraints `U`. -/
-def admissibleReferenceSet {n p m : Type*} [Fintype n] [Fintype p]
+@[expose] def admissibleReferenceSet {n p m : Type*} [Fintype n] [Fintype p]
     (sys : DiscreteLTISystem n p m) (X : Set (n → ℝ)) (U : Set (p → ℝ)) : Set (m → ℝ) :=
   {r | IsAdmissibleReference sys X U r}
 
@@ -884,19 +883,19 @@ theorem exists_distinct_steadyStates_witness :
     have h1 : xr₁ 1 = xr₂ 1 := congrFun (congrArg Prod.fst h) 1
     norm_num [xr₁, xr₂] at h1
 
-/-- Concrete 2-state, 2-input, 1-output continuous-time LTI witness with invertible `A_c`
+/-- Concrete 2-state, 2-input, 1-output continuous-time LTI witness with invertible `Ac`
 instantiating `ContinuousLTISystem`, `zohDiscretize`, and `zohDiscretize_B_eq_inv_mul`. -/
 theorem exists_continuousLTISystem_zoh_witness :
     ∃ (sys : ContinuousLTISystem (Fin 2) (Fin 2) (Fin 1)),
-      IsUnit sys.A_c ∧
+      IsUnit sys.Ac ∧
       (zohDiscretize sys 1).B =
-        (sys.A_c)⁻¹ * (Dynamics.zohStateMat sys.A_c 1 - 1) * sys.B_c := by
+        (sys.Ac)⁻¹ * (Dynamics.zohStateMat sys.Ac 1 - 1) * sys.Bc := by
   let sys : ContinuousLTISystem (Fin 2) (Fin 2) (Fin 1) :=
-    { A_c := !![-1, 0; 0, -2]
-      B_c := !![1, 0; 0, 1]
-      C_c := !![1, 1]
-      D_c := 0 }
-  have hA : IsUnit sys.A_c := by
+    { Ac := !![-1, 0; 0, -2]
+      Bc := !![1, 0; 0, 1]
+      Cc := !![1, 1]
+      Dc := 0 }
+  have hA : IsUnit sys.Ac := by
     rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
     simp [sys]
   exact ⟨sys, hA, zohDiscretize_B_eq_inv_mul sys 1 hA⟩

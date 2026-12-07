@@ -24,7 +24,7 @@ $$\mathbb{E}\left[\sup_{0 \le t \le T} \|\hat{R}(t) - R_\delta(t)\|_F^2\right]
   \le C_{\mathrm{lem1}}\, \delta^{1 - \epsilon}.$$
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -254,11 +254,13 @@ private theorem measurable_sSup_taspTraj_sub_eulerIto {n d : ℕ} {Ω : Type*}
       · subst ht_eq
         exact le_max_right _ _
       · have hm_lt : taspGridIndex T M t < M := by
-          have hdiv_nn : 0 ≤ t / δ := div_nonneg ht.1 hδ_pos.le
-          have hdiv_lt : t / δ < (M : ℝ) := by
-            rw [div_lt_iff₀ hδ_pos, mul_taspStepSize_self T hM]
-            exact ht_lt
-          exact (min_le_left _ _).trans_lt ((Nat.floor_lt hdiv_nn).mpr hdiv_lt)
+          have hmem := taspGridIndex_mem_Icc hT hM ht.1 ht.2
+          refine lt_of_le_of_ne hmem.1 fun heq ↦ ?_
+          have hle : T ≤ t := by
+            have h1 := hmem.2.1
+            rw [heq, mul_taspStepSize_self T hM] at h1
+            exact h1
+          exact not_le_of_gt ht_lt hle
         let m := taspGridIndex T M t
         have ht_lo : (m : ℝ) * δ ≤ t := (taspGridIndex_mem_Icc hT hM ht.1 ht.2).2.1
         have ht_hi : t ≤ ((m + 1 : ℕ) : ℝ) * δ := (taspGridIndex_mem_Icc hT hM ht.1 ht.2).2.2
@@ -269,7 +271,8 @@ private theorem measurable_sSup_taspTraj_sub_eulerIto {n d : ℕ} {Ω : Type*}
         have hval_eq : ‖(taspTraj BoI B R₀ T M W t ω : Matrix (Fin n) (Fin n) ℝ) -
             eulerItoGridProcess BoI B R₀ T M W t ω‖ ^ 2 =
             ‖(taspIterate BoI B R₀ T M W m ω : Matrix (Fin n) (Fin n) ℝ) - E_step m t ω‖ ^ 2 := by
-          have htr : taspTraj BoI B R₀ T M W t ω = taspIterate BoI B R₀ T M W m ω := rfl
+          have htr : taspTraj BoI B R₀ T M W t ω = taspIterate BoI B R₀ T M W m ω :=
+            taspTraj_def BoI B R₀ T M W t ω
           rw [htr, eulerItoGridProcess_eq_step_of_mem_Icc BoI B R₀ hT hm_lt W ht_lo ht_hi ω]
         have hle_fg : ‖(taspIterate BoI B R₀ T M W m ω : Matrix (Fin n) (Fin n) ℝ) -
             E_step m t ω‖ ^ 2 ≤ f_grid m ω :=
@@ -433,8 +436,16 @@ private theorem measurable_sSup_taspTraj_sub_eulerIto {n d : ℕ} {Ω : Type*}
       rw [heq_step]
       exact measurable_eulerItoGridProcess_at hmeas hBoI_meas hB_meas R₀ T M hRk_meas (q_pt k)
     exact measurable_frobenius_norm_sq (measurable_matrix_sub.comp ((hRk_meas m).prodMk hE_q))
-  have hg_T_meas : Measurable g_T :=
-    measurable_frobenius_norm_sq (measurable_matrix_sub.comp
+  have hg_T_meas : Measurable g_T := by
+    have hg_eq : g_T = fun ω ↦
+        ‖(taspIterate BoI B R₀ T M W (taspGridIndex T M T) ω :
+            Matrix (Fin n) (Fin n) ℝ) -
+          eulerItoGridProcess BoI B R₀ T M W T ω‖ ^ 2 := by
+      funext ω
+      dsimp only [g_T]
+      rw [taspTraj_def]
+    rw [hg_eq]
+    exact measurable_frobenius_norm_sq (measurable_matrix_sub.comp
       ((hRk_meas (taspGridIndex T M T)).prodMk
         (measurable_eulerItoGridProcess_at hmeas hBoI_meas hB_meas R₀ T M hRk_meas T)))
   have hfun_eq : (fun ω ↦ sSup ((fun t ↦
@@ -532,16 +543,19 @@ private theorem lemma1_tasp_sub_eulerIto_bound_measurable {n d : ℕ} {Ω : Type
     have hfive := frobenius_norm_sq_taspTraj_sub_eulerItoGrid_le BoI B R₀ T M W t ω
     dsimp only at hfive
     have hA_t : ‖∑ k ∈ Finset.range m, errorQuadDiag BoI B R₀ T M W k ω‖ ^ 2 ≤
-        taspErrorQuadDiagSup BoI B R₀ T M W ω :=
-      Finset.le_sup' (f := fun k ↦ ‖∑ r ∈ Finset.range k, errorQuadDiag BoI B R₀ T M W r ω‖ ^ 2)
-        hm_ic
+        taspErrorQuadDiagSup BoI B R₀ T M W ω := by
+      rw [taspErrorQuadDiagSup_def]
+      exact Finset.le_sup'
+        (f := fun k ↦ ‖∑ r ∈ Finset.range k, errorQuadDiag BoI B R₀ T M W r ω‖ ^ 2) hm_ic
     have hB_t : ‖∑ k ∈ Finset.range m, errorCrossAndHigher BoI B R₀ T M W k ω‖ ^ 2 ≤
-        taspErrorCrossHigherSup BoI B R₀ T M W ω :=
-      Finset.le_sup'
+        taspErrorCrossHigherSup BoI B R₀ T M W ω := by
+      rw [taspErrorCrossHigherSup_def]
+      exact Finset.le_sup'
         (f := fun k ↦ ‖∑ r ∈ Finset.range k, errorCrossAndHigher BoI B R₀ T M W r ω‖ ^ 2) hm_ic
     have hC_t : ‖∑ k ∈ Finset.range m, errorCorrectionRem BoI B R₀ T M W k ω‖ ^ 2 ≤
-        taspErrorCorrectionSup BoI B R₀ T M W ω :=
-      Finset.le_sup'
+        taspErrorCorrectionSup BoI B R₀ T M W ω := by
+      rw [taspErrorCorrectionSup_def]
+      exact Finset.le_sup'
         (f := fun k ↦ ‖∑ r ∈ Finset.range k, errorCorrectionRem BoI B R₀ T M W r ω‖ ^ 2) hm_ic
     have hD_t : ‖-((t - (m : ℝ) * δ) •
         ((taspIterate BoI B R₀ T M W m ω : Matrix (Fin n) (Fin n) ℝ) *
@@ -577,11 +591,10 @@ private theorem lemma1_tasp_sub_eulerIto_bound_measurable {n d : ℕ} {Ω : Type
         have hKe_nn : 0 ≤ Ke_pt := by positivity
         exact mul_nonneg hKe_nn (brownianMaxGridIncSq_nonneg W T M ω)
       · have hm_lt : m < M := by
-          have hdiv_nn : 0 ≤ t / δ := div_nonneg ht.1 hδ_pos.le
-          have hdiv_lt : t / δ < (M : ℝ) := by
-            rw [div_lt_iff₀ hδ_pos, mul_taspStepSize_self T hM]
-            exact ht_lt
-          exact (min_le_left _ _).trans_lt ((Nat.floor_lt hdiv_nn).mpr hdiv_lt)
+          refine lt_of_le_of_ne (Finset.mem_Iic.mp hm_ic) fun heq ↦ ?_
+          have h1 := ht_lo
+          rw [heq, mul_taspStepSize_self T hM] at h1
+          exact not_le_of_gt ht_lt h1
         rw [norm_neg, frobenius_norm_so_mul (taspIterate BoI B R₀ T M W m ω)]
         have htri : ‖∑ j : Fin d, (W j (Real.toNNReal t) ω - W j (taspGridTime T M m) ω) •
             B j (taspIterate BoI B R₀ T M W m ω : Matrix (Fin n) (Fin n) ℝ)‖ ≤

@@ -54,7 +54,7 @@ axioms.
   `nodeAvg_dogtZ_succ_sub_eq`, `xiGap_succ_add_grad_eq`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_21431
 
@@ -67,7 +67,7 @@ section ConsensusBasics
 variable {ι E E₁ E₂ : Type*}
 
 /-- Stack a single vector `x` identically across every node index in `ι`. -/
-def constVec (x : E) : PiLp 2 fun _ : ι ↦ E :=
+@[expose] def constVec (x : E) : PiLp 2 fun _ : ι ↦ E :=
   WithLp.toLp 2 fun _ ↦ x
 
 /-- Definitional expansion of `constVec`. -/
@@ -77,7 +77,7 @@ theorem constVec_def (x : E) : constVec (ι := ι) x = WithLp.toLp 2 (fun _ ↦ 
 @[simp] theorem constVec_apply (x : E) (i : ι) : constVec (ι := ι) x i = x := rfl
 
 /-- A stacked node vector is in consensus when all node coordinates are equal. -/
-def IsConsensus (X : PiLp 2 fun _ : ι ↦ E) : Prop :=
+@[expose] def IsConsensus (X : PiLp 2 fun _ : ι ↦ E) : Prop :=
   ∀ i j, X i = X j
 
 /-- Definitional equality for `IsConsensus`. -/
@@ -103,7 +103,7 @@ theorem isConsensus_iff_exists_constVec [Nonempty ι] (X : PiLp 2 fun _ : ι ↦
     exact isConsensus_constVec x
 
 /-- Global minimax objective obtained by averaging local objectives `f i` across all nodes. -/
-noncomputable def avgObj [Fintype ι] (f : ι → E₁ → E₂ → ℝ) (x : E₁) (y : E₂) : ℝ :=
+@[expose] noncomputable def avgObj [Fintype ι] (f : ι → E₁ → E₂ → ℝ) (x : E₁) (y : E₂) : ℝ :=
   (Fintype.card ι : ℝ)⁻¹ * ∑ i, f i x y
 
 /-- Definitional expansion of `avgObj`. -/
@@ -115,7 +115,7 @@ theorem avgObj_def [Fintype ι] (f : ι → E₁ → E₂ → ℝ) :
     avgObj f x y = (Fintype.card ι : ℝ)⁻¹ * ∑ i, f i x y := rfl
 
 /-- Decentralized minimax objective evaluated on node-indexed primal and dual stacks. -/
-noncomputable def decentralizedObj [Fintype ι] (f : ι → E₁ → E₂ → ℝ)
+@[expose] noncomputable def decentralizedObj [Fintype ι] (f : ι → E₁ → E₂ → ℝ)
     (X : PiLp 2 fun _ : ι ↦ E₁) (Y : PiLp 2 fun _ : ι ↦ E₂) : ℝ :=
   (Fintype.card ι : ℝ)⁻¹ * ∑ i, f i (X i) (Y i)
 
@@ -185,7 +185,7 @@ section NodeAverage
 variable {ι E : Type*} [Fintype ι] [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- Uniform average of a stacked node vector across all nodes in `ι`. -/
-noncomputable def nodeAvg (X : PiLp 2 fun _ : ι ↦ E) : E :=
+@[expose] noncomputable def nodeAvg (X : PiLp 2 fun _ : ι ↦ E) : E :=
   (Fintype.card ι : ℝ)⁻¹ • ∑ i, X i
 
 /-- Definitional expansion of `nodeAvg`. -/
@@ -308,7 +308,7 @@ section AvgGradients
 variable {ι E₁ E₂ : Type*} [Fintype ι]
 
 /-- Uniform average of the local primal partial gradients across all nodes. -/
-noncomputable def avgGradX [AddCommMonoid E₁] [Module ℝ E₁]
+@[expose] noncomputable def avgGradX [AddCommMonoid E₁] [Module ℝ E₁]
     (gx : ι → E₁ → E₂ → E₁) (x : E₁) (y : E₂) : E₁ :=
   (Fintype.card ι : ℝ)⁻¹ • ∑ i, gx i x y
 
@@ -322,7 +322,7 @@ theorem avgGradX_def [AddCommMonoid E₁] [Module ℝ E₁] (gx : ι → E₁ �
     avgGradX gx x y = (Fintype.card ι : ℝ)⁻¹ • ∑ i, gx i x y := rfl
 
 /-- Uniform average of the local dual partial gradients across all nodes. -/
-noncomputable def avgGradY [AddCommMonoid E₂] [Module ℝ E₂]
+@[expose] noncomputable def avgGradY [AddCommMonoid E₂] [Module ℝ E₂]
     (gy : ι → E₁ → E₂ → E₂) (x : E₁) (y : E₂) : E₂ :=
   (Fintype.card ι : ℝ)⁻¹ • ∑ i, gy i x y
 
@@ -345,7 +345,7 @@ variable [NormedAddCommGroup E₂] [InnerProductSpace ℝ E₂]
 
 /-- A minimax objective `f : E₁ → E₂ → ℝ` is `μ`-strongly convex in `x` and `μ`-strongly
 concave in `y` with `μ > 0`. -/
-def IsStronglyConvexConcave (μ : ℝ) (f : E₁ → E₂ → ℝ) : Prop :=
+@[expose] def IsStronglyConvexConcave (μ : ℝ) (f : E₁ → E₂ → ℝ) : Prop :=
   0 < μ ∧
     (∀ y, StrongConvexOn Set.univ μ fun x ↦ f x y) ∧
     (∀ x, StrongConcaveOn Set.univ μ fun y ↦ f x y)
@@ -436,6 +436,7 @@ theorem le_add_inner_sub_half_of_strongConcave {E : Type*} [NormedAddCommGroup E
   linarith
 
 /-- Joint `L`-smoothness of `f : E₁ → E₂ → ℝ` with partial gradients `gx` and `gy`. -/
+@[expose]
 def HasJointLipschitzGrad (L : ℝ) (f : E₁ → E₂ → ℝ) (gx : E₁ → E₂ → E₁) (gy : E₁ → E₂ → E₂) :
     Prop :=
   0 < L ∧
@@ -584,7 +585,7 @@ section ConsensusGap
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Squared spectral mixing rate `‖W - J‖₂²` of a gossip matrix `W`. -/
-noncomputable def spectralGapSq (W : Matrix ι ι ℝ) : ℝ :=
+@[expose] noncomputable def spectralGapSq (W : Matrix ι ι ℝ) : ℝ :=
   ‖Matrix.toEuclideanCLM (n := ι) (𝕜 := ℝ) (W - Matrix.completeConsensus ι)‖ ^ 2
 
 /-- Definitional expansion of `spectralGapSq`. -/
@@ -596,7 +597,7 @@ theorem spectralGapSq_def (W : Matrix ι ι ℝ) :
 theorem spectralGapSq_nonneg (W : Matrix ι ι ℝ) : 0 ≤ spectralGapSq W := sq_nonneg _
 
 /-- Graph mixing hypothesis: `W` is doubly stochastic with consensus gap `‖W - J‖₂² < 1`. -/
-def HasConsensusGap (W : Matrix ι ι ℝ) : Prop :=
+@[expose] def HasConsensusGap (W : Matrix ι ι ℝ) : Prop :=
   W ∈ doublyStochastic ℝ ι ∧ spectralGapSq W < 1
 
 /-- Definitional equality for `HasConsensusGap`. -/
@@ -666,7 +667,7 @@ product. -/
 abbrev JointSpace (E₁ E₂ : Type*) := WithLp 2 (E₁ × E₂)
 
 /-- Monotone saddle gradient operator `(x, y) ↦ (gx x y, -gy x y)` on `JointSpace E₁ E₂`. -/
-def saddleGrad [Neg E₂] (gx : E₁ → E₂ → E₁) (gy : E₁ → E₂ → E₂) (z : JointSpace E₁ E₂) :
+@[expose] def saddleGrad [Neg E₂] (gx : E₁ → E₂ → E₁) (gy : E₁ → E₂ → E₂) (z : JointSpace E₁ E₂) :
     JointSpace E₁ E₂ :=
   WithLp.toLp 2 (gx (WithLp.ofLp z).1 (WithLp.ofLp z).2,
     -gy (WithLp.ofLp z).1 (WithLp.ofLp z).2)
@@ -685,7 +686,7 @@ theorem saddleGrad_def [Neg E₂] (gx : E₁ → E₂ → E₁) (gy : E₁ → E
         -gy (WithLp.ofLp z).1 (WithLp.ofLp z).2) := rfl
 
 /-- Global average saddle gradient operator across all nodes in `ι`. -/
-noncomputable def avgSaddleGrad [Fintype ι] [AddCommMonoid E₁] [Module ℝ E₁]
+@[expose] noncomputable def avgSaddleGrad [Fintype ι] [AddCommMonoid E₁] [Module ℝ E₁]
     [AddCommGroup E₂] [Module ℝ E₂] (gx : ι → E₁ → E₂ → E₁) (gy : ι → E₁ → E₂ → E₂)
     (z : JointSpace E₁ E₂) : JointSpace E₁ E₂ :=
   saddleGrad (avgGradX gx) (avgGradY gy) z
@@ -896,7 +897,7 @@ variable [NormedAddCommGroup E₂] [InnerProductSpace ℝ E₂]
 
 /-- Repaired proximal-gradient-tracking surrogate objective with concave dual regularization
 `-(1 / (2 * γ)) * ‖y - yk‖ ^ 2`. -/
-noncomputable def surrogateObj (f : E₁ → E₂ → ℝ) (gx : E₁ → E₂ → E₁) (gy : E₁ → E₂ → E₂)
+@[expose] noncomputable def surrogateObj (f : E₁ → E₂ → ℝ) (gx : E₁ → E₂ → E₁) (gy : E₁ → E₂ → E₂)
     (γ : ℝ) (xk pk : E₁) (yk qk : E₂) (x : E₁) (y : E₂) : ℝ :=
   f x y + (1 / (2 * γ)) * ‖x - xk‖ ^ 2 - (1 / (2 * γ)) * ‖y - yk‖ ^ 2 +
     ⟪pk - gx xk yk, x - xk⟫_ℝ + ⟪qk - gy xk yk, y - yk⟫_ℝ
@@ -917,6 +918,7 @@ theorem surrogateObj_def (f : E₁ → E₂ → ℝ) (gx : E₁ → E₂ → E�
 
 /-- Literal source surrogate objective with a positive sign on the dual quadratic penalty
 `+(1 / (2 * γ)) * ‖y - yk‖ ^ 2`. -/
+@[expose]
 noncomputable def sourceSurrogateObj (f : E₁ → E₂ → ℝ) (gx : E₁ → E₂ → E₁) (gy : E₁ → E₂ → E₂)
     (γ : ℝ) (xk pk : E₁) (yk qk : E₂) (x : E₁) (y : E₂) : ℝ :=
   f x y + (1 / (2 * γ)) * ‖x - xk‖ ^ 2 + (1 / (2 * γ)) * ‖y - yk‖ ^ 2 +
@@ -1068,7 +1070,7 @@ section StackedGradients
 variable {ι E₁ E₂ : Type*}
 
 /-- Stacked joint saddle gradient evaluated nodewise on a stacked primal-dual vector `Z`. -/
-def stackedGrad [Neg E₂] (gx : ι → E₁ → E₂ → E₁) (gy : ι → E₁ → E₂ → E₂)
+@[expose] def stackedGrad [Neg E₂] (gx : ι → E₁ → E₂ → E₁) (gy : ι → E₁ → E₂ → E₂)
     (Z : PiLp 2 fun _ : ι ↦ JointSpace E₁ E₂) : PiLp 2 fun _ : ι ↦ JointSpace E₁ E₂ :=
   WithLp.toLp 2 fun i ↦ saddleGrad (gx i) (gy i) (Z i)
 
@@ -1082,7 +1084,7 @@ theorem stackedGrad_def [Neg E₂] (gx : ι → E₁ → E₂ → E₁) (gy : ι
     stackedGrad gx gy Z i = saddleGrad (gx i) (gy i) (Z i) := rfl
 
 /-- Stacked primal partial gradients evaluated nodewise on `Z`. -/
-def stackedGradX (gx : ι → E₁ → E₂ → E₁) (Z : PiLp 2 fun _ : ι ↦ JointSpace E₁ E₂) :
+@[expose] def stackedGradX (gx : ι → E₁ → E₂ → E₁) (Z : PiLp 2 fun _ : ι ↦ JointSpace E₁ E₂) :
     PiLp 2 fun _ : ι ↦ E₁ :=
   WithLp.toLp 2 fun i ↦ gx i (WithLp.ofLp (Z i)).1 (WithLp.ofLp (Z i)).2
 
@@ -1097,7 +1099,7 @@ theorem stackedGradX_def (gx : ι → E₁ → E₂ → E₁) :
     stackedGradX gx Z i = gx i (WithLp.ofLp (Z i)).1 (WithLp.ofLp (Z i)).2 := rfl
 
 /-- Stacked dual partial gradients evaluated nodewise on `Z`. -/
-def stackedGradY (gy : ι → E₁ → E₂ → E₂) (Z : PiLp 2 fun _ : ι ↦ JointSpace E₁ E₂) :
+@[expose] def stackedGradY (gy : ι → E₁ → E₂ → E₂) (Z : PiLp 2 fun _ : ι ↦ JointSpace E₁ E₂) :
     PiLp 2 fun _ : ι ↦ E₂ :=
   WithLp.toLp 2 fun i ↦ gy i (WithLp.ofLp (Z i)).1 (WithLp.ofLp (Z i)).2
 
@@ -1173,7 +1175,7 @@ variable (γ : ℝ) (z0 : PiLp 2 fun _ : ι ↦ JointSpace E₁ E₂)
 
 /-- Joint recursive state `(Z_k, Z_{k-1}, R_k)` of the Distributed Optimistic Gradient Tracking
 (DOGT) algorithm with mixing matrix `W`, step size `γ`, and initial point `z0`. -/
-noncomputable def dogtState :
+@[expose] noncomputable def dogtState :
     ℕ → (PiLp 2 fun _ : ι ↦ JointSpace E₁ E₂) ×
         (PiLp 2 fun _ : ι ↦ JointSpace E₁ E₂) ×
         (PiLp 2 fun _ : ι ↦ JointSpace E₁ E₂)
@@ -1187,15 +1189,15 @@ noncomputable def dogtState :
     (znext, st.1, rnext)
 
 /-- Joint primal-dual DOGT iterate `Z_k`. -/
-noncomputable def dogtZ (k : ℕ) : PiLp 2 fun _ : ι ↦ JointSpace E₁ E₂ :=
+@[expose] noncomputable def dogtZ (k : ℕ) : PiLp 2 fun _ : ι ↦ JointSpace E₁ E₂ :=
   (dogtState W gx gy γ z0 k).1
 
 /-- Previous joint DOGT iterate `Z_{k-1}`, with `Z_{-1} = z0` at `k = 0`. -/
-noncomputable def dogtZPrev (k : ℕ) : PiLp 2 fun _ : ι ↦ JointSpace E₁ E₂ :=
+@[expose] noncomputable def dogtZPrev (k : ℕ) : PiLp 2 fun _ : ι ↦ JointSpace E₁ E₂ :=
   (dogtState W gx gy γ z0 k).2.1
 
 /-- Joint gradient-tracking DOGT iterate `R_k = (P_k, -Q_k)`. -/
-noncomputable def dogtR (k : ℕ) : PiLp 2 fun _ : ι ↦ JointSpace E₁ E₂ :=
+@[expose] noncomputable def dogtR (k : ℕ) : PiLp 2 fun _ : ι ↦ JointSpace E₁ E₂ :=
   (dogtState W gx gy γ z0 k).2.2
 
 /-- Initial joint DOGT iterate equals `z0`. -/
@@ -1229,19 +1231,19 @@ theorem dogtR_succ (k : ℕ) :
           stackedGrad gx gy (dogtZ W gx gy γ z0 k)) := rfl
 
 /-- Primal component `X_k` of the DOGT iterate `Z_k`. -/
-noncomputable def dogtX (k : ℕ) : PiLp 2 fun _ : ι ↦ E₁ :=
+@[expose] noncomputable def dogtX (k : ℕ) : PiLp 2 fun _ : ι ↦ E₁ :=
   WithLp.toLp 2 fun i ↦ (WithLp.ofLp (dogtZ W gx gy γ z0 k i)).1
 
 /-- Dual component `Y_k` of the DOGT iterate `Z_k`. -/
-noncomputable def dogtY (k : ℕ) : PiLp 2 fun _ : ι ↦ E₂ :=
+@[expose] noncomputable def dogtY (k : ℕ) : PiLp 2 fun _ : ι ↦ E₂ :=
   WithLp.toLp 2 fun i ↦ (WithLp.ofLp (dogtZ W gx gy γ z0 k i)).2
 
 /-- Primal gradient-tracking component `P_k` of `R_k`. -/
-noncomputable def dogtP (k : ℕ) : PiLp 2 fun _ : ι ↦ E₁ :=
+@[expose] noncomputable def dogtP (k : ℕ) : PiLp 2 fun _ : ι ↦ E₁ :=
   WithLp.toLp 2 fun i ↦ (WithLp.ofLp (dogtR W gx gy γ z0 k i)).1
 
 /-- Dual gradient-tracking component `Q_k` given by negating the second block of `R_k`. -/
-noncomputable def dogtQ (k : ℕ) : PiLp 2 fun _ : ι ↦ E₂ :=
+@[expose] noncomputable def dogtQ (k : ℕ) : PiLp 2 fun _ : ι ↦ E₂ :=
   WithLp.toLp 2 fun i ↦ -(WithLp.ofLp (dogtR W gx gy γ z0 k i)).2
 
 /-- Nodewise evaluation of `dogtX`. -/
@@ -1333,7 +1335,7 @@ theorem dogtQ_succ (k : ℕ) :
   congr 1; abel
 
 /-- Optimality-gap vector `Ξ_k = z̄_k - γ (ḡ_k - ḡ_{k-1}) - zStar`. -/
-noncomputable def xiGap (zStar : JointSpace E₁ E₂) (k : ℕ) : JointSpace E₁ E₂ :=
+@[expose] noncomputable def xiGap (zStar : JointSpace E₁ E₂) (k : ℕ) : JointSpace E₁ E₂ :=
   nodeAvg (dogtZ W gx gy γ z0 k) -
     γ • (nodeAvg (stackedGrad gx gy (dogtZ W gx gy γ z0 k)) -
       nodeAvg (stackedGrad gx gy (dogtZPrev W gx gy γ z0 k))) - zStar

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nadja Vater, Katherine Rossella Foglia,
    Vittorio Colao, Alfio Borzì, "A Low-Rank Symplectic Gradient Adjustment Method for Computing
-   Nash Equilibria", arXiv:2510.25716 (v1), https://arxiv.org/abs/2510.25716v1. Original paper
+   Nash Equilibria", arXiv:2510.25716 (v2), https://arxiv.org/abs/2510.25716v2. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2510_25716.QuadraticGames
 This module formalizes the local linear convergence theorems for the Low-Rank Symplectic Gradient
 Adjustment (LRSGA) method from Vater, Foglia, Colao, and Borzì,
 *A Low-Rank Symplectic Gradient Adjustment Method for Computing Nash Equilibria*
-(`arXiv:2510.25716v1`, Section 5):
+(`arXiv:2510.25716v2`, Section 5):
 
 * Local linear convergence of LRSGA under spectral contractivity of the frozen-skew comparison map
   (`theorem:sga-approx-conv-specnrmbound`, `lrsga_local_linear_convergence_specNorm`).

@@ -16,7 +16,7 @@ public import Papers.arxiv_2511_03708.OracleRates.OnlineLower
 public import Papers.arxiv_2511_03708.OracleRates.Lower
 
 /-!
-# Oracle Minimax Regret Bounds (`Proposition 2` and `Theorem 5`)
+# Oracle Minimax Regret Bounds (`Proposition 2` and `Proposition 8`)
 
 Combines the infinite-margin (`α = ∞`) and finite-margin (`α ≤ d / β`) oracle minimax upper and
 lower bounds into `thm_lower_bound_extend` and
@@ -29,9 +29,9 @@ lower bounds into `thm_lower_bound_extend` and
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.03708v1`):
-- Section 2.2
-- Appendix A.1–A.4
+From `main.tex` (`arXiv:2511.03708v2`):
+- Section 2.2 (`Proposition 2`, lines 424–430)
+- Appendix A.1–A.4 (`Proposition 8`, lines 2073–2084)
 -/
 
 public section
@@ -40,7 +40,7 @@ open scoped ENNReal NNReal
 
 namespace Papers.arxiv_2511_03708
 
-/-- **Theorem 5**: combined two-sided minimax rate for
+/-- **Proposition 8** (`main.tex:2073–2084`): combined two-sided minimax rate for
 finite-margin contextual bandits (`α ≤ d / β`). -/
 theorem thm_lower_bound_extend {d : ℕ} (hd : 1 ≤ d)
     {β L cLow cHigh δ₀ D₀ : ℝ} (hβ0 : 0 < β) (hβ1 : β ≤ 1) (hL : 0 < L)

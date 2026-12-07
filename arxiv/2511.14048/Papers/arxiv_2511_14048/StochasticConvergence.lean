@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 This module completes the formalization of Section 3.2 of Zifan Wang, Georgios Pantazis, Sergio
 Grammatico, Michael M. Zavlanos, and Karl H. Johansson, *Wasserstein Distributionally Robust Nash
-Equilibrium Seeking with Heterogeneous Data: A Lagrangian Approach* (`arXiv:2511.14048v1`), in Lean
+Equilibrium Seeking with Heterogeneous Data: A Lagrangian Approach* (`arXiv:2511.14048v2`), in Lean
 with standard axioms (building on `Papers.arxiv_2511_14048.StochasticContraction`):
 
 1. **Ergodic $\mathcal{O}(1/\sqrt{T} + \epsilon)$ convergence rates (Theorem 13)**: telescoped

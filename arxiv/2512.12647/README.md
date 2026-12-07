@@ -1,5 +1,7 @@
 # Expected Values for SUSY Hierarchies of Jaynes-Cummings Hamiltonians (`arXiv:2512.12647v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Expected values for SUSY hierarchies of Jaynes-Cummings Hamiltonians* (`arXiv:2512.12647v3`) in namespace `Papers.arxiv_2512_12647`. All analytical definitions, excitation-number symmetry and spectral results, supersymmetric intertwining laws, unitary time-evolution formulas, atomic-inversion series and revival-time estimates, and field ladder / quadrature expectation identities in Sections 1–5 of `26_JCarxiv_revised2.tex` are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero extra axioms. Figures 1–11 in the source are numerical energy-level, time-evolution, expectation-value, and period plots rather than diagram-defined constructions; their parameter configurations and underlying closed-form equations are verified analytically, while the numerical plots themselves are not rendered.
 
 ## Source & Attribution

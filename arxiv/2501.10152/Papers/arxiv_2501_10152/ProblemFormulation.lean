@@ -18,7 +18,7 @@ public import Papers.arxiv_2501_10152.Divergences
 Smoothed point-mass and uniform hypotheses, quantum and classical output ensembles, symmetric and
 asymmetric error-exponent utilities, and optimal quantum and classical privacy-utility trade-offs
 (PUTs) together with boundedness and nonemptiness guarantees, corresponding to Section III of Nam,
-Park, Lee, and Bae (`arXiv:2501.10152v1`).
+Park, Lee, and Bae (`arXiv:2501.10152v4`).
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ Park, Lee, and Bae (`arXiv:2501.10152v1`).
 ## Source correspondence
 
 - `draft.tex`, Section `\label{sec:prob_formulation}`
-  (`arXiv:2501.10152v1`).
+  (`arXiv:2501.10152v4`).
 
 ## Formalization Notes
 

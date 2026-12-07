@@ -33,7 +33,7 @@ Euler–Itô grid process $R_\delta(t)$ in Xi Wang and Victor Solo,
   correction remainder ($\mathcal{O}(\delta^2)$).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -121,6 +121,39 @@ def taspErrorCorrectionSup {n d : ℕ} {Ω : Type*}
     (W : Fin d → ℝ≥0 → Ω → ℝ) (ω : Ω) : ℝ :=
   (Finset.Iic M).sup' ⟨0, Finset.mem_Iic.mpr (Nat.zero_le M)⟩ fun m ↦
     ‖∑ k ∈ Finset.range m, errorCorrectionRem BoI B R₀ T M W k ω‖ ^ 2
+
+/-- Definitional expansion of `taspErrorQuadDiagSup`. -/
+theorem taspErrorQuadDiagSup_def {n d : ℕ} {Ω : Type*}
+    (BoI : Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ)
+    (B : Fin d → Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ)
+    (R₀ : Matrix.specialOrthogonalGroup (Fin n) ℝ) (T : ℝ) (M : ℕ)
+    (W : Fin d → ℝ≥0 → Ω → ℝ) (ω : Ω) :
+    taspErrorQuadDiagSup BoI B R₀ T M W ω =
+      (Finset.Iic M).sup' ⟨0, Finset.mem_Iic.mpr (Nat.zero_le M)⟩ fun m ↦
+        ‖∑ k ∈ Finset.range m, errorQuadDiag BoI B R₀ T M W k ω‖ ^ 2 := by
+  unfold taspErrorQuadDiagSup; rfl
+
+/-- Definitional expansion of `taspErrorCrossHigherSup`. -/
+theorem taspErrorCrossHigherSup_def {n d : ℕ} {Ω : Type*}
+    (BoI : Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ)
+    (B : Fin d → Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ)
+    (R₀ : Matrix.specialOrthogonalGroup (Fin n) ℝ) (T : ℝ) (M : ℕ)
+    (W : Fin d → ℝ≥0 → Ω → ℝ) (ω : Ω) :
+    taspErrorCrossHigherSup BoI B R₀ T M W ω =
+      (Finset.Iic M).sup' ⟨0, Finset.mem_Iic.mpr (Nat.zero_le M)⟩ fun m ↦
+        ‖∑ k ∈ Finset.range m, errorCrossAndHigher BoI B R₀ T M W k ω‖ ^ 2 := by
+  unfold taspErrorCrossHigherSup; rfl
+
+/-- Definitional expansion of `taspErrorCorrectionSup`. -/
+theorem taspErrorCorrectionSup_def {n d : ℕ} {Ω : Type*}
+    (BoI : Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ)
+    (B : Fin d → Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ)
+    (R₀ : Matrix.specialOrthogonalGroup (Fin n) ℝ) (T : ℝ) (M : ℕ)
+    (W : Fin d → ℝ≥0 → Ω → ℝ) (ω : Ω) :
+    taspErrorCorrectionSup BoI B R₀ T M W ω =
+      (Finset.Iic M).sup' ⟨0, Finset.mem_Iic.mpr (Nat.zero_le M)⟩ fun m ↦
+        ‖∑ k ∈ Finset.range m, errorCorrectionRem BoI B R₀ T M W k ω‖ ^ 2 := by
+  unfold taspErrorCorrectionSup; rfl
 
 end ErrorSupDefinitions
 
@@ -1083,8 +1116,10 @@ theorem integral_taspErrorCrossHigherSup_le {n d : ℕ} {Ω : Type*} {mΩ : Meas
           refine Measurable.comp (measurable_matrix_const_smul (δ ^ 2)) ?_
           simp_rw [sq]
           exact Measurable.comp measurable_matrix_mul (hBe.prodMk hBe)
-        have hfull : Measurable (errorCrossAndHigher BoI B R₀ T M W k) :=
-          Measurable.comp (measurable_matrix_const_smul (1 / 2 : ℝ))
+        have hfull : Measurable (errorCrossAndHigher BoI B R₀ T M W k) := by
+          change Measurable (fun ω ↦ errorCrossAndHigher BoI B R₀ T M W k ω)
+          simp_rw [errorCrossAndHigher_def]
+          exact Measurable.comp (measurable_matrix_const_smul (1 / 2 : ℝ))
             (Measurable.comp measurable_matrix_mul (hRk.prodMk
               (Measurable.comp measurable_matrix_add
                 ((Measurable.comp measurable_matrix_add (ht1.prodMk ht2)).prodMk ht3))))
@@ -1293,7 +1328,7 @@ theorem integral_taspErrorCorrectionSup_le {n d : ℕ} {Ω : Type*} {mΩ : Measu
                 (B j (taspIterate BoI B R₀ T M W k ω : Matrix (Fin n) (Fin n) ℝ)) ^ 2) +
               ∑ j : Fin d, dW j k ω •
                 B j (taspIterate BoI B R₀ T M W k ω : Matrix (Fin n) (Fin n) ℝ) :=
-          funext fun _ ↦ rfl
+          by funext ω; rw [taspTangentIncrement_def]; rfl
         rw [hdef]
         refine Measurable.comp measurable_matrix_add (Measurable.prodMk ?_ ?_)
         · refine Measurable.comp (measurable_matrix_const_smul δ) ?_
@@ -1347,6 +1382,8 @@ theorem integral_taspErrorCorrectionSup_le {n d : ℕ} {Ω : Type*} {mΩ : Measu
           Measurable.comp measurable_matrix_add
             ((Measurable.comp measurable_matrix_add (measurable_const.prodMk hZ)).prodMk
               (Measurable.comp (measurable_matrix_const_smul (1 / 2 : ℝ)) hZ2))
+        change Measurable (fun ω ↦ errorCorrectionRem BoI B R₀ T M W k ω)
+        simp_rw [errorCorrectionRem_def]
         exact Measurable.comp measurable_matrix_sub
           (hRk1.prodMk (Measurable.comp measurable_matrix_mul (hRk.prodMk hpoly)))
       exact (measurable_matrix_entry p q).comp

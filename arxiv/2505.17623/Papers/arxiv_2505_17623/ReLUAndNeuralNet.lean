@@ -22,8 +22,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Verifiable ReLU Activation and Neural Network Layer Composition
 
-Formalizes Section 3.2 (`\label{VerArith2}`, Equations (5)–(6)), Algorithms 7–8, Section 3.3
-(modular neural network
+Formalizes Section 3.2 (Equations (5)–(6)), the oracle-evaluation sum-check and algebraic
+correctness core of Algorithms 7–8 (with full interactive protocols formalized in
+`ReLUSumcheckProtocol.lean` and `ReLUProtocol.lean`), Section 3.3 (modular neural network
 verification), and an unconditional concrete non-vacuity witness using the Section 4.1 fixed-point
 format (`t = 6`, `s = 8`) over `ZMod 65537` for `arXiv:2505.17623`.
 
@@ -54,7 +55,7 @@ Directly reuses `Cslib.BitString.multilinearExtension` and `Cslib.Interactive.Su
   Schwartz–Zippel soundness bound `v / |F|`.
 * `Papers.arxiv_2505_17623.relu_sumcheck_complete`,
   `Papers.arxiv_2505_17623.relu_sumcheck_sound`: completeness and `3 v / |F|` soundness of the
-  ReLU equality sum-check protocol via `Cslib.Interactive.Sumcheck`.
+  oracle-evaluation ReLU sum-check core via `Cslib.Interactive.Sumcheck`.
 * `Papers.arxiv_2505_17623.algorithm8_relu_correctness`: end-to-end correctness of Algorithm 8.
 * `Papers.arxiv_2505_17623.network_verification_soundness`,
   `Papers.arxiv_2505_17623.network_verification_complete`: inductive soundness and completeness
@@ -79,6 +80,13 @@ open scoped ENNReal
 /-- Entrywise integer ReLU on matrices (`main.tex:485`). -/
 @[expose] def matrixReLU {ι κ : Type*} (M : Matrix ι κ ℤ) : Matrix ι κ ℤ :=
   Matrix.of fun i j => intReLU (M i j)
+
+/-- Definitional unfolding lemma for `intReLU`. -/
+theorem intReLU_def (x : ℤ) : intReLU x = max 0 x := rfl
+
+/-- Entrywise projection lemma for `matrixReLU`. -/
+theorem matrixReLU_apply {ι κ : Type*} (M : Matrix ι κ ℤ) (i : ι) (j : κ) :
+    matrixReLU M i j = intReLU (M i j) := rfl
 
 /-- Exact identity `2 * ReLU(x) = x + |x|` (`main.tex:485`). -/
 theorem two_mul_intReLU (x : ℤ) : 2 * intReLU x = x + |x| := by
@@ -297,7 +305,7 @@ theorem idSlicePoly_isMultilinear {v : ℕ} {F : Type*} [CommRing F] (s : Fin v 
     rw [Subsingleton.elim (idSlicePoly s) 0, degreeOf_zero]
     exact Nat.zero_le 1
 
-/-- The multilinear polynomial in Equation (5) (`\label{Equality_relu1}`, `main.tex:489`):
+/-- The multilinear polynomial in Equation (5) (`main.tex:489`):
 `Q(s) = ∑_{x ∈ {0,1}^v} Ĩ(s, x) · (ã(x)^2 - ỹ(x)^2)`. -/
 @[expose] noncomputable def reluEqPoly {v : ℕ} {F : Type*} [CommRing F]
     (a y : (Fin v → Bool) → F) : MvPolynomial (Fin v) F :=
@@ -317,7 +325,7 @@ theorem eval_reluEqPoly {v : ℕ} {F : Type*} [CommRing F]
   rw [eval_idMatrixMLE_right_bitPoint, eval_multilinearExtension, eval_multilinearExtension,
     mul_comm]
 
-/-- **Equation (5) characterization (`\label{Equality_relu1}`, `main.tex:489-493`)**: over any
+/-- **Equation (5) characterization (`main.tex:489-493`)**: over any
 integral domain `F`, coordinatewise square equality `∀ b, a b ^ 2 = y b ^ 2` holds iff the
 multilinear polynomial `reluEqPoly a y` is identically zero. -/
 theorem relu_sq_eq_iff_poly_zero {v : ℕ} {F : Type*} [CommRing F] [IsDomain F]
@@ -419,16 +427,18 @@ theorem partialSum_reluSumcheckPoly_eq {v : ℕ} {F : Type} [Field F]
     congr 2
   rw [hpt]
 
-/-- **Completeness of Algorithm 7 (`\label{sumcheck_alg2}`, `main.tex:748-791`)**, instantiated from
-`Cslib.Interactive.Sumcheck.proof_complete`. -/
+/-- **Completeness of the oracle-evaluation ReLU sum-check core** (`main.tex:497-500`),
+instantiated from `Cslib.Interactive.Sumcheck.proof_complete` (the full dual-PolyCommit
+Algorithm 7 is formalized in `ReLUSumcheckProtocol.lean`). -/
 theorem relu_sumcheck_complete {v : ℕ} {F : Type} [Field F] [Fintype F] [DecidableEq F]
     (a y : (Fin v → Bool) → F) (s : Fin v → F) :
     (Sumcheck.proof 3 (reluSumcheckPoly a y s)).Complete World.plain
       (Sumcheck.rel (reluSumcheckPoly a y s) 0) Accept 0 :=
   Sumcheck.proof_complete 3 (reluSumcheckPoly a y s) (degreeOf_reluSumcheckPoly_le a y s)
 
-/-- **Soundness of Algorithm 7 (`\label{sumcheck_alg2}`, `main.tex:748-791`)**: a false sum-check
-claim is accepted with probability at most `v * (3 / |F|)`. -/
+/-- **Soundness of the oracle-evaluation ReLU sum-check core** (`main.tex:497-500`): a false
+sum-check claim is accepted with probability at most `v * (3 / |F|)` (the full dual-PolyCommit
+Algorithm 7 is formalized in `ReLUSumcheckProtocol.lean`). -/
 theorem relu_sumcheck_sound {v : ℕ} {F : Type} [Field F] [Fintype F] [DecidableEq F]
     (a y : (Fin v → Bool) → F) (s : Fin v → F) :
     (Sumcheck.proof 3 (reluSumcheckPoly a y s)).verifier.Sound
@@ -437,7 +447,7 @@ theorem relu_sumcheck_sound {v : ℕ} {F : Type} [Field F] [Fintype F] [Decidabl
       (v * ((3 : ℝ≥0∞) / Fintype.card F)) :=
   Sumcheck.proof_sound 3 (reluSumcheckPoly a y s) (degreeOf_reluSumcheckPoly_le a y s)
 
-/-- **End-to-end correctness of Algorithm 8 (`\label{algorithm_relu}`, `main.tex:793-827`)**:
+/-- **End-to-end correctness of Algorithm 8 (`main.tex:793-827`)**:
 for an odd prime `p > 2` and range bit-width `r` with `2^r - 1 ≤ (p - 1)/2`, if `Y_int` has
 entries in `[0, 2^r - 1]`, `A i j ^ 2 = (Y_int i j : ZMod p) ^ 2` (Step 7), and
 `2 * B i j = A i j + (Y_int i j : ZMod p)` (Step 8), then `symRep (B i j) = ReLU(symRep (A i j))`
@@ -488,6 +498,21 @@ inductive FixedPointNetwork (t s batch : ℕ) : ℕ → ℕ → Type where
   | _, _, .nil, X => X
   | _, _, .consMatMul W rest, X => evalNetwork rest (matrixRoundOp s (W * X))
   | _, _, .consReLU rest, X => evalNetwork rest (matrixReLU X)
+
+/-- Base case of `evalNetwork`. -/
+theorem evalNetwork_nil {t s batch d : ℕ} (X : Matrix (Fin d) (Fin batch) ℤ) :
+    evalNetwork (t := t) (s := s) .nil X = X := rfl
+
+/-- Forward pass equation of `evalNetwork` at a `MatMul + Round` layer. -/
+theorem evalNetwork_consMatMul {t s batch d_in d_mid d_out : ℕ}
+    (W : Matrix (Fin d_mid) (Fin d_in) ℤ) (rest : FixedPointNetwork t s batch d_mid d_out)
+    (X : Matrix (Fin d_in) (Fin batch) ℤ) :
+    evalNetwork (.consMatMul W rest) X = evalNetwork rest (matrixRoundOp s (W * X)) := rfl
+
+/-- Forward pass equation of `evalNetwork` at a `ReLU` layer. -/
+theorem evalNetwork_consReLU {t s batch d_in d_out : ℕ}
+    (rest : FixedPointNetwork t s batch d_in d_out) (X : Matrix (Fin d_in) (Fin batch) ℤ) :
+    evalNetwork (.consReLU rest) X = evalNetwork rest (matrixReLU X) := rfl
 
 /-- Inductive layer-by-layer verification predicate for a `FixedPointNetwork` over `ZMod p` with
 range bit-width `r` for ReLU (`main.tex:502-506`): each layer's output becomes the next layer's

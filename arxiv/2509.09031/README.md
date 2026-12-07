@@ -1,24 +1,26 @@
 # Asymptotic structure. II. Path-width and additive quasi-isometry
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Asymptotic structure. II. Path-width and additive quasi-isometry*
 - **Author(s)**: Tung Nguyen, Alex Scott, Paul Seymour
 - **Copyright**: Copyright © 2025 Tung Nguyen, Alex Scott, Paul Seymour (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.09031 (`arXiv:2509.09031v1`); arXiv math.CO (2025)
+- **Source**: https://arxiv.org/abs/2509.09031 (`arXiv:2509.09031v3`); arXiv math.CO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Verification Scope
 
-This directory formalizes Tung Nguyen, Alex Scott, and Paul Seymour, *Asymptotic structure. II. Path-width and additive quasi-isometry* (`arXiv:2509.09031v1`, `as2.tex`), proving every theorem in the paper under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with no external theorem axioms.
+This directory formalizes Tung Nguyen, Alex Scott, and Paul Seymour, *Asymptotic structure. II. Path-width and additive quasi-isometry* (`arXiv:2509.09031v3`, `as2.tex`), proving every theorem in the paper under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with no external theorem axioms.
 
 The central theorem (`2.1` / `weightedline`) shows that for all $L, C, k \in \mathbb{N}$ there exist $C', W \in \mathbb{N}$ such that whenever $\phi : V(G) \to V(H)$ is an $(L, C)$-quasi-isometry into a (finite or infinite) graph $H$ of line-width at most $k$, there is an edge-weighting $w : E(H) \to \mathbb{N}$ of size at most $W$ making the same map $\phi$ a $(1, C')$-quasi-isometry from $G$ to $(H, w)$. From this we deduce the weighted line-width theorem (`1.7`), the weighted path-width theorem (`1.4`), and the unweighted subdivision-contraction path-width theorem (`1.3`), as well as the tree additive quasi-isometry theorem (`1.1`, Chepoi–Dragan–Newman–Rabinovich–Vaxès / Kerr) via the sphere-cluster tree construction.
 
 The two open conjectures (`1.2` and `1.6`) and the cited preprint theorem of Davies, Hatzel, and Hickingbotham (`1.5`, `arXiv:2503.07448`) are formalized as named `Prop` predicates in `PaperLib.Combinatorics.WeightedGraph.QuasiIsometry`; Theorem `weightedlinewidth_requires_hypothesis` derives the necessity of the bounded line-width/path-width hypothesis explicitly from `(hdavies : DaviesHatzelHickingbothamHypothesis)`.
 
-Several minor discrepancies found in `arXiv:2509.09031v1` (in intermediate statements `2.2`, `2.3`, `2.4`, `4.3`, `5.1`, the Section 6 motivating example, and two proof steps in `3.1` and `6.4`) are formally refuted by counterexamples and proved in repaired form; all downstream main theorems (`1.1`, `1.3`, `1.4`, `1.7`, `2.1`) hold unconditionally as stated. See `## Formalization Notes` below. Note also that `6.5` (`tidyneargeo`) and `6.6` (`addgeo`) inherit the standing connectedness hypothesis $H$ connected introduced in Section 5 (`as2.tex:920, 974`); `not_tidyneargeo_disconnected` confirms connectedness cannot be omitted.
+Several minor discrepancies found in `arXiv:2509.09031v3` (in intermediate statements `2.2`, `2.3`, `2.4`, `4.3`, `5.1`, the Section 6 motivating example, and two proof steps in `3.1` and `6.4`) are formally refuted by counterexamples and proved in repaired form; all downstream main theorems (`1.1`, `1.3`, `1.4`, `1.7`, `2.1`) hold unconditionally as stated. See `## Formalization Notes` below. Note also that `6.5` (`tidyneargeo`) and `6.6` (`addgeo`) inherit the standing connectedness hypothesis $H$ connected introduced in Section 5 (`as2.tex:920, 974`); `not_tidyneargeo_disconnected` confirms connectedness cannot be omitted.
 
 ## Conditional Hypotheses
 
@@ -78,7 +80,7 @@ Paper-independent carriers and textbook results are developed in:
 
 ## Formalization Notes
 
-The following minor discrepancies were identified in the compiled LaTeX source `as2.tex` of `arXiv:2509.09031v1`. Each discrepancy is repairable; all main results (`1.1`, `1.3`, `1.4`, `1.7`, `2.1`) hold unconditionally as stated under standard Lean axioms.
+The following minor discrepancies were identified in the compiled LaTeX source `as2.tex` of `arXiv:2509.09031v3`. Each discrepancy is repairable; all main results (`1.1`, `1.3`, `1.4`, `1.7`, `2.1`) hold unconditionally as stated under standard Lean axioms.
 
 1. **Theorem `2.3` (`\label{getweights}`, `as2.tex:313-326`)**:
    - *Issue*: The literal hypotheses state that for consecutive $i < j$ in $J$, $j - i \le L$, and for all $i < j$ in $J$, $\operatorname{dist}_Q(r_i, r_j) \le L(j - i)$. Together these only bound the gap length $\operatorname{dist}_Q(r_i, r_j)$ between consecutive elements of $J$ by $L^2$, not $L$, whereas the proof at `as2.tex:330` uses gap length at most $L$ to obtain edge weights of size at most $L(2L + 1)$.

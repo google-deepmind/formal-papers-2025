@@ -1,5 +1,7 @@
 # The Momentum Light Ray Transform (`arXiv:2510.18450v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *The Momentum Light Ray Transform* by Sombuddha Bhattacharyya, Tuhin Mondal, and Suman Kumar Sahoo (`arXiv:2510.18450v1`), compiled from `main_mlrt_final.tex`. All declarations live strictly inside `namespace Papers.arxiv_2510_18450` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external megatheorems and zero `sorry`s.
 
 ## Formalization Notes

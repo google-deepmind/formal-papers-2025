@@ -1,5 +1,7 @@
 # Formalization of *Sombor index of clean graphs* (`arXiv:2505.10090`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical statement discrepancies and implicit hypotheses identified while formalizing M. Badie, R. Nikandish, and M. Pirniia, *"Sombor index of clean graphs"*, `arXiv:2505.10090` (staged TeX source `sombor_index_clean_graph.tex`, dated `2025-06-09`).
@@ -60,7 +62,7 @@ The notes below record mathematical statement discrepancies and implicit hypothe
 - **Title**: Sombor index of clean graphs
 - **Authors**: M. Badie, R. Nikandish, and M. Pirniia
 - **Copyright**: Copyright © 2025 M. Badie, R. Nikandish, and M. Pirniia (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2505.10090 (`arXiv:2505.10090`, staged TeX source `sombor_index_clean_graph.tex`, dated `2025-06-09`)
+- **Source**: https://arxiv.org/abs/2505.10090 (`arXiv:2505.10090v2`, staged TeX source `sombor_index_clean_graph.tex`, dated `2025-06-09`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — https://creativecommons.org/licenses/by/4.0/ (full legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original source work is provided under CC BY 4.0 without warranties of any kind, as set forth in Section 5 (Disclaimer of Warranties and Limitation of Liability) of https://creativecommons.org/licenses/by/4.0/legalcode.
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2505_10090.lean` and `Papers/arxiv_2505_10090/*.lean`) and companion documentation (`README.md`) constitute an AI-generated formalization adapted from the source preprint, translating its mathematical definitions, lemmas, theorems, examples, and proofs into machine-checked Lean 4 code. No endorsement by, or affiliation with, the original authors or copyright holders is implied.

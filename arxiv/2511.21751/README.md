@@ -1,10 +1,12 @@
-# Formalization of `arXiv:2511.21751v1`
+# Formalization of `arXiv:2511.21751v2`
 
-Lean 4 formalization of Mohsen Soltanifar, *A Classification of Elements of Sequence Space $Seq(\mathbb{R})$* (`arXiv:2511.21751v1`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Mohsen Soltanifar, *A Classification of Elements of Sequence Space $Seq(\mathbb{R})$* (`arXiv:2511.21751v2`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The following discrepancies between prose statements in `preprintarticle.tex` (`arXiv:2511.21751v1`) and the underlying mathematical facts were identified during formalization and resolved with explicit counterexamples and amended statements:
+The following discrepancies between prose statements in `preprintarticle.tex` (`arXiv:2511.21751v2`) and the underlying mathematical facts were identified during formalization and resolved with explicit counterexamples and amended statements:
 
 1. **Lemma 3.7: Injectivity of the continuous weighted coding map $\Phi$ (`preprintarticle.tex:636-668`, Section 3.2.1)**
    - **Compiled statement**: Lemma 3.7 defines $\sigma(x) = \frac{1}{2}\bigl(1 + \frac{x}{1+|x|}\bigr) \in (0, 1)$, weights $w_n = 2^{-2^n}$ ($n \ge 1$) satisfying $w_n > \sum_{k > n} w_k$, and $\Phi(a) = \sum_{n=1}^\infty w_n \sigma(a_n) \in (0, 1)$, claiming that $\Phi : Seq(\mathbb{R}) \to (0, 1)$ is injective.
@@ -25,14 +27,14 @@ The following discrepancies between prose statements in `preprintarticle.tex` (`
 - **Title**: *A Classification of Elements of Sequence Space $Seq(\mathbb{R})$*
 - **Author(s)**: Mohsen Soltanifar
 - **Copyright**: Copyright © 2025 Mohsen Soltanifar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.21751 (`arXiv:2511.21751v1`); DOI: https://doi.org/10.22052/mir.2026.259151.1595; Mathematics Interdisciplinary Research, 2026
+- **Source**: https://arxiv.org/abs/2511.21751 (`arXiv:2511.21751v2`); DOI: https://doi.org/10.22052/mir.2026.259151.1595; Mathematics Interdisciplinary Research, 2026
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` form an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-Every formalizable mathematical definition, lemma, proposition, theorem, corollary, matrix identity, and similarity metric in `preprintarticle.tex` (`arXiv:2511.21751v1`) is formalized in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Two statements whose compiled prose phrasing overclaims what is proved in the text—Lemma 3.7 on the injectivity of the continuous weighted coding map $\Phi$ (`preprintarticle.tex:636-668`) and the unqualified wording of Theorem 3.14 (`preprintarticle.tex:832-834`)—are accompanied by explicit counterexamples (`codingMap_not_injective`, `thm3_10_counterexample_G_A`, `thm3_10_counterexample_B_F`) and constructive/sharp replacements (`repairedCodingMap_injective`, `thm3_10_microBlockConn_iff`); see `## Formalization Notes`.
+Every formalizable mathematical definition, lemma, proposition, theorem, corollary, matrix identity, and similarity metric in `preprintarticle.tex` (`arXiv:2511.21751v2`) is formalized in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Two statements whose compiled prose phrasing overclaims what is proved in the text—Lemma 3.7 on the injectivity of the continuous weighted coding map $\Phi$ (`preprintarticle.tex:636-668`) and the unqualified wording of Theorem 3.14 (`preprintarticle.tex:832-834`)—are accompanied by explicit counterexamples (`codingMap_not_injective`, `thm3_10_counterexample_G_A`, `thm3_10_counterexample_B_F`) and constructive/sharp replacements (`repairedCodingMap_injective`, `thm3_10_microBlockConn_iff`); see `## Formalization Notes`.
 
 ## Module Overview
 

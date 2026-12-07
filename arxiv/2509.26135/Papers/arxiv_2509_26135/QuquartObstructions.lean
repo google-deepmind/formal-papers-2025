@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Demianowicz, "Progress in the study
-   of the (non)existence of genuinely unextendible product bases", arXiv:2509.26135 (v1),
+   of the (non)existence of genuinely unextendible product bases", arXiv:2509.26135 (v3),
    https://arxiv.org/abs/2509.26135, DOI: https://doi.org/10.1007/s11128-026-05072-w. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -16,7 +16,7 @@ public import Papers.arxiv_2509_26135.Defs
 /-!
 # Ququart Forbidden Induced Subgraphs (Lemmas 4 and 5)
 
-Formalization of Section IV.B.1 of `arXiv:2509.26135v1` (`d = 4` ququart subsystems):
+Formalization of Section IV.B.1 of `arXiv:2509.26135v3` (`d = 4` ququart subsystems):
 1. **Wheel-type obstructions (Lemma 4)**: `wheel4Graph`, `wheel5Graph`, `e6Graph`,
    `e6ChordGraph`, and `w7DoubleChordGraph`.
 2. **Balloon-type obstructions (Lemma 5)**: `balloon5Graph`, `b6LoopGraph`, and
@@ -24,7 +24,7 @@ Formalization of Section IV.B.1 of `arXiv:2509.26135v1` (`d = 4` ququart subsyst
 
 ## Source correspondence & errata
 * Section IV.B, Lemmas 4–5, and Figures 9–10 in
-  `GUPB-forbidden-induced-arXiv-v2.tex` (`arXiv:2509.26135v1`).
+  `GUPB-forbidden-induced-arXiv-v2.tex` (`arXiv:2509.26135v3`).
 * Lemma 4(a) (line 1786) writes `$W_4$` while line 1790 and Fig. 9 establish `$W_5$`; `$W_4 \cong
   K_4$` admits `stdKet` without repeated vectors (`exists_for4_wheel4Graph_no_projEq`). Lemma 5(c)
   (line 1893) omits "not" (cf. line 1896, Fig. 10).
@@ -196,7 +196,7 @@ theorem not_hasFOR_b6LoopGraph_4 : ¬ HasFOR b6LoopGraph 4 := fun ⟨_, hf⟩ �
     (mkFinEmbedding (Fin.castAdd 1) (Fin.castAdd_injective 5 1) (by decide)))).1 5) (by decide)
 
 /-- The six-vertex graph `c4BlowupGraph` (`C_4^{(3)}`) does not admit a `FOR(4)` (line 1893 of
-`arXiv:2509.26135v1` omits "not", whereas line 1896 and Figure 10 establish non-existence). -/
+`arXiv:2509.26135v3` omits "not", whereas line 1896 and Figure 10 establish non-existence). -/
 theorem not_hasFOR_c4BlowupGraph_4 : ¬ HasFOR c4BlowupGraph 4 := fun ⟨_, hf⟩ ↦ by
   have h14 := (balloon5Graph_for4_projEq (hf.comp_embedding
     (mkFinEmbedding ![0, 1, 2, 3, 4] (by decide) (by decide)))).1

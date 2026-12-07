@@ -81,7 +81,7 @@ hypotheses required across `Papers.arxiv_2507_09357.PrimaryIdeals`,
 
 * Section 1, Definitions 2, 3, and 5, and Section 2.1, Definition 6 and
   prime-to-primary inclusion: `pixelModel_benchmark`.
-* Section 2.1 (primary ideals, quotient zero divisors, radicals `\label{smallest}`, and colon
+* Section 2.1 (primary ideals, quotient zero divisors, radicals, Proposition 1, and colon
   ideals), Section 2.2 (semi-primary ideals and quotient descent), and Section 2.3 (primary to
   `1`-absorbing primary): `zmodFourProdTwo_joint_benchmark`.
 * Section 2.3, Definitions 10–11 (`IsApproxOneAbsorbingPrimaryIdeal`, `IsApproxIrreducible`),
@@ -431,7 +431,7 @@ theorem zmodFourProdTwo_joint_benchmark :
     hSP.quotient_upperApproxIdeal Φ hR.isApproxCommRing hR_mul hR_univ
       hW_prim.isApproxIdeal hΦ_ker
   exact ⟨h0_not_R, hadd_not_R, hW_ssub, hR, hR_mul, hW_sat, hW_prim, hW_not_prime, hSP,
-    hW_prim.isApproxPrimeIdeal_approxRadical hR.isApproxCommRing hR_mul hW_sat,
+    hW_prim.isApproxPrimeIdeal_approxRadical hR.isApproxCommRing,
     hW_prim.isApproxIdeal.isApproxIdeal_approxColon hR.isApproxCommRing hR_mul hW_sat
       (⟨trivial, rfl⟩ : ((2 : ZMod 4), (1 : ZMod 2)) ∈ R),
     hW_prim.isApproxOneAbsorbingPrimaryIdeal hR_mul,
@@ -625,8 +625,8 @@ theorem powerSeriesModel_joint_benchmark :
     · exact haQ ha_in
     · exact hbRad (mem_approxRadical_iff.mpr ⟨hb, n, hbn_in⟩)
   exact ⟨h0_not_R, hadd_not_R, h0_not_Q, hQ_ssub, hR, hR_mul, hQ_sat, hQ, hnp,
-    hQ.isApproxPrimeIdeal_approxRadical Φ hR.isApproxCommRing hR_mul hQ_sat,
-    hQ.isApproxSemiPrimaryIdeal Φ hR.isApproxCommRing hR_mul hQ_sat,
+    hQ.isApproxPrimeIdeal_approxRadical Φ hR.isApproxCommRing hQ_sat,
+    hQ.isApproxSemiPrimaryIdeal Φ hR.isApproxCommRing hQ_sat,
     hQ.isApproxIrreducible_of_mul_mem_upperApprox ha hna hb hnb hab haQ hbRad,
     hQ.exists_isApproxIrreducible_of_not_isApproxPrimaryIdeal Φ hnp hQ_sat⟩
 
@@ -793,7 +793,7 @@ theorem zmodFourProdTwo_constProbe_inter_and_prod_benchmark :
   have hW₀_prim : IsApproxPrimaryIdeal Φ R W₀ :=
     zmodFourProdTwo_isApproxPrimaryIdeal_of_isApproxIdeal hW₀_ideal
   have hP_prime : IsApproxPrimeIdeal Φ R P :=
-    hW₀_prim.isApproxPrimeIdeal_approxRadical hR.isApproxCommRing hR_mul hW₀_sat
+    hW₀_prim.isApproxPrimeIdeal_approxRadical hR.isApproxCommRing
   have hP₀ : IsApproxPPrimaryIdeal Φ R P W₀ :=
     isApproxPPrimaryIdeal_iff.mpr ⟨hW₀_prim, hP_prime, rfl⟩
   have hW₀_sub_W₁ : W₀ ⊆ W₁ := by rintro x rfl; exact Or.inl rfl

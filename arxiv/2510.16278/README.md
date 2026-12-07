@@ -1,7 +1,9 @@
-# On the Computation of Kronecker Coefficients I: Column-Row Polytopes (`arXiv:2510.16278v1`)
+# On the Computation of Kronecker Coefficients I: Column-Row Polytopes (`arXiv:2510.16278v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Ernesto Vallejo and Pedro David Sánchez Salazar, *On the computation of
-Kronecker coefficients I: column-row polytopes* (`arXiv:2510.16278v1`). All definitions, theorems,
+Kronecker coefficients I: column-row polytopes* (`arXiv:2510.16278v2`). All definitions, theorems,
 lemmas, propositions, corollaries, examples, and remarks in the compiled source are formalized under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no external axioms or
 `sorry`s.
@@ -11,7 +13,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no exter
 - **Title**: *On the computation of Kronecker coefficients I: column-row polytopes*
 - **Author(s)**: Ernesto Vallejo, Pedro David Sánchez Salazar
 - **Copyright**: Copyright © 2026 Ernesto Vallejo, Pedro David Sánchez Salazar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.16278 (`arXiv:2510.16278v1`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2510.16278 (`arXiv:2510.16278v2`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -59,11 +61,11 @@ All paper declarations live in `namespace Papers.arxiv_2510_16278` and are re-ex
 ## Formalization Notes
 
 All theorems are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`,
-`Quot.sound`). Two minor typographical discrepancies in `arXiv:2510.16278v1`
+`Quot.sound`). Two minor typographical discrepancies in `arXiv:2510.16278v2`
 (`computing_kronecker_2.tex`) were resolved with explicit Lean 4
 counterexamples and sharp repaired formulations:
 
-1. **Inverse Kostka matrix subscript in eq. (2.4) (`computing_kronecker_2.tex:461-463`, `arXiv:2510.16278v1`)**:
+1. **Inverse Kostka matrix subscript in eq. (2.4) (`computing_kronecker_2.tex:461-463`, `arXiv:2510.16278v2`)**:
    The printed equation writes $K_{\lambda\gamma}^{(-1)}$ in place of $K_{\gamma\nu}^{(-1)}$
    (compare eq. (1.1) at line 226 and Theorem 5.5 at line 808, which use $K_{\gamma\nu}^{(-1)}$).
    At $n = 3$, $\lambda = (3)$, $\mu = \nu = (2, 1)$,
@@ -71,7 +73,7 @@ counterexamples and sharp repaired formulations:
    `Papers.arxiv_2510_16278.ecua_kron_rt_literal_false`. Replacing the subscript with
    $K_{\gamma\nu}^{(-1)}$ gives the exact identity proved in
    `Papers.arxiv_2510_16278.spechtKroneckerCoeff_eq_sum_invKostkaMatrix_mul_lrMultitableauCount`.
-2. **Prose parenthetical following Corollary 3.3 (`computing_kronecker_2.tex:553-554`, `arXiv:2510.16278v1`)**:
+2. **Prose parenthetical following Corollary 3.3 (`computing_kronecker_2.tex:553-554`, `arXiv:2510.16278v2`)**:
    The prose remark after items `(i)` and `(ii)` states that the first $m$ anti-diagonals of $B$
    are constant *"and different from zero"*. The entries on these anti-diagonals need not be
    nonzero, only constant along each anti-diagonal with positive row and column sums $\lambda_i$

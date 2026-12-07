@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Duy Ho, Trygve Johnsen, "On the
-   hull-variation problem of equivalent vector rank metric codes", arXiv:2505.08506 (v1),
-   https://arxiv.org/abs/2505.08506v1, DOI: https://doi.org/10.3934/amc.2026005. Original paper
+   hull-variation problem of equivalent vector rank metric codes", arXiv:2505.08506 (v2),
+   https://arxiv.org/abs/2505.08506v2, DOI: https://doi.org/10.3934/amc.2026005. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Mathlib.RingTheory.Trace.Basic
 # Associated Matrix Codes, Associated Extended Block Codes, and Duality Transfer
 
 This module formalizes Section 2.2 and Section 2.4 of Duy Ho and Trygve Johnsen,
-*On the hull-variation problem of equivalent vector rank-metric codes* (`arXiv:2505.08506v1`):
+*On the hull-variation problem of equivalent vector rank-metric codes* (`arXiv:2505.08506v2`):
 
 1. **Coordinate matrix representation**: the `F`-linear isomorphism
    `vecToMatrix b : (Fin n → L) ≃ₗ[F] Matrix (Fin n) (Fin m) F` (`M_{\mathcal{G}}`) expanding

@@ -40,11 +40,10 @@ This module formalizes Section 2.1 (`Locally low-rank methods`) of Tommi Heikkil
 
 ## Source correspondence
 
-Corresponds to `main.tex`, Subsection 2.1 (`\label{fig:casoratis}`
-and `\label{eq:LLR}`, lines 214–284).
+Corresponds to `main.tex`, Subsection 2.1 (Figure 1 and LLR objective, lines 214–284).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_20977
 
@@ -64,13 +63,18 @@ structure PatchPartition (Nr Nc K : ℕ) where
   pixelEquiv : (Σ k : Fin K, Fin (patchSize k)) ≃ (Fin Nr × Fin Nc)
 
 /-- Single-patch partition covering the entire `Nr × Nc` frame in column-major order. -/
-def globalPatchPartition (Nr Nc : ℕ) : PatchPartition Nr Nc 1 where
+@[expose] def globalPatchPartition (Nr Nc : ℕ) : PatchPartition Nr Nc 1 where
   patchSize := fun _ ↦ Nr * Nc
   pixelEquiv :=
     { toFun := fun q ↦ (colMajorEquiv Nr Nc).symm q.2
       invFun := fun p ↦ ⟨0, colMajorEquiv Nr Nc p⟩
       left_inv := fun ⟨k, idx⟩ ↦ by fin_cases k; simp
       right_inv := fun p ↦ by simp }
+
+@[simp, grind =]
+theorem globalPatchPartition_pixelEquiv_apply (Nr Nc : ℕ)
+    (idx : Fin ((globalPatchPartition Nr Nc).patchSize 0)) :
+    (globalPatchPartition Nr Nc).pixelEquiv ⟨0, idx⟩ = (colMajorEquiv Nr Nc).symm idx := by rfl
 
 /-- Uniform `p × p` non-overlapping square patch partition of a `(Kr * p) × (Kc * p)` grid into
 `Kr * Kc` patches, with column-major pixel ordering inside each `p × p` patch (`fig:casoratis`). -/
@@ -97,21 +101,21 @@ def patchedCasoratiOp {T Nr Nc K : ℕ} (P : PatchPartition Nr Nc K) :
   toFun f k := Matrix.of fun idx t ↦
     let px := P.pixelEquiv ⟨k, idx⟩
     seqEntry f t px.1 px.2
-  map_add' f g := by ext k idx t; rfl
-  map_smul' c f := by ext k idx t; rfl
+  map_add' f g := by ext k idx t; simp [seqEntry_def]
+  map_smul' c f := by ext k idx t; simp [seqEntry_def]
 
 /-- Definitional expansion of `patchedCasoratiOp`. -/
 theorem patchedCasoratiOp_def {T Nr Nc K : ℕ} (P : PatchPartition Nr Nc K) :
     ⇑(patchedCasoratiOp (T := T) P) = fun f k ↦ Matrix.of fun idx t ↦
       let px := P.pixelEquiv ⟨k, idx⟩
-      seqEntry f t px.1 px.2 := rfl
+      seqEntry f t px.1 px.2 := by rfl
 
 @[simp, grind =]
 theorem patchedCasoratiOp_apply {T Nr Nc K : ℕ} (P : PatchPartition Nr Nc K)
     (f : ImageSeq T Nr Nc) (k : Fin K) (idx : Fin (P.patchSize k)) (t : Fin T) :
     patchedCasoratiOp P f k idx t =
       let px := P.pixelEquiv ⟨k, idx⟩
-      seqEntry f t px.1 px.2 := rfl
+      seqEntry f t px.1 px.2 := by rfl
 
 /-- Inverse patched Casorati operator
 `\mathcal{M}_{\bm{p}}^{-1} : (F_k)_{k=1}^K \mapsto \bm{f}`, reassembling the `K` patch Casorati
@@ -128,7 +132,7 @@ def patchedCasoratiInv {T Nr Nc K : ℕ} (P : PatchPartition Nr Nc K) :
 theorem patchedCasoratiInv_def {T Nr Nc K : ℕ} (P : PatchPartition Nr Nc K) :
     ⇑(patchedCasoratiInv (T := T) P) = fun F ↦ WithLp.toLp 2 fun q : Fin T × Fin Nr × Fin Nc ↦
       let s := P.pixelEquiv.symm (q.2.1, q.2.2)
-      F s.1 s.2 q.1 := rfl
+      F s.1 s.2 q.1 := by rfl
 
 @[simp, grind =]
 theorem patchedCasoratiInv_patchedCasoratiOp {T Nr Nc K : ℕ} (P : PatchPartition Nr Nc K)
@@ -185,30 +189,30 @@ end PatchedCasorati
 
 section LLR
 
-/-- Locally Low-Rank (LLR) regularization functional (`\eqref{eq:LLR}`):
+/-- Locally Low-Rank (LLR) regularization functional (`main.tex:276–278`):
 `\mathrm{LLR}(\bm{f}) = \|\bm{\mathcal{A}}\bm{f} - \bm{m}\|_2^2 +
 \lambda \sum_{k=1}^K \|(\mathcal{M}_{\bm{p}}\bm{f})_k\|_*`. -/
-noncomputable def llrFunctional {T Nr Nc K M : ℕ} (P : PatchPartition Nr Nc K)
-    (A : Fin T → ImageFrame Nr Nc →ₗ[ℝ] EuclideanSpace ℝ (Fin M))
-    (m : MeasurementSeq T M) (lam : ℝ) (f : ImageSeq T Nr Nc) : ℝ :=
+noncomputable def llrFunctional {T Nr Nc K : ℕ} {M : Fin T → ℕ} (P : PatchPartition Nr Nc K)
+    (A : ∀ t : Fin T, ImageFrame Nr Nc →ₗ[ℝ] EuclideanSpace ℝ (Fin (M t)))
+    (m : MeasurementSeq M) (lam : ℝ) (f : ImageSeq T Nr Nc) : ℝ :=
   ‖blockDiagForward A f - m‖ ^ 2 +
     lam * ∑ k : Fin K, Matrix.nuclearNorm (patchedCasoratiOp P f k)
 
 /-- Definitional expansion of `llrFunctional`. -/
-theorem llrFunctional_def {T Nr Nc K M : ℕ} (P : PatchPartition Nr Nc K)
-    (A : Fin T → ImageFrame Nr Nc →ₗ[ℝ] EuclideanSpace ℝ (Fin M))
-    (m : MeasurementSeq T M) (lam : ℝ) (f : ImageSeq T Nr Nc) :
+theorem llrFunctional_def {T Nr Nc K : ℕ} {M : Fin T → ℕ} (P : PatchPartition Nr Nc K)
+    (A : ∀ t : Fin T, ImageFrame Nr Nc →ₗ[ℝ] EuclideanSpace ℝ (Fin (M t)))
+    (m : MeasurementSeq M) (lam : ℝ) (f : ImageSeq T Nr Nc) :
     llrFunctional P A m lam f =
       ‖blockDiagForward A f - m‖ ^ 2 +
         lam * ∑ k : Fin K, Matrix.nuclearNorm (patchedCasoratiOp P f k) :=
-  rfl
+  by rfl
 
 /-- Non-negativity of `llrFunctional` for `0 ≤ lam`. -/
-theorem llrFunctional_nonneg {T Nr Nc K M : ℕ} (P : PatchPartition Nr Nc K)
-    (A : Fin T → ImageFrame Nr Nc →ₗ[ℝ] EuclideanSpace ℝ (Fin M))
-    (m : MeasurementSeq T M) {lam : ℝ} (hlam : 0 ≤ lam) (f : ImageSeq T Nr Nc) :
+theorem llrFunctional_nonneg {T Nr Nc K : ℕ} {M : Fin T → ℕ} (P : PatchPartition Nr Nc K)
+    (A : ∀ t : Fin T, ImageFrame Nr Nc →ₗ[ℝ] EuclideanSpace ℝ (Fin (M t)))
+    (m : MeasurementSeq M) {lam : ℝ} (hlam : 0 ≤ lam) (f : ImageSeq T Nr Nc) :
     0 ≤ llrFunctional P A m lam f := by
-  rw [llrFunctional_def]
+  rw [llrFunctional_def P A m lam f]
   refine add_nonneg (sq_nonneg _) (mul_nonneg hlam ?_)
   exact Finset.sum_nonneg fun k _ ↦ Matrix.nuclearNorm_nonneg _
 
@@ -235,7 +239,7 @@ theorem patchedLowRankOp_def {T Nr Nc K : ℕ} (P : PatchPartition Nr Nc K) (r :
     (V : ∀ k : Fin K, Matrix (Fin T) (Fin (r k)) ℝ) :
     ⇑(patchedLowRankOp (T := T) P r U V) =
       fun x ↦ WithLp.toLp 2 fun q : Σ k : Fin K, Fin (r k) ↦
-        Matrix.diag ((U q.1)ᵀ * patchedCasoratiOp P x q.1 * V q.1) q.2 := rfl
+        Matrix.diag ((U q.1)ᵀ * patchedCasoratiOp P x q.1 * V q.1) q.2 := by rfl
 
 @[simp, grind =]
 theorem patchedLowRankOp_apply {T Nr Nc K : ℕ} (P : PatchPartition Nr Nc K) (r : Fin K → ℕ)
@@ -243,7 +247,7 @@ theorem patchedLowRankOp_apply {T Nr Nc K : ℕ} (P : PatchPartition Nr Nc K) (r
     (V : ∀ k : Fin K, Matrix (Fin T) (Fin (r k)) ℝ)
     (x : ImageSeq T Nr Nc) (k : Fin K) (i : Fin (r k)) :
     WithLp.ofLp (patchedLowRankOp P r U V x) ⟨k, i⟩ =
-      ((U k)ᵀ * patchedCasoratiOp P x k * V k) i i := rfl
+      ((U k)ᵀ * patchedCasoratiOp P x k * V k) i i := by rfl
 
 /-- Adjoint synthesis operator
 `\mathcal{L}_{\bm{p}}^* : (y_k)_{k=1}^K \mapsto
@@ -339,9 +343,10 @@ theorem patchedLowRankOp_patchedLowRankAdj {T Nr Nc K : ℕ} (P : PatchPartition
 
 /-- Equivalence between `llrFunctional` and the `\ell^1` penalty on `patchedLowRankOp` when
 each `(U k, V k)` comes from a compact SVD of `(\mathcal{M}_{\bm{p}}\bm{f})_k`. -/
-theorem llrFunctional_eq_patchedLowRankOp_l1 {T Nr Nc K M : ℕ} (P : PatchPartition Nr Nc K)
-    (A : Fin T → ImageFrame Nr Nc →ₗ[ℝ] EuclideanSpace ℝ (Fin M))
-    (m : MeasurementSeq T M) (lam : ℝ) (r : Fin K → ℕ)
+theorem llrFunctional_eq_patchedLowRankOp_l1 {T Nr Nc K : ℕ} {M : Fin T → ℕ}
+    (P : PatchPartition Nr Nc K)
+    (A : ∀ t : Fin T, ImageFrame Nr Nc →ₗ[ℝ] EuclideanSpace ℝ (Fin (M t)))
+    (m : MeasurementSeq M) (lam : ℝ) (r : Fin K → ℕ)
     (D : ∀ k : Fin K, Matrix.CompactSVD (P.patchSize k) T (r k))
     {f : ImageSeq T Nr Nc}
     (hD : ∀ k : Fin K, (D k).IsCompactSVD (patchedCasoratiOp P f k)) :

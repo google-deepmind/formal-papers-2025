@@ -352,7 +352,7 @@ theorem erratum_asymptotic_stability_counterexample :
       ring
   · norm_num [x]
 
-/-- **Erratum 1 nonlinear counterexample (`\label{assn:b}`, `main.tex:401-456`)**:
+/-- **Erratum 1 nonlinear counterexample (Assumption 4, `main.tex:401-456`)**:
 On `Fin 2` with bounded non-coercive Lyapunov function `V(p) = (1/2) p₀²/(1 + p₀²) + (1/2) p₁²`,
 drift `a(p) = (-p₀/(1 + p₀²)², -p₁³)`, `b(p) = I₂`, nominal `ū = 0`, and `λ(t, _) = 30 (t + 16)²`,
 all standing hypotheses of Assumption 4 (`IsNonlinearRobustAssumptions`), continuity of the
@@ -638,7 +638,7 @@ theorem erratum_nonlinear_noncoercive_counterexample :
     rw [neg_smul]
     abel
 
-/-- **Erratum 2 counterexample (`\label{alg:ubar}`, `main.tex:775`)**:
+/-- **Erratum 2 counterexample (Algorithm 2, `main.tex:775`)**:
 On the 1D LTI system `A = 0, B = 1, Q = 1, R = 1, P_N = 1` at state `x = 1`, the literal formula
 printed in Algorithm 2 (`main.tex:775`) returns `u_lit = 1`, whereas the true unique minimizer of
 the simulator Hamiltonian `H(1, u) = u + (1/2)(1 + u²)` is `u* = -R⁻¹ Bᵀ P_N x = -1`, with

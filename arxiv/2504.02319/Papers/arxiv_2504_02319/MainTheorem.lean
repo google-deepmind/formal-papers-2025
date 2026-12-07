@@ -53,7 +53,7 @@ $\mathcal{B}^4 \ne 1$ and $h(9m^2 + 2m) \ne 4$ are proved under standard Lean ax
 
 ## Source correspondence
 
-- Theorem A (`\label{thmazeta1}`, `main.tex`, lines 191–195, 200–203): `thmA_siegel_zagier`,
+- Theorem B (`main.tex`, lines 191–195, 200–203): `thmA_siegel_zagier`,
   `dedekindZetaC_km_neg_one`.
 - Section 3 non-principality, class-order, and pairwise distinctness steps (`main.tex`,
   lines 182–188): `classA_ne_classP`, `orderOf_classA`, `even_classNumber_km`, `classB_ne_classP`,
@@ -61,7 +61,7 @@ $\mathcal{B}^4 \ne 1$ and $h(9m^2 + 2m) \ne 4$ are proved under standard Lean ax
   `four_le_classNumber_km`, `classC_ne_classA_of_lt`, `classC_ne_classA_iff_lt`.
 - Section 3 order-$4$ group structure and divisor-sum derivation for composite $m$ (`main.tex`,
   lines 187–206): `sixty_mul_sum_partialZeta_eq`, `thm1_order_four_of_lt`.
-- Theorem 1.1 (`\label{thm1}`, `main.tex`, lines 76–84): `thm1`, `thm1_repaired`,
+- Theorem 1.1 (`main.tex`, lines 76–84): `thm1`, `thm1_repaired`,
   `thm1_of_numberField`, `thm1_repaired_of_numberField`, together with `classB_pow_four_ne_one`,
   `classNumber_km_ne_four`, and `six_le_classNumber_km`.
 

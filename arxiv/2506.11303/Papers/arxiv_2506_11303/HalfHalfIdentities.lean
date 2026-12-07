@@ -1,5 +1,14 @@
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Yoav Segev, "Two axes in non-associative
+   algebras with a Frobenius form", arXiv:2506.11303v6, https://arxiv.org/abs/2506.11303v6.
+   Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
+   provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import Papers.arxiv_2506_11303.MixedIdentities
 
 import Mathlib.Tactic.LinearCombination
@@ -11,28 +20,28 @@ Identities for pairs of elements $x_{1/2}, y_{1/2} \in A_{1/2}(a)$ relative to t
 `a` and `b` of Jordan type $1/2$ in a commutative nonassociative algebra equipped with a Frobenius
 bilinear form over a field of characteristic $\ne 2$, proved under standard Lean axioms. This
 module formalizes Section 4 (Part 3) of Yoav Segev, *Two axes in non-associative algebras with a
-Frobenius form* (`arXiv:2506.11303`, `Yoav261final.tex`, https://arxiv.org/abs/2506.11303).
+Frobenius form* (`arXiv:2506.11303v6`, `Yoav261final.tex`, https://arxiv.org/abs/2506.11303v6).
 
-Because parts (7)–(8) of Lemma 4.5 (`\label{1212}`) depend on parts (5) and (7) of Lemma 4.13
-(`\label{P1212}`), while Lemma 4.13 depends on parts (3b), (4), and (6) of Lemma 4.5, the results
-are placed in acyclic order inside this module.
+Because parts (7)–(8) of Lemma 4.5 depend on parts (5) and (7) of Lemma 4.13, while
+Lemma 4.13 depends on parts (3b), (4), and (6) of Lemma 4.5, the results are placed in acyclic
+order inside this module.
 
 ## Main declarations
 
-- Lemma 4.5 (`\label{1212}`, parts 1–6): `lemma1212_part1`, `lemma1212_part2`, `lemma1212_part3a`,
+- Lemma 4.5 (parts 1–6): `lemma1212_part1`, `lemma1212_part2`, `lemma1212_part3a`,
   `lemma1212_part3b`, `lemma1212_part3b'`, `lemma1212_part4`, `lemma1212_part4'`,
   `lemma1212_part5`, `lemma1212_part6`, `lemma1212_part6'`
-- Lemma 4.13 (`\label{P1212}`, parts 1–8): `lemmaP1212_part1`, `lemmaP1212_part1_zeroPart`,
+- Lemma 4.13 (parts 1–8): `lemmaP1212_part1`, `lemmaP1212_part1_zeroPart`,
   `lemmaP1212_part2`, `lemmaP1212_part2'`, `lemmaP1212_part3`, `lemmaP1212_part4`,
   `lemmaP1212_part5a`, `lemmaP1212_part5b`, `lemmaP1212_part6`, `lemmaP1212_part7a`,
   `lemmaP1212_part7b`, `lemmaP1212_part8`
-- Lemma 4.5 (`\label{1212}`, parts 7–8): `lemma1212_part7`, `lemma1212_part8`
+- Lemma 4.5 (parts 7–8): `lemma1212_part7`, `lemma1212_part8`
 
 ## Source correspondence
 
 - `Yoav261final.tex`:
-  - Section 4, Lemma 4.5 (`\label{1212}`, lines 2286–2551)
-  - Section 4, Lemma 4.13 (`\label{P1212}`, lines 3787–4468)
+  - Section 4, Lemma 4.5 (lines 2286–2551)
+  - Section 4, Lemma 4.13 (lines 3787–4468)
 -/
 
 public section

@@ -1,20 +1,22 @@
 # Apprenticeship Learning with Prior Beliefs Using Inverse Optimization
 
-Lean 4 formalization of Mauricio Junca and Esteban Leiva, *"Apprenticeship learning with prior beliefs using inverse optimization"* (`arXiv:2505.21639v1`, DOI: `10.1007/s10994-026-07019-9`, *Machine Learning* (2026) 115:43).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Mauricio Junca and Esteban Leiva, *"Apprenticeship learning with prior beliefs using inverse optimization"* (`arXiv:2505.21639v2`, DOI: `10.1007/s10994-026-07019-9`, *Machine Learning* (2026) 115:43).
 
 ## Source & Attribution
 
 - **Title**: *Apprenticeship learning with prior beliefs using inverse optimization*
 - **Author(s)**: Mauricio Junca, Esteban Leiva
 - **Copyright**: Copyright © 2026 Mauricio Junca, Esteban Leiva (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.21639 (`arXiv:2505.21639v1`); DOI: https://doi.org/10.1007/s10994-026-07019-9; Machine Learning (2026) 115:43
+- **Source**: https://arxiv.org/abs/2505.21639 (`arXiv:2505.21639v2`); DOI: https://doi.org/10.1007/s10994-026-07019-9; Machine Learning (2026) 115:43
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All mathematical definitions, lemmas, propositions, theorems, corollaries, and algorithm convergence analyses in Sections 2–4 and Appendices A–B of `arXiv:2505.21639v1` are formalized inside `namespace Papers.arxiv_2505_21639` and proved strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or `sorry`s.
+All mathematical definitions, lemmas, propositions, theorems, corollaries, and algorithm convergence analyses in Sections 2–4 and Appendices A–B of `arXiv:2505.21639v2` are formalized inside `namespace Papers.arxiv_2505_21639` and proved strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or `sorry`s.
 
 - Four minor mathematical gaps in the compiled preprint (`cor:optimalExpert`, `prop:suboptimalexpert`, `lemma:cu_grad` / Theorem 2 $\alpha$-branch scaling, and `theorem:SMDconvergence` initialization assumptions) are documented in [Formalization Notes](#formalization-notes), each paired with a compiling counterexample on a concrete finite MDP or convex-concave game and a proved sharp characterization or repair.
 - Empirical case studies and plots in Section 5 and Appendix C (single-product inventory control and Gridworld numerical experiments) are not mathematical theorems and are outside the formalization scope.
@@ -33,7 +35,7 @@ All mathematical definitions, lemmas, propositions, theorems, corollaries, and a
 
 ## Formalization Notes
 
-This document records mathematical discrepancies identified in the compiled preprint of Mauricio Junca and Esteban Leiva, *"Apprenticeship learning with prior beliefs using inverse optimization"* (`arXiv:2505.21639v1`, DOI: `10.1007/s10994-026-07019-9`), together with the compiling Lean 4 counterexamples and sharp repaired statements formalized in `Papers/arxiv-2505.21639/`.
+This document records mathematical discrepancies identified in the compiled preprint of Mauricio Junca and Esteban Leiva, *"Apprenticeship learning with prior beliefs using inverse optimization"* (`arXiv:2505.21639v2`, DOI: `10.1007/s10994-026-07019-9`), together with the compiling Lean 4 counterexamples and sharp repaired statements formalized in `Papers/arxiv-2505.21639/`.
 
 ---
 

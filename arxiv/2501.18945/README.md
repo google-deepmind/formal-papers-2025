@@ -1,5 +1,7 @@
 # Solving Inverse Problem for Multi-armed Bandits via Convex Optimization
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Hao Zhu and Joschka Boedecker, *"Solving Inverse Problem for Multi-armed Bandits via Convex Optimization"* (`arXiv:2501.18945v3`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

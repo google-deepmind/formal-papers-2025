@@ -28,9 +28,9 @@ sources:
     url: "https://arxiv.org/abs/2510.09904"
     source_category: "arxiv"
     arxiv: "2510.09904"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2025-10-11"
-    updated_date: "2025-10-11"
+    updated_date: "2026-08-07"
 
 classification:
   arxiv:

@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 Constructs explicit regular-singular Radon measure solutions with boundary concentration layers for
 2D steady compressible Euler flow (`\label{th 2.1}`, `\label{eq for H}`, `\label{remark:2.3}`, §3.1)
 and hypersonic small-disturbance (HSD) flow (`\label{th2.2}`, §3.2) past a curved wedge under
-standard Lean axioms (`arXiv:2508.16909v1`; APIs `c_wSqrt`, `c_wSq`, `c_hSqrt`, `epiDirac`,
+standard Lean axioms (`arXiv:2508.16909v2`; APIs `c_wSqrt`, `c_wSq`, `c_hSqrt`, `epiDirac`,
 `epiDirac_def`, `wedgeH`, `wedgeH_def`, `wedgeHSDIntegral`, `wedgeHSDIntegral_def`; errata:
 none). -/
 @[expose] public section

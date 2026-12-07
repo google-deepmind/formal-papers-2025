@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paul Alexander Bilokon, "A Sieve on
-   Rational Imbalances and the First Appearance of Denominators", arXiv:2510.22635 (v1),
+   Rational Imbalances and the First Appearance of Denominators", arXiv:2510.22635 (v2),
    https://arxiv.org/abs/2510.22635. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ public import Mathlib.Tactic.Ring
 
 Formalization of Sections 2 and 3 of Paul Alexander Bilokon,
 *A Sieve on Rational Imbalances and the First Appearance of Denominators*
-(`arXiv:2510.22635v1`), covering the imbalance function $\delta(p,q) = (p-q)/(p+q)$,
+(`arXiv:2510.22635v2`), covering the imbalance function $\delta(p,q) = (p-q)/(p+q)$,
 the lexicographic iteration index $i(p,q)$, the reduced numerator and denominator,
 and the greatest common divisor structure of $p+q$ and $p-q$.
 

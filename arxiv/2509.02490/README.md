@@ -1,4 +1,6 @@
-# Formalization of `arXiv:2509.02490v1`: Non-Variationality of the Trace-Free Einstein Tensor
+# Formalization of `arXiv:2509.02490v2`: Non-Variationality of the Trace-Free Einstein Tensor
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the paper *"The trace-free Einstein tensor is not variational for the metric as field variable"* by Arian L. von Blanckenburg, Domenico Giulini, and Philip K. Schwartz, inside `namespace Papers.arxiv_2509_02490` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -7,14 +9,14 @@ Lean 4 formalization of the paper *"The trace-free Einstein tensor is not variat
 - **Title**: *The trace-free Einstein tensor is not variational for the metric as field variable*
 - **Author(s)**: Arian L. von Blanckenburg, Domenico Giulini, Philip K. Schwartz
 - **Copyright**: Copyright © 2026 Arian L. von Blanckenburg, Domenico Giulini, Philip K. Schwartz (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.02490 (`arXiv:2509.02490v1`); DOI: https://doi.org/10.1088/1361-6382/ae4709; Classical and Quantum Gravity 43, 047001 (2026)
+- **Source**: https://arxiv.org/abs/2509.02490 (`arXiv:2509.02490v2`); DOI: https://doi.org/10.1088/1361-6382/ae4709; Classical and Quantum Gravity 43, 047001 (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Source version**: `arXiv:2509.02490v1` (`trace-free_Einstein_not_variational.tex`).
+- **Source version**: `arXiv:2509.02490v2` (`trace-free_Einstein_not_variational.tex`).
 - **Mathematical coverage**:
   - Covariant, densitised, and contravariant trace-free Einstein tensors on smooth pseudo-Riemannian manifolds (`TauCeti.Manifold.ContMDiffNondegenerateMetric`), metric trace-freeness, vanishing in dimension `n ≤ 2`, the contracted second Bianchi identity for the Einstein tensor, the covariant divergence formula for `G^{tf}`, the two-way equivalence between trace-free Einstein equations (with conserved energy--momentum tensor on a preconnected manifold) and full Einstein equations with a cosmological constant (`traceFreeEinsteinEquation_iff_exists_einsteinEquation`), and an explicit `n ≥ 3` Lorentzian metric whose trace-free Einstein tensor has nonzero divergence (`divBilin_traceFreeEinsteinTensor_lorentzianWitness_ne_zero`).
   - Finite-order jet calculus on normed spaces, local Lagrangians, local differential operators, first variations, fundamental lemma of the calculus of variations, second-variation symmetry along general scaling rays (`a ∈ ℝ ∪ {±∞} \ {1}`), the extended Vainberg--Tonti Lagrangian, the variational completion theorem (`vainbergTonti_firstVariation`), its non-variationality contrapositive (`not_isLocallyVariationalOn_of_vainbergTonti_zero`), and a 1D Dirichlet witness (`dirichlet_vainbergTonti_witness`).
@@ -40,13 +42,13 @@ Lean 4 formalization of the paper *"The trace-free Einstein tensor is not variat
 
 ## Formalization Notes
 
-Source: `trace-free_Einstein_not_variational.tex` (`arXiv:2509.02490v1`).
+Source: `trace-free_Einstein_not_variational.tex` (`arXiv:2509.02490v2`).
 
 ### 1. Contravariant Scaling Exponent (`trace-free_Einstein_not_variational.tex`, lines 381--386)
 
 ### Source location and statement
 
-In the concluding paragraph following the proof of Theorem 1 (`arXiv:2509.02490v1`, lines 378--389), the paper discusses the contravariant trace-free Einstein tensor $G^{\mathrm{tf}\,\mu\nu} = R^{\mu\nu} - \frac{1}{n} R g^{\mu\nu}$ as an operator of the metric $g_{\mu\nu}$ under rescaling $g_{\mu\nu} \mapsto u g_{\mu\nu}$ ($u \in \mathbb{R} \setminus \{0\}$). After correctly observing that the inverse metric scales by $u^{-1}$, the Christoffel symbols and Ricci tensor $R_{\mu\nu}$ are invariant, the Ricci scalar $R$ scales by $u^{-1}$, and the determinant factor $\sqrt{|\det(g_{\kappa\lambda})|}$ scales by $|u|^{n/2}$, lines 385--386 write:
+In the concluding paragraph following the proof of Theorem 1 (`arXiv:2509.02490v2`, lines 378--389), the paper discusses the contravariant trace-free Einstein tensor $G^{\mathrm{tf}\,\mu\nu} = R^{\mu\nu} - \frac{1}{n} R g^{\mu\nu}$ as an operator of the metric $g_{\mu\nu}$ under rescaling $g_{\mu\nu} \mapsto u g_{\mu\nu}$ ($u \in \mathbb{R} \setminus \{0\}$). After correctly observing that the inverse metric scales by $u^{-1}$, the Christoffel symbols and Ricci tensor $R_{\mu\nu}$ are invariant, the Ricci scalar $R$ scales by $u^{-1}$, and the determinant factor $\sqrt{|\det(g_{\kappa\lambda})|}$ scales by $|u|^{n/2}$, lines 385--386 write:
 
 > Combined, the densitised contravariant trace-free Einstein tensor is scaled with $|u|^{n/2}$, which yields $a = 0$ as the lower integration limit in the integral in the definition of the Vainberg--Tonti Lagrangian.
 

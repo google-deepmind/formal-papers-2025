@@ -51,14 +51,14 @@ $\Omega = (0, L)^2$:
 ## Source correspondence
 
 * `tFAC_sESAV_MBP.tex` (`arXiv:2508.19965`):
-  - `\eqref{Condi2:MBP}` (L239–244): `IsPotentialMonotone`.
-  - `\eqref{poten:dw}` and L811 (L245–249, L811): `doubleWellF`, `doubleWellf`,
+  - Eq. (2.1) (L239–244): `IsPotentialMonotone`.
+  - Eq. (2.2) and L811 (L245–249, L811): `doubleWellF`, `doubleWellf`,
     `hasDerivAt_doubleWellF`, `doubleWell_isPotentialMonotone`, `doubleWellf_deriv_bound`,
     `doubleWellf_deriv_one`.
-  - `\eqref{poten:fh}` (L250–264): `floryHugginsF`, `floryHugginsf`, `hasDerivAt_floryHugginsF`,
+  - Eq. (2.3) (L250–264): `floryHugginsF`, `floryHugginsf`, `hasDerivAt_floryHugginsF`,
     `hasDerivAt_floryHugginsf`, `existsUnique_floryHuggins_beta`, `floryHugginsBeta`,
     `floryHuggins_isPotentialMonotone`.
-  - `\eqref{Model:tAC}` and `\label{thm:mbp_GtFAC}` (L159–169, L238, L287–312): `IsPeriodic2D`,
+  - Eq. (1.1) and Theorem 2.1 / Eq. (2.4) (L159–169, L238, L287–312): `IsPeriodic2D`,
     `laplacian2D`, `laplacian2D_nonneg_of_isMinOn`, `laplacian2D_nonpos_of_isMaxOn`,
     `continuous_mbp_tFAC`, `thm_mbp_tFAC_doubleWell`, `thm_mbp_tFAC_floryHuggins`.
 

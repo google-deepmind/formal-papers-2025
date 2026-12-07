@@ -1,5 +1,7 @@
 # Formalization of *An Isometric Embedding of the $\ell^\infty$ product space of two bounded subspaces of the Gromov-Hausdorff Space into the Gromov-Hausdorff Space* (`arXiv:2502.19746`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 None. All definitions, propositions, theorems, and corollaries of the source preprint are formalized directly without mathematical divergences. All paper-specific declarations are placed in `namespace Papers.arxiv_2502_19746` (with `open GromovHausdorff` for Mathlib and `PaperLib` symbols).
@@ -9,7 +11,7 @@ None. All definitions, propositions, theorems, and corollaries of the source pre
 - **Title**: An Isometric Embedding of the $\ell^\infty$ product space of two bounded subspaces of the Gromov-Hausdorff Space into the Gromov-Hausdorff Space
 - **Author**: Takuma Byakuno
 - **Copyright**: Dedicated to the public domain by the author (2025) via CC0 1.0.
-- **Source**: [https://arxiv.org/abs/2502.19746](https://arxiv.org/abs/2502.19746) (`arXiv:2502.19746`, 2025-02-26; source file `GHBs2GHBs.tex`)
+- **Source**: [https://arxiv.org/abs/2502.19746](https://arxiv.org/abs/2502.19746) (`arXiv:2502.19746v1`, 2025-02-26; source file `GHBs2GHBs.tex`)
 - **Source Paper License**: [CC0 1.0 Universal (CC0 1.0) Public Domain Dedication](https://creativecommons.org/publicdomain/zero/1.0/) ([legal code](https://creativecommons.org/publicdomain/zero/1.0/legalcode))
 - **Disclaimer of Warranties**: The original preprint is made available under CC0 1.0 without warranties of any kind (Section 4(b) of [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/legalcode)).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv-2502.19746.lean` and `Papers/arxiv-2502.19746/*.lean`) and companion documentation (`README.md`) constitute an AI-generated formalization adapted from the source preprint, translating its mathematical definitions, propositions, theorems, corollaries, and proofs into machine-checked Lean 4 code. No endorsement by, or affiliation with, the original authors or copyright holders is implied.

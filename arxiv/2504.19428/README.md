@@ -1,8 +1,10 @@
 # The Feller Diffusion Conditioned on a Single Ancestral Founder
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Conrad J. Burden, Robert C. Griffiths
 - **Title**: *The Feller diffusion conditioned on a single ancestral founder*
-- **Source**: `arXiv:2504.19428` (`paper_SingleFounder_v56_arxiv.tex`), *Theoretical Population Biology* 166 (2025) 1–15, DOI `10.1016/j.tpb.2025.09.001`
+- **Source**: `arXiv:2504.19428v3` (`paper_SingleFounder_v56_arxiv.tex`), *Theoretical Population Biology* 166 (2025) 1–15, DOI `10.1016/j.tpb.2025.09.001`
 - **Entrypoint**: `Papers/arxiv-2504.19428.lean` (namespace `Papers.arxiv_2504_19428`)
 
 ## Formalization Notes

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yixuan He, Aaron Sandel, David Wipf, Mihai
    Cucuringu, John Mitani, Gesine Reinert, "Learning to Fuse Temporal Proximity Networks: A Case
-   Study in Chimpanzee Social Interactions", arXiv:2502.00302 (v1),
+   Study in Chimpanzee Social Interactions", arXiv:2502.00302 (v3),
    https://arxiv.org/abs/2502.00302. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ Formalization of the parametric multiplex proximity network fusion model, synthe
 network decomposition, ProxFuse structural consistency objective, and smooth parameter
 reparametrizations from Yixuan He, Aaron Sandel, David Wipf, Mihai Cucuringu, John Mitani, and
 Gesine Reinert, *Learning to Fuse Temporal Proximity Networks: A Case Study in Chimpanzee Social
-Interactions* (`arXiv:2502.00302v1`), under standard Lean axioms.
+Interactions* (`arXiv:2502.00302v3`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ Interactions* (`arXiv:2502.00302v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-All references are to `main_arxiv.tex` (`arXiv:2502.00302v1`):
+All references are to `main_arxiv.tex` (`arXiv:2502.00302v3`):
 
 - Section 3 & Section 4 (`\label{eq:adj_t}`, lines 135–176): `cumWeight`, `layerAdj`, `fusedAdj`,
   `fusedAdj_nonneg`, `fusedAdj_isSymm`.

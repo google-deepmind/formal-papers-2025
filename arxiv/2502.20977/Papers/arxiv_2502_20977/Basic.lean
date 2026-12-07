@@ -45,11 +45,10 @@ Tommi Heikkilä, *MultiResolution Low-Rank Regularization of Dynamic Imaging Pro
 
 ## Source correspondence
 
-Corresponds to `main.tex`, Section 2 (`\label{eq:IPs_for_t}`
-through `\label{eq:GLR}`, lines 100–168).
+Corresponds to `main.tex`, Section 2 (`lines 100–168`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_20977
 
@@ -74,7 +73,7 @@ def seqEntry {T Nr Nc : ℕ} (f : ImageSeq T Nr Nc) (t : Fin T) (i : Fin Nr) (j 
 
 /-- Definitional expansion of `seqEntry`. -/
 theorem seqEntry_def {T Nr Nc : ℕ} (f : ImageSeq T Nr Nc) (t : Fin T) (i : Fin Nr) (j : Fin Nc) :
-    seqEntry f t i j = WithLp.ofLp f (t, i, j) := rfl
+    seqEntry f t i j = WithLp.ofLp f (t, i, j) := by rfl
 
 /-- Extract the `t`-th spatial frame `f_t ∈ ImageFrame Nr Nc` from a dynamic image sequence `f`. -/
 def seqFrame {T Nr Nc : ℕ} (f : ImageSeq T Nr Nc) (t : Fin T) : ImageFrame Nr Nc :=
@@ -82,11 +81,11 @@ def seqFrame {T Nr Nc : ℕ} (f : ImageSeq T Nr Nc) (t : Fin T) : ImageFrame Nr 
 
 /-- Definitional expansion of `seqFrame`. -/
 theorem seqFrame_def {T Nr Nc : ℕ} (f : ImageSeq T Nr Nc) (t : Fin T) :
-    seqFrame f t = WithLp.toLp 2 (fun p : Fin Nr × Fin Nc ↦ seqEntry f t p.1 p.2) := rfl
+    seqFrame f t = WithLp.toLp 2 (fun p : Fin Nr × Fin Nc ↦ seqEntry f t p.1 p.2) := by rfl
 
 @[simp, grind =]
 theorem seqFrame_apply {T Nr Nc : ℕ} (f : ImageSeq T Nr Nc) (t : Fin T) (p : Fin Nr × Fin Nc) :
-    WithLp.ofLp (seqFrame f t) p = seqEntry f t p.1 p.2 := rfl
+    WithLp.ofLp (seqFrame f t) p = seqEntry f t p.1 p.2 := by rfl
 
 /-- Assemble `T` individual image frames into a dynamic image sequence. -/
 def ofFrames {T Nr Nc : ℕ} (frames : Fin T → ImageFrame Nr Nc) : ImageSeq T Nr Nc :=
@@ -96,12 +95,12 @@ def ofFrames {T Nr Nc : ℕ} (frames : Fin T → ImageFrame Nr Nc) : ImageSeq T 
 theorem ofFrames_def {T Nr Nc : ℕ} (frames : Fin T → ImageFrame Nr Nc) :
     ofFrames frames =
       WithLp.toLp 2 (fun q : Fin T × Fin Nr × Fin Nc ↦ WithLp.ofLp (frames q.1) (q.2.1, q.2.2)) :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem seqEntry_ofFrames {T Nr Nc : ℕ} (frames : Fin T → ImageFrame Nr Nc)
     (t : Fin T) (i : Fin Nr) (j : Fin Nc) :
-    seqEntry (ofFrames frames) t i j = WithLp.ofLp (frames t) (i, j) := rfl
+    seqEntry (ofFrames frames) t i j = WithLp.ofLp (frames t) (i, j) := by rfl
 
 @[simp, grind =]
 theorem seqFrame_ofFrames {T Nr Nc : ℕ} (frames : Fin T → ImageFrame Nr Nc) (t : Fin T) :
@@ -129,28 +128,32 @@ theorem norm_imageSeq_sq_eq_sum_frames {T Nr Nc : ℕ} (f : ImageSeq T Nr Nc) :
   refine Finset.sum_congr rfl fun t _ ↦ ?_
   rw [real_inner_self_eq_norm_sq]
 
-/-- Stacked measurement space `ℝ^{T × M}` for `T` time-step measurements in `ℝ^M`. -/
-abbrev MeasurementSeq (T M : ℕ) : Type :=
-  EuclideanSpace ℝ (Fin T × Fin M)
+/-- Stacked measurement space `\bigoplus_{t=1}^T \mathbb{R}^{M_t}` for `T` time-step
+measurements `m_t \in \mathbb{R}^{M_t}`. -/
+abbrev MeasurementSeq {T : ℕ} (M : Fin T → ℕ) : Type :=
+  EuclideanSpace ℝ (Σ t : Fin T, Fin (M t))
 
-/-- Extract the `t`-th measurement vector `m_t ∈ EuclideanSpace ℝ (Fin M)`. -/
-def measFrame {T M : ℕ} (m : MeasurementSeq T M) (t : Fin T) : EuclideanSpace ℝ (Fin M) :=
-  WithLp.toLp 2 (fun k : Fin M ↦ WithLp.ofLp m (t, k))
+/-- Extract the `t`-th measurement vector `m_t ∈ EuclideanSpace ℝ (Fin (M t))`. -/
+def measFrame {T : ℕ} {M : Fin T → ℕ} (m : MeasurementSeq M) (t : Fin T) :
+    EuclideanSpace ℝ (Fin (M t)) :=
+  WithLp.toLp 2 (fun k : Fin (M t) ↦ WithLp.ofLp m ⟨t, k⟩)
 
 /-- Definitional expansion of `measFrame`. -/
-theorem measFrame_def {T M : ℕ} (m : MeasurementSeq T M) (t : Fin T) :
-    measFrame m t = WithLp.toLp 2 (fun k : Fin M ↦ WithLp.ofLp m (t, k)) := rfl
+theorem measFrame_def {T : ℕ} {M : Fin T → ℕ} (m : MeasurementSeq M) (t : Fin T) :
+    measFrame m t = WithLp.toLp 2 (fun k : Fin (M t) ↦ WithLp.ofLp m ⟨t, k⟩) := by rfl
 
 @[simp, grind =]
-theorem measFrame_apply {T M : ℕ} (m : MeasurementSeq T M) (t : Fin T) (k : Fin M) :
-    WithLp.ofLp (measFrame m t) k = WithLp.ofLp m (t, k) := rfl
+theorem measFrame_apply {T : ℕ} {M : Fin T → ℕ} (m : MeasurementSeq M) (t : Fin T)
+    (k : Fin (M t)) :
+    WithLp.ofLp (measFrame m t) k = WithLp.ofLp m ⟨t, k⟩ := by rfl
 
 /-- Block-diagonal forward operator `\bm{\mathcal{A}} = \mathrm{diag}(\mathcal{A}_1, \dots,
 \mathcal{A}_T)` applying `A t` independently at each time step `t`. -/
-def blockDiagForward {T Nr Nc M : ℕ}
-    (A : Fin T → ImageFrame Nr Nc →ₗ[ℝ] EuclideanSpace ℝ (Fin M)) :
-    ImageSeq T Nr Nc →ₗ[ℝ] MeasurementSeq T M where
-  toFun f := WithLp.toLp 2 (fun q : Fin T × Fin M ↦ WithLp.ofLp (A q.1 (seqFrame f q.1)) q.2)
+def blockDiagForward {T Nr Nc : ℕ} {M : Fin T → ℕ}
+    (A : ∀ t : Fin T, ImageFrame Nr Nc →ₗ[ℝ] EuclideanSpace ℝ (Fin (M t))) :
+    ImageSeq T Nr Nc →ₗ[ℝ] MeasurementSeq M where
+  toFun f := WithLp.toLp 2 (fun q : Σ t : Fin T, Fin (M t) ↦
+    WithLp.ofLp (A q.1 (seqFrame f q.1)) q.2)
   map_add' f g := by
     ext ⟨t, k⟩
     have hf : seqFrame (f + g) t = seqFrame f t + seqFrame g t := by ext ⟨i, j⟩; rfl
@@ -161,26 +164,27 @@ def blockDiagForward {T Nr Nc M : ℕ}
     simp [hf, map_smul]
 
 /-- Definitional expansion of `blockDiagForward`. -/
-theorem blockDiagForward_def {T Nr Nc M : ℕ}
-    (A : Fin T → ImageFrame Nr Nc →ₗ[ℝ] EuclideanSpace ℝ (Fin M)) :
+theorem blockDiagForward_def {T Nr Nc : ℕ} {M : Fin T → ℕ}
+    (A : ∀ t : Fin T, ImageFrame Nr Nc →ₗ[ℝ] EuclideanSpace ℝ (Fin (M t))) :
     ⇑(blockDiagForward A) =
-      fun f ↦ WithLp.toLp 2 (fun q : Fin T × Fin M ↦ WithLp.ofLp (A q.1 (seqFrame f q.1)) q.2) :=
+      fun f ↦ WithLp.toLp 2 (fun q : Σ t : Fin T, Fin (M t) ↦
+        WithLp.ofLp (A q.1 (seqFrame f q.1)) q.2) := by
   rfl
 
 @[simp, grind =]
-theorem blockDiagForward_apply {T Nr Nc M : ℕ}
-    (A : Fin T → ImageFrame Nr Nc →ₗ[ℝ] EuclideanSpace ℝ (Fin M))
-    (f : ImageSeq T Nr Nc) (t : Fin T) (k : Fin M) :
-    WithLp.ofLp (blockDiagForward A f) (t, k) = WithLp.ofLp (A t (seqFrame f t)) k := rfl
+theorem blockDiagForward_apply {T Nr Nc : ℕ} {M : Fin T → ℕ}
+    (A : ∀ t : Fin T, ImageFrame Nr Nc →ₗ[ℝ] EuclideanSpace ℝ (Fin (M t)))
+    (f : ImageSeq T Nr Nc) (t : Fin T) (k : Fin (M t)) :
+    WithLp.ofLp (blockDiagForward A f) ⟨t, k⟩ = WithLp.ofLp (A t (seqFrame f t)) k := by rfl
 
 /-- Least-squares data-fidelity decomposition `‖\bm{\mathcal{A}}\bm{f} - \bm{m}‖_2^2 =
 \sum_{t=1}^T ‖\mathcal{A}_t f_t - m_t‖_2^2`. -/
-theorem blockDiagForward_norm_sq {T Nr Nc M : ℕ}
-    (A : Fin T → ImageFrame Nr Nc →ₗ[ℝ] EuclideanSpace ℝ (Fin M))
-    (f : ImageSeq T Nr Nc) (m : MeasurementSeq T M) :
+theorem blockDiagForward_norm_sq {T Nr Nc : ℕ} {M : Fin T → ℕ}
+    (A : ∀ t : Fin T, ImageFrame Nr Nc →ₗ[ℝ] EuclideanSpace ℝ (Fin (M t)))
+    (f : ImageSeq T Nr Nc) (m : MeasurementSeq M) :
     ‖blockDiagForward A f - m‖ ^ 2 = ∑ t : Fin T, ‖A t (seqFrame f t) - measFrame m t‖ ^ 2 := by
   rw [← real_inner_self_eq_norm_sq]
-  simp only [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fintype.sum_prod_type]
+  simp only [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fintype.sum_sigma]
   refine Finset.sum_congr rfl fun t _ ↦ ?_
   rw [← real_inner_self_eq_norm_sq, EuclideanSpace.inner_eq_star_dotProduct]
   simp [dotProduct]
@@ -201,7 +205,7 @@ def colMajorEquiv (Nr Nc : ℕ) : Fin Nr × Fin Nc ≃ Fin (Nr * Nc) :=
 theorem colMajorEquiv_def (Nr Nc : ℕ) :
     colMajorEquiv Nr Nc =
       (Equiv.prodComm (Fin Nr) (Fin Nc)).trans
-        (finProdFinEquiv.trans (finCongr (Nat.mul_comm Nc Nr))) := rfl
+        (finProdFinEquiv.trans (finCongr (Nat.mul_comm Nc Nr))) := by rfl
 
 @[simp, grind =]
 theorem colMajorEquiv_apply (Nr Nc : ℕ) (i : Fin Nr) (j : Fin Nc) :
@@ -221,14 +225,14 @@ def casoratiOp (T Nr Nc : ℕ) : ImageSeq T Nr Nc →ₗ[ℝ] Matrix (Fin (Nr * 
 theorem casoratiOp_def (T Nr Nc : ℕ) :
     ⇑(casoratiOp T Nr Nc) = fun f ↦ Matrix.of fun idx t ↦
       let p := (colMajorEquiv Nr Nc).symm idx
-      seqEntry f t p.1 p.2 := rfl
+      seqEntry f t p.1 p.2 := by rfl
 
 @[simp, grind =]
 theorem casoratiOp_apply {T Nr Nc : ℕ} (f : ImageSeq T Nr Nc)
     (idx : Fin (Nr * Nc)) (t : Fin T) :
     casoratiOp T Nr Nc f idx t =
       let p := (colMajorEquiv Nr Nc).symm idx
-      seqEntry f t p.1 p.2 := rfl
+      seqEntry f t p.1 p.2 := by rfl
 
 theorem casoratiOp_colMajor {T Nr Nc : ℕ} (f : ImageSeq T Nr Nc)
     (i : Fin Nr) (j : Fin Nc) (t : Fin T) :
@@ -247,12 +251,12 @@ def casoratiInv (T Nr Nc : ℕ) : Matrix (Fin (Nr * Nc)) (Fin T) ℝ →ₗ[ℝ]
 /-- Definitional expansion of `casoratiInv`. -/
 theorem casoratiInv_def (T Nr Nc : ℕ) :
     ⇑(casoratiInv T Nr Nc) = fun F ↦ WithLp.toLp 2 fun q : Fin T × Fin Nr × Fin Nc ↦
-      F (colMajorEquiv Nr Nc (q.2.1, q.2.2)) q.1 := rfl
+      F (colMajorEquiv Nr Nc (q.2.1, q.2.2)) q.1 := by rfl
 
 @[simp, grind =]
 theorem seqEntry_casoratiInv {T Nr Nc : ℕ} (F : Matrix (Fin (Nr * Nc)) (Fin T) ℝ)
     (t : Fin T) (i : Fin Nr) (j : Fin Nc) :
-    seqEntry (casoratiInv T Nr Nc F) t i j = F (colMajorEquiv Nr Nc (i, j)) t := rfl
+    seqEntry (casoratiInv T Nr Nc F) t i j = F (colMajorEquiv Nr Nc (i, j)) t := by rfl
 
 @[simp, grind =]
 theorem casoratiInv_casoratiOp {T Nr Nc : ℕ} (f : ImageSeq T Nr Nc) :
@@ -301,15 +305,15 @@ def casoratiEquiv (T Nr Nc : ℕ) : ImageSeq T Nr Nc ≃ₗᵢ[ℝ] Matrix (Fin 
 
 /-- Definitional expansion of `casoratiEquiv`. -/
 theorem casoratiEquiv_def (T Nr Nc : ℕ) :
-    (casoratiEquiv T Nr Nc).toLinearMap = casoratiOp T Nr Nc := rfl
+    (casoratiEquiv T Nr Nc).toLinearMap = casoratiOp T Nr Nc := by rfl
 
 @[simp, grind =]
 theorem casoratiEquiv_apply {T Nr Nc : ℕ} (f : ImageSeq T Nr Nc) :
-    casoratiEquiv T Nr Nc f = casoratiOp T Nr Nc f := rfl
+    casoratiEquiv T Nr Nc f = casoratiOp T Nr Nc f := by rfl
 
 @[simp, grind =]
 theorem casoratiEquiv_symm_apply {T Nr Nc : ℕ} (F : Matrix (Fin (Nr * Nc)) (Fin T) ℝ) :
-    (casoratiEquiv T Nr Nc).symm F = casoratiInv T Nr Nc F := rfl
+    (casoratiEquiv T Nr Nc).symm F = casoratiInv T Nr Nc F := by rfl
 
 end Casorati
 
@@ -323,11 +327,11 @@ def hadamardMul {m n : Type*} (A B : Matrix m n ℝ) : Matrix m n ℝ :=
 
 /-- Definitional expansion of `hadamardMul`. -/
 theorem hadamardMul_def {m n : Type*} (A B : Matrix m n ℝ) :
-    hadamardMul A B = Matrix.of fun i j ↦ A i j * B i j := rfl
+    hadamardMul A B = Matrix.of fun i j ↦ A i j * B i j := by rfl
 
 @[simp, grind =]
 theorem hadamardMul_apply {m n : Type*} (A B : Matrix m n ℝ) (i : m) (j : n) :
-    hadamardMul A B i j = A i j * B i j := rfl
+    hadamardMul A B i j = A i j * B i j := by rfl
 
 /-- Rectangular diagonal extraction operator
 `\mathrm{diag} : \mathbb{R}^{m \times n} \to \mathbb{R}^m`, taking diagonal entries `M_{i, i}`
@@ -345,7 +349,7 @@ def rectDiag {m n : ℕ} : Matrix (Fin m) (Fin n) ℝ →ₗ[ℝ] (Fin m → ℝ
 theorem rectDiag_def {m n : ℕ} :
     ⇑(rectDiag (m := m) (n := n)) =
       fun (M : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) ↦
-        if h : (i : ℕ) < n then M i ⟨i, h⟩ else 0 := rfl
+        if h : (i : ℕ) < n then M i ⟨i, h⟩ else 0 := by rfl
 
 @[simp, grind =]
 theorem rectDiag_apply_of_lt {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ) (i : Fin m)
@@ -412,23 +416,23 @@ section GLR
 /-- Global Low-Rank (GLR) objective functional
 `\mathrm{GLR}(\bm{f}) = \|\bm{\mathcal{A}}\bm{f} - \bm{m}\|_2^2 +
 \lambda \|\mathcal{M}\bm{f}\|_*`. -/
-noncomputable def glrFunctional {T Nr Nc M : ℕ}
-    (A : Fin T → ImageFrame Nr Nc →ₗ[ℝ] EuclideanSpace ℝ (Fin M))
-    (m : MeasurementSeq T M) (lam : ℝ) (f : ImageSeq T Nr Nc) : ℝ :=
+noncomputable def glrFunctional {T Nr Nc : ℕ} {M : Fin T → ℕ}
+    (A : ∀ t : Fin T, ImageFrame Nr Nc →ₗ[ℝ] EuclideanSpace ℝ (Fin (M t)))
+    (m : MeasurementSeq M) (lam : ℝ) (f : ImageSeq T Nr Nc) : ℝ :=
   ‖blockDiagForward A f - m‖ ^ 2 + lam * Matrix.nuclearNorm (casoratiOp T Nr Nc f)
 
 /-- Definitional expansion of `glrFunctional`. -/
-theorem glrFunctional_def {T Nr Nc M : ℕ}
-    (A : Fin T → ImageFrame Nr Nc →ₗ[ℝ] EuclideanSpace ℝ (Fin M))
-    (m : MeasurementSeq T M) (lam : ℝ) (f : ImageSeq T Nr Nc) :
+theorem glrFunctional_def {T Nr Nc : ℕ} {M : Fin T → ℕ}
+    (A : ∀ t : Fin T, ImageFrame Nr Nc →ₗ[ℝ] EuclideanSpace ℝ (Fin (M t)))
+    (m : MeasurementSeq M) (lam : ℝ) (f : ImageSeq T Nr Nc) :
     glrFunctional A m lam f =
-      ‖blockDiagForward A f - m‖ ^ 2 + lam * Matrix.nuclearNorm (casoratiOp T Nr Nc f) :=
+      ‖blockDiagForward A f - m‖ ^ 2 + lam * Matrix.nuclearNorm (casoratiOp T Nr Nc f) := by
   rfl
 
 /-- Non-negativity of `glrFunctional` for `0 ≤ lam`. -/
-theorem glrFunctional_nonneg {T Nr Nc M : ℕ}
-    (A : Fin T → ImageFrame Nr Nc →ₗ[ℝ] EuclideanSpace ℝ (Fin M))
-    (m : MeasurementSeq T M) {lam : ℝ} (hlam : 0 ≤ lam) (f : ImageSeq T Nr Nc) :
+theorem glrFunctional_nonneg {T Nr Nc : ℕ} {M : Fin T → ℕ}
+    (A : ∀ t : Fin T, ImageFrame Nr Nc →ₗ[ℝ] EuclideanSpace ℝ (Fin (M t)))
+    (m : MeasurementSeq M) {lam : ℝ} (hlam : 0 ≤ lam) (f : ImageSeq T Nr Nc) :
     0 ≤ glrFunctional A m lam f := by
   rw [glrFunctional_def]
   exact add_nonneg (sq_nonneg _) (mul_nonneg hlam (Matrix.nuclearNorm_nonneg _))

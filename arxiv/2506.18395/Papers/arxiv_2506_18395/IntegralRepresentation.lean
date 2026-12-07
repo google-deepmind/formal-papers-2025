@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Ziwei, Zheng Zhiyong, "The second
-   moment of Ramanujan sums", arXiv:2506.18395, https://arxiv.org/abs/2506.18395. Original paper
+   moment of Ramanujan sums", arXiv:2506.18395v3, https://arxiv.org/abs/2506.18395. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -52,7 +52,7 @@ decomposition integrals `C₁, C₂, C₃, C₄, R` arising after shifting the `
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2506.18395v3`):
-- Section 2.2 (`Ramanujan's identity`, eq. `\eqref{H}`): `ramanujanSum_mellin_eq`, `ramanujanH`,
+- Section 2.2 (`Ramanujan's identity`, Eq. (2.5)): `ramanujanSum_mellin_eq`, `ramanujanH`,
   `ramanujanH_eq_series`, `smoothedSecondMoment_eq_doubleVerticalIntegral`.
 - Section 3.1 (`Expression for C(x, y)`): `termC1`, `termC2`, `termC3`, `termC4`, `termR`.
 -/

@@ -1,5 +1,7 @@
 # Optimal sub-Gaussian variance proxy for 3-mass distributions (`arXiv:2510.06132`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sections 1–4 and Appendices A–C of Atouani, Marchal, and Arbel (2025), characterizing optimal sub-Gaussian variance proxies via critical points of the centered cumulant-generating discrepancy $g_Y(\lambda; \sigma^2) = \frac{1}{2}\lambda^2\sigma^2 - M_Y(\lambda)$ and establishing closed-form and threshold results for symmetric 3-mass, asymmetric 3-mass, and discrete uniform distributions.
 
 ## Formalization Notes

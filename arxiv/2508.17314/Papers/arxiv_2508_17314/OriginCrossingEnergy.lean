@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muhittin Evren Aydin, Rafael López,
    "Extension of a problem of Euler in Lorentz-Minkowski plane", arXiv:2508.17314
-   (arXiv:2508.17314v5), https://arxiv.org/abs/2508.17314,
+   (arXiv:2508.17314v1), https://arxiv.org/abs/2508.17314,
    DOI: https://doi.org/10.1016/j.exmath.2026.125811. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Origin-Crossing Energy Maximization and Divergence in the Lorentz--Minkowski Plane
 
 Complete formalization of origin-crossing collinear energy maximization and non-existence of
-maximizers (`arXiv:2508.17314v5`, Section 5, Theorem 5.2) under standard Lean axioms, for collinear
+maximizers (`arXiv:2508.17314v1`, Section 5, Theorem 5.2) under standard Lean axioms, for collinear
 pairs $P_1, P_2 \in \mathcal{C}^+$ with $0 \in S_{12}$:
 - **Integrable regime ($\alpha > -1$, Theorem 5.2(1))**: both $S_{12}$ and every $C^1$ spacelike
   curve $\gamma : [a, b] \to \mathbb{L}^2$ joining $P_1$ to $P_2$ have finite $\alpha$-energy,
@@ -48,7 +48,7 @@ pairs $P_1, P_2 \in \mathcal{C}^+$ with $0 \in S_{12}$:
 
 ## Source correspondence
 
-- `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v5`),
+- `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v1`),
   Section 5 (Theorem 5.2, lines 612--628).
 
 ## Formalization Notes

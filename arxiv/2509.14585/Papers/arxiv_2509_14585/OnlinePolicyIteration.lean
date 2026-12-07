@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Minh Vu, Konstantinos Slavakis, "Online
-   reinforcement learning via sparse Gaussian mixture model Q-functions", arXiv:2509.14585 (v1),
-   https://arxiv.org/abs/2509.14585v1. Original paper copyright (c) 2026 the author(s), licensed
+   reinforcement learning via sparse Gaussian mixture model Q-functions", arXiv:2509.14585 (v3),
+   https://arxiv.org/abs/2509.14585v3. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ public import Papers.arxiv_2509_14585.RiemannianOptimization
 
 Formalization of Section III ("Online Approximate PI via S-GMM-QFs") and Section IV ("Numerical
 tests") of Minh Vu and Konstantinos Slavakis, *Online Reinforcement Learning via Sparse Gaussian
-Mixture Model Q-Functions* (`arXiv:2509.14585v1`), under standard Lean axioms.
+Mixture Model Q-Functions* (`arXiv:2509.14585v3`), under standard Lean axioms.
 
 ## Main declarations
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jinghui Chen, Edward Furman, X. Sheldon
    Lin, "Static marginal expected shortfall: Systemic risk measurement under dependence
-   uncertainty", arXiv:2504.19953 (v1), https://arxiv.org/abs/2504.19953. Original paper
+   uncertainty", arXiv:2504.19953 (v2), https://arxiv.org/abs/2504.19953. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.Probability.Distributions.Gaussian.Cdf
 Formalization of constructive refutations of the factor-constrained lower-bound formulas
 $m_j^f(p) = (1 + p) / 2 + 1 / 2$ (Example 2.4 Part (1)) and $m_2^f(p) = 0$ (Example 2.4
 Part (2)) in Section 2.3.2 (`\label{cond com not upper}`) of
-`MES_under_dependence_uncertainty_v4.tex` (`arXiv:2504.19953v1`), strictly under standard Lean
+`MES_under_dependence_uncertainty_v4.tex` (`arXiv:2504.19953v2`), strictly under standard Lean
 axioms.
 
 ## Main declarations
@@ -44,7 +44,7 @@ axioms.
 ## Source correspondence
 
 * Section 2.3.2 (Example 2.4 Parts (1) and (2), `\label{cond com not upper}`) of
-  `MES_under_dependence_uncertainty_v4.tex` (`arXiv:2504.19953v1`).
+  `MES_under_dependence_uncertainty_v4.tex` (`arXiv:2504.19953v2`).
 -/
 
 public section

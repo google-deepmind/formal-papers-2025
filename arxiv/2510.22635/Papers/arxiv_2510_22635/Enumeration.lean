@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paul Alexander Bilokon, "A Sieve on
-   Rational Imbalances and the First Appearance of Denominators", arXiv:2510.22635 (v1),
+   Rational Imbalances and the First Appearance of Denominators", arXiv:2510.22635 (v2),
    https://arxiv.org/abs/2510.22635. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2510_22635.Basic
 
 Formalization of Section 6 of Paul Alexander Bilokon,
 *A Sieve on Rational Imbalances and the First Appearance of Denominators*
-(`arXiv:2510.22635v1`), establishing:
+(`arXiv:2510.22635v2`), establishing:
 1. Bijectivity of the imbalance map $(p,q) \mapsto (p-q)/(p+q)$ from coprime pairs
    $p > q > 0$ onto $(0,1) \cap \mathbb{Q}$, and its symmetric extension from all coprime
    positive pairs $(p,q)$ onto $(-1,1) \cap \mathbb{Q}$.

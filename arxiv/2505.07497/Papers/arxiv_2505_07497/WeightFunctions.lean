@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gerhard Schindl, "Generalized upper and
-   lower Legendre conjugates for weight functions", arXiv:2505.07497 (v1),
+   lower Legendre conjugates for weight functions", arXiv:2505.07497 (v2),
    https://arxiv.org/abs/2505.07497, DOI: https://doi.org/10.36045/j.bbms.250615. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,7 +28,7 @@ import Mathlib.Topology.Instances.ENNReal.Lemmas
 # Weight Functions and Growth Indices
 
 Formalization of Sections 2.3 and 2.4 of Gerhard Schindl, *Generalized upper and lower Legendre
-conjugates for weight functions* (`arXiv:2505.07497v1`).
+conjugates for weight functions* (`arXiv:2505.07497v2`).
 
 This module develops abstract weight functions $\omega \colon [0, \infty) \to [0, \infty)$, the
 asymptotic order and equivalence relations $\preceq$, $\sim$, $\vartriangleleft$, standard

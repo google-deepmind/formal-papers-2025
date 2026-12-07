@@ -1,20 +1,22 @@
 # Bilateral facial reduction: qualification-free subdifferential calculus and exact duality
 
-Lean 4 formalization of Matthew S. Scott, *"Bilateral facial reduction: qualification-free subdifferential calculus and exact duality"* (`arXiv:2510.12244v1`, `math.OC`, 2026).
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Matthew S. Scott, *"Bilateral facial reduction: qualification-free subdifferential calculus and exact duality"* (`arXiv:2510.12244v5`, `math.OC`, 2026).
 
 ## Source & Attribution
 
 - **Title**: *Bilateral facial reduction: qualification-free subdifferential calculus and exact duality*
 - **Author(s)**: Matthew S. Scott
 - **Copyright**: Copyright © 2026 Matthew S. Scott (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.12244 (`arXiv:2510.12244v1`); arXiv math.OC (2026)
+- **Source**: https://arxiv.org/abs/2510.12244 (`arXiv:2510.12244v5`); arXiv math.OC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Formalization Notes
 
-- **Dual subdifferential sign in Section 5.3 KKT conditions (`\label{loc:optimality_condition_for_the_exact_fr_dual.statement}`, `Longform_calculus_of_sub-differentials_output.tex:616-625`, `arXiv:2510.12244v1`)**:
+- **Dual subdifferential sign in Section 5.3 KKT conditions (`\label{loc:optimality_condition_for_the_exact_fr_dual.statement}`, `Longform_calculus_of_sub-differentials_output.tex:616-625`, `arXiv:2510.12244v5`)**:
   - **Compiled statement**: For proper l.s.c. convex functions $f : \mathbb{R}^n \to \bar{\mathbb{R}}$ and $g : \mathbb{R}^m \to \bar{\mathbb{R}}$, linear map $A \in \mathbb{R}^{m \times n}$, and $T_a := T_a(A\,\mathrm{dom}(f), \mathrm{dom}(g))$, the corollary states that $x \in \mathbb{R}^n$ is a minimizer of $\min_z (f(z) + g(Az))$ if and only if there exists $y \in \mathbb{R}^m$ such that $Ax \in \partial (g + \iota_{T_a})^*(y)$ and $A^T y \in \partial (f + \iota_{A^{-1}(T_a)})(x)$.
   - **Counterexample under standing hypotheses**: Taking $E = F = \mathbb{R}$, $A = \mathrm{id}_{\mathbb{R}}$, $f(x) = x^2 / 2$, and $g(w) = w$ gives finite-valued, proper, continuous (hence l.s.c.), convex functions with $T_a = \mathbb{R}$ and $A^{-1}(T_a) = \mathbb{R}$. The primal objective $x^2 / 2 + x$ attains its finite minimum $-1/2$ at $x = -1$, yet $(g + \iota_{T_a})^*(y) = g^*(y)$ has nonempty subdifferential only at $y = 1$ whereas $\partial (f + \iota_{A^{-1}(T_a)})(-1) = \{-1\}$, so no $y \in \mathbb{R}$ satisfies the printed system. Formalized in `Papers.arxiv_2510_12244.kkt_conditions_exact_dual_unrepaired_counterexample` and universally negated in `Papers.arxiv_2510_12244.not_kkt_conditions_exact_dual_unrepaired`.
   - **Sharp repair**: Replacing $y$ with $-y$ in the first inclusion yields $Ax \in \partial (g + \iota_{T_a})^*(-y)$ alongside $A^T y \in \partial (f + \iota_{A^{-1}(T_a)})(x)$, aligning with the exact dual objective sign in `\label{loc:exact_fenchel:rockafellar_dual.statement}` (`Longform_calculus_of_sub-differentials_output.tex:596`) and Rockafellar (*Convex Analysis*, Corollary 31.3.1), proved unconditionally in `Papers.arxiv_2510_12244.kkt_conditions_exact_dual`.

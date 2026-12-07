@@ -52,7 +52,7 @@ Lanqiang Li, Fuyin Tian, and Li Liu).
 ## Source correspondence
 
 * `Fang_Mengen.tex` (`arXiv:2509.09951v1`), Section 3,
-  Lemmas 3.1–3.2, Eq. `\eqref{eq:3.1}`, `\eqref{eq:3.2}`, and code equivalence in Remarks 4–5.
+  Lemmas 3.1–3.2, Eq. (1), Eq. (3) (`Fang_Mengen.tex:135, 205`), and Remarks 4–5.
 
 ## Formalization notes
 
@@ -460,8 +460,8 @@ theorem rotate_three_term_eq {p : ℕ} [Fact (Nat.Prime p)] {E : Type*} [Field E
   simpa only [one_mul] using h1
 
 /-- Full symmetry reduction for `(\mu(x₁), \mu(x₂), \mu(x₃))` in homogeneous three-zero
-systems (`Eq. \eqref{eq:3.2}`): using coordinate permutations and homogeneous scaling by a
-nonsquare element `u`, all `8` sign patterns reduce to `(1, 1, 1)` and `(1, 1, -1)`. -/
+systems (Eq. (3), `Fang_Mengen.tex:205`): using coordinate permutations and homogeneous scaling
+by a nonsquare element `u`, all `8` sign patterns reduce to `(1, 1, 1)` and `(1, 1, -1)`. -/
 theorem wlog_quadraticChar_three {p : ℕ} [Fact (Nat.Prime p)]
     {E : Type*} [Field E] [Fintype E] [DecidableEq E] [Algebra (ZMod p) E]
     {d₂ d₃ : ZMod p} (hd₂ : d₂ ≠ 0) (hd₃ : d₃ ≠ 0)
@@ -540,9 +540,9 @@ theorem wlog_quadraticChar_three {p : ℕ} [Fact (Nat.Prime p)]
       (by simp only [map_mul, hq₁, hq₃]; norm_num)
 
 /-- Master three-zero optimality bridge: if `p ≥ 5` is prime, `m ≥ 1`, `p ^ m % 4 = 1`, `t ≠ 0`,
-`t ∉ C_s`, `#(C_t) = m`, and Eq. `\eqref{eq:3.2}` has no solution `(d₂, d₃, x₁, x₂, x₃)` with
-distinct nonzero `xᵢ`, then `C_p(0, s, t)` has parameters `[p ^ m - 1, p ^ m - 2 * m - 2, 4]` and
-is distance-optimal. -/
+`t ∉ C_s`, `#(C_t) = m`, and Eq. (3) (`Fang_Mengen.tex:205`) has no solution
+`(d₂, d₃, x₁, x₂, x₃)` with distinct nonzero `xᵢ`, then `C_p(0, s, t)` has parameters
+`[p ^ m - 1, p ^ m - 2 * m - 2, 4]` and is distance-optimal. -/
 theorem optimal_three_zero_of_no_weight_three {p m : ℕ} [Fact (Nat.Prime p)]
     (hp : 5 ≤ p) (hm : 1 ≤ m) (hmod1 : p ^ m % 4 = 1)
     {E : Type*} [Field E] [Fintype E] [Algebra (ZMod p) E]

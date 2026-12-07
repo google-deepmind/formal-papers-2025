@@ -19,10 +19,10 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 # Non-Vacuity Witnesses and Indefinite Spectral-Gap Separation (`arXiv:2510.25571v1`)
 
 This module provides:
-1. Direct `5(...)` summary inequality of `theo: Apositive` from the introduction (`L404–413`).
+1. Direct `5(...)` summary inequality of Theorem 2.1 from the introduction (`L404–413`).
 2. Non-diagonal, non-commuting intended-domain joint non-vacuity witnesses (`n = 4, 6`) for every
-   main theorem of the paper (`theo: Apositive`, Remark `\label{rankdefi}`, `theo: ApositiveSym`,
-   `theo: main00`, repaired `theo: main0`, and repaired `cor: PCG`).
+   main theorem of the paper (Theorem 2.1, Remark 4.7, Theorem 4.1,
+   Theorem 5.2, repaired Theorem 5.1, and repaired Corollary B.1).
 3. Formalization of Remark (`inverse-arxiv.tex`, lines 789–791) exhibiting an `n`-parameterized
    indefinite symmetric matrix family where the eigenvalue gaps `δ_{k-k₁}` and `δ_{k+p-k₁}` are
    `Θ(√n)` while the singular-value gap `σ_{n-p} - σ_{n-p+1}` equals `Real.log n`.
@@ -51,7 +51,7 @@ namespace Papers.arxiv_2510_25571
 
 section IntroAndOrthogonalToolkit
 
-/-- **Introduction form of Theorem `\label{theo: Apositive}` (`inverse-arxiv.tex`, lines
+/-- **Introduction form of Theorem 2.1 (`inverse-arxiv.tex`, lines
 404–413)**: under `4 * ‖E‖ ≤ min λ_n δ_{n-p}`,
 `‖((A + E)⁻¹).truncatedSVD p - (A⁻¹).truncatedSVD p‖ ≤ 5 * (‖E‖/λ_n² + ‖E‖/(λ_{n-p} δ_{n-p}))`. -/
 theorem posDef_perturbation_bound_five {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
@@ -463,7 +463,7 @@ theorem witness_posDef_perturbation_bound :
   exact ⟨wA4, wE4 (1 / 4), hA, hE, hA_nondiag, hAE_nocomm, hE_ne0, hpert,
     posDef_perturbation_bound hA hE (p := 2) (by decide) (by decide) hpert⟩
 
-/-- Joint intended-domain non-vacuity witness for Remark `\label{rankdefi}`
+/-- Joint intended-domain non-vacuity witness for Remark 4.7
 (`psd_rankDeficient_contour_perturbation_bound` and `psd_rankDeficient_pinv_perturbation_bound`):
 non-diagonal rank-3 `4 × 4` PSD matrix `A = ortho4 * diag(10, 6, 1, 0) * ortho4ᵀ`, `p = 2`, `r = 3`,
 and non-diagonal symmetric `E` (`‖E‖ = 1/4`). -/
@@ -674,7 +674,7 @@ theorem witness_symm_and_spectralDecay :
   exact ⟨wA6, wE6, hA, hunit, hE, hE_ne0, hAE_nocomm, hsymm, hspec⟩
 
 /-- Joint intended-domain non-vacuity witness for `pcg_energyNorm_convergence` and
-`pcg_euclidean_convergence` (repaired Corollary `\label{cor: PCG}`): non-diagonal `4 × 4` SPD
+`pcg_euclidean_convergence` (repaired Corollary B.1): non-diagonal `4 × 4` SPD
 `A`, `p = 2`, non-commuting symmetric `E` (`‖E‖ = 1/4`), `τ = ‖A‖⁻¹ = 1/10`, `ε = 1/2`, `k = 20`. -/
 theorem witness_pcg_convergence :
     ∃ (A E : Matrix (Fin 4) (Fin 4) ℝ) (hA : A.PosDef), E.IsHermitian ∧

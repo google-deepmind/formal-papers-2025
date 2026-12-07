@@ -3,7 +3,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Marco Zank, "A note on the space-time
 variational formulation for the wave equation with source term in $L^2(Q)$", arXiv:2512.23807
-(arXiv:2512.23807v1), https://arxiv.org/abs/2512.23807. Original paper copyright (c) 2026 Marco
+(arXiv:2512.23807v2), https://arxiv.org/abs/2512.23807. Original paper copyright (c) 2026 Marco
 Zank, licensed under Creative Commons Attribution 4.0 International (CC BY 4.0,
 https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,7 +20,7 @@ import TauCeti.Analysis.Sobolev.TestFunctionLp.Basic
 # Solution Space $H^1_{0;0,}(Q;\square)$, Wave-Operator Norm, and Bilinear Form $a(\cdot,\cdot)$
 
 This module constructs the new space-time solution Hilbert space $H^1_{0;0,}(Q;\square)$ of Marco
-Zank (`arXiv:2512.23807v1`, Section 3, lines 124–168), using the weak initial velocity condition
+Zank (`arXiv:2512.23807v2`, Section 3, lines 124–168), using the weak initial velocity condition
 `HasZeroInitVelocity` from `WaveInitVelocity` and the unconditional Lions–Magenes uniqueness
 theorem from `WaveUniqueness`, equips $H^1_{0;0,}(Q;\square)$ with both its graph inner product
 and the wave-operator inner product $\langle \square v, \square w \rangle_{L^2(Q)}$, and defines
@@ -46,7 +46,7 @@ the continuous bilinear operator $a(\cdot,\cdot) : H^1_{0;0,}(Q;\square) \times 
 
 ## Source correspondence
 
-Corresponds to `zank.tex` (`arXiv:2512.23807v1`):
+Corresponds to `zank.tex` (`arXiv:2512.23807v2`):
 * Section 3, definition of $H^1_{0;0,}(Q;\square)$ and graph inner product (lines 124–139)
 * Section 3, wave-operator inner product and bilinear form $a(\cdot,\cdot)$ in `zank:VF:VF_0`
   (lines 156–168)

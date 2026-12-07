@@ -50,17 +50,17 @@ theorem.
 
 Source file: `main.tex` (`arXiv:2509.02495v1`):
 
-- Section 3.6 (`main.tex:693-708`), `\label{Scott's Theorem}`: `StronglyRepresentsTotal`,
+- Section 3.6 (`main.tex:693-708`), Theorem 3.2: `StronglyRepresentsTotal`,
   `stronglyRepresentsTotal_iff_total_and_stronglyAgrees`, `ScottQ1`, `ScottQ2`, `ScottQ3`,
   `ScottQ4`, `scott_representation_theorem`.
-- Section 4.1 (`main.tex:769-775`), `\label{orderequivalence}`: `strictPart`, `StronglyAgrees`,
+- Section 4.1 (`main.tex:769-775`), Eq. (EQ): `strictPart`, `StronglyAgrees`,
   `StronglyRepresentable`.
 - Section 4.2 (`main.tex:954-981`): `SatisfiesAR`, `SatisfiesUnivDomCancel`,
   `SatisfiesUnbalancedUnivCancel`, `satisfiesAR_iff_satisfiesUnivDomCancel`,
   `satisfiesUnivDomCancel_iff_satisfiesUnbalancedUnivCancel`,
   `satisfiesUnivDomCancel_iff_exists_satisfiesGS`, `satisfiesAR_tfae`,
   `almostRepresentable_iff_satisfiesAR`.
-- Section 4.2 (`main.tex:985-996`), `\label{FISHTHM}`: `SatisfiesFishburn`,
+- Section 4.2 (`main.tex:985-996`), Theorem 4.3: `SatisfiesFishburn`,
   `SatisfiesGS.satisfiesFishburn`, `partiallyRepresentable_iff_satisfiesFishburn`.
 - Section 4.2 (`main.tex:998-1024`): `SatisfiesDomScott`,
   `satisfiesSPlusDom_strictPart_iff_satisfiesDomScott`,
@@ -74,7 +74,7 @@ Source file: `main.tex` (`arXiv:2509.02495v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_02495
 
@@ -394,7 +394,6 @@ by a binary relation $\leqslant$ on events. -/
 def strictPart (leRel : Set Ω → Set Ω → Prop) (A B : Set Ω) : Prop :=
   leRel A B ∧ ¬ leRel B A
 
-@[simp]
 lemma strictPart_iff {leRel : Set Ω → Set Ω → Prop} {A B : Set Ω} :
     strictPart leRel A B ↔ leRel A B ∧ ¬ leRel B A :=
   Iff.rfl
@@ -424,13 +423,13 @@ def StronglyRepresentable [Fintype Ω] (leRel : Set Ω → Set Ω → Prop) : Pr
   ∃ μ : Ω → ℝ, IsProbDist μ ∧ StronglyAgrees μ leRel
 
 lemma stronglyRepresentable_def [Fintype Ω] (leRel : Set Ω → Set Ω → Prop) :
-    StronglyRepresentable leRel = (∃ μ : Ω → ℝ, IsProbDist μ ∧ StronglyAgrees μ leRel) :=
+    StronglyRepresentable leRel = (∃ μ : Ω → ℝ, IsProbDist μ ∧ StronglyAgrees μ leRel) := by
   rfl
 
 lemma stronglyRepresentable_iff_jointlyWeaklyRepresentable [Fintype Ω]
     {leRel : Set Ω → Set Ω → Prop} :
-    StronglyRepresentable leRel ↔ JointlyWeaklyRepresentable (strictPart leRel) leRel :=
-  Iff.rfl
+    StronglyRepresentable leRel ↔ JointlyWeaklyRepresentable (strictPart leRel) leRel := by
+  rfl
 
 /-- Dominance-strengthened Scott cancellation: if $A \le_0 B$ and $B_i \leqslant A_i$ for all
 $i \le m$, then $A_i \leqslant B_i$ for all $i \le m$. -/

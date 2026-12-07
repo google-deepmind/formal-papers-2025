@@ -48,22 +48,27 @@ functions in abs-normal form:
 
 ## Main declarations
 
-- `Papers.arxiv_2501_18503.horizonFun`, `Papers.arxiv_2501_18503.tendsto_horizonFun`,
-  `Papers.arxiv_2501_18503.horizonFun_smul_pos`.
+- `Papers.arxiv_2501_18503.IsPiecewiseLinear`, `Papers.arxiv_2501_18503.horizonFun`,
+  `Papers.arxiv_2501_18503.tendsto_horizonFun`, `Papers.arxiv_2501_18503.horizonFun_smul_pos`.
 - `Papers.arxiv_2501_18503.exists_isMinOn_iff_sInf_horizonFun_eq_zero`,
   `Papers.arxiv_2501_18503.exists_isMinOn_iff_not_exists_horizonFun_add_one_eq_zero`.
 - `Papers.arxiv_2501_18503.AbsNormalForm.horizonANF`,
   `Papers.arxiv_2501_18503.AbsNormalForm.horizonFun_eq_horizonANF`,
+  `Papers.arxiv_2501_18503.AbsNormalForm.isPiecewiseLinear_horizonANF`,
+  `Papers.arxiv_2501_18503.AbsNormalForm.isPiecewiseLinear_horizonFun`,
   `Papers.arxiv_2501_18503.AbsNormalForm.exists_isMinOn_iff_not_exists_auxMLCP`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2501.18503v1`), Section 4.2:
-  - Definition 4.1 (line 680): `horizonFun`, `tendsto_horizonFun`, `horizonFun_smul_pos`.
-  - `\label{lem:infHF}`: `exists_isMinOn_iff_sInf_horizonFun_eq_zero`.
-  - `\label{lem:existOfmin}`: `exists_isMinOn_iff_not_exists_horizonFun_add_one_eq_zero`.
-  - `\label{lem:absHF}`: `AbsNormalForm.horizonANF`, `AbsNormalForm.horizonFun_eq_horizonANF`.
-  - Corollary 4.2 (line 826), `\eqref{eq:auxMLCP}`:
+- `main.tex` (`arXiv:2501.18503v1`), Section 2.1 & Section 4.2:
+  - Section 2.1 (lines 151–152): `IsPiecewiseLinear`, `IsPiecewiseLinear.isPiecewiseAffineOn`.
+  - Definition 4.1 (`main.tex:680-689`): `horizonFun`, `tendsto_horizonFun`, `horizonFun_smul_pos`.
+  - Lemma 4.1 (`main.tex:707-713`): `exists_isMinOn_iff_sInf_horizonFun_eq_zero`.
+  - Lemma 4.2 (`main.tex:775-778`): `exists_isMinOn_iff_not_exists_horizonFun_add_one_eq_zero`.
+  - Lemma 4.3 (`main.tex:783-799`): `AbsNormalForm.horizonANF`,
+    `AbsNormalForm.horizonFun_eq_horizonANF`, `AbsNormalForm.isPiecewiseLinear_horizonANF`,
+    `AbsNormalForm.isPiecewiseLinear_horizonFun`.
+  - Corollary 4.2, Equation (11) (`main.tex:826-846`):
     `AbsNormalForm.exists_isMinOn_iff_not_exists_auxMLCP`.
 
 ## Formalization Notes
@@ -71,7 +76,7 @@ functions in abs-normal form:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set Topology
 open scoped Pointwise
@@ -82,17 +87,30 @@ namespace Papers.arxiv_2501_18503
 
 section HorizonFunction
 
-/-- At scale `δ > 0`, the infimum `inf {λ f(λ⁻¹ • x) : 0 < λ < δ, dist x ξ < δ}` in `EReal`. -/
+/-- At scale `δ > 0`, the infimum `inf {λ f(λ⁻¹ • x) : 0 < λ < δ, dist x ξ < δ}` in `EReal`.
+-/
 noncomputable def horizonInfApprox {n : ℕ} (f : (Fin n → ℝ) → ℝ)
     (ξ : Fin n → ℝ) (δ : ℝ) : EReal :=
   sInf {q : EReal | ∃ (lam : ℝ) (x : Fin n → ℝ),
     0 < lam ∧ lam < δ ∧ dist x ξ < δ ∧
     q = ((lam * f (lam⁻¹ • x) : ℝ) : EReal)}
 
-/-- The **horizon function** `f^∞ : (Fin n → ℝ) → EReal` of `f : (Fin n → ℝ) → ℝ`, defined as
-`lim_{δ → 0⁺} inf {λ f(λ⁻¹ • x) : 0 < λ < δ, dist x ξ < δ}`. -/
+theorem horizonInfApprox_def {n : ℕ} (f : (Fin n → ℝ) → ℝ) (ξ : Fin n → ℝ)
+    (δ : ℝ) :
+    horizonInfApprox f ξ δ =
+      sInf {q : EReal | ∃ (lam : ℝ) (x : Fin n → ℝ),
+        0 < lam ∧ lam < δ ∧ dist x ξ < δ ∧
+        q = ((lam * f (lam⁻¹ • x) : ℝ) : EReal)} := by
+  rfl
+
+/-- The **horizon function** `f^∞ : (Fin n → ℝ) → EReal` of `f : (Fin n → ℝ) → ℝ`,
+defined as `lim_{δ → 0⁺} inf {λ f(λ⁻¹ • x) : 0 < λ < δ, dist x ξ < δ}`. -/
 noncomputable def horizonFun {n : ℕ} (f : (Fin n → ℝ) → ℝ) (ξ : Fin n → ℝ) : EReal :=
   ⨆ (δ : ℝ) (_ : 0 < δ), horizonInfApprox f ξ δ
+
+theorem horizonFun_def {n : ℕ} (f : (Fin n → ℝ) → ℝ) (ξ : Fin n → ℝ) :
+    horizonFun f ξ = ⨆ (δ : ℝ) (_ : 0 < δ), horizonInfApprox f ξ δ := by
+  rfl
 
 /-- `horizonInfApprox f ξ` is antitone on `(0, ∞)`. -/
 theorem horizonInfApprox_antitone {n : ℕ} (f : (Fin n → ℝ) → ℝ) (ξ : Fin n → ℝ) :
@@ -815,14 +833,49 @@ theorem exists_isMinOn_iff_not_exists_horizonFun_add_one_eq_zero {n : ℕ}
 
 end MinExistence
 
-/-! ### Abs-normal form of the horizon function and auxiliary MLCP -/
+/-! ### Piecewise linearity (`PL`) and abs-normal form of the horizon function -/
+
+section PiecewiseLinear
+
+/-- A mapping `f : (Fin n → ℝ) → F` is **piecewise linear** (`PL`) on `ℝ^n` if it is
+continuous and there exist finitely many convex polyhedra covering `ℝ^n` on each of which `f`
+agrees with a continuous linear map (Section 2.1, `main.tex:151-152`). -/
+def IsPiecewiseLinear {n : ℕ} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (f : (Fin n → ℝ) → F) : Prop :=
+  Continuous f ∧
+  ∃ (k : ℕ) (C : Fin k → Set (Fin n → ℝ)) (L : Fin k → (Fin n → ℝ) →L[ℝ] F),
+    (∀ i, TauCeti.IsConvexPolyhedron (C i)) ∧
+    (Set.univ ⊆ ⋃ i, C i) ∧
+    (∀ i, Set.EqOn f (L i) (C i))
+
+theorem isPiecewiseLinear_def {n : ℕ} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (f : (Fin n → ℝ) → F) :
+    IsPiecewiseLinear f ↔
+      Continuous f ∧
+      ∃ (k : ℕ) (C : Fin k → Set (Fin n → ℝ)) (L : Fin k → (Fin n → ℝ) →L[ℝ] F),
+        (∀ i, TauCeti.IsConvexPolyhedron (C i)) ∧
+        (Set.univ ⊆ ⋃ i, C i) ∧
+        (∀ i, Set.EqOn f (L i) (C i)) := by
+  exact Iff.rfl
+
+/-- Every piecewise-linear mapping is piecewise affine on `Set.univ`. -/
+theorem IsPiecewiseLinear.isPiecewiseAffineOn {n : ℕ} {F : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℝ F] {f : (Fin n → ℝ) → F}
+    (hpl : IsPiecewiseLinear f) :
+    TauCeti.IsPiecewiseAffineOn f Set.univ := by
+  obtain ⟨_, k, C, L, hC, hcov, heq⟩ := hpl
+  exact TauCeti.isPiecewiseAffineOn_iff.mpr
+    ⟨k, C, fun i ↦ (L i).toContinuousAffineMap, hC, hcov, fun i x hx ↦ heq i hx.2⟩
+
+end PiecewiseLinear
 
 section AbsNormalFormHorizon
 
 namespace AbsNormalForm
 
 /-- Auxiliary strong recursion bounding `|λ z(λ⁻¹ • x) - ζ(x)|`. -/
-def horizonSwitchBoundAux {s : ℕ} (c : Fin s → ℝ) (L : Matrix (Fin s) (Fin s) ℝ) : ℕ → ℝ
+def horizonSwitchBoundAux {s : ℕ} (c : Fin s → ℝ)
+    (L : Matrix (Fin s) (Fin s) ℝ) : ℕ → ℝ
   | k =>
     if hk : k < s then
       |c ⟨k, hk⟩| +
@@ -833,24 +886,33 @@ theorem horizonSwitchBoundAux_of_lt {s : ℕ} (c : Fin s → ℝ) (L : Matrix (F
     {k : ℕ} (hk : k < s) :
     horizonSwitchBoundAux c L k =
       |c ⟨k, hk⟩| +
-        ∑ j : Fin s, if j.1 < k then |L ⟨k, hk⟩ j| * horizonSwitchBoundAux c L j.1 else 0 := by
+        ∑ j : Fin s,
+          if j.1 < k then |L ⟨k, hk⟩ j| * horizonSwitchBoundAux c L j.1 else 0 := by
   rw [horizonSwitchBoundAux, dite_eq_left]
 
 /-- Homogeneous abs-normal form `(0, 0, Z, L, J, Y)` representing the horizon function `f^∞`. -/
 def horizonANF {n m s : ℕ} (A : AbsNormalForm n m s) : AbsNormalForm n m s :=
   AbsNormalForm.ofMatrices 0 0 A.Z A.L A.J A.Y A.strictLower_L
 
-@[simp] theorem horizonANF_c {n m s : ℕ} (A : AbsNormalForm n m s) : A.horizonANF.c = 0 := rfl
+theorem horizonANF_def {n m s : ℕ} (A : AbsNormalForm n m s) :
+    A.horizonANF = AbsNormalForm.ofMatrices 0 0 A.Z A.L A.J A.Y A.strictLower_L := by
+  rfl
 
-@[simp] theorem horizonANF_b {n m s : ℕ} (A : AbsNormalForm n m s) : A.horizonANF.b = 0 := rfl
+@[simp] theorem horizonANF_c {n m s : ℕ} (A : AbsNormalForm n m s) : A.horizonANF.c = 0 := by rfl
 
-@[simp] theorem horizonANF_Z {n m s : ℕ} (A : AbsNormalForm n m s) : A.horizonANF.Z = A.Z := rfl
+@[simp] theorem horizonANF_b {n m s : ℕ} (A : AbsNormalForm n m s) : A.horizonANF.b = 0 := by rfl
 
-@[simp] theorem horizonANF_L {n m s : ℕ} (A : AbsNormalForm n m s) : A.horizonANF.L = A.L := rfl
+@[simp] theorem horizonANF_Z {n m s : ℕ} (A : AbsNormalForm n m s) :
+    A.horizonANF.Z = A.Z := by rfl
 
-@[simp] theorem horizonANF_J {n m s : ℕ} (A : AbsNormalForm n m s) : A.horizonANF.J = A.J := rfl
+@[simp] theorem horizonANF_L {n m s : ℕ} (A : AbsNormalForm n m s) :
+    A.horizonANF.L = A.L := by rfl
 
-@[simp] theorem horizonANF_Y {n m s : ℕ} (A : AbsNormalForm n m s) : A.horizonANF.Y = A.Y := rfl
+@[simp] theorem horizonANF_J {n m s : ℕ} (A : AbsNormalForm n m s) :
+    A.horizonANF.J = A.J := by rfl
+
+@[simp] theorem horizonANF_Y {n m s : ℕ} (A : AbsNormalForm n m s) :
+    A.horizonANF.Y = A.Y := by rfl
 
 /-- **Abs-normal form representation of the horizon function.** For `A : AbsNormalForm n 1 s`,
 the horizon function `horizonFun (fun x ↦ A.f x 0)` takes finite values equal to
@@ -1072,6 +1134,124 @@ theorem horizonFun_eq_horizonANF {n s : ℕ} (A : AbsNormalForm n 1 s) (ξ : Fin
         (le_iSup₂ (f := fun d (_ : 0 < d) ↦ horizonInfApprox (fun x ↦ A.f x 0) ξ d) δ hδ_pos)
     exact not_lt_of_ge hle_fun hr_gt
 
+/-- Any homogeneous abs-normal form (`c = 0`, `b = 0`) defines a piecewise-linear mapping. -/
+theorem isPiecewiseLinear_of_zero {n m s : ℕ} (A : AbsNormalForm n m s)
+    (hc : A.c = 0) (hb : A.b = 0) :
+    IsPiecewiseLinear A.f := by
+  classical
+  let D (σ : Fin s → Bool) : Matrix (Fin s) (Fin s) ℝ := diagonal (signVec σ)
+  let invA (σ : Fin s → Bool) : Matrix (Fin s) (Fin s) ℝ := (1 - A.L * D σ)⁻¹
+  let M (σ : Fin s → Bool) : Matrix (Fin s) (Fin n) ℝ := invA σ * A.Z
+  have hunit (σ : Fin s → Bool) : IsUnit (1 - A.L * D σ) :=
+    A.strictLower_L.isUnit_one_sub_mul_diagonal (signVec σ)
+  have hmul_inv (σ : Fin s → Bool) : (1 - A.L * D σ) * invA σ = 1 :=
+    Matrix.mul_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det _).mp (hunit σ))
+  have hinv_mul (σ : Fin s → Bool) : invA σ * (1 - A.L * D σ) = 1 :=
+    Matrix.nonsing_inv_mul _ ((Matrix.isUnit_iff_isUnit_det _).mp (hunit σ))
+  let cell (σ : Fin s → Bool) : Set (Fin n → ℝ) :=
+    {x | ∀ i : Fin s, 0 ≤ signVec σ i * (M σ *ᵥ x) i}
+  let piece (σ : Fin s → Bool) : (Fin n → ℝ) →L[ℝ] (Fin m → ℝ) :=
+    (Matrix.mulVecLin (A.J + A.Y * D σ * M σ)).toContinuousLinearMap
+  let e : (Fin s → Bool) ≃ Fin (Fintype.card (Fin s → Bool)) :=
+    Fintype.equivFin (Fin s → Bool)
+  refine ⟨continuousOn_univ.mp A.isPiecewiseAffine.continuousOn,
+    Fintype.card (Fin s → Bool), fun i ↦ cell (e.symm i), fun i ↦ piece (e.symm i),
+    fun i ↦ ?_, fun x _ ↦ ?_, fun i x hx ↦ ?_⟩
+  · let σ := e.symm i
+    let g (j : Fin s) : (Fin n → ℝ) →ᴬ[ℝ] ℝ :=
+      ((LinearMap.proj j).comp
+        (-(signVec σ j • Matrix.mulVecLin (M σ)))).toContinuousLinearMap.toContinuousAffineMap
+    have hgeval (j : Fin s) (x : Fin n → ℝ) :
+        g j x = -(signVec σ j * (M σ *ᵥ x) j) := by
+      simp [g]
+    have hcell_eq : cell σ = {x | ∀ j : Fin s, g j x ≤ 0} := by
+      ext x
+      simp only [cell, mem_ofPred_eq, hgeval]
+      refine forall_congr' fun j ↦ ?_
+      constructor <;> intro h <;> linarith
+    change TauCeti.IsConvexPolyhedron (cell σ)
+    rw [hcell_eq]
+    exact TauCeti.isConvexPolyhedron_setOf_forall g
+  · let σ : Fin s → Bool := fun j ↦ decide (0 ≤ A.z x j)
+    refine mem_iUnion.mpr ⟨e σ, ?_⟩
+    rw [e.symm_apply_apply]
+    intro j
+    have hsign : ∀ k : Fin s, 0 ≤ signVec σ k * A.z x k := fun k ↦ by
+      by_cases hk : 0 ≤ A.z x k
+      · have hσk : σ k = true := decide_eq_true hk
+        simpa [signVec_true hσk] using hk
+      · have hσk : σ k = false := decide_eq_false hk
+        push Not at hk
+        simp only [signVec_false hσk, neg_one_mul, Left.nonneg_neg_iff]
+        exact hk.le
+    have habs : (fun k ↦ |A.z x k|) = D σ *ᵥ A.z x := by
+      ext k
+      rw [Matrix.mulVec_diagonal]
+      exact abs_eq_signVec_mul (hsign k)
+    have hz_lin : (1 - A.L * D σ) *ᵥ A.z x = A.Z *ᵥ x := by
+      rw [Matrix.sub_mulVec, Matrix.one_mulVec, ← Matrix.mulVec_mulVec, ← habs]
+      have heq := A.z_eq x
+      rw [hc, zero_add] at heq
+      calc A.z x - A.L *ᵥ (fun k ↦ |A.z x k|)
+          = (A.Z *ᵥ x + A.L *ᵥ (fun k ↦ |A.z x k|)) -
+              A.L *ᵥ (fun k ↦ |A.z x k|) := by rw [← heq]
+        _ = A.Z *ᵥ x := add_sub_cancel_right _ _
+    have hz_eq : A.z x = M σ *ᵥ x := by
+      calc A.z x
+          = (invA σ * (1 - A.L * D σ)) *ᵥ A.z x := by rw [hinv_mul, Matrix.one_mulVec]
+        _ = invA σ *ᵥ ((1 - A.L * D σ) *ᵥ A.z x) := (Matrix.mulVec_mulVec _ _ _).symm
+        _ = invA σ *ᵥ (A.Z *ᵥ x) := by rw [hz_lin]
+        _ = M σ *ᵥ x := Matrix.mulVec_mulVec _ _ _
+    rw [← hz_eq]
+    exact hsign j
+  · let σ := e.symm i
+    change x ∈ cell σ at hx
+    let zCand : Fin s → ℝ := M σ *ᵥ x
+    have habsCand : (fun k ↦ |zCand k|) = D σ *ᵥ zCand := by
+      ext k
+      rw [Matrix.mulVec_diagonal]
+      exact abs_eq_signVec_mul (hx k)
+    have hlinCand : (1 - A.L * D σ) *ᵥ zCand = A.Z *ᵥ x := by
+      calc (1 - A.L * D σ) *ᵥ (M σ *ᵥ x)
+          = ((1 - A.L * D σ) * (invA σ * A.Z)) *ᵥ x := Matrix.mulVec_mulVec _ _ _
+        _ = (((1 - A.L * D σ) * invA σ) * A.Z) *ᵥ x := by rw [Matrix.mul_assoc]
+        _ = A.Z *ᵥ x := by rw [hmul_inv, Matrix.one_mul]
+    have hzFixed : zCand = A.c + A.Z *ᵥ x + A.L *ᵥ (fun k ↦ |zCand k|) := by
+      have hsub : zCand - A.L *ᵥ (D σ *ᵥ zCand) = A.Z *ᵥ x := by
+        simpa [Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.mulVec_mulVec] using hlinCand
+      rw [hc, zero_add, habsCand]
+      exact eq_add_of_sub_eq hsub
+    have hzEq : A.z x = zCand := (A.z_unique hzFixed).symm
+    change A.f x = piece σ x
+    rw [A.f_eq x, hb, zero_add, hzEq, habsCand]
+    simp only [piece, LinearMap.coe_toContinuousLinearMap',
+      Matrix.mulVecLin_apply, Matrix.add_mulVec, Matrix.mulVec_mulVec, Matrix.mul_assoc, zCand]
+
+/-- The homogeneous abs-normal form `A.horizonANF` is piecewise linear (`PL`). -/
+theorem isPiecewiseLinear_horizonANF {n m s : ℕ} (A : AbsNormalForm n m s) :
+    IsPiecewiseLinear A.horizonANF.f :=
+  A.horizonANF.isPiecewiseLinear_of_zero A.horizonANF_c A.horizonANF_b
+
+/-- **Piecewise linearity of the horizon function (Lemma 4.3).** For `A : AbsNormalForm n 1 s`,
+the real-valued horizon function `ξ ↦ (horizonFun (fun x ↦ A.f x 0) ξ).toReal` is piecewise
+linear (`IsPiecewiseLinear`) and recovers `horizonFun` via real coercion everywhere. -/
+theorem isPiecewiseLinear_horizonFun {n s : ℕ} (A : AbsNormalForm n 1 s) :
+    IsPiecewiseLinear (fun ξ ↦ (horizonFun (fun x ↦ A.f x 0) ξ).toReal) ∧
+      ∀ ξ : Fin n → ℝ,
+        horizonFun (fun x ↦ A.f x 0) ξ =
+          ((horizonFun (fun x ↦ A.f x 0) ξ).toReal : EReal) := by
+  have hreal : (fun ξ ↦ (horizonFun (fun x ↦ A.f x 0) ξ).toReal) =
+      fun ξ ↦ A.horizonANF.f ξ 0 := by
+    ext ξ
+    rw [A.horizonFun_eq_horizonANF ξ, EReal.toReal_coe]
+  obtain ⟨hcont, k, C, L, hC, hcov, heq⟩ := A.isPiecewiseLinear_horizonANF
+  refine ⟨?_, fun ξ ↦ ?_⟩
+  · rw [hreal]
+    refine ⟨(continuous_apply 0).comp hcont, k, C,
+      fun i ↦ (ContinuousLinearMap.proj (0 : Fin 1)).comp (L i), hC, hcov, fun i x hx ↦ ?_⟩
+    simp [heq i hx]
+  · rw [A.horizonFun_eq_horizonANF ξ, EReal.toReal_coe]
+
 /-- **Auxiliary MLCP criterion for global-minimum existence.** A scalar piecewise-affine
 function `x ↦ A.f x 0` (`m = 1`) has a global minimum on `Fin n → ℝ` if and only if there is no
 solution `(ξ, ω) : (Fin n → ℝ) × (Fin s → ℝ)` to the MLCP `0 = 1 + (J̃ ξ + Ỹ ω) 0`,
@@ -1123,10 +1303,10 @@ theorem exists_isMinOn_iff_not_exists_auxMLCP {n s : ℕ} (A : AbsNormalForm n 1
   have htildeB : shiftANF.tildeB = fun _ ↦ 1 := by
     rw [tildeB_def, htildeC, Matrix.mulVec_zero, add_zero]
     rfl
-  have htildeZ : shiftANF.tildeZ = A.tildeZ := rfl
-  have htildeL : shiftANF.tildeL = A.tildeL := rfl
-  have htildeJ : shiftANF.tildeJ = A.tildeJ := rfl
-  have htildeY : shiftANF.tildeY = A.tildeY := rfl
+  have htildeZ : shiftANF.tildeZ = A.tildeZ := by simp only [tildeZ_def, hsZ, hsL]
+  have htildeL : shiftANF.tildeL = A.tildeL := by simp only [tildeL_def, hsL]
+  have htildeJ : shiftANF.tildeJ = A.tildeJ := by simp only [tildeJ_def, hsJ, hsY, htildeZ]
+  have htildeY : shiftANF.tildeY = A.tildeY := by simp only [tildeY_def, hsY, htildeL]
   rw [← hshift_eq, shiftANF.eq_zero_iff_newMLCP ξ]
   refine exists_congr fun ω ↦ ?_
   simp only [htildeC, htildeB, htildeZ, htildeL, htildeJ, htildeY, zero_add]

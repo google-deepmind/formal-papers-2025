@@ -1,14 +1,16 @@
 # On Theoretical Interpretations of Concept-Based In-Context Learning
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory of **Concept-Based In-Context Learning (CB-ICL)**
-from `arXiv:2509.20882v1` under standard Lean axioms (`propext`, `Classical.choice`,
+from `arXiv:2509.20882v2` under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 ## Formalization Notes
 
 The notes below record a minor sign discrepancy in Appendix A.4 of *On Theoretical Interpretations
 of Concept-Based In-Context Learning* by Huaze Tang, Tianren Peng, and Shao-lun Huang
-(`arXiv:2509.20882v1`, `main.tex`), affecting Corollaries A.15 and
+(`arXiv:2509.20882v2`, `main.tex`), affecting Corollaries A.15 and
 A.17 and the two intermediate spectral upper bounds immediately following Corollary A.17, together
 with the amended statements and compiling counterexamples on genuine carriers satisfying all
 standing assumptions of the paper. The main-text theorems (including Theorem 4.4) are unaffected.
@@ -17,7 +19,7 @@ standing assumptions of the paper. The main-text theorems (including Theorem 4.4
 
 ### 1. Sign of the Query Residual $\mathsf{R}(x_Q)$ in Appendix A.4 (Corollaries A.15, A.17, and Lines 1028–1031)
 
-- **Source location**: `arXiv:2509.20882v1` (`main.tex`),
+- **Source location**: `arXiv:2509.20882v2` (`main.tex`),
   Appendix A.4:
   - Corollary A.15 (`\label{col:excessive_risk_incomplete_insufficient}`, lines 924–947);
   - Corollary A.17 (`\label{col:excessive_risk_incomplete_insufficient_simple}`, lines 980–1020);
@@ -106,7 +108,7 @@ standing assumptions of the paper. The main-text theorems (including Theorem 4.4
 - **Title**: *On Theoretical Interpretations of Concept-Based In-Context Learning*
 - **Author(s)**: Huaze Tang, Tianren Peng, Shao-lun Huang
 - **Copyright**: Copyright © 2025 Huaze Tang, Tianren Peng, Shao-lun Huang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.20882 (`arXiv:2509.20882v1`); arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2509.20882 (`arXiv:2509.20882v2`); arXiv cs.IT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -116,7 +118,7 @@ standing assumptions of the paper. The main-text theorems (including Theorem 4.4
 ## Scope of Formalization
 
 All mathematical definitions, lemmas, propositions, corollaries, and theorems from Section 3,
-Section 4, Appendix A, and Appendix B of `arXiv:2509.20882v1` are formalized in Lean under standard
+Section 4, Appendix A, and Appendix B of `arXiv:2509.20882v2` are formalized in Lean under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), without external megatheorems or unproven
 conjecture hypotheses. Section 5 of the paper reports empirical LLM benchmark experiments on MMLU,
 MMLU-Pro, GPQA, and GPQA-Diamond and contains no formal theorems.
@@ -135,7 +137,7 @@ $\mathsf{R}(x_Q)$ integrate to zero under $\mathbb{E}_{P_X}$ by residual orthogo
 
 ## Section-to-Module Mapping
 
-| Paper section / appendix (`arXiv:2509.20882v1`) | Lean module | Main formalized items |
+| Paper section / appendix (`arXiv:2509.20882v2`) | Lean module | Main formalized items |
 |:--- |:--- |:--- |
 | Section 3: CB-ICL Model Formulation | `Papers/arxiv_2509_20882/Model.lean` | Conditional independence model (`ProbabilityTheory.IsProbDist`, `IsCondProbDist`, `demoLabelProb`, `promptJointProb`, `condExpectScalar`, `condExpectVec`, `condExpectMat`); normalized and bias-padded semantic embeddings (`IsNormalizedCoord`, `HasBiasPadding`); ground-truth concept projection Eq. (1) (`HasConceptDecomposition`, `IsOrthogonalResidual`, `IsCompleteModel`); prompt concept extractor Eq. (2) (`embMat`, `gramF`, `demoEmbMat`, `empGramF`, `empMeanF`, `hatAlpha`, `IsSufficientDemos`, `hatPY`); mean-squared and excessive risk Eq. (3) (`mseRisk`, `excessiveRisk`, `expectedExcessiveRisk`); covariance, null-space, and residual operators (`covA`, `blockCovA`, `nullProjF`, `resVec`, `demoResVec`, `expectedGramF`, `secondMomentF`, `paddedProbVec`, `tildeBlockA`). |
 | Section 4.1, Appendix A.1 | `Papers/arxiv_2509_20882/Spectrum.lean` | Largest real eigenvalue `maxEigenvalue` (bridged to `Matrix.IsHermitian.maxEigenvalue`) and top-$K$ eigenvalue sum `topEigenvalueSum`; Lemma A.1 (`eigenvalue_covA_dichotomy`, `eigenvalue_covA_le_max`, `lemma_spectrum`); Lemma A.2 (`dotProduct_covA_mulVec_le`, `maxEigenvalue_covA_le`); Lemma A.3 (`maxEigenvalue_blockCovA_eq_sup`); Lemma 4.1 (`posSemidef_covA`, `posSemidef_blockCovA`, `lemma_lambda_1_ub`). |

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sutanoya Chakraborty and Arijit Ghosh,
    "No Infinite (p,q)-Theorem for Piercing Compact Convex Sets in R^3 with Lines",
-   arXiv:2509.06731 (v1), https://arxiv.org/abs/2509.06731v1. Original paper copyright (c) 2025
+   arXiv:2509.06731 (v2), https://arxiv.org/abs/2509.06731v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Positivity
 
 This module implements the Step III rational enumeration, first-hit family partition, pairwise
 disjoint rational cluster sequences, and parameter-set bijections on $[0, 1]$ for
-`arXiv:2509.06731v1` under standard Lean axioms:
+`arXiv:2509.06731v2` under standard Lean axioms:
 
 1. Enumeration `Papers.arxiv_2509_06731.unitRatSeq` of the rationals
    `Papers.arxiv_2509_06731.unitRatSet` in $[0, 1]$ via
@@ -62,7 +62,7 @@ disjoint rational cluster sequences, and parameter-set bijections on $[0, 1]$ fo
 
 ## Source correspondence
 
-All declarations correspond to `arXiv:2509.06731v1` (`our_result.tex`, ,
+All declarations correspond to `arXiv:2509.06731v2` (`our_result.tex`, ,
 and Step III in `example.tex`, lines 47--64 and 71).
 
 ## Formalization Notes

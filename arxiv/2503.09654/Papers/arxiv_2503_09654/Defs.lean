@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Mackey, "Revisiting products and
    powers of $(m,p)$ and $(m,\infty)$-isometries", arXiv:2503.09654,
-   https://arxiv.org/abs/2503.09654v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2503.09654v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import TauCeti.Algebra.Group.ForwardDiff
 Foundational predicates and elementary characterization lemmas for $(m,p)$-isometries,
 $m$-sequences, $(n,m)$-polynomial matrices, bivariate degree-bounded polynomials, and
 $(m,\infty)$-isometries and sequences, following Sections 1–5 of Michael Mackey's
-*Revisiting products and powers of $(m,p)$ and $(m,\infty)$-isometries* (`arXiv:2503.09654v1`).
+*Revisiting products and powers of $(m,p)$ and $(m,\infty)$-isometries* (`arXiv:2503.09654v2`).
 
 ## Main declarations
 

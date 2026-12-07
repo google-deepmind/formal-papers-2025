@@ -20,7 +20,7 @@ public import Papers.arxiv_2501_15331.BudgetOptimization
 Analytical `L_2`-error decompositions on periodic benchmark test functions, joint intended-domain
 non-vacuity witnesses, strengthened asymptotic failure probability bounds and convergence of the
 budget-minimizing parameter `korobovExpProdMinTau`, deterministic worst-realization bounds, and
-mean-square error decomposition for the median rank-1 lattice algorithm (`arXiv:2501.15331v2`).
+mean-square error decomposition for the median rank-1 lattice algorithm (`arXiv:2501.15331v3`).
 
 ## Main declarations
 

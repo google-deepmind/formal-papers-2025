@@ -1,5 +1,7 @@
 # Formalization of *Beyond Affine Loops: A Geometric Approach to Program Synthesis* (`arXiv:2505.00620v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All definitions, propositions, and theorems in Sections 2 and 3 of Bayarmagnai, Mohammadi, and Prébet, *Beyond Affine Loops: A Geometric Approach to Program Synthesis* (`arXiv:2505.00620v1`), hold as stated. Two printed formula discrepancies in worked examples are recorded below together with compiling counterexamples and amended statements.

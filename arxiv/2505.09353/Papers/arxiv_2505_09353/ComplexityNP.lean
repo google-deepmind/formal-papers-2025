@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: R Keerthan, B Srivathsan, R Venkatesh,
-   Sagar Verma, "Deterministic Suffix-reading Automata", arXiv:2505.09353v1,
-   https://arxiv.org/abs/2505.09353v1. Original paper copyright (c) 2025 the author(s), licensed
+   Sagar Verma, "Deterministic Suffix-reading Automata", arXiv:2505.09353,
+   https://arxiv.org/abs/2505.09353. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original

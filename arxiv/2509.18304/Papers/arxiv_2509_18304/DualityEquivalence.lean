@@ -24,7 +24,7 @@ import Mathlib.Topology.Instances.EReal.Lemmas
 /-!
 # Super-Optimality and Lagrange Duality Equivalence
 
-Formalization of Section 2 of `arXiv:2509.18304v1` (`main.tex`),
+Formalization of Section 2 of `arXiv:2509.18304v2` (`main.tex`),
 establishing the equivalence between strong Lagrange duality ($d^* = f^*$) and the guarantee that
 every weak asymptotic sequence has upper-level objective values converging to $f^*$, together with
 the two-dimensional counterexample demonstrating super-optimality when strong duality fails.
@@ -48,7 +48,7 @@ the two-dimensional counterexample demonstrating super-optimality when strong du
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2509.18304v1`):
+Anchored to `main.tex` (`arXiv:2509.18304v2`):
 
 - `\label{ex:counter-example}`: `counterExampleSet`, `counterExampleF`,
   `counterExampleG`, `isBilevelSolvable_counterExample`, `lowerOptVal_counterExample`,

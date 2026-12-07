@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiaqi Wang, Rong Ma, "On a kind of
-   generalized multi-harmonic sums", arXiv:2511.23308v1, https://arxiv.org/abs/2511.23308.
+   generalized multi-harmonic sums", arXiv:2511.23308v2, https://arxiv.org/abs/2511.23308.
    Copyright (c) 2025 Jiaqi Wang, Rong Ma, licensed under Creative Commons Attribution 4.0
    International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -32,7 +32,7 @@ identity (`restrictedZSum_sub_sieve_two_prime`), the congruence reduction to
 $S(q, M/q; p_1) - T(q, M/q; p_1)$ modulo $p_1^{r_1}$ (`section_three_st_bridge`), and the direct
 derivation of the two-prime congruence from `sSum_pow_modEq_bernoulli` and
 `tSum_pow_modEq_bernoulli` (`corollary_two_via_st_bridge`), for Jiaqi Wang and Rong Ma, *On a kind
-of generalized multiharmonic sums* (`arXiv:2511.23308v1`), proved under standard Lean axioms.
+of generalized multiharmonic sums* (`arXiv:2511.23308v2`), proved under standard Lean axioms.
 
 ## Main declarations
 

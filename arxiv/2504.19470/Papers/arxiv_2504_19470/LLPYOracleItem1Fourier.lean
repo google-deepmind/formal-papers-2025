@@ -12,10 +12,10 @@ module
 
 public import Papers.arxiv_2504_19470.DistDefs
 public import Papers.arxiv_2504_19470.LLPYOracleItem1Eval
-public import Papers.arxiv_2504_19470.Prelims
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Sqrt
+import Papers.arxiv_2504_19470.Prelims
 
 /-!
 # `[LLPY24]` Quantum Verifier Completeness and Lemma 5.2 (Item 1)
@@ -725,6 +725,7 @@ private theorem sum_biUnion_le_sum {ι α : Type*} [DecidableEq α] {s : Finset 
 theorem sum_badSet_fourierProb_le {n : ℕ} (hn : 100 ≤ n) :
     ∑ e ∈ llpyBadSet n, ∏ i : Fin n, blockFourierProb (llpyBlockBits n) (llpyBlockOfWord n e i) ≤
       Real.exp (-(n : ℝ) / 1250) + ((2 : ℝ)⁻¹) ^ n := by
+  classical
   set L := llpyBlockBits n
   have hn1 : 1 ≤ n := by omega
   have hL_ge : 96 ≤ L := by

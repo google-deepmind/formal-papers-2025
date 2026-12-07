@@ -1,14 +1,16 @@
 # Critical Ageing Correlators from Schrödinger-Invariance
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Malte Henkel and Stoimen Stoimenov, *Critical ageing correlators from
-Schrödinger-invariance* (`arXiv:2505.22301v1`, *J. Phys. A: Math. Theor.* **58**, 49LT01, 2025).
+Schrödinger-invariance* (`arXiv:2505.22301v2`, *J. Phys. A: Math. Theor.* **58**, 49LT01, 2025).
 
 ## Source & Attribution
 
 - **Title**: *Critical ageing correlators from Schrödinger-invariance*
 - **Author(s)**: Malte Henkel, Stoimen Stoimenov
 - **Copyright**: Copyright © 2025 Malte Henkel, Stoimen Stoimenov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.22301 (`arXiv:2505.22301v1`); DOI: https://doi.org/10.1088/1751-8121/ae2075; J. Phys. A Math. Theor. 58, 49LT01 (2025)
+- **Source**: https://arxiv.org/abs/2505.22301 (`arXiv:2505.22301v2`); DOI: https://doi.org/10.1088/1751-8121/ae2075; J. Phys. A Math. Theor. 58, 49LT01 (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -20,7 +22,7 @@ under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) wit
 zero megatheorem axioms, and zero open-conjecture axioms.
 
 The formalization covers Sections 1–4, Figures 2–3, Table 1, and Appendix Eqs. `(A.1)`–`(A.6)` of
-`stoimenov15-correlateur-arxiv.tex` (`arXiv:2505.22301v1`). Seven
+`stoimenov15-correlateur-arxiv.tex` (`arXiv:2505.22301v2`). Seven
 small algebraic/typographical discrepancies between intermediate expressions and derived identities
 in the source preprint are repaired in the main proofs and documented with explicit standard-axiom
 counterexample theorems in [Formalization Notes](#formalization-notes).
@@ -69,7 +71,7 @@ counterexample theorems in [Formalization Notes](#formalization-notes).
 ## Formalization Notes
 
 All discrepancies listed below concern `stoimenov15-correlateur-arxiv.tex`
-(`arXiv:2505.22301v1`, *Critical ageing correlators from Schrödinger-invariance* by Malte Henkel and
+(`arXiv:2505.22301v2`, *Critical ageing correlators from Schrödinger-invariance* by Malte Henkel and
 Stoimen Stoimenov). Each item is a localized algebraic/typographical discrepancy repaired directly
 in the main Lean 4 formalization, accompanied by a standard-Lean-axioms counterexample theorem on
 the literal formula.

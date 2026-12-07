@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Herrera, U. A. Rozikov, M. V. Velasco,
    "Ising Models with Hidden Markov Structure: Applications to Probabilistic Inference in
-   Machine Learning", arXiv:2504.13927 (v1), https://arxiv.org/abs/2504.13927. Original paper
+   Machine Learning", arXiv:2504.13927 (v2), https://arxiv.org/abs/2504.13927. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Theorem 2 (Section 4.1) and Subsection 5.1 of F. Herrera, U. A. Rozikov, and
 M. V. Velasco, *Ising Models with Hidden Markov Structure: Applications to Probabilistic Inference
-in Machine Learning* (`arXiv:2504.13927v1`), together with machine-checked counterexamples
+in Machine Learning* (`arXiv:2504.13927v2`), together with machine-checked counterexamples
 documenting all three source discrepancies:
 
 1. **Splitting Gibbs measure multiplicity regimes (`exists_tiSplittingGibbsMeasure_regimes`)**:
@@ -69,7 +69,7 @@ documenting all three source discrepancies:
 
 ## Source correspondence
 
-Compiled source `HRV-GibbsML-revised.tex` (`arXiv:2504.13927v1`):
+Compiled source `HRV-GibbsML-revised.tex` (`arXiv:2504.13927v2`):
 * Theorem 2 (line 440): `exists_tiSplittingGibbsMeasure_regimes`.
 * Subsection 5.1 (`\label{ms}`, lines 588–676): `finiteVolumeObsMarginal`,
   `condHiddenProb`, `condHiddenProb_eq_factorized`, `edgeCondProb`, `edgeCondProb_mu0`,

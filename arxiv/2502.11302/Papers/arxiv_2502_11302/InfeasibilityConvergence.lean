@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Frank E. Curtis, Shima Dezfulian, Andreas
    Waechter, "An interior-point algorithm for continuous nonlinearly constrained optimization
-   with noisy function and derivative evaluations", arXiv:2502.11302,
+   with noisy function and derivative evaluations", arXiv:2502.11302 (v1),
    https://arxiv.org/abs/2502.11302, DOI: https://doi.org/10.1007/s10107-026-02433-2. Original
-   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,8 +17,8 @@ public import Papers.arxiv_2502_11302.MainConvergence
 /-!
 # Gradient-Infeasibility Stationarity Theorem (`arXiv:2502.11302v1`)
 
-Formalizes the appendix convergence guarantee `Theorem \ref{th.Jc}` (`\eqref{eq.alpha_check}`,
-`\eqref{eq.stat_cond_2}`, `\eqref{eq.stat_cond_2_Jc}`) establishing that, without Jacobian
+Formalizes the appendix convergence guarantee `Theorem 2` (`(53)`,
+`(54)`, `(55)`) establishing that, without Jacobian
 singular-value or noise-level assumptions, at least one iterate drives the gradient-infeasibility
 measure `‖J̄_kᵀ c̄_k‖^2` below a noise-dependent threshold.
 
@@ -32,8 +32,8 @@ measure `‖J̄_kᵀ c̄_k‖^2` below a noise-dependent threshold.
 ## Source correspondence
 
 * `appendix.tex` (`arXiv:2502.11302v1`), `appendix.tex:3-63`:
-  `Theorem \ref{th.Jc}`, `\eqref{eq.alpha_check}`, `\eqref{eq.stat_cond_2}`,
-  `\eqref{eq.stat_cond_2_Jc}`.
+  `Theorem 2`, `(53)`, `(54)`,
+  `(55)`.
 
 ## Formalization notes
 
@@ -41,7 +41,7 @@ measure `‖J̄_kᵀ c̄_k‖^2` below a noise-dependent threshold.
   `TrialSegInDomain` so that line-search trial segments remain inside `X`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set
 open scoped BigOperators InnerProductSpace Matrix.Norms.L2Operator MatrixOrder Topology
@@ -77,10 +77,10 @@ theorem checkAlphaSeq_def (P : NlpProblem n q) (μ Lg LJ xiThree xiFour : ℝ) (
         ((1 / (4 * xiTwo Lg LJ μ p.etaS (tauSeq k))) *
           ((1 - p.etaPhi) * xiThree * jtNormSq /
             (xiFour * (‖uBarSeq k‖ ^ 2 + jtNormSq) + ‖epskd dSeq dBarSeq k‖ ^ 2)))
-        (alphaMaxSeq k) := rfl
+        (alphaMaxSeq k) := by rfl
 
 /-- Model-reduction error condition ensuring Armijo acceptance up to `checkAlphaSeq`. -/
-def errCondJc (P : NlpProblem n q) (O : NoisyOracle n q) (μ xiThree : ℝ) (p : AlgoParams)
+@[expose] def errCondJc (P : NlpProblem n q) (O : NoisyOracle n q) (μ xiThree : ℝ) (p : AlgoParams)
     (zSeq dSeq dBarSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q)) (tauSeq tauBarSeq : ℕ → ℝ)
     (k : ℕ) : Prop :=
   p.etaPhi * EkmOne P O μ zSeq dSeq tauSeq k -
@@ -96,7 +96,7 @@ theorem errCondJc_def (P : NlpProblem n q) (O : NoisyOracle n q) (μ xiThree : �
           (1 - p.etaPhi) * EkmTwo P μ zSeq dSeq tauSeq dBarSeq tauBarSeq k ≤
         (1 / 2 : ℝ) * (1 - p.etaPhi) * xiThree *
           ‖(P.trueBarrierJac (zSeq k))ᵀ.toEuclideanLin (P.trueBarrierCon (zSeq k))‖ ^ 2 :=
-  Iff.rfl
+  by rfl
 
 section AppendixConvergenceProofs
 
@@ -319,7 +319,9 @@ theorem thm_Jc_of_constants (hErr : AssumptionErr0 P O ε X (fun k ↦ primalX (
   linarith only [hstep, h1', h1_true, hdm_term, hekm_lt, heps_lt]
 
 /-- Explicit-Lipschitz gradient-infeasibility convergence theorem under `AssumptionErr0`,
-`AssumptionBounded`, `AssumptionSBounded`, `TrialSegInDomain`, and `IsAlgoRun`. -/
+`AssumptionBounded`, `AssumptionSBounded`, `TrialSegInDomain`, and `IsAlgoRun`, proving both
+existence of positive step-equivalence constants `(xiThree, xiFour)` and the bound for all valid
+`(xiThree, xiFour)`. -/
 theorem thm_Jc_of_lipschitz (hErr : AssumptionErr0 P O ε X (fun k ↦ primalX (zSeq k)))
     (hBnd : AssumptionBounded P O μ zSeq vSeq vBarSeq WSeq) (hS : AssumptionSBounded zSeq)
     (hTrial : TrialSegInDomain X zSeq dSeq alphaMaxSeq)
@@ -327,14 +329,22 @@ theorem thm_Jc_of_lipschitz (hErr : AssumptionErr0 P O ε X (fun k ↦ primalX (
       vBarSeq uBarSeq dBarSeq yBarSeq tauBarSeq) (hLJ : 0 ≤ LJ)
     (hlipG : ∀ x ∈ X, ∀ y ∈ X, ‖P.trueGrad0 x - P.trueGrad0 y‖ ≤ Lg * ‖x - y‖)
     (hlipJ : ∀ x ∈ X, ∀ y ∈ X, ‖P.trueJacI x - P.trueJacI y‖ ≤ LJ * ‖x - y‖) :
-    ∃ xiThree xiFour : ℝ, 0 < xiThree ∧ 0 < xiFour ∧
-      (∀ k : ℕ,
+    (∃ xiThree xiFour : ℝ, 0 < xiThree ∧ 0 < xiFour ∧
+      ∀ k : ℕ,
         xiThree * (tauBarSeq k * ‖uBarSeq k‖ ^ 2 +
           ‖(P.trueBarrierJac (zSeq k))ᵀ.toEuclideanLin (P.trueBarrierCon (zSeq k))‖ ^ 2) ≤
           modelRed (P.trueBarrierGrad μ (zSeq k)) (P.trueBarrierCon (zSeq k))
             (P.trueBarrierJac (zSeq k)) (dBarSeq k) (tauBarSeq k) ∧
         ‖dBarSeq k‖ ^ 2 ≤ xiFour * (‖uBarSeq k‖ ^ 2 +
           ‖(P.trueBarrierJac (zSeq k))ᵀ.toEuclideanLin (P.trueBarrierCon (zSeq k))‖ ^ 2)) ∧
+    (∀ xiThree xiFour : ℝ, 0 < xiThree → 0 < xiFour →
+      (∀ k : ℕ,
+        xiThree * (tauBarSeq k * ‖uBarSeq k‖ ^ 2 +
+          ‖(P.trueBarrierJac (zSeq k))ᵀ.toEuclideanLin (P.trueBarrierCon (zSeq k))‖ ^ 2) ≤
+          modelRed (P.trueBarrierGrad μ (zSeq k)) (P.trueBarrierCon (zSeq k))
+            (P.trueBarrierJac (zSeq k)) (dBarSeq k) (tauBarSeq k)) →
+      (∀ k : ℕ, ‖dBarSeq k‖ ^ 2 ≤ xiFour * (‖uBarSeq k‖ ^ 2 +
+        ‖(P.trueBarrierJac (zSeq k))ᵀ.toEuclideanLin (P.trueBarrierCon (zSeq k))‖ ^ 2)) →
       ∃ k : ℕ,
         ‖(P.trueBarrierJac (zSeq k))ᵀ.toEuclideanLin (P.trueBarrierCon (zSeq k))‖ ^ 2 ≤
           max
@@ -344,44 +354,55 @@ theorem thm_Jc_of_lipschitz (hErr : AssumptionErr0 P O ε X (fun k ↦ primalX (
             (max (-2 * Ekm P O μ zSeq dSeq tauSeq dBarSeq tauBarSeq k / xiThree)
               (8 * (2 + p.zeta) * epsk ε tauSeq k /
                 (checkAlphaSeq P μ Lg LJ xiThree xiFour p zSeq dSeq uBarSeq dBarSeq tauSeq
-                  alphaMaxSeq k * p.etaPhi * xiThree))) := by
-  obtain ⟨xiThree, xiFour, h3, h4, hdm⟩ := delta_m_1 hErr hBnd hS hRun
-  exact ⟨xiThree, xiFour, h3, h4, hdm, thm_Jc_of_constants hErr hBnd hS hTrial hRun hLJ hlipG
-    hlipJ h3 h4 (fun k ↦ (hdm k).1) (fun k ↦ (hdm k).2)⟩
+                  alphaMaxSeq k * p.etaPhi * xiThree)))) :=
+  ⟨delta_m_1 hErr hBnd hS hRun, fun _ _ h3' h4' hdm' hd' ↦
+    thm_Jc_of_constants hErr hBnd hS hTrial hRun hLJ hlipG hlipJ h3' h4' hdm' hd'⟩
 
 /-- Gradient-infeasibility stationarity theorem under `AssumptionErr0`, `AssumptionBounded`,
-`AssumptionSBounded`, `TrialSegInDomain`, and `IsAlgoRun`, extracting `(Lg, LJ)` directly from
-`AssumptionErr0` with zero auxiliary Lipschitz binders. -/
+`AssumptionSBounded`, `TrialSegInDomain`, and `IsAlgoRun`, proving both existence of positive
+Lipschitz and step-equivalence constants `(Lg, LJ, xiThree, xiFour)` and the bound for all valid
+constants. -/
 theorem thm_Jc (hErr : AssumptionErr0 P O ε X (fun k ↦ primalX (zSeq k)))
     (hBnd : AssumptionBounded P O μ zSeq vSeq vBarSeq WSeq) (hS : AssumptionSBounded zSeq)
     (hTrial : TrialSegInDomain X zSeq dSeq alphaMaxSeq)
     (hRun : IsAlgoRun P O ε p μ y0 zSeq vSeq WSeq dSeq ySeq tauSeq alphaMaxSeq alphaSeq
       vBarSeq uBarSeq dBarSeq yBarSeq tauBarSeq) :
-    ∃ (Lg LJ xiThree xiFour : ℝ), 0 < Lg ∧ 0 < LJ ∧ 0 < xiThree ∧ 0 < xiFour ∧
+    (∃ (Lg LJ : ℝ), 0 < Lg ∧ 0 < LJ ∧
       (∀ x ∈ X, ∀ y ∈ X, ‖P.trueGrad0 x - P.trueGrad0 y‖ ≤ Lg * ‖x - y‖) ∧
-      (∀ x ∈ X, ∀ y ∈ X, ‖P.trueJacI x - P.trueJacI y‖ ≤ LJ * ‖x - y‖) ∧
-      (∀ k : ℕ,
-        xiThree * (tauBarSeq k * ‖uBarSeq k‖ ^ 2 +
-          ‖(P.trueBarrierJac (zSeq k))ᵀ.toEuclideanLin (P.trueBarrierCon (zSeq k))‖ ^ 2) ≤
-          modelRed (P.trueBarrierGrad μ (zSeq k)) (P.trueBarrierCon (zSeq k))
-            (P.trueBarrierJac (zSeq k)) (dBarSeq k) (tauBarSeq k) ∧
-        ‖dBarSeq k‖ ^ 2 ≤ xiFour * (‖uBarSeq k‖ ^ 2 +
-          ‖(P.trueBarrierJac (zSeq k))ᵀ.toEuclideanLin (P.trueBarrierCon (zSeq k))‖ ^ 2)) ∧
-      ∃ k : ℕ,
-        ‖(P.trueBarrierJac (zSeq k))ᵀ.toEuclideanLin (P.trueBarrierCon (zSeq k))‖ ^ 2 ≤
-          max
-            (2 * (p.etaPhi * EkmOne P O μ zSeq dSeq tauSeq k -
-                (1 - p.etaPhi) * EkmTwo P μ zSeq dSeq tauSeq dBarSeq tauBarSeq k) /
-              ((1 - p.etaPhi) * xiThree))
-            (max (-2 * Ekm P O μ zSeq dSeq tauSeq dBarSeq tauBarSeq k / xiThree)
-              (8 * (2 + p.zeta) * epsk ε tauSeq k /
-                (checkAlphaSeq P μ Lg LJ xiThree xiFour p zSeq dSeq uBarSeq dBarSeq tauSeq
-                  alphaMaxSeq k * p.etaPhi * xiThree))) := by
+      (∀ x ∈ X, ∀ y ∈ X, ‖P.trueJacI x - P.trueJacI y‖ ≤ LJ * ‖x - y‖)) ∧
+    ∀ (Lg LJ : ℝ), 0 ≤ LJ →
+      (∀ x ∈ X, ∀ y ∈ X, ‖P.trueGrad0 x - P.trueGrad0 y‖ ≤ Lg * ‖x - y‖) →
+      (∀ x ∈ X, ∀ y ∈ X, ‖P.trueJacI x - P.trueJacI y‖ ≤ LJ * ‖x - y‖) →
+      (∃ xiThree xiFour : ℝ, 0 < xiThree ∧ 0 < xiFour ∧
+        ∀ k : ℕ,
+          xiThree * (tauBarSeq k * ‖uBarSeq k‖ ^ 2 +
+            ‖(P.trueBarrierJac (zSeq k))ᵀ.toEuclideanLin (P.trueBarrierCon (zSeq k))‖ ^ 2) ≤
+            modelRed (P.trueBarrierGrad μ (zSeq k)) (P.trueBarrierCon (zSeq k))
+              (P.trueBarrierJac (zSeq k)) (dBarSeq k) (tauBarSeq k) ∧
+          ‖dBarSeq k‖ ^ 2 ≤ xiFour * (‖uBarSeq k‖ ^ 2 +
+            ‖(P.trueBarrierJac (zSeq k))ᵀ.toEuclideanLin (P.trueBarrierCon (zSeq k))‖ ^ 2)) ∧
+      (∀ xiThree xiFour : ℝ, 0 < xiThree → 0 < xiFour →
+        (∀ k : ℕ,
+          xiThree * (tauBarSeq k * ‖uBarSeq k‖ ^ 2 +
+            ‖(P.trueBarrierJac (zSeq k))ᵀ.toEuclideanLin (P.trueBarrierCon (zSeq k))‖ ^ 2) ≤
+            modelRed (P.trueBarrierGrad μ (zSeq k)) (P.trueBarrierCon (zSeq k))
+              (P.trueBarrierJac (zSeq k)) (dBarSeq k) (tauBarSeq k)) →
+        (∀ k : ℕ, ‖dBarSeq k‖ ^ 2 ≤ xiFour * (‖uBarSeq k‖ ^ 2 +
+          ‖(P.trueBarrierJac (zSeq k))ᵀ.toEuclideanLin (P.trueBarrierCon (zSeq k))‖ ^ 2)) →
+        ∃ k : ℕ,
+          ‖(P.trueBarrierJac (zSeq k))ᵀ.toEuclideanLin (P.trueBarrierCon (zSeq k))‖ ^ 2 ≤
+            max
+              (2 * (p.etaPhi * EkmOne P O μ zSeq dSeq tauSeq k -
+                  (1 - p.etaPhi) * EkmTwo P μ zSeq dSeq tauSeq dBarSeq tauBarSeq k) /
+                ((1 - p.etaPhi) * xiThree))
+              (max (-2 * Ekm P O μ zSeq dSeq tauSeq dBarSeq tauBarSeq k / xiThree)
+                (8 * (2 + p.zeta) * epsk ε tauSeq k /
+                  (checkAlphaSeq P μ Lg LJ xiThree xiFour p zSeq dSeq uBarSeq dBarSeq tauSeq
+                    alphaMaxSeq k * p.etaPhi * xiThree)))) := by
   obtain ⟨Lg, hLg, hlipG⟩ := hErr.lipschitz_trueGrad0
   obtain ⟨LJ, hLJ, hlipJ⟩ := hErr.lipschitz_trueJacI
-  obtain ⟨xiThree, xiFour, h3, h4, hdm, hk⟩ :=
-    thm_Jc_of_lipschitz hErr hBnd hS hTrial hRun hLJ.le hlipG hlipJ
-  exact ⟨Lg, LJ, xiThree, xiFour, hLg, hLJ, h3, h4, hlipG, hlipJ, hdm, hk⟩
+  exact ⟨⟨Lg, LJ, hLg, hLJ, hlipG, hlipJ⟩, fun _ _ hLJ' hlipG' hlipJ' ↦
+    thm_Jc_of_lipschitz hErr hBnd hS hTrial hRun hLJ' hlipG' hlipJ'⟩
 
 end AppendixConvergenceProofs
 

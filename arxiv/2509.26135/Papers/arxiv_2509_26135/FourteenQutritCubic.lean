@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Demianowicz, "Progress in the study
-   of the (non)existence of genuinely unextendible product bases", arXiv:2509.26135 (v1),
+   of the (non)existence of genuinely unextendible product bases", arXiv:2509.26135 (v3),
    https://arxiv.org/abs/2509.26135, DOI: https://doi.org/10.1007/s11128-026-05072-w. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ public import Papers.arxiv_2509_26135.SmallObstructions
 # Fourteen-Element Three-Qutrit Edge-Count Mismatch and Cubic Candidate LOGs
 
 Formalization of Section IV.A.2 (`\label{remarksy}`, edge-count mismatch) and Appendix C of
-`arXiv:2509.26135v1` under standard Lean axioms:
+`arXiv:2509.26135v3` under standard Lean axioms:
 
 1. **Edge-count mismatch for 14-vertex regular LOGs**:
    Any `r`-regular graph on 14 vertices has `7 * r` edges (`28` for 4-regular, `21` for 3-regular,
@@ -58,7 +58,7 @@ Formalization of Section IV.A.2 (`\label{remarksy}`, edge-count mismatch) and Ap
 
 * Section IV.A.2, Appendix C, Eqs. (17)–(22), and
   Figures 16–20 in
-  `GUPB-forbidden-induced-arXiv-v2.tex` (`arXiv:2509.26135v1`).
+  `GUPB-forbidden-induced-arXiv-v2.tex` (`arXiv:2509.26135v3`).
 
 ## Formalization Notes
 

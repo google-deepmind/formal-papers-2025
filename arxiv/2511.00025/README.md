@@ -1,5 +1,7 @@
 # On the Structure of Floating-Point Noise in Batch-Invariant GPU Matrix Multiplication
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2511.00025` (*On the Structure of Floating-Point Noise in
 Batch-Invariant GPU Matrix Multiplication* by Tadisetty Sai Yashwanth).
 
@@ -65,7 +67,7 @@ Multiplication"* (`arXiv:2511.00025`, submitted 2025-10-26, `neurips_2025.tex`).
 - **Title**: *On the Structure of Floating-Point Noise in Batch-Invariant GPU Matrix Multiplication*
 - **Author(s)**: Tadisetty Sai Yashwanth (Turilabs)
 - **Copyright**: Copyright © 2025 Tadisetty Sai Yashwanth (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.00025 (`arXiv:2511.00025`, submitted 2025-10-26; arXiv math.NA (2025))
+- **Source**: https://arxiv.org/abs/2511.00025 (`arXiv:2511.00025v1`, submitted 2025-10-26; arXiv math.NA (2025))
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The source work is provided "as-is" without warranties of any kind, as set forth in Section 5 of CC BY 4.0 (see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2511_00025.lean` and `Papers/arxiv_2511_00025/*.lean`) and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint `arXiv:2511.00025`.

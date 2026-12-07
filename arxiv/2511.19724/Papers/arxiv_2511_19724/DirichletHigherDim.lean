@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sabia Asghar, Qiyao Peng, Fred Vermolen,
    Cornelis Vuik, "On the Inversion of Polynomials of Discrete Laplace Matrices",
-   arXiv:2511.19724 (arXiv:2511.19724v1), https://arxiv.org/abs/2511.19724, DOI:
+   arXiv:2511.19724 (arXiv:2511.19724v2), https://arxiv.org/abs/2511.19724, DOI:
    https://doi.org/10.1016/j.rinam.2026.100686. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
 # Higher-Dimensional Finite-Difference Dirichlet Laplacian on a Unit Hypercube
 
 This module formalizes Section 4.3 (`Higher dimensional Laplace matrix on a (hyper) cube`,
-lines 539–585) of `Manuscript.tex` (`arXiv:2511.19724v1`) inside `Papers.arxiv_2511_19724`:
+lines 539–585) of `Manuscript.tex` (`arXiv:2511.19724v2`) inside `Papers.arxiv_2511_19724`:
 
 1. **Continuous `d`-dimensional Dirichlet eigenproblem on `(0, 1)^d`** (`L540–562`): tensor-product
    sine modes `dirichletMDSineFun` (`2^(d/2)` sine product), eigenvalues `dirichletMDContEig`,
@@ -61,7 +61,7 @@ lines 539–585) of `Manuscript.tex` (`arXiv:2511.19724v1`) inside `Papers.arxiv
 
 ## Source correspondence
 
-* `Manuscript.tex` (`arXiv:2511.19724v1`, Section 4.3, `L539–585`):
+* `Manuscript.tex` (`arXiv:2511.19724v2`, Section 4.3, `L539–585`):
   * Continuous hypercube eigenproblem (`L540–562`): `dirichletMDSineFun`, `dirichletMDContEig`,
     `dirichletMDSineFun_eq_rpow_mul_prod_sin`, `dirichletMDContEig_eq_pi_sq_mul_sum`,
     `neg_laplacian_dirichletMDSineFun`, `neg_laplacian_dirichletMDSineFun_eq_sum`,

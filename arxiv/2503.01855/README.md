@@ -1,8 +1,10 @@
-# Function-Coherent Gambles (`arXiv:2503.01855v1`)
+# Function-Coherent Gambles (`arXiv:2503.01855v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All references below refer to the compiled LaTeX source `wheeler28.tex` of Gregory Wheeler, *"Function-coherent gambles"* (`arXiv:2503.01855v1`).
+All references below refer to the compiled LaTeX source `wheeler28.tex` of Gregory Wheeler, *"Function-coherent gambles"* (`arXiv:2503.01855v2`).
 
 ### 1. Section 4, Theorem 4.1 (lines 182–197): Single-Functional Representation for General Locally Convex `V`
 
@@ -33,14 +35,14 @@ All references below refer to the compiled LaTeX source `wheeler28.tex` of Grego
 - **Title**: *Function-coherent gambles*
 - **Author(s)**: Gregory Wheeler
 - **Copyright**: Copyright © 2025 Gregory Wheeler (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.01855 (`arXiv:2503.01855v1`); arXiv econ.TH (2025)
+- **Source**: https://arxiv.org/abs/2503.01855 (`arXiv:2503.01855v2`); arXiv econ.TH (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all definitions, axioms, propositions, representation theorems, risk-measure connections, and intertemporal discounting models and examples from the compiled source (`wheeler28.tex`, `arXiv:2503.01855v1`), proved entirely **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+This formalization covers all definitions, axioms, propositions, representation theorems, risk-measure connections, and intertemporal discounting models and examples from the compiled source (`wheeler28.tex`, `arXiv:2503.01855v2`), proved entirely **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 Two mathematical discrepancies identified during formalization (the dimension/half-space condition in Theorem 4.1 of Section 4, and the numerical approximation of $15 e^{-1/\log 15}$ in Example 6.4 of Section 6.4) are documented with compiling counterexamples and sharpened statements in `## Formalization Notes`.
 

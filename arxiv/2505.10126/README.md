@@ -1,5 +1,7 @@
 # Formalization of *Nonstationary nonzero-sum Markov games under a probability criterion*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source evaluated: `N-Nonzero-Probability-Game-WG-v15.tex` (`arXiv:2505.10126v1`). The three items below identify claims in the compiled TeX that fail as literally stated under the paper's standing assumptions, together with compiling counterexamples and amended formulations in `Papers/arxiv_2505_10126/`.

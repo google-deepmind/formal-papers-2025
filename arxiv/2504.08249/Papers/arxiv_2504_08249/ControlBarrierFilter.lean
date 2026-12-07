@@ -45,15 +45,15 @@ Controllers* (`arXiv:2504.08249v1`).
 
 - `main.tex` (`arXiv:2504.08249v1`), Section 2.2 (Main setup and
   problem statement, lines 137–173):
-  - Control-affine system Eq. (1) (`\label{eq:control-affine-sys}`) and nominal controller
+  - Control-affine system Eq. (1) and nominal controller
     $\kappa$: `ControlAffineSystem`, `ControlAffineSystem.IsC1`, `ControlAffineSystem.field`,
     `ControlAffineSystem.field_eq_controlAffineField`, `ControlAffineSystem.nominalField`,
     `IsNominalStabilizing`.
   - Control Barrier Function (Definition 1, lines 150–155) and composite safe set
     $\mathcal{S} = \bigcap_{i=1}^N \mathcal{S}_i$: `IsControlBarrierFunction`, `cbfSafeSet`,
     `isClosed_cbfSafeSet`.
-  - Filtered dynamical system Eq. (2) (`\label{eq:general-system-1}`) and optimization-based
-    safety filter Eq. (3) (`\label{eq:optim_filter}`): `cbfFeasibleSet`,
+  - Filtered dynamical system Eq. (2) and optimization-based
+    safety filter Eq. (3): `cbfFeasibleSet`,
     `existsUnique_cbfFilter_minimizer`, `cbfFilter`, `filteredField`.
 -/
 
@@ -86,7 +86,7 @@ def ControlAffineSystem.IsC1 {n m : ℕ} (sys : ControlAffineSystem n m) : Prop 
 theorem ControlAffineSystem.isC1_def {n m : ℕ} (sys : ControlAffineSystem n m) :
     sys.IsC1 = (ContDiff ℝ 1 sys.drift ∧ ContDiff ℝ 1 sys.inputMatrix) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem ControlAffineSystem.isC1_iff {n m : ℕ} {sys : ControlAffineSystem n m} :
     sys.IsC1 ↔ ContDiff ℝ 1 sys.drift ∧ ContDiff ℝ 1 sys.inputMatrix := Iff.rfl
 
@@ -212,7 +212,7 @@ theorem isNominalStabilizing_def {n m : ℕ} (sys : ControlAffineSystem n m)
           ODE.IsGlobalForwardODESol (sys.nominalField κ) Set.univ x₀ x →
             Tendsto x atTop (𝓝 0)) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isNominalStabilizing_iff {n m : ℕ} {sys : ControlAffineSystem n m}
     {κ : (Fin n → ℝ) → (Fin m → ℝ)} :
     IsNominalStabilizing sys κ ↔
@@ -320,7 +320,7 @@ theorem isControlBarrierFunction_def {n m : ℕ} (sys : ControlAffineSystem n m)
         ∃ α : ℝ → ℝ, IsExtendedClassKInf α ∧
           ∀ x ∈ S_i, ∃ u : Fin m → ℝ, fderiv ℝ h_i x (sys.field u x) + α (h_i x) ≥ 0) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isControlBarrierFunction_iff {n m : ℕ} {sys : ControlAffineSystem n m}
     {S_i : Set (Fin n → ℝ)} {h_i : (Fin n → ℝ) → ℝ} :
     IsControlBarrierFunction sys S_i h_i ↔
@@ -369,7 +369,7 @@ def cbfSafeSet {n N : ℕ} (h : Fin N → (Fin n → ℝ) → ℝ) : Set (Fin n 
 theorem cbfSafeSet_def {n N : ℕ} (h : Fin N → (Fin n → ℝ) → ℝ) :
     cbfSafeSet h = ⋂ i, {x | 0 ≤ h i x} := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_cbfSafeSet_iff {n N : ℕ} {h : Fin N → (Fin n → ℝ) → ℝ} {x : Fin n → ℝ} :
     x ∈ cbfSafeSet h ↔ ∀ i, 0 ≤ h i x := by
   simp [cbfSafeSet_def]
@@ -412,7 +412,7 @@ theorem cbfFeasibleSet_def (x : Fin n → ℝ) :
         (∀ j : Fin L, ℓ j θ.ofLp x ≤ 0) ∧
         (∀ i : Fin N, fderiv ℝ (h i) x (sys.field (κ x + θ.ofLp) x) + α i (h i x) ≥ 0)} := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_cbfFeasibleSet_iff {sys : ControlAffineSystem n m}
     {κ : (Fin n → ℝ) → (Fin m → ℝ)} {h : Fin N → (Fin n → ℝ) → ℝ}
     {α : Fin N → ℝ → ℝ} {ℓ : Fin L → (Fin m → ℝ) → (Fin n → ℝ) → ℝ}
@@ -506,7 +506,7 @@ theorem isCbfFilterMinimizer_def (x : Fin n → ℝ) (θStar : EuclideanSpace �
         ∀ θ ∈ cbfFeasibleSet sys κ h α ℓ x,
           (1 / 2 : ℝ) * ‖θStar‖ ^ 2 ≤ (1 / 2 : ℝ) * ‖θ‖ ^ 2) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isCbfFilterMinimizer_iff {sys : ControlAffineSystem n m}
     {κ : (Fin n → ℝ) → (Fin m → ℝ)} {h : Fin N → (Fin n → ℝ) → ℝ}
     {α : Fin N → ℝ → ℝ} {ℓ : Fin L → (Fin m → ℝ) → (Fin n → ℝ) → ℝ}

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ezequiel Smucler, Ludovico Lanni, David
    Masip, "A note on the properties of the confidence set for the local average treatment effect
-   obtained by inverting the score test", arXiv:2506.10449, https://arxiv.org/abs/2506.10449.
+   obtained by inverting the score test", arXiv:2506.10449v1, https://arxiv.org/abs/2506.10449v1.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,26 +12,27 @@ module
 -/
 
 public import PaperLib.Statistics.Asymptotic.HajekConvolution.Efficiency
-public import Papers.arxiv_2506_10449.SampleSplitting
+public import Papers.arxiv_2506_10449.StochasticOrder
+
+import Papers.arxiv_2506_10449.SampleSplitting
 
 /-!
 # Fixed-Law Asymptotics and Diameter Optimality of the Score Confidence Set
 
-This module formalizes **Theorem 1** (`\label{theo:main}`, lines 212–221) and **Corollary 1**
-(`\label{coro:main}`, lines 230–237), together with their complete Appendix proofs (lines
-373–498), from Ezequiel Smucler, Ludovico Lanni, and David Masip, *"A note on the properties of
-the confidence set for the local average treatment effect obtained by inverting the score test"*
-(`arXiv:2506.10449`):
+This module formalizes **Theorem 1** (lines 212–221) and **Corollary 1** (lines 230–237), together
+with their complete Appendix proofs (lines 373–498), from Ezequiel Smucler, Ludovico Lanni, and
+David Masip, *"A note on the properties of the confidence set for the local average treatment
+effect obtained by inverting the score test"* (`arXiv:2506.10449`):
 
 * **Theorem 1**:
   * Eventual positivity `tendsto_measureReal_quadA_pos_and_quadDisc_pos`:
     $P_n\{a_n > 0 \wedge \Delta_n > 0\} \to 1$ as $n \to \infty$, so $C_n = [r_{1,n}, r_{2,n}]$
     with probability tending to one.
   * $O_{P_n}(1/n)$ center and half-width approximations `isBigOProb_quadCenter_sub_drmlEst`
-    ($n(-b_n/(2a_n) - \widehat{\varphi}_n) = O_{P_n}(1)$, `\eqref{eq:first_term_Op}`) and
+    ($n(-b_n/(2a_n) - \widehat{\varphi}_n) = O_{P_n}(1)$, Equation (10), line 436) and
     `isBigOProb_quadRadius_sub_waldRadius`
-    ($n(\sqrt{\Delta_n}/(2a_n) - z\widehat{\sigma}_n/\sqrt{n}) = O_{P_n}(1)$,
-    `\eqref{eq:second_term_Op}`).
+    ($n(\sqrt{\Delta_n}/(2a_n) - z\widehat{\sigma}_n/\sqrt{n}) = O_{P_n}(1)$, Equation (12),
+    line 467).
   * Full asymptotic interval equivalence `scoreConfSet_asymptotic_wald_equiv`:
     $P_n\{C_n = [\widehat{\varphi}_n - z(\widehat{\sigma}_n/\sqrt{n}) + E_{1,n},\;
     \widehat{\varphi}_n + z(\widehat{\sigma}_n/\sqrt{n}) + E_{2,n}]\} \to 1$ with
@@ -42,7 +43,8 @@ the confidence set for the local average treatment effect obtained by inverting 
     estimator at $P_0$ with asymptotic variance $s^2_{P_0} \ne \sigma^2_{P_0}$ satisfies
     $\sigma^2_{P_0} < s^2_{P_0}$ and $\sigma_{P_0} < s_{P_0}$.
   * Strict asymptotic diameter dominance `tendsto_measureReal_diam_scoreConfSet_lt_wald`:
-    $P_n\{\mathrm{Metric.diam}(C_n) < \mathrm{Metric.diam}(I_n)\} \to 1$ as $n \to \infty$.
+    $P_n\{\mathrm{Metric.ediam}(C_n) < \mathrm{Metric.ediam}(I_n)\} \to 1$ as $n \to \infty$
+    (with complement $\to 0$).
 
 ## Main declarations
 
@@ -56,13 +58,12 @@ the confidence set for the local average treatment effect obtained by inverting 
 ## Source correspondence
 
 * `scoreconfidence.tex` (`arXiv:2506.10449`):
-  * Theorem 1 (`\label{theo:main}`, lines 212–221) and Appendix lines 373–470:
-    `tendsto_measureReal_quadA_pos_and_quadDisc_pos`
-    (`\eqref{eq:determinant_is_asymptotic_variance}`),
-    `isBigOProb_quadCenter_sub_drmlEst` (`\eqref{eq:first_term_Op}`),
-    `isBigOProb_quadRadius_sub_waldRadius` (`\eqref{eq:second_term_Op}`),
+  * Theorem 1 (lines 212–221) and Appendix lines 373–470:
+    `tendsto_measureReal_quadA_pos_and_quadDisc_pos` (Equation (8), line 411),
+    `isBigOProb_quadCenter_sub_drmlEst` (Equation (10), line 436),
+    `isBigOProb_quadRadius_sub_waldRadius` (Equation (12), line 467),
     `scoreConfSet_asymptotic_wald_equiv`.
-  * Corollary 1 (`\label{coro:main}`, lines 230–237) and Appendix lines 473–498:
+  * Corollary 1 (lines 230–237) and Appendix lines 473–498:
     `asympVar_lt_of_hajek_inefficient`, `tendsto_measureReal_diam_scoreConfSet_lt_wald`.
 
 ## Formalization notes
@@ -71,20 +72,20 @@ Two minor intermediate display typos in the Appendix proof of Theorem 1 (`scorec
 are corrected in the formal proof while leaving all theorem statements unchanged (see
 `Papers/arxiv_2506_10449/README.md`, `## Formalization Notes`):
 
-* Line 410 (`\eqref{eq:determinant_is_asymptotic_variance}`): the intermediate display prints
+* Line 410 (Equation (8)): the intermediate display prints
   `E_P\{\psi_{b,\eta_P} + \varphi(P)\psi_{a,\eta_P}\}^2` with a `+` sign, whereas line 407 and
-  eq. `\eqref{eq:def_sigmap}` (line 445) have `- \varphi(P)\psi_{a,\eta_P}` since
+  Equation (11) (line 446) have `- \varphi(P)\psi_{a,\eta_P}` since
   $E_P \psi_{b,\eta_P} - \varphi(P) E_P \psi_{a,\eta_P} = 0$.
 * Line 453: the $4 z^4_{1-\alpha/2}$ numerator term is written
   `[\mathbb{P}_n \psi_{a,\widehat{\eta}}\psi_{b,\widehat{\eta}}]^2 - `
   `[\mathbb{P}_n \psi_{a,\widehat{\eta}}]^2[\mathbb{P}_n \psi_{b,\widehat{\eta}}]^2` instead of
   `[\mathbb{P}_n \psi_{a,\widehat{\eta}}\psi_{b,\widehat{\eta}}]^2 - `
   `\mathbb{P}_n[\psi_{a,\widehat{\eta}}]^2 \mathbb{P}_n[\psi_{b,\widehat{\eta}}]^2`
-  (cf. lines 398–404); both converge in probability to finite constants and do not affect
-  `\eqref{eq:second_term_Op}`.
+  (cf. lines 398–404); both converge in probability to finite constants and do not affect Equation
+  (12) (line 467).
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix MeasureTheory ProbabilityTheory Set
 open scoped BigOperators ENNReal NNReal Topology
@@ -99,6 +100,7 @@ private lemma tendstoInProb_congr {Ω : ℕ → Type*} [∀ n, MeasurableSpace (
     {P : (n : ℕ) → Measure (Ω n)} {V W : (n : ℕ) → Ω n → ℝ}
     (hV : TendstoInProb P V) (heq : ∀ n ω, V n ω = W n ω) :
     TendstoInProb P W := by
+  rw [tendstoInProb_iff] at hV ⊢
   intro ε hε
   refine (hV ε hε).congr fun n ↦ ?_
   have hset : {ω | ε < |V n ω|} = {ω | ε < |W n ω|} := by
@@ -155,7 +157,8 @@ private lemma quadDisc_eq_gamma {𝒳 : Type*} (n : ℕ) (O : Fin n → Obs 𝒳
 
 private lemma pop_gamma_eq_asympVar_mul_pow_four {𝒳 : Type*} [MeasurableSpace 𝒳]
     {P₀ : Measure (Obs 𝒳)} [IsProbabilityMeasure P₀] {m₀ r₀ g₀ : Bool → 𝒳 → ℝ} {c_m : ℝ}
-    (hnuis : IsTrueNuisance P₀ m₀ r₀ g₀) (hc_m : 0 < c_m) (hm₀_pos : ∀ z x, c_m ≤ m₀ z x)
+    (hnuis : IsTrueNuisance P₀ m₀ r₀ g₀) (hc_m : 0 < c_m)
+    (hm₀_pos : ∀ z, ∀ᵐ o ∂P₀, c_m ≤ m₀ z (covariate o))
     (hY_int : Integrable outcome P₀)
     (hg_int : ∀ z, Integrable (fun o : Obs 𝒳 ↦ g₀ z (covariate o)) P₀)
     (hr_int : ∀ z, Integrable (fun o : Obs 𝒳 ↦ r₀ z (covariate o)) P₀)
@@ -554,7 +557,7 @@ private lemma quadRadius_sub_waldRadius_algebra {n : ℕ} (hn : 1 ≤ n)
       rw [hrat_eq]
 
 /-- **Eventual positivity of leading coefficient and discriminant**
-(Theorem 1 proof, lines 384–413 and Equation `\eqref{eq:determinant_is_asymptotic_variance}`):
+(Theorem 1 proof, lines 384–413 and Equation (8), line 411):
 when $E_{P_0}\psi_{a,\eta_0} \ne 0$, $\sigma^2_{P_0} > 0$, $z > 0$, and the five empirical
 moments of $\psi_{a,\widehat{\eta}}$ and $\psi_{b,\widehat{\eta}}$ converge in probability to
 their population counterparts under $P_0$, we have
@@ -568,7 +571,8 @@ theorem tendsto_measureReal_quadA_pos_and_quadDisc_pos
     {O : (n : ℕ) → Ω n → Fin n → Obs 𝒳}
     {mHat rHat gHat : (n : ℕ) → Ω n → Bool → 𝒳 → ℝ}
     {m₀ r₀ g₀ : Bool → 𝒳 → ℝ} {c_m z : ℝ}
-    (hnuis : IsTrueNuisance P₀ m₀ r₀ g₀) (hc_m : 0 < c_m) (hm₀_pos : ∀ z x, c_m ≤ m₀ z x)
+    (hnuis : IsTrueNuisance P₀ m₀ r₀ g₀) (hc_m : 0 < c_m)
+    (hm₀_pos : ∀ z, ∀ᵐ o ∂P₀, c_m ≤ m₀ z (covariate o))
     (hY_int : Integrable outcome P₀)
     (hg_int : ∀ z, Integrable (fun o : Obs 𝒳 ↦ g₀ z (covariate o)) P₀)
     (hr_int : ∀ z, Integrable (fun o : Obs 𝒳 ↦ r₀ z (covariate o)) P₀)
@@ -726,7 +730,7 @@ theorem tendsto_measureReal_quadA_pos_and_quadDisc_pos
   exact tendsto_measureReal_and_eq_one _ _ ha_pos hΔ_pos
 
 /-- **$O_{P_n}(1/n)$ quadratic center approximation**
-(Theorem 1 proof, Equation `\eqref{eq:first_term_Op}`, lines 418–437):
+(Theorem 1 proof, Equation (10), lines 418–437):
 $n(-b_n / (2 a_n) - \widehat{\varphi}_n) = O_{P_n}(1)$. -/
 theorem isBigOProb_quadCenter_sub_drmlEst
     {𝒳 : Type*} [MeasurableSpace 𝒳]
@@ -736,7 +740,8 @@ theorem isBigOProb_quadCenter_sub_drmlEst
     {O : (n : ℕ) → Ω n → Fin n → Obs 𝒳}
     {mHat rHat gHat : (n : ℕ) → Ω n → Bool → 𝒳 → ℝ}
     {m₀ r₀ g₀ : Bool → 𝒳 → ℝ} {c_m z : ℝ}
-    (hnuis : IsTrueNuisance P₀ m₀ r₀ g₀) (hc_m : 0 < c_m) (hm₀_pos : ∀ z x, c_m ≤ m₀ z x)
+    (hnuis : IsTrueNuisance P₀ m₀ r₀ g₀) (hc_m : 0 < c_m)
+    (hm₀_pos : ∀ z, ∀ᵐ o ∂P₀, c_m ≤ m₀ z (covariate o))
     (hY_int : Integrable outcome P₀)
     (hg_int : ∀ z, Integrable (fun o : Obs 𝒳 ↦ g₀ z (covariate o)) P₀)
     (hr_int : ∀ z, Integrable (fun o : Obs 𝒳 ↦ r₀ z (covariate o)) P₀)
@@ -785,7 +790,7 @@ theorem isBigOProb_quadCenter_sub_drmlEst
   exact quadCenter_sub_drmlEst_algebra hn hA1_ne ha_pos.ne'
 
 /-- **$O_{P_n}(1/n)$ quadratic half-width approximation**
-(Theorem 1 proof, Equation `\eqref{eq:second_term_Op}`, lines 439–468):
+(Theorem 1 proof, Equation (12), lines 439–468):
 $n(\sqrt{\Delta_n} / (2 a_n) - z\widehat{\sigma}_n / \sqrt{n}) = O_{P_n}(1)$. -/
 theorem isBigOProb_quadRadius_sub_waldRadius
     {𝒳 : Type*} [MeasurableSpace 𝒳]
@@ -795,7 +800,8 @@ theorem isBigOProb_quadRadius_sub_waldRadius
     {O : (n : ℕ) → Ω n → Fin n → Obs 𝒳}
     {mHat rHat gHat : (n : ℕ) → Ω n → Bool → 𝒳 → ℝ}
     {m₀ r₀ g₀ : Bool → 𝒳 → ℝ} {c_m z : ℝ}
-    (hnuis : IsTrueNuisance P₀ m₀ r₀ g₀) (hc_m : 0 < c_m) (hm₀_pos : ∀ z x, c_m ≤ m₀ z x)
+    (hnuis : IsTrueNuisance P₀ m₀ r₀ g₀) (hc_m : 0 < c_m)
+    (hm₀_pos : ∀ z, ∀ᵐ o ∂P₀, c_m ≤ m₀ z (covariate o))
     (hY_int : Integrable outcome P₀)
     (hg_int : ∀ z, Integrable (fun o : Obs 𝒳 ↦ g₀ z (covariate o)) P₀)
     (hr_int : ∀ z, Integrable (fun o : Obs 𝒳 ↦ r₀ z (covariate o)) P₀)
@@ -960,8 +966,8 @@ theorem isBigOProb_quadRadius_sub_waldRadius
   rw [quadDisc_eq_gamma] at hΔ_pos
   exact quadRadius_sub_waldRadius_algebra hn hz hA1_ne ha_pos hΔ_pos.le hσ2_pos hσ2_eq
 
-/-- **Theorem 1** (`\label{theo:main}`, lines 212–221): under fixed-law regularity and nuisance
-consistency (`\eqref{eq:sample_split}`–`\eqref{eq:rates2}`), with $E_{P_0}\psi_{a,\eta_0} \ne 0$,
+/-- **Theorem 1** (lines 212–221): under fixed-law regularity and nuisance
+consistency (Equations (2)–(6)), with $E_{P_0}\psi_{a,\eta_0} \ne 0$,
 $\sigma^2_{P_0} > 0$, and $z > 0$, there exist stochastic remainder sequences $E_{1,n}, E_{2,n}$
 with $n E_{1,n} = O_{P_n}(1)$ and $n E_{2,n} = O_{P_n}(1)$ such that
 $$
@@ -977,7 +983,8 @@ theorem scoreConfSet_asymptotic_wald_equiv
     {O : (n : ℕ) → Ω n → Fin n → Obs 𝒳}
     {mHat rHat gHat : (n : ℕ) → Ω n → Bool → 𝒳 → ℝ}
     {m₀ r₀ g₀ : Bool → 𝒳 → ℝ} {c_m z : ℝ}
-    (hnuis : IsTrueNuisance P₀ m₀ r₀ g₀) (hc_m : 0 < c_m) (hm₀_pos : ∀ z x, c_m ≤ m₀ z x)
+    (hnuis : IsTrueNuisance P₀ m₀ r₀ g₀) (hc_m : 0 < c_m)
+    (hm₀_pos : ∀ z, ∀ᵐ o ∂P₀, c_m ≤ m₀ z (covariate o))
     (hY_int : Integrable outcome P₀)
     (hg_int : ∀ z, Integrable (fun o : Obs 𝒳 ↦ g₀ z (covariate o)) P₀)
     (hr_int : ∀ z, Integrable (fun o : Obs 𝒳 ↦ r₀ z (covariate o)) P₀)
@@ -1012,9 +1019,18 @@ theorem scoreConfSet_asymptotic_wald_equiv
                 Real.sqrt n) + E₁ n ω)
             (drmlEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω) +
               z * (Real.sqrt (drmlVarEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω)) /
+                Real.sqrt n) + E₂ n ω)}ᶜ) atTop (𝓝 0) ∧
+      Tendsto (fun n ↦ (P n).real {ω |
+        scoreConfSet n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω) z =
+          Set.Icc
+            (drmlEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω) -
+              z * (Real.sqrt (drmlVarEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω)) /
+                Real.sqrt n) + E₁ n ω)
+            (drmlEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω) +
+              z * (Real.sqrt (drmlVarEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω)) /
                 Real.sqrt n) + E₂ n ω)}) atTop (𝓝 1) := by
-  obtain ⟨_, hpos_aΔ⟩ := tendsto_measureReal_quadA_pos_and_quadDisc_pos hnuis hc_m hm₀_pos hY_int
-    hg_int hr_int hpsiA2_int hpsiB2_int hpsiAB_int hμ_a_ne hσ₀_pos hz
+  obtain ⟨hpos_aΔ_compl, hpos_aΔ⟩ := tendsto_measureReal_quadA_pos_and_quadDisc_pos hnuis hc_m
+    hm₀_pos hY_int hg_int hr_int hpsiA2_int hpsiB2_int hpsiAB_int hμ_a_ne hσ₀_pos hz
     hA_conv hA2_conv hB_conv hB2_conv hAB_conv
   have hcent := isBigOProb_quadCenter_sub_drmlEst hnuis hc_m hm₀_pos hY_int
     hg_int hr_int hpsiA2_int hpsiB2_int hpsiAB_int hμ_a_ne hσ₀_pos hz
@@ -1034,11 +1050,18 @@ theorem scoreConfSet_asymptotic_wald_equiv
         (quadC n (O n ω) (mHat n ω) (gHat n ω) z) -
       (drmlEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω) +
         z * (Real.sqrt (drmlVarEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω)) / Real.sqrt n)),
-    ?_, ?_, ?_⟩
+    ?_, ?_, ?_, ?_⟩
   · exact isBigOProb_congr (hcent.sub hrad) fun n ω ↦ by
       dsimp only; rw [quadRoot1_def]; ring
   · exact isBigOProb_congr (hcent.add hrad) fun n ω ↦ by
       dsimp only; rw [quadRoot2_def]; ring
+  · refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hpos_aΔ_compl
+      (Eventually.of_forall fun _ ↦ measureReal_nonneg) ?_
+    filter_upwards [eventually_ge_atTop 1] with n hn
+    refine measureReal_mono fun ω hnot ⟨ha_pos, hΔ_pos⟩ ↦ hnot ?_
+    simp only [mem_ofPred_eq]
+    rw [scoreConfSet_eq_Icc_of_disc_pos_a_pos hn _ _ _ _ hz.le hΔ_pos ha_pos]
+    ring_nf
   · refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hpos_aΔ tendsto_const_nhds ?_
       (Eventually.of_forall fun n ↦ measureReal_le_one (μ := P n) (s := _))
     filter_upwards [eventually_ge_atTop 1] with n hn
@@ -1087,14 +1110,14 @@ theorem asympVar_lt_of_hajek_inefficient
     lt_of_le_of_ne (sub_nonneg.mp hquad) hne
   exact ⟨hlt, Real.sqrt_lt_sqrt (asympVar_nonneg P₀ m₀ r₀ g₀) hlt⟩
 
-/-- **Corollary 1** (`\label{coro:main}`, lines 230–237 & 473–495): when $\sigma_{P_0} < s_{P_0}$,
+/-- **Corollary 1** (lines 230–237 & 473–495): when $\sigma_{P_0} < s_{P_0}$,
 $z > 0$, $\widehat{\sigma}_n^2 \xrightarrow{P_n} \sigma^2_{P_0}$, and
 $\widetilde{s}_n^2 \xrightarrow{P_n} s^2_{P_0}$, the diameter of the score confidence set $C_n$
 is asymptotically strictly smaller than that of the Wald confidence interval
 $I_n = [\widetilde{\varphi}_n - z(\widetilde{s}_n/\sqrt{n}),\;
 \widetilde{\varphi}_n + z(\widetilde{s}_n/\sqrt{n})]$:
 $$
-P_n\{\mathrm{Metric.diam}(C_n) < \mathrm{Metric.diam}(I_n)\} \to 1 \quad \text{as } n \to \infty.
+P_n\{\mathrm{Metric.ediam}(C_n) < \mathrm{Metric.ediam}(I_n)\} \to 1 \quad \text{as } n \to \infty.
 $$ -/
 theorem tendsto_measureReal_diam_scoreConfSet_lt_wald
     {𝒳 : Type*} [MeasurableSpace 𝒳]
@@ -1105,7 +1128,8 @@ theorem tendsto_measureReal_diam_scoreConfSet_lt_wald
     {mHat rHat gHat : (n : ℕ) → Ω n → Bool → 𝒳 → ℝ}
     {m₀ r₀ g₀ : Bool → 𝒳 → ℝ} {c_m z s₀ : ℝ}
     {phiTilde sTilde : (n : ℕ) → Ω n → ℝ}
-    (hnuis : IsTrueNuisance P₀ m₀ r₀ g₀) (hc_m : 0 < c_m) (hm₀_pos : ∀ z x, c_m ≤ m₀ z x)
+    (hnuis : IsTrueNuisance P₀ m₀ r₀ g₀) (hc_m : 0 < c_m)
+    (hm₀_pos : ∀ z, ∀ᵐ o ∂P₀, c_m ≤ m₀ z (covariate o))
     (hY_int : Integrable outcome P₀)
     (hg_int : ∀ z, Integrable (fun o : Obs 𝒳 ↦ g₀ z (covariate o)) P₀)
     (hr_int : ∀ z, Integrable (fun o : Obs 𝒳 ↦ r₀ z (covariate o)) P₀)
@@ -1133,8 +1157,13 @@ theorem tendsto_measureReal_diam_scoreConfSet_lt_wald
           (fun o ↦ psiA (mHat n ω) (rHat n ω) o * psiB (mHat n ω) (gHat n ω) o) -
         ∫ o, psiA m₀ r₀ o * psiB m₀ g₀ o ∂P₀)) :
     Tendsto (fun n ↦ (P n).real {ω |
-      Metric.diam (scoreConfSet n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω) z) <
-        Metric.diam (Set.Icc
+      Metric.ediam (scoreConfSet n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω) z) <
+        Metric.ediam (Set.Icc
+          (phiTilde n ω - z * (sTilde n ω / Real.sqrt n))
+          (phiTilde n ω + z * (sTilde n ω / Real.sqrt n)))}ᶜ) atTop (𝓝 0) ∧
+    Tendsto (fun n ↦ (P n).real {ω |
+      Metric.ediam (scoreConfSet n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω) z) <
+        Metric.ediam (Set.Icc
           (phiTilde n ω - z * (sTilde n ω / Real.sqrt n))
           (phiTilde n ω + z * (sTilde n ω / Real.sqrt n)))}) atTop (𝓝 1) := by
   let σ₀ := Real.sqrt (asympVar P₀ m₀ r₀ g₀)
@@ -1146,7 +1175,8 @@ theorem tendsto_measureReal_diam_scoreConfSet_lt_wald
       Real.sqrt (drmlVarEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω)) - σ₀) :=
     hσ2_conv.sqrt_const_limit (asympVar_nonneg P₀ m₀ r₀ g₀)
   have hs_lin_conv : TendstoInProb P (fun n ω ↦ sTilde n ω - s₀) := by
-    have hsqrt := hs_conv.sqrt_const_limit (sq_nonneg s₀)
+    have hsqrt := tendstoInProb_iff.mp (hs_conv.sqrt_const_limit (sq_nonneg s₀))
+    rw [tendstoInProb_iff]
     intro δ hδ
     refine (hsqrt δ hδ).congr fun n ↦ ?_
     congr 1; ext ω; simp only [mem_ofPred_eq]
@@ -1161,10 +1191,10 @@ theorem tendsto_measureReal_diam_scoreConfSet_lt_wald
   have hev_σ : Tendsto (fun n ↦ (P n).real {ω |
       |Real.sqrt (drmlVarEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω)) - σ₀| ≤ ε}ᶜ)
       atTop (𝓝 0) := by
-    refine (hσ_conv ε hε_pos).congr fun n ↦ ?_
+    refine ((tendstoInProb_iff.mp hσ_conv) ε hε_pos).congr fun n ↦ ?_
     congr 2; ext ω; simp [not_le]
   have hev_s : Tendsto (fun n ↦ (P n).real {ω | |sTilde n ω - s₀| ≤ ε}ᶜ) atTop (𝓝 0) := by
-    refine (hs_lin_conv ε hε_pos).congr fun n ↦ ?_
+    refine ((tendstoInProb_iff.mp hs_lin_conv) ε hε_pos).congr fun n ↦ ?_
     congr 2; ext ω; simp [not_le]
   have hev_r : Tendsto (fun n ↦ (P n).real {ω |
       |(Real.sqrt n)⁻¹ * ((n : ℝ) * (Real.sqrt (quadDisc
@@ -1174,81 +1204,101 @@ theorem tendsto_measureReal_diam_scoreConfSet_lt_wald
         (2 * quadA n (O n ω) (mHat n ω) (rHat n ω) z) -
         z * (Real.sqrt (drmlVarEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω)) / Real.sqrt n)))| ≤
         z * ε}ᶜ) atTop (𝓝 0) := by
-    refine (hrad_op (z * ε) (mul_pos hz hε_pos)).congr fun n ↦ ?_
+    refine ((tendstoInProb_iff.mp hrad_op) (z * ε) (mul_pos hz hε_pos)).congr fun n ↦ ?_
     congr 2; ext ω; simp [not_le]
-  obtain ⟨_, hall⟩ := tendsto_measureReal_and_eq_one _ _
+  obtain ⟨hall_compl, hall⟩ := tendsto_measureReal_and_eq_one _ _
     (tendsto_measureReal_and_eq_one _ _ hpos_aΔ hev_σ).1
     (tendsto_measureReal_and_eq_one _ _ hev_s hev_r).1
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hall tendsto_const_nhds ?_
-    (Eventually.of_forall fun n ↦ measureReal_le_one (μ := P n) (s := _))
-  filter_upwards [eventually_ge_atTop 1] with n hn
-  have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr (Nat.succ_le_iff.mp hn)
-  have hsqrt_n : 0 < Real.sqrt n := Real.sqrt_pos.mpr hn_pos
-  refine measureReal_mono fun ω ⟨⟨⟨ha_pos, hΔ_pos⟩, hσ_le⟩, ⟨hs_le, hr_le⟩⟩ ↦ ?_
-  simp only [mem_ofPred_eq]
-  rw [scoreConfSet_eq_Icc_of_disc_pos_a_pos hn _ _ _ _ hz.le hΔ_pos ha_pos]
-  set a := quadA n (O n ω) (mHat n ω) (rHat n ω) z
-  set b := quadB n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω) z
-  set c := quadC n (O n ω) (mHat n ω) (gHat n ω) z
-  set Δ := quadDisc a b c
-  have hr12 : quadRoot1 a b c ≤ quadRoot2 a b c := by
-    rw [quadRoot1_def, quadRoot2_def]
-    exact div_le_div_of_nonneg_right (by linarith [Real.sqrt_nonneg Δ]) (by positivity)
-  have hdiam_C : Metric.diam (Set.Icc (quadRoot1 a b c) (quadRoot2 a b c)) =
-      2 * (Real.sqrt Δ / (2 * a)) := by
-    rw [Real.diam_Icc hr12, quadRoot1_def, quadRoot2_def]
-    field_simp [ha_pos.ne']; ring
-  have hdiam_I : Metric.diam (Set.Icc
-      (phiTilde n ω - z * (sTilde n ω / Real.sqrt n))
-      (phiTilde n ω + z * (sTilde n ω / Real.sqrt n))) =
-      2 * z * (sTilde n ω / Real.sqrt n) := by
-    have hrad : 0 ≤ z * (sTilde n ω / Real.sqrt n) :=
-      mul_nonneg hz.le (div_nonneg (hsTilde_nonneg n ω) hsqrt_n.le)
-    rw [Real.diam_Icc (by linarith)]; ring
-  rw [hdiam_C, hdiam_I]
-  have hrem_abs : |Real.sqrt n * (Real.sqrt Δ / (2 * a) -
-      z * (Real.sqrt (drmlVarEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω)) / Real.sqrt n))| ≤
-      z * ε := by
-    have heq : (Real.sqrt n)⁻¹ * ((n : ℝ) * (Real.sqrt Δ / (2 * a) -
-        z * (Real.sqrt (drmlVarEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω)) / Real.sqrt n))) =
-        Real.sqrt n * (Real.sqrt Δ / (2 * a) -
+  have hsub : ∀ᶠ n in atTop,
+      ({ω | (0 < quadA n (O n ω) (mHat n ω) (rHat n ω) z ∧
+          0 < quadDisc (quadA n (O n ω) (mHat n ω) (rHat n ω) z)
+            (quadB n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω) z)
+            (quadC n (O n ω) (mHat n ω) (gHat n ω) z)) ∧
+          |Real.sqrt (drmlVarEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω)) - σ₀| ≤ ε} ∩
+        ({ω | |sTilde n ω - s₀| ≤ ε} ∩
+          {ω | |(Real.sqrt n)⁻¹ * ((n : ℝ) * (Real.sqrt (quadDisc
+            (quadA n (O n ω) (mHat n ω) (rHat n ω) z)
+            (quadB n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω) z)
+            (quadC n (O n ω) (mHat n ω) (gHat n ω) z)) /
+            (2 * quadA n (O n ω) (mHat n ω) (rHat n ω) z) -
+            z * (Real.sqrt (drmlVarEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω)) /
+              Real.sqrt n)))| ≤ z * ε})) ⊆
+      {ω | Metric.ediam (scoreConfSet n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω) z) <
+        Metric.ediam (Set.Icc
+          (phiTilde n ω - z * (sTilde n ω / Real.sqrt n))
+          (phiTilde n ω + z * (sTilde n ω / Real.sqrt n)))} := by
+    filter_upwards [eventually_ge_atTop 1] with n hn ω ⟨⟨⟨ha_pos, hΔ_pos⟩, hσ_le⟩, ⟨hs_le, hr_le⟩⟩
+    have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr (Nat.succ_le_iff.mp hn)
+    have hsqrt_n : 0 < Real.sqrt n := Real.sqrt_pos.mpr hn_pos
+    simp only [mem_ofPred_eq]
+    rw [scoreConfSet_eq_Icc_of_disc_pos_a_pos hn _ _ _ _ hz.le hΔ_pos ha_pos]
+    set a := quadA n (O n ω) (mHat n ω) (rHat n ω) z
+    set b := quadB n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω) z
+    set c := quadC n (O n ω) (mHat n ω) (gHat n ω) z
+    set Δ := quadDisc a b c
+    have hdiam_C : Metric.ediam (Set.Icc (quadRoot1 a b c) (quadRoot2 a b c)) =
+        ENNReal.ofReal (2 * (Real.sqrt Δ / (2 * a))) := by
+      rw [Real.ediam_Icc, quadRoot1_def, quadRoot2_def]
+      congr 1; field_simp [ha_pos.ne']; ring
+    have hdiam_I : Metric.ediam (Set.Icc
+        (phiTilde n ω - z * (sTilde n ω / Real.sqrt n))
+        (phiTilde n ω + z * (sTilde n ω / Real.sqrt n))) =
+        ENNReal.ofReal (2 * z * (sTilde n ω / Real.sqrt n)) := by
+      rw [Real.ediam_Icc]; congr 1; ring
+    rw [hdiam_C, hdiam_I]
+    have hrem_abs : |Real.sqrt n * (Real.sqrt Δ / (2 * a) -
+        z * (Real.sqrt (drmlVarEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω)) / Real.sqrt n))| ≤
+        z * ε := by
+      have heq : (Real.sqrt n)⁻¹ * ((n : ℝ) * (Real.sqrt Δ / (2 * a) -
           z * (Real.sqrt (drmlVarEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω)) /
-            Real.sqrt n)) := by
-      have hsq : Real.sqrt n * Real.sqrt n = (n : ℝ) := Real.mul_self_sqrt hn_pos.le
-      field_simp [hsqrt_n.ne']; rw [sq, hsq]
-    simp only [mem_ofPred_eq] at hσ_le hs_le hr_le
-    rwa [heq] at hr_le
-  simp only [mem_ofPred_eq] at hσ_le hs_le
-  have hσ_upper : Real.sqrt (drmlVarEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω)) ≤ σ₀ + ε := by
-    linarith [(abs_le.mp hσ_le).2]
-  have hs_lower : s₀ - ε ≤ sTilde n ω := by
-    linarith [(abs_le.mp hs_le).1]
-  have hrem_upper : Real.sqrt n * (Real.sqrt Δ / (2 * a) -
-      z * (Real.sqrt (drmlVarEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω)) / Real.sqrt n)) ≤
-      z * ε := (abs_le.mp hrem_abs).2
-  have hscale_C : Real.sqrt n * (Real.sqrt Δ / (2 * a)) ≤ z * (σ₀ + 2 * ε) := by
-    have h1 : Real.sqrt n *
-        (z * (Real.sqrt (drmlVarEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω)) /
-          Real.sqrt n)) =
-        z * Real.sqrt (drmlVarEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω)) := by
-      field_simp [hsqrt_n.ne']
-    have h2 : z * Real.sqrt (drmlVarEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω)) ≤
-        z * (σ₀ + ε) := mul_le_mul_of_nonneg_left hσ_upper hz.le
-    linarith [mul_sub (Real.sqrt n) (Real.sqrt Δ / (2 * a))
-      (z * (Real.sqrt (drmlVarEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω)) / Real.sqrt n))]
-  have hstrict : z * (σ₀ + 2 * ε) < z * (s₀ - ε) := by
-    refine mul_lt_mul_of_pos_left ?_ hz
-    dsimp [ε]; linarith
-  have hscale_I : z * (s₀ - ε) ≤ Real.sqrt n * (z * (sTilde n ω / Real.sqrt n)) := by
-    have h1 : Real.sqrt n * (z * (sTilde n ω / Real.sqrt n)) = z * sTilde n ω := by
-      field_simp [hsqrt_n.ne']
-    rw [h1]
-    exact mul_le_mul_of_nonneg_left hs_lower hz.le
-  have hlt_scaled : Real.sqrt n * (Real.sqrt Δ / (2 * a)) <
-      Real.sqrt n * (z * (sTilde n ω / Real.sqrt n)) :=
-    lt_of_le_of_lt hscale_C (lt_of_lt_of_le hstrict hscale_I)
-  have hlt_unscaled := lt_of_mul_lt_mul_left hlt_scaled hsqrt_n.le
-  linarith
+            Real.sqrt n))) =
+          Real.sqrt n * (Real.sqrt Δ / (2 * a) -
+            z * (Real.sqrt (drmlVarEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω)) /
+              Real.sqrt n)) := by
+        have hsq : Real.sqrt n * Real.sqrt n = (n : ℝ) := Real.mul_self_sqrt hn_pos.le
+        field_simp [hsqrt_n.ne']; rw [sq, hsq]
+      simp only [mem_ofPred_eq] at hσ_le hs_le hr_le
+      rwa [heq] at hr_le
+    simp only [mem_ofPred_eq] at hσ_le hs_le
+    have hσ_upper : Real.sqrt (drmlVarEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω)) ≤ σ₀ + ε := by
+      linarith [(abs_le.mp hσ_le).2]
+    have hs_lower : s₀ - ε ≤ sTilde n ω := by
+      linarith [(abs_le.mp hs_le).1]
+    have hrem_upper : Real.sqrt n * (Real.sqrt Δ / (2 * a) -
+        z * (Real.sqrt (drmlVarEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω)) / Real.sqrt n)) ≤
+        z * ε := (abs_le.mp hrem_abs).2
+    have hscale_C : Real.sqrt n * (Real.sqrt Δ / (2 * a)) ≤ z * (σ₀ + 2 * ε) := by
+      have h1 : Real.sqrt n *
+          (z * (Real.sqrt (drmlVarEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω)) /
+            Real.sqrt n)) =
+          z * Real.sqrt (drmlVarEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω)) := by
+        field_simp [hsqrt_n.ne']
+      have h2 : z * Real.sqrt (drmlVarEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω)) ≤
+          z * (σ₀ + ε) := mul_le_mul_of_nonneg_left hσ_upper hz.le
+      linarith [mul_sub (Real.sqrt n) (Real.sqrt Δ / (2 * a))
+        (z * (Real.sqrt (drmlVarEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω)) / Real.sqrt n))]
+    have hstrict : z * (σ₀ + 2 * ε) < z * (s₀ - ε) := by
+      refine mul_lt_mul_of_pos_left ?_ hz
+      dsimp [ε]; linarith
+    have hscale_I : z * (s₀ - ε) ≤ Real.sqrt n * (z * (sTilde n ω / Real.sqrt n)) := by
+      have h1 : Real.sqrt n * (z * (sTilde n ω / Real.sqrt n)) = z * sTilde n ω := by
+        field_simp [hsqrt_n.ne']
+      rw [h1]
+      exact mul_le_mul_of_nonneg_left hs_lower hz.le
+    have hlt_scaled : Real.sqrt n * (Real.sqrt Δ / (2 * a)) <
+        Real.sqrt n * (z * (sTilde n ω / Real.sqrt n)) :=
+      lt_of_le_of_lt hscale_C (lt_of_lt_of_le hstrict hscale_I)
+    have hlt_unscaled := lt_of_mul_lt_mul_left hlt_scaled hsqrt_n.le
+    have hrad_nn : 0 ≤ Real.sqrt Δ / (2 * a) := div_nonneg (Real.sqrt_nonneg _) (by linarith)
+    exact (ENNReal.ofReal_lt_ofReal_iff (by linarith)).mpr (by linarith)
+  refine ⟨tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hall_compl
+      (Eventually.of_forall fun _ ↦ measureReal_nonneg) ?_,
+    tendsto_of_tendsto_of_tendsto_of_le_of_le' hall tendsto_const_nhds ?_
+      (Eventually.of_forall fun n ↦ measureReal_le_one (μ := P n) (s := _))⟩
+  · filter_upwards [hsub] with n hn_sub
+    exact measureReal_mono (Set.compl_subset_compl.mpr hn_sub)
+  · filter_upwards [hsub] with n hn_sub
+    exact measureReal_mono hn_sub
 
 end CorollaryOne
 

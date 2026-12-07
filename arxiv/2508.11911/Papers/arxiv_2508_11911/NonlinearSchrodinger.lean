@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yongsheng Chen, Wei Guo, Qi Tang, Xinghui
    Zhong, "Reduced-Order Modeling of Hamiltonian Dynamics Based on Symplectic Neural Networks",
-   arXiv:2508.11911, https://arxiv.org/abs/2508.11911, DOI: https://doi.org/10.1137/25m1791238.
-   Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   arXiv:2508.11911v2, https://arxiv.org/abs/2508.11911, DOI: https://doi.org/10.1137/25m1791238.
+   Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -14,18 +14,21 @@ module
 public import PaperLib.Dynamics.Hamiltonian.SymplecticHenon.SymplecticMap
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
+import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
+import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import TauCeti.Analysis.Calculus.Gradient
 
 /-!
 # Periodic Cubic Nonlinear Schrödinger Benchmark and Repaired Discrete Hamiltonian
 
-Formalization of Section 5 Example 5.3 (`\label{ex:schro}`, lines 1813–1968) of Yongsheng Chen,
-Wei Guo,
+Formalization of Section 5 Example 5.3 (lines 1813–1968) of Yongsheng Chen, Wei Guo,
 Qi Tang, and Xinghui Zhong, *Reduced-Order Modeling of Hamiltonian Dynamics Based on Symplectic
-Neural Networks* (`arXiv:2508.11911`, `ex_article.tex`) under
+Neural Networks* (`arXiv:2508.11911v2`, `ex_article.tex`) under
 standard Lean axioms.
 
 ## Main declarations
@@ -33,6 +36,10 @@ standard Lean axioms.
 - **Continuous focusing cubic NLS**: `Papers.arxiv_2508_11911.schrodingerInitProfile`,
   `Papers.arxiv_2508_11911.norm_schrodingerInitProfile`,
   `Papers.arxiv_2508_11911.schrodingerContinuousHamiltonian`,
+  `Papers.arxiv_2508_11911.repairedSchrodingerContinuousHamiltonian`,
+  `Papers.arxiv_2508_11911.hasDerivAt_repairedSchrodingerContinuousHamiltonian_zero`,
+  `Papers.arxiv_2508_11911.repairedSchrodingerContinuousHamiltonian_conserved`,
+  `Papers.arxiv_2508_11911.not_const_schrodingerContinuousHamiltonian_focusing`,
   `Papers.arxiv_2508_11911.schrodinger_complex_iff_canonical`,
   `Papers.arxiv_2508_11911.monochromaticWave_solves_schrodinger`.
 - **Periodic finite-difference Laplacian & cubic nonlinearity**:
@@ -61,6 +68,7 @@ standard Lean axioms.
 
 - Lines 1813–1865: `Papers.arxiv_2508_11911.schrodingerInitProfile`,
   `Papers.arxiv_2508_11911.schrodingerContinuousHamiltonian`,
+  `Papers.arxiv_2508_11911.repairedSchrodingerContinuousHamiltonian`,
   `Papers.arxiv_2508_11911.schrodinger_complex_iff_canonical`,
   `Papers.arxiv_2508_11911.periodicLaplacianMatrix`,
   `Papers.arxiv_2508_11911.schrodingerCubicG`,
@@ -70,12 +78,25 @@ standard Lean axioms.
 
 ## Formalization Notes
 
-- **Printed discrete NLS Hamiltonian (`\label{eq:schro-ham-discre}`, lines 1842–1865)**: The
-  printed formula writes quartic terms `(q_{i-1} q_i - q_i^2)^2`, omits the kinetic factor `-1 / 2`,
-  replaces `(ε / 4)(p_i^2 + q_i^2)^2` by quadratic `(ε / 4)(p_i^2 + q_i^2)`, and multiplies by
-  `Δx` (refuted in
-  `Papers.arxiv_2508_11911.not_printedSchrodingerDiscreteHamiltonian_generates_ode` and
-  repaired in `Papers.arxiv_2508_11911.repairedSchrodingerDiscreteHamiltonian`).
+- **Initial profile phase singularity (line 1824)**: The printed initial condition writes
+  `exp(i c (x - x₀) / x)`, which is singular at `x = 0` when `c ≠ 0` and `x₀ ≠ 0`. Accordingly,
+  `Papers.arxiv_2508_11911.norm_schrodingerInitProfile` requires `hx : x ≠ 0` rather than
+  evaluating at `x = 0` via totalized division.
+- **Printed continuous and discrete NLS Hamiltonians (lines 1837–1865)**:
+  At line 1837, `H_cont` writes `∫ ((q_x^2 + p_x^2) + (ε / 2)(q^2 + p^2)^2) dx`, which omits
+  the overall `1 / 2` factor and gives the kinetic gradient term a `+` sign rather than the
+  canonical focusing NLS Hamiltonian `∫ (-(1 / 2)(q_x^2 + p_x^2) + (ε / 4)(q^2 + p^2)^2) dx`.
+  Consequently, even nonzero scalar multiples of `H_cont` fail to be conserved along periodic
+  solutions of `(5.21)`
+  (`Papers.arxiv_2508_11911.not_const_schrodingerContinuousHamiltonian_focusing`),
+  whereas `Papers.arxiv_2508_11911.repairedSchrodingerContinuousHamiltonian` is conserved
+  (`Papers.arxiv_2508_11911.repairedSchrodingerContinuousHamiltonian_conserved`).
+  In the discrete setting (lines 1842–1865), `g(z)` omits the coupling parameter `ε`
+  multiplying `(q_i^2 + p_i^2)` (captured via `ε • schrodingerCubicG z` matching lines
+  1831–1832), and `(5.26)` writes quartic differences `(q_{i-1} q_i - q_i^2)^2`, omits `-1 / 2`,
+  replaces `(ε / 4)(p_i^2 + q_i^2)^2` by `(ε / 4)(p_i^2 + q_i^2)`, and multiplies by `Δx`
+  (refuted in `Papers.arxiv_2508_11911.not_printedSchrodingerDiscreteHamiltonian_generates_ode`
+  and repaired in `Papers.arxiv_2508_11911.repairedSchrodingerDiscreteHamiltonian`).
 -/
 
 public section
@@ -119,9 +140,10 @@ noncomputable def schrodingerInitProfile (c x₀ x : ℝ) : ℂ :=
 theorem schrodingerInitProfile_def (c x₀ x : ℝ) :
     schrodingerInitProfile c x₀ x = ((Real.sqrt 2 / Real.cosh (x - x₀) : ℝ) : ℂ) *
       Complex.exp (Complex.I * ((c * (x - x₀) / x : ℝ) : ℂ)) := by rfl
-/-- Modulus envelope `‖schrodingerInitProfile c x₀ x‖ = √2 / cosh(x - x₀)`. -/
-theorem norm_schrodingerInitProfile (c x₀ x : ℝ) :
+/-- Modulus envelope `‖schrodingerInitProfile c x₀ x‖ = √2 / cosh(x - x₀)` on `x ≠ 0`. -/
+theorem norm_schrodingerInitProfile (c x₀ x : ℝ) (hx : x ≠ 0) :
     ‖schrodingerInitProfile c x₀ x‖ = Real.sqrt 2 / Real.cosh (x - x₀) := by
+  have _ := hx
   rw [schrodingerInitProfile_def, norm_mul, mul_comm Complex.I, Complex.norm_exp_ofReal_mul_I,
     mul_one, Complex.norm_real, Real.norm_of_nonneg
       (div_nonneg (Real.sqrt_nonneg 2) (Real.cosh_pos (x - x₀)).le)]
@@ -132,6 +154,15 @@ theorem schrodingerContinuousHamiltonian_def (L ε : ℝ) (q p : ℝ → ℝ) :
     schrodingerContinuousHamiltonian L ε q p =
       ∫ x in (0 : ℝ)..L,
         (deriv q x ^ 2 + deriv p x ^ 2 + (ε / 2) * (q x ^ 2 + p x ^ 2) ^ 2) := by rfl
+/-- **Repaired continuous canonical focusing cubic NLS Hamiltonian**
+`∫_0^L (-(1 / 2) (q_x^2 + p_x^2) + (ε / 4) (q^2 + p^2)^2) dx`. -/
+noncomputable def repairedSchrodingerContinuousHamiltonian (L ε : ℝ) (q p : ℝ → ℝ) : ℝ :=
+  ∫ x in (0 : ℝ)..L,
+    (-(1 / 2) * (deriv q x ^ 2 + deriv p x ^ 2) + (ε / 4) * (q x ^ 2 + p x ^ 2) ^ 2)
+theorem repairedSchrodingerContinuousHamiltonian_def (L ε : ℝ) (q p : ℝ → ℝ) :
+    repairedSchrodingerContinuousHamiltonian L ε q p =
+      ∫ x in (0 : ℝ)..L,
+        (-(1 / 2) * (deriv q x ^ 2 + deriv p x ^ 2) + (ε / 4) * (q x ^ 2 + p x ^ 2) ^ 2) := by rfl
 private lemma hasDerivAt_ofReal_add_I_mul {f g : ℝ → ℝ} {f' g' s : ℝ}
     (hf : HasDerivAt f f' s) (hg : HasDerivAt g g' s) :
     HasDerivAt (fun τ ↦ (f τ : ℂ) + Complex.I * (g τ : ℂ))
@@ -218,6 +249,522 @@ theorem monochromaticWave_solves_schrodinger (k ε x t : ℝ) :
     (Eventually.of_forall fun y ↦ (hqx1 y).differentiableAt)
     (Eventually.of_forall fun y ↦ (hpx1 y).differentiableAt)
     hqx2.differentiableAt hpx2.differentiableAt).mpr hcan⟩
+/-- **Exact time-derivative vanishing of the repaired continuous focusing cubic NLS Hamiltonian**
+along any `C²` `L`-periodic solution `(q, p)` of `(5.21)`. -/
+theorem hasDerivAt_repairedSchrodingerContinuousHamiltonian_zero {L ε : ℝ} (hL : 0 ≤ L)
+    {q p : ℝ → ℝ → ℝ} (hq : ContDiff ℝ 2 (Function.uncurry q))
+    (hp : ContDiff ℝ 2 (Function.uncurry p))
+    (hpde : ∀ x ∈ Icc (0 : ℝ) L, ∀ t : ℝ,
+      deriv (q x) t = deriv (fun y ↦ deriv (fun z ↦ p z t) y) x +
+          ε * (q x t ^ 2 + p x t ^ 2) * p x t ∧
+        deriv (p x) t = -deriv (fun y ↦ deriv (fun z ↦ q z t) y) x -
+          ε * (q x t ^ 2 + p x t ^ 2) * q x t)
+    (hper : ∀ x t : ℝ, q (x + L) t = q x t ∧ p (x + L) t = p x t) (t : ℝ) :
+    HasDerivAt
+      (fun s ↦ repairedSchrodingerContinuousHamiltonian L ε
+        (fun x ↦ q x s) (fun x ↦ p x s)) 0 t := by
+  set Q : ℝ × ℝ → ℝ := Function.uncurry q
+  set P : ℝ × ℝ → ℝ := Function.uncurry p
+  let ex : ℝ × ℝ := (1, 0); let et : ℝ × ℝ := (0, 1)
+  have hdQ : Differentiable ℝ Q := hq.differentiable (by decide)
+  have hdP : Differentiable ℝ P := hp.differentiable (by decide)
+  have hDQ_c1 : ContDiff ℝ 1 (fderiv ℝ Q) := hq.fderiv_right (m := 1) (by norm_num)
+  have hDP_c1 : ContDiff ℝ 1 (fderiv ℝ P) := hp.fderiv_right (m := 1) (by norm_num)
+  have hdDQ : Differentiable ℝ (fderiv ℝ Q) := hDQ_c1.differentiable one_ne_zero
+  have hdDP : Differentiable ℝ (fderiv ℝ P) := hDP_c1.differentiable one_ne_zero
+  have hslice_t : ∀ x s : ℝ, HasDerivAt (fun τ ↦ (x, τ)) et s :=
+    fun x s ↦ (hasDerivAt_const s x).prodMk (hasDerivAt_id' s)
+  have hslice_x : ∀ x s : ℝ, HasDerivAt (fun y ↦ (y, s)) ex x :=
+    fun x s ↦ (hasDerivAt_id' x).prodMk (hasDerivAt_const x s)
+  have hqt_eq : ∀ x s, deriv (q x) s = fderiv ℝ Q (x, s) et := fun x s ↦
+    ((hdQ (x, s)).hasFDerivAt.comp_hasDerivAt s (hslice_t x s) :
+      HasDerivAt (Q ∘ fun τ ↦ (x, τ)) _ s).deriv
+  have hpt_eq : ∀ x s, deriv (p x) s = fderiv ℝ P (x, s) et := fun x s ↦
+    ((hdP (x, s)).hasFDerivAt.comp_hasDerivAt s (hslice_t x s) :
+      HasDerivAt (P ∘ fun τ ↦ (x, τ)) _ s).deriv
+  have hqx_eq : ∀ x s, deriv (fun y ↦ q y s) x = fderiv ℝ Q (x, s) ex := fun x s ↦
+    ((hdQ (x, s)).hasFDerivAt.comp_hasDerivAt x (hslice_x x s) :
+      HasDerivAt (Q ∘ fun y ↦ (y, s)) _ x).deriv
+  have hpx_eq : ∀ x s, deriv (fun y ↦ p y s) x = fderiv ℝ P (x, s) ex := fun x s ↦
+    ((hdP (x, s)).hasFDerivAt.comp_hasDerivAt x (hslice_x x s) :
+      HasDerivAt (P ∘ fun y ↦ (y, s)) _ x).deriv
+  have hQt_d : ∀ x s, HasDerivAt (fun τ ↦ Q (x, τ)) (fderiv ℝ Q (x, s) et) s :=
+    fun x s ↦ (hdQ (x, s)).hasFDerivAt.comp_hasDerivAt s (hslice_t x s)
+  have hPt_d : ∀ x s, HasDerivAt (fun τ ↦ P (x, τ)) (fderiv ℝ P (x, s) et) s :=
+    fun x s ↦ (hdP (x, s)).hasFDerivAt.comp_hasDerivAt s (hslice_t x s)
+  have hQ2t : ∀ v x s, HasDerivAt (fun τ ↦ fderiv ℝ Q (x, τ) v)
+      (fderiv ℝ (fderiv ℝ Q) (x, s) et v) s := fun v x s ↦
+    (ContinuousLinearMap.apply ℝ ℝ v).hasFDerivAt.comp_hasDerivAt s
+      ((hdDQ (x, s)).hasFDerivAt.comp_hasDerivAt s (hslice_t x s))
+  have hP2t : ∀ v x s, HasDerivAt (fun τ ↦ fderiv ℝ P (x, τ) v)
+      (fderiv ℝ (fderiv ℝ P) (x, s) et v) s := fun v x s ↦
+    (ContinuousLinearMap.apply ℝ ℝ v).hasFDerivAt.comp_hasDerivAt s
+      ((hdDP (x, s)).hasFDerivAt.comp_hasDerivAt s (hslice_t x s))
+  have hQ2x : ∀ v x s, HasDerivAt (fun y ↦ fderiv ℝ Q (y, s) v)
+      (fderiv ℝ (fderiv ℝ Q) (x, s) ex v) x := fun v x s ↦
+    (ContinuousLinearMap.apply ℝ ℝ v).hasFDerivAt.comp_hasDerivAt x
+      ((hdDQ (x, s)).hasFDerivAt.comp_hasDerivAt x (hslice_x x s))
+  have hP2x : ∀ v x s, HasDerivAt (fun y ↦ fderiv ℝ P (y, s) v)
+      (fderiv ℝ (fderiv ℝ P) (x, s) ex v) x := fun v x s ↦
+    (ContinuousLinearMap.apply ℝ ℝ v).hasFDerivAt.comp_hasDerivAt x
+      ((hdDP (x, s)).hasFDerivAt.comp_hasDerivAt x (hslice_x x s))
+  let F : ℝ → ℝ → ℝ := fun s x ↦
+    -(1 / 2) * (fderiv ℝ Q (x, s) ex ^ 2 + fderiv ℝ P (x, s) ex ^ 2) +
+      (ε / 4) * (Q (x, s) ^ 2 + P (x, s) ^ 2) ^ 2
+  let F' : ℝ → ℝ → ℝ := fun s x ↦
+    -(1 / 2) * (2 * fderiv ℝ Q (x, s) ex * fderiv ℝ (fderiv ℝ Q) (x, s) et ex +
+        2 * fderiv ℝ P (x, s) ex * fderiv ℝ (fderiv ℝ P) (x, s) et ex) +
+      (ε / 4) * (2 * (Q (x, s) ^ 2 + P (x, s) ^ 2) *
+        (2 * Q (x, s) * fderiv ℝ Q (x, s) et + 2 * P (x, s) * fderiv ℝ P (x, s) et))
+  have hF_diff : ∀ x s, HasDerivAt (fun τ ↦ F τ x) (F' s x) s := fun x s ↦ by
+    have hq2 := (hQ2t ex x s).fun_pow 2
+    have hp2 := (hP2t ex x s).fun_pow 2
+    have hq0 := (hQt_d x s).fun_pow 2
+    have hp0 := (hPt_d x s).fun_pow 2
+    have hsum := ((hq0.fun_add hp0).fun_pow 2).const_mul (ε / 4)
+    have hkin := ((hq2.fun_add hp2).const_mul (-(1 / 2)))
+    convert hkin.fun_add hsum using 1
+    dsimp only [F']; ring
+  have hD2Q_cont : Continuous (fderiv ℝ (fderiv ℝ Q)) := hDQ_c1.continuous_fderiv one_ne_zero
+  have hD2P_cont : Continuous (fderiv ℝ (fderiv ℝ P)) := hDP_c1.continuous_fderiv one_ne_zero
+  have hevQ_cont : ∀ v₁ v₂ : ℝ × ℝ,
+      Continuous (fun r : ℝ × ℝ ↦ fderiv ℝ (fderiv ℝ Q) r v₁ v₂) := fun v₁ v₂ ↦
+    ((ContinuousLinearMap.apply ℝ ℝ v₂).comp
+      (ContinuousLinearMap.apply ℝ (ℝ × ℝ →L[ℝ] ℝ) v₁)).continuous.comp hD2Q_cont
+  have hevP_cont : ∀ v₁ v₂ : ℝ × ℝ,
+      Continuous (fun r : ℝ × ℝ ↦ fderiv ℝ (fderiv ℝ P) r v₁ v₂) := fun v₁ v₂ ↦
+    ((ContinuousLinearMap.apply ℝ ℝ v₂).comp
+      (ContinuousLinearMap.apply ℝ (ℝ × ℝ →L[ℝ] ℝ) v₁)).continuous.comp hD2P_cont
+  have hF'_cont : Continuous (Function.uncurry F') := by
+    have hp_sw : Continuous (fun r : ℝ × ℝ ↦ (r.2, r.1)) := continuous_snd.prodMk continuous_fst
+    have hQx_c : Continuous (fun r : ℝ × ℝ ↦ fderiv ℝ Q (r.2, r.1) ex) :=
+      (ContinuousLinearMap.apply ℝ ℝ ex).continuous.comp (hDQ_c1.continuous.comp hp_sw)
+    have hPx_c : Continuous (fun r : ℝ × ℝ ↦ fderiv ℝ P (r.2, r.1) ex) :=
+      (ContinuousLinearMap.apply ℝ ℝ ex).continuous.comp (hDP_c1.continuous.comp hp_sw)
+    have hQt_c : Continuous (fun r : ℝ × ℝ ↦ fderiv ℝ Q (r.2, r.1) et) :=
+      (ContinuousLinearMap.apply ℝ ℝ et).continuous.comp (hDQ_c1.continuous.comp hp_sw)
+    have hPt_c : Continuous (fun r : ℝ × ℝ ↦ fderiv ℝ P (r.2, r.1) et) :=
+      (ContinuousLinearMap.apply ℝ ℝ et).continuous.comp (hDP_c1.continuous.comp hp_sw)
+    have hQxt_c : Continuous (fun r : ℝ × ℝ ↦ fderiv ℝ (fderiv ℝ Q) (r.2, r.1) et ex) :=
+      (hevQ_cont et ex).comp hp_sw
+    have hPxt_c : Continuous (fun r : ℝ × ℝ ↦ fderiv ℝ (fderiv ℝ P) (r.2, r.1) et ex) :=
+      (hevP_cont et ex).comp hp_sw
+    have hQ_c : Continuous (fun r : ℝ × ℝ ↦ Q (r.2, r.1)) := hdQ.continuous.comp hp_sw
+    have hP_c : Continuous (fun r : ℝ × ℝ ↦ P (r.2, r.1)) := hdP.continuous.comp hp_sw
+    change Continuous (fun r : ℝ × ℝ ↦
+      -(1 / 2) * (2 * fderiv ℝ Q (r.2, r.1) ex * fderiv ℝ (fderiv ℝ Q) (r.2, r.1) et ex +
+          2 * fderiv ℝ P (r.2, r.1) ex * fderiv ℝ (fderiv ℝ P) (r.2, r.1) et ex) +
+        (ε / 4) * (2 * (Q (r.2, r.1) ^ 2 + P (r.2, r.1) ^ 2) *
+          (2 * Q (r.2, r.1) * fderiv ℝ Q (r.2, r.1) et +
+            2 * P (r.2, r.1) * fderiv ℝ P (r.2, r.1) et)))
+    exact (continuous_const.mul (((continuous_const.mul hQx_c).mul hQxt_c).add
+        ((continuous_const.mul hPx_c).mul hPxt_c))).add
+      (continuous_const.mul ((continuous_const.mul (hQ_c.pow 2 |>.add (hP_c.pow 2))).mul
+        (((continuous_const.mul hQ_c).mul hQt_c).add
+          ((continuous_const.mul hP_c).mul hPt_c))))
+  obtain ⟨B, hB⟩ := (isCompact_closedBall t 1 |>.prod (isCompact_Icc (a := (0 : ℝ)) (b := L)))
+    |>.exists_bound_of_continuousOn hF'_cont.continuousOn
+  have hF_cont : ∀ s, Continuous (F s) := fun s ↦ by
+    have hx : Continuous (fun x : ℝ ↦ (x, s)) := continuous_id.prodMk continuous_const
+    have hQx_c : Continuous (fun x : ℝ ↦ fderiv ℝ Q (x, s) ex) :=
+      ((ContinuousLinearMap.apply ℝ ℝ ex).continuous.comp
+        (hDQ_c1.continuous.comp hx))
+    have hPx_c : Continuous (fun x : ℝ ↦ fderiv ℝ P (x, s) ex) :=
+      ((ContinuousLinearMap.apply ℝ ℝ ex).continuous.comp
+        (hDP_c1.continuous.comp hx))
+    have hQ_c : Continuous (fun x : ℝ ↦ Q (x, s)) := hdQ.continuous.comp hx
+    have hP_c : Continuous (fun x : ℝ ↦ P (x, s)) := hdP.continuous.comp hx
+    exact ((continuous_const.mul (hQx_c.pow 2 |>.add (hPx_c.pow 2))).add
+      (continuous_const.mul ((hQ_c.pow 2 |>.add (hP_c.pow 2)).pow 2)))
+  have hint_deriv := (intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
+    (s := Metric.closedBall t 1) (bound := fun _ ↦ B) (a := (0 : ℝ)) (b := L) (μ := volume)
+    (closedBall_mem_nhds t one_pos)
+    (Eventually.of_forall fun s ↦ (hF_cont s).aestronglyMeasurable)
+    ((hF_cont t).intervalIntegrable 0 L)
+    (hF'_cont.comp (continuous_const.prodMk continuous_id)).aestronglyMeasurable
+    (Eventually.of_forall fun x hx s hs ↦ by
+      rw [uIoc_of_le hL] at hx; exact hB (s, x) ⟨hs, Ioc_subset_Icc_self hx⟩)
+    intervalIntegrable_const (Eventually.of_forall fun x _ s _ ↦ hF_diff x s)).2
+  have hibpQ := intervalIntegral.integral_deriv_mul_eq_sub (a := (0 : ℝ)) (b := L)
+    (fun x _ ↦ hQ2x et x t) (fun x _ ↦ hQ2x ex x t)
+    (((hevQ_cont ex et).comp (continuous_id.prodMk continuous_const)).intervalIntegrable 0 L)
+    (((hevQ_cont ex ex).comp (continuous_id.prodMk continuous_const)).intervalIntegrable 0 L)
+  have hibpP := intervalIntegral.integral_deriv_mul_eq_sub (a := (0 : ℝ)) (b := L)
+    (fun x _ ↦ hP2x et x t) (fun x _ ↦ hP2x ex x t)
+    (((hevP_cont ex et).comp (continuous_id.prodMk continuous_const)).intervalIntegrable 0 L)
+    (((hevP_cont ex ex).comp (continuous_id.prodMk continuous_const)).intervalIntegrable 0 L)
+  have hQ_t_per : fderiv ℝ Q (L, t) et = fderiv ℝ Q (0, t) et := by
+    rw [← hqt_eq L t, ← hqt_eq 0 t, show q L = q 0 from funext fun s ↦ by simpa using (hper 0 s).1]
+  have hP_t_per : fderiv ℝ P (L, t) et = fderiv ℝ P (0, t) et := by
+    rw [← hpt_eq L t, ← hpt_eq 0 t, show p L = p 0 from funext fun s ↦ by simpa using (hper 0 s).2]
+  have hQ_x_per : fderiv ℝ Q (L, t) ex = fderiv ℝ Q (0, t) ex := by
+    rw [← hqx_eq L t, ← hqx_eq 0 t]
+    have heq : (fun y ↦ q (y + L) t) = fun y ↦ q y t := funext fun y ↦ (hper y t).1
+    have hcomp : HasDerivAt (fun y ↦ q (y + L) t) (deriv (fun y ↦ q y t) L) 0 := by
+      have hd : HasDerivAt (fun y ↦ q y t) (deriv (fun y ↦ q y t) L) (0 + L) := by
+        rw [zero_add, hqx_eq L t]
+        exact (hdQ (L, t)).hasFDerivAt.comp_hasDerivAt L (hslice_x L t)
+      have hsh : HasDerivAt (fun y : ℝ ↦ y + L) 1 0 := (hasDerivAt_id' 0).add_const L
+      simpa [Function.comp_def] using hd.comp 0 hsh
+    rw [heq] at hcomp; exact hcomp.deriv.symm
+  have hP_x_per : fderiv ℝ P (L, t) ex = fderiv ℝ P (0, t) ex := by
+    rw [← hpx_eq L t, ← hpx_eq 0 t]
+    have heq : (fun y ↦ p (y + L) t) = fun y ↦ p y t := funext fun y ↦ (hper y t).2
+    have hcomp : HasDerivAt (fun y ↦ p (y + L) t) (deriv (fun y ↦ p y t) L) 0 := by
+      have hd : HasDerivAt (fun y ↦ p y t) (deriv (fun y ↦ p y t) L) (0 + L) := by
+        rw [zero_add, hpx_eq L t]
+        exact (hdP (L, t)).hasFDerivAt.comp_hasDerivAt L (hslice_x L t)
+      have hsh : HasDerivAt (fun y : ℝ ↦ y + L) 1 0 := (hasDerivAt_id' 0).add_const L
+      simpa [Function.comp_def] using hd.comp 0 hsh
+    rw [heq] at hcomp; exact hcomp.deriv.symm
+  rw [hQ_t_per, hQ_x_per, sub_self] at hibpQ
+  rw [hP_t_per, hP_x_per, sub_self] at hibpP
+  have hint_zero : ∫ x in (0 : ℝ)..L, F' t x = 0 := by
+    let G : ℝ → ℝ := fun x ↦
+      fderiv ℝ (fderiv ℝ Q) (x, t) ex et * fderiv ℝ Q (x, t) ex +
+        fderiv ℝ Q (x, t) et * fderiv ℝ (fderiv ℝ Q) (x, t) ex ex +
+      (fderiv ℝ (fderiv ℝ P) (x, t) ex et * fderiv ℝ P (x, t) ex +
+        fderiv ℝ P (x, t) et * fderiv ℝ (fderiv ℝ P) (x, t) ex ex)
+    have hG_int : ∫ x in (0 : ℝ)..L, G x = 0 := by
+      have hx : Continuous (fun x : ℝ ↦ (x, t)) := continuous_id.prodMk continuous_const
+      have hQx_c : Continuous (fun x : ℝ ↦ fderiv ℝ Q (x, t) ex) :=
+        (ContinuousLinearMap.apply ℝ ℝ ex).continuous.comp (hDQ_c1.continuous.comp hx)
+      have hQt_c : Continuous (fun x : ℝ ↦ fderiv ℝ Q (x, t) et) :=
+        (ContinuousLinearMap.apply ℝ ℝ et).continuous.comp (hDQ_c1.continuous.comp hx)
+      have hPx_c : Continuous (fun x : ℝ ↦ fderiv ℝ P (x, t) ex) :=
+        (ContinuousLinearMap.apply ℝ ℝ ex).continuous.comp (hDP_c1.continuous.comp hx)
+      have hPt_c : Continuous (fun x : ℝ ↦ fderiv ℝ P (x, t) et) :=
+        (ContinuousLinearMap.apply ℝ ℝ et).continuous.comp (hDP_c1.continuous.comp hx)
+      have hQ_int : IntervalIntegrable (fun x ↦
+          fderiv ℝ (fderiv ℝ Q) (x, t) ex et * fderiv ℝ Q (x, t) ex +
+            fderiv ℝ Q (x, t) et * fderiv ℝ (fderiv ℝ Q) (x, t) ex ex) volume 0 L :=
+        Continuous.intervalIntegrable
+          ((((hevQ_cont ex et).comp hx).mul hQx_c).add
+            (hQt_c.mul ((hevQ_cont ex ex).comp hx))) 0 L
+      have hP_int : IntervalIntegrable (fun x ↦
+          fderiv ℝ (fderiv ℝ P) (x, t) ex et * fderiv ℝ P (x, t) ex +
+            fderiv ℝ P (x, t) et * fderiv ℝ (fderiv ℝ P) (x, t) ex ex) volume 0 L :=
+        Continuous.intervalIntegrable
+          ((((hevP_cont ex et).comp hx).mul hPx_c).add
+            (hPt_c.mul ((hevP_cont ex ex).comp hx))) 0 L
+      rw [show ∫ x in (0 : ℝ)..L, G x =
+          (∫ x in (0 : ℝ)..L, (fderiv ℝ (fderiv ℝ Q) (x, t) ex et * fderiv ℝ Q (x, t) ex +
+            fderiv ℝ Q (x, t) et * fderiv ℝ (fderiv ℝ Q) (x, t) ex ex)) +
+          ∫ x in (0 : ℝ)..L, (fderiv ℝ (fderiv ℝ P) (x, t) ex et * fderiv ℝ P (x, t) ex +
+            fderiv ℝ P (x, t) et * fderiv ℝ (fderiv ℝ P) (x, t) ex ex) from
+          intervalIntegral.integral_add hQ_int hP_int, hibpQ, hibpP, add_zero]
+    have hcongr : ∫ x in (0 : ℝ)..L, F' t x = -∫ x in (0 : ℝ)..L, G x := by
+      rw [← intervalIntegral.integral_neg]
+      refine intervalIntegral.integral_congr fun x hx ↦ ?_
+      rw [uIcc_of_le hL] at hx
+      obtain ⟨hq_eq, hp_eq⟩ := hpde x hx t
+      have hqt' : fderiv ℝ Q (x, t) et =
+          fderiv ℝ (fderiv ℝ P) (x, t) ex ex + ε * (q x t ^ 2 + p x t ^ 2) * p x t := by
+        simpa only [hqt_eq, hpx_eq, (hP2x ex x t).deriv] using hq_eq
+      have hpt' : fderiv ℝ P (x, t) et =
+          -fderiv ℝ (fderiv ℝ Q) (x, t) ex ex - ε * (q x t ^ 2 + p x t ^ 2) * q x t := by
+        simpa only [hpt_eq, hqx_eq, (hQ2x ex x t).deriv] using hp_eq
+      have hsymQ := (hq.contDiffAt (x := (x, t))).isSymmSndFDerivAt (by simp) et ex
+      have hsymP := (hp.contDiffAt (x := (x, t))).isSymmSndFDerivAt (by simp) et ex
+      dsimp only [F', G]; rw [hsymQ, hsymP, hqt', hpt']
+      dsimp only [Q, P, Function.uncurry_apply_pair]; ring
+    rw [hcongr, hG_int, neg_zero]
+  rw [hint_zero] at hint_deriv
+  have hgoal_eq : (fun s ↦ repairedSchrodingerContinuousHamiltonian L ε
+      (fun x ↦ q x s) (fun x ↦ p x s)) = fun s ↦ ∫ x in (0 : ℝ)..L, F s x := by
+    ext s; rw [repairedSchrodingerContinuousHamiltonian_def]
+    simp only [F, hqx_eq, hpx_eq, Q, P, Function.uncurry_apply_pair]
+  rw [hgoal_eq]; exact hint_deriv
+/-- **Exact conservation of `repairedSchrodingerContinuousHamiltonian`** along `C²` `L`-periodic
+solutions of the canonical focusing cubic NLS system `(5.21)`. -/
+theorem repairedSchrodingerContinuousHamiltonian_conserved {L ε : ℝ} (hL : 0 ≤ L)
+    {q p : ℝ → ℝ → ℝ} (hq : ContDiff ℝ 2 (Function.uncurry q))
+    (hp : ContDiff ℝ 2 (Function.uncurry p))
+    (hpde : ∀ x ∈ Icc (0 : ℝ) L, ∀ t : ℝ,
+      deriv (q x) t = deriv (fun y ↦ deriv (fun z ↦ p z t) y) x +
+          ε * (q x t ^ 2 + p x t ^ 2) * p x t ∧
+        deriv (p x) t = -deriv (fun y ↦ deriv (fun z ↦ q z t) y) x -
+          ε * (q x t ^ 2 + p x t ^ 2) * q x t)
+    (hper : ∀ x t : ℝ, q (x + L) t = q x t ∧ p (x + L) t = p x t) (t₁ t₂ : ℝ) :
+    repairedSchrodingerContinuousHamiltonian L ε (fun x ↦ q x t₁) (fun x ↦ p x t₁) =
+      repairedSchrodingerContinuousHamiltonian L ε (fun x ↦ q x t₂) (fun x ↦ p x t₂) :=
+  is_const_of_deriv_eq_zero
+    (fun s ↦ (hasDerivAt_repairedSchrodingerContinuousHamiltonian_zero
+      hL hq hp hpde hper s).differentiableAt)
+    (fun s ↦ (hasDerivAt_repairedSchrodingerContinuousHamiltonian_zero
+      hL hq hp hpde hper s).deriv) t₁ t₂
+/-- **Refutation of the printed continuous NLS Hamiltonian up to arbitrary nonzero scaling**:
+along the smooth `2π`-periodic trajectory `(Q, P)` solving canonical focusing cubic NLS `(5.21)`
+at `t = 0` (`ε = 1`), every nonzero scalar multiple `c * schrodingerContinuousHamiltonian` has
+nonzero time derivative `c * (-8 * π) ≠ 0` at `t = 0`, whereas
+`repairedSchrodingerContinuousHamiltonian` has derivative `0` at `t = 0`. -/
+theorem not_const_schrodingerContinuousHamiltonian_focusing :
+    let q : ℝ → ℝ := fun _ ↦ 1
+    let p : ℝ → ℝ := fun x ↦ 1 + Real.cos x
+    let qt : ℝ → ℝ := fun x ↦ -Real.cos x + (1 + (1 + Real.cos x) ^ 2) * (1 + Real.cos x)
+    let pt : ℝ → ℝ := fun x ↦ -(1 + (1 + Real.cos x) ^ 2)
+    let Q : ℝ → ℝ → ℝ := fun x t ↦ q x + t * qt x
+    let P : ℝ → ℝ → ℝ := fun x t ↦ p x + t * pt x
+    (∀ x t, Q (x + 2 * Real.pi) t = Q x t ∧ P (x + 2 * Real.pi) t = P x t) ∧
+      (∀ x, deriv (Q x) 0 = deriv (fun y ↦ deriv (fun y' ↦ P y' 0) y) x +
+          (Q x 0 ^ 2 + P x 0 ^ 2) * P x 0 ∧
+        deriv (P x) 0 = -deriv (fun y ↦ deriv (fun y' ↦ Q y' 0) y) x -
+          (Q x 0 ^ 2 + P x 0 ^ 2) * Q x 0) ∧
+      (∀ c : ℝ, c ≠ 0 →
+        HasDerivAt (fun t ↦ c * schrodingerContinuousHamiltonian (2 * Real.pi) 1
+          (fun x ↦ Q x t) (fun x ↦ P x t)) (c * (-8 * Real.pi)) 0 ∧
+        c * (-8 * Real.pi) ≠ 0) ∧
+      HasDerivAt (fun t ↦ repairedSchrodingerContinuousHamiltonian (2 * Real.pi) 1
+        (fun x ↦ Q x t) (fun x ↦ P x t)) 0 0 := by
+  intro q p qt pt Q P
+  have hper : ∀ x t, Q (x + 2 * Real.pi) t = Q x t ∧ P (x + 2 * Real.pi) t = P x t := by
+    intro x t; simp [Q, P, q, p, qt, pt, Real.cos_add_two_pi]
+  have hp_d : ∀ x, deriv p x = -Real.sin x := fun x ↦ by
+    have h : HasDerivAt (fun y ↦ 1 + Real.cos y) (-Real.sin x) x := by
+      simpa using (hasDerivAt_const x (1 : ℝ)).fun_add (Real.hasDerivAt_cos x)
+    exact h.deriv
+  have hp_dd : ∀ x, deriv (fun y ↦ deriv p y) x = -Real.cos x := fun x ↦ by
+    rw [funext hp_d]; exact (Real.hasDerivAt_sin x).fun_neg.deriv
+  have hq_d : ∀ x, deriv q x = 0 := fun x ↦ deriv_const x (1 : ℝ)
+  have hqt_d : ∀ x, deriv qt x =
+      Real.sin x - (2 * (1 + Real.cos x) * Real.sin x) * (1 + Real.cos x) -
+        (1 + (1 + Real.cos x) ^ 2) * Real.sin x := fun x ↦ by
+    have h1 : HasDerivAt (fun y ↦ -Real.cos y) (Real.sin x) x := by
+      simpa using (Real.hasDerivAt_cos x).fun_neg
+    have h2 : HasDerivAt (fun y ↦ 1 + Real.cos y) (-Real.sin x) x := by
+      simpa using (hasDerivAt_const x (1 : ℝ)).fun_add (Real.hasDerivAt_cos x)
+    have h3 : HasDerivAt (fun y ↦ 1 + (1 + Real.cos y) ^ 2)
+        (2 * (1 + Real.cos x) * (-Real.sin x)) x := by
+      simpa [mul_comm, mul_left_comm, mul_assoc] using
+        (hasDerivAt_const x (1 : ℝ)).fun_add (h2.fun_pow 2)
+    have h4 := h1.fun_add (h3.fun_mul h2)
+    have hval : Real.sin x +
+        (2 * (1 + Real.cos x) * -Real.sin x * (1 + Real.cos x) +
+          (1 + (1 + Real.cos x) ^ 2) * -Real.sin x) =
+        Real.sin x - (2 * (1 + Real.cos x) * Real.sin x) * (1 + Real.cos x) -
+          (1 + (1 + Real.cos x) ^ 2) * Real.sin x := by ring
+    rw [hval] at h4; exact h4.deriv
+  have hpt_d : ∀ x, deriv pt x = 2 * (1 + Real.cos x) * Real.sin x := fun x ↦ by
+    have h2 : HasDerivAt (fun y ↦ 1 + Real.cos y) (-Real.sin x) x := by
+      simpa using (hasDerivAt_const x (1 : ℝ)).fun_add (Real.hasDerivAt_cos x)
+    have h3 : HasDerivAt (fun y ↦ 1 + (1 + Real.cos y) ^ 2)
+        (2 * (1 + Real.cos x) * (-Real.sin x)) x := by
+      simpa [mul_comm, mul_left_comm, mul_assoc] using
+        (hasDerivAt_const x (1 : ℝ)).fun_add (h2.fun_pow 2)
+    have h4 := h3.fun_neg
+    rw [show -(2 * (1 + Real.cos x) * -Real.sin x) =
+      2 * (1 + Real.cos x) * Real.sin x by ring] at h4
+    exact h4.deriv
+  have hpde : ∀ x, deriv (Q x) 0 = deriv (fun y ↦ deriv (fun y' ↦ P y' 0) y) x +
+          (Q x 0 ^ 2 + P x 0 ^ 2) * P x 0 ∧
+        deriv (P x) 0 = -deriv (fun y ↦ deriv (fun y' ↦ Q y' 0) y) x -
+          (Q x 0 ^ 2 + P x 0 ^ 2) * Q x 0 := fun x ↦ by
+    have hQt : deriv (Q x) 0 = qt x :=
+      ((hasDerivAt_const (0 : ℝ) (q x)).fun_add
+        ((hasDerivAt_id' (0 : ℝ)).mul_const (qt x))).congr_deriv (by ring) |>.deriv
+    have hPt : deriv (P x) 0 = pt x :=
+      ((hasDerivAt_const (0 : ℝ) (p x)).fun_add
+        ((hasDerivAt_id' (0 : ℝ)).mul_const (pt x))).congr_deriv (by ring) |>.deriv
+    have hP0 : (fun y' ↦ P y' 0) = p := by ext y'; simp [P]
+    have hQ0 : (fun y' ↦ Q y' 0) = q := by ext y'; simp [Q]
+    have hQdd : deriv (fun y ↦ deriv q y) x = 0 := by rw [funext hq_d]; exact deriv_const x 0
+    rw [hQt, hPt, hP0, hQ0, hp_dd x, hQdd]; simp [Q, P, q, p, qt, pt]
+  have hQx : ∀ t x, deriv (fun y ↦ Q y t) x = t * deriv qt x := fun t x ↦ by
+    have h1 : HasDerivAt q 0 x := hasDerivAt_const x (1 : ℝ)
+    have h2 : DifferentiableAt ℝ qt x := by dsimp only [qt]; fun_prop
+    exact ((h1.fun_add (h2.hasDerivAt.const_mul t)).congr_deriv (zero_add _)).deriv
+  have hPx : ∀ t x, deriv (fun y ↦ P y t) x = -Real.sin x + t * deriv pt x := fun t x ↦ by
+    have h1 : HasDerivAt p (-Real.sin x) x := by
+      simpa [p] using (hasDerivAt_const x (1 : ℝ)).fun_add (Real.hasDerivAt_cos x)
+    have h2 : DifferentiableAt ℝ pt x := by dsimp only [pt]; fun_prop
+    exact (h1.fun_add (h2.hasDerivAt.const_mul t)).deriv
+  have hInt_kin : ∫ x in (0 : ℝ)..(2 * Real.pi),
+      (-Real.sin x) * (2 * (1 + Real.cos x) * Real.sin x) = -2 * Real.pi := by
+    have hd : ∀ x ∈ Set.uIcc (0 : ℝ) (2 * Real.pi),
+        HasDerivAt (fun y ↦ -y + Real.sin y * Real.cos y - (2 / 3 : ℝ) * Real.sin y ^ 3)
+          ((-Real.sin x) * (2 * (1 + Real.cos x) * Real.sin x)) x := fun x _ ↦ by
+      have h1 : HasDerivAt (fun y : ℝ ↦ -y) (-1) x := (hasDerivAt_id' x).fun_neg
+      have h2 : HasDerivAt (fun y ↦ Real.sin y * Real.cos y)
+          (Real.cos x * Real.cos x + Real.sin x * (-Real.sin x)) x :=
+        (Real.hasDerivAt_sin x).fun_mul (Real.hasDerivAt_cos x)
+      have h3 : HasDerivAt (fun y ↦ (2 / 3 : ℝ) * Real.sin y ^ 3)
+          ((2 / 3 : ℝ) * (3 * Real.sin x ^ 2 * Real.cos x)) x := by
+        simpa [mul_assoc] using ((Real.hasDerivAt_sin x).fun_pow 3).const_mul (2 / 3 : ℝ)
+      convert (h1.fun_add h2).fun_sub h3 using 1; nlinarith [Real.sin_sq_add_cos_sq x]
+    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd
+      (Continuous.intervalIntegrable (by fun_prop) _ _)]
+    simp [Real.sin_two_pi]
+  have hInt_pot : ∫ x in (0 : ℝ)..(2 * Real.pi),
+      (q x ^ 2 + p x ^ 2) * (q x * qt x + p x * pt x) = -2 * Real.pi := by
+    have hsimp : ∀ x, (q x ^ 2 + p x ^ 2) * (q x * qt x + p x * pt x) =
+        -(2 * Real.cos x + 2 * Real.cos x ^ 2 + Real.cos x ^ 3) := fun x ↦ by
+      dsimp only [q, p, qt, pt]; ring
+    simp_rw [hsimp]
+    have hd : ∀ x ∈ Set.uIcc (0 : ℝ) (2 * Real.pi),
+        HasDerivAt (fun y ↦ -y - Real.sin y * Real.cos y - (8 / 3 : ℝ) * Real.sin y -
+            (1 / 3 : ℝ) * Real.sin y * Real.cos y ^ 2)
+          (-(2 * Real.cos x + 2 * Real.cos x ^ 2 + Real.cos x ^ 3)) x := fun x _ ↦ by
+      have h1 : HasDerivAt (fun y : ℝ ↦ -y) (-1) x := (hasDerivAt_id' x).fun_neg
+      have h2 : HasDerivAt (fun y ↦ Real.sin y * Real.cos y)
+          (Real.cos x * Real.cos x + Real.sin x * (-Real.sin x)) x :=
+        (Real.hasDerivAt_sin x).fun_mul (Real.hasDerivAt_cos x)
+      have h3 : HasDerivAt (fun y ↦ (8 / 3 : ℝ) * Real.sin y) ((8 / 3 : ℝ) * Real.cos x) x :=
+        (Real.hasDerivAt_sin x).const_mul (8 / 3 : ℝ)
+      have h4 : HasDerivAt (fun y ↦ (1 / 3 : ℝ) * Real.sin y * Real.cos y ^ 2)
+          ((1 / 3 : ℝ) * Real.cos x * Real.cos x ^ 2 +
+            (1 / 3 : ℝ) * Real.sin x * (2 * Real.cos x * (-Real.sin x))) x := by
+        have h4a := ((Real.hasDerivAt_sin x).const_mul (1 / 3 : ℝ)).fun_mul
+          ((Real.hasDerivAt_cos x).fun_pow 2)
+        convert h4a using 1; ring
+      convert ((h1.fun_sub h2).fun_sub h3).fun_sub h4 using 1
+      have hsin2 : Real.sin x ^ 2 = 1 - Real.cos x ^ 2 := by linarith [Real.sin_sq_add_cos_sq x]
+      rw [show Real.sin x * (-Real.sin x) = -Real.sin x ^ 2 by ring,
+        show (1 / 3 : ℝ) * Real.sin x * (2 * Real.cos x * -Real.sin x) =
+          -(2 / 3) * Real.cos x * Real.sin x ^ 2 by ring, hsin2]
+      ring
+    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd
+      (Continuous.intervalIntegrable (by fun_prop) _ _)]
+    simp [Real.sin_two_pi]
+  let I_A0 : ℝ := ∫ x in (0 : ℝ)..(2 * Real.pi), (-Real.sin x) ^ 2
+  let I_A1 : ℝ := ∫ x in (0 : ℝ)..(2 * Real.pi), 2 * (-Real.sin x) * deriv pt x
+  let I_A2 : ℝ := ∫ x in (0 : ℝ)..(2 * Real.pi), (deriv qt x ^ 2 + deriv pt x ^ 2)
+  let I_B0 : ℝ := ∫ x in (0 : ℝ)..(2 * Real.pi), (q x ^ 2 + p x ^ 2) ^ 2
+  let I_B1 : ℝ := ∫ x in (0 : ℝ)..(2 * Real.pi),
+    4 * (q x ^ 2 + p x ^ 2) * (q x * qt x + p x * pt x)
+  let I_B2 : ℝ := ∫ x in (0 : ℝ)..(2 * Real.pi),
+    (2 * (q x ^ 2 + p x ^ 2) * (qt x ^ 2 + pt x ^ 2) + 4 * (q x * qt x + p x * pt x) ^ 2)
+  let I_B3 : ℝ := ∫ x in (0 : ℝ)..(2 * Real.pi),
+    4 * (q x * qt x + p x * pt x) * (qt x ^ 2 + pt x ^ 2)
+  let I_B4 : ℝ := ∫ x in (0 : ℝ)..(2 * Real.pi), (qt x ^ 2 + pt x ^ 2) ^ 2
+  have hCont_dqt : Continuous (deriv qt) := by
+    rw [funext hqt_d]; fun_prop
+  have hCont_dpt : Continuous (deriv pt) := by
+    rw [funext hpt_d]; fun_prop
+  have hI_kin_eq : ∀ t : ℝ,
+      ∫ x in (0 : ℝ)..(2 * Real.pi),
+          (deriv (fun y ↦ Q y t) x ^ 2 + deriv (fun y ↦ P y t) x ^ 2) =
+        I_A0 + t * I_A1 + t ^ 2 * I_A2 := fun t ↦ by
+    have hptw : ∀ x, deriv (fun y ↦ Q y t) x ^ 2 + deriv (fun y ↦ P y t) x ^ 2 =
+        (-Real.sin x) ^ 2 + t * (2 * (-Real.sin x) * deriv pt x) +
+          t ^ 2 * (deriv qt x ^ 2 + deriv pt x ^ 2) := fun x ↦ by
+      rw [hQx t x, hPx t x]; ring
+    simp_rw [hptw]
+    have hi0 : IntervalIntegrable (fun x ↦ (-Real.sin x) ^ 2) volume 0 (2 * Real.pi) :=
+      Continuous.intervalIntegrable (by fun_prop) _ _
+    have hi1 : IntervalIntegrable (fun x ↦ t * (2 * (-Real.sin x) * deriv pt x))
+        volume 0 (2 * Real.pi) := Continuous.intervalIntegrable (by fun_prop) _ _
+    have hi2 : IntervalIntegrable (fun x ↦ t ^ 2 * (deriv qt x ^ 2 + deriv pt x ^ 2))
+        volume 0 (2 * Real.pi) := Continuous.intervalIntegrable (by fun_prop) _ _
+    rw [intervalIntegral.integral_add (hi0.add hi1) hi2,
+      intervalIntegral.integral_add hi0 hi1,
+      intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
+  have hI_pot_eq : ∀ t : ℝ,
+      ∫ x in (0 : ℝ)..(2 * Real.pi), (Q x t ^ 2 + P x t ^ 2) ^ 2 =
+        I_B0 + t * I_B1 + t ^ 2 * I_B2 + t ^ 3 * I_B3 + t ^ 4 * I_B4 := fun t ↦ by
+    have hptw : ∀ x, (Q x t ^ 2 + P x t ^ 2) ^ 2 =
+        (q x ^ 2 + p x ^ 2) ^ 2 +
+        t * (4 * (q x ^ 2 + p x ^ 2) * (q x * qt x + p x * pt x)) +
+        t ^ 2 * (2 * (q x ^ 2 + p x ^ 2) * (qt x ^ 2 + pt x ^ 2) +
+          4 * (q x * qt x + p x * pt x) ^ 2) +
+        t ^ 3 * (4 * (q x * qt x + p x * pt x) * (qt x ^ 2 + pt x ^ 2)) +
+        t ^ 4 * (qt x ^ 2 + pt x ^ 2) ^ 2 := fun x ↦ by dsimp only [Q, P]; ring
+    simp_rw [hptw]
+    have hb0 : IntervalIntegrable (fun x ↦ (q x ^ 2 + p x ^ 2) ^ 2) volume 0 (2 * Real.pi) :=
+      Continuous.intervalIntegrable (by fun_prop) _ _
+    have hb1 : IntervalIntegrable (fun x ↦ t * (4 * (q x ^ 2 + p x ^ 2) *
+        (q x * qt x + p x * pt x))) volume 0 (2 * Real.pi) :=
+      Continuous.intervalIntegrable (by fun_prop) _ _
+    have hb2 : IntervalIntegrable (fun x ↦ t ^ 2 * (2 * (q x ^ 2 + p x ^ 2) *
+        (qt x ^ 2 + pt x ^ 2) + 4 * (q x * qt x + p x * pt x) ^ 2)) volume 0 (2 * Real.pi) :=
+      Continuous.intervalIntegrable (by fun_prop) _ _
+    have hb3 : IntervalIntegrable (fun x ↦ t ^ 3 * (4 * (q x * qt x + p x * pt x) *
+        (qt x ^ 2 + pt x ^ 2))) volume 0 (2 * Real.pi) :=
+      Continuous.intervalIntegrable (by fun_prop) _ _
+    have hb4 : IntervalIntegrable (fun x ↦ t ^ 4 * (qt x ^ 2 + pt x ^ 2) ^ 2)
+        volume 0 (2 * Real.pi) := Continuous.intervalIntegrable (by fun_prop) _ _
+    rw [intervalIntegral.integral_add (((hb0.add hb1).add hb2).add hb3) hb4,
+      intervalIntegral.integral_add ((hb0.add hb1).add hb2) hb3,
+      intervalIntegral.integral_add (hb0.add hb1) hb2,
+      intervalIntegral.integral_add hb0 hb1,
+      intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
+      intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
+  have hIA1 : I_A1 = -4 * Real.pi := by
+    have hfun : (fun x ↦ 2 * (-Real.sin x) * deriv pt x) =
+        fun x ↦ 2 * ((-Real.sin x) * (2 * (1 + Real.cos x) * Real.sin x)) := by
+      ext x; rw [hpt_d x]; ring
+    dsimp only [I_A1]; rw [hfun, intervalIntegral.integral_const_mul, hInt_kin]; ring
+  have hIB1 : I_B1 = -8 * Real.pi := by
+    have hfun : (fun x ↦ 4 * (q x ^ 2 + p x ^ 2) * (q x * qt x + p x * pt x)) =
+        fun x ↦ 4 * ((q x ^ 2 + p x ^ 2) * (q x * qt x + p x * pt x)) := by ext x; ring
+    dsimp only [I_B1]; rw [hfun, intervalIntegral.integral_const_mul, hInt_pot]; ring
+  have hderiv_kin : HasDerivAt (fun t ↦ ∫ x in (0 : ℝ)..(2 * Real.pi),
+      (deriv (fun y ↦ Q y t) x ^ 2 + deriv (fun y ↦ P y t) x ^ 2)) (-4 * Real.pi) 0 := by
+    simp_rw [hI_kin_eq]
+    have hd : HasDerivAt (fun t : ℝ ↦ I_A0 + t * I_A1 + t ^ 2 * I_A2)
+        (0 + 1 * I_A1 + (2 * (0 : ℝ) ^ 1 * 1) * I_A2) 0 :=
+      ((hasDerivAt_const 0 I_A0).fun_add ((hasDerivAt_id' 0).mul_const I_A1)).fun_add
+        (((hasDerivAt_id' 0).fun_pow 2).mul_const I_A2)
+    convert hd using 1; rw [hIA1]; ring
+  have hderiv_pot : HasDerivAt (fun t ↦ ∫ x in (0 : ℝ)..(2 * Real.pi),
+      (Q x t ^ 2 + P x t ^ 2) ^ 2) (-8 * Real.pi) 0 := by
+    simp_rw [hI_pot_eq]
+    have hd : HasDerivAt
+        (fun t : ℝ ↦ I_B0 + t * I_B1 + t ^ 2 * I_B2 + t ^ 3 * I_B3 + t ^ 4 * I_B4)
+        (0 + 1 * I_B1 + (2 * (0 : ℝ) ^ 1 * 1) * I_B2 + (3 * (0 : ℝ) ^ 2 * 1) * I_B3 +
+          (4 * (0 : ℝ) ^ 3 * 1) * I_B4) 0 :=
+      ((((hasDerivAt_const 0 I_B0).fun_add ((hasDerivAt_id' 0).mul_const I_B1)).fun_add
+        (((hasDerivAt_id' 0).fun_pow 2).mul_const I_B2)).fun_add
+        (((hasDerivAt_id' 0).fun_pow 3).mul_const I_B3)).fun_add
+        (((hasDerivAt_id' 0).fun_pow 4).mul_const I_B4)
+    convert hd using 1; rw [hIB1]; ring
+  have h_printed_eq : ∀ t : ℝ,
+      schrodingerContinuousHamiltonian (2 * Real.pi) 1 (fun x ↦ Q x t) (fun x ↦ P x t) =
+        (∫ x in (0 : ℝ)..(2 * Real.pi),
+            (deriv (fun y ↦ Q y t) x ^ 2 + deriv (fun y ↦ P y t) x ^ 2)) +
+          (1 / 2) * (∫ x in (0 : ℝ)..(2 * Real.pi), (Q x t ^ 2 + P x t ^ 2) ^ 2) := fun t ↦ by
+    rw [schrodingerContinuousHamiltonian_def]
+    have hk : IntervalIntegrable
+        (fun x ↦ deriv (fun y ↦ Q y t) x ^ 2 + deriv (fun y ↦ P y t) x ^ 2)
+        volume 0 (2 * Real.pi) := by
+      have h : (fun x ↦ deriv (fun y ↦ Q y t) x ^ 2 + deriv (fun y ↦ P y t) x ^ 2) =
+          fun x ↦ (t * deriv qt x) ^ 2 + (-Real.sin x + t * deriv pt x) ^ 2 := by
+        ext x; rw [hQx t x, hPx t x]
+      rw [h]; exact Continuous.intervalIntegrable (by fun_prop) _ _
+    have hp_int : IntervalIntegrable
+        (fun x ↦ ((1 : ℝ) / 2) * (Q x t ^ 2 + P x t ^ 2) ^ 2) volume 0 (2 * Real.pi) :=
+      Continuous.intervalIntegrable (by fun_prop) _ _
+    rw [intervalIntegral.integral_add hk hp_int, intervalIntegral.integral_const_mul]
+  have h_can_eq : ∀ t : ℝ,
+      repairedSchrodingerContinuousHamiltonian (2 * Real.pi) 1
+          (fun x ↦ Q x t) (fun x ↦ P x t) =
+        -(1 / 2) * (∫ x in (0 : ℝ)..(2 * Real.pi),
+            (deriv (fun y ↦ Q y t) x ^ 2 + deriv (fun y ↦ P y t) x ^ 2)) +
+          (1 / 4) * (∫ x in (0 : ℝ)..(2 * Real.pi), (Q x t ^ 2 + P x t ^ 2) ^ 2) := fun t ↦ by
+    rw [repairedSchrodingerContinuousHamiltonian_def]
+    have hk : IntervalIntegrable
+        (fun x ↦ -(1 / 2) * (deriv (fun y ↦ Q y t) x ^ 2 + deriv (fun y ↦ P y t) x ^ 2))
+        volume 0 (2 * Real.pi) := by
+      have h : (fun x ↦ -(1 / 2) * (deriv (fun y ↦ Q y t) x ^ 2 + deriv (fun y ↦ P y t) x ^ 2)) =
+          fun x ↦ -(1 / 2) * ((t * deriv qt x) ^ 2 + (-Real.sin x + t * deriv pt x) ^ 2) := by
+        ext x; rw [hQx t x, hPx t x]
+      rw [h]; exact Continuous.intervalIntegrable (by fun_prop) _ _
+    have hp_int : IntervalIntegrable
+        (fun x ↦ (1 / 4 : ℝ) * (Q x t ^ 2 + P x t ^ 2) ^ 2) volume 0 (2 * Real.pi) :=
+      Continuous.intervalIntegrable (by fun_prop) _ _
+    rw [intervalIntegral.integral_add hk hp_int,
+      intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
+  have hd_printed : HasDerivAt (fun t ↦ schrodingerContinuousHamiltonian (2 * Real.pi) 1
+      (fun x ↦ Q x t) (fun x ↦ P x t)) (-8 * Real.pi) 0 := by
+    simp_rw [h_printed_eq]
+    convert hderiv_kin.fun_add (hderiv_pot.const_mul (1 / 2 : ℝ)) using 1; ring
+  have hd_can : HasDerivAt (fun t ↦ repairedSchrodingerContinuousHamiltonian (2 * Real.pi) 1
+      (fun x ↦ Q x t) (fun x ↦ P x t)) 0 0 := by
+    simp_rw [h_can_eq]
+    convert (hderiv_kin.const_mul (-(1 / 2 : ℝ))).fun_add (hderiv_pot.const_mul (1 / 4 : ℝ))
+      using 1
+    ring
+  refine ⟨hper, hpde, fun c hc ↦ ⟨?_, mul_ne_zero hc (by linarith [Real.pi_pos])⟩, hd_can⟩
+  convert hd_printed.const_mul c using 1
 /-- Modular forward grid shift `i ↦ (i + 1) mod N` on `Fin N`. -/
 def periodicNext {N : ℕ} [NeZero N] (i : Fin N) : Fin N :=
   ⟨((i : ℕ) + 1) % N, Nat.mod_lt _ (NeZero.pos N)⟩

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Davide Murari, Takashi Furuya,
    Carola-Bibiane Schönlieb, "Approximation theory for 1-Lipschitz ResNets", arXiv:2505.12003
-   (v1), https://arxiv.org/abs/2505.12003. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2505.12003. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -16,7 +16,7 @@ public import Papers.arxiv_2505_12003.Basic
 # Universal Approximation for 1-Lipschitz ResNets with Unbounded Width and Depth
 
 Formalizes Section 3.1 and Appendix A.1 of Murari, Furuya, and Schönlieb, *Approximation theory for
-1-Lipschitz ResNets* (`arXiv:2505.12003v1`): the class $\mathcal{G}_{d,\sigma}(\mathcal{X},
+1-Lipschitz ResNets* (`arXiv:2505.12003v2`): the class $\mathcal{G}_{d,\sigma}(\mathcal{X},
 \mathbb{R})$ of scalar 1-Lipschitz residual networks with unconstrained affine lifting, unit-norm
 linear readout, and negative-gradient-flow residual layers, point separation, depth equalization
 and parallel composition of two networks, lattice closure under pointwise `max` and `min`, and
@@ -42,7 +42,7 @@ universal approximation on arbitrary compact subsets of $\mathbb{R}^d$.
 ## Source correspondence
 
 - `mainArxiv.tex` (`\label{sec:Proposed-Class}`,
-  `arXiv:2505.12003v1`):
+  `arXiv:2505.12003v2`):
   - Section 3: `affineLift`, `composeLayers`, `evalUnboundedResNet`, `unboundedResNetSet`,
     `unboundedResNetSet_universalApprox`.
   - Section 3.1 & Appendix A.1:

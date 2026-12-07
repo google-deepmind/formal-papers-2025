@@ -607,6 +607,23 @@ def causalRawPrompt {N D : ℕ} (A : Matrix (Fin N) (Fin D) ℝ) (b : Fin N → 
     else if hc2 : c.1 = D then bRow b i
     else if i = Fin.last N then x₀ ⟨c.1 - (D + 1), by omega⟩ else 0
 
+theorem causalRawPrompt_def {N D : ℕ} (A : Matrix (Fin N) (Fin D) ℝ) (b : Fin N → ℝ)
+    (x₀ : Fin D → ℝ) :
+    causalRawPrompt A b x₀ = Matrix.of fun i c ↦
+      if hc1 : c.1 < D then (if hi : i.1 < N then A ⟨i.1, hi⟩ ⟨c.1, hc1⟩ else 0)
+      else if hc2 : c.1 = D then (if hi : i.1 < N then b ⟨i.1, hi⟩ else 0)
+      else if i = Fin.last N then x₀ ⟨c.1 - (D + 1), by omega⟩ else 0 := by
+  ext i c; simp only [causalRawPrompt, Matrix.of_apply, aRow, bRow]
+  split_ifs <;> rfl
+
+@[simp, grind =] theorem causalRawPrompt_apply {N D : ℕ} (A : Matrix (Fin N) (Fin D) ℝ)
+    (b : Fin N → ℝ) (x₀ : Fin D → ℝ) (i : Fin (N + 1)) (c : Fin (2 * D + 1)) :
+    causalRawPrompt A b x₀ i c =
+      if hc1 : c.1 < D then (if hi : i.1 < N then A ⟨i.1, hi⟩ ⟨c.1, hc1⟩ else 0)
+      else if hc2 : c.1 = D then (if hi : i.1 < N then b ⟨i.1, hi⟩ else 0)
+      else if i = Fin.last N then x₀ ⟨c.1 - (D + 1), by omega⟩ else 0 := by
+  rw [causalRawPrompt_def]; rfl
+
 /-- Causal prompt zero-padded into hidden width `2 * (D * D) + 4 * D + 1`. -/
 def causalGDEmbed {N D : ℕ} (A : Matrix (Fin N) (Fin D) ℝ) (b : Fin N → ℝ)
     (x₀ : Fin D → ℝ) : Matrix (Fin (N + 1)) (Fin (2 * (D * D) + 4 * D + 1)) ℝ :=
@@ -637,6 +654,17 @@ theorem causalGDEmbed_eq_zeroPadMat {N D : ℕ} (A : Matrix (Fin N) (Fin D) ℝ)
   | sb j | sa j | wb j | wa j =>
       rw [dite_eq_right_of_eq_false (eq_false (by
         simp [cIdxEquiv, cIdxSumEquiv, cSumFinEquiv]; omega))]
+
+theorem causalGDEmbed_def {N D : ℕ} (A : Matrix (Fin N) (Fin D) ℝ) (b : Fin N → ℝ)
+    (x₀ : Fin D → ℝ) :
+    causalGDEmbed A b x₀ = zeroPadMat (causalRawPrompt A b x₀) :=
+  causalGDEmbed_eq_zeroPadMat A b x₀
+
+@[simp, grind =] theorem causalGDEmbed_apply {N D : ℕ} (A : Matrix (Fin N) (Fin D) ℝ)
+    (b : Fin N → ℝ) (x₀ : Fin D → ℝ)
+    (i : Fin (N + 1)) (c : Fin (2 * (D * D) + 4 * D + 1)) :
+    causalGDEmbed A b x₀ i c = zeroPadMat (causalRawPrompt A b x₀) i c := by
+  rw [causalGDEmbed_eq_zeroPadMat]
 
 /-- Prepared causal representation holding causal prefix sums of `b_i • a_i` and
 `flattenMat (vecMulVec a_i a_i)` (hence full sufficient statistics at row `Fin.last N`) alongside
@@ -917,6 +945,18 @@ def canonicalCausalGradSolver (N D : ℕ) : CausalSinglePassGradSolver N D (D + 
       ext k; simp
     rw [h1, h2, unflattenVec_flattenMat]
 
+@[simp, grind =] theorem canonicalCausalGradSolver_encode {N D : ℕ}
+    (A : Matrix (Fin N) (Fin D) ℝ) (b : Fin N → ℝ) :
+    (canonicalCausalGradSolver N D).encode A b =
+      Fin.append (∑ j : Fin N, b j • A j)
+        (flattenMat (∑ j : Fin N, Matrix.vecMulVec (A j) (A j))) := by rfl
+
+@[simp, grind =] theorem canonicalCausalGradSolver_decode {N D : ℕ}
+    (s : Fin (D + D * D) → ℝ) (x : Fin D → ℝ) :
+    (canonicalCausalGradSolver N D).decode s x =
+      (fun i : Fin D ↦ s (Fin.castAdd (D * D) i)) -
+        (unflattenVec (fun k : Fin (D * D) ↦ s (Fin.natAdd D k))) *ᵥ x := by rfl
+
 /-- Reconstructs the `D × D` Gram matrix from a summary vector `s : Fin m → ℝ` by probing the
 decoder at `0` and standard basis vectors `Pi.single k 1` (`appendix/constructions.tex`,
 lines 537–540). -/
@@ -1108,11 +1148,16 @@ theorem causalSinglePassGradSolver_state_lower_bound {N D m : ℕ} (hDN : D ≤ 
 
 /-- Joint hypothesis satisfaction for `causalSinglePassGradSolver_state_lower_bound`: the canonical
 sufficient-statistics solver `canonicalCausalGradSolver N D` satisfies all differentiability
-hypotheses of the state lower bound. -/
+hypotheses of the state lower bound and attains the `D * (D + 1) / 2 ≤ D + D * D` bound. -/
 theorem canonicalCausalGradSolver_satisfies_state_lower_bound {N D : ℕ} (hDN : D ≤ N) :
+    Differentiable ℝ (fun A : Fin N → Fin D → ℝ ↦
+      (canonicalCausalGradSolver N D).encode (Matrix.of A) 0) ∧
+    (∀ x : Fin D → ℝ, Differentiable ℝ (fun s : Fin (D + D * D) → ℝ ↦
+      (canonicalCausalGradSolver N D).decode s x)) ∧
     D * (D + 1) / 2 ≤ D + D * D := by
-  refine causalSinglePassGradSolver_state_lower_bound hDN (canonicalCausalGradSolver N D) ?_ ?_
-  · refine differentiable_pi.mpr fun k ↦ ?_
+  have henc : Differentiable ℝ (fun A : Fin N → Fin D → ℝ ↦
+      (canonicalCausalGradSolver N D).encode (Matrix.of A) 0) := by
+    refine differentiable_pi.mpr fun k ↦ ?_
     dsimp only [canonicalCausalGradSolver]
     refine Fin.addCases (fun i ↦ ?_) (fun p ↦ ?_) k
     · simp only [Fin.append_left, Pi.zero_apply, zero_smul, Finset.sum_const_zero]
@@ -1122,12 +1167,15 @@ theorem canonicalCausalGradSolver_satisfies_state_lower_bound {N D : ℕ} (hDN :
       refine Differentiable.fun_sum fun r _ ↦ ?_
       have hr : Differentiable ℝ (fun A : Fin N → Fin D → ℝ ↦ A r) := differentiable_apply r
       exact ((differentiable_apply _).comp hr).mul ((differentiable_apply _).comp hr)
-  · intro x
+  have hdec : ∀ x : Fin D → ℝ, Differentiable ℝ (fun s : Fin (D + D * D) → ℝ ↦
+      (canonicalCausalGradSolver N D).decode s x) := fun x ↦ by
     refine differentiable_pi.mpr fun i ↦ ?_
     simp only [canonicalCausalGradSolver, Pi.sub_apply, Matrix.mulVec, dotProduct,
       unflattenVec_apply]
     exact (differentiable_apply _).sub
       (Differentiable.fun_sum fun _ _ ↦ (differentiable_apply _).mul_const _)
+  exact ⟨henc, hdec,
+    causalSinglePassGradSolver_state_lower_bound hDN (canonicalCausalGradSolver N D) henc hdec⟩
 
 private theorem evalCausal_castSucc_congr {N d : ℕ} (L : FullBaseConvLayer (N + 1) d d d)
     {u₁ u₂ : Matrix (Fin (N + 1)) (Fin d) ℝ}
@@ -1334,14 +1382,28 @@ theorem causalBaseConv_gd_width_lower_bound {N D ℓ d : ℕ} (hDN : D ≤ N) {�
     exact ((differentiable_const x).sub (hread.comp hd)).const_smul η⁻¹ |>.neg
 
 /-- Joint hypothesis satisfaction for `causalBaseConv_gd_width_lower_bound`: the explicit 3-layer
-causal `BaseConv` construction `causalGDLayers N D η 1` (`η ≠ 0`) with coordinate readout satisfies
-all hypotheses of the width lower bound. -/
+causal `BaseConv` construction `causalGDLayers N D η 1` (`η ≠ 0`) admits a differentiable
+coordinate readout computing `lsGDIterate A b η 1` and satisfies the width lower bound. -/
 theorem causalGDLayers_satisfies_width_lower_bound {N D : ℕ} (hDN : D ≤ N) {η : ℝ} (hη : η ≠ 0) :
+    (∃ readout : (Fin (2 * (D * D) + 4 * D + 1) → ℝ) → (Fin D → ℝ),
+      Differentiable ℝ readout ∧
+      ∀ (A : Matrix (Fin N) (Fin D) ℝ) (b : Fin N → ℝ) (x : Fin D → ℝ),
+        readout (evalFullCausalSeq (causalGDLayers N D η 1)
+          (zeroPadMat (causalRawPrompt A b x)) (Fin.last N)) =
+          lsGDIterate A b η 1 x) ∧
     D * (D + 1) / 2 ≤ 3 * (2 * (D * D) + 4 * D + 1) := by
-  refine causalBaseConv_gd_width_lower_bound hDN hη (causalGDLayers N D η 1)
-    (fun v j ↦ v ⟨D + 1 + j.1, by omega⟩)
-    (differentiable_pi.mpr fun _ ↦ differentiable_apply _) fun A b x ↦ ?_
-  ext j
-  rw [← causalGDEmbed_eq_zeroPadMat, causalGD_oneStep_eval, causalGDPrepared_last_x_col]
+  let readout : (Fin (2 * (D * D) + 4 * D + 1) → ℝ) → (Fin D → ℝ) :=
+    fun v j ↦ v ⟨D + 1 + j.1, by omega⟩
+  have hread : Differentiable ℝ readout :=
+    differentiable_pi.mpr fun _ ↦ differentiable_apply _
+  have hcorrect : ∀ (A : Matrix (Fin N) (Fin D) ℝ) (b : Fin N → ℝ) (x : Fin D → ℝ),
+      readout (evalFullCausalSeq (causalGDLayers N D η 1)
+        (zeroPadMat (causalRawPrompt A b x)) (Fin.last N)) =
+        lsGDIterate A b η 1 x := fun A b x ↦ by
+    ext j
+    dsimp only [readout]
+    rw [← causalGDEmbed_eq_zeroPadMat, causalGD_oneStep_eval, causalGDPrepared_last_x_col]
+  exact ⟨⟨readout, hread, hcorrect⟩,
+    causalBaseConv_gd_width_lower_bound hDN hη (causalGDLayers N D η 1) readout hread hcorrect⟩
 
 end Papers.arxiv_2503_12295

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Youssef Lazar, "A lattice point counting
    approach for the study of the number of self-avoiding walks on $\mathbb{Z}^{d}$",
-   arXiv:2504.13093v1, https://arxiv.org/abs/2504.13093. Original paper copyright (c) 2025 the
+   arXiv:2504.13093v2, https://arxiv.org/abs/2504.13093. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # Mean Squared Displacement of the Endpoint of a Self-Avoiding Walk
 
 Formalization under standard Lean axioms of Section 5 of Youssef Lazar's preprint
-`arXiv:2504.13093v1` (*"A lattice point counting approach for the study of the number of
+`arXiv:2504.13093v2` (*"A lattice point counting approach for the study of the number of
 self-avoiding walks on $\mathbb{Z}^{d}$"*), generalized across arbitrary dimension $d$ and
 walk length $n$.
 
@@ -73,11 +73,11 @@ walk length $n$.
 
 ## Formalization Notes
 
-- In Section 5 of `arXiv:2504.13093v1` (p. 11), the prose states that for a simple random walk of
+- In Section 5 of `arXiv:2504.13093v2` (p. 11), the prose states that for a simple random walk of
   length $n$ on the square lattice, the mean squared displacement is of order $\sqrt{n}$ (which is
   the root-mean-square displacement). `srwMeanSqDisplacement_eq_self` proves that the exact mean
   squared displacement of an $n$-step simple random walk on $\mathbb{Z}^d$ ($d \ge 1$) equals $n$.
-- In Section 5 of `arXiv:2504.13093v1` (p. 12), the displayed formula for $\widehat{\psi_n}(\xi)$
+- In Section 5 of `arXiv:2504.13093v2` (p. 12), the displayed formula for $\widehat{\psi_n}(\xi)$
   omits the cross-coordinate factor $2n\,\mathrm{sinc}(2\pi n \xi_{2n})$ (and symmetrically for
   $\xi_n$), the prefactor $-(4\pi^2)^{-1}$, and the box amplitudes $2l$ with separated arguments
   $2\pi l \xi_l$ and $2\pi l \xi_{l+n}$. The corrected formula is proved in
@@ -1030,7 +1030,7 @@ theorem fourierIntegral_psiWeight_two_one_zero :
     𝓕 (psiWeight 2 1 0) 0 = ((8 / 3 : ℝ) : ℂ) := by
   rw [fourierIntegral_psiWeight_at_zero 2 1 le_rfl 0 le_rfl]; norm_num
 
-/-- Literal formula displayed in Section 5 of `arXiv:2504.13093v1` (p. 12) for
+/-- Literal formula displayed in Section 5 of `arXiv:2504.13093v2` (p. 12) for
 $\widehat{\psi_n}(\xi)$ specialized at `d = 2, n = 1`. -/
 noncomputable def paperPsiOneFourier (ξ : EuclideanLatticeConfig 2 1) : ℂ :=
   deriv (deriv (fun t : ℝ ↦ (Real.sinc (Real.pi * t) : ℂ))) (ξ (0, 0)) +
@@ -1116,7 +1116,7 @@ theorem paperPsiOneFourier_zero :
       deriv (deriv (fun t : ℝ ↦ (Real.sinc (Real.pi * t) : ℂ))) 0 = _
   rw [deriv_deriv_sinc_pi_mul_zero]; push_cast; ring
 
-/-- **Origin counterexample to Section 5 of `arXiv:2504.13093v1` (p. 12)**: at `d = 2, n = 1, δ = 0`
+/-- **Origin counterexample to Section 5 of `arXiv:2504.13093v2` (p. 12)**: at `d = 2, n = 1, δ = 0`
 and `ξ = 0`, `paperPsiOneFourier 0 = -2 * π ^ 2 / 3 ≠ 8 / 3 = 𝓕 (psiWeight 2 1 0) 0`. -/
 theorem paperPsiOneFourier_zero_ne_fourierIntegral_psiWeight :
     paperPsiOneFourier 0 ≠ 𝓕 (psiWeight 2 1 0) 0 := by
@@ -1165,7 +1165,7 @@ theorem fourierIntegral_psiWeight_two_one_one :
     rw [Real.sinc_of_ne_zero Real.two_pi_pos.ne', Real.sin_two_pi, zero_div]
   simp [hsinc]
 
-/-- **Nonzero-frequency counterexample to Section 5 of `arXiv:2504.13093v1` (p. 12)**: at
+/-- **Nonzero-frequency counterexample to Section 5 of `arXiv:2504.13093v2` (p. 12)**: at
 `ξ = (1, 1)`, `paperPsiOneFourier ξ = 4 ≠ 0 = 𝓕 (psiWeight 2 1 0) ξ`. -/
 theorem paperPsiOneFourier_one_ne_fourierIntegral_psiWeight :
     paperPsiOneFourier ((WithLp.equiv 2 (Fin 2 × Fin 1 → ℝ)).symm (fun _ ↦ 1)) ≠

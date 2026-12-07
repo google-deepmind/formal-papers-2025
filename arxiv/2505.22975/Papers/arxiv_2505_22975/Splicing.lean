@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paweł Goldstein, Piotr Hajłasz,
    "$C^2$-Lusin approximation of convex functions: one variable case",
-   arXiv:2505.22975 (v3), https://arxiv.org/abs/2505.22975v3. Original paper copyright (c) 2025 the
+   arXiv:2505.22975 (v2), https://arxiv.org/abs/2505.22975v2. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 # Disjoint-Interval $C^2$ Convex Splicing
 
 This module formalizes Lemma 2.4 of Paweł Goldstein and Piotr Hajłasz,
-*"$C^2$-Lusin approximation of convex functions: one variable case"* (`arXiv:2505.22975v3`),
+*"$C^2$-Lusin approximation of convex functions: one variable case"* (`arXiv:2505.22975v2`),
 together with its global extension (`lemmaT8_univ`) used in the proof of Lemma 2.1
 and a genuinely curved infinite-family non-vacuity benchmark (`lemmaT8_nonvacuity`).
 

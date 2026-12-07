@@ -59,30 +59,28 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2512.22042v1`), Section 5
-(`\label{sec: preEsakia}`, lines 1089–1191):
-- Lemma 5.1 (`\label{Upsets are Esakia spaces}`, lines 1089–1098):
+Corresponds to `main.tex` (`arXiv:2512.22042v1`), Section 5 (lines 1089–1191):
+- Lemma 5.1 (lines 1089–1098):
   `IsHeytingOrderCompactification.compactSpace_and_esakiaSpace_Ici_of_isUpperSet_range`,
   `IsHeytingOrderCompactification.isEsakiaSpace_Ici_of_isUpperSet_range`,
   `IsHeytingOrderCompactification.isImageCompact_of_isUpperSet_range`,
   `HeytingOrderCompactification.compactSpace_and_esakiaSpace_Ici_of_isUpperSet_range`.
-- Definition 5.2 (`\label{def: locally Esakia}`, lines 1103–1109) and Remark 5.3 (lines 1112–1120):
+- Definition 5.2 (lines 1103–1109) and Remark 5.3 (lines 1112–1120):
   `IsImageFinite`, `IsImageFinite.isImageCompact`, `isImageCompact_iff_isImageFinite`,
   `IsEsakiaSpace.isImageCompact`, `IsLocallyEsakia`,
   `isLocallyEsakia_iff_esakiaSpace_and_isImageCompact`, `LocEsaCat`, `locEsaInclusion`,
   `instFullLocEsaInclusion`, `instFaithfulLocEsaInclusion`,
   `IsLocallyEsakia.isEsakiaSpace_iff_compactSpace`.
-- Proposition 5.4 (`\label{Lem: Equivalence of Esakia order-compactification and upset}`,
-  lines 1126–1164): `IsTopOrderEmbedding.isPMorphism_iff_isUpperSet_range`,
+- Proposition 5.4 (lines 1126–1164): `IsTopOrderEmbedding.isPMorphism_iff_isUpperSet_range`,
   `IsHeytingOrderCompactification.isUpperSet_range_iff`,
   `IsHeytingOrderCompactification.isPMorphism_iff`,
   `HeytingOrderCompactification.isUpperSet_range_iff`.
-- Theorem 5.5 (`\label{Special facts about Esakia spaces}`, lines 1170–1191):
+- Theorem 5.5 (lines 1170–1191):
   `locallyEsakia_tfae`, `etaZeroEsakiaOrderCompactification`,
   `EsakiaCompactificationClass.instOrderTopOfIsLocallyEsakia`, `etaZeroEmbEsakiaHom`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_22042
 
@@ -108,7 +106,7 @@ theorem IsTopOrderEmbedding.isPMorphism_iff_isUpperSet_range {X Y : Type*} [Preo
 
 /-- When a topological order-embedding `e : X → Y` has upper-set range in `Y`, `e` restricts for
 every `x : X` to an order-homeomorphism `Set.Ici x ≃ₑ Set.Ici (e x)`. -/
-noncomputable def IsTopOrderEmbedding.esakiaIsoIci {X Y : Type*} [Preorder X]
+@[expose] noncomputable def IsTopOrderEmbedding.esakiaIsoIci {X Y : Type*} [Preorder X]
     [TopologicalSpace X] [Preorder Y] [TopologicalSpace Y] {e : X → Y}
     (he : IsTopOrderEmbedding e) (hup : IsUpperSet (Set.range e)) (x : X) :
     Set.Ici x ≃ₑ Set.Ici (e x) :=
@@ -193,7 +191,7 @@ end UpsetRangeAndPrincipalUpsets
 section LocallyEsakiaAndCategory
 
 /-- A preordered type `X` is *image-finite* if every principal upset `Set.Ici x` is finite. -/
-def IsImageFinite (X : Type*) [Preorder X] : Prop :=
+@[expose] def IsImageFinite (X : Type*) [Preorder X] : Prop :=
   ∀ x : X, (Set.Ici x).Finite
 
 lemma isImageFinite_def (X : Type*) [Preorder X] :
@@ -281,7 +279,9 @@ theorem isEsakiaSpace_iff_isLocallyEsakia_and_compactSpace {X : Type u} [Partial
 structure LocEsaCat where
   /-- The underlying locally Esakia space. -/
   carrier : Type u
+  /-- Partial order on `carrier`. -/
   [partialOrder : PartialOrder carrier]
+  /-- Topology on `carrier`. -/
   [topSpace : TopologicalSpace carrier]
   [isLocallyEsakia : IsLocallyEsakia carrier]
 
@@ -357,7 +357,7 @@ end Morphisms
 instance instInhabited : Inhabited LocEsaCat.{u} := ⟨of PUnit⟩
 
 /-- Categorical isomorphism in `LocEsaCat.{u}` induced by an `EsakiaIso`. -/
-def Iso.mk {X Y : LocEsaCat.{u}} (e : X ≃ₑ Y) : X ≅ Y where
+@[expose] def Iso.mk {X Y : LocEsaCat.{u}} (e : X ≃ₑ Y) : X ≅ Y where
   hom := ofHom e.toEsakiaHom
   inv := ofHom e.symm.toEsakiaHom
   hom_inv_id := ext fun x ↦ e.symm_apply_apply x
@@ -373,7 +373,7 @@ end LocEsaCat
 
 /-- Canonical inclusion functor $\mathsf{Esa} \hookrightarrow \mathsf{LocEsa}$ viewing every
 compact Esakia space as a locally Esakia space. -/
-def locEsaInclusion : EsakiaCat.{u} ⥤ LocEsaCat.{u} where
+@[expose] def locEsaInclusion : EsakiaCat.{u} ⥤ LocEsaCat.{u} where
   obj X := LocEsaCat.of X
   map f := LocEsaCat.ofHom f.hom
 
@@ -504,7 +504,7 @@ theorem IsLocallyEsakia.isPMorphism_evalPriestleySpectrum {X : Type u} [PartialO
     IsLocallyEsakia.isUpperSet_range_evalPriestleySpectrum
 
 /-- Bundled canonical Esakia order-compactification $\eta_0 X$ of a locally Esakia space `X`. -/
-noncomputable def etaZeroEsakiaOrderCompactification (X : Type u) [PartialOrder X]
+@[expose] noncomputable def etaZeroEsakiaOrderCompactification (X : Type u) [PartialOrder X]
     [TopologicalSpace X] [IsLocallyEsakia X] : EsakiaOrderCompactification X :=
   EsakiaOrderCompactification.ofPriestleyOrderCompactification
     (PriestleyOrderCompactification.etaZero X)
@@ -550,7 +550,7 @@ theorem EsakiaCompactificationClass.top_eq_mk_etaZeroEsakiaOrderCompactification
 
 /-- Spatial evaluation $X \to \eta_0 X = \mathsf{Spec}(\mathsf{ClopUp}(X))$ bundled as a continuous
 p-morphism (`EsakiaHom`) for any locally Esakia space `X`. -/
-noncomputable def etaZeroEmbEsakiaHom (X : Type u) [PartialOrder X] [TopologicalSpace X]
+@[expose] noncomputable def etaZeroEmbEsakiaHom (X : Type u) [PartialOrder X] [TopologicalSpace X]
     [IsLocallyEsakia X] :
     EsakiaHom X (PriestleySpectrum (ClopenUpperSet X)) :=
   (IsLocallyEsakia.isPMorphism_evalPriestleySpectrum (X := X)).toEsakiaHom

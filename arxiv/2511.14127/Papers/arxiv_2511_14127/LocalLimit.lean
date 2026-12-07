@@ -10,7 +10,6 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2511_14127.Defs
 public import Papers.arxiv_2511_14127.Prelim
 
 import CslibFrontier.Probability.PMF.Event
@@ -29,6 +28,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2511_14127.Defs
 
 /-!
 # Local Limit Density Comparison (Section 3.3)

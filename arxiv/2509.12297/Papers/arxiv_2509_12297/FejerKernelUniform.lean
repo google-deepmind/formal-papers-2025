@@ -51,7 +51,7 @@ $i \nmid m$ and $O(\eta^4)$ remainder for $i \mid m$).
   $i \nmid m$ (witnessed not to be $O(\eta^4)$ at $m = 2, i = 3$ in `ErrataDetails.lean`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_12297
 

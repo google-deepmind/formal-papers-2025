@@ -1,8 +1,10 @@
-# Anomalous Actions of Groups on Tensor Categories (`arXiv:2505.01826v1`)
+# Anomalous Actions of Groups on Tensor Categories (`arXiv:2505.01826v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-This file documents mathematical discrepancies identified during the Lean 4 formalization of Noah Lanier, *Anomalous Actions of Groups on Tensor Categories*, `arXiv:2505.01826v1` (submitted 2025-05-12), `Anomalous_Actions_of_Groups_on_Tensor_Categories.tex`. Every Section 3 discrepancy below is accompanied by a verified finite-group counterexample satisfying all standing assumptions of the paper in `Papers/arxiv_2505_01826/Errata.lean`, together with a verified universal repair used in the proof of Theorem 1.1 (`Papers/arxiv_2505_01826/Action.lean`), and the Section 4.2 clarifications are accompanied by verified finite-group and fusion-category counterexamples in `Papers/arxiv_2505_01826/Examples.lean`.
+This file documents mathematical discrepancies identified during the Lean 4 formalization of Noah Lanier, *Anomalous Actions of Groups on Tensor Categories*, `arXiv:2505.01826v2` (submitted 2025-05-12), `Anomalous_Actions_of_Groups_on_Tensor_Categories.tex`. Every Section 3 discrepancy below is accompanied by a verified finite-group counterexample satisfying all standing assumptions of the paper in `Papers/arxiv_2505_01826/Errata.lean`, together with a verified universal repair used in the proof of Theorem 1.1 (`Papers/arxiv_2505_01826/Action.lean`), and the Section 4.2 clarifications are accompanied by verified finite-group and fusion-category counterexamples in `Papers/arxiv_2505_01826/Examples.lean`.
 
 ---
 
@@ -58,14 +60,14 @@ This file documents mathematical discrepancies identified during the Lean 4 form
 - **Title**: *Anomalous Actions of Groups on Tensor Categories*
 - **Author(s)**: Noah Lanier
 - **Copyright**: Copyright © 2025 Noah Lanier (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.01826 (`arXiv:2505.01826v1`); arXiv math.QA (2025)
+- **Source**: https://arxiv.org/abs/2505.01826 (`arXiv:2505.01826v2`); arXiv math.QA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Coverage**: All compiled definitions, lemmas, main Theorem 1.1, Corollary 4.1, Example 4.1, Example 4.2, and the Section 4.2 cup-product generalization of `Anomalous_Actions_of_Groups_on_Tensor_Categories.tex` (`arXiv:2505.01826v1`, submitted 2025-05-12) are formalized inside `namespace Papers.arxiv_2505_01826` under standard Lean axioms only.
+- **Coverage**: All compiled definitions, lemmas, main Theorem 1.1, Corollary 4.1, Example 4.1, Example 4.2, and the Section 4.2 cup-product generalization of `Anomalous_Actions_of_Groups_on_Tensor_Categories.tex` (`arXiv:2505.01826v2`, submitted 2025-05-12) are formalized inside `namespace Papers.arxiv_2505_01826` under standard Lean axioms only.
 - **Repaired Section 3 scalar formulas and Section 4.2 clarifications**: Three scalar formulas in Section 3 (Definitions 3.3, 3.5, 3.7 and the Lemma 3.6 diagram) require unit-normalization and factor-set boundary terms on general (in particular non-split) extensions; finite-group counterexamples to the printed formulas and universal proofs for the amended formulas are verified in `Papers/arxiv_2505_01826/Errata.lean` and documented in `## Formalization Notes`. In Section 4.2 (Example 4.2 and its generalization, lines 1914–1927), embedding $\mathbb{Z}/d \le H$ (resp. $\Gamma$) into $\mathrm{Aut}(1_{\mathcal{C}}) \cong \widehat{U(\mathcal{C})}$ requires $H$ (resp. $\Gamma$) to be abelian (refuted for non-abelian $A_5$ in `nonAbelian_gradingGroup_no_monoidalAut_embedding`), and twisting a general $G$-action by a trivial-action 2-cocycle $c \in Z^2(Q, \mathbb{Z}/d)$ also requires the $G$-action to preserve the grading (or fix the chosen character, automatic in Example 4.2; counterexample `nonGradingPreserving_twist_fails_assoc_coherence`).
 
 ## Supporting Library Modules

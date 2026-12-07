@@ -65,10 +65,10 @@ disconnectedness of the set of well-approximable complex numbers.
 
 ## Source correspondence
 
-Coverage of Remark 3.8 (`\label{rem:zero}`, lines 468–470) and Section 3.4
+Coverage of Remark 3.8 (lines 468–470) and Section 3.4
 (`Circles of badly approximable numbers`, lines 500–544) of
 `Lagrange.tex` (`arXiv:2512.06937v1`):
-* `\label{rem:zero}` (lines 468–470):
+* Remark 3.8 (lines 468–470):
   `Papers.arxiv_2512_06937.exists_rat_hermitianQuadPoly_radius_sq`,
   `Papers.arxiv_2512_06937.dense_quotientSubfield_inter_hermitianQuadPoly_zero_left`.
 * Badly approximable numbers, $z \in \mathbb{C} \setminus K$, circles $C(\zeta, r)$, and
@@ -77,17 +77,17 @@ Coverage of Remark 3.8 (`\label{rem:zero}`, lines 468–470) and Section 3.4
   `Papers.arxiv_2512_06937.IsBadlyApproximable.not_mem_quotientSubfield`,
   `Papers.arxiv_2512_06937.complexCircle`,
   `Papers.arxiv_2512_06937.exists_hermitianQuadPoly_complexCircle`.
-* `\label{badcircles}` (lines 506–520):
+* Corollary 3.11 (lines 506–520):
   `Papers.arxiv_2512_06937.forall_mem_complexCircle_isBadlyApproximable_iff_disjoint`,
   `Papers.arxiv_2512_06937.exists_not_isBadlyApproximable_mem_complexCircle_iff`,
   `Papers.arxiv_2512_06937.forall_mem_complexCircle_isBadlyApproximable_iff`.
-* `\label{rem3.12}` (lines 523–527):
+* Remark 3.12 (lines 523–527):
   `Papers.arxiv_2512_06937.isBadlyApproximable_of_norm_sq_eq_of_mod_1848`,
   `Papers.arxiv_2512_06937.isBadlyApproximable_of_norm_sq_eq_inv_of_mod_1848`,
   `Papers.arxiv_2512_06937.forall_mem_complexCircle_sqrt_1847`.
-* `\label{rem3.13}` (lines 529–533):
+* Remark 3.13 (lines 529–533):
   `Papers.arxiv_2512_06937.exists_separating_badlyApproximable_complexCircle`.
-* Well-approximable numbers and `\label{well-appr}` (lines 535–543):
+* Well-approximable numbers and Corollary 3.14 (lines 535–543):
   `Papers.arxiv_2512_06937.IsWellApproximable`,
   `Papers.arxiv_2512_06937.isTotallyDisconnected_setOf_isWellApproximable`.
 
@@ -718,6 +718,7 @@ approximable with respect to $\Gamma$. -/
 theorem exists_separating_badlyApproximable_complexCircle
     (Γ : Subring ℂ) [IsDiscreteEuclideanSubring Γ] {z w : ℂ} (hzw : z ≠ w) :
     ∃ ζ ∈ quotientSubfield Γ, ∃ r > (0 : ℝ),
+      z ∉ complexCircle ζ r ∧ w ∉ complexCircle ζ r ∧
       connectedComponentIn (complexCircle ζ r)ᶜ z ≠
         connectedComponentIn (complexCircle ζ r)ᶜ w ∧
       (∀ ξ ∈ complexCircle ζ r, IsBadlyApproximable Γ ξ) := by
@@ -790,7 +791,13 @@ theorem exists_separating_badlyApproximable_complexCircle
       rw [h2d3]
       exact Real.sqrt_lt_sqrt hq_pos.le hq_lt_B
     exact h1.trans hwζ
-  refine ⟨ζ, hζ_K, r, hr_pos,
+  have hz_not_mem : z ∉ complexCircle ζ r := by
+    rw [mem_complexCircle_iff_norm_eq hr_pos.le]
+    exact hz_lt_r.ne
+  have hw_not_mem : w ∉ complexCircle ζ r := by
+    rw [mem_complexCircle_iff_norm_eq hr_pos.le]
+    exact hr_lt_w.ne'
+  refine ⟨ζ, hζ_K, r, hr_pos, hz_not_mem, hw_not_mem,
     connectedComponentIn_compl_complexCircle_ne hr_pos.le hz_lt_r hr_lt_w, ?_⟩
   refine (forall_mem_complexCircle_isBadlyApproximable_iff hζ_K hr_pos ⟨q, hr_sq⟩).mpr ?_
   exact ⟨m, n, coprime_1848_mul_add_1847_pow u s, hr_sq.trans hq_cast,
@@ -803,7 +810,7 @@ theorem isTotallyDisconnected_setOf_isWellApproximable
     IsTotallyDisconnected {z : ℂ | IsWellApproximable Γ z} := by
   intro t ht hpre z hz w hw
   by_contra hzw
-  obtain ⟨ζ, -, r, -, hcomp_ne, hbad⟩ :=
+  obtain ⟨ζ, -, r, -, -, -, hcomp_ne, hbad⟩ :=
     exists_separating_badlyApproximable_complexCircle Γ hzw
   have ht_compl : t ⊆ (complexCircle ζ r)ᶜ :=
     fun ξ hξ hcirc ↦ isWellApproximable_iff.mp (ht hξ) (hbad ξ hcirc)

@@ -26,9 +26,8 @@ public import TauCeti.Probability.Process.StoppedValue
 /-!
 # Finite-Horizon Optimal Stopping Policy and Negative Expected Utility Drift
 
-This module formalizes Section 4.1 (`\label{prop:structure}` and
-`\label{prop:diminishing_returns}`) and Appendix A.2 of Qian Qi, *"Optimal Depth of Neural
-Networks"* (`arXiv:2506.16862v1`).
+This module formalizes Section 4.1 (Proposition 4.2 and Proposition 4.3) and Appendix A.2 of
+Qian Qi, *"Optimal Depth of Neural Networks"* (`arXiv:2506.16862v1`).
 
 For a fixed pre-trained Residual Network `h_{l+1} = h_l + f_l(h_l)` over an input probability
 space `(Ω, P)` taking values in a real normed space `E`, with utility `g : E → ℝ`, per-layer cost
@@ -71,9 +70,9 @@ space `(Ω, P)` taking values in a real normed space `E`, with utility `g : E �
 
 ## Source correspondence
 
-All labels below refer to `neurips_2025.tex`:
+All references below refer to `neurips_2025.tex`:
 
-* Section 4.1 (`\label{prop:structure}`, `\eqref{eq:optimal_rule}`): `deterministicValueFn`,
+* Section 4.1 (Proposition 4.2, Eq. (7)): `deterministicValueFn`,
   `deterministicValueFn_def`, `deterministicValueFn_self`, `deterministicValueFn_of_ge`,
   `deterministicValueFn_of_lt`, `le_deterministicValueFn`, `measurable_deterministicValueFn`,
   `integrable_deterministicValueFn`, `resnetSnellEnvelope_ae_eq_deterministicValueFn`,
@@ -92,7 +91,7 @@ All labels below refer to `neurips_2025.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped MeasureTheory NNReal ENNReal ProbabilityTheory
@@ -113,7 +112,6 @@ private noncomputable def deterministicValueAux {E : Type*} [Add E]
 /-- Deterministic backward dynamic programming value function `v_l : E → ℝ` for horizon `L`,
 defined by `v_L(h) = g(h) - c * L` and `v_l(h) = max (g(h) - c * l) (v_{l+1}(h + f_l(h)))` for
 `l < L`. -/
-@[no_expose]
 noncomputable def deterministicValueFn {E : Type*} [Add E]
     (f : ℕ → E → E) (g : E → ℝ) (c : ℝ) (L l : ℕ) (h : E) : ℝ :=
   if l ≤ L then deterministicValueAux f g c L (L - l) h else g h - c * (l : ℝ)

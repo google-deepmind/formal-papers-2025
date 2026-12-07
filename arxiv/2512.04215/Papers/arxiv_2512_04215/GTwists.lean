@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marzia Mazzotta, Paola Stefanelli,
    Magdalena Wiertel, "Quasi racks, quasi bijective and quasi non-degenerate set-theoretic
-   solutions of the Yang-Baxter equation", arXiv:2512.04215 (v1),
+   solutions of the Yang-Baxter equation", arXiv:2512.04215 (v2),
    https://arxiv.org/abs/2512.04215, DOI: https://doi.org/10.1142/s0219498827501982. Original
    paper copyright (c) 2026 Marzia Mazzotta, Paola Stefanelli, Magdalena Wiertel, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -16,9 +16,9 @@ public import Papers.arxiv_2512_04215.DerivedShelves
 /-!
 # Generalized Twists and Quasi Left Non-Degenerate Solutions
 
-This module formalizes Section 4 (`\label{sec:twists}`, lines 2055–2305) of Mazzotta, Stefanelli,
+This module formalizes Section 4 (lines 2055–2305) of Mazzotta, Stefanelli,
 and Wiertel, *Quasi racks, quasi bijective and quasi non-degenerate set-theoretic solutions of the
-Yang--Baxter equation* (`arXiv:2512.04215v1`), characterizing quasi left non-degenerate
+Yang--Baxter equation* (`arXiv:2512.04215v2`), characterizing quasi left non-degenerate
 set-theoretic solutions satisfying conditions (A), (B), and (C) via generalized twists (`g`-twists)
 on shelves.
 
@@ -52,13 +52,12 @@ on shelves.
 
 ## Source correspondence
 
-- `arXiv:2512.04215v1`, Section 4 (`\label{sec:twists}`, lines 2055–2305):
-  - Lemma 4.1 (`\label{lemma_hom_varphi}`, lines 2066–2086): `relIdem_map_act`, `relInv_map_act`,
+- `arXiv:2512.04215v2`, Section 4 (lines 2055–2305):
+  - Lemma 4.1 (lines 2066–2086): `relIdem_map_act`, `relInv_map_act`,
     `relIdemHom`, `relInvHom`.
-  - Definition 4.2 (`\label{def:generalized_twist}`,
-    lines 2092–2103): `IsGTwistPrecond`, `IsGTwist`, `gTwistMap`,
+  - Definition 4.2 (lines 2092–2103): `IsGTwistPrecond`, `IsGTwist`, `gTwistMap`,
     `exists_unamended_gtwist_not_isQuasiLeftNondegenerate`.
-  - Theorem 4.3 (`\label{le:lndsol}`, lines 2119–2276):
+  - Theorem 4.3 (lines 2119–2276):
     `isQuasiLeftNondegenerate_condABC_gTwistMap_iff`, `derivedShelfOp_gTwistMap`,
     `DerivedShelf.leftTwist`, `DerivedShelf.isGTwist_leftTwist`,
     `DerivedShelf.gTwistMap_leftTwist`, `exists_gTwist_of_condABC`,
@@ -69,8 +68,8 @@ on shelves.
 
 ## Formalization Notes
 
-1. In Definition 4.2 (`\label{def:generalized_twist}`, lines 2092–2103) and Theorem 4.3
-   (`\label{le:lndsol}`, lines 2119–2129), the printed hypotheses omit
+1. In Definition 4.2 (lines 2092–2103) and Theorem 4.3
+   (lines 2119–2129), the printed hypotheses omit
    $\varphi_a^0 \circ \varphi_b = \varphi_b \circ \varphi_a^0$ for all $a, b \in X$, which is part
    of `IsQuasiLeftNondegenerate` for $r_\varphi$ and is used implicitly on line 2131;
    `exists_unamended_gtwist_not_isQuasiLeftNondegenerate` refutes the unamended converse on
@@ -208,9 +207,10 @@ end RelInvHom
 section GTwistDefs
 variable {X : Type*} [Shelf X]
 
-/-- Precondition `\label{L0-com}` on $\varphi : X \to X \to X$ over a shelf $(X, \triangleright)$:
-each $\varphi_a$ admits a commuting relative inverse, $\varphi_a^0 \circ L_b = L_b \circ
-\varphi_a^0$, $\varphi_{\varphi_a(b)}^0 = \varphi_a^0 \circ \varphi_b^0$, and
+/-- Precondition (4) (Definition 4.2, lines 2092–2097) on $\varphi : X \to X \to X$ over a shelf
+$(X, \triangleright)$: each $\varphi_a$ admits a commuting relative inverse,
+$\varphi_a^0 \circ L_b = L_b \circ \varphi_a^0$,
+$\varphi_{\varphi_a(b)}^0 = \varphi_a^0 \circ \varphi_b^0$, and
 $\varphi_{\varphi_a^0(b)}^0(\varphi_a^0(b) \triangleright a) = b \triangleright a$. -/
 def IsGTwistPrecond (φ : X → X → X) : Prop :=
   (∀ a : X, Function.HasRelInv (φ a)) ∧
@@ -296,7 +296,7 @@ end GTwistDefs
 
 /-- Counterexample on the 2-element trivial shelf `Shelf.Trivial Bool`: the constant-left family
 $\varphi_a(b) = a$ satisfies `IsGTwistPrecond φ`, preserves $\triangleright$, and satisfies
-`\label{eq:varphi}`, yet $r_\varphi(a, b) = (a, a)$ is not `IsQuasiLeftNondegenerate` because
+equation (5) (line 2098), yet $r_\varphi(a, b) = (a, a)$ is not `IsQuasiLeftNondegenerate` because
 $\varphi_a^0 \circ \varphi_b \neq \varphi_b \circ \varphi_a^0$. -/
 theorem exists_unamended_gtwist_not_isQuasiLeftNondegenerate :
     ∃ φ : Shelf.Trivial Bool → Shelf.Trivial Bool → Shelf.Trivial Bool,

@@ -23,27 +23,27 @@ This module formalizes the classical perturbation bounds from Appendix A and App
 with the main spectrum-adaptive contour bootstrapping perturbation bound for symmetric positive
 definite (and rank-deficient positive semidefinite) matrices under standard Lean axioms:
 1. Classical Weyl eigenvalue and singular-value perturbation inequalities (Appendix G).
-2. Classical Eckart–Young–Mirsky low-rank perturbation bound (`\label{EY}`, Appendix G).
+2. Classical Eckart–Young–Mirsky low-rank perturbation bound (Theorem G.1, Appendix G).
 3. Full-rank inverse perturbation (`p = n`) and the Eckart–Young–Mirsky–Neumann (EYM–N) baseline
-   bound (`\label{EYN theorem}`, Appendix A, and `\eqref{EYN bound}`).
-4. **Theorem `\label{theo: Apositive}`**: main contour bootstrapping perturbation bound for
+   bound (Theorem A.1, Appendix A, and Eq. (2)).
+4. **Theorem 2.1**: main contour bootstrapping perturbation bound for
    `‖((A + E)⁻¹).truncatedSVD p - (A⁻¹).truncatedSVD p‖` (`1 ≤ p < n`, covering both `δ_{n-p} = 0`
    and `0 < δ_{n-p}`), plus the full-rank specialization `p = n` and unified `1 ≤ p ≤ n` bound.
-5. **Remark `\label{rankdefi}`**: extension to rank-deficient PSD matrices `A` of rank `r`
+5. **Remark 4.7**: extension to rank-deficient PSD matrices `A` of rank `r`
    (`1 ≤ p ≤ r ≤ n`), identifying `A.pinv.truncatedSVD p` and the perturbed Riesz projection of
    `(A + E)†` onto `{λ̃_r, ..., λ̃_{r-p+1}}`, including the boundary case `p = r`.
 
 ## Main declarations
 
 - `weyl_eigenvalues₀_inequality`, `weyl_singularValue_inequality`: Weyl perturbation bounds.
-- `eckartYoungMirsky_perturbation_bound`: Theorem `\label{EY}`.
+- `eckartYoungMirsky_perturbation_bound`: Theorem G.1.
 - `posDef_perturbation_bound_fullRank`: full-rank (`p = n`) inverse perturbation bound.
-- `eyn_posDef_perturbation_bound`: Theorem `\label{EYN theorem}` / `\eqref{EYN bound}`.
-- `posDef_perturbation_bound`, `posDef_perturbation_bound_of_le`: Theorem `\label{theo: Apositive}`
+- `eyn_posDef_perturbation_bound`: Theorem A.1 / Eq. (2).
+- `posDef_perturbation_bound`, `posDef_perturbation_bound_of_le`: Theorem 2.1
   for `1 ≤ p < n` and unified `1 ≤ p ≤ n`.
 - `isHermitian_pinv_eq_cfc_inv`, `psd_pinv_truncatedSVD_eq_cfc`,
   `psd_rankDeficient_contour_perturbation_bound`, `psd_rankDeficient_pinv_perturbation_bound`,
-  `psd_rankDeficient_p_eq_r_contour_perturbation_bound`: Remark `\label{rankdefi}`.
+  `psd_rankDeficient_p_eq_r_contour_perturbation_bound`: Remark 4.7.
 
 ## Source correspondence
 
@@ -81,7 +81,7 @@ theorem weyl_singularValue_inequality {m n : Type*} [Fintype m] [Fintype n] [Dec
     |(A + E).singularValue k - A.singularValue k| ≤ ‖E‖ := by
   simpa [Matrix.spectralNorm_eq_l2OpNorm] using Matrix.abs_singularValue_sub_le (A + E) A k
 
-/-- **Classical Eckart–Young–Mirsky perturbation bound** (`\label{EY}`, `inverse-arxiv.tex`,
+/-- **Classical Eckart–Young–Mirsky perturbation bound** (Theorem G.1, `inverse-arxiv.tex`,
 Appendix G, lines 1906–1912): for arbitrary `A, E : Matrix m n ℝ` and `p : ℕ`,
 `‖(A + E).truncatedSVD p - A.truncatedSVD p‖ ≤ 2 * (A.singularValue p + ‖E‖)`. -/
 theorem eckartYoungMirsky_perturbation_bound {m n : Type*} [Fintype m] [Fintype n]
@@ -139,8 +139,8 @@ theorem posDef_perturbation_bound_fullRank {A E : Matrix ι ι ℝ}
   exact ⟨PaperLib.Matrix.truncatedSVD_of_card_right_le _ le_rfl,
     PaperLib.Matrix.truncatedSVD_of_card_right_le _ le_rfl, hbound1, hbound1.trans hbound2⟩
 
-/-- **Theorem `\label{EYN theorem}` (Eckart–Young–Mirsky–Neumann bound)** (`inverse-arxiv.tex`,
-Appendix A, lines 1349–1354, and `\eqref{EYN bound}`, lines 490–494): for positive definite `A`,
+/-- **Theorem A.1 (Eckart–Young–Mirsky–Neumann bound)** (`inverse-arxiv.tex`,
+Appendix A, lines 1349–1354, and Eq. (2), lines 490–494): for positive definite `A`,
 symmetric `E`, `1 ≤ p < n`, and `4 * ‖E‖ ≤ λ_n`,
 `‖((A + E)⁻¹)_p - A⁻¹_p‖ ≤ 2 * (‖(A + E)⁻¹ - A⁻¹‖ + λ_{n-p}⁻¹) ≤`
 `8 * ‖E‖ / (3 * λ_n^2) + 2 / λ_{n-p}`. -/
@@ -523,11 +523,11 @@ private lemma ne_eigenvalues_on_frontier_of_ne {ι : Type*} [Fintype ι] [Decida
 
 end ContourHelpers
 
-/-! ### 4. Main Positive-Definite Contour Perturbation Theorem (`theo: Apositive`) -/
+/-! ### 4. Main Positive-Definite Contour Perturbation Theorem (Theorem 2.1) -/
 
 section MainPosDefTheorem
 
-/-- **Theorem `\label{theo: Apositive}` (Main perturbation bound for positive definite matrices)**
+/-- **Theorem 2.1 (Main perturbation bound for positive definite matrices)**
 (`inverse-arxiv.tex`, lines 509–517): for real symmetric PD `A`, symmetric `E`, `1 ≤ p < n`, and
 `4 * ‖E‖ ≤ min λ_n δ_{n-p}` (covering both `δ_{n-p} = 0` and `0 < δ_{n-p}`),
 `‖((A + E)⁻¹).truncatedSVD p - (A⁻¹).truncatedSVD p‖ ≤`
@@ -641,7 +641,7 @@ theorem posDef_perturbation_bound {ι : Type*} [Fintype ι] [DecidableEq ι] [No
     rw [← hAh.minEigenvalue_eq_eigenvalues₀_last, ← hAh.maxEigenvalue_def] at hf1
     exact hF.trans (hboot.trans hf1)
 
-/-- **Theorem `\label{theo: Apositive}` (Unified PD perturbation bound for `1 ≤ p ≤ n`)**
+/-- **Theorem 2.1 (Unified PD perturbation bound for `1 ≤ p ≤ n`)**
 (`inverse-arxiv.tex`, lines 509–524): combines `posDef_perturbation_bound_fullRank` (`p = n`) and
 `posDef_perturbation_bound` (`1 ≤ p < n`) for all `1 ≤ p ≤ Fintype.card ι`. -/
 theorem posDef_perturbation_bound_of_le {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
@@ -773,7 +773,7 @@ theorem isHermitian_pinv_eq_cfc_inv {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Identification of `A.pinv.truncatedSVD p` with the spectral Riesz projection
 `cfc (fun s : ℝ ↦ if x₀ < s ∧ s < x₁ then s⁻¹ else 0) A` for a PSD matrix `A` of rank `r` when
-`1 ≤ p < r ≤ n` and `0 < δ_{r-p}` (`inverse-arxiv.tex`, Remark `\label{rankdefi}`, lines
+`1 ≤ p < r ≤ n` and `0 < δ_{r-p}` (`inverse-arxiv.tex`, Remark 4.7, lines
 974–976). -/
 theorem psd_pinv_truncatedSVD_eq_cfc {ι : Type*} [Fintype ι] [DecidableEq ι]
     {A : Matrix ι ι ℝ} (hA : A.PosSemidef) {p r : ℕ}
@@ -925,7 +925,7 @@ theorem psd_pinv_truncatedSVD_eq_cfc {ι : Type*} [Fintype ι] [DecidableEq ι]
       simp [hnot2]
   · simp [hij]
 
-/-- **Remark `\label{rankdefi}` (Rank-Deficient PSD Contour Perturbation Bound)**
+/-- **Remark 4.7 (Rank-Deficient PSD Contour Perturbation Bound)**
 (`inverse-arxiv.tex`, lines 974–976): for a symmetric PSD matrix `A` of rank `r` (`1 ≤ p < r ≤ n`),
 symmetric perturbation `E`, and `4 * ‖E‖ ≤ min λ_r δ_{r-p}`, the Riesz spectral projections
 `cfc (fun s ↦ if x₀ < s ∧ s < x₁ then s⁻¹ else 0) A` and
@@ -1177,7 +1177,7 @@ theorem psd_rankDeficient_contour_perturbation_bound {ι : Type*} [Fintype ι] [
 
 /-- Direct truncated-pseudoinverse perturbation corollary of
 `psd_rankDeficient_contour_perturbation_bound` under positive eigengap `0 < δ_{r-p}`
-(`inverse-arxiv.tex`, Remark `\label{rankdefi}`, lines 974–976). -/
+(`inverse-arxiv.tex`, Remark 4.7, lines 974–976). -/
 theorem psd_rankDeficient_pinv_perturbation_bound {ι : Type*} [Fintype ι] [DecidableEq ι]
     {A E : Matrix ι ι ℝ} (hA : A.PosSemidef) (hE : E.IsHermitian) {p r : ℕ}
     (hrank : A.rank = r) (hp1 : 1 ≤ p) (hpr : p < r) (hr_le : r ≤ Fintype.card ι)
@@ -1281,8 +1281,8 @@ private lemma contourF1_rankR_eq_bound {ι : Type*} [Fintype ι] [DecidableEq ι
     _ = 4 * ‖E‖ / (hA.eigenvalues₀ ⟨r - 1, by omega⟩) ^ 2 +
           ‖E‖ / (hA.eigenvalues₀ ⟨0, by omega⟩) ^ 2 := by ring
 
-/-- **Remark `\label{rankdefi}` (Boundary case `p = r` for Rank-Deficient PSD Matrices)**
-(`inverse-arxiv.tex`, Remark `\label{rankdefi}`, lines 974–976): for a symmetric PSD matrix `A` of
+/-- **Remark 4.7 (Boundary case `p = r` for Rank-Deficient PSD Matrices)**
+(`inverse-arxiv.tex`, Remark 4.7, lines 974–976): for a symmetric PSD matrix `A` of
 rank `r` (`1 ≤ r ≤ n`), symmetric perturbation `E`, and `4 * ‖E‖ ≤ λ_r`, on `[λ_r / 2, 2 * λ_1]`
 with `f(s) = s⁻¹` inside `(λ_r / 2, 2 * λ_1)` and `0` outside:
 `‖cfc f (A + E) - cfc f A‖ ≤ 4 * ‖E‖ / λ_r^2 + ‖E‖ / λ_1^2`,

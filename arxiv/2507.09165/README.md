@@ -1,5 +1,7 @@
 # Factorization-free Orthogonal Projection onto the Positive Semidefinite Cone with Composite Polynomial Filtering
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical foundations and algorithms of Kang, Han, Groudiev, and Yang (`arXiv:2507.09165`, 2025), verified strictly **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms. All declarations live inside `namespace Papers.arxiv_2507_09165` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`Matrix.SymmFrobenius`, `ProperCone.psdCone`, `IsHermitian`, `cfc`, `Polynomial.IsOdd`, `Polynomial.degreeLE`, `Lagrange.interpolate`).
 
 ## Formalization Notes
@@ -27,7 +29,7 @@ Lean 4 formalization of the mathematical foundations and algorithms of Kang, Han
 - **Title**: *Factorization-free Orthogonal Projection onto the Positive Semidefinite Cone with Composite Polynomial Filtering*
 - **Author(s)**: Shucheng Kang, Haoyu Han, Antoine Groudiev, Heng Yang
 - **Copyright**: Copyright © 2025 Shucheng Kang, Haoyu Han, Antoine Groudiev, Heng Yang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.09165 (`arXiv:2507.09165`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2507.09165 (`arXiv:2507.09165v2`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adwait Datar, Nihat Ay, "Convergence
-   Properties of Natural Gradient Descent for Minimizing KL Divergence", arXiv:2504.19259 (v1),
+   Properties of Natural Gradient Descent for Minimizing KL Divergence", arXiv:2504.19259 (v2),
    https://arxiv.org/abs/2504.19259. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
 # Robustness of Natural and Euclidean Gradient Descent to Multiplicative and Additive Noise
 
 Noise robustness of linearized discrete-time Euclidean (`η`-, `θ`-coordinate) and Fisher–Rao
-natural gradient descent on `openSimplex n` from `arXiv:2504.19259v1` under standard Lean axioms
+natural gradient descent on `openSimplex n` from `arXiv:2504.19259v2` under standard Lean axioms
 (`Discrete-time_analsyis.tex` lines 74–124, `proofs.tex` lines 212–301): relative deterministic
 noise (`quadRelPerturbedTraj`, `tendsto_quadRelPerturbedTraj_of_opNorm_lt`,
 `destabilizingPerturbation`, `thm_robustness`) and additive i.i.d. random noise

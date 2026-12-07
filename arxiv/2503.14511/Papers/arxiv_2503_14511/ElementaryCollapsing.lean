@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ramón H. Ruiz-Medina, Victor M. Lara-Gómez,
-   "Green relations over finite monoids of $G$-equivariant functions", arXiv:2503.14511v1,
-   https://arxiv.org/abs/2503.14511v1. Public domain dedication under CC0 1.0
+   "Green relations over finite monoids of $G$-equivariant functions", arXiv:2503.14511v2,
+   https://arxiv.org/abs/2503.14511v2. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -54,7 +54,7 @@ monoid $\mathrm{End}_G(X)$ of $G$-equivariant endomorphisms under standard Lean 
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2503.14511v1`), Section 3:
+- `main.tex` (`arXiv:2503.14511v2`), Section 3:
   - Definition 13: elementary collapsing of type $(H, [K]_{N_H})$ (`collapsingKernel`,
     `IsElementaryCollapsingWitness`, `IsElementaryCollapsing`, `IsSomeElementaryCollapsing`).
   - Proposition 15: `exists_witness_isElementaryCollapsing_iff` and
@@ -72,7 +72,7 @@ monoid $\mathrm{End}_G(X)$ of $G$-equivariant endomorphisms under standard Lean 
 
 ## Formalization notes
 
-- In Section 3 of `main.tex` (`arXiv:2503.14511v1`), Propositions 20 and 21 for
+- In Section 3 of `main.tex` (`arXiv:2503.14511v2`), Propositions 20 and 21 for
   `[x ↦ y'] * [x ↦ y] = [x ↦ y]` and `[x ↦ y] * [y ↦ x] = [x ↦ y]`
   assume only that the transformations exist (`G_x ≤ G_y`), omitting the hypothesis `Gx ≠ Gy`
   used in their proofs. When `Gx = Gy`, `[x ↦ y][y ↦ x] = 1` (`elemTrans_mul_symm_of_orbit_eq`),

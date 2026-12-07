@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2512.03333"
     source_category: "arxiv"
     arxiv: "2512.03333"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     venue: "arXiv quant-ph (2025)"
     note: "source_tarball_sha256=9caf9298e3c78563006d7a14d9e85a2d219d683bfd042e0fba2fe39d0c651ccc"
 

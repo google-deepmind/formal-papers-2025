@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2508.09143v3`
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 This formalization targets `arXiv:2508.09143v3` (`2026_jogo.tex`) and follows its compiled statement numbering (Definitions 1–3, Lemma 1, Proposition 2, Lemma 3, Lemma 4, Proposition 5, Proposition 6, Corollary 7, Proposition 8, Lemma 9, and Proposition 10). All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

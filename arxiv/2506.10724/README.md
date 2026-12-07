@@ -1,5 +1,7 @@
 # Detecting Transitions from Steady States to Chaos with Gamma Distribution
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization of Haiyan Wang and Ying Wang, *Detecting transitions from steady states to chaos with gamma distribution* (`arXiv:2506.10724v1`, compiled TeX `chaos4-15.tex`, lines 1–1009), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) using canonical Mathlib, TauCeti, and PaperLib carriers.
 
 ## Formalization Notes

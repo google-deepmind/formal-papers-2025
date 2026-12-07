@@ -1,16 +1,18 @@
-# Nested Stochastic Algorithm for Generalized Sinkhorn Distance-Regularized DRO (`arXiv:2503.22923v1`)
+# Nested Stochastic Algorithm for Generalized Sinkhorn Distance-Regularized DRO (`arXiv:2503.22923v2`)
 
-This directory contains a complete, `sorry`-free Lean 4 formalization of the mathematical definitions, assumptions, propositions, lemmas, theorems, corollaries, stochastic algorithms, and divergence conjugate characterizations of `arXiv:2503.22923v1` inside `namespace Papers.arxiv_2503_22923` (umbrella module `Papers/arxiv_2503_22923.lean`). Every declaration is proved strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This directory contains a complete, `sorry`-free Lean 4 formalization of the mathematical definitions, assumptions, propositions, lemmas, theorems, corollaries, stochastic algorithms, and divergence conjugate characterizations of `arXiv:2503.22923v2` inside `namespace Papers.arxiv_2503_22923` (umbrella module `Papers/arxiv_2503_22923.lean`). Every declaration is proved strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-All notes below refer to the compiled LaTeX source `main.tex` of Yufeng Yang, Yi Zhou, and Zhaosong Lu, *"Nested Stochastic Algorithm for Generalized Sinkhorn distance-Regularized Distributionally Robust Optimization"*, `arXiv:2503.22923v1` (submitted `2025-06-26`). Each item pairs the amended theorem(s) proved under standard Lean axioms with a concrete counterexample in `Papers/arxiv_2503_22923/Counterexamples.lean` satisfying all standing assumptions (`Assumption1` and `Assumption2`) on `EuclideanSpace ℝ (Fin 2)` and `Bool`.
+All notes below refer to the compiled LaTeX source `main.tex` of Yufeng Yang, Yi Zhou, and Zhaosong Lu, *"Nested Stochastic Algorithm for Generalized Sinkhorn distance-Regularized Distributionally Robust Optimization"*, `arXiv:2503.22923v2` (submitted `2025-06-26`). Each item pairs the amended theorem(s) proved under standard Lean axioms with a concrete counterexample in `Papers/arxiv_2503_22923/Counterexamples.lean` satisfying all standing assumptions (`Assumption1` and `Assumption2`) on `EuclideanSpace ℝ (Fin 2)` and `Bool`.
 
 ---
 
 ### 1. Missing Factor $\lambda$ Multiplying $c(\zeta, \xi)$ in Gradient Displays
 
-- **Source location (`arXiv:2503.22923v1`)**: Eq. (10) (`main.tex:457–460`), Lemma 2 (`main.tex:501`), Eq. (13) (`main.tex:542–544`), Appendix H (`main.tex:1219, 1224`), Appendix K (`main.tex:1364–1382`), and Appendix L (`main.tex:1420`).
+- **Source location (`arXiv:2503.22923v2`)**: Eq. (10) (`main.tex:457–460`), Lemma 2 (`main.tex:501`), Eq. (13) (`main.tex:542–544`), Appendix H (`main.tex:1219, 1224`), Appendix K (`main.tex:1364–1382`), and Appendix L (`main.tex:1420`).
 - **Source statement vs. objective definition**: The dual formulation Eq. (3) (`main.tex:267`) and inner objective Eq. (5) (`main.tex:310`, `452`) define the inner integrand with argument $(\ell(x; \xi) - \lambda c(\zeta, \xi) - \eta) / (\lambda \beta)$, and the variance proofs in Appendix I (`main.tex:1258–1262`) and Appendix L (`main.tex:1437–1450`, `1481–1496`) differentiate this $\lambda$-scaled expression. However, the displayed stochastic gradient estimators Eq. (10) and Eq. (13) write $(\ell(x; \xi_i) - c(\zeta, \xi_i) - \eta) / (\lambda \beta)$ without the factor $\lambda$ multiplying $c(\zeta, \xi_i)$.
 - **Formalization & counterexample**:
   - `innerGradSample`, `innerMiniBatchGrad`, `outerGradSample`, and `outerMiniBatchGrad` in `Papers/arxiv_2503_22923/Defs.lean` retain $\lambda c(\zeta, \xi)$, making `innerMiniBatchGrad` and `outerMiniBatchGrad` genuinely unbiased estimators of $\nabla_2 \mathcal{L}_\zeta(x, \eta)$ and $\nabla_1 \mathcal{L}_\zeta(x, \eta)$ (`innerMiniBatchGrad_unbiased`, `hasDerivAt_dualInnerObj`, `gradPsi_eq_outerGradExact_of_isMinOn`).
@@ -20,7 +22,7 @@ All notes below refer to the compiled LaTeX source `main.tex` of Yufeng Yang, Yi
 
 ### 2. Step-Size Saturation Floor in Inner SGD (Corollary 1)
 
-- **Source location (`arXiv:2503.22923v1`)**: Corollary 1 (`main.tex:517–523`) and Appendix J (`main.tex:1290–1297`).
+- **Source location (`arXiv:2503.22923v2`)**: Corollary 1 (`main.tex:517–523`) and Appendix J (`main.tex:1290–1297`).
 - **Note**: Corollary 1 sets $\alpha_d = \min\{1/K', \tilde{\varepsilon}^2 / (R_2 K')\}$ (or $\min\{1/K', \tilde{\varepsilon}^2 / (2 R_2 K')\}$ in `main.tex:1293`) with $\tilde{B} = 1$ and states that $D \ge 8 \widehat{\Delta} K' R_2 \tilde{\varepsilon}^{-4}$ iterations suffice for $\mathbb{E}|\nabla_2 \mathcal{L}_\zeta(x, \eta_x^{\tilde{d}}(\zeta))|^2 \le \tilde{\varepsilon}^2$. In the telescoping bound $\frac{2\widehat{\Delta}}{\alpha D} + K' \alpha R_2$, when $\tilde{\varepsilon}^2 > R_2$ (or $\tilde{\varepsilon}^2 > 2 R_2$ for the Appendix J step size) the minimum step size saturates at $\alpha = 1/K'$, so bounding $\frac{2\widehat{\Delta}}{\alpha D} = \frac{2\widehat{\Delta} K'}{D} \le \frac{\tilde{\varepsilon}^2}{2}$ additionally requires the step-size floor $D \ge 4 \widehat{\Delta} K' \tilde{\varepsilon}^{-2}$.
 - **Formalization & counterexample**:
   - `Papers.arxiv_2503_22923.innerSgd_convergence_repaired` (`InnerSGD.lean`) proves $\mathbb{E}|\nabla_2 \mathcal{L}_\zeta|^2 \le \tilde{\varepsilon}^2$ for all $\tilde{\varepsilon} > 0$ under $D \ge \max\{4 \widehat{\Delta} K' \tilde{\varepsilon}^{-2}, 8 \widehat{\Delta} K' R_2 \tilde{\varepsilon}^{-4}\}$, while `Papers.arxiv_2503_22923.innerSgd_convergence_of_le_R2` proves the stated single bound $D \ge 8 \widehat{\Delta} K' R_2 \tilde{\varepsilon}^{-4}$ in the small-tolerance regime $\tilde{\varepsilon}^2 \le R_2$.
@@ -30,7 +32,7 @@ All notes below refer to the compiled LaTeX source `main.tex` of Yufeng Yang, Yi
 
 ### 3. Single-$\zeta$ Outer Mini-Batch Second-Moment Bound (Lemma 5)
 
-- **Source location (`arXiv:2503.22923v1`)**: Lemma 5 (`main.tex:595–604`) and Appendix L (`main.tex:1525–1531`).
+- **Source location (`arXiv:2503.22923v2`)**: Lemma 5 (`main.tex:595–604`) and Appendix L (`main.tex:1525–1531`).
 - **Note**: Algorithm 2 (`main.tex:564`) and Eq. (13) (`main.tex:542`) draw a single outer sample $\zeta \sim \mathbb{P}$ together with a mini-batch $\{\xi_i\}_{i=1}^B \sim \nu^{\otimes B}$ per outer step. In Appendix L (`main.tex:1523–1530`), the total single-sample variance $R_1 + 10\varepsilon^2 = (R_{1,\xi} + 8\varepsilon^2) + (R_{1,\zeta} + 2\varepsilon^2)$ is divided entirely by $B$. Because $\zeta$ (and $\eta_x^{\tilde{d}}(\zeta)$) is shared across all $B$ inner samples $\xi_1, \dots, \xi_B$, averaging over $\{\xi_i\}_{i=1}^B$ divides only the conditional $\xi$-variance $R_{1,\xi} + 8\varepsilon^2$ by $B$, leaving the $(\zeta, \hat{\eta})$-variance $R_{1,\zeta} + 2\varepsilon^2$ unchanged (note that for $B = 1$, used in Theorem 3, the two expressions coincide).
 - **Formalization & counterexample**:
   - `Papers.arxiv_2503_22923.outerMiniBatchGrad_second_moment_le_repaired` (`OuterVariance.lean`) proves the exact single-$\zeta$ bound $\mathbb{E}\|\hat{g}_t^B\|^2 \le \frac{R_{1,\xi} + 8\varepsilon^2}{B} + (R_{1,\zeta} + 2\varepsilon^2) + \|\mathbb{E}_{\zeta, \hat{\eta}} \nabla_1 \mathcal{L}_\zeta(x, \hat{\eta})\|^2$, `Papers.arxiv_2503_22923.outerGradSample_second_moment_le` recovers the exact $B = 1$ bound $R_1 + 10\varepsilon^2 + \|\dots\|^2$ used in Theorem 3, and `Papers.arxiv_2503_22923.jointOuterMiniBatchGrad_second_moment_le` (`JointBatchSGD.lean`) proves $(R_1 + 10\varepsilon^2)/B + \|\dots\|^2$ when mini-batching $B$ independent $(\zeta_j, \hat{\eta}_j, \xi_j)$ triples.
@@ -40,7 +42,7 @@ All notes below refer to the compiled LaTeX source `main.tex` of Yufeng Yang, Yi
 
 ### 4. Total Iteration Complexity $T \times D = \mathcal{O}(\varepsilon^{-4})$ under Single-$\zeta$ Sampling (Corollary 2)
 
-- **Source location (`arXiv:2503.22923v1`)**: Corollary 2 (`main.tex:625–627`) and Appendix N (`main.tex:1734–1757`).
+- **Source location (`arXiv:2503.22923v2`)**: Corollary 2 (`main.tex:625–627`) and Appendix N (`main.tex:1734–1757`).
 - **Note**: Corollary 2 and Appendix N substitute $B = \Theta(\varepsilon^{-2})$ into the unreduced-$\zeta$ Lemma 5 bound to claim that constant outer step size $\gamma = \min\{(2 K R_1)^{-1}, (4 K)^{-1}\}$ achieves $\mathbb{E}\|\nabla \mathbb{E}_\zeta[\Psi_\zeta(x_{\tilde{t}})]\|^2 \le 7\varepsilon^2 + 5\varepsilon^4$ in $T = \lceil \max\{8\Delta K R_1, 16\Delta K\} \varepsilon^{-2} \rceil = \mathcal{O}(\varepsilon^{-2})$ outer steps, yielding $T \times D = \mathcal{O}(\varepsilon^{-4})$. Under single-$\zeta$ sampling (Algorithm 2), the unreduced $\zeta$-variance keeps an $\mathcal{O}(1)$ noise floor under $\mathcal{O}(1)$ step sizes, so $B = 1$ with large inner batches yields $T \times D = \mathcal{O}(\varepsilon^{-6})$, while achieving $T \times D = \mathcal{O}(\varepsilon^{-4})$ requires mini-batching $B = \Theta(\varepsilon^{-2})$ independent outer samples $\zeta_j \sim \mathbb{P}$ as well.
 - **Formalization & counterexample**:
   - `Papers.arxiv_2503_22923.nestedSgd_total_complexity`, `Papers.arxiv_2503_22923.nestedSgd_large_inner_batch_end_to_end`, and `Papers.arxiv_2503_22923.nestedSgd_large_inner_batch_complexity` (`NestedComplexity.lean`) prove the $\mathcal{O}(\varepsilon^{-8})$ total sample complexity bound ($B = \tilde{B} = 1$) and $7\varepsilon^2$ stationarity in $T \cdot D = \mathcal{O}(\varepsilon^{-6})$ total iterations with large inner batches for single-$\zeta$ nested SGD (Algorithm 2), while `Papers.arxiv_2503_22923.jointNestedSgd_end_to_end` and `Papers.arxiv_2503_22923.jointNestedSgd_total_iteration_complexity` (`JointBatchSGD.lean`) prove $7\varepsilon^2 + 5\varepsilon^4$ stationarity in $T \cdot D = \mathcal{O}(\varepsilon^{-4})$ total iterations for joint $(\zeta, \xi)$-minibatch nested SGD.
@@ -50,7 +52,7 @@ All notes below refer to the compiled LaTeX source `main.tex` of Yufeng Yang, Yi
 
 ### 5. Normalization Mismatch in the $\chi^2$-Divergence Row of Table 3
 
-- **Source location (`arXiv:2503.22923v1`)**: Appendix D, Table 3 (`main.tex:1018–1028`; compare Remark after Assumption 1, `main.tex:333`).
+- **Source location (`arXiv:2503.22923v2`)**: Appendix D, Table 3 (`main.tex:1018–1028`; compare Remark after Assumption 1, `main.tex:333`).
 - **Note**: The first row of Table 3 pairs the half-scaled $\chi^2$ generator $f(t) = \frac{1}{2}(t - 1)^2$ with the conjugate $f^*(t) = -1 + \frac{1}{4}(t + 2)_+^2$. Over $t \ge 0$, $-1 + \frac{1}{4}(v + 2)_+^2$ is the Legendre–Fenchel conjugate of the unscaled Pearson $\chi^2$ generator $f(t) = (t - 1)^2$, whereas the conjugate of $\frac{1}{2}(t - 1)^2$ over $t \ge 0$ is $-\frac{1}{2} + \frac{1}{2}(v + 1)_+^2$.
 - **Formalization & counterexample**:
   - `Papers.arxiv_2503_22923.fenchelConjNonneg_chiSqGen` and `Papers.arxiv_2503_22923.fenchelConjNonneg_halfChiSqGen` (`DivergenceConjugates.lean`) establish both exact conjugates on $[0, \infty)$, together with KL (`fenchelConjNonneg_klGen`) and smoothed CVaR (`fenchelConjugate_smoothedCvarExt`).
@@ -61,7 +63,7 @@ All notes below refer to the compiled LaTeX source `main.tex` of Yufeng Yang, Yi
 - **Title**: *Nested Stochastic Algorithm for Generalized Sinkhorn distance-Regularized Distributionally Robust Optimization*
 - **Author(s)**: Yufeng Yang, Yi Zhou, Zhaosong Lu
 - **Copyright**: Copyright © 2025 Yufeng Yang, Yi Zhou, Zhaosong Lu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.22923v1 (`arXiv:2503.22923v1`, submitted `2025-06-26`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2503.22923v2 (`arXiv:2503.22923v2`, submitted `2025-06-26`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` form an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -70,11 +72,11 @@ All notes below refer to the compiled LaTeX source `main.tex` of Yufeng Yang, Yi
 
 - **Empirical Sections**: Numerical experiments and empirical ablation plots (`main.tex` §5 and Appendices A–D, except the mathematical conjugate formulas in Table 3) contain no mathematical theorems and are outside formalization scope.
 - **Canonical Upstream Carriers**: Stated directly on `InformationTheory.fDiv` (`PaperLib.InformationTheory.FDivergence.Basic`), `TauCeti.IsCoupling` (`TauCeti.MeasureTheory.OptimalTransport.Coupling`), `MeasureTheory.Measure.quantile` (`TauCeti.Probability.Quantile`), `TauCeti.fenchelConjugate` and `TauCeti.finiteMean` (`TauCeti.Analysis.Convex.{Conjugate,FiniteMean}`), `TauCeti.HasLipschitzGrad` (`PaperLib.Analysis.Optimization.Smoothness`), `Optimization.inexact_descent_step_le` (`PaperLib.Optimization.Minimax.InexactDescent`), `MeasureTheory.Measure.infinitePi`, and real Hilbert / finite-dimensional Euclidean spaces (`EuclideanSpace ℝ (Fin d)`).
-- **Statement Discrepancies & Formalization Notes**: Five statement discrepancies in `arXiv:2503.22923v1` (in the stochastic gradient displays, inner SGD step-size floor, outer mini-batch variance scaling under single-$\zeta$ sampling, total iteration complexity without $\zeta$-minibatching, and the $\chi^2$ row of Table 3) are documented in `## Formalization Notes` alongside both amended theorems and explicit counterexamples on regular instances in `Papers/arxiv_2503_22923/Counterexamples.lean`.
+- **Statement Discrepancies & Formalization Notes**: Five statement discrepancies in `arXiv:2503.22923v2` (in the stochastic gradient displays, inner SGD step-size floor, outer mini-batch variance scaling under single-$\zeta$ sampling, total iteration complexity without $\zeta$-minibatching, and the $\chi^2$ row of Table 3) are documented in `## Formalization Notes` alongside both amended theorems and explicit counterexamples on regular instances in `Papers/arxiv_2503_22923/Counterexamples.lean`.
 
 ## Module Architecture & Source Map
 
-| Module | Lines | Source Correspondence (`main.tex`, `arXiv:2503.22923v1`) | Principal Declarations (`namespace Papers.arxiv_2503_22923`) |
+| Module | Lines | Source Correspondence (`main.tex`, `arXiv:2503.22923v2`) | Principal Declarations (`namespace Papers.arxiv_2503_22923`) |
 |:--- | ---: |:--- |:--- |
 | `Defs.lean` | 643 | Eq. (1), Eq. (2), Examples 1–2, Definition 1, Eq. (3), Eq. (5), Assumptions 1–2, Eq. (10), Eq. (13) | `generalizedSinkhornDist`, `sinkhornPrimalObj`, `sinkhornPrimalValue`, `fenchelConjNonneg`, `dualInnerObj`, `dualPsi`, `dualOuterObj`, `innerGradSample`, `innerMiniBatchGrad`, `outerGradSample`, `outerMiniBatchGrad`, `Assumption1`, `Assumption2`, `generalizedSinkhornDist_lt_top_of_not_ac`, `exists_bool_sinkhorn_lt_top_of_fDiv_eq_top` |
 | `DivergenceConjugates.lean` | 714 | Examples 1–2, Remark after Assumption 1 (L333–336), Appendix Table 3 (L1013–1029) | `ac_of_fDiv_le_ofReal`, `measure_eq_zero_of_fDiv_le_ofReal`, `fDiv_dro_obj_eq_bot_of_not_ac`, `chiSqGen`, `chiSqConj`, `fenchelConjNonneg_chiSqGen`, `hasSmoothMonotoneConj_chiSqConj`, `halfChiSqGen`, `halfChiSqConj`, `fenchelConjNonneg_halfChiSqGen`, `klGen`, `klConj`, `fDiv_klGen`, `fenchelConjNonneg_klGen`, `abs_klConjDeriv_sub_le_of_le`, `smoothedCvarExt`, `smoothedCvarConj`, `fenchelConjugate_smoothedCvarExt`, `hasSmoothMonotoneConj_smoothedCvarConj` |

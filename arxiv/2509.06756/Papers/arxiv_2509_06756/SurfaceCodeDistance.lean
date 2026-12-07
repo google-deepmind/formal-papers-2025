@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yi Tian, Y. Zheng, Xiaoting Wang, Ching-Yi
    Lai, "Enhancing Fault-Tolerant Surface Code Decoding with Iterative Lattice Reweighting",
-   arXiv:2509.06756 (v1), https://arxiv.org/abs/2509.06756. Original paper copyright (c) 2025
+   arXiv:2509.06756 (v2), https://arxiv.org/abs/2509.06756. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,7 +30,7 @@ establish `isCodeDistance_surfaceCSSCode` for all $L \ge 1$ and
 
 ## Source correspondence
 
-- `main_v1.4.tex` (`arXiv:2509.06756v1`, Section IV.A.2, Fig. 1):
+- `main_v1.4.tex` (`arXiv:2509.06756v2`, Section IV.A.2, Fig. 1):
   minimum distance $d = L$ of the $[[L^2 + (L - 1)^2, 1, L]]$ planar surface code and the
   $[[13, 1, 3]]$ instance.
 

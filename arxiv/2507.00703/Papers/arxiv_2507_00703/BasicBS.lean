@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhongxuan Yang, "Variational principles for
    BS dimension under amenable group actions", arXiv:2507.00703,
-   https://arxiv.org/abs/2507.00703v1. Public domain dedication under CC0 1.0
+   https://arxiv.org/abs/2507.00703v2. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -39,7 +39,7 @@ dimension to Pesin–Pitskel topological pressure under continuous group actions
 
 Corresponds to Sections 2.1, 2.3, and `Lemma \ref{cover}` of Zhongxuan Yang, *Variational
 principles for BS dimension under amenable group actions* (`1.tex`,
-`arXiv:2507.00703v1`):
+`arXiv:2507.00703v2`):
 - `Proposition \ref{inter}`: `bsDim_eq_altBSDim`
 - `Proposition \ref{prop 2.21}`: `bsDim_mono`, `bsDim_iUnion_eq_iSup`
 - `Theorem \ref{bowen}`: `pesinPitskelPressure_neg_smul_eq_zero_iff`,

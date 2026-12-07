@@ -730,6 +730,107 @@ theorem isConsistentPerformancePolicy_optCutoffPolicy (V : ℝ) (H : ℕ) :
   · rcases H with _ | H; · simp [cutoffContractedGroupValue, cutoffGroupValue, cutoffSubValue]
     simpa [M.cutoffGroupValue_optCutoffPolicy_of_mem_parts V (Nat.succ_pos H) s hp,
       cutoffContractedGroupValue] using M.cutoffGroupValue_le_opt_of_mem_parts V _ hp P 0 _ s
+/-- A finite-horizon proper Cutoff policy $\pi$ is optimal for $(V, H)$ if it achieves the maximal
+Cutoff value over all general Cutoff policies at every stage $h \le H$, subgroup $m$, state $s$,
+and valid partition $\mathcal P \le Z_V(s)$ (`main.tex:219, 245-248, 263`). -/
+def IsOptimalCutoffPolicy (V : ℝ) (H : ℕ) (π : ProperCutoffHorizon N X Y A) : Prop :=
+  ∀ (h : ℕ), h ≤ H → ∀ (m : Finset N) (s : GroupState X Y m) (P : Finpartition m),
+    P ≤ groupDistPartition V m s → ∀ (μ : GeneralCutoffHorizon m X Y A),
+    M.cutoffStepsVal V μ (Subset.refl m) h (H + 1 - h) s P P ≤ M.cutoffValue V π H h s P
+omit [∀ i, Nonempty (A i)] in
+private lemma cutoffValue_eq_sum_cutoffGroupValue (V : ℝ) (π : ProperCutoffHorizon N X Y A)
+    {H h : ℕ} (hh : h ≤ H) {m : Finset N} (s : GroupState X Y m) (P : Finpartition m) :
+    M.cutoffValue V π H h s P =
+      ∑ p ∈ P.parts.attach, M.cutoffGroupValue V π H h (P.subset p.2) s P := by
+  rw [cutoffValue_def, cutoffSubValue_def]
+  simp only [hh, ↓reduceIte,
+    M.cutoffStepsVal_eq_sum_coarse V (π.toGeneral m) h (H + 1 - h) s le_rfl P]
+  exact sum_congr rfl fun p _ ↦ by
+    rw [cutoffGroupValue_def, cutoffSubValue_def]; simp only [hh, ↓reduceIte]
+/-- Characterization of `IsOptimalCutoffPolicy` via Bellman optimal subgroup values
+`optCutoffStepsGroupVal`. -/
+theorem isOptimalCutoffPolicy_iff_eq_optCutoffStepsGroupVal (V : ℝ) (H : ℕ)
+    (π : ProperCutoffHorizon N X Y A) :
+    M.IsOptimalCutoffPolicy V H π ↔
+      ∀ (h : ℕ), h ≤ H → ∀ (m : Finset N) (s : GroupState X Y m) (P : Finpartition m),
+        P ≤ groupDistPartition V m s → ∀ p (hp : p ∈ P.parts),
+          M.cutoffGroupValue V π H h (P.subset hp) s P =
+            M.optCutoffStepsGroupVal V (H + 1 - h) p (restrictGroupState (P.subset hp) s) := by
+  constructor
+  · intro hopt h hh m s P hP p hp
+    have hge :
+        ∑ q ∈ P.parts.attach,
+          M.optCutoffStepsGroupVal V (H + 1 - h) q.1 (restrictGroupState (P.subset q.2) s) ≤
+        ∑ q ∈ P.parts.attach, M.cutoffGroupValue V π H h (P.subset q.2) s P := by
+      rw [← M.cutoffValue_eq_sum_cutoffGroupValue V π hh s P]
+      have h1 := hopt h hh m s P hP ((M.optCutoffPolicy V H).toGeneral m)
+      have hopt_sum :
+          ∑ q ∈ P.parts.attach,
+            M.optCutoffStepsGroupVal V (H + 1 - h) q.1 (restrictGroupState (P.subset q.2) s) =
+          M.cutoffStepsVal V ((M.optCutoffPolicy V H).toGeneral m) (Subset.refl m)
+            h (H + 1 - h) s P P := by
+        have hv : M.cutoffStepsVal V ((M.optCutoffPolicy V H).toGeneral m) (Subset.refl m)
+            h (H + 1 - h) s P P = M.cutoffValue V (M.optCutoffPolicy V H) H h s P := by
+          simp only [cutoffValue_def, cutoffSubValue_def, hh, ↓reduceIte]
+        rw [hv, M.cutoffValue_eq_sum_cutoffGroupValue V (M.optCutoffPolicy V H) hh s P]
+        exact sum_congr rfl fun q _ ↦
+          (M.cutoffGroupValue_optCutoffPolicy_of_mem_parts V hh s q.2).symm
+      exact hopt_sum.symm ▸ h1
+    have hle : ∀ q ∈ P.parts.attach,
+        M.cutoffGroupValue V π H h (P.subset q.2) s P ≤
+          M.optCutoffStepsGroupVal V (H + 1 - h) q.1 (restrictGroupState (P.subset q.2) s) :=
+      fun q _ ↦ by
+        simpa [cutoffGroupValue_def, cutoffSubValue_def, hh] using
+          M.cutoffGroupValue_le_opt_of_mem_parts V (π.toGeneral m) q.2 P h (H + 1 - h) s
+    exact le_antisymm (hle ⟨p, hp⟩ (mem_attach _ _)) (not_lt.1 fun hlt ↦
+      (sum_lt_sum (fun q hq ↦ hle q hq) ⟨⟨p, hp⟩, mem_attach _ _, hlt⟩).not_ge hge)
+  · intro heq h hh m s P hP μ
+    have hle := M.cutoffGroupValue_le_opt V μ (p := m) (hp := Subset.refl m)
+      (fun q hq ↦ Or.inl (P.subset hq)) P h (H + 1 - h) s
+    have hsum : ∑ q ∈ (P.restrict (Subset.refl m)).parts.attach,
+          M.optCutoffStepsGroupVal V (H + 1 - h) q.1
+            (restrictGroupState (((P.restrict (Subset.refl m)).subset q.2).trans le_rfl) s) =
+        M.cutoffValue V π H h s P := by
+      rw [M.cutoffValue_eq_sum_cutoffGroupValue V π hh s P]
+      refine sum_attach_eq (congrArg Finpartition.parts (restrict_refl_eq P)) fun q hq₁ hq₂ ↦ ?_
+      exact (heq h hh m s P hP q hq₂).symm
+    exact hle.trans_eq hsum
+/-- `optCutoffPolicy` is an `IsOptimalCutoffPolicy` (`main.tex:245-248`). -/
+theorem isOptimalCutoffPolicy_optCutoffPolicy (V : ℝ) (H : ℕ) :
+    M.IsOptimalCutoffPolicy V H (M.optCutoffPolicy V H) := by
+  rw [M.isOptimalCutoffPolicy_iff_eq_optCutoffStepsGroupVal]
+  intro h hh m s P _ p hp
+  exact M.cutoffGroupValue_optCutoffPolicy_of_mem_parts V hh s hp
+lemma IsOptimalCutoffPolicy.cutoffGroupValue_eq_of_mem_parts {M : GeneralizedLIMDP N X Y A}
+    {V : ℝ} {H : ℕ} {π : ProperCutoffHorizon N X Y A}
+    (hopt : M.IsOptimalCutoffPolicy V H π) {h : ℕ} (hh : h ≤ H)
+    {m p : Finset N} (s : GroupState X Y m) {P : Finpartition m}
+    (hP : P ≤ groupDistPartition V m s) (hp : p ∈ P.parts) :
+    M.cutoffGroupValue V π H h (P.subset hp) s P =
+      M.optCutoffStepsGroupVal V (H + 1 - h) p (restrictGroupState (P.subset hp) s) :=
+  (M.isOptimalCutoffPolicy_iff_eq_optCutoffStepsGroupVal V H π).1 hopt h hh m s P hP p hp
+/-- Every `IsOptimalCutoffPolicy` is a `ConsistentPerformancePolicy` (`appendix.tex:438`). -/
+theorem IsOptimalCutoffPolicy.isConsistentPerformancePolicy {M : GeneralizedLIMDP N X Y A}
+    {V : ℝ} {H : ℕ} {π : ProperCutoffHorizon N X Y A}
+    (hopt : M.IsOptimalCutoffPolicy V H π) :
+    M.IsConsistentPerformancePolicy V H π := by
+  have hmis {m} (s : GroupState X Y m) {Q : Finpartition m} (hQ : Q ≤ groupDistPartition V m s)
+      (R : Finpartition m) (h : ℕ) (_ : h ∈ ({0, 1} : Set ℕ))
+      (q : Finset N) (hq : q ∈ Q.parts) : M.cutoffMismatchGroupValue V π H h (Q.subset hq) s Q R ≤
+        cGV M V π H h (Q.subset hq) s Q := by
+    by_cases hh : h ≤ H
+    · rw [hopt.cutoffGroupValue_eq_of_mem_parts hh s hQ hq]
+      simpa [cutoffMismatchGroupValue, cutoffSubValue, hh] using
+        M.cutoffGroupValue_le_opt_of_mem_parts V _ hq R h (H + 1 - h) s
+    · simp [cutoffMismatchGroupValue, cutoffGroupValue, cutoffSubValue, hh]
+  refine ⟨π H, fun m s P P' hP hP' ↦
+    ⟨hmis s hP P', hmis s (hP'.trans hP) P, fun p hp ↦ ?_, fun p hp ↦ ?_⟩⟩
+  · rw [hopt.cutoffGroupValue_eq_of_mem_parts (Nat.zero_le H) s hP hp]
+    simpa [cutoffGroupValue, cutoffSubValue] using
+      M.cutoffGroupValue_le_opt_of_mem_parts V _ hp P 1 (H + 1) s
+  · rcases H with _ | H; · simp [cutoffContractedGroupValue, cutoffGroupValue, cutoffSubValue]
+    simpa [hopt.cutoffGroupValue_eq_of_mem_parts (Nat.succ_pos H) s hP hp,
+      cutoffContractedGroupValue] using M.cutoffGroupValue_le_opt_of_mem_parts V _ hp P 0 _ s
 end BellmanOptimal
 end GeneralizedLIMDP
 namespace StandardLIMDP

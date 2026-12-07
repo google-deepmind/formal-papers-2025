@@ -1,5 +1,7 @@
 # Infinitely many accumulation points of codegree Turán densities (`arXiv:2502.13485v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the paper *Infinitely many accumulation points of codegree Turán densities* by Heng Li, Weichan Liu, Bjarne Schülke, and Wanting Sun (`arXiv:2502.13485v3`, 2026-02-03).
 
 All formalizations are proved completely with zero `sorry`s and solely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms or external axiomatized pillars. A minor statement discrepancy in the source paper's Lemma 2.5 (`main.tex:698-700`), which states `\delta(\mathbb{F}_p^{(k)}(n)) = n/p` instead of the exact value `n/p - (k - 2)` for `k \ge 3`, is disproved, repaired sharply, and documented in `## Formalization Notes`; all downstream theorems in Section 3 hold unconditionally using the sharp bound.

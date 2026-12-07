@@ -23,7 +23,7 @@ This module formalizes the augmented Cholesky covariance estimator, Stein's loss
 link to centered multivariate Gaussian Kullback–Leibler divergence, the block-triangular loss
 decomposition, and the finite-sample optimal (FSOPT) covariance estimator from Section 2.1
 (equations (2)–(3)) and Section 2.2 (equations (8)–(12)) of Olivier Besson, *"Covariance matrix
-estimation in the singular case using regularized Cholesky factor"* (`arXiv:2505.16302v1`), proved
+estimation in the singular case using regularized Cholesky factor"* (`arXiv:2505.16302v2`), proved
 under standard Lean axioms.
 
 ## Main declarations
@@ -52,7 +52,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `reg_chol_singular_arxiv.tex` (`arXiv:2505.16302v1`):
+Corresponds to `reg_chol_singular_arxiv.tex` (`arXiv:2505.16302v2`):
 
 * Section 2.1 (`\subsection{Outline}`):
   * Equation (2): `augmentedCholeskyFactor`, `augmentedCholeskyEstimator`,

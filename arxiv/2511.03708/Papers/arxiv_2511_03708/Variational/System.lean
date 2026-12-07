@@ -51,7 +51,7 @@ and establishes uniqueness and sharp quantitative bounds on the optimal exponent
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.03708v1`):
+From `main.tex` (`arXiv:2511.03708v2`):
 
 - Section 3.4: order-wise lower and upper bounds on `ψ_M^\star`.
 - Section 4.5: nonlinear system characterization of `u^\star`.

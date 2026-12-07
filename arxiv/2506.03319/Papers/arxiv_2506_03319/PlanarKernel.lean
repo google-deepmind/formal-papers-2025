@@ -22,8 +22,8 @@ import Mathlib.Data.Finset.Powerset
 /-!
 # Linear Kernel of Size `39k` for Independent Set Reconfiguration in Planar Graphs
 
-This module completes Section 3.4 (`\label{sec:combining}`) and proves the main theorem
-(Theorem `\label{mainplanarthm}`) of Nicolas Bousquet and Daniel W. Cranston, *A Linear Kernel for
+This module completes Section 3.4 and proves the Main Planar Theorem
+(Theorem 2 / Theorem 19) of Nicolas Bousquet and Daniel W. Cranston, *A Linear Kernel for
 Independent Set Reconfiguration in Planar Graphs* (`arXiv:2506.03319v2`).
 
 ## Main definitions
@@ -35,14 +35,13 @@ Independent Set Reconfiguration in Planar Graphs* (`arXiv:2506.03319v2`).
 
 ## Main results
 
-- `isInducedKernel_planarReducedSet`: **Claim (`L1143`)** proving that Reduction Rules 1, 2, and 3
+- `isInducedKernel_planarReducedSet`: **Claim 29 (`L1143`)** proving that Reduction Rules 1--3
   produce an equivalent induced-subgraph kernel $G[S']$ (`IsInducedKernel G I_s I_t S'`).
 - `card_planarReducedSet_inter_classC2_le`: size bound $|S' \cap \mathcal{C}_2| \le 25 k$
   (`L1145--1198`) via minimal `(Blue, Red)` witness injections onto $I_s$.
-- `main_planar_thm`, `main_planar_thm_dichotomy`: **Theorem `\label{mainplanarthm}`** establishing
+- `main_planar_thm`, `main_planar_thm_dichotomy`: **Theorem 2 / Theorem 19** establishing
   an equivalent induced-subgraph kernel of at most $39 k$ vertices for $\mathrm{ISR\text{-}TJ}$ on
-  planar graphs (parameterized by an explicit $4$-coloring hypothesis `G.Colorable 4`, proved
-  strictly under standard Lean axioms).
+  planar graphs via the Four Color Theorem (`IsTopologicallyPlanar.colorable_four` from `PaperLib`).
 - `main_planar_thm_40k`: unconditional $40 k$ planar kernel proved strictly under standard Lean
   axioms via Thomassen's $5$-colorability theorem (`IsTopologicallyPlanar.colorable_five`).
 - `nonvacuity_main_planar_thm`: non-degenerate joint-hypothesis planar witness (`k = 2`,
@@ -51,8 +50,8 @@ Independent Set Reconfiguration in Planar Graphs* (`arXiv:2506.03319v2`).
 ## Source correspondence
 
 Citing `linear-kernel-planar-SIDMA-revised2.tex`
-(`arXiv:2506.03319v2`), Section 1 (`intro:sec`, Theorem `mainplanarthm`, L92--97) and Section 3.4
-(`sec:combining`, L1086--1202).
+(`arXiv:2506.03319v2`), Section 1 (Theorem 2, L195--199), Section 3.1 (Theorem 19, L625--628), and
+Section 3.4 (L1086--1202).
 -/
 
 public section
@@ -806,7 +805,7 @@ theorem card_planarReducedSet_inter_classC2_le {G : SimpleGraph V} [DecidableRel
 
 end ReductionRules
 
-/-! ### 3. Main Theorem (`\label{mainplanarthm}`): `39k` and `40k` Planar Kernels -/
+/-! ### 3. Main Planar Theorem (Theorem 2 / Theorem 19): `39k` and `40k` Planar Kernels -/
 
 section MainPlanarTheorem
 
@@ -919,35 +918,34 @@ private lemma exists_planar_kernel_of_colorable [Finite V]
               Nat.add_le_add (Nat.add_le_add (Nat.add_le_add hX_le hC1.le) hC2_bd) hC3_le
           _ = (35 + c) * k := by ring
 
-/-- **Theorem `\label{mainplanarthm}` (sharp `39k` planar kernel)**: for every finite topologically
-planar $4$-colorable graph `G` and every pair of $k$-element independent sets `I_s, I_t`, there
-exists an equivalent induced-subgraph kernel `S ⊆ V(G)` (`IsInducedKernel G I_s I_t S`) of
-cardinality at most `39 * k`. -/
+/-- **Theorem 2 / Theorem 19 (sharp `39k` planar kernel)**: for every finite topologically planar
+graph `G` and every pair of $k$-element independent sets `I_s, I_t`, there exists an equivalent
+induced-subgraph kernel `S ⊆ V(G)` (`IsInducedKernel G I_s I_t S`) of cardinality at most `39 * k`
+(via the Four Color Theorem `IsTopologicallyPlanar.colorable_four`). -/
 theorem main_planar_thm [Finite V] {G : SimpleGraph V} (hG : G.IsTopologicallyPlanar)
-    (h4col : G.Colorable 4)
     {I_s I_t : Finset V} {k : ℕ}
     (hIs : G.IsIndepSet (I_s : Set V)) (hIt : G.IsIndepSet (I_t : Set V))
     (hIscard : I_s.card = k) (hItcard : I_t.card = k) :
     ∃ S : Finset V, IsInducedKernel G I_s I_t S ∧ S.card ≤ 39 * k :=
-  exists_planar_kernel_of_colorable hG (c := 4) (by decide) h4col
+  exists_planar_kernel_of_colorable hG (c := 4) (by decide) hG.colorable_four
     hIs hIt hIscard hItcard
 
-/-- **Theorem `\label{mainplanarthm}` (dichotomy form)**: for every finite topologically planar
-$4$-colorable graph `G`, either `I_s` and `I_t` are token-jump reachable in `G`, or there exists an
-equivalent induced-subgraph kernel `S` of cardinality at most `39 * k`. -/
+/-- **Theorem 2 / Theorem 19 (dichotomy form)**: for every finite topologically planar graph `G`,
+either `I_s` and `I_t` are token-jump reachable in `G`, or there exists an equivalent
+induced-subgraph kernel `S` of cardinality at most `39 * k` (via the Four Color Theorem
+`IsTopologicallyPlanar.colorable_four`). -/
 theorem main_planar_thm_dichotomy [Finite V] {G : SimpleGraph V} (hG : G.IsTopologicallyPlanar)
-    (h4col : G.Colorable 4)
     {I_s I_t : Finset V} {k : ℕ}
     (hIs : G.IsIndepSet (I_s : Set V)) (hIt : G.IsIndepSet (I_t : Set V))
     (hIscard : I_s.card = k) (hItcard : I_t.card = k) :
     TokenJumpReachable G I_s I_t ∨
       ∃ S : Finset V, IsInducedKernel G I_s I_t S ∧ S.card ≤ 39 * k :=
-  Or.inr (main_planar_thm hG h4col hIs hIt hIscard hItcard)
+  Or.inr (main_planar_thm hG hIs hIt hIscard hItcard)
 
-/-- **Theorem `\label{mainplanarthm}` (`40k` planar kernel under standard Lean axioms)**: replacing
-the Four Color Theorem with Thomassen's $5$-colorability theorem (`hG.colorable_five`) yields an
-equivalent induced-subgraph kernel of cardinality at most `40 * k` using **only** standard Lean
-axioms (`propext`, `Classical.choice`, `Quot.sound`). -/
+/-- **Theorem 2 / Theorem 19 (`40k` planar kernel under standard Lean axioms)**: replacing the Four
+Color Theorem with Thomassen's $5$-colorability theorem (`hG.colorable_five`) yields an equivalent
+induced-subgraph kernel of cardinality at most `40 * k` using **only** standard Lean axioms
+(`propext`, `Classical.choice`, `Quot.sound`). -/
 theorem main_planar_thm_40k [Finite V] {G : SimpleGraph V} (hG : G.IsTopologicallyPlanar)
     {I_s I_t : Finset V} {k : ℕ}
     (hIs : G.IsIndepSet (I_s : Set V)) (hIt : G.IsIndepSet (I_t : Set V))

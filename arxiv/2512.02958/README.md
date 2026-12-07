@@ -1,5 +1,7 @@
 # Generalized Zykov's Theorem (`arXiv:2512.02958v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Rajat Adak and L. Sunil Chandran, *"Generalized Zykov's Theorem"* (`arXiv:2512.02958v3`), built on canonical graph and simplex carriers from `Mathlib` and `PaperLib` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

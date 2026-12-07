@@ -1,15 +1,17 @@
-# Triangular Isomonodromic Solutions to a Fuchsian System from Superelliptic Curves (`arXiv:2507.10692v1`)
+# Triangular Isomonodromic Solutions to a Fuchsian System from Superelliptic Curves (`arXiv:2507.10692v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Complete Lean 4 formalization of *Triangular isomonodromic solutions to a Fuchsian system from
 superelliptic curves* by Anwar Al Ghabra, Benjamin Piché, and Vasilisa Shramchenko
-(`arXiv:2507.10692v1`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2507.10692v3`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 ## Formalization Notes
 
 This document records mathematical inaccuracies found in compiled statements of Anwar Al Ghabra,
 Benjamin Piché, and Vasilisa Shramchenko, *Triangular isomonodromic solutions to a Fuchsian system
-from superelliptic curves*, `arXiv:2507.10692v1` (`TriangularRHa.tex`).
+from superelliptic curves*, `arXiv:2507.10692v3` (`TriangularRHa.tex`).
 
 ### 1. Section 3, Example 6 (Eq. (19))
 
@@ -63,19 +65,19 @@ from superelliptic curves*, `arXiv:2507.10692v1` (`TriangularRHa.tex`).
 - **Title**: *Triangular isomonodromic solutions to a Fuchsian system from superelliptic curves*
 - **Author(s)**: Anwar Al Ghabra, Benjamin Piché, Vasilisa Shramchenko
 - **Copyright**: Copyright © 2026 Anwar Al Ghabra, Benjamin Piché, Vasilisa Shramchenko (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.10692 (`arXiv:2507.10692v1`); arXiv math-ph (2026)
+- **Source**: https://arxiv.org/abs/2507.10692 (`arXiv:2507.10692v3`); arXiv math-ph (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Verification
 
-Every definition, lemma, theorem, corollary, and worked example in `arXiv:2507.10692v1` is
+Every definition, lemma, theorem, corollary, and worked example in `arXiv:2507.10692v3` is
 formalized under standard Lean axioms without `sorry` or custom axioms, built on genuine compact
 Riemann surface carriers (`TauCeti.PunctureFilling`, `TauCeti.RiemannSurface.OneForm`,
 `TauCeti.IsAnalyticContinuationAlong`, and `Nat.Partition`).
 
-Two minor inaccuracies in `arXiv:2507.10692v1` (the `j`-independence/distinctness claim for the
+Two minor inaccuracies in `arXiv:2507.10692v3` (the `j`-independence/distinctness claim for the
 roots of unity $\epsilon_r$ in Example 6, Eq. (19), and the denominator $s$ instead of $m$ in
 $\nu_{jn\alpha}$ in Section 5.1, Eq. (31)) are documented with formal counterexamples and adjusted
 formulations in `## Formalization Notes`.

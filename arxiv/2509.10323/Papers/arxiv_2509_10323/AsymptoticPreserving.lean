@@ -15,19 +15,20 @@ public import Papers.arxiv_2509_10323.Schemes
 /-!
 # Asymptotic-Preserving Stability and $\varepsilon \to 0$ Limit
 
-Formalizes Section 3 and `\label{thm:AP}` of `arXiv:2509.10323v1`.
+Formalizes Section 3 and Theorem 2.1 of `arXiv:2509.10323v1`.
 
 ## Source correspondence (`article_APNLHJ.tex`)
-- `\label{lem:WBeps}`: `semiTVPhi_eq_equilibrium`, `semiTVMu_eq_equilibrium`,
+- Lemma 3.1: `semiTVPhi_eq_equilibrium`, `semiTVMu_eq_equilibrium`,
   `velQuad_invHopfCole_semiTVPhi_eq`.
-- `\label{lem:MonoTransConstEps}`: `semiTV_mono`, `semiTV_translate`, `semiTV_add_const`.
-- `\label{cor:LipBoundEps}`: `semiTVPhi_abs_sub_sq_le`, `semiTVMu_abs_add_mul_log_le`,
+- Lemma 3.2 (compiled; the source Maximum Principle lemma is suppressed in the compiled PDF):
+  `semiTV_mono`, `semiTV_translate`, `semiTV_add_const`.
+- Corollary 3.3 (compiled): `semiTVPhi_abs_sub_sq_le`, `semiTVMu_abs_add_mul_log_le`,
   `semiTVPhi_lipschitzWith`, `semiTV_bounds_succ`.
-- `\label{lem:LocMinimaEps}`: `exists_nat_abs_le_of_semiTVPhi_eq_semiTVMin`.
-- `\label{rem:convEpsFull}`: `fullAP_eq_equilibrium`, `fullAP_mono`, `fullAP_translate`,
+- Lemma 3.4 (compiled): `exists_nat_abs_le_of_semiTVPhi_eq_semiTVMin`.
+- Remark 1: `fullAP_eq_equilibrium`, `fullAP_mono`, `fullAP_translate`,
   `fullAP_add_const`, `fullAP_abs_sub_sq_le`, `fullAPMu_abs_add_mul_log_le`, `fullAP_lipschitz`,
   `fullAP_bounds_succ`, `exists_nat_abs_le_of_fullAPPhi_eq_fullMin`.
-- `\label{thm:AP}`: `tendsto_semiTV_limitSemiTV`, `tendsto_fullAP_limitFull`.
+- Theorem 2.1: `tendsto_semiTV_limitSemiTV`, `tendsto_fullAP_limitFull`.
 
 ## Formalization Notes
 None.

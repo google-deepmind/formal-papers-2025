@@ -11,14 +11,15 @@ module
 -/
 
 public import Papers.arxiv_2510_08307.SymmetryConstruction
-public import Papers.arxiv_2510_08307.NambuStructures
+
+import Papers.arxiv_2510_08307.NambuStructures
 
 /-!
 # Quasi-Hamiltonian Contractions and Rescaled Generalized Hamiltonian Structure
 
 Formalization of the contraction formulas, multiplier conservation, quasi-generalized Hamiltonian
 characterization, open-dense pointwise rescaling, and global smooth rescaling `𝒥` in Theorem 3.1
-(`\label{T1}`, `\label{MathcalN}`, `main.tex:362-370`, `419-482`) from Section 3 of C. Sardón and
+(`main.tex:362-370`, `419-482`) from Section 3 of C. Sardón and
 X. Zhao, *(Quasi) Hamiltonian Systems and Non-Decomposable Poisson Geometry* (`arXiv:2510.08307v1`),
 proved under standard Lean axioms.
 
@@ -36,8 +37,7 @@ proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2510.08307v1`, Section 3, Theorem 3.1
-  `\label{T1}` `main.tex:358-371` and `\label{MathcalN}` `main.tex:419-482`).
+- `main.tex` (`arXiv:2510.08307v1`, Section 3, Theorem 3.1 `main.tex:358-371`, `419-482`).
 -/
 
 public section
@@ -186,7 +186,7 @@ private lemma bracket_wedgeVectorFields_snoc_of_constants {r : ℕ}
   rw [hsub]; ring
 
 omit [FiniteDimensional ℝ E] [T2Space M] [BoundarylessManifold I M] in
-/-- **Contraction identity (`\label{MathcalN}`, `main.tex:421, 844`)**: if `h₁, …, h_{s-2}` are
+/-- **Contraction identity (`main.tex:420-422, 844`)**: if `h₁, …, h_{s-2}` are
 constants of motion of `Γ`, then `𝒩(df, dh₁, …, dh_{s-2}) = h̃ · Γ(f)`. -/
 theorem bracket_symmetryMultivector_cons {k : ℕ}
     (Γ : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯)
@@ -215,7 +215,7 @@ theorem bracket_symmetryMultivector_snoc {k : ℕ}
     bracket_wedgeVectorFields_snoc_of_constants Γ _ hh f, ← smul_add, ← add_mul,
     ← SmoothMultivector.bracket_add, ← symmetryReducedMultivector_def, ← symmetryMultiplier_def]
 
-/-- **Hamiltonian vector field formula (`\label{MathcalN}`, `main.tex:421-442`)**: for constants of
+/-- **Hamiltonian vector field formula (`main.tex:420-442`)**: for constants of
 motion `h` of `Γ`, the Hamiltonian vector field of `h` with respect to `symmetryMultivector Γ X` is
 `((-1)^{k+3} h̃) • Γ`. -/
 theorem hamiltonianVectorFieldOf_symmetryMultivector {k : ℕ}
@@ -233,18 +233,32 @@ theorem hamiltonianVectorFieldOf_symmetryMultivector {k : ℕ}
   simp only [ContMDiffMap.coe_smul, ContMDiffMap.coe_mul, Pi.smul_apply, Pi.mul_apply,
     smul_eq_mul]; ring
 
-/-- **Theorem 3.1, quasi-generalized Hamiltonian property (`\label{T1}`, `main.tex:368, 442`)**:
-if `h₁, …, h_{s-2}` are constants of motion of `Γ`, then `Γ` is quasi-generalized Hamiltonian with
-respect to `symmetryMultivector Γ X`. -/
-theorem isQuasiGeneralizedHamiltonian_symmetryMultivector {k : ℕ}
+/-- **Theorem 3.1, quasi-generalized Hamiltonian property (`main.tex:362, 368`)**:
+if `h₁, …, h_{s-2}` are constants of motion of `Γ` and `symmetryMultiplier X h` is nonvanishing on
+an open dense subset of the nonempty manifold `M` (Condition 3 of Theorem 3.1), then `Γ` is
+quasi-generalized Hamiltonian with respect to `symmetryMultivector Γ X`. -/
+theorem isQuasiGeneralizedHamiltonian_symmetryMultivector [Nonempty M] {k : ℕ}
     (Γ : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯)
     (X : Fin (k + 5) → Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯)
-    {h : Fin (k + 3) → C^∞⟮I, M; ℝ⟯} (hh : ∀ r : Fin (k + 3), IsConstantOfMotion Γ (h r)) :
-    (symmetryMultivector Γ X).IsQuasiGeneralizedHamiltonian Γ :=
-  ⟨((-1 : ℝ) ^ (k + 3)) • symmetryMultiplier X h, h, hh,
+    {h : Fin (k + 3) → C^∞⟮I, M; ℝ⟯} (hh : ∀ r : Fin (k + 3), IsConstantOfMotion Γ (h r))
+    (hdense : Dense {x : M | symmetryMultiplier X h x ≠ 0}) :
+    (symmetryMultivector Γ X).IsQuasiGeneralizedHamiltonian Γ := by
+  have hdense' : Dense {x : M | (((-1 : ℝ) ^ (k + 3)) • symmetryMultiplier X h) x ≠ 0} := by
+    have hset : {x : M | (((-1 : ℝ) ^ (k + 3)) • symmetryMultiplier X h) x ≠ 0} =
+        {x : M | symmetryMultiplier X h x ≠ 0} := by
+      ext x; have hpow : (-1 : ℝ) ^ (k + 3) ≠ 0 := pow_ne_zero _ (by norm_num)
+      simp [ContMDiffMap.coe_smul, Pi.smul_apply, smul_eq_mul, hpow]
+    rw [hset]; exact hdense
+  have hne : ((-1 : ℝ) ^ (k + 3)) • symmetryMultiplier X h ≠ 0 := by
+    intro h0
+    obtain ⟨x₀, hx₀⟩ := hdense'.nonempty
+    have hx := DFunLike.congr_fun h0 x₀
+    simp only [ContMDiffMap.coe_zero, Pi.zero_apply] at hx
+    exact hx₀ hx
+  exact ⟨((-1 : ℝ) ^ (k + 3)) • symmetryMultiplier X h, h, hne, hdense', hh,
     (hamiltonianVectorFieldOf_symmetryMultivector Γ X hh).symm⟩
 
-/-- **Theorem 3.1, conservation of the multiplier (`\label{T1}`, `main.tex:368, 444-452`)**: if
+/-- **Theorem 3.1, conservation of the multiplier (`main.tex:368, 444-452`)**: if
 `[X_i, Γ] = 0` for all `i` and `h₁, …, h_{s-2}` are constants of motion of `Γ`, then
 `symmetryMultiplier X h` is also a constant of motion of `Γ` (`L_Γ h̃ = 0`). -/
 theorem isConstantOfMotion_symmetryMultiplier {k : ℕ}
@@ -335,7 +349,7 @@ theorem isConstantOfMotion_invSymmetryMultiplier {k : ℕ}
   simp only [ContMDiffMap.coe_zero, Pi.zero_apply, smul_eq_mul] at hx ⊢
   exact (mul_eq_zero.mp hx).resolve_left (hne x)
 
-/-- **Theorem 3.1, rescaled generalized Poisson structure (`\label{T1}`, `main.tex:370, 480`)**:
+/-- **Theorem 3.1, rescaled generalized Poisson structure (`main.tex:370, 480`)**:
 whenever `symmetryMultiplier X h` is nowhere vanishing (holding for all dimensions without needing
 `2s > n + 4`), `rescaledSymmetryMultivector Γ X h hne` defines a generalized `(k + 4)`-Poisson
 structure on `M`. -/

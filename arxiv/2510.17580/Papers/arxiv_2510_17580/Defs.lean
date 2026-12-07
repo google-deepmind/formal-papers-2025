@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kai Zhang, Xiao Tao, Weizong Wang, Bijiao
    He, "Numerical Error Analysis of the Poisson Equation under RHS Inaccuracies in
-   Particle-in-Cell Simulations", arXiv:2510.17580 (v1), https://arxiv.org/abs/2510.17580.
+   Particle-in-Cell Simulations", arXiv:2510.17580 (v2), https://arxiv.org/abs/2510.17580.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,7 +20,7 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 Core carriers, discretization stencils, ghost-node extrapolations, particle-in-cell (PIC)
 cloud-in-cell right-hand-side (RHS) sampling operators, and error decompositions for
-`arXiv:2510.17580v1` (*Numerical Error Analysis of the Poisson Equation under RHS Inaccuracies in
+`arXiv:2510.17580v2` (*Numerical Error Analysis of the Poisson Equation under RHS Inaccuracies in
 Particle-in-Cell Simulations*, Kai Zhang, Xiao Tao, Weizong Wang, and Bijiao He).
 
 ## Main declarations

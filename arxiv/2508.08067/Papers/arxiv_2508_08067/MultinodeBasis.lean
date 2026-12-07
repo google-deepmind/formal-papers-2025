@@ -82,7 +82,7 @@ axioms:
   `MultinodeCovering.iteratedDeriv_multinodeBasis_even_polyClearedFactor`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Function
 open scoped Topology ContDiff
@@ -121,7 +121,7 @@ theorem injective_stencil (C : MultinodeCovering n s p) (k : Fin s) : Injective 
   (C.strictMono_stencil k).injective
 
 /-- Local node map $r \mapsto x_{k_r}$ for stencil `k`. -/
-def stencilNodes (C : MultinodeCovering n s p) (k : Fin s) (r : Fin p) : ℝ :=
+@[expose] def stencilNodes (C : MultinodeCovering n s p) (k : Fin s) (r : Fin p) : ℝ :=
   C.nodes (C.stencil k r)
 
 theorem stencilNodes_def (C : MultinodeCovering n s p) (k : Fin s) (r : Fin p) :
@@ -136,7 +136,7 @@ theorem injective_stencilNodes (C : MultinodeCovering n s p) (k : Fin s) :
     Injective (C.stencilNodes k) := (C.strictMono_stencilNodes k).injective
 
 /-- Finite set of global node indices $F_k = \{k_0, \dots, k_{p-1}\}$ belonging to stencil `k`. -/
-def stencilSet (C : MultinodeCovering n s p) (k : Fin s) : Finset (Fin n) :=
+@[expose] def stencilSet (C : MultinodeCovering n s p) (k : Fin s) : Finset (Fin n) :=
   Finset.univ.image (C.stencil k)
 
 theorem stencilSet_def (C : MultinodeCovering n s p) (k : Fin s) :
@@ -156,7 +156,7 @@ theorem card_stencilSet (C : MultinodeCovering n s p) (k : Fin s) : (C.stencilSe
   rw [stencilSet, Finset.card_image_of_injective _ (C.injective_stencil k), Finset.card_fin]
 
 /-- Active stencil index set $\mathcal{K}_i = \{k : i \in F_k\}$ of stencils containing node `i`. -/
-def activeStencils (C : MultinodeCovering n s p) (i : Fin n) : Finset (Fin s) :=
+@[expose] def activeStencils (C : MultinodeCovering n s p) (i : Fin n) : Finset (Fin s) :=
   Finset.univ.filter fun k ↦ i ∈ C.stencilSet k
 
 theorem activeStencils_def (C : MultinodeCovering n s p) (i : Fin n) :
@@ -164,7 +164,7 @@ theorem activeStencils_def (C : MultinodeCovering n s p) (i : Fin n) :
 
 @[simp, grind =]
 theorem mem_activeStencils_iff (C : MultinodeCovering n s p) {k : Fin s} {i : Fin n} :
-    k ∈ C.activeStencils i ↔ i ∈ C.stencilSet k := by simp [activeStencils]
+    k ∈ C.activeStencils i ↔ i ∈ C.stencilSet k := by simp [activeStencils_def C i]
 
 /-- Every stencil `k` is active at each of its own stencil nodes `C.stencil k r`. -/
 theorem stencil_mem_activeStencils (C : MultinodeCovering n s p) (k : Fin s) (r : Fin p) :
@@ -289,7 +289,7 @@ variable {n s p : ℕ} (C : MultinodeCovering n s p)
 
 /-- Limiting unnormalized multinode weight at global node `i`:
 $\prod_{j \in F_k \setminus \{i\}} |x_i - x_j|^{-\mu}$ if $i \in F_k$, else $0$. -/
-noncomputable def multinodeNodalWeight (μ : ℝ) (k : Fin s) (i : Fin n) : ℝ :=
+@[expose] noncomputable def multinodeNodalWeight (μ : ℝ) (k : Fin s) (i : Fin n) : ℝ :=
   if i ∈ C.stencilSet k then ∏ j ∈ (C.stencilSet k).erase i, |C.nodes i - C.nodes j| ^ (-μ) else 0
 
 theorem multinodeNodalWeight_def (μ : ℝ) (k : Fin s) (i : Fin n) :
@@ -325,7 +325,7 @@ theorem multinodeNodalWeight_pos_of_mem (μ : ℝ) {k : Fin s} {i : Fin n}
 /-- Univariate multinode Shepard basis function $B_{\mu, k}(x)$ associated with stencil `k` of
 covering `C`, given off the nodes by the inverse-distance product ratio and extended at each
 node $x_i$ by its continuous nodal limit ratio. -/
-noncomputable def multinodeBasis (μ : ℝ) (k : Fin s) (x : ℝ) : ℝ :=
+@[expose] noncomputable def multinodeBasis (μ : ℝ) (k : Fin s) (x : ℝ) : ℝ :=
   by classical exact
     if hx : (∃ i : Fin n, x = C.nodes i) then
       C.multinodeNodalWeight μ k hx.choose / ∑ l : Fin s, C.multinodeNodalWeight μ l hx.choose
@@ -472,7 +472,7 @@ theorem multinodeBasis_le_one {μ : ℝ} (hμ : 0 < μ) (k : Fin s) (x : ℝ) :
 
 /-- Globally smooth polynomial cleared weight
 $\widetilde{C}_\ell(x) = \prod_{j \notin F_\ell} (x - x_j)^{2q}$ for even parameter $\mu = 2q$. -/
-def polyClearedFactor (q : ℕ) (l : Fin s) (x : ℝ) : ℝ :=
+@[expose] def polyClearedFactor (q : ℕ) (l : Fin s) (x : ℝ) : ℝ :=
   ∏ j ∈ Finset.univ \ C.stencilSet l, (x - C.nodes j) ^ (2 * q)
 
 theorem polyClearedFactor_def (q : ℕ) (l : Fin s) (x : ℝ) :
@@ -887,7 +887,7 @@ theorem iteratedDeriv_two_multinodeBasis_even_of_ne_nodes (q : ℕ) (k : Fin s)
 
 /-- Reference-node cleared factor
 $C_\ell(x) = (x - x_j)^{2q} \prod_{r=1}^p (x - x_{\ell_r})^{-2q}$ for even parameter $\mu = 2q$. -/
-noncomputable def clearedFactor (q : ℕ) (j : Fin n) (l : Fin s) (x : ℝ) : ℝ :=
+@[expose] noncomputable def clearedFactor (q : ℕ) (j : Fin n) (l : Fin s) (x : ℝ) : ℝ :=
   (x - C.nodes j) ^ (2 * q) * ∏ r : Fin p, (x - C.nodes (C.stencil l r)) ^ (-(2 * q : ℤ))
 
 theorem clearedFactor_def (q : ℕ) (j : Fin n) (l : Fin s) (x : ℝ) :

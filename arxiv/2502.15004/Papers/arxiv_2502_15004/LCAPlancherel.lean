@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Getter, "Digital implementations of
-   deep feature extractors are intrinsically informative", arXiv:2502.15004 (v1),
+   deep feature extractors are intrinsically informative", arXiv:2502.15004 (v3),
    https://arxiv.org/abs/2502.15004, DOI: https://doi.org/10.1109/SampTA64769.2025.11133552.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,7 +27,7 @@ import TauCeti.MeasureTheory.Measure.WithDensity
 
 This module formalizes the Plancherel foundation of Section III.A of Max Getter,
 *"Digital implementations of deep feature extractors are intrinsically informative"*
-(`arXiv:2502.15004v1`):
+(`arXiv:2502.15004v3`):
 
 1. **Unitary Plancherel equivalence** (`lcaFourierIsometry`, `lcaFourierEquiv`,
    `isPlancherelMeasure_plancherelMeasure`): extends the $L^1$ Fourier transform
@@ -42,7 +42,7 @@ This module formalizes the Plancherel foundation of Section III.A of Max Getter,
    all $f \in L^1(G) \cap L^2(G)$ and $\mathcal{F}(\xi_0 f)(\xi) = (\mathcal{F}f)(\xi_0^{-1}\xi)$.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter MeasureTheory Set Topology
@@ -101,7 +101,7 @@ theorem norm_sq_toLp_eq_integral {X : Type*} [MeasurableSpace X] {μ : Measure X
   rw [hx, inner_self_eq_norm_sq]
 
 /-- Linear embedding of `C_c(G, ℂ)` into `Lp ℂ 2 μG`. -/
-def ccToLp : C_c(G, ℂ) →ₗ[ℂ] Lp ℂ 2 μG where
+@[expose] def ccToLp : C_c(G, ℂ) →ₗ[ℂ] Lp ℂ 2 μG where
   toFun f := (memLp_cc μG f).toLp f
   map_add' f g := by
     apply Lp.ext

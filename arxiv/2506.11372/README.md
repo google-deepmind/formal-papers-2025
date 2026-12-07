@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2506.11372`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All references below are to the compiled LaTeX source `l12-l22.tex` of Long Li and Liang Ding, *$\ell_{1}^{2}-\eta\ell_{2}^{2}$ regularization for sparse recovery* (`arXiv:2506.11372`, submitted 2025-06-13). Each item below is accompanied by a compiling Lean counterexample on genuine Hilbert/Euclidean carriers in [`Errata.lean`](Papers/arxiv_2506_11372/Errata.lean) and a proved amended theorem in the corresponding section module.

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yvain Bruned, Yingtong Hou, "Renormalising
-   Feynman diagrams with multi-indices", arXiv:2501.08151 (v1),
-   https://arxiv.org/abs/2501.08151v1. Original paper copyright (c) 2025 the author(s), licensed
+   Feynman diagrams with multi-indices", arXiv:2501.08151 (v3),
+   https://arxiv.org/abs/2501.08151v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ Formalizes the counting-map morphism identities (`prop:morphism`, `counting_map_
 closure of populated multi-indices under single and simultaneous insertion, lifted multi-index
 insertions (`insertMAlg`, `simInsertMFull`, `simInsertM`), and the primitive-extended
 simultaneous insertion (`barSimInsertM`) together with its `tensorInnerM` duality with
-`deltaMMinus` under standard Lean axioms, following Bruned and Hou (`arXiv:2501.08151v1`,
+`deltaMMinus` under standard Lean axioms, following Bruned and Hou (`arXiv:2501.08151v3`,
 Sections 3.2 and 4.2, `multi_indices_QFT.tex` L2062–2109, L2235–2240, L2701–2710).
 
 ## Formalization Notes

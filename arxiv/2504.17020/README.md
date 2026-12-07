@@ -1,7 +1,9 @@
 # Analyzing Value Functions of States in Parametric Markov Chains (`arXiv:2504.17020`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Kasper Engelen, Guillermo A. Pérez, and Shrisha Rao,
-*Analyzing Value Functions of States in Parametric Markov Chains* (`arXiv:2504.17020v1`,
+*Analyzing Value Functions of States in Parametric Markov Chains* (`arXiv:2504.17020v2`,
 DOI `10.1007/978-3-031-75775-4_7`).
 
 All definitions, proofs, counterexamples, and repairs live in `namespace Papers.arxiv_2504_17020`,
@@ -17,7 +19,7 @@ alphabet in Theorem 2) are accompanied by compiling counterexamples and sharp re
 - **Title**: *Analyzing Value Functions of States in Parametric Markov Chains*
 - **Author(s)**: Kasper Engelen, Guillermo A. Pérez, Shrisha Rao
 - **Copyright**: Copyright © 2025 Kasper Engelen, Guillermo A. Pérez, Shrisha Rao (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.17020 (`arXiv:2504.17020v1`); DOI: https://doi.org/10.1007/978-3-031-75775-4_7
+- **Source**: https://arxiv.org/abs/2504.17020 (`arXiv:2504.17020v2`); DOI: https://doi.org/10.1007/978-3-031-75775-4_7
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -68,7 +70,7 @@ alphabet in Theorem 2) are accompanied by compiling counterexamples and sharp re
 
 Section 6 (`main.tex:650–924`) reports empirical Storm benchmarks with no formal mathematical
 claims; the `\iffalse ... \fi` block (`main.tex:597–643`) is uncompiled. Every compiled
-theorem, lemma, example, algorithm property, and remark in `main.tex` (`arXiv:2504.17020v1`)
+theorem, lemma, example, algorithm property, and remark in `main.tex` (`arXiv:2504.17020v2`)
 is accounted for below.
 
 | Source label (file:line) | Lean declaration(s) | Hypotheses: source vs Lean | Conclusion: source vs Lean | Definitions used | Fidelity rules checked | Verdict |
@@ -92,12 +94,12 @@ is accounted for below.
 ## Formalization Notes
 
 The following three notes record mathematical subtleties identified while formalizing
-`arXiv:2504.17020v1` (`main.tex`), each accompanied by a public
+`arXiv:2504.17020v2` (`main.tex`), each accompanied by a public
 compiling witness and sharp repair proved unconditionally under standard Lean axioms.
 
 ### 1. Positive Denominator Factor in Theorem 10 (`thm:quasi`, `main.tex:485–487`)
 
-Theorem 10 (`main.tex:485–487`, `arXiv:2504.17020v1`) states that for any pMC $\mathcal{M}$, state
+Theorem 10 (`main.tex:485–487`, `arXiv:2504.17020v2`) states that for any pMC $\mathcal{M}$, state
 $i$, and variable $x_k$, there exist $N \in \mathbb{N}_{>0}$, $\beta \in \mathbb{Q}$, and a simple
 pMC $\mathcal{M}'$ of quasi-polynomial size such that
 $\frac{\partial g_i}{\partial x_k} = \beta + N g'_1$.
@@ -133,7 +135,7 @@ pMC $\mathcal{M}'$ (since $g'_1(\mathbf{v}) \in [0, 1]$).
 
 ### 2. Graph-Preserving Domain Preservation in Remark 1 (`main.tex:646–648`)
 
-Remark 1 (`main.tex:646–648`, `arXiv:2504.17020v1`) states that collapsing NWR equivalence classes
+Remark 1 (`main.tex:646–648`, `arXiv:2504.17020v2`) states that collapsing NWR equivalence classes
 preserves monotonicity. For any contracted pMC $\mathcal{M}$, collapsing via Algorithm 1
 (`collapsePMC`) preserves all reachability value functions on $\mathrm{GP}(\mathcal{M})$
 (`Papers.arxiv_2504_17020.collapsePMC_valueFunction`) and satisfies
@@ -159,7 +161,7 @@ graph-preserving valuations ($\mathrm{GP}(\mathcal{M}) \subsetneq \mathrm{GP}(\m
 
 ### 3. Constant Alphabet in Arithmetic Circuits (`main.tex:180, 197–224`)
 
-Section 2.2 (`main.tex:180`, `arXiv:2504.17020v1`) introduces arithmetic circuits with input
+Section 2.2 (`main.tex:180`, `arXiv:2504.17020v2`) introduces arithmetic circuits with input
 constants restricted to $\{-1, 0, 1\}$, whereas Theorems 1 and 2 (`thm:depth-redux`, `thm:no-div`,
 `main.tex:197–224`) are stated for circuits over $\mathbb{Q}[\vec{x}]$ and $\mathbb{Q}(\vec{x})$.
 

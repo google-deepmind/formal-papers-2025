@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arka Adhikari, Joscha Henheik, Marius Lemm,
    Tom Wessel, "Uniform-in-temperature locality estimates for weakly interacting quantum
-   systems", arXiv:2508.15907 (v1), https://arxiv.org/abs/2508.15907v1. Original paper copyright
+   systems", arXiv:2508.15907 (v2), https://arxiv.org/abs/2508.15907v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2508_15907.LPPL
 # Disordered XXZ Model and Intended-Domain Non-Vacuity Witness
 
 Formalizes the paradigmatic disordered finite-range XXZ spin-`1/2` Hamiltonian of Example
-`ex:XXZ` (`eq:XXZ`) in `arXiv:2508.15907v1`, verifies all spectral-gap, Hermiticity, operator-norm,
+`ex:XXZ` (`eq:XXZ`) in `arXiv:2508.15907v2`, verifies all spectral-gap, Hermiticity, operator-norm,
 and relative form-bound assumptions, matches the local-ball decomposition to the double-sum
 formula `eq:XXZ`, and constructs a concrete non-commuting disordered 1D XXZ chain (`D = 1`,
 `R = 1`, `q = 2`) jointly instantiating the hypotheses and conclusions of `thm_DoC_explicit`,
@@ -44,7 +44,7 @@ formula `eq:XXZ`, and constructs a concrete non-commuting disordered 1D XXZ chai
 
 ## Source correspondence
 
-Formalizes `arXiv:2508.15907v1`:
+Formalizes `arXiv:2508.15907v2`:
 * Section 1.2 (`ex:XXZ`, `eq:XXZ`): disordered XXZ model with finite-range couplings;
 * Instantiation of Section 2.2 (`thm:DoC`, `thm:LI`) and Section 4 (`thm:LPPL`).
 

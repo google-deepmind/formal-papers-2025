@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rui-Xi Wang, "$p$-adic alternated Julia
-   sets", arXiv:2507.02133, https://arxiv.org/abs/2507.02133v1. Original paper copyright (c) 2025
+   sets", arXiv:2507.02133, https://arxiv.org/abs/2507.02133v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -69,7 +69,7 @@ and explicit parameter witnesses across all three connectivity regimes, see
 ## Source correspondence
 
 Corresponds to Section 2 (lines 320–340) and Subsections 3.1–3.2 (lines 341–426) of Rui-Xi Wang,
-*$p$-adic alternated Julia sets*, `arXiv:2507.02133v1` (`Review.tex`):
+*$p$-adic alternated Julia sets*, `arXiv:2507.02133v2` (`Review.tex`):
 
 - Definitions 2.1–2.2 & Section 2 properties (lines 322–339): `complexFilledJuliaSet`,
   `complexJuliaBoundary`, `complexFilledJuliaSet_eval`, `complexJuliaBoundary_eval`,
@@ -114,7 +114,7 @@ Corresponds to Section 2 (lines 320–340) and Subsections 3.1–3.2 (lines 341�
 
 ## Formalization Notes
 
-1. **Theorem 3.6(2) (`\label{thm:connectivity}`, `arXiv:2507.02133v1`, `Review.tex`, lines
+1. **Theorem 3.6(2) (`\label{thm:connectivity}`, `arXiv:2507.02133v2`, `Review.tex`, lines
    408–411)**:
    - Statement (2) asserts that for a polynomial $F : \mathbb{C} \to \mathbb{C}$ (degree $d \ge 2$),
      $J(F)$ is totally disconnected *if and only if* all critical orbits of $F$ are unbounded. The

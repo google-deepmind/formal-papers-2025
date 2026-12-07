@@ -56,13 +56,13 @@ four-ply multi-orientation reflex/convex joint non-vacuity witness for Garner an
 ## Source correspondence
 
 * `method.tex` (`arXiv:2502.04586v1`):
-  - Lines 12, 158–166 (`\label{eq:strip_width_max}`, Eq. (12)): `stripCoverageObjective`,
+  - Lines 12, 158–166 (Eq. (12)): `stripCoverageObjective`,
     `endpointCoverageObjective`, boundary reference `x j 0 = 0`, and telescoping equivalence.
-  - Lines 168–185 (`\label{eq:opt}`, Eq. (13), Fig. 8): `IsFeasibleSeamDesign` over placed seams
+  - Lines 168–185 (Eq. (13)): `IsFeasibleSeamDesign` over placed seams
     `x j i.succ`, orientation-invariant parallel separation (`lineDet = 0`), geometric guarantees
     (`openOverlapStrip_any_triple_eq_empty`), `IsPolyhedralStayOutFeasible`, `SeamBranchChoice`,
     `branchSubdomain`, compactness, convex polyhedral LP decomposition, and global attainment.
-  - Lines 183–184, 203–222 (`\label{alg:design}`, Alg. 1): `alg1_termination_bound_ply`,
+  - Lines 183–184, 203–222 (Alg. 1): `alg1_termination_bound_ply`,
     `exhaustiveFrontier`, `beamFrontier`, `beamPrune`, and exact frontier coincidence.
 * `results.tex` (`arXiv:2502.04586v1`, lines 40–42):
   `beamFrontier_beamPrune_tenThousand_eq_exhaustiveFrontier` for beam width `10000`.

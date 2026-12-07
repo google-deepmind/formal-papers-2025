@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Alice C. Quillen, Nathan Skerrett,
 Damian R. Sowinski, and Abobakar Sediq Miakhel, "Notions of Adiabatic Drift in the Quantized
-Harper model", arXiv:2507.11696 (v1), https://arxiv.org/abs/2507.11696.
+Harper model", arXiv:2507.11696 (v2), https://arxiv.org/abs/2507.11696.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -26,7 +26,7 @@ import Mathlib.LinearAlgebra.Dimension.Finite
 
 This module formalizes the determinant identities and trigonometric product formulas for the
 quantized Harper operator `ĥ(a, 0, ε)` from Appendix A.8 of Quillen, Skerrett, Sowinski, and
-Miakhel (arXiv:2507.11696v1). Using Molinari's `2 × 2` transfer-matrix representation, QFT
+Miakhel (arXiv:2507.11696v2). Using Molinari's `2 × 2` transfer-matrix representation, QFT
 duality, and parity anti-conjugation of `sin p̂ + ε sin φ̂`, we establish the closed-form
 determinant of `ĥ(1, 0, ε)` and `ĥ(a, 0, ε)` for every nonzero dimension `N` and all real
 parameters, together with the vanishing of all intermediate polynomial coefficients `g_k`

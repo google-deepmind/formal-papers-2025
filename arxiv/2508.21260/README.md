@@ -1,14 +1,16 @@
 # Remarks on Stochastic Cloning and Delayed-State Filtering
 
-Formalization in Lean 4 of Tara Mina, Lindsey Marinello, and John Christian, *"Remarks on stochastic cloning and delayed-state filtering"*, `arXiv:2508.21260v1` (2026). All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Tara Mina, Lindsey Marinello, and John Christian, *"Remarks on stochastic cloning and delayed-state filtering"*, `arXiv:2508.21260v2` (2026). All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms.
 
 ## Formalization Notes
 
-All items below concern compiled LaTeX equations and tables in Tara Mina, Lindsey Marinello, and John Christian, *"Remarks on stochastic cloning and delayed-state filtering"*, `arXiv:2508.21260v1`. Each discrepancy is minor and repairable while preserving all main equivalence, optimality, sparse-reduction, and asymptotic results. Counterexamples under the paper's full standing assumptions are proved under standard Lean axioms in `Papers.arxiv_2508_21260.Errata`.
+All items below concern compiled LaTeX equations and tables in Tara Mina, Lindsey Marinello, and John Christian, *"Remarks on stochastic cloning and delayed-state filtering"*, `arXiv:2508.21260v2`. Each discrepancy is minor and repairable while preserving all main equivalence, optimality, sparse-reduction, and asymptotic results. Counterexamples under the paper's full standing assumptions are proved under standard Lean axioms in `Papers.arxiv_2508_21260.Errata`.
 
 ### 1. Section 11 Appendix: Extra Transpose on $\mathcal{M}_k$
 
-- **Source location**: `sections/11_appendix.tex:102,108,123,132,148,153` (`arXiv:2508.21260v1`).
+- **Source location**: `sections/11_appendix.tex:102,108,123,132,148,153` (`arXiv:2508.21260v2`).
 - **Source text**: Line 102 writes $(\mathcal{H}_k P_k^- - \mathcal{N}_k) = \mathcal{M}_k^\top$, and lines 108, 123, 132, 148, and 153 write $P_k^+ = P_k^- - \mathcal{K}_k^\rightarrow \mathcal{M}_k^\top$.
 - **Mathematical note**: Since $\mathcal{H}_k, \mathcal{N}_k, \mathcal{M}_k \in \mathbb{R}^{m \times n}$ and $\mathcal{K}_k^\rightarrow \in \mathbb{R}^{n \times m}$, the transpose on $\mathcal{M}_k$ produces incompatible matrix dimensions ($m \times n$ vs. $n \times m$, and $(n \times m)(n \times m)$) whenever $m \ne n$, and fails even when $m = n$. The exact identities without the transpose are $\mathcal{H}_k P_k^- - \mathcal{N}_k = \mathcal{M}_k$ and $P_k^+ = P_k^- - \mathcal{K}_k^\rightarrow \mathcal{M}_k$, matching Eq. (44) of Section 6 (`eq:fwdDSKFStateUpdateCov_final`).
 - **Lean repair & counterexample**:
@@ -17,7 +19,7 @@ All items below concern compiled LaTeX equations and tables in Tara Mina, Lindse
 
 ### 2. Section 8: Sparse Prior-State Notation and Row-vs.-Column Statement
 
-- **Source location**: `sections/8_fewerClonedStates.tex:20,39,46,68` (`arXiv:2508.21260v1`).
+- **Source location**: `sections/8_fewerClonedStates.tex:20,39,46,68` (`arXiv:2508.21260v2`).
 - **Source text & mathematical notes**:
   1. **Cross-covariance matrix order (`sections/8_fewerClonedStates.tex:39`)**: Defines $P_j^{(:,\ell)} \triangleq \Pi_\ell P_j^+ \in \mathbb{R}^{n \times \ell}$. Since $\Pi_\ell \in \mathbb{R}^{\ell \times n}$ and $P_j^+ \in \mathbb{R}^{n \times n}$, the product $\Pi_\ell P_j^+$ lies in $\mathbb{R}^{\ell \times n}$; the $n \times \ell$ cross-covariance $\mathrm{Cov}(\delta\hat{x}_j^+, \Pi_\ell \delta\hat{x}_j^+)$ matching Eqs. (64) and (69) is $P_j^+ \Pi_\ell^\top \in \mathbb{R}^{n \times \ell}$.
   2. **Augmented measurement codomain (`sections/8_fewerClonedStates.tex:46`)**: Writes $\bar{H}_{a,k} \triangleq [H_{j,k}^{(\ell)} \ \ H_{k,k}] \in \mathbb{R}^{m \times \ell}$. Because $H_{j,k}^{(\ell)} \in \mathbb{R}^{m \times \ell}$ and $H_{k,k} \in \mathbb{R}^{m \times n}$, the concatenated matrix lies in $\mathbb{R}^{m \times (\ell + n)}$.
@@ -28,7 +30,7 @@ All items below concern compiled LaTeX equations and tables in Tara Mina, Lindse
 
 ### 3. Section 9: Printed Polynomials in Tables 1 and 2
 
-- **Source location**: `sections/9_computationsMemory.tex:166,170,271-273` (`arXiv:2508.21260v1`).
+- **Source location**: `sections/9_computationsMemory.tex:166,170,271-273` (`arXiv:2508.21260v2`).
 - **Source text & mathematical notes**:
   1. **Table 1 SC `# Adds` and `Total Flops` (`sections/9_computationsMemory.tex:166,170`)**: Prints `- 2n^2 + n` in the stochastic cloning covariance `# Adds` and `Total Flops` cells. Counting dense operations across the SC covariance update $(U - K \breve{H}) \breve{P}^- (U - K \breve{H})^\top + K R K^\top$ (with diagonal $U - K\breve{H}$ subtraction, matching the paper's own backward-DSKF `- 3n^2 + n` count) yields `- 3n^2 + n`, so the printed Table 1 SC entries exceed the step-wise operation count by $n^2$. Both `exactScTotalFlops` and `printedScTotalFlops` satisfy the Fig. 1 inequality (`fwdTotalFlops < ·`) and the Eq. (84) asymptotic bound.
   2. **Table 2 SC `Total` memory (`sections/9_computationsMemory.tex:271-273`)**: Defines `\scTotmemThree` as `+ 1` at line 212, but renders only `\scTotmemOne` and `\scTotmemTwo` in the `Total` row of Table 2, omitting `+ 1` relative to the column sum `scGainMem + scStateMem + scCovMem`. All Fig. 2 comparison inequalities (`fwdTotalMem_lt_printedScTotalMem`, `fwdTotalMem_lt_exactScTotalMem`, `exactScTotalMem_lt_fwdTotalMem`, `printedScTotalMem_lt_fwdTotalMem`) and Eq. (87) asymptotic bounds hold for both the printed and exact totals.
@@ -39,14 +41,14 @@ All items below concern compiled LaTeX equations and tables in Tara Mina, Lindse
 - **Title**: *Remarks on stochastic cloning and delayed-state filtering*
 - **Author(s)**: Tara Mina, Lindsey Marinello, John Christian
 - **Copyright**: Copyright © 2026 Tara Mina, Lindsey Marinello, John Christian (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.21260 (`arXiv:2508.21260v1`); arXiv cs.RO (2026)
+- **Source**: https://arxiv.org/abs/2508.21260 (`arXiv:2508.21260v2`); arXiv cs.RO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Dependencies
 
-- **Formalization scope**: Covers every mathematical model, operator, derivation, conditional-independence theorem, equivalence theorem, sparse prior-state reduction, operation/memory polynomial, comparison inequality, and asymptotic bound across Sections 3–9 and the Section 11 Appendix of `arXiv:2508.21260v1` (with minor typographical discrepancies in Sections 8, 9, and 11 repaired and documented in [Formalization Notes](#formalization-notes)). Sections 1–2 and 10 are historical/expository overview; Figs. 1–2 (`arith_all.png`, `mem_all.png`) visualize the algebraic flop and memory bounds proved in `Complexity.lean`.
+- **Formalization scope**: Covers every mathematical model, operator, derivation, conditional-independence theorem, equivalence theorem, sparse prior-state reduction, operation/memory polynomial, comparison inequality, and asymptotic bound across Sections 3–9 and the Section 11 Appendix of `arXiv:2508.21260v2` (with minor typographical discrepancies in Sections 8, 9, and 11 repaired and documented in [Formalization Notes](#formalization-notes)). Sections 1–2 and 10 are historical/expository overview; Figs. 1–2 (`arith_all.png`, `mem_all.png`) visualize the algebraic flop and memory bounds proved in `Complexity.lean`.
 - **Axioms**: Every theorem across the paper modules and upstream filtering modules compiles strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Upstream canonical foundations**: Reuses `PaperLib.Probability.Filtering.KalmanRecursion` for linear-Gaussian trajectory/realization models (`stateTrajectory`, `IsSecondOrderRealization`, `IsGaussianRealization`) and standard Kalman operators, `PaperLib.Probability.Filtering.CorrelatedNoiseKalman` for correlated-noise Kalman optimality and Fréchet trace calculus (`quadGainLoss`, `kalmanCorrFilterGain`, `kalmanCorrJosephCov`), and `Mathlib` / `TauCeti` conditional independence (`CondIndepFun`).
 

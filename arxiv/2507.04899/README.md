@@ -1,13 +1,15 @@
-# Formalization of arXiv:2507.04899v1 — *Total sequences and the lower frame inequality*
+# Formalization of arXiv:2507.04899v2 — *Total sequences and the lower frame inequality*
 
-Complete, `sorry`-free Lean 4 (`v4.36.0`, `module` system) formalization of Narutaka Ozawa's paper *Total sequences and the lower frame inequality* (`arXiv:2507.04899v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no custom axioms or unproved external pillars. The formalization covers the entire compiled document (`lower_frame.tex`, lines 1–139 before `\end{document}`) using canonical `PaperLib` carriers (`InnerProductSpace.IsTotalFamily` and `InnerProductSpace.IsLowerSemiFrame`) and the decreasing tail-subspace orthonormal basis library (`PaperLib.Analysis.InnerProductSpace.TailSubspaceBasis`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Complete, `sorry`-free Lean 4 (`v4.36.0`, `module` system) formalization of Narutaka Ozawa's paper *Total sequences and the lower frame inequality* (`arXiv:2507.04899v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no custom axioms or unproved external pillars. The formalization covers the entire compiled document (`lower_frame.tex`, lines 1–139 before `\end{document}`) using canonical `PaperLib` carriers (`InnerProductSpace.IsTotalFamily` and `InnerProductSpace.IsLowerSemiFrame`) and the decreasing tail-subspace orthonormal basis library (`PaperLib.Analysis.InnerProductSpace.TailSubspaceBasis`).
 
 ## Source & Attribution
 
 - **Title**: *Total sequences and the lower frame inequality*
 - **Author / Creator**: Narutaka Ozawa
 - **Retained Copyright**: Copyright © 2025 Narutaka Ozawa (retained by the author under CC BY 4.0)
-- **Source**: [https://arxiv.org/abs/2507.04899](https://arxiv.org/abs/2507.04899) (`arXiv:2507.04899v1`, publication date 2025-07-10; `lower_frame.tex`)
+- **Source**: [https://arxiv.org/abs/2507.04899](https://arxiv.org/abs/2507.04899) (`arXiv:2507.04899v2`, publication date 2025-07-10; `lower_frame.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source work and this adapted formalization are provided without warranties of any kind (see Section 5 of CC BY 4.0 at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2507_04899.lean`, `Papers/arxiv_2507_04899/*.lean`, `PaperLib/Analysis/InnerProductSpace/TailSubspaceBasis.lean`, and `README.md`) is an AI-generated adaptation of the source preprint, translating and formalizing its mathematical definitions, theorem statements, and proofs into Lean 4. No endorsement by or affiliation with the original author or copyright holder is implied.

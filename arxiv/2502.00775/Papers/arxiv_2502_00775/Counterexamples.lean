@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Artavazd Maranjyan, El Mehdi Saad, Peter
    Richtárik, Francesco Orabona, "ATA: Adaptive Task Allocation for Efficient Resource
-   Management in Distributed Machine Learning", arXiv:2502.00775 (v1),
+   Management in Distributed Machine Learning", arXiv:2502.00775 (v2),
    https://arxiv.org/abs/2502.00775. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2502_00775.EmpiricalAndRuntimeBounds
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
-# Counterexamples to Un-Repaired `thm:main` and `thm:main2` (`arXiv:2502.00775v1`)
+# Counterexamples to Un-Repaired `thm:main` and `thm:main2` (`arXiv:2502.00775v2`)
 
 Explicit two-arm (`n = 2`, `B = 1`) bounded positive product-measure Rademacher counterexamples
 refuting the un-repaired `α^2` coefficient in `thm:main` (when `α ≪ Δ_i`) and the un-repaired

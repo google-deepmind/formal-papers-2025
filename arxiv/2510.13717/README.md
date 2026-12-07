@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2510.13717`: Algebraic Constructions of Universal Cycles on Grassmannians $G_q(2,n)$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of every definition, theorem, structural property, remark, and explicit finite-field example in Chen-Yu Chi, Ming Hsuan Kang, and Yu Hsuan Hsieh, *Algebraic Constructions of Universal Cycles on Grassmannians $G_q(2,n)$* (`arXiv:2510.13717v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s. All declarations live inside `namespace Papers.arxiv_2510_13717` and are built on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
 
 ## Source & Attribution

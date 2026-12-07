@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Keane Maverick Irawan (Keane Maverick),
    "Monochromatic 4-AP avoidance in 2-colorings of Z/pZ for primes p >= 5 and a computation of
-   W_c(4,2)", arXiv:2509.14595 (v1), https://arxiv.org/abs/2509.14595. Original paper copyright
+   W_c(4,2)", arXiv:2509.14595 (v2), https://arxiv.org/abs/2509.14595. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Abel
 # Core Definitions for Monochromatic 4-AP Avoidance on Prime and Composite Cycles
 
 This module defines the foundational objects, avoidance predicates, mixed van der Waerden
-threshold, periodic residue lifting, and dihedral / color-swap actions for `arXiv:2509.14595v1`
+threshold, periodic residue lifting, and dihedral / color-swap actions for `arXiv:2509.14595v2`
 (`false` = blue `B`, `true` = red `R`), all scoped inside `Papers.arxiv_2509_14595`.
 
 ## Main declarations

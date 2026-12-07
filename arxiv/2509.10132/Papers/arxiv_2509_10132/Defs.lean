@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nour Jamoussi, Giuseppe Serra, Photios A.
    Stavrou, Marios Kountouris, "Cost-Free Personalization via Information-Geometric Projection
-   in Bayesian Federated Learning", arXiv:2509.10132 (v1), https://arxiv.org/abs/2509.10132v1.
+   in Bayesian Federated Learning", arXiv:2509.10132 (v2), https://arxiv.org/abs/2509.10132v2.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.Probability.Distributions.Gaussian.Multivariate
 
 This module formalizes the foundational statistical, variational-inference, aggregation, and
 information-geometric definitions of Jamoussi, Serra, Stavrou, and Kountouris
-(`arXiv:2509.10132v1`), stated on canonical `MeasureTheory`, `ProbabilityTheory`, and
+(`arXiv:2509.10132v2`), stated on canonical `MeasureTheory`, `ProbabilityTheory`, and
 `InformationTheory` carriers:
 
 1. **Variational inference and the negative ELBO surrogate**: normalized Bayes posteriors

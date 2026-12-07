@@ -1,5 +1,7 @@
 # Formalization of Algorithms for Optimization with Block Structures
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All line numbers and labels below refer to `algorithm-formalization.tex` (`arXiv:2503.18806v1`, submitted 2025-03-24, updated 2025-03-25).

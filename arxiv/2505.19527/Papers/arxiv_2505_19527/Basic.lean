@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammed Djameleddine Belgoumri, Mohamed
    Reda Bouadjenek, Hakim Hacid, Imran Razzak, Sunil Aryal, "Rolling Ball Optimizer: Learning by
-   ironing out loss landscape wrinkles", arXiv:2505.19527 (v1),
+   ironing out loss landscape wrinkles", arXiv:2505.19527 (v3),
    https://arxiv.org/abs/2505.19527. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Mathlib.Topology.Order.OrderClosed
 
 This module defines the Euclidean ambient carriers, loss-landscape graphs, epigraphs, and
 Hausdorff-thickening characterizations used in the Rolling Ball Optimizer (RBO) analysis of
-`arXiv:2505.19527v1` under standard Lean axioms.
+`arXiv:2505.19527v3` under standard Lean axioms.
 
 ## Main declarations
 

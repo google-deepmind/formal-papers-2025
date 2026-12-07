@@ -1,5 +1,7 @@
 # Mubayi–Spanier (2025): $K_4^-$-Free Triple Systems Without Large Stars in the Complement
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, standard Lean axioms) of Dhruv Mubayi and Nicholas Spanier, *"$K_4^-$-free triple systems without large stars in the complement"* (`arXiv:2504.06076v1`).
 
 ## Formalization Notes

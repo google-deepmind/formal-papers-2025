@@ -14,6 +14,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Papers.arxiv_2502_17950.Fourier
 
+import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
 import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
@@ -26,40 +27,41 @@ import TauCeti.MeasureTheory.Integral.RpowLaplace
 /-!
 # Riesz Potential Pairing and 3D Coulomb Kernel Estimates
 
-This module formalizes Section 2 (`\label{sec2}`) and the Gamma-ratio bound `(4.13)` of
+This module formalizes Section 2 and the Gamma-ratio bound `(4.13)` of
 Harry Yserentant, *The regularity of electronic wave functions in Barron spaces*
 (`arXiv:2502.17950`, ESAIM: M2AN 60, 2026, 689–699).
 
 ## Main declarations
 
-* `Papers.«arxiv-2502.17950».rieszGammaInv`: the Riesz Fourier constant `1 / γ(α)` from `(2.2)`.
-* `Papers.«arxiv-2502.17950».riesz_fourier_pairing`: Lemma 2.1, pairing `‖x‖^(-α)` with a
+* `Papers.arxiv_2502_17950.rieszGammaInv`: the Riesz Fourier constant `1 / γ(α)` from `(2.2)`.
+* `Papers.arxiv_2502_17950.riesz_fourier_pairing`: Lemma 2.1, pairing `‖x‖^(-α)` with a
   Schwartz function against `‖ω‖^(-(n - α))` and its unitary Fourier transform.
-* `Papers.«arxiv-2502.17950».rieszPotMul`,
-  `Papers.«arxiv-2502.17950».unitaryFourier_rieszPotMul`: Eq. `(2.3)` and Lemma 2.2, the
+* `Papers.arxiv_2502_17950.rieszPotMul`,
+  `Papers.arxiv_2502_17950.unitaryFourier_rieszPotMul`: Eq. `(2.3)` and Lemma 2.2, the
   convolution representation of the unitary Fourier transform of `‖x‖^(-α) u(x)`.
-* `Papers.«arxiv-2502.17950».coulomb3D`, `Papers.«arxiv-2502.17950».coulombKernelOp`,
-  `Papers.«arxiv-2502.17950».unitaryFourier_coulomb3D_mul`: the 3D Coulomb potential `‖x‖⁻¹`,
+* `Papers.arxiv_2502_17950.coulomb3D`, `Papers.arxiv_2502_17950.coulombKernelOp`,
+  `Papers.arxiv_2502_17950.unitaryFourier_coulomb3D_mul`: the 3D Coulomb potential `‖x‖⁻¹`,
   its momentum-space integral operator `K`, and the identity `F (V u) = K (F u)`.
-* `Papers.«arxiv-2502.17950».kappa`, `Papers.«arxiv-2502.17950».coulombKernelOp_weightedL1_bound`:
+* `Papers.arxiv_2502_17950.kappa`, `Papers.arxiv_2502_17950.coulombKernelOp_weightedL1_bound`:
   Lemma 2.3, the weighted `L¹` bound for `K` with constant `κ(ϑ)`.
-* `Papers.«arxiv-2502.17950».kappa_eq_four_div_pi`,
-  `Papers.«arxiv-2502.17950».kappa_isBigO_sub_one`,
-  `Papers.«arxiv-2502.17950».kappa_two_sub_le`: Eq. `(2.11)` asymptotics as `ϑ → 1⁺` and the
+* `Papers.arxiv_2502_17950.kappa_eq_four_div_pi`,
+  `Papers.arxiv_2502_17950.kappa_isBigO_sub_one`,
+  `Papers.arxiv_2502_17950.kappa_two_sub_le`: Eq. `(2.11)` asymptotics as `ϑ → 1⁺` and the
   upper bound `(4.13)` `κ(2 - s) ≤ 2 / (1 - s)` for `0 ≤ s < 1`.
 
 ## Source correspondence
 
-* `paper.tex` (`\label{sec2}`):
-  * `\label{lm2.1}`, `\label{eq2.1}`, `\label{eq2.2}`: `rieszGammaInv`, `riesz_fourier_pairing`.
-  * `\label{eq2.3}`, `\label{lm2.2}`, `\label{eq2.4}`: `rieszPotMul`, `integrable_rieszPotMul`,
+* `paper.tex` (Section 2):
+  * Lemma 2.1, eqs. `(2.1)`–`(2.2)`: `rieszGammaInv`, `riesz_fourier_pairing`.
+  * Eq. `(2.3)`, Lemma 2.2, eq. `(2.4)`: `rieszPotMul`, `integrable_rieszPotMul`,
     `unitaryFourier_rieszPotMul`.
-  * `\label{eq2.5}`–`\label{eq2.8}`: `coulomb3D`, `coulombKernelOp`, `integrable_coulomb3D_mul`,
+  * Eqs. `(2.5)`–`(2.8)`: `coulomb3D`, `coulombKernelOp`, `integrable_coulomb3D_mul`,
     `unitaryFourier_coulomb3D_mul`, `continuous_coulombKernelOp`.
-  * `\label{lm2.3}`, `\label{eq2.9}`, `\label{eq2.10}`: `kappa`, `integral_inv_norm_sq_mul_weight`,
+  * Lemma 2.3, eqs. `(2.9)`–`(2.10)`: `kappa`, `integral_inv_norm_sq_mul_weight`,
     `integral_coulomb_kernel_weight_le`, `coulombKernelOp_weightedL1_bound`.
-  * `\label{eq2.11}`: `kappa_eq_four_div_pi`, `kappa_isBigO_sub_one`.
-  * `\label{eq4.13}`: `kappa_two_sub_le`.
+  * Eq. `(2.11)`: `kappa_eq_four_div_pi`, `kappa_isBigO_sub_one`, `strictMonoOn_kappa_q`,
+    `kappa_q_one_and_two`.
+  * Eq. `(4.13)`: `kappa_two_sub_le`.
 -/
 
 public section
@@ -1226,54 +1228,203 @@ theorem kappa_isBigO_sub_one :
   have hne : (4 / π) * (ϑ - 1)⁻¹ ≠ 0 := mul_ne_zero (by positivity) (inv_ne_zero (by linarith))
   rw [mul_div_cancel_left₀ _ hne]
 
-/-- Monotonicity of the Gamma ratio `ϑ ↦ Gamma ((ϑ + 1) / 2) / Gamma (ϑ / 2)` on `(0, ∞)`,
-proved via log-convexity of `Real.Gamma`. -/
-theorem monotoneOn_gamma_ratio :
-    MonotoneOn (fun ϑ : ℝ ↦ Real.Gamma ((ϑ + 1) / 2) / Real.Gamma (ϑ / 2)) (Ioi 0) := by
-  intro x hx y hy hxy
-  rcases eq_or_lt_of_le hxy with rfl | hlt
-  · exact le_rfl
+/-- Strict log-convexity of `Real.Gamma` on `(0, ∞)` (multiplicative form), proved via strict
+concavity of `Real.log` applied to Euler's Gamma integral. -/
+private theorem gamma_mul_add_mul_lt_rpow_gamma_mul_rpow_gamma {s t a b : ℝ} (hs : 0 < s)
+    (ht : 0 < t) (hst : s ≠ t) (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1) :
+    Real.Gamma (a * s + b * t) < Real.Gamma s ^ a * Real.Gamma t ^ b := by
+  have hΓs : 0 < Real.Gamma s := Real.Gamma_pos_of_pos hs
+  have hΓt : 0 < Real.Gamma t := Real.Gamma_pos_of_pos ht
+  have hst_pos : 0 < a * s + b * t := by positivity
+  let A : ℝ → ℝ := fun x ↦ Real.exp (-x) * x ^ (s - 1) / Real.Gamma s
+  let B : ℝ → ℝ := fun x ↦ Real.exp (-x) * x ^ (t - 1) / Real.Gamma t
+  let C : ℝ → ℝ := fun x ↦ A x ^ a * B x ^ b
+  let D : ℝ → ℝ := fun x ↦ (a * A x + b * B x) - C x
+  have hA_int : IntegrableOn A (Ioi 0) volume := (Real.GammaIntegral_convergent hs).div_const _
+  have hB_int : IntegrableOn B (Ioi 0) volume := (Real.GammaIntegral_convergent ht).div_const _
+  have hC_eq : ∀ x ∈ Ioi (0 : ℝ),
+      C x = Real.exp (-x) * x ^ (a * s + b * t - 1) / (Real.Gamma s ^ a * Real.Gamma t ^ b) := by
+    intro x (hx : 0 < x)
+    have hexp : Real.exp (-x) ^ a * Real.exp (-x) ^ b = Real.exp (-x) := by
+      rw [← Real.exp_mul, ← Real.exp_mul, ← Real.exp_add]
+      congr 1
+      nlinarith
+    have hxpow : (x ^ (s - 1)) ^ a * (x ^ (t - 1)) ^ b = x ^ (a * s + b * t - 1) := by
+      rw [← Real.rpow_mul hx.le, ← Real.rpow_mul hx.le, ← Real.rpow_add hx]
+      congr 1
+      nlinarith
+    dsimp only [C, A, B]
+    rw [div_rpow (by positivity) hΓs.le, div_rpow (by positivity) hΓt.le,
+      mul_rpow (Real.exp_pos _).le (rpow_nonneg hx.le _),
+      mul_rpow (Real.exp_pos _).le (rpow_nonneg hx.le _)]
+    calc (Real.exp (-x) ^ a * (x ^ (s - 1)) ^ a / Real.Gamma s ^ a) *
+          (Real.exp (-x) ^ b * (x ^ (t - 1)) ^ b / Real.Gamma t ^ b)
+        = (Real.exp (-x) ^ a * Real.exp (-x) ^ b) * ((x ^ (s - 1)) ^ a * (x ^ (t - 1)) ^ b) /
+            (Real.Gamma s ^ a * Real.Gamma t ^ b) := by ring
+      _ = _ := by rw [hexp, hxpow]
+  have hC_int : IntegrableOn C (Ioi 0) volume :=
+    IntegrableOn.congr_fun
+      ((Real.GammaIntegral_convergent hst_pos).div_const (Real.Gamma s ^ a * Real.Gamma t ^ b))
+      (fun x hx ↦ (hC_eq x hx).symm) measurableSet_Ioi
+  have hD_int : IntegrableOn D (Ioi 0) volume :=
+    ((hA_int.const_mul a).add (hB_int.const_mul b)).sub hC_int
+  have hD_nonneg : ∀ x ∈ Ioi (0 : ℝ), 0 ≤ D x := fun x (hx : 0 < x) ↦ by
+    have hAx : 0 < A x := by dsimp only [A]; positivity
+    have hBx : 0 < B x := by dsimp only [B]; positivity
+    have hle := Real.geom_mean_le_arith_mean2_weighted ha.le hb.le hAx.le hBx.le hab
+    dsimp only [D, C]; linarith
+  have hne : ∃ x₀ ∈ Ioi (0 : ℝ), A x₀ ≠ B x₀ := by
+    by_cases h1 : A 1 = B 1
+    · refine ⟨2, by norm_num, fun h2 ↦ ?_⟩
+      have hΓeq : Real.Gamma s = Real.Gamma t := by
+        have h1' : Real.exp (-1) / Real.Gamma s = Real.exp (-1) / Real.Gamma t := by
+          simpa [A, B] using h1
+        have hexp_ne : Real.exp (-1) ≠ 0 := (Real.exp_pos _).ne'
+        field_simp [hexp_ne, hΓs.ne', hΓt.ne'] at h1'
+        exact h1'.symm
+      have h2eq : (2 : ℝ) ^ (s - 1) = (2 : ℝ) ^ (t - 1) := by
+        have h2' : Real.exp (-2) * (2 : ℝ) ^ (s - 1) / Real.Gamma s =
+            Real.exp (-2) * (2 : ℝ) ^ (t - 1) / Real.Gamma t := by simpa [A, B] using h2
+        rw [hΓeq] at h2'
+        have hexp_ne : Real.exp (-2) ≠ 0 := (Real.exp_pos _).ne'
+        field_simp [hexp_ne, hΓt.ne'] at h2'; exact h2'
+      exact hst (by
+        linarith [(Real.rpow_right_inj (by norm_num : (0 : ℝ) < 2) (by norm_num)).mp h2eq])
+    · exact ⟨1, by norm_num, h1⟩
+  obtain ⟨x₀, hx₀, hAB⟩ := hne
+  have hx₀_pos : 0 < x₀ := hx₀
+  have hD_pos_x₀ : 0 < D x₀ := by
+    have hAx : 0 < A x₀ := by dsimp only [A]; positivity
+    have hBx : 0 < B x₀ := by dsimp only [B]; positivity
+    have hlt := strictConcaveOn_log_Ioi.2 (mem_Ioi.mpr hAx) (mem_Ioi.mpr hBx) hAB ha hb hab
+    simp only [smul_eq_mul] at hlt
+    have hexp := Real.exp_lt_exp.mpr hlt
+    rw [Real.exp_add, mul_comm a, mul_comm b, Real.exp_mul, Real.exp_mul, Real.exp_log hAx,
+      Real.exp_log hBx, Real.exp_log (by positivity)] at hexp
+    dsimp only [D, C]; linarith
+  have hD_cont : ContinuousOn D (Ioi 0) := by
+    have hA_cont : ContinuousOn A (Ioi 0) :=
+      ((Real.continuous_exp.comp continuous_neg).continuousOn.mul
+        (continuousOn_of_forall_continuousAt fun x (hx : 0 < x) ↦
+          Real.continuousAt_rpow_const _ _ (Or.inl hx.ne'))).div_const _
+    have hB_cont : ContinuousOn B (Ioi 0) :=
+      ((Real.continuous_exp.comp continuous_neg).continuousOn.mul
+        (continuousOn_of_forall_continuousAt fun x (hx : 0 < x) ↦
+          Real.continuousAt_rpow_const _ _ (Or.inl hx.ne'))).div_const _
+    have hC_cont : ContinuousOn C (Ioi 0) :=
+      (continuousOn_of_forall_continuousAt fun x (hx : 0 < x) ↦
+        (Real.continuousAt_rpow_const _ _ (Or.inl (by dsimp only [A]; positivity))).comp
+          (hA_cont.continuousAt (Ioi_mem_nhds hx))).mul
+        (continuousOn_of_forall_continuousAt fun x (hx : 0 < x) ↦
+          (Real.continuousAt_rpow_const _ _ (Or.inl (by dsimp only [B]; positivity))).comp
+            (hB_cont.continuousAt (Ioi_mem_nhds hx)))
+    exact ((continuousOn_const.mul hA_cont).add (continuousOn_const.mul hB_cont)).sub hC_cont
+  have hD_pos : 0 < ∫ x : ℝ in Ioi 0, D x := by
+    rw [MeasureTheory.setIntegral_pos_iff_support_of_nonneg_ae
+      ((ae_restrict_iff' measurableSet_Ioi).mpr (Eventually.of_forall hD_nonneg)) hD_int]
+    have hmem : ∀ᶠ x in 𝓝 x₀, x ∈ Function.support D ∩ Ioi 0 :=
+      ((hD_cont.continuousAt (Ioi_mem_nhds hx₀)).eventually (Ioi_mem_nhds hD_pos_x₀)).and
+        (Ioi_mem_nhds hx₀) |>.mono fun x ⟨hxpos, hxIoi⟩ ↦ ⟨ne_of_gt hxpos, hxIoi⟩
+    obtain ⟨δ, hδ_pos, hδ_sub⟩ := Metric.eventually_nhds_iff.mp hmem
+    exact lt_of_lt_of_le (Metric.measure_ball_pos volume x₀ hδ_pos)
+      (measure_mono fun x hx ↦ hδ_sub (mem_ball_iff_norm.mp hx))
+  have hA_val : ∫ x : ℝ in Ioi 0, A x = 1 := by
+    dsimp only [A]; rw [integral_div, ← Real.Gamma_eq_integral hs, div_self hΓs.ne']
+  have hB_val : ∫ x : ℝ in Ioi 0, B x = 1 := by
+    dsimp only [B]; rw [integral_div, ← Real.Gamma_eq_integral ht, div_self hΓt.ne']
+  have hC_val : ∫ x : ℝ in Ioi 0, C x =
+      Real.Gamma (a * s + b * t) / (Real.Gamma s ^ a * Real.Gamma t ^ b) := by
+    rw [setIntegral_congr_fun measurableSet_Ioi hC_eq, integral_div,
+      ← Real.Gamma_eq_integral hst_pos]
+  have hD_val : ∫ x : ℝ in Ioi 0, D x =
+      1 - Real.Gamma (a * s + b * t) / (Real.Gamma s ^ a * Real.Gamma t ^ b) := by
+    have hlin : ∫ x : ℝ in Ioi 0, D x =
+        (∫ x : ℝ in Ioi 0, a * A x + b * B x) - ∫ x : ℝ in Ioi 0, C x :=
+      integral_sub ((hA_int.const_mul a).add (hB_int.const_mul b)) hC_int
+    have hadd : ∫ x : ℝ in Ioi 0, a * A x + b * B x =
+        (∫ x : ℝ in Ioi 0, a * A x) + ∫ x : ℝ in Ioi 0, b * B x :=
+      integral_add (hA_int.const_mul a) (hB_int.const_mul b)
+    rw [hlin, hadd, integral_const_mul, integral_const_mul, hA_val, hB_val, hC_val]; linarith
+  rw [hD_val, sub_pos, div_lt_one (by positivity)] at hD_pos
+  exact hD_pos
+
+/-- Strict monotonicity of the Gamma ratio `ϑ ↦ Gamma ((ϑ + 1) / 2) / Gamma (ϑ / 2)` on
+`(0, ∞)`, proved via strict log-convexity of `Real.Gamma`. -/
+theorem strictMonoOn_gamma_ratio :
+    StrictMonoOn (fun ϑ : ℝ ↦ Real.Gamma ((ϑ + 1) / 2) / Real.Gamma (ϑ / 2)) (Ioi 0) := by
+  intro x hx y hy hlt
   let a : ℝ := x / 2
   let b : ℝ := y / 2
   have ha : 0 < a := by dsimp only [a]; linarith [mem_Ioi.mp hx]
   have hb : 0 < b := by dsimp only [b]; linarith [mem_Ioi.mp hy]
   have hab : a < b := by dsimp only [a, b]; linarith
   have hbh : 0 < b + 1 / 2 := by linarith
+  have hne : a ≠ b + 1 / 2 := by linarith
   let t : ℝ := (1 / 2 : ℝ) / (b - a + 1 / 2)
   have hden : 0 < b - a + 1 / 2 := by linarith
-  have ht0 : 0 ≤ t := by dsimp only [t]; positivity
-  have ht1 : 0 ≤ 1 - t := by
+  have ht0 : 0 < t := by dsimp only [t]; positivity
+  have ht1 : 0 < 1 - t := by
     dsimp only [t]
-    rw [sub_nonneg, div_le_one hden]
+    rw [sub_pos, div_lt_one hden]
     linarith
-  have hconv := Real.convexOn_log_Gamma.2
-  have h1 := hconv ha hbh ht1 ht0 (by ring)
-  have h2 := hconv ha hbh ht0 ht1 (by ring)
-  have hpt1 : (1 - t) • a + t • (b + 1 / 2) = a + 1 / 2 := by
-    simp only [smul_eq_mul]
+  have h1 := gamma_mul_add_mul_lt_rpow_gamma_mul_rpow_gamma ha hbh hne ht1 ht0 (by ring)
+  have h2 := gamma_mul_add_mul_lt_rpow_gamma_mul_rpow_gamma ha hbh hne ht0 ht1 (by ring)
+  have hpt1 : (1 - t) * a + t * (b + 1 / 2) = a + 1 / 2 := by
     dsimp only [t]
     field_simp [hden.ne']
     ring
-  have hpt2 : t • a + (1 - t) • (b + 1 / 2) = b := by
-    simp only [smul_eq_mul]
+  have hpt2 : t * a + (1 - t) * (b + 1 / 2) = b := by
     dsimp only [t]
     field_simp [hden.ne']
     ring
   rw [hpt1] at h1
   rw [hpt2] at h2
-  simp only [Function.comp_apply, smul_eq_mul] at h1 h2
-  have hlog : Real.log (Real.Gamma (a + 1 / 2)) - Real.log (Real.Gamma a) ≤
-      Real.log (Real.Gamma (b + 1 / 2)) - Real.log (Real.Gamma b) := by
-    linarith
-  have hexp := Real.exp_le_exp.mpr hlog
-  rw [Real.exp_sub, Real.exp_sub, Real.exp_log (Real.Gamma_pos_of_pos (by linarith)),
-    Real.exp_log (Real.Gamma_pos_of_pos ha),
-    Real.exp_log (Real.Gamma_pos_of_pos (by linarith)),
-    Real.exp_log (Real.Gamma_pos_of_pos hb)] at hexp
+  have hprod : Real.Gamma (a + 1 / 2) * Real.Gamma b < Real.Gamma (b + 1 / 2) * Real.Gamma a := by
+    calc Real.Gamma (a + 1 / 2) * Real.Gamma b
+        < (Real.Gamma a ^ (1 - t) * Real.Gamma (b + 1 / 2) ^ t) *
+            (Real.Gamma a ^ t * Real.Gamma (b + 1 / 2) ^ (1 - t)) := by
+          exact mul_lt_mul h1 h2.le (Real.Gamma_pos_of_pos hb) (by positivity)
+      _ = (Real.Gamma a ^ (1 - t) * Real.Gamma a ^ t) *
+            (Real.Gamma (b + 1 / 2) ^ t * Real.Gamma (b + 1 / 2) ^ (1 - t)) := by ring
+      _ = Real.Gamma (b + 1 / 2) * Real.Gamma a := by
+          rw [← Real.rpow_add (Real.Gamma_pos_of_pos ha),
+            ← Real.rpow_add (Real.Gamma_pos_of_pos hbh), sub_add_cancel, add_sub_cancel,
+            Real.rpow_one, Real.rpow_one, mul_comm]
   have hxa : a + 1 / 2 = (x + 1) / 2 := by dsimp only [a]; ring
   have hyb : b + 1 / 2 = (y + 1) / 2 := by dsimp only [b]; ring
-  rw [hxa, hyb] at hexp
-  exact hexp
+  rw [hxa, hyb] at hprod
+  rw [div_lt_div_iff₀ (Real.Gamma_pos_of_pos ha) (Real.Gamma_pos_of_pos hb)]
+  exact hprod
+
+/-- Monotonicity of the Gamma ratio `ϑ ↦ Gamma ((ϑ + 1) / 2) / Gamma (ϑ / 2)` on `(0, ∞)`. -/
+theorem monotoneOn_gamma_ratio :
+    MonotoneOn (fun ϑ : ℝ ↦ Real.Gamma ((ϑ + 1) / 2) / Real.Gamma (ϑ / 2)) (Ioi 0) :=
+  strictMonoOn_gamma_ratio.monotoneOn
+
+/-- Strict monotonicity of the factor `q(ϑ) = Gamma (1 / 2) * Gamma ((ϑ + 1) / 2) / Gamma (ϑ / 2)`
+from `(2.11)` on `(0, ∞)` (`paper.tex:498–502`). -/
+theorem strictMonoOn_kappa_q :
+    StrictMonoOn
+      (fun ϑ : ℝ ↦ Real.Gamma (1 / 2) * Real.Gamma ((ϑ + 1) / 2) / Real.Gamma (ϑ / 2)) (Ioi 0) := by
+  intro x hx y hy hxy
+  have h := strictMonoOn_gamma_ratio hx hy hxy
+  have hΓ : 0 < Real.Gamma (1 / 2) := Real.Gamma_pos_of_pos (by norm_num)
+  simpa only [mul_div_assoc] using mul_lt_mul_of_pos_left h hΓ
+
+/-- Boundary values of `q(ϑ) = Gamma (1 / 2) * Gamma ((ϑ + 1) / 2) / Gamma (ϑ / 2)` from `(2.11)`
+on `[1, 2]`: `q(1) = 1` and `q(2) = π / 2` (`paper.tex:501–502`). -/
+theorem kappa_q_one_and_two :
+    (Real.Gamma (1 / 2) * Real.Gamma ((1 + 1 : ℝ) / 2) / Real.Gamma ((1 : ℝ) / 2) = 1) ∧
+      (Real.Gamma (1 / 2) * Real.Gamma ((2 + 1 : ℝ) / 2) / Real.Gamma ((2 : ℝ) / 2) = π / 2) := by
+  constructor
+  · rw [show (1 + 1 : ℝ) / 2 = 1 by norm_num, Real.Gamma_one, mul_one,
+      div_self (Real.Gamma_pos_of_pos (by norm_num)).ne']
+  · have h32 : (2 + 1 : ℝ) / 2 = 1 / 2 + 1 := by norm_num
+    have h22 : (2 : ℝ) / 2 = 1 := by norm_num
+    rw [h32, h22, Real.Gamma_add_one (by norm_num : (1 / 2 : ℝ) ≠ 0), Real.Gamma_one_half_eq,
+      Real.Gamma_one, div_one]
+    have hsq : Real.sqrt π ^ 2 = π := Real.sq_sqrt pi_pos.le
+    nlinarith [hsq]
 
 /-- Explicit rational upper bound: for `0 ≤ s < 1`, `kappa (2 - s) ≤ 2 / (1 - s)`. -/
 theorem kappa_two_sub_le {s : ℝ} (hs0 : 0 ≤ s) (hs1 : s < 1) :

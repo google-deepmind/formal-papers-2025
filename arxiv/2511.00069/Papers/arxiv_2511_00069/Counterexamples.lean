@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleksandr Volkov, Nataliia Voinalovych, "On
-   a power series distribution with mean parameterization", arXiv:2511.00069 (v1),
+   a power series distribution with mean parameterization", arXiv:2511.00069 (v2),
    https://arxiv.org/abs/2511.00069, DOI: https://doi.org/10.24144/2616-7700.2025.47(2).22-27.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,7 +28,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 # Source Discrepancy Counterexamples for Volkov and Voinalovych
 
 Formal counterexamples in Lean with standard axioms for four formula discrepancies in
-`Volkov-Voinalovych.tex` (`arXiv:2511.00069v1`).
+`Volkov-Voinalovych.tex` (`arXiv:2511.00069v2`).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ Formal counterexamples in Lean with standard axioms for four formula discrepanci
 ## Source correspondence
 
 Formalizes counterexamples to four printed formulas in
-`Volkov-Voinalovych.tex` (`arXiv:2511.00069v1`):
+`Volkov-Voinalovych.tex` (`arXiv:2511.00069v2`):
 - Line 100 (third generating-function example): `printedExample3GenFun`.
 - Lines 45, 115, 118, and 199 (power series coefficients of $(1 + \sqrt{1 - y})^{-1/2}$):
   `printedVolkovCoeff`.

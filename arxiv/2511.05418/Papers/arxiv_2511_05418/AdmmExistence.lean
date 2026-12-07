@@ -54,9 +54,8 @@ the consensus ADMM algorithm in Section 2.4 of Santosuosso et al. (`arXiv:2511.0
    combines the subproblem minimizers to construct full ADMM trajectories `(z^B_k, z^H_k, z^G_k,
    \boldsymbol{\lambda}_k)` recursively from any feasible centralized schedule, establishes
    pointwise dual balance at every iteration when initialized at `\boldsymbol{\lambda}_0 = 0`, and
-   derives the valid dual lower bound `D(\boldsymbol{\lambda}_k) ≤ J^\star` (conditionally on
-   per-iterate boundedness below of the local dual subproblems in general, and unconditionally for
-   single-plant instances `N = 1`).
+   derives the valid extended-real dual lower bound `D(\boldsymbol{\lambda}_k) ≤ (J^\star : EReal)`
+   unconditionally for all `N` and all `k` (and finite real-valued bounds for `N = 1`).
 -/
 
 public section
@@ -137,6 +136,7 @@ private lemma abs_balSupply_le_balBound {zB : BalancingVar N T Ω}
     (hP : ∀ n ω t, M.SatisfiesPowerLimits (zB.pHBar n ω t) n ω t)
     (ω : Fin Ω) (t : Fin T) :
     |M.balSupply zB ω t| ≤ M.balBound t := by
+  simp only [satisfiesPowerLimits_def] at hP
   have hSum : |∑ n : Fin N, zB.pHBar n ω t| ≤ ∑ n : Fin N, |M.pHMax n ω t| := by
     calc
       |∑ n : Fin N, zB.pHBar n ω t| = ∑ n : Fin N, zB.pHBar n ω t :=
@@ -176,9 +176,12 @@ private def clampBalancingVar (zB : BalancingVar N T Ω) : BalancingVar N T Ω w
 private lemma clampBalancingVar_feasible {zB : BalancingVar N T Ω}
     (hzB : M.IsBalancingFeasible zB) :
     M.IsBalancingFeasible (M.clampBalancingVar zB) := by
+  rw [isBalancingFeasible_def] at hzB ⊢
   rcases hzB with ⟨hP, hBal, hMon⟩
-  refine ⟨hP, fun ω t ↦ ?_, fun t ω ω' hne ↦ ?_⟩
-  · refine ⟨?_, le_max_right _ _, le_max_right _ _⟩
+  simp only [satisfiesBiddingCurveMonotonicity_def] at hMon
+  refine ⟨hP, fun ω t ↦ ?_, fun t ↦ ?_⟩
+  · rw [satisfiesPowerBalance_def]
+    refine ⟨?_, le_max_right _ _, le_max_right _ _⟩
     dsimp only [clampBalancingVar]
     rcases le_total (M.clampBalOffer zB ω t) (M.balSupply zB ω t) with hle | hle
     · rw [max_eq_right (sub_nonpos.mpr hle), max_eq_left (sub_nonneg.mpr hle)]
@@ -187,7 +190,9 @@ private lemma clampBalancingVar_feasible {zB : BalancingVar N T Ω}
     · rw [max_eq_left (sub_nonneg.mpr hle), max_eq_right (sub_nonpos.mpr hle)]
       dsimp only [balSupply]
       ring
-  · have hClampMono : ∀ x y : ℝ, x ≤ y →
+  · rw [satisfiesBiddingCurveMonotonicity_def]
+    intro ω ω' hne
+    have hClampMono : ∀ x y : ℝ, x ≤ y →
         max (-M.balBound t) (min (M.balBound t) x) ≤
           max (-M.balBound t) (min (M.balBound t) y) :=
       fun x y hxy ↦ max_le_max_left _ (min_le_min_left _ hxy)
@@ -209,13 +214,16 @@ private lemma clampBalancingVar_obj_le
     (lam : DualMultiplier N T Ω) (ρ : ℝ) (zG : GlobalCouplingVar N T Ω) :
     M.admmBalancingSubObj lam ρ zG (M.clampBalancingVar zB) ≤
       M.admmBalancingSubObj lam ρ zG zB := by
+  rw [isBalancingFeasible_def] at hzB
   rw [admmBalancingSubObj_def, admmBalancingSubObj_def]
   refine add_le_add ?_ le_rfl
   rw [objective_def, objective_def]
   refine Finset.sum_le_sum fun ω _ ↦ Finset.sum_le_sum fun t _ ↦ ?_
   refine mul_le_mul_of_nonneg_left ?_ (hProb ω)
   have hSup := abs_le.mp (M.abs_balSupply_le_balBound hzB.1 ω t)
-  have ⟨hEq, hUp0, hDn0⟩ := hzB.2.1 ω t
+  have hBal := hzB.2.1 ω t
+  rw [satisfiesPowerBalance_def] at hBal
+  rcases hBal with ⟨hEq, hUp0, hDn0⟩
   set s := M.balSupply zB ω t
   have hsEq : s = (∑ n : Fin N, zB.pHBar n ω t + M.pWind ω t + M.pSolar ω t) * M.dt := rfl
   rw [← hsEq] at hEq
@@ -287,7 +295,10 @@ private lemma isCompact_balCompactBox : IsCompact M.balCompactBox := by
 private lemma clampBalancingVar_mem_balCompactBox {zB : BalancingVar N T Ω}
     (hzB : M.IsBalancingFeasible zB) :
     toBalancingCoord (M.clampBalancingVar zB) ∈ M.balCompactBox := by
-  refine ⟨fun n _ ω _ t _ ↦ ⟨(hzB.1 n ω t).1, (hzB.1 n ω t).2⟩, ?_⟩
+  rw [isBalancingFeasible_def] at hzB
+  have hP := hzB.1
+  simp only [satisfiesPowerLimits_def] at hP
+  refine ⟨fun n _ ω _ t _ ↦ ⟨(hP n ω t).1, (hP n ω t).2⟩, ?_⟩
   intro k _ ω _ t _
   have hB : 0 ≤ M.balBound t := M.balBound_nonneg t
   have he := M.clampBalOffer_mem_Icc zB ω t
@@ -310,6 +321,7 @@ private lemma isClosed_balancingFeasibleCoord :
         ((ofBalancingCoord (N := N) (T := T) (Ω := Ω) c).pHBar n ω t) n ω t} := by
     refine isClosed_forall fun n ↦ isClosed_forall fun ω ↦ isClosed_forall fun t ↦ ?_
     dsimp only [ofBalancingCoord]
+    simp_rw [satisfiesPowerLimits_def]
     exact (isClosed_le_of_cont continuous_const (by fun_prop)).inter
       (isClosed_le_of_cont (by fun_prop) continuous_const)
   have h2 : IsClosed {c : BalancingCoord N T Ω |
@@ -331,6 +343,7 @@ private lemma isClosed_balancingFeasibleCoord :
       ∀ t, M.SatisfiesBiddingCurveMonotonicity
         (fun ω ↦ (ofBalancingCoord (N := N) (T := T) (Ω := Ω) c).e ω t) t} := by
     classical
+    simp_rw [satisfiesBiddingCurveMonotonicity_def]
     refine isClosed_forall fun t ↦ isClosed_forall fun ω ↦ isClosed_forall fun ω' ↦ ?_
     dsimp only [ofBalancingCoord]
     by_cases hne : ω' ≠ ω
@@ -346,6 +359,7 @@ private lemma isClosed_balancingFeasibleCoord :
         ext c; simp [hne]
       rw [heq]
       exact isClosed_univ
+  simp_rw [isBalancingFeasible_def]
   exact h1.inter (h2.inter h3)
 
 private lemma continuous_admmBalancingSubObj_coord
@@ -407,7 +421,7 @@ end BalancingSubproblemExistence
 section HydroSubproblemExistence
 
 /-- Closed-segment relaxation of the piecewise-linear operational curve constraints
-(`\eqref{eq:q_in_segment_limits}` with `≤` on the upper Big-`M` bound). -/
+(Eq. `(4b)`, `bare_jrnl_new_sample4.tex:264–266`, with `≤` on the upper Big-`M` bound). -/
 def SatisfiesOperationalCurveClosed (n : Fin N) (qIn zFbl : ℝ) (bOc : Fin (sOc n) → ℝ) : Prop :=
   (∀ i : Fin (sOc n), bOc i * M.qInSeg n i.castSucc ≤ qIn) ∧
   (∀ i : Fin (sOc n),
@@ -477,7 +491,7 @@ lemma satisfiesStrictOperationalCurveUpper_def (n : Fin N) (ω : Fin Ω)
     M.SatisfiesStrictOperationalCurveUpper n ω zH ↔
       ∀ (t : Fin T) (i : Fin (sOc n)),
         M.localInflow (fun _ ↦ zH.qBrTildeUp) (fun _ ↦ zH.qTrTildeUp) n ω t <
-          zH.bOc t i * M.qInSeg n i.succ + (1 - zH.bOc t i) * M.mOc := Iff.rfl
+          zH.bOc t i * M.qInSeg n i.succ + (1 - zH.bOc t i) * M.mOc := by rfl
 
 /-- Every local hydropower schedule feasible in `\Gamma_{n,\omega}` belongs to the
 closed-segment relaxation `\overline{\Gamma}_{n,\omega}`. -/
@@ -485,9 +499,12 @@ theorem IsHydroSubFeasible.toClosure [NeZero T] {M : CascadeVPP N T Ω sOc}
     {n : Fin N} {ω : Fin Ω} {zH : HydroSubVar T (sOc n)}
     (hzH : M.IsHydroSubFeasible n ω zH) :
     M.IsHydroSubClosureFeasible n ω zH := by
+  rw [isHydroSubFeasible_def, satisfiesLocalHydroPlant_def] at hzH
   rcases hzH with ⟨hHead, hDyn, hRamp, hStep⟩
   refine ⟨hHead, hDyn, hRamp, fun t ↦ ?_⟩
-  rcases hStep t with ⟨⟨hLo, hHi, hSum, hZ⟩, hBr, hTr, hMc, hP, hbBr, hbOc⟩
+  rcases hStep t with ⟨hOc, hBr, hTr, hMc, hP, hbBr, hbOc⟩
+  rw [satisfiesOperationalCurve_def] at hOc
+  rcases hOc with ⟨hLo, hHi, hSum, hZ⟩
   exact ⟨⟨hLo, fun i ↦ (hHi i).le, hSum, hZ⟩, hBr, hTr, hMc, hP, hbBr, hbOc⟩
 
 /-- Every local hydropower schedule feasible in `\Gamma_{n,\omega}` satisfies the strict upper
@@ -495,8 +512,12 @@ Big-`M` operational-curve inequality. -/
 theorem IsHydroSubFeasible.satisfiesStrictOperationalCurveUpper [NeZero T]
     {M : CascadeVPP N T Ω sOc} {n : Fin N} {ω : Fin Ω} {zH : HydroSubVar T (sOc n)}
     (hzH : M.IsHydroSubFeasible n ω zH) :
-    M.SatisfiesStrictOperationalCurveUpper n ω zH :=
-  fun t ↦ (hzH.2.2.2 t).1.2.1
+    M.SatisfiesStrictOperationalCurveUpper n ω zH := by
+  rw [isHydroSubFeasible_def, satisfiesLocalHydroPlant_def] at hzH
+  intro t
+  have hOc := (hzH.2.2.2 t).1
+  rw [satisfiesOperationalCurve_def] at hOc
+  exact hOc.2.1
 
 /-- Any schedule in the closed-segment relaxation `\overline{\Gamma}_{n,\omega}` that satisfies
 the strict upper Big-`M` operational-curve condition belongs to `\Gamma_{n,\omega}`. -/
@@ -505,9 +526,12 @@ theorem IsHydroSubClosureFeasible.of_strict [NeZero T] {M : CascadeVPP N T Ω sO
     (hzH : M.IsHydroSubClosureFeasible n ω zH)
     (hStrict : M.SatisfiesStrictOperationalCurveUpper n ω zH) :
     M.IsHydroSubFeasible n ω zH := by
+  rw [isHydroSubFeasible_def, satisfiesLocalHydroPlant_def]
   rcases hzH with ⟨hHead, hDyn, hRamp, hStep⟩
   refine ⟨hHead, hDyn, hRamp, fun t ↦ ?_⟩
   rcases hStep t with ⟨⟨hLo, _, hSum, hZ⟩, hBr, hTr, hMc, hP, hbBr, hbOc⟩
+  dsimp only
+  rw [satisfiesOperationalCurve_def]
   exact ⟨⟨hLo, hStrict t, hSum, hZ⟩, hBr, hTr, hMc, hP, hbBr, hbOc⟩
 
 /-- Every closed-relaxation local hydropower schedule admits a strict-feasible schedule with
@@ -798,14 +822,16 @@ private lemma mem_hydroCompactBox [NeZero T] (hM : M.IsWellPosed)
       _ ≤ |zH.zFbl t| + |M.zTlr n| := abs_sub _ _
       _ ≤ _ := add_le_add (hZFbl t) le_rfl
   · exact abs_le.mp (hZFbl t)
-  · exact (hStep t).2.2.1
+  · exact (satisfiesTurbineBounds_def _ _ _).mp (hStep t).2.2.1
   · exact abs_le.mp (hUp t).1
   · dsimp only [toHydroCoord]
-    rcases (hStep t).2.1 with ⟨hBrLo, hBrHi, _⟩
+    have hBr := (hStep t).2.1
+    rw [satisfiesBarrageSafety_def] at hBr
+    rcases hBr with ⟨hBrLo, hBrHi, _⟩
     have hb := ((hStep t).2.2.2.2.2.1).mem_Icc
     exact ⟨by nlinarith [hM.qBrMin_nonneg n, hb.1], by nlinarith [hM.mBr_nonneg, hb.2]⟩
   · exact abs_le.mp (hUp t).2
-  · exact (hStep t).2.2.2.2.1
+  · exact (satisfiesPowerLimits_def _ _ _ _ _).mp (hStep t).2.2.2.2.1
 
 private lemma continuous_localInflow_coord (n : Fin N) (ω : Fin Ω) (t : Fin T) :
     Continuous fun c : HydroCoord T (sOc n) ↦
@@ -854,6 +880,7 @@ private lemma isClosed_hydroClosureFeasibleCoord [NeZero T] (n : Fin N) (ω : Fi
   have h3 : IsClosed {c : HydroCoord T (sOc n) |
       M.SatisfiesRampLimit
         (ofHydroCoord (T := T) (segCount := sOc n) c).qTrBar n ω} := by
+    simp_rw [satisfiesRampLimit_def]
     refine isClosed_forall fun t ↦ ?_
     have hPrevCont : Continuous fun c : HydroCoord T (sOc n) ↦
         if _ht : t.val = 0 then M.qTrInit n ω
@@ -903,21 +930,25 @@ private lemma isClosed_hydroClosureFeasibleCoord [NeZero T] (n : Fin N) (ω : Fi
         ((isClosed_le_of_cont (by fun_prop) (by fun_prop)).inter
           (isClosed_le_of_cont (by fun_prop) (by fun_prop)))))
     have hBr : IsClosed {c : HydroCoord T (sOc n) |
-        M.SatisfiesBarrageSafety n (c.2 5 t) (c.2 2 t) (c.2 0 t) (c.1 t)} :=
-      (isClosed_le_of_cont (by fun_prop) (by fun_prop)).inter
-      ((isClosed_le_of_cont (by fun_prop) (by fun_prop)).inter
-        (isClosed_le_of_cont (by fun_prop) (by fun_prop)))
-    have hTr : IsClosed {c : HydroCoord T (sOc n) | M.SatisfiesTurbineBounds (c.2 3 t) n} :=
-      (isClosed_le_of_cont continuous_const (by fun_prop)).inter
+        M.SatisfiesBarrageSafety n (c.2 5 t) (c.2 2 t) (c.2 0 t) (c.1 t)} := by
+      simp_rw [satisfiesBarrageSafety_def]
+      exact (isClosed_le_of_cont (by fun_prop) (by fun_prop)).inter
+        ((isClosed_le_of_cont (by fun_prop) (by fun_prop)).inter
+          (isClosed_le_of_cont (by fun_prop) (by fun_prop)))
+    have hTr : IsClosed {c : HydroCoord T (sOc n) | M.SatisfiesTurbineBounds (c.2 3 t) n} := by
+      simp_rw [satisfiesTurbineBounds_def]
+      exact (isClosed_le_of_cont continuous_const (by fun_prop)).inter
         (isClosed_le_of_cont (by fun_prop) continuous_const)
     have hMc : IsClosed {c : HydroCoord T (sOc n) |
-        M.SatisfiesMcCormickHydro (c.2 7 t) (c.2 3 t) (c.2 2 t - M.zTlr n) n} :=
-      (isClosed_le_of_cont (by fun_prop) (by fun_prop)).inter
-      ((isClosed_le_of_cont (by fun_prop) (by fun_prop)).inter
-      ((isClosed_le_of_cont (by fun_prop) (by fun_prop)).inter
-        (isClosed_le_of_cont (by fun_prop) (by fun_prop))))
-    have hP : IsClosed {c : HydroCoord T (sOc n) | M.SatisfiesPowerLimits (c.2 7 t) n ω t} :=
-      (isClosed_le_of_cont continuous_const (by fun_prop)).inter
+        M.SatisfiesMcCormickHydro (c.2 7 t) (c.2 3 t) (c.2 2 t - M.zTlr n) n} := by
+      simp_rw [satisfiesMcCormickHydro_def]
+      exact (isClosed_le_of_cont (by fun_prop) (by fun_prop)).inter
+        ((isClosed_le_of_cont (by fun_prop) (by fun_prop)).inter
+        ((isClosed_le_of_cont (by fun_prop) (by fun_prop)).inter
+          (isClosed_le_of_cont (by fun_prop) (by fun_prop))))
+    have hP : IsClosed {c : HydroCoord T (sOc n) | M.SatisfiesPowerLimits (c.2 7 t) n ω t} := by
+      simp_rw [satisfiesPowerLimits_def]
+      exact (isClosed_le_of_cont continuous_const (by fun_prop)).inter
         (isClosed_le_of_cont (by fun_prop) continuous_const)
     have hBin : IsClosed {c : HydroCoord T (sOc n) |
         Optimization.IsBinary (c.2 0 t) ∧ ∀ i : Fin (sOc n), Optimization.IsBinary (c.1 t i)} :=
@@ -1037,7 +1068,9 @@ theorem exists_isAdmmStepI [NeZero T]
     fun n ω ↦ M.exists_isMinOn_admmHydroSubObj hM (hNonemptyH n ω) hρ lamk zGk (hRec n ω)
   let zHNext : ∀ n : Fin N, Fin Ω → HydroSubVar T (sOc n) :=
     fun n ω ↦ Classical.choose (hexH n ω)
-  refine ⟨zBNext, zHNext, hzBFeas, hzBMin, fun n ω ↦ Classical.choose_spec (hexH n ω)⟩
+  refine ⟨zBNext, zHNext, ?_⟩
+  rw [isAdmmStepI_def]
+  exact ⟨hzBFeas, hzBMin, fun n ω ↦ Classical.choose_spec (hexH n ω)⟩
 
 /-- Recursive existence of an infinite consensus ADMM trajectory `(zB, zH, zG, lam)` starting
 from arbitrary initial global coupling variables `zG₀` and dual multipliers `lam₀`, given a
@@ -1057,6 +1090,7 @@ theorem exists_isAdmmTrajectory [NeZero T]
       zG 0 = zG₀ ∧ lam 0 = lam₀ ∧ M.IsAdmmTrajectory ρ zB zH zG lam := by
   obtain ⟨z₀, hz₀⟩ := hFeas
   have hd₀ := hz₀.toDecomposed
+  rw [isDecomposedFeasible_def] at hd₀
   have hNonemptyB : ∃ zB : BalancingVar N T Ω, M.IsBalancingFeasible zB :=
     ⟨(M.toDecomposed z₀).1, hd₀.1⟩
   have hNonemptyH : ∀ n ω, ∃ zH : HydroSubVar T (sOc n), M.IsHydroSubFeasible n ω zH :=
@@ -1078,7 +1112,9 @@ theorem exists_isAdmmTrajectory [NeZero T]
   let traj : ℕ → State :=
     Nat.rec ((M.toDecomposed z₀).1, (M.toDecomposed z₀).2.1, zG₀, lam₀) nextState
   refine ⟨fun k ↦ (traj k).1, fun k ↦ (traj k).2.1, fun k ↦ (traj k).2.2.1,
-    fun k ↦ (traj k).2.2.2, rfl, rfl, fun k ↦ ?_⟩
+    fun k ↦ (traj k).2.2.2, rfl, rfl, ?_⟩
+  rw [isAdmmTrajectory_def]
+  intro k
   have hSpec := Classical.choose_spec (Classical.choose_spec (hStep k (traj k)))
   exact ⟨hρ k, hSpec, rfl, rfl⟩
 
@@ -1143,9 +1179,8 @@ theorem bddBelow_dualHydroSubObj_of_zero_up [NeZero T]
   linarith
 
 /-- Recursive existence of an ADMM trajectory initialized at `\boldsymbol{\lambda}_0 = 0`,
-guaranteeing pointwise dual balance at every iteration and a valid lower bound
-`D(\boldsymbol{\lambda}_k) ≤ J^\star` whenever the local hydropower dual subproblems are
-bounded below. -/
+guaranteeing pointwise dual balance and a valid extended-real lower bound
+`D(\boldsymbol{\lambda}_k) ≤ (J^\star : EReal)` unconditionally at every iteration `k`. -/
 theorem exists_isAdmmTrajectory_with_valid_dualLowerBound [NeZero N] [NeZero T]
     (hM : M.IsWellPosed)
     (hPrices : ∀ ω t, M.piEDown ω t ≤ M.piE ω t ∧ M.piE ω t ≤ M.piEUp ω t)
@@ -1163,10 +1198,7 @@ theorem exists_isAdmmTrajectory_with_valid_dualLowerBound [NeZero N] [NeZero T]
           tildeP := 0, barP := 0 } ∧
       M.IsAdmmTrajectory ρ zB zH zG lam ∧
       (∀ k : ℕ, IsPointwiseDualBalanced (N := N) (lam k)) ∧
-      (∀ k : ℕ,
-        (∀ n ω, BddBelow {val : ℝ | ∃ zH' : HydroSubVar T (sOc n),
-          M.IsHydroSubFeasible n ω zH' ∧ val = dualHydroSubObj (lam k) n ω zH'}) →
-        M.dualLowerBound (lam k) ≤ M.centralizedOptVal) := by
+      (∀ k : ℕ, M.dualLowerBound (lam k) ≤ (M.centralizedOptVal : EReal)) := by
   let lam₀ : DualMultiplier N T Ω :=
     { tildeTrUp := 0, tildeBrUp := 0, barTr := 0, barBr := 0, tildeP := 0, barP := 0 }
   obtain ⟨zB, zH, zG, lam, hzG0, hlam0, hTraj⟩ :=
@@ -1175,13 +1207,13 @@ theorem exists_isAdmmTrajectory_with_valid_dualLowerBound [NeZero N] [NeZero T]
     rw [hlam0]
     exact isPointwiseDualBalanced_zero
   refine ⟨zB, zH, zG, lam, hzG0, hlam0, hTraj,
-    fun k ↦ hTraj.isPointwiseDualBalanced M hInit k, fun k hBddH ↦ ?_⟩
+    fun k ↦ hTraj.isPointwiseDualBalanced M hInit k, fun k ↦ ?_⟩
   exact M.dualLowerBound_le_centralizedOptVal_of_admm hM.prob_nonneg hFeas hTraj hInit k
-    (M.bddBelow_dualBalancingObj hM.prob_nonneg hPrices (lam k)) hBddH
 
 /-- Unconditional single-plant (`N = 1`) ADMM trajectory existence initialized at
-`\boldsymbol{\lambda}_0 = 0`, guaranteeing pointwise dual balance and the valid dual lower bound
-`D(\boldsymbol{\lambda}_k) ≤ J^\star` at every iteration. -/
+`\boldsymbol{\lambda}_0 = 0`, guaranteeing pointwise dual balance, finiteness of
+`D(\boldsymbol{\lambda}_k)`, and both extended-real and real-valued dual lower bounds at every
+iteration. -/
 theorem exists_isAdmmTrajectory_with_valid_dualLowerBound_single_plant {T Ω : ℕ} [NeZero T]
     {sOc : Fin 1 → ℕ} (M1 : CascadeVPP 1 T Ω sOc)
     (hM : M1.IsWellPosed)
@@ -1200,14 +1232,22 @@ theorem exists_isAdmmTrajectory_with_valid_dualLowerBound_single_plant {T Ω : �
           tildeP := 0, barP := 0 } ∧
       M1.IsAdmmTrajectory ρ zB zH zG lam ∧
       (∀ k : ℕ, IsPointwiseDualBalanced (N := 1) (lam k)) ∧
-      (∀ k : ℕ, M1.dualLowerBound (lam k) ≤ M1.centralizedOptVal) := by
+      (∀ k : ℕ, M1.dualLowerBound (lam k) ≠ ⊥ ∧ M1.dualLowerBound (lam k) ≠ ⊤) ∧
+      (∀ k : ℕ, M1.dualLowerBound (lam k) ≤ (M1.centralizedOptVal : EReal)) ∧
+      (∀ k : ℕ, (M1.dualLowerBound (lam k)).toReal ≤ M1.centralizedOptVal) := by
   obtain ⟨zB, zH, zG, lam, hzG0, hlam0, hTraj, hBal, hDual⟩ :=
     M1.exists_isAdmmTrajectory_with_valid_dualLowerBound hM hPrices hFeas hRec ρ hρ zG₀
-  refine ⟨zB, zH, zG, lam, hzG0, hlam0, hTraj, hBal, fun k ↦ hDual k fun n ω ↦ ?_⟩
-  fin_cases n
-  have hZero := (isPointwiseDualBalanced_def (N := 1) (lam k)).mp (hBal k)
-  exact M1.bddBelow_dualHydroSubObj_of_zero_up hM
-    (fun t ↦ (hZero.1 ω t).1) (fun t ↦ (hZero.1 ω t).2)
+  have hFin : ∀ k : ℕ, M1.dualLowerBound (lam k) ≠ ⊥ ∧ M1.dualLowerBound (lam k) ≠ ⊤ := by
+    intro k
+    refine ⟨?_, M1.dualLowerBound_ne_top_of_nonempty hM.prob_nonneg hFeas (lam k)⟩
+    refine M1.dualLowerBound_ne_bot_of_bddBelow hM.prob_nonneg
+      (M1.bddBelow_dualBalancingObj hM.prob_nonneg hPrices (lam k)) fun n ω ↦ ?_
+    fin_cases n
+    have hZero := (isPointwiseDualBalanced_def (N := 1) (lam k)).mp (hBal k)
+    exact M1.bddBelow_dualHydroSubObj_of_zero_up hM
+      (fun t ↦ (hZero.1 ω t).1) (fun t ↦ (hZero.1 ω t).2)
+  refine ⟨zB, zH, zG, lam, hzG0, hlam0, hTraj, hBal, hFin, hDual, fun k ↦ ?_⟩
+  exact M1.dualLowerBound_toReal_le_centralizedOptVal hM.prob_nonneg hFeas (hBal k) (hFin k).1
 
 end AdmmStepAndTrajectoryExistence
 

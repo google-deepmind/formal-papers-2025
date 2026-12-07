@@ -1,5 +1,7 @@
 # The Marcinkiewicz-Zygmund Property for Riemann Differences with Geometric Nodes (`arXiv:2507.11463v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Hajrudin Fejzić, *"The Marcinkiewicz-Zygmund Property for Riemann Differences with Geometric Nodes"* (`arXiv:2507.11463v2`, updated `2025-10-03`), compiled from `Th11.tex`.
 
 All compiled definitions, intermediate lemmas, theorems, corollaries, Remark 12, and computational examples in Sections 1–5 of `Th11.tex` are formalized and verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with five minor statement discrepancies repaired sharply and accompanied by literal counterexamples (see [Formalization Notes](#formalization-notes)).

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. A. Vyguzov, F. S. Stonyakin,
-   "Frank-Wolfe Algorithms for (L0, L1)-smooth functions", arXiv:2510.16468,
+   "Frank-Wolfe Algorithms for (L0, L1)-smooth functions", arXiv:2510.16468 (v5),
    https://arxiv.org/abs/2510.16468, DOI: https://doi.org/10.23952/jnva.10.2026.3.05. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -12,9 +12,9 @@ module
 -/
 
 public import Mathlib.Data.Finset.Card
-public import Papers.arxiv_2510_16468.Geometry
 public import Papers.arxiv_2510_16468.Smoothness
 
+import Papers.arxiv_2510_16468.Geometry
 import Mathlib.Analysis.Complex.ExponentialBounds
 import TauCeti.Analysis.Calculus.Gradient
 
@@ -23,67 +23,67 @@ import TauCeti.Analysis.Calculus.Gradient
 
 Formalization of the fixed-parameter $(L_0, L_1)$-Frank–Wolfe algorithm, its one-step descent
 inequality, and the large/small gradient regime step counters from A. A. Vyguzov and
-F. S. Stonyakin, *Frank-Wolfe Algorithms for $(L_0, L_1)$-smooth functions* (`arXiv:2510.16468`,
+F. S. Stonyakin, *Frank-Wolfe Algorithms for $(L_0, L_1)$-smooth functions* (`arXiv:2510.16468v5`,
 compiled source `FW_L0,L1.tex`), on general real Hilbert spaces `E`.
 
 ## Main declarations
 
 - **Algorithm**:
-  `Papers.«arxiv-2510.16468».l0l1FWStepSize` (`_def`, `_self`, `_le_one`, `_nonneg_of_isLMO`,
+  `Papers.arxiv_2510_16468.l0l1FWStepSize` (`_def`, `_self`, `_le_one`, `_nonneg_of_isLMO`,
   `_eq_of_lt_one`, `_mul_le_one`),
-  `Papers.«arxiv-2510.16468».l0l1FWStep` (`_def`, `_self`),
-  `Papers.«arxiv-2510.16468».IsL0L1FWTraj` (`_def`, `_iff`, `.x0_mem`, `.s_mem`, `.lmo`,
+  `Papers.arxiv_2510_16468.l0l1FWStep` (`_def`, `_self`),
+  `Papers.arxiv_2510_16468.IsL0L1FWTraj` (`_def`, `_iff`, `.x0_mem`, `.s_mem`, `.lmo`,
   `.step_eq`, `.mem`),
-  `Papers.«arxiv-2510.16468».exists_isL0L1FWTraj_of_isCompact`.
+  `Papers.arxiv_2510_16468.exists_isL0L1FWTraj_of_isCompact`.
 - **Descent inequality**:
-  `Papers.«arxiv-2510.16468».IsL0L1FWTraj.descent_le_of_isLocalL0L1Smooth`,
-  `Papers.«arxiv-2510.16468».IsL0L1FWTraj.descent_le_of_isL0L1Smooth`.
+  `Papers.arxiv_2510_16468.IsL0L1FWTraj.descent_le_of_isLocalL0L1Smooth`,
+  `Papers.arxiv_2510_16468.IsL0L1FWTraj.descent_le_of_isL0L1Smooth`.
 - **Gradient-regime step counters**:
-  `Papers.«arxiv-2510.16468».largeGradCount` (`_def`, `_zero`, `_succ_of_le`, `_succ_of_lt`),
-  `Papers.«arxiv-2510.16468».smallGradCount` (`_def`, `_zero`, `_succ_of_le`, `_succ_of_lt`),
-  `Papers.«arxiv-2510.16468».largeGradCount_add_smallGradCount`.
+  `Papers.arxiv_2510_16468.largeGradCount` (`_def`, `_zero`, `_succ_of_le`, `_succ_of_lt`),
+  `Papers.arxiv_2510_16468.smallGradCount` (`_def`, `_zero`, `_succ_of_le`, `_succ_of_lt`),
+  `Papers.arxiv_2510_16468.largeGradCount_add_smallGradCount`.
 
 ## Source correspondence
 
-Read against `FW_L0,L1.tex`:
+Read against `FW_L0,L1.tex` (`arXiv:2510.16468v5`):
 
-- Section 2, `\label{alg:fw_l0l1}` and `\eqref{shortest_step_def_l0l1}`:
-  `Papers.«arxiv-2510.16468».l0l1FWStepSize`,
-  `Papers.«arxiv-2510.16468».l0l1FWStepSize_def`,
-  `Papers.«arxiv-2510.16468».l0l1FWStepSize_self`,
-  `Papers.«arxiv-2510.16468».l0l1FWStepSize_le_one`,
-  `Papers.«arxiv-2510.16468».l0l1FWStepSize_nonneg_of_isLMO`,
-  `Papers.«arxiv-2510.16468».l0l1FWStepSize_eq_of_lt_one`,
-  `Papers.«arxiv-2510.16468».l0l1FWStepSize_mul_le_one`,
-  `Papers.«arxiv-2510.16468».l0l1FWStep`,
-  `Papers.«arxiv-2510.16468».l0l1FWStep_def`,
-  `Papers.«arxiv-2510.16468».l0l1FWStep_self`,
-  `Papers.«arxiv-2510.16468».IsL0L1FWTraj`,
-  `Papers.«arxiv-2510.16468».isL0L1FWTraj_def`,
-  `Papers.«arxiv-2510.16468».isL0L1FWTraj_iff`,
-  `Papers.«arxiv-2510.16468».IsL0L1FWTraj.x0_mem`,
-  `Papers.«arxiv-2510.16468».IsL0L1FWTraj.s_mem`,
-  `Papers.«arxiv-2510.16468».IsL0L1FWTraj.lmo`,
-  `Papers.«arxiv-2510.16468».IsL0L1FWTraj.step_eq`,
-  `Papers.«arxiv-2510.16468».IsL0L1FWTraj.mem`,
-  `Papers.«arxiv-2510.16468».exists_isL0L1FWTraj_of_isCompact`.
-- Section 3, `\label{lemma:descent_lemma}` (stated in the source for `k ≥ 1`, and proved here
-  for all `k : ℕ` including `k = 0`):
-  `Papers.«arxiv-2510.16468».IsL0L1FWTraj.descent_le_of_isLocalL0L1Smooth`,
-  `Papers.«arxiv-2510.16468».IsL0L1FWTraj.descent_le_of_isL0L1Smooth`.
-- Section 3, regime step counters (`T` and `K` in `\label{th:linear_strong_conv_set}` and
-  `\label{th:linear_conv_pl_cond}`):
-  `Papers.«arxiv-2510.16468».largeGradCount`,
-  `Papers.«arxiv-2510.16468».largeGradCount_def`,
-  `Papers.«arxiv-2510.16468».largeGradCount_zero`,
-  `Papers.«arxiv-2510.16468».largeGradCount_succ_of_le`,
-  `Papers.«arxiv-2510.16468».largeGradCount_succ_of_lt`,
-  `Papers.«arxiv-2510.16468».smallGradCount`,
-  `Papers.«arxiv-2510.16468».smallGradCount_def`,
-  `Papers.«arxiv-2510.16468».smallGradCount_zero`,
-  `Papers.«arxiv-2510.16468».smallGradCount_succ_of_le`,
-  `Papers.«arxiv-2510.16468».smallGradCount_succ_of_lt`,
-  `Papers.«arxiv-2510.16468».largeGradCount_add_smallGradCount`.
+- Section 3, Algorithm 1 (`FW_L0,L1.tex`, lines 195–210) and Section 2, Eq. (7)
+  (`FW_L0,L1.tex`, lines 100–103):
+  `Papers.arxiv_2510_16468.l0l1FWStepSize`,
+  `Papers.arxiv_2510_16468.l0l1FWStepSize_def`,
+  `Papers.arxiv_2510_16468.l0l1FWStepSize_self`,
+  `Papers.arxiv_2510_16468.l0l1FWStepSize_le_one`,
+  `Papers.arxiv_2510_16468.l0l1FWStepSize_nonneg_of_isLMO`,
+  `Papers.arxiv_2510_16468.l0l1FWStepSize_eq_of_lt_one`,
+  `Papers.arxiv_2510_16468.l0l1FWStepSize_mul_le_one`,
+  `Papers.arxiv_2510_16468.l0l1FWStep`,
+  `Papers.arxiv_2510_16468.l0l1FWStep_def`,
+  `Papers.arxiv_2510_16468.l0l1FWStep_self`,
+  `Papers.arxiv_2510_16468.IsL0L1FWTraj`,
+  `Papers.arxiv_2510_16468.isL0L1FWTraj_def`,
+  `Papers.arxiv_2510_16468.isL0L1FWTraj_iff`,
+  `Papers.arxiv_2510_16468.IsL0L1FWTraj.x0_mem`,
+  `Papers.arxiv_2510_16468.IsL0L1FWTraj.s_mem`,
+  `Papers.arxiv_2510_16468.IsL0L1FWTraj.lmo`,
+  `Papers.arxiv_2510_16468.IsL0L1FWTraj.step_eq`,
+  `Papers.arxiv_2510_16468.IsL0L1FWTraj.mem`,
+  `Papers.arxiv_2510_16468.exists_isL0L1FWTraj_of_isCompact`.
+- Section 3, Lemma 2 (`FW_L0,L1.tex`, lines 215–225, stated in the source for `k ≥ 1`, and proved
+  here for all `k : ℕ` including `k = 0`):
+  `Papers.arxiv_2510_16468.IsL0L1FWTraj.descent_le_of_isLocalL0L1Smooth`,
+  `Papers.arxiv_2510_16468.IsL0L1FWTraj.descent_le_of_isL0L1Smooth`.
+- Section 3, regime step counters (`T` and `K` in Theorem 1 and Theorem 2):
+  `Papers.arxiv_2510_16468.largeGradCount`,
+  `Papers.arxiv_2510_16468.largeGradCount_def`,
+  `Papers.arxiv_2510_16468.largeGradCount_zero`,
+  `Papers.arxiv_2510_16468.largeGradCount_succ_of_le`,
+  `Papers.arxiv_2510_16468.largeGradCount_succ_of_lt`,
+  `Papers.arxiv_2510_16468.smallGradCount`,
+  `Papers.arxiv_2510_16468.smallGradCount_def`,
+  `Papers.arxiv_2510_16468.smallGradCount_zero`,
+  `Papers.arxiv_2510_16468.smallGradCount_succ_of_le`,
+  `Papers.arxiv_2510_16468.smallGradCount_succ_of_lt`,
+  `Papers.arxiv_2510_16468.largeGradCount_add_smallGradCount`.
 -/
 
 public section
@@ -195,7 +195,7 @@ theorem isL0L1FWTraj_def (Q : Set E) (f : E → ℝ) (L₀ L₁ : ℝ) (x s : �
           x (k + 1) = l0l1FWStep f L₀ L₁ (x k) (s k)) := by rfl
 
 /-- Characterization of `IsL0L1FWTraj` in terms of feasibility and the LMO step recurrence. -/
-@[simp, grind =]
+@[grind =]
 theorem isL0L1FWTraj_iff {Q : Set E} {f : E → ℝ} {L₀ L₁ : ℝ} {x s : ℕ → E} :
     IsL0L1FWTraj Q f L₀ L₁ x s ↔
       x 0 ∈ Q ∧

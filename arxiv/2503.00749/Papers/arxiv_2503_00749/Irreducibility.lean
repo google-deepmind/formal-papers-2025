@@ -28,7 +28,7 @@ import TauCeti.Algebra.Lie.Weights.Eigenvector
 
 This module completes the formalization of Section 3 (Proof of Theorem `\label{thm1}`) of
 Vyacheslav Futorny and Santanu Tantubay, *Representations of Hamiltonian Lie algebras*
-(`arXiv:2503.00749v1`, `Type_H.tex`), under standard Lean axioms.
+(`arXiv:2503.00749v3`, `Type_H.tex`), under standard Lean axioms.
 
 Given an irreducible `sp (Fin n) ℂ`-module `V` (finite- or infinite-dimensional) and shift
 parameters `α, β : Fin n ⊕ Fin n → ℂ`, we prove that `ShenLarsson n α β V` is irreducible as a
@@ -52,7 +52,7 @@ fundamental representations `V(δ_k)` (`0 ≤ k ≤ n`, with `δ_0 = 0`), modele
 
 ## Source correspondence
 
-In `Type_H.tex` (`arXiv:2503.00749v1`), Section 3:
+In `Type_H.tex` (`arXiv:2503.00749v3`), Section 3:
 * Claim (1) (lines 239–270): `iInf_weightSlice_ne_bot_of_ne_bot` (Case I: infinite-dimensional `V`;
   Case II: finite-dimensional `V` not isomorphic to `V(δ_k)`).
 * Claim (2) and Theorem `\label{thm1}` (lines 139–141, 273–278): `lie_mem_iInf_weightSlice`,

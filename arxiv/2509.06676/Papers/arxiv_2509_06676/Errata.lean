@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Hadi Abbaszadehpeivasti and Moslem Zamani, "On the convergence rate of the Douglas-Rachford
-splitting algorithm", arXiv:2509.06676v1 (preprint dated 2025-09-13),
-https://arxiv.org/abs/2509.06676v1. Original paper copyright (c) 2025 the author(s), licensed under
+splitting algorithm", arXiv:2509.06676v2 (preprint dated 2025-09-13),
+https://arxiv.org/abs/2509.06676v2. Original paper copyright (c) 2025 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -13,11 +13,11 @@ public import Papers.arxiv_2509_06676.Defs
 public import Papers.arxiv_2509_06676.Sublinear
 
 /-!
-# Source Discrepancies and Sharp Repaired Theorems (`arXiv:2509.06676v1`)
+# Source Discrepancies and Sharp Repaired Theorems (`arXiv:2509.06676v2`)
 
 Formal counterexamples on genuine `EuclideanSpace ℝ (Fin n)` carriers satisfying all standing and
 local assumptions, together with sharp repaired theorems, for four discrepancies in
-`INFORMS-IJOC-Template.tex` (`arXiv:2509.06676v1`, 2025-09-13):
+`INFORMS-IJOC-Template.tex` (`arXiv:2509.06676v2`, 2025-09-13):
 
 1. **Convex-feasibility distance-to-`P` remark (source line 355)**:
    When `w^N ∈ P` with `P = {x | x 1 = 0}`, `Q = {x | x 1 * √(N - 1) = x 0}`,

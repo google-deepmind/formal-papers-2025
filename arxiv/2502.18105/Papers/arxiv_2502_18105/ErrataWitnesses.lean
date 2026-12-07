@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaston Nieuviarts, "Emergence of Lorentz
-   symmetry from an almost-commutative twisted spectral triple", arXiv:2502.18105 (v1),
+   symmetry from an almost-commutative twisted spectral triple", arXiv:2502.18105 (v3),
    https://arxiv.org/abs/2502.18105. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,10 +15,10 @@ public import Papers.arxiv_2502_18105.LorentzianDirac4D
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
-# Concrete Counterexamples and Verified Repairs for Formalization Notes (`arXiv:2502.18105v1`)
+# Concrete Counterexamples and Verified Repairs for Formalization Notes (`arXiv:2502.18105v3`)
 
 Explicit compiling witnesses satisfying every standing and local hypothesis of
-`arXiv:2502.18105v1`, disproving the three flawed claims in the source text and establishing the
+`arXiv:2502.18105v3`, disproving the three flawed claims in the source text and establishing the
 sharp repaired statements:
 
 1. **Note 1 (§4.2, Proposition 4.4 / Eq. (4.28), Remark 4.5, Proposition 4.6)**:
@@ -209,7 +209,7 @@ theorem erratum1_standing_hypotheses (x : Fin 2 → ℝ) :
     fun i j ↦ g2E1_diff i j x, fun i j ↦ r2E1_diff i j x, fun i j ↦ eInv2E1_diff i j x⟩
 
 /-- Concrete counterexample to Proposition 4.4 (Eq. (4.28)), Remark 4.5, and Proposition 4.6
-in `arXiv:2502.18105v1`, together with verification of the repaired identities from
+in `arXiv:2502.18105v3`, together with verification of the repaired identities from
 `ReflectedChristoffel` and `TwistedSpinConnection`:
 - `reflectedChristoffel g2E1 r2E1 0 0 0 1 = 1` (source RHS of Proposition 4.4 is `0`).
 - The left-hand side of Remark 4.5 evaluates to `-2 ≠ 0` at `(μ, κ, ν) = (0, 0, 1)`.

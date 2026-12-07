@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Keishi Sando, Hideitsu Hino, "Complex
-   non-backtracking matrix for directed graphs", arXiv:2507.12503 (v1),
+   non-backtracking matrix for directed graphs", arXiv:2507.12503 (v2),
    https://arxiv.org/abs/2507.12503, DOI: https://doi.org/10.1093/comnet/cnaf012. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -55,12 +55,12 @@ axioms.
 ## Source correspondence
 
 - Keishi Sando and Hideitsu Hino, *Complex non-backtracking matrix for directed graphs*,
-  `arXiv:2507.12503v1`, `main.tex`
+  `arXiv:2507.12503v2`, `main.tex`
   (Section 4.4, Eq. (8), lines 776–822, 847–855; and Appendix B, lines 1023–1066).
 
 ## Formalization Notes
 
-- **Pairwise log-ratio equation in Appendix B (`main.tex`, lines 1060–1066, `arXiv:2507.12503v1`)**:
+- **Pairwise log-ratio equation in Appendix B (`main.tex`, lines 1060–1066, `arXiv:2507.12503v2`)**:
   Under the standing uniform-prior and constant-degree assumptions (`ν_{w→u}(d) = 1/K + δ_{w→u}(d)`
   with `∑_d c_{ad} = c`), the neighbor sum in `Eq. (9)` (`main.tex`, line 1053) expands as
   `∑_d c_{ad} ν_{w→u}(d) = c / K + ∑_d c_{ad} δ_{w→u}(d)`. Linearizing `log(C + x) ≈ log C + x/C`

@@ -1,14 +1,16 @@
-# Resilient Full-Duplex ISAC in the Face of Imperfect SI Cancellation (`arXiv:2510.15810v1`)
+# Resilient Full-Duplex ISAC in the Face of Imperfect SI Cancellation (`arXiv:2510.15810v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the semi-infinite MINLP system model and exact MILP reformulation from
 *Resilient Full-Duplex ISAC in the Face of Imperfect SI Cancellation: Globally Optimal Timeslot
-Allocation and Beam Selection* (`arXiv:2510.15810v1`), verified strictly under standard Lean
+Allocation and Beam Selection* (`arXiv:2510.15810v2`), verified strictly under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 Statement notes and compiling counterexamples for the compiled LaTeX source of
-`arXiv:2510.15810v1` (the source archive). All verified declarations depend strictly
+`arXiv:2510.15810v2` (the source archive). All verified declarations depend strictly
 on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Worst-Case Combinatorial Count in Section III Remark (`sections/proposed-approach.tex`, Remark)
@@ -61,7 +63,7 @@ on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Title**: *Resilient Full-Duplex ISAC in the Face of Imperfect SI Cancellation: Globally Optimal Timeslot Allocation and Beam Selection*
 - **Author(s)**: Luis F. Abanto-Leon, Setareh Maghsudi
 - **Copyright**: Copyright © 2025 Luis F. Abanto-Leon, Setareh Maghsudi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.15810 (`arXiv:2510.15810v1`); arXiv eess.SP (2025)
+- **Source**: https://arxiv.org/abs/2510.15810 (`arXiv:2510.15810v2`); arXiv eess.SP (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -69,7 +71,7 @@ on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 ## Scope & Mathematical Coverage
 
 - **Verified scope**: All analytical definitions, constraints, reformulation procedures, global
-  equivalence, and combinatorial search-space counts from Sections II and III of `arXiv:2510.15810v1`
+  equivalence, and combinatorial search-space counts from Sections II and III of `arXiv:2510.15810v2`
   are formally proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`),
   reusing `Optimization.IsMcCormickEnv` from `PaperLib.Optimization.McCormick.Basic` for binary
   product linearization.

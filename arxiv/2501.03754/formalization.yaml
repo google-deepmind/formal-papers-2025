@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2501.03754"
-  description: "Lean 4 formalization of \"Do perfect powers repel partition numbers?\" (arXiv:2501.03754)."
+  description: "Lean 4 formalization of \"Do perfect powers repel partition numbers?\" (arXiv:2501.03754v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -25,6 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2501.03754"
     source_category: "arxiv"
     arxiv: "2501.03754"
+    arxiv_version: "v2"
     submitted_date: "2025-01-07"
     updated_date: "2025-01-08"
 

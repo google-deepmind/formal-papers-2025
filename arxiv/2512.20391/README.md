@@ -1,16 +1,18 @@
 # Contingency Model-based Control (CMC) for Communicationless Cooperative Collision Avoidance in Robot Swarms
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the analytical definitions, propositions, algorithm specification, safety
 and recursive feasibility guarantees, and quadratic tracking setup from Georg Schildbach,
 *Contingency Model-based Control (CMC) for Communicationless Cooperative Collision Avoidance in
-Robot Swarms* (`arXiv:2512.20391v1`), inside `namespace Papers.arxiv_2512_20391` under standard
+Robot Swarms* (`arXiv:2512.20391v3`), inside `namespace Papers.arxiv_2512_20391` under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 The notes below document (1) the statement-level prediction-step index-range discrepancy in
 `MultiAgentMPC_vf.tex` of Georg Schildbach, *Contingency Model-based Control (CMC) for
-Communicationless Cooperative Collision Avoidance in Robot Swarms* (`arXiv:2512.20391v1`),
+Communicationless Cooperative Collision Avoidance in Robot Swarms* (`arXiv:2512.20391v3`),
 together with machine-checked counterexamples in $\mathbb{R}^3$ and the amended formulation proved
 in `Papers/arxiv_2512_20391/`, (2) the explicit Weierstrass minimizer-attainment regularity
 hypotheses and existential confirmed-minimizer cascade specification used in `Algorithm.lean` and
@@ -20,7 +22,7 @@ hypotheses and existential confirmed-minimizer cascade specification used in `Al
 
 ### 1. Prediction-Step Index Range of the FTOCP Collision-Avoidance Constraint `Eq. (26h)`
 
-#### Source location (`arXiv:2512.20391v1`)
+#### Source location (`arXiv:2512.20391v3`)
 
 - Section V-C, Eq. `(26h)` (`MultiAgentMPC_vf.tex`, lines 584–585):
   $$
@@ -148,14 +150,14 @@ triangle-inequality geometry in the bisecting half-space construction.
 - **Title**: *Contingency Model-based Control (CMC) for Communicationless Cooperative Collision Avoidance in Robot Swarms*
 - **Author(s)**: Georg Schildbach (Autonomous Systems Laboratory, University of Lübeck, Lübeck, Germany)
 - **Copyright**: Copyright © 2025 Georg Schildbach (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2512.20391 (`arXiv:2512.20391v1`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2512.20391 (`arXiv:2512.20391v3`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original author or copyright holder is implied.
 
 ## Scope
 
-- **Spatial dimension & swarm generality**: Whereas the exposition in `arXiv:2512.20391v1` writes
+- **Spatial dimension & swarm generality**: Whereas the exposition in `arXiv:2512.20391v3` writes
   state blocks in $\mathbb{R}^3$ (and $\mathbb{R}^2$ in Section VII), all definitions and theorems
   in `Defs.lean` through `Analysis.lean` are stated for arbitrary spatial dimension $d \in \mathbb{N}$
   on `EuclideanSpace ℝ (Fin d)` and arbitrary agent index type `M : Type*`, specializing directly to
@@ -180,7 +182,7 @@ triangle-inequality geometry in the bisecting half-space construction.
 
 ## Section-to-Module Mapping
 
-| Source section in `MultiAgentMPC_vf.tex` (`arXiv:2512.20391v1`) | Lean module | Main formalized declarations |
+| Source section in `MultiAgentMPC_vf.tex` (`arXiv:2512.20391v3`) | Lean module | Main formalized declarations |
 |:--- |:--- |:--- |
 | Section III: double-integrator dynamics (Eq. `(1)`, Assumption 1), spherical agent geometry (Assumption 2), acceleration/velocity/state bounds (Eqs. `(4)–(6)`, Assumptions 3–4) | `Papers/arxiv_2512_20391/Defs.lean` | `cmcStateVec`, `cmcPos`, `cmcVel`, `doubleIntegratorA`, `doubleIntegratorB`, `doubleIntegratorA_pow`, `doubleIntegrator_step`, `doubleIntegratorRollout`, `doubleIntegratorRollout_eq_pow_add_sum`, `IsCollisionFreePair`, `disjoint_ball_iff_isCollisionFreePair`, `IsSwarmCollisionFree`, `pairwise_disjoint_ball_iff_isSwarmCollisionFree` |
 | Section IV: contingency horizon (Eqs. `(7)–(8)`, Remark 5), constant-deceleration contingency plan (Eqs. `(9a)–(10)`, Remark 6), tightened perpendicular bisecting half-spaces (Eqs. `(13b)`, `(15)`, Remark 7) | `Papers/arxiv_2512_20391/Contingency.lean` | `contingencyHorizon`, `maxContingencyHorizon`, `contingencyHorizon_le_maxContingencyHorizon`, `contingencySignedAccel`, `contingencyAccel`, `norm_contingencyAccel_le`, `contingencyStepTraj`, `contingencyTraj`, `contingencyPos`, `contingencyVel`, `cmcVel_contingencyStepTraj_of_le`, `cmcPos_contingencyStepTraj_of_le`, `contingencyStepTraj_succ_eq`, `bisectorNormal`, `bisectorBound`, `bisectorHalfSpace`, `mem_perpBisector_iff_inner_bisectorNormal_eq`, `isCollisionFreePair_of_mem_bisectorHalfSpace`, `self_mem_bisectorHalfSpace_iff`, `convex_bisectorHalfSpace`, `ctgAvoidanceHalfSpace` |

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Brian Liu, Rahul Mazumder, "MOSS:
-   Multi-Objective Optimization for Stable Rule Sets", arXiv:2506.08030 (v1),
+   Multi-Objective Optimization for Stable Rule Sets", arXiv:2506.08030 (v2),
    https://arxiv.org/abs/2506.08030. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -43,7 +43,7 @@ main theorems of the MOSS formalization are simultaneously satisfied on this ins
 
 ## Source correspondence
 
-- `KDD2025/MOSS_arxiv.tex` (`arXiv:2506.08030v1`), Sections 2–3 and Appendices A–B (joint
+- `KDD2025/MOSS_arxiv.tex` (`arXiv:2506.08030v2`), Sections 2–3 and Appendices A–B (joint
   intended-domain witness).
 
 ## Formalization Notes

@@ -297,8 +297,8 @@ theorem coeff_evalProg_coinFlip (P₁ P₂ : ReDiP V) (p : ℝ≥0) (hp : p ≤ 
       (p : ℝ≥0∞) * MvPowerSeries.coeff σ (evalProg P₁ A).behavior +
         ((1 - p : ℝ≥0) : ℝ≥0∞) * MvPowerSeries.coeff σ (evalProg P₂ A).behavior := by
   dsimp only [evalProg]
-  rw [FinLinAut.weightedUnion_behavior, map_add, MvPowerSeries.coeff_C_mul,
-    MvPowerSeries.coeff_C_mul]
+  rw [FinLinAut.weightedUnion_behavior (evalProg P₁ A) (evalProg P₂ A) p (1 - p), map_add,
+    MvPowerSeries.coeff_C_mul, MvPowerSeries.coeff_C_mul]
 
 /-- Coefficient formula for `if (φ) {P₁} else {P₂}` (`§4.5`). -/
 theorem coeff_evalProg_ite (φ : Guard V) (P₁ P₂ : ReDiP V) (A : FinLinAut V) (σ : V →₀ ℕ) :
@@ -306,7 +306,9 @@ theorem coeff_evalProg_ite (φ : Guard V) (P₁ P₂ : ReDiP V) (A : FinLinAut V
       MvPowerSeries.coeff σ (evalProg P₁ (A.prodDFA (guardDFA φ))).behavior +
         MvPowerSeries.coeff σ (evalProg P₂ (A.prodDFA (guardDFA (.not φ)))).behavior := by
   dsimp only [evalProg]
-  rw [FinLinAut.weightedUnion_behavior, map_add, ENNReal.coe_one, map_one, one_mul, one_mul]
+  rw [FinLinAut.weightedUnion_behavior (evalProg P₁ (A.prodDFA (guardDFA φ)))
+      (evalProg P₂ (A.prodDFA (guardDFA (.not φ)))) 1 1,
+    map_add, ENNReal.coe_one, map_one, one_mul, one_mul]
 
 /-- Coefficient formula for `X--` (`§4.5`). -/
 theorem coeff_evalProg_decr {A : FinLinAut V} (hA : A.IsNormalized) (X : V) (σ : V →₀ ℕ) :
@@ -619,87 +621,7 @@ theorem complexity_semantics_size (P : ReDiP V) (A : FinLinAut V) :
 
 end SemanticsCore
 
-/-! ### Case-1 Disproof of the Literal Asymptotic Bound in Theorem 1 (`main.tex:1094`) -/
-
-/-- Exact transition-size identity for `A.prodDFA B`: every nonzero transition of `A` induces
-exactly `B.numStates` nonzero transitions in `A.prodDFA B` (one per DFA state `s`, stepping to
-`s` on ε-transitions and to `B.dfa.step s X` on `X`-transitions). -/
-theorem prodDFA_size_eq {V : Type} (A : FinLinAut V) (B : FinDFA V) :
-    (A.prodDFA B).size = A.size * B.numStates := by
-  classical
-  let e := Equiv.prodCongr (finProdFinEquiv (m := A.numStates) (n := B.numStates))
-    (finProdFinEquiv (m := A.numStates) (n := B.numStates))
-  rw [FinLinAut.size_eq_card, FinLinAut.size_eq_card]
-  change (Finset.univ.filter fun p : Fin (A.numStates * B.numStates) ×
-      Fin (A.numStates * B.numStates) => ((A.prodDFA B).trans p.1 p.2).weight ≠ 0).card = _
-  have hcard :
-      (Finset.univ.filter fun p : Fin (A.numStates * B.numStates) ×
-          Fin (A.numStates * B.numStates) => ((A.prodDFA B).trans p.1 p.2).weight ≠ 0).card =
-      (Finset.univ.filter fun p : (Fin A.numStates × Fin B.numStates) ×
-          (Fin A.numStates × Fin B.numStates) =>
-        ((A.prodDFA B).trans (finProdFinEquiv p.1) (finProdFinEquiv p.2)).weight ≠ 0).card := by
-    refine Finset.card_bij (fun p _ => e.symm p) ?_ ?_ ?_
-    · intro p hp
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp ⊢
-      have h1 : finProdFinEquiv (e.symm p).1 = p.1 := finProdFinEquiv.apply_symm_apply p.1
-      have h2 : finProdFinEquiv (e.symm p).2 = p.2 := finProdFinEquiv.apply_symm_apply p.2
-      rw [h1, h2]
-      exact hp
-    · intro p₁ _ p₂ _ h; exact e.symm.injective h
-    · intro p hp
-      refine ⟨e p, ?_, e.symm_apply_apply p⟩
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp ⊢
-      exact hp
-  rw [hcard]
-  let f : (Fin A.numStates × Fin A.numStates) × Fin B.numStates →
-      (Fin A.numStates × Fin B.numStates) × (Fin A.numStates × Fin B.numStates) :=
-    fun ⟨⟨q, r⟩, s⟩ =>
-      match (A.trans q r).var with
-      | none => ((q, s), (r, s))
-      | some X => ((q, s), (r, B.dfa.step s X))
-  let dom : Finset ((Fin A.numStates × Fin A.numStates) × Fin B.numStates) :=
-    (Finset.univ.filter fun p : Fin A.numStates × Fin A.numStates =>
-      (A.trans p.1 p.2).weight ≠ 0) ×ˢ (Finset.univ : Finset (Fin B.numStates))
-  have hbij : (Finset.univ.filter fun p : (Fin A.numStates × Fin B.numStates) ×
-        (Fin A.numStates × Fin B.numStates) =>
-      ((A.prodDFA B).trans (finProdFinEquiv p.1) (finProdFinEquiv p.2)).weight ≠ 0) =
-      dom.image f := by
-    ext ⟨⟨q, s⟩, ⟨r, t⟩⟩
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image, dom,
-      Finset.mem_product, and_true, FinLinAut.prodDFA_trans_apply]
-    constructor
-    · intro hp
-      cases hv : (A.trans q r).var with
-      | none =>
-        rw [hv] at hp; dsimp only at hp
-        have hts : t = s := by by_contra hne; simp [hne] at hp
-        rw [hts] at hp ⊢
-        simp only [ite_true] at hp
-        exact ⟨((q, r), s), hp, by simp [f, hv]⟩
-      | some X =>
-        rw [hv] at hp; dsimp only at hp
-        have hts : t = B.dfa.step s X := by by_contra hne; simp [hne] at hp
-        rw [hts] at hp ⊢
-        simp only [ite_true] at hp
-        exact ⟨((q, r), s), hp, by simp [f, hv]⟩
-    · rintro ⟨⟨⟨q', r'⟩, s'⟩, hne, hfeq⟩
-      cases hv : (A.trans q' r').var with
-      | none =>
-        simp only [f, hv, Prod.mk.injEq] at hfeq
-        rcases hfeq with ⟨⟨rfl, rfl⟩, ⟨rfl, rfl⟩⟩
-        simp [hv, hne]
-      | some X =>
-        simp only [f, hv, Prod.mk.injEq] at hfeq
-        rcases hfeq with ⟨⟨rfl, rfl⟩, ⟨rfl, rfl⟩⟩
-        simp [hv, hne]
-  have hinj : Function.Injective f := by
-    intro ⟨⟨q₁, r₁⟩, s₁⟩ ⟨⟨q₂, r₂⟩, s₂⟩ h
-    dsimp only [f] at h
-    cases hv1 : (A.trans q₁ r₁).var <;> cases hv2 : (A.trans q₂ r₂).var <;>
-      simp only [hv1, hv2, Prod.mk.injEq] at h <;>
-      rcases h with ⟨⟨rfl, rfl⟩, ⟨rfl, _⟩⟩ <;> rfl
-  rw [hbij, Finset.card_image_of_injective _ hinj]
-  simp [dom, Finset.card_product]
+/-! ### Disproof of the Literal Asymptotic Bound in Theorem 1 (`main.tex:1094`) -/
 
 /-- Iterated `observe (X < 2)` program of size `k + 1`, with `maxConst = 2`, `maxDistSize = 1`,
 and `maxGuardSize = 1`. -/
@@ -805,6 +727,126 @@ theorem complexity_literal_false :
     iterObserveLt2_maxConst, iterObserveLt2_maxGuardSize] at hbound
   simp only [mul_one, one_pow, max_self] at hbound
   omega
+
+/-- Iterated `X--` program of size `k + 1`, with `maxConst = 0`, `maxDistFullSize = 1`, and
+`maxGuardSize = 0`. -/
+private def iterDecr : ℕ → ReDiP Unit
+  | 0 => .decr ()
+  | k + 1 => .seq (iterDecr k) (.decr ())
+
+private theorem iterDecr_maxConst (k : ℕ) : (iterDecr k).maxConst = 0 := by
+  induction k with
+  | zero => rfl
+  | succ k ih => change max (iterDecr k).maxConst 0 = 0; rw [ih]; rfl
+
+private theorem iterDecr_maxGuardSize (k : ℕ) : (iterDecr k).maxGuardSize = 0 := by
+  induction k with
+  | zero => rfl
+  | succ k ih => change max (iterDecr k).maxGuardSize 0 = 0; rw [ih]; rfl
+
+private theorem iterDecr_maxDistFullSize (k : ℕ) : (iterDecr k).maxDistFullSize = 1 := by
+  induction k with
+  | zero => rfl
+  | succ k ih => change max (iterDecr k).maxDistFullSize 1 = 1; rw [ih]; rfl
+
+private theorem iterDecr_hasNoIID (k : ℕ) : (iterDecr k).HasNoIID := by
+  induction k with | zero => trivial | succ k ih => exact ⟨ih, trivial⟩
+
+/-- **Necessity of the inductive base factor and state-count term in `complexity_semantics`**:
+even after replacing `n` by `n + 1`, `maxDistSize` by `maxDistFullSize`, and `maxGuardSize` by
+`max maxGuardSize 1`,
+(1) no constant `C` bounds `|⟦P⟧(𝒜)|` by `C · (|Q(𝒜)| + |𝒜|) · S_D^{|P|} · (n + 1)^{|P|·η}`
+    (witnessed by `𝒜 = geomPGA (1 / 2) ()` and `P_k = (X--)^{k+1}`); and
+(2) no constant `C` bounds `|⟦P⟧(𝒜)|` with `|𝒜|` alone in place of `|Q(𝒜)| + |𝒜|`
+    (witnessed by `𝒜 = diracPGA 0 ()`, which has `|𝒜| = 0`, and `P = (X += 1)`). -/
+theorem complexity_requires_base_and_states :
+    (¬ ∃ C : ℕ, ∀ (P : ReDiP Unit) (A : FinLinAut Unit),
+        A.IsNormalized → A.IsPGA → P.HasNoIID →
+        (evalProg P A).size ≤
+          C * (A.numStates + A.size) * P.maxDistFullSize ^ P.size *
+            (P.maxConst + 1) ^ (P.size * max P.maxGuardSize 1)) ∧
+    (¬ ∃ C : ℕ, ∀ (P : ReDiP Unit) (A : FinLinAut Unit),
+        A.IsNormalized → A.IsPGA → P.HasNoIID →
+        (evalProg P A).size ≤
+          C * A.size *
+            (13 * P.maxDistFullSize * (P.maxConst + 1) ^ max P.maxGuardSize 1) ^ P.size) := by
+  constructor
+  · rintro ⟨C, hC⟩
+    let A : FinLinAut Unit := geomPGA (2⁻¹ : ℝ≥0) ()
+    have hA_norm : A.IsNormalized := geomPGA_isNormalized _ ()
+    have hA_pga : A.IsPGA := by
+      rw [FinLinAut.isPGA_iff, geomPGA_mass (by norm_num) (by norm_num) ()]
+    have hA_size : A.size = 1 := by
+      classical
+      rw [FinLinAut.size_eq_card]
+      have hne : ((1 : ℝ≥0) - 2⁻¹) ≠ 0 := by
+        intro h
+        have hc := congrArg NNReal.toReal h
+        rw [NNReal.coe_sub (by rw [← NNReal.coe_le_coe]; push_cast; norm_num)] at hc
+        norm_num at hc
+      have hfilt : (Finset.univ.filter fun p : Fin 1 × Fin 1 =>
+          (A.trans p.1 p.2).weight ≠ 0) = {(0, 0)} := by
+        ext ⟨q, r⟩; fin_cases q; fin_cases r; simp [A, geomPGA_trans, hne]
+      exact (congrArg Finset.card hfilt).trans (by decide)
+    have hdecr_le : ∀ B : FinLinAut Unit, 2 * B.size ≤ (B.decrAut ()).size :=
+      fun B => FinLinAut.two_mul_le_decrAut_size B ()
+    have heval_ge : ∀ k : ℕ, 2 ^ (k + 1) ≤ (evalProg (iterDecr k) A).size := by
+      intro k
+      induction k with
+      | zero => simpa [iterDecr, evalProg, hA_size] using hdecr_le A
+      | succ k ih =>
+        calc 2 ^ (k + 1 + 1) = 2 * 2 ^ (k + 1) := by ring
+          _ ≤ 2 * (evalProg (iterDecr k) A).size := Nat.mul_le_mul_left 2 ih
+          _ ≤ (evalProg (iterDecr (k + 1)) A).size := hdecr_le _
+    have hbound := hC (iterDecr (2 * C)) A hA_norm hA_pga (iterDecr_hasNoIID (2 * C))
+    rw [show A.numStates = 1 from rfl, hA_size, iterDecr_maxDistFullSize, iterDecr_maxConst,
+      iterDecr_maxGuardSize] at hbound
+    simp only [one_pow, mul_one, zero_add] at hbound
+    have hpow : 2 * C + 1 < 2 ^ (2 * C + 1) := Nat.lt_pow_self (by decide : 1 < 2)
+    have hge := heval_ge (2 * C)
+    omega
+  · rintro ⟨C, hC⟩
+    let A : FinLinAut Unit := diracPGA 0 ()
+    let P : ReDiP Unit := .incrConst () 1
+    let B := evalProg P A
+    have hA_norm : A.IsNormalized := diracPGA_isNormalized 0 ()
+    have hA_pga : A.IsPGA := by rw [FinLinAut.isPGA_iff, diracPGA_mass 0 ()]
+    have hB_norm : B.IsNormalized := evalProg_isNormalized P hA_norm
+    have hbound := hC P A hA_norm hA_pga trivial
+    rw [diracPGA_size 0 (), mul_zero, zero_mul] at hbound
+    have hB0 : B.size = 0 := Nat.le_zero.mp hbound
+    have htrans0 : B.toWeightedAutomaton.trans = 0 := by
+      refine Matrix.ext fun q r => ?_
+      rw [FinLinAut.toWeightedAutomaton_trans, Matrix.zero_apply, LinEntry.toSeries_eq_zero_iff]
+      by_contra hne
+      have hcard : 0 < B.size := by
+        rw [FinLinAut.size_eq_card]
+        exact Finset.card_pos.mpr ⟨(q, r), by simp [hne]⟩
+      omega
+    have hstar1 : matStar B.toWeightedAutomaton.trans = 1 := by
+      rw [matStar_eq_one_add_mul, htrans0, Matrix.zero_mul, add_zero]
+    have hcoeff1 : MvPowerSeries.coeff (Finsupp.single () 1) B.behavior = 1 := by
+      rw [show B = evalProg (.incrConst () 1) A from rfl, coeff_evalProg_incrConst hA_norm]
+      simp [A, diracPGA_behavior]
+    have hcoeff0 : MvPowerSeries.coeff (Finsupp.single () 1) B.behavior = 0 := by
+      rw [FinLinAut.behavior_eq_toWeightedAutomaton, WeightedAutomaton.behavior_eq_sum, hstar1]
+      simp only [map_sum, Finset.sum_eq_zero_iff, Finset.mem_univ, true_implies]
+      intro q r
+      by_cases hqr : q = r
+      · subst hqr
+        simp only [Matrix.one_apply_eq, mul_one, FinLinAut.toWeightedAutomaton_init,
+          FinLinAut.toWeightedAutomaton_final, MvPowerSeries.coeff_mul, Finset.sum_eq_zero_iff,
+          Finset.mem_antidiagonal]
+        intro ⟨a, b⟩ hab
+        by_cases ha : a = 0
+        · have hb : b ≠ 0 := by
+            intro hb0; rw [ha, hb0, add_zero] at hab
+            simpa using DFunLike.congr_fun hab ()
+          rw [(LinEntry.isNormalized_iff_coeff _).mp (hB_norm.2 q) b hb, mul_zero]
+        · rw [(LinEntry.isNormalized_iff_coeff _).mp (hB_norm.1 q) a ha, zero_mul]
+      · simp [hqr]
+    rw [hcoeff1] at hcoeff0
+    exact one_ne_zero hcoeff0
 
 /-! ### Example 3 (`ex:semanticsMotivating`, `fig:motivatingExample`, `main.tex:448-510, 1058-1078`)
 -/

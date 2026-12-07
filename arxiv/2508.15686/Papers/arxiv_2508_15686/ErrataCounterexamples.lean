@@ -27,11 +27,11 @@ Non-Equivalence in Infinite-Dimensional Banach Spaces*, `arXiv:2508.15686`) are 
 necessary, together with an unconditional joint non-vacuity witness on `ℓ²(ℕ, ℝ)` and
 `ℓ^∞(ℕ, ℝ)`:
 
-1. **Section 3, unnumbered Corollary (`Ren-Jos-Luc__2025_.tex`, lines 444–446)**: without assuming
+1. **Corollary 3.7 (`Ren-Jos-Luc__2025_.tex:444-446`)**: without assuming
    `¬ FiniteDimensional 𝕜 E`, `E = ℝ` is a separable real Banach space for which every norm
    `ν₂ : VectorNorm ℝ ℝ` has a separable unit sphere `{x : ℝ | ν₂ x = 1}`
    (`erratum_unitSphere_counterexample`).
-2. **Theorem 1.5 (`\label{NewTheorem}`, `Ren-Jos-Luc__2025_.tex`, lines 196–198 and 487–493)**:
+2. **Theorem 1.5 (`Ren-Jos-Luc__2025_.tex:196-198` and `487-493`)**:
    - Taking `E = ℝ` and `F = ℓ^∞(ℕ, ℝ)` with `P = IsReflexiveNorm ℝ` satisfies all hypotheses of
      Theorem 1.5 except `¬ FiniteDimensional ℝ E`, yet every norm on `ℝ` is equivalent to `|·|`
      and reflexive (`erratum_theorem1_5_finiteDimE_counterexample`).
@@ -39,7 +39,7 @@ necessary, together with an unconditional joint non-vacuity witness on `ℓ²(�
      Theorem 1.5 (including both linear and metric isometry invariance) except
      `¬ FiniteDimensional ℝ F`, yet every norm on `E` fails `ProperSpace`
      (`erratum_theorem1_5_finiteDimF_counterexample`).
-3. **Section 3, unnumbered Corollary (`Ren-Jos-Luc__2025_.tex`, lines 495–497)**: without assuming
+3. **Corollary 3.8 (`Ren-Jos-Luc__2025_.tex:495-497`)**: without assuming
    `¬ FiniteDimensional 𝕜 E`, `E = ℝ` is a reflexive real Banach space of cardinality `𝔠` on
    which every norm is equivalent to `|·|` and reflexive (`erratum_corollary3_counterexample`).
 4. **Joint Non-Vacuity Witness**: `E = ℓ²(ℕ, ℝ)` and `F = ℓ^∞(ℕ, ℝ)` unconditionally satisfy

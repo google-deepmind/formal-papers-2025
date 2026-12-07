@@ -65,18 +65,18 @@ non-Lipschitz group-sparse least-squares optimization (`FITS³`):
 Anchored to `FITS3-group.tex` (`arXiv:2501.04491v1`, submitted
 2025-01-08):
 
-* `\label{thm-global-convergence}` (companion semialgebraicity remark following
-  `\label{thm-global-convergence}`, lines 1775–1781, transferring semialgebraicity from `ℰ` to the
-  Lyapunov potential `ℋ` in `\label{eq_ht}` and deducing the `KL` property):
+* Remark 4 following Theorem 2 (`FITS3-group.tex`, lines 1775–1781, transferring
+  semialgebraicity from `ℰ` to the Lyapunov potential `ℋ` in Eq. (17) and deducing the `KL`
+  property):
   `isSemialgebraicEReal_add_norm_sub_sq`,
   `isSubdiffKLFun_add_norm_sub_sq_of_isSemialgebraicEReal`,
   `isSubdiffKLFun_withLp_add_norm_sub_sq_of_isSemialgebraicEReal`,
   `isSemialgebraicEReal_lyapunovH_of_objective`,
   `isSubdiffKLFun_lyapunovH_of_isSemialgebraicEReal_objective`,
   `isSubdiffKLFun_lyapunovHWithLp_of_semialgebraic_objective`.
-* `\label{eq:object-func_lpq}`, `\label{eq_ht}` (concrete
-  semialgebraicity and `KL` property of the rational-exponent `ℓ₂`–`ℓ_{p, q}` model and its
-  `p ∈ {1, 2}`, `q = 1 / 2` specializations):
+* Eq. (2) (`FITS3-group.tex`, lines 163–165) and Eq. (17) (`FITS3-group.tex`, lines 968–970;
+  concrete semialgebraicity and `KL` property of the rational-exponent `ℓ₂`–`ℓ_{p, q}` model and
+  its `p ∈ {1, 2}`, `q = 1 / 2` specializations):
   `isSemialgebraicEReal_groupLpNorm_rat`, `isSemialgebraicEReal_lpqQuasiNormRpow_rat`,
   `isSemialgebraicEReal_objective_rat_rpow`, `isSemialgebraicEReal_lyapunovH_rat_rpow`,
   `isSubdiffKLFun_lyapunovH_rat_rpow`, `isSubdiffKLFun_lyapunovHWithLp_rat_rpow`,

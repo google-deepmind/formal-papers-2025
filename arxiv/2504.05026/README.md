@@ -1,5 +1,7 @@
 # Multi-level Neural Networks for High-Dimensional Parametric Obstacle Problems (`arXiv:2504.05026v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, theorems, lemmas, corollaries, remarks, and algorithms in Martin Eigel, Cosmas Heiß, and Janina E. Schütte, *Multi-level Neural Networks for high-dimensional parametric obstacle problems* (`arXiv:2504.05026v1`, `main.tex`). All declarations reside strictly inside `namespace Papers.arxiv_2504_05026` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 All compiled mathematical results from Sections 2–5 and Appendix A are formalized in full, including minor repaired versions of local statement discrepancies (documented with verified real-carrier counterexamples in [Formalization Notes](#formalization-notes) and `Papers/arxiv_2504_05026/ErrataCounterexamples.lean`). Section 6 (`Numerical Experiments`, `main.tex:406–560`, including empirical Tables 1–3 and empirical Figures 3–6, alongside the illustrative Figure 1 in Section 3) and Section 7 (`Conclusion`) contain numerical benchmarks and experimental summaries outside the scope of formal proof.

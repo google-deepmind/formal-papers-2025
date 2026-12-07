@@ -69,19 +69,19 @@ namespace Papers.arxiv_2502_04084
 
 /-! ### 1. Siegel Functions: Transformations and Asymptotics (`main.tex` §3.1) -/
 
-/-- Proposition `trans2` (i): `g_{-a}(τ) = -g_a(τ)`. -/
+/-- Proposition 6 (i): `g_{-a}(τ) = -g_a(τ)`. -/
 theorem siegelFunction_neg (a : Fin 2 → ℝ) (τ : ℂ) :
     siegelFunction (-a) τ = -siegelFunction a τ :=
   ModularForm.siegelFunction_neg_vec a τ
 
-/-- Proposition `trans2` (ii): integral shift transformation `g_{a + b}(τ) = ε(a, b) g_a(τ)`. -/
+/-- Proposition 6 (ii): integral shift transformation `g_{a + b}(τ) = ε(a, b) g_a(τ)`. -/
 theorem siegelFunction_add_int (a : Fin 2 → ℝ) (b : Fin 2 → ℤ) (τ : ℍ) :
     siegelFunction (a + fun j ↦ (b j : ℝ)) τ =
       (-1 : ℂ) ^ (b 0 * b 1 + b 0 + b 1) *
         cexp (-(π * Complex.I * (b 0 * a 1 - b 1 * a 0))) * siegelFunction a τ :=
   siegelFunction_add_intCast a b τ.im_pos
 
-/-- Proposition `trans2` (iii): `SL₂(ℤ)` transformation `g_a(γ • τ) = ζ(γ) g_{a γ}(τ)` with
+/-- Proposition 6 (iii): `SL₂(ℤ)` transformation `g_a(γ • τ) = ζ(γ) g_{a γ}(τ)` with
 `ζ(γ) ^ 12 = 1` independent of `a` and `τ`. -/
 theorem siegelFunction_smul_SL2Z (γ : SL(2, ℤ)) :
     ∃ ζ : ℂ, ζ ^ 12 = 1 ∧ ∀ (a : Fin 2 → ℝ) (τ : ℍ),
@@ -198,7 +198,7 @@ theorem tendsto_norm_siegelFunction_div_rpow_fract {a : Fin 2 → ℝ}
         (1 / 2 : ℝ) * bernoulliFun 2 (Int.fract (a 0)) from by ring] at ht
     exact ht.congr fun τ ↦ by rw [norm_siegelFunction_fract a τ]
 
-/-- Proposition `ordga` (`main.tex:569-575`): for `a ∉ ℤ²`, the logarithmic `q`-order of `g_a(τ)`
+/-- Proposition 7 (`main.tex:569-575`): for `a ∉ ℤ²`, the logarithmic `q`-order of `g_a(τ)`
 at `∞` is `(1 / 2) * B₂({a₀})`. -/
 theorem ordga {a : Fin 2 → ℝ} (ha : ∀ t : Fin 2 → ℤ, a ≠ fun j ↦ (t j : ℝ)) :
     Tendsto (fun τ : ℍ ↦
@@ -233,7 +233,7 @@ theorem order_ofCusp_siegelFunction_pow {H : Subgroup SL(2, ℤ)} (a : Fin 2 →
     simpa only [Finset.sum_const, Finset.card_univ, Fintype.card_unique, one_smul, mul_assoc]
       using hreal⟩
 
-/-! ### 2. Modular Units on `X(p)` (`main.tex` §3.2, `Thm \ref{KLthm}`) -/
+/-! ### 2. Modular Units on `X(p)` (`main.tex` §3.2, Theorem 8) -/
 
 private lemma nonIntegral_zmod_filter {N : ℕ} [NeZero N] (a : Fin 2 → ZMod N)
     (ha : a ∈ (Finset.univ : Finset (Fin 2 → ZMod N)).filter (· ≠ 0)) :
@@ -241,7 +241,7 @@ private lemma nonIntegral_zmod_filter {N : ℕ} [NeZero N] (a : Fin 2 → ZMod N
   (Finset.mem_filter.mp ha).2 <| funext fun j ↦ (ZMod.val_eq_zero _).mp <|
     Nat.eq_zero_of_dvd_of_lt (Int.ofNat_dvd.mp (by fin_cases j <;> assumption)) (ZMod.val_lt _)
 
-/-- Theorem `KLthm` (forward direction, standard Lean axioms): if `Nat.Coprime N 6` and the
+/-- Theorem 8 (forward direction, standard Lean axioms): if `Nat.Coprime N 6` and the
 exponents `m` satisfy the four Kubert--Lang congruences modulo `N` and `12`, then
 `∏_{a ≠ 0} g_{a/N}^{m_a}` is a modular unit on `X(N)`. -/
 theorem KLthm_forward {N : ℕ} [NeZero N] (hN : Nat.Coprime N 6) (m : (Fin 2 → ZMod N) → ℤ)
@@ -258,7 +258,7 @@ theorem KLthm_forward {N : ℕ} [NeZero N] (hN : Nat.Coprime N 6) (m : (Fin 2 �
   ModularForm.isModularUnit_siegelProd_of_kubertLang hN _ (fun a j ↦ ((a j).val : ℤ)) m
     nonIntegral_zmod_filter h₀ h₁ h₀₁ h₁₂
 
-/-- Theorem `KLthm` (forward direction specialized to prime level `p ≥ 5`, standard Lean axioms).
+/-- Theorem 8 (forward direction specialized to prime level `p ≥ 5`, standard Lean axioms).
 -/
 theorem KLthm_forward_Xp (d : PrimeData) (m : (Fin 2 → ZMod d.p) → ℤ)
     (h₀ : (d.p : ℤ) ∣ ∑ a ∈ (Finset.univ : Finset (Fin 2 → ZMod d.p)).filter (· ≠ 0),
@@ -273,7 +273,7 @@ theorem KLthm_forward_Xp (d : PrimeData) (m : (Fin 2 → ZMod d.p) → ℤ)
         siegelFunction (fun j ↦ ((a j).val : ℝ) / d.p) τ ^ m a :=
   KLthm_forward d.coprime_p_six m h₀ h₁ h₀₁ h₁₂
 
-/-- Theorem `KLthm` (`main.tex:579-593`, full Kubert--Lang characterization on `X(N)` for any
+/-- Theorem 8 (`main.tex:579-593`, full Kubert--Lang characterization on `X(N)` for any
 level `N` coprime to `6` with `N = 1` or `N` a prime power, matching Kubert--Lang, Ch. 4,
 Thm. 1.3, p. 83, and using `PaperLib.ModularForm.kubertLang_modularUnit_representation`;
 `main.tex:579-593` omits this prime-power condition before specializing to prime level `p ≥ 5`
@@ -294,7 +294,7 @@ theorem KLthm_iff {N : ℕ} [NeZero N] (hN : Nat.Coprime N 6) (hNpp : N = 1 ∨ 
             siegelFunction (fun j ↦ ((a j).val : ℝ) / N) τ ^ m a :=
   PaperLib.ModularForm.kubertLang_modularUnit_iff hN hNpp f
 
-/-- Theorem `KLthm` (full characterization on `X(p)` for prime `p ≥ 5`, using
+/-- Theorem 8 (full characterization on `X(p)` for prime `p ≥ 5`, using
 `PaperLib.ModularForm.kubertLang_modularUnit_representation`). -/
 theorem KLthm_iff_Xp (d : PrimeData) (f : ℍ → ℂ) :
     ModularForm.IsModularUnit (CongruenceSubgroup.Gamma d.p) f ↔
@@ -364,7 +364,7 @@ private theorem exists_fin_alpha_pow_eq_zmod (d : PrimeData) {b : ZMod d.p} (hb 
   rw [← Int.toNat_of_nonneg (Int.emod_nonneg z hp1.ne'), zpow_natCast] at hval
   simpa using hval
 
-/-- Lemma `cosetG1pGp` (`main.tex:633-637`): `{γ_0, ..., γ_{p-2}, I}` exhausts all right cosets
+/-- Lemma 10 (`main.tex:633-637`): `{γ_0, ..., γ_{p-2}, I}` exhausts all right cosets
 of `Γ(p)` in `Γ₁(p)`. -/
 theorem cosetG1pGp_exhaust (d : PrimeData) {γ : SL(2, ℤ)}
     (hγ : γ ∈ CongruenceSubgroup.Gamma1 d.p) :
@@ -533,7 +533,7 @@ theorem siegelE_T_zpow_smul (d : PrimeData) (i : Fin d.n) (m : ℤ) (τ : ℍ) :
   push_cast
   rw [mul_assoc (m : ℂ), ← pow_add, ← two_mul]
 
-/-- Proposition `transFE` (`main.tex:645-652`): transformation of `E_i` and `F_i` under the coset
+/-- Proposition 11 (`main.tex:645-652`): transformation of `E_i` and `F_i` under the coset
 representatives `d.cosetRep k` (`0 ≤ k ≤ p - 2`). -/
 theorem transFE (d : PrimeData) (k : Fin (d.p - 1)) :
     ∃ ζ : ℂ, ζ ^ 12 = 1 ∧
@@ -563,10 +563,10 @@ theorem transFE (d : PrimeData) (k : Fin (d.p - 1)) :
       show ((d.α ^ (k : ℕ) * d.α ^ (2 * (i : ℕ)) : ℤ) : ℂ) =
         (d.α : ℂ) ^ (2 * (i : ℕ) + (k : ℕ)) from by push_cast; rw [← pow_add, add_comm]]
 
-/-! ### 4. Congruence Criterion on `X₁(p)` (`main.tex` §4, `Prop \ref{X1pcongs}`) -/
+/-! ### 4. Congruence Criterion on `X₁(p)` (`main.tex` §4, Proposition 9) -/
 
 /-- The three congruence conditions characterizing when `∏ E_i^{e_i} F_i^{f_i}` is a modular
-unit on `Γ₁(p)` (`main.tex` Proposition `X1pcongs`). -/
+unit on `Γ₁(p)` (`main.tex`, Proposition 9). -/
 def X1Congruences (d : PrimeData) (e f : Fin d.n → ℤ) : Prop :=
   (d.p : ℤ) ∣ ∑ i : Fin d.n, e i * d.α ^ (2 * (i : ℕ)) ∧
   (d.p : ℤ) ∣ ∑ i : Fin d.n, f i * d.α ^ (2 * (i : ℕ)) ∧
@@ -738,7 +738,7 @@ private lemma sum_efExp_mul_vec1_sq_eq (d : PrimeData) (e f : Fin d.n → ℤ) :
   rw [Fintype.sum_sum_type, Fintype.sum_prod_type]
   simp [efExp, efVec, ← Finset.mul_sum, ← Finset.sum_mul, ← pow_mul, mul_comm _ 2]
 
-/-- Proposition `X1pcongs` (`main.tex:606-711`), both directions under standard Lean axioms:
+/-- Proposition 9 (`main.tex:606-711`), both directions under standard Lean axioms:
 `∏ i, E_i(τ)^{e_i} F_i(τ)^{f_i}` is a modular unit for `Γ₁(p)` iff `(e, f)` satisfies
 `d.X1Congruences e f`. -/
 theorem X1pcongs (d : PrimeData) (e f : Fin d.n → ℤ) :
@@ -910,7 +910,7 @@ theorem modularUnitOfX1Congruences_apply (d : PrimeData) {e f : Fin d.n → ℤ}
   (Classical.choose_spec ((ModularForm.isModularUnit_def (CongruenceSubgroup.Gamma1 d.p) _).mp
     ((d.X1pcongs e f).mpr h))).2 τ
 
-/-! ### 5. Cusp Divisor Sum and Exact Orders (`main.tex` §4, `Prop \ref{ordsvansX1}`) -/
+/-! ### 5. Cusp Divisor Sum and Exact Orders (`main.tex` §4, Proposition 13) -/
 
 private lemma bernoulliFun_two_fract_neg (x : ℝ) :
     bernoulliFun 2 (Int.fract (-x)) = bernoulliFun 2 (Int.fract x) := by
@@ -1069,7 +1069,7 @@ private lemma vecMul_div_gammaQ_zero (d : PrimeData) (a : Fin 2 → ℤ) (i : Fi
     Int.coe_castRingHom, gammaQ_apply_zero_zero, gammaQ_apply_one_zero]
   push_cast; field_simp [hp0]
 
-/-- Proposition `ordsvansX1` (`main.tex:736-742`): exact orders of vanishing of any modular unit
+/-- Proposition 13 (`main.tex:736-742`): exact orders of vanishing of any modular unit
 `u : F_p d` representing `∏ j, E_j^{e_j} F_j^{f_j}` at the cusps `P_i` and `Q_i`, expressed
 rationally via `d.bernA`. -/
 theorem ordsvansX1 (d : PrimeData) (e f : Fin d.n → ℤ) (u : F_p d)

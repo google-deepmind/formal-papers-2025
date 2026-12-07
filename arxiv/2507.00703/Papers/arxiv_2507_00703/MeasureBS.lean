@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhongxuan Yang, "Variational principles for
    BS dimension under amenable group actions", arXiv:2507.00703,
-   https://arxiv.org/abs/2507.00703v1. Public domain dedication under CC0 1.0
+   https://arxiv.org/abs/2507.00703v2. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Measure.Continuity
 Formalizes Sections 2.2, 2.3 (`Remark \ref{rem2.8}`, `Theorem \ref{equ}`,
 `Proposition \ref{prop 2.5}`), and Section 3 (`Theorem \ref{inverse}`, `= \ref{m2}`) of
 Zhongxuan Yang, *Variational principles for BS dimension under amenable group actions*
-(`1.tex`, `arXiv:2507.00703v1`) under standard Lean axioms:
+(`1.tex`, `arXiv:2507.00703v2`) under standard Lean axioms:
 - `IsFolnerSeq.isFoelner`, `lowerSemicontinuous_measure_actionBowenBall`, and Borel measurability /
   scale-antitonicity of local measure-theoretic BS dimensions (`measurable_lowerLocalMeasureBS`,
   `measurable_upperLocalMeasureBS`);

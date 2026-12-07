@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Run Zheng, Nung-Sing Sze, Zejun Huang, "The
    dimension and Bose distance of some BCH codes of length $\frac{q^{m}-1}λ$", arXiv:2510.02020
-   (v1), https://arxiv.org/abs/2510.02020. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2510.02020. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ Formalizes Bose distance formulas and dimension-parameter evaluations for narrow
 $\mathcal{C}_{(q, n, \delta)}$ of length $n = (q^m - 1) / \lambda$ with $\lambda \mid q - 1$ and
 $\lambda \delta = a q^{\lfloor m/2 \rfloor + k} + b$ from Section 7 of Run Zheng, Nung-Sing Sze,
 and Zejun Huang, *The dimension and Bose distance of some BCH codes of length
-$\frac{q^m-1}{\lambda}$* (`arXiv:2510.02020v1`), under standard Lean axioms.
+$\frac{q^m-1}{\lambda}$* (`arXiv:2510.02020v2`), under standard Lean axioms.
 
 * **Main declarations**: `dvd_b_iff_dvd_delta_of_shiftedPower`,
   `narrowSenseBCHCode_eq_succ_of_dvd_shiftedPower`, `bchBoseDistance_shiftedPower_odd`,

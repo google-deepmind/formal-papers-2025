@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Renato Luis Garrido Cavalcante, Tomasz
    Piotrowski, Slawomir Stanczak, "Cellular, Cell-less, and Everything in Between: A Unified
-   Framework for Utility Region Analysis in Wireless Networks", arXiv:2507.23707 (v1),
+   Framework for Utility Region Analysis in Wireless Networks", arXiv:2507.23707 (v6),
    https://arxiv.org/abs/2507.23707. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.LinearAlgebra.Matrix.PerronFrobenius.Nonnegative
 
 Nonlinear Perron–Frobenius spectral radius theory and the spectral gauge for Section II.A–II.B and
 the Supplemental Material (`def.nl_radius`, `fact.achieved`, `fact.ineq_spec`, `fact.continuity`,
-`proposition.qnorm`, `prop.norm`) of Cavalcante, Piotrowski, and Stanczak, `arXiv:2507.23707v1`.
+`proposition.qnorm`, `prop.norm`) of Cavalcante, Piotrowski, and Stanczak, `arXiv:2507.23707v6`.
 
 ## Main declarations
 

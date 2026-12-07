@@ -48,7 +48,7 @@ $S_q$, the prime curvature $K(q, p)$ with uniform bounds $C'_{\sin}(q)$ and $C''
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_12297
 
@@ -102,7 +102,7 @@ theorem tendsto_rpow_neg_atTop {q : ℝ} (hq : 1 < q) :
   exact tendsto_pow_atTop_nhds_zero_of_lt_one (inv_nonneg.mpr hq0) (inv_lt_one_of_one_lt₀ hq)
 
 /-- The Fejér mass $\Sigma(q) = \sum_{i \ge 2} q^{-i} / i^2$. -/
-noncomputable def fejerMass (q : ℝ) : ℝ :=
+@[expose] noncomputable def fejerMass (q : ℝ) : ℝ :=
   ∑' i : ℕ, if i < 2 then 0 else q ^ (-(i : ℝ)) / (i : ℝ) ^ 2
 
 /-- Definitional unfolding of `fejerMass`. -/
@@ -136,13 +136,13 @@ theorem fejerMass_pos {q : ℝ} (hq : 1 < q) : 0 < fejerMass q :=
     (rpow_neg_two_div_four_le_fejerMass hq)
 
 /-- Left window $I_L(p, \alpha) = (p - 1, p - 1 + \alpha]$. -/
-def leftWindow (p : ℕ) (α : ℝ) : Set ℝ := Set.Ioc ((p : ℝ) - 1) ((p : ℝ) - 1 + α)
+@[expose] def leftWindow (p : ℕ) (α : ℝ) : Set ℝ := Set.Ioc ((p : ℝ) - 1) ((p : ℝ) - 1 + α)
 
 /-- Middle window $I_M(p, \alpha) = [p - 1 + \alpha, p - \alpha]$. -/
-def middleWindow (p : ℕ) (α : ℝ) : Set ℝ := Set.Icc ((p : ℝ) - 1 + α) ((p : ℝ) - α)
+@[expose] def middleWindow (p : ℕ) (α : ℝ) : Set ℝ := Set.Icc ((p : ℝ) - 1 + α) ((p : ℝ) - α)
 
 /-- Right window $I_R(p, \alpha) = [p - \alpha, p)$. -/
-def rightWindow (p : ℕ) (α : ℝ) : Set ℝ := Set.Ico ((p : ℝ) - α) (p : ℝ)
+@[expose] def rightWindow (p : ℕ) (α : ℝ) : Set ℝ := Set.Ico ((p : ℝ) - α) (p : ℝ)
 
 /-- Definitional unfolding of `leftWindow`. -/
 theorem leftWindow_def (p : ℕ) (α : ℝ) :
@@ -493,7 +493,7 @@ theorem iteratedDeriv_primeIndicatorReal_eq {q : ℝ} (hq : 1 < q) (n : ℕ) (x 
 /-! ### Curvature $K(q, p)$ and Uniform Bounds (`lem:K-bounds`, `lem:Csin-positive`) -/
 
 /-- Prime curvature coefficient $K(q, p)$. -/
-noncomputable def curvatureK (q : ℝ) (p : ℕ) : ℝ :=
+@[expose] noncomputable def curvatureK (q : ℝ) (p : ℕ) : ℝ :=
   (1 / 2) * ((∑' i : ℕ, if i < 2 then 0 else
     q ^ (-(i : ℝ)) * iteratedDeriv 2 (fun x ↦ phiReal x i) (p : ℝ)) -
     q ^ (-(p : ℝ)) * (Real.log q) ^ 2)
@@ -513,7 +513,7 @@ theorem iteratedDeriv_two_primeIndicatorReal_eq_curvatureK {q : ℝ} (hq : 1 < q
   rw [hsq]; ring
 
 /-- Explicit $p$-uniform lower bound $C'_{\sin}(q)$ for $K(q, p)$. -/
-noncomputable def kLower (q : ℝ) : ℝ :=
+@[expose] noncomputable def kLower (q : ℝ) : ℝ :=
   (1 / 2) * ((π ^ 2 / 2) * q ^ (-2 : ℝ) + (8 * π ^ 2 / 27) * q ^ (-3 : ℝ) +
     (π ^ 2 / 4) * q ^ (-4 : ℝ) - (2 * π ^ 2 / 3 + (Real.log q) ^ 2) * q ^ (-5 : ℝ))
 
@@ -524,7 +524,7 @@ theorem kLower_def (q : ℝ) :
         (π ^ 2 / 4) * q ^ (-4 : ℝ) - (2 * π ^ 2 / 3 + (Real.log q) ^ 2) * q ^ (-5 : ℝ)) := rfl
 
 /-- Explicit $p$-uniform upper bound $C''_{\sin}(q)$ for $K(q, p)$. -/
-noncomputable def kUpper (q : ℝ) : ℝ :=
+@[expose] noncomputable def kUpper (q : ℝ) : ℝ :=
   (1 / 2) * ((π ^ 2 / 2) * q ^ (-2 : ℝ) + (8 * π ^ 2 / 27) * q ^ (-3 : ℝ) +
     (π ^ 2 / 4) * q ^ (-4 : ℝ) + (π ^ 2 / 2) * q ^ (-5 : ℝ) + (π ^ 2 / 2) * q ^ (-6 : ℝ)) +
     (π ^ 2 / 4) * (q ^ (-7 : ℝ) / (1 - 1 / q))
@@ -815,7 +815,7 @@ theorem sq_log_mul_rpow_neg_mul_sub_one_lt_kLower {q : ℝ} (hq : 1 < q) {p : �
 
 /-- Uniform third-derivative supremum
 $T_3(q, p, \alpha) = \sup_{|x - p| \le \alpha} \sum_{i \ge 2} q^{-i} |\phi_i^{(3)}(x)|$. -/
-noncomputable def T3 (q : ℝ) (p : ℕ) (α : ℝ) : ℝ :=
+@[expose] noncomputable def T3 (q : ℝ) (p : ℕ) (α : ℝ) : ℝ :=
   ⨆ x ∈ Set.Icc ((p : ℝ) - α) ((p : ℝ) + α),
     ∑' i : ℕ, if i < 2 then 0 else q ^ (-(i : ℝ)) * |iteratedDeriv 3 (fun t ↦ phiReal t i) x|
 
@@ -828,7 +828,7 @@ theorem T3_def (q : ℝ) (p : ℕ) (α : ℝ) :
 
 /-- Local third-derivative supremum $C_{\mathrm{loc}}(p, \alpha) = \sup_{|x - p| \le \alpha}
 |\phi_p^{(3)}(x)|$. -/
-noncomputable def localThirdDerivSup (p : ℕ) (α : ℝ) : ℝ :=
+@[expose] noncomputable def localThirdDerivSup (p : ℕ) (α : ℝ) : ℝ :=
   ⨆ x ∈ Set.Icc ((p : ℝ) - α) ((p : ℝ) + α), |iteratedDeriv 3 (fun t ↦ phiReal t p) x|
 
 /-- Definitional unfolding of `localThirdDerivSup`. -/

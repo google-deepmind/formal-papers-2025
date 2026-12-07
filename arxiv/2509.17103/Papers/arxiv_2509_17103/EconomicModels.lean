@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuhki Hosoya, "Clarke Differentials and the
-   Envelope Theorem in Dynamic Programming", arXiv:2509.17103v1, https://arxiv.org/abs/2509.17103v1,
+   Envelope Theorem in Dynamic Programming", arXiv:2509.17103v4, https://arxiv.org/abs/2509.17103v4,
    DOI: https://doi.org/10.23952/cot.2027.1. Original paper copyright (c) 2025 Yuhki Hosoya,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ Formalization of the Ramsey–Cass–Koopmans (RCK) reduced-form primitives, CRR
 Cobb–Douglas / AK technologies (Section 3.1), existence and continuity of the value function and
 policy correspondence (Proposition 8, Section 3.3, Appendix A.8), and the Section 3.3 verification
 of concavity, interior optimality, and barrier conditions for Yuhki Hosoya, *Clarke Differentials
-and the Envelope Theorem in Dynamic Programming* (`arXiv:2509.17103v1`, `sagara2.tex`).
+and the Envelope Theorem in Dynamic Programming* (`arXiv:2509.17103v4`, `sagara2.tex`).
 
 ## Main declarations
 
@@ -930,7 +930,7 @@ theorem rck_valueFunction_finite_of_gt_on_Ioc (hδ₀ : 0 < δ) (hδ₁ : δ < 1
         ⟨rfl, fun _ ↦ ⟨hkPlus_pos.le, hF_kPlus.le⟩⟩))))
 
 /-- Existence of optimal trajectories, value continuity on `ℝ_+`, and real-valued finiteness on
-`ℝ_{++}` for the Ramsey–Cass–Koopmans model (`arXiv:2509.17103v1`, Proposition 8). -/
+`ℝ_{++}` for the Ramsey–Cass–Koopmans model (`arXiv:2509.17103v4`, Proposition 8). -/
 theorem rck_prop7 (hδ₀ : 0 < δ) (hδ₁ : δ < 1)
     (hu_top : ∀ c ≥ 0, u c ≠ ⊤) (hu_cont : ContinuousOn u (Set.Ici 0))
     (hu_strictMono : StrictMonoOn u (Set.Ici 0))

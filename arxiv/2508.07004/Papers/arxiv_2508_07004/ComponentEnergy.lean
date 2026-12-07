@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kevin Fung, Johnny Lim, "On the spectrum
-   and energy of digraphs with self-loops", arXiv:2508.07004 (arXiv:2508.07004v1),
+   and energy of digraphs with self-loops", arXiv:2508.07004 (arXiv:2508.07004v2),
    https://arxiv.org/abs/2508.07004. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # Strong-Component Energy Bounds, Subadditivity Criteria, and Strict Subadditivity Example
 
 Strong-component energy theory from Section 3 of *On the Spectrum and Energy of Digraphs with
-Self-Loops* (`arXiv:2508.07004v1`) inside `namespace Papers.«arxiv-2508.07004»`: strong-component
+Self-Loops* (`arXiv:2508.07004v2`) inside `namespace Papers.«arxiv-2508.07004»`: strong-component
 subdigraphs, Rada's loopless additivity, the `2σ` deviation bound, `Fin k`-indexed and
 partition-free `D.SCC` subadditivity criteria, and the strict subadditivity example
 `exampleK2Plus.sum exampleC3TwoLoops`
@@ -45,7 +45,7 @@ partition-free `D.SCC` subadditivity criteria, and the strict subadditivity exam
 
 ## Source correspondence
 
-- `v4_Digraph_loop.tex` (`arXiv:2508.07004v1`):
+- `v4_Digraph_loop.tex` (`arXiv:2508.07004v2`):
   - `\eqref{energy_eq}`, `\eqref{sum_energy_components_eq}`, loopless additivity (lines 519–536).
   - Strict subadditivity example and Figure 1 (lines 539–609).
   - Component deviation bound `|E(D_S) - ∑ E(D_i)| ≤ 2σ` (lines 612–652).

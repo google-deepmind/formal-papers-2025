@@ -13,18 +13,18 @@ module
 
 public import PaperLib.Analysis.VonNeumannAlgebra.CyclicSeparating
 public import Papers.arxiv_2509_12911.Defs
-public import Papers.arxiv_2509_12911.UnitaryApprox
 public import TauCeti.Analysis.InnerProductSpace.PartialIsometry
 
 import Mathlib.Analysis.CStarAlgebra.Unitary.Span
 import Mathlib.Analysis.Normed.Operator.Extend
+import Papers.arxiv_2509_12911.UnitaryApprox
 import TauCeti.Analysis.InnerProductSpace.BorelCalculus.Basic
 import TauCeti.Analysis.InnerProductSpace.InvariantSubspace
 
 /-!
 # Equivalence of Uniqueness of Purifications (Uhlmann Property) and Haag Duality
 
-Formalization of the main theorem (`\label{thm:main}`, Section 2 and Section 3) of van Luijk,
+Formalization of the main theorem (Theorem 2, Section 2 and Section 3) of van Luijk,
 Stottmeister, and Wilming (`arXiv:2509.12911v1`):
 
 > For a pair of commuting von Neumann algebras $M_A, M_B \subseteq \mathcal{B}(\mathcal{H})$ on a
@@ -46,7 +46,7 @@ Hilbert spaces under standard Lean axioms.
 * `Papers.arxiv_2509_12911.HasUhlmannProperty.symm`
 -/
 
-@[expose] public section
+public section
 
 open Filter Topology
 open scoped InnerProductSpace InnerProduct ComplexOrder
@@ -60,11 +60,15 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 /-! ### Part 1: Haag Duality Implies Partial Isometry Intertwiner and Uhlmann Property -/
 
 /-- Orbit map `a ↦ a Ψ` from `M_A` into the cyclic subspace `M_A.cyclicSubspace Ψ`. -/
-noncomputable def cyclicOrbitMap (M_A : VonNeumannAlgebra H) (Ψ : H) :
+@[expose] noncomputable def cyclicOrbitMap (M_A : VonNeumannAlgebra H) (Ψ : H) :
     M_A.toStarSubalgebra →ₗ[ℂ] M_A.cyclicSubspace Ψ where
   toFun a := ⟨(a : H →L[ℂ] H) Ψ, M_A.apply_mem_cyclicSubspace a.2 Ψ⟩
   map_add' a b := Subtype.ext (by simp)
   map_smul' c a := Subtype.ext (by simp)
+
+/-- Evaluation formula for `cyclicOrbitMap`. -/
+theorem cyclicOrbitMap_apply (M_A : VonNeumannAlgebra H) (Ψ : H) (a : M_A.toStarSubalgebra) :
+    (cyclicOrbitMap M_A Ψ a : H) = (a : H →L[ℂ] H) Ψ := rfl
 
 /-- The orbit map `a ↦ a Ψ` has dense range in `M_A.cyclicSubspace Ψ`. -/
 lemma denseRange_cyclicOrbitMap (M_A : VonNeumannAlgebra H) (Ψ : H) :

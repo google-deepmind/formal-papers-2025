@@ -26,35 +26,35 @@ import TauCeti.LinearAlgebra.Matrix.Determinant.FinFour
 # Nambu–Poisson Decomposability, Generalized Poisson Inclusion, and Low-Degree Constructions
 
 Formalization of Gautheron–Weitzenböck decomposability of Nambu–Poisson tensors (`main.tex:270`,
-`633-635`), Remark 2.3 (`\label{Nambu}`, `main.tex:266-269`), Proposition 2.4 (`main.tex:271-274`),
-non-invariance and non-closure of constants of motion for generalized Poisson tensors
-(`main.tex:298`, `316`), Remark 3.2 (`\label{RPla}`, `main.tex:498-565`), and Theorem 3.2
-(`\label{T2}`, `main.tex:566-629`) from Sections 2 and 3 of C. Sardón and X. Zhao, *(Quasi)
-Hamiltonian Systems and Non-Decomposable Poisson Geometry* (`arXiv:2510.08307v1`), proved under
-standard Lean axioms.
+`633-635`), Remark 2.4 (`main.tex:266-269`), Proposition 2.2 (`main.tex:271-274`), non-invariance
+and non-closure of constants of motion for generalized Poisson tensors (`main.tex:298`, `316`),
+Remark 3.2 (`main.tex:498-565`), and Theorem 3.2 (`main.tex:566-629`) from Sections 2 and 3 of
+C. Sardón and X. Zhao, *(Quasi) Hamiltonian Systems and Non-Decomposable Poisson Geometry*
+(`arXiv:2510.08307v1`), proved under standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.«arxiv-2510.08307».interiorCovector_eq_interiorDual`
-- `Papers.«arxiv-2510.08307».SmoothMultivector.IsNambuPoisson.isPointwiseDecomposableAt`,
-  `Papers.«arxiv-2510.08307».SmoothMultivector.not_isNambuPoisson_of_not_isPointwiseDecomposableAt`,
-  `Papers.«arxiv-2510.08307».SmoothMultivector.IsNambuPoisson.exists_eventuallyEq_wedgeVectorFields`
-- `Papers.«arxiv-2510.08307».SmoothMultivector.halfSchouten_congr_eventuallyEq`,
-  `Papers.«arxiv-2510.08307».SmoothMultivector.isNambuPoisson_two_iff_isGeneralizedPoisson`,
-  `Papers.«arxiv-2510.08307».SmoothMultivector.IsNambuPoisson.isGeneralizedPoisson`
-- `Papers.«arxiv-2510.08307».exists_even_isGeneralizedPoisson_not_isNambuPoisson`,
-  `Papers.«arxiv-2510.08307».exists_odd_isGeneralizedPoisson_not_isNambuPoisson`,
-  `Papers.«arxiv-2510.08307».exists_isGeneralizedPoisson_not_isConstantOfMotion_bracket`
+- `Papers.arxiv_2510_08307.interiorCovector_eq_interiorDual`
+- `Papers.arxiv_2510_08307.SmoothMultivector.IsNambuPoisson.isPointwiseDecomposableAt`,
+  `Papers.arxiv_2510_08307.SmoothMultivector.not_isNambuPoisson_of_not_isPointwiseDecomposableAt`,
+  `Papers.arxiv_2510_08307.SmoothMultivector.IsNambuPoisson.exists_eventuallyEq_wedgeVectorFields`
+- `Papers.arxiv_2510_08307.SmoothMultivector.halfSchouten_congr_eventuallyEq`,
+  `Papers.arxiv_2510_08307.SmoothMultivector.isNambuPoisson_two_iff_isGeneralizedPoisson`,
+  `Papers.arxiv_2510_08307.SmoothMultivector.IsNambuPoisson.isGeneralizedPoisson`
+- `Papers.arxiv_2510_08307.exists_even_isGeneralizedPoisson_not_isNambuPoisson`,
+  `Papers.arxiv_2510_08307.exists_odd_isGeneralizedPoisson_not_isNambuPoisson`,
+  `Papers.arxiv_2510_08307.exists_isGeneralizedPoisson_not_isConstantOfMotion_bracket`
 - `SmoothMultivector.satisfiesPluckerCondition_three_iff_forall_isPointwiseDecomposableAt`,
   `SmoothMultivector.IsGeneralizedPoisson.isPointwiseDecomposableAt_three`,
-  `Papers.«arxiv-2510.08307».remark32Trivector`,
-  `Papers.«arxiv-2510.08307».SmoothMultivector.wedgeVectorFields_two_add_right`
-- `Papers.«arxiv-2510.08307».theorem32Bivector`,
-  `Papers.«arxiv-2510.08307».schoutenBracket_theorem32Bivector_self`,
-  `Papers.«arxiv-2510.08307».isGeneralizedPoisson_theorem32Bivector`,
-  `Papers.«arxiv-2510.08307».not_isDecomposable_theorem32Bivector`,
-  `Papers.«arxiv-2510.08307».isQuasiGeneralizedHamiltonian_theorem32Bivector`,
-  `Papers.«arxiv-2510.08307».theorem32`
+  `Papers.arxiv_2510_08307.remark32Trivector`,
+  `Papers.arxiv_2510_08307.SmoothMultivector.wedgeVectorFields_two_add_right`
+- `Papers.arxiv_2510_08307.theorem32Bivector`,
+  `Papers.arxiv_2510_08307.schoutenBracket_theorem32Bivector_self`,
+  `Papers.arxiv_2510_08307.isGeneralizedPoisson_theorem32Bivector`,
+  `Papers.arxiv_2510_08307.not_isDecomposable_theorem32Bivector`,
+  `Papers.arxiv_2510_08307.isQuasiGeneralizedHamiltonian_theorem32Bivector`,
+  `Papers.arxiv_2510_08307.theorem32`,
+  `Papers.arxiv_2510_08307.theorem32_zero_X3_counterexample`
 
 ## Source correspondence
 
@@ -258,7 +258,7 @@ theorem IsNambuPoisson.exists_eventuallyEq_wedgeVectorFields {r : ℕ} (hr : 2 �
 
 end GautheronWeitzenbock
 
-/-! ### 3. Remark 2.3 and Proposition 2.4: Nambu–Poisson vs. generalized Poisson -/
+/-! ### 3. Remark 2.4 and Proposition 2.2: Nambu–Poisson vs. generalized Poisson -/
 
 section NambuInclusionAndCounterexamples
 
@@ -294,7 +294,8 @@ theorem isNambuPoisson_two_iff_isGeneralizedPoisson (N : SmoothMultivector I M 2
     N.IsNambuPoisson ↔ N.IsGeneralizedPoisson := by
   rw [isGeneralizedPoisson_two_iff, LinearMap.isPoissonBracket_iff_isAlternatingBiderivation]
   have halt := N.isAlternatingBiderivation_toBiderivation
-  have hskew (a b : C^∞⟮I, M; ℝ⟯) : N.bracket ![b, a] = -N.bracket ![a, b] := halt.skew b a
+  have hskew (a b : C^∞⟮I, M; ℝ⟯) : N.bracket ![b, a] = -N.bracket ![a, b] := by
+    simpa only [toBiderivation_apply] using halt.skew b a
   refine ⟨fun hNP ↦ ⟨halt, fun a b c ↦ ?_⟩, fun ⟨_, hJac⟩ f g ↦ ?_⟩
   · have hfi := hNP ![a] ![b, c]
     have h1 : Fin.snoc ![a] (N.bracket ![b, c]) = ![a, N.bracket ![b, c]] := by
@@ -309,8 +310,8 @@ theorem isNambuPoisson_two_iff_isGeneralizedPoisson (N : SmoothMultivector I M 2
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
       h1, h2, h3, h4, h5, toBiderivation_apply] at hfi ⊢
     rw [hfi, hskew c (N.bracket ![a, b]), hskew c a,
-      show N.bracket ![b, -N.bracket ![c, a]] = -N.bracket ![b, N.bracket ![c, a]] from
-        map_neg (N.toBiderivation b) _]
+      show N.bracket ![b, -N.bracket ![c, a]] = -N.bracket ![b, N.bracket ![c, a]] from by
+        simpa only [toBiderivation_apply] using map_neg (N.toBiderivation b) (N.bracket ![c, a])]
     abel
   · have hg : g = ![g 0, g 1] := by ext i; fin_cases i <;> rfl
     have h1 : Fin.snoc f (N.bracket g) = ![f 0, N.bracket ![g 0, g 1]] := by
@@ -324,15 +325,17 @@ theorem isNambuPoisson_two_iff_isGeneralizedPoisson (N : SmoothMultivector I M 2
     rw [Fin.sum_univ_two, h1, h2, h3, h4, h5]
     have hj := hJac (f 0) (g 0) (g 1); simp only [toBiderivation_apply] at hj
     rw [hskew (g 1) (N.bracket ![f 0, g 0]), hskew (g 1) (f 0),
-      show N.bracket ![g 0, -N.bracket ![g 1, f 0]] = -N.bracket ![g 0, N.bracket ![g 1, f 0]] from
-        map_neg (N.toBiderivation (g 0)) _]
+      show N.bracket ![g 0, -N.bracket ![g 1, f 0]] = -N.bracket ![g 0, N.bracket ![g 1, f 0]]
+        from by
+          simpa only [toBiderivation_apply] using
+            map_neg (N.toBiderivation (g 0)) (N.bracket ![g 1, f 0])]
     ext x; have hjx := DFunLike.congr_fun hj x
     simp only [ContMDiffMap.coe_add, ContMDiffMap.coe_neg, ContMDiffMap.coe_zero,
       Pi.add_apply, Pi.neg_apply, Pi.zero_apply] at hjx ⊢; linarith
 
 variable [FiniteDimensional ℝ E] [IsManifold I ∞ M] [T2Space M] [BoundarylessManifold I M]
 
-/-- **Remark 2.3 and Proposition 2.4** (`main.tex:266-274`): every Nambu–Poisson multivector field
+/-- **Remark 2.4 and Proposition 2.2** (`main.tex:266-274`): every Nambu–Poisson multivector field
 of order `m = r + 1 ≥ 2` (`1 ≤ r`) is a generalized `m`-Poisson tensor. -/
 theorem IsNambuPoisson.isGeneralizedPoisson {r : ℕ} (hr : 1 ≤ r)
     {N : SmoothMultivector I M (r + 1)} (hN : N.IsNambuPoisson) :
@@ -363,7 +366,7 @@ theorem IsNambuPoisson.isGeneralizedPoisson {r : ℕ} (hr : 1 ≤ r)
             ContMDiffMap.coe_zero, Pi.zero_apply, smul_zero]
       exact hφ ((halfSchouten_congr_eventuallyEq hN0 hN0 f).trans h0_hs)
 
-/-- **Remark 2.3** (`\label{Nambu}`, `main.tex:266-269`): every Nambu–Poisson tensor of even order
+/-- **Remark 2.4** (`main.tex:266-269`): every Nambu–Poisson tensor of even order
 `m = r + 1` (`Odd r`) is a generalized Poisson tensor. -/
 theorem IsNambuPoisson.isGeneralizedPoisson_of_odd {r : ℕ} (hr : Odd r)
     {N : SmoothMultivector I M (r + 1)} (hN : N.IsNambuPoisson) : N.IsGeneralizedPoisson :=
@@ -434,7 +437,7 @@ private lemma not_isPointwiseDecomposableAt_coordCommonPrefixSum (k : ℕ) :
   exact exteriorPower.common_prefix_two_plane_sum_not_mem_range_ιMulti (k := k)
     (linearIndependent_coordVec (k + 4) 0)
 
-/-- **Remark 2.3 non-converse (`m = 4`, even order)** (`main.tex:267-269`, `271-274`): on `ℝ⁶`,
+/-- **Remark 2.4 non-converse (`m = 4`, even order)** (`main.tex:267-269`, `271-274`): on `ℝ⁶`,
 `∂₀ ∧ ∂₁ ∧ ∂₂ ∧ ∂₃ + ∂₀ ∧ ∂₁ ∧ ∂₄ ∧ ∂₅` is an even-order generalized `4`-Poisson tensor that is
 neither a Nambu–Poisson tensor nor decomposable. -/
 theorem exists_even_isGeneralizedPoisson_not_isNambuPoisson :
@@ -448,7 +451,7 @@ theorem exists_even_isGeneralizedPoisson_not_isNambuPoisson :
     SmoothMultivector.not_isDecomposable_of_not_isPointwiseDecomposableAt
       (not_isPointwiseDecomposableAt_coordCommonPrefixSum 2)⟩
 
-/-- **Proposition 2.4 non-converse (`m = 5`, odd order)** (`main.tex:271-274`): on `ℝ⁷`,
+/-- **Proposition 2.2 non-converse (`m = 5`, odd order)** (`main.tex:271-274`): on `ℝ⁷`,
 `∂₀ ∧ ∂₁ ∧ ∂₂ ∧ ∂₃ ∧ ∂₄ + ∂₀ ∧ ∂₁ ∧ ∂₂ ∧ ∂₅ ∧ ∂₆` is an odd-order generalized `5`-Poisson tensor
 that is neither a Nambu–Poisson tensor nor decomposable. -/
 theorem exists_odd_isGeneralizedPoisson_not_isNambuPoisson :
@@ -574,7 +577,7 @@ theorem exists_isGeneralizedPoisson_not_isConstantOfMotion_bracket :
     rw [zero_smul]; exact hg_const j
   rw [hgj, 𝒩.bracket_update_smul, zero_smul]
 
-/-! ### 4. Remark 3.2 (`\label{RPla}`): low-degree decomposability in degrees 3 and 2 -/
+/-! ### 4. Remark 3.2 (`main.tex:498-565`): low-degree decomposability in degrees 3 and 2 -/
 
 namespace SmoothMultivector
 section Remark32General
@@ -600,7 +603,7 @@ theorem satisfiesPluckerCondition_three_iff_forall_isPointwiseDecomposableAt
       (exteriorPower.mem_range_ιMulti_three_iff_forall_wedge_interiorDual_eq_zero (𝒩 x)).mp
         (h x) α β
 
-/-- **Remark 3.2 & Remark 3.4 (Degree 3 generalized Poisson decomposability, `main.tex:511-515`,
+/-- **Remark 3.2 & Remark 3.3 (Degree 3 generalized Poisson decomposability, `main.tex:511-515`,
 `630-632`)**: every generalized `3`-Poisson trivector field `𝒩 ∈ 𝔛³(M)` is pointwise decomposable
 at every point `x : M`. -/
 theorem IsGeneralizedPoisson.isPointwiseDecomposableAt_three
@@ -813,7 +816,7 @@ theorem not_isDecomposable_remark32Trivector :
   not_satisfiesPluckerCondition_remark32Trivector
     (SmoothMultivector.SatisfiesPluckerCondition.of_isDecomposable (by omega : 2 ≤ 2) hdec)
 
-/-! ### 5. Theorem 3.2 (`\label{T2}`): non-decomposable `2`-Poisson construction -/
+/-! ### 5. Theorem 3.2 (`main.tex:566-629`): non-decomposable `2`-Poisson construction -/
 
 section Theorem32
 
@@ -821,8 +824,8 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M]
   [ChartedSpace H M] [IsManifold I ∞ M]
 
-/-- The three-term bivector field `𝒩 = Γ ∧ X₁ + Γ ∧ X₃ + X₁ ∧ X₂` of Theorem 3.2 (`\label{T2}`,
-`main.tex:580`). -/
+/-- The three-term bivector field `𝒩 = Γ ∧ X₁ + Γ ∧ X₃ + X₁ ∧ X₂` of Theorem 3.2
+(`main.tex:580`). -/
 def theorem32Bivector (Γ X₁ X₂ X₃ : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :
     SmoothMultivector I M 2 :=
   SmoothMultivector.wedgeVectorFields ![Γ, X₁] +
@@ -997,15 +1000,25 @@ theorem hamiltonianVectorFieldOf_theorem32Bivector
     neg_mul]
 
 /-- **Theorem 3.2 quasi-generalized Hamiltonian property** (`main.tex:582`, `626-627`): if `h` is a
-constant of motion of `Γ`, `X₁`, and `X₂`, then `Γ` is quasi-generalized Hamiltonian with respect
-to `theorem32Bivector Γ X₁ X₂ X₃`. -/
-theorem isQuasiGeneralizedHamiltonian_theorem32Bivector
+constant of motion of `Γ`, `X₁`, and `X₂` and `X₃(h)` is nonvanishing on an open dense subset of
+the nonempty manifold `M`, then `Γ` is quasi-generalized Hamiltonian with respect to
+`theorem32Bivector Γ X₁ X₂ X₃`. -/
+theorem isQuasiGeneralizedHamiltonian_theorem32Bivector [Nonempty M]
     {Γ X₁ X₂ X₃ : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯} {h : C^∞⟮I, M; ℝ⟯}
     (hΓ : SmoothMultivector.IsConstantOfMotion Γ h)
     (hX₁ : SmoothMultivector.IsConstantOfMotion X₁ h)
-    (hX₂ : SmoothMultivector.IsConstantOfMotion X₂ h) :
+    (hX₂ : SmoothMultivector.IsConstantOfMotion X₂ h)
+    (hdense : Dense {x : M | vectorFieldDerivation X₃ h x ≠ 0}) :
     (theorem32Bivector Γ X₁ X₂ X₃).IsQuasiGeneralizedHamiltonian Γ := by
-  refine ⟨-vectorFieldDerivation X₃ h, ![h], fun i ↦ ?_,
+  have hdense' : Dense {x : M | (-vectorFieldDerivation X₃ h) x ≠ 0} := by
+    simpa only [ContMDiffMap.coe_neg, Pi.neg_apply, neg_ne_zero] using hdense
+  have hne : -vectorFieldDerivation X₃ h ≠ 0 := by
+    intro h0
+    obtain ⟨x₀, hx₀⟩ := hdense'.nonempty
+    have hx := DFunLike.congr_fun h0 x₀
+    simp only [ContMDiffMap.coe_zero, Pi.zero_apply] at hx
+    exact hx₀ hx
+  refine ⟨-vectorFieldDerivation X₃ h, ![h], hne, hdense', fun i ↦ ?_,
     hamiltonianVectorFieldOf_theorem32Bivector hΓ hX₁ hX₂⟩
   fin_cases i; exact hΓ
 
@@ -1023,11 +1036,11 @@ theorem isConstantOfMotion_multiplier_theorem32Bivector
   rw [show vectorFieldDerivation Γ h = 0 from hΓ, map_zero, zero_sub, neg_eq_zero] at hcomm
   exact hcomm
 
-/-- **Theorem 3.2 (`\label{T2}`, `main.tex:566-629`)**: given a dynamical vector field `Γ` and three
+/-- **Theorem 3.2 (`main.tex:566-629`)**: given a dynamical vector field `Γ` and three
 commuting symmetry vector fields `X₁, X₂, X₃` with `Γ ∧ X₁ ∧ X₂ ∧ X₃ ≢ 0` and a first integral `h`
-satisfying `Γ(h) = X₁(h) = X₂(h) = 0`, the bivector `𝒩 = Γ ∧ X₁ + Γ ∧ X₃ + X₁ ∧ X₂` is a
-non-decomposable generalized `2`-Poisson tensor under which `Γ` is quasi-generalized Hamiltonian
-with multiplier `-X₃(h)` conserved along `Γ`. -/
+satisfying `Γ(h) = X₁(h) = X₂(h) = 0` with `X₃(h)` nonvanishing on an open dense subset of `M`,
+the bivector `𝒩 = Γ ∧ X₁ + Γ ∧ X₃ + X₁ ∧ X₂` is a non-decomposable generalized `2`-Poisson tensor
+under which `Γ` is quasi-generalized Hamiltonian with multiplier `-X₃(h)` conserved along `Γ`. -/
 theorem theorem32
     {Γ X₁ X₂ X₃ : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯}
     (hlin : ∃ x₀ : M, (SmoothMultivector.wedgeVectorFields ![Γ, X₁, X₂, X₃]) x₀ ≠ 0)
@@ -1036,19 +1049,137 @@ theorem theorem32
     {h : C^∞⟮I, M; ℝ⟯}
     (hΓ : SmoothMultivector.IsConstantOfMotion Γ h)
     (hX₁ : SmoothMultivector.IsConstantOfMotion X₁ h)
-    (hX₂ : SmoothMultivector.IsConstantOfMotion X₂ h) :
+    (hX₂ : SmoothMultivector.IsConstantOfMotion X₂ h)
+    (hdense : Dense {x : M | vectorFieldDerivation X₃ h x ≠ 0}) :
     (theorem32Bivector Γ X₁ X₂ X₃).IsGeneralizedPoisson ∧
       ¬ (theorem32Bivector Γ X₁ X₂ X₃).IsDecomposable ∧
       (theorem32Bivector Γ X₁ X₂ X₃).IsQuasiGeneralizedHamiltonian Γ ∧
       (-vectorFieldDerivation X₃ h) • Γ =
         (theorem32Bivector Γ X₁ X₂ X₃).hamiltonianVectorFieldOf ![h] ∧
       SmoothMultivector.IsConstantOfMotion Γ (-vectorFieldDerivation X₃ h) := by
+  have : Nonempty M := ⟨hlin.choose⟩
   refine ⟨isGeneralizedPoisson_theorem32Bivector hΓX hXX, not_isDecomposable_theorem32Bivector hlin,
-    isQuasiGeneralizedHamiltonian_theorem32Bivector hΓ hX₁ hX₂,
+    isQuasiGeneralizedHamiltonian_theorem32Bivector hΓ hX₁ hX₂ hdense,
     hamiltonianVectorFieldOf_theorem32Bivector hΓ hX₁ hX₂, ?_⟩
   change vectorFieldDerivation Γ (-vectorFieldDerivation X₃ h) = 0
   rw [map_neg, neg_eq_zero]; exact isConstantOfMotion_multiplier_theorem32Bivector (hΓX 2) hΓ
 
+/-- If `h` additionally satisfies `X₃(h) = 0` (as printed at `main.tex:575`), then the Hamiltonian
+vector field of `h` with respect to `theorem32Bivector Γ X₁ X₂ X₃` vanishes identically. -/
+theorem hamiltonianVectorFieldOf_theorem32Bivector_eq_zero_of_isConstantOfMotion
+    {Γ X₁ X₂ X₃ : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯} {h : C^∞⟮I, M; ℝ⟯}
+    (hΓ : SmoothMultivector.IsConstantOfMotion Γ h)
+    (hX₁ : SmoothMultivector.IsConstantOfMotion X₁ h)
+    (hX₂ : SmoothMultivector.IsConstantOfMotion X₂ h)
+    (hX₃ : SmoothMultivector.IsConstantOfMotion X₃ h) :
+    (theorem32Bivector Γ X₁ X₂ X₃).hamiltonianVectorFieldOf ![h] = 0 := by
+  rw [← hamiltonianVectorFieldOf_theorem32Bivector hΓ hX₁ hX₂,
+    show vectorFieldDerivation X₃ h = 0 from hX₃, neg_zero, zero_smul]
+
 end Theorem32
+
+section Theorem32Witnesses
+
+/-- **Theorem 3.2 zero-multiplier witness (`main.tex:575`)**: on `ℝ⁵` with
+`Γ = ∂/∂x₁`, `X₁ = ∂/∂x₂`, `X₂ = ∂/∂x₃`, `X₃ = ∂/∂x₄`, and the nonconstant first integral
+`h = x₅` (`∂h/∂x₅ = 1`), all hypotheses printed at `main.tex:569-576` hold—including
+`Γ ∧ X₁ ∧ X₂ ∧ X₃ ≠ 0`, `[X_i, Γ] = [X_i, X_j] = 0`, and `Γ(h) = X₁(h) = X₂(h) = X₃(h) = 0`—yet
+the Hamiltonian vector field `X_h = 𝒩(·, dh)` vanishes identically and every smooth multiplier `g`
+satisfying `g • Γ = X_h` must be identically zero. -/
+theorem theorem32_zero_X3_counterexample :
+    let Γ := coordVec 5 0
+    let X₁ := coordVec 5 1
+    let X₂ := coordVec 5 2
+    let X₃ := coordVec 5 3
+    let h := coordFun 5 4
+    (SmoothMultivector.wedgeVectorFields ![Γ, X₁, X₂, X₃]) 0 ≠ 0 ∧
+      (∀ i : Fin 3, VectorField.mlieBracket 𝓘(ℝ, Fin 5 → ℝ) (![X₁, X₂, X₃] i) Γ = 0) ∧
+      (∀ i j : Fin 3,
+        VectorField.mlieBracket 𝓘(ℝ, Fin 5 → ℝ) (![X₁, X₂, X₃] i) (![X₁, X₂, X₃] j) = 0) ∧
+      vectorFieldDerivation (coordVec 5 4) h = 1 ∧
+      SmoothMultivector.IsConstantOfMotion Γ h ∧
+      SmoothMultivector.IsConstantOfMotion X₁ h ∧
+      SmoothMultivector.IsConstantOfMotion X₂ h ∧
+      SmoothMultivector.IsConstantOfMotion X₃ h ∧
+      (theorem32Bivector Γ X₁ X₂ X₃).hamiltonianVectorFieldOf ![h] = 0 ∧
+      ∀ g : C^∞⟮𝓘(ℝ, Fin 5 → ℝ), Fin 5 → ℝ; ℝ⟯,
+        g • Γ = (theorem32Bivector Γ X₁ X₂ X₃).hamiltonianVectorFieldOf ![h] → g = 0 := by
+  dsimp only
+  have hwedge : (SmoothMultivector.wedgeVectorFields
+      ![coordVec 5 0, coordVec 5 1, coordVec 5 2, coordVec 5 3]) 0 ≠ 0 := by
+    have hfun : (![coordVec 5 0, coordVec 5 1, coordVec 5 2, coordVec 5 3] : Fin 4 → _) =
+        fun i : Fin 4 ↦ coordVec 5 i.castSucc := by
+      ext i; fin_cases i <;> rfl
+    rw [hfun]
+    exact wedgeVectorFields_coordVec_comp_ne_zero (Fin.castSucc_injective 4) 0
+  have hΓX : ∀ i : Fin 3, VectorField.mlieBracket 𝓘(ℝ, Fin 5 → ℝ)
+      (![coordVec 5 1, coordVec 5 2, coordVec 5 3] i) (coordVec 5 0) = 0 := fun i ↦ by
+    fin_cases i <;> exact mlieBracket_coordVec 5 _ 0
+  have hXX : ∀ i j : Fin 3, VectorField.mlieBracket 𝓘(ℝ, Fin 5 → ℝ)
+      (![coordVec 5 1, coordVec 5 2, coordVec 5 3] i)
+      (![coordVec 5 1, coordVec 5 2, coordVec 5 3] j) = 0 := fun i j ↦ by
+    fin_cases i <;> fin_cases j <;> exact mlieBracket_coordVec 5 _ _
+  have hdh : vectorFieldDerivation (coordVec 5 4) (coordFun 5 4) = 1 := by
+    rw [vectorFieldDerivation_coordVec_coordFun]; simp
+  have hΓ : SmoothMultivector.IsConstantOfMotion (coordVec 5 0) (coordFun 5 4) := by
+    change vectorFieldDerivation (coordVec 5 0) (coordFun 5 4) = 0
+    rw [vectorFieldDerivation_coordVec_coordFun]; simp
+  have hX₁ : SmoothMultivector.IsConstantOfMotion (coordVec 5 1) (coordFun 5 4) := by
+    change vectorFieldDerivation (coordVec 5 1) (coordFun 5 4) = 0
+    rw [vectorFieldDerivation_coordVec_coordFun]; simp
+  have hX₂ : SmoothMultivector.IsConstantOfMotion (coordVec 5 2) (coordFun 5 4) := by
+    change vectorFieldDerivation (coordVec 5 2) (coordFun 5 4) = 0
+    rw [vectorFieldDerivation_coordVec_coordFun]; simp
+  have hX₃ : SmoothMultivector.IsConstantOfMotion (coordVec 5 3) (coordFun 5 4) := by
+    change vectorFieldDerivation (coordVec 5 3) (coordFun 5 4) = 0
+    rw [vectorFieldDerivation_coordVec_coordFun]; simp
+  have hham : (theorem32Bivector (coordVec 5 0) (coordVec 5 1) (coordVec 5 2)
+      (coordVec 5 3)).hamiltonianVectorFieldOf ![coordFun 5 4] = 0 :=
+    hamiltonianVectorFieldOf_theorem32Bivector_eq_zero_of_isConstantOfMotion hΓ hX₁ hX₂ hX₃
+  refine ⟨hwedge, hΓX, hXX, hdh, hΓ, hX₁, hX₂, hX₃, hham, fun g hg ↦ ?_⟩
+  have h0 : g • coordVec 5 0 = 0 := hg.trans hham
+  have h1 := congrArg (fun V ↦ vectorFieldDerivation V (coordFun 5 0)) h0
+  ext x
+  have hx := DFunLike.congr_fun h1 x
+  simp only [ContMDiffSection.vectorFieldDerivation_apply_apply, ContMDiffSection.smul_apply,
+    map_smul, smul_eq_mul, map_zero] at hx
+  rw [← ContMDiffSection.vectorFieldDerivation_apply_apply,
+    vectorFieldDerivation_coordVec_coordFun] at hx
+  simpa using hx
+
+/-- Unconditional joint-hypothesis non-vacuity witness instantiating `theorem32` on `ℝ⁴`. -/
+private theorem theorem32_nonvacuity_witness :
+    let Γ := coordVec 4 0
+    let X₁ := coordVec 4 1
+    let X₂ := coordVec 4 2
+    let X₃ := coordVec 4 3
+    let h := coordFun 4 3
+    (theorem32Bivector Γ X₁ X₂ X₃).IsGeneralizedPoisson ∧
+      ¬ (theorem32Bivector Γ X₁ X₂ X₃).IsDecomposable ∧
+      (theorem32Bivector Γ X₁ X₂ X₃).IsQuasiGeneralizedHamiltonian Γ ∧
+      (-vectorFieldDerivation X₃ h) • Γ =
+        (theorem32Bivector Γ X₁ X₂ X₃).hamiltonianVectorFieldOf ![h] ∧
+      SmoothMultivector.IsConstantOfMotion Γ (-vectorFieldDerivation X₃ h) := by
+  dsimp only
+  refine theorem32 ?_ ?_ ?_ ?_ ?_ ?_ ?_
+  · refine ⟨0, ?_⟩
+    have hfun : (![coordVec 4 0, coordVec 4 1, coordVec 4 2, coordVec 4 3] : Fin 4 → _) =
+        coordVec 4 := by
+      ext i; fin_cases i <;> rfl
+    rw [hfun]
+    exact wedgeVectorFields_coordVec_ne_zero 4 0
+  · intro i; fin_cases i <;> exact mlieBracket_coordVec 4 _ 0
+  · intro i j; fin_cases i <;> fin_cases j <;> exact mlieBracket_coordVec 4 _ _
+  · change vectorFieldDerivation (coordVec 4 0) (coordFun 4 3) = 0
+    rw [vectorFieldDerivation_coordVec_coordFun]; simp
+  · change vectorFieldDerivation (coordVec 4 1) (coordFun 4 3) = 0
+    rw [vectorFieldDerivation_coordVec_coordFun]; simp
+  · change vectorFieldDerivation (coordVec 4 2) (coordFun 4 3) = 0
+    rw [vectorFieldDerivation_coordVec_coordFun]; simp
+  · rw [vectorFieldDerivation_coordVec_coordFun]
+    simpa only [↓reduceIte, ContMDiffMap.coe_one, Pi.one_apply, ne_eq, one_ne_zero,
+      not_false_eq_true, Set.ofPred_true] using dense_univ
+
+end Theorem32Witnesses
 end
 end Papers.arxiv_2510_08307

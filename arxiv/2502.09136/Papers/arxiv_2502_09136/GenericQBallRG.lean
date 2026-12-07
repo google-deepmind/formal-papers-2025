@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Blaschke, T. Romańczukiewicz, K.
-   Sławińska, A. Wereszczyński, "Oscillons from $Q$-balls", arXiv:2502.09136 (v1),
-   https://arxiv.org/abs/2502.09136v1. Original paper copyright (c) 2025 the author(s), licensed
+   Sławińska, A. Wereszczyński, "Oscillons from $Q$-balls", arXiv:2502.09136 (v2),
+   https://arxiv.org/abs/2502.09136v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Complex.Trigonometric
 /-!
 # Section 3.1: Generic Scalar Field RGPE and Universal $|\Psi|^4$ $Q$-balls
 
-Formalizes Section 3.1 of *Oscillons from $Q$-balls* (`arXiv:2502.09136v1`, Eqs. 332–485):
+Formalizes Section 3.1 of *Oscillons from $Q$-balls* (`arXiv:2502.09136v2`, Eqs. 332–485):
 * General polynomial-seed solution `S(θ, \bar{θ}) = -1/2 \bar{θ}^2 + g₀(θ) + \bar{θ} g₁(θ) + ...`
   solving the secular PDE `\partial_θ^2 S - \partial_{\bar{θ}}^2 S + 2 i \partial_θ S = 1`
   (Eqs. 379–390).
@@ -45,7 +45,7 @@ Formalizes Section 3.1 of *Oscillons from $Q$-balls* (`arXiv:2502.09136v1`, Eqs.
 
 ## Source correspondence
 
-* `RG_oscillon_long_v9.tex` (`arXiv:2502.09136v1`), Section 3.1, Eqs. (332)–(470).
+* `RG_oscillon_long_v9.tex` (`arXiv:2502.09136v2`), Section 3.1, Eqs. (332)–(470).
 
 ## Formalization Notes
 

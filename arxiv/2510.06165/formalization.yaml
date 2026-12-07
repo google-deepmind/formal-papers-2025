@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2510.06165"
     source_category: "arxiv"
     arxiv: "2510.06165"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2026-01-28"
     updated_date: "2026-01-28"
     doi: "10.1109/ICASSP55912.2026.11461829"

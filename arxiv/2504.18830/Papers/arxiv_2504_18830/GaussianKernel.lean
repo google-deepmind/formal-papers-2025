@@ -64,7 +64,9 @@ diagonal covariance specialization.
 
 ## Formalization Notes
 
-None.
+* Section 3.1, Equation `(12)` (`eq:Kpp_gauss_uniform`, `main.tex:265`): the printed formula
+  writes $\mathrm{erf}(r_i / (\ell \sqrt{2}))$ without the coordinate subscript $i$ on
+  $\ell$; `gaussianKernel_double_uniform` uses the coordinate length-scale $\ell_i$.
 -/
 
 open MeasureTheory Set ProbabilityTheory

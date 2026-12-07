@@ -10,12 +10,13 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Probability.Concentration.ChernoffKL
 public import PaperLib.Probability.Distributions.BinomialMedian
 public import PaperLib.Statistics.Sequential.InformationBound
 public import Papers.arxiv_2505_13537.NonLocalGames
 
 import Mathlib.Analysis.Convex.Deriv
+import PaperLib.Probability.Concentration.ChernoffKL
+import PaperLib.Probability.Concentration.MultiplicativeChernoff
 import TauCeti.Analysis.CStarAlgebra.CStarMatrix
 import TauCeti.Analysis.CStarAlgebra.MatrixOrder
 import TauCeti.Analysis.SpecialFunctions.IncompleteBeta.Basic
@@ -55,27 +56,23 @@ standard Lean axioms.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2505.13537v1`, Secs. II.B, III.A–B, IV.A):
-  - Upper-tailed `p`-value `\label{def:pvalue}` (lines 291–293).
-  - Noise-tolerance `\label{def-noise-tolerance-single-game}` and two-game comparison protocol
-    `\label{protocol-comparingnoisygames}` (lines 526–555).
-  - Convincingness `\label{eqn:p-value}`, `\label{def:convincingness}`,
-    `\label{algo:convincingness}` (lines 573–622), and simplified convincingness bound
-    `\label{lemma:conv-approx}` (lines 631–654).
-  - 4-axis framework `\label{sec:noise-rob-framework}`, `\label{fig:NLG-axes}`,
-    `\label{fig:axis-experiments}`, `\label{subfig:non-fixedII}`, `\label{subfig:non-fixedIII}`
-    (lines 656–775).
+  - Upper-tailed `p`-value (Definition II.16, lines 291–293).
+  - Noise-tolerance (Definition III.34) and two-game comparison protocol
+    (Definition III.35, lines 526–555).
+  - Convincingness (Eq. (17), Definition III.36, Algorithm 1, lines 572–622), and simplified
+    convincingness bound (Theorem III.4, Eqs. (20)–(22), lines 631–654).
+  - 4-axis framework (Sec. III.B.4, Figure 2, Figure 3, lines 656–775).
 
 ## Formalization notes
 
-- In Theorem `lemma:conv-approx` (`main.tex:631–654`, `arXiv:2505.13537v1`), `ω_{c_G} ≠ ω_{v_G}`
-  must be strengthened to the directional hypothesis `ω_{c_G} < ω_{v_G}` (when `ω_{v_G} < ω_{c_G}`,
-  `tendsto_convincingness_one_of_gt` shows convergence to `1`), and `Eq. (eqn:2-factor)` holds up
-  to `O(1 / n)` rounding rather than as an exact finite-`n` identity (see
-  `README.md#formalization-notes` and
-  `Errata.lean`).
+- In Theorem III.4 (`main.tex:631–654`, `arXiv:2505.13537v1`), `ω_{c_G} ≠ ω_{v_G}` must be
+  strengthened to the directional hypothesis `ω_{c_G} < ω_{v_G}` (when `ω_{v_G} < ω_{c_G}`,
+  `tendsto_convincingness_one_of_gt` shows convergence to `1`), and Eq. (21) (`main.tex:646`) holds
+  up to `O(1 / n)` rounding rather than as an exact finite-`n` identity (see
+  `README.md#formalization-notes` and `Errata.lean`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_13537
 
@@ -103,7 +100,7 @@ theorem scoreOperator_def {X Y A B : Type*} [Fintype X] [Fintype Y]
     (M : X → QuantumObservable (Fin dA) A) (N : Y → QuantumObservable (Fin dB) B) :
     scoreOperator G M N =
       ∑ x : X, ∑ y : Y, (G.pi x y : ℂ) •
-        ∑ a : A, ∑ b : B, if G.win x y a b then kron (M x a) (N y b) else 0 := rfl
+        ∑ a : A, ∑ b : B, if G.win x y a b then kron (M x a) (N y b) else 0 := by rfl
 
 /-- `scoreOperator G M N` is self-adjoint (Hermitian). -/
 theorem isSelfAdjoint_scoreOperator {X Y A B : Type*} [Fintype X] [Fintype Y]
@@ -192,7 +189,7 @@ theorem noiseTolerant_def {X Y A B : Type*} [Fintype X] [Fintype Y] [Fintype A] 
     (hρ : CStarMatrix.IsDensityMatrix ρ_ref) (η : unitInterval) :
     NoiseTolerant G M N Φ ρ_ref hρ η =
       ViolatesGame G (quantumCorrelation (Φ η ρ_ref) ((Φ η).map_isDensityMatrix hρ) M N) :=
-  rfl
+  by rfl
 
 /-- **Noise-tolerance (Hermitian score-operator version)**: a score bound `ω_c` and Hermitian
 score operator `S` are `(η, Φ)`-noise-tolerant on reference state `ρ_ref` if
@@ -205,7 +202,7 @@ def NoiseTolerantOp {H : Type*} [Fintype H] (ωc : ℝ) (S : CStarMatrix H H ℂ
 /-- Definitional unfolding of `NoiseTolerantOp`. -/
 theorem noiseTolerantOp_def {H : Type*} [Fintype H] (ωc : ℝ) (S : CStarMatrix H H ℂ)
     (Φ : unitInterval → QuantumChannel H H) (ρ_ref : CStarMatrix H H ℂ) (η : unitInterval) :
-    NoiseTolerantOp ωc S Φ ρ_ref η = (ωc < (CStarMatrix.trace (S * Φ η ρ_ref)).re) := rfl
+    NoiseTolerantOp ωc S Φ ρ_ref η = (ωc < (CStarMatrix.trace (S * Φ η ρ_ref)).re) := by rfl
 
 /-- When `S` is Hermitian and `ρ_ref` is a density matrix, `NoiseTolerantOp` agrees with the
 complex order inequality `(ωc : ℂ) < Tr(S · Φ η ρ_ref)`. -/
@@ -237,7 +234,7 @@ theorem noiseTolerant_iff_noiseTolerantOp {X Y A B : Type*} [Fintype X] [Fintype
 there exist CPTP embedding and reduction channels `ι : QuantumChannel H₁ H₂` and
 `proj : QuantumChannel H₂ H₁` with `proj ∘ ι = id` such that `proj` intertwines `Φ₂ η` with
 `Φ₁ η` at every visibility `η : unitInterval`. -/
-def IsVisibilityChannelExtension {H₁ H₂ : Type*} [Fintype H₁] [Fintype H₂]
+@[expose] def IsVisibilityChannelExtension {H₁ H₂ : Type*} [Fintype H₁] [Fintype H₂]
     (Φ₁ : unitInterval → QuantumChannel H₁ H₁)
     (Φ₂ : unitInterval → QuantumChannel H₂ H₂) : Prop :=
   ∃ (ι : QuantumChannel H₁ H₂) (proj : QuantumChannel H₂ H₁),
@@ -246,7 +243,7 @@ def IsVisibilityChannelExtension {H₁ H₂ : Type*} [Fintype H₁] [Fintype H�
 
 /-- Two visibility-indexed quantum channels `Φ₁` and `Φ₂` are *compatible* if one is a
 visibility-preserving CPTP extension of the other. -/
-def CompatibleNoiseChannels {H₁ H₂ : Type*} [Fintype H₁] [Fintype H₂]
+@[expose] def CompatibleNoiseChannels {H₁ H₂ : Type*} [Fintype H₁] [Fintype H₂]
     (Φ₁ : unitInterval → QuantumChannel H₁ H₁)
     (Φ₂ : unitInterval → QuantumChannel H₂ H₂) : Prop :=
   IsVisibilityChannelExtension Φ₁ Φ₂ ∨ IsVisibilityChannelExtension Φ₂ Φ₁
@@ -332,7 +329,7 @@ and visibility `η`:
 - `.gt`: game 1 is strictly more `η`-tolerant than game 2;
 - `.lt`: game 2 is strictly more `η`-tolerant than game 1;
 - `.eq`: both games have the same `η`-tolerance status. -/
-def CompareNoiseTolerance {H₁ H₂ : Type*} [Fintype H₁] [Fintype H₂]
+@[expose] def CompareNoiseTolerance {H₁ H₂ : Type*} [Fintype H₁] [Fintype H₂]
     (ωc₁ : ℝ) (S₁ : CStarMatrix H₁ H₁ ℂ) (Φ₁ : unitInterval → QuantumChannel H₁ H₁)
     (ρ₁ : CStarMatrix H₁ H₁ ℂ)
     (ωc₂ : ℝ) (S₂ : CStarMatrix H₂ H₂ ℂ) (Φ₂ : unitInterval → QuantumChannel H₂ H₂)
@@ -388,7 +385,7 @@ noncomputable def roundHalfUp (x : ℝ) : ℕ :=
   ⌊x + 1 / 2⌋₊
 
 /-- Definitional unfolding of `roundHalfUp`. -/
-theorem roundHalfUp_def (x : ℝ) : roundHalfUp x = ⌊x + 1 / 2⌋₊ := rfl
+theorem roundHalfUp_def (x : ℝ) : roundHalfUp x = ⌊x + 1 / 2⌋₊ := by rfl
 
 /-- For `0 ≤ x`, the rounding error `|roundHalfUp x - x|` is at most `1 / 2`. -/
 theorem abs_roundHalfUp_sub_le {x : ℝ} (hx : 0 ≤ x) :
@@ -424,7 +421,7 @@ noncomputable def convincingness (n : ℕ) (ωc ωv : unitInterval) : ℝ :=
 
 /-- Definitional unfolding of `convincingness`. -/
 theorem convincingness_def (n : ℕ) (ωc ωv : unitInterval) :
-    convincingness n ωc ωv = Bin(n, ωc).real (Set.Ici (roundHalfUp ((n : ℝ) * (ωv : ℝ)))) := rfl
+    convincingness n ωc ωv = Bin(n, ωc).real (Set.Ici (roundHalfUp ((n : ℝ) * (ωv : ℝ)))) := by rfl
 
 /-- Explicit binomial tail sum formula for `convincingness`. -/
 theorem convincingness_eq_sum (n : ℕ) (ωc ωv : unitInterval) :
@@ -495,7 +492,7 @@ theorem convincingness_pos_of_pos (n : ℕ) {ωc : unitInterval} (ωv : unitInte
   exact lt_of_lt_of_le (pow_pos hωc n) hle
 
 /-- Canonical `unitInterval` embedding of `classicalBound G`. -/
-noncomputable def classicalBoundUnit {X Y A B : Type*} [Fintype X] [Fintype Y]
+@[expose] noncomputable def classicalBoundUnit {X Y A B : Type*} [Fintype X] [Fintype Y]
     [Nonempty A] [Nonempty B] (G : NonLocalGame X Y A B) : unitInterval :=
   ⟨classicalBound G, by
     obtain ⟨a0⟩ := ‹Nonempty A›
@@ -507,22 +504,22 @@ noncomputable def classicalBoundUnit {X Y A B : Type*} [Fintype X] [Fintype Y]
       (classicalBound_le_iff G).mpr (detScore_le_one G)⟩⟩
 
 /-- Canonical `unitInterval` embedding of `gameScore G P`. -/
-def gameScoreUnit {X Y A B : Type*} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
+@[expose] def gameScoreUnit {X Y A B : Type*} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
     (G : NonLocalGame X Y A B) (P : Correlation X Y A B) : unitInterval :=
   ⟨gameScore G P, gameScore_nonneg G P, gameScore_le_one G P⟩
 
 /-- Underlying real value of `classicalBoundUnit G`. -/
 @[simp] theorem classicalBoundUnit_coe {X Y A B : Type*} [Fintype X] [Fintype Y]
     [Nonempty A] [Nonempty B] (G : NonLocalGame X Y A B) :
-    ((classicalBoundUnit G : unitInterval) : ℝ) = classicalBound G := rfl
+    ((classicalBoundUnit G : unitInterval) : ℝ) = classicalBound G := by rfl
 
 /-- Underlying real value of `gameScoreUnit G P`. -/
 @[simp] theorem gameScoreUnit_coe {X Y A B : Type*} [Fintype X] [Fintype Y]
     [Fintype A] [Fintype B] (G : NonLocalGame X Y A B) (P : Correlation X Y A B) :
-    ((gameScoreUnit G P : unitInterval) : ℝ) = gameScore G P := rfl
+    ((gameScoreUnit G P : unitInterval) : ℝ) = gameScore G P := by rfl
 
 /-- Convincingness of a non-local game `G` and observed correlation `P` over `n` rounds. -/
-noncomputable def gameConvincingness (n : ℕ) {X Y A B : Type*} [Fintype X] [Fintype Y]
+@[expose] noncomputable def gameConvincingness (n : ℕ) {X Y A B : Type*} [Fintype X] [Fintype Y]
     [Fintype A] [Fintype B] [Nonempty A] [Nonempty B] (G : NonLocalGame X Y A B)
     (P : Correlation X Y A B) : ℝ :=
   convincingness n (classicalBoundUnit G) (gameScoreUnit G P)
@@ -532,7 +529,7 @@ theorem gameConvincingness_def (n : ℕ) {X Y A B : Type*} [Fintype X] [Fintype 
     [Fintype A] [Fintype B] [Nonempty A] [Nonempty B] (G : NonLocalGame X Y A B)
     (P : Correlation X Y A B) :
     gameConvincingness n G P =
-      convincingness n (classicalBoundUnit G) (gameScoreUnit G P) := rfl
+      convincingness n (classicalBoundUnit G) (gameScoreUnit G P) := by rfl
 
 end Convincingness
 
@@ -685,10 +682,11 @@ theorem binomial_real_Ici_le_exp_neg_mul_binaryKLDiv {n : ℕ} (hn : 1 ≤ n) {p
     simp only [Set.mem_ofPred_eq, Finset.card_fin, div_mul_cancel₀ _ hn_pos.ne',
       ← Nat.cast_sum, Nat.cast_le]
   rw [hprob]
-  have hkl := hindep.measureReal_sum_ge_le_exp_neg_card_mul_binaryKLDiv (s := Finset.univ)
-    (p := (p : ℝ)) (q := (k : ℝ) / (n : ℝ)) hmeas hbdd hp.1 hp.2
-    (by simpa [Finset.card_fin] using hmean.le) hpk
-    (div_le_one_of_le₀ (by exact_mod_cast hkn) hn_pos.le)
+  have hkl :=
+    PaperLib.ProbabilityTheory.iIndepFun.measureReal_sum_ge_le_exp_neg_card_mul_binaryKLDiv
+      hindep (s := Finset.univ) (p := (p : ℝ)) (q := (k : ℝ) / (n : ℝ)) hmeas hbdd hp.1 hp.2
+      (by simpa [Finset.card_fin] using hmean.le) hpk
+      (div_le_one_of_le₀ (by exact_mod_cast hkn) hn_pos.le)
   simpa [Finset.card_fin] using hkl
 
 private lemma binomial_real_Ici_eq_zero_of_lt {n k : ℕ} (p : unitInterval) (hnk : n < k) :
@@ -775,9 +773,10 @@ theorem binomial_real_Iic_le_hoeffding {n : ℕ} (hn : 1 ≤ n) (p : unitInterva
     simp only [Set.mem_ofPred_eq, Finset.card_fin, div_mul_cancel₀ _ hn_pos.ne',
       ← Nat.cast_sum, Nat.cast_le]
   rw [hprob]
-  have hkl := hindep.measureReal_sum_le_le_exp_neg_card_mul_binaryKLDiv (s := Finset.univ)
-    (p := (p : ℝ)) (q := (k : ℝ) / (n : ℝ)) hmeas hbdd hp_pos hp_lt1
-    (by simpa [Finset.card_fin] using hmean.ge) (div_nonneg (Nat.cast_nonneg k) hn_pos.le) hkp
+  have hkl :=
+    PaperLib.ProbabilityTheory.iIndepFun.measureReal_sum_le_le_exp_neg_card_mul_binaryKLDiv
+      hindep (s := Finset.univ) (p := (p : ℝ)) (q := (k : ℝ) / (n : ℝ)) hmeas hbdd hp_pos hp_lt1
+      (by simpa [Finset.card_fin] using hmean.ge) (div_nonneg (Nat.cast_nonneg k) hn_pos.le) hkp
   have hpinsker := two_mul_sq_le_binaryKLDiv ⟨hp_pos, hp_lt1⟩
     ⟨div_nonneg (Nat.cast_nonneg k) hn_pos.le, hkp.trans (unitInterval.le_one p)⟩
   simp only [Finset.card_fin] at hkl ⊢
@@ -955,7 +954,7 @@ theorem tendsto_gameConvincingness_zero_of_noiseTolerant {X Y A B : Type*} [Fint
 
 end HoeffdingAndConvApprox
 
-/-! ### 4-Axis Non-Local Game Configuration (`Fig. fig:NLG-axes`, `Fig. fig:axis-experiments`) -/
+/-! ### 4-Axis Non-Local Game Configuration (`Figure 2`, `Figure 3`) -/
 
 section GameConfiguration
 
@@ -982,31 +981,32 @@ structure GameConfiguration (X Y A B : Type*) [Fintype X] [Fintype Y]
   bobMeas : Y → QuantumObservable (Fin dB) B
 
 /-- Born-rule correlation generated by a `GameConfiguration`. -/
-noncomputable def GameConfiguration.correlation {X Y A B : Type*} [Fintype X] [Fintype Y]
-    [Fintype A] [Fintype B] (C : GameConfiguration X Y A B) : Correlation X Y A B :=
+@[expose] noncomputable def GameConfiguration.correlation {X Y A B : Type*} [Fintype X]
+    [Fintype Y] [Fintype A] [Fintype B] (C : GameConfiguration X Y A B) :
+    Correlation X Y A B :=
   quantumCorrelation C.state C.isDensity C.aliceMeas C.bobMeas
 
 /-- Definitional unfolding of `GameConfiguration.correlation`. -/
 theorem GameConfiguration.correlation_def {X Y A B : Type*} [Fintype X] [Fintype Y]
     [Fintype A] [Fintype B] (C : GameConfiguration X Y A B) :
-    C.correlation = quantumCorrelation C.state C.isDensity C.aliceMeas C.bobMeas := rfl
+    C.correlation = quantumCorrelation C.state C.isDensity C.aliceMeas C.bobMeas := by rfl
 
 /-- Entrywise Born-rule probability of `C.correlation`. -/
 @[simp] theorem GameConfiguration.correlation_prob {X Y A B : Type*} [Fintype X] [Fintype Y]
     [Fintype A] [Fintype B] (C : GameConfiguration X Y A B)
     (x : X) (y : Y) (a : A) (b : B) :
     C.correlation.prob x y a b =
-      (CStarMatrix.trace (C.state * kron (C.aliceMeas x a) (C.bobMeas y b))).re := rfl
+      (CStarMatrix.trace (C.state * kron (C.aliceMeas x a) (C.bobMeas y b))).re := by rfl
 
 /-- Expected winning score `ω(G)` of a `GameConfiguration`. -/
-noncomputable def GameConfiguration.score {X Y A B : Type*} [Fintype X] [Fintype Y]
+@[expose] noncomputable def GameConfiguration.score {X Y A B : Type*} [Fintype X] [Fintype Y]
     [Fintype A] [Fintype B] (C : GameConfiguration X Y A B) : ℝ :=
   gameScore C.game C.correlation
 
 /-- Definitional unfolding of `GameConfiguration.score`. -/
 theorem GameConfiguration.score_def {X Y A B : Type*} [Fintype X] [Fintype Y]
     [Fintype A] [Fintype B] (C : GameConfiguration X Y A B) :
-    C.score = gameScore C.game C.correlation := rfl
+    C.score = gameScore C.game C.correlation := by rfl
 
 /-- The score of a `GameConfiguration` equals `Re Tr(scoreOperator G M N * ρ)`. -/
 theorem GameConfiguration.score_eq_re_trace {X Y A B : Type*} [Fintype X] [Fintype Y]
@@ -1016,8 +1016,8 @@ theorem GameConfiguration.score_eq_re_trace {X Y A B : Type*} [Fintype X] [Finty
   (re_trace_scoreOperator_mul_eq_gameScore C.game C.isDensity C.aliceMeas C.bobMeas).symm
 
 /-- Binomial convincingness `C_G` of a `GameConfiguration` over `n` rounds. -/
-noncomputable def GameConfiguration.convincingness {X Y A B : Type*} [Fintype X] [Fintype Y]
-    [Fintype A] [Fintype B] [Nonempty A] [Nonempty B]
+@[expose] noncomputable def GameConfiguration.convincingness {X Y A B : Type*} [Fintype X]
+    [Fintype Y] [Fintype A] [Fintype B] [Nonempty A] [Nonempty B]
     (C : GameConfiguration X Y A B) (n : ℕ) : ℝ :=
   gameConvincingness n C.game C.correlation
 
@@ -1025,10 +1025,10 @@ noncomputable def GameConfiguration.convincingness {X Y A B : Type*} [Fintype X]
 theorem GameConfiguration.convincingness_def {X Y A B : Type*} [Fintype X] [Fintype Y]
     [Fintype A] [Fintype B] [Nonempty A] [Nonempty B]
     (C : GameConfiguration X Y A B) (n : ℕ) :
-    C.convincingness n = gameConvincingness n C.game C.correlation := rfl
+    C.convincingness n = gameConvincingness n C.game C.correlation := by rfl
 
 /-- Vary Axis II (`state`) while holding Axes I, III, and IV fixed. -/
-def GameConfiguration.withState {X Y A B : Type*} [Fintype X] [Fintype Y]
+@[expose] def GameConfiguration.withState {X Y A B : Type*} [Fintype X] [Fintype Y]
     [Fintype A] [Fintype B] (C : GameConfiguration X Y A B)
     (ρ : CStarMatrix (Fin C.dA × Fin C.dB) (Fin C.dA × Fin C.dB) ℂ)
     (hρ : CStarMatrix.IsDensityMatrix ρ) : GameConfiguration X Y A B where
@@ -1044,37 +1044,37 @@ def GameConfiguration.withState {X Y A B : Type*} [Fintype X] [Fintype Y]
 @[simp] theorem GameConfiguration.withState_game {X Y A B : Type*} [Fintype X] [Fintype Y]
     [Fintype A] [Fintype B] (C : GameConfiguration X Y A B)
     (ρ : CStarMatrix (Fin C.dA × Fin C.dB) (Fin C.dA × Fin C.dB) ℂ)
-    (hρ : CStarMatrix.IsDensityMatrix ρ) : (C.withState ρ hρ).game = C.game := rfl
+    (hρ : CStarMatrix.IsDensityMatrix ρ) : (C.withState ρ hρ).game = C.game := by rfl
 
 /-- `withState` preserves `dA`. -/
 @[simp] theorem GameConfiguration.withState_dA {X Y A B : Type*} [Fintype X] [Fintype Y]
     [Fintype A] [Fintype B] (C : GameConfiguration X Y A B)
     (ρ : CStarMatrix (Fin C.dA × Fin C.dB) (Fin C.dA × Fin C.dB) ℂ)
-    (hρ : CStarMatrix.IsDensityMatrix ρ) : (C.withState ρ hρ).dA = C.dA := rfl
+    (hρ : CStarMatrix.IsDensityMatrix ρ) : (C.withState ρ hρ).dA = C.dA := by rfl
 
 /-- `withState` preserves `dB`. -/
 @[simp] theorem GameConfiguration.withState_dB {X Y A B : Type*} [Fintype X] [Fintype Y]
     [Fintype A] [Fintype B] (C : GameConfiguration X Y A B)
     (ρ : CStarMatrix (Fin C.dA × Fin C.dB) (Fin C.dA × Fin C.dB) ℂ)
-    (hρ : CStarMatrix.IsDensityMatrix ρ) : (C.withState ρ hρ).dB = C.dB := rfl
+    (hρ : CStarMatrix.IsDensityMatrix ρ) : (C.withState ρ hρ).dB = C.dB := by rfl
 
 /-- `withState` replaces `state` by `ρ`. -/
 @[simp] theorem GameConfiguration.withState_state {X Y A B : Type*} [Fintype X] [Fintype Y]
     [Fintype A] [Fintype B] (C : GameConfiguration X Y A B)
     (ρ : CStarMatrix (Fin C.dA × Fin C.dB) (Fin C.dA × Fin C.dB) ℂ)
-    (hρ : CStarMatrix.IsDensityMatrix ρ) : (C.withState ρ hρ).state = ρ := rfl
+    (hρ : CStarMatrix.IsDensityMatrix ρ) : (C.withState ρ hρ).state = ρ := by rfl
 
 /-- `withState` preserves `aliceMeas`. -/
 @[simp] theorem GameConfiguration.withState_aliceMeas {X Y A B : Type*} [Fintype X] [Fintype Y]
     [Fintype A] [Fintype B] (C : GameConfiguration X Y A B)
     (ρ : CStarMatrix (Fin C.dA × Fin C.dB) (Fin C.dA × Fin C.dB) ℂ)
-    (hρ : CStarMatrix.IsDensityMatrix ρ) : (C.withState ρ hρ).aliceMeas = C.aliceMeas := rfl
+    (hρ : CStarMatrix.IsDensityMatrix ρ) : (C.withState ρ hρ).aliceMeas = C.aliceMeas := by rfl
 
 /-- `withState` preserves `bobMeas`. -/
 @[simp] theorem GameConfiguration.withState_bobMeas {X Y A B : Type*} [Fintype X] [Fintype Y]
     [Fintype A] [Fintype B] (C : GameConfiguration X Y A B)
     (ρ : CStarMatrix (Fin C.dA × Fin C.dB) (Fin C.dA × Fin C.dB) ℂ)
-    (hρ : CStarMatrix.IsDensityMatrix ρ) : (C.withState ρ hρ).bobMeas = C.bobMeas := rfl
+    (hρ : CStarMatrix.IsDensityMatrix ρ) : (C.withState ρ hρ).bobMeas = C.bobMeas := by rfl
 
 /-- Varying Axis II (`withState`) leaves the score operator `scoreOperator` invariant, so the
 resulting score is `Re Tr(scoreOperator C.game C.aliceMeas C.bobMeas * ρ)`. -/
@@ -1087,7 +1087,7 @@ theorem GameConfiguration.withState_score_eq_re_trace {X Y A B : Type*} [Fintype
   (C.withState ρ hρ).score_eq_re_trace
 
 /-- Vary Axes I & III (`game`) while holding Axes II and IV fixed. -/
-def GameConfiguration.withGame {X Y A B : Type*} [Fintype X] [Fintype Y]
+@[expose] def GameConfiguration.withGame {X Y A B : Type*} [Fintype X] [Fintype Y]
     [Fintype A] [Fintype B] (C : GameConfiguration X Y A B)
     (G : NonLocalGame X Y A B) : GameConfiguration X Y A B where
   game := G
@@ -1101,36 +1101,36 @@ def GameConfiguration.withGame {X Y A B : Type*} [Fintype X] [Fintype Y]
 /-- `withGame` replaces `game` by `G`. -/
 @[simp] theorem GameConfiguration.withGame_game {X Y A B : Type*} [Fintype X] [Fintype Y]
     [Fintype A] [Fintype B] (C : GameConfiguration X Y A B)
-    (G : NonLocalGame X Y A B) : (C.withGame G).game = G := rfl
+    (G : NonLocalGame X Y A B) : (C.withGame G).game = G := by rfl
 
 /-- `withGame` preserves `dA`. -/
 @[simp] theorem GameConfiguration.withGame_dA {X Y A B : Type*} [Fintype X] [Fintype Y]
     [Fintype A] [Fintype B] (C : GameConfiguration X Y A B)
-    (G : NonLocalGame X Y A B) : (C.withGame G).dA = C.dA := rfl
+    (G : NonLocalGame X Y A B) : (C.withGame G).dA = C.dA := by rfl
 
 /-- `withGame` preserves `dB`. -/
 @[simp] theorem GameConfiguration.withGame_dB {X Y A B : Type*} [Fintype X] [Fintype Y]
     [Fintype A] [Fintype B] (C : GameConfiguration X Y A B)
-    (G : NonLocalGame X Y A B) : (C.withGame G).dB = C.dB := rfl
+    (G : NonLocalGame X Y A B) : (C.withGame G).dB = C.dB := by rfl
 
 /-- `withGame` preserves `state`. -/
 @[simp] theorem GameConfiguration.withGame_state {X Y A B : Type*} [Fintype X] [Fintype Y]
     [Fintype A] [Fintype B] (C : GameConfiguration X Y A B)
-    (G : NonLocalGame X Y A B) : (C.withGame G).state = C.state := rfl
+    (G : NonLocalGame X Y A B) : (C.withGame G).state = C.state := by rfl
 
 /-- `withGame` preserves `aliceMeas`. -/
 @[simp] theorem GameConfiguration.withGame_aliceMeas {X Y A B : Type*} [Fintype X] [Fintype Y]
     [Fintype A] [Fintype B] (C : GameConfiguration X Y A B)
-    (G : NonLocalGame X Y A B) : (C.withGame G).aliceMeas = C.aliceMeas := rfl
+    (G : NonLocalGame X Y A B) : (C.withGame G).aliceMeas = C.aliceMeas := by rfl
 
 /-- `withGame` preserves `bobMeas`. -/
 @[simp] theorem GameConfiguration.withGame_bobMeas {X Y A B : Type*} [Fintype X] [Fintype Y]
     [Fintype A] [Fintype B] (C : GameConfiguration X Y A B)
-    (G : NonLocalGame X Y A B) : (C.withGame G).bobMeas = C.bobMeas := rfl
+    (G : NonLocalGame X Y A B) : (C.withGame G).bobMeas = C.bobMeas := by rfl
 
 /-- Vary Axis III (`win` coefficients) while keeping Axis I (`pi`), Axis II (`state`), and
 Axis IV (`aliceMeas`, `bobMeas`) fixed. -/
-def GameConfiguration.withWin {X Y A B : Type*} [Fintype X] [Fintype Y]
+@[expose] def GameConfiguration.withWin {X Y A B : Type*} [Fintype X] [Fintype Y]
     [Fintype A] [Fintype B] (C : GameConfiguration X Y A B)
     (V : X → Y → A → B → Bool) : GameConfiguration X Y A B :=
   C.withGame { C.game with win := V }
@@ -1139,17 +1139,19 @@ def GameConfiguration.withWin {X Y A B : Type*} [Fintype X] [Fintype Y]
 theorem GameConfiguration.withWin_def {X Y A B : Type*} [Fintype X] [Fintype Y]
     [Fintype A] [Fintype B] (C : GameConfiguration X Y A B)
     (V : X → Y → A → B → Bool) :
-    C.withWin V = C.withGame { C.game with win := V } := rfl
+    C.withWin V = C.withGame { C.game with win := V } := by
+  exact Eq.refl (C.withWin V)
 
 /-- `withWin` sets `game.win` to `V` while keeping `game.pi` fixed. -/
 @[simp] theorem GameConfiguration.withWin_game {X Y A B : Type*} [Fintype X] [Fintype Y]
     [Fintype A] [Fintype B] (C : GameConfiguration X Y A B)
     (V : X → Y → A → B → Bool) :
-    (C.withWin V).game = { C.game with win := V } := rfl
+    (C.withWin V).game = { C.game with win := V } := by
+  exact Eq.refl (C.withWin V).game
 
 /-- Apply a quantum noise channel `Φ` to Axis II (`state`) while keeping Axes I, III, and IV
 fixed. -/
-def GameConfiguration.withChannel {X Y A B : Type*} [Fintype X] [Fintype Y]
+@[expose] def GameConfiguration.withChannel {X Y A B : Type*} [Fintype X] [Fintype Y]
     [Fintype A] [Fintype B] (C : GameConfiguration X Y A B)
     (Φ : QuantumChannel (Fin C.dA × Fin C.dB) (Fin C.dA × Fin C.dB)) :
     GameConfiguration X Y A B :=
@@ -1159,13 +1161,13 @@ def GameConfiguration.withChannel {X Y A B : Type*} [Fintype X] [Fintype Y]
 theorem GameConfiguration.withChannel_def {X Y A B : Type*} [Fintype X] [Fintype Y]
     [Fintype A] [Fintype B] (C : GameConfiguration X Y A B)
     (Φ : QuantumChannel (Fin C.dA × Fin C.dB) (Fin C.dA × Fin C.dB)) :
-    C.withChannel Φ = C.withState (Φ C.state) (Φ.map_isDensityMatrix C.isDensity) := rfl
+    C.withChannel Φ = C.withState (Φ C.state) (Φ.map_isDensityMatrix C.isDensity) := by rfl
 
 /-- `withChannel` updates `state` to `Φ C.state`. -/
 @[simp] theorem GameConfiguration.withChannel_state {X Y A B : Type*} [Fintype X] [Fintype Y]
     [Fintype A] [Fintype B] (C : GameConfiguration X Y A B)
     (Φ : QuantumChannel (Fin C.dA × Fin C.dB) (Fin C.dA × Fin C.dB)) :
-    (C.withChannel Φ).state = Φ C.state := rfl
+    (C.withChannel Φ).state = Φ C.state := by rfl
 
 /-- For a violating configuration (`classicalBound C.game < C.score`), `C.convincingness n`
 decays exponentially in `n`. -/
@@ -1174,22 +1176,38 @@ theorem GameConfiguration.convincingness_le_exp_neg_mul_sq {X Y A B : Type*}
     (C : GameConfiguration X Y A B) {n : ℕ} (hn : 1 ≤ n)
     (hviol : classicalBound C.game < C.score)
     (hn_large : 1 / (2 * (n : ℝ)) ≤ (1 - 1 / Real.sqrt 2) * (C.score - classicalBound C.game)) :
-    C.convincingness n ≤ Real.exp (-(n : ℝ) * (C.score - classicalBound C.game) ^ 2) :=
-  Papers.arxiv_2505_13537.convincingness_le_exp_neg_mul_sq hn hviol hn_large
+    C.convincingness n ≤ Real.exp (-(n : ℝ) * (C.score - classicalBound C.game) ^ 2) := by
+  simpa [GameConfiguration.convincingness, gameConvincingness_def,
+    GameConfiguration.score_def] using
+    Papers.arxiv_2505_13537.convincingness_le_exp_neg_mul_sq
+      (ωc := classicalBoundUnit C.game) (ωv := gameScoreUnit C.game C.correlation)
+      hn hviol hn_large
 
 /-- If `C` violates `C.game`, `C.convincingness n → 0` as `n → ∞`. -/
 theorem GameConfiguration.tendsto_convincingness_zero_of_lt {X Y A B : Type*}
     [Fintype X] [Fintype Y] [Fintype A] [Fintype B] [Nonempty A] [Nonempty B]
     (C : GameConfiguration X Y A B) (hviol : classicalBound C.game < C.score) :
-    Tendsto C.convincingness atTop (𝓝 0) :=
-  Papers.arxiv_2505_13537.tendsto_convincingness_zero_of_lt hviol
+    Tendsto C.convincingness atTop (𝓝 0) := by
+  have heq : C.convincingness = fun n ↦
+      Papers.arxiv_2505_13537.convincingness n
+        (classicalBoundUnit C.game) (gameScoreUnit C.game C.correlation) :=
+    funext fun n ↦ by rw [GameConfiguration.convincingness_def, gameConvincingness_def]
+  rw [heq]
+  exact Papers.arxiv_2505_13537.tendsto_convincingness_zero_of_lt
+    (ωc := classicalBoundUnit C.game) (ωv := gameScoreUnit C.game C.correlation) hviol
 
 /-- If `C` scores strictly below `classicalBound C.game`, `C.convincingness n → 1` as `n → ∞`. -/
 theorem GameConfiguration.tendsto_convincingness_one_of_gt {X Y A B : Type*}
     [Fintype X] [Fintype Y] [Fintype A] [Fintype B] [Nonempty A] [Nonempty B]
     (C : GameConfiguration X Y A B) (hsub : C.score < classicalBound C.game) :
-    Tendsto C.convincingness atTop (𝓝 1) :=
-  Papers.arxiv_2505_13537.tendsto_convincingness_one_of_gt hsub
+    Tendsto C.convincingness atTop (𝓝 1) := by
+  have heq : C.convincingness = fun n ↦
+      Papers.arxiv_2505_13537.convincingness n
+        (classicalBoundUnit C.game) (gameScoreUnit C.game C.correlation) :=
+    funext fun n ↦ by rw [GameConfiguration.convincingness_def, gameConvincingness_def]
+  rw [heq]
+  exact Papers.arxiv_2505_13537.tendsto_convincingness_one_of_gt
+    (ωc := classicalBoundUnit C.game) (ωv := gameScoreUnit C.game C.correlation) hsub
 
 end GameConfiguration
 

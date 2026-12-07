@@ -28,7 +28,7 @@ Formalizes Theorem 2.3 (`\label{main th for 2D}`), rescaled 2D wedge fields and 
 (`\label{2D scaling}`–`\label{2D scaling E}`, `\label{2.61}`), pointwise & $\mu$-a.e. limits
 (`\label{2.57}`–`\label{2.62}`), Appendix B (`\label{appendixfactor}`, `\label{A.4}`, `\label{B.4}`,
 `\label{A.7}`, `\label{A.8}`), and a curved-wedge non-vacuity witness under standard Lean axioms
-(`arXiv:2508.16909v1`, `Main-v6.tex`; errata: none). -/
+(`arXiv:2508.16909v2`, `Main-v6.tex`; errata: none). -/
 @[expose] public section
 noncomputable section
 namespace Papers.arxiv_2508_16909

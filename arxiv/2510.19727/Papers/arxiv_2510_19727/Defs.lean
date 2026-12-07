@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Stijn Cambie and Wouter van Doorn,
 "Resolution of two conjectures by Erdős and Hall concerning separable numbers",
-arXiv:2510.19727 (v1), https://arxiv.org/abs/2510.19727.
+arXiv:2510.19727 (v2), https://arxiv.org/abs/2510.19727.
 Original paper copyright (c) 2025-2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,7 +20,7 @@ import Mathlib.Data.Finset.Max
 
 This module defines interlocking pairs of positive integers, separable positive integers, and the
 counting function $A(x)$ of separable integers up to $x$, following Erdős and Hall (1978) and
-Cambie and van Doorn (`arXiv:2510.19727v1`). It establishes basic structural properties—symmetry,
+Cambie and van Doorn (`arXiv:2510.19727v2`). It establishes basic structural properties—symmetry,
 characterization via consecutive divisors larger than $1$, coprimality of distinct interlocking
 integers, concrete examples refuting an assertion from Erdős and Hall (1978) on prime-indexed
 powers of two—and proves the divisor-count comparison between interlocking integers ordered by
@@ -50,11 +50,11 @@ their least prime factors.
 
 ## Source correspondence
 
-* Abstract (`arXiv:2510.19727v1`, lines 72–73): `areInterlocking_iff_consecutive`, `IsSeparable`.
-* Section 1 (`\label{sec:intro}`, lines 78–83): `AreInterlocking`, `areInterlocking_63_64`,
+* Abstract (`arXiv:2510.19727v2`, lines 72–73): `areInterlocking_iff_consecutive`, `IsSeparable`.
+* Section 1 (lines 78–83): `AreInterlocking`, `areInterlocking_63_64`,
   `IsSeparable`, `isSeparable_63`, `isSeparable_64`,
   `exists_prime_succ_ge_five_isSeparable_two_pow`, `separableCount`.
-* Section 2, Lemma 1 (`\label{lem:tau}`, lines 93–103):
+* Section 2, Lemma 1 (lines 93–103):
   `AreInterlocking.card_divisors_eq_of_lt`, `AreInterlocking.card_divisors_eq_pred_of_gt`,
   `AreInterlocking.card_divisors_add_one_eq_of_gt`, `AreInterlocking.card_divisors_of_minFac_lt`,
   `AreInterlocking.card_divisors_mem_pair_of_minFac_lt`.

@@ -1,14 +1,16 @@
 # A Constrained Approximation Theorem for Integral Functionals on $L^p$ (`arXiv:2512.08347`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Biagio Ricceri, *"A constrained approximation theorem for integral
-functionals on $L^p$"*, `arXiv:2512.08347` (`arXiv:2512.08347v1`).
+functionals on $L^p$"*, `arXiv:2512.08347` (`arXiv:2512.08347v2`).
 
 ## Source & Attribution
 
 - **Title**: *A constrained approximation theorem for integral functionals on $L^p$*
 - **Author(s)**: Biagio Ricceri
 - **Copyright**: Copyright © 2026 Biagio Ricceri (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2512.08347 (`arXiv:2512.08347`, `arXiv:2512.08347v1`);
+- **Source**: https://arxiv.org/abs/2512.08347 (`arXiv:2512.08347`, `arXiv:2512.08347v2`);
   arXiv math.FA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/,
@@ -22,7 +24,7 @@ functionals on $L^p$"*, `arXiv:2512.08347` (`arXiv:2512.08347v1`).
 ## Scope
 
 All definitions, propositions, theorems, and proofs in `approx.tex`
-(`arXiv:2512.08347`, `arXiv:2512.08347v1`) are formalized in Lean 4 under **standard Lean axioms**
+(`arXiv:2512.08347`, `arXiv:2512.08347v2`) are formalized in Lean 4 under **standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`), with no external literature axioms (`megatheorem`s)
 and no conditional conjecture hypotheses. Two statement refinements—adding target first-countability
 in Proposition 1(b) and specializing Theorem 3 to Bochner-absolutely-continuous curves on arbitrary
@@ -82,7 +84,7 @@ proved from first principles under standard Lean axioms in `PaperLib`.
 ### 1. Proposition 1(b): First-Countability of the Target Topological Space
 
 - **Source location**: `approx.tex`, lines 111–117 and 121–125
-  (`arXiv:2512.08347v1`).
+  (`arXiv:2512.08347v2`).
 - **Source statement**: Given arbitrary topological spaces $X, Y$ and a multifunction
   $F : X \to 2^Y$, Proposition 1(b) states that if $F$ is lower semicontinuous and has nonempty
   values, then $F$ is sequentially lower semicontinuous.
@@ -116,7 +118,7 @@ proved from first principles under standard Lean axioms in `PaperLib`.
 ### 2. Theorem 3: Bochner Differentiability of Absolutely Continuous Curves in General Separable Banach Spaces
 
 - **Source location**: `approx.tex`, lines 22, 161–163, 174–181,
-  and 199 (`arXiv:2512.08347v1`).
+  and 199 (`arXiv:2512.08347v2`).
 - **Source statement**: Under the standing assumption that $E$ is a separable real Banach space
   (line 22), lines 161–163 define $AC([a, b], E)$ as the space of all absolutely continuous
   functions $u : [a, b] \to E$ equipped with the norm

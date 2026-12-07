@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vitor Gelsleichter Probst Curtarelli,
    Stephan Paul, and Anderson Wedderhoff Spengler, "Direction-of-Arrival and Noise Covariance
-   Matrix joint estimation for beamforming", arXiv:2511.10639 (v1),
+   Matrix joint estimation for beamforming", arXiv:2511.10639 (v4),
    https://arxiv.org/abs/2511.10639. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Complex.Trigonometric
 # Linearly Constrained and Minimum-Variance Distortionless Beamforming
 
 Formalizes Section 4 of Curtarelli, Paul, and Spengler, *"Direction-of-Arrival and Noise
-Covariance Matrix joint estimation for beamforming"* (`arXiv:2511.10639v1`), including the
+Covariance Matrix joint estimation for beamforming"* (`arXiv:2511.10639v4`), including the
 signal-level filtering identities and the variational optimality and uniqueness theorems for the
 LCMV, MVDR, and LCMP beamformers, proved under standard Lean axioms:
 
@@ -75,7 +75,7 @@ LCMV, MVDR, and LCMP beamformers, proved under standard Lean axioms:
 
 ## Source correspondence
 
-- `parts/4.Filtering.tex` (`arXiv:2511.10639v1`): linear spatial filter `x̃ = hᴴ y = hᴴ d x₁ + hᴴ η`
+- `parts/4.Filtering.tex` (`arXiv:2511.10639v4`): linear spatial filter `x̃ = hᴴ y = hᴴ d x₁ + hᴴ η`
   (lines 5–10), distortionless constraint `hᴴ d = 1` (line 12), LCMV beamformer
   (`\label{eq:sec4:beamformer_lcmv}`, lines 18–21), MVDR beamformer
   (`\label{eq:sec4:beamformer_mvdr}`, lines 23–27), framework flowchart

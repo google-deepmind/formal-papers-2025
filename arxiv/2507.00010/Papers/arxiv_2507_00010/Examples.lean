@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jia-Yin Peng, Bing-Zhao Li, "The 2p order
    Heisenberg-Pauli-Weyl uncertainty principles related to the offset linear canonical
-   transform", arXiv:2507.00010 (v1), https://arxiv.org/abs/2507.00010. Original paper copyright
+   transform", arXiv:2507.00010 (v2), https://arxiv.org/abs/2507.00010. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,11 +19,11 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import TauCeti.Analysis.Distribution.SchwartzSpace.Gaussian
 
 /-!
-# Example 1, Comparison Function $G(r)$, and Sharpness Analysis (`arXiv:2507.00010v1`)
+# Example 1, Comparison Function $G(r)$, and Sharpness Analysis (`arXiv:2507.00010v2`)
 
 This module formalizes Example 1, Table 1, `\eqref{84}`, and Figures 1–2 from Section 4 of
 Jia-Yin Peng and Bing-Zhao Li, *"The $2p$ order Heisenberg–Pauli–Weyl
-uncertainty principles related to the offset linear canonical transform"*, `arXiv:2507.00010v1`
+uncertainty principles related to the offset linear canonical transform"*, `arXiv:2507.00010v2`
 (with Section 3 → 4 specialization bridges in `Papers.arxiv_2507_00010.ExampleBridges` and
 Examples 2–3 in `Papers.arxiv_2507_00010.Benchmarks`):
 

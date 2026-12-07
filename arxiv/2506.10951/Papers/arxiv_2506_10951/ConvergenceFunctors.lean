@@ -12,7 +12,7 @@ module
 
 public import PaperLib.Topology.ApproachSpace.ConvergenceApproach
 public import PaperLib.Topology.ApproachSpace.ConvergenceMetric
-public import Papers.arxiv_2506_10951.ConvergenceSpaces
+import Papers.arxiv_2506_10951.ConvergenceSpaces
 
 
 /-!
@@ -26,45 +26,45 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 ## Main declarations
 
 - **Embedding `Conv → Cap` and functoriality**:
-  - `Papers.«arxiv-2506.10951».ofFilterConvergence`,
-    `Papers.«arxiv-2506.10951».ofFilterConvergence_limit`: canonical `{0, 1}`-valued
+  - `Papers.arxiv_2506_10951.ofFilterConvergence`,
+    `Papers.arxiv_2506_10951.ofFilterConvergence_limit`: canonical `{0, 1}`-valued
     convergence approach space attached to a Kent convergence operator.
-  - `Papers.«arxiv-2506.10951».isContinuous_coreflectLimit_of_isContraction`,
-    `Papers.«arxiv-2506.10951».isContinuous_reflectLimit_of_isContraction`,
-    `Papers.«arxiv-2506.10951».isContinuous_coreflectConv_of_isContraction`,
-    `Papers.«arxiv-2506.10951».isContinuous_reflectConv_of_isContraction`: functoriality of `c`
+  - `Papers.arxiv_2506_10951.isContinuous_coreflectLimit_of_isContraction`,
+    `Papers.arxiv_2506_10951.isContinuous_reflectLimit_of_isContraction`,
+    `Papers.arxiv_2506_10951.isContinuous_coreflectConv_of_isContraction`,
+    `Papers.arxiv_2506_10951.isContinuous_reflectConv_of_isContraction`: functoriality of `c`
     and `r` on contractions.
 - **Concrete coreflector/reflector adjunctions and subcategory restrictions**:
-  - `Papers.«arxiv-2506.10951».isContraction_coreflect_counit`,
-    `Papers.«arxiv-2506.10951».isContraction_ofFilterConvergence_iff_coreflectLimit`,
-    `Papers.«arxiv-2506.10951».isContraction_reflect_unit`,
-    `Papers.«arxiv-2506.10951».isContraction_to_ofFilterConvergence_iff_reflectLimit`: concrete
+  - `Papers.arxiv_2506_10951.isContraction_coreflect_counit`,
+    `Papers.arxiv_2506_10951.isContraction_ofFilterConvergence_iff_coreflectLimit`,
+    `Papers.arxiv_2506_10951.isContraction_reflect_unit`,
+    `Papers.arxiv_2506_10951.isContraction_to_ofFilterConvergence_iff_reflectLimit`: concrete
     coreflector (`c`) and reflector (`r`) adjunctions.
-  - `Papers.«arxiv-2506.10951».isPseudoApproachSpace_ofFilterConvergence`,
-    `Papers.«arxiv-2506.10951».isPreApproachSpace_ofFilterConvergence`,
-    `Papers.«arxiv-2506.10951».isApproachSpace_ofFilterConvergence_topologicalLimit`:
+  - `Papers.arxiv_2506_10951.isPseudoApproachSpace_ofFilterConvergence`,
+    `Papers.arxiv_2506_10951.isPreApproachSpace_ofFilterConvergence`,
+    `Papers.arxiv_2506_10951.isApproachSpace_ofFilterConvergence_topologicalLimit`:
     embeddings of `PsTop`, `PrTop`, and `Top` into `PsAp`, `PrAp`, and `Ap`.
-  - `Papers.«arxiv-2506.10951».isChoquetSpace_coreflectLimit`,
-    `Papers.«arxiv-2506.10951».isPretopologicalSpace_coreflectLimit`,
-    `Papers.«arxiv-2506.10951».isTopological_coreflectLimit`,
-    `Papers.«arxiv-2506.10951».isTopological_coreflectConv`: restrictions of `c` from
+  - `Papers.arxiv_2506_10951.isChoquetSpace_coreflectLimit`,
+    `Papers.arxiv_2506_10951.isPretopologicalSpace_coreflectLimit`,
+    `Papers.arxiv_2506_10951.isTopological_coreflectLimit`,
+    `Papers.arxiv_2506_10951.isTopological_coreflectConv`: restrictions of `c` from
     `PsAp`/`PrAp`/`Ap` to `PsTop`/`PrTop`/`Top`.
 - **Discrepancy #1 refutations and repaired reflections**:
-  - `Papers.«arxiv-2506.10951».not_isPretopological_reflectLimit_real`,
-    `Papers.«arxiv-2506.10951».not_isTopological_reflectLimit_real`,
-    `Papers.«arxiv-2506.10951».not_isPretopological_reflectConv_real`: Euclidean `ℝ` witnesses
+  - `Papers.arxiv_2506_10951.not_isPretopological_reflectLimit_real`,
+    `Papers.arxiv_2506_10951.not_isTopological_reflectLimit_real`,
+    `Papers.arxiv_2506_10951.not_isPretopological_reflectConv_real`: Euclidean `ℝ` witnesses
     refuting `r(Ap) ⊆ PrTop` and `r(Ap) ⊆ Top`.
-  - `Papers.«arxiv-2506.10951».optNatCap`,
-    `Papers.«arxiv-2506.10951».isPseudoApproachSpace_optNatCap`,
-    `Papers.«arxiv-2506.10951».not_isChoquet_reflectConv_option_nat`,
-    `Papers.«arxiv-2506.10951».not_isChoquetSpace_reflectLimit_option_nat`: `Option ℕ`
+  - `Papers.arxiv_2506_10951.optNatCap`,
+    `Papers.arxiv_2506_10951.isPseudoApproachSpace_optNatCap`,
+    `Papers.arxiv_2506_10951.not_isChoquet_reflectConv_option_nat`,
+    `Papers.arxiv_2506_10951.not_isChoquetSpace_reflectLimit_option_nat`: `Option ℕ`
     pseudo-approach witness refuting `r(PsAp) ⊆ PsTop`.
-  - `Papers.«arxiv-2506.10951».isChoquetSpace_choquetModification_reflectLimit`,
-    `Papers.«arxiv-2506.10951».isContinuous_choquetModification_reflectLimit_iff`,
-    `Papers.«arxiv-2506.10951».isPretopologicalSpace_pretopologicalModification_reflectLimit`,
-    `Papers.«arxiv-2506.10951».isContinuous_pretopologicalModification_reflectLimit_iff`,
-    `Papers.«arxiv-2506.10951».isTopological_topologicalModification_reflectLimit`,
-    `Papers.«arxiv-2506.10951».isContinuous_topologicalModification_reflectLimit_iff`: repaired
+  - `Papers.arxiv_2506_10951.isChoquetSpace_choquetModification_reflectLimit`,
+    `Papers.arxiv_2506_10951.isContinuous_choquetModification_reflectLimit_iff`,
+    `Papers.arxiv_2506_10951.isPretopologicalSpace_pretopologicalModification_reflectLimit`,
+    `Papers.arxiv_2506_10951.isContinuous_pretopologicalModification_reflectLimit_iff`,
+    `Papers.arxiv_2506_10951.isTopological_topologicalModification_reflectLimit`,
+    `Papers.arxiv_2506_10951.isContinuous_topologicalModification_reflectLimit_iff`: repaired
     reflections `S ∘ r`, `S₀ ∘ r`, and `T ∘ r` into `PsTop`, `PrTop`, and `Top`.
 
 ## Source correspondence
@@ -87,7 +87,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   `pretopologicalModification ∘ r`, and `topologicalModification ∘ r`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_10951
 
@@ -97,7 +97,7 @@ variable {X Y : Type*}
 
 /-- Canonical `{0, 1}`-valued convergence approach space associated to a Kent convergence
 operator `L : Filter X → Set X`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def ofFilterConvergence (L : Filter X → Set X) (hL : IsKentSpace L) :
     ConvergenceApproachSpace X where
   limit F x := by classical exact if x ∈ L F then 1 else 0
@@ -467,16 +467,10 @@ theorem not_isPretopological_reflectConv_real :
       @converges_reflectConv_iff ℝ (ofPseudoEMetricSpace ℝ) instFD F x, mem_reflectLimit_iff]
   exact not_isPretopological_reflectLimit_real.2 (hEq ▸ hpre)
 
-end Papers.arxiv_2506_10951
-end
-
-public section
-
-namespace Papers.arxiv_2506_10951
-
-open Filter PaperLib Topology Topology.ConvergenceApproachSpace FilterConvergence
-
-private noncomputable def optNatWeight (x : Option ℕ) (U : Ultrafilter (Option ℕ)) :
+/-- Ultrafilter weight used to construct the `Option ℕ` pseudo-approach counterexample
+`optNatCap`. -/
+@[expose]
+noncomputable def optNatWeight (x : Option ℕ) (U : Ultrafilter (Option ℕ)) :
     unitInterval := by
   classical
   exact match x with
@@ -522,7 +516,7 @@ private lemma optNatWeight_pos (x : Option ℕ) (U : Ultrafilter (Option ℕ)) :
     · exact zero_lt_one
 
 /-- Genuine pseudo-approach space on `Option ℕ` whose `r`-reflection fails to be Choquet. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def optNatCap : ConvergenceApproachSpace (Option ℕ) where
   limit F x := ⨅ U : Ultrafilter (Option ℕ), ⨅ (_ : (U : Filter (Option ℕ)) ≤ F),
     optNatWeight x U
@@ -539,16 +533,11 @@ noncomputable def optNatCap : ConvergenceApproachSpace (Option ℕ) where
       iInf₂_le (f := fun (U : Ultrafilter (Option ℕ)) (_ : (U : Filter (Option ℕ)) ≤ G) ↦
         optNatWeight x U) U (hUF.trans hFG)
 
-end Papers.arxiv_2506_10951
-end
-
-@[expose] public section
-
-namespace Papers.arxiv_2506_10951
-
-open Filter PaperLib Topology Topology.ConvergenceApproachSpace FilterConvergence
-
-variable {X Y : Type*}
+/-- Limit formula for `optNatCap`. -/
+lemma optNatCap_limit (F : Filter (Option ℕ)) (x : Option ℕ) :
+    @limit (Option ℕ) optNatCap F x =
+      ⨅ U : Ultrafilter (Option ℕ), ⨅ (_ : (U : Filter (Option ℕ)) ≤ F),
+        optNatWeight x U := rfl
 
 private lemma optNatCap_limit_ultrafilter (U : Ultrafilter (Option ℕ)) (x : Option ℕ) :
     @limit (Option ℕ) optNatCap (U : Filter (Option ℕ)) x = optNatWeight x U := by

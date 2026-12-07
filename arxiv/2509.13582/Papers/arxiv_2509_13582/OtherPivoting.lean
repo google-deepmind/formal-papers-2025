@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sungwoo Jeong, Alex Townsend, Christopher
-   Wang, "Convergence of pivoted Cholesky for Lipschitz kernels", arXiv:2509.13582 (v1),
+   Wang, "Convergence of pivoted Cholesky for Lipschitz kernels", arXiv:2509.13582 (v3),
    https://arxiv.org/abs/2509.13582. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.LinearAlgebra.Matrix.SchurComplement
 # Convergence of Pivoted Cholesky under Other Pivoting Strategies
 
 Formalization of Section 4 of Jeong, Townsend, and Wang
-(`arXiv:2509.13582v1`):
+(`arXiv:2509.13582v3`):
 
 1. **Block determinant Schur identity (`det_kernelGramMatrix_snoc`,
    `det_kernelGramMatrix_remove_eq`)**:
@@ -56,7 +56,7 @@ Formalization of Section 4 of Jeong, Townsend, and Wang
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2509.13582v1`), Section 4:
+`main.tex` (`arXiv:2509.13582v3`), Section 4:
 * Section 4.1, Corollary 4.1:
   `det_kernelGramMatrix_snoc`, `det_kernelGramMatrix_remove_eq`, `IsGlobalMaxVolPivots`,
   `IsLocalMaxVolPivots`, `residualSupNorm_le_of_localMaxVol`,

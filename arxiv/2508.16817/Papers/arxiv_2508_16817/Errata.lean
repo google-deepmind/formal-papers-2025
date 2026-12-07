@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Xavier Gonzalez, Leo Kozachkov, David M. Zoltowski, Kenneth L. Clarkson, and Scott Linderman,
-"Predictability Enables Parallelization of Nonlinear State Space Models", arXiv:2508.16817v2
+"Predictability Enables Parallelization of Nonlinear State Space Models", arXiv:2508.16817v4
 (2026-02-07 source snapshot), https://arxiv.org/abs/2508.16817. Original paper copyright (c)
 2025-2026 the authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Source Statement Discrepancy Counterexamples
 
 Compiling counterexamples on genuine smooth nonlinear state space models (satisfying every standing
-and local assumption of `arXiv:2508.16817v2`, `2026-02-07` source snapshot) for the
+and local assumption of `arXiv:2508.16817v4`, `2026-02-07` source snapshot) for the
 formula discrepancies recorded in `Papers/arxiv_2508_16817/README.md` (`## Formalization Notes`).
 
 ## Main declarations
@@ -52,7 +52,7 @@ formula discrepancies recorded in `Papers/arxiv_2508_16817/README.md` (`## Forma
 
 ## Formalization notes
 
-All items in this module document verified discrepancies in `07_appendix.tex` (`arXiv:2508.16817v2`,
+All items in this module document verified discrepancies in `07_appendix.tex` (`arXiv:2508.16817v4`,
 `2026-02-07` snapshot) and accompany `Papers/arxiv_2508_16817/README.md`
 (`## Formalization Notes`).
 -/

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Li Luo, "PDESpectralRefiner: Achieving More
-   Accurate Long Rollouts with Spectral Adjustment", arXiv:2506.10711 (v1),
+   Accurate Long Rollouts with Spectral Adjustment", arXiv:2506.10711 (v2),
    https://arxiv.org/abs/2506.10711. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -22,7 +22,7 @@ Formalizes the foundational PDE forward-modeling rollout definitions, variance-p
 noise schedules, blurring diffusion schedules, spectral amplitude scaling, elliptic radius, and
 frequency-dependent signal-to-noise ratio (SNR) analysis from Sections 3–5 of Li Luo,
 *PDESpectralRefiner: Achieving More Accurate Long Rollouts with Spectral Adjustment*
-(`arXiv:2506.10711v1`).
+(`arXiv:2506.10711v2`).
 
 ## Main declarations
 
@@ -59,7 +59,7 @@ frequency-dependent signal-to-noise ratio (SNR) analysis from Sections 3–5 of 
   `spectralSnr_upward_mono`, `norm_smul_spectralScale`, `arg_smul_spectralScale`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_10711
 
@@ -86,11 +86,11 @@ theorem rolloutIterate_def (stepModel : ℕ → U → U) (u₀ : U) :
 
 @[simp]
 theorem rolloutIterate_zero (stepModel : ℕ → U → U) (u₀ : U) :
-    rolloutIterate stepModel u₀ 0 = u₀ := rfl
+    rolloutIterate stepModel u₀ 0 = u₀ := by rfl
 
 @[simp]
 theorem rolloutIterate_succ (stepModel : ℕ → U → U) (u₀ : U) (n : ℕ) :
-    rolloutIterate stepModel u₀ (n + 1) = stepModel n (rolloutIterate stepModel u₀ n) := rfl
+    rolloutIterate stepModel u₀ (n + 1) = stepModel n (rolloutIterate stepModel u₀ n) := by rfl
 
 /-- Autonomous rollout when the forward surrogate `Φ : U → U` is time-independent. -/
 theorem rolloutIterate_autonomous (Φ : U → U) (u₀ : U) (n : ℕ) :
@@ -114,7 +114,7 @@ def oneStepMseLoss {E : Type*} [NormedAddCommGroup E] (uPred uRef : E) : ℝ :=
   ‖uPred - uRef‖ ^ 2
 
 theorem oneStepMseLoss_def {E : Type*} [NormedAddCommGroup E] (uPred uRef : E) :
-    oneStepMseLoss uPred uRef = ‖uPred - uRef‖ ^ 2 := rfl
+    oneStepMseLoss uPred uRef = ‖uPred - uRef‖ ^ 2 := by rfl
 
 @[simp]
 theorem oneStepMseLoss_self {E : Type*} [NormedAddCommGroup E] (u : E) :
@@ -138,7 +138,7 @@ theorem unrolledMseLoss_def {E : Type*} [NormedAddCommGroup E]
     (stepModel : ℕ → E → E) (uTrue : ℕ → E) (T : ℕ) :
     unrolledMseLoss stepModel uTrue T =
       ∑ k ∈ Finset.range T,
-        oneStepMseLoss (rolloutIterate stepModel (uTrue 0) (k + 1)) (uTrue (k + 1)) := rfl
+        oneStepMseLoss (rolloutIterate stepModel (uTrue 0) (k + 1)) (uTrue (k + 1)) := by rfl
 
 @[simp]
 theorem unrolledMseLoss_zero {E : Type*} [NormedAddCommGroup E]
@@ -163,6 +163,7 @@ end Rollout
 /-! ### Variance-Preserving Schedules & Blurring Schedules -/
 
 /-- Variance-preserving diffusion schedule condition $\alpha^2 + \sigma^2 = 1$. -/
+@[expose]
 def IsVariancePreserving (α σ : ℝ) : Prop :=
   α ^ 2 + σ ^ 2 = 1
 
@@ -195,7 +196,7 @@ minimum noise standard deviation at $t = 0$ and $\sigma_1 = 1$). -/
 noncomputable def expNoiseSigma (σ₀ t : ℝ) : ℝ :=
   σ₀ ^ (1 - t)
 
-theorem expNoiseSigma_def (σ₀ t : ℝ) : expNoiseSigma σ₀ t = σ₀ ^ (1 - t) := rfl
+theorem expNoiseSigma_def (σ₀ t : ℝ) : expNoiseSigma σ₀ t = σ₀ ^ (1 - t) := by rfl
 
 @[simp]
 theorem expNoiseSigma_zero (σ₀ : ℝ) : expNoiseSigma σ₀ 0 = σ₀ := by
@@ -218,7 +219,7 @@ noncomputable def expNoiseAlpha (σ₀ t : ℝ) : ℝ :=
   Real.sqrt (1 - expNoiseSigma σ₀ t ^ 2)
 
 theorem expNoiseAlpha_def (σ₀ t : ℝ) :
-    expNoiseAlpha σ₀ t = Real.sqrt (1 - expNoiseSigma σ₀ t ^ 2) := rfl
+    expNoiseAlpha σ₀ t = Real.sqrt (1 - expNoiseSigma σ₀ t ^ 2) := by rfl
 
 @[simp]
 theorem expNoiseAlpha_one (σ₀ : ℝ) : expNoiseAlpha σ₀ 1 = 0 := by
@@ -240,12 +241,12 @@ theorem isVariancePreserving_expNoise {σ₀ t : ℝ} (hσ₀ : 0 < σ₀) (hσ�
     nlinarith
 
 /-- Default quartic-sine blurring schedule $\tau_t = \frac{\sigma_B^2}{2} \sin^4(\frac{\pi t}{2})$
-(Equations in Sections 3.3 and 4 of `arXiv:2506.10711v1`). -/
+(Equations in Sections 3.3 and 4 of `arXiv:2506.10711v2`). -/
 noncomputable def blurTauSin4 (σB t : ℝ) : ℝ :=
   σB ^ 2 / 2 * Real.sin (Real.pi * t / 2) ^ 4
 
 theorem blurTauSin4_def (σB t : ℝ) :
-    blurTauSin4 σB t = σB ^ 2 / 2 * Real.sin (Real.pi * t / 2) ^ 4 := rfl
+    blurTauSin4 σB t = σB ^ 2 / 2 * Real.sin (Real.pi * t / 2) ^ 4 := by rfl
 
 @[simp]
 theorem blurTauSin4_zero (σB : ℝ) : blurTauSin4 σB 0 = 0 := by
@@ -265,7 +266,7 @@ noncomputable def blurTauCos2 (σB t : ℝ) : ℝ :=
   σB ^ 2 / 2 * Real.cos (Real.pi * t / 2) ^ 2
 
 theorem blurTauCos2_def (σB t : ℝ) :
-    blurTauCos2 σB t = σB ^ 2 / 2 * Real.cos (Real.pi * t / 2) ^ 2 := rfl
+    blurTauCos2 σB t = σB ^ 2 / 2 * Real.cos (Real.pi * t / 2) ^ 2 := by rfl
 
 @[simp]
 theorem blurTauCos2_zero (σB : ℝ) : blurTauCos2 σB 0 = σB ^ 2 / 2 := by
@@ -280,12 +281,12 @@ theorem blurTauCos2_nonneg (σB t : ℝ) : 0 ≤ blurTauCos2 σB t := by
   positivity
 
 /-- Sine-squared blurring schedule $\tau_t = \frac{\sigma_B^2}{2} \sin^2(\frac{\pi t}{2})$
-(Section 4.1 of `arXiv:2506.10711v1`). -/
+(Section 4.1 of `arXiv:2506.10711v2`). -/
 noncomputable def blurTauSin2 (σB t : ℝ) : ℝ :=
   σB ^ 2 / 2 * Real.sin (Real.pi * t / 2) ^ 2
 
 theorem blurTauSin2_def (σB t : ℝ) :
-    blurTauSin2 σB t = σB ^ 2 / 2 * Real.sin (Real.pi * t / 2) ^ 2 := rfl
+    blurTauSin2 σB t = σB ^ 2 / 2 * Real.sin (Real.pi * t / 2) ^ 2 := by rfl
 
 @[simp]
 theorem blurTauSin2_zero (σB : ℝ) : blurTauSin2 σB 0 = 0 := by
@@ -306,7 +307,7 @@ attenuates high frequencies more rapidly during the forward diffusion process. -
 noncomputable def downwardScale (Λ τ : ℝ) : ℝ :=
   Real.exp (-Λ * τ)
 
-theorem downwardScale_def (Λ τ : ℝ) : downwardScale Λ τ = Real.exp (-Λ * τ) := rfl
+theorem downwardScale_def (Λ τ : ℝ) : downwardScale Λ τ = Real.exp (-Λ * τ) := by rfl
 
 @[simp]
 theorem downwardScale_zero_lambda (τ : ℝ) : downwardScale 0 τ = 1 := by
@@ -334,7 +335,7 @@ preserves high-frequency components when fewer refinement steps are used. -/
 noncomputable def upwardScale (Λ τ : ℝ) : ℝ :=
   Real.exp (Λ * τ)
 
-theorem upwardScale_def (Λ τ : ℝ) : upwardScale Λ τ = Real.exp (Λ * τ) := rfl
+theorem upwardScale_def (Λ τ : ℝ) : upwardScale Λ τ = Real.exp (Λ * τ) := by rfl
 
 @[simp]
 theorem upwardScale_zero_lambda (τ : ℝ) : upwardScale 0 τ = 1 := by
@@ -358,12 +359,12 @@ theorem downwardScale_mul_upwardScale (Λ τ : ℝ) :
   simp
 
 /-- Damped blurring factor $d_t = (1 - d_{\min}) \exp(-\Lambda \tau) + d_{\min}$ from Section 3.3
-of `arXiv:2506.10711v1`. -/
+of `arXiv:2506.10711v2`. -/
 noncomputable def dampedDownwardScale (dmin Λ τ : ℝ) : ℝ :=
   (1 - dmin) * Real.exp (-Λ * τ) + dmin
 
 theorem dampedDownwardScale_def (dmin Λ τ : ℝ) :
-    dampedDownwardScale dmin Λ τ = (1 - dmin) * Real.exp (-Λ * τ) + dmin := rfl
+    dampedDownwardScale dmin Λ τ = (1 - dmin) * Real.exp (-Λ * τ) + dmin := by rfl
 
 @[simp]
 theorem dampedDownwardScale_zero (Λ τ : ℝ) :
@@ -386,12 +387,12 @@ def spectralForward {ι : Type*} {V : Type*} [AddCommGroup V] [Module ℝ V]
 
 theorem spectralForward_def {ι : Type*} {V : Type*} [AddCommGroup V] [Module ℝ V]
     (α σ : ℝ) (d : ι → ℝ) (ux uε : ι → V) :
-    spectralForward α σ d ux uε = fun k ↦ (α * d k) • ux k + σ • uε k := rfl
+    spectralForward α σ d ux uε = fun k ↦ (α * d k) • ux k + σ • uε k := by rfl
 
 @[simp]
 theorem spectralForward_apply {ι : Type*} {V : Type*} [AddCommGroup V] [Module ℝ V]
     (α σ : ℝ) (d : ι → ℝ) (ux uε : ι → V) (k : ι) :
-    spectralForward α σ d ux uε k = (α * d k) • ux k + σ • uε k := rfl
+    spectralForward α σ d ux uε k = (α * d k) • ux k + σ • uε k := by rfl
 
 /-- Standard DDPM specialization when $d(k) = 1$ for all modes $k$ ($\Lambda = 0$). -/
 theorem spectralForward_ddpm {ι : Type*} {V : Type*} [AddCommGroup V] [Module ℝ V]
@@ -401,12 +402,12 @@ theorem spectralForward_ddpm {ι : Type*} {V : Type*} [AddCommGroup V] [Module �
 
 /-- Elliptic trajectory radius
 $r_t(\Lambda, \tau) = \sqrt{\alpha^2 \exp(-2\Lambda \tau) + \sigma^2}$
-for a frequency mode with scaling $\Lambda$ (Section 4.1, `arXiv:2506.10711v1`). -/
+for a frequency mode with scaling $\Lambda$ (Section 4.1, `arXiv:2506.10711v2`). -/
 noncomputable def ellipticRadius (α σ Λ τ : ℝ) : ℝ :=
   Real.sqrt (α ^ 2 * Real.exp (-2 * Λ * τ) + σ ^ 2)
 
 theorem ellipticRadius_def (α σ Λ τ : ℝ) :
-    ellipticRadius α σ Λ τ = Real.sqrt (α ^ 2 * Real.exp (-2 * Λ * τ) + σ ^ 2) := rfl
+    ellipticRadius α σ Λ τ = Real.sqrt (α ^ 2 * Real.exp (-2 * Λ * τ) + σ ^ 2) := by rfl
 
 theorem ellipticRadius_sq (α σ Λ τ : ℝ) :
     ellipticRadius α σ Λ τ ^ 2 = α ^ 2 * Real.exp (-2 * Λ * τ) + σ ^ 2 := by
@@ -458,11 +459,11 @@ theorem ellipticRadius_zero_tau {α σ : ℝ} (hvp : IsVariancePreserving α σ)
 
 /-- Spectral signal-to-noise amplitude ratio
 $\mathrm{SNR}(\alpha, \sigma, d) = \frac{\alpha d}{\sigma}$
-for a mode with scaling factor $d$ (Section 4.1 Fourier analysis of `arXiv:2506.10711v1`). -/
+for a mode with scaling factor $d$ (Section 4.1 Fourier analysis of `arXiv:2506.10711v2`). -/
 noncomputable def spectralSnr (α σ d : ℝ) : ℝ :=
   α * d / σ
 
-theorem spectralSnr_def (α σ d : ℝ) : spectralSnr α σ d = α * d / σ := rfl
+theorem spectralSnr_def (α σ d : ℝ) : spectralSnr α σ d = α * d / σ := by rfl
 
 @[simp]
 theorem spectralSnr_one (α σ : ℝ) : spectralSnr α σ 1 = α / σ := by
@@ -527,7 +528,7 @@ noncomputable def ddpmPosteriorVar (αts σts σs : ℝ) : ℝ :=
   (1 / σs ^ 2 + αts ^ 2 / σts ^ 2)⁻¹
 
 theorem ddpmPosteriorVar_def (αts σts σs : ℝ) :
-    ddpmPosteriorVar αts σts σs = (1 / σs ^ 2 + αts ^ 2 / σts ^ 2)⁻¹ := rfl
+    ddpmPosteriorVar αts σts σs = (1 / σs ^ 2 + αts ^ 2 / σts ^ 2)⁻¹ := by rfl
 
 theorem ddpmPosteriorVar_eq_div {αts σts σs : ℝ} (hσts : σts ≠ 0) (hσs : σs ≠ 0) :
     ddpmPosteriorVar αts σts σs = σts ^ 2 * σs ^ 2 / (σts ^ 2 + αts ^ 2 * σs ^ 2) := by
@@ -548,7 +549,7 @@ noncomputable def ddpmPosteriorMean {V : Type*} [AddCommGroup V] [Module ℝ V]
 theorem ddpmPosteriorMean_def {V : Type*} [AddCommGroup V] [Module ℝ V]
     (αts σts αs σs : ℝ) (zt x : V) :
     ddpmPosteriorMean αts σts αs σs zt x =
-      ddpmPosteriorVar αts σts σs • ((αts / σts ^ 2) • zt + (αs / σs ^ 2) • x) := rfl
+      ddpmPosteriorVar αts σts σs • ((αts / σts ^ 2) • zt + (αs / σs ^ 2) • x) := by rfl
 
 /-- Unbiasedness of the Bayesian posterior mean when
 $\mathbf{z}_t = \alpha_{t|s} \alpha_s \mathbf{x}$

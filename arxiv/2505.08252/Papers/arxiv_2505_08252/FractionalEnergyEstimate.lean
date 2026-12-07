@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yusuf Fayziev, Shakhnoza Jumaeva, "On the
-   Cauchy problem for the Langevin-type fractional equation", arXiv:2505.08252v2,
-   https://arxiv.org/abs/2505.08252v2, DOI: https://doi.org/10.29229/uzmj.2025-2-10. Original
+   Cauchy problem for the Langevin-type fractional equation", arXiv:2505.08252v1,
+   https://arxiv.org/abs/2505.08252v1, DOI: https://doi.org/10.29229/uzmj.2025-2-10. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,34 +11,37 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2505_08252.HilbertOperatorCalculus
-public import Papers.arxiv_2505_08252.MittagLefflerEstimates
+public import Mathlib.Analysis.InnerProductSpace.l2Space
+public import PaperLib.Analysis.SpecialFunctions.MittagLeffler
+public import PaperLib.Analysis.UnboundedOperator.SpectralPowers
 
+import Papers.arxiv_2505_08252.HilbertOperatorCalculus
+import Papers.arxiv_2505_08252.MittagLefflerEstimates
 import TauCeti.Analysis.InnerProductSpace.Parseval
 
 /-!
 # Fractional Energy Estimates and Uniform Eigenfunction Tail Bounds
 
-Formalizes Lemma 2.6 (`\label{Lemma6}`, `\label{epsiloneq}`) of Fayziev–Jumaeva together with
+Formalizes Lemma 2.6 (Eq. (2.2)) of Fayziev–Jumaeva together with
 the uniform $\ell^2$-tail estimates used in Section 3 to establish continuity and operator-domain
 membership of the eigenfunction expansion on $(0, T]$ and $[0, T]$.
 
 ## Main declarations
 
-* `Papers.«arxiv-2505.08252».exists_tsum_norm_sq_inner_tail_lt_of_isCompact`: Dini-type uniform
+* `Papers.arxiv_2505_08252.exists_tsum_norm_sq_inner_tail_lt_of_isCompact`: Dini-type uniform
   $\ell^2$-tail convergence on compact subsets of a Hilbert space.
-* `Papers.«arxiv-2505.08252».continuousOn_of_continuousOn_rpow_apply`: graph-norm continuity
+* `Papers.arxiv_2505_08252.continuousOn_of_continuousOn_rpow_apply`: graph-norm continuity
   transfer from $D(A^\varepsilon)$ to $H$.
-* `Papers.«arxiv-2505.08252».tsum_norm_mul_rpow_mittagLeffler_integral_tail_le`,
-  `Papers.«arxiv-2505.08252».tsum_norm_mul_rpow_mittagLeffler_integral_le`,
-  `Papers.«arxiv-2505.08252».exists_tsum_norm_mul_rpow_mittagLeffler_integral_tail_lt`:
-  Lemma 2.6 (`\label{Lemma6}`, `\label{epsiloneq}`) and its uniform $\ell^2$-tail form on
+* `Papers.arxiv_2505_08252.tsum_norm_mul_rpow_mittagLeffler_integral_tail_le`,
+  `Papers.arxiv_2505_08252.tsum_norm_mul_rpow_mittagLeffler_integral_le`,
+  `Papers.arxiv_2505_08252.exists_tsum_norm_mul_rpow_mittagLeffler_integral_tail_lt`:
+  Lemma 2.6 (Eq. (2.2)) and its uniform $\ell^2$-tail form on
   $[0, T]$ ($AS_j^3$ and $K_3(t)$ in Section 3).
 
 ## Source correspondence
 
-* `main.tex`: Section 2 (`\label{Lemma6}`, `\label{epsiloneq}`),
-  Section 3 (`\label{Asj}`, `\label{yig2}`, `\label{deralpha}`).
+* `main.tex`: Section 2 (Lemma 2.6, Eq. (2.2)),
+  Section 3 (Eq. (3.4), Eq. (3.6), Eq. (3.7)).
 -/
 
 public section
@@ -135,23 +138,23 @@ end UniformTailCompact
 
 section EnergyEstimates
 
-/-- Positive constant $C_{\alpha, \mu, \varepsilon} > 0$ from Lemma 2.2 (`\label{Lemma2}`)
+/-- Positive constant $C_{\alpha, \mu, \varepsilon} > 0$ from Lemma 2.2
 satisfying $|t^{\alpha - 1} E_{\alpha, \mu}(-\lambda t^\alpha)| \le C \lambda^{\varepsilon - 1}
 t^{\varepsilon \alpha - 1}$. -/
-def mlRpowConst {α : ℝ} (hα : α ∈ Ioo 0 1) (μ : ℝ) {ε : ℝ} (hε : ε ∈ Ioo 0 1) : ℝ :=
-  Classical.choose (Complex.exists_norm_rpow_mul_mittagLeffler_neg_le hα (μ : ℂ) hε)
+def mlRpowConst {α : ℝ} (hα : α ∈ Ioo 0 1) (μ : ℂ) {ε : ℝ} (hε : ε ∈ Ioo 0 1) : ℝ :=
+  Classical.choose (Complex.exists_norm_rpow_mul_mittagLeffler_neg_le hα μ hε)
 
-theorem mlRpowConst_pos {α : ℝ} (hα : α ∈ Ioo 0 1) (μ : ℝ) {ε : ℝ} (hε : ε ∈ Ioo 0 1) :
+theorem mlRpowConst_pos {α : ℝ} (hα : α ∈ Ioo 0 1) (μ : ℂ) {ε : ℝ} (hε : ε ∈ Ioo 0 1) :
     0 < mlRpowConst hα μ hε :=
-  (Classical.choose_spec (Complex.exists_norm_rpow_mul_mittagLeffler_neg_le hα (μ : ℂ) hε)).1
+  (Classical.choose_spec (Complex.exists_norm_rpow_mul_mittagLeffler_neg_le hα μ hε)).1
 
-theorem mlRpowConst_spec {α : ℝ} (hα : α ∈ Ioo 0 1) (μ : ℝ) {ε : ℝ} (hε : ε ∈ Ioo 0 1)
+theorem mlRpowConst_spec {α : ℝ} (hα : α ∈ Ioo 0 1) (μ : ℂ) {ε : ℝ} (hε : ε ∈ Ioo 0 1)
     {lam t : ℝ} (hlam : 0 < lam) (ht : 0 < t) :
     ‖((t ^ (α - 1) : ℝ) : ℂ) *
-        Complex.mittagLeffler (α : ℂ) (μ : ℂ) (-((lam * t ^ α : ℝ) : ℂ))‖ ≤
+        Complex.mittagLeffler (α : ℂ) μ (-((lam * t ^ α : ℝ) : ℂ))‖ ≤
       mlRpowConst hα μ hε * lam ^ (ε - 1) * t ^ (ε * α - 1) :=
   (Classical.choose_spec
-    (Complex.exists_norm_rpow_mul_mittagLeffler_neg_le hα (μ : ℂ) hε)).2 hlam ht
+    (Complex.exists_norm_rpow_mul_mittagLeffler_neg_le hα μ hε)).2 hlam ht
 
 /-- Continuity of `t ↦ A^ε ⟨f t, hf_dom t ht⟩` on `[0, T]` implies `ContinuousOn f (Icc 0 T)`
 when eigenvalues satisfy `0 < c₀ ≤ lam k` and `0 ≤ ε`. -/
@@ -184,8 +187,8 @@ theorem continuousOn_of_continuousOn_rpow_apply {H : Type*} [NormedAddCommGroup 
   rw [hsub_eq] at hcoerc
   exact (mul_lt_mul_iff_of_pos_left hc_pos).1 (lt_of_le_of_lt hcoerc hdist)
 
-/-- **Tail version of Lemma 2.6** (`\label{Lemma6}`, `\label{epsiloneq}`): for $\alpha, \varepsilon
-\in (0, 1)$, $\mu > 0$, $T \ge 0$, positive eigenvalues $\lambda_k > 0$, continuous
+/-- **Tail version of Lemma 2.6** (Eq. (2.2)): for $\alpha, \varepsilon
+\in (0, 1)$, $\mu \in \mathbb{C}$, $T \ge 0$, positive eigenvalues $\lambda_k > 0$, continuous
 $f \in C([0, T]; H)$ with $f(s) \in D(A^\varepsilon)$ and tail $D(A^\varepsilon)$-energy bounded by
 $M^2$, the shifted $\ell^2$ sum starting at index $N$ is bounded by
 $(C T^{\varepsilon \alpha} / (\varepsilon \alpha))^2 M^2$. -/
@@ -194,18 +197,18 @@ theorem tsum_norm_mul_rpow_mittagLeffler_integral_tail_le {H : Type*} [NormedAdd
     (hA_nn : A.IsNonnegative) (v : HilbertBasis ℕ ℂ H) {lam : ℕ → ℝ}
     (hv : ∀ k : ℕ, ∃ hk : v k ∈ A.domain, A ⟨v k, hk⟩ = (lam k : ℂ) • v k)
     (hlam : ∀ k : ℕ, 0 < lam k) {α ε T M : ℝ} (hα : α ∈ Ioo 0 1) (hε : ε ∈ Ioo 0 1)
-    (μ : ℝ) (hM : 0 ≤ M) {f : ℝ → H} (hf_cont : ContinuousOn f (Icc 0 T))
+    (μ : ℂ) (hM : 0 ≤ M) {f : ℝ → H} (hf_cont : ContinuousOn f (Icc 0 T))
     (hf_dom : ∀ s ∈ Icc 0 T, f s ∈ (A.rpow hA hA_nn ε).domain) (N : ℕ)
     (hM_bd : ∀ s ∈ Icc 0 T,
       ∑' k : ℕ, (lam (k + N)) ^ (2 * ε) * ‖⟪v (k + N), f s⟫_ℂ‖ ^ 2 ≤ M ^ 2)
     {t : ℝ} (ht : t ∈ Icc 0 T) :
     Summable (fun k : ℕ ↦ ‖(lam (k + N) : ℂ) * ∫ η in (0 : ℝ)..t,
       ((t - η) ^ (α - 1) : ℝ) •
-        (Complex.mittagLeffler (α : ℂ) (μ : ℂ) (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ)) *
+        (Complex.mittagLeffler (α : ℂ) μ (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ)) *
           ⟪v (k + N), f η⟫_ℂ)‖ ^ 2) ∧
     ∑' k : ℕ, ‖(lam (k + N) : ℂ) * ∫ η in (0 : ℝ)..t,
       ((t - η) ^ (α - 1) : ℝ) •
-        (Complex.mittagLeffler (α : ℂ) (μ : ℂ) (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ)) *
+        (Complex.mittagLeffler (α : ℂ) μ (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ)) *
           ⟪v (k + N), f η⟫_ℂ)‖ ^ 2 ≤
       (mlRpowConst hα μ hε * T ^ (ε * α) / (ε * α)) ^ 2 * M ^ 2 := by
   let C : ℝ := mlRpowConst hα μ hε
@@ -218,7 +221,7 @@ theorem tsum_norm_mul_rpow_mittagLeffler_integral_tail_le {H : Type*} [NormedAdd
   · have hεα : 0 < ε * α := mul_pos hε.1 hα.1
     let g : ℕ → ℝ → ℂ := fun k η ↦ (lam (k + N) : ℂ) *
       (((t - η) ^ (α - 1) : ℝ) •
-        (Complex.mittagLeffler (α : ℂ) (μ : ℂ) (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ)) *
+        (Complex.mittagLeffler (α : ℂ) μ (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ)) *
           ⟪v (k + N), f η⟫_ℂ))
     have hg_int : ∀ k : ℕ, IntegrableOn (g k) (Ioo 0 t) := by
       intro k
@@ -228,13 +231,13 @@ theorem tsum_norm_mul_rpow_mittagLeffler_integral_tail_le {H : Type*} [NormedAdd
       have hpow_cont : ContinuousOn (fun η : ℝ ↦ (t - η) ^ α) (Icc 0 t) :=
         (continuous_const.sub continuous_id).continuousOn.rpow_const fun _ _ ↦ Or.inr hα.1.le
       have hml_cont : ContinuousOn (fun η : ℝ ↦
-          Complex.mittagLeffler (α : ℂ) (μ : ℂ) (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ)))
+          Complex.mittagLeffler (α : ℂ) μ (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ)))
           (Icc 0 t) :=
         (Complex.differentiable_mittagLeffler (by simpa using hα.1) _).continuous.comp_continuousOn
           ((Complex.ofRealCLM.continuous.comp_continuousOn
             (continuousOn_const.mul hpow_cont)).neg)
       let hrest : ℝ → ℂ := fun η ↦ (lam (k + N) : ℂ) *
-        (Complex.mittagLeffler (α : ℂ) (μ : ℂ) (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ)) *
+        (Complex.mittagLeffler (α : ℂ) μ (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ)) *
           ⟪v (k + N), f η⟫_ℂ)
       have hrest_cont : ContinuousOn hrest (Icc 0 t) :=
         continuousOn_const.mul (hml_cont.mul hfk_cont)
@@ -259,23 +262,23 @@ theorem tsum_norm_mul_rpow_mittagLeffler_integral_tail_le {H : Type*} [NormedAdd
       have hlam_pos : 0 < lam (k + N) := hlam (k + N)
       dsimp only [g]
       have hnorm_eq : ‖(lam (k + N) : ℂ) * (((t - η) ^ (α - 1) : ℝ) •
-            (Complex.mittagLeffler (α : ℂ) (μ : ℂ) (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ)) *
+            (Complex.mittagLeffler (α : ℂ) μ (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ)) *
               ⟪v (k + N), f η⟫_ℂ))‖ =
           lam (k + N) * ‖((t - η) ^ (α - 1) : ℝ) *
-            Complex.mittagLeffler (α : ℂ) (μ : ℂ) (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ))‖ *
+            Complex.mittagLeffler (α : ℂ) μ (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ))‖ *
             ‖⟪v (k + N), f η⟫_ℂ‖ := by
         rw [Complex.real_smul, norm_mul, norm_mul, norm_mul, norm_mul, Complex.norm_real,
           Real.norm_of_nonneg hlam_pos.le]; ring
       rw [hnorm_eq]
       have hbd1 : ‖((t - η) ^ (α - 1) : ℝ) *
-            Complex.mittagLeffler (α : ℂ) (μ : ℂ) (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ))‖ ≤
+            Complex.mittagLeffler (α : ℂ) μ (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ))‖ ≤
           C * (lam (k + N)) ^ (ε - 1) * (t - η) ^ (ε * α - 1) :=
         mlRpowConst_spec hα μ hε hlam_pos hts
       have hmul_le : lam (k + N) * ‖((t - η) ^ (α - 1) : ℝ) *
-            Complex.mittagLeffler (α : ℂ) (μ : ℂ) (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ))‖ ≤
+            Complex.mittagLeffler (α : ℂ) μ (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ))‖ ≤
           (C * (t - η) ^ (ε * α - 1)) * (lam (k + N)) ^ ε := by
         calc lam (k + N) * ‖((t - η) ^ (α - 1) : ℝ) *
-              Complex.mittagLeffler (α : ℂ) (μ : ℂ) (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ))‖
+              Complex.mittagLeffler (α : ℂ) μ (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ))‖
             ≤ lam (k + N) * (C * (lam (k + N)) ^ (ε - 1) * (t - η) ^ (ε * α - 1)) :=
               mul_le_mul_of_nonneg_left hbd1 hlam_pos.le
           _ = C * (t - η) ^ (ε * α - 1) * (lam (k + N) * (lam (k + N)) ^ (ε - 1)) := by ring
@@ -283,14 +286,14 @@ theorem tsum_norm_mul_rpow_mittagLeffler_integral_tail_le {H : Type*} [NormedAdd
               rw [← Real.rpow_one_add' hlam_pos.le (by linarith [hε.1]),
                 show 1 + (ε - 1) = ε by ring]
       have hnorm_le : lam (k + N) * ‖((t - η) ^ (α - 1) : ℝ) *
-            Complex.mittagLeffler (α : ℂ) (μ : ℂ) (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ))‖ *
+            Complex.mittagLeffler (α : ℂ) μ (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ))‖ *
             ‖⟪v (k + N), f η⟫_ℂ‖ ≤
           (C * (t - η) ^ (ε * α - 1)) * ((lam (k + N)) ^ ε * ‖⟪v (k + N), f η⟫_ℂ‖) := by
         calc _ ≤ ((C * (t - η) ^ (ε * α - 1)) * (lam (k + N)) ^ ε) * ‖⟪v (k + N), f η⟫_ℂ‖ :=
               mul_le_mul_of_nonneg_right hmul_le (norm_nonneg _)
           _ = _ := by ring
       calc (lam (k + N) * ‖((t - η) ^ (α - 1) : ℝ) *
-              Complex.mittagLeffler (α : ℂ) (μ : ℂ) (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ))‖ *
+              Complex.mittagLeffler (α : ℂ) μ (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ))‖ *
               ‖⟪v (k + N), f η⟫_ℂ‖) ^ 2
           ≤ ((C * (t - η) ^ (ε * α - 1)) * ((lam (k + N)) ^ ε * ‖⟪v (k + N), f η⟫_ℂ‖)) ^ 2 :=
             pow_le_pow_left₀ (by positivity) hnorm_le 2
@@ -338,7 +341,7 @@ theorem tsum_norm_mul_rpow_mittagLeffler_integral_tail_le {H : Type*} [NormedAdd
       hg_int (ae_restrict_of_forall_mem measurableSet_Ioo hsum_pt) hB_int hB_le
     have hint_eq : ∀ k : ℕ, (∫ η in Ioo 0 t, g k η) = (lam (k + N) : ℂ) *
         ∫ η in (0 : ℝ)..t, ((t - η) ^ (α - 1) : ℝ) •
-          (Complex.mittagLeffler (α : ℂ) (μ : ℂ) (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ)) *
+          (Complex.mittagLeffler (α : ℂ) μ (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ)) *
             ⟪v (k + N), f η⟫_ℂ) := fun k ↦ by
       rw [intervalIntegral.integral_of_le ht_pos.le, integral_Ioc_eq_integral_Ioo,
         ← integral_const_mul]
@@ -353,7 +356,7 @@ theorem tsum_norm_mul_rpow_mittagLeffler_integral_tail_le {H : Type*} [NormedAdd
     refine ⟨hsumm_g.congr fun k ↦ by rw [hint_eq k], ?_⟩
     calc ∑' k : ℕ, ‖(lam (k + N) : ℂ) * ∫ η in (0 : ℝ)..t,
             ((t - η) ^ (α - 1) : ℝ) •
-              (Complex.mittagLeffler (α : ℂ) (μ : ℂ) (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ)) *
+              (Complex.mittagLeffler (α : ℂ) μ (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ)) *
                 ⟪v (k + N), f η⟫_ℂ)‖ ^ 2
         = ∑' k : ℕ, ‖∫ η in Ioo 0 t, g k η‖ ^ 2 := tsum_congr fun k ↦ by rw [hint_eq k]
       _ ≤ (∫ η in Ioo 0 t, B η) ^ 2 := hmink
@@ -361,8 +364,8 @@ theorem tsum_norm_mul_rpow_mittagLeffler_integral_tail_le {H : Type*} [NormedAdd
       _ ≤ (C * M * (T ^ (ε * α) / (ε * α))) ^ 2 := by gcongr
       _ = (C * T ^ (ε * α) / (ε * α)) ^ 2 * M ^ 2 := by ring
 
-/-- **Lemma 2.6** (`\label{Lemma6}`, `\label{epsiloneq}`): for $\alpha, \varepsilon \in (0, 1)$,
-$\mu \in \mathbb{R}$, $T \ge 0$, positive eigenvalues $\lambda_k > 0$, and
+/-- **Lemma 2.6** (Eq. (2.2)): for $\alpha, \varepsilon \in (0, 1)$,
+$\mu \in \mathbb{C}$, $T \ge 0$, positive eigenvalues $\lambda_k > 0$, and
 $f \in C([0, T]; D(A^\varepsilon))$ with $\sup_{s \in [0, T]} \|A^\varepsilon f(s)\| \le M$,
 $$\sum_{k=0}^\infty \left\| \lambda_k \int_0^t (t - \eta)^{\alpha - 1}
   E_{\alpha, \mu}(-\lambda_k(t - \eta)^\alpha) \langle v_k, f(\eta) \rangle\,\mathrm{d}\eta
@@ -372,20 +375,21 @@ theorem tsum_norm_mul_rpow_mittagLeffler_integral_le {H : Type*} [NormedAddCommG
     [InnerProductSpace ℂ H] [CompleteSpace H] {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A)
     (hA_nn : A.IsNonnegative) (v : HilbertBasis ℕ ℂ H) {lam : ℕ → ℝ}
     (hv : ∀ k : ℕ, ∃ hk : v k ∈ A.domain, A ⟨v k, hk⟩ = (lam k : ℂ) • v k)
-    (hlam : ∀ k : ℕ, 0 < lam k) {α ε T M : ℝ} (hα : α ∈ Ioo 0 1) (hε : ε ∈ Ioo 0 1)
-    (μ : ℝ) (hM : 0 ≤ M) {f : ℝ → H} (hf_cont : ContinuousOn f (Icc 0 T))
-    (hf_dom : ∀ s ∈ Icc 0 T, f s ∈ (A.rpow hA hA_nn ε).domain)
-    (hM_bd : ∀ s, (hs : s ∈ Icc 0 T) → ‖A.rpow hA hA_nn ε ⟨f s, hf_dom s hs⟩‖ ≤ M) :
-    ∃ C_ε > 0, ∀ {t : ℝ}, t ∈ Icc 0 T →
-      Summable (fun k : ℕ ↦ ‖(lam k : ℂ) * ∫ η in (0 : ℝ)..t,
-        ((t - η) ^ (α - 1) : ℝ) •
-          (Complex.mittagLeffler (α : ℂ) (μ : ℂ) (-((lam k * (t - η) ^ α : ℝ) : ℂ)) *
-            ⟪v k, f η⟫_ℂ)‖ ^ 2) ∧
-      ∑' k : ℕ, ‖(lam k : ℂ) * ∫ η in (0 : ℝ)..t,
-        ((t - η) ^ (α - 1) : ℝ) •
-          (Complex.mittagLeffler (α : ℂ) (μ : ℂ) (-((lam k * (t - η) ^ α : ℝ) : ℂ)) *
-            ⟪v k, f η⟫_ℂ)‖ ^ 2 ≤ C_ε * M ^ 2 := by
-  refine ⟨(mlRpowConst hα μ hε * T ^ (ε * α) / (ε * α)) ^ 2 + 1, by positivity, fun {t} ht ↦ ?_⟩
+    (hlam : ∀ k : ℕ, 0 < lam k) {α ε T : ℝ} (hα : α ∈ Ioo 0 1) (hε : ε ∈ Ioo 0 1) (μ : ℂ) :
+    ∃ C_ε > 0, ∀ {M : ℝ}, 0 ≤ M → ∀ {f : ℝ → H}, ContinuousOn f (Icc 0 T) →
+      (hf_dom : ∀ s ∈ Icc 0 T, f s ∈ (A.rpow hA hA_nn ε).domain) →
+      (∀ s, (hs : s ∈ Icc 0 T) → ‖A.rpow hA hA_nn ε ⟨f s, hf_dom s hs⟩‖ ≤ M) →
+      ∀ {t : ℝ}, t ∈ Icc 0 T →
+        Summable (fun k : ℕ ↦ ‖(lam k : ℂ) * ∫ η in (0 : ℝ)..t,
+          ((t - η) ^ (α - 1) : ℝ) •
+            (Complex.mittagLeffler (α : ℂ) μ (-((lam k * (t - η) ^ α : ℝ) : ℂ)) *
+              ⟪v k, f η⟫_ℂ)‖ ^ 2) ∧
+        ∑' k : ℕ, ‖(lam k : ℂ) * ∫ η in (0 : ℝ)..t,
+          ((t - η) ^ (α - 1) : ℝ) •
+            (Complex.mittagLeffler (α : ℂ) μ (-((lam k * (t - η) ^ α : ℝ) : ℂ)) *
+              ⟪v k, f η⟫_ℂ)‖ ^ 2 ≤ C_ε * M ^ 2 := by
+  refine ⟨(mlRpowConst hα μ hε * T ^ (ε * α) / (ε * α)) ^ 2 + 1, by positivity,
+    fun {M} hM {f} hf_cont hf_dom hM_bd {t} ht ↦ ?_⟩
   obtain ⟨hsumm, hle⟩ := tsum_norm_mul_rpow_mittagLeffler_integral_tail_le hA hA_nn
     v hv hlam hα hε μ hM hf_cont hf_dom 0 (fun s hs ↦ by
       simp only [add_zero]
@@ -402,7 +406,7 @@ theorem exists_tsum_norm_mul_rpow_mittagLeffler_integral_tail_lt {H : Type*}
     (hA : IsSelfAdjoint A) (hA_nn : A.IsNonnegative) (v : HilbertBasis ℕ ℂ H) {lam : ℕ → ℝ}
     (hv : ∀ k : ℕ, ∃ hk : v k ∈ A.domain, A ⟨v k, hk⟩ = (lam k : ℂ) • v k)
     (hlam : ∀ k : ℕ, 0 < lam k) {α ε T : ℝ} (hα : α ∈ Ioo 0 1) (hε : ε ∈ Ioo 0 1)
-    (μ : ℝ) {f : ℝ → H} (hf_cont : ContinuousOn f (Icc 0 T))
+    (μ : ℂ) {f : ℝ → H} (hf_cont : ContinuousOn f (Icc 0 T))
     (hf_dom : ∀ s ∈ Icc 0 T, f s ∈ (A.rpow hA hA_nn ε).domain)
     (hf_rpow_cont : ContinuousOn (fun s ↦ if hs : s ∈ Icc 0 T then
       A.rpow hA hA_nn ε ⟨f s, hf_dom s hs⟩ else 0) (Icc 0 T))
@@ -410,7 +414,7 @@ theorem exists_tsum_norm_mul_rpow_mittagLeffler_integral_tail_lt {H : Type*}
     ∃ N : ℕ, ∀ t ∈ Icc 0 T,
       ∑' k : ℕ, ‖(lam (k + N) : ℂ) * ∫ η in (0 : ℝ)..t,
         ((t - η) ^ (α - 1) : ℝ) •
-          (Complex.mittagLeffler (α : ℂ) (μ : ℂ) (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ)) *
+          (Complex.mittagLeffler (α : ℂ) μ (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ)) *
             ⟪v (k + N), f η⟫_ℂ)‖ ^ 2 < δ := by
   rcases lt_or_ge T 0 with hT_neg | hT
   · exact ⟨0, fun t ht ↦ False.elim (not_le_of_gt hT_neg (ht.1.trans ht.2))⟩

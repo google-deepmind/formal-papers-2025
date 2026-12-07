@@ -15,8 +15,8 @@ public import PaperLib.Analysis.ODE.DistributionalDampedJump
 public import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Integral.IntegrableOn
-public import Papers.arxiv_2501_00820.Preliminaries
 
+import Papers.arxiv_2501_00820.Preliminaries
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
@@ -28,9 +28,9 @@ import TauCeti.Analysis.Distribution.TestFunction.PartitionOfUnity
 /-!
 # Distributional Closed-Loop PID Differential Equations and Jump Bridge
 
-Formalizes the Section 7 distributional time-domain closed-loop ODEs (`\ref{model:general}` and
-`\ref{eq:first_order}`, `ms.tex`, lines 700–762) and the Section 8 Remark `\ref{rem:nonzero}`
-/ Example 1 jump analysis (`ms.tex`, lines 867–940) from `arXiv:2501.00820`:
+Formalizes the Section 7 distributional time-domain closed-loop ODEs (Equations (8) and (9),
+`ms.tex`, lines 731–751) and the Section 8 Remark 4 / Example 1 jump analysis
+(`ms.tex`, lines 895–998) from `arXiv:2501.00820`:
 - Tempered (`𝓢'(ℝ, ℂ)`) and classical (`𝓓'((⊤ : Opens ℝ), ℂ)`) Dirac derivatives, Heaviside step,
   causal and polynomial-growth embeddings (`realSolTempered`, `realSolDist`), and `k`-th
   distributional derivative formulas for causal `C^k` functions.
@@ -51,15 +51,14 @@ Formalizes the Section 7 distributional time-domain closed-loop ODEs (`\ref{mode
 
 ## Source correspondence
 
-- `ms.tex`, Section 7 (lines 700–762), eqs. `\ref{model:general}`
-  and `\ref{eq:first_order}`, and Section 8 Remark `\ref{rem:nonzero}` (lines 867–940).
+- `ms.tex`, Section 7 (lines 731–751), Equations (8)–(9), and Section 8 Remark 4 (lines 895–998).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -73,7 +72,7 @@ namespace Papers.arxiv_2501_00820
 section DistributionalPID
 
 /-- The `k`-th Dirac derivative `δ^(k)` at `0` in `𝓢'(ℝ, ℂ)`. -/
-def realDiracDeriv (k : ℕ) : 𝓢'(ℝ, ℂ) :=
+@[expose] def realDiracDeriv (k : ℕ) : 𝓢'(ℝ, ℂ) :=
   TemperedDistribution.realToFin1CLE.symm (TemperedDistribution.diracDeriv1D k)
 
 theorem realDiracDeriv_def (k : ℕ) :
@@ -160,7 +159,7 @@ theorem exists_schwartz_eq_cexp_nhds_zero (s : ℂ) :
   exact ⟨φ, hφ_ev, fun k ↦ realDiracDeriv_apply_eq_pow k s hφ_ev⟩
 
 /-- The `k`-th Dirac derivative `δ^(k)` at `0` in `𝓓'((⊤ : Opens ℝ), ℂ)`. -/
-def realDistDiracDeriv (k : ℕ) : 𝓓'((⊤ : Opens ℝ), ℂ) :=
+@[expose] def realDistDiracDeriv (k : ℕ) : 𝓓'((⊤ : Opens ℝ), ℂ) :=
   Distribution.mapCLM Complex.ofRealCLM (Distribution.deltaDeriv (0 : ℝ) k)
 
 theorem realDistDiracDeriv_def (k : ℕ) :
@@ -202,7 +201,7 @@ theorem iterate_lineDerivOp_realDistDiracDeriv (j k : ℕ) :
   | succ j ih => rw [Function.iterate_succ_apply', ih, lineDerivOp_realDistDiracDeriv, add_assoc]
 
 /-- The 1D Heaviside step distribution embedded in `𝓓'((⊤ : Opens ℝ), ℂ)`. -/
-def realDistHeaviside : 𝓓'((⊤ : Opens ℝ), ℂ) :=
+@[expose] def realDistHeaviside : 𝓓'((⊤ : Opens ℝ), ℂ) :=
   TemperedDistribution.toDistributionLM TemperedDistribution.heavisideReal
 
 theorem realDistHeaviside_def :
@@ -236,7 +235,7 @@ private theorem toDistributionLM_iterate_lineDerivOp (k : ℕ) (T : 𝓢'(ℝ, �
       Function.iterate_succ_apply']
 
 /-- Causal truncation `t ↦ if 0 ≤ t then y t else 0` (`y(t) η(t)`). -/
-def causal (y : ℝ → ℝ) (t : ℝ) : ℝ :=
+@[expose] def causal (y : ℝ → ℝ) (t : ℝ) : ℝ :=
   if 0 ≤ t then y t else 0
 
 theorem causal_def (y : ℝ → ℝ) (t : ℝ) :
@@ -288,7 +287,7 @@ theorem polyBound_causal {y : ℝ → ℝ} {C : ℝ} {m : ℕ}
     exact mul_nonneg (le_max_right C 0) (by positivity)
 
 /-- Predicate asserting that `y : ℝ → ℝ` is measurable and has polynomial growth on `ℝ`. -/
-def HasPolyGrowth (y : ℝ → ℝ) : Prop :=
+@[expose] def HasPolyGrowth (y : ℝ → ℝ) : Prop :=
   AEStronglyMeasurable y volume ∧ ∃ C : ℝ, ∃ m : ℕ, ∀ t : ℝ, |y t| ≤ C * (1 + |t|) ^ m
 
 theorem hasPolyGrowth_def (y : ℝ → ℝ) :
@@ -333,7 +332,7 @@ private lemma locallyIntegrable_of_hasPolyGrowth {y : ℝ → ℝ} (hy : HasPoly
           (le_max_right C 0)
 
 /-- Continuous linear functional `φ ↦ ∫ (y t : ℂ) * φ t` for `y` of polynomial growth. -/
-def temperedFunctional (y : ℝ → ℝ) (hy : HasPolyGrowth y) : 𝓢(ℝ, ℂ) →L[ℂ] ℂ := by
+@[expose] def temperedFunctional (y : ℝ → ℝ) (hy : HasPolyGrowth y) : 𝓢(ℝ, ℂ) →L[ℂ] ℂ := by
   have hy_meas : AEStronglyMeasurable y volume := hy.1
   let C : ℝ := Classical.choose hy.2
   let m : ℕ := Classical.choose (Classical.choose_spec hy.2)
@@ -413,7 +412,7 @@ theorem realSolTempered_apply {y : ℝ → ℝ} (hy_meas : AEStronglyMeasurable 
   exact temperedFunctional_apply y h φ
 
 /-- Classical distribution on `ℝ` associated to a locally integrable real-valued function `y`. -/
-def realSolDist (y : ℝ → ℝ) : 𝓓'((⊤ : Opens ℝ), ℂ) :=
+@[expose] def realSolDist (y : ℝ → ℝ) : 𝓓'((⊤ : Opens ℝ), ℂ) :=
   Distribution.ofFun (⊤ : Opens ℝ) (fun t : ℝ ↦ (y t : ℂ)) volume ⊤
 
 theorem realSolDist_def (y : ℝ → ℝ) :
@@ -503,7 +502,7 @@ end DistributionalPID
 end Papers.arxiv_2501_00820
 end
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -1150,7 +1149,7 @@ theorem closedLoopPwlDistSol_one_of_isDistributionalDampedSecondOrderSol
   push_cast at hcast
   linear_combination -hcast
 
-/-! #### Concrete Closed-Loop Example 1 Witness (`ms.tex`, lines 867–919) -/
+/-! #### Concrete Closed-Loop Example 1 Witness (`ms.tex`, lines 895–998) -/
 
 /-- Exact closed-loop unit-step response from Example 1 (`a₀ = 2, K_p = 2.4, K_i = 4.0,
 K_d = 0.25, b = 0`):

@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir Fanaskov, Vladislav Trifonov,
    Alexander Rudikov, Ekaterina Muravleva, Ivan Oseledets, "Deep Learning for Subspace
-   Regression", arXiv:2509.23249 (v1), https://arxiv.org/abs/2509.23249. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Regression", arXiv:2509.23249 (v4), https://arxiv.org/abs/2509.23249. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -31,8 +31,8 @@ import PaperLib.Analysis.Matrix.MatrixQR
 /-!
 # Core Definitions and Carrier Bridges for Subspace Regression
 
-This module defines the shared mathematical objects for `Papers.«arxiv-2509.23249»`
-("Deep Learning for Subspace Regression", `arXiv:2509.23249v1`), bridging tall full-rank
+This module defines the shared mathematical objects for `Papers.arxiv_2509_23249`
+("Deep Learning for Subspace Regression", `arXiv:2509.23249v4`), bridging tall full-rank
 matrices in `ℝ^{n × k}` to `TauCeti.finiteFullRankFrame`, `TauCeti.finiteOrthonormalFrame`,
 and `TauCeti.finiteGrassmannian`.
 
@@ -56,15 +56,15 @@ and `TauCeti.finiteGrassmannian`.
   `grassmannianOfMatrix`.
 - Section 2.2.1 (`subreg.tex:123-131`, Theorem 1 & footnote): `IsReducedQR`,
   `frobeniusSq`, `orthProjector`, `loss1OfQR`, `loss1`, `loss2`.
-- Section 2.3 (`subreg.tex:149-168`, (6) & Theorem 3): `ModeIndex`, `IsPosCoeffs`,
+- Section 2.3 (`subreg.tex:149-168`, (7) & Theorem 3): `ModeIndex`, `IsPosCoeffs`,
   `eigenfun`, `eigenEnergy`, `IsEigenOrdering`, `eigenvectorAt`, `eigenspaceUpTo`,
   `countFk`, `countGk`, `unionSubspaceW`.
 
 ## Formalization notes
 
 None in this core definitions file; compiled statement discrepancies are tracked in
-`README.md#formalization-notes`
-and proved in `LossFunctions.lean` and `ParametricEigenproblemRefutations.lean`.
+`README.md#formalization-notes` and proved in `LossFunctions.lean` and
+`ParametricEigenproblemRefutations.lean`.
 -/
 
 public section
@@ -491,7 +491,7 @@ noncomputable def eigenfun (D : ℕ) (i : ModeIndex D) (x : Fin D → ℝ) : ℝ
 theorem eigenfun_def (D : ℕ) (i : ModeIndex D) (x : Fin D → ℝ) :
     eigenfun D i x = ∏ j : Fin D, Real.sin (Real.pi * (i j : ℝ) * x j) := (rfl)
 
-/-- Eigenvalue `λ_{i₁,...,i_D}(a) = ∑ j, a_j * (π * i_j)^2` of (6). -/
+/-- Eigenvalue `λ_{i₁,...,i_D}(a) = ∑ j, a_j * (π * i_j)^2` of (7). -/
 noncomputable def eigenEnergy (D : ℕ) (a : Fin D → ℝ) (i : ModeIndex D) : ℝ :=
   ∑ j : Fin D, a j * (Real.pi * (i j : ℝ)) ^ 2
 

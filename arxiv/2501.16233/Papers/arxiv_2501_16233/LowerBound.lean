@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. Sunil Chandran, Jinia Ghosh,
-   "Boxicity and Cubicity of Divisor Graphs and Power Graphs", arXiv:2501.16233 (v1),
+   "Boxicity and Cubicity of Divisor Graphs and Power Graphs", arXiv:2501.16233 (v2),
    https://arxiv.org/abs/2501.16233. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Linarith
 
 This module formalizes Section 4 and the lower-bound results of L. Sunil Chandran and Jinia Ghosh,
 *"Boxicity and Cubicity of Divisor Graphs and Power Graphs"*
-([arXiv:2501.16233v1](https://arxiv.org/abs/2501.16233)), establishing lower bounds on the
+([arXiv:2501.16233v2](https://arxiv.org/abs/2501.16233)), establishing lower bounds on the
 boxicity and cubicity of $\mathrm{TCC}(m_1, \dots, m_d)$ and $\mathrm{TC}(H_s)$:
 
 1. Universal-vertex join decomposition of $\mathrm{TC}(H_s)$ and invariance

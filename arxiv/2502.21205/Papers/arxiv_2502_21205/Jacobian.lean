@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Gian Paolo Leonardi and Giacomo Vianello, "Stability of axial free-boundary hyperplanes in
-circular cones", arXiv:2502.21205, https://arxiv.org/abs/2502.21205 (DOI:
+circular cones", arXiv:2502.21205v3, https://arxiv.org/abs/2502.21205 (DOI:
 https://doi.org/10.1007/s00526-025-03145-9). Original paper copyright (c) 2025 the authors,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ import Mathlib.Analysis.Calculus.Rademacher
 import TauCeti.Analysis.InnerProductSpace.NormDet
 
 /-!
-# Flow Partial Derivatives and Jacobian Expansion in Circular Cones (`arXiv:2502.21205`)
+# Flow Partial Derivatives and Jacobian Expansion in Circular Cones (`arXiv:2502.21205v3`)
 
 Computes the Fréchet derivative and coordinate partial derivatives of the free-boundary-preserving
 deformation flow `Φ[f](x, t)` in the `(n + 1)`-dimensional circular cone `Ω_λ` (`n = d + 1`),
@@ -70,18 +70,18 @@ and records the `s = t²` difference-quotient asymptotics used for the second va
 ## Source correspondence
 
 * `ArXiv_resub_14_09_25.tex`:
-  * Section 3, `\Delta_f` and `\mathcal{H}^n(\Sigma \setminus \Delta_f) = 0`:
+  * Section 3, `Δ_f` and `ℋ^n(Σ \ Δ_f) = 0`:
     `Papers.arxiv_2502_21205.flowDiffSet`,
     `Papers.arxiv_2502_21205.ae_differentiableAt_and_sliceHoriz_ne_zero`,
     `Papers.arxiv_2502_21205.volume_coneSlice_diff_flowDiffSet_eq_zero`.
-  * Section 3,
-    `\label{eq:expr_de}`: `Papers.arxiv_2502_21205.partialDerivSlice`,
+  * Section 3, Eq. (3.5) (`ArXiv_resub_14_09_25.tex:357`):
+    `Papers.arxiv_2502_21205.partialDerivSlice`,
     `Papers.arxiv_2502_21205.flowAlpha`, `Papers.arxiv_2502_21205.flowBeta`,
     `Papers.arxiv_2502_21205.fderiv_deformationFlow_cone`,
     `Papers.arxiv_2502_21205.fderiv_deformationFlow_cone_castSucc`,
     `Papers.arxiv_2502_21205.fderiv_deformationFlow_cone_last`,
     `Papers.arxiv_2502_21205.fderiv_deformationFlow_cone_of_mem_flowDiffSet`.
-  * Section 3, `\label{eq:propbound}`: `Papers.arxiv_2502_21205.flowRemainder`,
+  * Section 3, Eq. (3.11) (`ArXiv_resub_14_09_25.tex:389`): `Papers.arxiv_2502_21205.flowRemainder`,
     `Papers.arxiv_2502_21205.flowJacobian_sq_eq_cone`,
     `Papers.arxiv_2502_21205.jacobian_sq_expansion`,
     `Papers.arxiv_2502_21205.sliceSupport_flowRemainder_subset`,
@@ -94,10 +94,10 @@ and records the `s = t²` difference-quotient asymptotics used for the second va
 
 ## Formalization Notes
 
-* In `\label{eq:de_i}` and `\label{eq:A_i}` of `arXiv:2502.21205`, the term expanding
-  `-∂_i ω_λ(x', 0) = -∂_i (λ |x'|)` is printed as `-λ x_i / |x|` rather than `-λ x_i / |x'|`, and
-  the singular set in `\Delta_f`, and `\label{eq:proplim}` is written with
-  `x ≠ 0` rather than `x' ≠ 0` (also `\label{eq:propbound}` divides by `t` rather than `|t|` for
+* In Eqs. (3.1) and (3.3) (`ArXiv_resub_14_09_25.tex:337–352`) of `arXiv:2502.21205v3`, the term
+  expanding `-∂_i ω_λ(x', 0) = -∂_i (λ |x'|)` is printed as `-λ x_i / |x|` rather than
+  `-λ x_i / |x'|`, and the singular set in `Δ_f` and Eqs. (3.9)–(3.10) is written with
+  `x ≠ 0` rather than `x' ≠ 0` (also Eq. (3.11) divides by `t` rather than `|t|` for
   negative `t`). On `Σ = coneSlice d lam` with `λ > 0`, every point with `x_i ≠ 0` has `|x| > |x'|`
   (`Papers.arxiv_2502_21205.sliceHoriz_div_norm_ne_div_norm_slice`,
   `Papers.arxiv_2502_21205.cone_de_i_literal_norm_counterexample`), and points on the vertical
@@ -108,7 +108,7 @@ and records the `s = t²` difference-quotient asymptotics used for the second va
   since `{x | x' = 0}` has measure zero in `ℝ^{d+1}` whenever `1 ≤ d` (`n ≥ 2`).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Measure Set TopologicalSpace Filter
 open scoped NNReal ENNReal Topology Gradient RealInnerProductSpace
@@ -130,7 +130,7 @@ noncomputable def partialDerivSlice (f : EuclideanSpace ℝ (Fin (d + 1)) → �
 /-- Definitional equation for `partialDerivSlice`. -/
 theorem partialDerivSlice_def (f : EuclideanSpace ℝ (Fin (d + 1)) → ℝ)
     (j : Fin (d + 1)) (x : EuclideanSpace ℝ (Fin (d + 1))) :
-    partialDerivSlice f j x = fderiv ℝ f x (EuclideanSpace.single j 1) :=
+    partialDerivSlice f j x = fderiv ℝ f x (EuclideanSpace.single j 1) := by
   rfl
 
 @[simp, grind =]
@@ -242,7 +242,7 @@ theorem flowAlpha_def (lam : ℝ) (f : EuclideanSpace ℝ (Fin (d + 1)) → ℝ)
             Real.sqrt (‖sliceHoriz x‖ ^ 2 + t ^ 2 * f x ^ 2) +
             sliceHoriz x i / Real.sqrt (‖sliceHoriz x‖ ^ 2 + t ^ 2 * f x ^ 2) -
             sliceHoriz x i / ‖sliceHoriz x‖))
-        j :=
+        j := by
   rfl
 
 @[simp, grind =]
@@ -287,7 +287,7 @@ noncomputable def flowBeta (f : EuclideanSpace ℝ (Fin (d + 1)) → ℝ)
 /-- Definitional equation for `flowBeta`. -/
 theorem flowBeta_def (f : EuclideanSpace ℝ (Fin (d + 1)) → ℝ)
     (j : Fin (d + 1)) (x : EuclideanSpace ℝ (Fin (d + 1))) (t : ℝ) :
-    flowBeta f j x t = t * partialDerivSlice f j x :=
+    flowBeta f j x t = t * partialDerivSlice f j x := by
   rfl
 
 @[simp]
@@ -305,7 +305,7 @@ noncomputable def flowRemainder (lam : ℝ) (f : EuclideanSpace ℝ (Fin (d + 1)
 theorem flowRemainder_def (lam : ℝ) (f : EuclideanSpace ℝ (Fin (d + 1)) → ℝ)
     (x : EuclideanSpace ℝ (Fin (d + 1))) (t : ℝ) :
     flowRemainder lam f x t =
-      jacobianRemainderExpr (fun j ↦ flowAlpha lam f j x t) (fun j ↦ flowBeta f j x t) :=
+      jacobianRemainderExpr (fun j ↦ flowAlpha lam f j x t) (fun j ↦ flowBeta f j x t) := by
   rfl
 
 @[simp]
@@ -372,7 +372,7 @@ noncomputable def flowDiffSet (lam : ℝ)
 theorem flowDiffSet_def (lam : ℝ) (f : EuclideanSpace ℝ (Fin (d + 1)) → ℝ) :
     flowDiffSet lam f =
       {x ∈ coneSlice d lam | sliceHoriz x ≠ 0 ∧ DifferentiableAt ℝ f x} ∪
-        (coneSlice d lam \ sliceSupport (coneProfile lam) f) :=
+        (coneSlice d lam \ sliceSupport (coneProfile lam) f) := by
   rfl
 
 /-- `flowDiffSet lam f` is contained in `coneSlice d lam`. -/
@@ -421,7 +421,7 @@ theorem ae_differentiableAt_and_sliceHoriz_ne_zero (hd : 1 ≤ d) (lam : ℝ) {L
   exact ⟨hdiff.congr_of_eventuallyEq hev, hne⟩
 
 /-- For `1 ≤ d` and `f` Lipschitz on `closure (coneSlice d lam)`, `coneSlice d lam \ Δ_f` has
-measure zero (`\mathcal{H}^n(\Sigma \setminus \Delta_f) = 0`). -/
+measure zero (`ℋ^n(Σ \ Δ_f) = 0`). -/
 theorem volume_coneSlice_diff_flowDiffSet_eq_zero (hd : 1 ≤ d) (lam : ℝ) {L : ℝ≥0}
     {f : EuclideanSpace ℝ (Fin (d + 1)) → ℝ}
     (hf_lip : LipschitzOnWith L f (closure (coneSlice d lam))) :
@@ -469,8 +469,8 @@ private theorem hasFDerivAt_deformationFlow_cone_aux (lam : ℝ)
     have h2 : 0 ≤ t ^ 2 * f x ^ 2 := by positivity
     linarith
   have hφ_ne : φ x ≠ 0 := (Real.sqrt_pos.1 hφ_pos).ne'
-  have hψ_deriv : HasFDerivAt ψ (2 • (innerSL ℝ (sliceHoriz x)).comp (sliceHorizL d)) x :=
-    (sliceHorizL d).hasFDerivAt.norm_sq
+  have hψ_deriv : HasFDerivAt ψ (2 • (innerSL ℝ (sliceHoriz x)).comp (sliceHorizL d)) x := by
+    simpa only [ψ, sliceHorizL_apply] using (sliceHorizL d).hasFDerivAt.norm_sq
   have hf_sq : HasFDerivAt (fun y ↦ f y ^ 2) (2 • (innerSL ℝ (f x)).comp (fderiv ℝ f x)) x := by
     simpa only [Real.norm_eq_abs, sq_abs] using hf.hasFDerivAt.norm_sq
   have hφ_deriv : HasFDerivAt φ
@@ -1062,7 +1062,7 @@ theorem squaredJacobianSlope_def (lam : ℝ)
     (f : EuclideanSpace ℝ (Fin (d + 1)) → ℝ)
     (x : EuclideanSpace ℝ (Fin (d + 1))) (s : ℝ) :
     squaredJacobianSlope lam f x s =
-      (flowJacobian (coneProfile lam) f x (Real.sqrt s) ^ 2 - 1) / s :=
+      (flowJacobian (coneProfile lam) f x (Real.sqrt s) ^ 2 - 1) / s := by
   rfl
 
 /-- `squaredJacobianSlope lam f · s` is Borel measurable for every function `f` and `s ∈ ℝ`. -/
@@ -1423,7 +1423,7 @@ theorem cone_not_differentiableAt_vertical_axis_counterexample :
       simpa [Metric.mem_closedBall, dist_eq_norm, not_le] using hz
     simp [f, max_eq_left (by linarith : 2 - 2 * ‖(z : EuclideanSpace ℝ (Fin 2)) - x‖ ≤ 0)]
   · rw [sliceSupport_def]
-    refine ⟨⟨x, subset_closure hx_mem⟩, subset_tsupport _ ?_, rfl⟩
+    refine ⟨⟨x, subset_closure (coneSlice_def 1 1 ▸ hx_mem)⟩, subset_tsupport _ ?_, rfl⟩
     simp [Function.mem_support, hf_ball x (by simp)]
   · refine (differentiableAt_const (1 : ℝ)).congr_of_eventuallyEq ?_
     filter_upwards [Metric.ball_mem_nhds x (by norm_num : (0 : ℝ) < 1 / 2)] with y hy

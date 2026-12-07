@@ -1,5 +1,7 @@
 # High-Order BUG Dynamical Low-Rank Integrators Based on Explicit Runge–Kutta Methods
 
+> This formalization is of v7 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Fabio Nobile and Sébastien Riffaud, *High-order BUG dynamical low-rank
 integrators based on explicit Runge--Kutta methods*, `arXiv:2502.07040v7`
 (`https://arxiv.org/abs/2502.07040`).

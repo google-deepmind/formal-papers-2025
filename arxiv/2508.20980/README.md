@@ -1,11 +1,13 @@
 # arXiv:2508.20980 — On Secrecy Capacity of Binary Beampointing Channels with Block Memory and Feedback
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 > **Notice on Refuted Claims**: While the system definitions (Definitions 1–2), Lemma 1 (Eq. (10), Eq. (15)), Lemma 2 (Eq. (16), Eq. (17)), and Theorem 1 (Eq. (19), Eq. (20)) of `arXiv:2508.20980v1` are true and proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), **this paper contains three irreparably false compiled key claims** that are formally **disproved** (zero `sorry`, standard Lean axioms only) in this formalization:
 > 1. Eq. (18) (`eq:L=1-Re0`, `main.tex:353-360`): claims `C_s = 0` when `L = 1` (refuted by `Papers.arxiv_2508_20980.not_eq_L1_Re0` at `(K=2, L=1, B=2)` with `1/3 ≤ secrecyCapacity 2 1 2`).
 > 2. Theorem 2 (`thm:lower`, Eq. (21), `main.tex:389-403`): claims `innerBound K L B ≤ secrecyCapacity K L B` (refuted by `Papers.arxiv_2508_20980.not_thm_lower` at `(K=2, L=10, B=1)` where `secrecyCapacity 2 10 1 ≤ 3/5 < 7/10 < innerBound 2 10 1`).
 > 3. Algorithm 1 (`alg:JSAC-peak`) capacity and leakage identities (`main.tex:465-467, 503-505, 545-553`): claims Algorithm 1 achieves `outerBound` on the main channel, restricts Eq. (23) eavesdropper histories to $0^k 1^{j-1-k}$, and obeys `claimedEveTerm` (refuted at `(16, 4, 4)` and `(8, 3, 4)`).
 >
-> See **`## Refuted Key Results`** below and [Formalization Notes](#formalization-notes) for full details.
+> See [Formalization Notes](#formalization-notes) for full details.
 
 ## Source & Attribution
 
@@ -32,14 +34,6 @@ All Lean 4 proofs in `Papers.arxiv_2508_20980` compile with zero `sorry`s and de
   - The three `\iffalse ... \fi` commented blocks (`main.tex:303-340, 581-663, 668-689`) are not part of the compiled PDF and are excluded.
   - Section IV (Numerical Examples, `main.tex:559-574`, Fig. 2) presents numerical plots of `outerBound` and `innerBound` rather than formal theorems, and Section V (Conclusion, `main.tex:576-579`) summarizes the narrative claims.
 
-## Refuted Key Results
-
-- **Refutation of Eq. (18) (`eq:L=1-Re0`, `main.tex:353-360`, `arXiv:2508.20980v1`)** — formally disproved by `Papers.arxiv_2508_20980.not_eq_L1_Re0` (`L1Refutation.lean`), supported by `Papers.arxiv_2508_20980.otpL1Code_errorProb_eq_zero`, `Papers.arxiv_2508_20980.otpL1Code_w_indep_eve`, `Papers.arxiv_2508_20980.one_third_le_secrecyCapacity_2_1_2`, `Papers.arxiv_2508_20980.secrecyCapacity_2_1_2_pos`, and standing-hypothesis non-vacuity `Papers.arxiv_2508_20980.l1_counterexample_nonvacuous`, refuting the claim that $C_s = 0$ whenever $L = 1$. See [Formalization Notes](#formalization-notes).
-- **Refutation of Theorem 2 (Eq. (21), `main.tex:389-403`, `arXiv:2508.20980v1`)** — formally disproved by `Papers.arxiv_2508_20980.not_thm_lower` (`LowerBoundRefutation.lean`), via `Papers.arxiv_2508_20980.secrecyCapacity_2_10_1_lt_innerBound` (`secrecyCapacity 2 10 1 ≤ 3/5 < 7/10 < innerBound 2 10 1`) and standing-hypothesis non-vacuity `Papers.arxiv_2508_20980.bbpSystem_2_10_1_nonvacuous`, refuting `innerBound K L B ≤ secrecyCapacity K L B` under $0 < K$, $2 \le L$, $0 \le B$. See [Formalization Notes](#formalization-notes).
-- **Refutation of Algorithm 1 main-channel capacity identity (`main.tex:465-467`, `arXiv:2508.20980v1`)** — formally disproved by `Papers.arxiv_2508_20980.not_algJSAC_main_eq_outerBound` at `(16, 4, 4)` for both prose and literal pseudocode readings via `Papers.arxiv_2508_20980.alg1Prose_16_4_4_lt_outerBound` (`7/8 < 15/16`, `Papers.arxiv_2508_20980.alg1Prose_16_4_4_main_eq`, `Papers.arxiv_2508_20980.outerBound_16_4_4`) and `Papers.arxiv_2508_20980.alg1Literal_16_4_4_lt_outerBound`. See [Formalization Notes](#formalization-notes).
-- **Refutation of Algorithm 1 eavesdropper prefix reduction and `claimedEveTerm` decomposition (`main.tex:503-505, 545-553`, `arXiv:2508.20980v1`)** — formally disproved by `Papers.arxiv_2508_20980.not_algJSAC_eve_eq_claimedEve` and `Papers.arxiv_2508_20980.not_algJSAC_eve10_cond_zero` at `(8, 3, 4)` via `Papers.arxiv_2508_20980.alg1Prose_8_3_4_eve10_pos`, `Papers.arxiv_2508_20980.alg1Prose_8_3_4_claimedEve_lt_actual`, `Papers.arxiv_2508_20980.alg1Literal_8_3_4_claimedEve_lt_actual`, and `Papers.arxiv_2508_20980.alg1Prose_8_3_4_rate_lt_innerBound`. See [Formalization Notes](#formalization-notes).
-- **Downstream results not formalized (depend on refuted Eq. (18), Theorem 2, and Algorithm 1)**: None — no further numbered theorems, lemmas, propositions, or corollaries in `main.tex` strictly depend on the refuted claims (`Papers.arxiv_2508_20980.not_eq_L1_Re0`, `Papers.arxiv_2508_20980.not_thm_lower`, `Papers.arxiv_2508_20980.not_algJSAC_main_eq_outerBound`, `Papers.arxiv_2508_20980.not_algJSAC_eve_eq_claimedEve`, `Papers.arxiv_2508_20980.not_algJSAC_eve10_cond_zero`).
-
 ## Module Structure
 
 | Module | Content |
@@ -58,27 +52,29 @@ All Lean 4 proofs in `Papers.arxiv_2508_20980` compile with zero `sorry`s and de
 
 This section records verified mathematical counterexamples, modeling conventions, and discrepancies found in `main.tex` (`arXiv:2508.20980v1`, *On Secrecy Capacity of Binary Beampointing Channels with Block Memory and Feedback* by Siyao Li, Mingzhe Chen, Shuangyang Li, and Giuseppe Caire). Every counterexample below holds under all standing and local hypotheses of the source paper and is formalized with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-### 1. Refutation of Eq. (18) ($C_s = 0$ when $L = 1$, `main.tex:353-360`)
+- **Downstream results not formalized (depend on Eq. (18), Theorem 2, and Algorithm 1)**: None — no further numbered theorems, lemmas, propositions, or corollaries in `main.tex` strictly depend on these claims (`Papers.arxiv_2508_20980.not_eq_L1_Re0`, `Papers.arxiv_2508_20980.not_thm_lower`, `Papers.arxiv_2508_20980.not_algJSAC_main_eq_outerBound`, `Papers.arxiv_2508_20980.not_algJSAC_eve_eq_claimedEve`, `Papers.arxiv_2508_20980.not_algJSAC_eve10_cond_zero`).
+
+### 1. Eq. (18) (`eq:L=1-Re0`, $C_s = 0$ when $L = 1$, `main.tex:353-360`)
 
 - **Claim in source (`main.tex:353-360`, `arXiv:2508.20980v1`)**: When the in-block memory length is $L = 1$, the channel is equivalent to a memoryless channel and hence $C_s = 0$.
 - **Why the claim fails**: Although the forward channel $(S_i^{(l)}, S_i^{(e)})$ is i.i.d. across blocks when $L = 1$, the transmitter receives unit-delayed noiseless feedback $Y_i^{(l)}$ from the legitimate receiver. Because $(S_i^{(l)}, S_i^{(e)})$ are independent, on any slot $2r$ where the transmitter probes beam $0$ ($b(\underline{x}) = 1$), $Y_{2r}^{(l)} = \mathbf{1}\{S_{2r}^{(l)} = 0\}$ is independent of $(Y_{2r}^{(e)}, S_{2r}^{(e)})$ and supplies a shared secret Bernoulli($1/K$) key bit between transmitter and legitimate receiver (in fact, a deterministic uniform key when $K = 2$). Using even slots to harvest key bits and odd slots to send one-time-pad encrypted bits $\mathbf{1} \cdot (m_r \oplus Y_{2r}^{(l)})$ yields zero decoding error and zero mutual information at the eavesdropper.
-- **Formal disproof (`Papers.arxiv_2508_20980.L1Refutation`)**:
-  - `Papers.arxiv_2508_20980.otpL1Code`: explicit code at $(K = 2, L = 1, B = 2)$ with `otpL1Code_errorProb_eq_zero`, exact secrecy `otpL1Code_w_indep_eve`, and rate `otpL1Code_equivocationRate`.
+- **Formal disproof (`Papers.arxiv_2508_20980.L1Refutation`, `L1Refutation.lean`)**:
+  - `Papers.arxiv_2508_20980.otpL1Code`: explicit code at $(K = 2, L = 1, B = 2)$ with `Papers.arxiv_2508_20980.otpL1Code_errorProb_eq_zero`, exact secrecy `Papers.arxiv_2508_20980.otpL1Code_w_indep_eve`, and rate `otpL1Code_equivocationRate`.
   - `Papers.arxiv_2508_20980.one_third_le_secrecyCapacity_2_1_2` and `Papers.arxiv_2508_20980.secrecyCapacity_2_1_2_pos`: $1/3 \le C_s(2, 1, 2)$, so $C_s(2, 1, 2) > 0$.
   - `Papers.arxiv_2508_20980.not_eq_L1_Re0`: formal negation of $\forall K, L, B,\, 0 < K \to L = 1 \to 0 \le B \to C_s(K, L, B) = 0$, paired with standing-hypothesis non-vacuity `Papers.arxiv_2508_20980.l1_counterexample_nonvacuous`.
 
-### 2. Refutation of Theorem 2 (Eq. (21), `main.tex:389-403`)
+### 2. Theorem 2 (Eq. (21), `main.tex:389-403`)
 
 - **Claim in source (`main.tex:389-403`, `arXiv:2508.20980v1`)**: For $L \ge 2$ and peak cost constraint $B$, `innerBound K L B ≤ secrecyCapacity K L B`.
 - **Why the claim fails**: Under arbitrary causal feedback from both receivers, the universal feedback secrecy converse (`Papers.arxiv_2508_20980.secrecyCapacity_le_one_sub_inv_add_logb` in `Converse.lean`) bounds
   $$C_s(K, L, B) \le 1 - \frac{1}{K} + \frac{\log_2 K}{L}.$$
   At $K = 2$, $L = 10$, $B = 1$, this forces $C_s(2, 10, 1) \le 1 - 1/2 + 1/10 = 3/5$. On the other hand, in `innerBound 2 10 1`, `outerBoundTerm 2 1 j = 1` for every $j$ (`outerBound 2 10 1 = 1`) while the ten-step `claimedEveTerm 2 1` sum is strictly less than $3$ (specifically `claimedEveTerm 2 1 0 = 1` and the geometrically decaying remaining nine terms $j = 1, \dots, 9$ sum to strictly less than $2$), so `innerBound 2 10 1 > 7/10 > 3/5`.
-- **Formal disproof (`Papers.arxiv_2508_20980.LowerBoundRefutation`)**:
+- **Formal disproof (`Papers.arxiv_2508_20980.LowerBoundRefutation`, `LowerBoundRefutation.lean`)**:
   - `Papers.arxiv_2508_20980.secrecyCapacity_2_10_1_lt_innerBound`: `secrecyCapacity 2 10 1 < innerBound 2 10 1` (`≤ 3/5 < 7/10 < innerBound 2 10 1`).
   - `Papers.arxiv_2508_20980.not_thm_lower`: formal negation of $\forall K, L, B,\, 0 < K \to 2 \le L \to 0 \le B \to \text{innerBound } K\,L\,B \le C_s(K, L, B)$, paired with standing-hypothesis non-vacuity `Papers.arxiv_2508_20980.bbpSystem_2_10_1_nonvacuous`.
 - **Indexing note**: In `main.tex:397`, the second summand of Theorem 2 writes $c_{j-1}$ (`j ≥ 1`, 1-indexed) matching `main.tex:550`, `main.tex:480`, and Fig. 2 (where the $j=1$ value of that correction is $0$).
 
-### 3. Refutation of Algorithm 1 Claims (`main.tex:419-467, 503-505, 545-553`)
+### 3. Algorithm 1 Claims (`main.tex:419-467, 503-505, 545-553`)
 
 Algorithm 1 (formalized in `alg1Policy` as both its prose binary-search specification `alg1Prose` at `main.tex:416-418` and its literal pseudocode specification `alg1Literal` at `main.tex:437-445`) fails both identities asserted in its analysis:
 

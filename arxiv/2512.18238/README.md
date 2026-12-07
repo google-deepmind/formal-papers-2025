@@ -1,5 +1,7 @@
 # Sync Without Guesswork: Incomplete Time Series Alignment (`arXiv:2512.18238`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This package formalizes in Lean 4 the mathematical definitions, exact problem formulation, composing algorithms, and approximation-ratio guarantees of *"Sync Without Guesswork: Incomplete Time Series Alignment"* (compiled title in `main.tex:43`: *"Sync Without Guesswork: Incomplete Multivariate Time Series Alignment"*, `arXiv:2512.18238`). All declarations live inside `namespace Papers.arxiv_2512_18238` and are proved unconditionally under standard Lean axioms with zero `sorry`. In particular, the weighted $k$-set packing approximation guarantee of Chandra and Halldórsson (2001) used in Proposition 1 is proved in full from first principles without external axioms.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ This package formalizes in Lean 4 the mathematical definitions, exact problem fo
 - **Title**: *Sync Without Guesswork: Incomplete Time Series Alignment*
 - **Author(s)**: Ding Jia, Jingyu Zhu, Yu Sun, Aoqian Zhang, Shaoxu Song, Haiwei Zhang, Xiaojie Yuan
 - **Copyright**: Copyright © 2025 Ding Jia, Jingyu Zhu, Yu Sun, Aoqian Zhang, Shaoxu Song, Haiwei Zhang, Xiaojie Yuan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2512.18238 (`arXiv:2512.18238`)
+- **Source**: https://arxiv.org/abs/2512.18238 (`arXiv:2512.18238v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -13,7 +13,9 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2501_04781.ApproxProjection
+public import Papers.arxiv_2501_04781.Defs
+
+import Papers.arxiv_2501_04781.ApproxProjection
 
 /-!
 # Uniform Prox-Regularity: Projections and Hypomonotonicity
@@ -49,7 +51,7 @@ Garrido–Lioi–Vilches (`arXiv:2501.04781`) in a complete real Hilbert space `
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Metric Set
 open scoped ENNReal NNReal Pointwise RealInnerProductSpace Topology

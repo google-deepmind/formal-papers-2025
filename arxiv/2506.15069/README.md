@@ -1,5 +1,7 @@
 # On the Solvability of Some Systems of Quadratic Integral Equations in Dimensions Two and Three
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Vitali Vougalter, *On the solvability of some systems of quadratic integral equations in dimensions two and three* (`arXiv:2506.15069v1`).
 
 ## Source & Attribution

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthew Kroesche, Lance L. Littlejohn,
-   Graeme Reinhart, "Carl Størmer and his Numbers", arXiv:2511.03030 (v1),
+   Graeme Reinhart, "Carl Størmer and his Numbers", arXiv:2511.03030 (v3),
    https://arxiv.org/abs/2511.03030. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Zify
 
 This module establishes the foundational definitions and basic existence/uniqueness results for
 Fermat's Two Squares Theorem and Størmer numbers from Sections 1 and 2 of
-`Carl_Stormer_and_His_Numbers_with_author_names_07_01_25__1_.tex` (`arXiv:2511.03030v1`).
+`Carl_Stormer_and_His_Numbers_with_author_names_07_01_25__1_.tex` (`arXiv:2511.03030v3`).
 
 ## Main declarations
 

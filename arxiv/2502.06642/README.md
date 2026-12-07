@@ -1,5 +1,7 @@
 # Regularity of the Product of Two Relaxed Cutters with Relaxation Parameters Beyond Two (`arXiv:2502.06642v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Regularity of the Product of Two Relaxed Cutters with Relaxation Parameters Beyond Two* by Andrzej Cegielski, Simeon Reich, and Rafał Zalas (`arXiv:2502.06642v1`, submitted `2025-02-10`, compiled source `CRZ20250206.tex`).
 
 ## Formalization Notes

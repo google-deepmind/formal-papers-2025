@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniil Medyakov, Gleb Molodtsov, Savelii
    Chezhegov, Alexey Rebrikov, Aleksandr Beznosikov, "Variance Reduction Methods Do Not Need to
-   Compute Full Gradients: Improved Efficiency through Shuffling", arXiv:2502.14648 (v1),
+   Compute Full Gradients: Improved Efficiency through Shuffling", arXiv:2502.14648 (v2),
    https://arxiv.org/abs/2502.14648. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ Formalization of the effective componentwise and average smoothness constants, t
 inequality chain, the embedding of epoch-wise mini-batch SPIDER into the canonical Krylov/span
 first-order component-gradient oracle model, and the non-optimality theorem refuting any
 $\Omega(n^p L \Delta / \varepsilon^2)$ first-order oracle lower bound with $p > 1/2$ for
-finite-sum optimization under uniform componentwise $L$-smoothness (`arXiv:2502.14648v1`).
+finite-sum optimization under uniform componentwise $L$-smoothness (`arXiv:2502.14648v2`).
 
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 

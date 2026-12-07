@@ -11,22 +11,22 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2506_04809.Defs
 public import PaperLib.Analysis.SpecialFunctions.SphericalHarmonics.Orthogonality
 public import Mathlib.Data.Matrix.Basic
 
+import Papers.arxiv_2506_04809.Defs
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # Spherical Harmonic Expansion, Coefficient Recovery, and Algorithms 1--2
 
 Formalizes the real spherical harmonic basis using normalized associated Legendre functions
-$\bar{P}_n^m$ (`\eqref{equ:analysis:pbar}`), Fourier--Legendre expansion coefficients
-(`\eqref{equ:analysis:sph}`, `\eqref{equ:analysis:cfft}`), full biorthogonality and exact
+$\bar{P}_n^m$ (Eq. (8), `Manuscript.tex:379-388`), Fourier--Legendre expansion coefficients
+(Eqs. (7), (9a)-(9b), `Manuscript.tex:368-411`), full biorthogonality and exact
 coefficient recovery on finite expansions up to degree $N_S$, and the Lebedev quadrature
 analysis matrix $\mathbf{A}$ (Algorithm 1), evaluation vector $\mathbf{b}(\theta, \phi)$
 (Algorithm 2), and interpolant $\mathbf{b}(\theta, \phi) \cdot (\mathbf{A}\mathbf{f})$
-(`\eqref{equ:interpolation:matrix}`--`\eqref{equ:interpolation:b}`).
+(Eqs. (11)-(13), `Manuscript.tex:433-456`).
 -/
 
 public section
@@ -42,7 +42,7 @@ namespace Papers.arxiv_2506_04809
 
 /-- Normalized associated Legendre function
 $\bar{P}_n^m(\theta) = \left[\frac{2n+1}{2}\frac{(n-m)!}{(n+m)!}\right]^{1/2} P_n^m(\cos\theta)$
-(`\eqref{equ:analysis:pbar}`). -/
+(Eq. (8), `Manuscript.tex:379-388`). -/
 @[expose] def carleyAssocLegendreBar (n m : ℕ) (θ : ℝ) : ℝ :=
   Real.sqrt (((2 * (n : ℝ) + 1) / 2) * (((n - m).factorial : ℝ) / ((n + m).factorial : ℝ))) *
     Real.assocLegendreUnsigned n (m : ℤ) (Real.cos θ)
@@ -76,14 +76,16 @@ theorem carleyAssocLegendreBar_eq_bridge {n m : ℕ} (hm : m ≤ n) (θ : ℝ) :
       (4 * Real.pi * ((n + (m : ℤ)).toNat.factorial : ℝ))) *
     Real.assocLegendreUnsigned n (m : ℤ) (Real.cos θ) * hsign
 
-/-- Cosine real spherical harmonic $\bar{P}_n^m(\theta)\cos(m\phi)$ (`\eqref{equ:analysis:sph}`). -/
+/-- Cosine real spherical harmonic $\bar{P}_n^m(\theta)\cos(m\phi)$
+(Eq. (7), `Manuscript.tex:368-376`). -/
 @[expose] def carleyHarmonicCos (n m : ℕ) (θ φ : ℝ) : ℝ :=
   carleyAssocLegendreBar n m θ * Real.cos ((m : ℝ) * φ)
 
 theorem carleyHarmonicCos_def (n m : ℕ) (θ φ : ℝ) :
     carleyHarmonicCos n m θ φ = carleyAssocLegendreBar n m θ * Real.cos ((m : ℝ) * φ) := rfl
 
-/-- Sine real spherical harmonic $\bar{P}_n^m(\theta)\sin(m\phi)$ (`\eqref{equ:analysis:sph}`). -/
+/-- Sine real spherical harmonic $\bar{P}_n^m(\theta)\sin(m\phi)$
+(Eq. (7), `Manuscript.tex:368-376`). -/
 @[expose] def carleyHarmonicSin (n m : ℕ) (θ φ : ℝ) : ℝ :=
   carleyAssocLegendreBar n m θ * Real.sin ((m : ℝ) * φ)
 
@@ -116,7 +118,7 @@ theorem carleySphereInner_def (u v : ℝ → ℝ → ℝ) :
       ∫ θ in (0 : ℝ)..Real.pi,
         (∫ φ in (0 : ℝ)..(2 * Real.pi), u θ φ * v θ φ) * Real.sin θ := rfl
 
-/-- Unscaled cosine expansion coefficient printed in `\eqref{equ:analysis:cfft}`. -/
+/-- Unscaled cosine expansion coefficient printed in Eq. (9a) (`Manuscript.tex:392-411`). -/
 @[expose] def paperUnscaledCoeffA (n m : ℕ) (f : ℝ → ℝ → ℝ) : ℝ :=
   (if m = 0 then (1 / 2 : ℝ) else 1) * carleySphereInner (carleyHarmonicCos n m) f
 
@@ -124,7 +126,7 @@ theorem paperUnscaledCoeffA_def (n m : ℕ) (f : ℝ → ℝ → ℝ) :
     paperUnscaledCoeffA n m f =
       (if m = 0 then (1 / 2 : ℝ) else 1) * carleySphereInner (carleyHarmonicCos n m) f := rfl
 
-/-- Unscaled sine expansion coefficient printed in `\eqref{equ:analysis:cfft}`. -/
+/-- Unscaled sine expansion coefficient printed in Eq. (9b) (`Manuscript.tex:392-411`). -/
 @[expose] def paperUnscaledCoeffB (n m : ℕ) (f : ℝ → ℝ → ℝ) : ℝ :=
   carleySphereInner (carleyHarmonicSin n m) f
 
@@ -167,7 +169,7 @@ private theorem sign_sqrt_two_pi_mul_self (m : ℕ) :
     Real.mul_self_sqrt (by positivity)
   linear_combination (Real.sqrt (2 * Real.pi) * Real.sqrt (2 * Real.pi)) * hsign + hsq
 
-/-- Formalization note for `\eqref{equ:analysis:cfft}`: for $f \equiv 1$,
+/-- Formalization note for Eqs. (9a)-(9b) (`Manuscript.tex:392-411`): for $f \equiv 1$,
 $\bar{P}_0^0(\theta) \cdot \mathrm{paperUnscaledCoeffA}(0, 0, 1) = \pi \ne 1$. -/
 theorem errata_cfft_constant_one_counterexample (θ φ : ℝ) :
     carleyHarmonicCos 0 0 θ φ * paperUnscaledCoeffA 0 0 (fun _ _ ↦ 1) = Real.pi ∧
@@ -186,8 +188,8 @@ theorem errata_cfft_constant_one_counterexample (θ φ : ℝ) :
     rw [hcos0, hcoeff, hsqrt]; field_simp [hs2]
   exact ⟨hval, by linarith [hval, Real.two_le_pi]⟩
 
-/-- Formalization note for `\eqref{equ:analysis:cfft}`: for $f = \bar{P}_1^1(\theta)\sin\phi$,
-$\mathrm{paperUnscaledCoeffB}(1, 1, f) = \pi \ne 1$. -/
+/-- Formalization note for Eqs. (9a)-(9b) (`Manuscript.tex:392-411`): for
+$f = \bar{P}_1^1(\theta)\sin\phi$, $\mathrm{paperUnscaledCoeffB}(1, 1, f) = \pi \ne 1$. -/
 theorem errata_cfft_sine_counterexample :
     paperUnscaledCoeffB 1 1 (carleyHarmonicSin 1 1) = Real.pi ∧
       paperUnscaledCoeffB 1 1 (carleyHarmonicSin 1 1) ≠ 1 := by
@@ -368,7 +370,7 @@ private theorem sum_range_double_ite {NS n m : ℕ} (hn : n ≤ NS) (hm : m ≤ 
   · exact fun hmem ↦ absurd (Finset.mem_range.mpr (Nat.lt_succ_of_le hn)) hmem
 
 /-- Exact cosine coefficient recovery on any finite real spherical harmonic expansion up to degree
-$N_S$ (`\eqref{equ:analysis:sph}`, repaired `\eqref{equ:analysis:cfft}`). -/
+$N_S$ (Eq. (7), `Manuscript.tex:368-376`; repaired Eqs. (9a)-(9b), `Manuscript.tex:392-411`). -/
 theorem carleyExactCoeffA_linearComb {NS n m : ℕ} (hn : n ≤ NS) (hm : m ≤ n)
     (a b : ℕ → ℕ → ℝ) :
     carleyExactCoeffA n m (fun θ φ ↦
@@ -388,8 +390,8 @@ theorem carleyExactCoeffA_linearComb {NS n m : ℕ} (hn : n ≤ NS) (hm : m ≤ 
   · simp only [hnm, ↓reduceIte] at hA ⊢; linear_combination a n' m' * hA + b n' m' * hB
 
 /-- Exact sine coefficient recovery on any finite real spherical harmonic expansion up to degree
-$N_S$ for $1 \le m \le n \le N_S$ (`\eqref{equ:analysis:sph}`, repaired
-`\eqref{equ:analysis:cfft}`). -/
+$N_S$ for $1 \le m \le n \le N_S$ (Eq. (7), `Manuscript.tex:368-376`; repaired Eqs. (9a)-(9b),
+`Manuscript.tex:392-411`). -/
 theorem carleyExactCoeffB_linearComb {NS n m : ℕ} (hn : n ≤ NS) (hm : m ≤ n) (hm0 : 1 ≤ m)
     (a b : ℕ → ℕ → ℝ) :
     carleyExactCoeffB n m (fun θ φ ↦
@@ -430,8 +432,8 @@ theorem two_mul_sphericalModeIndex_add_one_lt {NS n m : ℕ} (hn : n ≤ NS) (hm
   unfold sphericalModeIndex sphericalModeCount; omega
 
 /-- Lebedev quadrature analysis matrix $\mathbf{A} \in \mathbb{R}^{(N_S+1)(N_S+2) \times N_Q}$
-with the $1/((1 + \delta_{m0})\pi)$ normalization factor (`\eqref{equ:interpolation:matrix}`,
-Algorithm 1 `\label{alg:interpolation:matrix}`). -/
+with the $1/((1 + \delta_{m0})\pi)$ normalization factor (Eq. (11), `Manuscript.tex:433-436`;
+Algorithm 1, `Manuscript.tex:965-987`). -/
 @[expose] def lebedevAnalysisMatrix (NS NQ : ℕ) (w θ φ : Fin NQ → ℝ) :
     Matrix (Fin (sphericalModeCount NS)) (Fin NQ) ℝ :=
   Matrix.of fun r i ↦
@@ -451,7 +453,7 @@ theorem lebedevAnalysisMatrix_def (NS NQ : ℕ) (w θ φ : Fin NQ → ℝ) :
           Real.pi⁻¹ * w i * carleyHarmonicSin n m (θ i) (φ i) else 0 := rfl
 
 /-- Spherical harmonic evaluation vector $\mathbf{b}(\theta, \phi) \in \mathbb{R}^{(N_S+1)(N_S+2)}$
-(`\eqref{equ:interpolation:b}`, Algorithm 2 `\label{alg:interpolation}`). -/
+(Eq. (13), `Manuscript.tex:450-456`; Algorithm 2, `Manuscript.tex:988-1006`). -/
 @[expose] def sphericalHarmonicEvalVec (NS : ℕ) (θ φ : ℝ) : Fin (sphericalModeCount NS) → ℝ :=
   fun r ↦
     ∑ n ∈ Finset.range (NS + 1), ∑ m ∈ Finset.range (n + 1),
@@ -465,7 +467,7 @@ theorem sphericalHarmonicEvalVec_def (NS : ℕ) (θ φ : ℝ) :
         else if r.1 = 2 * sphericalModeIndex n m + 1 then carleyHarmonicSin n m θ φ else 0 := rfl
 
 /-- Spherical harmonic interpolant $\mathbf{b}(\theta, \phi) \cdot (\mathbf{A}\mathbf{f})$
-(`\eqref{equ:interpolation:eval}`). -/
+(Eq. (12), `Manuscript.tex:444-447`). -/
 @[expose] def sphericalHarmonicInterpolant (NS NQ : ℕ) (w θq φq fvals : Fin NQ → ℝ)
     (θ φ : ℝ) : ℝ :=
   dotProduct (sphericalHarmonicEvalVec NS θ φ)

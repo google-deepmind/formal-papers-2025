@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert Dougherty-Bliss, Natalya Ter-Saakov,
-   Doron Zeilberger, "Cutting 4 by $n$ grids into two congruent pieces", arXiv:2510.16153,
+   Doron Zeilberger, "Cutting 4 by $n$ grids into two congruent pieces", arXiv:2510.16153 (v2),
    https://arxiv.org/abs/2510.16153. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,9 +38,9 @@ matrices/cuts under standard Lean axioms.
   symmetry-quotient identities and comparison with `stipulatedGrahamCount`.
 
 ## Source correspondence
-- `decoupage.tex`: Introduction (lines 234–264, matrix
-  representation and Definition 1 of Graham matrices) and Section "The grammar" (lines 321–350,
-  symmetry-breaking stipulations).
+- `decoupage.tex` (`arXiv:2510.16153v2`): Introduction (lines 243–273, matrix
+  representation and Definition 1 of Graham matrices) and Section "The grammar" (lines 331–358,
+  baseline symmetry-breaking stipulations).
 -/
 
 public section

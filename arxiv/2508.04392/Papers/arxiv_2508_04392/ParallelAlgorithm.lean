@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of the parallel numerical evaluation scheme (Algorithm 1) from Section 4.2 of
 *Explicit Construction of Approximate
-Kolmogorov Superpositions with C2 Smoothness* (`arXiv:2508.04392v1`) under standard Lean axioms.
+Kolmogorov Superpositions with C2 Smoothness* (`arXiv:2508.04392v2`) under standard Lean axioms.
 
 ## Main declarations
 

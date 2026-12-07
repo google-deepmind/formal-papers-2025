@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: I. V. Anikin,
-   "Complexity of Radon transforms", arXiv:2506.18911 (v2),
+   "Complexity of Radon transforms", arXiv:2506.18911 (v3),
    https://arxiv.org/abs/2506.18911 (DOI: 10.54546/NaturalSciRev.100501).
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -19,10 +19,10 @@ import Mathlib.Analysis.SpecialFunctions.PolarCoord
 import TauCeti.Analysis.Calculus.IteratedFDeriv.CompLinear
 
 /-!
-# Planar Fourier Slice Theorem, Shear Parametrization, and Polar Inversion (`arXiv:2506.18911v2`)
+# Planar Fourier Slice Theorem, Shear Parametrization, and Polar Inversion (`arXiv:2506.18911v3`)
 
 This module formalizes Section 2 of I. V. Anikin, *Complexity of Radon transforms*
-(`arXiv:2506.18911v2`, *Natural Sci.Rev.* 2 (2025) 5, 100501), together with the uniform-in-angle
+(`arXiv:2506.18911v3`, *Natural Sci.Rev.* 2 (2025) 5, 100501), together with the uniform-in-angle
 Schwartz regularity and decay estimates for `Papers.«arxiv-2506.18911».radonTransform2D` required
 by downstream Radon inversion formulas:
 

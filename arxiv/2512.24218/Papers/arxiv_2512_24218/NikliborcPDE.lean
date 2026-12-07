@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Yuhki Hosoya, "An Equivalence Result on the
-Order of Differentiability in Frobenius' Theorem", arXiv:2512.24218 (v1),
+Order of Differentiability in Frobenius' Theorem", arXiv:2512.24218 (v3),
 https://arxiv.org/abs/2512.24218 (DOI: 10.23952/cot.2027.11). Original paper copyright (c)
 2025-2026 Yuhki Hosoya, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -44,7 +44,7 @@ Equivalence between the existence of a `C^1` solution `u : V → ℝ` to the fir
 global existence on `[0, 1]` along every ray `t ↦ (1 - t) • x* + t • x` (`x ∈ V`) of the
 parametrized radial ODE `ċ(t) = ⟪f((1 - t) • x* + t • x, c(t)), x - x*⟫`, `c(0) = y*`, for a
 locally Lipschitz Nikliborc-integrable right-hand side `f`, together with uniqueness
-`u(x) = c(1; x)` and the `C^k → C^{k+1}` regularity bootstrap (`arXiv:2512.24218v1`).
+`u(x) = c(1; x)` and the `C^k → C^{k+1}` regularity bootstrap (`arXiv:2512.24218v3`).
 
 ## Main declarations
 
@@ -75,7 +75,7 @@ locally Lipschitz Nikliborc-integrable right-hand side `f`, together with unique
 
 ## Source correspondence
 
-Read against `LI4.tex` (`arXiv:2512.24218v1`):
+Read against `LI4.tex` (`arXiv:2512.24218v3`):
 - Section 3.2, `\label{KEY}` (`\label{PDE}`, lines 233-243): equivalence between
   existence of a solution to `∇ u(x) = f(x, u(x))`, `u(x*) = y*` on open star-convex `V` and
   existence on `[0, 1]` of the radial ODE solution `c(t; x)` for all `x ∈ V`, with uniqueness

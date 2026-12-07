@@ -20,7 +20,7 @@ import Mathlib.NumberTheory.Bertrand
 
 This module builds on `Papers.arxiv_2501_15331.TractabilityBase` to formalize polynomial
 tractability of the randomized median rank-1 lattice `L_2`-approximation algorithm on weighted
-Korobov spaces (`arXiv:2501.15331v2`) under
+Korobov spaces (`arXiv:2501.15331v3`) under
 `limsup_{d → ∞} (∑_{j ≤ d} γ_j^{1/(2α)}) / log d < ∞`, together with its unit-ball
 specialization and explicit counterexamples showing that `‖f‖^2` cannot be replaced by unsquared
 `‖f‖` outside the closed unit ball.
@@ -44,7 +44,7 @@ specialization and explicit counterexamples showing that `‖f‖^2` cannot be r
 
 ## Formalization notes
 
-- In `arXiv:2501.15331v2`, display `\label{eq:err_bound}` and both items of
+- In `arXiv:2501.15331v3`, display `\label{eq:err_bound}` and both items of
   `\label{thm:error_bound}` write unsquared `‖f‖_{d,α,γ}` on the right-hand side of a bound for the
   squared `L_2` error `[err(f, L_2, A^{rand})]^2`, whereas the preceding display in
   `\label{sec:tractability}` (substituting `\label{cor:error_bound}`) carries `‖f‖_{d,α,γ}^2`. On

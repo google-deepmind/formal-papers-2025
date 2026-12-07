@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Hammerl, Ravi Seshadri, Thomas
    Kjær Rasmussen, Otto Anker Nielsen, "Travel Time Reliability in Stochastic Kinematic Flow
-   Models", arXiv:2502.17359 (v1), https://arxiv.org/abs/2502.17359v1. Original paper copyright
+   Models", arXiv:2502.17359 (v2), https://arxiv.org/abs/2502.17359v2. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 This module formalizes the analysis of the characteristic cumulative flux change
 `dN/dx(q) = q k'(q) - k(q)` (`charFluxChangeInv`) from Lemma 3.3
 of Alexander Hammerl, Ravi Seshadri, Thomas Kjær Rasmussen, and Otto Anker Nielsen,
-*Travel Time Reliability in Stochastic Kinematic Wave Models* (`arXiv:2502.17359v1`),
+*Travel Time Reliability in Stochastic Kinematic Wave Models* (`arXiv:2502.17359v2`),
 under standard Lean axioms:
 
 1. **Positive sound results (Part 1)**:
@@ -528,7 +528,7 @@ characteristic cumulative flux change is non-convex on the uncongested branch. -
 def counterexampleDiagram : FundamentalDiagramData where
   kj := 1
   q := ceFlux
-  hk := ceFlux_isConcaveTrafficFlux
+  hk := isConcaveDiagramFlux_of_isConcaveTrafficFlux ceFlux_isConcaveTrafficFlux
   l := 1
   hl := by norm_num
   qbn := 1 / 8
@@ -583,9 +583,9 @@ private theorem ceFlux'_strictAntiOn : StrictAntiOn ceFlux' (Set.Icc 0 1) := by
 
 private theorem ceFlux'_kCrit_eq_zero : ceFlux' counterexampleDiagram.kCrit = 0 := by
   have hkc_mem : counterexampleDiagram.kCrit ∈ Set.Ioo (0 : ℝ) 1 :=
-    counterexampleDiagram.hk.fluxMaximizer_mem_Ioo
+    counterexampleDiagram.kCrit_mem_Ioo
   have hkc_max : IsLocalMax ceFlux counterexampleDiagram.kCrit :=
-    (counterexampleDiagram.hk.isMaxOn_fluxMaximizer).isLocalMax
+    (counterexampleDiagram.isMaxOn_kCrit).isLocalMax
       (Icc_mem_nhds hkc_mem.1 hkc_mem.2)
   rw [← (ceFlux_hasDerivAt counterexampleDiagram.kCrit).deriv]
   exact hkc_max.deriv_eq_zero
@@ -594,7 +594,7 @@ private theorem ceFlux_k0_mem_Ioo_kCrit :
     (11 / 50 : ℝ) ∈ Set.Ioo 0 counterexampleDiagram.kCrit := by
   refine ⟨by norm_num, ?_⟩
   have hkc_mem : counterexampleDiagram.kCrit ∈ Set.Ioo (0 : ℝ) 1 :=
-    counterexampleDiagram.hk.fluxMaximizer_mem_Ioo
+    counterexampleDiagram.kCrit_mem_Ioo
   by_contra hle
   push Not at hle
   rcases hle.eq_or_lt with heq | hlt
@@ -605,7 +605,7 @@ private theorem ceFlux_k0_mem_Ioo_kCrit :
 private theorem ceFlux'_pos_on_freeFlow {k : ℝ}
     (hk : k ∈ Set.Ioo 0 counterexampleDiagram.kCrit) : 0 < ceFlux' k := by
   have hkc_mem : counterexampleDiagram.kCrit ∈ Set.Ioo (0 : ℝ) 1 :=
-    counterexampleDiagram.hk.fluxMaximizer_mem_Ioo
+    counterexampleDiagram.kCrit_mem_Ioo
   have hlt := ceFlux'_strictAntiOn ⟨hk.1.le, le_trans hk.2.le hkc_mem.2.le⟩
     ⟨hkc_mem.1.le, hkc_mem.2.le⟩ hk.2
   linarith [ceFlux'_kCrit_eq_zero]
@@ -616,9 +616,9 @@ private theorem counterexample_freeFlowDensity_mem_Ioo {q : ℝ}
   have hq_icc : q ∈ Set.Icc 0 counterexampleDiagram.qMax := ⟨hq.1.le, hq.2.le⟩
   have hk_icc : counterexampleDiagram.freeFlowDensity q ∈
       Set.Icc 0 counterexampleDiagram.kCrit :=
-    counterexampleDiagram.hk.freeFlowInv_mem_Icc hq_icc
+    counterexampleDiagram.freeFlowDensity_mem_Icc hq_icc
   have hqk : ceFlux (counterexampleDiagram.freeFlowDensity q) = q :=
-    counterexampleDiagram.hk.apply_freeFlowInv hq_icc
+    counterexampleDiagram.apply_freeFlowDensity hq_icc
   refine ⟨lt_of_le_of_ne hk_icc.1 ?_, lt_of_le_of_ne hk_icc.2 ?_⟩
   · intro h0
     have : q = 0 := by rw [← hqk, ← h0]; exact counterexampleDiagram.hk.map_zero
@@ -633,7 +633,7 @@ private theorem counterexample_freeFlowDensity_hasDerivAt {q : ℝ}
       (1 / ceFlux' (counterexampleDiagram.freeFlowDensity q)) q := by
   have hk_ioo := counterexample_freeFlowDensity_mem_Ioo hq
   have hqk : ceFlux (counterexampleDiagram.freeFlowDensity q) = q :=
-    counterexampleDiagram.hk.apply_freeFlowInv ⟨hq.1.le, hq.2.le⟩
+    counterexampleDiagram.apply_freeFlowDensity ⟨hq.1.le, hq.2.le⟩
   have hstrict : HasStrictDerivAt ceFlux (ceFlux' (counterexampleDiagram.freeFlowDensity q))
       (counterexampleDiagram.freeFlowDensity q) :=
     (ceFlux_contDiff.contDiffAt (x := counterexampleDiagram.freeFlowDensity q)).hasStrictDerivAt
@@ -648,7 +648,7 @@ private theorem counterexample_freeFlowDensity_hasDerivAt {q : ℝ}
     refine HasStrictFDerivAt.localInverse_unique
       (hf := hstrict.hasStrictFDerivAt_equiv hne) ?_
     exact Filter.eventually_of_mem (isOpen_Ioo.mem_nhds hk_ioo) fun x hx ↦
-      counterexampleDiagram.hk.freeFlowInv_apply ⟨hx.1.le, hx.2.le⟩
+      counterexampleDiagram.freeFlowDensity_apply ⟨hx.1.le, hx.2.le⟩
   rw [hqk] at hloc hev
   simpa only [one_div] using (hloc.hasDerivAt.congr_of_eventuallyEq hev)
 
@@ -677,12 +677,12 @@ private theorem ceFlux_k0_q0_mem_Ioo :
     counterexampleDiagram.q (11 / 50 : ℝ) ∈ Set.Ioo 0 counterexampleDiagram.qMax := by
   have hk0_mem := ceFlux_k0_mem_Ioo_kCrit
   refine ⟨?_, ?_⟩
-  · have h0 := counterexampleDiagram.hk.strictMonoOn_left
-      ⟨le_refl 0, counterexampleDiagram.hk.fluxMaximizer_mem_Ioo.1.le⟩
+  · have h0 := counterexampleDiagram.strictMonoOn_freeFlow
+      ⟨le_refl 0, counterexampleDiagram.kCrit_mem_Ioo.1.le⟩
       ⟨hk0_mem.1.le, hk0_mem.2.le⟩ hk0_mem.1
     simpa [counterexampleDiagram.hk.map_zero] using h0
-  · exact counterexampleDiagram.hk.strictMonoOn_left ⟨hk0_mem.1.le, hk0_mem.2.le⟩
-      ⟨counterexampleDiagram.hk.fluxMaximizer_mem_Ioo.1.le, le_refl _⟩ hk0_mem.2
+  · exact counterexampleDiagram.strictMonoOn_freeFlow ⟨hk0_mem.1.le, hk0_mem.2.le⟩
+      ⟨counterexampleDiagram.kCrit_mem_Ioo.1.le, le_refl _⟩ hk0_mem.2
 
 private theorem counterexample_charFluxChange_hasSecondDerivAt_k0 :
     HasDerivAt
@@ -697,7 +697,7 @@ private theorem counterexample_charFluxChange_hasSecondDerivAt_k0 :
   have hq0_mem := ceFlux_k0_q0_mem_Ioo
   have hinv_k0 : counterexampleDiagram.freeFlowDensity (counterexampleDiagram.q (11 / 50 : ℝ)) =
       11 / 50 :=
-    counterexampleDiagram.hk.freeFlowInv_apply ⟨hk0_mem.1.le, hk0_mem.2.le⟩
+    counterexampleDiagram.freeFlowDensity_apply ⟨hk0_mem.1.le, hk0_mem.2.le⟩
   have hmem : Set.Ioo 0 counterexampleDiagram.qMax ∈ 𝓝 (counterexampleDiagram.q (11 / 50 : ℝ)) :=
     isOpen_Ioo.mem_nhds hq0_mem
   have hsec := lemma_3_3_charFluxChange_secondDeriv

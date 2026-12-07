@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vitor Gelsleichter Probst Curtarelli,
    Stephan Paul, and Anderson Wedderhoff Spengler, "Direction-of-Arrival and Noise Covariance
-   Matrix joint estimation for beamforming", arXiv:2511.10639 (v1),
+   Matrix joint estimation for beamforming", arXiv:2511.10639 (v4),
    https://arxiv.org/abs/2511.10639. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,7 +20,7 @@ Formalizes global orthant-constrained single-bin and broadband variance estimati
 requiring full-rank positive definiteness of `gramMatrix` (resolving singular frequency bins such
 as the DC bin `k = 0` where all steering outer products and `sphericalIsotropicCov` collapse to the
 all-ones matrix), for Curtarelli, Paul, and Spengler, *"Direction-of-Arrival and Noise Covariance
-Matrix joint estimation for beamforming"* (`arXiv:2511.10639v1`), proved under standard Lean
+Matrix joint estimation for beamforming"* (`arXiv:2511.10639v4`), proved under standard Lean
 axioms:
 
 1. **Feasible linearly independent active-set family**: `validActiveSets`, collecting those subsets
@@ -49,7 +49,7 @@ axioms:
 
 ## Source correspondence
 
-- `parts/3.DoaEstimation.tex` (`arXiv:2511.10639v1`): broadband Frobenius cost decoupling across
+- `parts/3.DoaEstimation.tex` (`arXiv:2511.10639v4`): broadband Frobenius cost decoupling across
   frequency bins (`\label{eq:sec3:cost_function_broadband}`, lines 32–35) and `2^4 = 16` active-set
   bound with fallback all-zero candidate (lines 123–125).
 

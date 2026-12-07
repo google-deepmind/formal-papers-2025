@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Duy Ho, Trygve Johnsen, "On the
-   hull-variation problem of equivalent vector rank metric codes", arXiv:2505.08506 (v1),
-   https://arxiv.org/abs/2505.08506v1, DOI: https://doi.org/10.3934/amc.2026005. Original paper
+   hull-variation problem of equivalent vector rank metric codes", arXiv:2505.08506 (v2),
+   https://arxiv.org/abs/2505.08506v2, DOI: https://doi.org/10.3934/amc.2026005. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.InformationTheory.Coding.Systematic.Basic
 This module formalizes the systematic hull generator-matrix decomposition, the Hamming-metric
 hull-variation theorems over finite fields of cardinality `q > 3`, and the crux-matrix
 constructions from Section 3 of Duy Ho and Trygve Johnsen, *On the hull-variation problem of
-equivalent vector rank-metric codes* (`arXiv:2505.08506v1`):
+equivalent vector rank-metric codes* (`arXiv:2505.08506v2`):
 
 1. **Systematic hull block decomposition**: up to `e : Fin h ⊕ Fin (n - h) ≃ Fin n`, any `[n, k]`
    linear code `C` of hull dimension `h` admits a full-row-rank generator matrix `[I_h, A; 0, B]`

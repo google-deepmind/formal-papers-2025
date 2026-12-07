@@ -16,10 +16,10 @@ public import PaperLib.Probability.MarkovChain.DirichletComparison
 public import PaperLib.Probability.MarkovChain.FiniteMixing
 public import PaperLib.Probability.MarkovChain.GroupActionMixing
 public import PaperLib.Probability.MarkovChain.HittingTimeMixing
-public import Papers.arxiv_2502_04279.Prelims
 public import Papers.arxiv_2502_04279.SingleVertexChain
 public import Papers.arxiv_2502_04279.SingleVertexSampler
 
+import Papers.arxiv_2502_04279.Prelims
 import PaperLib.Probability.MarkovChain.DisjointDecomposition
 import PaperLib.Probability.MarkovChain.RelaxationTime
 import PaperLib.Probability.MarkovProcess.IntertwiningDuality
@@ -33,7 +33,7 @@ import Mathlib.Tactic.Ring
 # Mixing Time of the Face-Flip Markov Chain on $C_{2n}$
 
 Formalizes the Dirichlet comparison, Peres--Sousi hitting-time transfer, and `O(n^5 log n)`
-mixing bound of Section 4.2 (`\label{prop:single-vertex-MC}`, `main.tex:567-623`) of Hull,
+mixing bound of Section 4.2 (Theorem 26, `main.tex:567-623`) of Hull,
 Michelen, and Yap (`arXiv:2502.04279v1`), building on `Papers.arxiv_2502_04279.SingleVertexChain`:
 
 - **Induced chain on $\Omega_M$ and Dirichlet comparison**: defines `c2nInducedMatrix` on
@@ -64,7 +64,7 @@ Michelen, and Yap (`arXiv:2502.04279v1`), building on `Papers.arxiv_2502_04279.S
 
 ## Source correspondence
 
-- `\label{prop:single-vertex-MC}`: `prop_single_vertex_MC` (`2 ≤ n`),
+- Theorem 26: `prop_single_vertex_MC` (`2 ≤ n`),
   `singleVertex_mixingTime_one` (`n = 1`).
 
 ## Formalization notes

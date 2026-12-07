@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yufeng Yang, Yi Zhou, Zhaosong Lu, "Nested
    Stochastic Algorithm for Generalized Sinkhorn distance-Regularized Distributionally Robust
-   Optimization", arXiv:2503.22923v1, https://arxiv.org/abs/2503.22923v1. Original paper
+   Optimization", arXiv:2503.22923v2, https://arxiv.org/abs/2503.22923v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 Explicit inner sub-solver output measure and estimator, end-to-end nested SGD stationarity
 guarantees without abstract inner-accuracy hypotheses, the unit-batch
 $\mathcal{O}(\varepsilon^{-8})$ total sample complexity bound, and the large-inner-batch
-$\mathcal{O}(\varepsilon^{-6})$ iteration complexity bound for `arXiv:2503.22923v1` under standard
+$\mathcal{O}(\varepsilon^{-6})$ iteration complexity bound for `arXiv:2503.22923v2` under standard
 Lean axioms (see `JointBatchSGD` for the repaired joint $(\zeta, \xi)$-minibatch
 $\mathcal{O}(\varepsilon^{-4})$ analysis).
 
@@ -44,7 +44,7 @@ $\mathcal{O}(\varepsilon^{-4})$ analysis).
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2503.22923v1`):
+From `main.tex` (`arXiv:2503.22923v2`):
 
 * Algorithm `\ref{alg1}` and Corollary `\ref{thm: innersgd}`: `innerUniformMeasure`,
   `alg1OutputMeasure`, `alg1Estimator`, `integral_innerGradExact_alg1Estimator_sq`.

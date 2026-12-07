@@ -226,11 +226,11 @@ noncomputable def hovercraftFlatTrajectory (p : HovercraftCoefficients)
     (traj : PlanarVesselTrajectory) (ctrl : ThrusterControl) : PlanarFlatTrajectory where
   x := traj.x
   dx := fun t ↦ traj.u t * Real.cos (traj.ψ t) - traj.v t * Real.sin (traj.ψ t)
-  ddx := fun t ↦ ctrl.F_u t * Real.cos (traj.ψ t) -
+  ddx := fun t ↦ ctrl.fu t * Real.cos (traj.ψ t) -
     p.β * (traj.u t * Real.cos (traj.ψ t) - traj.v t * Real.sin (traj.ψ t))
   y := traj.y
   dy := fun t ↦ traj.u t * Real.sin (traj.ψ t) + traj.v t * Real.cos (traj.ψ t)
-  ddy := fun t ↦ ctrl.F_u t * Real.sin (traj.ψ t) -
+  ddy := fun t ↦ ctrl.fu t * Real.sin (traj.ψ t) -
     p.β * (traj.u t * Real.sin (traj.ψ t) + traj.v t * Real.cos (traj.ψ t))
 
 /-- Definitional equality for `hovercraftFlatTrajectory`. -/
@@ -238,11 +238,11 @@ theorem hovercraftFlatTrajectory_def :
     hovercraftFlatTrajectory = fun p traj ctrl ↦
       { x := traj.x
         dx := fun t ↦ traj.u t * Real.cos (traj.ψ t) - traj.v t * Real.sin (traj.ψ t)
-        ddx := fun t ↦ ctrl.F_u t * Real.cos (traj.ψ t) -
+        ddx := fun t ↦ ctrl.fu t * Real.cos (traj.ψ t) -
           p.β * (traj.u t * Real.cos (traj.ψ t) - traj.v t * Real.sin (traj.ψ t))
         y := traj.y
         dy := fun t ↦ traj.u t * Real.sin (traj.ψ t) + traj.v t * Real.cos (traj.ψ t)
-        ddy := fun t ↦ ctrl.F_u t * Real.sin (traj.ψ t) -
+        ddy := fun t ↦ ctrl.fu t * Real.sin (traj.ψ t) -
           p.β * (traj.u t * Real.sin (traj.ψ t) + traj.v t * Real.cos (traj.ψ t)) } := by
   rfl
 
@@ -266,7 +266,7 @@ theorem hovercraftFlatTrajectory_dx (p : HovercraftCoefficients)
 theorem hovercraftFlatTrajectory_ddx (p : HovercraftCoefficients)
     (traj : PlanarVesselTrajectory) (ctrl : ThrusterControl) (t : ℝ) :
     (hovercraftFlatTrajectory p traj ctrl).ddx t =
-      ctrl.F_u t * Real.cos (traj.ψ t) -
+      ctrl.fu t * Real.cos (traj.ψ t) -
         p.β * (traj.u t * Real.cos (traj.ψ t) - traj.v t * Real.sin (traj.ψ t)) := by
   rfl
 
@@ -290,7 +290,7 @@ theorem hovercraftFlatTrajectory_dy (p : HovercraftCoefficients)
 theorem hovercraftFlatTrajectory_ddy (p : HovercraftCoefficients)
     (traj : PlanarVesselTrajectory) (ctrl : ThrusterControl) (t : ℝ) :
     (hovercraftFlatTrajectory p traj ctrl).ddy t =
-      ctrl.F_u t * Real.sin (traj.ψ t) -
+      ctrl.fu t * Real.sin (traj.ψ t) -
         p.β * (traj.u t * Real.sin (traj.ψ t) + traj.v t * Real.cos (traj.ψ t)) := by
   rfl
 
@@ -338,13 +338,13 @@ theorem hovercraft_implies_flatness
     {z : PlanarFlatTrajectory}
     (hsol : IsHovercraftSolution p traj ctrl)
     (hx : z.x = traj.x) (hy : z.y = traj.y) (hz : z.IsC2) (t : ℝ) :
-    (z.ddx t + p.β * z.dx t = ctrl.F_u t * Real.cos (traj.ψ t)) ∧
-    (z.ddy t + p.β * z.dy t = ctrl.F_u t * Real.sin (traj.ψ t)) ∧
+    (z.ddx t + p.β * z.dx t = ctrl.fu t * Real.cos (traj.ψ t)) ∧
+    (z.ddy t + p.β * z.dy t = ctrl.fu t * Real.sin (traj.ψ t)) ∧
     (traj.u t = flatSurgeVel z traj.ψ t) ∧
     (traj.v t = flatSwayVel z traj.ψ t) ∧
-    (ctrl.F_u t = flatSurgeForce p.β z traj.ψ t) ∧
+    (ctrl.fu t = flatSurgeForce p.β z traj.ψ t) ∧
     (HasDerivAt traj.ψ (traj.r t) t ∧
-      ctrl.Γ_r t = flatYawMoment p.γ traj.r (fun s ↦ ctrl.Γ_r s - p.γ * traj.r s) t) ∧
+      ctrl.γr t = flatYawMoment p.γ traj.r (fun s ↦ ctrl.γr s - p.γ * traj.r s) t) ∧
     (z.ddx t + p.β * z.dx t ≠ 0 →
       Real.tan (traj.ψ t) = (z.ddy t + p.β * z.dy t) / (z.ddx t + p.β * z.dx t)) ∧
     (traj.ψ t ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) →
@@ -371,10 +371,10 @@ theorem hovercraft_implies_flatness
     rw [hdx_eq, hovercraftFlatTrajectory_dx]
   have hdy_t : z.dy t = traj.u t * Real.sin (traj.ψ t) + traj.v t * Real.cos (traj.ψ t) := by
     rw [hdy_eq, hovercraftFlatTrajectory_dy]
-  have hAx : z.ddx t + p.β * z.dx t = ctrl.F_u t * Real.cos (traj.ψ t) := by
+  have hAx : z.ddx t + p.β * z.dx t = ctrl.fu t * Real.cos (traj.ψ t) := by
     rw [hddx_val, hdx_t, hovercraftFlatTrajectory_ddx]
     ring
-  have hAy : z.ddy t + p.β * z.dy t = ctrl.F_u t * Real.sin (traj.ψ t) := by
+  have hAy : z.ddy t + p.β * z.dy t = ctrl.fu t * Real.sin (traj.ψ t) := by
     rw [hddy_val, hdy_t, hovercraftFlatTrajectory_ddy]
     ring
   have hu : traj.u t = flatSurgeVel z traj.ψ t := by
@@ -399,17 +399,17 @@ theorem hovercraft_implies_flatness
           (traj.u t * Real.sin (traj.ψ t) + traj.v t * Real.cos (traj.ψ t)) *
             Real.cos (traj.ψ t) := by
         ring
-  have hFu : ctrl.F_u t = flatSurgeForce p.β z traj.ψ t := by
+  have hFu : ctrl.fu t = flatSurgeForce p.β z traj.ψ t := by
     rw [flatSurgeForce_apply, hAx, hAy]
     have hsc := Real.sin_sq_add_cos_sq (traj.ψ t)
     calc
-      ctrl.F_u t = ctrl.F_u t * (Real.sin (traj.ψ t) ^ 2 + Real.cos (traj.ψ t) ^ 2) := by
+      ctrl.fu t = ctrl.fu t * (Real.sin (traj.ψ t) ^ 2 + Real.cos (traj.ψ t) ^ 2) := by
         rw [hsc, mul_one]
-      _ = ctrl.F_u t * Real.cos (traj.ψ t) * Real.cos (traj.ψ t) +
-          ctrl.F_u t * Real.sin (traj.ψ t) * Real.sin (traj.ψ t) := by
+      _ = ctrl.fu t * Real.cos (traj.ψ t) * Real.cos (traj.ψ t) +
+          ctrl.fu t * Real.sin (traj.ψ t) * Real.sin (traj.ψ t) := by
         ring
   have hΓ : HasDerivAt traj.ψ (traj.r t) t ∧
-      ctrl.Γ_r t = flatYawMoment p.γ traj.r (fun s ↦ ctrl.Γ_r s - p.γ * traj.r s) t := by
+      ctrl.γr t = flatYawMoment p.γ traj.r (fun s ↦ ctrl.γr s - p.γ * traj.r s) t := by
     refine ⟨hsol.hasDerivAt_ψ t, ?_⟩
     rw [flatYawMoment_apply]
     ring
@@ -417,7 +417,7 @@ theorem hovercraft_implies_flatness
       Real.tan (traj.ψ t) = (z.ddy t + p.β * z.dy t) / (z.ddx t + p.β * z.dx t) := by
     intro hne
     rw [hAx] at hne
-    have hF : ctrl.F_u t ≠ 0 := left_ne_zero_of_mul hne
+    have hF : ctrl.fu t ≠ 0 := left_ne_zero_of_mul hne
     rw [hAx, hAy, Real.tan_eq_sin_div_cos, mul_div_mul_left _ _ hF]
   have harctan : traj.ψ t ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) →
       z.ddx t + p.β * z.dx t ≠ 0 →
@@ -469,8 +469,8 @@ theorem flatness_reconstruction_implies_hovercraft
         u := flatSurgeVel z ψ
         v := flatSwayVel z ψ
         r := r }
-      { F_u := flatSurgeForce p.β z ψ
-        Γ_r := flatYawMoment p.γ r dr } := by
+      { fu := flatSurgeForce p.β z ψ
+        γr := flatYawMoment p.γ r dr } := by
   rw [isHovercraftSolution_iff]
   intro t
   have hx := hz.hasDerivAt_x t
@@ -538,8 +538,8 @@ theorem flatness_arctan_implies_hovercraft
         u := flatSurgeVel z (flatPsiArctan p.β z)
         v := flatSwayVel z (flatPsiArctan p.β z)
         r := r }
-      { F_u := flatSurgeForce p.β z (flatPsiArctan p.β z)
-        Γ_r := flatYawMoment p.γ r dr } := by
+      { fu := flatSurgeForce p.β z (flatPsiArctan p.β z)
+        γr := flatYawMoment p.γ r dr } := by
   refine flatness_reconstruction_implies_hovercraft p z hz (flatPsiArctan p.β z) r dr hψ ?_
   intro t
   set A : ℝ := z.ddx t + p.β * z.dx t
@@ -624,8 +624,8 @@ theorem flatness_arctan2_implies_hovercraft
         u := flatSurgeVel z (flatPsiArctan2 p.β z)
         v := flatSwayVel z (flatPsiArctan2 p.β z)
         r := r }
-      { F_u := flatSurgeForce p.β z (flatPsiArctan2 p.β z)
-        Γ_r := flatYawMoment p.γ r dr } := by
+      { fu := flatSurgeForce p.β z (flatPsiArctan2 p.β z)
+        γr := flatYawMoment p.γ r dr } := by
   refine flatness_reconstruction_implies_hovercraft p z hz (flatPsiArctan2 p.β z) r dr hψ ?_
   intro t
   rw [flatPsiArctan2_apply]
@@ -641,8 +641,10 @@ theorem exists_flatness_arctan_hovercraft_solution :
       z.IsC2 ∧
       (∀ t : ℝ, z.ddx t + (hovercraftBenchmarkCoefficients 1).β * z.dx t ≠ 0) ∧
       IsHovercraftSolution (hovercraftBenchmarkCoefficients 1) traj ctrl ∧
+      traj.x = z.x ∧
+      traj.y = z.y ∧
       traj.ψ = flatPsiArctan (hovercraftBenchmarkCoefficients 1).β z ∧
-      ctrl.F_u = flatSurgeForce (hovercraftBenchmarkCoefficients 1).β z traj.ψ := by
+      ctrl.fu = flatSurgeForce (hovercraftBenchmarkCoefficients 1).β z traj.ψ := by
   let p := hovercraftBenchmarkCoefficients 1
   let z : PlanarFlatTrajectory :=
     { x := fun t ↦ 2 * t
@@ -672,19 +674,24 @@ theorem exists_flatness_arctan_hovercraft_solution :
     rw [hconst]
     exact hasDerivAt_const t (Real.arctan 0)
   refine ⟨z, _, _, hz, hnondeg,
-    flatness_arctan_implies_hovercraft p z hz (fun _ ↦ 0) (fun _ ↦ 0) hnondeg hψ, rfl, rfl⟩
+    flatness_arctan_implies_hovercraft p z hz (fun _ ↦ 0) (fun _ ↦ 0) hnondeg hψ,
+    rfl, rfl, rfl, rfl⟩
 
 /-- Non-vacuity witness for `flatness_arctan2_implies_hovercraft` across the `arctan`
 singularity locus: for a purely transverse trajectory `x(t) = 0, y(t) = 2 t` where
-`\ddot{x}(t) + \beta \dot{x}(t) = 0` identically, `flatPsiArctan2` still reconstructs an exact
-hovercraft solution. -/
+`\ddot{x}(t) + \beta \dot{x}(t) = 0` identically and `\ddot{y}(t) + \beta \dot{y}(t) ≠ 0`,
+`flatPsiArctan2` yields `ψ(t) = π / 2` and reconstructs an exact hovercraft solution. -/
 theorem exists_flatness_arctan2_transverse_solution :
     ∃ (z : PlanarFlatTrajectory) (traj : PlanarVesselTrajectory) (ctrl : ThrusterControl),
       z.IsC2 ∧
       (∀ t : ℝ, z.ddx t + (hovercraftBenchmarkCoefficients 1).β * z.dx t = 0) ∧
+      (∀ t : ℝ, z.ddy t + (hovercraftBenchmarkCoefficients 1).β * z.dy t ≠ 0) ∧
       IsHovercraftSolution (hovercraftBenchmarkCoefficients 1) traj ctrl ∧
+      traj.x = z.x ∧
+      traj.y = z.y ∧
+      traj.ψ = (fun _ ↦ Real.pi / 2) ∧
       traj.ψ = flatPsiArctan2 (hovercraftBenchmarkCoefficients 1).β z ∧
-      ctrl.F_u = flatSurgeForce (hovercraftBenchmarkCoefficients 1).β z traj.ψ := by
+      ctrl.fu = flatSurgeForce (hovercraftBenchmarkCoefficients 1).β z traj.ψ := by
   let p := hovercraftBenchmarkCoefficients 1
   let z : PlanarFlatTrajectory :=
     { x := fun _ ↦ 0
@@ -704,18 +711,25 @@ theorem exists_flatness_arctan2_transverse_solution :
   have hsing : ∀ t : ℝ, z.ddx t + p.β * z.dx t = 0 := by
     intro t
     simp [z, p]
+  have hnondeg : ∀ t : ℝ, z.ddy t + p.β * z.dy t ≠ 0 := by
+    intro t
+    norm_num [z, p]
+  have hψ_const : flatPsiArctan2 p.β z = fun _ ↦ Real.pi / 2 := by
+    ext s
+    have h1 : z.ddy s + p.β * z.dy s = 20 := by norm_num [z, p]
+    have h2 : z.ddx s + p.β * z.dx s = 0 := by norm_num [z, p]
+    rw [flatPsiArctan2_apply, h1, h2]
+    have hpi : Real.pi / 2 ∈ Set.Ioc (-Real.pi) Real.pi :=
+      ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩
+    simpa using Real.arctan2_mul_sin_cos (by norm_num : (0 : ℝ) < 20) hpi
   have hψ : ∀ t : ℝ,
       HasDerivAt (flatPsiArctan2 p.β z) 0 t ∧ HasDerivAt (fun _ : ℝ ↦ (0 : ℝ)) 0 t := by
     intro t
-    have hconst : flatPsiArctan2 p.β z = fun _ ↦ Real.arctan2 20 0 := by
-      ext s
-      have h1 : z.ddy s + p.β * z.dy s = 20 := by norm_num [z, p]
-      have h2 : z.ddx s + p.β * z.dx s = 0 := by norm_num [z, p]
-      rw [flatPsiArctan2_apply, h1, h2]
     refine ⟨?_, hasDerivAt_const t (0 : ℝ)⟩
-    rw [hconst]
-    exact hasDerivAt_const t (Real.arctan2 20 0)
-  refine ⟨z, _, _, hz, hsing,
-    flatness_arctan2_implies_hovercraft p z hz (fun _ ↦ 0) (fun _ ↦ 0) hψ, rfl, rfl⟩
+    rw [hψ_const]
+    exact hasDerivAt_const t (Real.pi / 2)
+  refine ⟨z, _, _, hz, hsing, hnondeg,
+    flatness_arctan2_implies_hovercraft p z hz (fun _ ↦ 0) (fun _ ↦ 0) hψ,
+    rfl, rfl, hψ_const, rfl, rfl⟩
 
 end Papers.arxiv_2505_00168

@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Ilnura Usmanova and Kfir Yehuda Levy, "Safe Primal-Dual Optimization with a Single Smooth
-Constraint", arXiv:2505.09349, https://arxiv.org/abs/2505.09349. Original paper copyright
+Constraint", arXiv:2505.09349v1, https://arxiv.org/abs/2505.09349. Original paper copyright
 (c) 2025 Ilnura Usmanova and Kfir Yehuda Levy, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -56,7 +56,7 @@ axioms.
   `Papers.arxiv_2505_09349.scsa_total_oracle_calls_le`,
   `Papers.arxiv_2505_09349.scsa_sgd_sample_complexity_le`: per-iteration UCB and projected-SGD
   sample bounds wired directly to `projSGD_high_prob_subopt_le`, `second_moment_le_add_sq`, and
-  `scsa_deterministic_iter_bound` for the repaired Corollary 1 complexity.
+  `scsa_deterministic_iter_bound` for the repaired Corollary 14 complexity.
 * `Papers.arxiv_2505_09349.strongConvexOn_regFun_of_convexOn`,
   `Papers.arxiv_2505_09349.convex_reg_subopt_transfer`,
   `Papers.arxiv_2505_09349.convex_scsa_prob_safety_and_convergence`,
@@ -71,9 +71,9 @@ axioms.
 ## Source correspondence
 
 From `Ilnura Usmanova and Kfir Yehuda Levy, Safe Primal-Dual Optimization with a Single Smooth`
-`Constraint, arXiv:2505.09349`:
+`Constraint, arXiv:2505.09349v1`:
 
-* `\label{corr:sample_complexity}`, `\label{appendix:proof:corr:sample_complexity}`:
+* Corollary 14 (`main.tex:1244-1262`, Appendix proof `main.tex:2238`):
   `Papers.arxiv_2505_09349.projSGD_expected_subopt_le`,
   `Papers.arxiv_2505_09349.projSGD_high_prob_subopt_le`,
   `Papers.arxiv_2505_09349.scsa_ucb_accuracy_lower_bound`,
@@ -81,7 +81,7 @@ From `Ilnura Usmanova and Kfir Yehuda Levy, Safe Primal-Dual Optimization with a
   `Papers.arxiv_2505_09349.scsa_projSGD_round_guarantee`,
   `Papers.arxiv_2505_09349.scsa_total_oracle_calls_le`,
   `Papers.arxiv_2505_09349.scsa_sgd_sample_complexity_le`.
-* `\label{alg:convex}`, `\label{appendix:proof:thm:cvx}`:
+* Algorithm 2 (`main.tex:1282-1297`) and Theorem 15 (`main.tex:1299-1306`, proof `main.tex:2218`):
   `Papers.arxiv_2505_09349.strongConvexOn_regFun_of_convexOn`,
   `Papers.arxiv_2505_09349.convex_reg_subopt_transfer`,
   `Papers.arxiv_2505_09349.convex_scsa_prob_safety_and_convergence`,
@@ -89,11 +89,11 @@ From `Ilnura Usmanova and Kfir Yehuda Levy, Safe Primal-Dual Optimization with a
 
 ## Implementation notes
 
-* Corollary `\label{corr:sample_complexity}` (`main.tex:1261`) writes the per-round SGD budget as
+* Corollary 14 (`main.tex:1261`) writes the per-round SGD budget as
   $O((L + \hat\sigma)^2 / (\mu_f \varepsilon^2))$, omitting one factor of $1 / \mu_f$ from
   $O(G^2 / (\mu_f \eta_t))$ at $\eta_t = \Theta(\mu_f \varepsilon^2 / L_g^2)$, which in turn yields
-  $\tilde O(1 / \varepsilon^5)$ rather than $O(1 / \varepsilon^4)$ in Theorem `\label{thm:cvx}`
-  (`main.tex:1303, 2224`) when $\mu_f = \varepsilon / R^2$. See `Papers/arxiv_2505_09349/README.md`
+  $\tilde O(1 / \varepsilon^5)$ rather than $O(1 / \varepsilon^4)$ in Theorem 15
+  (`main.tex:1303, 2224`) when $\mu_f = \varepsilon / R^2$. See `README.md`
   (`#formalization-notes`, §8) and
   `Papers.arxiv_2505_09349.erratum_sgd_sample_complexity_mu_sq_and_convex_eps_five`.
 * The proof text at `main.tex:2222` writes "$\varepsilon$-strongly-convex" for the regularized
@@ -476,7 +476,7 @@ theorem second_moment_le_add_sq {Ω : Type*} [MeasurableSpace Ω] {μProb : Meas
 
 end ProjectedSGD
 
-/-! ### Corollary `corr:sample_complexity`: Total sample complexity of SCSA -/
+/-! ### Corollary 14 (`main.tex:1244-1262`): Total sample complexity of SCSA -/
 
 section SCSASampleComplexity
 
@@ -608,7 +608,7 @@ theorem scsa_projSGD_round_guarantee {E Ω : Type*} [NormedAddCommGroup E] [Inne
   exact ⟨projSGD_high_prob_subopt_le hN hμ hη_pos hδ hN_lo hxStar hmin hh_sc hh_fd hx_ball hrec
     hint_avg hint_g hint_err hunbiased hsecond, hbound.2⟩
 
-/-- **Generic SCSA total oracle sample complexity (`corr:sample_complexity`, Part 1)**:
+/-- **Generic SCSA total oracle sample complexity (Corollary 14, Part 1)**:
 summing initialization calls `N₀` plus per-outer-iteration internal primal calls `N_A t` and UCB
 value measurements `n t` over `T` outer rounds bounded by `T_max` yields
 `N₀ + ∑ t ∈ Icc 1 T, (N_A t + n t) ≤ N₀ + T_max * (N_A_max + n_max)`. -/
@@ -628,12 +628,12 @@ theorem scsa_total_oracle_calls_le {T : ℕ} {N₀ T_max N_A_max n_max : ℝ} {N
   linarith
 
 /-- **Repaired end-to-end SCSA total sample complexity with projected SGD
-(`corr:sample_complexity`, Part 2)**:
+(Corollary 14, Part 2)**:
 wires `scsa_deterministic_iter_bound` on `(f, g)` (Phase 1 + Phase 2 outer iteration bound),
 `scsa_ucb_accuracy_lower_bound` (per-round UCB minibatch budget from `8 * σ^2 / (-gHat t / 8)^2`),
 and `scsa_projSGD_per_round_calls_le` (repaired per-round projected-SGD budget from
 `2 * (L + σHat)^2 / (μ_f * η_{t+1} * δ_sgd)` at `η_{t+1} = μ_f * (-gHat t)^2 / (128 * L_g^2)`,
-see `Papers/arxiv_2505_09349/README.md` §8 and `Errata.lean`) directly into
+see `README.md` §8 and `Errata.lean`) directly into
 `scsa_total_oracle_calls_le`. -/
 theorem scsa_sgd_sample_complexity_le {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] {K : ℕ}
@@ -699,7 +699,7 @@ theorem scsa_sgd_sample_complexity_le {E : Type*} [NormedAddCommGroup E] [InnerP
 
 end SCSASampleComplexity
 
-/-! ### General Smooth and Convex Case: Algorithm 2 and Theorem `thm:cvx` -/
+/-! ### General Smooth and Convex Case: Algorithm 2 and Theorem 15 (`main.tex:1299-1311`) -/
 
 section ConvexCase
 
@@ -724,7 +724,7 @@ theorem strongConvexOn_regFun_of_convexOn {f : E → ℝ} {μ_f : ℝ} (x₀ : E
   linarith
 
 omit [InnerProductSpace ℝ E] in
-/-- **Algorithm 2 suboptimality transfer (`thm:cvx`, proof `main.tex:2227-2234`)**:
+/-- **Algorithm 2 suboptimality transfer (Theorem 15, proof `main.tex:2227-2234`)**:
 for `μ_f = eps / R^2` (`0 < R`, `0 < eps`), if `xStar ∈ feasibleSet g` satisfies
 `‖xStar - x₀‖ ≤ R`, `xHatStar` minimizes `regFun f (eps / R^2) x₀` on `feasibleSet g`, and `xT`
 is an `(eps / 2)`-accurate feasible solution of the regularized problem, then `xT` is an
@@ -750,7 +750,7 @@ theorem convex_reg_subopt_transfer {f g : E → ℝ} {x₀ xStar xHatStar xT : E
     linarith
   linarith
 
-/-- **Probabilistic safety and `ε`-optimality of Algorithm 2 (`thm:cvx`)**:
+/-- **Probabilistic safety and `ε`-optimality of Algorithm 2 (Theorem 15)**:
 applying SCSA (`scsa_prob_convergence`) to the regularized objective
 `fHat = regFun f (eps / R^2) x₀` with target accuracy `eps / 2` yields, with failure probability
 at most `delta`, safety of all outer, inner, and initialization queries with respect to `g` and
@@ -868,12 +868,12 @@ theorem convex_scsa_prob_safety_and_convergence [CompleteSpace E] {Ω : Type*} [
   exact hbad ⟨h1, h2, h3, hiter, convex_reg_subopt_transfer hR heps hxStar_feas hdist_star hhat_min
     hsol_reg⟩
 
-/-- **Repaired end-to-end sample complexity of Algorithm 2 (`thm:cvx`, `main.tex:1303, 2224`)**:
-instantiates the wired Corollary 1 bound (`scsa_sgd_sample_complexity_le`) directly on Algorithm 2's
+/-- **Repaired end-to-end sample complexity of Algorithm 2 (Theorem 15, `main.tex:1303, 2224`)**:
+instantiates the wired Corollary 14 bound (`scsa_sgd_sample_complexity_le`) on Algorithm 2's
 regularized objective `fHat = regFun f (eps / R^2) x₀` with `μ_f = eps / R^2` and stopping threshold
 `c_stop * eps` (`0 < c_stop`, `0 < eps ≤ epsMax`), yielding an explicit `\tilde O(1 / ε^5)` bound on
 the actual oracle-call sum `N₀ + ∑ t ∈ Icc 1 K, (N_A t + n t)`
-(see `Papers/arxiv_2505_09349/README.md` §8 and `Errata.lean`). -/
+(see `README.md` §8 and `Errata.lean`). -/
 theorem convex_scsa_sample_complexity_O_eps_pow_five [CompleteSpace E] {K : ℕ}
     {N₀ M_f M_g L_g beta R R_slater lamStar eps epsMax c_stop sigma σHat L logUcb δ_sgd : ℝ}
     {f g : E → ℝ} {gf gg : E → E} {x₀ xTilde : E} {lam gHat N_A n : ℕ → ℝ}

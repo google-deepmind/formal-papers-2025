@@ -18,7 +18,7 @@ public import PaperLib.AlgebraicTopology.SimplicialComplex.DiscreteMorseComplex
 Formalization of the single-pair birth-death data (`V₁ = insert p V₂`, `p ∉ V₂.pairs`), critical
 simplex bijections, cardinalities, incidence sign `k = [σ̃ : α̃] ∈ {±1}`, and direct Morse
 boundary coefficient `n^{V₂}(σ̃, α̃) = k` for Section 3 of Chong Zheng,
-*Connecting Discrete Morse Functions via Birth-Death Transitions* (`arXiv:2508.15736v1`).
+*Connecting Discrete Morse Functions via Birth-Death Transitions* (`arXiv:2508.15736v2`).
 
 ## Main declarations
 

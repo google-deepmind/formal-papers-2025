@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leighton Barnes, Alex Dytso, "Functional
-   uniqueness and stability of Gaussian priors in optimal L1 estimation", arXiv:2511.16864 (v1),
+   uniqueness and stability of Gaussian priors in optimal L1 estimation", arXiv:2511.16864 (v2),
    https://arxiv.org/abs/2511.16864. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 This module formalizes the unit-interval step-function bounds, Fubini/Tonelli area inversion
 identities, and monotone uniform deviation bound from Section 3.2 (Eqs. (52)–(53), (58)–(59)) of
 Barnes and Dytso, *Functional uniqueness and stability of Gaussian priors in optimal $L^1$
-estimation* (`arXiv:2511.16864v1`), under standard Lean axioms.
+estimation* (`arXiv:2511.16864v2`), under standard Lean axioms.
 
 ## Main declarations
 

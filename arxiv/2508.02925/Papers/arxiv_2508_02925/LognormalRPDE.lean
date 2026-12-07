@@ -71,13 +71,11 @@ lognormal diffusivity coefficient from Sections 1--3 of Beck, Liu, von Schwerin,
 
 ## Source correspondence
 
-- `intro_MLQMC.tex`: `\label{eq:bvp_general}`, `\label{eq:a_def}`.
-- `problem_MLQMC.tex`: `\label{eq:bvp_general_1}`,
-  `\label{eq:bias_model}`, `\label{eq:sample_dependent_stopping}`,
-  `\label{eq:derivative_Q_minus_Qh}`, `\label{eq:adaptive_work_scaling}`.
+- `intro_MLQMC.tex`: Section 1, Eqs. (1)--(2).
+- `problem_MLQMC.tex`: Section 2, Eqs. (3), (6)--(7); Section 3.3, Eqs. (43)--(44).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -125,6 +123,7 @@ private lemma integrable_diffusivity_inner_grad
 $B_a(u, v) = \int_{\mathcal{D}} a(\mathbf{x})\,\langle \nabla_V u(\mathbf{x}),
 \nabla_V v(\mathbf{x}) \rangle_{\mathbb{R}^d}\,\mathrm{d}\mathbf{x}$ on a real Hilbert space $V$
 equipped with an isometric gradient embedding into $L^2(\mathcal{D}; \mathbb{R}^d)$. -/
+@[expose]
 def ellipticBilinForm
     (grad : V →L[ℝ] Lp (EuclideanSpace ℝ (Fin d)) 2 (volume.restrict D))
     (hgrad : ∀ v : V, ‖grad v‖ = ‖v‖)
@@ -364,6 +363,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteS
 $a(\mathbf{x}; \mathbf{y}) = \exp(\sum_{j=0}^{s-1} y_j \psi_j(\mathbf{x}))$, where taking
 $\psi_0 \equiv 1$ recovers $a(\mathbf{x}; \mathbf{y}) =
 \exp(y_1 + \sum_{j=2}^s y_j \psi_j(\mathbf{x}))$. -/
+@[expose]
 def lognormalDiffusivity (ψ : Fin s → (Fin d → ℝ) → ℝ) (y : Fin s → ℝ) (x : Fin d → ℝ) : ℝ :=
   Real.exp (∑ j : Fin s, y j * ψ j x)
 
@@ -415,6 +415,7 @@ theorem lognormalDiffusivity_upper_bound {ψ : Fin s → (Fin d → ℝ) → ℝ
 
 /-- Pathwise Lax--Milgram weak solution $u(\mathbf{y}) \in V$ for the lognormal diffusivity
 $a(\mathbf{x}; \mathbf{y})$. -/
+@[expose]
 def lognormalWeakSolution
     (hD : MeasurableSet D)
     (grad : V →L[ℝ] Lp (EuclideanSpace ℝ (Fin d)) 2 (volume.restrict D))
@@ -787,7 +788,6 @@ theorem unitCube_mixedDeriv_sub_bound {s : ℕ} {dQ : (Fin s → ℝ) → ℝ}
           (Real.sqrt (2 * Real.pi * Real.exp 1)) ^ u.card) *
           ∏ j : Fin s, (min (t j) (1 - t j)) ^ (-(if j ∈ u then (1 : ℝ) else 0) - δ) := by
         rw [hrpow_combine]
-
 end ParametricRegularity
 
 /-! ### Optimal Mesh Function and Deterministic Adaptive Hierarchy Work Scaling -/
@@ -799,6 +799,7 @@ variable {d : ℕ} {D : Set (Fin d → ℝ)}
 /-- Sample-dependent optimal mesh-size function
 $h^*(\mathbf{x}; \mathbf{y}) = \mathrm{TOL}_{\mathrm{bias}}^{1/p}
 \rho(\mathbf{x}; \mathbf{y})^{-1/(p+d)} / Z_\rho^{1/p}$. -/
+@[expose]
 def optimalMeshFunction (tol p dReal Zρ : ℝ) (ρ : (Fin d → ℝ) → ℝ) (x : Fin d → ℝ) : ℝ :=
   tol ^ (1 / p) * (ρ x ^ (-(1 / (p + dReal))) / Zρ ^ (1 / p))
 
@@ -846,6 +847,7 @@ theorem integral_rho_mul_optimalMeshFunction_rpow_eq
 /-- Deterministic $h$-adaptive mesh-size function on level $k$:
 $h_k(\mathbf{x}) = \mathrm{TOL}_k^{1/p} \rho_0(\mathbf{x})^{-1/(p+d)} /
 (\int_{\mathcal{D}} \rho_0(\mathbf{x})^{d/(p+d)}\,\mathrm{d}\mathbf{x})^{1/p}$. -/
+@[expose]
 def adaptiveMeshFunction (tolk p dReal Z₀ : ℝ) (ρ₀ : (Fin d → ℝ) → ℝ) (x : Fin d → ℝ) : ℝ :=
   optimalMeshFunction tolk p dReal Z₀ ρ₀ x
 

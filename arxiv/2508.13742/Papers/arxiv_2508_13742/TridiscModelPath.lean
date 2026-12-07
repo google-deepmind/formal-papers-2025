@@ -31,7 +31,7 @@ Formalizes parts `(1)`--`(3)` of Example 10.2 from Section 10
 the failure of the `C`-point property for the `9`-dimensional Agler model `(ℂ⁹, v₃)` at
 `(1, 1, 1)` from Section 11 (`model.tex`) of
 Agler--Evans--Lykova--Young, *Boundary behavior of functions in the Schur-Agler class of the
-polydisc* (`arXiv:2508.13742v1`).
+polydisc* (`arXiv:2508.13742v2`).
 
 ## Source correspondence
 

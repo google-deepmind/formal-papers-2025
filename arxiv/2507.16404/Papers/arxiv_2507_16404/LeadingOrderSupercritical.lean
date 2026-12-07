@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: J. Anglada Lloveras, M. Aguareles, E.
    Barrabés, "Analysis of travelling wave equations in sorption processes", arXiv:2507.16404
-   (v1), https://arxiv.org/abs/2507.16404. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2507.16404. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,7 +24,7 @@ import TauCeti.Analysis.ODE.GlobalSolution
 
 Formalization of the supercritical (`1 ≤ n < m`) leading-order ODE dynamical behavior stated in
 Subsection 3.1 (`main.tex`, lines 467–469) of J. Anglada Lloveras, M. Aguareles, and E. Barrabés,
-*Analysis of travelling-wave equations in sorption processes* (`arXiv:2507.16404v1`):
+*Analysis of travelling-wave equations in sorption processes* (`arXiv:2507.16404v3`):
 polynomial sign structure (`leadingOrderPoly_sign_of_lt_threshold`), super-threshold monotone
 dynamics (`leadingOrder_strictMono_of_ge_threshold`), sub-threshold heteroclinic and monotone
 regimes around `c_star ∈ (0, 1)` (`leadingOrder_heteroclinic_to_interior_root_of_lt_threshold`,
@@ -32,7 +32,7 @@ regimes around `c_star ∈ (0, 1)` (`leadingOrder_heteroclinic_to_interior_root_
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2507.16404v1`), lines 467–469.
+- `main.tex` (`arXiv:2507.16404v3`), lines 467–469.
 -/
 
 public section

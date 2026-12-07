@@ -1,5 +1,7 @@
 # Analysis and Experiments of the Dissipative Twistcar (`arXiv:2506.19112v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical model, Euler–Lagrange derivations, nonholonomic reduction, nondimensionalization, symmetric and asymmetric perturbation expansions, direction-reversal thresholds, and skidding/uphill extensions from Rom Levy, Ari Dantus, Zitao Yu, and Yizhar Or, *"Analysis and experiments of the dissipative Twistcar: direction reversal and asymptotic approximations"* (`arXiv:2506.19112v3`).
 
 ## Source & Attribution

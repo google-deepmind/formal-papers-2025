@@ -1,4 +1,6 @@
-# Formalization of `arXiv:2510.06505v1`
+# Formalization of `arXiv:2510.06505v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 **All mathematical results are formally verified in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.**
 
@@ -12,14 +14,14 @@
 - **Title**: *Medix: Out-of-Distribution Detection from Unlabeled Wild Data via Robust Gradient Statistics*
 - **Author(s)**: Momin Abbas, Ali Falahati, Hossein Goli, Mohammad Mohammadi Amiri
 - **Copyright**: Copyright © 2026 Momin Abbas, Ali Falahati, Hossein Goli, Mohammad Mohammadi Amiri (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.06505 (`arXiv:2510.06505v1`); arXiv cs.LG (2026)
+- **Source**: https://arxiv.org/abs/2510.06505 (`arXiv:2510.06505v2`); arXiv cs.LG (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Verification Summary
 
-This formalization covers all theoretical definitions, assumptions, algorithmic specifications, theorems, corollaries, and remarks compiled in `main.tex` (`arXiv:2510.06505v1`), proved entirely inside `namespace Papers.arxiv_2510_06505` on canonical `EuclideanSpace ℝ (Fin d)`, `ProbabilityTheory.centralSampleMedian`, `ProbabilityTheory.sampleMean`, `ProbabilityTheory.coordinateSampleMedian`, and Mathlib probability/sub-Gaussian carriers. Method overview diagrams, empirical plots, and benchmark/ablation tables (Section 5, Figures 1–7, Tables 1–9, Appendix A.1–A.11 empirical plots) contain no mathematical theorems and are outside the scope of the Lean formalization; mathematical claims and Section 4 assumptions are additionally witnessed on a nontrivial non-degenerate product Bernoulli space (`m = 6000, d = 2, π = 2 / 5, δ = δ₁ = 1 / 4, σ = σ_out = 1, ε = 5, Δ = 9, μ₄ = 1`) in `exists_joint_medix_huber_realization` and `exists_joint_medix_huber_idealEWMFilter_guarantees` (with probability at least `1 / 2` and error bounds strictly below `1`).
+This formalization covers all theoretical definitions, assumptions, algorithmic specifications, theorems, corollaries, and remarks compiled in `main.tex` (`arXiv:2510.06505v2`), proved entirely inside `namespace Papers.arxiv_2510_06505` on canonical `EuclideanSpace ℝ (Fin d)`, `ProbabilityTheory.centralSampleMedian`, `ProbabilityTheory.sampleMean`, `ProbabilityTheory.coordinateSampleMedian`, and Mathlib probability/sub-Gaussian carriers. Method overview diagrams, empirical plots, and benchmark/ablation tables (Section 5, Figures 1–7, Tables 1–9, Appendix A.1–A.11 empirical plots) contain no mathematical theorems and are outside the scope of the Lean formalization; mathematical claims and Section 4 assumptions are additionally witnessed on a nontrivial non-degenerate product Bernoulli space (`m = 6000, d = 2, π = 2 / 5, δ = δ₁ = 1 / 4, σ = σ_out = 1, ε = 5, Δ = 9, μ₄ = 1`) in `exists_joint_medix_huber_realization` and `exists_joint_medix_huber_idealEWMFilter_guarantees` (with probability at least `1 / 2` and error bounds strictly below `1`).
 
 No custom axioms or external `megatheorem` axioms are used: every declaration depends only on standard Lean axioms.
 

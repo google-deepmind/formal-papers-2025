@@ -1,8 +1,10 @@
-# Loop Clusters on Complete Graphs (`arXiv:2504.16976v1`)
+# Loop Clusters on Complete Graphs (`arXiv:2504.16976v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-In `completeloops3-1.tex` (`arXiv:2504.16976v1`, Yves Le Jan, *Loop clusters on complete graphs*), four statements or intermediate formulas omit boundary conditions or write large-$n$ approximations with `=` for finite $n$. Each discrepancy is verified by an explicit counterexample and repaired with exact hypotheses in Lean 4 under standard Lean axioms.
+In `completeloops3-1.tex` (`arXiv:2504.16976v2`, Yves Le Jan, *Loop clusters on complete graphs*), four statements or intermediate formulas omit boundary conditions or write large-$n$ approximations with `=` for finite $n$. Each discrepancy is verified by an explicit counterexample and repaired with exact hypotheses in Lean 4 under standard Lean axioms.
 
 ### 1. Boundary Condition $2 \le d$ in Lemma 2 (Section 3, line 205)
 
@@ -51,15 +53,15 @@ In `completeloops3-1.tex` (`arXiv:2504.16976v1`, Yves Le Jan, *Loop clusters on 
 - **Title**: *Loop clusters on complete graphs*
 - **Author(s)**: Yves Le Jan
 - **Copyright**: Copyright © 2025 Yves Le Jan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.16976 (`arXiv:2504.16976v1`); arXiv math.PR (2025)
+- **Source**: https://arxiv.org/abs/2504.16976 (`arXiv:2504.16976v2`); arXiv math.PR (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized coverage**: Complete formalization of all definitions, lemmas, propositions, and proof arguments in Sections 1–4 of `completeloops3-1.tex` (`arXiv:2504.16976v1`), including the complete-graph specialization with unit conductances and constant killing rate $\kappa > 0$, Propositions 1–6, and Lemmas 1–2. Non-theorem remarks in the preprint (Remark 3.1 comparing with Erdős–Rényi random graphs, Remark 3.2 noting empirical series coefficients matching OEIS A087903, and the closing open question at line 275 on clusters of linear size $cn$ for $0 < c < 1$) are outside the formal theorem inventory.
-- **Refinements & counterexamples**: Four finite-$n$ / boundary statement discrepancies in `arXiv:2504.16976v1` are resolved with sharp hypotheses and verified by explicit counterexamples on concrete finite graphs; see `## Formalization Notes`.
+- **Formalized coverage**: Complete formalization of all definitions, lemmas, propositions, and proof arguments in Sections 1–4 of `completeloops3-1.tex` (`arXiv:2504.16976v2`), including the complete-graph specialization with unit conductances and constant killing rate $\kappa > 0$, Propositions 1–6, and Lemmas 1–2. Non-theorem remarks in the preprint (Remark 3.1 comparing with Erdős–Rényi random graphs, Remark 3.2 noting empirical series coefficients matching OEIS A087903, and the closing open question at line 275 on clusters of linear size $cn$ for $0 < c < 1$) are outside the formal theorem inventory.
+- **Refinements & counterexamples**: Four finite-$n$ / boundary statement discrepancies in `arXiv:2504.16976v2` are resolved with sharp hypotheses and verified by explicit counterexamples on concrete finite graphs; see `## Formalization Notes`.
 
 ## Module Map
 

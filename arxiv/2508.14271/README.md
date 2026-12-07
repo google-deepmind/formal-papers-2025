@@ -1,5 +1,7 @@
 # Pure Data Spaces (`arXiv:2508.14271v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, algebraic structures, theorems, tables,
 figures, and examples in:
 
@@ -25,9 +27,8 @@ Sections 1–16 of `arXiv:2508.14271v1` are formalized inside
 `PaperLib` (`Group.HallGroup`) carriers and theorems. Where the literal unrestricted claim of
 Theorem 6.1 (`space.tex`, lines 454–456) and several prose edge cases fail in full generality,
 both directions of the unrestricted claim are formally refuted by zero-`sorry` standard-Lean-axioms
-counterexamples alongside sharp repaired characterizations (see `## Refuted Key Results` and
-`## Formalization Notes`); all concrete field results in Sections 10.1, 11, and 14 are proved
-directly.
+counterexamples alongside sharp repaired characterizations (see `## Formalization Notes`); all
+concrete field results in Sections 10.1, 11, and 14 are proved directly.
 
 In Section 10.3 (Figure 5), all nine rows of the organic numbers table are formalized:
 `is a` ($\mathbb{N}$), `is a b` with $ab = ba = ()$ ($\mathbb{Z}$), `sort` ($\mathbb{N}^2$ with
@@ -57,10 +58,6 @@ sequence-space construction of $\mathbb{Q}_{\ge 0}$ (`qRationalSpaceOp`,
 | Section 10.3 (*Higher Organic Numbers*, Figure 5) & Section 11 (*Rationals* `ℚ≥0`) | `Papers/arxiv-2508.14271/HypercomplexAndRationals.lean` | `natPiAddMonoidEndMatrixEquiv`, `intPiAddMonoidEndMatrixEquiv`, `gaussianIntMatrixEquiv`, `quaternionIntMatrixHom`, `octonionZMatrixMap`, `octonionZ_non_associative`, `sedenionZMatrixMap`, `sedenionZ_non_associative_and_zero_divisors`, `literalQRule_not_preserve_value_counterexample`, `qToNNRat_add_and_norm`, `qRationalSpaceOp`, `qRationalSpaceCarrierEquiv`, `nnratAddMonoidEndEquiv`, `nnratMulHom_isUnit_iff`, `theorem6_1_converse_counterexample`, `nnrat_not_field_all_hom_unit`, `not_isFieldSpace_piNat`, `nnrat_no_nontrivial_hom_subspace` |
 | Sections 12, 13, 14 (*Number Sequences*, *Sets*, Figure 6, *Bool*, Table 1) | `Papers/arxiv-2508.14271/SequencesSetsBool.lean` | `seqSpaceOp`, `isSpace_seqSpaceOp`, `innerOp`, `isEndomorphism_innerOp`, `isSpace_innerOp`, `sumSeqOp_eq_innerOp`, `seqNat_subspaces_and_eq12`, `sortSeqOp_and_minSeqOp_space_properties`, `seriesLast2_fibonacci`, `FirstSet`, `firstIsABCOp`, `isSpace_firstIsABCOp`, `not_isDistributive_firstIsABCOp`, `firstIsABCCarrierEquiv`, `firstSet_properties`, `firstSet_hom_iff`, `firstSet_map_one_not_hom_counterexample`, `FinsetUnion`, `finsetUnion_semilattice_properties`, `finsetUnion_hasse_order`, `finsetUnionAut_bijective`, `finsetUnion_central_iff_equivariant`, `finsetUnion_all_units_card`, `BoolData`, `BoolEndo`, `boolSpaceCarrierEquiv`, `boolEndo_table1`, `boolSpace_properties`, `boolDataOp_pass_properties`, `isFieldSpace_boolData`, `evenOddDataOp_two_elem_not_iso_bool`, `twoElemSpace_classification` |
 | Section 14.1 (*Boolean Sequences* ${\mathbb L}_1, {\mathbb L}_2$, Figure 7, Table 2, `(is a b) ≅ 𝕃`) | `Papers/arxiv-2508.14271/BooleanSequences.lean` | `L1Elem`, `L1Endo`, `l1Endo_predicates_iff_endo`, `l1_figure7_counts`, `l1_figure7_inclusions`, `l1_positive_subsemiring`, `l1_positive_not_dataSubsemiring`, `L2Elem`, `l2_card_and_endo_card`, `l2_table2`, `l2_inner_not_homomorphism`, `l2_inner_pos_swap_comm`, `isABSpaceIsoBoolSeq`, `isABCarrierEquivSeqBool` |
-
-## Refuted Key Results
-
-- **Theorem 6.1** (`space.tex:454`, `arXiv:2508.14271v1`): unrestricted forward direction refuted by `Papers.arxiv_2508_14271.theorem6_1_forward_infinite_counterexample` (using Philip Hall's countable locally finite simple group `Group.HallGroup`, where `DataOp.pass` satisfies `IsFieldSpace` yet admits a non-constant non-unit homomorphism), and unrestricted converse direction refuted by `Papers.arxiv_2508_14271.theorem6_1_converse_counterexample` (on `Multiplicative ℚ≥0`, every non-constant `Endo.IsHom` is a unit, yet `¬ IsFieldSpace` due to `nnratSignEndo`). Sharp repaired characterizations: `Papers.arxiv_2508_14271.isFieldSpace_hom_injective_and_unit` (injectivity and $S / h = 1_S$ in general, and unit when `Finite (SpaceCarrier S)`) and `Papers.arxiv_2508_14271.not_isFieldSpace_exists_nonunit_hom` (when the proper non-constant subspace is a homomorphism). Downstream impact: all concrete Section 10.1, 11, and 14 field results are proved directly without invoking the unrestricted Theorem 6.1.
 
 ## Formalization Notes
 
@@ -138,9 +135,10 @@ counterexamples and repaired characterizations:
    - Both unweakened directions of Theorem 6.1 (`space.tex:454`, `arXiv:2508.14271v1`) fail in general `Endo` / `IsFieldSpace` terms:
      - Forward direction: `Papers.arxiv_2508_14271.theorem6_1_forward_infinite_counterexample`
        constructs a non-constant non-unit homomorphism on Hall's countable locally finite infinite
-       simple group `Group.HallGroup`, which is an `IsFieldSpace`
+       simple group `Group.HallGroup`, where `DataOp.pass` satisfies `IsFieldSpace`
        (`Papers.arxiv_2508_14271.isFieldSpace_of_isSimpleGroup`); adding `Finite (SpaceCarrier S)`
-       repairs the forward implication (`Papers.arxiv_2508_14271.isFieldSpace_hom_injective_and_unit`).
+       repairs the forward implication (`Papers.arxiv_2508_14271.isFieldSpace_hom_injective_and_unit`,
+       giving injectivity and $S / h = 1_S$ in general, and unit when `Finite (SpaceCarrier S)`).
      - Converse direction: `Papers.arxiv_2508_14271.theorem6_1_converse_counterexample` shows that
        on `DataOp.pass : DataOp (Multiplicative ℚ≥0)`, every non-constant `Endo.IsHom` is an
        `Endo.IsUnitEndo`, yet `¬ IsFieldSpace` due to the non-homomorphic sign subspace
@@ -148,6 +146,8 @@ counterexamples and repaired characterizations:
        there are no nontrivial *homomorphic* subspaces, and
        `Papers.arxiv_2508_14271.not_isFieldSpace_exists_nonunit_hom` repairs the converse when the
        proper non-constant subspace is itself a homomorphism).
+     - Downstream impact: all concrete Section 10.1, 11, and 14 field results are proved directly
+       without invoking the unrestricted Theorem 6.1.
 
 5. **Subspaces of $(\mathbb{N}, +)$, Inline $\mathrm{rem}(p, q)$ Formula, and Field Subspaces (Section 10.1, lines 593–595 & Figure 4)**:
    - Equation (10) (`while n >= p, q: remove p from n`) computes `remSubspace p q n`, matching Figure 4

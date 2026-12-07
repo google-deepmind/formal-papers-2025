@@ -1,5 +1,7 @@
 # `arXiv:2509.07830v1`: An Extension of $F$-Spaces and Its Applications
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of A. R. Aliabad and A. Taherifar,
 *An extension of $F$-spaces and its applications*, `arXiv:2509.07830v1` (arXiv metadata
 updated 2026-02-12, `v2`; staged source: `AN_EXTENSION_OF_F-SP.new.tex`).
@@ -95,7 +97,6 @@ All references below are to `AN_EXTENSION_OF_F-SP.new.tex`
 
 ## Module Map
 
-- [`Papers/arxiv_2509_07830.lean`](Papers/arxiv_2509_07830/): Root umbrella module re-exporting all eight submodules.
 - [`Defs.lean`](Papers/arxiv_2509_07830/Defs.lean): Topological separation classes (`IsZZeroSet`, `IsWEDSpace`, `IsWCFSpace`, `IsCozeroComplemented`, `IsQuasiFSpace`, `IsFPrimeSpace`), example carriers (`CardinalLindelof`, `DenseExtension`), and ring/lattice definitions (`annihilator`, `elemAnnihilator`, `IsSemiprimitive`, `IsMcCoyRing` aliasing `Ring.HasPropertyA`, `IsNRealRing`, `IsWRing`, `IsUWRing`, `IsPWRing`, `IsUPWRing`, `IsWSARing`, `IsINRing`, `HasBoundedInversion`, `boundedPart`, `IsCoNormalLattice`, `BZIdeal`, `BZZZeroIdeal`).
 - [`TopBackground.lean`](Papers/arxiv_2509_07830/TopBackground.lean): Section 2.1 complete separation extension lemma, Lemma 2.1 (`isFSpace_iff_disjoint_cozero_completelySeparated`), and Lemma 2.2 (`isQuasiFSpace_iff_disjoint_zZeroSet_disjoint_closure`).
 - [`AlgBackground.lean`](Papers/arxiv_2509_07830/AlgBackground.lean): Section 2.2 minimal-prime spectrum (Lemma 2.3(1), finite repair and counterexample for Lemma 2.3(2), Lemma 2.4), Lemma 4.5 product ideal projections/injections, and $f$-ring / bounded-subring / $BZ(R)$ / $BZ^\circ(R)$ lattice structures.

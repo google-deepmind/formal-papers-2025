@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rajat Adak, L. Sunil Chandran,
-   "Localization: A Framework to Generalize Extremal Graph Problems", arXiv:2508.20946v2,
+   "Localization: A Framework to Generalize Extremal Graph Problems", arXiv:2508.20946v4,
    https://arxiv.org/abs/2508.20946. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -73,7 +73,7 @@ characterizations and counterexamples documenting boundary-case and equality dis
 Corresponds to Section 1 (Theorem 3, Corollary 1), Section 2 (Theorem 8, Corollary 3),
 Section 2.1 (recovering Theorem 3 from Theorem 8), and Section 3.2 (Lemma 1, Claim 1, and proof
 of Theorem 8) of Rajat Adak and L. Sunil Chandran, *Localization: A Framework to Generalize
-Extremal Graph Problems*, `arXiv:2508.20946v2`.
+Extremal Graph Problems*, `arXiv:2508.20946v4`.
 
 ## Formalization notes
 

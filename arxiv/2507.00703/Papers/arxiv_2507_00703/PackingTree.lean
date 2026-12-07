@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhongxuan Yang, "Variational principles for
    BS dimension under amenable group actions", arXiv:2507.00703,
-   https://arxiv.org/abs/2507.00703v1. Public domain dedication under CC0 1.0
+   https://arxiv.org/abs/2507.00703v2. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Measure.Prokhorov
 
 Formalizes the weak-* compactness and Frostman mass-distribution step of `Theorem \ref{thm 1.1}`
 (`= \ref{m3}`) in Zhongxuan Yang, *Variational principles for BS dimension under amenable group
-actions* (`1.tex`, `arXiv:2507.00703v1`), extracting a compact
+actions* (`1.tex`, `arXiv:2507.00703v2`), extracting a compact
 subset `K ⊆ H` and Borel probability measure `μ` with `μ K = 1` and
 `ENNReal.ofReal s ≤ upperMeasureBSDim F Φ μ` from the inductive tree constructed in
 `PackingTreeBuilder.lean`.

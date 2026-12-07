@@ -21,7 +21,7 @@ public import Mathlib.LinearAlgebra.Matrix.Rank
 
 This module formalizes Section 3.1 (control system dynamics and controllability assumption) and
 Section 4.1 (deadbeat horizon and deadbeat disturbance feedback policy) of Georg Schildbach,
-*Robust MPC for Large-scale Linear Systems* (`arXiv:2510.01794v1`):
+*Robust MPC for Large-scale Linear Systems* (`arXiv:2510.01794v2`):
 
 1. **Discrete-time LTI system with additive disturbances**: one-step transition `dtStep` and
    multi-step trajectory `dtTrajectory` instantiated on `Matrix.disturbanceTrajectory` with
@@ -71,18 +71,19 @@ Section 4.1 (deadbeat horizon and deadbeat disturbance feedback policy) of Georg
 
 ## Source correspondence
 
-In `RMPCforLSLinear_vs.tex` (`arXiv:2510.01794v1`):
-- `\label{Equ:DTSystem}` (Section 3.1): `dtStep`, `dtTrajectory`, `dtTrajectory_zero`,
-  `dtTrajectory_succ`, `dtTrajectory_zero_disturbance`, `dtTrajectory_eq_pow_add_sum`.
-- Assumption 1 (`\label{The:System}`, Section 3.1): controllability assumption represented directly
-  by `Matrix.IsControllable A B`.
-- Definition 9 & `\label{Equ:ControllabilityMatrix}` (Section 4.1):
+In `RMPCforLSLinear_vs.tex` (`arXiv:2510.01794v2`):
+- Eq. (1) (`RMPCforLSLinear_vs.tex:250`, Section 3.1):
+  `dtStep`, `dtTrajectory`, `dtTrajectory_zero`, `dtTrajectory_succ`,
+  `dtTrajectory_zero_disturbance`, `dtTrajectory_eq_pow_add_sum`.
+- Assumption 1 (`RMPCforLSLinear_vs.tex:255`, Section 3.1): controllability assumption represented
+  directly by `Matrix.IsControllable A B`.
+- Definition 9 & Eq. (7) (`RMPCforLSLinear_vs.tex:345-356`, Section 4.1):
   `controllabilityBlockMatrix`, `range_controllabilityBlockMatrix_eq_reachableSubmoduleUpTo`,
   `surjective_controllabilityBlockMatrix_iff`, `rank_controllabilityBlockMatrix_eq_card_iff`,
   `deadbeatHorizon`, `deadbeatHorizon_le_card`, `one_le_deadbeatHorizon`,
   `reachableSubmoduleUpTo_deadbeatHorizon`, `rank_controllabilityBlockMatrix_deadbeatHorizon`,
   `lt_deadbeatHorizon_reachableSubmoduleUpTo_ne_top`.
-- Lemma 10, `\label{Equ:DeadbeatCondition4}` (Section 4.1):
+- Lemma 10 (`RMPCforLSLinear_vs.tex:359, 414`, Section 4.1):
   `IsDeadbeatGainSeq`, `isDeadbeatGainSeq_iff_controlTrajectory_eq_zero`, `stackGainMatrices`,
   `isDeadbeatGainSeq_iff_blockMul`, `isDeadbeatGainSeq_iff_vecCol_eq`,
   `rank_blockDiagControllability_eq_mul_card`,
@@ -95,14 +96,14 @@ In `RMPCforLSLinear_vs.tex` (`arXiv:2510.01794v1`):
 ## Source notes
 
 Two minor typographical slips in `RMPCforLSLinear_vs.tex`
-(`arXiv:2510.01794v1`) are read with their intended notation:
-- In `\label{Equ:ControllabilityMatrix}` (`RMPCforLSLinear_vs.tex:351`), the second block column is
-  written $A^{M-2} B_0$ for $A^{M-2} B$.
+(`arXiv:2510.01794v2`) are read with their intended notation:
+- In Eq. (7) (`RMPCforLSLinear_vs.tex:351`), the second block column is written $A^{M-2} B_0$ for
+  $A^{M-2} B$.
 - In Remark 11 (`RMPCforLSLinear_vs.tex:439`), the static feedback gain dimension is printed as
   $K \in \mathbb{R}^m$ for $K \in \mathbb{R}^{m \times n}$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_01794
 
@@ -114,6 +115,7 @@ section DiscreteTimeSystem
 
 /-- One-step state transition $x_{k+1} = A x_k + B u_k + d_k$ of the discrete-time LTI system
 with additive disturbance. -/
+@[expose]
 def dtStep {n m : Type*} [Fintype n] [Fintype m] (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (x : n → ℝ) (u : m → ℝ) (d : n → ℝ) : n → ℝ :=
   A *ᵥ x + B *ᵥ u + d
@@ -133,6 +135,7 @@ lemma dtStep_zero_disturbance {n m : Type*} [Fintype n] [Fintype m] (A : Matrix 
 
 /-- Multi-step state trajectory of $x_{k+1} = A x_k + B u_k + d_k$ starting from $x_0$, defined
 via `Matrix.disturbanceTrajectory` with unit disturbance input matrix $E = I_n$. -/
+@[expose]
 def dtTrajectory {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m] (A : Matrix n n ℝ)
     (B : Matrix n m ℝ) (x₀ : n → ℝ) (u : ℕ → m → ℝ) (d : ℕ → n → ℝ) : ℕ → n → ℝ :=
   Matrix.disturbanceTrajectory A B 1 x₀ u d
@@ -199,6 +202,7 @@ section DeadbeatHorizonSection
 /-- The $M$-step controllability block matrix
 $\mathcal{P}_M = [A^{M-1} B \mid A^{M-2} B \mid \cdots \mid B]$ of dimensions
 $n \times (M \times m)$. -/
+@[expose]
 def controllabilityBlockMatrix {n m : Type*} [Fintype n] [DecidableEq n]
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (M : ℕ) : Matrix n (Fin M × m) ℝ :=
   Matrix.of fun i p ↦ (A ^ (M - 1 - p.1.1) * B) i p.2
@@ -346,6 +350,7 @@ section DeadbeatPolicySection
 /-- A sequence of linear feedback gains $K_0, \dots, K_{M-1} \in \mathbb{R}^{m \times n}$ is a
 *deadbeat gain sequence* of horizon $M$ for $(A, B)$ if
 $-A^M = \sum_{j=0}^{M-1} A^{M-1-j} B K_j$. -/
+@[expose]
 def IsDeadbeatGainSeq {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m] (A : Matrix n n ℝ)
     (B : Matrix n m ℝ) (M : ℕ) (K : Fin M → Matrix m n ℝ) : Prop :=
   -A ^ M = ∑ j : Fin M, A ^ (M - 1 - j.1) * B * K j
@@ -406,6 +411,7 @@ theorem isDeadbeatGainSeq_iff_dtTrajectory_eq_zero {n m : Type*} [Fintype n] [De
 
 /-- Vertical block stacking of a gain sequence $K_0, \dots, K_{M-1} \in \mathbb{R}^{m \times n}$
 into a single matrix of type `Matrix (Fin M × m) n ℝ`. -/
+@[expose]
 def stackGainMatrices {n m : Type*} {M : ℕ} (K : Fin M → Matrix m n ℝ) :
     Matrix (Fin M × m) n ℝ :=
   Matrix.of fun p j ↦ K p.1 p.2 j
@@ -465,9 +471,8 @@ theorem isDeadbeatGainSeq_iff_vecCol_eq {n m : Type*} [Fintype n] [DecidableEq n
 
 /-- Full row rank of the Kronecker block-diagonal matrix
 $\mathrm{diag}(\mathcal{P}_M, \dots, \mathcal{P}_M) \in \mathbb{R}^{n^2 \times M m n}$ in
-Lemma 10 (`\label{The:DeadbeatPolicy}`,
-`RMPCforLSLinear_vs.tex:435`): whenever $\mathrm{rank}(\mathcal{P}_M) = |n|$, the $n$-fold
-block-diagonal matrix has full row rank $|n| \cdot |n|$. -/
+Lemma 10 (`RMPCforLSLinear_vs.tex:359, 435`): whenever $\mathrm{rank}(\mathcal{P}_M) = |n|$, the
+$n$-fold block-diagonal matrix has full row rank $|n| \cdot |n|$. -/
 theorem rank_blockDiagControllability_eq_mul_card {n m : Type*} [Fintype n] [DecidableEq n]
     [Fintype m] (A : Matrix n n ℝ) (B : Matrix n m ℝ) (M : ℕ)
     (hrank : (controllabilityBlockMatrix A B M).rank = Fintype.card n) :
@@ -508,7 +513,7 @@ theorem exists_deadbeatGainSeq_of_reachableSubmoduleUpTo_eq_top {n m : Type*} [F
   have hrc := congr_fun (hv c) r
   simpa [Matrix.mul_apply, Matrix.mulVec, dotProduct] using hrc.symm
 
-/-- Existence of a deadbeat disturbance feedback policy (Lemma 10 `\label{The:DeadbeatPolicy}`)
+/-- Existence of a deadbeat disturbance feedback policy (Lemma 10, `RMPCforLSLinear_vs.tex:359`)
 at the minimal deadbeat horizon $M = \mathrm{deadbeatHorizon}(A, B)$ for any controllable pair
 $(A, B)$. -/
 theorem exists_deadbeatGainSeq {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m]
@@ -519,7 +524,7 @@ theorem exists_deadbeatGainSeq {n m : Type*} [Fintype n] [DecidableEq n] [Fintyp
     (reachableSubmoduleUpTo_deadbeatHorizon A B hctrl)
 
 /-- Existence of a deadbeat disturbance feedback policy for any horizon
-$M \ge \mathrm{deadbeatHorizon}(A, B)$ (Remark 12(b) `\label{The:ChoiceOfM}`). -/
+$M \ge \mathrm{deadbeatHorizon}(A, B)$ (Remark 12(b), `RMPCforLSLinear_vs.tex:444`). -/
 theorem exists_deadbeatGainSeq_of_ge {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m]
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (hctrl : Matrix.IsControllable A B) {M : ℕ}
     (hM : deadbeatHorizon A B hctrl ≤ M) :
@@ -531,8 +536,8 @@ theorem exists_deadbeatGainSeq_of_ge {n m : Type*} [Fintype n] [DecidableEq n] [
   exact exists_deadbeatGainSeq_of_reachableSubmoduleUpTo_eq_top htop
 
 /-- Additional degrees of freedom when $M |m| > |n|$ and $\mathscr{R}_M(A, B) = \mathbb{R}^n$
-(Remark 12(a)–(b) `\label{The:ChoiceOfM}`): for every nonempty state index type `n`, there exist
-at least two distinct deadbeat gain sequences of horizon $M$. -/
+(Remark 12(a)–(b), `RMPCforLSLinear_vs.tex:444`): for every nonempty state index type `n`, there
+exist at least two distinct deadbeat gain sequences of horizon $M$. -/
 theorem exists_ne_deadbeatGainSeq_of_lt_mul_card {n m : Type*} [Fintype n] [DecidableEq n]
     [Fintype m] [Nonempty n] {A : Matrix n n ℝ} {B : Matrix n m ℝ} {M : ℕ}
     (hreach : Matrix.reachableSubmoduleUpTo A B M = ⊤)

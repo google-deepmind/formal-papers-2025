@@ -13,29 +13,29 @@ Adaptation notice: AI-generated Lean 4 formalization adapted from the source pre
 Non-endorsement: The original authors do not endorse this adapted work.
 See README.md. -/
 
-public import PaperLib.Analysis.ODE.LyapunovComparison
 public import Papers.arxiv_2503_17529.Equilibria
-public import Papers.arxiv_2503_17529.GreenIdentity
 
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import PaperLib.Analysis.ODE.LyapunovComparison
+import Papers.arxiv_2503_17529.GreenIdentity
 
 /-!
 # Disease-Free Equilibrium Global Stability and Backward-Bifurcation Counterexample
 
-This module formalizes Theorem 3.2(a) (`\label{thm}`(a)) of Barman and Mishra
+This module formalizes Theorem 2.2(a) (`main.tex:339-344`) of Barman and Mishra
 (`arXiv:2503.17529v1`) together with a compiling counterexample demonstrating that the unamended
 statement (`\mathcal{R}_0 < 1` without further restriction on `\eta` or `\beta N`) fails in
 general due to backward bifurcation when `\eta > 0` and `\sigma > 0`, and proves two sharp
 repaired formulations:
 
-1. **Counterexample to unamended Theorem `\label{thm}`(a)**: for the explicit parameter tuple
+1. **Counterexample to unamended Theorem 2.2(a)**: for the explicit parameter tuple
    `counterexampleParams` (`N = 24`, `r = 95/96`, `\mu = 1/10`, `p = 1/2`, `\beta = 111/40`,
    `\xi = 1/100`, `\eta = 1`, `\sigma = 1/10`, `\gamma = 11`, `\varepsilon = 1`) on the connected
    two-vertex weighted graph `K_2` (`counterexampleWeight`), all Table 1 constraints hold and
    `\mathcal{R}_0 = 681 / 976 < 1`, yet `(3, 10, 1, 10)` is a spatially uniform strictly positive
-   endemic equilibrium, so the constant trajectory at `(3, 10, 1, 10)` solves both `\label{model}`
-   and `\label{model_reduce}` with nonnegative initial data summing to `N` and does not converge to
-   the disease-free equilibrium.
+   endemic equilibrium, so the constant trajectory at `(3, 10, 1, 10)` solves both Eq. (1.2)
+   (`main.tex:114-124`) and Eq. (2.1) (`main.tex:297-305`) with nonnegative initial data summing
+   to `N` and does not converge to the disease-free equilibrium.
 2. **Sharp repair 1 (`\eta = 0`, `\mathcal{R}_0 < 1`)**: using the paper's exact Lyapunov function
    `L(t) = ∑ x, ((S - S_0)^2 / (2 S_0) + (V - V_0)^2 / (2 V_0) + I)`, we prove the negative
    definiteness of the quadratic form `T(S, V)` (`B^2 - 4 A C < 0`), exponential decay of `L(t)`,
@@ -43,8 +43,8 @@ repaired formulations:
 3. **Sharp repair 2 (arbitrary `\eta \ge 0`, `\beta N < \mu + \gamma`)**: using a combined
    Lyapunov functional `Q(S, V) + λ (∑ I + α_R ∑ R)`, we prove Lyapunov stability and exponential
    global convergence to `\mathbf{D}` for arbitrary waning rate `\eta \ge 0` whenever
-   `\beta N < \mu + \gamma` (covering, in particular, the `\sigma = 1` case and the Section 4
-   Figure 5 parameter regime).
+   `\beta N < \mu + \gamma` (covering, in particular, the `\sigma = 1` case and the Section 3
+   Figure 6 parameter regime at `main.tex:560-572`).
 
 ## Main declarations
 
@@ -62,26 +62,27 @@ repaired formulations:
 
 ## Source correspondence
 
-- `main.tex` (Section 3, `\label{thm}`(a) and `\label{lap_inq}`).
+- `main.tex` (Section 2, Theorem 2.2(a) and Eq. (2.6), `main.tex:339-437`).
 
 ## Formalization Notes
 
 See `README.md#formalization-notes` for the backward-bifurcation counterexample and proof
-discrepancies in Theorem `\label{thm}`(a) of `arXiv:2503.17529v1` when `\eta > 0`.
+discrepancies in Theorem 2.2(a) of `arXiv:2503.17529v1` when `\eta > 0`, as well as the implicit
+`0 < μ` hypothesis used in the stability theorems.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology WeightedGraph
 
 namespace Papers.arxiv_2503_17529
 
-/-! ### 1. Counterexample to Unamended Theorem 3.2(a) when `\eta > 0` -/
+/-! ### 1. Counterexample to Unamended Theorem 2.2(a) when `\eta > 0` -/
 
-/-- Explicit parameter tuple satisfying all Table `\label{tab:parameters}` constraints with
+/-- Explicit parameter tuple satisfying all Table 1 (`main.tex:138-161`) constraints with
 `\eta > 0` and `\mathcal{R}_0 = 681 / 976 < 1` exhibiting a backward-bifurcation endemic
 equilibrium `(3, 10, 1, 10)`. -/
-noncomputable def counterexampleParams : Params where
+@[expose] noncomputable def counterexampleParams : Params where
   N := 24
   r := 95 / 96
   μ := 1 / 10
@@ -108,7 +109,7 @@ noncomputable def counterexampleParams : Params where
   ε_le_one := by norm_num
 
 /-- Connected two-vertex graph weight on `Fin 2` (`w 0 1 = w 1 0 = 1`). -/
-def counterexampleWeight (i j : Fin 2) : ℝ :=
+@[expose] def counterexampleWeight (i j : Fin 2) : ℝ :=
   if i = j then 0 else 1
 
 /-- `counterexampleWeight` is a valid locally summable graph weight on `Fin 2`. -/
@@ -152,7 +153,7 @@ theorem counterexample_endemic_isUniformEndemicEq :
   dsimp [counterexampleParams]
   norm_num
 
-/-- **Refutation of unamended Theorem `\label{thm}`(a)**: on the connected weighted graph
+/-- **Refutation of unamended Theorem 2.2(a)**: on the connected weighted graph
 `(Fin 2, counterexampleWeight)`, the constant trajectory `(3, 10, 1, 10)` is a global solution of
 both the full SVIRS system and the reduced system with
 strictly positive initial data summing to `N = 24` and `\mathcal{R}_0 = 681 / 976 < 1`, yet it
@@ -188,9 +189,10 @@ theorem counterexample_not_tendsto_dfe :
 
 section DiseaseFreeLyapunov
 
-/-- The disease-free Lyapunov function of Theorem `\label{thm}`(a):
+/-- The disease-free Lyapunov function of Theorem 2.2(a):
 `L(S, V, I) = ∑ x, ((S x - S_0)^2 / (2 S_0) + (V x - V_0)^2 / (2 V_0) + I x)`. -/
-noncomputable def dfeLyapunov {V : Type*} [Fintype V] (P : Params) (S V_ I : V → ℝ) : ℝ :=
+@[expose] noncomputable def dfeLyapunov {V : Type*} [Fintype V] (P : Params) (S V_ I : V → ℝ) :
+    ℝ :=
   ∑ x : V, ((S x - dfeS P) ^ 2 / (2 * dfeS P) + (V_ x - dfeV P) ^ 2 / (2 * dfeV P) + I x)
 
 lemma dfeLyapunov_def {V : Type*} [Fintype V] (P : Params) (S V_ I : V → ℝ) :
@@ -200,11 +202,11 @@ lemma dfeLyapunov_def {V : Type*} [Fintype V] (P : Params) (S V_ I : V → ℝ) 
 
 /-- The `(S, V)` quadratic part of the Lyapunov derivative when `\eta = 0`:
 `T(u, v) = -((μ + p) / S_0) u² + (ξ / S_0 + p / V_0) u v - ((μ + ξ) / V_0) v²`. -/
-noncomputable def dfeQuadForm (P : Params) (u v : ℝ) : ℝ :=
+@[expose] noncomputable def dfeQuadForm (P : Params) (u v : ℝ) : ℝ :=
   -((P.μ + P.p) / dfeS P) * u ^ 2 + (P.ξ / dfeS P + P.p / dfeV P) * u * v -
     ((P.μ + P.ξ) / dfeV P) * v ^ 2
 
-/-- Strict negativity of the discriminant `B² - 4 A C < 0` in the proof of Theorem `\label{thm}`(a)
+/-- Strict negativity of the discriminant `B² - 4 A C < 0` in the proof of Theorem 2.2(a)
 when `μ > 0` (and `\eta = 0`). -/
 theorem dfeQuadForm_discriminant_neg {P : Params} (hμ : 0 < P.μ) :
     (P.ξ / dfeS P + P.p / dfeV P) ^ 2 -
@@ -485,7 +487,7 @@ theorem dfe_exp_decay_of_eta_zero {P : Params} (hμ : 0 < P.μ) (hη : P.η = 0)
     ht
   simpa [L] using hgr
 
-/-- **Theorem 3.2(a) repaired (`\eta = 0`, `\mathcal{R}_0 < 1`)**: when `\eta = 0` and
+/-- **Theorem 2.2(a) repaired (`\eta = 0`, `\mathcal{R}_0 < 1`)**: when `\eta = 0` and
 `\mathcal{R}_0 < 1`, the disease-free equilibrium `\mathbf{D} = (S_0, V_0, 0, 0)` is both
 Lyapunov stable in the nonnegative feasible region and globally uniformly attractive: every
 nonnegative solution `(S, V, I, R)` with `S + V + I + R = N` converges exponentially (and
@@ -703,7 +705,7 @@ variable {V : Type*} [Fintype V]
 
 /-- Combined Lyapunov functional for arbitrary `\eta \ge 0` under `\beta N < \mu + \gamma`:
 `L_{max}(S, V, I, R) = ∑ x, ((S - S_0)^2 / (2 S_0) + (V - V_0)^2 / (2 V_0) + λ (I + α R))`. -/
-noncomputable def dfeFullLyapunov (P : Params) (lam α : ℝ) (S V_ I R : V → ℝ) : ℝ :=
+@[expose] noncomputable def dfeFullLyapunov (P : Params) (lam α : ℝ) (S V_ I R : V → ℝ) : ℝ :=
   ∑ x : V, ((S x - dfeS P) ^ 2 / (2 * dfeS P) + (V_ x - dfeV P) ^ 2 / (2 * dfeV P) +
     lam * (I x + α * R x))
 
@@ -1051,9 +1053,9 @@ private lemma dfeFullLyapunov_decay {P : Params} (hμ : 0 < P.μ)
     hL_cont (fun s hs ↦ (hLd s hs).hasDerivWithinAt) (fun s hs ↦ hLle s hs) ht
   simpa [L] using hgr
 
-/-- **Theorem 3.2(a) repaired for arbitrary `\eta \ge 0`**: whenever `\mu > 0` and
-`\beta N < \mu + \gamma` (which covers `\sigma = 1` with `\mathcal{R}_0 < 1` and the Section 4
-Figure 5 parameter regime with `\eta = 0.03 > 0`), the disease-free equilibrium
+/-- **Theorem 2.2(a) repaired for arbitrary `\eta \ge 0`**: whenever `\mu > 0` and
+`\beta N < \mu + \gamma` (which covers `\sigma = 1` with `\mathcal{R}_0 < 1` and the Section 3
+Figure 6 parameter regime with `\eta = 0.03 > 0`), the disease-free equilibrium
 `\mathbf{D} = (S_0, V_0, 0, 0)` is Lyapunov stable and globally uniformly attractive for all
 nonnegative initial data summing to `N`. -/
 theorem dfe_globallyAsymptoticallyStable_of_beta_N_lt {P : Params} (hμ : 0 < P.μ)

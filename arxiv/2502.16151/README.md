@@ -1,5 +1,7 @@
 # Formalization of Borsboom & Posthuma (`arXiv:2502.16151v4`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Silvester G. A. Borsboom and Hessel B. Posthuma, *"Global Gauge Symmetries and Spatial Asymptotic Boundary Conditions in Yang-Mills Theory"*, SciPost Physics 20, 185 (2026), DOI [`10.21468/SciPostPhys.20.6.185`](https://doi.org/10.21468/SciPostPhys.20.6.185), [`arXiv:2502.16151v4`](https://arxiv.org/abs/2502.16151) (compiled toplevel source `SciPostversion2__1_.tex` per `00README.json`; legacy pre-revision `main.tex` is superseded).
 
 ## Module Map

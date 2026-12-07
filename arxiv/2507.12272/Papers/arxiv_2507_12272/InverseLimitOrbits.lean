@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeison Amorocho, Javier Camargo, Sergio
    Macías, "Orbit sets, transitivity, and sensitivity with upper semicontinuous maps",
-   arXiv:2507.12272, https://arxiv.org/abs/2507.12272. Original paper copyright (c) 2025 the
+   arXiv:2507.12272v1, https://arxiv.org/abs/2507.12272v1. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,8 +19,8 @@ public import PaperLib.Topology.Connected.Decomposability
 /-!
 # Orbit Sets and Sequential Inverse Limits
 
-This module formalizes Theorems 4.10 (`\label{theo8uhu7yh7}`), 4.11 (`\label{theoh5h5h5h}`), and
-Corollary 4.12 in Section 4 (`\label{MoreOrbits}`) of `arXiv:2507.12272` under standard Lean
+This module formalizes Theorems 4.10, 4.11, and
+Corollary 4.12 in Section 4 of `arXiv:2507.12272v1` under standard Lean
 axioms:
 - Characterization of the union of all orbit sets $\bigcup_{x \in X} \mathcal{O}_F(x)$ for
   $F(x) = \bigcup_{i=1}^k f_i^{-1}(x)$ as the union of sequential inverse limits
@@ -41,8 +41,8 @@ axioms:
 
 ## Source correspondence
 
-- `arXiv:2507.12272`, Section 4 (`\label{MoreOrbits}`): Theorem 4.10 (`\label{theo8uhu7yh7}`),
-  Theorem 4.11 (`\label{theoh5h5h5h}`), and Corollary 4.12.
+- `arXiv:2507.12272v1`, Section 4: Theorem 4.10,
+  Theorem 4.11, and Corollary 4.12.
 
 ## Formalization notes
 
@@ -116,7 +116,7 @@ theorem upperHemicontinuous_preimageUnionMap {X : Type*} [TopologicalSpace X] [T
   by_contra hzOc
   exact (mem_iInter.mp hyV i) ⟨z, hzOc, hzi⟩
 
-/-- Theorem 4.10 (`\label{theo8uhu7yh7}`): For continuous surjections $f_1, \ldots, f_k : X \to X$
+/-- Theorem 4.10: For continuous surjections $f_1, \ldots, f_k : X \to X$
 and $F(x) = \bigcup_{i=1}^k f_i^{-1}(x)$,
 $\bigcup_{x \in X} \mathcal{O}_F(x) = \bigcup_{p \in \{1, \ldots, k\}^{\mathbb{N}}}
 \varprojlim \{X, f_{p_n}\}_{n \in \mathbb{N}}$. -/
@@ -267,7 +267,7 @@ private lemma buildInverseLimitFrom_mem {X : Type*} {k : ℕ} (f : Fin k → X �
     exact (extendForward_succ f hf_surj p m y (n - m)).symm.trans
       (congrArg (fun i ↦ f i _) hp_eq)
 
-/-- Claim in Theorem 4.11 (`\label{theoh5h5h5h}`): If $\bigcap_{i=1}^k f_i^{-1}(x_0) \ne \emptyset$
+/-- Claim in Theorem 4.11: If $\bigcap_{i=1}^k f_i^{-1}(x_0) \ne \emptyset$
 and $p, q \in \{1, \ldots, k\}^{\mathbb{N}}$ differ in at most one coordinate $m$, then
 $X_p \cap X_q \ne \emptyset$. -/
 theorem nonempty_seqInverseLimit_inter_of_eq_ne {X : Type*} {k : ℕ} (f : Fin k → X → X)
@@ -290,7 +290,7 @@ theorem nonempty_seqInverseLimit_inter_of_eq_ne {X : Type*} {k : ℕ} (f : Fin k
       _ = f (q n) (x (n + 1)) := by rw [hx_at]
   · rw [← hpq n hnm]; exact hxp
 
-/-- Theorem 4.11 (`\label{theoh5h5h5h}`): Let $X$ be a metric continuum and let
+/-- Theorem 4.11: Let $X$ be a metric continuum and let
 $f_1, \ldots, f_k : X \to X$ be continuous onto maps such that there exists $x_0 \in X$ with
 $\bigcap_{i=1}^k f_i^{-1}(x_0) \ne \emptyset$. If $F(x) = \bigcup_{i=1}^k f_i^{-1}(x)$, then
 $\bigcup_{x \in X} \mathcal{O}_F(x)$ is a continuum. -/

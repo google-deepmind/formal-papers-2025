@@ -291,7 +291,8 @@ section ConvergenceAnalysis
 
 /-- Single-iteration i.i.d. product measure $\mathbb{P}_\Omega \otimes \mathcal{N}(\mathbf{0},
 \mathbf{I}_S)$. -/
-@[expose] noncomputable def izosgaStepMeasure (S : ℕ) {Ω : Type*} [MeasureSpace Ω] :
+@[expose]
+noncomputable def izosgaStepMeasure (S : ℕ) {Ω : Type*} [MeasureSpace Ω] :
     Measure (Ω × EuclideanSpace ℝ (Fin S)) :=
   volume.prod (ProbabilityTheory.stdGaussian (EuclideanSpace ℝ (Fin S)))
 
@@ -302,7 +303,8 @@ theorem izosgaStepMeasure_def (S : ℕ) {Ω : Type*} [MeasureSpace Ω] :
 
 /-- Finite-horizon i.i.d. trajectory product measure
 $\bigotimes_{t=0}^T (\mathbb{P}_\Omega \otimes \mathcal{N}(\mathbf{0}, \mathbf{I}_S))$. -/
-@[expose] noncomputable def izosgaTrajMeasure (S : ℕ) {Ω : Type*} [MeasureSpace Ω] (T : ℕ) :
+@[expose]
+noncomputable def izosgaTrajMeasure (S : ℕ) {Ω : Type*} [MeasureSpace Ω] (T : ℕ) :
     Measure (Fin (T + 1) → Ω × EuclideanSpace ℝ (Fin S)) :=
   Measure.pi fun _ : Fin (T + 1) ↦ izosgaStepMeasure S
 

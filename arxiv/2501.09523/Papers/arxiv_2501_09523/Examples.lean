@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paulo Firmino, Laurentiu Leustean, "Rates
    of (T-)asymptotic regularity of the generalized Krasnoselskii-Mann-type iteration",
-   arXiv:2501.09523, https://arxiv.org/abs/2501.09523v1. Original paper copyright (c) 2025 the
+   arXiv:2501.09523, https://arxiv.org/abs/2501.09523v2. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Normed.Group.Basic
 
 Formalizes Section 5 (shifted inverse-square Cauchy moduli, Example 1, and Example 2) of Paulo
 Firmino and Laurențiu Leuștean, *Rates of ($T$-)asymptotic regularity of the generalized
-Krasnoselskii-Mann-type iteration* (`arXiv:2501.09523v1`), together with concrete
+Krasnoselskii-Mann-type iteration* (`arXiv:2501.09523v2`), together with concrete
 infinite-dimensional Hilbert-space instantiations on $\ell^2(\mathbb{N})$:
 
 - **Shifted inverse-square series bounds (Section 5)**: `invShiftSqModulus`,
@@ -55,7 +55,7 @@ infinite-dimensional Hilbert-space instantiations on $\ell^2(\mathbb{N})$:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2501.09523v1`, Section 5, lines 632–787):
+- `main.tex` (`arXiv:2501.09523v2`, Section 5, lines 632–787):
   - `\label{Cauchy-modulus-bound-u-i+L2}`, `\label{Cauchy-modulus-bound-u-i+L2-bound}`:
     `invShiftSqModulus`, `invShiftSqModulusStar`, `invShiftSqBound`,
     `isSeriesCauchyModulus_invShiftSq_star`, `isSeriesCauchyModulus_invShiftSq`,

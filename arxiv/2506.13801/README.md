@@ -1,17 +1,19 @@
-# Matching logic — a new axiomatization (`arXiv:2506.13801v1`)
+# Matching logic — a new axiomatization (`arXiv:2506.13801v3`)
 
-Lean 4 formalization of **Laurenţiu Leuştean** and **Dafina Trufaş**, *"Matching logic -- a new axiomatization"* (`arXiv:2506.13801v1`, 2025).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Laurenţiu Leuştean** and **Dafina Trufaş**, *"Matching logic -- a new axiomatization"* (`arXiv:2506.13801v3`, 2025).
 
 ## Formalization Notes
 
-Source paper: Laurenţiu Leuştean and Dafina Trufaş, *"Matching logic -- a new axiomatization"*, `arXiv:2506.13801v1` (`cs.LO`, 2025).
+Source paper: Laurenţiu Leuştean and Dafina Trufaş, *"Matching logic -- a new axiomatization"*, `arXiv:2506.13801v3` (`cs.LO`, 2025).
 
-The four items below record typographical slips in compiled theorem or lemma statements of `arXiv:2506.13801v1` whose literal text is refuted on genuine matching-logic carriers under all standing assumptions of the paper, together with the intended amended statements justified by the authors' own proofs.
+The four items below record typographical slips in compiled theorem or lemma statements of `arXiv:2506.13801v3` whose literal text is refuted on genuine matching-logic carriers under all standing assumptions of the paper, together with the intended amended statements justified by the authors' own proofs.
 
 ### Item 1: Contravariant Antecedent Premise in `\label{psi-to-vp-chi-to-gamma-vp-to-chi-to-psi-to-gamma}`
 
 - **Compiled location**: `appML-theorems-derived-rules.tex`, lines 634–636 (`\label{psi-to-vp-chi-to-gamma-vp-to-chi-to-psi-to-gamma}`, Chapter 1, Subsection 1.1.1).
-- **Literal statement in `arXiv:2506.13801v1`**:
+- **Literal statement in `arXiv:2506.13801v3`**:
   `Γ ⊢ φ → ψ` and `Γ ⊢ χ → γ` imply `Γ ⊢ (φ → χ) → (ψ → γ)`.
 - **Explanation**: Implication is contravariant in its first argument. Step (1) of the authors' proof (`appML-theorems-derived-rules.tex:670`) explicitly writes `(1) Γ ⊢ ψ → φ (Assumption)`, confirming that `Γ ⊢ φ → ψ` in the displayed statement is a typographical transposition for `Γ ⊢ ψ → φ`. Taking `φ = ⊥`, `ψ = ¬ ⊥`, `χ = ⊥`, and `γ = ⊥` over `Γ = ∅`, both `∅ ⊢_{𝒢ᶜ} ⊥ → ¬ ⊥` and `∅ ⊢_{𝒢ᶜ} ⊥ → ⊥` hold, whereas `(⊥ → ⊥) → (¬ ⊥ → ⊥)` evaluates to `∅` in the two-element matching-logic interpretation and is therefore unprovable in `𝒢ᶜ`.
 - **Compiling counterexample**: `Papers.arxiv_2506_13801.errata1_covariant_imp_counterexample` (`Papers/arxiv_2506_13801/Soundness.lean`).
@@ -20,7 +22,7 @@ The four items below record typographical slips in compiled theorem or lemma sta
 ### Item 2: Right-Argument Equality Congruence Premises in `\label{lemma-eq-cong-or-2}` and `\label{lemma-eq-cong-and-2}`
 
 - **Compiled location**: `theorems-derived-rules-equal.tex`, lines 53–54 and lines 57–58 (`\label{lemma-eq-cong-and-2}`, Chapter 2, Subsection 2.1.3).
-- **Literal statement in `arXiv:2506.13801v1`**:
+- **Literal statement in `arXiv:2506.13801v3`**:
   - `\eqref{lemma-eq-cong-or-2}`: `Γ ⊢ ψ =_def ψ` implies `Γ ⊢ (χ ∨ φ) =_def (χ ∨ ψ)`.
   - `\eqref{lemma-eq-cong-and-2}`: `Γ ⊢ ψ =_def ψ` implies `Γ ⊢ (χ ∧ φ) =_def (χ ∧ ψ)`.
 - **Explanation**: In both lines, the premise was typeset as the reflexive tautology `Γ ⊢ ψ =_def ψ` (with `φ` unconstrained) instead of `Γ ⊢ φ =_def ψ`, as used in the authors' proof via `\eqref{sim-pairs-or-right}` and `\eqref{sim-pairs-and-right}` (`theorems-derived-rules-equal.tex:73-75`) and subsequently cited in `congruence.tex:43-44`. Taking `φ = ¬ ⊥` and `ψ = ⊥` over `Γ = ∅`, `∅ ⊢_{𝒯_def} ⊥ =_def ⊥` holds while neither `(⊥ ∨ ¬ ⊥) =_def (⊥ ∨ ⊥)` nor `(¬ ⊥ ∧ ¬ ⊥) =_def (¬ ⊥ ∧ ⊥)` is valid in the two-element definedness interpretation.
@@ -30,7 +32,7 @@ The four items below record typographical slips in compiled theorem or lemma sta
 ### Item 3: Defined Equality vs. Equivalence in Closing Proposition Items (2) and (3) of Subsection 2.2.7
 
 - **Compiled location**: `thm-subst-equal-patterns.tex`, lines 167–176 (Chapter 2, Subsection 2.2.7).
-- **Literal statement in `arXiv:2506.13801v1`**:
+- **Literal statement in `arXiv:2506.13801v3`**:
   For `φ` a subpattern of `χ` and `θ` obtained from `χ` by replacing one or more occurrences of `φ` with `ψ`:
   - Item (2): if `{x₁, ..., xₙ} = FV(φ) ∪ FV(ψ)`, then `⊢ ∀ x₁ ... ∀ xₙ (φ ↔ ψ) → (χ ↔ θ)`.
   - Item (3): if `{x₁, ..., xₙ} = BV(χ)`, then `⊢ ∀ x₁ ... ∀ xₙ (φ ↔ ψ) → (χ ↔ θ)`.
@@ -41,7 +43,7 @@ The four items below record typographical slips in compiled theorem or lemma sta
 ### Item 4: Transitivity Hypothesis in Abstract Multi-Occurrence Replacement
 
 - **Compiled location**: `prelim-abstractML.tex`, lines 16–22 (`\label{replacement-thm-more-occurence-abstractML}`, Appendix D).
-- **Literal statement in `arXiv:2506.13801v1`**:
+- **Literal statement in `arXiv:2506.13801v3`**:
   For any congruence `≡` on the set of patterns and patterns `φ, ψ, χ, θ` such that `φ` is a subpattern of `χ` and `θ` is obtained from `χ` by replacing one or more occurrences of `φ` with `ψ`, `φ ≡ ψ` implies `χ ≡ θ`.
 - **Explanation**: In the paper (`appML-congruence.tex:11-29` and `congruence.tex:11-28`: *"Then `≡` is a congruence that is also an equivalence relation"*), a congruence on patterns is defined solely by unary compatibility with `¬`, `∨` (left and right), `∧` (left and right), `→` (left and right), `∀`, `∃`, and application (left and right), without bundling transitivity. A relation closed only under single-argument compatibility need not be closed under simultaneous replacement of two occurrences: over the infinite variable supply `ℕ`, the single-occurrence replacement relation `Pattern.ReplacesOne (.var 0) (.var 1)` satisfies `IsPatternCongruence` and relates `.var 0` to `.var 1`, yet does not relate `(.var 0) · (.var 0)` to `(.var 1) · (.var 1)`. Adding transitivity makes multi-occurrence replacement hold, and every congruence to which the paper applies this theorem (`𝒢ᶜ`-provable `↔`, `𝒯_def`-provable `↔`, and `𝒯_def`-provable `=_def`) is proved to be an equivalence relation before applying replacement.
 - **Compiling counterexample**: `Papers.arxiv_2506_13801.prelim_replacement_replacesSome_counterexample_without_trans` (`Papers/arxiv_2506_13801/Defs.lean`).
@@ -52,14 +54,14 @@ The four items below record typographical slips in compiled theorem or lemma sta
 - **Title**: *Matching logic -- a new axiomatization*
 - **Author(s)**: Laurenţiu Leuştean, Dafina Trufaş
 - **Copyright**: Copyright © 2025 Laurenţiu Leuştean, Dafina Trufaş (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.13801 (`arXiv:2506.13801v1`); arXiv cs.LO (2025)
+- **Source**: https://arxiv.org/abs/2506.13801 (`arXiv:2506.13801v3`); arXiv cs.LO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-Every compiled definition, proof system, lemma, proposition, theorem, corollary, and appendix bridge in `arXiv:2506.13801v1` (Chapters 1 and 2 together with Appendices A–D) is formalized in `namespace Papers.arxiv_2506_13801`. Four minor typographical slips in the compiled `v1` manuscript are documented with compiling counterexamples and amended statements in `## Formalization Notes`.
+Every compiled definition, proof system, lemma, proposition, theorem, corollary, and appendix bridge in `arXiv:2506.13801v3` (Chapters 1 and 2 together with Appendices A–D) is formalized in `namespace Papers.arxiv_2506_13801`. Four minor typographical slips in the compiled `v1` manuscript are documented with compiling counterexamples and amended statements in `## Formalization Notes`.
 
 ## Shared Foundations (`PaperLib/Logic/ProofTheory/MatchingLogic/`)
 

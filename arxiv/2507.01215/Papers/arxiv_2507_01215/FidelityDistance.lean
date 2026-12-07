@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert L. Kosut, Daniel A. Lidar, Herschel
-   Rabitz, "A Fundamental Bound for Robust Quantum Gate Control", arXiv:2507.01215 (v1),
+   Rabitz, "A Fundamental Bound for Robust Quantum Gate Control", arXiv:2507.01215 (v2),
    https://arxiv.org/abs/2507.01215. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ standard Lean axioms.
 ## Source correspondence
 
 Corresponds to Sections 3.4–3.5 (`\label{eq:Rint}`–`\label{eq:ineq2}`) and Appendix A
-(`\label{sec:Fpsimin}`: `\label{lem:1}`–`\label{eq:cvx rho}`) of `arXiv:2507.01215v1`.
+(`\label{sec:Fpsimin}`: `\label{lem:1}`–`\label{eq:cvx rho}`) of `arXiv:2507.01215v2`.
 
 ## Formalization notes
 

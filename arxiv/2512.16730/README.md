@@ -1,5 +1,7 @@
 # Formalization of *A note on the triple product property for finite groups with abelian normal subgroups of prime index* (`arXiv:2512.16730v7`)
 
+> This formalization is of v7 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record two minor statement discrepancies encountered while formalizing Sandeep R. Murthy, *A note on the triple product property for finite groups with abelian normal subgroups of prime index* (`arXiv:2512.16730v7`, `subgroup-tpp-ratio-paper.tex`). Neither item affects the validity of the main prime-index theorems in Section 4 (Theorem 4.1 and Corollary 4.3).

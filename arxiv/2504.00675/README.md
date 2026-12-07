@@ -1,18 +1,20 @@
-# Tikhonov Well-Posedness and Differentiability on Asymmetrically Normed Spaces (`arXiv:2504.00675v1`)
+# Tikhonov Well-Posedness and Differentiability on Asymmetrically Normed Spaces (`arXiv:2504.00675v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Tikhonov Well-Posedness and Differentiability on Asymmetrically Normed Spaces*
 - **Author(s)**: Jan Fischer, Jobst Ziebell
 - **Copyright**: Copyright © 2025 Jan Fischer, Jobst Ziebell (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.00675 (`arXiv:2504.00675v1`); arXiv math.FA (2025)
+- **Source**: https://arxiv.org/abs/2504.00675 (`arXiv:2504.00675v2`); arXiv math.FA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all definitions, lemmas, theorems, remarks, and examples from Sections 2–5 of the compiled source (`document.tex`, `arXiv:2504.00675v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+This formalization covers all definitions, lemmas, theorems, remarks, and examples from Sections 2–5 of the compiled source (`document.tex`, `arXiv:2504.00675v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Section 2 (`document.tex:78-291`)**: normed cones, asymmetric norms, dual cones, continuous linear evaluation functionals, Hahn–Banach norm attainment, asymmetric Fenchel conjugates ($f^{**} \le f$), and right Gâteaux and Fréchet derivatives on normed cones.
 - **Section 3 (`document.tex:292-598`)**: the Fréchet duality theorem (`thm:FrechetCase`) and symmetric-norm specialization remark (`rem:WhyNotLeftDiffability`).
@@ -24,9 +26,9 @@ Two statement discrepancies in Section 5 (`document.tex:860-868` and `document.t
 
 ## Formalization Notes
 
-### 1. Conjugate dual cone in Example 1 (`document.tex:860-868`, `arXiv:2504.00675v1`)
+### 1. Conjugate dual cone in Example 1 (`document.tex:860-868`, `arXiv:2504.00675v2`)
 
-At `document.tex:860-868` (`arXiv:2504.00675v1`), equation `(56)` writes
+At `document.tex:860-868` (`arXiv:2504.00675v2`), equation `(56)` writes
 $\bar{X}^* = \{x \in l^2 \mid \forall n \in \mathbb{N} : x_n < 0\}$ with strict coordinatewise
 inequality $x_n < 0$. However, $\bar{X}^* = \mathrm{DualCone}(\bar{p})$ consists of all
 continuous linear functionals $\varphi$ bounded above by a nonnegative multiple of
@@ -40,9 +42,9 @@ to the **non-strict** closed nonpositive cone $\{y \in \ell^2(\mathbb{N}, \mathb
 - **Sharp repair and downstream results (`Papers/arxiv_2504_00675/L2Example.lean`)**:
   - `Papers.arxiv_2504_00675.l2ConjDualEquiv`, `Papers.arxiv_2504_00675.mem_l2ConjDual_iff_exists_nonpos`, and `Papers.arxiv_2504_00675.l2ConjDualNorm_eq` establish $\bar{X}^* \simeq_{\mathbb{R}_{\ge 0}} \{y \in \ell^2(\mathbb{N}, \mathbb{R}) : \forall n,\, y_n \le 0\}$ and $\|\cdot\|_{\bar{X}^*} = \bar{p}$, and all subsequent Example 1 results (`fenchelConj_l2NegNormSq`, `l2Example_frechetCondII`, `l2Example_frechetCondI`, `fenchelConj_l2NegNormSq_hasRightFrechetDerivAt`, `frechetCase_nonvacuity_l2`) are proved on this cone.
 
-### 2. Reduction of $W_\mu^*$ to $\mathcal{K}(\mu)$ in Example 2 (`document.tex:979`, `arXiv:2504.00675v1`)
+### 2. Reduction of $W_\mu^*$ to $\mathcal{K}(\mu)$ in Example 2 (`document.tex:979`, `arXiv:2504.00675v2`)
 
-At `document.tex:979` (`arXiv:2504.00675v1`), immediately after Properties `(1)`–`(5)` for a scalarly first-order mean-zero Borel probability measure $\mu$ on a real locally convex space $X$, the text asserts: *"Moreover, $W_\mu^*$ can be determined by taking the supremum over $\mathcal{K}(\mu)$ instead of $\mathcal{L}(\mu)$."* As noted at `document.tex:953`, unless $\mu$ is scalarly centred at zero, $\mathcal{L}(\mu) = \mathcal{M}(\mu) \cap L^1(\mu)$ can contain nonzero constant classes $c\mathbf{1} \notin \mathcal{K}(\mu)$. By Property `(4)` (`document.tex:974`), $\mathrm{gr}\,V_\mu$ is dense in $\mathrm{gr}\,W_\mu$ in $(\mathcal{L}(\mu), \bar{p}_\mu) \times \mathbb{R}$; however, an arbitrary $y \in \mathrm{DualCone}(\bar{p}_\mu)$ is only guaranteed to be $\bar{p}_\mu$-upper semicontinuous ($y(\phi) \le C\,\bar{p}_\mu(\phi)$), which has the opposite inequality direction from what is needed to pass $y(T) - W_\mu(T)$ to the limit along $U_n \to T$ in $\bar{p}_\mu$. Passing to the supremum over $\mathcal{K}(\mu)$ requires $y$ to be $\bar{p}_\mu$-lower semicontinuous. Without this hypothesis, on $X = \ell^2(\mathbb{N}, \mathbb{R})$ with $\mu = \sum_{j=0}^\infty 2^{-(j+1)} \delta_{v_j}$ ($v_0 = e_0$, $v_{j+1} = e_{j+1} - 2e_j$), the functional $y(T) = 2\int_X T\,d\mu \in \overline{\mathcal{L}(\mu)}^*$ vanishes identically on $\mathcal{K}(\mu)$ (giving $\sup_{U \in \mathcal{K}(\mu)} [y(U) - V_\mu(U)] = 0$) while $W_\mu(c\mathbf{1}) \le c$ for $c \ge 0$ forces $W_\mu^*(y) = +\infty$. The main attainment and differentiability theorem (`document.tex:984-1114`) does not depend on `document.tex:979` and holds verbatim under its coercivity hypothesis.
+At `document.tex:979` (`arXiv:2504.00675v2`), immediately after Properties `(1)`–`(5)` for a scalarly first-order mean-zero Borel probability measure $\mu$ on a real locally convex space $X$, the text asserts: *"Moreover, $W_\mu^*$ can be determined by taking the supremum over $\mathcal{K}(\mu)$ instead of $\mathcal{L}(\mu)$."* As noted at `document.tex:953`, unless $\mu$ is scalarly centred at zero, $\mathcal{L}(\mu) = \mathcal{M}(\mu) \cap L^1(\mu)$ can contain nonzero constant classes $c\mathbf{1} \notin \mathcal{K}(\mu)$. By Property `(4)` (`document.tex:974`), $\mathrm{gr}\,V_\mu$ is dense in $\mathrm{gr}\,W_\mu$ in $(\mathcal{L}(\mu), \bar{p}_\mu) \times \mathbb{R}$; however, an arbitrary $y \in \mathrm{DualCone}(\bar{p}_\mu)$ is only guaranteed to be $\bar{p}_\mu$-upper semicontinuous ($y(\phi) \le C\,\bar{p}_\mu(\phi)$), which has the opposite inequality direction from what is needed to pass $y(T) - W_\mu(T)$ to the limit along $U_n \to T$ in $\bar{p}_\mu$. Passing to the supremum over $\mathcal{K}(\mu)$ requires $y$ to be $\bar{p}_\mu$-lower semicontinuous. Without this hypothesis, on $X = \ell^2(\mathbb{N}, \mathbb{R})$ with $\mu = \sum_{j=0}^\infty 2^{-(j+1)} \delta_{v_j}$ ($v_0 = e_0$, $v_{j+1} = e_{j+1} - 2e_j$), the functional $y(T) = 2\int_X T\,d\mu \in \overline{\mathcal{L}(\mu)}^*$ vanishes identically on $\mathcal{K}(\mu)$ (giving $\sup_{U \in \mathcal{K}(\mu)} [y(U) - V_\mu(U)] = 0$) while $W_\mu(c\mathbf{1}) \le c$ for $c \ge 0$ forces $W_\mu^*(y) = +\infty$. The main attainment and differentiability theorem (`document.tex:984-1114`) does not depend on `document.tex:979` and holds verbatim under its coercivity hypothesis.
 
 - **Disproofs (`Papers/arxiv_2504_00675/CumulantCounterexample.lean`)**:
   - `Papers.arxiv_2504_00675.cumulantW_fenchelConj_ne_iSup_cumulantK_counterexample` (exhibits concrete Hilbert space $X = \ell^2(\mathbb{N}, \mathbb{R})$, scalarly first-order mean-zero Borel probability measure $\mu$, and $y \in \overline{\mathcal{L}(\mu)}^*$ with $\sup_{\mathcal{K}(\mu)} (y - V_\mu) = 0$ and $W_\mu^*(y) = +\infty$).

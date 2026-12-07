@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Malte Londschien, "The exact distribution
    of the conditional likelihood-ratio test in instrumental variables regression",
-   arXiv:2509.04144 (v1), https://arxiv.org/abs/2509.04144. Original paper copyright (c) 2025
+   arXiv:2509.04144 (v2), https://arxiv.org/abs/2509.04144. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ import TauCeti.RingTheory.Polynomial.Roots
 Finite-sample linear-algebraic and spectral identities connecting the conditional likelihood-ratio
 (CLR) statistic `LR(β₀)` in instrumental variables regression to the smallest root `μ_min(λ, q)` of
 the arrowhead characteristic polynomial from Malte Londschien, *The exact distribution of the
-conditional likelihood-ratio test in instrumental variables regression* (`arXiv:2509.04144v1`).
+conditional likelihood-ratio test in instrumental variables regression* (`arXiv:2509.04144v2`).
 
 ## Main declarations & source correspondence (`main.tex`)
 

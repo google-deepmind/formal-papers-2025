@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paul Alexander Bilokon, "A Sieve on
-   Rational Imbalances and the First Appearance of Denominators", arXiv:2510.22635 (v1),
+   Rational Imbalances and the First Appearance of Denominators", arXiv:2510.22635 (v2),
    https://arxiv.org/abs/2510.22635. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Mathlib.Tactic.FieldSimp
 
 Formalization of Sections 7 and 8.2 of Paul Alexander Bilokon,
 *A Sieve on Rational Imbalances and the First Appearance of Denominators*
-(`arXiv:2510.22635v1`), proved under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2510.22635v2`), proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`), establishing:
 1. Bijectivity of the Cayley transform $\mathcal{C}(x) = (1+x)/(1-x)$ from $(-1,1)$ onto
    $(0,\infty)$ over both $\mathbb{R}$ and $\mathbb{Q}$, together with the identity

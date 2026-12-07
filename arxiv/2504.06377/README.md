@@ -1,5 +1,7 @@
 # Geometric Perspective of Linear Stability in Finite Networks of Nonlinear Oscillators
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yashee Sinha, Priya B. Jain, Antonio Mihara, Rene O. Medrano-T, Ján Mináč,
 Lyle E. Muller, and Roberto C. Budzinski, *Geometric perspective of linear stability in finite
 networks of nonlinear oscillators* (`arXiv:2504.06377v1`).

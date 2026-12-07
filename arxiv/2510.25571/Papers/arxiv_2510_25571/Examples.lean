@@ -19,19 +19,20 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 # Full-Inverse Baseline, Appendix F Examples, and Non-Vacuity Witnesses (`arXiv:2510.25571v1`)
 
 This module formalizes:
-1. Diagonal spectral/SVD toolkit and entrywise spectral-norm lower bound (`|M i j| ≤ ‖M‖`).
-2. Classical general-matrix full-inverse perturbation bound (`\eqref{intro:EYN bound}`, lines
+1. Diagonal spectral/SVD toolkit (`isHermitian_diagonal`, eigenvalue/singular-value sorting,
+   and `truncatedSVD` characterization) and entrywise spectral-norm lower bound (`|M i j| ≤ ‖M‖`).
+2. Classical general-matrix full-inverse perturbation bound (Eq. (1), lines
    375–378) under `‖A⁻¹‖ * ‖E‖ < 1`.
-3. **Appendix F.1 (`\label{App:example-swapping}`, lines 1824–1867)**: exact closed form and
+3. **Appendix F.1 (lines 1824–1867)**: exact closed form and
    asymptotic divergence `‖(Ã⁻¹)_1 - A_1⁻¹‖ / ‖Ã⁻¹ - A⁻¹‖ → ∞` when small eigengap reordering
    occurs.
-4. **Appendix F.2 (`\label{Example: lowrankpNotrelated}`, lines 1868–1900)**: exact example where
+4. **Appendix F.2 (lines 1868–1900)**: exact example where
    `‖Ã_1 - A_1‖ = 0` while `‖(Ã⁻¹)_1 - A_1⁻¹‖ = √n → ∞`.
 
 ## Source correspondence
 
-- `inverse-arxiv.tex`, lines 375–378 (`\eqref{intro:EYN bound}`),
-  1820–1901 (`App:exampleDelta`, `App:example-swapping`, `Example: lowrankpNotrelated`).
+- `inverse-arxiv.tex`, lines 375–378 (Eq. (1)),
+  1820–1901 (Appendix F, Appendix F.1, Appendix F.2).
 -/
 
 public section
@@ -163,11 +164,11 @@ private lemma diagonal_inv_eq_of_ne_zero {ι : Type*} [Fintype ι] [DecidableEq 
 
 end DiagonalToolkit
 
-/-! ### 2. Classical General-Matrix Full-Inverse Bound (`\eqref{intro:EYN bound}`) -/
+/-! ### 2. Classical General-Matrix Full-Inverse Bound (Eq. (1)) -/
 
 section FullInverseBound
 
-/-- **Classical full-inverse perturbation bound (`\eqref{intro:EYN bound}`, lines 375–378)**:
+/-- **Classical full-inverse perturbation bound (Eq. (1), lines 375–378)**:
 for any invertible matrix `A : Matrix ι ι ℝ` and perturbation `E` with `‖A⁻¹‖ * ‖E‖ < 1`,
 `A + E` is invertible and `‖(A + E)⁻¹ - A⁻¹‖ ≤ ‖A⁻¹‖ ^ 2 * ‖E‖ / (1 - ‖A⁻¹‖ * ‖E‖)`. -/
 theorem full_inv_perturbation_bound {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
@@ -267,7 +268,7 @@ noncomputable def swapMatE (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
 private def swap01Perm (n : ℕ) (hn : 2 ≤ n) : Equiv.Perm (Fin n) :=
   Equiv.swap ⟨0, by omega⟩ ⟨1, by omega⟩
 
-/-- **Appendix F.1 (`\label{App:example-swapping}`, exact formula, lines 1824–1867)**:
+/-- **Appendix F.1 (exact formula, lines 1824–1867)**:
 for any `n ≥ 3` and `K ≥ 1` with `4 * K + 3 < √n`, `A = Diag[(4K+1)√n, 4K√n, n, ..., n]` and
 `E = Diag[√n, 3√n, 0, ..., 0]` satisfy
 `‖((A + E)⁻¹).truncatedSVD 1 - (A⁻¹).truncatedSVD 1‖ = 1 / (4 * K * √n)`,
@@ -523,7 +524,7 @@ theorem appendixF1_swapping_tendsto {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1 / 
   exact ht_rhs.congr' (hev.mono fun _ h ↦ h.symm)
 
 /-- Matrix `A = Diag[n, 1/(2√n), 1/√n, ..., 1/√n]` from Appendix F.2
-(`\label{Example: lowrankpNotrelated}`, lines 1872–1900). -/
+(lines 1872–1900). -/
 noncomputable def directFailMatA (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.diagonal fun i : Fin n ↦
     if (i : ℕ) = 0 then (n : ℝ)
@@ -537,7 +538,7 @@ noncomputable def directFailMatE (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
     else if (i : ℕ) = 1 then (2 * Real.sqrt n)⁻¹
     else (Real.sqrt n)⁻¹
 
-/-- **Appendix F.2 (`\label{Example: lowrankpNotrelated}`, lines 1868–1900)**:
+/-- **Appendix F.2 (lines 1868–1900)**:
 for every `n ≥ 2`, `A = Diag[n, 1/(2√n), 1/√n, ...]` and `E = Diag[0, 1/(2√n), 1/√n, ...]`
 satisfy `‖(A + E).truncatedSVD 1 - A.truncatedSVD 1‖ = 0` while
 `‖((A + E)⁻¹).truncatedSVD 1 - (A⁻¹).truncatedSVD 1‖ = √n`. -/

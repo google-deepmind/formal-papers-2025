@@ -58,14 +58,12 @@ general logarithmic bound conjecture for $k \ge 3$.
 
 ## Source correspondence
 
-- Definitions 1.15 and 1.17 (`\label{def:michael-algo}`), Theorem 1.16
-  (`\label{thm:small-step-bound}`), and Examples 2.3, 2.4, 2.6, 2.7: `smallStepsDecomp`,
+- Definitions 1.15 and 1.17, Theorem 1.16, and Examples 2.3, 2.4, 2.6, 2.7: `smallStepsDecomp`,
   `smallStepsBound`, `closestKbonacciIndex`, `largeStepsDecomp`, `largeStepsBound`,
   `maxKbonacciIndex_le_smallStepsBound`, `smallSteps_example_two_neg_two`,
   `smallSteps_example_three_zero`, `largeSteps_example_two_neg_two`,
   `largeSteps_example_three_zero`.
-- Theorem 1.18 (`\label{thm:large-steps-j-bound-k=3}`), Section 2.3 (1)–(3), and Conjecture 1.19
-  (`\label{conj:large-steps-j-bound}`): `exists_kbonacciVec_three_in_cone`,
+- Theorem 1.18, Section 2.3 (1)–(3), and Conjecture 1.19: `exists_kbonacciVec_three_in_cone`,
   `exists_kbonacciVec_three_contraction`, `exists_largeStepsBound_le_log_k3`,
   `largeStepsBound_sup_inf_isBigO_log_k3`, `LargeStepsLogBoundConjecture`,
   `largeStepsLogBoundConjecture_three`, `largeStepsBound_sup_inf_isBigO_of_conjecture`.

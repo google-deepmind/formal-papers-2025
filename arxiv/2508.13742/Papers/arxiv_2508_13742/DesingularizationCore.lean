@@ -25,7 +25,7 @@ import Mathlib.Analysis.InnerProductSpace.ProdL2
 Formalizes the algebraic and operator-theoretic desingularization engine from Section 5
 (`interaction.tex`, Lemma 5.2) and Section 8 (`GenModel.tex`, Theorem 8.2, Corollary 8.3,
 Remark 8.4) of Agler--Evans--Lykova--Young, *Boundary behavior of functions in the Schur-Agler
-class of the polydisc* (`arXiv:2508.13742v1`), all under standard Lean axioms:
+class of the polydisc* (`arXiv:2508.13742v2`), all under standard Lean axioms:
 
 * **Part 1 (Section 5, Lemma 5.2)**: fixed-point subspace `desingKer`,
   contraction fixed-point adjoint symmetry (`T x = x ↔ T† x = x`),

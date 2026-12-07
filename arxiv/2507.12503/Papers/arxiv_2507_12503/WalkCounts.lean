@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Keishi Sando, Hideitsu Hino, "Complex
-   non-backtracking matrix for directed graphs", arXiv:2507.12503 (v1),
+   non-backtracking matrix for directed graphs", arXiv:2507.12503 (v2),
    https://arxiv.org/abs/2507.12503, DOI: https://doi.org/10.1093/comnet/cnaf012. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -40,7 +40,7 @@ $\mathrm{tr}(Q_{(k, r)}) = n_{(k, r)}$ under standard Lean axioms.
 ## Source correspondence
 
 - Keishi Sando and Hideitsu Hino, *Complex non-backtracking matrix for directed graphs*,
-  `arXiv:2507.12503v1`, `main.tex`
+  `arXiv:2507.12503v2`, `main.tex`
   (Section 2.2, Lemma 1, Eq. (5), Lemma 2, and Corollary 1, lines 284–391; trace identity on
   lines 471–473).
 

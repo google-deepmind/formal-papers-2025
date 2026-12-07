@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Javier Carballo, Christiana Pantelidou,
    Benjamin Withers, "Non-modal effects in black hole perturbation theory: Transient
-   Superradiance", arXiv:2503.05871 (v1), https://arxiv.org/abs/2503.05871v1, DOI:
+   Superradiance", arXiv:2503.05871 (v2), https://arxiv.org/abs/2503.05871v2, DOI:
    https://doi.org/10.1007/JHEP08(2025)179. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,6 +17,12 @@ public import Papers.arxiv_2503_05871.EnergyFlux
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -28,8 +34,11 @@ This module formalizes the QNM eigenvalue condition, derives the single-QNM
 energy flux and superradiant disk criterion
 directly from the hyperboloidal Hamiltonian PDE (`EnergyFlux`), proves Theorem 1 characterizing
 the positive-energy region $S = S_1 \cup S_2$ for the
-canonical boundary-gauge energy $\tilde{E}_\psi$, contrasts it with unconditional positivity of
-unshifted $E_\psi$ for $\mu^2 < 8$, and derives the two-QNM interference flux theorem proving
+canonical boundary-gauge energy $\tilde{E}_\psi$ (together with the neutral-scalar RN-AdS$_4$
+specialization $q = 0, 0 < \mu^2 < 12$ and the uncharged Schwarzschild-AdS$_4$ specialization
+$\mu = 0$ without Cauchy horizon), contrasts it with unconditional positivity of
+unshifted $E_\psi$ (for $\mu^2 < 8$ on continuous triples and $\mu^2 \le 11$ on $C^1([0, 1])$
+modes), and derives the two-QNM interference flux theorem proving
 transient superradiance from pairs of decaying QNMs.
 
 ## Main declarations
@@ -44,9 +53,13 @@ transient superradiance from pairs of decaying QNMs.
   superradiant disk criterion.
 - `qnmPositiveEnergyUpper`, `qnmPositiveEnergyLower`, `qnmPositiveEnergyRegion`,
   `qnm_canonicalScalarEnergy_pos_iff`, `qnm_scalarEnergy_pos_iff_of_mul_eq_zero`,
-  `qnm_unshifted_scalarEnergy_pos_of_lt_eight`: Theorem 1, branch
-  non-vacuity, $\mu q = 0$ specialization, and unconditional positivity of $E_\psi$ for
-  $\mu^2 < 8$.
+  `qnm_scalarEnergy_pos_iff_of_q_eq_zero`,
+  `schwarzschildHeightDeriv`, `schwarzschildHeightSecondDeriv`,
+  `hasDerivAt_scalarEnergy_schwarzschild`, `qnm_scalarEnergy_pos_iff_schwarzschild`,
+  `qnm_unshifted_scalarEnergy_pos_of_lt_eight`,
+  `qnm_unshifted_scalarEnergy_pos_of_hasDerivAt`: Theorem 1, branch
+  non-vacuity, $q = 0$ and Schwarzschild $\mu = 0$ specializations, and unconditional positivity of
+  $E_\psi$.
 - `twoQNMFlux`, `hamiltonianAction_twoQNM`, `hasDerivAt_canonicalScalarEnergy_twoQNM`,
   `twoQNM_determinant_identity`, `exists_transient_superradiance_two_qnm`,
   `exists_transient_superradiance_two_qnm_solution`: PDE-derived two-QNM flux and existence of
@@ -56,7 +69,7 @@ transient superradiance from pairs of decaying QNMs.
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:2503.05871v1`), Sections 3.2 & 4:
+- `paper.tex` (`arXiv:2503.05871v2`), Sections 3.2 & 4:
   `\label{hamchi}`, and Section 4 two-QNM flux.
 
 ## Formalization Notes
@@ -64,8 +77,9 @@ transient superradiance from pairs of decaying QNMs.
 See `README.md#formalization-notes` regarding Line 2 of `\label{eq:Epsi_flux}`: the flux law,
 Theorem 1, and the two-QNM flux hold for
 $\tilde{E}_\psi$ (`canonicalScalarEnergy`, agreeing with $E_\psi$ when $\mu q = 0$), whereas
-unshifted $E_\psi$ is unconditionally positive for $\mu^2 < 8, \vec{k}^2 \ge 0$
-(`qnm_unshifted_scalarEnergy_pos_of_lt_eight`).
+unshifted $E_\psi$ is unconditionally positive for $\mu^2 < 8$ on unconstrained continuous
+triples (`qnm_unshifted_scalarEnergy_pos_of_lt_eight`) and for $\mu^2 \le 11$ on $C^1([0, 1])$
+modes (`qnm_unshifted_scalarEnergy_pos_of_hasDerivAt`).
 -/
 
 public section
@@ -544,8 +558,11 @@ theorem qnm_canonicalScalarEnergy_pos_iff
         have hle : 2 * ω.im * C ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (by linarith) hCle; linarith
       · linarith
 
-/-- Specialization of Theorem 1 to the uncharged or neutral case $\mu q = 0$
-(where $\tilde{E}_\psi = E_\psi$ identically). -/
+/-- Specialization of Theorem 1 to $\mu q = 0$ (where $\tilde{E}_\psi = E_\psi$ identically) along
+a Cauchy horizon root `hroot : IsCauchyHorizonRoot μ zc`. Note that `IsCauchyHorizonRoot μ zc`
+is inhabited precisely for neutral scalars on charged $\mathrm{RN\text{-}AdS}_4$
+($q = 0, 0 < \mu^2 < 12$, witnessed by `cauchyHorizonZ μ`); the $\mu = 0$ Schwarzschild limit
+($z_c \to +\infty$) is handled separately by `qnm_scalarEnergy_pos_iff_schwarzschild`. -/
 theorem qnm_scalarEnergy_pos_iff_of_mul_eq_zero
     {μ q kSq zc : ℝ} (hμq : μ * q = 0) (hμ12 : μ ^ 2 < 12) (hroot : IsCauchyHorizonRoot μ zc)
     {ω : ℂ} (him : ω.im ≠ 0) {Z Z_z Z_zz : ℝ → ℂ}
@@ -565,6 +582,601 @@ theorem qnm_scalarEnergy_pos_iff_of_mul_eq_zero
     fun τ ↦ (canonicalScalarEnergy_eq_scalarEnergy_of_mul_eq_zero hμq _ _).symm
   simp_rw [heq]; exact qnm_canonicalScalarEnergy_pos_iff hμ12 hroot him hZ hZ_z hZ1 hmode
 
+/-- Neutral-scalar ($q = 0$) specialization of Theorem 1 on subextremal charged
+$\mathrm{RN\text{-}AdS}_4$ ($0 < \mu^2 < 12$) using the explicit Cardano Cauchy horizon root
+`cauchyHorizonZ μ`. -/
+theorem qnm_scalarEnergy_pos_iff_of_q_eq_zero
+    {μ kSq : ℝ} (hμ0 : μ ≠ 0) (hμ12 : μ ^ 2 < 12)
+    {ω : ℂ} (him : ω.im ≠ 0) {Z Z_z Z_zz : ℝ → ℂ}
+    (hZ : ∀ z ∈ Set.Icc (0 : ℝ) 1, HasDerivAt Z (Z_z z) z)
+    (hZ_z : ∀ z ∈ Set.Icc (0 : ℝ) 1, HasDerivAt Z_z (Z_zz z) z) (hZ1 : Z 1 ≠ 0)
+    (hmode : IsQNMEigenmode μ 0 kSq (hyperboloidalBlackening μ)
+      (hyperboloidalBlackeningDeriv μ) (hyperboloidalHeightDeriv μ (cauchyHorizonZ μ))
+      (hyperboloidalHeightSecondDeriv μ (cauchyHorizonZ μ)) ω Z Z_z Z_zz) :
+    (∀ τ : ℝ, 0 < scalarEnergy μ 0 kSq (hyperboloidalHeightDeriv μ (cauchyHorizonZ μ))
+        (HyperboloidalMode.evolve ω τ ⟨Z, Z_z, fun z ↦ -Complex.I * ω * Z z⟩)) ↔
+      ω ∈ qnmPositiveEnergyRegion μ 0 :=
+  qnm_scalarEnergy_pos_iff_of_mul_eq_zero (mul_zero μ) hμ12
+    (isCauchyHorizonRoot_cauchyHorizonZ hμ0) him hZ hZ_z hZ1 hmode
+
+/-! ### Schwarzschild-$\mathrm{AdS}_4$ ($\mu = 0$) Limit Without Cauchy Horizon -/
+
+/-- Schwarzschild-$\mathrm{AdS}_4$ ($\mu = 0$) hyperboloidal height derivative
+$h_0'(z) = -\frac{1}{3(1 - z)}$ (`paper.tex:227`, `BulkSpacetime.lean`). -/
+def schwarzschildHeightDeriv (z : ℝ) : ℝ :=
+  -1 / (3 * (1 - z))
+
+theorem schwarzschildHeightDeriv_def (z : ℝ) :
+    schwarzschildHeightDeriv z = -1 / (3 * (1 - z)) := by
+  unfold schwarzschildHeightDeriv; rfl
+
+/-- Schwarzschild-$\mathrm{AdS}_4$ ($\mu = 0$) hyperboloidal height second derivative
+$h_0''(z) = -\frac{1}{3(1 - z)^2}$. -/
+def schwarzschildHeightSecondDeriv (z : ℝ) : ℝ :=
+  -1 / (3 * (1 - z) ^ 2)
+
+theorem schwarzschildHeightSecondDeriv_def (z : ℝ) :
+    schwarzschildHeightSecondDeriv z = -1 / (3 * (1 - z) ^ 2) := by
+  unfold schwarzschildHeightSecondDeriv; rfl
+
+private def wESchwarzschild (z : ℝ) : ℝ :=
+  z ^ 2 * (2 + z) * (4 + z + z ^ 2) / (9 * (1 + z + z ^ 2))
+
+private lemma one_add_z_add_z_sq_pos (z : ℝ) : 0 < 1 + z + z ^ 2 := by
+  nlinarith [sq_nonneg (z + 1 / 2)]
+
+private lemma wE_schwarzschild_eq {z : ℝ} (hz0 : 0 < z) (hz1 : z < 1) :
+    wE 0 (schwarzschildHeightDeriv z) z = wESchwarzschild z := by
+  rw [wE_def, wETilde_def, schwarzschildHeightDeriv_def, wESchwarzschild]
+  have h1mz : 1 - z ≠ 0 := sub_ne_zero.mpr hz1.ne'
+  have hq : 1 + z + z ^ 2 ≠ 0 := (one_add_z_add_z_sq_pos z).ne'
+  have hden : 4 * z ^ 2 * ((0 : ℝ) ^ 2 * z ^ 4 - (0 ^ 2 + 4) * z ^ 3 + 4) =
+      16 * z ^ 2 * (1 - z) * (1 + z + z ^ 2) := by ring
+  rw [hden]
+  field_simp [hz0.ne', h1mz, hq]
+  ring
+
+private def energyInnerRegularIntegrandSchwarzschild (kSq : ℝ) (ξ₁ ξ₂ : HyperboloidalMode)
+    (z : ℝ) : ℂ :=
+  (wESchwarzschild z : ℂ) * starRingEnd ℂ (ξ₁.χ_t z) * ξ₂.χ_t z +
+    (pERegular 0 z : ℂ) * starRingEnd ℂ (ξ₁.χ_z z) * ξ₂.χ_z z +
+    ((4 * z ^ 3 + z ^ 2 * kSq : ℝ) : ℂ) * starRingEnd ℂ (ξ₁.χ z) * ξ₂.χ z
+
+private lemma energyInnerIntegrand_schwarzschild_eq (q kSq : ℝ) {z : ℝ} (hz0 : 0 < z)
+    (hz1 : z < 1) (ξ₁ ξ₂ : HyperboloidalMode) :
+    energyInnerIntegrand 0 q kSq schwarzschildHeightDeriv ξ₁ ξ₂ z =
+      energyInnerRegularIntegrandSchwarzschild kSq ξ₁ ξ₂ z := by
+  have hQ : blackeningCubicFactor 0 z ≠ 0 := by
+    rw [blackeningCubicFactor_def]
+    linarith [one_add_z_add_z_sq_pos z]
+  have hqE : qE 0 q kSq z = 4 * z ^ 3 + z ^ 2 * kSq := by
+    rw [qE_eq_qERegular hz0.ne' hQ, qERegular_def]; ring
+  have ha1 : alpha1 0 q (schwarzschildHeightDeriv z) z = 0 := by
+    rw [alpha1_eq_mul_wE]; simp
+  have ha2 : alpha2 0 q (schwarzschildHeightDeriv z) z = 0 := by
+    rw [alpha2_eq_mul_hyperboloidalBlackening hz0.ne']; simp
+  rw [energyInnerIntegrand_def, wE_schwarzschild_eq hz0 hz1, pE_eq_pERegular, hqE, ha1, ha2,
+    energyInnerRegularIntegrandSchwarzschild]
+  simp
+
+private def energyPoyntingFluxSchwarzschild (χ_z π : ℂ) (z : ℝ) : ℝ :=
+  -2 / 3 * z ^ 2 * (1 + z + z ^ 2) * Complex.normSq π +
+    pERegular 0 z * (π * starRingEnd ℂ χ_z + starRingEnd ℂ π * χ_z).re
+
+private def dtEnergySchwarzschild (kSq : ℝ) (χ χ_z π π_z π_t : ℂ) (z : ℝ) : ℝ :=
+  2 * wESchwarzschild z * (starRingEnd ℂ π * π_t).re +
+    2 * pERegular 0 z * (starRingEnd ℂ χ_z * π_z).re +
+    2 * (4 * z ^ 3 + z ^ 2 * kSq) * (starRingEnd ℂ χ * π).re
+
+private lemma pERegular_zero_eq (z : ℝ) : pERegular 0 z = z ^ 2 - z ^ 5 := by
+  rw [pERegular_def, blackeningCubicFactor_def]; ring
+
+private lemma wESchwarzschild_mul_pi_t_eq {q kSq z : ℝ} (hz0 : 0 < z) (hz1 : z < 1)
+    {χ χ_z χ_zz π π_z π_t : ℂ}
+    (hpde : hamiltonianAction 0 q kSq z (hyperboloidalBlackening 0 z)
+        (hyperboloidalBlackeningDeriv 0 z) (schwarzschildHeightDeriv z)
+        (schwarzschildHeightSecondDeriv z) χ χ_z χ_zz π π_z =
+      (Complex.I * π, Complex.I * π_t)) :
+    (wESchwarzschild z : ℂ) * π_t =
+      ((-((4 * z ^ 3 + z ^ 2 * kSq : ℝ) : ℂ)) * χ + ((2 * z - 5 * z ^ 4 : ℝ) : ℂ) * χ_z +
+        (pERegular 0 z : ℂ) * χ_zz +
+        ((-1 / 3 * (2 * z + 3 * z ^ 2 + 4 * z ^ 3) : ℝ) : ℂ) * π +
+        ((-2 / 3 * z ^ 2 * (1 + z + z ^ 2) : ℝ) : ℂ) * π_z) := by
+  set ft := hyperboloidalBlackening 0 z
+  set dft := hyperboloidalBlackeningDeriv 0 z
+  set hp := schwarzschildHeightDeriv z
+  set hpp := schwarzschildHeightSecondDeriv z
+  have hft : ft = (1 - z) * (1 + z + z ^ 2) / z ^ 2 := by
+    dsimp only [ft]; rw [hyperboloidalBlackening_eq_factor 0 hz0.ne', blackeningCubicFactor_def]
+    ring
+  have hdft : dft = -2 / z ^ 3 - 1 := by
+    dsimp only [dft]; rw [hyperboloidalBlackeningDeriv_def]; ring
+  have h1mz : 1 - z ≠ 0 := sub_ne_zero.mpr hz1.ne'
+  have hq : 1 + z + z ^ 2 ≠ 0 := (one_add_z_add_z_sq_pos z).ne'
+  have hf_pos : 0 < ft := by
+    rw [hft]
+    have h1 : 0 < 1 - z := sub_pos.mpr hz1
+    have h2 : 0 < 1 + z + z ^ 2 := one_add_z_add_z_sq_pos z
+    positivity
+  have hf_neC : (ft : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hf_pos.ne'
+  have hsl : -1 + z ^ 4 * ft ^ 2 * hp ^ 2 ≠ 0 := by
+    rw [hft]; dsimp only [hp]; rw [schwarzschildHeightDeriv_def]
+    have hfac : -1 + z ^ 4 * ((1 - z) * (1 + z + z ^ 2) / z ^ 2) ^ 2 *
+        (-1 / (3 * (1 - z))) ^ 2 = -((1 - z) * (2 + z) * (4 + z + z ^ 2)) / 9 := by
+      field_simp [hz0.ne', h1mz]; ring
+    rw [hfac]
+    have h1 : 0 < 1 - z := sub_pos.mpr hz1
+    have h2 : 0 < 2 + z := by linarith
+    have h3 : 0 < 4 + z + z ^ 2 := by nlinarith
+    have hpos : 0 < (1 - z) * (2 + z) * (4 + z + z ^ 2) := by positivity
+    linarith
+  have hdenom_c : ((-1 + z ^ 4 * ft ^ 2 * hp ^ 2 : ℝ) : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr hsl
+  have hw_mul : wESchwarzschild z * ft = 1 - z ^ 4 * ft ^ 2 * hp ^ 2 := by
+    rw [wESchwarzschild, hft]; dsimp only [hp]; rw [schwarzschildHeightDeriv_def]
+    field_simp [hz0.ne', h1mz, hq]; ring
+  have hw_c : (wESchwarzschild z : ℂ) = ((1 - z ^ 4 * ft ^ 2 * hp ^ 2 : ℝ) : ℂ) / (ft : ℂ) :=
+    eq_div_of_mul_eq hf_neC (by exact_mod_cast hw_mul)
+  have hpde2 := congrArg Prod.snd hpde
+  rw [hamiltonianAction_def, hamiltonianL1Action_def, hamiltonianL2Action_def] at hpde2
+  dsimp only at hpde2
+  have hI_pi : ((1 - z ^ 4 * ft ^ 2 * hp ^ 2 : ℝ) : ℂ) * π_t =
+      Complex.I * ((-1 + z ^ 4 * ft ^ 2 * hp ^ 2 : ℝ) : ℂ) * (Complex.I * π_t) := by
+    push_cast; ring_nf; rw [Complex.I_sq]; ring
+  rw [hw_c, div_mul_eq_mul_div, hI_pi, ← hpde2]
+  field_simp [hdenom_c, hf_neC]
+  push_cast
+  ring_nf
+  simp only [Complex.I_sq]
+  rw [hft, hdft]
+  dsimp only [hp, hpp]
+  rw [schwarzschildHeightDeriv_def, schwarzschildHeightSecondDeriv_def, pERegular_zero_eq]
+  have hz_c : (z : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hz0.ne'
+  have h1mz_c' : (1 - (z : ℂ)) ≠ 0 := by exact_mod_cast h1mz
+  have hq_c' : (1 + (z : ℂ) + (z : ℂ) ^ 2) ≠ 0 := by exact_mod_cast hq
+  push_cast
+  field_simp [hz_c, h1mz_c', hq_c']
+  ring
+
+private lemma hasDerivAt_energyPoyntingFluxSchwarzschild {q kSq z : ℝ}
+    (hz0 : 0 < z) (hz1 : z < 1) {χ χ_z π : ℝ → ℂ} {χ_zz π_z π_t : ℂ}
+    (_hχ : HasDerivAt χ (χ_z z) z) (hχz : HasDerivAt χ_z χ_zz z) (hπ : HasDerivAt π π_z z)
+    (hpde : hamiltonianAction 0 q kSq z (hyperboloidalBlackening 0 z)
+        (hyperboloidalBlackeningDeriv 0 z) (schwarzschildHeightDeriv z)
+        (schwarzschildHeightSecondDeriv z) (χ z) (χ_z z) χ_zz (π z) π_z =
+      (Complex.I * π z, Complex.I * π_t)) :
+    HasDerivAt (fun x ↦ energyPoyntingFluxSchwarzschild (χ_z x) (π x) x)
+      (dtEnergySchwarzschild kSq (χ z) (χ_z z) (π z) π_z π_t z) z := by
+  have hnorm_d : HasDerivAt (fun x ↦ Complex.normSq (π x))
+      (2 * (starRingEnd ℂ (π z) * π_z).re) z := by
+    have hmul : HasDerivAt (fun x ↦ starRingEnd ℂ (π x) * π x)
+        (starRingEnd ℂ π_z * π z + starRingEnd ℂ (π z) * π_z) z :=
+      (Complex.conjCLE.hasFDerivAt.comp_hasDerivAt z hπ).mul hπ
+    have hre := Complex.reCLM.hasFDerivAt.comp_hasDerivAt z hmul
+    refine (hre.congr_of_eventuallyEq (Filter.Eventually.of_forall fun x ↦ by
+        change Complex.normSq (π x) = (starRingEnd ℂ (π x) * π x).re
+        rw [← Complex.normSq_eq_conj_mul_self, Complex.ofReal_re])).congr_deriv ?_
+    simp only [Complex.reCLM_apply, Complex.add_re, Complex.mul_re,
+      Complex.conj_re, Complex.conj_im]; ring
+  have hcross_eq : (fun x ↦ (π x * starRingEnd ℂ (χ_z x) +
+      starRingEnd ℂ (π x) * χ_z x).re) =
+      fun x ↦ 2 * (starRingEnd ℂ (π x) * χ_z x).re := by
+    ext x
+    simp only [Complex.add_re, Complex.mul_re, Complex.conj_re, Complex.conj_im]
+    ring
+  have hcross_d : HasDerivAt (fun x ↦ (π x * starRingEnd ℂ (χ_z x) +
+      starRingEnd ℂ (π x) * χ_z x).re)
+      (2 * (starRingEnd ℂ π_z * χ_z z + starRingEnd ℂ (π z) * χ_zz).re) z := by
+    rw [hcross_eq]
+    have hre : HasDerivAt (fun x ↦ (starRingEnd ℂ (π x) * χ_z x).re)
+        (starRingEnd ℂ π_z * χ_z z + starRingEnd ℂ (π z) * χ_zz).re z :=
+      Complex.reCLM.hasFDerivAt.comp_hasDerivAt z
+        ((Complex.conjCLE.hasFDerivAt.comp_hasDerivAt z hπ).fun_mul hχz)
+    exact hre.const_mul 2
+  have hp1_d : HasDerivAt (fun x : ℝ ↦ -2 / 3 * x ^ 2 * (1 + x + x ^ 2))
+      (-2 / 3 * (2 * z + 3 * z ^ 2 + 4 * z ^ 3)) z := by
+    have hpoly : (fun x : ℝ ↦ -2 / 3 * x ^ 2 * (1 + x + x ^ 2)) =
+        fun x : ℝ ↦ -2 / 3 * x ^ 2 - 2 / 3 * x ^ 3 - 2 / 3 * x ^ 4 := by ext x; ring
+    rw [hpoly]
+    exact (((((hasDerivAt_pow 2 z).const_mul (-2 / 3 : ℝ)).sub
+      ((hasDerivAt_pow 3 z).const_mul (2 / 3 : ℝ))).sub
+      ((hasDerivAt_pow 4 z).const_mul (2 / 3 : ℝ))).congr_deriv (by ring))
+  have hp2_d : HasDerivAt (pERegular 0) (2 * z - 5 * z ^ 4) z := by
+    rw [funext pERegular_zero_eq]
+    exact ((hasDerivAt_pow 2 z).sub (hasDerivAt_pow 5 z)).congr_deriv (by ring)
+  have hw := congrArg Complex.re (congrArg (fun w : ℂ ↦ starRingEnd ℂ (π z) * w)
+    (wESchwarzschild_mul_pi_t_eq hz0 hz1 hpde))
+  have hw_lhs : (starRingEnd ℂ (π z) * ((wESchwarzschild z : ℂ) * π_t)).re =
+      wESchwarzschild z * (starRingEnd ℂ (π z) * π_t).re := by
+    rw [← mul_assoc, mul_comm (starRingEnd ℂ (π z)), mul_assoc, Complex.re_ofReal_mul]
+  rw [hw_lhs] at hw
+  refine ((hp1_d.mul hnorm_d).add (hp2_d.mul hcross_d)).congr_deriv ?_
+  rw [dtEnergySchwarzschild, mul_assoc 2 (wESchwarzschild z), hw]
+  simp only [mul_add, Complex.add_re, Complex.mul_re, Complex.mul_im, Complex.neg_re,
+    Complex.neg_im, Complex.conj_re, Complex.conj_im, Complex.ofReal_re, Complex.ofReal_im,
+    Complex.normSq_apply]
+  ring
+
+private lemma hasDerivAt_intervalIntegral_schwarzschild
+    {f f' : ℝ → ℝ → ℝ} {τ₀ : ℝ} {u : Set ℝ} (hu : u ∈ nhds τ₀)
+    (hf_cont : ContinuousOn f.uncurry (u ×ˢ Set.Icc (0 : ℝ) 1))
+    (hf'_cont : ContinuousOn f'.uncurry (u ×ˢ Set.Icc (0 : ℝ) 1))
+    (hderiv : ∀ τ ∈ u, ∀ z ∈ Set.Icc (0 : ℝ) 1, HasDerivAt (fun t ↦ f t z) (f' τ z) τ) :
+    HasDerivAt (fun τ ↦ ∫ z in (0 : ℝ)..1, f τ z) (∫ z in (0 : ℝ)..1, f' τ₀ z) τ₀ := by
+  set v : Set ℝ := interior u
+  have hv_nhds : v ∈ nhds τ₀ := interior_mem_nhds.mpr hu
+  have hv_sub : v ⊆ u := interior_subset
+  have hIcc : Set.uIcc (0 : ℝ) 1 = Set.Icc (0 : ℝ) 1 := Set.uIcc_of_le zero_le_one
+  have hv_prod : v ×ˢ Set.uIcc (0 : ℝ) 1 ⊆ u ×ˢ Set.Icc (0 : ℝ) 1 := by
+    rw [hIcc]; exact Set.prod_mono_left hv_sub
+  have hF₂ : ∀ z ∈ Set.uIcc (0 : ℝ) 1, DifferentiableOn ℝ (fun τ ↦ f τ z) v := by
+    intro z hz; rw [hIcc] at hz
+    exact fun τ hτ ↦ (hderiv τ (hv_sub hτ) z hz).differentiableAt.differentiableWithinAt
+  have hfderiv_eq : ∀ τ ∈ v, ∀ z ∈ Set.Icc (0 : ℝ) 1,
+      fderiv ℝ (fun y ↦ f y z) τ = ContinuousLinearMap.smulRight (1 : ℝ →L[ℝ] ℝ) (f' τ z) :=
+    fun τ hτ z hz ↦ (hderiv τ (hv_sub hτ) z hz).hasFDerivAt.fderiv
+  have hF₃ : ContinuousOn (fun p : ℝ × ℝ ↦ fderiv ℝ (fun y ↦ f y p.2) p.1)
+      (v ×ˢ Set.uIcc (0 : ℝ) 1) := by
+    refine ((ContinuousLinearMap.smulRightL ℝ ℝ ℝ (1 : ℝ →L[ℝ] ℝ)).continuous.comp_continuousOn
+      (hf'_cont.mono hv_prod)).congr fun p hp ↦ ?_
+    rw [hIcc] at hp; exact hfderiv_eq p.1 hp.1 p.2 hp.2
+  have hderiv_raw := (intervalIntegral.hasFDerivAt_integral_of_continuousOn_fderiv
+    (μ := MeasureTheory.volume) hv_nhds (hf_cont.mono hv_prod) hF₂ hF₃).hasDerivAt
+  have hint_clm : IntervalIntegrable (fun z ↦ fderiv ℝ (fun x ↦ f x z) τ₀)
+      MeasureTheory.volume 0 1 :=
+    (hF₃.comp (continuous_const.prodMk continuous_id).continuousOn
+      fun z hz ↦ ⟨mem_of_mem_nhds hv_nhds, hz⟩).intervalIntegrable
+  have happly : (∫ z in (0 : ℝ)..1, fderiv ℝ (fun x ↦ f x z) τ₀) (1 : ℝ) =
+      ∫ z in (0 : ℝ)..1, f' τ₀ z := by
+    change (ContinuousLinearMap.apply ℝ ℝ (1 : ℝ))
+      (∫ z in (0 : ℝ)..1, fderiv ℝ (fun x ↦ f x z) τ₀) = _
+    rw [← (ContinuousLinearMap.apply ℝ ℝ (1 : ℝ)).intervalIntegral_comp_comm hint_clm]
+    refine intervalIntegral.integral_congr fun z hz ↦ ?_
+    rw [hIcc] at hz
+    simp [hfderiv_eq τ₀ (mem_of_mem_nhds hv_nhds) z hz]
+  rwa [happly] at hderiv_raw
+
+private lemma continuousOn_wESchwarzschild : ContinuousOn wESchwarzschild (Set.Icc 0 1) := by
+  have hq_ne : ∀ z ∈ Set.Icc (0 : ℝ) 1, 9 * (1 + z + z ^ 2) ≠ 0 := fun z _ ↦ by
+    linarith [one_add_z_add_z_sq_pos z]
+  have hc : ContinuousOn (fun z : ℝ ↦
+      z ^ 2 * (2 + z) * (4 + z + z ^ 2) / (9 * (1 + z + z ^ 2))) (Set.Icc 0 1) :=
+    ((((continuous_pow 2).mul (continuous_const.add continuous_id)).mul
+      ((continuous_const.add continuous_id).add (continuous_pow 2))).continuousOn).div
+      ((continuous_const.mul ((continuous_const.add continuous_id).add
+        (continuous_pow 2))).continuousOn) hq_ne
+  exact hc
+
+private lemma continuousOn_pERegular_zero : ContinuousOn (pERegular 0) (Set.Icc 0 1) := by
+  rw [funext pERegular_zero_eq]
+  exact ((continuous_pow 2).sub (continuous_pow 5)).continuousOn
+
+private lemma continuousOn_dtEnergySchwarzschild {kSq : ℝ} {u : Set ℝ}
+    {χ χ_z χ_t χ_tz χ_tt : ℝ → ℝ → ℂ}
+    (hχ_cont : ContinuousOn χ.uncurry (u ×ˢ Set.Icc (0 : ℝ) 1))
+    (hχz_cont : ContinuousOn χ_z.uncurry (u ×ˢ Set.Icc (0 : ℝ) 1))
+    (hχt_cont : ContinuousOn χ_t.uncurry (u ×ˢ Set.Icc (0 : ℝ) 1))
+    (hχtz_cont : ContinuousOn χ_tz.uncurry (u ×ˢ Set.Icc (0 : ℝ) 1))
+    (hχtt_cont : ContinuousOn χ_tt.uncurry (u ×ˢ Set.Icc (0 : ℝ) 1)) :
+    ContinuousOn (Function.uncurry fun τ z ↦
+        dtEnergySchwarzschild kSq (χ τ z) (χ_z τ z) (χ_t τ z) (χ_tz τ z) (χ_tt τ z) z)
+      (u ×ˢ Set.Icc (0 : ℝ) 1) := by
+  have hsnd : ∀ p ∈ u ×ˢ Set.Icc (0 : ℝ) 1, p.2 ∈ Set.Icc (0 : ℝ) 1 := fun _ hp ↦ hp.2
+  have hw_u : ContinuousOn (fun p : ℝ × ℝ ↦ wESchwarzschild p.2) (u ×ˢ Set.Icc (0 : ℝ) 1) :=
+    continuousOn_wESchwarzschild.comp continuous_snd.continuousOn hsnd
+  have hp_u : ContinuousOn (fun p : ℝ × ℝ ↦ pERegular 0 p.2) (u ×ˢ Set.Icc (0 : ℝ) 1) :=
+    continuousOn_pERegular_zero.comp continuous_snd.continuousOn hsnd
+  have hpoly_u : ContinuousOn (fun p : ℝ × ℝ ↦ 4 * p.2 ^ 3 + p.2 ^ 2 * kSq)
+      (u ×ˢ Set.Icc (0 : ℝ) 1) :=
+    ((continuous_const.mul (continuous_snd.pow 3)).add
+      ((continuous_snd.pow 2).mul continuous_const)).continuousOn
+  have hre_u : ∀ g h : ℝ → ℝ → ℂ, ContinuousOn g.uncurry (u ×ˢ Set.Icc (0 : ℝ) 1) →
+      ContinuousOn h.uncurry (u ×ˢ Set.Icc (0 : ℝ) 1) →
+      ContinuousOn (fun p : ℝ × ℝ ↦ (starRingEnd ℂ (g p.1 p.2) * h p.1 p.2).re)
+        (u ×ˢ Set.Icc (0 : ℝ) 1) :=
+    fun _ _ hg hh ↦ Complex.continuous_re.comp_continuousOn
+      ((Complex.continuous_conj.comp_continuousOn hg).mul hh)
+  have hres : ContinuousOn (fun p : ℝ × ℝ ↦
+      2 * wESchwarzschild p.2 * (starRingEnd ℂ (χ_t p.1 p.2) * χ_tt p.1 p.2).re +
+        2 * pERegular 0 p.2 * (starRingEnd ℂ (χ_z p.1 p.2) * χ_tz p.1 p.2).re +
+        2 * (4 * p.2 ^ 3 + p.2 ^ 2 * kSq) * (starRingEnd ℂ (χ p.1 p.2) * χ_t p.1 p.2).re)
+      (u ×ˢ Set.Icc (0 : ℝ) 1) :=
+    (((continuousOn_const.mul hw_u).mul (hre_u χ_t χ_tt hχt_cont hχtt_cont)).add
+      ((continuousOn_const.mul hp_u).mul (hre_u χ_z χ_tz hχz_cont hχtz_cont))).add
+      ((continuousOn_const.mul hpoly_u).mul (hre_u χ χ_t hχ_cont hχt_cont))
+  refine hres.congr fun p _ ↦ ?_
+  dsimp only [Function.uncurry, dtEnergySchwarzschild]
+
+private lemma hasDerivAt_scalarEnergy_schwarzschild_timeDeriv {q kSq τ₀ : ℝ} {u : Set ℝ}
+    (hu : u ∈ nhds τ₀) {χ χ_z χ_t χ_tz χ_tt : ℝ → ℝ → ℂ}
+    (hχ_cont : ContinuousOn χ.uncurry (u ×ˢ Set.Icc (0 : ℝ) 1))
+    (hχz_cont : ContinuousOn χ_z.uncurry (u ×ˢ Set.Icc (0 : ℝ) 1))
+    (hχt_cont : ContinuousOn χ_t.uncurry (u ×ˢ Set.Icc (0 : ℝ) 1))
+    (hχtz_cont : ContinuousOn χ_tz.uncurry (u ×ˢ Set.Icc (0 : ℝ) 1))
+    (hχtt_cont : ContinuousOn χ_tt.uncurry (u ×ˢ Set.Icc (0 : ℝ) 1))
+    (hχ_dt : ∀ τ ∈ u, ∀ z ∈ Set.Icc (0 : ℝ) 1, HasDerivAt (fun t ↦ χ t z) (χ_t τ z) τ)
+    (hχz_dt : ∀ τ ∈ u, ∀ z ∈ Set.Icc (0 : ℝ) 1, HasDerivAt (fun t ↦ χ_z t z) (χ_tz τ z) τ)
+    (hχt_dt : ∀ τ ∈ u, ∀ z ∈ Set.Icc (0 : ℝ) 1, HasDerivAt (fun t ↦ χ_t t z) (χ_tt τ z) τ) :
+    HasDerivAt
+      (fun τ ↦ scalarEnergy 0 q kSq schwarzschildHeightDeriv ⟨χ τ, χ_z τ, χ_t τ⟩)
+      (∫ z in (0 : ℝ)..1, dtEnergySchwarzschild kSq
+        (χ τ₀ z) (χ_z τ₀ z) (χ_t τ₀ z) (χ_tz τ₀ z) (χ_tt τ₀ z) z) τ₀ := by
+  have hsnd : ∀ p ∈ u ×ˢ Set.Icc (0 : ℝ) 1, p.2 ∈ Set.Icc (0 : ℝ) 1 := fun _ hp ↦ hp.2
+  have hw_u : ContinuousOn (fun p : ℝ × ℝ ↦ wESchwarzschild p.2) (u ×ˢ Set.Icc (0 : ℝ) 1) :=
+    continuousOn_wESchwarzschild.comp continuous_snd.continuousOn hsnd
+  have hp_u : ContinuousOn (fun p : ℝ × ℝ ↦ pERegular 0 p.2) (u ×ˢ Set.Icc (0 : ℝ) 1) :=
+    continuousOn_pERegular_zero.comp continuous_snd.continuousOn hsnd
+  have hpoly_u : ContinuousOn (fun p : ℝ × ℝ ↦ 4 * p.2 ^ 3 + p.2 ^ 2 * kSq)
+      (u ×ˢ Set.Icc (0 : ℝ) 1) :=
+    ((continuous_const.mul (continuous_snd.pow 3)).add
+      ((continuous_snd.pow 2).mul continuous_const)).continuousOn
+  have hnorm_u : ∀ g : ℝ → ℝ → ℂ, ContinuousOn g.uncurry (u ×ˢ Set.Icc (0 : ℝ) 1) →
+      ContinuousOn (fun p : ℝ × ℝ ↦ Complex.normSq (g p.1 p.2))
+        (u ×ˢ Set.Icc (0 : ℝ) 1) :=
+    fun _ hg ↦ Complex.continuous_normSq.comp_continuousOn hg
+  let f : ℝ → ℝ → ℝ := fun τ z ↦
+    wESchwarzschild z * Complex.normSq (χ_t τ z) +
+      pERegular 0 z * Complex.normSq (χ_z τ z) +
+      (4 * z ^ 3 + z ^ 2 * kSq) * Complex.normSq (χ τ z)
+  have hf_cont : ContinuousOn f.uncurry (u ×ˢ Set.Icc (0 : ℝ) 1) :=
+    ((hw_u.mul (hnorm_u χ_t hχt_cont)).add (hp_u.mul (hnorm_u χ_z hχz_cont))).add
+      (hpoly_u.mul (hnorm_u χ hχ_cont))
+  have hf'_cont := continuousOn_dtEnergySchwarzschild (kSq := kSq)
+    hχ_cont hχz_cont hχt_cont hχtz_cont hχtt_cont
+  have hnorm_deriv : ∀ {g g' : ℝ → ℝ → ℂ} {τ : ℝ} {z : ℝ},
+      HasDerivAt (fun t ↦ g t z) (g' τ z) τ →
+      HasDerivAt (fun t ↦ Complex.normSq (g t z))
+        (2 * (starRingEnd ℂ (g τ z) * g' τ z).re) τ := fun {g g' τ z} hg ↦ by
+    have hmul : HasDerivAt (fun t ↦ starRingEnd ℂ (g t z) * g t z)
+        (starRingEnd ℂ (g' τ z) * g τ z + starRingEnd ℂ (g τ z) * g' τ z) τ :=
+      (Complex.conjCLE.hasFDerivAt.comp_hasDerivAt τ hg).mul hg
+    have hre := Complex.reCLM.hasFDerivAt.comp_hasDerivAt τ hmul
+    refine (hre.congr_of_eventuallyEq (Filter.Eventually.of_forall fun t ↦ by
+        change Complex.normSq (g t z) = (starRingEnd ℂ (g t z) * g t z).re
+        rw [← Complex.normSq_eq_conj_mul_self, Complex.ofReal_re])).congr_deriv ?_
+    simp only [Complex.reCLM_apply, Complex.add_re, Complex.mul_re,
+      Complex.conj_re, Complex.conj_im]; ring
+  have hderiv : ∀ τ ∈ u, ∀ z ∈ Set.Icc (0 : ℝ) 1, HasDerivAt (fun t ↦ f t z)
+      (dtEnergySchwarzschild kSq (χ τ z) (χ_z τ z) (χ_t τ z) (χ_tz τ z) (χ_tt τ z) z) τ := by
+    intro τ hτ z hz
+    have d1 := (hnorm_deriv (hχt_dt τ hτ z hz)).const_mul (wESchwarzschild z)
+    have d2 := (hnorm_deriv (hχz_dt τ hτ z hz)).const_mul (pERegular 0 z)
+    have d3 := (hnorm_deriv (hχ_dt τ hτ z hz)).const_mul (4 * z ^ 3 + z ^ 2 * kSq)
+    exact ((d1.add d2).add d3).congr_deriv (by rw [dtEnergySchwarzschild]; ring)
+  refine (hasDerivAt_intervalIntegral_schwarzschild hu hf_cont hf'_cont hderiv)
+    |>.congr_of_eventuallyEq ?_
+  filter_upwards [hu] with τ hτ
+  rw [scalarEnergy_def, energyInner_def]
+  have hsl : ∀ g : ℝ → ℝ → ℂ, ContinuousOn g.uncurry (u ×ˢ Set.Icc (0 : ℝ) 1) →
+      ContinuousOn (g τ) (Set.Icc (0 : ℝ) 1) :=
+    fun g hg ↦ hg.comp (continuous_const.prodMk continuous_id).continuousOn fun z hz ↦ ⟨hτ, hz⟩
+  have c1 := hsl χ hχ_cont; have c2 := hsl χ_z hχz_cont; have c3 := hsl χ_t hχt_cont
+  have hreg_cont : ContinuousOn (fun z ↦ energyInnerRegularIntegrandSchwarzschild kSq
+      ⟨χ τ, χ_z τ, χ_t τ⟩ ⟨χ τ, χ_z τ, χ_t τ⟩ z) (Set.Icc 0 1) := by
+    have hw_c := Complex.continuous_ofReal.comp_continuousOn continuousOn_wESchwarzschild
+    have hp_c := Complex.continuous_ofReal.comp_continuousOn continuousOn_pERegular_zero
+    have hq_c : ContinuousOn (fun z : ℝ ↦ ((4 * z ^ 3 + z ^ 2 * kSq : ℝ) : ℂ)) (Set.Icc 0 1) :=
+      Complex.continuous_ofReal.comp_continuousOn
+        (((continuous_const.mul (continuous_pow 3)).add
+          ((continuous_pow 2).mul continuous_const)).continuousOn)
+    exact (((hw_c.mul (Complex.continuous_conj.comp_continuousOn c3)).mul c3).add
+      ((hp_c.mul (Complex.continuous_conj.comp_continuousOn c2)).mul c2)).add
+      ((hq_c.mul (Complex.continuous_conj.comp_continuousOn c1)).mul c1)
+  have hreg_int : IntervalIntegrable (fun z ↦ energyInnerRegularIntegrandSchwarzschild kSq
+      ⟨χ τ, χ_z τ, χ_t τ⟩ ⟨χ τ, χ_z τ, χ_t τ⟩ z) MeasureTheory.volume 0 1 :=
+    (Set.uIcc_of_le (zero_le_one : (0 : ℝ) ≤ 1) ▸ hreg_cont).intervalIntegrable
+  have hcongr_c : ∫ z in (0 : ℝ)..1, energyInnerIntegrand 0 q kSq schwarzschildHeightDeriv
+        ⟨χ τ, χ_z τ, χ_t τ⟩ ⟨χ τ, χ_z τ, χ_t τ⟩ z =
+      ∫ z in (0 : ℝ)..1, energyInnerRegularIntegrandSchwarzschild kSq
+        ⟨χ τ, χ_z τ, χ_t τ⟩ ⟨χ τ, χ_z τ, χ_t τ⟩ z := by
+    refine intervalIntegral.integral_congr_ae ?_
+    filter_upwards [MeasureTheory.compl_mem_ae_iff.mpr
+        ((Set.toFinite ({0, 1} : Set ℝ)).measure_zero MeasureTheory.volume)] with z hz hmem
+    rw [Set.uIoc_of_le zero_le_one] at hmem
+    exact energyInnerIntegrand_schwarzschild_eq q kSq hmem.1
+      (lt_of_le_of_ne hmem.2 fun h1 ↦ hz (by simp [h1])) _ _
+  have hre_comm : (∫ z in (0 : ℝ)..1, energyInnerRegularIntegrandSchwarzschild kSq
+        ⟨χ τ, χ_z τ, χ_t τ⟩ ⟨χ τ, χ_z τ, χ_t τ⟩ z).re =
+      ∫ z in (0 : ℝ)..1, (energyInnerRegularIntegrandSchwarzschild kSq
+        ⟨χ τ, χ_z τ, χ_t τ⟩ ⟨χ τ, χ_z τ, χ_t τ⟩ z).re :=
+    (Complex.reCLM.intervalIntegral_comp_comm hreg_int).symm
+  rw [hcongr_c, hre_comm]
+  refine intervalIntegral.integral_congr fun z _ ↦ ?_
+  rw [energyInnerRegularIntegrandSchwarzschild]
+  dsimp only [f]
+  simp only [Complex.add_re, Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im,
+    Complex.ofReal_re, Complex.ofReal_im, Complex.normSq_apply]
+  ring
+
+private lemma continuousOn_energyPoyntingFluxSchwarzschild {χ_z χ_t : ℝ → ℂ}
+    (hc2 : ContinuousOn χ_z (Set.Icc 0 1)) (hc3 : ContinuousOn χ_t (Set.Icc 0 1)) :
+    ContinuousOn (fun z ↦ energyPoyntingFluxSchwarzschild (χ_z z) (χ_t z) z) (Set.Icc 0 1) := by
+  have hpoly : ContinuousOn (fun x : ℝ ↦ -2 / 3 * x ^ 2 * (1 + x + x ^ 2)) (Set.Icc 0 1) :=
+    (((continuous_const.mul (continuous_pow 2)).mul
+      ((continuous_const.add continuous_id).add (continuous_pow 2)))).continuousOn
+  have hres : ContinuousOn (fun z : ℝ ↦
+      -2 / 3 * z ^ 2 * (1 + z + z ^ 2) * Complex.normSq (χ_t z) +
+        pERegular 0 z * (χ_t z * starRingEnd ℂ (χ_z z) +
+          starRingEnd ℂ (χ_t z) * χ_z z).re) (Set.Icc 0 1) :=
+    (hpoly.mul (Complex.continuous_normSq.comp_continuousOn hc3)).add
+      (continuousOn_pERegular_zero.mul (Complex.continuous_re.comp_continuousOn
+        ((hc3.mul (Complex.continuous_conj.comp_continuousOn hc2)).add
+          ((Complex.continuous_conj.comp_continuousOn hc3).mul hc2))))
+  refine hres.congr fun z _ ↦ ?_
+  dsimp only [energyPoyntingFluxSchwarzschild]
+
+/-- **Integrated Scalar Energy Flux Theorem in Schwarzschild-$\mathrm{AdS}_4$ ($\mu = 0$)**:
+for any smooth solution of `\label{eq:Hamiltonian}` at $\mu = 0$ with
+$h_0'(z) = -\frac{1}{3(1 - z)}$, $\partial_\tau E_\psi = -2 |\partial_\tau \chi(1)|^2$
+without requiring any Cauchy horizon root. -/
+theorem hasDerivAt_scalarEnergy_schwarzschild {q kSq τ₀ : ℝ} {u : Set ℝ} (hu : u ∈ nhds τ₀)
+    {χ χ_z χ_zz χ_t χ_tz χ_tt : ℝ → ℝ → ℂ}
+    (hχ_cont : ContinuousOn χ.uncurry (u ×ˢ Set.Icc (0 : ℝ) 1))
+    (hχz_cont : ContinuousOn χ_z.uncurry (u ×ˢ Set.Icc (0 : ℝ) 1))
+    (hχt_cont : ContinuousOn χ_t.uncurry (u ×ˢ Set.Icc (0 : ℝ) 1))
+    (hχtz_cont : ContinuousOn χ_tz.uncurry (u ×ˢ Set.Icc (0 : ℝ) 1))
+    (hχtt_cont : ContinuousOn χ_tt.uncurry (u ×ˢ Set.Icc (0 : ℝ) 1))
+    (hχ_dt : ∀ τ ∈ u, ∀ z ∈ Set.Icc (0 : ℝ) 1, HasDerivAt (fun t ↦ χ t z) (χ_t τ z) τ)
+    (hχz_dt : ∀ τ ∈ u, ∀ z ∈ Set.Icc (0 : ℝ) 1, HasDerivAt (fun t ↦ χ_z t z) (χ_tz τ z) τ)
+    (hχt_dt : ∀ τ ∈ u, ∀ z ∈ Set.Icc (0 : ℝ) 1, HasDerivAt (fun t ↦ χ_t t z) (χ_tt τ z) τ)
+    (hχ_dz : ∀ z ∈ Set.Ioo (0 : ℝ) 1, HasDerivAt (χ τ₀) (χ_z τ₀ z) z)
+    (hχz_dz : ∀ z ∈ Set.Ioo (0 : ℝ) 1, HasDerivAt (χ_z τ₀) (χ_zz τ₀ z) z)
+    (hχt_dz : ∀ z ∈ Set.Ioo (0 : ℝ) 1, HasDerivAt (χ_t τ₀) (χ_tz τ₀ z) z)
+    (hpde : ∀ z ∈ Set.Ioo (0 : ℝ) 1, hamiltonianAction 0 q kSq z (hyperboloidalBlackening 0 z)
+        (hyperboloidalBlackeningDeriv 0 z) (schwarzschildHeightDeriv z)
+        (schwarzschildHeightSecondDeriv z) (χ τ₀ z) (χ_z τ₀ z) (χ_zz τ₀ z)
+        (χ_t τ₀ z) (χ_tz τ₀ z) = (Complex.I * χ_t τ₀ z, Complex.I * χ_tt τ₀ z)) :
+    HasDerivAt
+      (fun τ ↦ scalarEnergy 0 q kSq schwarzschildHeightDeriv ⟨χ τ, χ_z τ, χ_t τ⟩)
+      (-2 * Complex.normSq (χ_t τ₀ 1)) τ₀ := by
+  have hτ₀ := mem_of_mem_nhds hu
+  have hsl : ∀ g : ℝ → ℝ → ℂ, ContinuousOn g.uncurry (u ×ˢ Set.Icc (0 : ℝ) 1) →
+      ContinuousOn (g τ₀) (Set.Icc (0 : ℝ) 1) :=
+    fun g hg ↦ hg.comp (continuous_const.prodMk continuous_id).continuousOn fun z hz ↦ ⟨hτ₀, hz⟩
+  have c2 := hsl χ_z hχz_cont; have c3 := hsl χ_t hχt_cont
+  have ht_deriv := hasDerivAt_scalarEnergy_schwarzschild_timeDeriv (q := q) (kSq := kSq) hu
+    hχ_cont hχz_cont hχt_cont hχtz_cont hχtt_cont hχ_dt hχz_dt hχt_dt
+  have hS_cont := continuousOn_energyPoyntingFluxSchwarzschild c2 c3
+  have hdtE_cont : ContinuousOn (fun z ↦ dtEnergySchwarzschild kSq
+      (χ τ₀ z) (χ_z τ₀ z) (χ_t τ₀ z) (χ_tz τ₀ z) (χ_tt τ₀ z) z) (Set.Icc 0 1) :=
+    ((continuousOn_dtEnergySchwarzschild hχ_cont hχz_cont hχt_cont hχtz_cont hχtt_cont).comp
+      (continuous_const.prodMk continuous_id).continuousOn fun z hz ↦ ⟨hτ₀, hz⟩).congr
+      fun _ _ ↦ rfl
+  have hftc : (∫ z in (0 : ℝ)..1, dtEnergySchwarzschild kSq
+        (χ τ₀ z) (χ_z τ₀ z) (χ_t τ₀ z) (χ_tz τ₀ z) (χ_tt τ₀ z) z) =
+      energyPoyntingFluxSchwarzschild (χ_z τ₀ 1) (χ_t τ₀ 1) 1 -
+        energyPoyntingFluxSchwarzschild (χ_z τ₀ 0) (χ_t τ₀ 0) 0 :=
+    intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le zero_le_one hS_cont
+      (fun z hz ↦ hasDerivAt_energyPoyntingFluxSchwarzschild hz.1 hz.2
+        (hχ_dz z hz) (hχz_dz z hz) (hχt_dz z hz) (hpde z hz))
+      (hdtE_cont.intervalIntegrable_of_Icc zero_le_one)
+  have hS0 : energyPoyntingFluxSchwarzschild (χ_z τ₀ 0) (χ_t τ₀ 0) 0 = 0 := by
+    rw [energyPoyntingFluxSchwarzschild, pERegular_zero_eq]; ring
+  have hS1 : energyPoyntingFluxSchwarzschild (χ_z τ₀ 1) (χ_t τ₀ 1) 1 =
+      -2 * Complex.normSq (χ_t τ₀ 1) := by
+    rw [energyPoyntingFluxSchwarzschild, pERegular_zero_eq]; ring
+  rw [hS0, hS1, sub_zero] at hftc
+  exact ht_deriv.congr_deriv hftc
+
+/-- Single-QNM energy flux in Schwarzschild-$\mathrm{AdS}_4$ ($\mu = 0$):
+$\partial_\tau E_\psi[e^{-i\omega\tau}\xi_0] =
+-2 e^{2 (\mathrm{Im}\,\omega) \tau} |\omega|^2 |Z(1)|^2$. -/
+theorem hasDerivAt_scalarEnergy_evolve_schwarzschild
+    (q kSq : ℝ) {ω : ℂ} {Z Z_z Z_zz : ℝ → ℂ}
+    (hZ : ∀ z ∈ Set.Icc (0 : ℝ) 1, HasDerivAt Z (Z_z z) z)
+    (hZ_z : ∀ z ∈ Set.Icc (0 : ℝ) 1, HasDerivAt Z_z (Z_zz z) z)
+    (hmode : IsQNMEigenmode 0 q kSq (hyperboloidalBlackening 0)
+      (hyperboloidalBlackeningDeriv 0) schwarzschildHeightDeriv
+      schwarzschildHeightSecondDeriv ω Z Z_z Z_zz) (τ : ℝ) :
+    HasDerivAt
+      (fun t : ℝ ↦ scalarEnergy 0 q kSq schwarzschildHeightDeriv
+        (HyperboloidalMode.evolve ω t ⟨Z, Z_z, fun z ↦ -Complex.I * ω * Z z⟩))
+      (-2 * Real.exp (2 * ω.im * τ) * Complex.normSq ω * Complex.normSq (Z 1)) τ := by
+  let a : ℝ → ℂ := fun t ↦ Complex.exp (-Complex.I * ω * (t : ℂ))
+  let χ : ℝ → ℝ → ℂ := fun t z ↦ a t * Z z
+  let χ_z : ℝ → ℝ → ℂ := fun t z ↦ a t * Z_z z
+  let χ_zz : ℝ → ℝ → ℂ := fun t z ↦ a t * Z_zz z
+  let χ_t : ℝ → ℝ → ℂ := fun t z ↦ a t * (-Complex.I * ω * Z z)
+  let χ_tz : ℝ → ℝ → ℂ := fun t z ↦ a t * (-Complex.I * ω * Z_z z)
+  let χ_tt : ℝ → ℝ → ℂ := fun t z ↦ a t * (-Complex.I * ω * (-Complex.I * ω * Z z))
+  have ha_c := continuous_coeff_exp 1 ω
+  have ha_c' : Continuous a := by simpa [a] using ha_c
+  have hZ_c : ContinuousOn Z (Set.Icc 0 1) :=
+    fun z hz ↦ (hZ z hz).continuousAt.continuousWithinAt
+  have hZz_c : ContinuousOn Z_z (Set.Icc 0 1) :=
+    fun z hz ↦ (hZ_z z hz).continuousAt.continuousWithinAt
+  have hstate : (fun t ↦ scalarEnergy 0 q kSq schwarzschildHeightDeriv ⟨χ t, χ_z t, χ_t t⟩) =
+      fun t ↦ scalarEnergy 0 q kSq schwarzschildHeightDeriv
+        (HyperboloidalMode.evolve ω t ⟨Z, Z_z, fun z ↦ -Complex.I * ω * Z z⟩) := by
+    ext t; congr 1
+  have hpde : ∀ z ∈ Set.Ioo (0 : ℝ) 1, hamiltonianAction 0 q kSq z (hyperboloidalBlackening 0 z)
+        (hyperboloidalBlackeningDeriv 0 z) (schwarzschildHeightDeriv z)
+        (schwarzschildHeightSecondDeriv z) (χ τ z) (χ_z τ z) (χ_zz τ z)
+        (χ_t τ z) (χ_tz τ z) = (Complex.I * χ_t τ z, Complex.I * χ_tt τ z) := by
+    intro z hz
+    have hsm := hamiltonianAction_smul 0 q kSq z (hyperboloidalBlackening 0 z)
+      (hyperboloidalBlackeningDeriv 0 z) (schwarzschildHeightDeriv z)
+      (schwarzschildHeightSecondDeriv z) (a τ) (Z z) (Z_z z) (Z_zz z)
+      (-Complex.I * ω * Z z) (-Complex.I * ω * Z_z z)
+    rw [(isQNMEigenmode_iff _ _ _ _ _ _ _ _ _ _ _).mp hmode z hz] at hsm
+    dsimp only [χ, χ_z, χ_zz, χ_t, χ_tz, χ_tt]
+    rw [hsm]
+    ext <;> simp only [Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
+    · calc a τ * (ω * Z z) = -(Complex.I * Complex.I) * (a τ * (ω * Z z)) := by simp
+        _ = Complex.I * (a τ * (-Complex.I * ω * Z z)) := by ring
+    · calc a τ * (ω * (-Complex.I * ω * Z z)) =
+            -(Complex.I * Complex.I) * (a τ * (ω * (-Complex.I * ω * Z z))) := by simp
+        _ = Complex.I * (a τ * (-Complex.I * ω * (-Complex.I * ω * Z z))) := by ring
+  have hflux := hasDerivAt_scalarEnergy_schwarzschild (q := q) (kSq := kSq)
+    (χ := χ) (χ_z := χ_z) (χ_zz := χ_zz) (χ_t := χ_t) (χ_tz := χ_tz) (χ_tt := χ_tt)
+    Filter.univ_mem (continuousOn_prod_mul ha_c' hZ_c) (continuousOn_prod_mul ha_c' hZz_c)
+    (continuousOn_prod_mul ha_c' (continuousOn_const.mul hZ_c))
+    (continuousOn_prod_mul ha_c' (continuousOn_const.mul hZz_c))
+    (continuousOn_prod_mul ha_c' (continuousOn_const.mul (continuousOn_const.mul hZ_c)))
+    (fun t _ z _ ↦ by simpa [χ, χ_t, a] using hasDerivAt_coeff_exp_mul 1 ω (Z z) t)
+    (fun t _ z _ ↦ by simpa [χ_z, χ_tz, a] using hasDerivAt_coeff_exp_mul 1 ω (Z_z z) t)
+    (fun t _ z _ ↦ by
+      simpa [χ_t, χ_tt, a] using hasDerivAt_coeff_exp_mul 1 ω (-Complex.I * ω * Z z) t)
+    (fun z hz ↦ (hZ z ⟨hz.1.le, hz.2.le⟩).const_mul (a τ))
+    (fun z hz ↦ (hZ_z z ⟨hz.1.le, hz.2.le⟩).const_mul (a τ))
+    (fun z hz ↦ by
+      simpa [χ_t, χ_tz, mul_assoc] using (hZ z ⟨hz.1.le, hz.2.le⟩).const_mul
+        (a τ * (-Complex.I * ω)))
+    hpde
+  rw [hstate] at hflux
+  refine hflux.congr_deriv ?_
+  have hχt1 : Complex.normSq (χ_t τ 1) =
+      Real.exp (2 * ω.im * τ) * Complex.normSq ω * Complex.normSq (Z 1) := by
+    dsimp only [χ_t, a]
+    rw [Complex.normSq_mul, Complex.normSq_mul, Complex.normSq_mul, Complex.normSq_neg,
+      Complex.normSq_I, one_mul, normSq_exp_neg_I_mul]
+    ring
+  rw [hχt1]; ring
+
+/-- Specialization of Theorem 1 to Schwarzschild-$\mathrm{AdS}_4$ ($\mu = 0$, $z_c \to \infty$,
+arbitrary charge $q$), using the uncharged hyperboloidal height derivative
+$h_0'(z) = -\frac{1}{3(1 - z)}$ with no `IsCauchyHorizonRoot` hypothesis. -/
+theorem qnm_scalarEnergy_pos_iff_schwarzschild
+    (q kSq : ℝ) {ω : ℂ} (him : ω.im ≠ 0) {Z Z_z Z_zz : ℝ → ℂ}
+    (hZ : ∀ z ∈ Set.Icc (0 : ℝ) 1, HasDerivAt Z (Z_z z) z)
+    (hZ_z : ∀ z ∈ Set.Icc (0 : ℝ) 1, HasDerivAt Z_z (Z_zz z) z) (hZ1 : Z 1 ≠ 0)
+    (hmode : IsQNMEigenmode 0 q kSq (hyperboloidalBlackening 0)
+      (hyperboloidalBlackeningDeriv 0) schwarzschildHeightDeriv
+      schwarzschildHeightSecondDeriv ω Z Z_z Z_zz) :
+    (∀ τ : ℝ, 0 < scalarEnergy 0 q kSq schwarzschildHeightDeriv
+        (HyperboloidalMode.evolve ω τ ⟨Z, Z_z, fun z ↦ -Complex.I * ω * Z z⟩)) ↔
+      ω ∈ qnmPositiveEnergyRegion 0 q := by
+  let ξ₀ : HyperboloidalMode := ⟨Z, Z_z, fun z ↦ -Complex.I * ω * Z z⟩
+  set C : ℝ := scalarEnergy 0 q kSq schwarzschildHeightDeriv ξ₀
+  have hC_rel : 2 * ω.im * C = -2 * Complex.normSq ω * Complex.normSq (Z 1) := by
+    have heq := (hasDerivAt_scalarEnergy_evolve 0 q kSq schwarzschildHeightDeriv ω ξ₀ 0).unique
+      (hasDerivAt_scalarEnergy_evolve_schwarzschild q kSq hZ hZ_z hmode 0)
+    simpa [mul_zero, Real.exp_zero, mul_one] using heq
+  have hZ1_pos : 0 < Complex.normSq (Z 1) := Complex.normSq_pos.mpr hZ1
+  have hω_pos : 0 < Complex.normSq ω :=
+    Complex.normSq_pos.mpr (fun h0 ↦ him (by simp [h0]))
+  have hE_pos_iff_C : (∀ τ : ℝ, 0 < scalarEnergy 0 q kSq schwarzschildHeightDeriv
+        (ξ₀.evolve ω τ)) ↔ 0 < C := by
+    refine ⟨fun h ↦ by simpa [scalarEnergy_evolve] using h 0, fun hC τ ↦ ?_⟩
+    rw [scalarEnergy_evolve]; exact mul_pos (Real.exp_pos _) hC
+  rw [hE_pos_iff_C, mem_qnmPositiveEnergyRegion_iff]
+  rcases lt_trichotomy ω.im 0 with him_neg | him_zero | him_pos
+  · constructor
+    · intro hC; right; refine ⟨him_neg, ?_⟩; simpa using hω_pos
+    · rintro (⟨him_pos, _⟩ | ⟨_, _⟩)
+      · linarith
+      · have hneg : 2 * ω.im * C < 0 := by nlinarith
+        by_contra hCle; push Not at hCle
+        have hge : 0 ≤ 2 * ω.im * C := mul_nonneg_of_nonpos_of_nonpos (by linarith) hCle; linarith
+  · exact absurd him_zero him
+  · constructor
+    · intro hC; left; refine ⟨him_pos, ?_⟩
+      have hpos : 0 < 2 * ω.im * C := mul_pos (by linarith) hC
+      nlinarith
+    · rintro (⟨_, hquad⟩ | ⟨him_neg, _⟩)
+      · simp only [zero_mul, add_zero] at hquad; linarith
+      · linarith
+
 /-- Boundary-gauge contrast: for $\mu^2 < 8$ and $\vec{k}^2 \ge 0$, the unshifted scalar energy
 $E_\psi[e^{-i\omega\tau}\xi_0]$ is strictly positive for all $\tau \in \mathbb{R}$ and all
 $\omega \in \mathbb{C}$ for any nonzero continuous mode state $\xi_0$. -/
@@ -578,6 +1190,22 @@ theorem qnm_unshifted_scalarEnergy_pos_of_lt_eight
   intro τ; rw [scalarEnergy_evolve]
   exact mul_pos (Real.exp_pos _)
     (scalarEnergy_pos_of_ne_zero hμ8 hkSq hroot hχ hχz hχt hz₀ hne)
+
+/-- $C^1([0, 1])$ boundary-gauge contrast up to $\mu^2 \le 11$ (covering $\mu = 2.9$ and
+$\mu = 3.1$): for any nonzero $C^1([0, 1])$ mode state $\xi_0$ with $\partial_z \chi_0 =
+\chi_{0,z}$ on $(0, 1)$, the unshifted scalar energy $E_\psi[e^{-i\omega\tau}\xi_0]$ is strictly
+positive for all $\tau \in \mathbb{R}$ and all $\omega \in \mathbb{C}$. -/
+theorem qnm_unshifted_scalarEnergy_pos_of_hasDerivAt
+    {μ q kSq zc : ℝ} (hμ11 : μ ^ 2 ≤ 11) (hkSq : 0 ≤ kSq)
+    (hroot : IsCauchyHorizonRoot μ zc) (ω : ℂ) {ξ₀ : HyperboloidalMode}
+    (hχ : ContinuousOn ξ₀.χ (Set.Icc 0 1)) (hχz : ContinuousOn ξ₀.χ_z (Set.Icc 0 1))
+    (hχt : ContinuousOn ξ₀.χ_t (Set.Icc 0 1))
+    (hderiv : ∀ z ∈ Set.Ioo (0 : ℝ) 1, HasDerivAt ξ₀.χ (ξ₀.χ_z z) z)
+    {z₀ : ℝ} (hz₀ : z₀ ∈ Set.Ioc (0 : ℝ) 1) (hne : ξ₀.χ z₀ ≠ 0 ∨ ξ₀.χ_t z₀ ≠ 0) :
+    ∀ τ : ℝ, 0 < scalarEnergy μ q kSq (hyperboloidalHeightDeriv μ zc) (ξ₀.evolve ω τ) := by
+  intro τ; rw [scalarEnergy_evolve]
+  exact mul_pos (Real.exp_pos _)
+    (scalarEnergy_pos_of_hasDerivAt_ne_zero hμ11 hkSq hroot hχ hχz hχt hderiv hz₀ hne)
 
 /-- Non-vacuity of $S_1(\mu, q)$ whenever $\mu q \ne 0$: $\omega = -\mu q/2 + i |\mu q|/4 \in
 S_1(\mu, q)$. -/

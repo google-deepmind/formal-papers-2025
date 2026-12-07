@@ -334,7 +334,10 @@ lemma GeneralizedLIMDP.subgroupTransition_apply (M : GeneralizedLIMDP N X Y A) (
           (restrictGroupState ((groupDistPartition M.R p s_p).subset g.2) s_p)
           (restrictGroupAction ((groupDistPartition M.R p s_p).subset g.2) a_p)
           (restrictGroupState ((groupDistPartition M.R p s_p).subset g.2) s'_p) := by
-  rw [GeneralizedLIMDP.subgroupTransition, partProdPMF_apply]
+  change (partProdPMF (Θ := fun i ↦ X × Y i) (groupDistPartition M.R p s_p) fun g hg ↦
+    M.blockTransition g (restrictGroupState ((groupDistPartition M.R p s_p).subset hg) s_p)
+      (restrictGroupAction ((groupDistPartition M.R p s_p).subset hg) a_p)) s'_p = _
+  rw [partProdPMF_apply]
   refine Finset.prod_congr rfl fun g _ ↦ ?_
   congr 1
   funext i
@@ -544,9 +547,8 @@ def GeneralizedLIMDP.pairRewardMax (M : GeneralizedLIMDP N X Y A) (i j : N) : �
     fun q : (X × Y i) × A i × (X × Y j) × A j ↦ |M.pairReward i j q.1 q.2.1 q.2.2.1 q.2.2.2|
 
 lemma GeneralizedLIMDP.pairRewardMax_def (M : GeneralizedLIMDP N X Y A) (i j : N) :
-    M.pairRewardMax i j = Finset.univ.sup' Finset.univ_nonempty
-      fun q : (X × Y i) × A i × (X × Y j) × A j ↦ |M.pairReward i j q.1 q.2.1 q.2.2.1 q.2.2.2| := by
-  rfl
+    M.pairRewardMax i j = Finset.univ.sup' Finset.univ_nonempty (fun q : (X × Y i) × A i ×
+      (X × Y j) × A j ↦ |M.pairReward i j q.1 q.2.1 q.2.2.1 q.2.2.2|) := by rfl
 
 lemma GeneralizedLIMDP.abs_pairReward_le (M : GeneralizedLIMDP N X Y A) (i j : N)
     (s_i : X × Y i) (a_i : A i) (s_j : X × Y j) (a_j : A j) :

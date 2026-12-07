@@ -1,5 +1,7 @@
 # Regional, Lattice and Logical Representations of Neural Networks (`arXiv:2506.05834v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sandro Preto and Marcelo Finger, *Regional, Lattice and Logical Representations of Neural Networks*, `arXiv:2506.05834v1` (EPTCS 421, 2025, pp. 64–79), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

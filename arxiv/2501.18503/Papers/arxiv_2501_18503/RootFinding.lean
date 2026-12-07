@@ -34,7 +34,8 @@ piecewise-affine functions in abs-normal form:
 ## Main declarations
 
 - `Papers.arxiv_2501_18503.AbsNormalForm.oldS`, `AbsNormalForm.oldHatC`,
-  `AbsNormalForm.exists_eq_zero_iff_oldMLCP`, `AbsNormalForm.exists_eq_zero_iff_oldLCP`.
+  `AbsNormalForm.exists_eq_zero_iff_oldMLCP`, `AbsNormalForm.eq_zero_iff_oldMLCP`,
+  `AbsNormalForm.exists_eq_zero_iff_oldLCP`, `AbsNormalForm.eq_zero_iff_oldLCP`.
 - `Papers.arxiv_2501_18503.AbsNormalForm.eq_zero_iff_newMLCP`,
   `AbsNormalForm.eq_zero_iff_newLCP`.
 - `Papers.arxiv_2501_18503.AbsNormalForm.exists_eq_zero_of_isQMatrix`,
@@ -44,22 +45,28 @@ piecewise-affine functions in abs-normal form:
 ## Source correspondence
 
 - `main.tex` (`arXiv:2501.18503v1`), Section 2.2 & Section 3:
-  - `\label{prop:oldRoot}`, `\eqref{eq:oldMLCP}`, `\eqref{eq:oldLCP}`:
+  - Proposition 2.1, Equations (2)–(3) (`main.tex:269-296`):
     `AbsNormalForm.oldS`, `AbsNormalForm.oldHatC`, `AbsNormalForm.exists_eq_zero_iff_oldMLCP`,
-    `AbsNormalForm.exists_eq_zero_iff_oldLCP`.
-  - `\label{thm:newMLCP}`, `\eqref{eq:newMLCP}`, `\eqref{eq:linear}`, `\eqref{eq:newLCP}`:
+    `AbsNormalForm.eq_zero_iff_oldMLCP`, `AbsNormalForm.exists_eq_zero_iff_oldLCP`,
+    `AbsNormalForm.eq_zero_iff_oldLCP`.
+  - Theorem 1, Equations (4)–(6) (`main.tex:371-393`):
     `AbsNormalForm.eq_zero_iff_newMLCP`, `AbsNormalForm.eq_zero_iff_newLCP`.
-  - Corollary 3.1 (line 523): `AbsNormalForm.exists_eq_zero_of_isQMatrix`,
+  - Corollary 3.1 (`main.tex:523-527`): `AbsNormalForm.exists_eq_zero_of_isQMatrix`,
     `AbsNormalForm.existsUnique_eq_zero_of_isPMatrix`.
-  - Corollary 3.2 (line 535): `AbsNormalForm.eq_zero_iff_simplySwitched_MLCP`,
+  - Corollary 3.2 (`main.tex:535-545`): `AbsNormalForm.eq_zero_iff_simplySwitched_MLCP`,
     `AbsNormalForm.eq_zero_iff_simplySwitched_MLCP_square`.
 
 ## Formalization Notes
 
-None.
+- In Proposition 2.1 (`main.tex:269-296`), equations `(2)` and `(3)` eliminate `x` via
+  `x = -J⁻¹ (b + Y (u + w))` without displaying that recovery relation in the equation systems.
+  `AbsNormalForm.exists_eq_zero_iff_oldMLCP` and `AbsNormalForm.exists_eq_zero_iff_oldLCP` match
+  the `x`-free equations directly using `∃ x`, while `AbsNormalForm.eq_zero_iff_oldMLCP` and
+  `AbsNormalForm.eq_zero_iff_oldLCP` state the pointwise-in-`x` equivalences coupling `x` with
+  `-(A.J⁻¹ *ᵥ (A.b + A.Y *ᵥ (u + w)))`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 
@@ -77,9 +84,13 @@ variable {n s : ℕ} (A : AbsNormalForm n n s)
 noncomputable def oldS : Matrix (Fin s) (Fin s) ℝ :=
   A.L - A.Z * A.J⁻¹ * A.Y
 
+theorem oldS_def : A.oldS = A.L - A.Z * A.J⁻¹ * A.Y := by rfl
+
 /-- Reduced offset vector `ĉ := c - Z J⁻¹ b` in the prior root-finding formulation. -/
 noncomputable def oldHatC : Fin s → ℝ :=
   A.c - A.Z *ᵥ (A.J⁻¹ *ᵥ A.b)
+
+theorem oldHatC_def : A.oldHatC = A.c - A.Z *ᵥ (A.J⁻¹ *ᵥ A.b) := by rfl
 
 /-- **Prior MLCP root-finding characterization.** When `m = n` and `J` is nonsingular, `A.f` has
 a root `x : Fin n → ℝ` if and only if there exist `u, w : Fin s → ℝ` solving
@@ -136,8 +147,8 @@ theorem exists_eq_zero_iff_oldMLCP (hJ : IsUnit A.J) :
     rw [A.f_eq x, ← hzw, habs_eq, hf_eq]
 
 /-- **Prior LCP root-finding characterization.** When `m = n`, `J` is nonsingular, and `I - S` is
-nonsingular, `A.f` has a root `x : Fin n → ℝ` if and only if there exists `w : Fin s → ℝ` solving
-the LCP `0 ≤ w ⊥ (I - S)⁻¹ ĉ + (I - S)⁻¹ (I + S) w ≥ 0`. -/
+nonsingular, `A.f` has a root `x : Fin n → ℝ` if and only if there exists `w : Fin s → ℝ`
+solving the LCP `0 ≤ w ⊥ (I - S)⁻¹ ĉ + (I - S)⁻¹ (I + S) w ≥ 0`. -/
 theorem exists_eq_zero_iff_oldLCP (hJ : IsUnit A.J) (hS : IsUnit (1 - A.oldS)) :
     (∃ x : Fin n → ℝ, A.f x = 0) ↔
       ∃ w : Fin s → ℝ,
@@ -198,6 +209,118 @@ theorem exists_eq_zero_iff_oldLCP (hJ : IsUnit A.J) (hS : IsUnit (1 - A.oldS)) :
     rw [Complementarity.isNCPSolution_iff]
     simpa only [u] using hlcp
 
+/-- **Pointwise prior MLCP root-finding characterization.** When `m = n` and `J` is nonsingular,
+`A.f x = 0` if and only if there exist `u, w : Fin s → ℝ` with `x = -J⁻¹ (b + Y (u + w))`
+solving `u - w = ĉ + S (u + w)` and `0 ≤ u ⊥ w ≥ 0`. -/
+theorem eq_zero_iff_oldMLCP (hJ : IsUnit A.J) (x : Fin n → ℝ) :
+    A.f x = 0 ↔
+      ∃ u w : Fin s → ℝ,
+        x = -(A.J⁻¹ *ᵥ (A.b + A.Y *ᵥ (u + w))) ∧
+        u - w = A.oldHatC + A.oldS *ᵥ (u + w) ∧
+        Complementarity.IsNCPSolution (fun _ ↦ u) w := by
+  have hmul_inv : A.J * A.J⁻¹ = 1 :=
+    Matrix.mul_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det _).mp hJ)
+  have hinv_mul : A.J⁻¹ * A.J = 1 :=
+    Matrix.nonsing_inv_mul _ ((Matrix.isUnit_iff_isUnit_det _).mp hJ)
+  constructor
+  · intro hfx
+    let z₀ := A.z x
+    let u : Fin s → ℝ := fun i ↦ max 0 (z₀ i)
+    let w : Fin s → ℝ := fun i ↦ max 0 (-z₀ i)
+    obtain ⟨hz_sub, hz_abs, hncp⟩ := posPart_negPart_isNCPSolution z₀
+    have hf0 : A.b + A.J *ᵥ x + A.Y *ᵥ (u + w) = 0 := by
+      rw [← hz_abs, ← A.f_eq x, hfx]
+    have hx_eq : x = -(A.J⁻¹ *ᵥ (A.b + A.Y *ᵥ (u + w))) := by
+      have hJx : A.J *ᵥ x = -(A.b + A.Y *ᵥ (u + w)) := by
+        calc A.J *ᵥ x
+            = (A.b + A.J *ᵥ x + A.Y *ᵥ (u + w)) - (A.b + A.Y *ᵥ (u + w)) := by abel
+          _ = 0 - (A.b + A.Y *ᵥ (u + w)) := by rw [hf0]
+          _ = -(A.b + A.Y *ᵥ (u + w)) := zero_sub _
+      calc x = (A.J⁻¹ * A.J) *ᵥ x := by rw [hinv_mul, Matrix.one_mulVec]
+        _ = A.J⁻¹ *ᵥ (A.J *ᵥ x) := (Matrix.mulVec_mulVec _ _ _).symm
+        _ = -(A.J⁻¹ *ᵥ (A.b + A.Y *ᵥ (u + w))) := by rw [hJx, Matrix.mulVec_neg]
+    refine ⟨u, w, hx_eq, ?_, hncp⟩
+    have hz_eq : u - w = A.c + A.Z *ᵥ x + A.L *ᵥ (u + w) := by
+      rw [← hz_sub, ← hz_abs]
+      exact A.z_eq x
+    rw [hz_eq, hx_eq]
+    simp only [oldHatC, oldS, Matrix.mulVec_neg, Matrix.mulVec_add, Matrix.sub_mulVec,
+      Matrix.mulVec_mulVec, Matrix.mul_assoc]
+    abel
+  · rintro ⟨u, w, hx_eq, huw, hncp⟩
+    obtain ⟨-, -, habs_eq⟩ := of_isNCPSolution_posPart_negPart hncp
+    have hf_eq : A.b + A.J *ᵥ x + A.Y *ᵥ (u + w) = 0 := by
+      simp only [hx_eq, Matrix.mulVec_neg, Matrix.mulVec_mulVec, hmul_inv, Matrix.one_mulVec]
+      abel
+    have hz_eq : u - w = A.c + A.Z *ᵥ x + A.L *ᵥ (u + w) := by
+      rw [huw]
+      simp only [hx_eq, oldHatC, oldS, Matrix.mulVec_neg, Matrix.mulVec_add, Matrix.sub_mulVec,
+        Matrix.mulVec_mulVec, Matrix.mul_assoc]
+      abel
+    have hz_fixed : u - w = A.c + A.Z *ᵥ x + A.L *ᵥ (fun j ↦ |(u - w) j|) := by
+      rwa [habs_eq]
+    have hzw : u - w = A.z x := A.z_unique hz_fixed
+    rw [A.f_eq x, ← hzw, habs_eq, hf_eq]
+
+/-- **Pointwise prior LCP root-finding characterization.** When `m = n`, `J` is nonsingular, and
+`I - S` is nonsingular, `A.f x = 0` if and only if there exist `u, w : Fin s → ℝ` with
+`x = -J⁻¹ (b + Y (u + w))`, `u - w = ĉ + S (u + w)`, and `w` solving the LCP
+`0 ≤ w ⊥ (I - S)⁻¹ ĉ + (I - S)⁻¹ (I + S) w ≥ 0`. -/
+theorem eq_zero_iff_oldLCP (hJ : IsUnit A.J) (hS : IsUnit (1 - A.oldS)) (x : Fin n → ℝ) :
+    A.f x = 0 ↔
+      ∃ u w : Fin s → ℝ,
+        x = -(A.J⁻¹ *ᵥ (A.b + A.Y *ᵥ (u + w))) ∧
+        u - w = A.oldHatC + A.oldS *ᵥ (u + w) ∧
+        Complementarity.IsLCPSolution ((1 - A.oldS)⁻¹ * (1 + A.oldS))
+          ((1 - A.oldS)⁻¹ *ᵥ A.oldHatC) w := by
+  have hmul_inv : (1 - A.oldS) * (1 - A.oldS)⁻¹ = 1 :=
+    Matrix.mul_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det _).mp hS)
+  have hinv_mul : (1 - A.oldS)⁻¹ * (1 - A.oldS) = 1 :=
+    Matrix.nonsing_inv_mul _ ((Matrix.isUnit_iff_isUnit_det _).mp hS)
+  rw [A.eq_zero_iff_oldMLCP hJ x]
+  have helim (u w : Fin s → ℝ) :
+      u - w = A.oldHatC + A.oldS *ᵥ (u + w) ↔
+        u = ((1 - A.oldS)⁻¹ * (1 + A.oldS)) *ᵥ w + (1 - A.oldS)⁻¹ *ᵥ A.oldHatC := by
+    have hrearr : u - w = A.oldHatC + A.oldS *ᵥ (u + w) ↔
+        (1 - A.oldS) *ᵥ u = A.oldHatC + (1 + A.oldS) *ᵥ w := by
+      rw [Matrix.sub_mulVec, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.one_mulVec]
+      constructor <;> intro h
+      · calc u - A.oldS *ᵥ u
+            = (u - w) - A.oldS *ᵥ (u + w) + (w + A.oldS *ᵥ w) := by
+                rw [Matrix.mulVec_add]; abel
+          _ = (A.oldHatC + A.oldS *ᵥ (u + w)) - A.oldS *ᵥ (u + w) + (w + A.oldS *ᵥ w) := by
+                rw [h]
+          _ = A.oldHatC + (w + A.oldS *ᵥ w) := by abel
+      · calc u - w
+            = (u - A.oldS *ᵥ u) + A.oldS *ᵥ u - w := by abel
+          _ = (A.oldHatC + (w + A.oldS *ᵥ w)) + A.oldS *ᵥ u - w := by rw [h]
+          _ = A.oldHatC + A.oldS *ᵥ (u + w) := by
+                rw [Matrix.mulVec_add]; abel
+    rw [hrearr]
+    constructor
+    · intro h
+      calc u = ((1 - A.oldS)⁻¹ * (1 - A.oldS)) *ᵥ u := by rw [hinv_mul, Matrix.one_mulVec]
+        _ = (1 - A.oldS)⁻¹ *ᵥ ((1 - A.oldS) *ᵥ u) := (Matrix.mulVec_mulVec _ _ _).symm
+        _ = (1 - A.oldS)⁻¹ *ᵥ (A.oldHatC + (1 + A.oldS) *ᵥ w) := by rw [h]
+        _ = ((1 - A.oldS)⁻¹ * (1 + A.oldS)) *ᵥ w + (1 - A.oldS)⁻¹ *ᵥ A.oldHatC := by
+              rw [Matrix.mulVec_add, Matrix.mulVec_mulVec, add_comm]
+    · intro h
+      calc (1 - A.oldS) *ᵥ u
+          = (1 - A.oldS) *ᵥ
+              (((1 - A.oldS)⁻¹ * (1 + A.oldS)) *ᵥ w + (1 - A.oldS)⁻¹ *ᵥ A.oldHatC) := by
+                rw [h]
+        _ = (((1 - A.oldS) * (1 - A.oldS)⁻¹) * (1 + A.oldS)) *ᵥ w +
+              ((1 - A.oldS) * (1 - A.oldS)⁻¹) *ᵥ A.oldHatC := by
+              rw [Matrix.mulVec_add, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, Matrix.mul_assoc]
+        _ = A.oldHatC + (1 + A.oldS) *ᵥ w := by
+              rw [hmul_inv, Matrix.one_mul, Matrix.one_mulVec, add_comm]
+  refine exists_congr fun u ↦ exists_congr fun w ↦
+    and_congr_right fun _ ↦ and_congr_right fun huw ↦ ?_
+  have huw' := (helim u w).mp huw
+  rw [Complementarity.isLCPSolution_def, Complementarity.isNCPSolution_iff,
+    Complementarity.isNCPSolution_iff]
+  simp only [← huw']
+
 end PriorRootFinding
 
 /-! ### New MLCP and LCP root-finding formulations -/
@@ -212,7 +335,8 @@ theorem eq_zero_iff_newMLCP {n m s : ℕ} (A : AbsNormalForm n m s) (x : Fin n �
     A.f x = 0 ↔
       ∃ w : Fin s → ℝ,
         A.tildeB + A.tildeJ *ᵥ x + A.tildeY *ᵥ w = 0 ∧
-        Complementarity.IsNCPSolution (fun v ↦ A.tildeC + A.tildeZ *ᵥ x + A.tildeL *ᵥ v) w := by
+        Complementarity.IsNCPSolution
+          (fun v ↦ A.tildeC + A.tildeZ *ᵥ x + A.tildeL *ᵥ v) w := by
   obtain ⟨w₀, ⟨hncp₀, hf₀⟩, _⟩ := A.exists_unique_w_newMLCP x
   constructor
   · intro hfx
@@ -228,8 +352,8 @@ theorem eq_zero_iff_newMLCP {n m s : ℕ} (A : AbsNormalForm n m s) (x : Fin n �
     rw [A.f_eq x, ← hzw, habs_eq, A.f_eq_tilde_of_u_eq rfl, hlin]
 
 /-- **New LCP root-finding characterization.** When `m = n` and `J̃ = J + Y Z̃` is nonsingular,
-`A.f x = 0` if and only if there exists `w : Fin s → ℝ` solving the LCP `0 ≤ w ⊥ č + Š w ≥ 0`
-such that `J̃ x = -b̃ - Ỹ w` (equivalently `x = -J̃⁻¹ b̃ - J̃⁻¹ Ỹ w`). -/
+`A.f x = 0` if and only if there exists `w : Fin s → ℝ` solving the LCP
+`0 ≤ w ⊥ č + Š w ≥ 0` such that `J̃ x = -b̃ - Ỹ w` (equivalently `x = -J̃⁻¹ b̃ - J̃⁻¹ Ỹ w`). -/
 theorem eq_zero_iff_newLCP {n s : ℕ} (A : AbsNormalForm n n s) (hJ : IsUnit A.tildeJ)
     (x : Fin n → ℝ) :
     A.f x = 0 ↔
@@ -285,8 +409,8 @@ theorem exists_eq_zero_of_isQMatrix {n s : ℕ} (A : AbsNormalForm n n s) (hJ : 
 
 /-- **P-matrix uniqueness corollary.** When `m = n`, `J̃` is nonsingular, and `Š` is a P-matrix,
 there exists a unique root `x : Fin n → ℝ` of `A.f`. -/
-theorem existsUnique_eq_zero_of_isPMatrix {n s : ℕ} (A : AbsNormalForm n n s) (hJ : IsUnit A.tildeJ)
-    (hP : A.checkS.IsPMatrix) :
+theorem existsUnique_eq_zero_of_isPMatrix {n s : ℕ} (A : AbsNormalForm n n s)
+    (hJ : IsUnit A.tildeJ) (hP : A.checkS.IsPMatrix) :
     ∃! x : Fin n → ℝ, A.f x = 0 := by
   have hinv_mul : A.tildeJ⁻¹ * A.tildeJ = 1 :=
     Matrix.nonsing_inv_mul _ ((Matrix.isUnit_iff_isUnit_det _).mp hJ)
@@ -304,7 +428,8 @@ theorem existsUnique_eq_zero_of_isPMatrix {n s : ℕ} (A : AbsNormalForm n n s) 
     _ = x₀ := by rw [hinv_mul, Matrix.one_mulVec]
 
 /-- **Simply switched specialization.** When `L = 0`, `A.f x = 0` if and only if there exists
-`w : Fin s → ℝ` solving `(b + Y c) + (J + Y Z) x + 2 Y w = 0` and `0 ≤ w ⊥ c + Z x + w ≥ 0`. -/
+`w : Fin s → ℝ` solving `(b + Y c) + (J + Y Z) x + 2 Y w = 0` and
+`0 ≤ w ⊥ c + Z x + w ≥ 0`. -/
 theorem eq_zero_iff_simplySwitched_MLCP {n m s : ℕ} (A : AbsNormalForm n m s) (hL : A.L = 0)
     (x : Fin n → ℝ) :
     A.f x = 0 ↔

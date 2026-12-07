@@ -25,10 +25,10 @@ import Mathlib.NumberTheory.Zsqrtd.QuadraticReciprocity
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# Worked Examples and Errata Counterexamples for `arXiv:2501.05375v4`
+# Worked Examples and Errata Counterexamples for `arXiv:2501.05375v2`
 
 Formalization of Examples 1–7 from Section 3 (`sec:4`) of *Some factorization results for formal
-power series* (`arXiv:2501.05375v4`, Rishu Garg and Jitender Singh), together with explicit
+power series* (`arXiv:2501.05375v2`, Rishu Garg and Jitender Singh), together with explicit
 counterexamples and repaired theorems for the compiled-source flaws in Examples 6 and 7, proved
 under standard Lean axioms.
 

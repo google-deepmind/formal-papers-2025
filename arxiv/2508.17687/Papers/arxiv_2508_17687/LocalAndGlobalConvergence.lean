@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexandre Magueresse, Santiago Badia, "A
    convergence framework for energy minimisation of linear self-adjoint elliptic PDEs in
-   nonlinear approximation spaces", arXiv:2508.17687 (v1), https://arxiv.org/abs/2508.17687v1.
+   nonlinear approximation spaces", arXiv:2508.17687 (v2), https://arxiv.org/abs/2508.17687v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Papers.arxiv_2508_17687.SettingAndAlgorithm
 /-!
 # Local and Global Convergence, Quasi-Stationarity, and Nonlinear Céa's Lemma
 
-Formalization of `arXiv:2508.17687v1` (§4.1.2–§4.3, Appendix B): Hölder–Nesterov quadratic
+Formalization of `arXiv:2508.17687v2` (§4.1.2–§4.3, Appendix B): Hölder–Nesterov quadratic
 upper bounds (`7.proofs.tex`:40–51), Lemma 3, Lemma 4, Lemma 5, and Corollary 1. Formalization
 notes: `β(·)` in Lemma 3 is evaluated at `ξNext` /
 `(traj (k + 1)).2`, Lemma 4 uses the gradient Lipschitz constant `Lψ` of `ψ` (`Lψ = 1` for

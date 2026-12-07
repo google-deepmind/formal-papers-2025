@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dandan Chen, Tianjian Xu, "On Bilateral
-   Multiple Sums and Rogers-Ramanujan Type Identities", arXiv:2510.17209 (v1),
-   https://arxiv.org/abs/2510.17209v1, SIGMA 22 (2026), 038, DOI:
+   Multiple Sums and Rogers-Ramanujan Type Identities", arXiv:2510.17209 (v5),
+   https://arxiv.org/abs/2510.17209v5, SIGMA 22 (2026), 038, DOI:
    https://doi.org/10.3842/SIGMA.2026.038 (10.3842/SIGMA.2026.038). Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import TauCeti.Algebra.BigOperators.ZPow
 
 This module completes the circle-integral proof of Theorem 1.1 (`\label{main-theorem}`,
 equation (1.7)) from Chen and Xu (*On Bilateral Multiple Sums and
-Rogers--Ramanujan Type Identities*, `arXiv:2510.17209v1`, SIGMA 22 (2026), 038):
+Rogers--Ramanujan Type Identities*, `arXiv:2510.17209v5`, SIGMA 22 (2026), 038):
 
 For $a \ge 1$ and $\lVert q \rVert < 1$,
 $$\sum_{i, j \in \mathbb{Z}} \frac{x^i y^j q^{a \binom{i}{2} + a \binom{j+1}{2} + \binom{j-i}{2}}}
@@ -45,7 +45,7 @@ quotient formulation (`main_theorem_general_qPochhammerZ`), as well as the disk 
 
 ## Source correspondence
 
-Corresponds to `sigma26-038.tex` (`arXiv:2510.17209v1`, SIGMA 22
+Corresponds to `sigma26-038.tex` (`arXiv:2510.17209v5`, SIGMA 22
 (2026), 038):
 
 * Section 1 (`\section{Introduction}`), Theorem 1.1, equation (1.7), proved in Section 3

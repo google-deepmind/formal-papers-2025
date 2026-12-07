@@ -24,7 +24,7 @@ import Mathlib.Algebra.MvPolynomial.NoZeroDivisors
 Formalization of the autonomous fourth-order Runge--Kutta ($\mathsf{RK4}$) discrete-time solver,
 temporal subsampling, symbolic polynomial representation of the $\mathsf{RK4}$ Lorenz-63
 propagator, explicit one-step leading polynomial terms, and exact Fibonacci degree growth
-$(F_{4k+1}, F_{4k+2}, F_{4k+2})$ for `arXiv:2507.09652v1` (*"Machine-Precision Prediction of
+$(F_{4k+1}, F_{4k+2}, F_{4k+2})$ for `arXiv:2507.09652v2` (*"Machine-Precision Prediction of
 Low-Dimensional Chaotic Systems from Noise-Free Data"* by Christof Schötz and Niklas Boers),
 proved under standard Lean axioms.
 

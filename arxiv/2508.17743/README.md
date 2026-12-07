@@ -1,5 +1,7 @@
 # Hook Immanantal Equalities for Linear Combination Matrices of (Di)Graphs (`arXiv:2508.17743v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Hook immanantal equalities for linear combination matrices of (di)graphs and their applications* (`arXiv:2508.17743v1`), covering all definitions, lemmas, theorems, corollaries, and Tables 1–2 specializations over arbitrary commutative rings $R$ strictly inside `namespace Papers.arxiv_2508_17743`.
 
 ## Formalization Notes

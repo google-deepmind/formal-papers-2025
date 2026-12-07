@@ -1,11 +1,13 @@
 # Formalization of *Derivation of resonance-based schemes via normal forms* (`arXiv:2511.07838`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Derivation of resonance-based schemes via normal forms*
 - **Author(s)**: Yvain Bruned
 - **Copyright**: Copyright © 2025 Yvain Bruned (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.07838 (`arXiv:2511.07838v1`); arXiv math.NA (2025)
+- **Source**: https://arxiv.org/abs/2511.07838 (`arXiv:2511.07838v2`); arXiv math.NA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -94,7 +96,7 @@ declaration `Papers.arxiv_2511_07838.<decl>` (all declarations live directly in
 
 - **Title**: *Derivation of resonance-based schemes via normal forms*
 - **Author**: Yvain Bruned
-- **Source**: `arXiv:2511.07838v1` (`Low_regularity_scheme_normal.tex`)
+- **Source**: `arXiv:2511.07838v2` (`Low_regularity_scheme_normal.tex`)
 
 All items below concern compiled mathematical statements or computations in `arXiv:2511.07838`
 that require repair or refinement relative to the printed text under the paper's standing

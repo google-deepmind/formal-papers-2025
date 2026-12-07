@@ -17,9 +17,13 @@ public import Mathlib.Analysis.InnerProductSpace.ProdL2
 public import Mathlib.MeasureTheory.Function.L2Space
 public import Mathlib.Order.Interval.Set.UnorderedInterval
 public import TauCeti.Analysis.Sobolev.W1p.Zero
+import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Geometry.Manifold.PartitionOfUnity
 import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
 import TauCeti.Analysis.Sobolev.Poincare.W1p0
+import TauCeti.Analysis.Sobolev.W1p.Multiplication
+import TauCeti.Analysis.Sobolev.W1p.Truncation
 
 /-!
 # Functional Spaces, Poincaré Inequality, and Difference Quotients (`arXiv:2508.07420`, §2.1)
@@ -59,7 +63,7 @@ public section
 namespace Papers.arxiv_2508_07420
 
 open Bornology Filter InnerProductSpace MeasureTheory Metric Set TopologicalSpace TauCeti
-open scoped ENNReal NNReal RealInnerProductSpace
+open scoped Distributions ENNReal Gradient Manifold NNReal RealInnerProductSpace Topology
 
 /-! ### Section 2.1: Functional Spaces, Projections, and Basic Inequalities -/
 
@@ -204,6 +208,277 @@ theorem norm_h10Value_le (w : H10Space Ω) : ‖h10Value w‖ ≤ ‖w‖ := by
 theorem norm_h10Grad_le (w : H10Space Ω) : ‖h10Grad w‖ ≤ ‖w‖ := by
   rw [h10Grad_def]
   exact W1p.norm_gradient_le (w : H1Space Ω)
+
+/-- The embedding $H^1_0(\Omega) \to L^2(\Omega)$ has dense range. -/
+theorem denseRange_h10Value : DenseRange (h10Value (Ω := Ω)) := by
+  have heq : (h10Value (Ω := Ω)) = ⇑(W1p0.valueL (mu := volume) (Omega := Ω) (p := 2)) := rfl
+  rw [heq]
+  exact W1p0.denseRange_valueL_two (mu := volume) (Omega := Ω)
+
+/-- An $L^2(\Omega)$ function orthogonal to $H^1_0(\Omega)$ vanishes in $L^2(\Omega)$. -/
+theorem eq_zero_of_forall_inner_h10Value_eq_zero {g : L2Space Ω}
+    (hg : ∀ φ : H10Space Ω, ⟪g, h10Value φ⟫_ℝ = 0) : g = 0 := by
+  have hg_mem : g ∈ closure (Set.range (h10Value (Ω := Ω))) :=
+    (denseRange_h10Value (Ω := Ω)).closure_range ▸ Set.mem_univ g
+  rw [Metric.mem_closure_iff] at hg_mem
+  have hnorm_sq : ‖g‖ ^ 2 = 0 := by
+    refine le_antisymm ?_ (sq_nonneg _)
+    by_contra hpos
+    have hgt : 0 < ‖g‖ := norm_pos_iff.mpr (fun h0 ↦ by simp [h0] at hpos)
+    obtain ⟨_, ⟨φ, rfl⟩, hdist⟩ := hg_mem ‖g‖ hgt
+    have hinner : ‖g‖ ^ 2 = ⟪g, g - h10Value φ⟫_ℝ := by
+      rw [inner_sub_right, hg φ, sub_zero, real_inner_self_eq_norm_sq]
+    have hle : ‖g‖ ^ 2 ≤ ‖g‖ * dist g (h10Value φ) := by
+      rw [hinner, dist_eq_norm]; exact real_inner_le_norm g _
+    nlinarith
+  exact norm_eq_zero.mp (sq_eq_zero_iff.mp hnorm_sq)
+
+/-- A norm-bounded sequence in $L^2(\Omega)$ pairing to $0$ against all $H^1_0(\Omega)$ test
+functions converges weakly to $0$ in $L^2(\Omega)$. -/
+theorem tendsto_inner_of_norm_le_of_forall_h10Value {bSeq : ℕ → L2Space Ω} {M : ℝ}
+    (hbdd : ∀ i, ‖bSeq i‖ ≤ M)
+    (hφ : ∀ φ : H10Space Ω, Tendsto (fun i ↦ ⟪bSeq i, h10Value φ⟫_ℝ) atTop (nhds 0))
+    (ψ : L2Space Ω) :
+    Tendsto (fun i ↦ ⟪bSeq i, ψ⟫_ℝ) atTop (nhds 0) := by
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  have hM0 : 0 ≤ M := (norm_nonneg (bSeq 0)).trans (hbdd 0)
+  have hden : 0 < M + 1 := by linarith
+  have hψ_mem : ψ ∈ closure (Set.range (h10Value (Ω := Ω))) :=
+    (denseRange_h10Value (Ω := Ω)).closure_range ▸ Set.mem_univ ψ
+  obtain ⟨_, ⟨φ, rfl⟩, hdist⟩ :=
+    Metric.mem_closure_iff.mp hψ_mem (ε / (2 * (M + 1))) (by positivity)
+  obtain ⟨N, hN⟩ := Metric.tendsto_atTop.mp (hφ φ) (ε / 2) (half_pos hε)
+  refine ⟨N, fun i hi ↦ ?_⟩
+  rw [Real.dist_eq, sub_zero]
+  have h1 : |⟪bSeq i, ψ - h10Value φ⟫_ℝ| ≤ M * (ε / (2 * (M + 1))) := by
+    refine (abs_real_inner_le_norm (bSeq i) (ψ - h10Value φ)).trans ?_
+    rw [← dist_eq_norm]
+    exact mul_le_mul (hbdd i) hdist.le dist_nonneg hM0
+  have h2 : M * (ε / (2 * (M + 1))) < ε / 2 := by
+    have hdiv : M / (M + 1) < 1 := (div_lt_one hden).mpr (lt_add_one M)
+    calc
+      M * (ε / (2 * (M + 1))) = (M / (M + 1)) * (ε / 2) := by field_simp
+      _ < 1 * (ε / 2) := mul_lt_mul_of_pos_right hdiv (half_pos hε)
+      _ = ε / 2 := one_mul _
+  have h3 : |⟪bSeq i, h10Value φ⟫_ℝ| < ε / 2 := by
+    simpa [Real.dist_eq] using hN i hi
+  have hsplit : ⟪bSeq i, ψ⟫_ℝ = ⟪bSeq i, ψ - h10Value φ⟫_ℝ + ⟪bSeq i, h10Value φ⟫_ℝ := by
+    rw [inner_sub_right, sub_add_cancel]
+  rw [hsplit]
+  exact (abs_add_le _ _).trans_lt (by linarith)
+
+/-- An integrable scalar function pairing nonnegatively with all nonnegative test functions
+$φ ∈ C_c^∞(Ω)$ is nonnegative almost everywhere on $Ω$. -/
+theorem ae_nonneg_of_integral_contDiff_nonneg
+    {g : EuclideanSpace ℝ (Fin d) → ℝ} (hg_int : Integrable g (DomainMeasure Ω))
+    (hnonneg : ∀ φ : 𝓓(Ω, ℝ), (∀ x, 0 ≤ φ x) →
+      0 ≤ ∫ x, (φ : EuclideanSpace ℝ (Fin d) → ℝ) x * g x ∂DomainMeasure Ω) :
+    0 ≤ᵐ[DomainMeasure Ω] g := by
+  let g' : EuclideanSpace ℝ (Fin d) → ℝ := hg_int.aestronglyMeasurable.mk g
+  have hg'_sm : StronglyMeasurable g' := hg_int.aestronglyMeasurable.stronglyMeasurable_mk
+  have hg_ae : g =ᵐ[DomainMeasure Ω] g' := hg_int.aestronglyMeasurable.ae_eq_mk
+  have hg'_int : Integrable g' (DomainMeasure Ω) := hg_int.congr hg_ae
+  by_contra hnot
+  have hnot' : ¬ ∀ᵐ x ∂DomainMeasure Ω, 0 ≤ g' x := fun h ↦ by
+    apply hnot
+    filter_upwards [hg_ae, h] with x hx hgx
+    exact hx ▸ hgx
+  rw [Filter.Eventually, MeasureTheory.mem_ae_iff] at hnot'
+  set A : Set (EuclideanSpace ℝ (Fin d)) := {x | g' x < 0}
+  have hA_eq : ({x | 0 ≤ g' x}ᶜ : Set (EuclideanSpace ℝ (Fin d))) = A := by
+    ext x; simp [A]
+  rw [hA_eq] at hnot'
+  have hpos_meas : 0 < DomainMeasure Ω A := pos_iff_ne_zero.mpr hnot'
+  have hA_meas : MeasurableSet (A ∩ (Ω : Set (EuclideanSpace ℝ (Fin d)))) :=
+    (hg'_sm.measurable measurableSet_Iio).inter Ω.isOpen.measurableSet
+  have hpos_vol : 0 < volume (A ∩ (Ω : Set (EuclideanSpace ℝ (Fin d)))) := by
+    simpa [A, DomainMeasure, Measure.restrict_apply' Ω.isOpen.measurableSet, Set.inter_comm]
+      using hpos_meas
+  obtain ⟨K, hKA, hK_cpt, hK_pos⟩ := hA_meas.exists_lt_isCompact hpos_vol
+  have hK_sub_A : K ⊆ A := hKA.trans Set.inter_subset_left
+  have hK_sub_Ω : K ⊆ (Ω : Set (EuclideanSpace ℝ (Fin d))) := hKA.trans Set.inter_subset_right
+  have hK_int : IntegrableOn (fun x ↦ -g' x) K volume :=
+    IntegrableOn.mono_set hg'_int.neg hK_sub_Ω
+  have hpos_intK : 0 < ∫ x in K, (-g' x) ∂volume := by
+    refine (MeasureTheory.setIntegral_pos_iff_support_of_nonneg_ae ?_ hK_int).mpr ?_
+    · filter_upwards [ae_restrict_mem hK_cpt.measurableSet] with x hx
+      exact neg_nonneg.mpr (hK_sub_A hx).le
+    · have hsupp_eq : Function.support (fun x ↦ -g' x) ∩ K = K := by
+        ext x
+        simp only [Set.mem_inter_iff, Function.mem_support, ne_eq, neg_eq_zero,
+          and_iff_right_iff_imp]
+        intro hx; exact (hK_sub_A hx).ne
+      rw [hsupp_eq]; exact hK_pos
+  obtain ⟨r₀, hr₀_pos, hr₀_sub⟩ :=
+    hK_cpt.exists_thickening_subset_open Ω.isOpen hK_sub_Ω
+  let r : ℕ → ℝ := fun n ↦ min (r₀ / 2) (1 / ((n : ℝ) + 1))
+  have hr_pos (n : ℕ) : 0 < r n := lt_min (half_pos hr₀_pos) (by positivity)
+  have hr_lt (n : ℕ) : r n < r₀ := (min_le_left _ _).trans_lt (half_lt_self hr₀_pos)
+  have hmk_fn (n : ℕ) : ∃ φ : 𝓓(Ω, ℝ),
+      (∀ x, 0 ≤ φ x) ∧ (∀ x, φ x ≤ 1) ∧ (∀ x ∈ K, φ x = 1) ∧
+      Function.support (φ : EuclideanSpace ℝ (Fin d) → ℝ) ⊆ Metric.thickening (r n) K := by
+    have hsub : K ⊆ Metric.thickening (r n) K :=
+      fun x hx ↦ Metric.mem_thickening_iff.mpr ⟨x, hx, by simpa using hr_pos n⟩
+    obtain ⟨fn, hfn_cmd, hfn_rng, hfn_supp, hfn_eq1⟩ :=
+      exists_contMDiff_support_eq_eq_one_iff (n := (⊤ : ℕ∞))
+        𝓘(ℝ, EuclideanSpace ℝ (Fin d)) Metric.isOpen_thickening hK_cpt.isClosed hsub
+    have hfn_cd : ContDiff ℝ (⊤ : ℕ∞) fn := contMDiff_iff_contDiff.mp hfn_cmd
+    have hfn_tsupp_sub : tsupport fn ⊆ Metric.cthickening (r n) K := by
+      have h1 : Function.support fn ⊆ Metric.thickening (r n) K := by rw [hfn_supp]
+      exact closure_minimal (h1.trans (Metric.thickening_subset_cthickening (r n) K))
+        Metric.isClosed_cthickening
+    have hfn_cs : HasCompactSupport fn := by
+      rw [hasCompactSupport_def]
+      exact (Metric.isCompact_iff_isClosed_bounded.mpr
+        ⟨isClosed_closure, (hK_cpt.isBounded.thickening).closure⟩).of_isClosed_subset
+        isClosed_closure (closure_mono hfn_supp.le)
+    have hfn_tsupp_Ω : tsupport fn ⊆ (Ω : Set (EuclideanSpace ℝ (Fin d))) :=
+      hfn_tsupp_sub.trans
+        ((Metric.cthickening_subset_thickening' hr₀_pos (hr_lt n) K).trans hr₀_sub)
+    refine ⟨⟨fn, hfn_cd, hfn_cs, hfn_tsupp_Ω⟩,
+      fun x ↦ (hfn_rng (Set.mem_range_self x)).1,
+      fun x ↦ (hfn_rng (Set.mem_range_self x)).2,
+      fun x hx ↦ (hfn_eq1 x).mp hx, by change Function.support fn ⊆ _; rw [hfn_supp]⟩
+  choose φSeq hφ_nonneg hφ_le1 hφ_one hφ_supp using hmk_fn
+  have htend : Tendsto
+      (fun n ↦ ∫ x, (φSeq n : EuclideanSpace ℝ (Fin d) → ℝ) x * g' x ∂DomainMeasure Ω)
+      atTop (nhds (∫ x in K, g' x ∂volume)) := by
+    have hlim_eq : (∫ x in K, g' x ∂volume) = ∫ x, K.indicator g' x ∂DomainMeasure Ω := by
+      rw [MeasureTheory.integral_indicator hK_cpt.measurableSet, DomainMeasure,
+        Measure.restrict_restrict hK_cpt.measurableSet, Set.inter_eq_left.mpr hK_sub_Ω]
+    rw [hlim_eq]
+    refine MeasureTheory.tendsto_integral_of_dominated_convergence (fun x ↦ |g' x|)
+      (fun n ↦ (φSeq n).continuous.aestronglyMeasurable.mul hg'_int.aestronglyMeasurable)
+      hg'_int.norm (fun n ↦ Eventually.of_forall fun x ↦ ?_) ?_
+    · rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hφ_nonneg n x)]
+      exact mul_le_of_le_one_left (abs_nonneg _) (hφ_le1 n x)
+    · refine Eventually.of_forall fun x ↦ ?_
+      by_cases hxK : x ∈ K
+      · simp only [Set.indicator_of_mem hxK]
+        exact tendsto_const_nhds.congr (fun n ↦ by rw [hφ_one n x hxK, one_mul])
+      · simp only [Set.indicator_of_notMem hxK]
+        have hK_ne : K.Nonempty := by
+          by_contra he; simp [Set.not_nonempty_iff_eq_empty.mp he] at hK_pos
+        have hpos_dist : 0 < Metric.infDist x K := by
+          by_contra hle
+          have h0 : Metric.infDist x K = 0 := le_antisymm (not_lt.mp hle) Metric.infDist_nonneg
+          exact hxK ((hK_cpt.isClosed.mem_iff_infDist_zero hK_ne).mpr h0)
+        obtain ⟨N, hN⟩ := exists_nat_one_div_lt hpos_dist
+        refine tendsto_const_nhds.congr' (Filter.eventually_atTop.mpr ⟨N, fun n hn ↦ ?_⟩)
+        have hnot_supp : x ∉ Function.support (φSeq n : EuclideanSpace ℝ (Fin d) → ℝ) := by
+          intro hmem
+          have hth := hφ_supp n hmem
+          rw [Metric.mem_thickening_iff_infDist_lt hK_ne] at hth
+          have hle1 : r n ≤ 1 / ((n : ℝ) + 1) := min_le_right _ _
+          have hle2 : (1 : ℝ) / ((n : ℝ) + 1) ≤ 1 / ((N : ℝ) + 1) :=
+            one_div_le_one_div_of_le (by positivity) (by exact_mod_cast Nat.succ_le_succ hn)
+          linarith
+        simp [Function.notMem_support.mp hnot_supp]
+  have hnonneg_lim : 0 ≤ ∫ x in K, g' x ∂volume := by
+    refine ge_of_tendsto htend (Eventually.of_forall fun n ↦ ?_)
+    have heq :
+        (∫ x, (φSeq n : EuclideanSpace ℝ (Fin d) → ℝ) x * g x ∂DomainMeasure Ω) =
+        ∫ x, (φSeq n : EuclideanSpace ℝ (Fin d) → ℝ) x * g' x ∂DomainMeasure Ω :=
+      integral_congr_ae (hg_ae.mono fun x hx ↦ by dsimp only; rw [hx])
+    rw [← heq]
+    exact hnonneg (φSeq n) (hφ_nonneg n)
+  have hneg_lim : ∫ x in K, (-g' x) ∂volume = - ∫ x in K, g' x ∂volume := integral_neg _
+  linarith
+
+/-- Truncated test function `ψ = φ * (1 - min(w, δ) / δ) ∈ H^1_0(Ω)` for `w ∈ H^1_0(Ω)`,
+`φ ∈ C_c^∞(Ω)`, and `δ > 0`, with explicit a.e. value and weak gradient. -/
+theorem exists_trunc_test_h10
+    (w : H10Space Ω) (φ : 𝓓(Ω, ℝ)) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ ψ : H10Space Ω,
+      ((h10Value ψ : EuclideanSpace ℝ (Fin d) → ℝ) =ᵐ[DomainMeasure Ω]
+        fun x ↦ (1 - min (h10Value w x) δ / δ) * φ x) ∧
+      ((h10Grad ψ : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+        =ᵐ[DomainMeasure Ω]
+        fun x ↦ (1 - min (h10Value w x) δ / δ) •
+          ∇ (φ : EuclideanSpace ℝ (Fin d) → ℝ) x -
+          (φ x / δ) • ({y | h10Value w y ≤ δ}.indicator
+            (h10Grad w : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) x)) := by
+  obtain ⟨Mφ, hMφ, hφM, hgradφM⟩ :=
+    (φ.contDiff.of_le (by simp)).exists_abs_le_and_norm_gradient_le φ.hasCompactSupport
+  let wAbove : H1Space Ω := W1p.posPartAbove ENNReal.ofNat_ne_top hδ.le (w : H1Space Ω)
+  let wTrunc : H10Space Ω :=
+    w - ⟨wAbove, W1p.posPartAbove_mem_w1p0Submodule ENNReal.ofNat_ne_top hδ.le w.property⟩
+  let φH10 : H10Space Ω :=
+    ⟨W1p.ofTestFunctionₗ volume Ω 2 φ, W1p.ofTestFunctionₗ_mem_w1p0Submodule φ⟩
+  let wTruncMulφ : H10Space Ω :=
+    ⟨W1p.contDiffSMul (φ : EuclideanSpace ℝ (Fin d) → ℝ) φ.contDiff hMφ
+        (fun x _ ↦ hφM x) (fun x _ ↦ hgradφM x) (wTrunc : H1Space Ω),
+      W1p.contDiffSMul_mem_w1p0Submodule φ.contDiff hMφ (fun x _ ↦ hφM x)
+        (fun x _ ↦ hgradφM x) wTrunc.property⟩
+  let ψ : H10Space Ω := φH10 - (1 / δ) • wTruncMulφ
+  have hwTrunc_val : (h10Value wTrunc : EuclideanSpace ℝ (Fin d) → ℝ) =ᵐ[DomainMeasure Ω]
+      fun x ↦ min (h10Value w x) δ := by
+    rw [h10Value_sub, h10Value_def w, h10Value_def]
+    filter_upwards [Lp.coeFn_sub (W1p.value (w : H1Space Ω)) (W1p.value wAbove),
+      W1p.value_posPartAbove_ae ENNReal.ofNat_ne_top hδ.le (w : H1Space Ω)] with x hsub hab
+    rw [hsub, Pi.sub_apply, hab, ← h10Value_def w]
+    rcases le_or_gt (h10Value w x) δ with h | h
+    · rw [max_eq_right (sub_nonpos.mpr h), sub_zero, min_eq_left h]
+    · rw [max_eq_left (sub_nonneg.mpr h.le), min_eq_right h.le]; ring
+  have hwTrunc_grad :
+      (h10Grad wTrunc : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+      =ᵐ[DomainMeasure Ω]
+      {y | h10Value w y ≤ δ}.indicator
+        (h10Grad w : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) := by
+    rw [h10Grad_sub, h10Grad_def w, h10Grad_def]
+    filter_upwards [Lp.coeFn_sub (W1p.gradient (w : H1Space Ω)) (W1p.gradient wAbove),
+      W1p.gradient_posPartAbove_ae ENNReal.ofNat_ne_top hδ.le (w : H1Space Ω)] with x hsub hab
+    rw [hsub, Pi.sub_apply, hab, ← h10Grad_def w, ← h10Value_def w]
+    by_cases hle : h10Value w x ≤ δ
+    · simp [hle, not_lt.mpr hle]
+    · simp [hle, not_le.mp hle]
+  have hφH10_val : (h10Value φH10 : EuclideanSpace ℝ (Fin d) → ℝ) =ᵐ[DomainMeasure Ω]
+      (φ : EuclideanSpace ℝ (Fin d) → ℝ) := by
+    rw [h10Value_def]; exact W1p.value_ofTestFunctionₗ_ae φ
+  have hφH10_grad :
+      (h10Grad φH10 : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+      =ᵐ[DomainMeasure Ω] fun x ↦ ∇ (φ : EuclideanSpace ℝ (Fin d) → ℝ) x := by
+    rw [h10Grad_def]
+    change (W1p.gradient (W1p.ofTestFunctionₗ volume Ω 2 φ) :
+      EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) =ᵐ[DomainMeasure Ω] _
+    rw [W1p.gradient_ofTestFunctionₗ]
+    exact gradientTestFunctionLp_apply_ae 2 φ
+  have hwMul_val :
+      (h10Value wTruncMulφ : EuclideanSpace ℝ (Fin d) → ℝ) =ᵐ[DomainMeasure Ω]
+      fun x ↦ φ x * min (h10Value w x) δ := by
+    rw [h10Value_def]
+    filter_upwards [W1p.value_contDiffSMul_ae φ.contDiff hMφ
+      (fun x _ ↦ hφM x) (fun x _ ↦ hgradφM x) (wTrunc : H1Space Ω), hwTrunc_val] with x h1 h2
+    rw [h1, smul_eq_mul, ← h10Value_def, h2]
+  have hwMul_grad :
+      (h10Grad wTruncMulφ : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+      =ᵐ[DomainMeasure Ω] fun x ↦ φ x • ({y | h10Value w y ≤ δ}.indicator
+        (h10Grad w : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) x) +
+        min (h10Value w x) δ • ∇ (φ : EuclideanSpace ℝ (Fin d) → ℝ) x := by
+    rw [h10Grad_def]
+    filter_upwards [W1p.gradient_contDiffSMul_ae φ.contDiff hMφ
+      (fun x _ ↦ hφM x) (fun x _ ↦ hgradφM x) (wTrunc : H1Space Ω),
+      hwTrunc_val, hwTrunc_grad] with x h1 h2 h3
+    rw [h1, ← h10Grad_def, ← h10Value_def, h2, h3]
+  refine ⟨ψ, ?_, ?_⟩
+  · change (h10Value (φH10 - (1 / δ) • wTruncMulφ) :
+      EuclideanSpace ℝ (Fin d) → ℝ) =ᵐ[DomainMeasure Ω] _
+    rw [h10Value_sub, h10Value_smul]
+    filter_upwards [Lp.coeFn_sub (h10Value φH10) ((1 / δ) • h10Value wTruncMulφ),
+      Lp.coeFn_smul (1 / δ) (h10Value wTruncMulφ), hφH10_val, hwMul_val] with x hsub hsm hφv hmv
+    rw [hsub, Pi.sub_apply, hsm, Pi.smul_apply, smul_eq_mul, hφv, hmv]; ring
+  · change (h10Grad (φH10 - (1 / δ) • wTruncMulφ) :
+      EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) =ᵐ[DomainMeasure Ω] _
+    rw [h10Grad_sub, h10Grad_smul]
+    filter_upwards [Lp.coeFn_sub (h10Grad φH10) ((1 / δ) • h10Grad wTruncMulφ),
+      Lp.coeFn_smul (1 / δ) (h10Grad wTruncMulφ), hφH10_grad, hwMul_grad]
+      with x hsub hsm hφg hmg
+    have ha : (1 / δ) * φ x = φ x / δ := by ring
+    have hb : (1 / δ) * min (h10Value w x) δ = min (h10Value w x) δ / δ := by ring
+    rw [hsub, Pi.sub_apply, hsm, Pi.smul_apply, hφg, hmg, sub_smul, one_smul, smul_add,
+      smul_smul, smul_smul, ha, hb]
+    abel
 
 /-- Pair constructor for $\mathcal{V} = L^2(\Omega) \times H^1_0(\Omega)$. -/
 @[expose] noncomputable def mkV (s : L2Space Ω) (w : H10Space Ω) : VSpace Ω :=

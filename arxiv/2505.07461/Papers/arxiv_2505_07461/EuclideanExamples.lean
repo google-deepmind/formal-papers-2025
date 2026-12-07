@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Onur Ayberk Çakmak, Özgür Sarıoğlu,
-   "Chern-Simons potentials of higher-dimensional Pontryagin densities", arXiv:2505.07461 (v1),
+   "Chern-Simons potentials of higher-dimensional Pontryagin densities", arXiv:2505.07461 (v3),
    https://arxiv.org/abs/2505.07461. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -62,7 +62,7 @@ transgression `d\mathcal{K}_5(\omega) = \mathcal{P}_6(\omega)`, and provides gen
 
 ## Formalization Notes
 
-* Section 1, Eqs. (1.7)–(1.8) in `arXiv:2505.07461v1`
+* Section 1, Eqs. (1.7)–(1.8) in `arXiv:2505.07461v3`
   write `\mathrm{ch}_2(F) = d\mathcal{K}_3(A)` with
   `\mathcal{K}_3(A) = \mathrm{Tr}(A \wedge dA + \frac{2}{3} A \wedge A \wedge A)`, whereas by
   Eqs. (1.4)–(1.5) (`\mathrm{ch}_2(F) = -(8\pi^2)^{-1} \mathrm{Tr}(F \wedge F)`) and

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Travis E. Gibson, Sawal Acharya, "Regret
-   Analysis: a control perspective", arXiv:2501.04572 (v1), https://arxiv.org/abs/2501.04572v1.
+   Analysis: a control perspective", arXiv:2501.04572 (v3), https://arxiv.org/abs/2501.04572v3.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Order
 # Normalized Gradient and Leaky Online Linear Regression and LQR Feedback
 
 Stability, boundedness, convergence, sharpness counterexamples, and discrete-time algebraic Riccati
-optimality bridges for Sections 3 and 4 of Gibson and Acharya (`arXiv:2501.04572v1`), formalized
+optimality bridges for Sections 3 and 4 of Gibson and Acharya (`arXiv:2501.04572v3`), formalized
 under standard Lean axioms:
 
 1. **Normalized gradient online linear regression**: single-step Lyapunov difference identity
@@ -80,21 +80,21 @@ under standard Lean axioms:
 
 ## Formalization Notes
 
-- Section 3, Theorem 2 (`arXiv:2501.04572v1`, lines 246–248) states that $\alpha_t \in (0, 2)$
+- Section 3, Theorem 2 (`arXiv:2501.04572v3`, lines 246–248) states that $\alpha_t \in (0, 2)$
   suffices for uniform signal boundedness, $\sum_{t=1}^\infty (\hat{y}_t - y_t)^2 < \infty$, and
   $\lim_{t\to\infty} \hat{y}_t = y_t$; `normalizedReg_bounded_of_lt_two` proves uniform signal
   boundedness under $\alpha_t \in (0, 2)$, `not_theorem2_without_uniform_alpha_lower_bound` shows
   that for $\alpha_t = 1/(t+1)^2 \in (0, 2)$ the prediction error remains strictly above $1/2$, and
   `normalizedReg_bounded_and_tendsto_zero` proves the full conclusion under the sharp uniform
   lower bound $\exists \alpha_{\min} > 0,\; \forall t \ge 1,\; \alpha_{\min} \le \alpha_t < 2$.
-- Section 3, Theorem 3 (`arXiv:2501.04572v1`, lines 293–294) states uniform boundedness for any
+- Section 3, Theorem 3 (`arXiv:2501.04572v3`, lines 293–294) states uniform boundedness for any
   $\sigma > 0$ and $\alpha_t \in (0, 2)$ without coupling $\alpha_t$ and $\sigma$;
   `not_theorem3_without_sigma_upper_bound` ($\alpha_t = 1, \sigma = 3$) and
   `not_theorem3_with_small_sigma_near_two_alpha` ($\alpha_t = 19/10, \sigma = 4/5$) exhibit
   exponentially diverging iterates on a bounded convex set $\Theta$, whereas
   `leakyReg_uniformly_bounded` proves uniform boundedness under $0 < \alpha_t$ and
   $\alpha_t + \sigma \le 2$.
-- Section 3, proof of Theorem 3 (`arXiv:2501.04572v1`, line 301) states that $\sigma_t \neq 0$ only
+- Section 3, proof of Theorem 3 (`arXiv:2501.04572v3`, line 301) states that $\sigma_t \neq 0$ only
   when $\hat{\theta}_t^\top \tilde{\theta}_t > 0$; `exists_sigmaModGain_inner_neg_of_convex` shows
   this fails for a general compact convex set $\Theta = [1, 3]$ containing $\theta_* = 3$, whereas
   `sigmaModGain_inner_nonneg_of_closedBall` verifies it when $\Theta$ is a closed ball centered at

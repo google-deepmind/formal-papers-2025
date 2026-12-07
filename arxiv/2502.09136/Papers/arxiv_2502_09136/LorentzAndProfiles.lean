@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Blaschke, T. Romańczukiewicz, K.
-   Sławińska, A. Wereszczyński, "Oscillons from $Q$-balls", arXiv:2502.09136 (v1),
-   https://arxiv.org/abs/2502.09136v1. Original paper copyright (c) 2025 the author(s), licensed
+   Sławińska, A. Wereszczyński, "Oscillons from $Q$-balls", arXiv:2502.09136 (v2),
+   https://arxiv.org/abs/2502.09136v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -52,7 +52,7 @@ separable stationary fields, and second-derivative calculus for hyperbolic `Q`-b
 
 ## Source correspondence
 
-* `RG_oscillon_long_v9.tex` (`arXiv:2502.09136v1`), Sections 3, 5, and 6:
+* `RG_oscillon_long_v9.tex` (`arXiv:2502.09136v2`), Sections 3, 5, and 6:
   characteristic coordinates (Eqs. 359, 371), secular PDE operator (Eqs. 375–380, 1015–1020),
   and stationary `Q`-ball radial ODEs (Eqs. 462, 505, 581, 1094).
 

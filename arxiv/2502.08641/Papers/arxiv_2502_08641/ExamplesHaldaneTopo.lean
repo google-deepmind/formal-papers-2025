@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hanwen Zhang, "Constructing optimal Wannier
    functions via potential theory: isolated single band for matrix models", arXiv:2502.08641
-   (v1), https://arxiv.org/abs/2502.08641v1. Original paper copyright (c) 2025 the author(s),
+   (v3), https://arxiv.org/abs/2502.08641v3. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Positivity
 This file formalizes the Hamiltonian, uniform spectral gap, broken time-reversal symmetry, and
 two-patch analytic Bloch frames for Example 3 (the topologically non-trivial Haldane model,
 `sec:ntrivial`, `main.tex:2860-2869`) of Hanwen Zhang, *"Constructing optimal Wannier functions via
-potential theory: isolated single band for matrix models"* (`arXiv:2502.08641v1`):
+potential theory: isolated single band for matrix models"* (`arXiv:2502.08641v3`):
 
 * `example3D3`, `example3H`, `example3E`, `example3_isSimple`, `example3Model`: `2 × 2`
   topological Haldane Bloch Hamiltonian with `t₁ = 1`, `t₂ = -0.45`, `V₀ = 0.5`, uniform lower

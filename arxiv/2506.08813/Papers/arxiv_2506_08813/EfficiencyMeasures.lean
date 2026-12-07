@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kevin Schäfers, Jacob Finkenrath, Michael
    Günther, Francesco Knechtli, "Numerical stability of force-gradient integrators and their
-   Hessian-free variants in lattice QCD simulations", arXiv:2506.08813 (v1),
-   https://arxiv.org/abs/2506.08813v1, DOI: https://doi.org/10.1016/j.cpc.2026.110034. Original
+   Hessian-free variants in lattice QCD simulations", arXiv:2506.08813 (v2),
+   https://arxiv.org/abs/2506.08813v2, DOI: https://doi.org/10.1016/j.cpc.2026.110034. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -44,7 +44,7 @@ Under standard Lean axioms, this module formalizes the Hamiltonian Monte Carlo a
 tuning criterion (Section 1.2) and the third-order nested-commutator local truncation error and
 error efficiency measure (Section 4.1) from Schäfers, Finkenrath, Günther, and Knechtli,
 *Numerical stability of force-gradient integrators and their Hessian-free variants in lattice QCD
-simulations* (`arXiv:2506.08813v1`). Relative stability thresholds, the universal Chebyshev bound,
+simulations* (`arXiv:2506.08813v2`). Relative stability thresholds, the universal Chebyshev bound,
 and the fourth-order parameter families are formalized in
 `Papers.arxiv_2506_08813.StabilityEfficiency`.
 
@@ -63,10 +63,10 @@ and the fourth-order parameter families are formalized in
 
 ## Source correspondence
 
-- `introduction.tex` (`arXiv:2506.08813v1`, Section 1.2):
+- `introduction.tex` (`arXiv:2506.08813v2`, Section 1.2):
   - Lines 22–41, Eq. (1): `optAcceptanceProb`,
     `hmcAcceptanceProb`, `erfcInv`, `hmcAcceptanceProb_ge_optAcceptanceProb_iff`.
-- `detection.tex` (`arXiv:2506.08813v1`, Section 4.1):
+- `detection.tex` (`arXiv:2506.08813v2`, Section 4.1):
   - Lines 10–50, Eqs. (21)–(23): `kineticDoubleBracketVectorField`,
     `order2ErrorVectorField`, `stageAlpha`, `stageBeta`,
     `forceGradientIntegrator_sub_trajectory_cubic_isBigO_pow_four`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Narutaka Ozawa, "Total sequences and the
-   lower frame inequality", arXiv:2507.04899, https://arxiv.org/abs/2507.04899v1. Original
+   lower frame inequality", arXiv:2507.04899, https://arxiv.org/abs/2507.04899v2. Original
    paper copyright (c) 2025 the author, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

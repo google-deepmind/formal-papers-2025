@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vasily Buslov, "When a forest, narrowed to
    an atom of subset algebra, turns out to be a tree", arXiv:2501.19068,
-   https://arxiv.org/abs/2501.19068v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2501.19068v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import PaperLib.Combinatorics.Digraph.LabeledAtomTree
 This module formalizes the core definitions, three-atom forest-arrangement dichotomy, main
 atom-tree hypothesis, boundary cases, and equality-convexity reduction for Vasily Buslov,
 *When a forest, narrowed to an atom of subset algebra, turns out to be a tree*
-(`arXiv:2501.19068v1`), under standard Lean axioms:
+(`arXiv:2501.19068v3`), under standard Lean axioms:
 
 1. **Induced families, directed neighborhoods, outgoing arc sets, and minimal-forest algebras**:
    `inducedForests`, `outNeighborhood`, `inNeighborhood`, `outArcsFrom`, `outArcsBetween`,
@@ -44,7 +44,7 @@ atom-tree hypothesis, boundary cases, and equality-convexity reduction for Vasil
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2501.19068v1`):
+- `main.tex` (`arXiv:2501.19068v3`):
   - Lines 48--87, 224: `inducedForests`, `outNeighborhood`, `inNeighborhood`, `outArcsFrom`,
     `outArcsBetween`, `algebraAt`, `atomsAt`, `labeledAtomsAt`, `unlabeledAtomsAt`.
   - Lines 143--218 (Figure 1, Lemma 2): `atomSplitForests`, `atomTripleSeparateForests`,

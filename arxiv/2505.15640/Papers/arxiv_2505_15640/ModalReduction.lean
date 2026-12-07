@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ninoslav Truhar, Krešimir Veselić,
-   "Damping optimization of discrete mechanical systems -- rod/string model", arXiv:2505.15640,
+   "Damping optimization of discrete mechanical systems -- rod/string model", arXiv:2505.15640v1,
    https://arxiv.org/abs/2505.15640. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,19 +22,20 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 Bridges the second-order uniform mass-spring chain (`Matrix.poissonTridiag n`) with single-damper
 viscous damping (`Matrix.single k k 1`) to the modal rank-one damped oscillator
-(`rankOneDampedMatrix`) and connects primal Lyapunov solutions `A * X + X * Aᵀ = -Z` to the
-closed-form Veselić trace coefficients `stringEnergyA`, `stringEnergyB`, `stringDispATrue`, and
-`stringDispB`.
+(`rankOneDampedMatrix`) (`arXiv:2505.15640v1`) and connects primal Lyapunov solutions
+`A * X + X * Aᵀ = -Z` to the closed-form Veselić trace coefficients `stringEnergyA`,
+`stringEnergyB`, `stringDispATrue`, and `stringDispB`.
 
 ## Main declarations
 
-* Spatial-to-modal reduction (`\eqref{string_discret}`, `\eqref{eigvecMK}`–`\eqref{eigvecMK-cont}`):
+* Spatial-to-modal reduction (Eq. (5), Eqs. (28)–(29)):
   `stringPhaseSpaceMatrix`, `stringPhaseSpaceMatrix_eq_phaseSpaceMatrix`,
   `hasDerivAt_stringPhaseSpaceTransform`.
-* Irrational non-nodal damper positions: `irrational_mul_nat_div_ne_int`,
-  `stringModeVec_ne_zero_of_irrational`, `isHurwitzStable_stringPhaseSpaceMatrix_of_irrational`.
-* Primal-dual Lyapunov solutions and band-cut projections (`\eqref{LyapEqEnergyCrit}`,
-  `\eqref{DefZ2b}`, `\eqref{ZDicplac}`, Section 4 `Z_{(i₀, s)}`):
+* Non-nodal damper positions and Hurwitz stability: `isHurwitzStable_stringPhaseSpaceMatrix`,
+  `isHurwitzStable_stringPhaseSpaceMatrix_of_irrational`,
+  `isHurwitzStable_stringPhaseSpaceMatrix_of_unitFraction`.
+* Primal-dual Lyapunov solutions and band-cut projections (Eq. (56), Eq. (30), Eq. (69),
+  Section 4 `Z_{(i₀, s)}`):
   `rankOnePrimalLyapSol`, `lyapunov_rankOnePrimalLyapSol`, `trace_rankOnePrimalLyapSol_eq`,
   `bandCutDiagWeight`, `energyBandCutProjection`, `displacementBandCutWeight`,
   `displacementBandCutProjection`, `trace_stringEnergyPrimalLyapSol`,
@@ -44,19 +45,19 @@ closed-form Veselić trace coefficients `stringEnergyA`, `stringEnergyB`, `strin
 ## Source correspondence
 
 * `OptDampPositMC2025.tex`:
-  * Section 3.1 (`\eqref{string_discret}`, `\eqref{eigvecMK}`–`\eqref{eigvecMK-cont}`):
+  * Section 3.1 (Eq. (5), Eqs. (28)–(29), lines 207, 723–742):
     `stringPhaseSpaceMatrix`, `hasDerivAt_stringPhaseSpaceTransform`.
-  * Section 3.3 (`\eqref{LyapEqEnergyCrit}`, `\eqref{DefZ2b}`, `\eqref{OptViscEnergyCrit}`):
+  * Section 3.3 (Eqs. (56), (30), (57), lines 768, 1121–1139):
     `rankOnePrimalLyapSol`, `lyapunov_rankOnePrimalLyapSol`, `energyBandCutProjection`,
     `trace_stringEnergyPrimalLyapSol`, `isLeast_trace_stringEnergyPrimalLyapSol`.
-  * Section 3.4 (`\eqref{ZDicplac}`, `\eqref{OptViscEnergyCritDis}`):
+  * Section 3.4 (Eqs. (69), (70), lines 1279–1289):
     `displacementBandCutProjection`, `trace_stringDisplacementPrimalLyapSol`,
     `isLeast_trace_stringDisplacementPrimalLyapSol`.
   * Section 4 (lines 1428–1433): `bandCutDiagWeight`, `energyBandCutProjection`,
     `displacementBandCutProjection` for frequency windows `ω_{i₀+1} < … < ω_{i₀+s}`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_15640
 
@@ -70,19 +71,20 @@ section SpatialToModal
 
 /-- First-order modal phase-space matrix `A(p, v, n)` for the `n`-mass string/rod chain with
 continuous damper position `p` and viscosity `v`. -/
-def stringPhaseSpaceMatrix (n : ℕ) (v p : ℝ) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ :=
+@[expose] def stringPhaseSpaceMatrix (n : ℕ) (v p : ℝ) :
+    Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ :=
   rankOneDampedMatrix v (stringEigenfreq n) (stringModeVec n p)
 
 theorem stringPhaseSpaceMatrix_def (n : ℕ) (v p : ℝ) :
     stringPhaseSpaceMatrix n v p =
-      rankOneDampedMatrix v (stringEigenfreq n) (stringModeVec n p) := rfl
+      rankOneDampedMatrix v (stringEigenfreq n) (stringModeVec n p) := by rfl
 
 /-- `stringPhaseSpaceMatrix n v p` is `phaseSpaceMatrix Ω C` with `Ω = diag(ω)` and
 `C = v • (c(p) ⊗ c(p))`. -/
 theorem stringPhaseSpaceMatrix_eq_phaseSpaceMatrix (n : ℕ) (v p : ℝ) :
     stringPhaseSpaceMatrix n v p =
       phaseSpaceMatrix (Matrix.diagonal (stringEigenfreq n))
-        (v • Matrix.vecMulVec (stringModeVec n p) (stringModeVec n p)) := rfl
+        (v • Matrix.vecMulVec (stringModeVec n p) (stringModeVec n p)) := by rfl
 
 /-- **First-order modal ODE reduction of the mass-spring chain**: for `0 < n` and a single viscous
 damper `D = e_k e_kᵀ` at node `k : Fin n` (corresponding to `p = (k + 1) / n`), any trajectory
@@ -123,18 +125,32 @@ theorem hasDerivAt_stringPhaseSpaceTransform {n : ℕ} (hn : 0 < n) (k : Fin n) 
 
 end SpatialToModal
 
-/-! ### 2. Irrational Non-Nodal Damper Positions -/
+/-! ### 2. Non-Nodal Damper Positions and Hurwitz Stability -/
 
-section IrrationalNonVanishing
+section NonNodalHurwitz
+
+/-- For `0 < v` and any non-nodal position `p` (`∀ j : Fin n, stringModeVec n p j ≠ 0`),
+`stringPhaseSpaceMatrix n v p` is Hurwitz stable. -/
+theorem isHurwitzStable_stringPhaseSpaceMatrix {v p : ℝ} (hv : 0 < v) {n : ℕ}
+    (hc : ∀ j : Fin n, stringModeVec n p j ≠ 0) :
+    (stringPhaseSpaceMatrix n v p).IsHurwitzStable :=
+  isHurwitzStable_rankOneDampedMatrix hv (stringEigenfreq_pos n)
+    (strictMono_stringEigenfreq n).injective hc
 
 /-- For `0 < v`, irrational `p`, and `0 < n`, `stringPhaseSpaceMatrix n v p` is Hurwitz stable. -/
 theorem isHurwitzStable_stringPhaseSpaceMatrix_of_irrational {v p : ℝ} (hv : 0 < v)
     (hp : Irrational p) {n : ℕ} (hn : 0 < n) :
     (stringPhaseSpaceMatrix n v p).IsHurwitzStable :=
-  isHurwitzStable_rankOneDampedMatrix hv (stringEigenfreq_pos n)
-    (strictMono_stringEigenfreq n).injective (stringModeVec_ne_zero_of_irrational hn hp)
+  isHurwitzStable_stringPhaseSpaceMatrix hv (stringModeVec_ne_zero_of_irrational hn hp)
 
-end IrrationalNonVanishing
+/-- For `0 < v`, unit-fraction `p = 1 / q` (`2 ≤ q`), and `0 < n`,
+`stringPhaseSpaceMatrix n v (1 / q)` is Hurwitz stable. -/
+theorem isHurwitzStable_stringPhaseSpaceMatrix_of_unitFraction {v : ℝ} (hv : 0 < v)
+    {q n : ℕ} (hq : 2 ≤ q) (hn : 0 < n) :
+    (stringPhaseSpaceMatrix n v (1 / (q : ℝ))).IsHurwitzStable :=
+  isHurwitzStable_stringPhaseSpaceMatrix hv (stringModeVec_ne_zero_of_unitFraction hn hq)
+
+end NonNodalHurwitz
 
 /-! ### 3. Primal-Dual Lyapunov Solutions and Band-Cut Projections -/
 
@@ -176,13 +192,13 @@ def bandCutDiagWeight (i₀ s n : ℕ) : Fin n → ℝ :=
   fun k ↦ if i₀ ≤ k.1 ∧ k.1 < i₀ + s then 1 else 0
 
 theorem bandCutDiagWeight_apply (i₀ s n : ℕ) (k : Fin n) :
-    bandCutDiagWeight i₀ s n k = if i₀ ≤ k.1 ∧ k.1 < i₀ + s then 1 else 0 := rfl
+    bandCutDiagWeight i₀ s n k = if i₀ ≤ k.1 ∧ k.1 < i₀ + s then 1 else 0 := by rfl
 
 theorem bandCutDiagWeight_nonneg (i₀ s n : ℕ) (k : Fin n) : 0 ≤ bandCutDiagWeight i₀ s n k := by
   dsimp only [bandCutDiagWeight]; split_ifs <;> norm_num
 
 /-- Frequency-window projection `Z_{(i₀, s)} ⊕ Z_{(i₀, s)}` for the average total energy criterion
-(`\eqref{DefZ2b}` for `i₀ = 0`, and Section 4 lines 1428–1433 for general `i₀`). -/
+(Eq. (30) for `i₀ = 0`, and Section 4 lines 1428–1433 for general `i₀`). -/
 def energyBandCutProjection (i₀ s n : ℕ) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ :=
   Matrix.fromBlocks (Matrix.diagonal (bandCutDiagWeight i₀ s n)) 0 0
     (Matrix.diagonal (bandCutDiagWeight i₀ s n))
@@ -190,7 +206,7 @@ def energyBandCutProjection (i₀ s n : ℕ) : Matrix (Fin n ⊕ Fin n) (Fin n �
 theorem energyBandCutProjection_def (i₀ s n : ℕ) :
     energyBandCutProjection i₀ s n =
       Matrix.fromBlocks (Matrix.diagonal (bandCutDiagWeight i₀ s n)) 0 0
-        (Matrix.diagonal (bandCutDiagWeight i₀ s n)) := rfl
+        (Matrix.diagonal (bandCutDiagWeight i₀ s n)) := by rfl
 
 /-- Frequency-window weight selecting the `s` modes `{i₀, …, i₀ + s - 1}` with displacement
 weights `1 / ω_{k+1}²`. -/
@@ -199,20 +215,20 @@ def displacementBandCutWeight (i₀ s n : ℕ) : Fin n → ℝ :=
 
 theorem displacementBandCutWeight_apply (i₀ s n : ℕ) (k : Fin n) :
     displacementBandCutWeight i₀ s n k =
-      if i₀ ≤ k.1 ∧ k.1 < i₀ + s then 1 / stringEigenfreq n k ^ 2 else 0 := rfl
+      if i₀ ≤ k.1 ∧ k.1 < i₀ + s then 1 / stringEigenfreq n k ^ 2 else 0 := by rfl
 
 theorem displacementBandCutWeight_nonneg (i₀ s n : ℕ) (k : Fin n) :
     0 ≤ displacementBandCutWeight i₀ s n k := by
   dsimp only [displacementBandCutWeight]; split_ifs <;> positivity
 
 /-- Frequency-window projection `diag(0_{i₀}, Ω_{(i₀, s)}⁻², 0_{n - i₀ - s}) ⊕ 0_n` for the total
-average displacement criterion (`\eqref{ZDicplac}` for `i₀ = 0`, and Section 4 for general `i₀`). -/
+average displacement criterion (Eq. (69) for `i₀ = 0`, and Section 4 for general `i₀`). -/
 def displacementBandCutProjection (i₀ s n : ℕ) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ :=
   Matrix.fromBlocks (Matrix.diagonal (displacementBandCutWeight i₀ s n)) 0 0 0
 
 theorem displacementBandCutProjection_def (i₀ s n : ℕ) :
     displacementBandCutProjection i₀ s n =
-      Matrix.fromBlocks (Matrix.diagonal (displacementBandCutWeight i₀ s n)) 0 0 0 := rfl
+      Matrix.fromBlocks (Matrix.diagonal (displacementBandCutWeight i₀ s n)) 0 0 0 := by rfl
 
 private lemma sin_pi_div_two_mul_add_one_pos {n : ℕ} (hn : 0 < n) :
     0 < Real.sin (Real.pi / (2 * ((n : ℝ) + 1))) := by

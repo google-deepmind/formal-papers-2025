@@ -80,7 +80,7 @@ witnessed in `Papers/arxiv_2503_01104/AxialFieldZeros.lean`:
   $\|x - r(t)\|^{-1}$ but omits the minus sign in its display for $\nabla \Phi(x)$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -108,19 +108,19 @@ theorem torusKnot3D_def (p q t : ℝ) :
       WithLp.toLp 2
         ![(Real.cos (q * t) + 2) * Real.cos (p * t),
           (Real.cos (q * t) + 2) * Real.sin (p * t),
-          -Real.sin (q * t)] := rfl
+          -Real.sin (q * t)] := by rfl
 
 @[simp, grind =]
 theorem torusKnot3D_apply_zero (p q t : ℝ) :
-    torusKnot3D p q t 0 = (Real.cos (q * t) + 2) * Real.cos (p * t) := rfl
+    torusKnot3D p q t 0 = (Real.cos (q * t) + 2) * Real.cos (p * t) := by rfl
 
 @[simp, grind =]
 theorem torusKnot3D_apply_one (p q t : ℝ) :
-    torusKnot3D p q t 1 = (Real.cos (q * t) + 2) * Real.sin (p * t) := rfl
+    torusKnot3D p q t 1 = (Real.cos (q * t) + 2) * Real.sin (p * t) := by rfl
 
 @[simp, grind =]
 theorem torusKnot3D_apply_two (p q t : ℝ) :
-    torusKnot3D p q t 2 = -Real.sin (q * t) := rfl
+    torusKnot3D p q t 2 = -Real.sin (q * t) := by rfl
 
 /-- `torusKnot3D p q t` coincides with `EuclideanGeometry.torusParam 2 1 (p * t) (-q * t)`. -/
 theorem torusKnot3D_eq_torusParam (p q t : ℝ) :
@@ -159,16 +159,16 @@ theorem torusCylRadius_torusKnot3D (p q t : ℝ) :
 /-- A point `(0, 0, α)` on the $z$-axis in $\mathbb{R}^3$. -/
 def zAxis (α : ℝ) : E3 := WithLp.toLp 2 ![0, 0, α]
 
-theorem zAxis_def (α : ℝ) : zAxis α = WithLp.toLp 2 ![0, 0, α] := rfl
+theorem zAxis_def (α : ℝ) : zAxis α = WithLp.toLp 2 ![0, 0, α] := by rfl
 
 @[simp, grind =]
-theorem zAxis_apply_zero (α : ℝ) : zAxis α 0 = 0 := rfl
+theorem zAxis_apply_zero (α : ℝ) : zAxis α 0 = 0 := by rfl
 
 @[simp, grind =]
-theorem zAxis_apply_one (α : ℝ) : zAxis α 1 = 0 := rfl
+theorem zAxis_apply_one (α : ℝ) : zAxis α 1 = 0 := by rfl
 
 @[simp, grind =]
-theorem zAxis_apply_two (α : ℝ) : zAxis α 2 = α := rfl
+theorem zAxis_apply_two (α : ℝ) : zAxis α 2 = α := by rfl
 
 @[simp]
 theorem zAxis_zero : zAxis 0 = 0 := by
@@ -296,7 +296,7 @@ theorem torusKnot3DDeriv_def (p q t : ℝ) :
             p * (Real.cos (q * t) + 2) * Real.sin (p * t),
           -q * Real.sin (q * t) * Real.sin (p * t) +
             p * (Real.cos (q * t) + 2) * Real.cos (p * t),
-          -q * Real.cos (q * t)] := rfl
+          -q * Real.cos (q * t)] := by rfl
 
 theorem hasDerivAt_torusKnot3D (p q t : ℝ) :
     HasDerivAt (torusKnot3D p q) (torusKnot3DDeriv p q t) t := by
@@ -394,7 +394,7 @@ theorem torusKnotCircleMap_def (p q : ℤ) (z : Circle) :
       WithLp.toLp 2
         ![(((z ^ q : Circle) : ℂ).re + 2) * ((z ^ p : Circle) : ℂ).re,
           (((z ^ q : Circle) : ℂ).re + 2) * ((z ^ p : Circle) : ℂ).im,
-          -((z ^ q : Circle) : ℂ).im] := rfl
+          -((z ^ q : Circle) : ℂ).im] := by rfl
 
 @[simp]
 theorem torusKnotCircleMap_exp (p q : ℤ) (t : ℝ) :
@@ -433,7 +433,7 @@ private theorem contMDiff_torusKnotCircleMap (p q : ℤ) :
         (Complex.imCLM.contDiff.comp contDiff_snd)
     · exact (Complex.imCLM.contDiff.comp contDiff_fst).neg
   have hfun : torusKnotCircleMap p q =
-      fun z ↦ Φ (((z ^ q : Circle) : ℂ), ((z ^ p : Circle) : ℂ)) := rfl
+      fun z ↦ Φ (((z ^ q : Circle) : ℂ), ((z ^ p : Circle) : ℂ)) := by rfl
   rw [hfun]
   exact hΦ.contMDiff.comp ((hpow q).prodMk_space (hpow p))
 
@@ -555,7 +555,7 @@ def curvePotential (r : ℝ → E3) (x : E3) : ℝ :=
   ∫ t in (0 : ℝ)..2 * Real.pi, ‖deriv r t‖ / ‖x - r t‖
 
 theorem curvePotential_def (r : ℝ → E3) (x : E3) :
-    curvePotential r x = ∫ t in (0 : ℝ)..2 * Real.pi, ‖deriv r t‖ / ‖x - r t‖ := rfl
+    curvePotential r x = ∫ t in (0 : ℝ)..2 * Real.pi, ‖deriv r t‖ / ‖x - r t‖ := by rfl
 
 /-- The electrostatic field integral
 $\int_0^{2\pi} \frac{\|r'(t)\|}{\|x - r(t)\|^3}(x - r(t))\,dt$ along $r$. Note that the
@@ -566,7 +566,7 @@ def curveFieldIntegral (r : ℝ → E3) (x : E3) : E3 :=
 
 theorem curveFieldIntegral_def (r : ℝ → E3) (x : E3) :
     curveFieldIntegral r x =
-      ∫ t in (0 : ℝ)..2 * Real.pi, (‖deriv r t‖ / ‖x - r t‖ ^ 3) • (x - r t) := rfl
+      ∫ t in (0 : ℝ)..2 * Real.pi, (‖deriv r t‖ / ‖x - r t‖ ^ 3) • (x - r t) := by rfl
 
 /-- The electrostatic potential of the $(p, q)$-torus knot parametrization at $x \in \mathbb{R}^3$.
 -/
@@ -576,7 +576,7 @@ def torusKnotPotential (p q : ℝ) (x : E3) : ℝ :=
 theorem torusKnotPotential_def (p q : ℝ) (x : E3) :
     torusKnotPotential p q x =
       ∫ t in (0 : ℝ)..2 * Real.pi,
-        ‖deriv (torusKnot3D p q) t‖ / ‖x - torusKnot3D p q t‖ := rfl
+        ‖deriv (torusKnot3D p q) t‖ / ‖x - torusKnot3D p q t‖ := by rfl
 
 /-- The electrostatic field integral of the $(p, q)$-torus knot parametrization at $x$. -/
 def torusKnotFieldIntegral (p q : ℝ) (x : E3) : E3 :=
@@ -586,14 +586,14 @@ theorem torusKnotFieldIntegral_def (p q : ℝ) (x : E3) :
     torusKnotFieldIntegral p q x =
       ∫ t in (0 : ℝ)..2 * Real.pi,
         (‖deriv (torusKnot3D p q) t‖ / ‖x - torusKnot3D p q t‖ ^ 3) •
-          (x - torusKnot3D p q t) := rfl
+          (x - torusKnot3D p q t) := by rfl
 
 /-- Arc length of the $(p, q)$-torus knot parametrization over $[0, 2\pi]$. -/
 def torusKnotLength (p q : ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..2 * Real.pi, ‖deriv (torusKnot3D p q) t‖
 
 theorem torusKnotLength_def (p q : ℝ) :
-    torusKnotLength p q = ∫ t in (0 : ℝ)..2 * Real.pi, ‖deriv (torusKnot3D p q) t‖ := rfl
+    torusKnotLength p q = ∫ t in (0 : ℝ)..2 * Real.pi, ‖deriv (torusKnot3D p q) t‖ := by rfl
 
 /-! #### Reparametrization Invariance and Isometry Equivariance -/
 
@@ -984,7 +984,7 @@ def reducedTorusKnotLength (p q : ℝ) : ℝ :=
 
 theorem reducedTorusKnotLength_def (p q : ℝ) :
     reducedTorusKnotLength p q =
-      ∫ u in (0 : ℝ)..2 * Real.pi, Real.sqrt (q ^ 2 + p ^ 2 * (2 + Real.cos u) ^ 2) := rfl
+      ∫ u in (0 : ℝ)..2 * Real.pi, Real.sqrt (q ^ 2 + p ^ 2 * (2 + Real.cos u) ^ 2) := by rfl
 
 /-- The reduced `[0, 2π]` axial electric potential integral at `(0, 0, α)`. -/
 def reducedAxialPotential (p q α : ℝ) : ℝ :=
@@ -996,7 +996,7 @@ theorem reducedAxialPotential_def (p q α : ℝ) :
     reducedAxialPotential p q α =
       ∫ u in (0 : ℝ)..2 * Real.pi,
         Real.sqrt ((q ^ 2 + p ^ 2 * (2 + Real.cos u) ^ 2) /
-          (α ^ 2 + 2 * α * Real.sin u + 5 + 4 * Real.cos u)) := rfl
+          (α ^ 2 + 2 * α * Real.sin u + 5 + 4 * Real.cos u)) := by rfl
 
 /-- The reduced `[0, 2π]` axial ($z$-component) field integral at `(0, 0, α)`. -/
 def reducedAxialFieldZ (p q α : ℝ) : ℝ :=
@@ -1008,7 +1008,7 @@ theorem reducedAxialFieldZ_def (p q α : ℝ) :
     reducedAxialFieldZ p q α =
       ∫ u in (0 : ℝ)..2 * Real.pi,
         (α + Real.sin u) * Real.sqrt (q ^ 2 + p ^ 2 * (2 + Real.cos u) ^ 2) /
-          (α ^ 2 + 2 * α * Real.sin u + 5 + 4 * Real.cos u) ^ (3 / 2 : ℝ) := rfl
+          (α ^ 2 + 2 * α * Real.sin u + 5 + 4 * Real.cos u) ^ (3 / 2 : ℝ) := by rfl
 
 theorem torusKnotLength_eq_integral_sqrt (p q : ℝ) :
     torusKnotLength p q =

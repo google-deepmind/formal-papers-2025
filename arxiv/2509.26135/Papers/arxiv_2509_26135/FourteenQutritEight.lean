@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Demianowicz, "Progress in the study
-   of the (non)existence of genuinely unextendible product bases", arXiv:2509.26135 (v1),
+   of the (non)existence of genuinely unextendible product bases", arXiv:2509.26135 (v3),
    https://arxiv.org/abs/2509.26135, DOI: https://doi.org/10.1007/s11128-026-05072-w. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,7 @@ public import Papers.arxiv_2509_26135.SmallObstructions
 
 Formalization of the eight-vertex 4-regular graphs (`G_{8,1}..G_{8,6}`) and explicit disconnected
 14-vertex 4-regular candidates (`D_6 ⊕g G_{8,6}`, `D_{7,a} ⊕g D_{7,a}`) from Section IV.A.1 of
-`arXiv:2509.26135v1` under standard Lean axioms:
+`arXiv:2509.26135v3` under standard Lean axioms:
 
 1. **Eight-vertex 4-regular graphs (`G_{8,1}..G_{8,6}`, Figure 11)**:
    Induced `houseGraph` embeddings into `G_{8,1}..G_{8,5}` (`¬ HasFOR G_{8,i} 3`), explicit
@@ -44,7 +44,7 @@ Formalization of the eight-vertex 4-regular graphs (`G_{8,1}..G_{8,6}`) and expl
 ## Source correspondence
 
 * Section IV.A.1 and Figure 11 in
-  `GUPB-forbidden-induced-arXiv-v2.tex` (`arXiv:2509.26135v1`).
+  `GUPB-forbidden-induced-arXiv-v2.tex` (`arXiv:2509.26135v3`).
 -/
 
 @[expose] public section

@@ -425,7 +425,7 @@ theorem IsSOItoSDESolution.isMultidimItoSDESolution {n d : ℕ} {Ω : Type*}
     exact hR.ito_integrable j p q
   · intro t
     have hito_ae : ∀ᵐ ω ∂P, ∀ j : Fin d,
-        hR.ito_term j p q t ω =
+        hR.itoTerm j p q t ω =
           (hW.coord_isFilteredPreBrownianReal j).itoIntegral
             (fun s ω' ↦ ((R s ω' : Matrix (Fin n) (Fin n) ℝ) *
               B j (R s ω' : Matrix (Fin n) (Fin n) ℝ)) p q) t ω := by

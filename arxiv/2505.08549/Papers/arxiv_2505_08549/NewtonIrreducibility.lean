@@ -33,7 +33,7 @@ import Papers.arxiv_2505_08549.NewtonFactorization
 
 This module formalizes the integer irreducibility criteria, root-location remarks, and bounded
 prime-factorization theorems of Jitender Singh, *"A generalization of Dumas irreducibility
-criterion"* (`arXiv:2505.08549v6`, Section 2 and Section 3).
+criterion"* (`arXiv:2505.08549v3`, Section 2 and Section 3).
 
 ## Main declarations
 

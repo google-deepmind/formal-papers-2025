@@ -123,29 +123,32 @@ theorem differentiableAt_uncurry_snd {E F G : Type*} [NormedAddCommGroup E] [Nor
 end PartialFDeriv
 
 /-- Jacobian upper-bound matrix `K := α₂ β₂ Ahat + α₂ β₁ diag(Ahat 1) + α₁ I`. -/
-noncomputable def mpnnJacobianBoundMatrix {V : Type*} [Fintype V] [DecidableEq V] {d : ℕ}
-    (M : MPNNModel V d) (α₁ α₂ β₁ β₂ : ℝ) : Matrix V V ℝ :=
+noncomputable def mpnnJacobianBoundMatrix {V : Type*} [Fintype V] [DecidableEq V]
+    {dims msgDims : ℕ → ℕ} (M : MPNNModel V dims msgDims) (α₁ α₂ β₁ β₂ : ℝ) : Matrix V V ℝ :=
   (α₂ * β₂) • M.shift + (α₂ * β₁) • Matrix.diagonal (M.shift *ᵥ 1) + α₁ • 1
 
-theorem mpnnJacobianBoundMatrix_def {V : Type*} [Fintype V] [DecidableEq V] {d : ℕ}
-    (M : MPNNModel V d) (α₁ α₂ β₁ β₂ : ℝ) :
+theorem mpnnJacobianBoundMatrix_def {V : Type*} [Fintype V] [DecidableEq V]
+    {dims msgDims : ℕ → ℕ} (M : MPNNModel V dims msgDims) (α₁ α₂ β₁ β₂ : ℝ) :
     mpnnJacobianBoundMatrix M α₁ α₂ β₁ β₂ =
       (α₂ * β₂) • M.shift + (α₂ * β₁) • Matrix.diagonal (M.shift *ᵥ 1) + α₁ • 1 := by
-  unfold mpnnJacobianBoundMatrix; rfl
+  unfold mpnnJacobianBoundMatrix
+  exact (rfl :
+    (α₂ * β₂) • M.shift + (α₂ * β₁) • Matrix.diagonal (M.shift *ᵥ 1) + α₁ • 1 = _)
 
-theorem mpnnJacobianBoundMatrix_apply {V : Type*} [Fintype V] [DecidableEq V] {d : ℕ}
-    (M : MPNNModel V d) (α₁ α₂ β₁ β₂ : ℝ) (i j : V) :
+theorem mpnnJacobianBoundMatrix_apply {V : Type*} [Fintype V] [DecidableEq V]
+    {dims msgDims : ℕ → ℕ} (M : MPNNModel V dims msgDims) (α₁ α₂ β₁ β₂ : ℝ) (i j : V) :
     mpnnJacobianBoundMatrix M α₁ α₂ β₁ β₂ i j =
       α₂ * β₂ * M.shift i j +
         (if i = j then α₂ * β₁ * ∑ l : V, M.shift i l + α₁ else 0) := by
-  rw [mpnnJacobianBoundMatrix_def]
+  rw [mpnnJacobianBoundMatrix_def M]
   simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Matrix.diagonal_apply,
     Matrix.one_apply, Matrix.mulVec, dotProduct, Pi.one_apply, mul_one]
   split_ifs <;> ring
 
-theorem mpnnJacobianBoundMatrix_nonneg {V : Type*} [Fintype V] [DecidableEq V] {d : ℕ}
-    {M : MPNNModel V d} {α₁ α₂ β₁ β₂ : ℝ} (hα₁ : 0 ≤ α₁) (hα₂ : 0 ≤ α₂) (hβ₁ : 0 ≤ β₁)
-    (hβ₂ : 0 ≤ β₂) (hshift : ∀ i l : V, 0 ≤ M.shift i l) (i j : V) :
+theorem mpnnJacobianBoundMatrix_nonneg {V : Type*} [Fintype V] [DecidableEq V]
+    {dims msgDims : ℕ → ℕ} {M : MPNNModel V dims msgDims} {α₁ α₂ β₁ β₂ : ℝ}
+    (hα₁ : 0 ≤ α₁) (hα₂ : 0 ≤ α₂) (hβ₁ : 0 ≤ β₁) (hβ₂ : 0 ≤ β₂)
+    (hshift : ∀ i l : V, 0 ≤ M.shift i l) (i j : V) :
     0 ≤ mpnnJacobianBoundMatrix M α₁ α₂ β₁ β₂ i j := by
   rw [mpnnJacobianBoundMatrix_apply]
   refine add_nonneg (mul_nonneg (mul_nonneg hα₂ hβ₂) (hshift i j)) ?_
@@ -155,7 +158,8 @@ theorem mpnnJacobianBoundMatrix_nonneg {V : Type*} [Fintype V] [DecidableEq V] {
   · exact le_rfl
 
 /-- Differentiability at `X = 0` of every node representation along `r ≤ ℓ` MPNN layers. -/
-theorem differentiableAt_mpnnEval {V : Type*} [Fintype V] {d : ℕ} (M : MPNNModel V d) (ℓ : ℕ)
+theorem differentiableAt_mpnnEval {V : Type*} [Fintype V] {dims msgDims : ℕ → ℕ}
+    (M : MPNNModel V dims msgDims) (ℓ : ℕ)
     (hU_diff : ∀ r < ℓ, ∀ i : V, DifferentiableAt ℝ (Function.uncurry (M.updateFun (r + 1)))
       (mpnnEval M r 0 i,
         ∑ m : V, M.shift i m • M.msgFun (r + 1) (mpnnEval M r 0 i) (mpnnEval M r 0 m)))
@@ -164,8 +168,8 @@ theorem differentiableAt_mpnnEval {V : Type*} [Fintype V] {d : ℕ} (M : MPNNMod
     {r : ℕ} (hr : r ≤ ℓ) (i : V) : DifferentiableAt ℝ (fun X ↦ mpnnEval M r X i) 0 := by
   induction r generalizing i with
   | zero =>
-    let P := ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : V ↦ EuclideanSpace ℝ (Fin d)) i
-    rw [show (fun X : V → EuclideanSpace ℝ (Fin d) ↦ mpnnEval M 0 X i) = P from by
+    let P := ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : V ↦ EuclideanSpace ℝ (Fin (dims 0))) i
+    rw [show (fun X : V → EuclideanSpace ℝ (Fin (dims 0)) ↦ mpnnEval M 0 X i) = P from by
       ext X p; simp [P, mpnnEval_zero]]
     exact P.differentiableAt
   | succ r ih =>
@@ -188,8 +192,8 @@ theorem differentiableAt_mpnnEval {V : Type*} [Fintype V] {d : ℕ} (M : MPNNMod
 
 section JacobianBounds
 
-variable {V : Type*} [Fintype V] [DecidableEq V] {d : ℕ}
-  (M : MPNNModel V d) (ℓ : ℕ) (α₁ α₂ β₁ β₂ : ℝ)
+variable {V : Type*} [Fintype V] [DecidableEq V] {dims msgDims : ℕ → ℕ}
+  (M : MPNNModel V dims msgDims) (ℓ : ℕ) (α₁ α₂ β₁ β₂ : ℝ)
   (hα₁ : 0 ≤ α₁) (hα₂ : 0 ≤ α₂) (hβ₁ : 0 ≤ β₁) (hβ₂ : 0 ≤ β₂)
   (hshift : ∀ i l : V, 0 ≤ M.shift i l)
   (hU_diff : ∀ r < ℓ, ∀ i : V, DifferentiableAt ℝ (Function.uncurry (M.updateFun (r + 1)))
@@ -200,17 +204,21 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {d : ℕ}
   (hU₁ : ∀ r < ℓ, ∀ i : V,
     ‖(fderiv ℝ (Function.uncurry (M.updateFun (r + 1))) (mpnnEval M r 0 i, ∑ m : V,
         M.shift i m • M.msgFun (r + 1) (mpnnEval M r 0 i) (mpnnEval M r 0 m))).comp
-      (ContinuousLinearMap.inl ℝ (EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin d)))‖ ≤ α₁)
+      (ContinuousLinearMap.inl ℝ (EuclideanSpace ℝ (Fin (dims r)))
+        (EuclideanSpace ℝ (Fin (msgDims (r + 1)))))‖ ≤ α₁)
   (hU₂ : ∀ r < ℓ, ∀ i : V,
     ‖(fderiv ℝ (Function.uncurry (M.updateFun (r + 1))) (mpnnEval M r 0 i, ∑ m : V,
         M.shift i m • M.msgFun (r + 1) (mpnnEval M r 0 i) (mpnnEval M r 0 m))).comp
-      (ContinuousLinearMap.inr ℝ (EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin d)))‖ ≤ α₂)
+      (ContinuousLinearMap.inr ℝ (EuclideanSpace ℝ (Fin (dims r)))
+        (EuclideanSpace ℝ (Fin (msgDims (r + 1)))))‖ ≤ α₂)
   (hM₁ : ∀ r < ℓ, ∀ i l : V,
     ‖(fderiv ℝ (Function.uncurry (M.msgFun (r + 1))) (mpnnEval M r 0 i, mpnnEval M r 0 l)).comp
-      (ContinuousLinearMap.inl ℝ (EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin d)))‖ ≤ β₁)
+      (ContinuousLinearMap.inl ℝ (EuclideanSpace ℝ (Fin (dims r)))
+        (EuclideanSpace ℝ (Fin (dims r))))‖ ≤ β₁)
   (hM₂ : ∀ r < ℓ, ∀ i l : V,
     ‖(fderiv ℝ (Function.uncurry (M.msgFun (r + 1))) (mpnnEval M r 0 i, mpnnEval M r 0 l)).comp
-      (ContinuousLinearMap.inr ℝ (EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin d)))‖ ≤ β₂)
+      (ContinuousLinearMap.inr ℝ (EuclideanSpace ℝ (Fin (dims r)))
+        (EuclideanSpace ℝ (Fin (dims r))))‖ ≤ β₂)
 
 include hα₁ hα₂ hβ₁ hβ₂ hshift hU_diff hM_diff hU₁ hU₂ hM₁ hM₂
 
@@ -223,41 +231,47 @@ theorem norm_nodeBlockJacobian_mpnnEval_le {r : ℕ} (hr : r ≤ ℓ) (i j : V) 
   change ‖nodeBlockJacobian (mpnnEval M r) i j‖ ≤ (K ^ r) i j
   induction r generalizing i j with
   | zero =>
-    let P := ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : V ↦ EuclideanSpace ℝ (Fin d)) i
-    have hproj : HasFDerivAt (fun X : V → EuclideanSpace ℝ (Fin d) ↦ mpnnEval M 0 X i) P 0 := by
-      rw [show (fun X : V → EuclideanSpace ℝ (Fin d) ↦ mpnnEval M 0 X i) = P from by
+    let P := ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : V ↦ EuclideanSpace ℝ (Fin (dims 0))) i
+    have hproj :
+        HasFDerivAt (fun X : V → EuclideanSpace ℝ (Fin (dims 0)) ↦ mpnnEval M 0 X i) P 0 := by
+      rw [show (fun X : V → EuclideanSpace ℝ (Fin (dims 0)) ↦ mpnnEval M 0 X i) = P from by
         ext X p; simp [P, mpnnEval_zero]]
       exact P.hasFDerivAt
     rw [pow_zero, nodeBlockJacobian_def, hproj.fderiv]
     by_cases hij : i = j
     · subst hij
-      rw [show P.comp (ContinuousLinearMap.single ℝ (fun _ : V ↦ EuclideanSpace ℝ (Fin d)) i) =
+      rw [show P.comp
+            (ContinuousLinearMap.single ℝ (fun _ : V ↦ EuclideanSpace ℝ (Fin (dims 0))) i) =
           ContinuousLinearMap.id ℝ _ from by ext v p; simp [P], Matrix.one_apply_eq]
       exact ContinuousLinearMap.norm_id_le
-    · rw [show P.comp (ContinuousLinearMap.single ℝ (fun _ : V ↦ EuclideanSpace ℝ (Fin d)) j) =
+    · rw [show P.comp
+            (ContinuousLinearMap.single ℝ (fun _ : V ↦ EuclideanSpace ℝ (Fin (dims 0))) j) =
           0 from by ext v p; simp [P, hij], norm_zero, Matrix.one_apply_ne hij]
   | succ r ih =>
     have hr_lt : r < ℓ := Nat.lt_of_succ_le hr
-    let E := EuclideanSpace ℝ (Fin d)
-    let D : V → (V → E) →L[ℝ] E := fun l ↦ fderiv ℝ (fun X ↦ mpnnEval M r X l) 0
+    let E₀ := EuclideanSpace ℝ (Fin (dims 0))
+    let Er := EuclideanSpace ℝ (Fin (dims r))
+    let Er1 := EuclideanSpace ℝ (Fin (dims (r + 1)))
+    let Mr1 := EuclideanSpace ℝ (Fin (msgDims (r + 1)))
+    let D : V → (V → E₀) →L[ℝ] Er := fun l ↦ fderiv ℝ (fun X ↦ mpnnEval M r X l) 0
     have hD : ∀ l : V, HasFDerivAt (fun X ↦ mpnnEval M r X l) (D l) 0 := fun l ↦
       (differentiableAt_mpnnEval M ℓ hU_diff hM_diff hr_lt.le l).hasFDerivAt
-    let B₁ : V → E →L[ℝ] E := fun m ↦
+    let B₁ : V → Er →L[ℝ] Mr1 := fun m ↦
       (fderiv ℝ (Function.uncurry (M.msgFun (r + 1))) (mpnnEval M r 0 i, mpnnEval M r 0 m)).comp
-        (ContinuousLinearMap.inl ℝ E E)
-    let B₂ : V → E →L[ℝ] E := fun m ↦
+        (ContinuousLinearMap.inl ℝ Er Er)
+    let B₂ : V → Er →L[ℝ] Mr1 := fun m ↦
       (fderiv ℝ (Function.uncurry (M.msgFun (r + 1))) (mpnnEval M r 0 i, mpnnEval M r 0 m)).comp
-        (ContinuousLinearMap.inr ℝ E E)
+        (ContinuousLinearMap.inr ℝ Er Er)
     have hagg : HasFDerivAt
         (fun X ↦ ∑ m : V, M.shift i m • M.msgFun (r + 1) (mpnnEval M r X i) (mpnnEval M r X m))
         (∑ m : V, M.shift i m • ((B₁ m).comp (D i) + (B₂ m).comp (D m))) 0 := by
       simpa using HasFDerivAt.fun_sum fun m _ ↦
         (hasFDerivAt_uncurry_comp (hM_diff r hr_lt i m) (hD i) (hD m)).const_smul (M.shift i m)
-    let DU : E × E →L[ℝ] E := fderiv ℝ (Function.uncurry (M.updateFun (r + 1)))
+    let DU : Er × Mr1 →L[ℝ] Er1 := fderiv ℝ (Function.uncurry (M.updateFun (r + 1)))
       (mpnnEval M r 0 i, ∑ m : V, M.shift i m • M.msgFun (r + 1) (mpnnEval M r 0 i)
         (mpnnEval M r 0 m))
-    let A₁ : E →L[ℝ] E := DU.comp (ContinuousLinearMap.inl ℝ E E)
-    let A₂ : E →L[ℝ] E := DU.comp (ContinuousLinearMap.inr ℝ E E)
+    let A₁ : Er →L[ℝ] Er1 := DU.comp (ContinuousLinearMap.inl ℝ Er Mr1)
+    let A₂ : Mr1 →L[ℝ] Er1 := DU.comp (ContinuousLinearMap.inr ℝ Er Mr1)
     have hfull : HasFDerivAt (fun X ↦ mpnnEval M (r + 1) X i)
         (A₁.comp (D i) + A₂.comp (∑ m : V, M.shift i m •
           ((B₁ m).comp (D i) + (B₂ m).comp (D m)))) 0 := by
@@ -275,8 +289,8 @@ theorem norm_nodeBlockJacobian_mpnnEval_le {r : ℕ} (hr : r ≤ ℓ) (i j : V) 
       intro v
       simp [nodeBlockJacobian_def, D, map_sum, Finset.sum_add_distrib, add_assoc]
       rfl
-    have hcomp_le : ∀ {F₁ F₂ : E →L[ℝ] E} {c₁ c₂ : ℝ},
-        ‖F₁‖ ≤ c₁ → ‖F₂‖ ≤ c₂ → 0 ≤ c₁ → ∀ T : E →L[ℝ] E,
+    have hcomp_le : ∀ {F₁ : Mr1 →L[ℝ] Er1} {F₂ : Er →L[ℝ] Mr1} {c₁ c₂ : ℝ},
+        ‖F₁‖ ≤ c₁ → ‖F₂‖ ≤ c₂ → 0 ≤ c₁ → ∀ T : E₀ →L[ℝ] Er,
           ‖F₁.comp (F₂.comp T)‖ ≤ c₁ * c₂ * ‖T‖ := fun hF₁ hF₂ hc₁ T ↦ by
       rw [mul_assoc]
       exact (ContinuousLinearMap.opNorm_comp_le _ _).trans (mul_le_mul hF₁
@@ -334,7 +348,7 @@ theorem norm_nodeBlockJacobian_mpnnEval_le {r : ℕ} (hr : r ≤ ℓ) (i j : V) 
 
 /-- Corrected `lemma:full_jacobian` (`main.tex:1524–1561`, `L1569`): entrywise bound on
 `|∂(H_{ip}^{(ℓ)}) / ∂(X_{jq})|` at `X = 0` by `(K ^ ℓ)_{ij}`. -/
-theorem abs_nodeMapPartial_mpnnEval_le (i j : V) (p q : Fin d) :
+theorem abs_nodeMapPartial_mpnnEval_le (i j : V) (p : Fin (dims ℓ)) (q : Fin (dims 0)) :
     |nodeMapPartial (mpnnEval M ℓ) i j p q| ≤
       (mpnnJacobianBoundMatrix M α₁ α₂ β₁ β₂ ^ ℓ) i j :=
   (abs_nodeMapPartial_le_norm_nodeBlockJacobian
@@ -365,21 +379,23 @@ theorem smul_one_add_smul_pow {V : Type*} [Fintype V] [DecidableEq V]
   simp only [Matrix.smul_apply, smul_eq_mul]; ring
 
 /-- Anisotropic effective shift matrix `Ahat + diag(Ahat 1)`. -/
-noncomputable def anisotropicShift {V : Type*} [Fintype V] [DecidableEq V] {d : ℕ}
-    (M : MPNNModel V d) : Matrix V V ℝ :=
+noncomputable def anisotropicShift {V : Type*} [Fintype V] [DecidableEq V] {dims msgDims : ℕ → ℕ}
+    (M : MPNNModel V dims msgDims) : Matrix V V ℝ :=
   M.shift + Matrix.diagonal (M.shift *ᵥ 1)
 
-theorem anisotropicShift_def {V : Type*} [Fintype V] [DecidableEq V] {d : ℕ}
-    (M : MPNNModel V d) : anisotropicShift M = M.shift + Matrix.diagonal (M.shift *ᵥ 1) := by
-  unfold anisotropicShift; rfl
+theorem anisotropicShift_def {V : Type*} [Fintype V] [DecidableEq V] {dims msgDims : ℕ → ℕ}
+    (M : MPNNModel V dims msgDims) :
+    anisotropicShift M = M.shift + Matrix.diagonal (M.shift *ᵥ 1) := by
+  unfold anisotropicShift
+  exact (rfl : M.shift + Matrix.diagonal (M.shift *ᵥ 1) = _)
 
-theorem anisotropicShift_apply {V : Type*} [Fintype V] [DecidableEq V] {d : ℕ}
-    (M : MPNNModel V d) (i j : V) :
+theorem anisotropicShift_apply {V : Type*} [Fintype V] [DecidableEq V] {dims msgDims : ℕ → ℕ}
+    (M : MPNNModel V dims msgDims) (i j : V) :
     anisotropicShift M i j = M.shift i j + if i = j then ∑ l : V, M.shift i l else 0 := by
-  rw [anisotropicShift_def]; simp [Matrix.diagonal_apply, Matrix.mulVec, dotProduct]
+  rw [anisotropicShift_def M]; simp [Matrix.diagonal_apply, Matrix.mulVec, dotProduct]
 
-theorem anisotropicShift_nonneg {V : Type*} [Fintype V] [DecidableEq V] {d : ℕ}
-    {M : MPNNModel V d} (hshift : ∀ i l : V, 0 ≤ M.shift i l) (i j : V) :
+theorem anisotropicShift_nonneg {V : Type*} [Fintype V] [DecidableEq V] {dims msgDims : ℕ → ℕ}
+    {M : MPNNModel V dims msgDims} (hshift : ∀ i l : V, 0 ≤ M.shift i l) (i j : V) :
     0 ≤ anisotropicShift M i j := by
   rw [anisotropicShift_apply]
   refine add_nonneg (hshift i j) ?_
@@ -387,20 +403,20 @@ theorem anisotropicShift_nonneg {V : Type*} [Fintype V] [DecidableEq V] {d : ℕ
   · exact Finset.sum_nonneg fun l _ ↦ hshift i l
   · exact le_rfl
 
-theorem anisotropicShift_isSymm {V : Type*} [Fintype V] [DecidableEq V] {d : ℕ}
-    {M : MPNNModel V d} (hS : M.shift.IsSymm) : (anisotropicShift M).IsSymm := by
+theorem anisotropicShift_isSymm {V : Type*} [Fintype V] [DecidableEq V] {dims msgDims : ℕ → ℕ}
+    {M : MPNNModel V dims msgDims} (hS : M.shift.IsSymm) : (anisotropicShift M).IsSymm := by
   rw [anisotropicShift_def]; exact hS.add (Matrix.isSymm_diagonal _)
 
 theorem mpnnJacobianBoundMatrix_eq_anisotropicShift {V : Type*} [Fintype V] [DecidableEq V]
-    {d : ℕ} (M : MPNNModel V d) (α₁ α₂ β : ℝ) :
+    {dims msgDims : ℕ → ℕ} (M : MPNNModel V dims msgDims) (α₁ α₂ β : ℝ) :
     mpnnJacobianBoundMatrix M α₁ α₂ β β = α₁ • 1 + (α₂ * β) • anisotropicShift M := by
-  rw [mpnnJacobianBoundMatrix_def, anisotropicShift_def]
+  rw [mpnnJacobianBoundMatrix_def M, anisotropicShift_def M]
   ext i j; simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]; ring
 
 theorem mpnnJacobianBoundMatrix_eq_isotropic {V : Type*} [Fintype V] [DecidableEq V]
-    {d : ℕ} (M : MPNNModel V d) (α₁ α₂ β : ℝ) :
+    {dims msgDims : ℕ → ℕ} (M : MPNNModel V dims msgDims) (α₁ α₂ β : ℝ) :
     mpnnJacobianBoundMatrix M α₁ α₂ 0 β = α₁ • 1 + (α₂ * β) • M.shift := by
-  rw [mpnnJacobianBoundMatrix_def]
+  rw [mpnnJacobianBoundMatrix_def M]
   ext i j; simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]; ring
 
 private theorem pow_smul_one_add_smul_apply_nonneg {V : Type*} [Fintype V] [DecidableEq V]
@@ -433,10 +449,11 @@ private theorem pow_smul_one_add_smul_mul_eq {V : Type*} [Fintype V] [DecidableE
   ring
 
 private theorem abs_signalSensitivity_le_of_bound {V κ : Type*} [Fintype V] [DecidableEq V]
-    [DecidableEq κ] {d : ℕ} {H : (V → EuclideanSpace ℝ (Fin d)) → (V → EuclideanSpace ℝ (Fin d))}
-    {y : V → κ} {S : Matrix V V ℝ} {ℓ : ℕ} {α₁ c : ℝ} {i : V} {p q r : Fin d}
+    [DecidableEq κ] {dIn dOut : ℕ}
+    {H : (V → EuclideanSpace ℝ (Fin dIn)) → (V → EuclideanSpace ℝ (Fin dOut))}
+    {y : V → κ} {S : Matrix V V ℝ} {ℓ : ℕ} {α₁ c : ℝ} {i : V} {p : Fin dOut} {q r : Fin dIn}
     (hα₁ : 0 ≤ α₁) (hc : 0 ≤ c) (hS : ∀ a b : V, 0 ≤ S a b)
-    (hbound : ∀ j : V, ∀ pq : Fin d,
+    (hbound : ∀ j : V, ∀ pq : Fin dIn,
       |nodeMapPartial H i j p pq| ≤ ((α₁ • (1 : Matrix V V ℝ) + c • S) ^ ℓ) i j) :
     |signalSensitivity H y i p q r| ≤
       ∑ s ∈ Finset.range (ℓ + 1), ∑ t ∈ Finset.range (ℓ + 1),
@@ -460,10 +477,11 @@ private theorem abs_signalSensitivity_le_of_bound {V κ : Type*} [Fintype V] [De
   exact Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun k _ ↦ by ring
 
 private theorem abs_globalSensitivity_le_of_bound {V : Type*} [Fintype V] [DecidableEq V]
-    {d : ℕ} {H : (V → EuclideanSpace ℝ (Fin d)) → (V → EuclideanSpace ℝ (Fin d))}
-    {S : Matrix V V ℝ} {ℓ : ℕ} {α₁ c : ℝ} {i : V} {p q r : Fin d}
+    {dIn dOut : ℕ}
+    {H : (V → EuclideanSpace ℝ (Fin dIn)) → (V → EuclideanSpace ℝ (Fin dOut))}
+    {S : Matrix V V ℝ} {ℓ : ℕ} {α₁ c : ℝ} {i : V} {p : Fin dOut} {q r : Fin dIn}
     (hα₁ : 0 ≤ α₁) (hc : 0 ≤ c) (hS : ∀ a b : V, 0 ≤ S a b)
-    (hbound : ∀ j : V, ∀ pq : Fin d,
+    (hbound : ∀ j : V, ∀ pq : Fin dIn,
       |nodeMapPartial H i j p pq| ≤ ((α₁ • (1 : Matrix V V ℝ) + c • S) ^ ℓ) i j) :
     |globalSensitivity H i p q r| ≤
       ∑ s ∈ Finset.range (ℓ + 1), ∑ t ∈ Finset.range (ℓ + 1),
@@ -475,10 +493,11 @@ private theorem abs_globalSensitivity_le_of_bound {V : Type*} [Fintype V] [Decid
     totalBottleneckScore_def] using h
 
 private theorem abs_noiseSensitivity_le_of_bound {V : Type*} [Fintype V] [DecidableEq V]
-    {d : ℕ} {H : (V → EuclideanSpace ℝ (Fin d)) → (V → EuclideanSpace ℝ (Fin d))}
-    {S : Matrix V V ℝ} {ℓ : ℕ} {α₁ c : ℝ} {i : V} {p q r : Fin d}
+    {dIn dOut : ℕ}
+    {H : (V → EuclideanSpace ℝ (Fin dIn)) → (V → EuclideanSpace ℝ (Fin dOut))}
+    {S : Matrix V V ℝ} {ℓ : ℕ} {α₁ c : ℝ} {i : V} {p : Fin dOut} {q r : Fin dIn}
     (hα₁ : 0 ≤ α₁) (hc : 0 ≤ c) (hS : ∀ a b : V, 0 ≤ S a b)
-    (hbound : ∀ j : V, ∀ pq : Fin d,
+    (hbound : ∀ j : V, ∀ pq : Fin dIn,
       |nodeMapPartial H i j p pq| ≤ ((α₁ • (1 : Matrix V V ℝ) + c • S) ^ ℓ) i j) :
     |noiseSensitivity H i p q r| ≤
       ∑ s ∈ Finset.range (ℓ + 1), ∑ t ∈ Finset.range (ℓ + 1),
@@ -618,17 +637,22 @@ private theorem avg_symm_vandermonde {V : Type*} [Fintype V] [DecidableEq V]
   exact sum_choose_mul_choose_vandermonde ℓ α₁ c h
 
 /-- Source-independent message functions have vanishing `∇₁ M_{r+1}`. -/
-theorem fderiv_msgFun_inl_le_zero_of_indep {V : Type*} [Fintype V] {d : ℕ}
-    (M : MPNNModel V d) (ℓ : ℕ)
-    (hiso : ∀ r < ℓ, ∀ h₁ h₂ h', M.msgFun (r + 1) h₁ h' = M.msgFun (r + 1) h₂ h')
+theorem fderiv_msgFun_inl_le_zero_of_indep {V : Type*} [Fintype V] {dims msgDims : ℕ → ℕ}
+    (M : MPNNModel V dims msgDims) (ℓ : ℕ)
+    (hiso : ∀ r < ℓ, ∀ h₁ h₂ h' : EuclideanSpace ℝ (Fin (dims r)),
+      M.msgFun (r + 1) h₁ h' = M.msgFun (r + 1) h₂ h')
     (hM_diff : ∀ r < ℓ, ∀ i l : V, DifferentiableAt ℝ (Function.uncurry (M.msgFun (r + 1)))
       (mpnnEval M r 0 i, mpnnEval M r 0 l)) :
     ∀ r < ℓ, ∀ i l : V,
       ‖(fderiv ℝ (Function.uncurry (M.msgFun (r + 1)))
           (mpnnEval M r 0 i, mpnnEval M r 0 l)).comp
-          (ContinuousLinearMap.inl ℝ (EuclideanSpace ℝ (Fin d))
-            (EuclideanSpace ℝ (Fin d)))‖ ≤ 0 := fun r hr i l ↦ by
-  rw [fderiv_uncurry_comp_inl_eq_zero_of_const_fst (hM_diff r hr i l) (hiso r hr), norm_zero]
+          (ContinuousLinearMap.inl ℝ (EuclideanSpace ℝ (Fin (dims r)))
+            (EuclideanSpace ℝ (Fin (dims r))))‖ ≤ 0 := fun r hr i l ↦ by
+  have hzero :=
+    fderiv_uncurry_comp_inl_eq_zero_of_const_fst (E := EuclideanSpace ℝ (Fin (dims r)))
+      (F := EuclideanSpace ℝ (Fin (dims r))) (f := M.msgFun (r + 1)) (hM_diff r hr i l)
+      (hiso r hr)
+  rw [hzero, norm_zero]
 
 /-- When `α₁ = 0`, the double binomial sum collapses to the single `(ℓ, ℓ)` term `c^{2ℓ} f ℓ ℓ`. -/
 theorem sum_choose_zero_pow_eq (ℓ : ℕ) (c : ℝ) (f : ℕ → ℕ → ℝ) :
@@ -666,8 +690,8 @@ theorem sum_choose_zero_pow_single_eq (ℓ : ℕ) (c : ℝ) (f : ℕ → ℝ) :
 
 section AllSensitivityBounds
 
-variable {V : Type*} [Fintype V] [DecidableEq V] {d : ℕ}
-  (M : MPNNModel V d) (ℓ : ℕ) (α₂ β : ℝ) (hα₂ : 0 ≤ α₂) (hβ : 0 ≤ β)
+variable {V : Type*} [Fintype V] [DecidableEq V] {dims msgDims : ℕ → ℕ}
+  (M : MPNNModel V dims msgDims) (ℓ : ℕ) (α₂ β : ℝ) (hα₂ : 0 ≤ α₂) (hβ : 0 ≤ β)
   (hshift : ∀ i l : V, 0 ≤ M.shift i l)
   (hU_diff : ∀ r < ℓ, ∀ i : V, DifferentiableAt ℝ (Function.uncurry (M.updateFun (r + 1)))
     (mpnnEval M r 0 i,
@@ -677,7 +701,8 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {d : ℕ}
   (hU₂ : ∀ r < ℓ, ∀ i : V,
     ‖(fderiv ℝ (Function.uncurry (M.updateFun (r + 1))) (mpnnEval M r 0 i, ∑ m : V,
         M.shift i m • M.msgFun (r + 1) (mpnnEval M r 0 i) (mpnnEval M r 0 m))).comp
-      (ContinuousLinearMap.inr ℝ (EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin d)))‖ ≤ α₂)
+      (ContinuousLinearMap.inr ℝ (EuclideanSpace ℝ (Fin (dims r)))
+        (EuclideanSpace ℝ (Fin (msgDims (r + 1)))))‖ ≤ α₂)
 
 section WithSelfBound
 
@@ -685,23 +710,26 @@ variable (α₁ : ℝ) (hα₁ : 0 ≤ α₁)
   (hU₁ : ∀ r < ℓ, ∀ i : V,
     ‖(fderiv ℝ (Function.uncurry (M.updateFun (r + 1))) (mpnnEval M r 0 i, ∑ m : V,
         M.shift i m • M.msgFun (r + 1) (mpnnEval M r 0 i) (mpnnEval M r 0 m))).comp
-      (ContinuousLinearMap.inl ℝ (EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin d)))‖ ≤ α₁)
+      (ContinuousLinearMap.inl ℝ (EuclideanSpace ℝ (Fin (dims r)))
+        (EuclideanSpace ℝ (Fin (msgDims (r + 1)))))‖ ≤ α₁)
 
 section AnisotropicBounds
 
 variable
   (hM₁ : ∀ r < ℓ, ∀ i l : V,
     ‖(fderiv ℝ (Function.uncurry (M.msgFun (r + 1))) (mpnnEval M r 0 i, mpnnEval M r 0 l)).comp
-      (ContinuousLinearMap.inl ℝ (EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin d)))‖ ≤ β)
+      (ContinuousLinearMap.inl ℝ (EuclideanSpace ℝ (Fin (dims r)))
+        (EuclideanSpace ℝ (Fin (dims r))))‖ ≤ β)
   (hM₂ : ∀ r < ℓ, ∀ i l : V,
     ‖(fderiv ℝ (Function.uncurry (M.msgFun (r + 1))) (mpnnEval M r 0 i, mpnnEval M r 0 l)).comp
-      (ContinuousLinearMap.inr ℝ (EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin d)))‖ ≤ β)
+      (ContinuousLinearMap.inr ℝ (EuclideanSpace ℝ (Fin (dims r)))
+        (EuclideanSpace ℝ (Fin (dims r))))‖ ≤ β)
 
 include hα₂ hβ hshift hU_diff hM_diff hU₂ α₁ hα₁ hU₁ hM₁ hM₂
 
 /-- Anisotropic local signal sensitivity bound (`theorem:general_signal_sensntivity_bound`). -/
 theorem abs_signalSensitivity_mpnnEval_anisotropic_le {κ : Type*} [DecidableEq κ]
-    (y : V → κ) (i : V) (p q r : Fin d) :
+    (y : V → κ) (i : V) (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |signalSensitivity (mpnnEval M ℓ) y i p q r| ≤
       ∑ s ∈ Finset.range (ℓ + 1), ∑ t ∈ Finset.range (ℓ + 1),
         (ℓ.choose s : ℝ) * (ℓ.choose t : ℝ) * α₁ ^ (2 * ℓ - s - t) * (α₂ * β) ^ (s + t) *
@@ -713,7 +741,8 @@ theorem abs_signalSensitivity_mpnnEval_anisotropic_le {κ : Type*} [DecidableEq 
     hU_diff hM_diff hU₁ hU₂ hM₁ hM₂ i j p pq
 
 /-- Anisotropic local global-sensitivity bound (`theorem:general_signal_sensntivity_bound`). -/
-theorem abs_globalSensitivity_mpnnEval_anisotropic_le (i : V) (p q r : Fin d) :
+theorem abs_globalSensitivity_mpnnEval_anisotropic_le
+    (i : V) (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |globalSensitivity (mpnnEval M ℓ) i p q r| ≤
       ∑ s ∈ Finset.range (ℓ + 1), ∑ t ∈ Finset.range (ℓ + 1),
         (ℓ.choose s : ℝ) * (ℓ.choose t : ℝ) * α₁ ^ (2 * ℓ - s - t) * (α₂ * β) ^ (s + t) *
@@ -724,7 +753,8 @@ theorem abs_globalSensitivity_mpnnEval_anisotropic_le (i : V) (p q r : Fin d) :
       α₁ hα₁ hU₁ hM₁ hM₂ (fun _ : V ↦ ()) i p q r
 
 /-- Anisotropic local noise sensitivity bound (`theorem:general_signal_sensntivity_bound`). -/
-theorem abs_noiseSensitivity_mpnnEval_anisotropic_le (i : V) (p q r : Fin d) :
+theorem abs_noiseSensitivity_mpnnEval_anisotropic_le
+    (i : V) (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |noiseSensitivity (mpnnEval M ℓ) i p q r| ≤
       ∑ s ∈ Finset.range (ℓ + 1), ∑ t ∈ Finset.range (ℓ + 1),
         (ℓ.choose s : ℝ) * (ℓ.choose t : ℝ) * α₁ ^ (2 * ℓ - s - t) * (α₂ * β) ^ (s + t) *
@@ -737,7 +767,7 @@ theorem abs_noiseSensitivity_mpnnEval_anisotropic_le (i : V) (p q r : Fin d) :
 
 /-- General (possibly asymmetric shift) anisotropic average signal sensitivity bound. -/
 theorem abs_avgSignalSensitivity_mpnnEval_anisotropic_le {κ : Type*} [DecidableEq κ]
-    (y : V → κ) (p q r : Fin d) :
+    (y : V → κ) (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |avgSignalSensitivity (mpnnEval M ℓ) y p q r| ≤
       ∑ s ∈ Finset.range (ℓ + 1), ∑ t ∈ Finset.range (ℓ + 1),
         (ℓ.choose s : ℝ) * (ℓ.choose t : ℝ) * α₁ ^ (2 * ℓ - s - t) * (α₂ * β) ^ (s + t) *
@@ -749,7 +779,8 @@ theorem abs_avgSignalSensitivity_mpnnEval_anisotropic_le {κ : Type*} [Decidable
     fun s t ↦ inv_card_mul_sum_classBottleneckScore_eq _ s t y
 
 /-- General (possibly asymmetric shift) anisotropic average global sensitivity bound. -/
-theorem abs_avgGlobalSensitivity_mpnnEval_anisotropic_le (p q r : Fin d) :
+theorem abs_avgGlobalSensitivity_mpnnEval_anisotropic_le
+    (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |avgGlobalSensitivity (mpnnEval M ℓ) p q r| ≤
       ∑ s ∈ Finset.range (ℓ + 1), ∑ t ∈ Finset.range (ℓ + 1),
         (ℓ.choose s : ℝ) * (ℓ.choose t : ℝ) * α₁ ^ (2 * ℓ - s - t) * (α₂ * β) ^ (s + t) *
@@ -760,7 +791,8 @@ theorem abs_avgGlobalSensitivity_mpnnEval_anisotropic_le (p q r : Fin d) :
       α₁ hα₁ hU₁ hM₁ hM₂ (fun _ : V ↦ ()) p q r
 
 /-- General (possibly asymmetric shift) anisotropic average noise sensitivity bound. -/
-theorem abs_avgNoiseSensitivity_mpnnEval_anisotropic_le (p q r : Fin d) :
+theorem abs_avgNoiseSensitivity_mpnnEval_anisotropic_le
+    (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |avgNoiseSensitivity (mpnnEval M ℓ) p q r| ≤
       ∑ s ∈ Finset.range (ℓ + 1), ∑ t ∈ Finset.range (ℓ + 1),
         (ℓ.choose s : ℝ) * (ℓ.choose t : ℝ) * α₁ ^ (2 * ℓ - s - t) * (α₂ * β) ^ (s + t) *
@@ -773,7 +805,7 @@ theorem abs_avgNoiseSensitivity_mpnnEval_anisotropic_le (p q r : Fin d) :
 
 /-- Symmetric-shift anisotropic average signal sensitivity bound. -/
 theorem abs_avgSignalSensitivity_mpnnEval_anisotropic_le_of_isSymm {κ : Type*} [DecidableEq κ]
-    (hSymm : M.shift.IsSymm) (y : V → κ) (p q r : Fin d) :
+    (hSymm : M.shift.IsSymm) (y : V → κ) (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |avgSignalSensitivity (mpnnEval M ℓ) y p q r| ≤
       ∑ u ∈ Finset.range (2 * ℓ + 1),
         ((2 * ℓ).choose u : ℝ) * α₁ ^ (2 * ℓ - u) * (α₂ * β) ^ u *
@@ -785,7 +817,7 @@ theorem abs_avgSignalSensitivity_mpnnEval_anisotropic_le_of_isSymm {κ : Type*} 
 
 /-- Symmetric-shift anisotropic average global sensitivity bound. -/
 theorem abs_avgGlobalSensitivity_mpnnEval_anisotropic_le_of_isSymm
-    (hSymm : M.shift.IsSymm) (p q r : Fin d) :
+    (hSymm : M.shift.IsSymm) (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |avgGlobalSensitivity (mpnnEval M ℓ) p q r| ≤
       ∑ u ∈ Finset.range (2 * ℓ + 1),
         ((2 * ℓ).choose u : ℝ) * α₁ ^ (2 * ℓ - u) * (α₂ * β) ^ u *
@@ -797,7 +829,7 @@ theorem abs_avgGlobalSensitivity_mpnnEval_anisotropic_le_of_isSymm
 
 /-- Symmetric-shift anisotropic average noise sensitivity bound. -/
 theorem abs_avgNoiseSensitivity_mpnnEval_anisotropic_le_of_isSymm
-    (hSymm : M.shift.IsSymm) (p q r : Fin d) :
+    (hSymm : M.shift.IsSymm) (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |avgNoiseSensitivity (mpnnEval M ℓ) p q r| ≤
       ∑ u ∈ Finset.range (2 * ℓ + 1),
         ((2 * ℓ).choose u : ℝ) * α₁ ^ (2 * ℓ - u) * (α₂ * β) ^ u *
@@ -814,16 +846,18 @@ section IsotropicBounds
 variable
   (hM₁ : ∀ r < ℓ, ∀ i l : V,
     ‖(fderiv ℝ (Function.uncurry (M.msgFun (r + 1))) (mpnnEval M r 0 i, mpnnEval M r 0 l)).comp
-      (ContinuousLinearMap.inl ℝ (EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin d)))‖ ≤ 0)
+      (ContinuousLinearMap.inl ℝ (EuclideanSpace ℝ (Fin (dims r)))
+        (EuclideanSpace ℝ (Fin (dims r))))‖ ≤ 0)
   (hM₂ : ∀ r < ℓ, ∀ i l : V,
     ‖(fderiv ℝ (Function.uncurry (M.msgFun (r + 1))) (mpnnEval M r 0 i, mpnnEval M r 0 l)).comp
-      (ContinuousLinearMap.inr ℝ (EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin d)))‖ ≤ β)
+      (ContinuousLinearMap.inr ℝ (EuclideanSpace ℝ (Fin (dims r)))
+        (EuclideanSpace ℝ (Fin (dims r))))‖ ≤ β)
 
 include hα₂ hβ hshift hU_diff hM_diff hU₂ α₁ hα₁ hU₁ hM₁ hM₂
 
 /-- Isotropic local signal sensitivity bound (`β₁ = 0`). -/
 theorem abs_signalSensitivity_mpnnEval_isotropic_le {κ : Type*} [DecidableEq κ]
-    (y : V → κ) (i : V) (p q r : Fin d) :
+    (y : V → κ) (i : V) (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |signalSensitivity (mpnnEval M ℓ) y i p q r| ≤
       ∑ s ∈ Finset.range (ℓ + 1), ∑ t ∈ Finset.range (ℓ + 1),
         (ℓ.choose s : ℝ) * (ℓ.choose t : ℝ) * α₁ ^ (2 * ℓ - s - t) * (α₂ * β) ^ (s + t) *
@@ -834,7 +868,8 @@ theorem abs_signalSensitivity_mpnnEval_isotropic_le {κ : Type*} [DecidableEq κ
     hU_diff hM_diff hU₁ hU₂ hM₁ hM₂ i j p pq
 
 /-- Isotropic local global-sensitivity bound (`β₁ = 0`). -/
-theorem abs_globalSensitivity_mpnnEval_isotropic_le (i : V) (p q r : Fin d) :
+theorem abs_globalSensitivity_mpnnEval_isotropic_le
+    (i : V) (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |globalSensitivity (mpnnEval M ℓ) i p q r| ≤
       ∑ s ∈ Finset.range (ℓ + 1), ∑ t ∈ Finset.range (ℓ + 1),
         (ℓ.choose s : ℝ) * (ℓ.choose t : ℝ) * α₁ ^ (2 * ℓ - s - t) * (α₂ * β) ^ (s + t) *
@@ -845,7 +880,8 @@ theorem abs_globalSensitivity_mpnnEval_isotropic_le (i : V) (p q r : Fin d) :
       α₁ hα₁ hU₁ hM₁ hM₂ (fun _ : V ↦ ()) i p q r
 
 /-- Isotropic local noise sensitivity bound (`β₁ = 0`). -/
-theorem abs_noiseSensitivity_mpnnEval_isotropic_le (i : V) (p q r : Fin d) :
+theorem abs_noiseSensitivity_mpnnEval_isotropic_le
+    (i : V) (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |noiseSensitivity (mpnnEval M ℓ) i p q r| ≤
       ∑ s ∈ Finset.range (ℓ + 1), ∑ t ∈ Finset.range (ℓ + 1),
         (ℓ.choose s : ℝ) * (ℓ.choose t : ℝ) * α₁ ^ (2 * ℓ - s - t) * (α₂ * β) ^ (s + t) *
@@ -857,7 +893,7 @@ theorem abs_noiseSensitivity_mpnnEval_isotropic_le (i : V) (p q r : Fin d) :
 
 /-- General (possibly asymmetric shift) isotropic average signal sensitivity bound. -/
 theorem abs_avgSignalSensitivity_mpnnEval_isotropic_le {κ : Type*} [DecidableEq κ]
-    (y : V → κ) (p q r : Fin d) :
+    (y : V → κ) (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |avgSignalSensitivity (mpnnEval M ℓ) y p q r| ≤
       ∑ s ∈ Finset.range (ℓ + 1), ∑ t ∈ Finset.range (ℓ + 1),
         (ℓ.choose s : ℝ) * (ℓ.choose t : ℝ) * α₁ ^ (2 * ℓ - s - t) * (α₂ * β) ^ (s + t) *
@@ -869,7 +905,8 @@ theorem abs_avgSignalSensitivity_mpnnEval_isotropic_le {κ : Type*} [DecidableEq
     fun s t ↦ inv_card_mul_sum_classBottleneckScore_eq _ s t y
 
 /-- General (possibly asymmetric shift) isotropic average global sensitivity bound. -/
-theorem abs_avgGlobalSensitivity_mpnnEval_isotropic_le (p q r : Fin d) :
+theorem abs_avgGlobalSensitivity_mpnnEval_isotropic_le
+    (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |avgGlobalSensitivity (mpnnEval M ℓ) p q r| ≤
       ∑ s ∈ Finset.range (ℓ + 1), ∑ t ∈ Finset.range (ℓ + 1),
         (ℓ.choose s : ℝ) * (ℓ.choose t : ℝ) * α₁ ^ (2 * ℓ - s - t) * (α₂ * β) ^ (s + t) *
@@ -880,7 +917,8 @@ theorem abs_avgGlobalSensitivity_mpnnEval_isotropic_le (p q r : Fin d) :
       α₁ hα₁ hU₁ hM₁ hM₂ (fun _ : V ↦ ()) p q r
 
 /-- General (possibly asymmetric shift) isotropic average noise sensitivity bound. -/
-theorem abs_avgNoiseSensitivity_mpnnEval_isotropic_le (p q r : Fin d) :
+theorem abs_avgNoiseSensitivity_mpnnEval_isotropic_le
+    (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |avgNoiseSensitivity (mpnnEval M ℓ) p q r| ≤
       ∑ s ∈ Finset.range (ℓ + 1), ∑ t ∈ Finset.range (ℓ + 1),
         (ℓ.choose s : ℝ) * (ℓ.choose t : ℝ) * α₁ ^ (2 * ℓ - s - t) * (α₂ * β) ^ (s + t) *
@@ -893,7 +931,7 @@ theorem abs_avgNoiseSensitivity_mpnnEval_isotropic_le (p q r : Fin d) :
 
 /-- Symmetric-shift average signal sensitivity bound (`corollary:avg_sensitivity_bounds`). -/
 theorem abs_avgSignalSensitivity_mpnnEval_isotropic_le_of_isSymm {κ : Type*} [DecidableEq κ]
-    (hSymm : M.shift.IsSymm) (y : V → κ) (p q r : Fin d) :
+    (hSymm : M.shift.IsSymm) (y : V → κ) (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |avgSignalSensitivity (mpnnEval M ℓ) y p q r| ≤
       ∑ u ∈ Finset.range (2 * ℓ + 1),
         ((2 * ℓ).choose u : ℝ) * α₁ ^ (2 * ℓ - u) * (α₂ * β) ^ u *
@@ -905,7 +943,7 @@ theorem abs_avgSignalSensitivity_mpnnEval_isotropic_le_of_isSymm {κ : Type*} [D
 
 /-- Symmetric-shift average global sensitivity bound (`corollary:avg_sensitivity_bounds`). -/
 theorem abs_avgGlobalSensitivity_mpnnEval_isotropic_le_of_isSymm
-    (hSymm : M.shift.IsSymm) (p q r : Fin d) :
+    (hSymm : M.shift.IsSymm) (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |avgGlobalSensitivity (mpnnEval M ℓ) p q r| ≤
       ∑ u ∈ Finset.range (2 * ℓ + 1),
         ((2 * ℓ).choose u : ℝ) * α₁ ^ (2 * ℓ - u) * (α₂ * β) ^ u *
@@ -917,7 +955,7 @@ theorem abs_avgGlobalSensitivity_mpnnEval_isotropic_le_of_isSymm
 
 /-- Symmetric-shift average noise sensitivity bound (`corollary:avg_sensitivity_bounds`). -/
 theorem abs_avgNoiseSensitivity_mpnnEval_isotropic_le_of_isSymm
-    (hSymm : M.shift.IsSymm) (p q r : Fin d) :
+    (hSymm : M.shift.IsSymm) (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |avgNoiseSensitivity (mpnnEval M ℓ) p q r| ≤
       ∑ u ∈ Finset.range (2 * ℓ + 1),
         ((2 * ℓ).choose u : ℝ) * α₁ ^ (2 * ℓ - u) * (α₂ * β) ^ u *
@@ -931,16 +969,19 @@ end IsotropicBounds
 
 section IsotropicMsgIndep
 
-variable (hiso : ∀ r < ℓ, ∀ h₁ h₂ h', M.msgFun (r + 1) h₁ h' = M.msgFun (r + 1) h₂ h')
+variable
+  (hiso : ∀ r < ℓ, ∀ h₁ h₂ h' : EuclideanSpace ℝ (Fin (dims r)),
+    M.msgFun (r + 1) h₁ h' = M.msgFun (r + 1) h₂ h')
   (hM₂ : ∀ r < ℓ, ∀ i l : V,
     ‖(fderiv ℝ (Function.uncurry (M.msgFun (r + 1))) (mpnnEval M r 0 i, mpnnEval M r 0 l)).comp
-      (ContinuousLinearMap.inr ℝ (EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin d)))‖ ≤ β)
+      (ContinuousLinearMap.inr ℝ (EuclideanSpace ℝ (Fin (dims r)))
+        (EuclideanSpace ℝ (Fin (dims r))))‖ ≤ β)
 
 include hα₂ hβ hshift hiso hU_diff hM_diff hU₂ α₁ hα₁ hU₁ hM₂
 
 /-- Isotropic local signal sensitivity bound when `M.msgFun` is source-independent. -/
 theorem abs_signalSensitivity_mpnnEval_isotropic_le_of_msgFun_indep {κ : Type*} [DecidableEq κ]
-    (y : V → κ) (i : V) (p q r : Fin d) :
+    (y : V → κ) (i : V) (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |signalSensitivity (mpnnEval M ℓ) y i p q r| ≤
       ∑ s ∈ Finset.range (ℓ + 1), ∑ t ∈ Finset.range (ℓ + 1),
         (ℓ.choose s : ℝ) * (ℓ.choose t : ℝ) * α₁ ^ (2 * ℓ - s - t) * (α₂ * β) ^ (s + t) *
@@ -949,7 +990,8 @@ theorem abs_signalSensitivity_mpnnEval_isotropic_le_of_msgFun_indep {κ : Type*}
     α₁ hα₁ hU₁ (fderiv_msgFun_inl_le_zero_of_indep M ℓ hiso hM_diff) hM₂ y i p q r
 
 /-- Isotropic local global-sensitivity bound when `M.msgFun` is source-independent. -/
-theorem abs_globalSensitivity_mpnnEval_isotropic_le_of_msgFun_indep (i : V) (p q r : Fin d) :
+theorem abs_globalSensitivity_mpnnEval_isotropic_le_of_msgFun_indep
+    (i : V) (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |globalSensitivity (mpnnEval M ℓ) i p q r| ≤
       ∑ s ∈ Finset.range (ℓ + 1), ∑ t ∈ Finset.range (ℓ + 1),
         (ℓ.choose s : ℝ) * (ℓ.choose t : ℝ) * α₁ ^ (2 * ℓ - s - t) * (α₂ * β) ^ (s + t) *
@@ -958,7 +1000,8 @@ theorem abs_globalSensitivity_mpnnEval_isotropic_le_of_msgFun_indep (i : V) (p q
     α₁ hα₁ hU₁ (fderiv_msgFun_inl_le_zero_of_indep M ℓ hiso hM_diff) hM₂ i p q r
 
 /-- Isotropic local noise sensitivity bound when `M.msgFun` is source-independent. -/
-theorem abs_noiseSensitivity_mpnnEval_isotropic_le_of_msgFun_indep (i : V) (p q r : Fin d) :
+theorem abs_noiseSensitivity_mpnnEval_isotropic_le_of_msgFun_indep
+    (i : V) (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |noiseSensitivity (mpnnEval M ℓ) i p q r| ≤
       ∑ s ∈ Finset.range (ℓ + 1), ∑ t ∈ Finset.range (ℓ + 1),
         (ℓ.choose s : ℝ) * (ℓ.choose t : ℝ) * α₁ ^ (2 * ℓ - s - t) * (α₂ * β) ^ (s + t) *
@@ -968,7 +1011,8 @@ theorem abs_noiseSensitivity_mpnnEval_isotropic_le_of_msgFun_indep (i : V) (p q 
 
 /-- Symmetric-shift average signal sensitivity bound under source-independent `M.msgFun`. -/
 theorem abs_avgSignalSensitivity_mpnnEval_isotropic_le_of_isSymm_of_msgFun_indep
-    {κ : Type*} [DecidableEq κ] (hSymm : M.shift.IsSymm) (y : V → κ) (p q r : Fin d) :
+    {κ : Type*} [DecidableEq κ] (hSymm : M.shift.IsSymm) (y : V → κ)
+    (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |avgSignalSensitivity (mpnnEval M ℓ) y p q r| ≤
       ∑ u ∈ Finset.range (2 * ℓ + 1),
         ((2 * ℓ).choose u : ℝ) * α₁ ^ (2 * ℓ - u) * (α₂ * β) ^ u *
@@ -979,7 +1023,7 @@ theorem abs_avgSignalSensitivity_mpnnEval_isotropic_le_of_isSymm_of_msgFun_indep
 
 /-- Symmetric-shift average global sensitivity bound under source-independent `M.msgFun`. -/
 theorem abs_avgGlobalSensitivity_mpnnEval_isotropic_le_of_isSymm_of_msgFun_indep
-    (hSymm : M.shift.IsSymm) (p q r : Fin d) :
+    (hSymm : M.shift.IsSymm) (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |avgGlobalSensitivity (mpnnEval M ℓ) p q r| ≤
       ∑ u ∈ Finset.range (2 * ℓ + 1),
         ((2 * ℓ).choose u : ℝ) * α₁ ^ (2 * ℓ - u) * (α₂ * β) ^ u *
@@ -990,7 +1034,7 @@ theorem abs_avgGlobalSensitivity_mpnnEval_isotropic_le_of_isSymm_of_msgFun_indep
 
 /-- Symmetric-shift average noise sensitivity bound under source-independent `M.msgFun`. -/
 theorem abs_avgNoiseSensitivity_mpnnEval_isotropic_le_of_isSymm_of_msgFun_indep
-    (hSymm : M.shift.IsSymm) (p q r : Fin d) :
+    (hSymm : M.shift.IsSymm) (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |avgNoiseSensitivity (mpnnEval M ℓ) p q r| ≤
       ∑ u ∈ Finset.range (2 * ℓ + 1),
         ((2 * ℓ).choose u : ℝ) * α₁ ^ (2 * ℓ - u) * (α₂ * β) ^ u *
@@ -1011,19 +1055,22 @@ variable
   (hU₁ : ∀ r < ℓ, ∀ i : V,
     ‖(fderiv ℝ (Function.uncurry (M.updateFun (r + 1))) (mpnnEval M r 0 i, ∑ m : V,
         M.shift i m • M.msgFun (r + 1) (mpnnEval M r 0 i) (mpnnEval M r 0 m))).comp
-      (ContinuousLinearMap.inl ℝ (EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin d)))‖ ≤ 0)
+      (ContinuousLinearMap.inl ℝ (EuclideanSpace ℝ (Fin (dims r)))
+        (EuclideanSpace ℝ (Fin (msgDims (r + 1)))))‖ ≤ 0)
   (hM₁ : ∀ r < ℓ, ∀ i l : V,
     ‖(fderiv ℝ (Function.uncurry (M.msgFun (r + 1))) (mpnnEval M r 0 i, mpnnEval M r 0 l)).comp
-      (ContinuousLinearMap.inl ℝ (EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin d)))‖ ≤ 0)
+      (ContinuousLinearMap.inl ℝ (EuclideanSpace ℝ (Fin (dims r)))
+        (EuclideanSpace ℝ (Fin (dims r))))‖ ≤ 0)
   (hM₂ : ∀ r < ℓ, ∀ i l : V,
     ‖(fderiv ℝ (Function.uncurry (M.msgFun (r + 1))) (mpnnEval M r 0 i, mpnnEval M r 0 l)).comp
-      (ContinuousLinearMap.inr ℝ (EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin d)))‖ ≤ β)
+      (ContinuousLinearMap.inr ℝ (EuclideanSpace ℝ (Fin (dims r)))
+        (EuclideanSpace ℝ (Fin (dims r))))‖ ≤ β)
 
 include hα₂ hβ hshift hU_diff hM_diff hU₂ hU₁ hM₁ hM₂
 
 /-- Collapsed isotropic signal sensitivity bound when `α₁ = 0`. -/
 theorem abs_signalSensitivity_mpnnEval_isotropic_zero_self_le {κ : Type*} [DecidableEq κ]
-    (y : V → κ) (i : V) (p q r : Fin d) :
+    (y : V → κ) (i : V) (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |signalSensitivity (mpnnEval M ℓ) y i p q r| ≤
       (α₂ * β) ^ (2 * ℓ) * classBottleneckScore M.shift ℓ ℓ y i :=
   (abs_signalSensitivity_mpnnEval_isotropic_le M ℓ α₂ β hα₂ hβ hshift hU_diff hM_diff hU₂
@@ -1031,7 +1078,8 @@ theorem abs_signalSensitivity_mpnnEval_isotropic_zero_self_le {κ : Type*} [Deci
     (sum_choose_zero_pow_eq ℓ (α₂ * β) (fun s t ↦ classBottleneckScore M.shift s t y i))
 
 /-- Collapsed isotropic global sensitivity bound when `α₁ = 0`. -/
-theorem abs_globalSensitivity_mpnnEval_isotropic_zero_self_le (i : V) (p q r : Fin d) :
+theorem abs_globalSensitivity_mpnnEval_isotropic_zero_self_le
+    (i : V) (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |globalSensitivity (mpnnEval M ℓ) i p q r| ≤
       (α₂ * β) ^ (2 * ℓ) * totalBottleneckScore M.shift ℓ ℓ i :=
   (abs_globalSensitivity_mpnnEval_isotropic_le M ℓ α₂ β hα₂ hβ hshift hU_diff hM_diff hU₂
@@ -1039,7 +1087,8 @@ theorem abs_globalSensitivity_mpnnEval_isotropic_zero_self_le (i : V) (p q r : F
     (sum_choose_zero_pow_eq ℓ (α₂ * β) (fun s t ↦ totalBottleneckScore M.shift s t i))
 
 /-- Collapsed isotropic noise sensitivity bound when `α₁ = 0`. -/
-theorem abs_noiseSensitivity_mpnnEval_isotropic_zero_self_le (i : V) (p q r : Fin d) :
+theorem abs_noiseSensitivity_mpnnEval_isotropic_zero_self_le
+    (i : V) (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |noiseSensitivity (mpnnEval M ℓ) i p q r| ≤
       (α₂ * β) ^ (2 * ℓ) * selfBottleneckScore M.shift ℓ ℓ i :=
   (abs_noiseSensitivity_mpnnEval_isotropic_le M ℓ α₂ β hα₂ hβ hshift hU_diff hM_diff hU₂
@@ -1048,7 +1097,8 @@ theorem abs_noiseSensitivity_mpnnEval_isotropic_zero_self_le (i : V) (p q r : Fi
 
 /-- Collapsed symmetric-shift isotropic average signal sensitivity bound when `α₁ = 0`. -/
 theorem abs_avgSignalSensitivity_mpnnEval_isotropic_zero_self_le_of_isSymm
-    {κ : Type*} [DecidableEq κ] (hSymm : M.shift.IsSymm) (y : V → κ) (p q r : Fin d) :
+    {κ : Type*} [DecidableEq κ] (hSymm : M.shift.IsSymm) (y : V → κ)
+    (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |avgSignalSensitivity (mpnnEval M ℓ) y p q r| ≤
       (α₂ * β) ^ (2 * ℓ) * higherOrderHomophily M.shift (2 * ℓ) y :=
   (abs_avgSignalSensitivity_mpnnEval_isotropic_le_of_isSymm M ℓ α₂ β hα₂ hβ hshift
@@ -1057,7 +1107,7 @@ theorem abs_avgSignalSensitivity_mpnnEval_isotropic_zero_self_le_of_isSymm
 
 /-- Collapsed symmetric-shift isotropic average global sensitivity bound when `α₁ = 0`. -/
 theorem abs_avgGlobalSensitivity_mpnnEval_isotropic_zero_self_le_of_isSymm
-    (hSymm : M.shift.IsSymm) (p q r : Fin d) :
+    (hSymm : M.shift.IsSymm) (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |avgGlobalSensitivity (mpnnEval M ℓ) p q r| ≤
       (α₂ * β) ^ (2 * ℓ) * higherOrderTotalConn M.shift (2 * ℓ) :=
   (abs_avgGlobalSensitivity_mpnnEval_isotropic_le_of_isSymm M ℓ α₂ β hα₂ hβ hshift
@@ -1066,7 +1116,7 @@ theorem abs_avgGlobalSensitivity_mpnnEval_isotropic_zero_self_le_of_isSymm
 
 /-- Collapsed symmetric-shift isotropic average noise sensitivity bound when `α₁ = 0`. -/
 theorem abs_avgNoiseSensitivity_mpnnEval_isotropic_zero_self_le_of_isSymm
-    (hSymm : M.shift.IsSymm) (p q r : Fin d) :
+    (hSymm : M.shift.IsSymm) (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |avgNoiseSensitivity (mpnnEval M ℓ) p q r| ≤
       (α₂ * β) ^ (2 * ℓ) * higherOrderSelfConn M.shift (2 * ℓ) :=
   (abs_avgNoiseSensitivity_mpnnEval_isotropic_le_of_isSymm M ℓ α₂ β hα₂ hβ hshift

@@ -1,10 +1,12 @@
-# On the Spectral Analysis of Power Graph of Dihedral Groups (`arXiv:2502.19914v1`)
+# On the Spectral Analysis of Power Graph of Dihedral Groups (`arXiv:2502.19914v2`)
 
-Formalization in Lean 4 of Basit Auyoob Mir, Fouzul Atik, and Priti Prasanna Mondal, *On the Spectral Analysis of Power Graph of Dihedral Groups* (`arXiv:2502.19914v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Basit Auyoob Mir, Fouzul Atik, and Priti Prasanna Mondal, *On the Spectral Analysis of Power Graph of Dihedral Groups* (`arXiv:2502.19914v2`).
 
 ## Formalization Notes
 
-The following discrepancies between printed expressions in `main.tex` (`arXiv:2502.19914v1`) and the exact algebraic values for `DihedralGroup (p * q)` were identified and resolved during formalization:
+The following discrepancies between printed expressions in `main.tex` (`arXiv:2502.19914v2`) and the exact algebraic values for `DihedralGroup (p * q)` were identified and resolved during formalization:
 
 1. **Cubic coefficient in Theorem 4.1 (`\label{Adj_D2pq}`, lines 234, 374, 384)**:
    - **Printed expression**: In the quintic factor of $P_{A(\mathcal{G}_{D_{2pq}})}(\lambda)$, the $\lambda^3$ coefficient is printed as $7 - pq - p - q$.
@@ -28,14 +30,14 @@ The following discrepancies between printed expressions in `main.tex` (`arXiv:25
 - **Title**: *On the Spectral Analysis of Power Graph of Dihedral Groups*
 - **Author(s)**: Basit Auyoob Mir, Fouzul Atik, Priti Prasanna Mondal
 - **Copyright**: Copyright © 2025 Basit Auyoob Mir, Fouzul Atik, Priti Prasanna Mondal (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.19914 (`arXiv:2502.19914v1`); arXiv math.SP (2025)
+- **Source**: https://arxiv.org/abs/2502.19914 (`arXiv:2502.19914v2`); arXiv math.SP (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All definitions, preliminary results, examples, main theorems, and formalization note repairs in `Papers/arxiv_2502_19914/` are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and no additional axioms. Two minor polynomial coefficient discrepancies in the source preprint (`arXiv:2502.19914v1`) are amended in the main statements and accompanied by explicit counterexample theorems in `## Formalization Notes` and `Papers/arxiv_2502_19914/DihedralExamples.lean`.
+All definitions, preliminary results, examples, main theorems, and formalization note repairs in `Papers/arxiv_2502_19914/` are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and no additional axioms. Two minor polynomial coefficient discrepancies in the source preprint (`arXiv:2502.19914v2`) are amended in the main statements and accompanied by explicit counterexample theorems in `## Formalization Notes` and `Papers/arxiv_2502_19914/DihedralExamples.lean`.
 
 ## Module Map
 

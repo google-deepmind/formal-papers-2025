@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Margarita Geleta, Daniel Mas Montserrat,
-   Alexander G. Ioannidis, "A Tsallis-Entropy Lens on Genetic Variation", arXiv:2511.03063 (v1),
+   Alexander G. Ioannidis, "A Tsallis-Entropy Lens on Genetic Variation", arXiv:2511.03063 (v2),
    https://arxiv.org/abs/2511.03063, DOI: https://doi.org/10.1109/ICASSP55912.2026.11461540.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -42,7 +42,7 @@ $S_2(\mathrm{Bern}(p)) = H_e(p)$, non-negativity, boundary vanishing, symmetry, 
 
 ## Source correspondence
 
-In `IEEE-conference-template-062824.tex` (`arXiv:2511.03063v1`):
+In `IEEE-conference-template-062824.tex` (`arXiv:2511.03063v2`):
 - Eq. (1): `binaryHeterozygosity`,
   `binaryHeterozygosity_eq_one_sub_sq`, `binaryHeterozygosity_symm`,
   `binaryHeterozygosity_nonneg`, `binaryHeterozygosity_pos_iff`,

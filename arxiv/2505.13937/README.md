@@ -1,5 +1,7 @@
 # On Quantum Context-Free Grammars (`arXiv:2505.13937`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *On Quantum Context-Free Grammars* by Merina Aruja, Lisa Mathew, and
 Jayakrishna Vijayakumar (`arXiv:2505.13937`), proved unconditionally under standard Lean axioms
 inside `namespace Papers.arxiv_2505_13937`.
@@ -9,7 +11,7 @@ inside `namespace Papers.arxiv_2505_13937`.
 - **Title**: *On Quantum Context-Free Grammars*
 - **Author(s)**: Merina Aruja, Lisa Mathew, Jayakrishna Vijayakumar
 - **Copyright**: Copyright © 2025 Merina Aruja, Lisa Mathew, Jayakrishna Vijayakumar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.13937 (`arXiv:2505.13937`)
+- **Source**: https://arxiv.org/abs/2505.13937 (`arXiv:2505.13937v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -29,28 +31,10 @@ is formally refuted in both directions under standard Lean axioms alongside an u
 standing-hypothesis non-vacuity witness, while Example 1 — which is logically independent of
 Theorem 1 — is proved in full.
 
-## Refuted Key Results
-
-- **Theorem 1 (`main.tex:236-243`, `arXiv:2505.13937`)** — refuted by
-  `Papers.arxiv_2505_13937.theorem_1_refuted_iff`,
-  `Papers.arxiv_2505_13937.theorem_1_refuted_backward`,
-  `Papers.arxiv_2505_13937.theorem_1_refuted_backward_scalar`,
-  `Papers.arxiv_2505_13937.twoTerminalCounterexample_not_isUnitaryEvolution_b`,
-  `Papers.arxiv_2505_13937.theorem_1_refuted_forward`, and
-  `Papers.arxiv_2505_13937.unitaryNotSepACounterexample_not_satisfiesSumSeparabilityA`
-  (with joint standing-hypothesis non-vacuity witness
-  `Papers.arxiv_2505_13937.standing_hypotheses_nonvacuous`). Both directions fail under all
-  standing non-degeneracy hypotheses (`Papers.arxiv_2505_13937.QuantumCFG.IsNonDegenerate`),
-  under both unrestricted and leftmost evolution matrices, for both scalar (`dim = 1`) and
-  higher-dimensional (`dim ≥ 2`) amplitudes, and across strong, standard, and weak (sum-form)
-  readings of Conditions (2a) and (2b).
-  Downstream results not formalized (depend on refuted Theorem 1): None (Example 1 is independent
-  of Theorem 1 and is formalized in full).
-
 ## Formalization Notes
 
 1. **Statement discrepancy in Theorem 1 (`main.tex:236-243`, `arXiv:2505.13937`)**
-   (refuted by `Papers.arxiv_2505_13937.theorem_1_refuted_iff`,
+   (negated in `Papers.arxiv_2505_13937.theorem_1_refuted_iff`,
    `Papers.arxiv_2505_13937.theorem_1_refuted_backward`,
    `Papers.arxiv_2505_13937.theorem_1_refuted_backward_scalar`,
    `Papers.arxiv_2505_13937.twoTerminalCounterexample_not_isUnitaryEvolution_b`,
@@ -58,6 +42,12 @@ Theorem 1 — is proved in full.
    `Papers.arxiv_2505_13937.unitaryNotSepACounterexample_not_satisfiesSumSeparabilityA`,
    with joint standing-hypothesis non-vacuity witness
    `Papers.arxiv_2505_13937.standing_hypotheses_nonvacuous`):
+   Both directions fail under all standing non-degeneracy hypotheses
+   (`Papers.arxiv_2505_13937.QuantumCFG.IsNonDegenerate`), under both unrestricted and leftmost
+   evolution matrices, for both scalar (`dim = 1`) and higher-dimensional (`dim ≥ 2`) amplitudes,
+   and across strong, standard, and weak (sum-form) readings of Conditions (2a) and (2b).
+   Downstream results not formalized (depend on Theorem 1): None (Example 1 is independent of
+   Theorem 1 and is formalized in full).
    - *Well-formedness does not imply unitarity*: Under Definition 6 (`main.tex:204-206`), rows of
      `U_a` are indexed by generated sentential forms with at least one nonterminal, while columns
      are indexed by pairs `(w, r)` where `w` contains `a` and `r` derives `w`. First, whenever a

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jingye Li, Alex Bespalov, Jinglai Li,
    "Nemytskii neural operator: a nonlinear model reduction method for parametrized partial
-   differential equations", arXiv:2511.07684v1, https://arxiv.org/abs/2511.07684. Original paper
+   differential equations", arXiv:2511.07684v2, https://arxiv.org/abs/2511.07684. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Data.Matrix.Basic
 /-!
 # Autonomous Nemytskii Neural Operators, Regularity Inheritance, and Pointwise Derivatives
 
-This module formalizes Section 3 (`sec:method`) of Li, Bespalov, and Li (`arXiv:2511.07684v1`),
+This module formalizes Section 3 (`sec:method`) of Li, Bespalov, and Li (`arXiv:2511.07684v2`),
 establishing:
 
 * the autonomous Nemytskii (superposition) operator `Φ(ψ; θ)(x) := h(ψ(x); θ)` and its induced

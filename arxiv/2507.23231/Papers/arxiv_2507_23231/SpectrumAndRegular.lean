@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hartosh Singh Bal, "Perfecting the Line
-   Graph", arXiv:2507.23231, https://arxiv.org/abs/2507.23231. Original paper copyright (c) 2025
+   Graph", arXiv:2507.23231v3, https://arxiv.org/abs/2507.23231v3. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ public import Papers.arxiv_2507_23231.AntisymmetricSector
 # Spectral Decomposition, Regular Lift Spectra, Second Eigenvalues, and Ramanujan Bounds
 
 This module formalizes the spectral decomposition and regular-graph spectral theory of Sections 3
-and 4 of *Perfecting the Line Graph* (`arXiv:2507.23231`):
+and 4 of *Perfecting the Line Graph* (`arXiv:2507.23231v3`):
 - **Theorem 8 (`thm:spectral-decomposition`)**:
   $\mathrm{Spec}(\mathrm{HL}'_2(G)) = \mathrm{Spec}(L(G)) \cup \mathrm{Spec}(\mathcal{A}(G))$
   with multiplicities.
@@ -31,7 +31,7 @@ and 4 of *Perfecting the Line Graph* (`arXiv:2507.23231`):
   $d$-regular lifts.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_23231
 
@@ -343,7 +343,7 @@ theorem charpoly_symmetricLift_eq_mul [Finite V] (G : SimpleGraph V)
   rw [Matrix.charpoly_reindex, Matrix.charpoly_fromBlocks_zero₁₂,
     (antisymSignedGraph G ω).charpoly_eq_charpoly]
 
-/-- **Theorem 8 (`\label{thm:spectral-decomposition}`, Spectral decomposition via symmetric and
+/-- **Theorem 8 (Spectral decomposition via symmetric and
 antisymmetric sectors)**:
 For any finite simple undirected graph `G` and any edge orientation `ω`, the real adjacency
 spectrum multiset of `symmetricLift G` ($\mathrm{HL}'_2(G)$) equals the multiset sum (union with
@@ -775,7 +775,7 @@ theorem spectrumMultiset_symmetricLift_add_replicate_regular {V : Type*} [Fintyp
         Multiset.replicate (n * d) (-2) := by
           rw [hrep_nd]; ac_rfl
 
-/-- **Theorem 9 (`\label{thm:regular-spectrum}`, Explicit Spectrum of the Symmetric Lift for
+/-- **Theorem 9 (Explicit Spectrum of the Symmetric Lift for
 Regular Graphs, sharp `2 ≤ d` form)**:
 Let `G` be a finite simple `d`-regular graph on `n = Fintype.card V` vertices with `2 ≤ d`
 (necessary when `n > 0`; see `Counterexamples.lean` for `d = 0, 1`). Then
@@ -884,6 +884,7 @@ theorem secondAdjEigenvalue_def {W : Type*} [Fintype W] [DecidableEq W]
   congr!
 
 /-- Adjacency spectral gap $\mathrm{Gap}(H) = \mathrm{deg} - \lambda_2(H)$. -/
+@[expose]
 noncomputable def adjSpectralGap {W : Type*} [Fintype W] (H : SimpleGraph W) (deg : ℕ)
     (h2 : 2 ≤ Fintype.card W) : ℝ :=
   (deg : ℝ) - secondAdjEigenvalue H h2
@@ -893,7 +894,7 @@ theorem adjSpectralGap_def {W : Type*} [Fintype W] (H : SimpleGraph W) (deg : �
     adjSpectralGap H deg h2 = (deg : ℝ) - secondAdjEigenvalue H h2 :=
   rfl
 
-/-- **Theorem 10 (`\label{thm:lift-second-eigenvalue}`, Second eigenvalue and spectral gap of the
+/-- **Theorem 10 (Second eigenvalue and spectral gap of the
 symmetric lift)**:
 Let `G` be a connected, non-bipartite, `d`-regular finite simple graph on `n = Fintype.card V`
 vertices. Then `symmetricLift G` is connected and `(2 * d - 2)`-regular, with second-largest
@@ -1036,7 +1037,7 @@ theorem secondAdjEigenvalue_and_gap_symmetricLift {V : Type*} [Fintype V] [Decid
       rw [max_eq_left hge, min_eq_left hmin]
       ring
 
-/-- **Corollary 3 (`\label{cor:lift-ramanujan-type}`, Ramanujan-type input, general `θ` bound)**:
+/-- **Corollary 3 (Ramanujan-type input, general `θ` bound)**:
 If `G` is a connected, non-bipartite, `d`-regular graph satisfying `|λ_i(G)| ≤ θ` for all
 nontrivial eigenvalues (`i ≥ 1`), then
 `λ₂(HL'₂(G)) ≤ d - 2 + θ`, `Gap(HL'₂(G)) ≥ d - θ`, and
@@ -1074,7 +1075,7 @@ theorem ramanujan_type_lift_bounds {V : Type*} [Fintype V] [DecidableEq V]
     linarith
   exact ⟨hup, hgap, div_le_div_of_nonneg_right hgap hpos_deg.le⟩
 
-/-- **Corollary 3 (`\label{cor:lift-ramanujan-type}`, Ramanujan specialization)**:
+/-- **Corollary 3 (Ramanujan specialization)**:
 If `G` is a non-bipartite `d`-regular Ramanujan graph (`G.IsRamanujan d`), then
 `λ₂(HL'₂(G)) ≤ d - 2 + 2√(d - 1)` and `Gap(HL'₂(G)) ≥ d - 2√(d - 1)`. -/
 theorem ramanujan_symmetricLift_bounds {V : Type*} [Fintype V]

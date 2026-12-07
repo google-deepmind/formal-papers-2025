@@ -1,5 +1,7 @@
 # Criticality for Maker-Breaker domination games with predomination
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Criticality for Maker-Breaker domination games with predomination* (`arXiv:2503.11907v1`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms and zero external conjecture assumptions.
 
 ## Source & Attribution

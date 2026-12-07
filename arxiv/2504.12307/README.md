@@ -1,5 +1,7 @@
 # On a New PGDUS Transformed Model Using Inverse Weibull Distribution (`arXiv:2504.12307v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of P Gauthami and V M Chacko, *"On a new PGDUS transformed model using Inverse Weibull distribution"* (`arXiv:2504.12307v1`).
 
 All definitions, mathematical characterizations, distributional identities, statistical properties, ML and MPS parameter estimation theorems, single- and multi-component stress--strength reliability formulas and estimators, and source counterexamples are formalized in `namespace Papers.arxiv_2504_12307` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with sharp repairs and formal counterexamples documented in [Formalization Notes](#formalization-notes). Section 4 (`Tab1`–`Tab4`, commented-out `Fig1`–`Fig4` plot placeholders in `main.tex`, Monte Carlo simulations, and R goodness-of-fit comparisons) and Section 6 (`CONCLUSION`) consist of numerical experiments, empirical datasets, and prose summary rather than mathematical theorem statements.

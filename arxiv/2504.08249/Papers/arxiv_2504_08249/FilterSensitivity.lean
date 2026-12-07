@@ -14,11 +14,12 @@ module
 public import Papers.arxiv_2504_08249.FilterRegularity
 
 import PaperLib.Optimization.NonlinearProgramming.CRCQ
+import Papers.arxiv_2504_08249.FilterConvexBridge
 
 /-!
 # Parametric QP Sensitivity, Local Lipschitz Safety Filters, and ODE Well-Posedness
 
-Formalization in Lean under standard Lean axioms of the parametric quadratic-program sensitivity
+Formalization in Lean under standard Lean axioms of the parametric convex-program sensitivity
 analysis, local Lipschitz continuity of the optimization-based safety filter $v(x)$ and filtered
 closed-loop vector field $\tilde{f}(x) + g(x) v(x)$ under Assumption 2 (MFCQ and CRCQ, citing Liu
 1995 Theorem 3.6), local existence and uniqueness of forward trajectories of the filtered system,
@@ -32,27 +33,35 @@ Barrier Function-Based Safe Controllers* (`arXiv:2504.08249v1`).
   `isAffineInTheta_elim0`, `cbfConstraintNormal`, `cbfConstraintRhs`,
   `mem_cbfFeasibleSet_iff_inner_le`, `cbfFeasibleSet_eq_polyhedron`,
   `mem_activeConstraintSet_iff_inner_eq`, `constraintGradTheta_apply_of_affine`.
-- **Parametric QP local Lipschitz continuity**: `SatisfiesAssumption2On`,
+- **Parametric QP / convex-program local Lipschitz continuity**: `SatisfiesAssumption2On`,
   `locallyLipschitzOn_cbfFilter_of_affine_on`, `locallyLipschitzOn_cbfFilter_of_affine`,
   `locallyLipschitzOn_filteredField_of_affine`, `locallyLipschitzOn_cbfFilter_of_contDiff`,
-  `locallyLipschitzOn_filteredField_of_contDiff`, `locallyLipschitz_filteredField_of_contDiff`.
-- **Local existence and uniqueness for Eq. (2) (`\label{eq:general-system-1}`)**:
+  `locallyLipschitzOn_filteredField_of_contDiff`, `locallyLipschitz_filteredField_of_contDiff`,
+  `locallyLipschitzOn_cbfFilter_on`, `locallyLipschitzOn_cbfFilter`,
+  `locallyLipschitzOn_filteredField`, `locallyLipschitzOn_cbfFilter_of_contDiff2`,
+  `locallyLipschitzOn_filteredField_of_contDiff2`, `locallyLipschitz_filteredField_of_contDiff2`.
+- **Local existence and uniqueness for Eq. (2)**:
   `exists_local_filteredODESol_of_affine`, `exists_local_filteredODESol_of_contDiff`,
-  `eqOn_filteredODESol_of_affine`, `eqOn_filteredODESol_of_contDiff`.
-- **Planar non-vacuity witness**: `exists_planar_cbfFilter_witness`,
+  `eqOn_filteredODESol_of_affine`, `eqOn_filteredODESol_of_contDiff`,
+  `exists_local_filteredODESol`, `exists_local_filteredODESol_of_contDiff2`,
+  `eqOn_filteredODESol`, `eqOn_filteredODESol_of_contDiff2`.
+- **Planar non-vacuity witnesses**: `exists_planar_cbfFilter_witness`,
   `exists_planar_locallyLipschitz_cbfFilter_witness`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2504.08249v1`), Section 2.2 (lines 184–186):
+- `main.tex` (`arXiv:2504.08249v1`), Section 2.2 (lines 179–186):
   - Linearly constrained QP reduction when $\ell_i(\theta, x)$ is affine in $\theta$:
     `IsAffineInTheta`, `cbfConstraintNormal`, `cbfConstraintRhs`, `cbfFeasibleSet_eq_polyhedron`.
   - Local Lipschitz continuity of $x \mapsto v(x)$ and $x \mapsto \tilde{f}(x) + g(x)v(x)$ under
-    Assumption 2 (`\label{as:regularity}`, citing Liu 1995 Theorem 3.6 via
-    `Optimization.exists_locallyLipschitz_parametricProjection_of_mfcq_constantRank`):
-    `locallyLipschitzOn_cbfFilter_of_affine`, `locallyLipschitzOn_filteredField_of_affine`,
-    `locallyLipschitzOn_filteredField_of_contDiff`.
-  - Existence and uniqueness of solutions to Eq. (2) (`\label{eq:general-system-1}`):
+    Assumption 2 (citing Liu 1995 Theorem 3.6): general convex $C^{1,1}$ case via
+    `exists_locallyLipschitz_parametricConvexProjection_of_mfcq_constantRank`
+    (`locallyLipschitzOn_cbfFilter`, `locallyLipschitzOn_filteredField`,
+    `locallyLipschitzOn_filteredField_of_contDiff2`), and the $\theta$-affine QP specialization via
+    `Optimization.exists_locallyLipschitz_parametricProjection_of_mfcq_constantRank`
+    (`locallyLipschitzOn_cbfFilter_of_affine`, `locallyLipschitzOn_filteredField_of_affine`).
+  - Existence and uniqueness of solutions to Eq. (2):
+    `exists_local_filteredODESol`, `eqOn_filteredODESol`,
     `exists_local_filteredODESol_of_affine`, `eqOn_filteredODESol_of_affine`.
 -/
 
@@ -79,7 +88,7 @@ theorem isAffineInTheta_def {n m L : ℕ} (ℓ : Fin L → (Fin m → ℝ) → (
     (a : Fin L → (Fin n → ℝ) → (Fin m → ℝ)) (b : Fin L → (Fin n → ℝ) → ℝ) :
     IsAffineInTheta ℓ a b = ∀ j θ x, ℓ j θ x = a j x ⬝ᵥ θ - b j x := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isAffineInTheta_iff {n m L : ℕ} {ℓ : Fin L → (Fin m → ℝ) → (Fin n → ℝ) → ℝ}
     {a : Fin L → (Fin n → ℝ) → (Fin m → ℝ)} {b : Fin L → (Fin n → ℝ) → ℝ} :
     IsAffineInTheta ℓ a b ↔ ∀ j θ x, ℓ j θ x = a j x ⬝ᵥ θ - b j x := Iff.rfl
@@ -243,7 +252,7 @@ theorem cbfFeasibleSet_eq_polyhedron {n m N L : ℕ} (sys : ControlAffineSystem 
       {θ : EuclideanSpace ℝ (Fin m) |
         ∀ k : Fin L ⊕ Fin N,
           ⟪cbfConstraintNormal sys h a x k, θ⟫_ℝ ≤ cbfConstraintRhs sys κ h α b x k} := by
-  ext θ; exact mem_cbfFeasibleSet_iff_inner_le hℓ
+  ext θ; exact mem_cbfFeasibleSet_iff_inner_le (sys := sys) hℓ
 
 /-- Under `IsAffineInTheta ℓ a b`, a constraint index `k` is active at `(θ, x)` if and only if
 `⟪cbfConstraintNormal sys h a x k, WithLp.toLp 2 θ⟫_ℝ = cbfConstraintRhs sys κ h α b x k`. -/
@@ -277,7 +286,7 @@ theorem constraintGradTheta_apply_of_affine {n m N L : ℕ} (sys : ControlAffine
     constraintGradTheta sys κ h α ℓ k θ x dir =
       ⟪cbfConstraintNormal sys h a x k, WithLp.toLp 2 dir⟫_ℝ := by
   rcases k with j | i
-  · rw [constraintGradTheta_inl, cbfConstraintNormal_inl, inner_toLp_left]
+  · rw [constraintGradTheta_inl (sys := sys), cbfConstraintNormal_inl, inner_toLp_left]
     let L_j : (Fin m → ℝ) →L[ℝ] ℝ := ∑ p : Fin m, a j x p • ContinuousLinearMap.proj p
     have hfun : (fun θ' : Fin m → ℝ ↦ ℓ j θ' x) = fun θ' ↦ L_j θ' - b j x := by
       ext θ'
@@ -285,7 +294,7 @@ theorem constraintGradTheta_apply_of_affine {n m N L : ℕ} (sys : ControlAffine
       congr 1
     rw [hfun, (L_j.hasFDerivAt.sub_const (b j x)).fderiv, sum_apply, dotProduct]
     rfl
-  · rw [constraintGradTheta_inr_apply, inner_cbfConstraintNormal_inr_eq]
+  · rw [constraintGradTheta_inr_apply (sys := sys), inner_cbfConstraintNormal_inr_eq]
 
 end AffineConstraints
 
@@ -316,7 +325,7 @@ theorem satisfiesAssumption2On_def {n m N L : ℕ} (sys : ControlAffineSystem n 
         ∀ θ : Fin m → ℝ, WithLp.toLp 2 θ ∈ cbfFeasibleSet sys κ h α ℓ x →
           SatisfiesMFCQAt sys κ h α ℓ θ x ∧ SatisfiesCRCQAt sys κ h α ℓ θ x) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem satisfiesAssumption2On_iff {n m N L : ℕ} {sys : ControlAffineSystem n m}
     {κ : (Fin n → ℝ) → (Fin m → ℝ)} {h : Fin N → (Fin n → ℝ) → ℝ}
     {α : Fin N → ℝ → ℝ} {ℓ : Fin L → (Fin m → ℝ) → (Fin n → ℝ) → ℝ}
@@ -333,7 +342,8 @@ theorem satisfiesAssumption2On_univ {n m N L : ℕ} {sys : ControlAffineSystem n
     {κ : (Fin n → ℝ) → (Fin m → ℝ)} {h : Fin N → (Fin n → ℝ) → ℝ}
     {α : Fin N → ℝ → ℝ} {ℓ : Fin L → (Fin m → ℝ) → (Fin n → ℝ) → ℝ} :
     SatisfiesAssumption2On sys κ h α ℓ Set.univ ↔ SatisfiesAssumption2 sys κ h α ℓ := by
-  rw [satisfiesAssumption2On_iff, satisfiesAssumption2_iff]; simp
+  rw [satisfiesAssumption2On_iff, satisfiesAssumption2_iff]
+  exact ⟨fun h x ↦ h x (Set.mem_univ x), fun h x _ ↦ h x⟩
 
 /-- Global `SatisfiesAssumption2` implies `SatisfiesAssumption2On` on every subset `U`. -/
 theorem SatisfiesAssumption2.satisfiesAssumption2On {n m N L : ℕ}
@@ -757,6 +767,45 @@ theorem locallyLipschitzOn_filteredField_of_affine {n m N L : ℕ} {sys : Contro
     funext fun x ↦ filteredField_apply sys κ h α ℓ x
   rw [hff]; exact locallyLipschitzOn_add_normed hnom (locallyLipschitzOn_mulVec hin hv)
 
+private lemma locallyLipschitzOn_filteredField_of_cbfFilter {n m N L : ℕ}
+    {sys : ControlAffineSystem n m} {κ : (Fin n → ℝ) → (Fin m → ℝ)}
+    {h : Fin N → (Fin n → ℝ) → ℝ} {α : Fin N → ℝ → ℝ}
+    {ℓ : Fin L → (Fin m → ℝ) → (Fin n → ℝ) → ℝ} {U : Set (Fin n → ℝ)}
+    (hdrift : LocallyLipschitzOn U sys.drift) (hin : LocallyLipschitzOn U sys.inputMatrix)
+    (hκ : LocallyLipschitzOn U κ) (hv : LocallyLipschitzOn U (cbfFilter sys κ h α ℓ)) :
+    LocallyLipschitzOn U (filteredField sys κ h α ℓ) := by
+  have hnom : LocallyLipschitzOn U (sys.nominalField κ) := by
+    have heq : sys.nominalField κ = fun x ↦ sys.drift x + sys.inputMatrix x *ᵥ κ x :=
+      funext fun x ↦ ControlAffineSystem.nominalField_eq sys κ x
+    rw [heq]; exact locallyLipschitzOn_add_normed hdrift (locallyLipschitzOn_mulVec hin hκ)
+  have hff : filteredField sys κ h α ℓ =
+      fun x ↦ sys.nominalField κ x + sys.inputMatrix x *ᵥ cbfFilter sys κ h α ℓ x :=
+    funext fun x ↦ filteredField_apply sys κ h α ℓ x
+  rw [hff]; exact locallyLipschitzOn_add_normed hnom (locallyLipschitzOn_mulVec hin hv)
+
+private lemma locallyLipschitzOn_drift_of_isC1 {n m : ℕ} {sys : ControlAffineSystem n m}
+    (hsys : sys.IsC1) (U : Set (Fin n → ℝ)) : LocallyLipschitzOn U sys.drift :=
+  locallyLipschitzOn_of_locallyLipschitz hsys.locallyLipschitz_drift U
+
+private lemma locallyLipschitzOn_input_of_isC1 {n m : ℕ} {sys : ControlAffineSystem n m}
+    (hsys : sys.IsC1) (U : Set (Fin n → ℝ)) : LocallyLipschitzOn U sys.inputMatrix :=
+  locallyLipschitzOn_of_locallyLipschitz hsys.locallyLipschitz_inputMatrix U
+
+private lemma locallyLipschitzOn_of_contDiff1 {E F : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] {g : E → F} (hg : ContDiff ℝ 1 g)
+    (U : Set E) : LocallyLipschitzOn U g :=
+  locallyLipschitzOn_of_locallyLipschitz hg.locallyLipschitz U
+
+private lemma locallyLipschitzOn_of_contDiff2 {E F : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] {g : E → F} (hg : ContDiff ℝ 2 g)
+    (U : Set E) : LocallyLipschitzOn U g :=
+  locallyLipschitzOn_of_locallyLipschitz (hg.of_le (by norm_num)).locallyLipschitz U
+
+private lemma locallyLipschitzOn_fderiv_of_contDiff2 {E F : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] {g : E → F} (hg : ContDiff ℝ 2 g)
+    (U : Set E) : LocallyLipschitzOn U (fderiv ℝ g) :=
+  locallyLipschitzOn_of_locallyLipschitz (hg.fderiv_right (m := 1) (by norm_num)).locallyLipschitz U
+
 /-- Smooth-data corollary for `cbfFilter`: if `sys.IsC1`, `ContDiff ℝ 1 κ`, `ContDiff ℝ 2 (h i)`,
 `ContDiff ℝ 1 (α i)`, `ContDiff ℝ 1 (a j)`, and `ContDiff ℝ 1 (b j)`, then `cbfFilter` is locally
 Lipschitz on every open set `U` under `SatisfiesAssumption2`. -/
@@ -770,16 +819,11 @@ theorem locallyLipschitzOn_cbfFilter_of_contDiff {n m N L : ℕ} {sys : ControlA
     (hb : ∀ j, ContDiff ℝ 1 (b j)) :
     LocallyLipschitzOn U (cbfFilter sys κ h α ℓ) :=
   locallyLipschitzOn_cbfFilter_of_affine hU hA2 hℓ
-    (locallyLipschitzOn_of_locallyLipschitz hsys.locallyLipschitz_drift U)
-    (locallyLipschitzOn_of_locallyLipschitz hsys.locallyLipschitz_inputMatrix U)
-    (locallyLipschitzOn_of_locallyLipschitz hκ.locallyLipschitz U)
-    (fun i ↦ locallyLipschitzOn_of_locallyLipschitz
-      (((hh i).of_le (by norm_num)).locallyLipschitz) U)
-    (fun i ↦ locallyLipschitzOn_of_locallyLipschitz
-      (((hh i).fderiv_right (m := 1) (by norm_num)).locallyLipschitz) U)
-    (fun i ↦ (hα i).locallyLipschitz)
-    (fun j ↦ locallyLipschitzOn_of_locallyLipschitz (ha j).locallyLipschitz U)
-    (fun j ↦ locallyLipschitzOn_of_locallyLipschitz (hb j).locallyLipschitz U)
+    (locallyLipschitzOn_drift_of_isC1 hsys U) (locallyLipschitzOn_input_of_isC1 hsys U)
+    (locallyLipschitzOn_of_contDiff1 hκ U) (fun i ↦ locallyLipschitzOn_of_contDiff2 (hh i) U)
+    (fun i ↦ locallyLipschitzOn_fderiv_of_contDiff2 (hh i) U) (fun i ↦ (hα i).locallyLipschitz)
+    (fun j ↦ locallyLipschitzOn_of_contDiff1 (ha j) U)
+    (fun j ↦ locallyLipschitzOn_of_contDiff1 (hb j) U)
 
 /-- Smooth-data corollary for `filteredField`: if `sys.IsC1`, `ContDiff ℝ 1 κ`,
 `ContDiff ℝ 2 (h i)`, `ContDiff ℝ 1 (α i)`, `ContDiff ℝ 1 (a j)`, and `ContDiff ℝ 1 (b j)`, then
@@ -794,17 +838,10 @@ theorem locallyLipschitzOn_filteredField_of_contDiff {n m N L : ℕ} {sys : Cont
     (hα : ∀ i, ContDiff ℝ 1 (α i)) (ha : ∀ j, ContDiff ℝ 1 (a j))
     (hb : ∀ j, ContDiff ℝ 1 (b j)) :
     LocallyLipschitzOn U (filteredField sys κ h α ℓ) :=
-  locallyLipschitzOn_filteredField_of_affine hU hA2 hℓ
-    (locallyLipschitzOn_of_locallyLipschitz hsys.locallyLipschitz_drift U)
-    (locallyLipschitzOn_of_locallyLipschitz hsys.locallyLipschitz_inputMatrix U)
-    (locallyLipschitzOn_of_locallyLipschitz hκ.locallyLipschitz U)
-    (fun i ↦ locallyLipschitzOn_of_locallyLipschitz
-      (((hh i).of_le (by norm_num)).locallyLipschitz) U)
-    (fun i ↦ locallyLipschitzOn_of_locallyLipschitz
-      (((hh i).fderiv_right (m := 1) (by norm_num)).locallyLipschitz) U)
-    (fun i ↦ (hα i).locallyLipschitz)
-    (fun j ↦ locallyLipschitzOn_of_locallyLipschitz (ha j).locallyLipschitz U)
-    (fun j ↦ locallyLipschitzOn_of_locallyLipschitz (hb j).locallyLipschitz U)
+  locallyLipschitzOn_filteredField_of_cbfFilter
+    (locallyLipschitzOn_drift_of_isC1 hsys U) (locallyLipschitzOn_input_of_isC1 hsys U)
+    (locallyLipschitzOn_of_contDiff1 hκ U)
+    (locallyLipschitzOn_cbfFilter_of_contDiff hU hA2 hℓ hsys hκ hh hα ha hb)
 
 /-- Global `LocallyLipschitz` corollary for `filteredField sys κ h α ℓ` under $C^1$/$C^2$ data. -/
 theorem locallyLipschitz_filteredField_of_contDiff {n m N L : ℕ} {sys : ControlAffineSystem n m}
@@ -817,6 +854,126 @@ theorem locallyLipschitz_filteredField_of_contDiff {n m N L : ℕ} {sys : Contro
     LocallyLipschitz (filteredField sys κ h α ℓ) :=
   locallyLipschitz_iff_univ.mp <|
     locallyLipschitzOn_filteredField_of_contDiff isOpen_univ hA2 hℓ hsys hκ hh hα ha hb
+
+private lemma locallyLipschitz_fderiv_fst_of_contDiff2 {E F : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {g : E × F → ℝ} (hg : ContDiff ℝ 2 g) :
+    LocallyLipschitz (fun p : E × F ↦ fderiv ℝ (fun e ↦ g (e, p.2)) p.1) := by
+  let preInl : ((E × F) →L[ℝ] ℝ) →L[ℝ] (E →L[ℝ] ℝ) :=
+    (ContinuousLinearMap.compL ℝ E (E × F) ℝ).flip (ContinuousLinearMap.inl ℝ E F)
+  have heq : (fun p : E × F ↦ fderiv ℝ (fun e ↦ g (e, p.2)) p.1) =
+      fun p ↦ preInl (fderiv ℝ g p) := by
+    ext p : 1
+    have hdg : HasFDerivAt g (fderiv ℝ g p) p := (hg.differentiable (by norm_num) p).hasFDerivAt
+    have hline : HasFDerivAt (fun e : E ↦ (e, p.2)) (ContinuousLinearMap.inl ℝ E F) p.1 := by
+      have h1 : (ContinuousLinearMap.id ℝ E).prod (0 : E →L[ℝ] F) =
+          ContinuousLinearMap.inl ℝ E F := by
+        ext e <;> simp
+      rw [← h1]
+      exact (hasFDerivAt_id p.1).prodMk (hasFDerivAt_const p.2 p.1)
+    exact (hdg.comp p.1 hline).fderiv
+  rw [heq]
+  exact preInl.lipschitzWith.locallyLipschitz.comp
+    ((hg.fderiv_right (m := 1) (by norm_num)).locallyLipschitz)
+
+/-- **Local Lipschitz continuity of `cbfFilter` for general convex $C^{1,1}$ constraints on an open
+domain `U`** (via `cbfFilter_locallyLipschitzOn_of_convex` and
+`exists_locallyLipschitz_parametricConvexProjection_of_mfcq_constantRank`): under
+`SatisfiesAssumption2On`, locally Lipschitz system/barrier data on `U`, and jointly locally
+Lipschitz `ℓ j` and `(θ, x) ↦ fderiv ℝ (fun θ' ↦ ℓ j θ' x) θ` on `Set.univ ×ˢ U`, `cbfFilter` is
+locally Lipschitz on `U` without requiring `IsAffineInTheta`. -/
+theorem locallyLipschitzOn_cbfFilter_on {n m N L : ℕ} {sys : ControlAffineSystem n m}
+    {κ : (Fin n → ℝ) → (Fin m → ℝ)} {h : Fin N → (Fin n → ℝ) → ℝ} {α : Fin N → ℝ → ℝ}
+    {ℓ : Fin L → (Fin m → ℝ) → (Fin n → ℝ) → ℝ} {U : Set (Fin n → ℝ)} (hU : IsOpen U)
+    (hA2 : SatisfiesAssumption2On sys κ h α ℓ U)
+    (hdrift : LocallyLipschitzOn U sys.drift) (hin : LocallyLipschitzOn U sys.inputMatrix)
+    (hκ : LocallyLipschitzOn U κ) (hh : ∀ i, LocallyLipschitzOn U (h i))
+    (hh_deriv : ∀ i, LocallyLipschitzOn U (fderiv ℝ (h i))) (hα : ∀ i, LocallyLipschitz (α i))
+    (hℓ_lip : ∀ j, LocallyLipschitzOn (Set.univ ×ˢ U)
+      (fun p : (Fin m → ℝ) × (Fin n → ℝ) ↦ ℓ j p.1 p.2))
+    (hℓ_grad_lip : ∀ j, LocallyLipschitzOn (Set.univ ×ˢ U)
+      (fun p : (Fin m → ℝ) × (Fin n → ℝ) ↦ fderiv ℝ (fun θ ↦ ℓ j θ p.2) p.1)) :
+    LocallyLipschitzOn U (cbfFilter sys κ h α ℓ) :=
+  cbfFilter_locallyLipschitzOn_of_convex hU (fun x hx ↦ satisfiesAssumption2On_iff.mp hA2 x hx)
+    hdrift hin hκ hh hh_deriv hα hℓ_lip hℓ_grad_lip
+
+/-- **Local Lipschitz continuity of `cbfFilter` under `SatisfiesAssumption2`** for general convex
+constraints `ℓ_j` with jointly locally Lipschitz values and $\theta$-gradients on `Set.univ ×ˢ U`.
+-/
+theorem locallyLipschitzOn_cbfFilter {n m N L : ℕ} {sys : ControlAffineSystem n m}
+    {κ : (Fin n → ℝ) → (Fin m → ℝ)} {h : Fin N → (Fin n → ℝ) → ℝ} {α : Fin N → ℝ → ℝ}
+    {ℓ : Fin L → (Fin m → ℝ) → (Fin n → ℝ) → ℝ} {U : Set (Fin n → ℝ)} (hU : IsOpen U)
+    (hA2 : SatisfiesAssumption2 sys κ h α ℓ)
+    (hdrift : LocallyLipschitzOn U sys.drift) (hin : LocallyLipschitzOn U sys.inputMatrix)
+    (hκ : LocallyLipschitzOn U κ) (hh : ∀ i, LocallyLipschitzOn U (h i))
+    (hh_deriv : ∀ i, LocallyLipschitzOn U (fderiv ℝ (h i))) (hα : ∀ i, LocallyLipschitz (α i))
+    (hℓ_lip : ∀ j, LocallyLipschitzOn (Set.univ ×ˢ U)
+      (fun p : (Fin m → ℝ) × (Fin n → ℝ) ↦ ℓ j p.1 p.2))
+    (hℓ_grad_lip : ∀ j, LocallyLipschitzOn (Set.univ ×ˢ U)
+      (fun p : (Fin m → ℝ) × (Fin n → ℝ) ↦ fderiv ℝ (fun θ ↦ ℓ j θ p.2) p.1)) :
+    LocallyLipschitzOn U (cbfFilter sys κ h α ℓ) :=
+  locallyLipschitzOn_cbfFilter_on hU (hA2.satisfiesAssumption2On U)
+    hdrift hin hκ hh hh_deriv hα hℓ_lip hℓ_grad_lip
+
+/-- **Local Lipschitz continuity of `filteredField` on an open set `U`** for general convex
+$C^{1,1}$ constraints under `SatisfiesAssumption2`. -/
+theorem locallyLipschitzOn_filteredField {n m N L : ℕ} {sys : ControlAffineSystem n m}
+    {κ : (Fin n → ℝ) → (Fin m → ℝ)} {h : Fin N → (Fin n → ℝ) → ℝ} {α : Fin N → ℝ → ℝ}
+    {ℓ : Fin L → (Fin m → ℝ) → (Fin n → ℝ) → ℝ} {U : Set (Fin n → ℝ)} (hU : IsOpen U)
+    (hA2 : SatisfiesAssumption2 sys κ h α ℓ)
+    (hdrift : LocallyLipschitzOn U sys.drift) (hin : LocallyLipschitzOn U sys.inputMatrix)
+    (hκ : LocallyLipschitzOn U κ) (hh : ∀ i, LocallyLipschitzOn U (h i))
+    (hh_deriv : ∀ i, LocallyLipschitzOn U (fderiv ℝ (h i))) (hα : ∀ i, LocallyLipschitz (α i))
+    (hℓ_lip : ∀ j, LocallyLipschitzOn (Set.univ ×ˢ U)
+      (fun p : (Fin m → ℝ) × (Fin n → ℝ) ↦ ℓ j p.1 p.2))
+    (hℓ_grad_lip : ∀ j, LocallyLipschitzOn (Set.univ ×ˢ U)
+      (fun p : (Fin m → ℝ) × (Fin n → ℝ) ↦ fderiv ℝ (fun θ ↦ ℓ j θ p.2) p.1)) :
+    LocallyLipschitzOn U (filteredField sys κ h α ℓ) :=
+  locallyLipschitzOn_filteredField_of_cbfFilter hdrift hin hκ
+    (locallyLipschitzOn_cbfFilter hU hA2 hdrift hin hκ hh hh_deriv hα hℓ_lip hℓ_grad_lip)
+
+/-- Smooth-data corollary for `cbfFilter` with general convex $C^2$ constraints `ℓ j`. -/
+theorem locallyLipschitzOn_cbfFilter_of_contDiff2 {n m N L : ℕ} {sys : ControlAffineSystem n m}
+    {κ : (Fin n → ℝ) → (Fin m → ℝ)} {h : Fin N → (Fin n → ℝ) → ℝ} {α : Fin N → ℝ → ℝ}
+    {ℓ : Fin L → (Fin m → ℝ) → (Fin n → ℝ) → ℝ} {U : Set (Fin n → ℝ)} (hU : IsOpen U)
+    (hA2 : SatisfiesAssumption2 sys κ h α ℓ)
+    (hsys : sys.IsC1) (hκ : ContDiff ℝ 1 κ) (hh : ∀ i, ContDiff ℝ 2 (h i))
+    (hα : ∀ i, ContDiff ℝ 1 (α i))
+    (hℓ : ∀ j, ContDiff ℝ 2 (fun p : (Fin m → ℝ) × (Fin n → ℝ) ↦ ℓ j p.1 p.2)) :
+    LocallyLipschitzOn U (cbfFilter sys κ h α ℓ) :=
+  locallyLipschitzOn_cbfFilter hU hA2
+    (locallyLipschitzOn_drift_of_isC1 hsys U) (locallyLipschitzOn_input_of_isC1 hsys U)
+    (locallyLipschitzOn_of_contDiff1 hκ U) (fun i ↦ locallyLipschitzOn_of_contDiff2 (hh i) U)
+    (fun i ↦ locallyLipschitzOn_fderiv_of_contDiff2 (hh i) U) (fun i ↦ (hα i).locallyLipschitz)
+    (fun j ↦ locallyLipschitzOn_of_contDiff2 (hℓ j) (Set.univ ×ˢ U))
+    (fun j ↦ locallyLipschitzOn_of_locallyLipschitz
+      (locallyLipschitz_fderiv_fst_of_contDiff2 (hℓ j)) (Set.univ ×ˢ U))
+
+/-- Smooth-data corollary for `filteredField` with general convex $C^2$ constraints `ℓ j`. -/
+theorem locallyLipschitzOn_filteredField_of_contDiff2 {n m N L : ℕ} {sys : ControlAffineSystem n m}
+    {κ : (Fin n → ℝ) → (Fin m → ℝ)} {h : Fin N → (Fin n → ℝ) → ℝ} {α : Fin N → ℝ → ℝ}
+    {ℓ : Fin L → (Fin m → ℝ) → (Fin n → ℝ) → ℝ} {U : Set (Fin n → ℝ)} (hU : IsOpen U)
+    (hA2 : SatisfiesAssumption2 sys κ h α ℓ)
+    (hsys : sys.IsC1) (hκ : ContDiff ℝ 1 κ) (hh : ∀ i, ContDiff ℝ 2 (h i))
+    (hα : ∀ i, ContDiff ℝ 1 (α i))
+    (hℓ : ∀ j, ContDiff ℝ 2 (fun p : (Fin m → ℝ) × (Fin n → ℝ) ↦ ℓ j p.1 p.2)) :
+    LocallyLipschitzOn U (filteredField sys κ h α ℓ) :=
+  locallyLipschitzOn_filteredField_of_cbfFilter
+    (locallyLipschitzOn_drift_of_isC1 hsys U) (locallyLipschitzOn_input_of_isC1 hsys U)
+    (locallyLipschitzOn_of_contDiff1 hκ U)
+    (locallyLipschitzOn_cbfFilter_of_contDiff2 hU hA2 hsys hκ hh hα hℓ)
+
+/-- Global `LocallyLipschitz` corollary for `filteredField` with general convex $C^2$ constraints
+`ℓ j`. -/
+theorem locallyLipschitz_filteredField_of_contDiff2 {n m N L : ℕ} {sys : ControlAffineSystem n m}
+    {κ : (Fin n → ℝ) → (Fin m → ℝ)} {h : Fin N → (Fin n → ℝ) → ℝ} {α : Fin N → ℝ → ℝ}
+    {ℓ : Fin L → (Fin m → ℝ) → (Fin n → ℝ) → ℝ} (hA2 : SatisfiesAssumption2 sys κ h α ℓ)
+    (hsys : sys.IsC1) (hκ : ContDiff ℝ 1 κ) (hh : ∀ i, ContDiff ℝ 2 (h i))
+    (hα : ∀ i, ContDiff ℝ 1 (α i))
+    (hℓ : ∀ j, ContDiff ℝ 2 (fun p : (Fin m → ℝ) × (Fin n → ℝ) ↦ ℓ j p.1 p.2)) :
+    LocallyLipschitz (filteredField sys κ h α ℓ) :=
+  locallyLipschitz_iff_univ.mp <|
+    locallyLipschitzOn_filteredField_of_contDiff2 isOpen_univ hA2 hsys hκ hh hα hℓ
 
 end ParametricLipschitz
 
@@ -893,6 +1050,76 @@ theorem eqOn_filteredODESol_of_contDiff {n m N L : ℕ} {sys : ControlAffineSyst
     Set.EqOn x₁ x₂ (Set.Icc 0 T) :=
   ODE.eqOn_Icc_of_locallyLipschitzOn
     (locallyLipschitzOn_filteredField_of_contDiff hU hA2 hℓ hsys hκ hh hα ha hb) hx₁ hx₂
+
+/-- **Local existence of solutions to the CBF-filtered ODE** for general convex $C^{1,1}$
+constraints under `SatisfiesAssumption2` on an open set `U`. -/
+theorem exists_local_filteredODESol {n m N L : ℕ} {sys : ControlAffineSystem n m}
+    {κ : (Fin n → ℝ) → (Fin m → ℝ)} {h : Fin N → (Fin n → ℝ) → ℝ} {α : Fin N → ℝ → ℝ}
+    {ℓ : Fin L → (Fin m → ℝ) → (Fin n → ℝ) → ℝ} {U : Set (Fin n → ℝ)} (hU : IsOpen U)
+    (hA2 : SatisfiesAssumption2 sys κ h α ℓ)
+    (hdrift : LocallyLipschitzOn U sys.drift) (hin : LocallyLipschitzOn U sys.inputMatrix)
+    (hκ : LocallyLipschitzOn U κ) (hh : ∀ i, LocallyLipschitzOn U (h i))
+    (hh_deriv : ∀ i, LocallyLipschitzOn U (fderiv ℝ (h i))) (hα : ∀ i, LocallyLipschitz (α i))
+    (hℓ_lip : ∀ j, LocallyLipschitzOn (Set.univ ×ˢ U)
+      (fun p : (Fin m → ℝ) × (Fin n → ℝ) ↦ ℓ j p.1 p.2))
+    (hℓ_grad_lip : ∀ j, LocallyLipschitzOn (Set.univ ×ˢ U)
+      (fun p : (Fin m → ℝ) × (Fin n → ℝ) ↦ fderiv ℝ (fun θ ↦ ℓ j θ p.2) p.1))
+    {x₀ : Fin n → ℝ} (hx₀ : x₀ ∈ U) :
+    ∃ δ > (0 : ℝ), ∃ x : ℝ → (Fin n → ℝ),
+      ODE.IsLocalForwardODESol (filteredField sys κ h α ℓ) U x₀ δ x :=
+  ODE.exists_localForwardODESol hU
+    (locallyLipschitzOn_filteredField hU hA2
+      hdrift hin hκ hh hh_deriv hα hℓ_lip hℓ_grad_lip) hx₀
+
+/-- Smooth-data corollary of `exists_local_filteredODESol` for general convex $C^2$ constraints. -/
+theorem exists_local_filteredODESol_of_contDiff2 {n m N L : ℕ} {sys : ControlAffineSystem n m}
+    {κ : (Fin n → ℝ) → (Fin m → ℝ)} {h : Fin N → (Fin n → ℝ) → ℝ} {α : Fin N → ℝ → ℝ}
+    {ℓ : Fin L → (Fin m → ℝ) → (Fin n → ℝ) → ℝ} {U : Set (Fin n → ℝ)} (hU : IsOpen U)
+    (hA2 : SatisfiesAssumption2 sys κ h α ℓ)
+    (hsys : sys.IsC1) (hκ : ContDiff ℝ 1 κ) (hh : ∀ i, ContDiff ℝ 2 (h i))
+    (hα : ∀ i, ContDiff ℝ 1 (α i))
+    (hℓ : ∀ j, ContDiff ℝ 2 (fun p : (Fin m → ℝ) × (Fin n → ℝ) ↦ ℓ j p.1 p.2))
+    {x₀ : Fin n → ℝ} (hx₀ : x₀ ∈ U) :
+    ∃ δ > (0 : ℝ), ∃ x : ℝ → (Fin n → ℝ),
+      ODE.IsLocalForwardODESol (filteredField sys κ h α ℓ) U x₀ δ x :=
+  ODE.exists_localForwardODESol hU
+    (locallyLipschitzOn_filteredField_of_contDiff2 hU hA2 hsys hκ hh hα hℓ) hx₀
+
+/-- **Uniqueness of solutions to the CBF-filtered ODE on `[0, T]`** for general convex $C^{1,1}$
+constraints under `SatisfiesAssumption2` on an open set `U`. -/
+theorem eqOn_filteredODESol {n m N L : ℕ} {sys : ControlAffineSystem n m}
+    {κ : (Fin n → ℝ) → (Fin m → ℝ)} {h : Fin N → (Fin n → ℝ) → ℝ} {α : Fin N → ℝ → ℝ}
+    {ℓ : Fin L → (Fin m → ℝ) → (Fin n → ℝ) → ℝ} {U : Set (Fin n → ℝ)} (hU : IsOpen U)
+    (hA2 : SatisfiesAssumption2 sys κ h α ℓ)
+    (hdrift : LocallyLipschitzOn U sys.drift) (hin : LocallyLipschitzOn U sys.inputMatrix)
+    (hκ : LocallyLipschitzOn U κ) (hh : ∀ i, LocallyLipschitzOn U (h i))
+    (hh_deriv : ∀ i, LocallyLipschitzOn U (fderiv ℝ (h i))) (hα : ∀ i, LocallyLipschitz (α i))
+    (hℓ_lip : ∀ j, LocallyLipschitzOn (Set.univ ×ˢ U)
+      (fun p : (Fin m → ℝ) × (Fin n → ℝ) ↦ ℓ j p.1 p.2))
+    (hℓ_grad_lip : ∀ j, LocallyLipschitzOn (Set.univ ×ˢ U)
+      (fun p : (Fin m → ℝ) × (Fin n → ℝ) ↦ fderiv ℝ (fun θ ↦ ℓ j θ p.2) p.1))
+    {T : ℝ} {x₀ : Fin n → ℝ} {x₁ x₂ : ℝ → (Fin n → ℝ)}
+    (hx₁ : ODE.IsLocalForwardODESol (filteredField sys κ h α ℓ) U x₀ T x₁)
+    (hx₂ : ODE.IsLocalForwardODESol (filteredField sys κ h α ℓ) U x₀ T x₂) :
+    Set.EqOn x₁ x₂ (Set.Icc 0 T) :=
+  ODE.eqOn_Icc_of_locallyLipschitzOn
+    (locallyLipschitzOn_filteredField hU hA2
+      hdrift hin hκ hh hh_deriv hα hℓ_lip hℓ_grad_lip) hx₁ hx₂
+
+/-- Smooth-data corollary of `eqOn_filteredODESol` for general convex $C^2$ constraints. -/
+theorem eqOn_filteredODESol_of_contDiff2 {n m N L : ℕ} {sys : ControlAffineSystem n m}
+    {κ : (Fin n → ℝ) → (Fin m → ℝ)} {h : Fin N → (Fin n → ℝ) → ℝ} {α : Fin N → ℝ → ℝ}
+    {ℓ : Fin L → (Fin m → ℝ) → (Fin n → ℝ) → ℝ} {U : Set (Fin n → ℝ)} (hU : IsOpen U)
+    (hA2 : SatisfiesAssumption2 sys κ h α ℓ)
+    (hsys : sys.IsC1) (hκ : ContDiff ℝ 1 κ) (hh : ∀ i, ContDiff ℝ 2 (h i))
+    (hα : ∀ i, ContDiff ℝ 1 (α i))
+    (hℓ : ∀ j, ContDiff ℝ 2 (fun p : (Fin m → ℝ) × (Fin n → ℝ) ↦ ℓ j p.1 p.2))
+    {T : ℝ} {x₀ : Fin n → ℝ} {x₁ x₂ : ℝ → (Fin n → ℝ)}
+    (hx₁ : ODE.IsLocalForwardODESol (filteredField sys κ h α ℓ) U x₀ T x₁)
+    (hx₂ : ODE.IsLocalForwardODESol (filteredField sys κ h α ℓ) U x₀ T x₂) :
+    Set.EqOn x₁ x₂ (Set.Icc 0 T) :=
+  ODE.eqOn_Icc_of_locallyLipschitzOn
+    (locallyLipschitzOn_filteredField_of_contDiff2 hU hA2 hsys hκ hh hα hℓ) hx₁ hx₂
 
 end FilteredODEWellPosedness
 

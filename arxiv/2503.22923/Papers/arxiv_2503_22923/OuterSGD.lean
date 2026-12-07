@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yufeng Yang, Yi Zhou, Zhaosong Lu, "Nested
    Stochastic Algorithm for Generalized Sinkhorn distance-Regularized Distributionally Robust
-   Optimization", arXiv:2503.22923v1, https://arxiv.org/abs/2503.22923v1. Original paper
+   Optimization", arXiv:2503.22923v2, https://arxiv.org/abs/2503.22923v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ $\mathcal{O}(\varepsilon^{-4})$ stationarity guarantee (Theorem `\ref{thm: conve
 and $\mathcal{O}(\varepsilon^{-4})$ outer iteration complexity (see
 `Papers.arxiv_2503_22923.NestedComplexity` for the end-to-end $\mathcal{O}(\varepsilon^{-8})$
 sample complexity bound `nestedSgd_total_complexity` in Corollary
-`\ref{thm: total complexity bound}`) for `arXiv:2503.22923v1` under standard Lean axioms.
+`\ref{thm: total complexity bound}`) for `arXiv:2503.22923v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ sample complexity bound `nestedSgd_total_complexity` in Corollary
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2503.22923v1`):
+From `main.tex` (`arXiv:2503.22923v2`):
 
 * Algorithm `\ref{alg2}`: `nestedSgdStepMeasure`, `nestedSgdTrajMeasure`, `nestedSgdIterate`.
 * Theorem `\ref{thm: convergenestsgd}`: `nestedSgd_one_step_descent`, `nestedSgd_convergence`,

@@ -63,7 +63,7 @@ by Amiratabak Bahengam, Mohammad-Ali Miri, R. Joseph Rupert, Wesley Dyk, and Hao
 ## Formalization Notes
 
 - **Single-unit role formula versus multi-unit Table 1 (`main.tex`, lines 133–140 vs.
-  `\label{tab:nodes_table}`, lines 183–200)**: Evaluating the literal single-unit formula
+  Table 1, lines 183–200)**: Evaluating the literal single-unit formula
   $d_{ki}^t \in \{+L_k, -L_k, 0\}$ on the active origin/destination slots of Table 1 yields total
   horizon sum $-2 L_k < 0$ (`sum_space_unitSupplyDemand_neg`), admitting no MCNF-feasible schedule
   for any route-cost assignment (`not_exists_isMCNFFeasible_space_unitSupplyDemand`). Table 1
@@ -71,7 +71,7 @@ by Amiratabak Bahengam, Mohammad-Ali Miri, R. Joseph Rupert, Wesley Dyk, and Hao
   (`sum_table1SupplyDemand`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_05046
 
@@ -135,7 +135,7 @@ theorem sum_payloadCommodity {M : Type*} [AddCommMonoid M] (f : PayloadCommodity
 
 /-- Eight directed orbital routes connecting `SpaceDepot` locations in the Earth–Moon–Mars
 network. -/
-def spaceArcs : Finset (SpaceDepot × SpaceDepot) :=
+@[expose] def spaceArcs : Finset (SpaceDepot × SpaceDepot) :=
   {(.earth, .leo), (.leo, .lto), (.leo, .llo), (.lto, .lmo),
    (.lto, .llo), (.llo, .ls), (.lmo, .mars), (.llo, .lto)}
 
@@ -164,7 +164,7 @@ theorem mem_spaceArcs_iff (e : SpaceDepot × SpaceDepot) :
   rw [spaceArcs_def]; simp
 
 /-- Per-unit payload load size (`10` for `.c1` and `20` for `.c2`). -/
-def spaceLoadSize : PayloadCommodity → ℝ
+@[expose] def spaceLoadSize : PayloadCommodity → ℝ
   | .c1 => 10
   | .c2 => 20
 
@@ -179,7 +179,7 @@ theorem spaceLoadSize_pos (k : PayloadCommodity) : 0 < spaceLoadSize k := by
   cases k <;> norm_num
 
 /-- Vehicle payload capacity (`100` units) in the Earth–Moon–Mars case study. -/
-def spaceVehicleCap : ℝ := 100
+@[expose] def spaceVehicleCap : ℝ := 100
 
 theorem spaceVehicleCap_def : spaceVehicleCap = 100 := rfl
 
@@ -189,7 +189,7 @@ theorem spaceVehicleCap_pos : 0 < spaceVehicleCap := by rw [spaceVehicleCap_def]
 /-- Earth–Moon–Mars logistics network parameterized by per-arc velocity-change costs `deltaV`,
 with directed routes `spaceArcs`, uniform unit transit time `1`, vehicle capacity `100`, and
 commodity load sizes `spaceLoadSize`. -/
-def spaceNetwork (deltaV : SpaceDepot × SpaceDepot → ℝ) :
+@[expose] def spaceNetwork (deltaV : SpaceDepot × SpaceDepot → ℝ) :
     LogisticsNetwork SpaceDepot PayloadCommodity where
   arcs := spaceArcs
   arcCost := deltaV
@@ -300,7 +300,7 @@ theorem delayedInflowLoad_spaceNetwork_step (deltaV : SpaceDepot × SpaceDepot �
 
 /-- Static depot classification from Table 1: `.earth` is `.origin`, `.ls` and `.mars` are
 `.destination`, and `.leo`, `.lto`, `.llo`, `.lmo` are `.intermediate`. -/
-def spaceDepotRole : SpaceDepot → DepotRole
+@[expose] def spaceDepotRole : SpaceDepot → DepotRole
   | .earth => .origin
   | .ls | .mars => .destination
   | .leo | .lto | .llo | .lmo => .intermediate
@@ -321,7 +321,7 @@ theorem spaceDepotRole_def (i : SpaceDepot) :
 /-- Time-indexed active depot roles over `Fin 6` corresponding to the nonzero supply/demand slots
 of Table 1: `.origin` at `.earth` for `t = 0, 1`, `.destination` at `.ls` and `.mars` for
 `t = 4, 5`, and `.intermediate` otherwise. -/
-def spaceTimeRole (_ : PayloadCommodity) (t : Fin 6) (i : SpaceDepot) : DepotRole :=
+@[expose] def spaceTimeRole (_ : PayloadCommodity) (t : Fin 6) (i : SpaceDepot) : DepotRole :=
   match i, t.1 with
   | .earth, 0 | .earth, 1 => .origin
   | .ls, 4 | .ls, 5 | .mars, 4 | .mars, 5 => .destination
@@ -341,7 +341,7 @@ theorem spaceTimeRole_eq_spaceDepotRole_or_intermediate (k : PayloadCommodity) (
 
 /-- Signed integer unit multiplicities underlying Table 1: `+4` and `+6` at `.earth` (`t = 0, 1`),
 `-2` and `-3` at `.ls` and `.mars` (`t = 4, 5`), and `0` elsewhere. -/
-def table1UnitMultiplicity (_ : PayloadCommodity) (t : Fin 6) (i : SpaceDepot) : ℤ :=
+@[expose] def table1UnitMultiplicity (_ : PayloadCommodity) (t : Fin 6) (i : SpaceDepot) : ℤ :=
   match i, t.1 with
   | .earth, 0 => 4 | .earth, 1 => 6
   | .ls, 4 | .mars, 4 => -2 | .ls, 5 | .mars, 5 => -3
@@ -355,7 +355,7 @@ theorem table1UnitMultiplicity_def (k : PayloadCommodity) (t : Fin 6) (i : Space
 
 /-- Nodal supply/demand schedule from Table 1, defined as
 `multiUnitSupplyDemand table1UnitMultiplicity spaceLoadSize`. -/
-def table1SupplyDemand : PayloadCommodity → Fin 6 → SpaceDepot → ℝ :=
+@[expose] def table1SupplyDemand : PayloadCommodity → Fin 6 → SpaceDepot → ℝ :=
   multiUnitSupplyDemand table1UnitMultiplicity spaceLoadSize
 
 theorem table1SupplyDemand_def :
@@ -437,7 +437,7 @@ theorem not_exists_isMCNFFeasible_static_unitSupplyDemand (deltaV : SpaceDepot �
 
 /-- Vehicle-arc traversal counts verbatim from printed Table 4 (`Fin 6` indexing printed Time
 `1..6`). -/
-def table4Vehicles (t : Fin 6) (e : SpaceDepot × SpaceDepot) : ℤ :=
+@[expose] def table4Vehicles (t : Fin 6) (e : SpaceDepot × SpaceDepot) : ℤ :=
   match e, t.1 with
   | (.earth, .leo), 1 | (.earth, .leo), 2 => 2
   | (.leo, .lto), 2 | (.leo, .lto), 3 => 2
@@ -463,7 +463,7 @@ theorem sum_table4Vehicles : (∑ t : Fin 6, ∑ e ∈ spaceArcs, table4Vehicles
 /-- Total cargo movement entries verbatim from printed Table 5 (`Fin 6` indexing printed Time
 `1..6`), in which rows `(.lto, .lmo)` and `(.lto, .llo)` appear shifted right to steps `4, 5`
 (printed Times `5, 6`). -/
-def table5PrintedCargo (t : Fin 6) (e : SpaceDepot × SpaceDepot) : ℝ :=
+@[expose] def table5PrintedCargo (t : Fin 6) (e : SpaceDepot × SpaceDepot) : ℝ :=
   match e, t.1 with
   | (.earth, .leo), 1 => 120 | (.earth, .leo), 2 => 180
   | (.leo, .lto), 2 => 120   | (.leo, .lto), 3 => 180
@@ -481,7 +481,7 @@ theorem table5PrintedCargo_def (t : Fin 6) (e : SpaceDepot × SpaceDepot) :
 
 /-- Restored cargo movement table with rows `(.lto, .lmo)` and `(.lto, .llo)` unshifted to steps
 `3, 4` (printed Times `4, 5`), aligning with `table4Vehicles` and Table 6. -/
-def table5RestoredCargo (t : Fin 6) (e : SpaceDepot × SpaceDepot) : ℝ :=
+@[expose] def table5RestoredCargo (t : Fin 6) (e : SpaceDepot × SpaceDepot) : ℝ :=
   match e, t.1 with
   | (.earth, .leo), 1 => 120 | (.earth, .leo), 2 => 180
   | (.leo, .lto), 2 => 120   | (.leo, .lto), 3 => 180
@@ -503,7 +503,7 @@ theorem table5RestoredCargo_def (t : Fin 6) (e : SpaceDepot × SpaceDepot) :
 
 /-- End-of-step depot commodity inventory verbatim across all 84 entries (`14` rows × `6` time
 steps) of printed Table 6, with destination demands retained in inventory at `.ls` and `.mars`. -/
-def table6Inventory (k : PayloadCommodity) (t : Fin 6) (i : SpaceDepot) : ℝ :=
+@[expose] def table6Inventory (k : PayloadCommodity) (t : Fin 6) (i : SpaceDepot) : ℝ :=
   match k, i, t.1 with
   | .c1, .earth, 0 => 40 | .c1, .earth, 1 => 60 | .c1, .leo, 1 => 40  | .c1, .leo, 2 => 60
   | .c1, .lto, 2 => 40   | .c1, .lto, 3 => 60   | .c1, .llo, 3 => 20  | .c1, .llo, 4 => 30
@@ -532,7 +532,8 @@ for both commodities, `4` and `6` units depart on `(.earth, .leo)` at `t = 0, 1`
 `(.leo, .lto)` at `t = 1, 2`, splitting into `2` and `3` units on `(.lto, .lmo)` and
 `(.lto, .llo)` at `t = 2, 3`, and `2` and `3` units on `(.llo, .ls)` and `(.lmo, .mars)` at
 `t = 3, 4`. -/
-def diracDepartureFlow (_ : PayloadCommodity) (t : Fin 6) (e : SpaceDepot × SpaceDepot) : ℤ :=
+@[expose] def diracDepartureFlow (_ : PayloadCommodity) (t : Fin 6)
+    (e : SpaceDepot × SpaceDepot) : ℤ :=
   match e, t.1 with
   | (.earth, .leo), 0 => 4 | (.earth, .leo), 1 => 6
   | (.leo, .lto), 1 => 4   | (.leo, .lto), 2 => 6
@@ -553,7 +554,7 @@ theorem diracDepartureFlow_def (k : PayloadCommodity) (t : Fin 6) (e : SpaceDepo
       | _, _ => 0 := rfl
 
 /-- Departure-indexed 17-vehicle schedule obtained from `table4Vehicles` via `shiftVehiclesLeft`. -/
-def diracDepartureVehicles : Fin 6 → SpaceDepot × SpaceDepot → ℤ :=
+@[expose] def diracDepartureVehicles : Fin 6 → SpaceDepot × SpaceDepot → ℤ :=
   shiftVehiclesLeft table4Vehicles
 
 theorem diracDepartureVehicles_def : diracDepartureVehicles = shiftVehiclesLeft table4Vehicles :=
@@ -567,7 +568,7 @@ theorem sum_diracDepartureVehicles :
     (∑ t : Fin 6, ∑ e ∈ spaceArcs, diracDepartureVehicles t e) = 17 := by decide
 
 /-- Arrival-indexed commodity flow `shiftVehiclesRight (diracDepartureFlow k)`. -/
-def diracArrivalFlow (k : PayloadCommodity) : Fin 6 → SpaceDepot × SpaceDepot → ℤ :=
+@[expose] def diracArrivalFlow (k : PayloadCommodity) : Fin 6 → SpaceDepot × SpaceDepot → ℤ :=
   shiftVehiclesRight (diracDepartureFlow k)
 
 theorem diracArrivalFlow_def (k : PayloadCommodity) :

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hao Zhu, Joschka Boedecker, "Solving
-   Inverse Problem for Multi-armed Bandits via Convex Optimization", arXiv:2501.18945 (v1),
+   Inverse Problem for Multi-armed Bandits via Convex Optimization", arXiv:2501.18945 (v3),
    https://arxiv.org/abs/2501.18945. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 # Sequential Heuristic, Exact-Solution Certificate, Truncation, and Log-Space Step II
 
 Formalization of Sections 3, 4.2, and Appendix A of Hao Zhu and Joschka Boedecker, *"Solving
-Inverse Problem for Multi-armed Bandits via Convex Optimization"* (`arXiv:2501.18945v1`),
+Inverse Problem for Multi-armed Bandits via Convex Optimization"* (`arXiv:2501.18945v3`),
 verified under standard Lean axioms.
 
 ## Main declarations

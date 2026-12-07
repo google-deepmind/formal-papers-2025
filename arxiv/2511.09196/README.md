@@ -1,5 +1,7 @@
 # Genuine and Spurious Bistability in a Simple Epidemic Model with Waning Immunity
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the analytical theory, ODE approximations, and pseudospectral discretization from Francesca Scarabel, Harry Coldwell, and Tyler Cassidy, *Genuine and spurious bistability in a simple epidemic model with waning immunity* (`arXiv:2511.09196`).
 
 ## Formalization Notes
@@ -73,7 +75,7 @@ The notes below record five mathematical discrepancies identified in the compile
 - **Title**: *Genuine and spurious bistability in a simple epidemic model with waning immunity*
 - **Author(s)**: Francesca Scarabel, Harry Coldwell, Tyler Cassidy
 - **Copyright**: Copyright © 2025 Francesca Scarabel, Harry Coldwell, Tyler Cassidy (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.09196 (`arXiv:2511.09196`); arXiv math.DS (2025)
+- **Source**: https://arxiv.org/abs/2511.09196 (`arXiv:2511.09196v1`); arXiv math.DS (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

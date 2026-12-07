@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 # Diminishing Step-Size Convergence for PEARL-SGD (Theorem 3)
 
 This module completes the proof of **Theorem 3** (`theorem:stochastic-plog-diminishing-stepsize`,
-`1_arxiv.tex:507-519, 1299-1366`) of Yoon–Choudhury–Loizou (`arXiv:2501.08263v1`), chaining the
+`1_arxiv.tex:507-519, 1299-1366`) of Yoon–Choudhury–Loizou (`arXiv:2501.08263v2`), chaining the
 Phase-2 round contraction `O(1/p)` recursion onto the Phase-1 bound from
 `Papers.arxiv_2501_08263.DiminishingBounds`.
 

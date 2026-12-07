@@ -62,29 +62,29 @@ distributed proximal primal-dual algorithm $\mathrm{DPP}^2$ of Ou, Wang, Liu, an
 From `single-column_SupplementaryMaterial.tex`
 (`arXiv:2511.02283v1`), proved under standard Lean axioms:
 
-- Section II-B, Definition 2 and Appendix (`\section{Proof of Differential
-  Privacy}`, eq. (65) `\label{PF1/PF2}`): `jointPriorObs`, `posteriorProb`,
+- Section II-B, Definition 2 and Appendix ("Proof of Differential Privacy", Eq. (65) at
+  `single-column_SupplementaryMaterial.tex:935`): `jointPriorObs`, `posteriorProb`,
   `posteriorProb_div_le_exp_of_isApproxIndistinguishable`,
   `posterior_prob_le_of_isApproxIndistinguishable`.
-- Section III-B: `stackedLaplaceMeasure`, `noiseScale`,
-  `stepNoiseMeasure`, `horizonNoiseMeasure`.
-- Section IV-A, Lemma 2 (`\label{lemma: summable error}`, eq. (30) `\label{D1w+D2e lemma}`, proof
-  in Appendix `\label{proof of lemma summable error}`): `maxNoiseInit`, `maxNoiseDecay`,
+- Section III-B (`single-column_SupplementaryMaterial.tex:349`): `stackedLaplaceMeasure`,
+  `noiseScale`, `stepNoiseMeasure`, `horizonNoiseMeasure`.
+- Section IV-A, Lemma 2, Eq. (30) (`single-column_SupplementaryMaterial.tex:460-469`), and
+  Appendix B (`single-column_SupplementaryMaterial.tex:794-802`): `maxNoiseInit`, `maxNoiseDecay`,
   `integral_weighted_stepNoise_le`, `expected_weighted_noise_sum_le`,
   `lemma_summable_error_counterexample`.
-- Appendix, Proof of Theorem 2, eq. (59):
+- Appendix D, Proof of Theorem 2, Eq. (59) (`single-column_SupplementaryMaterial.tex:880-888`):
   `expected_discounted_noise_sum_le`.
-- Appendix: `euclidL1Norm_sub_le_sqrt_mul_norm`,
+- Appendix (`single-column_SupplementaryMaterial.tex:902-953`): `euclidL1Norm_sub_le_sqrt_mul_norm`,
   `isApproxIndistinguishable_stackedLaplaceMeasure_of_single_node`, `shiftExtendMeasure`,
   `isApproxIndistinguishable_shiftExtendMeasure`.
 
 ## Formalization Notes
 
-In `arXiv:2511.02283v1`, Lemma 2 (`\label{lemma: summable error}`, eq. (30)) omits the ambient
-dimension factor $d$ in $\mathbb{E}[\|w_i^k\|^2] = 2 d (\theta_{w,i}^k)^2$ when summing the second
-moments of $d$-dimensional coordinatewise Laplace perturbations across $N$ agents. For $d \ge 2$,
-the unamended bound $(D_1 + D_2) \frac{2 N \bar{u}^2}{1 - \bar{r}^2}$ does not hold under the
-stated hypotheses, as witnessed at $N = 2$, $d = 2$, $K = 0$ by
+In `arXiv:2511.02283v1`, Lemma 2 (Eq. (30), `single-column_SupplementaryMaterial.tex:460-469`) omits
+the ambient dimension factor $d$ in $\mathbb{E}[\|w_i^k\|^2] = 2 d (\theta_{w,i}^k)^2$ when summing
+the second moments of $d$-dimensional coordinatewise Laplace perturbations across $N$ agents. For
+$d \ge 2$, the unamended bound $(D_1 + D_2) \frac{2 N \bar{u}^2}{1 - \bar{r}^2}$ does not hold
+under the stated hypotheses, as witnessed at $N = 2$, $d = 2$, $K = 0$ by
 `lemma_summable_error_counterexample` (where the expectation equals $16 > 32 / 3$).
 The repaired bound carrying the factor $d$ is established in `expected_weighted_noise_sum_le` (and
 its discounted counterpart `expected_discounted_noise_sum_le`).

@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Frank E. Curtis, Shima Dezfulian, Andreas
    Waechter, "An interior-point algorithm for continuous nonlinearly constrained optimization
-   with noisy function and derivative evaluations", arXiv:2502.11302,
+   with noisy function and derivative evaluations", arXiv:2502.11302 (v1),
    https://arxiv.org/abs/2502.11302, DOI: https://doi.org/10.1007/s10107-026-02433-2. Original
-   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -14,10 +14,12 @@ module
 
 public import Papers.arxiv_2502_11302.NoiseLevel
 
+import TauCeti.Analysis.Matrix.L2OpNorm
+
 /-!
 # Tangential-Step, Full-Step, and Dual-Residual Perturbation Bounds (`arxiv-2502.11302`)
 
-Formalizes `Lemma \ref{lemma.ub_epsku}`, `Corollary \ref{lemma.ub_epskd}`, the uniform
+Formalizes `Lemma 4.9`, `Corollary 4.1`, the uniform
 dual-residual bound (`body.tex:249`), zero-noise limits, and `exists_tangentialStep_witness_fin2`,
 established **without** `AssumptionNoiseLevel` via `l2_opNorm_obliqueComplProj_sub_le`.
 
@@ -34,16 +36,16 @@ established **without** `AssumptionNoiseLevel` via `l2_opNorm_obliqueComplProj_s
 
 ## Source correspondence
 
-* `body.tex`, `body.tex:249, 580-656` (`lemma.ub_epsku`,
-  `lemma.ub_epskd`, `eq.ub_epsku`, `eq.ub_epskd`).
+* `body.tex`, `body.tex:249, 580-656` (`Lemma 4.9`,
+  `Corollary 4.1`, `Eq. (39)`, `Eq. (42)`).
 
 ## Formalization notes
 
-* Erratum 3 (part 2, `body.tex:627-631`): replaces false vanishing of `‖P̄_k‖` with uniform bounds
-  not requiring `AssumptionNoiseLevel`.
+* Formalization Note 4 (part 2, `body.tex:627-631`): replaces false vanishing of `‖P̄_k‖` with
+  uniform bounds not requiring `AssumptionNoiseLevel`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set
 open scoped BigOperators InnerProductSpace Matrix.Norms.L2Operator MatrixOrder Topology
@@ -69,7 +71,7 @@ section TangentialStepBounds
 variable {n q : ℕ}
 section Formula
 variable (ω cISup sSup gSup JSup κW lam σΓ σBarJ σJ epsC epsG epsJ : ℝ)
-/-- Explicit continuous upper bound on `‖ū_k - u_k‖` (`Lemma \ref{lemma.ub_epsku}`) without
+/-- Explicit continuous upper bound on `‖ū_k - u_k‖` (`Lemma 4.9`) without
 `AssumptionNoiseLevel`. -/
 def epsUFormula : ℝ :=
   let κΓBar := κW + lam * JSup ^ 2; let κΓ := κW + lam * (JSup + epsJ) ^ 2
@@ -91,15 +93,15 @@ theorem epsUFormula_def :
       (pBarB * (κΓ * σJ * (JSup + epsJ)) * (σΓ⁻¹ * epsJ + gErr * JSup) +
         (σΓ⁻¹ * JSup * (κΓBar * σBarJ)) * pB * epsJ) * (σΓ⁻¹ * rhs) +
         pBarB * (gErr * rhs +
-          σΓ⁻¹ * (epsG + κW * epsVFormula ω cISup sSup JSup σBarJ σJ epsC epsJ)) := rfl
-/-- Explicit continuous upper bound on `‖d̄_k - d_k‖` (`Corollary \ref{lemma.ub_epskd}`). -/
+          σΓ⁻¹ * (epsG + κW * epsVFormula ω cISup sSup JSup σBarJ σJ epsC epsJ)) := by rfl
+/-- Explicit continuous upper bound on `‖d̄_k - d_k‖` (`Corollary 4.1`). -/
 def epsDFormula : ℝ := epsVFormula ω cISup sSup JSup σBarJ σJ epsC epsJ +
   epsUFormula ω cISup sSup gSup JSup κW lam σΓ σBarJ σJ epsC epsG epsJ
 /-- Definitional equation for `epsDFormula`. -/
 theorem epsDFormula_def :
     epsDFormula ω cISup sSup gSup JSup κW lam σΓ σBarJ σJ epsC epsG epsJ =
       epsVFormula ω cISup sSup JSup σBarJ σJ epsC epsJ +
-        epsUFormula ω cISup sSup gSup JSup κW lam σΓ σBarJ σJ epsC epsG epsJ := rfl
+        epsUFormula ω cISup sSup gSup JSup κW lam σΓ σBarJ σJ epsC epsG epsJ := by rfl
 end Formula
 section FormulaBounds
 variable {ω cISup sSup gSup JSup κW lam σΓ σBarJ σJ epsC epsG epsJ : ℝ}
@@ -389,7 +391,7 @@ variable {P : NlpProblem n q} {O : NoisyOracle n q} {ε : NoiseBounds} {p : Algo
   {zSeq vSeq dSeq vBarSeq uBarSeq dBarSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q)}
   {WSeq : ℕ → Matrix (Fin n ⊕ Fin q) (Fin n ⊕ Fin q) ℝ}
   {ySeq yBarSeq : ℕ → EuclideanSpace ℝ (Fin q)} {tauSeq alphaMaxSeq alphaSeq tauBarSeq : ℕ → ℝ}
-/-- **Uniform tangential-step perturbation bound (`Lemma \ref{lemma.ub_epsku}`)**:
+/-- **Uniform tangential-step perturbation bound (`Lemma 4.9`)**:
 `‖ū_k - u_k‖ ≤ epsUFormula ...` for all `k ≥ k_J`, without `AssumptionNoiseLevel`. -/
 theorem norm_uBar_sub_u_le (hErr : AssumptionErr0 P O ε X (fun k ↦ primalX (zSeq k)))
     (hBnd : AssumptionBounded P O μ zSeq vSeq vBarSeq WSeq) (hS : AssumptionSBounded zSeq)
@@ -414,7 +416,7 @@ theorem exists_ub_epsku (hErr : AssumptionErr0 P O ε X (fun k ↦ primalX (zSeq
     norm_uBar_sub_u_le hErr hBnd hS hSig hRun
   ⟨kJ, _, epsUFormula_nonneg hRun.params_inRange.omega_pos.le h1.le h2.le h3.le h4.le h5.le h6
     h7.le h8.le h9.le hErr.pos_noise.2.2.1.le hErr.pos_noise.2.1.le hErr.pos_noise.2.2.2.le, h⟩
-/-- **Uniform full-step perturbation bound (`Corollary \ref{lemma.ub_epskd}`)**:
+/-- **Uniform full-step perturbation bound (`Corollary 4.1`)**:
 `‖d̄_k - d_k‖ ≤ epsDFormula ...` for all `k ≥ k_J`, without `AssumptionNoiseLevel`. -/
 theorem norm_dBar_sub_d_le (hErr : AssumptionErr0 P O ε X (fun k ↦ primalX (zSeq k)))
     (hBnd : AssumptionBounded P O μ zSeq vSeq vBarSeq WSeq) (hS : AssumptionSBounded zSeq)

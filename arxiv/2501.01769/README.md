@@ -1,5 +1,7 @@
 # A Topological Proof of the Archimedean Axiom for Archimedean Copulas (`arXiv:2501.01769v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record four minor statement and proof discrepancies in the compiled source `main.tex` of Victory Idowu, *A Topological Proof of the Archimedean Axiom for Archimedean Copulas* (`arXiv:2501.01769v1`, 2025-01-03), together with compiling Lean 4 counterexamples in `Papers/arxiv_2501_01769/Counterexamples.lean` and the amended formulations used in `Papers/arxiv_2501_01769/Defs.lean`, `Papers/arxiv_2501_01769/ArchimedeanGenerator.lean`, and `Papers/arxiv_2501_01769/ArchimedeanAxiom.lean`.

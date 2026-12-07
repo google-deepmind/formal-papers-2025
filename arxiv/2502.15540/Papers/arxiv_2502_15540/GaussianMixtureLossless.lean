@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milad Sefidgaran, Abdellatif Zaidi, Piotr
    Krasnowski, "Generalization Guarantees for Representation Learning via Data-Dependent
-   Gaussian Mixture Priors", arXiv:2502.15540 (v1), https://arxiv.org/abs/2502.15540. Original
+   Gaussian Mixture Priors", arXiv:2502.15540 (v2), https://arxiv.org/abs/2502.15540. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -43,12 +43,12 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2502.15540v1`, Section 4.1: lossless variational regularizer, E/M-steps, and updates.
-* `arXiv:2502.15540v1`, Appendix C.2: lossless $(D_{\mathrm{var}} + D_{\mathrm{prod}}) / 2$.
+* `arXiv:2502.15540v2`, Section 4.1: lossless variational regularizer, E/M-steps, and updates.
+* `arXiv:2502.15540v2`, Appendix C.2: lossless $(D_{\mathrm{var}} + D_{\mathrm{prod}}) / 2$.
 
 ## Formalization Notes
 
-* In `arXiv:2502.15540v1`, App. C.2 (`\eqref{eq:optimal_updates_lossless_single_comp}`),
+* In `arXiv:2502.15540v2`, App. C.2 (`\eqref{eq:optimal_updates_lossless_single_comp}`),
   ${\sigma^{*}_{c,m,j}}^2 = \frac{1}{b_{c,m}} \sum_i (\gamma_{i,c,m} \sigma_{x_i, j}^2 +
   2 \tilde{\gamma}_{i,c,m} (\mu_{x_i, j} - \mu_{c,m,j}^{(t)})^2)$ fails raw
   $\partial D_{\mathrm{est}} / \partial \sigma = 0$ (counterexample at $(1,1,1,1)$ has derivative

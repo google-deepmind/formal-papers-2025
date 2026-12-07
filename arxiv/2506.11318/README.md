@@ -1,5 +1,7 @@
 # String Matching with a Dynamic Pattern (`arXiv:2506.11318`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *String Matching with a Dynamic Pattern*
@@ -31,14 +33,13 @@ This formalization directly reuses canonical string, suffix-array, and query-com
 
 | Module | Contents |
 | :--- | :--- |
-| `Papers/arxiv_2506_11318.lean` | Thin root umbrella exporting all submodules |
 | `Papers/arxiv_2506_11318/Defs.lean` | Suffix arrays, `isa`, `lcpAdj`, `suffixRange`, occurrence partitions, `minPartitionSize`, Problems 1 & 2 |
-| `Papers/arxiv_2506_11318/SuffixRanges.lean` | Lemmas 1–6, Theorems 1–2, Algorithm 1 (`FreeM` query bounds + Figure 1 + literal typo witness) |
+| `Papers/arxiv_2506_11318/SuffixRanges.lean` | Lemmas 1–6, Theorems 1–2, Algorithm 1 (`FreeM` query bounds + `eval` bridges + Figure 1 + literal typo witness) |
 | `Papers/arxiv_2506_11318/FastRangeSearch.lean` | Algorithms 2–3, Lemma 10 (`O(ℓ + log |T|)` search + literal guard typo witness) |
-| `Papers/arxiv_2506_11318/PatternSearch.lean` | Lemma 9, `O(|P| + |P|_T log |T|)` greedy search, `O(|T|)` distinct suffix ranges, `O(|P| log |Σ|)` child-table search |
+| `Papers/arxiv_2506_11318/PatternSearch.lean` | Lemma 9, `O(|P| + |P|_T log |T|)` greedy search, `O(|T|)` distinct suffix ranges, `O(|P| log |Σ|)` child-table search & greedy partition |
 | `Papers/arxiv_2506_11318/OccurrencePartition.lean` | Lemmas 7–8, maximal range-partition join/split/edit (`≤ 4` concats), worked Section 4 examples |
 | `Papers/arxiv_2506_11318/PartitionTree.lean` | Persistent augmented AVL sequence tree (`height ≤ 2 log₂(n + 1) + 1`, `O(log |P|)` split/join, `ofEntries`) |
-| `Papers/arxiv_2506_11318/StaticText.lean` | Theorem 3, Section 6 substring edits (`deleteSub`, `transposeSub`, persistent `copySub`), Problem 1 engine & Table 1 bounds |
+| `Papers/arxiv_2506_11318/StaticText.lean` | Theorem 3, Section 6 substring edits (`deleteSub`, `transposeSub`, persistent `copySub`), Problem 1 engine (`ofGreedySearch`, `ofChildTableSearch`) & Table 1 bounds |
 | `Papers/arxiv_2506_11318/OnlineText.lean` | Weak partitions, lazy front-merging, exact Problem 2 correctness, sharp repaired Theorem 4 (`O(log |T|)` amortized for non-copy ops) |
 | `Papers/arxiv_2506_11318/OnlineCounterexample.lean` | Compiling counterexamples refuting constant piece increase and `O(log |T|)` amortized bound under `copySub` |
 
@@ -61,7 +62,7 @@ Every declaration below lives in `namespace Papers.arxiv_2506_11318`.
 | Lemma 5 (`lem:extend_sr`, L382–389) | `extendSuffixRange_eq_suffixRange`, `eval_extendSuffixRangeQ`, `extendSuffixRangeQ_queries_le` | `SuffixRanges.lean` |
 | Algorithm 1 (`alg:concat`, L391–437) | `concatRange`, `concatRangeFull`, `concatRangeQ`, `concatRangeLiteral`, `alg_concat_literal_always_empty` | `SuffixRanges.lean` |
 | Lemma 6 (`lem:remove_from_pattern`, L439–448) | `removeSuffixRange`, `removeSuffixRange_eq`, `removePrefixRange`, `removePrefixRange_eq` | `SuffixRanges.lean` |
-| Theorem 2 (`th:edit`, L452–459) | `editOccurringInsert_eq`, `editOccurringDelete_eq`, `editOccurringInsertQ_queries_le`, `editOccurringDeleteQ_queries_le` | `SuffixRanges.lean` |
+| Theorem 2 (`th:edit`, L452–459) | `editOccurringInsert_eq`, `editOccurringDelete_eq`, `eval_editOccurringInsertQ`, `eval_editOccurringDeleteQ`, `editOccurringInsertQ_queries_le`, `editOccurringDeleteQ_queries_le` | `SuffixRanges.lean` |
 | Definition 4 (`def:partition`, L468–478) | `IsWeakOccurrencePartition`, `IsOccurrencePartition`, `minPartitionSize` | `Defs.lean` |
 | Worked non-minimal example (L480) | `non_minimal_partition_example` | `OccurrencePartition.lean` |
 | Lemma 7 (`lem:partition_oc`, L482–489) | `occurs_iff_partition_length_eq_one`, `occurs_iff_minPartitionSize_eq_one`, `occurrenceCount_of_isOccurrencePartition`, `occurrenceCount_of_front_maximal` | `OccurrencePartition.lean` |
@@ -70,8 +71,8 @@ Every declaration below lives in `namespace Papers.arxiv_2506_11318`.
 | Theorem 3 (`th:edit_full`, L508–515) | `PartTree.insertChar_spec`, `PartTree.deleteChar_spec`, `PartTree.th_edit_full` | `StaticText.lean` |
 | Lemma 9 (`lem:greedy`, L522–529) | `greedyPartition`, `greedyPartition_isOccurrencePartition`, `greedyPartition_length_eq_minPartitionSize` | `PatternSearch.lean` |
 | Lemma 10 (`lem:sr_faster`, L531–538) | `srFastFirst_spec`, `srFastFirst_cost_le`, `srFastRange_eq_suffixRange`, `srFastRange_cost_le` | `FastRangeSearch.lean` |
-| Section 5 greedy & child-table search (L540–542) | `greedySearchWithCost_spec`, `greedySearchWithCost_bound`, `distinctSuffixRanges_card_le`, `childTableLookupQ_queries_le`, `childTableSearch_spec` | `PatternSearch.lean` |
-| Section 6 substring edits & Table 1 (`tab:complexities_static`, L544–570) | `PartTree.deleteSub_spec`, `PartTree.transposeSub_spec`, `PartTree.copySub_spec`, `PartTree.ofGreedySearch_spec`, `PartTree.stepStatic_spec`, `PartTree.staticText_nonvacuity_witness` | `StaticText.lean` |
+| Section 5 greedy & child-table search (L540–542) | `greedySearchWithCost_spec`, `greedySearchWithCost_bound`, `distinctSuffixRanges_card_le`, `childTableLookupQ_queries_le`, `childTableSearch_spec`, `greedyChildSearch_spec`, `greedyChildSearch_bound` | `PatternSearch.lean` |
+| Section 6 substring edits & Table 1 (`tab:complexities_static`, L544–570) | `PartTree.deleteSub_spec`, `PartTree.transposeSub_spec`, `PartTree.copySub_spec`, `PartTree.ofGreedySearch_spec`, `PartTree.ofChildTableSearch_spec`, `PartTree.stepStatic_spec`, `PartTree.staticText_nonvacuity_witness` | `StaticText.lean` |
 | Problem 2 (`prob:dyn_pattern_online_text`, L577–593) | `OnlineOp`, `OnlineOp.Valid`, `applyOnlineOp`, `stepOnline`, `stepOnline_spec`, `onlineText_nonvacuity_witness` | `Defs.lean`, `OnlineText.lean` |
 | Theorem 4 & Table 2 (`th:online`, `tab:complexities_online`, L603–642) | `th_online_single_step_amortized`, `th_online_amortized_sequence` (sharp repair for non-copy ops); `online_copy_piece_increase_unbounded`, `online_copy_refutes_amortized_log` (disproofs for `copySub`) | `OnlineText.lean`, `OnlineCounterexample.lean` |
 | Algorithm 2 (`alg:sr_slow`, L671–707) | `srSlowFirst`, `srSlowFirst_spec`, `srSlowFirst_cost_le` | `FastRangeSearch.lean` |
@@ -85,14 +86,14 @@ During formalization of `arXiv:2506.11318v1`, three compiled statements/algorith
 
 At the end of Algorithm 1 (`main.tex:430`), after the second binary-search loop `while l < r` terminates and sets `last ← l`, the pseudocode checks `if l = r then return [0, 0) else return [first, last)`. Because the loop invariant guarantees `l = r` on termination (whenever `l ≤ r` initially), the literal condition `l = r` always holds and causes the procedure to return `[0, 0)` on every nonempty input. In addition, the shift probe `ISA[SA[m] + |A|]` assumes `B` is nonempty (`|B| > 0`; when `B = ""`, `SR(A ∘ B, T) = SR(A, T)` directly).
 
-- **Literal discrepancy witness:** `Papers.arxiv_2506_11318.alg_concat_literal_always_empty` (`SuffixRanges.lean`) proves that `concatRangeLiteral` returns `(0, 0)` whenever `la ≤ ra`.
+- **Literal discrepancy witness:** `Papers.arxiv_2506_11318.alg_concat_literal_always_empty` (`SuffixRanges.lean`) proves that `concatRangeLiteral` returns `(0, 0)` whenever `srA.1 ≤ srA.2` (i.e., `la ≤ ra`).
 - **Repaired formulation:** `Papers.arxiv_2506_11318.concatRange` tests `if first = last then (0, 0) else (first, last)`, and `Papers.arxiv_2506_11318.concatRangeFull` also handles `|B| = 0`. `concatRangeFull_eq_suffixRange`, `eval_concatRangeQ`, and `concatRangeQ_queries_le` prove exact correctness and the `≤ 2 * (Nat.log 2 |T| + 1)` query bound of Theorem 1 (`th:concat`), and `fig_concat_example` verifies Figure 1 (`fig:concat_example`).
 
 ### 2. Prefix-exhaustion guard in Algorithm 3 (`alg:sr_fast`, `main.tex:762`)
 
 In the main comparison branch of Algorithm 3 (`main.tex:762`), the pseudocode writes `if m = |T| or (SA[M] + m < |T| and P[m] < T_{SA[M]}[m])` instead of `m = |P|`. Whenever `m = |P| < |T|` (i.e., `P` is a proper prefix of the suffix `T_{SA[M]}`), `m = |T|` is false and indexing `P[m]` is out of bounds (or, if guarded by `m < |P|`, the branch evaluates to false and moves `L` right past the first occurrence of `P`).
 
-- **Literal discrepancy witness:** `Papers.arxiv_2506_11318.alg_sr_fast_literal_counterexample` (`FastRangeSearch.lean`) proves on `T = [0, 1, 2]` and `P = [1]` (where `|P| = 1 < 3 = |T|` and `P` occurs at suffix-array index `1`) that `srFastFirstLiteral` returns `(2, 0)` instead of the true starting index `1`.
+- **Literal discrepancy witness:** `Papers.arxiv_2506_11318.alg_sr_fast_literal_counterexample` (`FastRangeSearch.lean`) proves on `T = [0, 1, 2]` and `P = [1]` (where `|P| = 1 < 3 = |T|` and `P` occurs at suffix-array index `1`) that `srFastFirstLiteral` returns `2` instead of the true starting index `1`.
 - **Repaired formulation:** `Papers.arxiv_2506_11318.srFastFirst` uses the intended condition `m = P.length`. `srFastFirst_spec`, `srFastFirst_cost_le`, `srFastRange_eq_suffixRange`, and `srFastRange_cost_le` prove exact correctness (including the longest-occurring-prefix length) and the `O(ℓ + log |T|)` character-comparison bound of Lemma 10 (`lem:sr_faster`).
 
 ### 3. Substring copy (`copySub`) in the online-text amortized bound (`th:online`, `main.tex:587, 603-621`)

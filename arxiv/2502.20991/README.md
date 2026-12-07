@@ -1,13 +1,15 @@
 # Domains, Information Frames, Rough Sets: An Equivalence of Categories
 
-Lean 4 formalization of Dieter Spreen, *"Domains, Information Frames, Rough Sets: An Equivalence of Categories"* (`arXiv:2502.20991v1`, `cs.LO`/`math.LO`, May 2025).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Dieter Spreen, *"Domains, Information Frames, Rough Sets: An Equivalence of Categories"* (`arXiv:2502.20991v2`, `cs.LO`/`math.LO`, May 2025).
 
 ## Source & Attribution
 
 - **Title**: *Domains, Information Frames, Rough Sets: An Equivalence of Categories*
 - **Author(s)**: Dieter Spreen
 - **Copyright**: Copyright © 2025 Dieter Spreen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.20991 (`arXiv:2502.20991v1`); arXiv cs.LO (2025)
+- **Source**: https://arxiv.org/abs/2502.20991 (`arXiv:2502.20991v2`); arXiv cs.LO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -33,14 +35,14 @@ Lean 4 formalization of Dieter Spreen, *"Domains, Information Frames, Rough Sets
 
 ## Formalization Notes
 
-During formalization of `dom-ifr-rough-rev.tex` (`arXiv:2502.20991v1`) under standard Lean axioms, two statement-level discrepancies were formally verified and resolved via counterexamples and sharp repairs:
+During formalization of `dom-ifr-rough-rev.tex` (`arXiv:2502.20991v2`) under standard Lean axioms, two statement-level discrepancies were formally verified and resolved via counterexamples and sharp repairs:
 
-1. **Pointedness hypothesis in Theorem `\label{thm-infdom}` item (1) (`\label{thm-infdom-L}`, `dom-ifr-rough-rev.tex:195--198, 396--401, 410--412`, `arXiv:2502.20991v1`)**:
+1. **Pointedness hypothesis in Theorem `\label{thm-infdom}` item (1) (`\label{thm-infdom-L}`, `dom-ifr-rough-rev.tex:195--198, 396--401, 410--412`, `arXiv:2502.20991v2`)**:
    - Section 2 (`dom-ifr-rough-rev.tex:195--197`) defines an L-domain as a *pointed* domain in which every pair bounded above by $z$ has a least upper bound in $\downarrow z$ (noting at line 198 that pointedness is omitted in `[gh03]`), whereas Definition `\label{dn-infofr}` does not require a truth element and Theorem `\label{thm-infdom}` item (1) states that $\mathcal{D}(\mathbb{A})$ is an L-domain whenever $\mathbb{A}$ is conservative.
    - **Counterexample**: On the two-token discrete conservative information frame `Papers.arxiv_2502_20991.discreteBoolFrame`, `GlobalState discreteBoolFrame` consists of the two incomparable singletons `{false}` and `{true}` and therefore lacks a least element. `Papers.arxiv_2502_20991.disproof_thm_infdom_L` (`InfoDomCorresp.lean`) proves `discreteBoolFrame.IsConservative ∧ ¬ Order.IsLDomain (GlobalState discreteBoolFrame)` under standard Lean axioms (alongside `Order.exists_nontrivial_unpointedLDomain_not_isLDomain` in `PaperLib/Order/Domain/Basis.lean`).
    - **Sharp repairs**: `Papers.arxiv_2502_20991.thm_infdom_unpointed_L` proves `Order.IsUnpointedLDomain (GlobalState A)` for every conservative information frame `A` (the `[gh03]` convention, as used in `[sp21, Theorem 11]`), and `Papers.arxiv_2502_20991.thm_infdom_L_pointed` proves `Order.IsLDomain (GlobalState A)` when `A` is conservative and admits a truth element `t` (with nontrivial witness `Papers.arxiv_2502_20991.nonvacuity_thm_infdom_L_pointed`). No downstream category equivalences depend on `\label{thm-infdom-L}`.
 
-2. **Closure hypotheses in Lemma `\label{pn-amint}` (`dom-ifr-rough-rev.tex:483--492`, `arXiv:2502.20991v1`)**:
+2. **Closure hypotheses in Lemma `\label{pn-amint}` (`dom-ifr-rough-rev.tex:483--492`, `arXiv:2502.20991v2`)**:
    - Lemma `\label{pn-amint}` states that for *any* family $(H_i)_{i \in A}$ with $H_i \subseteq \mathrm{Con}_i \times A'$, Condition `\label{dn-am-5}` is equivalent to Conditions `\label{pn-amint-1}` and `\label{pn-amint-2}` (whereas `[sp21, Lemma 25]` assumes the remaining approximable-mapping closure rules).
    - **Counterexample**: On the one-token frame `Papers.arxiv_2502_20991.unitInfoFrame` (`carrier := Unit`, `con _ := Set.univ`, `entails _ _ _ := True`), the raw relation family `R _ X _ := X = {()}` satisfies `R i X b → X ∈ con i` and Condition `\label{dn-am-5}`, yet violates Condition `\label{pn-amint-2}` at `X = ∅, F = ∅`. `Papers.arxiv_2502_20991.disproof_pn_amint_raw` (`ApproximableMaps.lean`) formally proves this counterexample under standard Lean axioms.
    - **Sharp repairs**: `Papers.arxiv_2502_20991.pn_amint_of_parts` proves the converse implication `(1) ∧ (2) → (e)` for any raw relation family, `Papers.arxiv_2502_20991.pn_amint_iff_of_rules` proves the full equivalence assuming Conditions `\label{dn-am-1}`, and `\label{dn-am-4}`, and `Papers.arxiv_2502_20991.pn_amint` instantiates it for every `ApproximableMap`. All downstream proofs apply `pn_amint` to genuine approximable mappings.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuchen Ding, Honghu Liu, Zi Wang, "Note on
-   a theorem of Birch--Erdős and m-ary partitions", arXiv:2503.11676v2,
+   a theorem of Birch--Erdős and m-ary partitions", arXiv:2503.11676v3,
    https://arxiv.org/abs/2503.11676. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 # Auxiliary Sequence $h(n)$ and Logarithmic Lower Bounds
 
 This module formalizes the first part of Section 5 of Ding, Liu, and Wang, *Note on a theorem of
-Birch--Erdős and $m$-ary partitions* (`arXiv:2503.11676v2`):
+Birch--Erdős and $m$-ary partitions* (`arXiv:2503.11676v3`):
 
 * The auxiliary real sequence $h_m(n)$ (`hSeq m n`): $h_m(n) = n$ for $1 \le n \le m$, and for
   $n \ge m$, $h_m(n + 1) = h_m(n) + 1$ if $m \nmid n$ and

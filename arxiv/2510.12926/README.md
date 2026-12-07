@@ -1,6 +1,8 @@
 # Structure of Solutions to Continuous Constraint Satisfaction Problems Through the Statistics of Wedged and Inscribed Spheres
 
-Lean 4 formalization of Jaron Kent-Dobias, *"Structure of solutions to continuous constraint satisfaction problems through the statistics of wedged and inscribed spheres"* (`arXiv:2510.12926v1`). All definitions, theorems, and proofs are verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Jaron Kent-Dobias, *"Structure of solutions to continuous constraint satisfaction problems through the statistics of wedged and inscribed spheres"* (`arXiv:2510.12926v2`). All definitions, theorems, and proofs are verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
@@ -24,14 +26,14 @@ Lean 4 formalization of Jaron Kent-Dobias, *"Structure of solutions to continuou
 - **Title**: *Structure of solutions to continuous constraint satisfaction problems through the statistics of wedged and inscribed spheres*
 - **Author(s)**: Jaron Kent-Dobias
 - **Copyright**: Copyright © 2026 Jaron Kent-Dobias (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.12926 (`arXiv:2510.12926v1`); arXiv cond-mat.dis-nn (2026)
+- **Source**: https://arxiv.org/abs/2510.12926 (`arXiv:2510.12926v2`); arXiv cond-mat.dis-nn (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
-This formalization covers the mathematical definitions, geometric equivalences, combinatorial topology bounds, algebraic/exterior-algebraic determinant identities, regularization limits, and replica/saddle-point equations of `arXiv:2510.12926v1`:
+This formalization covers the mathematical definitions, geometric equivalences, combinatorial topology bounds, algebraic/exterior-algebraic determinant identities, regularization limits, and replica/saddle-point equations of `arXiv:2510.12926v2`:
 
 - **Continuous CSPs & Canonical Models (Section 2, Eqs. 1–7)**: Formalizes `ContinuousCSP` on `EuclideanSpace ℝ (Fin N)`, hard-sphere jamming, the random Lorentz gas, and the spherical perceptron on `‖x‖² = N`, proving the exact algebraic and geometric equivalence between the spherical perceptron and the random Lorentz gas on the sphere, the curvature regime trichotomy (`κ < 0`, `κ = 0`, `κ > 0`), and convexity / radial projection of feasible sets for `κ ≥ 0`.
 - **Gap-Space Spheres & Shift Invariance (Section 3, Sections 3.1–3.2, Eqs. 10–11)**: Defines gap-space spheres and open balls, embedded gap spheres, wedged centers of fixed radius `r`, and inscribed spheres of variable radius `r > 0`, proving the exact radial configuration-ball correspondence and the shift invariance `#_r(κ) = #_0(κ + r)`.

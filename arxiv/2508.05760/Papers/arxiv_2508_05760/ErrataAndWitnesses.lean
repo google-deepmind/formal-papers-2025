@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Susie Lu, John Urschel, "On the Maximum
-   Spread of Non-Negative Matrices", arXiv:2508.05760 (v1), https://arxiv.org/abs/2508.05760.
+   Spread of Non-Negative Matrices", arXiv:2508.05760 (v2), https://arxiv.org/abs/2508.05760.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,10 +13,10 @@ module
 public import Papers.arxiv_2508_05760.NonsymmetricSuboptimality
 
 /-!
-# Formalization Notes Disproofs and Intended-Domain Non-Vacuity Witnesses (`arXiv:2508.05760v1`)
+# Formalization Notes Disproofs and Intended-Domain Non-Vacuity Witnesses (`arXiv:2508.05760v2`)
 
 This module collects compiling disproofs for source discrepancies 2–5 in
-`main.tex` (`arXiv:2508.05760v1`, documented in
+`main.tex` (`arXiv:2508.05760v2`, documented in
 `README.md#formalization-notes`) together with concrete intended-domain non-vacuity witnesses
 on `Fin 3` and `Fin 6`. Every declaration lives strictly inside
 `namespace Papers.arxiv_2508_05760` and depends only on standard Lean axioms (`propext`,

@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Angela Monti, Fasma Diele, "Exponential
-   Consensus through Z-Control in High-Order Multi-Agent Systems", arXiv:2511.19252 (v1),
-   https://arxiv.org/abs/2511.19252v1. Original paper copyright (c) 2025 the author(s), licensed
+   Consensus through Z-Control in High-Order Multi-Agent Systems", arXiv:2511.19252 (v2),
+   https://arxiv.org/abs/2511.19252v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -45,7 +45,7 @@ second-order velocity flocking and third-order acceleration flocking.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2511.19252v1`, Section 4.2 and Section 4.3:
+Corresponds to `arXiv:2511.19252v2`, Section 4.2 and Section 4.3:
 - Section 4.2, Equation `(4.3)` (`\eqref{eq:CS}`) and Section 4.3, Equation `(4.9)`
   (`\eqref{eq:CS3}`): `csDistSq1`, `csWeight`, `isSymm_csWeight`, `isWeightBalanced_csWeight`,
   `isNonnegWeightMatrix_csWeight`, `csWeight_pos_of_ne`, `isStronglyConnected_csWeight`,

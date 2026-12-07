@@ -1,10 +1,12 @@
-# Inverse Reinforcement Learning via Convex Optimization (`arXiv:2501.15957v1`)
+# Inverse Reinforcement Learning via Convex Optimization (`arXiv:2501.15957v2`)
 
-Lean 4 formalization of Hao Zhu, Yuan Zhang, and Joschka Boedecker, *Inverse Reinforcement Learning via Convex Optimization* (`arXiv:2501.15957v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Hao Zhu, Yuan Zhang, and Joschka Boedecker, *Inverse Reinforcement Learning via Convex Optimization* (`arXiv:2501.15957v2`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-Formalization notes regarding compiled statements in Hao Zhu, Yuan Zhang, and Joschka Boedecker, *Inverse Reinforcement Learning via Convex Optimization* (`arXiv:2501.15957v1`, `main.tex`).
+Formalization notes regarding compiled statements in Hao Zhu, Yuan Zhang, and Joschka Boedecker, *Inverse Reinforcement Learning via Convex Optimization* (`arXiv:2501.15957v2`, `main.tex`).
 
 ### 1. Invertibility of $I - \gamma \tilde{P}_{a^\star}$ for Subgoal Submatrices (Section 2.5, `main.tex` line 205)
 
@@ -24,14 +26,14 @@ Formalization notes regarding compiled statements in Hao Zhu, Yuan Zhang, and Jo
 - **Title**: *Inverse Reinforcement Learning via Convex Optimization*
 - **Author(s)**: Hao Zhu, Yuan Zhang, Joschka Boedecker
 - **Copyright**: Copyright © 2025 Hao Zhu, Yuan Zhang, Joschka Boedecker (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.15957 (`arXiv:2501.15957v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2501.15957 (`arXiv:2501.15957v2`); arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
-All mathematical statements, definitions, formulations, and proofs in `main.tex` (`arXiv:2501.15957v1`) are formalized under standard Lean axioms inside `namespace Papers.arxiv_2501_15957`:
+All mathematical statements, definitions, formulations, and proofs in `main.tex` (`arXiv:2501.15957v2`) are formalized under standard Lean axioms inside `namespace Papers.arxiv_2501_15957`:
 
 - **MDP foundations and convex IRL formulation** (Sections 2.1–2.2): resolvent invertibility of $I - \gamma P_{a^\star}$ for row-stochastic $P_{a^\star}$ and $|\gamma| < 1$, unique discounted value function $v = (I - \gamma P_{a^\star})^{-1} r$, bridge to `PMF`-based `ProbabilityTheory.policyValue` and `ProbabilityTheory.optValue`, row-wise action permutation reducing general policies $\pi : \mathcal{S} \to \mathcal{A}$ to a constant action $a^\star$, three-way Bellman optimality equivalence, feasible sets (both symmetric box $-r^{\max} \le r \le r^{\max}$ and nonnegative box $0 \le r \le r^{\max}$), feasibility of constant reward vectors, convexity and compactness of the feasible set, convexity/continuity/positive homogeneity of $J(r)$ and $J(r) + \lambda \lVert r \rVert_1$, and existence of global minimizers.
 - **Hyperparameter selection and bisection auto-tuning** (Section 2.3 and Appendix A): characterization of $\partial \lVert \cdot \rVert_1(0)$ and $\partial(\lambda \lVert \cdot \rVert_1)(0)$, nonemptiness and compactness of $\partial J(0)$, critical threshold $\lambda^{\max} = \inf_{z \in \partial J(0)} \lVert z \rVert_\infty$ via the Moreau–Rockafellar subdifferential sum rule, optimality of $r = 0$ for $\lambda \ge \lambda^{\max}$, existence of negative objective values for $0 \le \lambda < \lambda^{\max}$, positive $r^{\max}$-scaling invariance preserving support, unboundedness below without box bounds, and monotonicity/bisection invariants for the Appendix A auto-tuning procedure.

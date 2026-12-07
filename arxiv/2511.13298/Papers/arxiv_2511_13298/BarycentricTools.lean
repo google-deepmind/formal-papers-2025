@@ -57,22 +57,22 @@ formula for `arXiv:2511.13298v1`.
 
 ## Source correspondence
 * `A_Family_of_Eight-Point_Conics_arXiv.tex` (`arXiv:2511.13298v1`):
-  - `\label{eq:shinagawa}` (Definition of Shinagawa coefficients): `halfConwaySA`, `halfConwaySB`,
+  - Definition 3.1, Eq. (3.1) (Shinagawa coefficients): `halfConwaySA`, `halfConwaySB`,
     `halfConwaySC`, `doubleAreaSq`, `HasShinagawaCoeffs`, `shinagawaWeight`, `shinagawaCenter`,
     `shinagawaCenter_centroid`, `shinagawaCenter_circumcenter`, `shinagawaCenter_orthocenter`,
     `shinagawaCenter_ninePointCenter`, `shinagawaCenter_deLongchamps`,
     `shinagawaWeight_sum_eulerInfinity`.
-  - `\label{conversion}`, `\label{eq:uv_ratio}`: `shinagawaWeight_sum`,
+  - Lemma 3.3, Eq. (3.4): `shinagawaWeight_sum`,
     `shinagawaCenter_vsub_circumcenter`, `shinagawaCenter_unit_circle`, `shinagawaParam`,
     `shinagawaParam_eq_iff`, `shinagawaParam_surjective`, `shinagawa_mul_eq_iff_lambda`,
     `shinagawa_ratio_iff_lambda`.
-  - `\label{lem:conic_eqn}`: `fivePointCircumconicForm`, `fivePointCircumconicMatrix`,
+  - Lemma 3.7: `fivePointCircumconicForm`, `fivePointCircumconicMatrix`,
     `fivePointCircumconicMatrix_isSymm`, `isOnConic_fivePointCircumconicMatrix_iff`,
     `isOnConic_fivePointCircumconicMatrix_fivePoints`, `fivePointCircumconicMatrix_ne_zero`,
     `fivePointCircumconic_unique`, `fivePointCircumconicMatrix_unique`,
     `baryConicToCartesianMatrix`, `baryConicToCartesianMatrix_isSymm`,
     `baryConicToCartesianMatrix_ne_zero_iff`, `isOnConic_baryConicToCartesianMatrix_iff`.
-  - `\label{lem:isogonal_coords}`: `isogonalConjugate_baryPoint_div`,
+  - Lemma 3.8: `isogonalConjugate_baryPoint_div`,
     `isogonalConjugate_shinagawaCenter`.
 
 ## Formalization Notes

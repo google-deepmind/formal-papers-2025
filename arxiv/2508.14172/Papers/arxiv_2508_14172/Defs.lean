@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wouter Buijsman, "Average weighted ratio of
    consecutive level spacings for infinite-dimensional orthogonal random matrices",
-   arXiv:2508.14172 (v1), https://arxiv.org/abs/2508.14172v1, DOI:
+   arXiv:2508.14172 (v2), https://arxiv.org/abs/2508.14172v2, DOI:
    https://doi.org/10.1103/ny3r-6cmg. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -71,7 +71,7 @@ $\mathrm{CUE}_N$, $\mathrm{COE}_N$), and the complex dilogarithm contour integra
 
 ## Source correspondence
 
-Corresponds to `average-ratio.tex` (`arXiv:2508.14172v1`):
+Corresponds to `average-ratio.tex` (`arXiv:2508.14172v2`):
 * Eqs. (1)–(4): `spacingRatio`,
   `weightedSpacingRatio`, `expectedWeightedRatioFromRatioDensity`,
   `expectedWeightedRatioFromSpacingDensities`.
@@ -225,7 +225,7 @@ theorem poissonLogRatioDensity_def (q : ℝ) : poissonLogRatioDensity q = Real.e
 /-! ### Painlevé V $\sigma$-System and Fredholm Gap Probabilities -/
 
 /-- Predicate expressing that $\sigma : \mathbb{R} \to \mathbb{R}$ solves the Jimbo–Miwa–Mori–Sato
-Painlevé V $\sigma$-equation (Eq. 17 of `arXiv:2508.14172v1`)
+Painlevé V $\sigma$-equation (Eq. 17 of `arXiv:2508.14172v2`)
 $\sigma''(t) = -\frac{2}{t}\sqrt{(\sigma(t) - t\sigma'(t))(t\sigma'(t) - \sigma(t) + \sigma'(t)^2)}$
 with nonnegative radicand on a subset $I \subseteq (0, \infty)$. -/
 def IsPainleveVSineKernelSigma (σ : ℝ → ℝ) (I : Set ℝ) : Prop :=
@@ -247,7 +247,7 @@ theorem isPainleveVSineKernelSigma_def (σ : ℝ → ℝ) (I : Set ℝ) :
           -(2 / t) * Real.sqrt
             ((σ t - t * deriv σ t) * (t * deriv σ t - σ t + (deriv σ t) ^ 2)) := Iff.rfl
 
-/-- Small-$t$ boundary condition (Eq. 18 of `arXiv:2508.14172v1`)
+/-- Small-$t$ boundary condition (Eq. 18 of `arXiv:2508.14172v2`)
 $\sigma(t) = -\frac{t}{\pi} - \bigl(\frac{t}{\pi}\bigr)^2 + o(t^2)$ as $t \to 0^+$. -/
 def HasPainleveVSineKernelAsymptotics (σ : ℝ → ℝ) : Prop :=
   Tendsto (fun t : ℝ ↦ (σ t + t / Real.pi + (t / Real.pi) ^ 2) / t ^ 2)
@@ -259,7 +259,7 @@ theorem hasPainleveVSineKernelAsymptotics_def (σ : ℝ → ℝ) :
         (nhdsWithin 0 (Set.Ioi 0)) (𝓝 0) := Iff.rfl
 
 /-- Fredholm gap probability $E_2(s) = \exp\bigl(\int_0^{\pi s} \frac{\sigma(t)}{t}\,dt\bigr)$
-for infinite-dimensional unitary random matrices (Eq. 20 of `arXiv:2508.14172v1`). -/
+for infinite-dimensional unitary random matrices (Eq. 20 of `arXiv:2508.14172v2`). -/
 noncomputable def unitaryGapProb (σ : ℝ → ℝ) (s : ℝ) : ℝ :=
   Real.exp (∫ t in Set.Ioc (0 : ℝ) (Real.pi * s), σ t / t)
 
@@ -270,7 +270,7 @@ theorem unitaryGapProb_def (σ : ℝ → ℝ) (s : ℝ) :
 /-- Explicit Painlevé V formula
 $P_2(s) = \frac{1}{s^2}(\pi s\,\sigma'(\pi s) - \sigma(\pi s) + \sigma(\pi s)^2) E_2(s)$
 for the level spacing density of infinite-dimensional unitary random matrices (Eq. 21 of
-`arXiv:2508.14172v1`). -/
+`arXiv:2508.14172v2`). -/
 noncomputable def unitarySpacingFromSigma (σ σ' : ℝ → ℝ) (s : ℝ) : ℝ :=
   (1 / s ^ 2) * (Real.pi * s * σ' (Real.pi * s) - σ (Real.pi * s) + (σ (Real.pi * s)) ^ 2) *
     unitaryGapProb σ s
@@ -281,7 +281,7 @@ theorem unitarySpacingFromSigma_def (σ σ' : ℝ → ℝ) (s : ℝ) :
         unitaryGapProb σ s := rfl
 
 /-- Dyson–Mehta–Forrester expression for the orthogonal ($\beta = 1$) gap probability $E_1(s)$ in
-terms of $E_2(s)$ and $\sigma(t)$ (Eq. 22 of `arXiv:2508.14172v1`). Since
+terms of $E_2(s)$ and $\sigma(t)$ (Eq. 22 of `arXiv:2508.14172v2`). Since
 $\frac{d}{dt}(\sigma(t)/t) \le 0$ on $(0, \infty)$, evaluating Eq. (22) with the
 negative-imaginary square-root branch $(\cdot)^{1/2} = -i\sqrt{-\,\cdot}$ is equivalent, under
 Lean's principal half-power $z^{1/2}$ (which maps $x \le 0$ to $+i\sqrt{-x}$), to using the
@@ -301,7 +301,7 @@ theorem orthogonalGapProb_def (σ : ℝ → ℝ) (s : ℝ) :
             ((deriv (fun u : ℝ ↦ σ u / u) t : ℝ) : ℂ) ^ ((1 : ℂ) / 2)) := rfl
 
 /-- Dyson–Mehta–Forrester relation $E_4(s/2) = \frac{1}{2}(E_1(s) + E_2(s) / E_1(s))$ linking
-symplectic and orthogonal gap probabilities (Eq. 23 of `arXiv:2508.14172v1`). -/
+symplectic and orthogonal gap probabilities (Eq. 23 of `arXiv:2508.14172v2`). -/
 noncomputable def symplecticHalfGapProb (E₁ E₂ : ℝ → ℂ) (s : ℝ) : ℂ :=
   (1 / 2 : ℂ) * (E₁ s + E₂ s / E₁ s)
 
@@ -312,7 +312,7 @@ theorem symplecticHalfGapProb_def (E₁ E₂ : ℝ → ℂ) (s : ℝ) :
 
 /-- Ginibre unitary ensemble ($\mathrm{GinUE}_N$) probability measure on $N \times N$ complex
 matrices whose entries have independent standard normal ($\mathcal{N}(0, 1)$) real and imaginary
-parts (Eq. 24 of `arXiv:2508.14172v1`). -/
+parts (Eq. 24 of `arXiv:2508.14172v2`). -/
 noncomputable def ginibreUnitaryMeasure (N : ℕ) :
     @Measure (Matrix (Fin N) (Fin N) ℂ) (borel (Matrix (Fin N) (Fin N) ℂ)) :=
   @Measure.map _ _ MeasurableSpace.pi (borel (Matrix (Fin N) (Fin N) ℂ))
@@ -328,7 +328,7 @@ theorem ginibreUnitaryMeasure_def (N : ℕ) :
         (Measure.pi fun _ : Fin N × Fin N × Bool ↦ ProbabilityTheory.gaussianReal 0 1) := rfl
 
 /-- Circular unitary ensemble ($\mathrm{CUE}_N$) normalized Haar probability measure on the
-compact unitary group $U(N)$ (Eq. 25 of `arXiv:2508.14172v1`). -/
+compact unitary group $U(N)$ (Eq. 25 of `arXiv:2508.14172v2`). -/
 noncomputable def cueMeasure (N : ℕ)
     [IsTopologicalGroup (Matrix.unitaryGroup (Fin N) ℂ)]
     [CompactSpace (Matrix.unitaryGroup (Fin N) ℂ)] :
@@ -349,7 +349,7 @@ theorem cueMeasure_def (N : ℕ)
         (⊤ : TopologicalSpace.PositiveCompacts (Matrix.unitaryGroup (Fin N) ℂ)) := rfl
 
 /-- Circular orthogonal ensemble ($\mathrm{COE}_N$) probability measure on $U(N)$ obtained as
-the pushforward of $\mathrm{CUE}_N$ under $U \mapsto U^T U$ (Eq. 26 of `arXiv:2508.14172v1`). -/
+the pushforward of $\mathrm{CUE}_N$ under $U \mapsto U^T U$ (Eq. 26 of `arXiv:2508.14172v2`). -/
 noncomputable def coeMeasure (N : ℕ)
     [IsTopologicalGroup (Matrix.unitaryGroup (Fin N) ℂ)]
     [CompactSpace (Matrix.unitaryGroup (Fin N) ℂ)] :
@@ -369,7 +369,7 @@ theorem coeMeasure_def (N : ℕ)
 /-! ### Complex Dilogarithm Contour Integral -/
 
 /-- Straight-line contour integral $\mathrm{Li}_2(z) = -\int_0^z \frac{\ln(1 - u)}{u}\,du$
-parameterized by $u = t z$ for $t \in [0, 1]$ (Appendix Eq. 29 of `arXiv:2508.14172v1`). -/
+parameterized by $u = t z$ for $t \in [0, 1]$ (Appendix Eq. 29 of `arXiv:2508.14172v2`). -/
 noncomputable def dilogContourIntegral (z : ℂ) : ℂ :=
   -∫ t : ℝ in (0 : ℝ)..1, (Complex.log (1 - (t : ℂ) * z) / ((t : ℂ) * z)) * z
 

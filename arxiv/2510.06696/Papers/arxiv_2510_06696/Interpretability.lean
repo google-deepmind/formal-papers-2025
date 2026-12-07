@@ -36,7 +36,7 @@ $\mathbf{ILM}$*) of *Provability Models* by Mojtaba Mojtahedi and Borja Sierra M
 All results use standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_06696
 
@@ -78,7 +78,7 @@ theorem ilm_local_tabularity [Finite P] (n : ℕ) :
 
 /-- Satisfaction of an interpretability formula on a raw relational tuple `(W, R, S, V)` without
 assuming converse well-foundedness of `R`. -/
-def RawVeltmanSatisfies {W : Type*} (R : W → W → Prop) (S : W → W → W → Prop)
+@[expose] def RawVeltmanSatisfies {W : Type*} (R : W → W → Prop) (S : W → W → W → Prop)
     (V : P → Set W) : W → InterpretabilityFormula P → Prop
   | w, .var p => w ∈ V p
   | _, .bot => False
@@ -121,7 +121,7 @@ variable {W P : Type*}
 
 /-- `X`-conservativity `A ▷_X^T B` (`K-seman.tex:1554-1557`): every `E ∈ X` provable from `B`
 in `T` is also provable from `A` in `T`. -/
-def Preserves (X : Set (InterpretabilityFormula P))
+@[expose] def Preserves (X : Set (InterpretabilityFormula P))
     (T : PropTheory (InterpretabilityFormula P)) (A B : InterpretabilityFormula P) : Prop :=
   ∀ E ∈ X, T.Proves (B.imp E) → T.Proves (A.imp E)
 
@@ -134,7 +134,7 @@ lemma preserves_iff {X : Set (InterpretabilityFormula P)}
     Preserves X T A B ↔ ∀ E ∈ X, T.Proves (B.imp E) → T.Proves (A.imp E) := Iff.rfl
 
 /-- The propositional `Π_1`-analogue set `Π := {◇E | E ∈ L_▷}` (`K-seman.tex:1560-1561`). -/
-def PiSet (P : Type*) : Set (InterpretabilityFormula P) :=
+@[expose] def PiSet (P : Type*) : Set (InterpretabilityFormula P) :=
   {φ | ∃ E : InterpretabilityFormula P, φ = E.diamond}
 
 lemma piSet_def (P : Type*) :
@@ -151,7 +151,7 @@ lemma preserves_piSet_iff {T : PropTheory (InterpretabilityFormula P)}
 
 /-- Purely modal formula in the interpretability language `L_▷` (`K-seman.tex:1590-1593`): every
 propositional variable occurs inside the scope of some `▷` modality. -/
-def IsPurelyModalILM : InterpretabilityFormula P → Prop
+@[expose] def IsPurelyModalILM : InterpretabilityFormula P → Prop
   | .var _ => False
   | .bot => True
   | .imp φ ψ => IsPurelyModalILM φ ∧ IsPurelyModalILM ψ
@@ -204,7 +204,7 @@ lemma isPurelyModalILM_boxIter_bot :
   | n + 1 => isPurelyModalILM_boxIter_succ n bot
 
 /-- Modus ponens rule on interpretability formulas. -/
-noncomputable def mpRuleILM (φ ψ : InterpretabilityFormula P) :
+@[expose] noncomputable def mpRuleILM (φ ψ : InterpretabilityFormula P) :
     InferenceRule (InterpretabilityFormula P) := by
   classical exact ⟨{φ, φ.imp ψ}, ψ⟩
 
@@ -217,12 +217,12 @@ noncomputable def mpRuleILM (φ ψ : InterpretabilityFormula P) :
   classical rfl
 
 /-- Necessitation rule `φ / □φ` on interpretability formulas. -/
-def necRuleILM (φ : InterpretabilityFormula P) :
+@[expose] def necRuleILM (φ : InterpretabilityFormula P) :
     InferenceRule (InterpretabilityFormula P) :=
   ⟨{φ}, φ.box⟩
 
 /-- Rule set containing precisely modus ponens on interpretability formulas. -/
-def mpOnlyRulesILM (P : Type*) : Set (InferenceRule (InterpretabilityFormula P)) :=
+@[expose] def mpOnlyRulesILM (P : Type*) : Set (InferenceRule (InterpretabilityFormula P)) :=
   {r | ∃ φ ψ, r = mpRuleILM φ ψ}
 
 lemma mpOnlyRulesILM_def (P : Type*) :
@@ -232,16 +232,16 @@ lemma mpOnlyRulesILM_def (P : Type*) :
     r ∈ mpOnlyRulesILM P ↔ ∃ φ ψ, r = mpRuleILM φ ψ := Iff.rfl
 
 /-- Admissibility of modus ponens for a theory over interpretability formulas. -/
-def PropTheory.HasMPILM (T : PropTheory (InterpretabilityFormula P)) : Prop :=
+@[expose] def PropTheory.HasMPILM (T : PropTheory (InterpretabilityFormula P)) : Prop :=
   ∀ φ ψ : InterpretabilityFormula P, T.Proves (φ.imp ψ) → T.Proves φ → T.Proves ψ
 
 /-- Admissibility of necessitation (`T ⊢ φ → T ⊢ □φ`) for a theory over `L_▷`. -/
-def PropTheory.HasNecILM (T : PropTheory (InterpretabilityFormula P)) : Prop :=
+@[expose] def PropTheory.HasNecILM (T : PropTheory (InterpretabilityFormula P)) : Prop :=
   ∀ φ : InterpretabilityFormula P, T.Proves φ → T.Proves φ.box
 
 /-- Classicality of a theory over interpretability formulas: closed under MP and containing all
 classical propositional tautologies. -/
-def PropTheory.IsClassicILM (T : PropTheory (InterpretabilityFormula P)) : Prop :=
+@[expose] def PropTheory.IsClassicILM (T : PropTheory (InterpretabilityFormula P)) : Prop :=
   T.HasMPILM ∧ ∀ φ : InterpretabilityFormula P, IsTautology φ → T.Proves φ
 
 lemma PropTheory.IsClassicILM.proves_of_derivesCL {T : PropTheory (InterpretabilityFormula P)}
@@ -279,8 +279,8 @@ lemma derivesCL_of_proves_mpOnlyILM {T : PropTheory (InterpretabilityFormula P)}
 structure ILMProvabilityPreModel (W : Type*) (P : Type*) where
   /-- The domain of worlds is nonempty. -/
   nonempty : Nonempty W
-  /-- Accessibility relation `w ⊏ u`. -/
-  rel : W → W → Prop
+  /-- Accessibility relation `w ⊏ u` stored as a set of ordered pairs. -/
+  relSet : Set (W × W)
   /-- Propositional theory `T_w` assigned to each world `w`. -/
   theory : W → PropTheory (InterpretabilityFormula P)
   /-- Propositional valuation assigning to each atom its truth set. -/
@@ -288,8 +288,12 @@ structure ILMProvabilityPreModel (W : Type*) (P : Type*) where
 
 namespace ILMProvabilityPreModel
 
+/-- Accessibility relation `w ⊏ u` of an `ILM` provability pre-model `M`. -/
+@[expose] def rel (M : ILMProvabilityPreModel W P) (w u : W) : Prop :=
+  (w, u) ∈ M.relSet
+
 /-- A world `w` is accessible if it has at least one `rel`-predecessor. -/
-def Accessible (M : ILMProvabilityPreModel W P) (w : W) : Prop :=
+@[expose] def Accessible (M : ILMProvabilityPreModel W P) (w : W) : Prop :=
   ∃ u : W, M.rel u w
 
 lemma accessible_def (M : ILMProvabilityPreModel W P) (w : W) :
@@ -299,7 +303,7 @@ lemma accessible_iff {M : ILMProvabilityPreModel W P} {w : W} :
     M.Accessible w ↔ ∃ u : W, M.rel u w := Iff.rfl
 
 /-- Satisfaction `M, w ||⊨ φ` in an `ILM` provability pre-model (`K-seman.tex:1572-1583`). -/
-def Satisfies (M : ILMProvabilityPreModel W P) : W → InterpretabilityFormula P → Prop
+@[expose] def Satisfies (M : ILMProvabilityPreModel W P) : W → InterpretabilityFormula P → Prop
   | w, .var p => w ∈ M.val p
   | _, .bot => False
   | w, .imp φ ψ => M.Satisfies w φ → M.Satisfies w ψ
@@ -309,7 +313,11 @@ lemma satisfies_def (M : ILMProvabilityPreModel W P) (w : W) (φ : Interpretabil
     M.Satisfies w φ = InterpretabilityFormula.casesOn φ (fun p ↦ w ∈ M.val p) False
       (fun ψ χ ↦ M.Satisfies w ψ → M.Satisfies w χ)
       (fun ψ χ ↦ ∀ u : W, M.rel w u → Preserves (PiSet P) (M.theory u) ψ χ) := by
-  cases φ <;> rfl
+  cases φ with
+  | var p => exact Eq.refl (w ∈ M.val p)
+  | bot => rfl
+  | imp _ _ => rfl
+  | rhd _ _ => rfl
 
 @[simp, grind =] lemma satisfies_var (M : ILMProvabilityPreModel W P) (w : W) (p : P) :
     M.Satisfies w (var p) ↔ w ∈ M.val p := Iff.rfl
@@ -323,39 +331,43 @@ lemma satisfies_def (M : ILMProvabilityPreModel W P) (w : W) (φ : Interpretabil
     M.Satisfies w (rhd φ ψ) ↔ ∀ u : W, M.rel w u → Preserves (PiSet P) (M.theory u) φ ψ :=
   Iff.rfl
 @[simp] lemma satisfies_neg (M : ILMProvabilityPreModel W P) (w : W)
-    (φ : InterpretabilityFormula P) : M.Satisfies w φ.neg ↔ ¬ M.Satisfies w φ := Iff.rfl
+    (φ : InterpretabilityFormula P) : M.Satisfies w φ.neg ↔ ¬ M.Satisfies w φ :=
+  (Iff.rfl : M.Satisfies w φ.neg ↔ ¬ M.Satisfies w φ)
 @[simp] lemma satisfies_top (M : ILMProvabilityPreModel W P) (w : W) :
-    M.Satisfies w top ↔ True := by simp [top_def]
+    M.Satisfies w top ↔ True := by simp [M.satisfies_neg, top_def]
 @[simp] lemma satisfies_or (M : ILMProvabilityPreModel W P) (w : W)
     (φ ψ : InterpretabilityFormula P) :
     M.Satisfies w (φ.or ψ) ↔ M.Satisfies w φ ∨ M.Satisfies w ψ := by
-  rw [or_def]; simp; tauto
+  rw [or_def]; simp [M.satisfies_imp, M.satisfies_neg]; tauto
 @[simp] lemma satisfies_and (M : ILMProvabilityPreModel W P) (w : W)
     (φ ψ : InterpretabilityFormula P) :
     M.Satisfies w (φ.and ψ) ↔ M.Satisfies w φ ∧ M.Satisfies w ψ := by
-  rw [and_def]; simp
+  rw [and_def]; simp [M.satisfies_neg, M.satisfies_imp]
 @[simp] lemma satisfies_iff (M : ILMProvabilityPreModel W P) (w : W)
     (φ ψ : InterpretabilityFormula P) :
     M.Satisfies w (φ.iff ψ) ↔ (M.Satisfies w φ ↔ M.Satisfies w ψ) := by
-  rw [InterpretabilityFormula.iff_def]; simp [iff_iff_implies_and_implies]
+  rw [InterpretabilityFormula.iff_def]
+  simp [M.satisfies_and, M.satisfies_imp, iff_iff_implies_and_implies]
 @[simp] lemma satisfies_conjList (M : ILMProvabilityPreModel W P) (w : W)
     (l : List (InterpretabilityFormula P)) :
     M.Satisfies w (conjList l) ↔ ∀ φ ∈ l, M.Satisfies w φ := by
-  induction l with | nil => simp | cons _ _ ih => simp [ih]
+  induction l with
+  | nil => simp [M.satisfies_top]
+  | cons _ _ ih => simp [M.satisfies_and, ih]
 
 /-- Classical propositional consequence preserves satisfaction at every world. -/
 theorem satisfies_of_derivesCL (M : ILMProvabilityPreModel W P) (w : W)
     {Γ : Set (InterpretabilityFormula P)} {φ : InterpretabilityFormula P}
     (h : DerivesCL Γ φ) (hΓ : ∀ ψ ∈ Γ, M.Satisfies w ψ) : M.Satisfies w φ := by
   induction h with
-  | hyp hm => exact hΓ _ hm
+  | hyp hm => exact (hΓ _ hm : M.Satisfies w _)
   | axK _ _ => intro h1 _; exact h1
   | axS _ _ _ => intro h1 h2 h3; exact h1 h3 (h2 h3)
   | axDNE _ => intro hnn; exact Classical.byContradiction hnn
   | mp _ _ ih₁ ih₂ => exact ih₁ ih₂
 
 /-- Global validity `M ||⊨ φ`. -/
-def Valid (M : ILMProvabilityPreModel W P) (φ : InterpretabilityFormula P) : Prop :=
+@[expose] def Valid (M : ILMProvabilityPreModel W P) (φ : InterpretabilityFormula P) : Prop :=
   ∀ w : W, M.Satisfies w φ
 
 lemma valid_def (M : ILMProvabilityPreModel W P) (φ : InterpretabilityFormula P) :
@@ -364,7 +376,7 @@ lemma valid_iff {M : ILMProvabilityPreModel W P} {φ : InterpretabilityFormula P
     M.Valid φ ↔ ∀ w : W, M.Satisfies w φ := Iff.rfl
 
 /-- Predecessor-cone satisfaction `M, w ||⊨⁺ φ` (`K-seman.tex:375-380`). -/
-def SatisfiesPlus (M : ILMProvabilityPreModel W P) (w : W)
+@[expose] def SatisfiesPlus (M : ILMProvabilityPreModel W P) (w : W)
     (φ : InterpretabilityFormula P) : Prop :=
   ∃ u : W, M.rel u w ∧ ∀ v : W, relPlus M.rel u v → M.Satisfies v φ
 
@@ -401,17 +413,17 @@ theorem satisfiesPlus_iff_immediatePred {M : ILMProvabilityPreModel W P}
   · exact relPlus_trans hup hpv
 
 /-- Every accessible world has a classical theory. -/
-def IsClassic (M : ILMProvabilityPreModel W P) : Prop :=
+@[expose] def IsClassic (M : ILMProvabilityPreModel W P) : Prop :=
   ∀ w : W, M.Accessible w → (M.theory w).IsClassicILM
 
 /-- Modal completeness for `L_▷`: every purely modal formula valid on a predecessor cone of `w`
 is provable in `M.theory w`. -/
-def IsModalComplete (M : ILMProvabilityPreModel W P) : Prop :=
+@[expose] def IsModalComplete (M : ILMProvabilityPreModel W P) : Prop :=
   ∀ w : W, ∀ φ : InterpretabilityFormula P,
     IsPurelyModalILM φ → M.SatisfiesPlus w φ → (M.theory w).Proves φ
 
 /-- An `ILM` provability model is a classical, modally complete `ILM` provability pre-model. -/
-def IsProvabilityModel (M : ILMProvabilityPreModel W P) : Prop :=
+@[expose] def IsProvabilityModel (M : ILMProvabilityPreModel W P) : Prop :=
   M.IsClassic ∧ M.IsModalComplete
 
 lemma isProvabilityModel_def (M : ILMProvabilityPreModel W P) :
@@ -420,7 +432,7 @@ lemma isProvabilityModel_iff {M : ILMProvabilityPreModel W P} :
     M.IsProvabilityModel ↔ M.IsClassic ∧ M.IsModalComplete := Iff.rfl
 
 /-- Necessitation property: every accessible world's theory is closed under necessitation. -/
-def HasNec (M : ILMProvabilityPreModel W P) : Prop :=
+@[expose] def HasNec (M : ILMProvabilityPreModel W P) : Prop :=
   ∀ w : W, M.Accessible w → (M.theory w).HasNecILM
 
 lemma hasNec_def (M : ILMProvabilityPreModel W P) :
@@ -429,7 +441,7 @@ lemma hasNec_iff {M : ILMProvabilityPreModel W P} :
     M.HasNec ↔ ∀ w : W, M.Accessible w → (M.theory w).HasNecILM := Iff.rfl
 
 /-- Submodel ordering `M₁ ⊆ M₂` (`K-seman.tex:422-426`). -/
-def IsSubmodel (M₁ M₂ : ILMProvabilityPreModel W P) : Prop :=
+@[expose] def IsSubmodel (M₁ M₂ : ILMProvabilityPreModel W P) : Prop :=
   M₁.rel = M₂.rel ∧ M₁.val = M₂.val ∧ ∀ w : W, (M₁.theory w).TheorySub (M₂.theory w)
 
 lemma isSubmodel_def (M₁ M₂ : ILMProvabilityPreModel W P) :
@@ -440,7 +452,7 @@ lemma isSubmodel_iff {M₁ M₂ : ILMProvabilityPreModel W P} :
       ∀ w : W, (M₁.theory w).TheorySub (M₂.theory w) := Iff.rfl
 
 /-- L-isomorphism `M₁ ≅ M₂`: identical frame and valuation, theory-equivalent at every world. -/
-def IsLIsomorphic (M₁ M₂ : ILMProvabilityPreModel W P) : Prop :=
+@[expose] def IsLIsomorphic (M₁ M₂ : ILMProvabilityPreModel W P) : Prop :=
   M₁.rel = M₂.rel ∧ M₁.val = M₂.val ∧ ∀ w : W, (M₁.theory w).TheoryEquiv (M₂.theory w)
 
 lemma isLIsomorphic_def (M₁ M₂ : ILMProvabilityPreModel W P) :
@@ -454,7 +466,7 @@ theorem IsLIsomorphic.refl (M : ILMProvabilityPreModel W P) : M.IsLIsomorphic M 
   ⟨rfl, rfl, fun w ↦ PropTheory.TheoryEquiv.refl (M.theory w)⟩
 
 /-- Bi-finiteness: finite domain `W`, and at each world finite axiom set and empty rules. -/
-def IsBiFinite (M : ILMProvabilityPreModel W P) : Prop :=
+@[expose] def IsBiFinite (M : ILMProvabilityPreModel W P) : Prop :=
   Finite W ∧ ∀ w : W, (M.theory w).axioms.Finite ∧ (M.theory w).rules = ∅
 
 lemma isBiFinite_def (M : ILMProvabilityPreModel W P) :
@@ -854,24 +866,24 @@ variable {W P : Type*}
 
 /-- World set `W₀` of the Veltman unravelling (`K-seman.tex:1669-1670`): nonempty finite
 `M.rel`-chains in `W`. -/
-def VeltmanUnravWorld (M : ValuedVeltmanFrame W P) : Type _ :=
+@[expose] def VeltmanUnravWorld (M : ValuedVeltmanFrame W P) : Type _ :=
   {l : List W // l ≠ [] ∧ l.IsChain M.rel}
 
 namespace VeltmanUnravWorld
 
 /-- Last element `ℓ(σ)` of a nonempty chain `σ : VeltmanUnravWorld M`. -/
-def last {M : ValuedVeltmanFrame W P} (σ : VeltmanUnravWorld M) : W :=
+@[expose] def last {M : ValuedVeltmanFrame W P} (σ : VeltmanUnravWorld M) : W :=
   σ.1.getLast σ.2.1
 
 /-- Singleton chain `⟨w⟩ : VeltmanUnravWorld M`. -/
-def singleton (M : ValuedVeltmanFrame W P) (w : W) : VeltmanUnravWorld M :=
+@[expose] def singleton (M : ValuedVeltmanFrame W P) (w : W) : VeltmanUnravWorld M :=
   ⟨[w], List.cons_ne_nil w [], List.isChain_singleton w⟩
 
 @[simp] lemma last_singleton (M : ValuedVeltmanFrame W P) (w : W) :
     (singleton M w).last = w := rfl
 
 /-- Appending an `M.rel`-successor `w` to a chain `σ`. -/
-def snoc {M : ValuedVeltmanFrame W P} (σ : VeltmanUnravWorld M) {w : W}
+@[expose] def snoc {M : ValuedVeltmanFrame W P} (σ : VeltmanUnravWorld M) {w : W}
     (h : M.rel σ.last w) : VeltmanUnravWorld M :=
   ⟨σ.1 ++ [w], List.append_ne_nil_of_right_ne_nil _ (List.cons_ne_nil w []), by
     rw [List.isChain_append]
@@ -938,7 +950,7 @@ theorem finite_unrav [Finite W] (M : ValuedVeltmanFrame W P) :
 end VeltmanUnravWorld
 
 /-- Immediate-extension accessibility relation `σ ⊏₀ τ` (`K-seman.tex:1671-1673`). -/
-def unravRel (M : ValuedVeltmanFrame W P) (σ τ : VeltmanUnravWorld M) : Prop :=
+@[expose] def unravRel (M : ValuedVeltmanFrame W P) (σ τ : VeltmanUnravWorld M) : Prop :=
   ∃ w : W, τ.1 = σ.1 ++ [w]
 
 lemma unravRel_snoc {M : ValuedVeltmanFrame W P} (σ : VeltmanUnravWorld M) {w : W}
@@ -969,7 +981,7 @@ lemma unravRel_isConverseWellFounded (M : ValuedVeltmanFrame W P) :
   Subrelation.wf (fun h ↦ rel_last_of_unravRel h) (InvImage.wf VeltmanUnravWorld.last M.wf_inv)
 
 /-- Unravelled sibling relation `σ ⪯₀ τ` (`K-seman.tex:1674-1679`). -/
-def unravSrel (M : ValuedVeltmanFrame W P) (σ τ : VeltmanUnravWorld M) : Prop :=
+@[expose] def unravSrel (M : ValuedVeltmanFrame W P) (σ τ : VeltmanUnravWorld M) : Prop :=
   ∃ η : VeltmanUnravWorld M, unravRel M η σ ∧ unravRel M η τ ∧ M.srel η.last σ.last τ.last
 
 lemma unravSrel_refl_of_unravRel {M : ValuedVeltmanFrame W P} {η σ : VeltmanUnravWorld M}
@@ -984,7 +996,7 @@ lemma unravSrel_trans {M : ValuedVeltmanFrame W P} {σ τ ζ : VeltmanUnravWorld
   exact ⟨η₁, hη₁σ, hη₂ζ, M.srel_trans hs₁ hs₂⟩
 
 /-- Satisfaction `V₀, σ ⊨ φ` in the unravelled Veltman model (`K-seman.tex:1680-1689`). -/
-def unravSatisfies (M : ValuedVeltmanFrame W P) :
+@[expose] def unravSatisfies (M : ValuedVeltmanFrame W P) :
     VeltmanUnravWorld M → InterpretabilityFormula P → Prop
   | σ, .var p => σ.last ∈ M.val p
   | _, .bot => False
@@ -1037,10 +1049,10 @@ theorem lem_unrav2 (M : ValuedVeltmanFrame W P) (σ : VeltmanUnravWorld M)
     exact ⟨ζ, unravSrel_trans ⟨σ, hστ, hξη, hs⟩ hηζ, hDζ⟩
 
 /-- Provability model associated to the Veltman unravelling (`K-seman.tex:1723-1730`). -/
-def ofVeltmanUnrav (M : ValuedVeltmanFrame W P) :
+@[expose] def ofVeltmanUnrav (M : ValuedVeltmanFrame W P) :
     ILMProvabilityPreModel (VeltmanUnravWorld M) P where
   nonempty := VeltmanUnravWorld.nonempty_unrav M
-  rel := unravRel M
+  relSet := {p | unravRel M p.1 p.2}
   theory σ :=
     { axioms := {B | ∀ τ, unravSrel M σ τ → unravSatisfies M τ B}
       rules := ∅ }
@@ -1140,16 +1152,17 @@ theorem ofVeltmanUnrav_hasNec (M : ValuedVeltmanFrame W P) :
   simpa using this
 
 /-- Transport of an `ILM` provability pre-model along an equivalence of world types. -/
-def ILMProvabilityPreModel.mapEquiv {W₁ W₂ : Type*} (e : W₁ ≃ W₂)
+@[expose] def ILMProvabilityPreModel.mapEquiv {W₁ W₂ : Type*} (e : W₁ ≃ W₂)
     (M : ILMProvabilityPreModel W₁ P) : ILMProvabilityPreModel W₂ P where
   nonempty := ⟨e M.nonempty.some⟩
-  rel x y := M.rel (e.symm x) (e.symm y)
+  relSet := {p | M.rel (e.symm p.1) (e.symm p.2)}
   theory x := M.theory (e.symm x)
   val p := e.symm ⁻¹' M.val p
 
 @[simp] lemma ILMProvabilityPreModel.mapEquiv_rel {W₁ W₂ : Type*} (e : W₁ ≃ W₂)
     (M : ILMProvabilityPreModel W₁ P) (x y : W₂) :
-    (M.mapEquiv e).rel x y ↔ M.rel (e.symm x) (e.symm y) := Iff.rfl
+    (M.mapEquiv e).rel x y ↔ M.rel (e.symm x) (e.symm y) :=
+  (Iff.rfl : (M.mapEquiv e).rel x y ↔ M.rel (e.symm x) (e.symm y))
 
 @[simp] lemma ILMProvabilityPreModel.mapEquiv_theory {W₁ W₂ : Type*} (e : W₁ ≃ W₂)
     (M : ILMProvabilityPreModel W₁ P) (x : W₂) :
@@ -1187,9 +1200,10 @@ theorem completeness_ILM {P : Type u} {φ : InterpretabilityFormula P}
   let P₁ := P₀.mapEquiv e
   have hlift : ∀ {a b}, relPlus P₀.rel a b → relPlus P₁.rel (e a) (e b) := fun hab ↦ by
     induction hab with
-    | single hxy => exact .single (by simpa [P₁, ILMProvabilityPreModel.mapEquiv] using hxy)
+    | single hxy =>
+      exact .single ((ILMProvabilityPreModel.mapEquiv_rel e P₀ _ _).mpr (by simpa using hxy))
     | tail _ hxy ih =>
-      exact .tail ih (by simpa [P₁, ILMProvabilityPreModel.mapEquiv] using hxy)
+      exact .tail ih ((ILMProvabilityPreModel.mapEquiv_rel e P₀ _ _).mpr (by simpa using hxy))
   have hTree₁ : IsTreeRel P₁.rel := fun x y z hxz hyz ↦ by
     rcases unravRel_isTreeRel M (e.symm x) (e.symm y) (e.symm z) hxz hyz with heq | h1 | h2
     · exact Or.inl (e.symm.injective heq)

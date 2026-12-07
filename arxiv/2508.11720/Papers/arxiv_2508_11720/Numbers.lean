@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lahcen Oussi, "New type degenerate Simsek
-   numbers and related aspects", arXiv:2508.11720 (v1), https://arxiv.org/abs/2508.11720v1.
+   numbers and related aspects", arXiv:2508.11720 (v2), https://arxiv.org/abs/2508.11720v2.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the new type degenerate Simsek numbers $y_{1, \alpha}^*(n, k; \lambda)$
 introduced in Section 2 of Lahcen Oussi, *"New type degenerate Simsek numbers and related aspects"*
-(`arXiv:2508.11720v1`), over arbitrary commutative $\mathbb{Q}$-algebras $R$, fields $K$ of
+(`arXiv:2508.11720v2`), over arbitrary commutative $\mathbb{Q}$-algebras $R$, fields $K$ of
 characteristic zero, $\mathbb{R}$, and $\mathbb{C}$:
 $$y_{1, \alpha}^*(n, k; \lambda) =
   \frac{1}{k!} \sum_{l=0}^{k} \sum_{j=0}^{l}
@@ -70,7 +70,7 @@ $$F_k(t; \alpha, \lambda) = \frac{(\lambda e^t + 1)_{k, \alpha}}{k!}
 
 ## Source correspondence
 
-- `arXiv:2508.11720v1`, Section 2:
+- `arXiv:2508.11720v2`, Section 2:
   - Exponential generating function and higher-order Bernoulli representation:
     `degSimsekGenSeries`, `factorial_smul_degSimsekGenSeries`, `degSimsekGenSeries_eq`,
     `realDegSimsekGenFun`, `hasSum_degSimsek_div_factorial_real`,
@@ -98,7 +98,7 @@ $$F_k(t; \alpha, \lambda) = \frac{(\lambda e^t + 1)_{k, \alpha}}{k!}
 
 ## Formalization Notes
 
-- In `arXiv:2508.11720v1` (Section 2, expansion in terms of new-type degenerate Stirling numbers
+- In `arXiv:2508.11720v2` (Section 2, expansion in terms of new-type degenerate Stirling numbers
   $S_2^*$), the displayed formula writes $S_2^*(n, k \mid \alpha / \lambda)$ with fixed index $k$
   in place of the summation index $S_2^*(n, j \mid \alpha / \lambda)$ (and omits $\lambda \neq 0$,
   while the intermediate proof display repeats $\lambda^j$ around $j!$).

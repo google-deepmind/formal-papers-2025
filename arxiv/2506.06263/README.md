@@ -1,8 +1,10 @@
-# Formalization of `arXiv:2506.06263v1` in Lean 4
+# Formalization of `arXiv:2506.06263v2` in Lean 4
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record two minor typographical domain swaps in the statement of Theorem 4.1 in `Dynamicsofrootsets.tex` (`arXiv:2506.06263v1`), together with compiling counterexamples on canonical carriers in [`ErrataCounterexamples.lean`](Papers/arxiv_2506_06263/ErrataCounterexamples.lean) and the amended formulations proved in [`RegularityAndPDE.lean`](Papers/arxiv_2506_06263/RegularityAndPDE.lean).
+The notes below record two minor typographical domain swaps in the statement of Theorem 4.1 in `Dynamicsofrootsets.tex` (`arXiv:2506.06263v2`), together with compiling counterexamples on canonical carriers in [`ErrataCounterexamples.lean`](Papers/arxiv_2506_06263/ErrataCounterexamples.lean) and the amended formulations proved in [`RegularityAndPDE.lean`](Papers/arxiv_2506_06263/RegularityAndPDE.lean).
 
 ### 1. Domain and Codomain Swap in the Bijection Case of Theorem 4.1 (lines 468–469)
 
@@ -31,14 +33,14 @@ The notes below record two minor typographical domain swaps in the statement of 
 - **Title**: *Dynamics of rotationally invariant polynomial root sets under iterated differentiations*
 - **Author(s)**: André Galligo, Joseph Najnudel, Truong Vu
 - **Copyright**: Copyright © 2025 André Galligo, Joseph Najnudel, Truong Vu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.06263 (`arXiv:2506.06263v1`); arXiv math.PR (2025)
+- **Source**: https://arxiv.org/abs/2506.06263 (`arXiv:2506.06263v2`); arXiv math.PR (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Verification Scope
 
-This directory contains a complete, `sorry`-free Lean 4 formalization of all definitions, lemmas, propositions, and theorems in `Dynamicsofrootsets.tex` (`arXiv:2506.06263v1`), isolated inside `namespace Papers.arxiv_2506_06263` and verified strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms.
+This directory contains a complete, `sorry`-free Lean 4 formalization of all definitions, lemmas, propositions, and theorems in `Dynamicsofrootsets.tex` (`arXiv:2506.06263v2`), isolated inside `namespace Papers.arxiv_2506_06263` and verified strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms.
 
 Two minor domain-swap typos in the statement of Theorem 4.1 (lines 468–469 and line 491) are shown not to hold as stated via counterexample on canonical carriers in [`ErrataCounterexamples.lean`](Papers/arxiv_2506_06263/ErrataCounterexamples.lean) and repaired in [`RegularityAndPDE.lean`](Papers/arxiv_2506_06263/RegularityAndPDE.lean) to match the paper's own proofs (lines 1038–1060 and 1118–1119); see [Formalization Notes](#formalization-notes) for details.
 

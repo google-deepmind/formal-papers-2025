@@ -34,7 +34,7 @@ import TauCeti.Probability.Moments.Covariance
 This module formalizes Theorem 1 (`\label{extsudfer}`, `\eqref{strcondd}`), its arbitrary index-set
 extension (Section 1), the variance-condition reformulation `\eqref{condd}`, and the Corollary
 and Remark of Section 2 of Simona Diaconu, *Moment Inequalities for Suprema of
-Gaussian Random Processes* (`arXiv:2504.12478v1`), under standard Lean axioms.
+Gaussian Random Processes* (`arXiv:2504.12478v2`), under standard Lean axioms.
 
 ## Main declarations
 

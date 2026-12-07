@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Measure.WithDensity
 /-! # Cylindrical Hypersonic Similarity Law for Axisymmetric Slender Cones
 
 Formalizes §4.5 (`\label{sec 4.5}`) and the cylindrical component of Theorem 4.1
-(`\label{main theorem 3D}`) under standard Lean axioms (`arXiv:2508.16909v1`): rescaled Euler
+(`\label{main theorem 3D}`) under standard Lean axioms (`arXiv:2508.16909v2`): rescaled Euler
 fields and mass Radon measure (`\label{3.70}` with the exact $\tau^2$ scaling factor from
 $r\,\mathrm{d}x\,\mathrm{d}r$), pointwise and $\mu$-a.e. convergence to the cylindrical HSD
 solution (`\label{3.65}`–`\label{3.69}`), Radon–Nikodym $\tau^2$-asymptotics, and a quantitative

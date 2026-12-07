@@ -69,11 +69,11 @@ with poles over a field `F` under standard Lean axioms:
 ## Source correspondence
 
 * `arXiv:2508.05284v1` (`main.tex`):
-  - Definition 4.1 (`\label{def:MultiprecisionEncoding}`, lines 1648–1659): `PoleRawWord`,
+  - Definition 4.1 (lines 1648–1659): `PoleRawWord`,
     `multiPrecLocalEval`, `multiPrecEval`, `multiPrecEval_fst`, `multiPrecEval_snd`.
-  - Proposition 4.2 (`\label{prop:InjectiveEncodingpoles}`, lines 1663–1682):
+  - Proposition 4.2 (lines 1663–1682):
     `crossMul_eq_of_multiPrecEval_eq`, `ratFunc_eq_of_multiPrecEval_eq`.
-  - Definition 4.3 (`\label{def:ambientspecebadprimes}`, lines 1705–1724): `PoleEquiv`,
+  - Definition 4.3 (lines 1705–1724): `PoleEquiv`,
     `poleEquiv_refl`, `poleEquiv_symm`, `poleEquiv_not_transitive`, `IsReducedPoleRaw`,
     `isReducedPoleRaw_iff_isUnit_dvd`, `reducePoleRaw`, `poleRawSetoid`, `PoleWord`.
   - Proposition 4.4 (lines 1728–1739): `PoleWord.rep`, `isReducedPoleRaw_rep`, `mk_rep`,
@@ -84,7 +84,7 @@ with poles over a field `F` under standard Lean axioms:
 
 ## Formalization notes
 
-* Definition 4.3 (`\label{def:ambientspecebadprimes}`, `main.tex` lines 1705–1724): the raw
+* Definition 4.3 (`main.tex` lines 1705–1724): the raw
   cross-multiplication relation `PoleEquiv` is not transitive on unreduced representatives (see
   `poleEquiv_not_transitive`); `PoleWord` quotients by canonical reduction `reducePoleRaw`, which
   agrees with `PoleEquiv` on all reduced representatives (`mk_eq_mk_iff_of_isReducedPoleRaw`).

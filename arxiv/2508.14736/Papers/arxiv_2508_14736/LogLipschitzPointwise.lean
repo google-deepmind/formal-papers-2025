@@ -26,7 +26,7 @@ import Papers.arxiv_2508_14736.LogLipschitzStep
 
 This module formalizes the pointwise representative upgrade step for Proposition 3.2
 (`\label{log lipschitz regularity}`, lines 417–459) in Section 3 of *Borderline regularity in
-singular free boundary problems* (`arXiv:2508.14736v2`, `ASTU4-FINAL.tex`), under standard Lean
+singular free boundary problems* (`arXiv:2508.14736v1`, `ASTU4-FINAL.tex`), under standard Lean
 axioms.
 
 From the almost-everywhere dyadic affine approximation of `LogLipschitzStep`, we show that the
@@ -47,11 +47,11 @@ upgrade the dyadic affine approximation to everywhere pointwise bounds on concen
 ## Source correspondence
 
 Corresponds to Section 3, Proposition 3.2 (`\label{log lipschitz regularity}`, `lines 417–459`) of
-`ASTU4-FINAL.tex` (`arXiv:2508.14736v2`).
+`ASTU4-FINAL.tex` (`arXiv:2508.14736v1`).
 
 ## Formalization notes
 
-* In `ASTU4-FINAL.tex` (`arXiv:2508.14736v2`, Proposition 3.2, line 420), when `σ ≢ 0` with
+* In `ASTU4-FINAL.tex` (`arXiv:2508.14736v1`, Proposition 3.2, line 420), when `σ ≢ 0` with
   `|σ(x, t)| ≤ M`, rescaling into the smallness regime `|σ_*(x, t)| ≤ δ₀` requires amplitude
   `b_s ≳ ‖u‖_{L²(B_1)} + √M`, so the normalization factor is `‖u‖_{L²(B_1)} + √M` (reducing to
   `‖u‖_{L²(B_1)}` when `M = 0`).

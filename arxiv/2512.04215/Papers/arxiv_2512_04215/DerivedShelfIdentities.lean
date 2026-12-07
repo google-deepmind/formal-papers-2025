@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marzia Mazzotta, Paola Stefanelli,
    Magdalena Wiertel, "Quasi racks, quasi bijective and quasi non-degenerate set-theoretic
-   solutions of the Yang-Baxter equation", arXiv:2512.04215 (v1),
+   solutions of the Yang-Baxter equation", arXiv:2512.04215 (v2),
    https://arxiv.org/abs/2512.04215, DOI: https://doi.org/10.1142/s0219498827501982. Original
    paper copyright (c) 2026 Marzia Mazzotta, Paola Stefanelli, Magdalena Wiertel, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -16,9 +16,9 @@ public import Papers.arxiv_2512_04215.Defs
 /-!
 # Structural Identities and Derived-Magma Endomorphisms under Conditions (A), (B), and (C)
 
-This module formalizes the first part of Section 3 (`\label{Section3}`, lines 1351–1878) of
+This module formalizes the first part of Section 3 (lines 1351–1878) of
 Mazzotta, Stefanelli, and Wiertel, *Quasi racks, quasi bijective and quasi non-degenerate
-set-theoretic solutions of the Yang--Baxter equation* (`arXiv:2512.04215v1`), developing the
+set-theoretic solutions of the Yang--Baxter equation* (`arXiv:2512.04215v2`), developing the
 operator identities implied by structural conditions (A), (B), and (C) on quasi left
 non-degenerate solutions (and under `(Y1)` alone, following Remark 3.4) together with the
 endomorphism properties of $\lambda_x$, $\lambda_x^0$, and $\lambda_x^-$ on the derived magma
@@ -68,15 +68,15 @@ $(X, \triangleright_r)$.
 
 ## Source correspondence
 
-- `arXiv:2512.04215v1`, Section 3 (`\label{Section3}`, lines 1403–1878):
-  - Proposition 3.1 (`\label{propA}`, lines 1403–1426): `condA_iff_ybeLeft_eq_of_y1`,
+- `arXiv:2512.04215v2`, Section 3 (lines 1403–1878):
+  - Proposition 3.1 (lines 1403–1426): `condA_iff_ybeLeft_eq_of_y1`,
     `condA_iff_ybeLeft_eq`.
-  - Proposition 3.2 (`\label{propB}`, lines 1430–1457): `ybeRight_eq_relIdem_of_y1`,
+  - Proposition 3.2 (lines 1430–1457): `ybeRight_eq_relIdem_of_y1`,
     `ybeRight_eq_relIdem_of_condB`, `ybeLeft_comp_eq_of_y1`, `ybeLeft_comp_eq_of_condB`,
     `relIdem_comp_ybeLeft_eq_of_y1`, `relIdem_comp_ybeLeft_eq_of_condB`,
     `relInv_comp_ybeLeft_eq_of_y1`, `relInv_comp_ybeLeft_eq_of_condB`.
-  - Proposition 3.3 (`\label{propAB}`, lines 1461–1562) & Remark 3.4 (`\label{conseq.Y1}`,
-    lines 1566–1570): `ybeLeft_relIdem_apply_of_y1`, `ybeLeft_relIdem_apply_of_condAB`,
+  - Proposition 3.3 (lines 1461–1562) & Remark 3.4 (lines 1566–1570):
+    `ybeLeft_relIdem_apply_of_y1`, `ybeLeft_relIdem_apply_of_condAB`,
     `relIdem_relIdem_apply_of_y1`, `relIdem_relIdem_apply_of_condAB`,
     `relInv_relIdem_apply_of_y1`, `ybeLeft_ybeRight_of_y1`, `ybeLeft_ybeRight_of_condAB`,
     `relInv_ybeLeft_comp_ybeLeft_of_y1`, `relInv_ybeLeft_comp_ybeLeft_of_condAB`,
@@ -84,20 +84,18 @@ $(X, \triangleright_r)$.
     `ybeLeft_ybeRight_relIdem_apply_ybeRight_of_y1`,
     `ybeLeft_ybeRight_relIdem_apply_ybeRight_of_condAB`,
     `relIdem_relInv_comp_relInv_of_y1`, `relIdem_relInv_comp_relInv_of_condAB`.
-  - Proposition 3.5 (`\label{lem-lambda0-2}`, lines 1576–1665):
+  - Proposition 3.5 (lines 1576–1665):
     `ybeRight_relIdem_relInv_of_condABC`, `ybeLeft_ybeRight_relInv_comp_relIdem_of_condABC`,
     `ybeLeft_comp_ybeLeft_ybeRight_relInv_of_condABC`.
-  - Lemma 3.6 (`\label{prop-lambdahom}`, lines 1833–1870) & Remark 3.7
-    (`\label{conseq.prop-lambdahom}`, lines 1873–1876):
+  - Lemma 3.6 (lines 1833–1870) & Remark 3.7 (lines 1873–1876):
     `ybeRight_eq_relInv_derivedShelfOp_of_condB`, `ybeLeft_derivedShelfOp_of_y1_y2`,
     `ybeLeft_derivedShelfOp_of_condAB`, `relIdem_derivedShelfOp_of_condAB`,
     `relInv_derivedShelfOp_of_condAB`, `exists_isQuasiLeftRegularY1_not_hom_derivedShelfOp`.
 
 ## Formalization Notes
 
-In Remark 3.7 (`\label{conseq.prop-lambdahom}`, lines 1873–1876), the text notes that only
-equation `(Y1)` is used in the proof of Lemma 3.6, whereas line 1845
-explicitly invokes equation `(Y2)` (`\eqref{second}`).
+In Remark 3.7 (lines 1873–1876), the text notes that only equation `(Y1)` is used in the proof
+of Lemma 3.6, whereas line 1845 explicitly invokes equation `(Y2)` (line 248).
 `exists_isQuasiLeftRegularY1_not_hom_derivedShelfOp` exhibits a 2-element map satisfying `(Y1)`-
 regularity together with conditions (A) and (B) for which $\lambda_x$ fails to preserve
 `derivedShelfOp`, while `ybeLeft_derivedShelfOp_of_y1_y2` proves the sharp statement under `(Y1)`
@@ -139,7 +137,7 @@ end IsQuasiLeftRegularY1
 
 /-- Under `IsQuasiLeftRegularY1 r`, condition (A) holds if and only if
 $\lambda_{\lambda_x(y)} = \lambda_x \circ \lambda_y \circ \lambda_{\rho_y(x)}^-$ for all
-$x, y \in X$ (`\label{propA}`, Remark 3.4). -/
+$x, y \in X$ (Proposition 3.1, Remark 3.4). -/
 theorem condA_iff_ybeLeft_eq_of_y1 {r : X × X → X × X} (hr : IsQuasiLeftRegularY1 r) :
     CondA r ↔ ∀ x y : X,
       ybeLeft r (ybeLeft r x y) =
@@ -189,7 +187,7 @@ theorem condA_iff_ybeLeft_eq {r : X × X → X × X} (hr : IsQuasiLeftNondegener
   condA_iff_ybeLeft_eq_of_y1 hr.isQuasiLeftRegularY1
 
 /-- Under `IsQuasiLeftRegularY1 r` and `CondB r`, $\rho_y(x) = \rho_{\lambda_x^0(y)}(x)$ for all
-$x, y \in X$ (`\label{propB}`(1), Remark 3.4). -/
+$x, y \in X$ (Proposition 3.2(1), Remark 3.4). -/
 theorem ybeRight_eq_relIdem_of_y1 {r : X × X → X × X}
     (hr : IsQuasiLeftRegularY1 r) (hB : CondB r) (x y : X) :
     ybeRight r y x = ybeRight r (Function.relIdem (ybeLeft r x) y) x := by
@@ -206,14 +204,14 @@ theorem ybeRight_eq_relIdem_of_y1 {r : X × X → X × X}
         (hB' x (Function.relIdem (ybeLeft r x) y)).symm
 
 /-- For a quasi left non-degenerate solution $r$ satisfying (B),
-$\rho_y(x) = \rho_{\lambda_x^0(y)}(x)$ for all $x, y \in X$ (`\label{propB}`(1)). -/
+$\rho_y(x) = \rho_{\lambda_x^0(y)}(x)$ for all $x, y \in X$ (Proposition 3.2(1)). -/
 theorem ybeRight_eq_relIdem_of_condB {r : X × X → X × X}
     (hr : IsQuasiLeftNondegenerate r) (hB : CondB r) (x y : X) :
     ybeRight r y x = ybeRight r (Function.relIdem (ybeLeft r x) y) x :=
   ybeRight_eq_relIdem_of_y1 hr.isQuasiLeftRegularY1 hB x y
 
 /-- Under `IsQuasiLeftRegularY1 r` and `CondB r`,
-$\lambda_x \circ \lambda_y = \lambda_x \circ \lambda_{\lambda_x^0(y)}$ (`\label{propB}`(2),
+$\lambda_x \circ \lambda_y = \lambda_x \circ \lambda_{\lambda_x^0(y)}$ (Proposition 3.2(2),
 Remark 3.4). -/
 theorem ybeLeft_comp_eq_of_y1 {r : X × X → X × X}
     (hr : IsQuasiLeftRegularY1 r) (hB : CondB r) (x y : X) :
@@ -223,14 +221,14 @@ theorem ybeLeft_comp_eq_of_y1 {r : X × X → X × X}
   rw [hr.y1_comp x y, ← hx0y, ybeRight_eq_relIdem_of_y1 hr hB x y, ← hr.y1_comp]
 
 /-- For a quasi left non-degenerate solution $r$ satisfying (B),
-$\lambda_x \circ \lambda_y = \lambda_x \circ \lambda_{\lambda_x^0(y)}$ (`\label{propB}`(2)). -/
+$\lambda_x \circ \lambda_y = \lambda_x \circ \lambda_{\lambda_x^0(y)}$ (Proposition 3.2(2)). -/
 theorem ybeLeft_comp_eq_of_condB {r : X × X → X × X}
     (hr : IsQuasiLeftNondegenerate r) (hB : CondB r) (x y : X) :
     ybeLeft r x ∘ ybeLeft r y = ybeLeft r x ∘ ybeLeft r (Function.relIdem (ybeLeft r x) y) :=
   ybeLeft_comp_eq_of_y1 hr.isQuasiLeftRegularY1 hB x y
 
 /-- Under `IsQuasiLeftRegularY1 r` and `CondB r`,
-$\lambda_x^0 \circ \lambda_y = \lambda_x^0 \circ \lambda_{\lambda_x^0(y)}$ (`\label{propB}`(2),
+$\lambda_x^0 \circ \lambda_y = \lambda_x^0 \circ \lambda_{\lambda_x^0(y)}$ (Proposition 3.2(2),
 Remark 3.4). -/
 theorem relIdem_comp_ybeLeft_eq_of_y1 {r : X × X → X × X}
     (hr : IsQuasiLeftRegularY1 r) (hB : CondB r) (x y : X) :
@@ -240,7 +238,7 @@ theorem relIdem_comp_ybeLeft_eq_of_y1 {r : X × X → X × X}
   simpa only [← Function.comp_assoc, ← (hr.hasRelInv_ybeLeft x).relIdem_eq_relInv_comp] using h
 
 /-- For a quasi left non-degenerate solution $r$ satisfying (B),
-$\lambda_x^0 \circ \lambda_y = \lambda_x^0 \circ \lambda_{\lambda_x^0(y)}$ (`\label{propB}`(2)). -/
+$\lambda_x^0 \circ \lambda_y = \lambda_x^0 \circ \lambda_{\lambda_x^0(y)}$ (Proposition 3.2(2)). -/
 theorem relIdem_comp_ybeLeft_eq_of_condB {r : X × X → X × X}
     (hr : IsQuasiLeftNondegenerate r) (hB : CondB r) (x y : X) :
     Function.relIdem (ybeLeft r x) ∘ ybeLeft r y =
@@ -248,7 +246,7 @@ theorem relIdem_comp_ybeLeft_eq_of_condB {r : X × X → X × X}
   relIdem_comp_ybeLeft_eq_of_y1 hr.isQuasiLeftRegularY1 hB x y
 
 /-- Under `IsQuasiLeftRegularY1 r` and `CondB r`,
-$\lambda_x^- \circ \lambda_y = \lambda_x^- \circ \lambda_{\lambda_x^0(y)}$ (`\label{propB}`(2),
+$\lambda_x^- \circ \lambda_y = \lambda_x^- \circ \lambda_{\lambda_x^0(y)}$ (Proposition 3.2(2),
 Remark 3.4). -/
 theorem relInv_comp_ybeLeft_eq_of_y1 {r : X × X → X × X}
     (hr : IsQuasiLeftRegularY1 r) (hB : CondB r) (x y : X) :
@@ -258,7 +256,7 @@ theorem relInv_comp_ybeLeft_eq_of_y1 {r : X × X → X × X}
   simpa only [← Function.comp_assoc, (hr.hasRelInv_ybeLeft x).relInv_comp_relIdem] using h
 
 /-- For a quasi left non-degenerate solution $r$ satisfying (B),
-$\lambda_x^- \circ \lambda_y = \lambda_x^- \circ \lambda_{\lambda_x^0(y)}$ (`\label{propB}`(2)). -/
+$\lambda_x^- \circ \lambda_y = \lambda_x^- \circ \lambda_{\lambda_x^0(y)}$ (Proposition 3.2(2)). -/
 theorem relInv_comp_ybeLeft_eq_of_condB {r : X × X → X × X}
     (hr : IsQuasiLeftNondegenerate r) (hB : CondB r) (x y : X) :
     Function.relInv (ybeLeft r x) ∘ ybeLeft r y =
@@ -266,7 +264,7 @@ theorem relInv_comp_ybeLeft_eq_of_condB {r : X × X → X × X}
   relInv_comp_ybeLeft_eq_of_y1 hr.isQuasiLeftRegularY1 hB x y
 
 /-- Under `IsQuasiLeftRegularY1 r`, `CondA r`, and `CondB r`,
-$\lambda_{\lambda_x^0(y)} = \lambda_x^0 \circ \lambda_y$ (`\label{propAB}`(1), Remark 3.4). -/
+$\lambda_{\lambda_x^0(y)} = \lambda_x^0 \circ \lambda_y$ (Proposition 3.3(1), Remark 3.4). -/
 theorem ybeLeft_relIdem_apply_of_y1 {r : X × X → X × X}
     (hr : IsQuasiLeftRegularY1 r) (hA : CondA r) (hB : CondB r) (x y : X) :
     ybeLeft r (Function.relIdem (ybeLeft r x) y) =
@@ -283,7 +281,7 @@ theorem ybeLeft_relIdem_apply_of_y1 {r : X × X → X × X}
         (relIdem_comp_ybeLeft_eq_of_y1 hr hB x y).symm
 
 /-- For a quasi left non-degenerate solution $r$ satisfying (A) and (B),
-$\lambda_{\lambda_x^0(y)} = \lambda_x^0 \circ \lambda_y$ (`\label{propAB}`(1)). -/
+$\lambda_{\lambda_x^0(y)} = \lambda_x^0 \circ \lambda_y$ (Proposition 3.3(1)). -/
 theorem ybeLeft_relIdem_apply_of_condAB {r : X × X → X × X}
     (hr : IsQuasiLeftNondegenerate r) (hA : CondA r) (hB : CondB r) (x y : X) :
     ybeLeft r (Function.relIdem (ybeLeft r x) y) =
@@ -305,7 +303,7 @@ private lemma relInv_and_relIdem_comp_idem {r : X × X → X × X}
   exact ⟨by rw [h.2.1, he.relInv_relIdem], by rw [h.2.2, he.relIdem_relIdem]⟩
 
 /-- Under `IsQuasiLeftRegularY1 r`, `CondA r`, and `CondB r`,
-$\lambda_{\lambda_x^0(y)}^0 = \lambda_x^0 \circ \lambda_y^0$ (`\label{propAB}`(1), Remark 3.4). -/
+$\lambda_{\lambda_x^0(y)}^0 = \lambda_x^0 \circ \lambda_y^0$ (Proposition 3.3(1), Remark 3.4). -/
 theorem relIdem_relIdem_apply_of_y1 {r : X × X → X × X}
     (hr : IsQuasiLeftRegularY1 r) (hA : CondA r) (hB : CondB r) (x y : X) :
     Function.relIdem (ybeLeft r (Function.relIdem (ybeLeft r x) y)) =
@@ -313,7 +311,7 @@ theorem relIdem_relIdem_apply_of_y1 {r : X × X → X × X}
   rw [ybeLeft_relIdem_apply_of_y1 hr hA hB x y, (relInv_and_relIdem_comp_idem hr x y).2]
 
 /-- For a quasi left non-degenerate solution $r$ satisfying (A) and (B),
-$\lambda_{\lambda_x^0(y)}^0 = \lambda_x^0 \circ \lambda_y^0$ (`\label{propAB}`(1)). -/
+$\lambda_{\lambda_x^0(y)}^0 = \lambda_x^0 \circ \lambda_y^0$ (Proposition 3.3(1)). -/
 theorem relIdem_relIdem_apply_of_condAB {r : X × X → X × X}
     (hr : IsQuasiLeftNondegenerate r) (hA : CondA r) (hB : CondB r) (x y : X) :
     Function.relIdem (ybeLeft r (Function.relIdem (ybeLeft r x) y)) =
@@ -330,7 +328,7 @@ theorem relInv_relIdem_apply_of_y1 {r : X × X → X × X}
 
 /-- Under `IsQuasiLeftRegularY1 r`, `CondA r`, and `CondB r`,
 $\lambda_{\rho_y(x)} = \lambda_{\lambda_x(y)}^- \circ \lambda_x \circ \lambda_y$
-(`\label{propAB}`(2), Remark 3.4). -/
+(Proposition 3.3(2), Remark 3.4). -/
 theorem ybeLeft_ybeRight_of_y1 {r : X × X → X × X}
     (hr : IsQuasiLeftRegularY1 r) (hA : CondA r) (hB : CondB r) (x y : X) :
     ybeLeft r (ybeRight r y x) =
@@ -346,7 +344,7 @@ theorem ybeLeft_ybeRight_of_y1 {r : X × X → X × X}
 
 /-- For a quasi left non-degenerate solution $r$ satisfying (A) and (B),
 $\lambda_{\rho_y(x)} = \lambda_{\lambda_x(y)}^- \circ \lambda_x \circ \lambda_y$
-(`\label{propAB}`(2)). -/
+(Proposition 3.3(2)). -/
 theorem ybeLeft_ybeRight_of_condAB {r : X × X → X × X}
     (hr : IsQuasiLeftNondegenerate r) (hA : CondA r) (hB : CondB r) (x y : X) :
     ybeLeft r (ybeRight r y x) =
@@ -355,7 +353,7 @@ theorem ybeLeft_ybeRight_of_condAB {r : X × X → X × X}
 
 /-- Under `IsQuasiLeftRegularY1 r`, `CondA r`, and `CondB r`,
 $\lambda_{\lambda_x(y)}^- \circ \lambda_x = \lambda_{\rho_y(x)} \circ \lambda_y^-$
-(`\label{propAB}`(3), Remark 3.4). -/
+(Proposition 3.3(3), Remark 3.4). -/
 theorem relInv_ybeLeft_comp_ybeLeft_of_y1 {r : X × X → X × X}
     (hr : IsQuasiLeftRegularY1 r) (hA : CondA r) (hB : CondB r) (x y : X) :
     Function.relInv (ybeLeft r (ybeLeft r x y)) ∘ ybeLeft r x =
@@ -376,7 +374,7 @@ theorem relInv_ybeLeft_comp_ybeLeft_of_y1 {r : X × X → X × X}
 
 /-- For a quasi left non-degenerate solution $r$ satisfying (A) and (B),
 $\lambda_{\lambda_x(y)}^- \circ \lambda_x = \lambda_{\rho_y(x)} \circ \lambda_y^-$
-(`\label{propAB}`(3)). -/
+(Proposition 3.3(3)). -/
 theorem relInv_ybeLeft_comp_ybeLeft_of_condAB {r : X × X → X × X}
     (hr : IsQuasiLeftNondegenerate r) (hA : CondA r) (hB : CondB r) (x y : X) :
     Function.relInv (ybeLeft r (ybeLeft r x y)) ∘ ybeLeft r x =
@@ -385,7 +383,7 @@ theorem relInv_ybeLeft_comp_ybeLeft_of_condAB {r : X × X → X × X}
 
 /-- Under `IsQuasiLeftRegularY1 r`, `CondA r`, and `CondB r`,
 $\lambda_{\rho_{\lambda_z^0(y)}(x)} = \lambda_{\rho_y(x)} \circ \lambda_{\lambda_z^0(y)}^0$
-(`\label{propAB}`(4), Remark 3.4). -/
+(Proposition 3.3(4), Remark 3.4). -/
 theorem ybeLeft_ybeRight_relIdem_of_y1 {r : X × X → X × X}
     (hr : IsQuasiLeftRegularY1 r) (hA : CondA r) (hB : CondB r) (x y z : X) :
     ybeLeft r (ybeRight r (Function.relIdem (ybeLeft r z) y) x) =
@@ -414,7 +412,7 @@ theorem ybeLeft_ybeRight_relIdem_of_y1 {r : X × X → X × X}
 
 /-- For a quasi left non-degenerate solution $r$ satisfying (A) and (B),
 $\lambda_{\rho_{\lambda_z^0(y)}(x)} = \lambda_{\rho_y(x)} \circ \lambda_{\lambda_z^0(y)}^0$
-(`\label{propAB}`(4)). -/
+(Proposition 3.3(4)). -/
 theorem ybeLeft_ybeRight_relIdem_of_condAB {r : X × X → X × X}
     (hr : IsQuasiLeftNondegenerate r) (hA : CondA r) (hB : CondB r) (x y z : X) :
     ybeLeft r (ybeRight r (Function.relIdem (ybeLeft r z) y) x) =
@@ -424,7 +422,7 @@ theorem ybeLeft_ybeRight_relIdem_of_condAB {r : X × X → X × X}
 
 /-- Under `IsQuasiLeftRegularY1 r`, `CondA r`, and `CondB r`,
 $\lambda_{\rho_{\lambda_z^0(y)}(x)}(\rho_{\lambda_z^-(y)}(z)) =
-\lambda_{\rho_y(x)}(\rho_{\lambda_z^-(y)}(z))$ (`\label{propAB}`(5), Remark 3.4). -/
+\lambda_{\rho_y(x)}(\rho_{\lambda_z^-(y)}(z))$ (Proposition 3.3(5), Remark 3.4). -/
 theorem ybeLeft_ybeRight_relIdem_apply_ybeRight_of_y1 {r : X × X → X × X}
     (hr : IsQuasiLeftRegularY1 r) (hA : CondA r) (hB : CondB r) (x y z : X) :
     ybeLeft r (ybeRight r (Function.relIdem (ybeLeft r z) y) x)
@@ -442,7 +440,7 @@ theorem ybeLeft_ybeRight_relIdem_apply_ybeRight_of_y1 {r : X × X → X × X}
 
 /-- For a quasi left non-degenerate solution $r$ satisfying (A) and (B),
 $\lambda_{\rho_{\lambda_z^0(y)}(x)}(\rho_{\lambda_z^-(y)}(z)) =
-\lambda_{\rho_y(x)}(\rho_{\lambda_z^-(y)}(z))$ (`\label{propAB}`(5)). -/
+\lambda_{\rho_y(x)}(\rho_{\lambda_z^-(y)}(z))$ (Proposition 3.3(5)). -/
 theorem ybeLeft_ybeRight_relIdem_apply_ybeRight_of_condAB {r : X × X → X × X}
     (hr : IsQuasiLeftNondegenerate r) (hA : CondA r) (hB : CondB r) (x y z : X) :
     ybeLeft r (ybeRight r (Function.relIdem (ybeLeft r z) y) x)
@@ -472,7 +470,7 @@ theorem relInv_comp_relInv_of_y1 {r : X × X → X × X}
 
 /-- Under `IsQuasiLeftRegularY1 r`, `CondA r`, and `CondB r`,
 $\lambda_{\lambda_x^-(y)}^0 \circ \lambda_x^- = \lambda_{\lambda_x^0(y)}^0 \circ \lambda_x^- =
-\lambda_x^- \circ \lambda_{\lambda_x^0(y)}^0$ (`\label{propAB}`(6), Remark 3.4). -/
+\lambda_x^- \circ \lambda_{\lambda_x^0(y)}^0$ (Proposition 3.3(6), Remark 3.4). -/
 theorem relIdem_relInv_comp_relInv_of_y1 {r : X × X → X × X}
     (hr : IsQuasiLeftRegularY1 r) (hA : CondA r) (hB : CondB r) (x y : X) :
     Function.relIdem (ybeLeft r (Function.relInv (ybeLeft r x) y)) ∘
@@ -519,7 +517,7 @@ theorem relIdem_relInv_comp_relInv_of_y1 {r : X × X → X × X}
 
 /-- For a quasi left non-degenerate solution $r$ satisfying (A) and (B),
 $\lambda_{\lambda_x^-(y)}^0 \circ \lambda_x^- = \lambda_{\lambda_x^0(y)}^0 \circ \lambda_x^- =
-\lambda_x^- \circ \lambda_{\lambda_x^0(y)}^0$ (`\label{propAB}`(6)). -/
+\lambda_x^- \circ \lambda_{\lambda_x^0(y)}^0$ (Proposition 3.3(6)). -/
 theorem relIdem_relInv_comp_relInv_of_condAB {r : X × X → X × X}
     (hr : IsQuasiLeftNondegenerate r) (hA : CondA r) (hB : CondB r) (x y : X) :
     Function.relIdem (ybeLeft r (Function.relInv (ybeLeft r x) y)) ∘
@@ -536,7 +534,7 @@ theorem relIdem_relInv_comp_relInv_of_condAB {r : X × X → X × X}
 
 /-- For a quasi left non-degenerate solution $r$ satisfying (A), (B), and (C),
 $\rho_{\lambda_y^0(\lambda_z^-(x))}(z) = \lambda_y^0(\rho_{\lambda_z^-(x)}(z))$ for all
-$x, y, z \in X$ (`\label{lem-lambda0-2}`(1)). -/
+$x, y, z \in X$ (Proposition 3.5(1)). -/
 theorem ybeRight_relIdem_relInv_of_condABC {r : X × X → X × X}
     (hr : IsQuasiLeftNondegenerate r) (hA : CondA r) (hB : CondB r) (hC : CondC r) (x y z : X) :
     ybeRight r (Function.relIdem (ybeLeft r y) (Function.relInv (ybeLeft r z) x)) z =
@@ -594,7 +592,7 @@ theorem relIdem_relInv_comp_relIdem_of_y1 {r : X × X → X × X}
 
 /-- For a quasi left non-degenerate solution $r$ satisfying (A), (B), and (C),
 $\lambda_{\rho_{\lambda_y^-(x)}(y)} \circ \lambda_y^0 = \lambda_{\rho_{\lambda_y^-(x)}(y)}$ for
-all $x, y \in X$ (`\label{lem-lambda0-2}`(2)). -/
+all $x, y \in X$ (Proposition 3.5(2)). -/
 theorem ybeLeft_ybeRight_relInv_comp_relIdem_of_condABC {r : X × X → X × X}
     (hr : IsQuasiLeftNondegenerate r) (hA : CondA r) (hB : CondB r) (hC : CondC r) (x y : X) :
     ybeLeft r (ybeRight r (Function.relInv (ybeLeft r y) x) y) ∘
@@ -623,7 +621,7 @@ theorem ybeLeft_ybeRight_relInv_comp_relIdem_of_condABC {r : X × X → X × X}
 
 /-- For a quasi left non-degenerate solution $r$ satisfying (A), (B), and (C),
 $\lambda_y \circ \lambda_{\rho_{\lambda_x^-(y)}(x)} = \lambda_x \circ \lambda_{\lambda_x^-(y)}$
-for all $x, y \in X$ (`\label{lem-lambda0-2}`(3)). -/
+for all $x, y \in X$ (Proposition 3.5(3)). -/
 theorem ybeLeft_comp_ybeLeft_ybeRight_relInv_of_condABC {r : X × X → X × X}
     (hr : IsQuasiLeftNondegenerate r) (hA : CondA r) (hB : CondB r) (hC : CondC r) (x y : X) :
     ybeLeft r y ∘ ybeLeft r (ybeRight r (Function.relInv (ybeLeft r x) y) x) =
@@ -644,7 +642,7 @@ theorem ybeLeft_comp_ybeLeft_ybeRight_relInv_of_condABC {r : X × X → X × X}
 
 /-- For a quasi left non-degenerate solution $r$ satisfying (B),
 $\rho_y(x) = \lambda_{\lambda_x(y)}^-(\lambda_x(y) \triangleright_r x)$ for all $x, y \in X$
-(`\label{prop-lambdahom}`(1)). -/
+(Lemma 3.6(1)). -/
 theorem ybeRight_eq_relInv_derivedShelfOp_of_condB {r : X × X → X × X}
     (hr : IsQuasiLeftNondegenerate r) (hB : CondB r) (x y : X) :
     ybeRight r y x =
@@ -658,7 +656,7 @@ theorem ybeRight_eq_relInv_derivedShelfOp_of_condB {r : X × X → X × X}
 
 /-- Sharp `(Y1)` + `(Y2)` form: if $r$ satisfies `IsQuasiLeftRegularY1 r`, equation `(Y2)`,
 `CondA r`, and `CondB r`, then every $\lambda_x$ preserves `derivedShelfOp r`
-(`\label{prop-lambdahom}`(2), Remark 3.7). -/
+(Lemma 3.6(2), Remark 3.7). -/
 theorem ybeLeft_derivedShelfOp_of_y1_y2 {r : X × X → X × X}
     (hr : IsQuasiLeftRegularY1 r)
     (hy2 : ∀ x y z : X,
@@ -682,7 +680,7 @@ theorem ybeLeft_derivedShelfOp_of_y1_y2 {r : X × X → X × X}
         rw [← hb_id, hy2 x b (Function.relInv (ybeLeft r b) a), hprop3, derivedShelfOp_def]
 
 /-- For a quasi left non-degenerate solution $r$ satisfying (A) and (B), every $\lambda_x$ is an
-endomorphism of $(X, \triangleright_r)$ (`\label{prop-lambdahom}`(2)). -/
+endomorphism of $(X, \triangleright_r)$ (Lemma 3.6(2)). -/
 theorem ybeLeft_derivedShelfOp_of_condAB {r : X × X → X × X}
     (hr : IsQuasiLeftNondegenerate r) (hA : CondA r) (hB : CondB r) (x a b : X) :
     ybeLeft r x (derivedShelfOp r a b) =
@@ -691,7 +689,7 @@ theorem ybeLeft_derivedShelfOp_of_condAB {r : X × X → X × X}
     ((isYBESolution_iff_y1_y2_y3 r).mp hr.isYBESolution).2.1 hA hB x a b
 
 /-- For a quasi left non-degenerate solution $r$ satisfying (A) and (B), every $\lambda_x^0$ is an
-endomorphism of $(X, \triangleright_r)$ (`\label{prop-lambdahom}`(2)). -/
+endomorphism of $(X, \triangleright_r)$ (Lemma 3.6(2)). -/
 theorem relIdem_derivedShelfOp_of_condAB {r : X × X → X × X}
     (hr : IsQuasiLeftNondegenerate r) (hA : CondA r) (hB : CondB r) (x a b : X) :
     Function.relIdem (ybeLeft r x) (derivedShelfOp r a b) =
@@ -726,7 +724,7 @@ theorem relIdem_derivedShelfOp_of_condAB {r : X × X → X × X}
         rw [← (hr.hasRelInv_ybeLeft x).relIdem_eq_relInv_comp, h_fixed]
 
 /-- For a quasi left non-degenerate solution $r$ satisfying (A) and (B), every $\lambda_x^-$ is an
-endomorphism of $(X, \triangleright_r)$ (`\label{prop-lambdahom}`(2)). -/
+endomorphism of $(X, \triangleright_r)$ (Lemma 3.6(2)). -/
 theorem relInv_derivedShelfOp_of_condAB {r : X × X → X × X}
     (hr : IsQuasiLeftNondegenerate r) (hA : CondA r) (hB : CondB r) (x a b : X) :
     Function.relInv (ybeLeft r x) (derivedShelfOp r a b) =

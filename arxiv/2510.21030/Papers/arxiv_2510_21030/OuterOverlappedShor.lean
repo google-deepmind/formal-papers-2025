@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: En-Jui Chang, "Overlapped-repetition Shor
-   codes achieving fourfold asymptotic rate", arXiv:2510.21030 (v1),
-   https://arxiv.org/abs/2510.21030v1. Original paper copyright (c) 2025 the author(s), licensed
+   codes achieving fourfold asymptotic rate", arXiv:2510.21030 (v2),
+   https://arxiv.org/abs/2510.21030v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Zify
 # Outer-Overlapped Shor Quantum CSS Codes
 
 This module formalizes the outer-code overlapped Shor construction from En-Jui Chang,
-*"Overlapped-repetition Shor codes achieving fourfold asymptotic rate"* (`arXiv:2510.21030v1`),
+*"Overlapped-repetition Shor codes achieving fourfold asymptotic rate"* (`arXiv:2510.21030v2`),
 Section III.A (, pp. 3–4, lines 292–322, Eqs. (3)–(4)), under standard Lean
 axioms.
 

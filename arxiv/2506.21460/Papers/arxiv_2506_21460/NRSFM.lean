@@ -21,7 +21,7 @@ public import Mathlib.Probability.Distributions.Gaussian.Real
 
 This module formalizes, under standard Lean axioms, Section 4.1 of Martin J. Wainwright, *"Wild
 refitting for
-black box prediction"* (`arXiv:2506.21460v1`):
+black box prediction"* (`arXiv:2506.21460v2`):
 
 1. **Nuclear-norm constrained shape recovery**: nuclear-norm balls via `Matrix.nuclearNorm`,
    convexity and compactness, existence of constrained Frobenius least-squares shape estimators
@@ -55,7 +55,7 @@ black box prediction"* (`arXiv:2506.21460v1`):
 
 ## Source correspondence
 
-- `final_wild_refitting.tex` (`arXiv:2506.21460v1`):
+- `final_wild_refitting.tex` (`arXiv:2506.21460v2`):
   - Section 4.1: linear
     camera-projection observation model $Y = R S^* + W$, nuclear-norm constrained Frobenius
     least-squares estimator $\widehat{S}_r \in \arg\min_{\|S\|_{\mathrm{nuc}} \le r}

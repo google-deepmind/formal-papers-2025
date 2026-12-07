@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Youssef Lazar, "A lattice point counting
    approach for the study of the number of self-avoiding walks on $\mathbb{Z}^{d}$",
-   arXiv:2504.13093v1, https://arxiv.org/abs/2504.13093. Original paper copyright (c) 2025 the
+   arXiv:2504.13093v2, https://arxiv.org/abs/2504.13093. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 # Unimodular Partial-Sum Transformation and $\delta$-Dilated Integrands
 
 Formalization under standard Lean axioms of Section 3.1 of Youssef Lazar's preprint
-`arXiv:2504.13093v1` (*"A lattice point counting approach for the study of the number of
+`arXiv:2504.13093v2` (*"A lattice point counting approach for the study of the number of
 self-avoiding walks on $\mathbb{Z}^{d}$"*), generalized across arbitrary dimension $d$ and
 walk length $n$.
 
@@ -60,11 +60,11 @@ walk length $n$.
 
 ## Formalization Notes
 
-- In Section 3.1 of `arXiv:2504.13093v1` (Lemma `\ref{cnsigma}`), the summation range writes
+- In Section 3.1 of `arXiv:2504.13093v2` (Lemma `\ref{cnsigma}`), the summation range writes
   $|\sigma_{i \bmod n}| \le i$ (which degenerates at $i = n$ where $n \bmod n = 0$); the intended
   coordinate bound is $|\sigma_{a, l}| \le l + 1$ for $0 \le l < n$ (`sigmaBoxPred`),
   formalized in `sawCount_eq_tsum_sigma` and `sawCount_eq_tsum_sigma_unconstrained`.
-- In Section 3.1 of `arXiv:2504.13093v1` (Eq. (`\ref{psi}`)), omitting $l = j$ from the box
+- In Section 3.1 of `arXiv:2504.13093v2` (Eq. (`\ref{psi}`)), omitting $l = j$ from the box
   product $\prod_{l \ne j, k} \chi_{[-l, l]^2}(\sigma_l, \sigma_{l+n})$ leaves $(\sigma_1,
   \sigma_2) \in \mathbb{R}^2$ unconstrained in $\psi_{12}$ when $n = 2$, making $\psi_{12}$
   non-integrable on $\mathbb{R}^4$. Retaining all $l \ne k$ (matching Section 3.2 and Proposition

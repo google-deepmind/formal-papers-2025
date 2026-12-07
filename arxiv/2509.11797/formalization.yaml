@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2509.11797"
     source_category: "arxiv"
     arxiv: "2509.11797"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     doi: "10.21468/SciPostPhys.20.3.076"
     venue: "SciPost Phys. 20, 076 (2026)"
 

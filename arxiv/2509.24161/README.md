@@ -1,14 +1,16 @@
-# Capacity-Achieving Codes for Noisy Insertion Channels (`arXiv:2509.24161v1`)
+# Capacity-Achieving Codes for Noisy Insertion Channels (`arXiv:2509.24161v2`)
 
-Lean 4 formalization of Hengfeng Liu, Chunming Tang, and Cuiling Fan, *Capacity-Achieving Codes for Noisy Insertion Channels* (`arXiv:2509.24161v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Hengfeng Liu, Chunming Tang, and Cuiling Fan, *Capacity-Achieving Codes for Noisy Insertion Channels* (`arXiv:2509.24161v2`).
 
 ## Formalization Notes
 
-All formalization notes below refer to the compiled LaTeX source `Capacity-Achieving_Codes_for_Noisy_Insertion_Channels_20260311164203.tex` of `arXiv:2509.24161v1`.
+All formalization notes below refer to the compiled LaTeX source `Capacity-Achieving_Codes_for_Noisy_Insertion_Channels_20260311164203.tex` of `arXiv:2509.24161v2`.
 
 ### 1. Algorithm 1 Complementary-Substitution Update (`\label{alg:decoding}`, lines 540–541)
 
-- **Source location**: Section 3.1, Algorithm 1 (`\label{alg:decoding}`, `.tex` lines 540–541 of `arXiv:2509.24161v1`).
+- **Source location**: Section 3.1, Algorithm 1 (`\label{alg:decoding}`, `.tex` lines 540–541 of `arXiv:2509.24161v2`).
 - **Source statement**: In the $|r| = n$ branch when $(S_0, S_1) \not\equiv (a, b)$, `.tex` line 540 determines $(v, i)$ from
   $$q - 1 - 2v \equiv S_0 - a \pmod{2q}, \qquad i(q - 1 - 2v) \equiv S_1 - b \pmod{qn},$$
   and `.tex` line 541 instructs: *"Set $x \leftarrow r$, and update $x_i \leftarrow q - 1 - v$."*
@@ -25,14 +27,14 @@ All formalization notes below refer to the compiled LaTeX source `Capacity-Achie
 - **Title**: *Capacity-Achieving Codes for Noisy Insertion Channels*
 - **Author(s)**: Hengfeng Liu, Chunming Tang, Cuiling Fan
 - **Copyright**: Copyright © 2026 Hengfeng Liu, Chunming Tang, Cuiling Fan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.24161 (`arXiv:2509.24161v1`); arXiv cs.IT (2026)
+- **Source**: https://arxiv.org/abs/2509.24161 (`arXiv:2509.24161v2`); arXiv cs.IT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Covered source scope**: All compiled definitions, examples, propositions, lemmas, theorems, corollaries, constructions, remarks, and Algorithm 1 in Sections 1–3 of `Capacity-Achieving_Codes_for_Noisy_Insertion_Channels_20260311164203.tex` (`arXiv:2509.24161v1`), up to `\end{document}`:
+- **Covered source scope**: All compiled definitions, examples, propositions, lemmas, theorems, corollaries, constructions, remarks, and Algorithm 1 in Sections 1–3 of `Capacity-Achieving_Codes_for_Noisy_Insertion_Channels_20260311164203.tex` (`arXiv:2509.24161v2`), up to `\end{document}`:
   - Complement operations (`complSymbol`, `IsComplementOp`), insertion rules (`complInsertAt`, `tandemDupAt`, `IsRandomInsertion`), descendant cones (`cDescendantCone`, `tDescendantCone`, `ctDescendantCone`, `noisyOneDescendantCone`, `noisyDescendantCone`), codes (`IsComplInsCode`, `IsNoisyInsCode`), code rate (`codeRate`), and capacities (`exactComplCapacity`, `noisyInsCapacity`).
   - Signatures (`signature`), irreducible words (`IsIrreducible`, `irrWords`, Theorem 1, enumeration $|\mathrm{Irr}(n)| = q(q-2)^{n-1}$), common-descendant characterization (Proposition 1, Theorem 2), and classification of signature alterations under up to one random insertion (Lemma 1).
   - Component codes $C_{(a,b)}(n)$ (Construction 1, Theorem 3, Corollary 4, Example 4), $C_{T(c,d)}(n)$ (Construction 2, single-deletion/insertion correction), and $SVT_{(e,f,g)}(n, P, q)$ (Definition 6, Construction 3, Lemma 2).

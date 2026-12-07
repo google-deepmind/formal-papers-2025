@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shohei Satake, "On cyclotomic
-   nearly-doubly-regular tournaments", arXiv:2502.12090v1, https://arxiv.org/abs/2502.12090v1.
+   nearly-doubly-regular tournaments", arXiv:2502.12090v2, https://arxiv.org/abs/2502.12090v2.
    Original paper copyright (c) 2025 Shohei Satake, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the structural characterizations, Cayley isomorphism remarks, and concrete
 small-order verifications for nearly-doubly-regular tournaments ($NDR_n$) from Sections 2, 3, and 4
-of Shohei Satake, *On cyclotomic nearly-doubly-regular tournaments* (`arXiv:2502.12090v1`):
+of Shohei Satake, *On cyclotomic nearly-doubly-regular tournaments* (`arXiv:2502.12090v2`):
 
 1. **Induced neighborhood cardinalities and degree identities in regular tournaments**:
    - In a regular tournament `T` on `V`, `Fintype.card (T.outNeighborSet u)` and

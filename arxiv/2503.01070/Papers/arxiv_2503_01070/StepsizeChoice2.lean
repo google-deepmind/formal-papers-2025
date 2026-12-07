@@ -10,9 +10,11 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2503_01070.StepAnalysis
+public import Papers.arxiv_2503_01070.Defs
 public import Papers.arxiv_2503_01070.StepsizeChoice2Roots
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+
+import Papers.arxiv_2503_01070.StepAnalysis
 
 /-!
 # Adaptive Forward-Backward-Forward Splitting: Stepsize Choice 2 and Iteration Complexity
@@ -60,37 +62,54 @@ under standard Lean axioms:
   `afbfStepsize2_iteration_complexity_of_bounds_of_ne`,
   `stepsize2MinBound_le_mul_rpow`, `exists_stepsize2_ball_envelope_bounds`,
   `afbfStepsize2_iteration_complexity_of_weakMinty_zero`,
-  `afbfStepsize2_iteration_complexity`,
+  `afbfStepsize2_iteration_complexity`, `afbfStepsize2_iteration_complexity_of_ne`,
   `afbfStepsize2_iteration_complexity_euclideanSpace`,
+  `afbfStepsize2_iteration_complexity_euclideanSpace_of_ne`,
+  `stepsize2_zero_iterations_boundary_counterexample`,
   `exists_nontrivial_isStepsizeChoice2_holder`.
 
 ## Source correspondence
 
 Anchored to `MOR_feb25_vers1.tex` (`arXiv:2503.01070v1`):
-- `\label{gammabar1}`, `\label{eq:upperBound}` (lines 1597–1665): `afbfBarGamma2_1`,
+- Subsection 4.3, Stepsize Choice 2 and upper bounds (lines 1597–1665): `afbfBarGamma2_1`,
   `afbfBarGamma2_2`, `afbfBarGamma2`, `afbfBarGamma2_eq_min`, `IsStepsizeChoice2`,
   `isStepsizeChoice2_exact`, `isStepsizeChoice2_clamp`, `isStepsizeChoice2_min`,
   `IsStepsizeChoice2.stepsize2AuxFun1_gamma_nonpos`,
   `IsStepsizeChoice2.stepsize2AuxFun2_gamma_nonpos`,
   `IsStepsizeChoice2.barGamma1_le_stepsizeEta`, `IsStepsizeChoice2.barGamma2_le_stepsize2BarEta`.
-- `\label{theo:convratemule2}`, `\label{e:sumxpK}` (lines 1667–1775):
+- Theorem 4 and telescoping bound (lines 1667–1775):
   `IsStepsizeChoice2.norm_forward_diff_le_half_eps_of_small_step`,
   `IsStepsizeChoice2.norm_afbfResidualSeq_le_eps_of_small_step`,
   `IsStepsizeChoice2.mul_sq_norm_forward_diff_le_of_large_step`,
   `IsStepsizeChoice2.ball_mem_and_sum_sq_le_of_forall_large_step`,
   `IsStepsizeChoice2.min_residual_sq_le_of_forall_large_step`,
   `afbfStepsize2_iteration_complexity_of_weakMinty_zero_of_bounds`,
-  `afbfStepsize2_iteration_complexity_of_bounds`, `stepsize2MinBound_le_mul_rpow`,
-  `exists_stepsize2_ball_envelope_bounds`, `afbfStepsize2_iteration_complexity`,
+  `afbfStepsize2_iteration_complexity_of_bounds`,
+  `afbfStepsize2_iteration_complexity_of_bounds_of_ne`,
+  `stepsize2MinBound_le_mul_rpow`, `exists_stepsize2_ball_envelope_bounds`,
+  `afbfStepsize2_iteration_complexity`, `afbfStepsize2_iteration_complexity_of_ne`,
   `afbfStepsize2_iteration_complexity_euclideanSpace`,
+  `afbfStepsize2_iteration_complexity_euclideanSpace_of_ne`,
+  `stepsize2_zero_iterations_boundary_counterexample`,
   `exists_nontrivial_isStepsizeChoice2_holder`.
 
 ## Formalization Notes
 
-None.
+- **Nonempty iteration horizon $K > 0$ in Theorem 4 (`MOR_feb25_vers1.tex`, lines 1667–1675,
+  `arXiv:2503.01070v1`)**: Theorem 4 states that performing $K \ge \frac{1}{\epsilon^2}
+  \frac{(1 + \sqrt{\alpha_{\max}})^2}{\gamma_{\min}(\epsilon)^2 (1 - \alpha_{\max})}
+  \|x_0 - \bar{z}\|^2$ iterations ensures there exists $k \in \{0, \dots, K - 1\}$ with
+  $\|u_k\| \le \epsilon$. Whenever $x_0 \ne \bar{z}$, the right-hand side is strictly positive,
+  so $0 < K$ holds automatically without extra hypotheses
+  (`afbfStepsize2_iteration_complexity_of_bounds_of_ne`,
+  `afbfStepsize2_iteration_complexity_of_ne`, and
+  `afbfStepsize2_iteration_complexity_euclideanSpace_of_ne`). When $x_0 = \bar{z}$, the
+  right-hand side vanishes and $K = 0$ makes $\{k : \mathbb{N} \mid k < K\}$ empty
+  (`stepsize2_zero_iterations_boundary_counterexample`), so the general `K : ℕ` statements
+  include the implicit positive-iteration guard `0 < K`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_01070
 
@@ -113,12 +132,12 @@ noncomputable def afbfBarGamma2_1 (A B : H → H) (LB ζ τ : ℝ) (a b c : H �
 /-- Definitional unfolding of `afbfBarGamma2_1`. -/
 theorem afbfBarGamma2_1_def (A B : H → H) (LB ζ τ : ℝ) (a b c : H → ℝ) (μ θ β ε α : ℝ) :
     afbfBarGamma2_1 A B LB ζ τ a b c μ θ β ε α = fun x ↦
-      stepsize2Root1 LB (a x) (b x) (c x) (afbfDirBound A B ζ τ x) μ θ β ε α := rfl
+      stepsize2Root1 LB (a x) (b x) (c x) (afbfDirBound A B ζ τ x) μ θ β ε α := by rfl
 
-@[simp, grind =] theorem afbfBarGamma2_1_apply (A B : H → H) (LB ζ τ : ℝ) (a b c : H → ℝ)
+@[grind =] theorem afbfBarGamma2_1_apply (A B : H → H) (LB ζ τ : ℝ) (a b c : H → ℝ)
     (μ θ β ε α : ℝ) (x : H) :
     afbfBarGamma2_1 A B LB ζ τ a b c μ θ β ε α x =
-      stepsize2Root1 LB (a x) (b x) (c x) (afbfDirBound A B ζ τ x) μ θ β ε α := rfl
+      stepsize2Root1 LB (a x) (b x) (c x) (afbfDirBound A B ζ τ x) μ θ β ε α := by rfl
 
 /-- Second state-dependent stepsize root $\bar{\gamma}^{(2)}(x)$ in Stepsize Choice 2, solving
 $L_B^2 d(x)^{2 - \mu} \gamma^2 + b(x) d(x)^{\theta - \mu} \gamma^\theta +
@@ -131,12 +150,12 @@ noncomputable def afbfBarGamma2_2 (A B : H → H) (LB ζ τ : ℝ) (a b c : H �
 /-- Definitional unfolding of `afbfBarGamma2_2`. -/
 theorem afbfBarGamma2_2_def (A B : H → H) (LB ζ τ : ℝ) (a b c : H → ℝ) (μ θ β ε α : ℝ) :
     afbfBarGamma2_2 A B LB ζ τ a b c μ θ β ε α = fun x ↦
-      stepsize2Root2 LB (a x) (b x) (c x) (afbfDirBound A B ζ τ x) μ θ β ε α := rfl
+      stepsize2Root2 LB (a x) (b x) (c x) (afbfDirBound A B ζ τ x) μ θ β ε α := by rfl
 
-@[simp, grind =] theorem afbfBarGamma2_2_apply (A B : H → H) (LB ζ τ : ℝ) (a b c : H → ℝ)
+@[grind =] theorem afbfBarGamma2_2_apply (A B : H → H) (LB ζ τ : ℝ) (a b c : H → ℝ)
     (μ θ β ε α : ℝ) (x : H) :
     afbfBarGamma2_2 A B LB ζ τ a b c μ θ β ε α x =
-      stepsize2Root2 LB (a x) (b x) (c x) (afbfDirBound A B ζ τ x) μ θ β ε α := rfl
+      stepsize2Root2 LB (a x) (b x) (c x) (afbfDirBound A B ζ τ x) μ θ β ε α := by rfl
 
 /-- Combined state-dependent stepsize threshold
 $\bar{\gamma}(x) = \min\{\bar{\gamma}^{(1)}(x), \bar{\gamma}^{(2)}(x)\}$ in Stepsize Choice 2. -/
@@ -147,12 +166,12 @@ noncomputable def afbfBarGamma2 (A B : H → H) (LB ζ τ : ℝ) (a b c : H → 
 /-- Definitional unfolding of `afbfBarGamma2`. -/
 theorem afbfBarGamma2_def (A B : H → H) (LB ζ τ : ℝ) (a b c : H → ℝ) (μ θ β ε α : ℝ) :
     afbfBarGamma2 A B LB ζ τ a b c μ θ β ε α = fun x ↦
-      stepsize2Root LB (a x) (b x) (c x) (afbfDirBound A B ζ τ x) μ θ β ε α := rfl
+      stepsize2Root LB (a x) (b x) (c x) (afbfDirBound A B ζ τ x) μ θ β ε α := by rfl
 
-@[simp, grind =] theorem afbfBarGamma2_apply (A B : H → H) (LB ζ τ : ℝ) (a b c : H → ℝ)
+@[grind =] theorem afbfBarGamma2_apply (A B : H → H) (LB ζ τ : ℝ) (a b c : H → ℝ)
     (μ θ β ε α : ℝ) (x : H) :
     afbfBarGamma2 A B LB ζ τ a b c μ θ β ε α x =
-      stepsize2Root LB (a x) (b x) (c x) (afbfDirBound A B ζ τ x) μ θ β ε α := rfl
+      stepsize2Root LB (a x) (b x) (c x) (afbfDirBound A B ζ τ x) μ θ β ε α := by rfl
 
 /-- Pointwise decomposition
 $\bar{\gamma}(x) = \min(\bar{\gamma}^{(1)}(x), \bar{\gamma}^{(2)}(x))$. -/
@@ -1158,6 +1177,56 @@ theorem afbfStepsize2_iteration_complexity {A B : H → H} {C : H → Set H}
   afbfStepsize2_iteration_complexity_of_weakMinty_zero hStand.toIsAFBFBaseSplitting hμ₂
     hStand.satisfiesWeakMintyOn_zero hzBar hx₀ hαMin hαLe hαMax hσ
 
+/-- When $x_0 \ne \bar{z}$, both uniform $\epsilon$-scaling iteration-complexity bounds hold for
+every `K : ℕ` without a separate `0 < K` hypothesis, because the iteration-count lower bound is
+strictly positive. -/
+theorem afbfStepsize2_iteration_complexity_of_ne {A B : H → H} {C : H → Set H}
+    {LB ζ τ μ θ β : ℝ} {a b c : H → ℝ}
+    (hStand : IsAFBFStandingSplitting A B C LB ζ τ μ θ β a b c) (hμ₂ : μ < 2)
+    {zBar x₀ : H} (hzBar : zBar ∈ zeroSet (threeOpSum A B C)) (hx₀ : x₀ ∈ effectiveDomain C)
+    (hne : x₀ ≠ zBar) {αMin αMax σ : ℝ} (hαMin : 0 < αMin) (hαLe : αMin ≤ αMax)
+    (hαMax : αMax < 1) (hσ : 0 < σ) :
+    ∃ R₁ R₂ R₃ R₄ R₅ R₆ : ℝ,
+      0 ≤ R₁ ∧ 0 ≤ R₂ ∧ 0 ≤ R₃ ∧ 0 < R₄ ∧ 0 ≤ R₅ ∧ 0 ≤ R₆ ∧
+      (let cScale := stepsize2ScalingConst LB τ αMin σ R₁ R₂ R₃ R₄ R₅ R₆ μ θ β αMax
+      0 < cScale ∧ ∀ {ε : ℝ}, 0 < ε → ε < 1 →
+        let γMin := stepsize2MinBound LB τ αMin σ R₁ R₂ R₃ R₄ R₅ R₆ μ θ β ε αMax
+        cScale * ε ^ ((2 - μ) / μ) ≤ γMin ∧
+          ∀ {α γ : ℕ → ℝ},
+            IsStepsizeChoice2 A B C LB ζ τ μ θ β a b c ε αMin αMax σ α γ x₀ →
+              ∀ {K : ℕ},
+                (((1 / ε ^ 2) * ((1 + Real.sqrt αMax) ^ 2 / (γMin ^ 2 * (1 - αMax))) *
+                    ‖x₀ - zBar‖ ^ 2 ≤ (K : ℝ) →
+                  ∃ k < K, afbfResidualSeq A B C γ x₀ k ∈
+                      threeOpSum A B C (afbfPSeq A B C γ x₀ k) ∧
+                    ‖afbfResidualSeq A B C γ x₀ k‖ ≤ ε) ∧
+                (((1 + Real.sqrt αMax) ^ 2 / (cScale ^ 2 * (1 - αMax))) *
+                    ‖x₀ - zBar‖ ^ 2 * ε ^ (-4 / μ) ≤ (K : ℝ) →
+                  ∃ k < K, afbfResidualSeq A B C γ x₀ k ∈
+                      threeOpSum A B C (afbfPSeq A B C γ x₀ k) ∧
+                    ‖afbfResidualSeq A B C γ x₀ k‖ ≤ ε))) := by
+  obtain ⟨R₁, R₂, R₃, R₄, R₅, R₆, hR₁, hR₂, hR₃, hR₄, hR₅, hR₆, hcScale_pos, hfor⟩ :=
+    afbfStepsize2_iteration_complexity hStand hμ₂ hzBar hx₀ hαMin hαLe hαMax hσ
+  refine ⟨R₁, R₂, R₃, R₄, R₅, R₆, hR₁, hR₂, hR₃, hR₄, hR₅, hR₆, hcScale_pos,
+    fun {ε} hε₀ hε₁ ↦ ?_⟩
+  obtain ⟨hscale, hstep_for⟩ := hfor hε₀ hε₁
+  refine ⟨hscale, fun {α γ} hstep {K} ↦ ?_⟩
+  have h1m : 0 < 1 - αMax := sub_pos.mpr hαMax
+  have hd_pos : 0 < ‖x₀ - zBar‖ ^ 2 := sq_pos_of_pos (norm_sub_pos_iff.mpr hne)
+  have hγMin_pos :
+      0 < stepsize2MinBound LB τ αMin σ R₁ R₂ R₃ R₄ R₅ R₆ μ θ β ε αMax :=
+    stepsize2MinBound_pos hStand.pos_LB hStand.pos_τ hαMin (hαMin.trans_le hαLe) hσ
+      hR₁ hR₂ hR₃ hR₄ hR₅ hR₆ hε₀
+  refine ⟨fun hK ↦ ?_, fun hK ↦ ?_⟩
+  · have hlhs : 0 < (1 / ε ^ 2) * ((1 + Real.sqrt αMax) ^ 2 /
+        (stepsize2MinBound LB τ αMin σ R₁ R₂ R₃ R₄ R₅ R₆ μ θ β ε αMax ^ 2 * (1 - αMax))) *
+        ‖x₀ - zBar‖ ^ 2 := by positivity
+    exact (hstep_for hstep (Nat.cast_pos.mp (hlhs.trans_le hK))).1 hK
+  · have hlhs : 0 < ((1 + Real.sqrt αMax) ^ 2 /
+        (stepsize2ScalingConst LB τ αMin σ R₁ R₂ R₃ R₄ R₅ R₆ μ θ β αMax ^ 2 *
+          (1 - αMax))) * ‖x₀ - zBar‖ ^ 2 * ε ^ (-4 / μ) := by positivity
+    exact (hstep_for hstep (Nat.cast_pos.mp (hlhs.trans_le hK))).2 hK
+
 end ProperIterationComplexity
 
 /-- Specialization of uniform $\epsilon$-scaling iteration complexity under
@@ -1192,29 +1261,54 @@ theorem afbfStepsize2_iteration_complexity_euclideanSpace {n : ℕ}
                     ‖afbfResidualSeq A B C γ x₀ k‖ ≤ ε))) :=
   afbfStepsize2_iteration_complexity hStand hμ₂ hzBar hx₀ hαMin hαLe hαMax hσ
 
+/-- Specialization of `afbfStepsize2_iteration_complexity_of_ne` ($x_0 \ne \bar{z}$) to
+`EuclideanSpace ℝ (Fin n)`, discharging `0 < K` automatically. -/
+theorem afbfStepsize2_iteration_complexity_euclideanSpace_of_ne {n : ℕ}
+    {A B : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
+    {C : EuclideanSpace ℝ (Fin n) → Set (EuclideanSpace ℝ (Fin n))} {LB ζ τ μ θ β : ℝ}
+    {a b c : EuclideanSpace ℝ (Fin n) → ℝ}
+    (hStand : IsAFBFStandingSplitting A B C LB ζ τ μ θ β a b c) (hμ₂ : μ < 2)
+    {zBar x₀ : EuclideanSpace ℝ (Fin n)} (hzBar : zBar ∈ zeroSet (threeOpSum A B C))
+    (hx₀ : x₀ ∈ effectiveDomain C) (hne : x₀ ≠ zBar) {αMin αMax σ : ℝ} (hαMin : 0 < αMin)
+    (hαLe : αMin ≤ αMax) (hαMax : αMax < 1) (hσ : 0 < σ) :
+    ∃ R₁ R₂ R₃ R₄ R₅ R₆ : ℝ,
+      0 ≤ R₁ ∧ 0 ≤ R₂ ∧ 0 ≤ R₃ ∧ 0 < R₄ ∧ 0 ≤ R₅ ∧ 0 ≤ R₆ ∧
+      (let cScale := stepsize2ScalingConst LB τ αMin σ R₁ R₂ R₃ R₄ R₅ R₆ μ θ β αMax
+      0 < cScale ∧ ∀ {ε : ℝ}, 0 < ε → ε < 1 →
+        let γMin := stepsize2MinBound LB τ αMin σ R₁ R₂ R₃ R₄ R₅ R₆ μ θ β ε αMax
+        cScale * ε ^ ((2 - μ) / μ) ≤ γMin ∧
+          ∀ {α γ : ℕ → ℝ},
+            IsStepsizeChoice2 A B C LB ζ τ μ θ β a b c ε αMin αMax σ α γ x₀ →
+              ∀ {K : ℕ},
+                (((1 / ε ^ 2) * ((1 + Real.sqrt αMax) ^ 2 / (γMin ^ 2 * (1 - αMax))) *
+                    ‖x₀ - zBar‖ ^ 2 ≤ (K : ℝ) →
+                  ∃ k < K, afbfResidualSeq A B C γ x₀ k ∈
+                      threeOpSum A B C (afbfPSeq A B C γ x₀ k) ∧
+                    ‖afbfResidualSeq A B C γ x₀ k‖ ≤ ε) ∧
+                (((1 + Real.sqrt αMax) ^ 2 / (cScale ^ 2 * (1 - αMax))) *
+                    ‖x₀ - zBar‖ ^ 2 * ε ^ (-4 / μ) ≤ (K : ℝ) →
+                  ∃ k < K, afbfResidualSeq A B C γ x₀ k ∈
+                      threeOpSum A B C (afbfPSeq A B C γ x₀ k) ∧
+                    ‖afbfResidualSeq A B C γ x₀ k‖ ≤ ε))) :=
+  afbfStepsize2_iteration_complexity_of_ne hStand hμ₂ hzBar hx₀ hne hαMin hαLe hαMax hσ
+
 /-! ### Non-Vacuity Witness for $\mu = 1 \in (0, 2)$ -/
 
 section NonVacuity
 
-private lemma sq_sub_sqrt_le_abs_sub (s t : ℝ) :
+private lemma sq_sub_sqrt_le_abs_sub {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) :
     (Real.sqrt s - Real.sqrt t) ^ 2 ≤ |s - t| := by
-  have hord : ∀ {u v : ℝ}, v ≤ u → (Real.sqrt u - Real.sqrt v) ^ 2 ≤ u - v := by
-    intro u v huv
-    by_cases hv : 0 ≤ v
-    · have hu : 0 ≤ u := hv.trans huv
-      have hle : Real.sqrt v ≤ Real.sqrt u := Real.sqrt_le_sqrt huv
-      nlinarith [mul_nonneg (Real.sqrt_nonneg v) (sub_nonneg.mpr hle),
-        Real.sq_sqrt hu, Real.sq_sqrt hv]
-    · push Not at hv
-      rw [Real.sqrt_eq_zero_of_nonpos hv.le, sub_zero]
-      by_cases hu : 0 ≤ u
-      · rw [Real.sq_sqrt hu]; linarith
-      · push Not at hu; rw [Real.sqrt_eq_zero_of_nonpos hu.le]; linarith
+  have hord : ∀ {u v : ℝ}, 0 ≤ v → v ≤ u → (Real.sqrt u - Real.sqrt v) ^ 2 ≤ u - v := by
+    intro u v hv huv
+    have hu : 0 ≤ u := hv.trans huv
+    have hle : Real.sqrt v ≤ Real.sqrt u := Real.sqrt_le_sqrt huv
+    nlinarith [mul_nonneg (Real.sqrt_nonneg v) (sub_nonneg.mpr hle),
+      Real.sq_sqrt hu, Real.sq_sqrt hv]
   rcases le_total t s with hts | hst
-  · exact (hord hts).trans (le_abs_self _)
+  · exact (hord ht hts).trans (le_abs_self _)
   · rw [show (Real.sqrt s - Real.sqrt t) ^ 2 = (Real.sqrt t - Real.sqrt s) ^ 2 by ring,
       abs_sub_comm]
-    exact (hord hst).trans (le_abs_self _)
+    exact (hord hs hst).trans (le_abs_self _)
 
 private lemma fin1_euclidean_norm_eq (v : EuclideanSpace ℝ (Fin 1)) :
     ‖v‖ = |v.ofLp 0| := by
@@ -1257,13 +1351,18 @@ theorem exists_nontrivial_isStepsizeChoice2_holder :
         ((continuous_apply 0).comp (PiLp.continuous_ofLp 2 _)))
   have hA_gen : IsGeneralizedLipschitzOn (effectiveDomain C) A
       (fun _ ↦ 1) (fun _ ↦ 0) (fun _ ↦ 0) 1 2 2 := by
-    refine ⟨continuous_const, continuous_const, continuous_const,
-      fun _ ↦ zero_le_one, fun _ ↦ le_rfl, fun _ ↦ le_rfl, fun z₁ _ z₂ _ ↦ ?_⟩
+    have hz_nonneg : ∀ z ∈ effectiveDomain C, 0 ≤ z.ofLp 0 := by
+      intro z hz
+      rw [hdom, Metric.mem_closedBall, dist_eq_norm, fin1_euclidean_norm_eq] at hz
+      change |z.ofLp 0 - 1 / 2| ≤ 1 / 2 at hz
+      linarith [(abs_le.mp hz).1]
+    rw [isGeneralizedLipschitzOn_iff]; refine ⟨continuous_const, continuous_const, continuous_const,
+      fun _ ↦ zero_le_one, fun _ ↦ le_rfl, fun _ ↦ le_rfl, fun z₁ hz₁ z₂ hz₂ ↦ ?_⟩
     have hnA : ‖A z₁ - A z₂‖ = |Real.sqrt (z₁.ofLp 0) - Real.sqrt (z₂.ofLp 0)| :=
       fin1_euclidean_norm_eq (A z₁ - A z₂)
     have hnz : ‖z₁ - z₂‖ = |z₁.ofLp 0 - z₂.ofLp 0| := fin1_euclidean_norm_eq (z₁ - z₂)
     rw [hnA, sq_abs, Real.rpow_one, hnz]
-    linarith [sq_sub_sqrt_le_abs_sub (z₁.ofLp 0) (z₂.ofLp 0)]
+    linarith [sq_sub_sqrt_le_abs_sub (hz_nonneg z₁ hz₁) (hz_nonneg z₂ hz₂)]
   have hA_mono : IsMonotoneOperator A := by
     rw [isMonotoneOperator_iff]; intro x y
     rw [PiLp.inner_apply, Fin.sum_univ_one]
@@ -1324,6 +1423,73 @@ theorem exists_nontrivial_isStepsizeChoice2_holder :
     (Nat.le_ceil Bnd).trans (by exact_mod_cast Nat.le_succ (Nat.ceil Bnd))
   obtain ⟨k, hkK, hu_mem, hu_le⟩ := (hfor_γ hstep hK_pos).2 hK_ge
   exact ⟨A, B, C, 0, e, α, γ, K, k, hstand, hzBar, he_mem, he_ne, hstep, hkK, hu_mem, hu_le⟩
+
+/-- Boundary witness on `EuclideanSpace ℝ (Fin 1)` showing why `0 < K` is required in Theorem 4
+whenever $x_0 = \bar{z}$ is not excluded: with $A = 0$, $B = \mathrm{id}$, $C = \{0\}$,
+$x_0 = \bar{z} = 0$, and $K = 0$, all standing splitting and `IsStepsizeChoice2` hypotheses hold
+for $\mu = 1 \in (0, 2)$ and every stepsize lower bound $\gamma_{\min} > 0$ gives
+$\mathrm{RHS} = 0 \le (K : \mathbb{R})$, yet `{k : ℕ | k < 0}` is empty. -/
+theorem stepsize2_zero_iterations_boundary_counterexample :
+    let E := EuclideanSpace ℝ (Fin 1)
+    let A : E → E := 0
+    let B : E → E := id
+    let C : E → Set E := ofFun 0
+    let a : E → ℝ := fun _ ↦ 0
+    let b : E → ℝ := fun _ ↦ 0
+    let c : E → ℝ := fun _ ↦ 0
+    let α : ℕ → ℝ := fun _ ↦ 1 / 2
+    let x₀ : E := 0
+    let γ : ℕ → ℝ := afbfAdaptiveGamma A B C
+      (fun k x ↦ afbfBarGamma2 A B 1 1 1 a b c 1 2 2 (1 / 2) (α k) x) x₀
+    IsAFBFStandingSplitting A B C 1 1 1 1 2 2 a b c ∧
+      x₀ ∈ zeroSet (threeOpSum A B C) ∧
+      x₀ ∈ effectiveDomain C ∧
+      IsStepsizeChoice2 A B C 1 1 1 1 2 2 a b c (1 / 2) (1 / 2) (1 / 2) 1 α γ x₀ ∧
+      (∀ γMin : ℝ,
+        (1 / (1 / 2 : ℝ) ^ 2) * ((1 + Real.sqrt (1 / 2)) ^ 2 / (γMin ^ 2 * (1 - 1 / 2))) *
+          ‖x₀ - x₀‖ ^ 2 ≤ ((0 : ℕ) : ℝ)) ∧
+      ¬ ∃ k < (0 : ℕ), afbfResidualSeq A B C γ x₀ k ∈
+          threeOpSum A B C (afbfPSeq A B C γ x₀ k) ∧
+        ‖afbfResidualSeq A B C γ x₀ k‖ ≤ 1 / 2 := by
+  intro E A B C a b c α x₀ γ
+  have hC_max : IsMaximalMonotone C := isMaximalMonotone_zero
+  have hdom : effectiveDomain C = Set.univ := effectiveDomain_ofFun 0
+  have hres : HasResolventProjGrowth C 1 1 := by
+    rw [hasResolventProjGrowth_iff]; intro u w t ht_pos
+    set q := Metric.nearestPointProj (effectiveDomain C) w
+    have hres_eq : resolvent C t (q - t • u) = q - t • u := by
+      symm; rw [hC_max.eq_resolvent_iff ht_pos]; simp only [C, mem_ofFun_iff, Pi.zero_apply]
+      exact ⟨0, rfl, by rw [smul_zero, add_zero]⟩
+    rw [hres_eq, sub_sub_self, norm_smul, Real.norm_of_nonneg ht_pos.le]
+    exact mul_le_mul_of_nonneg_left (by linarith [norm_nonneg u]) ht_pos.le
+  have hbase : IsAFBFBaseSplitting A B C 1 1 1 1 2 2 a b c :=
+    { dom_nonempty := by rw [hdom]; exact Set.univ_nonempty
+      dom_closed := by rw [hdom]; exact isClosed_univ
+      dom_convex := by rw [hdom]; exact convex_univ
+      maximalMonotone_C := hC_max, continuousOn_A := continuous_const.continuousOn
+      pos_LB := zero_lt_one
+      lipschitz_B := fun _ _ _ _ ↦ by simp only [B, id_eq, one_mul, le_refl]
+      pos_ζ := zero_lt_one, pos_τ := zero_lt_one, resolvent_growth := hres
+      pos_μ := zero_lt_one, μ_le_two := by norm_num, two_le_θ := le_rfl, two_le_β := le_rfl
+      gen_lipschitz_A := by
+        rw [isGeneralizedLipschitzOn_iff]; refine ⟨continuous_const, continuous_const,
+          continuous_const, fun _ ↦ le_rfl, fun _ ↦ le_rfl, fun _ ↦ le_rfl, fun _ _ _ _ ↦ ?_⟩
+        simp only [A, Pi.zero_apply, sub_zero, norm_zero, ne_eq, OfNat.ofNat_ne_zero,
+          not_false_eq_true, zero_pow, a, b, c, zero_mul, add_zero, le_refl] }
+  have hstand : IsAFBFStandingSplitting A B C 1 1 1 1 2 2 a b c :=
+    { toIsAFBFBaseSplitting := hbase
+      pseudoMonotone_sum := isSetPseudoMonotone_threeOpSum_of_isSetMonotone
+        (fun _ _ ↦ by simp [A]) (fun _ _ ↦ by simp only [B, id_eq]; exact real_inner_self_nonneg)
+        hC_max.isSetMonotone }
+  have hz : x₀ ∈ zeroSet (threeOpSum A B C) := by
+    rw [mem_zeroSet_threeOpSum_iff]
+    simp only [A, B, C, x₀, Pi.zero_apply, id_eq, add_zero, neg_zero, mem_ofFun_iff]
+  have hstep : IsStepsizeChoice2 A B C 1 1 1 1 2 2 a b c (1 / 2) (1 / 2) (1 / 2) 1 α γ x₀ :=
+    isStepsizeChoice2_exact A B C 1 1 1 1 2 2 a b c (by norm_num) (by norm_num) (by norm_num)
+      le_rfl (by norm_num) zero_lt_one (fun _ ↦ ⟨le_rfl, le_rfl⟩) x₀
+  refine ⟨hstand, hz, by rw [hdom]; trivial, hstep, ?_, ?_⟩
+  · intro γMin; simp
+  · rintro ⟨k, hk, _⟩; exact Nat.not_lt_zero k hk
 
 end NonVacuity
 

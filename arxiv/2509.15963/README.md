@@ -1,5 +1,7 @@
 # Going with the Flow: Solving for Symmetry-Driven PDE Dynamics with Physics-Informed Neural Networks
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the analytical PDE symmetry-reduction theory, variational template closures, differential-algebraic equation (DAE) index reduction, coupled PDE-DAE Physics-Informed Neural Network (PINN) collocation framework, and canonical PDE case studies from `arXiv:2509.15963v1`.
 
 ## Formalization Notes

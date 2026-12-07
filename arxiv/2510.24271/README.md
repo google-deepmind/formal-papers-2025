@@ -1,7 +1,9 @@
-# Formalization of `arXiv:2510.24271`
+# Formalization of `arXiv:2510.24271v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of P. L. Krapivsky and J. M. Luck, *"Regularized products of Gauss and
-Eisenstein integers and primes"* (`arXiv:2510.24271`), in namespace
+Eisenstein integers and primes"* (`arXiv:2510.24271v2`), in namespace
 `Papers.arxiv_2510_24271` under **standard Lean axioms** (`propext`, `Classical.choice`,
 `Quot.sound`).
 
@@ -10,10 +12,10 @@ Eisenstein integers and primes"* (`arXiv:2510.24271`), in namespace
 - **Title**: *Regularized products of Gauss and Eisenstein integers and primes*
 - **Author(s)**: P. L. Krapivsky, J. M. Luck
 - **Copyright**: Copyright © 2025 P. L. Krapivsky, J. M. Luck (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.24271 (`arXiv:2510.24271`); arXiv math.NT (2025)
+- **Source**: https://arxiv.org/abs/2510.24271v2 (`arXiv:2510.24271v2`); arXiv math.NT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and the [Formalization Notes](#formalization-notes) below are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
@@ -57,7 +59,7 @@ Every theorem in this project compiles strictly under standard Lean axioms (`pro
 ### Statement Discrepancies & Repairs
 
 The compiled source prints `\sum` instead of `\prod` in the definitions of $\mathbf{Z}_4(s)$
-(`1.tex:388`) and $\mathbf{Z}_3(s)$ (`1.tex:565`). Both literal series diverge for all
+(Eq. (47), `1.tex:388`) and $\mathbf{Z}_3(s)$ (Eq. (73), `1.tex:565`). Both literal series diverge for all
 $\mathrm{Re}(s) > 0$, as proved in `not_summable_boldZ4_literal_sum` and
 `not_summable_boldZ3_literal_sum`. The formalization repairs both expressions to the intended
 Euler products (`boldZ4` and `boldZ3`) and proves all downstream theorems cleanly; see
@@ -97,24 +99,24 @@ lake exe axioms --root Papers
 ## Formalization Notes
 
 Source: `1.tex` (P. L. Krapivsky and J. M. Luck,
-*"Regularized products of Gauss and Eisenstein integers and primes"*, `arXiv:2510.24271`).
+*"Regularized products of Gauss and Eisenstein integers and primes"*, `arXiv:2510.24271v2`).
 
 Both entries below are minor typographical discrepancies in `1.tex` where `\sum` is printed
-in place of `\prod` in the Euler products $\mathbf{Z}_4(s)$ and $\mathbf{Z}_3(s)$. Both literal
+in place of `\prod` in the Euler products $\mathbf{Z}_4(s)$ (Eq. (47)) and $\mathbf{Z}_3(s)$ (Eq. (73)). Both literal
 series diverge on the entire half-plane $\mathrm{Re}(s) > 0$; replacing `\sum` with the Euler
 product `\prod` recovers the factorizations and all downstream results proved in this
 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-### 1. $\mathbf{Z}_4(s)$ printed as a sum instead of an Euler product (`1.tex:388`, §3.2)
+### 1. $\mathbf{Z}_4(s)$ printed as a sum instead of an Euler product (Eq. (47), `1.tex:388`, §3.2)
 
-- **Compiled statement (`1.tex:388`)**:
+- **Compiled statement (Eq. (47), `1.tex:388`)**:
   $$\mathbf{Z}_4(s) = \sum_{a+b\mathrm{i}\ \mathrm{prime}} (1 - (a^2 + b^2)^{-s})^{-1}.$$
 - **Discrepancy**: For every $s \in \mathbb{C}$ with $\mathrm{Re}(s) > 0$ and every Gaussian prime
   $z$ (since $\mathrm{Nm}(z) \ge 2$), we have $\|\mathrm{Nm}(z)^{-s}\| < 1$ and hence
   $\|(1 - \mathrm{Nm}(z)^{-s})^{-1}\| > 1/2$. Because $\mathbb{Z}[i]$ has infinitely many primes,
   the general term does not converge to $0$ along the cofinite filter, so the literal infinite
   series diverges for every $\mathrm{Re}(s) > 0$. By comparison with the Euler product for
-  $\zeta(s)$ (`1.tex:127`) and with the partial-product factorization (`1.tex:412`), the intended
+  $\zeta(s)$ (Eq. (9), `1.tex:127`) and with the partial-product factorization (Eq. (48), `1.tex:412`), the intended
   object is the infinite Euler product
   $\prod_{z \in \mathbb{Z}[i]\ \mathrm{prime}} (1 - \mathrm{Nm}(z)^{-s})^{-1}$.
 - **Formalized disproof (standard Lean axioms)**:
@@ -137,15 +139,15 @@ formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.s
   (`hasSum_moebius_div_mul_logBoldZ4`, `hasSum_moebius_mul_logDeriv_boldZ4`,
   `gaussPrimeRegProdAbs_eq`, `gaussPrimeRegProdAbs_eq_gamma`).
 
-### 2. $\mathbf{Z}_3(s)$ printed as a sum instead of an Euler product (`1.tex:565`, §4.2)
+### 2. $\mathbf{Z}_3(s)$ printed as a sum instead of an Euler product (Eq. (73), `1.tex:565`, §4.2)
 
-- **Compiled statement (`1.tex:565`)**:
+- **Compiled statement (Eq. (73), `1.tex:565`)**:
   $$\mathbf{Z}_3(s) = \sum_{a+b\omega\ \mathrm{prime}} (1 - (a^2 - ab + b^2)^{-s})^{-1}.$$
 - **Discrepancy**: For every $s \in \mathbb{C}$ with $\mathrm{Re}(s) > 0$ and every Eisenstein prime
   $z$ (since $\mathrm{Nm}(z) \ge 2$), $\|\mathrm{Nm}(z)^{-s}\| < 1$ and
   $\|(1 - \mathrm{Nm}(z)^{-s})^{-1}\| > 1/2$. Because $\mathbb{Z}[\omega]$ has infinitely many
   primes, the literal infinite series diverges for every $\mathrm{Re}(s) > 0$. By comparison with
-  the partial-product factorization (`1.tex:588`), the intended object is the Euler product
+  the partial-product factorization (Eq. (74), `1.tex:588`), the intended object is the Euler product
   $\prod_{z \in \mathbb{Z}[\omega]\ \mathrm{prime}} (1 - \mathrm{Nm}(z)^{-s})^{-1}$.
 - **Formalized disproof (standard Lean axioms)**:
   - `Papers.arxiv_2510_24271.infinite_eisensteinPrimes` in
@@ -162,5 +164,6 @@ formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.s
   zeta identities (`boldZ3_eq_riemannZeta_mul_L3`, `boldZ3_eq_zeta3_div_six_pow`), and all
   downstream Eisenstein prime results in
   [`EisensteinPrimes.lean`](Papers/arxiv_2510_24271/EisensteinPrimes.lean)
-  (`hasSum_moebius_div_mul_logBoldZ3`, `hasSum_moebius_mul_logDeriv_boldZ3`,
-  `eisensteinPrimeRegProdAbs_eq`, `eisensteinPrimeRegProdAbs_eq_gamma`).
+  (`hasSum_moebius_div_mul_neg_log_eisensteinPrime`, `hasProd_exp_moebius_div_log_boldZ3`,
+  `hasSum_moebius_mul_logDeriv_boldZ3`, `eisensteinPrimeRegProdAbs_eq`,
+  `eisensteinPrimeRegProdAbs_eq_gamma`).

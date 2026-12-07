@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pascal Bergsträßer, Ryan Cotterell, Anthony
-   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v1),
+   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v3),
    https://arxiv.org/abs/2510.19315. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -40,7 +40,7 @@ import Mathlib.Tactic.Ring
 /-!
 # EXPSPACE and NEXP Completeness Results for UHATs and B-RASP
 
-This module establishes the main complexity classification theorems of `arXiv:2510.19315v1`:
+This module establishes the main complexity classification theorems of `arXiv:2510.19315v3`:
 - **Theorem 5 (`thm:UHAT-emptiness`)**: `uhatNonEmpty_mem_EXPSPACE`,
   `uhatNonEmpty_expspaceComplete`, `braspNonEmpty_mem_EXPSPACE`, `braspNonEmpty_expspaceComplete`.
 - **Corollary 13 (Section 4)**: `strictFutureLeftmostUHATNonEmpty_mem_NEXP`,

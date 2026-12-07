@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ben Green, Mehtaab Sawhney, "Bounds for
-   monochromatic solutions to $\{x+y,xy\}$", arXiv:2511.09365, https://arxiv.org/abs/2511.09365v1.
+   monochromatic solutions to $\{x+y,xy\}$", arXiv:2511.09365, https://arxiv.org/abs/2511.09365v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Positivity
 # Multiplicative Positivity for $\{x, xy\}$
 
 This module formalizes Section 7.2 of Green and Sawhney
-(`arXiv:2511.09365v1`) under standard Lean axioms, establishing the multiplicative Ramsey
+(`arXiv:2511.09365v2`) under standard Lean axioms, establishing the multiplicative Ramsey
 positivity estimate (`main_ramsey_statement`):
 for every $r$-colouring of $[N_0(r)]$ with $r$ sufficiently large, there exist a colour class
 $A_\ell$, an increasing subsequence of highly divisible multipliers $b_1 < \dots < b_K$ in $B_0$, a
@@ -33,7 +33,7 @@ satisfying the averaged $\{x, xy\}$ correlation lower bound.
 
 ## Source correspondence
 
-`sums-products-main.tex` (`arXiv:2511.09365v1`):
+`sums-products-main.tex` (`arXiv:2511.09365v2`):
 * Section 7.2 (`\label{sec:positivity}`, lines
   853–877): `main_ramsey_statement`.
 

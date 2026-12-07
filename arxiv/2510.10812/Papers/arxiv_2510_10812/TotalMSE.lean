@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: William Acero, Isabel Molina, J. Miguel
    Marín, "Small Area Estimation of General Indicators in Off-Census Years", arXiv:2510.10812
-   (v1), https://arxiv.org/abs/2510.10812. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2510.10812. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ import TauCeti.MeasureTheory.Function.Lp.Product
 
 Formalization of the model-based and joint model-and-design bias and mean squared error results of
 William Acero, Isabel Molina, and J. Miguel Marín,
-*"Small Area Estimation of General Indicators in Off-Census Years"* (`arXiv:2510.10812v1`),
+*"Small Area Estimation of General Indicators in Off-Census Years"* (`arXiv:2510.10812v2`),
 under standard Lean axioms.
 
 ## Main declarations
@@ -59,7 +59,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-Source file: `Survey_Methodology.tex` (`arXiv:2510.10812v1`).
+Source file: `Survey_Methodology.tex` (`arXiv:2510.10812v2`).
 
 * Section 3, Proposition 1, and
   Appendix A: `cbMeanPredictor_sub_areaMean_eq`,

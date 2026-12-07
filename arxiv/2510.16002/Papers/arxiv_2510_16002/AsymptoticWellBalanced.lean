@@ -29,7 +29,7 @@ import Mathlib.Tactic
 
 This module formalizes full-scheme water-at-rest exact well-balancing (Section 4.2.1, Remark 1
 wired into `(3.3)`) and the second-order asymptotic geostrophic well-balancing theorem and proof
-chain (Section 4.2.4, Theorem 1 and equations `(4.12)`–`(4.18)`) of A. González del Pino,
+chain (Section 4.2.4, Theorem 1 and equations `(4.13)`–`(4.21)`) of A. González del Pino,
 M. J. Castro Díaz, and J. Macías Sánchez, *"Asymptotically well-balanced geostrophic
 reconstruction finite volumes numerical schemes for the 2D rotating NLSWE in spherical
 coordinates"* (`arXiv:2510.16002v1`), under standard Lean axioms.
@@ -50,13 +50,11 @@ coordinates"* (`arXiv:2510.16002v1`), under standard Lean axioms.
 ## Source correspondence
 
 - `review1_ex_article.tex`:
-  - Section 4.2.1, Remark 1 wired into
-    `\label{semidiscreteNumericalSchemeUsingQuadrature}`: `waterAtRest_semidiscreteRHS_eq_zero`,
+  - Section 4.2.1, Remark 1 wired into `(3.3)`: `waterAtRest_semidiscreteRHS_eq_zero`,
     `waterAtRest_semidiscreteRHSOrder2_eq_zero`, `waterAtRest_semidiscreteRHSOrder3_eq_zero`,
     `waterAtRest_endToEnd_order2_and_order3`.
-  - Section 4.2.4, Theorem 1 and eqs.
-    `\label{localGeostrophicOrderEps}`,
-    `\label{approximationSourceTerms}`: `awbVelTheta2`, `awbSigmaVelPhi2`, `awbHeight2`,
+  - Section 4.2.4, Theorem 1 (`(4.13)`) and proof chain `(4.14)`–`(4.21)`:
+    `awbVelTheta2`, `awbSigmaVelPhi2`, `awbHeight2`,
     `awbState2`, `awbState2_asymptotic_decomp`, `awb2_geostrophic_identities`,
     `awb2_consSource_expansion`, `awb2_surfaceGrad_integral_eq_boundary`,
     `awb2_midpoint_source_approx`, `awb2_mass_edge_flux_isBigO`,
@@ -67,7 +65,7 @@ coordinates"* (`arXiv:2510.16002v1`), under standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_16002
 
@@ -295,7 +293,7 @@ section SecondOrderAWBChain
 /-- $\epsilon$-scaled second-order local longitudinal velocity
 $u_\theta^*(\theta, \varphi) = \epsilon[u_0 + u_1(\theta - \theta_i) +
 u_2(\varphi - \varphi_i)]$. -/
-noncomputable def awbVelTheta2 (ε u0 u1 u2 θi φi θ φ : ℝ) : ℝ :=
+@[expose] noncomputable def awbVelTheta2 (ε u0 u1 u2 θi φi θ φ : ℝ) : ℝ :=
   ε * localVelTheta2 u0 u1 u2 θi φi θ φ
 
 theorem awbVelTheta2_def (ε u0 u1 u2 θi φi θ φ : ℝ) :
@@ -308,7 +306,7 @@ theorem awbVelTheta2_eq_localVelTheta2 (ε u0 u1 u2 θi φi θ φ : ℝ) :
 /-- $\epsilon$-scaled second-order local $\sigma$-weighted meridional velocity
 $(\sigma u_\varphi^*)(\theta, \varphi) = \epsilon[v_0 + v_1(\theta - \theta_i) -
 u_1(\varphi - \varphi_i)]$. -/
-noncomputable def awbSigmaVelPhi2 (ε v0 v1 u1 θi φi θ φ : ℝ) : ℝ :=
+@[expose] noncomputable def awbSigmaVelPhi2 (ε v0 v1 u1 θi φi θ φ : ℝ) : ℝ :=
   ε * localSigmaVelPhi2 v0 v1 u1 θi φi θ φ
 
 theorem awbSigmaVelPhi2_def (ε v0 v1 u1 θi φi θ φ : ℝ) :
@@ -322,6 +320,7 @@ theorem awbSigmaVelPhi2_eq_localSigmaVelPhi2 (ε v0 v1 u1 θi φi θ φ : ℝ) :
 /-- $\epsilon$-scaled second-order local water depth $h^*(\theta, \varphi)$ in geostrophic balance
 with $(u_\theta^*, \sigma u_\varphi^*)$ using frozen cell-center Coriolis parameter
 $f_i = 2\Omega\sin\varphi_i$. -/
+@[expose]
 noncomputable def awbHeight2 (P : SphericalParams) (hi ε u0 u1 u2 v0 v1 θi φi θ φ : ℝ) : ℝ :=
   localEta2 P hi (ε * u0) (ε * u1) (ε * u2) (ε * v0) (ε * v1) θi φi θ φ
 
@@ -341,7 +340,7 @@ theorem awbHeight2_eq_add_eps (P : SphericalParams) (hi ε u0 u1 u2 v0 v1 θi φ
 /-- $\sigma$-weighted free-surface elevation $\eta_\sigma^*(\mathbf{x}) =
 (h^*(\mathbf{x}) - H_0)\sigma(\varphi)$ for the $\epsilon$-scaled second-order local geostrophic
 state over flat bottom $H_0$. -/
-noncomputable def awbEtaSigma2 (P : SphericalParams) (hi H0 ε u0 u1 u2 v0 v1 θi φi : ℝ)
+@[expose] noncomputable def awbEtaSigma2 (P : SphericalParams) (hi H0 ε u0 u1 u2 v0 v1 θi φi : ℝ)
     (x : ℝ × ℝ) : ℝ :=
   (awbHeight2 P hi ε u0 u1 u2 v0 v1 θi φi x.1 x.2 - H0) * sigmaCoord x.2
 
@@ -352,6 +351,7 @@ theorem awbEtaSigma2_def (P : SphericalParams) (hi H0 ε u0 u1 u2 v0 v1 θi φi 
 /-- Modified $\sigma$-weighted free-surface elevation $\widetilde{\eta_\sigma}^*(\mathbf{x}) =
 (h^*(\mathbf{x}) - H_0 + p_0^a / (\rho g))\sigma(\varphi)$ for flat bottom $H_0$ and constant
 atmospheric pressure $p_0^a$. -/
+@[expose]
 noncomputable def awbTildeEtaSigma2 (P : SphericalParams) (hi H0 p0a ε u0 u1 u2 v0 v1 θi φi : ℝ)
     (x : ℝ × ℝ) : ℝ :=
   (awbHeight2 P hi ε u0 u1 u2 v0 v1 θi φi x.1 x.2 - H0 + p0a / (P.ρ * P.g)) * sigmaCoord x.2
@@ -366,7 +366,7 @@ theorem awbTildeEtaSigma2_def (P : SphericalParams) (hi H0 p0a ε u0 u1 u2 v0 v1
 $w_0^*(\mathbf{x}) = (h_\sigma^*(\mathbf{x}),\, h_\sigma^*(\mathbf{x}) u_\theta^*(\mathbf{x}),\,
 h^*(\mathbf{x})(\sigma u_\varphi^*)(\mathbf{x}))^T$ for the $\epsilon$-scaled second-order local
 geostrophic equilibrium. -/
-noncomputable def awbState2 (P : SphericalParams) (hi ε u0 u1 u2 v0 v1 θi φi : ℝ)
+@[expose] noncomputable def awbState2 (P : SphericalParams) (hi ε u0 u1 u2 v0 v1 θi φi : ℝ)
     (x : ℝ × ℝ) : Fin 3 → ℝ :=
   let hStar := awbHeight2 P hi ε u0 u1 u2 v0 v1 θi φi x.1 x.2
   ![hStar * sigmaCoord x.2, hStar * sigmaCoord x.2 * awbVelTheta2 ε u0 u1 u2 θi φi x.1 x.2,
@@ -401,7 +401,7 @@ theorem awbState2_two_eq_mul_velPhi (P : SphericalParams)
     awbState2 P hi ε u0 u1 u2 v0 v1 θi φi x 2 =
       awbState2 P hi ε u0 u1 u2 v0 v1 θi φi x 0 *
         (awbSigmaVelPhi2 ε v0 v1 u1 θi φi x.1 x.2 / sigmaCoord x.2) := by
-  rw [awbState2_two, awbState2_zero]; field_simp
+  rw [awbState2_two P, awbState2_zero P]; field_simp
 
 private theorem isBigO_eps_const (A : ℝ) : (fun ε : ℝ ↦ ε * A) =O[nhds (0 : ℝ)] (fun ε ↦ ε) := by
   rw [Asymptotics.isBigO_iff]
@@ -531,14 +531,14 @@ theorem awb2_geostrophic_identities (P : SphericalParams)
 
 /-- Auxiliary scalar potential $\Psi(h_\sigma, \sigma) := h_\sigma^2 / \sigma$ appearing in the
 spherical surface-gradient reformulation of the conservative geometric source term. -/
-noncomputable def sphericalPsi (hσ σ : ℝ) : ℝ := hσ ^ 2 / σ
+@[expose] noncomputable def sphericalPsi (hσ σ : ℝ) : ℝ := hσ ^ 2 / σ
 
 theorem sphericalPsi_def (hσ σ : ℝ) : sphericalPsi hσ σ = hσ ^ 2 / σ := rfl
 
 /-- Spherical surface gradient
 $\nabla_s \Psi = (\frac{1}{R\sigma}\partial_\theta \Psi,\, \frac{1}{R}\partial_\varphi \Psi)^T$
 in longitude-latitude coordinates. -/
-noncomputable def sphericalSurfaceGrad (R σ dΨdθ dΨdφ : ℝ) : Fin 2 → ℝ :=
+@[expose] noncomputable def sphericalSurfaceGrad (R σ dΨdθ dΨdφ : ℝ) : Fin 2 → ℝ :=
   ![(1 / (R * σ)) * dΨdθ, (1 / R) * dΨdφ]
 
 theorem sphericalSurfaceGrad_def (R σ dΨdθ dΨdφ : ℝ) :
@@ -885,7 +885,7 @@ theorem awb2_surfaceGrad_integral_eq_boundary (P : SphericalParams) (c : Cartesi
 
 /-- Midpoint boundary approximation $\frac{1}{R}\tilde{S}_i$ of the conservative source integral
 over the four edges of cell $c$. -/
-noncomputable def tildeSiMidpoint2 (P : SphericalParams) (c : CartesianCell2D)
+@[expose] noncomputable def tildeSiMidpoint2 (P : SphericalParams) (c : CartesianCell2D)
     (hi ε u0 u1 u2 v0 v1 θi φi : ℝ) : Fin 3 → ℝ :=
   ∑ dir : NeighborDir,
     let x := edgeMidpoint c dir; let σ := sigmaCoord x.2; let n := edgeNormal dir

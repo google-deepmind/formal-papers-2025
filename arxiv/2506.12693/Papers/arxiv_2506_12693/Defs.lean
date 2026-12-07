@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ali Zafari, Xi Chen, Shirin Jalali,
    "Zero-shot Denoising via Neural Compression: Theoretical and algorithmic framework",
-   arXiv:2506.12693 (v1), https://arxiv.org/abs/2506.12693v1. Original paper copyright (c) 2025
+   arXiv:2506.12693 (v2), https://arxiv.org/abs/2506.12693v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 This module formalizes the foundational definitions and deterministic projection inequalities of
 Section 3 and Appendix A of Ali Zafari, Xi Chen, and Shirin Jalali,
 *Zero-shot Denoising via Neural Compression: Theoretical and algorithmic framework*
-(`arXiv:2506.12693v1`), proved under standard Lean axioms:
+(`arXiv:2506.12693v2`), proved under standard Lean axioms:
 
 1. **Per-symbol mean squared error** (`perSymbolMSE`) on the canonical Euclidean signal space
    `EuclideanSpace ℝ (Fin n)`.

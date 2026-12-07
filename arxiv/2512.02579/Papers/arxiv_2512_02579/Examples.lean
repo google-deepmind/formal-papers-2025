@@ -11,7 +11,11 @@ module
 -/
 
 public import PaperLib.Analysis.ODE.Observability
+public import Papers.arxiv_2512_02579.Example2CARE
+public import Papers.arxiv_2512_02579.GalerkinPwLinear
 public import Papers.arxiv_2512_02579.ProblemAndDiscretization
+public import Papers.arxiv_2512_02579.Table1CertificatesEx12
+public import Papers.arxiv_2512_02579.Table1CertificatesEx3
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
@@ -23,8 +27,8 @@ import Mathlib.Tactic
 This module formalizes Section V of Toledo-Zucco, Gouaisbaut, and Chapput
 (arXiv:2512.02579v1), including the reference-tracking extension of the finite-dimensional dynamic
 state-feedback controller $\Sigma_c$, the three unstable input-delayed benchmark plants from the
-literature, their exact symbolic and numerical controller realizations, and the Legendre projection
-hierarchy orders reported in Table I.
+literature, their exact symbolic, CARE/LQR, and numerical controller realizations, and the certified
+Table I closed-loop LMI stability results.
 
 ## Main declarations
 
@@ -45,8 +49,10 @@ hierarchy orders reported in Table I.
   Krstic (2008) with delay $D = 0.5$, proof of positive determinant (`example2A_det`), Kalman
   controllability (`example2_isControllable`), exact $N = 2$ mass-matrix inverse
   (`example2_matrixEd_inv_eq`), structural row-proportionality of $\tilde{B}_d$
-  (`example2_tildeBd_row_relation`), and verification of the reported 4-decimal $N = 2$ controller
-  matrices (`example2_reported_matrices_consistency`).
+  (`example2_tildeBd_row_relation`), unique positive-definite stabilizing CARE LQR solution and
+  gain (`example2_lqr_care_unique`, `example2_lqr_gain_stabilizing`), and certified $< 10^{-4}$
+  bounds against the reported 4-decimal $N = 2$ controller matrices
+  (`example2_reported_matrices_certified`).
 * `example3A`, `example3B`, `example3C`, `example3D`, `example3K`: Unstable continuous stirred tank
   reactor (CSTR) benchmark from Marquez-Rubio et al. (2024) with delay $D = 1.65$, proof of
   positive determinant (`example3A_det_pos`), Kalman controllability (`example3_isControllable`),
@@ -54,35 +60,41 @@ hierarchy orders reported in Table I.
   (`example3_closedLoop_charpoly_roots`), closed-loop Hurwitz stability
   (`example3_closedLoop_isHurwitzStable`), and exact reference gain (`example3_referenceGainH`).
 * `table1Example1Order`, `table1Example2Order`, `table1Example3Order`,
-  `table1_hierarchy_order_bounds`: The required Legendre polynomial hierarchy orders $l$ from
-  Table I guaranteeing closed-loop LMI stability across all nine benchmark configurations.
+  `table1_hierarchy_order_bounds`, `table1_example1_lmi_feasible`, `table1_example2_lmi_feasible`,
+  `table1_example3_lmi_feasible`, `table1_lmi_feasible_all`: The required Legendre polynomial
+  hierarchy orders $l$ from Table I together with certified Theorem 1 closed-loop LMI feasibility
+  (`∃ P α, P.PosDef ∧ 0 < α ∧ (-matrixLambda ...).PosDef`) across all nine benchmark
+  configurations.
 
 ## Source correspondence
 
-* Section V preamble (`\label{Sec:Example}`, unnumbered equation $\Sigma_c$):
+* Section V preamble (unnumbered equation $\Sigma_c$):
   `trackedOutput`, `referenceGainH`, `trackingControlLaw`, `trackingControllerInputVec`,
   `IsTrackingDynamicControllerSol`, `isTrackingDynamicControllerSol_zero_ref_iff`,
   `steadyState_trackedOutput_eq_ref`.
-* Section V.A (`\label{Example1}`, equations `(45)`–`(46)` and Fig. `\ref{fig:Example1}`):
+* Section V.A (equations `(40)`–`(41)` and Figure 1):
   `example1A`, `example1B`, `example1C`, `example1K`, `example1D`,
   `example1_openLoop_not_isHurwitzStable`, `example1_isControllable`, `example1_closedLoop_eq`,
   `example1_closedLoop_isHurwitzStable`, `example1_referenceGainH`, `exp_smul_example1A`,
   `example1_gainK2_eq`, `example1_gainK1_eq`, `example1_matrixEd_inv_eq`, `example1_tildeAd_eq`,
   `example1_tildeBd_eq`, `example1_numerical_bounds`, `example1_openLoop_divergence_on_delay`.
-* Section V.B (`\label{Example2}`, equations `(47)`–`(50)` and Fig. `\ref{fig:Example2}`):
+* Section V.B (equations `(42)`–`(45)` and Figure 2):
   `example2A`, `example2B`, `example2C`, `example2D`, `example2A_det`,
   `example2_isControllable`, `example2_matrixEd_inv_eq`, `example2_tildeBd_row_relation`,
   `example2ReportedK1`, `example2ReportedK2`, `example2ReportedH`,
-  `example2ReportedTildeAd`, `example2ReportedTildeBd`, `example2_reported_matrices_consistency`.
-* Section V.C (`\label{Example3}`, Fig. `\ref{fig:Example3}`, and Table `\ref{Table:l}`):
+  `example2ReportedTildeAd`, `example2ReportedTildeBd`, `example2_reported_matrices_consistency`,
+  `example2_lqr_care_unique`, `example2_lqr_gain_stabilizing`,
+  `example2_reported_matrices_certified`.
+* Section V.C (Figure 3 and Table I):
   `example3A`, `example3B`, `example3C`, `example3D`, `example3K`,
   `example3A_det_pos`, `example3_isControllable`, `example3_closedLoop_eq`,
   `example3_closedLoop_charpoly_roots`, `example3_closedLoop_isHurwitzStable`,
   `example3_referenceGainH`, `table1Example1Order`, `table1Example2Order`, `table1Example3Order`,
-  `table1_hierarchy_order_bounds`.
+  `table1_hierarchy_order_bounds`, `table1_example1_lmi_feasible`, `table1_example2_lmi_feasible`,
+  `table1_example3_lmi_feasible`, `table1_lmi_feasible_all`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_02579
 
@@ -92,7 +104,8 @@ open Matrix intervalIntegral
 
 /-- The scalar tracked output $y(t) = C X(t)$ associated with a row output matrix
 $C \in \mathbb{R}^{1 \times n}$. -/
-def trackedOutput {n : ℕ} (C : Matrix (Fin 1) (Fin n) ℝ) (X : ℝ → Fin n → ℝ) (t : ℝ) : ℝ :=
+@[expose] def trackedOutput {n : ℕ} (C : Matrix (Fin 1) (Fin n) ℝ) (X : ℝ → Fin n → ℝ)
+    (t : ℝ) : ℝ :=
   (C *ᵥ X t) 0
 
 /-- Definitional unfolding of `trackedOutput`. -/
@@ -112,7 +125,7 @@ theorem trackedOutput_apply {n : ℕ} (C : Matrix (Fin 1) (Fin n) ℝ)
 $$H = -\bigl(C (A + B K)^{-1} B\bigr)^{-1}$$
 Normalizing the steady-state DC gain from the reference signal $r(t)$ to the tracked output
 $y(t) = C X(t)$ in the desired closed-loop system. -/
-noncomputable def referenceGainH {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def referenceGainH {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Matrix (Fin n) (Fin 1) ℝ) (C : Matrix (Fin 1) (Fin n) ℝ)
     (K : Matrix (Fin 1) (Fin n) ℝ) : ℝ :=
   -((C * (A + B * K)⁻¹ * B) 0 0)⁻¹
@@ -126,7 +139,7 @@ theorem referenceGainH_def {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
 
 /-- The reference-tracking finite-dimensional dynamic control law
 $$U(t) = K_1 \hat{u}_d(t) + K_2 X(t) + H r(t).$$ -/
-noncomputable def trackingControlLaw {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def trackingControlLaw {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Matrix (Fin n) (Fin 1) ℝ) (C : Matrix (Fin 1) (Fin n) ℝ)
     (K : Matrix (Fin 1) (Fin n) ℝ) (D : ℝ) (N : ℕ)
     (ud : ℝ → Fin N → ℝ) (X : ℝ → Fin n → ℝ) (r : ℝ → ℝ) (t : ℝ) : ℝ :=
@@ -143,7 +156,7 @@ theorem trackingControlLaw_def {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
 
 /-- The reference-input coupling vector $E_d^{-1} B_d H \in \mathbb{R}^N$ entering the internal
 state ODE of the reference-tracking dynamic controller $\Sigma_c$. -/
-noncomputable def trackingControllerInputVec {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def trackingControllerInputVec {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Matrix (Fin n) (Fin 1) ℝ) (C : Matrix (Fin 1) (Fin n) ℝ)
     (K : Matrix (Fin 1) (Fin n) ℝ) (D : ℝ) (N : ℕ) : Fin N → ℝ :=
   fun i ↦ ((matrixEd D N)⁻¹ * matrixBd N) i 0 * referenceGainH A B C K
@@ -191,11 +204,11 @@ theorem isTrackingDynamicControllerSol_def {n : ℕ} (A : Matrix (Fin n) (Fin n)
       (∀ t ≥ 0, ∀ i : Fin N,
         HasDerivAt (fun s ↦ ud s i)
           ((tildeAd A B K D N *ᵥ ud t) i + (tildeBd A B K D N *ᵥ X t) i +
-            trackingControllerInputVec A B C K D N i * r t) t)) :=
-  rfl
+            trackingControllerInputVec A B C K D N i * r t) t)) := by
+  unfold IsTrackingDynamicControllerSol; rfl
 
 /-- Logical equivalence unfolding `IsTrackingDynamicControllerSol`. -/
-@[simp, grind =]
+@[grind =]
 theorem isTrackingDynamicControllerSol_iff {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Matrix (Fin n) (Fin 1) ℝ) (C : Matrix (Fin 1) (Fin n) ℝ)
     (K : Matrix (Fin 1) (Fin n) ℝ) (D : ℝ) (N : ℕ)
@@ -205,8 +218,8 @@ theorem isTrackingDynamicControllerSol_iff {n : ℕ} (A : Matrix (Fin n) (Fin n)
       (∀ t ≥ 0, ∀ i : Fin N,
         HasDerivAt (fun s ↦ ud s i)
           ((tildeAd A B K D N *ᵥ ud t) i + (tildeBd A B K D N *ᵥ X t) i +
-            trackingControllerInputVec A B C K D N i * r t) t) :=
-  Iff.rfl
+            trackingControllerInputVec A B C K D N i * r t) t) := by
+  rw [isTrackingDynamicControllerSol_def]
 
 /-- When the reference signal is identically zero ($r = 0$), the reference-tracking dynamic
 controller $\Sigma_c$ reduces to the homogeneous dynamic controller `IsDynamicControllerSol`. -/
@@ -216,7 +229,8 @@ theorem isTrackingDynamicControllerSol_zero_ref_iff {n : ℕ} (A : Matrix (Fin n
     (X : ℝ → Fin n → ℝ) (ud : ℝ → Fin N → ℝ) (U : ℝ → ℝ) :
     IsTrackingDynamicControllerSol A B C K D N X ud 0 U ↔
       IsDynamicControllerSol A B K D N X ud U := by
-  simp [IsTrackingDynamicControllerSol, trackingControlLaw, and_comm]
+  rw [isTrackingDynamicControllerSol_iff, isDynamicControllerSol_iff]
+  simp [trackingControlLaw, and_comm]
 
 /-- Steady-state unit DC gain theorem: if $A + B K$ is invertible, the closed-loop transfer
 scalar $C (A + B K)^{-1} B$ is nonzero, and $X_{\mathrm{eq}} \in \mathbb{R}^n$ satisfies the
@@ -328,24 +342,24 @@ theorem matrixEd_two_inv {D : ℝ} (hD : D ≠ 0) :
 /-! ### Section V.A: Example 1 — Unstable First-Order System with Input Delay -/
 
 /-- Open-loop state matrix $A = [1] \in \mathbb{R}^{1 \times 1}$ of Example 1. -/
-def example1A : Matrix (Fin 1) (Fin 1) ℝ :=
+@[expose] def example1A : Matrix (Fin 1) (Fin 1) ℝ :=
   Matrix.of fun _ _ ↦ 1
 
 /-- Input matrix $B = [1] \in \mathbb{R}^{1 \times 1}$ of Example 1. -/
-def example1B : Matrix (Fin 1) (Fin 1) ℝ :=
+@[expose] def example1B : Matrix (Fin 1) (Fin 1) ℝ :=
   Matrix.of fun _ _ ↦ 1
 
 /-- Output matrix $C = [1] \in \mathbb{R}^{1 \times 1}$ of Example 1. -/
-def example1C : Matrix (Fin 1) (Fin 1) ℝ :=
+@[expose] def example1C : Matrix (Fin 1) (Fin 1) ℝ :=
   Matrix.of fun _ _ ↦ 1
 
 /-- State-feedback gain $K = [-2] \in \mathbb{R}^{1 \times 1}$ of Example 1 placing the target
 closed-loop eigenvalue at $\lambda = -1$. -/
-def example1K : Matrix (Fin 1) (Fin 1) ℝ :=
+@[expose] def example1K : Matrix (Fin 1) (Fin 1) ℝ :=
   Matrix.of fun _ _ ↦ -2
 
 /-- Input delay $D = 1$ of Example 1. -/
-def example1D : ℝ := 1
+@[expose] def example1D : ℝ := 1
 
 /-- The open-loop plant matrix `example1A` of Example 1 is not Hurwitz stable (it has the
 unstable eigenvalue $\lambda = 1 > 0$). -/
@@ -642,21 +656,21 @@ theorem example1_openLoop_divergence_on_delay (X0 : ℝ) (hX0 : 0 < X0) :
 $$A = \begin{bmatrix} 2 & 0 & 1 \\ 1 & -2 & -2 \\ 0 & 1 & -1 \end{bmatrix}
   \in \mathbb{R}^{3 \times 3}$$
 of Example 2 (from Krstic 2008, Section 4). -/
-def example2A : Matrix (Fin 3) (Fin 3) ℝ :=
+@[expose] def example2A : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of ![![2, 0, 1], ![1, -2, -2], ![0, 1, -1]]
 
 /-- Input matrix $B = \begin{bmatrix} 0 & 0 & 1 \end{bmatrix}^\top \in \mathbb{R}^{3 \times 1}$ of
 Example 2. -/
-def example2B : Matrix (Fin 3) (Fin 1) ℝ :=
+@[expose] def example2B : Matrix (Fin 3) (Fin 1) ℝ :=
   Matrix.of ![![0], ![0], ![1]]
 
 /-- Output matrix $C = \begin{bmatrix} 1 & 0 & 0 \end{bmatrix} \in \mathbb{R}^{1 \times 3}$ of
 Example 2. -/
-def example2C : Matrix (Fin 1) (Fin 3) ℝ :=
+@[expose] def example2C : Matrix (Fin 1) (Fin 3) ℝ :=
   Matrix.of ![![1, 0, 0]]
 
 /-- Input delay $D = 0.5 = 1 / 2$ of Example 2. -/
-noncomputable def example2D : ℝ := 1 / 2
+@[expose] noncomputable def example2D : ℝ := 1 / 2
 
 /-- The open-loop plant matrix `example2A` of Example 2 has strictly positive determinant
 $\det(A) = 9 > 0$, confirming open-loop instability in dimension $n = 3$. -/
@@ -725,25 +739,25 @@ theorem example2_tildeBd_row_relation (K : Matrix (Fin 1) (Fin 3) ℝ) (j : Fin 
 
 /-- The 4-decimal LQR-based dynamic feedback gain $K_1 \in \mathbb{R}^{1 \times 2}$ reported for
 Example 2 ($D = 0.5, N = 2$). -/
-noncomputable def example2ReportedK1 : Matrix (Fin 1) (Fin 2) ℝ :=
+@[expose] noncomputable def example2ReportedK1 : Matrix (Fin 1) (Fin 2) ℝ :=
   Matrix.of ![![-2.4026, -1.6969]]
 
 /-- The 4-decimal LQR-based state-feedback gain $K_2 \in \mathbb{R}^{1 \times 3}$ reported for
 Example 2 ($D = 0.5, N = 2$). -/
-noncomputable def example2ReportedK2 : Matrix (Fin 1) (Fin 3) ℝ :=
+@[expose] noncomputable def example2ReportedK2 : Matrix (Fin 1) (Fin 3) ℝ :=
   Matrix.of ![![-47.0112, -3.1933, -13.2171]]
 
 /-- The 4-decimal feedforward reference gain $H = 5.6125$ reported for Example 2. -/
-noncomputable def example2ReportedH : ℝ := 5.6125
+@[expose] noncomputable def example2ReportedH : ℝ := 5.6125
 
 /-- The 4-decimal controller internal state matrix $\tilde{A}_d \in \mathbb{R}^{2 \times 2}$
 reported for Example 2 ($D = 0.5, N = 2$). -/
-noncomputable def example2ReportedTildeAd : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] noncomputable def example2ReportedTildeAd : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of ![![7.6103, 12.7876], ![-21.2206, -19.5753]]
 
 /-- The 4-decimal controller plant-coupling matrix $\tilde{B}_d \in \mathbb{R}^{2 \times 3}$
 reported for Example 2 ($D = 0.5, N = 2$). -/
-noncomputable def example2ReportedTildeBd : Matrix (Fin 2) (Fin 3) ℝ :=
+@[expose] noncomputable def example2ReportedTildeBd : Matrix (Fin 2) (Fin 3) ℝ :=
   Matrix.of ![![188.0448, 12.7732, 52.8685], ![-376.0896, -25.5463, -105.7369]]
 
 /-- Consistency of the reported 4-decimal matrices $\tilde{A}_d$ and $\tilde{B}_d$ in Example 2
@@ -771,6 +785,63 @@ theorem example2_reported_matrices_consistency :
           Fin.sum_univ_two, matrixBd_apply]
         norm_num
 
+/-- Unique positive-definite stabilizing CARE solution existence for Example 2 (`Q = I₃`, `R = 1`).
+-/
+theorem example2_lqr_care_unique :
+    (∃! P : Matrix (Fin 3) (Fin 3) ℝ, P.PosDef ∧
+      Matrix.IsContinuousARE example2A example2B 1 ((1 : Matrix (Fin 3) (Fin 3) ℝ)ᵀ * 1) P) ∧
+      ∀ P : Matrix (Fin 3) (Fin 3) ℝ, P.PosDef →
+        Matrix.IsContinuousARE example2A example2B 1 ((1 : Matrix (Fin 3) (Fin 3) ℝ)ᵀ * 1) P →
+        Matrix.IsStabilizingCARE example2A example2B 1 ((1 : Matrix (Fin 3) (Fin 3) ℝ)ᵀ * 1) P :=
+  ex2_care_existsUnique
+
+/-- The LQR feedback gain `example2K = -Matrix.careGain example2B 1 example2CARESol` solves the
+continuous-time algebraic Riccati equation with `Q = I₃, R = 1` and stabilizes `example2A`. -/
+theorem example2_lqr_gain_stabilizing :
+    Matrix.IsContinuousARE example2A example2B 1 1 example2CARESol ∧
+      Matrix.IsStabilizingCARE example2A example2B 1 1 example2CARESol ∧
+      (example2A + example2B * example2K).IsHurwitzStable :=
+  ⟨example2CARESol_isContinuousARE, example2CARESol_isStabilizingCARE,
+    example2_closedLoop_isHurwitzStable⟩
+
+private theorem example2A_eq_ex2A : example2A = ex2A := rfl
+private theorem example2B_eq_ex2B : example2B = ex2B := rfl
+private theorem example2C_eq_ex2C : example2C = ex2C := rfl
+private theorem example2D_eq_ex2D : example2D = ex2D := rfl
+
+/-- Entrywise certification (< 10⁻⁴) of the true CARE-derived `N = 2` dynamic controller matrices
+and feedforward gain against the 4-decimal values `(42)–(45)` reported in Section V.B. -/
+theorem example2_reported_matrices_certified :
+    (∀ j : Fin 2,
+      |gainK1 example2A example2B example2K example2D 2 0 j - example2ReportedK1 0 j| <
+        1 / 10000) ∧
+    (∀ b : Fin 3,
+      |gainK2 example2A example2K example2D 0 b - example2ReportedK2 0 b| < 1 / 10000) ∧
+    |referenceGainH example2A example2B example2C example2K - example2ReportedH| < 1 / 10000 ∧
+    (∀ i j : Fin 2,
+      |tildeAd example2A example2B example2K example2D 2 i j - example2ReportedTildeAd i j| <
+        1 / 10000) ∧
+    (∀ (i : Fin 2) (j : Fin 3),
+      |tildeBd example2A example2B example2K example2D 2 i j - example2ReportedTildeBd i j| <
+        1 / 10000) := by
+  rw [example2A_eq_ex2A, example2B_eq_ex2B, example2C_eq_ex2C, example2D_eq_ex2D]
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · intro j
+    fin_cases j
+    · simpa [example2ReportedK1] using ex2_N2_gainK1_reported_abs_lt.1
+    · simpa [example2ReportedK1] using ex2_N2_gainK1_reported_abs_lt.2
+  · intro b
+    fin_cases b
+    · simpa [example2ReportedK2] using ex2_N2_gainK2_reported_abs_lt.1
+    · simpa [example2ReportedK2] using ex2_N2_gainK2_reported_abs_lt.2.1
+    · simpa [example2ReportedK2] using ex2_N2_gainK2_reported_abs_lt.2.2
+  · rw [referenceGainH_def]
+    exact ex2_dcGainInv_reported_abs_lt
+  · intro i j
+    exact ex2_N2_tildeAd_reported_abs_lt i j
+  · intro i j
+    exact ex2_N2_tildeBd_reported_abs_lt i j
+
 /-! ### Section V.C: Example 3 — Unstable Continuous Stirred Tank Reactor (CSTR) -/
 
 /-- Open-loop state matrix
@@ -780,26 +851,26 @@ $$A = \begin{bmatrix}
   0 & 4.0000 & 0
 \end{bmatrix} \in \mathbb{R}^{3 \times 3}$$
 of the unstable CSTR in Example 3 (from Marquez-Rubio et al. 2024, Section 5.1). -/
-noncomputable def example3A : Matrix (Fin 3) (Fin 3) ℝ :=
+@[expose] noncomputable def example3A : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of ![![-9.3310, -4.2220, 2.1521], ![4, 0, 0], ![0, 4, 0]]
 
 /-- Input matrix $B = \begin{bmatrix} 0.0625 & 0 & 0 \end{bmatrix}^\top \in \mathbb{R}^{3 \times 1}$
 of Example 3. -/
-noncomputable def example3B : Matrix (Fin 3) (Fin 1) ℝ :=
+@[expose] noncomputable def example3B : Matrix (Fin 3) (Fin 1) ℝ :=
   Matrix.of ![![0.0625], ![0], ![0]]
 
 /-- Output matrix $C = \begin{bmatrix} 0 & 0 & 0.0646 \end{bmatrix} \in \mathbb{R}^{1 \times 3}$
 of Example 3. -/
-noncomputable def example3C : Matrix (Fin 1) (Fin 3) ℝ :=
+@[expose] noncomputable def example3C : Matrix (Fin 1) (Fin 3) ℝ :=
   Matrix.of ![![0, 0, 0.0646]]
 
 /-- Input delay $\tau = D = 1.65$ of Example 3. -/
-noncomputable def example3D : ℝ := 1.65
+@[expose] noncomputable def example3D : ℝ := 1.65
 
 /-- Exact pole-placement state-feedback gain
 $$K = \begin{bmatrix} 101.296 & 54.552 & -36.9336 \end{bmatrix} \in \mathbb{R}^{1 \times 3}$$
 for Example 3 placing the eigenvalues of $A + B K$ at $\lambda = \{-0.5 + i,\ -0.5 - i,\ -2\}$. -/
-noncomputable def example3K : Matrix (Fin 1) (Fin 3) ℝ :=
+@[expose] noncomputable def example3K : Matrix (Fin 1) (Fin 3) ℝ :=
   Matrix.of ![![101.296, 54.552, -36.9336]]
 
 /-- The open-loop CSTR matrix `example3A` has determinant $\det(A) = 34.4336 > 0$, confirming
@@ -918,7 +989,7 @@ theorem example3_referenceGainH :
 
 /-- The required Legendre polynomial hierarchy order $l$ reported in Table I for Example 1 at
 discretization orders $N \in \{2, 3, 10\}$. -/
-def table1Example1Order : ℕ → Option ℕ
+@[expose] def table1Example1Order : ℕ → Option ℕ
   | 2 => some 4
   | 3 => some 4
   | 10 => some 7
@@ -926,7 +997,7 @@ def table1Example1Order : ℕ → Option ℕ
 
 /-- The required Legendre polynomial hierarchy order $l$ reported in Table I for Example 2 at
 discretization orders $N \in \{2, 3, 4\}$. -/
-def table1Example2Order : ℕ → Option ℕ
+@[expose] def table1Example2Order : ℕ → Option ℕ
   | 2 => some 5
   | 3 => some 6
   | 4 => some 5
@@ -934,7 +1005,7 @@ def table1Example2Order : ℕ → Option ℕ
 
 /-- The required Legendre polynomial hierarchy order $l$ reported in Table I for Example 3 at
 discretization orders $N \in \{4, 5, 6\}$. -/
-def table1Example3Order : ℕ → Option ℕ
+@[expose] def table1Example3Order : ℕ → Option ℕ
   | 4 => some 5
   | 5 => some 5
   | 6 => some 7
@@ -965,5 +1036,89 @@ theorem table1_hierarchy_order_bounds :
   · intro N l h
     unfold table1Example3Order at h
     split at h <;> simp_all <;> omega
+
+private theorem ex1A_apply (i j : Fin 1) : ex1A i j = 1 := by
+  fin_cases i; fin_cases j; rfl
+
+private theorem ex1B_apply (i j : Fin 1) : ex1B i j = 1 := by
+  fin_cases i; fin_cases j; rfl
+
+private theorem ex1K_apply (i j : Fin 1) : ex1K i j = -2 := by
+  fin_cases i; fin_cases j; rfl
+
+private theorem example1A_eq_ex1A : example1A = ex1A := by
+  ext i j; rw [ex1A_apply]; rfl
+
+private theorem example1B_eq_ex1B : example1B = ex1B := by
+  ext i j; rw [ex1B_apply]; rfl
+
+private theorem example1K_eq_ex1K : example1K = ex1K := by
+  ext i j; rw [ex1K_apply]; rfl
+
+private theorem example1D_eq_ex1D : example1D = ex1D := rfl
+
+/-- Certified closed-loop LMI feasibility for every Table I configuration of Example 1
+(`(N = 2, l = 4)`, `(N = 3, l = 4)`, `(N = 10, l = 7)`). -/
+theorem table1_example1_lmi_feasible :
+    ∀ N l, table1Example1Order N = some l →
+      ∃ P : Matrix (AugIdx 1 N l) (AugIdx 1 N l) ℝ, ∃ α : ℝ,
+        P.PosDef ∧ 0 < α ∧
+          (-matrixLambda example1A example1B example1K example1D N l P α).PosDef := by
+  intro N l h
+  rw [example1A_eq_ex1A, example1B_eq_ex1B, example1K_eq_ex1K, example1D_eq_ex1D]
+  unfold table1Example1Order at h
+  split at h
+  · cases h; exact table1_ex1_N2_l4_feasible
+  · cases h; exact table1_ex1_N3_l4_feasible
+  · cases h; exact table1_ex1_N10_l7_feasible
+  · cases h
+
+/-- Certified closed-loop LMI feasibility for every Table I configuration of Example 2
+(`(N = 2, l = 5)`, `(N = 3, l = 6)`, `(N = 4, l = 5)`) with the CARE-derived LQR gain `example2K`.
+-/
+theorem table1_example2_lmi_feasible :
+    ∀ N l, table1Example2Order N = some l →
+      ∃ P : Matrix (AugIdx 3 N l) (AugIdx 3 N l) ℝ, ∃ α : ℝ,
+        P.PosDef ∧ 0 < α ∧
+          (-matrixLambda example2A example2B example2K example2D N l P α).PosDef := by
+  intro N l h
+  unfold table1Example2Order at h
+  split at h
+  · cases h; exact table1_ex2_N2_l5_feasible
+  · cases h; exact table1_ex2_N3_l6_feasible
+  · cases h; exact table1_ex2_N4_l5_feasible
+  · cases h
+
+/-- Certified closed-loop LMI feasibility for every Table I configuration of Example 3
+(`(N = 4, l = 5)`, `(N = 5, l = 5)`, `(N = 6, l = 7)`). -/
+theorem table1_example3_lmi_feasible :
+    ∀ N l, table1Example3Order N = some l →
+      ∃ P : Matrix (AugIdx 3 N l) (AugIdx 3 N l) ℝ, ∃ α : ℝ,
+        P.PosDef ∧ 0 < α ∧
+          (-matrixLambda example3A example3B example3K example3D N l P α).PosDef := by
+  intro N l h
+  unfold table1Example3Order at h
+  split at h
+  · cases h; exact table1_ex3_N4_l5_feasible
+  · cases h; exact table1_ex3_N5_l5_feasible
+  · cases h; exact table1_ex3_N6_l7_feasible
+  · cases h
+
+/-- Combined closed-loop LMI stability feasibility certificate across all nine configurations of
+Table I (Examples 1–3). -/
+theorem table1_lmi_feasible_all :
+    (∀ N l, table1Example1Order N = some l →
+      ∃ P : Matrix (AugIdx 1 N l) (AugIdx 1 N l) ℝ, ∃ α : ℝ,
+        P.PosDef ∧ 0 < α ∧
+          (-matrixLambda example1A example1B example1K example1D N l P α).PosDef) ∧
+    (∀ N l, table1Example2Order N = some l →
+      ∃ P : Matrix (AugIdx 3 N l) (AugIdx 3 N l) ℝ, ∃ α : ℝ,
+        P.PosDef ∧ 0 < α ∧
+          (-matrixLambda example2A example2B example2K example2D N l P α).PosDef) ∧
+    (∀ N l, table1Example3Order N = some l →
+      ∃ P : Matrix (AugIdx 3 N l) (AugIdx 3 N l) ℝ, ∃ α : ℝ,
+        P.PosDef ∧ 0 < α ∧
+          (-matrixLambda example3A example3B example3K example3D N l P α).PosDef) :=
+  ⟨table1_example1_lmi_feasible, table1_example2_lmi_feasible, table1_example3_lmi_feasible⟩
 
 end Papers.arxiv_2512_02579

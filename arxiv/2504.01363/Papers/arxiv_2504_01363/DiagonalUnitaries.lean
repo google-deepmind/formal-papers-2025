@@ -19,7 +19,7 @@ public import Papers.arxiv_2504_01363.UnitaryEmbedding
 
 This module formalizes Lemmas 6 and 7 and the semidirect product decomposition from Section 4
 of Roman Gorazd, *Embedding Higman-Thompson groups of unfolding trees into the Leavitt path
-algebras* (`arXiv:2504.01363v1`):
+algebras* (`arXiv:2504.01363v3`):
 
 1. **Lemma 6 (`ch4-lem6`)**: The injective group homomorphism
    `embedHT R : HT(T(G, r)) ↪* U(L_R(G, r))` over any nontrivial commutative ring `R` (on a
@@ -41,7 +41,7 @@ algebras* (`arXiv:2504.01363v1`):
 
 ## Source correspondence
 
-* Section 4 (`arXiv:2504.01363v1`, lines 468–523): Lemmas 6, 7, and the semidirect product.
+* Section 4 (`arXiv:2504.01363v3`, lines 468–523): Lemmas 6, 7, and the semidirect product.
 
 ## Formalization notes
 

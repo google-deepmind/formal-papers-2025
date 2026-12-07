@@ -32,7 +32,7 @@ import Papers.arxiv_2504_12478.AuxiliaryLemmas
 
 This module formalizes the smooth test function `f_p(x) = (∑_i x_i^p + e^{-p^2})^{m/p}` of
 Subsection 2.1 of Simona Diaconu, *Moment Inequalities for Suprema of Gaussian
-Random Processes* (`arXiv:2504.12478v1`), under standard Lean axioms.
+Random Processes* (`arXiv:2504.12478v2`), under standard Lean axioms.
 
 ## Main declarations
 

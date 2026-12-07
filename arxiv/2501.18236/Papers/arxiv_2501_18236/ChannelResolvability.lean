@@ -10,6 +10,7 @@ module
 -/
 
 public import PaperLib.Probability.Concentration.BoundedDifferences
+public import Papers.arxiv_2501_18236.AuxiliaryResults
 public import Papers.arxiv_2501_18236.SystemModel
 
 import PaperLib.InformationTheory.Renyi.Hellinger
@@ -24,26 +25,21 @@ security in `arXiv:2501.18236v1` under standard Lean axioms.
 
 ## Source correspondence
 
-In `arXiv:2501.18236`:
-- `sections/4-Main_Results.tex`, Subsection 4.2.1, eqs. `\eqref{f(C)}`,
-  `\eqref{eq. observed-output-measure}`, `\eqref{eq. c bounded}`, and
-  `\eqref{eq. derived-McDiarmid}`: `resolvabilityTV`, `measurable_resolvabilityTV`,
-  `resolvabilityTV_eq_of_ne`, `probTvDist_eveCondOutput_eq_of_diff_one`,
-  `hasBoundedDifferences_resolvabilityTV`, `abs_resolvabilityTV_sub_le`, and
-  `measureReal_resolvabilityTV_sub_integral_ge_le`.
-- `sections/4-Main_Results.tex`, Subsection 4.2.1, eqs. `\eqref{eq. typical sets}`,
-  `\eqref{eq. split}`, `\eqref{eq. P_jC1}`, and `\eqref{28}`: `resolvabilityTypicalSet`,
-  `resolvabilityAtypicalSet`, `resolvabilityTypicalSlice`, `resolvabilityAtypicalSlice`,
-  `typicalOutputPart`, `atypicalOutputPart`, `eveCondOutput_eq_typical_add_atypical`, and
-  `expect_atypicalOutputPart_univ`.
-- `sections/4-Main_Results.tex`, Lemma `\ref{Lem. Bound for Typical Terms}`, and
-  `sections/8-Appendix.tex`, Subsection 8.2: `typicalTerms_expect_le_five_mul_exp`,
-  `typicalTerms_eventually_le_exp_neg`, and `exists_typicalTerms_exp_bound`.
-- `sections/4-Main_Results.tex`, Lemma `\ref{Lem. Bound for Atypical Terms}`, and
-  `sections/8-Appendix.tex`, Subsection 8.2: `atypicalTerms_measureReal_le_exp` and
-  `exists_atypicalTerms_exp_bound`.
-- `sections/4-Main_Results.tex`, Lemma `\ref{Bound for Expectation of TV Distance}` and
-  eq. `\eqref{eq. distinguishing security result}`:
+In `arXiv:2501.18236v1`:
+- `sections/4-Main_Results.tex:89-117`, Subsection 4.2.1, Eqs. (16)–(19): `resolvabilityTV`,
+  `measurable_resolvabilityTV`, `resolvabilityTV_eq_of_ne`,
+  `probTvDist_eveCondOutput_eq_of_diff_one`, `hasBoundedDifferences_resolvabilityTV`,
+  `abs_resolvabilityTV_sub_le`, and `measureReal_resolvabilityTV_sub_integral_ge_le`.
+- `sections/4-Main_Results.tex:129-151, 181`, Subsection 4.2.1, Eqs. (21), (25)–(26), and (34):
+  `resolvabilityTypicalSet`, `resolvabilityAtypicalSet`, `resolvabilityTypicalSlice`,
+  `resolvabilityAtypicalSlice`, `typicalOutputPart`, `atypicalOutputPart`,
+  `eveCondOutput_eq_typical_add_atypical`, and `expect_atypicalOutputPart_univ`.
+- `sections/4-Main_Results.tex:153-157`, Lemma 2, and `sections/8-Appendix.tex:36-92`,
+  Subsection 8.2: `typicalTerms_expect_le_five_mul_exp`, `typicalTerms_eventually_le_exp_neg`,
+  and `exists_typicalTerms_exp_bound`.
+- `sections/4-Main_Results.tex:167-172`, Lemma 3, and `sections/8-Appendix.tex:93-128`,
+  Subsection 8.2: `atypicalTerms_measureReal_le_exp` and `exists_atypicalTerms_exp_bound`.
+- `sections/4-Main_Results.tex:120-126, 174-202`, Lemma 1 and Eq. (40):
   `expect_resolvabilityTV_le_typical_add_atypical`, `expect_resolvabilityTV_eventually_le_exp`,
   `resolvabilityTV_double_exp_tail`, `probTvDist_risEveCondOutput_eq_resolvabilityTV`,
   `ris_expect_tv_eventually_le_exp`, and `ris_tv_double_exp_tail`.
@@ -82,8 +78,7 @@ private lemma integrable_and_integral_finset_sum {Ω ι : Type*} [MeasurableSpac
 
 /-! ### Total-variation resolvability observable, bounded differences, and McDiarmid tail bound
 
-Source correspondence: `sections/4-Main_Results.tex:89-117` (`\eqref{f(C)}`,
-`\eqref{eq. c bounded}`, and `\eqref{eq. derived-McDiarmid}`). -/
+Source correspondence: `sections/4-Main_Results.tex:89-117` (Eqs. (16)–(19)). -/
 
 section ResolvabilityObservable
 
@@ -258,8 +253,8 @@ end ResolvabilityObservable
 
 /-! ### Information-density typical sets and output measure splitting
 
-Source correspondence: `sections/4-Main_Results.tex:129-151, 181` (`\eqref{eq. typical sets}`,
-`\eqref{eq. split}`, `\eqref{eq. P_jC1}`, and `\eqref{28}`). -/
+Source correspondence: `sections/4-Main_Results.tex:129-151, 181`
+(Eqs. (21), (25)–(26), and (34)). -/
 
 section TypicalSplitting
 
@@ -504,8 +499,8 @@ end TypicalSplitting
 
 /-! ### Exponential bound for typical resolvability terms
 
-Source correspondence: `sections/4-Main_Results.tex:153-157`
-(`\label{Lem. Bound for Typical Terms}`) and `sections/8-Appendix.tex:36-92`. -/
+Source correspondence: `sections/4-Main_Results.tex:153-157` (Lemma 2) and
+`sections/8-Appendix.tex:36-92`. -/
 
 section TypicalBound
 
@@ -956,7 +951,7 @@ theorem typicalTerms_eventually_le_exp_neg (κ : Kernel X Z) [IsMarkovKernel κ]
     _ ≤ Real.exp (-(n : ℝ) * β₁) := Real.exp_le_exp.mpr (by dsimp only [δ] at hlog; linarith)
 
 /-- Existence of a positive exponential decay rate $\beta_1 > 0$ for the typical output excess
-(`\label{Lem. Bound for Typical Terms}`). -/
+(Lemma 2, `sections/4-Main_Results.tex:153-157`). -/
 theorem exists_typicalTerms_exp_bound (κ : Kernel X Z) [IsMarkovKernel κ]
     {Q_X : Measure X} [IsProbabilityMeasure Q_X]
     (h_ac : Q_X ⊗ₘ κ ≪ Q_X.prod (κ ∘ₘ Q_X)) {ε : ℝ} (hε : 0 < ε) :
@@ -974,8 +969,8 @@ end TypicalBound
 
 /-! ### Rényi-divergence exponential bound for atypical resolvability terms
 
-Source correspondence: `sections/4-Main_Results.tex:167-172`
-(`\label{Lem. Bound for Atypical Terms}`) and `sections/8-Appendix.tex:93-128`. -/
+Source correspondence: `sections/4-Main_Results.tex:167-172` (Lemma 3) and
+`sections/8-Appendix.tex:93-128`. -/
 
 section AtypicalBound
 
@@ -1062,9 +1057,7 @@ end AtypicalBound
 
 /-! ### Expectation decay, double-exponential concentration, and RIS multi-eavesdropper bounds
 
-Source correspondence: `sections/4-Main_Results.tex:120-126, 174-202`
-(`\label{Bound for Expectation of TV Distance}` and `\eqref{eq. distinguishing security result}`).
--/
+Source correspondence: `sections/4-Main_Results.tex:120-126, 174-202` (Lemma 1 and Eq. (40)). -/
 
 section MainResolvability
 
@@ -1275,7 +1268,7 @@ theorem probTvDist_risEveCondOutput_eq_resolvabilityTV
     probTvDist (risEveCondOutput T θ j (codebookEnc C) (unifFinMeasure L₁) m)
         (blockMeasure (T.eveMarginal θ j Q_X) n) =
       resolvabilityTV (T.eveKernel θ j) Q_X m C := by
-  rw [risEveCondOutput_def, RISWiretapChannel.eveMarginal_def, resolvabilityTV_apply]
+  rw [risEveCondOutput_def T θ j, RISWiretapChannel.eveMarginal_def, resolvabilityTV_apply]
 
 /-- Multi-eavesdropper expected total-variation decay for `RISWiretapChannel`. -/
 theorem ris_expect_tv_eventually_le_exp [∀ j, MeasurableSpace.CountablyGenerated (Z j)]

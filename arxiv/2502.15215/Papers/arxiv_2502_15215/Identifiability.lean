@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seokhun Park, Insung Kong, Yongchan Choi,
    Chanmoo Park, Yongdai Kim, "Tensor Product Neural Networks for Functional ANOVA Model",
-   arXiv:2502.15215 (v1), https://arxiv.org/abs/2502.15215. Original paper copyright (c) 2025
+   arXiv:2502.15215 (v5), https://arxiv.org/abs/2502.15215. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 Formalization of the identifiability theorem (`\label{thm:id_unique}`) and the ANOVA-SHAP
 decomposition (`\label{eq:ANOVA-SHAP}`) from Park–Kong–Choi–Park–Kim, "Tensor Product Neural
-Networks for Functional ANOVA Model" (`arXiv:2502.15215v1`, Section 3.1). All results are proved
+Networks for Functional ANOVA Model" (`arXiv:2502.15215v5`, Section 3.1). All results are proved
 under standard Lean axioms.
 
 ## Main declarations

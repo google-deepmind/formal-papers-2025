@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Koppány István Encz, Monaldo Mastrolilli,
    Eleonora Vercesi, "Branch-and-Bound Algorithms as Polynomial-time Approximation Schemes",
-   arXiv:2504.15885 (v1), https://arxiv.org/abs/2504.15885. Original paper copyright (c) 2026
+   arXiv:2504.15885 (v3), https://arxiv.org/abs/2504.15885. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 Formalization in Lean with standard axioms of the rescaled identical-machine instance, big-job
 branching selection, `ε`-equivalent profile subproblem nodes `EqNode`, the small-job rounding
 makespan bound `mkEqNode_ub_le_lb_add_eps`, and the state machine and invariants for
-$A^{\mathrm{eq\text{-}prof}}_\varepsilon$ (`arXiv:2504.15885v1`, Section 5).
+$A^{\mathrm{eq\text{-}prof}}_\varepsilon$ (`arXiv:2504.15885v3`, Section 5).
 -/
 
 public section

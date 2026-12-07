@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Constructive Gelation Kernels and Local Integrability Analysis
 
 This module formalizes Proposition 6.3 (`\label{prop-gel}`) of Kimura and Miyata
-(`arXiv:2506.08017v2`), together with a local-integrability counterexample when $b(0) = 0$ and
+(`arXiv:2506.08017v1`), together with a local-integrability counterexample when $b(0) = 0$ and
 $b''(0) = 0$, automatic local integrability and kernel admissibility when $b$ is concave with
 $b(0) > 0$, and an explicit rational $\mu = 0$ gelation kernel witness.
 

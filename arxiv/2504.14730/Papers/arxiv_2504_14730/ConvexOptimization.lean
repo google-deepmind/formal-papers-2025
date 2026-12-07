@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Atefeh Gilani, Juan Felipe Gomez, Shahab
    Asoodeh, Flavio P. Calmon, Oliver Kosut, Lalitha Sankar, "Optimizing Noise Distributions for
-   Differential Privacy", arXiv:2504.14730 (v1), https://arxiv.org/abs/2504.14730. Original
+   Differential Privacy", arXiv:2504.14730 (v2), https://arxiv.org/abs/2504.14730. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2504_14730.ObjectiveFormula
 # Finite-Dimensional Convex Optimization Reformulation and Scale Invariance
 
 This module formalizes Theorem 3.6 (`thm:rdp-obj`, `main.tex:513-537`) and Remark 3.7
-(`eq:modified-var`, Eq. (26), `main.tex:667-677`) of Gilani et al. (`arXiv:2504.14730v1`), reducing
+(`eq:modified-var`, Eq. (26), `main.tex:667-677`) of Gilani et al. (`arXiv:2504.14730v2`), reducing
 continuous and discrete minimax Rényi DP noise optimization over symmetric families to identical
 finite-dimensional convex programs in $\mathbf{p} \in \mathbb{R}^{N+1}$, and proving $\sigma / s$
 scale invariance under quadratic cost at $\Delta = s / m$.

@@ -1,5 +1,7 @@
 # Formalization of *Topological Cones and Positively Polarizable Hyperbolic Norms* (`arXiv:2508.17052v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 * **Authors:** Ethan Kharitonov and Argam Ohanyan
 * **Title:** *Topological cones and positively polarizable hyperbolic norms*
 * **Source:** `arXiv:2508.17052v2` (`arXiv:2508.17052v2`; published in *Monatshefte für Mathematik*, DOI: `10.1007/s00605-026-02238-7`)

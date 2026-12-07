@@ -42,16 +42,16 @@ Sánchez--Luca logarithmic bootstrap bound from Section 2.3 of Mahadi Ddamulira,
 
 ## Source correspondence
 
-* Section 2.3, `\label{LLL}` (`lines 186–203`): `lllApproxLattice`, `IsLLLReducedBasis2D`,
+* Section 2.3, Lemma 4 (`lines 186–203`): `lllApproxLattice`, `IsLLLReducedBasis2D`,
   `IsLLLReducedBasis2D.isLLLReducedBasis`, `IsLLLReducedBasis2D.isLovaszReduced`,
   `lllDistParam`, `lllQuadParamT`, `lllLinParamT`, `lll_lemma_zero_tuple_counterexample`,
   `lll_linearForm_lower_bound`, `cohen_lll_linearForm_lower_bound`,
   `lllDistParam_sq_le_abs_round`.
-* Section 2.3, `\label{l3}` (`lines 210–215`): `guzmanSanchez_luca_bound`.
+* Section 2.3, Lemma 5 (`lines 210–215`): `guzmanSanchez_luca_bound`.
 
 ## Formalization Notes
 
-* **Nonzero tuple condition and parameter `T` in `\label{LLL}` (`lines 186–203`)**:
+* **Nonzero tuple condition and parameter `T` in Lemma 4 (`lines 186–203`)**:
   The source statement omits `(x₁, x₂) ≠ (0, 0)`, at which `|λ₁ x₁ + λ₂ x₂| = 0` whereas
   `(√(d_Λ² - X₁²) - T) / C > 0` whenever `d_Λ² > T² + X₁²`
   (`lll_lemma_zero_tuple_counterexample`), and writes `T = (1 + X₁² + X₂²) / 2` where Cohen's

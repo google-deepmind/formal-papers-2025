@@ -55,21 +55,19 @@ building on the kernel properties and first-step predictor convergence in `L21Pr
 ## Source correspondence
 
 - `tFAC_sESAV_MBP.tex` (`arXiv:2508.19965`):
-  - Section 4.1 Remark 6 (`\eqref{sch:L21_3}`–`\eqref{sch:L21_4}`, L1491–1505):
+  - Section 4.1 Remark 6 (Eqs. (4.11)–(4.12), L1491–1505):
     `l21Step1_iff_l21UniformForm`, `l21StepN_iff_l21UniformForm`, `l21UniformForm_matrix_posDef`,
     `l21UniformForm_matrix_strictDiagDom`, `l21UniformForm_matrix_isUnit`,
     `existsUnique_l21UniformForm_step`, `existsUnique_l21SESAV_step`,
     `existsUnique_l21SESAVScheme`.
-  - Section 4.2 Theorem 4.4 (`\label{thm:energy_L21}`, `\eqref{energy21_f1}`–`\eqref{energy21_f3}`,
-    L1512–1557): `thm_energy_L21`.
-  - Section 4.2 Theorem 4.5 (`\label{thm:MBP_L21}`, `\eqref{MBP:L21_tau}`,
-    `\eqref{Formu:L21SAV_MBP_0}`–`\eqref{Formu:L21SAV_MBP_8}`, L1559–1671): `thm_MBP_L21`,
+  - Section 4.2 Theorem 4.4 (Eqs. (4.13)–(4.16), L1512–1557): `thm_energy_L21`.
+  - Section 4.2 Theorem 4.5 (Eqs. (4.17)–(4.23), L1559–1671): `thm_MBP_L21`,
     `thm_MBP_L21_of_predIter`, `thm_MBP_L21_of_isPotentialMonotone`.
 
 ## Formalization Notes
 
-- Remark 6 (`\eqref{sch:L21_3}`): moving the history sum from the left-hand side of
-  `\eqref{sch:L21_n_1}` to the right-hand side carries a minus sign `- ∑_{k=1}^{n-1} ...` rather
+- Remark 6 (Eq. (4.11)): moving the history sum from the left-hand side of
+  Eq. (4.6) to the right-hand side carries a minus sign `- ∑_{k=1}^{n-1} ...` rather
   than `+ ∑_{k=1}^{n-1} ...`, matching `IsL21UniformForm`.
 -/
 
@@ -612,7 +610,7 @@ theorem existsUnique_l21SESAV_step (M : ℕ) [NeZero M] {α h m ε κ β : ℝ} 
     (and_congr Iff.rfl (hstep_iff ..))))
 
 /-- **Full-trajectory unique solvability of the balanced $L2$-$1_\sigma$-sESAV scheme**: under
-Theorem `\ref{lem:L21_iter}` (`\eqref{MBP:L21_inner_tau}`, `\eqref{Cover:L21_tau}`) and `V ≥ 0`,
+Theorem 4.3 (Eqs. (4.9)–(4.10)) and `V ≥ 0`,
 given initial data `(φ₀, R₀)` with `‖φ₀‖_∞ ≤ β`, there exists a unique balanced trajectory
 `(φ, φhat, R)` satisfying `φ 0 = φ₀`, `R 0 = R₀`, `‖φhat 1‖_∞ ≤ β`, and
 `IsL21SESAVScheme`. -/
@@ -898,7 +896,7 @@ theorem l21_mbp_step_general (M : ℕ) [NeZero M] {α h m ε κ β Vkσ c_stab :
       gridSupNorm_add_le M Xi ((m * Vkσ) • (κ • φhatkσ + fun p ↦ f (φhatkσ p)))]
 
 /-- Discrete maximum-bound principle for the balanced $L2$-$1_\sigma$-sESAV scheme under
-`r_j ≥ 4 / 7`, `\eqref{MBP:L21_tau}`, and `‖φhat 1‖_∞ ≤ β`: if `‖φ 0‖_∞ ≤ β`, then
+`r_j ≥ 4 / 7`, Eq. (4.17), and `‖φhat 1‖_∞ ≤ β`: if `‖φ 0‖_∞ ≤ β`, then
 `‖φ k‖_∞ ≤ β` for every `k ≤ n`. -/
 theorem thm_MBP_L21 (M : ℕ) [NeZero M] {α h m ε κ β K1 K2 : ℝ} {t : ℕ → ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) (ht : StrictMono t) (hh : h ≠ 0) (hm : 0 < m) (hε : 0 < ε)
@@ -998,7 +996,7 @@ theorem step_le_implies_inner_and_cov {α h m ε κ K2 : ℝ} {t : ℕ → ℝ}
       nlinarith
 
 /-- Self-contained variant of `thm_MBP_L21` when `φhat 1` is the limit of `IsL21PredIterSeq`,
-deriving `‖φhat 1‖_∞ ≤ β` from `\eqref{MBP:L21_tau}` and `1 ≤ K2` via `lem_L21_iter`. -/
+deriving `‖φhat 1‖_∞ ≤ β` from Eq. (4.17) and `1 ≤ K2` via `lem_L21_iter`. -/
 theorem thm_MBP_L21_of_predIter (M : ℕ) [NeZero M] {α h m ε κ β K1 K2 : ℝ} {t : ℕ → ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) (ht : StrictMono t) (hh : h ≠ 0) (hm : 0 < m) (hε : 0 < ε)
     (hβ : 0 < β) (hκ0 : 0 ≤ κ) {F f V : ℝ → ℝ} (hf_neg : 0 ≤ f (-β)) (hf_pos : f β ≤ 0)

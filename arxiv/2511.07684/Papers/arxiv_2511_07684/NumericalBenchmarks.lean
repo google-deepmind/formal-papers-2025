@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jingye Li, Alex Bespalov, Jinglai Li,
    "Nemytskii neural operator: a nonlinear model reduction method for parametrized partial
-   differential equations", arXiv:2511.07684v1, https://arxiv.org/abs/2511.07684. Original paper
+   differential equations", arXiv:2511.07684v2, https://arxiv.org/abs/2511.07684. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 
 This module formalizes the analytical structure of the two parametrized PDE benchmarks in
 Section 4 (`sec:examples`, `chapter_Numerical.tex`) of Li, Bespalov, and Li
-(`arXiv:2511.07684v1`):
+(`arXiv:2511.07684v2`):
 
 1. **One-dimensional steady-state Burgers' equation** on `Ω = (-1, 1)` (`sec:burgers`,
    Eqs. `Ex1 eq` and `1d exact`):

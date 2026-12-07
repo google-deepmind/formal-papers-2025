@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abraham Khan, Chao Chen, Vishwas Rao,
    Arvind K. Saibaba, "Parametric Hierarchical Matrix Approximations to Kernel Matrices",
-   arXiv:2511.03109v1, https://arxiv.org/abs/2511.03109. Original paper copyright (c) 2025 the
+   arXiv:2511.03109v2, https://arxiv.org/abs/2511.03109. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Papers.arxiv_2511_03109.NearFieldPTTK
 /-!
 # Parametric $\mathcal{H}$- and $\mathcal{H}^2$-Matrix Pipelines and $\mathcal{H}$-MVM
 
-Formalization of `main_draft.tex` (`arXiv:2511.03109v1`,
+Formalization of `main_draft.tex` (`arXiv:2511.03109v2`,
 *Parametric Hierarchical Matrix Approximations to Kernel Matrices*), Sections 4.4, 4.5.1,
 and 8.7.2 (`alg:param_hmatrix_offline`, `alg:param_h2matrix_offline`,
 `alg:param_h_and_h2_online`), under standard Lean axioms:
@@ -68,7 +68,7 @@ and 8.7.2 (`alg:param_hmatrix_offline`, `alg:param_h2matrix_offline`,
 
 ## Source correspondence
 
-Corresponds to `main_draft.tex` (`arXiv:2511.03109v1`):
+Corresponds to `main_draft.tex` (`arXiv:2511.03109v2`):
 * Section 4.4:
   `ParamH2OfflineFactors`, `ParamHMatrixOfflineFactors`, `paramHMatrixOnline`,
   `paramH2MatrixOnline`, and their structural and interpolation recovery theorems.

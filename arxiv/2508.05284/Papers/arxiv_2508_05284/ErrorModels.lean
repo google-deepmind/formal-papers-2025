@@ -15,7 +15,7 @@ public import Papers.arxiv_2508_05284.KeyEquationDecode
 public import PaperLib.InformationTheory.Coding.RationalFunction.PolynomialQuotient
 public import PaperLib.InformationTheory.Coding.RationalFunction.SplitPolynomial
 public import PaperLib.InformationTheory.Coding.RationalFunction.CoprimeTupleCount
-public import TauCeti.Probability.Distributions.Uniform.Finite
+public import Mathlib.Probability.Distributions.Uniform
 
 /-!
 # Error Models 1 and 2 for Simultaneous Rational Function Codes
@@ -165,6 +165,39 @@ theorem uniformOfFinset_real_eq_ncard_div {α : Type*} {S : Set α}
     ENNReal.toReal_div, ENNReal.toReal_natCast, ENNReal.toReal_natCast,
     ← Set.ncard_eq_toFinset_card S hS, ← Set.ncard_coe_finset,
     show (({x ∈ hS.toFinset | x ∈ A} : Finset α) : Set α) = S ∩ A by ext x; simp]
+
+/-- Pushforward of `Measure.uniformOfFinset` along a bijection on discrete `⊤`. -/
+theorem bijOn_map_uniformOfFinset {α β : Type*} {f : α → β} {s : Finset α} {t : Finset β}
+    (hbij : Set.BijOn f (s : Set α) (t : Set β)) :
+    @MeasureTheory.Measure.map α β ⊤ ⊤ f
+        (@MeasureTheory.Measure.uniformOfFinset α ⊤ s) =
+      @MeasureTheory.Measure.uniformOfFinset β ⊤ t := by
+  classical
+  let _ : MeasurableSpace α := ⊤
+  let _ : MeasurableSpace β := ⊤
+  have _ : MeasurableSingletonClass α := ⟨fun _ ↦ trivial⟩
+  have _ : MeasurableSingletonClass β := ⟨fun _ ↦ trivial⟩
+  have hm : Measurable f := fun _ _ ↦ trivial
+  ext A _
+  rw [MeasureTheory.Measure.map_apply hm trivial,
+    MeasureTheory.Measure.uniformOfFinset_apply,
+    MeasureTheory.Measure.uniformOfFinset_apply]
+  congr 1
+  · congr 1
+    refine Finset.card_bij (fun a _ ↦ f a) ?_ ?_ ?_
+    · intro a ha
+      rw [Finset.mem_filter] at ha ⊢
+      exact ⟨Finset.mem_coe.mp (hbij.mapsTo (Finset.mem_coe.mpr ha.1)), ha.2⟩
+    · intro a₁ ha₁ a₂ ha₂ heq
+      rw [Finset.mem_filter] at ha₁ ha₂
+      exact hbij.injOn (Finset.mem_coe.mpr ha₁.1) (Finset.mem_coe.mpr ha₂.1) heq
+    · intro b hb
+      rw [Finset.mem_filter] at hb
+      obtain ⟨a, ha, rfl⟩ := hbij.surjOn (Finset.mem_coe.mpr hb.1)
+      exact ⟨a, Finset.mem_filter.mpr ⟨Finset.mem_coe.mp ha, hb.2⟩, rfl⟩
+  · congr 1
+    rw [← Set.ncard_coe_finset s, ← Set.ncard_coe_finset t]
+    exact Set.ncard_congr' hbij.equiv
 
 /-- Cardinality of a finite pairwise-disjoint indexed union of finite sets equals the sum of
 cardinalities. -/
@@ -382,14 +415,8 @@ theorem map_srfErrModel1QuotMap_uniformOfFinset [Fintype ι] [DecidableEq F]
     @MeasureTheory.Measure.map (SrfWord F α lam ℓ) (Fin ℓ → F[X] ⧸ Ideal.span {Λ}) ⊤ ⊤
         (srfErrModel1QuotMap hα lam Λ) (@MeasureTheory.Measure.uniformOfFinset _ ⊤ hfin₁.toFinset) =
       @MeasureTheory.Measure.uniformOfFinset _ ⊤ hfin_cop.toFinset := by
-  let _ : MeasurableSpace (SrfWord F α lam ℓ) := ⊤
-  let _ : MeasurableSpace (Fin ℓ → F[X] ⧸ Ideal.span {Λ}) := ⊤
-  have _ : MeasurableSingletonClass (SrfWord F α lam ℓ) := ⟨fun _ ↦ trivial⟩
-  have _ : MeasurableSingletonClass (Fin ℓ → F[X] ⧸ Ideal.span {Λ}) := ⟨fun _ ↦ trivial⟩
-  rw [← Finset.uniformOn_coe_finset_eq_uniformOfFinset hfin₁.toFinset,
-    ← Finset.uniformOn_coe_finset_eq_uniformOfFinset hfin_cop.toFinset,
-    Set.Finite.coe_toFinset, Set.Finite.coe_toFinset]
-  exact (bijOn_srfErrModel1QuotMap hℓ hα lam hΛm hΛd).map_uniformOn
+  refine bijOn_map_uniformOfFinset ?_
+  simpa only [Set.Finite.coe_toFinset] using bijOn_srfErrModel1QuotMap hℓ hα lam hΛm hΛd
 
 end ErrorModel1
 

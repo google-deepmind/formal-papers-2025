@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mattes Mollenhauer, Christian Fiedler,
    "Fuk-Nagaev inequality in smooth Banach spaces: Optimum bounds for distributions of
-   heavy-tailed martingales", arXiv:2512.10012, https://arxiv.org/abs/2512.10012. Original paper
-   copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   heavy-tailed martingales", arXiv:2512.10012v2, https://arxiv.org/abs/2512.10012v2. Original
+   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -13,27 +13,29 @@ module
 
 public import Papers.arxiv_2512_10012.ConditionalMoments
 public import Papers.arxiv_2512_10012.Definitions
-public import Papers.arxiv_2512_10012.MainTheorems
+
+import Mathlib.Probability.Distributions.Bernoulli
+import Papers.arxiv_2512_10012.MainTheorems
 
 /-!
-# Applications: Independent Sums, Heavy-Tailed McDiarmid & Hölder Bounds (arXiv:2512.10012)
+# Applications: Independent Sums, Heavy-Tailed McDiarmid & Hölder Bounds (arXiv:2512.10012v2)
 
 Corollaries and applications of the Banach-space Fuk–Nagaev inequality from Section 2.2,
-Section 3, and Section 3.1 of Mollenhauer–Fiedler (2025), `arXiv:2512.10012`, proved under
+Section 3, and Section 3.1 of Mollenhauer–Fiedler (2025), `arXiv:2512.10012v2`, proved under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Heavy-tailed McDiarmid inequalities (Section 3, Corollary 3.1)**:
-   `mcdiarmid_heavy_tailed_confidence_bound` (`2 < q`, `fnLinConst q D`),
-   `mcdiarmid_heavy_tailed_confidence_bound_of_three_lt` (`3 < q`, exact `fnConst q D`), and
+   `mcdiarmid_heavy_tailed_confidence_bound` (`2 < q`, verbatim `fnConst q D`),
+   `mcdiarmid_heavy_tailed_confidence_bound_of_three_lt` (`3 < q`, `fnConst q D`), and
    `mcdiarmid_heavy_tailed_hilbert_confidence_bound` (Hilbert spaces, `2 < q`, `fnConst q 1`).
 2. **Independent / i.i.d. sample means (Section 2.2)**:
-   `fukNagaev_iid_sampleMean_confidence_bound` (`0 ≤ C₀`, `fnLinConst q D`),
-   `fukNagaev_iid_sampleMean_confidence_bound_of_three_lt` (`3 < q`, exact `fnConst q D`), and
+   `fukNagaev_iid_sampleMean_confidence_bound` (`0 ≤ C₀`, verbatim `fnConst q D`),
+   `fukNagaev_iid_sampleMean_confidence_bound_of_three_lt` (`3 < q`, `fnConst q D`), and
    `fukNagaev_iid_sampleMean_hilbert_confidence_bound` (Hilbert spaces, `2 < q`, `fnConst q 1`).
 3. **Hölder-continuous and normed-space specializations (Section 3.1)**:
    `mcdiarmid_holder_confidence_bound`, `mcdiarmid_holder_confidence_bound_of_three_lt`,
-   `mcdiarmid_holder_normed_confidence_bound` (all `α ∈ (0, 1]`), and
-   `mcdiarmid_holder_normed_confidence_bound_of_half_le` (`1 ≤ 2 * α`).
+   `mcdiarmid_holder_normed_confidence_bound` (all `α ∈ (0, 1]`, verbatim `fnConst q D`), and
+   `mcdiarmid_holder_normed_confidence_bound_of_half_le` (`1 ≤ 2 * α`, verbatim `fnConst q D`).
 4. **Joint non-vacuity witness (`exists_nontrivial_fukNagaev_banach_witness`)** on the non-Hilbert
    `(2, 3)`-smooth Banach space `Lp ℝ 4 (uniformOn univ)` over `Fin 2`.
 -/
@@ -93,7 +95,7 @@ $C_q^q = \sum_{k=0}^{n-1} \sup_{\mathbf{z}}
   \mathbb{E}[\|f_k(\mathbf{z}; \mathbf{Z}) - \mathbb{E}f_k(\mathbf{z}; \mathbf{Z})\|^q] < \infty$
 ($q > 2$),
 $$\mathbb{P}\!\left[\|f(\mathbf{Z}) - \mathbb{E}[f(\mathbf{Z})]\| \le
-  D \sigma \sqrt{2\log(2/u)} + c^{\mathrm{lin}}_{q,D} C_q
+  D \sigma \sqrt{2\log(2/u)} + c_{q,D} C_q
   \left(\frac{2}{u}\right)^{1/q}\right] \ge 1 - u.$$ -/
 theorem mcdiarmid_heavy_tailed_confidence_bound {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {n : ℕ} {Z_ty : Fin n → Type*}
@@ -109,7 +111,7 @@ theorem mcdiarmid_heavy_tailed_confidence_bound {Ω : Type*} [MeasurableSpace Ω
     let σ : ℝ := Real.sqrt (∑ k : Fin n, condSliceSupMoment P Z f k 2)
     let Cq : ℝ := (∑ k : Fin n, condSliceSupMoment P Z f k q) ^ (1 / q)
     1 - u ≤ P.real {ω | ‖f (fun i ↦ Z i ω) - ∫ ω', f (fun i ↦ Z i ω') ∂P‖ ≤
-      D * σ * Real.sqrt (2 * Real.log (2 / u)) + fnLinConst q D * Cq * (2 / u) ^ (1 / q)} := by
+      D * σ * Real.sqrt (2 * Real.log (2 / u)) + fnConst q D * Cq * (2 / u) ^ (1 / q)} := by
   intro σ Cq
   have hq0 : 0 < q := by linarith
   obtain ⟨ω₀⟩ := nonempty_of_isProbabilityMeasure (P := P)
@@ -191,15 +193,8 @@ theorem mcdiarmid_heavy_tailed_confidence_bound_of_three_lt {Ω : Type*} [Measur
     let Cq : ℝ := (∑ k : Fin n, condSliceSupMoment P Z f k q) ^ (1 / q)
     1 - u ≤ P.real {ω | ‖f (fun i ↦ Z i ω) - ∫ ω', f (fun i ↦ Z i ω') ∂P‖ ≤
       D * σ * Real.sqrt (2 * Real.log (2 / u)) + fnConst q D * Cq * (2 / u) ^ (1 / q)} := by
-  intro σ Cq
-  obtain ⟨ω₀⟩ := nonempty_of_isProbabilityMeasure (P := P)
-  have hCq_nn : 0 ≤ Cq := Real.rpow_nonneg (Finset.sum_nonneg fun k _ ↦
-    (integral_nonneg fun _ ↦ Real.rpow_nonneg (norm_nonneg _) q).trans
-      (le_ciSup (hMq_bdd k) fun i ↦ Z i ω₀)) _
-  have hcle := fnLinConst_le_fnConst_of_three_lt hq (IsTwoSmoothWith.one_le_const E D)
-  have h2u_nn : 0 ≤ (2 / u) ^ (1 / q) := Real.rpow_nonneg (div_pos two_pos hu.1).le _
-  exact (mcdiarmid_heavy_tailed_confidence_bound (D := D) hindep hZm hf_sm (by linarith) hu
-    hf_q hM2_bdd hMq_bdd).trans (measureReal_le_of_le_rhs (by gcongr))
+  exact mcdiarmid_heavy_tailed_confidence_bound (D := D) hindep hZm hf_sm (by linarith) hu
+    hf_q hM2_bdd hMq_bdd
 
 /-- **Exact Hilbert-space Corollary 3.1 (`D = 1`)** for all `2 < q`: McDiarmid inequality for
 heavy-tailed Hilbert-space functions with verbatim constant `fnConst q 1`. -/
@@ -220,7 +215,7 @@ theorem mcdiarmid_heavy_tailed_hilbert_confidence_bound {Ω : Type*} [Measurable
   let _ : IsTwoSmoothWith H 1 := InnerProductSpace.toIsTwoSmoothWith
   have h := mcdiarmid_heavy_tailed_confidence_bound (D := 1) hindep hZm hf_sm hq hu
     hf_q hM2_bdd hMq_bdd
-  simpa only [one_mul, fnLinConst_one] using h
+  simpa only [one_mul] using h
 
 /-! ### Section 2.2: Independent sample means -/
 
@@ -230,7 +225,7 @@ independent centered $\xi_0, \dots, \xi_{n-1}$ with $\mathbb{E}[\|\xi_i\|^2] \le
 $\mathbb{E}[\|\xi_i\|^q] \le C_0^q$ ($q > 2$, $\sigma_0 \ge 0$, $C_0 \ge 0$),
 $$\mathbb{P}\!\left[\max_{1 \le k \le n} \left\|\frac{1}{n} \sum_{i=1}^k \xi_i\right\| \le
   D \sigma_0 \sqrt{\frac{2\log(2/u)}{n}} +
-  c^{\mathrm{lin}}_{q,D} C_0 \left(\frac{2}{u n^{q-1}}\right)^{1/q}\right] \ge 1 - u.$$ -/
+  c_{q,D} C_0 \left(\frac{2}{u n^{q-1}}\right)^{1/q}\right] \ge 1 - u.$$ -/
 theorem fukNagaev_iid_sampleMean_confidence_bound {Ω E : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] [NormedAddCommGroup E] [NormedSpace ℝ E]
     [CompleteSpace E] [MeasurableSpace E] [SecondCountableTopology E] [BorelSpace E]
@@ -243,7 +238,7 @@ theorem fukNagaev_iid_sampleMean_confidence_bound {Ω E : Type*} [MeasurableSpac
       (fun k ω' ↦ (n : ℝ)⁻¹ • ∑ i ∈ Finset.filter (fun j : Fin n ↦ j.val < k) Finset.univ, ξ i ω')
       n ω ≤
       D * σ₀ * Real.sqrt (2 * Real.log (2 / u) / n) +
-        fnLinConst q D * C₀ * (2 / (u * (n : ℝ) ^ (q - 1))) ^ (1 / q)} := by
+        fnConst q D * C₀ * (2 / (u * (n : ℝ) ^ (q - 1))) ^ (1 / q)} := by
   have hq0 : 0 < q := by linarith
   have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr hn
   have hξ_lp : ∀ i, MemLp (ξ i) (ENNReal.ofReal q) P := fun i ↦
@@ -383,8 +378,8 @@ theorem fukNagaev_iid_sampleMean_confidence_bound {Ω E : Type*} [MeasurableSpac
     have h2u_split : 2 / (u * (n : ℝ) ^ (q - 1)) = (2 / u) * ((n : ℝ) ^ (q - 1))⁻¹ := by
       field_simp [hu.1.ne', (Real.rpow_pos_of_pos hn_pos (q - 1)).ne']
     rw [h2u_split, Real.mul_rpow h2u_pos.le (by positivity), ← hn_rpow]; ring
-  rw [mul_add, hterm1, show (n : ℝ)⁻¹ * (fnLinConst q D * Cq * (2 / u) ^ (1 / q)) =
-    fnLinConst q D * ((n : ℝ)⁻¹ * Cq * (2 / u) ^ (1 / q)) by ring, hterm2]; ring
+  rw [mul_add, hterm1, show (n : ℝ)⁻¹ * (fnConst q D * Cq * (2 / u) ^ (1 / q)) =
+    fnConst q D * ((n : ℝ)⁻¹ * Cq * (2 / u) ^ (1 / q)) by ring, hterm2]; ring
 
 /-- **Exact Section 2.2 for `3 < q`**: sample-mean Fuk–Nagaev
 confidence bound with verbatim constant `fnConst q D`. -/
@@ -400,12 +395,9 @@ theorem fukNagaev_iid_sampleMean_confidence_bound_of_three_lt {Ω E : Type*} [Me
       (fun k ω' ↦ (n : ℝ)⁻¹ • ∑ i ∈ Finset.filter (fun j : Fin n ↦ j.val < k) Finset.univ, ξ i ω')
       n ω ≤
       D * σ₀ * Real.sqrt (2 * Real.log (2 / u) / n) +
-        fnConst q D * C₀ * (2 / (u * (n : ℝ) ^ (q - 1))) ^ (1 / q)} := by
-  have hcle := fnLinConst_le_fnConst_of_three_lt hq (IsTwoSmoothWith.one_le_const E D)
-  have hpow_nn : 0 ≤ (2 / (u * (n : ℝ) ^ (q - 1))) ^ (1 / q) := Real.rpow_nonneg
-    (div_nonneg zero_le_two (mul_nonneg hu.1.le (Real.rpow_nonneg n.cast_nonneg _))) _
-  exact (fukNagaev_iid_sampleMean_confidence_bound (D := D) hn hindep hξm (by linarith) hσ₀ hC₀ hu
-    hξ_zero hξ_q hξ2_le hξq_le).trans (measureReal_le_of_le_rhs (by gcongr))
+        fnConst q D * C₀ * (2 / (u * (n : ℝ) ^ (q - 1))) ^ (1 / q)} :=
+  fukNagaev_iid_sampleMean_confidence_bound (D := D) hn hindep hξm (by linarith) hσ₀ hC₀ hu
+    hξ_zero hξ_q hξ2_le hξq_le
 
 /-- **Exact Hilbert-space Section 2.2 (`D = 1`)** for all `2 < q`: sample-mean Fuk–Nagaev
 confidence bound with verbatim constant `fnConst q 1`. -/
@@ -425,7 +417,7 @@ theorem fukNagaev_iid_sampleMean_hilbert_confidence_bound {Ω H : Type*} [Measur
   let _ : IsTwoSmoothWith H 1 := InnerProductSpace.toIsTwoSmoothWith
   have h := fukNagaev_iid_sampleMean_confidence_bound (D := 1) hn hindep hξm hq hσ₀ hC₀ hu
     hξ_zero hξ_q hξ2_le hξq_le
-  simpa only [one_mul, fnLinConst_one] using h
+  simpa only [one_mul] using h
 
 /-! ### Section 3.1: Hölder & normed-space bounds -/
 
@@ -452,7 +444,7 @@ theorem mcdiarmid_holder_confidence_bound {Ω : Type*} [MeasurableSpace Ω]
     let Cq : ℝ := (L ^ q * ∑ k : Fin n,
       ∫ p : Ω × Ω, dist (Z k p.1) (Z k p.2) ^ (α * q) ∂(P.prod P)) ^ (1 / q)
     1 - u ≤ P.real {ω | ‖f (fun i ↦ Z i ω) - ∫ ω', f (fun i ↦ Z i ω') ∂P‖ ≤
-      D * σ * Real.sqrt (2 * Real.log (2 / u)) + fnLinConst q D * Cq * (2 / u) ^ (1 / q)} := by
+      D * σ * Real.sqrt (2 * Real.log (2 / u)) + fnConst q D * Cq * (2 / u) ^ (1 / q)} := by
   intro σ Cq
   have hq0 : 0 < q := by linarith
   have hα_pos : 0 < α := hα.1
@@ -507,7 +499,7 @@ theorem mcdiarmid_holder_confidence_bound {Ω : Type*} [MeasurableSpace Ω]
       (integral_nonneg fun _ ↦ Real.rpow_nonneg (norm_nonneg _) q).trans
         (le_ciSup (hMq_bdd k) fun i ↦ Z i ω₀)) ?_ (by positivity)
     rw [Finset.mul_sum]; exact Finset.sum_le_sum fun k _ ↦ ciSup_le (hMq_le k)
-  have hfn_nn : 0 ≤ fnLinConst q D := (fnLinConst_pos hq0 hD_nn).le
+  have hfn_nn : 0 ≤ fnConst q D := fnConst_nonneg hq0 D
   have h2u_nn : 0 ≤ (2 / u) ^ (1 / q) := Real.rpow_nonneg (div_pos two_pos hu.1).le _
   exact (mcdiarmid_heavy_tailed_confidence_bound (D := D) hindep hZm hf_sm hq hu hf_q
     hM2_bdd hMq_bdd).trans (measureReal_le_of_le_rhs (by gcongr))
@@ -529,14 +521,8 @@ theorem mcdiarmid_holder_confidence_bound_of_three_lt {Ω : Type*} [MeasurableSp
     let Cq : ℝ := (L ^ q * ∑ k : Fin n,
       ∫ p : Ω × Ω, dist (Z k p.1) (Z k p.2) ^ (α * q) ∂(P.prod P)) ^ (1 / q)
     1 - u ≤ P.real {ω | ‖f (fun i ↦ Z i ω) - ∫ ω', f (fun i ↦ Z i ω') ∂P‖ ≤
-      D * σ * Real.sqrt (2 * Real.log (2 / u)) + fnConst q D * Cq * (2 / u) ^ (1 / q)} := by
-  intro σ Cq
-  have hCq_nn : 0 ≤ Cq := Real.rpow_nonneg (mul_nonneg (Real.rpow_nonneg hL q)
-    (Finset.sum_nonneg fun k _ ↦ integral_nonneg fun _ ↦ Real.rpow_nonneg dist_nonneg _)) _
-  have hcle := fnLinConst_le_fnConst_of_three_lt hq (IsTwoSmoothWith.one_le_const E D)
-  have h2u_nn : 0 ≤ (2 / u) ^ (1 / q) := Real.rpow_nonneg (div_pos two_pos hu.1).le _
-  exact (mcdiarmid_holder_confidence_bound (D := D) hindep hZm hf_sm hα hL (by linarith) hu
-    hhold hdist_q).trans (measureReal_le_of_le_rhs (by gcongr))
+      D * σ * Real.sqrt (2 * Real.log (2 / u)) + fnConst q D * Cq * (2 / u) ^ (1 / q)} :=
+  mcdiarmid_holder_confidence_bound (D := D) hindep hZm hf_sm hα hL (by linarith) hu hhold hdist_q
 
 /-- **Section 3.1 normed-space specialization (all $\alpha \in (0, 1]$)**: when each coordinate
 space $\mathcal{Z}_i$ is a normed additive group, symmetric distance moments simplify via
@@ -557,7 +543,7 @@ theorem mcdiarmid_holder_normed_confidence_bound {Ω : Type*} [MeasurableSpace �
     let Cq : ℝ := (L ^ q * ∑ k : Fin n,
       max 2 ((2 : ℝ) ^ (α * q)) * ∫ ω, ‖Z k ω‖ ^ (α * q) ∂P) ^ (1 / q)
     1 - u ≤ P.real {ω | ‖f (fun i ↦ Z i ω) - ∫ ω', f (fun i ↦ Z i ω') ∂P‖ ≤
-      D * σ * Real.sqrt (2 * Real.log (2 / u)) + fnLinConst q D * Cq * (2 / u) ^ (1 / q)} := by
+      D * σ * Real.sqrt (2 * Real.log (2 / u)) + fnConst q D * Cq * (2 / u) ^ (1 / q)} := by
   intro σ Cq
   have hα_pos : 0 < α := hα.1
   have hq0 : 0 < q := by linarith
@@ -579,16 +565,18 @@ theorem mcdiarmid_holder_normed_confidence_bound {Ω : Type*} [MeasurableSpace �
   have hσ_le : Real.sqrt (L ^ 2 * ∑ k : Fin n,
       ∫ p : Ω × Ω, dist (Z k p.1) (Z k p.2) ^ (2 * α) ∂(P.prod P)) ≤ σ :=
     Real.sqrt_le_sqrt (mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun k _ ↦
-      integral_dist_rpow_le_max_two_pow_mul_integral_norm_rpow Z k (by positivity) (hZ_2a k))
+      integral_dist_rpow_le_max_two_pow_mul_integral_norm_rpow Z k (hZm k).aestronglyMeasurable
+        (by positivity) (hZ_2a k))
       (sq_nonneg L))
   have hCq_le : (L ^ q * ∑ k : Fin n,
       ∫ p : Ω × Ω, dist (Z k p.1) (Z k p.2) ^ (α * q) ∂(P.prod P)) ^ (1 / q) ≤ Cq :=
     Real.rpow_le_rpow (mul_nonneg (Real.rpow_nonneg hL q)
       (Finset.sum_nonneg fun k _ ↦ integral_nonneg fun _ ↦ Real.rpow_nonneg dist_nonneg _))
       (mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun k _ ↦
-        integral_dist_rpow_le_max_two_pow_mul_integral_norm_rpow Z k (by positivity) (hZ_aq k))
+        integral_dist_rpow_le_max_two_pow_mul_integral_norm_rpow Z k (hZm k).aestronglyMeasurable
+          (by positivity) (hZ_aq k))
         (Real.rpow_nonneg hL q)) (by positivity)
-  have hfn_nn : 0 ≤ fnLinConst q D := (fnLinConst_pos hq0 hD_nn).le
+  have hfn_nn : 0 ≤ fnConst q D := fnConst_nonneg hq0 D
   have h2u_nn : 0 ≤ (2 / u) ^ (1 / q) := Real.rpow_nonneg (div_pos two_pos hu.1).le _
   exact (mcdiarmid_holder_confidence_bound (D := D) hindep hZm hf_sm hα hL hq hu hhold
     hdist_q).trans (measureReal_le_of_le_rhs (by gcongr))
@@ -612,7 +600,7 @@ theorem mcdiarmid_holder_normed_confidence_bound_of_half_le {Ω : Type*} [Measur
     let Cq : ℝ := (L ^ q * ∑ k : Fin n,
       (2 : ℝ) ^ (α * q) * ∫ ω, ‖Z k ω‖ ^ (α * q) ∂P) ^ (1 / q)
     1 - u ≤ P.real {ω | ‖f (fun i ↦ Z i ω) - ∫ ω', f (fun i ↦ Z i ω') ∂P‖ ≤
-      D * σ * Real.sqrt (2 * Real.log (2 / u)) + fnLinConst q D * Cq * (2 / u) ^ (1 / q)} := by
+      D * σ * Real.sqrt (2 * Real.log (2 / u)) + fnConst q D * Cq * (2 / u) ^ (1 / q)} := by
   have hmax2 : max (2 : ℝ) ((2 : ℝ) ^ (2 * α)) = (2 : ℝ) ^ (2 * α) :=
     max_eq_right (by simpa only [Real.rpow_one] using
       Real.rpow_le_rpow_of_exponent_le one_le_two hα2)
@@ -640,15 +628,9 @@ theorem mcdiarmid_holder_normed_confidence_bound_of_three_lt {Ω : Type*} [Measu
     let Cq : ℝ := (L ^ q * ∑ k : Fin n,
       (2 : ℝ) ^ (α * q) * ∫ ω, ‖Z k ω‖ ^ (α * q) ∂P) ^ (1 / q)
     1 - u ≤ P.real {ω | ‖f (fun i ↦ Z i ω) - ∫ ω', f (fun i ↦ Z i ω') ∂P‖ ≤
-      D * σ * Real.sqrt (2 * Real.log (2 / u)) + fnConst q D * Cq * (2 / u) ^ (1 / q)} := by
-  intro σ Cq
-  have hCq_nn : 0 ≤ Cq := Real.rpow_nonneg (mul_nonneg (Real.rpow_nonneg hL q)
-    (Finset.sum_nonneg fun k _ ↦ mul_nonneg (Real.rpow_nonneg zero_le_two _)
-      (integral_nonneg fun _ ↦ Real.rpow_nonneg (norm_nonneg _) _))) _
-  have hcle := fnLinConst_le_fnConst_of_three_lt hq (IsTwoSmoothWith.one_le_const E D)
-  have h2u_nn : 0 ≤ (2 / u) ^ (1 / q) := Real.rpow_nonneg (div_pos two_pos hu.1).le _
-  exact (mcdiarmid_holder_normed_confidence_bound_of_half_le (D := D) hindep hZm hf_sm hα hα2 hL
-    (by linarith) hu hhold hZ_aq).trans (measureReal_le_of_le_rhs (by gcongr))
+      D * σ * Real.sqrt (2 * Real.log (2 / u)) + fnConst q D * Cq * (2 / u) ^ (1 / q)} :=
+  mcdiarmid_holder_normed_confidence_bound_of_half_le (D := D) hindep hZm hf_sm hα hα2 hL
+    (by linarith) hu hhold hZ_aq
 
 /-! ### Joint intended-domain non-vacuity witness on non-Hilbert `L^4` -/
 

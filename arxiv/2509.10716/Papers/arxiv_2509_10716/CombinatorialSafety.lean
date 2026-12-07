@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pio Ong, Haejoon Lee, Tamas G. Molnar,
    Dimitra Panagou, Aaron D. Ames, "Combinatorial Control Barrier Functions: Nested Boolean and
-   p-choose-r Compositions of Safety Constraints", arXiv:2509.10716 (v1),
+   p-choose-r Compositions of Safety Constraints", arXiv:2509.10716 (v2),
    https://arxiv.org/abs/2509.10716, DOI: https://doi.org/10.1109/LCSYS.2025.3640191. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ public import Papers.arxiv_2509_10716.SortingAndCombinatorialCBF
 Formalizes the nonsmooth subgradient and order-statistic chain-rule proof of Theorem 1
 (Combinatorial Safety), almost-everywhere differentiability for Eq. (17) via Rademacher's theorem,
 the extended class-$\mathcal{K}$ Dini comparison lemma, and closed-loop forward invariance from
-Section III of Ong, Lee, Molnar, Panagou, and Ames (`arXiv:2509.10716v1`):
+Section III of Ong, Lee, Molnar, Panagou, and Ames (`arXiv:2509.10716v2`):
 
 1. **Nonsmooth Subgradient and Order-Statistic Chain Rule (Proof of Theorem 1, p. 3)**:
    - Active gradient convex hull (`activeGradConvexHull`) bridged to

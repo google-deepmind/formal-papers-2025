@@ -1,5 +1,7 @@
 # On the Addressability Problem on CSS Codes (`arXiv:2502.13889v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Jérôme Guyot and Samuel Jaques, *On the Addressability Problem on CSS Codes* (2025 preprint `arXiv:2502.13889v1`; journal version published in *Quantum* in 2026, DOI `10.22331/q-2026-06-30-2145`).
 
 All definitions, propositions, lemmas, theorems, corollaries, worked examples, remarks, and algorithms from `main.tex` (`arXiv:2502.13889v1`) are formalized inside `namespace Papers.arxiv_2502_13889`, proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and exported through `Papers/arxiv_2502_13889.lean`. Nine localized source-statement discrepancies identified during formalization are documented in `## Formalization Notes` below, each accompanied by a compiling counterexample theorem and a sharp repaired theorem proved under standard Lean axioms.

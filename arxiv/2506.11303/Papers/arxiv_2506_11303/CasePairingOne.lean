@@ -1,5 +1,14 @@
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Yoav Segev, "Two axes in non-associative
+   algebras with a Frobenius form", arXiv:2506.11303v6, https://arxiv.org/abs/2506.11303v6.
+   Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
+   provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import Papers.arxiv_2506_11303.IdentityHalfZero
 
 import Mathlib.Tactic.LinearCombination
@@ -11,39 +20,39 @@ Proof that for two primitive axes `a` and `b` of Jordan type $1/2$ in a commutat
 algebra equipped with a Frobenius bilinear form over a field of characteristic $\ne 2$ satisfying
 $B(a, b) = 1$, the commutator $[L_a, L_b]$ is a derivation of `A` whenever either $b_0 = 0$ or
 $\mathrm{char}\, K \ne 3$, together with the Section 8 auxiliary identities, proved under standard
-Lean axioms. This module formalizes Section 8 (`\eqref{eqSI}`, `\label{lemab11}`, `\label{claim1}`,
-`\label{lem 8.5}`, `\label{fact7}`, `\label{ab12}`) and the corresponding introductory theorem
-(lines 422–432) of Yoav Segev, *Two axes in non-associative algebras with a Frobenius form*
-(`arXiv:2506.11303`, `Yoav261final.tex`, https://arxiv.org/abs/2506.11303).
+Lean axioms. This module formalizes Section 8 (Equation (8.1), Lemmas 8.2–8.5, Theorem 8.1)
+and the corresponding introductory theorem Theorem 1.6 (lines 422–432) of Yoav Segev, *Two axes
+in non-associative algebras with a Frobenius form* (`arXiv:2506.11303v6`, `Yoav261final.tex`,
+https://arxiv.org/abs/2506.11303v6).
 
 ## Main declarations
 
-- Specialization of the summary identities to $B(a, b) = 1$ (`\eqref{eqSI}`):
+- Specialization of the summary identities to $B(a, b) = 1$ (Equation (8.1)):
   `eqSI_part1`, `eqSI_part2`, `eqSI_part3`, `eqSI_part4a`, `eqSI_part4b`, `eqSI_part5a`,
   `eqSI_part5b`, `eqSI_part6`, `eqSI_part7a`, `eqSI_part7b`, `eqSI_part8`
-- Lemma 8.2 (`\label{lemab11}`): `lemab11_part1`, `lemab11_part2`, `lemab11_part3`,
+- Lemma 8.2: `lemab11_part1`, `lemab11_part2`, `lemab11_part3`,
   `lemab11_part4`, `lemab11_part5`, `lemab11_part6`
-- Lemma 8.3 (`\label{claim1}`): `claim1_part1`, `claim1_part2`, `claim1_part3`, `claim1_part4`,
+- Lemma 8.3: `claim1_part1`, `claim1_part2`, `claim1_part3`, `claim1_part4`,
   `claim1_part5`, `claim1_part6`, `claim1_part7i`, `claim1_part7ii`, `claim1_part7iii`
-- Lemma 8.4 (`\label{lem 8.5}`): `lem_8_5`
-- Lemma 8.5 (`\label{fact7}`): `fact7_part1`, `fact7_part2`, `fact7_part3`, `fact7_part4i`,
+- Lemma 8.4: `lem_8_5`
+- Lemma 8.5: `fact7_part1`, `fact7_part2`, `fact7_part3`, `fact7_part4i`,
   `fact7_part4ii`, `fact7_part5i`, `fact7_part5ii`, `fact7_part5iii`
-- Theorem 8.1 (`\label{ab12}`) and Intro Theorem (lines 422–432):
+- Theorem 8.1 and Theorem 1.6 (lines 422–432):
   `thm_ab12_part1`, `thm_ab12_part2i`, `thm_ab12_part2ii`, `thm_ab12_part2_derivation`
 
 ## Source correspondence
 
 - `Yoav261final.tex`:
-  - Section 8, Equation `\eqref{eqSI}` (lines 6112–6124) — `eqSI_part1` through `eqSI_part8`
-  - Section 8, Lemma 8.2 (`\label{lemab11}`, lines 6156–6257) — `lemab11_part1` through
+  - Section 8, Equation (8.1) (lines 6112–6124) — `eqSI_part1` through `eqSI_part8`
+  - Section 8, Lemma 8.2 (lines 6156–6257) — `lemab11_part1` through
     `lemab11_part6`
-  - Section 8, Lemma 8.3 (`\label{claim1}`, lines 6270–6434) — `claim1_part1` through
+  - Section 8, Lemma 8.3 (lines 6270–6434) — `claim1_part1` through
     `claim1_part7iii`
-  - Section 8, Lemma 8.4 (`\label{lem 8.5}`, lines 6437–6445) — `lem_8_5`
-  - Section 8, Lemma 8.5 (`\label{fact7}`, lines 6448–6563) — `fact7_part1` through
+  - Section 8, Lemma 8.4 (lines 6437–6445) — `lem_8_5`
+  - Section 8, Lemma 8.5 (lines 6448–6563) — `fact7_part1` through
     `fact7_part5iii`
-  - Section 8, Theorem 8.1 (`\label{ab12}`, lines 6067–6096, 6258–6265, 6564–6569) and Section 1,
-    Theorem (lines 422–432) — `thm_ab12_part1`, `thm_ab12_part2i`, `thm_ab12_part2ii`,
+  - Section 8, Theorem 8.1 (lines 6067–6096, 6258–6265, 6564–6569) and Section 1,
+    Theorem 1.6 (lines 422–432) — `thm_ab12_part1`, `thm_ab12_part2i`, `thm_ab12_part2ii`,
     `thm_ab12_part2_derivation`
 -/
 
@@ -91,7 +100,7 @@ private lemma one_ne_four_inv {K : Type*} [Field K] [NeZero (2 : K)]
       _ = 0 := sub_self 1
   exact three_ne_zero_of_ringChar_ne_three hchar3 h3
 
-/-! ### 1. Equation `\eqref{eqSI}`: Summary identities when $B(a, b) = 1$ -/
+/-! ### 1. Equation (8.1): Summary identities when $B(a, b) = 1$ -/
 
 section EqSI
 
@@ -371,7 +380,7 @@ private lemma lemma120_part3_zeroPart_of_eq_one {B : LinearMap.BilinForm K A}
 
 end PrivateHelpers
 
-/-! ### 2. Lemma 8.2 (`\label{lemab11}`): Half-half identities when $B(a, b) = 1$ -/
+/-! ### 2. Lemma 8.2: Half-half identities when $B(a, b) = 1$ -/
 
 section Lemab11
 
@@ -561,7 +570,7 @@ theorem lemab11_part6 {B : LinearMap.BilinForm K A} (hB : IsFrobeniusForm B)
 
 end Lemab11
 
-/-! ### 3. Lemma 8.3 (`\label{claim1}`) and Lemma 8.4 (`\label{lem 8.5}`) -/
+/-! ### 3. Lemma 8.3 and Lemma 8.4 -/
 
 section Claim1AndLem85
 
@@ -945,7 +954,7 @@ theorem lem_8_5 {B : LinearMap.BilinForm K A} (hB : IsFrobeniusForm B)
 
 end Claim1AndLem85
 
-/-! ### 4. Lemma 8.5 (`\label{fact7}`) -/
+/-! ### 4. Lemma 8.5 -/
 
 section Fact7
 
@@ -1203,7 +1212,7 @@ theorem fact7_part5iii {B : LinearMap.BilinForm K A} (hB : IsFrobeniusForm B)
 
 end Fact7
 
-/-! ### 5. Theorem 8.1 (`\label{ab12}`) and Introduction Theorem (lines 422–432) -/
+/-! ### 5. Theorem 8.1 and Theorem 1.6 (lines 422–432) -/
 
 section TheoremAb12
 

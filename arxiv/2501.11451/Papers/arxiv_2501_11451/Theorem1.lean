@@ -538,7 +538,7 @@ private lemma thm1_ray_radon_on_diskCcSet (d : ℕ → Discretization)
     Real.sqrt (32 * Real.pi) + M_op * Real.sqrt Real.pi ≤ K₁) hε₁_pos.le
   linarith
 
-/-- Theorem 1, Part 1 (`\eqref{equ_thm_ray_radon}`, tag `(\mathrm{conv}^{\mathrm{rd}})`): under
+/-- Theorem 1, Part 1 (`SSVM_minipaper.tex:761`, tag `(\mathrm{conv}^{\mathrm{rd}})`): under
 componentwise vanishing resolution $\delta^n \to 0$ and the upper resolution balance
 $\delta_s^n / \delta_x^n < c$, the ray-driven forward operators converge strongly to
 $\mathcal{R}$ on $L^2(\Omega)$. -/
@@ -794,10 +794,9 @@ private lemma tendsto_convBackproj_on_sinoCcSet
     nlinarith [hε₀_pos]
   linarith
 
-/-- Theorem 1, Part 2 (`\eqref{equ_thm_ray_estimate_backprojeciton}`, tag
-`(\mathrm{conv}^{\mathrm{rd*}})`): under componentwise vanishing resolution $\delta^n \to 0$ and
-$\delta_s^n / \delta_x^n \to 0$, the ray-driven backprojections converge strongly to
-$\mathcal{R}^*$ on $L^2(\mathcal{S})$. -/
+/-- Theorem 1, Part 2 (`SSVM_minipaper.tex:766`, tag `(\mathrm{conv}^{\mathrm{rd*}})`): under
+componentwise vanishing resolution $\delta^n \to 0$ and $\delta_s^n / \delta_x^n \to 0$, the
+ray-driven backprojections converge strongly to $\mathcal{R}^*$ on $L^2(\mathcal{S})$. -/
 theorem thm1_ray_backproj_tendsto
     (d : ℕ → Discretization)
     (hdx : Tendsto (fun n ↦ (d n).δx) atTop (𝓝 0))
@@ -848,10 +847,10 @@ theorem thm1_ray_backproj_tendsto
         (by rw [show (d n).δs * (Real.sqrt 2 / (d n).δx) =
           Real.sqrt 2 * ((d n).δs / (d n).δx) by ring]; exact herr.le)) hv
 
-/-- Theorem 1, Part 3 (`\eqref{equ_thm_pixel_backprojection}`, tag
-`(\mathrm{conv}^{\mathrm{pd*}})`): under componentwise vanishing resolution $\delta^n \to 0$ and
-the lower resolution balance $\delta_x^n / \delta_s^n \le c$, the pixel-driven backprojections
-converge strongly to $\mathcal{R}^*$ on $L^2(\mathcal{S})$. -/
+/-- Theorem 1, Part 3 (`SSVM_minipaper.tex:771`, tag `(\mathrm{conv}^{\mathrm{pd*}})`): under
+componentwise vanishing resolution $\delta^n \to 0$ and the lower resolution balance
+$\delta_x^n / \delta_s^n \le c$, the pixel-driven backprojections converge strongly to
+$\mathcal{R}^*$ on $L^2(\mathcal{S})$. -/
 theorem thm1_pixel_backproj_tendsto
     (d : ℕ → Discretization)
     (hdx : Tendsto (fun n ↦ (d n).δx) atTop (𝓝 0))

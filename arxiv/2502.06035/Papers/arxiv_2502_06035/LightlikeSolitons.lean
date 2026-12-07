@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yun Yang, "Geometric flows and
-   space-periodic solitons on the light-cone", arXiv:2502.06035,
+   space-periodic solitons on the light-cone", arXiv:2502.06035v1,
    https://arxiv.org/abs/2502.06035, DOI: https://doi.org/10.1016/j.jde.2026.114666. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -42,24 +42,24 @@ import Mathlib.Tactic.Ring
 # Solitons Rotating Around a Light-Like Axis on the Minkowski Light-Cone
 
 This module formalizes Section 4.2 ("Solitons rotating around a light-like axis") of the source
-paper through Proposition 4.9 and Remarks 4.8–4.9, under standard Lean axioms. (Proposition 4.10
-and Corollary 4.11 are formalized in `Papers.arxiv_2502_06035.LightlikeSolitonBounds`.)
+paper through Proposition 4.11 and Remarks 4.12–4.13, under standard Lean axioms. (Proposition 4.14
+and Corollary 4.15 are formalized in `Papers.arxiv_2502_06035.LightlikeSolitonBounds`.)
 
 ## Main declarations
 
-* Proposition 4.9: `lightlike_soliton_mu_zero_and_profile`,
+* Proposition 4.11: `lightlike_soliton_mu_zero_and_profile`,
   `lightlike_soliton_axis_pos_of_periodic`, `lightlike_profile_deriv_one`,
   `lightlike_profile_deriv_two`.
-* `μ = 0` period and Remark 4.8: `solitonPeriod_mu_zero_eq`,
+* `μ = 0` period and Remark 4.12: `solitonPeriod_mu_zero_eq`,
   `lightlike_zero_kg_point`, `lightlike_zero_kg_eq_point`.
-* Explicit global `C^∞` `μ = 0` soliton and Remark 4.9: `lightlikeCurvature`, `lightlikeIntegral`,
+* Explicit global `C^∞` `μ = 0` soliton and Remark 4.13: `lightlikeCurvature`, `lightlikeIntegral`,
   `lightlikePsi`, `lightlikeCurve`, `lightlikeTheta`, `isLightConeSolitonCurve_lightlikeCurve`,
   `lightlikeCurve_add_period`, `lightlikePsi_eq_legendrePi`.
 
 ## Source correspondence
 
-* `cfc250204.tex` (`arXiv:2502.06035`): Section 4.2,
-  Proposition 4.9, and Remarks 4.8–4.9.
+* `cfc250204.tex` (`arXiv:2502.06035v1`): Section 4.2,
+  Proposition 4.11, and Remarks 4.12–4.13.
 -/
 
 public section
@@ -79,7 +79,7 @@ private lemma lorentzInner3_smul_lightlikeAxis (c : ℝ) :
 private lemma cos_eq_one_of_mul_zero {c p : ℝ} (hp : 0 < p) (h : (1 - c) * p = 0) : c = 1 :=
   (mul_eq_zero.mp h).elim (fun h1 ↦ by linarith) (fun h2 ↦ absurd h2 hp.ne')
 
-/-! ### 1. Proposition 4.9 and differentiated polar profile identities -/
+/-! ### 1. Proposition 4.11 and differentiated polar profile identities -/
 
 /-- Equivalence between the light-like axis soliton equation with parameter `b ≠ 0` and the
 ambient Killing field `killingLightlike`:
@@ -100,7 +100,7 @@ theorem lightlike_axis_iff_killingLightlike {r T : ℝ → Fin 3 → ℝ} {kg : 
       neg_smul, neg_neg] at h'
     exact h'
 
-/-- Proposition 4.9: if a soliton on `LC*` with polar lift `(ψ, θ)` and `C³`
+/-- Proposition 4.11: if a soliton on `LC*` with polar lift `(ψ, θ)` and `C³`
 curvature `k_g` rotates around the light-like axis `(1, 1, 0)` with parameter `b > 0`, then
 `k_g` solves the stationary KdV soliton ODE with `μ = 0` and `(1 - cos θ) ψ = -b k_g`. -/
 theorem lightlike_soliton_mu_zero_and_profile {r T Y : ℝ → Fin 3 → ℝ} {kg ψ θ : ℝ → ℝ} {b : ℝ}
@@ -200,7 +200,7 @@ theorem lightlike_profile_deriv_two {r : ℝ → Fin 3 → ℝ} {kg ψ θ : ℝ 
     ext t; exact lightlike_profile_deriv_one hLift hkg1 hprof t
   rw [← (hsind.add (hcosd.mul hψdd)).unique hR]; ring
 
-/-! ### 2. `μ = 0` period formula and Remark 4.8 -/
+/-! ### 2. `μ = 0` period formula and Remark 4.12 -/
 
 /-- When `μ = 0`, the three-real-root condition `HasThreeRealCubicRoots lam 0` reduces to
 `0 < lam`. -/
@@ -224,7 +224,7 @@ theorem solitonPeriod_mu_zero_eq {lam : ℝ} (hlam : 0 < lam) :
       show (-√lam) * 0 * √lam = 0 by ring] at hint
     simpa [sub_zero] using hint
 
-/-- Remark 4.8: along a light-like soliton with `(1 - cos θ) ψ = -b k_g`
+/-- Remark 4.12: along a light-like soliton with `(1 - cos θ) ψ = -b k_g`
 (`b > 0`, `λ > 0`, `μ = 0`), every point `s` where `k_g(s) = 0` satisfies `cos θ(s) = 1`
 (so `θ(s) = 2 k π`), `sin θ(s) = 0`, `(k_g)_s(s) = 0`, `(k_g)_{ss}(s) = -λ / 2`,
 `ψ(s) = 2 / (b λ)`, and `r(s) = lightConePolar (2 / (b λ)) 0`. -/
@@ -255,7 +255,7 @@ theorem lightlike_zero_kg_point {r : ℝ → Fin 3 → ℝ} {kg ψ θ : ℝ → 
   rw [hLift.eq_polar s, hψval]
   ext i; rcases fin3_cases i with rfl | rfl | rfl <;> simp [hcos1, hsin0]
 
-/-- Remark 4.8 coincidence corollary: all zeros of `k_g` along a light-like soliton map to the
+/-- Remark 4.12 coincidence corollary: all zeros of `k_g` along a light-like soliton map to the
 same point `vec3 (2 / (b * lam)) (2 / (b * lam)) 0` on `LC*`. -/
 theorem lightlike_zero_kg_eq_point {r : ℝ → Fin 3 → ℝ} {kg ψ θ : ℝ → ℝ} {b lam s₁ s₂ : ℝ}
     (hb : 0 < b) (hlam : 0 < lam) (hLift : HasPolarLift r ψ θ)
@@ -265,7 +265,7 @@ theorem lightlike_zero_kg_eq_point {r : ℝ → Fin 3 → ℝ} {kg ψ θ : ℝ �
   rw [(lightlike_zero_kg_point hb hlam hLift hODE hprof h1).2.2.2.2.2.2,
     (lightlike_zero_kg_point hb hlam hLift hODE hprof h2).2.2.2.2.2.2]
 
-/-! ### 3. Explicit global smooth `μ = 0` soliton and Remark 4.9 -/
+/-! ### 3. Explicit global smooth `μ = 0` soliton and Remark 4.13 -/
 
 /-- The `μ = 0` Jacobi `sn²` curvature profile `k_g(s) = -√λ (1 - sn²((√(2√λ)/2) s, √(1/2)))`. -/
 noncomputable def lightlikeCurvature (lam s : ℝ) : ℝ :=
@@ -663,7 +663,7 @@ theorem lightlikePsi_mul_one_sub_cos {lam : ℝ} (hlam : 0 < lam) (s : ℝ) :
   have h1 := congrFun (lightlikeCurve_eq_lightConePolar hlam s) 1
   simp only [lightlikeCurve_apply, vec3_one, lightConePolar_one] at h1; linarith
 
-/-- Half-angle sine-squared identity (Section 4.2, Remark 4.9):
+/-- Half-angle sine-squared identity (Section 4.2, Remark 4.13):
 `ψ(s) sin²((1/2) ∫₀ˢ ψ(t)⁻¹ dt + π/2) = -k_g(s)`. -/
 theorem lightlikePsi_mul_sin_sq_half_angle {lam : ℝ} (hlam : 0 < lam) (s : ℝ) :
     lightlikePsi lam s *
@@ -879,7 +879,7 @@ theorem lightlikeIntegral_add_deriv_div_eq_half_integral_inv {lam s : ℝ} (hlam
   have hF0 : F 0 = 0 := by simp [F, lightlikeIntegral_zero, deriv_lightlikeCurvature_zero hlam]
   linarith
 
-/-- Remark 4.9 (first explicit formula, for `0 ≤ s < T / 2`):
+/-- Remark 4.13 (first explicit formula, for `0 ≤ s < T / 2`):
 `ψ(s) = -(1 + (1 / 4) (∫₀ˢ (k_g(t))⁻¹ dt)²) k_g(s)`. -/
 theorem lightlikePsi_eq_integral_inv_kg {lam s : ℝ} (hlam : 0 < lam)
     (hs0 : 0 ≤ s) (hsT : s < solitonPeriod (-√lam) 0 (√lam) / 2) :
@@ -984,7 +984,7 @@ theorem integral_inv_lightlikeCurvature_eq_legendrePi {lam s : ℝ} (hlam : 0 < 
   have hG0 : G 0 = 0 := by simp [G, jacobiAm_zero, legendrePi_zero]
   rw [hG0, sub_zero] at hftc; exact hftc
 
-/-- Remark 4.9 (`\Pi` formula for `0 ≤ s < T / 2`, with `x₁ = -√λ`):
+/-- Remark 4.13 (`Π` formula for `0 ≤ s < T / 2`, with `x₁ = -√λ`):
 `ψ(s) = -(1 - (1 / (2 x₁³)) Π(am((√(-x₁) / √2) s, √(1/2)), √(1/2), 1)²) * x₁ (1 - sn²(...))`. -/
 theorem lightlikePsi_eq_legendrePi {lam s : ℝ} (hlam : 0 < lam)
     (hs0 : 0 ≤ s) (hsT : s < solitonPeriod (-√lam) 0 (√lam) / 2) :

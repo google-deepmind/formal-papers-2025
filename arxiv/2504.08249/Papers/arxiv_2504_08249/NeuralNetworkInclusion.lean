@@ -42,15 +42,14 @@ Barrier Function-Based Safe Controllers* (`arXiv:2504.08249v1`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2504.08249v1`), Section 3.1
-  (`\label{sec:reachability}`, lines 206–236):
-  - Eq. (4) (`\label{eq:NN}`) and slope-bounded diagonal activations (ReLU, leaky ReLU, sigmoid):
+- `main.tex` (`arXiv:2504.08249v1`), Section 3.1 (lines 206–236):
+  - Eq. (4) and slope-bounded diagonal activations (ReLU, leaky ReLU, sigmoid):
     `FeedforwardNN`, `FeedforwardNN.eval`, `IsSlopeBoundedActivation`,
     `relu_isSlopeBoundedActivation`, `leakyRelu_isSlopeBoundedActivation`,
     `sigmoid_isSlopeBoundedActivation`, `FeedforwardNN.exists_lipschitzWith`.
-  - Eq. (5) (`\label{eq:general-system-N}`) and reachable sets $\mathcal{R}_{\mathrm{nn}}(t,
+  - Eq. (5) and reachable sets $\mathcal{R}_{\mathrm{nn}}(t,
     \mathcal{X}_0)$: `nnControlledField`, `nnReachSet`, `locallyLipschitzOn_nnControlledField`.
-  - Localized interval inclusion maps and Eq. (6) (`\label{eq:crown}`): `InclusionMap`,
+  - Localized interval inclusion maps and Eq. (6): `InclusionMap`,
     `MatrixInclusionMap`, `AffineEnclosure`, `IsInclusionOn`, `IsMatrixInclusionOn`,
     `IsAffineEnclosureOn`, `AffineEnclosure.toInclusionMap`, `IsAffineEnclosureOn.toInclusionOn`.
 -/
@@ -139,7 +138,7 @@ def IsSlopeBoundedActivation {d : ℕ} (Φ : (Fin d → ℝ) → (Fin d → ℝ)
 theorem isSlopeBoundedActivation_def {d : ℕ} (Φ : (Fin d → ℝ) → (Fin d → ℝ)) :
     IsSlopeBoundedActivation Φ = (∃ σ : Fin d → ℝ → ℝ, (∀ z j, Φ z j = σ j (z j)) ∧
       ∀ j x y, x ≠ y → 0 ≤ (σ j x - σ j y) / (x - y) ∧ (σ j x - σ j y) / (x - y) ≤ 1) := by rfl
-@[simp, grind =] theorem isSlopeBoundedActivation_iff {d : ℕ} {Φ : (Fin d → ℝ) → (Fin d → ℝ)} :
+@[grind =] theorem isSlopeBoundedActivation_iff {d : ℕ} {Φ : (Fin d → ℝ) → (Fin d → ℝ)} :
     IsSlopeBoundedActivation Φ ↔ ∃ σ : Fin d → ℝ → ℝ, (∀ z j, Φ z j = σ j (z j)) ∧
       ∀ j x y, x ≠ y → 0 ≤ (σ j x - σ j y) / (x - y) ∧ (σ j x - σ j y) / (x - y) ≤ 1 := Iff.rfl
 
@@ -148,9 +147,9 @@ def FeedforwardNN.HasSlopeBoundedActivations {n m H : ℕ} (nn : FeedforwardNN n
   ∀ i : Fin H, IsSlopeBoundedActivation (nn.activations i)
 
 theorem FeedforwardNN.hasSlopeBoundedActivations_def {n m H : ℕ} (nn : FeedforwardNN n m H) :
-    nn.HasSlopeBoundedActivations = ∀ i : Fin H, IsSlopeBoundedActivation (nn.activations i) := by
-      rfl
-@[simp, grind =] theorem FeedforwardNN.hasSlopeBoundedActivations_iff {n m H : ℕ}
+    nn.HasSlopeBoundedActivations = ∀ i : Fin H, IsSlopeBoundedActivation (nn.activations i) :=
+  by rfl
+@[grind =] theorem FeedforwardNN.hasSlopeBoundedActivations_iff {n m H : ℕ}
     {nn : FeedforwardNN n m H} :
     nn.HasSlopeBoundedActivations ↔ ∀ i : Fin H, IsSlopeBoundedActivation (nn.activations i) :=
   Iff.rfl
@@ -321,7 +320,7 @@ def nnReachSet {n : ℕ} (φ_nn : ℝ → (Fin n → ℝ) → (Fin n → ℝ)) (
 
 theorem nnReachSet_def {n : ℕ} (φ_nn : ℝ → (Fin n → ℝ) → (Fin n → ℝ)) (t : ℝ)
     (X₀ : Set (Fin n → ℝ)) : nnReachSet φ_nn t X₀ = ODE.reachSetAt φ_nn t X₀ := by rfl
-@[simp, grind =] theorem mem_nnReachSet_iff {n : ℕ} {φ_nn : ℝ → (Fin n → ℝ) → (Fin n → ℝ)}
+@[grind =] theorem mem_nnReachSet_iff {n : ℕ} {φ_nn : ℝ → (Fin n → ℝ) → (Fin n → ℝ)}
     {t : ℝ} {X₀ : Set (Fin n → ℝ)} {y : Fin n → ℝ} :
     y ∈ nnReachSet φ_nn t X₀ ↔ ∃ x₀ ∈ X₀, φ_nn t x₀ = y := ODE.mem_reachSetAt_iff
 
@@ -434,7 +433,7 @@ theorem isInclusionOn_def {n p : ℕ} (D : InclusionMap n p) (d : (Fin n → ℝ
       (∀ u v, Y_lo ≤ u → u ≤ v → v ≤ Y_hi →
         ∀ x ∈ Set.Icc u v, D.lo u v ≤ d x ∧ d x ≤ D.hi u v) := by rfl
 
-@[simp, grind =] theorem isInclusionOn_iff {n p : ℕ} {D : InclusionMap n p}
+@[grind =] theorem isInclusionOn_iff {n p : ℕ} {D : InclusionMap n p}
     {d : (Fin n → ℝ) → (Fin p → ℝ)} {Y_lo Y_hi : Fin n → ℝ} : IsInclusionOn D d Y_lo Y_hi ↔
       ∀ u v, Y_lo ≤ u → u ≤ v → v ≤ Y_hi →
         ∀ x ∈ Set.Icc u v, D.lo u v ≤ d x ∧ d x ≤ D.hi u v := Iff.rfl
@@ -447,7 +446,7 @@ theorem isGlobalInclusion_def {n p : ℕ} (D : InclusionMap n p) (d : (Fin n →
     IsGlobalInclusion D d =
       (∀ u v, u ≤ v → ∀ x ∈ Set.Icc u v, D.lo u v ≤ d x ∧ d x ≤ D.hi u v) := by rfl
 
-@[simp, grind =] theorem isGlobalInclusion_iff {n p : ℕ} {D : InclusionMap n p}
+@[grind =] theorem isGlobalInclusion_iff {n p : ℕ} {D : InclusionMap n p}
     {d : (Fin n → ℝ) → (Fin p → ℝ)} : IsGlobalInclusion D d ↔
       ∀ u v, u ≤ v → ∀ x ∈ Set.Icc u v, D.lo u v ≤ d x ∧ d x ≤ D.hi u v := Iff.rfl
 
@@ -467,7 +466,7 @@ theorem isMatrixInclusionOn_def {n m : ℕ} (G : MatrixInclusionMap n m)
     IsMatrixInclusionOn G g Y_lo Y_hi = (∀ u v, Y_lo ≤ u → u ≤ v → v ≤ Y_hi →
       ∀ x ∈ Set.Icc u v, ∀ i j, G.lo u v i j ≤ g x i j ∧ g x i j ≤ G.hi u v i j) := by rfl
 
-@[simp, grind =] theorem isMatrixInclusionOn_iff {n m : ℕ} {G : MatrixInclusionMap n m}
+@[grind =] theorem isMatrixInclusionOn_iff {n m : ℕ} {G : MatrixInclusionMap n m}
     {g : (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ} {Y_lo Y_hi : Fin n → ℝ} :
     IsMatrixInclusionOn G g Y_lo Y_hi ↔ ∀ u v, Y_lo ≤ u → u ≤ v → v ≤ Y_hi →
       ∀ x ∈ Set.Icc u v, ∀ i j, G.lo u v i j ≤ g x i j ∧ g x i j ≤ G.hi u v i j := Iff.rfl
@@ -484,7 +483,7 @@ theorem isAffineEnclosureOn_def {n m : ℕ} (A : AffineEnclosure n m)
       ∀ x ∈ Set.Icc u v,
         A.slope u v *ᵥ x + A.dLo u v ≤ N x ∧ N x ≤ A.slope u v *ᵥ x + A.dHi u v) := by rfl
 
-@[simp, grind =] theorem isAffineEnclosureOn_iff {n m : ℕ} {A : AffineEnclosure n m}
+@[grind =] theorem isAffineEnclosureOn_iff {n m : ℕ} {A : AffineEnclosure n m}
     {N : (Fin n → ℝ) → (Fin m → ℝ)} {Y_lo Y_hi : Fin n → ℝ} :
     IsAffineEnclosureOn A N Y_lo Y_hi ↔ ∀ u v, Y_lo ≤ u → u ≤ v → v ≤ Y_hi →
       ∀ x ∈ Set.Icc u v,

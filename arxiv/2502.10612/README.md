@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2502.10612v1`: *Hamiltonian Cycles in Signed and Multisigned Complete Graphs*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 - In §3 Lemma 3.1, vertex indices in $v_1, \dots, v_n$ are interpreted cyclically modulo $n$ (`cycSucc` on `Fin n`, so $v_{n+1} = v_1$ when $j = n$), matching the statement's condition that $j > i$ and $v_i, v_{i+1}, v_j, v_{j+1}$ are distinct.

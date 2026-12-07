@@ -17,7 +17,7 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 # Regularity, Moment Bounds, and Strong Convexity Consequences
 
 Consequences of Assumptions 1–3 and the gradient-shrinkage model from "Why Does Stochastic
-Gradient Descent Slow Down in Low-Precision Training?" (`arXiv:2508.07142v1`, Sections 3–4 and
+Gradient Descent Slow Down in Low-Precision Training?" (`arXiv:2508.07142v4`, Sections 3–4 and
 Appendix).
 
 ## Main declarations
@@ -44,7 +44,7 @@ Appendix).
 
 From `contents/3-analysis.tex`,
 `contents/4-theory.tex`, and
-`contents/appendix.tex` (`arXiv:2508.07142v1`):
+`contents/appendix.tex` (`arXiv:2508.07142v4`):
 
 * `contents/4-theory.tex` `\label{assum1}`: `smooth_quadratic_upper_bound`.
 * `contents/4-theory.tex` `\label{assum2}` and

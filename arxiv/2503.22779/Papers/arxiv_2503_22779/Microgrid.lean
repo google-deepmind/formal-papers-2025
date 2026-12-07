@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Junkai Hu, Li Xia, "Policy Optimization and
    Multi-agent Reinforcement Learning for Mean-variance Team Stochastic Games", arXiv:2503.22779
-   (v1), https://arxiv.org/abs/2503.22779v1. Original paper copyright (c) 2025 the author(s),
+   (v3), https://arxiv.org/abs/2503.22779v3. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ This module builds on `Papers.arxiv_2503_22779.StorageInvariance` to formalize t
 microgrid system (MMS) energy management model, concrete wind (`P_g`) and demand load (`P_d`)
 Markov transition matrices, Scenario 1 reducibility under deterministic zero discharge, and an
 ergodic three-microgrid witness from Section 5 and Appendix C of
-`main.tex` (`arXiv:2503.22779v1`) under standard Lean axioms.
+`main.tex` (`arXiv:2503.22779v3`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ ergodic three-microgrid witness from Section 5 and Appendix C of
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2503.22779v1`), Section `\label{sec:exp_results}`,
+`main.tex` (`arXiv:2503.22779v3`), Section `\label{sec:exp_results}`,
 Subsection `\label{sec:exp_model based}`, Figure `\label{fig:networked microgrids}`
 (`networked-grids.eps`), and Appendix `\label{sec:app_setting_details}`:
 * Tables `\label{tab:state_para}` and `\label{tab:action_c}`: `windPowerMW`, `demandLoadMW`,

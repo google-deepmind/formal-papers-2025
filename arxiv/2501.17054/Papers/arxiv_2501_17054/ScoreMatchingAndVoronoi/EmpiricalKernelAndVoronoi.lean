@@ -55,15 +55,15 @@ kernel formulation") of `reverse_diff.tex` (`arXiv:2501.17054`):
 ## Source correspondence
 
 `reverse_diff.tex`:
-*  (compiled Section 4):
-  *  (`\eqref{eq:rho_0_exp}`, `\eqref{eq:x0_empirical}`,
-    `\eqref{eq:alpha_i}`): `TauCeti.Probability.empiricalMeasureOfFintype`,
+* Section 4.5 (Overfitting regime and kernel formulation):
+  * Proposition 4.4 (Eq. (4.35), Eq. (4.36), Eq. (4.37)):
+    `TauCeti.Probability.empiricalMeasureOfFintype`,
     `empiricalKernelWeight`, `isSimplexWeightOn_empiricalKernelWeight`,
     `ouExpectedOrigin_empiricalMeasureOfFintype`.
-  * `\eqref{eq:softmax_representation}`: `empiricalKernelWeight_eq_softmax`.
-  * `\eqref{eq:weight_t_large}`: `tendsto_empiricalKernelWeight_atTop`,
+  * Eq. (4.39): `empiricalKernelWeight_eq_softmax`.
+  * Eq. (4.40): `tendsto_empiricalKernelWeight_atTop`,
     `tendsto_ouExpectedOrigin_empiricalMeasureOfFintype_atTop`.
-  * `\eqref{eq:voronoi}`, `\eqref{eq:weight_t_small}`, `\eqref{eq:x0_voronoi}`:
+  * Eq. (4.42), Eq. (4.41), Eq. (4.43):
     `mem_voronoiCell_range_iff`, `interior_voronoiCell_range_eq_openVoronoiCell`,
     `tendsto_empiricalKernelWeight_nhdsWithin_zero`,
     `tendsto_empiricalKernelWeight_nhdsWithin_zero_of_injective`,
@@ -74,7 +74,7 @@ kernel formulation") of `reverse_diff.tex` (`arXiv:2501.17054`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -111,7 +111,8 @@ def empiricalKernelWeight {d N : ℕ} (xData : Fin N → Euc(d)) (t : ℝ) (x : 
 theorem empiricalKernelWeight_def {d N : ℕ} (xData : Fin N → Euc(d)) (t : ℝ) (x : Euc(d))
     (i : Fin N) :
     empiricalKernelWeight xData t x i =
-      ouTransitionDensity t (xData i) x / ∑ j : Fin N, ouTransitionDensity t (xData j) x := rfl
+      ouTransitionDensity t (xData i) x / ∑ j : Fin N, ouTransitionDensity t (xData j) x := by
+  unfold empiricalKernelWeight; rfl
 
 /-- Positivity of `empiricalKernelWeight` for `t > 0` and `N ≠ 0`. -/
 theorem empiricalKernelWeight_pos {d N : ℕ} [NeZero N] (xData : Fin N → Euc(d)) {t : ℝ}
@@ -280,9 +281,9 @@ private lemma tendsto_ouVariance_nhdsWithin_zero :
     Tendsto ouVariance (𝓝[>] 0) (𝓝[>] 0) := by
   rw [tendsto_nhdsWithin_iff]
   refine ⟨?_, eventually_mem_nhdsWithin.mono fun _ ht ↦ ouVariance_pos ht⟩
-  have hcont : Continuous ouVariance :=
-    (continuous_const : Continuous fun _ : ℝ ↦ (1 : ℝ)).sub
-      (Real.continuous_exp.comp (continuous_const.mul continuous_id))
+  have hcont : Continuous ouVariance := by
+    rw [show ouVariance = fun t ↦ 1 - Real.exp (-2 * t) from funext ouVariance_apply]
+    fun_prop
   simpa [ouVariance_zero] using (hcont.continuousAt (x := 0)).tendsto.mono_left nhdsWithin_le_nhds
 
 private lemma tendsto_softmax_diff_nhdsWithin_zero {d : ℕ} {x y₁ y₂ : Euc(d)}
@@ -325,7 +326,7 @@ private lemma tendsto_softmax_diff_nhdsWithin_zero {d : ℕ} {x y₁ y₂ : Euc(
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h_upper
     (h_squeeze.mono fun _ h ↦ h.1) (h_squeeze.mono fun _ h ↦ h.2)
 
-/-- **Small-$t$ weight limit (`\eqref{eq:weight_t_small}`, general case without injectivity)**. -/
+/-- **Small-$t$ weight limit (Eq. (4.41), general case without injectivity)**. -/
 theorem tendsto_empiricalKernelWeight_nhdsWithin_zero {d N : ℕ}
     (xData : Fin N → Euc(d)) {x : Euc(d)} {i : Fin N}
     (hx : x ∈ interior (Metric.voronoiCell (Set.range xData) (xData i))) (j : Fin N) :

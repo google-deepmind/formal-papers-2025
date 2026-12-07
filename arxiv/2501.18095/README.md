@@ -1,20 +1,22 @@
-# Robust Mean Estimation With Auxiliary Samples (`arXiv:2501.18095v1`)
+# Robust Mean Estimation With Auxiliary Samples (`arXiv:2501.18095v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of *Robust Mean Estimation With Auxiliary Samples* by Barron Han, Danil
-Akhtiamov, Reza Ghane, and Babak Hassibi (`arXiv:2501.18095v1`).
+Akhtiamov, Reza Ghane, and Babak Hassibi (`arXiv:2501.18095v2`).
 
 ## Formalization Notes
 
 The notes below record two mathematical statement discrepancies identified while formalizing
 Barron Han, Danil Akhtiamov, Reza Ghane, and Babak Hassibi, *Robust Mean Estimation With Auxiliary
-Samples*, `arXiv:2501.18095v1` (`template_isit25.tex`). All Lean
+Samples*, `arXiv:2501.18095v2` (`template_isit25.tex`). All Lean
 declarations referenced below are in `namespace Papers.arxiv_2501_18095`.
 
 ---
 
 ### 1. Extraneous $\epsilon^2$ Factor in the Denominator of Theorem 1 Display Equation (7)
 
-- **Source location (`arXiv:2501.18095v1`)**: Section III, Theorem 1,
+- **Source location (`arXiv:2501.18095v2`)**: Section III, Theorem 1,
   display equation (7) (`template_isit25.tex`, lines 245–247),
   compared with Section IV, display equation (28) (`\label{eq: second_obj}`, lines 425–428).
 - **Note**: In Section IV (`\label{eq: second_obj}`, line 427), the proof of Theorem 1
@@ -49,7 +51,7 @@ declarations referenced below are in `namespace Papers.arxiv_2501_18095`.
 
 ### 2. Finite-$N$ Unrestricted Covariance Optimization vs. the Homoscedastic ($N \to \infty$) Limit in Theorems 1–3
 
-- **Source location (`arXiv:2501.18095v1`)**: Section III, equations (3a)–(3c)
+- **Source location (`arXiv:2501.18095v2`)**: Section III, equations (3a)–(3c)
   (`\label{eq: gen_mean_estim}`,
   lines 198–204) and Theorems 1–3 (`\label{thm: main}`,
   lines 237–274), together with Section IV, lines 341–361 (`\label{obj_tSigz}` to
@@ -113,14 +115,14 @@ declarations referenced below are in `namespace Papers.arxiv_2501_18095`.
 - **Title**: *Robust Mean Estimation With Auxiliary Samples*
 - **Author(s)**: Barron Han, Danil Akhtiamov, Reza Ghane, Babak Hassibi
 - **Copyright**: Copyright © 2025 Barron Han, Danil Akhtiamov, Reza Ghane, Babak Hassibi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.18095 (`arXiv:2501.18095v1`); arXiv math.ST (2025)
+- **Source**: https://arxiv.org/abs/2501.18095 (`arXiv:2501.18095v2`); arXiv math.ST (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-All definitions, lemmas, and theorems of `arXiv:2501.18095v1` are formalized in Lean with standard
+All definitions, lemmas, and theorems of `arXiv:2501.18095v2` are formalized in Lean with standard
 axioms (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms or external
 megatheorems:
 
@@ -155,7 +157,7 @@ megatheorems:
   averaging in the isotropic Gaussian location model, and concrete instantiation at the Section V
   benchmark parameters $d = 200, n = 20, N = 1000, \epsilon = 1, \delta = 1$.
 
-Two minor statement discrepancies in `arXiv:2501.18095v1` (an extraneous $\epsilon^2$ factor in the
+Two minor statement discrepancies in `arXiv:2501.18095v2` (an extraneous $\epsilon^2$ factor in the
 denominator of display equation (7) of Theorem 1, and the distinction between finite-$N$
 unrestricted covariance maximization and its $N \to \infty$ homoscedastic limit) are documented
 with compiling counterexamples and sharp amended theorems in `## Formalization Notes`.

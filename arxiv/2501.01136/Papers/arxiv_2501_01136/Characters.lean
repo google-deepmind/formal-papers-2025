@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikolaos Bousias, Stefanos Pertigkiozoglou,
    Kostas Daniilidis, George Pappas, "Symmetries-enhanced Multi-Agent Reinforcement Learning",
-   arXiv:2501.01136 (v1), https://arxiv.org/abs/2501.01136. Original paper copyright (c) 2025
+   arXiv:2501.01136 (v2), https://arxiv.org/abs/2501.01136. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import TauCeti.RepresentationTheory.Continuous.Schur
 
 This module formalizes the character and `L²` character inner product theory from Appendix IV
 (`files/Appendix.tex:245-251`) of Nikolaos Bousias, Stefanos Pertigkiozoglou, Kostas Daniilidis,
-and George Pappas, *Symmetries-enhanced Multi-Agent Reinforcement Learning*, `arXiv:2501.01136v1`,
+and George Pappas, *Symmetries-enhanced Multi-Agent Reinforcement Learning*, `arXiv:2501.01136v2`,
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`): product and internal
 direct sum representations, character additivity, the `L²(G)` character inner product, character
 determination of compact-group representations (together with the non-semisimple `ℤ`
@@ -55,7 +55,7 @@ irreducibility criterion `⟨χ, χ⟩ = 1`.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2501.01136v1`, `files/Appendix.tex:245-251`:
+Corresponds to `arXiv:2501.01136v2`, `files/Appendix.tex:245-251`:
 * `files/Appendix.tex:245-248` (Characters and character additivity):
   `piRepresentation`, `internalDirectSumEquiv`, `character_piRepresentation`,
   `character_of_isInternal`, `contCharacter_eq_of_equiv`.

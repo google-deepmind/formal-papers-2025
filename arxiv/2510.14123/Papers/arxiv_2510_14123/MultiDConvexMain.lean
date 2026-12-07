@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: José A. Carrillo, Young-Pil Choi, Dowan Koo,
    Oliver Tse, "Exponential and algebraic decay in Euler--alignment system with nonlocal
-   interaction forces", arXiv:2510.14123, https://arxiv.org/abs/2510.14123v1. Original paper
+   interaction forces", arXiv:2510.14123, https://arxiv.org/abs/2510.14123v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -37,8 +37,8 @@ import Papers.arxiv_2510_14123.WassersteinBridge
 # Multi-Dimensional Singular Decay and Main Eulerian Convergence (`Theorem 1.3`)
 
 Algebraic decay in arbitrary spatial dimension `d ≥ 1` for weakly singular radial communication
-weights (`Proposition 6.1(ii)`, `\label{thm_3}` (ii)) and the main multi-dimensional Eulerian
-convergence theorem (`Theorem 1.3`) of José A. Carrillo, Young-Pil Choi,
+weights (`Proposition 6.1(ii)`, `LT_hydro_final_v2.tex:2467-2481`) and the main multi-dimensional
+Eulerian convergence theorem (`Theorem 1.3`) of José A. Carrillo, Young-Pil Choi,
 Dowan Koo, and Oliver Tse, *Exponential and algebraic decay in Euler--alignment system with
 nonlocal interaction forces* (`arXiv:2510.14123`, Sections 1.1.3, 6.2, and 6.3).
 
@@ -46,7 +46,7 @@ nonlocal interaction forces* (`arXiv:2510.14123`, Sections 1.1.3, 6.2, and 6.3).
 
 - `phiWeightEnergyMultiD`, `phiWeightEnergyMultiD_def`, `phiWeightEnergyMultiD_apply`:
   the singular radial weight potential functional `E_ψ(t) = ∬ (∫_0^{‖Δη‖} s φ(s) ds) dμ₀ dμ₀`.
-- `prop_6_1_ii`: Proposition 6.1(ii) (`\label{thm_3}` (ii)), algebraic decay
+- `prop_6_1_ii`: Proposition 6.1(ii) (`LT_hydro_final_v2.tex:2467-2481`), algebraic decay
   `L(t) ≤ C (1 + t)^{-(2 - α)/α}` for weakly singular communication weights `φ(r) ≤ B r^{-α}`
   near `0` (`0 < α < 2`) with positive lower bound `ψ_m`.
 - `thm_1_3_i`, `thm_1_3_ii`: Theorem 1.3(i)–(ii), linear center-of-mass
@@ -1003,10 +1003,10 @@ private lemma integral_rpow_decay {E : ℝ → ℝ} (hcont : ContinuousOn E (Set
         Real.rpow_one, Real.mul_rpow ha₀.le (by linarith)] at hpow
       exact hpow
 
-/-! ### Section 4: Singular communication weights (`Proposition 6.1(ii)`, `\label{thm_3}` (ii)) -/
+/-! ### Section 4: Singular communication weights (`Proposition 6.1(ii)`) -/
 
-/-- **Proposition 6.1(ii)** (`\label{thm_3}` (ii)): if `φ` is bounded below by `ψ_m > 0` on
-`[0, ∞)` and satisfies the weak singularity bound `φ(r) ≤ B r^{-α}` on `(0, R]` with
+/-- **Proposition 6.1(ii)** (`LT_hydro_final_v2.tex:2467-2481`): if `φ` is bounded below by
+`ψ_m > 0` on `[0, ∞)` and satisfies the weak singularity bound `φ(r) ≤ B r^{-α}` on `(0, R]` with
 `0 < α < 2`, then the multi-dimensional `L²` position--velocity deviation `l2DeviationMultiD`
 decays algebraically at rate `(1 + t)^{-(2 - α)/α}`. -/
 theorem prop_6_1_ii {d : ℕ} {W : EuclideanSpace ℝ (Fin d) → ℝ} {lam Lam : ℝ} {φ : ℝ → ℝ}
@@ -1345,7 +1345,7 @@ private lemma eulerian_com_and_sum_le_sqrt_l2 {d : ℕ} {W : EuclideanSpace ℝ 
     _ ≤ ENNReal.ofReal (Real.sqrt (l2DeviationMultiD μ₀ η v t)) :=
         ENNReal.ofReal_le_ofReal (hAB ▸ hsqrt_add)
 
-/-- **Theorem 1.3(i)** (`\label{thm_3:new}` (i)): for a classical multi-dimensional solution
+/-- **Theorem 1.3(i)** (`LT_hydro_final_v2.tex:478-499`): for a classical multi-dimensional solution
 `(ρ, u)` with a `(λ, Λ)`-convex interaction potential and a bounded radial communication weight
 `0 < ψ_m ≤ φ ≤ ψ_M`, the center of mass moves linearly at velocity `u_∞`, and both the
 `2`-Wasserstein distance `W_2(ρ(t), δ_{η_c(t)})` and velocity fluctuation `‖u(t) - u_∞‖_{L^2(ρ(t))}`
@@ -1374,10 +1374,10 @@ theorem thm_1_3_i {d : ℕ} {W : EuclideanSpace ℝ (Fin d) → ℝ} {lam Lam : 
     _ = Real.sqrt C * Real.exp (-(γ / 2) * t) := by
         congr 1; rw [Real.sqrt_eq_rpow, ← Real.exp_mul]; congr 1; ring
 
-/-- **Theorem 1.3(ii)** (`\label{thm_3:new}` (ii)): for a classical multi-dimensional solution
-`(ρ, u)` with a `(λ, Λ)`-convex interaction potential and a weakly singular radial communication
-weight `φ(r) ≥ ψ_m > 0` satisfying `φ(r) ≤ B r^{-α}` on `(0, R]` with `0 < α < 2`, the center of
-mass moves linearly at velocity `u_∞`, and both `W_2(ρ(t), δ_{η_c(t)})` and
+/-- **Theorem 1.3(ii)** (`LT_hydro_final_v2.tex:478-499`): for a classical multi-dimensional
+solution `(ρ, u)` with a `(λ, Λ)`-convex interaction potential and a weakly singular radial
+communication weight `φ(r) ≥ ψ_m > 0` satisfying `φ(r) ≤ B r^{-α}` on `(0, R]` with `0 < α < 2`,
+the center of mass moves linearly at velocity `u_∞`, and both `W_2(ρ(t), δ_{η_c(t)})` and
 `‖u(t) - u_∞‖_{L^2(ρ(t))}` decay algebraically at rate `(1 + t)^{-(1/α - 1/2)}`. -/
 theorem thm_1_3_ii {d : ℕ} {W : EuclideanSpace ℝ (Fin d) → ℝ} {lam Lam : ℝ} {φ : ℝ → ℝ}
     {ρ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ}

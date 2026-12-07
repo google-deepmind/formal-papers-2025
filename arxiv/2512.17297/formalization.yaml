@@ -24,7 +24,8 @@ sources:
     year: 2025
     url: "https://arxiv.org/abs/2512.17297v1"
     source_category: "arxiv"
-    arxiv: "2512.17297v1"
+    arxiv: "2512.17297"
+    arxiv_version: "v1"
     submitted_date: "2025-12-19"
     updated_date: "2025-12-22"
 

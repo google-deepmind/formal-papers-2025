@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert Dougherty-Bliss, Natalya Ter-Saakov,
-   Doron Zeilberger, "Cutting 4 by $n$ grids into two congruent pieces", arXiv:2510.16153,
+   Doron Zeilberger, "Cutting 4 by $n$ grids into two congruent pieces", arXiv:2510.16153 (v2),
    https://arxiv.org/abs/2510.16153. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -46,20 +46,20 @@ matrices in Lean under standard Lean axioms.
   orbit inequalities, and decidable orbit characterizations for $4 \times n$ Graham matrices.
 
 ## Source correspondence
-- `decoupage.tex`: Introduction (lines 210–265, Definition 1 of
-  Graham matrices and first OEIS term $c_4 = 14$) and Section "The grammar" (lines 321–350,
+- `decoupage.tex` (`arXiv:2510.16153v2`): Introduction (lines 213–273, Definition 1 of
+  Graham matrices and `v2` OEIS term $c_4 = 6$) and Section "The grammar" (lines 331–358,
   symmetry-breaking stipulations on $4 \times n$ Graham matrices).
 
 ## Formalization notes
-- `decoupage.tex` (`arXiv:2510.16153v1`, Section "The grammar",
-  lines 327–348): for $n \ge 4$, stipulations 1 and 2 permit reflected pairs of distinct stipulated
-  $4 \times n$ Graham matrices representing the same symmetry class of grid cuts (with exact
-  equality for $n < 4$, while at $n = 4$ `stipulatedGrahamCount 4 = 14` exceeds
+- `decoupage.tex` (`arXiv:2510.16153v2`, Section "The grammar",
+  lines 331–358): for $n \ge 4$, the baseline stipulations 1 and 2 permit reflected pairs of
+  distinct stipulated $4 \times n$ Graham matrices representing the same symmetry class of grid cuts
+  (with exact equality for $n < 4$, while at $n = 4$ `stipulatedGrahamCount 4 = 14` exceeds
   `grahamRectSymCutCount 4 = 12` and `grahamGridAutCutCount 4 = 6`;
   `grahamGridAutCutCount n = grahamRectSymCutCount n` holds for all $n \ne 4$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_16153
 
@@ -69,7 +69,7 @@ open scoped Finset Sym2
 section ComplementFiber
 
 /-- Entrywise binary complement $M \mapsto 1 - M$ on $\{0, 1\}$-valued matrices. -/
-def complementMatrix {m n : ℕ} (M : Matrix (Fin m) (Fin n) (Fin 2)) :
+@[expose] def complementMatrix {m n : ℕ} (M : Matrix (Fin m) (Fin n) (Fin 2)) :
     Matrix (Fin m) (Fin n) (Fin 2) := fun i j ↦ 1 - M i j
 /-- Definitional unfolding of `complementMatrix`. -/
 lemma complementMatrix_def {m n : ℕ} (M : Matrix (Fin m) (Fin n) (Fin 2)) :
@@ -113,7 +113,8 @@ theorem IsGrahamMatrix.complement {m n : ℕ} {M : Matrix (Fin m) (Fin n) (Fin 2
     zeroCells_complementMatrix, oneCells_complementMatrix]; tauto
 
 /-- Unordered grid cut $\{Z(M), O(M)\}$ induced by a $\{0, 1\}$-matrix $M$. -/
-def grahamCut {m n : ℕ} (M : Matrix (Fin m) (Fin n) (Fin 2)) : Sym2 (Finset (Fin m × Fin n)) :=
+@[expose] def grahamCut {m n : ℕ} (M : Matrix (Fin m) (Fin n) (Fin 2)) :
+    Sym2 (Finset (Fin m × Fin n)) :=
   s(zeroCells M, oneCells M)
 
 /-- Definitional unfolding of `grahamCut`. -/
@@ -142,7 +143,7 @@ lemma grahamCut_eq_iff {m n : ℕ} {M₁ M₂ : Matrix (Fin m) (Fin n) (Fin 2)} 
     · exact Or.inr ⟨zeroCells_complementMatrix M₂, oneCells_complementMatrix M₂⟩
 
 /-- Computable `Finset` of unordered grid cuts induced by $m \times n$ Graham matrices. -/
-def grahamCuts (m n : ℕ) : Finset (Sym2 (Finset (Fin m × Fin n))) :=
+@[expose] def grahamCuts (m n : ℕ) : Finset (Sym2 (Finset (Fin m × Fin n))) :=
   (grahamMatrices m n).image grahamCut
 
 /-- Membership characterization for `grahamCuts`. -/
@@ -152,7 +153,7 @@ def grahamCuts (m n : ℕ) : Finset (Sym2 (Finset (Fin m × Fin n))) :=
   simp [grahamCuts]
 
 /-- Number of unordered grid cuts induced by $m \times n$ Graham matrices. -/
-def grahamCutCount (m n : ℕ) : ℕ := #(grahamCuts m n)
+@[expose] def grahamCutCount (m n : ℕ) : ℕ := #(grahamCuts m n)
 
 /-- Definitional unfolding of `grahamCutCount`. -/
 lemma grahamCutCount_def (m n : ℕ) : grahamCutCount m n = #(grahamCuts m n) := rfl
@@ -184,7 +185,7 @@ section GridMatrixAction
 
 /-- Left action of a grid graph automorphism $\sigma \in \mathrm{Aut}(\Gamma_{m, n})$ on
 $m \times n$ $\{0, 1\}$-matrices via $(\sigma \cdot M)_{i, j} = M_{\sigma^{-1}(i, j)}$. -/
-def actMatrixIso {m n : ℕ} (σ : rectGridGraph m n ≃g rectGridGraph m n)
+@[expose] def actMatrixIso {m n : ℕ} (σ : rectGridGraph m n ≃g rectGridGraph m n)
     (M : Matrix (Fin m) (Fin n) (Fin 2)) : Matrix (Fin m) (Fin n) (Fin 2) :=
   fun i j ↦ M (σ.symm (i, j)).1 (σ.symm (i, j)).2
 
@@ -774,12 +775,12 @@ theorem exists_rectSym_stipulatedGrahamMatrix {n : ℕ}
       rw [show (0 : Fin 4).rev = 3 from rfl] at hcs; rw [hcs, hrev1]; decide
 /-- Equivalence on $4 \times n$ Graham matrices induced by entrywise complement and the
 $4$-element rectangle dihedral group $\{1, \mathrm{flipH}, \mathrm{flipV}, \mathrm{rot180}\}$. -/
-def GrahamRectSymEquiv {n : ℕ} (M₁ M₂ : grahamMatrices 4 n) : Prop :=
+@[expose] def GrahamRectSymEquiv {n : ℕ} (M₁ M₂ : grahamMatrices 4 n) : Prop :=
   ∃ σ ∈ ({RelIso.refl _, rectFlipHIso 4 n, rectFlipVIso 4 n, rectRot180Iso 4 n} :
       Set (rectGridGraph 4 n ≃g rectGridGraph 4 n)), ∃ b : Bool,
     M₂.1 = (if b then complementMatrix (actMatrixIso σ M₁.1) else actMatrixIso σ M₁.1)
 /-- Setoid on `grahamMatrices 4 n` modulo complement and the $4$ rectangle symmetries. -/
-def grahamRectSymSetoid (n : ℕ) : Setoid (grahamMatrices 4 n) where
+@[expose] def grahamRectSymSetoid (n : ℕ) : Setoid (grahamMatrices 4 n) where
   r := GrahamRectSymEquiv
   iseqv :=
     { refl := fun _ ↦ ⟨RelIso.refl _, by simp, false, rfl⟩
@@ -804,14 +805,14 @@ def grahamRectSymSetoid (n : ℕ) : Setoid (grahamMatrices 4 n) where
 noncomputable def grahamRectSymCutCount (n : ℕ) : ℕ := Nat.card (Quotient (grahamRectSymSetoid n))
 /-- Definitional unfolding of `grahamRectSymCutCount`. -/
 lemma grahamRectSymCutCount_def (n : ℕ) :
-    grahamRectSymCutCount n = Nat.card (Quotient (grahamRectSymSetoid n)) := rfl
+    grahamRectSymCutCount n = Nat.card (Quotient (grahamRectSymSetoid n)) := by rfl
 /-- Equivalence on $4 \times n$ Graham matrices induced by entrywise complement and the full
 graph automorphism group of `Combinatorics.Grid.rectGridGraph` $4$ $n$. -/
-def GrahamGridAutEquiv {n : ℕ} (M₁ M₂ : grahamMatrices 4 n) : Prop :=
+@[expose] def GrahamGridAutEquiv {n : ℕ} (M₁ M₂ : grahamMatrices 4 n) : Prop :=
   ∃ (σ : rectGridGraph 4 n ≃g rectGridGraph 4 n) (b : Bool),
     M₂.1 = (if b then complementMatrix (actMatrixIso σ M₁.1) else actMatrixIso σ M₁.1)
 /-- Setoid on `grahamMatrices 4 n` modulo complement and full `rectGridGraph 4 n` automorphisms. -/
-def grahamGridAutSetoid (n : ℕ) : Setoid (grahamMatrices 4 n) where
+@[expose] def grahamGridAutSetoid (n : ℕ) : Setoid (grahamMatrices 4 n) where
   r := GrahamGridAutEquiv
   iseqv :=
     { refl := fun _ ↦ ⟨RelIso.refl _, false, rfl⟩
@@ -824,7 +825,7 @@ def grahamGridAutSetoid (n : ℕ) : Setoid (grahamMatrices 4 n) where
 noncomputable def grahamGridAutCutCount (n : ℕ) : ℕ := Nat.card (Quotient (grahamGridAutSetoid n))
 /-- Definitional unfolding of `grahamGridAutCutCount`. -/
 lemma grahamGridAutCutCount_def (n : ℕ) :
-    grahamGridAutCutCount n = Nat.card (Quotient (grahamGridAutSetoid n)) := rfl
+    grahamGridAutCutCount n = Nat.card (Quotient (grahamGridAutSetoid n)) := by rfl
 /-- For every $n$, `grahamRectSymCutCount n ≤ stipulatedGrahamCount n` by the stipulation
 reduction theorem. -/
 theorem grahamRectSymCutCount_le_stipulatedGrahamCount (n : ℕ) :
@@ -853,14 +854,14 @@ theorem grahamGridAutCutCount_eq_grahamRectSymCutCount_of_ne_four {n : ℕ} (hn 
         rfl | rfl | rfl | rfl <;> simp
   rw [hrel]
 /-- Equivalence modulo global binary complement $M \mapsto 1 - M$. -/
-def eqOrComp {n : ℕ} (M₂ M₁ : Matrix (Fin 4) (Fin n) (Fin 2)) : Prop :=
+@[expose] def eqOrComp {n : ℕ} (M₂ M₁ : Matrix (Fin 4) (Fin n) (Fin 2)) : Prop :=
   M₂ = M₁ ∨ M₂ = complementMatrix M₁
 /-- Definitional characterization of `eqOrComp`. -/
 lemma eqOrComp_iff {n : ℕ} (M₂ M₁ : Matrix (Fin 4) (Fin n) (Fin 2)) :
     eqOrComp M₂ M₁ ↔ M₂ = M₁ ∨ M₂ = complementMatrix M₁ := Iff.rfl
 /-- Orbit equivalence relation on $4 \times n$ matrices under rectangle symmetries and
 complement. -/
-def rectSymRel (n : ℕ) (M₁ M₂ : Matrix (Fin 4) (Fin n) (Fin 2)) : Prop :=
+@[expose] def rectSymRel (n : ℕ) (M₁ M₂ : Matrix (Fin 4) (Fin n) (Fin 2)) : Prop :=
   eqOrComp M₂ M₁ ∨ eqOrComp M₂ (actMatrixIso (rectFlipHIso 4 n) M₁) ∨
   eqOrComp M₂ (actMatrixIso (rectFlipVIso 4 n) M₁) ∨
   eqOrComp M₂ (actMatrixIso (rectRot180Iso 4 n) M₁)
@@ -881,7 +882,7 @@ theorem grahamRectSymSetoid_iff {n : ℕ} (M₁ M₂ : grahamMatrices 4 n) :
     rectSymRel, eqOrComp]
 /-- Orbit equivalence relation on $4 \times 4$ matrices under full grid automorphisms and
 complement. -/
-def gridAutRel4 (M₁ M₂ : Matrix (Fin 4) (Fin 4) (Fin 2)) : Prop :=
+@[expose] def gridAutRel4 (M₁ M₂ : Matrix (Fin 4) (Fin 4) (Fin 2)) : Prop :=
   rectSymRel 4 M₁ M₂ ∨ eqOrComp M₂ (actMatrixIso (rectGridSwapIso 4 4) M₁) ∨
   eqOrComp M₂ (actMatrixIso ((rectGridSwapIso 4 4).trans (rectFlipHIso 4 4)) M₁) ∨
   eqOrComp M₂ (actMatrixIso ((rectGridSwapIso 4 4).trans (rectFlipVIso 4 4)) M₁) ∨

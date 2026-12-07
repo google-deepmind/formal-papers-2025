@@ -1,5 +1,7 @@
 # On the Density of Kravitz Sets (`arXiv:2510.16522`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *On the density of Kravitz sets* by Vsevolod Lev, Máté Matolcsi, Péter Pál Pach, and Dániel Varga.
 
 ## Formalization Notes
@@ -21,7 +23,7 @@ Two minor statement discrepancies were noted in the `2025-10-18` preprint (`main
 - **Title**: *On the density of Kravitz sets*
 - **Author(s)**: Vsevolod Lev, Máté Matolcsi, Péter Pál Pach, Dániel Varga
 - **Copyright**: Copyright © 2025 Vsevolod Lev, Máté Matolcsi, Péter Pál Pach, Dániel Varga (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.16522 (`arXiv:2510.16522`, 2025-10-18 preprint); arXiv math.NT (2025)
+- **Source**: https://arxiv.org/abs/2510.16522 (`arXiv:2510.16522v1`, 2025-10-18 preprint); arXiv math.NT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

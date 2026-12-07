@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ming Li, Ao-Li Zhu, "Coefficient estimates
-   for the class of q-starlike functions", arXiv:2508.03223 (v1),
-   https://arxiv.org/abs/2508.03223v1. Original paper copyright (c) 2025 the author(s), licensed
+   for the class of q-starlike functions", arXiv:2508.03223 (v2),
+   https://arxiv.org/abs/2508.03223v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import Papers.arxiv_2508_03223.Determinants
 # Symmetric Toeplitz Determinants on $S_q^*$
 
 This module formalizes the symmetric Toeplitz determinant estimates of Section 4 of
-`arXiv:2508.03223v1` (*Coefficient estimates for the class of $q$-starlike functions*, Ming Li and
+`arXiv:2508.03223v2` (*Coefficient estimates for the class of $q$-starlike functions*, Ming Li and
 Ao-Li Zhu) under standard Lean axioms:
 
 1. **Second-order symmetric Toeplitz determinants (Theorem 4.3, Remark 8)**: strict and weak
@@ -43,7 +43,7 @@ Ao-Li Zhu) under standard Lean axioms:
 
 ## Source correspondence
 
-In `q_starlike_functions0809.tex` (`arXiv:2508.03223v1`):
+In `q_starlike_functions0809.tex` (`arXiv:2508.03223v2`):
 
 - Section 4, Theorem 4.3 (`\label{T123}`, lines 463–491) and Remark 8 (lines 494–502):
   `qStarlike_norm_taylorSeqSymmToeplitzDet_one_two_lt`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Deepalakshmi D, Lisa Mathew, "Hexagonal
-   Picture Scanning Automata", arXiv:2508.07779, https://arxiv.org/abs/2508.07779. Original
+   Picture Scanning Automata", arXiv:2508.07779v1, https://arxiv.org/abs/2508.07779. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2508_07779.Automata
 # Equivalences of Hexagonal Picture Language Families and Separation Witnesses
 
 This module formalizes Theorems 1, 2, 5, 6, Lemma 1, Corollaries 1–14, and Theorems 7–12 of
-Deepalakshmi D and Lisa Mathew, *Hexagonal Picture Scanning Automata* (`arXiv:2508.07779`),
+Deepalakshmi D and Lisa Mathew, *Hexagonal Picture Scanning Automata* (`arXiv:2508.07779v1`),
 together with compiling separation and counterexample witnesses for the formalization notes on
 Theorems 2 and 6 and Corollaries 7 and 8.
 
@@ -618,21 +618,26 @@ theorem corollary_14 (α : Type*) (g : DihedralGroup 6) :
 def evenFirstSideLang (α : Type*) : HexPictureLanguage α :=
   { P | Even P.l }
 
+/-- Membership characterization for `evenFirstSideLang`. -/
+@[simp] theorem mem_evenFirstSideLang_iff {α : Type*} (P : HexPicture α) :
+    P ∈ evenFirstSideLang α ↔ Even P.l :=
+  Iff.rfl
+
 /-- A deterministic 4-state GHBFA recognizing `evenFirstSideLang α` in direction `dHBFA`:
 states `0, 1` track the parity of the first vertical column, while `2` (forward) and `3`
 (backward) accept all remaining columns once an even-length first column has been verified. -/
 @[expose]
 def evenFirstSideGHBFA (α : Type*) : GHBFA α (Fin 4) where
-  isForward q := q ≠ 3
+  forwardStates := { q | q ≠ 3 }
   trans
-    | 0, some _, 1 => True
-    | 1, some _, 0 => True
-    | 0, none, 3 => True
-    | 2, some _, 2 => True
-    | 2, none, 3 => True
-    | 3, some _, 3 => True
-    | 3, none, 2 => True
-    | _, _, _ => False
+    | 0, some _ => {1}
+    | 1, some _ => {0}
+    | 0, none => {3}
+    | 2, some _ => {2}
+    | 2, none => {3}
+    | 3, some _ => {3}
+    | 3, none => {2}
+    | _, _ => ∅
   start := 0
   accept := {0, 2, 3}
   dir := dHBFA
@@ -651,7 +656,7 @@ def evenFirstSideGHBFA (α : Type*) : GHBFA α (Fin 4) where
 theorem evenFirstSideGHBFA_isDeterministic (α : Type*) :
     (evenFirstSideGHBFA α).IsDeterministic := by
   intro p x q₁ q₂ h₁ h₂
-  cases x <;> fin_cases p <;> fin_cases q₁ <;> fin_cases q₂ <;> simp_all [evenFirstSideGHBFA]
+  fin_cases p <;> cases x <;> simp_all [evenFirstSideGHBFA]
 
 private theorem evenFirstSide_eval_first {α : Type*} (w : List α) :
     ∀ b : Bool,
@@ -912,6 +917,22 @@ theorem theorem_6_literal_counterexample (α : Type*) [Nonempty α] :
   · rw [← theorem_12 α (d := .downLeftCCW) downLeftCCW_mem_dirSetD3,
         theorem_11 α (d := .downLeftCCW) downLeftCCW_mem_dirSetD3]
     exact hc.2.2.2
+
+/-- **Counterexample to Corollary 2 on `D_2`** (`main.tex` lines 784–786): `r_3` does not
+preserve `L_d(GHRFA)` for any `d ∈ D_2` (it maps `D_2` to `D_3`). -/
+theorem corollary_2_counterexample_D2 (α : Type*) [Nonempty α] {d : ScanDir} (hd : d ∈ dirSetD2) :
+    ghrfaFamily α d ≠ applyFamily opr3 (ghrfaFamily α d) := by
+  rw [← theorem_10 α hd, ← applyFamily_mul, show opr3 * opr1 = opr5 * opr3 by decide,
+    applyFamily_mul, ← corollary_5]
+  exact (three_axis_families_pairwise_ne α).2.2
+
+/-- **Counterexample to Corollary 2 on `D_3`** (`main.tex` lines 784–786): `r_3` does not
+preserve `L_d(GHRFA)` for any `d ∈ D_3` (it maps `D_3` to `D_2`). -/
+theorem corollary_2_counterexample_D3 (α : Type*) [Nonempty α] {d : ScanDir} (hd : d ∈ dirSetD3) :
+    ghrfaFamily α d ≠ applyFamily opr3 (ghrfaFamily α d) := by
+  rw [← theorem_12 α hd, ← applyFamily_mul, show opr3 * opr5 = opr1 * opr3 by decide,
+    applyFamily_mul, ← corollary_5]
+  exact (three_axis_families_pairwise_ne α).2.2.symm
 
 /-- **Counterexample to Corollary 7 on `D_3`** (`main.tex` lines 852–854, 931–942): `r_2` does not
 preserve `L_d(GHRFA)` for any `d ∈ D_3` (it maps `D_3` to `D_1`). -/

@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2512.04215"
     source_category: "arxiv"
     arxiv: "2512.04215"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2026-04-16"
     doi: "10.1142/s0219498827501982"
     venue: "Journal of Algebra and Its Applications"
@@ -42,9 +42,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

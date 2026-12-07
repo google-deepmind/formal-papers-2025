@@ -17,10 +17,10 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 /-!
 # Planar Drone and Reduced-Order Double-Integrator Examples (Section 5)
 
-Formalizes Section 5 (`\label{sec:sims}`, lines 529–622) of Cohen, Lavretsky, and Ames
+Formalizes Section 5 (`main.tex:529–622`) of Cohen, Lavretsky, and Ames
 (`arXiv:2509.04220v1`):
 
-1. **Planar Drone (`\label{sec:planar-drone}`, `\eqref{eq:drone}`, `main.tex:531-573`)**:
+1. **Planar Drone (Section 5.1, Eq. (44), `main.tex:531-573`)**:
    - `planarDroneSys`, `planarDroneOutput`: 6-state, 2-input planar drone dynamics with output
      $y(x) = (z, \theta)$.
    - `planarDroneDecouplingMatrix_eq`, `planarDrone_hasVectorRelativeDegreeOn`: verifies vector
@@ -31,8 +31,7 @@ Formalizes Section 5 (`\label{sec:sims}`, lines 529–622) of Cohen, Lavretsky, 
      and 3 and Lemma 3 with $\alpha = (1, 2)$, $\nu = (-1, -1)$, and $G(x) = B(x)^\top B(x)$.
    - `planarDrone_joint_nonvacuity`: verifies that all joint hypotheses of Theorems 2 and 3 and
      Lemma 3 hold simultaneously on a concrete nonempty safe state.
-2. **Reduced-Order Double-Integrator Model (`\label{sec:drone-rom}`, `\eqref{eq:double-integrator}`,
-   `main.tex:575-604`)**:
+2. **Reduced-Order Double-Integrator Model (Section 5.2, Eq. (45), `main.tex:575-604`)**:
    - `doubleIntegratorSys`, `doubleIntegratorOutput`,
      `doubleIntegrator_hasVectorRelativeDegreeOn_univ`, `doubleIntegrator_closedForm_soln`,
      `doubleIntegrator_safeSet_isForwardInvariant`, `doubleIntegrator_output_box_invariant`:
@@ -44,7 +43,7 @@ Formalizes Section 5 (`\label{sec:sims}`, lines 529–622) of Cohen, Lavretsky, 
      k_{\mathbf{z},2})$.
 -/
 
-@[expose] public section
+public section
 
 open Dynamics Matrix ODE Polynomial Set
 open scoped Matrix.Norms.Frobenius RealInnerProductSpace
@@ -63,37 +62,54 @@ private lemma lieDeriv_euclidCoord {n : ℕ}
 
 end LieCoordHelpers
 
-/-! ### 1. Planar Drone Example (`\label{sec:planar-drone}`, `\eqref{eq:drone}`) -/
+/-! ### 1. Planar Drone Example (Section 5.1, Eq. (44)) -/
 
 section PlanarDrone
 
-/-- Planar drone dynamics `\eqref{eq:drone}` (`main.tex:531-542`) with state
+/-- Planar drone dynamics (Eq. (44), `main.tex:531-542`) with state
 $\mathbf{x} = (x, z, \theta, \dot{x}, \dot{z}, \dot{\theta}) \in \mathbb{R}^6$, input
 $\mathbf{u} = (F, M) \in \mathbb{R}^2$, and gravitational acceleration $g \in \mathbb{R}$. -/
 noncomputable def planarDroneSys (g : ℝ) : ControlAffineSystem 6 2 where
   f x := WithLp.toLp 2 ![x.ofLp 3, x.ofLp 4, x.ofLp 5, 0, -g, 0]
   g x := !![0, 0; 0, 0; 0, 0; -Real.sin (x.ofLp 2), 0; Real.cos (x.ofLp 2), 0; 0, 1]
 
+theorem planarDroneSys_def (g : ℝ) :
+    planarDroneSys g =
+      { f := fun x ↦ WithLp.toLp 2 ![x.ofLp 3, x.ofLp 4, x.ofLp 5, 0, -g, 0]
+        g := fun x ↦
+          !![0, 0; 0, 0; 0, 0; -Real.sin (x.ofLp 2), 0; Real.cos (x.ofLp 2), 0; 0, 1] } := by
+  rfl
+
 /-- Planar drone output $y(\mathbf{x}) = (z, \theta) \in \mathbb{R}^2$ (`main.tex:543`). -/
 noncomputable def planarDroneOutput (x : EuclideanSpace ℝ (Fin 6)) :
     EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![x.ofLp 1, x.ofLp 2]
+
+theorem planarDroneOutput_def (x : EuclideanSpace ℝ (Fin 6)) :
+    planarDroneOutput x = WithLp.toLp 2 ![x.ofLp 1, x.ofLp 2] := by rfl
 
 /-- Relative-degree domain $E = \mathbb{R}^2 \times (-\pi/2, \pi/2) \times \mathbb{R}^3$
 (`main.tex:552`). -/
 def planarDroneDomain : Set (EuclideanSpace ℝ (Fin 6)) :=
   {x | x.ofLp 2 ∈ Ioo (-(Real.pi / 2)) (Real.pi / 2)}
 
+theorem planarDroneDomain_def :
+    planarDroneDomain =
+      {x : EuclideanSpace ℝ (Fin 6) | x.ofLp 2 ∈ Ioo (-(Real.pi / 2)) (Real.pi / 2)} := by rfl
+
 theorem isOpen_planarDroneDomain : IsOpen planarDroneDomain :=
   isOpen_Ioo.preimage (EuclideanSpace.proj (2 : Fin 6)).continuous
 
 /-- Vector relative degree $r = (2, 2)$ of the planar drone output (`main.tex:552`). -/
-def planarDroneRelDeg : Fin 2 → ℕ := ![2, 2]
+@[expose] def planarDroneRelDeg : Fin 2 → ℕ := ![2, 2]
 
 /-- Explicit decoupling matrix $B(\mathbf{x}) = \begin{bmatrix} \cos\theta & 0 \\ 0 & 1
 \end{bmatrix}$ (`main.tex:546-550`). -/
 noncomputable def planarDroneDecouplingMatrix (θ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![Real.cos θ, 0; 0, 1]
+
+theorem planarDroneDecouplingMatrix_def (θ : ℝ) :
+    planarDroneDecouplingMatrix θ = !![Real.cos θ, 0; 0, 1] := by rfl
 
 /-- Smoothness of the planar drone drift vector field. -/
 theorem planarDrone_f_contDiff (k : ℕ) (g : ℝ) :
@@ -202,14 +218,14 @@ theorem planarDrone_hasVectorRelativeDegreeOn (g : ℝ) :
     exact planarDroneDecouplingMatrix_det_isUnit hx
 
 /-- Planar drone ECBF gain parameters $\alpha_1 = \alpha_2 = (1, 2)$ (`main.tex:556`). -/
-def planarDroneAlpha : ∀ i : Fin 2, Fin (planarDroneRelDeg i) → ℝ
+@[expose] def planarDroneAlpha : ∀ i : Fin 2, Fin (planarDroneRelDeg i) → ℝ
   | 0, ⟨0, _⟩ => 1
   | 0, ⟨1, _⟩ => 2
   | 1, ⟨0, _⟩ => 1
   | 1, ⟨1, _⟩ => 2
 
 /-- Planar drone ECBF Hurwitz roots $\nu_1 = \nu_2 = (-1, -1)$ (`main.tex:556`). -/
-def planarDroneNu : ∀ i : Fin 2, Fin (planarDroneRelDeg i) → ℝ := fun _ _ ↦ -1
+@[expose] def planarDroneNu : ∀ i : Fin 2, Fin (planarDroneRelDeg i) → ℝ := fun _ _ ↦ -1
 
 /-- Polynomial factorization $s^2 + 2s + 1 = (s + 1)^2$ with $\nu_1 = \nu_2 = -1$
 (`main.tex:556`). -/
@@ -566,17 +582,21 @@ theorem planarDrone_joint_nonvacuity :
 
 end PlanarDrone
 
-/-! ### 2. Reduced-Order Double-Integrator Model (`\label{sec:drone-rom}`,
-`\eqref{eq:double-integrator}`) -/
+/-! ### 2. Reduced-Order Double-Integrator Model (Section 5.2, Eq. (45)) -/
 
 section DoubleIntegratorRoM
 
-/-- Two-dimensional double-integrator reduced-order model `\eqref{eq:double-integrator}`
-(`main.tex:579-588`) with state $\mathbf{z} = (x, z, \dot{x}, \dot{z}) \in \mathbb{R}^4$ and
-acceleration input $\mathbf{v} \in \mathbb{R}^2$. -/
+/-- Two-dimensional double-integrator reduced-order model (Eq. (45), `main.tex:579-588`) with
+state $\mathbf{z} = (x, z, \dot{x}, \dot{z}) \in \mathbb{R}^4$ and acceleration input
+$\mathbf{v} \in \mathbb{R}^2$. -/
 noncomputable def doubleIntegratorSys (g : ℝ) : ControlAffineSystem 4 2 where
   f z := WithLp.toLp 2 ![z.ofLp 2, z.ofLp 3, 0, -g]
   g _ := !![0, 0; 0, 0; 1, 0; 0, 1]
+
+theorem doubleIntegratorSys_def (g : ℝ) :
+    doubleIntegratorSys g =
+      { f := fun z ↦ WithLp.toLp 2 ![z.ofLp 2, z.ofLp 3, 0, -g]
+        g := fun _ ↦ !![0, 0; 0, 0; 1, 0; 0, 1] } := by rfl
 
 /-- Position output $y(\mathbf{z}) = (x, z) \in \mathbb{R}^2$ of the double integrator
 (`main.tex:589`). -/
@@ -584,9 +604,12 @@ noncomputable def doubleIntegratorOutput (z : EuclideanSpace ℝ (Fin 4)) :
     EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![z.ofLp 0, z.ofLp 1]
 
+theorem doubleIntegratorOutput_def (z : EuclideanSpace ℝ (Fin 4)) :
+    doubleIntegratorOutput z = WithLp.toLp 2 ![z.ofLp 0, z.ofLp 1] := by rfl
+
 /-- Vector relative degree $r = (2, 2)$ of the double-integrator position output
 (`main.tex:589`). -/
-def doubleIntegratorRelDeg : Fin 2 → ℕ := ![2, 2]
+@[expose] def doubleIntegratorRelDeg : Fin 2 → ℕ := ![2, 2]
 
 /-- The decoupling matrix of the double integrator equals $I_2$ everywhere on $\mathbb{R}^4$. -/
 theorem doubleIntegrator_decouplingMatrix_eq_one (g : ℝ) (z : EuclideanSpace ℝ (Fin 4)) :
@@ -785,7 +808,7 @@ theorem doubleIntegrator_output_box_invariant (g xMin xMax zMin zMax : ℝ)
 
 /-- Unit thrust direction vector $[-\sin\theta, \cos\theta]^\top \in \mathbb{R}^2$
 (`main.tex:596-598`). -/
-noncomputable def droneThrustUnit (θ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def droneThrustUnit (θ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![-Real.sin θ, Real.cos θ]
 
 theorem droneThrustUnit_def (θ : ℝ) :
@@ -800,7 +823,7 @@ theorem droneThrustUnit_norm_eq_one (θ : ℝ) : ‖droneThrustUnit θ‖ = 1 :=
 
 /-- Left pseudo-inverse thrust command $F = [-\sin\theta, \cos\theta]^\dagger k_{\mathbf{z}} =
 -\sin\theta\, k_{\mathbf{z},1} + \cos\theta\, k_{\mathbf{z},2}$ (`main.tex:596-599`). -/
-noncomputable def flatnessThrustCmd (θ : ℝ) (kz : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose] noncomputable def flatnessThrustCmd (θ : ℝ) (kz : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   -Real.sin θ * kz.ofLp 0 + Real.cos θ * kz.ofLp 1
 
 theorem flatnessThrustCmd_eq_inner (θ : ℝ) (kz : EuclideanSpace ℝ (Fin 2)) :
@@ -830,7 +853,7 @@ theorem flatnessThrustCmd_isLeastSquaresMin (θ : ℝ) (kz : EuclideanSpace ℝ 
 -k_{\mathbf{z},1}, k_{\mathbf{z},2}) = \arg(k_{\mathbf{z},2} - i k_{\mathbf{z},1})$ aligning
 $[-\sin\theta_{\mathrm{d}}, \cos\theta_{\mathrm{d}}]^\top$ with $k_{\mathbf{z}} \ne 0$
 (`main.tex:600`). -/
-noncomputable def flatnessDesiredAngle (kz : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose] noncomputable def flatnessDesiredAngle (kz : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   Complex.arg ((kz.ofLp 1 : ℂ) + ((-kz.ofLp 0 : ℝ) : ℂ) * Complex.I)
 
 /-- **Differential-Flatness Acceleration Recovery (`main.tex:594-602`)**:
@@ -897,7 +920,7 @@ end DoubleIntegratorRoM
 section AdditionalWitnesses
 
 /-- Scalar integrator $\dot{x} = u$ (`n = m = 1`) for ISS tracking witness. -/
-noncomputable def scalarTrackingSys : ControlAffineSystem 1 1 where
+@[expose] noncomputable def scalarTrackingSys : ControlAffineSystem 1 1 where
   f _ := 0
   g _ := !![1]
 

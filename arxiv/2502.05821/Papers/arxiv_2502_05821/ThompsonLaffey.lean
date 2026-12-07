@@ -22,7 +22,7 @@ import Mathlib.FieldTheory.Finiteness
 # Thompson's and Laffey's Theorems and Extremal Bounds
 
 This module formalizes Section 2 of Eberhard and Sabatini's *"Probabilistic construction of some
-extremal p-groups"* (`arXiv:2502.05821v1`) under standard Lean axioms (`propext`,
+extremal p-groups"* (`arXiv:2502.05821v2`) under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Main declarations

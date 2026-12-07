@@ -1,2 +1,0 @@
-[Papers.arxiv_2507_12272.TwoSlopeTransitivity (+12 more)] Axiom audit: 1317 declarations checked; axioms used: [Quot.sound, Classical.choice, _private.PaperLib.Topology.Manifold.TorunczykCharacterization.0.PaperLib.TopologicalSpace.torunczyk_polish_ar_homeomorph.megatheoremAx, propext]
--- Linting passed for Papers.arxiv_2507_12272.TwoSlopeTransitivity (+12 more).

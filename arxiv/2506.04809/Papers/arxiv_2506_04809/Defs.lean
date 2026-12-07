@@ -19,8 +19,8 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 Thin shared definitions for three-dimensional Euclidean space `E3`, unit sphere `S2`, point-pair
 kinematics (`dispVec`, `dispDist`, `unitDir`, `retardedTime`), field-point-aligned orthonormal
 frames `RotatedSphereFrame`, rotated spherical coordinates, and the geometric direction factors
-$f_0, f_1, f_2, f_3$ from Section 2 and Section 2.3 (`\eqref{equ:kirchhoff}`,
-`\eqref{equ:azimuthal}`) of `Manuscript.tex`.
+$f_0, f_1, f_2, f_3$ from Section 2 (Eq. (1), `Manuscript.tex:164–184`) and Section 2.3
+(Eqs. (16a)–(16c), `Manuscript.tex:567–611`) of `Manuscript.tex`.
 -/
 
 public section
@@ -159,35 +159,39 @@ theorem rotatedSpherePoint_def {x : E3} (F : RotatedSphereFrame x) (a ψ γ : �
     rotatedSpherePoint F a ψ γ = a • rotatedUnitVec F ψ γ := rfl
 
 /-- Closed-form distance $R(\psi) = \sqrt{\rho^2 + a^2 - 2\rho a\cos\psi}$ along latitude $\psi$
-(`\eqref{equ:kirchhoff:spherical}`). -/
+(Eq. (14), `Manuscript.tex:479-499`). -/
 @[expose] def rotatedDist (a ρ ψ : ℝ) : ℝ :=
   Real.sqrt (ρ ^ 2 + a ^ 2 - 2 * ρ * a * Real.cos ψ)
 
 theorem rotatedDist_def (a ρ ψ : ℝ) :
     rotatedDist a ρ ψ = Real.sqrt (ρ ^ 2 + a ^ 2 - 2 * ρ * a * Real.cos ψ) := rfl
 
-/-- Geometric factor $f_0(\psi) = (\rho\cos\psi - a) / R(\psi)$ (`\eqref{equ:azimuthal}`). -/
+/-- Geometric factor $f_0(\psi) = (\rho\cos\psi - a) / R(\psi)$
+(Eqs. (16a)-(16c), `Manuscript.tex:567-611`). -/
 @[expose] def geomFactorF0 (a ρ ψ : ℝ) : ℝ :=
   (ρ * Real.cos ψ - a) / rotatedDist a ρ ψ
 
 theorem geomFactorF0_def (a ρ ψ : ℝ) :
     geomFactorF0 a ρ ψ = (ρ * Real.cos ψ - a) / rotatedDist a ρ ψ := rfl
 
-/-- Geometric factor $f_1(\psi) = n_x a \sin\psi / R(\psi)$ (`\eqref{equ:azimuthal}`). -/
+/-- Geometric factor $f_1(\psi) = n_x a \sin\psi / R(\psi)$
+(Eqs. (16a)-(16c), `Manuscript.tex:567-611`). -/
 @[expose] def geomFactorF1 (a ρ nx ψ : ℝ) : ℝ :=
   nx * (a * Real.sin ψ / rotatedDist a ρ ψ)
 
 theorem geomFactorF1_def (a ρ nx ψ : ℝ) :
     geomFactorF1 a ρ nx ψ = nx * (a * Real.sin ψ / rotatedDist a ρ ψ) := rfl
 
-/-- Geometric factor $f_2(\psi) = n_y a \sin\psi / R(\psi)$ (`\eqref{equ:azimuthal}`). -/
+/-- Geometric factor $f_2(\psi) = n_y a \sin\psi / R(\psi)$
+(Eqs. (16a)-(16c), `Manuscript.tex:567-611`). -/
 @[expose] def geomFactorF2 (a ρ ny ψ : ℝ) : ℝ :=
   ny * (a * Real.sin ψ / rotatedDist a ρ ψ)
 
 theorem geomFactorF2_def (a ρ ny ψ : ℝ) :
     geomFactorF2 a ρ ny ψ = ny * (a * Real.sin ψ / rotatedDist a ρ ψ) := rfl
 
-/-- Geometric factor $f_3(\psi) = n_z (a\cos\psi - \rho) / R(\psi)$ (`\eqref{equ:azimuthal}`). -/
+/-- Geometric factor $f_3(\psi) = n_z (a\cos\psi - \rho) / R(\psi)$
+(Eqs. (16a)-(16c), `Manuscript.tex:567-611`). -/
 @[expose] def geomFactorF3 (a ρ nz ψ : ℝ) : ℝ :=
   nz * ((a * Real.cos ψ - ρ) / rotatedDist a ρ ψ)
 

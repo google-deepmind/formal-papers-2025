@@ -5,6 +5,15 @@ Authors: The Formal Papers contributors
 -/
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Shun Maeta, "Classification of gradient
+   Einstein-type Kähler manifolds with $α=0$", arXiv:2503.19596 (v1),
+   https://arxiv.org/abs/2503.19596. Public domain dedication under CC0 1.0
+   (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import PaperLib.Geometry.ComplexGeometricAnalysis.KahlerRicci.Basic
 public import PaperLib.Geometry.Riemannian.ConformalPFunction
 public import Papers.arxiv_2503_19596.Defs
@@ -15,32 +24,33 @@ import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Regularity
 import TauCeti.Geometry.Manifold.VectorBundle.Section.Extension
 
 /-!
-# Differential Identities for Gradient Einstein-Type Manifolds (`arXiv:2503.19596`)
+# Differential Identities for Gradient Einstein-Type Manifolds (`arXiv:2503.19596v1`)
 
-Formalizes Lemma 1.2 and the Kähler gradient identity (`\eqref{key4}`) from
-Section 1 of Shun Maeta's preprint *"Classification of gradient Einstein-type Kähler manifolds with
-$\alpha=0$"* (`arXiv:2503.19596`):
+Formalizes Lemma 1.2 (`main.tex:209-234`) and the Kähler gradient identity (Eq. (1.11),
+`main.tex:394-396`) from Section 1 of Shun Maeta's preprint
+*"Classification of gradient Einstein-type Kähler manifolds with $\alpha=0$"*
+(`arXiv:2503.19596v1`):
 
 * **Connection and Laplacian identities**:
   `Papers.arxiv_2503_19596.leviCivitaConnection_mgradient_of_normalized`,
   `Papers.arxiv_2503_19596.laplaceBeltrami_of_normalized`,
   `Papers.arxiv_2503_19596.isClosedConformalGradient_exp_neg_mul`.
-* **First, second, and traced differential identities (`\eqref{key1}`, `\eqref{key2}`,
-  `\eqref{key3}`)**:
+* **First, second, and traced differential identities (Eqs. (1.4), (1.5), (1.6),
+  `main.tex:212-232`)**:
   `Papers.arxiv_2503_19596.key_eq_one`,
   `Papers.arxiv_2503_19596.key_eq_two`,
   `Papers.arxiv_2503_19596.key_eq_three`.
-* **Curvature of `∇F` and the Kähler identity `\eqref{key4}` (`∇φ = c φ ∇F`)**:
+* **Curvature of `∇F` and the Kähler identity Eq. (1.11) (`∇φ = c φ ∇F`, `main.tex:394-396`)**:
   `Papers.arxiv_2503_19596.curvatureTensor_mgradient_of_normalized`,
   `Papers.arxiv_2503_19596.kahler_mgradient_phi_eq`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2503.19596`, Section 1):
-  Lemma `\label{keylem}` (`\eqref{key1}`, `\eqref{key2}`, `\eqref{key3}`) and `\eqref{key4}`.
+* `main.tex` (`arXiv:2503.19596v1`, Section 1):
+  Lemma 1.2 (Eqs. (1.4), (1.5), (1.6), `main.tex:209-234`) and Eq. (1.11) (`main.tex:394-396`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -224,7 +234,7 @@ theorem isClosedConformalGradient_exp_neg_mul
   rw [hΔ]
   ring
 
-/-- **First differential identity (`\eqref{key1}` of Lemma 1.2)**:
+/-- **First differential identity (Eq. (1.4) of Lemma 1.2, `main.tex:212-214`)**:
 on an `n`-dimensional (`n = finrank ℝ E`) gradient Einstein-type manifold with `α = 0` and
 `β ≠ 0`, `(n - 1) (u φ - c φ (u F)) + Ric(u, ∇F) = 0` for every `x : M` and `u : T_x M`. -/
 theorem key_eq_one {c : ℝ} {F phi : M → ℝ}
@@ -285,8 +295,8 @@ theorem key_eq_one {c : ℝ} {F phi : M → ℝ}
       field_simp [hN']
       ring
 
-/-- **Second differential identity (`\eqref{key2}` of Lemma 1.2)**:
-covariant derivative of `\eqref{key1}` along `u` paired with `v`. -/
+/-- **Second differential identity (Eq. (1.5) of Lemma 1.2, `main.tex:215-223`)**:
+covariant derivative of Eq. (1.4) along `u` paired with `v`. -/
 theorem key_eq_two {c : ℝ} {F phi : M → ℝ}
     (h : IsNormalizedGradientEinsteinTypeAlphaZero I c F phi)
     (x : M) (u v : TangentSpace I x) :
@@ -383,8 +393,8 @@ theorem key_eq_two {c : ℝ} {F phi : M → ℝ}
   dsimp only [cov] at hzero
   linear_combination hzero - hcovV
 
-/-- **Traced differential identity (`\eqref{key3}` of Lemma 1.2)**:
-taking the metric trace of `\eqref{key2}` and applying the twice-contracted second Bianchi
+/-- **Traced differential identity (Eq. (1.6) of Lemma 1.2, `main.tex:224-232`)**:
+taking the metric trace of Eq. (1.5) and applying the twice-contracted second Bianchi
 identity yields the scalar PDE relating `Δφ`, `ΔF`, `R`, and `Ric(∇F, ∇F)`. -/
 theorem key_eq_three {c : ℝ} {F phi : M → ℝ}
     (h : IsNormalizedGradientEinsteinTypeAlphaZero I c F phi) (x : M) :
@@ -541,8 +551,9 @@ theorem curvatureTensor_mgradient_of_normalized
         field_simp [hN']
       rw [hid, hid]
 
-/-- **Key Kähler gradient identity (`\eqref{key4}`)**: on a `2m`-dimensional (`m > 1`) Kähler
-manifold satisfying `∇∇F = φ g + c ∇F ⊗ ∇F`, we have `∇φ = c φ ∇F` everywhere on `M`. -/
+/-- **Key Kähler gradient identity (Eq. (1.11), `main.tex:394-396`)**: on a `2m`-dimensional
+(`m > 1`) Kähler manifold satisfying `∇∇F = φ g + c ∇F ⊗ ∇F`, we have `∇φ = c φ ∇F` everywhere on
+`M`. -/
 theorem kahler_mgradient_phi_eq {m : ℕ} (hm : 1 < m) (hdim : Module.finrank ℝ E = 2 * m)
     {J : SmoothAlmostComplexStructure I M} (hJ : J.IsKahlerStructure)
     {c : ℝ} {F phi : M → ℝ} (h : IsNormalizedGradientEinsteinTypeAlphaZero I c F phi)

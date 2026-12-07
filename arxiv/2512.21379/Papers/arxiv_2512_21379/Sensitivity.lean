@@ -12,6 +12,7 @@ module
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 public import Papers.arxiv_2512_21379.Model
 
+import Mathlib.Probability.Independence.Integration
 import Mathlib.Tactic
 
 /-!
@@ -29,28 +30,32 @@ Kummerfeld, and Kenneth A. Frank, *"Sensitivity Analysis of the Consistency Assu
   - Section 3.2 (`senspar2`, `maininterval`): `IndividualTrial.versionBias`,
     `PopulationStudy.versionBias`, `PopulationStudy.causalEstimand_eq_nonCausal_sub_versionBias`,
     `PopulationStudy.causalEstimand_mem_shifted_bounds` (repaired `≤`),
+    `PopulationStudy.causalEstimand_mem_strict_shifted_bounds`,
     `PopulationStudy.cornfield_versionBias_lower`, `PopulationStudy.cornfield_versionBias_upper`.
   - Section 3.2 (`AA`–`DD`, `AAA`, `BBB`): `IntermediateIso.condPotPrognosis`,
     `IntermediateIso.intvPrognosis_eq_cond_law_of_total`, `IntermediateIso.inconsistencyBias`,
     `IntermediateIso.versionEffectBias`, `IntermediateIso.versionBias_eq_add_decomposition`,
-    `IntermediateIso.versionEffectBias_pos_of_asymmetry`.
+    `IntermediateIso.versionEffectBias_pos_of_asymmetry`,
+    `IntermediateIso.condPotPrognosis_eq_intvPrognosis_of_isInterventionalVersionUnconfounded`,
+    `IntermediateIso.versionBias_eq_zero_of_isInterventionalVersionUnconfounded_of_isConsistent`.
 
 ## Source correspondence
 
 Source: `Short.tex` (`arXiv:2512.21379v1`).
 
-- Section 3.1, lines 311–337, `\label{probs}`: `UnitCube3`, `cubePrognosis`, `ContingencyData`,
-  `IsBackgroundLPFeasible`, `lpObjective`.
-- Section 3.1, lines 345–347, `\label{psibound}`: `lpMinBound`, `lpMaxBound`,
+- Section 3.1, lines 311–337, Eq. (13) (`Short.tex:319–337`): `UnitCube3`, `cubePrognosis`,
+  `ContingencyData`, `IsBackgroundLPFeasible`, `lpObjective`.
+- Section 3.1, lines 345–347, Eq. (14) (`Short.tex:345`): `lpMinBound`, `lpMaxBound`,
   `lpMinBound_le_lpObjective`, `lpObjective_le_lpMaxBound`,
   `nonCausalEstimand_mem_bounds`, `lpObjective_eq_riskDiff_of_f_eq_zero`,
   `lpBounds_eq_riskDiff_of_f_eq_zero`.
-- Section 3.2, lines 348–360, `\label{maininterval}`:
+- Section 3.2, lines 348–360, Eq. (16) (`Short.tex:356–359`):
   `IndividualTrial.versionBias`, `PopulationStudy.versionBias`,
   `PopulationStudy.causalEstimand_eq_nonCausal_sub_versionBias`,
   `PopulationStudy.causalEstimand_mem_shifted_bounds`,
   `PopulationStudy.cornfield_versionBias_lower`, `PopulationStudy.cornfield_versionBias_upper`.
-- Section 3.2, lines 366–410, `\label{AA}`–`\label{DD}`, `\label{BBB}`:
+- Section 3.2, lines 366–410, Eqs. (17a)–(17d) (`Short.tex:374–377`), Eq. (18)
+  (`Short.tex:400`), Eq. (19) (`Short.tex:405`):
   `IntermediateIso.condPotPrognosis`, `IntermediateIso.intvPrognosis_eq_cond_law_of_total`,
   `IntermediateIso.inconsistencyBias`, `IntermediateIso.versionEffectBias`,
   `IntermediateIso.versionBias_eq_add_decomposition`,
@@ -64,7 +69,7 @@ Source: `Short.tex` (`arXiv:2512.21379v1`).
   $L - K \le \tau \le U - K$, with a counterexample in `Applications.lean`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory
 
@@ -80,23 +85,23 @@ abbrev UnitCube3 : Type :=
 namespace UnitCube3
 
 /-- Propensity coordinate $\pi$ on `UnitCube3`. -/
-def pi (p : UnitCube3) : ℝ := p.1.1
+@[expose] def pi (p : UnitCube3) : ℝ := p.1.1
 
 /-- Control conditional prognosis coordinate $r_0$ on `UnitCube3`. -/
-def r0 (p : UnitCube3) : ℝ := p.1.2.1
+@[expose] def r0 (p : UnitCube3) : ℝ := p.1.2.1
 
 /-- Active conditional prognosis coordinate $r_1$ on `UnitCube3`. -/
-def r1 (p : UnitCube3) : ℝ := p.1.2.2
+@[expose] def r1 (p : UnitCube3) : ℝ := p.1.2.2
 
 /-- Overall expected prognosis $r := \pi r_1 + (1 - \pi) r_0$ (Section 3.1, line 314). -/
-def cubePrognosis (p : UnitCube3) : ℝ :=
+@[expose] def cubePrognosis (p : UnitCube3) : ℝ :=
   p.pi * p.r1 + (1 - p.pi) * p.r0
 
 theorem cubePrognosis_def (p : UnitCube3) :
     p.cubePrognosis = p.pi * p.r1 + (1 - p.pi) * p.r0 := rfl
 
 /-- Constructor for points in `UnitCube3`. -/
-def mk (π r₀ r₁ : ℝ) (hπ0 : 0 < π) (hπ1 : π < 1) (hr₀0 : 0 < r₀) (hr₀1 : r₀ < 1)
+@[expose] def mk (π r₀ r₁ : ℝ) (hπ0 : 0 < π) (hπ1 : π < 1) (hr₀0 : 0 < r₀) (hr₀1 : r₀ < 1)
     (hr₁0 : 0 < r₁) (hr₁1 : r₁ < 1) : UnitCube3 :=
   ⟨(π, r₀, r₁), hπ0, hπ1, hr₀0, hr₀1, hr₁0, hr₁1⟩
 
@@ -193,12 +198,12 @@ variable (D : ContingencyData)
 /-- Marginal treatment proportion $\mathrm{Pr}(x = 1) = p_{11} + p_{10}$. -/
 def treatProb : ℝ := D.p11 + D.p10
 
-theorem treatProb_def : D.treatProb = D.p11 + D.p10 := rfl
+theorem treatProb_def : D.treatProb = D.p11 + D.p10 := by rfl
 
 /-- Marginal outcome proportion $\mathrm{Pr}(y = 1) = p_{01} + p_{11}$. -/
 def outcomeProb : ℝ := D.p01 + D.p11
 
-theorem outcomeProb_def : D.outcomeProb = D.p01 + D.p11 := rfl
+theorem outcomeProb_def : D.outcomeProb = D.p01 + D.p11 := by rfl
 
 /-- Marginal control proportion $\mathrm{Pr}(x = 0) = p_{01} + p_{00} = 1 - \mathrm{Pr}(x = 1)$. -/
 theorem one_sub_treatProb : 1 - D.treatProb = D.p01 + D.p00 := by
@@ -208,23 +213,23 @@ theorem one_sub_treatProb : 1 - D.treatProb = D.p01 + D.p00 := by
 /-- Observed treated risk $\mathrm{Pr}(y = 1 \mid x = 1) = p_{11} / (p_{11} + p_{10})$. -/
 noncomputable def treatedRisk : ℝ := D.p11 / D.treatProb
 
-theorem treatedRisk_def : D.treatedRisk = D.p11 / D.treatProb := rfl
+theorem treatedRisk_def : D.treatedRisk = D.p11 / D.treatProb := by rfl
 
 /-- Observed control risk $\mathrm{Pr}(y = 1 \mid x = 0) = p_{01} / (p_{01} + p_{00})$. -/
 noncomputable def controlRisk : ℝ := D.p01 / (1 - D.treatProb)
 
-theorem controlRisk_def : D.controlRisk = D.p01 / (1 - D.treatProb) := rfl
+theorem controlRisk_def : D.controlRisk = D.p01 / (1 - D.treatProb) := by rfl
 
 /-- Observed risk difference $\mathrm{RD} = p_{11}/p_x - p_{01}/(1 - p_x)$. -/
 noncomputable def riskDiff : ℝ := D.treatedRisk - D.controlRisk
 
-theorem riskDiff_def : D.riskDiff = D.treatedRisk - D.controlRisk := rfl
+theorem riskDiff_def : D.riskDiff = D.treatedRisk - D.controlRisk := by rfl
 
 /-- Observed relative risk $\mathrm{RR} = \mathrm{Pr}(y = 1 \mid x = 1) / \mathrm{Pr}(y = 1 \mid
 x = 0)$. -/
 noncomputable def relativeRisk : ℝ := D.treatedRisk / D.controlRisk
 
-theorem relativeRisk_def : D.relativeRisk = D.treatedRisk / D.controlRisk := rfl
+theorem relativeRisk_def : D.relativeRisk = D.treatedRisk / D.controlRisk := by rfl
 
 theorem treatProb_nonneg : 0 ≤ D.treatProb := add_nonneg D.p11_nonneg D.p10_nonneg
 
@@ -261,31 +266,31 @@ noncomputable def ofPopulationStudy {N : ℕ} [NeZero N] {Ω Ω₀ Ω₁ : Fin N
   p11 := P.obsJointProb true true
   p00 := P.obsJointProb false false
   p10 := P.obsJointProb true false
-  p01_nonneg := measureReal_nonneg
-  p11_nonneg := measureReal_nonneg
-  p00_nonneg := measureReal_nonneg
-  p10_nonneg := measureReal_nonneg
+  p01_nonneg := by rw [PopulationStudy.obsJointProb_def]; exact measureReal_nonneg
+  p11_nonneg := by rw [PopulationStudy.obsJointProb_def]; exact measureReal_nonneg
+  p00_nonneg := by rw [PopulationStudy.obsJointProb_def]; exact measureReal_nonneg
+  p10_nonneg := by rw [PopulationStudy.obsJointProb_def]; exact measureReal_nonneg
   sum_eq_one := P.obsJointProb_sum_eq_one
 
 @[simp]
 theorem ofPopulationStudy_p01 {N : ℕ} [NeZero N] {Ω Ω₀ Ω₁ : Fin N → Type*}
     (P : PopulationStudy N Ω Ω₀ Ω₁) :
-    (ofPopulationStudy P).p01 = P.obsJointProb false true := rfl
+    (ofPopulationStudy P).p01 = P.obsJointProb false true := by rfl
 
 @[simp]
 theorem ofPopulationStudy_p11 {N : ℕ} [NeZero N] {Ω Ω₀ Ω₁ : Fin N → Type*}
     (P : PopulationStudy N Ω Ω₀ Ω₁) :
-    (ofPopulationStudy P).p11 = P.obsJointProb true true := rfl
+    (ofPopulationStudy P).p11 = P.obsJointProb true true := by rfl
 
 @[simp]
 theorem ofPopulationStudy_p00 {N : ℕ} [NeZero N] {Ω Ω₀ Ω₁ : Fin N → Type*}
     (P : PopulationStudy N Ω Ω₀ Ω₁) :
-    (ofPopulationStudy P).p00 = P.obsJointProb false false := rfl
+    (ofPopulationStudy P).p00 = P.obsJointProb false false := by rfl
 
 @[simp]
 theorem ofPopulationStudy_p10 {N : ℕ} [NeZero N] {Ω Ω₀ Ω₁ : Fin N → Type*}
     (P : PopulationStudy N Ω Ω₀ Ω₁) :
-    (ofPopulationStudy P).p10 = P.obsJointProb true false := rfl
+    (ofPopulationStudy P).p10 = P.obsJointProb true false := by rfl
 
 @[simp]
 theorem ofPopulationStudy_treatProb {N : ℕ} [NeZero N] {Ω Ω₀ Ω₁ : Fin N → Type*}
@@ -326,7 +331,7 @@ noncomputable def lpObjective (μ : ProbabilityMeasure UnitCube3) : ℝ :=
   ∫ p : UnitCube3, (p.r1 - p.r0) ∂(μ : Measure UnitCube3)
 
 theorem lpObjective_def (μ : ProbabilityMeasure UnitCube3) :
-    lpObjective μ = ∫ p : UnitCube3, (p.r1 - p.r0) ∂(μ : Measure UnitCube3) := rfl
+    lpObjective μ = ∫ p : UnitCube3, (p.r1 - p.r0) ∂(μ : Measure UnitCube3) := by rfl
 
 /-- Boundedness of the LP objective in `[-1, 1]`. -/
 theorem abs_lpObjective_le_one (μ : ProbabilityMeasure UnitCube3) : |lpObjective μ| ≤ 1 := by
@@ -384,6 +389,26 @@ theorem lpObjective_le_lpMaxBound {D : ContingencyData} {f g : ℝ}
     {μ : ProbabilityMeasure UnitCube3} (hμ : IsBackgroundLPFeasible D f g μ) :
     lpObjective μ ≤ lpMaxBound D f g :=
   le_csSup (lpFeasibleObjectives_bddAbove D f g) ⟨μ, hμ, rfl⟩
+
+/-- Dual/universal lower bound for `lpMinBound` when the LP feasible set is nonempty. -/
+theorem le_lpMinBound {D : ContingencyData} {f g c : ℝ}
+    (hne : ∃ μ : ProbabilityMeasure UnitCube3, IsBackgroundLPFeasible D f g μ)
+    (hc : ∀ μ : ProbabilityMeasure UnitCube3, IsBackgroundLPFeasible D f g μ → c ≤ lpObjective μ) :
+    c ≤ lpMinBound D f g := by
+  obtain ⟨μ₀, hμ₀⟩ := hne
+  refine le_csInf ⟨lpObjective μ₀, ⟨μ₀, hμ₀, rfl⟩⟩ ?_
+  rintro _ ⟨μ, hμ, rfl⟩
+  exact hc μ hμ
+
+/-- Dual/universal upper bound for `lpMaxBound` when the LP feasible set is nonempty. -/
+theorem lpMaxBound_le {D : ContingencyData} {f g c : ℝ}
+    (hne : ∃ μ : ProbabilityMeasure UnitCube3, IsBackgroundLPFeasible D f g μ)
+    (hc : ∀ μ : ProbabilityMeasure UnitCube3, IsBackgroundLPFeasible D f g μ → lpObjective μ ≤ c) :
+    lpMaxBound D f g ≤ c := by
+  obtain ⟨μ₀, hμ₀⟩ := hne
+  refine csSup_le ⟨lpObjective μ₀, ⟨μ₀, hμ₀, rfl⟩⟩ ?_
+  rintro _ ⟨μ, hμ, rfl⟩
+  exact hc μ hμ
 
 /-- When the LP feasible set is nonempty, $L \le U$. -/
 theorem lpMinBound_le_lpMaxBound {D : ContingencyData} {f g : ℝ}
@@ -988,7 +1013,7 @@ noncomputable def versionBias : ℝ :=
 theorem versionBias_def :
     T.versionBias =
       (T.natCondPrognosis true - T.intvPrognosis true) -
-        (T.natCondPrognosis false - T.intvPrognosis false) := rfl
+        (T.natCondPrognosis false - T.intvPrognosis false) := by rfl
 
 /-- Under consistency (`0consdef`) and probabilistic assignment, $K_i = 0$. -/
 theorem versionBias_eq_zero_of_isConsistent (hcons : T.IsConsistent)
@@ -1009,7 +1034,7 @@ noncomputable def versionBias : ℝ :=
   (∑ i : Fin N, (P.unit i).versionBias) / N
 
 theorem versionBias_def :
-    P.versionBias = (∑ i : Fin N, (P.unit i).versionBias) / N := rfl
+    P.versionBias = (∑ i : Fin N, (P.unit i).versionBias) / N := by rfl
 
 /-- Integral representation of $K$ against `popMeasure N`. -/
 theorem versionBias_eq_integral :
@@ -1037,6 +1062,16 @@ theorem causalEstimand_mem_shifted_bounds {D : ContingencyData} {f g : ℝ}
       P.causalEstimand ≤ lpMaxBound D f g - P.versionBias := by
   rw [P.causalEstimand_eq_nonCausal_sub_versionBias]
   exact ⟨sub_le_sub_right hL P.versionBias, sub_le_sub_right hU P.versionBias⟩
+
+/-- Strict-interior version of Eq. (16) (`Short.tex:358`): when $L < \psi < U$, the strict
+shifted bounds $L - K < \tau < U - K$ hold. -/
+theorem causalEstimand_mem_strict_shifted_bounds {D : ContingencyData} {f g : ℝ}
+    (hL : lpMinBound D f g < P.nonCausalEstimand)
+    (hU : P.nonCausalEstimand < lpMaxBound D f g) :
+    lpMinBound D f g - P.versionBias < P.causalEstimand ∧
+      P.causalEstimand < lpMaxBound D f g - P.versionBias := by
+  rw [P.causalEstimand_eq_nonCausal_sub_versionBias]
+  exact ⟨sub_lt_sub_right hL P.versionBias, sub_lt_sub_right hU P.versionBias⟩
 
 /-- Empirical population bridge for `maininterval`: if the empirical pushforward on `UnitCube3`
 satisfies `(13)`, then $L - K \le \tau \le U - K$. -/
@@ -1091,13 +1126,13 @@ noncomputable def condPotPrognosis (x b : Bool) : ℝ :=
 theorem condPotPrognosis_false_def (b : Bool) :
     h.condPotPrognosis false b =
       (let _ : MeasurableSpace Ω₀ := T.intvFalse.m₂
-       ⨍ ω₀ in {ω₀ | h.intvTreatFalse ω₀ = b}, boolToReal (T.potFalse ω₀) ∂T.intvFalse.prob) :=
+       ⨍ ω₀ in {ω₀ | h.intvTreatFalse ω₀ = b}, boolToReal (T.potFalse ω₀) ∂T.intvFalse.prob) := by
   rfl
 
 theorem condPotPrognosis_true_def (b : Bool) :
     h.condPotPrognosis true b =
       (let _ : MeasurableSpace Ω₁ := T.intvTrue.m₂
-       ⨍ ω₁ in {ω₁ | h.intvTreatTrue ω₁ = b}, boolToReal (T.potTrue ω₁) ∂T.intvTrue.prob) :=
+       ⨍ ω₁ in {ω₁ | h.intvTreatTrue ω₁ = b}, boolToReal (T.potTrue ω₁) ∂T.intvTrue.prob) := by
   rfl
 
 /-- Law of total expectation on $\Omega_{i,x}$ under (`first`):
@@ -1107,7 +1142,7 @@ theorem intvPrognosis_eq_cond_law_of_total (x : Bool)
     T.intvPrognosis x =
       T.propensity * h.condPotPrognosis x true +
         (1 - T.propensity) * h.condPotPrognosis x false := by
-  have hpi_t : T.nat.prob.real (T.treatEvent true) = T.propensity := rfl
+  have hpi_t : T.nat.prob.real (T.treatEvent true) = T.propensity := T.propensity_def.symm
   have hpi_f : T.nat.prob.real (T.treatEvent false) = 1 - T.propensity := by
     rw [← T.treatArmProb_def, T.treatArmProb_false]
   cases x
@@ -1130,10 +1165,10 @@ theorem intvPrognosis_eq_cond_law_of_total (x : Bool)
       rw [Real.norm_eq_abs, abs_of_nonneg (boolToReal_nonneg _)]
       exact boolToReal_le_one _
     have hm1 : T.intvFalse.prob.real {ω₀ | h.intvTreatFalse ω₀ = true} = T.propensity := by
-      rw [measureReal_def, h.prob_intvTreatFalse_eq true]
+      rw [measureReal_def, h.prob_intvTreatFalse_eq true, ← IndividualTrial.treatEvent_def]
       exact hpi_t
     have hm0 : T.intvFalse.prob.real {ω₀ | h.intvTreatFalse ω₀ = false} = 1 - T.propensity := by
-      rw [measureReal_def, h.prob_intvTreatFalse_eq false]
+      rw [measureReal_def, h.prob_intvTreatFalse_eq false, ← IndividualTrial.treatEvent_def]
       exact hpi_f
     have hset1 : T.propensity * h.condPotPrognosis false true =
         ∫ ω₀ in {ω₀ | h.intvTreatFalse ω₀ = true},
@@ -1166,10 +1201,10 @@ theorem intvPrognosis_eq_cond_law_of_total (x : Bool)
       rw [Real.norm_eq_abs, abs_of_nonneg (boolToReal_nonneg _)]
       exact boolToReal_le_one _
     have hm1 : T.intvTrue.prob.real {ω₁ | h.intvTreatTrue ω₁ = true} = T.propensity := by
-      rw [measureReal_def, h.prob_intvTreatTrue_eq true]
+      rw [measureReal_def, h.prob_intvTreatTrue_eq true, ← IndividualTrial.treatEvent_def]
       exact hpi_t
     have hm0 : T.intvTrue.prob.real {ω₁ | h.intvTreatTrue ω₁ = false} = 1 - T.propensity := by
-      rw [measureReal_def, h.prob_intvTreatTrue_eq false]
+      rw [measureReal_def, h.prob_intvTreatTrue_eq false, ← IndividualTrial.treatEvent_def]
       exact hpi_f
     have hset1 : T.propensity * h.condPotPrognosis true true =
         ∫ ω₁ in {ω₁ | h.intvTreatTrue ω₁ = true},
@@ -1194,7 +1229,8 @@ noncomputable def inconsistencyBias : ℝ :=
 theorem inconsistencyBias_def :
     h.inconsistencyBias =
       T.propensity * (T.natCondPrognosis true - h.condPotPrognosis true true) -
-        (1 - T.propensity) * (T.natCondPrognosis false - h.condPotPrognosis false false) := rfl
+        (1 - T.propensity) * (T.natCondPrognosis false - h.condPotPrognosis false false) := by
+  rfl
 
 /-- Individual expected effect of versions on outcome prognosis $\delta_{i,2}$ (`BBB`, eq. 19,
 lines 404–405):
@@ -1207,7 +1243,7 @@ noncomputable def versionEffectBias : ℝ :=
 theorem versionEffectBias_def :
     h.versionEffectBias =
       (1 - T.propensity) * (T.natCondPrognosis true - h.condPotPrognosis true false) -
-        T.propensity * (T.natCondPrognosis false - h.condPotPrognosis false true) := rfl
+        T.propensity * (T.natCondPrognosis false - h.condPotPrognosis false true) := by rfl
 
 /-- **Four-term decomposition (`AA`–`DD`, eq. 17a–d, lines 369–377)** under (`first`) and
 $0 < \pi_i < 1$. -/
@@ -1255,6 +1291,121 @@ theorem versionEffectBias_ge_of_bounds {a b : ℝ} (hpos : 0 ≤ T.propensity) (
       T.propensity * b :=
     mul_le_mul_of_nonneg_left hb hpos
   linarith
+
+/-- Under non-collapsing interventional stage-`1` version unconfounding
+(`IntermediateIso.IsInterventionalVersionUnconfounded`) and $0 < \pi_i < 1$,
+$E(Y_{i,x} \mid X_i = b) = r_i(x)$ for all $x, b \in \{0, 1\}$. -/
+theorem condPotPrognosis_eq_intvPrognosis_of_isInterventionalVersionUnconfounded
+    (hunc : h.IsInterventionalVersionUnconfounded) (hpos : 0 < T.propensity)
+    (hlt : T.propensity < 1) (x b : Bool) :
+    h.condPotPrognosis x b = T.intvPrognosis x := by
+  have hb_ne : T.nat.prob.real (T.treatEvent b) ≠ 0 := by
+    rw [← T.treatArmProb_def]
+    cases b
+    · rw [T.treatArmProb_false]; exact (sub_pos.mpr hlt).ne'
+    · rw [T.treatArmProb_true]; exact hpos.ne'
+  cases x
+  · let _ : MeasurableSpace Ω₀ := T.intvFalse.m₂
+    have _ : IsProbabilityMeasure T.intvFalse.prob := T.intvFalse.isProb
+    have _ : SigmaFinite (T.intvFalse.prob.trim T.intvFalse.hm₁₂) :=
+      (isFiniteMeasure_trim T.intvFalse.hm₁₂).toSigmaFinite
+    have hint : Integrable (boolToReal ∘ T.potFalse) T.intvFalse.prob := by
+      refine Integrable.of_bound
+        (measurable_boolToReal.comp T.measurable_potFalse).aestronglyMeasurable 1
+        (Filter.Eventually.of_forall fun ω₀ ↦ ?_)
+      rw [Function.comp_apply, Real.norm_eq_abs, abs_of_nonneg (boolToReal_nonneg _)]
+      exact boolToReal_le_one _
+    have hS_m₁ : MeasurableSet[T.intvFalse.m₁] {ω₀ | h.intvTreatFalse ω₀ = b} :=
+      h.measurable_intvTreatFalse_m₁ (measurableSet_singleton b)
+    have hS_comap :
+        MeasurableSet[MeasurableSpace.comap h.intvTreatFalse inferInstance]
+          {ω₀ | h.intvTreatFalse ω₀ = b} :=
+      ⟨{b}, measurableSet_singleton b, rfl⟩
+    have hprob_b :
+        T.intvFalse.prob.real {ω₀ | h.intvTreatFalse ω₀ = b} =
+          T.nat.prob.real (T.treatEvent b) := by
+      simp only [measureReal_def, IndividualTrial.treatEvent_def]
+      exact congrArg ENNReal.toReal (h.prob_intvTreatFalse_eq b)
+    have hprob_ne : T.intvFalse.prob.real {ω₀ | h.intvTreatFalse ω₀ = b} ≠ 0 := by
+      rw [hprob_b]; exact hb_ne
+    let R := condExp T.intvFalse.m₁ T.intvFalse.prob (boolToReal ∘ T.potFalse)
+    have hR_int : Integrable R T.intvFalse.prob := integrable_condExp
+    have hind : IndepFun h.intvTreatFalse R T.intvFalse.prob :=
+      (h.isInterventionalVersionUnconfounded_def.mp hunc).1.symm
+    have hset :
+        ∫ ω₀ in {ω₀ | h.intvTreatFalse ω₀ = b}, R ω₀ ∂T.intvFalse.prob =
+          ∫ ω₀ in {ω₀ | h.intvTreatFalse ω₀ = b},
+            boolToReal (T.potFalse ω₀) ∂T.intvFalse.prob :=
+      setIntegral_condExp T.intvFalse.hm₁₂ hint hS_m₁
+    have hind_int := Indep.setIntegral_eq_smul (f := id) h.measurable_intvTreatFalse.comap_le
+      hind hR_int.aemeasurable hS_comap
+      hR_int.aestronglyMeasurable.aestronglyMeasurable_id_map
+    dsimp only [id_eq] at hind_int
+    rw [condPotPrognosis_false_def, setAverage_eq, ← hset, hind_int, inv_smul_smul₀ hprob_ne,
+      integral_condExp T.intvFalse.hm₁₂]
+    exact (T.intvPrognosis_def false).symm
+  · let _ : MeasurableSpace Ω₁ := T.intvTrue.m₂
+    have _ : IsProbabilityMeasure T.intvTrue.prob := T.intvTrue.isProb
+    have _ : SigmaFinite (T.intvTrue.prob.trim T.intvTrue.hm₁₂) :=
+      (isFiniteMeasure_trim T.intvTrue.hm₁₂).toSigmaFinite
+    have hint : Integrable (boolToReal ∘ T.potTrue) T.intvTrue.prob := by
+      refine Integrable.of_bound
+        (measurable_boolToReal.comp T.measurable_potTrue).aestronglyMeasurable 1
+        (Filter.Eventually.of_forall fun ω₁ ↦ ?_)
+      rw [Function.comp_apply, Real.norm_eq_abs, abs_of_nonneg (boolToReal_nonneg _)]
+      exact boolToReal_le_one _
+    have hS_m₁ : MeasurableSet[T.intvTrue.m₁] {ω₁ | h.intvTreatTrue ω₁ = b} :=
+      h.measurable_intvTreatTrue_m₁ (measurableSet_singleton b)
+    have hS_comap :
+        MeasurableSet[MeasurableSpace.comap h.intvTreatTrue inferInstance]
+          {ω₁ | h.intvTreatTrue ω₁ = b} :=
+      ⟨{b}, measurableSet_singleton b, rfl⟩
+    have hprob_b :
+        T.intvTrue.prob.real {ω₁ | h.intvTreatTrue ω₁ = b} =
+          T.nat.prob.real (T.treatEvent b) := by
+      simp only [measureReal_def, IndividualTrial.treatEvent_def]
+      exact congrArg ENNReal.toReal (h.prob_intvTreatTrue_eq b)
+    have hprob_ne : T.intvTrue.prob.real {ω₁ | h.intvTreatTrue ω₁ = b} ≠ 0 := by
+      rw [hprob_b]; exact hb_ne
+    let R := condExp T.intvTrue.m₁ T.intvTrue.prob (boolToReal ∘ T.potTrue)
+    have hR_int : Integrable R T.intvTrue.prob := integrable_condExp
+    have hind : IndepFun h.intvTreatTrue R T.intvTrue.prob :=
+      (h.isInterventionalVersionUnconfounded_def.mp hunc).2.symm
+    have hset :
+        ∫ ω₁ in {ω₁ | h.intvTreatTrue ω₁ = b}, R ω₁ ∂T.intvTrue.prob =
+          ∫ ω₁ in {ω₁ | h.intvTreatTrue ω₁ = b},
+            boolToReal (T.potTrue ω₁) ∂T.intvTrue.prob :=
+      setIntegral_condExp T.intvTrue.hm₁₂ hint hS_m₁
+    have hind_int := Indep.setIntegral_eq_smul (f := id) h.measurable_intvTreatTrue.comap_le
+      hind hR_int.aemeasurable hS_comap
+      hR_int.aestronglyMeasurable.aestronglyMeasurable_id_map
+    dsimp only [id_eq] at hind_int
+    rw [condPotPrognosis_true_def, setAverage_eq, ← hset, hind_int, inv_smul_smul₀ hprob_ne,
+      integral_condExp T.intvTrue.hm₁₂]
+    exact (T.intvPrognosis_def true).symm
+
+/-- Under `IntermediateIso.IsInterventionalVersionUnconfounded` and consistency (`IsConsistent`),
+inconsistency bias $\delta_{i,1}$, version-effect bias $\delta_{i,2}$, and total version bias
+$K_i$ all vanish without forcing $\tau_i = 0$ or $\psi_i = 0$. -/
+theorem versionBias_eq_zero_of_isInterventionalVersionUnconfounded_of_isConsistent
+    (hunc : h.IsInterventionalVersionUnconfounded) (hcons : T.IsConsistent)
+    (hpos : 0 < T.propensity) (hlt : T.propensity < 1) :
+    h.inconsistencyBias = 0 ∧ h.versionEffectBias = 0 ∧ T.versionBias = 0 := by
+  have hK : T.versionBias = 0 := T.versionBias_eq_zero_of_isConsistent hcons hpos hlt
+  have hr := (T.isConsistent_iff_prognosis_eq hpos hlt).mp hcons
+  have hcf0 := h.condPotPrognosis_eq_intvPrognosis_of_isInterventionalVersionUnconfounded hunc
+    hpos hlt false false
+  have hcf1 := h.condPotPrognosis_eq_intvPrognosis_of_isInterventionalVersionUnconfounded hunc
+    hpos hlt false true
+  have hct0 := h.condPotPrognosis_eq_intvPrognosis_of_isInterventionalVersionUnconfounded hunc
+    hpos hlt true false
+  have hct1 := h.condPotPrognosis_eq_intvPrognosis_of_isInterventionalVersionUnconfounded hunc
+    hpos hlt true true
+  refine ⟨?_, ?_, hK⟩
+  · rw [inconsistencyBias_def, hr true, hr false, hct1, hcf0]
+    ring
+  · rw [versionEffectBias_def, hr true, hr false, hct0, hcf1]
+    ring
 
 end IntermediateIso
 

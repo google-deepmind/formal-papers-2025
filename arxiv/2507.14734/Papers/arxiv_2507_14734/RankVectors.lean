@@ -43,7 +43,7 @@ the diagonal hook-length bijection between primary partitions and Rogers–Raman
 
 Corresponds to Section 1 (Gupta's observation), Section 3 (Primary ↔ Rogers–Ramanujan
 correspondence), and Section 4 (Steps 1–5) of K. Alladi, *Basis partitions and their signature*
-(`arXiv:2507.14734v1`).
+(`arXiv:2507.14734v2`).
 
 ## Formalization notes
 

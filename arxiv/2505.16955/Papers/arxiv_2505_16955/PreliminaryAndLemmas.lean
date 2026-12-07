@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roger Casals, Kenton Ke, "Boundedness
-   criteria for real quivers of rank 3", arXiv:2505.16955 (v1),
+   criteria for real quivers of rank 3", arXiv:2505.16955 (v3),
    https://arxiv.org/abs/2505.16955, DOI: https://doi.org/10.5802/alco.481. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Preliminary Boundedness Characterization and Cyclic Weight Inequalities
 
-Formalizes Sections 2.1 and 2.2 of `arXiv:2505.16955v1`:
+Formalizes Sections 2.1 and 2.2 of `arXiv:2505.16955v3`:
 1. Existence of a cyclic quiver of non-decreasing quiver norm in the mutation class of every
    connected skew-symmetric rank-3 real quiver (`exists_isCyclicWeightedQuiver_of_isConnected`,
    `exists_isCyclicWeightedQuiver_quiverNorm_ge_of_isConnected`).
@@ -80,7 +80,7 @@ Formalizes Sections 2.1 and 2.2 of `arXiv:2505.16955v1`:
 
 ## Formalization Notes
 
-Documents Item 4 of `README.md#formalization-notes`: in `arXiv:2505.16955v1`, the proof of
+Documents Item 4 of `README.md#formalization-notes`: in `arXiv:2505.16955v3`, the proof of
 Lemma 2.4 (`\label{lem:C(Q)/4q}`, `main.tex` lines 512--519) claims that it suffices to prove
 $f(\sqrt{2}, q, r) > 0$ and restricts to $q \le \sqrt{2}$ and $C(\sqrt{2}, q, r) = 4$, whereas under
 all standing hypotheses $0 < r \le q \le p < 2$ and $C(p, q, r) > 4$ one can have

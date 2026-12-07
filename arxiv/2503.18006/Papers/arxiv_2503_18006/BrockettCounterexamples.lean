@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Zuyev, Victoria Grushkovskaya,
    "On classical solutions in the stabilization problem for nonholonomic control systems with
-   time-varying feedback laws", arXiv:2503.18006 (v1), https://arxiv.org/abs/2503.18006, DOI:
+   time-varying feedback laws", arXiv:2503.18006 (v2), https://arxiv.org/abs/2503.18006, DOI:
    https://doi.org/10.1109/CDC57313.2025.11312233. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -67,7 +67,7 @@ theorem brockett_lyapunovMainPart_p3_e0_e4 (γ K M : ℝ) :
   rw [lyapunovMainPart_def, hLg0, hsum]
   ring
 
-/-- **Erratum 3 counterexample (`arXiv:2503.18006v1`, `classical-preprint.tex:587`)**:
+/-- **Erratum 3 counterexample (`arXiv:2503.18006v2`, `classical-preprint.tex:587`)**:
 Contrary to the claim in Section 3 that condition `ii)` of Theorem 1 (`W` negative definite on
 `D = ℝ¹⁰`) holds globally on `ℝ¹⁰` for `p ≥ 5 / 4`, at `p = 3` there is **no** gain `γ ∈ ℝ` for
 which `lyapunovMainPart` is negative definite on `ℝ¹⁰`: for `γ = 0`, `W(e_4) = 0`, and for
@@ -511,7 +511,7 @@ private lemma brockett_x1_eps_variation_bound {D' : Set (EuclideanSpace ℝ (Fin
 
 /-! ### 3. Erratum 4: Refutation of `hrem` for `brockettLyapunov 3` (`¬ hrem`) -/
 
-/-- **Erratum 4 counterexample (`arXiv:2503.18006v1`, Section 3 vs Theorem 1 `iii)`)**:
+/-- **Erratum 4 counterexample (`arXiv:2503.18006v2`, Section 3 vs Theorem 1 `iii)`)**:
 For the paper's quadratic-planar Lyapunov candidate `brockettLyapunov 3`
 (`V(x) = (1/2) ∑_{j=0}^3 x_j² + (1/6) ∑_{j=4}^9 x_j⁶`), on **every** domain `D' ⊆ ℝ¹⁰`
 containing `0` in its interior, Theorem 1's remainder bound `iii)` (`|r(x⁰, ε, γ)| ≤ -c_r W(x⁰)`)

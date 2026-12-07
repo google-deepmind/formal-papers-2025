@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyed Mohammad Azimi-Abarghouyi, Carlo
    Fischione, "A Generalized Hierarchical Federated Learning Framework with Theoretical
-   Guarantees", arXiv:2505.08145 (v1), https://arxiv.org/abs/2505.08145v1. Public domain
+   Guarantees", arXiv:2505.08145 (v2), https://arxiv.org/abs/2505.08145v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -16,7 +16,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 This module formalizes the `N`-layer hierarchical network architecture, parent-child and ancestor
 navigation, disjoint device subtrees, recursive device-count conservation, and peer-group
-double-counting identities for `arXiv:2505.08145v1` under standard Lean axioms.
+double-counting identities for `arXiv:2505.08145v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -35,7 +35,7 @@ double-counting identities for `arXiv:2505.08145v1` under standard Lean axioms.
 * Section II.A (`Multi-Layer Setup`, Table I): `Hierarchy`, `Hierarchy.totalDevices`,
   `Hierarchy.layerCard`, `Hierarchy.children`, `Hierarchy.ancestor`, `Hierarchy.subtreeDevices`,
   `Hierarchy.deviceCount`, `Hierarchy.deviceCount_succ_eq_sum_children`.
-* Appendix (`\label{difference}`–`\label{minus_bound}` peer-group double counting):
+* Appendix (`QMLHFL_Revised2.tex:922–1069`, peer-group double counting):
   `Hierarchy.peerGroup`, `Hierarchy.peerServers`, `Hierarchy.sum_div_deviceCount_ancestor`,
   `Hierarchy.sum_inv_deviceCount_ancestor_eq_layerCard`,
   `Hierarchy.sum_inv_deviceCount_sum_subtreeDevices`.
@@ -45,7 +45,7 @@ double-counting identities for `arXiv:2505.08145v1` under standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_08145
 
@@ -65,7 +65,7 @@ structure Hierarchy (N : ℕ) where
   /-- At least one device participates at layer `0`. -/
   nonempty_devices : Nonempty (Node 0)
   /-- Layer `Fin.last N` consists of a single cloud server. -/
-  unique_cloud : Unique (Node (Fin.last N))
+  uniqueCloud : Unique (Node (Fin.last N))
   /-- Parent server assignment sending each node at layer `n` to its server at layer `n + 1`. -/
   parent : ∀ n : Fin N, Node n.castSucc → Node n.succ
   /-- Every server at layer `n + 1` has at least one connected child node at layer `n`. -/
@@ -87,14 +87,14 @@ instance instDecidableEqNode (n : Fin (N + 1)) : DecidableEq (H.Node n) :=
 
 /-- Uniqueness instance on the top-layer cloud server type. -/
 instance instUniqueCloud : Unique (H.Node (Fin.last N)) :=
-  H.unique_cloud
+  H.uniqueCloud
 
 /-- Every layer in a hierarchy is nonempty by upward propagation from the device layer. -/
 instance instNonemptyNode (n : Fin (N + 1)) : Nonempty (H.Node n) :=
   Fin.induction H.nonempty_devices (fun k ⟨v⟩ ↦ ⟨H.parent k v⟩) n
 
 /-- The unique cloud server at top layer `Fin.last N`. -/
-def cloud : H.Node (Fin.last N) :=
+@[expose] def cloud : H.Node (Fin.last N) :=
   default
 
 /-- Every node at top layer `Fin.last N` coincides with `H.cloud`. -/
@@ -106,7 +106,7 @@ theorem card_cloud : Fintype.card (H.Node (Fin.last N)) = 1 :=
   Fintype.card_unique
 
 /-- Total number of devices $N_{\mathrm{tot}}$ at layer `0`. -/
-def totalDevices : ℕ :=
+@[expose] def totalDevices : ℕ :=
   Fintype.card (H.Node 0)
 
 theorem totalDevices_def : H.totalDevices = Fintype.card (H.Node 0) :=
@@ -129,7 +129,7 @@ theorem cast_totalDevices_ne_zero : (H.totalDevices : ℝ) ≠ 0 :=
   H.cast_totalDevices_pos.ne'
 
 /-- Cardinality $C_n = |\mathcal{C}_n|$ of nodes at layer `n`. -/
-def layerCard (n : Fin (N + 1)) : ℕ :=
+@[expose] def layerCard (n : Fin (N + 1)) : ℕ :=
   Fintype.card (H.Node n)
 
 theorem layerCard_def (n : Fin (N + 1)) : H.layerCard n = Fintype.card (H.Node n) :=
@@ -149,7 +149,7 @@ theorem layerCard_pos (n : Fin (N + 1)) : 0 < H.layerCard n :=
 
 /-- Set of child nodes $\mathcal{C}_{n+1}^u$ at layer `n` connected to server `u` at layer
 `n + 1`. -/
-def children (n : Fin N) (u : H.Node n.succ) : Finset (H.Node n.castSucc) :=
+@[expose] def children (n : Fin N) (u : H.Node n.succ) : Finset (H.Node n.castSucc) :=
   Finset.univ.filter (fun v ↦ H.parent n v = u)
 
 theorem children_def (n : Fin N) (u : H.Node n.succ) :
@@ -182,7 +182,7 @@ theorem biUnion_children_eq_univ (n : Fin N) :
   exact ⟨H.parent n v, rfl⟩
 
 /-- Auxiliary recursion stepping upward from layer `m` to layer `⟨kv, hk⟩`. -/
-def ancestorAux (m : Fin (N + 1)) :
+@[expose] def ancestorAux (m : Fin (N + 1)) :
     (kv : ℕ) → (hk : kv < N + 1) → m.val ≤ kv → H.Node m → H.Node ⟨kv, hk⟩
   | 0, hk, h, v =>
     have hm : m = ⟨0, hk⟩ := Fin.ext (Nat.le_zero.mp h)
@@ -197,7 +197,7 @@ def ancestorAux (m : Fin (N + 1)) :
       H.parent n (ancestorAux m kv (Nat.lt_of_succ_lt hk) hle v)
 
 /-- Iterated parent map sending a node at layer `m` to its ancestor at layer `k` (`m ≤ k`). -/
-def ancestor {m k : Fin (N + 1)} (h : m ≤ k) (v : H.Node m) : H.Node k :=
+@[expose] def ancestor {m k : Fin (N + 1)} (h : m ≤ k) (v : H.Node m) : H.Node k :=
   H.ancestorAux m k.val k.isLt h v
 
 @[simp, grind =]
@@ -288,7 +288,7 @@ theorem ancestor_last_eq_cloud {m : Fin (N + 1)} (h : m ≤ Fin.last N) (v : H.N
   H.eq_cloud _
 
 /-- Set of devices at layer `0` hierarchically connected under node `u` at layer `n`. -/
-def subtreeDevices {n : Fin (N + 1)} (u : H.Node n) : Finset (H.Node 0) :=
+@[expose] def subtreeDevices {n : Fin (N + 1)} (u : H.Node n) : Finset (H.Node 0) :=
   Finset.univ.filter (fun i ↦ H.ancestor (Fin.zero_le n) i = u)
 
 theorem subtreeDevices_def {n : Fin (N + 1)} (u : H.Node n) :
@@ -301,7 +301,7 @@ theorem mem_subtreeDevices_iff {n : Fin (N + 1)} {u : H.Node n} {i : H.Node 0} :
   simp [subtreeDevices]
 
 /-- Number of devices $|\mathcal{C}_n^u|$ hierarchically connected under node `u` at layer `n`. -/
-def deviceCount {n : Fin (N + 1)} (u : H.Node n) : ℕ :=
+@[expose] def deviceCount {n : Fin (N + 1)} (u : H.Node n) : ℕ :=
   (H.subtreeDevices u).card
 
 theorem deviceCount_def {n : Fin (N + 1)} (u : H.Node n) :
@@ -436,7 +436,7 @@ theorem sum_deviceCount_eq_totalDevices (n : Fin (N + 1)) :
   simpa [deviceCount, totalDevices] using h.symm
 
 /-- Ancestor server at layer `n + 1` shared by device `i` and its peer group at layer `n`. -/
-def peerGroup (n : Fin N) (i : H.Node 0) : H.Node n.succ :=
+@[expose] def peerGroup (n : Fin N) (i : H.Node 0) : H.Node n.succ :=
   H.ancestor (Fin.zero_le n.succ) i
 
 @[simp, grind =]
@@ -446,7 +446,7 @@ theorem peerGroup_apply (n : Fin N) (i : H.Node 0) :
 
 /-- Sibling server set $\mathcal{C}_{n+1, i}$ of servers at layer `n` connected to the same
 layer-`(n + 1)` server as device `i`. -/
-def peerServers (n : Fin N) (i : H.Node 0) : Finset (H.Node n.castSucc) :=
+@[expose] def peerServers (n : Fin N) (i : H.Node 0) : Finset (H.Node n.castSucc) :=
   H.children n (H.peerGroup n i)
 
 theorem peerServers_def (n : Fin N) (i : H.Node 0) :

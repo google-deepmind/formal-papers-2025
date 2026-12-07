@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christoph Benzmüller, "Faithful Logic
-   Embeddings in HOL -- Deep and Shallow", arXiv:2502.19311 (v1),
+   Embeddings in HOL -- Deep and Shallow", arXiv:2502.19311 (v3),
    https://arxiv.org/abs/2502.19311. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ Formalization of the relational preliminaries (`PMLinHOL_preliminaries.thy`), th
 `PmlFormula` (`PMLinHOL_deep.thy`), the maximal shallow embedding `MaxShallowFormula`
 (`PMLinHOL_shallow.thy`), and the minimal shallow embedding `MinShallowFormula`
 (`PMLinHOL_shallow_minimal.thy`) of propositional modal logic from Christoph Benzmüller,
-*Faithful Logic Embeddings in HOL -- Deep and Shallow* (`arXiv:2502.19311v1`), together with
+*Faithful Logic Embeddings in HOL -- Deep and Shallow* (`arXiv:2502.19311v3`), together with
 bridges to the canonical `PaperLib` modal carriers `ModalFormula` and `UnimodalFormula`.
 
 All declarations reside in `namespace Papers.arxiv_2502_19311` and are proved under standard

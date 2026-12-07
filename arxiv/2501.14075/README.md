@@ -1,8 +1,10 @@
-# Formalization of `arXiv:2501.14075v1`
+# Formalization of `arXiv:2501.14075v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-Discrepancies identified against `manuscript.tex` (`arXiv:2501.14075v1`, DOI: `10.1214/25-EJS2398`), together with compiling counterexamples on continuous probability measures and amended Lean statements in `Papers/arxiv-2501.14075/Errata.lean`, `Papers/arxiv-2501.14075/FiniteSample.lean`, and `Papers/arxiv-2501.14075/Asymptotics.lean`.
+Discrepancies identified against `manuscript.tex` (`arXiv:2501.14075v2`, DOI: `10.1214/25-EJS2398`), together with compiling counterexamples on continuous probability measures and amended Lean statements in `Papers/arxiv-2501.14075/Errata.lean`, `Papers/arxiv-2501.14075/FiniteSample.lean`, and `Papers/arxiv-2501.14075/Asymptotics.lean`.
 
 ### 1. Theorem 2, Part 2 (`manuscript.tex:357-363`): Reversed Monotonicity for `T_{m,p}^{G-}`
 
@@ -41,14 +43,14 @@ Discrepancies identified against `manuscript.tex` (`arXiv:2501.14075v1`, DOI: `1
 - **Title**: *A new class of tests for convex-ordered families based on expected order statistics*
 - **Author(s)**: Tommaso Lando, Mohammed Es-Salih Benjrada
 - **Copyright**: Copyright © 2025 Tommaso Lando, Mohammed Es-Salih Benjrada (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.14075 (`arXiv:2501.14075v1`); DOI: https://doi.org/10.1214/25-EJS2398 (*Electronic Journal of Statistics*, 2025)
+- **Source**: https://arxiv.org/abs/2501.14075 (`arXiv:2501.14075v2`); DOI: https://doi.org/10.1214/25-EJS2398 (*Electronic Journal of Statistics*, 2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Mathematical Scope
 
-This directory contains a Lean 4 formalization of the mathematical definitions, theorems, propositions, lemmas, corollaries, and parametric examples in Tommaso Lando and Mohammed Es-Salih Benjrada, *A new class of tests for convex-ordered families based on expected order statistics* (`arXiv:2501.14075v1`, compiled from `manuscript.tex`).
+This directory contains a Lean 4 formalization of the mathematical definitions, theorems, propositions, lemmas, corollaries, and parametric examples in Tommaso Lando and Mohammed Es-Salih Benjrada, *A new class of tests for convex-ordered families based on expected order statistics* (`arXiv:2501.14075v2`, compiled from `manuscript.tex`).
 
 - **Axioms and namespace**: Every declaration in `Papers/arxiv-2501.14075/` is isolated inside `namespace Papers.arxiv_2501_14075`, exported via `Papers/arxiv-2501.14075.lean`, and proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.
 - **Canonical carriers**: Distributions are formalized as Borel probability measures `μ : Measure ℝ` with `[IsProbabilityMeasure μ]`, stochastic dominance via `ProbabilityTheory.StochOrderLe`, van Zwet's convex transform order via `ProbabilityTheory.ConvexTransformLe`, location-scale equivalence via `ProbabilityTheory.SamePosAffineType`, expected order statistics via `ProbabilityTheory.expectedOrderStat` and `ProbabilityTheory.expectedOrderStatEst`, linearly interpolated empirical CDFs via `ProbabilityTheory.interpEmpiricalCdf`, and $\ell^p$ norms ($p \in [1, \infty]$) via `Mathlib`'s `PiLp`.

@@ -40,7 +40,7 @@ strict local minimality/maximality, and saddle (non-extremality) behavior of
 ## Source correspondence
 
 * Section 2, Proposition 4 (`\label{geom4}`, `cone.tex`, lines
-  265–287, `arXiv:2502.19381v1`).
+  265–287, `arXiv:2502.19381v2`).
 
 ## Formalization notes
 

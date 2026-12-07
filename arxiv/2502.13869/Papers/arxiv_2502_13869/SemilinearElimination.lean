@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sakshi Naik, Lorenz Biegler, Russell Bent,
    Robert Parker, "Variable aggregation for nonlinear optimization problems",
-   arXiv:2502.13869 (v2), https://arxiv.org/abs/2502.13869. Original paper copyright (c) 2026 the
+   arXiv:2502.13869 (v3), https://arxiv.org/abs/2502.13869. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -78,7 +78,7 @@ strictly lower-triangular constraint systems, proved under standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `var-elim.tex` (`arXiv:2502.13869v2`):
+Anchored to `var-elim.tex` (`arXiv:2502.13869v3`):
 * `\label{sec:aggregation}`, `\label{eqn:reduced-nlopt}`:
   `Papers.«arxiv-2502.13869».PartitionedNLP`,
   `Papers.«arxiv-2502.13869».PartitionedNLP.toConstrainedNLP`,

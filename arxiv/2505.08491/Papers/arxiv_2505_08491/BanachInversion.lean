@@ -16,10 +16,10 @@ import Mathlib.Analysis.Calculus.ContDiff.Operations
 /-!
 # Operator Norm Supremum and Banach Space Inversion
 
-This module formalizes the functional-analytic operator notation from Section 3
-(`\label{Sec: OpLearning}`) and the Banach-space operator inversion theorem together with its
-quantitative Neumann-series perturbation theory from Appendix A (`\label{sec:appendix}`,
-`\label{lemma:inversion}`) of Dimola, Franco, and Zunino (`arXiv:2505.08491v1`).
+This module formalizes the functional-analytic operator notation from Section 3 and the
+Banach-space operator inversion theorem together with its quantitative Neumann-series
+perturbation theory from Appendix A (Lemma A.1) of Dimola, Franco, and Zunino
+(`arXiv:2505.08491v1`).
 
 For real normed and Banach spaces $V$ and $W$, we establish:
 1. The characterization of the operator norm $\|A\|_{\mathcal{L}(V, W)}$ as the supremum of the
@@ -76,7 +76,7 @@ For real normed and Banach spaces $V$ and $W$, we establish:
 
 * Section 3 (`preprint.tex`, lines 313–320) & Appendix A (`appendix.tex`, lines 8–9):
   `opNormQuotientSet`, `norm_eq_sSup_opNormQuotientSet`, `generalLinearSet`.
-* Appendix A, Lemma A.1 (`\label{lemma:inversion}`, `appendix.tex`, lines 6–16):
+* Appendix A, Lemma A.1 (`appendix.tex`, lines 6–16):
   - Part 1: `isOpen_generalLinearSet`.
   - Part 2: `existsUnique_inverse_of_mem_generalLinearSet`, `inverse_mem_generalLinearSet`.
   - Part 3: `continuous_generalLinearInversion`, `continuousOn_inverse_generalLinearSet`,

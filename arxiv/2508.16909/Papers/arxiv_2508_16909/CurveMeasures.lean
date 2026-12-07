@@ -42,7 +42,7 @@ axisymmetric cone surface measures on $\mathbb{R}^3$ under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2508.16909v1` (`Main-v6.tex`):
+Corresponds to `arXiv:2508.16909v2` (`Main-v6.tex`):
 - Sections 3.1–3.2 (`Main-v6.tex:423–431, 672–682`): `\label{df:2.1}`, `\label{df2.3}`.
 - Sections 4.3–4.4 (`Main-v6.tex:1161–1172, 1418–1431`): `\label{circular Radon measure}`,
   `\label{circular Dirac measure}`, `\label{circular Radon measure under scaling}`,

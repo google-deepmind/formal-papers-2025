@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rajat Adak, L. Sunil Chandran,
-   "Localization: A Framework to Generalize Extremal Graph Problems", arXiv:2508.20946v2,
+   "Localization: A Framework to Generalize Extremal Graph Problems", arXiv:2508.20946v4,
    https://arxiv.org/abs/2508.20946. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ import TauCeti.GroupTheory.Perm.Basic
 Formalizes the localized planar girth inequality and equality analysis (Theorem 7),
 the `2`-connected deduction (`§2.1`), and the classical planar girth bound (Theorem 2) on
 canonical `SimpleGraph` and `SimpleGraph.PlanarRotation` carriers, together with sharp
-counterexample witnesses for `arXiv:2508.20946v2`.
+counterexample witnesses for `arXiv:2508.20946v4`.
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ counterexample witnesses for `arXiv:2508.20946v2`.
 Corresponds to Section 1 (`k`-angulation definition and Theorem 2), Section 2 (Theorem 7),
 Section 2.1 (deducing Theorem 2 from Theorem 7), and Section 3.1 (proof of Theorem 7) of
 Rajat Adak and L. Sunil Chandran, *Localization: A Framework to Generalize Extremal Graph
-Problems*, `arXiv:2508.20946v2`.
+Problems*, `arXiv:2508.20946v4`.
 
 ## Formalization notes
 

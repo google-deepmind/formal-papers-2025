@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giovani Peruzzo, "Useful trick to compute
-   correlation functions of composite operators", arXiv:2501.17138 (v1),
+   correlation functions of composite operators", arXiv:2501.17138 (v3),
    https://arxiv.org/abs/2501.17138. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,8 +15,11 @@ public import TauCeti.Order.Partition.Pairing
 public import TauCeti.Combinatorics.Enumerative.PerfectMatching.Pairing
 public import PaperLib.Order.Partition.Pairing
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import PaperLib.Probability.Moments.Isserlis
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Data.Fintype.Perm
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 
@@ -24,12 +27,14 @@ import Mathlib.Tactic.Ring
 # Combinatorial Wick-Contraction Proof of the Master Equation (Section 3)
 
 Main declarations: `bPhiRel`, `IsConnectedBContraction`, `isConnectedBContraction_of_connected`,
-`not_isConnectedBContraction_of_lt`, `isEmpty_isConnectedBContraction_of_lt`,
-`card_isConnectedBContraction_two_zero`, `isConnectedBContractionPermEquiv`,
-`card_isConnectedBContraction_eq_factorial`, `card_filter_isConnectedBContraction_eq_factorial`,
-`bContractionWeight_eq_one`, `alphaExpansion`, `inv_factorial_mul_iteratedDeriv_alphaExpansion`,
-`master_equation_from_wick`, under standard Lean axioms.
-Source: Section 3 (lines 194–229, Figs. 1, 2, 5, 6) of `arXiv:2501.17138v1`.
+`isConnectedBContraction_iff_connected`, `not_isConnectedBContraction_of_lt`,
+`isEmpty_isConnectedBContraction_of_lt`, `card_isConnectedBContraction_two_zero`,
+`isConnectedBContractionPermEquiv`, `card_isConnectedBContraction_eq_factorial`,
+`card_filter_isConnectedBContraction_eq_factorial`, `bContractionWeight_eq_one`,
+`alphaExpansion`, `inv_factorial_mul_iteratedDeriv_alphaExpansion`, `master_equation_from_wick`,
+`integral_bField_mul_pow_sum_eq_isserlis`, `wickConnectedBCorr`, `wickConnectedBCorr_self`,
+`master_equation_from_wick_qft`, under standard Lean axioms.
+Source: Section 3 (lines 194–229, Figs. 1, 2, 5, 6) of `arXiv:2501.17138v3`.
 -/
 
 public section
@@ -278,5 +283,284 @@ theorem master_equation_from_wick {r N : ℕ} (hrN : r ≤ N)
     (Nat.factorial r : ℝ)⁻¹ * iteratedDeriv r (alphaExpansion corrTerm N) 0 = obsCorr := by
   rw [inv_factorial_mul_iteratedDeriv_alphaExpansion corrTerm hrN, hkr, ← mul_assoc,
     bContractionWeight_eq_one, one_mul]
+
+/-! ### 3. QFT Wick-Contraction Derivation of `hkr` and the Master Equation (Section 3) -/
+
+/-- When `0 < r`, `0 < k`, and the internal `φ`-adjacency `phiAdj` is connected on `Fin k`,
+`IsConnectedBContraction phiAdj P` is equivalent to single-component connectedness of
+`bPhiRel P phiAdj` together with `P.IsPairing`. -/
+theorem isConnectedBContraction_iff_connected {r k : ℕ} (hr : 0 < r) (hk : 0 < k)
+    (phiAdj : Fin k → Fin k → Prop) (hphi : ∀ j₁ j₂ : Fin k, Relation.EqvGen phiAdj j₁ j₂)
+    {P : Finpartition (univ : Finset (Fin r ⊕ Fin k))} :
+    IsConnectedBContraction phiAdj P ↔
+      P.IsPairing ∧ ∀ u v : Fin r ⊕ Fin k, Relation.EqvGen (bPhiRel P phiAdj) u v := by
+  constructor
+  · rintro ⟨hP, hreach, h2⟩
+    refine ⟨hP, fun u v ↦ ?_⟩
+    obtain ⟨i₁, hi₁⟩ := hreach u
+    obtain ⟨i₂, hi₂⟩ := hreach v
+    obtain ⟨j₀⟩ : Nonempty (Fin k) := ⟨⟨0, hk⟩⟩
+    have liftPhi : ∀ {a b : Fin k},
+        Relation.EqvGen phiAdj a b →
+          Relation.EqvGen (bPhiRel P phiAdj) (Sum.inr a) (Sum.inr b) := by
+      intro a b hab
+      induction hab with
+      | rel x y hxy => exact Relation.EqvGen.rel _ _ (.inr ⟨x, y, rfl, rfl, hxy⟩)
+      | refl x => exact Relation.EqvGen.refl _
+      | symm x y _ ih => exact ih.symm
+      | trans x y z _ _ ih₁ ih₂ => exact Relation.EqvGen.trans _ _ _ ih₁ ih₂
+    have hno : ∀ i₁ i₂ : Fin r, Sum.inl i₁ ∈ P.part (Sum.inl i₂) → i₁ = i₂ := by
+      intro a b hmem
+      rcases h2 with ⟨_, hk0⟩ | h
+      · omega
+      · exact h a b hmem
+    have h_to_j0 : ∀ i : Fin r,
+        Relation.EqvGen (bPhiRel P phiAdj) (Sum.inl i) (Sum.inr j₀) := by
+      intro i
+      obtain ⟨j, hj⟩ := partnerInr_exists hP hno i
+      have hpart : Sum.inr j ∈ P.part (Sum.inl i) := by
+        rw [hP.part_eq_pair (Sum.inl i), hj]; simp
+      exact Relation.EqvGen.trans _ _ _ (Relation.EqvGen.rel _ _ (.inl hpart))
+        (liftPhi (hphi j j₀))
+    exact Relation.EqvGen.trans _ _ _ hi₁.symm
+      (Relation.EqvGen.trans _ _ _ (h_to_j0 i₁)
+        (Relation.EqvGen.trans _ _ _ (h_to_j0 i₂).symm hi₂))
+  · rintro ⟨hP, hconn⟩
+    exact isConnectedBContraction_of_connected hr phiAdj hP hconn
+
+/-- Site indexing map for `r` external `B`-legs and `k` internal `Bφⁿ` vertices. -/
+def siteIdx {V : Type*} {r k : ℕ} (xs : Fin r → V) (ys : Fin k → V) :
+    Fin r ⊕ Fin k → V :=
+  Sum.elim xs ys
+
+/-- Free `B`-propagator pairing kernel `δ_{site u, site v}` (Eq. (7)). -/
+def bPropagatorKernel {V : Type*} [DecidableEq V] {r k : ℕ}
+    (xs : Fin r → V) (ys : Fin k → V) (u v : Fin r ⊕ Fin k) : ℝ :=
+  if siteIdx xs ys u = siteIdx xs ys v then 1 else 0
+
+theorem bPropagatorKernel_def {V : Type*} [DecidableEq V] {r k : ℕ}
+    (xs : Fin r → V) (ys : Fin k → V) :
+    bPropagatorKernel xs ys = fun u v ↦ if siteIdx xs ys u = siteIdx xs ys v then 1 else 0 := by
+  funext u v; rw [bPropagatorKernel]
+
+private lemma prod_b_eval_siteIdx {V : Type*} {r k : ℕ} (xs : Fin r → V) (ys : Fin k → V)
+    (B : EuclideanSpace ℝ V) :
+    (∏ u : Fin r ⊕ Fin k, B (siteIdx xs ys u)) =
+      (∏ i : Fin r, B (xs i)) * (∏ j : Fin k, B (ys j)) := by
+  rw [Fintype.prod_sum_type]; rfl
+
+/-- **Gaussian Wick Expansion (Isserlis' Theorem) for `r` external `B`-legs and `k` `B`-vertices**:
+under the centered unit-covariance Gaussian `B ~ N(0, I)` (`Δ_{BB}(x-y) = δ_{x,y}`, Eq. (7)),
+the `B`-expectation of `(∏ i, B(xs i)) * (∑ y, B(y) c(y))^k` expands as a sum over all Wick
+pair partitions `P` of `Fin r ⊕ Fin k` weighted by `B`-propagator `δ`-contractions. -/
+theorem integral_bField_mul_pow_sum_eq_isserlis {V : Type*} [Fintype V] [DecidableEq V]
+    (r k : ℕ) (xs : Fin r → V) (c : V → ℝ) :
+    ∫ B : EuclideanSpace ℝ V, (∏ i : Fin r, B (xs i)) * (∑ y : V, B y * c y) ^ k
+        ∂(ProbabilityTheory.multivariateGaussian 0 1) =
+      ∑ ys : Fin k → V, (∏ j : Fin k, c (ys j)) *
+        ∑ P ∈ univ.filter (fun P : Finpartition (univ : Finset (Fin r ⊕ Fin k)) ↦ P.IsPairing),
+          ∏ e ∈ P.parts, ProbabilityTheory.pairBlockWeight (bPropagatorKernel xs ys) e := by
+  have hsum_pow : ∀ B : EuclideanSpace ℝ V,
+      (∑ y : V, B y * c y) ^ k = ∑ ys : Fin k → V, (∏ j : Fin k, c (ys j)) *
+        (∏ j : Fin k, B (ys j)) := by
+    intro B
+    rw [Finset.sum_pow' (s := univ) (f := fun y ↦ B y * c y) k]
+    refine Finset.sum_congr rfl fun ys _ ↦ ?_
+    rw [Finset.prod_mul_distrib, mul_comm]
+  have hint_term : ∀ ys : Fin k → V, MeasureTheory.Integrable
+      (fun B : EuclideanSpace ℝ V ↦ (∏ j : Fin k, c (ys j)) *
+        (∏ u : Fin r ⊕ Fin k, B (siteIdx xs ys u)))
+      (ProbabilityTheory.multivariateGaussian 0 1) := fun ys ↦
+    (ProbabilityTheory.integrable_prod_eval_multivariateGaussian_zero 1 univ
+      (siteIdx xs ys)).const_mul _
+  have h_eq : (fun B : EuclideanSpace ℝ V ↦
+      (∏ i : Fin r, B (xs i)) * (∑ y : V, B y * c y) ^ k) =
+      fun B : EuclideanSpace ℝ V ↦ ∑ ys : Fin k → V, (∏ j : Fin k, c (ys j)) *
+        (∏ u : Fin r ⊕ Fin k, B (siteIdx xs ys u)) := by
+    ext B
+    rw [hsum_pow, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun ys _ ↦ ?_
+    rw [prod_b_eval_siteIdx]; ring
+  rw [h_eq, MeasureTheory.integral_finsetSum _ (fun ys _ ↦ hint_term ys)]
+  refine Finset.sum_congr rfl fun ys _ ↦ ?_
+  rw [MeasureTheory.integral_const_mul]
+  congr 1
+  have hIs := ProbabilityTheory.integral_prod_eval_multivariateGaussian_zero
+    (S := (1 : Matrix V V ℝ)) Matrix.PosSemidef.one
+    (univ : Finset (Fin r ⊕ Fin k)) (siteIdx xs ys)
+  simpa [bPropagatorKernel_def, Matrix.one_apply] using hIs
+
+/-- Connected `k`-th order `B`-contraction Wick correlation term at external sites `xs`
+against connected `O`-correlators `connO` (excluding direct external-external `B`-pairings). -/
+noncomputable def wickConnectedBCorr {V : Type*} [Fintype V] [DecidableEq V]
+    (r k : ℕ) (xs : Fin r → V)
+    (connO : ∀ {m : ℕ}, (Fin m → V) → ℝ)
+    (phiAdj : Fin k → Fin k → Prop) : ℝ := by
+  classical
+  exact ∑ ys : Fin k → V, connO ys *
+    ∑ P : Finpartition (univ : Finset (Fin r ⊕ Fin k)),
+      if IsConnectedBContraction phiAdj P ∧
+          (∀ i₁ i₂ : Fin r, Sum.inl i₁ ∈ P.part (Sum.inl i₂) → i₁ = i₂) then
+        ∏ e ∈ P.parts, ProbabilityTheory.pairBlockWeight (bPropagatorKernel xs ys) e
+      else 0
+
+private lemma pairBlockWeight_bPropagator_perm {V : Type*} [DecidableEq V]
+    {r : ℕ} (xs ys : Fin r → V) (σ : Equiv.Perm (Fin r)) :
+    ∏ e ∈ (permToMatching σ).toFinpartition.parts,
+        ProbabilityTheory.pairBlockWeight (bPropagatorKernel xs ys) e =
+      if ∀ i : Fin r, ys (σ i) = xs i then 1 else 0 := by
+  let P := (permToMatching σ).toFinpartition
+  have hP : P.IsPairing := (permToMatching σ).isPairing_toFinpartition
+  have hinj : Function.Injective (fun i : Fin r ↦ P.part (Sum.inl i)) := by
+    intro i₁ i₂ heq
+    dsimp only at heq
+    have hself : Sum.inl i₁ ∈ P.part (Sum.inl i₁) := by
+      rw [hP.part_eq_pair]; simp
+    have hmem : Sum.inl i₁ ∈ P.part (Sum.inl i₂) := by
+      rw [← heq]; exact hself
+    exact no_self_inl_of_perm σ i₁ i₂ hmem
+  have hparts : P.parts = univ.image (fun i : Fin r ↦ P.part (Sum.inl i)) := by
+    ext e
+    simp only [Finset.mem_image, Finset.mem_univ, true_and]
+    constructor
+    · intro he
+      obtain ⟨u, hu⟩ := P.nonempty_of_mem_parts he
+      have hpe : P.part u = e := P.part_eq_of_mem he hu
+      rcases u with i | j
+      · exact ⟨i, hpe⟩
+      · refine ⟨σ.symm j, ?_⟩
+        rw [← hpe]
+        refine P.part_eq_of_mem (P.part_mem.mpr (mem_univ _)) ?_
+        rw [(permToMatching σ).part_toFinpartition]
+        simp [permToMatching_apply]
+    · rintro ⟨i, rfl⟩
+      exact P.part_mem.mpr (mem_univ _)
+  rw [hparts, Finset.prod_image (fun i₁ _ i₂ _ h ↦ hinj h)]
+  have hterm : ∀ i : Fin r,
+      ProbabilityTheory.pairBlockWeight (bPropagatorKernel xs ys) (P.part (Sum.inl i)) =
+        if ys (σ i) = xs i then 1 else 0 := by
+    intro i
+    have hpi : P.part (Sum.inl i) = {Sum.inl i, Sum.inr (σ i)} := by
+      rw [hP.part_eq_pair (Sum.inl i), (permToMatching σ).toPerfectMatching_toFinpartition,
+        permToMatching_apply]
+    have hsym : bPropagatorKernel xs ys (Sum.inl i) (Sum.inr (σ i)) =
+        bPropagatorKernel xs ys (Sum.inr (σ i)) (Sum.inl i) := by
+      simp [bPropagatorKernel_def, eq_comm]
+    rw [hpi, ProbabilityTheory.pairBlockWeight_pair (by simp) hsym]
+    simp only [bPropagatorKernel_def, siteIdx, Sum.elim_inl, Sum.elim_inr]
+    split_ifs <;> simp_all [eq_comm]
+  simp_rw [hterm]
+  split_ifs with h
+  · exact Finset.prod_eq_one fun i _ ↦ by simp [h i]
+  · push Not at h
+    obtain ⟨i, hi⟩ := h
+    exact Finset.prod_eq_zero (mem_univ i) (by simp [hi])
+
+/-- For `k < r`, `wickConnectedBCorr` vanishes identically (no `B`-vertex can avoid external
+`B`-pairings when `k < r`). -/
+theorem wickConnectedBCorr_of_lt {V : Type*} [Fintype V] [DecidableEq V]
+    {r k : ℕ} (hkr : k < r) (xs : Fin r → V)
+    (connO : ∀ {m : ℕ}, (Fin m → V) → ℝ) (phiAdj : Fin k → Fin k → Prop) :
+    wickConnectedBCorr r k xs connO phiAdj = 0 := by
+  classical
+  unfold wickConnectedBCorr
+  have hnone : ∀ P : Finpartition (univ : Finset (Fin r ⊕ Fin k)),
+      ¬ (IsConnectedBContraction phiAdj P ∧
+        (∀ i₁ i₂ : Fin r, Sum.inl i₁ ∈ P.part (Sum.inl i₂) → i₁ = i₂)) := by
+    rintro P ⟨⟨hP, _⟩, hno⟩
+    exact absurd (Fintype.card_le_of_injective _ (partnerInr_injective hP hno)) (by simp [hkr])
+  refine Finset.sum_eq_zero fun ys _ ↦ mul_eq_zero_of_right _ ?_
+  exact Finset.sum_eq_zero fun P _ ↦ by
+    split_ifs with h
+    · exact absurd h (hnone P)
+    · rfl
+
+/-- **Derivation of `hkr` from Wick's Theorem and `B`-propagator `δ`-collapse**: at order `k = r`,
+summing over the `r !` connected `B`-contractions collapses each `δ(xᵢ, y_{σ(i)})`, proving
+`wickConnectedBCorr r r = Nat.card {P // IsConnectedBContraction phiAdj P} * connO xs`. -/
+theorem wickConnectedBCorr_self {V : Type*} [Fintype V] [DecidableEq V]
+    {r : ℕ} (xs : Fin r → V) (connO : ∀ {m : ℕ}, (Fin m → V) → ℝ)
+    (hconnO_sym : ∀ (σ : Equiv.Perm (Fin r)) (ys : Fin r → V), connO (ys ∘ σ) = connO ys)
+    (phiAdj : Fin r → Fin r → Prop) :
+    wickConnectedBCorr r r xs connO phiAdj =
+      (Nat.card {P : Finpartition (univ : Finset (Fin r ⊕ Fin r)) //
+        IsConnectedBContraction phiAdj P} : ℝ) * connO xs := by
+  classical
+  unfold wickConnectedBCorr
+  have hfilt : ∀ ys : Fin r → V,
+      (∑ P : Finpartition (univ : Finset (Fin r ⊕ Fin r)),
+        if IsConnectedBContraction phiAdj P ∧
+            (∀ i₁ i₂ : Fin r, Sum.inl i₁ ∈ P.part (Sum.inl i₂) → i₁ = i₂) then
+          ∏ e ∈ P.parts, ProbabilityTheory.pairBlockWeight (bPropagatorKernel xs ys) e
+        else 0) =
+      ∑ P ∈ univ.filter (fun P : Finpartition (univ : Finset (Fin r ⊕ Fin r)) ↦
+        IsConnectedBContraction phiAdj P),
+        ∏ e ∈ P.parts, ProbabilityTheory.pairBlockWeight (bPropagatorKernel xs ys) e := by
+    intro ys
+    rw [← Finset.sum_filter]
+    refine Finset.sum_congr ?_ (fun _ _ ↦ rfl)
+    ext P
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, and_iff_left_iff_imp]
+    rintro ⟨_, _, h2 | hno⟩
+    · intro i₁ i₂ _
+      rcases h2 with ⟨_, hr0⟩
+      exact Fin.elim0 (hr0 ▸ i₁)
+    · exact hno
+  simp_rw [hfilt, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  have hP_sum : ∀ P : Finpartition (univ : Finset (Fin r ⊕ Fin r)),
+      IsConnectedBContraction phiAdj P →
+      (∑ ys : Fin r → V, connO ys *
+        ∏ e ∈ P.parts, ProbabilityTheory.pairBlockWeight (bPropagatorKernel xs ys) e) =
+        connO xs := by
+    intro P hP
+    let σ := isConnectedBContractionPermEquiv r phiAdj ⟨P, hP⟩
+    have hPeq : P = (permToMatching σ).toFinpartition := by
+      have hinv := (isConnectedBContractionPermEquiv r phiAdj).left_inv ⟨P, hP⟩
+      exact (congrArg Subtype.val hinv).symm
+    rw [hPeq]
+    simp_rw [pairBlockWeight_bPropagator_perm xs _ σ]
+    have hsingle : (∑ ys : Fin r → V, connO ys *
+        (if ∀ i : Fin r, ys (σ i) = xs i then (1 : ℝ) else 0)) = connO (xs ∘ σ.symm) := by
+      rw [Finset.sum_eq_single (xs ∘ σ.symm)]
+      · simp
+      · intro ys _ hne
+        have hnot : ¬ ∀ i : Fin r, ys (σ i) = xs i := by
+          intro h
+          apply hne
+          ext j
+          simpa using h (σ.symm j)
+        simp [hnot]
+      · intro hmem; exact absurd (mem_univ _) hmem
+    rw [hsingle]
+    simpa [Function.comp_def] using (hconnO_sym σ (xs ∘ σ.symm)).symm
+  calc
+    ∑ P ∈ univ.filter (fun P : Finpartition (univ : Finset (Fin r ⊕ Fin r)) ↦
+        IsConnectedBContraction phiAdj P),
+      ∑ ys : Fin r → V, connO ys *
+        ∏ e ∈ P.parts, ProbabilityTheory.pairBlockWeight (bPropagatorKernel xs ys) e
+      = ∑ _P ∈ univ.filter (fun P : Finpartition (univ : Finset (Fin r ⊕ Fin r)) ↦
+          IsConnectedBContraction phiAdj P), connO xs := by
+        refine Finset.sum_congr rfl fun P hP ↦ hP_sum P (Finset.mem_filter.mp hP).2
+    _ = (Nat.card {P : Finpartition (univ : Finset (Fin r ⊕ Fin r)) //
+          IsConnectedBContraction phiAdj P} : ℝ) * connO xs := by
+        rw [Finset.sum_const, nsmul_eq_mul, card_filter_isConnectedBContraction_eq_factorial,
+          card_isConnectedBContraction_eq_factorial]
+
+/-- **QFT Wick-Contraction Proof of the Master Equation (Eq. (10)) without an assumed `hkr`**:
+derives the order-`r` proportionality `corrTerm r = r! * connO xs` directly from the Isserlis
+`B`-propagator Wick contraction (`integral_bField_mul_pow_sum_eq_isserlis` /
+`wickConnectedBCorr_self`), then extracts the `α^r / r!` Taylor coefficient. -/
+theorem master_equation_from_wick_qft {V : Type*} [Fintype V] [DecidableEq V]
+    {r N : ℕ} (hrN : r ≤ N) (xs : Fin r → V)
+    (connO : ∀ {m : ℕ}, (Fin m → V) → ℝ)
+    (hconnO_sym : ∀ (σ : Equiv.Perm (Fin r)) (ys : Fin r → V), connO (ys ∘ σ) = connO ys)
+    (phiAdj : ∀ k, Fin k → Fin k → Prop) :
+    (Nat.factorial r : ℝ)⁻¹ * iteratedDeriv r
+      (alphaExpansion (fun k ↦ wickConnectedBCorr r k xs connO (phiAdj k)) N) 0 =
+      connO xs :=
+  master_equation_from_wick hrN (phiAdj r)
+    (fun k ↦ wickConnectedBCorr r k xs connO (phiAdj k)) (connO xs)
+    (wickConnectedBCorr_self xs connO hconnO_sym (phiAdj r))
 
 end Papers.arxiv_2501_17138

@@ -14,7 +14,7 @@ public import Papers.arxiv_2511_13298.SyntheticProof1
 /-!
 # Synthetic Proof 2 of the Eight-Point Conic Theorem
 
-Formalization of the second synthetic geometric proof of Theorem 2.4 from
+Formalization of the second synthetic geometric proof of Theorem 2.5 from
 Section 2.2 of `arXiv:2511.13298v1`:
 
 * **Trapezoid and matching asymptotic directions** (`synthetic2_trapezoid_asymptotes`): when the
@@ -24,13 +24,21 @@ Section 2.2 of `arXiv:2511.13298v1`:
   $BC$, satisfy $D K_2 \parallel A L_1$, and have equal asymptotic isogonal directions: the
   isogonal conjugate of $D K_2$ in $\triangle BCD$ and the isogonal conjugate of $A L_1$ in
   $\triangle ABC$ define the same point at infinity.
+* **Hyperbolic conic coincidence** (`synthetic2_conic_of_trapezoid`,
+  `synthetic2_conic_of_eulerLine_trapezoid`): when $k$ and its reflection $\ell$ across the
+  perpendicular bisector of $BC$ meet $\Omega$ at $K_1, K_2$, the isogonal conjugates of $k$ in
+  $\triangle ABC$ and $\ell$ in $\triangle BCD$ share $A, B, C, D$ and their common point at
+  infinity, hence coincide and pass through $Q_A$ and $Q_D$.
 
 ## Source correspondence
 * `A_Family_of_Eight-Point_Conics_arXiv.tex` (`arXiv:2511.13298v1`),
   Section 2.2.
 
 ## Formalization Notes
-None.
+* `synthetic2_conic_of_trapezoid` and `synthetic2_conic_of_eulerLine_trapezoid` capture the
+  hyperbolic two-intersection step of Section 2.2 (with explicit finiteness and
+  non-vertex-incidence hypotheses); the full extension across all Euler-line parameters is proved
+  in `MainTheorem.lean`.
 -/
 
 public section
@@ -47,11 +55,6 @@ local notation "M3" => Matrix (Fin 3) (Fin 3) ℝ
 /-! ### Synthetic Proof 2 -/
 
 section SyntheticProof2
-
-private lemma dotProduct_mulVec_conj (S M : M3) (v : Fin 3 → ℝ) :
-    dotProduct (S.mulVec v) (M.mulVec (S.mulVec v)) =
-      dotProduct v ((Sᵀ * M * S).mulVec v) := by
-  simp only [Matrix.mul_assoc, ← mulVec_mulVec, dotProduct_mulVec, vecMul_transpose]
 
 private lemma baryToProj_dbc_eq_bcd {A B C D : P2}
     (h1 : AffineIndependent ℝ ![D, B, C]) (h2 : AffineIndependent ℝ ![B, C, D]) :
@@ -79,14 +82,6 @@ private lemma isogonalAsymptoteDir_dbc_eq_bcd {A B C D : P2}
   rw [isogonalAsymptoteDir_def, isogonalAsymptoteDir_def, baryToProj_dbc_eq_bcd h1 h2]
   simp only [projIsogonal_zero, projIsogonal_one, projIsogonal_two, Matrix.cons_val,
     vsub_eq_sub, norm_sub_rev D B, norm_sub_rev C D]; module
-
-private lemma reflectPerpBisector_affine_combo (B C P X Y : P2) (t : ℝ) :
-    reflectPerpBisector B C (P + t • (X - Y)) =
-      reflectPerpBisector B C P + t • (reflectPerpBisector B C X - reflectPerpBisector B C Y) := by
-  rw [reflectPerpBisector_def, reflectPerpBisector_def, reflectPerpBisector_def,
-    reflectPerpBisector_def]
-  simp only [inner_add_left, inner_sub_left, inner_smul_left, RCLike.conj_to_real]
-  module
 
 private lemma unit_ne_zero₂ {z : ℂ} (hz : ‖z‖ = 1) : z ≠ 0 := norm_ne_zero_iff.mp (hz ▸ one_ne_zero)
 
@@ -607,7 +602,9 @@ theorem synthetic2_conic_of_trapezoid {A B C D O P_A P_D K₁ K₂ : P2} {R : �
     (hK1_circ : dist K₁ O = R) (hK2_circ : dist K₂ O = R) (hK12 : K₁ ≠ K₂)
     (hK1_k : K₁ ∈ lineThroughDir P_D (A - reflectPerpBisector B C D))
     (hK2_k : K₂ ∈ lineThroughDir P_D (A - reflectPerpBisector B C D))
-    (hPA_refl : P_A = reflectPerpBisector B C P_D)
+    (hkl_refl : ∀ X : P2,
+      reflectPerpBisector B C X ∈ lineThroughDir P_A (D - reflectPerpBisector B C A) ↔
+        X ∈ lineThroughDir P_D (A - reflectPerpBisector B C D))
     (hK1_ne_A' : K₁ ≠ reflectPerpBisector B C A)
     (hK1_ABC : K₁ ≠ A ∧ K₁ ≠ B ∧ K₁ ≠ C)
     (hK2_BCD' : K₂ ≠ B ∧ K₂ ≠ C ∧ K₂ ≠ reflectPerpBisector B C D)
@@ -740,13 +737,8 @@ theorem synthetic2_conic_of_trapezoid {A B C D O P_A P_D K₁ K₂ : P2} {R : �
             projIsogonal_two, vsub_eq_sub] at hA₃ ⊢
           linear_combination hA₃)
   have hL2_mem_l : L₂ ∈ lineThroughDir P_A (isogonalAsymptoteDir hBCD A) := by
-    obtain ⟨t, ht⟩ := mem_lineThroughDir_iff.mp hK2_k
-    have hL2_eq : L₂ = P_A + t • (reflectPerpBisector B C A - D) := by
-      have h1 := congrArg (reflectPerpBisector B C) ht
-      dsimp [L₂]
-      rw [h1, hPA_refl, reflectPerpBisector_affine_combo, reflectPerpBisector_involutive]
-    have hdir_eq : reflectPerpBisector B C A - D = -(D - reflectPerpBisector B C A) := by abel
-    exact mem_lineThroughDir_iff.mpr ⟨-t * r_dirA, by rw [hL2_eq, hdir_eq, hr_dirA]; module⟩
+    obtain ⟨t, ht⟩ := mem_lineThroughDir_iff.mp ((hkl_refl K₂).mpr hK2_k)
+    exact mem_lineThroughDir_iff.mpr ⟨t * r_dirA, by dsimp only [L₂]; rw [ht, hr_dirA]; module⟩
   have hL2_line_eq : u₃ * baryToProj hBCD L₂ 0 + v₃ * baryToProj hBCD L₂ 1 +
       w₃ * baryToProj hBCD L₂ 2 = 0 := by
     have hm := (mem_baryLine_iff hBCD u₃ v₃ w₃ L₂).mp (hline₃ L₂ hL2_mem_l)
@@ -850,6 +842,40 @@ theorem synthetic2_conic_of_trapezoid {A B C D O P_A P_D K₁ K₂ : P2} {R : �
   exact ⟨M_k, hlem₂.1, hlem₂.2.1, isAffineOnConic_iff.mpr hlem₂.2.2.1,
     isAffineOnConic_iff.mpr hlem₂.2.2.2.1, isAffineOnConic_iff.mpr hlem₂.2.2.2.2.1,
     hD_on_Mk, hQA_on_Mk, hQD_on_Mk⟩
+
+/-- **Synthetic Proof 2 (Euler-line form)**: for any common Euler-line parameter `lam : ℝ`
+(including `lam ≠ 0`), `reflectPerpBisector_mem_line_k_iff` gives the line-reflection hypothesis of
+`synthetic2_conic_of_trapezoid`, yielding a single nonsingular conic through `A, B, C, D, Q_A, Q_D`
+whenever `k` meets `Ω` at two generic points `K₁, K₂`. -/
+theorem synthetic2_conic_of_eulerLine_trapezoid {A B C D O P_A P_D K₁ K₂ : P2} {R lam : ℝ}
+    (h : IsCyclicQuad A B C D O R)
+    (hPD : HasEulerLineParam O h.subTriangleD.orthocenter P_D lam)
+    (hPA : HasEulerLineParam O h.subTriangleA.orthocenter P_A lam)
+    (hK1_circ : dist K₁ O = R) (hK2_circ : dist K₂ O = R) (hK12 : K₁ ≠ K₂)
+    (hK1_k : K₁ ∈ lineThroughDir P_D (A - reflectPerpBisector B C D))
+    (hK2_k : K₂ ∈ lineThroughDir P_D (A - reflectPerpBisector B C D))
+    (hK1_ne_A' : K₁ ≠ reflectPerpBisector B C A)
+    (hK1_ABC : K₁ ≠ A ∧ K₁ ≠ B ∧ K₁ ≠ C)
+    (hK2_BCD' : K₂ ≠ B ∧ K₂ ≠ C ∧ K₂ ≠ reflectPerpBisector B C D)
+    (hPD_circ : dist P_D O ≠ R) (hPA_circ : dist P_A O ≠ R)
+    (hk_novert : ∀ i : Fin 3,
+      let d := projIsogonal (‖B -ᵥ C‖ ^ 2) (‖C -ᵥ A‖ ^ 2) (‖A -ᵥ B‖ ^ 2)
+        (baryToProj h.affineIndependent_ABC D)
+      let x := baryToProj h.affineIndependent_ABC P_D
+      ![x 1 * d 2 - x 2 * d 1, x 2 * d 0 - x 0 * d 2, x 0 * d 1 - x 1 * d 0] i ≠ 0)
+    (hl_novert : ∀ i : Fin 3,
+      let d := projIsogonal (‖C -ᵥ D‖ ^ 2) (‖D -ᵥ B‖ ^ 2) (‖B -ᵥ C‖ ^ 2)
+        (baryToProj h.affineIndependent_BCD A)
+      let x := baryToProj h.affineIndependent_BCD P_A
+      ![x 1 * d 2 - x 2 * d 1, x 2 * d 0 - x 0 * d 2, x 0 * d 1 - x 1 * d 0] i ≠ 0) :
+    let Q_D := isogonalConjugate h.affineIndependent_ABC P_D
+    let Q_A := isogonalConjugate h.affineIndependent_BCD P_A
+    ∃ M : M3, M.IsSymm ∧ M.det ≠ 0 ∧
+      IsAffineOnConic M A ∧ IsAffineOnConic M B ∧ IsAffineOnConic M C ∧ IsAffineOnConic M D ∧
+      IsAffineOnConic M Q_A ∧ IsAffineOnConic M Q_D :=
+  synthetic2_conic_of_trapezoid h hK1_circ hK2_circ hK12 hK1_k hK2_k
+    (reflectPerpBisector_mem_line_k_iff h hPD hPA)
+    hK1_ne_A' hK1_ABC hK2_BCD' hPD_circ hPA_circ hk_novert hl_novert
 
 end SyntheticProof2
 

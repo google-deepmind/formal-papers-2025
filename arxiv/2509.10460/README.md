@@ -1,15 +1,17 @@
 # `arxiv-2509.10460` — Cycling along Euler road
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, under standard Lean axioms) formalization of:
 
-> Dylan Wyrzykowski, *Cycling along Euler road*, *Journal of Geometry* (2025), DOI: https://doi.org/10.1007/s00022-025-00782-5 (`arXiv:2509.10460v1`).
+> Dylan Wyrzykowski, *Cycling along Euler road*, *Journal of Geometry* (2025), DOI: https://doi.org/10.1007/s00022-025-00782-5 (`arXiv:2509.10460v2`).
 
 ## Source & Attribution
 
 - **Title**: *Cycling along Euler road*
 - **Author(s)**: Dylan Wyrzykowski
 - **Copyright**: Copyright © 2025 Dylan Wyrzykowski (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.10460 (`arXiv:2509.10460v1`); DOI: https://doi.org/10.1007/s00022-025-00782-5; arXiv math.MG (2025)
+- **Source**: https://arxiv.org/abs/2509.10460 (`arXiv:2509.10460v2`); DOI: https://doi.org/10.1007/s00022-025-00782-5; arXiv math.MG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -18,7 +20,7 @@ Lean 4 (`v4.36.0`, under standard Lean axioms) formalization of:
 
 All declarations reside in namespace `Papers.arxiv_2509_10460` and are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) using canonical Mathlib and PaperLib Euclidean and affine carriers (`EuclideanSpace ℝ (Fin d)`, `Metric.sphere 0 1`, `AffineMap.homothety`, `line[ℝ, p, q]`, `Finset.univ.centroid ℝ`, `Affine.Simplex.circumcenter`, `Affine.Simplex.mongePoint`, `Affine.Simplex.ninePointCircle`, `Affine.Triangle.orthocenter`, `EuclideanGeometry.innerFactorA/B/C`, `EuclideanGeometry.HasHomogeneousBarycentric`).
 
-The formalization covers all definitions, lemmas, propositions, theorems, and corollaries in `CyclingAlongEulerRoad_ArXiv.tex` (`arXiv:2509.10460v1`, Sections 1–3):
+The formalization covers all definitions, lemmas, propositions, theorems, and corollaries in `CyclingAlongEulerRoad_ArXiv.tex` (`arXiv:2509.10460v2`, Sections 1–3):
 
 1. **$P_\lambda$ points and the inductive Euler line (Sections 1–2)**: Defines $p_\lambda = \lambda \sum_{j=1}^n a_j$ for vertices on the unit hypersphere $\mathbb{S}^{d-1}(O, 1) \subset \mathbb{R}^d$, identifies classical triangle and $d$-simplex centers ($P_0 = O$, $P_{1/n} = G$, Monge point $P_{1/(d-1)}$, triangle orthocenter $P_1 = H$, and nine-point circle/center $P_{1/2} = E$ via Mathlib's `Affine.Simplex.ninePointCircle`), defines the Euler line $\ell = \{P_\lambda : \lambda \in \mathbb{R}\}$ (including the single-point sprouting case $n = 1$), and proves all four assertions of Theorem 2.2, with the sharp hypothesis $\lambda \neq -1$ on parts 3 and 4 (see `## Formalization Notes`, Note 1) and the sharp Monge-point parameter $\lambda = 1/(d - 1)$ for $d$-simplices (see `## Formalization Notes`, Note 2).
 2. **Cyclic quadrilateral specializations and lower-dimensional shadows (Sections 1–2)**: Derives the nine-point circle and Poncelet/Euler point corollary ($(\lambda, n, d) = (1/2, 4, 2)$, showing the genuine nine-point circles `(subTriangle hA hS i).ninePointCircle` all pass through $E = P_{1/2}^4$), the centroid corollary ($(\lambda, n, d) = (1/3, 4, 2)$), and the orthocenter corollary ($(\lambda, n, d) = (1, 4, 2)$, including Eq. (1.2)), and proves equivariance of $P_\lambda$ points, homothety centers, and Euler lines under isometric equatorial embeddings $\mathbb{R}^{d_1} \hookrightarrow \mathbb{R}^{d_2}$ ($d_1 \le d_2$).
@@ -34,7 +36,7 @@ The formalization covers all definitions, lemmas, propositions, theorems, and co
 
 ## Source Correspondence Table
 
-| Source item (`CyclingAlongEulerRoad_ArXiv.tex`, `arXiv:2509.10460v1`) | Lean declaration(s) (`Papers.arxiv_2509_10460.*`) | Notes |
+| Source item (`CyclingAlongEulerRoad_ArXiv.tex`, `arXiv:2509.10460v2`) | Lean declaration(s) (`Papers.arxiv_2509_10460.*`) | Notes |
 |:--- |:--- |:--- |
 | Section 1, Eq. (1.1) | `pLambdaPoint_one_eq_triangle_orthocenter` | Orthocenter $H = \sum_{i=1}^3 a_i = P_1$ for cyclic triangles. |
 | Section 1, Eq. (1.2) | `cyclicQuad_orthocenters_on_unit_circle` | Sub-triangle orthocenters of a cyclic quadrilateral lie on the unit circle centered at $P_1^4$. |
@@ -51,11 +53,11 @@ The formalization covers all definitions, lemmas, propositions, theorems, and co
 
 ## Formalization Notes
 
-This section records mathematical discrepancies between the compiled LaTeX source (`CyclingAlongEulerRoad_ArXiv.tex`, `arXiv:2509.10460v1`) and the formalized statements, together with compiling Lean counterexamples on genuine carriers and sharp amended theorems.
+This section records mathematical discrepancies between the compiled LaTeX source (`CyclingAlongEulerRoad_ArXiv.tex`, `arXiv:2509.10460v2`) and the formalized statements, together with compiling Lean counterexamples on genuine carriers and sharp amended theorems.
 
 ### Note 1: Exclusion of $\lambda = -1$ in Theorem 2.2, Parts 3 and 4
 
-1. **Source location (`CyclingAlongEulerRoad_ArXiv.tex`, Section 2, Theorem 2.2 and Eq. (2.3), `arXiv:2509.10460v1`)**:
+1. **Source location (`CyclingAlongEulerRoad_ArXiv.tex`, Section 2, Theorem 2.2 and Eq. (2.3), `arXiv:2509.10460v2`)**:
    - Theorem 2.2:
      > Let $A_1, A_2, \ldots, A_n \in \mathbb{S}^{d-1}(O,1)$, with $n > 2, d > 1$. For each $i \in \{1,2,\ldots,n\}$, let $P_{\lambda, i}^{n-1}$ denote the $P_{\lambda}$ point of the sub-polygon $A_1A_2\ldots A_n \setminus A_i$, and let $P_{\lambda}^n$ be the $P_{\lambda}$ point of $A_1A_2\ldots A_n$. Then, the following holds:
      > 1. the multidimensional polygon $P_{\lambda,1}^{n-1}P_{\lambda,2}^{n-1}\ldots P_{\lambda,n}^{n-1}$ is inscribed in the hypersphere $\mathbb{S}^{d-1}(P_{\lambda}^n, |\lambda|)$,
@@ -85,7 +87,7 @@ This section records mathematical discrepancies between the compiled LaTeX sourc
 
 ### Note 2: Monge Point / Orthocenter Parameter of an Orthocentric $d$-Simplex ($d \ge 3$)
 
-1. **Source location (`CyclingAlongEulerRoad_ArXiv.tex`, Section 2, paragraph after Definition 2.1 and Footnote 2, `arXiv:2509.10460v1`)**:
+1. **Source location (`CyclingAlongEulerRoad_ArXiv.tex`, Section 2, paragraph after Definition 2.1 and Footnote 2, `arXiv:2509.10460v2`)**:
    - Section 2, Footnote 2:
      > $P_{1}=H$ is the quasi-orthocenter or orthocenter [Footnote 2: If $\sigma$ is not orthocentric, one can define the notion of a "Monge Point" (see [Buba]) in the simplex. This point coincides with $P_1$ when $\sigma$ is orthocentric; the extension of this notion beyond the simplex has not been studied, hence we call $P_1$ the quasi-orthocenter.] if $\sigma$ is orthocentric
 

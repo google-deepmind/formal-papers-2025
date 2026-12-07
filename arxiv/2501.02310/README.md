@@ -1,5 +1,7 @@
 # Improving the Stability and Efficiency of High-Order Operator-Splitting Methods
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the mathematical theory in Siqi Wei, Victoria Guenter, and Raymond J. Spiteri, *"Improving the stability and efficiency of high-order operator-splitting methods"* (`arXiv:2501.02310`, submitted January 4, 2025), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -20,7 +22,7 @@ Formalization in Lean 4 of the mathematical theory in Siqi Wei, Victoria Guenter
 - **Title**: *Improving the stability and efficiency of high-order operator-splitting methods*
 - **Author(s)**: Siqi Wei, Victoria Guenter, Raymond J. Spiteri
 - **Copyright**: Copyright © 2025 Siqi Wei, Victoria Guenter, Raymond J. Spiteri (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.02310 (`arXiv:2501.02310`); arXiv math.NA (2025)
+- **Source**: https://arxiv.org/abs/2501.02310 (`arXiv:2501.02310v1`); arXiv math.NA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

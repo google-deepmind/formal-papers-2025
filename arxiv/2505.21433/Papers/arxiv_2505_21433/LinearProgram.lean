@@ -887,6 +887,100 @@ theorem subgraph_steinerTree_length_ge_req_sub_one [Finite V] {g : ℕ}
   rw [← hlen]
   exact steinerTree_length_ge_req_sub_one hd i hTtop
 
+/-- **Counterexample to Claim 1 (`main.tex:409-411`) under the Literal `Relaxed LP`
+(`main.tex:399`)**: On the triangle `K₃` (`Fin 3`) with single terminal group `S₀ = {0, 2}`
+(`r₀ = 2`), the semi-metric `d*` with `d*(0, 2) = 0` and `d*(0, 1) = d*(1, 2) = 1` satisfies
+`IsLiteralRelaxedLPFeasible` (every spanning tree of `G_{S₀}` touches vertex `1` and thus has
+length at least `1 = r₀ - 1`), yet the `S₀`-Steiner tree `{s(0, 2)}` in `G` (and in `G_V = ⊤`)
+has length `0 < 1 = r₀ - 1` under `scaledMetric d* = min (2 · d*) 1`. -/
+theorem literal_relaxedLP_nagarajan_ravi_counterexample :
+    ∃ (I : RequirementCutInstance (Fin 3) 1) (d : Fin 3 → Fin 3 → ℝ),
+      I.G.Connected ∧
+      IsLiteralRelaxedLPFeasible I d ∧
+      ∃ T : I.G.Subgraph, IsSteinerTree I.G (I.terminals 0) T ∧
+        steinerTreeLength T (sym2Dist (scaledMetric d)) < ((I.req 0 - 1 : ℕ) : ℝ) := by
+  classical
+  let I : RequirementCutInstance (Fin 3) 1 :=
+    { G := ⊤
+      cost := fun _ ↦ 1
+      cost_nonneg := fun _ ↦ zero_le_one
+      terminals := fun _ ↦ {0, 2}
+      req := fun _ ↦ 2
+      two_le_req := fun _ ↦ le_rfl
+      req_le_card := fun _ ↦ by
+        rw [Finset.card_pair]
+        decide }
+  let d : Fin 3 → Fin 3 → ℝ := fun u v ↦
+    if u = v then 0 else if u = 1 ∨ v = 1 then 1 else 0
+  have hd_met : IsBoundedSemiMetric d :=
+    { self_eq_zero := fun u ↦ by simp [d]
+      symm := fun u v ↦ by
+        dsimp only [d]
+        fin_cases u <;> fin_cases v <;> simp
+      nonneg := fun u v ↦ by
+        dsimp only [d]
+        fin_cases u <;> fin_cases v <;> norm_num
+      le_one := fun u v ↦ by
+        dsimp only [d]
+        fin_cases u <;> fin_cases v <;> norm_num
+      triangle := fun u v w ↦ by
+        dsimp only [d]
+        fin_cases u <;> fin_cases v <;> fin_cases w <;> norm_num }
+  have hfeas : IsLiteralRelaxedLPFeasible I d := by
+    rw [isLiteralRelaxedLPFeasible_iff]
+    refine ⟨hd_met, fun i T hT ↦ ?_⟩
+    rw [← T.coe_edgeFinset, finsum_mem_coe_finset]
+    have ⟨w, h1w⟩ : ∃ w : Fin 3, T.Adj 1 w := by
+      obtain ⟨p⟩ := hT.2.connected 1 0
+      cases p with
+      | cons h _ => exact ⟨_, h⟩
+    have hw_ne : w ≠ 1 := h1w.ne.symm
+    have he_mem : s((1 : Fin 3), w) ∈ T.edgeFinset := SimpleGraph.mem_edgeFinset.mpr h1w
+    have he_val : sym2Dist d s((1 : Fin 3), w) = 1 := by
+      rw [hd_met.sym2Dist_mk]
+      have h1_ne_w : (1 : Fin 3) ≠ w := hw_ne.symm
+      simp [d, h1_ne_w]
+    have hsub : ({s((1 : Fin 3), w)} : Finset (Sym2 (Fin 3))) ⊆ T.edgeFinset :=
+      Finset.singleton_subset_iff.mpr he_mem
+    have hle := Finset.sum_le_sum_of_subset_of_nonneg hsub
+      (fun e _ _ ↦ (hd_met.sym2Dist_mem_Icc e).1)
+    rw [Finset.sum_singleton, he_val] at hle
+    simpa [I] using hle
+  let T : I.G.Subgraph :=
+    { verts := {0, 2}
+      Adj := fun u v ↦ (u = 0 ∧ v = 2) ∨ (u = 2 ∧ v = 0)
+      adj_sub := by
+        intro u v huv
+        rcases huv with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp [I]
+      edge_vert := by
+        intro u v huv
+        rcases huv with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp
+      symm := ⟨fun _ _ huv ↦ by
+        rcases huv with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp⟩ }
+  have hT_tree : T.coe.IsTree := by
+    let φ : SimpleGraph.pathGraph 2 ≃g T.coe :=
+      { toFun := fun x ↦ if x = 0 then ⟨0, by simp [T]⟩ else ⟨2, by simp [T]⟩
+        invFun := fun x ↦ if x.1 = 0 then 0 else 1
+        left_inv := fun x ↦ by fin_cases x <;> rfl
+        right_inv := fun x ↦ by
+          rcases x with ⟨x, hx⟩
+          simp only [T, Set.mem_insert_iff, Set.mem_singleton_iff] at hx
+          rcases hx with rfl | rfl <;> rfl
+        map_rel_iff' := by
+          intro a b
+          fin_cases a <;> fin_cases b <;> simp [T, SimpleGraph.pathGraph_adj] }
+    exact φ.isTree_iff.mp (SimpleGraph.isTree_pathGraph_add_one 1)
+  refine ⟨I, d, SimpleGraph.connected_top, hfeas, T, ?_, ?_⟩
+  · exact (isSteinerTree_iff _ _ _).mpr ⟨hT_tree, by intro v hv; simpa [I, T] using hv⟩
+  · rw [steinerTreeLength_eq_sum]
+    have hed : T.edgeSet.toFinset = {s((0 : Fin 3), 2)} := by
+      ext e
+      induction e using Sym2.ind with
+      | _ a b =>
+        simp only [Set.mem_toFinset, Subgraph.mem_edgeSet, T, Finset.mem_singleton, Sym2.eq_iff]
+    rw [hed, Finset.sum_singleton, hd_met.scaledMetric.sym2Dist_mk]
+    simp [scaledMetric_apply, d, I]
+
 end TreeDoublingAndNagarajanRavi
 
 end Papers.arxiv_2505_21433

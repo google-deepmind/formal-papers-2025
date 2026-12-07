@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ben Green, Mehtaab Sawhney, "Bounds for
-   monochromatic solutions to $\{x+y,xy\}$", arXiv:2511.09365, https://arxiv.org/abs/2511.09365v1.
+   monochromatic solutions to $\{x+y,xy\}$", arXiv:2511.09365, https://arxiv.org/abs/2511.09365v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-`sums-products-main.tex` (`arXiv:2511.09365v1`):
+`sums-products-main.tex` (`arXiv:2511.09365v2`):
 * Appendix B (`\label{with-logs}` in the proof of `\label{log-free-weyl}`, lines 1072--1084):
   Type I/II Vaughan-identity deduction of the log-power prime Weyl estimate without $X^{o(1)}$
   divisor-bound losses.

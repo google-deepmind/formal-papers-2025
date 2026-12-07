@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yicheng Tang, Pradip Kattel, J. H. Pixley,
    Natan Andrei, "Two Channel Kondo behavior in the quantum XX chain with a boundary defect",
-   arXiv:2501.16415 (v1), https://arxiv.org/abs/2501.16415v1, DOI:
+   arXiv:2501.16415 (v2), https://arxiv.org/abs/2501.16415v2, DOI:
    https://doi.org/10.1103/t78z-pyfr. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Topology.UniformSpace.HeineCantor
 # All-Regime Ground-State Energy $E_0$ and Discrete-to-Continuum Convergence
 
 Formalizes the analytic ground-state energy $E_0(J, N)$ (Eq. (6) of Tang–Kattel–Pixley–Andrei,
-`arXiv:2501.16415v1`) across all coupling regimes $J > 0$ ($0 < J < 1$, $J = 1$,
+`arXiv:2501.16415v2`) across all coupling regimes $J > 0$ ($0 < J < 1$, $J = 1$,
 $1 < J < \sqrt{2}$, $J = \sqrt{2}$, and $J > \sqrt{2}$), evaluates the exact continuum phase-shift
 integrals in every regime, establishes the uniform Riemann-sum shift lemma for arbitrary bulk
 chain length $N$, and proves full thermodynamic convergence

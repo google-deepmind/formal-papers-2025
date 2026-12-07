@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liding Xu, Ye-Chao Liu, Sebastian Pokutta,
    "Convex semidefinite tensor optimization and quantum entanglement", arXiv:2511.05258,
-   https://arxiv.org/abs/2511.05258v2. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2511.05258v1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import Papers.arxiv_2511_05258.TensorRLTRecovery
 # Tensor RLT Recovery of DPS Hierarchy Constraints
 
 Formalization of Section 4.1.4 items `(a)–(c)` (`L1188–1194`) of *Convex semidefinite tensor
-optimization and quantum entanglement* (`arXiv:2511.05258v2`) under standard Lean axioms:
+optimization and quantum entanglement* (`arXiv:2511.05258v1`) under standard Lean axioms:
 - `(a)` Positivity (`dpsPosAtoms_linearized_posSemidef_iff`): linearizing
   `(ρ_A) ∪ (ρ_B)_{k ∈ [ℓ]}` recovers `ρ_{AB_{[ℓ]}} ⪰ 0`.
 - `(c)` PPT (`dpsPPTSubsetAtoms_linearized_posSemidef_iff` and

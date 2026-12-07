@@ -49,13 +49,13 @@ selection structures under standard Lean axioms.
 
 Source file: `main.tex` (`arXiv:2509.02495v1`):
 
-- Section 3.2 (`main.tex:317-391, 410`), Observations 3.4 and 3.5: `tauConseq_refl`,
+- Section 3.2 (`main.tex:317-391, 410`), Observations 9 and 10: `tauConseq_refl`,
   `tauConseq_mono_right`, `tauConseq_inter_right`,
   `tauConseq_inter_of_not_compl`, `tauConseq_wand`, `tauConseq_vcm`, `lockeanConseq`,
   `isSystemO_lockeanConseq`, `exists_regular_not_or_exOr_wor_tauConseq`,
   `exists_regular_not_cut_tauConseq`, `urnDist`, `urnDist_fails_or_exOr_wor`.
-- Section 3.3 (`main.tex:412-455`), Example 3.6 and
-  Definition 3.7: `minOrder`, `nonRationalizableDist`, `not_exists_minOrder_eq_stableRevisionOp`,
+- Section 3.3 (`main.tex:412-455`), Example 11 and
+  Definition 12: `minOrder`, `nonRationalizableDist`, `not_exists_minOrder_eq_stableRevisionOp`,
   `RepresentsSelection`, `IsRepresentableSelection`, `IsRegularRepresentableSelection`,
   `isRegularRepresentableSelection_iff`.
 
@@ -64,7 +64,7 @@ Source file: `main.tex` (`arXiv:2509.02495v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_02495
 
@@ -202,7 +202,7 @@ def lockeanConseq (μ : Ω → ℝ) (t : ℝ) (A B : Set Ω) : Prop :=
   eventProb μ A = 0 ∨ t < condEventProb μ B A
 
 lemma lockeanConseq_def (μ : Ω → ℝ) (t : ℝ) (A B : Set Ω) :
-    lockeanConseq μ t A B = (eventProb μ A = 0 ∨ t < condEventProb μ B A) := rfl
+    lockeanConseq μ t A B = (eventProb μ A = 0 ∨ t < condEventProb μ B A) := by rfl
 @[simp] lemma lockeanConseq_iff {μ : Ω → ℝ} {t : ℝ} {A B : Set Ω} :
     lockeanConseq μ t A B ↔ eventProb μ A = 0 ∨ t < condEventProb μ B A := Iff.rfl
 
@@ -505,7 +505,7 @@ theorem exists_regular_not_cut_tauConseq {Ω : Type*} [Fintype Ω]
 /-- Concrete $4$-$3$-$3$ Red/Green/Blue urn distribution $(4/10, 3/10, 3/10)$ on `Fin 3`
 ($0 = \mathsf{Red}$, $1 = \mathsf{Green}$, $2 = \mathsf{Blue}$). -/
 noncomputable def urnDist : Fin 3 → ℝ := ![4 / 10, 3 / 10, 3 / 10]
-lemma urnDist_def : urnDist = ![4 / 10, 3 / 10, 3 / 10] := rfl
+lemma urnDist_def : urnDist = ![4 / 10, 3 / 10, 3 / 10] := by rfl
 
 /-- The $4$-$3$-$3$ urn distribution is a regular probability distribution on `Fin 3`. -/
 theorem isRegularProbDist_urnDist : IsRegularProbDist urnDist := by
@@ -565,8 +565,8 @@ not strictly dominated within $E$ under $r$. -/
 def minOrder {Ω : Type*} (r : Ω → Ω → Prop) (E : Set Ω) : Set Ω := {ω ∈ E | ¬ ∃ v ∈ E, r v ω}
 
 lemma minOrder_def {Ω : Type*} (r : Ω → Ω → Prop) (E : Set Ω) :
-    minOrder r E = {ω ∈ E | ¬ ∃ v ∈ E, r v ω} := rfl
-@[simp] lemma mem_minOrder_iff {Ω : Type*} {r : Ω → Ω → Prop} {E : Set Ω} {ω : Ω} :
+    minOrder r E = {ω ∈ E | ¬ ∃ v ∈ E, r v ω} := by rfl
+lemma mem_minOrder_iff {Ω : Type*} {r : Ω → Ω → Prop} {E : Set Ω} {ω : Ω} :
     ω ∈ minOrder r E ↔ ω ∈ E ∧ ¬ ∃ v ∈ E, r v ω := Iff.rfl
 
 /-- Every state selected by `minOrder r E` belongs to $E$. -/
@@ -591,7 +591,7 @@ theorem inducedRevisionPlan_kappaRule_eq_minOrder {Ω : Type*} [Fintype Ω] {μ 
 /-- Counterexample distribution $(2/5, 7/20, 1/4) = (0.4, 0.35, 0.25)$ on `Fin 3` witnessing
 non-rationalizability of probabilistically stable revision via order minimization. -/
 noncomputable def nonRationalizableDist : Fin 3 → ℝ := ![2 / 5, 7 / 20, 1 / 4]
-lemma nonRationalizableDist_def : nonRationalizableDist = ![2 / 5, 7 / 20, 1 / 4] := rfl
+lemma nonRationalizableDist_def : nonRationalizableDist = ![2 / 5, 7 / 20, 1 / 4] := by rfl
 
 /-- `nonRationalizableDist` is a regular probability distribution on `Fin 3`. -/
 theorem isRegularProbDist_nonRationalizableDist : IsRegularProbDist nonRationalizableDist := by
@@ -680,14 +680,16 @@ theorem not_exists_minOrder_eq_stableRevisionOp :
 /-- A weight function $\mu : \Omega \to \mathbb{R}$ represents a selection function
 $\sigma : \mathcal{P}(\Omega) \to \mathcal{P}(\Omega)$ at threshold $t$ if $\sigma$ coincides
 pointwise with $\sigma_{\mu, t}$. -/
+@[expose]
 def RepresentsSelection {Ω : Type*} [Fintype Ω] (μ : Ω → ℝ) (t : ℝ)
     (σ : Set Ω → Set Ω) : Prop :=
   ∀ E : Set Ω, σ E = stableRevisionOp μ t E
 
 lemma representsSelection_def {Ω : Type*} [Fintype Ω] (μ : Ω → ℝ) (t : ℝ)
-    (σ : Set Ω → Set Ω) : RepresentsSelection μ t σ = ∀ E : Set Ω, σ E = stableRevisionOp μ t E :=
+    (σ : Set Ω → Set Ω) :
+    RepresentsSelection μ t σ = ∀ E : Set Ω, σ E = stableRevisionOp μ t E := by
   rfl
-@[simp] lemma representsSelection_iff {Ω : Type*} [Fintype Ω] {μ : Ω → ℝ} {t : ℝ}
+lemma representsSelection_iff {Ω : Type*} [Fintype Ω] {μ : Ω → ℝ} {t : ℝ}
     {σ : Set Ω → Set Ω} : RepresentsSelection μ t σ ↔ ∀ E : Set Ω, σ E = stableRevisionOp μ t E :=
   Iff.rfl
 
@@ -720,23 +722,25 @@ theorem representsSelection_iff_of_isRegularProbDist {Ω : Type*} [Fintype Ω] {
 
 /-- A selection function $\sigma : \mathcal{P}(\Omega) \to \mathcal{P}(\Omega)$ is
 $t$-representable if some probability distribution $\mu$ represents $\sigma$ at threshold $t$. -/
+@[expose]
 def IsRepresentableSelection {Ω : Type*} [Fintype Ω] (t : ℝ) (σ : Set Ω → Set Ω) : Prop :=
   ∃ μ : Ω → ℝ, IsProbDist μ ∧ RepresentsSelection μ t σ
 
 lemma isRepresentableSelection_def {Ω : Type*} [Fintype Ω] (t : ℝ) (σ : Set Ω → Set Ω) :
-    IsRepresentableSelection t σ = ∃ μ : Ω → ℝ, IsProbDist μ ∧ RepresentsSelection μ t σ := rfl
+    IsRepresentableSelection t σ = ∃ μ : Ω → ℝ, IsProbDist μ ∧ RepresentsSelection μ t σ := by rfl
 lemma isRepresentableSelection_iff {Ω : Type*} [Fintype Ω] {t : ℝ} {σ : Set Ω → Set Ω} :
     IsRepresentableSelection t σ ↔ ∃ μ : Ω → ℝ, IsProbDist μ ∧ RepresentsSelection μ t σ := Iff.rfl
 
 /-- A selection function $\sigma : \mathcal{P}(\Omega) \to \mathcal{P}(\Omega)$ is regularly
 $t$-representable if some regular probability distribution $\mu$ represents $\sigma$ at threshold
 $t$. -/
+@[expose]
 def IsRegularRepresentableSelection {Ω : Type*} [Fintype Ω] (t : ℝ) (σ : Set Ω → Set Ω) : Prop :=
   ∃ μ : Ω → ℝ, IsRegularProbDist μ ∧ RepresentsSelection μ t σ
 
 lemma isRegularRepresentableSelection_def {Ω : Type*} [Fintype Ω] (t : ℝ) (σ : Set Ω → Set Ω) :
     IsRegularRepresentableSelection t σ =
-      ∃ μ : Ω → ℝ, IsRegularProbDist μ ∧ RepresentsSelection μ t σ := rfl
+      ∃ μ : Ω → ℝ, IsRegularProbDist μ ∧ RepresentsSelection μ t σ := by rfl
 lemma isRegularRepresentableSelection_iff {Ω : Type*} [Fintype Ω] {t : ℝ} {σ : Set Ω → Set Ω} :
     IsRegularRepresentableSelection t σ ↔
       ∃ μ : Ω → ℝ, IsRegularProbDist μ ∧ RepresentsSelection μ t σ := Iff.rfl

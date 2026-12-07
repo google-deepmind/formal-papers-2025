@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ian Orzel, "Computing the Elementary
-   Symmetric Polynomials in Positive Characteristics", arXiv:2509.05009v1,
-   https://arxiv.org/abs/2509.05009v1. Original paper copyright (c) 2025 the author(s), licensed
+   Symmetric Polynomials in Positive Characteristics", arXiv:2509.05009v3,
+   https://arxiv.org/abs/2509.05009v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.RingTheory.KrullDimension.Field
 # Algebraic Formula Peeling and Lower Bounds
 
 Formalization of Appendix B and Lemma 2.1 of Ian Orzel, *"Computing the Elementary Symmetric
-Polynomials in Positive Characteristics"* (`arXiv:2509.05009v1`):
+Polynomials in Positive Characteristics"* (`arXiv:2509.05009v3`):
 
 * Proposition B.1 (`prop:formula_vertex_pick`, `formula_vertex_pick`): finding a subformula of
   formal degree in `[t, 2t - 1]` and linear decomposition `Φ = h · Φᵥ + f`.

@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Hongliang Lai, Mengyu Luo, and Jie Zhang,
 "When is the operation $\tau_{_{T,L}}$ a triangle function on $\Delta^+$?",
-arXiv:2510.26439 (v1), https://arxiv.org/abs/2510.26439.
+arXiv:2510.26439 (v2), https://arxiv.org/abs/2510.26439.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -15,10 +15,10 @@ no endorsement by the original authors is implied. See README.md.
 public import PaperLib.Probability.ProbabilisticMetric.TriangleConvolution
 
 /-!
-# The Drastic Triangle Function $\tau_D$ (`arXiv:2510.26439v1`)
+# The Drastic Triangle Function $\tau_D$ (`arXiv:2510.26439v2`)
 
 This module formalizes Example 2.13 of Hongliang Lai, Mengyu Luo, and Jie Zhang, *"When is the
-operation $\tau_{_{T,L}}$ a triangle function on $\Delta^+$?"* (`arXiv:2510.26439v1`, Section 2):
+operation $\tau_{_{T,L}}$ a triangle function on $\Delta^+$?"* (`arXiv:2510.26439v2`, Section 2):
 although the drastic product $T_D$ (`TNorm.drastic`) is not left-continuous, the additive supremum
 convolution $\tau_D = \tau_{T_D, +}$ (`tauAddOp ⇑TNorm.drastic`) admits the closed-form formula
 $$\tau_D(f, g)(x) = \max\{f(x - g^\wedge(1)),\, g(x - f^\wedge(1))\} \qquad (x < \infty),$$
@@ -65,7 +65,7 @@ $T$ is sufficient but not necessary for $\tau_{T, +}$ to be a triangle function 
 
 ## Formalization Notes
 
-* In `main.tex`, lines 767–768 (`arXiv:2510.26439v1`, Example 2.13), the quasi-inverse $f^\wedge(1)$
+* In `main.tex`, lines 767–768 (`arXiv:2510.26439v2`, Example 2.13), the quasi-inverse $f^\wedge(1)$
   is displayed with supremum over $t \in [0, 1]$ rather than $t \in [0, \infty]$; see
   `Papers.arxiv_2510_26439.unitTruncQuasiInvOne` and
   `Papers.arxiv_2510_26439.erratum_example_drastic_unit_domain_false`.

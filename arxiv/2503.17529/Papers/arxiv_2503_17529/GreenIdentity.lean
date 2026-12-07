@@ -18,18 +18,21 @@ public import PaperLib.Combinatorics.WeightedGraph.DifferentialCalculus
 /-!
 # Discrete Green Identities for Weighted Graph Laplacians
 
-This module formalizes Lemma 3.1 and its Corollary 1 and Corollary 2 from
-Section 3 of Barman and Mishra (`arXiv:2503.17529v1`) on a finite weighted undirected graph
-`(V, w)` (`WeightedGraph.IsGraphWeight w`), building directly on `WeightedGraph.graphLaplacian`
-from `PaperLib.Combinatorics.WeightedGraph.DifferentialCalculus`.
+This module formalizes Lemma 2.1 and its Corollary 1 and Corollary 2 from
+Section 2 of Barman and Mishra (`arXiv:2503.17529v1`, `main.tex:309-335`) on a finite weighted
+undirected graph `(V, w)` (`WeightedGraph.IsGraphWeight w`), building directly on
+`WeightedGraph.graphLaplacian` from `PaperLib.Combinatorics.WeightedGraph.DifferentialCalculus`.
 
 ## Main declarations
 
-- `Papers.arxiv_2503_17529.green_identity`: discrete Green's identity (Lemma `\label{Green}`):
+- `Papers.arxiv_2503_17529.green_identity`: discrete Green's identity (Lemma 2.1,
+  `main.tex:309-314`):
   `∑ x, F x * Δ G x = -(1 / 2) * ∑ x, ∑ y, w x y * (F y - F x) * (G y - G x)`.
-- `Papers.arxiv_2503_17529.sum_graphLaplacian_zero`: Corollary 1 (`∑ x, Δ G x = 0`).
-- `Papers.arxiv_2503_17529.sum_inv_mul_graphLaplacian_eq`: Corollary 2: for `G : V → ℝ` nonzero
-  everywhere, `∑ x, (1 / G x) * Δ G x = (1 / 2) * ∑ x, ∑ y, w x y * (G y - G x)^2 / (G x * G y)`.
+- `Papers.arxiv_2503_17529.sum_graphLaplacian_zero`: Corollary 1 (`∑ x, Δ G x = 0`,
+  `main.tex:331`).
+- `Papers.arxiv_2503_17529.sum_inv_mul_graphLaplacian_eq`: Corollary 2 (`main.tex:332-335`): for
+  `G : V → ℝ` nonzero everywhere,
+  `∑ x, (1 / G x) * Δ G x = (1 / 2) * ∑ x, ∑ y, w x y * (G y - G x)^2 / (G x * G y)`.
 - `Papers.arxiv_2503_17529.sum_sub_div_mul_graphLaplacian_nonpos`: quadratic Laplacian dissipation
   `∑ x, ((u x - u₀) / u₀) * (ε * Δ u x) ≤ 0` used in the disease-free Lyapunov proof.
 - `Papers.arxiv_2503_17529.sum_one_sub_div_mul_graphLaplacian_nonpos`: Goh–Volterra Laplacian
@@ -37,11 +40,11 @@ from `PaperLib.Combinatorics.WeightedGraph.DifferentialCalculus`.
 
 ## Source correspondence
 
-- `main.tex` (Section 3):
-  - Lemma `\label{Green}`: `Papers.arxiv_2503_17529.green_identity`.
-  - Corollary 1: `Papers.arxiv_2503_17529.sum_graphLaplacian_zero`.
-  - Corollary 2: `Papers.arxiv_2503_17529.sum_inv_mul_graphLaplacian_eq`.
-  - Diffusion dissipation bounds in the proofs of Theorem `\label{thm}`(a) and (b):
+- `main.tex` (Section 2, `main.tex:294-335`):
+  - Lemma 2.1 (`main.tex:309-314`): `Papers.arxiv_2503_17529.green_identity`.
+  - Corollary 1 (`main.tex:331`): `Papers.arxiv_2503_17529.sum_graphLaplacian_zero`.
+  - Corollary 2 (`main.tex:332-335`): `Papers.arxiv_2503_17529.sum_inv_mul_graphLaplacian_eq`.
+  - Diffusion dissipation bounds in the proofs of Theorem 2.2(a) and (b) (`main.tex:339-511`):
     `Papers.arxiv_2503_17529.sum_sub_div_mul_graphLaplacian_eq`,
     `Papers.arxiv_2503_17529.sum_sub_div_mul_graphLaplacian_nonpos`,
     `Papers.arxiv_2503_17529.sum_one_sub_div_mul_graphLaplacian_eq`,
@@ -52,7 +55,7 @@ from `PaperLib.Combinatorics.WeightedGraph.DifferentialCalculus`.
 None.
 -/
 
-@[expose] public section
+public section
 
 open WeightedGraph
 
@@ -62,7 +65,7 @@ section GreenIdentities
 
 variable {V : Type*} [Fintype V]
 
-/-- **Discrete Green's identity** (Lemma `\label{Green}` of `arXiv:2503.17529v1`): for any
+/-- **Discrete Green's identity** (Lemma 2.1 of `arXiv:2503.17529v1`, `main.tex:309-314`): for any
 symmetric edge weight `w` and vertex functions `F, G : V → ℝ`,
 `∑ x, F x * Δ G x = -(1 / 2) * ∑ x, ∑ y, w x y * (F y - F x) * (G y - G x)`. -/
 theorem green_identity {w : V → V → ℝ} (hw : ∀ x y, w x y = w y x) (F G : V → ℝ) :
@@ -85,14 +88,14 @@ theorem green_identity {w : V → V → ℝ} (hw : ∀ x y, w x y = w y x) (F G 
     refine Finset.sum_congr rfl fun x _ ↦ Finset.sum_congr rfl fun y _ ↦ by ring
   linarith
 
-/-- **Corollary 1 of Lemma `\label{Green}`**: for symmetric weights `w`, the total sum of the
+/-- **Corollary 1 of Lemma 2.1** (`main.tex:331`): for symmetric weights `w`, the total sum of the
 graph Laplacian vanishes: `∑ x, Δ G x = 0`. -/
 theorem sum_graphLaplacian_zero {w : V → V → ℝ} (hw : ∀ x y, w x y = w y x) (G : V → ℝ) :
     ∑ x : V, graphLaplacian w G x = 0 :=
   WeightedGraph.sum_graphLaplacian_eq_zero hw G
 
-/-- **Corollary 2 of Lemma `\label{Green}`**: for symmetric weights `w` and a nowhere-vanishing
-function `G : V → ℝ`,
+/-- **Corollary 2 of Lemma 2.1** (`main.tex:332-335`): for symmetric weights `w` and a
+nowhere-vanishing function `G : V → ℝ`,
 `∑ x, (1 / G x) * Δ G x = (1 / 2) * ∑ x, ∑ y, w x y * (G y - G x)^2 / (G x * G y)`. -/
 theorem sum_inv_mul_graphLaplacian_eq {w : V → V → ℝ} (hw : ∀ x y, w x y = w y x)
     {G : V → ℝ} (hG : ∀ x : V, G x ≠ 0) :
@@ -110,7 +113,7 @@ theorem sum_inv_mul_graphLaplacian_eq {w : V → V → ℝ} (hw : ∀ x y, w x y
   rw [hterm]
   ring
 
-/-- Quadratic diffusion dissipation identity used in Theorem `\label{thm}`(a):
+/-- Quadratic diffusion dissipation identity used in Theorem 2.2(a) (`main.tex:383-391`):
 `∑ x, ((u x - u₀) / u₀) * (ε * Δ u x) = -(ε / (2 * u₀)) * ∑ x, ∑ y, w x y * (u y - u x)^2`. -/
 theorem sum_sub_div_mul_graphLaplacian_eq {w : V → V → ℝ} (hw : ∀ x y, w x y = w y x)
     {u₀ ε : ℝ} (hu₀ : u₀ ≠ 0) (u : V → ℝ) :
@@ -140,7 +143,7 @@ theorem sum_sub_div_mul_graphLaplacian_nonpos {w : V → V → ℝ} (hw : IsGrap
   have hcoeff : 0 ≤ ε / (2 * u₀) := div_nonneg hε (by positivity)
   nlinarith
 
-/-- Goh–Volterra diffusion dissipation identity used in Theorem `\label{thm}`(b):
+/-- Goh–Volterra diffusion dissipation identity used in Theorem 2.2(b) (`main.tex:465-476`):
 `∑ x, ε * (1 - ustar / u x) * Δ u x =
   -(ε * ustar / 2) * ∑ x, ∑ y, w x y * (u y - u x)^2 / (u x * u y)`. -/
 theorem sum_one_sub_div_mul_graphLaplacian_eq {w : V → V → ℝ} (hw : ∀ x y, w x y = w y x)

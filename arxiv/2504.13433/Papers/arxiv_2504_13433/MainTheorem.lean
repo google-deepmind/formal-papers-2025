@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: William Cook, "A Recursive Block Pillar
-   Structure in the Kolakoski Sequence K(1,3)", arXiv:2504.13433 (v1),
+   Structure in the Kolakoski Sequence K(1,3)", arXiv:2504.13433 (v2),
    https://arxiv.org/abs/2504.13433. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.Topology.Constructions
 /-!
 # Main Theorem: Recursive Block–Pillar Generation of K(1,3)
 
-This module proves the main structural theorem of `arXiv:2504.13433v1`: every block `B_n` (`n ≥ 1`)
+This module proves the main structural theorem of `arXiv:2504.13433v2`: every block `B_n` (`n ≥ 1`)
 is a prefix of the Kolakoski sequence `K(1,3)`, satisfies the self-generation relation
 `B_{n+1} = 𝒢(R(B_n), 1)`, and converges to `K(1,3)` as `n → ∞`. It also establishes existence and
 uniqueness of `K(1,3)` from its defining run-length self-consistency property.

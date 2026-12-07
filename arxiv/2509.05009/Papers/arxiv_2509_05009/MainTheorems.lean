@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ian Orzel, "Computing the Elementary
-   Symmetric Polynomials in Positive Characteristics", arXiv:2509.05009v1,
-   https://arxiv.org/abs/2509.05009v1. Original paper copyright (c) 2025 the author(s), licensed
+   Symmetric Polynomials in Positive Characteristics", arXiv:2509.05009v3,
+   https://arxiv.org/abs/2509.05009v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.FieldTheory.Finite.Basic
 
 Assembly of **Theorem 1.2** (`thm:esm_rep`) and **Theorem 1.3** (`thm:main`) of Ian Orzel,
 *"Computing the Elementary Symmetric Polynomials in Positive Characteristics"*
-(`arXiv:2509.05009v1`), both in quantitative form (`k * (p - 1) < n / (p + 1)`) and asymptotic
+(`arXiv:2509.05009v3`), both in quantitative form (`k * (p - 1) < n / (p + 1)`) and asymptotic
 `k = o(n)` form, together with unconditional non-degenerate joint-hypothesis witnesses in
 characteristics `2` and `3`.
 -/

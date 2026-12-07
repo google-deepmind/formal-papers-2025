@@ -1,14 +1,16 @@
-# Predictive Inference for Time Series: Why Is Split Conformal Effective Despite Temporal Dependence? (`arXiv:2510.02471v1`)
+# Predictive Inference for Time Series: Why Is Split Conformal Effective Despite Temporal Dependence? (`arXiv:2510.02471v2`)
 
-Lean 4 formalization of Rina Foygel Barber and Ashwin Pananjady, *"Predictive inference for time series: why is split conformal effective despite temporal dependence?"* (`arXiv:2510.02471v1`), carried out in `namespace Papers.arxiv_2510_02471`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Rina Foygel Barber and Ashwin Pananjady, *"Predictive inference for time series: why is split conformal effective despite temporal dependence?"* (`arXiv:2510.02471v2`), carried out in `namespace Papers.arxiv_2510_02471`.
 
 ## Formalization Notes
 
-The notes below record statement discrepancies identified during the Lean 4 formalization of Rina Foygel Barber and Ashwin Pananjady, *"Predictive inference for time series: why is split conformal effective despite temporal dependence?"* (`arXiv:2510.02471v1`, `main1.tex`).
+The notes below record statement discrepancies identified during the Lean 4 formalization of Rina Foygel Barber and Ashwin Pananjady, *"Predictive inference for time series: why is split conformal effective despite temporal dependence?"* (`arXiv:2510.02471v2`, `main1.tex`).
 
 ### 1. Zero-Slack Infinite-Cardinality Display in Section 3.2 (`main1.tex`, lines 356–359)
 
-#### Source Statement (`arXiv:2510.02471v1`)
+#### Source Statement (`arXiv:2510.02471v2`)
 
 Immediately following Theorem 2 (`main1.tex`, lines 347–354), which constructs a stationary time series $\mathbf{Z} \in \mathcal{Z}^{n+1}$ and score function $s : \mathcal{Z} \to \mathbb{R}$ achieving
 $$\min_{\tau \in \{0, \dots, n\}} \left\{\frac{\tau}{n+1} + 2\beta(\tau)\right\} \le b$$
@@ -40,7 +42,7 @@ By contrast, on uncountable spaces such as $\mathbb{R}$ equipped with a diffuse 
 
 ### 2. Domain-of-Definition Index Bounds for Split Conformal Switching (`main1.tex`, Proposition 3, Lemma 1, and Lemma 2)
 
-#### Source Statements (`arXiv:2510.02471v1`)
+#### Source Statements (`arXiv:2510.02471v2`)
 
 In Section 3.4 and Appendix A.7, the paper states:
 - **Proposition 3** (`main1.tex`, line 398) and **Lemma 1** (`main1.tex`, line 610): for $\tau_* \ge 0$, $L \le \tau \le n_1 - \tau_*$, and $1 \le k \le n_1 - L + 1 - \tau_*$, $\Psi_{k, \tau}(\mathbf{S}_{\mathrm{split}, \tau_*}) \le \dots$
@@ -56,14 +58,14 @@ In Section 3.4 and Appendix A.7, the paper states:
 - **Title**: *Predictive inference for time series: why is split conformal effective despite temporal dependence?*
 - **Author(s)**: Rina Foygel Barber, Ashwin Pananjady
 - **Copyright**: Copyright © 2026 Rina Foygel Barber, Ashwin Pananjady (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.02471 (`arXiv:2510.02471v1`); arXiv stat.ML (2026)
+- **Source**: https://arxiv.org/abs/2510.02471 (`arXiv:2510.02471v2`); arXiv stat.ML (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Mathematical coverage**: All formalizable definitions, propositions, theorems, corollaries, lemmas, and moving-average regression examples in `arXiv:2510.02471v1` (`main1.tex` through `\end{document}`) are formalized in `Papers/arxiv-2510.02471/`:
+- **Mathematical coverage**: All formalizable definitions, propositions, theorems, corollaries, lemmas, and moving-average regression examples in `arXiv:2510.02471v2` (`main1.tex` through `\end{document}`) are formalized in `Papers/arxiv-2510.02471/`:
   - Empirical quantiles on `EReal` with boundary conventions at `b ≤ 0` and `b > 1`, order-statistic characterizations, leave-one-out calibration equivalences, and subvector deletion stability (`Quantile.lean`).
   - Block deletion operations $\mathbf{Z}^{(k, \tau, 0)}$ and $\mathbf{Z}^{(k, \tau, 1)}$, switch coefficients $\Psi_{k, \tau}$ and $\bar{\Psi}_\tau$, stationary time series and $\beta$-mixing coefficients $\beta(\tau)$, the $\Psi_{k, \tau}(\mathbf{Z}) \le 2\beta(\tau)$ inequality, and lag-$L$ score switch coefficient bounds (`SwitchCoeff.lean`).
   - Pretrained conformal prediction sets (memoryless and lag-$L$), coverage lower bounds via score switch coefficients, data switch coefficients, and $\beta$-mixing coefficients, exchangeable memoryless specialization, and the coverage upper bound against over-coverage under almost-sure score distinctness (`PretrainedConformal.lean`).

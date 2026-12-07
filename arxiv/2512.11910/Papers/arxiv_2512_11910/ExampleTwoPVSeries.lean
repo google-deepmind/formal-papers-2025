@@ -13,7 +13,6 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 public import Papers.arxiv_2512_11910.BranchCalculus
 public import Papers.arxiv_2512_11910.Defs
-public import Papers.arxiv_2512_11910.ExampleTwoPVHelpers
 
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -30,6 +29,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Papers.arxiv_2512_11910.AlgebraicIdentities
 import Papers.arxiv_2512_11910.ExampleTwo
+import Papers.arxiv_2512_11910.ExampleTwoPVHelpers
 
 /-!
 # Derivative Cotangent Series and Symmetric Finite Truncation for Example 2

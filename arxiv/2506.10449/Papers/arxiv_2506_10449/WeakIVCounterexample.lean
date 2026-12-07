@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ezequiel Smucler, Ludovico Lanni, David
    Masip, "A note on the properties of the confidence set for the local average treatment effect
-   obtained by inverting the score test", arXiv:2506.10449, https://arxiv.org/abs/2506.10449.
+   obtained by inverting the score test", arXiv:2506.10449v1, https://arxiv.org/abs/2506.10449v1.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,13 +20,13 @@ import TauCeti.Probability.Distributions.Gaussian.Affine
 /-!
 # Weak-IV Asymptotic Distribution Counterexample and Non-Vacuity Witness
 
-This module constructs explicit weak-instrument sequences of probability laws on `Obs Unit`
-(`𝒳 = Unit`) satisfying Condition 1 (`\label{cond:weak_IV}`, lines 243–250) of Ezequiel Smucler,
+This module constructs explicit weak-instrument sequences of probability laws on `Obs Bool`
+(`𝒳 = Bool`) satisfying **Condition 1** (lines 243–250) of Ezequiel Smucler,
 Ludovico Lanni, and David Masip, *"A note on the properties of the confidence set for the local
-average treatment effect obtained by inverting the score test"* (`arXiv:2506.10449`), and proves
-full Case-2 disproofs (`not_unamended_lemma2_weakIV` and `not_unamended_theorem2_weakIV`) of the
-unamended asymptotic formulas in Lemma 2 (`\label{lemma:ratio_conv}`, line 539) and Theorem 2
-(`\label{theo:weak_IV}`, `\eqref{eq:asymp_dist}`, line 282) under all standing hypotheses.
+obtained by inverting the score test"* (`arXiv:2506.10449`), and proves full disproofs
+(`not_unamended_lemma2_weakIV` and `not_unamended_theorem2_weakIV`) of the unamended asymptotic
+formulas in **Lemma 2** (line 539) and **Theorem 2** (Equation (7), line 282) under all standing
+hypotheses.
 
 ## Main declarations
 
@@ -34,7 +34,7 @@ unamended asymptotic formulas in Lemma 2 (`\label{lemma:ratio_conv}`, line 539) 
   `Papers.arxiv_2506_10449.weakIVWitnessSigma_posDef`,
   `Papers.arxiv_2506_10449.weakIVWitnessMeasure`,
   `Papers.arxiv_2506_10449.weakIVWitnessMeasure_properties`: 4-point probability measures
-  `(P_n)_{n ≥ 4}` on `Obs Unit` with `c_a = c_b = 1` and exact covariance matrix `!![1, 1; 1, 2]`.
+  `(P_n)_{n ≥ 4}` on `Obs Bool` with `c_a = c_b = 1` and exact covariance matrix `!![1, 1; 1, 2]`.
 * `Papers.arxiv_2506_10449.unamended_vs_repaired_weakIV_law_ne`,
   `Papers.arxiv_2506_10449.unamended_vs_repaired_lemma2_law_ne`: proofs that under
   $\mathcal{N}(0, \Sigma_{ab})$ (`weakIVWitnessSigma`), the repaired and unamended limit laws
@@ -42,12 +42,12 @@ unamended asymptotic formulas in Lemma 2 (`\label{lemma:ratio_conv}`, line 539) 
 * `Papers.arxiv_2506_10449.weakIVTrueSigma`,
   `Papers.arxiv_2506_10449.weakIVTrueMeasure`,
   `Papers.arxiv_2506_10449.weakIVTrueMeasure_weakIVCondition`: 8-point discrete probability
-  sequence `(P_n)_{n ≥ 1}` on `Obs Unit` with `Z ~ Ber(1/2)`, `A | Z ~ Ber(p_Z(n))`,
+  sequence `(P_n)_{n ≥ 1}` on `Obs Bool` with `Z ~ Ber(1/2)`, `A | Z ~ Ber(p_Z(n))`,
   `Y = A + W` (`W ∈ {-1, 1}`), satisfying **both** `IsTrueNuisance` and `WeakIVCondition` (with
   `c_a = c_b = 1/2`, `c = 7`, `SigmaAb = !![1, 1; 1, 5]`) for all `n ≥ 1`.
 * `Papers.arxiv_2506_10449.not_unamended_lemma2_weakIV`,
-  `Papers.arxiv_2506_10449.not_unamended_theorem2_weakIV`: full Case-2 disproofs under all
-  standing hypotheses (`IsTrueNuisance`, `WeakIVCondition`, `iIndepFun`, `IdentDistrib`, `HasLaw`,
+  `Papers.arxiv_2506_10449.not_unamended_theorem2_weakIV`: full disproofs under all standing
+  hypotheses (`IsTrueNuisance`, `WeakIVCondition`, `iIndepFun`, `IdentDistrib`, `HasLaw`,
   and `WeakIVNuisanceCondition` for Theorem 2) showing that the empirical sequences fail to converge
   in distribution to the unamended Lemma 2 and Theorem 2 limiting formulas.
 
@@ -55,12 +55,12 @@ unamended asymptotic formulas in Lemma 2 (`\label{lemma:ratio_conv}`, line 539) 
 
 * `scoreconfidence.tex` (`arXiv:2506.10449`, Section 5 and
   Appendix):
-  * Condition 1 (`\label{cond:weak_IV}`, lines 243–250): `weakIVTrueMeasure_weakIVCondition`,
+  * **Condition 1** (lines 243–250): `weakIVTrueMeasure_weakIVCondition`,
     `weakIVWitnessMeasure_properties`.
-  * Condition 2 (`\label{cond:nuisances}`, lines 259–264): `not_unamended_theorem2_weakIV`.
-  * Lemma 2 (`\label{lemma:ratio_conv}`, line 539): `not_unamended_lemma2_weakIV`,
+  * **Condition 2** (lines 259–264): `not_unamended_theorem2_weakIV`.
+  * **Lemma 2** (line 539): `not_unamended_lemma2_weakIV`,
     `unamended_vs_repaired_lemma2_law_ne`.
-  * Theorem 2 (`\label{theo:weak_IV}`, eq. `\eqref{eq:asymp_dist}`, line 282):
+  * **Theorem 2** (Equation (7), line 282):
     `not_unamended_theorem2_weakIV`, `unamended_vs_repaired_weakIV_law_ne`.
 
 ## Formalization Notes
@@ -72,18 +72,18 @@ c_a/\sqrt{n} - \mathbb{P}_n\psi_{a,\eta_{P_n}}$
 with the opposite sign for the centered fluctuation
 $\sqrt{n}(\mathbb{P}_n\psi_{a,\eta_{P_n}} - E_{P_n}\psi_{a,\eta_{P_n}}) \Rightarrow N_a$,
 yielding $(N_b + c_b)/(c_a - N_a) - c_b/c_a$ in Lemma 2 (line 539) and
-$(c_a N_b + c_b N_a)/(c_a^2 - c_a N_a)$ in Theorem 2 (`\eqref{eq:asymp_dist}`, line 282)
+$(c_a N_b + c_b N_a)/(c_a^2 - c_a N_a)$ in **Theorem 2** (Equation (7), line 282)
 instead of $(N_b + c_b)/(c_a + N_a) - c_b/c_a$ and $(c_a N_b - c_b N_a)/(c_a^2 + c_a N_a)$.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped ENNReal NNReal RealInnerProductSpace Topology
 
 namespace Papers.arxiv_2506_10449
 
-/-! ### 1. Positive Definite Covariance Matrix and Explicit Weak-IV Sequence on `Obs Unit` -/
+/-! ### 1. Positive Definite Covariance Matrix and Explicit Weak-IV Sequence on `Obs Bool` -/
 
 section WeakIVWitnessModel
 
@@ -92,8 +92,8 @@ $\Sigma_{ab} = \begin{pmatrix} 1 & 1 \\ 1 & 2 \end{pmatrix}$. -/
 def weakIVWitnessSigma : Matrix (Fin 2) (Fin 2) ℝ := !![1, 1; 1, 2]
 
 /-- Definitional equality for `weakIVWitnessSigma`. -/
-@[simp, grind =]
-theorem weakIVWitnessSigma_def : weakIVWitnessSigma = !![1, 1; 1, 2] := rfl
+@[grind =]
+theorem weakIVWitnessSigma_def : weakIVWitnessSigma = !![1, 1; 1, 2] := by rfl
 
 /-- `weakIVWitnessSigma` is symmetric positive definite (`det = 1 > 0`, `tr = 3 > 0`). -/
 theorem weakIVWitnessSigma_posDef : weakIVWitnessSigma.PosDef := by
@@ -116,102 +116,102 @@ theorem weakIVWitnessSigma_posDef : weakIVWitnessSigma.PosDef := by
     · have hsq : 0 < x 1 ^ 2 := sq_pos_of_ne_zero hx1
       nlinarith [sq_nonneg (x 0 + x 1)]
 
-/-- Point-mass weight $w_0(n) = \frac{1}{8}(1 + n^{-1/2})^2$ for `(1, true, true, ())`. -/
+/-- Point-mass weight $w_0(n) = \frac{1}{8}(1 + n^{-1/2})^2$ for `(1, true, true, false)`. -/
 noncomputable def weakIVWitnessWeight0 (n : ℕ) : ℝ := (1 / 8 : ℝ) * (1 + (Real.sqrt n)⁻¹) ^ 2
 
 /-- Definitional equality for `weakIVWitnessWeight0`. -/
 theorem weakIVWitnessWeight0_def (n : ℕ) :
-    weakIVWitnessWeight0 n = (1 / 8 : ℝ) * (1 + (Real.sqrt n)⁻¹) ^ 2 := rfl
+    weakIVWitnessWeight0 n = (1 / 8 : ℝ) * (1 + (Real.sqrt n)⁻¹) ^ 2 := by rfl
 
 /-- Point-mass weight $w_1(n) = \frac{3}{8} - \frac{1}{8n}$ shared by the two untreated atoms. -/
 noncomputable def weakIVWitnessWeight1 (n : ℕ) : ℝ := (3 / 8 : ℝ) - (8 * (n : ℝ))⁻¹
 
 /-- Definitional equality for `weakIVWitnessWeight1`. -/
 theorem weakIVWitnessWeight1_def (n : ℕ) :
-    weakIVWitnessWeight1 n = (3 / 8 : ℝ) - (8 * (n : ℝ))⁻¹ := rfl
+    weakIVWitnessWeight1 n = (3 / 8 : ℝ) - (8 * (n : ℝ))⁻¹ := by rfl
 
-/-- Point-mass weight $w_2(n) = \frac{1}{8}(1 - n^{-1/2})^2$ for `(1, true, false, ())`. -/
+/-- Point-mass weight $w_2(n) = \frac{1}{8}(1 - n^{-1/2})^2$ for `(1, true, false, false)`. -/
 noncomputable def weakIVWitnessWeight2 (n : ℕ) : ℝ := (1 / 8 : ℝ) * (1 - (Real.sqrt n)⁻¹) ^ 2
 
 /-- Definitional equality for `weakIVWitnessWeight2`. -/
 theorem weakIVWitnessWeight2_def (n : ℕ) :
-    weakIVWitnessWeight2 n = (1 / 8 : ℝ) * (1 - (Real.sqrt n)⁻¹) ^ 2 := rfl
+    weakIVWitnessWeight2 n = (1 / 8 : ℝ) * (1 - (Real.sqrt n)⁻¹) ^ 2 := by rfl
 
 /-- Untreated-arm outcome amplitude $b(n) = \sqrt{n / (3n - 1)}$. -/
 noncomputable def weakIVWitnessOutcome1 (n : ℕ) : ℝ := Real.sqrt ((n : ℝ) / (3 * (n : ℝ) - 1))
 
 /-- Definitional equality for `weakIVWitnessOutcome1`. -/
 theorem weakIVWitnessOutcome1_def (n : ℕ) :
-    weakIVWitnessOutcome1 n = Real.sqrt ((n : ℝ) / (3 * (n : ℝ) - 1)) := rfl
+    weakIVWitnessOutcome1 n = Real.sqrt ((n : ℝ) / (3 * (n : ℝ) - 1)) := by rfl
 
-/-- Constant propensity score $m_n(z, ()) = 1/2$ for the weak-IV witness sequence. -/
-noncomputable def weakIVWitnessPropensity : Bool → Unit → ℝ := fun _ _ ↦ 1 / 2
+/-- Constant propensity score $m_n(z, x) = 1/2$ for the weak-IV witness sequence. -/
+noncomputable def weakIVWitnessPropensity : Bool → Bool → ℝ := fun _ _ ↦ 1 / 2
 
 /-- Definitional equality for `weakIVWitnessPropensity`. -/
 theorem weakIVWitnessPropensity_def :
-    weakIVWitnessPropensity = fun (_ : Bool) (_ : Unit) ↦ (1 / 2 : ℝ) := rfl
+    weakIVWitnessPropensity = fun (_ : Bool) (_ : Bool) ↦ (1 / 2 : ℝ) := by rfl
 
 /-- Pointwise evaluation of `weakIVWitnessPropensity`. -/
 @[simp, grind =]
-theorem weakIVWitnessPropensity_apply (z : Bool) (x : Unit) :
-    weakIVWitnessPropensity z x = 1 / 2 := rfl
+theorem weakIVWitnessPropensity_apply (z x : Bool) :
+    weakIVWitnessPropensity z x = 1 / 2 := by rfl
 
-/-- Zero treatment regression nuisance $r_n(z, ()) = 0$ for the weak-IV witness sequence. -/
-def weakIVWitnessTreatmentMean : Bool → Unit → ℝ := fun _ _ ↦ 0
+/-- Zero treatment regression nuisance $r_n(z, x) = 0$ for the weak-IV witness sequence. -/
+def weakIVWitnessTreatmentMean : Bool → Bool → ℝ := fun _ _ ↦ 0
 
 /-- Definitional equality for `weakIVWitnessTreatmentMean`. -/
 theorem weakIVWitnessTreatmentMean_def :
-    weakIVWitnessTreatmentMean = fun (_ : Bool) (_ : Unit) ↦ (0 : ℝ) := rfl
+    weakIVWitnessTreatmentMean = fun (_ : Bool) (_ : Bool) ↦ (0 : ℝ) := by rfl
 
 /-- Pointwise evaluation of `weakIVWitnessTreatmentMean`. -/
 @[simp, grind =]
-theorem weakIVWitnessTreatmentMean_apply (z : Bool) (x : Unit) :
-    weakIVWitnessTreatmentMean z x = 0 := rfl
+theorem weakIVWitnessTreatmentMean_apply (z x : Bool) :
+    weakIVWitnessTreatmentMean z x = 0 := by rfl
 
-/-- Zero outcome regression nuisance $g_n(z, ()) = 0$ for the weak-IV witness sequence. -/
-def weakIVWitnessOutcomeMean : Bool → Unit → ℝ := fun _ _ ↦ 0
+/-- Zero outcome regression nuisance $g_n(z, x) = 0$ for the weak-IV witness sequence. -/
+def weakIVWitnessOutcomeMean : Bool → Bool → ℝ := fun _ _ ↦ 0
 
 /-- Definitional equality for `weakIVWitnessOutcomeMean`. -/
 theorem weakIVWitnessOutcomeMean_def :
-    weakIVWitnessOutcomeMean = fun (_ : Bool) (_ : Unit) ↦ (0 : ℝ) := rfl
+    weakIVWitnessOutcomeMean = fun (_ : Bool) (_ : Bool) ↦ (0 : ℝ) := by rfl
 
 /-- Pointwise evaluation of `weakIVWitnessOutcomeMean`. -/
 @[simp, grind =]
-theorem weakIVWitnessOutcomeMean_apply (z : Bool) (x : Unit) :
-    weakIVWitnessOutcomeMean z x = 0 := rfl
+theorem weakIVWitnessOutcomeMean_apply (z x : Bool) :
+    weakIVWitnessOutcomeMean z x = 0 := by rfl
 
-/-- Four-point discrete weak-IV law $P_n$ on `Obs Unit` supported on
-`(1, true, true, ())`, `(b(n), false, true, ())`, `(1, true, false, ())`, and
-`(b(n), false, false, ())`. -/
-noncomputable def weakIVWitnessMeasure (n : ℕ) : Measure (Obs Unit) :=
-  (ENNReal.ofReal (weakIVWitnessWeight0 n) • Measure.dirac (1, true, true, ()) +
+/-- Four-point discrete weak-IV law $P_n$ on `Obs Bool` supported on
+`(1, true, true, false)`, `(b(n), false, true, false)`, `(1, true, false, false)`, and
+`(b(n), false, false, false)`. -/
+noncomputable def weakIVWitnessMeasure (n : ℕ) : Measure (Obs Bool) :=
+  (ENNReal.ofReal (weakIVWitnessWeight0 n) • Measure.dirac (1, true, true, false) +
     ENNReal.ofReal (weakIVWitnessWeight1 n) •
-      Measure.dirac (weakIVWitnessOutcome1 n, false, true, ())) +
-  (ENNReal.ofReal (weakIVWitnessWeight2 n) • Measure.dirac (1, true, false, ()) +
+      Measure.dirac (weakIVWitnessOutcome1 n, false, true, false)) +
+  (ENNReal.ofReal (weakIVWitnessWeight2 n) • Measure.dirac (1, true, false, false) +
     ENNReal.ofReal (weakIVWitnessWeight1 n) •
-      Measure.dirac (weakIVWitnessOutcome1 n, false, false, ()))
+      Measure.dirac (weakIVWitnessOutcome1 n, false, false, false))
 
 /-- Definitional equality for `weakIVWitnessMeasure`. -/
 theorem weakIVWitnessMeasure_def (n : ℕ) :
     weakIVWitnessMeasure n =
-      (ENNReal.ofReal (weakIVWitnessWeight0 n) • Measure.dirac (1, true, true, ()) +
+      (ENNReal.ofReal (weakIVWitnessWeight0 n) • Measure.dirac (1, true, true, false) +
         ENNReal.ofReal (weakIVWitnessWeight1 n) •
-          Measure.dirac (weakIVWitnessOutcome1 n, false, true, ())) +
-      (ENNReal.ofReal (weakIVWitnessWeight2 n) • Measure.dirac (1, true, false, ()) +
+          Measure.dirac (weakIVWitnessOutcome1 n, false, true, false)) +
+      (ENNReal.ofReal (weakIVWitnessWeight2 n) • Measure.dirac (1, true, false, false) +
         ENNReal.ofReal (weakIVWitnessWeight1 n) •
-          Measure.dirac (weakIVWitnessOutcome1 n, false, false, ())) := rfl
+          Measure.dirac (weakIVWitnessOutcome1 n, false, false, false)) := by rfl
 
 /-- Two-dimensional score vector $(\psi_{a,\eta_n}(O), \psi_{b,\eta_n}(O))$ in
 `EuclideanSpace ℝ (Fin 2)` for the weak-IV witness sequence. -/
-noncomputable def weakIVWitnessScoreVec (o : Obs Unit) : EuclideanSpace ℝ (Fin 2) :=
+noncomputable def weakIVWitnessScoreVec (o : Obs Bool) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![psiA weakIVWitnessPropensity weakIVWitnessTreatmentMean o,
     psiB weakIVWitnessPropensity weakIVWitnessOutcomeMean o]
 
 /-- Definitional equality for `weakIVWitnessScoreVec`. -/
-theorem weakIVWitnessScoreVec_def (o : Obs Unit) :
+theorem weakIVWitnessScoreVec_def (o : Obs Bool) :
     weakIVWitnessScoreVec o =
       WithLp.toLp 2 ![psiA weakIVWitnessPropensity weakIVWitnessTreatmentMean o,
-        psiB weakIVWitnessPropensity weakIVWitnessOutcomeMean o] := rfl
+        psiB weakIVWitnessPropensity weakIVWitnessOutcomeMean o] := by rfl
 
 private lemma weakIVWitnessWeight0_nonneg (n : ℕ) : 0 ≤ weakIVWitnessWeight0 n := by
   dsimp [weakIVWitnessWeight0]; positivity
@@ -251,20 +251,20 @@ private lemma isProbabilityMeasure_weakIVWitnessMeasure {n : ℕ} (hn : 4 ≤ n)
         (add_nonneg (weakIVWitnessWeight2_nonneg n) (weakIVWitnessWeight1_pos hn).le),
       ← add_assoc, weakIVWitnessWeights_sum hn, ENNReal.ofReal_one]
 
-private lemma integrable_weakIVWitnessMeasure {n : ℕ} (f : Obs Unit → ℝ) :
+private lemma integrable_weakIVWitnessMeasure {n : ℕ} (f : Obs Bool → ℝ) :
     Integrable f (weakIVWitnessMeasure n) := by
-  have hd (p : Obs Unit) (w : ℝ) : Integrable f (ENNReal.ofReal w • Measure.dirac p) :=
+  have hd (p : Obs Bool) (w : ℝ) : Integrable f (ENNReal.ofReal w • Measure.dirac p) :=
     (integrable_dirac (by simp)).smul_measure ENNReal.ofReal_ne_top
   rw [weakIVWitnessMeasure_def]
   exact ((hd _ _).add_measure (hd _ _)).add_measure ((hd _ _).add_measure (hd _ _))
 
-private lemma integral_weakIVWitnessMeasure {n : ℕ} (hn : 4 ≤ n) (f : Obs Unit → ℝ) :
+private lemma integral_weakIVWitnessMeasure {n : ℕ} (hn : 4 ≤ n) (f : Obs Bool → ℝ) :
     ∫ o, f o ∂weakIVWitnessMeasure n =
-      weakIVWitnessWeight0 n * f (1, true, true, ()) +
-        weakIVWitnessWeight1 n * f (weakIVWitnessOutcome1 n, false, true, ()) +
-        weakIVWitnessWeight2 n * f (1, true, false, ()) +
-        weakIVWitnessWeight1 n * f (weakIVWitnessOutcome1 n, false, false, ()) := by
-  have hd (p : Obs Unit) (w : ℝ) : Integrable f (ENNReal.ofReal w • Measure.dirac p) :=
+      weakIVWitnessWeight0 n * f (1, true, true, false) +
+        weakIVWitnessWeight1 n * f (weakIVWitnessOutcome1 n, false, true, false) +
+        weakIVWitnessWeight2 n * f (1, true, false, false) +
+        weakIVWitnessWeight1 n * f (weakIVWitnessOutcome1 n, false, false, false) := by
+  have hd (p : Obs Bool) (w : ℝ) : Integrable f (ENNReal.ofReal w • Measure.dirac p) :=
     (integrable_dirac (by simp)).smul_measure ENNReal.ofReal_ne_top
   rw [weakIVWitnessMeasure_def,
     integral_add_measure ((hd _ _).add_measure (hd _ _)) ((hd _ _).add_measure (hd _ _)),
@@ -275,13 +275,13 @@ private lemma integral_weakIVWitnessMeasure {n : ℕ} (hn : 4 ≤ n) (f : Obs Un
     ENNReal.toReal_ofReal (weakIVWitnessWeight2_nonneg n)]
   ring
 
-private lemma psiA_witness_eval (y : ℝ) (a z : Bool) :
-    psiA weakIVWitnessPropensity weakIVWitnessTreatmentMean (y, a, z, ()) =
+private lemma psiA_witness_eval (y : ℝ) (a z x : Bool) :
+    psiA weakIVWitnessPropensity weakIVWitnessTreatmentMean (y, a, z, x) =
       (if z then (1 : ℝ) else -1) * (if a then (2 : ℝ) else 0) := by
   cases a <;> cases z <;> norm_num [psiA_apply]
 
-private lemma psiB_witness_eval (y : ℝ) (a z : Bool) :
-    psiB weakIVWitnessPropensity weakIVWitnessOutcomeMean (y, a, z, ()) =
+private lemma psiB_witness_eval (y : ℝ) (a z x : Bool) :
+    psiB weakIVWitnessPropensity weakIVWitnessOutcomeMean (y, a, z, x) =
       (if z then (2 : ℝ) else -2) * y := by
   cases z <;> norm_num [psiB_apply]
 
@@ -302,22 +302,22 @@ private lemma integral_psiB_weakIVWitnessMeasure {n : ℕ} (hn : 4 ≤ n) :
   dsimp [weakIVWitnessWeight0, weakIVWitnessWeight2]; field_simp [hsqrt_ne]; ring
 
 private lemma measurable_weakIVWitnessScoreVec : Measurable weakIVWitnessScoreVec := by
-  have hZ : MeasurableSet {o : Obs Unit | o.2.2.1 = true} :=
+  have hZ : MeasurableSet {o : Obs Bool | o.2.2.1 = true} :=
     (measurable_fst.comp (measurable_snd.comp measurable_snd)) (MeasurableSet.singleton true)
-  have hT : MeasurableSet {o : Obs Unit | o.2.1 = true} :=
+  have hT : MeasurableSet {o : Obs Bool | o.2.1 = true} :=
     (measurable_fst.comp measurable_snd) (MeasurableSet.singleton true)
   have hA_meas :
-      Measurable (psiA weakIVWitnessPropensity weakIVWitnessTreatmentMean (𝒳 := Unit)) := by
-    rw [show psiA weakIVWitnessPropensity weakIVWitnessTreatmentMean (𝒳 := Unit) =
+      Measurable (psiA weakIVWitnessPropensity weakIVWitnessTreatmentMean (𝒳 := Bool)) := by
+    rw [show psiA weakIVWitnessPropensity weakIVWitnessTreatmentMean (𝒳 := Bool) =
         fun o ↦ (if o.2.2.1 then (1 : ℝ) else -1) * (if o.2.1 then (2 : ℝ) else 0) by
-      ext ⟨y, a, z, ⟨⟩⟩; exact psiA_witness_eval y a z]
+      ext ⟨y, a, z, x⟩; exact psiA_witness_eval y a z x]
     exact (Measurable.ite hZ measurable_const measurable_const).mul
       (Measurable.ite hT measurable_const measurable_const)
   have hB_meas :
-      Measurable (psiB weakIVWitnessPropensity weakIVWitnessOutcomeMean (𝒳 := Unit)) := by
-    rw [show psiB weakIVWitnessPropensity weakIVWitnessOutcomeMean (𝒳 := Unit) =
+      Measurable (psiB weakIVWitnessPropensity weakIVWitnessOutcomeMean (𝒳 := Bool)) := by
+    rw [show psiB weakIVWitnessPropensity weakIVWitnessOutcomeMean (𝒳 := Bool) =
         fun o ↦ (if o.2.2.1 then (2 : ℝ) else -2) * o.1 by
-      ext ⟨y, a, z, ⟨⟩⟩; exact psiB_witness_eval y a z]
+      ext ⟨y, a, z, x⟩; exact psiB_witness_eval y a z x]
     exact (Measurable.ite hZ measurable_const measurable_const).mul measurable_fst
   refine (WithLp.measurable_toLp 2 (Fin 2 → ℝ)).comp (measurable_pi_iff.mpr fun i ↦ ?_)
   fin_cases i
@@ -339,7 +339,7 @@ private lemma covMatrix_weakIVWitnessMeasure {n : ℕ} (hn : 4 ≤ n) :
     (memLp_two_iff_integrable_sq_norm measurable_weakIVWitnessScoreVec.aestronglyMeasurable).mpr
       (integrable_weakIVWitnessMeasure _)
   have hcoord (k : Fin 2) :
-      MemLp (fun o : Obs Unit ↦ (weakIVWitnessScoreVec o).ofLp k) 2 (weakIVWitnessMeasure n) :=
+      MemLp (fun o : Obs Bool ↦ (weakIVWitnessScoreVec o).ofLp k) 2 (weakIVWitnessMeasure n) :=
     (EuclideanSpace.proj (𝕜 := ℝ) k).comp_memLp' hLp
   have hA_Lp : MemLp (psiA weakIVWitnessPropensity weakIVWitnessTreatmentMean) 2
       (weakIVWitnessMeasure n) := hcoord 0
@@ -401,9 +401,9 @@ private lemma covMatrix_weakIVWitnessMeasure {n : ℕ} (hn : 4 ≤ n) :
       (1 / Real.sqrt n) ^ 2 by ring,
       show (1 / Real.sqrt n) ^ 2 = (n : ℝ)⁻¹ by rw [div_pow, one_pow, hsqrt_sq, one_div]]
 
-private lemma abs_psiA_weakIVWitnessMeasure_le (o : Obs Unit) :
+private lemma abs_psiA_weakIVWitnessMeasure_le (o : Obs Bool) :
     |psiA weakIVWitnessPropensity weakIVWitnessTreatmentMean o| ≤ 4 := by
-  rcases o with ⟨y, a, z, ⟨⟩⟩
+  rcases o with ⟨y, a, z, x⟩
   rw [psiA_witness_eval]
   cases a <;> cases z <;> norm_num
 
@@ -423,12 +423,12 @@ private lemma ae_abs_psiB_weakIVWitnessMeasure_le {n : ℕ} (hn : 4 ≤ n) :
   intro h
   linarith
 
-/-- **Non-vacuity witness for Condition 1 (`\label{cond:weak_IV}`, lines 243–250)**:
-on the nontrivial space `Obs Unit`, for every `n ≥ 4`, `weakIVWitnessMeasure n` is a probability
+/-- **Non-vacuity witness for Condition 1** (lines 243–250):
+on the nontrivial space `Obs Bool`, for every `n ≥ 4`, `weakIVWitnessMeasure n` is a probability
 measure with `E[ψ_a] = 1 / √n`, `E[ψ_b] = 1 / √n`, exact score covariance matrix
 `weakIVWitnessSigma` (`PosDef`), `|ψ_a| ≤ 4` everywhere, and `|ψ_b| ≤ 4` almost surely. -/
 theorem weakIVWitnessMeasure_properties :
-    Nontrivial (Obs Unit) ∧
+    Nontrivial (Obs Bool) ∧
       weakIVWitnessSigma.PosDef ∧
       ∀ n : ℕ, 4 ≤ n →
         IsProbabilityMeasure (weakIVWitnessMeasure n) ∧
@@ -438,10 +438,10 @@ theorem weakIVWitnessMeasure_properties :
           ∂weakIVWitnessMeasure n = 1 / Real.sqrt n) ∧
         (TauCeti.covMatrix ((weakIVWitnessMeasure n).map weakIVWitnessScoreVec) =
           weakIVWitnessSigma) ∧
-        (∀ o : Obs Unit, |psiA weakIVWitnessPropensity weakIVWitnessTreatmentMean o| ≤ 4) ∧
+        (∀ o : Obs Bool, |psiA weakIVWitnessPropensity weakIVWitnessTreatmentMean o| ≤ 4) ∧
         (∀ᵐ o ∂weakIVWitnessMeasure n,
           |psiB weakIVWitnessPropensity weakIVWitnessOutcomeMean o| ≤ 4) := by
-  refine ⟨⟨⟨(0, false, false, ()), (1, false, false, ()), by simp⟩⟩,
+  refine ⟨⟨⟨(0, false, false, false), (1, false, false, false), by simp⟩⟩,
     weakIVWitnessSigma_posDef, fun n hn ↦ ?_⟩
   exact ⟨isProbabilityMeasure_weakIVWitnessMeasure hn,
     integral_psiA_weakIVWitnessMeasure hn,
@@ -463,16 +463,16 @@ noncomputable def weakIVRepairedLimit (v : EuclideanSpace ℝ (Fin 2)) : ℝ :=
 
 /-- Definitional equality for `weakIVRepairedLimit`. -/
 theorem weakIVRepairedLimit_def (v : EuclideanSpace ℝ (Fin 2)) :
-    weakIVRepairedLimit v = (v 1 - v 0) / (1 + v 0) := rfl
+    weakIVRepairedLimit v = (v 1 - v 0) / (1 + v 0) := by rfl
 
 /-- Unamended Theorem 2 weak-IV limiting functional $(c_a N_b + c_b N_a)/(c_a^2 - c_a N_a)$
-(`\eqref{eq:asymp_dist}`, line 282) evaluated at `c_a = c_b = 1` on `v = (N_a, N_b)`. -/
+(Equation (7), line 282) evaluated at `c_a = c_b = 1` on `v = (N_a, N_b)`. -/
 noncomputable def weakIVUnamendedLimit (v : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (v 1 + v 0) / (1 - v 0)
 
 /-- Definitional equality for `weakIVUnamendedLimit`. -/
 theorem weakIVUnamendedLimit_def (v : EuclideanSpace ℝ (Fin 2)) :
-    weakIVUnamendedLimit v = (v 1 + v 0) / (1 - v 0) := rfl
+    weakIVUnamendedLimit v = (v 1 + v 0) / (1 - v 0) := by rfl
 
 /-- Repaired Lemma 2 weak-IV limiting functional $(N_b + c_b)/(c_a + N_a) - c_b/c_a$
 evaluated at `c_a = c_b = 1` on `v = (N_a, N_b)`. -/
@@ -481,16 +481,16 @@ noncomputable def weakIVLemma2RepairedLimit (v : EuclideanSpace ℝ (Fin 2)) : �
 
 /-- Definitional equality for `weakIVLemma2RepairedLimit`. -/
 theorem weakIVLemma2RepairedLimit_def (v : EuclideanSpace ℝ (Fin 2)) :
-    weakIVLemma2RepairedLimit v = (v 1 + 1) / (1 + v 0) - 1 := rfl
+    weakIVLemma2RepairedLimit v = (v 1 + 1) / (1 + v 0) - 1 := by rfl
 
 /-- Unamended Lemma 2 weak-IV limiting functional $(N_b + c_b)/(c_a - N_a) - c_b/c_a$
-(`\label{lemma:ratio_conv}`, line 539) evaluated at `c_a = c_b = 1` on `v = (N_a, N_b)`. -/
+(**Lemma 2**, line 539) evaluated at `c_a = c_b = 1` on `v = (N_a, N_b)`. -/
 noncomputable def weakIVLemma2UnamendedLimit (v : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (v 1 + 1) / (1 - v 0) - 1
 
 /-- Definitional equality for `weakIVLemma2UnamendedLimit`. -/
 theorem weakIVLemma2UnamendedLimit_def (v : EuclideanSpace ℝ (Fin 2)) :
-    weakIVLemma2UnamendedLimit v = (v 1 + 1) / (1 - v 0) - 1 := rfl
+    weakIVLemma2UnamendedLimit v = (v 1 + 1) / (1 - v 0) - 1 := by rfl
 
 private lemma gaussianReal_zero_one_Ioi_neg (a : ℝ) :
     gaussianReal 0 1 (Ioi (-a)) = gaussianReal 0 1 (Iio a) := by
@@ -751,8 +751,8 @@ private lemma map_weakIVUnamendedLimit_Ioi_zero_lt :
     map_rot_multivariateGaussian_weakIVWitnessSigma]
   exact map_prod_gaussianReal_unamended_Ioi_lt one_pos zero_lt_two
 
-/-- **Counterexample to unamended Theorem 2 (`\label{theo:weak_IV}`, eq. `\eqref{eq:asymp_dist}`,
-line 282)**: for $\gamma = \mathcal{N}(0, \Sigma_{ab})$ with
+/-- **Counterexample to unamended Theorem 2** (Equation (7),
+line 282): for $\gamma = \mathcal{N}(0, \Sigma_{ab})$ with
 $\Sigma_{ab} = \begin{pmatrix} 1 & 1 \\ 1 & 2 \end{pmatrix}$ and $c_a = c_b = 1$, the pushforward
 law of the repaired limit $(c_a N_b - c_b N_a)/(c_a^2 + c_a N_a)$ differs from the pushforward
 law of the unamended formula $(c_a N_b + c_b N_a)/(c_a^2 - c_a N_a)$ (they assign `1 / 2` and a
@@ -767,7 +767,7 @@ theorem unamended_vs_repaired_weakIV_law_ne :
   rw [map_weakIVRepairedLimit_Ioi_zero] at h1
   exact map_weakIVUnamendedLimit_Ioi_zero_lt.ne h1.symm
 
-/-- **Counterexample to unamended Lemma 2 (`\label{lemma:ratio_conv}`, line 539)**: for
+/-- **Counterexample to unamended Lemma 2** (line 539): for
 $\gamma = \mathcal{N}(0, \Sigma_{ab})$ with
 $\Sigma_{ab} = \begin{pmatrix} 1 & 1 \\ 1 & 2 \end{pmatrix}$ and $c_a = c_b = 1$, the pushforward
 law of the repaired limit $(N_b + c_b)/(c_a + N_a) - c_b/c_a$ differs from the pushforward
@@ -816,7 +816,7 @@ theorem unamended_vs_repaired_lemma2_law_ne :
 
 end WeakIVSignErratumCounterexample
 
-/-! ### 3. Full Case-2 Disproofs under All Standing Hypotheses (`n ≥ 1`, `IsTrueNuisance`) -/
+/-! ### 3. Full Disproofs under All Standing Hypotheses (`n ≥ 1`, `IsTrueNuisance`) -/
 
 section WeakIVTrueModel
 
@@ -825,8 +825,8 @@ for the `n ≥ 1` `IsTrueNuisance` weak-IV model. -/
 def weakIVTrueSigma : Matrix (Fin 2) (Fin 2) ℝ := !![1, 1; 1, 5]
 
 /-- Definitional equality for `weakIVTrueSigma`. -/
-@[simp, grind =]
-theorem weakIVTrueSigma_def : weakIVTrueSigma = !![1, 1; 1, 5] := rfl
+@[grind =]
+theorem weakIVTrueSigma_def : weakIVTrueSigma = !![1, 1; 1, 5] := by rfl
 
 /-- `weakIVTrueSigma` is symmetric positive definite (`det = 4 > 0`, `tr = 6 > 0`). -/
 theorem weakIVTrueSigma_posDef : weakIVTrueSigma.PosDef := by
@@ -846,81 +846,82 @@ noncomputable def weakIVTrueProb1 (n : ℕ) : ℝ := 1 / 2 + (4 * Real.sqrt n)�
 
 /-- Definitional equality for `weakIVTrueProb1`. -/
 theorem weakIVTrueProb1_def (n : ℕ) :
-    weakIVTrueProb1 n = 1 / 2 + (4 * Real.sqrt n)⁻¹ := rfl
+    weakIVTrueProb1 n = 1 / 2 + (4 * Real.sqrt n)⁻¹ := by rfl
 
 /-- Untreated-arm treatment probability $p_0(n) = \frac{1}{2} - \frac{1}{4\sqrt{n}}$. -/
 noncomputable def weakIVTrueProb0 (n : ℕ) : ℝ := 1 / 2 - (4 * Real.sqrt n)⁻¹
 
 /-- Definitional equality for `weakIVTrueProb0`. -/
 theorem weakIVTrueProb0_def (n : ℕ) :
-    weakIVTrueProb0 n = 1 / 2 - (4 * Real.sqrt n)⁻¹ := rfl
+    weakIVTrueProb0 n = 1 / 2 - (4 * Real.sqrt n)⁻¹ := by rfl
 
-/-- Constant propensity score $m_n(z, ()) = 1 / 2$ for the 8-point `IsTrueNuisance` model. -/
-noncomputable def weakIVTruePropensity : Bool → Unit → ℝ := fun _ _ ↦ 1 / 2
+/-- Constant propensity score $m_n(z, x) = 1 / 2$ for the 8-point `IsTrueNuisance` model. -/
+noncomputable def weakIVTruePropensity : Bool → Bool → ℝ := fun _ _ ↦ 1 / 2
 
 /-- Definitional equality for `weakIVTruePropensity`. -/
 theorem weakIVTruePropensity_def :
-    weakIVTruePropensity = fun (_ : Bool) (_ : Unit) ↦ (1 / 2 : ℝ) := rfl
+    weakIVTruePropensity = fun (_ : Bool) (_ : Bool) ↦ (1 / 2 : ℝ) := by rfl
 
 /-- Pointwise evaluation of `weakIVTruePropensity`. -/
 @[simp, grind =]
-theorem weakIVTruePropensity_apply (z : Bool) (x : Unit) :
-    weakIVTruePropensity z x = 1 / 2 := rfl
+theorem weakIVTruePropensity_apply (z x : Bool) :
+    weakIVTruePropensity z x = 1 / 2 := by rfl
 
-/-- True treatment regression $r_n(z, ()) = E_{P_n}[A \mid Z = z]$ for the 8-point model. -/
-noncomputable def weakIVTrueTreatmentMean (n : ℕ) : Bool → Unit → ℝ :=
+/-- True treatment regression $r_n(z, x) = E_{P_n}[A \mid Z = z]$ for the 8-point model. -/
+noncomputable def weakIVTrueTreatmentMean (n : ℕ) : Bool → Bool → ℝ :=
   fun z _ ↦ if z then weakIVTrueProb1 n else weakIVTrueProb0 n
 
 /-- Definitional equality for `weakIVTrueTreatmentMean`. -/
 theorem weakIVTrueTreatmentMean_def (n : ℕ) :
     weakIVTrueTreatmentMean n =
-      fun z _ ↦ if z then weakIVTrueProb1 n else weakIVTrueProb0 n := rfl
+      fun z _ ↦ if z then weakIVTrueProb1 n else weakIVTrueProb0 n := by rfl
 
 /-- Pointwise evaluation of `weakIVTrueTreatmentMean`. -/
 @[simp, grind =]
-theorem weakIVTrueTreatmentMean_apply (n : ℕ) (z : Bool) (x : Unit) :
-    weakIVTrueTreatmentMean n z x = if z then weakIVTrueProb1 n else weakIVTrueProb0 n := rfl
+theorem weakIVTrueTreatmentMean_apply (n : ℕ) (z x : Bool) :
+    weakIVTrueTreatmentMean n z x = if z then weakIVTrueProb1 n else weakIVTrueProb0 n := by rfl
 
-/-- True outcome regression $g_n(z, ()) = E_{P_n}[Y \mid Z = z] = r_n(z, ())$ for the 8-point
+/-- True outcome regression $g_n(z, x) = E_{P_n}[Y \mid Z = z] = r_n(z, x)$ for the 8-point
 model. -/
-noncomputable def weakIVTrueOutcomeMean (n : ℕ) : Bool → Unit → ℝ :=
+noncomputable def weakIVTrueOutcomeMean (n : ℕ) : Bool → Bool → ℝ :=
   fun z _ ↦ if z then weakIVTrueProb1 n else weakIVTrueProb0 n
 
 /-- Definitional equality for `weakIVTrueOutcomeMean`. -/
 theorem weakIVTrueOutcomeMean_def (n : ℕ) :
     weakIVTrueOutcomeMean n =
-      fun z _ ↦ if z then weakIVTrueProb1 n else weakIVTrueProb0 n := rfl
+      fun z _ ↦ if z then weakIVTrueProb1 n else weakIVTrueProb0 n := by rfl
 
 /-- Pointwise evaluation of `weakIVTrueOutcomeMean`. -/
 @[simp, grind =]
-theorem weakIVTrueOutcomeMean_apply (n : ℕ) (z : Bool) (x : Unit) :
-    weakIVTrueOutcomeMean n z x = if z then weakIVTrueProb1 n else weakIVTrueProb0 n := rfl
+theorem weakIVTrueOutcomeMean_apply (n : ℕ) (z x : Bool) :
+    weakIVTrueOutcomeMean n z x = if z then weakIVTrueProb1 n else weakIVTrueProb0 n := by rfl
 
-/-- Eight-point discrete probability law $P_n$ on `Obs Unit` with `Z ~ Ber(1/2)`,
+/-- Eight-point discrete probability law $P_n$ on `Obs Bool` with `Z ~ Ber(1/2)`,
 `A | Z = z ~ Ber(p_z(n))`, and `Y = (if A then 1 else 0) + W` with independent `W ∈ {-1, 1}`
 (`1/2` each). Satisfies both `IsTrueNuisance` and `WeakIVCondition` for all `n ≥ 1`. -/
-noncomputable def weakIVTrueMeasure (n : ℕ) : Measure (Obs Unit) :=
-  ((ENNReal.ofReal ((1 / 4 : ℝ) * weakIVTrueProb1 n) • Measure.dirac (2, true, true, ()) +
-    ENNReal.ofReal ((1 / 4 : ℝ) * weakIVTrueProb1 n) • Measure.dirac (0, true, true, ())) +
-   (ENNReal.ofReal ((1 / 4 : ℝ) * weakIVTrueProb0 n) • Measure.dirac (1, false, true, ()) +
-    ENNReal.ofReal ((1 / 4 : ℝ) * weakIVTrueProb0 n) • Measure.dirac (-1, false, true, ()))) +
-  ((ENNReal.ofReal ((1 / 4 : ℝ) * weakIVTrueProb0 n) • Measure.dirac (2, true, false, ()) +
-    ENNReal.ofReal ((1 / 4 : ℝ) * weakIVTrueProb0 n) • Measure.dirac (0, true, false, ())) +
-   (ENNReal.ofReal ((1 / 4 : ℝ) * weakIVTrueProb1 n) • Measure.dirac (1, false, false, ()) +
-    ENNReal.ofReal ((1 / 4 : ℝ) * weakIVTrueProb1 n) • Measure.dirac (-1, false, false, ())))
+noncomputable def weakIVTrueMeasure (n : ℕ) : Measure (Obs Bool) :=
+  ((ENNReal.ofReal ((1 / 4 : ℝ) * weakIVTrueProb1 n) • Measure.dirac (2, true, true, false) +
+    ENNReal.ofReal ((1 / 4 : ℝ) * weakIVTrueProb1 n) • Measure.dirac (0, true, true, false)) +
+   (ENNReal.ofReal ((1 / 4 : ℝ) * weakIVTrueProb0 n) • Measure.dirac (1, false, true, false) +
+    ENNReal.ofReal ((1 / 4 : ℝ) * weakIVTrueProb0 n) • Measure.dirac (-1, false, true, false))) +
+  ((ENNReal.ofReal ((1 / 4 : ℝ) * weakIVTrueProb0 n) • Measure.dirac (2, true, false, false) +
+    ENNReal.ofReal ((1 / 4 : ℝ) * weakIVTrueProb0 n) • Measure.dirac (0, true, false, false)) +
+   (ENNReal.ofReal ((1 / 4 : ℝ) * weakIVTrueProb1 n) • Measure.dirac (1, false, false, false) +
+    ENNReal.ofReal ((1 / 4 : ℝ) * weakIVTrueProb1 n) • Measure.dirac (-1, false, false, false)))
 
 /-- Definitional equality for `weakIVTrueMeasure`. -/
 theorem weakIVTrueMeasure_def (n : ℕ) :
     weakIVTrueMeasure n =
-      ((ENNReal.ofReal ((1 / 4 : ℝ) * weakIVTrueProb1 n) • Measure.dirac (2, true, true, ()) +
-        ENNReal.ofReal ((1 / 4 : ℝ) * weakIVTrueProb1 n) • Measure.dirac (0, true, true, ())) +
-       (ENNReal.ofReal ((1 / 4 : ℝ) * weakIVTrueProb0 n) • Measure.dirac (1, false, true, ()) +
-        ENNReal.ofReal ((1 / 4 : ℝ) * weakIVTrueProb0 n) • Measure.dirac (-1, false, true, ()))) +
-      ((ENNReal.ofReal ((1 / 4 : ℝ) * weakIVTrueProb0 n) • Measure.dirac (2, true, false, ()) +
-        ENNReal.ofReal ((1 / 4 : ℝ) * weakIVTrueProb0 n) • Measure.dirac (0, true, false, ())) +
-       (ENNReal.ofReal ((1 / 4 : ℝ) * weakIVTrueProb1 n) • Measure.dirac (1, false, false, ()) +
+      ((ENNReal.ofReal ((1 / 4 : ℝ) * weakIVTrueProb1 n) • Measure.dirac (2, true, true, false) +
+        ENNReal.ofReal ((1 / 4 : ℝ) * weakIVTrueProb1 n) • Measure.dirac (0, true, true, false)) +
+       (ENNReal.ofReal ((1 / 4 : ℝ) * weakIVTrueProb0 n) • Measure.dirac (1, false, true, false) +
+        ENNReal.ofReal ((1 / 4 : ℝ) * weakIVTrueProb0 n) •
+          Measure.dirac (-1, false, true, false))) +
+      ((ENNReal.ofReal ((1 / 4 : ℝ) * weakIVTrueProb0 n) • Measure.dirac (2, true, false, false) +
+        ENNReal.ofReal ((1 / 4 : ℝ) * weakIVTrueProb0 n) • Measure.dirac (0, true, false, false)) +
+       (ENNReal.ofReal ((1 / 4 : ℝ) * weakIVTrueProb1 n) • Measure.dirac (1, false, false, false) +
         ENNReal.ofReal ((1 / 4 : ℝ) * weakIVTrueProb1 n) •
-          Measure.dirac (-1, false, false, ()))) := rfl
+          Measure.dirac (-1, false, false, false))) := by rfl
 
 private lemma weakIVTrueProb_inv_le (n : ℕ) : (4 * Real.sqrt n)⁻¹ ≤ (1 / 4 : ℝ) := by
   rcases eq_or_ne n 0 with rfl | hn
@@ -949,7 +950,7 @@ private lemma weakIVTrueProb_sub (n : ℕ) :
     dsimp [weakIVTrueProb1, weakIVTrueProb0]
     field_simp [hsqrt]; ring
 
-/-- For every `n : ℕ`, `weakIVTrueMeasure n` is a probability measure on `Obs Unit`. -/
+/-- For every `n : ℕ`, `weakIVTrueMeasure n` is a probability measure on `Obs Bool`. -/
 theorem weakIVTrueMeasure_isProbabilityMeasure (n : ℕ) :
     IsProbabilityMeasure (weakIVTrueMeasure n) where
   measure_univ := by
@@ -975,23 +976,23 @@ theorem weakIVTrueMeasure_isProbabilityMeasure (n : ℕ) :
           ((1 / 4 : ℝ) * weakIVTrueProb1 n + (1 / 4 : ℝ) * weakIVTrueProb1 n)) = 1 by
         linarith [weakIVTrueProb_add n], ENNReal.ofReal_one]
 
-private lemma integrable_weakIVTrueMeasure (n : ℕ) (f : Obs Unit → ℝ) :
+private lemma integrable_weakIVTrueMeasure (n : ℕ) (f : Obs Bool → ℝ) :
     Integrable f (weakIVTrueMeasure n) := by
-  have hd (p : Obs Unit) (w : ℝ) : Integrable f (ENNReal.ofReal w • Measure.dirac p) :=
+  have hd (p : Obs Bool) (w : ℝ) : Integrable f (ENNReal.ofReal w • Measure.dirac p) :=
     (integrable_dirac (by simp)).smul_measure ENNReal.ofReal_ne_top
   rw [weakIVTrueMeasure_def]
   exact (((hd _ _).add_measure (hd _ _)).add_measure ((hd _ _).add_measure (hd _ _))).add_measure
     (((hd _ _).add_measure (hd _ _)).add_measure ((hd _ _).add_measure (hd _ _)))
 
-private lemma integral_weakIVTrueMeasure (n : ℕ) (f : Obs Unit → ℝ) :
+private lemma integral_weakIVTrueMeasure (n : ℕ) (f : Obs Bool → ℝ) :
     ∫ o, f o ∂weakIVTrueMeasure n =
-      (1 / 4 : ℝ) * weakIVTrueProb1 n * (f (2, true, true, ()) + f (0, true, true, ()) +
-        f (1, false, false, ()) + f (-1, false, false, ())) +
-      (1 / 4 : ℝ) * weakIVTrueProb0 n * (f (1, false, true, ()) + f (-1, false, true, ()) +
-        f (2, true, false, ()) + f (0, true, false, ())) := by
+      (1 / 4 : ℝ) * weakIVTrueProb1 n * (f (2, true, true, false) + f (0, true, true, false) +
+        f (1, false, false, false) + f (-1, false, false, false)) +
+      (1 / 4 : ℝ) * weakIVTrueProb0 n * (f (1, false, true, false) + f (-1, false, true, false) +
+        f (2, true, false, false) + f (0, true, false, false)) := by
   have hw1 : 0 ≤ (1 / 4 : ℝ) * weakIVTrueProb1 n := by linarith [weakIVTrueProb1_pos n]
   have hw0 : 0 ≤ (1 / 4 : ℝ) * weakIVTrueProb0 n := by linarith [weakIVTrueProb0_pos n]
-  have hd (p : Obs Unit) (w : ℝ) : Integrable f (ENNReal.ofReal w • Measure.dirac p) :=
+  have hd (p : Obs Bool) (w : ℝ) : Integrable f (ENNReal.ofReal w • Measure.dirac p) :=
     (integrable_dirac (by simp)).smul_measure ENNReal.ofReal_ne_top
   rw [weakIVTrueMeasure_def,
     integral_add_measure
@@ -1004,14 +1005,13 @@ private lemma integral_weakIVTrueMeasure (n : ℕ) (f : Obs Unit → ℝ) :
   simp only [integral_smul_measure, integral_dirac, smul_eq_mul,
     ENNReal.toReal_ofReal hw1, ENNReal.toReal_ofReal hw0]; ring
 
-private lemma stronglyMeasurable_covarInstSigma_unit (f : Bool → Unit → ℝ) :
-    StronglyMeasurable[covarInstSigma Unit] (fun o : Obs Unit ↦ f o.2.2.1 (covariate o)) := by
-  let h : Bool × Unit → ℝ := fun p ↦ if p.1 then f true () else f false ()
-  have hh : Measurable h := Measurable.ite (measurable_fst (MeasurableSet.singleton true))
-    measurable_const measurable_const
-  rw [show (fun o : Obs Unit ↦ f o.2.2.1 (covariate o)) =
-    h ∘ (fun o : Obs Unit ↦ (o.2.2.1, o.2.2.2))
-    by ext ⟨y, a, z, ⟨⟩⟩; cases z <;> rfl]
+private lemma stronglyMeasurable_covarInstSigma_bool (f : Bool → Bool → ℝ) :
+    StronglyMeasurable[covarInstSigma Bool] (fun o : Obs Bool ↦ f o.2.2.1 (covariate o)) := by
+  let h : Bool × Bool → ℝ := fun p ↦ f p.1 p.2
+  have hh : Measurable h := measurable_of_finite h
+  rw [show (fun o : Obs Bool ↦ f o.2.2.1 (covariate o)) =
+    h ∘ (fun o : Obs Bool ↦ (o.2.2.1, o.2.2.2))
+    by ext ⟨y, a, z, x⟩; simp [covariate_mk, h]]
   exact (hh.comp (comap_measurable _)).stronglyMeasurable
 
 /-- Exact `IsTrueNuisance` verification for the 8-point weak-IV measure `weakIVTrueMeasure n`
@@ -1021,9 +1021,10 @@ theorem weakIVTrueMeasure_isTrueNuisance (n : ℕ) :
       (weakIVTrueTreatmentMean n) (weakIVTrueOutcomeMean n) := by
   classical
   let _ := weakIVTrueMeasure_isProbabilityMeasure n
-  have hint (f : Obs Unit → ℝ) : Integrable f (weakIVTrueMeasure n) :=
+  have hint (f : Obs Bool → ℝ) : Integrable f (weakIVTrueMeasure n) :=
     integrable_weakIVTrueMeasure n f
   have hp0 : weakIVTrueProb0 n = 1 - weakIVTrueProb1 n := by linarith [weakIVTrueProb_add n]
+  rw [isTrueNuisance_iff]
   refine ⟨fun _ ↦ measurable_const, fun _ ↦ measurable_const, fun _ ↦ measurable_const,
     fun _ ↦ by norm_num [weakIVTruePropensity_apply], ?_, ?_, ?_⟩
   · refine (ae_eq_condExp_of_forall_setIntegral_eq covarSigma_le (hint _)
@@ -1035,7 +1036,7 @@ theorem weakIVTrueMeasure_isTrueNuisance (n : ℕ) :
       integral_weakIVTrueMeasure, integral_weakIVTrueMeasure]
     simp only [Set.indicator_apply, Set.mem_preimage, covariate_mk, instrument_true,
       instrument_false]
-    by_cases hu : () ∈ t
+    by_cases hu : false ∈ t
     · simp only [hu, ↓reduceIte]
       change 1 / 4 * weakIVTrueProb1 n * (1 * 2⁻¹ + 1 * 2⁻¹ + 1 * 2⁻¹ + 1 * 2⁻¹) +
           1 / 4 * weakIVTrueProb0 n * (1 * 2⁻¹ + 1 * 2⁻¹ + 1 * 2⁻¹ + 1 * 2⁻¹) = _
@@ -1043,7 +1044,7 @@ theorem weakIVTrueMeasure_isTrueNuisance (n : ℕ) :
     · simp [hu]
   · refine (ae_eq_condExp_of_forall_setIntegral_eq covarInstSigma_le (hint _)
       (fun _ _ _ ↦ (hint _).integrableOn) ?_
-      (stronglyMeasurable_covarInstSigma_unit
+      (stronglyMeasurable_covarInstSigma_bool
         (weakIVTrueTreatmentMean n)).aestronglyMeasurable).symm
     rintro s ⟨t, ht_meas, rfl⟩ _
     rw [← integral_indicator (covarInstSigma_le _ ⟨t, ht_meas, rfl⟩),
@@ -1051,11 +1052,11 @@ theorem weakIVTrueMeasure_isTrueNuisance (n : ℕ) :
       integral_weakIVTrueMeasure, integral_weakIVTrueMeasure]
     simp only [Set.indicator_apply, Set.mem_preimage, treatment_true, treatment_false,
       weakIVTrueTreatmentMean_apply, ↓reduceIte, Bool.false_eq_true]
-    by_cases ht : (true, ()) ∈ t <;> by_cases hf : (false, ()) ∈ t <;>
+    by_cases ht : (true, false) ∈ t <;> by_cases hf : (false, false) ∈ t <;>
       simp [ht, hf, hp0] <;> ring
   · refine (ae_eq_condExp_of_forall_setIntegral_eq covarInstSigma_le (hint _)
       (fun _ _ _ ↦ (hint _).integrableOn) ?_
-      (stronglyMeasurable_covarInstSigma_unit
+      (stronglyMeasurable_covarInstSigma_bool
         (weakIVTrueOutcomeMean n)).aestronglyMeasurable).symm
     rintro s ⟨t, ht_meas, rfl⟩ _
     rw [← integral_indicator (covarInstSigma_le _ ⟨t, ht_meas, rfl⟩),
@@ -1063,18 +1064,18 @@ theorem weakIVTrueMeasure_isTrueNuisance (n : ℕ) :
       integral_weakIVTrueMeasure, integral_weakIVTrueMeasure]
     simp only [Set.indicator_apply, Set.mem_preimage, outcome_mk,
       weakIVTrueOutcomeMean_apply, ↓reduceIte, Bool.false_eq_true]
-    by_cases ht : (true, ()) ∈ t <;> by_cases hf : (false, ()) ∈ t <;>
+    by_cases ht : (true, false) ∈ t <;> by_cases hf : (false, false) ∈ t <;>
       simp [ht, hf, hp0] <;> ring
 
-private lemma psiA_weakIVTrue_eval (n : ℕ) (y : ℝ) (a z : Bool) :
-    psiA weakIVTruePropensity (weakIVTrueTreatmentMean n) (y, a, z, ()) =
+private lemma psiA_weakIVTrue_eval (n : ℕ) (y : ℝ) (a z x : Bool) :
+    psiA weakIVTruePropensity (weakIVTrueTreatmentMean n) (y, a, z, x) =
       if a = z then (1 : ℝ) else -1 := by
   cases a <;> cases z <;>
     simp [psiA_apply, weakIVTruePropensity_apply, weakIVTrueTreatmentMean_apply,
       weakIVTrueProb1, weakIVTrueProb0] <;> ring
 
-private lemma psiB_weakIVTrue_eval (n : ℕ) (y : ℝ) (a z : Bool) :
-    psiB weakIVTruePropensity (weakIVTrueOutcomeMean n) (y, a, z, ()) =
+private lemma psiB_weakIVTrue_eval (n : ℕ) (y : ℝ) (a z x : Bool) :
+    psiB weakIVTruePropensity (weakIVTrueOutcomeMean n) (y, a, z, x) =
       (if z then (2 : ℝ) else -2) * y - (if z then (1 : ℝ) else -1) := by
   cases z <;> simp [psiB_apply, weakIVTruePropensity_apply, weakIVTrueOutcomeMean_apply] <;>
     linarith [weakIVTrueProb_add n]
@@ -1093,31 +1094,33 @@ private lemma integral_psiB_weakIVTrueMeasure (n : ℕ) :
 
 private lemma measurable_weakIVTrue_psiA (n : ℕ) :
     Measurable (psiA weakIVTruePropensity (weakIVTrueTreatmentMean n)) := by
-  have hZ : MeasurableSet {o : Obs Unit | o.2.2.1 = true} :=
+  have hZ : MeasurableSet {o : Obs Bool | o.2.2.1 = true} :=
     (measurable_fst.comp (measurable_snd.comp measurable_snd)) (MeasurableSet.singleton true)
-  have hT : MeasurableSet {o : Obs Unit | o.2.1 = true} :=
+  have hT : MeasurableSet {o : Obs Bool | o.2.1 = true} :=
     (measurable_fst.comp measurable_snd) (MeasurableSet.singleton true)
   rw [show psiA weakIVTruePropensity (weakIVTrueTreatmentMean n) =
-      fun o : Obs Unit ↦ (if o.2.1 = true then (1 : ℝ) else -1) *
+      fun o : Obs Bool ↦ (if o.2.1 = true then (1 : ℝ) else -1) *
         (if o.2.2.1 = true then (1 : ℝ) else -1) by
-    ext ⟨y, a, z, ⟨⟩⟩; rw [psiA_weakIVTrue_eval]; cases a <;> cases z <;> norm_num]
+    ext ⟨y, a, z, x⟩; rw [psiA_weakIVTrue_eval]; cases a <;> cases z <;> norm_num]
   exact (Measurable.ite hT measurable_const measurable_const).mul
     (Measurable.ite hZ measurable_const measurable_const)
 
 private lemma measurable_weakIVTrue_psiB (n : ℕ) :
     Measurable (psiB weakIVTruePropensity (weakIVTrueOutcomeMean n)) := by
-  have hZ : MeasurableSet {o : Obs Unit | o.2.2.1 = true} :=
+  have hZ : MeasurableSet {o : Obs Bool | o.2.2.1 = true} :=
     (measurable_fst.comp (measurable_snd.comp measurable_snd)) (MeasurableSet.singleton true)
   rw [show psiB weakIVTruePropensity (weakIVTrueOutcomeMean n) =
-      fun o : Obs Unit ↦ (if o.2.2.1 = true then (2 : ℝ) else -2) * o.1 -
+      fun o : Obs Bool ↦ (if o.2.2.1 = true then (2 : ℝ) else -2) * o.1 -
         (if o.2.2.1 = true then (1 : ℝ) else -1) by
-    ext ⟨y, a, z, ⟨⟩⟩; exact psiB_weakIVTrue_eval n y a z]
+    ext ⟨y, a, z, x⟩; exact psiB_weakIVTrue_eval n y a z x]
   exact ((Measurable.ite hZ measurable_const measurable_const).mul measurable_fst).sub
     (Measurable.ite hZ measurable_const measurable_const)
 
 private lemma measurable_weakIVTrue_influenceVec (n : ℕ) :
     Measurable (influenceVec weakIVTruePropensity
       (weakIVTrueTreatmentMean n) (weakIVTrueOutcomeMean n)) := by
+  rw [funext (influenceVec_def weakIVTruePropensity
+    (weakIVTrueTreatmentMean n) (weakIVTrueOutcomeMean n))]
   refine (WithLp.measurable_toLp 2 (Fin 2 → ℝ)).comp (measurable_pi_iff.mpr fun i ↦ ?_)
   fin_cases i
   · exact measurable_weakIVTrue_psiA n
@@ -1128,41 +1131,41 @@ private lemma influenceCovMatrix_weakIVTrueMeasure (n : ℕ) (i j : Fin 2) :
       (weakIVTrueTreatmentMean n) (weakIVTrueOutcomeMean n) i j =
       weakIVTrueSigma i j - ((1 / 2 : ℝ) / Real.sqrt n) ^ 2 := by
   let _ := weakIVTrueMeasure_isProbabilityMeasure n
-  let V : Obs Unit → EuclideanSpace ℝ (Fin 2) :=
+  let V : Obs Bool → EuclideanSpace ℝ (Fin 2) :=
     influenceVec weakIVTruePropensity (weakIVTrueTreatmentMean n) (weakIVTrueOutcomeMean n)
   have hLp : MemLp V 2 (weakIVTrueMeasure n) :=
     (memLp_two_iff_integrable_sq_norm
       (measurable_weakIVTrue_influenceVec n).aestronglyMeasurable).mpr
       (integrable_weakIVTrueMeasure n _)
-  have hcoord (k : Fin 2) : MemLp (fun o : Obs Unit ↦ V o k) 2 (weakIVTrueMeasure n) :=
+  have hcoord (k : Fin 2) : MemLp (fun o : Obs Bool ↦ V o k) 2 (weakIVTrueMeasure n) :=
     (EuclideanSpace.proj (𝕜 := ℝ) k).comp_memLp' hLp
+  have hV0 : (fun o : Obs Bool ↦ V o 0) = psiA weakIVTruePropensity (weakIVTrueTreatmentMean n) :=
+    funext fun o ↦ influenceVec_apply_zero _ _ _ o
+  have hV1 : (fun o : Obs Bool ↦ V o 1) = psiB weakIVTruePropensity (weakIVTrueOutcomeMean n) :=
+    funext fun o ↦ influenceVec_apply_one _ _ _ o
   have hA_Lp : MemLp (psiA weakIVTruePropensity (weakIVTrueTreatmentMean n)) 2
-      (weakIVTrueMeasure n) := hcoord 0
+      (weakIVTrueMeasure n) := hV0 ▸ hcoord 0
   have hB_Lp : MemLp (psiB weakIVTruePropensity (weakIVTrueOutcomeMean n)) 2
-      (weakIVTrueMeasure n) := hcoord 1
+      (weakIVTrueMeasure n) := hV1 ▸ hcoord 1
   rw [influenceCovMatrix_def, ProbabilityTheory.covMatrix_map_apply hLp i j]
   fin_cases i <;> fin_cases j
-  · change cov[psiA weakIVTruePropensity (weakIVTrueTreatmentMean n),
-      psiA weakIVTruePropensity (weakIVTrueTreatmentMean n); weakIVTrueMeasure n] = _
-    rw [covariance_eq_sub hA_Lp hA_Lp, integral_psiA_weakIVTrueMeasure,
+  · change cov[fun ω ↦ V ω 0, fun ω ↦ V ω 0; weakIVTrueMeasure n] = _
+    rw [hV0, covariance_eq_sub hA_Lp hA_Lp, integral_psiA_weakIVTrueMeasure,
       integral_weakIVTrueMeasure]
     simp only [Pi.mul_apply, psiA_weakIVTrue_eval]
     norm_num [weakIVTrueSigma_def]; linarith [weakIVTrueProb_add n]
-  · change cov[psiA weakIVTruePropensity (weakIVTrueTreatmentMean n),
-      psiB weakIVTruePropensity (weakIVTrueOutcomeMean n); weakIVTrueMeasure n] = _
-    rw [covariance_eq_sub hA_Lp hB_Lp, integral_psiA_weakIVTrueMeasure,
+  · change cov[fun ω ↦ V ω 0, fun ω ↦ V ω 1; weakIVTrueMeasure n] = _
+    rw [hV0, hV1, covariance_eq_sub hA_Lp hB_Lp, integral_psiA_weakIVTrueMeasure,
       integral_psiB_weakIVTrueMeasure, integral_weakIVTrueMeasure]
     simp only [Pi.mul_apply, psiA_weakIVTrue_eval, psiB_weakIVTrue_eval]
     norm_num [weakIVTrueSigma_def]; linarith [weakIVTrueProb_add n]
-  · change cov[psiB weakIVTruePropensity (weakIVTrueOutcomeMean n),
-      psiA weakIVTruePropensity (weakIVTrueTreatmentMean n); weakIVTrueMeasure n] = _
-    rw [covariance_eq_sub hB_Lp hA_Lp, integral_psiA_weakIVTrueMeasure,
+  · change cov[fun ω ↦ V ω 1, fun ω ↦ V ω 0; weakIVTrueMeasure n] = _
+    rw [hV0, hV1, covariance_eq_sub hB_Lp hA_Lp, integral_psiA_weakIVTrueMeasure,
       integral_psiB_weakIVTrueMeasure, integral_weakIVTrueMeasure]
     simp only [Pi.mul_apply, psiA_weakIVTrue_eval, psiB_weakIVTrue_eval]
     norm_num [weakIVTrueSigma_def]; linarith [weakIVTrueProb_add n]
-  · change cov[psiB weakIVTruePropensity (weakIVTrueOutcomeMean n),
-      psiB weakIVTruePropensity (weakIVTrueOutcomeMean n); weakIVTrueMeasure n] = _
-    rw [covariance_eq_sub hB_Lp hB_Lp, integral_psiB_weakIVTrueMeasure,
+  · change cov[fun ω ↦ V ω 1, fun ω ↦ V ω 1; weakIVTrueMeasure n] = _
+    rw [hV1, covariance_eq_sub hB_Lp hB_Lp, integral_psiB_weakIVTrueMeasure,
       integral_weakIVTrueMeasure]
     simp only [Pi.mul_apply, psiB_weakIVTrue_eval]
     norm_num [weakIVTrueSigma_def]; linarith [weakIVTrueProb_add n]
@@ -1182,6 +1185,7 @@ private lemma ae_bound_weakIVTrueMeasure (n : ℕ) :
 theorem weakIVTrueMeasure_weakIVCondition :
     WeakIVCondition weakIVTrueMeasure (fun _ ↦ weakIVTruePropensity)
       weakIVTrueTreatmentMean weakIVTrueOutcomeMean (1 / 2) (1 / 2) 7 weakIVTrueSigma := by
+  rw [weakIVCondition_iff]
   refine ⟨by norm_num, by norm_num, by norm_num, weakIVTrueSigma_posDef,
     fun _ _ _ ↦ ⟨measurable_const, measurable_const, measurable_const⟩,
     fun n _ ↦ integral_psiA_weakIVTrueMeasure n,
@@ -1195,22 +1199,22 @@ theorem weakIVTrueMeasure_weakIVCondition :
 
 /-- Repaired Theorem 2 limiting functional $(c_a N_b - c_b N_a)/(c_a^2 + c_a N_a)$ at
 `c_a = c_b = 1 / 2`. -/
-noncomputable def weakIVTrueRepairedLimit (v : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+private noncomputable def weakIVTrueRepairedLimit (v : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ((1 / 2 : ℝ) * v 1 - (1 / 2 : ℝ) * v 0) / ((1 / 2 : ℝ) ^ 2 + (1 / 2 : ℝ) * v 0)
 
 /-- Unamended Theorem 2 limiting functional $(c_a N_b + c_b N_a)/(c_a^2 - c_a N_a)$ at
 `c_a = c_b = 1 / 2`. -/
-noncomputable def weakIVTrueUnamendedLimit (v : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+private noncomputable def weakIVTrueUnamendedLimit (v : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ((1 / 2 : ℝ) * v 1 + (1 / 2 : ℝ) * v 0) / ((1 / 2 : ℝ) ^ 2 - (1 / 2 : ℝ) * v 0)
 
 /-- Repaired Lemma 2 limiting functional $(N_b + c_b)/(c_a + N_a) - c_b/c_a$ at
 `c_a = c_b = 1 / 2`. -/
-noncomputable def weakIVTrueLemma2RepairedLimit (v : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+private noncomputable def weakIVTrueLemma2RepairedLimit (v : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (v 1 + 1 / 2) / (1 / 2 + v 0) - (1 / 2) / (1 / 2)
 
 /-- Unamended Lemma 2 limiting functional $(N_b + c_b)/(c_a - N_a) - c_b/c_a$ at
 `c_a = c_b = 1 / 2`. -/
-noncomputable def weakIVTrueLemma2UnamendedLimit (v : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+private noncomputable def weakIVTrueLemma2UnamendedLimit (v : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (v 1 + 1 / 2) / (1 / 2 - v 0) - (1 / 2) / (1 / 2)
 
 private lemma map_rot_multivariateGaussian_weakIVTrueSigma :
@@ -1336,30 +1340,30 @@ private lemma map_weakIVTrueLemma2UnamendedLimit_Ioi_zero_lt :
   exact map_weakIVTrueUnamendedLimit_Ioi_zero_lt
 
 private lemma weakIVTrue_iIndepFun (n : ℕ) :
-    iIndepFun (fun (k : Fin n) (ω : Fin n → Obs Unit) ↦ ω k)
+    iIndepFun (fun (k : Fin n) (ω : Fin n → Obs Bool) ↦ ω k)
       (Measure.pi fun _ : Fin n ↦ weakIVTrueMeasure n) := by
   let _ := weakIVTrueMeasure_isProbabilityMeasure n
-  exact iIndepFun_pi (X := fun _ (o : Obs Unit) ↦ o) fun _ ↦ aemeasurable_id
+  exact iIndepFun_pi (X := fun _ (o : Obs Bool) ↦ o) fun _ ↦ aemeasurable_id
 
 private lemma weakIVTrue_identDistrib (n : ℕ) (k : Fin n) :
-    IdentDistrib (fun ω : Fin n → Obs Unit ↦ ω k) id
+    IdentDistrib (fun ω : Fin n → Obs Bool ↦ ω k) id
       (Measure.pi fun _ : Fin n ↦ weakIVTrueMeasure n) (weakIVTrueMeasure n) := by
   let _ := weakIVTrueMeasure_isProbabilityMeasure n
   exact ⟨(measurable_pi_apply k).aemeasurable, aemeasurable_id, by
     rw [(measurePreserving_eval (fun _ : Fin n ↦ weakIVTrueMeasure n) k).map_eq, Measure.map_id]⟩
 
-/-- **Full Case-2 disproof of unamended Lemma 2 (`\label{lemma:ratio_conv}`, line 539)**:
+/-- **Full disproof of unamended Lemma 2** (line 539):
 under all standing hypotheses (`IsTrueNuisance` for all `n ≥ 1`, `WeakIVCondition`, row-wise
 i.i.d. `iIndepFun` and `IdentDistrib`, and `HasLaw Z (multivariateGaussian 0 SigmaAb) P'`), the
 oracle ratio difference fails to converge in distribution to the unamended formula
 $(N_b + c_b)/(c_a - N_a) - c_b/c_a$. -/
 theorem not_unamended_lemma2_weakIV :
-    ∃ (P : ℕ → Measure (Obs Unit)) (hP : ∀ n, IsProbabilityMeasure (P n))
-      (m r g : ℕ → Bool → Unit → ℝ) (c_a c_b c : ℝ) (SigmaAb : Matrix (Fin 2) (Fin 2) ℝ)
+    ∃ (P : ℕ → Measure (Obs Bool)) (hP : ∀ n, IsProbabilityMeasure (P n))
+      (m r g : ℕ → Bool → Bool → ℝ) (c_a c_b c : ℝ) (SigmaAb : Matrix (Fin 2) (Fin 2) ℝ)
       (Ω : ℕ → Type) (hΩ : ∀ n, MeasurableSpace (Ω n))
       (μ : (n : ℕ) → @Measure (Ω n) (hΩ n))
       (hμ : ∀ n, @IsProbabilityMeasure (Ω n) (hΩ n) (μ n))
-      (O : (n : ℕ) → Ω n → Fin n → Obs Unit)
+      (O : (n : ℕ) → Ω n → Fin n → Obs Bool)
       (Ω' : Type) (hΩ' : MeasurableSpace Ω')
       (P' : @Measure Ω' hΩ') (hP' : @IsProbabilityMeasure Ω' hΩ' P')
       (Z : Ω' → EuclideanSpace ℝ (Fin 2)),
@@ -1382,7 +1386,7 @@ theorem not_unamended_lemma2_weakIV :
           (fun ω' : Ω' ↦ (Z ω' 1 + c_b) / (c_a - Z ω' 0) - c_b / c_a)
           μ P' := by
   let hP := weakIVTrueMeasure_isProbabilityMeasure
-  let μ : (n : ℕ) → Measure (Fin n → Obs Unit) :=
+  let μ : (n : ℕ) → Measure (Fin n → Obs Bool) :=
     fun n ↦ Measure.pi fun _ : Fin n ↦ weakIVTrueMeasure n
   let hμ : ∀ n, IsProbabilityMeasure (μ n) := fun n ↦ let _ := hP n; inferInstance
   let P' : Measure (EuclideanSpace ℝ (Fin 2)) := multivariateGaussian 0 weakIVTrueSigma
@@ -1404,20 +1408,20 @@ theorem not_unamended_lemma2_weakIV :
   rw [map_weakIVTrueLemma2RepairedLimit_Ioi_zero] at hval
   exact map_weakIVTrueLemma2UnamendedLimit_Ioi_zero_lt.ne hval.symm
 
-/-- **Full Case-2 disproof of unamended Theorem 2 (`\label{theo:weak_IV}`, eq.
-`\eqref{eq:asymp_dist}`, line 282)**: under all standing hypotheses (`IsTrueNuisance` for all
+/-- **Full disproof of unamended Theorem 2** (Equation (7),
+line 282): under all standing hypotheses (`IsTrueNuisance` for all
 `n ≥ 1`, `WeakIVCondition`, `WeakIVNuisanceCondition`, row-wise i.i.d. `iIndepFun` and
 `IdentDistrib`, and `HasLaw Z (multivariateGaussian 0 SigmaAb) P'`), the DRML estimator difference
 fails to converge in distribution to the unamended formula
 $(c_a N_b + c_b N_a)/(c_a^2 - c_a N_a)$. -/
 theorem not_unamended_theorem2_weakIV :
-    ∃ (P : ℕ → Measure (Obs Unit)) (hP : ∀ n, IsProbabilityMeasure (P n))
-      (m r g : ℕ → Bool → Unit → ℝ) (c_a c_b c : ℝ) (SigmaAb : Matrix (Fin 2) (Fin 2) ℝ)
+    ∃ (P : ℕ → Measure (Obs Bool)) (hP : ∀ n, IsProbabilityMeasure (P n))
+      (m r g : ℕ → Bool → Bool → ℝ) (c_a c_b c : ℝ) (SigmaAb : Matrix (Fin 2) (Fin 2) ℝ)
       (Ω : ℕ → Type) (hΩ : ∀ n, MeasurableSpace (Ω n))
       (μ : (n : ℕ) → @Measure (Ω n) (hΩ n))
       (hμ : ∀ n, @IsProbabilityMeasure (Ω n) (hΩ n) (μ n))
-      (O : (n : ℕ) → Ω n → Fin n → Obs Unit)
-      (m_hat r_hat g_hat : (n : ℕ) → Ω n → Bool → Unit → ℝ)
+      (O : (n : ℕ) → Ω n → Fin n → Obs Bool)
+      (m_hat r_hat g_hat : (n : ℕ) → Ω n → Bool → Bool → ℝ)
       (Ω' : Type) (hΩ' : MeasurableSpace Ω')
       (P' : @Measure Ω' hΩ') (hP' : @IsProbabilityMeasure Ω' hΩ' P')
       (Z : Ω' → EuclideanSpace ℝ (Fin 2)),
@@ -1441,13 +1445,13 @@ theorem not_unamended_theorem2_weakIV :
           (fun ω' : Ω' ↦ (c_a * Z ω' 1 + c_b * Z ω' 0) / (c_a ^ 2 - c_a * Z ω' 0))
           μ P' := by
   let hP := weakIVTrueMeasure_isProbabilityMeasure
-  let μ : (n : ℕ) → Measure (Fin n → Obs Unit) :=
+  let μ : (n : ℕ) → Measure (Fin n → Obs Bool) :=
     fun n ↦ Measure.pi fun _ : Fin n ↦ weakIVTrueMeasure n
   let hμ : ∀ n, IsProbabilityMeasure (μ n) := fun n ↦ let _ := hP n; inferInstance
-  let m_hat : (n : ℕ) → (Fin n → Obs Unit) → Bool → Unit → ℝ := fun _ _ ↦ weakIVTruePropensity
-  let r_hat : (n : ℕ) → (Fin n → Obs Unit) → Bool → Unit → ℝ :=
+  let m_hat : (n : ℕ) → (Fin n → Obs Bool) → Bool → Bool → ℝ := fun _ _ ↦ weakIVTruePropensity
+  let r_hat : (n : ℕ) → (Fin n → Obs Bool) → Bool → Bool → ℝ :=
     fun n _ ↦ weakIVTrueTreatmentMean n
-  let g_hat : (n : ℕ) → (Fin n → Obs Unit) → Bool → Unit → ℝ :=
+  let g_hat : (n : ℕ) → (Fin n → Obs Bool) → Bool → Bool → ℝ :=
     fun n _ ↦ weakIVTrueOutcomeMean n
   let P' : Measure (EuclideanSpace ℝ (Fin 2)) := multivariateGaussian 0 weakIVTrueSigma
   refine ⟨weakIVTrueMeasure, hP, (fun _ ↦ weakIVTruePropensity), weakIVTrueTreatmentMean,
@@ -1455,12 +1459,14 @@ theorem not_unamended_theorem2_weakIV :
     (fun _ ω ↦ ω), m_hat, r_hat, g_hat, _, inferInstance, P', inferInstance, id, ?_⟩
   have hnuis : WeakIVNuisanceCondition μ (fun _ ω ↦ ω) (fun _ ↦ weakIVTruePropensity)
       weakIVTrueTreatmentMean weakIVTrueOutcomeMean m_hat r_hat g_hat := by
-    refine ⟨fun n ↦ AEMeasurable.const_mul ?_ _, fun n ↦ AEMeasurable.const_mul ?_ _,
-      fun ε hε ↦ ?_, fun ε hε ↦ ?_⟩
-    · exact (Finset.measurable_sum Finset.univ fun k _ ↦
-        (measurable_weakIVTrue_psiA n).comp (measurable_pi_apply k)).aemeasurable
-    · exact (Finset.measurable_sum Finset.univ fun k _ ↦
-        (measurable_weakIVTrue_psiB n).comp (measurable_pi_apply k)).aemeasurable
+    rw [weakIVNuisanceCondition_iff]
+    refine ⟨fun n ↦ ?_, fun n ↦ ?_, fun ε hε ↦ ?_, fun ε hε ↦ ?_⟩
+    · simp_rw [empiricalMean_def]
+      exact AEMeasurable.const_mul (Finset.measurable_sum Finset.univ fun k _ ↦
+        (measurable_weakIVTrue_psiA n).comp (measurable_pi_apply k)).aemeasurable _
+    · simp_rw [empiricalMean_def]
+      exact AEMeasurable.const_mul (Finset.measurable_sum Finset.univ fun k _ ↦
+        (measurable_weakIVTrue_psiB n).comp (measurable_pi_apply k)).aemeasurable _
     · simp only [m_hat, r_hat, sub_self, mul_zero, abs_zero, not_le.mpr hε, Set.ofPred_false,
         measureReal_empty, tendsto_const_nhds]
     · simp only [m_hat, g_hat, sub_self, mul_zero, abs_zero, not_le.mpr hε, Set.ofPred_false,

@@ -24,7 +24,7 @@ import TauCeti.Analysis.Complex.BranchLogRoot
 
 Unconditional zero-density bound $N(\sigma, T) \le C\, T^{3/2 - \sigma} (\log T)^5$
 ($1/2 \le \sigma \le 1$, $T \ge 2$) for `RiemannZeta.zetaZeroCount` and `zetaZeroCountUpper`
-(`arXiv:2502.15364v1`, Section 1, `\eqref{eqn:zerodensity}`, lines 95–99).
+(`arXiv:2502.15364v1`, Section 1, Eq. (3), lines 95–99).
 
 Main results: `exists_zetaZeroCount_le_titchmarsh`, `exists_zetaZeroCountUpper_le`. Errata: None.
 -/

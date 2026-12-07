@@ -1,5 +1,7 @@
 # Local Energy Decay for 2-D Wave Equations with Variable Coefficients (`arXiv:2509.13640`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ryo Ikehata, *"Local energy decay for 2-D wave equations with variable
 coefficients"* (`arXiv:2509.13640v1`, Journal of Mathematical Analysis and Applications, 2026, DOI:
 `10.1016/j.jmaa.2026.130554`).

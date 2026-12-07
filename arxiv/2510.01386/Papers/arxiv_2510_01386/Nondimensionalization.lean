@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lindsey Knowles, Cesar Ceballos, Rodrigo
    Pena, "A Single-Equation Approach to Classifying Neuronal Operational Modes",
-   arXiv:2510.01386 (v1), https://arxiv.org/abs/2510.01386v1. Original paper copyright (c) 2025
+   arXiv:2510.01386 (v2), https://arxiv.org/abs/2510.01386v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Calculus.Deriv.Polynomial
 # Hodgkin–Huxley Reduction, Taylor Expansion, and ODE Nondimensionalization
 
 Formalizes the three-step reduction of the single-compartment Hodgkin–Huxley neuron model from
-`arXiv:2510.01386v1`:
+`arXiv:2510.01386v2`:
 
 1. **Hodgkin–Huxley resting equilibrium**: for the single-compartment voltage
    and gating ODEs `C dV/dt = -I_L(V) + g m h (V - E_rest)`, `dx/dt = (x^\infty(V) - x) / \tau_x`,

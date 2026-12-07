@@ -15,17 +15,17 @@ public import Papers.arxiv_2502_00768.RationalCongruence
 /-!
 # Analytic-Element Frobenius Ratios and Logarithmic Derivatives for $\mathcal{M}\mathcal{F}(K)$
 
-Formalization of Theorem 5 (`theo_analytic_element`) and the (ii) $\Rightarrow$ (iii) step
-(`rem_2implica3`) from Sections 3 and 6 of `arXiv:2502.00768v3`.
+Formalization of Theorem 3.1 and the Section 6.2 (ii) $\Rightarrow$ (iii) step
+from Sections 3 and 6 of `arXiv:2502.00768v3`.
 
 ## Main declarations
 
-- `logDeriv_mem_E0K_of_frobenius_ratio_mem_E0K` (`rem_2implica3`): Section 6.2, showing that for
+- `logDeriv_mem_E0K_of_frobenius_ratio_mem_E0K`: Section 6.2, showing that for
   $f \in 1 + z \mathcal{O}_K⟦z⟧$ and $h > 0$, $f(z) / f(z^{p^h}) \in E_{0, K}$ implies
   $f'(z) / f(z) \in E_{0, K}$.
-- `frobenius_ratio_mem_E0K_of_strongFrobeniusIdPeriod`: period-explicit Theorem 5(ii),
+- `frobenius_ratio_mem_E0K_of_strongFrobeniusIdPeriod`: period-explicit Theorem 3.1(ii),
   establishing $f(z) / f(z^{p^h}) \in E_{0, K}$.
-- `memMF_analytic_props` (`theo_analytic_element`): Theorem 5(i)–(iii) for $f \in
+- `memMF_analytic_props`: Theorem 3.1(i)–(iii) for $f \in
   \mathcal{M}\mathcal{F}(K)$ over any Frobenius field $K$.
 -/
 
@@ -38,7 +38,7 @@ open scoped Topology IntermediateField Polynomial PowerSeries Matrix
 
 section MainAnalyticElementTheorem
 
-/-- **Section 6.2, (ii) $\Rightarrow$ (iii)** (`rem_2implica3`, `arXiv:2502.00768v3`):
+/-- **Section 6.2, Theorem 3.1(ii) $\Rightarrow$ (iii)** (`arXiv:2502.00768v3`, lines 1480–1488):
 for any series $f \in 1 + z \mathcal{O}_K⟦z⟧$ and integer $h > 0$, if the Frobenius ratio
 $f(z) / f(z^{p^h})$ belongs to $E_{0, K}$, then the logarithmic derivative $f'(z) / f(z)$ belongs
 to $E_{0, K}$. -/
@@ -389,7 +389,7 @@ theorem frobenius_ratio_mem_E0K_of_strongFrobeniusIdPeriod (p : ℕ) [Fact p.Pri
       rwa [mul_assoc, mul_invOneAddZ hf_exp0, mul_one] at hdiv_mod
   exact ⟨H_ratio, hH_ratio⟩
 
-/-- **Theorem 5** (`theo_analytic_element`, `arXiv:2502.00768v3`, lines 448–460):
+/-- **Theorem 3.1** (`arXiv:2502.00768v3`, lines 448–455):
 let $K$ be a Frobenius field and let $f(z) \in \mathcal{M}\mathcal{F}(K)$. Then:
 (i) $f(z) \in 1 + z \mathcal{O}_K⟦z⟧$;
 (ii) there exists an integer $h > 0$ (any strong-Frobenius period of a witnessing MOM operator)

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Si Zhang, Paul Mingzheng Tang, Hoong Chuin
    Lau, "A Nurse Staffing and Scheduling Problem with Bounded Flexibility and Demand
-   Uncertainty", arXiv:2505.22124, https://arxiv.org/abs/2505.22124v1. Original paper copyright
+   Uncertainty", arXiv:2505.22124, https://arxiv.org/abs/2505.22124v2. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ Formalizes Section 3.2 (Decision Groups, Discrete Scenarios, Scenario Tree), App
 (Model 3: `model3-stoch-obj` to `model3-variable domain_p3`), and Appendix F
 (Model 4: `model4-stoch-linearize abs` to `model4-stoch-linear-stageh-constraints-3`)
 of Si Zhang, Paul Mingzheng Tang, and Hoong Chuin Lau, *A Nurse Staffing and Scheduling Problem
-with Bounded Flexibility and Demand Uncertainty* (`arXiv:2505.22124v1`).
+with Bounded Flexibility and Demand Uncertainty* (`arXiv:2505.22124v2`).
 
 All results are proved under standard Lean axioms.
 -/

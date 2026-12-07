@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nir Gavish, Guy Katriel, "Optimal
-   regulation in a periodic environment: insights from a simple model", arXiv:2502.06267 (v1),
-   https://arxiv.org/abs/2502.06267v1. Original paper copyright (c) 2025 the author(s), licensed
+   regulation in a periodic environment: insights from a simple model", arXiv:2502.06267 (v2),
+   https://arxiv.org/abs/2502.06267v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -30,7 +30,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 
 This module formalizes the core definitions, spaces, data assumptions, periodic state operator,
 cost functional, and ODE foundations of Gavish and Katriel, *"Optimal regulation in a periodic
-environment: insights from a simple model"* (`arXiv:2502.06267v1`, Sections 1–3 and Appendix A).
+environment: insights from a simple model"* (`arXiv:2502.06267v2`, Sections 1–3 and Appendix A).
 
 ## Main declarations
 

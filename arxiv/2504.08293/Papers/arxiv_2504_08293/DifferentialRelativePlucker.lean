@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kazuya Aokage, Eriko Shinkawa, Hiro-Fumi
-   Yamada, "Skew Plücker Relations", arXiv:2504.08293 (v1), https://arxiv.org/abs/2504.08293,
+   Yamada, "Skew Plücker Relations", arXiv:2504.08293 (v2), https://arxiv.org/abs/2504.08293,
    DOI: https://doi.org/10.3842/SIGMA.2025.080. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,7 +16,7 @@ public import Papers.arxiv_2504_08293.DifferentialPlucker
 # Vertex Differential Operators and Differential Relative Plücker Relations
 
 This module formalizes Corollary 3.4 (`lines 763–774`) of K. Aokage, E. Shinkawa, and
-H.-F. Yamada, *"Skew Plücker Relations"*, SIGMA 21 (2025), 080 (`arXiv:2504.08293v1`):
+H.-F. Yamada, *"Skew Plücker Relations"*, SIGMA 21 (2025), 080 (`arXiv:2504.08293v2`):
 
 - Single-row vertex differential operators $S_r(\tilde{\partial})$ (`sHookTildeDeriv`) and
   $S_r(-\tilde{\partial})$ (`sHookNegTildeDeriv`), defined via Newton's recurrences
@@ -1267,7 +1267,7 @@ we have
 $$\sum_{i = 0}^{n + m} (-1)^i S_{r_1}(-\tilde{\partial}) S_{k_0 \dots k_{n-2} \ell_i}(u)
   \cdot S_{r_2}(\tilde{\partial}) S_{\ell_0 \dots \widehat{\ell_i} \dots \ell_{n+m}}(u) = 0.$$
 
-(In `arXiv:2504.08293v1`, line 772 states this identity for all $r_1, r_2 \ge 0$ without
+(In `arXiv:2504.08293v2`, line 772 states this identity for all $r_1, r_2 \ge 0$ without
 restricting $m$; see `ErrataCounterexamples.lean` for compiling counterexamples when $m = 0$
 with $(r_1, r_2) \ne (0, 0)$ and when $m = 1$ with $r_1, r_2 \ge 1$.) -/
 theorem differentialRelativePlucker_3 {n m : ℕ} (hn : 1 ≤ n)

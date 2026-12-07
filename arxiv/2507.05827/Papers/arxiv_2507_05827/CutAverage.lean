@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Title: Judicious Partitions in Edge-Weighted Graphs with Bounded Maximum Weighted Degree
    Authors: Gregory Gutin, Mads Anker Nielsen, Anders Yeo, Yacong Zhou
-   Source: https://arxiv.org/abs/2507.05827v10 (arXiv:2507.05827v10)
+   Source: https://arxiv.org/abs/2507.05827v1 (arXiv:2507.05827v1)
    Copyright: Copyright © 2025 Gregory Gutin, Mads Anker Nielsen, Anders Yeo, Yacong Zhou
    License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/ ;
      https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -43,7 +43,7 @@ lower bound in terms of total weight and average weighted degree.
 
 ## Source correspondence
 
-Corresponds to `wjud_v10.tex` (`arXiv:2507.05827v10`:
+Corresponds to `wjud_v10.tex` (`arXiv:2507.05827v1`:
 `\label{lem:balancedcut}` in Section 2, `\label{lem:max-3-cut}` in Section 3, and the lower-bound
 direction of `\label{thm:kkkk}` in Section 5).
 

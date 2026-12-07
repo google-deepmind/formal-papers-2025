@@ -1,16 +1,18 @@
 # $(\ell,\delta)$-Diversity: Linkage-Robustness via a Composition Theorem
 
-Lean 4 formalization of **V. Arvind Rameshwar and Anshoo Tandon**, *"$(\ell,\delta)$-Diversity: Linkage-Robustness via a Composition Theorem"*, `arXiv:2506.18405v1` (2025).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **V. Arvind Rameshwar and Anshoo Tandon**, *"$(\ell,\delta)$-Diversity: Linkage-Robustness via a Composition Theorem"*, `arXiv:2506.18405v2` (2025).
 
 ## Formalization Notes
 
-The notes below record statement discrepancies observed while formalizing the compiled source of V. Arvind Rameshwar and Anshoo Tandon, *"$(\ell,\delta)$-Diversity: Linkage-Robustness via a Composition Theorem"*, `arXiv:2506.18405v1` (`main-anon.tex`, `prelim.tex`, `worst-case.tex`, `approx-anon.tex`, `conclusion.tex`), together with the corresponding Lean 4 counterexamples and amended formulations under standard Lean axioms.
+The notes below record statement discrepancies observed while formalizing the compiled source of V. Arvind Rameshwar and Anshoo Tandon, *"$(\ell,\delta)$-Diversity: Linkage-Robustness via a Composition Theorem"*, `arXiv:2506.18405v2` (`main-anon.tex`, `prelim.tex`, `worst-case.tex`, `approx-anon.tex`, `conclusion.tex`), together with the corresponding Lean 4 counterexamples and amended formulations under standard Lean axioms.
 
 ---
 
 ### 1. Exact-Parameter vs. Threshold Wording in Definition of $\ell$-Diversity
 
-- **Compiled location**: `prelim.tex`, lines 47–53 (Definition 2.1), referenced in `approx-anon.tex`, lines 7–10 (Definition 4.1), lines 153–186 (Theorem 4.4), and lines 225–243 (Theorem 4.5) of `arXiv:2506.18405v1`.
+- **Compiled location**: `prelim.tex`, lines 47–53 (Definition 2.1), referenced in `approx-anon.tex`, lines 7–10 (Definition 4.1), lines 153–186 (Theorem 4.4), and lines 225–243 (Theorem 4.5) of `arXiv:2506.18405v2`.
 - **Note**: Definition 2.1 states that a dataset satisfies $\ell$-diversity if "$\ell \in [|\mathcal{S}|]$ is the *largest* integer such that" every occupied quasi-identifier (or equivalence class) contains at least $\ell$ distinct sensitive attributes. In Section 3 (`worst-case.tex`, line 47, Eq. (1)), $\widehat{\ell}$ in $\{\widehat{\ell} : \overline{\mathcal{D}}_{[t]}^{(\mathbf{q})} \text{ obeys } \widehat{\ell}\text{-diversity}\}$ indeed denotes this exact greatest parameter (`HasExactLDiversity`). In Section 4, however, Definition 4.1 defines $(\ell,\delta)$-diversity by requiring that a sampled dataset obey Definition 2.1 with probability at least $1 - \delta$, while the proof of Theorem 4.4 (`approx-anon.tex`, lines 181–185) bounds $\Pr[M_{\overline{\mathbf{q}}} \ge \ell \text{ for all } \overline{\mathbf{q}} \in \overline{\mathcal{Q}}] \ge 1 - \delta$, which corresponds to the standard threshold condition ($M_{\overline{\mathbf{q}}} \ge \ell$, `IsLDiverse`) rather than $\min_{\overline{\mathbf{q}}} M_{\overline{\mathbf{q}}} = \ell$. When $\ell < |\mathcal{S}|$ and $\delta$ is small, all $|\mathcal{S}|$ sensitive attributes appear in every equivalence class with high probability, so the realized dataset has exact diversity parameter $|\mathcal{S}| > \ell$ and satisfies `HasExactLDiversity l` with probability strictly less than $1 - \delta$.
 - **Counterexample and formalization**:
   - Both predicates (`IsLDiverse` and `HasExactLDiversity` in `Defs.lean`; `IsApproxLDiverse` and `HasExactApproxLDiversity` in `ApproxDefs.lean`) are formalized. In Section 3 (`WorstCase.lean`), `isLeast_worstCaseLinkageValues_iff_exact` shows that minimizing $\widehat{\ell}$ (`HasExactLDiversity lhat`) over threshold $\ell$-diverse input datasets and over exact $\ell$-diverse input datasets yields the identical worst-case value $\ell_{[t]}$.
@@ -21,7 +23,7 @@ The notes below record statement discrepancies observed while formalizing the co
 
 ### 2. Loop Boundary and Counter Update in `Greedy-Generalize`
 
-- **Compiled location**: `approx-anon.tex`, lines 251–274 (Algorithm 2) and lines 278–288 (Proposition 4.6) of `arXiv:2506.18405v1`.
+- **Compiled location**: `approx-anon.tex`, lines 251–274 (Algorithm 2) and lines 278–288 (Proposition 4.6) of `arXiv:2506.18405v2`.
 - **Note**: In the 1-indexed pseudocode of `Greedy-Generalize` (Algorithm 2), the outer loop condition is written `while i < |\mathcal{Q}|` (line 259) rather than `while i <= |\mathcal{Q}|`, and `j <- j + 1` (line 265) is executed unconditionally after each inner loop before testing lines 267–270 (`if |S_{\overline{\mathbf{q}}_j}| < \ell then \overline{\mathbf{q}}_{j-1} <- \overline{\mathbf{q}}_{j-1} \cup \overline{\mathbf{q}}_j; R <- j - 1`). Whenever the penultimate cursor position reaches $i = |\mathcal{Q}|$ at the end of an admissible class, the outer loop terminates without processing $\mathbf{q}_{|\mathcal{Q}|}$, leaving $\mathbf{q}_{|\mathcal{Q}|}$ outside all returned equivalence classes and evaluating line 267 on the empty set $\overline{\mathbf{q}}_j = \emptyset$, which sets $R \gets j - 1$.
 - **Counterexample and formalization**:
   - `literalGreedyRun` (`GreedyGeneralize.lean`) models the literal 1-indexed loop of Algorithm 2, and `literalGreedyOuterBound_counterexample` instantiates $P = \mathrm{Unif}(\mathrm{Fin}\ 2 \times \mathrm{Fin}\ 3)$ ($|\mathcal{Q}| = 2$, $|\mathcal{S}| = 3$, full marginal support), $\ell = 2$, and $p = 1/6 \le p_2 = 1/3$, showing that the literal loop terminates at $i = 2$ with $R = 1$ and leaves the second quasi-identifier uncovered, whereas the singleton partition $\bot = \{\{0\}, \{1\}\}$ is both contiguous and admissible with $R' = 2 > R$.
@@ -31,7 +33,7 @@ The notes below record statement discrepancies observed while formalizing the co
 
 ### 3. Non-Divisible Block Size in `Generalize-Ind`, Lemma 4.7, and Corollary 4.8
 
-- **Compiled location**: `approx-anon.tex`, lines 292–307 (Algorithm 3), lines 317–331 (Lemma 4.7), lines 333–336 (Remark 3), and lines 338–350 (Corollary 4.8) of `arXiv:2506.18405v1`.
+- **Compiled location**: `approx-anon.tex`, lines 292–307 (Algorithm 3), lines 317–331 (Lemma 4.7), lines 333–336 (Remark 3), and lines 338–350 (Corollary 4.8) of `arXiv:2506.18405v2`.
 - **Note**: Algorithm 3 sets $T := \frac{|\mathcal{Q}|}{\lfloor \theta p_\ell / p \rfloor}$ and indexes blocks $\overline{\mathbf{q}}_j = \{\mathbf{q}_{(j-1)T+1}, \dots, \mathbf{q}_{jT}\}$ for $j \in [|\mathcal{Q}| / T]$, and Corollary 4.8 states that under $P_{\mathbf{Q}, S} = P_{\mathbf{Q}} \cdot P_S$ with $P_{\mathbf{Q}} = \frac{1}{|\mathcal{Q}|} \cdot \mathbf{1}$, `Generalize-Ind` maximizes $|\overline{\mathcal{Q}}|$ among all admissible generalization algorithms with $|\overline{\mathcal{Q}}| = \lfloor p_\ell / p \rfloor$. When $\lfloor \theta p_\ell / p \rfloor$ does not divide $|\mathcal{Q}|$, $T$ is not an integer, and because every admissible equivalence class under uniform $P_{\mathbf{Q}}$ must have integer cardinality $|\widehat{\overline{\mathbf{q}}}| \ge \lceil |\mathcal{Q}| p / p_\ell \rceil$, the maximum number of admissible equivalence classes is $\lfloor |\mathcal{Q}| / \lceil |\mathcal{Q}| p / p_\ell \rceil \rfloor$, which can be strictly smaller than $\lfloor p_\ell / p \rfloor$.
 - **Counterexample and formalization**:
   - `not_exists_admissible_card_eq_floor_counterexample` (`UtilityBounds.lean`) instantiates $P = \mathrm{Unif}(\mathrm{Fin}\ 5) \times \mathrm{Unif}(\mathrm{Fin}\ 3)$ ($|\mathcal{Q}| = 5$, $|\mathcal{S}| = 3$, full marginal support, independent uniform marginals), $\ell = 2$, and $p = 1/10 \le p_2 = 1/3$: here $\lfloor p_2 / p \rfloor = \lfloor 10/3 \rfloor = 3$, whereas every admissible equivalence class must contain at least $\lceil 5 \cdot (1/10) / (1/3) \rceil = 2$ elements, so every admissible partition of $\mathrm{Fin}\ 5$ has at most $\lfloor 5 / 2 \rfloor = 2 < 3$ equivalence classes.
@@ -43,18 +45,18 @@ The notes below record statement discrepancies observed while formalizing the co
 - **Title**: *$(\ell,\delta)$-Diversity: Linkage-Robustness via a Composition Theorem*
 - **Author(s)**: V. Arvind Rameshwar, Anshoo Tandon
 - **Copyright**: Copyright © 2025 V. Arvind Rameshwar, Anshoo Tandon (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.18405 (`arXiv:2506.18405v1`); arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2506.18405 (`arXiv:2506.18405v2`); arXiv cs.IT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All mathematical definitions, algorithms, lemmas, propositions, theorems, corollaries, analytical remarks, and concrete microdata tables in `arXiv:2506.18405v1` are formalized inside `namespace Papers.arxiv_2506_18405` and verified solely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, zero megatheorems, and zero external conjecture hypotheses.
+All mathematical definitions, algorithms, lemmas, propositions, theorems, corollaries, analytical remarks, and concrete microdata tables in `arXiv:2506.18405v2` are formalized inside `namespace Papers.arxiv_2506_18405` and verified solely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, zero megatheorems, and zero external conjecture hypotheses.
 
 - **Sections 1–4**: Every mathematical definition, assumption, proposition, lemma, theorem, corollary, generalization procedure, analytical remark, and illustrative hospital microdata table (`tab:anon` and `tab:linkage`) in Sections 1–4 (`main-anon.tex`, `prelim.tex`, `worst-case.tex`, `approx-anon.tex`) is formalized on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`Finpartition`, `PMF`, `Tuple.sortDesc`, `hammingNorm`, `Set.OrdConnected`).
 - **Section 5 (`sec:numerics`)**: The analytical identity proved in the prose of Section 5 (`approx-anon.tex`, line 410) — showing that under uniform sensitive-attribute marginals $P_S = \mathrm{Unif}(\mathcal{S})$, $\frac{1}{\ell p} \le \frac{\sum_{i=\ell}^{|\mathcal{S}|} p_i}{p} = \frac{|\mathcal{S}| - \ell + 1}{|\mathcal{S}| p}$ so $m \ell = 1/p$ is independent of $\ell$ whenever $\frac{1}{\ell p} \le |\mathcal{Q}|$ — is formalized as `mechClassBound_uniform_snd` in `Mechanism.lean`. Empirical parameter-sweep plots (`fig:1`–`fig:4`) are numerical illustrations outside theorem scope.
-- **Statement discrepancies**: Three minor statement discrepancies in `arXiv:2506.18405v1` (exact-level vs. threshold phrasing in Definition 2.1, loop-bound indexing in Algorithm 2, and implicit divisibility in Algorithm 3 / Lemma 4.7 / Corollary 4.8) are accompanied by concrete counterexamples and amended statements; see `## Formalization Notes`.
+- **Statement discrepancies**: Three minor statement discrepancies in `arXiv:2506.18405v2` (exact-level vs. threshold phrasing in Definition 2.1, loop-bound indexing in Algorithm 2, and implicit divisibility in Algorithm 3 / Lemma 4.7 / Corollary 4.8) are accompanied by concrete counterexamples and amended statements; see `## Formalization Notes`.
 
 ## Module Map
 

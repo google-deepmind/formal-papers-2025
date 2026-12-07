@@ -11,18 +11,23 @@ Modifications: mathematical statements and proofs translated and formalized in L
 no endorsement by the original authors is implied. See README.md. -/
 
 public import Papers.arxiv_2510_03448.Stochastic
+public import Mathlib.MeasureTheory.Measure.Support
 
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+import Mathlib.MeasureTheory.Measure.Prod
 import Mathlib.Tactic
 
 /-!
 # Counterexamples and Non-Vacuity Witnesses (`arXiv:2510.03448v1`)
 
 Concrete intended-domain witnesses and compiling counterexamples to the compiled-source
-discrepancies recorded in `Papers/arxiv_2510_03448/README.md`.
+discrepancies recorded in `README.md`.
 
 ## Main declarations
 
@@ -34,7 +39,7 @@ discrepancies recorded in `Papers/arxiv_2510_03448/README.md`.
     `G''(x) = 2` everywhere on `(0, ∞)`.
 - **Counterexample (Algorithm 2 vs `LoadShift(μ, Δ, 0)` spread mismatch in Theorem 3)**:
   - `Papers.arxiv_2510_03448.thm3MismatchDemand`: genuine `N = 2` demand model (`μ = (2, 4)`,
-    `Δ = 0`, `μ_k - Δ ≥ 2 > 0`).
+    `Δ = 0`, `μ_k - Δ ≥ 2 > 0`), with `thm3MismatchDemand_support_eq`.
   - `Papers.arxiv_2510_03448.thm3MismatchOptimalPolicy`,
     `Papers.arxiv_2510_03448.thm3MismatchOptimalPolicy_isOptimal`: optimal policy achieving `18`.
   - `Papers.arxiv_2510_03448.lshPolicy_refutes_theorem3_with_loadShiftSpread`,
@@ -43,6 +48,11 @@ discrepancies recorded in `Papers/arxiv_2510_03448/README.md`.
     `G(x) = x²` (`L = 2`), Algorithm 2 (`lshPolicy`) achieves cost `2² + 4² = 20`, giving
     `J_{π^h}(0) - J_{π*}(0) = 2 > 0 = (L / 2) * (S_u + σ₀²)`, refuting the literal Theorem 3
     bound when `π^h` denotes Algorithm 2.
+  - `Papers.arxiv_2510_03448.thm3FullSupportDemand`,
+    `Papers.arxiv_2510_03448.thm3FullSupportDemand_support_eq`,
+    `Papers.arxiv_2510_03448.thm3FullSupport_refutes_theorem3_with_loadShiftSpread`: full
+    continuous-support `Δ = 1 > 0` refutation (`μ = (2, 10)`, `w₀ ~ Unif[1, 3]`,
+    `w₁ ~ Unif[9, 11]`).
 - **Counterexample (Appendix C intermediate inequality, `acc_draft.tex`, line 733)**:
   - `Papers.arxiv_2510_03448.appCDemand`, `Papers.arxiv_2510_03448.appCOptimalPolicy`,
     `Papers.arxiv_2510_03448.appCOptimalPolicy_isOptimal`,
@@ -51,6 +61,12 @@ discrepancies recorded in `Papers/arxiv_2510_03448/README.md`.
     the optimal policy achieves `J*(0) = 225 / 2 < 229 / 2 = 2 · 𝔼[((μ₀ + Δ + w₁) / 2)²]`,
     refuting the intermediate inequality while `feasiblePolicy_expectedCost_ge` establishes the
     target lower bound `J*(0) ≥ 2 · G(M) = 169 / 2`.
+  - `Papers.arxiv_2510_03448.appCFullSupportDemand`,
+    `Papers.arxiv_2510_03448.appCFullSupportDemand_support_eq`,
+    `Papers.arxiv_2510_03448.appCFullSupport_refutes_intermediate_lower_bound`,
+    `Papers.arxiv_2510_03448.appC_intermediate_lower_bound_false_fullSupport`: continuous
+    full-support refutation (`w₀ ~ (1/4) Unif[1, 5] + (3/4) Unif[2, 4]`, `w₁ ~ Unif[8, 12]`,
+    with `Measure.support (P.map (D.demand k)) = Icc (μ_k - Δ) (μ_k + Δ)`).
 - **Intended-domain non-vacuity witnesses for Theorems 1, 2, and repaired Theorem 3**:
   - `Papers.arxiv_2510_03448.thm1_nontrivial_witness`: `N = 2`, `μ = (2, 4)`, `G(x) = x²`:
     `LoadShift(μ, 0, 0) = (3, 3)` achieves strictly lower cost `18 < 20` than `(2, 4)`.
@@ -69,16 +85,18 @@ discrepancies recorded in `Papers/arxiv_2510_03448/README.md`.
 - `acc_draft.tex`:
   - Section V-C, Algorithm 2 and Theorem 3:
     `lshPolicy_refutes_theorem3_with_loadShiftSpread`, `theorem3_as_stated_false`,
-    `theorem3_as_stated_false_of_isOptimal`.
-  - Appendix C (`\label{sec:ub_heuristic_proof}`, lines 728–733):
-    `appC_refutes_intermediate_lower_bound`.
+    `theorem3_as_stated_false_of_isOptimal`,
+    `thm3FullSupport_refutes_theorem3_with_loadShiftSpread`.
+  - Appendix C (lines 728–733):
+    `appC_refutes_intermediate_lower_bound`, `appCFullSupport_refutes_intermediate_lower_bound`,
+    `appC_intermediate_lower_bound_false_fullSupport`.
   - Section IV-B, Theorem 1, Section V-B, Theorem 2, and repaired Theorem 3:
     `thm1_nontrivial_witness`,
     `thm2_nontrivial_witness`, `thm3_repaired_nontrivial_witness`.
 
 ## Formalization notes
 
-Provides the compiling counterexamples accompanying `Papers/arxiv_2510_03448/README.md`
+Provides the compiling counterexamples accompanying `README.md`
 (`## Refuted Key Results` and `## Formalization Notes`).
 -/
 
@@ -823,5 +841,644 @@ theorem thm3_repaired_nontrivial_witness :
     hSu, hvar, hlshFull, hopt_eq.trans thm2WitnessOptimalPolicy_expectedCost_eq, ?_⟩
   rw [hlshFull, hopt_eq, thm2WitnessOptimalPolicy_expectedCost_eq, hSu, hvar]
   norm_num
+
+/-! ### 6. Full Topological-Support Refutations (`Measure.support = [μ_k - Δ, μ_k + Δ]`) -/
+
+/-- Even at `Δ = 0`, `thm3MismatchDemand` has literal full topological support
+`Measure.support = [μ_k - Δ, μ_k + Δ]`. -/
+theorem thm3MismatchDemand_support_eq (k : Fin 2) :
+    ((Measure.dirac ()).map (thm3MismatchDemand.demand k)).support =
+      Icc (thm3MismatchDemand.mean k - thm3MismatchDemand.delta)
+        (thm3MismatchDemand.mean k + thm3MismatchDemand.delta) := by
+  have hmap : (Measure.dirac ()).map (thm3MismatchDemand.demand k) =
+      Measure.dirac (thm3MismatchDemand.mean k) := by
+    rw [Measure.map_dirac' (thm3MismatchDemand.measurable_demand k)]
+    fin_cases k <;> rfl
+  rw [hmap]
+  have hsub : (Measure.dirac (thm3MismatchDemand.mean k)).support ⊆
+      {thm3MismatchDemand.mean k} :=
+    Measure.support_subset_of_isClosed isClosed_singleton (by simp)
+  have hmem : thm3MismatchDemand.mean k ∈
+      (Measure.dirac (thm3MismatchDemand.mean k)).support := by
+    rw [Measure.mem_support_iff_forall]
+    intro U hU
+    rw [Measure.dirac_apply_of_mem (mem_of_mem_nhds hU)]
+    norm_num
+  have hsupp : (Measure.dirac (thm3MismatchDemand.mean k)).support =
+      {thm3MismatchDemand.mean k} :=
+    le_antisymm hsub (singleton_subset_iff.mpr hmem)
+  rw [hsupp]
+  change _ = Icc (thm3MismatchDemand.mean k - 0) (thm3MismatchDemand.mean k + 0)
+  simp
+
+private lemma support_smul_eq {X : Type*} [TopologicalSpace X] [MeasurableSpace X]
+    {c : ENNReal} (hc0 : c ≠ 0) (μ : Measure X) : (c • μ).support = μ.support := by
+  ext x
+  simp only [Measure.mem_support_iff_forall, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
+  exact ⟨fun h U hU ↦ pos_iff_ne_zero.mpr fun h0 ↦ absurd (h U hU) (by simp [h0]),
+    fun h U hU ↦ ENNReal.mul_pos hc0 (pos_iff_ne_zero.mp (h U hU))⟩
+
+private lemma support_volume_restrict_Icc {a b : ℝ} (hab : a < b) :
+    (volume.restrict (Icc a b)).support = Icc a b := by
+  apply le_antisymm
+  · exact Measure.support_restrict_subset.trans
+      (by rw [isClosed_Icc.closure_eq]; exact inter_subset_left)
+  · have hIoo : Ioo a b ⊆ (volume.restrict (Icc a b)).support := by
+      have h1 : Ioo a b ⊆ interior (Icc a b) ∩ (volume : Measure ℝ).support := by
+        rw [interior_Icc, Measure.support_eq_univ, inter_univ]
+      exact h1.trans Measure.interior_inter_support
+    have hcl := (Measure.isClosed_support (μ := volume.restrict (Icc a b))).closure_subset_iff.mpr
+      hIoo
+    rwa [closure_Ioo hab.ne] at hcl
+
+/-- Uniform probability measure on `[a, b]` for `a < b`. -/
+private def unifIcc (a b : ℝ) (_ : a < b) : Measure ℝ :=
+  ENNReal.ofReal (b - a)⁻¹ • volume.restrict (Icc a b)
+
+private lemma isProbabilityMeasure_unifIcc (a b : ℝ) (hab : a < b) :
+    IsProbabilityMeasure (unifIcc a b hab) := by
+  constructor
+  rw [unifIcc, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul,
+    Measure.restrict_apply_univ, Real.volume_Icc,
+    ← ENNReal.ofReal_mul (inv_nonneg.mpr (sub_nonneg.mpr hab.le)),
+    inv_mul_cancel₀ (sub_ne_zero.mpr hab.ne'), ENNReal.ofReal_one]
+
+private lemma support_unifIcc (a b : ℝ) (hab : a < b) :
+    (unifIcc a b hab).support = Icc a b := by
+  have hc0 : ENNReal.ofReal (b - a)⁻¹ ≠ 0 :=
+    ENNReal.ofReal_ne_zero_iff.mpr (inv_pos.mpr (sub_pos.mpr hab))
+  rw [unifIcc, support_smul_eq hc0, support_volume_restrict_Icc hab]
+
+private lemma unifIcc_compl_eq_zero (a b : ℝ) (hab : a < b) :
+    (unifIcc a b hab) (Icc a b)ᶜ = 0 := by
+  rw [unifIcc, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul,
+    Measure.restrict_apply measurableSet_Icc.compl, compl_inter_self, measure_empty, mul_zero]
+
+private lemma integral_unifIcc {a b : ℝ} (hab : a < b) {f : ℝ → ℝ} :
+    ∫ x, f x ∂(unifIcc a b hab) = (b - a)⁻¹ * ∫ x in a..b, f x := by
+  have : IsFiniteMeasure (volume.restrict (Icc a b)) :=
+    ⟨by rw [Measure.restrict_apply_univ, Real.volume_Icc]; exact ENNReal.ofReal_lt_top⟩
+  rw [unifIcc, integral_smul_measure,
+    ENNReal.toReal_ofReal (inv_nonneg.mpr (sub_nonneg.mpr hab.le)),
+    smul_eq_mul, MeasureTheory.integral_Icc_eq_integral_Ioc,
+    intervalIntegral.integral_of_le hab.le]
+
+private lemma integral_unifIcc_id {a b : ℝ} (hab : a < b) :
+    ∫ x, x ∂(unifIcc a b hab) = (a + b) / 2 := by
+  rw [integral_unifIcc hab (f := fun x ↦ x)]
+  have hftc : ∫ x in a..b, x = b ^ 2 / 2 - a ^ 2 / 2 :=
+    intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun t : ℝ ↦ t ^ 2 / 2)
+      (fun x _ ↦ by simpa using ((hasDerivAt_pow 2 x).div_const 2))
+      (continuous_id.intervalIntegrable a b)
+  rw [hftc]
+  have hne : b - a ≠ 0 := sub_ne_zero.mpr hab.ne'
+  field_simp; ring
+
+private lemma integral_unifIcc_sq_sub {a b : ℝ} (hab : a < b) (c : ℝ) :
+    ∫ x, (x - c) ^ 2 ∂(unifIcc a b hab) =
+      ((b - c) ^ 3 - (a - c) ^ 3) / (3 * (b - a)) := by
+  have hcont : Continuous (fun x : ℝ ↦ (x - c) ^ 2) := (continuous_id.sub continuous_const).pow 2
+  rw [integral_unifIcc hab]
+  have hftc : ∫ x in a..b, (x - c) ^ 2 = (b - c) ^ 3 / 3 - (a - c) ^ 3 / 3 :=
+    intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun t : ℝ ↦ (t - c) ^ 3 / 3)
+      (fun x _ ↦ by
+        have h1 : HasDerivAt (fun t : ℝ ↦ t - c) 1 x := by simpa using (hasDerivAt_id x).sub_const c
+        have h2 : HasDerivAt (fun t : ℝ ↦ (t - c) ^ 3 / 3) (↑3 * (x - c) ^ (3 - 1) * 1 / 3) x := by
+          simpa [Function.comp_def] using ((hasDerivAt_pow 3 (x - c)).comp x h1).div_const 3
+        refine h2.congr_deriv ?_
+        norm_num)
+      (hcont.intervalIntegrable a b)
+  rw [hftc]
+  have hne : b - a ≠ 0 := sub_ne_zero.mpr hab.ne'
+  field_simp
+
+private lemma integrable_unifIcc {a b : ℝ} (hab : a < b) {f : ℝ → ℝ} (hf : Continuous f) :
+    Integrable f (unifIcc a b hab) := by
+  have := isProbabilityMeasure_unifIcc a b hab
+  have hb : ∀ᵐ x ∂(unifIcc a b hab), ‖f x‖ ≤ sSup ((fun y ↦ ‖f y‖) '' Icc a b) := by
+    rw [ae_iff]
+    refine measure_mono_null (show {x | ¬‖f x‖ ≤ sSup ((fun y ↦ ‖f y‖) '' Icc a b)} ⊆ (Icc a b)ᶜ
+      from fun x hx hxIcc ↦
+        hx (le_csSup (isCompact_Icc.image hf.norm).bddAbove ⟨x, hxIcc, rfl⟩))
+      (unifIcc_compl_eq_zero a b hab)
+  exact Integrable.of_bound hf.aestronglyMeasurable _ hb
+
+private def clampIcc (a b x : ℝ) : ℝ := max a (min b x)
+
+private lemma clampIcc_mem {a b : ℝ} (hab : a ≤ b) (x : ℝ) : clampIcc a b x ∈ Icc a b :=
+  ⟨le_max_left _ _, max_le hab (min_le_left _ _)⟩
+
+private lemma measurable_clampIcc (a b : ℝ) : Measurable (clampIcc a b) :=
+  measurable_const.max (measurable_const.min measurable_id)
+
+private lemma clampIcc_eq_self {a b x : ℝ} (hx : x ∈ Icc a b) : clampIcc a b x = x := by
+  rw [clampIcc, min_eq_right hx.2, max_eq_right hx.1]
+
+private lemma map_clamp_fst_prod {ν₀ ν₁ : Measure ℝ} [IsProbabilityMeasure ν₁] {a b : ℝ}
+    (hnull : ν₀ (Icc a b)ᶜ = 0) :
+    (ν₀.prod ν₁).map (fun ω : ℝ × ℝ ↦ clampIcc a b ω.1) = ν₀ := by
+  have hae : (fun ω : ℝ × ℝ ↦ clampIcc a b ω.1) =ᵐ[ν₀.prod ν₁] Prod.fst := by
+    rw [Filter.EventuallyEq, ae_iff]
+    have hpre : Prod.fst ⁻¹' (Icc a b)ᶜ = (Icc a b)ᶜ ×ˢ (univ : Set ℝ) := by ext ⟨x, y⟩; simp
+    refine measure_mono_null (show _ ⊆ Prod.fst ⁻¹' (Icc a b)ᶜ from
+      fun ω hω hx ↦ hω (clampIcc_eq_self hx)) ?_
+    rw [hpre, Measure.prod_prod, hnull, zero_mul]
+  rw [Measure.map_congr hae, Measure.map_fst_prod, measure_univ, one_smul]
+
+private lemma map_clamp_snd_prod {ν₀ ν₁ : Measure ℝ} [IsProbabilityMeasure ν₀]
+    [IsProbabilityMeasure ν₁] {a b : ℝ} (hnull : ν₁ (Icc a b)ᶜ = 0) :
+    (ν₀.prod ν₁).map (fun ω : ℝ × ℝ ↦ clampIcc a b ω.2) = ν₁ := by
+  have hae : (fun ω : ℝ × ℝ ↦ clampIcc a b ω.2) =ᵐ[ν₀.prod ν₁] Prod.snd := by
+    rw [Filter.EventuallyEq, ae_iff]
+    have hpre : Prod.snd ⁻¹' (Icc a b)ᶜ = (univ : Set ℝ) ×ˢ (Icc a b)ᶜ := by ext ⟨x, y⟩; simp
+    refine measure_mono_null (show _ ⊆ Prod.snd ⁻¹' (Icc a b)ᶜ from
+      fun ω hω hx ↦ hω (clampIcc_eq_self hx)) ?_
+    rw [hpre, Measure.prod_prod, hnull, mul_zero]
+  rw [Measure.map_congr hae, Measure.map_snd_prod, measure_univ, one_smul]
+
+private lemma integral_prod_clamp_fst {ν₀ ν₁ : Measure ℝ} [IsProbabilityMeasure ν₁] {a b : ℝ}
+    (hnull : ν₀ (Icc a b)ᶜ = 0) {f : ℝ → ℝ} (hf : Continuous f) :
+    ∫ ω : ℝ × ℝ, f (clampIcc a b ω.1) ∂(ν₀.prod ν₁) = ∫ x, f x ∂ν₀ := by
+  have h := integral_map (μ := ν₀.prod ν₁) (φ := fun ω : ℝ × ℝ ↦ clampIcc a b ω.1)
+    ((measurable_clampIcc a b).comp measurable_fst).aemeasurable hf.aestronglyMeasurable
+  exact h.symm.trans (by rw [map_clamp_fst_prod hnull])
+
+private lemma integral_prod_clamp_snd {ν₀ ν₁ : Measure ℝ} [IsProbabilityMeasure ν₀]
+    [IsProbabilityMeasure ν₁] {a b : ℝ} (hnull : ν₁ (Icc a b)ᶜ = 0) {f : ℝ → ℝ}
+    (hf : Continuous f) :
+    ∫ ω : ℝ × ℝ, f (clampIcc a b ω.2) ∂(ν₀.prod ν₁) = ∫ x, f x ∂ν₁ := by
+  have h := integral_map (μ := ν₀.prod ν₁) (φ := fun ω : ℝ × ℝ ↦ clampIcc a b ω.2)
+    ((measurable_clampIcc a b).comp measurable_snd).aemeasurable hf.aestronglyMeasurable
+  exact h.symm.trans (by rw [map_clamp_snd_prod hnull])
+
+private def appCMarginal0 : Measure ℝ :=
+  (1 / 4 : ENNReal) • unifIcc 1 5 (by norm_num) + (3 / 4 : ENNReal) • unifIcc 2 4 (by norm_num)
+
+private instance instIsProbabilityMeasureAppCMarginal0 :
+    IsProbabilityMeasure appCMarginal0 := by
+  have := isProbabilityMeasure_unifIcc 1 5 (by norm_num)
+  have := isProbabilityMeasure_unifIcc 2 4 (by norm_num)
+  constructor
+  rw [appCMarginal0, FunLike.coe_add, Pi.add_apply, FunLike.coe_smul, FunLike.coe_smul,
+    Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul, measure_univ, measure_univ,
+    mul_one, mul_one, ← ENNReal.add_div,
+    show (1 : ENNReal) + 3 = 4 by norm_num, ENNReal.div_self (by norm_num) (by norm_num)]
+
+private lemma appCMarginal0_compl_eq_zero : appCMarginal0 (Icc (1 : ℝ) 5)ᶜ = 0 := by
+  have h1 := unifIcc_compl_eq_zero 1 5 (by norm_num)
+  have h2 : (unifIcc 2 4 (by norm_num)) (Icc (1 : ℝ) 5)ᶜ = 0 :=
+    measure_mono_null (compl_subset_compl.mpr (Icc_subset_Icc (by norm_num) (by norm_num)))
+      (unifIcc_compl_eq_zero 2 4 (by norm_num))
+  rw [appCMarginal0, FunLike.coe_add, Pi.add_apply, FunLike.coe_smul, FunLike.coe_smul,
+    Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul, h1, h2, mul_zero, mul_zero, add_zero]
+
+private lemma appCMarginal0_support_eq : appCMarginal0.support = Icc (1 : ℝ) 5 := by
+  rw [appCMarginal0, Measure.support_add,
+    support_smul_eq (by norm_num), support_smul_eq (by norm_num),
+    support_unifIcc 1 5 (by norm_num), support_unifIcc 2 4 (by norm_num)]
+  exact union_eq_left.mpr (Icc_subset_Icc (by norm_num) (by norm_num))
+
+private lemma integral_appCMarginal0 {f : ℝ → ℝ} (hf : Continuous f) :
+    ∫ x, f x ∂appCMarginal0 =
+      (1 / 4 : ℝ) * (∫ x, f x ∂(unifIcc 1 5 (by norm_num))) +
+        (3 / 4 : ℝ) * (∫ x, f x ∂(unifIcc 2 4 (by norm_num))) := by
+  have := isProbabilityMeasure_unifIcc 1 5 (by norm_num)
+  have := isProbabilityMeasure_unifIcc 2 4 (by norm_num)
+  have : IsFiniteMeasure ((1 / 4 : ENNReal) • unifIcc 1 5 (by norm_num)) := by
+    constructor
+    rw [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, measure_univ, mul_one]
+    exact ENNReal.div_lt_top (by norm_num) (by norm_num)
+  have : IsFiniteMeasure ((3 / 4 : ENNReal) • unifIcc 2 4 (by norm_num)) := by
+    constructor
+    rw [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, measure_univ, mul_one]
+    exact ENNReal.div_lt_top (by norm_num) (by norm_num)
+  have hint1 : Integrable f ((1 / 4 : ENNReal) • unifIcc 1 5 (by norm_num)) :=
+    (integrable_unifIcc (by norm_num) hf).smul_measure
+      (ENNReal.div_ne_top (by norm_num) (by norm_num))
+  have hint2 : Integrable f ((3 / 4 : ENNReal) • unifIcc 2 4 (by norm_num)) :=
+    (integrable_unifIcc (by norm_num) hf).smul_measure
+      (ENNReal.div_ne_top (by norm_num) (by norm_num))
+  rw [appCMarginal0, integral_add_measure hint1 hint2, integral_smul_measure,
+    integral_smul_measure, smul_eq_mul, smul_eq_mul,
+    show (1 / 4 : ENNReal).toReal = (1 / 4 : ℝ) by norm_num,
+    show (3 / 4 : ENNReal).toReal = (3 / 4 : ℝ) by norm_num]
+
+private abbrev appCMarginal1 : Measure ℝ := unifIcc 8 12 (by norm_num)
+
+/-- Atomless product probability measure on `ℝ × ℝ` with full topological support `[1, 5] × [8, 12]`
+for the Appendix C counterexample (`acc_draft.tex`, line 733). -/
+def appCFullSupportMeasure : Measure (ℝ × ℝ) :=
+  appCMarginal0.prod appCMarginal1
+
+instance instIsProbabilityMeasureAppCFullSupportMeasure :
+    IsProbabilityMeasure appCFullSupportMeasure :=
+  have := isProbabilityMeasure_unifIcc 8 12 (by norm_num)
+  by unfold appCFullSupportMeasure; infer_instance
+
+/-- Continuous full-support `N = 2` demand model (`μ = (3, 10)`, `Δ = 2`) where `w₀` has law
+`(1/4) Unif[1, 5] + (3/4) Unif[2, 4]` and `w₁ ~ Unif[8, 12]`, so each `w_k` has full topological
+support `[μ_k - Δ, μ_k + Δ]`. -/
+def appCFullSupportDemand : DemandModel 2 (ℝ × ℝ) appCFullSupportMeasure where
+  demand k ω := if k.val = 0 then clampIcc 1 5 ω.1 else clampIcc 8 12 ω.2
+  mean k := if k.val = 0 then 3 else 10
+  delta := 2
+  measurable_demand k := by
+    by_cases hk : k.val = 0
+    · simp only [hk, ↓reduceIte]; exact (measurable_clampIcc 1 5).comp measurable_fst
+    · simp only [hk, ↓reduceIte]; exact (measurable_clampIcc 8 12).comp measurable_snd
+  delta_nonneg := by norm_num
+  mean_sub_delta_pos k := by fin_cases k <;> norm_num
+  integral_demand k := by
+    have := isProbabilityMeasure_unifIcc 8 12 (by norm_num)
+    have hid : Continuous (fun x : ℝ ↦ x) := continuous_id
+    have h812 : appCMarginal1 (Icc (8 : ℝ) 12)ᶜ = 0 := unifIcc_compl_eq_zero 8 12 (by norm_num)
+    fin_cases k
+    · change ∫ ω : ℝ × ℝ, (fun x : ℝ ↦ x) (clampIcc 1 5 ω.1) ∂appCFullSupportMeasure = 3
+      rw [appCFullSupportMeasure,
+        integral_prod_clamp_fst appCMarginal0_compl_eq_zero hid,
+        integral_appCMarginal0 hid, integral_unifIcc_id, integral_unifIcc_id]
+      norm_num
+    · change ∫ ω : ℝ × ℝ, (fun x : ℝ ↦ x) (clampIcc 8 12 ω.2) ∂appCFullSupportMeasure = 10
+      rw [appCFullSupportMeasure, integral_prod_clamp_snd h812 hid, integral_unifIcc_id]; norm_num
+  demand_mem_Icc k ω := by
+    fin_cases k <;> dsimp
+    · simpa [show (3 : ℝ) - 2 = 1 by norm_num, show (3 : ℝ) + 2 = 5 by norm_num] using
+        clampIcc_mem (by norm_num : (1 : ℝ) ≤ 5) ω.1
+    · simpa [show (10 : ℝ) - 2 = 8 by norm_num, show (10 : ℝ) + 2 = 12 by norm_num] using
+        clampIcc_mem (by norm_num : (8 : ℝ) ≤ 12) ω.2
+
+/-- Each period demand in `appCFullSupportDemand` has literal full topological support
+`[μ_k - Δ, μ_k + Δ]`. -/
+theorem appCFullSupportDemand_support_eq (k : Fin 2) :
+    (appCFullSupportMeasure.map (appCFullSupportDemand.demand k)).support =
+      Icc (appCFullSupportDemand.mean k - appCFullSupportDemand.delta)
+        (appCFullSupportDemand.mean k + appCFullSupportDemand.delta) := by
+  have := isProbabilityMeasure_unifIcc 8 12 (by norm_num)
+  have h812 : appCMarginal1 (Icc (8 : ℝ) 12)ᶜ = 0 := unifIcc_compl_eq_zero 8 12 (by norm_num)
+  fin_cases k
+  · change (appCFullSupportMeasure.map (appCFullSupportDemand.demand 0)).support =
+      Set.Icc ((3 : ℝ) - 2) (3 + 2)
+    have hmap : appCFullSupportMeasure.map (appCFullSupportDemand.demand 0) = appCMarginal0 := by
+      change appCFullSupportMeasure.map (fun ω : ℝ × ℝ ↦ clampIcc 1 5 ω.1) = appCMarginal0
+      exact map_clamp_fst_prod appCMarginal0_compl_eq_zero
+    rw [hmap, appCMarginal0_support_eq]; norm_num
+  · change (appCFullSupportMeasure.map (appCFullSupportDemand.demand 1)).support =
+      Set.Icc ((10 : ℝ) - 2) (10 + 2)
+    have hmap : appCFullSupportMeasure.map (appCFullSupportDemand.demand 1) = appCMarginal1 := by
+      change appCFullSupportMeasure.map (fun ω : ℝ × ℝ ↦ clampIcc 8 12 ω.2) = appCMarginal1
+      exact map_clamp_snd_prod h812
+    rw [hmap, support_unifIcc 8 12 (by norm_num)]; norm_num
+
+/-- On `appCFullSupportDemand` (continuous full support on `[1, 5]` and `[8, 12]`, `G(x) = x²`),
+`optimalExpectedCost G appCFullSupportDemand 0 ≤ 1357 / 12 < 1358 / 12`, refuting the intermediate
+Appendix C inequality `acc_draft.tex:733` even under full continuous support. -/
+theorem appCFullSupport_refutes_intermediate_lower_bound :
+    let G : ℝ → ℝ := fun x ↦ x ^ 2
+    optimalExpectedCost G appCFullSupportDemand 0 ≤ 1357 / 12 ∧
+      (2 : ℝ) * (∫ ω, G ((appCFullSupportDemand.mean 0 + appCFullSupportDemand.delta +
+        appCFullSupportDemand.demand 1 ω) / 2) ∂appCFullSupportMeasure) = 1358 / 12 ∧
+      optimalExpectedCost G appCFullSupportDemand 0 <
+        (2 : ℝ) * (∫ ω, G ((appCFullSupportDemand.mean 0 + appCFullSupportDemand.delta +
+          appCFullSupportDemand.demand 1 ω) / 2) ∂appCFullSupportMeasure) := by
+  have hord1 (w0 : ℝ) (hw0 : 1 ≤ w0) :
+      appCOptimalPolicy.act 1 (15 / 2 - w0) = 9 / 2 + w0 := by
+    have hle : 0 ≤ 12 - (15 / 2 - w0) := by linarith
+    change max 0 (12 - (15 / 2 - w0)) = 9 / 2 + w0
+    rw [max_eq_right hle]; ring
+  have hfeas : appCOptimalPolicy.IsFeasible appCFullSupportDemand 0 := by
+    rw [Policy.isFeasible_iff]
+    intro w hw m
+    have hw0 := (appCFullSupportDemand.mem_supportBox_iff w).mp hw 0
+    have hw1 := (appCFullSupportDemand.mem_supportBox_iff w).mp hw 1
+    simp only [appCFullSupportDemand] at hw0 hw1
+    norm_num at hw0 hw1
+    have hst0 : appCOptimalPolicy.state 0 w (0 : Fin 2).castSucc = 0 := Policy.state_zero _ _ _
+    have hst1 : appCOptimalPolicy.state 0 w (0 : Fin 2).succ = 15 / 2 - w 0 := by
+      rw [Policy.state_succ, hst0, appCOptimalPolicy]; norm_num
+    have hst2 : appCOptimalPolicy.state 0 w (1 : Fin 2).succ = 12 - w 1 := by
+      have hcast : (1 : Fin 2).castSucc = (0 : Fin 2).succ := rfl
+      rw [Policy.state_succ, hcast, hst1, hord1 (w 0) hw0.1]; ring
+    fin_cases m
+    · exact le_of_eq hst0.symm
+    · change 0 ≤ appCOptimalPolicy.state 0 w (0 : Fin 2).succ; rw [hst1]; linarith [hw0.2]
+    · change 0 ≤ appCOptimalPolicy.state 0 w (1 : Fin 2).succ; rw [hst2]; linarith [hw1.2]
+  have hint : ∀ k : Fin 2, Integrable (fun ω ↦
+      (appCOptimalPolicy.order 0 (fun j ↦ appCFullSupportDemand.demand j ω) k) ^ 2)
+      appCFullSupportMeasure := by
+    intro k
+    refine Integrable.of_bound
+      ((appCOptimalPolicy.measurable_order appCFullSupportDemand 0 k).pow_const
+        2).aestronglyMeasurable
+      ((12 : ℝ) ^ 2) (Filter.Eventually.of_forall fun ω ↦ ?_)
+    have hw0 := appCFullSupportDemand.demand_mem_Icc 0 ω
+    simp only [appCFullSupportDemand] at hw0; norm_num at hw0
+    rcases k with ⟨_ | k, hk⟩
+    · have h0eq : (⟨0, hk⟩ : Fin 2) = 0 := rfl
+      rw [h0eq]
+      have hord : appCOptimalPolicy.order 0 (fun j ↦ appCFullSupportDemand.demand j ω) 0 =
+          15 / 2 := by
+        rw [Policy.order_apply, appCOptimalPolicy]; norm_num
+      rw [hord, Real.norm_eq_abs, abs_of_nonneg (by positivity)]; norm_num
+    · have hk0 : k = 0 := by omega
+      subst hk0
+      have h1eq : (⟨1, hk⟩ : Fin 2) = 1 := rfl
+      rw [h1eq]
+      have hst1 : appCOptimalPolicy.state 0 (fun j ↦ appCFullSupportDemand.demand j ω)
+          (0 : Fin 2).succ = 15 / 2 - appCFullSupportDemand.demand 0 ω := by
+        rw [Policy.state_succ, show (0 : Fin 2).castSucc = 0 from rfl, Policy.state_zero,
+          appCOptimalPolicy]; norm_num
+      have hord : appCOptimalPolicy.order 0 (fun j ↦ appCFullSupportDemand.demand j ω) 1 =
+          9 / 2 + appCFullSupportDemand.demand 0 ω := by
+        have hcast : (1 : Fin 2).castSucc = (0 : Fin 2).succ := rfl
+        rw [Policy.order_apply, hcast, hst1]
+        exact hord1 _ (by simpa [appCFullSupportDemand] using hw0.1)
+      rw [hord, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+      simp [appCFullSupportDemand] at hw0 ⊢
+      nlinarith [hw0.2]
+  have hcost : appCOptimalPolicy.expectedCost (fun x ↦ x ^ 2) appCFullSupportDemand 0 =
+      1357 / 12 := by
+    rw [Policy.expectedCost_def, Fin.sum_univ_two]
+    have h0 : ∀ ω, (appCOptimalPolicy.order 0 (fun j ↦ appCFullSupportDemand.demand j ω) 0) ^ 2 =
+        225 / 4 := fun ω ↦ by
+      rw [Policy.order_apply, appCOptimalPolicy]; norm_num
+    have h1 : ∀ ω, (appCOptimalPolicy.order 0 (fun j ↦ appCFullSupportDemand.demand j ω) 1) ^ 2 =
+        (9 / 2 + appCFullSupportDemand.demand 0 ω) ^ 2 := fun ω ↦ by
+      have hw0 := appCFullSupportDemand.demand_mem_Icc 0 ω
+      simp only [appCFullSupportDemand] at hw0; norm_num at hw0
+      have hst1 : appCOptimalPolicy.state 0 (fun j ↦ appCFullSupportDemand.demand j ω)
+          (0 : Fin 2).succ = 15 / 2 - appCFullSupportDemand.demand 0 ω := by
+        rw [Policy.state_succ, show (0 : Fin 2).castSucc = 0 from rfl, Policy.state_zero,
+          appCOptimalPolicy]; norm_num
+      have hcast : (1 : Fin 2).castSucc = (0 : Fin 2).succ := rfl
+      rw [Policy.order_apply, hcast, hst1]
+      congr 1
+      exact hord1 _ (by simpa [appCFullSupportDemand] using hw0.1)
+    simp_rw [h0, h1, integral_const, probReal_univ, one_smul]
+    have hm0 : ∫ ω, (appCFullSupportDemand.demand 0 ω - 3) ∂appCFullSupportMeasure = 0 := by
+      simpa [appCFullSupportDemand] using appCFullSupportDemand.integral_demand_sub_mean 0
+    have hsq0 : ∫ ω, (appCFullSupportDemand.demand 0 ω - 3) ^ 2 ∂appCFullSupportMeasure =
+        7 / 12 := by
+      change ∫ ω : ℝ × ℝ, (clampIcc 1 5 ω.1 - 3) ^ 2 ∂appCFullSupportMeasure = 7 / 12
+      have hcont : Continuous (fun x : ℝ ↦ (x - 3) ^ 2) :=
+        (continuous_id.sub continuous_const).pow 2
+      have := isProbabilityMeasure_unifIcc 8 12 (by norm_num)
+      rw [appCFullSupportMeasure, appCMarginal1,
+        integral_prod_clamp_fst appCMarginal0_compl_eq_zero hcont,
+        integral_appCMarginal0 hcont, integral_unifIcc_sq_sub, integral_unifIcc_sq_sub]
+      norm_num
+    have hi1 : Integrable (fun _ : ℝ × ℝ ↦ (15 / 2 : ℝ) ^ 2) appCFullSupportMeasure :=
+      integrable_const _
+    have hi2 : Integrable (fun ω ↦ 15 * (appCFullSupportDemand.demand 0 ω - 3))
+        appCFullSupportMeasure :=
+      ((appCFullSupportDemand.integrable_demand 0).sub (integrable_const 3)).const_mul 15
+    have hi3 : Integrable (fun ω ↦ (appCFullSupportDemand.demand 0 ω - 3) ^ 2)
+        appCFullSupportMeasure := by
+      simpa [appCFullSupportDemand] using appCFullSupportDemand.integrable_sq_demand_sub_mean 0
+    have hi12 : Integrable
+        (fun ω ↦ (15 / 2 : ℝ) ^ 2 + 15 * (appCFullSupportDemand.demand 0 ω - 3))
+        appCFullSupportMeasure := hi1.add hi2
+    have hid : ∀ ω, (9 / 2 + appCFullSupportDemand.demand 0 ω) ^ 2 =
+        (15 / 2) ^ 2 + 15 * (appCFullSupportDemand.demand 0 ω - 3) +
+          (appCFullSupportDemand.demand 0 ω - 3) ^ 2 := fun ω ↦ by ring
+    simp_rw [hid]
+    rw [integral_add hi12 hi3, integral_add hi1 hi2, integral_const, probReal_univ, one_smul,
+      integral_const_mul, hm0, hsq0]
+    norm_num
+  have hrhs : (2 : ℝ) * (∫ ω, ((appCFullSupportDemand.mean 0 + appCFullSupportDemand.delta +
+      appCFullSupportDemand.demand 1 ω) / 2) ^ 2 ∂appCFullSupportMeasure) = 1358 / 12 := by
+    have hm1 : ∫ ω, (appCFullSupportDemand.demand 1 ω - 10) ∂appCFullSupportMeasure = 0 := by
+      simpa [appCFullSupportDemand] using appCFullSupportDemand.integral_demand_sub_mean 1
+    have hsq1 : ∫ ω, (appCFullSupportDemand.demand 1 ω - 10) ^ 2 ∂appCFullSupportMeasure =
+        4 / 3 := by
+      change ∫ ω : ℝ × ℝ, (clampIcc 8 12 ω.2 - 10) ^ 2 ∂appCFullSupportMeasure = 4 / 3
+      have hcont : Continuous (fun x : ℝ ↦ (x - 10) ^ 2) :=
+        (continuous_id.sub continuous_const).pow 2
+      have := isProbabilityMeasure_unifIcc 8 12 (by norm_num)
+      have h812 : appCMarginal1 (Icc (8 : ℝ) 12)ᶜ = 0 := unifIcc_compl_eq_zero 8 12 (by norm_num)
+      rw [appCFullSupportMeasure, integral_prod_clamp_snd h812 hcont, integral_unifIcc_sq_sub]
+      norm_num
+    have hi1 : Integrable (fun _ : ℝ × ℝ ↦ (15 / 2 : ℝ) ^ 2) appCFullSupportMeasure :=
+      integrable_const _
+    have hi2 : Integrable (fun ω ↦ (15 / 2) * (appCFullSupportDemand.demand 1 ω - 10))
+        appCFullSupportMeasure :=
+      ((appCFullSupportDemand.integrable_demand 1).sub (integrable_const 10)).const_mul (15 / 2)
+    have hi3 : Integrable (fun ω ↦ (1 / 4) * (appCFullSupportDemand.demand 1 ω - 10) ^ 2)
+        appCFullSupportMeasure := by
+      simpa [appCFullSupportDemand] using
+        (appCFullSupportDemand.integrable_sq_demand_sub_mean 1).const_mul (1 / 4)
+    have hi12 : Integrable (fun ω ↦ (15 / 2 : ℝ) ^ 2 +
+        (15 / 2) * (appCFullSupportDemand.demand 1 ω - 10)) appCFullSupportMeasure := hi1.add hi2
+    have hid : ∀ ω, ((appCFullSupportDemand.mean 0 + appCFullSupportDemand.delta +
+        appCFullSupportDemand.demand 1 ω) / 2) ^ 2 =
+        (15 / 2) ^ 2 + (15 / 2) * (appCFullSupportDemand.demand 1 ω - 10) +
+          (1 / 4) * (appCFullSupportDemand.demand 1 ω - 10) ^ 2 := fun ω ↦ by
+      simp [appCFullSupportDemand]; ring
+    simp_rw [hid]
+    rw [integral_add hi12 hi3, integral_add hi1 hi2, integral_const, probReal_univ, one_smul,
+      integral_const_mul, integral_const_mul, hm1, hsq1]
+    norm_num
+  have hle : optimalExpectedCost (fun x ↦ x ^ 2) appCFullSupportDemand 0 ≤ 1357 / 12 :=
+    (optimalExpectedCost_le sqCost_isConvexOrderCost appCFullSupportDemand hfeas hint).trans_eq
+      hcost
+  dsimp only
+  rw [hrhs]
+  exact ⟨hle, rfl, by linarith⟩
+
+/-- Even when every period demand `w_k` is required to have full topological support
+`(P.map (D.demand k)).support = [μ_k - Δ, μ_k + Δ]`, the intermediate Appendix C inequality
+(`acc_draft.tex`, line 733) is false. -/
+theorem appC_intermediate_lower_bound_false_fullSupport :
+    ¬ (∀ (N : ℕ) (hN : 0 < N) (Ω : Type) [MeasurableSpace Ω] (P : Measure Ω)
+        [IsProbabilityMeasure P] (G : ℝ → ℝ) (D : DemandModel N Ω P),
+        IsConvexOrderCost G →
+        (∀ k : Fin N, (P.map (D.demand k)).support =
+          Icc (D.mean k - D.delta) (D.mean k + D.delta)) →
+        (N : ℝ) * (∫ ω, G ((D.mean ⟨0, hN⟩ + D.delta +
+          ∑ k ∈ Finset.univ.filter (fun k : Fin N ↦ 0 < k.val), D.demand k ω) / N) ∂P) ≤
+          optimalExpectedCost G D 0) := by
+  intro h
+  have hle := h 2 (by norm_num) (ℝ × ℝ) appCFullSupportMeasure (fun x ↦ x ^ 2)
+    appCFullSupportDemand sqCost_isConvexOrderCost appCFullSupportDemand_support_eq
+  have hfilt : Finset.univ.filter (fun k : Fin 2 ↦ 0 < k.val) = {1} := by
+    ext k; fin_cases k <;> simp
+  rw [hfilt] at hle
+  simp only [Finset.sum_singleton] at hle
+  obtain ⟨_, _, hlt⟩ := appCFullSupport_refutes_intermediate_lower_bound
+  change _ ≤ optimalExpectedCost (fun x ↦ x ^ 2) appCFullSupportDemand 0 at hle
+  exact absurd hlt (not_lt.mpr (by simpa using hle))
+
+private abbrev thm3Marginal0 : Measure ℝ := unifIcc 1 3 (by norm_num)
+private abbrev thm3Marginal1 : Measure ℝ := unifIcc 9 11 (by norm_num)
+
+/-- Product probability measure `Unif[1, 3] ⊗ Unif[9, 11]` on `ℝ × ℝ` for a continuous
+full-support `Δ = 1 > 0` refutation of literal Theorem 3 paired with Algorithm 2. -/
+def thm3FullSupportMeasure : Measure (ℝ × ℝ) :=
+  thm3Marginal0.prod thm3Marginal1
+
+instance instIsProbabilityMeasureThm3FullSupportMeasure :
+    IsProbabilityMeasure thm3FullSupportMeasure :=
+  have := isProbabilityMeasure_unifIcc 1 3 (by norm_num)
+  have := isProbabilityMeasure_unifIcc 9 11 (by norm_num)
+  by unfold thm3FullSupportMeasure; infer_instance
+
+/-- Continuous full-support `N = 2` demand model (`μ = (2, 10)`, `Δ = 1 > 0`) with
+`w₀ ~ Unif[1, 3]` (`σ₀² = 1 / 3`) and `w₁ ~ Unif[9, 11]`. -/
+def thm3FullSupportDemand : DemandModel 2 (ℝ × ℝ) thm3FullSupportMeasure where
+  demand k ω := if k.val = 0 then clampIcc 1 3 ω.1 else clampIcc 9 11 ω.2
+  mean k := if k.val = 0 then 2 else 10
+  delta := 1
+  measurable_demand k := by
+    by_cases hk : k.val = 0
+    · simp only [hk, ↓reduceIte]; exact (measurable_clampIcc 1 3).comp measurable_fst
+    · simp only [hk, ↓reduceIte]; exact (measurable_clampIcc 9 11).comp measurable_snd
+  delta_nonneg := by norm_num
+  mean_sub_delta_pos k := by fin_cases k <;> norm_num
+  integral_demand k := by
+    have := isProbabilityMeasure_unifIcc 1 3 (by norm_num)
+    have := isProbabilityMeasure_unifIcc 9 11 (by norm_num)
+    have hid : Continuous (fun x : ℝ ↦ x) := continuous_id
+    have h13 : thm3Marginal0 (Icc (1 : ℝ) 3)ᶜ = 0 := unifIcc_compl_eq_zero 1 3 (by norm_num)
+    have h911 : thm3Marginal1 (Icc (9 : ℝ) 11)ᶜ = 0 := unifIcc_compl_eq_zero 9 11 (by norm_num)
+    fin_cases k
+    · change ∫ ω : ℝ × ℝ, (fun x : ℝ ↦ x) (clampIcc 1 3 ω.1) ∂thm3FullSupportMeasure = 2
+      rw [thm3FullSupportMeasure, integral_prod_clamp_fst h13 hid, integral_unifIcc_id]; norm_num
+    · change ∫ ω : ℝ × ℝ, (fun x : ℝ ↦ x) (clampIcc 9 11 ω.2) ∂thm3FullSupportMeasure = 10
+      rw [thm3FullSupportMeasure, integral_prod_clamp_snd h911 hid, integral_unifIcc_id]; norm_num
+  demand_mem_Icc k ω := by
+    fin_cases k <;> dsimp
+    · simpa [show (2 : ℝ) - 1 = 1 by norm_num, show (2 : ℝ) + 1 = 3 by norm_num] using
+        clampIcc_mem (by norm_num : (1 : ℝ) ≤ 3) ω.1
+    · simpa [show (10 : ℝ) - 1 = 9 by norm_num, show (10 : ℝ) + 1 = 11 by norm_num] using
+        clampIcc_mem (by norm_num : (9 : ℝ) ≤ 11) ω.2
+
+/-- Each period demand in `thm3FullSupportDemand` has literal full topological support
+`[μ_k - Δ, μ_k + Δ]`. -/
+theorem thm3FullSupportDemand_support_eq (k : Fin 2) :
+    (thm3FullSupportMeasure.map (thm3FullSupportDemand.demand k)).support =
+      Icc (thm3FullSupportDemand.mean k - thm3FullSupportDemand.delta)
+        (thm3FullSupportDemand.mean k + thm3FullSupportDemand.delta) := by
+  have := isProbabilityMeasure_unifIcc 1 3 (by norm_num)
+  have := isProbabilityMeasure_unifIcc 9 11 (by norm_num)
+  have h13 : thm3Marginal0 (Icc (1 : ℝ) 3)ᶜ = 0 := unifIcc_compl_eq_zero 1 3 (by norm_num)
+  have h911 : thm3Marginal1 (Icc (9 : ℝ) 11)ᶜ = 0 := unifIcc_compl_eq_zero 9 11 (by norm_num)
+  fin_cases k
+  · change (thm3FullSupportMeasure.map (thm3FullSupportDemand.demand 0)).support =
+      Set.Icc ((2 : ℝ) - 1) (2 + 1)
+    have hmap : thm3FullSupportMeasure.map (thm3FullSupportDemand.demand 0) = thm3Marginal0 := by
+      change thm3FullSupportMeasure.map (fun ω : ℝ × ℝ ↦ clampIcc 1 3 ω.1) = thm3Marginal0
+      exact map_clamp_fst_prod h13
+    rw [hmap, support_unifIcc 1 3 (by norm_num)]; norm_num
+  · change (thm3FullSupportMeasure.map (thm3FullSupportDemand.demand 1)).support =
+      Set.Icc ((10 : ℝ) - 1) (10 + 1)
+    have hmap : thm3FullSupportMeasure.map (thm3FullSupportDemand.demand 1) = thm3Marginal1 := by
+      change thm3FullSupportMeasure.map (fun ω : ℝ × ℝ ↦ clampIcc 9 11 ω.2) = thm3Marginal1
+      exact map_clamp_snd_prod h911
+    rw [hmap, support_unifIcc 9 11 (by norm_num)]; norm_num
+
+/-- Even for `Δ = 1 > 0` and atomless full-support distributions (`w₀ ~ Unif[1, 3]`,
+`w₁ ~ Unif[9, 11]`, `G(x) = x²`, `L = 2`), literal Theorem 3 paired with Algorithm 2
+(`lshPolicy`) and `loadShiftSpread` fails:
+`J_{π^h}(0) - J*(0) ≥ 49 / 2 > 1 / 3 = (L / 2)(S_u + σ₀²)`. -/
+theorem thm3FullSupport_refutes_theorem3_with_loadShiftSpread :
+    let G : ℝ → ℝ := fun x ↦ x ^ 2
+    let D := thm3FullSupportDemand
+    loadShiftSpread D.mean D.delta = 0 ∧
+      D.sumVarInit = 1 / 3 ∧
+      (lshPolicy D.mean D.delta).expectedCost G D 0 = 328 / 3 ∧
+      optimalExpectedCost G D 0 ≤ 509 / 6 ∧
+      (2 : ℝ) / 2 * (loadShiftSpread D.mean D.delta + D.sumVarInit) <
+        (lshPolicy D.mean D.delta).expectedCost G D 0 - optimalExpectedCost G D 0 := by
+  have hLS : loadShift thm3FullSupportDemand.mean thm3FullSupportDemand.delta 0 =
+      fun _ ↦ 13 / 2 := by
+    have hlt : shiftDemand thm3FullSupportDemand.mean thm3FullSupportDemand.delta 0 <
+        shiftDemand thm3FullSupportDemand.mean thm3FullSupportDemand.delta 1 := by
+      simp [shiftDemand_def, thm3FullSupportDemand]; norm_num
+    have hfin := loadShift_fin2_eq hlt
+    rw [loadShift_def] at hfin ⊢
+    rw [shiftDemand_zero_delta] at hfin
+    rw [hfin]
+    ext k
+    simp [shiftDemand_def, thm3FullSupportDemand]; norm_num
+  have hM : avgDemand thm3FullSupportDemand.mean thm3FullSupportDemand.delta = 13 / 2 := by
+    rw [avgDemand_def, Fin.sum_univ_two]
+    simp [thm3FullSupportDemand]; norm_num
+  have hSu : loadShiftSpread thm3FullSupportDemand.mean thm3FullSupportDemand.delta = 0 := by
+    rw [loadShiftSpread_def, hLS, hM, Fin.sum_univ_two]; norm_num
+  have hsq0 : ∫ ω, (thm3FullSupportDemand.demand 0 ω - 2) ^ 2 ∂thm3FullSupportMeasure = 1 / 3 := by
+    change ∫ ω : ℝ × ℝ, (clampIcc 1 3 ω.1 - 2) ^ 2 ∂thm3FullSupportMeasure = 1 / 3
+    have hcont : Continuous (fun x : ℝ ↦ (x - 2) ^ 2) := (continuous_id.sub continuous_const).pow 2
+    have := isProbabilityMeasure_unifIcc 1 3 (by norm_num)
+    have := isProbabilityMeasure_unifIcc 9 11 (by norm_num)
+    have h13 : thm3Marginal0 (Icc (1 : ℝ) 3)ᶜ = 0 := unifIcc_compl_eq_zero 1 3 (by norm_num)
+    rw [thm3FullSupportMeasure, integral_prod_clamp_fst h13 hcont, integral_unifIcc_sq_sub]
+    norm_num
+  have hvar : thm3FullSupportDemand.sumVarInit = 1 / 3 := by
+    rw [DemandModel.sumVarInit_def]
+    have hfilt : Finset.univ.filter (fun k : Fin 2 ↦ k.val + 1 < 2) = {0} := by
+      ext k; fin_cases k <;> simp
+    rw [hfilt, Finset.sum_singleton, thm3FullSupportDemand.var_eq_integral_sq_sub_mean]
+    simpa [thm3FullSupportDemand] using hsq0
+  have hshift_int (c : ℝ) :
+      ∫ ω, (c + thm3FullSupportDemand.demand 0 ω - 2) ^ 2 ∂thm3FullSupportMeasure =
+        c ^ 2 + 1 / 3 := by
+    have hi1 : Integrable (fun _ : ℝ × ℝ ↦ c ^ 2) thm3FullSupportMeasure := integrable_const _
+    have hi2 : Integrable (fun ω ↦ (2 * c) * (thm3FullSupportDemand.demand 0 ω - 2))
+        thm3FullSupportMeasure :=
+      ((thm3FullSupportDemand.integrable_demand 0).sub (integrable_const 2)).const_mul (2 * c)
+    have hi3 : Integrable (fun ω ↦ (thm3FullSupportDemand.demand 0 ω - 2) ^ 2)
+        thm3FullSupportMeasure := by
+      simpa [thm3FullSupportDemand] using thm3FullSupportDemand.integrable_sq_demand_sub_mean 0
+    have hi12 : Integrable (fun ω ↦ c ^ 2 + (2 * c) * (thm3FullSupportDemand.demand 0 ω - 2))
+        thm3FullSupportMeasure := hi1.add hi2
+    have hm0 : ∫ ω, (thm3FullSupportDemand.demand 0 ω - 2) ∂thm3FullSupportMeasure = 0 := by
+      simpa [thm3FullSupportDemand] using thm3FullSupportDemand.integral_demand_sub_mean 0
+    have hid : ∀ ω, (c + thm3FullSupportDemand.demand 0 ω - 2) ^ 2 =
+        c ^ 2 + (2 * c) * (thm3FullSupportDemand.demand 0 ω - 2) +
+          (thm3FullSupportDemand.demand 0 ω - 2) ^ 2 := fun ω ↦ by ring
+    simp_rw [hid]
+    rw [integral_add hi12 hi3, integral_add hi1 hi2, integral_const, probReal_univ, one_smul,
+      integral_const_mul, hm0, hsq0]
+    ring
+  have hLSH : (lshPolicy thm3FullSupportDemand.mean thm3FullSupportDemand.delta).expectedCost
+      (fun x ↦ x ^ 2) thm3FullSupportDemand 0 = 328 / 3 := by
+    rw [lshPolicy_expectedCost_eq (by norm_num)]
+    have hfilt : Finset.univ.filter (fun k : Fin 2 ↦ 0 < k.val) = {1} := by
+      ext k; fin_cases k <;> simp
+    rw [hfilt, Finset.sum_singleton]
+    have hb0 : thm3FullSupportDemand.mean ⟨0, by norm_num⟩ + thm3FullSupportDemand.delta = 3 := by
+      simp [thm3FullSupportDemand]; norm_num
+    have hb1 : lshBatch thm3FullSupportDemand.mean thm3FullSupportDemand.delta 1 = 10 := by
+      simp only [lshBatch_def]
+      have hne : (1 : Fin 2).val ≠ 0 := by decide
+      simp only [hne, ↓reduceDIte]
+      have hsum1 := loadShift_sum_eq
+        (fun j : Fin 1 ↦ thm3FullSupportDemand.mean ⟨j.val + 1, by omega⟩)
+      rw [Fin.sum_univ_one, Fin.sum_univ_one] at hsum1
+      simpa [thm3FullSupportDemand] using hsum1
+    rw [hb0, hb1]
+    have hm0 : thm3FullSupportDemand.mean ⟨0, by norm_num⟩ = 2 := by simp [thm3FullSupportDemand]
+    change (3 : ℝ) ^ 2 +
+      ∫ ω, ((10 : ℝ) + thm3FullSupportDemand.demand 0 ω -
+        thm3FullSupportDemand.mean ⟨0, by norm_num⟩) ^ 2 ∂thm3FullSupportMeasure = 328 / 3
+    rw [hm0, hshift_int 10]
+    norm_num
+  have hFull : (lshFullPolicy thm3FullSupportDemand.mean thm3FullSupportDemand.delta).expectedCost
+      (fun x ↦ x ^ 2) thm3FullSupportDemand 0 = 509 / 6 := by
+    rw [lshFullPolicy_expectedCost_eq (by norm_num)]
+    have hfilt : Finset.univ.filter (fun k : Fin 2 ↦ 0 < k.val) = {1} := by
+      ext k; fin_cases k <;> simp
+    rw [hfilt, Finset.sum_singleton, hLS]
+    have hm0 : thm3FullSupportDemand.mean ⟨0, by norm_num⟩ = 2 := by simp [thm3FullSupportDemand]
+    change (13 / 2 : ℝ) ^ 2 +
+      ∫ ω, (13 / 2 + thm3FullSupportDemand.demand 0 ω -
+        thm3FullSupportDemand.mean ⟨0, by norm_num⟩) ^ 2 ∂thm3FullSupportMeasure = 509 / 6
+    rw [hm0, hshift_int (13 / 2)]
+    norm_num
+  have hopt_le : optimalExpectedCost (fun x ↦ x ^ 2) thm3FullSupportDemand 0 ≤ 509 / 6 :=
+    (optimalExpectedCost_le sqCost_isConvexOrderCost thm3FullSupportDemand
+      (lshFullPolicy_feasible thm3FullSupportDemand)
+      (lshFullPolicy_integrable_cost sqCost_isConvexOrderCost thm3FullSupportDemand)).trans_eq hFull
+  dsimp only
+  exact ⟨hSu, hvar, hLSH, hopt_le, by linarith⟩
 
 end Papers.arxiv_2510_03448

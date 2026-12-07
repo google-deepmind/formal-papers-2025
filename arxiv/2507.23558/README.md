@@ -1,5 +1,7 @@
 # Convergence Rates of Newton's Method for Strongly Self-Concordant Minimization (`arXiv:2507.23558v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of *Convergence rates of Newton's method for
 strongly self-concordant minimization* by Nick Tsipinakis and Panos Parpas (`arXiv:2507.23558v1`).
 

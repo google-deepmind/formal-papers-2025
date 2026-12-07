@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hongze Tan, Yuchen Li, "Improving DAPO from
-   a Mixed-Policy Perspective", arXiv:2507.12931 (v1), https://arxiv.org/abs/2507.12931v1.
+   a Mixed-Policy Perspective", arXiv:2507.12931 (v3), https://arxiv.org/abs/2507.12931v3.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 # Method 2: Reusing Zero-Reward Samples
 
 This module formalizes Section 3.2 ("Method 2: Reusing Zero-Reward Samples") of Hongze Tan and
-Yuchen Li, *"Improving DAPO from a Mixed-Policy Perspective"* (`arXiv:2507.12931v1`,
+Yuchen Li, *"Improving DAPO from a Mixed-Policy Perspective"* (`arXiv:2507.12931v3`,
 `main.tex`, lines 140–176), under standard Lean axioms. Cross-section convergence bridges and the
 joint intended-domain non-vacuity witness are formalized in `Convergence.lean`.
 

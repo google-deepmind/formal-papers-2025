@@ -1,5 +1,7 @@
 # Stochastic Graphon Games with Interventions (`arXiv:2507.00561`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Eyal Neuman and Sturmius Tuschmann, *Stochastic Graphon Games with
 Interventions* (`arXiv:2507.00561`).
 
@@ -8,7 +10,7 @@ Interventions* (`arXiv:2507.00561`).
 - **Title**: *Stochastic Graphon Games with Interventions*
 - **Author(s)**: Eyal Neuman, Sturmius Tuschmann
 - **Copyright**: Copyright © 2025 Eyal Neuman, Sturmius Tuschmann (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.00561 (`arXiv:2507.00561`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2507.00561 (`arXiv:2507.00561v1`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -27,21 +29,17 @@ hypotheses of Theorem 3.2 (`thm:intervention-existence`, `main_arxiv-2.tex:471-4
 `arXiv:2507.00561`), both uniqueness and existence of an optimal graphon intervention are false.
 This package commits zero-`sorry` standard-Lean-axioms disproofs of both conclusions on
 `ActionSpace boolConstFiltration boolUniformMeasure 1` together with a standing-hypothesis
-non-vacuity witness (see `## Refuted Key Results` and `## Formalization Notes` below). No
+non-vacuity witness (see `## Formalization Notes` below). No
 downstream result in the paper depends on Theorem 3.2: Theorem 3.4
 (`thm:intervention-convergence`), Corollary 3.5 (`cor:intervention-convergence-sampled`), and
 Remark 3.6 (`eq:int-convergence3`) assume the existence of an optimal graphon intervention
 explicitly, and Section 4 constructs the unique optimal linear-quadratic intervention directly via
 spectral decomposition.
 
-## Refuted Key Results
-
-- **Theorem 3.2 (`thm:intervention-existence`)** (`main_arxiv-2.tex:471-474`, `arXiv:2507.00561`): both uniqueness (`Papers.arxiv_2507_00561.disproof_thm_intervention_existence_uniqueness`) and existence (`Papers.arxiv_2507_00561.disproof_thm_intervention_existence_existence`) fail under all standing and local hypotheses of Theorem 3.2 (homogeneous closed bounded unit-ball action sets, constant-$1$ graphon, $C_B = 1$, and strict contraction inequality $1/2 < 1$) on `ActionSpace boolConstFiltration boolUniformMeasure 1`, with joint non-vacuity witness `Papers.arxiv_2507_00561.witness_thm_intervention_existence_hypotheses`. Downstream results depending on refuted Theorem 3.2: None (every subsequent result in Sections 3–7 is proved independently of Theorem 3.2).
-
 ## Formalization Notes
 
 1. **Theorem 3.2 (`thm:intervention-existence`, `main_arxiv-2.tex:471-474`, `arXiv:2507.00561`) —
-   failure of existence and uniqueness (refuted):**
+   failure of existence and uniqueness:**
    In Section 6 (`main_arxiv-2.tex:1185-1263`), Assumption 3.1 (`assum:U2`) guarantees that the
    simultaneous best-response operator $\boldsymbol{P}(\hat\theta, a) = (\boldsymbol{T}(a),
    \boldsymbol{B}(\theta + \hat\theta))$ is a contraction and therefore has a unique fixed point
@@ -59,10 +57,13 @@ spectral decomposition.
    $Q(z) = 10 \sum_{n=0}^\infty (1 - (n + 2)^{-1}) \langle z, e_n \rangle^2$ along an explicit
    dyadic orthonormal sequence $(e_n)$ in the infinite-dimensional progressive space
    `ActionSpace boolConstFiltration boolUniformMeasure 1` (for non-existence) satisfies every
-   standing and local hypothesis of Theorem 3.2 with strict contraction $1/2 < 1$
-   (`Papers.arxiv_2507_00561.witness_thm_intervention_existence_hypotheses`) while disproving
-   both uniqueness (`Papers.arxiv_2507_00561.disproof_thm_intervention_existence_uniqueness`)
-   and existence (`Papers.arxiv_2507_00561.disproof_thm_intervention_existence_existence`).
+   standing and local hypothesis of Theorem 3.2 (homogeneous closed bounded unit-ball action
+   sets, constant-$1$ graphon, $C_B = 1$, and strict contraction inequality $1/2 < 1$, witnessed
+   jointly by `Papers.arxiv_2507_00561.witness_thm_intervention_existence_hypotheses`) while
+   disproving both uniqueness (`Papers.arxiv_2507_00561.disproof_thm_intervention_existence_uniqueness`)
+   and existence (`Papers.arxiv_2507_00561.disproof_thm_intervention_existence_existence`). No
+   downstream results in Sections 3–7 depend on Theorem 3.2 (every subsequent result is proved
+   independently of Theorem 3.2).
 
 2. **Theorem 2.9 (`thm:NE`, `main_arxiv-2.tex:307-313`, `arXiv:2507.00561`) — measurability of
    heterogeneous action sets:**

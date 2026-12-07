@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2502.04995`: A Variant of the Bravyi–Terhal Bound for Arbitrary Boundary Conditions
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of:
 
 > François Arnault, Philippe Gaborit, Wouter Rozendaal, Nicolas Saussay, and Gilles Zémor,
@@ -32,7 +34,7 @@ The notes below record mathematical discrepancies identified during formalizatio
 - **Title**: *A Variant of the Bravyi–Terhal Bound for Arbitrary Boundary Conditions*
 - **Author(s)**: François Arnault, Philippe Gaborit, Wouter Rozendaal, Nicolas Saussay, Gilles Zémor
 - **Copyright**: Copyright © 2026 François Arnault, Philippe Gaborit, Wouter Rozendaal, Nicolas Saussay, Gilles Zémor (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.04995 (`arXiv:2502.04995v1`); DOI: https://doi.org/10.1109/tit.2025.3629670; IEEE Transactions on Information Theory
+- **Source**: https://arxiv.org/abs/2502.04995 (`arXiv:2502.04995v2`); DOI: https://doi.org/10.1109/tit.2025.3629670; IEEE Transactions on Information Theory
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -19,12 +19,12 @@ import Mathlib.Analysis.Convex.Jensen
 import TauCeti.Analysis.Convex.FenchelMoreau
 
 /-!
-# Channel Expurgated Duality and Concave Hull Characterization (`arXiv:2507.03481v1`)
+# Channel Expurgated Duality and Concave Hull Characterization (`arXiv:2507.03481v3`)
 
 Variational duality, regularity, CKM comparisons, and Fenchel–Moreau concave hull identities for
 Moeini and Guillén i Fàbregas,
 *Class-Based Expurgation Attains Csiszár's Expurgated Source-Channel Exponent*
-(`arXiv:2507.03481v1`, Sections II–IV and VI.C):
+(`arXiv:2507.03481v3`, Sections II–IV and VI.C):
 
 * Discrete mutual information properties (`pmfMutualInfo_nonneg`, `pmfMutualInfo_le_entropy_left`,
   the golden formula `pmfMutualInfo_add_klDiv_snd`, and `pmfMutualInfo_convex_fixed_fst`).

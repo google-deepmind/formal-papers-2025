@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaia Marangon, Antonio Ponno, Lorenzo
    Zanelli, "From Klein-Gordon-Wave to Schrödinger-Wave: a Normal Form Approach",
-   arXiv:2504.20576 (v1), https://arxiv.org/abs/2504.20576, DOI:
+   arXiv:2504.20576 (v2), https://arxiv.org/abs/2504.20576, DOI:
    https://doi.org/10.1088/1751-8121/ae31c4. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -32,7 +32,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 This module formalizes the coordinate-free finite-dimensional canonical symplectic normal-form
 theorem for systems of unit-frequency harmonic oscillators coupled to unit-mass free particles on
 `OscFreePhase V_osc V_free` equipped with `TauCeti.stdSymplecticForm` under standard Lean axioms
-(`arXiv:2504.20576v1`, Marangon, Ponno, and Zanelli).
+(`arXiv:2504.20576v2`, Marangon, Ponno, and Zanelli).
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ theorem for systems of unit-frequency harmonic oscillators coupled to unit-mass 
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2504.20576v1`):
+Corresponds to `main.tex` (`arXiv:2504.20576v2`):
 - Section 1 (lines 244--250) and Subsection 3.3 (`\label{sec:harmOscFreeParti}`, lines 619--642):
   coupled unit-frequency harmonic oscillators and unit-mass free particles on unbounded cylinder
   phase space.

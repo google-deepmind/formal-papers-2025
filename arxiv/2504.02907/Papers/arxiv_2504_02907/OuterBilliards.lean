@@ -32,7 +32,8 @@ in Flatland* (`arXiv:2504.02907v1`):
   from $P_{n+1}$ is disjoint from that of $P_n$. From pure Euclidean geometry we derive
   `outerBilliardOrbit_step_rotation` (showing that the tangent directions rotate by a uniform step
   $\pm(\pi - \alpha)$ along the entire trajectory) and establish global existence on every closed
-  disk (`exists_outerBilliardOrbit_closedBall`).
+  disk (`exists_outerBilliardOrbit_closedBall`) and every compact convex body with a circular
+  isoptic (`exists_outerBilliardOrbit_of_isCircularIsoptic`).
 - **Proposition 3.1 (`outerBilliardOrbit_periodic_iff`)**: an outer constant-angle billiard orbit
   is periodic if and only if $\alpha$ is a rational multiple of $\pi$.
 
@@ -46,8 +47,10 @@ in Flatland* (`arXiv:2504.02907v1`):
   uniqueness of the ray anchor on `isoptic C α`.
 - `Papers.arxiv_2504_02907.IsOuterBilliardOrbit`,
   `Papers.arxiv_2504_02907.outerBilliardOrbit_step_rotation`,
-  `Papers.arxiv_2504_02907.exists_outerBilliardOrbit_closedBall`: geometric outer constant-angle
-  billiard trajectories, derived uniform rotation of ray directions, and global existence on disks.
+  `Papers.arxiv_2504_02907.exists_outerBilliardOrbit_closedBall`,
+  `Papers.arxiv_2504_02907.exists_outerBilliardOrbit_of_isCircularIsoptic`: geometric outer
+  constant-angle billiard trajectories, derived uniform rotation of ray directions, and global
+  existence on disks and circular-isoptic bodies.
 - `Papers.arxiv_2504_02907.outerBilliardOrbit_periodic_iff`: periodicity criterion
   (Proposition 3.1).
 
@@ -87,6 +90,14 @@ $\{P \in \mathbb{R}^2 \mid P \in C \text{ or } \alpha \le \text{angleOfSight}\ C
 enclosed by the $\alpha$-isoptic $C_\alpha$. -/
 def subIsoptic (C : ConvexBody Plane) (α : ℝ) : Set Plane :=
   {P : Plane | P ∈ (C : Set Plane) ∨ α ≤ angleOfSight C P}
+
+/-- Definitional unfolding of `subIsoptic`. -/
+theorem subIsoptic_def (C : ConvexBody Plane) (α : ℝ) :
+    subIsoptic C α = {P : Plane | P ∈ (C : Set Plane) ∨ α ≤ angleOfSight C P} := (rfl)
+
+/-- Membership in `subIsoptic C α`. -/
+theorem mem_subIsoptic_iff {C : ConvexBody Plane} {α : ℝ} {P : Plane} :
+    P ∈ subIsoptic C α ↔ P ∈ (C : Set Plane) ∨ α ≤ angleOfSight C P := Iff.rfl
 
 /-- Every point of `isoptic C α` lies in `subIsoptic C α`. -/
 theorem isoptic_subset_subIsoptic (C : ConvexBody Plane) (α : ℝ) :
@@ -894,6 +905,159 @@ theorem exists_outerBilliardOrbit_closedBall (O : Plane) {ρ α : ℝ}
     have hsin_pa : 0 < Real.sin (Real.pi - α) :=
       Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
     linarith [mul_pos hs₂ hsin_pa]
+
+/-- Global existence of outer constant-angle billiard orbits around any compact convex body `S`
+having a circular `α`-isoptic `Metric.sphere O r` (`0 < α < π`). -/
+theorem exists_outerBilliardOrbit_of_isCircularIsoptic {S : ConvexBody Plane} {O : Plane}
+    {r α : ℝ} (hiso : IsCircularIsoptic S O r α) (hα0 : 0 < α) (hαpi : α < Real.pi)
+    (ψ₀ : ℝ) :
+    ∃ orb : ℕ → Plane × Plane,
+      IsOuterBilliardOrbit S α orb ∧
+      (orb 0).1 = O + (tangentChordState ((-O) +ᵥ S) r ψ₀).point r := by
+  have hiso' := (isCircularIsoptic_def S O r α).mp hiso
+  have hr : 0 < r := hiso'.1
+  set S₀ : ConvexBody Plane := (-O) +ᵥ S
+  have hiso₀ : IsCircularIsoptic S₀ 0 r α := hiso.translate_origin
+  have hiso₀' := (isCircularIsoptic_def S₀ 0 r α).mp hiso₀
+  let ψ : ℕ → ℝ := fun n ↦ ψ₀ + (n : ℝ) * (Real.pi - α)
+  let β : ℕ → ℝ := fun n ↦ chordAngle S₀ r (ψ n)
+  let P : ℕ → Plane := fun n ↦ O + r • ConvexBody.planarUnitVec (ψ n - Real.pi / 2 + β n)
+  let orb : ℕ → Plane × Plane := fun n ↦ (P n, ConvexBody.planarTangentVec (ψ n))
+  refine ⟨orb, fun n ↦ ?_, ?_⟩
+  · have hβ_mem : β n ∈ Ioo (-(Real.pi / 2)) (Real.pi / 2) :=
+      chordAngle_mem_Ioo hr hiso₀'.2.1 (ψ n)
+    have hcos_pos : 0 < Real.cos (β n) := Real.cos_pos_of_mem_Ioo hβ_mem
+    have hP_sph : (orb n).1 ∈ Metric.sphere O r := by
+      simp [orb, P, norm_smul, Real.norm_of_nonneg hr.le, ConvexBody.norm_planarUnitVec]
+    have hP_iso : (orb n).1 ∈ isoptic S α := hiso.mem_isoptic hP_sph
+    have hP_not_mem : (orb n).1 ∉ (S : Set Plane) := (mem_isoptic_iff.mp hP_iso).1
+    have hpt_norm : inner ℝ (r • ConvexBody.planarUnitVec (ψ n - Real.pi / 2 + β n))
+        (ConvexBody.planarUnitVec (ψ n)) = r * Real.sin (β n) := by
+      rw [real_inner_smul_left, ConvexBody.inner_planarUnitVec_planarUnitVec,
+        show ψ n - Real.pi / 2 + β n - ψ n = -(Real.pi / 2 - β n) by ring,
+        Real.cos_neg, Real.cos_pi_div_two_sub]
+    have hpt_tan : inner ℝ (r • ConvexBody.planarUnitVec (ψ n - Real.pi / 2 + β n))
+        (ConvexBody.planarTangentVec (ψ n)) = -r * Real.cos (β n) := by
+      rw [planarTangentVec_eq_planarUnitVec, real_inner_smul_left,
+        ConvexBody.inner_planarUnitVec_planarUnitVec,
+        show ψ n - Real.pi / 2 + β n - (ψ n + Real.pi / 2) = β n - Real.pi by ring,
+        Real.cos_sub_pi]
+      ring
+    have hsupp_S₀ : S₀.innerSupportFun (ConvexBody.planarUnitVec (ψ n)) = r * Real.sin (β n) :=
+      innerSupportFun_eq_mul_sin_chordAngle hr hiso₀'.2.1 (ψ n)
+    have hsupp_S : inner ℝ (orb n).1 (ConvexBody.planarUnitVec (ψ n)) =
+        S.innerSupportFun (ConvexBody.planarUnitVec (ψ n)) := by
+      have hS_eq : S = O +ᵥ S₀ := by
+        dsimp [S₀]
+        rw [vadd_vadd, add_neg_cancel, zero_vadd]
+      conv_rhs => rw [hS_eq, ConvexBody.innerSupportFun_vadd]
+      dsimp [orb, P]
+      rw [inner_add_left, hpt_norm, hsupp_S₀]
+    have hex_Q₀ : ∃ Q₀ ∈ (S₀ : Set Plane),
+        inner ℝ Q₀ (ConvexBody.planarUnitVec (ψ n)) =
+          S₀.innerSupportFun (ConvexBody.planarUnitVec (ψ n)) := by
+      have hcont : ContinuousOn (fun x : Plane ↦ inner ℝ x (ConvexBody.planarUnitVec (ψ n)))
+          (S₀ : Set Plane) :=
+        (continuous_id.inner continuous_const).continuousOn
+      obtain ⟨Q₀, hQ₀S₀, hmax⟩ := S₀.isCompact.exists_isMaxOn S₀.nonempty hcont
+      refine ⟨Q₀, hQ₀S₀, le_antisymm (S₀.inner_le_innerSupportFun _ hQ₀S₀) ?_⟩
+      exact S₀.innerSupportFun_le_iff.mpr fun Z hZS₀ ↦ hmax hZS₀
+    obtain ⟨Q₀, hQ₀S₀, hQ₀_supp⟩ := hex_Q₀
+    have hQ_mem : O + Q₀ ∈ (S : Set Plane) := by
+      have h := ConvexBody.mem_vadd.mp hQ₀S₀
+      simpa [S₀] using h
+    set p₀ : Plane := r • ConvexBody.planarUnitVec (ψ n - Real.pi / 2 + β n)
+    have hQ₀_orth : inner ℝ (Q₀ - p₀) (ConvexBody.planarUnitVec (ψ n)) = 0 := by
+      rw [inner_sub_left, hQ₀_supp, hsupp_S₀, hpt_norm, sub_self]
+    set tQ : ℝ := inner ℝ (Q₀ - p₀) (ConvexBody.planarTangentVec (ψ n))
+    have htQ_pos : 0 < tQ := by
+      have hQ₀_ball : ‖Q₀‖ < r := by
+        simpa [Metric.mem_ball, dist_zero_right] using hiso₀'.2.1 hQ₀S₀
+      have hQ₀_decomp := plane_decomp_unitVec (ψ n) Q₀
+      have hnorm_sq : ‖Q₀‖ ^ 2 =
+          (inner ℝ Q₀ (ConvexBody.planarUnitVec (ψ n))) ^ 2 +
+          (inner ℝ Q₀ (ConvexBody.planarTangentVec (ψ n))) ^ 2 := by
+        conv_lhs => rw [hQ₀_decomp, ← real_inner_self_eq_norm_sq]
+        simp only [inner_add_left, inner_add_right, real_inner_smul_left, real_inner_smul_right,
+          real_inner_self_eq_norm_sq, ConvexBody.inner_planarUnitVec_planarTangentVec,
+          ConvexBody.inner_planarTangentVec_planarUnitVec, sub_self, Real.sin_zero,
+          norm_smul, Real.norm_eq_abs, ConvexBody.norm_planarUnitVec,
+          ConvexBody.norm_planarTangentVec, mul_one, sq_abs]
+        ring
+      have hlt_sq : (r * Real.sin (β n)) ^ 2 +
+          (inner ℝ Q₀ (ConvexBody.planarTangentVec (ψ n))) ^ 2 < r ^ 2 := by
+        rw [hQ₀_supp, hsupp_S₀] at hnorm_sq
+        rw [← hnorm_sq]
+        exact sq_lt_sq' (by linarith [norm_nonneg Q₀]) hQ₀_ball
+      have htan_sq : (inner ℝ Q₀ (ConvexBody.planarTangentVec (ψ n))) ^ 2 <
+          (r * Real.cos (β n)) ^ 2 := by
+        have hsc := Real.sin_sq_add_cos_sq (β n)
+        nlinarith
+      have hrcos_pos : 0 < r * Real.cos (β n) := mul_pos hr hcos_pos
+      have hneg_lt : -(r * Real.cos (β n)) < inner ℝ Q₀ (ConvexBody.planarTangentVec (ψ n)) := by
+        nlinarith [sq_abs (inner ℝ Q₀ (ConvexBody.planarTangentVec (ψ n))),
+          neg_abs_le (inner ℝ Q₀ (ConvexBody.planarTangentVec (ψ n)))]
+      dsimp [tQ]
+      rw [inner_sub_left, hpt_tan]
+      linarith
+    have hQ_eq : O + Q₀ = (orb n).1 + tQ • (orb n).2 := by
+      have hdecomp := plane_decomp_unitVec (ψ n) (Q₀ - p₀)
+      rw [hQ₀_orth, zero_smul, zero_add] at hdecomp
+      calc O + Q₀ = (O + p₀) + (Q₀ - p₀) := by module
+        _ = (orb n).1 + tQ • (orb n).2 := by
+          dsimp [orb, P, p₀, tQ]; rw [← hdecomp]
+    have hsup_ray : IsSupportTangentRay S (orb n).1 (orb n).2 :=
+      ⟨hP_not_mem, ConvexBody.norm_planarTangentVec (ψ n), ψ n, rfl, hsupp_S,
+        O + Q₀, hQ_mem, tQ, htQ_pos, hQ_eq⟩
+    have hψ_succ : ψ (n + 1) = ψ n + Real.pi - α := by
+      dsimp [ψ]; push_cast; ring
+    have hβ_succ : β (n + 1) = α - β n := by
+      have hsum := chordAngle_add_chordAngle_sub_eq hiso₀ hα0 hαpi (ψ n)
+      dsimp [β]
+      rw [hψ_succ]
+      linarith
+    have hstep_pt : (orb (n + 1)).1 = (orb n).1 + (2 * r * Real.cos (β n)) • (orb n).2 := by
+      set η : ℝ := ψ n + Real.pi / 2
+      have hang_succ : ψ (n + 1) - Real.pi / 2 + β (n + 1) = η - β n := by
+        dsimp [η]; rw [hψ_succ, hβ_succ]; ring
+      have hang_cur : ψ n - Real.pi / 2 + β n = (η + β n) - Real.pi := by
+        dsimp [η]; ring
+      apply plane_eq_of_coords
+      · simp only [orb, P, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
+          ConvexBody.planarUnitVec_zero_coord, ConvexBody.planarTangentVec_zero_coord]
+        rw [hang_succ, hang_cur, Real.cos_sub_pi]
+        dsimp [η]
+        simp only [Real.cos_sub, Real.cos_add, Real.cos_pi_div_two, Real.sin_pi_div_two]
+        ring
+      · simp only [orb, P, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
+          ConvexBody.planarUnitVec_one_coord, ConvexBody.planarTangentVec_one_coord]
+        rw [hang_succ, hang_cur, Real.sin_sub_pi]
+        dsimp [η]
+        simp only [Real.sin_sub, Real.sin_add, Real.cos_add,
+          Real.cos_pi_div_two, Real.sin_pi_div_two]
+        ring
+    have ht_step_pos : 0 < 2 * r * Real.cos (β n) := mul_pos (mul_pos zero_lt_two hr) hcos_pos
+    refine ⟨hP_iso, hsup_ray.isTangentRay, ⟨2 * r * Real.cos (β n), ht_step_pos, hstep_pt⟩, ?_⟩
+    rw [Set.disjoint_left]
+    rintro _ ⟨s₁, hs₁, rfl⟩ ⟨s₂, hs₂, heq⟩
+    have hsub_eq : (s₁ - 2 * r * Real.cos (β n)) • (orb n).2 = s₂ • (orb (n + 1)).2 := by
+      rw [hstep_pt] at heq
+      calc (s₁ - 2 * r * Real.cos (β n)) • (orb n).2
+          = ((orb n).1 + s₁ • (orb n).2) -
+              ((orb n).1 + (2 * r * Real.cos (β n)) • (orb n).2) := by module
+        _ = s₂ • (orb (n + 1)).2 := by rw [heq]; abel
+    have hdot := congr_arg (fun w : Plane ↦ inner ℝ (ConvexBody.planarUnitVec (ψ n)) w) hsub_eq
+    dsimp [orb] at hdot
+    rw [real_inner_smul_right, real_inner_smul_right,
+      ConvexBody.inner_planarUnitVec_planarTangentVec, mul_zero,
+      planarTangentVec_eq_planarUnitVec, ConvexBody.inner_planarUnitVec_planarUnitVec,
+      hψ_succ,
+      show ψ n - (ψ n + Real.pi - α + Real.pi / 2) = -((Real.pi - α) + Real.pi / 2) by ring,
+      Real.cos_neg, Real.cos_add_pi_div_two] at hdot
+    have hsin_pa : 0 < Real.sin (Real.pi - α) :=
+      Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
+    linarith [mul_pos hs₂ hsin_pa]
+  · simp [orb, P, ψ, β, ConstantAngleState.point_def, tangentChordState_def]
 
 private lemma periodic_iff_of_pos_orbit {C : ConvexBody Plane} {α : ℝ}
     (hα0 : 0 < α) (hαpi : α < Real.pi) {orb : ℕ → Plane × Plane}

@@ -62,13 +62,13 @@ Formalization in Lean with standard axioms of the first part of Section 3 of Mus
 
 ## Source correspondence
 
-* Section 3 (`cone.tex`, lines 375–432, `arXiv:2502.19381v1`):
+* Section 3 (`cone.tex`, lines 375–432, `arXiv:2502.19381v2`):
   irrational root equation, Proposition 6 (`\label{df}`), circumcenter remark, Corollary 7
   (`\label{plane}`).
 
 ## Formalization notes
 
-* `cone.tex` lines 415–416 (`arXiv:2502.19381v1`) states that the circumcenter $C$ of the
+* `cone.tex` lines 415–416 (`arXiv:2502.19381v2`) states that the circumcenter $C$ of the
   stationary section simplex $\mathcal{A}$ coincides with $A$ if and only if $n = 3$. In fact,
   for every $n \ge 2$, $A - C = \frac{n - 3}{2}(H - A)$, so $C = A$ holds if and only if
   $n = 3$ or all coordinates of $A$ are equal (`circumcenter_nonnegOrthant_eq_iff`). In

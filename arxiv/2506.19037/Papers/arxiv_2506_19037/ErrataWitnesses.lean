@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Omer Luxembourg, Haim Permuter, Eliya
    Nachmani, "Plan for Speed: Dilated Scheduling for Masked Diffusion Language Models",
-   arXiv:2506.19037 (v1), https://arxiv.org/abs/2506.19037v1. Original paper copyright (c) 2026
+   arXiv:2506.19037 (v5), https://arxiv.org/abs/2506.19037v5. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,18 +24,19 @@ public import Papers.arxiv_2506_19037.FastMixingMI
 public import Papers.arxiv_2506_19037.JointEntropyGap
 public import Papers.arxiv_2506_19037.MarkovMixingLaw
 public import Papers.arxiv_2506_19037.NonVacuityWitness
-public import Papers.arxiv_2506_19037.PlannerObjective
 public import Papers.arxiv_2506_19037.Schedule
+public import Papers.arxiv_2506_19037.Xor2Witness
 
+import Papers.arxiv_2506_19037.PlannerObjective
 import Mathlib.Tactic.NormNum
 import TauCeti.InformationTheory.KullbackLeibler.Pinsker
 import TauCeti.Probability.Kernel.Matrix.Basic
 
 /-!
-# Errata Counterexamples for `arXiv:2506.19037v1`
+# Errata Counterexamples for `arXiv:2506.19037v5`
 
 Provides machine-checked counterexamples showing that four compiled claims in
-`arXiv:2506.19037v1` (`main_rebuttal.tex`) fail as stated under
+`arXiv:2506.19037v5` (`main_rebuttal.tex`) fail as stated under
 the paper's standing hypotheses:
 
 1. **Non-power and `B = 1` unclamped DUS step sizes (`eq:dus_settings`, lines 425–439)**:
@@ -44,13 +45,22 @@ the paper's standing hypotheses:
    the last-step merge rule; for `B = 1, a = 2`, `R = 0` unmasks `∅ ≠ {1}`.
 2. **NFE ratio formula (`tab:appendix_symbols`, line 683)**: for `G = 16, B = 8, k = 2`,
    `NFE / NFE_block = G / B = 2 ≠ 4 = B / k` (and `G / NFE = 2 ≠ 4`).
-3. **Unconstrained `S_t` in `lemma:joint_entropy_bound` (`eq:joint_entropy_bound`, lines 458–468)**:
-   for an i.i.d. uniform `Bool` chain (`L = 1`, fast-mixing) and `I_d = {1, 1 + d}` (`d ≥ 1`),
-   conditioning on `S_t = xor X_1 X_{1+d}` yields `entropyGap = log 2 > 0` for every `d ≥ 1`.
+3. **Missing context-separation hypothesis on `S_t` in `lemma:joint_entropy_bound`
+   (`eq:joint_entropy_bound`, lines 458–468)**:
+   - Under the standing §3.1/§3.3 masked-sequence definition `S_t = M_t = X_U` (`U` disjoint from
+     `I_t`), on the stationary, primitive, order-2 (`L = 2`) VLMC `xor2VLMCMeasure` over
+     `Bool × Bool` (`Xor2Witness.lean`), taking `I_n = {3, 2n + 3}` (separation `2n`) and
+     disjoint revealed context `U_n = U₀ ∪ {4, 6, ..., 2n + 2}` (for `n ≥ 1` and any
+     `U₀ ⊆ (-∞, 0]`) yields `entropyGap = Real.log 2 > 0` for every `n ≥ 1`
+     (`erratum_joint_entropy_bound_masked_state`).
+   - If `S_t` is instead left completely unconstrained as an arbitrary measurable function of the
+     sequence, the bound already fails at `L = 1` on `iidBoolMeasure`
+     (`erratum_joint_entropy_bound_unconstrained_state`).
 4. **Realization-wise MI decay claim in `app:joint_entropy_restate_proof` (line 876)**:
-   on `channel4Measure` (`Channel4Witness.lean`), even-position contexts `U_n = {2, 4, ..., 2n+2}`
-   have positive-probability realizations `S_{U_n} = 0` (`evenCtxEvent n`) on which
-   `I(X_1; X_{2n+3} | S_{U_n} = 0)` stays uniformly bounded below by `δ > 0` for all `n`.
+   on `channel4Measure` (`Channel4Witness.lean`), the disjoint (adjacent) even-position context
+   `U_n = {2, 4, ..., 2n + 2}` has positive-probability realizations `S_{U_n} = 0`
+   (`evenCtxEvent n`) on which `I(X_1; X_{2n+3} | S_{U_n} = 0)` stays uniformly bounded below by
+   `δ > 0` for all `n`.
 
 ## Source correspondence
 
@@ -186,7 +196,7 @@ theorem erratum_tab_appendix_symbols_nfe_ratio :
 
 end ScheduleAndNFEErrata
 
-/-! ### 2. Counterexample to Unconstrained `S_t` in `lemma:joint_entropy_bound` -/
+/-! ### 2a. Counterexample to Unconstrained `S_t` in `lemma:joint_entropy_bound` -/
 
 section UnconstrainedStateErratum
 
@@ -510,11 +520,14 @@ private lemma iid_condEntropy_pair (d : ℕ) (hd : 1 ≤ d) :
     negMulLog_half]
   ring
 
-/-- **Erratum to `lemma:joint_entropy_bound` (`eq:joint_entropy_bound`, lines 458–468, 865–873)**:
-when the conditioning state `S_t` is left unconstrained, the bound fails on the i.i.d. uniform
-`Bool` VLMC (`L = 1`, `IsFastMixingVLMC`): for `I_d = {1, 1 + d}` (`d ≥ 1`) and
-`S_t = xor X_1 X_{1+d}`, `entropyGap = Real.log 2 > 0` for every `d ≥ 1`, so no distance
-threshold `D_ε` achieves `H(X_{I_d} | S_t) ≥ ∑_{i ∈ I_d} H(X_i | S_t) - ε` for `ε = log 2 / 2`. -/
+/-- **Supplementary unconstrained-state erratum to `lemma:joint_entropy_bound`
+(`eq:joint_entropy_bound`, lines 458–468, 865–873)**: when the conditioning state `S_t` is
+left as an arbitrary measurable function (not restricted to the standing §3.1/§3.3 masked-sequence
+state `M_t = X_U`), the bound already fails on the i.i.d. uniform `Bool` VLMC (`L = 1`,
+`IsFastMixingVLMC`): for `I_d = {1, 1 + d}` (`d ≥ 1`) and `S_t = xor X_1 X_{1+d}`,
+`entropyGap = Real.log 2 > 0` for every `d ≥ 1`. For the genuine on-model counterexample where
+`S_t = X_U` obeys the standing §3.1/§3.3 definition, see
+`erratum_joint_entropy_bound_masked_state`. -/
 theorem erratum_joint_entropy_bound_unconstrained_state :
     let X : ℤ → (ℤ → Bool) → Bool := fun t ω ↦ ω t
     IsFastMixingVLMC X iidBoolMeasure 1 ∧
@@ -556,15 +569,75 @@ theorem erratum_joint_entropy_bound_unconstrained_state :
 
 end UnconstrainedStateErratum
 
+/-! ### 2b. On-Model Counterexample to `lemma:joint_entropy_bound` (`S_t = M_t = X_U`) -/
+
+section MaskedStateErratum
+
+/-- **On-model erratum to `lemma:joint_entropy_bound` (`eq:joint_entropy_bound`, lines 458–468,
+865–873)**: under the standing §3.1/§3.3 masked-sequence definition `S_t = M_t = X_U` (`U`
+disjoint from `I_t`), omitting a separation or past-ordering constraint between `U` and `I_t`
+causes the bound to fail on the stationary, primitive, order-2 VLMC `xor2VLMCMeasure` over
+`Bool × Bool` (`Xor2Witness.lean`). For every `n ≥ 1` and any revealed prefix `U₀ ⊆ (-∞, 0]`,
+`I_n = {3, 2n + 3}` has pairwise separation `2n`, `U_n = U₀ ∪ {4, 6, ..., 2n + 2}` is disjoint
+from `I_n`, and `entropyGap = Real.log 2 > 0`, violating `ε = Real.log 2 / 2` uniformly in `n`. -/
+theorem erratum_joint_entropy_bound_masked_state :
+    let X : ℤ → (ℤ → Bool × Bool) → Bool × Bool := fun t ω ↦ ω t
+    IsFastMixingVLMC X xor2VLMCMeasure 2 ∧
+      ∀ (n : ℕ) (U₀ : Finset ℤ), 1 ≤ n → (∀ p ∈ U₀, p ≤ 0) →
+        let I_n : Finset ℤ := {3, 2 * (n : ℤ) + 3}
+        let U_n : Finset ℤ := U₀ ∪ (Finset.Icc 2 (n + 1)).image (fun k : ℕ ↦ 2 * (k : ℤ))
+        Disjoint I_n U_n ∧
+        (∀ i₁ ∈ I_n, ∀ i₂ ∈ I_n, i₁ ≠ i₂ → 2 * n ≤ Int.natAbs (i₁ - i₂)) ∧
+        entropyGap X xor2VLMCMeasure I_n (coordBlock X U_n) = Real.log 2 ∧
+        condEntropyRVReal (coordBlock X I_n) (coordBlock X U_n) xor2VLMCMeasure <
+          (∑ i ∈ I_n, condEntropyRVReal (X i) (coordBlock X U_n) xor2VLMCMeasure) -
+            Real.log 2 / 2 := by
+  intro X
+  refine ⟨isFastMixingVLMC_xor2VLMCMeasure, fun n U₀ hn hU₀ ↦ ?_⟩
+  dsimp only
+  let I_n : Finset ℤ := {3, 2 * (n : ℤ) + 3}
+  let U_n : Finset ℤ := U₀ ∪ (Finset.Icc 2 (n + 1)).image (fun k : ℕ ↦ 2 * (k : ℤ))
+  have hne_3 : (3 : ℤ) ≠ 2 * (n : ℤ) + 3 := by omega
+  have h1_mem : (3 : ℤ) ∈ I_n := Finset.mem_insert_self _ _
+  have h2_mem : (2 * (n : ℤ) + 3) ∈ I_n := Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
+  have hdisj : Disjoint I_n U_n := by
+    rw [Finset.disjoint_left]
+    intro x hxI hxU
+    have hxI' : x = 3 ∨ x = 2 * (n : ℤ) + 3 := by simpa [I_n] using hxI
+    rcases Finset.mem_union.mp hxU with hxU₀ | hxEv
+    · have := hU₀ x hxU₀; omega
+    · rcases Finset.mem_image.mp hxEv with ⟨k, hk, rfl⟩
+      rw [Finset.mem_Icc] at hk
+      omega
+  have hsep : ∀ i₁ ∈ I_n, ∀ i₂ ∈ I_n, i₁ ≠ i₂ → 2 * n ≤ Int.natAbs (i₁ - i₂) := by
+    intro i₁ hi₁ i₂ hi₂ hne
+    have hi₁' : i₁ = 3 ∨ i₁ = 2 * (n : ℤ) + 3 := by simpa [I_n] using hi₁
+    have hi₂' : i₂ = 3 ∨ i₂ = 2 * (n : ℤ) + 3 := by simpa [I_n] using hi₂
+    rcases hi₁' with rfl | rfl <;> rcases hi₂' with rfl | rfl <;> omega
+  obtain ⟨hjoint, hsingle⟩ := xor2_condEntropies_eq n U₀ hn hU₀
+  have hsum : ∑ i ∈ I_n, condEntropyRVReal (X i) (coordBlock X U_n) xor2VLMCMeasure =
+      4 * Real.log 2 := by
+    rw [Finset.sum_pair hne_3, hsingle 3 h1_mem, hsingle (2 * (n : ℤ) + 3) h2_mem]
+    ring
+  have hgap : entropyGap X xor2VLMCMeasure I_n (coordBlock X U_n) = Real.log 2 := by
+    rw [entropyGap_def, hsum, hjoint]; ring
+  have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  refine ⟨hdisj, hsep, hgap, ?_⟩
+  rw [hjoint, hsum]
+  linarith
+
+end MaskedStateErratum
+
 /-! ### 3. Counterexample: Realization-Wise MI Decay (`app:joint_entropy_restate_proof`, l. 876) -/
 
 section RealizationWiseErratum
 
 /-- **Erratum to `app:joint_entropy_restate_proof` (line 876)**: under the stationary, primitive,
 order-2 VLMC `channel4Measure`, for every `n : ℕ`, the tokens `X_1` and `X_{2n + 3}` have
-separation `2n + 2`, and the on-alphabet revealed-context event `evenCtxEvent n` (`S_{U_n} = 0`
-at `U_n = {2, 4, ..., 2(n+1)}`) has positive probability while keeping the conditional mutual
-information `I(X_1; X_{2n+3} | S_{U_n} = 0)` uniformly bounded below by a fixed constant
+pairwise separation `2n + 2`, and the disjoint (adjacent) even-position revealed-context event
+`evenCtxEvent n` (`S_{U_n} = 0` at `U_n = evenCtxIndices n = {2, 4, ..., 2(n+1)}`, where `2` sits
+at distance `1` from `1` and `2n + 2` sits at distance `1` from `2n + 3`) has positive probability
+while keeping `I(X_1; X_{2n+3} | S_{U_n} = 0)` uniformly bounded below by a fixed constant
 `δ > 0` independent of `n`. -/
 theorem erratum_realization_wise_mi_bound :
     let X : ℤ → (ℤ → Fin 4) → Fin 4 := fun t ω ↦ ω t

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Dimitrios Tyrovolas, Sotiris A. Tegos, Yue
    Xiao, Panagiotis D. Diamantoulakis, Sotiris Ioannidis, Christos Liaskos, George K.
    Karagiannidis, Stylianos D. Asimonis, "Ergodic Rate Analysis of Two-State Pinching-Antenna
-   Systems", arXiv:2511.01798 (v1), https://arxiv.org/abs/2511.01798. Original paper copyright
+   Systems", arXiv:2511.01798 (v2), https://arxiv.org/abs/2511.01798. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Function.Floor
 # Section II: System Model for Two-State Pinching-Antenna Systems
 
 This module formalizes Section II ("System model") of *Ergodic Rate Analysis of Two-State
-Pinching-Antenna Systems* (`arXiv:2511.01798v1`).
+Pinching-Antenna Systems* (`arXiv:2511.01798v2`).
 
 We model the three-dimensional deployment geometry in `EuclideanSpace ℝ (Fin 3)` for a downlink
 access point (AP) equipped with a dielectric waveguide of length $D_x$ at height $h$ parallel to
@@ -71,7 +71,7 @@ $\varepsilon \sim \mathcal{U}[-\delta/2, \delta/2]$.
 ## Source correspondence
 
 * `main.tex`, Section II ("System model"), lines 159–290,
-  Eqs. (1)–(5) (`arXiv:2511.01798v1`).
+  Eqs. (1)–(5) (`arXiv:2511.01798v2`).
 -/
 
 @[expose] public section

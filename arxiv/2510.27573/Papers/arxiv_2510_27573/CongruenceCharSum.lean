@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandra Kowalska, "Sárközy's theorem
-   in $\mathbf{F}_2[x]$", arXiv:2510.27573, https://arxiv.org/abs/2510.27573. Original paper
-   copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   in $\mathbf{F}_2[x]$", arXiv:2510.27573v1, https://arxiv.org/abs/2510.27573v1. Original paper
+   copyright (c) 2025 Aleksandra Kowalska, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,14 +24,14 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Congruence Character Sum Bound (`\label{main_lemma_for_34}`)
+# Congruence Character Sum Bound (Lemma 9.1)
 
-This module formalizes Lemma `\label{main_lemma_for_34}` (Section 9) of Aleksandra Kowalska,
-*"Sárközy's theorem in $\mathbf{F}_2[x]$"* (`arXiv:2510.27573`), proving the bound
+This module formalizes Lemma 9.1 (Section 9) of Aleksandra Kowalska,
+*"Sárközy's theorem in $\mathbf{F}_2[x]$"* (`arXiv:2510.27573v1`), proving the bound
 $|S| \le \tau(r)$ via Chinese Remainder Theorem splitting over squarefree factors.
 -/
 
-@[expose] public section
+public section
 
 open scoped LaurentSeries Polynomial
 
@@ -422,7 +422,7 @@ private theorem abs_sum_isCoprime_mul_sub_le {t : (ZMod 2)[X]}
     exact mul_le_mul (ha_ih ha0 hsq_a hpb₀_a) (hb_ih hb0 hsq_b hpb₀_b) (abs_nonneg _)
       (Nat.cast_nonneg _)
 
-/-- Lemma `\label{main_lemma_for_34}` (Section 9, congruence character sum bound): for squarefree
+/-- Lemma 9.1 (Section 9, congruence character sum bound): for squarefree
 nonzero $r, q_1 \in \mathbf{F}_2[x]$, $q_2 \neq 0$, and $b \in (\mathbf{F}_2[x]/(r))^\times$,
 $$\bigg| \sum_{\substack{a_i \in (\mathbf{F}_2[x]/(q_i))^\times, \\
   \frac{a_1}{q_1} + \frac{a_2}{q_2} \equiv \frac{b}{r} \pmod{\mathbf{F}_2[x]}}}

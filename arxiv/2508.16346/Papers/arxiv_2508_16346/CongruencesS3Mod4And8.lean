@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. C. Ajeyakashi, H. S. Sumanth Bharadwaj,
    S. Chandankumar, "Extending Recent Congruence Results on $t$-Schur overpartitions",
-   arXiv:2508.16346, https://arxiv.org/abs/2508.16346. Original paper copyright (c) 2025 the
+   arXiv:2508.16346 (v1), https://arxiv.org/abs/2508.16346. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,78 +18,78 @@ import Mathlib.Tactic
 /-!
 # Congruences Modulo $4$ and $8$ for $\overline{S_3}(n)$
 
-Formalization of the modulo $4$ and modulo $8$ congruences `\eqref{n3n}`, `\eqref{sum1}`, and
-`\eqref{tsp4nx0}` for $\overline{S_3}(n)$ together with all intermediate power-series congruences
-`\eqref{tsp3n3}`–`\eqref{tsp3n2new3}` from Section 4 (lines 583–720) of K. C. Ajeyakashi,
+Formalization of the modulo $4$ and modulo $8$ congruences Eq. (4.2), Eq. (4.3), and
+Eq. (4.4) for $\overline{S_3}(n)$ together with all intermediate power-series congruences
+Eq. (4.5)–Eq. (4.25) from Section 4 (lines 583–720) of K. C. Ajeyakashi,
 H. S. Sumanth Bharadwaj, and S. Chandankumar, *Extending Recent Congruence Results on $t$-Schur
-Overpartitions* (`arXiv:2508.16346`), under standard Lean axioms.
+Overpartitions* (`arXiv:2508.16346v1`), under standard Lean axioms.
 
 ## Main declarations
 
 - Modulo $4$ series congruences:
   `Papers.arxiv_2508_16346.schurOverpartitionSeries_three_zmod4`,
   `Papers.arxiv_2508_16346.dissect_three_zero_schurOverpartitionSeries_three_zmod4`
-  (`\eqref{tsp3n3}`),
+  (Eq. (4.5)),
   `Papers.arxiv_2508_16346.dissect_six_zero_schurOverpartitionSeries_three_zmod4`
-  (`\eqref{tsp3n331}`),
+  (Eq. (4.6)),
   `Papers.arxiv_2508_16346.dissect_six_three_schurOverpartitionSeries_three_zmod4`
-  (`\eqref{ref1sp}`),
+  (Eq. (4.7)),
   `Papers.arxiv_2508_16346.dissect_three_two_schurOverpartitionSeries_three_zmod4`
-  (`\eqref{tsp3n212}`),
+  (Eq. (4.15)),
   `Papers.arxiv_2508_16346.dissect_six_two_schurOverpartitionSeries_three_zmod4`
-  (`\eqref{tsp3n3218}`),
+  (Eq. (4.16)),
   `Papers.arxiv_2508_16346.dissect_three_one_schurOverpartitionSeries_three_zmod4`
-  (`\eqref{tsp3n3218xo}`),
+  (Eq. (4.17)),
   `Papers.arxiv_2508_16346.dissect_six_one_schurOverpartitionSeries_three_zmod4`
-  (repaired `\eqref{tsp3n3220x}`),
+  (repaired Eq. (4.19)),
   `Papers.arxiv_2508_16346.tsp3n3220x_literal_false`,
   `Papers.arxiv_2508_16346.dissect_six_four_schurOverpartitionSeries_three_zmod4`
-  (`\eqref{tsp3n3220}`).
+  (Eq. (4.20)).
 - Modulo $4$ headline congruences:
-  `Papers.arxiv_2508_16346.schurOverpartitionCount_three_three_mul_modEq` (`\eqref{n3n}`),
+  `Papers.arxiv_2508_16346.schurOverpartitionCount_three_three_mul_modEq` (Eq. (4.2)),
   `Papers.arxiv_2508_16346.schurOverpartitionCount_three_two_mul_modEq`,
-  `Papers.arxiv_2508_16346.schurOverpartitionCount_three_two_pow_mul_modEq` (`\eqref{sum1}`).
+  `Papers.arxiv_2508_16346.schurOverpartitionCount_three_two_pow_mul_modEq` (Eq. (4.3)).
 - Modulo $8$ series congruences:
   `Papers.arxiv_2508_16346.dissect_three_one_schurOverpartitionSeries_three_zmod8`
-  (`\eqref{tsp3n32181}`),
+  (Eq. (4.9)),
   `Papers.arxiv_2508_16346.dissect_six_one_schurOverpartitionSeries_three_zmod8`
-  (`\eqref{tsp3n32182}`),
+  (Eq. (4.10)),
   `Papers.arxiv_2508_16346.dissect_six_four_schurOverpartitionSeries_three_zmod8`
-  (`\eqref{tsp3n32183}`),
+  (Eq. (4.11)),
   `Papers.arxiv_2508_16346.dissect_twelve_four_schurOverpartitionSeries_three_zmod8`
-  (`\eqref{tsp3n321831}`),
+  (Eq. (4.12)),
   `Papers.arxiv_2508_16346.dissect_twelve_ten_schurOverpartitionSeries_three_zmod8`
-  (`\eqref{tsp3n32184}`),
+  (Eq. (4.13)),
   `Papers.arxiv_2508_16346.dissect_twentyFour_sixteen_schurOverpartitionSeries_three_zmod8`
-  (`\eqref{tsp3n321861}`),
+  (lines 644–647),
   `Papers.arxiv_2508_16346.dissect_three_two_schurOverpartitionSeries_three_zmod8`
-  (`\eqref{tsp3n2new}`),
+  (Eq. (4.22)),
   `Papers.arxiv_2508_16346.dissect_six_five_schurOverpartitionSeries_three_zmod8`
-  (`\eqref{tsp3n2new1}`),
+  (Eq. (4.23)),
   `Papers.arxiv_2508_16346.dissect_six_two_schurOverpartitionSeries_three_zmod8`
-  (`\eqref{tsp3n2new2}`),
+  (Eq. (4.24)),
   `Papers.arxiv_2508_16346.dissect_twelve_eight_schurOverpartitionSeries_three_zmod8`
-  (repaired `\eqref{tsp3n2new3}`),
+  (repaired Eq. (4.25)),
   `Papers.arxiv_2508_16346.tsp3n2new3_literal_false`.
 - Modulo $8$ headline congruence:
   `Papers.arxiv_2508_16346.schurOverpartitionCount_three_twentyFour_add_sixteen_modEq`
-  (`\eqref{tsp3n32186}`),
+  (Eq. (4.14)),
   `Papers.arxiv_2508_16346.schurOverpartitionCount_three_two_pow_even_add_modEq`
-  (`\eqref{tsp4nx0}`).
+  (Eq. (4.4)).
 
 ## Source correspondence
 
 - `t-_Schur_Overpartions.tex`: Section 4, Theorem at lines
-  583–592 (`\eqref{n3n}`, `\eqref{sum1}`, `\eqref{tsp4nx0}`) and its proof at lines 594–720.
+  583–592 (Eq. (4.2), Eq. (4.3), Eq. (4.4)) and its proof at lines 594–720.
 
 ## Formalization Notes
 
-- `\eqref{tsp3n3220x}` (line 675) prints $2 f_2^4 \equiv 2 f_8 \pmod{4}$ for
+- Eq. (4.19) (line 675) prints $2 f_2^4 \equiv 2 f_8 \pmod{4}$ for
   $\sum_{n \ge 0} \overline{S_3}(6n + 1) q^n$; the actual reduction modulo $4$ is
   $2 f_2^2 \equiv 2 f_4 \pmod{4}$ (`tsp3n3220x_literal_false` exhibits the mismatch at $n = 4$,
   where $\overline{S_3}(25) \equiv 2 \not\equiv 0 \pmod{4}$). Repaired in
   `dissect_six_one_schurOverpartitionSeries_three_zmod4`.
-- `\eqref{tsp3n2new3}` (line 716) prints $\overline{S_3}(12n + 6)$ instead of
+- Eq. (4.25) (line 716) prints $\overline{S_3}(12n + 6)$ instead of
   $\overline{S_3}(12n + 8)$ when extracting the $q^{2n+1}$-terms of
   $\sum_{n \ge 0} \overline{S_3}(6n + 2) q^n$ (`tsp3n2new3_literal_false` exhibits the mismatch at
   $n = 0$, where $\overline{S_3}(6) = 6 \not\equiv 2 \pmod{8}$). Repaired in
@@ -235,7 +235,7 @@ private lemma pentagonal_pow_four_zmod4 :
     pentagonalSeries (ZMod 4) ^ 4 = pser (ZMod 4) 2 ^ 2 := by
   simpa [pser_one] using pser_pow_four_zmod4 1 2 rfl
 
-/-! ### Modulo $4$ Series Congruences and `\eqref{n3n}`, `\eqref{sum1}` -/
+/-! ### Modulo $4$ Series Congruences and Eq. (4.2), Eq. (4.3) -/
 
 section ModFour
 
@@ -267,7 +267,7 @@ theorem schurOverpartitionSeries_three_zmod4 :
           pentagonalSeries (ZMod 4) ^ 2 := by rw [h2, ← h6]
     _ = _ := by ring
 
-/-- Congruence `\eqref{tsp3n3}` in `(ZMod 4)⟦X⟧`:
+/-- Congruence Eq. (4.5) in `(ZMod 4)⟦X⟧`:
 `dissect 3 0 (S_3) = f_4 f_6 f_3^2 (f_2 f_{12} f_1^2)^{-1}`. -/
 theorem dissect_three_zero_schurOverpartitionSeries_three_zmod4 :
     dissect 3 0 (schurOverpartitionSeries 3 (ZMod 4)) =
@@ -301,7 +301,7 @@ theorem dissect_three_zero_schurOverpartitionSeries_three_zmod4 :
           rw [← h1, h3]
     _ = _ := by ring
 
-/-- Congruence `\eqref{n3n}`: `\overline{S_3}(3n) ≡ \overline{S_3}(n) [MOD 4]`. -/
+/-- Congruence Eq. (4.2): `\overline{S_3}(3n) ≡ \overline{S_3}(n) [MOD 4]`. -/
 theorem schurOverpartitionCount_three_three_mul_modEq (n : ℕ) :
     schurOverpartitionCount 3 (3 * n) ≡ schurOverpartitionCount 3 n [MOD 4] := by
   have h := congrArg (PowerSeries.coeff n)
@@ -368,7 +368,7 @@ private lemma dissect_three_zero_schurOverpartitionSeries_three_zmod4_two_form :
   simp only [map_mul, map_ofNat]
   ring
 
-/-- Congruence `\eqref{tsp3n331}` in `(ZMod 4)⟦X⟧`:
+/-- Congruence Eq. (4.6) in `(ZMod 4)⟦X⟧`:
 `dissect 6 0 (S_3) = f_4 f_6 f_3^2 (f_2 f_{12} f_1^2)^{-1}`. -/
 theorem dissect_six_zero_schurOverpartitionSeries_three_zmod4 :
     dissect 6 0 (schurOverpartitionSeries 3 (ZMod 4)) =
@@ -395,7 +395,7 @@ theorem dissect_six_zero_schurOverpartitionSeries_three_zmod4 :
           pser (ZMod 4) 3 ^ 2 * pser (ZMod 4) 6 * pser (ZMod 4) 12 := by rw [← h1, h2]
     _ = _ := by ring
 
-/-- Congruence `\eqref{ref1sp}` in `(ZMod 4)⟦X⟧`:
+/-- Congruence Eq. (4.7) in `(ZMod 4)⟦X⟧`:
 `dissect 6 3 (S_3) = 2 f_2^2 f_3^3 f_1^{-1}`. -/
 theorem dissect_six_three_schurOverpartitionSeries_three_zmod4 :
     dissect 6 3 (schurOverpartitionSeries 3 (ZMod 4)) =
@@ -426,7 +426,7 @@ theorem dissect_six_three_schurOverpartitionSeries_three_zmod4 :
           pser (ZMod 2) 6 ^ 2 * pentagonalSeries (ZMod 2) := by rw [h1, h2, h6]
     _ = _ := by ring
 
-/-- Congruence `\eqref{tsp3n212}` in `(ZMod 4)⟦X⟧`:
+/-- Congruence Eq. (4.15) in `(ZMod 4)⟦X⟧`:
 `dissect 3 2 (S_3) = 2 f_6^3 f_2^{-1}`. -/
 theorem dissect_three_two_schurOverpartitionSeries_three_zmod4 :
     dissect 3 2 (schurOverpartitionSeries 3 (ZMod 4)) =
@@ -469,7 +469,7 @@ theorem dissect_three_two_schurOverpartitionSeries_three_zmod4 :
           pser (ZMod 2) 4 * pser (ZMod 2) 2 ^ 3) := by ring
     _ = _ := by rw [← h1]; ring
 
-/-- Congruence `\eqref{tsp3n3218}` in `(ZMod 4)⟦X⟧`:
+/-- Congruence Eq. (4.16) in `(ZMod 4)⟦X⟧`:
 `dissect 6 2 (S_3) = 2 f_3^3 f_1^{-1}`. -/
 theorem dissect_six_two_schurOverpartitionSeries_three_zmod4 :
     dissect 6 2 (schurOverpartitionSeries 3 (ZMod 4)) =
@@ -487,7 +487,7 @@ theorem dissect_six_two_schurOverpartitionSeries_three_zmod4 :
     simp only [← pser_def, expand_pentagonal_eq_pser 2, expand_pser_eq 2 3 6 rfl]
   exact PowerSeries.dissect_two_zero_of_eq heq
 
-/-- Congruence `\eqref{tsp3n3218xo}` in `(ZMod 4)⟦X⟧`:
+/-- Congruence Eq. (4.17) in `(ZMod 4)⟦X⟧`:
 `dissect 3 1 (S_3) = 2 f_3^3 f_1^{-1}`. -/
 theorem dissect_three_one_schurOverpartitionSeries_three_zmod4 :
     dissect 3 1 (schurOverpartitionSeries 3 (ZMod 4)) =
@@ -541,7 +541,7 @@ private lemma dissect_three_one_schurOverpartitionSeries_three_zmod4_two_form :
     expand_pser 2 6, Nat.reduceMul]
   ring
 
-/-- Repaired `\eqref{tsp3n3220x}` in `(ZMod 4)⟦X⟧`:
+/-- Repaired Eq. (4.19) in `(ZMod 4)⟦X⟧`:
 `dissect 6 1 (S_3) = 2 f_4` (the source prints `2 f_2^4 ≡ 2 f_8`, which fails at `n = 4`). -/
 theorem dissect_six_one_schurOverpartitionSeries_three_zmod4 :
     dissect 6 1 (schurOverpartitionSeries 3 (ZMod 4)) =
@@ -564,7 +564,7 @@ theorem dissect_six_one_schurOverpartitionSeries_three_zmod4 :
       = pser (ZMod 2) 2 ^ 2 * (pser (ZMod 2) 2 * pser (ZMod 2) 6) := by rw [h3]; ring
     _ = _ := by rw [h2, ← h1]
 
-/-- Counterexample showing literal `\eqref{tsp3n3220x}` (source line 675, claiming
+/-- Counterexample showing literal Eq. (4.19) (source line 675, claiming
 `dissect 6 1 (S_3) ≡ 2 f_8 (mod 4)`) fails at `n = 4` (`\overline{S_3}(25) ≡ 2 ≠ 0 (mod 4)`). -/
 theorem tsp3n3220x_literal_false :
     ∃ n : ℕ,
@@ -583,7 +583,7 @@ theorem tsp3n3220x_literal_false :
   rw [h4, h8]
   decide
 
-/-- Congruence `\eqref{tsp3n3220}` in `(ZMod 4)⟦X⟧`:
+/-- Congruence Eq. (4.20) in `(ZMod 4)⟦X⟧`:
 `dissect 6 4 (S_3) = 2 f_6^3 f_2^{-1}`. -/
 theorem dissect_six_four_schurOverpartitionSeries_three_zmod4 :
     dissect 6 4 (schurOverpartitionSeries 3 (ZMod 4)) =
@@ -633,7 +633,7 @@ private lemma schurOverpartitionCount_three_two_pow_mul_all (m α : ℕ) :
     rw [pow_succ', mul_assoc]
     exact (schurOverpartitionCount_three_two_mul_modEq _).trans ih
 
-/-- Congruence `\eqref{sum1}`: for all `n α j : ℕ` with `j ≤ 2`,
+/-- Congruence Eq. (4.3): for all `n α j : ℕ` with `j ≤ 2`,
 `\overline{S_3}(2^α (3n + j)) ≡ \overline{S_3}(3n + j) [MOD 4]`. -/
 theorem schurOverpartitionCount_three_two_pow_mul_modEq (n α j : ℕ) (hj : j ≤ 2) :
     schurOverpartitionCount 3 (2 ^ α * (3 * n + j)) ≡
@@ -642,11 +642,11 @@ theorem schurOverpartitionCount_three_two_pow_mul_modEq (n α j : ℕ) (hj : j �
 
 end ModFour
 
-/-! ### Modulo $8$ Series Congruences and `\eqref{tsp4nx0}` -/
+/-! ### Modulo $8$ Series Congruences and Eq. (4.4) -/
 
 section ModEight
 
-/-- Congruence `\eqref{tsp3n32181}` in `(ZMod 8)⟦X⟧`:
+/-- Congruence Eq. (4.9) in `(ZMod 8)⟦X⟧`:
 `dissect 3 1 (S_3) = 2 f_4 f_6^2 f_3^3 (f_2^2 f_{12} f_1)^{-1}`. -/
 theorem dissect_three_one_schurOverpartitionSeries_three_zmod8 :
     dissect 3 1 (schurOverpartitionSeries 3 (ZMod 8)) =
@@ -741,7 +741,7 @@ private lemma dissect_three_one_schurOverpartitionSeries_three_zmod8_two_form :
   simp only [map_mul, map_ofNat]
   ring
 
-/-- Congruence `\eqref{tsp3n32182}` in `(ZMod 8)⟦X⟧`:
+/-- Congruence Eq. (4.10) in `(ZMod 8)⟦X⟧`:
 `dissect 6 1 (S_3) = 2 f_2^2`. -/
 theorem dissect_six_one_schurOverpartitionSeries_three_zmod8 :
     dissect 6 1 (schurOverpartitionSeries 3 (ZMod 8)) =
@@ -765,7 +765,7 @@ theorem dissect_six_one_schurOverpartitionSeries_three_zmod8 :
         rw [← h1, h3]
     _ = _ := by ring
 
-/-- Congruence `\eqref{tsp3n32183}` in `(ZMod 8)⟦X⟧`:
+/-- Congruence Eq. (4.11) in `(ZMod 8)⟦X⟧`:
 `dissect 6 4 (S_3) = 2 f_3^2 f_6^2 f_1^{-2}`. -/
 theorem dissect_six_four_schurOverpartitionSeries_three_zmod8 :
     dissect 6 4 (schurOverpartitionSeries 3 (ZMod 8)) =
@@ -829,7 +829,7 @@ private lemma dissect_six_four_schurOverpartitionSeries_three_zmod8_two_form :
   simp only [map_mul, map_ofNat]
   ring
 
-/-- Congruence `\eqref{tsp3n321831}` in `(ZMod 8)⟦X⟧`:
+/-- Congruence Eq. (4.12) in `(ZMod 8)⟦X⟧`:
 `dissect 12 4 (S_3) = 2 f_2^2 f_6^2 f_3^3 (f_4 f_{12} f_1)^{-1}`. -/
 theorem dissect_twelve_four_schurOverpartitionSeries_three_zmod8 :
     dissect 12 4 (schurOverpartitionSeries 3 (ZMod 8)) =
@@ -868,7 +868,7 @@ theorem dissect_twelve_four_schurOverpartitionSeries_three_zmod8 :
           pentagonalSeries (ZMod 4) := by rw [← h1]
     _ = _ := by ring
 
-/-- Congruence `\eqref{tsp3n32184}` in `(ZMod 8)⟦X⟧`:
+/-- Congruence Eq. (4.13) in `(ZMod 8)⟦X⟧`:
 `dissect 12 10 (S_3) = 4 f_2 f_6 f_{12}`. -/
 theorem dissect_twelve_ten_schurOverpartitionSeries_three_zmod8 :
     dissect 12 10 (schurOverpartitionSeries 3 (ZMod 8)) =
@@ -896,7 +896,7 @@ theorem dissect_twelve_ten_schurOverpartitionSeries_three_zmod8 :
           pser (ZMod 2) 12 := by rw [h3, ← h2, ← h1]
     _ = _ := by ring
 
-/-- Congruence `\eqref{tsp3n321861}` in `(ZMod 8)⟦X⟧`:
+/-- Congruence lines 644–647 in `(ZMod 8)⟦X⟧`:
 `dissect 24 16 (S_3) = 2 f_3^2 f_6^2 f_1^{-2}`. -/
 theorem dissect_twentyFour_sixteen_schurOverpartitionSeries_three_zmod8 :
     dissect 24 16 (schurOverpartitionSeries 3 (ZMod 8)) =
@@ -961,7 +961,7 @@ theorem dissect_twentyFour_sixteen_schurOverpartitionSeries_three_zmod8 :
       = pentagonalSeries (ZMod 4) ^ 4 * pser (ZMod 4) 3 ^ 2 * pser (ZMod 4) 6 ^ 2 := by ring
     _ = _ := by rw [h1]; ring
 
-/-- Congruence `\eqref{tsp3n32186}`:
+/-- Congruence Eq. (4.14):
 `\overline{S_3}(24n + 16) ≡ \overline{S_3}(6n + 4) [MOD 8]`. -/
 theorem schurOverpartitionCount_three_twentyFour_add_sixteen_modEq (n : ℕ) :
     schurOverpartitionCount 3 (24 * n + 16) ≡ schurOverpartitionCount 3 (6 * n + 4) [MOD 8] := by
@@ -972,7 +972,7 @@ theorem schurOverpartitionCount_three_twentyFour_add_sixteen_modEq (n : ℕ) :
     coeff_schurOverpartitionSeries, ZMod.natCast_eq_natCast_iff] at h
   exact h
 
-/-- Congruence `\eqref{tsp3n2new}` in `(ZMod 8)⟦X⟧`:
+/-- Congruence Eq. (4.22) in `(ZMod 8)⟦X⟧`:
 `dissect 3 2 (S_3) = 4 f_6^3 f_2^{-1} - 2 f_6^4 (f_1^2 f_3^2)^{-1}`. -/
 theorem dissect_three_two_schurOverpartitionSeries_three_zmod8 :
     dissect 3 2 (schurOverpartitionSeries 3 (ZMod 8)) =
@@ -1130,7 +1130,7 @@ private lemma dissect_three_two_schurOverpartitionSeries_three_zmod8_two_form :
     ring
   rw [hex, hneg4]
 
-/-- Congruence `\eqref{tsp3n2new1}` in `(ZMod 8)⟦X⟧`:
+/-- Congruence Eq. (4.23) in `(ZMod 8)⟦X⟧`:
 `dissect 6 5 (S_3) = 4 f_2 f_6^3`. -/
 theorem dissect_six_five_schurOverpartitionSeries_three_zmod8 :
     dissect 6 5 (schurOverpartitionSeries 3 (ZMod 8)) =
@@ -1154,7 +1154,7 @@ theorem dissect_six_five_schurOverpartitionSeries_three_zmod8 :
           ((pentagonalSeries (ZMod 2) ^ 2) ^ 3 * pser (ZMod 2) 3 ^ 2) := by rw [h1, h3]; ring
     _ = _ := by ring
 
-/-- Congruence `\eqref{tsp3n2new2}` in `(ZMod 8)⟦X⟧`:
+/-- Congruence Eq. (4.24) in `(ZMod 8)⟦X⟧`:
 `dissect 6 2 (S_3) = 4 f_3^3 f_1^{-1} - 2 f_4^2 - 2 X f_{24}^2 (f_2^2 f_6^2)^{-1}`. -/
 theorem dissect_six_two_schurOverpartitionSeries_three_zmod8 :
     dissect 6 2 (schurOverpartitionSeries 3 (ZMod 8)) =
@@ -1229,7 +1229,7 @@ theorem dissect_six_two_schurOverpartitionSeries_three_zmod8 :
       _ = _ := by ring
   rw [ht1, ht2]
 
-/-- Repaired `\eqref{tsp3n2new3}` in `(ZMod 8)⟦X⟧`:
+/-- Repaired Eq. (4.25) in `(ZMod 8)⟦X⟧`:
 `dissect 12 8 (S_3) = 4 f_6^3 f_2^{-1} - 2 f_6^4 (f_1^2 f_3^2)^{-1}`.
 (The source prints `12n + 6` instead of `12n + 8`; see `tsp3n2new3_literal_false`.) -/
 theorem dissect_twelve_eight_schurOverpartitionSeries_three_zmod8 :
@@ -1392,7 +1392,7 @@ private lemma schurOverpartitionCount_three_six_zmod8 :
     rw [PowerSeries.coeff_dissect, coeff_schurOverpartitionSeries]
   exact hG3'.symm.trans hG3
 
-/-- Counterexample showing literal `\eqref{tsp3n2new3}` (source line 716, printing `12n + 6`
+/-- Counterexample showing literal Eq. (4.25) (source line 716, printing `12n + 6`
 instead of `12n + 8`) fails at `n = 0`: `\overline{S_3}(6) = 6 ≠ 2` in `ZMod 8`. -/
 theorem tsp3n2new3_literal_false :
     ∃ n : ℕ,
@@ -1426,7 +1426,7 @@ private lemma four_pow_mul_three_add_two (n β : ℕ) :
     refine ⟨4 * m + 2, ?_⟩
     rw [pow_succ', mul_assoc, hm]; ring
 
-/-- Congruence `\eqref{tsp4nx0}`: for all `n β j : ℕ` with `j ≤ 1` (generalizing the paper's
+/-- Congruence Eq. (4.4): for all `n β j : ℕ` with `j ≤ 1` (generalizing the paper's
 `β ≥ 1` to all `β ≥ 0`),
 `\overline{S_3}(2^{2β + j}(3n + 2)) ≡ \overline{S_3}(2^j (3n + 2)) [MOD 8]`. -/
 theorem schurOverpartitionCount_three_two_pow_even_add_modEq (n β j : ℕ) (hj : j ≤ 1) :

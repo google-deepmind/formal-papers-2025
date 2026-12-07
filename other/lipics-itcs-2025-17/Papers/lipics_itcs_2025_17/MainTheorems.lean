@@ -91,7 +91,7 @@ public theorem theorem29_random_restriction_junta (C₁ C₂ : ℝ) (hC₁ : 0 <
       ∀ {ι : Type u} [Fintype ι] [DecidableEq ι] {d : ℕ},
         2 ≤ d → ∀ {f : (ι → Bool) → ℝ}, f ∈ lowDegree ℝ ι d →
         (∀ x, f x ∈ Set.Icc (0 : ℝ) 1) →
-        let V : ℝ := 𝔼 x, (f x - 𝔼 z, f z) ^ 2
+        (let V : ℝ := 𝔼 x, (f x - 𝔼 z, f z) ^ 2
         let p : ℝ := Real.log d / (C₃ * d)
         0 ≤ p ∧ p ≤ 1 ∧
           1 - (d : ℝ) ^ (-C₂) ≤
@@ -106,7 +106,7 @@ public theorem theorem29_random_restriction_junta (C₁ C₂ : ℝ) (hC₁ : 0 <
                       (d : ℝ) ^ (-C₁) * V ∧
                   ∀ j ∈ J, V ^ 2 * (d : ℝ) ^ (-C₅) ≤
                     influence j (restrictFun f (liveSet s) y))
-                (Classical.decPred _) Finset.univ) : ℝ) := by
+                (Classical.decPred _) Finset.univ) : ℝ)) := by
   obtain ⟨C, hC_ge, hthm28⟩ := theorem28_fourier_tail_lower_bound
   set Bexp : ℝ := (C : ℝ) + 3 * Real.log (C : ℝ)
   have hBexp_pos : 0 < Bexp := by
@@ -358,7 +358,7 @@ public theorem theorem1_main (C₁ C₂ : ℝ) (hC₁ : 0 < C₁) (hC₂ : 0 < C
       ∀ {ι : Type u} [Fintype ι] [DecidableEq ι] {d : ℕ},
         2 ≤ d → ∀ {f : (ι → Bool) → ℝ}, f ∈ lowDegree ℝ ι d →
         (∀ x, f x ∈ Set.Icc (0 : ℝ) 1) →
-        let V : ℝ := 𝔼 x, (f x - 𝔼 z, f z) ^ 2
+        (let V : ℝ := 𝔼 x, (f x - 𝔼 z, f z) ^ 2
         let p : ℝ := Real.log d / (C₃ * d)
         0 ≤ p ∧ p ≤ 1 ∧
           1 - (d : ℝ) ^ (-C₂) ≤
@@ -373,7 +373,7 @@ public theorem theorem1_main (C₁ C₂ : ℝ) (hC₁ : 0 < C₁) (hC₂ : 0 < C
                       (d : ℝ) ^ (-C₁) * V ∧
                   ∀ j ∈ J, V ^ 2 * (d : ℝ) ^ (-C₅) ≤
                     influence j (restrictFun f (liveSet s) y))
-                (Classical.decPred _) Finset.univ) : ℝ) :=
+                (Classical.decPred _) Finset.univ) : ℝ)) :=
   theorem29_random_restriction_junta C₁ C₂ hC₁ hC₂
 
 /-! ### Theorem 30 / Theorem 5: Aaronson–Ambainis for random restrictions -/
@@ -388,14 +388,14 @@ public theorem theorem30_random_restriction_influence :
         2 ≤ d → ∀ {f : (ι → Bool) → ℝ}, f ∈ lowDegree ℝ ι d →
         (∀ x, f x ∈ Set.Icc (0 : ℝ) 1) →
         (1 : ℝ) / d ≤ 𝔼 x, (f x - 𝔼 z, f z) ^ 2 →
-        let V : ℝ := 𝔼 x, (f x - 𝔼 z, f z) ^ 2
+        (let V : ℝ := 𝔼 x, (f x - 𝔼 z, f z) ^ 2
         let p : ℝ := Real.log d / (C₁ * d)
         0 ≤ p ∧ p ≤ 1 ∧
           V * Real.log d / (50 * C₁ * d) ≤
             bernoulliAverage p fun s =>
               (dens {y : ι → Bool |
                 ∃ j : ι, V ^ 2 / (d : ℝ) ^ C₂ ≤
-                  influence j (restrictFun f (liveSet s) y)} : ℝ) := by
+                  influence j (restrictFun f (liveSet s) y)} : ℝ)) := by
   obtain ⟨C, hC_ge, hthm28⟩ := theorem28_fourier_tail_lower_bound
   set Bexp : ℝ := (C : ℝ) + 11 * Real.log (C : ℝ)
   have hBexp_pos : 0 < Bexp := by
@@ -771,14 +771,14 @@ public theorem theorem5_aaronson_ambainis_rr :
         2 ≤ d → ∀ {f : (ι → Bool) → ℝ}, f ∈ lowDegree ℝ ι d →
         (∀ x, f x ∈ Set.Icc (0 : ℝ) 1) →
         (1 : ℝ) / d ≤ 𝔼 x, (f x - 𝔼 z, f z) ^ 2 →
-        let V : ℝ := 𝔼 x, (f x - 𝔼 z, f z) ^ 2
+        (let V : ℝ := 𝔼 x, (f x - 𝔼 z, f z) ^ 2
         let p : ℝ := Real.log d / (C₁ * d)
         0 ≤ p ∧ p ≤ 1 ∧
           V * Real.log d / (50 * C₁ * d) ≤
             bernoulliAverage p fun s =>
               (dens {y : ι → Bool |
                 ∃ j : ι, V ^ 2 / (d : ℝ) ^ C₂ ≤
-                  influence j (restrictFun f (liveSet s) y)} : ℝ) :=
+                  influence j (restrictFun f (liveSet s) y)} : ℝ)) :=
   theorem30_random_restriction_influence
 
 /-! ### Corollary: `(1, ε)`-sensitive fraction of inputs (`paper.md:62`) -/
@@ -814,11 +814,11 @@ public theorem corollary_one_eps_sensitive_fraction :
         2 ≤ d → ∀ {f : (ι → Bool) → ℝ}, f ∈ lowDegree ℝ ι d →
         (∀ x, f x ∈ Set.Icc (0 : ℝ) 1) →
         (1 : ℝ) / d ≤ 𝔼 x, (f x - 𝔼 z, f z) ^ 2 →
-        let V : ℝ := 𝔼 x, (f x - 𝔼 z, f z) ^ 2
+        (let V : ℝ := 𝔼 x, (f x - 𝔼 z, f z) ^ 2
         c * (V / d) ^ K ≤
           (dens (@Finset.filter (ι → Bool)
             (fun x => HasSensitiveBlock f 1 (2 * V ^ 2 / (d : ℝ) ^ C₂) x)
-            (Classical.decPred _) Finset.univ) : ℝ) := by
+            (Classical.decPred _) Finset.univ) : ℝ)) := by
   obtain ⟨C₁, C₂, hC₁_pos, hC₂_pos, hthm30⟩ := theorem30_random_restriction_influence
   refine ⟨1 / (100 * C₁), C₂, C₂ + 3, by positivity, hC₂_pos, by linarith, ?_⟩
   intro ι _ _ d hd f hf_deg hf_rng hV V

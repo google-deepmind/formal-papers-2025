@@ -1,5 +1,7 @@
 # New Constructions of MDS Symbol-Pair Codes via Simple-Root Cyclic Codes (`arXiv:2503.20137v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Rongxing Qiu and Weijun Fang, *"New constructions of MDS symbol-pair codes via simple-root cyclic codes"*, `arXiv:2503.20137v1` (`MDS_symbol-pair_codes.tex`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms.
 
 ## Formalization Notes

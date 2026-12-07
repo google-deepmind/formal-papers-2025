@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leighton Barnes, Alex Dytso, "Functional
-   uniqueness and stability of Gaussian priors in optimal L1 estimation", arXiv:2511.16864 (v1),
+   uniqueness and stability of Gaussian priors in optimal L1 estimation", arXiv:2511.16864 (v2),
    https://arxiv.org/abs/2511.16864. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ This module formalizes Section 2.2 (Propositions 1 and 3, Eqs. (6)–(7) and (12
 Bayes disintegration bridge for the additive standard Gaussian observation model $Y = X + Z$
 ($X \sim f\,dx$, $Z \sim \mathcal{N}(0, 1)$ independent), and Section 2.4 (Proposition 4, Eq. (18))
 of Barnes and Dytso, *Functional uniqueness and stability of Gaussian priors in optimal $L^1$
-estimation* (`arXiv:2511.16864v1`), under standard Lean axioms.
+estimation* (`arXiv:2511.16864v2`), under standard Lean axioms.
 
 ## Main declarations
 

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2512.18600v1`: 3D Rainbow Beamforming for Wideband LEO Satellite Communications
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 During formalization of Juha Park, Seokho Kim, Wonjae Shin, and H. Vincent Poor, *Embracing Beam-Squint Effects for Wideband LEO Satellite Communications: A 3D Rainbow Beamforming Approach* (`arXiv:2512.18600v1`), four minor statement discrepancies in intermediate or remark equations were identified and verified by concrete counterexamples in [`Errata.lean`](Papers/arxiv_2512_18600/Errata.lean) (proved under standard Lean axioms).

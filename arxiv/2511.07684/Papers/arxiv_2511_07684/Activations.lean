@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jingye Li, Alex Bespalov, Jinglai Li,
    "Nemytskii neural operator: a nonlinear model reduction method for parametrized partial
-   differential equations", arXiv:2511.07684v1, https://arxiv.org/abs/2511.07684. Original paper
+   differential equations", arXiv:2511.07684v2, https://arxiv.org/abs/2511.07684. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 # Neural Network Activation Functions, Feedforward MLPs, and Parameter Counts
 
 This module formalizes Remark 1 (`Chaptermodel.tex`, lines 429–435) and Appendix A
-(`si.tex`, `sec:implementation`, lines 10–16) of Li, Bespalov, and Li (`arXiv:2511.07684v1`),
+(`si.tex`, `sec:implementation`, lines 10–16) of Li, Bespalov, and Li (`arXiv:2511.07684v2`),
 building directly on canonical `Mathlib` and `PaperLib` activation and feedforward network
 definitions (`Real.relu`, `Real.leakyRelu`, `Real.sigmoid`, `Real.tanh`, `NeuralNetwork.swish`,
   `Real.softplus`, `EuclideanSpace.compMap`, `NeuralNetwork.ANNChain`, `NeuralNetwork.ANN`, and

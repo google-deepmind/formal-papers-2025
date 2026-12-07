@@ -62,8 +62,10 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   `Papers.arxiv_2512_11256.SatisfiesDesignCorollary1.closedLoop_ergodic_succ_bound`,
   `Papers.arxiv_2512_11256.corollary1_of_clf_and_step`,
   `Papers.arxiv_2512_11256.design_problem_corollary1`,
-  `Papers.arxiv_2512_11256.design_problem_corollary1_1d`: complete bundled Corollary 1 in
-  general dimension (rescaled) and in 1D (unscaled), plus $(k+1)$-normalized ergodic corollaries.
+  `Papers.arxiv_2512_11256.design_problem_corollary1_1d`,
+  `Papers.arxiv_2512_11256.design_problem_corollary1_affine_convex`: complete bundled Corollary 1
+  in general dimension (rescaled), 1D (unscaled), and affine-dynamics/convex-cost (unscaled), plus
+  $(k+1)$-normalized ergodic corollaries.
 - `Papers.arxiv_2512_11256.activeFacet_feedback_step_dissipation_lipschitz`,
   `Papers.arxiv_2512_11256.activeFacet_feedback_step_dissipation_c2`,
   `Papers.arxiv_2512_11256.activeFacet_feedback_step_dissipation_c2_convex`,
@@ -95,7 +97,7 @@ theorem pwaFeedback_def {n_x n_u v : ℕ}
     pwaFeedback u θ x = ∑ i : Fin v, θ x i • u i := by rfl
 
 /-- For any simplex interpolation weights $\theta(x) \in \Delta_{\nv}$, $\mu(x) \in \mathbb{U}$
-by convexity of $\mathbb{U}$ (`\label{cor::DesignProblem}` item 3). -/
+by convexity of $\mathbb{U}$ (Corollary 1 item 3). -/
 theorem pwaFeedback_mem_input {n_x n_u v : ℕ}
     {𝕌 : Set (Fin n_u → ℝ)} (h𝕌 : Convex ℝ 𝕌) {u : Fin v → (Fin n_u → ℝ)} (hu : ∀ i, u i ∈ 𝕌)
     {θ : (Fin n_x → ℝ) → (Fin v → ℝ)} (x : Fin n_x → ℝ) (hθ : θ x ∈ UnitSimplex v) :
@@ -128,7 +130,7 @@ $\mathrm{dom}(M_z)$. -/
       ∑ a, (θ a : EReal) * pwaCLF T.G₁ T.G₂ T.h₂ z (T.vertex z (idx a)) ∧
     ∀ a b, idx a ≠ idx b → idx b ∈ T.facetNbr (idx a)
 
-@[simp] theorem isSimplicialActiveFacetFeedback_iff {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2]
+theorem isSimplicialActiveFacetFeedback_iff {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2]
     (T : PolyhedralEpigraphTemplate n_x f_1 f_2 v e) (z : Fin (f_1 + f_2) → ℝ)
     (u : Fin v → (Fin n_u → ℝ)) (μ : (Fin n_x → ℝ) → (Fin n_u → ℝ)) :
     IsSimplicialActiveFacetFeedback T z u μ ↔
@@ -137,8 +139,7 @@ $\mathrm{dom}(M_z)$. -/
         μ x = ∑ a, θ a • u (idx a) ∧
         pwaCLF T.G₁ T.G₂ T.h₂ z x =
           ∑ a, (θ a : EReal) * pwaCLF T.G₁ T.G₂ T.h₂ z (T.vertex z (idx a)) ∧
-        ∀ a b, idx a ≠ idx b → idx b ∈ T.facetNbr (idx a) :=
-  Iff.rfl
+        ∀ a b, idx a ≠ idx b → idx b ∈ T.facetNbr (idx a) := by rfl
 
 /-- Specification of `simplicialActiveFacetFeedback`: on `pwaDomain T.G₁ z`, it satisfies the
 simplicial active-facet interpolation property on a common lower facet of $M_z$. -/
@@ -263,7 +264,7 @@ private theorem satisfies_clf_of_active_rad {n_x n_u f_1 f_2 v e : ℕ} [NeZero 
     (hrad_le idx hnbr)
 
 /-- **Corollary 1, Item 1 (1D)**: in 1D, any feasible tuple of
-`\label{eq::DESIGN_PROBLEM}` yields $(M_{z^\star}, d^\star)$ satisfying `\label{eq::CLF}`. -/
+Eq. (18) yields $(M_{z^\star}, d^\star)$ satisfying Eq. (4). -/
 theorem design_problem_satisfies_clf_1d {n_u f_1 f_2 v e : ℕ} [NeZero f_2]
     {f : (Fin 1 → ℝ) → (Fin n_u → ℝ) → (Fin 1 → ℝ)} {L : (Fin 1 → ℝ) → (Fin n_u → ℝ) → ℝ}
     {𝕏 : Set (Fin 1 → ℝ)} (h𝕏 : Convex ℝ 𝕏) {𝕌 : Set (Fin n_u → ℝ)} (h𝕌 : Convex ℝ 𝕌)
@@ -282,8 +283,8 @@ theorem design_problem_satisfies_clf_1d {n_u f_1 f_2 v e : ℕ} [NeZero f_2]
     (design_problem_implies_active_vertex_dissipation h𝕎_comp hf'.2.1 hL'.2.1 T hfeas)
 
 /-- **Corollary 1, Item 1 (general dimension)**: any feasible
-tuple of `\label{eq::DESIGN_PROBLEM}` with rescaled constants $2^\alpha \gamma, 2^\beta \sigma$
-yields $(M_{z^\star}, d^\star)$ satisfying `\label{eq::CLF}`. -/
+tuple of Eq. (18) with rescaled constants $2^\alpha \gamma, 2^\beta \sigma$
+yields $(M_{z^\star}, d^\star)$ satisfying Eq. (4). -/
 theorem design_problem_satisfies_clf {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2]
     {f : (Fin n_x → ℝ) → (Fin n_u → ℝ) → (Fin n_x → ℝ)} {L : (Fin n_x → ℝ) → (Fin n_u → ℝ) → ℝ}
     {𝕏 : Set (Fin n_x → ℝ)} (h𝕏 : Convex ℝ 𝕏) {𝕌 : Set (Fin n_u → ℝ)} (h𝕌 : Convex ℝ 𝕌)
@@ -336,7 +337,7 @@ theorem design_problem_isGeneralizedCLF_shifted {n_x n_u f_1 f_2 v e : ℕ} [NeZ
     exact EReal.coe_lt_top R
 
 /-- **Corollary 1, Item 1 (generalized CLF from NLP feasibility)**:
-any feasible tuple of `\label{eq::DESIGN_PROBLEM}` yields a shift $c_0 \in \mathbb{R}$ (the
+any feasible tuple of Eq. (18) yields a shift $c_0 \in \mathbb{R}$ (the
 global minimum of $M_{z^\star}$ on $\mathrm{dom}(M_{z^\star})$) such that
 $M_{z^\star} - c_0$ is a generalized CLF. -/
 theorem design_problem_isGeneralizedCLF {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2] [NeZero v]
@@ -382,7 +383,7 @@ theorem design_problem_domain_robustControlInvariant {n_x n_u f_1 f_2 v e : ℕ}
     rw [indicatorEReal_of_mem (hsub_X hx), add_zero, htop, EReal.coe_add_top])) hlt_w
 
 /-- **Corollary 1, Item 2 (from NLP feasibility)**: any feasible
-tuple of `\label{eq::DESIGN_PROBLEM}` with rescaled constants $2^\alpha \gamma, 2^\beta \sigma$
+tuple of Eq. (18) with rescaled constants $2^\alpha \gamma, 2^\beta \sigma$
 renders $\mathrm{dom}(M_{z^\star})$ robust control invariant. -/
 theorem design_problem_domain_robustControlInvariant_of_feasible {n_x n_u f_1 f_2 v e : ℕ}
     [NeZero f_2] {f : (Fin n_x → ℝ) → (Fin n_u → ℝ) → (Fin n_x → ℝ)}
@@ -499,7 +500,7 @@ theorem activeFacet_feedback_step_dissipation {n_x n_u f_1 f_2 v e : ℕ} [NeZer
       (Real.rpow_le_rpow hdiam_nn (hdiam_le a) (le_trans zero_le_one hL.2.1)) hL.1) (by linarith)⟩
 
 /-- Closed-loop positive invariance, state/input feasibility, and finite-horizon cumulative stage
-cost bound along a feedback law $\mu$ on $\mathrm{dom}(M_z)$ (`\label{cor::DesignProblem}` items
+cost bound along a feedback law $\mu$ on $\mathrm{dom}(M_z)$ (Corollary 1 items
 3–4). -/
 @[expose] def IsActiveFacetFeedbackInvariant {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2]
     (sys : DisturbedControlSystem n_x n_u) (L : (Fin n_x → ℝ) → (Fin n_u → ℝ) → ℝ)
@@ -514,7 +515,7 @@ cost bound along a feedback law $\mu$ on $\mathrm{dom}(M_z)$ (`\label{cor::Desig
         (pwaCLF T.G₁ T.G₂ T.h₂ z x₀).toReal -
           (pwaCLF T.G₁ T.G₂ T.h₂ z (sys.closedLoopTraj μ x₀ w k)).toReal + (k : ℝ) * d)
 
-@[simp] theorem isActiveFacetFeedbackInvariant_iff {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2]
+theorem isActiveFacetFeedbackInvariant_iff {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2]
     (sys : DisturbedControlSystem n_x n_u) (L : (Fin n_x → ℝ) → (Fin n_u → ℝ) → ℝ)
     (T : PolyhedralEpigraphTemplate n_x f_1 f_2 v e) (z : Fin (f_1 + f_2) → ℝ) (d : ℝ)
     (μ : (Fin n_x → ℝ) → (Fin n_u → ℝ)) :
@@ -527,7 +528,7 @@ cost bound along a feedback law $\mu$ on $\mathrm{dom}(M_z)$ (`\label{cor::Desig
           L (sys.closedLoopTraj μ x₀ w t) (μ (sys.closedLoopTraj μ x₀ w t)) ≤
             (pwaCLF T.G₁ T.G₂ T.h₂ z x₀).toReal -
               (pwaCLF T.G₁ T.G₂ T.h₂ z (sys.closedLoopTraj μ x₀ w k)).toReal + (k : ℝ) * d) :=
-  Iff.rfl
+  by rfl
 
 /-- Closed-loop robust positive invariance and pathwise cumulative stage-cost bound on
 `pwaDomain T.G₁ z` from single-step feasibility and CLF dissipation. -/
@@ -634,7 +635,7 @@ private theorem IsActiveFacetFeedbackInvariant.ergodic_div_limsup_le
     exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hub_tendsto
       (Eventually.of_forall hnonneg) hev_le
 
-/-- Closed-loop trajectory ergodic performance upper bound (`\label{cor::DesignProblem}` item 4):
+/-- Closed-loop trajectory ergodic performance upper bound (Corollary 1 item 4):
 for any active-facet feedback law $\mu$, initial state $x_0 \in \mathrm{dom}(M_{z^\star})$, and
 disturbance sequence $w \in \mathbb{W}^{\mathbb{N}}$, the closed-loop average stage cost satisfies
 $\limsup_{k \to \infty} \frac{1}{k} \sum_{t=0}^{k-1} L(x_t, \mu(x_t)) \le d^\star$ (and
@@ -658,7 +659,7 @@ theorem IsActiveFacetFeedbackInvariant.ergodic_limsup_le {n_x n_u f_1 f_2 v e : 
   hinv.ergodic_div_limsup_le hL_nonneg T hz hx₀ hw (fun _ ↦ le_rfl) Nat.cast_nonneg
 
 /-- Closed-loop $(k+1)$-normalized ergodic performance upper bound (`v2`
-`\label{cor::DesignProblem}` item 4):
+Corollary 1 item 4):
 $\limsup_{k \to \infty} \frac{1}{k+1} \sum_{t=0}^{k-1} L(x_t, \mu(x_t)) \le d^\star$ (and
 converges to `0` when $d^\star \le 0$). -/
 theorem IsActiveFacetFeedbackInvariant.ergodic_succ_limsup_le
@@ -772,7 +773,7 @@ theorem design_problem_activeFacet_feedback_invariant {n_x n_u f_1 f_2 v e : ℕ
 
 /-- **Corollary 1, Items 3 & 4 (from NLP feasibility, arbitrary active-facet feedback)**: for
 any feasible tuple of
-`\label{eq::DESIGN_PROBLEM}` with rescaled constants $2^\alpha \gamma, 2^\beta \sigma$ and any
+Eq. (18) with rescaled constants $2^\alpha \gamma, 2^\beta \sigma$ and any
 simplicial active-facet feedback $\mu$, $\mathrm{dom}(M_{z^\star})$ is robust positive invariant
 and satisfies the closed-loop trajectory and cumulative stage-cost bounds. -/
 theorem design_problem_activeFacet_feedback_invariant_of_feasible
@@ -791,7 +792,7 @@ theorem design_problem_activeFacet_feedback_invariant_of_feasible
 
 /-- **Corollary 1, Items 3 & 4 (canonical simplicial active-facet feedback)**: for any feasible
 tuple of
-`\label{eq::DESIGN_PROBLEM}` with rescaled constants $2^\alpha \gamma, 2^\beta \sigma$, the
+Eq. (18) with rescaled constants $2^\alpha \gamma, 2^\beta \sigma$, the
 canonical feedback `simplicialActiveFacetFeedback T hfeas.config_cone u` renders
 $\mathrm{dom}(M_{z^\star})$ robust positive invariant and satisfies all state, input, and
 pathwise stage-cost bounds. -/
@@ -851,7 +852,7 @@ private theorem ergodic_bound_of_clf {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2]
     fun hd ↦ (tendsto_ergodic_zero_of_le_zero hL_nonneg h𝕎_ne hM'_nn hd hM'_diss hM'x).1⟩
 
 /-- **Corollary 1, Item 4**: if $(M_{z^\star}, d^\star)$ satisfies
-`\label{eq::CLF}` with $M_{z^\star} \ge 0$, then $d^\star$ upper-bounds the ergodic performance
+Eq. (4) with $M_{z^\star} \ge 0$, then $d^\star$ upper-bounds the ergodic performance
 $\limsup_{k \to \infty} J_k(x)/k \le d^\star$ for every $x \in \mathrm{dom}(M_{z^\star})$
 (and $\lim_{k \to \infty} J_k(x)/k = 0 \le d^\star$ when $d^\star \le 0$). -/
 theorem design_problem_ergodic_bound {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2]
@@ -870,7 +871,7 @@ theorem design_problem_ergodic_bound {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2]
     fun hd ↦ (tendsto_ergodic_zero_of_le_zero hL h𝕎 hM_nonneg hd hdiss hMx).1⟩
 
 /-- **Corollary 1, Item 4 (from NLP feasibility)**: any feasible
-tuple of `\label{eq::DESIGN_PROBLEM}` with rescaled constants $2^\alpha \gamma, 2^\beta \sigma$
+tuple of Eq. (18) with rescaled constants $2^\alpha \gamma, 2^\beta \sigma$
 and $L \ge 0$ guarantees $\limsup_{k \to \infty} J_k(x)/k \le d^\star$ for every
 $x \in \mathrm{dom}(M_{z^\star})$ (and convergence to `0` when $d^\star \le 0$). -/
 theorem design_problem_ergodic_bound_of_feasible {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2]
@@ -990,7 +991,7 @@ decision data `(d, u, z)`. -/
           L (sys.closedLoopTraj μ x₀ w t) (μ (sys.closedLoopTraj μ x₀ w t))) / (k : ℝ))
         atTop (nhds 0)))
 
-@[simp] theorem satisfiesDesignCorollary1_iff {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2]
+theorem satisfiesDesignCorollary1_iff {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2]
     (sys : DisturbedControlSystem n_x n_u) (L : (Fin n_x → ℝ) → (Fin n_u → ℝ) → ℝ)
     (T : PolyhedralEpigraphTemplate n_x f_1 f_2 v e) {z : Fin (f_1 + f_2) → ℝ}
     (hz : ∀ r, (T.E *ᵥ z) r ≤ 0) (d : ℝ) (u : Fin v → (Fin n_u → ℝ)) :
@@ -1021,7 +1022,7 @@ decision data `(d, u, z)`. -/
             atTop (nhds 0))) :=
   Iff.rfl
 
-/-- Optimal-value $(k+1)$-normalized ergodic performance bound (`v2` `\label{cor::DesignProblem}`)
+/-- Optimal-value $(k+1)$-normalized ergodic performance bound (`v2` Corollary 1)
 deduced from `SatisfiesDesignCorollary1`. -/
 theorem SatisfiesDesignCorollary1.ergodic_succ_bound {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2]
     {sys : DisturbedControlSystem n_x n_u} {L : (Fin n_x → ℝ) → (Fin n_u → ℝ) → ℝ}
@@ -1040,7 +1041,7 @@ theorem SatisfiesDesignCorollary1.ergodic_succ_bound {n_x n_u f_1 f_2 v e : ℕ}
     fun hd ↦ (tendsto_ergodic_succ_zero_of_le_zero hL_nonneg sys.nonempty_𝕎 hM'_nn hd
       hM'_diss hM'x).1⟩
 
-/-- Closed-loop $(k+1)$-normalized ergodic performance bound (`v2` `\label{cor::DesignProblem}`
+/-- Closed-loop $(k+1)$-normalized ergodic performance bound (`v2` Corollary 1
 item 4) deduced from `SatisfiesDesignCorollary1`. -/
 theorem SatisfiesDesignCorollary1.closedLoop_ergodic_succ_bound
     {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2]
@@ -1090,7 +1091,7 @@ theorem corollary1_of_clf_and_step {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2] [NeZ
   rwa [pwaCLF_of_mem hx_min_dom, pwaCLF_of_mem hx, EReal.coe_le_coe_iff] at hle
 
 /-- **Corollary 1 (complete bundled form in general dimension)**: any feasible tuple of
-`\label{eq::DESIGN_PROBLEM}` with rescaled constants
+Eq. (18) with rescaled constants
 $2^\alpha \gamma, 2^\beta \sigma$ implies all five items of Corollary 1 in arbitrary state
 dimension $n_{\mathrm{x}}$. -/
 theorem design_problem_corollary1 {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2] [NeZero v]
@@ -1110,7 +1111,7 @@ theorem design_problem_corollary1 {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2] [NeZe
       (simplicialActiveFacetFeedback_spec T hfeas.config_cone u) hx hw
 
 /-- **Corollary 1 (complete bundled form in 1D, unscaled)**: in $n_{\mathrm{x}} = 1$, any
-feasible tuple of `\label{eq::DESIGN_PROBLEM}` with
+feasible tuple of Eq. (18) with
 literal unscaled constants $\gamma, \sigma$ implies all five items of Corollary 1. -/
 theorem design_problem_corollary1_1d {n_u f_1 f_2 v e : ℕ} [NeZero f_2] [NeZero v]
     (sys : DisturbedControlSystem 1 n_u) {L : (Fin 1 → ℝ) → (Fin n_u → ℝ) → ℝ}
@@ -1132,6 +1133,22 @@ theorem design_problem_corollary1_1d {n_u f_1 f_2 v e : ℕ} [NeZero f_2] [NeZer
       (simplexPairDiameter_le_starRadius_1d T z u)
       (design_problem_implies_active_vertex_dissipation sys.isCompact_𝕎 hf'.2.1 hL'.2.1 T hfeas)
       (simplicialActiveFacetFeedback_spec T hfeas.config_cone u) hx hw
+
+/-- **Corollary 1 (unscaled form for affine dynamics and convex stage cost,
+$\gamma = 0, \sigma = 0$)**: when $f$ is affine ($\gamma = 0$) and $L$ is convex ($\sigma = 0$),
+literal unscaled `IsDesignProblemFeasible ... 0 α 0 β` implies `SatisfiesDesignCorollary1` in any
+state dimension $n_{\mathrm{x}}$. -/
+theorem design_problem_corollary1_affine_convex {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2] [NeZero v]
+    (sys : DisturbedControlSystem n_x n_u) {L : (Fin n_x → ℝ) → (Fin n_u → ℝ) → ℝ}
+    (hL_nonneg : ∀ x ∈ sys.𝕏, ∀ u ∈ sys.𝕌, 0 ≤ L x u) {α β : ℝ}
+    (hf : HasSimplexJensenErrorBound sys.f sys.𝕏 sys.𝕌 0 α)
+    (hL : HasStageCostConcavityDefectBound L sys.𝕏 sys.𝕌 0 β)
+    (T : PolyhedralEpigraphTemplate n_x f_1 f_2 v e) {d : ℝ} {u : Fin v → (Fin n_u → ℝ)}
+    {y : Fin v → ℝ} {z : Fin (f_1 + f_2) → ℝ} {lam kap : Fin v → ℝ}
+    (hfeas : IsDesignProblemFeasible sys.f L sys.𝕏 sys.𝕌 sys.𝕎 0 α 0 β T d u y z lam kap) :
+    SatisfiesDesignCorollary1 sys L T hfeas.config_cone d u :=
+  design_problem_corollary1 sys hL_nonneg hf hL T
+    (by simpa only [mul_zero] using hfeas)
 
 /-! ### Unscaled Euclidean Star-Radius Corollary 1 (Lipschitz, $C^2$, and Convex Cost) -/
 
@@ -1298,9 +1315,9 @@ private theorem l2_vertex_dissipation_pow {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_
     h𝕎_comp hp1 T hfeas i (Or.inl (by linarith))
 
 /-- **Corollary 1, Item 1 (Euclidean Lipschitz, unscaled)**:
-any Euclidean-norm feasible tuple of `\label{eq::DESIGN_PROBLEM}` with $\alpha = \beta = 1$ and
+any Euclidean-norm feasible tuple of Eq. (18) with $\alpha = \beta = 1$ and
 literal unscaled Lipschitz constants $\gamma, \sigma$ yields $(M_{z^\star}, d^\star)$ satisfying
-`\label{eq::CLF}`. -/
+Eq. (4). -/
 theorem design_problem_l2_satisfies_clf_lipschitz {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2]
     {f : (Fin n_x → ℝ) → (Fin n_u → ℝ) → (Fin n_x → ℝ)} {L : (Fin n_x → ℝ) → (Fin n_u → ℝ) → ℝ}
     {𝕏 : Set (Fin n_x → ℝ)} (h𝕏 : Convex ℝ 𝕏) {𝕌 : Set (Fin n_u → ℝ)} (h𝕌 : Convex ℝ 𝕌)
@@ -1319,9 +1336,9 @@ theorem design_problem_l2_satisfies_clf_lipschitz {n_x n_u f_1 f_2 v e : ℕ} [N
       simpa using l2_vertex_dissipation_pow h𝕎_comp 1 le_rfl T (by simpa using hfeas) i
 
 /-- **Corollary 1, Item 1 (Euclidean $C^2$, unscaled)**:
-any Euclidean-norm feasible tuple of `\label{eq::DESIGN_PROBLEM}` with $\alpha = \beta = 2$ and
+any Euclidean-norm feasible tuple of Eq. (18) with $\alpha = \beta = 2$ and
 literal unscaled Hessian/Lipschitz-derivative constants $\gamma, \sigma$ yields
-$(M_{z^\star}, d^\star)$ satisfying `\label{eq::CLF}`. -/
+$(M_{z^\star}, d^\star)$ satisfying Eq. (4). -/
 theorem design_problem_l2_satisfies_clf_c2 {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2]
     {f : (Fin n_x → ℝ) → (Fin n_u → ℝ) → (Fin n_x → ℝ)} {L : (Fin n_x → ℝ) → (Fin n_u → ℝ) → ℝ}
     {𝕏 : Set (Fin n_x → ℝ)} (h𝕏 : Convex ℝ 𝕏) {𝕌 : Set (Fin n_u → ℝ)} (h𝕌 : Convex ℝ 𝕌)
@@ -1346,9 +1363,9 @@ theorem design_problem_l2_satisfies_clf_c2 {n_x n_u f_1 f_2 v e : ℕ} [NeZero f
       simpa using l2_vertex_dissipation_pow h𝕎_comp 2 (by norm_num) T hfeas i
 
 /-- **Corollary 1, Item 1 (Euclidean $C^2$ dynamics with convex stage cost, unscaled)**: any
-Euclidean-norm feasible tuple of `\label{eq::DESIGN_PROBLEM}`
+Euclidean-norm feasible tuple of Eq. (18)
 with $\alpha = \beta = 2$, $\sigma = 0$, and jointly convex stage cost $L$ yields
-$(M_{z^\star}, d^\star)$ satisfying `\label{eq::CLF}`. -/
+$(M_{z^\star}, d^\star)$ satisfying Eq. (4). -/
 theorem design_problem_l2_satisfies_clf_c2_convex {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2]
     {f : (Fin n_x → ℝ) → (Fin n_u → ℝ) → (Fin n_x → ℝ)} {L : (Fin n_x → ℝ) → (Fin n_u → ℝ) → ℝ}
     {𝕏 : Set (Fin n_x → ℝ)} (h𝕏 : Convex ℝ 𝕏) {𝕌 : Set (Fin n_u → ℝ)} (h𝕌 : Convex ℝ 𝕌)
@@ -1371,7 +1388,7 @@ theorem design_problem_l2_satisfies_clf_c2_convex {n_x n_u f_1 f_2 v e : ℕ} [N
 /-- **Corollary 1 (complete bundled form, Euclidean Lipschitz, unscaled)**: for Lipschitz
 dynamics and stage cost
 ($\alpha = \beta = 1$) in the Euclidean pair norm, any feasible tuple of
-`\label{eq::DESIGN_PROBLEM}` with literal unscaled constants $\gamma, \sigma$ implies all five
+Eq. (18) with literal unscaled constants $\gamma, \sigma$ implies all five
 items of Corollary 1 in arbitrary state dimension $n_{\mathrm{x}}$. -/
 theorem design_problem_l2_corollary1_lipschitz {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2] [NeZero v]
     (sys : DisturbedControlSystem n_x n_u) {L : (Fin n_x → ℝ) → (Fin n_u → ℝ) → ℝ}
@@ -1396,7 +1413,7 @@ theorem design_problem_l2_corollary1_lipschitz {n_x n_u f_1 f_2 v e : ℕ} [NeZe
 /-- **Corollary 1 (complete bundled form, Euclidean $C^2$, unscaled)**: for $C^2$ dynamics and
 stage cost
 ($\alpha = \beta = 2$) in the Euclidean pair norm, any feasible tuple of
-`\label{eq::DESIGN_PROBLEM}` with literal unscaled constants $\gamma, \sigma$ implies all five
+Eq. (18) with literal unscaled constants $\gamma, \sigma$ implies all five
 items of Corollary 1 in arbitrary state dimension $n_{\mathrm{x}}$. -/
 theorem design_problem_l2_corollary1_c2 {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2] [NeZero v]
     (sys : DisturbedControlSystem n_x n_u) {L : (Fin n_x → ℝ) → (Fin n_u → ℝ) → ℝ}
@@ -1428,7 +1445,7 @@ theorem design_problem_l2_corollary1_c2 {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2]
 /-- **Corollary 1 (complete bundled form, Euclidean $C^2$ dynamics with convex stage cost,
 unscaled)**: for $C^2$ dynamics ($\alpha = 2$)
 and jointly convex stage cost ($\sigma = 0$) in the Euclidean pair norm, any feasible tuple of
-`\label{eq::DESIGN_PROBLEM}` with literal unscaled constant $\gamma$ implies all five items of
+Eq. (18) with literal unscaled constant $\gamma$ implies all five items of
 Corollary 1 in arbitrary state dimension $n_{\mathrm{x}}$. -/
 theorem design_problem_l2_corollary1_c2_convex {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2] [NeZero v]
     (sys : DisturbedControlSystem n_x n_u) {L : (Fin n_x → ℝ) → (Fin n_u → ℝ) → ℝ}

@@ -34,6 +34,8 @@ for the three hypotheses omitted in the compiled statements of `arXiv:2508.13016
   element `≥ 2m`.
 - `not_forall_unrepaired_niematrojkitojestszostka`: refutation of the universal quantification
   without `M ≠ {1, 2}` at `m = 3`.
+- `counterexample_unrepaired_niematrojkitojestszostka_m2`: `{1, 2, 3} ∈ I1Class` at `m = 2`,
+  showing `3 ≤ m` is also required in `exists_ge_two_mul_of_mem_I1Class_of_disjoint_Icc`.
 - `not_forall_unrepaired_thm_one_union_A`: refutation of `{1} ∪ A ∉ FClass` when `A = ∅` is allowed
   at `k = 4`.
 - `counterexample_unrepaired_subset_notMem_FClass_cor`: `{1}` satisfies all three subset conditions
@@ -41,12 +43,13 @@ for the three hypotheses omitted in the compiled statements of `arXiv:2508.13016
 
 ## Source correspondence
 
-- Section 5, unlabelled Example (line 635); repaired in
-  `Papers.arxiv_2508_13016.CardinalityInvariant`
+- Section 5, Example 5.4 (`Bounded-ranges-of-cardinal-functions-FIN.tex:635`, unlabelled in TeX);
+  repaired in `Papers.arxiv_2508_13016.CardinalityInvariant`
   (`one_mem_cis_consSeq_dyadicSeq_of_not_dyadic`).
-- Section 6, Corollary 6.12 (line 985); repaired in
+- Section 6, Corollary 6.12 (`Bounded-ranges-of-cardinal-functions-FIN.tex:985`); repaired in
   `Papers.arxiv_2508_13016.IntervalUnions` (`exists_ge_two_mul_of_mem_I1Class_of_disjoint_Icc`).
-- Section 8, Theorem 8.2 (line 1449) and Corollary 8.3 (line 1473); repaired in
+- Section 8, Theorem 8.2 (`Bounded-ranges-of-cardinal-functions-FIN.tex:1449`) and Corollary 8.3
+  (`Bounded-ranges-of-cardinal-functions-FIN.tex:1473`); repaired in
   `Papers.arxiv_2508_13016.FiniteCantor` (`insert_one_notMem_FClass_of_subset_Icc`,
   `notMem_FClass_of_subset_insert_Icc`, `subset_notMem_FClass_cor`).
 -/
@@ -176,6 +179,27 @@ theorem not_forall_unrepaired_niematrojkitojestszostka :
   have hce := counterexample_unrepaired_niematrojkitojestszostka (m := 3) (by omega)
   exact hce.2.2.2.2 (hall 3 (by omega) (cardinalRange dyadicSeq)
     hce.2.1 hce.2.2.1 hce.2.2.2.1)
+
+/-- At `m = 2`, `{1, 2, 3} ∈ I1Class` is bounded, satisfies `M ≠ {1, 2}`, and vacuously omits all
+integers `j` with `3 ≤ j ≤ 2`, yet contains no element `≥ 2 * 2 = 4`, showing `3 ≤ m` is also
+required in `exists_ge_two_mul_of_mem_I1Class_of_disjoint_Icc`. -/
+theorem counterexample_unrepaired_niematrojkitojestszostka_m2 :
+    ({1, 2, 3} : Set Cardinal) ∈ I1Class ∧
+      IsBoundedRange ({1, 2, 3} : Set Cardinal) ∧
+      ({1, 2, 3} : Set Cardinal) ≠ {1, 2} ∧
+      (∀ j : ℕ, 3 ≤ j → j ≤ 2 → (j : Cardinal) ∉ ({1, 2, 3} : Set Cardinal)) ∧
+      ¬ ∃ c ∈ ({1, 2, 3} : Set Cardinal), ((2 * 2 : ℕ) : Cardinal) ≤ c := by
+  refine ⟨one_two_three_mem_I1Class, isBoundedRange_iff.mpr ⟨3, ?_⟩, ?_, ?_, ?_⟩
+  · rintro c (rfl | rfl | rfl) <;> norm_num
+  · intro h
+    have h3 : (3 : Cardinal) ∈ ({1, 2} : Set Cardinal) := h ▸ by simp
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at h3
+    norm_num at h3
+  · intro j hj3 hj2
+    omega
+  · rintro ⟨c, hc_mem, hc_ge⟩
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hc_mem
+    rcases hc_mem with rfl | rfl | rfl <;> norm_num at hc_ge
 
 /-- Without the nonemptiness hypothesis `A.Nonempty`, it is not true that `{1} ∪ A ∉ FClass` for
 every `k ≥ 4` and every `A ⊆ {k, …, Nat.choose k (k / 2) - 1}`: taking `k = 4` and `A = ∅` gives

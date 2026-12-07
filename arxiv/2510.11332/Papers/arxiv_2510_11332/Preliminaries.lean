@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Geivison Ribeiro, "Operator Ranges and
-   Spaceability: Extending a Result of Kitson and Timoney", arXiv:2510.11332 (v1),
-   https://arxiv.org/abs/2510.11332v1. Original paper copyright (c) 2025 the author(s), licensed
+   Spaceability: Extending a Result of Kitson and Timoney", arXiv:2510.11332 (v2),
+   https://arxiv.org/abs/2510.11332v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import TauCeti.Analysis.LocallyConvex.Bipolar
 # Analytic and Geometric Preliminaries for Operator Ranges and Spaceability
 
 This module formalizes the analytic and geometric preliminaries of Geivison Ribeiro,
-*Operator Ranges and Spaceability: Extending a Result of Kitson and Timoney* (`arXiv:2510.11332v1`),
+*Operator Ranges and Spaceability: Extending a Result of Kitson and Timoney* (`arXiv:2510.11332v2`),
 together with the separable Fréchet dual-polar biorthogonal synthesis engine in Lean with standard
 axioms.
 

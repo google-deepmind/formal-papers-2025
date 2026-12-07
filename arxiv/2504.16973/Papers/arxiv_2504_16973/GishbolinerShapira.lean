@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jozsef Solymosi, "On the Turán number of the $G_{3\times 3}$ in linear hypergraphs",
-arXiv:2504.16973v1, https://arxiv.org/abs/2504.16973. Original paper copyright (c) 2025 Jozsef
+arXiv:2504.16973v3, https://arxiv.org/abs/2504.16973. Original paper copyright (c) 2025 Jozsef
 Solymosi, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ import Mathlib.Data.Nat.Nth
 
 Formalization of the finite-field secant edge counts and the Section 1 / Section 2 reproof of the
 Gishboliner--Shapira lower bound from József Solymosi,
-*On the Turán number of the $G_{3\times 3}$ in linear hypergraphs* (`arXiv:2504.16973v1`):
+*On the Turán number of the $G_{3\times 3}$ in linear hypergraphs* (`arXiv:2504.16973v3`):
 
 1. **Linearity, $G_{3\times 3}$-freeness, and exact edge counts**: `isLinear_parabolaHypergraph`,
    `not_embeds_gridHypergraph_three_parabolaHypergraph`, `two_mul_card_ordered_secant_pairs`

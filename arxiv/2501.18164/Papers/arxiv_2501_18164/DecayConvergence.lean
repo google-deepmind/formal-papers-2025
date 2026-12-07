@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kanata Oowada, Hideaki Iiduka, "Faster
    Convergence of Riemannian Stochastic Gradient Descent with Increasing Batch Size",
-   arXiv:2501.18164 (v1), https://arxiv.org/abs/2501.18164. Original paper copyright (c) 2025
+   arXiv:2501.18164 (v6), https://arxiv.org/abs/2501.18164. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 Formalization of Section 3.1–3.2 (Theorems 3 and 4, `main.tex:189, 207`) and their detailed
 proofs in Appendix D.2–D.3 (`main.tex:659, 779`) of Kanata Oowada and Hideaki Iiduka, *Faster
 Convergence of Riemannian Stochastic Gradient Descent with Increasing Batch Size*,
-`arXiv:2501.18164v1`, proved under standard Lean axioms:
+`arXiv:2501.18164v6`, proved under standard Lean axioms:
 
 1. **Case (i) — Theorem 3 (Section 3.1 `main.tex:189` & Appendix D.2 `main.tex:659`)**:
    Constant batch size $b_t = b > 0$ (`constBS b`) with:
@@ -102,17 +102,17 @@ Convergence of Riemannian Stochastic Gradient Descent with Increasing Batch Size
 
 ## Formalization notes
 
-* In Appendix D.2 (`arXiv:2501.18164v1`, `main.tex:697`), the displayed diminishing-LR
+* In Appendix D.2 (`arXiv:2501.18164v6`, `main.tex:697`), the displayed diminishing-LR
   bound omits the factor `2` on `f(x_0) - f^\star`; this printed inequality is disproved under all
   standing assumptions in `appendixD2_diminishingLR_missing_factor_two_counterexample`, and the
   repaired bound with factor `2` is proved in `rsgd_constBS_diminishingLR`.
-* In Appendix D.2 (`arXiv:2501.18164v1`, `main.tex:767–775`), the polynomial-decay
+* In Appendix D.2 (`arXiv:2501.18164v6`, `main.tex:767–775`), the polynomial-decay
   derivation writes `η_min * T` instead of `η_min^2 * T`
   (`appendixD2_polyDecayLR_sq_sum_counterexample`) and inserts a spurious factor
   `(η_max^2 - η_min^2)` in the second term of line 775
   (`appendixD2_polyDecayLR_refined_bound_counterexample`); the repaired bound is proved in
   `rsgd_constBS_polyDecayLR_refined`.
-* In Appendix D.3 (`arXiv:2501.18164v1`, `main.tex:848`), replacing `(min a b₀) ^ c` by
+* In Appendix D.3 (`arXiv:2501.18164v6`, `main.tex:848`), replacing `(min a b₀) ^ c` by
   `(min a b₀) ^ ⌊c⌋₊` requires `1 ≤ min a b₀` and fails when `0 < min a b₀ < 1` and `c ∉ ℤ`
   (`appendixD3_floor_exponent_counterexample`); both the unconditional exact-exponent `c` bounds
   and the `1 ≤ min a b₀` floor-exponent bounds are proved. See `README.md#formalization-notes`.
@@ -1077,7 +1077,7 @@ private lemma expectedGradNormSq_quadRealComp_constBS_one_succ (σ : ℝ) (hσ :
     expectedGradNormSq_quadRealComp_succ hσ x₀ η (constBS 1) (by simp : 0 < constBS 1 t)
 
 
-/-- **Compiling counterexample to Appendix D.2 line 697 (`arXiv:2501.18164v1`)**: the printed
+/-- **Compiling counterexample to Appendix D.2 line 697 (`arXiv:2501.18164v6`)**: the printed
 diminishing-LR bound omits the factor `2` on `f(x_0) - f^\star`. On `ℝ` with `f(x) = x^2 / 2`,
 `L_r = 1`, `f_star = 0`, `σ = 1`, `x₀ = 1`, `η_max = 1`, `b = 10`, and `T = 1`, all standing
 assumptions hold while the printed RHS equals `3 / 5 < 1 = minExpectedGradNormSq`. -/
@@ -1100,7 +1100,7 @@ theorem appendixD2_diminishingLR_missing_factor_two_counterexample :
   unfold quadRealObj
   norm_num
 
-/-- **Compiling counterexample to Appendix D.2 lines 767–768 (`arXiv:2501.18164v1`)**: replacing
+/-- **Compiling counterexample to Appendix D.2 lines 767–768 (`arXiv:2501.18164v6`)**: replacing
 `η_min ^ 2 * T` by `η_min * T` falsifies both the equality (line 767) and the Riemann-sum upper
 bound (line 768) for `∑_{t=0}^{T-1} η_t^2` under strict `0 < η_min < η_max` (`η_min = 3 / 2`,
 `η_max = 7 / 4`, `p = 1`, `T = 10`). -/
@@ -1134,7 +1134,7 @@ theorem appendixD2_polyDecayLR_sq_sum_counterexample :
           Finset.sum_le_sum hterm
   linarith
 
-/-- **Compiling counterexample to Appendix D.2 line 775 (`arXiv:2501.18164v1`)**: inserting the
+/-- **Compiling counterexample to Appendix D.2 line 775 (`arXiv:2501.18164v6`)**: inserting the
 spurious factor `(η_max^2 - η_min^2)` in the second term (alongside `η_min` for `η_min^2`) makes
 the printed polynomial-decay inequality false under all standing assumptions. On `ℝ` with
 `f(x) = x^2 / 2`, `L_r = 1`, `f_star = 0`, `σ = 10`, `x₀ = 3`, `η_min = 1 / 5`, `η_max = 1 / 4`,

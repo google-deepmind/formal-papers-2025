@@ -64,13 +64,12 @@ Forms* (`arXiv:2503.01721v1`, Section 2):
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`\label{sec:prelim}`,
-`arXiv:2503.01721v1`):
-* Section 2.1 (`\label{thm:ClassificationQFFIniteFields}` setup, `\label{cor:OGtransitive}`):
+Corresponds to `main.tex` (Section 2, `arXiv:2503.01721v1`):
+* Section 2.1 (Theorem 2.1 setup, Corollary 2.4):
   `binaryQuadForm`, `hyperbolicPlane₂`, `IsNondegeneratePolar`,
   `exists_orthogonalGroup_apply_eq`, `unitRepSet`, `nonzeroRepSet`,
   `mem_similarityFactorGroup_hyperbolicPlane₂`, `isRound_hyperbolicPlane₂`.
-* Section 2.2 (Definition 2.5, `\label{lem:cayley:connected}`, affine and similarity isomorphisms):
+* Section 2.2 (Definition 2.5, Lemma 2.6, affine and similarity isomorphisms):
   `repGraph`, `natCard_connectedComponent_repGraph`, `connected_repGraph_iff_closure_eq_top`,
   `repGraphIsoOfIsometryEquiv`, `affineIsoRepGraph`, `nonempty_repGraphIso_of_similarity`.
 
@@ -79,7 +78,7 @@ Corresponds to `main.tex` (`\label{sec:prelim}`,
 None.
 -/
 
-@[expose] public section
+public section
 
 open QuadraticMap QuadraticForm SimpleGraph
 
@@ -93,6 +92,7 @@ variable {F : Type*} [Field F]
 
 /-- The binary quadratic form `[a, b]` on `Fin 2 → F` given by
 `(x, y) ↦ a * x ^ 2 + x * y + b * y ^ 2`. -/
+@[expose, nolint defsWithUnderscore]
 def binaryQuadForm (a b : F) : QuadraticForm F (Fin 2 → F) :=
   weightedSumSquares F ![a, b] +
     QuadraticMap.linMulLin (LinearMap.proj (0 : Fin 2)) (LinearMap.proj (1 : Fin 2))
@@ -122,6 +122,7 @@ end BinaryAndHyperbolic
 
 /-- The hyperbolic plane `ℍ = [0, 0]` on `Fin 2 → F`, given by `(x, y) ↦ x * y` in all
 characteristics. -/
+@[expose, nolint defsWithUnderscore]
 def hyperbolicPlane₂ (F : Type*) [Field F] : QuadraticForm F (Fin 2 → F) :=
   binaryQuadForm 0 0
 
@@ -147,6 +148,7 @@ end HyperbolicApplied
 
 /-- In arbitrary characteristic, `hyperbolicPlane₂ F` is isometric to
 `QuadraticForm.dualProd F F`. -/
+@[nolint defsWithUnderscore]
 def isometryEquivHyperbolicPlane₂DualProd (F : Type*) [Field F] :
     (hyperbolicPlane₂ F).IsometryEquiv (QuadraticForm.dualProd F F) where
   toLinearEquiv :=
@@ -178,6 +180,7 @@ variable {F : Type*} [Field F]
 
 /-- Non-degeneracy of a quadratic form in the sense of the paper (`rad(b_q) = {0}`), holding in
 arbitrary characteristic including `char(F) = 2`. -/
+@[expose, nolint defsWithUnderscore]
 def IsNondegeneratePolar {V : Type*} [AddCommGroup V] [Module F V]
     (q : QuadraticForm F V) : Prop :=
   q.polarBilin.Nondegenerate
@@ -324,6 +327,7 @@ theorem isCompl_orthogonal_of_nondegeneratePolar_restrict [FiniteDimensional F V
 /-- In arbitrary characteristic, if `q.restrict W` is polar-nondegenerate on finite-dimensional `V`,
 then `q` is isometric to `(q.restrict W).prod (q.restrict P)` where `P` is the polar orthogonal
 complement of `W`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def isometryEquivProdOrthogonal [FiniteDimensional F V]
     (q : QuadraticForm F V) (W : Submodule F V)
     (hW : IsNondegeneratePolar (q.restrict W)) :
@@ -357,6 +361,7 @@ theorem exists_hyperbolicPair {q : QuadraticForm F V} (hq : IsNondegeneratePolar
 
 /-- A hyperbolic pair `(v, w)` spans a `2`-dimensional subspace on which `q` is isometric to
 `hyperbolicPlane₂ F` (in arbitrary characteristic). -/
+@[nolint defsWithUnderscore]
 def isometryEquivHyperbolicPlane₂OfPair {q : QuadraticForm F V} {v w : V} (hv : q v = 0)
     (hw : q w = 0) (hvw : QuadraticMap.polar q v w = 1) :
     (hyperbolicPlane₂ F).IsometryEquiv (q.restrict (Submodule.span F ({v, w} : Set V))) where
@@ -802,7 +807,7 @@ theorem exists_orthogonalGroup_apply_eq [FiniteDimensional F V]
 /-! ### 3. Value Sets, Represented Sets, Similarity Factors, and Representation Graphs -/
 
 /-- The value set `V_{q, a} = {x ∈ V | q x = a}` of vectors representing `a : F`. -/
-def valueSet (q : QuadraticForm F V) (a : F) : Set V :=
+@[expose, nolint defsWithUnderscore] def valueSet (q : QuadraticForm F V) (a : F) : Set V :=
   {x : V | q x = a}
 
 /-- Definitional unfolding of `valueSet`. -/
@@ -826,7 +831,7 @@ theorem neg_valueSet (q : QuadraticForm F V) (a : F) :
   simp
 
 /-- The set `D(q) = {q(v) ∈ Fˣ | v ∈ V}` of nonzero elements represented by `q`. -/
-def unitRepSet (q : QuadraticForm F V) : Set F :=
+@[expose, nolint defsWithUnderscore] def unitRepSet (q : QuadraticForm F V) : Set F :=
   {a : F | a ≠ 0 ∧ q.Represents a}
 
 /-- Definitional unfolding of `unitRepSet`. -/
@@ -840,7 +845,7 @@ theorem mem_unitRepSet {q : QuadraticForm F V} {a : F} :
 
 /-- The extended represented set `D̃(q) = {q(v) | v ∈ V \ {0}}`, equal to `D(q)` if `q` is
 anisotropic and `D(q) ∪ {0}` if `q` is isotropic. -/
-def nonzeroRepSet (q : QuadraticForm F V) : Set F :=
+@[expose, nolint defsWithUnderscore] def nonzeroRepSet (q : QuadraticForm F V) : Set F :=
   {a : F | ∃ v : V, v ≠ 0 ∧ q v = a}
 
 /-- Definitional unfolding of `nonzeroRepSet`. -/
@@ -914,7 +919,7 @@ variable {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
 
 /-- The representation graph `G_{q, a}` on vertex set `V`, where distinct vertices `x ≠ y` are
 adjacent iff `q (x - y) = a` (Definition 2.5). -/
-def repGraph (q : QuadraticForm F V) (a : F) : SimpleGraph V :=
+@[expose, nolint defsWithUnderscore] def repGraph (q : QuadraticForm F V) (a : F) : SimpleGraph V :=
   SimpleGraph.addCayley (valueSet q a)
 
 /-- Definitional unfolding of `repGraph`. -/
@@ -944,6 +949,7 @@ theorem connected_repGraph_iff_closure_eq_top (q : QuadraticForm F V) (a : F) :
   SimpleGraph.connected_addCayley_iff_closure_eq_top (valueSet q a)
 
 /-- An isometry `e : q₁.IsometryEquiv q₂` induces a graph isomorphism `G_{q₁, a} ≃g G_{q₂, a}`. -/
+@[expose, nolint defsWithUnderscore]
 def repGraphIsoOfIsometryEquiv {W : Type*} [AddCommGroup W] [Module F W]
     {q₁ : QuadraticForm F V} {q₂ : QuadraticForm F W} (e : q₁.IsometryEquiv q₂) (a : F) :
     repGraph q₁ a ≃g repGraph q₂ a :=
@@ -965,7 +971,7 @@ theorem nonempty_repGraphIso_of_equivalent {W : Type*} [AddCommGroup W] [Module 
 
 /-- An affine isometry `x ↦ σ x + v` with `σ ∈ O(q)` and `v : V` acts as a graph automorphism of
 `G_{q, a}`. -/
-def affineIsoRepGraph (q : QuadraticForm F V) (a : F) (v : V)
+@[expose, nolint defsWithUnderscore] def affineIsoRepGraph (q : QuadraticForm F V) (a : F) (v : V)
     (σ : TauCeti.QuadraticMap.orthogonalGroup q) :
     repGraph q a ≃g repGraph q a :=
   (repGraphIsoOfIsometryEquiv

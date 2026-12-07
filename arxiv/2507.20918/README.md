@@ -1,5 +1,7 @@
 # `arxiv-2507.20918` — Coherent Structures in Flame Fronts
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the mathematical theory in:
 
 > Sultan Aitzhan, Benjamin F. Akers, and David M. Ambrose, *Coherent Structures in Flame Fronts*, `arXiv:2507.20918v1` (`arXiv:2507.20918`, 2025), https://arxiv.org/abs/2507.20918.

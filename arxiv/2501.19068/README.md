@@ -1,17 +1,19 @@
 # When a Forest, Narrowed to an Atom of Subset Algebra, Turns Out to Be a Tree
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Vasily Buslov, *"When a forest, narrowed to an atom of subset algebra,
-turns out to be a tree"* (`arXiv:2501.19068v1`, 2025), verified under standard Lean axioms
+turns out to be a tree"* (`arXiv:2501.19068v3`, 2025), verified under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 Source: Vasily Buslov, *"When a forest, narrowed to an atom of subset algebra, turns out to be a
-tree"*, `arXiv:2501.19068v1` (2025).
+tree"*, `arXiv:2501.19068v3` (2025).
 
 ### Note
 
-1. **Non-minimal vs. minimal forests in Example 2 (`arXiv:2501.19068v1`, `main.tex:1424, 1507`)**:
+1. **Non-minimal vs. minimal forests in Example 2 (`arXiv:2501.19068v3`, `main.tex:1424, 1507`)**:
    - Line 1424 asserts that on the weighted digraph `V` of Figure 10 (with arcs `(b, a)` of weight
      `1`, `(a, c)` and `(b, d)` of weight `2`, and `(c, b)` of weight `3`), each family of all
      spanning `k`-component entering forests coincides with the single minimal forest:
@@ -36,7 +38,7 @@ tree"*, `arXiv:2501.19068v1` (2025).
 - **Title**: *When a forest, narrowed to an atom of subset algebra, turns out to be a tree*
 - **Author(s)**: Vasily Buslov
 - **Copyright**: Copyright © 2025 Vasily Buslov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.19068 (`arXiv:2501.19068v1`); arXiv math.CO (2025)
+- **Source**: https://arxiv.org/abs/2501.19068 (`arXiv:2501.19068v3`); arXiv math.CO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -50,7 +52,7 @@ tree"*, `arXiv:2501.19068v1` (2025).
 ## Mathematical Scope
 
 All definitions, claims, lemmas, propositions, theorems, corollaries, remarks, and concrete digraph
-examples of `arXiv:2501.19068v1` (§§1–8, including Figures 1–10) are formalized unconditionally
+examples of `arXiv:2501.19068v3` (§§1–8, including Figures 1–10) are formalized unconditionally
 under standard Lean axioms on canonical `Mathlib` / `TauCeti` / `PaperLib` carriers
 (`Digraph V`, `SimpleGraph.toDigraph`, `Digraph.IsInForest`, `Digraph.IsInTree`,
 `Digraph.IsStrictRootedInTree`, `Digraph.extBoundary`, `Digraph.arcReplace`, `WeightedDigraph V`,

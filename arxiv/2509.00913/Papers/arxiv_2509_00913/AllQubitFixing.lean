@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Disha Shetty, Supriyo Dutta, Palak Chawla,
    Akshaya Jayashankar, Jordi Riu, Jan Nogué, K. Sugisaki, V. S. Prasannaa, "Do quantum linear
    solvers offer advantage for networks-based system of linear equations?", arXiv:2509.00913
-   (v1), https://arxiv.org/abs/2509.00913. Original paper copyright (c) 2026 the author(s),
+   (v4), https://arxiv.org/abs/2509.00913. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Matrix.FunctionalCalculus
 This module formalizes Section VII.2 and Supplemental Material Section S.7 (Theorems 1–4), along
 with the effective-resistance formulation of Section S.3 Example 1, from Shetty et al.,
 *"Do quantum linear solvers offer advantage for networks-based system of linear equations?"*
-(`arXiv:2509.00913v1`).
+(`arXiv:2509.00913v4`).
 
 All unit-demand vector and Moore–Penrose effective resistance definitions reuse
 `ElectricalNetwork.unitDemand`, `ElectricalNetwork.ResistorNetwork.mpEffectiveResistance`, and

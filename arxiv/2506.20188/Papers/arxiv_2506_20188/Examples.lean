@@ -66,7 +66,7 @@ finite elements from `arXiv:2506.20188` under standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_20188
 
@@ -80,7 +80,7 @@ attribute [local instance] EmbeddedPolytopeCell.entityFintype EmbeddedPolytopeCe
 section IntervalLagrange
 
 /-- Point-evaluation linear functional on a subspace `V` of scalar functions on `Fin 1 → ℝ`. -/
-def intervalPointEval (V : Submodule ℝ ((Fin 1 → ℝ) → ℝ)) (t : ℝ) : Module.Dual ℝ V :=
+@[expose] def intervalPointEval (V : Submodule ℝ ((Fin 1 → ℝ) → ℝ)) (t : ℝ) : Module.Dual ℝ V :=
   { toFun := fun p ↦ p.1 ![t], map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
 
 @[simp, grind =] theorem intervalPointEval_apply (V : Submodule ℝ ((Fin 1 → ℝ) → ℝ))
@@ -158,7 +158,7 @@ private theorem bijective_intervalPointEval {k : ℕ} {pts : Fin (k + 1) → ℝ
     rw [Finset.sum_apply]; simp [Pi.smul_apply, smul_eq_mul, lagrangeBasisFun_eval hinj]
 
 /-- Degree-`k` interval Lagrange `CiarletDualBasis` (`1 ≤ k`) with boundary nodes at `0, 1`. -/
-noncomputable def mkIntervalLagrangeDual {k : ℕ} (hk : 1 ≤ k) (pts : Fin (k + 1) → ℝ)
+@[expose] noncomputable def mkIntervalLagrangeDual {k : ℕ} (hk : 1 ≤ k) (pts : Fin (k + 1) → ℝ)
     (hinj : Function.Injective pts) (h0 : pts ⟨0, by omega⟩ = 0) (h1 : pts ⟨1, by omega⟩ = 1)
     (hmem : ∀ i, 0 ≤ pts i ∧ pts i ≤ 1) :
     CiarletDualBasis intervalCell (intervalPolySpace k) :=
@@ -176,7 +176,7 @@ noncomputable def mkIntervalLagrangeDual {k : ℕ} (hk : 1 ≤ k) (pts : Fin (k 
       exact heq hpt }
 
 /-- Degree-`k` interval Lagrange `CiarletElement 1 ℝ` (`1 ≤ k`) with boundary nodes at `0, 1`. -/
-noncomputable def mkIntervalLagrangeElement {k : ℕ} (hk : 1 ≤ k) (pts : Fin (k + 1) → ℝ)
+@[expose] noncomputable def mkIntervalLagrangeElement {k : ℕ} (hk : 1 ≤ k) (pts : Fin (k + 1) → ℝ)
     (hinj : Function.Injective pts) (h0 : pts ⟨0, by omega⟩ = 0) (h1 : pts ⟨1, by omega⟩ = 1)
     (hmem : ∀ i, 0 ≤ pts i ∧ pts i ≤ 1) : CiarletElement 1 ℝ :=
   { cell := intervalCell, space := intervalPolySpace k,
@@ -198,19 +198,19 @@ theorem injective_p3GLLNodes :
   fun i j hij ↦ by fin_cases i <;> fin_cases j <;> first | rfl | norm_num at hij
 
 /-- Degree-`1` Lagrange element on the reference interval with nodes `0, 1`. -/
-noncomputable def lagrangeP1Interval : CiarletElement 1 ℝ :=
+@[expose] noncomputable def lagrangeP1Interval : CiarletElement 1 ℝ :=
   mkIntervalLagrangeElement le_rfl ![0, 1] injective_p1Nodes rfl rfl
     (fun i ↦ by fin_cases i <;> norm_num)
 /-- Degree-`2` equispaced Lagrange element on the reference interval with nodes `0, 1, 1/2`. -/
-noncomputable def lagrangeP2EquispacedInterval : CiarletElement 1 ℝ :=
+@[expose] noncomputable def lagrangeP2EquispacedInterval : CiarletElement 1 ℝ :=
   mkIntervalLagrangeElement (k := 2) (by omega) ![0, 1, (1 : ℝ) / 2]
     injective_p2EquispacedNodes rfl rfl (fun i ↦ by fin_cases i <;> norm_num)
 /-- Degree-`3` equispaced Lagrange element on the reference interval with nodes `0, 1, 1/3, 2/3`. -/
-noncomputable def lagrangeP3EquispacedInterval : CiarletElement 1 ℝ :=
+@[expose] noncomputable def lagrangeP3EquispacedInterval : CiarletElement 1 ℝ :=
   mkIntervalLagrangeElement (k := 3) (by omega) ![0, 1, (1 : ℝ) / 3, (2 : ℝ) / 3]
     injective_p3EquispacedNodes rfl rfl (fun i ↦ by fin_cases i <;> norm_num)
 /-- Degree-`3` symmetric non-equispaced Lagrange element on `[0, 1]` with nodes `0, 1, 1/4, 3/4`. -/
-noncomputable def lagrangeP3GLLLikeInterval : CiarletElement 1 ℝ :=
+@[expose] noncomputable def lagrangeP3GLLLikeInterval : CiarletElement 1 ℝ :=
   mkIntervalLagrangeElement (k := 3) (by omega) ![0, 1, (1 : ℝ) / 4, (3 : ℝ) / 4]
     injective_p3GLLNodes rfl rfl (fun i ↦ by fin_cases i <;> norm_num)
 
@@ -338,13 +338,13 @@ theorem lagrangeP3EquispacedInterval_basisFun_two_ne_gllLike :
     Matrix.cons_val] at hval; norm_num at hval
 
 /-- Canonical linear equivalence `ℝ ≃ₗ[ℝ] (Fin 1 → ℝ)` flattening scalar values. -/
-def scalarFlatEquiv : ℝ ≃ₗ[ℝ] (Fin 1 → ℝ) :=
+@[expose] def scalarFlatEquiv : ℝ ≃ₗ[ℝ] (Fin 1 → ℝ) :=
   { toFun := fun r _ ↦ r, invFun := fun v ↦ v 0, left_inv := fun _ ↦ rfl,
     right_inv := fun v ↦ funext fun i ↦ by fin_cases i; rfl,
     map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
 
 /-- Four equispaced sample points `0, 1/3, 2/3, 1` in `refInterval` distinguishing cubics. -/
-noncomputable def p3SamplePoints : Fin 4 → (Fin 1 → ℝ) :=
+@[expose] noncomputable def p3SamplePoints : Fin 4 → (Fin 1 → ℝ) :=
   ![![0], ![(1 : ℝ) / 3], ![(2 : ℝ) / 3], ![1]]
 
 /-- `p3SamplePoints` is a distinguishing point set on `refInterval` for flattened cubics. -/
@@ -394,15 +394,15 @@ end IntervalLagrange
 section CrossCellInterval
 
 /-- The symmetric reference interval `[-1, 1]` in `Fin 1 → ℝ`. -/
-def refSymInterval : Set (Fin 1 → ℝ) := {x | -1 ≤ x 0 ∧ x 0 ≤ 1}
+@[expose] def refSymInterval : Set (Fin 1 → ℝ) := {x | -1 ≤ x 0 ∧ x 0 ≤ 1}
 @[simp, grind =] theorem mem_refSymInterval_iff {x : Fin 1 → ℝ} :
     x ∈ refSymInterval ↔ -1 ≤ x 0 ∧ x 0 ≤ 1 := Iff.rfl
 /-- Geometric subsets of `Fin 1 → ℝ` for the sub-entities of the symmetric interval `[-1, 1]`. -/
-def symIntervalEntitySet : IntervalEntity → Set (Fin 1 → ℝ)
+@[expose] def symIntervalEntitySet : IntervalEntity → Set (Fin 1 → ℝ)
   | .v0 => {x | x 0 = -1} | .v1 => {x | x 0 = 1} | .cell => refSymInterval
 
 /-- The symmetric interval `[-1, 1]` as a `PolytopeCell 1`. -/
-def symIntervalCell : PolytopeCell 1 :=
+@[expose] def symIntervalCell : PolytopeCell 1 :=
   { refCell := refSymInterval, Entity := IntervalEntity, entitySet := symIntervalEntitySet,
     entityDim := intervalEntityDim, entityDim_le := intervalCell.entityDim_le,
     closureSet := intervalClosureSet, mem_closureSet_self := intervalCell.mem_closureSet_self,
@@ -429,7 +429,7 @@ theorem symIntervalCell_ne_intervalCell : symIntervalCell ≠ intervalCell := by
   simp at hmem; linarith
 
 /-- Affine equivalence `x ↦ (x + 1) / 2` mapping `[-1, 1]` onto `[0, 1]` (inverse `2 * y - 1`). -/
-noncomputable def symToUnitAffine : (Fin 1 → ℝ) ≃ᵃ[ℝ] (Fin 1 → ℝ) :=
+@[expose] noncomputable def symToUnitAffine : (Fin 1 → ℝ) ≃ᵃ[ℝ] (Fin 1 → ℝ) :=
   { toFun := fun x ↦ ![(x 0 + 1) / 2], invFun := fun y ↦ ![2 * y 0 - 1],
     left_inv := fun x ↦ by ext i; fin_cases i; simp; ring,
     right_inv := fun y ↦ by ext i; fin_cases i; simp,
@@ -456,7 +456,7 @@ private theorem image_symToUnitAffine_refSymInterval :
       Matrix.cons_val_zero] at hy ⊢; exact ⟨by linarith, by linarith⟩
 
 /-- Reference-cell isomorphism `PolytopeCellIso symIntervalCell intervalCell` via `(x + 1) / 2`. -/
-noncomputable def symToUnitCellIso : PolytopeCellIso symIntervalCell intervalCell :=
+@[expose] noncomputable def symToUnitCellIso : PolytopeCellIso symIntervalCell intervalCell :=
   { map := symToUnitAffine, map_refCell := by exact image_symToUnitAffine_refSymInterval,
     entityEquiv := Equiv.refl IntervalEntity, entityDim_eq := fun _ ↦ rfl,
     closureSet_eq := fun _ _ ↦ Iff.rfl,
@@ -473,7 +473,7 @@ noncomputable def symToUnitCellIso : PolytopeCellIso symIntervalCell intervalCel
       · exact image_symToUnitAffine_refSymInterval }
 
 /-- Degree-`1` scalar Lagrange element on `symIntervalCell` with evaluations at `-1` and `1`. -/
-noncomputable def lagrangeP1SymInterval : CiarletElement 1 ℝ :=
+@[expose] noncomputable def lagrangeP1SymInterval : CiarletElement 1 ℝ :=
   { cell := symIntervalCell, space := intervalPolySpace 1,
     dual :=
       { dim := 2, dofs := fun i ↦ intervalPointEval (intervalPolySpace 1) (![-1, 1] i),
@@ -567,7 +567,7 @@ private theorem bijective_nodal_eval {n : ℕ} {X : Type*} {V : Submodule ℝ (X
     rw [Finset.sum_apply]; simp [Pi.smul_apply, smul_eq_mul, hdelta]
 
 /-- Vertex coordinates `(0, 0), (1, 0), (0, 1)` of `triangleCell`. -/
-def triP1Nodes : Fin 3 → (Fin 2 → ℝ)
+@[expose] def triP1Nodes : Fin 3 → (Fin 2 → ℝ)
   | 0 => ![0, 0] | 1 => ![1, 0] | 2 => ![0, 1]
 private def triP1BasisGen : Fin 3 → (Fin 2 → ℝ) → ℝ
   | 0 => fun x ↦ 1 - x 0 - x 1 | 1 => fun x ↦ x 0 | 2 => fun x ↦ x 1
@@ -583,7 +583,7 @@ private theorem triP1BasisGen_mem (j : Fin 3) : triP1BasisGen j ∈ trianglePoly
   · convert h01 using 1; ext x; simp [triP1BasisGen]
 
 /-- Degree-`1` scalar Lagrange element on `triangleCell` with vertex point evaluations. -/
-noncomputable def lagrangeP1Triangle : CiarletElement 2 ℝ :=
+@[expose] noncomputable def lagrangeP1Triangle : CiarletElement 2 ℝ :=
   { cell := triangleCell, space := trianglePolySpace 1,
     dual :=
       { dim := 3,
@@ -603,7 +603,7 @@ noncomputable def lagrangeP1Triangle : CiarletElement 2 ℝ :=
         dof_local := fun i _ _ heq ↦ by fin_cases i <;> exact heq ⟨rfl, rfl⟩ } }
 
 /-- Vertex coordinates `(0, 0), (1, 0), (0, 1), (1, 1)` of `quadrilateralCell`. -/
-def quadQ1Nodes : Fin 4 → (Fin 2 → ℝ)
+@[expose] def quadQ1Nodes : Fin 4 → (Fin 2 → ℝ)
   | 0 => ![0, 0] | 1 => ![1, 0] | 2 => ![0, 1] | 3 => ![1, 1]
 private def quadQ1BasisGen : Fin 4 → (Fin 2 → ℝ) → ℝ
   | 0 => fun x ↦ (1 - x 0) * (1 - x 1) | 1 => fun x ↦ x 0 * (1 - x 1)
@@ -622,7 +622,7 @@ private theorem quadQ1BasisGen_mem (j : Fin 4) : quadQ1BasisGen j ∈ quadPolySp
   · convert h11 using 1; ext x; simp [quadQ1BasisGen]
 
 /-- Bilinear degree-`1` scalar Lagrange element on `quadrilateralCell` with vertex evaluations. -/
-noncomputable def lagrangeQ1Quad : CiarletElement 2 ℝ :=
+@[expose] noncomputable def lagrangeQ1Quad : CiarletElement 2 ℝ :=
   { cell := quadrilateralCell, space := quadPolySpace 1,
     dual :=
       { dim := 4,
@@ -649,7 +649,8 @@ private theorem areEquivalentFunctionalSets_of_empty {d : ℕ} {W : Type*}
     AreEquivalentFunctionalSets E₁ E₂ pf e₁ e₂ :=
   let _ : IsEmpty (E₁.dual.entityDofIndices e₁) := ⟨fun ⟨_, hj⟩ ↦ by simp [h₁] at hj⟩
   let _ : IsEmpty (E₂.dual.entityDofIndices e₂) := ⟨fun ⟨_, hk⟩ ↦ by simp [h₂] at hk⟩
-  ⟨Equiv.equivOfIsEmpty _ _, g, 0, hg, fun j ↦ isEmptyElim j⟩
+  ⟨Equiv.equivOfIsEmpty _ _, g, 0, fun j ↦ isEmptyElim j, hg,
+    fun j ↦ isEmptyElim j, fun i ↦ isEmptyElim i⟩
 
 private theorem areEquivalentFunctionalSets_of_singleton_vertex {d : ℕ}
     (E₁ E₂ : CiarletElement d ℝ)
@@ -669,13 +670,18 @@ private theorem areEquivalentFunctionalSets_of_singleton_vertex {d : ℕ}
   have hgv : g v₁ = v₂ := by simp [g, vadd_eq_add]
   have hsymv : g.toEquiv.symm v₂ = v₁ := g.symm_apply_eq.mpr hgv.symm
   refine ⟨⟨fun _ ↦ ⟨i₂, by simp [h₂]⟩, fun _ ↦ ⟨i₁, by simp [h₁]⟩, fun x ↦ (u₁ x).symm,
-    fun y ↦ (u₂ y).symm⟩, g, 1, by rw [hs₁, hs₂, Set.image_singleton, hgv], fun j x hx ↦ ?_⟩
-  have hsum : (∑ m : E₁.dual.entityDofIndices e₁,
-      (1 : Matrix _ _ ℝ) j m • (E₁.dual.basisFun m.1).1) = (E₁.dual.basisFun i₁).1 := by
-    simp [Matrix.one_apply, u₁ j]
-  rw [hsum, show x = v₂ by simpa [hs₂] using hx, idPushforward_apply, hsymv]
-  exact (by rw [← hd₁ _, E₁.dual.dofs_basisFun]; simp : (E₁.dual.basisFun i₁).1 v₁ = 1).trans
-    (by rw [← hd₂ _, E₂.dual.dofs_basisFun]; simp : (E₂.dual.basisFun i₂).1 v₂ = 1).symm
+    fun y ↦ (u₂ y).symm⟩, g, 1, fun _ ↦ E₂.dual.basisFun i₂,
+    by rw [hs₁, hs₂, Set.image_singleton, hgv], ?_, ?_⟩
+  · intro j x hx
+    have hsum : (∑ m : E₁.dual.entityDofIndices e₁,
+        (1 : Matrix _ _ ℝ) j m • (E₁.dual.basisFun m.1).1) = (E₁.dual.basisFun i₁).1 := by
+      simp [Matrix.one_apply, u₁ j]
+    rw [hsum, show x = v₂ by simpa [hs₂] using hx, idPushforward_apply, hsymv]
+    exact (by rw [← hd₁ _, E₁.dual.dofs_basisFun]; simp : (E₁.dual.basisFun i₁).1 v₁ = 1).trans
+      (by rw [← hd₂ _, E₂.dual.dofs_basisFun]; simp : (E₂.dual.basisFun i₂).1 v₂ = 1).symm
+  · intro i j
+    rw [show i = j from (u₁ i).trans (u₁ j).symm]
+    simp [E₂.dual.dofs_basisFun]
 
 private lemma fin2_singleton {a b : ℝ} : {x : Fin 2 → ℝ | x 0 = a ∧ x 1 = b} = {![a, b]} := by
   ext x; simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
@@ -784,8 +790,9 @@ theorem areCompatibleElements_lagrangeP1Triangle_lagrangeQ1Quad :
 
 /-- Symmetric reverse compatibility: `lagrangeQ1Quad` and `lagrangeP1Triangle` are compatible with
 respect to `FiniteElement.idPushforward` and sub-entity dimension `entityDim` (showing why
-`AreEquivalentFunctionalSets` checks `Set.EqOn` only on `entitySet e₂`: `Q₁` vertex basis
-functions like `x₀ * x₁` are not in `P₁`, yet coincide with `1` on the target vertex `{v₂}`). -/
+`AreEquivalentFunctionalSets` uses `Set.EqOn` only with a representative `ψ ∈ E₂.space` on
+`entitySet e₂`: `Q₁` vertex basis functions like `x₀ * x₁` are not in `P₁`, yet coincide with
+`1` on the target vertex `{v₂}`). -/
 theorem areCompatibleElements_lagrangeQ1Quad_lagrangeP1Triangle :
     AreCompatibleElements lagrangeQ1Quad lagrangeP1Triangle
       (fun g ↦ FiniteElement.idPushforward (R := ℝ) g.toEquiv)
@@ -803,10 +810,10 @@ end CompatibleTriangleQuad
 section DirectElementWitness
 
 /-- Affine embedding `(x, y) ↦ (x, y, 1 - x - y)` mapping `ℝ²` onto `{x + y + z = 1}` in `ℝ³`. -/
-def embedTriangleInR3 (x : Fin 2 → ℝ) : Fin 3 → ℝ := ![x 0, x 1, 1 - x 0 - x 1]
+@[expose] def embedTriangleInR3 (x : Fin 2 → ℝ) : Fin 3 → ℝ := ![x 0, x 1, 1 - x 0 - x 1]
 
 /-- Two-dimensional triangular cell embedded in `ℝ³` as `embedTriangleInR3 '' refTriangle`. -/
-def embeddedTriangleCell : EmbeddedPolytopeCell 2 3 :=
+@[expose] def embeddedTriangleCell : EmbeddedPolytopeCell 2 3 :=
   { dim_le := by omega, refCell := embedTriangleInR3 '' triangleCell.refCell,
     Entity := TriangleEntity, entitySet := fun e ↦ embedTriangleInR3 '' triangleCell.entitySet e,
     entityDim := triangleCell.entityDim,
@@ -818,13 +825,13 @@ def embeddedTriangleCell : EmbeddedPolytopeCell 2 3 :=
     closureSet_trans := triangleCell.closureSet_trans }
 
 /-- Nodal linear basis generators `1 - y_0 - y_1`, `y_0`, `y_1` on `ℝ³`. -/
-def embeddedTriBasisGen : Fin 3 → (Fin 3 → ℝ) → ℝ
+@[expose] def embeddedTriBasisGen : Fin 3 → (Fin 3 → ℝ) → ℝ
   | 0 => fun y ↦ 1 - y 0 - y 1 | 1 => fun y ↦ y 0 | 2 => fun y ↦ y 1
 /-- Three-dimensional space of linear functions on `ℝ³` spanned by `1`, `y_0`, and `y_1`. -/
-def embeddedTriangleLinearSpace : Submodule ℝ ((Fin 3 → ℝ) → ℝ) :=
+@[expose] def embeddedTriangleLinearSpace : Submodule ℝ ((Fin 3 → ℝ) → ℝ) :=
   Submodule.span ℝ {fun _ : Fin 3 → ℝ ↦ (1 : ℝ), fun y ↦ y 0, fun y ↦ y 1}
 /-- Vertex coordinates `(0, 0, 1), (1, 0, 0), (0, 1, 0)` of `embeddedTriangleCell` in `ℝ³`. -/
-def embeddedTriNodes : Fin 3 → (Fin 3 → ℝ)
+@[expose] def embeddedTriNodes : Fin 3 → (Fin 3 → ℝ)
   | 0 => ![0, 0, 1] | 1 => ![1, 0, 0] | 2 => ![0, 1, 0]
 
 private theorem embeddedTriBasisGen_mem (j : Fin 3) :
@@ -836,7 +843,7 @@ private theorem embeddedTriBasisGen_mem (j : Fin 3) :
   · exact Submodule.subset_span (by simp [embeddedTriBasisGen])
 
 /-- Explicit `DirectElement 2 3 ℝ` on `embeddedTriangleCell` with vertex point evaluations. -/
-noncomputable def embeddedTriangleDirectElement : DirectElement 2 3 ℝ :=
+@[expose] noncomputable def embeddedTriangleDirectElement : DirectElement 2 3 ℝ :=
   { cell := embeddedTriangleCell, space := embeddedTriangleLinearSpace,
     dual :=
       { dim := 3,

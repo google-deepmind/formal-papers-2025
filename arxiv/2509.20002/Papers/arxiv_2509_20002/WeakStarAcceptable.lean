@@ -82,27 +82,27 @@ basis with respect to a filter* (`arXiv:2509.20002` (v1),
 ## Source correspondence
 
 `Norms_partial_sums_for_F-basis.tex` (Section 2):
-- `\label{def-w*accept}`: `Papers.arxiv_2509_20002.IsAcceptable`,
+- Definition 2.1: `Papers.arxiv_2509_20002.IsAcceptable`,
   `Papers.arxiv_2509_20002.IsWeakStarAcceptable`.
-- `\label{propX-vers_W*}`:
+- Proposition 2.2:
   `Papers.arxiv_2509_20002.isWeakStarAcceptable_of_isAcceptable_strongDual`.
-- `\label{theo-Kad-cyl1}`: `Papers.arxiv_2509_20002.isWeakStarAcceptable_hilbert_tfae`,
+- Theorem 2.3: `Papers.arxiv_2509_20002.isWeakStarAcceptable_hilbert_tfae`,
   `Papers.arxiv_2509_20002.isWeakStarAcceptable_hilbert_iff`.
-- `\label{theo-Kad-cyl2}`:
+- Theorem 2.4:
   `Papers.arxiv_2509_20002.isAcceptable_strongDual_of_not_summable_sq_inv`,
   `Papers.arxiv_2509_20002.isWeakStarAcceptable_of_not_summable_sq_inv`.
-- `\label{theo-Kad-Ball}`: `Papers.arxiv_2509_20002.not_summable_inv_of_isWeakStarAcceptable`,
+- Theorem 2.5: `Papers.arxiv_2509_20002.not_summable_inv_of_isWeakStarAcceptable`,
   `Papers.arxiv_2509_20002.not_summable_inv_of_isAcceptable`.
-- `\label{theor-ell_inf}`:
+- Theorem 2.6:
   `Papers.arxiv_2509_20002.isAcceptable_iff_not_summable_inv_of_finitelyRepresentable_lp_top`.
-- `\label{lem1}`: `Papers.arxiv_2509_20002.clusterPt_zero_smul_of_tsum_abs_le`.
-- `\label{remarkrem}`: `Papers.arxiv_2509_20002.forall_summable_abs_iff_exists_tsum_abs_le`.
-- `\label{theorE*=ell_inf}`:
+- Lemma 2.7: `Papers.arxiv_2509_20002.clusterPt_zero_smul_of_tsum_abs_le`.
+- Remark 2.8: `Papers.arxiv_2509_20002.forall_summable_abs_iff_exists_tsum_abs_le`.
+- Theorem 2.9:
   `Papers.arxiv_2509_20002.isWeakStarAcceptable_of_finitelyRepresentable_lp_top_tfae`,
   `Papers.arxiv_2509_20002.finitelyRepresentable_lp_top_strongDual_lp_one`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_20002
 
@@ -177,6 +177,7 @@ theorem weakSpaceClusterPt_zero_iff_forall_finset_lt {X : Type*} [AddCommGroup X
 
 /-- A sequence of positive reals `a : ℕ → ℝ` is **`X`-acceptable** if there exists a sequence
 `x : ℕ → X` with `‖x n‖ = a n` for all `n` such that `0` is a weak cluster point of `(x n)`. -/
+@[expose]
 def IsAcceptable (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X] (a : ℕ → ℝ) : Prop :=
   (∀ n, 0 < a n) ∧ ∃ x : ℕ → X, (∀ n, ‖x n‖ = a n) ∧
     ClusterPt (0 : WeakSpace ℝ X) (Filter.map (fun n ↦ toWeakSpace ℝ X (x n)) Filter.atTop)
@@ -211,6 +212,7 @@ theorem isAcceptable_iff_zero_mem_closure_range {X : Type*} [NormedAddCommGroup 
 /-- A sequence of positive reals `a : ℕ → ℝ` is **`(w^*, X^*)`-acceptable** if there exists a
 sequence `x : ℕ → StrongDual ℝ X` with `‖x n‖ = a n` for all `n` such that `0` is a weak-star
 cluster point of `(x n)`. -/
+@[expose]
 def IsWeakStarAcceptable (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X]
     (a : ℕ → ℝ) : Prop :=
   (∀ n, 0 < a n) ∧ ∃ x : ℕ → StrongDual ℝ X, (∀ n, ‖x n‖ = a n) ∧

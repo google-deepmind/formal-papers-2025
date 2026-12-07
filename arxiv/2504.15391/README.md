@@ -1,5 +1,7 @@
 # MST3 Encryption Improvement with Three-Parameter Group of Hermitian Function Field
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Gennady Khalimov and Yevgen Kotukh, *"MST3 Encryption improvement with three-parameter group of Hermitian function field"* (`arXiv:2504.15391`).
 
 All algebraic, function-field, cryptographic, and `𝔽_{3^6}` computational-validation results in the preprint are formalized and kernel-verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom or megatheorem axioms.
@@ -9,7 +11,7 @@ All algebraic, function-field, cryptographic, and `𝔽_{3^6}` computational-val
 - **Title**: *MST3 Encryption improvement with three-parameter group of Hermitian function field*
 - **Author(s)**: Gennady Khalimov, Yevgen Kotukh
 - **Copyright**: Copyright © 2025 Gennady Khalimov, Yevgen Kotukh (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.15391 (`arXiv:2504.15391`)
+- **Source**: https://arxiv.org/abs/2504.15391 (`arXiv:2504.15391v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Antonio Falcó, Daniela Falcó--Pomares, and Hermann G. Matthies, "A mathematical model for a
 universal digital quantum computer with an application to the Grover-Rudolph algorithm",
-arXiv:2503.13388 (v1), https://arxiv.org/abs/2503.13388. Original paper copyright (c) 2025 the
+arXiv:2503.13388 (v5), https://arxiv.org/abs/2503.13388. Original paper copyright (c) 2025 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors
@@ -21,7 +21,7 @@ Formalization of Section 4.2.1 (`Control quantum gates`, lines 1298--1441), the 
 identity of Figure `circuit02` (line 1057), and the time-$1$ Liouville bridge for Universal Digital
 Quantum Computers (Section 3.3, line 882) of Antonio Falcó, Daniela Falcó--Pomares, and Hermann G.
 Matthies, *"A mathematical model for a universal digital quantum computer with an application to
-the Grover-Rudolph algorithm"* (`arXiv:2503.13388v1`).
+the Grover-Rudolph algorithm"* (`arXiv:2503.13388v5`).
 
 All results in this module are proved under standard Lean axioms.
 
@@ -53,7 +53,7 @@ All results in this module are proved under standard Lean axioms.
 
 ## Source correspondence
 
-`article_v5.tex` (`arXiv:2503.13388v1`):
+`article_v5.tex` (`arXiv:2503.13388v5`):
 - Section 3.3 (line 882) & Section 3.4 (Figure `circuit02`, line 1057):
   `UniversalDigitalQuantumComputer.exists_liouvilleEvolution_evolve`,
   `wireEmbedding_mul_wireEmbedding_of_ne`.
@@ -63,7 +63,7 @@ All results in this module are proved under standard Lean axioms.
 
 ## Formalization Notes
 
-1. **Control-bit dimension in Lemma 4.2** (`arXiv:2503.13388v1`,
+1. **Control-bit dimension in Lemma 4.2** (`arXiv:2503.13388v5`,
    Sec. 4.2.1, lines 1412 & 1426): for $2 \le \ell \le n$, tensoring $\mathsf{I}_{2^{\ell-1}}$ on
    the left leaves $n - \ell + 1$ remaining qubits (1 target qubit and $n - \ell$ control qubits, as
    written in the summation index $\mathbf{z}' \in \mathbb{Z}_2^{n-\ell}$ on line 1415), whereas

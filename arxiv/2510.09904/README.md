@@ -1,8 +1,10 @@
-# Formalization of *Stability of Transformers under Layer Normalization* (`arXiv:2510.09904v1`)
+# Formalization of *Stability of Transformers under Layer Normalization* (`arXiv:2510.09904v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record six mathematical statement discrepancies encountered while formalizing `main.tex` (`arXiv:2510.09904v1`), together with their compiling genuine-carrier counterexamples and amended Lean statements in `namespace Papers.arxiv_2510_09904`.
+The notes below record six mathematical statement discrepancies encountered while formalizing `main.tex` (`arXiv:2510.09904v2`), together with their compiling genuine-carrier counterexamples and amended Lean statements in `namespace Papers.arxiv_2510_09904`.
 
 ---
 
@@ -132,14 +134,14 @@ For positive rescaling of $\mathbf{W}_i^{(2)}$ alone ($c_1 = 1, c_2 > 0$), $\mat
 - **Title**: *Stability of Transformers under Layer Normalization*
 - **Author(s)**: Kelvin Kan, Xingjian Li, Benjamin J. Zhang, Tuhin Sahai, Stanley Osher, Krishna Kumar, Markos A. Katsoulakis
 - **Copyright**: Copyright © 2025 Kelvin Kan, Xingjian Li, Benjamin J. Zhang, Tuhin Sahai, Stanley Osher, Krishna Kumar, Markos A. Katsoulakis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.09904 (`arXiv:2510.09904v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2510.09904 (`arXiv:2510.09904v2`); arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This directory formalizes the mathematical definitions, intermediate lemmas, propositions, theorems, discrete-time optimal-control formulations, forward and backward stability bounds, Wasserstein uncertainty quantification, and distributionally robust optimization (DRO) generalization guarantees of Kelvin Kan, Xingjian Li, Benjamin J. Zhang, Tuhin Sahai, Stanley Osher, Krishna Kumar, and Markos A. Katsoulakis, *"Stability of Transformers under Layer Normalization"* (`arXiv:2510.09904v1`), in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This directory formalizes the mathematical definitions, intermediate lemmas, propositions, theorems, discrete-time optimal-control formulations, forward and backward stability bounds, Wasserstein uncertainty quantification, and distributionally robust optimization (DRO) generalization guarantees of Kelvin Kan, Xingjian Li, Benjamin J. Zhang, Tuhin Sahai, Stanley Osher, Krishna Kumar, and Markos A. Katsoulakis, *"Stability of Transformers under Layer Normalization"* (`arXiv:2510.09904v2`), in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 - **Included**:
   - **Transformer architecture and normalization geometry** (Section 2 & Appendix C): column-wise LayerNorm and RMSNorm, scale invariance, multi-head scaled dot-product self-attention, positionwise feed-forward networks, Pre-LN and Peri-LN residual blocks and `Δt`-scaled rollouts, exact LayerNorm and RMSNorm ellipsoid characterizations (`lemma:ellipsoid`, `eq:Sigma_diag`, `eq:Sigma_diag_RMS`), and non-degenerate multi-layer witnesses.
@@ -164,7 +166,7 @@ This directory formalizes the mathematical definitions, intermediate lemmas, pro
 - [`Papers/arxiv-2510.09904/EmpiricalWassersteinDRO.lean`](Papers/arxiv_2510_09904/EmpiricalWassersteinDRO.lean): partition Cauchy–Schwarz empirical `L¹` bound, dyadic hypercube multiscale partitions, and Fournier–Guillin compact-domain `W_1` expectation rates (`3 ≤ n d`, `n d = 1`, `n d = 2`).
 - [`Papers/arxiv-2510.09904/StatisticalDRO.lean`](Papers/arxiv_2510_09904/StatisticalDRO.lean): McDiarmid concentration of `W_1(μ, μ̂_N)`, repaired high-probability sample complexity (`eq:sample_complexity`), statistical DRO generalization bounds (`main.tex:1341-1343`), and compact-domain unscaled-tail counterexample.
 - [`Papers/arxiv-2510.09904/ErrataCounterexamples.lean`](Papers/arxiv_2510_09904/ErrataCounterexamples.lean): compiling genuine-carrier counterexamples for the LayerNorm Jacobian centering term, Pre-LN small-input multiplicative bound, equality-shell indicator non-convexity and HJB failure, and Peri-LN FFN `W^(1)` rescaling under `Real.tanh`.
-- `## Formalization Notes`: formalization notes and statement discrepancies in `arXiv:2510.09904v1`.
+- `## Formalization Notes`: formalization notes and statement discrepancies in `arXiv:2510.09904v2`.
 
 ## Source-to-Lean Correspondence
 

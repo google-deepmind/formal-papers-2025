@@ -54,13 +54,13 @@ hypotheses on this witness.
 - None (`Witness.lean` instantiates only repaired/valid theorems).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_05418
 
 /-- Non-degenerate 2-plant, 2-step, 2-scenario cascaded CHPP-vRES model with 2 operational curve
 segments per plant and unit upstream water travel delays. -/
-noncomputable def witnessModel : CascadeVPP 2 2 2 (fun _ ↦ 2) where
+@[expose] noncomputable def witnessModel : CascadeVPP 2 2 2 (fun _ ↦ 2) where
   sOcPos := fun _ ↦ Nat.two_pos
   gravity := 10
   waterDensity := 1000
@@ -104,7 +104,7 @@ noncomputable def witnessModel : CascadeVPP 2 2 2 (fun _ ↦ 2) where
   mBr := 1000
 
 /-- Centralized feasible schedule for `witnessModel`. -/
-noncomputable def witnessSchedule : CentralizedVar 2 2 2 (fun _ ↦ 2) where
+@[expose] noncomputable def witnessSchedule : CentralizedVar 2 2 2 (fun _ ↦ 2) where
   e := fun ω t ↦
     if ω.val = 0 then (if t.val = 0 then 28 else 32)
     else (if t.val = 0 then 49 else 53)
@@ -124,7 +124,7 @@ noncomputable def witnessSchedule : CentralizedVar 2 2 2 (fun _ ↦ 2) where
     else (if i.val = 0 then 0 else 1)
 
 /-- Nontrivial pointwise dual-balanced multiplier on the 2-plant, 2-scenario cascade. -/
-def witnessDual : DualMultiplier 2 2 2 where
+@[expose] def witnessDual : DualMultiplier 2 2 2 where
   tildeTrUp := fun _ _ _ ↦ 0
   tildeBrUp := fun _ _ _ ↦ 0
   barTr := fun _ _ _ ↦ 0
@@ -186,6 +186,7 @@ theorem witnessSchedule_isCentralizedFeasible :
     have h := witnessModel.zFblSegMax_le_maxZFblMax 1 1
     have hv : witnessModel.zFblSegMax 1 1 = 7.5 := by norm_num [witnessModel]
     linarith
+  rw [CascadeVPP.isCentralizedFeasible_def]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro n ω
     rw [CascadeVPP.satisfiesForebayDynamics_def]
@@ -267,13 +268,16 @@ theorem witnessSchedule_isCentralizedFeasible :
   · intro ω t
     rw [CascadeVPP.satisfiesPowerBalance_def, Fin.sum_univ_two]
     fin_cases ω <;> fin_cases t <;> simp [witnessSchedule, witnessModel] <;> norm_num
-  · intro t ω ω' _
+  · intro t
+    rw [CascadeVPP.satisfiesBiddingCurveMonotonicity_def]
+    intro ω ω' _
     fin_cases t <;> fin_cases ω <;> fin_cases ω' <;>
       simp [witnessModel, witnessSchedule] <;> norm_num
 
 /-- `witnessDual` satisfies `IsPointwiseDualBalanced` on the 2-plant, 2-scenario cascade. -/
 theorem witnessDual_isPointwiseDualBalanced :
     CascadeVPP.IsPointwiseDualBalanced (N := 2) witnessDual := by
+  rw [CascadeVPP.isPointwiseDualBalanced_def]
   refine ⟨fun ω t ↦ ⟨rfl, rfl⟩, fun ω t ↦ ⟨rfl, rfl⟩, fun n ω t ↦ ?_, fun k hk ω t ↦ ?_⟩
   · simp [witnessDual]
   · have hk0 : k = 0 := by omega
@@ -289,12 +293,14 @@ theorem witnessSchedule_isDecomposedFeasible :
 
 /-- `witnessSchedule` is feasible for its fixed-binary LP. -/
 theorem witnessSchedule_isFixedBinaryLPFeasible :
-    witnessModel.IsFixedBinaryLPFeasible witnessSchedule.bBr witnessSchedule.bOc witnessSchedule :=
-  ⟨witnessSchedule_isCentralizedFeasible.lpRelax, rfl, rfl⟩
+    witnessModel.IsFixedBinaryLPFeasible witnessSchedule.bBr witnessSchedule.bOc
+      witnessSchedule := by
+  rw [CascadeVPP.isFixedBinaryLPFeasible_def]
+  exact ⟨witnessSchedule_isCentralizedFeasible.lpRelax, rfl, rfl⟩
 
 /-- Non-degenerate 2-plant, 2-step, 2-scenario cascade model witnessing the forebay-fixed initial
 upper-bound restriction with active barrage opening (`b^{br} = 1`, `q^{br} = 20 > 0`). -/
-noncomputable def witnessUpperRestrictedModel : CascadeVPP 2 2 2 (fun _ ↦ 2) where
+@[expose] noncomputable def witnessUpperRestrictedModel : CascadeVPP 2 2 2 (fun _ ↦ 2) where
   sOcPos := fun _ ↦ Nat.two_pos
   gravity := 10
   waterDensity := 1000
@@ -339,7 +345,7 @@ noncomputable def witnessUpperRestrictedModel : CascadeVPP 2 2 2 (fun _ ↦ 2) w
 /-- Forebay-fixed initial upper-bound feasible schedule (`z^{fbl} = \sum_i
 \overline{Z}^{fbl}_{n,i} b^{oc}_i`, `b^{br} = 1`, `q^{br} = 20 > 0`) for
 `witnessUpperRestrictedModel`. -/
-noncomputable def witnessUpperSchedule : CentralizedVar 2 2 2 (fun _ ↦ 2) where
+@[expose] noncomputable def witnessUpperSchedule : CentralizedVar 2 2 2 (fun _ ↦ 2) where
   e := fun ω t ↦
     if ω.val = 0 then (if t.val = 0 then 32.96 else 36.96)
     else (if t.val = 0 then 57.16 else 61.16)
@@ -412,6 +418,7 @@ theorem witnessUpperSchedule_isInitialUpperRestrictedFeasible :
       simp [CascadeVPP.localInflow_def, CascadeVPP.delayedUpstreamBr_def,
         CascadeVPP.delayedUpstreamTr_def, witnessUpperRestrictedModel, witnessUpperSchedule]
     <;> norm_num
+  rw [CascadeVPP.isInitialUpperRestrictedFeasible_def]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, rfl, ?_, ?_, ?_⟩
   · intro n ω
     rw [CascadeVPP.satisfiesForebayDynamics_def]
@@ -484,7 +491,9 @@ theorem witnessUpperSchedule_isInitialUpperRestrictedFeasible :
     rw [CascadeVPP.satisfiesPowerBalance_def, Fin.sum_univ_two]
     fin_cases ω <;> fin_cases t <;>
       simp [witnessUpperSchedule, witnessUpperRestrictedModel] <;> norm_num
-  · intro t ω ω' _
+  · intro t
+    rw [CascadeVPP.satisfiesBiddingCurveMonotonicity_def]
+    intro ω ω' _
     fin_cases t <;> fin_cases ω <;> fin_cases ω' <;>
       simp [witnessUpperRestrictedModel, witnessUpperSchedule] <;> norm_num
 
@@ -496,7 +505,10 @@ witnesses. -/
 theorem witness_joint_guarantee_holds :
     witnessModel.lpRelaxOptVal ≤ witnessModel.centralizedOptVal ∧
     witnessModel.centralizedOptVal = witnessModel.decomposedOptVal ∧
-    witnessModel.dualLowerBound witnessDual ≤ witnessModel.centralizedOptVal ∧
+    witnessModel.dualLowerBound witnessDual ≤ (witnessModel.centralizedOptVal : EReal) ∧
+    (witnessModel.dualLowerBound witnessDual ≠ ⊥ ∧
+      witnessModel.dualLowerBound witnessDual ≠ ⊤) ∧
+    (witnessModel.dualLowerBound witnessDual).toReal ≤ witnessModel.centralizedOptVal ∧
     witnessModel.centralizedOptVal ≤
       witnessModel.objective witnessSchedule.e witnessSchedule.deltaUp witnessSchedule.deltaDown ∧
     witnessUpperRestrictedModel.centralizedOptVal ≤
@@ -518,7 +530,9 @@ theorem witness_joint_guarantee_holds :
       val = CascadeVPP.dualHydroSubObj (sOc := fun _ ↦ 2) witnessDual n ω zH} := by
     intro n ω
     refine ⟨-80, ?_⟩
-    rintro val ⟨zH, ⟨_, _, _, hStep⟩, rfl⟩
+    rintro val ⟨zH, hzH, rfl⟩
+    rw [CascadeVPP.isHydroSubFeasible_def, CascadeVPP.satisfiesLocalHydroPlant_def] at hzH
+    rcases hzH with ⟨_, _, _, hStep⟩
     rw [CascadeVPP.dualHydroSubObj_def, blockMaskMatrix_dualVec_dotProduct_local, Fin.sum_univ_two]
     have hP0 := (hStep 0).2.2.2.2.1
     have hP1 := (hStep 1).2.2.2.2.1
@@ -528,10 +542,21 @@ theorem witness_joint_guarantee_holds :
     have hp1 : zH.pHTilde 1 ≤ 40 := hP1.2
     simp only [witnessDual, zero_mul, add_zero, neg_mul, one_mul]
     linarith
+  have hNeBot : witnessModel.dualLowerBound witnessDual ≠ ⊥ :=
+    witnessModel.dualLowerBound_ne_bot_of_bddBelow hProb hBddB hBddH
+  have hNeTop : witnessModel.dualLowerBound witnessDual ≠ ⊤ :=
+    witnessModel.dualLowerBound_ne_top_of_nonempty hProb hFeas witnessDual
+  have hDec := (CascadeVPP.isDecomposedFeasible_def witnessModel _ _ _).mp
+    witnessSchedule_isDecomposedFeasible
+  have hPrj : witnessModel.IsFixedBinaryLPFeasible
+      (fun n ω t ↦ ((witnessModel.toDecomposed witnessSchedule).2.1 n ω).bBr t)
+      (fun n ω t ↦ ((witnessModel.toDecomposed witnessSchedule).2.1 n ω).bOc t)
+      witnessSchedule := by
+    rw [CascadeVPP.toDecomposed_def]
+    exact witnessSchedule_isFixedBinaryLPFeasible
   have hQuasi : witnessModel.centralizedOptVal ≤
       witnessModel.objective witnessSchedule.e witnessSchedule.deltaUp witnessSchedule.deltaDown :=
-    witnessModel.quasiProjection_admm_ge_centralizedOptVal hBddCen
-      witnessSchedule_isDecomposedFeasible.2.1 witnessSchedule_isFixedBinaryLPFeasible
+    witnessModel.quasiProjection_admm_ge_centralizedOptVal hBddCen hDec.2.1 hPrj
   have hBddUpper : BddBelow {val : ℝ | ∃ z : CentralizedVar 2 2 2 (fun _ ↦ 2),
       witnessUpperRestrictedModel.IsCentralizedFeasible z ∧
       val = witnessUpperRestrictedModel.objective z.e z.deltaUp z.deltaDown} :=
@@ -546,7 +571,10 @@ theorem witness_joint_guarantee_holds :
   refine ⟨witnessModel.lpRelaxOptVal_le_centralizedOptVal hFeas hBddLP,
     witnessModel.centralizedOptVal_eq_decomposedOptVal,
     witnessModel.dualLowerBound_le_centralizedOptVal hProb hFeas
-      witnessDual_isPointwiseDualBalanced hBddB hBddH,
+      witnessDual_isPointwiseDualBalanced,
+    ⟨hNeBot, hNeTop⟩,
+    witnessModel.dualLowerBound_toReal_le_centralizedOptVal hProb hFeas
+      witnessDual_isPointwiseDualBalanced hNeBot,
     hQuasi, hUpperRestr, ?_⟩
   rw [CascadeVPP.objective_def, Fin.sum_univ_two]
   simp [witnessModel, witnessSchedule, Fin.sum_univ_two]
@@ -555,15 +583,15 @@ theorem witness_joint_guarantee_holds :
 /-- Instantiation of the positive-profit CADMMB gap suboptimality guarantee on `witnessModel`,
 `witnessSchedule`, and `witnessDual`. -/
 theorem witness_cadmmb_gap_guarantee {epsGap : ℝ}
-    (hGap : cadmmbGap (witnessModel.dualLowerBound witnessDual)
+    (hGap : cadmmbGap (witnessModel.dualLowerBound witnessDual).toReal
       (witnessModel.objective witnessSchedule.e witnessSchedule.deltaUp witnessSchedule.deltaDown) ≤
       epsGap) :
     (witnessModel.objective witnessSchedule.e witnessSchedule.deltaUp witnessSchedule.deltaDown -
         witnessModel.centralizedOptVal) / |witnessModel.centralizedOptVal| ≤
       epsGap / 100 := by
   have hJoint := witness_joint_guarantee_holds
-  exact cadmmb_profit_suboptimality_guarantee hJoint.2.2.1 hJoint.2.2.2.1
-    (by rw [hJoint.2.2.2.2.2]; norm_num) hGap
+  exact cadmmb_profit_suboptimality_guarantee hJoint.2.2.2.2.1 hJoint.2.2.2.2.2.1
+    (by rw [hJoint.2.2.2.2.2.2.2]; norm_num) hGap
 
 /-- For the headwater plant `n = 0` on `witnessModel`, local inflow equals external inflow
 (`200` or `400` m³/s), which never hits the segment upper bounds `300`, `1000`, or Big-`M`
@@ -806,7 +834,8 @@ theorem witness_n0_exists_isMinOn_admmHydroSubObj
         {zH' | witnessModel.IsHydroSubFeasible 0 ω zH'} zH :=
   witnessModel.exists_isMinOn_admmHydroSubObj witnessModel_isWellPosed
     ⟨(witnessModel.toDecomposed witnessSchedule).2.1 0 ω,
-      witnessSchedule_isDecomposedFeasible.2.1 0 ω⟩
+      ((CascadeVPP.isDecomposedFeasible_def witnessModel _ _ _).mp
+        witnessSchedule_isDecomposedFeasible).2.1 0 ω⟩
     hρ lam zG (witnessModel_hasStrictOperationalRecourse 0 ω)
 
 /-- Unconditional existence of a full ADMM Step I minimizer pair `(zBNext, zHNext)` on
@@ -821,10 +850,11 @@ theorem witness_exists_isAdmmStepI_general
       witnessModel.piEDown ω t ≤ witnessModel.piE ω t ∧
       witnessModel.piE ω t ≤ witnessModel.piEUp ω t := fun ω t ↦ by
     fin_cases ω <;> simp [witnessModel] <;> norm_num
+  have hDec := (CascadeVPP.isDecomposedFeasible_def witnessModel _ _ _).mp
+    witnessSchedule_isDecomposedFeasible
   exact witnessModel.exists_isAdmmStepI witnessModel_isWellPosed hPrices
-    ⟨(witnessModel.toDecomposed witnessSchedule).1, witnessSchedule_isDecomposedFeasible.1⟩
-    (fun n ω ↦ ⟨(witnessModel.toDecomposed witnessSchedule).2.1 n ω,
-      witnessSchedule_isDecomposedFeasible.2.1 n ω⟩)
+    ⟨(witnessModel.toDecomposed witnessSchedule).1, hDec.1⟩
+    (fun n ω ↦ ⟨(witnessModel.toDecomposed witnessSchedule).2.1 n ω, hDec.2.1 n ω⟩)
     hρ lamk zGk witnessModel_hasStrictOperationalRecourse
 
 /-- Unconditional existence of an ADMM Step I minimizer pair `(zBNext, zHNext)` on `witnessModel`
@@ -839,9 +869,9 @@ theorem witness_exists_isAdmmStepI :
   witness_exists_isAdmmStepI_general zero_lt_one _ _
 
 /-- Unconditional recursive consensus ADMM trajectory existence, pointwise dual-balance
-preservation, and initial dual lower bound validity on `witnessModel` starting from
-`(witnessModel.toDecomposed witnessSchedule).2.2` and zero dual multipliers with unit penalty
-`ρ = 1`. -/
+preservation, and all-iterate extended-real dual lower bound validity on `witnessModel` starting
+from `(witnessModel.toDecomposed witnessSchedule).2.2` and zero dual multipliers with unit
+penalty `ρ = 1`. -/
 theorem witness_exists_isAdmmTrajectory :
     ∃ (zB : ℕ → BalancingVar 2 2 2)
       (zH : ℕ → Fin 2 → Fin 2 → HydroSubVar 2 2)
@@ -853,7 +883,8 @@ theorem witness_exists_isAdmmTrajectory :
           tildeP := 0, barP := 0 } ∧
       witnessModel.IsAdmmTrajectory (fun _ ↦ 1) zB zH zG lam ∧
       (∀ k : ℕ, CascadeVPP.IsPointwiseDualBalanced (N := 2) (lam k)) ∧
-      witnessModel.dualLowerBound (lam 0) ≤ witnessModel.centralizedOptVal := by
+      (∀ k : ℕ, witnessModel.dualLowerBound (lam k) ≤
+        (witnessModel.centralizedOptVal : EReal)) := by
   have hPrices : ∀ ω t,
       witnessModel.piEDown ω t ≤ witnessModel.piE ω t ∧
       witnessModel.piE ω t ≤ witnessModel.piEUp ω t := fun ω t ↦ by
@@ -865,8 +896,6 @@ theorem witness_exists_isAdmmTrajectory :
       witnessModel_hasStrictOperationalRecourse
       (fun _ ↦ 1) (fun _ ↦ zero_lt_one)
       (witnessModel.toDecomposed witnessSchedule).2.2
-  refine ⟨zB, zH, zG, lam, hzG0, hlam0, hTraj, hBal, hDual 0 fun n ω ↦ ?_⟩
-  exact witnessModel.bddBelow_dualHydroSubObj_of_zero_up witnessModel_isWellPosed
-    (fun t ↦ by rw [hlam0]; rfl) (fun t ↦ by rw [hlam0]; rfl)
+  exact ⟨zB, zH, zG, lam, hzG0, hlam0, hTraj, hBal, hDual⟩
 
 end Papers.arxiv_2511_05418

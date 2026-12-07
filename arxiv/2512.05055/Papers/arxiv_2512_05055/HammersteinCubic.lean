@@ -33,7 +33,7 @@ import Mathlib.Topology.UniformSpace.Ascoli
 Formalizes the Hammerstein operator $T$, Harnack cone $K \subseteq C([0, 1], \mathbb{R})$,
 functional $\mathcal{F}$, moments $\alpha_u(m)$, and two-critical-point cubic radial energy
 $g(t) = -b_2 t^3 / 3 + b_1 t^2 / 2 - b_0 t$ from Section 3.2 of Radu Precup and Andrei Stan,
-*A Nehari manifold method for nonvariational problems* (`arXiv:2512.05055v1`), under standard Lean
+*A Nehari manifold method for nonvariational problems* (`arXiv:2512.05055v2`), under standard Lean
 axioms.
 
 ## Main declarations
@@ -55,11 +55,11 @@ axioms.
 
 ## Formalization notes
 
-- Line 1450 of `arXiv:2512.05055v1` writes $\int_{1/4}^{3/4} \int_{1/4}^{3/4} k(t, s)\,ds\,dt =
+- Line 1450 of `arXiv:2512.05055v2` writes $\int_{1/4}^{3/4} \int_{1/4}^{3/4} k(t, s)\,ds\,dt =
   \frac{1}{32}$; the exact value is $\frac{1}{24} > \frac{1}{32}$
   (`integral_integral_greenKernel_Icc_quarter`), so $\alpha_v(k) \ge \frac{1}{32} \cdot 4^{-(k+1)}$
   still holds.
-- Lines 1560–1561 of `arXiv:2512.05055v1` write $a_0 \max_{t \in [0, 1]} \frac{t(1 - t)}{2} =
+- Lines 1560–1561 of `arXiv:2512.05055v2` write $a_0 \max_{t \in [0, 1]} \frac{t(1 - t)}{2} =
   \frac{a_0}{4}$; the exact maximum at $t = \frac{1}{2}$ is $\frac{a_0}{8} = \frac{1}{8} > 0$
   (`one_eighth_le_norm_hammersteinOp`), which still establishes condition (h2). -/
 

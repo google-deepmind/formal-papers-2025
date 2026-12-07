@@ -52,7 +52,7 @@ Lyapunov Functions* (`arXiv:2512.11256v2`), under standard Lean axioms (`propext
 
 ## Formalization notes
 
-- Section 2 (`\label{sec::OC}` in `CLF.tex`) is decomposed across
+- Section 2 (`CLF.tex`) is decomposed across
   four modules: `ERealConvexity.lean` (extended-real indicators, convexity, radial unboundedness,
   and minimizer existence), `SimplexCalculus.lean` (unit simplex geometry, Taylor-remainder bounds,
   and Euclidean pair calculus), `ControlSystem.lean` (`DisturbedControlSystem`
@@ -558,7 +558,7 @@ theorem tendsto_ergodic_zero_of_le_zero {n_x n_u : ℕ}
   exact ⟨tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hub_tendsto hnonneg hev_le,
     h0_le_d⟩
 
-/-- Inductive finite-horizon bound (`v2` `\label{eq::ineq55}`):
+/-- Inductive finite-horizon bound (`v2` Eq. (6)):
 $J_k(x) \le M(x) + (k + 1) \cdot d$ for all $k \in \mathbb{N}$ and
 $x \in \mathbb{R}^{n_{\mathrm{x}}}$. -/
 theorem bellmanValue_le_clf_add_succ_mul {n_x n_u : ℕ}
@@ -595,7 +595,7 @@ theorem bellmanValue_le_clf_add_succ_mul {n_x n_u : ℕ}
     rw [hcast, EReal.coe_add]
     ac_rfl
 
-/-- Finite-horizon $(k+1)$-normalized average cost upper bound (`v2` `\label{eq::dinfty_bound}`):
+/-- Finite-horizon $(k+1)$-normalized average cost upper bound (`v2` Eq. (7)):
 for $x$ with $M(x) < \infty$ and all $k \in \mathbb{N}$,
 $J_k(x)/(k+1) \le d + M(x)/(k+1)$. -/
 theorem ergodic_quotient_succ_le {n_x n_u : ℕ}
@@ -624,7 +624,7 @@ theorem ergodic_quotient_succ_le {n_x n_u : ℕ}
   exact hreal.trans_eq (by field_simp [ne_of_gt hk_pos]; ring)
 
 /-- Boundedness of the $(k+1)$-normalized ergodic sequence $k \mapsto J_k(x)/(k+1)$
-for $M(x) < \infty$ (`v2` `\label{lem::ergodic}`). -/
+for $M(x) < \infty$ (`v2` Lemma 1). -/
 theorem ergodic_quotient_succ_bounded {n_x n_u : ℕ}
     {f : (Fin n_x → ℝ) → (Fin n_u → ℝ) → (Fin n_x → ℝ)}
     {L : (Fin n_x → ℝ) → (Fin n_u → ℝ) → ℝ}
@@ -654,7 +654,7 @@ theorem ergodic_quotient_succ_bounded {n_x n_u : ℕ}
   · rintro _ ⟨k, rfl⟩
     exact (h_bounds k).2
 
-/-- General $(k+1)$-normalized ergodic performance bound (`v2` `\label{lem::ergodic}`):
+/-- General $(k+1)$-normalized ergodic performance bound (`v2` Lemma 1):
 $d_\infty(x) = \limsup_{k \to \infty} J_k(x)/(k+1) \le d$ for every $x$
 with $M(x) < \infty$. -/
 theorem limsup_ergodic_succ_le {n_x n_u : ℕ}
@@ -690,7 +690,7 @@ theorem limsup_ergodic_succ_le {n_x n_u : ℕ}
     hub_tendsto.limsup_eq
 
 /-- For $d \le 0$ and $M(x) < \infty$, the $(k+1)$-normalized ergodic sequence converges to `0`
-and satisfies $0 \le d$ (`v2` `\label{lem::ergodic}`). -/
+and satisfies $0 \le d$ (`v2` Lemma 1). -/
 theorem tendsto_ergodic_succ_zero_of_le_zero {n_x n_u : ℕ}
     {f : (Fin n_x → ℝ) → (Fin n_u → ℝ) → (Fin n_x → ℝ)}
     {L : (Fin n_x → ℝ) → (Fin n_u → ℝ) → ℝ}

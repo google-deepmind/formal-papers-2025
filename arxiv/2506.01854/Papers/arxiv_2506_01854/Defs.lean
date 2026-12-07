@@ -33,7 +33,7 @@ import Mathlib.Tactic.Linarith
 Formalizes Section 3.3 and Section 3.4 (`03-prelims.tex`, `arXiv:2506.01854`) of Garg, Gunn, and
 Wang:
 
-- **Definition 1 (`\label{def:prc}`, `03-prelims.tex:84-111`)**: `PrivateKeyPRC`, a private-key
+- **Definition 1 (`03-prelims.tex:84-111`)**: `PrivateKeyPRC`, a private-key
   `(δ, ε, μ)` pseudorandom error-correcting code over an alphabet `Σ` and channel `E`, together
   with the zero-bit binary specialization `StandardZeroBitPRC` (and its local-state encoder
   generalization `LocalStateZeroBitPRC`) and the reduction `PrivateKeyPRC.toStandardZeroBit`.
@@ -55,7 +55,7 @@ open scoped ENNReal NNReal
 
 /-! ### Private-key pseudorandom codes (Definition 1) -/
 
-/-- **Definition 1 (`\label{def:prc}`, `03-prelims.tex:84-111`)**: A private-key pseudorandom
+/-- **Definition 1 (`03-prelims.tex:84-111`)**: A private-key pseudorandom
 error-correcting code over finite alphabet `Alph` and channel `channel`, parameterized by security
 parameter `lam : ℕ`. -/
 structure PrivateKeyPRC (Alph : Type) [Fintype Alph] [DecidableEq Alph] [Nonempty Alph] where

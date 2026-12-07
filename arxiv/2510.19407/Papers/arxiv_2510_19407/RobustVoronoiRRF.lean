@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vanshika Datta, C. Nahak, "A Radius of
-   Robust Feasibility Approach to Directional Sensors in Uncertain Terrain", arXiv:2510.19407 (v1),
+   Robust Feasibility Approach to Directional Sensors in Uncertain Terrain", arXiv:2510.19407 (v2),
    https://arxiv.org/abs/2510.19407. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Convex.Extreme
 
 This module formalizes Section 3 (Radius of Robust Feasibility for Directional Sensor Networks) of
 Vanshika Datta and C. Nahak, *A Radius of Robust Feasibility Approach to Directional Sensors in
-Uncertain Terrain* (`arXiv:2510.19407v1`), under standard Lean axioms:
+Uncertain Terrain* (`arXiv:2510.19407v2`), under standard Lean axioms:
 
 1. **Voronoi half-space coefficients and exact ball uncertainty**: `voronoiCoeffA`, `voronoiCoeffB`,
    `dist_sq_le_dist_sq_iff_voronoiCoeff`, `exactRobustVoronoiCell`, `nonlinearCoeffUncertainty`,

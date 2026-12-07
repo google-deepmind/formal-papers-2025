@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ashish Jha, Valentin Leplat, and Anh Huy
-   Phan, "Market-Driven Subset Selection for Budgeted Training", arXiv:2510.02456 (v1),
-   https://arxiv.org/abs/2510.02456v1. Original paper copyright (c) 2025 the author(s), licensed
+   Phan, "Market-Driven Subset Selection for Budgeted Training", arXiv:2510.02456 (v2),
+   https://arxiv.org/abs/2510.02456v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ This module formalizes Section 5, the topic-conditional signal
 standardization of Section 3.4, and the experimental configuration,
 label-balance metric, and end-to-end multi-topic selection pipeline of Section 6 of Ashish Jha,
 Valentin Leplat, and Anh Huy Phan,
-*"Market-Driven Subset Selection for Budgeted Training"* (`arXiv:2510.02456v1`):
+*"Market-Driven Subset Selection for Budgeted Training"* (`arXiv:2510.02456v2`):
 
 1. **Uncertainty-based signals**: length-normalized token-level negative log-likelihood
    `Papers.arxiv_2510_02456.uncertaintySignal`

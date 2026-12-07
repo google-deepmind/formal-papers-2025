@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mattes Mollenhauer, Nicole Mücke, Dimitri
    Meunier, Arthur Gretton, "Regularized least squares learning with heavy-tailed noise is
-   minimax optimal", arXiv:2505.14214 (v1), https://arxiv.org/abs/2505.14214. Original paper
+   minimax optimal", arXiv:2505.14214 (v3), https://arxiv.org/abs/2505.14214. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ This module formalizes Section 5 (`\label{sec:fuk-nagaev}`, `content.tex:1029–
 Appendix C.3 (`\label{sec:exponential_moment_bound}`, `\label{sec:fn_core_proof}`,
 `\label{sec:chernoff_optimization}`, `appendix.tex:1108–1926`) of Mattes Mollenhauer, Nicole
 Mücke, Dimitri Meunier, and Arthur Gretton, *"Regularized least squares learning with heavy-tailed
-noise is minimax optimal"*, `arXiv:2505.14214v1`.
+noise is minimax optimal"*, `arXiv:2505.14214v3`.
 
 ## Main Declarations
 
@@ -48,7 +48,7 @@ noise is minimax optimal"*, `arXiv:2505.14214v1`.
 - `hilbert_fukNagaev_confidence`, `hilbert_fukNagaev_confidence_of_nonneg`: high-probability
   confidence bounds in the polynomial and subgaussian regimes.
 
-## Source Correspondence (`arXiv:2505.14214v1`)
+## Source Correspondence (`arXiv:2505.14214v3`)
 
 - `\label{lem:exponential_moments}` (`appendix.tex:1123–1341`): `expMomentC2`, `expMomentCq`,
   `hilbert_exp_moment_cosh_le`.

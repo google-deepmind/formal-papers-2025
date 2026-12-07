@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Atsushi Miki, Toshiyasu Matsushima,
    "Necessary and Sufficient Conditions for Capacity-Achieving Private Information Retrieval
    with Adversarial Servers", arXiv:2511.06003 (v4), https://arxiv.org/abs/2511.06003. Original
-   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -72,7 +72,7 @@ matrix conditions for linear PIR correctness) of Miki–Matsushima (`arXiv:2511.
   `LinearPIRQuery.exists_correctDecoder_iff`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -84,7 +84,7 @@ namespace Papers.arxiv_2511_06003
 /-! ### Section 2: Notation -/
 
 /-- For $i, j \in \mathbb{Z}$, the integer interval $[i : j] := \{i, i + 1, \dots, j\}$. -/
-def intInterval (i j : ℤ) : Finset ℤ :=
+@[expose] def intInterval (i j : ℤ) : Finset ℤ :=
   Finset.Icc i j
 
 theorem intInterval_def (i j : ℤ) : intInterval i j = Finset.Icc i j := rfl
@@ -104,7 +104,7 @@ theorem intInterval_eq_empty_iff {i j : ℤ} : intInterval i j = ∅ ↔ j < i :
 
 /-- For a vector $v : \iota \to \alpha$ and a subset $s : \mathrm{Finset}\ \iota$,
 $\mathcal{V}[\mathbf{s}]$ restricts $v$ to indices in $s$ (Section 2, line 104). -/
-def subvec {ι α : Type*} (v : ι → α) (s : Finset ι) : s → α :=
+@[expose] def subvec {ι α : Type*} (v : ι → α) (s : Finset ι) : s → α :=
   fun i ↦ v i.1
 
 @[simp]
@@ -113,7 +113,7 @@ theorem subvec_apply {ι α : Type*} (v : ι → α) (s : Finset ι) (i : s) :
 
 /-- For a matrix $\mathcal{M}$ and a row index subset $t : \mathrm{Finset}\ \rho$,
 $\mathcal{M}_{\mathbf{t}}$ is the row submatrix with rows in $t$ (Section 2, lines 107–112). -/
-def rowSubmatrix {ρ κ α : Type*} (M : Matrix ρ κ α) (t : Finset ρ) : Matrix t κ α :=
+@[expose] def rowSubmatrix {ρ κ α : Type*} (M : Matrix ρ κ α) (t : Finset ρ) : Matrix t κ α :=
   M.submatrix Subtype.val id
 
 @[simp]
@@ -123,7 +123,7 @@ theorem rowSubmatrix_apply {ρ κ α : Type*} (M : Matrix ρ κ α) (t : Finset 
 /-- For a matrix $\mathcal{M}$, row subset $t : \mathrm{Finset}\ \rho$, and column subset
 $u : \mathrm{Finset}\ \kappa$, $\mathcal{M}_{\mathbf{t}}[\mathbf{u}]$ is the restricted
 submatrix (Section 2, lines 114–119). -/
-def submatrixSet {ρ κ α : Type*} (M : Matrix ρ κ α) (t : Finset ρ) (u : Finset κ) :
+@[expose] def submatrixSet {ρ κ α : Type*} (M : Matrix ρ κ α) (t : Finset ρ) (u : Finset κ) :
     Matrix t u α :=
   M.submatrix Subtype.val Subtype.val
 
@@ -138,8 +138,8 @@ theorem rowSubmatrix_submatrix_val {ρ κ α : Type*} (M : Matrix ρ κ α) (t :
 /-! ### Section 3: Capacity Bounds and Download Rate -/
 
 /-- The download rate $\mathcal{R} = \frac{H(\mathcal{W}_m)}{\sum_{i=1}^S \mathbb{E}[L(X_i^{(m)})]}$
-(Section 3, Eq. `\label{rate}`). -/
-def downloadRate (messageEntropy : ℝ) {S : ℕ} (expectedResponseLength : Fin S → ℝ) : ℝ :=
+(Section 3, Eq. (6), `arxiv.tex:172`). -/
+@[expose] def downloadRate (messageEntropy : ℝ) {S : ℕ} (expectedResponseLength : Fin S → ℝ) : ℝ :=
   messageEntropy / ∑ i : Fin S, expectedResponseLength i
 
 theorem downloadRate_def (messageEntropy : ℝ) {S : ℕ} (expectedResponseLength : Fin S → ℝ) :
@@ -148,16 +148,16 @@ theorem downloadRate_def (messageEntropy : ℝ) {S : ℕ} (expectedResponseLengt
 
 /-- The capacity of colluding PIR with $S$ servers, $T$ colluding servers, and $M$ messages:
 $C_{\mathrm{colluding}}(S, T, M) = \frac{1 - T/S}{1 - (T/S)^M}$
-(Section 3, Eq. `\label{colludingcapacity}`). -/
-def colludingCapacity (S T M : ℕ) : ℝ :=
+(Section 3, Eq. (7), `arxiv.tex:176`). -/
+@[expose] def colludingCapacity (S T M : ℕ) : ℝ :=
   (1 - (T : ℝ) / (S : ℝ)) / (1 - ((T : ℝ) / (S : ℝ)) ^ M)
 
 theorem colludingCapacity_def (S T M : ℕ) :
     colludingCapacity S T M = (1 - (T : ℝ) / (S : ℝ)) / (1 - ((T : ℝ) / (S : ℝ)) ^ M) := rfl
 
 /-- The capacity of robust PIR with $S$ responsive threshold servers and $M$ messages:
-$C_{\mathrm{robust}}(S, M) = \frac{1 - 1/S}{1 - (1/S)^M}$ (Section 3, Eq. (10)). -/
-def robustCapacity (S M : ℕ) : ℝ :=
+$C_{\mathrm{robust}}(S, M) = \frac{1 - 1/S}{1 - (1/S)^M}$ (Section 3, Eq. (10), `arxiv.tex:191`). -/
+@[expose] def robustCapacity (S M : ℕ) : ℝ :=
   (1 - 1 / (S : ℝ)) / (1 - (1 / (S : ℝ)) ^ M)
 
 theorem robustCapacity_def (S M : ℕ) :
@@ -170,8 +170,8 @@ theorem colludingCapacity_one (S M : ℕ) : colludingCapacity S 1 M = robustCapa
 
 /-- The capacity of Byzantine PIR with $S + 2B$ servers ($B$ Byzantine) and $M$ messages:
 $C_{\mathrm{Byzantine}}(S, B, M) = \frac{S}{S + 2B} \frac{1 - 1/S}{1 - (1/S)^M}$
-(Section 3, Eq. `\label{byzantinecapacity}`). -/
-def byzantineCapacity (S B M : ℕ) : ℝ :=
+(Section 3, Eq. (11), `arxiv.tex:192`). -/
+@[expose] def byzantineCapacity (S B M : ℕ) : ℝ :=
   ((S : ℝ) / ((S : ℝ) + 2 * (B : ℝ))) * robustCapacity S M
 
 theorem byzantineCapacity_def (S B M : ℕ) :
@@ -214,7 +214,7 @@ theorem colludingCapacity_pos {S T M : ℕ} (hTS : T < S) (hM : 1 ≤ M) :
 /-- A linear PIR query family $Q_1^{(m)}, \dots, Q_S^{(m)}$ for a fixed desired message index
 $m \in [1:M]$ over a coefficient ring $R$: for each server $j \in \mathrm{Fin}\ S$ and message
 index $k \in \mathrm{Fin}\ M$, `block j k` is the $\ell_j \times L_w$ query submatrix
-$Q_j^{(m)}[k]$ (Section 5.1, line 446). -/
+$Q_j^{(m)}[k]$ (Section 5.1, `arxiv.tex:446`). -/
 @[ext]
 structure LinearPIRQuery (S M Lw : ℕ) (ℓ : Fin S → ℕ) (R : Type*) where
   /-- The query submatrix $Q_j^{(m)}[k]$ of size $\ell_j \times L_w$ sent to server $j$ for
@@ -247,7 +247,7 @@ abbrev SubsetCol {M : ℕ} (I : Finset (Fin M)) (Lw : ℕ) : Type :=
 
 /-- The full query matrix $Q_j^{(m)} = (Q_j^{(m)}[1], \dots, Q_j^{(m)}[M])$ sent to server $j$
 (Section 5.1, line 446). -/
-def serverMatrix (Q : LinearPIRQuery S M Lw ℓ R) (j : Fin S) :
+@[expose] def serverMatrix (Q : LinearPIRQuery S M Lw ℓ R) (j : Fin S) :
     Matrix (Fin (ℓ j)) (MessageCol M Lw) R :=
   Matrix.of fun r (k, c) ↦ Q.block j k r c
 
@@ -257,7 +257,7 @@ theorem serverMatrix_apply (Q : LinearPIRQuery S M Lw ℓ R) (j : Fin S) (r : Fi
 
 /-- The query submatrix $Q_j^{(m)}[\mathcal{I}]$ of server $j$ restricted to message indices
 in $\mathcal{I} \subseteq [1:M]$ (Section 2 & Section 5.3, line 621). -/
-def serverSubmatrix (Q : LinearPIRQuery S M Lw ℓ R) (j : Fin S) (I : Finset (Fin M)) :
+@[expose] def serverSubmatrix (Q : LinearPIRQuery S M Lw ℓ R) (j : Fin S) (I : Finset (Fin M)) :
     Matrix (Fin (ℓ j)) (SubsetCol I Lw) R :=
   Matrix.of fun r (k, c) ↦ Q.block j k.1 r c
 
@@ -268,7 +268,7 @@ theorem serverSubmatrix_apply (Q : LinearPIRQuery S M Lw ℓ R) (j : Fin S) (I :
 
 /-- The stacked query matrix $Q_{1:S}^{(m)} = (Q_1^{(m)\top}, \dots, Q_S^{(m)\top})^\top$ across all
 $S$ servers (Section 5.1, lines 453–457). -/
-def stackedMatrix (Q : LinearPIRQuery S M Lw ℓ R) :
+@[expose] def stackedMatrix (Q : LinearPIRQuery S M Lw ℓ R) :
     Matrix (StackedRow S ℓ) (MessageCol M Lw) R :=
   Matrix.of fun ⟨j, r⟩ (k, c) ↦ Q.block j k r c
 
@@ -278,7 +278,7 @@ theorem stackedMatrix_apply (Q : LinearPIRQuery S M Lw ℓ R) (jr : StackedRow S
 
 /-- The stacked query submatrix $Q_{1:S}^{(m)}[\mathcal{I}]$ restricted to message indices in
 $\mathcal{I} \subseteq [1:M]$ (Section 5.3, line 621). -/
-def stackedSubmatrix (Q : LinearPIRQuery S M Lw ℓ R) (I : Finset (Fin M)) :
+@[expose] def stackedSubmatrix (Q : LinearPIRQuery S M Lw ℓ R) (I : Finset (Fin M)) :
     Matrix (StackedRow S ℓ) (SubsetCol I Lw) R :=
   Matrix.of fun ⟨j, r⟩ (k, c) ↦ Q.block j k.1 r c
 
@@ -289,7 +289,7 @@ theorem stackedSubmatrix_apply (Q : LinearPIRQuery S M Lw ℓ R) (I : Finset (Fi
 
 /-- The stacked single-message block $Q_{1:S}^{(m)}[k]$ of size $(\sum_j \ell_j) \times L_w$ for
 a single message $k \in \mathrm{Fin}\ M$. -/
-def stackedBlock (Q : LinearPIRQuery S M Lw ℓ R) (k : Fin M) :
+@[expose] def stackedBlock (Q : LinearPIRQuery S M Lw ℓ R) (k : Fin M) :
     Matrix (StackedRow S ℓ) (Fin Lw) R :=
   Matrix.of fun ⟨j, r⟩ c ↦ Q.block j k r c
 
@@ -299,7 +299,7 @@ theorem stackedBlock_apply (Q : LinearPIRQuery S M Lw ℓ R) (k : Fin M) (jr : S
 
 /-- The stacked query matrix $Q_{\mathcal{T}}^{(m)}$ for a subset of servers
 $\mathcal{T} \subseteq [1:S]$ (Section 2, line 120 & Section 5.3, line 686). -/
-def subsetMatrix (Q : LinearPIRQuery S M Lw ℓ R) (T : Finset (Fin S)) :
+@[expose] def subsetMatrix (Q : LinearPIRQuery S M Lw ℓ R) (T : Finset (Fin S)) :
     Matrix (SubsetRow ℓ T) (MessageCol M Lw) R :=
   Matrix.of fun ⟨j, r⟩ (k, c) ↦ Q.block j.1 k r c
 
@@ -311,7 +311,8 @@ theorem subsetMatrix_apply (Q : LinearPIRQuery S M Lw ℓ R) (T : Finset (Fin S)
 /-- The stacked query submatrix $Q_{\mathcal{T}}^{(m)}[\mathcal{I}]$ for a server subset
 $\mathcal{T} \subseteq [1:S]$ and message subset $\mathcal{I} \subseteq [1:M]$
 (Section 5.3, line 686 & Section 5.5, line 864). -/
-def subsetSubmatrix (Q : LinearPIRQuery S M Lw ℓ R) (T : Finset (Fin S)) (I : Finset (Fin M)) :
+@[expose] def subsetSubmatrix (Q : LinearPIRQuery S M Lw ℓ R)
+    (T : Finset (Fin S)) (I : Finset (Fin M)) :
     Matrix (SubsetRow ℓ T) (SubsetCol I Lw) R :=
   Matrix.of fun ⟨j, r⟩ (k, c) ↦ Q.block j.1 k.1 r c
 
@@ -322,7 +323,7 @@ theorem subsetSubmatrix_apply (Q : LinearPIRQuery S M Lw ℓ R) (T : Finset (Fin
 
 /-- The single-message block $Q_{\mathcal{T}}^{(m)}[k]$ for a server subset
 $\mathcal{T} \subseteq [1:S]$ and message $k \in \mathrm{Fin}\ M$. -/
-def subsetBlock (Q : LinearPIRQuery S M Lw ℓ R) (T : Finset (Fin S)) (k : Fin M) :
+@[expose] def subsetBlock (Q : LinearPIRQuery S M Lw ℓ R) (T : Finset (Fin S)) (k : Fin M) :
     Matrix (SubsetRow ℓ T) (Fin Lw) R :=
   Matrix.of fun ⟨j, r⟩ c ↦ Q.block j.1 k r c
 
@@ -333,7 +334,7 @@ theorem subsetBlock_apply (Q : LinearPIRQuery S M Lw ℓ R) (T : Finset (Fin S))
 
 /-- Flattens an $M$-tuple of messages $W : \mathrm{Fin}\ M \to (\mathrm{Fin}\ L_w \to R)$ into a
 column vector $(W_1^\top, \dots, W_M^\top)^\top : \mathrm{MessageCol}\ M\ L_w \to R$. -/
-def flattenMessages (W : Fin M → Fin Lw → R) : MessageCol M Lw → R :=
+@[expose] def flattenMessages (W : Fin M → Fin Lw → R) : MessageCol M Lw → R :=
   fun (k, c) ↦ W k c
 
 @[simp]
@@ -342,7 +343,7 @@ theorem flattenMessages_apply (W : Fin M → Fin Lw → R) (kc : MessageCol M Lw
 
 /-- Flattens messages restricted to a subset $\mathcal{I} \subseteq [1:M]$ into a vector
 $W_{\mathcal{I}} : \mathrm{SubsetCol}\ \mathcal{I}\ L_w \to R$. -/
-def flattenSubsetMessages (W : Fin M → Fin Lw → R) (I : Finset (Fin M)) :
+@[expose] def flattenSubsetMessages (W : Fin M → Fin Lw → R) (I : Finset (Fin M)) :
     SubsetCol I Lw → R :=
   fun (k, c) ↦ W k.1 c
 
@@ -356,7 +357,7 @@ variable [CommSemiring R]
 
 /-- The response $X_j^{(m)} = Q_j^{(m)} W_{1:M} = \sum_{k=1}^M Q_j^{(m)}[k] W_k$ of server $j$
 (Section 5.1, lines 449–460). -/
-def serverResponse (Q : LinearPIRQuery S M Lw ℓ R) (j : Fin S)
+@[expose] def serverResponse (Q : LinearPIRQuery S M Lw ℓ R) (j : Fin S)
     (W : Fin M → Fin Lw → R) : Fin (ℓ j) → R :=
   Q.serverMatrix j *ᵥ flattenMessages W
 
@@ -396,7 +397,7 @@ theorem serverResponse_eq_add_compl (Q : LinearPIRQuery S M Lw ℓ R)
 
 /-- The stacked response $X_{1:S}^{(m)} = (X_1^{(m)\top}, \dots, X_S^{(m)\top})^\top =
 Q_{1:S}^{(m)} W_{1:M}$ across all $S$ servers (Section 5.1, lines 449–460). -/
-def stackedResponse (Q : LinearPIRQuery S M Lw ℓ R) (W : Fin M → Fin Lw → R) :
+@[expose] def stackedResponse (Q : LinearPIRQuery S M Lw ℓ R) (W : Fin M → Fin Lw → R) :
     StackedRow S ℓ → R :=
   Q.stackedMatrix *ᵥ flattenMessages W
 
@@ -409,7 +410,7 @@ theorem stackedResponse_mk (Q : LinearPIRQuery S M Lw ℓ R) (W : Fin M → Fin 
     Q.stackedResponse W ⟨j, r⟩ = Q.serverResponse j W r := rfl
 
 /-- Decomposition of $X_{1:S}^{(m)}$ as $Q_{1:S}^{(m)}[\bar{m}] W_{\bar{m}} +
-Q_{1:S}^{(m)}[m] W_m$ (Section 5.5, Eq. `\label{x1s}`). -/
+Q_{1:S}^{(m)}[m] W_m$ (Section 5.5, Eq. (129), `arxiv.tex:924`). -/
 theorem stackedResponse_eq_submatrix_compl_add_block
     (Q : LinearPIRQuery S M Lw ℓ R) (W : Fin M → Fin Lw → R) (m : Fin M) :
     Q.stackedResponse W =
@@ -428,8 +429,8 @@ theorem stackedResponse_eq_submatrix_compl_add_block
     compl_compl, Finset.sum_singleton]
 
 /-- The response vector $X_{\mathcal{T}}^{(m)} = Q_{\mathcal{T}}^{(m)} W_{1:M}$ from a subset
-of servers $\mathcal{T} \subseteq [1:S]$ (Section 5.5, Eq. `\label{xt}`). -/
-def subsetResponse (Q : LinearPIRQuery S M Lw ℓ R) (T : Finset (Fin S))
+of servers $\mathcal{T} \subseteq [1:S]$ (Section 5.5, Eq. (128), `arxiv.tex:923`). -/
+@[expose] def subsetResponse (Q : LinearPIRQuery S M Lw ℓ R) (T : Finset (Fin S))
     (W : Fin M → Fin Lw → R) : SubsetRow ℓ T → R :=
   Q.subsetMatrix T *ᵥ flattenMessages W
 
@@ -443,7 +444,7 @@ theorem subsetResponse_mk (Q : LinearPIRQuery S M Lw ℓ R) (T : Finset (Fin S))
     Q.subsetResponse T W ⟨j, r⟩ = Q.serverResponse j.1 W r := rfl
 
 /-- Decomposition of $X_{\mathcal{T}}^{(m)}$ as $Q_{\mathcal{T}}^{(m)}[\bar{m}] W_{\bar{m}} +
-Q_{\mathcal{T}}^{(m)}[m] W_m$ (Section 5.5, Eq. `\label{xt}`). -/
+Q_{\mathcal{T}}^{(m)}[m] W_m$ (Section 5.5, Eq. (128), `arxiv.tex:923`). -/
 theorem subsetResponse_eq_submatrix_compl_add_block
     (Q : LinearPIRQuery S M Lw ℓ R) (T : Finset (Fin S)) (W : Fin M → Fin Lw → R) (m : Fin M) :
     Q.subsetResponse T W =
@@ -475,8 +476,8 @@ variable {S M Lw : ℕ} {ℓ : Fin S → ℕ} {R : Type*} [CommSemiring R]
 $\begin{pmatrix} \mathbf{O}_{(m-1)L_w \times L_w} \\ \mathbf{E}_{L_w} \\
 \mathbf{O}_{(M-m)L_w \times L_w} \end{pmatrix}^\top$ of size $L_w \times (M L_w)$, whose $m$-th
 $L_w \times L_w$ block is the identity matrix $\mathbf{E}_{L_w}$ and whose other blocks are zero
-(Section 5.1, Theorem 1, Eq. `\label{dec}`). -/
-def targetBlockMatrix (m : Fin M) :
+(Section 5.1, Theorem 1, Eq. (31), `arxiv.tex:480`). -/
+@[expose] def targetBlockMatrix (m : Fin M) :
     Matrix (Fin Lw) (LinearPIRQuery.MessageCol M Lw) R :=
   Matrix.of fun r (k, c) ↦ if k = m then (1 : Matrix (Fin Lw) (Fin Lw) R) r c else 0
 
@@ -506,8 +507,8 @@ namespace LinearPIRQuery
 
 /-- A decoding matrix $D_m$ of size $L_w \times (\sum_{j=1}^S \ell_j)$ is a correct linear decoder
 for desired message $m$ if $D_m X_{1:S}^{(m)} = W_m$ for all message realizations $W_{1:M}$
-(Section 5.1, Eq. (28)). -/
-def IsCorrectDecoder (Q : LinearPIRQuery S M Lw ℓ R) (m : Fin M)
+(Section 5.1, Eq. (30), `arxiv.tex:464–470`). -/
+@[expose] def IsCorrectDecoder (Q : LinearPIRQuery S M Lw ℓ R) (m : Fin M)
     (Dm : Matrix (Fin Lw) (StackedRow S ℓ) R) : Prop :=
   ∀ W : Fin M → Fin Lw → R, Dm *ᵥ Q.stackedResponse W = W m
 
@@ -517,9 +518,9 @@ theorem isCorrectDecoder_iff (Q : LinearPIRQuery S M Lw ℓ R) (m : Fin M)
     Q.IsCorrectDecoder m Dm ↔
       ∀ W : Fin M → Fin Lw → R, Dm *ᵥ Q.stackedResponse W = W m := Iff.rfl
 
-/-- The matrix correctness condition of Theorem 1 (Eq. `\label{dec}`): there exists a decoding
-matrix $D_m$ such that $D_m Q_{1:S}^{(m)} = \mathrm{targetBlockMatrix}\ m$. -/
-def SatisfiesCorrectnessCondition (Q : LinearPIRQuery S M Lw ℓ R) (m : Fin M) : Prop :=
+/-- The matrix correctness condition of Theorem 1 (Eq. (31), `arxiv.tex:474–481`): there exists a
+decoding matrix $D_m$ such that $D_m Q_{1:S}^{(m)} = \mathrm{targetBlockMatrix}\ m$. -/
+@[expose] def SatisfiesCorrectnessCondition (Q : LinearPIRQuery S M Lw ℓ R) (m : Fin M) : Prop :=
   ∃ Dm : Matrix (Fin Lw) (StackedRow S ℓ) R, Dm * Q.stackedMatrix = targetBlockMatrix m
 
 @[simp]
@@ -528,9 +529,9 @@ theorem satisfiesCorrectnessCondition_iff (Q : LinearPIRQuery S M Lw ℓ R) (m :
       ∃ Dm : Matrix (Fin Lw) (StackedRow S ℓ) R,
         Dm * Q.stackedMatrix = targetBlockMatrix m := Iff.rfl
 
-/-- **Theorem 1 (Decoder characterization, Section 5.1, Eq. `\label{dec}`)**: A matrix $D_m$
-decodes $W_m$ from $X_{1:S}^{(m)} = Q_{1:S}^{(m)} W_{1:M}$ for all message realizations $W_{1:M}$
-if and only if $D_m Q_{1:S}^{(m)} = \mathrm{targetBlockMatrix}\ m$. -/
+/-- **Theorem 1 (Decoder characterization, Section 5.1, Eq. (31), `arxiv.tex:474–481`)**: A matrix
+$D_m$ decodes $W_m$ from $X_{1:S}^{(m)} = Q_{1:S}^{(m)} W_{1:M}$ for all message realizations
+$W_{1:M}$ if and only if $D_m Q_{1:S}^{(m)} = \mathrm{targetBlockMatrix}\ m$. -/
 theorem isCorrectDecoder_iff_mul_stackedMatrix_eq (Q : LinearPIRQuery S M Lw ℓ R) (m : Fin M)
     (Dm : Matrix (Fin Lw) (StackedRow S ℓ) R) :
     Q.IsCorrectDecoder m Dm ↔ Dm * Q.stackedMatrix = targetBlockMatrix m := by
@@ -565,17 +566,17 @@ theorem isCorrectDecoder_iff_mul_stackedMatrix_eq (Q : LinearPIRQuery S M Lw ℓ
   · intro hmat W
     rw [stackedResponse, mulVec_mulVec, hmat, targetBlockMatrix_mulVec_flattenMessages]
 
-/-- **Theorem 1 (Conditions for Correctness, Section 5.1, lines 472–484, Eq. `\label{dec}`)**:
+/-- **Theorem 1 (Conditions for Correctness, Section 5.1, `arxiv.tex:472–484`, Eq. (31))**:
 There exists a linear decoder $D_m$ recovering $W_m$ from $X_{1:S}^{(m)}$ for all messages
-$W_{1:M}$ if and only if $Q$ satisfies the matrix equation Eq. `\label{dec}`. -/
+$W_{1:M}$ if and only if $Q$ satisfies the matrix equation Eq. (31). -/
 theorem exists_correctDecoder_iff (Q : LinearPIRQuery S M Lw ℓ R) (m : Fin M) :
     (∃ Dm : Matrix (Fin Lw) (StackedRow S ℓ) R, Q.IsCorrectDecoder m Dm) ↔
       Q.SatisfiesCorrectnessCondition m :=
   exists_congr fun Dm ↦ Q.isCorrectDecoder_iff_mul_stackedMatrix_eq m Dm
 
-/-- Blockwise form of Eq. `\label{dec}`: $D_m Q_{1:S}^{(m)} = \mathrm{targetBlockMatrix}\ m$ holds
-if and only if $D_m Q_{1:S}^{(m)}[m] = I_{L_w}$ and $D_m Q_{1:S}^{(m)}[k] = 0$ for all
-$k \neq m$. -/
+/-- Blockwise form of Eq. (31) (`arxiv.tex:474–481`):
+$D_m Q_{1:S}^{(m)} = \mathrm{targetBlockMatrix}\ m$ holds if and only if
+$D_m Q_{1:S}^{(m)}[m] = I_{L_w}$ and $D_m Q_{1:S}^{(m)}[k] = 0$ for all $k \neq m$. -/
 theorem mul_stackedMatrix_eq_targetBlockMatrix_iff (Q : LinearPIRQuery S M Lw ℓ R) (m : Fin M)
     (Dm : Matrix (Fin Lw) (StackedRow S ℓ) R) :
     Dm * Q.stackedMatrix = targetBlockMatrix m ↔
@@ -625,6 +626,7 @@ variable {S M Lw : ℕ} {ℓ : Fin S → ℕ} {K : Type*}
 
 /-- Reindexing equivalence between the single-message block $Q_{1:S}^{(m)}[m]$ and the singleton
 submatrix $Q_{1:S}^{(m)}[\{m\}]$. -/
+@[expose]
 def singletonColEquiv (m : Fin M) (Lw : ℕ) :
     SubsetCol ({m} : Finset (Fin M)) Lw ≃ Fin Lw where
   toFun kc := kc.2

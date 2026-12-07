@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Blaschke, T. Romańczukiewicz, K.
-   Sławińska, A. Wereszczyński, "Oscillons from $Q$-balls", arXiv:2502.09136 (v1),
-   https://arxiv.org/abs/2502.09136v1. Original paper copyright (c) 2025 the author(s), licensed
+   Sławińska, A. Wereszczyński, "Oscillons from $Q$-balls", arXiv:2502.09136 (v2),
+   https://arxiv.org/abs/2502.09136v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Section 3.1 (Dressing Map): Real Oscillons from Generic $Q$-Balls
 
 Formalizes the universal dressing map and global PDE residual bound from Section 3.1 of
-*Oscillons from $Q$-balls* (`arXiv:2502.09136v1`, Eqs. 474–485):
+*Oscillons from $Q$-balls* (`arXiv:2502.09136v2`, Eqs. 474–485):
 * Complex-to-real dressing transformation `genericDressedOscillon` mapping a `Q`-ball solution
   `\Psi` of `(\partial^2 + 1)\Psi = 2\Psi|\Psi|^2` into an approximate oscillon field
   `\phi_R` (Eq. 474).
@@ -33,7 +33,7 @@ Formalizes the universal dressing map and global PDE residual bound from Section
 
 ## Source correspondence
 
-* `RG_oscillon_long_v9.tex` (`arXiv:2502.09136v1`), Section 3.1, Eqs. (474)–(485).
+* `RG_oscillon_long_v9.tex` (`arXiv:2502.09136v2`), Section 3.1, Eqs. (474)–(485).
 
 ## Formalization Notes
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: José A. Carrillo, Young-Pil Choi, Dowan Koo,
    Oliver Tse, "Exponential and algebraic decay in Euler--alignment system with nonlocal
-   interaction forces", arXiv:2510.14123, https://arxiv.org/abs/2510.14123v1. Original paper
+   interaction forces", arXiv:2510.14123, https://arxiv.org/abs/2510.14123v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

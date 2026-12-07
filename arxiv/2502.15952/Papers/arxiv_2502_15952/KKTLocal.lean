@@ -22,7 +22,7 @@ import TauCeti.Analysis.Calculus.Gradient
 
 Formalization of the local second-order Taylor expansions, local sphere
 KKT bounds, and convex-cone Hessian quadratic bounds around a
-second-order KKT point from Kumar & Haupt, `arXiv:2502.15952v1`.
+second-order KKT point from Kumar & Haupt, `arXiv:2502.15952v3`.
 
 ## Main declarations
 

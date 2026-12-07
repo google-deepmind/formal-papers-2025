@@ -1,12 +1,14 @@
-# Formalization of `arXiv:2503.18006v1`
+# Formalization of `arXiv:2503.18006v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record mathematical discrepancies and formalization details identified in the compiled LaTeX source of `arXiv:2503.18006v1` (*On classical solutions in the stabilization problem for nonholonomic control systems with time-varying feedback laws*, Alexander Zuyev and Victoria Grushkovskaya) during formalization. Theorem, lemma, and equation numbers follow the compiled LaTeX numbering (`Lemma 2.1`, `Theorem 2.2`, `Theorem 2.3`, `Lemma 2.4`; note that the source prose occasionally refers to these as Lemma 1, Theorem 1, Theorem 2, and Lemma 2).
+The notes below record mathematical discrepancies and formalization details identified in the compiled LaTeX source of `arXiv:2503.18006v2` (*On classical solutions in the stabilization problem for nonholonomic control systems with time-varying feedback laws*, Alexander Zuyev and Victoria Grushkovskaya) during formalization. Theorem, lemma, and equation numbers follow the compiled LaTeX numbering (`Lemma 2.1`, `Theorem 2.2`, `Theorem 2.3`, `Lemma 2.4`; note that the source prose occasionally refers to these as Lemma 1, Theorem 1, Theorem 2, and Lemma 2).
 
 ### 1. Missing `1/2`, `γ²`, and `sign(ṽ^I)` Factors in `Φ(x, γ)` and Explicit Hypotheses of Theorem 2.3
 
-- **Source location**: `arXiv:2503.18006v1`, Section 2, Theorem 2.3, Eqs. `(2.14)`–`(2.15)`, the unnumbered display for `Φ(x, γ)` in condition `c1)`, condition `c2)`, and the unnumbered display for `W(x)` in the proof of Theorem 2.3.
+- **Source location**: `arXiv:2503.18006v2`, Section 2, Theorem 2.3, Eqs. `(2.14)`–`(2.15)`, the unnumbered display for `Φ(x, γ)` in condition `c1)`, condition `c2)`, and the unnumbered display for `W(x)` in the proof of Theorem 2.3.
 - **Note**: From `(2.15)`, $v_i^I(x) = \sqrt{|\tilde v^I(x)|}$ and $v_j^I(x) = \sqrt{|\tilde v^I(x)|}\,\mathrm{sign}(\tilde v^I(x))$. Differentiating where $\tilde v^I(x) \ne 0$ gives
   $$v_i^I(x)\,L_{f_i} v_j^I(x) = \frac{1}{2}\mathrm{sign}(\tilde v^I(x))\,L_{f_i}|\tilde v^I|(x), \qquad v_j^I(x)\,L_{f_j} v_i^I(x) = \frac{1}{2}\mathrm{sign}(\tilde v^I(x))\,L_{f_j}|\tilde v^I|(x),$$
   so both gradient terms in `[g_i^I, g_j^I](x)` and in `Φ(x, γ)` carry a factor of $\frac{1}{2}$ and $\mathrm{sign}(\tilde v^I(x))$, and the last term of `Φ(x, γ)` in condition `c1)` also carries $\gamma^2$. In the source paper, the unnumbered `Φ(x, γ)` display in `c1)` omits $\frac{1}{2}$ on both gradient terms and omits $\gamma^2$ and $\mathrm{sign}(\tilde v^I(x))$ on the last term, while the unnumbered `W(x)` display in the proof of Theorem 2.3 likewise omits $\frac{1}{2}$ on both gradient terms and $\mathrm{sign}(\tilde v^I(x))$ on the last term. Notice that Section 3 Eq. `(3.5)` uses $\frac{2p-1}{4} = \frac{1}{2}\cdot\frac{2p-1}{2}$, which agrees with the $\frac{1}{2}$ factor.
@@ -16,7 +18,7 @@ The notes below record mathematical discrepancies and formalization details iden
 
 ### 2. Sharp `γ` Threshold for `p = 1` in Section 3 (Eqs. `(3.6)`–`(3.7)`)
 
-- **Source location**: `arXiv:2503.18006v1`, Section 3, Eqs. `(3.6)` and `(3.7)`.
+- **Source location**: `arXiv:2503.18006v2`, Section 3, Eqs. `(3.6)` and `(3.7)`.
 - **Note**: For $p = 1$, each of the four planar coordinates $x_1, x_2, x_3, x_4$ appears in three of the six index pairs in $S = \{(12), (13), (14), (23), (24), (34)\}$. Summing the six bracket derivatives in `(3.5)` yields
   $$W(x) = -\left(1 - \frac{3\gamma^2}{4}\right)\sum_{k=1}^4 x_k^2 - \gamma^2 \sum_{j=5}^{10} x_j^2,$$
   which is negative definite on $\mathbb{R}^{10}$ if and only if $0 < |\gamma| < 2/\sqrt{3}$, rather than $\gamma \in (0, \sqrt{2})$ as printed in `(3.7)`. (Similarly, in the preceding display `(3.6)` for $p > 1$ on $D_H = \{x \in \mathbb{R}^{10} \mid \|\tilde x\| < H\}$, the bound from `(3.5)` uses $H^{2p-2}(1+H)$ rather than $H^{2p-1}(1+H)$.)
@@ -25,7 +27,7 @@ The notes below record mathematical discrepancies and formalization details iden
 
 ### 3. Non-Global Negative Definiteness of `W(x)` on `ℝ¹⁰` for `p > 1` (Section 3)
 
-- **Source location**: `arXiv:2503.18006v1`, Section 3, paragraph immediately following Eq. `(3.5)`, asserting that *"condition ii) holds for $D = \mathbb{R}^{10}$ if $p \ge \frac{5}{4}$"*.
+- **Source location**: `arXiv:2503.18006v2`, Section 3, paragraph immediately following Eq. `(3.5)`, asserting that *"condition ii) holds for $D = \mathbb{R}^{10}$ if $p \ge \frac{5}{4}$"*.
 - **Note**: Theorem 2.2 itself distinguishes the ambient open domain $D$ (for $C^2$ regularity) from a bounded neighborhood $D' \subseteq D$ of the origin on which $W(x)$ is negative definite (`ii)`), and Section 3 later restricts `(3.5)` for $p > 1$ to bounded cylinders $D_H = \{x \in \mathbb{R}^{10} \mid \|\tilde x\| < H\}$ in `(3.6)`. On all of $\mathbb{R}^{10}$, however, $W(x)$ is **never** globally negative definite for $p > 1$ (including $p = 3 \ge 5/4$): along the 2-plane $x = K e_0 + M e_4$, [`brockett_lyapunovMainPart_p3_e0_e4`](Papers/arxiv_2503_18006/BrockettCounterexamples.lean) evaluates
   $$W(K e_0 + M e_4) = K^2 \left(\frac{5}{4}\gamma^2 M^4 - 1\right) - \gamma^2 M^{10},$$
   which becomes strictly positive for every $\gamma \ne 0$ whenever $M > (4/(5\gamma^2))^{1/4}$ and $K$ is sufficiently large (while $W(e_4) = 0$ for $\gamma = 0$).
@@ -34,7 +36,7 @@ The notes below record mathematical discrepancies and formalization details iden
 
 ### 4. Theorem 2.2 Condition `iii)` (`hrem`) for Quadratic-Planar `brockettLyapunov 3` and Repair via Weighted Homogeneous `V_{4,6}` (Section 3)
 
-- **Source location**: `arXiv:2503.18006v1`, Section 3, paragraph immediately following Eq. `(3.5)`, concluding stabilization corollary for the closed-loop system `(3.1)`, `(3.2)`, `(3.4)` (written in closed-loop form `(3.3)`) using $V(x) = \frac{1}{2}\sum_{j=1}^4 x_j^2 + \frac{1}{2p}\sum_{j=5}^{10} x_j^{2p}$ (`brockettLyapunov p`) at $p \ge 5/4$ (in particular, at $p = 3$, where the feedback controls are $C^2$ everywhere on $\mathbb{R}^{10}$).
+- **Source location**: `arXiv:2503.18006v2`, Section 3, paragraph immediately following Eq. `(3.5)`, concluding stabilization corollary for the closed-loop system `(3.1)`, `(3.2)`, `(3.4)` (written in closed-loop form `(3.3)`) using $V(x) = \frac{1}{2}\sum_{j=1}^4 x_j^2 + \frac{1}{2p}\sum_{j=5}^{10} x_j^{2p}$ (`brockettLyapunov p`) at $p \ge 5/4$ (in particular, at $p = 3$, where the feedback controls are $C^2$ everywhere on $\mathbb{R}^{10}$).
 - **Note**: For the unweighted quadratic-planar candidate $V(x) = \frac{1}{2}\sum_{j=0}^3 x_j^2 + \frac{1}{6}\sum_{r=4}^9 x_r^6$ (`brockettLyapunov 3`), condition `iii)` of Theorem 2.2 ($|r(x^0, \varepsilon, \gamma)| \le -c_r W(x^0)$ on $D' \times (0, \bar\varepsilon]$) is **false on every neighborhood $D'$ of the origin** whenever $\gamma \ne 0$. Along the bracket axis $x^0 = z e_4$ ($z \to 0^+$), $-W(z e_4) = \gamma^2 z^{10}$, whereas the drift–oscillation cross-bracket $[g_0, g_1^{(0,1)}](z e_4) = \frac{1}{\sqrt{2}} z^{5/2} e_1$ in the Chen–Fliess expansion `(2.7)` (or direct variation of constants on $\dot x_1 + x_1 = \gamma u_1^{(0,1)}(t) v_1^{(0,1)}(x(t)) + \dots$) excites $|x_1(\varepsilon)| \ge c(\varepsilon, \gamma) z^{5/2} > 0$, producing a positive one-period increment $V(x(\varepsilon)) - V(z e_4) \ge \frac{1}{2} x_1(\varepsilon)^2 - \frac{1}{6} z^6 \ge c'(\varepsilon, \gamma) z^5 \gg z^{10}$ as $z \to 0^+$. More generally, for $V_{2q, 2s}(x) = \frac{1}{2q}\sum_{j<4} x_j^{2q} + \frac{1}{2s}\sum_{r\ge 4} x_r^{2s}$ at $p = 3$, comparing $x_1(\varepsilon)^{2q} \asymp z^{5q}$ against $-W_{2q,2s}(z e_4) = \gamma^2 z^{2s+4}$ requires $5q \ge 2s + 4$, which fails for $(2q, 2s) = (2, 6)$ ($5 < 10$) but holds with equality for the Kawski–Hermes weighted homogeneous polynomial $V_{4,6}(x) = \frac{1}{4}\sum_{j=0}^3 x_j^4 + \frac{1}{6}\sum_{r=4}^9 x_r^6$ (`brockettWeightedLyapunov`, $5 \cdot 2 = 6 + 4 = 10$).
 - **Counterexample**: [`brockett_erratum_p3_not_hrem`](Papers/arxiv_2503_18006/BrockettCounterexamples.lean) (and its unit-ball specialization [`brockett_erratum_p3_not_hrem_ball`](Papers/arxiv_2503_18006/BrockettCounterexamples.lean)) combines local Picard–Lindelöf solution existence ([`brockett_p3_exists_local_classicalSolution`](Papers/arxiv_2503_18006/BrockettCounterexamples.lean)) with variation of constants to prove that no $\bar\varepsilon > 0$ and $c_r > 0$ can satisfy Theorem 2.2's remainder bound for `brockettLyapunov 3` on any domain $D'$ with $0 \in \mathrm{int}(D')$.
 - **Amended formalization**: Using the weighted polynomial Lyapunov function [`brockettWeightedLyapunov`](Papers/arxiv_2503_18006/BrockettWeighted.lean) ($V_{4,6}$) and the diagonal scaling Chen–Fliess theorem [`closedLoop_chenFliess_eps_equiv`](Papers/arxiv_2503_18006/ChenFliess.lean) on $D' = \overline{B}(0, 1/2)$, [`brockett_weighted_hrem_closedBall`](Papers/arxiv_2503_18006/BrockettStabilization.lean) proves Theorem 2.2 condition `iii)` unconditionally for all $0 < |\gamma| < 1/\sqrt{420}$. Applying [`exists_global_classicalSolution_closedLoop`](Papers/arxiv_2503_18006/PicardLindelof.lean) to the **exact** Section 3 closed-loop ODE (`brockettG0`, `brockettGI 3`) then yields [`brockett_p3_stabilization_of_gain`](Papers/arxiv_2503_18006/BrockettStabilization.lean) and the unconditional Section 3 stabilization corollary [`brockett_stabilization_corollary`](Papers/arxiv_2503_18006/BrockettStabilization.lean) with zero unproved hypotheses.
@@ -44,14 +46,14 @@ The notes below record mathematical discrepancies and formalization details iden
 - **Title**: *On classical solutions in the stabilization problem for nonholonomic control systems with time-varying feedback laws*
 - **Author(s)**: Alexander Zuyev, Victoria Grushkovskaya
 - **Copyright**: Copyright © 2025 Alexander Zuyev, Victoria Grushkovskaya (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.18006 (`arXiv:2503.18006v1`); DOI: https://doi.org/10.1109/CDC57313.2025.11312233; 2025 IEEE 64th Conference on Decision and Control (CDC), pp. 7507-7512
+- **Source**: https://arxiv.org/abs/2503.18006 (`arXiv:2503.18006v2`); DOI: https://doi.org/10.1109/CDC57313.2025.11312233; 2025 IEEE 64th Conference on Decision and Control (CDC), pp. 7507-7512
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This formalization covers all analytical results in Sections 1–3 of `arXiv:2503.18006v1` in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+This formalization covers all analytical results in Sections 1–3 of `arXiv:2503.18006v2` in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Section 1 & Section 2 setup (`Defs.lean`)**: Driftless control-affine systems `(1.1)`, degree-2 bracket-generating controllability rank condition `(2.1)`, oscillatory time-varying basis functions `(2.3)`, non-resonance condition `(2.4)`, closed-loop feedback law `(2.2)` and system `(2.5)`–`(2.6)`, principal Lyapunov drift `W(x)` `(2.10)`, and the Lie bracket product identity `(2.8)`.
 - **Trigonometric & iterated oscillatory integrals (`OscillatoryIntegrals.lean`)**: Exact evaluation and `O(ε)`/`O(ε^{3/2})` estimates for single and double iterated integrals of `cos(κ_I ω t)` and `sin(κ_I ω t)` over `[0, ε]` (`ω = 2π / ε`) under the non-resonance condition `(2.4)`.

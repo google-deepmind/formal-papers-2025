@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milad Sefidgaran, Abdellatif Zaidi, Piotr
    Krasnowski, "Generalization Guarantees for Representation Learning via Data-Dependent
-   Gaussian Mixture Priors", arXiv:2502.15540 (v1), https://arxiv.org/abs/2502.15540. Original
+   Gaussian Mixture Priors", arXiv:2502.15540 (v2), https://arxiv.org/abs/2502.15540. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -44,9 +44,9 @@ moment-generating-function bound under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2502.15540v1`, Section 3.1, Appendix A, and Appendix G.2:
+* `arXiv:2502.15540v2`, Section 3.1, Appendix A, and Appendix G.2:
   properties of $h_b$, $h_D$, $h_C$, and $h_D^{-1}$.
-* `arXiv:2502.15540v1`, Appendix G.1, Lemma 1, and Appendix G.5: label-matching permutations, scalar
+* `arXiv:2502.15540v2`, Appendix G.1, Lemma 1, and Appendix G.5: label-matching permutations, scalar
   shift bound, Lemma 1, and symmetric-prior MGF inequality.
 
 ## Formalization Notes

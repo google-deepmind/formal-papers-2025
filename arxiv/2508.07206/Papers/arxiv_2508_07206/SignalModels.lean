@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Konstantin A. Rybakov, Egor D. Shermatov,
    "Applying the Spectral Method for Modeling Linear Filters: Butterworth, Linkwitz-Riley, and
-   Chebyshev filters", arXiv:2508.07206 (v1), https://arxiv.org/abs/2508.07206, DOI:
+   Chebyshev filters", arXiv:2508.07206 (v2), https://arxiv.org/abs/2508.07206, DOI:
    https://doi.org/10.1016/j.fraope.2026.100508. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -34,7 +34,7 @@ import Mathlib.Probability.Independence.Basic
 import TauCeti.MeasureTheory.Function.Lp.Norm
 
 /-!
-# Signal Spectral Characteristics, Delay Norms, and Monte Carlo Estimators (`arXiv:2508.07206v1`)
+# Signal Spectral Characteristics, Delay Norms, and Monte Carlo Estimators (`arXiv:2508.07206v2`)
 
 Formalization of the signal-model formulas, Gaussian white noise spectral characterization, phase
 and group delay formulas, truncated $L_2(\mathbb{T}^*)$ error norms, proportional-block quadratic
@@ -42,7 +42,7 @@ forms, finite cosine projections, Monte Carlo estimators, and compiled-source di
 counterexamples
 from Sections 3 and 5 of Konstantin A. Rybakov and Egor D. Shermatov, *Applying the Spectral Method
 for Modeling Linear Filters: Butterworth, Linkwitz--Riley, and Chebyshev Filters*
-(`arXiv:2508.07206v1`), proved under standard Lean axioms.
+(`arXiv:2508.07206v2`), proved under standard Lean axioms.
 
 ## Main declarations
 

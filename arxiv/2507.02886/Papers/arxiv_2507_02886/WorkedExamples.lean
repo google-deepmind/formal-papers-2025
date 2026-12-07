@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thi Kim Nhung Dang, Benedikt Peterseim,
    Milan Lopuhaä-Zwakenberg, Mariëlle Stoelinga, "Fuzzy Fault Trees: the Fast and the Formal",
-   arXiv:2507.02886 (v1), https://arxiv.org/abs/2507.02886v1, DOI:
+   arXiv:2507.02886 (v2), https://arxiv.org/abs/2507.02886v2, DOI:
    https://doi.org/10.1007/978-3-032-05792-1_14. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -20,7 +20,7 @@ import Mathlib.Tactic
 
 This module formalizes the concrete fault tree examples, DAG shared-child counterexamples, and
 benchmark triangular probability constructions from *Fuzzy Fault Trees: the Fast and the Formal*
-(`arXiv:2507.02886v1`) under standard Lean axioms:
+(`arXiv:2507.02886v2`) under standard Lean axioms:
 
 1. **The road-trip fault tree (`roadTripFT`)**:
    tree-structured verification (`roadTripFT_isTreeStructured`), Boolean top-event structure

@@ -1,5 +1,7 @@
 # Lawvere's Frobenius Reciprocity, Grandis Modular Connections, and Dilworth Principal Elements
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All references below refer to the compiled LaTeX source in `paper.tex` (`arXiv:2502.06010`, *Lawvere's Frobenius reciprocity, the modular connections of Grandis and Dilworth's abstract principal ideals*, by Amartya Goswami, Zurab Janelidze, and Graham Manuell).
@@ -24,7 +26,7 @@ All references below refer to the compiled LaTeX source in `paper.tex` (`arXiv:2
 - **Title**: *Frobenius reciprocity, modular connections, lattice isomorphism theorem and abstract principal ideals*
 - **Author(s)**: Amartya Goswami, Zurab Janelidze, Graham Manuell
 - **Copyright**: Copyright © 2025 Amartya Goswami, Zurab Janelidze, Graham Manuell (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.06010 (`arXiv:2502.06010`); Appl. Categ. Structures 33(16), 2025
+- **Source**: https://arxiv.org/abs/2502.06010 (`arXiv:2502.06010v2`); Appl. Categ. Structures 33(16), 2025
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

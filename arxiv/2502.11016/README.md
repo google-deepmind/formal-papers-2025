@@ -1,5 +1,7 @@
 # Global Attractivity Criteria for a Discrete-Time Hopfield Neural Network Model with Unbounded Delays via Singular M-Matrices
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of José J. Oliveira and Ana Sofia Teixeira, *"Global attractivity criteria for a discrete-time Hopfield neural network model with unbounded delays via singular M-matrices"* (`arXiv:2502.11016v1`).
 
 ## Formalization Notes

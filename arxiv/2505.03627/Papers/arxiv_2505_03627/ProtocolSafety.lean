@@ -1181,22 +1181,34 @@ theorem proto_lock_agreement {P V : Type*} [Fintype P] [DecidableEq P] [LinearOr
     rw [hemp] at hd₁; cases hd₁
 
 /-- **Lemma 4 (Task Version, `lem:slow-path`, `main.tex:772-813`)**: Along any valid trace of the
-consensus task protocol under `2 * e + f ≤ |Π|`, `2 * f + 1 ≤ |Π|`, `e ≤ f`, once `v*` is chosen
-at minimum ballot `b*`, every slow `2A(b', v')` at `bStar ≤ b'` carries `v*` and every decision
-equals `v*`. -/
+consensus task protocol under `2 * e + f ≤ |Π|`, `2 * f + 1 ≤ |Π|`, `e ≤ f`, given any slow
+ballot `b > 0` at which at least `|Π| - f` processes have emitted `2B(b, v)` (`SlowChosen`),
+every slow `2A(b', v')` at `b ≤ b'` carries `v` and every decision equals `v`. -/
 theorem fastTask_slowPath_lock {P V : Type*} [Fintype P] [DecidableEq P] [LinearOrder V]
     {ord : P ≃ Fin (Fintype.card P)} {Δ f e : ℕ}
     (hef_n : 2 * e + f ≤ Fintype.card P) (hf : 2 * f + 1 ≤ Fintype.card P) (hef : e ≤ f)
     {I : P → V} {tr : List (ProtoAct P V)}
     (hv : ValidTrace false ord Δ f e (protoInitTask I) tr)
-    {bStar : ℕ} {vStar : V}
-    (hch : ChosenAt f (runTrace false ord Δ f e (protoInitTask I) tr) bStar vStar)
-    (hmin : ∀ b w, ChosenAt f (runTrace false ord Δ f e (protoInitTask I) tr) b w → bStar ≤ b) :
-    (∀ b' v', bStar ≤ b' → SentTwoA (runTrace false ord Δ f e (protoInitTask I) tr) b' v' →
-      v' = vStar) ∧
-    (∀ q w, (q, w) ∈ (runTrace false ord Δ f e (protoInitTask I) tr).decisions → w = vStar) :=
-  (proto_lock_agreement (by simpa using hef_n) hf hef (stateInv_init_task ord f e I)
-    rfl rfl (fun _ => rfl) hv).1 bStar vStar hch hmin
+    {b : ℕ} {v : V}
+    (hch : SlowChosen f (runTrace false ord Δ f e (protoInitTask I) tr) b v) :
+    (∀ b' v', b ≤ b' → SentTwoA (runTrace false ord Δ f e (protoInitTask I) tr) b' v' →
+      v' = v) ∧
+    (∀ q w, (q, w) ∈ (runTrace false ord Δ f e (protoInitTask I) tr).decisions → w = v) := by
+  classical
+  let uF := runTrace false ord Δ f e (protoInitTask I) tr
+  have hch_at : ChosenAt f uF b v := (chosenAt_of_pos hch.1).mpr hch
+  have hex : ∃ b0 v0, ChosenAt f uF b0 v0 := ⟨b, v, hch_at⟩
+  let bStar := Nat.find hex
+  obtain ⟨vStar, hchStar⟩ := Nat.find_spec hex
+  have hmin : ∀ b0 w0, ChosenAt f uF b0 w0 → bStar ≤ b0 :=
+    fun b0 w0 hw => Nat.find_min' hex ⟨w0, hw⟩
+  have hlock := (proto_lock_agreement (by simpa using hef_n) hf hef (stateInv_init_task ord f e I)
+    rfl rfl (fun _ => rfl) hv).1 bStar vStar hchStar hmin
+  have h2a : SentTwoA uF b v :=
+    slowChosen_sentTwoA hf (stateInv_trace (stateInv_init_task ord f e I) hv) hch
+  have hv_eq : v = vStar := hlock.1 b v (hmin b v hch_at) h2a
+  subst hv_eq
+  exact ⟨fun b' v' hle h2a' => hlock.1 b' v' ((hmin b v hch_at).trans hle) h2a', hlock.2⟩
 
 /-- **Lemma 4 (Object Version, `lem:slow-path`, `main.tex:772-813`)**: Same slow-path lock for the
 consensus object protocol under `2 * e + f - 1 ≤ |Π|`, `2 * f + 1 ≤ |Π|`, `e ≤ f`. -/
@@ -1205,14 +1217,26 @@ theorem fastObject_slowPath_lock {P V : Type*} [Fintype P] [DecidableEq P] [Line
     (hef_n : 2 * e + f - 1 ≤ Fintype.card P) (hf : 2 * f + 1 ≤ Fintype.card P) (hef : e ≤ f)
     {tr : List (ProtoAct P V)}
     (hv : ValidTrace true ord Δ f e protoInitObj tr)
-    {bStar : ℕ} {vStar : V}
-    (hch : ChosenAt f (runTrace true ord Δ f e protoInitObj tr) bStar vStar)
-    (hmin : ∀ b w, ChosenAt f (runTrace true ord Δ f e protoInitObj tr) b w → bStar ≤ b) :
-    (∀ b' v', bStar ≤ b' → SentTwoA (runTrace true ord Δ f e protoInitObj tr) b' v' →
-      v' = vStar) ∧
-    (∀ q w, (q, w) ∈ (runTrace true ord Δ f e protoInitObj tr).decisions → w = vStar) :=
-  (proto_lock_agreement (by simpa using hef_n) hf hef (stateInv_init_obj ord f e)
-    rfl rfl (fun _ => rfl) hv).1 bStar vStar hch hmin
+    {b : ℕ} {v : V}
+    (hch : SlowChosen f (runTrace true ord Δ f e protoInitObj tr) b v) :
+    (∀ b' v', b ≤ b' → SentTwoA (runTrace true ord Δ f e protoInitObj tr) b' v' →
+      v' = v) ∧
+    (∀ q w, (q, w) ∈ (runTrace true ord Δ f e protoInitObj tr).decisions → w = v) := by
+  classical
+  let uF := runTrace true ord Δ f e protoInitObj tr
+  have hch_at : ChosenAt f uF b v := (chosenAt_of_pos hch.1).mpr hch
+  have hex : ∃ b0 v0, ChosenAt f uF b0 v0 := ⟨b, v, hch_at⟩
+  let bStar := Nat.find hex
+  obtain ⟨vStar, hchStar⟩ := Nat.find_spec hex
+  have hmin : ∀ b0 w0, ChosenAt f uF b0 w0 → bStar ≤ b0 :=
+    fun b0 w0 hw => Nat.find_min' hex ⟨w0, hw⟩
+  have hlock := (proto_lock_agreement (by simpa using hef_n) hf hef (stateInv_init_obj ord f e)
+    rfl rfl (fun _ => rfl) hv).1 bStar vStar hchStar hmin
+  have h2a : SentTwoA uF b v :=
+    slowChosen_sentTwoA hf (stateInv_trace (stateInv_init_obj ord f e) hv) hch
+  have hv_eq : v = vStar := hlock.1 b v (hmin b v hch_at) h2a
+  subst hv_eq
+  exact ⟨fun b' v' hle h2a' => hlock.1 b' v' ((hmin b v hch_at).trans hle) h2a', hlock.2⟩
 
 /-- **Validity for `fastTaskProtocol`**: every decided value in any valid run is an initial input
 `r.inp q`. -/

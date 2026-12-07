@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: En-Jui Chang, "Quantum dual extended
-   Hamming code immune to collective coherent errors", arXiv:2503.05249 (v1),
-   https://arxiv.org/abs/2503.05249v1, DOI: https://doi.org/10.1103/qzd2-b2mx. Original paper
+   Hamming code immune to collective coherent errors", arXiv:2503.05249 (v5),
+   https://arxiv.org/abs/2503.05249v5, DOI: https://doi.org/10.1103/qzd2-b2mx. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.FinCases
 # Smallest Instance `[[8, 1, 3]]`: Stabilizers, Logical Basis, and Concatenated States
 
 Formalization of the smallest `[[8, 1, 3]]` dual extended Hamming code (`r = 2`) in
-Section III.A of `arXiv:2503.05249v1`:
+Section III.A of `arXiv:2503.05249v5`:
 1. `code813 := dualCode 2` (`[[8, 1, 3]]`) with stabilizer order `128`, codespace dimension `2`,
    code distance `3`, and exact collective-coherent immunity.
 2. Exact generator equalities matching Eqs. (8a)-(8g) (`ZZXXIIXX`, `XXZZXXII`, `XZXZXIXI`,
@@ -34,7 +34,7 @@ Section III.A of `arXiv:2503.05249v1`:
 ## Source correspondence
 
 - `arxiv.tex`, Section III.A (`Smallest example`, Eqs. (8)-(10),
-  lines 313-358) (formalized for `arXiv:2503.05249v1`).
+  lines 313-358) (formalized for `arXiv:2503.05249v5`).
 
 ## Formalization Notes
 

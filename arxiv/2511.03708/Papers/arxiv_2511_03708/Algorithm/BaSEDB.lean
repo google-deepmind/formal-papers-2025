@@ -15,7 +15,7 @@ public import Papers.arxiv_2511_03708.Algorithm.CovariateTree
 public import Papers.arxiv_2511_03708.Variational.Objective
 
 import Mathlib.Data.Finset.Max
-import all Papers.arxiv_2511_03708.ProblemSetup
+import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 /-!
 # Adaptive Covariate Binning and Successive Elimination (`BaSEDB` and `RoBIN`)
@@ -24,7 +24,7 @@ Formalizes empirical bin statistics, deterministic round-robin arm pulling, the 
 policy (`paperBaSEDBPolicy`) and smooth neighbor-regularized `RoBIN` policy (`roBINPolicy`) as
 genuine measurable `BatchedPolicy` instances, fixed-grid `runPolicy` trajectory characterizations,
 and the variational split-factor and batch-grid schedules (`Section 4.1–4.2` of
-`arXiv:2511.03708v1`).
+`arXiv:2511.03708v2`).
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ and the variational split-factor and batch-grid schedules (`Section 4.1–4.2` o
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.03708v1`):
+From `main.tex` (`arXiv:2511.03708v2`):
 
 - Section 4.1: empirical bin means,
   uncertainty threshold, and successive elimination subroutine.

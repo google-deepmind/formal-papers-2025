@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyed Mohammad Azimi-Abarghouyi, Carlo
    Fischione, "A Generalized Hierarchical Federated Learning Framework with Theoretical
-   Guarantees", arXiv:2505.08145 (v1), https://arxiv.org/abs/2505.08145v1. Public domain
+   Guarantees", arXiv:2505.08145 (v2), https://arxiv.org/abs/2505.08145v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -18,7 +18,7 @@ public import Papers.arxiv_2505_08145.Hierarchy
 
 This module formalizes the hardware and wireless per-round synchronous latency model, normalized
 deadline posynomial, convergence-error trade-off objective, complementary geometric programming
-(CGP) posynomial decomposition, and exact epigraph reformulation for `arXiv:2505.08145v1` under
+(CGP) posynomial decomposition, and exact epigraph reformulation for `arXiv:2505.08145v2` under
 standard Lean axioms.
 
 ## Main declarations
@@ -36,11 +36,12 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* Section V (`Learning Optimization`), Eq. `\label{latency}`, inline $t_{\mathrm{CP}}$ and
-  $t_{\mathrm{DE}}$, Eq. `\label{Gconstraint}`: `Hierarchy.minFrequency`, `computeLatency`,
-  `deviceEdgeCommLatency`, `roundLatency`, `roundLatency_succ_succ`, `deadlineConstraint`,
-  `deadlinePosynomial`, `convexOn_univ_log_deadlineConstraint_coordExp`.
-* Section V, Eqs. `\label{main_opt}`, `J^+`, `\label{posy}`:
+* Section V (`Learning Optimization`), Eq. (27) (`QMLHFL_Revised2.tex:557`), inline
+  $t_{\mathrm{CP}}$ and $t_{\mathrm{DE}}$, Eq. (32) (`QMLHFL_Revised2.tex:596`):
+  `Hierarchy.minFrequency`, `computeLatency`, `deviceEdgeCommLatency`, `roundLatency`,
+  `roundLatency_succ_succ`, `deadlineConstraint`, `deadlinePosynomial`,
+  `convexOn_univ_log_deadlineConstraint_coordExp`.
+* Section V, Eqs. (28) (`QMLHFL_Revised2.tex:572`), `J^+`, (33) (`QMLHFL_Revised2.tex:608`):
   `errorBracket`, `errorBracket_eq_split`, `optObjective`, `cgpPlus`, `cgpMinus`,
   `optObjective_eq_cgpPlus_sub_cgpMinus`, `cgpPlusPosynomial`, `cgpMinusPosynomial`, `cgpRatio`,
   `cgpRatio_le_one_iff`, `isEpigraphOpt_of_isPrimalCgpOpt`, `isPrimalCgpOpt_of_isEpigraphOpt`.
@@ -50,7 +51,7 @@ standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -94,6 +95,7 @@ variable {N : ℕ}
 
 /-- Minimum CPU cycle frequency $f_{\mathrm{min}} = \min_i f_i$ across all participating devices
 at layer `0`. -/
+@[expose]
 noncomputable def Hierarchy.minFrequency (H : Hierarchy N) (freq : H.Node 0 → ℝ) : ℝ :=
   Finset.univ.inf' (@Finset.univ_nonempty (H.Node 0) (H.instFintypeNode 0) (H.instNonemptyNode 0))
     freq
@@ -107,20 +109,22 @@ theorem Hierarchy.minFrequency_def (H : Hierarchy N) (freq : H.Node 0 → ℝ) :
 /-- Every participating device has CPU frequency at least `H.minFrequency freq`. -/
 theorem Hierarchy.minFrequency_le (H : Hierarchy N) (freq : H.Node 0 → ℝ) (i : H.Node 0) :
     H.minFrequency freq ≤ freq i :=
-  Finset.inf'_le freq (Finset.mem_univ i)
+  Finset.inf'_le freq (Finset.mem_univ (α := H.Node 0) i)
 
 /-- A lower bound holds for `H.minFrequency freq` if and only if it holds for every device. -/
 @[simp, grind =]
 theorem Hierarchy.le_minFrequency_iff (H : Hierarchy N) (freq : H.Node 0 → ℝ) {c : ℝ} :
     c ≤ H.minFrequency freq ↔ ∀ i : H.Node 0, c ≤ freq i := by
-  simp [Hierarchy.minFrequency]
+  rw [H.minFrequency_def]
+  simp
 
 /-- `H.minFrequency freq` is strictly positive if and only if every device has strictly positive
 CPU frequency. -/
 @[simp, grind =]
 theorem Hierarchy.pos_minFrequency_iff (H : Hierarchy N) (freq : H.Node 0 → ℝ) :
     0 < H.minFrequency freq ↔ ∀ i : H.Node 0, 0 < freq i := by
-  simp [Hierarchy.minFrequency]
+  rw [H.minFrequency_def]
+  simp
 
 /-- At least one slowest device achieves `H.minFrequency freq`. -/
 theorem Hierarchy.exists_eq_minFrequency (H : Hierarchy N) (freq : H.Node 0 → ℝ) :
@@ -131,6 +135,7 @@ theorem Hierarchy.exists_eq_minFrequency (H : Hierarchy N) (freq : H.Node 0 → 
 /-- Worst-case per-iteration local computation latency $t_{\mathrm{CP}} = c b / f_{\mathrm{min}}$
 for `cyclesPerSample` CPU cycles per sample, mini-batch size `batchSize`, and minimum device CPU
 frequency `fMin`. -/
+@[expose]
 noncomputable def computeLatency (cyclesPerSample batchSize fMin : ℝ) : ℝ :=
   cyclesPerSample * batchSize / fMin
 
@@ -159,6 +164,7 @@ theorem le_computeLatency_minFrequency (H : Hierarchy N) {freq : H.Node 0 → �
 $t_{\mathrm{DE}} = d_{\mathrm{b}} / (W \log_2(1 + p h / N_0))$ for model payload `modelBits`,
 bandwidth `bandwidth`, transmit power `txPower`, channel gain `channelGain`, and noise power
 `noisePower`. -/
+@[expose]
 noncomputable def deviceEdgeCommLatency
     (modelBits bandwidth txPower channelGain noisePower : ℝ) : ℝ :=
   modelBits / (bandwidth * Real.logb 2 (1 + txPower * channelGain / noisePower))
@@ -183,6 +189,7 @@ theorem deviceEdgeCommLatency_pos {modelBits bandwidth txPower channelGain noise
 $(\prod_m \tau_m) t_{\mathrm{CP}}$ with inter-layer communications
 $\sum_k (\prod_{m > k} \tau_m) t_{\mathrm{comm}, k}$, where `tComm 0` is device-to-edge latency
 and `tComm k` (`k > 0`) is inter-server latency between layers `k` and `k + 1`. -/
+@[expose]
 noncomputable def roundLatency (tCP : ℝ) (tComm : Fin N → ℝ) (τ : Fin N → ℝ) : ℝ :=
   (∏ m : Fin N, τ m) * tCP +
     ∑ k : Fin N, (∏ m ∈ Finset.univ.filter (fun m : Fin N ↦ k < m), τ m) * tComm k
@@ -227,6 +234,7 @@ theorem roundLatency_succ_succ {M : ℕ} (tCP : ℝ) (tComm τ : Fin (M + 2) →
 /-- Normalized total-runtime deadline constraint
 $G(\boldsymbol{\tau}) = (T / T_{\mathrm{d}}) t_{\mathrm{d}}(\boldsymbol{\tau})$ for `T` global
 rounds and deadline `deadline`. -/
+@[expose]
 noncomputable def deadlineConstraint
     (T deadline tCP : ℝ) (tComm : Fin N → ℝ) (τ : Fin N → ℝ) : ℝ :=
   (T / deadline) * roundLatency tCP tComm τ
@@ -331,6 +339,7 @@ variable {N : ℕ}
 
 /-- Post-convergence error bracket weighting multi-layer local drift and quantization error
 accumulation across layers `k : Fin N`. -/
+@[expose]
 noncomputable def errorBracket (H : Hierarchy N) (q τ : Fin N → ℝ) : ℝ :=
   ∑ k : Fin N,
     ((H.layerCard k.castSucc : ℝ) / (H.totalDevices : ℝ)) * (τ k - 1) *
@@ -364,7 +373,7 @@ intra-layer iteration counts satisfy `1 ≤ τ m`. -/
 theorem errorBracket_nonneg_of_one_le (H : Hierarchy N) {q τ : Fin N → ℝ}
     (hq : ∀ m, 0 ≤ q m) (hτ : ∀ m, 1 ≤ τ m) :
     0 ≤ errorBracket H q τ := by
-  rw [errorBracket_def]
+  rw [errorBracket_def H]
   refine Finset.sum_nonneg fun k _ ↦ mul_nonneg (mul_nonneg (mul_nonneg (by positivity)
     (sub_nonneg.mpr (hτ k))) (Finset.prod_nonneg fun m _ ↦ by linarith [hq m]))
     (Finset.prod_nonneg fun m _ ↦ by linarith [hτ m])
@@ -372,6 +381,7 @@ theorem errorBracket_nonneg_of_one_le (H : Hierarchy N) {q τ : Fin N → ℝ}
 /-- Dimensionless intra-layer optimization objective trading off convergence speed
 ($\alpha \prod_m \tau_m^{-1}$) against post-convergence error ($(1 - \alpha)$ times
 `errorBracket`). -/
+@[expose]
 noncomputable def optObjective (α : ℝ) (H : Hierarchy N) (q τ : Fin N → ℝ) : ℝ :=
   α * (∏ m : Fin N, (τ m)⁻¹) + (1 - α) * errorBracket H q τ
 
@@ -392,6 +402,7 @@ theorem optObjective_pos_of_one_le {α : ℝ} (H : Hierarchy N) {q τ : Fin N �
 
 /-- Positive-part posynomial $J^+(\boldsymbol{\tau})$ in the complementary geometric programming
 decomposition of `optObjective`. -/
+@[expose]
 noncomputable def cgpPlus (α : ℝ) (H : Hierarchy N) (q τ : Fin N → ℝ) : ℝ :=
   α * (∏ m : Fin N, (τ m)⁻¹) +
     (1 - α) * ∑ k : Fin N,
@@ -445,6 +456,7 @@ theorem cgpPlus_nonneg {α : ℝ} (H : Hierarchy N) {q τ : Fin N → ℝ}
 /-- Layer-`k` monomial summand
 $(1 - \alpha) \frac{C_k}{N_{\mathrm{tot}}} \prod_{m < k} (1 + q_m) \prod_{m < k} \tau_m$
 of the negative-part posynomial $J^-(\boldsymbol{\tau})$. -/
+@[expose]
 noncomputable def cgpMinusTerm (α : ℝ) (H : Hierarchy N) (q τ : Fin N → ℝ) (k : Fin N) : ℝ :=
   (1 - α) * ((H.layerCard k.castSucc : ℝ) / (H.totalDevices : ℝ)) *
     (∏ m ∈ Finset.univ.filter (fun m : Fin N ↦ m < k), (1 + q m)) *
@@ -470,7 +482,7 @@ theorem cgpMinusTerm_zero [NeZero N] (α : ℝ) (H : Hierarchy N) (q τ : Fin N 
 theorem cgpMinusTerm_nonneg {α : ℝ} (H : Hierarchy N) {q τ : Fin N → ℝ}
     (hα1 : α ≤ 1) (hq : ∀ m, 0 ≤ q m) (hτ : ∀ m, 0 ≤ τ m) (k : Fin N) :
     0 ≤ cgpMinusTerm α H q τ k := by
-  rw [cgpMinusTerm_def]
+  rw [cgpMinusTerm_def α H]
   exact mul_nonneg (mul_nonneg (mul_nonneg (by linarith) (by positivity))
     (Finset.prod_nonneg fun m _ ↦ by linarith [hq m])) (Finset.prod_nonneg fun m _ ↦ hτ m)
 
@@ -487,6 +499,7 @@ theorem cgpMinusTerm_pos {α : ℝ} (H : Hierarchy N) {q τ : Fin N → ℝ}
 
 /-- Negative-part posynomial $J^-(\boldsymbol{\tau})$ in the complementary geometric programming
 decomposition of `optObjective`. -/
+@[expose]
 noncomputable def cgpMinus (α : ℝ) (H : Hierarchy N) (q τ : Fin N → ℝ) : ℝ :=
   (1 - α) * ∑ k : Fin N,
     ((H.layerCard k.castSucc : ℝ) / (H.totalDevices : ℝ)) *
@@ -504,7 +517,7 @@ theorem cgpMinus_def (α : ℝ) (H : Hierarchy N) (q τ : Fin N → ℝ) :
 /-- `cgpMinus` equals the sum of `cgpMinusTerm` across all layers `k : Fin N`. -/
 theorem cgpMinus_eq_sum_cgpMinusTerm (α : ℝ) (H : Hierarchy N) (q τ : Fin N → ℝ) :
     cgpMinus α H q τ = ∑ k : Fin N, cgpMinusTerm α H q τ k := by
-  rw [cgpMinus_def, Finset.mul_sum]
+  rw [cgpMinus_def α H, Finset.mul_sum]
   exact Finset.sum_congr rfl fun k _ ↦ by rw [cgpMinusTerm_def]; ring
 
 /-- Splitting of `cgpMinus` separating the constant `1` at `k = 0` from higher layers `k ≠ 0`. -/
@@ -587,7 +600,7 @@ particular on `Optimization.positiveOrthant (Fin N)`). -/
 theorem cgpPlusPosynomial_eval {α : ℝ} (H : Hierarchy N) {q : Fin N → ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) (hq : ∀ m, 0 ≤ q m) (τ : Fin N → ℝ) :
     (cgpPlusPosynomial H hα0 hα1 hq).eval τ = cgpPlus α H q τ := by
-  rw [Optimization.Posynomial.eval_def, Fintype.sum_option, cgpPlus_def, Finset.mul_sum]
+  rw [Optimization.Posynomial.eval_def, Fintype.sum_option, cgpPlus_def _ H, Finset.mul_sum]
   simp only [cgpPlusPosynomial, Optimization.Monomial.eval_def, Real.rpow_neg_one]
   congr 1
   exact Finset.sum_congr rfl fun k _ ↦ by rw [prod_rpow_ite_one_zero (fun m ↦ m ≤ k) τ]; ring
@@ -618,13 +631,14 @@ noncomputable def cgpMinusPosynomial {α : ℝ} (H : Hierarchy N) {q : Fin N →
 theorem cgpMinusPosynomial_eval {α : ℝ} (H : Hierarchy N) {q : Fin N → ℝ}
     (hα1 : α < 1) (hq : ∀ m, 0 ≤ q m) (τ : Fin N → ℝ) :
     (cgpMinusPosynomial H hα1 hq).eval τ = cgpMinus α H q τ := by
-  rw [Optimization.Posynomial.eval_def, cgpMinus_eq_sum_cgpMinusTerm]
+  rw [Optimization.Posynomial.eval_def, cgpMinus_eq_sum_cgpMinusTerm _ H]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   simp only [cgpMinusPosynomial, Optimization.Monomial.eval_def]
   rw [prod_rpow_ite_one_zero (fun m : Fin N ↦ m < k) τ, cgpMinusTerm_def]
 
 /-- Complementary geometric programming epigraph ratio
 $J(\boldsymbol{\tau}, \delta) = J^+(\boldsymbol{\tau}) / (J^-(\boldsymbol{\tau}) + \delta)$. -/
+@[expose]
 noncomputable def cgpRatio (α : ℝ) (H : Hierarchy N) (q τ : Fin N → ℝ) (δ : ℝ) : ℝ :=
   cgpPlus α H q τ / (cgpMinus α H q τ + δ)
 
@@ -641,11 +655,13 @@ theorem cgpRatio_le_one_iff {α : ℝ} {H : Hierarchy N} {q τ : Fin N → ℝ} 
     add_comm]
 
 /-- Primal feasibility of `τ` for the deadline-constrained CGP over `positiveOrthant (Fin N)`. -/
+@[expose]
 def IsPrimalCgpFeasible (T deadline tCP : ℝ) (tComm τ : Fin N → ℝ) : Prop :=
   τ ∈ Optimization.positiveOrthant (Fin N) ∧ deadlineConstraint T deadline tCP tComm τ ≤ 1
 
 /-- Global optimality of `τOpt` for minimizing `optObjective α H q` subject to
 `IsPrimalCgpFeasible`. -/
+@[expose]
 def IsPrimalCgpOpt (T deadline tCP : ℝ) (tComm : Fin N → ℝ) (α : ℝ)
     (H : Hierarchy N) (q τOpt : Fin N → ℝ) : Prop :=
   IsPrimalCgpFeasible T deadline tCP tComm τOpt ∧
@@ -654,12 +670,14 @@ def IsPrimalCgpOpt (T deadline tCP : ℝ) (tComm : Fin N → ℝ) (α : ℝ)
 
 /-- Epigraph feasibility of `(τ, δ)` for the auxiliary-variable CGP reformulation: `τ` lies in the
 positive orthant, `0 < δ`, `deadlineConstraint ... τ ≤ 1`, and `cgpRatio α H q τ δ ≤ 1`. -/
+@[expose]
 def IsEpigraphFeasible (T deadline tCP : ℝ) (tComm : Fin N → ℝ) (α : ℝ)
     (H : Hierarchy N) (q τ : Fin N → ℝ) (δ : ℝ) : Prop :=
   τ ∈ Optimization.positiveOrthant (Fin N) ∧ 0 < δ ∧
     deadlineConstraint T deadline tCP tComm τ ≤ 1 ∧ cgpRatio α H q τ δ ≤ 1
 
 /-- Global optimality of `(τOpt, δOpt)` for minimizing `δ` over `IsEpigraphFeasible`. -/
+@[expose]
 def IsEpigraphOpt (T deadline tCP : ℝ) (tComm : Fin N → ℝ) (α : ℝ)
     (H : Hierarchy N) (q τOpt : Fin N → ℝ) (δOpt : ℝ) : Prop :=
   IsEpigraphFeasible T deadline tCP tComm α H q τOpt δOpt ∧

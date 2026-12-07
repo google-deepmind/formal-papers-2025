@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: N. T. Dung, H. T. P. Thao, "Total variation
-   bounds in the Lindeberg central limit theorem", arXiv:2511.02391,
+   bounds in the Lindeberg central limit theorem", arXiv:2511.02391v2,
    https://arxiv.org/abs/2511.02391. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -21,15 +21,16 @@ import TauCeti.Probability.Independence.DisjointBlocks
 # Total Variation Bound in the Lindeberg Central Limit Theorem (Theorem 1.1)
 
 Formalization of Step 2 and the full quantitative total variation estimate (Theorem 1.1) from
-*Total variation bounds in the Lindeberg central limit theorem* (`arXiv:2511.02391` by N. T. Dung
+*Total variation bounds in the Lindeberg central limit theorem* (`arXiv:2511.02391v2` by N. T. Dung
 and H. T. P. Thao), under standard Lean axioms.
 
 ## Main declarations
 
 - `Papers.arxiv_2511_02391.totalVariationDist_partialNormSum_le`
+- `Papers.arxiv_2511_02391.totalVariationDist_partialNormSum_le_of_locationFisherInfo_ne_top`
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal Topology
@@ -40,7 +41,7 @@ namespace Papers.arxiv_2511_02391
 
 section MainTheorem
 
-/-- **Theorem 1.1 (`arXiv:2511.02391`)**: Quantitative total variation distance bound between the
+/-- **Theorem 1.1 (`arXiv:2511.02391v2`)**: Quantitative total variation distance bound between the
 normalized partial sum `S_n = (∑_{k < n} X_k) / b_n` and the standard normal distribution
 `gaussianReal 0 1` for independent zero-mean `L²` random variables `(X_k)_{k ≥ 0}` with positive
 variances `σ_k² = E[X_k²] > 0` and locally absolutely continuous densities `p_k` having finite
@@ -796,6 +797,59 @@ theorem totalVariationDist_partialNormSum_le {Ω : Type*} [MeasurableSpace Ω]
     exact (h_step1_bound hδ).trans (h_upper δ hδ hδ_small)
   rw [integral_map hS_aem hcont.aestronglyMeasurable]
   exact le_of_tendsto_of_tendsto hLHS_tendsto h_surr_tendsto h_le_surr
+
+/-- **Theorem 1.1 (finite location Fisher information form, `arXiv:2511.02391v2`)**:
+equivalence-preserving variant of `totalVariationDist_partialNormSum_le` assuming only finite
+nonparametric location Fisher information `InformationTheory.locationFisherInfo (P.map (X i)) ≠ ∞`
+(`J(X_k) < ∞`), without passing an explicit density family `p` or `IsLocallyAC` hypothesis. -/
+theorem totalVariationDist_partialNormSum_le_of_locationFisherInfo_ne_top
+    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {X : ℕ → Ω → ℝ}
+    (hindep : iIndepFun X P) (hmem : ∀ i, MemLp (X i) 2 P)
+    (hmean : ∀ i, ∫ ω, X i ω ∂P = 0) (hpos : ∀ i, 0 < ∫ ω, X i ω ^ 2 ∂P)
+    (hJ_fin : ∀ i, InformationTheory.locationFisherInfo (P.map (X i)) ≠ ∞)
+    {n : ℕ} (hn : 2 ≤ n) :
+    let b : ℝ := partialNormStd P X n
+    let maxJ : ℝ := (Finset.range n).fold max 0 (fun k ↦ fisherInfoIndex (P.map (X k)))
+    let maxRatio : ℝ :=
+      (Finset.range n).fold max 0 (fun k ↦ (∫ ω, X k ω ^ 2 ∂P) / b ^ 2)
+    totalVariationDist (P.map (partialNormSum P X n)) (gaussianReal 0 1) ≤
+      √((8 * Real.pi * maxJ) / (1 - maxRatio)) *
+        ((∑ k ∈ Finset.range n, ∫ ω, |X k ω| ^ 2 * min b |X k ω| ∂P) / b ^ 3) := by
+  have hX : ∀ i, AEMeasurable (X i) P := fun i ↦ (hmem i).aestronglyMeasurable.aemeasurable
+  have hprob : ∀ i, IsProbabilityMeasure (P.map (X i)) := fun i ↦
+    (Measure.isProbabilityMeasure_map_iff (hX i)).mpr inferInstance
+  have hρ_ex : ∀ i, ∃ ρ : Lp ℝ 2 (P.map (X i)),
+      InformationTheory.HasLocationScore (P.map (X i)) ρ := fun i ↦
+    InformationTheory.locationFisherInfo_ne_top_iff.mp (hJ_fin i)
+  choose ρ hρ using hρ_ex
+  let p : ℕ → ℝ → ℝ := fun i ↦ InformationTheory.steinDensity (P.map (X i)) id (ρ i)
+  have hH_int (i : ℕ) : Integrable (ρ i) (P.map (X i)) := (Lp.memLp (ρ i)).integrable one_le_two
+  have hstein (i : ℕ) : ∀ f : ℝ → ℝ, ContDiff ℝ 1 f → (∃ A, ∀ x, |f x| ≤ A) →
+      (∃ B, ∀ x, |deriv f x| ≤ B) →
+      ∫ x, deriv f (id x) ∂(P.map (X i)) = ∫ x, f (id x) * ρ i x ∂(P.map (X i)) :=
+    fun f hf hA hB ↦ (hρ i).integral_deriv_eq hf hA hB
+  have hmap (i : ℕ) : P.map (X i) = volume.withDensity fun x ↦ ENNReal.ofReal (p i x) := by
+    have h := InformationTheory.map_eq_withDensity_steinDensity (P := P.map (X i))
+      aemeasurable_id (hH_int i) (hstein i)
+    rwa [Measure.map_id] at h
+  have hp_ac (i : ℕ) : InformationTheory.IsLocallyAC (p i) :=
+    InformationTheory.isLocallyAC_steinDensity aemeasurable_id (hH_int i) (hstein i)
+  have hp_nn (i : ℕ) (x : ℝ) : 0 ≤ p i x :=
+    InformationTheory.steinDensity_nonneg aemeasurable_id (hH_int i) (hstein i) x
+  have hp_mass (i : ℕ) : ∫ x, p i x = 1 :=
+    InformationTheory.integral_steinDensity_eq_one aemeasurable_id (hH_int i) (hstein i)
+  have hJ_int (i : ℕ) : Integrable (fun x ↦ (deriv (p i) x) ^ 2 / p i x) volume := by
+    have hρ' : ∃ ρ' : Lp ℝ 2 (volume.withDensity fun x ↦ ENNReal.ofReal (p i x)),
+        InformationTheory.HasLocationScore (volume.withDensity fun x ↦ ENNReal.ofReal (p i x))
+          ρ' := by
+      rw [← hmap i]
+      exact ⟨ρ i, hρ i⟩
+    rcases hρ' with ⟨ρ', hρ'⟩
+    exact InformationTheory.integrable_sq_deriv_div_of_hasLocationScore (hp_ac i) (hp_nn i)
+      (hp_mass i) hρ'
+  exact totalVariationDist_partialNormSum_le hindep hmem hmean hpos hmap hp_ac hp_nn hp_mass
+    hJ_int hn
 
 end MainTheorem
 

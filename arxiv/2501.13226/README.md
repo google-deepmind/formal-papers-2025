@@ -1,10 +1,12 @@
-# Formalization of *Semantics of Instability in Networked Control* (`arXiv:2501.13226v1`)
+# Formalization of *Semantics of Instability in Networked Control* (`arXiv:2501.13226v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 ### 1. Missing Stabilization Factor `q` in `f` in Section III.B.1 (`main_appendix_conf.tex`, line 361)
 
-- **Source location**: `arXiv:2501.13226v1` (`main_appendix_conf.tex`), Section III.B.1, line 361 (and consequently Proposition 1, Case 3 / Eq. (9), lines 395–405, and Table I, Eq. (18), line 497, when `f` is instantiated via line 361).
+- **Source location**: `arXiv:2501.13226v2` (`main_appendix_conf.tex`), Section III.B.1, line 361 (and consequently Proposition 1, Case 3 / Eq. (9), lines 395–405, and Table I, Eq. (18), line 497, when `f` is instantiated via line 361).
 - **Published statement**: When describing the induced discrete-time Markov chain (DTMC) transition parameters under a multi-threshold policy `(n_1, n_2)`, line 361 writes
   $$f = (1 - r_0)(1 - \rho)$$
   for the one-step transition probability $\Pr(s(t+1) = 1 \mid s(t) = 0, \delta(t) = 2)$ from AoSI state $s(t) = 0$ under uncompressed transmission $\delta(t) = 2$.
@@ -18,13 +20,13 @@
 
 ### 2. Average-Cost Bellman Existence and Value-Iteration Normalization (Section III.A, Lemma 1, Eq. (2), and Appendix A)
 
-- **Source location**: `arXiv:2501.13226v1` (`main_appendix_conf.tex`), Section III.A (Eq. (2) and Lemma 1, lines 293–304) and Appendix A (lines 558–596).
+- **Source location**: `arXiv:2501.13226v2` (`main_appendix_conf.tex`), Section III.A (Eq. (2) and Lemma 1, lines 293–304) and Appendix A (lines 558–596).
 - **Published statement & proof sketch**: Appendix A defines an uncentered value-iteration recursion $V_{t+1}(s) = \min_{\delta \in \{0, 1, 2\}} V_t^\delta(s)$ starting from $V_0 \equiv 0$, proves by induction that each $V_t$ is increasing in $s$, and concludes monotonicity of a differential cost-to-go function $V$ solving Eq. (2) by taking $\lim_{t \to \infty} V_t(s) = V(s)$ without subtracting a reference state value $V_t(0)$, proving existence of a limit, or stating the ergodicity condition $r_1 < 1$.
 - **Clarified hypotheses & formalization**: Because the stage cost $s + \lambda_1 \mathbbm{1}_{\delta = 1} + \lambda_2 \mathbbm{1}_{\delta = 2}$ is nonnegative and strictly positive for $s \ge 1$, the uncentered iterates $V_t(s)$ grow linearly at rate $\theta$ as $t \to \infty$ rather than converging pointwise, and existence of a finite average-cost solution requires the ergodicity hypothesis $r_1 < 1$ (preventing the unstable mode from being absorbing). In [`BellmanOptimality.lean`](Papers/arxiv_2501_13226/BellmanOptimality.lean), we formalize the inductive monotonicity step for both uncentered iterates (`monotone_rawRviIterate`) and state-$0$-centered relative value iterates $h_{t+1}(s) = (T h_t)(s) - (T h_t)(0)$ (`monotone_rviIterate`, `monotone_of_tendsto_rvi`). In [`BellmanVerification.lean`](Papers/arxiv_2501_13226/BellmanVerification.lean), we unconditionally construct a solution $(\theta, V)$ of Eq. (2) (`IsBellmanSolution`) with `Monotone V`, strict unit growth $1 \le V(s + 1) - V(s)$ (`isBellmanSolution_one_le_succ_sub`), and linear growth $|V(s)| \le C(s + 1)$ under $r_1 < 1$ (`exists_monotone_bellmanSolution`), via Banach contraction of the discounted Bellman operator on a weighted sequence space (`contractingWith_discBellmanMap`) followed by Tychonoff sequential compactness in the vanishing-discount limit $\gamma \uparrow 1$.
 
 ### 3. Finite-Threshold Positivity Guards in Theorem 1 and Case-Header Typos in Proposition 1 (Section III.A, Appendix B, and Section III.B.1)
 
-- **Source location**: `arXiv:2501.13226v1` (`main_appendix_conf.tex`), Section III.A (Theorem 1, lines 305–310), Appendix B (lines 598–624), and Section III.B.1 (Proposition 1, lines 362–409, specifically lines 381 and 394).
+- **Source location**: `arXiv:2501.13226v2` (`main_appendix_conf.tex`), Section III.A (Theorem 1, lines 305–310), Appendix B (lines 598–624), and Section III.B.1 (Proposition 1, lines 362–409, specifically lines 381 and 394).
 - **Clarified hypotheses for Theorem 1**: Appendix B infers finite integer crossing thresholds $n_1 \le n_2$ directly from antitonicity of $V^1(s) - V^0(s)$, $V^2(s) - V^0(s)$, and $V^2(s) - V^1(s)$. Guaranteeing finite `ℕ`-valued thresholds also requires strict positivity $r_1 > 0$ and $\rho > 0$ alongside $p < q$ (for instance, at $\rho = 0$ with $0 < \lambda_1 < \lambda_2$, action $\delta = 0$ strictly dominates actions $1$ and $2$ at every state $s$, so no finite pair $(n_1, n_2)$ is Bellman-greedy). In [`BellmanOptimality.lean`](Papers/arxiv_2501_13226/BellmanOptimality.lean), we formalize both regimes: `bellman_optimal_enatMultiThresholdPolicy` proves Bellman optimality of an extended `ENat`-valued multi-threshold policy (`enatMultiThresholdPolicy`) under weak inequalities ($0 \le r_1$, $0 \le \rho$, $0 \le p \le q$), while `bellman_optimal_multiThresholdPolicy` and `bellmanSolution_optimal_multiThresholdPolicy` prove finite `ℕ`-valued thresholds $n_1 \le n_2$ under $0 < r_1$, $0 < \rho$, and $0 \le p < q$ (chained with `bellmanSolution_le_longRunAvgCost` and `bellmanSolution_greedy_longRunAvgCost` for global optimality over all `CausalSchedulingPolicy`s).
 - **Typographical and boundary clarifications for Proposition 1**: In Proposition 1, Case 2 (line 381, preceding Eq. (8)) is printed as "$n_1 = 0$ and $n_1 > 0$" instead of "$n_1 = 0$ and $n_2 > 0$" (cf. Fig. 3, line 350, and Eq. (12), lines 432–435), and Case 3 (line 394, preceding Eq. (9)) is printed as "$n_0 = n_1 = 0$" instead of "$n_1 = n_2 = 0$" (cf. Fig. 4, line 357, and Eq. (13), lines 437–439). [`StationaryDistribution.lean`](Papers/arxiv_2501_13226/StationaryDistribution.lean) and [`ClosedFormObjective.lean`](Papers/arxiv_2501_13226/ClosedFormObjective.lean) formalize the intended three regimes ($n_1, n_2 > 0$; $n_1 = 0, n_2 > 0$; $n_1 = n_2 = 0$) under explicit ergodicity $r_1 < 1$ and threshold order $n_1 \le n_2$. In addition, while Eq. (1) states the objective with $\liminf$ and Eqs. (4)–(6) write $\limsup$, `tendsto_expectedFiniteAvgCost_multiThresholdPolicy` proves full Cesàro convergence to `closedFormCost` under $r_1 < 1$, reconciling both formulations.
 
@@ -33,14 +35,14 @@
 - **Title**: *Semantics of Instability in Networked Control*
 - **Author(s)**: Saad Kriouile, Mohamad Assaad, Touraj Soleymani
 - **Copyright**: Copyright © 2025 Saad Kriouile, Mohamad Assaad, Touraj Soleymani (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.13226 (`arXiv:2501.13226v1`); arXiv `math.OC` (2025)
+- **Source**: https://arxiv.org/abs/2501.13226 (`arXiv:2501.13226v2`); arXiv `math.OC` (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This directory contains a complete Lean 4 formalization of every mathematical definition, lemma, proposition, theorem, and structural analytical result in `arXiv:2501.13226v1` (`main_appendix_conf.tex`), verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+This directory contains a complete Lean 4 formalization of every mathematical definition, lemma, proposition, theorem, and structural analytical result in `arXiv:2501.13226v2` (`main_appendix_conf.tex`), verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Module Map
 
@@ -56,4 +58,4 @@ This directory contains a complete Lean 4 formalization of every mathematical de
 
 - All definitions, intermediate lemmas, Lemma 1, Theorem 1, Proposition 1 (Eqs. (7)–(9)), Eqs. (10)–(18), Table I, and the structural `λ₂ = 0` invariance property in Section IV are proved unconditionally under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 - Numerical simulation plots in Section IV (Figures 5–6) and the informal remark in Section III.B.1 (line 474) mentioning gradient descent on the two-dimensional integer grid `(n₁, n₂)` are empirical/heuristic remarks rather than mathematical theorems and are outside formal theorem scope.
-- See `## Formalization Notes` for the Section III.B.1 (line 361) formula discrepancy and the clarified hypotheses and typographical notes for Lemma 1, Theorem 1, and Proposition 1 in `arXiv:2501.13226v1`.
+- See `## Formalization Notes` for the Section III.B.1 (line 361) formula discrepancy and the clarified hypotheses and typographical notes for Lemma 1, Theorem 1, and Proposition 1 in `arXiv:2501.13226v2`.

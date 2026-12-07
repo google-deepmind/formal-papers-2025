@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Konstantin A. Rybakov, Egor D. Shermatov,
    "Applying the Spectral Method for Modeling Linear Filters: Butterworth, Linkwitz-Riley, and
-   Chebyshev filters", arXiv:2508.07206 (v1), https://arxiv.org/abs/2508.07206, DOI:
+   Chebyshev filters", arXiv:2508.07206 (v2), https://arxiv.org/abs/2508.07206, DOI:
    https://doi.org/10.1016/j.fraope.2026.100508. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,11 +23,11 @@ import Mathlib.Basic.Complex.BigOperators
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 /-!
-# Chebyshev Type II Filters and Concrete Spectral Matrix Witness (`arXiv:2508.07206v1`)
+# Chebyshev Type II Filters and Concrete Spectral Matrix Witness (`arXiv:2508.07206v2`)
 
 Analytic and algebraic properties of Chebyshev Type II (inverse Chebyshev) filters from Section 4.4
 of Konstantin A. Rybakov and Egor D. Shermatov, *Applying the Spectral Method for Modeling Linear
-Filters: Butterworth, Linkwitz--Riley, and Chebyshev Filters* (`arXiv:2508.07206v1`), together with
+Filters: Butterworth, Linkwitz--Riley, and Chebyshev Filters* (`arXiv:2508.07206v2`), together with
 a concrete $4 \times 4$ non-degenerate spectral matrix instantiation witness, proved under standard
 Lean axioms.
 

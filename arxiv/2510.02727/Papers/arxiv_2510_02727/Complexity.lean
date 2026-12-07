@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ethan Torres, Ramavarapu Sreenivas, Richard
    Sowers, "Path Enumeration by Position-Visit Counts in Recombining Trinomial Trees",
-   arXiv:2510.02727 (v1), https://arxiv.org/abs/2510.02727v1. Original paper copyright (c) 2026
+   arXiv:2510.02727 (v2), https://arxiv.org/abs/2510.02727v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,7 +30,7 @@ import TauCeti.Algebra.Polynomial.Laurent.Coeff
 /-!
 # Complexity Analysis, Cardinality Bounds, Exponential Base, and Numerical Checks
 
-Formalizes Sections 6 and 7 of `arXiv:2510.02727v1`:
+Formalizes Sections 6 and 7 of `arXiv:2510.02727v2`:
 
 - Full tuple length `tupleFullLen` ($L = k_+ - k_- + 1 = D + 2 - \beta$).
 - Paired positive binomial sum `card_PosCardSet_eq_paired_sum` and endpoint bounds

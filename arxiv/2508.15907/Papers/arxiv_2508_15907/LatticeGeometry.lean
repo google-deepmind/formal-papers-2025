@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arka Adhikari, Joscha Henheik, Marius Lemm,
    Tom Wessel, "Uniform-in-temperature locality estimates for weakly interacting quantum
-   systems", arXiv:2508.15907 (v1), https://arxiv.org/abs/2508.15907v1. Original paper copyright
+   systems", arXiv:2508.15907 (v2), https://arxiv.org/abs/2508.15907v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 
 Geometry of the integer lattice `ℤ^D` equipped with the `ℓ¹` metric, closed balls `B_R(x)`,
 region interiors `Λ°`, relative closures `\overline{M}`, and $R$-connectedness / clusters,
-matching Section 2.1 (`sec:setup`) and Section 3.3 (`sec:cluster`) of `arXiv:2508.15907v1`.
+matching Section 2.1 (`sec:setup`) and Section 3.3 (`sec:cluster`) of `arXiv:2508.15907v2`.
 
 ## Main declarations
 
@@ -34,7 +34,7 @@ matching Section 2.1 (`sec:setup`) and Section 3.3 (`sec:cluster`) of `arXiv:250
 
 ## Source correspondence
 
-Formalizes `arXiv:2508.15907v1`:
+Formalizes `arXiv:2508.15907v2`:
 * `sec:setup` (`ℤ^D`, `d`, `B_R(x)`, `def:connected-sets-setup`);
 * `sec:analytic` (interior `Λ°` and relative closure `\overline{M}`);
 * `sec:cluster` (`def:connected-to-each-other`, `def:connected-sets`).

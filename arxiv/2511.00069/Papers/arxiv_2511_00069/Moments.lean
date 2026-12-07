@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleksandr Volkov, Nataliia Voinalovych, "On
-   a power series distribution with mean parameterization", arXiv:2511.00069 (v1),
+   a power series distribution with mean parameterization", arXiv:2511.00069 (v2),
    https://arxiv.org/abs/2511.00069, DOI: https://doi.org/10.24144/2616-7700.2025.47(2).22-27.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -52,12 +52,12 @@ evaluations through third order, and a concrete non-vacuity witness at $x = 1$.
 
 ## Source correspondence
 
-Formalized from `Volkov-Voinalovych.tex` (`arXiv:2511.00069v1`,
+Formalized from `Volkov-Voinalovych.tex` (`arXiv:2511.00069v2`,
 lines 47, 71–83, and 133–172).
 
 ## Formalization Notes
 
-- **Central moment differential recurrence** (`arXiv:2511.00069v1`, Abstract, line 47; Equation (6),
+- **Central moment differential recurrence** (`arXiv:2511.00069v2`, Abstract, line 47; Equation (6),
   line 158; Ukrainian abstract, line 202): The printed recurrence
   $\mu_{m+1} = m\mu_{m-1} + v(x)\frac{d\mu_m}{dx}$ omits the variance factor $v(x)$ on
   $m\mu_{m-1}$. Differentiating the central moment generating function PDE

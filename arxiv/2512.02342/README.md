@@ -1,5 +1,7 @@
 # Safeguarded Stochastic Polyak Step Sizes for Non-smooth Optimization (`arXiv:2512.02342v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory in *Safeguarded Stochastic Polyak Step Sizes for
 Non-smooth Optimization: Robust Performance Without Small (Sub)Gradients* by Dimitris Oikonomou and
 Nicolas Loizou (`arXiv:2512.02342v3`, `2026-06-02` revision).

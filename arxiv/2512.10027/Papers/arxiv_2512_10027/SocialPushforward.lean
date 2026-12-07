@@ -23,12 +23,12 @@ import Mathlib.MeasureTheory.Measure.Prod
 # Nonsingular Pushforwards for Social Transition Families and Singular-Dirac Counterexample
 
 This module proves that all four parametric social transition families (`phiLeft`, `phiRight`,
-`phiAway`, `phiToward`) of Table 1 (`\label{tab:phitab}`) satisfy `QuasiMeasurePreserving` on
+`phiAway`, `phiToward`) of Table 1 satisfy `QuasiMeasurePreserving` on
 $[0, 1]^2 \to [0, 1]$ unconditionally across the full parameter interval $\gamma \in [0, 1]$,
 deduces unconditional global $C^1([0, \infty); L^1([0, 1]))$ well-posedness corollaries, identifies
 the Radon–Nikodym pushforward density of `phiLeft` with the explicit Jacobian-weighted pullback
 coefficient `repairedPhiLeftGainCoeff` of Appendix G, and constructs a compiling smooth-data
-counterexample showing that Theorem 1 (`\label{Th:wellpos}`) genuinely requires nonsingularity
+counterexample showing that Theorem 1 genuinely requires nonsingularity
 (`QuasiMeasurePreserving`) when specialized to singular Dirac-delta transition kernels under
 standard Lean axioms.
 
@@ -55,16 +55,14 @@ standard Lean axioms.
 - `Papers.«arxiv-2512.10027».not_quasiMeasurePreserving_const_half` and
   `Papers.«arxiv-2512.10027».not_exists_L1_weak_solution_const_half_dirac`: smooth-data
   counterexample showing that the constant transition map $\phi(x, y) = 1/2$ satisfies unit Dirac
-  mass conservation `\eqref{eq:trans_condition}`, yet admits no continuous $L^1([0, 1])$-valued
+  mass conservation (Equation (2)), yet admits no continuous $L^1([0, 1])$-valued
   weak solution on $[0, T]$ ($T > 0$) from smooth unit-mass initial density $f_0 \equiv 1$ under
   constant encounter rate $\eta \equiv 1$.
 
 ## Source correspondence
 
-- `main.tex`, Theorem 1 (`\label{Th:wellpos}`, lines 202–217),
-  Section 3.1 / Table 1 (`\label{tab:phitab}`, lines 300–382), Appendix B
-  (`\eqref{eq:onesubsystem}`, lines 1052–1056), and Appendix G (`\label{app:evalcoeff}`,
-  lines 1524–1546).
+- `main.tex`, Theorem 1 (lines 202–217), Section 3.1 / Table 1 (lines 300–382),
+  Appendix B (Equation (11), lines 1052–1056), and Appendix G (lines 1524–1546).
 -/
 
 public section

@@ -1,5 +1,7 @@
 # Formalization of *A Generalization of a Classical Geometric Extremum Problem*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Petar Kenderov, Oleg Mushkarov, and Nikolai Nikolov, *"A Generalization of a Classical Geometric Extremum Problem"* (`arXiv:2506.07252v1`, *J. Convex Anal.* 34 (2027), 43–66).
 
 ## Source & Attribution

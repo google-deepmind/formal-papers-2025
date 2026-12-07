@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lavinia Corina Ciungu,
-   "Implicative-ortholattices as orthogonality spaces", arXiv:2503.01848 (v1),
+   "Implicative-ortholattices as orthogonality spaces", arXiv:2503.01848 (v5),
    https://arxiv.org/abs/2503.01848. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -17,7 +17,7 @@ import Papers.arxiv_2503_01848.Preliminaries
 # Sasaki Sets of Projections on Implicative Ortholattices
 
 This module formalizes Section 6 of Lavinia Corina Ciungu,
-*Implicative-ortholattices as orthogonality spaces* (`arXiv:2503.01848v1`), introducing Sasaki
+*Implicative-ortholattices as orthogonality spaces* (`arXiv:2503.01848v5`), introducing Sasaki
 sets of projections and full Sasaki sets of projections on implicative ortholattices, establishing
 their algebraic, order-theoretic, and orthogonality properties, showing that the unique projections
 in a full Sasaki set coincide with the Sasaki projections $y \mapsto y \Cap x$, and proving that an

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: P. L. Krapivsky, J. M. Luck, "Regularized
-   products of Gauss and Eisenstein integers and primes", arXiv:2510.24271,
-   https://arxiv.org/abs/2510.24271. Original paper copyright (c) 2025 the author(s), licensed
+   products of Gauss and Eisenstein integers and primes", arXiv:2510.24271v2,
+   https://arxiv.org/abs/2510.24271v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import PaperLib.NumberTheory.Zsqrtd.TwoSquareCounting
 # Regularized Product of Nonzero Gaussian Integers
 
 This module formalizes Section 1 eq. (4) and Section 3.1 of P. L. Krapivsky and J. M. Luck,
-"Regularized products of Gauss and Eisenstein integers and primes" (`arXiv:2510.24271`), under
+"Regularized products of Gauss and Eisenstein integers and primes" (`arXiv:2510.24271v2`), under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main Results

@@ -1,13 +1,15 @@
-# Oriented hypergraphs and generalizing the Harary-Sachs theorem to integer matrices (`arXiv:2506.12271v2`)
+# Oriented hypergraphs and generalizing the Harary-Sachs theorem to integer matrices (`arXiv:2506.12271v1`)
 
-Lean 4 formalization of *Oriented hypergraphs and generalizing the Harary-Sachs theorem to integer matrices* (`OHMonic.tex`, `arXiv:2506.12271v2`, revised 2025-08-26).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Oriented hypergraphs and generalizing the Harary-Sachs theorem to integer matrices* (`OHMonic.tex`, `arXiv:2506.12271v1`, revised 2025-08-26).
 
 ## Source & Attribution
 
 - **Title**: *Oriented hypergraphs and generalizing the Harary-Sachs theorem to integer matrices*
 - **Author(s)**: Blake Dvarishkis, Josephine Reynes, Lucas J. Rusnak
 - **Copyright**: Copyright © 2025 Blake Dvarishkis, Josephine Reynes, Lucas J. Rusnak (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.12271v2 (`arXiv:2506.12271v2`, revised 2025-08-26); arXiv math.CO (2025)
+- **Source**: https://arxiv.org/abs/2506.12271v1 (`arXiv:2506.12271v1`, revised 2025-08-26); arXiv math.CO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -20,11 +22,11 @@ Lean 4 formalization of *Oriented hypergraphs and generalizing the Harary-Sachs 
 
 ## Formalization Notes
 
-All claims in `OHMonic.tex` (`arXiv:2506.12271v2`, revised 2025-08-26) outside the two statement-level discrepancies below hold under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All claims in `OHMonic.tex` (`arXiv:2506.12271v1`, revised 2025-08-26) outside the two statement-level discrepancies below hold under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Off-diagonal reduced contributor-dual signs (Section 3.1, Lemma 1.4, label `l:samesign`)
 
-- **Compiled statement** (`OHMonic.tex`, lines 489–495, `arXiv:2506.12271v2`): Lemma 1.4 (label `l:samesign`) states that for any oriented hypergraph $G$, its dual $G^*$, and reduced contributors $c$ and $c^*$ that form a contributor-dual pair, $\mathrm{csgn}(c) = \mathrm{csgn}(c^*)$.
+- **Compiled statement** (`OHMonic.tex`, lines 489–495, `arXiv:2506.12271v1`): Lemma 1.4 (label `l:samesign`) states that for any oriented hypergraph $G$, its dual $G^*$, and reduced contributors $c$ and $c^*$ that form a contributor-dual pair, $\mathrm{csgn}(c) = \mathrm{csgn}(c^*)$.
 - **Discrepancy**: The contributor sign $\mathrm{csgn}(c) = (-1)^{\mathrm{ec}(\check{c}) + \mathrm{nc}(c) + \mathrm{bs}(c)}$ counts even cycles in the *unreduced* extension $\check{c}$. Although dual pairs share identical active step-sign products and active permutation signs, the removed row/column permutations in off-diagonal minor specifications $S$ and $T$ can have opposite parities. The exact identity (`Papers.arxiv_2506_12271.IsContributorDual.csgn_dual_eq` in [ContributorDuality.lean](Papers/arxiv_2506_12271/ContributorDuality.lean)) is
   $$\mathrm{csgn}(c^*) = \mathrm{sgn}(\pi_S)\,\mathrm{sgn}(\pi_T)\,\mathrm{csgn}(c),$$
   where $\pi_S$ and $\pi_T$ are the permutations induced by the removed pairs of $S$ and $T$ (which exist whenever $S$ and $T$ satisfy $\mathrm{col}(S) = \mathrm{row}(S)$ and $\mathrm{col}(T) = \mathrm{row}(T)$, as forced by contributor duality).
@@ -33,7 +35,7 @@ All claims in `OHMonic.tex` (`arXiv:2506.12271v2`, revised 2025-08-26) outside t
 
 ### 2. Sign squaring in the extended monomial product $m_c m_{c^*}$ (Section 3.2, lines 531–557)
 
-- **Compiled statement** (`OHMonic.tex`, line 531, `arXiv:2506.12271v2`): Defines the extended monomial of a diagonally reduced contributor $c \in \hat{\mathfrak{D}}_G$ as the literal product $m_c m_{c^*}$ (writing $x_{v_2 v_2} x_{e_1 e_1} x_{e_5 e_5}$ for the leftmost pair of Figure 10, omitting its $-1$ sign). In Theorem 2.3 (label `t:extpolysum`, line 551), the sum is written with a single sign factor ($\mathrm{sgn}(c)$ as shorthand for $\mathrm{csgn}(c)$).
+- **Compiled statement** (`OHMonic.tex`, line 531, `arXiv:2506.12271v1`): Defines the extended monomial of a diagonally reduced contributor $c \in \hat{\mathfrak{D}}_G$ as the literal product $m_c m_{c^*}$ (writing $x_{v_2 v_2} x_{e_1 e_1} x_{e_5 e_5}$ for the leftmost pair of Figure 10, omitting its $-1$ sign). In Theorem 2.3 (label `t:extpolysum`, line 551), the sum is written with a single sign factor ($\mathrm{sgn}(c)$ as shorthand for $\mathrm{csgn}(c)$).
 - **Discrepancy**: Since $m_c = \mathrm{csgn}(c)\prod_{v \in \overline{V}(c)} x_{vv}$ and $m_{c^*} = \mathrm{csgn}(c^*)\prod_{e \in \overline{E}(c)} x_{ee}$ with $\mathrm{csgn}(c) = \mathrm{csgn}(c^*) \in \{\pm 1\}$ (by `DiagReducedContributor.csgn_dual`), the literal product $m_c m_{c^*}$ squares the sign to $+1$:
   $$m_c m_{c^*} = \prod_{v \in \overline{V}(c)} x_{vv} \prod_{e \in \overline{E}(c)} x_{ee}$$
   (`Papers.arxiv_2506_12271.DiagReducedContributor.literalExtendedMonomial_eq_unsigned` in [ClassicalDuality.lean](Papers/arxiv_2506_12271/ClassicalDuality.lean)). Summing $m_c m_{c^*}$ does not match Theorem 2.3 (label `t:extpolysum`) and does not recover $\chi(\mathbf{L}_G, \mathbf{x}_V)$ upon specializing $x_{ee} \mapsto 1$.

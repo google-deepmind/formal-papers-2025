@@ -22,7 +22,7 @@ import Mathlib.Analysis.InnerProductSpace.Adjoint
 # Invertibility and Schur-Complement Identities
 
 Formalizes Theorem 5.5, Corollary 5.6, and Proposition 5.7 of Agler--Evans--Lykova--Young,
-*Boundary behavior of functions in the Schur-Agler class of the polydisc* (`arXiv:2508.13742v1`):
+*Boundary behavior of functions in the Schur-Agler class of the polydisc* (`arXiv:2508.13742v2`):
 
 * **Section 4 (Theorem 5.5, `invertibleoperatorsforlambda`, & Corollary 5.6,
   `invertibleoperatorsforlambdacorollary`)**: invertibility and explicit norm bounds for

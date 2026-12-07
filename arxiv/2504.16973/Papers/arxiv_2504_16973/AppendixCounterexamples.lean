@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jozsef Solymosi, "On the Turán number of the $G_{3\times 3}$ in linear hypergraphs",
-arXiv:2504.16973v1, https://arxiv.org/abs/2504.16973. Original paper copyright (c) 2025 Jozsef
+arXiv:2504.16973v3, https://arxiv.org/abs/2504.16973. Original paper copyright (c) 2025 Jozsef
 Solymosi, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,7 +18,7 @@ import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.GaussSum
 
 Concrete machine-checked counterexamples and positive verifications on `ZMod p` for the Appendix
 secant-count formulas (`main.tex`, lines 341--398) of József Solymosi,
-*On the Turán number of the $G_{3\times 3}$ in linear hypergraphs* (`arXiv:2504.16973v1`):
+*On the Turán number of the $G_{3\times 3}$ in linear hypergraphs* (`arXiv:2504.16973v3`):
 
 1. **Two-point secant counts (`N_two(p)`)**:
    - `twoPointSecantCount_zmod_three_and_five`: `N_two(3) = 0` and `N_two(5) = 0`.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kehan Long, Jorge Cortés, Nikolay Atanasov,
    "Certifying Stability of Reinforcement Learning Policies using Generalized Lyapunov
-   Functions", arXiv:2505.10947 (v1), https://arxiv.org/abs/2505.10947. Original paper copyright
+   Functions", arXiv:2505.10947 (v4), https://arxiv.org/abs/2505.10947. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Topology.Algebra.Order.LiminfLimsup
 # Core Definitions for Generalized Lyapunov Stability Certification
 
 Shared definitions and foundational API for the formalization of *Certifying Stability of
-Reinforcement Learning Policies using Generalized Lyapunov Functions* (`arXiv:2505.10947v1`),
+Reinforcement Learning Policies using Generalized Lyapunov Functions* (`arXiv:2505.10947v4`),
 built on canonical `Mathlib` and `PaperLib` carriers:
 
 - Closed-loop discrete-time map `closedLoopMap`.
@@ -59,7 +59,7 @@ built on canonical `Mathlib` and `PaperLib` carriers:
 
 ## Source correspondence
 
-Compiled source `main.tex` (`arXiv:2505.10947v1`):
+Compiled source `main.tex` (`arXiv:2505.10947v4`):
 - Eq. (3): `closedLoopMap`.
 - Definition 2.1 (Eqs. (4a)–(4b)): `IsLyapunovFunction`.
 - Definition 4.1 (Eqs. (8)–(9)): `IsGeneralizedLyapunovFunction`.

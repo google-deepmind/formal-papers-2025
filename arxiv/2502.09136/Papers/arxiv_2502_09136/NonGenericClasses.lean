@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Blaschke, T. Romańczukiewicz, K.
-   Sławińska, A. Wereszczyński, "Oscillons from $Q$-balls", arXiv:2502.09136 (v1),
-   https://arxiv.org/abs/2502.09136v1. Original paper copyright (c) 2025 the author(s), licensed
+   Sławińska, A. Wereszczyński, "Oscillons from $Q$-balls", arXiv:2502.09136 (v2),
+   https://arxiv.org/abs/2502.09136v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Complex.Trigonometric
 /-!
 # Section 3.2: Non-Generic Universality Classes
 
-Formalizes Section 3.2 of *Oscillons from $Q$-balls* (`arXiv:2502.09136v1`, Eqs. 496–614):
+Formalizes Section 3.2 of *Oscillons from $Q$-balls* (`arXiv:2502.09136v2`, Eqs. 496–614):
 * General `n ≥ 1` universality family `(\partial^2 + 1)\Psi = (n + 1)\Psi |\Psi|^{2n}` solved
   exactly on all of `ℝ^2` by `(\lambda / \cosh(n\lambda x))^{1/n} \exp(i\sqrt{1 - \lambda^2} t)`
   (Eqs. 605–614).
@@ -34,7 +34,7 @@ Formalizes Section 3.2 of *Oscillons from $Q$-balls* (`arXiv:2502.09136v1`, Eqs.
 
 ## Source correspondence
 
-* `RG_oscillon_long_v9.tex` (`arXiv:2502.09136v1`), Section 3.2, lines 492, 546, Eqs. (496)–(614).
+* `RG_oscillon_long_v9.tex` (`arXiv:2502.09136v2`), Section 3.2, lines 492, 546, Eqs. (496)–(614).
 
 ## Formalization Notes
 

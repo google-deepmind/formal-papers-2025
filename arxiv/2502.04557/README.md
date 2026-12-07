@@ -1,15 +1,17 @@
-# Speeding up Speculative Decoding via Sequential Approximate Verification (`arXiv:2502.04557v1`)
+# Speeding up Speculative Decoding via Sequential Approximate Verification (`arXiv:2502.04557v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical framework, sequential verification algorithms, theorems,
 and remarks of **Meiyu Zhong, Noel Teku, and Ravi Tandon**, *"Speeding up Speculative Decoding via
-Sequential Approximate Verification"* (`arXiv:2502.04557v1`).
+Sequential Approximate Verification"* (`arXiv:2502.04557v3`).
 
 ## Source & Attribution
 
 - **Title**: *Speeding up Speculative Decoding via Sequential Approximate Verification*
 - **Author(s)**: Meiyu Zhong, Noel Teku, Ravi Tandon
 - **Copyright**: Copyright © 2025 Meiyu Zhong, Noel Teku, Ravi Tandon (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.04557 (`arXiv:2502.04557v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2502.04557 (`arXiv:2502.04557v3`); arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -17,7 +19,7 @@ Sequential Approximate Verification"* (`arXiv:2502.04557v1`).
 ## Mathematical Scope
 
 Every mathematical definition, sequential verification algorithm, theorem, and remark in
-`arXiv:2502.04557v1` (Sections 2–3 and Appendices A.1–A.5, A.7) is formalized on canonical
+`arXiv:2502.04557v3` (Sections 2–3 and Appendices A.1–A.5, A.7) is formalized on canonical
 `Mathlib`, `TauCeti`, and `PaperLib` probability mass function and total-variation carriers
 (`PMF`, `PMF.mix`, `MeasureTheory.tvDist`, `ProbabilityTheory.probTvDist`,
 `ProbabilityTheory.finTvDist`) and verified under standard Lean axioms (`propext`,

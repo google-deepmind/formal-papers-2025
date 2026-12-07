@@ -12,11 +12,11 @@ module
 -/
 
 public import Papers.arxiv_2507_12906.Defs
-public import Papers.arxiv_2507_12906.PadicLog
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2507_12906.PadicLog
 
 /-!
 # Decimal Step-2 $11$-Adic Reduction for Base $b = 11$
@@ -50,11 +50,11 @@ $n \le 39$ for both sum and difference solutions in base $b = 11$.
 
 ## Source correspondence
 
-- `main.tex` (Subsection 3.1, `\label{eq:jdba_reduction_2}`,
-  lines 835–856): `Papers.arxiv_2507_12906.decimal_sum_p11_step2`,
+- `main.tex` (Subsection 3.1, Eq. (56), lines 835–856):
+  `Papers.arxiv_2507_12906.decimal_sum_p11_step2`,
   `Papers.arxiv_2507_12906.decimal_sum_b11_n_le_of_gap`.
-- `main.tex` (Subsection 4.1, `\label{ineq:diff_final_app}`,
-  lines 1237–1246): `Papers.arxiv_2507_12906.decimal_diff_p11_step2`,
+- `main.tex` (Subsection 4.1, Eq. (91), lines 1237–1246):
+  `Papers.arxiv_2507_12906.decimal_diff_p11_step2`,
   `Papers.arxiv_2507_12906.decimal_diff_b11_n_le_of_gap`.
 
 ## Formalization notes

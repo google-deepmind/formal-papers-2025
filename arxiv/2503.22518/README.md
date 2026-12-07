@@ -1,5 +1,7 @@
 # A Limit Theorem for the Total Progeny Distribution of Multi-Type Branching Processes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jochem Hoogendijk, Ivan Kryven, and Rik Versendaal, *"A limit theorem for the total progeny distribution of multi-type branching processes"* (`arXiv:2503.22518v1`), from `mixing_in_multitype_bps.tex`.
 
 ## Formalization Notes

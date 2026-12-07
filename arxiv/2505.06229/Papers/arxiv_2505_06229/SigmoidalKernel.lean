@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
 Formalization of Section 1 and Sections 3 and 5 of Bhat, Khan, and Mursaleen
 (`arXiv:2505.06229v2`): the sigmoidal predicate `NumericalAnalysis.IsSigmoidal` (Definition 1.1),
 the compactly supported sigmoidal class $\mathcal{A}(m)$ (Definition 1.2), the
-activation kernel $\xi(x) = \rho(x + m) - \rho(x - m)$ (Eq. (`\ref{xi}`), written $\sigma$ in
+activation kernel $\xi(x) = \rho(x + m) - \rho(x - m)$ (Eq. (1), written $\sigma$ in
 Lean parameters) with Qian–Yu properties P1–P3, uniform partitions built on
 `NumericalAnalysis.uniformNode`, and the Qian–Yu neural network interpolation operator $S_{n,\rho}$
 (written $S_{n,\sigma}$ below) on $C([a, b], \mathbb{R})$.
@@ -86,16 +86,16 @@ Lean parameters) with Qian–Yu properties P1–P3, uniform partitions built on
   - Section 1, Definition 1.1 (lines 107–111):
     `NumericalAnalysis.IsSigmoidal` (reused from
     `PaperLib.NumericalAnalysis.SigmoidalOperator.Defs`)
-  - Section 1, Definition 1.2 (`\label{sig}`, lines 115–121):
+  - Section 1, Definition 1.2 (lines 115–121):
     `Papers.arxiv_2505_06229.InSigmoidalClass`
-  - Section 1, Eq. (`\ref{xi}`) (lines 124–126) and standard Qian–Yu
+  - Section 1, Eq. (1) (lines 124–126) and standard Qian–Yu
     properties P1–P3:
     `Papers.arxiv_2505_06229.sigmoidalKernel`,
     `Papers.arxiv_2505_06229.sigmoidalKernel_monotoneOn_Iic`,
     `Papers.arxiv_2505_06229.sigmoidalKernel_antitoneOn_Ici`,
     `Papers.arxiv_2505_06229.support_sigmoidalKernel_subset`,
     `Papers.arxiv_2505_06229.sigmoidalKernel_partition_two`
-  - Section 3 (`\label{sec3}`, lines 220–223) and Section 5 (`\label{sec5}`, lines 612–615),
+  - Section 3 (lines 220–223) and Section 5 (lines 612–615),
     Qian–Yu operator $S_{n,\rho}$:
     `NumericalAnalysis.uniformNode` (reused from
     `PaperLib.NumericalAnalysis.TimeIntegration.SecantAdjoint`),
@@ -117,7 +117,7 @@ Lean parameters) with Qian–Yu properties P1–P3, uniform partitions built on
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology
@@ -131,7 +131,7 @@ section SigmoidalAndKernel
 /-- For $m > 0$, the Qian–Yu class $\mathcal{A}(m)$ consists of nondecreasing functions
 $\sigma : \mathbb{R} \to \mathbb{R}$ with $\sigma(x) = 1$ for $x \ge m$ and $\sigma(x) = 0$
 for $x \le -m$. -/
-def InSigmoidalClass (m : ℝ) (σ : ℝ → ℝ) : Prop :=
+@[expose] def InSigmoidalClass (m : ℝ) (σ : ℝ → ℝ) : Prop :=
   0 < m ∧ Monotone σ ∧ (∀ x, m ≤ x → σ x = 1) ∧ (∀ x, x ≤ -m → σ x = 0)
 
 /-- Definitional equation for `InSigmoidalClass`. -/
@@ -185,7 +185,7 @@ theorem InSigmoidalClass.le_one {m : ℝ} {σ : ℝ → ℝ} (hσ : InSigmoidalC
     simpa [hσ.2.2.1 m le_rfl] using hσ.2.1 hle
 
 /-- The translation-difference kernel $\xi(x) = \sigma(x + m) - \sigma(x - m)$. -/
-noncomputable def sigmoidalKernel (m : ℝ) (σ : ℝ → ℝ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def sigmoidalKernel (m : ℝ) (σ : ℝ → ℝ) (x : ℝ) : ℝ :=
   σ (x + m) - σ (x - m)
 
 /-- Definitional equation for `sigmoidalKernel`. -/
@@ -290,7 +290,7 @@ theorem sigmoidalKernel_two_mul_int {m : ℝ} {σ : ℝ → ℝ} (hσ : InSigmoi
 
 /-- Standard piecewise-linear ramp sigmoidal function
 $\sigma_m(x) = \max\bigl(0, \min\bigl(1, \frac{x + m}{2m}\bigr)\bigr)$ in $\mathcal{A}(m)$. -/
-noncomputable def rampSigmoidal (m x : ℝ) : ℝ :=
+@[expose] noncomputable def rampSigmoidal (m x : ℝ) : ℝ :=
   max 0 (min 1 ((x + m) / (2 * m)))
 
 /-- Definitional equation for `rampSigmoidal`. -/
@@ -347,7 +347,7 @@ theorem uniformNode_mem_Icc {a b : ℝ} (hab : a ≤ b) (n : ℕ) {k : ℕ} (hk 
 
 /-- Uniform $N$-subinterval partition $x_k = a + k \frac{b - a}{N}$ of $[a, b]$ indexed by
 `Fin (N + 1)`. -/
-noncomputable def uniformPartition (a b : ℝ) (N : ℕ) (k : Fin (N + 1)) : ℝ :=
+@[expose] noncomputable def uniformPartition (a b : ℝ) (N : ℕ) (k : Fin (N + 1)) : ℝ :=
   NumericalAnalysis.uniformNode a b N k.1
 
 /-- Definitional equation for `uniformPartition`. -/
@@ -399,7 +399,8 @@ theorem uniformPartition_eq_linear (a b : ℝ) {N : ℕ} (hN : 0 < N) (k : Fin (
 /-- Pointwise evaluation of the Qian–Yu neural network interpolation operator
 $S_{n, \sigma}(f, x) = \sum_{k=0}^{n} f(a_k) \xi\bigl(\frac{2m}{h}(x - a_k)\bigr)$
 with $h = (b - a) / n$. -/
-noncomputable def nnInterpEval (m : ℝ) (σ : ℝ → ℝ) (a b : ℝ) (n : ℕ) (f : ℝ → ℝ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def nnInterpEval (m : ℝ) (σ : ℝ → ℝ) (a b : ℝ) (n : ℕ) (f : ℝ → ℝ)
+    (x : ℝ) : ℝ :=
   ∑ k ∈ Finset.range (n + 1),
     f (uniformNode a b n k) *
       sigmoidalKernel m σ (2 * m / ((b - a) / n) * (x - uniformNode a b n k))
@@ -437,7 +438,7 @@ theorem nnInterpEval_smul (m : ℝ) (σ : ℝ → ℝ) (a b : ℝ) (n : ℕ) (c 
 
 /-- The Qian–Yu neural network interpolation operator acting on $C([a, b], \mathbb{R})$ by
 clamping arguments outside $[a, b]$ via $u \mapsto \min(\max(u, a), b)$. -/
-noncomputable def nnInterpMap (m : ℝ) (σ : ℝ → ℝ) (hσ : Continuous σ)
+@[expose] noncomputable def nnInterpMap (m : ℝ) (σ : ℝ → ℝ) (hσ : Continuous σ)
     (a b : ℝ) (n : ℕ) (f : C(Set.Icc a b, ℝ)) : C(Set.Icc a b, ℝ) where
   toFun := fun x ↦
     nnInterpEval m σ a b n
@@ -506,7 +507,7 @@ theorem nnInterpMap_smul (m : ℝ) (σ : ℝ → ℝ) (hσ : Continuous σ)
 
 /-- The Qian–Yu neural network interpolation operator as a bounded linear operator
 $S_{n, \sigma} : C([a, b], \mathbb{R}) \to_L C([a, b], \mathbb{R})$. -/
-noncomputable def nnInterpCLM (m : ℝ) (σ : ℝ → ℝ) (hσ : Continuous σ)
+@[expose] noncomputable def nnInterpCLM (m : ℝ) (σ : ℝ → ℝ) (hσ : Continuous σ)
     (a b : ℝ) (n : ℕ) : C(Set.Icc a b, ℝ) →L[ℝ] C(Set.Icc a b, ℝ) :=
   let basis : ℕ → C(Set.Icc a b, ℝ) := fun k ↦
     ⟨fun x ↦ sigmoidalKernel m σ (2 * m / ((b - a) / n) * ((x : ℝ) - uniformNode a b n k)),

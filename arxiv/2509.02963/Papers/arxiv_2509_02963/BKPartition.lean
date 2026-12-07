@@ -18,7 +18,7 @@ import Mathlib.Order.Minimal
 # Poset Partitions and BK-Filtrations of Reducible BK-Polymatroids
 
 Formalization of Section 5.2 (`260213.tex`, ll. 940–1006) of Vladislav Pokidkin,
-*Combinatorics behind discriminants of polynomial systems* (`arXiv:2509.02963v1`, `260213.tex`
+*Combinatorics behind discriminants of polynomial systems* (`arXiv:2509.02963v2`, `260213.tex`
 revision dated 2026-02-14).
 
 ## Main declarations

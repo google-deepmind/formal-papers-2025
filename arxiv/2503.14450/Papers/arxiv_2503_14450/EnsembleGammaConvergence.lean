@@ -28,7 +28,7 @@ $\mathcal{J}^\alpha$ and $\mathcal{J}_N^\alpha$, existence of discrete minimizer
 direct method, and Theorem 3.2 ($\Gamma$-convergence of $\mathcal{J}_N^\alpha$ to
 $\mathcal{J}^\alpha$ in the weak-$L^2$ topology, strong-$L^2$ pre-compactness of minimizers,
 cluster-point optimality, and convergence of minimum values) in Eugenio Pozzoli and Alessandro
-Scagliotti, *Approximation of diffeomorphisms for quantum state transfers* (`arXiv:2503.14450`).
+Scagliotti, *Approximation of diffeomorphisms for quantum state transfers* (`arXiv:2503.14450v3`).
 
 ## Main declarations
 
@@ -54,6 +54,8 @@ Scagliotti, *Approximation of diffeomorphisms for quantum state transfers* (`arX
 * `Papers.«arxiv-2503.14450».contEnsembleEReal`,
   `Papers.«arxiv-2503.14450».discreteEnsembleEReal`,
   `Papers.«arxiv-2503.14450».tendstoGamma_discreteEnsembleEReal`,
+  `Papers.«arxiv-2503.14450».isCompact_closure_of_isMinOn_discreteEnsembleFunctional`,
+  `Papers.«arxiv-2503.14450».strictMono_strong_subseq_of_isMinOn_discreteEnsembleFunctional`,
   `Papers.«arxiv-2503.14450».exists_strong_subseq_of_isMinOn_discreteEnsembleFunctional`,
   `Papers.«arxiv-2503.14450».isMinOn_contEnsembleFunctional_of_tendsto_strong`,
   `Papers.«arxiv-2503.14450».tendsto_discreteEnsembleFunctional_min`: $\Gamma$-convergence of
@@ -63,9 +65,7 @@ Scagliotti, *Approximation of diffeomorphisms for quantum state transfers* (`arX
 
 ## Source correspondence
 
-* `main.tex`, Section 3 (`\label{sec:Ensemble_OC}`,
-  `\eqref{eq:def_funct}`, `\eqref{eq:def_funct_N}`, Theorem 3.2 `\label{thm:G_conv}`,
-  lines 290–298 and 356–401).
+* `main.tex`, Section 3 (Eq. (3.2), Eq. (3.4), Theorem 3.2, lines 309–318 and 382–428).
 -/
 
 public section
@@ -867,7 +867,7 @@ theorem exists_isMinOn_contEnsembleFunctional
 
 /-- Attainment of global minimizers for the spatially discretized ensemble control functional
 $\mathcal{J}_{N+1}^\alpha$ on any closed subspace $\mathcal{U} \subseteq L^2([0, 1], \mathbb{R}^3)$
-for every $\alpha > 0$ (`main.tex:375`). -/
+for every $\alpha > 0$ (`main.tex:401`). -/
 theorem exists_isMinOn_discreteEnsembleFunctional (N : ℕ)
     {U : Submodule ℝ ControlSpace} (hU : IsClosed (U : Set ControlSpace))
     (ψ₀ ψ₁ : C(Torus1, ℂ)) {α : ℝ} (hα : 0 < α) :
@@ -919,7 +919,7 @@ theorem discreteEnsembleEReal_toWeakSpace (N : ℕ) (U : Submodule ℝ ControlSp
 /-- **Theorem 3.2 (part 1, $\Gamma$-convergence in weak-$L^2$)**: for every $\alpha > 0$ and
 every closed subspace $\mathcal{U} \subseteq L^2([0, 1], \mathbb{R}^3)$, the spatially
 discretized functionals $(\mathcal{J}_{N+1}^\alpha)_{N \ge 0}$ $\Gamma$-converge to
-$\mathcal{J}^\alpha$ with respect to the weak topology on $\mathcal{U}$ (`thm:G_conv`). -/
+$\mathcal{J}^\alpha$ with respect to the weak topology on $\mathcal{U}$ (Theorem 3.2). -/
 theorem tendstoGamma_discreteEnsembleEReal
     (U : Submodule ℝ ControlSpace)
     (ψ₀ ψ₁ : C(Torus1, ℂ)) {α : ℝ} (hα : 0 < α) :
@@ -1117,9 +1117,87 @@ private lemma subseq_convergent_minimizer_data
     tendsto_strong_of_tendsto_weak_of_tendsto_norm_sq hweak h_norm_sq_tend
   exact ⟨u₀, σ, hσ, hu₀_min, (continuous_subtype_val.tendsto u₀).comp hstrong_U, h_energy_tend⟩
 
-/-- **Theorem 3.2 (part 2, strong $L^2$ pre-compactness of minimizers)**: for every $\alpha > 0$,
-any sequence $(u_N^\star)_{N \ge 1} \subset \mathcal{U}$ of minimizers of $\mathcal{J}_N^\alpha$
-admits a strongly $L^2$-convergent subsequence in $\mathcal{U}$ (`thm:G_conv`, `main.tex:384`). -/
+/-- **Theorem 3.2 (part 2a, arbitrary-subsequence strong $L^2$ extraction)**: for every
+$\alpha > 0$, every sequence $(u_N^\star)_{N \ge 1} \subset \mathcal{U}$ of minimizers of
+$\mathcal{J}_N^\alpha$, and every strictly increasing index subsequence $\nu$, there exists a
+further subsequence $(u_{\nu(\sigma(k))}^\star)_{k \ge 1}$ converging strongly in $L^2$ to some
+$u_0 \in \mathcal{U}$ (Theorem 3.2, `main.tex:415`). -/
+theorem strictMono_strong_subseq_of_isMinOn_discreteEnsembleFunctional
+    {U : Submodule ℝ ControlSpace} (hU : IsClosed (U : Set ControlSpace))
+    (ψ₀ ψ₁ : C(Torus1, ℂ)) {α : ℝ} (hα : 0 < α)
+    {u_star : ℕ → U}
+    (hmin : ∀ N : ℕ, IsMinOn (discreteEnsembleFunctional (N + 1) U ψ₀ ψ₁ α) Set.univ (u_star N))
+    {ν : ℕ → ℕ} (hν : StrictMono ν) :
+    ∃ (u₀ : U) (σ : ℕ → ℕ), StrictMono σ ∧
+      Tendsto (fun k ↦ (u_star (ν (σ k)) : ControlSpace)) atTop (𝓝 (u₀ : ControlSpace)) := by
+  obtain ⟨u₀, σ, hσ, -, hstrong, -⟩ :=
+    subseq_convergent_minimizer_data hU ψ₀ ψ₁ hα hmin hν
+  exact ⟨u₀, σ, hσ, hstrong⟩
+
+/-- **Theorem 3.2 (part 2, strong $L^2$ pre-compactness of minimizers)**: for every
+$\alpha > 0$ and every sequence $(u_N^\star)_{N \ge 1} \subset \mathcal{U}$ of minimizers of
+$\mathcal{J}_N^\alpha$, the set $\{u_N^\star : N \ge 1\}$ is $L^2$-strongly pre-compact
+(`IsCompact (closure (Set.range ...))`) (Theorem 3.2, `main.tex:415`). -/
+theorem isCompact_closure_of_isMinOn_discreteEnsembleFunctional
+    {U : Submodule ℝ ControlSpace} (hU : IsClosed (U : Set ControlSpace))
+    (ψ₀ ψ₁ : C(Torus1, ℂ)) {α : ℝ} (hα : 0 < α)
+    {u_star : ℕ → U}
+    (hmin : ∀ N : ℕ, IsMinOn (discreteEnsembleFunctional (N + 1) U ψ₀ ψ₁ α) Set.univ (u_star N)) :
+    IsCompact (closure (Set.range fun N ↦ (u_star N : ControlSpace))) := by
+  refine isCompact_iff_isSeqCompact.mpr fun y hy ↦ ?_
+  let S : Set ControlSpace := Set.range fun N ↦ (u_star N : ControlSpace)
+  have hex : ∀ k : ℕ, ∃ m : ℕ,
+      dist (y k) (u_star m : ControlSpace) < 1 / ((k : ℝ) + 1) := fun k ↦ by
+    obtain ⟨x, ⟨m, rfl⟩, hdx⟩ :=
+      Metric.mem_closure_iff.mp (hy k) (1 / ((k : ℝ) + 1)) (by positivity)
+    exact ⟨m, hdx⟩
+  choose m hm using hex
+  have hinv_tend : Tendsto (fun k : ℕ ↦ (1 : ℝ) / ((k : ℝ) + 1)) atTop (𝓝 0) :=
+    tendsto_one_div_add_atTop_nhds_zero_nat
+  by_cases hfreq : ∃ n₀ : ℕ, ∃ᶠ k in atTop, m k = n₀
+  · obtain ⟨n₀, hn₀⟩ := hfreq
+    obtain ⟨φ, hφ_mono, hφ_eq⟩ := extraction_of_frequently_atTop hn₀
+    have h_dist : Tendsto (fun k ↦ dist (y (φ k)) (u_star n₀ : ControlSpace)) atTop (𝓝 0) := by
+      refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
+        (hinv_tend.comp hφ_mono.tendsto_atTop) (fun _ ↦ dist_nonneg) fun k ↦ ?_
+      rw [← hφ_eq k]
+      exact (hm (φ k)).le
+    exact ⟨(u_star n₀ : ControlSpace), subset_closure ⟨n₀, rfl⟩, φ, hφ_mono,
+      tendsto_iff_dist_tendsto_zero.mpr h_dist⟩
+  · push Not at hfreq
+    have hm_tend : Tendsto m atTop atTop := by
+      rw [tendsto_atTop_atTop]
+      intro b
+      induction b with
+      | zero => exact ⟨0, fun _ _ ↦ Nat.zero_le _⟩
+      | succ b ih =>
+          obtain ⟨K₁, hK₁⟩ := ih
+          obtain ⟨K₂, hK₂⟩ := eventually_atTop.mp (hfreq b)
+          refine ⟨max K₁ K₂, fun k hk ↦ ?_⟩
+          have h1 : b ≤ m k := hK₁ k (le_of_max_le_left hk)
+          have h2 : m k ≠ b := hK₂ k (le_of_max_le_right hk)
+          omega
+    obtain ⟨η, hη_mono, hmη_mono⟩ := strictMono_subseq_of_tendsto_atTop hm_tend
+    obtain ⟨u₀, σ, hσ_mono, -, hstrong, -⟩ :=
+      subseq_convergent_minimizer_data hU ψ₀ ψ₁ hα hmin hmη_mono
+    let φ : ℕ → ℕ := fun k ↦ η (σ k)
+    have hφ_mono : StrictMono φ := hη_mono.comp hσ_mono
+    have h_dist : Tendsto (fun k ↦ dist (u_star (m (φ k)) : ControlSpace) (y (φ k))) atTop
+        (𝓝 0) :=
+      tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
+        (hinv_tend.comp hφ_mono.tendsto_atTop) (fun _ ↦ dist_nonneg) fun k ↦ by
+          rw [dist_comm]
+          exact (hm (φ k)).le
+    have hy_tend : Tendsto (fun k ↦ y (φ k)) atTop (𝓝 (u₀ : ControlSpace)) :=
+      hstrong.congr_dist h_dist
+    have hu₀_mem : (u₀ : ControlSpace) ∈ closure S :=
+      mem_closure_of_tendsto hstrong (Eventually.of_forall fun k ↦ ⟨m (φ k), rfl⟩)
+    exact ⟨(u₀ : ControlSpace), hu₀_mem, φ, hφ_mono, hy_tend⟩
+
+/-- **Theorem 3.2 (part 2b, strongly convergent subsequence of minimizers)**: for every
+$\alpha > 0$, any sequence $(u_N^\star)_{N \ge 1} \subset \mathcal{U}$ of minimizers of
+$\mathcal{J}_N^\alpha$ admits a strongly $L^2$-convergent subsequence in $\mathcal{U}$
+(corollary of `isCompact_closure_of_isMinOn_discreteEnsembleFunctional`, `main.tex:415`). -/
 theorem exists_strong_subseq_of_isMinOn_discreteEnsembleFunctional
     {U : Submodule ℝ ControlSpace} (hU : IsClosed (U : Set ControlSpace))
     (ψ₀ ψ₁ : C(Torus1, ℂ)) {α : ℝ} (hα : 0 < α)
@@ -1133,7 +1211,7 @@ theorem exists_strong_subseq_of_isMinOn_discreteEnsembleFunctional
 
 /-- **Theorem 3.2 (part 3, optimality of strong cluster points)**: any strong $L^2$-limit
 $u^\star$ of a subsequence $(u_{N_j}^\star)_{j \ge 1}$ of minimizers of $\mathcal{J}_{N_j}^\alpha$
-is a global minimizer of $\mathcal{J}^\alpha$ on $\mathcal{U}$ (`thm:G_conv`, `main.tex:385`). -/
+is a global minimizer of $\mathcal{J}^\alpha$ on $\mathcal{U}$ (Theorem 3.2, `main.tex:416`). -/
 theorem isMinOn_contEnsembleFunctional_of_tendsto_strong
     (U : Submodule ℝ ControlSpace)
     (ψ₀ ψ₁ : C(Torus1, ℂ)) {α : ℝ} (hα : 0 < α)
@@ -1156,7 +1234,7 @@ theorem isMinOn_contEnsembleFunctional_of_tendsto_strong
 minimizers $u_{N+1}^\star \in \arg\min_{\mathcal{U}} \mathcal{J}_{N+1}^\alpha$, both
 $\mathcal{J}_{N+1}^\alpha(u_{N+1}^\star)$ and $\inf_{\mathcal{U}} \mathcal{J}_{N+1}^\alpha$
 converge to the attained minimum value $\min_{\mathcal{U}} \mathcal{J}^\alpha$
-(`thm:G_conv`, `main.tex:387–392`). -/
+(Theorem 3.2, `main.tex:418–423`). -/
 theorem tendsto_discreteEnsembleFunctional_min
     {U : Submodule ℝ ControlSpace} (hU : IsClosed (U : Set ControlSpace))
     (ψ₀ ψ₁ : C(Torus1, ℂ)) {α : ℝ} (hα : 0 < α)

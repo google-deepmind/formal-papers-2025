@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Deming Sheng, Ricardo Henao, "Learning
-   Survival Distributions with the Asymmetric Laplace Distribution", arXiv:2505.03712 (v1),
+   Survival Distributions with the Asymmetric Laplace Distribution", arXiv:2505.03712 (v2),
    https://arxiv.org/abs/2505.03712. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.Exponential.Quantile
 This module formalizes Corollary 3.2 (Section 3.1), the comparison with Censored Quantile
 Regression Neural Networks (Section 3.4), and the baseline analytical derivations (Appendix A.2)
 of Deming Sheng and Ricardo Henao, *Learning Survival Distributions with the Asymmetric Laplace
-Distribution* (`arXiv:2505.03712v1`), on canonical `Mathlib`, `TauCeti`, and `PaperLib`
+Distribution* (`arXiv:2505.03712v2`), on canonical `Mathlib`, `TauCeti`, and `PaperLib`
 carriers under standard Lean axioms.
 
 ## Main declarations

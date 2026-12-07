@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryan Martin, "Possibilistic inferential
-   models: a review", arXiv:2507.09007, https://arxiv.org/abs/2507.09007, DOI:
-   https://doi.org/10.1080/01621459.2025.2606127. Original paper copyright (c) 2025 the
+   models: a review", arXiv:2507.09007 (v2), https://arxiv.org/abs/2507.09007, DOI:
+   https://doi.org/10.1080/01621459.2025.2606127. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,19 +18,22 @@ import PaperLib.Statistics.Resampling.PermutationTest
 # Marginal, Model-Free Functional, Risk-Minimizer, and Conformal Predictive Inferential Models
 
 Possibility-theoretic and finite-sample calibration properties for nuisance-parameter elimination,
-model-free functional inference, empirical risk minimization, and conformal prediction:
-- **Extension-based marginal IMs** (`\label{S:marginal}`, `\label{eq:mpl.ex}`,
-  `imreview.tex:744-754`): `isPossibilityContour_extensionMarginalContour`,
-  `image_imStrongCut_eq_extensionMarginal`, `stronglyValid_extensionMarginalContour`.
-- **Profile-based marginal IMs** (`\label{eq:mpl.pr}`, `imreview.tex:758-766`, `789-796`):
+model-free functional inference, empirical risk minimization, and conformal prediction
+(`imreview.tex`, `arXiv:2507.09007v2`):
+- **Extension-based marginal IMs** (Section 5, Eq. (12), `imreview.tex:708-719`):
+  `isPossibilityContour_extensionMarginalContour`, `image_imStrongCut_eq_extensionMarginal`,
+  `stronglyValid_extensionMarginalContour`.
+- **Profile-based marginal IMs** (Section 5, Eq. (13) and Trick 2,
+  `imreview.tex:722-731`, `758-774`):
   `relativeProfileLikelihood_mem_Icc`, `isPossibilityContour_profileMarginalContour`,
   `profileMarginalContour_eq_of_pivot`, `stronglyValid_profileMarginalContour`,
   `stronglyValid_oracleProfileContourFull`, `stronglyValid_oracleProfileContourSplit`.
-- **Model-free functional & risk-minimizer IMs** (`\label{S:beyond}`, `imreview.tex:817-850`):
+- **Model-free functional & risk-minimizer IMs** (Section 6.1–6.2, Eq. (14),
+  `imreview.tex:797-831`):
   `negResidualSumOfSquares`, `stronglyValid_functionalIMContour`, `squaredErrorLoss`, `zeroOneLoss`,
   `checkLoss`, `populationRisk_checkLoss_min_at_quantile`,
   `bootstrapRiskContour_empiricalMinimizer_eq_one`, `isPossibilityContour_bootstrapRiskContour`.
-- **Conformal predictive IMs** (`\label{eq:pred.valid}`, `imreview.tex:857-880`):
+- **Conformal predictive IMs** (Section 6.3, Eq. (15), `imreview.tex:837-859`):
   `stronglyValid_supPredictiveContour`, `permPredictiveContour_eq_conformalPredictiveContour`,
   `distToSampleMeanRanking`, `isPossibilityContour_conformal_distToSampleMean`,
   `measureReal_conformalPredictiveContour_le_div_natFloor`,
@@ -309,26 +312,27 @@ theorem negResidualSumOfSquares_eq_zero_iff {n : ℕ} (m : TT → X → ℝ) (z 
     Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _]
   simp [sub_eq_zero]
 
-/-- Strong validity of the model-free functional IM contour `functionalIMContour`: for any
-functional `τ : ProbabilityMeasure Z → TT` and ranking `ρ : Z → TT → ℝ` with `w ↦ ρ w (τ P)`
-`P`-a.e. measurable, `sup_{P ∈ probs(Z)} P{ π_Z(τ(P)) ≤ α } ≤ α` for all `α ∈ [0, 1]`. -/
-theorem stronglyValid_functionalIMContour [MeasurableSpace Z] (τ : ProbabilityMeasure Z → TT)
-    (ρ : Z → TT → ℝ)
-    (hmeas : ∀ P : ProbabilityMeasure Z, AEMeasurable (fun w ↦ ρ w (τ P)) (P : Measure Z)) :
-    ∀ α ∈ Icc (0 : ℝ) 1, sSup (Set.range fun P : ProbabilityMeasure Z ↦
-      (P : Measure Z).real {z : Z | functionalIMContour τ ρ z (τ P) ≤ α}) ≤ α := by
+/-- Strong validity of the model-free functional IM contour `functionalIMContour`: for any model
+class `𝓜 : Set (ProbabilityMeasure Z)`, functional `τ : ProbabilityMeasure Z → TT`, and ranking
+`ρ : Z → TT → ℝ` with `w ↦ ρ w (τ P)` `P`-a.e. measurable for every `P ∈ 𝓜`,
+`sup_{P ∈ 𝓜} P{ π_Z(τ(P)) ≤ α } ≤ α` for all `α ∈ [0, 1]`. -/
+theorem stronglyValid_functionalIMContour [MeasurableSpace Z] (𝓜 : Set (ProbabilityMeasure Z))
+    (τ : ProbabilityMeasure Z → TT) (ρ : Z → TT → ℝ)
+    (hmeas : ∀ P ∈ 𝓜, AEMeasurable (fun w ↦ ρ w (τ P)) (P : Measure Z)) :
+    ∀ α ∈ Icc (0 : ℝ) 1, sSup ((fun P : ProbabilityMeasure Z ↦
+      (P : Measure Z).real {z : Z | functionalIMContour 𝓜 τ ρ z (τ P) ≤ α}) '' 𝓜) ≤ α := by
   intro α hα
-  rcases isEmpty_or_nonempty (ProbabilityMeasure Z) with hE | hNE
-  · rw [Set.range_eq_empty, Real.sSup_empty]; exact hα.1
-  · refine csSup_le (Set.range_nonempty _) ?_
-    rintro _ ⟨P, rfl⟩
+  rcases 𝓜.eq_empty_or_nonempty with rfl | h𝓜_ne
+  · simp [hα.1]
+  · refine csSup_le (h𝓜_ne.image _) ?_
+    rintro _ ⟨P, hP, rfl⟩
     have hle_pt : ∀ z : Z,
-        (P : Measure Z).real {w : Z | ρ w (τ P) ≤ ρ z (τ P)} ≤ functionalIMContour τ ρ z (τ P) :=
-      fun z ↦ by
-        rw [functionalIMContour_def]
-        exact le_csSup ⟨1, by rintro _ ⟨Q, _, rfl⟩; exact measureReal_le_one⟩ ⟨P, rfl, rfl⟩
+        (P : Measure Z).real {w : Z | ρ w (τ P) ≤ ρ z (τ P)} ≤
+          functionalIMContour 𝓜 τ ρ z (τ P) := fun z ↦ by
+      rw [functionalIMContour_def]
+      exact le_csSup ⟨1, by rintro _ ⟨Q, _, rfl⟩; exact measureReal_le_one⟩ ⟨P, ⟨hP, rfl⟩, rfl⟩
     exact (measureReal_mono fun z hz ↦ (hle_pt z).trans hz).trans
-      (measureReal_sublevel_score_le (P : Measure Z) (hmeas P) hα.1)
+      (measureReal_sublevel_score_le (P : Measure Z) (hmeas P hP) hα.1)
 
 /-- Squared-error regression loss `ℓ_θ(x, y) = (y - m_θ(x))^2`. -/
 def squaredErrorLoss (m : TT → X → ℝ) (θ : TT) (z : X × ℝ) : ℝ := (z.2 - m θ z.1) ^ 2

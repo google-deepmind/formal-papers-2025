@@ -1,5 +1,7 @@
 # Formalization of arXiv:2511.13089
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Gerry Toft, *A new minor-closed class of transversal matroids*
 (`arXiv:2511.13089v1`, submitted 2025-11-17).
 
@@ -29,37 +31,37 @@ independent of Lemma 3.5 and proved in full.
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
-## Refuted Key Results
-
-- **Lemma 3.5 (`lem: tree necessary`, `transversal2.tex:562`, `arXiv:2511.13089v1`)**:
-  Formally refuted by `Papers.arxiv_2511_13089.disproof_lemma_3_5` (with standing-hypothesis
-  non-vacuity witness `Papers.arxiv_2511_13089.nonvacuity_lemma_3_5_and_theorem_1_1_hypotheses`).
-  On the 10-element ground set `{0, …, 9}` with presentation
-  `A = ({0,1,2,3}, {0,4,5,6}, {0,7,8,9}, {0,…,9})` of the transversal matroid $N = M[\mathcal A]$
-  (rank 4, connected, loopless, coloopless, with $\mathcal A$ maximal) and $e = 0$, every minimal
-  $(0, \mathcal A)$-presenting graph consists of a triangle on `{0, 1, 2}` plus one pendant edge to
-  `3` (hence contains a cycle), yet $N^* \setminus 0$ is co-transversal (equivalently $N / 0$ is
-  transversal, presented by `({1,2,3,4,5,6}, {4,5,6,7,8,9}, {1,2,3,7,8,9})`).
-- **Theorem 1.1 (`thm: contraction`, forward $(\Rightarrow)$ direction,
-  `transversal2.tex:137`, `arXiv:2511.13089v1`)**:
-  Formally refuted by `Papers.arxiv_2511_13089.disproof_theorem_1_1` on the same 10-element
-  connected, loopless, coloopless transversal matroid.
-**Omitted downstream dependents of refuted Lemma 3.5**: Only the forward ($\Rightarrow$) direction of Theorem 1.1 (`thm: contraction`, `transversal2.tex:137`) depends on refuted Lemma 3.5 and is omitted here (replaced by the explicit disproof `Papers.arxiv_2511_13089.disproof_theorem_1_1`).
-The reverse ($\Leftarrow$) direction of Theorem 1.1 (`Papers.arxiv_2511_13089.isTransversalMatroid_contractElem_of_isTree`), **Theorem 1.2** (`Papers.arxiv_2511_13089.isPresentation_contractElem_of_isTree`), **Lemmas 3.1–3.4, 3.6–3.7**, **Lemmas 4.1–4.3**, and **Theorem 1.3** (`Papers.arxiv_2511_13089.IsPathCircularMatroid.isMinor`) do not depend on Lemma 3.5 and are formalized in full.
-
 ## Formalization Notes
 
-1. **Lemma 3.5 (`transversal2.tex:562`, `arXiv:2511.13089v1`) and Theorem 1.1 (`transversal2.tex:137`, `arXiv:2511.13089v1`)**:
-   In the proof of Lemma 3.5 (`transversal2.tex:567`), for a minimal cyclic flat $F$ of
-   $M \setminus e$ whose induced subgraph $H_F = G[\mathcal A_e(F \cup \{e\})]$ contains a cycle
-   $C$, the argument shows that no edge $\{i, j\}$ of $C$ can satisfy
-   $\operatorname{cl}_{M \setminus e}(A_i \cup A_j \setminus \{e\}) = F$. However, a bridge
-   (cut-edge) of $H_F$ outside $C$ can satisfy
-   $\operatorname{cl}_{M \setminus e}(A_i \cup A_j \setminus \{e\}) = F$, allowing
-   $\alpha_{M \setminus e}(F) = 0$ even when $H_F$ contains a cycle. On the 10-element matroid in
-   `disproof_lemma_3_5` and `disproof_theorem_1_1`, the pendant edge `{0, 3}` has deletion-closure
-   $F = \{1, \dots, 9\}$, yielding $\alpha_{M \setminus 0}(F) = 0$ and a transversal contraction
-   $M^* / 0$.
+1. **Lemma 3.5 (`lem: tree necessary`, `transversal2.tex:562`, `arXiv:2511.13089v1`) and Theorem 1.1 (`thm: contraction`, `transversal2.tex:137`, `arXiv:2511.13089v1`)**:
+   - *Counterexample*: Both Lemma 3.5 and the forward ($\Rightarrow$) direction of Theorem 1.1 are
+     formally refuted by `Papers.arxiv_2511_13089.disproof_lemma_3_5` and
+     `Papers.arxiv_2511_13089.disproof_theorem_1_1` (with standing-hypothesis non-vacuity witness
+     `Papers.arxiv_2511_13089.nonvacuity_lemma_3_5_and_theorem_1_1_hypotheses`). On the 10-element
+     ground set `{0, …, 9}` with presentation
+     `A = ({0,1,2,3}, {0,4,5,6}, {0,7,8,9}, {0,…,9})` of the transversal matroid $N = M[\mathcal A]$
+     (rank 4, connected, loopless, coloopless, with $\mathcal A$ maximal) and $e = 0$, every minimal
+     $(0, \mathcal A)$-presenting graph consists of a triangle on `{0, 1, 2}` plus one pendant edge
+     to `3` (hence contains a cycle), yet $N^* \setminus 0$ is co-transversal (equivalently $N / 0$ is
+     transversal, presented by `({1,2,3,4,5,6}, {4,5,6,7,8,9}, {1,2,3,7,8,9})`).
+   - *Proof gap*: In the proof of Lemma 3.5 (`transversal2.tex:567`), for a minimal cyclic flat $F$
+     of $M \setminus e$ whose induced subgraph $H_F = G[\mathcal A_e(F \cup \{e\})]$ contains a
+     cycle $C$, the argument shows that no edge $\{i, j\}$ of $C$ can satisfy
+     $\operatorname{cl}_{M \setminus e}(A_i \cup A_j \setminus \{e\}) = F$. However, a bridge
+     (cut-edge) of $H_F$ outside $C$ can satisfy
+     $\operatorname{cl}_{M \setminus e}(A_i \cup A_j \setminus \{e\}) = F$, allowing
+     $\alpha_{M \setminus e}(F) = 0$ even when $H_F$ contains a cycle. On the 10-element matroid in
+     `disproof_lemma_3_5` and `disproof_theorem_1_1`, the pendant edge `{0, 3}` has
+     deletion-closure $F = \{1, \dots, 9\}$, yielding $\alpha_{M \setminus 0}(F) = 0$ and a
+     transversal contraction $M^* / 0$.
+   - *Downstream impact*: Only the forward ($\Rightarrow$) direction of Theorem 1.1
+     (`thm: contraction`, `transversal2.tex:137`) depends on Lemma 3.5 and is omitted here
+     (replaced by `Papers.arxiv_2511_13089.disproof_theorem_1_1`). The reverse ($\Leftarrow$)
+     direction of Theorem 1.1 (`Papers.arxiv_2511_13089.isTransversalMatroid_contractElem_of_isTree`),
+     **Theorem 1.2** (`Papers.arxiv_2511_13089.isPresentation_contractElem_of_isTree`),
+     **Lemmas 3.1–3.4, 3.6–3.7**, **Lemmas 4.1–4.3**, and **Theorem 1.3**
+     (`Papers.arxiv_2511_13089.IsPathCircularMatroid.isMinor`) do not depend on Lemma 3.5 and are
+     formalized in full.
    - *Sharp repair*: When $H_F$ has strictly fewer bridges than its cyclomatic number
      $|E(H_F)| - |V(H_F)| + 1$ (in particular, whenever $H_F$ is bridgeless, as in Figure 1(a)),
      we prove $\alpha_{M \setminus e}(F) < 0$ and hence $M \setminus e$ is not co-transversal

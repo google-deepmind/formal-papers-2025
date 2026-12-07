@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ben Green, Mehtaab Sawhney, "Bounds for
-   monochromatic solutions to $\{x+y,xy\}$", arXiv:2511.09365, https://arxiv.org/abs/2511.09365v1.
+   monochromatic solutions to $\{x+y,xy\}$", arXiv:2511.09365, https://arxiv.org/abs/2511.09365v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Positivity
 # Case B Steps 1–6: Reduction to the Unweighted Quadratic Difference Average
 
 This module formalizes Steps 1–6 of the Case `\label{eq304b}` reduction in Section 5.2 of
-Green and Sawhney (`arXiv:2511.09365v1`, lines 681–707), passing from `\label{eq304b}` to the
+Green and Sawhney (`arXiv:2511.09365v2`, lines 681–707), passing from `\label{eq304b}` to the
 unweighted quadratic difference average `\label{eq339}` (and removing the coprimality cutoff),
 under standard Lean axioms.
 
@@ -35,7 +35,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-`sums-products-main.tex` (`arXiv:2511.09365v1`), Section 5.2
+`sums-products-main.tex` (`arXiv:2511.09365v2`), Section 5.2
 (lines 681–707): `caseB_step1_shift`, `caseB_step2_cs`, `caseB_step3to6_frob`.
 
 ## Formalization Notes

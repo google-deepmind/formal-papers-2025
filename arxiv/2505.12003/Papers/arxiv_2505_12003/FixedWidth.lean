@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Davide Murari, Takashi Furuya,
    Carola-Bibiane Schönlieb, "Approximation theory for 1-Lipschitz ResNets", arXiv:2505.12003
-   (v1), https://arxiv.org/abs/2505.12003. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2505.12003. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,7 +17,7 @@ public import Papers.arxiv_2505_12003.PiecewiseAffine
 
 Formalizes the architectural definitions and 1-Lipschitz bounds of Section 4, Appendix B, and
 Appendix C of Murari, Furuya, and Schönlieb, *Approximation theory for 1-Lipschitz ResNets*
-(`arXiv:2505.12003v1`): block-constrained affine layers $\widetilde{\mathcal{L}}_m, \mathcal{L}_m,
+(`arXiv:2505.12003v2`): block-constrained affine layers $\widetilde{\mathcal{L}}_m, \mathcal{L}_m,
 \widetilde{\mathcal{R}}_{d,m}, \mathcal{R}_{d,m}$, the generalized 1-Lipschitz class
 $\mathcal{F}_{d,m}$ and its invariance/projection lemmas (Lemmas B.1 and B.2), the extended
 MaxMin-residual layer class $\widetilde{\mathcal{E}}_{h_0,\mathrm{ReLU}} \subseteq
@@ -43,7 +43,7 @@ $\widetilde{\mathcal{G}}_{d,\mathrm{ReLU},h_0+3}(\mathcal{X},\mathbb{R})$ togeth
 ## Source correspondence
 
 - `mainArxiv.tex` (`\label{sec:second}`, Appendix B, Appendix C,
-  `arXiv:2505.12003v1`):
+  `arXiv:2505.12003v2`):
   - Block-constrained layers & $\mathcal{F}_{d,m}$: `BlockLinearConstrained`,
     `BlockAffineConstrained`, `BlockLiftLinearConstrained`, `BlockLiftAffineConstrained`,
     `BlockLip1MapSet`.

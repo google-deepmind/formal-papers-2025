@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Kristóf Bérczi and Benedek Nádor, "A note on embracing exchange sequences in oriented matroids",
-arXiv:2511.14526v1, https://arxiv.org/abs/2511.14526v1. Original paper copyright (c) 2025 the
+arXiv:2511.14526v2, https://arxiv.org/abs/2511.14526v2. Original paper copyright (c) 2025 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors is
@@ -19,7 +19,7 @@ import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 Formalization of the geometric `0`-embracing set and `d`-simplex definitions, the `0`-embracing
 exchange distance, Conjecture 1.1 (Caoduro–Khodamoradi–Paat–Shepherd), unconditional `d = 0, 1`
 verifications, and concrete `d = 2` positive and negative witnesses from Section 1 of Bérczi and
-Nádor (*A note on embracing exchange sequences in oriented matroids*, arXiv:2511.14526v1).
+Nádor (*A note on embracing exchange sequences in oriented matroids*, arXiv:2511.14526v2).
 
 ## Main declarations
 

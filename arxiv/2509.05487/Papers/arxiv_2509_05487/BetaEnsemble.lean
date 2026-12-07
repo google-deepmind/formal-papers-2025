@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christopher D. Sinclair, Jonathan M. Wells,
    "Hyperpfaffian Correlations for Beta-Ensembles: Beta an Even Square Integer",
-   arXiv:2509.05487 (v1), https://arxiv.org/abs/2509.05487. Original paper copyright (c) 2026
+   arXiv:2509.05487 (v2), https://arxiv.org/abs/2509.05487. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ import TauCeti.MeasureTheory.Measure.WithDensity
 
 Formalizes Section 2 (`\label{sec:beta}`) and the circular one-point correlation evaluation from
 Section 4.3 of Christopher D. Sinclair and Jonathan M. Wells, *Hyperpfaffian Correlations for
-Beta-Ensembles: Beta an Even Square Integer* (`arXiv:2509.05487v1`).
+Beta-Ensembles: Beta an Even Square Integer* (`arXiv:2509.05487v2`).
 
 ## Main declarations
 
@@ -71,19 +71,19 @@ Beta-Ensembles: Beta an Even Square Integer* (`arXiv:2509.05487v1`).
 
 ## Source correspondence
 
-* `arXiv:2509.05487v1`, Subsection 2.1 (`pfaffianext2_revised.tex`, lines 184–232,
+* `arXiv:2509.05487v2`, Subsection 2.1 (`pfaffianext2_revised.tex`, lines 184–232,
   `\label{subsec:point-process}`): `occupationCount`, `cylinderMeasurableSpace`,
   `cylinderMeasurableSpace_le_pi`, `map_perm_withDensity_eq_iff`,
   `map_perm_withDensity_ofReal_eq_iff`, `marginalCorrelation`, `marginalCorrelationReal`,
   `integral_prod_occupationCount_mul`, `integral_withDensity_prod_occupationCount`.
-* `arXiv:2509.05487v1`, Subsection 2.2 (`pfaffianext2_revised.tex`, lines 233–265,
+* `arXiv:2509.05487v2`, Subsection 2.2 (`pfaffianext2_revised.tex`, lines 233–265,
   `\label{subsec:beta-ensemble}`): `betaPartitionFn`, `betaJointDensity`, `betaCorrelationFn`,
   `IsBetaGauge`, `realBetaGauge`, `circle_mul_sub_star_eq`, `circleBetaGauge`,
   `prod_norm_pow_eq_prod_sub_pow_mul_gauge`, `complexEnsembleWeight`, `unifiedPartitionFn`,
   `unifiedJointDensity`, `unifiedCorrelationFn`, `ofReal_betaPartitionFn_eq_unifiedPartitionFn`,
   `ofReal_betaJointDensity_eq_unifiedJointDensity`,
   `ofReal_betaCorrelationFn_eq_unifiedCorrelationFn`.
-* `arXiv:2509.05487v1`, Subsection 2.4 (`pfaffianext2_revised.tex`, lines 289–321) and Section 4.3
+* `arXiv:2509.05487v2`, Subsection 2.4 (`pfaffianext2_revised.tex`, lines 289–321) and Section 4.3
   (lines 987, 1189–1205): `circularPartitionFn`, `circularJointDensity`, `circularCorrelationFn`,
   `circularPairCorrelationAngle`, `circularPartitionFn_eq_multinomial`, `circularPartitionFn_pos`,
   `circularCorrelationFn_mul_left`, `circularCorrelationFn_two_exp`, `circularCorrelationFn_one`.

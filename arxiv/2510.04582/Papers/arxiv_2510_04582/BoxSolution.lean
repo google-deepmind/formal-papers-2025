@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: James Chok, Domenic Petzinna, "Constrained
-   Dikin-Langevin diffusion for polyhedra", arXiv:2510.04582 (v1),
-   https://arxiv.org/abs/2510.04582v1. Original paper copyright (c) 2026 the author(s), licensed
+   Dikin-Langevin diffusion for polyhedra", arXiv:2510.04582 (v3),
+   https://arxiv.org/abs/2510.04582v3. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -34,7 +34,7 @@ Dikin–Langevin stochastic differential equation for any separable `C²` object
 `f(x) = ∑_{i=1}^d f_i(x_i)` and any interior initial state `x₀ ∈ U°`, and instantiates the main
 boundary inaccessibility theorem on the concrete `d`-dimensional box benchmarks (including the
 10-dimensional anisotropic Gaussian target and the 10-dimensional nonconvex multimodal objective)
-from *Constrained Dikin–Langevin diffusion for polyhedra* (`arXiv:2510.04582v1`) in Lean with
+from *Constrained Dikin–Langevin diffusion for polyhedra* (`arXiv:2510.04582v3`) in Lean with
 standard axioms.
 
 ## Main declarations

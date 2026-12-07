@@ -25,30 +25,33 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 ## Main declarations
 
 - **Preimage adherence and pre-approach reflection (§1.2)**:
-  - `Papers.«arxiv-2506.10951».preimage_adhFilter_le`,
-    `Papers.«arxiv-2506.10951».preimage_adhSet_le`: preimage adherence inequalities for
+  - `Papers.arxiv_2506_10951.preimage_adhFilter_le`,
+    `Papers.arxiv_2506_10951.preimage_adhSet_le`: preimage adherence inequalities for
     contractions.
-  - `Papers.«arxiv-2506.10951».limit_eq_iInf_grill_adhSet`,
-    `Papers.«arxiv-2506.10951».isPreApproachSpace_iff_limit_eq_iInf_adhSet`: adherence-grill
+  - `Papers.arxiv_2506_10951.limit_eq_iInf_grill_adhSet`,
+    `Papers.arxiv_2506_10951.isPreApproachSpace_iff_limit_eq_iInf_adhSet`: adherence-grill
     characterization of pre-approach spaces.
-  - `Papers.«arxiv-2506.10951».preApproachReflect`,
-    `Papers.«arxiv-2506.10951».isPreApproachSpace_preApproachReflect`,
-    `Papers.«arxiv-2506.10951».adhSet_preApproachReflect`,
-    `Papers.«arxiv-2506.10951».isContraction_preApproachReflect_iff`: pre-approach reflection
+  - `Papers.arxiv_2506_10951.preApproachReflect`,
+    `Papers.arxiv_2506_10951.isPreApproachSpace_preApproachReflect`,
+    `Papers.arxiv_2506_10951.adhSet_preApproachReflect`,
+    `Papers.arxiv_2506_10951.isContraction_preApproachReflect_iff`: pre-approach reflection
     `S₀(X)` and its invariance of subset adherences.
-  - `Papers.«arxiv-2506.10951».isContraction_of_adhFilter_comap`,
-    `Papers.«arxiv-2506.10951».isContraction_of_adhSet_preimage`: adherence converses for maps
+  - `Papers.arxiv_2506_10951.isContraction_of_adhFilter_comap`,
+    `Papers.arxiv_2506_10951.isContraction_of_adhSet_preimage`: adherence converses for maps
     into pseudo-approach and pre-approach spaces.
-  - `Papers.«arxiv-2506.10951».setFamilyLimsup_mul_const`,
-    `Papers.«arxiv-2506.10951».setFamilyLiminf_mul_const`,
-    `Papers.«arxiv-2506.10951».setFamilyLimsup_res_const`,
-    `Papers.«arxiv-2506.10951».setFamilyLiminf_res_const`: set-family asymptotic distribution
+  - `Papers.arxiv_2506_10951.setFamilyLimsup_mul_const`,
+    `Papers.arxiv_2506_10951.setFamilyLiminf_mul_const`,
+    `Papers.arxiv_2506_10951.setFamilyLimsup_res_const`,
+    `Papers.arxiv_2506_10951.setFamilyLiminf_res_const`: set-family asymptotic distribution
     laws for multiplication and residuum.
 - **Approach structure on `unitInterval` (§1.4)**:
-  - `Papers.«arxiv-2506.10951».limit_unitInterval_eq_res_iSup_grill_sInf`,
-    `Papers.«arxiv-2506.10951».limit_unitInterval_eq_res_setFamilyLiminf_grill`,
-    `Papers.«arxiv-2506.10951».res_sInf_adhLevel_mul_le`: residuum/set-family limit formulas and
-    explicit diagonal inequality on `unitInterval`.
+  - `Papers.arxiv_2506_10951.limit_unitInterval_eq_res_iSup_grill_sInf`,
+    `Papers.arxiv_2506_10951.limit_unitInterval_eq_res_setFamilyLiminf_grill`,
+    `Papers.arxiv_2506_10951.res_sInf_adhLevel_mul_le`,
+    `Papers.arxiv_2506_10951.adhSet_unitInterval_eq`,
+    `Papers.arxiv_2506_10951.isApproachSpace_unitInterval_thm`: residuum/set-family limit
+    formulas, explicit diagonal inequality, subset adherence formula, and `IsApproachSpace`
+    witness on `unitInterval`.
 
 ## Source correspondence
 
@@ -62,16 +65,20 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
     `eq:limsupstarv` / `eq:liminfstarv` (`setFamilyLimsup_mul_const`, `setFamilyLiminf_mul_const`,
     `setFamilyLimsup_res_const`, `setFamilyLiminf_res_const`).
   - §1.4 (L653–748): `eq:lambdaV1` (`limit_unitInterval_eq_res_iSup_grill_sInf`,
-    `limit_unitInterval_eq_res_setFamilyLiminf_grill`), and `eq:APV` (`res_sInf_adhLevel_mul_le`;
-    see `PaperLib.Topology.ApproachSpace.UnitInterval` for `adhSet_unitInterval` and
-    `isApproachSpace_unitInterval`).
+    `limit_unitInterval_eq_res_setFamilyLiminf_grill`), `lem:adhinV` (`adhSet_unitInterval_eq`),
+    `cor:Vap` (`isApproachSpace_unitInterval_thm`), and `eq:APV` (`res_sInf_adhLevel_mul_le`).
 
 ## Formalization notes
 
-None.
+- Set-family distribution laws (`setFamilyLimsup_mul_const`, `setFamilyLiminf_mul_const`,
+  `setFamilyLimsup_res_const`, `setFamilyLiminf_res_const`) carry explicit nonemptiness guards
+  (`hℱ : ℱ.Nonempty` / `∀ F ∈ ℱ, F.Nonempty`) because `sInf ∅ = ⊤` and `sSup ∅ = ⊥` in
+  `unitInterval` (`1 * 0 = 0 ≠ 1`, `res 0 0 = 1 ≠ 0`).
+- `isPreApproachSpace_iff_limit_eq_iInf_adhSet` omits `D.Nonempty` in `limit (sSup D) x`
+  via `PaperLib.Topology.ConvergenceApproachSpace.limit_sSup_eq_iInf`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_10951
 
@@ -178,7 +185,7 @@ theorem isPreApproachSpace_iff_limit_eq_iInf_adhSet [ConvergenceApproachSpace X]
   exact iInf_grill_sSup D (fun A ↦ adhSet A x)
 
 /-- Pre-approach reflection `S₀(X)` on `Cap`: `limit_{S₀} F x = ⨅ A ∈ F.grill, adhSet A x`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def preApproachReflect (X : Type*) [ConvergenceApproachSpace X] :
     ConvergenceApproachSpace X where
   limit F x := ⨅ A ∈ F.grill, adhSet A x
@@ -494,6 +501,18 @@ theorem res_sInf_adhLevel_mul_le (A : Set unitInterval) (v ε : unitInterval) :
         exact hεpos
       rw [hB, sInf_empty, h1, res_one]
       exact unitInterval.mul_le_left
+
+/-- Lemma 7 (`lem:adhinV`, `APinCaprevisedApril25.tex:682-688`): subset adherence in
+`unitInterval` for any nonempty `A : Set unitInterval`. -/
+theorem adhSet_unitInterval_eq {A : Set unitInterval} (hA : A.Nonempty) (v : unitInterval) :
+    @adhSet unitInterval instConvergenceApproachSpaceUnitInterval A v = res v (sInf A) :=
+  adhSet_unitInterval hA v
+
+/-- Corollary 8 (`cor:Vap`, `APinCaprevisedApril25.tex:725-728`): `(unitInterval, λ_V)` is an
+approach space. -/
+theorem isApproachSpace_unitInterval_thm :
+    @IsApproachSpace unitInterval instConvergenceApproachSpaceUnitInterval :=
+  isApproachSpace_unitInterval
 
 end UnitIntervalApproach
 

@@ -24,7 +24,8 @@ sources:
     year: 2025
     url: "https://arxiv.org/abs/2508.20302v1"
     source_category: "arxiv"
-    arxiv: "2508.20302v1"
+    arxiv: "2508.20302"
+    arxiv_version: "v1"
     language: "en"
     note: "arXiv open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)."
 

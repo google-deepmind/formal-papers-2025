@@ -25,7 +25,7 @@ import TauCeti.MeasureTheory.Measure.WithDensity
 Formalization in Lean 4 under standard Lean axioms of the detailed balance of the
 Ornstein--Uhlenbeck transition density, its `ProbabilityTheory.DoobTimeReversal` semigroup duality
 wrt the standard Gaussian equilibrium $F$, the Fokker--Planck product rule for $R^*$, the reverse
-Fokker--Planck equation $\partial_s q = R^*[q, s]$ (`\eqref{eq:ds_q}`), and classical uniqueness
+Fokker--Planck equation $\partial_s q = R^*[q, s]$ (Eq. (2.36)), and classical uniqueness
 of solutions from `reverse_diff.tex` (`arXiv:2501.17054`).
 
 ## Main declarations
@@ -53,7 +53,7 @@ of solutions from `reverse_diff.tex` (`arXiv:2501.17054`).
 ## Source correspondence
 
 `reverse_diff.tex`:
-*  (`\eqref{eq:ds_q}`, `\eqref{eq:R_adjoint}`):
+* Section 2.2.2 (Eq. (2.36), Eq. (2.37)):
   `ouReverseDensityFromRatio`, `reverseFokkerPlanckOp_mul_eq`,
   `hasDerivAt_ouReverseDensityFromRatio`,
   `ouReverseDensity_eq_ouReverseDensityFromRatio_of_hasDerivAt`,
@@ -64,7 +64,7 @@ of solutions from `reverse_diff.tex` (`arXiv:2501.17054`).
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -233,7 +233,8 @@ def ouSemigroupOp {d : ℕ} (t : ℝ) (φ : Euc(d) → ℝ) (x : Euc(d)) : ℝ :
 /-- Definitional unfolding of `ouSemigroupOp`. -/
 theorem ouSemigroupOp_def {d : ℕ} (t : ℝ) (φ : Euc(d) → ℝ) (x : Euc(d)) :
     ouSemigroupOp t φ x =
-      if 0 < t then ∫ y : Euc(d), ouTransitionDensity t x y * φ y ∂volume else φ x := rfl
+      if 0 < t then ∫ y : Euc(d), ouTransitionDensity t x y * φ y ∂volume else φ x := by
+  unfold ouSemigroupOp; rfl
 
 /-- Integral representation of `ouSemigroupOp` for `t > 0`. -/
 theorem ouSemigroupOp_of_pos {d : ℕ} {t : ℝ} (ht : 0 < t) (φ : Euc(d) → ℝ) (x : Euc(d)) :
@@ -347,7 +348,8 @@ def ouDualSemigroupOp {d : ℕ} (t : ℝ) (g : Euc(d) → ℝ) (y : Euc(d)) : �
 /-- Definitional unfolding of `ouDualSemigroupOp`. -/
 theorem ouDualSemigroupOp_def {d : ℕ} (t : ℝ) (g : Euc(d) → ℝ) (y : Euc(d)) :
     ouDualSemigroupOp t g y =
-      if 0 < t then ∫ x : Euc(d), ouTransitionDensity t x y * g x ∂volume else g y := rfl
+      if 0 < t then ∫ x : Euc(d), ouTransitionDensity t x y * g x ∂volume else g y := by
+  unfold ouDualSemigroupOp; rfl
 
 /-- Integral representation of `ouDualSemigroupOp` for `t > 0`. -/
 theorem ouDualSemigroupOp_of_pos {d : ℕ} {t : ℝ} (ht : 0 < t) (g : Euc(d) → ℝ) (y : Euc(d)) :
@@ -526,7 +528,8 @@ def ouReverseDensityFromRatio {d : ℕ} (μ₀ : Measure (Euc(d))) (T_star : ℝ
 theorem ouReverseDensityFromRatio_def {d : ℕ} (μ₀ : Measure (Euc(d))) (T_star : ℝ)
     (w : Euc(d) → ℝ) (s : ℝ) (x : Euc(d)) :
     ouReverseDensityFromRatio μ₀ T_star w s x =
-      ouForwardDensity μ₀ (T_star - s) x * ouBackwardSol w s x := rfl
+      ouForwardDensity μ₀ (T_star - s) x * ouBackwardSol w s x := by
+  unfold ouReverseDensityFromRatio; rfl
 
 /-- When `w ≡ 1`, `ouReverseDensityFromRatio` reduces to `ouForwardDensity μ₀ (T_star - s)`. -/
 theorem ouReverseDensityFromRatio_one {d : ℕ} (μ₀ : Measure (Euc(d))) (T_star : ℝ)
@@ -731,6 +734,7 @@ private lemma continuousOn_ouForwardDensity_sub {d : ℕ} (μ₀ : Measure (Euc(
   have ht0 : 0 < T_star - s₁ := sub_pos.mpr hs₁T
   let Ct : ℝ := (2 * Real.pi * ouVariance (T_star - s₁)) ^ (-(d : ℝ) / 2)
   rw [continuousOn_iff_continuous_domRestrict]
+  simp_rw [ouForwardDensity_apply]
   refine continuous_of_dominated (bound := fun _ ↦ Ct) (fun q ↦ ?_) (fun q ↦ .of_forall fun y ↦ ?_)
     (integrable_const Ct) (.of_forall fun y ↦ ?_)
   · have htq : 0 < T_star - q.1.1 := lt_of_lt_of_le ht0 (sub_le_sub_left q.2.1.2 T_star)

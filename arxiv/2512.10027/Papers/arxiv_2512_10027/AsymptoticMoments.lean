@@ -61,14 +61,13 @@ Dirac-delta kinetic equation on $[0, 1]$ across all four social transition famil
 
 ## Source correspondence
 
-- `main.tex`, Appendix B (`\label{app:asymp}`, lines 1052–1097):
-  `\eqref{eq:onesubsystem}`, `\eqref{eq:momphiL}`, `\eqref{eq:momphiR}`, `\eqref{eq:momphiT}`, and
-  `\eqref{eq:momphiA}`.
+- `main.tex`, Appendix B (lines 1052–1097):
+  Equations (11)–(15).
 - Statement discrepancies in intermediate ODE displays (`arXiv:2512.10027v1`), while all
-  qualitative $t \to \infty$ convergence claims hold unconditionally: `\eqref{eq:momphiL}` omits
-  $+\gamma^2 m_2^2$; `\eqref{eq:momphiR}` writes $m_1$ for $(1 - m_1)$ and omits
-  $+\gamma^2 (\int_0^1 (1 - u)^2 f\,du)^2$; `\eqref{eq:momphiT}` writes $-\gamma (m_1 - a)^2$ for
-  $-\gamma m_1 d_+ + \gamma (1 - m_1) d_-$; and `\eqref{eq:momphiA}` uncouples
+  qualitative $t \to \infty$ convergence claims hold unconditionally: Equation (12) omits
+  $+\gamma^2 m_2^2$; Equation (13) writes $m_1$ for $(1 - m_1)$ and omits
+  $+\gamma^2 (\int_0^1 (1 - u)^2 f\,du)^2$; Equation (14) writes $-\gamma (m_1 - a)^2$ for
+  $-\gamma m_1 d_+ + \gamma (1 - m_1) d_-$; and Equation (15) uncouples
   $(m_1^L)' = -\gamma m_1^L m_1$ and $(m_1^R)' = \gamma (m_0^R - m_1^R)(1 - m_1)$.
 -/
 
@@ -720,13 +719,19 @@ differs strictly from $-2\gamma m_1(0)\mathrm{Var}(0) = -\gamma/12$. -/
 theorem phiLeft_variance_deriv_ne_truncated {γ : ℝ} (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) :
     ∃ f : ℝ → KineticSpace 1 (fun _ ↦ Set.Icc (0 : ℝ) 1),
       ContDiffOn ℝ 1 f (Set.Ici 0) ∧ f 0 = unitConstInitialState ∧
+      (∀ t ∈ Set.Ici 0, HasDerivWithinAt f
+        (diracKineticRHS (fun _ : Fin 1 ↦ Set.Icc (0 : ℝ) 1)
+          (fun _ _ ↦ 0) (fun _ _ ↦ phiLeft γ) (fun _ _ _ _ ↦ 1) (f t)) (Set.Ici 0) t) ∧
+      (∀ t ∈ Set.Ici 0, IsNonnegState (f t)) ∧
+      (∀ t ∈ Set.Ici 0, totalMass (f t) = 1) ∧
       HasDerivWithinAt (fun τ ↦ kineticVariance (f τ)) (-γ / 12 + γ ^ 2 / 9) (Set.Ici 0) 0 ∧
       -γ / 12 + γ ^ 2 / 9 ≠
         -2 * γ * firstMoment unitConstInitialState * kineticVariance unitConstInitialState ∧
       ¬ HasDerivWithinAt (fun τ ↦ kineticVariance (f τ))
         (-2 * γ * firstMoment (f 0) * kineticVariance (f 0)) (Set.Ici 0) 0 := by
   obtain ⟨hnn0, hm0⟩ := isNonnegState_and_totalMass_unitConstInitialState
-  obtain ⟨f, hcd, hf0, hd, _, hm, _⟩ := existsUnique_singleSub_phiLeft_Ici hγ0.le hγ1 hnn0 hm0
+  obtain ⟨f, hcd, hf0, hd, hnn, hm, _⟩ :=
+    existsUnique_singleSub_phiLeft_Ici hγ0.le hγ1 hnn0 hm0
   obtain ⟨hm1, hm2, hvar⟩ := moments_unitConstInitialState
   have hdv : HasDerivWithinAt (fun τ ↦ kineticVariance (f τ))
       (-γ / 12 + γ ^ 2 / 9) (Set.Ici 0) 0 :=
@@ -735,7 +740,8 @@ theorem phiLeft_variance_deriv_ne_truncated {γ : ℝ} (hγ0 : 0 < γ) (hγ1 : �
   have hne : -γ / 12 + γ ^ 2 / 9 ≠
       -2 * γ * firstMoment unitConstInitialState * kineticVariance unitConstInitialState := by
     rw [hm1, hvar]; intro h; nlinarith [sq_pos_of_pos hγ0]
-  exact ⟨f, hcd, hf0, hdv, hne, fun hbad ↦ hne (hf0 ▸ hasDerivWithinAt_unique_Ici_zero hdv hbad)⟩
+  exact ⟨f, hcd, hf0, hd, hnn, hm, hdv, hne,
+    fun hbad ↦ hne (hf0 ▸ hasDerivWithinAt_unique_Ici_zero hdv hbad)⟩
 
 /-! ### 5. Reinforcing Transition `phiRight`: Exact ODEs, Closed Form, and Counterexample -/
 
@@ -851,13 +857,19 @@ differs strictly from $-2\gamma m_1(0)\mathrm{Var}(0) = -\gamma/12$. -/
 theorem phiRight_variance_deriv_ne_truncated {γ : ℝ} (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) :
     ∃ f : ℝ → KineticSpace 1 (fun _ ↦ Set.Icc (0 : ℝ) 1),
       ContDiffOn ℝ 1 f (Set.Ici 0) ∧ f 0 = unitConstInitialState ∧
+      (∀ t ∈ Set.Ici 0, HasDerivWithinAt f
+        (diracKineticRHS (fun _ : Fin 1 ↦ Set.Icc (0 : ℝ) 1)
+          (fun _ _ ↦ 0) (fun _ _ ↦ phiRight γ) (fun _ _ _ _ ↦ 1) (f t)) (Set.Ici 0) t) ∧
+      (∀ t ∈ Set.Ici 0, IsNonnegState (f t)) ∧
+      (∀ t ∈ Set.Ici 0, totalMass (f t) = 1) ∧
       HasDerivWithinAt (fun τ ↦ kineticVariance (f τ)) (-γ / 12 + γ ^ 2 / 9) (Set.Ici 0) 0 ∧
       -γ / 12 + γ ^ 2 / 9 ≠
         -2 * γ * firstMoment unitConstInitialState * kineticVariance unitConstInitialState ∧
       ¬ HasDerivWithinAt (fun τ ↦ kineticVariance (f τ))
         (-2 * γ * firstMoment (f 0) * kineticVariance (f 0)) (Set.Ici 0) 0 := by
   obtain ⟨hnn0, hm0⟩ := isNonnegState_and_totalMass_unitConstInitialState
-  obtain ⟨f, hcd, hf0, hd, _, hm, _⟩ := existsUnique_singleSub_phiRight_Ici hγ0.le hγ1 hnn0 hm0
+  obtain ⟨f, hcd, hf0, hd, hnn, hm, _⟩ :=
+    existsUnique_singleSub_phiRight_Ici hγ0.le hγ1 hnn0 hm0
   obtain ⟨hm1, _, hvar⟩ := moments_unitConstInitialState
   have hr2 : ∫ u in Set.Icc (0 : ℝ) 1,
       (1 - u) ^ 2 * (unitConstInitialState 0 : ℝ → ℝ) u = 1 / 3 := by
@@ -871,7 +883,8 @@ theorem phiRight_variance_deriv_ne_truncated {γ : ℝ} (hγ0 : 0 < γ) (hγ1 : 
   have hne : -γ / 12 + γ ^ 2 / 9 ≠
       -2 * γ * firstMoment unitConstInitialState * kineticVariance unitConstInitialState := by
     rw [hm1, hvar]; intro h; nlinarith [sq_pos_of_pos hγ0]
-  exact ⟨f, hcd, hf0, hdv, hne, fun hbad ↦ hne (hf0 ▸ hasDerivWithinAt_unique_Ici_zero hdv hbad)⟩
+  exact ⟨f, hcd, hf0, hd, hnn, hm, hdv, hne,
+    fun hbad ↦ hne (hf0 ▸ hasDerivWithinAt_unique_Ici_zero hdv hbad)⟩
 
 /-! ### 6. Attractive Threshold `phiToward`: Deviation ODEs, Convergence, and Counterexample -/
 
@@ -1104,13 +1117,20 @@ from $-\gamma (m_1(0) - 1/4)^2 = -\gamma/16$. -/
 theorem phiToward_firstMoment_deriv_ne_uncoupled {γ : ℝ} (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) :
     ∃ f : ℝ → KineticSpace 1 (fun _ ↦ Set.Icc (0 : ℝ) 1),
       ContDiffOn ℝ 1 f (Set.Ici 0) ∧ f 0 = unitConstInitialState ∧
+      (∀ t ∈ Set.Ici 0, HasDerivWithinAt f
+        (diracKineticRHS (fun _ : Fin 1 ↦ Set.Icc (0 : ℝ) 1)
+          (fun _ _ ↦ 0) (fun _ _ ↦ phiToward γ (1 / 4)) (fun _ _ _ _ ↦ 1) (f t))
+        (Set.Ici 0) t) ∧
+      (∀ t ∈ Set.Ici 0, IsNonnegState (f t)) ∧
+      (∀ t ∈ Set.Ici 0, totalMass (f t) = 1) ∧
       HasDerivWithinAt (fun τ ↦ firstMoment (f τ)) (-γ / 8) (Set.Ici 0) 0 ∧
       -γ / 8 ≠ -γ * (firstMoment unitConstInitialState - 1 / 4) ^ 2 ∧
       ¬ HasDerivWithinAt (fun τ ↦ firstMoment (f τ))
         (-γ * (firstMoment (f 0) - 1 / 4) ^ 2) (Set.Ici 0) 0 := by
   have ha : (1 / 4 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := by constructor <;> norm_num
   obtain ⟨hnn0, hm0⟩ := isNonnegState_and_totalMass_unitConstInitialState
-  obtain ⟨f, hcd, hf0, hd, _, hm, _⟩ := existsUnique_singleSub_phiToward_Ici hγ0.le hγ1 ha hnn0 hm0
+  obtain ⟨f, hcd, hf0, hd, hnn, hm, _⟩ :=
+    existsUnique_singleSub_phiToward_Ici hγ0.le hγ1 ha hnn0 hm0
   have hm1 := moments_unitConstInitialState.1
   have hdu0 : upperThresholdDev (1 / 4) unitConstInitialState = 9 / 32 := by
     let g : ℝ → ℝ := fun u ↦ max (u - 1 / 4) 0
@@ -1148,7 +1168,8 @@ theorem phiToward_firstMoment_deriv_ne_uncoupled {γ : ℝ} (hγ0 : 0 < γ) (hγ
       (by rw [hf0, hm1, hdu0, hdl0]; ring)
   have hne : -γ / 8 ≠ -γ * (firstMoment unitConstInitialState - 1 / 4) ^ 2 := by
     rw [hm1]; intro h; linarith
-  exact ⟨f, hcd, hf0, hdm, hne, fun hbad ↦ hne (hf0 ▸ hasDerivWithinAt_unique_Ici_zero hdm hbad)⟩
+  exact ⟨f, hcd, hf0, hd, hnn, hm, hdm, hne,
+    fun hbad ↦ hne (hf0 ▸ hasDerivWithinAt_unique_Ici_zero hdm hbad)⟩
 
 /-! ### 7. Repulsive Threshold `phiAway`: Subpopulation Conservation, ODEs, and Convergence -/
 
@@ -1423,13 +1444,19 @@ $(m_1^R)'(0) = \gamma/16 \neq \gamma (1 - m_1^R(0))^2 = 25\gamma/64$. -/
 theorem phiAway_subpopMoment_deriv_ne_uncoupled {γ : ℝ} (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) :
     ∃ f : ℝ → KineticSpace 1 (fun _ ↦ Set.Icc (0 : ℝ) 1),
       ContDiffOn ℝ 1 f (Set.Ici 0) ∧ f 0 = unitConstInitialState ∧
+      (∀ t ∈ Set.Ici 0, HasDerivWithinAt f
+        (diracKineticRHS (fun _ : Fin 1 ↦ Set.Icc (0 : ℝ) 1)
+          (fun _ _ ↦ 0) (fun _ _ ↦ phiAway γ (1 / 2)) (fun _ _ _ _ ↦ 1) (f t))
+        (Set.Ici 0) t) ∧
+      (∀ t ∈ Set.Ici 0, IsNonnegState (f t)) ∧
+      (∀ t ∈ Set.Ici 0, totalMass (f t) = 1) ∧
       HasDerivWithinAt (fun τ ↦ leftSubpopMoment (1 / 2) 1 (f τ)) (-γ / 16) (Set.Ici 0) 0 ∧
       HasDerivWithinAt (fun τ ↦ rightSubpopMoment (1 / 2) 1 (f τ)) (γ / 16) (Set.Ici 0) 0 ∧
       -γ / 16 ≠ -γ * (leftSubpopMoment (1 / 2) 1 unitConstInitialState) ^ 2 ∧
       γ / 16 ≠ γ * (1 - rightSubpopMoment (1 / 2) 1 unitConstInitialState) ^ 2 := by
   have ha : (1 / 2 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := by constructor <;> norm_num
   obtain ⟨hnn0, hm0⟩ := isNonnegState_and_totalMass_unitConstInitialState
-  obtain ⟨f, hcd, hf0, hd, _, hm, _⟩ :=
+  obtain ⟨f, hcd, hf0, hd, hnn, hm, _⟩ :=
     existsUnique_singleSub_phiAway_Ici hγ0.le hγ1 (1 / 2) hnn0 hm0
   have hm1 := moments_unitConstInitialState.1
   have hmu : (unitConstInitialState 0 : ℝ → ℝ)
@@ -1460,7 +1487,7 @@ theorem phiAway_subpopMoment_deriv_ne_uncoupled {γ : ℝ} (hγ0 : 0 < γ) (hγ1
         u ^ (1 : ℕ) * (unitConstInitialState 0 : ℝ → ℝ) u = 1 / 2 := by
       simpa [← firstMoment_def] using hm1
     linarith [leftSubpopMoment_add_rightSubpopMoment ha 1 unitConstInitialState]
-  refine ⟨f, hcd, hf0,
+  refine ⟨f, hcd, hf0, hd, hnn, hm,
     (hasDerivWithinAt_leftSubpopMoment_one_phiAway hγ0.le hγ1 (hd 0 le_rfl)
       (hm 0 le_rfl)).congr_deriv (by rw [hf0, hm1L, hm1]; ring),
     (hasDerivWithinAt_rightSubpopMoment_one_phiAway hγ0.le hγ1 (hd 0 le_rfl)

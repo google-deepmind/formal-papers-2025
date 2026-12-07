@@ -452,7 +452,7 @@ theorem nonvacuity_running_example :
     let hclosed := exTrace2_closed_and_prod.1
     let M_esc := exEscapeBaseChain.product exDRA exInterp
     (Fintype.card (LTLState exFormula) ≤ 2 ^ (2 ^ (10 * exFormula.length)) ∧
-      (ltlToDRA exFormula).traceLanguage exInterp = exFormula.language exInterp) ∧
+      (ltlToDRA exFormula).traceLanguageFin exInterp = exFormula.language exInterp) ∧
     (exDRA.traceLanguage exInterp = exFormula.language exInterp) ∧
     (exBaseChain.HasMinProb (1 / 2 : ℝ) ∧ exProductChain.HasMinProb (1 / 2 : ℝ)) ∧
     (0 < exProductChain.likelihood exTrace2 ∧ 0 < M_esc.likelihood exTrace2) ∧

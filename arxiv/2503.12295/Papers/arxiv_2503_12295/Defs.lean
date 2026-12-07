@@ -40,7 +40,9 @@ This module defines the shared mathematical objects and foundational algebraic i
   `Papers.«arxiv-2503.12295».multivarLift`: polynomial spaces, matrix infinity norm, and
   univariate/multivariate smoothness predicates on hypercubes.
 * `Papers.«arxiv-2503.12295».StepGate`, `Papers.«arxiv-2503.12295».LayeredCircuit`,
-  `Papers.«arxiv-2503.12295».IsCircuitOfType`: fan-in-at-most-2 layered arithmetic circuits.
+  `Papers.«arxiv-2503.12295».IsCircuitOfType`, `Papers.«arxiv-2503.12295».DagGateOp`,
+  `Papers.«arxiv-2503.12295».DagCircuit`, `Papers.«arxiv-2503.12295».IsDagCircuitOfType`:
+  fan-in-at-most-2 layered and unbounded-arity DAG arithmetic circuits.
 * `Papers.«arxiv-2503.12295».IsButterflyFactor`, `Papers.«arxiv-2503.12295».IsButterflyFactorMat`,
   `Papers.«arxiv-2503.12295».IsButterflyMat`, `Papers.«arxiv-2503.12295».InKaleidoscope`:
   butterfly matrices (with recursive-product equivalence) and the Kaleidoscope hierarchy.
@@ -530,7 +532,10 @@ def LayeredCircuit.layerVals {nIn nOut : ℕ} (C : LayeredCircuit nIn nOut)
 theorem LayeredCircuit.layerVals_succ_of_lt {nIn nOut : ℕ} (C : LayeredCircuit nIn nOut)
     (x : Fin nIn → ℝ) {t : ℕ} (ht : t < C.depth) (j : Fin C.width) :
     C.layerVals x (t + 1) j = (C.steps ⟨t, ht⟩ j).eval (C.layerVals x t) := by
-  simp [LayeredCircuit.layerVals, ht]
+  calc C.layerVals x (t + 1) j
+      = (if h : t < C.depth then fun j ↦ (C.steps ⟨t, h⟩ j).eval (C.layerVals x t)
+        else C.layerVals x t) j := rfl
+    _ = (C.steps ⟨t, ht⟩ j).eval (C.layerVals x t) := by simp only [ht, ↓reduceDIte]
 
 /-- Evaluates a layered arithmetic circuit `C` on input `x : Fin nIn → ℝ`. -/
 def LayeredCircuit.eval {nIn nOut : ℕ} (C : LayeredCircuit nIn nOut)
@@ -566,6 +571,168 @@ theorem isCircuitOfType_def (n s Δ w : ℕ) {nOut : ℕ} (C : LayeredCircuit n 
 @[simp, grind =] theorem isCircuitOfType_iff {n s Δ w nOut : ℕ} {C : LayeredCircuit n nOut} :
     IsCircuitOfType n s Δ w C ↔ C.wireCount ≤ s ∧ C.depth ≤ Δ ∧ C.width ≤ w := by rfl
 
+/-- Internal gate operation in an unbounded-arity DAG arithmetic circuit (`def: circuit-tuple`). -/
+inductive DagGateOp where
+  | add
+  | mul
+  deriving DecidableEq
+
+/-- Unbounded-arity DAG arithmetic circuit from `Fin nIn → ℝ` to `Fin nOut → ℝ`
+(`definitions.tex:197-204`, `def: circuit-tuple`). Input nodes are constants (`Fin numConsts`) and
+variables (`Fin nIn`); internal nodes (`Fin numGates`) are labeled by `+` or `×` with arbitrary
+non-empty fan-in, ordered topologically (`u.1 < g.1`). -/
+structure DagCircuit (nIn nOut : ℕ) where
+  /-- Number of constant input nodes. -/
+  numConsts : ℕ
+  /-- Real values of the constant input nodes. -/
+  consts : Fin numConsts → ℝ
+  /-- Number of internal `+`/`×` gates, ordered topologically. -/
+  numGates : ℕ
+  /-- Operation (`+` or `×`) of each internal gate. -/
+  gateOp : Fin numGates → DagGateOp
+  /-- Incoming wires of each internal gate (unbounded arity, with multiplicity). -/
+  gateInputs : Fin numGates → List (Fin numConsts ⊕ Fin nIn ⊕ Fin numGates)
+  /-- Every internal gate has at least one incoming wire. -/
+  gateInputs_nonempty : ∀ g : Fin numGates, gateInputs g ≠ []
+  /-- Acyclicity (topological ordering): internal wires only point to strictly later gates. -/
+  acyclic : ∀ (g : Fin numGates) (u : Fin numGates),
+    Sum.inr (Sum.inr u) ∈ gateInputs g → u.1 < g.1
+  /-- Output node references (constants, input variables, or internal gates). -/
+  outputs : Fin nOut → (Fin numConsts ⊕ Fin nIn ⊕ Fin numGates)
+
+/-- Evaluates a node reference given input `x` and gate values `gVal`. -/
+def DagCircuit.nodeRefVal {nIn nOut : ℕ} (C : DagCircuit nIn nOut) (x : Fin nIn → ℝ)
+    (gVal : Fin C.numGates → ℝ) : Fin C.numConsts ⊕ Fin nIn ⊕ Fin C.numGates → ℝ
+  | .inl c => C.consts c
+  | .inr (.inl i) => x i
+  | .inr (.inr u) => gVal u
+
+@[simp, grind =] theorem DagCircuit.nodeRefVal_inl {nIn nOut : ℕ} (C : DagCircuit nIn nOut)
+    (x : Fin nIn → ℝ) (gVal : Fin C.numGates → ℝ) (c : Fin C.numConsts) :
+    C.nodeRefVal x gVal (.inl c) = C.consts c := by rfl
+@[simp, grind =] theorem DagCircuit.nodeRefVal_inr_inl {nIn nOut : ℕ} (C : DagCircuit nIn nOut)
+    (x : Fin nIn → ℝ) (gVal : Fin C.numGates → ℝ) (i : Fin nIn) :
+    C.nodeRefVal x gVal (.inr (.inl i)) = x i := by rfl
+@[simp, grind =] theorem DagCircuit.nodeRefVal_inr_inr {nIn nOut : ℕ} (C : DagCircuit nIn nOut)
+    (x : Fin nIn → ℝ) (gVal : Fin C.numGates → ℝ) (u : Fin C.numGates) :
+    C.nodeRefVal x gVal (.inr (.inr u)) = gVal u := by rfl
+
+/-- Gate values computed iteratively over topological indices `0 .. m - 1`. -/
+def DagCircuit.gateValsPrefix {nIn nOut : ℕ} (C : DagCircuit nIn nOut) (x : Fin nIn → ℝ) :
+    ℕ → Fin C.numGates → ℝ
+  | 0, _ => 0
+  | m + 1, g =>
+      if g.1 = m then
+        let vals := (C.gateInputs g).map (C.nodeRefVal x (C.gateValsPrefix x m))
+        match C.gateOp g with | .add => vals.sum | .mul => vals.prod
+      else C.gateValsPrefix x m g
+
+theorem DagCircuit.gateValsPrefix_succ {nIn nOut : ℕ} (C : DagCircuit nIn nOut)
+    (x : Fin nIn → ℝ) (m : ℕ) (g : Fin C.numGates) : C.gateValsPrefix x (m + 1) g =
+      if g.1 = m then
+        let vals := (C.gateInputs g).map (C.nodeRefVal x (C.gateValsPrefix x m))
+        match C.gateOp g with | .add => vals.sum | .mul => vals.prod
+      else C.gateValsPrefix x m g := by rfl
+
+/-- Value of internal gate `g` of `C` on input vector `x`. -/
+def DagCircuit.gateVal {nIn nOut : ℕ} (C : DagCircuit nIn nOut) (x : Fin nIn → ℝ)
+    (g : Fin C.numGates) : ℝ := C.gateValsPrefix x C.numGates g
+
+theorem DagCircuit.gateVal_def {nIn nOut : ℕ} (C : DagCircuit nIn nOut) (x : Fin nIn → ℝ)
+    (g : Fin C.numGates) : C.gateVal x g = C.gateValsPrefix x C.numGates g := by rfl
+
+/-- Evaluates an unbounded-arity DAG arithmetic circuit `C` on input `x : Fin nIn → ℝ`. -/
+def DagCircuit.eval {nIn nOut : ℕ} (C : DagCircuit nIn nOut) (x : Fin nIn → ℝ) : Fin nOut → ℝ :=
+  fun i ↦ C.nodeRefVal x (C.gateVal x) (C.outputs i)
+
+theorem DagCircuit.eval_def {nIn nOut : ℕ} (C : DagCircuit nIn nOut) (x : Fin nIn → ℝ) :
+    C.eval x = fun i ↦ C.nodeRefVal x (C.gateVal x) (C.outputs i) := by rfl
+
+@[simp, grind =] theorem DagCircuit.eval_apply {nIn nOut : ℕ} (C : DagCircuit nIn nOut)
+    (x : Fin nIn → ℝ) (i : Fin nOut) :
+    C.eval x i = C.nodeRefVal x (C.gateVal x) (C.outputs i) := by rfl
+
+/-- Level of a node reference given gate levels `gLvl` (`0` for input variables/constants). -/
+def DagCircuit.nodeRefLevel {nIn nOut : ℕ} (C : DagCircuit nIn nOut)
+    (gLvl : Fin C.numGates → ℕ) : Fin C.numConsts ⊕ Fin nIn ⊕ Fin C.numGates → ℕ
+  | .inl _ | .inr (.inl _) => 0
+  | .inr (.inr u) => gLvl u
+
+@[simp, grind =] theorem DagCircuit.nodeRefLevel_inl {nIn nOut : ℕ} (C : DagCircuit nIn nOut)
+    (gLvl : Fin C.numGates → ℕ) (c : Fin C.numConsts) :
+    C.nodeRefLevel gLvl (.inl c) = 0 := by rfl
+@[simp, grind =] theorem DagCircuit.nodeRefLevel_inr_inl {nIn nOut : ℕ} (C : DagCircuit nIn nOut)
+    (gLvl : Fin C.numGates → ℕ) (i : Fin nIn) :
+    C.nodeRefLevel gLvl (.inr (.inl i)) = 0 := by rfl
+@[simp, grind =] theorem DagCircuit.nodeRefLevel_inr_inr {nIn nOut : ℕ} (C : DagCircuit nIn nOut)
+    (gLvl : Fin C.numGates → ℕ) (u : Fin C.numGates) :
+    C.nodeRefLevel gLvl (.inr (.inr u)) = gLvl u := by rfl
+
+/-- Gate levels computed iteratively over topological indices `0 .. m - 1`. -/
+def DagCircuit.gateLevelPrefix {nIn nOut : ℕ} (C : DagCircuit nIn nOut) :
+    ℕ → Fin C.numGates → ℕ
+  | 0, _ => 0
+  | m + 1, g =>
+      if g.1 = m then
+        1 + ((C.gateInputs g).map (C.nodeRefLevel (C.gateLevelPrefix m))).foldr max 0
+      else C.gateLevelPrefix m g
+
+theorem DagCircuit.gateLevelPrefix_succ {nIn nOut : ℕ} (C : DagCircuit nIn nOut) (m : ℕ)
+    (g : Fin C.numGates) : C.gateLevelPrefix (m + 1) g = if g.1 = m then
+      1 + ((C.gateInputs g).map (C.nodeRefLevel (C.gateLevelPrefix m))).foldr max 0
+    else C.gateLevelPrefix m g := by rfl
+
+/-- Longest path length from an input node to internal gate `g` (`≥ 1`). -/
+def DagCircuit.gateLevel {nIn nOut : ℕ} (C : DagCircuit nIn nOut) (g : Fin C.numGates) : ℕ :=
+  C.gateLevelPrefix C.numGates g
+
+theorem DagCircuit.gateLevel_def {nIn nOut : ℕ} (C : DagCircuit nIn nOut) (g : Fin C.numGates) :
+    C.gateLevel g = C.gateLevelPrefix C.numGates g := by rfl
+
+/-- Longest path length from an input node to node reference `u`. -/
+def DagCircuit.nodeLevel {nIn nOut : ℕ} (C : DagCircuit nIn nOut)
+    (u : Fin C.numConsts ⊕ Fin nIn ⊕ Fin C.numGates) : ℕ := C.nodeRefLevel C.gateLevel u
+
+@[simp, grind =] theorem DagCircuit.nodeLevel_def {nIn nOut : ℕ} (C : DagCircuit nIn nOut)
+    (u : Fin C.numConsts ⊕ Fin nIn ⊕ Fin C.numGates) :
+    C.nodeLevel u = C.nodeRefLevel C.gateLevel u := by rfl
+
+/-- Depth of `C`: maximum longest-path length from an input node to any output node. -/
+def DagCircuit.depth {nIn nOut : ℕ} (C : DagCircuit nIn nOut) : ℕ :=
+  Finset.univ.sup fun i : Fin nOut ↦ C.nodeLevel (C.outputs i)
+
+theorem DagCircuit.depth_def {nIn nOut : ℕ} (C : DagCircuit nIn nOut) :
+    C.depth = Finset.univ.sup fun i : Fin nOut ↦ C.nodeLevel (C.outputs i) := by rfl
+
+/-- Total wire count (number of incoming edges across all internal gates) of `C`. -/
+def DagCircuit.wireCount {nIn nOut : ℕ} (C : DagCircuit nIn nOut) : ℕ :=
+  ∑ g : Fin C.numGates, (C.gateInputs g).length
+
+/-- Number of wires crossing the horizontal cut between level `t` and level `t + 1`. -/
+def DagCircuit.cutWidth {nIn nOut : ℕ} (C : DagCircuit nIn nOut) (t : ℕ) : ℕ :=
+  ∑ g : Fin C.numGates,
+    if t < C.gateLevel g then (C.gateInputs g).countP (fun u ↦ decide (C.nodeLevel u ≤ t)) else 0
+
+theorem DagCircuit.cutWidth_def {nIn nOut : ℕ} (C : DagCircuit nIn nOut) (t : ℕ) :
+    C.cutWidth t = ∑ g : Fin C.numGates, if t < C.gateLevel g then
+      (C.gateInputs g).countP (fun u ↦ decide (C.nodeLevel u ≤ t)) else 0 := by rfl
+
+/-- Cut-width of `C`: maximum number of wires intersected by any horizontal cut `t < C.depth`. -/
+def DagCircuit.width {nIn nOut : ℕ} (C : DagCircuit nIn nOut) : ℕ :=
+  (Finset.range C.depth).sup C.cutWidth
+
+theorem DagCircuit.width_def {nIn nOut : ℕ} (C : DagCircuit nIn nOut) :
+    C.width = (Finset.range C.depth).sup C.cutWidth := by rfl
+
+/-- `IsDagCircuitOfType n s Δ w C`: `(n, s, Δ, w)`-DAG arithmetic circuit (`def: circuit-tuple`). -/
+def IsDagCircuitOfType (n s Δ w : ℕ) {nOut : ℕ} (C : DagCircuit n nOut) : Prop :=
+  C.wireCount ≤ s ∧ C.depth ≤ Δ ∧ C.width ≤ w
+
+theorem isDagCircuitOfType_def (n s Δ w : ℕ) {nOut : ℕ} (C : DagCircuit n nOut) :
+    IsDagCircuitOfType n s Δ w C = (C.wireCount ≤ s ∧ C.depth ≤ Δ ∧ C.width ≤ w) := by rfl
+@[simp, grind =] theorem isDagCircuitOfType_iff {n s Δ w nOut : ℕ} {C : DagCircuit n nOut} :
+    IsDagCircuitOfType n s Δ w C ↔ C.wireCount ≤ s ∧ C.depth ≤ Δ ∧ C.width ≤ w := by rfl
+
 /-! ### 4. Butterfly Matrices and the Kaleidoscope Hierarchy -/
 
 private def blockEntry (m : ℕ) (d₁ d₂ d₃ d₄ : Fin m → ℝ) (i j : ℕ) (hi_bd : i < 2 * m) : ℝ :=
@@ -580,17 +747,18 @@ private def blockEntry (m : ℕ) (d₁ d₂ d₃ d₄ : Fin m → ℝ) (i j : �
 def butterflyFactor {m : ℕ} (d₁ d₂ d₃ d₄ : Fin m → ℝ) : Matrix (Fin (2 * m)) (Fin (2 * m)) ℝ :=
   Matrix.of fun i j ↦ blockEntry m d₁ d₂ d₃ d₄ i.1 j.1 i.isLt
 
-/-- Predicate for a butterfly factor of even size `2m ≥ 2` formed from four `m × m` diagonals. -/
+/-- Predicate for a butterfly factor of dyadic size `2 * m = 2 ^ (r + 1) ≥ 2` formed from four
+`m × m` diagonals (`def:bfactor`). -/
 def IsButterflyFactor (m : ℕ) (B : Matrix (Fin (2 * m)) (Fin (2 * m)) ℝ) : Prop :=
-  1 ≤ m ∧ ∃ d₁ d₂ d₃ d₄ : Fin m → ℝ, B = butterflyFactor d₁ d₂ d₃ d₄
+  (∃ r : ℕ, m = 2 ^ r) ∧ ∃ d₁ d₂ d₃ d₄ : Fin m → ℝ, B = butterflyFactor d₁ d₂ d₃ d₄
 
 theorem isButterflyFactor_def (m : ℕ) (B : Matrix (Fin (2 * m)) (Fin (2 * m)) ℝ) :
-    IsButterflyFactor m B =
-      (1 ≤ m ∧ ∃ d₁ d₂ d₃ d₄ : Fin m → ℝ, B = butterflyFactor d₁ d₂ d₃ d₄) := by rfl
+    IsButterflyFactor m B = ((∃ r : ℕ, m = 2 ^ r) ∧
+      ∃ d₁ d₂ d₃ d₄ : Fin m → ℝ, B = butterflyFactor d₁ d₂ d₃ d₄) := by rfl
 
-@[simp, grind =] theorem isButterflyFactor_iff {m : ℕ} {B : Matrix (Fin (2 * m)) (Fin (2 * m)) ℝ} :
-    IsButterflyFactor m B ↔ 1 ≤ m ∧ ∃ d₁ d₂ d₃ d₄ : Fin m → ℝ, B = butterflyFactor d₁ d₂ d₃ d₄ :=
-  by rfl
+@[simp, grind =] theorem isButterflyFactor_iff {m : ℕ}
+    {B : Matrix (Fin (2 * m)) (Fin (2 * m)) ℝ} : IsButterflyFactor m B ↔
+      (∃ r : ℕ, m = 2 ^ r) ∧ ∃ d₁ d₂ d₃ d₄ : Fin m → ℝ, B = butterflyFactor d₁ d₂ d₃ d₄ := by rfl
 
 /-- Dyadic butterfly factor of size `2^{r+1}` formed from four `2^r × 2^r` diagonal blocks. -/
 def dyadicButterflyFactor {r : ℕ} (d₁ d₂ d₃ d₄ : Fin (2 ^ r) → ℝ) :
@@ -710,8 +878,7 @@ def IsButterflyMat : (r : ℕ) → Matrix (Fin (2 ^ r)) (Fin (2 ^ r)) ℝ → Pr
         IsButterflyFactorMat (r + 1) r F ∧ IsButterflyMat r B₁ ∧ IsButterflyMat r B₂ ∧
           B = F * dyadicBlockDiag B₁ B₂
 
-@[simp] theorem isButterflyMat_zero (B : Matrix (Fin 1) (Fin 1) ℝ) : IsButterflyMat 0 B := by
-  trivial
+@[simp] theorem isButterflyMat_zero (B : Matrix (Fin 1) (Fin 1) ℝ) : IsButterflyMat 0 B := trivial
 
 @[simp, grind =] theorem isButterflyMat_succ (r : ℕ)
     (B : Matrix (Fin (2 ^ (r + 1))) (Fin (2 ^ (r + 1))) ℝ) :
@@ -749,8 +916,7 @@ theorem isButterflyMat_iff_prod_factors {r : ℕ} (hr : 1 ≤ r)
   | zero =>
       refine ⟨fun _ ↦ ⟨fun _ ↦ B, fun k ↦ ?_, by simp⟩, fun _ ↦
         ⟨B, 1, 1, every_fin2_eq_dyadicButterflyFactor B, trivial, trivial, by simp⟩⟩
-      have hk : k.1 = 0 := by omega
-      simpa [hk] using every_fin2_eq_dyadicButterflyFactor B
+      simpa [show k.1 = 0 by omega] using every_fin2_eq_dyadicButterflyFactor B
   | succ m ih =>
       have hm1 : 1 ≤ m + 1 := Nat.succ_pos m
       constructor
@@ -764,15 +930,13 @@ theorem isButterflyMat_iff_prod_factors {r : ℕ} (hr : 1 ≤ r)
             simp only [Fin.val_succ]; omega
           rw [isButterflyFactorMat_succ_of_ne hne, heq]
           exact ⟨G₁ k', G₂ k', hG₁ k', hG₂ k', rfl⟩
-        · rw [zipWith_ofFn_prod_dyadicBlockDiag]
-          simp [List.ofFn_succ]
+        · rw [zipWith_ofFn_prod_dyadicBlockDiag]; simp [List.ofFn_succ]
       · rintro ⟨G, hG, rfl⟩
         have h0 : IsButterflyFactorMat (m + 1 + 1) (m + 1) (G 0) := by simpa using hG 0
         have htail : ∀ k : Fin (m + 1), ∃ A₁ A₂,
             IsButterflyFactorMat (m + 1) (m + 1 - 1 - k.1) A₁ ∧
               IsButterflyFactorMat (m + 1) (m + 1 - 1 - k.1) A₂ ∧
-                G k.succ = dyadicBlockDiag A₁ A₂ := by
-          intro k
+                G k.succ = dyadicBlockDiag A₁ A₂ := fun k ↦ by
           have hk := hG k.succ
           have hne : m + 1 + 1 - 1 - k.succ.1 ≠ m + 1 := by simp only [Fin.val_succ]; omega
           have heq : m + 1 + 1 - 1 - k.succ.1 = m + 1 - 1 - k.1 := by
@@ -790,9 +954,8 @@ def InKaleidoscopeBBStar {r : ℕ} (M : Matrix (Fin (2 ^ r)) (Fin (2 ^ r)) ℝ) 
     IsButterflyMat r B₁ ∧ IsButterflyMat r B₂ ∧ M = B₁ * B₂ᵀ
 
 @[simp, grind =] theorem inKaleidoscopeBBStar_iff {r : ℕ}
-    {M : Matrix (Fin (2 ^ r)) (Fin (2 ^ r)) ℝ} :
-    InKaleidoscopeBBStar M ↔ ∃ B₁ B₂, IsButterflyMat r B₁ ∧ IsButterflyMat r B₂ ∧ M = B₁ * B₂ᵀ :=
-  by rfl
+    {M : Matrix (Fin (2 ^ r)) (Fin (2 ^ r)) ℝ} : InKaleidoscopeBBStar M ↔
+      ∃ B₁ B₂, IsButterflyMat r B₁ ∧ IsButterflyMat r B₂ ∧ M = B₁ * B₂ᵀ := by rfl
 
 /-- Membership in `(BB^*)^w`: product of `w` matrices in `BB^*` of size `2^r × 2^r`. -/
 def InKaleidoscopePow {r : ℕ} : ℕ → Matrix (Fin (2 ^ r)) (Fin (2 ^ r)) ℝ → Prop
@@ -1308,23 +1471,17 @@ theorem abs_minibatchCosSim_le_one {n P : ℕ} (hn : 2 ≤ n)
         exact ⟨fun hne ↦ lt_or_gt_of_ne hne |>.imp id fun hgt ↦ ⟨j, i, hgt, rfl⟩,
           fun h ↦ h.elim ne_of_lt fun ⟨a, b, hab, heq⟩ ↦ by cases heq; exact ne_of_gt hab⟩
       have hdisj : Disjoint S (S.map ⟨Prod.swap, Prod.swap_injective⟩) := by
-        rw [Finset.disjoint_left]
-        rintro ⟨i, j⟩ hij hswap
+        rw [Finset.disjoint_left]; rintro ⟨i, j⟩ hij hswap
         simp only [S, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map,
           Function.Embedding.coeFn_mk, Prod.exists] at hij hswap
-        obtain ⟨a, b, hab, heq⟩ := hswap; cases heq; exact lt_asymm hij hab
+        obtain ⟨_, _, hab, heq⟩ := hswap; cases heq; exact lt_asymm hij hab
       rw [hpart, Finset.card_union_of_disjoint hdisj, Finset.card_map, two_mul]
-    have hoff : (Finset.offDiag (Finset.univ : Finset (Fin n))).card = n * n - n := by
-      simp [Finset.offDiag_card]
-    have hsub : n ≤ n * n := Nat.le_mul_self n
-    have hcast : ((n * n - n : ℕ) : ℝ) = (n : ℝ) * ((n : ℝ) - 1) := by
-      rw [Nat.cast_sub hsub, Nat.cast_mul]; ring
     calc 2 * (S.card : ℝ) = ((2 * S.card : ℕ) : ℝ) := by push_cast; ring
-      _ = ((n * n - n : ℕ) : ℝ) := by rw [hbij, hoff]
-      _ = (n : ℝ) * ((n : ℝ) - 1) := hcast
+      _ = ((n * n - n : ℕ) : ℝ) := by
+        rw [hbij, Finset.offDiag_card, Finset.card_univ, Fintype.card_fin]
+      _ = (n : ℝ) * ((n : ℝ) - 1) := by rw [Nat.cast_sub (Nat.le_mul_self n), Nat.cast_mul]; ring
   have hden_pos : 0 < (n : ℝ) * ((n : ℝ) - 1) := by
-    have : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-    nlinarith
+    have : (2 : ℝ) ≤ (n : ℝ) := mod_cast hn; nlinarith
   have hterm : ∀ p ∈ S, |@inner ℝ (EuclideanSpace ℝ (Fin P)) _ (g p.1) (g p.2) /
       (‖g p.1‖ * ‖g p.2‖)| ≤ 1 := fun p _ ↦ by
     rw [abs_div, abs_mul, abs_norm, abs_norm,
@@ -1334,10 +1491,7 @@ theorem abs_minibatchCosSim_le_one {n P : ℕ} (hn : 2 ≤ n)
       (‖g p.1‖ * ‖g p.2‖)| ≤ (S.card : ℝ) :=
     (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_sum hterm).trans (by simp))
   rw [minibatchCosSim_def, abs_mul, abs_of_pos (div_pos two_pos hden_pos)]
-  calc (2 : ℝ) / ((n : ℝ) * ((n : ℝ) - 1)) * _
-      ≤ (2 : ℝ) / ((n : ℝ) * ((n : ℝ) - 1)) * (S.card : ℝ) :=
-        mul_le_mul_of_nonneg_left hsum (div_nonneg two_pos.le hden_pos.le)
-    _ = (2 * (S.card : ℝ)) / ((n : ℝ) * ((n : ℝ) - 1)) := by ring
-    _ = 1 := by rw [hcard, div_self hden_pos.ne']
+  refine (mul_le_mul_of_nonneg_left hsum (div_nonneg two_pos.le hden_pos.le)).trans_eq ?_
+  rw [div_mul_eq_mul_div, hcard, div_self hden_pos.ne']
 
 end Papers.arxiv_2503_12295

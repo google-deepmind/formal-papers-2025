@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: TOM HUTCHCROFT, NICOLAS MONOD, OMER TAMUZ,
    "A fixed-point theorem for face maps, or deletion-tolerant random finite sets",
-   arXiv:2505.21484v1 (arXiv:2505.21484), https://arxiv.org/abs/2505.21484, DOI:
+   arXiv:2505.21484v2 (arXiv:2505.21484), https://arxiv.org/abs/2505.21484, DOI:
    https://doi.org/10.1017/s0305004126101868. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.Data.List.Pairwise
 
 Formalization of Section 4 (`\label{sec:facial}`, lines 386--471) and Remark 5.2
 (`\label{rem:Sop}`, line 505) of Tom Hutchcroft, Nicolas Monod, and Omer Tamuz, *A fixed-point
-theorem for face maps, or deletion-tolerant random finite sets*, `arXiv:2505.21484v1`
+theorem for face maps, or deletion-tolerant random finite sets*, `arXiv:2505.21484v2`
 (`arXiv:2505.21484`; compiled source `sums.tex`). We construct
 `FacialMonoid`, prove convergence of `s_j s_i → s_i s_{j+1}` via Newman's Lemma, identify
 `FacialMonoid` with `Finset ℕ+` via flat normal forms with explicit left/right action formulas,

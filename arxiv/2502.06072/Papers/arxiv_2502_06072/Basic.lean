@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiangcheng Zhang, Yige Hong, Weina Wang,
    "Projection-based Lyapunov method for fully heterogeneous weakly-coupled MDPs",
-   arXiv:2502.06072 (v1), https://arxiv.org/abs/2502.06072v1. Original paper copyright (c) 2026
+   arXiv:2502.06072 (v6), https://arxiv.org/abs/2502.06072v6. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -45,7 +45,7 @@ Markov decision processes (WCMDPs) on finite state and action spaces.
 
 ## Source correspondence
 
-Corresponds to Section 2 and Appendix C of `arXiv:2502.06072v1`.
+Corresponds to Section 2 and Appendix C of `arXiv:2502.06072v6`.
 
 ## Formalization Notes
 

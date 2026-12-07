@@ -35,39 +35,36 @@ the population group-testing cost update model.
   `Fintype.card X + 1` (even-sided split-chain property).
 - `powersetRelDiv`, `powersetCardGF`, `isGradingFunction_powersetCardGF`,
   `powersetGeneralEntropy`: Relative Divergence and General Entropy on `Finset X`
-  (Equation `(6)`).
+  (Equation `(7)`).
 - `cardFin`, `powersetRelDiv_cardDependent`, `powerset_cardDependent_unconstrained_max`,
   `powerset_cardDependent_constrained_max`: reduction to a single chain and unique
   linear / piecewise-linear MRDP maximizers for subset-cardinality dependent GFs
-  (Equation `(7)`).
+  (Equation `(8)`).
 - `partitionInducedGF`, `isGradingFunction_partitionInducedGF`,
   `chainRelDiv_partitionInducedGF_permChain`, `powersetRelDiv_partitionInducedGF`,
   `powersetGeneralEntropy_partitionInducedGF`, `sinai_partitionEntropy_eq`:
-  partition-induced Relative Divergence (Equation `(8)`) and Partition Entropy
-  (Equation `(9)`).
+  partition-induced Relative Divergence (Equation `(9)`) and Partition Entropy
+  (Equation `(10)`).
 - `groupTesting_stage1_nullCost`, `groupTesting_partition_cost_rd`: two-stage
   population group-testing cost update consistency.
 
 ## Source correspondence
 
-- Section 3.4 (`\label{MRDP on Psets}`), Equation `(6)` (`\label{RD on 2^X}`),
-  Section 3.5 (`\label{MRDP for C-D case}`), Equation `(7)` (`\label{C-D solution)}`),
-  and Section 3.6 (`\label{MRDP for p-i case}`), Equations `(8)`
-  (`\label{eq:(partition-induced RD)}`) and `(9)` (`\label{eq:(partition entropy)}`)
-  in `MRDP_for_GFs_on_Posets.tex` (lines 272--358).
+- Section 3.4, Equation `(7)`, Section 3.5, Equation `(8)`, and Section 3.6,
+  Equations `(9)` and `(10)` in `MRDP_for_GFs_on_Posets.tex` (lines 272--358).
 -/
 
 namespace Papers.arxiv_2510_04314
 
 open Finset Real
 
-@[expose] public section
+public section
 
 /-! ### Section 3.4: Permutation chains and Relative Divergence on power sets -/
 
 /-- The maximal chain in `Finset X` induced by a bijection `e : Fin (Fintype.card X) ≃ X`,
 sending `k : Fin (Fintype.card X + 1)` to `{e 0, ..., e (k - 1)}`. -/
-def permChain {X : Type*} [Fintype X] [DecidableEq X]
+@[expose] def permChain {X : Type*} [Fintype X] [DecidableEq X]
     (e : Fin (Fintype.card X) ≃ X) :
     Fin (Fintype.card X + 1) ↪o Finset X where
   toFun k := Finset.univ.image
@@ -337,7 +334,8 @@ theorem finset_maxChain_length {X : Type*} [Fintype X]
 
 /-- Relative Divergence $\mathcal{D}(F \Vert G)\vert_{2^X}$ of grading functions `F` and `G` on
 `Finset X` ordered by inclusion, defined as the infimum over all permutation-induced
-maximal chains (Equation `(6)`). -/
+maximal chains (Equation `(7)`). -/
+@[expose]
 noncomputable def powersetRelDiv {X : Type*} [Fintype X] [DecidableEq X]
     (F G : Finset X → ℝ) : ℝ :=
   sInf (Set.range fun e : Fin (Fintype.card X) ≃ X ↦ chainRelDiv F G (permChain e))
@@ -349,6 +347,7 @@ theorem powersetRelDiv_def {X : Type*} [Fintype X] [DecidableEq X]
   rfl
 
 /-- The natural subset-cardinality grading function $N(w) = |w|$ on `Finset X`. -/
+@[expose]
 def powersetCardGF {X : Type*} (w : Finset X) : ℝ :=
   (w.card : ℝ)
 
@@ -366,6 +365,7 @@ theorem isGradingFunction_powersetCardGF (X : Type*) :
 
 /-- General Entropy $\mathcal{H}(F)\vert_{2^X} = \mathcal{D}(F \Vert N)\vert_{2^X}$ on
 `Finset X` with respect to the natural cardinality grading function `powersetCardGF`. -/
+@[expose]
 noncomputable def powersetGeneralEntropy {X : Type*} [Fintype X] [DecidableEq X]
     (F : Finset X → ℝ) : ℝ :=
   powersetRelDiv F powersetCardGF
@@ -387,6 +387,7 @@ theorem chainRelDiv_powersetCardGF_permChain {X : Type*} [Fintype X] [DecidableE
 /-! ### Section 3.5: MRDP for subset-cardinality dependent grading functions -/
 
 /-- The cardinality of `w : Finset X` viewed as an element of `Fin (Fintype.card X + 1)`. -/
+@[expose]
 def cardFin {X : Type*} [Fintype X] (w : Finset X) : Fin (Fintype.card X + 1) :=
   ⟨w.card, Nat.lt_succ_of_le (Finset.card_le_univ w)⟩
 
@@ -632,7 +633,7 @@ private noncomputable def knotBlockEquiv {K n : ℕ} (knots : Fin (K + 1) → �
       simp only [hterm, sum_fin_sub_int, hknots_zero, hknots_last, Nat.cast_zero, sub_zero]
     exact Nat.cast_injective hcast
 
-/-- **Constrained piecewise-linear MRDP on power sets** (Section 3.5, Equation `(7)`):
+/-- **Constrained piecewise-linear MRDP on power sets** (Section 3.5, Equation `(8)`):
 when a subset-cardinality dependent grading function `F(w) = φ(|w|)` satisfies
 prespecified knot values `φ(n_k) = M_k` for `0 = n_0 < n_1 < ... < n_K = n` and
 `M_0 < M_1 < ... < M_K`, `powersetGeneralEntropy F` is bounded above by the sum of
@@ -830,6 +831,7 @@ theorem powerset_cardDependent_constrained_max {X : Type*} [Fintype X] [Decidabl
 /-! ### Section 3.6: Partition-induced Grading Functions and Group-Testing -/
 
 /-- The partition-induced grading function $F(v) = \sum_{s \in v} f(s)$ on `Finset S`. -/
+@[expose]
 def partitionInducedGF {S : Type*} (f : S → ℝ) (v : Finset S) : ℝ :=
   ∑ s ∈ v, f s
 
@@ -868,7 +870,7 @@ theorem chainRelDiv_partitionInducedGF_permChain {S : Type*} [Fintype S] [Decida
   simp only [chainRelDiv_def, hinc]
   rw [Equiv.sum_comp e (fun s ↦ f s * Real.log (f s / g s))]
 
-/-- **Partition-induced Relative Divergence** (Section 3.6, Equation `(8)`):
+/-- **Partition-induced Relative Divergence** (Section 3.6, Equation `(9)`):
 $\mathcal{D}(F \Vert G)\vert_{2^S} = -\sum_{s \in S} f(s) \ln(f(s) / g(s))$. -/
 theorem powersetRelDiv_partitionInducedGF {S : Type*} [Fintype S] [DecidableEq S]
     (f g : S → ℝ) :
@@ -888,7 +890,7 @@ theorem powersetRelDiv_partitionInducedGF {S : Type*} [Fintype S] [DecidableEq S
       exact ⟨(Fintype.equivFin S).symm, chainRelDiv_partitionInducedGF_permChain f g _⟩
   rw [hrange, csInf_singleton]
 
-/-- **Partition Entropy** (Section 3.6, Equation `(9)`): when `g ≡ 1`,
+/-- **Partition Entropy** (Section 3.6, Equation `(10)`): when `g ≡ 1`,
 `partitionInducedGF g = powersetCardGF`, so General Entropy equals
 $-\sum_{s \in S} f(s) \ln f(s)$. -/
 theorem powersetGeneralEntropy_partitionInducedGF {S : Type*} [Fintype S] [DecidableEq S]

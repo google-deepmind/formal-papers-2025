@@ -1,5 +1,7 @@
 # Local Identifiability of a Parameter Function in a System of Differential Equations (`arXiv:2512.22053v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of V. S. Shalgin (В. С. Шалгин), *"Local identifiability of a parameter function in a system of differential equations"* (*"Локальная идентифицируемость параметра-функции в системе дифференциальных уравнений"*), `arXiv:2512.22053v1` (submitted 2025-12-26).
 
 ## Formalization Notes

@@ -1,5 +1,7 @@
 # Online Convex Optimization for Coordinated Long-Term and Short-Term Isolated Microgrid Dispatch
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical models, propositions, and dynamic regret analysis in:
 
 > Ning Qi, Yousuf Baker, Bolun Xu, *Online Convex Optimization for Coordinated Long-Term and
@@ -10,7 +12,7 @@ All valid models, Proposition 1, Appendix A, Appendix B component bounds, and un
 overall regret bounds are formalized unconditionally under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`). Literal Theorem 1 does not hold as stated and is formally
 refuted under those same axioms, alongside stepsize-rescaled sublinear recovery; see
-**Refuted Key Results** and **Formalization Notes** below.
+**Formalization Notes** below.
 
 ## Source & Attribution
 
@@ -43,7 +45,12 @@ refuted under those same axioms, alongside stepsize-rescaled sublinear recovery;
   case studies) and Section VI (`OCO.tex:557–568`, prose conclusion) contain empirical simulation
   tables/plots and discussion prose with no additional mathematical theorems.
 
-## Refuted Key Results
+## Formalization Notes
+
+Several discrepancies were identified in `OCO.tex`
+(`arXiv:2507.02636v2`): literal Theorem 1 (`OCO.tex:294, 315–332`) does not hold as stated
+(requiring stepsize rescaling and $c_\theta < c$, $c + c_\theta < 1$ to recover sublinear dynamic
+regret), while the remaining component and index discrepancies are locally repairable:
 
 - **Theorem 1 (Eqs. (8)–(9), `OCO.tex:294, 315–332`, `arXiv:2507.02636v2`) — Unsatisfiability of
   a `T`-independent subgradient bound**:
@@ -74,30 +81,14 @@ refuted under those same axioms, alongside stepsize-rescaled sublinear recovery;
   per-horizon optimized $\alpha_0$ remains $\Omega(T)$ for $c \ge 1/2$), and
   `Papers.arxiv_2507_02636.erratum_theorem1_exponent_counterexample` (the literal
   $\mathcal{O}(T^{1 - c/2})$ rate fails for every feature dimension $\iota > 0$).
-**Downstream results depending on refuted Theorem 1 (`OCO.tex:315–332`):**
-None (Theorem 1 is the final theorem of the paper; the literal scheduled bound in Eq. (10)
-is refuted and replaced by the uniform un-substituted Appendix B combined bound
-(`OCO.tex:735–737`) in `Papers.arxiv_2507_02636.theorem1_overall_regret_bound` and
-`Papers.arxiv_2507_02636.theorem1_overall_regret_bound_rescaled`, and sublinear regret is
-recovered under the modified schedule $\theta = \theta_0 T^{c_\theta}$ with $0 < c_\theta < c$,
-$c + c_\theta < 1$ and $1/s$-rescaled stepsizes in
-`Papers.arxiv_2507_02636.theorem1_rescaled_schedule_dynamic_regret`).
-
-## Formalization Notes
-
-Several discrepancies were identified in `OCO.tex`
-(`arXiv:2507.02636v2`): literal Theorem 1 (`OCO.tex:294, 315–332`) fails as stated for the
-structural reasons documented under **Refuted Key Results** above—proved via
-`Papers.arxiv_2507_02636.erratum_theorem1_subgrad_incompatible_with_penalty`,
-`Papers.arxiv_2507_02636.erratum_theorem1_subgrad_incompatible_with_schedule`,
-`Papers.arxiv_2507_02636.erratum_theorem1_witness_unsatisfiable_for_large_T`,
-`Papers.arxiv_2507_02636.theorem1_literal_standing_nonvacuity`,
-`Papers.arxiv_2507_02636.theorem1_literal_schedule_refutation`,
-`Papers.arxiv_2507_02636.erratum_theorem1_oco_bound_superlinear_of_unrescaled`,
-`Papers.arxiv_2507_02636.erratum_theorem1_rescaled_oco_bound_fails_for_c_ge_half`, and
-`Papers.arxiv_2507_02636.erratum_theorem1_exponent_counterexample` (requiring stepsize rescaling
-and $c_\theta < c$, $c + c_\theta < 1$ to recover sublinear dynamic regret)—while the remaining
-component and index discrepancies are locally repairable:
+  There are no downstream results depending on Theorem 1 (`OCO.tex:315–332`), as it is the final
+  theorem of the paper; the literal scheduled bound in Eq. (10) is replaced by the uniform
+  un-substituted Appendix B combined bound (`OCO.tex:735–737`) in
+  `Papers.arxiv_2507_02636.theorem1_overall_regret_bound` and
+  `Papers.arxiv_2507_02636.theorem1_overall_regret_bound_rescaled`, and sublinear regret is
+  recovered under the modified schedule $\theta = \theta_0 T^{c_\theta}$ with $0 < c_\theta < c$,
+  $c + c_\theta < 1$ and $1/s$-rescaled stepsizes in
+  `Papers.arxiv_2507_02636.theorem1_rescaled_schedule_dynamic_regret`.
 
 1. **Kernel regression exponent in Theorem 1 (`OCO.tex:328`, `arXiv:2507.02636v2`)**: Substituting
    the parameter schedule $S = S_0 T^c$ (Eq. (9), `OCO.tex:323`) into the kernel regression term

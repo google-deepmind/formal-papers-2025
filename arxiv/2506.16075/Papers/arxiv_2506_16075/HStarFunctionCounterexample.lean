@@ -18,7 +18,7 @@ public import Papers.arxiv_2506_16075.HStarClosedMaps
 
 This module formalizes a finite counterexample refuting Theorem 2.5 of Neeraj Kumar Tomar,
 M. C. Sharma, and Amit Ujlayan, *H\*-Normal Spaces and Some Related Functions*
-(`arXiv:2506.16075v1`, Section 2, `main.tex` lines 411–439):
+(`arXiv:2506.16075v2`, Section 2, `main.tex` lines 411–439):
 
 1. **Domain space (`fin4TwoSierpinskiTopology`)**: the four-point topology on `Fin 4` consisting
    of two disjoint Sierpiński components `{0, 1}` (with `{0}` open) and `{2, 3}` (with `{2}` open),
@@ -55,7 +55,7 @@ M. C. Sharma, and Amit Ujlayan, *H\*-Normal Spaces and Some Related Functions*
 
 ## Source correspondence
 
-- `arXiv:2506.16075v1`, Section 2, Theorem 2.5 (`main.tex` lines 411–439):
+- `arXiv:2506.16075v2`, Section 2, Theorem 2.5 (`main.tex` lines 411–439):
   refuted via `fin4TwoSierpinskiTopology`, `phiTwoSierpinskiToVee`,
   `not_isHStarNormalSpace_of_continuous_stronglyHStarOpen_almostHStarIrresolute`, and
   `theorem25_hypotheses_nonvacuous`.

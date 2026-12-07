@@ -1,14 +1,16 @@
 # Rough Sets Semantics for the Three-Valued Extension of First-Order Priest's da Costa Logic
 
-Lean 4 formalization of José Luis Castiglioni and Rodolfo C. Ertola-Biraben, *"Rough sets semantics for the three-valued extension of first-order Priest's da Costa logic"* (`arXiv:2505.09302v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of José Luis Castiglioni and Rodolfo C. Ertola-Biraben, *"Rough sets semantics for the three-valued extension of first-order Priest's da Costa logic"* (`arXiv:2505.09302v2`).
 
 ## Formalization Notes
 
-The notes below record mathematical statement discrepancies observed while formalizing the compiled LaTeX source `Rough_sets_semantics_for_a_three-valued_logic.tex` (`arXiv:2505.09302v1`, lines 1–1068).
+The notes below record mathematical statement discrepancies observed while formalizing the compiled LaTeX source `Rough_sets_semantics_for_a_three-valued_logic.tex` (`arXiv:2505.09302v2`, lines 1–1068).
 
 ### 1. Non-surjective assignments in the associated rough interpretation (Section 5, Definition 11, lines 910–929)
 
-- **Source location**: `Rough_sets_semantics_for_a_three-valued_logic.tex` (`arXiv:2505.09302v1`), Section 5, Definition 11 (lines 910–929) and Proposition 4 (lines 934–975).
+- **Source location**: `Rough_sets_semantics_for_a_three-valued_logic.tex` (`arXiv:2505.09302v2`), Section 5, Definition 11 (lines 910–929) and Proposition 4 (lines 934–975).
 - **Description**: Given a two-node Kripke model $\mathbf{K} = (K, \leq, U, \rho, e)$ with $(K, \leq) = \{1 < \frac{1}{2}\}$, Definition 11 defines the associated rough interpretation $\mathcal{I}_{\mathbf{K}}$ on $U' = U \times \{0,1\}$ with $(u,\varepsilon)\,\theta\,(v,\varepsilon') \iff u = v$, $f(x) = (e(x), 0)$, and
   $$R^{\sigma} := \bigl\{((e(x_1), 0), \dots, (e(x_n), 0)) : (e(x_1), \dots, e(x_n)) \in R^\rho_{\frac{1}{2}}\bigr\} \cup \bigl\{((e(x_1), \varepsilon_1), \dots, (e(x_n), \varepsilon_n)) : (e(x_1), \dots, e(x_n)) \in R^\rho_1 \text{ and } \varepsilon_i \in \{0,1\}\bigr\}.$$
   Writing tuples inside $R^{\sigma}$ strictly in terms of $(e(x_1), \dots, e(x_n))$ restricts $R^{\sigma}$ to tuples whose first coordinates lie in the image $\mathrm{im}(e) \subseteq U$. When the assignment $e : \mathrm{Var} \to U$ is not surjective (for instance, when the set of variables is smaller than $U$, or when $e$ is a constant assignment), quantifier evaluation in Proposition 4 (lines 965–974) quantifies over all elements $a \in U$ and $(a, \varepsilon) \in U \times \{0,1\}$, including elements $a \notin \mathrm{im}(e)$. For such $a$, $(a, \varepsilon)$ cannot appear in $R^{\sigma}$ under the image-restricted definition even when $a \in R^\rho_{\frac{1}{2}}$, causing Proposition 4 to fail for existentially or universally quantified formulas.
@@ -22,14 +24,14 @@ The notes below record mathematical statement discrepancies observed while forma
 - **Title**: *Rough sets semantics for the three-valued extension of first-order Priest's da Costa logic*
 - **Author(s)**: José Luis Castiglioni, Rodolfo C. Ertola-Biraben
 - **Copyright**: Copyright © 2025 José Luis Castiglioni, Rodolfo C. Ertola-Biraben (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.09302 (`arXiv:2505.09302v1`); arXiv math.LO (2025)
+- **Source**: https://arxiv.org/abs/2505.09302 (`arXiv:2505.09302v2`); arXiv math.LO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This formalization covers the compiled mathematical content of `Rough_sets_semantics_for_a_three-valued_logic.tex` (`arXiv:2505.09302v1`, Sections 1–5, lines 1–1068) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`):
+This formalization covers the compiled mathematical content of `Rough_sets_semantics_for_a_three-valued_logic.tex` (`arXiv:2505.09302v2`, Sections 1–5, lines 1–1068) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **First-order logic $\mathbf{ID}_3$ and modality calculus (Section 2 & Section 3.2)**:
    - Gentzen natural deduction (`FinDerives`, `Derives`) over conjunction, disjunction, intuitionistic negation $\neg$, dual intuitionistic negation $D$ (`dualNegIntro`, `dualNegElim`), Stone (`stone`), co-Stone (`coStone`), Regularity (`reg`), and first-order quantifiers (`allIntro`, `allElim`, `exIntro`, `exElim`), together with the constant-domain and `[MCTN]` principles (`dualNegOr`, `constDomain`, `doubleNegShift`, `dualNegShift`) proved constructively from Section 2's rules alone.

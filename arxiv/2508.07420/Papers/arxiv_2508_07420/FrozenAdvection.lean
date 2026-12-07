@@ -12,6 +12,9 @@ module
 
 public import Papers.arxiv_2508_07420.Defs
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.InnerProductSpace.Dual
+import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
+import Mathlib.Analysis.Normed.Module.WeakDual
 import Mathlib.Analysis.Normed.Operator.Compact.Basic
 import Mathlib.Order.Hom.Set
 import Mathlib.Topology.MetricSpace.Contracting
@@ -45,9 +48,12 @@ nonlinear elliptic subproblem (`eq:fixed-point-argument`) from Appendix A of Jav
 
 ## Formalization Notes
 
-* For general $f \in H^{-1}(\Omega)$ in `arXiv:2508.07420v1`, existence of a weak solution in
-  $\mathcal{Z}$ requires linear coercivity of $B$ (`IsLinearlyCoercive B`); see `WellPosedness`
-  and `README.md#formalization-notes`.
+* For general $f \in H^{-1}(\Omega)$ and arbitrary sign-changing $L^2(\Omega)$ data in
+  `arXiv:2508.07420v1`, existence of weak solutions in $\mathcal{Z}$ uses linear coercivity
+  (`IsLinearlyCoercive B`) of $B$ on $\mathbb{R}$ (which holds for `decompCapB` via its `arctan`
+  negative-argument extension), while uniqueness in $\mathcal{Z}$ holds on every `IsSplittingPair`
+  without assuming global strict monotonicity `StrictMono B`; see `WellPosedness` and
+  `README.md#formalization-notes`.
 -/
 
 public section
@@ -58,6 +64,141 @@ open Bornology Filter InnerProductSpace MeasureTheory Metric Set TopologicalSpac
 open scoped ENNReal NNReal RealInnerProductSpace Topology
 
 attribute [local instance] W1p0.instNormedAddCommGroup W1p0.instInnerProductSpace
+
+/-- Inner-product decomposition on $H^1_0(\Omega)$ into $L^2$ values and weak gradients. -/
+theorem inner_h10_eq {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))} (w₁ w₂ : H10Space Ω) :
+    ⟪w₁, w₂⟫_ℝ = ⟪h10Value w₁, h10Value w₂⟫_ℝ + ⟪h10Grad w₁, h10Grad w₂⟫_ℝ := by
+  have h0 : ‖w₁ + w₂‖ ^ 2 = ‖h10Value w₁ + h10Value w₂‖ ^ 2 + ‖h10Grad w₁ + h10Grad w₂‖ ^ 2 := by
+    rw [← h10Value_add, ← h10Grad_add]
+    exact norm_h10_sq_eq (w₁ + w₂)
+  have h1 := norm_add_sq_real w₁ w₂
+  have h2 := norm_add_sq_real (h10Value w₁) (h10Value w₂)
+  have h3 := norm_add_sq_real (h10Grad w₁) (h10Grad w₂)
+  have h4 : ‖w₁‖ ^ 2 = ‖h10Value w₁‖ ^ 2 + ‖h10Grad w₁‖ ^ 2 := norm_h10_sq_eq w₁
+  have h5 : ‖w₂‖ ^ 2 = ‖h10Value w₂‖ ^ 2 + ‖h10Grad w₂‖ ^ 2 := norm_h10_sq_eq w₂
+  linarith
+
+/-- Any norm-bounded sequence in a real Hilbert space has a weakly convergent subsequence. -/
+theorem exists_weakly_convergent_subseq_hilbert {H : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    (x : ℕ → H) {R : ℝ} (hx : ∀ k, ‖x k‖ ≤ R) :
+    ∃ (x₀ : H) (ns : ℕ → ℕ), StrictMono ns ∧
+      ∀ y : H, Tendsto (fun j ↦ ⟪x (ns j), y⟫_ℝ) atTop (nhds ⟪x₀, y⟫_ℝ) := by
+  let S : Submodule ℝ H := Submodule.span ℝ (Set.range x)
+  have hS_sep : TopologicalSpace.IsSeparable (S : Set H) :=
+    (Set.countable_range x).isSeparable.span
+  let V := S.topologicalClosure
+  have hV_sep : SeparableSpace V := hS_sep.closure.separableSpace
+  have hV_complete : CompleteSpace V := S.isClosed_topologicalClosure.completeSpace_coe
+  let xV : ℕ → V := fun k ↦ ⟨x k, S.le_topologicalClosure (Submodule.subset_span ⟨k, rfl⟩)⟩
+  let toW : V → WeakDual ℝ V := fun v ↦ StrongDual.toWeakDual (InnerProductSpace.toDual ℝ V v)
+  have hball : ∀ k, toW (xV k) ∈
+      WeakDual.toStrongDual ⁻¹' Metric.closedBall (0 : StrongDual ℝ V) R := fun k ↦ by
+    rw [Set.mem_preimage, Metric.mem_closedBall, dist_zero_right]
+    change ‖InnerProductSpace.toDual ℝ V (xV k)‖ ≤ R
+    rw [LinearIsometryEquiv.norm_map]
+    exact hx k
+  obtain ⟨φ₀, -, ns, hns, hφ₀⟩ :=
+    (WeakDual.isSeqCompact_closedBall ℝ V (0 : StrongDual ℝ V) R) hball
+  let v₀ : V := (InnerProductSpace.toDual ℝ V).symm (WeakDual.toStrongDual φ₀)
+  refine ⟨(v₀ : H), ns, hns, fun y ↦ ?_⟩
+  let py : V := ⟨V.starProjection y, Submodule.starProjection_apply_mem V y⟩
+  have h_orth : ∀ k, ⟪x (ns k), y - (py : H)⟫_ℝ = 0 := fun k ↦ by
+    change ⟪x (ns k), y - V.starProjection y⟫_ℝ = 0
+    exact Submodule.sub_starProjection_mem_orthogonal y (x (ns k)) (xV (ns k)).property
+  have h_orth0 : ⟪(v₀ : H), y - (py : H)⟫_ℝ = 0 := by
+    change ⟪(v₀ : H), y - V.starProjection y⟫_ℝ = 0
+    exact Submodule.sub_starProjection_mem_orthogonal y (v₀ : H) v₀.property
+  have hmain :
+      Tendsto (fun j ↦ ⟪x (ns j), (py : H)⟫_ℝ) atTop (nhds ⟪(v₀ : H), (py : H)⟫_ℝ) := by
+    have heval := (WeakDual.eval_continuous py).continuousAt.tendsto.comp hφ₀
+    have h1 : ∀ j, (toW (xV (ns j))) py = ⟪x (ns j), (py : H)⟫_ℝ := fun j ↦ rfl
+    have h2 : φ₀ py = ⟪(v₀ : H), (py : H)⟫_ℝ := by
+      have happ := congrArg (fun f : StrongDual ℝ V ↦ f py)
+        ((InnerProductSpace.toDual ℝ V).apply_symm_apply (WeakDual.toStrongDual φ₀))
+      exact happ.symm
+    simpa [h2] using heval.congr fun j ↦ h1 j
+  have heq : ∀ j, ⟪x (ns j), y⟫_ℝ = ⟪x (ns j), (py : H)⟫_ℝ := fun j ↦ by
+    have := inner_add_right (𝕜 := ℝ) (x (ns j)) (py : H) (y - (py : H))
+    rw [add_sub_cancel, h_orth j, add_zero] at this; exact this
+  have heq0 : ⟪(v₀ : H), y⟫_ℝ = ⟪(v₀ : H), (py : H)⟫_ℝ := by
+    have := inner_add_right (𝕜 := ℝ) (v₀ : H) (py : H) (y - (py : H))
+    rw [add_sub_cancel, h_orth0, add_zero] at this; exact this
+  simpa [heq0] using hmain.congr fun j ↦ (heq j).symm
+
+/-- Minty identification for maximal monotone $(b, B)$: if $\langle u_0 - b(r), w_0 - B(r) \rangle
+\ge 0$ for all $r \in L^2(\Omega)$, then $u_0 = b(s_0)$ and $w_0 = B(s_0)$ for
+$s_0 = (b + B)^{-1}(u_0 + w_0)$. -/
+theorem exists_sLim_of_monotone_pairs {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
+    {ω : EReal} {Φ b B : ℝ → ℝ} (hsplit : IsSplittingPair ω Φ b B) {u₀ w₀ : L2Space Ω}
+    (hminty : ∀ r : L2Space Ω, 0 ≤ ⟪u₀ - liftL2Scalar b r, w₀ - liftL2Scalar B r⟫_ℝ) :
+    ∃ s₀ : L2Space Ω, u₀ = liftL2Scalar b s₀ ∧ w₀ = liftL2Scalar B s₀ := by
+  let σ : ℝ → ℝ := fun r ↦ b r + B r
+  have hσ_sub_ge : ∀ r₁ r₂ : ℝ, r₂ ≤ r₁ → r₁ - r₂ ≤ σ r₁ - σ r₂ := fun r₁ r₂ hr ↦ by
+    rcases eq_or_lt_of_le hr with rfl | hlt
+    · simp
+    · have hq := hsplit.one_le_diffQuot_b_add_diffQuot_B r₁ r₂
+      rw [diffQuot_of_ne b hlt.ne', diffQuot_of_ne B hlt.ne'] at hq
+      have hdiv : (σ r₁ - σ r₂) / (r₁ - r₂) =
+          (b r₁ - b r₂) / (r₁ - r₂) + (B r₁ - B r₂) / (r₁ - r₂) := by
+        dsimp [σ]; ring
+      rw [← hdiv, le_div_iff₀ (sub_pos.mpr hlt)] at hq
+      linarith
+  have hσ_surj : Function.Surjective σ := fun y ↦ by
+    let R : ℝ := |y|
+    have hBR : y ≤ σ R := by
+      have h1 := hσ_sub_ge R 0 (abs_nonneg y)
+      dsimp [σ] at h1 ⊢; rw [hsplit.b_zero, hsplit.B_zero] at h1
+      linarith [le_abs_self y]
+    have hBnR : σ (-R) ≤ y := by
+      have h1 := hσ_sub_ge 0 (-R) (by linarith [abs_nonneg y])
+      dsimp [σ] at h1 ⊢; rw [hsplit.b_zero, hsplit.B_zero] at h1
+      linarith [neg_abs_le y]
+    exact Exists.imp (fun _ hr ↦ hr.2) (intermediate_value_Icc (by linarith [abs_nonneg y] : -R ≤ R)
+      (hsplit.contDiff_b.continuous.add hsplit.contDiff_B.continuous).continuousOn ⟨hBnR, hBR⟩)
+  let eσ : ℝ ≃o ℝ := StrictMono.orderIsoOfSurjective σ hsplit.strictMono_add hσ_surj
+  have heσ_zero : eσ.symm 0 = 0 := eσ.injective (by
+    rw [eσ.apply_symm_apply]; simp [eσ, σ, hsplit.b_zero, hsplit.B_zero])
+  have heσ_lip : LipschitzWith 1 eσ.symm := by
+    refine LipschitzWith.of_dist_le_mul fun z₁ z₂ ↦ ?_
+    rw [Real.dist_eq, Real.dist_eq, NNReal.coe_one, one_mul]
+    rcases le_total (eσ.symm z₂) (eσ.symm z₁) with h | h
+    · have hsub := hσ_sub_ge (eσ.symm z₁) (eσ.symm z₂) h
+      rw [show σ (eσ.symm z₁) = z₁ from eσ.apply_symm_apply z₁,
+        show σ (eσ.symm z₂) = z₂ from eσ.apply_symm_apply z₂] at hsub
+      rw [abs_of_nonneg (sub_nonneg.mpr h)]
+      exact hsub.trans (le_abs_self _)
+    · have hsub := hσ_sub_ge (eσ.symm z₂) (eσ.symm z₁) h
+      rw [show σ (eσ.symm z₂) = z₂ from eσ.apply_symm_apply z₂,
+        show σ (eσ.symm z₁) = z₁ from eσ.apply_symm_apply z₁] at hsub
+      rw [abs_sub_comm (eσ.symm z₁), abs_of_nonneg (sub_nonneg.mpr h), abs_sub_comm z₁ z₂]
+      exact hsub.trans (le_abs_self _)
+  let s₀ : L2Space Ω := liftL2Scalar eσ.symm (u₀ + w₀)
+  have hsum_eq : u₀ - liftL2Scalar b s₀ = -(w₀ - liftL2Scalar B s₀) := by
+    ext1
+    filter_upwards [Lp.coeFn_sub u₀ (liftL2Scalar b s₀),
+      Lp.coeFn_neg (w₀ - liftL2Scalar B s₀),
+      Lp.coeFn_sub w₀ (liftL2Scalar B s₀),
+      Lp.coeFn_add u₀ w₀,
+      coeFn_liftL2Scalar_of_lipschitz_zero hsplit.lipschitzWith_b hsplit.b_zero s₀,
+      coeFn_liftL2Scalar_of_lipschitz_zero hsplit.lipschitzWith_B hsplit.B_zero s₀,
+      coeFn_liftL2Scalar_of_lipschitz_zero heσ_lip heσ_zero (u₀ + w₀)]
+      with x h1 h2 h3 h4 hb hB hs
+    have hσ_app : b (s₀ x) + B (s₀ x) = u₀ x + w₀ x := by
+      rw [hs, h4, Pi.add_apply]
+      exact eσ.apply_symm_apply (u₀ x + w₀ x)
+    rw [h1, Pi.sub_apply, hb, h2, Pi.neg_apply, h3, Pi.sub_apply, hB]
+    linarith
+  have hnorm_sq : ‖w₀ - liftL2Scalar B s₀‖ ^ 2 ≤ 0 := by
+    have hm := hminty s₀
+    rw [hsum_eq, inner_neg_left, real_inner_self_eq_norm_sq] at hm
+    linarith
+  have hw_eq : w₀ = liftL2Scalar B s₀ :=
+    sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp (le_antisymm hnorm_sq (sq_nonneg _))))
+  have hu_eq : u₀ = liftL2Scalar b s₀ := by
+    rw [hw_eq, sub_self, neg_zero, sub_eq_zero] at hsum_eq
+    exact hsum_eq
+  exact ⟨s₀, hu_eq, hw_eq⟩
 
 section WeightedElliptic
 
@@ -190,8 +331,7 @@ noncomputable def mulWeightL2CLM {c M : ℝ} {L : EuclideanSpace ℝ (Fin d) →
 @[simp]
 theorem mulWeightL2CLM_apply {c M : ℝ} {L : EuclideanSpace ℝ (Fin d) → ℝ}
     (hL : IsPosBoundedWeight Ω c M L) (s : L2Space Ω) :
-    mulWeightL2CLM hL s = mulWeightL2 L s := by
-  unfold mulWeightL2CLM; rfl
+    mulWeightL2CLM hL s = mulWeightL2 L s := by rfl
 
 theorem inner_mulWeightL2_self_ge {c M : ℝ} {L : EuclideanSpace ℝ (Fin d) → ℝ}
     (hL : IsPosBoundedWeight Ω c M L) (s : L2Space Ω) :
@@ -305,13 +445,13 @@ theorem continuous_liftL2Vec {G : ℝ → EuclideanSpace ℝ (Fin d)} {K : ℝ�
 /-- Strict monotonicity of $B$ makes the scalar Nemytskii lift $s \mapsto B \circ s$ injective on
 $L^2(\Omega)$. -/
 theorem eq_of_liftL2Scalar_B_eq {ω : EReal} {Φ b B : ℝ → ℝ}
-    (hsplit : IsSplittingPair ω Φ b B) {s₁ s₂ : L2Space Ω}
+    (hsplit : IsSplittingPair ω Φ b B) (hB_mono : StrictMono B) {s₁ s₂ : L2Space Ω}
     (hEq : liftL2Scalar B s₁ = liftL2Scalar B s₂) : s₁ = s₂ := by
   ext1; have h12 : (liftL2Scalar B s₁ : _ → ℝ) =ᵐ[DomainMeasure Ω] liftL2Scalar B s₂ := by rw [hEq]
   filter_upwards [coeFn_liftL2Scalar_of_lipschitz_zero hsplit.lipschitzWith_B hsplit.B_zero s₁,
     coeFn_liftL2Scalar_of_lipschitz_zero hsplit.lipschitzWith_B hsplit.B_zero s₂, h12]
     with x hx1 hx2 hx12
-  exact hsplit.strictMono_B.injective (hx1.symm.trans (hx12.trans hx2))
+  exact hB_mono.injective (hx1.symm.trans (hx12.trans hx2))
 
 private theorem abs_B_le_abs_BPert {ω : EReal} {Φ b B : ℝ → ℝ}
     (hsplit : IsSplittingPair ω Φ b B) {δ : ℝ} (hδ : 0 ≤ δ) (r : ℝ) : |B r| ≤ |B r + δ * r| := by
@@ -343,37 +483,46 @@ private theorem surjective_BPert {ω : EReal} {Φ b B : ℝ → ℝ}
     (hsplit.contDiff_B.continuous.add (continuous_const.mul continuous_id)).continuousOn
     ⟨hBnR_le, hBR_ge⟩)
 
+private theorem strictMono_BPert_of_strictMono {B : ℝ → ℝ} (hB_mono : StrictMono B)
+    {δ : ℝ} (hδ : 0 ≤ δ) : StrictMono (fun r ↦ B r + δ * r) :=
+  fun _ _ hr ↦ by linarith [hB_mono hr, mul_le_mul_of_nonneg_left hr.le hδ]
+
+private theorem strictMono_BPert_of_pos {ω : EReal} {Φ b B : ℝ → ℝ}
+    (hsplit : IsSplittingPair ω Φ b B) {δ : ℝ} (hδ : 0 < δ) :
+    StrictMono (fun r ↦ B r + δ * r) :=
+  fun _ _ hr ↦ by linarith [hsplit.monotone_B hr.le, mul_lt_mul_of_pos_left hr hδ]
+
 private noncomputable def bPertOrderIso {ω : EReal} {Φ b B : ℝ → ℝ}
     (hsplit : IsSplittingPair ω Φ b B) (hcoerc : IsLinearlyCoercive B)
-    {δ : ℝ} (hδ : 0 ≤ δ) : ℝ ≃o ℝ :=
-  StrictMono.orderIsoOfSurjective (fun r ↦ B r + δ * r)
-    (fun _ _ hr ↦ by linarith [hsplit.strictMono_B hr, mul_le_mul_of_nonneg_left hr.le hδ])
-    (surjective_BPert hsplit hcoerc hδ)
+    {δ : ℝ} (hδ : 0 ≤ δ) (hmono : StrictMono (fun r ↦ B r + δ * r)) : ℝ ≃o ℝ :=
+  StrictMono.orderIsoOfSurjective (fun r ↦ B r + δ * r) hmono (surjective_BPert hsplit hcoerc hδ)
 
 private theorem bPertOrderIso_apply {ω : EReal} {Φ b B : ℝ → ℝ} (hsplit : IsSplittingPair ω Φ b B)
-    (hcoerc : IsLinearlyCoercive B) {δ : ℝ} (hδ : 0 ≤ δ) (r : ℝ) :
-    bPertOrderIso hsplit hcoerc hδ r = B r + δ * r := rfl
+    (hcoerc : IsLinearlyCoercive B) {δ : ℝ} (hδ : 0 ≤ δ)
+    (hmono : StrictMono (fun r ↦ B r + δ * r)) (r : ℝ) :
+    bPertOrderIso hsplit hcoerc hδ hmono r = B r + δ * r := rfl
 
 private theorem continuous_bPertOrderIso_symm {ω : EReal} {Φ b B : ℝ → ℝ}
-    (hsplit : IsSplittingPair ω Φ b B) (hcoerc : IsLinearlyCoercive B) {δ : ℝ} (hδ : 0 ≤ δ) :
-    Continuous (bPertOrderIso hsplit hcoerc hδ).symm :=
-  (bPertOrderIso hsplit hcoerc hδ).toHomeomorph.symm.continuous
+    (hsplit : IsSplittingPair ω Φ b B) (hcoerc : IsLinearlyCoercive B)
+    {δ : ℝ} (hδ : 0 ≤ δ) (hmono : StrictMono (fun r ↦ B r + δ * r)) :
+    Continuous (bPertOrderIso hsplit hcoerc hδ hmono).symm :=
+  (bPertOrderIso hsplit hcoerc hδ hmono).toHomeomorph.symm.continuous
 
 private theorem abs_bPertOrderIso_symm_le {ω : EReal} {Φ b B : ℝ → ℝ}
     (hsplit : IsSplittingPair ω Φ b B) {c_B C_B : ℝ} (hc_B : 0 < c_B)
     (hB_lb : ∀ r : ℝ, c_B * |r| - C_B ≤ |B r|) (hcoerc : IsLinearlyCoercive B)
-    {δ : ℝ} (hδ : 0 ≤ δ) (y : ℝ) :
-    |(bPertOrderIso hsplit hcoerc hδ).symm y| ≤ (|y| + C_B) / c_B := by
-  let r := (bPertOrderIso hsplit hcoerc hδ).symm y
-  have hy : B r + δ * r = y := (bPertOrderIso hsplit hcoerc hδ).apply_symm_apply y
+    {δ : ℝ} (hδ : 0 ≤ δ) (hmono : StrictMono (fun r ↦ B r + δ * r)) (y : ℝ) :
+    |(bPertOrderIso hsplit hcoerc hδ hmono).symm y| ≤ (|y| + C_B) / c_B := by
+  let r := (bPertOrderIso hsplit hcoerc hδ hmono).symm y
+  have hy : B r + δ * r = y := (bPertOrderIso hsplit hcoerc hδ hmono).apply_symm_apply y
   have h1 := (hB_lb r).trans ((abs_B_le_abs_BPert hsplit hδ r).trans_eq (by rw [hy]))
   rw [le_div_iff₀ hc_B]; linarith
 
 private theorem memLp_bPertOrderIso_symm {ω : EReal} {Φ b B : ℝ → ℝ}
     (hΩ_bdd : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
     (hsplit : IsSplittingPair ω Φ b B) (hcoerc : IsLinearlyCoercive B)
-    {δ : ℝ} (hδ : 0 ≤ δ) (y : L2Space Ω) :
-    MemLp (fun x ↦ (bPertOrderIso hsplit hcoerc hδ).symm (y x)) 2 (DomainMeasure Ω) := by
+    {δ : ℝ} (hδ : 0 ≤ δ) (hmono : StrictMono (fun r ↦ B r + δ * r)) (y : L2Space Ω) :
+    MemLp (fun x ↦ (bPertOrderIso hsplit hcoerc hδ hmono).symm (y x)) 2 (DomainMeasure Ω) := by
   have : IsFiniteMeasure (DomainMeasure Ω) := isFiniteMeasure_domainMeasure hΩ_bdd
   obtain ⟨c_B, hc_B, C_B, _, hB_lb⟩ := (isLinearlyCoercive_iff B).mp hcoerc
   have hdom : MemLp (fun x ↦ (|y x| + C_B) / c_B) 2 (DomainMeasure Ω) := by
@@ -382,22 +531,29 @@ private theorem memLp_bPertOrderIso_symm {ω : EReal} {Φ b B : ℝ → ℝ}
         |>.comp_aestronglyMeasurable (Lp.aestronglyMeasurable y)) ?_
     filter_upwards with x; simp only [Pi.add_apply, Real.norm_eq_abs]; congr 1; ring
   refine MemLp.of_le_mul hdom
-    ((continuous_bPertOrderIso_symm hsplit hcoerc hδ).comp_aestronglyMeasurable
+    ((continuous_bPertOrderIso_symm hsplit hcoerc hδ hmono).comp_aestronglyMeasurable
       (Lp.aestronglyMeasurable y)) (c := 1) ?_
   filter_upwards with x; rw [one_mul, Real.norm_eq_abs, Real.norm_eq_abs]
-  exact (abs_bPertOrderIso_symm_le hsplit hc_B hB_lb hcoerc hδ (y x)).trans (le_abs_self _)
+  exact (abs_bPertOrderIso_symm_le hsplit hc_B hB_lb hcoerc hδ hmono (y x)).trans (le_abs_self _)
 
 private theorem tendsto_liftL2Scalar_bPertOrderIso_symm {ω : EReal} {Φ b B : ℝ → ℝ}
     (hΩ_bdd : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
-    (hsplit : IsSplittingPair ω Φ b B) (hcoerc : IsLinearlyCoercive B)
+    (hsplit : IsSplittingPair ω Φ b B) (hB_mono : StrictMono B) (hcoerc : IsLinearlyCoercive B)
     {δ : ℕ → ℝ} (hδ : ∀ k, 0 ≤ δ k) (hδ0 : Tendsto δ atTop (𝓝 0))
     {y : ℕ → L2Space Ω} {y₀ : L2Space Ω} (hy : Tendsto y atTop (𝓝 y₀)) :
-    Tendsto (fun k ↦ liftL2Scalar (bPertOrderIso hsplit hcoerc (hδ k)).symm (y k)) atTop
-      (𝓝 (liftL2Scalar (bPertOrderIso hsplit hcoerc le_rfl).symm y₀)) := by
+    Tendsto (fun k ↦ liftL2Scalar
+        (bPertOrderIso hsplit hcoerc (hδ k) (strictMono_BPert_of_strictMono hB_mono (hδ k))).symm
+        (y k)) atTop
+      (𝓝 (liftL2Scalar
+        (bPertOrderIso hsplit hcoerc le_rfl (strictMono_BPert_of_strictMono hB_mono le_rfl)).symm
+        y₀)) := by
   have : IsFiniteMeasure (DomainMeasure Ω) := isFiniteMeasure_domainMeasure hΩ_bdd
   obtain ⟨c_B, hc_B, C_B, _, hB_lb⟩ := (isLinearlyCoercive_iff B).mp hcoerc
-  let sSeq : ℕ → L2Space Ω := fun k ↦ liftL2Scalar (bPertOrderIso hsplit hcoerc (hδ k)).symm (y k)
-  let s₀ : L2Space Ω := liftL2Scalar (bPertOrderIso hsplit hcoerc le_rfl).symm y₀
+  let hmono := fun k ↦ strictMono_BPert_of_strictMono hB_mono (hδ k)
+  let hmono0 := strictMono_BPert_of_strictMono hB_mono le_rfl
+  let sSeq : ℕ → L2Space Ω :=
+    fun k ↦ liftL2Scalar (bPertOrderIso hsplit hcoerc (hδ k) (hmono k)).symm (y k)
+  let s₀ : L2Space Ω := liftL2Scalar (bPertOrderIso hsplit hcoerc le_rfl hmono0).symm y₀
   let G0 : ℝ → ℝ := fun t ↦ c_B⁻¹ * |t|
   have hG0_lip : LipschitzWith (Real.toNNReal c_B⁻¹) G0 :=
     lipschitzWith_of_abs_sub_le (inv_nonneg.mpr hc_B.le) fun t₁ t₂ ↦ by
@@ -417,10 +573,10 @@ private theorem tendsto_liftL2Scalar_bPertOrderIso_symm {ω : EReal} {Φ b B : �
   have hvitali := (tendstoInMeasure_iff_tendsto_Lp one_le_two ENNReal.ofNat_ne_top
     (fun n ↦ Lp.memLp (gLp (y (idx n)))) (Lp.memLp (gLp y₀))).mpr
       ((Lp.tendsto_Lp_iff_tendsto_eLpNorm' _ _).mp (hgLp_tendsto.comp hidx))
-  have hs_ae (k : ℕ) :=
-    coeFn_liftL2Scalar_of_memLp (memLp_bPertOrderIso_symm hΩ_bdd hsplit hcoerc (hδ k) (y k))
-  have hs0_ae :=
-    coeFn_liftL2Scalar_of_memLp (memLp_bPertOrderIso_symm hΩ_bdd hsplit hcoerc le_rfl y₀)
+  have hs_ae (k : ℕ) := coeFn_liftL2Scalar_of_memLp
+    (memLp_bPertOrderIso_symm hΩ_bdd hsplit hcoerc (hδ k) (hmono k) (y k))
+  have hs0_ae := coeFn_liftL2Scalar_of_memLp
+    (memLp_bPertOrderIso_symm hΩ_bdd hsplit hcoerc le_rfl hmono0 y₀)
   have hg_ae (v : L2Space Ω) : (gLp v : EuclideanSpace ℝ (Fin d) → ℝ) =ᵐ[DomainMeasure Ω]
       fun x ↦ (|v x| + C_B) / c_B := by
     filter_upwards [Lp.coeFn_add (liftL2Scalar G0 v) (Lp.const 2 (DomainMeasure Ω) (C_B / c_B)),
@@ -432,7 +588,7 @@ private theorem tendsto_liftL2Scalar_bPertOrderIso_symm {ω : EReal} {Φ b B : �
     filter_upwards [hs_ae (idx n), hg_ae (y (idx n))] with x hsx hgx
     rw [← ofReal_norm, ← ofReal_norm]; apply ENNReal.ofReal_le_ofReal
     rw [hsx, hgx, Real.norm_eq_abs, Real.norm_eq_abs]
-    exact (abs_bPertOrderIso_symm_le hsplit hc_B hB_lb hcoerc (hδ (idx n))
+    exact (abs_bPertOrderIso_symm_le hsplit hc_B hB_lb hcoerc (hδ (idx n)) (hmono (idx n))
       (y (idx n) x)).trans (le_abs_self _)
   have hui := hvitali.2.1.ae_mono (fun n ↦ (Lp.memLp (sSeq (idx n))).aestronglyMeasurable) hdom_enn
   have hut := hvitali.2.2.ae_mono (fun n ↦ (Lp.memLp (sSeq (idx n))).aestronglyMeasurable) hdom_enn
@@ -441,7 +597,8 @@ private theorem tendsto_liftL2Scalar_bPertOrderIso_symm {ω : EReal} {Φ b B : �
     (fun n ↦ (Lp.memLp (sSeq (idx n))).aestronglyMeasurable) (Lp.memLp s₀) hui hut
   filter_upwards [hae, ae_all_iff.mpr (fun n ↦ hs_ae (idx n)), hs0_ae] with x hyx hsx hs0x
   rw [hs0x]
-  let r : ℕ → ℝ := fun n ↦ (bPertOrderIso hsplit hcoerc (hδ (idx n))).symm (y (idx n) x)
+  let r : ℕ → ℝ :=
+    fun n ↦ (bPertOrderIso hsplit hcoerc (hδ (idx n)) (hmono (idx n))).symm (y (idx n) x)
   have hδr : Tendsto (fun n ↦ δ (idx n) * r n) atTop (𝓝 0) := by
     have hcontG : Continuous (fun t : ℝ ↦ (|t| + C_B) / c_B) :=
       (continuous_abs.add continuous_const).div_const c_B
@@ -450,54 +607,64 @@ private theorem tendsto_liftL2Scalar_bPertOrderIso_symm {ω : EReal} {Φ b B : �
     refine squeeze_zero_norm (fun n ↦ ?_) hmaj
     rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hδ (idx n))]
     exact mul_le_mul_of_nonneg_left
-      (abs_bPertOrderIso_symm_le hsplit hc_B hB_lb hcoerc (hδ (idx n)) (y (idx n) x)) (hδ (idx n))
+      (abs_bPertOrderIso_symm_le hsplit hc_B hB_lb hcoerc (hδ (idx n)) (hmono (idx n))
+        (y (idx n) x))
+      (hδ (idx n))
   have hBr : Tendsto (fun n ↦ B (r n)) atTop (𝓝 (y₀ x)) := by
     have hEq (n : ℕ) : B (r n) = y (idx n) x - δ (idx n) * r n := by
-      have h := (bPertOrderIso hsplit hcoerc (hδ (idx n))).apply_symm_apply (y (idx n) x)
+      have h :=
+        (bPertOrderIso hsplit hcoerc (hδ (idx n)) (hmono (idx n))).apply_symm_apply (y (idx n) x)
       rw [bPertOrderIso_apply] at h; linarith
     simpa [sub_zero, hEq] using hyx.sub hδr
-  refine (((continuous_bPertOrderIso_symm hsplit hcoerc le_rfl).tendsto (y₀ x)).comp hBr).congr
-    fun n ↦ ?_
-  have h := (bPertOrderIso hsplit hcoerc le_rfl).symm_apply_apply (r n)
+  refine (((continuous_bPertOrderIso_symm hsplit hcoerc le_rfl hmono0).tendsto
+    (y₀ x)).comp hBr).congr fun n ↦ ?_
+  have h := (bPertOrderIso hsplit hcoerc le_rfl hmono0).symm_apply_apply (r n)
   rw [bPertOrderIso_apply, zero_mul, add_zero] at h; exact h.trans (hsx n).symm
 
 private theorem liftL2Scalar_B_bPertOrderIso_symm {ω : EReal} {Φ b B : ℝ → ℝ}
     (hΩ_bdd : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
-    (hsplit : IsSplittingPair ω Φ b B) (hcoerc : IsLinearlyCoercive B) (w : L2Space Ω) :
-    liftL2Scalar B (liftL2Scalar (bPertOrderIso hsplit hcoerc le_rfl).symm w) = w := by
+    (hsplit : IsSplittingPair ω Φ b B) (hB_mono : StrictMono B) (hcoerc : IsLinearlyCoercive B)
+    (w : L2Space Ω) :
+    liftL2Scalar B (liftL2Scalar
+      (bPertOrderIso hsplit hcoerc le_rfl (strictMono_BPert_of_strictMono hB_mono le_rfl)).symm w) =
+      w := by
+  let hmono0 := strictMono_BPert_of_strictMono hB_mono le_rfl
   ext1; filter_upwards [coeFn_liftL2Scalar_of_lipschitz_zero hsplit.lipschitzWith_B hsplit.B_zero _,
-    coeFn_liftL2Scalar_of_memLp (memLp_bPertOrderIso_symm hΩ_bdd hsplit hcoerc le_rfl w)]
-    with x hx1 hx2
-  have h := (bPertOrderIso hsplit hcoerc le_rfl).apply_symm_apply (w x)
+    coeFn_liftL2Scalar_of_memLp
+      (memLp_bPertOrderIso_symm hΩ_bdd hsplit hcoerc le_rfl hmono0 w)] with x hx1 hx2
+  have h := (bPertOrderIso hsplit hcoerc le_rfl hmono0).apply_symm_apply (w x)
   rw [bPertOrderIso_apply, zero_mul, add_zero] at h; rw [hx1, hx2, h]
 
 private theorem liftL2Scalar_bPertOrderIso_symm_BPert {ω : EReal} {Φ b B : ℝ → ℝ}
     (hΩ_bdd : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
-    (hsplit : IsSplittingPair ω Φ b B) (hcoerc : IsLinearlyCoercive B)
+    (hsplit : IsSplittingPair ω Φ b B) (hB_mono : StrictMono B) (hcoerc : IsLinearlyCoercive B)
     {δ : ℝ} (hδ : 0 ≤ δ) (s : L2Space Ω) :
-    liftL2Scalar (bPertOrderIso hsplit hcoerc hδ).symm
+    liftL2Scalar
+      (bPertOrderIso hsplit hcoerc hδ (strictMono_BPert_of_strictMono hB_mono hδ)).symm
       (liftL2Scalar (fun r ↦ B r + δ * r) s) = s := by
+  let hmono := strictMono_BPert_of_strictMono hB_mono hδ
   ext1; filter_upwards [coeFn_liftL2Scalar_of_memLp
-      (memLp_bPertOrderIso_symm hΩ_bdd hsplit hcoerc hδ _),
+      (memLp_bPertOrderIso_symm hΩ_bdd hsplit hcoerc hδ hmono _),
     coeFn_liftL2Scalar_of_lipschitz_zero (lipschitzWith_add_linear hsplit.lipschitzWith_B hδ)
       (by simp [hsplit.B_zero]) s] with x hx1 hx2
-  rw [hx1, hx2]; exact (bPertOrderIso hsplit hcoerc hδ).symm_apply_apply (s x)
+  rw [hx1, hx2]; exact (bPertOrderIso hsplit hcoerc hδ hmono).symm_apply_apply (s x)
 
-/-- Under linear coercivity of $B$, if $B \circ s_k \to w$ strongly in $L^2(\Omega)$ over a bounded
-domain $\Omega$, then $s_k$ converges strongly in $L^2(\Omega)$ to a preimage $s_{\lim}$ satisfying
-$B \circ s_{\lim} = w$. -/
+/-- Under linear coercivity and strict monotonicity of $B$, if $B \circ s_k \to w$ strongly in
+$L^2(\Omega)$ over a bounded domain $\Omega$, then $s_k$ converges strongly in $L^2(\Omega)$ to a
+preimage $s_{\lim}$ satisfying $B \circ s_{\lim} = w$. -/
 theorem tendsto_of_tendsto_liftL2Scalar_B {ω : EReal} {Φ b B : ℝ → ℝ}
     (hΩ_bdd : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
-    (hsplit : IsSplittingPair ω Φ b B) (hcoerc : IsLinearlyCoercive B)
+    (hsplit : IsSplittingPair ω Φ b B) (hB_mono : StrictMono B) (hcoerc : IsLinearlyCoercive B)
     {sSeq : ℕ → L2Space Ω} {w : L2Space Ω}
     (hw : Tendsto (fun k ↦ liftL2Scalar B (sSeq k)) atTop (𝓝 w)) :
     ∃ sLim : L2Space Ω, liftL2Scalar B sLim = w ∧ Tendsto sSeq atTop (𝓝 sLim) := by
-  refine ⟨liftL2Scalar (bPertOrderIso hsplit hcoerc le_rfl).symm w,
-    liftL2Scalar_B_bPertOrderIso_symm hΩ_bdd hsplit hcoerc w, ?_⟩
-  refine (tendsto_liftL2Scalar_bPertOrderIso_symm hΩ_bdd hsplit hcoerc
+  refine ⟨liftL2Scalar
+    (bPertOrderIso hsplit hcoerc le_rfl (strictMono_BPert_of_strictMono hB_mono le_rfl)).symm w,
+    liftL2Scalar_B_bPertOrderIso_symm hΩ_bdd hsplit hB_mono hcoerc w, ?_⟩
+  refine (tendsto_liftL2Scalar_bPertOrderIso_symm hΩ_bdd hsplit hB_mono hcoerc
     (δ := fun _ ↦ 0) (fun _ ↦ le_rfl) tendsto_const_nhds hw).congr fun k ↦ ?_
   simpa [zero_mul, add_zero] using
-    liftL2Scalar_bPertOrderIso_symm_BPert hΩ_bdd hsplit hcoerc le_rfl (sSeq k)
+    liftL2Scalar_bPertOrderIso_symm_BPert hΩ_bdd hsplit hB_mono hcoerc le_rfl (sSeq k)
 
 end CoerciveInverse
 
@@ -694,22 +861,46 @@ theorem frozenAdvectionSolution_unique [NeZero d]
   have hgrad_eq : h10Grad φ = 0 :=
     norm_eq_zero.mp (sq_eq_zero_iff.mp (le_antisymm (by nlinarith) (sq_nonneg _)))
   have hw_eq : zW z₁ = zW z₂ := sub_eq_zero.mp (eq_zero_of_h10Grad_eq_zero hΩ_bdd hgrad_eq)
-  have hs_eq : zS z₁ = zS z₂ := eq_of_liftL2Scalar_B_eq hsplit (by
-    rw [← hz₁.zW_value_eq, ← hz₂.zW_value_eq, hw_eq])
-  exact ext_zSpace hs_eq (by rw [hz₁.zU_eq, hz₂.zU_eq, hs_eq]) hw_eq
+  have hu_eq : zU z₁ = zU z₂ := by
+    refine sub_eq_zero.mp (eq_zero_of_forall_inner_h10Value_eq_zero fun ψ ↦ ?_)
+    have hψ1 := hz₁.first_eq_mul_tau hτ.ne' ψ
+    have hψ2 := hz₂.first_eq_mul_tau hτ.ne' ψ
+    have hsub : ⟪zU z₁ - uPrev, h10Value ψ⟫_ℝ - ⟪zU z₂ - uPrev, h10Value ψ⟫_ℝ =
+        ⟪zU z₁ - zU z₂, h10Value ψ⟫_ℝ := by rw [← inner_sub_left, sub_sub_sub_cancel_right]
+    rw [hw_eq] at hψ1
+    linarith
+  have hs_eq : zS z₁ = zS z₂ := by
+    ext1
+    have hb_eq : liftL2Scalar b (zS z₁) = liftL2Scalar b (zS z₂) := by
+      rw [← hz₁.zU_eq, ← hz₂.zU_eq, hu_eq]
+    have hB_eq : liftL2Scalar B (zS z₁) = liftL2Scalar B (zS z₂) := by
+      rw [← hz₁.zW_value_eq, ← hz₂.zW_value_eq, hw_eq]
+    have hb_ae : (liftL2Scalar b (zS z₁) : EuclideanSpace ℝ (Fin d) → ℝ) =ᵐ[DomainMeasure Ω]
+        liftL2Scalar b (zS z₂) := by rw [hb_eq]
+    have hB_ae : (liftL2Scalar B (zS z₁) : EuclideanSpace ℝ (Fin d) → ℝ) =ᵐ[DomainMeasure Ω]
+        liftL2Scalar B (zS z₂) := by rw [hB_eq]
+    filter_upwards
+      [coeFn_liftL2Scalar_of_lipschitz_zero hsplit.lipschitzWith_b hsplit.b_zero (zS z₁),
+        coeFn_liftL2Scalar_of_lipschitz_zero hsplit.lipschitzWith_b hsplit.b_zero (zS z₂),
+        coeFn_liftL2Scalar_of_lipschitz_zero hsplit.lipschitzWith_B hsplit.B_zero (zS z₁),
+        coeFn_liftL2Scalar_of_lipschitz_zero hsplit.lipschitzWith_B hsplit.B_zero (zS z₂),
+        hb_ae, hB_ae] with x hb1 hb2 hB1 hB2 hbeq hBeq
+    exact hsplit.eq_of_b_eq_of_B_eq (by rw [← hb1, ← hb2, hbeq]) (by rw [← hB1, ← hB2, hBeq])
+  exact ext_zSpace hs_eq hu_eq hw_eq
 
 private theorem exists_viscous_frozenAdvectionSolution
     (hΩ_bdd : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
-    {ω : EReal} {Φ b B : ℝ → ℝ} (hsplit : IsSplittingPair ω Φ b B) (hcoerc : IsLinearlyCoercive B)
-    (F : ℝ → EuclideanSpace ℝ (Fin d)) (f : HMinusOneSpace Ω) (uPrev : L2Space Ω)
-    {τ : ℝ} (hτ : 0 < τ) (s : L2Space Ω) {δ : ℝ} (hδ : 0 < δ) :
+    {ω : EReal} {Φ b B : ℝ → ℝ} (hsplit : IsSplittingPair ω Φ b B)
+    (hcoerc : IsLinearlyCoercive B) (F : ℝ → EuclideanSpace ℝ (Fin d)) (f : HMinusOneSpace Ω)
+    (uPrev : L2Space Ω) {τ : ℝ} (hτ : 0 < τ) (s : L2Space Ω) {δ : ℝ} (hδ : 0 < δ) :
     ∃ (sδ : L2Space Ω) (wδ : H10Space Ω),
       h10Value wδ = liftL2Scalar (fun r ↦ B r + δ * r) sδ ∧
       ∀ φ : H10Space Ω,
         ⟪(1 / τ : ℝ) • (liftL2Scalar (fun r ↦ b r + δ * r) sδ - uPrev), h10Value φ⟫_ℝ +
             ⟪h10Grad wδ, h10Grad φ⟫_ℝ =
           ⟪liftL2Vec (fun r ↦ F (b r)) s, h10Grad φ⟫_ℝ + f φ := by
-  let eδ := bPertOrderIso hsplit hcoerc hδ.le
+  let hmono := strictMono_BPert_of_pos hsplit hδ
+  let eδ := bPertOrderIso hsplit hcoerc hδ.le hmono
   let gδ : ℝ → ℝ := fun y ↦ b (eδ.symm y) + δ * eδ.symm y
   let α : ℝ := δ / (1 + δ); let M : ℝ := (1 + δ) / δ
   have h1δ_pos : 0 < 1 + δ := by linarith
@@ -798,8 +989,8 @@ private theorem exists_viscous_frozenAdvectionSolution
   have hwδ_val : h10Value wδ = liftL2Scalar (fun r ↦ B r + δ * r) sδ := by
     rw [show h10Value wδ = vStar from hvStar]; ext1
     filter_upwards [coeFn_liftL2Scalar_of_lipschitz_zero hBPert_lip (by simp [hsplit.B_zero]) sδ,
-      coeFn_liftL2Scalar_of_memLp (memLp_bPertOrderIso_symm hΩ_bdd hsplit hcoerc hδ.le vStar)]
-      with x hx1 hx2
+      coeFn_liftL2Scalar_of_memLp
+        (memLp_bPertOrderIso_symm hΩ_bdd hsplit hcoerc hδ.le hmono vStar)] with x hx1 hx2
     rw [hx1, hx2]; exact (eδ.apply_symm_apply (vStar x)).symm
   have hdecomp : (M / τ : ℝ) • vStar - (1 / τ : ℝ) • (liftL2Scalar hδFun vStar + uPrev) =
       (1 / τ : ℝ) • (liftL2Scalar (fun r ↦ b r + δ * r) sδ - uPrev) := by
@@ -812,7 +1003,8 @@ private theorem exists_viscous_frozenAdvectionSolution
       Lp.coeFn_sub (liftL2Scalar (fun r ↦ b r + δ * r) sδ) uPrev,
       coeFn_liftL2Scalar_of_lipschitz_zero hhδ_lip hhδ_zero vStar,
       coeFn_liftL2Scalar_of_lipschitz_zero hbPert_lip (by simp [hsplit.b_zero]) sδ,
-      coeFn_liftL2Scalar_of_memLp (memLp_bPertOrderIso_symm hΩ_bdd hsplit hcoerc hδ.le vStar)]
+      coeFn_liftL2Scalar_of_memLp
+        (memLp_bPertOrderIso_symm hΩ_bdd hsplit hcoerc hδ.le hmono vStar)]
       with x h1 h2 h3 h4 h5 h6 hhx hbx hsx
     rw [h1, Pi.sub_apply, h2, h3, Pi.smul_apply, Pi.smul_apply, h4, Pi.add_apply,
       h5, Pi.smul_apply, h6, Pi.sub_apply, hhx, hbx, hsx]; dsimp [hδFun, gδ]; ring
@@ -826,13 +1018,16 @@ private theorem exists_viscous_frozenAdvectionSolution
 `main.tex:2343-2349`). -/
 theorem existsUnique_frozenAdvectionSolution [NeZero d]
     (hΩ_bdd : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
-    {ω : EReal} {Φ b B : ℝ → ℝ} (hsplit : IsSplittingPair ω Φ b B) (hcoerc : IsLinearlyCoercive B)
-    (F : ℝ → EuclideanSpace ℝ (Fin d)) (f : HMinusOneSpace Ω)
+    {ω : EReal} {Φ b B : ℝ → ℝ} (hsplit : IsSplittingPair ω Φ b B)
+    (hcoerc : IsLinearlyCoercive B) (F : ℝ → EuclideanSpace ℝ (Fin d)) (f : HMinusOneSpace Ω)
     (uPrev : L2Space Ω) {τ : ℝ} (hτ : 0 < τ) (s : L2Space Ω) :
     ∃! z : ZSpace Ω, IsFrozenAdvectionSolution b B F f uPrev τ s z := by
+  have : IsFiniteMeasure (DomainMeasure Ω) := isFiniteMeasure_domainMeasure hΩ_bdd
   let δ : ℕ → ℝ := fun k ↦ 1 / ((k : ℝ) + 1)
   have hδ_pos (k : ℕ) : 0 < δ k := by dsimp [δ]; positivity
   have hδ_nonneg (k : ℕ) : 0 ≤ δ k := (hδ_pos k).le
+  have hδ_le_one (k : ℕ) : δ k ≤ 1 := by
+    dsimp [δ]; exact div_le_one_of_le₀ (by linarith) (by positivity)
   have hδ_tendsto : Tendsto δ atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
   choose sSeq wSeq hwSeq_val hwSeq_var using fun k ↦
     exists_viscous_frozenAdvectionSolution hΩ_bdd hsplit hcoerc F f uPrev hτ s (hδ_pos k)
@@ -885,76 +1080,194 @@ theorem existsUnique_frozenAdvectionSolution [NeZero d]
     by_cases hw0 : ‖wSeq k‖ = 0
     · rw [hw0]; exact mul_nonneg (by positivity) (by positivity)
     · exact le_of_mul_le_mul_right hw_sq_le (lt_of_le_of_ne (norm_nonneg _) (Ne.symm hw0))
+  obtain ⟨c_B, hc_B, C_B, hCB_nonneg, hB_lb⟩ := (isLinearlyCoercive_iff B).mp hcoerc
+  let cConstLp : L2Space Ω := Lp.const 2 (DomainMeasure Ω) C_B
+  let C_S : ℝ := c_B⁻¹ * (C_W + ‖cConstLp‖)
+  have hCW_nonneg : 0 ≤ C_W := (norm_nonneg (wSeq 0)).trans (hwSeq_bdd 0)
+  have hCS_nonneg : 0 ≤ C_S := by dsimp [C_S]; positivity
+  have hsSeq_bdd (k : ℕ) : ‖sSeq k‖ ≤ C_S := by
+    let gAbs := liftL2Scalar abs (h10Value (wSeq k))
+    have hlip_abs : LipschitzWith 1 (abs : ℝ → ℝ) :=
+      LipschitzWith.of_dist_le_mul fun a b ↦ by
+        simpa [Real.dist_eq] using abs_abs_sub_abs_le_abs_sub a b
+    have h_ae : ∀ᵐ x ∂DomainMeasure Ω,
+        ‖(c_B • sSeq k : L2Space Ω) x‖ ≤ ‖(gAbs + cConstLp : L2Space Ω) x‖ := by
+      filter_upwards [coeFn_liftL2Scalar_of_lipschitz_zero
+          (lipschitzWith_add_linear hsplit.lipschitzWith_B (hδ_nonneg k))
+          (by simp [hsplit.B_zero]) (sSeq k),
+        Lp.coeFn_smul c_B (sSeq k),
+        Lp.coeFn_add gAbs cConstLp,
+        coeFn_liftL2Scalar_of_lipschitz_zero hlip_abs abs_zero (h10Value (wSeq k)),
+        Lp.coeFn_const 2 (DomainMeasure Ω) C_B] with x hxB hsmul hadd hga hc
+      have h1 := (hB_lb (sSeq k x)).trans
+        ((abs_B_le_abs_BPert hsplit (hδ_nonneg k) (sSeq k x)).trans_eq (by
+          rw [← hxB, ← hwSeq_val k]))
+      rw [hsmul, Pi.smul_apply, smul_eq_mul, Real.norm_eq_abs, abs_mul, abs_of_pos hc_B]
+      have h2 : c_B * |sSeq k x| ≤ (gAbs + cConstLp : L2Space Ω) x := by
+        rw [hadd, Pi.add_apply, hga, hc, Function.const_apply]; linarith
+      exact h2.trans (le_abs_self _)
+    have hel : eLpNorm (c_B • sSeq k : L2Space Ω) 2 (DomainMeasure Ω) ≤
+        eLpNorm (gAbs + cConstLp : L2Space Ω) 2 (DomainMeasure Ω) :=
+      eLpNorm_mono_ae (Lp.aestronglyMeasurable _) h_ae
+    have hnorm_le : ‖c_B • sSeq k‖ ≤ ‖gAbs + cConstLp‖ := by
+      rw [Lp.norm_def, Lp.norm_def]
+      exact ENNReal.toReal_mono (Lp.eLpNorm_ne_top _) hel
+    have hgAbs_le : ‖gAbs‖ ≤ ‖h10Value (wSeq k)‖ := by
+      have hz0 : liftL2Scalar (Ω := Ω) abs 0 = 0 := by
+        ext1
+        filter_upwards [coeFn_liftL2Scalar_of_lipschitz_zero hlip_abs abs_zero (0 : L2Space Ω),
+          Lp.coeFn_zero ℝ 2 (DomainMeasure Ω)] with x h1 h2
+        rw [h1, h2, Pi.zero_apply, abs_zero]
+      have h0 := norm_liftL2Scalar_sub_le hlip_abs abs_zero (h10Value (wSeq k)) 0
+      simpa [gAbs, hz0] using h0
+    have hcw : c_B * ‖sSeq k‖ ≤ C_W + ‖cConstLp‖ := by
+      rw [norm_smul, Real.norm_eq_abs, abs_of_pos hc_B] at hnorm_le
+      exact hnorm_le.trans ((norm_add_le _ _).trans (add_le_add
+        (hgAbs_le.trans ((norm_h10Value_le _).trans (hwSeq_bdd k))) le_rfl))
+    rw [show C_S = c_B⁻¹ * (C_W + ‖cConstLp‖) from rfl]
+    calc ‖sSeq k‖ = c_B⁻¹ * (c_B * ‖sSeq k‖) := by field_simp
+      _ ≤ c_B⁻¹ * (C_W + ‖cConstLp‖) := mul_le_mul_of_nonneg_left hcw (inv_nonneg.mpr hc_B.le)
+  have hb0_lift : liftL2Scalar (Ω := Ω) b 0 = 0 := by
+    ext1
+    filter_upwards [coeFn_liftL2Scalar_of_lipschitz_zero hsplit.lipschitzWith_b hsplit.b_zero
+        (0 : L2Space Ω), Lp.coeFn_zero ℝ 2 (DomainMeasure Ω)] with x h1 h2
+    rw [h1, h2, Pi.zero_apply, hsplit.b_zero]
+  have huSeq_bdd (k : ℕ) : ‖uSeq k‖ ≤ 2 * C_S := by
+    rw [hu_eq_add k]
+    have hb_le : ‖liftL2Scalar b (sSeq k)‖ ≤ C_S := by
+      have h0 := norm_liftL2Scalar_sub_le hsplit.lipschitzWith_b hsplit.b_zero (sSeq k) 0
+      rw [hb0_lift, sub_zero, sub_zero, NNReal.coe_one, one_mul] at h0
+      exact h0.trans (hsSeq_bdd k)
+    have hδs_le : ‖δ k • sSeq k‖ ≤ C_S := by
+      rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (hδ_nonneg k)]
+      exact (mul_le_mul (hδ_le_one k) (hsSeq_bdd k) (norm_nonneg _) zero_le_one).trans (by linarith)
+    exact (norm_add_le _ _).trans (by linarith)
   have hcomp_op :
       IsCompactOperator (W1p0.valueL (mu := volume) (Omega := Ω) (p := 2)).toLinearMap :=
     W1p0.isCompactOperator_valueL ENNReal.ofNat_ne_top hΩ_bdd
   have hrange_bdd : IsBounded (Set.range wSeq) :=
     isBounded_iff_forall_norm_le.mpr ⟨C_W, by rintro _ ⟨k, rfl⟩; exact hwSeq_bdd k⟩
-  obtain ⟨w0L2, -, ns, hns, hw0L2_raw⟩ :=
+  obtain ⟨w0L2, -, ns₁, hns₁, hw0L2_raw⟩ :=
     (hcomp_op.isCompact_closure_image_of_bounded (𝕜₂ := ℝ) hrange_bdd).tendsto_subseq
       fun k ↦ subset_closure ⟨wSeq k, ⟨k, rfl⟩, rfl⟩
+  obtain ⟨u₀, ns₂, hns₂, hu_weak_sub⟩ :=
+    exists_weakly_convergent_subseq_hilbert (fun j ↦ uSeq (ns₁ j)) (fun j ↦ huSeq_bdd (ns₁ j))
+  obtain ⟨w₀, ns₃, hns₃, hw_weak_sub⟩ :=
+    exists_weakly_convergent_subseq_hilbert (fun j ↦ wSeq (ns₁ (ns₂ j)))
+      (fun j ↦ hwSeq_bdd (ns₁ (ns₂ j)))
+  let ns : ℕ → ℕ := fun j ↦ ns₁ (ns₂ (ns₃ j))
+  have hns : StrictMono ns := hns₁.comp (hns₂.comp hns₃)
   have hw0L2_conv : Tendsto (fun j ↦ h10Value (wSeq (ns j))) atTop (𝓝 w0L2) :=
-    hw0L2_raw.congr fun j ↦ by
+    (hw0L2_raw.comp (hns₂.comp hns₃).tendsto_atTop).congr fun j ↦ by
       change W1p0.valueL (wSeq (ns j)) = h10Value (wSeq (ns j))
       rw [W1p0.valueL_apply, ← h10Value_def]
-  let s₀ : L2Space Ω := liftL2Scalar (bPertOrderIso hsplit hcoerc le_rfl).symm w0L2
-  have hs_sub_conv : Tendsto (fun j ↦ sSeq (ns j)) atTop (𝓝 s₀) :=
-    (tendsto_liftL2Scalar_bPertOrderIso_symm hΩ_bdd hsplit hcoerc
-      (fun j ↦ hδ_nonneg (ns j)) (hδ_tendsto.comp hns.tendsto_atTop) hw0L2_conv).congr fun j ↦ by
-      rw [hwSeq_val (ns j)]
-      exact liftL2Scalar_bPertOrderIso_symm_BPert hΩ_bdd hsplit hcoerc (hδ_nonneg (ns j)) _
-  have hB_s0 : liftL2Scalar B s₀ = w0L2 :=
-    liftL2Scalar_B_bPertOrderIso_symm hΩ_bdd hsplit hcoerc w0L2
-  let u₀ : L2Space Ω := liftL2Scalar b s₀
-  have hu_sub_conv : Tendsto (fun j ↦ uSeq (ns j)) atTop (𝓝 u₀) := by
-    have hb_sub_conv :=
-      ((continuous_liftL2Scalar hsplit.lipschitzWith_b hsplit.b_zero).tendsto s₀).comp hs_sub_conv
-    have hsmul := (hδ_tendsto.comp hns.tendsto_atTop).smul hs_sub_conv
-    rw [zero_smul] at hsmul; simpa [add_zero, hu_eq_add] using hb_sub_conv.add hsmul
-  have hw_cauchy : CauchySeq (fun j ↦ wSeq (ns j)) := by
-    rw [Metric.cauchySeq_iff]; intro ε hε
-    obtain ⟨N₁, hN₁⟩ := Metric.cauchySeq_iff.mp hw0L2_conv.cauchySeq (ε / 2) (half_pos hε)
-    obtain ⟨N₂, hN₂⟩ := Metric.cauchySeq_iff.mp hu_sub_conv.cauchySeq
-      (τ * (ε / 2)) (mul_pos hτ (half_pos hε))
-    refine ⟨max N₁ N₂, fun j hj m hm ↦ ?_⟩; rw [dist_eq_norm]; let d := wSeq (ns j) - wSeq (ns m)
-    have hdiff : (1 / τ) * ⟪uSeq (ns j) - uSeq (ns m), h10Value d⟫_ℝ + ‖h10Grad d‖ ^ 2 = 0 := by
-      have hvar_j := hwSeq_var (ns j) d; have hvar_m := hwSeq_var (ns m) d
-      have hinner : ⟪(1 / τ : ℝ) • (uSeq (ns j) - uPrev), h10Value d⟫_ℝ -
-          ⟪(1 / τ : ℝ) • (uSeq (ns m) - uPrev), h10Value d⟫_ℝ =
-          (1 / τ) * ⟪uSeq (ns j) - uSeq (ns m), h10Value d⟫_ℝ := by
-        rw [← inner_sub_left, ← smul_sub, sub_sub_sub_cancel_right, inner_smul_left]; simp
-      have hginner : ⟪h10Grad (wSeq (ns j)), h10Grad d⟫_ℝ - ⟪h10Grad (wSeq (ns m)), h10Grad d⟫_ℝ =
-          ‖h10Grad d‖ ^ 2 := by rw [← inner_sub_left, ← h10Grad_sub, real_inner_self_eq_norm_sq]
-      linarith
-    have hv_lt : ‖h10Value d‖ < ε / 2 := by
-      rw [show d = wSeq (ns j) - wSeq (ns m) from rfl, h10Value_sub, ← dist_eq_norm]
-      exact hN₁ j ((le_max_left _ _).trans hj) m ((le_max_left _ _).trans hm)
-    have hu_lt : ‖uSeq (ns j) - uSeq (ns m)‖ < τ * (ε / 2) := by
-      rw [← dist_eq_norm]; exact hN₂ j ((le_max_right _ _).trans hj) m ((le_max_right _ _).trans hm)
-    have hgrad_sq : ‖h10Grad d‖ ^ 2 ≤ ε ^ 2 / 4 := by
-      have h1 := mul_le_mul_of_nonneg_left
-        (((neg_le_abs _).trans (abs_real_inner_le_norm _ _)).trans
-          (mul_le_mul hu_lt.le hv_lt.le (norm_nonneg _) (by positivity)))
-        (by positivity : (0 : ℝ) ≤ 1 / τ)
-      have h3 : (1 / τ) * ((τ * (ε / 2)) * (ε / 2)) = ε ^ 2 / 4 := by field_simp; ring
-      linarith
-    have hval_sq := (pow_le_pow_left₀ (norm_nonneg _) hv_lt.le 2).trans_eq (by ring : _ = ε ^ 2 / 4)
-    exact lt_of_pow_lt_pow_left₀ 2 hε.le (by rw [norm_h10_sq_eq]; nlinarith [sq_pos_of_pos hε])
-  obtain ⟨w₀, hw_sub_conv⟩ := cauchySeq_tendsto_of_complete hw_cauchy
-  have hw0_val : h10Value w₀ = w0L2 := tendsto_nhds_unique (tendsto_h10Value hw_sub_conv) hw0L2_conv
-  have hg_sub_conv := tendsto_h10Grad hw_sub_conv
+  have hu_weak : ∀ ϕ : L2Space Ω, Tendsto (fun j ↦ ⟪uSeq (ns j), ϕ⟫_ℝ) atTop (𝓝 ⟪u₀, ϕ⟫_ℝ) :=
+    fun ϕ ↦ (hu_weak_sub ϕ).comp hns₃.tendsto_atTop
+  have hw_weak : ∀ φ : H10Space Ω, Tendsto (fun j ↦ ⟪wSeq (ns j), φ⟫_ℝ) atTop (𝓝 ⟪w₀, φ⟫_ℝ) :=
+    hw_weak_sub
+  have hw0_val : h10Value w₀ = w0L2 := by
+    refine ext_inner_right ℝ fun ϕ ↦ ?_
+    let ℓ : H10Space Ω →L[ℝ] ℝ := (InnerProductSpace.toDual ℝ (L2Space Ω) ϕ).comp h10ValueL
+    let φ_ϕ : H10Space Ω := (InnerProductSpace.toDual ℝ (H10Space Ω)).symm ℓ
+    have hpair (w : H10Space Ω) : ⟪w, φ_ϕ⟫_ℝ = ⟪h10Value w, ϕ⟫_ℝ := by
+      rw [real_inner_comm]
+      have happ := congrArg (fun f : StrongDual ℝ (H10Space Ω) ↦ f w)
+        ((InnerProductSpace.toDual ℝ (H10Space Ω)).apply_symm_apply ℓ)
+      change (InnerProductSpace.toDual ℝ (H10Space Ω) φ_ϕ) w = ⟪h10Value w, ϕ⟫_ℝ
+      rw [happ]
+      dsimp [ℓ]
+      rw [h10ValueL_apply]
+      exact real_inner_comm _ _
+    have h1 : Tendsto (fun j ↦ ⟪h10Value (wSeq (ns j)), ϕ⟫_ℝ) atTop (𝓝 ⟪w0L2, ϕ⟫_ℝ) :=
+      hw0L2_conv.inner tendsto_const_nhds
+    have h2 : Tendsto (fun j ↦ ⟪h10Value (wSeq (ns j)), ϕ⟫_ℝ) atTop (𝓝 ⟪h10Value w₀, ϕ⟫_ℝ) := by
+      simpa only [hpair] using hw_weak φ_ϕ
+    exact tendsto_nhds_unique h2 h1
+  have hw_val_conv : Tendsto (fun j ↦ h10Value (wSeq (ns j))) atTop (𝓝 (h10Value w₀)) :=
+    hw0_val ▸ hw0L2_conv
+  have hg_weak (φ : H10Space Ω) :
+      Tendsto (fun j ↦ ⟪h10Grad (wSeq (ns j)), h10Grad φ⟫_ℝ) atTop
+        (𝓝 ⟪h10Grad w₀, h10Grad φ⟫_ℝ) := by
+    have hval := hw_val_conv.inner (𝕜 := ℝ) (tendsto_const_nhds (x := h10Value φ))
+    have hsub := (hw_weak φ).sub hval
+    refine hsub.congr' (Eventually.of_forall fun j ↦ ?_) |>.trans ?_
+    · rw [inner_h10_eq (wSeq (ns j)) φ]; ring
+    · rw [inner_h10_eq w₀ φ]; simp only [add_sub_cancel_left]; exact le_rfl
+  have hδs_tendsto : Tendsto (fun j ↦ δ (ns j) • sSeq (ns j)) atTop (𝓝 0) := by
+    rw [tendsto_zero_iff_norm_tendsto_zero]
+    refine squeeze_zero (fun _ ↦ norm_nonneg _) (fun j ↦ ?_)
+      (by simpa [zero_mul] using (hδ_tendsto.comp hns.tendsto_atTop).mul_const C_S)
+    rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (hδ_nonneg (ns j))]
+    exact mul_le_mul_of_nonneg_left (hsSeq_bdd (ns j)) (hδ_nonneg (ns j))
+  have hminty : ∀ r : L2Space Ω, 0 ≤ ⟪u₀ - liftL2Scalar b r, h10Value w₀ - liftL2Scalar B r⟫_ℝ := by
+    intro r
+    let aSeq : ℕ → L2Space Ω := fun j ↦ liftL2Scalar b (sSeq (ns j)) - liftL2Scalar b r
+    let bSeq : ℕ → L2Space Ω := fun j ↦ liftL2Scalar B (sSeq (ns j)) - liftL2Scalar B r
+    let b₀ : L2Space Ω := h10Value w₀ - liftL2Scalar B r
+    have ha_bdd (j : ℕ) : ‖aSeq j‖ ≤ C_S + ‖liftL2Scalar b r‖ := by
+      have h0 := norm_liftL2Scalar_sub_le hsplit.lipschitzWith_b hsplit.b_zero (sSeq (ns j)) 0
+      rw [hb0_lift, sub_zero, sub_zero, NNReal.coe_one, one_mul] at h0
+      exact (norm_sub_le _ _).trans (add_le_add (h0.trans (hsSeq_bdd (ns j))) le_rfl)
+    have ha_weak : ∀ ψ : L2Space Ω,
+        Tendsto (fun j ↦ ⟪aSeq j, ψ⟫_ℝ) atTop (𝓝 ⟪u₀ - liftL2Scalar b r, ψ⟫_ℝ) := fun ψ ↦ by
+      have hlim := ((hu_weak ψ).sub (hδs_tendsto.inner (𝕜 := ℝ) (tendsto_const_nhds (x := ψ)))).sub
+        (tendsto_const_nhds (x := ⟪liftL2Scalar b r, ψ⟫_ℝ))
+      refine hlim.congr' (Eventually.of_forall fun j ↦ ?_) |>.trans ?_
+      · have hsub : liftL2Scalar b (sSeq (ns j)) = uSeq (ns j) - δ (ns j) • sSeq (ns j) := by
+          rw [hu_eq_add (ns j), add_sub_cancel_right]
+        dsimp [aSeq]; rw [hsub, inner_sub_left, inner_sub_left]
+      · simp [inner_zero_left, sub_zero, inner_sub_left]
+    have hb_strong : Tendsto bSeq atTop (𝓝 b₀) := by
+      have hB_eq (j : ℕ) : liftL2Scalar B (sSeq (ns j)) =
+          h10Value (wSeq (ns j)) - δ (ns j) • sSeq (ns j) := by
+        ext1
+        filter_upwards [coeFn_liftL2Scalar_of_lipschitz_zero hsplit.lipschitzWith_B hsplit.B_zero
+            (sSeq (ns j)),
+          Lp.coeFn_sub (h10Value (wSeq (ns j))) (δ (ns j) • sSeq (ns j)),
+          coeFn_liftL2Scalar_of_lipschitz_zero
+            (lipschitzWith_add_linear hsplit.lipschitzWith_B (hδ_nonneg (ns j)))
+            (by simp [hsplit.B_zero]) (sSeq (ns j)),
+          Lp.coeFn_smul (δ (ns j)) (sSeq (ns j))] with x hB hsub hw hsm
+        rw [hB, hsub, Pi.sub_apply, hwSeq_val (ns j), hw, hsm, Pi.smul_apply, smul_eq_mul]; ring
+      have hlim := (hw_val_conv.sub hδs_tendsto).sub (tendsto_const_nhds (x := liftL2Scalar B r))
+      simpa [bSeq, b₀, hB_eq, sub_zero] using hlim
+    have hinner_conv :
+        Tendsto (fun j ↦ ⟪aSeq j, bSeq j⟫_ℝ) atTop (𝓝 ⟪u₀ - liftL2Scalar b r, b₀⟫_ℝ) := by
+      have herr : Tendsto (fun j ↦ ⟪aSeq j, bSeq j - b₀⟫_ℝ) atTop (𝓝 0) := by
+        rw [tendsto_zero_iff_norm_tendsto_zero]
+        have hmaj :=
+          (((hb_strong.sub (tendsto_const_nhds (x := b₀))).norm).const_mul
+            (C_S + ‖liftL2Scalar b r‖))
+        simp only [sub_self, norm_zero, mul_zero] at hmaj
+        refine squeeze_zero (fun _ ↦ norm_nonneg _) (fun j ↦ ?_) hmaj
+        rw [Real.norm_eq_abs]
+        exact (abs_real_inner_le_norm _ _).trans
+          (mul_le_mul_of_nonneg_right (ha_bdd j) (norm_nonneg _))
+      have htot := herr.add (ha_weak b₀)
+      refine htot.congr' (Eventually.of_forall fun j ↦ ?_) |>.trans ?_
+      · rw [inner_sub_right]; ring
+      · rw [zero_add]
+    exact ge_of_tendsto hinner_conv (Eventually.of_forall fun j ↦
+      inner_liftL2Scalar_sub_nonneg hsplit (sSeq (ns j)) r)
+  obtain ⟨s₀, hu₀_eq, hw₀_eq⟩ := exists_sLim_of_monotone_pairs hsplit hminty
   let z₀ : ZSpace Ω := mkZ s₀ u₀ w₀
   have hz₀ : IsFrozenAdvectionSolution b B F f uPrev τ s z₀ := by
     rw [isFrozenAdvectionSolution_iff]
-    refine ⟨fun φ ↦ ?_, fun ϕ ↦ rfl, fun ψ ↦ ?_⟩
-    · have hlhs : Tendsto (fun j ↦
+    refine ⟨fun φ ↦ ?_, fun ϕ ↦ by rw [zU_mkZ, zS_mkZ, hu₀_eq],
+      fun ψ ↦ by rw [zW_mkZ, zS_mkZ, hw₀_eq]⟩
+    have hlhs : Tendsto (fun j ↦
           ⟪(1 / τ : ℝ) • (uSeq (ns j) - uPrev), h10Value φ⟫_ℝ +
             ⟪h10Grad (wSeq (ns j)), h10Grad φ⟫_ℝ) atTop
-          (𝓝 (⟪(1 / τ : ℝ) • (u₀ - uPrev), h10Value φ⟫_ℝ + ⟪h10Grad w₀, h10Grad φ⟫_ℝ)) :=
-        ((tendsto_const_nhds.smul (hu_sub_conv.sub tendsto_const_nhds)).inner (𝕜 := ℝ)
-          tendsto_const_nhds).add (hg_sub_conv.inner (𝕜 := ℝ) tendsto_const_nhds)
-      exact tendsto_nhds_unique hlhs (tendsto_const_nhds.congr fun j ↦ (hwSeq_var (ns j) φ).symm)
-    · rw [zW_mkZ, zS_mkZ, hw0_val, hB_s0]
+          (𝓝 (⟪(1 / τ : ℝ) • (u₀ - uPrev), h10Value φ⟫_ℝ + ⟪h10Grad w₀, h10Grad φ⟫_ℝ)) := by
+      have hu_diff := (hu_weak (h10Value φ)).sub (tendsto_const_nhds (x := ⟪uPrev, h10Value φ⟫_ℝ))
+      have hu_term := (tendsto_const_nhds (x := (1 / τ : ℝ))).mul hu_diff
+      have hu_lim : Tendsto (fun j ↦ ⟪(1 / τ : ℝ) • (uSeq (ns j) - uPrev), h10Value φ⟫_ℝ)
+          atTop (𝓝 ⟪(1 / τ : ℝ) • (u₀ - uPrev), h10Value φ⟫_ℝ) := by
+        refine hu_term.congr' (Eventually.of_forall fun j ↦ ?_) |>.trans ?_
+        · rw [inner_smul_left, inner_sub_left]; simp
+        · rw [inner_smul_left, inner_sub_left]; simp
+      exact hu_lim.add (hg_weak φ)
+    exact tendsto_nhds_unique hlhs (tendsto_const_nhds.congr fun j ↦ (hwSeq_var (ns j) φ).symm)
   exact ⟨z₀, hz₀, fun z hz ↦ frozenAdvectionSolution_unique hΩ_bdd hsplit hτ hz hz₀⟩
 
 end FrozenAdvection

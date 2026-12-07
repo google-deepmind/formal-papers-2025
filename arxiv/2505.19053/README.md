@@ -1,13 +1,15 @@
 # Structured Reinforcement Learning for Combinatorial Decision-Making
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical foundations and primal–dual analysis in Heiko Hoppe,
 Léo Baty, Louis Bouvier, Axel Parmentier, and Maximilian Schiffer, *Structured Reinforcement
-Learning for Combinatorial Decision-Making* (`arXiv:2505.19053v1`).
+Learning for Combinatorial Decision-Making* (`arXiv:2505.19053v2`).
 
 ## Formalization Notes
 
 The notes below record two statement discrepancies observed in the compiled manuscript
-`neurips_2025.tex` (`arXiv:2505.19053v1`, *Structured
+`neurips_2025.tex` (`arXiv:2505.19053v2`, *Structured
 Reinforcement Learning for Combinatorial Decision-Making* by Heiko Hoppe, Léo Baty, Louis
 Bouvier, Axel Parmentier, and Maximilian Schiffer), together with the formal theorems and
 compiling counterexamples establishing the sharp statements under standard Lean axioms.
@@ -89,7 +91,7 @@ compiling counterexamples establishing the sharp statements under standard Lean 
 - **Author(s)**: Heiko Hoppe, Léo Baty, Louis Bouvier, Axel Parmentier, Maximilian Schiffer
 - **Copyright**: Copyright © 2025 Heiko Hoppe, Léo Baty, Louis Bouvier, Axel Parmentier, Maximilian
   Schiffer (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.19053 (`arXiv:2505.19053v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2505.19053 (`arXiv:2505.19053v2`); arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -134,7 +136,7 @@ All definitions, propositions, theorems, algorithmic characterizations, and coun
   dynamics of the Dynamic Assortment Problem are formally instantiated in
   `Papers/arxiv-2505.19053/AssortmentAndSIL.lean`.
 
-Two statement discrepancies identified in `arXiv:2505.19053v1` (the convexity of the unregularized
+Two statement discrepancies identified in `arXiv:2505.19053v2` (the convexity of the unregularized
 Fenchel–Young loss in Section 2.1 and the boundary subdifferential emptiness in Proposition 2 /
 Appendix B.3 under $\varepsilon \ne 0$) are documented with compiling Lean counterexamples and sharp
 characterizations in `## Formalization Notes`.

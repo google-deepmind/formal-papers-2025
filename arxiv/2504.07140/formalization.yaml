@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2504.07140"
     source_category: "arxiv"
     arxiv: "2504.07140"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     doi: "10.32604/jihpp.2025.067510"
     language: "en"
     note: "arXiv open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)."

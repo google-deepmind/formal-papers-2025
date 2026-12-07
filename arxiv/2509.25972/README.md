@@ -1,5 +1,7 @@
 # Roots in the Substitution Group and in the Group of Riordan Matrices with Ones in the Main Diagonal (`arXiv:2509.25972v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jorge Calero-Sanz and L. Felipe Prieto-Martínez, *"Roots in the substitution group and in the group of Riordan matrices with ones in the main diagonal"* (`arXiv:2509.25972v1`, `elsart_arxiv.tex`).
 
 ## Formalization Notes
@@ -10,7 +12,7 @@ Statement discrepancies identified while formalizing Jorge Calero-Sanz and L. Fe
 
 ### 1. Theorem 1, Equation (2.1d) — Off-by-One Matrix-Polynomial Weights
 
-- **Source location**: `arXiv:2509.25972v1`, `elsart_arxiv.tex`, Section 2, Theorem 1, Equation (2.1d) (`\label{eq.hell}`, line 378).
+- **Source location**: `arXiv:2509.25972v1`, `elsart_arxiv.tex`, Section 2, Theorem 1, Equation (2.1d) (line 378).
 - **Note**: For $n \ge 3$ and $k \ge 3$, Equation (2.1d) prints the matrix polynomial multiplying $\bm{c}_k$ as
   $$\bm{M}_k^{n-2} + 2\bm{M}_k^{n-3} + \dots + (n - 3)\bm{M}_k + (n - 2)\bm{I},$$
   i.e. with coefficients $1, 2, \dots, n - 3, n - 2$ (summed over $n - 2$ terms rather than $n - 1$). In the authors' own block-matrix calculation in the proof (line 459), the polynomial is correctly
@@ -47,9 +49,9 @@ Statement discrepancies identified while formalizing Jorge Calero-Sanz and L. Fe
 
 ### 4. Section 4, Theorem 13 — Converse Direction at $g = X$ and Torsion Rings
 
-- **Source location**: `arXiv:2509.25972v1`, `elsart_arxiv.tex`, Section 4, Theorem 13 (`\label{theo.e}`, line 928).
+- **Source location**: `arXiv:2509.25972v1`, `elsart_arxiv.tex`, Section 4, Theorem 13 (line 928).
 - **Note**: Theorem 13 asserts that $R(\alpha, \omega)^n = R(f, g)$ in $\mathcal{R}'(Z)$ if and only if $\omega^{[n]} = g$ and $R(f / (f \circ \omega), g)$ stabilizes the coefficient vector of $\alpha$. The forward implication holds unconditionally over every commutative ring $Z$ (`unitDiagSubgroup_pow_eq_implies`). However, the converse fails over every nontrivial commutative ring $Z$ (including $\mathbb{Z}$ and $\mathbb{C}$) and every $n \ge 1$ when $g = X$ and $\omega = X$: the matrix $R(f / (f \circ X), X) = I$ stabilizes every coefficient vector $\alpha$, imposing no condition on $\alpha$.
-- **Counterexample**: Over any nontrivial commutative ring $Z$ and any $n \ge 1$, take $R(f, g) = R(1, X) = I$ and $R(\alpha, \omega) = R(1 + X, X) \in \mathcal{R}'(Z)$. Then $\omega^{[n]} = X = g$ and $R(1, X)$ stabilizes $\alpha = 1 + X$, yet $R(1 + X, X)^n = R((1 + X)^n, X) \neq I$ since $[X^n]((1 + X)^n) = 1 \neq 0$ (`Papers.arxiv_2509_25972.erratum_theo_e_converse` in `RiordanRoots.lean`).
+- **Counterexample**: Over any nontrivial commutative ring $Z$ and any $n \ge 1$, take $R(f, g) = R(1, X) = I$ and $R(\alpha, \omega) = R(1 + X, X) \in \mathcal{R}'(Z)$. Then $\omega^{[n]} = X = g$ and $R(1, X)$ stabilizes $\alpha = 1 + X$, yet $R(1 + X, X)^n = R((1 + X)^n, X) \neq I$ since $[X^n]\bigl((1 + X)^n\bigr) = 1 \neq 0$ (`Papers.arxiv_2509_25972.erratum_theo_e_converse` in `RiordanRoots.lean`).
 - **Formalized statement**:
   - Over an integral domain $Z$ of characteristic zero with $g \neq X$ (`hSubstitution Rfg ≠ 1`), the full equivalence holds (`Papers.arxiv_2509_25972.unitDiagSubgroup_pow_eq_iff_of_isDomain_charZero_ne_one`, proved via `eq_C_of_subst_eq_self`).
   - Over arbitrary commutative rings $Z$, `Papers.arxiv_2509_25972.unitDiagSubgroup_pow_eq_iff` characterizes $R(\alpha, \omega)^n = R(f, g)$ via $\omega^{[n]} = g$ and $\prod_{j=0}^{n-1} (\alpha \circ \omega^{[j]}) = f$.
@@ -93,8 +95,8 @@ Statement discrepancies identified while formalizing Jorge Calero-Sanz and L. Fe
 |:--- |:--- |:--- |
 | [`Defs.lean`](Papers/arxiv_2509_25972/Defs.lean) | Section 1 | `IsAlgebraicallyComplete`, `substitutionSubgroup`, `strictMultiplicity`, `unitDiagSubgroup`, `hSubstitution`, `ofUnitDiag`, `mapSubstitutionSubgroup`, `mapUnitDiagSubgroup` |
 | [`Truncations.lean`](Papers/arxiv_2509_25972/Truncations.lean) | Sections 1.1, 2 | `unitLagrangeSubgroup`, `lagrangeStrict`, `unitLagrangeMulEquiv`, `principalSubmatrix`, `principalGLHom`, `finiteUnitDiagSubgroup`, `finiteUnitLagrangeSubgroup` |
-| [`Characterization.lean`](Papers/arxiv_2509_25972/Characterization.lean) | Section 2 (Theorem 1 `\label{theo.bf}`) | `colVec`, `rowVec`, `shiftedLagrangeSq`, `coreSubmatrix`, `iterPolyMatrix`, `pow_eq_iff_coeff_equations`, `sq_eq_iff_coeff_equations`, `erratum_eq_hell_off_by_one_int` |
-| [`Multiplicity.lean`](Papers/arxiv_2509_25972/Multiplicity.lean) | Section 2 (Proposition 2 `\label{Prop2.2}`) | `strictMultiplicity_le_of_pow_eq`, `strictMultiplicity_pow_eq_of_isSMulRegular`, `pow_injective_of_isSMulRegular`, `hasUniqueRoots_substitutionSubgroup`, `existsUnique_pow_eq_of_isUnit_natCast` |
+| [`Characterization.lean`](Papers/arxiv_2509_25972/Characterization.lean) | Section 2 (Theorem 1) | `colVec`, `rowVec`, `shiftedLagrangeSq`, `coreSubmatrix`, `iterPolyMatrix`, `pow_eq_iff_coeff_equations`, `sq_eq_iff_coeff_equations`, `erratum_eq_hell_off_by_one_int` |
+| [`Multiplicity.lean`](Papers/arxiv_2509_25972/Multiplicity.lean) | Section 2 (Proposition 2) | `strictMultiplicity_le_of_pow_eq`, `strictMultiplicity_pow_eq_of_isSMulRegular`, `pow_injective_of_isSMulRegular`, `hasUniqueRoots_substitutionSubgroup`, `existsUnique_pow_eq_of_isUnit_natCast` |
 | [`SubstitutionRoots.lean`](Papers/arxiv_2509_25972/SubstitutionRoots.lean) | Sections 3.1, 3.2 (Theorem 3, Prop 4, Lemma 5, Theorem 6, Cor 7, Prop 8) | `existsUnique_pow_eq_substitutionSubgroup_of_charZero`, `strictMultiplicity_eq_of_pow_eq_of_charZero`, `geomMulEquiv`, `exists_orderOf_eq_charP_ne_one`, `exists_two_roots_of_dvd`, `exists_no_root_of_dvd`, `existsUnique_pow_eq_substitutionSubgroup_of_charP_not_dvd`, `exists_sq_principalSubmatrix_seven_iff_zmod_two`, `erratum_prop_zmod_two_case_three` |
 | [`IntegerSubstitutionRoots.lean`](Papers/arxiv_2509_25972/IntegerSubstitutionRoots.lean) | Section 3.3 (Propositions 9–12) | `hasUniqueRoots_substitutionSubgroup_int`, `exists_no_root_substitutionSubgroup_int`, `exists_parity_succ_principalSubmatrix_sq_eq`, `prop_eleven_necessity`, `prop_eleven_sufficiency`, `erratum_prop_eleven_coeff_three_four_int`, `exists_sq_eq_of_four_dvd_coeff` |
 | [`RiordanRoots.lean`](Papers/arxiv_2509_25972/RiordanRoots.lean) | Sections 4, 5 (Theorems 13–15) | `mulVecSeq`, `IsStabilized`, `isStabilized_iff_subst`, `unitDiagSubgroup_pow_eq_implies`, `erratum_theo_e_converse`, `unitDiagSubgroup_pow_eq_iff_of_isDomain_charZero_ne_one`, `existsUnique_pow_eq_unitDiagSubgroup_of_charZero`, `hasUniqueRoots_unitDiagSubgroup_int` |
@@ -102,5 +104,5 @@ Statement discrepancies identified while formalizing Jorge Calero-Sanz and L. Fe
 
 ## Verification
 
-- Umbrella target: `Papers.arxiv_2509_25972` (`Papers/arxiv_2509_25972.lean`)
+- Lake library target: `Papers_arxiv_2509_25972` (`Papers/arxiv_2509_25972/*.lean`)
 - Verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

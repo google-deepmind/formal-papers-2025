@@ -17,7 +17,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
-# Shared Definitions for `arXiv:2506.07812v2`
+# Shared Definitions for `arXiv:2506.07812v1`
 
 Defines global classical solutions on `[0, ∞) × UnitAddCircle` to the damped pressureless
 Euler--Poisson system and cold-ion system, uniform bounds, product `L^∞(𝕋)` norms, phase-plane ODE

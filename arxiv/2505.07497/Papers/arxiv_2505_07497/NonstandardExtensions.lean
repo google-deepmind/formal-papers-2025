@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gerhard Schindl, "Generalized upper and
-   lower Legendre conjugates for weight functions", arXiv:2505.07497 (v1),
+   lower Legendre conjugates for weight functions", arXiv:2505.07497 (v2),
    https://arxiv.org/abs/2505.07497, DOI: https://doi.org/10.36045/j.bbms.250615. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ import Mathlib.Topology.Instances.EReal.Lemmas
 
 Formalization of Appendix A.2 (`nonstandardsection`) and Appendix A.3 (`invnonstandardsection`)
 of Gerhard Schindl, *Generalized upper and lower Legendre conjugates for weight functions*
-(`arXiv:2505.07497v1`).
+(`arXiv:2505.07497v2`).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ of Gerhard Schindl, *Generalized upper and lower Legendre conjugates for weight 
 ## Formalization Notes
 
 * Appendix A.3 (`invnonstandardsection`), Case I of the proof of Theorem `propBomanLemma4combvar`
-  `(ii)` (`arXiv:2505.07497v1`): the proof states that `M / N` log-convex and `N ≼ M` imply
+  `(ii)` (`arXiv:2505.07497v2`): the proof states that `M / N` log-convex and `N ≼ M` imply
   `((M / N)_ι)⁻¹ > 0`. Whenever `N ◁ M`, one instead has `(M / N)_ι = +∞` and
   `((M / N)_ι)⁻¹ = 0`, as witnessed by `M = G^2`, `N = G^1` in
   `propBomanLemma4combvar_ii_proof_counterexample`. Theorem `propBomanLemma4combvar` `(ii)` itself

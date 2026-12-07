@@ -1,5 +1,7 @@
 # Completely Integrable Gradient System on the Bivariate Beta Statistical Manifold
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Prosper Rosaire Mama Assandje, Joseph Dongho, and Thomas Bouetou Bouetou,
 *Completely Integrable Gradient System on the bivariate beta statistical manifold*
 (`arXiv:2508.04523v1`, submitted 2025-08-06).

@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # Verification of Proposition 5.2(i) and Conditions `(C1)` and `(C3)` for `ℓ_q^q`
 
-Formalizes Example `\eqref{exam-g}`(i), Proposition 5.2(i), and the
+Formalizes `Eq. (31)`(i), Proposition 5.2(i), and the
 Section 5 Remark verifying `(C1)` and `(C3)` for `g(x) = λ ‖x‖_q^q` (`0 ≤ λ`, `0 < q < 1`,
 including `q = 1/2, 2/3`) on `EuclideanSpace ℝ (Fin n)` from Yuqia Wu, Pengcheng Wu, Yaohua Hu,
 Shaohua Pan, and Xiaoqi Yang, *A Globalized Semismooth Newton Method for Prox-regular Optimization

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sutanoya Chakraborty and Arijit Ghosh,
    "No Infinite (p,q)-Theorem for Piercing Compact Convex Sets in R^3 with Lines",
-   arXiv:2509.06731 (v1), https://arxiv.org/abs/2509.06731v1. Original paper copyright (c) 2025
+   arXiv:2509.06731 (v2), https://arxiv.org/abs/2509.06731v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Papers.arxiv_2509_06731.BukhLifting
 
 This module proves unconditionally under standard Lean axioms the main theorem of Sutanoya
 Chakraborty and Arijit Ghosh, *No Infinite $(p, q)$-Theorem for Piercing Compact Convex Sets in
-$\mathbb{R}^3$ with Lines* (`arXiv:2509.06731v1`): there exists a countably infinite collection
+$\mathbb{R}^3$ with Lines* (`arXiv:2509.06731v2`): there exists a countably infinite collection
 $\mathcal{F}$ of nonempty compact convex subsets of $[0, 2]^3 \subseteq \mathbb{R}^3$ such that for
 every $t \in \mathbb{N}$, every infinite subset of $\mathcal{F}$ contains $t$ sets pierced by a
 common straight line, yet $\mathcal{F}$ does not admit a finite line transversal.

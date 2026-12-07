@@ -10,10 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2508_05284.Defs
 public import Papers.arxiv_2508_05284.PoleAmbient
 public import Papers.arxiv_2508_05284.PoleMinDist
 public import PaperLib.InformationTheory.Coding.RationalFunction.PolynomialQuotient
+
+import Papers.arxiv_2508_05284.Defs
 
 /-!
 # Minimum-Distance Tightness and Uniform-Multiplicity Corollary for SRF Codes with Poles
@@ -37,8 +38,8 @@ poles over a field `F` under standard Lean axioms.
 ## Source correspondence
 
 * `arXiv:2508.05284v1` (`main.tex`, lines 1899–1982):
-  - Constraint 4.11 (`\label{cst:SubsetSumThresholdPoles}`, lines 1899–1908), Lemma 4.12
-    (`\label{lm: MinDistSRFpolesTight}`, lines 1912–1961), Remark 4.13 (lines 1963–1965):
+  - Constraint 4.11 (lines 1899–1908), Lemma 4.12
+    (lines 1912–1961), Remark 4.13 (lines 1963–1965):
     `SubsetSumThresholdPoles`, `subsetSumThresholdPoles_of_lam_eq_one`,
     `exists_srfPoleCode_poleDist_eq`.
   - Corollary 4.14 (lines 1967–1981): `corollary_unrepaired_counterexample`,
@@ -195,23 +196,23 @@ structure SubsetSumThresholdPoles {ι : Type*} [Fintype ι] (lam : ι → ℕ) (
   /-- Subset of evaluation indices saturating the numerator degree `d_f - 1`. -/
   S₀ : Finset ι
   /-- Subset of evaluation indices saturating the denominator degree `d_g - 1`. -/
-  S_inf : Finset ι
+  SInf : Finset ι
   /-- Residual evaluation index carrying the remainder `δ₀ < lam η` for `d_f - 1`. -/
   η : ι
-  /-- Residual evaluation index carrying the remainder `δ_inf < lam γ` for `d_g - 1`. -/
+  /-- Residual evaluation index carrying the remainder `δInf < lam γ` for `d_g - 1`. -/
   γ : ι
   /-- Remainder `0 ≤ δ₀ < lam η` in `d_f - 1 = δ₀ + ∑ j ∈ S₀, lam j`. -/
   δ₀ : ℕ
-  /-- Remainder `0 ≤ δ_inf < lam γ` in `d_g - 1 = δ_inf + ∑ j ∈ S_inf, lam j`. -/
-  δ_inf : ℕ
-  disjoint_S : Disjoint S₀ S_inf
-  η_notMem : η ∉ S₀ ∧ η ∉ S_inf
-  γ_notMem : γ ∉ S₀ ∧ γ ∉ S_inf
+  /-- Remainder `0 ≤ δInf < lam γ` in `d_g - 1 = δInf + ∑ j ∈ SInf, lam j`. -/
+  δInf : ℕ
+  disjoint_S : Disjoint S₀ SInf
+  η_notMem : η ∉ S₀ ∧ η ∉ SInf
+  γ_notMem : γ ∉ S₀ ∧ γ ∉ SInf
   df_eq : d_f - 1 = δ₀ + ∑ j ∈ S₀, lam j
   δ₀_lt : δ₀ < lam η
-  dg_eq : d_g - 1 = δ_inf + ∑ j ∈ S_inf, lam j
-  δ_inf_lt : δ_inf < lam γ
-  ne_of_pos : 0 < δ₀ → 0 < δ_inf → η ≠ γ
+  dg_eq : d_g - 1 = δInf + ∑ j ∈ SInf, lam j
+  δInf_lt : δInf < lam γ
+  ne_of_pos : 0 < δ₀ → 0 < δInf → η ≠ γ
   df_pos : 0 < d_f
   dg_pos : 0 < d_g
   sum_le : d_f + d_g ≤ (∑ j : ι, lam j) + 1
@@ -264,7 +265,7 @@ private lemma exists_srfPoleCode_poleDist_eq_of_beta {F ι : Type*} [Field F] [F
     (X - C (α hcst.η)) ^ hcst.δ₀ * ∏ j ∈ hcst.S₀, (X - C (α j)) ^ lam j
   let f₂ : F[X] := C β * f₁
   let g : F[X] :=
-    (X - C (α hcst.γ)) ^ hcst.δ_inf * ∏ j ∈ hcst.S_inf, (X - C (α j)) ^ lam j
+    (X - C (α hcst.γ)) ^ hcst.δInf * ∏ j ∈ hcst.SInf, (X - C (α j)) ^ lam j
   have hf₁_ne : f₁ ≠ 0 :=
     (((monic_X_sub_C (α hcst.η)).pow _).mul
       (monic_prod_of_monic _ _ fun j _ ↦ (monic_X_sub_C (α j)).pow _)).ne_zero
@@ -283,7 +284,7 @@ private lemma exists_srfPoleCode_poleDist_eq_of_beta {F ι : Type*} [Field F] [F
     · by_cases h0 : hcst.δ₀ = 0
       · rw [h0, pow_zero]; exact isCoprime_one_left
       · refine IsCoprime.mul_right ?_ (IsCoprime.prod_right fun j hj ↦ ?_)
-        · by_cases h1 : hcst.δ_inf = 0
+        · by_cases h1 : hcst.δInf = 0
           · rw [h1, pow_zero]; exact isCoprime_one_right
           · exact isCoprime_X_sub_C_pow_of_ne (hα.ne (hcst.ne_of_pos
               (Nat.pos_of_ne_zero h0) (Nat.pos_of_ne_zero h1))) _ _
@@ -361,35 +362,35 @@ private lemma exists_srfPoleCode_poleDist_eq_of_beta {F ι : Type*} [Field F] [F
   have hval_S₀ : ∀ j ∈ hcst.S₀, poleErrorVal hℓ α lam w₁ w₂ j = lam j := fun j hj ↦ by
     rw [hval_formula j, truncVal_eq_self_iff]
     exact dvd_mul_of_dvd_right (dvd_mul_of_dvd_right (Finset.dvd_prod_of_mem _ hj) _) _
-  have hval_S_inf : ∀ j ∈ hcst.S_inf, poleErrorVal hℓ α lam w₁ w₂ j = lam j := fun j hj ↦ by
+  have hval_S_inf : ∀ j ∈ hcst.SInf, poleErrorVal hℓ α lam w₁ w₂ j = lam j := fun j hj ↦ by
     have htv_g : truncVal (α j) (lam j) g = lam j :=
       (truncVal_eq_self_iff (α j) (lam j) g).mpr
         (dvd_mul_of_dvd_right (Finset.dvd_prod_of_mem _ hj) _)
     rw [hval_formula j, htv_g, truncVal_X_sub_C_pow_mul]
     exact min_eq_right (Nat.le_add_right _ _)
-  have htv_g_γ : truncVal (α hcst.γ) (lam hcst.γ) g = hcst.δ_inf := by
-    rw [truncVal_of_ne_zero hg_ne, rootMultiplicity_factor_prod hα lam hcst.γ_notMem.2 hcst.δ_inf,
-      min_eq_left hcst.δ_inf_lt.le]
-  have h0_eq : hcst.η = hcst.γ → hcst.δ₀ = 0 ∨ hcst.δ_inf = 0 := fun hηγ ↦ by
+  have htv_g_γ : truncVal (α hcst.γ) (lam hcst.γ) g = hcst.δInf := by
+    rw [truncVal_of_ne_zero hg_ne, rootMultiplicity_factor_prod hα lam hcst.γ_notMem.2 hcst.δInf,
+      min_eq_left hcst.δInf_lt.le]
+  have h0_eq : hcst.η = hcst.γ → hcst.δ₀ = 0 ∨ hcst.δInf = 0 := fun hηγ ↦ by
     by_contra h; push Not at h
     exact hcst.ne_of_pos (Nat.pos_of_ne_zero h.1) (Nat.pos_of_ne_zero h.2) hηγ
   have hval_η : poleErrorVal hℓ α lam w₁ w₂ hcst.η =
-      if hcst.η = hcst.γ then hcst.δ₀ + hcst.δ_inf else hcst.δ₀ := by
+      if hcst.η = hcst.γ then hcst.δ₀ + hcst.δInf else hcst.δ₀ := by
     rw [hval_formula hcst.η, truncVal_X_sub_C_pow_mul, truncVal_of_ne_zero hf₁_ne,
       rootMultiplicity_factor_prod hα lam hcst.η_notMem.1 hcst.δ₀, min_eq_left hcst.δ₀_lt.le]
     split_ifs with hηγ
-    · rw [show truncVal (α hcst.η) (lam hcst.η) g = hcst.δ_inf from hηγ ▸ htv_g_γ]
+    · rw [show truncVal (α hcst.η) (lam hcst.η) g = hcst.δInf from hηγ ▸ htv_g_γ]
       rcases h0_eq hηγ with h0 | h0 <;> simp only [h0, zero_add, add_zero]
-      · exact min_eq_left (hηγ ▸ hcst.δ_inf_lt.le)
+      · exact min_eq_left (hηγ ▸ hcst.δInf_lt.le)
       · exact min_eq_left hcst.δ₀_lt.le
     · have hg' : truncVal (α hcst.η) (lam hcst.η) g = 0 := by
         rw [truncVal_of_ne_zero hg_ne, rootMultiplicity_eq_zero (mt dvd_iff_isRoot.mpr
-          (not_X_sub_C_dvd_factor_prod hα lam hηγ hcst.η_notMem.2 hcst.δ_inf)), zero_min]
+          (not_X_sub_C_dvd_factor_prod hα lam hηγ hcst.η_notMem.2 hcst.δInf)), zero_min]
       rw [hg', zero_add, min_eq_left hcst.δ₀_lt.le]
   have hη_lt : poleErrorVal hℓ α lam w₁ w₂ hcst.η < lam hcst.η := by
     rw [hval_η]; split_ifs with hηγ
     · rcases h0_eq hηγ with h0 | h0
-      · simp [h0, hηγ, hcst.δ_inf_lt]
+      · simp [h0, hηγ, hcst.δInf_lt]
       · simp [h0, hcst.δ₀_lt]
     · exact hcst.δ₀_lt
   have hne : w₁ ≠ w₂ := fun heq ↦ by
@@ -397,30 +398,30 @@ private lemma exists_srfPoleCode_poleDist_eq_of_beta {F ι : Type*} [Field F] [F
     rw [← heq] at hη_lt; omega
   have hS₀_sum : ∑ j ∈ hcst.S₀, poleErrorVal hℓ α lam w₁ w₂ j = ∑ j ∈ hcst.S₀, lam j :=
     Finset.sum_congr rfl hval_S₀
-  have hS_inf_sum : ∑ j ∈ hcst.S_inf, poleErrorVal hℓ α lam w₁ w₂ j =
-      ∑ j ∈ hcst.S_inf, lam j := Finset.sum_congr rfl hval_S_inf
+  have hS_inf_sum : ∑ j ∈ hcst.SInf, poleErrorVal hℓ α lam w₁ w₂ j =
+      ∑ j ∈ hcst.SInf, lam j := Finset.sum_congr rfl hval_S_inf
   have hY_ge : d_f + d_g - 2 ≤ ∑ j : ι, poleErrorVal hℓ α lam w₁ w₂ j := by
     have := hcst.df_eq; have := hcst.dg_eq; have := hcst.df_pos; have := hcst.dg_pos
     by_cases hηγ : hcst.η = hcst.γ
-    · have hsum_sub : ∑ j ∈ insert hcst.η (hcst.S₀ ∪ hcst.S_inf), poleErrorVal hℓ α lam w₁ w₂ j =
+    · have hsum_sub : ∑ j ∈ insert hcst.η (hcst.S₀ ∪ hcst.SInf), poleErrorVal hℓ α lam w₁ w₂ j =
           d_f + d_g - 2 := by
-        have hnot : hcst.η ∉ hcst.S₀ ∪ hcst.S_inf := by
+        have hnot : hcst.η ∉ hcst.S₀ ∪ hcst.SInf := by
           simp [Finset.mem_union, hcst.η_notMem.1, hcst.η_notMem.2]
         rw [Finset.sum_insert hnot, Finset.sum_union hcst.disjoint_S, hval_η,
           ite_eq_left_iff.mpr fun h ↦ absurd hηγ h, hS₀_sum, hS_inf_sum]; omega
       exact hsum_sub ▸ Finset.sum_le_sum_of_subset (Finset.subset_univ _)
-    · have hval_γ : poleErrorVal hℓ α lam w₁ w₂ hcst.γ = hcst.δ_inf := by
+    · have hval_γ : poleErrorVal hℓ α lam w₁ w₂ hcst.γ = hcst.δInf := by
         have hf₁' : truncVal (α hcst.γ) (lam hcst.γ) f₁ = 0 := by
           rw [truncVal_of_ne_zero hf₁_ne, rootMultiplicity_eq_zero (mt dvd_iff_isRoot.mpr
             (not_X_sub_C_dvd_factor_prod hα lam (Ne.symm hηγ) hcst.γ_notMem.1 hcst.δ₀)),
             zero_min]
         rw [hval_formula hcst.γ, htv_g_γ, truncVal_X_sub_C_pow_mul, hf₁', add_zero,
-          min_eq_left hcst.δ_inf_lt.le]
-      have hsum_sub : ∑ j ∈ insert hcst.η (insert hcst.γ (hcst.S₀ ∪ hcst.S_inf)),
+          min_eq_left hcst.δInf_lt.le]
+      have hsum_sub : ∑ j ∈ insert hcst.η (insert hcst.γ (hcst.S₀ ∪ hcst.SInf)),
             poleErrorVal hℓ α lam w₁ w₂ j = d_f + d_g - 2 := by
-        have hnot_γ : hcst.γ ∉ hcst.S₀ ∪ hcst.S_inf := by
+        have hnot_γ : hcst.γ ∉ hcst.S₀ ∪ hcst.SInf := by
           simp [Finset.mem_union, hcst.γ_notMem.1, hcst.γ_notMem.2]
-        have hnot_η : hcst.η ∉ insert hcst.γ (hcst.S₀ ∪ hcst.S_inf) := by
+        have hnot_η : hcst.η ∉ insert hcst.γ (hcst.S₀ ∪ hcst.SInf) := by
           simp [Finset.mem_insert, Finset.mem_union, hηγ, hcst.η_notMem.1, hcst.η_notMem.2]
         rw [Finset.sum_insert hnot_η, Finset.sum_insert hnot_γ, Finset.sum_union hcst.disjoint_S,
           hval_η, ite_eq_right_iff.mpr fun h ↦ absurd h hηγ, hval_γ, hS₀_sum, hS_inf_sum]; omega
@@ -628,18 +629,18 @@ private lemma exists_srfPoleCode_poleDist_eq_of_two {F ι : Type*} [Field F] [Fi
     by_cases hcard1 : ∀ j : ι, j = hcst.η
     · have hS₀_empty : hcst.S₀ = ∅ := Finset.eq_empty_iff_forall_notMem.mpr fun j hj ↦
         (hcard1 j ▸ hcst.η_notMem.1) hj
-      have hS_inf_empty : hcst.S_inf = ∅ := Finset.eq_empty_iff_forall_notMem.mpr fun j hj ↦
+      have hS_inf_empty : hcst.SInf = ∅ := Finset.eq_empty_iff_forall_notMem.mpr fun j hj ↦
         (hcard1 j ▸ hcst.η_notMem.2) hj
       have hηγ : hcst.η = hcst.γ := (hcard1 hcst.γ).symm
       have hdf1 : d_f = 1 := by
         by_contra hdf_ne
         have hδ₀_pos : 0 < hcst.δ₀ := by have := hcst.df_eq; simp [hS₀_empty] at this; omega
-        have hδ_inf_pos : 0 < hcst.δ_inf := by
+        have hδ_inf_pos : 0 < hcst.δInf := by
           have := hcst.dg_eq; simp [hS_inf_empty] at this; omega
         exact hcst.ne_of_pos hδ₀_pos hδ_inf_pos hηγ
       have hB_lt : d_g - 1 < lam hcst.γ := by
-        have hB_eq : d_g - 1 = hcst.δ_inf := by simpa [hS_inf_empty] using hcst.dg_eq
-        rw [hB_eq]; exact hcst.δ_inf_lt
+        have hB_eq : d_g - 1 = hcst.δInf := by simpa [hS_inf_empty] using hcst.dg_eq
+        rw [hB_eq]; exact hcst.δInf_lt
       let p : F[X] := (X - C (α hcst.γ)) ^ (d_g - 1)
       have hp_deg_pos : 0 < p.natDegree := by
         dsimp [p]; rw [natDegree_pow, natDegree_X_sub_C, mul_one]; omega
@@ -691,12 +692,12 @@ private lemma exists_srfPoleCode_poleDist_eq_of_two {F ι : Type*} [Field F] [Fi
         rw [huniv, Finset.sum_pair hj₀₁]
       by_cases hdf1 : d_f = 1
       · have hB_lt : d_g - 1 < lam j₀ + lam j₁ := by
-          have hS_inf_sum : ∑ j ∈ hcst.S_inf, lam j ≤ ∑ j ∈ Finset.univ.erase hcst.γ, lam j :=
+          have hS_inf_sum : ∑ j ∈ hcst.SInf, lam j ≤ ∑ j ∈ Finset.univ.erase hcst.γ, lam j :=
             Finset.sum_le_sum_of_subset fun j hj ↦
               Finset.mem_erase.mpr ⟨fun heq ↦ hcst.γ_notMem.2 (heq ▸ hj), Finset.mem_univ _⟩
           have hrem : ∑ j ∈ Finset.univ.erase hcst.γ, lam j + lam hcst.γ = lam j₀ + lam j₁ := by
             rw [Finset.sum_erase_add _ _ (Finset.mem_univ _), hL_eq]
-          have := hcst.dg_eq; have := hcst.δ_inf_lt; omega
+          have := hcst.dg_eq; have := hcst.δInf_lt; omega
         let B := d_g - 1
         let b₀ := min B (lam j₀)
         let b₁ := B - b₀
@@ -776,19 +777,19 @@ private lemma exists_srfPoleCode_poleDist_eq_of_two {F ι : Type*} [Field F] [Fi
           have hγ_eq : hcst.γ = j₀ := by
             rcases hall hcst.γ with h | h
             · exact h
-            · have := h ▸ hcst.δ_inf_lt; omega
+            · have := h ▸ hcst.δInf_lt; omega
           have hS₀_le : ∑ j ∈ hcst.S₀, lam j = 0 := by
             refine Finset.sum_eq_zero fun j hj ↦ ?_
             rcases hall j with rfl | rfl
             · exact absurd hj hcst.η_notMem.1
             · exact hlam₁0
-          have hS_inf_le : ∑ j ∈ hcst.S_inf, lam j = 0 := by
+          have hS_inf_le : ∑ j ∈ hcst.SInf, lam j = 0 := by
             refine Finset.sum_eq_zero fun j hj ↦ ?_
             rcases hall j with rfl | rfl
             · exact absurd hj hcst.η_notMem.2
             · exact hlam₁0
           have hδ₀_pos : 0 < hcst.δ₀ := by have := hcst.df_eq; omega
-          have hδ_inf_pos : 0 < hcst.δ_inf := by have := hcst.dg_eq; omega
+          have hδ_inf_pos : 0 < hcst.δInf := by have := hcst.dg_eq; omega
           exact hcst.ne_of_pos hδ₀_pos hδ_inf_pos hγ_eq.symm
         let A := d_f - 1
         let B := d_g - 1
@@ -1029,18 +1030,18 @@ theorem corollary_unrepaired_counterexample :
   refine ⟨by decide, by decide, ⟨fun w ↦ ?_⟩⟩
   have hdf : 4 = w.δ₀ + 3 * w.S₀.card := by
     simpa [lam, Finset.sum_const, smul_eq_mul, mul_comm] using w.df_eq
-  have hdg : 4 = w.δ_inf + 3 * w.S_inf.card := by
+  have hdg : 4 = w.δInf + 3 * w.SInf.card := by
     simpa [lam, Finset.sum_const, smul_eq_mul, mul_comm] using w.dg_eq
   have hδ₀ : w.δ₀ < 3 := w.δ₀_lt
-  have hδ_inf : w.δ_inf < 3 := w.δ_inf_lt
+  have hδ_inf : w.δInf < 3 := w.δInf_lt
   have hS₀_card : w.S₀.card = 1 := by omega
-  have hS_inf_card : w.S_inf.card = 1 := by omega
-  have hrem_card : (Finset.univ \ (w.S₀ ∪ w.S_inf)).card = 1 := by
+  have hS_inf_card : w.SInf.card = 1 := by omega
+  have hrem_card : (Finset.univ \ (w.S₀ ∪ w.SInf)).card = 1 := by
     rw [Finset.card_sdiff, Finset.inter_univ, Finset.card_univ, Fintype.card_fin,
       Finset.card_union_of_disjoint w.disjoint_S, hS₀_card, hS_inf_card]
-  have hη_mem : w.η ∈ Finset.univ \ (w.S₀ ∪ w.S_inf) := by
+  have hη_mem : w.η ∈ Finset.univ \ (w.S₀ ∪ w.SInf) := by
     simp [Finset.mem_sdiff, Finset.mem_union, w.η_notMem.1, w.η_notMem.2]
-  have hγ_mem : w.γ ∈ Finset.univ \ (w.S₀ ∪ w.S_inf) := by
+  have hγ_mem : w.γ ∈ Finset.univ \ (w.S₀ ∪ w.SInf) := by
     simp [Finset.mem_sdiff, Finset.mem_union, w.γ_notMem.1, w.γ_notMem.2]
   have hηγ : w.η = w.γ := Finset.card_le_one.mp hrem_card.le w.η hη_mem w.γ hγ_mem
   exact w.ne_of_pos (by omega) (by omega) hηγ

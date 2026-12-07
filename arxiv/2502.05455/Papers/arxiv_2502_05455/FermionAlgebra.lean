@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryu Sasaki, "Exactly solvable
-   multicomponent spinless fermions", arXiv:2502.05455 (v1), https://arxiv.org/abs/2502.05455v1.
+   multicomponent spinless fermions", arXiv:2502.05455 (v2), https://arxiv.org/abs/2502.05455v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ semi-infinite lattice in §3.2).
 
 ## Formalization Notes
 
-All lattice Hamiltonians and orthogonal eigenfunctions in `arXiv:2502.05455v1` are real-valued.
+All lattice Hamiltonians and orthogonal eigenfunctions in `arXiv:2502.05455v2` are real-valued.
 The abstract CAR algebra definitions and diagonalization theorems (`IsCarFamily`,
 `fermionHamiltonian_diag`, `fermionHamiltonian_comm_create`, `fermionHamiltonian_comm_annihilate`)
 hold over any `ℝ`-algebra `[Ring A] [Algebra ℝ A]` (including complex operator algebras), while

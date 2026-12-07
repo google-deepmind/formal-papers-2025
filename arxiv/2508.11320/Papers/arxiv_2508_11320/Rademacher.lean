@@ -57,7 +57,7 @@ weak*-convergence to `0` for roughness `(1 / 2 : ℝ) • constOneLp` despite li
 ## Source correspondence
 
 - `AKM_Manuscript.tex` (`arXiv:2508.11320v1`):
-  - Section 2, Prose remark & Example `\label{c and rc coincide}` (lines 155–158): `rademacherFun`,
+  - Section 2, Prose remark & Example 2.6 (lines 155–158): `rademacherFun`,
     `integral_rademacherFun_dyadic`, `abs_integral_rademacherFun_le`,
     `tendsto_integral_mul_rademacherFun_of_continuousOn`, `rademacherLp`, `constOneLp`,
     `weakStarConvergence`, `isLinearConvergence_weakStarConvergence`,
@@ -68,7 +68,7 @@ weak*-convergence to `0` for roughness `(1 / 2 : ℝ) • constOneLp` despite li
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for Section 2 prose and Example `\ref{c and rc coincide}`
+See `README.md#formalization-notes` for Section 2 prose and Example 2.6
 (lines 155–158).
 -/
 
@@ -427,10 +427,10 @@ lemma constOneLp_coeFn :
 /-- Weak* `σ(L^∞[0, 1], L^1[0, 1])` net convergence structure on the Banach lattice
 `Lp ℝ ⊤ unitIntervalMeasure`. -/
 noncomputable def weakStarConvergence : NetConvergence.{u} (Lp ℝ ⊤ unitIntervalMeasure) where
-  Converges x x₀ :=
+  limits x := {x₀ |
     ∀ g : Lp ℝ 1 unitIntervalMeasure,
       Tendsto (fun α ↦ ∫ t, g t * (x α) t ∂unitIntervalMeasure) atTop
-        (𝓝 (∫ t, g t * x₀ t ∂unitIntervalMeasure))
+        (𝓝 (∫ t, g t * x₀ t ∂unitIntervalMeasure))}
   converges_const _ _ := tendsto_const_nhds
   converges_subnet {A B _ _ _ _ _ _ x y φ x₀} hx hφ g := by
     rcases isSubnet_iff.mp hφ with ⟨hφ₁, hφ₂⟩
@@ -669,9 +669,9 @@ theorem rademacherLp_not_roughConverges_half :
 /-- Banach-space norm-dual weak `σ(L^∞[0, 1], (L^∞[0, 1])*)` net convergence structure on
 `Lp ℝ ⊤ unitIntervalMeasure`. -/
 noncomputable def weakConvergence : NetConvergence.{u} (Lp ℝ ⊤ unitIntervalMeasure) where
-  Converges x x₀ :=
+  limits x := {x₀ |
     ∀ φ : StrongDual ℝ (Lp ℝ ⊤ unitIntervalMeasure),
-      Tendsto (fun α ↦ φ (x α)) atTop (𝓝 (φ x₀))
+      Tendsto (fun α ↦ φ (x α)) atTop (𝓝 (φ x₀))}
   converges_const _ _ := tendsto_const_nhds
   converges_subnet {A B _ _ _ _ _ _ x y ψ x₀} hx hψ φ := by
     rcases isSubnet_iff.mp hψ with ⟨hψ₁, hψ₂⟩

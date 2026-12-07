@@ -3,7 +3,7 @@ module
 /-
 Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paulin Aubert, Etienne Chevalier, Vathana
-   Ly Vath, "Option market making with hedging-induced market impact", arXiv:2511.02518 (v1),
+   Ly Vath, "Option market making with hedging-induced market impact", arXiv:2511.02518 (v2),
    https://arxiv.org/abs/2511.02518, DOI: https://doi.org/10.1080/1350486X.2026.2671725.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 Formalization of Proposition 2.1 (`\label{PROP:reduction_by_cash_additivity}`) from Paulin Aubert,
 Etienne Chevalier, and Vathana Ly Vath, *Option market making with hedging-induced market impact*
-(`main.tex`, `arXiv:2511.02518v1`, §2.3.3), establishing initial-cash
+(`main.tex`, `arXiv:2511.02518v2`, §2.3.3), establishing initial-cash
 separation for `controlledObjective` and `fullValueFun`, as well as the general predictable
   compensated option-arrival martingale identity
   (`lintegral_processCountingIntegral_eq_of_isStochasticIntensity`,

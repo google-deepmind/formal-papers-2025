@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kazuya Aokage, Eriko Shinkawa, Hiro-Fumi
-   Yamada, "Skew Plücker Relations", arXiv:2504.08293 (v1), https://arxiv.org/abs/2504.08293,
+   Yamada, "Skew Plücker Relations", arXiv:2504.08293 (v2), https://arxiv.org/abs/2504.08293,
    DOI: https://doi.org/10.3842/SIGMA.2025.080. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import Mathlib.Tactic.FinCases
 # Matrix Relative Plücker Relations and Block-Determinant Laplace Expansion
 
 This module formalizes the minor determinant framework and matrix relative Plücker relations from
-Section 1 of Aokage, Shinkawa, and Yamada ("Skew Plücker Relations", `arXiv:2504.08293v1`), over
+Section 1 of Aokage, Shinkawa, and Yamada ("Skew Plücker Relations", `arXiv:2504.08293v2`), over
 an arbitrary commutative ring `R`, under standard Lean axioms.
 
 While the geometric projective-embedding discussion in the paper considers a full-rank
@@ -50,7 +50,7 @@ integer `n ≥ 1` (so that sequences of length `n - 1` and `n + m + 1` pair into
 
 ## Source correspondence
 
-* Section 1 ("Introduction") of `sigma25-080.tex` (`arXiv:2504.08293v1`):
+* Section 1 ("Introduction") of `sigma25-080.tex` (`arXiv:2504.08293v2`):
   - Minor determinants `\xi^{k_0\dots k_{p-1}}_{\ell_0\dots\ell_{p-1}}` and
     `\xi_{\ell_0\dots\ell_{p-1}}` -> `matrixMinor`, `topMinor`.
   - Relative Plücker relation for matrices -> `relativePlucker_matrix`.

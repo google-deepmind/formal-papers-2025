@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Georg Schildbach,
    "Contingency Model-based Control (CMC) for Communicationless Cooperative
-   Collision Avoidance in Robot Swarms", arXiv:2512.20391 (v1),
+   Collision Avoidance in Robot Swarms", arXiv:2512.20391 (v3),
    https://arxiv.org/abs/2512.20391. Original paper copyright (c) 2025
    Georg Schildbach, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -18,7 +18,7 @@ public import Papers.arxiv_2512_20391.Algorithm
 # Truncated-Horizon Counterexamples in $\mathbb{R}^3$
 
 Sharp boundary counterexamples in $\mathbb{R}^3$ demonstrating why the collision-avoidance index
-range in Eq. (26h) (`MultiAgentMPC_vf.tex:584-585`) of `arXiv:2512.20391v1` must cover the full
+range in Eq. (26h) (`MultiAgentMPC_vf.tex:584-585`) of `arXiv:2512.20391v3` must cover the full
 prediction horizon $1 \le i \le N$ (`IsFeasibleFTOCP`) rather than stopping at
 $1 \le i \le \hat{N}_{k+1}^{(m)} + 1$ (`IsFeasibleTruncatedFTOCP`), proved under standard Lean
 axioms:
@@ -47,7 +47,7 @@ axioms:
 
 ## Source correspondence
 
-In `MultiAgentMPC_vf.tex` (`arXiv:2512.20391v1`):
+In `MultiAgentMPC_vf.tex` (`arXiv:2512.20391v3`):
 - Eq. (26h) (`MultiAgentMPC_vf.tex:584-585`), Lemma 11 (`MultiAgentMPC_vf.tex:673-675`), and
   Theorem 12 (`MultiAgentMPC_vf.tex:694-696`):
   `erratum1InitState`, `erratum1Step0Input`, `erratum1Step1State`,
@@ -55,7 +55,7 @@ In `MultiAgentMPC_vf.tex` (`arXiv:2512.20391v1`):
 
 ## Formalization Notes
 
-Documents the discrepancy in Eq. (26h) (`MultiAgentMPC_vf.tex:584-585`) of `arXiv:2512.20391v1`;
+Documents the discrepancy in Eq. (26h) (`MultiAgentMPC_vf.tex:584-585`) of `arXiv:2512.20391v3`;
 see `README.md#formalization-notes`.
 -/
 

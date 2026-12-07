@@ -31,19 +31,26 @@ parameters of Sections 4–5 (`heatTestCase.tex`, `FSITestCase.tex`) for `arXiv:
   `Papers.arxiv_2502_03265.CoupledODESystem.IsGaussSeidelStep`,
   `Papers.arxiv_2502_03265.CoupledODESystem.isSolution_iff_gaussSeidel_fixedPoint`:
   continuous coupled ODEs and fixed-point characterization of Gauss–Seidel waveform iteration.
-- `Papers.arxiv_2502_03265.fixedGridWROperator`,
+- `Papers.arxiv_2502_03265.fixedGridWROperatorWith`,
+  `Papers.arxiv_2502_03265.fixedGridWROperator`,
   `Papers.arxiv_2502_03265.wrResidual`,
   `Papers.arxiv_2502_03265.wrModifiedResidual`,
   `Papers.arxiv_2502_03265.wrResidual_eq_neg_wrModifiedResidual`:
-  discrete fixed-grid Poincaré–Steklov waveform iteration, residual, modified residual, and
-  their sign-flipped relation `r(x) = -\tilde{r}(H(x))`.
+  discrete fixed-grid Poincaré–Steklov waveform iteration (both for a general
+  `ContinuousGridInterpolator` and specialized to piecewise linear interpolation), residual,
+  modified residual, and their sign-flipped relation `r(x) = -\tilde{r}(H(x))`.
 - `Papers.arxiv_2502_03265.fixedGridQNWRStep`,
+  `Papers.arxiv_2502_03265.taQNWROperatorWith`,
+  `Papers.arxiv_2502_03265.taQNWRStepWith`,
+  `Papers.arxiv_2502_03265.taQNWROperatorWith_eq_fixedGrid_of_constant_grids`,
+  `Papers.arxiv_2502_03265.taQNWRStepWith_eq_fixedGrid_of_constant_grids`,
   `Papers.arxiv_2502_03265.taQNWROperator`,
   `Papers.arxiv_2502_03265.taQNWRStep`,
   `Papers.arxiv_2502_03265.taQNWROperator_eq_fixedGrid_of_constant_grids`,
   `Papers.arxiv_2502_03265.taQNWRStep_eq_fixedGrid_of_constant_grids`:
-  fixed-grid QNWR, time-adaptive QNWR on an auxiliary fixed time grid `\mathcal{T}_{QN}`, and
-  exact reduction to fixed-grid QNWR when both sub-solvers use constant time grids and
+  fixed-grid QNWR, time-adaptive QNWR on an auxiliary fixed time grid `\mathcal{T}_{QN}` (for
+  any `ContinuousGridInterpolator` as well as piecewise linear interpolation), and exact
+  reduction to fixed-grid QNWR when both sub-solvers use constant time grids and
   `\mathcal{T}_{QN} = \mathcal{T}_2`.
 - `Papers.arxiv_2502_03265.cflMatchedStepSize`,
   `Papers.arxiv_2502_03265.piStepSizeController`,
@@ -59,18 +66,31 @@ parameters of Sections 4–5 (`heatTestCase.tex`, `FSITestCase.tex`) for `arXiv:
   `CoupledODESystem`, `CoupledODESystem.IsSolution`, `CoupledODESystem.IsGaussSeidelStep`,
   `CoupledODESystem.isSolution_iff_gaussSeidel_fixedPoint`.
 - Interface-coupled PDE waveform iterations & relaxation (`waveformIterations.tex`, lines 57–89):
-  `continuousPoincareSteklovStep`, `fixedGridWROperator`, `taRelaxationStep`.
+  `continuousPoincareSteklovStep`, `fixedGridWROperatorWith`, `fixedGridWROperator`,
+  `taRelaxationStepWith`, `taRelaxationStep`.
 - Fixed-grid & time-adaptive QNWR (`QuasiNewton.tex`, lines 5–80): `wrResidual`,
   `wrModifiedResidual`, `wrResidual_eq_neg_wrModifiedResidual`, `fixedGridQNWRStep`,
-  `taQNWROperator`, `taQNWRStep`, `taQNWROperator_eq_fixedGrid_of_constant_grids`,
-  `taQNWRStep_eq_fixedGrid_of_constant_grids`.
+  `taQNWROperatorWith`, `taQNWRStepWith`, `taQNWROperatorWith_eq_fixedGrid_of_constant_grids`,
+  `taQNWRStepWith_eq_fixedGrid_of_constant_grids`, `taQNWROperator`, `taQNWRStep`,
+  `taQNWROperator_eq_fixedGrid_of_constant_grids`, `taQNWRStep_eq_fixedGrid_of_constant_grids`.
 - CFL step sizes, PI / dead-beat controllers, and Lamé parameters (`heatTestCase.tex`,
   lines 49–61; `FSITestCase.tex`, lines 30–36): `cflMatchedStepSize`, `piStepSizeController`,
   `deadBeatStepSizeController`, `lameFirstParam`, `lameShearModulus`.
 
 ## Formalization Notes
 
-None.
+- The `*With` operators and theorems formalize Sections 2.1 and 3.1–3.2 for an arbitrary
+  continuous grid interpolant `I : ContinuousGridInterpolator d Tf` (Definition 2,
+  `waveformIterations.tex`, lines 30–32), while the unparameterized variants (`fixedGridWROperator`,
+  `taRelaxationStep`, `taQNWROperator`, `taQNWRStep`, etc.) specialize `I` to
+  `ContinuousGridInterpolator.piecewiseLinear d Tf`.
+- **Residual-difference sign convention (`QuasiNewton.tex`, lines 43, 67, 76)**: Fixed-grid QNWR
+  uses `V_k = [-r(x^1) + r(x^0), ..., -r(x^k) + r(x^{k-1})]` (line 43) with the `+` update
+  `\hat{x}^k + W_k (V_k^T V_k)^{-1} V_k^T r(x^k)`. In time-adaptive QNWR, line 67 keeps the `+`
+  update while line 76 omits the leading minus sign in `V_k^{QN}`; `taQNWRStepWith` and
+  `taQNWRStep` keep the `+` update of line 67 and require `V_QN` to use the consistent `-r_{QN}`
+  difference convention of line 43 so that `taQNWRStep_eq_fixedGrid_of_constant_grids` holds
+  identically when `\mathcal{T}_{QN} = \mathcal{T}_2`.
 -/
 
 public section
@@ -140,13 +160,24 @@ operators `\mathcal{S}_1, \mathcal{S}_2`. -/
 
 /-- Discrete fixed-grid Poincaré–Steklov waveform operator
 `H(x_2) = S_2 \circ \mathbf{I}_{\mathcal{T}_1} \circ S_1(\mathbf{I}_{\mathcal{T}_2}(x_2))`
-on `\mathbb{R}^{d N_2}`. -/
+on `\mathbb{R}^{d N_2}` for a general continuous grid interpolator `I`. -/
+@[expose] def fixedGridWROperatorWith {N₁ N₂ d : ℕ} {Tf : ℝ}
+    (I : ContinuousGridInterpolator d Tf)
+    (𝒯₁ : TimeGrid N₁ Tf) (𝒯₂ : TimeGrid N₂ Tf)
+    (S₁ : (ℝ → Fin d → ℝ) → (Fin N₁ × Fin d → ℝ))
+    (S₂ : (ℝ → Fin d → ℝ) → (Fin N₂ × Fin d → ℝ))
+    (x₂ : Fin N₂ × Fin d → ℝ) : Fin N₂ × Fin d → ℝ :=
+  S₂ (I.interp 𝒯₁ (S₁ (I.interp 𝒯₂ x₂)))
+
+/-- Discrete fixed-grid Poincaré–Steklov waveform operator
+`H(x_2) = S_2 \circ \mathbf{I}_{\mathcal{T}_1} \circ S_1(\mathbf{I}_{\mathcal{T}_2}(x_2))`
+on `\mathbb{R}^{d N_2}` using continuous piecewise linear interpolation `gridInterp`. -/
 @[expose] noncomputable def fixedGridWROperator {N₁ N₂ d : ℕ} {Tf : ℝ}
     (𝒯₁ : TimeGrid N₁ Tf) (𝒯₂ : TimeGrid N₂ Tf)
     (S₁ : (ℝ → Fin d → ℝ) → (Fin N₁ × Fin d → ℝ))
     (S₂ : (ℝ → Fin d → ℝ) → (Fin N₂ × Fin d → ℝ))
     (x₂ : Fin N₂ × Fin d → ℝ) : Fin N₂ × Fin d → ℝ :=
-  S₂ (gridInterp 𝒯₁ (S₁ (gridInterp 𝒯₂ x₂)))
+  fixedGridWROperatorWith (ContinuousGridInterpolator.piecewiseLinear d Tf) 𝒯₁ 𝒯₂ S₁ S₂ x₂
 
 /-- Standard fixed-point residual `r(x) = H(x) - x`. -/
 @[expose] def wrResidual {V : Type*} [Sub V] (H : V → V) (x : V) : V :=
@@ -166,12 +197,24 @@ theorem wrResidual_eq_neg_wrModifiedResidual {V : Type*} [AddCommGroup V]
 
 /-- Time-adaptive relaxation update
 `x_2^{\mathrm{new}} = \theta \hat{x}_2^k + (1 - \theta)
-\mathbf{I}_{\mathcal{T}_2^k}(x_2^k)(\mathcal{T}_2^{k+1})`. -/
+\mathbf{I}_{\mathcal{T}_2^k}(x_2^k)(\mathcal{T}_2^{k+1})` for a general continuous grid
+interpolator `I`. -/
+@[expose] def taRelaxationStepWith {N_old N_new d : ℕ} {Tf : ℝ}
+    (I : ContinuousGridInterpolator d Tf)
+    (𝒯_old : TimeGrid N_old Tf) (𝒯_new : TimeGrid N_new Tf)
+    (θ : ℝ) (xHat : Fin N_new × Fin d → ℝ) (xOld : Fin N_old × Fin d → ℝ) :
+    Fin N_new × Fin d → ℝ :=
+  θ • xHat + (1 - θ) • I.sample 𝒯_old 𝒯_new xOld
+
+/-- Time-adaptive relaxation update
+`x_2^{\mathrm{new}} = \theta \hat{x}_2^k + (1 - \theta)
+\mathbf{I}_{\mathcal{T}_2^k}(x_2^k)(\mathcal{T}_2^{k+1})` using continuous piecewise linear
+interpolation. -/
 @[expose] noncomputable def taRelaxationStep {N_old N_new d : ℕ} {Tf : ℝ}
     (𝒯_old : TimeGrid N_old Tf) (𝒯_new : TimeGrid N_new Tf)
     (θ : ℝ) (xHat : Fin N_new × Fin d → ℝ) (xOld : Fin N_old × Fin d → ℝ) :
     Fin N_new × Fin d → ℝ :=
-  θ • xHat + (1 - θ) • gridSample 𝒯_old 𝒯_new xOld
+  taRelaxationStepWith (ContinuousGridInterpolator.piecewiseLinear d Tf) 𝒯_old 𝒯_new θ xHat xOld
 
 /-- Fixed-grid Quasi-Newton waveform relaxation (QNWR) update
 `x^{k+1} = \hat{x}^k + W_k (V_k^T V_k)^{-1} V_k^T r(x^k)` where `\hat{x}^k = H(x^k)`. -/
@@ -194,30 +237,52 @@ structure TimeAdaptiveSolver (d : ℕ) (Tf : ℝ) where
   values : ∀ u : ℝ → Fin d → ℝ, Fin (numNodes u) × Fin d → ℝ
 
 /-- Time-adaptive waveform operator evaluated on the fixed auxiliary Quasi-Newton grid
-`\mathcal{T}_{QN}`:
+`\mathcal{T}_{QN}` for a general continuous grid interpolator `I`:
 `H_{QN}(x_{QN}) = \mathbf{I}_{\mathcal{T}_2^{k+1}} \circ S_2^{TA} \circ
 \mathbf{I}_{\mathcal{T}_1^{k+1}} \circ
 S_1^{TA}(\mathbf{I}_{\mathcal{T}_{QN}}(x_{QN}))(\mathcal{T}_{QN})`. -/
+@[expose] def taQNWROperatorWith {N_QN d : ℕ} {Tf : ℝ}
+    (I : ContinuousGridInterpolator d Tf)
+    (𝒯_QN : TimeGrid N_QN Tf)
+    (S₁ : TimeAdaptiveSolver d Tf) (S₂ : TimeAdaptiveSolver d Tf)
+    (x_QN : Fin N_QN × Fin d → ℝ) : Fin N_QN × Fin d → ℝ :=
+  let u₀ := I.interp 𝒯_QN x_QN
+  let u₁ := I.interp (S₁.grid u₀) (S₁.values u₀)
+  I.sample (S₂.grid u₁) 𝒯_QN (S₂.values u₁)
+
+/-- Time-adaptive Quasi-Newton waveform relaxation (QNWR) step on the fixed auxiliary time grid
+`\mathcal{T}_{QN}` for a general continuous grid interpolator `I`:
+`x_{QN}^{k+1} = \hat{x}_{QN}^{k+1} + W_k^{QN} ((V_k^{QN})^T V_k^{QN})^{-1}
+(V_k^{QN})^T r_{QN}(x_{QN}^k)` (using the `[-r_{QN}(x_{QN}^1) + r_{QN}(x_{QN}^0), ...]` convention
+of `QuasiNewton.tex`, line 43, paired with the `+` update of line 67 rather than the omitted minus
+sign in line 76). -/
+@[expose] noncomputable def taQNWRStepWith {N_QN d k : ℕ} {Tf : ℝ}
+    (I : ContinuousGridInterpolator d Tf)
+    (𝒯_QN : TimeGrid N_QN Tf)
+    (S₁ : TimeAdaptiveSolver d Tf) (S₂ : TimeAdaptiveSolver d Tf)
+    (V_QN : Matrix (Fin N_QN × Fin d) (Fin k) ℝ)
+    (W_QN : Matrix (Fin N_QN × Fin d) (Fin k) ℝ)
+    (x_QN : Fin N_QN × Fin d → ℝ) : Fin N_QN × Fin d → ℝ :=
+  let H_QN := taQNWROperatorWith I 𝒯_QN S₁ S₂
+  H_QN x_QN + (W_QN * (V_QNᵀ * V_QN)⁻¹ * V_QNᵀ) *ᵥ wrResidual H_QN x_QN
+
+/-- Time-adaptive waveform operator evaluated on the fixed auxiliary Quasi-Newton grid
+`\mathcal{T}_{QN}` using continuous piecewise linear interpolation `gridInterp`. -/
 @[expose] noncomputable def taQNWROperator {N_QN d : ℕ} {Tf : ℝ}
     (𝒯_QN : TimeGrid N_QN Tf)
     (S₁ : TimeAdaptiveSolver d Tf) (S₂ : TimeAdaptiveSolver d Tf)
     (x_QN : Fin N_QN × Fin d → ℝ) : Fin N_QN × Fin d → ℝ :=
-  let u₀ := gridInterp 𝒯_QN x_QN
-  let u₁ := gridInterp (S₁.grid u₀) (S₁.values u₀)
-  gridSample (S₂.grid u₁) 𝒯_QN (S₂.values u₁)
+  taQNWROperatorWith (ContinuousGridInterpolator.piecewiseLinear d Tf) 𝒯_QN S₁ S₂ x_QN
 
 /-- Time-adaptive Quasi-Newton waveform relaxation (QNWR) step on the fixed auxiliary time grid
-`\mathcal{T}_{QN}`:
-`x_{QN}^{k+1} = \hat{x}_{QN}^{k+1} + W_k^{QN} ((V_k^{QN})^T V_k^{QN})^{-1}
-(V_k^{QN})^T r_{QN}(x_{QN}^k)`. -/
+`\mathcal{T}_{QN}` using continuous piecewise linear interpolation `gridInterp`. -/
 @[expose] noncomputable def taQNWRStep {N_QN d k : ℕ} {Tf : ℝ}
     (𝒯_QN : TimeGrid N_QN Tf)
     (S₁ : TimeAdaptiveSolver d Tf) (S₂ : TimeAdaptiveSolver d Tf)
     (V_QN : Matrix (Fin N_QN × Fin d) (Fin k) ℝ)
     (W_QN : Matrix (Fin N_QN × Fin d) (Fin k) ℝ)
     (x_QN : Fin N_QN × Fin d → ℝ) : Fin N_QN × Fin d → ℝ :=
-  let H_QN := taQNWROperator 𝒯_QN S₁ S₂
-  H_QN x_QN + (W_QN * (V_QNᵀ * V_QN)⁻¹ * V_QNᵀ) *ᵥ wrResidual H_QN x_QN
+  taQNWRStepWith (ContinuousGridInterpolator.piecewiseLinear d Tf) 𝒯_QN S₁ S₂ V_QN W_QN x_QN
 
 /-- Construct a `TimeAdaptiveSolver` from a fixed-grid solver `S` on a constant grid `𝒯`. -/
 @[expose] def TimeAdaptiveSolver.ofFixedGrid {N d : ℕ} {Tf : ℝ}
@@ -226,6 +291,42 @@ S_1^{TA}(\mathbf{I}_{\mathcal{T}_{QN}}(x_{QN}))(\mathcal{T}_{QN})`. -/
   numNodes := fun _ ↦ N
   grid := fun _ ↦ 𝒯
   values := S
+
+/-- For any continuous grid interpolator `I`, when both sub-solvers use constant time grids
+`\mathcal{T}_1` and `\mathcal{T}_2` and `\mathcal{T}_{QN} = \mathcal{T}_2`, the time-adaptive
+operator `taQNWROperatorWith I` reduces identically to `fixedGridWROperatorWith I`. -/
+theorem taQNWROperatorWith_eq_fixedGrid_of_constant_grids {N₁ N₂ d : ℕ} {Tf : ℝ}
+    (I : ContinuousGridInterpolator d Tf)
+    (𝒯₁ : TimeGrid N₁ Tf) (𝒯₂ : TimeGrid N₂ Tf)
+    (S₁ : (ℝ → Fin d → ℝ) → (Fin N₁ × Fin d → ℝ))
+    (S₂ : (ℝ → Fin d → ℝ) → (Fin N₂ × Fin d → ℝ))
+    (x₂ : Fin N₂ × Fin d → ℝ) :
+    taQNWROperatorWith I 𝒯₂ (TimeAdaptiveSolver.ofFixedGrid 𝒯₁ S₁)
+      (TimeAdaptiveSolver.ofFixedGrid 𝒯₂ S₂) x₂ =
+      fixedGridWROperatorWith I 𝒯₁ 𝒯₂ S₁ S₂ x₂ := by
+  funext ⟨i, j⟩
+  exact I.node_eq 𝒯₂ _ i j
+
+/-- For any continuous grid interpolator `I`, under constant sub-solver time grids
+`\mathcal{T}_1, \mathcal{T}_2` and `\mathcal{T}_{QN} = \mathcal{T}_2`, each time-adaptive
+QNWR step coincides identically with the fixed-grid QNWR step. -/
+theorem taQNWRStepWith_eq_fixedGrid_of_constant_grids {N₁ N₂ d k : ℕ} {Tf : ℝ}
+    (I : ContinuousGridInterpolator d Tf)
+    (𝒯₁ : TimeGrid N₁ Tf) (𝒯₂ : TimeGrid N₂ Tf)
+    (S₁ : (ℝ → Fin d → ℝ) → (Fin N₁ × Fin d → ℝ))
+    (S₂ : (ℝ → Fin d → ℝ) → (Fin N₂ × Fin d → ℝ))
+    (V : Matrix (Fin N₂ × Fin d) (Fin k) ℝ)
+    (W : Matrix (Fin N₂ × Fin d) (Fin k) ℝ)
+    (x₂ : Fin N₂ × Fin d → ℝ) :
+    taQNWRStepWith I 𝒯₂ (TimeAdaptiveSolver.ofFixedGrid 𝒯₁ S₁)
+      (TimeAdaptiveSolver.ofFixedGrid 𝒯₂ S₂) V W x₂ =
+      let H := fixedGridWROperatorWith I 𝒯₁ 𝒯₂ S₁ S₂
+      H x₂ + (W * (Vᵀ * V)⁻¹ * Vᵀ) *ᵥ wrResidual H x₂ := by
+  have hop : taQNWROperatorWith I 𝒯₂ (TimeAdaptiveSolver.ofFixedGrid 𝒯₁ S₁)
+      (TimeAdaptiveSolver.ofFixedGrid 𝒯₂ S₂) = fixedGridWROperatorWith I 𝒯₁ 𝒯₂ S₁ S₂ := by
+    funext y
+    exact taQNWROperatorWith_eq_fixedGrid_of_constant_grids I 𝒯₁ 𝒯₂ S₁ S₂ y
+  simp only [taQNWRStepWith, hop]
 
 /-- When both sub-solvers use constant time grids `\mathcal{T}_1` and `\mathcal{T}_2`, and the
 auxiliary grid is chosen as `\mathcal{T}_{QN} = \mathcal{T}_2`, the time-adaptive operator
@@ -237,9 +338,9 @@ theorem taQNWROperator_eq_fixedGrid_of_constant_grids {N₁ N₂ d : ℕ} {Tf : 
     (x₂ : Fin N₂ × Fin d → ℝ) :
     taQNWROperator 𝒯₂ (TimeAdaptiveSolver.ofFixedGrid 𝒯₁ S₁)
       (TimeAdaptiveSolver.ofFixedGrid 𝒯₂ S₂) x₂ =
-      fixedGridWROperator 𝒯₁ 𝒯₂ S₁ S₂ x₂ := by
-  simp only [taQNWROperator, TimeAdaptiveSolver.ofFixedGrid, gridSample_self,
-    fixedGridWROperator]
+      fixedGridWROperator 𝒯₁ 𝒯₂ S₁ S₂ x₂ :=
+  taQNWROperatorWith_eq_fixedGrid_of_constant_grids
+    (ContinuousGridInterpolator.piecewiseLinear d Tf) 𝒯₁ 𝒯₂ S₁ S₂ x₂
 
 /-- Under constant sub-solver time grids `\mathcal{T}_1, \mathcal{T}_2` and
 `\mathcal{T}_{QN} = \mathcal{T}_2`, each time-adaptive QNWR step coincides identically with
@@ -254,12 +355,9 @@ theorem taQNWRStep_eq_fixedGrid_of_constant_grids {N₁ N₂ d k : ℕ} {Tf : �
     taQNWRStep 𝒯₂ (TimeAdaptiveSolver.ofFixedGrid 𝒯₁ S₁)
       (TimeAdaptiveSolver.ofFixedGrid 𝒯₂ S₂) V W x₂ =
       let H := fixedGridWROperator 𝒯₁ 𝒯₂ S₁ S₂
-      H x₂ + (W * (Vᵀ * V)⁻¹ * Vᵀ) *ᵥ wrResidual H x₂ := by
-  have hop : taQNWROperator 𝒯₂ (TimeAdaptiveSolver.ofFixedGrid 𝒯₁ S₁)
-      (TimeAdaptiveSolver.ofFixedGrid 𝒯₂ S₂) = fixedGridWROperator 𝒯₁ 𝒯₂ S₁ S₂ := by
-    funext y
-    exact taQNWROperator_eq_fixedGrid_of_constant_grids 𝒯₁ 𝒯₂ S₁ S₂ y
-  simp only [taQNWRStep, hop]
+      H x₂ + (W * (Vᵀ * V)⁻¹ * Vᵀ) *ᵥ wrResidual H x₂ :=
+  taQNWRStepWith_eq_fixedGrid_of_constant_grids
+    (ContinuousGridInterpolator.piecewiseLinear d Tf) 𝒯₁ 𝒯₂ S₁ S₂ V W x₂
 
 end WaveformOperators
 

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oliver Schnetz, "Graphical functions with
-   spin", arXiv:2504.05850 (v1), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
+   spin", arXiv:2504.05850 (v2), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Appending a Weight-1 Edge, Green's Identity, and Coordinate Derivatives
 
 Formalizes the graph operation and first-order coordinate correspondences from Section 8.1
-(`gft2.tex:917--1011`, Figure 1 `axofig4`) of `arXiv:2504.05850v1`:
+(`gft2.tex:917--1011`, Figure 1 `axofig4`) of `arXiv:2504.05850v2`:
 
 * `appendWeightOneEdgeGraph`: converts external vertex `z` (`2 : Fin 3`) into an internal vertex
   and attaches a scalar weight-1 edge to the new external vertex `z` (`axofig4`), shifting
@@ -34,7 +34,7 @@ Formalizes the graph operation and first-order coordinate correspondences from S
 
 ## Source correspondence
 
-Corresponds to `gft2.tex` (`arXiv:2504.05850v1`), Section 8.1
+Corresponds to `gft2.tex` (`arXiv:2504.05850v2`), Section 8.1
 (`\label{fig:append}`, `\label{pz2}`, `\label{pz0}`, lines 917--1011).
 -/
 

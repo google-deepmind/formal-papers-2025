@@ -24,7 +24,7 @@ import Mathlib.Tactic.Group
 # Examples of Strongly Irreducible Subshifts, Rigid Cones on `F₂`, and Property `(♡)`
 
 Formalizes Sections 2.3, 2.4, 5, and 7 examples and property `(♡)` of Barbieri, Carrasco-Vargas,
-and Rivera-Burgos (`arXiv:2501.14463v1`, `main.tex`), under standard Lean axioms:
+and Rivera-Burgos (`arXiv:2501.14463v2`, `main.tex`), under standard Lean axioms:
 * Example 2.9 (`main.tex:386–391`): `torsionFixSubshift`, strong
   irreducibility with `{1} × F`, `fixSubgroup = {1} × F`, and non-faithfulness.
 * Example 2.16 (`main.tex:477–592`): `rawConeSubshift` (`478`,

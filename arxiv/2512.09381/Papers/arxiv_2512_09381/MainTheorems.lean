@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Guram Bezhanishvili and Mashiath Khan, "Finite axiomatization of GL x S5 and Grz x S5",
-arXiv:2512.09381 (v1), https://arxiv.org/abs/2512.09381v1. Original paper copyright (c) 2025
+arXiv:2512.09381 (v4), https://arxiv.org/abs/2512.09381v4. Original paper copyright (c) 2025
 Guram Bezhanishvili and Mashiath Khan, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,7 +20,7 @@ public import Papers.arxiv_2512_09381.PredicateBundles
 /-!
 # Main Axiomatization, Faithful Embedding, and One-Variable Fragments (`arXiv:2512.09381`)
 
-Assembles the main results of Section 5 of Bezhanishvili and Khan (`arXiv:2512.09381v1`):
+Assembles the main results of Section 5 of Bezhanishvili and Khan (`arXiv:2512.09381v4`):
 
 - Finite axiomatizations of the product logics $\mathbf{GL} \times \mathbf{S5}$ (product matching:
   $\mathbf{GL} \times \mathbf{S5} = \mathbf{MGLB}$) and $\mathbf{Grz} \times \mathbf{S5}$
@@ -51,7 +51,7 @@ Assembles the main results of Section 5 of Bezhanishvili and Khan (`arXiv:2512.0
 ## Source correspondence
 
 Corresponds to `Product_Logics/Product_Logics.tex`
-(`arXiv:2512.09381v1`):
+(`arXiv:2512.09381v4`):
 
 - Theorem 5.5 (`\label{main}`,
   lines 2151–2168): `isProductMatching_gl`, `productLogic_gl_eq_mglb`,

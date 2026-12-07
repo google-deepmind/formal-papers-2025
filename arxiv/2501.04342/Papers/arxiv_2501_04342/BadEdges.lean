@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Attila Joó, "Hindrance from a wasteful
-   common independent set", arXiv:2501.04342v1, https://arxiv.org/abs/2501.04342v1. Original
+   common independent set", arXiv:2501.04342v3, https://arxiv.org/abs/2501.04342v3. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2501_04342.Popularity
 # Bad Edges and Popularity Obstruction
 
 This module formalizes Section 4.3 of Attila Joó, *Hindrance from a wasteful common independent set*
-(`arXiv:2501.04342v1`):
+(`arXiv:2501.04342v3`):
 
 * **Bad edges sequence**: `badEdgesStep`, the recursive sequence `badEdgesSeq`, and its limit
   `badEdges := ⋃ n, badEdgesSeq ... n`.

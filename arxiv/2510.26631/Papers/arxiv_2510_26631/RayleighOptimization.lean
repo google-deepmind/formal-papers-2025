@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mikhail S. Arbatskiy, Maksim V. Kukushkin,
    Dmitriy E. Balandin, Alexey V. Churov, "Natural methods of unsupervised topological
-   alignment", arXiv:2510.26631v1, https://arxiv.org/abs/2510.26631v1. Original paper copyright (c)
+   alignment", arXiv:2510.26631v2, https://arxiv.org/abs/2510.26631v2. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import TauCeti.Analysis.InnerProductSpace.KyFan
 
 Subsection 3.1.1 Part 2 (`B`-Stiefel manifold `X^* B X = I_m`, congruence homeomorphism, `C^r`
 submanifold structure, component-wise Rayleigh trace bounds, and trace modulus minimization) of
-*Natural methods of unsupervised topological alignment* (`arXiv:2510.26631v1`) under standard Lean
+*Natural methods of unsupervised topological alignment* (`arXiv:2510.26631v2`) under standard Lean
 axioms.
 
 ## Source correspondence
@@ -40,7 +40,7 @@ axioms.
 
 ## Formalization Notes
 - Lemma 2 (`\label{L2}`, lines 649–681, eqs. `\eqref{argmin_modulus_final}`, `\eqref{perm_step}`,
-  `arXiv:2510.26631v1`): non-bijective matching (`\forall j \le m, \exists p, q \le m`) lets
+  `arXiv:2510.26631v2`): non-bijective matching (`\forall j \le m, \exists p, q \le m`) lets
   repeated parts share an index; `lemma2_non_bijective_counterexample` (`n = 4`, `m = 2`, `B = 1`,
   `\lambda = (1 + i, 1 + 2i, 2 + i)`) attains `\sqrt{7837 / 625} < \sqrt{13}`. Bijections on
   `\mathrm{Fin}\,m` restore Lemma 2 (`isLeast_norm_sum_*`) and hold automatically in §3.1.2.

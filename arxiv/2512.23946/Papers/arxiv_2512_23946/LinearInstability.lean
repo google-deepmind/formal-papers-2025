@@ -24,10 +24,10 @@ import TauCeti.Analysis.InnerProductSpace.Variational.Spectrum
 /-!
 # Linear Instability Spectrum and $\lambda_1(k)$
 
-Formalizes Theorem 2.1 (`\label{ThmSpectral}`, descending discrete spectrum and finite strictly
+Formalizes Theorem 2.1 (descending discrete spectrum and finite strictly
 decreasing positive-eigenmode sequence `thmSpectral_finite_pos_eigenmodes`), 1D elliptic regularity
 bootstrap (`weakEigenmode_isFourthOrderEigenSol`), subcritical positivity $0 < \lambda_0(k)$ for
-$0 < \mu < \mu_c(|k|, \Xi)$, Proposition 3.3 (`\label{PropLambda1}`), and the positive-eigenmode
+$0 < \mu < \mu_c(|k|, \Xi)$, Proposition 3.3, and the positive-eigenmode
 multiplicity bound (`not_exists_three_pos_eigenmodes`, `not_pos_lamSeq_two`), building on the
 shifted operator and resolvent results in `Papers.arxiv_2512_23946.ShiftedOperator`.
 
@@ -47,9 +47,9 @@ shifted operator and resolvent results in `Papers.arxiv_2512_23946.ShiftedOperat
 ## Source correspondence
 
 - `Navier-revision.tex` (`arXiv:2512.23946v2`):
-  - Proposition 3.3 (`\label{PropLambda1}`, lines 418–422): `fourthOrderRayleighQuotient`,
+  - Proposition 3.3 (lines 418–422): `fourthOrderRayleighQuotient`,
     `isMaxOn_fourthOrderRayleighQuotient`.
-  - Theorem 2.1 (`\label{ThmSpectral}`, lines 269–275): `exists_spectral_eigenmodes`,
+  - Theorem 2.1 (lines 269–275): `exists_spectral_eigenmodes`,
     `not_exists_three_pos_eigenmodes`, `not_pos_lamSeq_two`, `thmSpectral_finite_pos_eigenmodes`.
 
 ## Formalization notes
@@ -95,7 +95,7 @@ theorem dirichletNormSq_pos_of_ne_zero (k : ℝ) {ϕ : H2ZeroSlab} (hϕ : ϕ ≠
     0 < dirichletNormSq k ϕ := by
   rw [dirichletNormSq_eq_dirichletForm]; exact dirichletForm_pos_of_ne_zero k hϕ
 
-/-- The fourth-order Rayleigh quotient from Proposition 3.3 (`\label{PropLambda1}`):
+/-- The fourth-order Rayleigh quotient from Proposition 3.3:
 $\mathcal{B}_k(\phi, \phi) / \langle Q_k\phi, \phi\rangle$. -/
 def fourthOrderRayleighQuotient (k μ : ℝ) (Ξ : ℝ × ℝ) (ϕ : H2ZeroSlab) : ℝ :=
   navierBilinearForm k μ Ξ ϕ ϕ / dirichletNormSq k ϕ
@@ -555,7 +555,7 @@ theorem weakEigenmode_of_isFourthOrderEigenSol {k μ lam : ℝ} {Ξ : ℝ × ℝ
   linear_combination -(θ.deriv 1) * hbc1 + θ.deriv (-1) * hbcm1 - hzero
 
 /-- For any $H^4((-1, 1))$ solution $\phi$ of the fourth-order eigenvalue ODE
-`\eqref{4thOrderEqPhi}`–`\eqref{BoundOde}` with eigenvalue $\lambda$,
+Eqs. (2.7)–(2.8) with eigenvalue $\lambda$,
 $\mathcal{B}_k(\phi_{\tilde{H}^2}, \phi_{\tilde{H}^2}) =
 \lambda \int_{-1}^1 ((\phi'(x))^2 + k^2 (\phi(x))^2)\,dx$. -/
 theorem navierBilinearForm_eq_eigenvalue_mul_dirichletNormSq
@@ -643,11 +643,11 @@ private lemma navierBilinearForm_pos_of_lt_muCrit {μ : ℝ} {Ξ : ℝ × ℝ} (
       Ξ.1 * u.deriv (-1) ^ 2 + Ξ.2 * u.deriv 1 ^ 2 by ring, hu_eq]
   nlinarith [ii_lp_sq_pos (H2ZeroSlab.deriv2Lp_ne_zero_iff.mpr hu_ne)]
 
-/-- **Theorem 2.1 (`\label{ThmSpectral}`)** and
-**Proposition 3.3 (`\label{PropLambda1}`)**:
+/-- **Theorem 2.1** and
+**Proposition 3.3**:
 for any $k \in \mathbb{R}$, $\mu > 0$, and $\Xi \in \mathbb{R}^2$, there exists a descending
 sequence $(\lambda_n, \phi_n)_{n \in \mathbb{N}}$ of classical $C^4(\mathbb{R})$ solutions to
-`\eqref{4thOrderEqPhi}`–`\eqref{BoundOde}` orthonormal in $\tilde{H}^1((-1, 1))$ with
+Eqs. (2.7)–(2.8) orthonormal in $\tilde{H}^1((-1, 1))$ with
 $\lambda_n \to -\infty$, such that $\lambda_0$ maximizes `fourthOrderRayleighQuotient` and
 $\lambda_0 > 0$ when $0 < \mu < \mu_c(|k|, \Xi)$ ($k \ne 0$) or $0 < \mu < \mu_c(\Xi)$ ($k = 0$).
 -/
@@ -687,7 +687,7 @@ theorem exists_spectral_eigenmodes (k μ : ℝ) (hμ : 0 < μ) (Ξ : ℝ × ℝ)
       subst hk; obtain ⟨_, hn, hp⟩ := navierBilinearForm_pos_of_lt_muCrit hlt
       exact pos_of_mul_pos_left (hp.trans_le (hray _)) (dirichletForm_pos_of_ne_zero 0 hn).le⟩
 
-/-- **Proposition 3.3 (`\label{PropLambda1}`)**: the principal eigenvalue $\lambda_0(k)$ attains
+/-- **Proposition 3.3**: the principal eigenvalue $\lambda_0(k)$ attains
 the global maximum (and equals the supremum) of the fourth-order Rayleigh quotient over
 $\tilde{H}^2((-1, 1)) \setminus \{0\}$. -/
 theorem isMaxOn_fourthOrderRayleighQuotient {k μ : ℝ} (hμ : 0 < μ) (Ξ : ℝ × ℝ) :
@@ -732,7 +732,7 @@ private lemma bilin_linComb3_pos (B : H2ZeroSlab → H2ZeroSlab → ℝ)
   · linarith [hpos 1 h, hnn c0 0, hnn c2 2]
   · linarith [hpos 2 h, hnn c0 0, hnn c1 1]
 
-/-- **Positive-eigenmode multiplicity bound (sharpening Theorem 2.1, `\label{ThmSpectral}`)**:
+/-- **Positive-eigenmode multiplicity bound (sharpening Theorem 2.1)**:
 for any $k \in \mathbb{R}$, $\mu > 0$, and $\Xi \in \mathbb{R}^2$, there cannot exist three
 pairwise $Q_k$-orthogonal weak eigenmodes $\phi_0, \phi_1, \phi_2 \in \tilde{H}^2((-1, 1))
 \setminus \{0\}$ with positive eigenvalues $\lambda_0, \lambda_1, \lambda_2 > 0$. -/
@@ -774,7 +774,7 @@ theorem not_exists_three_pos_eigenmodes {k μ : ℝ} {Ξ : ℝ × ℝ} (hμ : 0 
     ii_lp_sq_pos (H2ZeroSlab.deriv2Lp_ne_zero_iff.mpr hψ_ne)
   linarith [mul_pos hμ hpos2]
 
-/-- **Sharp spectral finiteness bound (sharpening Theorem 2.1, `\label{ThmSpectral}`)**:
+/-- **Sharp spectral finiteness bound (sharpening Theorem 2.1)**:
 in any descending variational eigenvalue sequence from `exists_spectral_eigenmodes`, the third
 eigenvalue satisfies `lamSeq 2 ≤ 0`, so at most $M \le 2 < \infty$ eigenvalues are positive at a
 fixed wavenumber $k$. -/
@@ -790,11 +790,11 @@ theorem not_pos_lamSeq_two {k μ : ℝ} (hμ : 0 < μ) (Ξ : ℝ × ℝ)
     (fun i j hij ↦ by dsimp only; rw [hdir]; simp [Fin.val_injective.ne hij])
     (fun i ↦ hlt.trans_le (hanti (Nat.le_of_lt_succ i.2))) (fun i θ ↦ hweak i.1 θ)
 
-/-- **Theorem 2.1 (`\label{ThmSpectral}`)**: in the subcritical regime $0 < \mu < \mu_c(|k|, \Xi)$
+/-- **Theorem 2.1**: in the subcritical regime $0 < \mu < \mu_c(|k|, \Xi)$
 ($k \ne 0$) or $0 < \mu < \mu_c(\Xi)$ ($k = 0$), there exists a finite sequence of $M$ positive
 characteristic values $\lambda_0 > \dots > \lambda_{M-1} > 0$ with $1 \le M \le 2 < \infty$
 and nontrivial $Q_k$-orthonormal classical solutions $\phi_j$ to
-`\eqref{4thOrderEqPhi}`–`\eqref{BoundOde}`. -/
+Eqs. (2.7)–(2.8). -/
 theorem thmSpectral_finite_pos_eigenmodes (k μ : ℝ) (hμ : 0 < μ) (Ξ : ℝ × ℝ)
     (hk : k ≠ 0 → μ < muCritK |k| Ξ) (hk0 : k = 0 → μ < muCrit Ξ) :
     ∃ M : ℕ, 1 ≤ M ∧ M ≤ 2 ∧

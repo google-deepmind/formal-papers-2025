@@ -1,5 +1,7 @@
 # Elliptic Solutions of the Lattice CKP Equation and Its Elliptic Direct Linearisation Scheme
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Ying-ying Sun, Da-jun Zhang, and Frank Nijhoff, *Elliptic solutions of the lattice CKP equation and its elliptic direct linearisation scheme* (`arXiv:2511.18300v1`), strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

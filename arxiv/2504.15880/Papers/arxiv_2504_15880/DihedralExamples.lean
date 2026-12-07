@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alvaro Otero Sanchez, "On key exchange
-   protocol based on Two-side multiplication action", arXiv:2504.15880 (v1),
-   https://arxiv.org/abs/2504.15880v1. Original paper copyright (c) 2025 the author(s), licensed
+   protocol based on Two-side multiplication action", arXiv:2504.15880 (v2),
+   https://arxiv.org/abs/2504.15880v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import Mathlib.Algebra.Polynomial.SpecificDegree
 
 This module formalizes two complementary parts of Section 2.2 (`\subsection{Finite ring}`,
 lines 442–454) of Alvaro Otero Sanchez, *On key exchange protocol based on Two-side multiplication
-action* (`arXiv:2504.15880v1`):
+action* (`arXiv:2504.15880v2`):
 
 1. **Counterexamples to literal Equations (14)–(15) (`Arkiv.tex:446-454`)**:
    - `errata_dihedralA2_missing_y`: $1 = \overline{x^0} \in R_1$, yet $1 \notin R_2$ and

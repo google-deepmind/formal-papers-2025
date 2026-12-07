@@ -22,7 +22,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 Formal Lean 4 counterexamples constructed on the canonical planar and dead leaves carriers of
 Mahncke, Ott, Reining, and Wallis, *"Ideal Observer for Segmentation of Dead Leaves Images"*
 (`arXiv:2512.05539v3`), demonstrating each source discrepancy documented in `## Formalization Notes`
-in `Papers/arxiv_2512_05539/README.md` under standard Lean axioms.
+in `README.md` under standard Lean axioms.
 
 ## Counterexamples formalized
 
@@ -41,13 +41,18 @@ in `Papers/arxiv_2512_05539/README.md` under standard Lean axioms.
    `prior.tex`): boundary jump at `r = r_l` on `[r_l, r_{l+1})` and vanishing Heron denominator for
    three collinear pixels.
 7. `discrepancy4_shifted_remaining_pixels_counterexample` (`posterior.tex:32-33`): shifted index
-   `a_{\ i}` yielding `∅` and zero denominator at `i = n` vs. `a_{\ i-1}` (`remainingPixels`).
-8. `discrepancy5_zero_init_map_counterexample` (`alg:io`, `ideal_observer.tex:53, 58`):
+   `a_{∖ i}` yielding `∅` and zero denominator at `i = n` vs. `a_{∖ i-1}` (`remainingPixels`).
+8. `discrepancy5_zero_init_map_counterexample` (Algorithm 3, `ideal_observer.tex:55, 60`):
    `MAP ← 0` initialization failing when all log-posterior scores are strictly negative.
 9. `ex1_criticalRadiusSet_card_eq_seven` and `discrepancy6_ex1_prior_numerical_counterexample`
    (`ex1: prior subset`, Example 5 / Example 1.e in `prior.tex`): exact critical-radius count `7`
    (not `8`, still present in v3), plus historical v1-only check for unscaled singleton integral
    `2π log 2` vs. v1 `π log 2` (fixed to `4.355` and `7.438e-4` in v3).
+10. `discrepancy7a_lemma4_part1_cospherical_counterexample`,
+    `discrepancy7b_lemma4_part2_cospherical_counterexample`, and
+    `discrepancy7c_pitkow_cospherical_counterexample` (`prior.tex:670-680, 735-748`): failure of
+    both clauses of Lemma 4 and Pitkow's four-set reconstruction `\bar{δ}_r` when a third pixel
+    is cospherical (`dist p z = r`), even when `dist x y < 2 * r`.
 -/
 
 public section
@@ -74,7 +79,7 @@ private lemma planarPoint_ne_of_fst_ne {a₁ b₁ a₂ b₂ : ℝ} (h : a₁ ≠
 
 section Discrepancy1
 
-/-- Historical v1-only counterexample (`arXiv:2512.05539v1`, already corrected to `∃ x ∈ a` in
+/-- Historical v1-only counterexample (initial v1 preprint, already corrected to `∃ x ∈ a` in
 `arXiv:2512.05539v3`): for `a = {(0, 0), (2, 0)}` and `r = 1`, the pixel center `p = (0, 0)`
 covers `(0, 0)` and belongs to `nonEmptyPos a 1`, whereas `{p | ∀ x ∈ a, dist p x ≤ 1}` excludes
 `(0, 0)` because `dist (0, 0) (2, 0) = 2 > 1`. -/
@@ -101,7 +106,7 @@ end Discrepancy1
 
 section Discrepancy2
 
-/-- Source expression for `b(r; x_{ij±})` (`prior.tex:1345`) with the erroneous factor
+/-- Source expression for `b(r; x_{ij±})` (`prior.tex:925`) with the erroneous factor
 `2 / dist x y` in place of `1 / dist x y`. -/
 noncomputable def sourceLeafAntiderivWithFactorTwo (x y : EuclideanSpace ℝ (Fin 2))
     (isPos : Bool) (r : ℝ) : ℝ :=
@@ -114,7 +119,7 @@ noncomputable def sourceLeafAntiderivWithFactorTwo (x y : EuclideanSpace ℝ (Fi
       (((2 : ℝ) * ⟪x, EuclideanGeometry.unitDir (paperAngle x y)⟫ / dist x y) *
         (halfChordAngle x y r - (1 / 2) * Real.sin (2 * halfChordAngle x y r)))
 
-/-- Counterexample to the factor `2 / ‖x_i - x_j‖` in `prior.tex:1326, 1345, 1604, 1613`:
+/-- Counterexample to the factor `2 / ‖x_i - x_j‖` in `prior.tex:906, 925, 1126, 1136`:
 for `x₀ = (1, 0)`, `x₁ = (2, 0)`, `isPos = true`, `r_l = 1 / √2`, and `r_r = 1`, the source
 antiderivative increment exceeds the true integral by `π / 12 + 1 / 2 - √3 / 4 > 0`. -/
 theorem discrepancy2a_antideriv_factor_two_counterexample :
@@ -190,7 +195,7 @@ theorem discrepancy2a_antideriv_factor_two_counterexample :
   rw [heq, sub_self] at hdiff
   linarith
 
-/-- Counterexample to left-endpoint indicator evaluation in `\label{alg:prior}` (`prior.tex:1703`):
+/-- Counterexample to left-endpoint indicator evaluation in Algorithm 2 (`prior.tex:1226`):
 for `a = {(0, 0), (2, 0), (1, -1)}` and `v = {(0, 0), (1, -1)}`, the indicator
 `relevantCircleInterBool a v r (0, 0) (1, -1) true` equals `1` at the left endpoint `r_l = 1`
 (where `x_{02+} = (1, 0)` lies on `sphere (2, 0) 1`), whereas on `(1, 5 / 4)` (including the
@@ -315,7 +320,7 @@ theorem discrepancy2b_left_endpoint_indicator_counterexample :
   exact ⟨hleft_eq, hmid_eq⟩
 
 /-- Counterexample to discarding the full-circle wrap term via `mod 2π log(r_{l+1} / r_l)` in
-`\label{alg:prior}` (`prior.tex:1708`): on a singleton `a = {(0, 0)}`, `v = {(0, 0)}` with
+Algorithm 2 (`prior.tex:1231`): on a singleton `a = {(0, 0)}`, `v = {(0, 0)}` with
 `[r_min, r_max] = [1, 2]`, the antiderivative sum is `0` while the true interval integral is
 `2π log (r_r / r_l) > 0`. -/
 theorem discrepancy2c_omitted_wrap_term_counterexample :
@@ -387,7 +392,7 @@ end Discrepancy2
 
 section Discrepancy3
 
-/-- Counterexample to `\label{cor:area before first cr}` (`prior.tex:1627-1630`): when
+/-- Counterexample to Corollary 1 (`prior.tex:1150-1152`): when
 `a = {(0, 0), (4, 0)}`, `r_min = 1`, and `r_max = 3 / 2`, the pairwise critical radius
 `r^*_{01} = 2` exceeds `r_max`, so clamping at `r_max` gives `log (3 / 2)` instead of `log 2`. -/
 theorem discrepancy3a_unclamped_first_critical_radius_counterexample :
@@ -423,7 +428,7 @@ theorem discrepancy3a_unclamped_first_critical_radius_counterexample :
     (Real.log_lt_log (by norm_num) (by norm_num)).ne
   exact ⟨hpair, hfirst, hint, hlog_ne⟩
 
-/-- Counterexample to `prior.tex:1144, 1150`:
+/-- Counterexample to `prior.tex:756, 761-762`:
 1. On `a = {(0, 0), (2, 0)}`, `circleInterLabels a (0, 0) r` is empty at the left endpoint
    `r = 1 = pairCriticalRadius (0, 0) (2, 0)` (since `2 < 2 * 1` is false), whereas for every
    `r ∈ (1, 2)` it contains `((2, 0), true)`, refuting constancy on half-open intervals
@@ -484,11 +489,11 @@ theorem discrepancy3b_half_open_and_collinear_heron_counterexample :
 
 end Discrepancy3
 
-/-! ### Discrepancy 4: Shifted remaining-pixel index `a_{\ i}` (`posterior.tex:32-33`) -/
+/-! ### Discrepancy 4: Shifted remaining-pixel index `a_{∖ i}` (`posterior.tex:32-33`) -/
 
 section Discrepancy4
 
-/-- Source expression `a_{\ i} = a \ ⋃_{j ≤ i} v_j` (`posterior.tex:32-33`) using `· ≤ i`
+/-- Source expression `a_{∖ i} = a \ ⋃_{j ≤ i} v_j` (`posterior.tex:32-33`) using `· ≤ i`
 instead of `· < i` (`remainingPixels`). -/
 def sourceRemainingPixelsAt {α : Type*} [DecidableEq α] {n : ℕ} (a : Finset α)
     (v : Fin n → Finset α) (i : Fin n) : Finset α :=
@@ -496,7 +501,7 @@ def sourceRemainingPixelsAt {α : Type*} [DecidableEq α] {n : ℕ} (a : Finset 
 
 /-- Counterexample to `posterior.tex:32-33`: for `a = {(0, 0), (1, 0)}` and ordered partition
 `v = ![{(0, 0)}, {(1, 0)}]`, evaluating `sourceRemainingPixelsAt a v ⟨1, _⟩` at `i = 1` produces
-`∅` and a zero denominator `P(L_{a_{\ 1}, 1} ≠ ∅) = 0`, whereas `remainingPixels a v ⟨1, _⟩ =
+`∅` and a zero denominator `P(L_{a_{∖ 1}, 1} ≠ ∅) = 0`, whereas `remainingPixels a v ⟨1, _⟩ =
 {(1, 0)}` has strictly positive probability. -/
 theorem discrepancy4_shifted_remaining_pixels_counterexample :
     let env := powerLawEnvironment 1 (1 / 4) 2 (by norm_num) (by norm_num) (by norm_num)
@@ -561,11 +566,11 @@ theorem discrepancy4_shifted_remaining_pixels_counterexample :
 end Discrepancy4
 
 /-! ### Discrepancy 5: `MAP ← 0` initialization for negative log-posteriors
-(`ideal_observer.tex:53`) -/
+(`ideal_observer.tex:55`) -/
 
 section Discrepancy5
 
-/-- Counterexample to `MAP ← 0` initialization in `\label{alg:io}` (`ideal_observer.tex:53, 58`):
+/-- Counterexample to `MAP ← 0` initialization in Algorithm 3 (`ideal_observer.tex:55, 60`):
 when `a = {(0, 0)}` and every partition has negative log-posterior `score m = -1 < 0`, a
 threshold initialized at `0` never updates (`¬ (score m > 0)`), whereas `algIoRun` returns the
 exact maximizer `⊥` with score `-1`. -/
@@ -1023,5 +1028,199 @@ theorem discrepancy6_ex1_prior_numerical_counterexample :
   · norm_num
 
 end Discrepancy6
+
+/-! ### Discrepancy 7: Cospherical degeneracy in Lemma 4 and Pitkow's `\bar{δ}_r` (`prior.tex`) -/
+
+section Discrepancy7
+
+private lemma discrepancy7_cospherical_dists :
+    let x₀ := EuclideanGeometry.planarPoint 0 0
+    let x₁ := EuclideanGeometry.planarPoint 1 1
+    let x₂ := EuclideanGeometry.planarPoint 2 0
+    let x₃ := EuclideanGeometry.planarPoint 1 (-1)
+    let p := EuclideanGeometry.planarPoint 1 0
+    dist x₀ x₁ < 2 ∧ dist p x₀ = 1 ∧ dist p x₁ = 1 ∧ dist p x₂ = 1 ∧ dist p x₃ = 1 := by
+  refine ⟨(sq_lt_sq₀ dist_nonneg (by norm_num)).mp ?_, ?_, ?_, ?_, ?_⟩
+  · rw [planarPoint_dist_sq]; norm_num
+  · exact (sq_eq_sq₀ dist_nonneg zero_le_one).mp (by rw [planarPoint_dist_sq]; norm_num)
+  · exact (sq_eq_sq₀ dist_nonneg zero_le_one).mp (by rw [planarPoint_dist_sq]; norm_num)
+  · exact (sq_eq_sq₀ dist_nonneg zero_le_one).mp (by rw [planarPoint_dist_sq]; norm_num)
+  · exact (sq_eq_sq₀ dist_nonneg zero_le_one).mp (by rw [planarPoint_dist_sq]; norm_num)
+
+/-- Counterexample to Lemma 4 Part 1 (`prior.tex:670-680`) when a third cospherical pixel is
+present: for `a = {(0, 0), (1, 1), (2, 0)}`, `v = {(0, 0), (2, 0)}`, `r = 1`, `x₀ = (0, 0)`,
+`x₁ = (1, 1)`, and `p = (1, 0)`, we have `dist x₀ x₁ < 2` and `IsRelevantPoint a v 1 p`, yet
+`possiblePos a v 1 = ∅` and `p ∉ frontier (possiblePos a v 1)`. -/
+theorem discrepancy7a_lemma4_part1_cospherical_counterexample :
+    let x₀ := EuclideanGeometry.planarPoint 0 0
+    let x₁ := EuclideanGeometry.planarPoint 1 1
+    let x₂ := EuclideanGeometry.planarPoint 2 0
+    let p := EuclideanGeometry.planarPoint 1 0
+    let a : Finset (EuclideanSpace ℝ (Fin 2)) := {x₀, x₁, x₂}
+    let v : Finset (EuclideanSpace ℝ (Fin 2)) := {x₀, x₂}
+    dist x₀ x₁ < 2 ∧ dist p x₀ = 1 ∧ dist p x₁ = 1 ∧ dist p x₂ = 1 ∧
+      IsRelevantPoint a v 1 p ∧ possiblePos a v 1 = ∅ ∧
+      p ∉ frontier (possiblePos a v 1) := by
+  intro x₀ x₁ x₂ p a v
+  obtain ⟨hd01, hp0, hp1, hp2, _⟩ := discrepancy7_cospherical_dists
+  have hrel : IsRelevantPoint a v 1 p := by
+    rw [isRelevantPoint_iff]
+    refine ⟨fun z hz ↦ ?_, fun z hz ↦ ?_⟩
+    · simp only [v, Finset.mem_insert, Finset.mem_singleton] at hz
+      rcases hz with rfl | rfl <;> [exact hp0.le; exact hp2.le]
+    · simp only [a, v, Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton] at hz
+      rcases hz.1 with rfl | rfl | rfl
+      · exact False.elim (hz.2 (Or.inl rfl))
+      · exact hp1.ge
+      · exact False.elim (hz.2 (Or.inr rfl))
+  have hempty : possiblePos a v 1 = ∅ := by
+    rw [Set.eq_empty_iff_forall_notMem]
+    intro q hq
+    rw [mem_possiblePos_iff] at hq
+    have hq0 : dist q x₀ ^ 2 ≤ 1 := by
+      have := hq.1 x₀ (Finset.mem_insert_self x₀ {x₂})
+      nlinarith [dist_nonneg (x := q) (y := x₀)]
+    have hq2 : dist q x₂ ^ 2 ≤ 1 := by
+      have := hq.1 x₂ (Finset.mem_insert_of_mem (Finset.mem_singleton_self x₂))
+      nlinarith [dist_nonneg (x := q) (y := x₂)]
+    have hq1 : 1 < dist q x₁ ^ 2 := by
+      have hx1 : x₁ ∈ a \ v := by
+        simp only [a, v, Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton]
+        exact ⟨Or.inr (Or.inl trivial), not_or.mpr
+          ⟨planarPoint_ne_of_fst_ne (by norm_num), planarPoint_ne_of_fst_ne (by norm_num)⟩⟩
+      have := hq.2 x₁ hx1
+      nlinarith [dist_nonneg (x := q) (y := x₁)]
+    rw [EuclideanGeometry.dist_sq_eq] at hq0 hq2 hq1
+    simp only [x₀, x₁, x₂, EuclideanGeometry.planarPoint_apply_zero,
+      EuclideanGeometry.planarPoint_apply_one, sub_zero] at hq0 hq2 hq1
+    nlinarith [sq_nonneg (q 0 - 1), sq_nonneg (q 1)]
+  refine ⟨hd01, hp0, hp1, hp2, hrel, hempty, ?_⟩
+  rw [hempty, frontier_empty]
+  exact Set.notMem_empty p
+
+/-- Counterexample to Lemma 4 Part 2 (`prior.tex:670-680`) when cospherical pixels surround `p`:
+for `a = {(0, 0), (2, 0), (1, 1), (1, -1)}`, `r = 1`, `x₀ = (0, 0)`, `x₁ = (1, 1)`, and
+`p = (1, 0)`, we have `dist x₀ x₁ < 2` and `IsNonEmptyRelevantPoint a 1 p`, yet
+`Metric.ball p (1 / 2) ⊆ nonEmptyPos a 1` and `p ∉ frontier (nonEmptyPos a 1)`. -/
+theorem discrepancy7b_lemma4_part2_cospherical_counterexample :
+    let x₀ := EuclideanGeometry.planarPoint 0 0
+    let x₁ := EuclideanGeometry.planarPoint 1 1
+    let x₂ := EuclideanGeometry.planarPoint 2 0
+    let x₃ := EuclideanGeometry.planarPoint 1 (-1)
+    let p := EuclideanGeometry.planarPoint 1 0
+    let a : Finset (EuclideanSpace ℝ (Fin 2)) := {x₀, x₂, x₁, x₃}
+    dist x₀ x₁ < 2 ∧ dist p x₀ = 1 ∧ dist p x₁ = 1 ∧
+      IsNonEmptyRelevantPoint a 1 p ∧
+      Metric.ball p (1 / 2) ⊆ nonEmptyPos a 1 ∧
+      p ∉ frontier (nonEmptyPos a 1) := by
+  intro x₀ x₁ x₂ x₃ p a
+  obtain ⟨hd01, hp0, hp1, hp2, hp3⟩ := discrepancy7_cospherical_dists
+  have hrel : IsNonEmptyRelevantPoint a 1 p := by
+    rw [isNonEmptyRelevantPoint_iff]
+    intro z hz
+    simp only [a, Finset.mem_insert, Finset.mem_singleton] at hz
+    rcases hz with rfl | rfl | rfl | rfl <;>
+      [exact hp0.ge; exact hp2.ge; exact hp1.ge; exact hp3.ge]
+  have hball : Metric.ball p (1 / 2) ⊆ nonEmptyPos a 1 := by
+    intro q hq
+    rw [Metric.mem_ball] at hq
+    have hq_sq : (q 0 - 1) ^ 2 + q 1 ^ 2 < 1 / 4 := by
+      have hsq : dist q p ^ 2 < (1 / 2) ^ 2 :=
+        (sq_lt_sq₀ dist_nonneg (by norm_num)).mpr hq
+      rw [EuclideanGeometry.dist_sq_eq] at hsq
+      simp only [p, EuclideanGeometry.planarPoint_apply_zero,
+        EuclideanGeometry.planarPoint_apply_one, sub_zero] at hsq
+      linarith
+    rw [mem_nonEmptyPos_iff]
+    let u := q 0 - 1
+    let w := q 1
+    by_cases huv : u ≤ w <;> by_cases hunv : u ≤ -w
+    · refine ⟨x₀, by simp [a], (sq_le_sq₀ dist_nonneg zero_le_one).mp ?_⟩
+      rw [EuclideanGeometry.dist_sq_eq]
+      simp only [x₀, EuclideanGeometry.planarPoint_apply_zero,
+        EuclideanGeometry.planarPoint_apply_one, sub_zero]
+      dsimp [u, w] at huv hunv hq_sq
+      nlinarith
+    · refine ⟨x₁, by simp [a], (sq_le_sq₀ dist_nonneg zero_le_one).mp ?_⟩
+      rw [EuclideanGeometry.dist_sq_eq]
+      simp only [x₁, EuclideanGeometry.planarPoint_apply_zero,
+        EuclideanGeometry.planarPoint_apply_one]
+      dsimp [u, w] at huv hunv hq_sq
+      nlinarith
+    · refine ⟨x₃, by simp [a], (sq_le_sq₀ dist_nonneg zero_le_one).mp ?_⟩
+      rw [EuclideanGeometry.dist_sq_eq]
+      simp only [x₃, EuclideanGeometry.planarPoint_apply_zero,
+        EuclideanGeometry.planarPoint_apply_one, sub_neg_eq_add]
+      dsimp [u, w] at huv hunv hq_sq
+      nlinarith
+    · refine ⟨x₂, by simp [a], (sq_le_sq₀ dist_nonneg zero_le_one).mp ?_⟩
+      rw [EuclideanGeometry.dist_sq_eq]
+      simp only [x₂, EuclideanGeometry.planarPoint_apply_zero,
+        EuclideanGeometry.planarPoint_apply_one, sub_zero]
+      dsimp [u, w] at huv hunv hq_sq
+      nlinarith
+  have hint : p ∈ interior (nonEmptyPos a 1) :=
+    interior_maximal hball Metric.isOpen_ball (Metric.mem_ball_self (by norm_num))
+  exact ⟨hd01, hp0, hp1, hrel, hball, fun hf ↦ hf.2 hint⟩
+
+/-- Counterexample to Pitkow's four-set reconstruction (`prior.tex:735-748`) when a third
+cospherical pixel is present: on `a = {(0, 0), (1, 1), (2, 0)}`, `r = 1`, `x₀ = (0, 0)`,
+`x₁ = (1, 1)`, and `p = (1, 0)`, every subset `v ⊆ a` satisfies `IsRelevantPoint a v 1 p`,
+and `p ∈ frontier (possiblePos a a 1)`, yet `a ≠ pitkowPixelSet a p x₀ x₁ 1 inX inY` for all
+`(inX, inY) : Bool × Bool`. -/
+theorem discrepancy7c_pitkow_cospherical_counterexample :
+    let x₀ := EuclideanGeometry.planarPoint 0 0
+    let x₁ := EuclideanGeometry.planarPoint 1 1
+    let x₂ := EuclideanGeometry.planarPoint 2 0
+    let p := EuclideanGeometry.planarPoint 1 0
+    let a : Finset (EuclideanSpace ℝ (Fin 2)) := {x₀, x₁, x₂}
+    dist x₀ x₁ < 2 ∧ dist p x₀ = 1 ∧ dist p x₁ = 1 ∧
+      (∀ v : Finset (EuclideanSpace ℝ (Fin 2)), v ⊆ a → IsRelevantPoint a v 1 p) ∧
+      p ∈ frontier (possiblePos a a 1) ∧
+      (∀ inX inY : Bool, a ≠ pitkowPixelSet a p x₀ x₁ 1 inX inY) := by
+  intro x₀ x₁ x₂ p a
+  obtain ⟨hd01, hp0, hp1, hp2, _⟩ := discrepancy7_cospherical_dists
+  have hdist_eq : ∀ z ∈ a, dist p z = 1 := by
+    intro z hz
+    simp only [a, Finset.mem_insert, Finset.mem_singleton] at hz
+    rcases hz with rfl | rfl | rfl <;> assumption
+  have hall_rel : ∀ v : Finset (EuclideanSpace ℝ (Fin 2)), v ⊆ a → IsRelevantPoint a v 1 p := by
+    intro v hva
+    rw [isRelevantPoint_iff]
+    refine ⟨fun z hzv ↦ (hdist_eq z (hva hzv)).le, fun z hz ↦ ?_⟩
+    exact (hdist_eq z (Finset.mem_sdiff.mp hz).1).ge
+  have hmem_pos : p ∈ possiblePos a a 1 := by
+    rw [mem_possiblePos_iff]
+    exact ⟨fun z hz ↦ (hdist_eq z hz).le, fun z hz ↦ by simp at hz⟩
+  have hnot_int : p ∉ interior (possiblePos a a 1) := by
+    intro hint
+    rcases Metric.isOpen_iff.mp isOpen_interior p hint with ⟨δ, hδ, hball⟩
+    let ε := min (δ / 2) (1 / 2)
+    have hε_pos : 0 < ε := lt_min (by linarith) (by norm_num)
+    have hε_lt : ε < δ := (min_le_left _ _).trans_lt (by linarith)
+    let q := EuclideanGeometry.planarPoint (1 + ε) 0
+    have hq_ball : q ∈ Metric.ball p δ := by
+      rw [Metric.mem_ball]
+      have hqp : dist q p = ε := (sq_eq_sq₀ dist_nonneg hε_pos.le).mp <| by
+        rw [planarPoint_dist_sq]; ring
+      rw [hqp]
+      exact hε_lt
+    have hq_le := (mem_possiblePos_iff.mp (interior_subset (hball hq_ball))).1
+      x₀ (Finset.mem_insert_self x₀ {x₁, x₂})
+    have hq_sq : dist q x₀ ^ 2 ≤ 1 := by nlinarith [dist_nonneg (x := q) (y := x₀)]
+    rw [planarPoint_dist_sq] at hq_sq
+    nlinarith
+  have hnot_pitkow : ∀ inX inY : Bool, a ≠ pitkowPixelSet a p x₀ x₁ 1 inX inY := by
+    intro inX inY heq
+    have hx2_in : x₂ ∈ pitkowPixelSet a p x₀ x₁ 1 inX inY := by
+      rw [← heq]
+      simp [a]
+    rcases mem_pitkowPixelSet_iff.mp hx2_in with ⟨_, ⟨h20, _⟩ | ⟨_, h21, _⟩ | ⟨_, _, hlt2⟩⟩
+    · exact planarPoint_ne_of_fst_ne (by norm_num) h20
+    · exact planarPoint_ne_of_fst_ne (by norm_num) h21
+    · linarith [hp2]
+  exact ⟨hd01, hp0, hp1, hall_rel, ⟨subset_closure hmem_pos, hnot_int⟩, hnot_pitkow⟩
+
+end Discrepancy7
 
 end Papers.arxiv_2512_05539

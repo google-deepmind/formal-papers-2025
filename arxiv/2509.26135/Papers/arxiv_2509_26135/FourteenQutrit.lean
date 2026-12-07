@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Demianowicz, "Progress in the study
-   of the (non)existence of genuinely unextendible product bases", arXiv:2509.26135 (v1),
+   of the (non)existence of genuinely unextendible product bases", arXiv:2509.26135 (v3),
    https://arxiv.org/abs/2509.26135, DOI: https://doi.org/10.1007/s11128-026-05072-w. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ public import Papers.arxiv_2509_26135.FourteenQutritEightClass
 # Fourteen-Element Connected 4-Regular Three-Qutrit Candidate LOGs and `\widehat{N}_{11}`
 
 Formalization of Appendix B and Section IV.A.1 (connected 14-vertex 4-regular
-candidates) of `arXiv:2509.26135v1` under standard Lean axioms, publicly re-exporting
+candidates) of `arXiv:2509.26135v3` under standard Lean axioms, publicly re-exporting
 `FourteenQutritEightClass` (and `FourteenQutritEight`):
 
 1. **`O_3`-free connected 14-vertex 4-regular graphs (Appendix B, Figure 14)**:
@@ -58,7 +58,7 @@ candidates) of `arXiv:2509.26135v1` under standard Lean axioms, publicly re-expo
 ## Source correspondence
 
 * Section IV.A.1, Appendix B, Figure 14, and Figure 15 in
-  `GUPB-forbidden-induced-arXiv-v2.tex` (`arXiv:2509.26135v1`).
+  `GUPB-forbidden-induced-arXiv-v2.tex` (`arXiv:2509.26135v3`).
 
 ## Formalization Notes
 

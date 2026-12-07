@@ -30,7 +30,7 @@ concentration, `(p, q)`-moment concentration, and linear tail-decay under standa
 
 ## Main declarations and source correspondence
 
-- `arXiv:2512.00703`, §3, Proposition 3.2 (`\label{f-mean}`, eqs. `\label{3.2-1}`):
+- `arXiv:2512.00703`, §3, Proposition 3.2 (eqs. (3.7)–(3.9)):
   `one_sub_measureReal_thickening_le_of_lipschitz_mean_tail`,
   `concentrationFunction_le_of_lipschitz_mean_tail`,
   `integrable_and_abs_integral_sub_le_of_tail_bound`, `measureReal_abs_sub_integral_ge_add_le`,

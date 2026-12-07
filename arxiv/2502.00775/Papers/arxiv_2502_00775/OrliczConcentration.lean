@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Artavazd Maranjyan, El Mehdi Saad, Peter
    Richtárik, Francesco Orabona, "ATA: Adaptive Task Allocation for Efficient Resource
-   Management in Distributed Machine Learning", arXiv:2502.00775 (v1),
+   Management in Distributed Machine Learning", arXiv:2502.00775 (v2),
    https://arxiv.org/abs/2502.00775. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ Formalization of the Orlicz-norm exponential MGF bound (`lem:mgf`), sub-exponent
 inequality (`prop:bernstein`), centered and empirical multiplicative concentration inequalities
 (`prop:concentration`, `lem:0`, `lem:conc2`), expected maximum bound (`lem:exp_max`), and the
 nonnegative `ψ_1` mean bound from *ATA: Adaptive Task Allocation for Efficient Resource Management
-in Distributed Machine Learning* (`arXiv:2502.00775v1`).
+in Distributed Machine Learning* (`arXiv:2502.00775v2`).
 
 ## Main declarations
 

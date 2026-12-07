@@ -1,5 +1,7 @@
 # Choreographies with Dihedral Symmetry in the Planar $n$-Body Problem
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2511.14170v1`, establishing the functional-analytic framework,
 dihedral symmetry reduction, spectral and coercivity theory of the rotating second-order differential
 operator $L$, homogeneity and compactness properties of the singular $n$-body gravitational operator

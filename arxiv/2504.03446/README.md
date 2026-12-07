@@ -1,5 +1,7 @@
 # Formalization of *On a theorem of Erdős and Loxton* (`arXiv:2504.03446v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All items below concern compiled statements in `main.tex` (`arXiv:2504.03446v1`, submitted 2025-04-04) by Noah Lebowitz-Lockard, *On a theorem of Erdős and Loxton*. Each entry records the literal source statement, gives a compiling Lean counterexample in `namespace Papers.arxiv_2504_03446`, and points to the sharp amended theorem.
@@ -9,7 +11,7 @@ All items below concern compiled statements in `main.tex` (`arXiv:2504.03446v1`,
 - **Source location**: Section 1, `arXiv:2504.03446v1` (`main.tex:83–85`).
 - **Note**: After stating the $k = 1$ closed form
   $$-\frac{2(1 - 2^{-\rho} - 3^{-\rho})}{\rho \zeta'(\rho)} \le c \le -\frac{2(1 - 2^{-\rho})}{\rho \zeta'(\rho)},$$
-  line 85 writes: *"The previous inequality only gives us $c \in [0.349, 0.444]$."* Evaluating the $k = 1$ upper bound at Kalmár's constant $\rho \approx 1.728647239$ gives $\text{upperBound } 1 \approx 0.44427 > 0.444$. Thus the $k = 1$ upper bound alone gives $c \le 0.445$, though passing to $k = 2$ in Theorem 3 recovers $c \le 0.444$.
+  line 85 writes: *"The previous inequality only gives us $c \in [0.349, 0.444]$."* Evaluating the $k = 1$ upper bound at Kalmár's constant $\rho \approx 1.728647239$ (with $-\zeta'(\rho) \approx 1.818148743$) gives $\text{upperBound } 1 \approx 0.44434 > 0.444$. Thus the $k = 1$ upper bound alone gives $c \le 0.445$, though passing to $k = 2$ in Theorem 3 recovers $c \le 0.444$.
 - **Lean counterexample**: [`upperBound_one_gt_0444_counterexample`](Papers/arxiv_2504_03446/NumericalBounds.lean) (`(0.444 : ℝ) < upperBound 1`) and [`upperBound_one_bounds`](Papers/arxiv_2504_03446/NumericalBounds.lean) (`(0.444 : ℝ) < upperBound 1 ∧ upperBound 1 < (0.445 : ℝ)`).
 - **Formalized statement**: [`lowerBound_one_ge_0349`](Papers/arxiv_2504_03446/NumericalBounds.lean) (`0.349 ≤ lowerBound 1`), [`upperBound_two_le_0444`](Papers/arxiv_2504_03446/NumericalBounds.lean) (`upperBound 2 ≤ 0.444`), and [`erdosLoxtonConst_numerical_bounds`](Papers/arxiv_2504_03446/NumericalBounds.lean) (`0.349 ≤ erdosLoxtonConst ∧ erdosLoxtonConst ≤ 0.444`).
 

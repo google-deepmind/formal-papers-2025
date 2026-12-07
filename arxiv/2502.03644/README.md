@@ -1,5 +1,7 @@
 # Quasi-Monte Carlo Methods: What, Why, and How? (`arXiv:2502.03644`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, constructions, identities, and error bounds
 in Fred J. Hickernell, Nathan Kirk, and Aleksei G. Sorokin, *Quasi-Monte Carlo Methods: What, Why,
 and How?* (`arXiv:2502.03644`, submitted 2025-02-05), proved entirely under standard Lean axioms
@@ -100,7 +102,7 @@ counterexample on the paper's actual objects together with the proved repaired t
 - **Title**: *Quasi-Monte Carlo Methods: What, Why, and How?*
 - **Author(s)**: Fred J. Hickernell, Nathan Kirk, Aleksei G. Sorokin
 - **Copyright**: Copyright © 2025 Fred J. Hickernell, Nathan Kirk, Aleksei G. Sorokin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.03644 (`arXiv:2502.03644`); arXiv math.NA (2025)
+- **Source**: https://arxiv.org/abs/2502.03644 (`arXiv:2502.03644v1`); arXiv math.NA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

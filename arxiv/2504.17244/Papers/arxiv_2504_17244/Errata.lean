@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hoang Ly, Emina Soljanin, "Service Rate
    Regions of MDS Codes & Fractional Matchings in Quasi-uniform Hypergraphs", arXiv:2504.17244
-   (v1), https://arxiv.org/abs/2504.17244. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2504.17244. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -16,7 +16,7 @@ public import Papers.arxiv_2504_17244.Defs
 # Compiled-Source Discrepancies and Sharp Repairs
 
 This module formalizes three mathematical discrepancies observed in the compiled source
-`SRR_of_MDS_T-IT_revision1.tex` (`arXiv:2504.17244v1`), together
+`SRR_of_MDS_T-IT_revision1.tex` (`arXiv:2504.17244v2`), together
 with explicit counterexamples built on genuine systematic MDS generator matrices over finite prime
 fields and sharp repaired statements.
 

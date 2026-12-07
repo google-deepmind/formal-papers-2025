@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leighton Barnes, Alex Dytso, "Functional
-   uniqueness and stability of Gaussian priors in optimal L1 estimation", arXiv:2511.16864 (v1),
+   uniqueness and stability of Gaussian priors in optimal L1 estimation", arXiv:2511.16864 (v2),
    https://arxiv.org/abs/2511.16864. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ public import TauCeti.Analysis.Fourier.Inversion
 /-! # Adjoint Preimages of Scaled Hermite Functions via the Dawson Function
 
 This module formalizes Section 2.4 (Proposition 5) of Barnes and Dytso, *Functional uniqueness and
-stability of Gaussian priors in optimal $L^1$ estimation* (`arXiv:2511.16864v1`), constructing for
+stability of Gaussian priors in optimal $L^1$ estimation* (`arXiv:2511.16864v2`), constructing for
 each $n \ge 1$ and $a \in (0, 1)$ a function $\varphi_n$ with $T_a^*[\varphi_n] = H_n$,
 $e^{-\frac{1-a}{2}y^2}\varphi_n \in L^2(\mathbb{R})$, and
 $\|\mathcal{F}[e^{-\frac{1-a}{2}y^2}\varphi_n]\|_1 = \mathcal{O}(n^{1/4})$.

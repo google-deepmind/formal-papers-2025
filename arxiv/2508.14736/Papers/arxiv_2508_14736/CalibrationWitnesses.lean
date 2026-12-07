@@ -29,7 +29,7 @@ import TauCeti.Analysis.Sobolev.W1p.Extension
 This module establishes a one-dimensional `C¹` calibration principle for `W^{1,2}` local energy
 minimizers on `B_1(0) ⊂ ℝ^{n + 1}` and constructs explicit nontrivial one-phase free-boundary
 local minimizer witnesses for Sections 4 and 5 of *Borderline regularity in singular free boundary
-problems* (`arXiv:2508.14736v2`, `ASTU4-FINAL.tex`), under standard Lean axioms.
+problems* (`arXiv:2508.14736v1`, `ASTU4-FINAL.tex`), under standard Lean axioms.
 
 ## Main declarations (in `namespace Papers.«arxiv-2508.14736»`)
 

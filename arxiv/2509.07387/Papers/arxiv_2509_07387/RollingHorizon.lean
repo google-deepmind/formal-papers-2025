@@ -17,7 +17,7 @@ import Mathlib.Tactic.Linarith
 /-!
 # Rolling-Horizon Sub-Horizon Lookahead and Global Feasibility (`arXiv:2509.07387`)
 
-Formalization of Section 4.4 (`\label{sec:Rolling_horizon}`, L1648–1794) of Wei Liu, Tianchun Li,
+Formalization of Section 4.4 (L1648–1794) of Wei Liu, Tianchun Li,
 Mengshi Lu, and Pengyi Shi, *Dynamic Redeployment of Nurses Across Hospitals: A Sample Robust
 Optimization Approach* (`arXiv:2509.07387`,
 `Nurse_transshipment_problem_2.tex`):
@@ -45,15 +45,14 @@ Optimization Approach* (`arXiv:2509.07387`,
 
 ## Source correspondence
 
-- `Nurse_transshipment_problem_2.tex`, Section 4.4
-  (`\label{sec:Rolling_horizon}`, L1773–1789): `rollingHorizonLen`, `IsRollingStepFeasible`,
-  `rollingStep_isDeployFeasible`, `isRollingStepFeasible_of_subhorizon_deploy`,
-  `rollingSubhorizon_global_deployFeasible`.
+- `Nurse_transshipment_problem_2.tex`, Section 4.4 (L1773–1789): `rollingHorizonLen`,
+  `IsRollingStepFeasible`, `rollingStep_isDeployFeasible`,
+  `isRollingStepFeasible_of_subhorizon_deploy`, `rollingSubhorizon_global_deployFeasible`.
 
 Zero `sorry`s, standard Lean axioms only.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_07387
 
@@ -62,8 +61,8 @@ section RollingHorizon
 variable {L T : ℕ}
 
 /-- Rolling-horizon decision sub-horizon length `S(t) = ω ∧ (T - t + 1)`
-(`\label{sec:Rolling_horizon}`, L1788) expressed on 0-based `Fin T` indices. -/
-def rollingHorizonLen (spec : NetworkSpec L T) (t : Fin T) : ℕ :=
+(Section 4.4, L1788) expressed on 0-based `Fin T` indices. -/
+@[expose] def rollingHorizonLen (spec : NetworkSpec L T) (t : Fin T) : ℕ :=
   min (maxMinStay spec) (T - t.1)
 
 /-- Definitional unfolding lemma for `rollingHorizonLen`. -/
@@ -73,19 +72,21 @@ lemma rollingHorizonLen_def (spec : NetworkSpec L T) (t : Fin T) :
 /-- When `1 ≤ maxMinStay spec`, the rolling sub-horizon length `rollingHorizonLen spec t` is at
 least `1`. -/
 lemma rollingHorizonLen_pos (spec : NetworkSpec L T) (hω : 1 ≤ maxMinStay spec) (t : Fin T) :
-    1 ≤ rollingHorizonLen spec t :=
-  le_min hω (Nat.sub_pos_of_lt t.isLt)
+    1 ≤ rollingHorizonLen spec t := by
+  rw [rollingHorizonLen_def spec]
+  exact le_min hω (Nat.sub_pos_of_lt t.isLt)
 
 /-- Rolling sub-horizon length never exceeds the remaining horizon `T - t.1`. -/
 lemma rollingHorizonLen_le (spec : NetworkSpec L T) (t : Fin T) :
-    rollingHorizonLen spec t ≤ T - t.1 :=
-  min_le_right _ _
+    rollingHorizonLen spec t ≤ T - t.1 := by
+  rw [rollingHorizonLen_def spec]
+  exact min_le_right _ _
 
 /-- Day-`t` sub-horizon deployment feasibility in the rolling-horizon procedure: given previously
 committed deployment decisions `bHist s` for `s < t`, day-`t` candidate `bToday` satisfies
 nonnegativity, zero self-transfer, and state-capacity feasibility
 `∑ j, bToday i j ≤ capacity i - ∑ j, ∑ k ∈ Ico 1 (maxMinStay spec), z_t^{ij}(k)`. -/
-def IsRollingStepFeasible (spec : NetworkSpec L T) (bHist : TransferSchedule L T)
+@[expose] def IsRollingStepFeasible (spec : NetworkSpec L T) (bHist : TransferSchedule L T)
     (t : Fin T) (bToday : Fin L → Fin L → ℝ) : Prop :=
   (∀ i j, 0 ≤ bToday i j) ∧ (∀ i, bToday i i = 0) ∧
     ∀ i, ∑ j : Fin L, bToday i j ≤ spec.capacity i -
@@ -100,7 +101,7 @@ lemma isRollingStepFeasible_def (spec : NetworkSpec L T) (bHist : TransferSchedu
           ∑ j : Fin L, ∑ k ∈ Finset.Ico 1 (maxMinStay spec),
             secondmentState spec bHist t.1 i j k) := rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isRollingStepFeasible_iff {spec : NetworkSpec L T} {bHist : TransferSchedule L T}
     {t : Fin T} {bToday : Fin L → Fin L → ℝ} :
     IsRollingStepFeasible spec bHist t bToday ↔
@@ -109,7 +110,7 @@ lemma isRollingStepFeasible_iff {spec : NetworkSpec L T} {bHist : TransferSchedu
           ∑ j : Fin L, ∑ k ∈ Finset.Ico 1 (maxMinStay spec),
             secondmentState spec bHist t.1 i j k := Iff.rfl
 
-/-- **Rolling-Horizon Global Feasibility Theorem** (`\label{sec:Rolling_horizon}`, L1782):
+/-- **Rolling-Horizon Global Feasibility Theorem** (Section 4.4, L1782):
 if at every day `t : Fin T` the executed rolling-horizon action `bImpl t` satisfies
 `IsRollingStepFeasible spec bImpl t (bImpl t)`, then the concatenated schedule `bImpl` satisfies
 `IsDeployFeasible spec bImpl` across the full horizon `[0, T)`. -/
@@ -134,7 +135,7 @@ theorem zero_isRollingStepFeasible_of_prev (spec : NetworkSpec L T)
   simp only [Pi.zero_apply, Finset.sum_const_zero, sub_nonneg]
   exact secondmentState_sum_le_capacity_of_steps spec hK bHist t.1 t.isLt.le hprev i
 
-/-- **Sub-horizon first-day feasibility (`\label{sec:Rolling_horizon}`, L1777–1783)**: any
+/-- **Sub-horizon first-day feasibility (Section 4.4, L1777–1783)**: any
 sub-horizon candidate schedule `bSub` agreeing with past realized transfers `bHist` before day `t`
 and satisfying day-`t` nonnegativity, zero self-transfer, and active capacity
 `activeOut spec bSub t i ≤ spec.capacity i` yields a rolling-feasible day-`t` action `bSub t`

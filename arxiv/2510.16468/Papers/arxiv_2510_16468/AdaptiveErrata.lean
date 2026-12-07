@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. A. Vyguzov, F. S. Stonyakin,
-   "Frank-Wolfe Algorithms for (L0, L1)-smooth functions", arXiv:2510.16468,
+   "Frank-Wolfe Algorithms for (L0, L1)-smooth functions", arXiv:2510.16468 (v5),
    https://arxiv.org/abs/2510.16468, DOI: https://doi.org/10.23952/jnva.10.2026.3.05. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -14,12 +14,12 @@ module
 public import PaperLib.Optimization.FirstOrder.ProximalGradient
 public import Papers.arxiv_2510_16468.Adaptive
 public import Papers.arxiv_2510_16468.AdaptiveConvergence
-public import Papers.arxiv_2510_16468.AdaptiveSteps
 public import Papers.arxiv_2510_16468.FixedStepsize
-public import Papers.arxiv_2510_16468.Geometry
 public import Papers.arxiv_2510_16468.Smoothness
 public import Papers.arxiv_2510_16468.StronglyConvexSet
 
+import Papers.arxiv_2510_16468.AdaptiveSteps
+import Papers.arxiv_2510_16468.Geometry
 import Mathlib.Analysis.Complex.ExponentialBounds
 import TauCeti.Analysis.Calculus.Gradient
 
@@ -35,19 +35,19 @@ parameters `(L₀Out k, L₁Out k)` fails strictly on concrete convex compact do
 
 ## Main declarations
 
-- `Papers.«arxiv-2510.16468».exists_adapt_max_true_regime_not_corollary1`: counterexample on the
+- `Papers.arxiv_2510_16468.exists_adapt_max_true_regime_not_corollary1`: counterexample on the
   closed unit disk `Metric.closedBall 0 1` in `EuclideanSpace ℝ (Fin 2)` with a linear objective
   `x ↦ ⟪e₀, x⟫_ℝ` when `T, K` use the true `(L₀, L₁) = (1 / 100, 1)`.
-- `Papers.«arxiv-2510.16468».exists_adapt_max_true_regime_not_corollary2`: counterexample on
+- `Papers.arxiv_2510_16468.exists_adapt_max_true_regime_not_corollary2`: counterexample on
   `Metric.closedBall 0 2` in `EuclideanSpace ℝ (Fin 2)` with `f x = (1 / 2) * ‖x‖ ^ 2` and
   interior ball `Metric.ball 0 1` when `T, K` use the true `(L₀, L₁) = (1, 1)`.
 
 ## Source correspondence
 
-- Section 4 Corollary 1 (`FW_L0,L1.tex`, `arXiv:2510.16468v5`):
-  `Papers.«arxiv-2510.16468».exists_adapt_max_true_regime_not_corollary1`.
-- Section 4 Corollary 2 (`FW_L0,L1.tex`, `arXiv:2510.16468v5`):
-  `Papers.«arxiv-2510.16468».exists_adapt_max_true_regime_not_corollary2`.
+- Section 4, Corollary 1 (`FW_L0,L1.tex`, lines 640–648, `arXiv:2510.16468v5`):
+  `Papers.arxiv_2510_16468.exists_adapt_max_true_regime_not_corollary1`.
+- Section 4, Corollary 2 (`FW_L0,L1.tex`, lines 651–660, `arXiv:2510.16468v5`):
+  `Papers.arxiv_2510_16468.exists_adapt_max_true_regime_not_corollary2`.
   Both corollaries classify iterations `T, K` via the unknown global constants `(L₀, L₁)`
   (`L₀ ≤ L₁ * ‖∇ f(x_k)‖` vs `L₀ > L₁ * ‖∇ f(x_k)‖`) while bounding the contraction rates with
   the running maxima `(L₀RunMax, L₁RunMax)` of the adaptive parameters `(L₀Out, L₁Out)`. When
@@ -118,22 +118,21 @@ end AdaptiveErrataHelpers
 /-- **True-regime counterexample to the `max`-repaired strongly-convex-set adaptive rate.**
 On `EuclideanSpace ℝ (Fin 2)` with `Q = Metric.closedBall 0 1` (`lam = 1 / 8`), linear objective
 `f x = ⟪e₀, x⟫_ℝ`, true smoothness constants `(L₀, L₁) = (1 / 100, 1)`, `c = 1 / 2`, `rho = 3`,
-`L₀₀ = 100`, `L₁₀ = 1`, `L₀Max = 100`, `L₁Max = 100`, and `x 0 = 0`, all standing and local
-assumptions hold (`L₀ ≤ L₁ * ‖gradient f (x 0)‖` gives `largeGradCount = 1`,
-`smallGradCount = 0`), yet the `max (1 / 2) ...` bound evaluated with the true-constant step counts
-strictly underestimates `f (x 1) - f xStar`. -/
+`L₀₀ = 100`, `L₁₀ = 1`, and `x 0 = 0`, all standing and local assumptions hold
+(`L₀ ≤ L₁ * ‖gradient f (x 0)‖` gives `largeGradCount = 1`, `smallGradCount = 0`), yet the
+`max (1 / 2) ...` bound evaluated with the true-constant step counts strictly underestimates
+`f (x 1) - f xStar`. -/
 theorem exists_adapt_max_true_regime_not_corollary1 :
     ∃ (Q : Set (EuclideanSpace ℝ (Fin 2))) (f : EuclideanSpace ℝ (Fin 2) → ℝ)
-      (L₀ L₁ rho L₀Max L₁Max L₀₀ L₁₀ lam c : ℝ) (xStar : EuclideanSpace ℝ (Fin 2))
+      (L₀ L₁ rho L₀₀ L₁₀ lam c : ℝ) (xStar : EuclideanSpace ℝ (Fin 2))
       (x s : ℕ → EuclideanSpace ℝ (Fin 2)) (L₀In L₁In L₀Out L₁Out : ℕ → ℝ)
       (nChecks : ℕ → ℕ) (togIn : ℕ → Bool),
       0 < L₀ ∧ 0 < L₁ ∧ Convex ℝ Q ∧ IsCompact Q ∧ IsStronglyConvexSet Q lam ∧
         ConvexOn ℝ Q f ∧ IsLocalL0L1Smooth L₀ L₁ f ∧ IsL0L1Smooth L₀ L₁ f ∧
         (∀ z, DifferentiableAt ℝ f z) ∧ xStar ∈ Q ∧ IsMinOn f Q xStar ∧
         f xStar < f (x 0) ∧ 0 < c ∧ (∀ z, c < ‖gradient f z‖) ∧
-        (∀ i < 1, c ≤ ‖gradient f (x i)‖) ∧ 2 < rho ∧ 0 < L₀₀ ∧ L₀₀ ≤ L₀Max ∧
-        0 < L₁₀ ∧ L₁₀ ≤ L₁Max ∧ L₀ ≤ L₀Max ∧ L₁ ≤ L₁Max ∧
-        IsAdaptL0L1FWTraj Q f rho L₀Max L₁Max L₀₀ L₁₀ x s L₀In L₁In L₀Out L₁Out nChecks togIn ∧
+        (∀ i < 1, c ≤ ‖gradient f (x i)‖) ∧ 2 < rho ∧ 0 < L₀₀ ∧ 0 < L₁₀ ∧
+        IsAdaptL0L1FWTraj Q f rho L₀₀ L₁₀ x s L₀In L₁In L₀Out L₁Out nChecks togIn ∧
         (f (x 0) - f xStar) *
           (max (1 / 2) (1 - lam / (2 * Real.exp 1 * L₁RunMax L₁Out 1))) ^
             largeGradCount L₀ L₁ (fun i ↦ gradient f (x i)) 1 *
@@ -145,7 +144,7 @@ theorem exists_adapt_max_true_regime_not_corollary1 :
   let Q : Set E2 := Metric.closedBall 0 1
   let f : E2 → ℝ := fun y ↦ ⟪e₀, y⟫_ℝ
   let L₀ : ℝ := 1 / 100; let L₁ : ℝ := 1; let rho : ℝ := 3
-  let L₀Max : ℝ := 100; let L₁Max : ℝ := 100; let L₀₀ : ℝ := 100; let L₁₀ : ℝ := 1
+  let L₀₀ : ℝ := 100; let L₁₀ : ℝ := 1
   let lam : ℝ := 1 / 8; let c : ℝ := 1 / 2; let xStar : E2 := -e₀
   have hgrad : ∀ y : E2, gradient f y = e₀ := fun y ↦ (hasGradientAt_iff_hasFDerivAt.2
     ((innerSL ℝ e₀).hasFDerivAt.congr_fderiv (by ext v; simp))).gradient
@@ -169,12 +168,10 @@ theorem exists_adapt_max_true_regime_not_corollary1 :
       simp [f, xStar, inner_neg_right, he₀]
     simpa [f, hval] using (abs_le.1 hcs).1
   obtain ⟨x, s, L₀In, L₁In, L₀Out, L₁Out, nChecks, togIn, hx0, htraj⟩ :=
-    exists_isAdaptL0L1FWTraj_of_isCompact (L₀ := L₀) (L₁ := L₁) (rho := rho) (L₀Max := L₀Max)
-      (L₁Max := L₁Max) (L₀₀ := L₀₀) (L₁₀ := L₁₀) (convex_closedBall 0 1)
+    exists_isAdaptL0L1FWTraj_of_isCompact (L₀ := L₀) (L₁ := L₁) (rho := rho)
+      (L₀₀ := L₀₀) (L₁₀ := L₁₀) (convex_closedBall 0 1)
       (isCompact_closedBall 0 1) (Metric.mem_closedBall_self zero_le_one) hf_loc
-      (by norm_num [L₀, L₀Max]) (by norm_num [L₁, L₁Max]) (by norm_num [rho])
-      (by norm_num [L₀₀]) (by norm_num [L₀₀, L₀Max]) (by norm_num [L₁₀])
-      (by norm_num [L₁₀, L₁Max])
+      (by norm_num [rho]) (by norm_num [L₀₀]) (by norm_num [L₁₀])
   have hgn0 : ‖gradient f (x 0)‖ = 1 := by rw [hgrad (x 0), he₀]
   obtain ⟨t, _, _, hfail, hL₀o, hL₁o, _, _, _, hx1⟩ := htraj.step_spec 0
   have hs0 : s 0 = -e₀ := hsc.eq_of_isMinOn_inner (norm_pos_iff.1 (by rw [hgn0]; exact one_pos))
@@ -226,13 +223,12 @@ theorem exists_adapt_max_true_regime_not_corollary1 :
     rw [L₁RunMax_one, hL₁Out0, show lam / (2 * Real.exp 1 * (101 / 304)) =
       19 / (101 * Real.exp 1) by simp only [lam]; ring]
     exact max_half_of_lt_half ((div_lt_iff₀ (by positivity)).2 (by linarith))
-  refine ⟨Q, f, L₀, L₁, rho, L₀Max, L₁Max, L₀₀, L₁₀, lam, c, xStar, x, s, L₀In, L₁In, L₀Out,
+  refine ⟨Q, f, L₀, L₁, rho, L₀₀, L₁₀, lam, c, xStar, x, s, L₀In, L₁In, L₀Out,
     L₁Out, nChecks, togIn, by norm_num [L₀], by norm_num [L₁], convex_closedBall 0 1,
     isCompact_closedBall 0 1, hsc, hconv_Q, hf_loc, hf_sm, fun z ↦ (innerSL ℝ e₀).differentiableAt,
     hxStar, hmin, by linarith, by norm_num [c], fun z ↦ by rw [hgrad z, he₀]; norm_num [c],
     fun i _ ↦ by rw [hgrad (x i), he₀]; norm_num [c], by norm_num [rho], by norm_num [L₀₀],
-    by norm_num [L₀₀, L₀Max], by norm_num [L₁₀], by norm_num [L₁₀, L₁Max],
-    by norm_num [L₀, L₀Max], by norm_num [L₁, L₁Max], htraj, ?_⟩
+    by norm_num [L₁₀], htraj, ?_⟩
   rw [hlcnt, hscnt, pow_one, pow_zero, mul_one, hmax_eq, hx0_val, hxStar_val, hx1_val]
   have hdiv_lt : 1 / ((10100 / 403 + 101 / 304) * Real.exp 1) < 19 / (101 * Real.exp 1) := by
     rw [div_lt_div_iff₀ (by positivity) (by positivity)]
@@ -243,21 +239,21 @@ theorem exists_adapt_max_true_regime_not_corollary1 :
 /-- **True-regime counterexample to the `max`-repaired Polyak–Łojasiewicz adaptive rate.**
 On `EuclideanSpace ℝ (Fin 2)` with `Q = Metric.closedBall 0 2`, `xStar = 0`, `r = 1`,
 `f x = (1 / 2) * ‖x‖ ^ 2` (`mu = 1`), true smoothness constants `(L₀, L₁) = (1, 1)`, `rho = 3`,
-`L₀₀ = 1000`, `L₁₀ = 1`, `L₀Max = 1000`, `L₁Max = 1000`, and `x 0 = (2 : ℝ) • e₀`, all standing
-and local assumptions hold (`L₀ ≤ L₁ * ‖gradient f (x 0)‖` gives `largeGradCount = 1`,
-`smallGradCount = 0`), yet the `max (1 / 2) ...` bound evaluated with the true-constant step counts
-strictly underestimates `f (x 1) - f xStar`. -/
+`L₀₀ = 1000`, `L₁₀ = 1`, and `x 0 = (2 : ℝ) • e₀`, all standing and local assumptions hold
+(`L₀ ≤ L₁ * ‖gradient f (x 0)‖` gives `largeGradCount = 1`, `smallGradCount = 0`), yet the
+`max (1 / 2) ...` bound evaluated with the true-constant step counts strictly underestimates
+`f (x 1) - f xStar`. -/
 theorem exists_adapt_max_true_regime_not_corollary2 :
     ∃ (Q : Set (EuclideanSpace ℝ (Fin 2))) (f : EuclideanSpace ℝ (Fin 2) → ℝ)
-      (L₀ L₁ rho L₀Max L₁Max L₀₀ L₁₀ r mu : ℝ) (xStar : EuclideanSpace ℝ (Fin 2))
+      (L₀ L₁ rho L₀₀ L₁₀ r mu : ℝ) (xStar : EuclideanSpace ℝ (Fin 2))
       (x s : ℕ → EuclideanSpace ℝ (Fin 2)) (L₀In L₁In L₀Out L₁Out : ℕ → ℝ)
       (nChecks : ℕ → ℕ) (togIn : ℕ → Bool),
       0 < L₀ ∧ 0 < L₁ ∧ Convex ℝ Q ∧ IsCompact Q ∧ 0 < r ∧ Metric.ball xStar r ⊆ Q ∧
         ConvexOn ℝ Q f ∧ IsLocalL0L1Smooth L₀ L₁ f ∧ IsL0L1Smooth L₀ L₁ f ∧
         (∀ z, DifferentiableAt ℝ f z) ∧ xStar ∈ Q ∧ IsMinOn f Q xStar ∧
         f xStar < f (x 0) ∧ TauCeti.IsPolyakLojasiewicz mu (f xStar) f (gradient f) ∧
-        2 < rho ∧ 0 < L₀₀ ∧ L₀₀ ≤ L₀Max ∧ 0 < L₁₀ ∧ L₁₀ ≤ L₁Max ∧ L₀ ≤ L₀Max ∧ L₁ ≤ L₁Max ∧
-        IsAdaptL0L1FWTraj Q f rho L₀Max L₁Max L₀₀ L₁₀ x s L₀In L₁In L₀Out L₁Out nChecks togIn ∧
+        2 < rho ∧ 0 < L₀₀ ∧ 0 < L₁₀ ∧
+        IsAdaptL0L1FWTraj Q f rho L₀₀ L₁₀ x s L₀In L₁In L₀Out L₁Out nChecks togIn ∧
         (f (x 0) - f xStar) *
           (max (1 / 2) (1 - r / (4 * Real.exp 1 * L₁RunMax L₁Out 1 * Metric.diam Q ^ 2))) ^
             largeGradCount L₀ L₁ (fun i ↦ gradient f (x i)) 1 *
@@ -270,7 +266,7 @@ theorem exists_adapt_max_true_regime_not_corollary2 :
   let Q : Set E2 := Metric.closedBall 0 2
   let f : E2 → ℝ := fun z ↦ (1 / 2 : ℝ) * ‖z‖ ^ 2
   let L₀ : ℝ := 1; let L₁ : ℝ := 1; let rho : ℝ := 3
-  let L₀Max : ℝ := 1000; let L₁Max : ℝ := 1000; let L₀₀ : ℝ := 1000; let L₁₀ : ℝ := 1
+  let L₀₀ : ℝ := 1000; let L₁₀ : ℝ := 1
   let r : ℝ := 1; let mu : ℝ := 1; let xStar : E2 := 0; let x₀ : E2 := (2 : ℝ) • e₀
   have hgrad_at : ∀ z : E2, HasGradientAt f z z := fun z ↦ by
     simpa [f, add_zero] using TauCeti.hasGradientAt_mul_norm_sq_add (E := E2) 1 0 z
@@ -290,11 +286,10 @@ theorem exists_adapt_max_true_regime_not_corollary2 :
     Metric.ball_subset_closedBall.trans (Metric.closedBall_subset_closedBall (by norm_num [r]))
   have hx₀_mem : x₀ ∈ Q := by simp [Q, x₀, norm_smul, he₀]
   obtain ⟨x, s, L₀In, L₁In, L₀Out, L₁Out, nChecks, togIn, hx0, htraj⟩ :=
-    exists_isAdaptL0L1FWTraj_of_isCompact (L₀ := L₀) (L₁ := L₁) (rho := rho) (L₀Max := L₀Max)
-      (L₁Max := L₁Max) (L₀₀ := L₀₀) (L₁₀ := L₁₀) (convex_closedBall 0 2)
-      (isCompact_closedBall 0 2) hx₀_mem hf_loc (by norm_num [L₀, L₀Max])
-      (by norm_num [L₁, L₁Max]) (by norm_num [rho]) (by norm_num [L₀₀])
-      (by norm_num [L₀₀, L₀Max]) (by norm_num [L₁₀]) (by norm_num [L₁₀, L₁Max])
+    exists_isAdaptL0L1FWTraj_of_isCompact (L₀ := L₀) (L₁ := L₁) (rho := rho)
+      (L₀₀ := L₀₀) (L₁₀ := L₁₀) (convex_closedBall 0 2)
+      (isCompact_closedBall 0 2) hx₀_mem hf_loc
+      (by norm_num [rho]) (by norm_num [L₀₀]) (by norm_num [L₁₀])
   have hx0_norm : ‖x 0‖ = 2 := by rw [hx0]; simp [x₀, norm_smul, he₀]
   have hgn0 : ‖gradient f (x 0)‖ = 2 := by rw [hgrad (x 0), hx0_norm]
   obtain ⟨t, _, _, hfail, hL₀o, hL₁o, _, _, _, hx1⟩ := htraj.step_spec 0
@@ -367,13 +362,12 @@ theorem exists_adapt_max_true_regime_not_corollary2 :
       show r / (4 * Real.exp 1 * (501 / 1504) * 4 ^ 2) = 47 / (1002 * Real.exp 1) by
         simp only [r]; ring]
     exact max_half_of_lt_half ((div_lt_iff₀ (by positivity)).2 (by linarith))
-  refine ⟨Q, f, L₀, L₁, rho, L₀Max, L₁Max, L₀₀, L₁₀, r, mu, xStar, x, s, L₀In, L₁In, L₀Out,
+  refine ⟨Q, f, L₀, L₁, rho, L₀₀, L₁₀, r, mu, xStar, x, s, L₀In, L₁In, L₀Out,
     L₁Out, nChecks, togIn, by norm_num [L₀], by norm_num [L₁], convex_closedBall 0 2,
     isCompact_closedBall 0 2, by norm_num [r], hball, hconv_Q, hf_loc, hf_sm,
     fun z ↦ (hgrad_at z).differentiableAt, Metric.mem_closedBall_self (by norm_num),
     fun z _ ↦ hpl.le_apply z, by linarith [hx0_val, hxStar_val], hpl, by norm_num [rho],
-    by norm_num [L₀₀], by norm_num [L₀₀, L₀Max], by norm_num [L₁₀], by norm_num [L₁₀, L₁Max],
-    by norm_num [L₀, L₀Max], by norm_num [L₁, L₁Max], htraj, ?_⟩
+    by norm_num [L₀₀], by norm_num [L₁₀], htraj, ?_⟩
   rw [hlcnt, hscnt, pow_one, pow_zero, mul_one, hmax_eq, hx0_val, hxStar_val, hx1_val, sub_zero,
     sub_zero]
   have h4α_lt : 4 * α < 47 / (1002 * Real.exp 1) := by

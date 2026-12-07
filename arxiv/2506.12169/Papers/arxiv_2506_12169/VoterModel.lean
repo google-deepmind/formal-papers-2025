@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luca Avena, Federico Capannoli, Diego
    Garlaschelli, Rajat Subhra Hazra, "Voter model on heterogeneous directed networks",
-   arXiv:2506.12169v1, https://arxiv.org/abs/2506.12169v1. Original paper copyright (c) 2025 the
+   arXiv:2506.12169v3, https://arxiv.org/abs/2506.12169v3. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 This module formalizes the foundational network, continuous-time random walk, pull voter model,
 invariant-measure classification, and consensus-time theory under standard Lean axioms for
-`arXiv:2506.12169v1`:
+`arXiv:2506.12169v3`:
 
 1. **Finite directed multigraphs and continuous-time random walks**:
    edge-multiplicity directed multigraphs `DirectedMultigraph`, out- and in-degrees, neighbor sets,

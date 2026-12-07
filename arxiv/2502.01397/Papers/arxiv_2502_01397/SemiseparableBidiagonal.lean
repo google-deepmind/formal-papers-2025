@@ -17,7 +17,7 @@ public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 # Bidirectional Characterization of Bidiagonal Matrices and Rank-1 Semiseparable Inverses
 
 Formalizes Section 5.1 (`gnn_benchmark.tex:336–338`) of Trifonov, Muravleva, and Oseledets
-(`arXiv:2502.01397v1`):
+(`arXiv:2502.01397v3`):
 1. Given vectors `u, v : Fin n → ℝ` with `uᵢ vᵢ ≠ 0` for all `i`, the upper-triangular rank-1
    semiseparable matrix `M_{ij} = uᵢ vⱼ` (`i ≤ j`, `0` for `j < i`) is invertible and its
    inverse `M⁻¹` is upper bidiagonal with diagonal `(uᵢ vᵢ)⁻¹` and superdiagonal `-(uₖ v_{k+1})⁻¹`.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Malte Henkel, Stoimen Stoimenov, "Critical
-   ageing correlators from Schrödinger-invariance", arXiv:2505.22301 (v1),
+   ageing correlators from Schrödinger-invariance", arXiv:2505.22301 (v2),
    https://arxiv.org/abs/2505.22301, DOI: https://doi.org/10.1088/1751-8121/ae2075. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -33,7 +33,7 @@ import TauCeti.Analysis.SpecialFunctions.Beta.Basic
 
 Formalizes Section 3.3.2 (lines 666–716), Table 1 (`tab:1`, lines 723–736), and the three Case-1
 source discrepancies in Section 3.3.2 from Malte Henkel and Stoimen Stoimenov, *Critical ageing
-correlators from Schrödinger-invariance* (`arXiv:2505.22301v1`), under standard Lean axioms.
+correlators from Schrödinger-invariance* (`arXiv:2505.22301v2`), under standard Lean axioms.
 
 ## Main declarations
 

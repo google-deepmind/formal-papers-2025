@@ -48,25 +48,24 @@ arbitrary complete real inner product spaces without assuming finite dimensional
 ## Source correspondence
 
 Anchored to `MOR_feb25_vers1.tex` (`arXiv:2503.01070v1`):
-- `\label{eq:18}`, `\label{eq:21}` (lines 1000–1034):
+- Eq. (41), Eq. (42) (lines 1000–1034):
   `IsAFBFBaseSplitting.norm_sub_afbfBackward_le`,
   `IsAFBFBaseSplitting.mul_sq_norm_forward_diff_le`,
   `IsAFBFBaseSplitting.mul_sq_afbfBackward_rpow_le`.
-- `\label{eq:15}`, `\label{eq:14}`
-  (lines 1080–1261, 1306–1318, 1669): `afbfResidual_mem_threeOpSum`, `norm_sub_sq_eq_afbfShadow`,
-  `norm_afbfStep_sub_sq_le_raw`, `norm_afbfStep_sub_sq_le_of_lipschitz_step`,
-  `norm_afbfStep_sub_sq_le_of_weakMinty`, `norm_afbfStep_sub_sq_le_of_weakMinty_zero`,
-  `norm_afbfStep_sub_sq_le_of_isSetPseudoMonotone`, `isFejerMonotone_afbfIter_of_weakMinty_zero`,
-  `sum_Ico_norm_afbfIter_sub_afbfPSeq_sq_le`, `norm_afbfForward_sub_afbfExtragrad_sq_le`,
-  `norm_sub_afbfShadow_le`, `norm_afbfResidual_le`, `norm_afbfResidual_le_two_mul`,
-  `mem_zeroSet_threeOpSum_of_tendsto`.
+- Eq. (45), Eq. (54) (lines 1080–1261, 1306–1318, 1669): `afbfResidual_mem_threeOpSum`,
+  `norm_sub_sq_eq_afbfShadow`, `norm_afbfStep_sub_sq_le_raw`,
+  `norm_afbfStep_sub_sq_le_of_lipschitz_step`, `norm_afbfStep_sub_sq_le_of_weakMinty`,
+  `norm_afbfStep_sub_sq_le_of_weakMinty_zero`, `norm_afbfStep_sub_sq_le_of_isSetPseudoMonotone`,
+  `isFejerMonotone_afbfIter_of_weakMinty_zero`, `sum_Ico_norm_afbfIter_sub_afbfPSeq_sq_le`,
+  `norm_afbfForward_sub_afbfExtragrad_sq_le`, `norm_sub_afbfShadow_le`, `norm_afbfResidual_le`,
+  `norm_afbfResidual_le_two_mul`, `mem_zeroSet_threeOpSum_of_tendsto`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_01070
 
@@ -292,9 +291,10 @@ theorem afbfBackward_mem_effectiveDomain (A B : H → H) {C : H → Set H}
 theorem afbfStep_mem_effectiveDomain (A B : H → H) {C : H → Set H}
     (hdom_ne : (effectiveDomain C).Nonempty) (hdom_closed : IsClosed (effectiveDomain C))
     (hdom_conv : Convex ℝ (effectiveDomain C)) (γ : ℝ) (x : H) :
-    afbfStep A B C γ x ∈ effectiveDomain C :=
-  (VariationalAnalysis.sub_mem_convexNormalCone_of_nearestPointProj hdom_ne hdom_closed hdom_conv
-    (afbfShadow A B C γ x)).1
+    afbfStep A B C γ x ∈ effectiveDomain C := by
+  rw [afbfStep_apply]
+  exact (VariationalAnalysis.sub_mem_convexNormalCone_of_nearestPointProj hdom_ne hdom_closed
+    hdom_conv (afbfShadow A B C γ x)).1
 
 /-- Starting from $x_0 \in \mathrm{dom}(C)$ on closed convex $\mathrm{dom}(C)$, every AFBF iterate
 `afbfIter A B C γ x₀ k` remains in `effectiveDomain C`. -/
@@ -302,15 +302,18 @@ theorem afbfIter_mem_effectiveDomain (A B : H → H) {C : H → Set H}
     (hdom_closed : IsClosed (effectiveDomain C)) (hdom_conv : Convex ℝ (effectiveDomain C))
     (γ : ℕ → ℝ) {x₀ : H} (hx₀ : x₀ ∈ effectiveDomain C) :
     ∀ k : ℕ, afbfIter A B C γ x₀ k ∈ effectiveDomain C
-  | 0 => hx₀
-  | k + 1 =>
-    afbfStep_mem_effectiveDomain A B ⟨x₀, hx₀⟩ hdom_closed hdom_conv (γ k) (afbfIter A B C γ x₀ k)
+  | 0 => by rw [afbfIter_zero]; exact hx₀
+  | k + 1 => by
+    rw [afbfIter_succ]
+    exact afbfStep_mem_effectiveDomain A B ⟨x₀, hx₀⟩ hdom_closed hdom_conv (γ k)
+      (afbfIter A B C γ x₀ k)
 
 /-- For maximally monotone $C$ and $\gamma_k > 0$, `afbfPSeq A B C γ x₀ k ∈ effectiveDomain C`. -/
 theorem afbfPSeq_mem_effectiveDomain (A B : H → H) {C : H → Set H} (hC : IsMaximalMonotone C)
     {γ : ℕ → ℝ} (x₀ : H) {k : ℕ} (hγ : 0 < γ k) :
-    afbfPSeq A B C γ x₀ k ∈ effectiveDomain C :=
-  afbfBackward_mem_effectiveDomain A B hC hγ (afbfIter A B C γ x₀ k)
+    afbfPSeq A B C γ x₀ k ∈ effectiveDomain C := by
+  rw [afbfPSeq_apply]
+  exact afbfBackward_mem_effectiveDomain A B hC hγ (afbfIter A B C γ x₀ k)
 
 /-- Every zero $\bar{z} \in \mathrm{zer}(A + B + C)$ is fixed by `afbfBackward A B C γ` for
 $\gamma > 0$. -/
@@ -350,7 +353,7 @@ stationary at $\bar{z}$ for all $k \in \mathbb{N}$. -/
 theorem afbfIter_eq_self_of_mem_zeroSet {A B : H → H} {C : H → Set H}
     (hC : IsMaximalMonotone C) {zBar : H} (hzBar : zBar ∈ zeroSet (threeOpSum A B C))
     {γ : ℕ → ℝ} (hγ : ∀ j, 0 < γ j) : ∀ k : ℕ, afbfIter A B C γ zBar k = zBar
-  | 0 => rfl
+  | 0 => by rw [afbfIter_zero]
   | k + 1 => by
     rw [afbfIter_succ, afbfIter_eq_self_of_mem_zeroSet hC hzBar hγ k,
       afbfStep_eq_self_of_mem_zeroSet hC hzBar (hγ k)]
@@ -369,8 +372,9 @@ theorem afbfResidual_mem_threeOpSum (A B : H → H) {C : H → Set H} (hC : IsMa
 `afbfResidualSeq A B C γ x₀ k ∈ threeOpSum A B C (afbfPSeq A B C γ x₀ k)`. -/
 theorem afbfResidualSeq_mem_threeOpSum (A B : H → H) {C : H → Set H} (hC : IsMaximalMonotone C)
     {γ : ℕ → ℝ} (x₀ : H) {k : ℕ} (hγ : 0 < γ k) :
-    afbfResidualSeq A B C γ x₀ k ∈ threeOpSum A B C (afbfPSeq A B C γ x₀ k) :=
-  afbfResidual_mem_threeOpSum A B hC hγ (afbfIter A B C γ x₀ k)
+    afbfResidualSeq A B C γ x₀ k ∈ threeOpSum A B C (afbfPSeq A B C γ x₀ k) := by
+  rw [afbfResidualSeq_apply, afbfPSeq_apply]
+  exact afbfResidual_mem_threeOpSum A B hC hγ (afbfIter A B C γ x₀ k)
 
 /-- Generalized-Lipschitz forward-difference bound for
 $p = \mathrm{afbfBackward}(A, B, C, \gamma, x)$ at $x \in \mathrm{dom}(C)$ and $\gamma > 0$:

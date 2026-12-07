@@ -23,9 +23,10 @@ import Mathlib.Tactic.Ring
 /-!
 # Verifiable Matrix Multiplication and Concatenated Rounding
 
-Formalizes Section 3.1.1 (`\label{VerArith}`, Equations (2)–(4)), Section 3.1.3 (concatenation of
-matrix multiplication and rounding, Algorithm 1 `\label{algorithm1}`), and Algorithms 4–5 of
-`arXiv:2505.17623`.
+Formalizes Section 3.1.1 (Equations (2)–(4)), Section 3.1.3 (concatenation of
+matrix multiplication and rounding, Algorithm 1), and the oracle-evaluation sum-check protocol
+(Algorithm 4, `main.tex:632-667`; the dual-PolyCommit Algorithm 5 is formalized in
+`MatMulProtocol.lean`) of `arXiv:2505.17623`.
 
 Directly reuses `Cslib.BitString.multilinearExtension` and `Cslib.Interactive.Sumcheck`
 (`proof_complete`, `proof_sound`) from `CslibFrontier`.
@@ -45,14 +46,13 @@ Directly reuses `Cslib.BitString.multilinearExtension` and `Cslib.Interactive.Su
 ## Main results
 
 * `Papers.arxiv_2505_17623.matrixMul_iff_matrixFunc_sum`: Equation (2) (`main.tex:360`).
-* `Papers.arxiv_2505_17623.matrixMul_iff_mle_eq`: Equation (3) (`\label{MLEeq}`, `main.tex:373`).
+* `Papers.arxiv_2505_17623.matrixMul_iff_mle_eq`: Equation (3) (`main.tex:373`).
 * `Papers.arxiv_2505_17623.matrixMul_random_eval_complete`,
   `Papers.arxiv_2505_17623.matrixMul_random_eval_sound`,
-  `Papers.arxiv_2505_17623.matrixMul_random_eval_detect_ge`: Equation (4) (`\label{randomMLE}`,
-  `main.tex:377-381`).
+  `Papers.arxiv_2505_17623.matrixMul_random_eval_detect_ge`: Equation (4) (`main.tex:377-381`).
 * `Papers.arxiv_2505_17623.matMul_sumcheck_complete`,
   `Papers.arxiv_2505_17623.matMul_sumcheck_sound`: completeness and `2 ℓ_m / |F|` soundness of
-  the matrix-multiplication sum-check protocol via `Cslib.Interactive.Sumcheck`.
+  Algorithm 4 (oracle-evaluation sum-check) via `Cslib.Interactive.Sumcheck`.
 * `Papers.arxiv_2505_17623.algorithm1_error_commit_eq`,
   `Papers.arxiv_2505_17623.algorithm1_output_commit_eq`,
   `Papers.arxiv_2505_17623.algorithm1_matmul_rounding_correctness`: Algorithm 1 end-to-end
@@ -152,6 +152,16 @@ noncomputable abbrev matrixMLE {ℓn ℓm : ℕ} {F : Type*} [CommRing F]
     (A : Matrix (Fin (2 ^ ℓn)) (Fin (2 ^ ℓm)) F) : MvPolynomial (Fin ℓn ⊕ Fin ℓm) F :=
   mle (matrixFunc A)
 
+/-- Entrywise evaluation lemma for `matrixFunc`. -/
+theorem matrixFunc_apply {ℓn ℓm : ℕ} {F : Type*}
+    (A : Matrix (Fin (2 ^ ℓn)) (Fin (2 ^ ℓm)) F) (x : Fin ℓn ⊕ Fin ℓm → Bool) :
+    matrixFunc A x = A (bitsToFin ℓn (x ∘ Sum.inl)) (bitsToFin ℓm (x ∘ Sum.inr)) := rfl
+
+/-- Definitional unfolding lemma for `matrixMLE`. -/
+theorem matrixMLE_def {ℓn ℓm : ℕ} {F : Type*} [CommRing F]
+    (A : Matrix (Fin (2 ^ ℓn)) (Fin (2 ^ ℓm)) F) :
+    matrixMLE A = mle (matrixFunc A) := rfl
+
 /-- **Equation (2) (`main.tex:360`)**: matrix multiplication `C = A * B` is equivalent to the
 Boolean-hypercube sum identity `f_C(i, j) = ∑_ℓ f_A(i, ℓ) * f_B(ℓ, j)`. -/
 theorem matrixMul_iff_matrixFunc_sum {ℓn ℓm ℓk : ℕ} {F : Type*} [CommRing F]
@@ -235,7 +245,7 @@ theorem eval_matrixMLE_left_bitPoint {ℓm ℓk : ℕ} {F : Type*} [CommRing F]
   · intro h; exact absurd (Finset.mem_univ l) h
 
 /-- The formal multilinear polynomial `∑_{ℓ ∈ {0,1}^{ℓm}} ã(x, ℓ) · b̃(ℓ, y)` on the RHS of
-Equation (3) (`\label{MLEeq}`, `main.tex:373-376`). -/
+Equation (3) (`main.tex:373-376`). -/
 @[expose] noncomputable def matMulSumPoly {ℓn ℓm ℓk : ℕ} {F : Type*} [CommRing F]
     (A : Matrix (Fin (2 ^ ℓn)) (Fin (2 ^ ℓm)) F)
     (B : Matrix (Fin (2 ^ ℓm)) (Fin (2 ^ ℓk)) F) : MvPolynomial (Fin ℓn ⊕ Fin ℓk) F :=
@@ -301,7 +311,7 @@ theorem matMulSumPoly_isMultilinear {ℓn ℓm ℓk : ℕ} {F : Type*} [CommRing
       exact isMultilinear_iff_degreeOf.mp (multilinearExtension_mem_restrictDegree _) b
     omega
 
-/-- **Equation (3) (`\label{MLEeq}`, `main.tex:373-376`)**: over an integral domain `F`,
+/-- **Equation (3) (`main.tex:373-376`)**: over an integral domain `F`,
 `C = A * B` iff the multilinear polynomials `matrixMLE C` and `matMulSumPoly A B` are equal. -/
 theorem matrixMul_iff_mle_eq {ℓn ℓm ℓk : ℕ} {F : Type*} [CommRing F] [IsDomain F]
     (A : Matrix (Fin (2 ^ ℓn)) (Fin (2 ^ ℓm)) F)
@@ -340,7 +350,7 @@ theorem matrixMul_iff_mle_eq {ℓn ℓm ℓk : ℕ} {F : Type*} [CommRing F] [Is
       funext x; cases x <;> rfl
     rw [hA, hB, matrixMLE, matrixMLE, eval_multilinearExtension, eval_multilinearExtension]
 
-/-- **Completeness of Equation (4) (`\label{randomMLE}`, `main.tex:377-380`)**: if `C = A * B`,
+/-- **Completeness of Equation (4) (`main.tex:377-380`)**: if `C = A * B`,
 then for all `(r₁, r₂) ∈ F^{ℓn} × F^{ℓk}`,
 `c̃(r₁, r₂) = ∑_ℓ ã(r₁, ℓ) · b̃(ℓ, r₂)`. -/
 theorem matrixMul_random_eval_complete {ℓn ℓm ℓk : ℕ} {F : Type*} [CommRing F] [IsDomain F]
@@ -354,7 +364,7 @@ theorem matrixMul_random_eval_complete {ℓn ℓm ℓk : ℕ} {F : Type*} [CommR
           MvPolynomial.eval (Sum.elim (bitPoint l) r₂) (matrixMLE B) := by
   rw [(matrixMul_iff_mle_eq A B C).mp hC, eval_matMulSumPoly]
 
-/-- **Soundness of Equation (4) (`\label{randomMLE}`, `main.tex:377-381`)**: if `C ≠ A * B`, then
+/-- **Soundness of Equation (4) (`main.tex:377-381`)**: if `C ≠ A * B`, then
 a uniformly random point `r = (r₁, r₂) ∈ F^{ℓn} × F^{ℓk}` satisfies Equation (4) with probability
 at most `(ℓn + ℓk) / |F|`. -/
 theorem matrixMul_random_eval_sound {ℓn ℓm ℓk : ℕ} {F : Type*} [Field F] [Fintype F]
@@ -542,8 +552,9 @@ theorem partialSum_matMulGamma_eq {ℓn ℓm ℓk : ℕ} {F : Type} [Field F]
     congr 2
   rw [hpt]
 
-/-- **Completeness of the matrix-multiplication sum-check protocol** (Algorithms 4 & 5,
-`main.tex:383, 632-709`), instantiated from `Cslib.Interactive.Sumcheck.proof_complete`. -/
+/-- **Completeness of Algorithm 4 (oracle-evaluation matrix-multiplication sum-check,
+`main.tex:383, 632-667`)**, instantiated from `Cslib.Interactive.Sumcheck.proof_complete`
+(the dual-PolyCommit Algorithm 5 is formalized in `MatMulProtocol.lean`). -/
 theorem matMul_sumcheck_complete {ℓn ℓm ℓk : ℕ} {F : Type} [Field F] [Fintype F] [DecidableEq F]
     (A : Matrix (Fin (2 ^ ℓn)) (Fin (2 ^ ℓm)) F)
     (B : Matrix (Fin (2 ^ ℓm)) (Fin (2 ^ ℓk)) F)
@@ -552,9 +563,10 @@ theorem matMul_sumcheck_complete {ℓn ℓm ℓk : ℕ} {F : Type} [Field F] [Fi
       (Sumcheck.rel (matMulGamma A B r₁ r₂) 0) Accept 0 :=
   Sumcheck.proof_complete 2 (matMulGamma A B r₁ r₂) (degreeOf_matMulGamma_le A B r₁ r₂)
 
-/-- **Soundness of the matrix-multiplication sum-check protocol** (Algorithms 4 & 5,
-`main.tex:383, 632-709`): a false sum-check claim for `γ` is accepted with probability at most
-`ℓm * (2 / |F|)`, instantiated from `Cslib.Interactive.Sumcheck.proof_sound`. -/
+/-- **Soundness of Algorithm 4 (oracle-evaluation matrix-multiplication sum-check,
+`main.tex:383, 632-667`)**: a false sum-check claim for `γ` is accepted with probability at most
+`ℓm * (2 / |F|)`, instantiated from `Cslib.Interactive.Sumcheck.proof_sound`
+(the dual-PolyCommit Algorithm 5 is formalized in `MatMulProtocol.lean`). -/
 theorem matMul_sumcheck_sound {ℓn ℓm ℓk : ℕ} {F : Type} [Field F] [Fintype F] [DecidableEq F]
     (A : Matrix (Fin (2 ^ ℓn)) (Fin (2 ^ ℓm)) F)
     (B : Matrix (Fin (2 ^ ℓm)) (Fin (2 ^ ℓk)) F)
@@ -615,7 +627,7 @@ theorem algorithm1_output_commit_eq {ι κ : Type*} [Fintype ι] [Fintype κ]
       vectorCommit g (fun ij => C' ij.1 ij.2 + (2 : F) ^ (t + 1)) := by
   rw [← vectorCommit_add]
 
-/-- **End-to-end correctness of Algorithm 1 (`\label{algorithm1}`, `main.tex:406-461`)**: if
+/-- **End-to-end correctness of Algorithm 1 (`main.tex:406-461`)**: if
 `C = A * B` in `ZMod p`, the exact integer product `A_int * B_int` has entries in the
 `(1 + t + s)`-bit fixed-point range, `p` has at least `t + s + 3` bits, and the prover's matrices
 `C'_int, E_int` satisfy the modular decomposition `C = E + 2^s C'` in `ZMod p` together with the

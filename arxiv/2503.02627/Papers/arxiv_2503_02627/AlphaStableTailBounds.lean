@@ -22,9 +22,9 @@ import TauCeti.Analysis.Normed.Ring.ProdSubProd
 /-!
 # Truncated Taylor Decoupling and Exterior Lattice Tail Bounds in Dimension $1$
 
-Formalizes the preliminary lemmas of Section 4.2 (`\label{sec_no_clt}`, lines 647–738 of
-`main.tex`) of Gabriel Mastrilli, *Asymptotic fluctuations of smooth linear statistics of
-independently perturbed lattices*, `arXiv:2503.02627v1`, under standard Lean axioms.
+Formalizes the preliminary lemmas of Section 4.2 (lines 647–738 of `main.tex`) of Gabriel
+Mastrilli, *Asymptotic fluctuations of smooth linear statistics of independently perturbed
+lattices*, `arXiv:2503.02627v1`, under standard Lean axioms.
 
 ## Main declarations
 
@@ -42,19 +42,19 @@ independently perturbed lattices*, `arXiv:2503.02627v1`, under standard Lean axi
 ## Source correspondence
 
 - `main.tex`:
-  - `\label{lemma_al_big_main_term}` (lines 680–701): `lemma_al_big_main_term`,
+  - Lemma 4.1 (lines 680–701): `lemma_al_big_main_term`,
     `lemma_al_big_main_term_of_integrable`, `not_lemma_al_big_main_term_near_zero`.
-  - `\label{lemma_al_sup_1remainder_term}` (lines 703–717): `lemma_al_sup_1remainder_term`,
+  - Lemma 4.2 (lines 703–717): `lemma_al_sup_1remainder_term`,
     `lemma_al_sup_1remainder_term_of_integrable`.
-  - `\label{lemma_numero}` (lines 720–738): `lemma_numero`.
+  - Lemma 4.3 (lines 720–738): `lemma_numero`.
 
 ## Formalization Notes
 
-In `main.tex` (`\label{lemma_al_big_main_term}`, lines 680–687), the cardinality bound
+In `main.tex` (Lemma 4.1, lines 680–687), the cardinality bound
 $|\{x \in \mathbb{Z} : |x| \le r^\gamma\}| = O(r^\gamma)$ holds for $r \ge 1$, whereas as
 $r \to 0^+$ the truncated lattice equals $\{0\}$ of cardinality $1$; for $\alpha = 3/2$, $p = 3$,
 $\gamma = 2$, the right-hand side $C r \to 0$ while $|\Delta| \to 1$
-(`not_lemma_al_big_main_term_near_zero`). In `\label{lemma_al_sup_1remainder_term}` (line 704),
+(`not_lemma_al_big_main_term_near_zero`). In Lemma 4.2 (`main.tex` line 704),
 an unused parameter $t \in \mathbb{R}$ is listed and omitted here.
 -/
 

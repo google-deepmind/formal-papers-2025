@@ -28,7 +28,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Enneper–Weierstrass Data and Inverse Lipschitz Bound in an Open Hemisphere
 
 This file formalizes Section 3 (`\label{sec:minimal}`, `main.tex:899-964`) of David Kalaj,
-*Boundary Schwarz lemmas for holomorphic and conformal minimal disks* (`arXiv:2509.09471v1`):
+*Boundary Schwarz lemmas for holomorphic and conformal minimal disks* (`arXiv:2509.09471v4`):
 
 - `unitNormal3`: unit normal `(∂_x F × ∂_y F) / ‖∂_x F × ∂_y F‖` of a conformal minimal disk
   `F : ℂ → EuclideanSpace ℝ (Fin 3)`.

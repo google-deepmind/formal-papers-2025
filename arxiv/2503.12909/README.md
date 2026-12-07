@@ -1,5 +1,7 @@
 # Formalization of *Topological Indices in Trees With Degree Sequence $\mathscr{D}$* (`arXiv:2503.12909`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of **Jasem Hamoud and Duaa Abdullah**,
 *Topological Indices in Trees With Degree Sequence $\mathscr{D}$* (arXiv metadata title:
 *Topological Indices With Degree Sequence $\mathscr{D}$ of Tree*), `arXiv:2503.12909`
@@ -51,7 +53,7 @@ All declarations reside in `namespace Papers.arxiv_2503_12909` and are re-export
   title: *Topological Indices in Trees With Degree Sequence $\mathscr{D}$*)
 - **Author(s)**: Jasem Hamoud, Duaa Abdullah
 - **Copyright**: Copyright © 2025 Jasem Hamoud, Duaa Abdullah (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.12909 (`arXiv:2503.12909`, 2025-12-13 source); arXiv
+- **Source**: https://arxiv.org/abs/2503.12909 (`arXiv:2503.12909v3`, 2025-12-13 source); arXiv
   math.CO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:

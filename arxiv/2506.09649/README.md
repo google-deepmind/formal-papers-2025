@@ -1,5 +1,7 @@
 # Mathematical proof of errors in Capasso's excess noise factor formula for an $n$-step staircase multiplier (`arXiv:2506.09649v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ankitha E. Bangera's preprint analyzing Capasso's excess noise factor formula for $n$-step staircase avalanche photodiodes (APDs) and proving that for $n \ge 2$ steps and interior impact-ionization probability $0 < p < 1$, Capasso's formula disagrees strictly with Friis' cascade noise factor formula because stage-wise amplitude/particle gains $M_j = 1 + p$ were substituted in place of stage-wise power gains $G_j = M_j^2 = (1 + p)^2$.
 
 ## Source & Attribution

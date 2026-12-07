@@ -1340,7 +1340,7 @@ theorem exists_distributionalOracle_QMA_not_subset_polyQCPH :
       | cons tag rest =>
         cases tag
         · rfl
-        · unfold llpyGlobalOracle; dsimp only
+        · simp only [llpyGlobalOracle_true]
           cases hp : parseUnaryStrict rest with
           | none => rfl
           | some p' =>

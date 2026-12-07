@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2508.10650v1`: The Φ-Process and Quantitative Sensory Depletion
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Faruk Alpay and Bugra Kilictas, *The Φ-Process: Operator--Algebraic Embeddings of Possibilities, Transfinite Stabilization, and a Quantitative Application to Sensory Depletion* (`arXiv:2508.10650v1`, August 2025, `v1` in `manuscript.tex`).
 
 ## Verification Scope

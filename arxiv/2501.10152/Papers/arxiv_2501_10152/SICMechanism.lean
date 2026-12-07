@@ -25,7 +25,7 @@ asymptotic analysis of symmetric hypothesis-testing utility, symmetric informati
 (SIC) quantum states with explicit constructions in dimensions `2` and `3`, and closed-form
 symmetric and asymmetric utilities for the proposed SIC-based `ε`-QLDP mechanism, corresponding to
 Section V (Subsections V.B–V.C) and Sections VIII.2–VIII.3 of Nam, Park, Lee, and Bae
-(`arXiv:2501.10152v1`).
+(`arXiv:2501.10152v4`).
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ Section V (Subsections V.B–V.C) and Sections VIII.2–VIII.3 of Nam, Park, Lee
   `Choice of pure states` and
   `\label{sec:prop_mech}`, and Section `\label{sec:pfs}`,
   Subsections `\label{sec:Q_achiev_pf}` and `\label{sec:Q_achiev_proposed_pf}`
-  (`arXiv:2501.10152v1`).
+  (`arXiv:2501.10152v4`).
 
 ## Formalization Notes
 

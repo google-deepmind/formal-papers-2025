@@ -47,7 +47,7 @@ Section 2.2 and Appendix B.3, lines 834–855).
 None.
 -/
 
-@[expose] public section
+public section
 
 open Optimization Filter Finset MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal Topology InnerProductSpace
@@ -60,6 +60,7 @@ section StochasticTrajectories
 
 /-- State sequence of uncorrected Adam driven by `g : ℕ → Ω → EuclideanSpace ℝ (Fin d)`
 starting from `AdamState.init (WithLp.ofLp x₀)`. -/
+@[expose]
 noncomputable def adamStateSeq {d : ℕ} {Ω : Type*} (cfg : AdamParams)
     (x₀ : EuclideanSpace ℝ (Fin d)) (g : ℕ → Ω → EuclideanSpace ℝ (Fin d))
     (t : ℕ) (ω : Ω) : AdamState (Fin d) :=
@@ -86,6 +87,7 @@ theorem adamStateSeq_def {d : ℕ} {Ω : Type*} (cfg : AdamParams) (x₀ : Eucli
   induction t with | zero => simp | succ t ih => simp [ih]
 
 /-- Parameter iterate `x_t(ω) ∈ EuclideanSpace ℝ (Fin d)` of uncorrected Adam after `t` steps. -/
+@[expose]
 noncomputable def adamIterate {d : ℕ} {Ω : Type*} (cfg : AdamParams) (x₀ : EuclideanSpace ℝ (Fin d))
     (g : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (t : ℕ) (ω : Ω) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 (adamStateSeq cfg x₀ g t ω).params
@@ -106,6 +108,7 @@ theorem adamIterate_def {d : ℕ} {Ω : Type*} (cfg : AdamParams) (x₀ : Euclid
     adamIterate cfg x₀ g t ω j = (adamStateSeq cfg x₀ g t ω).params j := rfl
 
 /-- First-moment vector `m_t(ω) ∈ EuclideanSpace ℝ (Fin d)` at step `t` of uncorrected Adam. -/
+@[expose]
 noncomputable def adamFirstMoment {d : ℕ} {Ω : Type*} (cfg : AdamParams)
     (x₀ : EuclideanSpace ℝ (Fin d)) (g : ℕ → Ω → EuclideanSpace ℝ (Fin d))
     (t : ℕ) (ω : Ω) : EuclideanSpace ℝ (Fin d) :=
@@ -132,6 +135,7 @@ theorem adamFirstMoment_def {d : ℕ} {Ω : Type*} (cfg : AdamParams) (x₀ : Eu
       cfg.beta1 • adamFirstMoment cfg x₀ g t ω + (1 - cfg.beta1) • g (t + 1) ω := by ext j; simp
 
 /-- Second-moment vector `v_t(ω) ∈ EuclideanSpace ℝ (Fin d)` at step `t` of uncorrected Adam. -/
+@[expose]
 noncomputable def adamSecondMoment {d : ℕ} {Ω : Type*} (cfg : AdamParams)
     (x₀ : EuclideanSpace ℝ (Fin d)) (g : ℕ → Ω → EuclideanSpace ℝ (Fin d))
     (t : ℕ) (ω : Ω) : EuclideanSpace ℝ (Fin d) :=
@@ -161,6 +165,7 @@ theorem adamSecondMoment_def {d : ℕ} {Ω : Type*} (cfg : AdamParams) (x₀ : E
 
 /-- Coordinatewise sign-like update ratio `u_t^{(j)}(ω) = |m_t^{(j)}(ω)| / (√(v_t^{(j)}(ω)) + ε)`
 at step `t` along the stochastic trajectory. -/
+@[expose]
 noncomputable def adamIterateRatio {d : ℕ} {Ω : Type*} (cfg : AdamParams)
     (x₀ : EuclideanSpace ℝ (Fin d)) (g : ℕ → Ω → EuclideanSpace ℝ (Fin d))
     (t : ℕ) (ω : Ω) (j : Fin d) : ℝ :=

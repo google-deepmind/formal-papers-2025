@@ -328,7 +328,7 @@ theorem isApproxSemigroup_def [Mul X] (Φ : X → Y) (H : Set X) :
       IsApproxMulGroupoid Φ H ∧ ∀ ⦃a b c⦄, a ∈ H → b ∈ H → c ∈ H → a * b * c = a * (b * c) :=
   Iff.rfl
 
-@[to_additive (attr := simp, grind =)]
+@[to_additive (attr := grind =)]
 theorem isApproxSemigroup_iff [Mul X] {Φ : X → Y} {H : Set X} :
     IsApproxSemigroup Φ H ↔
       IsApproxMulGroupoid Φ H ∧ ∀ ⦃a b c⦄, a ∈ H → b ∈ H → c ∈ H → a * b * c = a * (b * c) :=
@@ -364,7 +364,7 @@ theorem isApproxGroup_def [Mul X] (Φ : X → Y) (H : Set X) :
       IsApproxSemigroup Φ H ∧ ∃ e ∈ (ofFeature Φ).closure H,
         (∀ a ∈ H, a * e = a ∧ e * a = a) ∧ ∀ a ∈ H, ∃ b ∈ H, a * b = e ∧ b * a = e := Iff.rfl
 
-@[to_additive (attr := simp, grind =)]
+@[to_additive (attr := grind =)]
 theorem isApproxGroup_iff [Mul X] {Φ : X → Y} {H : Set X} :
     IsApproxGroup Φ H ↔
       IsApproxSemigroup Φ H ∧ ∃ e ∈ (ofFeature Φ).closure H,
@@ -383,7 +383,7 @@ theorem isApproxAddCommGroup_def [Add X] (Φ : X → Y) (H : Set X) :
     IsApproxAddCommGroup Φ H ↔
       IsApproxAddGroup Φ H ∧ ∀ ⦃a b⦄, a ∈ H → b ∈ H → a + b = b + a := Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isApproxAddCommGroup_iff [Add X] {Φ : X → Y} {H : Set X} :
     IsApproxAddCommGroup Φ H ↔
       IsApproxAddGroup Φ H ∧ ∀ ⦃a b⦄, a ∈ H → b ∈ H → a + b = b + a := Iff.rfl
@@ -419,7 +419,7 @@ theorem isApproxRing_def [Zero X] [Add X] [Neg X] [Mul X] (Φ : X → Y) (R : Se
         (∀ ⦃a b c⦄, a ∈ R → b ∈ R → c ∈ R →
           a * (b + c) = a * b + a * c ∧ (a + b) * c = a * c + b * c) := Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isApproxRing_iff [Zero X] [Add X] [Neg X] [Mul X] {Φ : X → Y} {R : Set X} :
     IsApproxRing Φ R ↔
       (0 : X) ∈ (ofFeature Φ).closure R ∧
@@ -466,7 +466,7 @@ def IsApproxCommRing [Zero X] [Add X] [Neg X] [Mul X] (Φ : X → Y) (R : Set X)
 theorem isApproxCommRing_def [Zero X] [Add X] [Neg X] [Mul X] (Φ : X → Y) (R : Set X) :
     IsApproxCommRing Φ R ↔ IsApproxRing Φ R ∧ ∀ ⦃a b⦄, a ∈ R → b ∈ R → a * b = b * a := Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isApproxCommRing_iff [Zero X] [Add X] [Neg X] [Mul X] {Φ : X → Y} {R : Set X} :
     IsApproxCommRing Φ R ↔ IsApproxRing Φ R ∧ ∀ ⦃a b⦄, a ∈ R → b ∈ R → a * b = b * a := Iff.rfl
 
@@ -511,7 +511,7 @@ theorem isApproxUnitalRing_def [Zero X] [One X] [Add X] [Neg X] [Mul X]
         ∀ ⦃a⦄, a ∈ R → a * 1 = a ∧ 1 * a = a :=
   Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isApproxUnitalRing_iff [Zero X] [One X] [Add X] [Neg X] [Mul X]
     {Φ : X → Y} {R : Set X} :
     IsApproxUnitalRing Φ R ↔
@@ -536,7 +536,7 @@ theorem isApproxUnitalCommRing_def [Zero X] [One X] [Add X] [Neg X] [Mul X]
     (Φ : X → Y) (R : Set X) :
     IsApproxUnitalCommRing Φ R ↔ IsApproxCommRing Φ R ∧ IsApproxUnitalRing Φ R := Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isApproxUnitalCommRing_iff [Zero X] [One X] [Add X] [Neg X] [Mul X]
     {Φ : X → Y} {R : Set X} :
     IsApproxUnitalCommRing Φ R ↔ IsApproxCommRing Φ R ∧ IsApproxUnitalRing Φ R := Iff.rfl

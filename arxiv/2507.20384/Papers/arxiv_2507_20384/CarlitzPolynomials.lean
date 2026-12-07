@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohamed Mouzaia, Bakir Farhi, "A polynomial
-   approach to Carlitz's $q$-Bernoulli numbers", arXiv:2507.20384v2,
-   https://arxiv.org/abs/2507.20384v2. Original paper copyright (c) 2025 the author(s), licensed
+   approach to Carlitz's $q$-Bernoulli numbers", arXiv:2507.20384v1,
+   https://arxiv.org/abs/2507.20384v1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexandre Magueresse, Santiago Badia, "A
    convergence framework for energy minimisation of linear self-adjoint elliptic PDEs in
-   nonlinear approximation spaces", arXiv:2508.17687 (v1), https://arxiv.org/abs/2508.17687v1.
+   nonlinear approximation spaces", arXiv:2508.17687 (v2), https://arxiv.org/abs/2508.17687v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Mathlib.Analysis.CStarAlgebra.Matrix
 /-!
 # Definitions for Energy Minimisation in Nonlinear Approximation Spaces
 
-Core definitions and foundational algebraic/variational identities for `arXiv:2508.17687v1`
+Core definitions and foundational algebraic/variational identities for `arXiv:2508.17687v2`
 (*A convergence framework for energy minimisation of linear self-adjoint elliptic PDEs in
 nonlinear approximation spaces*, Alexandre Magueresse and Santiago Badia), formalized under
 standard Lean axioms on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.

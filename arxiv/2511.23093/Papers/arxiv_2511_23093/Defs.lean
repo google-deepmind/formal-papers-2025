@@ -476,7 +476,9 @@ def OrderedGraph.adjBool (G : OrderedGraph) (u v : ℕ) : Bool :=
 /-- `G.adjBool u v = true` iff `G.toSimpleGraph.Adj u v`. -/
 theorem OrderedGraph.adjBool_eq_true_iff (G : OrderedGraph) (u v : Fin G.numVertices) :
     G.adjBool u.val v.val = true ↔ G.toSimpleGraph.Adj u v := by
-  simp [adjBool, toSimpleGraph_adj, u.isLt, v.isLt, Fin.ext_iff]
+  have hu : u.val < G.numVertices := u.isLt
+  have hv : v.val < G.numVertices := v.isLt
+  simp [adjBool, toSimpleGraph_adj, hu, hv, Fin.ext_iff]
 
 /-- Natural-number adjacency characterization of `OrderedGraph.adjBool`. -/
 theorem OrderedGraph.adjBool_eq_true_iff_nat (G : OrderedGraph) (u v : ℕ) :
@@ -754,13 +756,13 @@ def ColoredOrderedGraph.toSimpleGraph (G : ColoredOrderedGraph) : SimpleGraph (F
 /-- Adjacency in `G.toSimpleGraph` agrees with adjacency in `G.toOrderedGraph.toSimpleGraph`. -/
 theorem ColoredOrderedGraph.toSimpleGraph_adj_iff (G : ColoredOrderedGraph)
     (u v : Fin G.numVertices) :
-    G.toSimpleGraph.Adj u v ↔ G.toOrderedGraph.toSimpleGraph.Adj u v := Iff.rfl
+    G.toSimpleGraph.Adj u v ↔ G.toOrderedGraph.toSimpleGraph.Adj u v := by rfl
 
 /-- `G.colorOpt u u = none` for every vertex index `u`. -/
 @[simp]
 theorem ColoredOrderedGraph.colorOpt_self (G : ColoredOrderedGraph) (u : ℕ) :
     G.colorOpt u u = none := by
-  simp [colorOpt]
+  cases G; simp [colorOpt]
 
 /-- Characterization of `G.colorOpt u v` on distinct in-bounds vertices `u ≠ v`. -/
 theorem ColoredOrderedGraph.colorOpt_of_lt {G : ColoredOrderedGraph} {u v : ℕ}
@@ -962,7 +964,7 @@ def PermutationPatternMatching : Set PermPatternInstance :=
 /-- Membership characterization of `PermutationPatternMatching`. -/
 theorem mem_permutationPatternMatching_iff (x : PermPatternInstance) :
     x ∈ PermutationPatternMatching ↔
-      IsPermList x.pattern ∧ IsPermList x.text ∧ PermContains x.pattern x.text := Iff.rfl
+      IsPermList x.pattern ∧ IsPermList x.text ∧ PermContains x.pattern x.text := by rfl
 
 /-! ### Formal computational problem definitions from `arXiv:2511.23093` -/
 
@@ -979,7 +981,7 @@ theorem mem_separatedMatchingSubgraph_iff (p : OrderedGraph × OrderedGraph) :
     p ∈ SeparatedMatchingSubgraph ↔
       IsSeparated p.1.toSimpleGraph ∧ IsOrderedMatching p.1.toSimpleGraph ∧
       IsSeparated p.2.toSimpleGraph ∧ IsOrderedMatching p.2.toSimpleGraph ∧
-      HasOrderedSubgraph p.1.toSimpleGraph p.2.toSimpleGraph := Iff.rfl
+      HasOrderedSubgraph p.1.toSimpleGraph p.2.toSimpleGraph := by rfl
 
 /-- Theorem 1 (`thm:matsub`, induced subgraph variant): separated ordered matchings `(N, M)`
 where `N` is an induced ordered subgraph of `M`. -/
@@ -994,7 +996,7 @@ theorem mem_separatedMatchingInducedSubgraph_iff (p : OrderedGraph × OrderedGra
     p ∈ SeparatedMatchingInducedSubgraph ↔
       IsSeparated p.1.toSimpleGraph ∧ IsOrderedMatching p.1.toSimpleGraph ∧
       IsSeparated p.2.toSimpleGraph ∧ IsOrderedMatching p.2.toSimpleGraph ∧
-      HasOrderedInducedSubgraph p.1.toSimpleGraph p.2.toSimpleGraph := Iff.rfl
+      HasOrderedInducedSubgraph p.1.toSimpleGraph p.2.toSimpleGraph := by rfl
 
 /-- Problem `SUB_<^M` (subgraph variant): ordered matchings `(G, H)` where `G` is an ordered
 subgraph of `H`. -/
@@ -1007,7 +1009,7 @@ def MatchingSubgraph : Set (OrderedGraph × OrderedGraph) :=
 theorem mem_matchingSubgraph_iff (p : OrderedGraph × OrderedGraph) :
     p ∈ MatchingSubgraph ↔
       IsOrderedMatching p.1.toSimpleGraph ∧ IsOrderedMatching p.2.toSimpleGraph ∧
-      HasOrderedSubgraph p.1.toSimpleGraph p.2.toSimpleGraph := Iff.rfl
+      HasOrderedSubgraph p.1.toSimpleGraph p.2.toSimpleGraph := by rfl
 
 /-- Problem `SUB_<^M` (induced subgraph variant): ordered matchings `(G, H)` where `G` is an
 induced ordered subgraph of `H`. -/
@@ -1020,7 +1022,7 @@ def MatchingInducedSubgraph : Set (OrderedGraph × OrderedGraph) :=
 theorem mem_matchingInducedSubgraph_iff (p : OrderedGraph × OrderedGraph) :
     p ∈ MatchingInducedSubgraph ↔
       IsOrderedMatching p.1.toSimpleGraph ∧ IsOrderedMatching p.2.toSimpleGraph ∧
-      HasOrderedInducedSubgraph p.1.toSimpleGraph p.2.toSimpleGraph := Iff.rfl
+      HasOrderedInducedSubgraph p.1.toSimpleGraph p.2.toSimpleGraph := by rfl
 
 /-- Problem `SUB_<` (subgraph variant): ordered graphs `(G, H)` where `G` is an ordered
 subgraph of `H`. -/
@@ -1030,7 +1032,7 @@ def OrderedGraphSubgraph : Set (OrderedGraph × OrderedGraph) :=
 
 /-- Membership characterization of `OrderedGraphSubgraph`. -/
 theorem mem_orderedGraphSubgraph_iff (p : OrderedGraph × OrderedGraph) :
-    p ∈ OrderedGraphSubgraph ↔ HasOrderedSubgraph p.1.toSimpleGraph p.2.toSimpleGraph := Iff.rfl
+    p ∈ OrderedGraphSubgraph ↔ HasOrderedSubgraph p.1.toSimpleGraph p.2.toSimpleGraph := by rfl
 
 /-- Problem `SUB_<` (induced subgraph variant): ordered graphs `(G, H)` where `G` is an induced
 ordered subgraph of `H`. -/
@@ -1041,7 +1043,7 @@ def OrderedGraphInducedSubgraph : Set (OrderedGraph × OrderedGraph) :=
 /-- Membership characterization of `OrderedGraphInducedSubgraph`. -/
 theorem mem_orderedGraphInducedSubgraph_iff (p : OrderedGraph × OrderedGraph) :
     p ∈ OrderedGraphInducedSubgraph ↔
-      HasOrderedInducedSubgraph p.1.toSimpleGraph p.2.toSimpleGraph := Iff.rfl
+      HasOrderedInducedSubgraph p.1.toSimpleGraph p.2.toSimpleGraph := by rfl
 
 /-- Problem `Hom_<^M`: ordered matchings `(G, H)` admitting an ordered homomorphism `G → H`. -/
 @[expose]
@@ -1053,7 +1055,7 @@ def MatchingHom : Set (OrderedGraph × OrderedGraph) :=
 theorem mem_matchingHom_iff (p : OrderedGraph × OrderedGraph) :
     p ∈ MatchingHom ↔
       IsOrderedMatching p.1.toSimpleGraph ∧ IsOrderedMatching p.2.toSimpleGraph ∧
-      HasOrderedHom p.1.toSimpleGraph p.2.toSimpleGraph := Iff.rfl
+      HasOrderedHom p.1.toSimpleGraph p.2.toSimpleGraph := by rfl
 
 /-- Problem `Hom_<`: ordered graphs `(G, H)` admitting an ordered homomorphism `G → H`. -/
 @[expose]
@@ -1062,7 +1064,7 @@ def OrderedGraphHom : Set (OrderedGraph × OrderedGraph) :=
 
 /-- Membership characterization of `OrderedGraphHom`. -/
 theorem mem_orderedGraphHom_iff (p : OrderedGraph × OrderedGraph) :
-    p ∈ OrderedGraphHom ↔ HasOrderedHom p.1.toSimpleGraph p.2.toSimpleGraph := Iff.rfl
+    p ∈ OrderedGraphHom ↔ HasOrderedHom p.1.toSimpleGraph p.2.toSimpleGraph := by rfl
 
 /-- Section 5 (Theorem 3, `thm:matchfpt`): pairs `(G, M)` where `G` is an ordered graph, `M` is
 an ordered matching, and `G → M`. -/
@@ -1074,7 +1076,7 @@ def OrderedGraphToMatchingHom : Set (OrderedGraph × OrderedGraph) :=
 theorem mem_orderedGraphToMatchingHom_iff (p : OrderedGraph × OrderedGraph) :
     p ∈ OrderedGraphToMatchingHom ↔
       IsOrderedMatching p.2.toSimpleGraph ∧ HasOrderedHom p.1.toSimpleGraph p.2.toSimpleGraph :=
-  Iff.rfl
+  by rfl
 
 /-- Problem `ColHom_<`: colored ordered graphs `(G, H)` admitting a colored ordered homomorphism
 `G → H`. -/
@@ -1091,7 +1093,7 @@ def ColoredOrderedGraphToMatchingHom : Set (ColoredOrderedGraph × ColoredOrdere
 /-- Membership characterization of `ColoredOrderedGraphToMatchingHom`. -/
 theorem mem_coloredOrderedGraphToMatchingHom_iff (p : ColoredOrderedGraph × ColoredOrderedGraph) :
     p ∈ ColoredOrderedGraphToMatchingHom ↔
-      IsOrderedMatching p.2.toSimpleGraph ∧ HasColoredOrderedHom p.1 p.2 := Iff.rfl
+      IsOrderedMatching p.2.toSimpleGraph ∧ HasColoredOrderedHom p.1 p.2 := by rfl
 
 /-- Section 5 (Theorem 4, `thm:H0FPT`): for a fixed ordered graph `H₀`, pairs `(G, H)` of
 ordered `H₀`-factors with `G → H`. -/
@@ -1106,7 +1108,7 @@ theorem mem_factorHom_iff (H₀ : OrderedGraph) (p : OrderedGraph × OrderedGrap
     p ∈ FactorHom H₀ ↔
       IsOrderedFactor H₀.toSimpleGraph p.1.toSimpleGraph ∧
       IsOrderedFactor H₀.toSimpleGraph p.2.toSimpleGraph ∧
-      HasOrderedHom p.1.toSimpleGraph p.2.toSimpleGraph := Iff.rfl
+      HasOrderedHom p.1.toSimpleGraph p.2.toSimpleGraph := by rfl
 
 /-- Problem `CORE_<`: ordered graphs `G` admitting a non-surjective ordered endomorphism
 `G → G` (equivalently, `G` is not an ordered core). -/

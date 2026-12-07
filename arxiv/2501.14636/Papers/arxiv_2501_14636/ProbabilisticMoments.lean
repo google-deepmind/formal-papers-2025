@@ -67,7 +67,7 @@ Regularization (PAIR) framework of Hart, Chung, and Chung (`arXiv:2501.14636v1`)
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -83,6 +83,7 @@ section Architecture
 /-- Parameterized encoder-decoder network `b ↦ d (e b θE) θD` mapping inputs in
 `EuclideanSpace ℝ (Fin q)` through a latent space `EuclideanSpace ℝ (Fin r)` to outputs in
 `EuclideanSpace ℝ (Fin n)`. -/
+@[expose]
 def edNetwork {q pE pD r n : ℕ}
     (e : EuclideanSpace ℝ (Fin q) → EuclideanSpace ℝ (Fin pE) → EuclideanSpace ℝ (Fin r))
     (d : EuclideanSpace ℝ (Fin r) → EuclideanSpace ℝ (Fin pD) → EuclideanSpace ℝ (Fin n))
@@ -106,6 +107,7 @@ theorem edNetwork_apply {q pE pD r n : ℕ}
 
 /-- Empirical risk `(1 / J) * ∑ j, loss (edNetwork e d θE θD (samples j).1) (samples j).2`
 for training a parameterized encoder-decoder network on `J` paired samples. -/
+@[expose]
 def empiricalEDLoss {q pE pD r n J : ℕ}
     (e : EuclideanSpace ℝ (Fin q) → EuclideanSpace ℝ (Fin pE) → EuclideanSpace ℝ (Fin r))
     (d : EuclideanSpace ℝ (Fin r) → EuclideanSpace ℝ (Fin pD) → EuclideanSpace ℝ (Fin n))
@@ -134,6 +136,7 @@ theorem empiricalEDLoss_apply {q pE pD r n J : ℕ}
 
 /-- Paired Autoencoder (PAIR) forward surrogate `x ↦ dB (m (eX x))` composing parameter encoder
 `eX`, forward latent mapping `m`, and observation decoder `dB`. -/
+@[expose]
 def pairForward {n rX rB q : ℕ}
     (dB : EuclideanSpace ℝ (Fin rB) → EuclideanSpace ℝ (Fin q))
     (m : EuclideanSpace ℝ (Fin rX) → EuclideanSpace ℝ (Fin rB))
@@ -157,6 +160,7 @@ theorem pairForward_apply {n rX rB q : ℕ}
 
 /-- Paired Autoencoder (PAIR) inverse surrogate `b ↦ dX (mDag (eB b))` composing observation
 encoder `eB`, inverse latent mapping `mDag`, and parameter decoder `dX`. -/
+@[expose]
 def pairInverse {n rX rB q : ℕ}
     (dX : EuclideanSpace ℝ (Fin rX) → EuclideanSpace ℝ (Fin n))
     (mDag : EuclideanSpace ℝ (Fin rB) → EuclideanSpace ℝ (Fin rX))

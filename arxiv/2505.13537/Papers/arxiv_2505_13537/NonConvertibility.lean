@@ -21,9 +21,8 @@ import TauCeti.Analysis.CStarAlgebra.MatrixOrder
 /-!
 # Impossibility of DI-LOSR Conversion from the Magic-Square Box to the Tsirelson Box
 
-Formalization of Appendix E (`\label{app:non-convertability}`, contributed by Dr. Elie Wolfe in
-`main.tex`, `arXiv:2505.13537v1`, lines 1440–1522), proved under
-standard Lean axioms.
+Formalization of Appendix E (Theorem 7, contributed by Dr. Elie Wolfe in `main.tex`,
+`arXiv:2505.13537v1`, lines 1440–1522), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -46,7 +45,7 @@ standard Lean axioms.
   and Sec. "Non-Local Reductions", line 1285).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_13537
 
@@ -147,14 +146,14 @@ theorem DetWiring.apply_def (w : DetWiring X₁ Y₁ A₁ B₁ X₂ Y₂ A₂ B�
     (P : Correlation X₁ Y₁ A₁ B₁) :
     (w.apply P).prob = fun x₂ y₂ a₂ b₂ ↦ ∑ a₁ : A₁, ∑ b₁ : B₁,
       if w.postA x₂ a₁ = a₂ ∧ w.postB y₂ b₁ = b₂ then
-        P.prob (w.preA x₂) (w.preB y₂) a₁ b₁ else 0 := rfl
+        P.prob (w.preA x₂) (w.preB y₂) a₁ b₁ else 0 := by rfl
 
 /-- Entrywise probability evaluation for `DetWiring.apply`. -/
 @[simp] theorem DetWiring.apply_prob (w : DetWiring X₁ Y₁ A₁ B₁ X₂ Y₂ A₂ B₂)
     (P : Correlation X₁ Y₁ A₁ B₁) (x₂ : X₂) (y₂ : Y₂) (a₂ : A₂) (b₂ : B₂) :
     (w.apply P).prob x₂ y₂ a₂ b₂ = ∑ a₁ : A₁, ∑ b₁ : B₁,
       if w.postA x₂ a₁ = a₂ ∧ w.postB y₂ b₁ = b₂ then
-        P.prob (w.preA x₂) (w.preB y₂) a₁ b₁ else 0 := rfl
+        P.prob (w.preA x₂) (w.preB y₂) a₁ b₁ else 0 := by rfl
 
 /-- Action of a DI-LOSR wiring `Λ` on a bipartite correlation `P`. -/
 def DILOSRWiring.apply (Λ : DILOSRWiring X₁ Y₁ A₁ B₁ X₂ Y₂ A₂ B₂)
@@ -170,13 +169,13 @@ def DILOSRWiring.apply (Λ : DILOSRWiring X₁ Y₁ A₁ B₁ X₂ Y₂ A₂ B�
 theorem DILOSRWiring.apply_def (Λ : DILOSRWiring X₁ Y₁ A₁ B₁ X₂ Y₂ A₂ B₂)
     (P : Correlation X₁ Y₁ A₁ B₁) :
     (Λ.apply P).prob = fun x₂ y₂ a₂ b₂ ↦
-      ∑ r : Fin Λ.numSeeds, Λ.prob r * ((Λ.wiring r).apply P).prob x₂ y₂ a₂ b₂ := rfl
+      ∑ r : Fin Λ.numSeeds, Λ.prob r * ((Λ.wiring r).apply P).prob x₂ y₂ a₂ b₂ := by rfl
 
 /-- Entrywise probability evaluation for `DILOSRWiring.apply`. -/
 @[simp] theorem DILOSRWiring.apply_prob (Λ : DILOSRWiring X₁ Y₁ A₁ B₁ X₂ Y₂ A₂ B₂)
     (P : Correlation X₁ Y₁ A₁ B₁) (x₂ : X₂) (y₂ : Y₂) (a₂ : A₂) (b₂ : B₂) :
     (Λ.apply P).prob x₂ y₂ a₂ b₂ =
-      ∑ r : Fin Λ.numSeeds, Λ.prob r * ((Λ.wiring r).apply P).prob x₂ y₂ a₂ b₂ := rfl
+      ∑ r : Fin Λ.numSeeds, Λ.prob r * ((Λ.wiring r).apply P).prob x₂ y₂ a₂ b₂ := by rfl
 
 /-- Deterministic device-independent local wirings preserve quantum realizability
 (`IsQuantumCorrelation`), implemented by post-processing the local POVMs on the same state. -/
@@ -238,7 +237,7 @@ noncomputable def tsirelsonBox : Correlation (Fin 2) (Fin 2) (Fin 2) (Fin 2) :=
 /-- Definitional unfolding of `tsirelsonBox`. -/
 theorem tsirelsonBox_def :
     tsirelsonBox =
-      quantumCorrelation eprState isDensityMatrix_eprState chshOptAlice chshOptBob := rfl
+      quantumCorrelation eprState isDensityMatrix_eprState chshOptAlice chshOptBob := by rfl
 
 /-- The Tsirelson box achieves the optimal CHSH score `1 / 2 + Real.sqrt 2 / 4`. -/
 theorem gameScore_tsirelsonBox :
@@ -322,9 +321,9 @@ private lemma trace_epr_pauli_comb (A : CStarMatrix (Fin 2) (Fin 2) ℂ) (s t u 
     have htpX : pauliXMat.transpose = pauliXMat := by
       ext i j; fin_cases i <;> fin_cases j <;> simp
     have hsm (c : ℂ) (M : CStarMatrix (Fin 2) (Fin 2) ℂ) :
-        (c • M).transpose = c • M.transpose := rfl
+        (c • M).transpose = c • M.transpose := by rfl
     have hadd (M N : CStarMatrix (Fin 2) (Fin 2) ℂ) :
-        (M + N).transpose = M.transpose + N.transpose := rfl
+        (M + N).transpose = M.transpose + N.transpose := by rfl
     rw [kron_mul_kron, mul_one, one_mul, trace_eprState_mul_kron, hsm, hadd, hsm, htpZ, htpX,
       CStarMatrix.mul_smul, mul_add, CStarMatrix.mul_smul, CStarMatrix.trace_smul,
       CStarMatrix.trace_add, CStarMatrix.trace_smul, hAZ, hAX, smul_eq_mul, smul_eq_mul, hv]
@@ -352,7 +351,7 @@ theorem tsirelsonBox_prob (x y a b : Fin 2) :
   have htp1 : (1 : CStarMatrix (Fin 2) (Fin 2) ℂ).transpose = 1 := by
     ext i j; fin_cases i <;> fin_cases j <;> simp
   have htrT (M : CStarMatrix (Fin 2) (Fin 2) ℂ) :
-      CStarMatrix.trace M.transpose = CStarMatrix.trace M := rfl
+      CStarMatrix.trace M.transpose = CStarMatrix.trace M := by rfl
   rw [tsirelsonBox_def]
   refine fin2_prob_of_zero_marg_corr isDensityMatrix_eprState ?_ ?_ ?_ x y a b
   · intro x'; rw [trace_eprState_mul_kron, htp1, mul_one]; by_cases hx : x' = 0
@@ -694,7 +693,7 @@ def IsGaussianRat (z : ℂ) : Prop := (∃ r : ℚ, z.re = r) ∧ (∃ s : ℚ, 
 
 /-- Characterization of `IsGaussianRat`. -/
 theorem isGaussianRat_iff (z : ℂ) :
-    IsGaussianRat z ↔ (∃ r : ℚ, z.re = r) ∧ (∃ s : ℚ, z.im = s) := Iff.rfl
+    IsGaussianRat z ↔ (∃ r : ℚ, z.re = r) ∧ (∃ s : ℚ, z.im = s) := by exact Iff.rfl
 
 private lemma isGaussianRat_ratCast (q : ℚ) : IsGaussianRat (q : ℂ) :=
   ⟨⟨q, by simp⟩, ⟨0, by simp⟩⟩
@@ -771,6 +770,7 @@ private lemma isGaussianRatMatrix_merminPeresGrid (s : Fin 9) :
     rw [sigmaZ_def]; change IsGaussianRat ((QuantumInformation.pauliZMat.map Complex.ofReal) i j)
     fin_cases i <;> fin_cases j <;>
       simp [isGaussianRat_zero, isGaussianRat_neg, isGaussianRat_one]
+  rw [merminPeresGrid_apply]
   fin_cases s <;> apply isGaussianRatMatrix_kron <;>
     first | exact hI | exact hX | exact hY | exact hZ
 

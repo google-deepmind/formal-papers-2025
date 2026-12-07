@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesco Alemanno, "Residual subspace
-   evolution strategies for nonlinear inverse problems", arXiv:2512.10325 (v1),
-   https://arxiv.org/abs/2512.10325v1. Original paper copyright (c) 2025 the author(s), licensed
+   evolution strategies for nonlinear inverse problems", arXiv:2512.10325 (v2),
+   https://arxiv.org/abs/2512.10325v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original

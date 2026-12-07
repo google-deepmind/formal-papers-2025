@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matteo Nerini, Bruno Clerckx, "Enabling
    Smart Radio Environments in the Frequency Domain With Movable Signals", arXiv:2511.09384
-   (v1), https://arxiv.org/abs/2511.09384. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2511.09384. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -48,7 +48,7 @@ Frequency Domain With Movable Signals*:
 
 ## Source correspondence
 
-- Source: `arXiv:2511.09384v1` (`main.tex`), Sections II-B and
+- Source: `arXiv:2511.09384v2` (`main.tex`), Sections II-B and
   II-C.
 
 ## Formalization Notes

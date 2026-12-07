@@ -1,5 +1,7 @@
 # Secure Text Mail Encryption with Generative Adversarial Networks (`arXiv:2504.07140`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical encryption model, logical-gate reversibility analysis,
 key-space scaling, irreversible deletion properties, password complexity classes, and
 information-theoretic secrecy analysis from Alexej Schelle, *"Secure Text Mail Encryption with
@@ -12,7 +14,7 @@ completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.soun
 - **Title**: *Secure Text Mail Encryption with Generative Adversarial Networks*
 - **Author(s)**: Alexej Schelle
 - **Copyright**: Copyright © 2025 Alexej Schelle (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.07140 (`arXiv:2504.07140v1`); DOI: https://doi.org/10.32604/jihpp.2025.067510
+- **Source**: https://arxiv.org/abs/2504.07140 (`arXiv:2504.07140v2`); DOI: https://doi.org/10.32604/jihpp.2025.067510
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -85,7 +87,7 @@ secrecy characterizations are formalized in `namespace Papers.arxiv_2504_07140`:
 
 ## Formalization Notes
 
-All notes below pertain to the source paper `main.tex` (`arXiv:2504.07140v1`)
+All notes below pertain to the source paper `main.tex` (`arXiv:2504.07140v2`)
 and are backed by compiling Lean 4 theorems under standard Lean axioms:
 
 1. **Coordinate domain in Eq. (1) (`main.tex:91`)**: The text writes $a_j, b_j \in \mathbb{Z}_2^N$

@@ -35,6 +35,7 @@ transition-density Fokker--Planck PDEs from `reverse_diff.tex`.
 * `Papers.arxiv_2501_17054.ouVariance`,
   `Papers.arxiv_2501_17054.ouTransitionDensity`,
   `Papers.arxiv_2501_17054.ouEuclideanKernelMeasure_eq_multivariateGaussian`,
+  `Papers.arxiv_2501_17054.ouEuclideanKernelMeasure_zero`,
   `Papers.arxiv_2501_17054.ouTransitionKernel`,
   `Papers.arxiv_2501_17054.ouTransitionKernel_comp`,
   `Papers.arxiv_2501_17054.ouTransitionDensity_chapmanKolmogorov`.
@@ -45,16 +46,16 @@ transition-density Fokker--Planck PDEs from `reverse_diff.tex`.
 ## Source correspondence
 
 `reverse_diff.tex`:
-*  (`\eqref{eq:explicit_q_y_T_x_0}`): `ouTransitionDensity`,
+* Section 3.2 (Eq. (3.18)): `ouTransitionDensity`,
   `ouEuclideanKernelMeasure_eq_withDensity_ouTransitionDensity`.
-*  (`\eqref{eq:grad_rho}`): `eucGrad_ouTransitionDensity`.
+* Section 4.1 (Eq. (4.5)): `eucGrad_ouTransitionDensity`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -74,11 +75,13 @@ def ouVariance (t : ℝ) : ℝ :=
   1 - Real.exp (-2 * t)
 
 /-- Definitional unfolding of `ouVariance`. -/
-theorem ouVariance_def (t : ℝ) : ouVariance t = 1 - Real.exp (-2 * t) := rfl
+theorem ouVariance_def (t : ℝ) : ouVariance t = 1 - Real.exp (-2 * t) := by
+  unfold ouVariance; rfl
 
 /-- Pointwise evaluation of `ouVariance`. -/
 @[simp, grind =]
-theorem ouVariance_apply (t : ℝ) : ouVariance t = 1 - Real.exp (-2 * t) := rfl
+theorem ouVariance_apply (t : ℝ) : ouVariance t = 1 - Real.exp (-2 * t) := by
+  unfold ouVariance; rfl
 
 /-- At `t = 0`, `ouVariance 0 = 0`. -/
 theorem ouVariance_zero : ouVariance 0 = 0 := by
@@ -129,7 +132,8 @@ theorem ouTransitionDensity_def {d : ℕ} (t : ℝ) (y x : Euc(d)) :
     ouTransitionDensity t y x =
       if t ≤ 0 then 0 else
         (2 * Real.pi * ouVariance t) ^ (-(d : ℝ) / 2) *
-          Real.exp (-‖x - Real.exp (-t) • y‖ ^ 2 / (2 * ouVariance t)) := rfl
+          Real.exp (-‖x - Real.exp (-t) • y‖ ^ 2 / (2 * ouVariance t)) := by
+  unfold ouTransitionDensity; rfl
 
 /-- Explicit closed form of `ouTransitionDensity` for `t > 0`. -/
 theorem ouTransitionDensity_of_pos {d : ℕ} {t : ℝ} (ht : 0 < t) (y x : Euc(d)) :

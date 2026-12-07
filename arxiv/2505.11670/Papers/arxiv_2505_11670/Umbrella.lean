@@ -60,9 +60,3 @@ All declarations are proved under standard Lean axioms (`propext`, `Classical.ch
 `Quot.sound`) with zero `sorry`. Section 7 (Python numerical experiments) and Section 8
 (conclusion) of `arXiv:2505.11670v1` contain no formalizable mathematical theorems.
 -/
-
-@[expose] public section
-
-namespace Papers.arxiv_2505_11670
-
-end Papers.arxiv_2505_11670

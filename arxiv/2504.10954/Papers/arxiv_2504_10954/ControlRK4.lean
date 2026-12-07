@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Irene Schimperna, Lea Bold, Karl Worthmann,
-   "Offset-free Nonlinear MPC with Koopman-based Surrogate Models", arXiv:2504.10954 (v1),
+   "Offset-free Nonlinear MPC with Koopman-based Surrogate Models", arXiv:2504.10954 (v2),
    https://arxiv.org/abs/2504.10954. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Tactic
 # Sampled-Data Fourth-Order Runge–Kutta Discretization (`controlRK4Step`)
 
 API for the fourth-order Runge–Kutta zero-order-hold sampled-data discretization
-`controlRK4Step` (Sections 2 and 5 of `arXiv:2504.10954v1`), backed by PaperLib's
+`controlRK4Step` (Sections 2 and 5 of `arXiv:2504.10954v2`), backed by PaperLib's
 `_root_.rk4Step` (`PaperLib.NumericalAnalysis.TimeIntegration.RungeKuttaFour`).
 
 ## Main declarations

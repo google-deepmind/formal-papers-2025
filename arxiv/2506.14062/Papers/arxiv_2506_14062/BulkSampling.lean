@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lilith Orion Hafner, Adriano Meligrana,
    "Exact and Efficient Sampling from Dynamic Discrete Distributions with Finite-Precision
-   Weights", arXiv:2506.14062 (v1), https://arxiv.org/abs/2506.14062. Original paper copyright
+   Weights", arXiv:2506.14062 (v2), https://arxiv.org/abs/2506.14062. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.Geometry.Convex.ConvexSpace.Defs
 # Bulk Sampling, Sequential Binomial Decomposition, and Fixed-Width Bit Bounds
 
 This module formalizes the exact bulk sampling pipeline of the Exact BUcket Sampling (EBUS)
-algorithm of Hafner and Meligrana (`arXiv:2506.14062v1`) in Lean with standard Lean axioms.
+algorithm of Hafner and Meligrana (`arXiv:2506.14062v2`) in Lean with standard Lean axioms.
 
 Given a finite-precision weight configuration `weights : ι → Option (NormalizedWeight fmt)` with
 at least one positive-weight item (`0 < activeCount weights`), we construct the exact target

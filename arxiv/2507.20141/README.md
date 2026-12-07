@@ -1,5 +1,7 @@
 # A $p$-adic criterion for Lehmer's conjecture (`arXiv:2507.20141`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Anup B. Dixit and Sushant Kala, *A $p$-adic criterion for Lehmer's
 conjecture* (`arXiv:2507.20141`, source file `p-adic.tex`,
 submitted 2025-07-27).
@@ -102,7 +104,7 @@ statement also fails in general.
 - **Title**: *A p-adic criterion for Lehmer's conjecture*
 - **Author(s)**: Anup B. Dixit, Sushant Kala
 - **Copyright**: Copyright © 2025 Anup B. Dixit, Sushant Kala (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.20141 (`arXiv:2507.20141`); arXiv math.NT (2025)
+- **Source**: https://arxiv.org/abs/2507.20141 (`arXiv:2507.20141v1`); arXiv math.NT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

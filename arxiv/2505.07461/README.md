@@ -1,12 +1,14 @@
-# Formalization of `arXiv:2505.07461v1`: Chern-Simons Potentials of Higher-Dimensional Pontryagin Densities
+# Formalization of `arXiv:2505.07461v3`: Chern-Simons Potentials of Higher-Dimensional Pontryagin Densities
 
-This directory contains a complete, `sorry`-free Lean 4 formalization of Onur Ayberk Çakmak and Özgür Sarıoğlu, *"Chern-Simons potentials of higher-dimensional Pontryagin densities"* (`arXiv:2505.07461v1`), formalized inside `namespace Papers.arxiv_2505_07461` on top of canonical `Mathlib` and `TauCeti` differential-form and matrix carriers under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This directory contains a complete, `sorry`-free Lean 4 formalization of Onur Ayberk Çakmak and Özgür Sarıoğlu, *"Chern-Simons potentials of higher-dimensional Pontryagin densities"* (`arXiv:2505.07461v3`), formalized inside `namespace Papers.arxiv_2505_07461` on top of canonical `Mathlib` and `TauCeti` differential-form and matrix carriers under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 The notes below record mathematical statement discrepancies identified while formalizing
 Onur Ayberk Çakmak and Özgür Sarıoğlu, *"Chern-Simons potentials of higher-dimensional Pontryagin
-densities"*, `arXiv:2505.07461v1` (`arXiv_V03.tex`), together with
+densities"*, `arXiv:2505.07461v3` (`arXiv_V03.tex`), together with
 both the formalized counterparts and concrete smooth-manifold counterexamples verified under
 standard Lean axioms.
 
@@ -14,7 +16,7 @@ standard Lean axioms.
 
 ### 1. Normalization Factor in the $D = 4$ Transgression Relation (Section 1, Eqs. (1.7)–(1.8))
 
-- **Source location**: `arXiv:2505.07461v1`, Section 1 (`arXiv_V03.tex`, lines 187–193,
+- **Source location**: `arXiv:2505.07461v3`, Section 1 (`arXiv_V03.tex`, lines 187–193,
   Equations (1.7)–(1.8)).
 - **Source statement**: Equations (1.7)–(1.8) write
   $$\mathrm{ch}_{2}(F) = \mathrm{d}\,\mathcal{K}_{3}(A), \qquad
@@ -43,7 +45,7 @@ standard Lean axioms.
 
 ### 2. Graded Leibniz Signs in the Binary-Sequence Flip Step (Appendix B, Step 2)
 
-- **Source location**: `arXiv:2505.07461v1`, Appendix B (`arXiv_V03.tex`, lines 981–986,
+- **Source location**: `arXiv:2505.07461v3`, Appendix B (`arXiv_V03.tex`, lines 981–986,
   Step 2).
 - **Source statement**: After replacing the selected `'0'` ($\mathrm{d}\omega$) with `'1'`
   ($\omega$) to form the total-derivative candidate, Step 2 states in prose that *"each `'1'` is
@@ -75,7 +77,7 @@ standard Lean axioms.
 
 ### 3. Independent Total-Derivative Equation Count for $D = 12$, $(\bar{4}, 2)$ (Section 3, Table 2)
 
-- **Source location**: `arXiv:2505.07461v1`, Section 3, Table 2 and Footnote 4
+- **Source location**: `arXiv:2505.07461v3`, Section 3, Table 2 and Footnote 4
   (`arXiv_V03.tex`, lines 500–501).
 - **Source statement**: For $D = 12$, $(\bar{a}, n - a) = (\bar{4}, 2)$, Table 2 records
   $\widetilde{m}^{\{\bar{4}, 2\}} = 12$, $m^{\{\bar{4}, 2\}} = 4$, and $8$ redundant equations,
@@ -107,7 +109,7 @@ standard Lean axioms.
 - **Title**: *Chern-Simons potentials of higher-dimensional Pontryagin densities*
 - **Author(s)**: Onur Ayberk Çakmak, Özgür Sarıoğlu
 - **Copyright**: Copyright © 2025 Onur Ayberk Çakmak, Özgür Sarıoğlu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.07461 (`arXiv:2505.07461v1`); arXiv math-ph (2025)
+- **Source**: https://arxiv.org/abs/2505.07461 (`arXiv:2505.07461v3`); arXiv math-ph (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -129,9 +131,9 @@ The umbrella module [Papers/arxiv_2505_07461.lean](Papers/arxiv_2505_07461/) re-
 
 ## Mathematical Scope
 
-All mathematical claims, algebraic/combinatorial definitions, Tables 1–3, worked calculations, `D = 4..12` explicit potentials, all-even-dimension `D = 2n ≥ 2` transgression theorems, symbolic IBP soundness, and non-vacuity/formalization notes counterexamples from `arXiv:2505.07461v1` are formalized on canonical `TauCeti.SmoothForm`, `Matrix`, and `DFinsupp` carriers under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), without additional axioms or conjectures. Table 4 in Section 3 reports empirical equation counts for $14 \le D \le 32$ from the authors' external MATLAB implementation (`https://github.com/CaesarSilvae/pontryagin-calc.git`).
+All mathematical claims, algebraic/combinatorial definitions, Tables 1–3, worked calculations, `D = 4..12` explicit potentials, all-even-dimension `D = 2n ≥ 2` transgression theorems, symbolic IBP soundness, and non-vacuity/formalization notes counterexamples from `arXiv:2505.07461v3` are formalized on canonical `TauCeti.SmoothForm`, `Matrix`, and `DFinsupp` carriers under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), without additional axioms or conjectures. Table 4 in Section 3 reports empirical equation counts for $14 \le D \le 32$ from the authors' external MATLAB implementation (`https://github.com/CaesarSilvae/pontryagin-calc.git`).
 
-Three statement discrepancies identified in `arXiv:2505.07461v1` are documented with verified counterexamples and repaired counterparts in `## Formalization Notes`:
+Three statement discrepancies identified in `arXiv:2505.07461v3` are documented with verified counterexamples and repaired counterparts in `## Formalization Notes`:
 - Missing $-1/(8\pi^2)$ normalization factor between $\mathrm{ch}_2(F)$ and $d\mathcal{K}_3(A)$ in Eqs. (1.7)–(1.8);
 - Omission of graded Leibniz alternating signs $(-1)^{\deg}$ in the prose rule of Appendix B, Step 2;
 - Independent total-derivative count in Table 2, `D = 12, (\bar{4}, 2)` (`5` independent functionals among the `6` terms of Eq. (3.10) modulo Eq. (3.11), rather than `4`).

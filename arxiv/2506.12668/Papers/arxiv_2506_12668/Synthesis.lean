@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Sibo Zhang, Bruno Clerckx, David Vargas,
 "SIC-Free Rate-Splitting Multiple Access: Constellation-Constrained Optimization and Application
-to Large-Scale Systems", arXiv:2506.12668 (v1), https://arxiv.org/abs/2506.12668v1.
+to Large-Scale Systems", arXiv:2506.12668 (v2), https://arxiv.org/abs/2506.12668v2.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -17,7 +17,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Cross-Module End-to-End RSMA Synthesis (`arXiv:2506.12668v1`)
+# Cross-Module End-to-End RSMA Synthesis (`arXiv:2506.12668v2`)
 
 End-to-end specialization of Propositions 1–3, Algorithms 1 and 4 convergence, and Section V
 inter-group rate reduction directly onto the concrete `RSMAPrecoder`, `GroupedRSMAPrecoder`, and

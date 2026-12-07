@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Suvam Pal, Leonardo Dagdug, Dibakar Ghosh,
    Denis Boyer, Arnab Pal, "Universal criterion for selective outcomes under stochastic
-   resetting", arXiv:2502.09127 (v1), https://arxiv.org/abs/2502.09127, DOI:
+   resetting", arXiv:2502.09127 (v2), https://arxiv.org/abs/2502.09127, DOI:
    https://doi.org/10.1103/p3yc-kmt1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -40,7 +40,7 @@ symmetries under `u ↦ 1 - u`, and explicit rational witness points matching th
 ## Source correspondence
 
 Formalizes Section 3 (Eq. `(24)`, Figs. 2 and 5) and Appendix D (Fig. 2-minus) of
-`arXiv:2502.09127v1`.
+`arXiv:2502.09127v2`.
 
 ## Formalization notes
 

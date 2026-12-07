@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vasily Buslov, "When a forest, narrowed to
    an atom of subset algebra, turns out to be a tree", arXiv:2501.19068,
-   https://arxiv.org/abs/2501.19068v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2501.19068v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import PaperLib.Combinatorics.Digraph.InForest
 This module formalizes the unweighted structural theory of entering trees and forests, maximal
 subtrees, tree partitions of vertex sets, and quotient forests from Sections 7.1 and 7.2 of
 Vasily Buslov, *"When a forest, narrowed to an atom of subset algebra, turns out to be a tree"*
-(`arXiv:2501.19068v1`), under standard Lean axioms:
+(`arXiv:2501.19068v3`), under standard Lean axioms:
 
 1. **Subtrees, maximal components, unreachable elements, and arc-replacement path invariance**:
    hereditary entering-forest structure on subdigraphs and strict rooted in-trees, dichotomy for
@@ -47,7 +47,7 @@ Vasily Buslov, *"When a forest, narrowed to an atom of subset algebra, turns out
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2501.19068v1`, §7.1–§7.2, lines 851–1106):
+- `main.tex` (`arXiv:2501.19068v3`, §7.1–§7.2, lines 851–1106):
   - §7.1 introductory remarks (`main.tex:851-856`): `isInForest_of_isStrictRootedInTree`,
     `inForestRoots_eq_singleton_of_isStrictRootedInTree`, `isInForest_subgraph_coe`.
   - Claim 1 (`main.tex:858-864`): `claim1_subgraph_subtrees_disjoint_or_mem_root`,

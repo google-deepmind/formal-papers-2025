@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaetano Agazzotti, Jean-Philippe Aguilar,
    "Fast and explicit European option pricing under tempered stable processes", arXiv:2510.01211
-   (v1), https://arxiv.org/abs/2510.01211. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2510.01211. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,7 +24,7 @@ import TauCeti.MeasureTheory.Integral.Exp.Decay
 # Double-Sided Tempered Stable Option Pricing: Mellin–Barnes Representations
 
 Formalization of Section 4.2.1 (`sections/4_option_pricing_ts.tex`, lines 104–241) of Agazzotti
-and Aguilar (`arXiv:2510.01211v1`) under standard Lean axioms:
+and Aguilar (`arXiv:2510.01211v2`) under standard Lean axioms:
 
 - **Pricing Mellin–Barnes matrices, contours, and integrability**: `tsPricingMatrixU`,
   `tsPricingVecU`, `IsTsPricingContour`, `isTsPricingContour_iff`, `isTsPricingContour_canonical`,
@@ -43,7 +43,7 @@ and Aguilar (`arXiv:2510.01211v1`) under standard Lean axioms:
 
 ## Formalization Notes
 
-- In `sections/4_option_pricing_ts.tex` (`\eqref{eq:integral-x}`, line 205, `arXiv:2510.01211v1`),
+- In `sections/4_option_pricing_ts.tex` (`\eqref{eq:integral-x}`, line 205, `arXiv:2510.01211v2`),
   the evaluation of $\int_{-k}^\infty x^{-1-(s_1+s_2)/2-s_3-s_4}\,\mathrm{d}x$ prints the
   positive exponent $(-k)^{+(s_1+s_2)/2+s_3+s_4}$ in the numerator rather than
   $(-k)^{-(s_1+s_2)/2-s_3-s_4}$. `integral_Ioi_cpow_eq_neg_sign_ne_source_typo` disproves
@@ -1226,7 +1226,7 @@ theorem tsANPrice_eq_mellinBarnesIntegral {S₀ K r q ζ αPos βPos lamPos αNe
 /-! ### Part 4: Discrepancy witnesses for `\eqref{eq:integral-x}` -/
 
 /-- Direct counterexample refuting `\eqref{eq:integral-x}` (line 205 of
-`sections/4_option_pricing_ts.tex`, `arXiv:2510.01211v1`), which prints positive exponent
+`sections/4_option_pricing_ts.tex`, `arXiv:2510.01211v2`), which prints positive exponent
 $+(s_1 + s_2)/2 + s_3 + s_4$ instead of $-(s_1 + s_2)/2 - s_3 - s_4$: at $k = -2$ and
 $\bm{s} = (-1/2, -1/4, -1/4, 13/8)^\top$ (so $z = (s_1+s_2)/2 + s_3 + s_4 = 1$), the integral
 equals $1/2$ rather than $2$. -/
@@ -1343,7 +1343,7 @@ private lemma tsPlusDensity_small_alpha_pos {x : ℝ} (hx : 1 ≤ x) :
 
 /-- Concrete market-parameter counterexample showing that substituting the positive exponent
 `+(s₀ + s₁)/2 + s₂ + s₃` from `\eqref{eq:integral-x}` (line 205 of
-`sections/4_option_pricing_ts.tex`, `arXiv:2510.01211v1`) into Proposition 4.1 (`(4.7)`)
+`sections/4_option_pricing_ts.tex`, `arXiv:2510.01211v2`) into Proposition 4.1 (`(4.7)`)
 disagrees with `tsCNPrice`: at $k = -2$, the wrong positive-exponent integral evaluates to the
 strictly larger price at $k' = -1/2$. -/
 theorem tsCNPrice_mellinBarnes_ne_source_positive_exp :

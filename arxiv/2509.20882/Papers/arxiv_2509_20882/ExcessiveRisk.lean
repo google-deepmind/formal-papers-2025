@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huaze Tang, Tianren Peng, Shao-lun Huang,
-   "On Theoretical Interpretations of Concept-Based In-Context Learning", arXiv:2509.20882 (v1),
-   https://arxiv.org/abs/2509.20882v1. Original paper copyright (c) 2025 the author(s), licensed
+   "On Theoretical Interpretations of Concept-Based In-Context Learning", arXiv:2509.20882 (v2),
+   https://arxiv.org/abs/2509.20882v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ public import Papers.arxiv_2509_20882.ExcessiveRiskDecomp
 
 This module formalizes the spectral trace upper bounds and main excessive risk inequalities of
 Section 4 and Appendices A.2–A.4 of *On Theoretical
-Interpretations of Concept-Based In-Context Learning* (`arXiv:2509.20882v1`) by Huaze Tang,
+Interpretations of Concept-Based In-Context Learning* (`arXiv:2509.20882v2`) by Huaze Tang,
 Tianren Peng, and Shao-lun Huang.
 
 ## Main declarations
@@ -51,7 +51,7 @@ Tianren Peng, and Shao-lun Huang.
 
 ## Formalization Notes
 
-* In Appendix A.4 (`arXiv:2509.20882v1`), line 940 of the proof of Corollary A.15 flips the
+* In Appendix A.4 (`arXiv:2509.20882v2`), line 940 of the proof of Corollary A.15 flips the
   sign of `R(x_Q, y)` in `\hat{P}_{Y|X}(y \mid x_Q) - P_{Y|X}(y \mid x_Q)`, giving
   `- \mathsf{R}(x_Q)` inside the bias norm in the two intermediate upper bounds at lines 1028
   and 1031. These cross-terms vanish under `IsOrthogonalResidual P_X f R` when averaging over

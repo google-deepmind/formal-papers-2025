@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Hongliang Lai, Mengyu Luo, and Jie Zhang,
 "When is the operation $\tau_{_{T,L}}$ a triangle function on $\Delta^+$?",
-arXiv:2510.26439 (v1), https://arxiv.org/abs/2510.26439.
+arXiv:2510.26439 (v2), https://arxiv.org/abs/2510.26439.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -16,10 +16,10 @@ public import PaperLib.Probability.ProbabilisticMetric.LingMostertShields
 public import PaperLib.Probability.ProbabilisticMetric.TriangleConvolution
 
 /-!
-# Preliminaries on $\Delta^+$, T-Norms, T-Conorms, and $\tau_{T, L}$ (`arXiv:2510.26439v1`)
+# Preliminaries on $\Delta^+$, T-Norms, T-Conorms, and $\tau_{T, L}$ (`arXiv:2510.26439v2`)
 
 This module completes the formalization of Section 2 of Hongliang Lai, Mengyu Luo, and Jie Zhang,
-*"When is the operation $\tau_{_{T,L}}$ a triangle function on $\Delta^+$?"* (`arXiv:2510.26439v1`,
+*"When is the operation $\tau_{_{T,L}}$ a triangle function on $\Delta^+$?"* (`arXiv:2510.26439v2`,
 excluding Example 2.13, which is formalized separately in `ExampleDrastic.lean`). The core
 definitions and foundational results on distance distribution functions $\Delta^+$, t-norms,
 t-conorms, exponential–logarithmic duality, idempotent blocks, the Ling–Mostert–Shields
@@ -122,7 +122,7 @@ counterexample from Section 2.
 
 ## Formalization Notes
 
-* In `main.tex`, line 693 (`arXiv:2510.26439v1`, Section 2), the dual Łukasiewicz t-conorm
+* In `main.tex`, line 693 (`arXiv:2510.26439v2`, Section 2), the dual Łukasiewicz t-conorm
   $W^*(x, y) = -\ln W(e^{-x}, e^{-y})$ is displayed as
   $-\ln(1 - \min\{e^{-x} + e^{-y}, 1\})$. Under this printed expression
   (`Papers.arxiv_2510_26439.misprintedLukasiewiczDual`), at $(x, y) = (0, 1)$ we obtain $\infty$
@@ -134,7 +134,7 @@ counterexample from Section 2.
   -\ln(\max\{e^{-x} + e^{-y} - 1, 0\})$;
   see `Papers.arxiv_2510_26439.tconormLukasiewicz_eq_negLog_one_sub_min` and
   `Papers.arxiv_2510_26439.tconormLukasiewicz_eq_negLog_max`.
-* In `main.tex`, line 723 (`arXiv:2510.26439v1`, Corollary 2.8, second sentence), the carrier of
+* In `main.tex`, line 723 (`arXiv:2510.26439v2`, Corollary 2.8, second sentence), the carrier of
   $L$ is written as $[0, 1]$ ("each continuous Archimedean t-conorm $L$ on $[0, 1]$") where the
   first sentence of the same corollary and the surrounding definitions of `(LS)` and `(LCS)` take
   $L$ to be a continuous Archimedean t-conorm on $[0, \infty]$. The formalization states this
@@ -171,7 +171,7 @@ theorem tconormLukasiewicz_eq_negLog_max (x y : ℝ≥0∞) :
   congr 1; apply Subtype.ext; rw [TNorm.coe_lukasiewicz, max_comm]
 
 /-- Literal expression `x, y ↦ -ln(1 - min(e^{-x} + e^{-y}, 1))` printed for $W^*$ in Section 2 of
-`arXiv:2510.26439v1`. -/
+`arXiv:2510.26439v2`. -/
 def misprintedLukasiewiczDual (x y : ℝ≥0∞) : ℝ≥0∞ :=
   negLogUnit (σ (SNorm.lukasiewicz (expNegUnit x) (expNegUnit y)))
 

@@ -18,8 +18,8 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 # Optimal Dam-Break Connection, Non-Overtopping Corollary, and Witnesses
 
 Formalization of Theorem 5.1, Corollary 5.1, concrete domain non-vacuity witnesses, and the
-boundary-minimizer erratum witness for Section 5 of Dalal Daw, Marko Nedeljkov, and Sanja Ružičić,
-*Maximal dissipation and shallow water flow -- the dam-break problem* (`arXiv:2502.08329`).
+boundary-minimizer counterexample for Section 5 of Dalal Daw, Marko Nedeljkov, and Sanja Ružičić,
+*Maximal dissipation and shallow water flow -- the dam-break problem* (`arXiv:2502.08329v2`).
 
 ## Main declarations
 
@@ -32,7 +32,7 @@ boundary-minimizer erratum witness for Section 5 of Dalal Daw, Marko Nedeljkov, 
   `dam_break_optimal_branchTwo_boundary_ge`.
 * Non-overtopping criterion (Corollary 5.1):
   `not_dam_connection_of_maxDepthRoot_lt`.
-* Concrete non-vacuity & proof-erratum witnesses:
+* Concrete non-vacuity & counterexample witnesses:
   `nonvacuity_branchOne_and_branchTwo`, `nonvacuity_corollary_no_overtopping`,
   `counterexample_theorem5_1_boundary_minimizer`.
 
@@ -639,7 +639,7 @@ theorem not_dam_connection_of_maxDepthRoot_lt {g b₀ b₁ hₗ uₗ : ℝ}
     · simp
     · exact mul_nonneg h1.le h2.le
   rw [isLeftWavePattern_iff] at hleft
-  rcases hleft with rfl | hS1 | hS2 | hR1 | hR2 | hSR | hRR
+  rcases hleft with rfl | hS1 | hS2 | hR1 | hR2 | hSR | hRR | hSS | hRS
   · simp only [Matrix.cons_val_zero] at hV₀_gt_left
     exact lt_irrefl _ hV₀_gt_left
   · rcases hS1 with ⟨⟨_, _, hu₀_eq⟩, _⟩
@@ -687,10 +687,12 @@ theorem not_dam_connection_of_maxDepthRoot_lt {g b₀ b₁ hₗ uₗ : ℝ}
       Real.sqrt_lt_sqrt (by positivity) (by nlinarith)
     have hsqrt_nonneg : 0 ≤ Real.sqrt (g * V₀ 0) := Real.sqrt_nonneg _
     linarith
+  · exact dam_connection_not_S1S2 hg hSS hRH hvac
+  · exact not_isNonposOneRarefactionTwoShock hg huₗ.le hRS
 
 end NoOvertoppingCorollary
 
-/-! ### 4. Concrete non-vacuity and proof-erratum witnesses -/
+/-! ### 4. Concrete non-vacuity and counterexample witnesses -/
 
 section Witnesses
 

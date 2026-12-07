@@ -1,5 +1,7 @@
 # Eig-PIELM: Efficient Eigen-Analysis with Physics-Informed Extreme Learning Machines
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Rishi Mishra, Smriti, Ganapathy Krishnamurthi, Balaji Srinivasan, and Sundararajan Natarajan
 - **Title**: *Eig-PIELM: A Mesh-Free Approach for Efficient Eigen-Analysis with Physics-Informed Extreme Learning Machines*
 - **arXiv**: `arXiv:2508.15343v1` (DOI: `10.1016/j.cma.2025.118674`)

@@ -20,8 +20,8 @@ import Mathlib.Tactic.Positivity
 /-!
 # Multilinear Extensions and the Schwartz–Zippel Lemma
 
-Formalizes Section 2 Definition 2.2 (`\label{MLEdef}`, `main.tex:206-213`), Equation (1)
-(`\label{equation_MLE}`, `main.tex:216-221`), and Lemma 2.1 (Schwartz–Zippel Lemma for
+Formalizes Section 2 Definition 2.2 (`main.tex:206-213`), Equation (1)
+(`main.tex:216-221`), and Lemma 2.1 (Schwartz–Zippel Lemma for
 multilinear polynomials, `main.tex:223-230`) of `arXiv:2505.17623`.
 
 Directly reuses `Cslib.BitString.multilinearExtension` and `Cslib.BitString.indicatorPoly` from
@@ -107,7 +107,7 @@ theorem mle_isMultilinearExtension {ι R : Type*} [CommRing R] [Fintype ι] [Dec
     IsMultilinearExtension e (mle e) :=
   ⟨eval_multilinearExtension e, multilinearExtension_mem_restrictDegree e⟩
 
-/-- **Equation (1) (`\label{equation_MLE}`, `main.tex:216-221`).** The multilinear extension
+/-- **Equation (1) (`main.tex:216-221`).** The multilinear extension
 evaluates at any point `x : ι → R` as
 `∑ y ∈ {0,1}^ι, e y * ∏ i, (x i * y i + (1 - x i) * (1 - y i))`. -/
 theorem eval_mle_eq_equation {ι R : Type*} [CommRing R] [Fintype ι] [DecidableEq ι]

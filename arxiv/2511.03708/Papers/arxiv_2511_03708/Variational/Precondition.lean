@@ -20,7 +20,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 # Consecutive Exponent-Grid Precondition for Optimal Batch Allocation
 
 Establishes the quantitative consecutive-coordinate inequality (`lemma_precondition`,
-`\label{lemma:precondition}` in `arXiv:2511.03708v1`)
+`Lemma 13`, `main.tex:2598–2605` in `arXiv:2511.03708v2`)
 
 `u_{i-1}^\star ≤ u_i^\star * (γ_{i+1} + 1 / 2)` for all `2 ≤ i ≤ M - 1` (`3 ≤ M`),
 
@@ -50,11 +50,11 @@ Provides quantitative prerequisites under standard Lean axioms (`propext`, `Clas
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.03708v1`):
+From `main.tex` (`arXiv:2511.03708v2`):
 
-- Appendix B.2.2 (`\label{lemma:precondition}`, lines 2598–2605): consecutive grid-ratio
+- Appendix B.2.2 (`Lemma 13`, lines 2598–2605): consecutive grid-ratio
   precondition `u_{i-1} ≤ u_i (γ_{i+1} + 1 / 2)`.
-- Appendix B.2.4 (`\label{sec:proof-precondition}`, lines 2790–3041): proofs of
+- Appendix B.2.4 (lines 2790–3041): proofs of
   the auxiliary lower bounds on `γ_M`, `γ_{M-1}`, and the terminal inequality.
 
 ## Formalization Notes

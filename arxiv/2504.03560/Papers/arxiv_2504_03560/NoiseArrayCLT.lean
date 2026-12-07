@@ -25,7 +25,7 @@ Block-diagonal matrix and subspace Moore–Penrose calculus, Gaussian marginaliz
 regularity (`AssumptionRegIII`), the coupled NDA noise martingale-difference sequence
 `coupledNoise`, conditional Lindeberg and predictable covariance convergence (`AssumptionRegIV`),
 decoupled conditional-variance equivalence (Remark 5.8), and the multivariate gradient-error CLT
-(Lemma D.2) for *Stochastic Optimization with Optimal Importance Sampling* (`arXiv:2504.03560v2`),
+(Lemma D.2) for *Stochastic Optimization with Optimal Importance Sampling* (`arXiv:2504.03560v3`),
 under standard Lean axioms.
 -/
 

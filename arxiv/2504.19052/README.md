@@ -1,5 +1,7 @@
 # Formalization of *"On the Largest Prime factor of the $k$-generalized Pell numbers"*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Herbert Batte, *"On the Largest Prime factor of the $k$-generalized Pell numbers"* (`arXiv:2504.19052v1`), proving both main theorems (Theorems 1.1 and 1.2), all intermediate lemmas, the Table 1.1 values, and the formalization note analysis for Lemma 2.2 under standard Lean axioms together with the `PaperLib` megatheorem `PaperLib.NumberField.matveev_reducedDegree_linearForm_log` (Matveev's lower bound for linear forms in logarithms, invoked via `PaperLib.Real.satisfiesMatveevBound_of_ne_zero`).
 
 ## Formalization Notes

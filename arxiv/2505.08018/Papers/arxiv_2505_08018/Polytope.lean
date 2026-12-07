@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gianira N. Alfarano, Sebastian Degen, "The
-   polytope of all $q$-rank functions", arXiv:2505.08018 (v1), https://arxiv.org/abs/2505.08018v1.
+   polytope of all $q$-rank functions", arXiv:2505.08018 (v2), https://arxiv.org/abs/2505.08018v2.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.LinearAlgebra.Matrix.Nondegenerate
 # The Polytope of All $q$-Rank Functions: Dimension, Faces, and Integer Vertices
 
 Formalization of Sections 2 and 3 (`\label{sec: prelims}` and `\label{sec: polytope}`) of Gianira
-N. Alfarano and Sebastian Degen, *The polytope of all $q$-rank functions* (`arXiv:2505.08018v1`).
+N. Alfarano and Sebastian Degen, *The polytope of all $q$-rank functions* (`arXiv:2505.08018v2`).
 Concrete parameter examples (Examples 3.3, 3.6, and 3.7) appear in
 `Papers.arxiv_2505_08018.PolytopeExamples`.
 
@@ -48,7 +48,7 @@ Concrete parameter examples (Examples 3.3, 3.6, and 3.7) appear in
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2505.08018v1`, lines 197–526):
+In `main.tex` (`arXiv:2505.08018v2`, lines 197–526):
 - Notation 2.1, L246–247, L290: subspace collections, `loopSpace`, Gaussian binomial counts.
 - Definition 3.1, Remarks 3.2 & 3.4: `qRankPolytope`, `reducedQRankPolytope`, constraint forms.
 - Proposition 3.5, Theorem 3.8, Remark 3.9: full-dimensionality, integer vertices, and no interior

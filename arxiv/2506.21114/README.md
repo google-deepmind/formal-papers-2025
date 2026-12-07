@@ -1,5 +1,7 @@
 # Proof Verification by Polynomial Fingerprinting (`arXiv:2506.21114v5`)
 
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization with standard Lean axioms of **Mihai Prunescu**,
 *"Proof verification by polynomial fingerprinting"* (`arXiv:2506.21114v5`, `fingerprinting2.tex`;
 preliminary version published as *"Polynomial fingerprinting for trees and formulas"* in
@@ -15,7 +17,7 @@ DOI: `10.4204/EPTCS.427.3`).
 > `Papers.arxiv_2506_21114.not_rankedTree_encodeMatrix_injective`, and
 > `Papers.arxiv_2506_21114.not_propFormula_fingerprint_injective`) alongside sharp positive
 > unique-encoding theorems (`RankedTree.encodeFree_injective` and
-> `RankedTree.encodeMatrix_injective_of_arity_le_one`). See `## Refuted Key Results` and `## Formalization Notes`.
+> `RankedTree.encodeMatrix_injective_of_arity_le_one`). See `## Formalization Notes`.
 
 ## Formalization Notes
 
@@ -69,25 +71,27 @@ over $M_{2 \times 2}(\mathbb{Z}[X, Y, Z, N, N_1, I, I_1, I_2])$:
      \varphi_2 = (x \rightarrow z) \rightarrow (y \rightarrow x),$$
    we have $\varphi_1 \neq \varphi_2$ (`propCollisionPhi_ne`), yet
    $$[\varphi_1] - [\varphi_2] = (A(I_1)A(I_2) - A(I_2)A(I_1))([y] - [z]) = 0,$$
-   so $[\varphi_1] = [\varphi_2]$ (`propCollision_encodeMatrix_eq`), yielding the formal
+   so $[\varphi_1] = [\varphi_2]$ (`Papers.arxiv_2506_21114.propCollision_encodeMatrix_eq`), yielding the formal
    refutations `Papers.arxiv_2506_21114.not_propFormula_encodeMatrix_injective` and
    `Papers.arxiv_2506_21114.not_rankedTree_encodeMatrix_injective` (with standing-hypothesis
    non-vacuity witnessed by `Papers.arxiv_2506_21114.propFormula_encoding_nonvacuous`).
 2. **Single-variable collision (`Trees.lean`)**: Even over a single variable $\{x\}$ and $\{\to\}$,
    taking $U = (x \to x) \to x$ and $V = x \to (x \to x)$ (both of vertex count $5$), the distinct
    formulas $(x \to U) \to (V \to x)$ and $(x \to V) \to (U \to x)$ have identical encoding
-   matrices (`singleVarCollision_ne`, `singleVarCollision_encodeMatrix_eq`).
+   matrices (`singleVarCollision_ne`, `Papers.arxiv_2506_21114.singleVarCollision_encodeMatrix_eq`).
 3. **Full fingerprint collision (`Fingerprints.lean`)**: Taking $T_{xy} = x \to y$ and
    $T_{yx} = y \to x$, the distinct formulas
    $$\Phi_1 = (T_{xy} \to T_{xy}) \to (T_{yx} \to T_{xy}), \qquad
      \Phi_2 = (T_{xy} \to T_{yx}) \to (T_{xy} \to T_{xy})$$
    satisfy both $[\Phi_1] = [\Phi_2]$ and $[\Phi_1]_v = [\Phi_2]_v$ for every variable
    $v \in \{x, y, z\}$, so their full fingerprints coincide (`propFullFingerprintCollision_ne`,
-   `propFullFingerprintCollision_eq`), yielding the formal refutation
+   `Papers.arxiv_2506_21114.propFullFingerprintCollision_eq`), yielding the formal refutation
    `Papers.arxiv_2506_21114.not_propFormula_fingerprint_injective`.
 
 *(Note: All homomorphic Modus Ponens and substitution identities in Sections 6 and 7 hold without
-modification, because they are forward algebraic identities rather than injectivity claims.)*
+modification, because they are forward algebraic identities rather than injectivity claims. All
+remaining claims in Sections 3–7 — Theorem 3.1, Lemma 4.1, Theorems 6.1, 6.2, and 7.1, and all
+worked examples — hold independently of Theorem 5.1 injectivity and are formalized in full.)*
 
 ### Amended statements proved in Lean
 
@@ -127,24 +131,6 @@ positive unique-encoding theorems capturing the intended tree-recovery argument:
   counterexamples, formal refutations, and positive repairs for Theorem 5.1 documented in
   `## Formalization Notes`). No endorsement by or affiliation with the original author or copyright holder is
   implied.
-
-## Refuted Key Results
-
-- **Theorem 5.1 (`fingerprinting2.tex`, `arXiv:2506.21114v5`)**: Claims that *"A matrix
-  $A \in M_{2 \times 2}(\mathbb{Z}[x_1, x_2, \dots, x_n, \dots])$ represents at most one well
-  formed expression (term or formula)"* for the recursive $2 \times 2$ encoding into
-  $M_{2 \times 2}(\mathbb{Z}[X_1, X_2, \dots])$. Formally refuted under standard Lean axioms by
-  `Papers.arxiv_2506_21114.not_propFormula_encodeMatrix_injective`,
-  `Papers.arxiv_2506_21114.not_rankedTree_encodeMatrix_injective`, and
-  `Papers.arxiv_2506_21114.not_propFormula_fingerprint_injective` (witnessed concretely by
-  `Papers.arxiv_2506_21114.propCollision_encodeMatrix_eq`,
-  `Papers.arxiv_2506_21114.singleVarCollision_encodeMatrix_eq`, and
-  `Papers.arxiv_2506_21114.propFullFingerprintCollision_eq`, with standing-hypothesis non-vacuity
-  established in `Papers.arxiv_2506_21114.propFormula_encoding_nonvacuous`). See `## Formalization Notes` for
-  full mathematical analysis and sharp positive repairs.
-
-All remaining claims in Sections 3–7 (Theorem 3.1, Lemma 4.1, Theorems 6.1, 6.2, and 7.1, and
-all worked examples) hold independently of Theorem 5.1 injectivity and are formalized in full.
 
 ## Mathematical Scope
 

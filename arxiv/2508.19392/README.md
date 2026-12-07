@@ -1,5 +1,7 @@
 # Towards New Characterizations of Small Circuit Classes via Discrete Ordinary Differential Equations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of *Towards New Characterizations of Small Circuit Classes via Discrete Ordinary Differential Equations* by Melissa Antonelli, Arnaud Durand, and Juha Kontinen (`arXiv:2508.19392`, DOI `10.1016/j.tcs.2025.115655`).
 
 All compiled definitions, schemas, closure propositions, algebraic characterizations, direct circuit completeness proofs, examples, and remarks in `ArXiv_TCS.tex` are formalized and verified unconditionally under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`, zero custom axioms, and zero megatheorems. In addition to the paper's characterizations (`FAC⁰ = 𝒜₀ = 𝔸ℂ𝔻𝕃` and variants, `FTC⁰ = 𝒯𝒞₀ = 𝕋ℂ𝔻𝕃 = 𝕋ℂ𝔻𝕃* = 𝕋ℂ𝔻𝕃₁*`), the formalization also proves the strict separations `FAC⁰ ⊊ FTC⁰` and `𝔸ℂ𝔻𝕃 ⊊ 𝕋ℂ𝔻𝕃*` directly from Håstad's parity lower bound in `CslibFrontier`.
@@ -11,7 +13,7 @@ All compiled definitions, schemas, closure propositions, algebraic characterizat
 - **Title**: *Towards New Characterizations of Small Circuit Classes via Discrete Ordinary Differential Equations*
 - **Author(s)**: Melissa Antonelli, Arnaud Durand, Juha Kontinen
 - **Copyright**: Copyright © 2026 Melissa Antonelli, Arnaud Durand, Juha Kontinen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.19392 (`arXiv:2508.19392v2`); DOI: https://doi.org/10.1016/j.tcs.2025.115655
+- **Source**: https://arxiv.org/abs/2508.19392 (`arXiv:2508.19392v1`); DOI: https://doi.org/10.1016/j.tcs.2025.115655
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

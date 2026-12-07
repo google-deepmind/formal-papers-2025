@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Edward Berman, Jacob Ginesin, Marco Pacini,
-   Robin Walters, "On Uncertainty Calibration for Equivariant Functions", arXiv:2510.21691 (v1),
+   Robin Walters, "On Uncertainty Calibration for Equivariant Functions", arXiv:2510.21691 (v4),
    https://arxiv.org/abs/2510.21691. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 This module formalizes the invariant and equivariant regression calibration theory (Section 5) and
 the symmetry-induced aleatoric bleed bounds and `O(3)`/`SO(3)` vector-field regression taxonomy
 (Section 6) of Edward Berman, Jacob Ginesin, Marco Pacini, and Robin Walters, *On Uncertainty
-Calibration for Equivariant Functions* (`arXiv:2510.21691v1`), proved under standard Lean axioms.
+Calibration for Equivariant Functions* (`arXiv:2510.21691v4`), proved under standard Lean axioms.
 
 ## Main declarations
 

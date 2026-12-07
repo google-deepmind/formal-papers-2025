@@ -20,7 +20,7 @@ Coordinate-restriction projections, architectural hidden-neuron index sets, the 
 `IsZeroPreservingSubset` predicate, forward coordinate derivative recursion `ffLayerActDeriv`, and
 compact activation/activation-derivative bounds for multi-layer feed-forward networks from
 Section 4 and Appendix D of Kumar & Haupt,
-`arXiv:2502.15952v1`.
+`arXiv:2502.15952v3`.
 
 ## Main declarations
 

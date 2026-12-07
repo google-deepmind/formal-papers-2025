@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Steven Bleiler, Shanyan Chen, Emma O'Neil,
    J. Eliot Reich, Julia Rezvani, Elijah Whitham-Powell, Ali Al-Bayaty, Jerzy Jegier, Sonia
    Yang, Marek Perkowski, "Visualizing the state space and transformations of higher order
-   quantum logics via toric geometry", arXiv:2510.01455 (v1), https://arxiv.org/abs/2510.01455v1.
+   quantum logics via toric geometry", arXiv:2510.01455 (v3), https://arxiv.org/abs/2510.01455v3.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes the radix-2 Hadamard and radix-3 uniformizing gate theory from Section 1.3.1
 (Figures 13–17 and Tables 1–2) and the Chrestenson–`S₃` Cayley coset relations from Section 2.1
-(Figure 19) of Bleiler et al. (`arXiv:2510.01455v1`), under standard Lean axioms.
+(Figure 19) of Bleiler et al. (`arXiv:2510.01455v3`), under standard Lean axioms.
 
 ## Main declarations
 

@@ -13,14 +13,14 @@ module
 public import Papers.arxiv_2510_25571.Counterexamples
 
 /-!
-# Counterexample to Un-Repaired Theorem `\label{theo: main0}` (`arXiv:2510.25571v1`)
+# Counterexample to Un-Repaired Theorem 5.1 (`arXiv:2510.25571v1`)
 
 This module proves `erratum_theo_main0_counterexample`, documenting the statement discrepancy in
 the un-repaired doubling definition `r = min {r₁, r₂}` and the condition `2 λ_k ≤ λ_{k - r₁}` in
-Theorem `\label{theo: main0}` (`inverse-arxiv.tex`, lines 983–987; see
-`Papers/arxiv_2510_25571/README.md`, `## Formalization Notes`):
+Theorem 5.1 (`inverse-arxiv.tex`, lines 983–987; see
+`README.md`, `## Formalization Notes`):
 
-- Even when `x = 0` and all hypotheses of `theo: main0` hold strictly on a `7 × 7` invertible real
+- Even when `x = 0` and all hypotheses of Theorem 5.1 hold strictly on a `7 × 7` invertible real
   symmetric family (`k = 5, p = 4, k₁ = 3, r₁ = 3, r₂ = 1, I_r = {2, 3, 4, 5}`), off-diagonal
   coupling between `I_r` and `I_rᶜ` causes a constant `Θ(1)` singular-subspace rotation error
   `‖((A + E)⁻¹).truncatedSVD 4 - (A⁻¹).truncatedSVD 4‖ > 1 / 50`, violating `C * (‖E‖ / (σ₇ σ_{7-r})
@@ -28,7 +28,7 @@ Theorem `\label{theo: main0}` (`inverse-arxiv.tex`, lines 983–987; see
 
 ## Source correspondence
 
-- `inverse-arxiv.tex`, Theorem `\label{theo: main0}`, lines
+- `inverse-arxiv.tex`, Theorem 5.1, lines
   983–987 (`erratum_theo_main0_counterexample`).
 -/
 
@@ -561,10 +561,10 @@ private lemma main0_gap_data {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1 / 4) :
     exact habs.trans_le (abs_entry_le_l2_opNorm _ 1 2)
   exact ⟨hunit, hE, hsign, hwin, hr1, hr2, hpert1, hpert2, hx0, hnormE, hsv6, hsv5, hsv2, hnorm_low⟩
 
-/-- **Counterexample to un-repaired Theorem `\label{theo: main0}` (`inverse-arxiv.tex`,
+/-- **Counterexample to un-repaired Theorem 5.1 (`inverse-arxiv.tex`,
 lines 983–987)**: for every `C > 0`, there exist a `7 × 7` invertible real symmetric matrix `A`
 (`k = 5, p = 4, k₁ = 3`), a symmetric perturbation `E`, and the paper's minimal doubling parameters
-`r₁ = 3, r₂ = 1` (`I_r = {2, 3, 4, 5}`, `x = 0`) satisfying all hypotheses of `theo: main0`
+`r₁ = 3, r₂ = 1` (`I_r = {2, 3, 4, 5}`, `x = 0`) satisfying all hypotheses of Theorem 5.1
 strictly, yet `‖((A + E)⁻¹).truncatedSVD 4 - (A⁻¹).truncatedSVD 4‖` strictly exceeds `C` times the
 claimed right-hand side for both `r = min r₁ r₂ = 1` and `r = I_r.card = 4`. -/
 theorem erratum_theo_main0_counterexample {C : ℝ} (hC : 0 < C) :

@@ -52,21 +52,21 @@ edge cases require sharpening. All proofs rely only on standard Lean axioms.
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2511.16514`):
+Read against `main.tex` (`arXiv:2511.16514v3`):
 
-- Section 4, Example (ii) (`\label{eq:N-formula}`, `\label{eq:par-linfty3}`):
+- Section 4, Example (ii) (Eqs. (4) and (6)):
   `counterexample_normalCone_l1UnitBall_interior`,
   `not_forall_normalCone_l1UnitBall_eq_cone_subdiff`,
   `counterexample_effectiveSubspace_lInfFun_interior`,
   `not_forall_effectiveSubspace_lInfFun_eq_signSpan`.
-- Section 4, Example (iii) (`\label{eq:spansk}`, `\label{eq:gsk}`):
+- Section 4, Example (iii) (Proposition 4.2 and Eq. (10)):
   `counterexample_span_subdifferential_topKAbsSum_pos`,
   `not_forall_span_subdifferential_topKAbsSum_pos`.
-- Section 3 (`\label{eq:fis-bound}`):
+- Section 3 (Eq. (41)):
   `counterexample_fista_extrapolate_bound`,
   `counterexample_fista_extrapolate_bound_of_gt_half`,
   `not_forall_fista_extrapolate_bound_two`.
-- Section 5.2 (`\label{eq:prox_nonneg_l1}`):
+- Section 5.4 (nonnegative $\ell_1$ proximal operator formula):
   `counterexample_proximalMap_nonnegL1Fun`,
   `not_forall_proximalMap_nonnegL1Fun_paperFormula`.
 
@@ -74,9 +74,9 @@ Read against `main.tex` (`arXiv:2511.16514`):
 
 Each theorem in this module constructs an explicit counterexample on the canonical Euclidean
 carrier establishing the necessity of the sharp hypotheses proved in `RegularizersBasic.lean`,
-`SortedL1.lean`, `QuadraticConvergence.lean`, and `CompositeRegularizers.lean`. Note that the
-FISTA extrapolation factor-`2` bound refuted in Section 3 below appeared in `arXiv:2511.16514v1`
-and was already corrected to `3` in `arXiv:2511.16514v3`.
+`SortedL1.lean`, `QuadraticConvergence.lean`, and `CompositeRegularizers.lean`. Note that the FISTA
+extrapolation factor-`2` bound refuted in Section 3 below appeared in the earlier `v1` preprint and
+was already corrected to `3` in `arXiv:2511.16514v3`.
 -/
 
 public section

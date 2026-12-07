@@ -1,5 +1,7 @@
 # Robust Completion for Rank-1 Tensors with Noises (`arXiv:2504.00398v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, algorithms, and exact algebraic examples in
 Jiawang Nie, Xindong Tang, and Jinling Zhou, *Robust Completion for Rank-1 Tensors with Noises*
 (`arXiv:2504.00398v2`, DOI `10.1007/s10915-026-03306-8`), verified under standard Lean axioms.

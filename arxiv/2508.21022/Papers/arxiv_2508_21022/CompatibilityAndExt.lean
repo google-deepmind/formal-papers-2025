@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gil Goldshlager, Jiang Hu, Lin Lin, "A
    Sketch-and-Project Analysis of Subsampled Natural Gradient Algorithms", arXiv:2508.21022
-   (v1), https://arxiv.org/abs/2508.21022v1. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2508.21022v3. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -26,7 +26,7 @@ Gram operators (Lemma F.2), the compact-SVD expected projector characterization 
 accelerated strong-compatibility convergence rate for linear least-quadratics (Proposition F.1),
 Bregman cocoercivity and range-constrained minimizer existence/uniqueness, the convergence theorem
 for smooth strongly convex possibly inconsistent objectives (Theorem G.1), and concrete `Fin 2`
-non-vacuity witnesses for `arXiv:2508.21022v1` under standard Lean axioms.
+non-vacuity witnesses for `arXiv:2508.21022v3` under standard Lean axioms.
 
 ## Main declarations
 
@@ -46,8 +46,8 @@ non-vacuity witnesses for `arXiv:2508.21022v1` under standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2508.21022v1`, Appendix F, Proposition F.1, Lemma F.2, and Lemma F.3.
-- `arXiv:2508.21022v1`, Appendix G, Theorem G.1 and Garrigos–Gower (2023)
+- `arXiv:2508.21022v3`, Appendix F, Proposition F.1, Lemma F.2, and Lemma F.3.
+- `arXiv:2508.21022v3`, Appendix G, Theorem G.1 and Garrigos–Gower (2023)
   Lemma 2.29.
 -/
 

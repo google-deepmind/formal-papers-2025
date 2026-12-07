@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhun Gou, Nan-Jing Huang, Jian-Hao Kang,
    Jen-Chih Yao, "Nash Equilibria of Noncooperative/Mixed Differential Games with Density
-   Constraints in Infinite Dimensions", arXiv:2508.07623 (v1), https://arxiv.org/abs/2508.07623.
+   Constraints in Infinite Dimensions", arXiv:2508.07623 (v2), https://arxiv.org/abs/2508.07623.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,57 +27,57 @@ games with density constraints in infinite dimensions, formalized under standard
 
 ## Main declarations
 
-- `Papers.«arxiv-2508.07623».marketPayoff`, `Papers.«arxiv-2508.07623».payoffVector`,
-  `Papers.«arxiv-2508.07623».updateMarketStrategy`, `Papers.«arxiv-2508.07623».playerPayoffMap`,
-  `Papers.«arxiv-2508.07623».owap`:
+- `Papers.arxiv_2508_07623.marketPayoff`, `Papers.arxiv_2508_07623.payoffVector`,
+  `Papers.arxiv_2508_07623.updateMarketStrategy`, `Papers.arxiv_2508_07623.playerPayoffMap`,
+  `Papers.arxiv_2508_07623.owap`:
   market value functions, unilateral strategy updates, player payoff maps, and weighted aggregate
   payoffs.
-- `Papers.«arxiv-2508.07623».IsBackwardStrongSolution`,
-  `Papers.«arxiv-2508.07623».backwardDriftCurve`,
-  `Papers.«arxiv-2508.07623».existsUnique_backwardStrongSolution`,
-  `Papers.«arxiv-2508.07623».backwardOperator`,
-  `Papers.«arxiv-2508.07623».marketPayoff_eq_backwardRepresentation`:
+- `Papers.arxiv_2508_07623.IsBackwardStrongSolution`,
+  `Papers.arxiv_2508_07623.backwardDriftCurve`,
+  `Papers.arxiv_2508_07623.existsUnique_backwardStrongSolution`,
+  `Papers.arxiv_2508_07623.backwardOperator`,
+  `Papers.arxiv_2508_07623.marketPayoff_eq_backwardRepresentation`:
   backward operator-valued differential equation strong solutions, equivalence with the operator
   Bochner integral equation, unique existence, and adjoint value representation.
-- `Papers.«arxiv-2508.07623».gamePayoffConst`, `Papers.«arxiv-2508.07623».nneBlockEntry`,
-  `Papers.«arxiv-2508.07623».nneGameOperator`,
-  `Papers.«arxiv-2508.07623».payoffVector_eq_nneGameOperator_add`,
-  `Papers.«arxiv-2508.07623».mneDiagCurve`, `Papers.«arxiv-2508.07623».mneBlockEntry`,
-  `Papers.«arxiv-2508.07623».mneGameOperator`,
-  `Papers.«arxiv-2508.07623».inner_playerPayoffMap_sub_eq`:
+- `Papers.arxiv_2508_07623.gamePayoffConst`, `Papers.arxiv_2508_07623.nneBlockEntry`,
+  `Papers.arxiv_2508_07623.nneGameOperator`,
+  `Papers.arxiv_2508_07623.payoffVector_eq_nneGameOperator_add`,
+  `Papers.arxiv_2508_07623.mneDiagCurve`, `Papers.arxiv_2508_07623.mneBlockEntry`,
+  `Papers.arxiv_2508_07623.mneGameOperator`,
+  `Papers.arxiv_2508_07623.inner_playerPayoffMap_sub_eq`:
   constant payoff vector `Q`, block operators `P` and `P^{\mathrm{MNE}}` for noncooperative and
   mixed differential games, affine payoff representation, and exact second-order payoff expansion.
-- `Papers.«arxiv-2508.07623».IsNNE`, `Papers.«arxiv-2508.07623».IsStrongNNE`,
-  `Papers.«arxiv-2508.07623».IsMNE`, `Papers.«arxiv-2508.07623».IsFullPotentialGame`,
-  `Papers.«arxiv-2508.07623».IsComponentwiseNNEVI`, `Papers.«arxiv-2508.07623».IsNNEVI`,
-  `Papers.«arxiv-2508.07623».IsMNEVI`, `Papers.«arxiv-2508.07623».IsCoerciveOperator`,
-  `Papers.«arxiv-2508.07623».IsNegativeDefiniteOperator`:
+- `Papers.arxiv_2508_07623.IsNNE`, `Papers.arxiv_2508_07623.IsStrongNNE`,
+  `Papers.arxiv_2508_07623.IsMNE`, `Papers.arxiv_2508_07623.IsFullPotentialGame`,
+  `Papers.arxiv_2508_07623.IsComponentwiseNNEVI`, `Papers.arxiv_2508_07623.IsNNEVI`,
+  `Papers.arxiv_2508_07623.IsMNEVI`, `Papers.arxiv_2508_07623.IsCoerciveOperator`,
+  `Papers.arxiv_2508_07623.IsNegativeDefiniteOperator`:
   equilibrium concepts, infinite-dimensional full potential games, uniqueness of full potentials
   up to constants on `U^n`, variational inequality characterizations, and operator definiteness.
 
 ## Source correspondence
 
-Anchored to `Gou-2025_Cournot_game.tex` (`arXiv:2508.07623v1`):
+Anchored to `Gou-2025_Cournot_game.tex` (`arXiv:2508.07623v2`):
 
-- Equations `\eqref{9}`, `\eqref{57}`, and Remark 2.1:
+- Eq. (4), Eq. (5), and Remark 2.1:
   `marketPayoff`, `payoffVector`, `updateMarketStrategy`, `playerPayoffMap`, `owap`.
-- Problem 2.1 (`\label{2}`), Problem 2.2 (`\label{62}`), Definition 2.1 (`\label{51}`):
+- Problem 2.1, Problem 2.2, Definition 2.1:
   `IsNNE`, `IsStrongNNE`, `IsMNE`, `IsFullPotentialGame`,
   `sub_eq_sub_of_hasFDerivAt_admissibleMarketSet`.
-- Problem 3.1 (`\label{3}`), Definition 3.1 (`\label{22}`), Theorem 3.2 (`\label{23}`),
-  Theorem 3.3 (`\eqref{60}`), Equation `\eqref{15}`, Problem 3.2 (`\label{12}`),
-  Assumption 3.1 (`\label{16}`):
+- Problem 3.1, Definition 3.1, Theorem 3.2,
+  Theorem 3.3 (Eq. (11)), Eq. (12), Problem 3.2,
+  Assumption 3.1:
   `IsComponentwiseNNEVI`, `IsBackwardStrongSolution`, `isBackwardStrongSolution_iff_iccIntegral`,
   `existsUnique_backwardStrongSolution`, `backwardOperator`,
   `marketPayoff_eq_backwardRepresentation`, `gamePayoffConst`, `nneBlockEntry`, `nneGameOperator`,
   `payoffVector_eq_nneGameOperator_add`, `IsNNEVI`, `IsCoerciveOperator`,
   `opNorm_pos_of_isCoerciveOperator`.
-- Section 4 operator `\mathfrak{P}_i(t)` and Problem 4.1 (`\label{69}`):
+- Section 4 operator `\mathfrak{P}_i(t)` and Problem 4.1:
   `mneDiagCurve`, `mneBlockEntry`, `mneGameOperator`, `inner_playerPayoffMap_eq`,
   `inner_playerPayoffMap_sub_eq`, `IsMNEVI`, `IsNegativeDefiniteOperator`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set Filter Topology
 open scoped InnerProductSpace RealInnerProductSpace ENNReal NNReal
@@ -88,6 +88,7 @@ namespace Papers.arxiv_2508_07623
 
 /-- Value function (payoff profile) `\widehat{V}_i ∈ H` in market `i` under strategy profile `u`:
 `\alpha_i + ∫_s^T (E_i(t) X_i(t) + F_i(t) u_i) dt + G_i X_i(T)`. -/
+@[expose]
 noncomputable def marketPayoff {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n)
     (hsT : s ≤ T) (u : MarketL2 a b n) (i : Fin n) : SpatialL2 a b :=
   let X := stateTrajectory G hsT u i
@@ -116,6 +117,7 @@ theorem marketPayoff_def {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T
   rfl
 
 /-- Bundled market payoff vector `\widehat{V} = (\widehat{V}_1, ..., \widehat{V}_n) ∈ H^n`. -/
+@[expose]
 noncomputable def payoffVector {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n)
     (hsT : s ≤ T) (u : MarketL2 a b n) : MarketL2 a b n :=
   WithLp.toLp 2 (fun i ↦ marketPayoff G hsT u i)
@@ -134,6 +136,7 @@ theorem payoffVector_apply {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s
 
 /-- Unilateral deviation strategy profile updating coordinate `i` of `u : MarketL2 a b n` to
 `v_i : SpatialL2 a b`. -/
+@[expose]
 noncomputable def updateMarketStrategy {a b : ℝ} {n : ℕ} (u : MarketL2 a b n) (i : Fin n)
     (v_i : SpatialL2 a b) : MarketL2 a b n :=
   WithLp.toLp 2 (Function.update u.ofLp i v_i)
@@ -179,6 +182,7 @@ theorem updateMarketStrategy_mem_admissibleMarketSet {a b : ℝ} {n : ℕ} {u : 
   · simpa [hne] using hu j
 
 /-- Player `i`'s payoff map `J_i(v_i)` holding rival market strategies `u_j` (`j ≠ i`) fixed. -/
+@[expose]
 noncomputable def playerPayoffMap {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n)
     (hsT : s ≤ T) (u : MarketL2 a b n) (i : Fin n) (v_i : SpatialL2 a b) : SpatialL2 a b :=
   marketPayoff G hsT (updateMarketStrategy u i v_i) i
@@ -193,10 +197,11 @@ theorem playerPayoffMap_def {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b 
 theorem playerPayoffMap_self {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n)
     (hsT : s ≤ T) (u : MarketL2 a b n) (i : Fin n) :
     playerPayoffMap G hsT u i (u i) = marketPayoff G hsT u i := by
-  simp [playerPayoffMap]
+  simp [playerPayoffMap_def G hsT u i (u i)]
 
 /-- Weighted aggregate payoff `\langle u, V \rangle_{H^n}` across all markets (called OWAP at an
 equilibrium pair). -/
+@[expose]
 noncomputable def owap {a b : ℝ} {n : ℕ} (u V : MarketL2 a b n) : ℝ :=
   ⟪u, V⟫
 
@@ -213,6 +218,7 @@ theorem owap_apply {a b : ℝ} {n : ℕ} (u V : MarketL2 a b n) :
 
 /-- Strong-solution predicate for the backward operator-valued differential equation in market `i`:
 `Y_i(t) η = G_i η + ∫_t^T (E_i(τ) η + Y_i(τ) (A_i(τ) η)) dτ` for every `η ∈ H` and `t ∈ [s, T]`. -/
+@[expose]
 def IsBackwardStrongSolution {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n)
     (hsT : s ≤ T) (i : Fin n) (Y : C(Icc s T, SpatialL2 a b →L[ℝ] SpatialL2 a b)) : Prop :=
   ∀ (η : SpatialL2 a b) (t : Icc s T),
@@ -245,6 +251,7 @@ theorem isBackwardStrongSolution_def {a b s T : ℝ} {n : ℕ} (G : Differential
   rfl
 
 /-- Continuous operator-valued integrand `τ ↦ E_i(τ) + Y(τ) ∘L A_i(τ)` on `Icc s T`. -/
+@[expose]
 noncomputable def backwardDriftCurve {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n)
     (i : Fin n) (Y : C(Icc s T, SpatialL2 a b →L[ℝ] SpatialL2 a b)) :
     C(Icc s T, SpatialL2 a b →L[ℝ] SpatialL2 a b) :=
@@ -394,6 +401,7 @@ theorem existsUnique_backwardStrongSolution {a b s T : ℝ} {n : ℕ}
 
 /-- Canonical backward operator curve `Y_i ∈ C([s, T], L(H))` solving the backward operator-valued
 differential equation in market `i`. -/
+@[expose]
 noncomputable def backwardOperator {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n)
     (hsT : s ≤ T) (i : Fin n) : C(Icc s T, SpatialL2 a b →L[ℝ] SpatialL2 a b) :=
   (existsUnique_backwardStrongSolution G hsT i).choose
@@ -574,6 +582,7 @@ theorem marketPayoff_eq_backwardRepresentation {a b s T : ℝ} {n : ℕ}
 
 /-- Constant payoff vector `Q = (\overline{Y}_1, ..., \overline{Y}_n) ∈ H^n` with coordinates
 `\overline{Y}_i = \alpha_i + Y_i(s) \xi_i + ∫_s^T Y_i(t) f_i(t) dt`. -/
+@[expose]
 noncomputable def gamePayoffConst {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n)
     (hsT : s ≤ T) : MarketL2 a b n :=
   WithLp.toLp 2 fun i ↦
@@ -611,6 +620,7 @@ theorem gamePayoffConst_apply {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a 
 
 /-- Time-integrated `(i, j)` block operator of the noncooperative game operator `P`:
 `∫_s^T (Y_i(t) B_{ij}(t) + δ_{ij} F_i(t)) dt ∈ L(H)`. -/
+@[expose]
 noncomputable def nneBlockEntry {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n)
     (hsT : s ≤ T) (i j : Fin n) : SpatialL2 a b →L[ℝ] SpatialL2 a b :=
   iccIntegral hsT
@@ -622,6 +632,7 @@ noncomputable def nneBlockEntry {a b s T : ℝ} {n : ℕ} (G : DifferentialGame 
 
 /-- Bounded linear operator `P ∈ L(H^n)` governing the noncooperative differential game payoff
 `\widehat{V} = P u + Q`. -/
+@[expose]
 noncomputable def nneGameOperator {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n)
     (hsT : s ≤ T) : MarketL2 a b n →L[ℝ] MarketL2 a b n :=
   ((PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin n ↦ SpatialL2 a b)).symm.toContinuousLinearMap).comp
@@ -638,14 +649,14 @@ theorem nneGameOperator_def {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b 
         (ContinuousLinearMap.pi fun i ↦
           ∑ j : Fin n,
             (nneBlockEntry G hsT i j).comp
-              (PiLp.proj (𝕜 := ℝ) 2 (fun _ : Fin n ↦ SpatialL2 a b) j)) :=
+              (PiLp.proj 2 (fun _ : Fin n ↦ SpatialL2 a b) j)) :=
   rfl
 
 /-- Block-sum evaluation of `nneGameOperator G hsT u` at market coordinate `i`. -/
 theorem nneGameOperator_apply_eq_sum {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n)
     (hsT : s ≤ T) (u : MarketL2 a b n) (i : Fin n) :
     nneGameOperator G hsT u i = ∑ j : Fin n, nneBlockEntry G hsT i j (u j) := by
-  simp [nneGameOperator_def]
+  simp [nneGameOperator_def G hsT]
 
 /-- Coordinatewise formula for `nneGameOperator G hsT u`:
 `(P u)_i = ∑_j ∫_s^T Y_i(t) (B_{ij}(t) u_j) dt + ∫_s^T F_i(t) u_i dt`. -/
@@ -663,7 +674,7 @@ theorem nneGameOperator_apply_coord {a b s T : ℝ} {n : ℕ} (G : DifferentialG
           ⟨fun t ↦ G.runningControlPayoff i t (u i),
             (ContinuousLinearMap.apply ℝ (SpatialL2 a b) (u i)).continuous.comp
               (G.runningControlPayoff i).continuous⟩ s T := by
-  rw [nneGameOperator_apply_eq_sum]
+  rw [nneGameOperator_apply_eq_sum G hsT u i]
   simp only [nneBlockEntry, add_apply, Finset.sum_add_distrib]
   congr 1
   · refine Finset.sum_congr rfl fun j _ ↦ ?_
@@ -712,6 +723,7 @@ theorem payoffVector_eq_nneGameOperator_add {a b s T : ℝ} {n : ℕ} (G : Diffe
 /-- Symmetrized diagonal integrand curve
 `\mathfrak{P}_i(t) = Y_i(t) B_{ii}(t) + (Y_i(t) B_{ii}(t))^* + F_i(t) + F_i(t)^*` on `Icc s T`
 for the mixed differential game operator. -/
+@[expose]
 noncomputable def mneDiagCurve {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n)
     (hsT : s ≤ T) (i : Fin n) : C(Icc s T, SpatialL2 a b →L[ℝ] SpatialL2 a b) :=
   let yb : C(Icc s T, SpatialL2 a b →L[ℝ] SpatialL2 a b) :=
@@ -739,6 +751,7 @@ theorem mneDiagCurve_apply {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s
 
 /-- Time-integrated `(i, j)` block operator of the mixed differential game operator
 `P^{\mathrm{MNE}}`. -/
+@[expose]
 noncomputable def mneBlockEntry {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n)
     (hsT : s ≤ T) (i j : Fin n) : SpatialL2 a b →L[ℝ] SpatialL2 a b :=
   if j = i then
@@ -752,6 +765,7 @@ noncomputable def mneBlockEntry {a b s T : ℝ} {n : ℕ} (G : DifferentialGame 
 
 /-- Bounded linear operator `P^{\mathrm{MNE}} ∈ L(H^n)` governing the first-order optimality
 variational inequality of the mixed differential game. -/
+@[expose]
 noncomputable def mneGameOperator {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n)
     (hsT : s ≤ T) : MarketL2 a b n →L[ℝ] MarketL2 a b n :=
   ((PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin n ↦ SpatialL2 a b)).symm.toContinuousLinearMap).comp
@@ -768,14 +782,14 @@ theorem mneGameOperator_def {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b 
         (ContinuousLinearMap.pi fun i ↦
           ∑ j : Fin n,
             (mneBlockEntry G hsT i j).comp
-              (PiLp.proj (𝕜 := ℝ) 2 (fun _ : Fin n ↦ SpatialL2 a b) j)) :=
+              (PiLp.proj 2 (fun _ : Fin n ↦ SpatialL2 a b) j)) :=
   rfl
 
 /-- Block-sum evaluation of `mneGameOperator G hsT u` at market coordinate `i`. -/
 theorem mneGameOperator_apply_eq_sum {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n)
     (hsT : s ≤ T) (u : MarketL2 a b n) (i : Fin n) :
     mneGameOperator G hsT u i = ∑ j : Fin n, mneBlockEntry G hsT i j (u j) := by
-  simp [mneGameOperator_def]
+  simp [mneGameOperator_def G hsT]
 
 /-- Coordinatewise formula for `mneGameOperator G hsT u`:
 `(P^{\mathrm{MNE}} u)_i = ∫_s^T \mathfrak{P}_i(t) u_i dt +`
@@ -794,7 +808,7 @@ theorem mneGameOperator_apply_coord {a b s T : ℝ} {n : ℕ} (G : DifferentialG
             ((backwardOperator G hsT i).continuous.prodMk
               ((ContinuousLinearMap.apply ℝ (SpatialL2 a b) (u j)).continuous.comp
                 (G.controlOp i j).continuous))⟩ s T := by
-  rw [mneGameOperator_apply_eq_sum, ← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
+  rw [mneGameOperator_apply_eq_sum G hsT u i, ← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
   congr 1
   · simp only [mneBlockEntry, ↓reduceIte, iccIntegral_clm_apply]
   · refine Finset.sum_congr rfl fun j hj ↦ ?_
@@ -878,7 +892,7 @@ theorem inner_playerPayoffMap_eq {a b s T : ℝ} {n : ℕ} (G : DifferentialGame
       ⟪v_i, gamePayoffConst G hsT i +
         ∑ j ∈ Finset.univ.erase i, nneBlockEntry G hsT i j (u j)⟫ +
         ⟪v_i, nneBlockEntry G hsT i i v_i⟫ := by
-  rw [playerPayoffMap_eq_block, inner_add_right]
+  rw [playerPayoffMap_eq_block G hsT u i v_i, inner_add_right]
 
 private lemma inner_quad_sub_eq {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     [CompleteSpace H] (L : H →L[ℝ] H) (c u v : H) :
@@ -937,6 +951,7 @@ theorem inner_playerPayoffMap_sub_eq {a b s T : ℝ} {n : ℕ} (G : Differential
 game: `u ∈ U^n` and for every market `i`, almost everywhere where `u_i(x) > 0`, the pointwise
 payoff `\widehat{V}_i(x)` is at least the market weighted aggregate payoff
 `⟪\widehat{V}_i, u_i⟫_H`. -/
+@[expose]
 def IsNNE {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n) (hsT : s ≤ T)
     (u : MarketL2 a b n) : Prop :=
   u ∈ admissibleMarketSet a b n ∧
@@ -952,7 +967,7 @@ theorem isNNE_def {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n) (hs
           0 < u i x → ⟪marketPayoff G hsT u i, u i⟫ ≤ marketPayoff G hsT u i x) :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isNNE_iff {a b s T : ℝ} {n : ℕ} {G : DifferentialGame a b s T n} {hsT : s ≤ T}
     {u : MarketL2 a b n} :
     IsNNE G hsT u ↔
@@ -965,6 +980,7 @@ theorem isNNE_iff {a b s T : ℝ} {n : ℕ} {G : DifferentialGame a b s T n} {hs
 `⟪\widehat{V}_i, u_i⟫_H ≤ \widehat{V}_i(x)` for a.e. `x ∈ [a, b]` across the entire production
 interval (including points where `u_i(x) = 0`), corresponding to the population-game Wardrop
 equilibrium condition equivalent to the variational inequality on `U^n`. -/
+@[expose]
 def IsStrongNNE {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n) (hsT : s ≤ T)
     (u : MarketL2 a b n) : Prop :=
   u ∈ admissibleMarketSet a b n ∧
@@ -980,7 +996,7 @@ theorem isStrongNNE_def {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T 
           ⟪marketPayoff G hsT u i, u i⟫ ≤ marketPayoff G hsT u i x) :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isStrongNNE_iff {a b s T : ℝ} {n : ℕ} {G : DifferentialGame a b s T n} {hsT : s ≤ T}
     {u : MarketL2 a b n} :
     IsStrongNNE G hsT u ↔
@@ -997,6 +1013,7 @@ theorem IsStrongNNE.isNNE {a b s T : ℝ} {n : ℕ} {G : DifferentialGame a b s 
 /-- Mixed Nash equilibrium (MNE) of the infinite-dimensional mixed noncooperative/cooperative
 differential game: `u ∈ U^n` and each market `i` maximizes its cooperative weighted aggregate
 payoff `⟪v_i, J_i(v_i)⟫_H` over `v_i ∈ U`. -/
+@[expose]
 def IsMNE {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n) (hsT : s ≤ T)
     (u : MarketL2 a b n) : Prop :=
   u ∈ admissibleMarketSet a b n ∧
@@ -1012,7 +1029,7 @@ theorem isMNE_def {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n) (hs
           ⟪v_i, playerPayoffMap G hsT u i v_i⟫ ≤ ⟪u i, marketPayoff G hsT u i⟫) :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isMNE_iff {a b s T : ℝ} {n : ℕ} {G : DifferentialGame a b s T n} {hsT : s ≤ T}
     {u : MarketL2 a b n} :
     IsMNE G hsT u ↔
@@ -1023,6 +1040,7 @@ theorem isMNE_iff {a b s T : ℝ} {n : ℕ} {G : DifferentialGame a b s T n} {hs
 
 /-- Infinite-dimensional full potential game predicate: a payoff operator `V : H^n → H^n` admits a
 functional `K : H^n → ℝ` whose Frechet derivative at every `u ∈ U^n` is `h ↦ ⟪V u, h⟫_{H^n}`. -/
+@[expose]
 def IsFullPotentialGame (a b : ℝ) {n : ℕ} (V : MarketL2 a b n → MarketL2 a b n) : Prop :=
   ∃ K : MarketL2 a b n → ℝ,
     ∀ u ∈ admissibleMarketSet a b n, HasFDerivAt K (innerSL ℝ (V u)) u
@@ -1083,6 +1101,7 @@ theorem sub_eq_sub_of_hasFDerivAt_admissibleMarketSet {a b : ℝ} {n : ℕ}
 
 /-- Componentwise variational inequality formulation of the noncooperative differential game:
 `u ∈ U^n` and `0 ≤ ⟪\widehat{V}_i, Z_i - u_i⟫_H` for every `i` and every `Z_i ∈ U`. -/
+@[expose]
 def IsComponentwiseNNEVI {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n) (hsT : s ≤ T)
     (u : MarketL2 a b n) : Prop :=
   u ∈ admissibleMarketSet a b n ∧
@@ -1096,7 +1115,7 @@ theorem isComponentwiseNNEVI_def {a b s T : ℝ} {n : ℕ} (G : DifferentialGame
         ∀ i : Fin n, ∀ Z_i ∈ admissibleDensitySet a b, 0 ≤ ⟪marketPayoff G hsT u i, Z_i - u i⟫) :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isComponentwiseNNEVI_iff {a b s T : ℝ} {n : ℕ} {G : DifferentialGame a b s T n}
     {hsT : s ≤ T} {u : MarketL2 a b n} :
     IsComponentwiseNNEVI G hsT u ↔
@@ -1106,6 +1125,7 @@ theorem isComponentwiseNNEVI_iff {a b s T : ℝ} {n : ℕ} {G : DifferentialGame
 
 /-- Product-space variational inequality formulation for the noncooperative differential game:
 `u ∈ U^n` and `0 ≤ ⟪P u + Q, Z - u⟫_{H^n}` for all `Z ∈ U^n`. -/
+@[expose]
 def IsNNEVI {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n) (hsT : s ≤ T)
     (u : MarketL2 a b n) : Prop :=
   u ∈ admissibleMarketSet a b n ∧
@@ -1121,7 +1141,7 @@ theorem isNNEVI_def {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n) (
            0 ≤ ⟪nneGameOperator G hsT u + gamePayoffConst G hsT, Z - u⟫) :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isNNEVI_iff {a b s T : ℝ} {n : ℕ} {G : DifferentialGame a b s T n} {hsT : s ≤ T}
     {u : MarketL2 a b n} :
     IsNNEVI G hsT u ↔
@@ -1137,10 +1157,11 @@ theorem isNNEVI_iff_isVariationalInequalitySol {a b s T : ℝ} {n : ℕ}
     IsNNEVI G hsT u ↔
       GameTheory.IsVariationalInequalitySol (admissibleMarketSet a b n)
         (fun z ↦ nneGameOperator G hsT z + gamePayoffConst G hsT) u := by
-  rw [isNNEVI_iff, GameTheory.isVariationalInequalitySol_iff]
+  rw [isNNEVI_iff (G := G), GameTheory.isVariationalInequalitySol_iff]
 
 /-- Product-space variational inequality formulation for the mixed differential game:
 `u ∈ U^n` and `⟪P^{\mathrm{MNE}} u + Q, Z - u⟫_{H^n} ≤ 0` for all `Z ∈ U^n`. -/
+@[expose]
 def IsMNEVI {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n) (hsT : s ≤ T)
     (u : MarketL2 a b n) : Prop :=
   u ∈ admissibleMarketSet a b n ∧
@@ -1156,7 +1177,7 @@ theorem isMNEVI_def {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n) (
           ⟪mneGameOperator G hsT u + gamePayoffConst G hsT, Z - u⟫ ≤ 0) :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isMNEVI_iff {a b s T : ℝ} {n : ℕ} {G : DifferentialGame a b s T n} {hsT : s ≤ T}
     {u : MarketL2 a b n} :
     IsMNEVI G hsT u ↔
@@ -1180,6 +1201,7 @@ theorem isMNEVI_iff_isVariationalInequalitySol {a b s T : ℝ} {n : ℕ}
 
 /-- Positive definiteness (coercivity) of a bounded linear operator `P ∈ L(H^n)` with modulus
 `ε_P`: `ε_P * ‖Z‖ ^ 2 ≤ ⟪P Z, Z⟫_{H^n}` for all `Z ∈ H^n`. -/
+@[expose]
 def IsCoerciveOperator {a b : ℝ} {n : ℕ} (ε_P : ℝ)
     (P : MarketL2 a b n →L[ℝ] MarketL2 a b n) : Prop :=
   ∀ Z : MarketL2 a b n, ε_P * ‖Z‖ ^ 2 ≤ ⟪P Z, Z⟫
@@ -1198,6 +1220,7 @@ theorem isCoerciveOperator_iff {a b : ℝ} {n : ℕ} {ε_P : ℝ}
 
 /-- Negative definiteness of a bounded linear operator `P ∈ L(H^n)` with modulus `ε_P`:
 `⟪P Z, Z⟫_{H^n} ≤ -ε_P * ‖Z‖ ^ 2` for all `Z ∈ H^n`. -/
+@[expose]
 def IsNegativeDefiniteOperator {a b : ℝ} {n : ℕ} (ε_P : ℝ)
     (P : MarketL2 a b n →L[ℝ] MarketL2 a b n) : Prop :=
   ∀ Z : MarketL2 a b n, ⟪P Z, Z⟫ ≤ -ε_P * ‖Z‖ ^ 2

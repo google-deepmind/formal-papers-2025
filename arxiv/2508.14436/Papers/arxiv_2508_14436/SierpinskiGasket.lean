@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Asheesh Kumar Yadav, Himanshu Kumar,
 Saurabh Verma, and Bilel Selmi, "Barnsley-Navascués fractal operators on Banach spaces on the
-Sierpiński gasket", arXiv:2508.14436 (v1), https://arxiv.org/abs/2508.14436.
+Sierpiński gasket", arXiv:2508.14436 (v2), https://arxiv.org/abs/2508.14436.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ This module formalizes the planar Sierpiński gasket $SG \subset \mathbb{R}^2$, 
 post-critically finite (p.c.f.) self-similar structure, level-$N$ cell decompositions $L_w(SG)$,
 vertex hierarchies $V_N$, and boundary affine interpolation from Section 2 of Asheesh Kumar Yadav,
 Himanshu Kumar, Saurabh Verma, and Bilel Selmi, *Barnsley-Navascués fractal operators on Banach
-spaces on the Sierpiński gasket* (`arXiv:2508.14436v1`).
+spaces on the Sierpiński gasket* (`arXiv:2508.14436v2`).
 
 ## Main declarations
 
@@ -64,7 +64,7 @@ spaces on the Sierpiński gasket* (`arXiv:2508.14436v1`).
 
 - Sierpiński gasket IFS, attractor $SG = \bigcup_{i=1}^3 L_i(SG)$, $N$-fold compositions $L_w$, and
   vertex sets $V_N$ (`main2.tex`, Section 2, lines 146–152,
-  `arXiv:2508.14436v1`): `sgVertex`, `sgBoundarySet`, `sgMap`, `sgInvMap`, `sierpinskiGasket`,
+  `arXiv:2508.14436v2`): `sgVertex`, `sgBoundarySet`, `sgMap`, `sgInvMap`, `sierpinskiGasket`,
   `sierpinskiGasket_eq_iUnion`, `sgCodingMap`, `isCodingMap_sgCodingMap`,
   `ifsBoundary_sierpinskiGasket`, `isPcfIFS_sierpinskiGasket`, `sgTupleMap`, `sgTupleInvMap`,
   `sgCell`, `sgVertexSet`, `sgVertexSet_eq_iUnion_sgTupleMap`.

@@ -14,7 +14,6 @@ module
 
 public import PaperLib.Optimization.TrustRegion.ProjectedGradient
 public import PaperLib.Optimization.VariationalAnalysis.LimitingSubdiff
-public import PaperLib.Optimization.VariationalAnalysis.LojasiewiczExponent
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
@@ -40,22 +39,25 @@ algorithm from Sections I--III of Chorobura, Lupu, and Necoara (`arXiv:2504.0077
   `Papers.arxiv_2504_00770.cpgdBlockUpdate`, `Papers.arxiv_2504_00770.cpgdInnerState`,
   `Papers.arxiv_2504_00770.cpgdStep`, `Papers.arxiv_2504_00770.cpgdSeq`.
 
-## Source correspondence
+## Source correspondence (`RCD_matrix_fact_cdc22_vers2.tex`)
 
-- `\label{eq:prob}`: `compositeObj`.
-- `\label{ass1}`, `\label{lip1}`: `Assumption1`, `BlockPermDecomp`.
-- `\label{eq:subg}`: `subdiffDist`.
-- `\label{def:kl}`, `\label{eq:kl}`: `SatisfiesPaperKL`.
-- `\label{alg:RCPG}`, `\label{eq:75}`: `adaptiveStepAlpha`, `adaptiveStepHF`,
-  `cpgdBlockUpdate`, `cpgdInnerState`, `cpgdStep`, `cpgdSeq`, and projection equivalence lemmas.
+- Problem Eq. (1) (`RCD_matrix_fact_cdc22_vers2.tex:105`): `compositeObj`.
+- Assumption 1, Eq. (2) (`RCD_matrix_fact_cdc22_vers2.tex:143-163`): `Assumption1`,
+  `BlockPermDecomp`.
+- Eq. (3) (`RCD_matrix_fact_cdc22_vers2.tex:179`): `subdiffDist`.
+- Definition 1, Eq. (4) (`RCD_matrix_fact_cdc22_vers2.tex:189-200`): `SatisfiesPaperKL`.
+- Algorithm 1, Eqs. (5)-(10) (`RCD_matrix_fact_cdc22_vers2.tex:212-278`): `adaptiveStepAlpha`,
+  `adaptiveStepHF`, `cpgdBlockUpdate`, `cpgdInnerState`, `cpgdStep`, `cpgdSeq`, and projection
+  equivalence lemmas.
 
 ## Formalization Notes
 
-None in this module (see `README.md#formalization-notes` for the missing square on $H_{F,\max}$ in
-Lemma 2).
+`Assumption1` requires `0 ≤ HPsi i` (`RCD_matrix_fact_cdc22_vers2.tex:152` writes `H_{ψ_i} > 0`,
+while Section IV at `RCD_matrix_fact_cdc22_vers2.tex:452` sets `H_{ψ_1} = 0`); see
+`README.md#formalization-notes` for all cross-module notes.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology NNReal InnerProductSpace
@@ -99,18 +101,18 @@ noncomputable def blockProj (i : Fin N) : BlockVec E →L[ℝ] E i :=
       exact PiLp.norm_apply_le x i)
 
 theorem blockInject_def (i : Fin N) (d : E i) :
-    blockInject E i d = PiLp.single 2 i d := rfl
+    blockInject E i d = PiLp.single 2 i d := by rfl
 
 theorem blockProj_def (i : Fin N) (x : BlockVec E) :
-    blockProj E i x = x.ofLp i := rfl
+    blockProj E i x = x.ofLp i := by rfl
 
 @[simp, grind =]
 theorem blockInject_apply (i : Fin N) (d : E i) :
-    blockInject E i d = PiLp.single 2 i d := rfl
+    blockInject E i d = PiLp.single 2 i d := by rfl
 
 @[simp, grind =]
 theorem blockProj_apply (i : Fin N) (x : BlockVec E) :
-    blockProj E i x = x.ofLp i := rfl
+    blockProj E i x = x.ofLp i := by rfl
 
 theorem blockProj_blockInject_same (i : Fin N) (d : E i) :
     blockProj E i (blockInject E i d) = d := by
@@ -183,8 +185,9 @@ section ObjectiveAndAssumptions
 
 variable {N : ℕ} {E : Fin N → Type*}
 
-/-- Extended-real composite objective `F(x) = f(x) + ψ(x) + φ(x)` of Problem `\eqref{eq:prob}`,
-where `φ` is the extended-real indicator of `Q = ∏_{i=1}^N Q_i`. -/
+/-- Extended-real composite objective `F(x) = f(x) + ψ(x) + φ(x)` of Eq. (1)
+(`RCD_matrix_fact_cdc22_vers2.tex:105-108`), where `φ` is the extended-real indicator of
+`Q = ∏_{i=1}^N Q_i`. -/
 noncomputable def compositeObj
     (f ψ : BlockVec E → ℝ) (Q : ∀ i : Fin N, Set (E i)) (x : BlockVec E) : EReal :=
   ((f x + ψ x : ℝ) : EReal) + Optimization.erealIndicator (Optimization.productSet Q) x
@@ -192,7 +195,8 @@ noncomputable def compositeObj
 theorem compositeObj_def
     (f ψ : BlockVec E → ℝ) (Q : ∀ i : Fin N, Set (E i)) (x : BlockVec E) :
     compositeObj f ψ Q x =
-      ((f x + ψ x : ℝ) : EReal) + Optimization.erealIndicator (Optimization.productSet Q) x := rfl
+      ((f x + ψ x : ℝ) : EReal) + Optimization.erealIndicator (Optimization.productSet Q) x := by
+  rfl
 
 @[simp]
 theorem compositeObj_of_mem
@@ -226,7 +230,7 @@ theorem mem_dom_compositeObj_iff
     (compositeObj f ψ Q x ≠ ⊥ ∧ compositeObj f ψ Q x ≠ ⊤) ↔ x ∈ Optimization.productSet Q := by
   by_cases hx : x ∈ Optimization.productSet Q <;> simp [hx]
 
-/-- **Assumption 1** for the composite optimization problem `\eqref{eq:prob}`:
+/-- **Assumption 1** (`RCD_matrix_fact_cdc22_vers2.tex:143-163`) for Eq. (1):
 - `A.1`: `f` is differentiable and `∇ f` is block coordinate-wise Lipschitz with constants
   `L_i(x^{\neq i}) ≥ 0`;
 - `A.2`: `ψ` is `C^2` and there exist `p ≥ 1` and constants `H_{ψ_i} ≥ 0` bounding the block
@@ -243,7 +247,8 @@ structure Assumption1 [∀ i, NormedAddCommGroup (E i)] [∀ i, InnerProductSpac
   L_nonneg : ∀ i x, 0 ≤ L i x
   /-- `L_i` depends only on coordinates `j ≠ i`. -/
   L_indep_block : ∀ i x (h : E i), L i (x + blockInject E i h) = L i x
-  /-- Block coordinate-wise Lipschitz gradient inequality `\eqref{lip1}`. -/
+  /-- Block coordinate-wise Lipschitz gradient inequality Eq. (2)
+  (`RCD_matrix_fact_cdc22_vers2.tex:147-151`). -/
   grad_f_block_lip : ∀ i x (h : E i),
     ‖blockProj E i (gradient f (x + blockInject E i h)) - blockProj E i (gradient f x)‖ ≤
       L i x * ‖h‖
@@ -254,13 +259,13 @@ structure Assumption1 [∀ i, NormedAddCommGroup (E i)] [∀ i, InnerProductSpac
   /-- `p ≥ 1`. -/
   one_le_p : 1 ≤ p
   /-- Block Hessian constants `H_{ψ_i} ≥ 0`. -/
-  H_psi : Fin N → ℝ
+  HPsi : Fin N → ℝ
   /-- Nonnegativity of `H_{ψ_i}`. -/
-  H_psi_nonneg : ∀ i, 0 ≤ H_psi i
+  H_psi_nonneg : ∀ i, 0 ≤ HPsi i
   /-- Block Hessian operator-norm bound `‖U_i^T ∇^2 ψ(y) U_i‖ ≤ H_{ψ_i} ‖y‖^p`. -/
   hess_psi_bound : ∀ i (y : BlockVec E) (h : E i),
     ‖blockProj E i (fderiv ℝ (gradient ψ) y (blockInject E i h))‖ ≤
-      H_psi i * ‖y‖ ^ p * ‖h‖
+      HPsi i * ‖y‖ ^ p * ‖h‖
   /-- Each `Q_i` is nonempty. -/
   Q_nonempty : ∀ i, (Q i).Nonempty
   /-- Each `Q_i` is closed. -/
@@ -273,19 +278,19 @@ structure Assumption1 [∀ i, NormedAddCommGroup (E i)] [∀ i, InnerProductSpac
   exists_minimizer : ∃ xStar ∈ Optimization.productSet Q,
     f xStar + ψ xStar = FStar ∧ ∀ x ∈ Optimization.productSet Q, FStar ≤ f x + ψ x
 
-/-- Distance `S_F(x) = \mathrm{dist}(0, ∂ F(x))` from the origin to the limiting subdifferential
-`\eqref{eq:subg}`. -/
+/-- Distance `S_F(x) = dist(0, ∂ F(x))` from the origin to the limiting subdifferential
+Eq. (3) (`RCD_matrix_fact_cdc22_vers2.tex:179-183`). -/
 noncomputable def subdiffDist {H : Type*} [SeminormedAddCommGroup H] [NormedSpace ℝ H]
     (F : H → EReal) (x : H) : ℝ :=
   Metric.infDist 0 (VariationalAnalysis.limitingSubdiff F x)
 
 theorem subdiffDist_def {H : Type*} [SeminormedAddCommGroup H] [NormedSpace ℝ H]
     (F : H → EReal) (x : H) :
-    subdiffDist F x = Metric.infDist 0 (VariationalAnalysis.limitingSubdiff F x) := rfl
+    subdiffDist F x = Metric.infDist 0 (VariationalAnalysis.limitingSubdiff F x) := by rfl
 
 theorem subdiffDist_nonneg {H : Type*} [SeminormedAddCommGroup H] [NormedSpace ℝ H]
-    (F : H → EReal) (x : H) : 0 ≤ subdiffDist F x :=
-  Metric.infDist_nonneg
+    (F : H → EReal) (x : H) : 0 ≤ subdiffDist F x := by
+  exact Metric.infDist_nonneg
 
 theorem subdiffDist_le_norm_of_mem {H : Type*} [SeminormedAddCommGroup H] [NormedSpace ℝ H]
     {F : H → EReal} {x : H} {ξ : H →L[ℝ] ℝ}
@@ -295,9 +300,9 @@ theorem subdiffDist_le_norm_of_mem {H : Type*} [SeminormedAddCommGroup H] [Norme
     Metric.infDist_le_dist_of_mem hξ
   rwa [dist_zero_left] at h
 
-/-- **Definition 1** (`\label{def:kl}`, `\eqref{eq:kl}`): `F` satisfies the Kurdyka--Łojasiewicz
-(KL) property on a compact constant-level set `Ω ⊆ dom F` (with value `F_*`) and parameters
-`q, σ_q, δ, ε > 0` if `F(x) - F_* ≤ σ_q S_F(x)^q` whenever `dist(x, Ω) ≤ δ` and
+/-- **Definition 1** (Eq. (4), `RCD_matrix_fact_cdc22_vers2.tex:189-200`): `F` satisfies the
+Kurdyka--Łojasiewicz (KL) property on a compact constant-level set `Ω ⊆ dom F` (with value `F_*`)
+and parameters `q, σ_q, δ, ε > 0` if `F(x) - F_* ≤ σ_q S_F(x)^q` whenever `dist(x, Ω) ≤ δ` and
 `F_* < F(x) < F_* + ε`. -/
 def SatisfiesPaperKL {H : Type*} [SeminormedAddCommGroup H] [NormedSpace ℝ H]
     (F : H → EReal) (Ω : Set H) (FStar q σ_q δ ε : ℝ) : Prop :=
@@ -316,9 +321,8 @@ theorem satisfiesPaperKL_def {H : Type*} [SeminormedAddCommGroup H] [NormedSpace
         0 < q ∧ 0 < σ_q ∧ 0 < δ ∧ 0 < ε ∧
         ∀ x : H, Metric.infDist x Ω ≤ δ → F x ≠ ⊥ → F x ≠ ⊤ →
           FStar < (F x).toReal → (F x).toReal < FStar + ε →
-          (F x).toReal - FStar ≤ σ_q * subdiffDist F x ^ q) := rfl
+          (F x).toReal - FStar ≤ σ_q * subdiffDist F x ^ q) := by rfl
 
-@[simp, grind =]
 theorem satisfiesPaperKL_iff {H : Type*} [SeminormedAddCommGroup H] [NormedSpace ℝ H]
     {F : H → EReal} {Ω : Set H} {FStar q σ_q δ ε : ℝ} :
     SatisfiesPaperKL F Ω FStar q σ_q δ ε ↔
@@ -327,7 +331,7 @@ theorem satisfiesPaperKL_iff {H : Type*} [SeminormedAddCommGroup H] [NormedSpace
         0 < q ∧ 0 < σ_q ∧ 0 < δ ∧ 0 < ε ∧
         ∀ x : H, Metric.infDist x Ω ≤ δ → F x ≠ ⊥ → F x ≠ ⊤ →
           FStar < (F x).toReal → (F x).toReal < FStar + ε →
-          (F x).toReal - FStar ≤ σ_q * subdiffDist F x ^ q := Iff.rfl
+          (F x).toReal - FStar ≤ σ_q * subdiffDist F x ^ q := by rfl
 
 end ObjectiveAndAssumptions
 
@@ -336,7 +340,7 @@ end ObjectiveAndAssumptions
 section AdaptiveStepsize
 
 /-- Univariate polynomial function `g(α) = 2^{p-1} H_ψ α^{p+1} + (2^{p-1} H_ψ r^p + H_f) α - gNorm`
-from Step 1 `\eqref{eq:100}` of Algorithm CPGD. -/
+from Step 1 Eq. (5) (`RCD_matrix_fact_cdc22_vers2.tex:219-222`) of Algorithm CPGD. -/
 def stepPoly (p : ℕ) (H_psi r H_f gNorm α : ℝ) : ℝ :=
   (2 : ℝ) ^ (p - 1) * H_psi * α ^ (p + 1) +
     ((2 : ℝ) ^ (p - 1) * H_psi * r ^ p + H_f) * α - gNorm
@@ -389,8 +393,9 @@ theorem exists_unique_stepPoly_root (p : ℕ) {H_psi r H_f gNorm : ℝ}
   · rfl
   · linarith [stepPoly_strictMonoOn p hHpsi hr H_f gNorm hHf hα_mem.1 hβ0 hgt]
 
-/-- Unique nonnegative root `α_{i_k} ≥ 0` of the stepsize polynomial `\eqref{eq:100}` in Step 1 of
-Algorithm CPGD (defaulting to `0` outside the parameter domain). -/
+/-- Unique nonnegative root `α_{i_k} ≥ 0` of the stepsize polynomial (Eq. (5), line 221 of
+`RCD_matrix_fact_cdc22_vers2.tex`) in Step 1 of Algorithm CPGD (defaulting to `0` outside the
+parameter domain). -/
 noncomputable def adaptiveStepAlpha (p : ℕ) (H_psi r H_f gNorm : ℝ) : ℝ :=
   @dite ℝ (0 ≤ H_psi ∧ 0 ≤ r ∧ 0 < H_f ∧ 0 ≤ gNorm) (Classical.propDecidable _)
     (fun h ↦ (exists_unique_stepPoly_root p h.1 h.2.1 h.2.2.1 h.2.2.2).choose) (fun _ ↦ 0)
@@ -399,7 +404,7 @@ theorem adaptiveStepAlpha_def (p : ℕ) (H_psi r H_f gNorm : ℝ) :
     adaptiveStepAlpha p H_psi r H_f gNorm =
       @dite ℝ (0 ≤ H_psi ∧ 0 ≤ r ∧ 0 < H_f ∧ 0 ≤ gNorm) (Classical.propDecidable _)
         (fun h ↦ (exists_unique_stepPoly_root p h.1 h.2.1 h.2.2.1 h.2.2.2).choose)
-        (fun _ ↦ 0) := rfl
+        (fun _ ↦ 0) := by rfl
 
 theorem adaptiveStepAlpha_nonneg (p : ℕ) {H_psi r H_f gNorm : ℝ}
     (hHpsi : 0 ≤ H_psi) (hr : 0 ≤ r) (hHf : 0 < H_f) (hg : 0 ≤ gNorm) :
@@ -446,7 +451,7 @@ noncomputable def adaptiveStepHF (p : ℕ) (H_psi r H_f gNorm : ℝ) : ℝ :=
 theorem adaptiveStepHF_def (p : ℕ) (H_psi r H_f gNorm : ℝ) :
     adaptiveStepHF p H_psi r H_f gNorm =
       (2 : ℝ) ^ (p - 1) * H_psi * r ^ p +
-        (2 : ℝ) ^ (p - 1) * H_psi * adaptiveStepAlpha p H_psi r H_f gNorm ^ p + H_f := rfl
+        (2 : ℝ) ^ (p - 1) * H_psi * adaptiveStepAlpha p H_psi r H_f gNorm ^ p + H_f := by rfl
 
 theorem adaptiveStepHF_ge (p : ℕ) {H_psi r H_f gNorm : ℝ}
     (hHpsi : 0 ≤ H_psi) (hr : 0 ≤ r) (hHf : 0 < H_f) (hg : 0 ≤ gNorm) :
@@ -460,8 +465,8 @@ theorem adaptiveStepHF_ge (p : ℕ) {H_psi r H_f gNorm : ℝ}
 
 theorem adaptiveStepHF_pos (p : ℕ) {H_psi r H_f gNorm : ℝ}
     (hHpsi : 0 ≤ H_psi) (hr : 0 ≤ r) (hHf : 0 < H_f) (hg : 0 ≤ gNorm) :
-    0 < adaptiveStepHF p H_psi r H_f gNorm :=
-  lt_of_lt_of_le hHf (adaptiveStepHF_ge p hHpsi hr hHf hg)
+    0 < adaptiveStepHF p H_psi r H_f gNorm := by
+  exact lt_of_lt_of_le hHf (adaptiveStepHF_ge p hHpsi hr hHf hg)
 
 theorem adaptiveStepHF_mul_alpha (p : ℕ) {H_psi r H_f gNorm : ℝ}
     (hHpsi : 0 ≤ H_psi) (hr : 0 ≤ r) (hHf : 0 < H_f) (hg : 0 ≤ gNorm) :
@@ -494,19 +499,20 @@ section CPGDAlgorithm
 variable {N : ℕ} {E : Fin N → Type*}
   [∀ i, NormedAddCommGroup (E i)] [∀ i, InnerProductSpace ℝ (E i)] [∀ i, CompleteSpace (E i)]
 
-/-- Quadratic subproblem objective `\eqref{eq:subproblem2}` on feasible directions `x_i + d ∈ Q_i`:
-`⟪g_i, d⟫ + (H_F / 2) ‖d‖^2`. -/
+/-- Quadratic subproblem objective (Eq. (6), lines 229–232 of `RCD_matrix_fact_cdc22_vers2.tex`)
+on feasible directions `x_i + d ∈ Q_i`: `⟪g_i, d⟫ + (H_F / 2) ‖d‖^2`. -/
 noncomputable def subproblemQuadObj {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (g_i : H) (H_F : ℝ) (d : H) : ℝ :=
   ⟪g_i, d⟫_ℝ + (H_F / 2) * ‖d‖ ^ 2
 
 theorem subproblemQuadObj_def {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (g_i : H) (H_F : ℝ) (d : H) :
-    subproblemQuadObj g_i H_F d = ⟪g_i, d⟫_ℝ + (H_F / 2) * ‖d‖ ^ 2 := rfl
+    subproblemQuadObj g_i H_F d = ⟪g_i, d⟫_ℝ + (H_F / 2) * ‖d‖ ^ 2 := by rfl
 
-/-- Exact equivalence `\eqref{eq:subproblem2}` ↔ `\eqref{eq:xbar}`--`\eqref{eq:proj}`:
-for `H_F > 0` and nonempty closed convex `Q_i`, `d^* = proj_{Q_i}(x_i - (1 / H_F) g_i) - x_i`
-uniquely minimizes `subproblemQuadObj g_i H_F d` subject to `x_i + d ∈ Q_i`. -/
+/-- Exact equivalence between Eq. (6) and Eqs. (7)–(8) (lines 229–247 of
+`RCD_matrix_fact_cdc22_vers2.tex`): for `H_F > 0` and nonempty closed convex `Q_i`,
+`d^* = proj_{Q_i}(x_i - (1 / H_F) g_i) - x_i` uniquely minimizes `subproblemQuadObj g_i H_F d`
+subject to `x_i + d ∈ Q_i`. -/
 theorem metricProj_sub_isMinOn_subproblem {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H]
     {Q_i : Set H} (hne : Q_i.Nonempty) (hclosed : IsClosed Q_i) (hconv : Convex ℝ Q_i)
@@ -567,9 +573,10 @@ theorem cpgdBlockUpdate_def (f ψ : BlockVec E → ℝ) (Q : ∀ i : Fin N, Set 
       let H_F := adaptiveStepHF p (H_psi i) ‖x‖ H_f ‖g_i‖
       let xbar_i := blockProj E i x - (1 / H_F) • g_i
       let x_next_i := Optimization.metricProj (Q i) xbar_i
-      x + blockInject E i (x_next_i - blockProj E i x) := rfl
+      x + blockInject E i (x_next_i - blockProj E i x) := by rfl
 
-/-- Step-norm identity `\eqref{eq:102}`: `‖xbar_k^{(i)} - x_k^{(i)}‖ = α_i`. -/
+/-- Step-norm identity (Eq. (9), line 256 of `RCD_matrix_fact_cdc22_vers2.tex`):
+`‖xbar_k^{(i)} - x_k^{(i)}‖ = α_i`. -/
 theorem norm_xbar_sub_eq_alpha (p : ℕ) {H_psi r H_f : ℝ} (hHpsi : 0 ≤ H_psi) (hr : 0 ≤ r)
     (hHf : 0 < H_f) {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (x_i g_i : H) :
@@ -596,7 +603,7 @@ noncomputable def cpgdInnerState (f ψ : BlockVec E → ℝ) (Q : ∀ i : Fin N,
 @[simp]
 theorem cpgdInnerState_zero (f ψ : BlockVec E → ℝ) (Q : ∀ i : Fin N, Set (E i))
     (p : ℕ) (H_psi : Fin N → ℝ) (H_f_seq : ℕ → Fin N → ℝ) (k : ℕ) (x : BlockVec E) :
-    cpgdInnerState f ψ Q p H_psi H_f_seq k 0 x = x := rfl
+    cpgdInnerState f ψ Q p H_psi H_f_seq k 0 x = x := by rfl
 
 theorem cpgdInnerState_succ_of_lt (f ψ : BlockVec E → ℝ) (Q : ∀ i : Fin N, Set (E i))
     (p : ℕ) (H_psi : Fin N → ℝ) (H_f_seq : ℕ → Fin N → ℝ) (k : ℕ) {m : ℕ} (hm : m < N)
@@ -615,7 +622,7 @@ noncomputable def cpgdStep (f ψ : BlockVec E → ℝ) (Q : ∀ i : Fin N, Set (
 theorem cpgdStep_def (f ψ : BlockVec E → ℝ) (Q : ∀ i : Fin N, Set (E i))
     (p : ℕ) (H_psi : Fin N → ℝ) (H_f_seq : ℕ → Fin N → ℝ) (k : ℕ) (x : BlockVec E) :
     cpgdStep f ψ Q p H_psi H_f_seq k x =
-      cpgdInnerState f ψ Q p H_psi H_f_seq k N x := rfl
+      cpgdInnerState f ψ Q p H_psi H_f_seq k N x := by rfl
 
 /-- Sequence `(x_k)_{k ≥ 0}` generated by Algorithm CPGD from starting point `x_0`. -/
 noncomputable def cpgdSeq (f ψ : BlockVec E → ℝ) (Q : ∀ i : Fin N, Set (E i))
@@ -627,13 +634,13 @@ noncomputable def cpgdSeq (f ψ : BlockVec E → ℝ) (Q : ∀ i : Fin N, Set (E
 @[simp]
 theorem cpgdSeq_zero (f ψ : BlockVec E → ℝ) (Q : ∀ i : Fin N, Set (E i))
     (p : ℕ) (H_psi : Fin N → ℝ) (H_f_seq : ℕ → Fin N → ℝ) (x₀ : BlockVec E) :
-    cpgdSeq f ψ Q p H_psi H_f_seq x₀ 0 = x₀ := rfl
+    cpgdSeq f ψ Q p H_psi H_f_seq x₀ 0 = x₀ := by rfl
 
 @[simp]
 theorem cpgdSeq_succ (f ψ : BlockVec E → ℝ) (Q : ∀ i : Fin N, Set (E i))
     (p : ℕ) (H_psi : Fin N → ℝ) (H_f_seq : ℕ → Fin N → ℝ) (x₀ : BlockVec E) (k : ℕ) :
     cpgdSeq f ψ Q p H_psi H_f_seq x₀ (k + 1) =
-      cpgdStep f ψ Q p H_psi H_f_seq k (cpgdSeq f ψ Q p H_psi H_f_seq x₀ k) := rfl
+      cpgdStep f ψ Q p H_psi H_f_seq k (cpgdSeq f ψ Q p H_psi H_f_seq x₀ k) := by rfl
 
 /-- Block-`i` update preserves feasibility `x ∈ Optimization.productSet Q`. -/
 theorem cpgdBlockUpdate_mem_productSet {f ψ : BlockVec E → ℝ} {Q : ∀ i : Fin N, Set (E i)}

@@ -1,5 +1,7 @@
 # Spectrality of Prime Size Tiles (`arXiv:2509.23752v7`)
 
+> This formalization is of v7 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Weiqi Zhou's preprint *"Spectrality of Prime Size Tiles"* (`arXiv:2509.23752v7`, `pspectral.tex`, 2026). All definitions, equations, lemmas, corollaries, and theorems in the `v7` preprint—including Szegedy's periodicity reduction (`lmPeriodicity`), the discrete torus Fourier and cyclic-equivalence lemmas (`lmMinimal`, `lmProj`, `lmEquiv`, `lmDerived`), the simplex construction (`lmSimplex`), the standard basis corollary (`corBasis`), and both main theorems (`thmMain` and `thmMain2`)—are formalized faithfully on canonical `Mathlib` and `PaperLib` carriers and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), zero `sorry`s, and zero megatheorems.
 
 ## Formalization Notes

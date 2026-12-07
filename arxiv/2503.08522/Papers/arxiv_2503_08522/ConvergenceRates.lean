@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lahcen El Bourkhissi, Ion Necoara,
    "Convergence analysis of linearized $\ell_q$ penalty methods for nonconvex optimization with
-   nonlinear equality constraints", arXiv:2503.08522v1, https://arxiv.org/abs/2503.08522.
+   nonlinear equality constraints", arXiv:2503.08522v2, https://arxiv.org/abs/2503.08522.
    Original paper copyright (c) 2025 Lahcen El Bourkhissi, Ion Necoara, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5, see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -68,7 +68,7 @@ circle-constrained trajectory witness in $\mathbb{R}^2$:
 
 ## Source correspondence
 
-Anchored to `TemplBULL.tex` (`arXiv:2503.08522v1`, Subsections
+Anchored to `TemplBULL.tex` (`arXiv:2503.08522v2`, Subsections
 4.2–4.3, lines 605–768; Appendix, lines 1477–1535):
 - Lemma 4.3 (`\label{eq:lemma_2.5}`, lines 607–615; Appendix lines 1477–1510):
   `half_min_mul_critMeasure_le_pseudoCritMeasure`,

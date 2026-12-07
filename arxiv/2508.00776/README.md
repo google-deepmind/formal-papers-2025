@@ -1,5 +1,7 @@
 # From Dynamic Programs to Greedy Algorithms
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Dieter van Melkebeek, *From Dynamic Programs to Greedy Algorithms* (`arXiv:2508.00776`).
 
 All definitions, algorithms, theorems, and non-vacuity witnesses are formalized in `namespace Papers.arxiv_2508_00776` and proved without `sorry` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), covering Sections 1–5 of the paper:
@@ -14,7 +16,7 @@ All definitions, algorithms, theorems, and non-vacuity witnesses are formalized 
 - **Title**: *From Dynamic Programs to Greedy Algorithms*
 - **Author(s)**: Dieter van Melkebeek
 - **Copyright**: Copyright © 2025 Dieter van Melkebeek (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.00776 (`arXiv:2508.00776`)
+- **Source**: https://arxiv.org/abs/2508.00776 (`arXiv:2508.00776v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

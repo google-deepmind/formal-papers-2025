@@ -89,7 +89,7 @@ theorem obj_sentBy_applyOut_ne {P S M V : Type*} [DecidableEq P]
 theorem obj_returned_mono_applyOut {P S M V : Type*} [DecidableEq P]
     (s : ObjectState P S M V) (p : P) (t : ℕ) (out : StepOut P S M V) {q : P} {v : V}
     (h : s.returned q = some v) : (s.applyOut p t out).returned q = some v := by
-  rw [ObjectState.applyOut_returned]
+  rw [ObjectState.applyOut_returned (out := out)]
   by_cases hqp : q = p
   · subst hqp; simp [h]
   · simp [hqp, h]
@@ -496,7 +496,7 @@ theorem obj_propose_agree {P V S M : Type*} [DecidableEq P]
 /-- `objPendingAliveIds` has no duplicate IDs. -/
 theorem objPendingAliveIds_nodup {P S M V : Type*} [DecidableEq P]
     (s : ObjectState P S M V) (Alive : Finset P) : (objPendingAliveIds s Alive).Nodup :=
-  List.Nodup.filter _ List.nodup_range
+  List.Nodup.filter _ (List.nodup_range (n := s.sent.length))
 
 /-- Delivering all `objPendingAliveIds` in two `ObjAliveAgree` states preserves `ObjAliveAgree`. -/
 theorem obj_deliverPendingAlive_agree {P V S M : Type*} [DecidableEq P]

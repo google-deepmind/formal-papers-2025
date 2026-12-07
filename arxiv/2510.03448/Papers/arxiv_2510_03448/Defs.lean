@@ -310,6 +310,7 @@ def var (D : DemandModel N Ω P) (k : Fin N) : ℝ :=
 /-- Definitional unfolding of `DemandModel.var`. -/
 theorem var_def (D : DemandModel N Ω P) (k : Fin N) :
     D.var k = variance (D.demand k) P := by
+  have := D.demand
   rw [var]
 
 /-- The `N × N` covariance matrix `Σ_{ij} = Cov(w_i, w_j)` of the demand vector. -/
@@ -319,6 +320,7 @@ def covMatrix (D : DemandModel N Ω P) : Matrix (Fin N) (Fin N) ℝ :=
 @[simp, grind =]
 theorem covMatrix_apply (D : DemandModel N Ω P) (i j : Fin N) :
     D.covMatrix i j = covariance (D.demand i) (D.demand j) P := by
+  have := D.demand
   rw [covMatrix, Matrix.of_apply]
 
 /-- The diagonal entries of the covariance matrix `Σ` equal the period variances `σ_k²`. -/
@@ -384,6 +386,7 @@ def supportBox (D : DemandModel N Ω P) : Set (Fin N → ℝ) :=
 /-- Membership characterization for `DemandModel.supportBox`. -/
 theorem mem_supportBox_iff (D : DemandModel N Ω P) (w : Fin N → ℝ) :
     w ∈ D.supportBox ↔ ∀ k : Fin N, w k ∈ Icc (D.mean k - D.delta) (D.mean k + D.delta) := by
+  have := D.mean
   rw [supportBox]; rfl
 
 /-- Every sample path `fun k ↦ D.demand k ω` lies in the support box. -/
@@ -531,6 +534,7 @@ def expectedCost {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabili
 theorem expectedCost_def {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     (π : Policy N) (G : ℝ → ℝ) (D : DemandModel N Ω P) (x₀ : ℝ) :
     π.expectedCost G D x₀ = ∑ k : Fin N, ∫ ω, G (π.order x₀ (fun j ↦ D.demand j ω) k) ∂P := by
+  have := D.demand
   rw [expectedCost]
 
 /-- A policy `π` is feasible from initial state `x₀ ≥ 0` under demand model `D` if it maintains
@@ -544,6 +548,7 @@ def IsFeasible {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbability
 theorem isFeasible_iff {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     (π : Policy N) (D : DemandModel N Ω P) (x₀ : ℝ) :
     π.IsFeasible D x₀ ↔ ∀ w ∈ D.supportBox, ∀ m : Fin (N + 1), 0 ≤ π.state x₀ w m := by
+  have := D.mean
   rw [IsFeasible]
 
 /-- A feasible policy produces nonnegative orders along every support-box demand realization. -/
@@ -610,6 +615,7 @@ theorem isOptimal_iff {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProb
         ∀ π : Policy N, π.IsFeasible D x₀ →
           (∀ k : Fin N, Integrable (fun ω ↦ G (π.order x₀ (fun j ↦ D.demand j ω) k)) P) →
           πstar.expectedCost G D x₀ ≤ π.expectedCost G D x₀ := by
+  have := D.demand
   rw [IsOptimal]
 
 /-- An optimal policy is feasible. -/
@@ -650,6 +656,7 @@ theorem optimalExpectedCost_def {N : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P :
       sInf ((fun π : Policy N ↦ π.expectedCost G D x₀) ''
         {π : Policy N | π.IsFeasible D x₀ ∧
           ∀ k : Fin N, Integrable (fun ω ↦ G (π.order x₀ (fun j ↦ D.demand j ω) k)) P}) := by
+  have := D.demand
   rw [optimalExpectedCost]
 
 /-- Every admissible policy's expected cost is bounded below by `0` when `G` satisfies

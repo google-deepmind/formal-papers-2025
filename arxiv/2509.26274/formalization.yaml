@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2509.26274"
     source_category: "arxiv"
     arxiv: "2509.26274"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     doi: "10.1016/j.jcp.2026.114885"
     venue: "J. Comput. Phys. 559, 114885 (2026)"
 

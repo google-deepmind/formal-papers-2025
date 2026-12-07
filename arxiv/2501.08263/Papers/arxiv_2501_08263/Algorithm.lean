@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 # PEARL-SGD Algorithm, Stochastic Variance Assumption, and Adaptedness
 
 This module formalizes deterministic and stochastic `PEARL-SGD` (Algorithm 1 of
-Yoon–Choudhury–Loizou, `arXiv:2501.08263v1`), the bounded-variance oracle assumption `(BV)` along
+Yoon–Choudhury–Loizou, `arXiv:2501.08263v2`), the bounded-variance oracle assumption `(BV)` along
 a discrete filtration `ℱ`, and the adaptedness and `L²`-integrability of `PEARL-SGD` iterates.
 
 ## Main declarations

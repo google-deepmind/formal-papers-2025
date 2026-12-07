@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from: Kai
    Liang, "Solving Tiling Enumeration Problems by Tensor Network Contractions", arXiv:2503.17698
-   (v1), https://arxiv.org/abs/2503.17698. Original paper copyright (c) 2026 the author(s),
+   (v4), https://arxiv.org/abs/2503.17698. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 This module formalizes non-boundary bond graphs `glueGraph`, connected-component partitions
 `wangTilingFinpartition`, irreducible Wang tilings `IrreducibleWangTiling`, the partition-gluing
 bijection `regionWangTilingEquivFinpartition`, weighted and unweighted Wang decompositions, and the
-master general-region enumeration theorem under standard Lean axioms (`arXiv:2503.17698v1`,
+master general-region enumeration theorem under standard Lean axioms (`arXiv:2503.17698v4`,
 Section 4).
 
 ## Main declarations
@@ -35,7 +35,7 @@ Section 4).
 
 ## Source correspondence
 
-* `TilEnumbyTNC_prepv1.tex` (`arXiv:2503.17698v1`):
+* `TilEnumbyTNC_prepv1.tex` (`arXiv:2503.17698v4`):
   Section 4 (lines 1013–1046 and 1210–1215).
 
 ## Formalization Notes

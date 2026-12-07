@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikolaos Bousias, Stefanos Pertigkiozoglou,
    Kostas Daniilidis, George Pappas, "Symmetries-enhanced Multi-Agent Reinforcement Learning",
-   arXiv:2501.01136 (v1), https://arxiv.org/abs/2501.01136. Original paper copyright (c) 2025
+   arXiv:2501.01136 (v2), https://arxiv.org/abs/2501.01136. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 # Preliminaries, Multi-Robot Control Problem, and Equivariant Problem Definitions
 
 Foundational definitions and preliminary propositions for Bousias, Pertigkiozoglou, Daniilidis,
-and Pappas, *Symmetries-enhanced Multi-Agent Reinforcement Learning* (`arXiv:2501.01136v1`),
+and Pappas, *Symmetries-enhanced Multi-Agent Reinforcement Learning* (`arXiv:2501.01136v2`),
 covering Section 2 (`files/Preliminaries.tex`) and the core symmetry definitions of Section 3
 (`files/DynamicalSystemSymmetries.tex:1-27`) under standard Lean axioms:
 
@@ -71,7 +71,7 @@ covering Section 2 (`files/Preliminaries.tex`) and the core symmetry definitions
 
 ## Source correspondence
 
-Corresponds to `arXiv:2501.01136v1`:
+Corresponds to `arXiv:2501.01136v2`:
 * `files/Preliminaries.tex:5-21` (`\label{definitioin:group_action}` and equivariance):
   `IsGroupActionMap`, `actionOrbit`, `IsEquivariant`, `IsInvariant`.
 * `files/Preliminaries.tex:45-50`: `SmoothVectorField`, `IsFreeAction`, `IsTransitiveAction`,

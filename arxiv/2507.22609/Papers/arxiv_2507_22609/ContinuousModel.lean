@@ -64,7 +64,7 @@ Structural theory for the continuous-time replicator ODE system
 
 ## Source correspondence
 
-- Paper: `arXiv:2507.22609v2` (Section 1, Section 2, and Section 4.1).
+- Paper: `arXiv:2507.22609v1` (Section 1, Section 2, and Section 4.1).
 - Replicator system `\label{eq:replicator}`, and excess fitness
   `\label{eq:F_defn}` (note: the compiled formula at `\label{eq:F_defn}` writes
   `\sum_{j=1}^N x_j f_j(\xi)` where `\xi` is intended; formalized here as
@@ -86,7 +86,7 @@ Structural theory for the continuous-time replicator ODE system
 
 ## Formalization Notes
 
-At `arXiv:2507.22609v2` (`main.tex` line 380), `F_i(\xi)` contains a
+At `arXiv:2507.22609v1` (`main.tex` line 380), `F_i(\xi)` contains a
 typographical `x_j` for `\xi_j` inside the sum; `Papers.arxiv_2507_22609.replicatorExcess` uses
 `\xi_j`.
 -/

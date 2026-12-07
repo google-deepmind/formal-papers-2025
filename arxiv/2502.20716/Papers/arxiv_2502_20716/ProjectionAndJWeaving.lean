@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Avinash Bhardwaj, Animesh Bhandari, "Study
-   of weaving frames in Krein spaces", arXiv:2502.20716, https://arxiv.org/abs/2502.20716, DOI:
+   of weaving frames in Krein spaces", arXiv:2502.20716v1, https://arxiv.org/abs/2502.20716, DOI:
    https://doi.org/10.4153/S0008439525101264. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -10,33 +10,28 @@ module
    original authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.InnerProductSpace.PositivePerturbation
 public import PaperLib.Analysis.InnerProductSpace.WeavingFrame
 
 /-!
-# Orthogonal Projections and $J$-Weaving Frames (Section 2, Part 2)
+# Orthogonal Projections and Krein Weaving Characterization (Section 2, Part 2)
 
-Formalization of the second part of Section 2 of Avinash Bhardwaj and Animesh Bhandari,
-*Study of weaving frames in Krein spaces*, under standard Lean axioms:
+Formalization of closed index-subset spans (`closedSpanOn`) and Theorem 2.11 of Avinash Bhardwaj
+and Animesh Bhandari, *Study of weaving frames in Krein spaces* (`arXiv:2502.20716v1`,
+*Can. Math. Bull.* 69 (2026), 456–471), under standard Lean axioms (`J`-frames and `J`-weaving
+frames from Definition 2.12 through Theorem 2.18 are formalized in
+`Papers.arxiv_2502_20716.JWeaving`):
 
 - **Theorem 2.11** (`theorem_2_11_forward`, `theorem_2_11_converse`,
-  `theorem_2_11_counterexample_proj_restriction`): orthogonal-projection characterization of
-  Krein weaving frames onto `K_σ := kreinOrthogonal J (closedSpanOn 𝕜 z σ)` and
-  `(closedSpanOn 𝕜 z σ)ᗮ`, sharp converse under uniform subspace frame bounds, and a finite
-  counterexample in `(ℂ², diag(1, -1))` showing `P (z' 1) ∉ closedSpanOn ℂ z' σᶜ`.
-- **Definition 2.12 & Remark 2.13** (`posSynthesisRange`, `negSynthesisRange`, `isJFrame_iff`,
-  `remark_2_13_span_le_pos`, `remark_2_13_span_le_neg`, `remark_2_13_range_synthesis_eq_sup`):
-  `$J$-frames` and the positive/negative synthesis range decomposition.
-- **Definition 2.14, Example 2.15 & Example 2.16** (`areJWeavingFrames_iff`,
-  `areJWeavingFrames_sup_eq_top`, `example_2_15`, `example_2_16`): `$J$-weaving frames`,
-  positive/negative closed-span direct-sum decomposition, a `(2, 1)`-signature `$J$-weaving`
-  pair in `ℝ³`, and a `(2, 1)`-signature Krein weaving pair in `ℂ³` that fails to be `$J$-weaving`.
-- **Proposition 2.17 & Theorem 2.18** (`proposition_2_17`, `theorem_2_18`): subspace Krein-form
-  frame bounds on `closedSpanOn 𝕜 w (kreinPosSet J w)` and `closedSpanOn 𝕜 w (kreinNegSet J w)`,
-  and equivalence with `$J$-weaving` under `$J$-nondegeneracy`.
+  `theorem_2_11_converse_orth`, `theorem_2_11_counterexample_proj_restriction`,
+  `theorem_2_11_counterexample_orth_proj_restriction`, `theorem_2_11_counterexample_converse`,
+  `theorem_2_11_hZ_not_necessary`): orthogonal-projection characterization of Krein weaving frames
+  onto `K_σ := kreinOrthogonal J (closedSpanOn 𝕜 z σ)` and `(closedSpanOn 𝕜 z σ)ᗮ`, sharp
+  converse under uniform subspace frame bounds, finite counterexamples in `(ℂ², diag(1, -1))`
+  showing `P (z' 1) ∉ closedSpanOn ℂ z' σᶜ`, an infinite-dimensional counterexample showing the
+  literal converse `(2) ⇒ (1)` fails even when `Z_σᗮ ≤ Z_{σᶜ}`, and non-necessity of `hZ`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter Set Topology ContinuousLinearMap InnerProductSpace
@@ -44,7 +39,7 @@ open scoped InnerProductSpace ENNReal NNReal ComplexConjugate lp
 
 namespace Papers.arxiv_2502_20716
 
-/-! ### Series and closed-range helpers -/
+/-! ### Series helpers -/
 section Helpers
 
 variable {ι : Type*}
@@ -75,51 +70,6 @@ private lemma tsum_subtype_le_of_nonneg {f : ι → ℝ} (hf : Summable f)
   · simp [hi]
   · simp [hi, hnn i]
 
-private lemma surjective_adjoint_bounded_below {𝕜 E F : Type*} [RCLike 𝕜]
-    [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [CompleteSpace E]
-    [NormedAddCommGroup F] [InnerProductSpace 𝕜 F] [CompleteSpace F]
-    (U : E →L[𝕜] F) (hsurj : Function.Surjective U) :
-    ∃ α > 0, ∀ x : F, α * ‖x‖ ^ 2 ≤ ‖U.adjoint x‖ ^ 2 := by
-  let kerU : Submodule 𝕜 E := LinearMap.ker (U : E →ₗ[𝕜] F)
-  have hcomp_ker : CompleteSpace ↥kerU := U.isClosed_ker.completeSpace_coe
-  have : kerU.HasOrthogonalProjection :=
-    @Submodule.HasOrthogonalProjection.ofCompleteSpace 𝕜 _ _ _ _ kerU hcomp_ker
-  let U₀ : kerUᗮ →L[𝕜] F := U.comp kerUᗮ.subtypeL
-  have hU₀_inj : Function.Injective U₀ := by
-    change Function.Injective (U₀ : kerUᗮ →ₗ[𝕜] F)
-    rw [← LinearMap.ker_eq_bot, eq_bot_iff]; intro c hc_ker
-    rw [LinearMap.mem_ker] at hc_ker
-    have hmem : (c : E) ∈ kerU ⊓ kerUᗮ := ⟨hc_ker, c.2⟩
-    rw [Submodule.inf_orthogonal_eq_bot] at hmem
-    exact (Submodule.mem_bot 𝕜).mpr (Subtype.ext ((Submodule.mem_bot 𝕜).mp hmem))
-  have hU₀_surj : Function.Surjective U₀ := fun x ↦ by
-    obtain ⟨c, rfl⟩ := hsurj x
-    obtain ⟨y, hy, z, hz, rfl⟩ := Submodule.exists_add_mem_mem_orthogonal (K := kerU) c
-    refine ⟨⟨z, hz⟩, ?_⟩
-    change U z = U (y + z)
-    rw [map_add, show U y = 0 from hy, zero_add]
-  let eU : kerUᗮ ≃L[𝕜] F := ContinuousLinearEquiv.ofBijective U₀
-    (LinearMap.ker_eq_bot.mpr hU₀_inj) (LinearMap.range_eq_top.mpr hU₀_surj)
-  let C : ℝ := ‖(eU.symm : F →L[𝕜] kerUᗮ)‖ + 1
-  have hC_pos : 0 < C := by positivity [norm_nonneg (eU.symm : F →L[𝕜] kerUᗮ)]
-  refine ⟨(C ^ 2)⁻¹, inv_pos.mpr (sq_pos_of_pos hC_pos), fun x ↦ ?_⟩
-  let c : E := (eU.symm x : E)
-  have hc_le : ‖c‖ ≤ C * ‖x‖ :=
-    ((eU.symm : F →L[𝕜] kerUᗮ).le_opNorm x).trans
-      (mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg x))
-  have hsq1 : ‖x‖ ^ 2 ≤ ‖c‖ * ‖U.adjoint x‖ := by
-    calc ‖x‖ ^ 2 = RCLike.re ⟪x, x⟫_𝕜 := (inner_self_eq_norm_sq x).symm
-      _ = RCLike.re ⟪U c, x⟫_𝕜 := by rw [show U c = x from eU.apply_symm_apply x]
-      _ = RCLike.re ⟪c, U.adjoint x⟫_𝕜 := by rw [U.adjoint_inner_right]
-      _ ≤ ‖c‖ * ‖U.adjoint x‖ := (RCLike.re_le_norm _).trans (norm_inner_le_norm _ _)
-  by_cases hx0 : x = 0
-  · simp [hx0]
-  have hlin : ‖x‖ ≤ C * ‖U.adjoint x‖ := by
-    have h1 : ‖x‖ * ‖x‖ ≤ ‖x‖ * (C * ‖U.adjoint x‖) := by
-      have := hsq1.trans (mul_le_mul_of_nonneg_right hc_le (norm_nonneg _)); linarith [sq ‖x‖]
-    exact le_of_mul_le_mul_left h1 (norm_pos_iff.mpr hx0)
-  exact (inv_mul_le_iff₀ (sq_pos_of_pos hC_pos)).mpr
-    ((pow_le_pow_left₀ (norm_nonneg x) hlin 2).trans_eq (mul_pow _ _ 2))
 end Helpers
 
 /-! ### Closed linear span on index subsets and Krein-orthogonal complements -/
@@ -129,7 +79,7 @@ variable {𝕜 K ι : Type*} [RCLike 𝕜] [NormedAddCommGroup K] [InnerProductS
 
 variable (𝕜) in
 /-- Topological closure of the `𝕜`-linear span of `{z i | i ∈ σ}` in `K`. -/
-def closedSpanOn (z : ι → K) (σ : Set ι) : Submodule 𝕜 K :=
+@[expose] def closedSpanOn (z : ι → K) (σ : Set ι) : Submodule 𝕜 K :=
   (Submodule.span 𝕜 (z '' σ)).topologicalClosure
 
 theorem closedSpanOn_def (z : ι → K) (σ : Set ι) :
@@ -452,6 +402,48 @@ theorem theorem_2_11_converse {J : K →L[𝕜] K} (hJ : IsFundamentalSymmetry J
     exact (mul_le_mul_of_nonneg_right (min_le_right _ _) (sq_nonneg _)).trans
       (hlow2.trans (le_add_of_nonneg_left hnonneg_s))
 
+/-- **Theorem 2.11 (Sharp converse via `Z_σᗮ`)**: equivalent form of `theorem_2_11_converse`
+stated directly in terms of the orthogonal projection onto `Z_σᗮ := (closedSpanOn 𝕜 z σ)ᗮ`. -/
+theorem theorem_2_11_converse_orth {J : K →L[𝕜] K} (hJ : IsFundamentalSymmetry J)
+    {z z' : ι → K} {B₁ B₂ : ℝ}
+    (hz : IsBesselFamily 𝕜 z B₁) (hz' : IsBesselFamily 𝕜 z' B₂)
+    {α₁ β₁ α₂ β₂ : ℝ}
+    (hZ : ∀ σ : Set ι,
+      IsHilbertFrame 𝕜
+        (fun i : ↑σ ↦ (⟨z i, mem_closedSpanOn_of_mem i.2⟩ : closedSpanOn 𝕜 z σ)) α₁ β₁)
+    (hZ_orth : ∀ σ : Set ι,
+      let Z_σ : Submodule 𝕜 K := closedSpanOn 𝕜 z σ
+      have : Z_σᗮ.HasOrthogonalProjection :=
+        @Submodule.HasOrthogonalProjection.ofCompleteSpace 𝕜 _ _ _ _ Z_σᗮ
+          Z_σ.isClosed_orthogonal.completeSpace_coe
+      IsHilbertFrame 𝕜 (fun i : ↑σᶜ ↦ Z_σᗮ.orthogonalProjectionOnto (z' i)) α₂ β₂) :
+    AreKreinWeavingFrames J z z' := by
+  refine theorem_2_11_converse (α₂ := α₂) (β₂ := β₂) hJ hz hz' hZ fun σ ↦ ?_
+  dsimp only
+  let Z_σ : Submodule 𝕜 K := closedSpanOn 𝕜 z σ
+  let K_σ : Submodule 𝕜 K := kreinOrthogonal J Z_σ
+  have : Z_σᗮ.HasOrthogonalProjection :=
+    @Submodule.HasOrthogonalProjection.ofCompleteSpace 𝕜 _ _ _ _ Z_σᗮ
+      Z_σ.isClosed_orthogonal.completeSpace_coe
+  have : K_σ.HasOrthogonalProjection :=
+    @Submodule.HasOrthogonalProjection.ofCompleteSpace 𝕜 _ _ _ _ K_σ
+      (isClosed_kreinOrthogonal hJ Z_σ).completeSpace_coe
+  obtain ⟨hα₂, hαβ₂, hframe⟩ := isHilbertFrame_iff.mp (hZ_orth σ)
+  rw [isHilbertFrame_iff]
+  refine ⟨hα₂, hαβ₂, fun u ↦ ?_⟩
+  have hJu : J (u : K) ∈ Z_σᗮ := by
+    rw [Submodule.mem_orthogonal]
+    intro y hy
+    have hu_orth : kreinInner J (u : K) y = 0 := u.2 y hy
+    rw [kreinInner_apply, hJ.inner_left] at hu_orth
+    exact hu_orth
+  let v : Z_σᗮ := ⟨J (u : K), hJu⟩
+  have hv_norm : ‖v‖ = ‖u‖ := hJ.norm_map (u : K)
+  have hframe_v := hframe v
+  simp_rw [Submodule.inner_orthogonalProjectionOnto_eq_of_mem_right, hv_norm] at hframe_v
+  simp_rw [Submodule.inner_orthogonalProjectionOnto_eq_of_mem_right, hJ.inner_left]
+  exact hframe_v
+
 /-- First family `[(1, 0), (0, 1)]` in `EuclideanSpace ℂ (Fin 2)` for the Theorem 2.11
 projection-restriction counterexample. -/
 def thm211CounterZ : Fin 2 → EuclideanSpace ℂ (Fin 2)
@@ -551,933 +543,407 @@ theorem theorem_2_11_counterexample_proj_restriction :
       simpa [e₁, thm211CounterZ'] using congrArg (fun v : EuclideanSpace ℂ (Fin 2) ↦ v 1) hc
     rw [mul_one] at hc0 hc1
     exact one_ne_zero (hc1.symm.trans hc0)
-end Theorem211
 
-/-! ### Definition 2.12 and Remark 2.13: $J$-frames and positive/negative synthesis ranges -/
-section Def212AndRem213
+/-- **Theorem 2.11 (Literal `Z_σᗮ` counterexample to `P|_{Z_{σᶜ}}` projection claim)**:
+for the same Krein weaving pair `thm211CounterZ`, `thm211CounterZ'` and `σ = {0}`,
+the literal orthogonal projection `P = Z_σᗮ.orthogonalProjectionOnto` satisfies
+`P (z' 1) ∉ Z_{σᶜ}` and `¬ (Z_σᗮ ≤ Z_{σᶜ})`. -/
+theorem theorem_2_11_counterexample_orth_proj_restriction :
+    AreKreinWeavingFrames kreinDiagFinTwoComplex thm211CounterZ thm211CounterZ' ∧
+      let σ : Set (Fin 2) := {0}
+      let Z_σ : Submodule ℂ (EuclideanSpace ℂ (Fin 2)) := closedSpanOn ℂ thm211CounterZ σ
+      have : Z_σᗮ.HasOrthogonalProjection :=
+        @Submodule.HasOrthogonalProjection.ofCompleteSpace ℂ _ _ _ _ Z_σᗮ
+          Z_σ.isClosed_orthogonal.completeSpace_coe
+      (Z_σᗮ.orthogonalProjectionOnto (thm211CounterZ' 1) : EuclideanSpace ℂ (Fin 2)) ∉
+          closedSpanOn ℂ thm211CounterZ' σᶜ ∧
+        ¬ (Z_σᗮ ≤ closedSpanOn ℂ thm211CounterZ' σᶜ) := by
+  refine ⟨theorem_2_11_counterexample_proj_restriction.1, ?_⟩
+  intro σ Z_σ _
+  let e₁ : EuclideanSpace ℂ (Fin 2) := WithLp.toLp 2 ![0, 1]
+  have he₁_orth : e₁ ∈ Z_σᗮ := by
+    rw [Submodule.mem_orthogonal]
+    intro y hy
+    have hcl_eq : Z_σ = Submodule.span ℂ {thm211CounterZ 0} := by
+      have himg : thm211CounterZ '' σ = {thm211CounterZ 0} := by
+        ext v; simp [σ]
+      simp only [Z_σ, closedSpanOn, himg]
+      exact (Submodule.isClosed_of_finiteDimensional _).submodule_topologicalClosure_eq
+    rw [hcl_eq, Submodule.mem_span_singleton] at hy
+    obtain ⟨c, rfl⟩ := hy
+    simp [e₁, thm211CounterZ, PiLp.inner_apply, Fin.sum_univ_two]
+  have hdiff_orth : thm211CounterZ' 1 - e₁ ∈ Z_σᗮᗮ := by
+    rw [Submodule.orthogonal_orthogonal]
+    have he0_mem : thm211CounterZ 0 ∈ Z_σ := mem_closedSpanOn_of_mem (by simp [σ])
+    have heq : thm211CounterZ' 1 - e₁ = thm211CounterZ 0 := by
+      ext i; fin_cases i <;> simp [e₁, thm211CounterZ, thm211CounterZ']
+    rwa [heq]
+  have hproj :
+      (Z_σᗮ.orthogonalProjectionOnto (thm211CounterZ' 1) : EuclideanSpace ℂ (Fin 2)) = e₁ := by
+    have hdecomp : thm211CounterZ' 1 = e₁ + (thm211CounterZ' 1 - e₁) := (add_sub_cancel _ _).symm
+    have h1 : Z_σᗮ.orthogonalProjectionOnto (thm211CounterZ' 1) = ⟨e₁, he₁_orth⟩ := by
+      rw [hdecomp, map_add, Submodule.orthogonalProjectionOnto_apply_of_mem_orthogonal hdiff_orth,
+        add_zero]
+      exact Submodule.orthogonalProjectionOnto_mem_subspace_eq_self ⟨e₁, he₁_orth⟩
+    exact congrArg Subtype.val h1
+  have he₁_notMem : e₁ ∉ closedSpanOn ℂ thm211CounterZ' σᶜ := by
+    intro hmem
+    have hcl_eq : closedSpanOn ℂ thm211CounterZ' σᶜ = Submodule.span ℂ {thm211CounterZ' 1} := by
+      have himg : thm211CounterZ' '' σᶜ = {thm211CounterZ' 1} := by
+        ext y; simp only [Set.mem_image, Set.mem_compl_iff, Set.mem_singleton_iff, σ]
+        exact ⟨fun ⟨i, hi, hy⟩ ↦ by fin_cases i <;> simp_all,
+          fun hy ↦ ⟨1, by simp, hy.symm⟩⟩
+      simp only [closedSpanOn, himg]
+      exact (Submodule.isClosed_of_finiteDimensional _).submodule_topologicalClosure_eq
+    rw [hcl_eq, Submodule.mem_span_singleton] at hmem
+    obtain ⟨c, hc⟩ := hmem
+    have hc0 : c * 1 = 0 := by
+      simpa [e₁, thm211CounterZ'] using congrArg (fun v : EuclideanSpace ℂ (Fin 2) ↦ v 0) hc
+    have hc1 : c * 1 = 1 := by
+      simpa [e₁, thm211CounterZ'] using congrArg (fun v : EuclideanSpace ℂ (Fin 2) ↦ v 1) hc
+    rw [mul_one] at hc0 hc1
+    exact one_ne_zero (hc1.symm.trans hc0)
+  refine ⟨?_, fun hle ↦ he₁_notMem (hle he₁_orth)⟩
+  rwa [hproj]
 
-variable {𝕜 K ι : Type*} [RCLike 𝕜] [NormedAddCommGroup K] [InnerProductSpace 𝕜 K] [CompleteSpace K]
+/-- Complex `ℓ²(ℕ, ℂ)` space for the infinite-dimensional Theorem 2.11 counterexamples. -/
+abbrev EllTwoComplex211 := lp (fun _ : ℕ ↦ ℂ) 2
 
-/-- Range `R(T_z P_+)` of the synthesis operator of a Bessel family `z` restricted to the
-nonnegative index set `kreinPosSet J z` (Remark 2.13). -/
-def posSynthesisRange (J : K →L[𝕜] K) {z : ι → K} {B : ℝ}
-    (hz : IsBesselFamily 𝕜 z B) : Submodule 𝕜 K :=
-  LinearMap.range ((hz.synthesisCLM.comp (lpIndicatorProj 𝕜 (kreinPosSet J z))) :
-    lp (fun _ : ι ↦ 𝕜) 2 →ₗ[𝕜] K)
-
-/-- Range `R(T_z P_-)` of the synthesis operator of a Bessel family `z` restricted to the
-negative index set `kreinNegSet J z` (Remark 2.13). -/
-def negSynthesisRange (J : K →L[𝕜] K) {z : ι → K} {B : ℝ}
-    (hz : IsBesselFamily 𝕜 z B) : Submodule 𝕜 K :=
-  LinearMap.range ((hz.synthesisCLM.comp (lpIndicatorProj 𝕜 (kreinNegSet J z))) :
-    lp (fun _ : ι ↦ 𝕜) 2 →ₗ[𝕜] K)
-
-/-- **Definition 2.12**: characterization of `$J$-frames` in terms of `posSynthesisRange` and
-`negSynthesisRange`. -/
-theorem isJFrame_iff {J : K →L[𝕜] K} {z : ι → K} :
-    IsJFrame J z ↔
-      ∃ (B : ℝ) (hz : IsBesselFamily 𝕜 z B),
-        IsMaxUniformlyKreinPos J (posSynthesisRange J hz) ∧
-        IsMaxUniformlyKreinNeg J (negSynthesisRange J hz) :=
-  InnerProductSpace.isJFrame_iff
-
-private lemma span_le_range_synthesis_indicator {z : ι → K} {B : ℝ}
-    (hz : IsBesselFamily 𝕜 z B) (S : Set ι) :
-    Submodule.span 𝕜 (z '' S) ≤
-      LinearMap.range ((hz.synthesisCLM.comp (lpIndicatorProj 𝕜 S)) :
-        lp (fun _ : ι ↦ 𝕜) 2 →ₗ[𝕜] K) := by
-  classical
-  rw [Submodule.span_le]
-  rintro _ ⟨i, hi, rfl⟩
-  refine ⟨lp.single 2 i (1 : 𝕜), ?_⟩
-  change hz.synthesisCLM (lpIndicatorProj 𝕜 S (lp.single 2 i (1 : 𝕜))) = z i
-  rw [lpIndicatorProj_single_of_mem 𝕜 hi (1 : 𝕜), hz.synthesisCLM_single, one_smul]
-
-private lemma topClosure_range_synthesis_indicator {z : ι → K} {B : ℝ}
-    (hz : IsBesselFamily 𝕜 z B) (S : Set ι) :
-    (LinearMap.range ((hz.synthesisCLM.comp (lpIndicatorProj 𝕜 S)) :
-      lp (fun _ : ι ↦ 𝕜) 2 →ₗ[𝕜] K)).topologicalClosure = closedSpanOn 𝕜 z S := by
-  apply le_antisymm
-  · refine (LinearMap.range ((hz.synthesisCLM.comp (lpIndicatorProj 𝕜 S)) :
-      lp (fun _ : ι ↦ 𝕜) 2 →ₗ[𝕜] K)).topologicalClosure_minimal ?_
-      (isClosed_closedSpanOn z S)
-    rintro _ ⟨c, rfl⟩
-    change hz.synthesisCLM (lpIndicatorProj 𝕜 S c) ∈ closedSpanOn 𝕜 z S
-    have hsum := hz.hasSum_synthesisCLM (lpIndicatorProj 𝕜 S c)
-    refine (isClosed_closedSpanOn z S).mem_of_tendsto hsum (Eventually.of_forall fun s ↦ ?_)
-    refine Submodule.sum_mem _ fun i _ ↦ ?_
-    by_cases hi : i ∈ S
-    · exact Submodule.smul_mem _ _ (mem_closedSpanOn_of_mem hi)
-    · simp [lpIndicatorProj_apply_of_notMem 𝕜 c hi]
-  · exact Submodule.topologicalClosure_mono (span_le_range_synthesis_indicator hz S)
-
-/-- **Remark 2.13 (Positive component)**: `span {z_i | i ∈ σ_+} ≤ R(T_z P_+)` and
-`closure R(T_z P_+) = closedSpanOn 𝕜 z (kreinPosSet J z)`. -/
-theorem remark_2_13_span_le_pos (J : K →L[𝕜] K) {z : ι → K} {B : ℝ}
-    (hz : IsBesselFamily 𝕜 z B) :
-    Submodule.span 𝕜 (z '' kreinPosSet J z) ≤ posSynthesisRange J hz ∧
-      (posSynthesisRange J hz).topologicalClosure = closedSpanOn 𝕜 z (kreinPosSet J z) :=
-  ⟨span_le_range_synthesis_indicator hz (kreinPosSet J z),
-    topClosure_range_synthesis_indicator hz (kreinPosSet J z)⟩
-
-/-- **Remark 2.13 (Negative component)**: `span {z_i | i ∈ σ_-} ≤ R(T_z P_-)` and
-`closure R(T_z P_-) = closedSpanOn 𝕜 z (kreinNegSet J z)`. -/
-theorem remark_2_13_span_le_neg (J : K →L[𝕜] K) {z : ι → K} {B : ℝ}
-    (hz : IsBesselFamily 𝕜 z B) :
-    Submodule.span 𝕜 (z '' kreinNegSet J z) ≤ negSynthesisRange J hz ∧
-      (negSynthesisRange J hz).topologicalClosure = closedSpanOn 𝕜 z (kreinNegSet J z) :=
-  ⟨span_le_range_synthesis_indicator hz (kreinNegSet J z),
-    topClosure_range_synthesis_indicator hz (kreinNegSet J z)⟩
-
-/-- **Remark 2.13 (Synthesis range sum)**: `R(T_z) = R(T_z P_+) ⊔ R(T_z P_-)`. -/
-theorem remark_2_13_range_synthesis_eq_sup (J : K →L[𝕜] K) {z : ι → K} {B : ℝ}
-    (hz : IsBesselFamily 𝕜 z B) :
-    LinearMap.range (hz.synthesisCLM : lp (fun _ : ι ↦ 𝕜) 2 →ₗ[𝕜] K) =
-      posSynthesisRange J hz ⊔ negSynthesisRange J hz := by
-  apply le_antisymm
-  · rintro _ ⟨c, rfl⟩
-    have hsplit := DFunLike.congr_fun (lpIndicatorProj_add_compl 𝕜 (kreinPosSet J z)) c
-    rw [add_apply, id_apply, compl_kreinPosSet] at hsplit
-    have hvec : hz.synthesisCLM c =
-        hz.synthesisCLM (lpIndicatorProj 𝕜 (kreinPosSet J z) c) +
-          hz.synthesisCLM (lpIndicatorProj 𝕜 (kreinNegSet J z) c) := by
-      rw [← map_add, hsplit]
-    change hz.synthesisCLM c ∈ posSynthesisRange J hz ⊔ negSynthesisRange J hz
-    rw [hvec]
-    exact Submodule.add_mem_sup ⟨c, rfl⟩ ⟨c, rfl⟩
-  · refine sup_le ?_ ?_
-    · rintro _ ⟨c, rfl⟩; exact ⟨lpIndicatorProj 𝕜 (kreinPosSet J z) c, rfl⟩
-    · rintro _ ⟨c, rfl⟩; exact ⟨lpIndicatorProj 𝕜 (kreinNegSet J z) c, rfl⟩
-end Def212AndRem213
-
-/-! ### Definition 2.14, Example 2.15, and Example 2.16: $J$-weaving frames -/
-section Def214AndExamples
-
-variable {𝕜 K ι : Type*} [RCLike 𝕜] [NormedAddCommGroup K] [InnerProductSpace 𝕜 K] [CompleteSpace K]
-
-/-- **Definition 2.14**: characterization of `$J$-weaving frames`. -/
-theorem areJWeavingFrames_iff {J : K →L[𝕜] K} {z z' : ι → K} :
-    AreJWeavingFrames J z z' ↔ ∀ σ : Set ι, IsJFrame J (weaveFamily σ z z') :=
-  InnerProductSpace.areJWeavingFrames_iff
-
-/-- **Definition 2.14 (Subspace decomposition)**: if `z` and `z'` are `$J$-weaving frames` for
-`(K, J)`, then for every `σ : Set ι` with `w := weaveFamily σ z z'`,
-`closedSpanOn 𝕜 w (kreinPosSet J w) ⊔ closedSpanOn 𝕜 w (kreinNegSet J w) = ⊤`. -/
-theorem areJWeavingFrames_sup_eq_top {J : K →L[𝕜] K} (hJ : IsFundamentalSymmetry J)
-    {z z' : ι → K} (hw : AreJWeavingFrames J z z') (σ : Set ι) :
-    let w := weaveFamily σ z z'
-    closedSpanOn 𝕜 w (kreinPosSet J w) ⊔ closedSpanOn 𝕜 w (kreinNegSet J w) = ⊤ := by
-  intro w
-  obtain ⟨B, hwB, hpos, hneg⟩ := isJFrame_iff.mp (hw σ)
-  have hpos_eq : closedSpanOn 𝕜 w (kreinPosSet J w) = posSynthesisRange J hwB := by
-    rw [← (remark_2_13_span_le_pos J hwB).2]
-    exact hpos.isClosed.submodule_topologicalClosure_eq
-  have hneg_eq : closedSpanOn 𝕜 w (kreinNegSet J w) = negSynthesisRange J hwB := by
-    rw [← (remark_2_13_span_le_neg J hwB).2]
-    exact hneg.isClosed.submodule_topologicalClosure_eq
-  rw [hpos_eq, hneg_eq]
-  exact hJ.sup_eq_top_of_isMaxUniformlyKreinPos_isMaxUniformlyKreinNeg hpos hneg
-
-/-- First frame of Example 2.15 in `(EuclideanSpace ℝ (Fin 3), kreinDiagFinThreeReal)`, obtained
-from the paper's `diag(1, -1, 1)` vectors via the signature-preserving coordinate swap
-`(x₁, x₂, x₃) ↦ (x₁, x₃, x₂)`. -/
-def ex215Z : Fin 3 → EuclideanSpace ℝ (Fin 3)
-  | 0 => WithLp.toLp 2 ![100 / 216, 0, 0]
-  | 1 => WithLp.toLp 2 ![0, 200 / 217, 0]
-  | 2 => WithLp.toLp 2 ![0, 0, 100 / 218]
-
-/-- Second frame of Example 2.15 in `(EuclideanSpace ℝ (Fin 3), kreinDiagFinThreeReal)`. -/
-def ex215Z' : Fin 3 → EuclideanSpace ℝ (Fin 3)
-  | 0 => WithLp.toLp 2 ![100 / √2, 101 / √2, 0]
-  | 1 => WithLp.toLp 2 ![102 / √3, 103 / √2, 0]
-  | 2 => WithLp.toLp 2 ![0, 0, 100 / 219]
-
-/-- **Example 2.15**: `ex215Z` and `ex215Z'` are `$J$-weaving frames` for
-`(EuclideanSpace ℝ (Fin 3), kreinDiagFinThreeReal)`. -/
-theorem example_2_15 :
-    AreJWeavingFrames kreinDiagFinThreeReal ex215Z ex215Z' := by
-  intro σ
-  let w := weaveFamily σ ex215Z ex215Z'
-  have hw0_pos : 0 < (w 0) 0 ^ 2 + (w 0) 1 ^ 2 ∧ (w 0) 2 = 0 := by
-    by_cases h0 : (0 : Fin 3) ∈ σ
-    · simp only [w, weaveFamily_apply_of_mem _ _ h0, ex215Z, Matrix.cons_val_zero,
-        Matrix.cons_val_one]
-      exact ⟨by norm_num, rfl⟩
-    · simp only [w, weaveFamily_apply_of_notMem _ _ h0, ex215Z', Matrix.cons_val_zero,
-        Matrix.cons_val_one]
-      exact ⟨by positivity, rfl⟩
-  have hw1_pos : 0 < (w 1) 0 ^ 2 + (w 1) 1 ^ 2 ∧ (w 1) 2 = 0 := by
-    by_cases h1 : (1 : Fin 3) ∈ σ
-    · simp only [w, weaveFamily_apply_of_mem _ _ h1, ex215Z, Matrix.cons_val_zero,
-        Matrix.cons_val_one]
-      exact ⟨by norm_num, rfl⟩
-    · simp only [w, weaveFamily_apply_of_notMem _ _ h1, ex215Z', Matrix.cons_val_zero,
-        Matrix.cons_val_one]
-      exact ⟨by positivity, rfl⟩
-  have hw2_coord : (w 2) 0 = 0 ∧ (w 2) 1 = 0 ∧ 0 < (w 2) 2 := by
-    by_cases h2 : (2 : Fin 3) ∈ σ
-    · simp only [w, weaveFamily_apply_of_mem _ _ h2, ex215Z, Matrix.cons_val_zero,
-        Matrix.cons_val_one]
-      exact ⟨trivial, trivial, by norm_num⟩
-    · simp only [w, weaveFamily_apply_of_notMem _ _ h2, ex215Z', Matrix.cons_val_zero,
-        Matrix.cons_val_one]
-      exact ⟨trivial, trivial, by norm_num⟩
-  have hdet_ne : (w 0) 0 * (w 1) 1 - (w 0) 1 * (w 1) 0 ≠ 0 := by
-    by_cases h0 : (0 : Fin 3) ∈ σ <;> by_cases h1 : (1 : Fin 3) ∈ σ
-    · simp only [w, weaveFamily_apply_of_mem _ _ h0, weaveFamily_apply_of_mem _ _ h1, ex215Z,
-        Matrix.cons_val_zero, Matrix.cons_val_one]
-      norm_num
-    · simp only [w, weaveFamily_apply_of_mem _ _ h0, weaveFamily_apply_of_notMem _ _ h1, ex215Z,
-        ex215Z', Matrix.cons_val_zero, Matrix.cons_val_one, zero_mul, sub_zero]
-      exact mul_ne_zero (by norm_num)
-        (div_ne_zero (by norm_num) (Real.sqrt_pos.mpr (by norm_num)).ne')
-    · simp only [w, weaveFamily_apply_of_notMem _ _ h0, weaveFamily_apply_of_mem _ _ h1, ex215Z,
-        ex215Z', Matrix.cons_val_zero, Matrix.cons_val_one, mul_zero, sub_zero]
-      exact mul_ne_zero
-        (div_ne_zero (by norm_num) (Real.sqrt_pos.mpr (by norm_num)).ne') (by norm_num)
-    · simp only [w, weaveFamily_apply_of_notMem _ _ h0, weaveFamily_apply_of_notMem _ _ h1,
-        ex215Z', Matrix.cons_val_zero, Matrix.cons_val_one]
-      intro heq
-      have h1' : (100 / √2) * (103 / √2) = (101 / √2) * (102 / √3) := sub_eq_zero.mp heq
-      have hsq := congrArg (fun t : ℝ ↦ t ^ 2) h1'
-      simp only [mul_pow, div_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2),
-        Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)] at hsq
-      norm_num at hsq
-  set a₀ : ℝ := (w 0) 0
-  set b₀ : ℝ := (w 0) 1
-  set a₁ : ℝ := (w 1) 0
-  set b₁ : ℝ := (w 1) 1
-  set d₂ : ℝ := (w 2) 2
-  set Δ : ℝ := a₀ * b₁ - b₀ * a₁
-  have hΔ : Δ ≠ 0 := hdet_ne
-  let B : ℝ := ∑ i : Fin 3, ‖w i‖ ^ 2
-  have hB_pos : 0 < B := by
-    have h2pos : 0 < ‖w 2‖ ^ 2 := by
-      rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_three]
-      have hd : 0 < ‖d₂‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hw2_coord.2.2.ne')
-      nlinarith [sq_nonneg ‖(w 2) 0‖, sq_nonneg ‖(w 2) 1‖]
-    have hle : ‖w 2‖ ^ 2 ≤ B :=
-      Finset.single_le_sum (fun i _ ↦ sq_nonneg ‖w i‖) (Finset.mem_univ (2 : Fin 3))
-    linarith
-  let M : ℝ := 2 * (a₀ ^ 2 + b₀ ^ 2 + a₁ ^ 2 + b₁ ^ 2) / Δ ^ 2 + 1 / d₂ ^ 2 + 1
-  have hM_pos : 0 < M := by positivity [hw2_coord.2.2]
-  have hf_hilb : IsHilbertFrame ℝ w M⁻¹ (max B M⁻¹) := by
-    rw [isHilbertFrame_iff]
-    refine ⟨inv_pos.mpr hM_pos, le_max_right _ _, fun x ↦ ⟨Summable.of_finite, ?_, ?_⟩⟩
-    · set c₀ : ℝ := (x 0 * b₁ - x 1 * a₁) / Δ
-      set c₁ : ℝ := (a₀ * x 1 - b₀ * x 0) / Δ
-      set c₂ : ℝ := x 2 / d₂
-      have hx_comb : c₀ • w 0 + c₁ • w 1 + c₂ • w 2 = x := by
-        ext j; fin_cases j
-        · simp only [WithLp.ofLp_add, WithLp.ofLp_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-          change c₀ * a₀ + c₁ * a₁ + c₂ * (w 2) 0 = x 0
-          rw [hw2_coord.1, mul_zero, add_zero]
-          simp only [c₀, c₁]; field_simp [hΔ]; ring
-        · simp only [WithLp.ofLp_add, WithLp.ofLp_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-          change c₀ * b₀ + c₁ * b₁ + c₂ * (w 2) 1 = x 1
-          rw [hw2_coord.2.1, mul_zero, add_zero]
-          simp only [c₀, c₁]; field_simp [hΔ]; ring
-        · simp only [WithLp.ofLp_add, WithLp.ofLp_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-          change c₀ * (w 0) 2 + c₁ * (w 1) 2 + c₂ * d₂ = x 2
-          rw [hw0_pos.2, hw1_pos.2, mul_zero, mul_zero, zero_add, zero_add]
-          simp only [c₂]; exact div_mul_cancel₀ _ hw2_coord.2.2.ne'
-      have hc01_sq : c₀ ^ 2 + c₁ ^ 2 ≤
-          (2 * (a₀ ^ 2 + b₀ ^ 2 + a₁ ^ 2 + b₁ ^ 2) / Δ ^ 2) * (x 0 ^ 2 + x 1 ^ 2) := by
-        have hnum0 : (x 0 * b₁ - x 1 * a₁) ^ 2 ≤ 2 * (b₁ ^ 2 + a₁ ^ 2) * (x 0 ^ 2 + x 1 ^ 2) := by
-          nlinarith [sq_nonneg (x 0 * a₁ + x 1 * b₁)]
-        have hnum1 : (a₀ * x 1 - b₀ * x 0) ^ 2 ≤ 2 * (a₀ ^ 2 + b₀ ^ 2) * (x 0 ^ 2 + x 1 ^ 2) := by
-          nlinarith [sq_nonneg (a₀ * x 0 + b₀ * x 1)]
-        simp only [c₀, c₁, div_pow]
-        rw [← add_div, div_mul_eq_mul_div]
-        exact div_le_div_of_nonneg_right (by linarith) (sq_nonneg Δ)
-      have hc2_sq : c₂ ^ 2 ≤ (1 / d₂ ^ 2) * x 2 ^ 2 := by
-        simp only [c₂, div_pow]; ring_nf; exact le_rfl
-      have hc_tot : c₀ ^ 2 + c₁ ^ 2 + c₂ ^ 2 ≤ M * ‖x‖ ^ 2 := by
-        rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_three]
-        simp only [Real.norm_eq_abs, sq_abs]
-        have hpos1 : 0 ≤ 2 * (a₀ ^ 2 + b₀ ^ 2 + a₁ ^ 2 + b₁ ^ 2) / Δ ^ 2 := by positivity
-        have hpos2 : 0 ≤ 1 / d₂ ^ 2 := by positivity
-        nlinarith [sq_nonneg (x 0), sq_nonneg (x 1), sq_nonneg (x 2)]
-      have hinner_x : ‖x‖ ^ 2 = c₀ * ⟪w 0, x⟫_ℝ + c₁ * ⟪w 1, x⟫_ℝ + c₂ * ⟪w 2, x⟫_ℝ := by
-        calc ‖x‖ ^ 2 = ⟪x, x⟫_ℝ := (real_inner_self_eq_norm_sq x).symm
-          _ = ⟪c₀ • w 0 + c₁ • w 1 + c₂ • w 2, x⟫_ℝ := by rw [hx_comb]
-          _ = c₀ * ⟪w 0, x⟫_ℝ + c₁ * ⟪w 1, x⟫_ℝ + c₂ * ⟪w 2, x⟫_ℝ := by
-              simp [inner_add_left, inner_smul_left]
-      have hcs : (‖x‖ ^ 2) ^ 2 ≤
-          (c₀ ^ 2 + c₁ ^ 2 + c₂ ^ 2) * (∑' i : Fin 3, ‖⟪w i, x⟫_ℝ‖ ^ 2) := by
-        rw [hinner_x, tsum_fintype, Fin.sum_univ_three]
-        simp only [Real.norm_eq_abs, sq_abs]
-        nlinarith [sq_nonneg (c₀ * ⟪w 1, x⟫_ℝ - c₁ * ⟪w 0, x⟫_ℝ),
-          sq_nonneg (c₀ * ⟪w 2, x⟫_ℝ - c₂ * ⟪w 0, x⟫_ℝ),
-          sq_nonneg (c₁ * ⟪w 2, x⟫_ℝ - c₂ * ⟪w 1, x⟫_ℝ)]
-      rw [inv_mul_le_iff₀ hM_pos]
-      by_cases hx0 : x = 0
-      · simp [hx0]
-      have hx_pos : 0 < ‖x‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hx0)
-      have hmul : ‖x‖ ^ 2 * ‖x‖ ^ 2 ≤ ‖x‖ ^ 2 * (M * ∑' i : Fin 3, ‖⟪w i, x⟫_ℝ‖ ^ 2) := by
-        have hnonneg_sum : 0 ≤ ∑' i : Fin 3, ‖⟪w i, x⟫_ℝ‖ ^ 2 := tsum_nonneg fun _ ↦ sq_nonneg _
-        calc ‖x‖ ^ 2 * ‖x‖ ^ 2 = (‖x‖ ^ 2) ^ 2 := (sq _).symm
-          _ ≤ (c₀ ^ 2 + c₁ ^ 2 + c₂ ^ 2) * (∑' i : Fin 3, ‖⟪w i, x⟫_ℝ‖ ^ 2) := hcs
-          _ ≤ (M * ‖x‖ ^ 2) * (∑' i : Fin 3, ‖⟪w i, x⟫_ℝ‖ ^ 2) :=
-              mul_le_mul_of_nonneg_right hc_tot hnonneg_sum
-          _ = ‖x‖ ^ 2 * (M * ∑' i : Fin 3, ‖⟪w i, x⟫_ℝ‖ ^ 2) := by ring
-      exact le_of_mul_le_mul_left hmul hx_pos
-    · rw [tsum_fintype]
-      calc ∑ i : Fin 3, ‖⟪w i, x⟫_ℝ‖ ^ 2
-          ≤ ∑ i : Fin 3, ‖w i‖ ^ 2 * ‖x‖ ^ 2 :=
-              Finset.sum_le_sum fun i _ ↦ by
-                calc ‖⟪w i, x⟫_ℝ‖ ^ 2 ≤ (‖w i‖ * ‖x‖) ^ 2 :=
-                      pow_le_pow_left₀ (norm_nonneg _) (norm_inner_le_norm _ _) 2
-                  _ = ‖w i‖ ^ 2 * ‖x‖ ^ 2 := mul_pow _ _ 2
-        _ = B * ‖x‖ ^ 2 := by rw [← Finset.sum_mul]
-        _ ≤ max B M⁻¹ * ‖x‖ ^ 2 :=
-              mul_le_mul_of_nonneg_right (le_max_left _ _) (sq_nonneg _)
-  have hfk :=
-    isFundamentalSymmetry_kreinDiagFinThreeReal.isKreinFrame_iff_isHilbertFrame.mpr hf_hilb
-  refine isFundamentalSymmetry_kreinDiagFinThreeReal.isJFrame_of_isKreinFrame_of_mem_range_proj
-    hfk (fun i hi ↦ ?_) (fun i hi ↦ ?_)
-  · refine ⟨w i, ?_⟩; change kreinPosProj kreinDiagFinThreeReal (w i) = w i
-    fin_cases i
-    · ext j; fin_cases j <;> simp [kreinPosProj_apply, hw0_pos.2] <;> ring
-    · ext j; fin_cases j <;> simp [kreinPosProj_apply, hw1_pos.2] <;> ring
-    · exfalso
-      rw [mem_kreinPosSet_iff, kreinInner_apply, PiLp.inner_apply, Fin.sum_univ_three] at hi
-      simp only [RCLike.re_to_real, kreinDiagFinThreeReal_apply, Fin.isValue, Fin.reduceEq,
-        ↓reduceIte, RCLike.inner_apply, conj_trivial] at hi
-      change 0 ≤ (w 2) 0 * (w 2) 0 + (w 2) 1 * (w 2) 1 + (w 2) 2 * -(w 2) 2 at hi
-      nlinarith [hw2_coord.2.2]
-  · refine ⟨w i, ?_⟩; change kreinNegProj kreinDiagFinThreeReal (w i) = w i
-    fin_cases i
-    · exfalso
-      rw [mem_kreinNegSet_iff, kreinInner_apply, PiLp.inner_apply, Fin.sum_univ_three] at hi
-      simp only [RCLike.re_to_real, kreinDiagFinThreeReal_apply, Fin.isValue, Fin.reduceEq,
-        ↓reduceIte, RCLike.inner_apply, conj_trivial] at hi
-      change (w 0) 0 * (w 0) 0 + (w 0) 1 * (w 0) 1 + (w 0) 2 * -(w 0) 2 < 0 at hi
-      rw [hw0_pos.2] at hi; nlinarith [hw0_pos.1]
-    · exfalso
-      rw [mem_kreinNegSet_iff, kreinInner_apply, PiLp.inner_apply, Fin.sum_univ_three] at hi
-      simp only [RCLike.re_to_real, kreinDiagFinThreeReal_apply, Fin.isValue, Fin.reduceEq,
-        ↓reduceIte, RCLike.inner_apply, conj_trivial] at hi
-      change (w 1) 0 * (w 1) 0 + (w 1) 1 * (w 1) 1 + (w 1) 2 * -(w 1) 2 < 0 at hi
-      rw [hw1_pos.2] at hi; nlinarith [hw1_pos.1]
-    · ext j; fin_cases j <;> simp [kreinNegProj_apply, hw2_coord.1, hw2_coord.2.1]; ring
-
-/-- Signature-`(2, 1)` diagonal fundamental symmetry `diag(1, 1, -1)` on
-`EuclideanSpace ℂ (Fin 3)`. -/
-def kreinDiagFinThreeComplex : EuclideanSpace ℂ (Fin 3) →L[ℂ] EuclideanSpace ℂ (Fin 3) :=
-  ({ toFun := fun x ↦ WithLp.toLp 2 ![x 0, x 1, -x 2]
-     map_add' := fun x y ↦ by ext i; fin_cases i <;> simp [add_comm]
-     map_smul' := fun c x ↦ by ext i; fin_cases i <;> simp } :
-    EuclideanSpace ℂ (Fin 3) →ₗ[ℂ] EuclideanSpace ℂ (Fin 3)).mkContinuous 1 fun x ↦ by
-    rw [one_mul, ← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _),
-      EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, Fin.sum_univ_three, Fin.sum_univ_three]
+/-- Alternating-sign fundamental symmetry `diag(-1, 1, -1, ...)` on `EllTwoComplex211`. -/
+def thm211InfJ : EllTwoComplex211 →L[ℂ] EllTwoComplex211 :=
+  have hmem : ∀ x : EllTwoComplex211,
+      Memℓp (fun n : ℕ ↦ (-1 : ℂ) ^ (n + 1) * (x : ℕ → ℂ) n) 2 := fun x ↦ by
+    have h2 : ((2 : ℝ≥0∞).toReal : ℝ) = 2 := by norm_num
+    refine memℓp_gen ?_; rw [h2]; simp_rw [Real.rpow_two, norm_mul, norm_pow, norm_neg,
+      norm_one, one_pow, one_mul]
+    simpa [h2, Real.rpow_two] using (lp.memℓp x).summable (by rw [h2]; positivity)
+  let f : EllTwoComplex211 →ₗ[ℂ] EllTwoComplex211 :=
+    { toFun := fun x ↦ ⟨fun n : ℕ ↦ (-1 : ℂ) ^ (n + 1) * (x : ℕ → ℂ) n, hmem x⟩
+      map_add' := fun x y ↦ by
+        ext n
+        change (-1 : ℂ) ^ (n + 1) * ((x : ℕ → ℂ) n + (y : ℕ → ℂ) n) =
+          (-1 : ℂ) ^ (n + 1) * (x : ℕ → ℂ) n + (-1 : ℂ) ^ (n + 1) * (y : ℕ → ℂ) n
+        ring
+      map_smul' := fun c x ↦ by
+        ext n
+        change (-1 : ℂ) ^ (n + 1) * (c * (x : ℕ → ℂ) n) =
+          c * ((-1 : ℂ) ^ (n + 1) * (x : ℕ → ℂ) n)
+        ring }
+  f.mkContinuous 1 fun x ↦ by
+    rw [one_mul]; refine lp.norm_le_of_tsum_le (by norm_num) (norm_nonneg x) ?_
+    have h2 : ((2 : ℝ≥0∞).toReal : ℝ) = 2 := by norm_num
+    rw [h2]; simp_rw [Real.rpow_two]
+    have htsum : (∑' n : ℕ, ‖(x : ℕ → ℂ) n‖ ^ 2) = ‖x‖ ^ 2 := by
+      have hn := lp.norm_rpow_eq_tsum (p := 2) (by rw [h2]; positivity) x
+      rw [h2] at hn; simpa [Real.rpow_two] using hn.symm
+    rw [← htsum]
+    refine le_of_eq (tsum_congr fun n ↦ ?_)
+    change ‖(-1 : ℂ) ^ (n + 1) * (x : ℕ → ℂ) n‖ ^ 2 = ‖(x : ℕ → ℂ) n‖ ^ 2
     simp
 
-@[simp] theorem kreinDiagFinThreeComplex_apply (x : EuclideanSpace ℂ (Fin 3)) (i : Fin 3) :
-    kreinDiagFinThreeComplex x i = if i = 2 then -x 2 else x i := by
-  change (WithLp.toLp 2 ![x 0, x 1, -x 2] : EuclideanSpace ℂ (Fin 3)) i = _; fin_cases i <;> rfl
+private lemma isFundamentalSymmetry_thm211InfJ : IsFundamentalSymmetry thm211InfJ := by
+  refine ⟨?_, ?_⟩
+  · rw [ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric]; intro x y
+    rw [lp.inner_eq_tsum, lp.inner_eq_tsum]
+    refine tsum_congr fun n ↦ ?_
+    change (y : ℕ → ℂ) n * starRingEnd ℂ ((-1 : ℂ) ^ (n + 1) * (x : ℕ → ℂ) n) =
+      ((-1 : ℂ) ^ (n + 1) * (y : ℕ → ℂ) n) * starRingEnd ℂ ((x : ℕ → ℂ) n)
+    simp only [map_mul, map_pow, map_neg, map_one]; ring
+  · ext x n
+    change (-1 : ℂ) ^ (n + 1) * ((-1 : ℂ) ^ (n + 1) * (x : ℕ → ℂ) n) = (x : ℕ → ℂ) n
+    rw [← mul_assoc, ← pow_add, ← two_mul, pow_mul]; norm_num
 
-/-- `kreinDiagFinThreeComplex` is a fundamental symmetry on `EuclideanSpace ℂ (Fin 3)`. -/
-theorem isFundamentalSymmetry_kreinDiagFinThreeComplex :
-    IsFundamentalSymmetry kreinDiagFinThreeComplex := by
-  refine ⟨?_, by ext x i; fin_cases i <;> simp⟩
-  rw [ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric]; intro x y
-  rw [PiLp.inner_apply, Fin.sum_univ_three, PiLp.inner_apply, Fin.sum_univ_three]
-  change y.ofLp 0 * starRingEnd ℂ ((kreinDiagFinThreeComplex x).ofLp 0) +
-      y.ofLp 1 * starRingEnd ℂ ((kreinDiagFinThreeComplex x).ofLp 1) +
-      y.ofLp 2 * starRingEnd ℂ ((kreinDiagFinThreeComplex x).ofLp 2) =
-    (kreinDiagFinThreeComplex y).ofLp 0 * starRingEnd ℂ (x.ofLp 0) +
-      (kreinDiagFinThreeComplex y).ofLp 1 * starRingEnd ℂ (x.ofLp 1) +
-      (kreinDiagFinThreeComplex y).ofLp 2 * starRingEnd ℂ (x.ofLp 2)
-  have h : (kreinDiagFinThreeComplex x).ofLp 0 = x.ofLp 0 ∧
-      (kreinDiagFinThreeComplex x).ofLp 1 = x.ofLp 1 ∧
-      (kreinDiagFinThreeComplex x).ofLp 2 = -x.ofLp 2 ∧
-      (kreinDiagFinThreeComplex y).ofLp 0 = y.ofLp 0 ∧
-      (kreinDiagFinThreeComplex y).ofLp 1 = y.ofLp 1 ∧
-      (kreinDiagFinThreeComplex y).ofLp 2 = -y.ofLp 2 := ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
-  rw [h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2, map_neg]; ring
+/-- First frame `z` for the infinite-dimensional Theorem 2.11 counterexample: `z_{2k} = e_k` and
+`z_{2k+1} = (k + 1)⁻¹ e_k`. -/
+def thm211InfZ (n : ℕ) : EllTwoComplex211 :=
+  if Even n then lp.single 2 (n / 2) 1
+  else ((((n / 2 : ℕ) : ℝ) + 1)⁻¹ : ℂ) • lp.single 2 (n / 2) 1
 
-/-- First frame `[(3, 0, 3/√2), (0, 2/√3, 0), (0, 0, 1/√3)]` of Example 2.16 in
-`EuclideanSpace ℂ (Fin 3)`. -/
-def ex216Z : Fin 3 → EuclideanSpace ℂ (Fin 3)
-  | 0 => WithLp.toLp 2 ![3, 0, 3 / (√2 : ℂ)]
-  | 1 => WithLp.toLp 2 ![0, 2 / (√3 : ℂ), 0]
-  | 2 => WithLp.toLp 2 ![0, 0, 1 / (√3 : ℂ)]
+/-- Second frame `z'` for the infinite-dimensional Theorem 2.11 counterexample: `z'_{2k} = 0` and
+`z'_{2k+1} = e_k`. -/
+def thm211InfZ' (n : ℕ) : EllTwoComplex211 :=
+  if Even n then 0 else lp.single 2 (n / 2) 1
 
-/-- Second frame `[(1, 0, 0), (0, 3, 3/√2), (0, 0, 1)]` of Example 2.16 in
-`EuclideanSpace ℂ (Fin 3)`. -/
-def ex216Z' : Fin 3 → EuclideanSpace ℂ (Fin 3)
-  | 0 => WithLp.toLp 2 ![1, 0, 0]
-  | 1 => WithLp.toLp 2 ![0, 3, 3 / (√2 : ℂ)]
-  | 2 => WithLp.toLp 2 ![0, 0, 1]
+private lemma thm211InfZ_even (k : ℕ) : thm211InfZ (2 * k) = lp.single 2 k 1 := by
+  simp [thm211InfZ]
 
-/-- **Example 2.16**: `ex216Z` and `ex216Z'` form Krein weaving frames in
-`(EuclideanSpace ℂ (Fin 3), kreinDiagFinThreeComplex)`, yet fail to be `$J$-weaving frames`
-(witnessed at `σ = {0}` by the nonzero neutral vector `(3, 3, 6/√2)`). -/
-theorem example_2_16 :
-    AreKreinWeavingFrames kreinDiagFinThreeComplex ex216Z ex216Z' ∧
-      ¬ AreJWeavingFrames kreinDiagFinThreeComplex ex216Z ex216Z' := by
-  refine ⟨?_, fun hJw ↦ ?_⟩
-  · rw [isFundamentalSymmetry_kreinDiagFinThreeComplex
-      |>.areKreinWeavingFrames_iff_areHilbertWeavingFrames]
-    refine ⟨1 / 57, 41, by norm_num, by norm_num, fun σ ↦ ?_⟩
-    rw [isHilbertFrame_iff]
-    refine ⟨by norm_num, by norm_num, fun x ↦ ⟨Summable.of_finite, ?_⟩⟩
-    let w := weaveFamily σ ex216Z ex216Z'
-    have hs2 : ‖(√2 : ℂ)‖ = √2 := by
-      rw [Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg 2)]
-    have hs3 : ‖(√3 : ℂ)‖ = √3 := by
-      rw [Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg 3)]
-    have h2 :
-        (1 / 3 : ℝ) * ‖x 2‖ ^ 2 ≤ ‖⟪w 2, x⟫_ℂ‖ ^ 2 ∧
-          ‖⟪w 2, x⟫_ℂ‖ ^ 2 ≤ 1 * ‖x 2‖ ^ 2 := by
-      by_cases h2mem : (2 : Fin 3) ∈ σ
-      · have hw2 : ⟪w 2, x⟫_ℂ = (1 / (√3 : ℂ)) * x 2 := by
-          simp [w, h2mem, ex216Z, PiLp.inner_apply, Fin.sum_univ_three]; ring
-        rw [hw2, norm_mul, norm_div, norm_one, hs3, mul_pow, div_pow, one_pow,
-          Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]
-        constructor <;> nlinarith [sq_nonneg ‖x 2‖]
-      · have hw2 : ⟪w 2, x⟫_ℂ = x 2 := by
-          simp [w, h2mem, ex216Z', PiLp.inner_apply, Fin.sum_univ_three]
-        rw [hw2]
-        constructor <;> nlinarith [sq_nonneg ‖x 2‖]
-    have h0 :
-        ‖x 0‖ ^ 2 ≤ 2 * ‖⟪w 0, x⟫_ℂ‖ ^ 2 + 9 * ‖x 2‖ ^ 2 ∧
-          ‖⟪w 0, x⟫_ℂ‖ ^ 2 ≤ 18 * ‖x 0‖ ^ 2 + 9 * ‖x 2‖ ^ 2 := by
-      by_cases h0mem : (0 : Fin 3) ∈ σ
-      · have hw0 : ⟪w 0, x⟫_ℂ = 3 * x 0 + (3 / (√2 : ℂ)) * x 2 := by
-          simp [w, h0mem, ex216Z, PiLp.inner_apply, Fin.sum_univ_three, map_ofNat, map_div₀]; ring
-        rw [hw0]
-        set a : ℂ := 3 * x 0
-        set b : ℂ := (3 / (√2 : ℂ)) * x 2
-        have ha : ‖a‖ ^ 2 = 9 * ‖x 0‖ ^ 2 := by
-          simp only [a, norm_mul, RCLike.norm_ofNat, mul_pow]; ring
-        have hb : ‖b‖ ^ 2 = (9 / 2) * ‖x 2‖ ^ 2 := by
-          simp only [b, norm_mul, norm_div, RCLike.norm_ofNat, hs2, mul_pow, div_pow,
-            Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]; ring
-        have htri1 : ‖a + b‖ ^ 2 ≤ 2 * (‖a‖ ^ 2 + ‖b‖ ^ 2) := by
-          have hn := norm_add_le a b
-          nlinarith [sq_nonneg (‖a‖ - ‖b‖), norm_nonneg (a + b)]
-        have htri2 : ‖a‖ ^ 2 ≤ 2 * (‖a + b‖ ^ 2 + ‖b‖ ^ 2) := by
-          have hn : ‖a‖ ≤ ‖a + b‖ + ‖b‖ := by simpa using norm_sub_le (a + b) b
-          nlinarith [sq_nonneg (‖a + b‖ - ‖b‖), norm_nonneg a]
-        constructor <;> linarith [sq_nonneg ‖x 0‖, sq_nonneg ‖x 2‖]
-      · have hw0 : ⟪w 0, x⟫_ℂ = x 0 := by
-          simp [w, h0mem, ex216Z', PiLp.inner_apply, Fin.sum_univ_three]
-        rw [hw0]
-        constructor <;> nlinarith [sq_nonneg ‖x 0‖, sq_nonneg ‖x 2‖]
-    have h1 :
-        ‖x 1‖ ^ 2 ≤ 2 * ‖⟪w 1, x⟫_ℂ‖ ^ 2 + 9 * ‖x 2‖ ^ 2 ∧
-          ‖⟪w 1, x⟫_ℂ‖ ^ 2 ≤ 18 * ‖x 1‖ ^ 2 + 9 * ‖x 2‖ ^ 2 := by
-      by_cases h1mem : (1 : Fin 3) ∈ σ
-      · have hw1 : ⟪w 1, x⟫_ℂ = (2 / (√3 : ℂ)) * x 1 := by
-          simp [w, h1mem, ex216Z, PiLp.inner_apply, Fin.sum_univ_three, map_ofNat, map_div₀]
-          ring
-        rw [hw1, norm_mul, norm_div, RCLike.norm_ofNat, hs3, mul_pow, div_pow,
-          Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]
-        constructor <;> nlinarith [sq_nonneg ‖x 1‖, sq_nonneg ‖x 2‖]
-      · have hw1 : ⟪w 1, x⟫_ℂ = 3 * x 1 + (3 / (√2 : ℂ)) * x 2 := by
-          simp [w, h1mem, ex216Z', PiLp.inner_apply, Fin.sum_univ_three, map_ofNat, map_div₀]
-          ring
-        rw [hw1]
-        set a : ℂ := 3 * x 1
-        set b : ℂ := (3 / (√2 : ℂ)) * x 2
-        have ha : ‖a‖ ^ 2 = 9 * ‖x 1‖ ^ 2 := by
-          simp only [a, norm_mul, RCLike.norm_ofNat, mul_pow]; ring
-        have hb : ‖b‖ ^ 2 = (9 / 2) * ‖x 2‖ ^ 2 := by
-          simp only [b, norm_mul, norm_div, RCLike.norm_ofNat, hs2, mul_pow, div_pow,
-            Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]; ring
-        have htri1 : ‖a + b‖ ^ 2 ≤ 2 * (‖a‖ ^ 2 + ‖b‖ ^ 2) := by
-          have hn := norm_add_le a b
-          nlinarith [sq_nonneg (‖a‖ - ‖b‖), norm_nonneg (a + b)]
-        have htri2 : ‖a‖ ^ 2 ≤ 2 * (‖a + b‖ ^ 2 + ‖b‖ ^ 2) := by
-          have hn : ‖a‖ ≤ ‖a + b‖ + ‖b‖ := by simpa using norm_sub_le (a + b) b
-          nlinarith [sq_nonneg (‖a + b‖ - ‖b‖), norm_nonneg a]
-        constructor <;> linarith [sq_nonneg ‖x 1‖, sq_nonneg ‖x 2‖]
-    rw [tsum_fintype, Fin.sum_univ_three, EuclideanSpace.norm_sq_eq, Fin.sum_univ_three]
+private lemma thm211InfZ_odd (k : ℕ) :
+    thm211InfZ (2 * k + 1) = ((((k : ℝ) + 1)⁻¹ : ℝ) : ℂ) • lp.single 2 k 1 := by
+  have hodd : ¬ Even (2 * k + 1) := by simp
+  have hdiv : (2 * k + 1) / 2 = k := by omega
+  simp [thm211InfZ, hodd, hdiv]
+
+private lemma thm211InfZ'_even (k : ℕ) : thm211InfZ' (2 * k) = 0 := by
+  simp [thm211InfZ']
+
+private lemma thm211InfZ'_odd (k : ℕ) : thm211InfZ' (2 * k + 1) = lp.single 2 k 1 := by
+  have hodd : ¬ Even (2 * k + 1) := by simp
+  have hdiv : (2 * k + 1) / 2 = k := by omega
+  simp [thm211InfZ', hodd, hdiv]
+
+private lemma lp_single_inner_211 (k : ℕ) (x : EllTwoComplex211) :
+    ⟪lp.single 2 k (1 : ℂ), x⟫_ℂ = (x : ℕ → ℂ) k := by
+  rw [lp.inner_single_left]; simp
+
+private lemma lp_tsum_norm_sq_211 (x : EllTwoComplex211) :
+    Summable (fun k : ℕ ↦ ‖(x : ℕ → ℂ) k‖ ^ 2) ∧ (∑' k : ℕ, ‖(x : ℕ → ℂ) k‖ ^ 2) = ‖x‖ ^ 2 := by
+  have h2 : ((2 : ℝ≥0∞).toReal : ℝ) = 2 := by norm_num
+  have hsum : Summable (fun k : ℕ ↦ ‖(x : ℕ → ℂ) k‖ ^ 2) := by
+    simpa [h2, Real.rpow_two] using (lp.memℓp x).summable (by rw [h2]; positivity)
+  have htsum := lp.norm_rpow_eq_tsum (p := 2) (by rw [h2]; positivity) x
+  rw [h2] at htsum
+  exact ⟨hsum, by simpa [Real.rpow_two] using htsum.symm⟩
+
+private lemma summable_even_odd_211 {f : ℕ → ℝ} (hf : ∀ n, 0 ≤ f n)
+    (hp : Summable (fun k : ℕ ↦ f (2 * k) + f (2 * k + 1))) :
+    Summable f ∧ (∑' n : ℕ, f n) = ∑' k : ℕ, (f (2 * k) + f (2 * k + 1)) := by
+  have he : Summable (fun k ↦ f (2 * k)) :=
+    Summable.of_nonneg_of_le (fun k ↦ hf (2 * k)) (fun k ↦ le_add_of_nonneg_right (hf _)) hp
+  have ho : Summable (fun k ↦ f (2 * k + 1)) :=
+    Summable.of_nonneg_of_le (fun k ↦ hf (2 * k + 1)) (fun k ↦ le_add_of_nonneg_left (hf _)) hp
+  have hs := Summable.even_add_odd he ho
+  exact ⟨hs, (tsum_even_add_odd he ho).symm.trans (he.tsum_add ho).symm⟩
+
+/-- **Theorem 2.11 (Counterexample to the converse `(2) ⇒ (1)` in infinite dimensions)**:
+on `(ℓ²(ℕ, ℂ), thm211InfJ)`, `thm211InfZ` and `thm211InfZ'` are Krein frames satisfying every
+condition of Theorem 2.11(2) for every `σ : Set ℕ`—including `Z_σᗮ ≤ Z_{σᶜ}` (so `P|_{Z_{σᶜ}}`
+is the orthogonal projection onto `Z_σᗮ`) and `{P z'_n | n ∈ σᶜ}` being a `(1, 1)`-frame for
+`Z_σᗮ`—yet `thm211InfZ` and `thm211InfZ'` fail to be Krein weaving frames. -/
+theorem theorem_2_11_counterexample_converse :
+    IsKreinFrame thm211InfJ thm211InfZ 1 2 ∧
+      IsKreinFrame thm211InfJ thm211InfZ' 1 1 ∧
+      (∀ σ : Set ℕ,
+        let Z_σ : Submodule ℂ EllTwoComplex211 := closedSpanOn ℂ thm211InfZ σ
+        have : Z_σᗮ.HasOrthogonalProjection :=
+          @Submodule.HasOrthogonalProjection.ofCompleteSpace ℂ _ _ _ _ Z_σᗮ
+            Z_σ.isClosed_orthogonal.completeSpace_coe
+        Z_σᗮ ≤ closedSpanOn ℂ thm211InfZ' σᶜ ∧
+          IsHilbertFrame ℂ (fun i : ↑σᶜ ↦ Z_σᗮ.orthogonalProjectionOnto (thm211InfZ' i)) 1 1) ∧
+      ¬ AreKreinWeavingFrames thm211InfJ thm211InfZ thm211InfZ' := by
+  have hz_frame : IsKreinFrame thm211InfJ thm211InfZ 1 2 := by
+    rw [isFundamentalSymmetry_thm211InfJ.isKreinFrame_iff_isHilbertFrame, isHilbertFrame_iff]
+    refine ⟨zero_lt_one, by norm_num, fun x ↦ ?_⟩
+    obtain ⟨hx_sum, hx_tsum⟩ := lp_tsum_norm_sq_211 x
+    let g : ℕ → ℝ := fun n ↦ ‖⟪thm211InfZ n, x⟫_ℂ‖ ^ 2
+    have hpair : ∀ k : ℕ,
+        ‖(x : ℕ → ℂ) k‖ ^ 2 ≤ g (2 * k) + g (2 * k + 1) ∧
+          g (2 * k) + g (2 * k + 1) ≤ 2 * ‖(x : ℕ → ℂ) k‖ ^ 2 := fun k ↦ by
+      have he : g (2 * k) = ‖(x : ℕ → ℂ) k‖ ^ 2 := by
+        dsimp [g]; rw [thm211InfZ_even, lp_single_inner_211]
+      have ho : g (2 * k + 1) = ((k : ℝ) + 1)⁻¹ ^ 2 * ‖(x : ℕ → ℂ) k‖ ^ 2 := by
+        dsimp [g]; rw [thm211InfZ_odd, inner_smul_left, lp_single_inner_211]
+        rw [norm_mul, Complex.conj_ofReal, Complex.norm_real, Real.norm_eq_abs,
+          abs_of_nonneg (by positivity), mul_pow]
+      have hinv : ((k : ℝ) + 1)⁻¹ ^ 2 ≤ 1 := by
+        have hk1 : (1 : ℝ) ≤ (k : ℝ) + 1 := by linarith
+        have hinv1 : ((k : ℝ) + 1)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hk1
+        nlinarith [inv_nonneg.mpr (by positivity : (0 : ℝ) ≤ (k : ℝ) + 1)]
+      rw [he, ho]
+      exact ⟨by nlinarith [sq_nonneg ((k : ℝ) + 1)⁻¹, sq_nonneg ‖(x : ℕ → ℂ) k‖],
+        by nlinarith [sq_nonneg ‖(x : ℕ → ℂ) k‖]⟩
+    have hpair_sum : Summable (fun k : ℕ ↦ g (2 * k) + g (2 * k + 1)) :=
+      Summable.of_nonneg_of_le (fun _ ↦ add_nonneg (sq_nonneg _) (sq_nonneg _))
+        (fun k ↦ (hpair k).2) (by simpa only [smul_eq_mul] using hx_sum.const_smul (2 : ℝ))
+    obtain ⟨hg_sum, hg_tsum⟩ := summable_even_odd_211 (f := g) (fun _ ↦ sq_nonneg _) hpair_sum
+    refine ⟨hg_sum, ?_, ?_⟩
+    · rw [hg_tsum, one_mul, ← hx_tsum]
+      exact Summable.tsum_le_tsum (fun k ↦ (hpair k).1) hx_sum hpair_sum
+    · rw [hg_tsum, ← hx_tsum, ← tsum_mul_left]
+      exact Summable.tsum_le_tsum (fun k ↦ (hpair k).2) hpair_sum
+        (by simpa only [smul_eq_mul] using hx_sum.const_smul (2 : ℝ))
+  have hz'_frame : IsKreinFrame thm211InfJ thm211InfZ' 1 1 := by
+    rw [isFundamentalSymmetry_thm211InfJ.isKreinFrame_iff_isHilbertFrame, isHilbertFrame_iff]
+    refine ⟨zero_lt_one, le_rfl, fun x ↦ ?_⟩
+    obtain ⟨hx_sum, hx_tsum⟩ := lp_tsum_norm_sq_211 x
+    let g : ℕ → ℝ := fun n ↦ ‖⟪thm211InfZ' n, x⟫_ℂ‖ ^ 2
+    have hpair : ∀ k : ℕ, g (2 * k) + g (2 * k + 1) = ‖(x : ℕ → ℂ) k‖ ^ 2 := fun k ↦ by
+      dsimp [g]
+      rw [thm211InfZ'_even, thm211InfZ'_odd, inner_zero_left, norm_zero, zero_pow two_ne_zero,
+        zero_add, lp_single_inner_211]
+    have hpair_eq : (fun k : ℕ ↦ g (2 * k) + g (2 * k + 1)) = fun k ↦ ‖(x : ℕ → ℂ) k‖ ^ 2 :=
+      funext hpair
+    have hpair_sum : Summable (fun k : ℕ ↦ g (2 * k) + g (2 * k + 1)) := by
+      rw [hpair_eq]; exact hx_sum
+    obtain ⟨hg_sum, hg_tsum⟩ := summable_even_odd_211 (f := g) (fun _ ↦ sq_nonneg _) hpair_sum
+    refine ⟨hg_sum, ?_, ?_⟩
+    · rw [hg_tsum, hpair_eq, one_mul, hx_tsum]
+    · rw [hg_tsum, hpair_eq, one_mul, hx_tsum]
+  have hcond2 : ∀ σ : Set ℕ,
+      let Z_σ : Submodule ℂ EllTwoComplex211 := closedSpanOn ℂ thm211InfZ σ
+      have : Z_σᗮ.HasOrthogonalProjection :=
+        @Submodule.HasOrthogonalProjection.ofCompleteSpace ℂ _ _ _ _ Z_σᗮ
+          Z_σ.isClosed_orthogonal.completeSpace_coe
+      Z_σᗮ ≤ closedSpanOn ℂ thm211InfZ' σᶜ ∧
+        IsHilbertFrame ℂ (fun i : ↑σᶜ ↦ Z_σᗮ.orthogonalProjectionOnto (thm211InfZ' i)) 1 1 := by
+    intro σ Z_σ _
+    classical
+    have hy_zero : ∀ y ∈ Z_σᗮ, ∀ k : ℕ, (2 * k ∈ σ ∨ 2 * k + 1 ∈ σ) → (y : ℕ → ℂ) k = 0 := by
+      intro y hy k hk
+      have hsingle : lp.single 2 k (1 : ℂ) ∈ Z_σ := by
+        rcases hk with h2k | h2k1
+        · rw [← thm211InfZ_even k]; exact mem_closedSpanOn_of_mem h2k
+        · have hmem : thm211InfZ (2 * k + 1) ∈ Z_σ := mem_closedSpanOn_of_mem h2k1
+          have heq : (((k : ℝ) + 1 : ℝ) : ℂ) • thm211InfZ (2 * k + 1) = lp.single 2 k 1 := by
+            rw [thm211InfZ_odd, smul_smul]
+            rw [← Complex.ofReal_mul, mul_inv_cancel₀ (by positivity), Complex.ofReal_one,
+              one_smul]
+          rw [← heq]
+          exact Z_σ.smul_mem _ hmem
+      rw [← lp_single_inner_211 k y]
+      exact (Submodule.mem_orthogonal Z_σ y).mp hy _ hsingle
     refine ⟨?_, ?_⟩
-    · linarith [h0.1, h1.1, h2.1, sq_nonneg ‖⟪w 0, x⟫_ℂ‖, sq_nonneg ‖⟪w 1, x⟫_ℂ‖]
-    · linarith [h0.2, h1.2, h2.2, sq_nonneg ‖x 0‖, sq_nonneg ‖x 1‖, sq_nonneg ‖x 2‖]
-  · let σ : Set (Fin 3) := {0}
-    let w := weaveFamily σ ex216Z ex216Z'
-    obtain ⟨B, hwB, hpos, _⟩ := isJFrame_iff.mp (hJw σ)
-    have h0_pos : (0 : Fin 3) ∈ kreinPosSet kreinDiagFinThreeComplex w := by
-      rw [mem_kreinPosSet_iff, kreinInner_apply, PiLp.inner_apply, Fin.sum_univ_three]
-      have hw0 : w 0 = ex216Z 0 := weaveFamily_apply_of_mem _ _ (by simp [σ])
-      have hval : RCLike.re (⟪(kreinDiagFinThreeComplex (w 0)) 0, (w 0) 0⟫_ℂ +
-          ⟪(kreinDiagFinThreeComplex (w 0)) 1, (w 0) 1⟫_ℂ +
-          ⟪(kreinDiagFinThreeComplex (w 0)) 2, (w 0) 2⟫_ℂ) = 9 - 9 / 2 := by
-        rw [hw0]
-        have hc0 : (ex216Z 0) 0 = ((3 : ℝ) : ℂ) := by simp [ex216Z]
-        have hc1 : (ex216Z 0) 1 = ((0 : ℝ) : ℂ) := by simp [ex216Z]
-        have hc2 : (ex216Z 0) 2 = ((3 / √2 : ℝ) : ℂ) := by simp [ex216Z]
-        simp only [kreinDiagFinThreeComplex_apply, Fin.isValue, Fin.reduceEq, ↓reduceIte,
-          hc0, hc1, hc2, RCLike.inner_apply, map_neg, mul_neg, Complex.conj_ofReal,
-          ← Complex.ofReal_mul, RCLike.re_to_complex, Complex.add_re, Complex.neg_re,
-          Complex.ofReal_re]
-        have hsq2 : (3 / √2) * (3 / √2) = 9 / 2 := by
-          rw [← sq, div_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]; norm_num
-        linarith
-      linarith
-    have h1_pos : (1 : Fin 3) ∈ kreinPosSet kreinDiagFinThreeComplex w := by
-      rw [mem_kreinPosSet_iff, kreinInner_apply, PiLp.inner_apply, Fin.sum_univ_three]
-      have hw1 : w 1 = ex216Z' 1 := weaveFamily_apply_of_notMem _ _ (by simp [σ])
-      have hval : RCLike.re (⟪(kreinDiagFinThreeComplex (w 1)) 0, (w 1) 0⟫_ℂ +
-          ⟪(kreinDiagFinThreeComplex (w 1)) 1, (w 1) 1⟫_ℂ +
-          ⟪(kreinDiagFinThreeComplex (w 1)) 2, (w 1) 2⟫_ℂ) = 9 - 9 / 2 := by
-        rw [hw1]
-        have hc0 : (ex216Z' 1) 0 = ((0 : ℝ) : ℂ) := by simp [ex216Z']
-        have hc1 : (ex216Z' 1) 1 = ((3 : ℝ) : ℂ) := by simp [ex216Z']
-        have hc2 : (ex216Z' 1) 2 = ((3 / √2 : ℝ) : ℂ) := by simp [ex216Z']
-        simp only [kreinDiagFinThreeComplex_apply, Fin.isValue, Fin.reduceEq, ↓reduceIte,
-          hc0, hc1, hc2, RCLike.inner_apply, map_neg, mul_neg, Complex.conj_ofReal,
-          ← Complex.ofReal_mul, RCLike.re_to_complex, Complex.add_re, Complex.neg_re,
-          Complex.ofReal_re]
-        have hsq2 : (3 / √2) * (3 / √2) = 9 / 2 := by
-          rw [← sq, div_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]; norm_num
-        linarith
-      linarith
-    let v : EuclideanSpace ℂ (Fin 3) := w 0 + w 1
-    have hv_in : v ∈ posSynthesisRange kreinDiagFinThreeComplex hwB :=
-      (remark_2_13_span_le_pos kreinDiagFinThreeComplex hwB).1
-        (Submodule.add_mem _ (Submodule.subset_span ⟨0, h0_pos, rfl⟩)
-          (Submodule.subset_span ⟨1, h1_pos, rfl⟩))
-    have hv_neutral : kreinInner kreinDiagFinThreeComplex v v = 0 := by
-      have hw0 : w 0 = ex216Z 0 := weaveFamily_apply_of_mem _ _ (by simp [σ])
-      have hw1 : w 1 = ex216Z' 1 := weaveFamily_apply_of_notMem _ _ (by simp [σ])
-      have hv0 : v 0 = 3 := by simp [v, hw0, hw1, ex216Z, ex216Z']
-      have hv1 : v 1 = 3 := by simp [v, hw0, hw1, ex216Z, ex216Z']
-      have hv2 : v 2 = 6 / (√2 : ℂ) := by
-        simp [v, hw0, hw1, ex216Z, ex216Z']
-        ring
-      rw [kreinInner_apply, PiLp.inner_apply, Fin.sum_univ_three]
-      simp only [kreinDiagFinThreeComplex_apply, Fin.isValue, Fin.reduceEq, ↓reduceIte, hv0, hv1,
-        hv2, RCLike.inner_apply, map_ofNat, map_neg, map_div₀, Complex.conj_ofReal]
-      have hsq2 : ((√2 : ℂ)) ^ 2 = 2 := by
-        rw [← Complex.ofReal_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2), Complex.ofReal_ofNat]
-      calc 3 * 3 + 3 * 3 + 6 / (√2 : ℂ) * -(6 / (√2 : ℂ))
-          = 18 - 36 / ((√2 : ℂ) ^ 2) := by ring
-        _ = 18 - 36 / 2 := by rw [hsq2]
-        _ = 0 := by norm_num
-    have hv_zero : v = 0 := hpos.1.eq_zero_of_kreinInner_self_eq_zero hv_in hv_neutral
-    have hv0 : v 0 = 3 := by
-      have hw0 : w 0 = ex216Z 0 := weaveFamily_apply_of_mem _ _ (by simp [σ])
-      have hw1 : w 1 = ex216Z' 1 := weaveFamily_apply_of_notMem _ _ (by simp [σ])
-      simp [v, hw0, hw1, ex216Z, ex216Z']
-    have h0eq := congrArg (fun z : EuclideanSpace ℂ (Fin 3) ↦ z 0) hv_zero
-    simp [hv0] at h0eq
-end Def214AndExamples
+    · intro y hy
+      have hZc_cl : IsClosed (closedSpanOn ℂ thm211InfZ' σᶜ : Set EllTwoComplex211) :=
+        isClosed_closedSpanOn thm211InfZ' σᶜ
+      have : (closedSpanOn ℂ thm211InfZ' σᶜ).HasOrthogonalProjection :=
+        @Submodule.HasOrthogonalProjection.ofCompleteSpace ℂ _ _ _ _ _ hZc_cl.completeSpace_coe
+      rw [← Submodule.orthogonal_orthogonal (closedSpanOn ℂ thm211InfZ' σᶜ)]
+      rw [Submodule.mem_orthogonal]
+      intro x hx
+      rw [lp.inner_eq_tsum]
+      have hterm0 : ∀ k : ℕ, ⟪(x : ℕ → ℂ) k, (y : ℕ → ℂ) k⟫_ℂ = 0 := fun k ↦ by
+        by_cases hk : 2 * k ∈ σ ∨ 2 * k + 1 ∈ σ
+        · rw [hy_zero y hy k hk, inner_zero_right]
+        · push Not at hk
+          have hmem' : lp.single 2 k (1 : ℂ) ∈ closedSpanOn ℂ thm211InfZ' σᶜ := by
+            rw [← thm211InfZ'_odd k]; exact mem_closedSpanOn_of_mem hk.2
+          have hx0 : (x : ℕ → ℂ) k = 0 := by
+            rw [← lp_single_inner_211 k x]
+            exact (Submodule.mem_orthogonal _ x).mp hx _ hmem'
+          rw [hx0, inner_zero_left]
+      simp_rw [hterm0, tsum_zero]
+    · rw [isHilbertFrame_iff]
+      refine ⟨zero_lt_one, le_rfl, fun y ↦ ?_⟩
+      obtain ⟨hy_sum, hy_tsum⟩ := lp_tsum_norm_sq_211 (y : EllTwoComplex211)
+      let f : ℕ → ℝ := fun n ↦
+        if n ∈ σᶜ then ‖⟪Z_σᗮ.orthogonalProjectionOnto (thm211InfZ' n), y⟫_ℂ‖ ^ 2 else 0
+      have hpair : ∀ k : ℕ, f (2 * k) + f (2 * k + 1) = ‖((y : EllTwoComplex211) : ℕ → ℂ) k‖ ^ 2 :=
+        fun k ↦ by
+          have he : f (2 * k) = 0 := by
+            dsimp only [f]; split_ifs with hc
+            · rw [Submodule.inner_orthogonalProjectionOnto_eq_of_mem_right, thm211InfZ'_even,
+                inner_zero_left, norm_zero, zero_pow two_ne_zero]
+            · rfl
+          have ho : f (2 * k + 1) = ‖((y : EllTwoComplex211) : ℕ → ℂ) k‖ ^ 2 := by
+            dsimp only [f]; split_ifs with hc
+            · rw [Submodule.inner_orthogonalProjectionOnto_eq_of_mem_right, thm211InfZ'_odd,
+                lp_single_inner_211]
+            · have hk_in : 2 * k + 1 ∈ σ := by simpa using hc
+              rw [hy_zero (y : EllTwoComplex211) y.2 k (Or.inr hk_in), norm_zero,
+                zero_pow two_ne_zero]
+          rw [he, ho, zero_add]
+      have hpair_eq : (fun k : ℕ ↦ f (2 * k) + f (2 * k + 1)) =
+          fun k ↦ ‖((y : EllTwoComplex211) : ℕ → ℂ) k‖ ^ 2 := funext hpair
+      have hpair_sum : Summable (fun k : ℕ ↦ f (2 * k) + f (2 * k + 1)) := by
+        rw [hpair_eq]; exact hy_sum
+      obtain ⟨hf_sum, hf_tsum⟩ := summable_even_odd_211 (f := f) (fun n ↦ by
+        dsimp only [f]; split_ifs <;> [exact sq_nonneg _; exact le_rfl]) hpair_sum
+      have hsub_eq :
+          (fun i : ↑σᶜ ↦ ‖⟪Z_σᗮ.orthogonalProjectionOnto (thm211InfZ' i), y⟫_ℂ‖ ^ 2) =
+            fun i : ↑σᶜ ↦ f i := by
+        ext i; dsimp only [f]; simp [i.2]
+      have hsub_sum : Summable
+          (fun i : ↑σᶜ ↦ ‖⟪Z_σᗮ.orthogonalProjectionOnto (thm211InfZ' i), y⟫_ℂ‖ ^ 2) := by
+        rw [hsub_eq]; exact summable_subtype_of_summable hf_sum σᶜ
+      have hsub_tsum :
+          (∑' i : ↑σᶜ, ‖⟪Z_σᗮ.orthogonalProjectionOnto (thm211InfZ' i), y⟫_ℂ‖ ^ 2) =
+            ‖y‖ ^ 2 := by
+        rw [hsub_eq, tsum_subtype_eq_of_eq_zero σᶜ (fun n hn ↦ by dsimp only [f]; simp [hn]),
+          hf_tsum, hpair_eq]
+        exact hy_tsum
+      exact ⟨hsub_sum, by rw [hsub_tsum, one_mul], by rw [hsub_tsum, one_mul]⟩
+  refine ⟨hz_frame, hz'_frame, hcond2, ?_⟩
+  intro hw
+  rw [isFundamentalSymmetry_thm211InfJ.areKreinWeavingFrames_iff_areHilbertWeavingFrames,
+    areHilbertWeavingFrames_iff] at hw
+  obtain ⟨α, β, hα, _, hσ⟩ := hw
+  let σ : Set ℕ := {n : ℕ | Odd n}
+  have hframe := (isHilbertFrame_iff.mp (hσ σ)).2.2
+  obtain ⟨k, hk⟩ := exists_nat_one_div_lt hα
+  let x : EllTwoComplex211 := lp.single 2 k (1 : ℂ)
+  have hx_norm : ‖x‖ = 1 := by
+    simp [x, lp.norm_single]
+  have hlow := (hframe x).2.1
+  have htsum_x :
+      (∑' n : ℕ, ‖⟪weaveFamily σ thm211InfZ thm211InfZ' n, x⟫_ℂ‖ ^ 2) =
+        ((k : ℝ) + 1)⁻¹ ^ 2 := by
+    let g : ℕ → ℝ := fun n ↦ ‖⟪weaveFamily σ thm211InfZ thm211InfZ' n, x⟫_ℂ‖ ^ 2
+    have hsingle : ∀ n : ℕ, n ≠ 2 * k + 1 → g n = 0 := fun n hn ↦ by
+      dsimp [g]
+      rcases Nat.even_or_odd n with ⟨m, hm⟩ | ⟨m, hm⟩
+      · have hne : n ∉ σ := by
+          simp only [σ, Set.mem_ofPred_eq, Nat.not_odd_iff_even]; exact ⟨m, hm⟩
+        rw [weaveFamily_apply_of_notMem _ _ hne, hm, ← two_mul, thm211InfZ'_even,
+          inner_zero_left, norm_zero, zero_pow two_ne_zero]
+      · have hin : n ∈ σ := ⟨m, hm⟩
+        have hm_ne : m ≠ k := fun hmk ↦ hn (by omega)
+        rw [weaveFamily_apply_of_mem _ _ hin, hm, thm211InfZ_odd, inner_smul_left,
+          lp.inner_single_left]
+        simp [x, hm_ne]
+    rw [tsum_eq_single (2 * k + 1) hsingle]
+    dsimp [g]
+    have hin : 2 * k + 1 ∈ σ := ⟨k, rfl⟩
+    rw [weaveFamily_apply_of_mem _ _ hin, thm211InfZ_odd, inner_smul_left, lp_single_inner_211]
+    simp only [x, lp.single_apply, Pi.single_eq_same, mul_one, Complex.conj_ofReal,
+      Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg (by positivity : (0 : ℝ) ≤ ((k : ℝ) + 1)⁻¹)]
+  rw [htsum_x, hx_norm, one_pow, mul_one] at hlow
+  have hlt1 : ((k : ℝ) + 1)⁻¹ ^ 2 ≤ ((k : ℝ) + 1)⁻¹ := by
+    have h1 : ((k : ℝ) + 1)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by linarith)
+    nlinarith [inv_nonneg.mpr (by positivity : (0 : ℝ) ≤ (k : ℝ) + 1)]
+  linarith [show (1 : ℝ) / ((k : ℝ) + 1) = ((k : ℝ) + 1)⁻¹ from one_div _]
 
-/-! ### Proposition 2.17 and Theorem 2.18: Subspace Krein-form bounds and $J$-weaving -/
-section Prop217AndThm218
-
-variable {𝕜 K ι : Type*} [RCLike 𝕜] [NormedAddCommGroup K] [InnerProductSpace 𝕜 K] [CompleteSpace K]
-
-omit [CompleteSpace K] in
-private lemma isBesselFamily_subtype {z : ι → K} {B : ℝ} (hz : IsBesselFamily 𝕜 z B) (S : Set ι) :
-    IsBesselFamily 𝕜 (fun i : ↑S ↦ z i) B := by
-  rw [isBesselFamily_iff]
-  refine ⟨hz.nonneg, fun x ↦ ⟨summable_subtype_of_summable (hz.summable x) S, ?_⟩⟩
-  exact (tsum_subtype_le_of_nonneg (hz.summable x) (fun _ ↦ sq_nonneg _) S).trans (hz.tsum_le x)
-
-private lemma posSubspace_frame_bounds {J : K →L[𝕜] K} (hJ : IsFundamentalSymmetry J)
-    {w : ι → K} {B : ℝ} (hwB : IsBesselFamily 𝕜 w B) (S : Set ι)
-    (hmax : IsMaxUniformlyKreinPos J
-      (LinearMap.range ((hwB.synthesisCLM.comp (lpIndicatorProj 𝕜 S)) :
-        lp (fun _ : ι ↦ 𝕜) 2 →ₗ[𝕜] K))) :
-    ∃ α β : ℝ, 0 < α ∧ α ≤ β ∧
-      ∀ k ∈ closedSpanOn 𝕜 w S,
-        α * RCLike.re (kreinInner J k k) ≤ (∑' i : ↑S, ‖kreinInner J k (w i)‖ ^ 2) ∧
-          (∑' i : ↑S, ‖kreinInner J k (w i)‖ ^ 2) ≤ β * RCLike.re (kreinInner J k k) := by
-  let M : Submodule 𝕜 K := closedSpanOn 𝕜 w S
-  have hM_eq : closedSpanOn 𝕜 w S = LinearMap.range ((hwB.synthesisCLM.comp (lpIndicatorProj 𝕜 S)) :
-      lp (fun _ : ι ↦ 𝕜) 2 →ₗ[𝕜] K) := by
-    rw [← topClosure_range_synthesis_indicator hwB S]
-    exact hmax.isClosed.submodule_topologicalClosure_eq
-  have hM_pos : IsUniformlyKreinPos J M :=
-    show IsUniformlyKreinPos J (closedSpanOn 𝕜 w S) from hM_eq ▸ hmax.1
-  obtain ⟨c, hc_pos, hc_bound⟩ := hM_pos
-  have hM_comp : CompleteSpace ↥M := (isClosed_closedSpanOn w S).completeSpace_coe
-  have : M.HasOrthogonalProjection :=
-    @Submodule.HasOrthogonalProjection.ofCompleteSpace 𝕜 _ _ _ _ M hM_comp
-  let wS : ↑S → K := fun i ↦ w i
-  have hwS : IsBesselFamily 𝕜 wS B := isBesselFamily_subtype hwB S
-  have hU_mem : ∀ d : lp (fun _ : ↑S ↦ 𝕜) 2, hwS.synthesisCLM d ∈ M := fun d ↦ by
-    have hs := hwS.hasSum_synthesisCLM d
-    refine (isClosed_closedSpanOn w S).mem_of_tendsto hs (Eventually.of_forall fun s ↦ ?_)
-    exact Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ _ (mem_closedSpanOn_of_mem i.2)
-  let U : lp (fun _ : ↑S ↦ 𝕜) 2 →L[𝕜] M := hwS.synthesisCLM.codRestrict M hU_mem
-  have hU_surj : Function.Surjective U := fun u ↦ by
-    have hu_rng : (u : K) ∈ LinearMap.range ((hwB.synthesisCLM.comp (lpIndicatorProj 𝕜 S)) :
-        lp (fun _ : ι ↦ 𝕜) 2 →ₗ[𝕜] K) := hM_eq ▸ u.2
-    obtain ⟨e, he⟩ := hu_rng
-    have h2 : ((2 : ℝ≥0∞).toReal : ℝ) = 2 := by norm_num
-    have he_sum : Summable (fun i : ι ↦ ‖(e : ι → 𝕜) i‖ ^ 2) := by
-      simpa [h2, Real.rpow_two] using (lp.memℓp e).summable (by rw [h2]; positivity)
-    have hd_mem : Memℓp (fun i : ↑S ↦ (e : ι → 𝕜) i) 2 := by
-      refine memℓp_gen ?_; rw [h2]; simp_rw [Real.rpow_two]
-      exact summable_subtype_of_summable he_sum S
-    let d : lp (fun _ : ↑S ↦ 𝕜) 2 := ⟨fun i : ↑S ↦ (e : ι → 𝕜) i, hd_mem⟩
-    refine ⟨d, Subtype.ext ?_⟩
-    change hwS.synthesisCLM d = (u : K)
-    rw [← he]; change hwS.synthesisCLM d = hwB.synthesisCLM (lpIndicatorProj 𝕜 S e)
-    refine ext_inner_left 𝕜 fun y ↦ ?_
-    have hs1 := ((innerSL 𝕜 y).hasSum (hwS.hasSum_synthesisCLM d)).tsum_eq
-    have hs2 := ((innerSL 𝕜 y).hasSum (hwB.hasSum_synthesisCLM (lpIndicatorProj 𝕜 S e))).tsum_eq
-    simp only [innerSL_apply_apply] at hs1 hs2
-    have hd_apply : ∀ i : ↑S, d i = (lpIndicatorProj 𝕜 S e) i := fun i ↦ by
-      simp [d, lpIndicatorProj_apply_of_mem 𝕜 e i.2]
-    rw [← hs1, ← hs2]
-    simp_rw [hd_apply]
-    rw [tsum_subtype S (fun i : ι ↦ ⟪y, ((lpIndicatorProj 𝕜 S e) i) • w i⟫_𝕜)]
-    refine tsum_congr fun i ↦ ?_
-    by_cases hi : i ∈ S
-    · simp [hi, lpIndicatorProj_apply_of_mem 𝕜 e hi]
-    · simp [hi, lpIndicatorProj_apply_of_notMem 𝕜 e hi]
-  obtain ⟨a, ha_pos, ha_low⟩ := surjective_adjoint_bounded_below U hU_surj
-  have hUadj_sq : ∀ u : M, ‖U.adjoint u‖ ^ 2 = ∑' i : ↑S, ‖⟪w i, (u : K)⟫_𝕜‖ ^ 2 := fun u ↦ by
-    have hcoord : ∀ i : ↑S, (U.adjoint u : ↑S → 𝕜) i = ⟪w i, (u : K)⟫_𝕜 := fun i ↦ by
-      classical
-      have h1 : ⟪lp.single 2 i (1 : 𝕜), U.adjoint u⟫_𝕜 = (U.adjoint u : ↑S → 𝕜) i := by
-        rw [lp.inner_single_left]; simp
-      rw [← h1, U.adjoint_inner_right]
-      change ⟪(U (lp.single 2 i (1 : 𝕜)) : K), (u : K)⟫_𝕜 = _
-      have hsing : (U (lp.single 2 i (1 : 𝕜)) : K) = w i := by
-        change hwS.synthesisCLM (lp.single 2 i (1 : 𝕜)) = w i
-        rw [hwS.synthesisCLM_single, one_smul]
-      rw [hsing]
-    have h2 : ((2 : ℝ≥0∞).toReal : ℝ) = 2 := by norm_num
-    have hn := lp.norm_rpow_eq_tsum (p := 2) (by rw [h2]; positivity) (U.adjoint u)
-    rw [h2] at hn; simp_rw [Real.rpow_two, hcoord] at hn; exact hn
-  let β : ℝ := (B + 1) / c
-  have hβ_pos : 0 < β := by positivity [hwB.nonneg]
-  let α : ℝ := min (a * c ^ 2) β
-  have hα_pos : 0 < α := lt_min (by positivity) hβ_pos
-  refine ⟨α, β, hα_pos, min_le_right _ _, fun k hkM ↦ ⟨?_, ?_⟩⟩
-  · let u : M := M.orthogonalProjectionOnto (J k)
-    have hu_inner : ∀ i : ↑S, ⟪w i, (u : K)⟫_𝕜 = kreinInner J k (w i) := fun i ↦ by
-      have h1 : ⟪(u : K), ((⟨w i, mem_closedSpanOn_of_mem i.2⟩ : M) : K)⟫_𝕜 =
-          kreinInner J (w i) k :=
-        (Submodule.inner_orthogonalProjectionOnto_eq_of_mem_right
-          (⟨w i, mem_closedSpanOn_of_mem i.2⟩ : M) (J k)).trans (kreinInner_apply J (w i) k)
-      rw [← inner_conj_symm, h1, ← RCLike.star_def, hJ.star_kreinInner]
-    have hproj_norm : c * ‖k‖ ≤ ‖u‖ := by
-      by_cases hk0 : k = 0
-      · simp [hk0]
-      have hre : c * ‖k‖ ^ 2 ≤ RCLike.re ⟪(u : K), k⟫_𝕜 := by
-        have h1 : ⟪(u : K), k⟫_𝕜 = kreinInner J k k :=
-          (Submodule.inner_orthogonalProjectionOnto_eq_of_mem_right
-            (⟨k, hkM⟩ : M) (J k)).trans (kreinInner_apply J k k)
-        rw [h1]; exact hc_bound k hkM
-      have hcs : RCLike.re ⟪(u : K), k⟫_𝕜 ≤ ‖u‖ * ‖k‖ :=
-        (RCLike.re_le_norm _).trans (norm_inner_le_norm _ _)
-      have h1 : ‖k‖ * (c * ‖k‖) ≤ ‖k‖ * ‖u‖ := by linarith [sq ‖k‖]
-      exact le_of_mul_le_mul_left h1 (norm_pos_iff.mpr hk0)
-    have hre_le_norm : RCLike.re (kreinInner J k k) ≤ ‖k‖ ^ 2 :=
-      (RCLike.re_le_norm _).trans (hJ.norm_kreinInner_self_le k)
-    have hsum_eq : (∑' i : ↑S, ‖kreinInner J k (w i)‖ ^ 2) = ‖U.adjoint u‖ ^ 2 := by
-      rw [hUadj_sq u]; exact tsum_congr fun i ↦ by rw [hu_inner i]
-    calc α * RCLike.re (kreinInner J k k)
-        ≤ (a * c ^ 2) * RCLike.re (kreinInner J k k) :=
-            mul_le_mul_of_nonneg_right (min_le_left _ _) (hc_bound k hkM |>.trans' (by positivity))
-      _ ≤ (a * c ^ 2) * ‖k‖ ^ 2 := mul_le_mul_of_nonneg_left hre_le_norm (by positivity)
-      _ = a * (c * ‖k‖) ^ 2 := by ring
-      _ ≤ a * ‖u‖ ^ 2 :=
-            mul_le_mul_of_nonneg_left
-              (pow_le_pow_left₀ (by positivity) hproj_norm 2) ha_pos.le
-      _ ≤ ‖U.adjoint u‖ ^ 2 := ha_low u
-      _ = ∑' i : ↑S, ‖kreinInner J k (w i)‖ ^ 2 := hsum_eq.symm
-  · have hnorm_all : ∀ i : ι, ‖kreinInner J k (w i)‖ ^ 2 = ‖⟪w i, J k⟫_𝕜‖ ^ 2 := fun i ↦ by
-      rw [kreinInner_apply, hJ.inner_left]
-    have hsum_all : Summable (fun i : ι ↦ ‖kreinInner J k (w i)‖ ^ 2) := by
-      simp_rw [hnorm_all]; exact hwB.summable (J k)
-    calc (∑' i : ↑S, ‖kreinInner J k (w i)‖ ^ 2)
-        ≤ ∑' i : ι, ‖kreinInner J k (w i)‖ ^ 2 :=
-            tsum_subtype_le_of_nonneg hsum_all (fun _ ↦ sq_nonneg _) S
-      _ = ∑' i : ι, ‖⟪w i, J k⟫_𝕜‖ ^ 2 := tsum_congr hnorm_all
-      _ ≤ B * ‖J k‖ ^ 2 := hwB.tsum_le (J k)
-      _ ≤ (B + 1) * ‖k‖ ^ 2 := by rw [hJ.norm_map]; linarith [sq_nonneg ‖k‖]
-      _ = β * (c * ‖k‖ ^ 2) := by
-          simp only [β]
-          rw [div_mul_eq_mul_div, mul_comm (B + 1), mul_div_assoc,
-            mul_div_cancel_left₀ _ hc_pos.ne', mul_comm]
-      _ ≤ β * RCLike.re (kreinInner J k k) := mul_le_mul_of_nonneg_left (hc_bound k hkM) hβ_pos.le
-
-/-- **Proposition 2.17**: if `z` and `z'` are `$J$-weaving frames` for `(K, J)`, then for every
-`σ : Set ι` with `w := weaveFamily σ z z'`, there exist `β₋ ≤ α₋ < 0 < α₊ ≤ β₊` giving
-two-sided Krein-form frame bounds on `closedSpanOn 𝕜 w (kreinPosSet J w)` and
-`closedSpanOn 𝕜 w (kreinNegSet J w)`. -/
-theorem proposition_2_17 {J : K →L[𝕜] K} (hJ : IsFundamentalSymmetry J)
-    {z z' : ι → K} (hw : AreJWeavingFrames J z z') (σ : Set ι) :
-    let w := weaveFamily σ z z'
-    ∃ β_neg α_neg α_pos β_pos : ℝ,
-      β_neg ≤ α_neg ∧ α_neg < 0 ∧ 0 < α_pos ∧ α_pos ≤ β_pos ∧
-      (∀ k ∈ closedSpanOn 𝕜 w (kreinPosSet J w),
-        α_pos * RCLike.re (kreinInner J k k) ≤
-          (∑' i : ↑(kreinPosSet J w), ‖kreinInner J k (w i)‖ ^ 2) ∧
-        (∑' i : ↑(kreinPosSet J w), ‖kreinInner J k (w i)‖ ^ 2) ≤
-          β_pos * RCLike.re (kreinInner J k k)) ∧
-      (∀ k ∈ closedSpanOn 𝕜 w (kreinNegSet J w),
-        α_neg * RCLike.re (kreinInner J k k) ≤
-          (∑' i : ↑(kreinNegSet J w), ‖kreinInner J k (w i)‖ ^ 2) ∧
-        (∑' i : ↑(kreinNegSet J w), ‖kreinInner J k (w i)‖ ^ 2) ≤
-          β_neg * RCLike.re (kreinInner J k k)) := by
-  intro w
-  obtain ⟨B, hwB, hpos, hneg⟩ := isJFrame_iff.mp (hw σ)
-  obtain ⟨α_pos, β_pos, hα_pos, hαβ_pos, hbound_pos⟩ :=
-    posSubspace_frame_bounds hJ hwB (kreinPosSet J w) hpos
-  obtain ⟨a_neg, b_neg, ha_neg, hab_neg, hbound_neg⟩ :=
-    posSubspace_frame_bounds hJ.neg hwB (kreinNegSet J w)
-      (isMaxUniformlyKreinPos_neg_iff.mpr hneg)
-  refine ⟨-b_neg, -a_neg, α_pos, β_pos, neg_le_neg hab_neg, neg_lt_zero.mpr ha_neg,
-    hα_pos, hαβ_pos, hbound_pos, fun k hk ↦ ?_⟩
-  have h1 := hbound_neg k hk
-  simp only [kreinInner_neg_op, map_neg, norm_neg] at h1
-  refine ⟨?_, ?_⟩ <;> linarith [h1.1, h1.2]
-
-private lemma isUniformlyKreinPos_of_nondegenerate_and_frame_bound
-    {J : K →L[𝕜] K} (hJ : IsFundamentalSymmetry J)
-    {w : ι → K} {B : ℝ} (hwB : IsBesselFamily 𝕜 w B) (S : Set ι)
-    (hnd : IsKreinNondegenerate J (closedSpanOn 𝕜 w S))
-    {α β : ℝ} (hα : 0 < α) (_hαβ : α ≤ β)
-    (hbound : ∀ k ∈ closedSpanOn 𝕜 w S,
-      α * RCLike.re (kreinInner J k k) ≤ (∑' i : ↑S, ‖kreinInner J k (w i)‖ ^ 2) ∧
-      (∑' i : ↑S, ‖kreinInner J k (w i)‖ ^ 2) ≤ β * RCLike.re (kreinInner J k k)) :
-    IsUniformlyKreinPos J (closedSpanOn 𝕜 w S) := by
-  let M : Submodule 𝕜 K := closedSpanOn 𝕜 w S
-  have hM_comp : CompleteSpace ↥M := (isClosed_closedSpanOn w S).completeSpace_coe
-  have : M.HasOrthogonalProjection :=
-    @Submodule.HasOrthogonalProjection.ofCompleteSpace 𝕜 _ _ _ _ M hM_comp
-  let : Algebra ℝ (M →L[𝕜] M) := Algebra.compHom (M →L[𝕜] M) (algebraMap ℝ 𝕜)
-  have : IsScalarTower ℝ 𝕜 (M →L[𝕜] M) :=
-    IsScalarTower.of_algebraMap_eq fun r ↦ by
-      change (algebraMap 𝕜 (M →L[𝕜] M)) (algebraMap ℝ 𝕜 r) = _; rfl
-  let G : M →L[𝕜] M := M.orthogonalProjectionOnto.comp (J.comp M.subtypeL)
-  have hG_inner : ∀ x y : M, ⟪G x, y⟫_𝕜 = kreinInner J (y : K) (x : K) := fun x y ↦ by
-    change ⟪M.orthogonalProjectionOnto (J (x : K)), y⟫_𝕜 = _
-    rw [Submodule.inner_orthogonalProjectionOnto_eq_of_mem_right, kreinInner_apply]
-  have hG_sa : IsSelfAdjoint G := by
-    rw [ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric]; intro x y
-    change ⟪G x, y⟫_𝕜 = ⟪x, G y⟫_𝕜
-    rw [hG_inner x y, ← hJ.star_kreinInner, ← inner_conj_symm, hG_inner y x, RCLike.star_def]
-  have hG_pos : G.IsPositive := by
-    refine ContinuousLinearMap.isPositive_def'.mpr ⟨hG_sa, fun x ↦ ?_⟩
-    rw [ContinuousLinearMap.reApplyInnerSelf_apply, hG_inner x x]
-    have hup := (hbound (x : K) x.2).2
-    have hnn : 0 ≤ ∑' i : ↑S, ‖kreinInner J (x : K) (w i)‖ ^ 2 := tsum_nonneg fun _ ↦ sq_nonneg _
-    nlinarith [hα.trans_le _hαβ]
-  have hG_nonneg : 0 ≤ G := ContinuousLinearMap.nonneg_iff_isPositive.mpr hG_pos
-  let R : M →L[𝕜] M := CFC.sqrt G
-  have hR_sq : R.comp R = G := CFC.sqrt_mul_sqrt_self G hG_nonneg
-  have hR_sa : IsSelfAdjoint R := (CFC.sqrt_nonneg G).isSelfAdjoint
-  have hR_inj : ∀ x : M, R x = 0 → x = 0 := fun x hx ↦ by
-    have hGx : G x = 0 := by
-      have h1 := DFunLike.congr_fun hR_sq x
-      rw [comp_apply, hx, map_zero] at h1; exact h1.symm
-    have horth : (x : K) ∈ M ⊓ kreinOrthogonal J M := by
-      refine ⟨x.2, fun y hyM ↦ ?_⟩
-      have h1 := hG_inner x ⟨y, hyM⟩
-      rw [hGx, inner_zero_left] at h1
-      rw [← hJ.star_kreinInner, ← h1, star_zero]
-    rw [hnd, Submodule.mem_bot] at horth
-    exact Subtype.ext horth
-  have hR_dense : Dense (LinearMap.range (R : M →ₗ[𝕜] M) : Set M) := by
-    rw [Submodule.dense_iff_topologicalClosure_eq_top, eq_top_iff]
-    let clR : Submodule 𝕜 M := (LinearMap.range (R : M →ₗ[𝕜] M)).topologicalClosure
-    have : clR.HasOrthogonalProjection :=
-      @Submodule.HasOrthogonalProjection.ofCompleteSpace 𝕜 _ _ _ _ clR
-        (Submodule.isClosed_topologicalClosure _).completeSpace_coe
-    intro z _
-    obtain ⟨u, hu, v, hv, rfl⟩ := Submodule.exists_add_mem_mem_orthogonal (K := clR) z
-    have hv_orth : ∀ x : M, ⟪R x, v⟫_𝕜 = 0 := fun x ↦
-      (Submodule.mem_orthogonal _ v).mp hv (R x) (Submodule.le_topologicalClosure _ ⟨x, rfl⟩)
-    have hRv : ⟪R v, R v⟫_𝕜 = 0 :=
-      (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mp hR_sa (R v) v).symm.trans
-        (hv_orth (R v))
-    have hv0 : v = 0 := hR_inj v (inner_self_eq_zero.mp hRv)
-    rw [hv0, add_zero]; exact hu
-  let B' : ℝ := B + 1
-  have hB'_pos : 0 < B' := by positivity [hwB.nonneg]
-  have hR_range_bound : ∀ k : M, (α / B') * ‖R k‖ ^ 2 ≤ ‖R (R k)‖ ^ 2 := fun k ↦ by
-    have hRk_norm : ‖R k‖ ^ 2 = RCLike.re (kreinInner J (k : K) (k : K)) := by
-      calc ‖R k‖ ^ 2 = RCLike.re ⟪R k, R k⟫_𝕜 := (inner_self_eq_norm_sq (R k)).symm
-        _ = RCLike.re ⟪R (R k), k⟫_𝕜 :=
-            (congrArg RCLike.re
-              (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mp hR_sa (R k) k)).symm
-        _ = RCLike.re ⟪G k, k⟫_𝕜 := by rw [← comp_apply, hR_sq]
-        _ = RCLike.re (kreinInner J (k : K) (k : K)) := by rw [hG_inner k k]
-    have hRRk : (R (R k) : K) = (G k : K) :=
-      congrArg Subtype.val (DFunLike.congr_fun hR_sq k)
-    have hinner_w : ∀ i : ↑S,
-        ‖kreinInner J (k : K) (w i)‖ ^ 2 = ‖⟪w i, (R (R k) : K)⟫_𝕜‖ ^ 2 := fun i ↦ by
-      calc ‖kreinInner J (k : K) (w i)‖ ^ 2
-          = ‖⟪(w i : K), J (k : K)⟫_𝕜‖ ^ 2 := by rw [kreinInner_apply, hJ.inner_left]
-        _ = ‖⟪(⟨w i, mem_closedSpanOn_of_mem i.2⟩ : M),
-              M.orthogonalProjectionOnto (J (k : K))⟫_𝕜‖ ^ 2 := by
-            rw [Submodule.inner_orthogonalProjectionOnto_eq_of_mem_left]
-        _ = ‖⟪w i, (R (R k) : K)⟫_𝕜‖ ^ 2 := by rw [hRRk]; rfl
-    have hsum_all : Summable (fun i : ι ↦ ‖⟪w i, (R (R k) : K)⟫_𝕜‖ ^ 2) :=
-      hwB.summable (R (R k) : K)
-    have hsub_le : (∑' i : ↑S, ‖kreinInner J (k : K) (w i)‖ ^ 2) ≤ B' * ‖R (R k)‖ ^ 2 := by
-      calc (∑' i : ↑S, ‖kreinInner J (k : K) (w i)‖ ^ 2)
-          = ∑' i : ↑S, ‖⟪w i, (R (R k) : K)⟫_𝕜‖ ^ 2 := tsum_congr hinner_w
-        _ ≤ ∑' i : ι, ‖⟪w i, (R (R k) : K)⟫_𝕜‖ ^ 2 :=
-            tsum_subtype_le_of_nonneg hsum_all (fun _ ↦ sq_nonneg _) S
-        _ ≤ B * ‖(R (R k) : K)‖ ^ 2 := hwB.tsum_le (R (R k) : K)
-        _ ≤ B' * ‖R (R k)‖ ^ 2 := by
-            change B * ‖R (R k)‖ ^ 2 ≤ (B + 1) * ‖R (R k)‖ ^ 2
-            nlinarith [sq_nonneg ‖R (R k)‖]
-    have hlow := (hbound (k : K) k.2).1
-    rw [hRk_norm, div_mul_eq_mul_div, div_le_iff₀ hB'_pos]
-    nlinarith [hB'_pos, hlow, hsub_le]
-  have hR_all_bound : ∀ u : M, (α / B') * ‖u‖ ^ 2 ≤ ‖R u‖ ^ 2 := by
-    have hcl : IsClosed {u : M | (α / B') * ‖u‖ ^ 2 ≤ ‖R u‖ ^ 2} :=
-      isClosed_le (continuous_const.mul (continuous_norm.pow 2))
-        ((continuous_norm.comp R.continuous).pow 2)
-    have hsub : (LinearMap.range (R : M →ₗ[𝕜] M) : Set M) ⊆
-        {u : M | (α / B') * ‖u‖ ^ 2 ≤ ‖R u‖ ^ 2} := by
-      rintro _ ⟨k, rfl⟩; exact hR_range_bound k
-    intro u
-    exact (hR_dense.closure_eq ▸ hcl.closure_subset_iff.mpr hsub) (Set.mem_univ u)
-  refine ⟨α / B', by positivity, fun x hxM ↦ ?_⟩
-  let u : M := ⟨x, hxM⟩
-  have h1 := hR_all_bound u
-  have hRu_sq : ‖R u‖ ^ 2 = RCLike.re (kreinInner J x x) := by
-    calc ‖R u‖ ^ 2 = RCLike.re ⟪R u, R u⟫_𝕜 := (inner_self_eq_norm_sq (R u)).symm
-      _ = RCLike.re ⟪R (R u), u⟫_𝕜 :=
-          (congrArg RCLike.re
-            (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mp hR_sa (R u) u)).symm
-      _ = RCLike.re ⟪G u, u⟫_𝕜 := by rw [← comp_apply, hR_sq]
-      _ = RCLike.re (kreinInner J x x) := by rw [hG_inner u u]
-  rw [hRu_sq] at h1; exact h1
-
-/-- **Theorem 2.18**: for Krein weaving frames `z` and `z'` on `(K, J)`, `AreJWeavingFrames J z z'`
-is equivalent to: for every `σ : Set ι` with `w := weaveFamily σ z z'`, both
-`closedSpanOn 𝕜 w (kreinPosSet J w)` and `closedSpanOn 𝕜 w (kreinNegSet J w)` are `J`-nondegenerate
-and satisfy the two-sided subspace Krein-form frame bounds of Proposition 2.17. -/
-theorem theorem_2_18 {J : K →L[𝕜] K} (hJ : IsFundamentalSymmetry J)
-    {z z' : ι → K} (hw : AreKreinWeavingFrames J z z') :
-    AreJWeavingFrames J z z' ↔
-      ∀ σ : Set ι,
-        let w := weaveFamily σ z z'
-        IsKreinNondegenerate J (closedSpanOn 𝕜 w (kreinPosSet J w)) ∧
-        IsKreinNondegenerate J (closedSpanOn 𝕜 w (kreinNegSet J w)) ∧
-        ∃ β_neg α_neg α_pos β_pos : ℝ,
-          β_neg ≤ α_neg ∧ α_neg < 0 ∧ 0 < α_pos ∧ α_pos ≤ β_pos ∧
-          (∀ k ∈ closedSpanOn 𝕜 w (kreinPosSet J w),
-            α_pos * RCLike.re (kreinInner J k k) ≤
-              (∑' i : ↑(kreinPosSet J w), ‖kreinInner J k (w i)‖ ^ 2) ∧
-            (∑' i : ↑(kreinPosSet J w), ‖kreinInner J k (w i)‖ ^ 2) ≤
-              β_pos * RCLike.re (kreinInner J k k)) ∧
-          (∀ k ∈ closedSpanOn 𝕜 w (kreinNegSet J w),
-            α_neg * RCLike.re (kreinInner J k k) ≤
-              (∑' i : ↑(kreinNegSet J w), ‖kreinInner J k (w i)‖ ^ 2) ∧
-            (∑' i : ↑(kreinNegSet J w), ‖kreinInner J k (w i)‖ ^ 2) ≤
-              β_neg * RCLike.re (kreinInner J k k)) := by
-  refine ⟨fun hJw σ ↦ ?_, fun hcond σ ↦ ?_⟩
-  · intro w
-    obtain ⟨B, hwB, hpos, hneg⟩ := isJFrame_iff.mp (hJw σ)
-    have hpos_eq : closedSpanOn 𝕜 w (kreinPosSet J w) = posSynthesisRange J hwB := by
-      rw [← (remark_2_13_span_le_pos J hwB).2]
-      exact hpos.isClosed.submodule_topologicalClosure_eq
-    have hneg_eq : closedSpanOn 𝕜 w (kreinNegSet J w) = negSynthesisRange J hwB := by
-      rw [← (remark_2_13_span_le_neg J hwB).2]
-      exact hneg.isClosed.submodule_topologicalClosure_eq
-    refine ⟨?_, ?_, proposition_2_17 hJ hJw σ⟩
-    · rw [hpos_eq]; exact hpos.1.isKreinNondegenerate
-    · rw [hneg_eq]; exact hneg.1.isKreinNondegenerate
-  · obtain ⟨α, β, _, _, hwf⟩ := hw
-    let w := weaveFamily σ z z'
-    have hf := hwf σ
-    have hwB := hf.isBesselFamily hJ
-    obtain ⟨hnd_pos, hnd_neg, β_neg, α_neg, α_pos, β_pos, hβα_neg, hα_neg, hα_pos, hαβ_pos,
-      hbound_pos, hbound_neg⟩ := hcond σ
-    let Mpos : Submodule 𝕜 K := closedSpanOn 𝕜 w (kreinPosSet J w)
-    let Mneg : Submodule 𝕜 K := closedSpanOn 𝕜 w (kreinNegSet J w)
-    have hMpos_upos : IsUniformlyKreinPos J Mpos :=
-      isUniformlyKreinPos_of_nondegenerate_and_frame_bound hJ hwB (kreinPosSet J w)
-        hnd_pos hα_pos hαβ_pos hbound_pos
-    have hMneg_uneg : IsUniformlyKreinNeg J Mneg := by
-      rw [← isUniformlyKreinPos_neg_iff]
-      refine isUniformlyKreinPos_of_nondegenerate_and_frame_bound hJ.neg hwB (kreinNegSet J w)
-        (isKreinNondegenerate_neg_iff.mpr hnd_neg) (neg_pos.mpr hα_neg) (neg_le_neg hβα_neg) ?_
-      intro k hk
-      simp only [kreinInner_neg_op, map_neg, norm_neg]
-      have h1 := hbound_neg k hk
-      refine ⟨?_, ?_⟩ <;> linarith [h1.1, h1.2]
-    have hM_disj : Mpos ⊓ Mneg = ⊥ := by
-      rw [eq_bot_iff]; intro x ⟨hx1, hx2⟩; rw [Submodule.mem_bot]
-      obtain ⟨c₁, hc₁_pos, hc₁⟩ := hMpos_upos
-      obtain ⟨c₂, hc₂_pos, hc₂⟩ := hMneg_uneg
-      have h1 := hc₁ x hx1
-      have h2 := hc₂ x hx2
-      have h0 : ‖x‖ ^ 2 ≤ 0 := by nlinarith [sq_nonneg ‖x‖]
-      exact norm_eq_zero.mp (sq_eq_zero_iff.mp (le_antisymm h0 (sq_nonneg _)))
-    have hsynth_top :
-        LinearMap.range (hwB.synthesisCLM : lp (fun _ : ι ↦ 𝕜) 2 →ₗ[𝕜] K) = ⊤ := by
-      have hfh := hJ.isKreinFrame_iff_isHilbertFrame.mp hf
-      rw [eq_top_iff]; intro x _
-      refine ⟨hwB.analysisCLM (hfh.frameEquiv.symm x), ?_⟩
-      have hframe_eq :
-          (hwB.synthesisCLM : lp (fun _ : ι ↦ 𝕜) 2 →ₗ[𝕜] K)
-            (hwB.analysisCLM (hfh.frameEquiv.symm x)) =
-          hwB.frameCLM (hfh.frameEquiv.symm x) :=
-        (hwB.frameCLM_apply (hfh.frameEquiv.symm x)).symm
-      rw [hframe_eq, hfh.frameCLM_frameEquiv_symm x]
-    have hrng_sup : posSynthesisRange J hwB ⊔ negSynthesisRange J hwB = ⊤ := by
-      rw [← remark_2_13_range_synthesis_eq_sup, hsynth_top]
-    have hpos_le : posSynthesisRange J hwB ≤ Mpos := by
-      change posSynthesisRange J hwB ≤ closedSpanOn 𝕜 w (kreinPosSet J w)
-      rw [← (remark_2_13_span_le_pos J hwB).2]
-      exact (posSynthesisRange J hwB).le_topologicalClosure
-    have hneg_le : negSynthesisRange J hwB ≤ Mneg := by
-      change negSynthesisRange J hwB ≤ closedSpanOn 𝕜 w (kreinNegSet J w)
-      rw [← (remark_2_13_span_le_neg J hwB).2]
-      exact (negSynthesisRange J hwB).le_topologicalClosure
-    have hpos_eq : posSynthesisRange J hwB = Mpos := by
-      refine le_antisymm hpos_le fun x hxM ↦ ?_
-      have hx_top : x ∈ posSynthesisRange J hwB ⊔ negSynthesisRange J hwB := by
-        rw [hrng_sup]; exact Submodule.mem_top
-      rw [Submodule.mem_sup] at hx_top
-      obtain ⟨u, huP, v, hvN, huv⟩ := hx_top
-      have hv_bot : v ∈ Mpos ⊓ Mneg := by
-        refine ⟨?_, hneg_le hvN⟩
-        have hv_sub : v = x - u := by rw [← huv]; abel
-        rw [hv_sub]; exact Mpos.sub_mem hxM (hpos_le huP)
-      rw [hM_disj, Submodule.mem_bot] at hv_bot
-      rw [← huv, hv_bot, add_zero]; exact huP
-    have hneg_eq : negSynthesisRange J hwB = Mneg := by
-      refine le_antisymm hneg_le fun x hxM ↦ ?_
-      have hx_top : x ∈ posSynthesisRange J hwB ⊔ negSynthesisRange J hwB := by
-        rw [hrng_sup]; exact Submodule.mem_top
-      rw [Submodule.mem_sup] at hx_top
-      obtain ⟨u, huP, v, hvN, huv⟩ := hx_top
-      have hu_bot : u ∈ Mpos ⊓ Mneg := by
-        refine ⟨hpos_le huP, ?_⟩
-        have hu_sub : u = x - v := by rw [← huv]; abel
-        rw [hu_sub]; exact Mneg.sub_mem hxM (hneg_le hvN)
-      rw [hM_disj, Submodule.mem_bot] at hu_bot
-      rw [← huv, hu_bot, zero_add]; exact hvN
-    have hM_sup : Mpos ⊔ Mneg = ⊤ := by rw [← hpos_eq, ← hneg_eq, hrng_sup]
-    have hMpos_max : IsMaxUniformlyKreinPos J Mpos := by
-      refine ⟨hMpos_upos, fun N hsub hN ↦ le_antisymm (fun y hyN ↦ ?_) hsub⟩
-      obtain ⟨u, huP, v, hvN, huv⟩ := Submodule.mem_sup.mp (hM_sup ▸ Submodule.mem_top (x := y))
-      have hv_in_N : v ∈ N := (show v = y - u by rw [← huv]; abel) ▸ N.sub_mem hyN (hsub huP)
-      obtain ⟨cN, hcN_pos, hcN⟩ := hN; obtain ⟨c₂, hc₂_pos, hc₂⟩ := hMneg_uneg
-      have h1 := hcN v hv_in_N; have h2 := hc₂ v hvN
-      have hv0 : v = 0 := norm_eq_zero.mp
-        (sq_eq_zero_iff.mp (le_antisymm (by nlinarith [sq_nonneg ‖v‖]) (sq_nonneg _)))
-      rw [← huv, hv0, add_zero]; exact huP
-    have hMneg_max : IsMaxUniformlyKreinNeg J Mneg := by
-      refine ⟨hMneg_uneg, fun N hsub hN ↦ le_antisymm (fun y hyN ↦ ?_) hsub⟩
-      obtain ⟨u, huP, v, hvN, huv⟩ := Submodule.mem_sup.mp (hM_sup ▸ Submodule.mem_top (x := y))
-      have hu_in_N : u ∈ N := (show u = y - v by rw [← huv]; abel) ▸ N.sub_mem hyN (hsub hvN)
-      obtain ⟨cN, hcN_pos, hcN⟩ := hN; obtain ⟨c₁, hc₁_pos, hc₁⟩ := hMpos_upos
-      have h1 := hcN u hu_in_N; have h2 := hc₁ u huP
-      have hu0 : u = 0 := norm_eq_zero.mp
-        (sq_eq_zero_iff.mp (le_antisymm (by nlinarith [sq_nonneg ‖u‖]) (sq_nonneg _)))
-      rw [← huv, hu0, zero_add]; exact hvN
-    rw [isJFrame_iff]
-    exact ⟨β, hwB, hpos_eq.symm ▸ hMpos_max, hneg_eq.symm ▸ hMneg_max⟩
-end Prop217AndThm218
+/-- **Theorem 2.11 (Non-necessity of `hZ` in `theorem_2_11_converse`)**:
+`thm211InfZ` weaves with itself as Krein weaving frames, yet fails the uniform subspace frame
+bound hypothesis `hZ` of `theorem_2_11_converse` (already failing to be a Hilbert frame on
+`Z_σ` at `σ = {n : ℕ | Odd n}`). -/
+theorem theorem_2_11_hZ_not_necessary :
+    AreKreinWeavingFrames thm211InfJ thm211InfZ thm211InfZ ∧
+      ¬ (∃ α₁ β₁ : ℝ, ∀ σ : Set ℕ,
+        IsHilbertFrame ℂ
+          (fun i : ↑σ ↦ (⟨thm211InfZ i, mem_closedSpanOn_of_mem i.2⟩ : closedSpanOn ℂ thm211InfZ σ))
+          α₁ β₁) := by
+  refine ⟨theorem_2_11_counterexample_converse.1.areKreinWeavingFrames_self, ?_⟩
+  rintro ⟨α₁, β₁, hZ⟩
+  let σ : Set ℕ := {n : ℕ | Odd n}
+  obtain ⟨hα₁, _, hframe⟩ := isHilbertFrame_iff.mp (hZ σ)
+  obtain ⟨k, hk⟩ := exists_nat_one_div_lt hα₁
+  have hmem_k : lp.single 2 k (1 : ℂ) ∈ closedSpanOn ℂ thm211InfZ σ := by
+    have h2k1 : 2 * k + 1 ∈ σ := ⟨k, rfl⟩
+    have heq : (((k : ℝ) + 1 : ℝ) : ℂ) • thm211InfZ (2 * k + 1) = lp.single 2 k 1 := by
+      rw [thm211InfZ_odd, smul_smul, ← Complex.ofReal_mul, mul_inv_cancel₀ (by positivity),
+        Complex.ofReal_one, one_smul]
+    rw [← heq]
+    exact (closedSpanOn ℂ thm211InfZ σ).smul_mem _ (mem_closedSpanOn_of_mem h2k1)
+  let x : closedSpanOn ℂ thm211InfZ σ := ⟨lp.single 2 k (1 : ℂ), hmem_k⟩
+  have hx_norm : ‖x‖ = 1 := by
+    change ‖(lp.single 2 k (1 : ℂ) : EllTwoComplex211)‖ = 1
+    simp [lp.norm_single]
+  have hlow := (hframe x).2.1
+  have htsum_x :
+      (∑' i : ↑σ,
+        ‖⟪(⟨thm211InfZ i, mem_closedSpanOn_of_mem i.2⟩ : closedSpanOn ℂ thm211InfZ σ), x⟫_ℂ‖ ^ 2) =
+        ((k : ℝ) + 1)⁻¹ ^ 2 := by
+    let idx : ↑σ := ⟨2 * k + 1, ⟨k, rfl⟩⟩
+    have hsingle : ∀ i : ↑σ, i ≠ idx →
+        ‖⟪(⟨thm211InfZ i, mem_closedSpanOn_of_mem i.2⟩ : closedSpanOn ℂ thm211InfZ σ), x⟫_ℂ‖ ^ 2 =
+          0 := fun i hi ↦ by
+      obtain ⟨m, hm⟩ := i.2
+      have hm_ne : m ≠ k := fun hmk ↦ hi (Subtype.ext (by change (i : ℕ) = 2 * k + 1; omega))
+      change ‖⟪thm211InfZ i.1, lp.single 2 k (1 : ℂ)⟫_ℂ‖ ^ 2 = 0
+      rw [hm, thm211InfZ_odd, inner_smul_left, lp_single_inner_211]
+      simp [hm_ne]
+    rw [tsum_eq_single idx hsingle]
+    change ‖⟪thm211InfZ (2 * k + 1), lp.single 2 k (1 : ℂ)⟫_ℂ‖ ^ 2 = ((k : ℝ) + 1)⁻¹ ^ 2
+    rw [thm211InfZ_odd, inner_smul_left, lp_single_inner_211]
+    simp only [lp.single_apply, Pi.single_eq_same, mul_one, Complex.conj_ofReal,
+      Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg (by positivity : (0 : ℝ) ≤ ((k : ℝ) + 1)⁻¹)]
+  rw [htsum_x, hx_norm, one_pow, mul_one] at hlow
+  have hlt1 : ((k : ℝ) + 1)⁻¹ ^ 2 ≤ ((k : ℝ) + 1)⁻¹ := by
+    have h1 : ((k : ℝ) + 1)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by linarith)
+    nlinarith [inv_nonneg.mpr (by positivity : (0 : ℝ) ≤ (k : ℝ) + 1)]
+  linarith [show (1 : ℝ) / ((k : ℝ) + 1) = ((k : ℝ) + 1)⁻¹ from one_div _]
+end Theorem211
 end Papers.arxiv_2502_20716
+

@@ -14,8 +14,10 @@ public import PaperLib.Topology.ApproachSpace.ConvergenceApproach
 public import PaperLib.Topology.ApproachSpace.ConvergenceMetric
 public import PaperLib.Topology.ApproachSpace.Pointfree
 public import PaperLib.Topology.ApproachSpace.Quantale
-public import Papers.arxiv_2506_10951.ApproachClosure
-public import Papers.arxiv_2506_10951.PointfreeAdjunction
+public import Papers.arxiv_2506_10951.Defs
+import Papers.arxiv_2506_10951.ApproachClosure
+import Papers.arxiv_2506_10951.ClosureLattice
+import Papers.arxiv_2506_10951.PointfreeAdjunction
 
 
 /-!
@@ -28,26 +30,26 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2506.10951».isPreApproachSpace_iff_pointfree_sInfOfNonempty`,
-  `Papers.«arxiv-2506.10951».isPreApproachSpace_approachOfPointfree`,
-  `Papers.«arxiv-2506.10951».characterization_V_prap`,
-  `Papers.«arxiv-2506.10951».isPreApproachSpace_pointfreeImage_iff`: pointfree characterization of
+- `Papers.arxiv_2506_10951.isPreApproachSpace_iff_pointfree_sInfOfNonempty`,
+  `Papers.arxiv_2506_10951.isPreApproachSpace_approachOfPointfree`,
+  `Papers.arxiv_2506_10951.characterization_V_prap`,
+  `Papers.arxiv_2506_10951.isPreApproachSpace_pointfreeImage_iff`: pointfree characterization of
   `V^{(-)}-PrAp` within `V^{(-)}-Cap` via preservation of nonempty intersections `sInfOfNonempty`.
-- `Papers.«arxiv-2506.10951».mem_pushFilter_iff_exists`,
-  `Papers.«arxiv-2506.10951».isContraction_unitInterval_iff_pointfree`: existential description of
+- `Papers.arxiv_2506_10951.mem_pushFilter_iff_exists`,
+  `Papers.arxiv_2506_10951.isContraction_unitInterval_iff_pointfree`: existential description of
   the pushforward filter `pushFilter f G` and pointfree characterization of contractions
   `X → unitInterval`.
-- `Papers.«arxiv-2506.10951».isApproachSpace_iff_pointfree`,
-  `Papers.«arxiv-2506.10951».isApproachSpace_approachOfPointfree`,
-  `Papers.«arxiv-2506.10951».characterization_V_ap`,
-  `Papers.«arxiv-2506.10951».isApproachSpace_pointfreeImage_iff`: pointfree characterization of
+- `Papers.arxiv_2506_10951.isApproachSpace_iff_pointfree`,
+  `Papers.arxiv_2506_10951.isApproachSpace_approachOfPointfree`,
+  `Papers.arxiv_2506_10951.characterization_V_ap`,
+  `Papers.arxiv_2506_10951.isApproachSpace_pointfreeImage_iff`: pointfree characterization of
   `V^{(-)}-Ap` via the pointfree diagonal inequality with `(adhElem f)⋆ G`.
-- `Papers.«arxiv-2506.10951».isContraction_of_isClosed_pointfreeLimit`,
-  `Papers.«arxiv-2506.10951».closedSubsetToContraction`,
-  `Papers.«arxiv-2506.10951».closedSubsetToContraction_apply_coe`,
-  `Papers.«arxiv-2506.10951».closedSubsetToContraction_injective`,
-  `Papers.«arxiv-2506.10951».image_closedSubsetToContraction_eq_isClosed`,
-  `Papers.«arxiv-2506.10951».exists_contraction_not_theta_real`: embedding of `r(λ)`-closed
+- `Papers.arxiv_2506_10951.isContraction_of_isClosed_pointfreeLimit`,
+  `Papers.arxiv_2506_10951.closedSubsetToContraction`,
+  `Papers.arxiv_2506_10951.closedSubsetToContraction_apply_coe`,
+  `Papers.arxiv_2506_10951.closedSubsetToContraction_injective`,
+  `Papers.arxiv_2506_10951.image_closedSubsetToContraction_eq_isClosed`,
+  `Papers.arxiv_2506_10951.exists_contraction_not_theta_real`: embedding of `r(λ)`-closed
   subsets as closed elements of `pointfreeLimit X` inside contractions `X → unitInterval`, and the
   Euclidean `ℝ` strictness witness `approachClosure (Set.Icc (1 : ℝ) 2)`.
 
@@ -71,10 +73,12 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`.
 
 ## Formalization notes
 
-None.
+- Pointfree intersection characterizations (`thm:VPrap`, `thm:VAp`) carry `hD : D.Nonempty`
+  because `Order.ProperPFilter` models proper lattice filters (`⊥ ∉ F`), excluding `sInf ∅ =
+  Set.univ`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_10951
 
@@ -357,7 +361,9 @@ noncomputable def closedSubsetToContraction (X : Type u) [ConvergenceApproachSpa
 @[simp, grind =]
 lemma closedSubsetToContraction_apply_coe (X : Type u) [ConvergenceApproachSpace X]
     (A : {A : Set X // FilterConvergence.IsClosed (reflectLimit X) A}) :
-    (closedSubsetToContraction X A : X → unitInterval) = theta A.1 := rfl
+    (closedSubsetToContraction X A : X → unitInterval) = theta A.1 := by
+  unfold closedSubsetToContraction
+  rfl
 
 /-- `closedSubsetToContraction X` is injective. -/
 theorem closedSubsetToContraction_injective (X : Type u) [ConvergenceApproachSpace X] :

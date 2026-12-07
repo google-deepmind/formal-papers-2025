@@ -1,10 +1,12 @@
-# Sketch Tomography: Hybridizing Classical Shadow and Matrix Product State (`arXiv:2512.03333v1`)
+# Sketch Tomography: Hybridizing Classical Shadow and Matrix Product State (`arXiv:2512.03333v2`)
 
-Lean 4 (`v4.36.0`) formalization of the mathematical definitions, algorithms, perturbation bounds, sample-complexity guarantees, and information-theoretic minimax lower bounds from *"Sketch Tomography: Hybridizing Classical Shadow and Matrix Product State"* (`arXiv:2512.03333v1`), inside `namespace Papers.arxiv_2512_03333`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`) formalization of the mathematical definitions, algorithms, perturbation bounds, sample-complexity guarantees, and information-theoretic minimax lower bounds from *"Sketch Tomography: Hybridizing Classical Shadow and Matrix Product State"* (`arXiv:2512.03333v2`), inside `namespace Papers.arxiv_2512_03333`.
 
 ## Formalization Notes
 
-This note records mathematical discrepancies identified in `sn-article.tex` (`arXiv:2512.03333v1`) together with verified counterexamples and adjusted formulations under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This note records mathematical discrepancies identified in `sn-article.tex` (`arXiv:2512.03333v2`) together with verified counterexamples and adjusted formulations under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 1. **Non-real TT cores in the MPS-to-TT formula (`sn-article.tex:381–386`, Eq. (13))**
    - *Discrepancy*: Contracting the literal single-qubit Pauli matrices `σ^i` against `F_k ⊗ \bar{F}_k` (`Papers.arxiv_2512_03333.mpsPairTT`) need not yield real entries, even when all MPS cores `F_k` are real.
@@ -36,7 +38,7 @@ This note records mathematical discrepancies identified in `sn-article.tex` (`ar
 - **Title**: *Sketch Tomography: Hybridizing Classical Shadow and Matrix Product State*
 - **Author(s)**: Xun Tang, Haoxuan Chen, Yuehaw Khoo, Lexing Ying
 - **Copyright**: Copyright © 2025 Xun Tang, Haoxuan Chen, Yuehaw Khoo, Lexing Ying (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2512.03333 (`arXiv:2512.03333v1`); arXiv quant-ph (2025)
+- **Source**: https://arxiv.org/abs/2512.03333 (`arXiv:2512.03333v2`); arXiv quant-ph (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

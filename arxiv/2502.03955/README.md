@@ -1,5 +1,7 @@
 # On the extension of analytic solutions of first-order difference equations (`arXiv:2502.03955`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The items below document statements in `arXiv:2502.03955v1` (`HalburdKLM.tex`) that require adjustment or explicit clarification to hold as stated, together with compiling counterexamples on canonical carriers in [`Errata.lean`](Papers/arxiv_2502_03955/Errata.lean) and the amended theorems proved under standard Lean axioms.

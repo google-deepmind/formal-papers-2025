@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Hammerl, Ravi Seshadri, Thomas
    Kjær Rasmussen, Otto Anker Nielsen, "Travel Time Reliability in Stochastic Kinematic Flow
-   Models", arXiv:2502.17359 (v1), https://arxiv.org/abs/2502.17359v1. Original paper copyright
+   Models", arXiv:2502.17359 (v2), https://arxiv.org/abs/2502.17359v2. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,6 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2502_17359.Defs
+public import Papers.arxiv_2502_17359.ConcaveNewell
 public import Papers.arxiv_2502_17359.RefutedClaims
 public import Mathlib.Probability.Moments.Variance
 
@@ -26,13 +27,13 @@ import Mathlib.MeasureTheory.Measure.Dirac.Basic
 
 This module provides direct, self-contained formal refutations under standard Lean axioms for
 three additional claims in Alexander Hammerl, Ravi Seshadri, Thomas Kjær Rasmussen, and Otto
-Anker Nielsen, *Travel Time Reliability in Stochastic Kinematic Wave Models* (`arXiv:2502.17359v1`,
+Anker Nielsen, *Travel Time Reliability in Stochastic Kinematic Wave Models* (`arXiv:2502.17359v2`,
 `Reliability_KinematicFlow.tex`):
 
 1. `newellVariationalCount_mono`: monotonicity in `t` of the Newell-Lax-Hopf variational cumulative
    count `newellVariationalCount N0 x` when `N0` is monotone and candidate sets are bounded below.
-2. `refutation_theorem_1_main`: direct counterexample to Theorem 1 (`\label{theorem:main}`,
-   `Reliability_KinematicFlow.tex:244-247`) on the normalized Greenshields corridor
+2. `refutation_theorem_1_main`: direct counterexample to Theorem 1
+   (`Reliability_KinematicFlow.tex:244-247`) on the normalized Greenshields corridor
    `Q(k) = k(1 - k)` (`IsAggressiveDriving`), repaired continuous trapezoidal boundary inflow,
    and exact variational travel time `τ(t, q_p)`, exhibiting a non-degenerate two-point peak-flow
    distribution `{17/100, 6/25}` and departure times `0 < 2/5 < t_{pe} = 2 < 20` with equal
@@ -40,10 +41,10 @@ Anker Nielsen, *Travel Time Reliability in Stochastic Kinematic Wave Models* (`a
    `0 = Var[τ(20)] < Var[τ(2/5)]` (as well as reversed crossing `τ(2/5, q₁) < τ(20, q₁)` and
    `τ(20, q₂) < τ(2/5, q₂)`).
 3. `refutation_lemma_3_4_part1_avgflow`: direct counterexample to Lemma 3.4(1)
-   (`\label{lemma:avgflow}` part 1, `Reliability_KinematicFlow.tex:373-376`) on a shock-free
+   (`Reliability_KinematicFlow.tex:373-376`) on a shock-free
    monotone ascending-plus-plateau trapezoidal inflow (`29/234 < 55/432`).
 4. `refutation_lemma_2_2_shockpriority_variational`: variational latest-characteristic strengthening
-   of `refutation_lemma_2_2_shockpriority` (`\label{lemma:shockpriority}`,
+   of `refutation_lemma_2_2_shockpriority` (Lemma 2.2,
    `Reliability_KinematicFlow.tex:161-164`), proving `newellVariationalCount N₀ 1 (3/2) = 1/24`
    while showing `s = 1/2` is the latest characteristic reaching `(1, 3/2)` with strictly larger
    candidate count `233/2880 > 1/24`.
@@ -110,7 +111,8 @@ private lemma greenshieldsCharTerm_ge_linear {u : ℝ} (hu : 0 < u) :
 private def mainRefutationDiagram : FundamentalDiagramData where
   kj := 1
   q := TrafficNetwork.greenshieldsFlux 1 1
-  hk := TrafficNetwork.isConcaveTrafficFlux_greenshieldsFlux zero_lt_one zero_lt_one
+  hk := isConcaveDiagramFlux_of_isConcaveTrafficFlux
+    (TrafficNetwork.isConcaveTrafficFlux_greenshieldsFlux zero_lt_one zero_lt_one)
   l := 1
   hl := zero_lt_one
   qbn := 49 / 200
@@ -131,7 +133,9 @@ private def mainRefutationParams : TrapezoidalDemandParams where
 
 private lemma mainRefutationDiagram_isAggressive : IsAggressiveDriving mainRefutationDiagram := by
   have hkcrit : mainRefutationDiagram.kCrit = 1 / 2 :=
-    TrafficNetwork.fluxMaximizer_greenshieldsFlux zero_lt_one zero_lt_one
+    (mainRefutationDiagram.kCrit_eq_fluxMaximizer
+      (TrafficNetwork.isConcaveTrafficFlux_greenshieldsFlux zero_lt_one zero_lt_one)).trans
+      (TrafficNetwork.fluxMaximizer_greenshieldsFlux zero_lt_one zero_lt_one)
   have hspeed : Set.EqOn mainRefutationDiagram.avgSpeed (fun k : ℝ ↦ 1 - k)
       (Set.Ioo 0 mainRefutationDiagram.kCrit) := by
     intro k hk
@@ -147,7 +151,9 @@ private lemma mainRefutationDiagram_isAggressive : IsAggressiveDriving mainRefut
 
 private lemma mainRefutationDiagram_qMax : mainRefutationDiagram.qMax = 1 / 4 := by
   have hkcrit : mainRefutationDiagram.kCrit = 1 / 2 :=
-    TrafficNetwork.fluxMaximizer_greenshieldsFlux zero_lt_one zero_lt_one
+    (mainRefutationDiagram.kCrit_eq_fluxMaximizer
+      (TrafficNetwork.isConcaveTrafficFlux_greenshieldsFlux zero_lt_one zero_lt_one)).trans
+      (TrafficNetwork.fluxMaximizer_greenshieldsFlux zero_lt_one zero_lt_one)
   rw [FundamentalDiagramData.qMax_def, hkcrit]
   change TrafficNetwork.greenshieldsFlux 1 1 (1 / 2) = 1 / 4
   rw [TrafficNetwork.greenshieldsFlux_apply]
@@ -586,11 +592,82 @@ private lemma tau_t2_eq {qp : ℝ} (hqe : (4 / 25 : ℝ) ≤ qp) (hqp : qp ≤ 6
     · rw [tail_varCount_eq hqe hqp hN20 (by linarith)]; linarith
   rw [vehicleTravelTime_apply, hset, csInf_Ioi]
 
+private lemma concaveLegendreFlux_greenshields_eq {w : ℝ} (hw0 : 0 ≤ w) :
+    concaveLegendreFlux (TrafficNetwork.greenshieldsFlux 1 1) 1 w =
+      greenshieldsLegendreFlux w := by
+  rw [concaveLegendreFlux_apply, greenshieldsLegendreFlux_apply]
+  by_cases hw : w ≤ 1
+  · rw [ite_eq_left_iff.mpr fun h ↦ absurd hw h]
+    refine le_antisymm ?_ ?_
+    · refine csSup_le ⟨0, 0, ⟨le_rfl, zero_le_one⟩, by
+        simp [TrafficNetwork.greenshieldsFlux_apply]⟩ ?_
+      rintro y ⟨k, hk, rfl⟩
+      simp only [TrafficNetwork.greenshieldsFlux_apply, one_mul, div_one]
+      nlinarith [sq_nonneg (k - (1 - w) / 2)]
+    · refine le_csSup ?_ ⟨(1 - w) / 2, ⟨by linarith, by linarith⟩, ?_⟩
+      · refine ⟨(1 - w) ^ 2 / 4, ?_⟩
+        rintro y ⟨k, _, rfl⟩
+        simp only [TrafficNetwork.greenshieldsFlux_apply, one_mul, div_one]
+        nlinarith [sq_nonneg (k - (1 - w) / 2)]
+      · simp only [TrafficNetwork.greenshieldsFlux_apply, one_mul, div_one]
+        ring
+  · rw [ite_eq_right_iff.mpr fun h ↦ absurd h hw]
+    have hw1 : 1 < w := not_le.mp hw
+    refine le_antisymm ?_ ?_
+    · refine csSup_le ⟨0, 0, ⟨le_rfl, zero_le_one⟩, by
+        simp [TrafficNetwork.greenshieldsFlux_apply]⟩ ?_
+      rintro y ⟨k, hk, rfl⟩
+      simp only [TrafficNetwork.greenshieldsFlux_apply, one_mul, div_one]
+      nlinarith [hk.1, hk.2]
+    · refine le_csSup ?_ ⟨0, ⟨le_rfl, zero_le_one⟩, by
+        simp [TrafficNetwork.greenshieldsFlux_apply]⟩
+      refine ⟨0, ?_⟩
+      rintro y ⟨k, hk, rfl⟩
+      simp only [TrafficNetwork.greenshieldsFlux_apply, one_mul, div_one]
+      nlinarith [hk.1, hk.2]
+
+private lemma concaveNewellVariationalCount_greenshields_eq {N0 : ℝ → ℝ} {x t : ℝ} (hx : 0 < x) :
+    concaveNewellVariationalCount (TrafficNetwork.greenshieldsFlux 1 1) 1 N0 x t =
+      newellVariationalCount N0 x t := by
+  rw [concaveNewellVariationalCount_apply, newellVariationalCount_apply]
+  congr 1
+  ext y
+  constructor <;> rintro ⟨s, hs, rfl⟩
+  · refine ⟨s, hs, ?_⟩
+    rw [concaveNewellCharCount_apply, newellCharCount_apply,
+      concaveLegendreFlux_greenshields_eq (div_pos hx (sub_pos.mpr hs)).le]
+  · refine ⟨s, hs, ?_⟩
+    rw [concaveNewellCharCount_apply, newellCharCount_apply,
+      concaveLegendreFlux_greenshields_eq (div_pos hx (sub_pos.mpr hs)).le]
+
+private lemma tau_ge_one_of_mono {N0 : ℝ → ℝ}
+    (hmono : Monotone N0)
+    (hbdd : ∀ t, BddBelow { y : ℝ | ∃ s < t, y = newellCharCount N0 1 t s })
+    (t : ℝ)
+    (hne : { T : ℝ | 0 ≤ T ∧ N0 t < newellVariationalCount N0 1 (t + T) }.Nonempty) :
+    1 ≤ vehicleTravelTime N0 (newellVariationalCount N0 1) t := by
+  rw [vehicleTravelTime_apply]
+  refine le_csInf hne ?_
+  rintro T ⟨_, hlt⟩
+  by_contra! hT
+  have hs : t + T - 1 < t + T := by linarith
+  have hle_inf : newellVariationalCount N0 1 (t + T) ≤
+      newellCharCount N0 1 (t + T) (t + T - 1) :=
+    csInf_le (hbdd (t + T)) ⟨t + T - 1, hs, rfl⟩
+  have hchar : newellCharCount N0 1 (t + T) (t + T - 1) = N0 (t + T - 1) := by
+    rw [newellCharCount_apply]
+    have h1 : t + T - (t + T - 1) = 1 := by ring
+    rw [h1, div_one, greenshieldsLegendreFlux_of_le_one le_rfl]
+    ring
+  have hN_le : N0 (t + T - 1) ≤ N0 t := hmono (by linarith)
+  linarith
+
 private lemma two_point_prob_measure_props {q₁ q₂ p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     let μ : MeasureTheory.Measure ℝ :=
       ENNReal.ofReal p • MeasureTheory.Measure.dirac q₁ +
         ENNReal.ofReal (1 - p) • MeasureTheory.Measure.dirac q₂
     MeasureTheory.IsProbabilityMeasure μ ∧
+      μ (({q₁, q₂} : Set ℝ)ᶜ) = 0 ∧
       (∀ f : ℝ → ℝ, MeasureTheory.Integrable f μ) ∧
       (∀ f : ℝ → ℝ, MeasureTheory.MemLp f 2 μ) ∧
       (∀ f : ℝ → ℝ, ∫ q, f q ∂μ = p * f q₁ + (1 - p) * f q₂) ∧
@@ -606,6 +683,15 @@ private lemma two_point_prob_measure_props {q₁ q₂ p : ℝ} (hp0 : 0 ≤ p) (
     rw [← ENNReal.ofReal_add hp0 (sub_nonneg.mpr hp1)]
     norm_num
   have hprob : MeasureTheory.IsProbabilityMeasure μ := ⟨huniv⟩
+  have hsupp : μ (({q₁, q₂} : Set ℝ)ᶜ) = 0 := by
+    have hs_meas : MeasurableSet ({q₁, q₂} : Set ℝ)ᶜ :=
+      (measurableSet_singleton q₂ |>.insert q₁).compl
+    dsimp [μ]
+    rw [FunLike.coe_add, FunLike.coe_smul, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply,
+      Pi.smul_apply, smul_eq_mul, smul_eq_mul,
+      MeasureTheory.Measure.dirac_apply' _ hs_meas,
+      MeasureTheory.Measure.dirac_apply' _ hs_meas]
+    simp
   have hint : ∀ f : ℝ → ℝ, MeasureTheory.Integrable f μ := fun f ↦
     (MeasureTheory.integrable_dirac eNorm_lt_top).smul_measure (@ENNReal.ofReal_ne_top p)
       |>.add_measure
@@ -620,15 +706,7 @@ private lemma two_point_prob_measure_props {q₁ q₂ p : ℝ} (hp0 : 0 ≤ p) (
       rcases hq_pair with rfl | rfl
       · exact hq_mem (le_max_left _ _)
       · exact hq_mem (le_max_right _ _)
-    refine MeasureTheory.measure_mono_null hsub ?_
-    have hs_meas : MeasurableSet ({q₁, q₂} : Set ℝ)ᶜ :=
-      (measurableSet_singleton q₂ |>.insert q₁).compl
-    dsimp [μ]
-    rw [FunLike.coe_add, FunLike.coe_smul, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply,
-      Pi.smul_apply, smul_eq_mul, smul_eq_mul,
-      MeasureTheory.Measure.dirac_apply' _ hs_meas,
-      MeasureTheory.Measure.dirac_apply' _ hs_meas]
-    simp
+    exact MeasureTheory.measure_mono_null hsub hsupp
   have hint_eq : ∀ f : ℝ → ℝ, ∫ q, f q ∂μ = p * f q₁ + (1 - p) * f q₂ := by
     intro f
     have h1 := (MeasureTheory.integrable_dirac eNorm_lt_top (a := q₁) (f := f)).smul_measure
@@ -645,12 +723,12 @@ private lemma two_point_prob_measure_props {q₁ q₂ p : ℝ} (hp0 : 0 ≤ p) (
     intro f
     rw [ProbabilityTheory.variance_eq_integral (hint f).aemeasurable, hint_eq, hint_eq]
     ring
-  exact ⟨hprob, hint, hmemLp, hint_eq, hvar_eq⟩
+  exact ⟨hprob, hsupp, hint, hmemLp, hint_eq, hvar_eq⟩
 
-/-- Direct formal refutation of Theorem 1 (`\label{theorem:main}`,
-`Reliability_KinematicFlow.tex:244-247`): on the normalized Greenshields corridor `Q(k) = k(1 - k)`
-(`IsAggressiveDriving`) with `q_{bn} = 49/200 < 1/4 = q_{max}`, repaired continuous trapezoidal
-inflow parameters `(q_b, q_e, t_{pe}, a, b) = (1/25, 4/25, 2, 1/2, 1/2)`, departure times
+/-- Direct formal refutation of Theorem 1 (`Reliability_KinematicFlow.tex:244-247`): on the
+normalized Greenshields corridor `Q(k) = k(1 - k)` (`IsAggressiveDriving`, `l = 1`) with
+`q_{bn} = 49/200 < 1/4 = q_{max}`, repaired continuous trapezoidal inflow parameters
+`(q_b, q_e, t_{pe}, a, b) = (1/25, 4/25, 2, 1/2, 1/2)`, departure times
 `0 < t₁ = 2/5 < t_{pe} = 2 < t₂ = 20`, and a non-degenerate two-point peak-flow distribution `μ`
 supported on `{17/100, 6/25}`, the expected travel times coincide (`𝔼[τ(t₁)] = 𝔼[τ(t₂)] = 5/4`)
 yet `Var[τ(t₂)] = 0 < Var[τ(t₁)]` (and `τ(t₁, q₁) < τ(t₂, q₁)` while `τ(t₂, q₂) < τ(t₁, q₂)`). -/
@@ -659,17 +737,25 @@ theorem refutation_theorem_1_main :
       (q₁ q₂ t₁ t₂ : ℝ) (μ : MeasureTheory.Measure ℝ),
       let tau : ℝ → ℝ → ℝ := fun t qp ↦
         vehicleTravelTime (repairedCumInflow P qp)
-          (newellVariationalCount (repairedCumInflow P qp) D.l) t
+          (concaveNewellVariationalCount D.q D.kj (repairedCumInflow P qp) D.l) t
       IsAggressiveDriving D ∧
+        D.kj = 1 ∧ D.q = TrafficNetwork.greenshieldsFlux 1 1 ∧ D.l = 1 ∧
         0 < P.qb ∧ P.qb < P.qe ∧ P.qe < q₁ ∧ q₁ < q₂ ∧ q₂ < D.qbn ∧ D.qbn < D.qMax ∧
         (q₂ - P.qb) / P.a < P.tpe ∧
         0 < t₁ ∧ t₁ < P.tpe ∧ P.tpe < t₂ ∧
         MeasureTheory.IsProbabilityMeasure μ ∧
+        μ (({q₁, q₂} : Set ℝ)ᶜ) = 0 ∧
         0 < ProbabilityTheory.variance (fun q : ℝ ↦ q) μ ∧
+        (∀ t ∈ ({t₁, t₂} : Set ℝ), ∀ qp ∈ ({q₁, q₂} : Set ℝ),
+          { T : ℝ | 0 ≤ T ∧
+            repairedCumInflow P qp t <
+              concaveNewellVariationalCount D.q D.kj
+                (repairedCumInflow P qp) D.l (t + T) }.Nonempty) ∧
         MeasureTheory.MemLp (tau t₁) 2 μ ∧
         MeasureTheory.MemLp (tau t₂) 2 μ ∧
         (∫ qp, tau t₁ qp ∂μ = ∫ qp, tau t₂ qp ∂μ) ∧
         ProbabilityTheory.variance (tau t₂) μ < ProbabilityTheory.variance (tau t₁) μ ∧
+        0 < tau t₁ q₁ ∧ tau t₂ q₁ = 5 / 4 ∧ tau t₂ q₂ = 5 / 4 ∧
         tau t₁ q₁ < tau t₂ q₁ ∧ tau t₂ q₂ < tau t₁ q₂ := by
   set D := mainRefutationDiagram
   set P := mainRefutationParams
@@ -679,18 +765,121 @@ theorem refutation_theorem_1_main :
   set t₂ : ℝ := 20
   let tau : ℝ → ℝ → ℝ := fun t qp ↦
     vehicleTravelTime (repairedCumInflow P qp)
-      (newellVariationalCount (repairedCumInflow P qp) D.l) t
+      (concaveNewellVariationalCount D.q D.kj (repairedCumInflow P qp) D.l) t
+  have hDkj : D.kj = 1 := rfl
+  have hDq : D.q = TrafficNetwork.greenshieldsFlux 1 1 := rfl
   have hDl : D.l = 1 := rfl
-  have htau_q1_t1 : tau t₁ q₁ < 5 / 4 := by dsimp [tau]; rw [hDl]; exact tau_t1_q1_lt
-  have htau_q2_t1 : (5 / 4 : ℝ) < tau t₁ q₂ := by dsimp [tau]; rw [hDl]; exact tau_t1_q2_gt
+  have hcount_eq : ∀ qp t,
+      concaveNewellVariationalCount D.q D.kj (repairedCumInflow P qp) D.l t =
+        newellVariationalCount (repairedCumInflow P qp) 1 t := fun qp t ↦ by
+    rw [hDq, hDkj, hDl, concaveNewellVariationalCount_greenshields_eq zero_lt_one]
+  have htau_eq : ∀ t qp,
+      tau t qp =
+        vehicleTravelTime (repairedCumInflow P qp)
+          (newellVariationalCount (repairedCumInflow P qp) 1) t := fun t qp ↦ by
+    dsimp only [tau]
+    rw [funext (hcount_eq qp)]
+  have htau_q1_t1 : tau t₁ q₁ < 5 / 4 := by
+    rw [htau_eq]; exact tau_t1_q1_lt
+  have htau_q2_t1 : (5 / 4 : ℝ) < tau t₁ q₂ := by
+    rw [htau_eq]; exact tau_t1_q2_gt
   have hN1_20 : repairedCumInflow mainRefutationParams (17 / 100) 20 ≤ 79 / 20 := by
     rw [repairedCumInflow_apply]; dsimp [mainRefutationParams]; split_ifs <;> norm_num at *
   have hN2_20 : repairedCumInflow mainRefutationParams (6 / 25) 20 ≤ 79 / 20 := by
     rw [repairedCumInflow_apply]; dsimp [mainRefutationParams]; split_ifs <;> norm_num at *
   have htau_q1_t2 : tau t₂ q₁ = 5 / 4 := by
-    dsimp [tau, t₂]; rw [hDl]; exact tau_t2_eq (by norm_num) (by norm_num) hN1_20
+    rw [htau_eq]; dsimp only [t₂]; exact tau_t2_eq (by norm_num) (by norm_num) hN1_20
   have htau_q2_t2 : tau t₂ q₂ = 5 / 4 := by
-    dsimp [tau, t₂]; rw [hDl]; exact tau_t2_eq (by norm_num) (by norm_num) hN2_20
+    rw [htau_eq]; dsimp only [t₂]; exact tau_t2_eq (by norm_num) (by norm_num) hN2_20
+  have hne_t1_q1 : { T : ℝ | 0 ≤ T ∧
+      repairedCumInflow P q₁ t₁ <
+        newellVariationalCount (repairedCumInflow P q₁) 1 (t₁ + T) }.Nonempty := by
+    refine ⟨62 / 50, by norm_num, ?_⟩
+    have hN_t1 : repairedCumInflow mainRefutationParams (17 / 100) (2 / 5) = 511 / 10000 := by
+      rw [repairedCumInflow_apply]; dsimp [mainRefutationParams]; split_ifs <;> norm_num at *
+    have hsum : (2 / 5 + 62 / 50 : ℝ) = 41 / 25 := by norm_num
+    dsimp only [P, q₁, t₁]
+    rw [hsum, hN_t1]
+    have hle : (513 / 10000 : ℝ) ≤
+        newellVariationalCount (repairedCumInflow mainRefutationParams (17 / 100)) 1 (41 / 25) :=
+      le_csInf ⟨newellCharCount (repairedCumInflow mainRefutationParams (17 / 100)) 1 (41 / 25) 0,
+          0, by norm_num, rfl⟩
+        fun y ⟨s, hs, hy⟩ ↦ hy ▸ q1_char_ge_at_t1 s hs
+    linarith
+  have htau_q1_t1_pos : 0 < tau t₁ q₁ := by
+    rw [htau_eq]
+    have hmono : Monotone (repairedCumInflow P q₁) :=
+      repairedCumInflow_mono (by dsimp [P, mainRefutationParams, q₁]; norm_num)
+        (by dsimp [P, mainRefutationParams, q₁]; norm_num)
+        (by dsimp [P, mainRefutationParams, q₁]; norm_num)
+    have hbdd : ∀ t, BddBelow
+        { y : ℝ | ∃ s < t, y = newellCharCount (repairedCumInflow P q₁) 1 t s } :=
+      repairedCumInflow_bddBelow (by dsimp [P, mainRefutationParams]; norm_num)
+        (by dsimp [P, mainRefutationParams, q₁]; norm_num)
+        (by dsimp [P, mainRefutationParams, q₁]; norm_num)
+        (by dsimp [P, mainRefutationParams, q₁]; norm_num)
+    exact lt_of_lt_of_le zero_lt_one (tau_ge_one_of_mono hmono hbdd t₁ hne_t1_q1)
+  have hne_all : ∀ t ∈ ({t₁, t₂} : Set ℝ), ∀ qp ∈ ({q₁, q₂} : Set ℝ),
+      { T : ℝ | 0 ≤ T ∧
+        repairedCumInflow P qp t <
+          concaveNewellVariationalCount D.q D.kj
+            (repairedCumInflow P qp) D.l (t + T) }.Nonempty := by
+    intro t ht qp hqp
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ht hqp
+    have hconv : ∀ T : ℝ,
+        concaveNewellVariationalCount D.q D.kj (repairedCumInflow P qp) D.l (t + T) =
+          newellVariationalCount (repairedCumInflow P qp) 1 (t + T) := fun T ↦ hcount_eq qp (t + T)
+    rcases ht with rfl | rfl <;> rcases hqp with rfl | rfl
+    · simpa only [hconv] using hne_t1_q1
+    · refine ⟨10, by norm_num, ?_⟩
+      rw [hconv]
+      have hN2_t1 : repairedCumInflow mainRefutationParams (6 / 25) (2 / 5) = 7 / 125 := by
+        rw [repairedCumInflow_apply]; dsimp [mainRefutationParams]; split_ifs <;> norm_num at *
+      have hmono_N2 : Monotone (repairedCumInflow mainRefutationParams (6 / 25)) := by
+        refine repairedCumInflow_mono ?_ ?_ ?_ <;> dsimp [mainRefutationParams] <;> norm_num
+      have hsum : (2 / 5 + 10 : ℝ) = 52 / 5 := by norm_num
+      dsimp only [P, q₂, t₁]
+      rw [hsum, hN2_t1]
+      have hle : (11 / 25 : ℝ) ≤
+          newellVariationalCount (repairedCumInflow mainRefutationParams (6 / 25)) 1 (52 / 5) := by
+        refine le_csInf
+          ⟨newellCharCount (repairedCumInflow mainRefutationParams (6 / 25)) 1 (52 / 5) 0,
+            0, by norm_num, rfl⟩ ?_
+        rintro y ⟨s, hs, rfl⟩
+        rw [newellCharCount_apply]
+        by_cases hs2 : 2 ≤ s
+        · have hN2_2 : repairedCumInflow mainRefutationParams (6 / 25) 2 = 11 / 25 := by
+            rw [repairedCumInflow_apply]; dsimp [mainRefutationParams]; split_ifs <;> norm_num at *
+          have hN_ge : (11 / 25 : ℝ) ≤ repairedCumInflow mainRefutationParams (6 / 25) s :=
+            hN2_2 ▸ hmono_N2 hs2
+          have hR_nn : 0 ≤ (52 / 5 - s) * greenshieldsLegendreFlux (1 / (52 / 5 - s)) :=
+            mul_nonneg (sub_pos.mpr hs).le (greenshieldsLegendreFlux_nonneg _)
+          linarith
+        · have hquad := greenshieldsCharTerm_ge_linear (sub_pos.mpr hs)
+          by_cases hs0 : 0 ≤ s
+          · have h0 : repairedCumInflow mainRefutationParams (6 / 25) 0 = 0 := by
+              rw [repairedCumInflow_apply, ite_eq_left_iff.mpr fun h ↦ absurd le_rfl h]
+              dsimp [mainRefutationParams]
+              norm_num
+            have hN_nn : 0 ≤ repairedCumInflow mainRefutationParams (6 / 25) s :=
+              h0 ▸ hmono_N2 hs0
+            linarith
+          · have hN_eq : repairedCumInflow mainRefutationParams (6 / 25) s = (1 / 25) * s := by
+              rw [repairedCumInflow_apply,
+                ite_eq_left_iff.mpr fun h ↦ absurd (le_of_not_ge hs0) h]
+              dsimp [mainRefutationParams]
+            linarith
+      linarith
+    · refine ⟨2, by norm_num, ?_⟩
+      rw [hconv]
+      dsimp only [P, q₁, t₂]
+      rw [tail_varCount_eq (by norm_num) (by norm_num) hN1_20 (by norm_num)]
+      linarith
+    · refine ⟨2, by norm_num, ?_⟩
+      rw [hconv]
+      dsimp only [P, q₂, t₂]
+      rw [tail_varCount_eq (by norm_num) (by norm_num) hN2_20 (by norm_num)]
+      linarith
   set a₁ : ℝ := tau t₁ q₁
   set a₂ : ℝ := tau t₁ q₂
   have ha12 : a₁ < a₂ := htau_q1_t1.trans htau_q2_t1
@@ -701,10 +890,11 @@ theorem refutation_theorem_1_main :
   set μ : MeasureTheory.Measure ℝ :=
     ENNReal.ofReal p • MeasureTheory.Measure.dirac q₁ +
       ENNReal.ofReal (1 - p) • MeasureTheory.Measure.dirac q₂
-  obtain ⟨hprob, _, hmemLp, hint_eq, hvar_eq⟩ :=
+  obtain ⟨hprob, hsupp, _, hmemLp, hint_eq, hvar_eq⟩ :=
     two_point_prob_measure_props hp_pos.le hp_lt_one.le
-  refine ⟨D, P, q₁, q₂, t₁, t₂, μ, mainRefutationDiagram_isAggressive, ?_⟩
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, hprob, ?_, hmemLp _, hmemLp _, ?_, ?_, ?_, ?_⟩
+  refine ⟨D, P, q₁, q₂, t₁, t₂, μ, mainRefutationDiagram_isAggressive, hDkj, hDq, hDl, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, hprob, hsupp, ?_, hne_all,
+    hmemLp _, hmemLp _, ?_, ?_, htau_q1_t1_pos, htau_q1_t2, htau_q2_t2, ?_, ?_⟩
   · dsimp [P, mainRefutationParams]; norm_num
   · dsimp [P, mainRefutationParams]; norm_num
   · dsimp [P, mainRefutationParams, q₁]; norm_num
@@ -731,7 +921,7 @@ theorem refutation_theorem_1_main :
   · change tau t₂ q₂ < tau t₁ q₂
     rw [htau_q2_t2]; exact htau_q2_t1
 
-/-! ### Part 3: Direct Formal Refutation of Lemma 3.4(1) (`\label{lemma:avgflow}` part 1) -/
+/-! ### Part 3: Direct Formal Refutation of Lemma 3.4(1) -/
 
 /-- Shock-free monotone ascending-plus-plateau trapezoidal upstream inflow (`t_{pe} = 6`):
 `0` for `t ≤ 0`, `(5/36) t` on `[0, 1]`, and `5/36` for `t ≥ 1`. -/
@@ -806,12 +996,11 @@ private lemma ascendingPlateau_char_ge_at_15_2 (s : ℝ) (hs : s < 15 / 2) :
         have hu_lt : u < 1 := (one_lt_div hu_pos).mp (not_le.mp hw)
         linarith
 
-/-- Direct formal refutation of Lemma 3.4(1) (`\label{lemma:avgflow}` part 1,
-`Reliability_KinematicFlow.tex:373-376`): on the shock-free monotone ascending-plus-plateau
-trapezoidal inflow `ascendingPlateauInflow` (`t_{pe} = 6`), for `t₁ᵈ = 0 < t₂ᵈ = 6` with
-characteristic arrival times `t₁ᵃ = 1 < t₂ᵃ = 15/2`, the exact Newell variational counts satisfy
-`N(1, 1) = 0` and `N(1, 15/2) = 29/36`, yielding downstream average flow `29/234 < 55/432`
-(upstream average flow). -/
+/-- Direct formal refutation of Lemma 3.4(1) (`Reliability_KinematicFlow.tex:373-376`): on the
+shock-free monotone ascending-plus-plateau trapezoidal inflow `ascendingPlateauInflow`
+(`t_{pe} = 6`), for `t₁ᵈ = 0 < t₂ᵈ = 6` with characteristic arrival times `t₁ᵃ = 1 < t₂ᵃ = 15/2`,
+the exact Newell variational counts satisfy `N(1, 1) = 0` and `N(1, 15/2) = 29/36`, yielding
+downstream average flow `29/234 < 55/432` (upstream average flow). -/
 theorem refutation_lemma_3_4_part1_avgflow :
     Monotone ascendingPlateauInflow ∧
       (0 : ℝ) + 1 / (1 - 2 * (0 : ℝ)) = 1 ∧
@@ -917,12 +1106,12 @@ private lemma shockPriority_char_ge_at_3_2 (s : ℝ) (hs : s < 3 / 2) :
             ite_eq_right_iff.mpr fun h ↦ absurd h (not_le.mpr hs50)]
         linarith
 
-/-- Variational latest-characteristic strengthening of Lemma 2.2 (`\label{lemma:shockpriority}`,
-`Reliability_KinematicFlow.tex:161-164`): at `(x, t) = (1, 3/2)`, the exact Newell variational
-count is `N(1, 3/2) = 1/24` (attained by the earlier characteristic `s = 0`), while no
-free-flow characteristic starting at `s > 1/2` reaches `(1, 3/2)` (`q(0, s) = 0`, wave speed
-`1`, arrival time `s + 1 > 3/2`), making `s = 1/2` the latest characteristic reaching `(1, 3/2)`
-despite its strictly larger candidate count `233/2880 > 1/24`. -/
+/-- Variational latest-characteristic strengthening of Lemma 2.2
+(`Reliability_KinematicFlow.tex:161-164`): at `(x, t) = (1, 3/2)`, the exact Newell variational
+count is `N(1, 3/2) = 1/24` (attained by the earlier characteristic `s = 0`), while no free-flow
+characteristic starting at `s > 1/2` reaches `(1, 3/2)` (`q(0, s) = 0`, wave speed `1`, arrival
+time `s + 1 > 3/2`), making `s = 1/2` the latest characteristic reaching `(1, 3/2)` despite its
+strictly larger candidate count `233/2880 > 1/24`. -/
 theorem refutation_lemma_2_2_shockpriority_variational :
     newellVariationalCount shockPriorityCounterexampleCumInflow 1 (3 / 2) = 1 / 24 ∧
       newellCharCount shockPriorityCounterexampleCumInflow 1 (3 / 2) 0 = 1 / 24 ∧

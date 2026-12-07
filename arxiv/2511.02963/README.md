@@ -1,5 +1,7 @@
 # Graphs with Asymmetric Ramsey Properties (`arXiv:2511.02963v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Walner Mendonça, Meysam Miralaei, and Guilherme O. Mota, *"Graphs with asymmetric Ramsey properties"*, `arXiv:2511.02963v1`, proved completely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero external axiomatized theorems and zero `sorry`.
 
 All formal declarations reside strictly inside `namespace Papers.arxiv_2511_02963` and are built on canonical shared carriers (`SimpleGraph`, `SimpleGraph.IsEdgeRamsey`, `SimpleGraph.IsEdgeRamsey₂`, `SimpleGraph.cliqueRamsey`, `SimpleGraph.maximalTwoDensity`, `TauCeti.UniformHypergraph`, `TauCeti.UniformHypergraph.bms_hypergraph_container`, `ProbabilityTheory.setBernoulli`, `ProbabilityTheory.binomial`).

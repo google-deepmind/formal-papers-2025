@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Deming Sheng, Ricardo Henao, "Learning
-   Survival Distributions with the Asymmetric Laplace Distribution", arXiv:2505.03712 (v1),
+   Survival Distributions with the Asymmetric Laplace Distribution", arXiv:2505.03712 (v2),
    https://arxiv.org/abs/2505.03712. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Probability.Cdf.Density
 This module formalizes the foundational survival-analysis relationships (Section 2) and the
 Kotz–Kozubowski–Podgórski Asymmetric Laplace Distribution $\mathcal{AL}(\theta, \sigma, \kappa)$
 (Section 3.1) of Deming Sheng and Ricardo Henao, *Learning Survival Distributions with the
-Asymmetric Laplace Distribution* (`arXiv:2505.03712v1`), on canonical `Mathlib`, `TauCeti`, and
+Asymmetric Laplace Distribution* (`arXiv:2505.03712v2`), on canonical `Mathlib`, `TauCeti`, and
 `PaperLib` probability and survival-analysis carriers under standard Lean axioms.
 
 ## Main declarations

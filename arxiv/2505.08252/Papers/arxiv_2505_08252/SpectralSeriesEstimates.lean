@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yusuf Fayziev, Shakhnoza Jumaeva, "On the
-   Cauchy problem for the Langevin-type fractional equation", arXiv:2505.08252v2,
-   https://arxiv.org/abs/2505.08252v2, DOI: https://doi.org/10.29229/uzmj.2025-2-10. Original
+   Cauchy problem for the Langevin-type fractional equation", arXiv:2505.08252v1,
+   https://arxiv.org/abs/2505.08252v1, DOI: https://doi.org/10.29229/uzmj.2025-2-10. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,8 +12,9 @@ module
 -/
 
 public import Papers.arxiv_2505_08252.FractionalEnergyEstimate
-public import Papers.arxiv_2505_08252.ScalarLangevin
 
+import Papers.arxiv_2505_08252.HilbertOperatorCalculus
+import Papers.arxiv_2505_08252.MittagLefflerEstimates
 import TauCeti.Analysis.InnerProductSpace.Parseval
 
 /-!
@@ -24,29 +25,29 @@ Duhamel integral `ℓ²`-tail estimates for eigenfunction expansions on `[0, T]`
 
 ## Main declarations
 
-* `Papers.«arxiv-2505.08252».mlNegConst`,
-  `Papers.«arxiv-2505.08252».mlNegConst_pos`,
-  `Papers.«arxiv-2505.08252».mlNegConst_spec`,
-  `Papers.«arxiv-2505.08252».norm_mittagLeffler_neg_mul_rpow_le`,
-  `Papers.«arxiv-2505.08252».norm_lam_rpow_mul_mittagLeffler_neg_le`: uniform negative-axis
-  Mittag-Leffler decay bounds from Lemma 2.1 (`\label{Lemma1}`).
-* `Papers.«arxiv-2505.08252».tsum_tail_mono`,
-  `Papers.«arxiv-2505.08252».tendsto_tsum_tail_zero`,
-  `Papers.«arxiv-2505.08252».tsum_norm_sq_add_add_le`,
-  `Papers.«arxiv-2505.08252».tsum_norm_sq_add_le`,
-  `Papers.«arxiv-2505.08252».inner_eq_of_summable_norm_sq`: `ℓ²`-tail and Hilbert-basis coefficient
+* `Papers.arxiv_2505_08252.mlNegConst`,
+  `Papers.arxiv_2505_08252.mlNegConst_pos`,
+  `Papers.arxiv_2505_08252.mlNegConst_spec`,
+  `Papers.arxiv_2505_08252.norm_mittagLeffler_neg_mul_rpow_le`,
+  `Papers.arxiv_2505_08252.norm_lam_rpow_mul_mittagLeffler_neg_le`: uniform negative-axis
+  Mittag-Leffler decay bounds from Lemma 2.1.
+* `Papers.arxiv_2505_08252.tsum_tail_mono`,
+  `Papers.arxiv_2505_08252.tendsto_tsum_tail_zero`,
+  `Papers.arxiv_2505_08252.tsum_norm_sq_add_add_le`,
+  `Papers.arxiv_2505_08252.tsum_norm_sq_add_le`,
+  `Papers.arxiv_2505_08252.inner_eq_of_summable_norm_sq`: `ℓ²`-tail and Hilbert-basis coefficient
   utilities.
-* `Papers.«arxiv-2505.08252».tsum_norm_rpow_mittagLeffler_integral_tail_le`,
-  `Papers.«arxiv-2505.08252».exists_tsum_norm_rpow_mittagLeffler_integral_tail_lt`,
-  `Papers.«arxiv-2505.08252».tsum_norm_mul_duhamel_integral_tail_le`,
-  `Papers.«arxiv-2505.08252».exists_tsum_norm_mul_duhamel_integral_tail_lt`: uniform Duhamel
-  integral `ℓ²`-tail estimates for `u(t)`, `A u(t)`, and `D_t^α u(t)` (`\label{Asj}`,
-  `\label{deralpha}`).
+* `Papers.arxiv_2505_08252.tsum_norm_rpow_mittagLeffler_integral_tail_le`,
+  `Papers.arxiv_2505_08252.exists_tsum_norm_rpow_mittagLeffler_integral_tail_lt`,
+  `Papers.arxiv_2505_08252.tsum_norm_mul_duhamel_integral_tail_le`,
+  `Papers.arxiv_2505_08252.exists_tsum_norm_mul_duhamel_integral_tail_lt`: uniform Duhamel
+  integral `ℓ²`-tail estimates for `u(t)`, `A u(t)`, and `D_t^α u(t)` (Eq. (3.4),
+  Eq. (3.7)).
 
 ## Source correspondence
 
-* `main.tex`: Section 2 (`\label{Lemma1}`, `\label{Lemma6}`),
-  Section 3 (`\label{Asj}`, `\label{yig2}`, `\label{deralpha}`).
+* `main.tex`: Section 2 (Lemma 2.1, Lemma 2.6),
+  Section 3 (Eq. (3.4), Eq. (3.6), Eq. (3.7)).
 -/
 
 public section
@@ -60,7 +61,7 @@ open scoped ENNReal InnerProductSpace Interval _root_.LinearPMap NNReal _root_.R
 
 section SpectralSeries
 
-/-- Positive constant $C_{\alpha, \mu} > 0$ from Lemma 2.1 (`\label{Lemma1}`) satisfying
+/-- Positive constant $C_{\alpha, \mu} > 0$ from Lemma 2.1 satisfying
 $\|E_{\alpha, \mu}(-x)\| \le C / (1 + x)$ for all $x \ge 0$. -/
 def mlNegConst {α : ℝ} (hα : α ∈ Ioo 0 1) (μ : ℝ) : ℝ :=
   Classical.choose (Complex.exists_norm_mittagLeffler_neg_le hα (μ : ℂ))
@@ -339,10 +340,10 @@ theorem tsum_norm_mul_duhamel_integral_tail_le {H : Type*} [NormedAddCommGroup H
       ((t - η) ^ (α + β - 1) : ℝ) •
         (Complex.mittagLeffler (α : ℂ) ((α + β : ℝ) : ℂ)
           (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ)) * ⟪v (k + N), f η⟫_ℂ)‖ ^ 2 ≤
-      (T ^ β * mlRpowConst hα (α + β) hε * T ^ (ε * α) / (ε * α)) ^ 2 * M ^ 2 := by
-  let C : ℝ := T ^ β * mlRpowConst hα (α + β) hε
+      (T ^ β * mlRpowConst hα ((α + β : ℝ) : ℂ) hε * T ^ (ε * α) / (ε * α)) ^ 2 * M ^ 2 := by
+  let C : ℝ := T ^ β * mlRpowConst hα ((α + β : ℝ) : ℂ) hε
   have hC : 0 ≤ C := mul_nonneg (Real.rpow_nonneg (ht.1.trans ht.2) _)
-    (mlRpowConst_pos hα (α + β) hε).le
+    (mlRpowConst_pos hα ((α + β : ℝ) : ℂ) hε).le
   rcases eq_or_lt_of_le ht.1 with rfl | ht_pos
   · have hT : 0 ≤ T := ht.2
     simp only [intervalIntegral.integral_same, mul_zero, norm_zero, ne_eq,
@@ -370,8 +371,9 @@ theorem tsum_norm_mul_duhamel_integral_tail_le {H : Type*} [NormedAddCommGroup H
       have hbd1 : ‖((t - η) ^ (α - 1) : ℝ) *
             Complex.mittagLeffler (α : ℂ) ((α + β : ℝ) : ℂ)
               (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ))‖ ≤
-          mlRpowConst hα (α + β) hε * (lam (k + N)) ^ (ε - 1) * (t - η) ^ (ε * α - 1) :=
-        mlRpowConst_spec hα (α + β) hε hlam_pos hts
+          mlRpowConst hα ((α + β : ℝ) : ℂ) hε * (lam (k + N)) ^ (ε - 1) *
+            (t - η) ^ (ε * α - 1) :=
+        mlRpowConst_spec hα ((α + β : ℝ) : ℂ) hε hlam_pos hts
       have hnorm : ‖(lam (k + N) : ℂ) * (((t - η) ^ (α + β - 1) : ℝ) •
             (Complex.mittagLeffler (α : ℂ) ((α + β : ℝ) : ℂ)
               (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ)) * ⟪v (k + N), f η⟫_ℂ))‖ ≤
@@ -390,22 +392,24 @@ theorem tsum_norm_mul_duhamel_integral_tail_le {H : Type*} [NormedAddCommGroup H
         have hstep1 : lam (k + N) * ‖((t - η) ^ (α - 1) : ℝ) *
               Complex.mittagLeffler (α : ℂ) ((α + β : ℝ) : ℂ)
                 (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ))‖ ≤
-            (mlRpowConst hα (α + β) hε * (t - η) ^ (ε * α - 1)) * (lam (k + N)) ^ ε := by
+            (mlRpowConst hα ((α + β : ℝ) : ℂ) hε * (t - η) ^ (ε * α - 1)) *
+              (lam (k + N)) ^ ε := by
           calc lam (k + N) * ‖((t - η) ^ (α - 1) : ℝ) *
                 Complex.mittagLeffler (α : ℂ) ((α + β : ℝ) : ℂ)
                   (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ))‖
-              ≤ lam (k + N) * (mlRpowConst hα (α + β) hε * (lam (k + N)) ^ (ε - 1) *
+              ≤ lam (k + N) * (mlRpowConst hα ((α + β : ℝ) : ℂ) hε * (lam (k + N)) ^ (ε - 1) *
                   (t - η) ^ (ε * α - 1)) :=
                 mul_le_mul_of_nonneg_left hbd1 hlam_pos.le
-            _ = mlRpowConst hα (α + β) hε * (t - η) ^ (ε * α - 1) *
+            _ = mlRpowConst hα ((α + β : ℝ) : ℂ) hε * (t - η) ^ (ε * α - 1) *
                   (lam (k + N) * (lam (k + N)) ^ (ε - 1)) := by ring
-            _ = (mlRpowConst hα (α + β) hε * (t - η) ^ (ε * α - 1)) * (lam (k + N)) ^ ε := by
+            _ = (mlRpowConst hα ((α + β : ℝ) : ℂ) hε * (t - η) ^ (ε * α - 1)) *
+                  (lam (k + N)) ^ ε := by
                 rw [← Real.rpow_one_add' hlam_pos.le (by linarith [hε.1]),
                   show 1 + (ε - 1) = ε by ring]
         calc (t - η) ^ β * (lam (k + N) * ‖((t - η) ^ (α - 1) : ℝ) *
               Complex.mittagLeffler (α : ℂ) ((α + β : ℝ) : ℂ)
                 (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ))‖ * ‖⟪v (k + N), f η⟫_ℂ‖)
-            ≤ T ^ β * (((mlRpowConst hα (α + β) hε * (t - η) ^ (ε * α - 1)) *
+            ≤ T ^ β * (((mlRpowConst hα ((α + β : ℝ) : ℂ) hε * (t - η) ^ (ε * α - 1)) *
                 (lam (k + N)) ^ ε) * ‖⟪v (k + N), f η⟫_ℂ‖) :=
               mul_le_mul hts_le_T
                 (mul_le_mul_of_nonneg_right hstep1 (norm_nonneg _))
@@ -499,7 +503,7 @@ theorem exists_tsum_norm_mul_duhamel_integral_tail_lt {H : Type*}
             (-((lam (k + N) * (t - η) ^ α : ℝ) : ℂ)) * ⟪v (k + N), f η⟫_ℂ)‖ ^ 2 < δ := by
   rcases lt_or_ge T 0 with hT_neg | hT
   · exact ⟨0, fun t ht ↦ False.elim (not_le_of_gt hT_neg (ht.1.trans ht.2))⟩
-  let Kconst : ℝ := (T ^ β * mlRpowConst hα (α + β) hε * T ^ (ε * α) / (ε * α)) ^ 2 + 1
+  let Kconst : ℝ := (T ^ β * mlRpowConst hα ((α + β : ℝ) : ℂ) hε * T ^ (ε * α) / (ε * α)) ^ 2 + 1
   have hK_pos : 0 < Kconst := by positivity
   let Φ : ℝ → H := fun s ↦ if hs : s ∈ Icc 0 T then A.rpow hA hA_nn ε ⟨f s, hf_dom s hs⟩ else 0
   have hcomp : IsCompact (Φ '' Icc 0 T) := isCompact_Icc.image_of_continuousOn hf_rpow_cont
@@ -511,7 +515,7 @@ theorem exists_tsum_norm_mul_duhamel_integral_tail_lt {H : Type*}
     hlam hα hβ hε hη₀.le hf_cont hf_dom N (fun s hs ↦ ?_) ht
   · refine lt_of_le_of_lt htail.2 ?_
     have hη_sq : η₀ ^ 2 = δ / Kconst := Real.sq_sqrt (div_pos hδ hK_pos).le
-    calc (T ^ β * mlRpowConst hα (α + β) hε * T ^ (ε * α) / (ε * α)) ^ 2 * η₀ ^ 2
+    calc (T ^ β * mlRpowConst hα ((α + β : ℝ) : ℂ) hε * T ^ (ε * α) / (ε * α)) ^ 2 * η₀ ^ 2
         < Kconst * (δ / Kconst) := by
           rw [hη_sq]; exact mul_lt_mul_of_pos_right (by dsimp only [Kconst]; linarith)
             (div_pos hδ hK_pos)

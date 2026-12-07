@@ -29,7 +29,7 @@ import Mathlib.LinearAlgebra.Quotient.Basic
 /-!
 # Random Alternating Bilinear Maps and Extremal Subspace Non-Existence
 
-Formalizes Section 4 (`main.tex`, `arXiv:2502.05821v1`, ll. 446–740)
+Formalizes Section 4 (`main.tex`, `arXiv:2502.05821v2`, ll. 446–740)
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 - uniform probability measure on $\mathrm{Alt}(\mathbb{F}_p^n, \mathbb{F}_p^m)$, cardinality
   $p^{\binom{n}{2}m}$, and subspace-vanishing / image-containment probabilities;

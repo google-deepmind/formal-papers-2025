@@ -26,23 +26,23 @@ boundary condition (P3), together with the resulting interface bounds and monoto
 ## Main declarations
 
 - `Papers.arxiv_2502_05545.neumannBoundaryTemp`: fixed-face temperature $A(q_0)$ induced by (P3)
-  (Eq. (3.13)).
+  (Eq. (3.14)).
 - `Papers.arxiv_2502_05545.dirichletToNeumannQ0`: heat flux coefficient $q_0(A)$ induced by (P2)
-  (Eq. (3.15)).
+  (Eq. (3.16)).
 - `Papers.arxiv_2502_05545.neumann_eq_dirichlet`: Theorem 3.8(a), showing
   that $A(q_0) > B$ holds automatically for $q_0 > q_2$ and that the (P2) solution with temperature
   $A(q_0)$ coincides with the (P3) solution with flux $q_0$.
 - `Papers.arxiv_2502_05545.dirichlet_eq_neumann`: Theorem 3.8(b), showing
-  that when $A > B$ satisfies Eq. (3.14) (`\label{condq-relP2}`, i.e., $q_0(A) > q_2$), the (P3)
+  that when $A > B$ satisfies Eq. (3.15) (i.e., $q_0(A) > q_2$), the (P3)
   solution with flux $q_0(A)$ coincides with the (P2) solution with temperature $A$.
 - `Papers.arxiv_2502_05545.sufficient_cond_dirichlet_to_neumann`: Remark 3.9, sufficient condition
-  $A > \frac{q_2 \sqrt{\pi \alpha_3}}{k_3} + B$ for Eq. (3.14).
+  $A > \frac{q_2 \sqrt{\pi \alpha_3}}{k_3} + B$ for Eq. (3.15).
 - `Papers.arxiv_2502_05545.erf_mu2_lt_neumannBound`: Corollary 3.10.
 - `Papers.arxiv_2502_05545.strictMonoOn_neumannBoundaryTemp`: Corollary 3.11.
 - `Papers.arxiv_2502_05545.strictMonoOn_dirichletToNeumannQ0`: Remark 3.12.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -71,7 +71,7 @@ private theorem solutionsCoincideOn_symm_p23 {Φ₃ Φ₂ Φ₁ Φ₃' Φ₂' Φ
 /-! ### Parameter mappings between (P2) and (P3) -/
 
 /-- Fixed-face temperature $A(q_0) = \theta_3(0, t)$ induced by the Neumann problem (P3)
-(`BoNaSeTa`, Eq. (3.13)). -/
+(`BoNaSeTa`, Eq. (3.14)). -/
 def neumannBoundaryTemp (p : StefanParams) (q₀ : ℝ) : ℝ :=
   p.B + q₀ * Real.sqrt (Real.pi * p.alpha3) / p.k3 *
     erf (lam2Neu p q₀ * Real.sqrt (p.alpha1 / p.alpha3))
@@ -79,10 +79,10 @@ def neumannBoundaryTemp (p : StefanParams) (q₀ : ℝ) : ℝ :=
 theorem neumannBoundaryTemp_def (p : StefanParams) (q₀ : ℝ) :
     neumannBoundaryTemp p q₀ =
       p.B + q₀ * Real.sqrt (Real.pi * p.alpha3) / p.k3 *
-        erf (lam2Neu p q₀ * Real.sqrt (p.alpha1 / p.alpha3)) := rfl
+        erf (lam2Neu p q₀ * Real.sqrt (p.alpha1 / p.alpha3)) := by rfl
 
 /-- Heat flux coefficient $q_0(A)$ induced by the Dirichlet problem (P2)
-(`BoNaSeTa`, Eq. (3.15)). -/
+(`BoNaSeTa`, Eq. (3.16)). -/
 def dirichletToNeumannQ0 (p : StefanParams) (A : ℝ) : ℝ :=
   p.k3 / Real.sqrt (Real.pi * p.alpha3) *
     ((A - p.B) / erf (mu2Dir p A * Real.sqrt (p.alpha1 / p.alpha3)))
@@ -90,7 +90,7 @@ def dirichletToNeumannQ0 (p : StefanParams) (A : ℝ) : ℝ :=
 theorem dirichletToNeumannQ0_def (p : StefanParams) (A : ℝ) :
     dirichletToNeumannQ0 p A =
       p.k3 / Real.sqrt (Real.pi * p.alpha3) *
-        ((A - p.B) / erf (mu2Dir p A * Real.sqrt (p.alpha1 / p.alpha3))) := rfl
+        ((A - p.B) / erf (mu2Dir p A * Real.sqrt (p.alpha1 / p.alpha3))) := by rfl
 
 theorem neumannTheta3_zero_eq (p : StefanParams) (q₀ t : ℝ) :
     neumannTheta3 p q₀ 0 t = neumannBoundaryTemp p q₀ := by
@@ -112,7 +112,7 @@ theorem B_lt_neumannBoundaryTemp {p : StefanParams} (hp : IsThreePhaseParams p)
       erf (lam2Neu p q₀ * Real.sqrt (p.alpha1 / p.alpha3)) := by positivity
   linarith
 
-/-- Equivalence between Eq. (3.14) and $q_2(p) < q_0(A)$. -/
+/-- Equivalence between Eq. (3.15) and $q_2(p) < q_0(A)$. -/
 theorem q2_lt_dirichletToNeumannQ0_iff {p : StefanParams} (hp : IsThreePhaseParams p) (A : ℝ) :
     q2 p < dirichletToNeumannQ0 p A ↔
       p.k2 * (p.B - p.C) / (Real.sqrt p.alpha2 * erf (z0 p * Real.sqrt (p.alpha1 / p.alpha2))) <
@@ -141,7 +141,7 @@ theorem q2_lt_dirichletToNeumannQ0_iff {p : StefanParams} (hp : IsThreePhasePara
 /-! ### Theorem 3.8: Equivalence between (P2) and (P3) -/
 
 /-- Theorem 3.8(a) (`BoNaSeTa`): for $q_0 > q_2$, the boundary temperature
-$A = A(q_0)$ given by Eq. (3.13) satisfies $A > B$, and the unique
+$A = A(q_0)$ given by Eq. (3.14) satisfies $A > B$, and the unique
 similarity solution to (P2) with data $A$ coincides with the solution to (P3) with data $q_0$. -/
 theorem neumann_eq_dirichlet {p : StefanParams} (hp : IsThreePhaseParams p)
     {q₀ : ℝ} (hq : q2 p < q₀) :
@@ -161,10 +161,9 @@ theorem neumann_eq_dirichlet {p : StefanParams} (hp : IsThreePhaseParams p)
     (huniq (neumannTheta3 p q₀) (neumannTheta2 p q₀) (neumannTheta1 p q₀)
       (neumannS2 p q₀) (neumannS1 p q₀) ⟨hbase, hdir, hsim⟩)
 
-/-- Theorem 3.8(b) (`BoNaSeTa`): for $A > B$ satisfying Eq. (3.14)
-(`\label{condq-relP2}`, equivalent to $q_2 < q_0(A)$), the unique similarity solution to (P3)
-with $q_0 = q_0(A)$ given by Eq. (3.15) coincides with the solution to (P2)
-with data $A$. -/
+/-- Theorem 3.8(b) (`BoNaSeTa`): for $A > B$ satisfying Eq. (3.15) (equivalent to
+$q_2 < q_0(A)$), the unique similarity solution to (P3) with $q_0 = q_0(A)$ given by
+Eq. (3.16) coincides with the solution to (P2) with data $A$. -/
 theorem dirichlet_eq_neumann {p : StefanParams} (hp : IsThreePhaseParams p)
     {A : ℝ} (hA : p.B < A)
     (hcond : p.k2 * (p.B - p.C) /
@@ -194,7 +193,9 @@ theorem dirichlet_eq_neumann {p : StefanParams} (hp : IsThreePhaseParams p)
     ring
   have hneu : HasNeumannBC p q₀ (dirichletU3 p A) := by
     intro t ht
-    rw [hu3_eq]
+    rw [hu3_eq, show (fun z ↦ phase3SimTemp p A B₃ z t) =
+      fun z ↦ A + B₃ * erf (z / (2 * Real.sqrt (p.alpha3 * t))) from
+      funext fun z ↦ phase3SimTemp_def p A B₃ z t]
     refine ⟨B₃ / Real.sqrt (Real.pi * p.alpha3 * t) *
         Real.exp (-((0 : ℝ) ^ 2 / (4 * p.alpha3 * t))),
       (hasDerivAt_erf_similarity hp.alpha3_pos ht 0).hasDerivWithinAt, ?_⟩
@@ -215,7 +216,7 @@ theorem dirichlet_eq_neumann {p : StefanParams} (hp : IsThreePhaseParams p)
 /-! ### Remark 3.9, Corollary 3.10, Corollary 3.11, and Remark 3.12 -/
 
 /-- Remark 3.9: $A > \frac{q_2 \sqrt{\pi \alpha_3}}{k_3} + B$ is a sufficient condition for
-$A > B$ and Eq. (3.14) (`\label{condq-relP2}`, i.e., $q_2 < q_0(A)$). -/
+$A > B$ and Eq. (3.15) (i.e., $q_2 < q_0(A)$). -/
 theorem sufficient_cond_dirichlet_to_neumann {p : StefanParams} (hp : IsThreePhaseParams p)
     {A : ℝ} (hA_suff : q2 p * Real.sqrt (Real.pi * p.alpha3) / p.k3 + p.B < A) :
     p.B < A ∧ q2 p < dirichletToNeumannQ0 p A := by
@@ -246,7 +247,7 @@ theorem sufficient_cond_dirichlet_to_neumann {p : StefanParams} (hp : IsThreePha
     nlinarith [sub_pos.mpr hA]
   exact h1.trans h2
 
-/-- Corollary 3.10 (`BoNaSeTa`, Eq. (3.17)): for $A > B$,
+/-- Corollary 3.10 (`BoNaSeTa`, Eq. (3.21)): for $A > B$,
 $\mathrm{erf}(\mu_2\sqrt{\alpha_1/\alpha_3}) <
 \frac{k_3}{k_2} \sqrt{\frac{\alpha_2}{\alpha_3}} \frac{A - B}{B - C}\,
 \mathrm{erf}(z_0\sqrt{\alpha_1/\alpha_2})$. -/
@@ -260,7 +261,7 @@ theorem erf_mu2_lt_neumannBound {p : StefanParams} (hp : IsThreePhaseParams p)
   have hQ_lt : Qfun p (z0 p) < Vcomp p A (mu1Dir p A) := by
     rw [← Qfun_mu1Dir_eq_Vcomp hp hA]
     exact strictMonoOn_Qfun hp (z0_pos hp).le ((z0_pos hp).trans hz0).le hz0
-  rw [Vcomp_def, Vfun_def] at hQ_lt
+  rw [Vcomp_def, ← mu2Dir_def p A] at hQ_lt
   have herf_μ2 : 0 < erf (mu2Dir p A * Real.sqrt (p.alpha1 / p.alpha3)) :=
     erf_pos (mul_pos hμ₂ (Real.sqrt_pos.mpr (div_pos hp.alpha1_pos hp.alpha3_pos)))
   have hV_lt : Vfun p A (mu2Dir p A) <
@@ -346,7 +347,7 @@ theorem erf_mu2_lt_neumannBound {p : StefanParams} (hp : IsThreePhaseParams p)
             erf (z0 p * Real.sqrt (p.alpha1 / p.alpha2)) := by rw [hrad]
   rwa [hsimp] at hQ0_lt
 
-/-- Corollary 3.11: $q_0 \mapsto A(q_0)$ given by Eq. (3.13) is strictly increasing on
+/-- Corollary 3.11: $q_0 \mapsto A(q_0)$ given by Eq. (3.14) is strictly increasing on
 $(q_2, +\infty)$. -/
 theorem strictMonoOn_neumannBoundaryTemp {p : StefanParams} (hp : IsThreePhaseParams p) :
     StrictMonoOn (neumannBoundaryTemp p) (Ioi (q2 p)) := by
@@ -358,8 +359,9 @@ theorem strictMonoOn_neumannBoundaryTemp {p : StefanParams} (hp : IsThreePhasePa
   have hlam1_lt : lam1Neu p qa < lam1Neu p qb := by
     by_contra hle
     push Not at hle
-    have hlam2_le : lam2Neu p qb ≤ lam2Neu p qa :=
-      (strictMonoOn_xi2Of hp).monotoneOn hz0_b.le hz0_a.le hle
+    have hlam2_le : lam2Neu p qb ≤ lam2Neu p qa := by
+      rw [lam2Neu_def, lam2Neu_def]
+      exact (strictMonoOn_xi2Of hp).monotoneOn hz0_b.le hz0_a.le hle
     have hP_lt : Pcomp p qa (lam1Neu p qa) < Pcomp p qb (lam1Neu p qb) := by
       rw [Pcomp_def, Pcomp_def]
       have h1 : Pfun p qa (lam2Neu p qa) ≤ Pfun p qa (lam2Neu p qb) :=
@@ -381,14 +383,17 @@ theorem strictMonoOn_neumannBoundaryTemp {p : StefanParams} (hp : IsThreePhasePa
           ring_nf at hmul ⊢
           linarith
         exact mul_lt_mul_of_pos_left hinner hexp_pos
-      exact h1.trans_lt h2
+      have h12 := h1.trans_lt h2
+      simp only [lam2Neu_def] at h12
+      exact h12
     have hQ_le : Qfun p (lam1Neu p qb) ≤ Qfun p (lam1Neu p qa) :=
       (strictMonoOn_Qfun hp).monotoneOn ((z0_pos hp).trans hz0_b).le
         ((z0_pos hp).trans hz0_a).le hle
     rw [← Qfun_lam1Neu_eq_Pcomp hp ha, ← Qfun_lam1Neu_eq_Pcomp hp hb] at hP_lt
     linarith
-  have hlam2_lt : lam2Neu p qa < lam2Neu p qb :=
-    strictMonoOn_xi2Of hp hz0_a.le hz0_b.le hlam1_lt
+  have hlam2_lt : lam2Neu p qa < lam2Neu p qb := by
+    rw [lam2Neu_def, lam2Neu_def]
+    exact strictMonoOn_xi2Of hp hz0_a.le hz0_b.le hlam1_lt
   have herf_a : 0 < erf (lam2Neu p qa * Real.sqrt (p.alpha1 / p.alpha3)) :=
     erf_pos (mul_pos (lam2Neu_pos hp ha) (Real.sqrt_pos.mpr (div_pos hp.alpha1_pos hp.alpha3_pos)))
   have herf_lt : erf (lam2Neu p qa * Real.sqrt (p.alpha1 / p.alpha3)) <
@@ -416,7 +421,7 @@ theorem strictMonoOn_neumannBoundaryTemp {p : StefanParams} (hp : IsThreePhasePa
           erf (lam2Neu p qb * Real.sqrt (p.alpha1 / p.alpha3)) by ring]
   linarith
 
-/-- Remark 3.12: $A \mapsto q_0(A)$ given by Eq. (3.15) is strictly
+/-- Remark 3.12: $A \mapsto q_0(A)$ given by Eq. (3.16) is strictly
 increasing on $(B, +\infty)$. -/
 theorem strictMonoOn_dirichletToNeumannQ0 {p : StefanParams} (hp : IsThreePhaseParams p) :
     StrictMonoOn (dirichletToNeumannQ0 p) (Ioi p.B) := by
@@ -426,8 +431,10 @@ theorem strictMonoOn_dirichletToNeumannQ0 {p : StefanParams} (hp : IsThreePhaseP
   have hμ1_lt : mu1Dir p Aa < mu1Dir p Ab := by
     by_contra hle
     push Not at hle
-    have hμ2_le : mu2Dir p Ab ≤ mu2Dir p Aa :=
-      (strictMonoOn_xi2Of hp).monotoneOn (z0_lt_mu1Dir hp hAb).le (z0_lt_mu1Dir hp hAa).le hle
+    have hμ2_le : mu2Dir p Ab ≤ mu2Dir p Aa := by
+      rw [mu2Dir_def, mu2Dir_def]
+      exact (strictMonoOn_xi2Of hp).monotoneOn
+        (z0_lt_mu1Dir hp hAb).le (z0_lt_mu1Dir hp hAa).le hle
     have hV_lt : Vcomp p Aa (mu1Dir p Aa) < Vcomp p Ab (mu1Dir p Ab) := by
       rw [Vcomp_def, Vcomp_def, Vfun_def, Vfun_def]
       have hμ2_a_pos : 0 < mu2Dir p Aa := mu2Dir_pos hp hAa
@@ -509,8 +516,9 @@ theorem strictMonoOn_dirichletToNeumannQ0 {p : StefanParams} (hp : IsThreePhaseP
         ((z0_pos hp).trans (z0_lt_mu1Dir hp hAa)).le hle
     rw [← Qfun_mu1Dir_eq_Vcomp hp hAa, ← Qfun_mu1Dir_eq_Vcomp hp hAb] at hV_lt
     linarith
-  have hμ2_lt : mu2Dir p Aa < mu2Dir p Ab :=
-    strictMonoOn_xi2Of hp (z0_lt_mu1Dir hp hAa).le (z0_lt_mu1Dir hp hAb).le hμ1_lt
+  have hμ2_lt : mu2Dir p Aa < mu2Dir p Ab := by
+    rw [mu2Dir_def, mu2Dir_def]
+    exact strictMonoOn_xi2Of hp (z0_lt_mu1Dir hp hAa).le (z0_lt_mu1Dir hp hAb).le hμ1_lt
   have hratio_expr : ∀ A : ℝ, p.B < A →
       (A - p.B) / erf (mu2Dir p A * Real.sqrt (p.alpha1 / p.alpha3)) =
       (p.l2 / Real.sqrt (p.c1 * p.c3 * p.k3 / (Real.pi * p.k1))) *
@@ -533,7 +541,7 @@ theorem strictMonoOn_dirichletToNeumannQ0 {p : StefanParams} (hp : IsThreePhaseP
         show (mu2Dir p A) ^ 2 * (p.alpha1 / p.alpha3 - p.alpha1 / p.alpha2) +
           -(mu2Dir p A) ^ 2 * (p.alpha1 / p.alpha3 - p.alpha1 / p.alpha2) = 0 by ring,
         Real.exp_zero]
-    simp only [mu2Dir_def] at hQ ⊢
+    simp only [mu2Dir_def] at hQ hexp_inv ⊢
     calc (A - p.B) / erf (xi2Of p (mu1Dir p A) * Real.sqrt (p.alpha1 / p.alpha3))
         = (p.l2 / Real.sqrt (p.c1 * p.c3 * p.k3 / (Real.pi * p.k1))) *
             Real.exp ((xi2Of p (mu1Dir p A)) ^ 2 * (p.alpha1 / p.alpha3 - p.alpha1 / p.alpha2)) *

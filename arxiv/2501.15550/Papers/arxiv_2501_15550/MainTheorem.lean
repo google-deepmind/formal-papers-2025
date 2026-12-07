@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Fisac, "Markov's conjecture on
-   integral necklaces", arXiv:2501.15550 (v1), https://arxiv.org/abs/2501.15550v1, DOI:
+   integral necklaces", arXiv:2501.15550 (v3), https://arxiv.org/abs/2501.15550v3, DOI:
    https://doi.org/10.1112/blms.70178. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # Simple Length Spectrum, Geometric Markoff Uniqueness, and Main Theorem
 
 This module completes the formalization of David Fisac's paper "Markov's conjecture on integral
-necklaces" (`arXiv:2501.15550v1`, DOI `10.1112/blms.70178`). Building on the `D_6` isometry orbit
+necklaces" (`arXiv:2501.15550v3`, DOI `10.1112/blms.70178`). Building on the `D_6` isometry orbit
 decomposition of simple closed geodesics on the modular torus (`SimpleCurveOrbits`) and the
 Stern-Brocot / Markoff bijection (`MarkoffTreeBijection`), it establishes:
 

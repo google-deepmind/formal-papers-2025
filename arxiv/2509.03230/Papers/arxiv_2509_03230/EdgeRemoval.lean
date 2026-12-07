@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Silvia Noschese, Lothar Reichel, "Network
-   connectivity analysis via shortest paths", arXiv:2509.03230 (v1),
+   connectivity analysis via shortest paths", arXiv:2509.03230 (v2),
    https://arxiv.org/abs/2509.03230. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 Formalization of Section 4.1, Section 4.2
 (`\label{4.2}`, Algorithms 1 & 2), Remark 4, and Remark 5 of
 Silvia Noschese and Lothar Reichel, *"Network connectivity analysis via shortest paths"*
-(`arXiv:2509.03230v1`), using canonical `Digraph.deleteArc` on `Digraph V`.
+(`arXiv:2509.03230v2`), using canonical `Digraph.deleteArc` on `Digraph V`.
 -/
 
 @[expose] public section

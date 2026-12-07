@@ -11,11 +11,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2503_10670.AsymptoticsNeg
-public import Papers.arxiv_2503_10670.AsymptoticsPos
-public import Papers.arxiv_2503_10670.GlobalExistence
 public import Papers.arxiv_2503_10670.Model
 
+import Papers.arxiv_2503_10670.AsymptoticsNeg
+import Papers.arxiv_2503_10670.AsymptoticsPos
+import Papers.arxiv_2503_10670.GlobalExistence
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # Constant Drug-Effect Tumor-Vasculature Dynamics and Paradoxical Therapy Response
 
-Analysis of the treated Gompertz-Hahnfeldt-Norton-Simon system (`\eqref{EVKwT}`) under constant
+Analysis of the treated Gompertz-Hahnfeldt-Norton-Simon system (Eq. (10)) under constant
 cytotoxic and antiangiogenic drug effects `E_c(t) ≡ E_c ≥ 0`, `E_a(t) ≡ E_a ≥ 0` (Section 2).
 
 ## Main declarations
@@ -102,14 +102,13 @@ private lemma deriv_nonneg_of_le_left {a tstar df : ℝ} {f : ℝ → ℝ}
 
 /-! ### Constant-therapy solution predicate and rescaled equilibrium -/
 
-/-- Solution predicate for the treated system (`\eqref{EVKwT}`) with constant drug effects
+/-- Solution predicate for the treated system (Eq. (10)) with constant drug effects
 `(E_c, E_a)` on a time set `s ⊆ ℝ`. -/
 def IsConstantTreatedSolOn (lam1 lam2 b d Ec Ea : ℝ) (s : Set ℝ) (V K : ℝ → ℝ) : Prop :=
   ∀ t ∈ s, 0 < V t ∧ 0 < K t ∧
     HasDerivWithinAt V (treatedTumorRHS lam1 Ec (V t) (K t)) s t ∧
     HasDerivWithinAt K (treatedVasculatureRHS lam2 b d Ea (V t) (K t)) s t
 
-@[simp]
 theorem isConstantTreatedSolOn_iff (lam1 lam2 b d Ec Ea : ℝ) (s : Set ℝ) (V K : ℝ → ℝ) :
     IsConstantTreatedSolOn lam1 lam2 b d Ec Ea s V K ↔
       ∀ t ∈ s, 0 < V t ∧ 0 < K t ∧
@@ -181,7 +180,7 @@ theorem criticalVolumeConst_strictAnti {lam2 b d Ea₁ Ea₂ : ℝ}
 /-! ### Subcritical constant therapy (`E_c < 1`) -/
 
 /-- **Subcritical stabilization** (`E_c < 1`, `λ₂ (1 + E_a) < b`, valid for `λ₂ ≥ 0`, hence
-`b > 0`): every global forward solution `(V, K)` of constant-effect (`\eqref{EVKwT}`) converges to
+`b > 0`): every global forward solution `(V, K)` of constant-effect (Eq. (10)) converges to
 `(\hat{V}_c, \hat{V}_c)` as `t → +∞`. -/
 theorem constantTherapy_subcritical_stabilize {lam1 lam2 b d Ec Ea : ℝ}
     (hlam1 : 0 < lam1) (hlam2 : 0 ≤ lam2) (hd : 0 < d)
@@ -198,7 +197,7 @@ theorem constantTherapy_subcritical_stabilize {lam1 lam2 b d Ec Ea : ℝ}
   exact hVt.prodMk_nhds hKt
 
 /-- **Subcritical elimination** (`E_c < 1`, `b ≤ λ₂ (1 + E_a)`, valid for `λ₂ ≥ 0`): every
-global forward solution `(V, K)` of constant-effect (`\eqref{EVKwT}`) converges to `(0, 0)` as
+global forward solution `(V, K)` of constant-effect (Eq. (10)) converges to `(0, 0)` as
 `t → +∞`. -/
 theorem constantTherapy_subcritical_eliminate {lam1 lam2 b d Ec Ea : ℝ}
     (hlam1 : 0 < lam1) (hlam2 : 0 ≤ lam2) (hb : 0 < b) (hd : 0 < d)
@@ -216,7 +215,7 @@ theorem constantTherapy_subcritical_eliminate {lam1 lam2 b d Ec Ea : ℝ}
 
 /-- **Subcritical constant therapy** (`E_c < 1`, in particular `0 ≤ E_c < 1`, `λ₂ > 0`):
 given `λ₁, λ₂, b, d > 0`, `E_c < 1`, `0 ≤ E_a`, and `(V₀, K₀) ∈ (0, ∞)²`, constant-effect
-(`\eqref{EVKwT}`) has a unique `C^∞` solution `(V, K)` on `[0, ∞)` staying in `(0, ∞)²`,
+(Eq. (10)) has a unique `C^∞` solution `(V, K)` on `[0, ∞)` staying in `(0, ∞)²`,
 converging to `(\hat{V}_c, \hat{V}_c)` when `E_a < (b - λ₂) / λ₂` and to `(0, 0)` when
 `max {(b - λ₂) / λ₂, 0} ≤ E_a`. -/
 theorem constantTherapy_subcritical {lam1 lam2 b d Ec Ea V0 K0 : ℝ}
@@ -261,7 +260,7 @@ theorem constantTherapy_subcritical {lam1 lam2 b d Ec Ea V0 K0 : ℝ}
 /-! ### Supercritical constant therapy (`E_c > 1`) -/
 
 /-- **Supercritical elimination/escape dichotomy** (`E_c > 1`, `b ≤ λ₂ (1 + E_a)`): every global
-forward solution of constant-effect (`\eqref{EVKwT}`) satisfies `V(t) → 0` or
+forward solution of constant-effect (Eq. (10)) satisfies `V(t) → 0` or
 `(V(t), K(t)) → (+∞, +∞)`. -/
 theorem constantTherapy_supercritical_le {lam1 lam2 b d Ec Ea : ℝ}
     (hlam1 : 0 < lam1) (hlam2 : 0 ≤ lam2) (hb : 0 < b) (hd : 0 < d)
@@ -277,7 +276,7 @@ theorem constantTherapy_supercritical_le {lam1 lam2 b d Ec Ea : ℝ}
   exact theorem2_untreated_neg_lam1_le hlam1' hlam2 hb' hd hbl' hsol'
 
 /-- **Supercritical constant-therapy sharp trichotomy** (`E_c > 1`): every global forward solution
-`(V, K)` of constant-effect (`\eqref{EVKwT}`) satisfies `V(t) → 0`, `(V(t), K(t)) → (+∞, +∞)`,
+`(V, K)` of constant-effect (Eq. (10)) satisfies `V(t) → 0`, `(V(t), K(t)) → (+∞, +∞)`,
 or `(V(t), K(t)) → (\hat{V}_c, \hat{V}_c)`. See `README.md#formalization-notes` for why the
 stable-separatrix branch cannot be dropped when `λ₂ (1 + E_a) < b`. -/
 theorem constantTherapy_supercritical_trichotomy {lam1 lam2 b d Ec Ea : ℝ}
@@ -302,7 +301,7 @@ theorem constantTherapy_supercritical_trichotomy {lam1 lam2 b d Ec Ea : ℝ}
     exact theorem2_untreated_neg_lam1_gt_trichotomy hlam1' hlam2 hb' hd hbl' hsol'
 
 /-- **Supercritical off-separatrix dichotomy** (`E_c > 1`, `λ₂ (1 + E_a) < b`): any global
-forward solution of constant-effect (`\eqref{EVKwT}`) not converging to `(\hat{V}_c, \hat{V}_c)`
+forward solution of constant-effect (Eq. (10)) not converging to `(\hat{V}_c, \hat{V}_c)`
 satisfies `V(t) → 0` or `(V(t), K(t)) → (+∞, +∞)`. -/
 theorem constantTherapy_supercritical_off_separatrix {lam1 lam2 b d Ec Ea : ℝ}
     (hlam1 : 0 < lam1) (hlam2 : 0 ≤ lam2) (hb : 0 < b) (hd : 0 < d)
@@ -329,7 +328,6 @@ def IsNormalPoint (lam1 lam2 b d Ec Ea V0 K0 : ℝ) : Prop :=
     IsConstantTreatedSolOn lam1 lam2 b d Ec Ea (Ici 0) V K ∧
     Tendsto V atTop (𝓝 0) ∧ ∀ t ∈ Ici (0 : ℝ), V t < criticalVolume lam2 b d
 
-@[simp]
 theorem isNormalPoint_iff (lam1 lam2 b d Ec Ea V0 K0 : ℝ) :
     IsNormalPoint lam1 lam2 b d Ec Ea V0 K0 ↔
       ∃ V K : ℝ → ℝ, V 0 = V0 ∧ K 0 = K0 ∧
@@ -345,7 +343,6 @@ def IsAbnormalPoint (lam1 lam2 b d Ec Ea V0 K0 : ℝ) : Prop :=
     IsConstantTreatedSolOn lam1 lam2 b d Ec Ea (Ici 0) V K ∧
     (Tendsto V atTop atTop ∨ ∃ t ∈ Ici (0 : ℝ), criticalVolume lam2 b d ≤ V t)
 
-@[simp]
 theorem isAbnormalPoint_iff (lam1 lam2 b d Ec Ea V0 K0 : ℝ) :
     IsAbnormalPoint lam1 lam2 b d Ec Ea V0 K0 ↔
       ∃ V K : ℝ → ℝ, V 0 = V0 ∧ K 0 = K0 ∧

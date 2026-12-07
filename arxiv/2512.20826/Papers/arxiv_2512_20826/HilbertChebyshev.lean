@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simon Foucart, "Optimal Algorithms for
-   Nonlinear Estimation with Convex Models", arXiv:2512.20826 (v3),
+   Nonlinear Estimation with Convex Models", arXiv:2512.20826 (v1),
    https://arxiv.org/abs/2512.20826.
    Original paper copyright (c) 2025 Simon Foucart (retained under CC BY 4.0), licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
@@ -20,7 +20,7 @@ import Papers.arxiv_2512_20826.Separation
 /-!
 # Chebyshev Recovery and Plug-In SOCP for Hilbert Approximability Models (`arxiv-2512.20826`)
 
-Formalization of the Section 3.3 Remark of `arXiv:2512.20826v3`: the cross-Gramian characterization
+Formalization of the Section 3.3 Remark of `arXiv:2512.20826v1`: the cross-Gramian characterization
 of `Disjoint V (ker Λ)`, the linear Chebyshev center recovery map `Δ^{cheb}`, the affine optimal
 full-recovery map `Δ^{opti}` for shifted approximability models `apprModel V g ε`, its Chebyshev
 center property on both centered and shifted observation fibers, full-recovery optimality, the
@@ -52,7 +52,7 @@ non-degenerate joint-hypothesis witness on `EuclideanSpace ℝ (Fin 3)`.
 
 ## Source correspondence
 
-Read against `OR_NonlinearQ_v3.tex` (`arXiv:2512.20826v3`):
+Read against `OR_NonlinearQ_v3.tex` (`arXiv:2512.20826v1`):
 
 * Section 3.3 Remark (lines 1352--1387): `Papers.«arxiv-2512.20826».crossGramian`,
   `Papers.«arxiv-2512.20826».disjoint_ker_hilbertObs_iff_isUnit_gram`,

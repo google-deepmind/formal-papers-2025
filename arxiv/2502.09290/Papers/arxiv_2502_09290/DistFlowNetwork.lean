@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 Formalization of the linearized distribution network model (Section 3.2, `eq16`–`eq22`) and the
 modified IEEE 33-bus radial test feeder (Section 6, `fig:IEEE33bus`) from Canchen Jiang, Ariel
 Liebman, Bo Jie, and Hao Wang, *Dynamic Rolling Horizon Optimization for Network-Constrained V2X
-Value Stacking of Electric Vehicles Under Uncertainties* (`arXiv:2502.09290v1`).
+Value Stacking of Electric Vehicles Under Uncertainties* (`arXiv:2502.09290v2`).
 
 ## Main declarations
 

@@ -32,7 +32,8 @@ least-squares group-sparse objective and inertial Lyapunov functionals for `FITS
   `Papers.arxiv_2501_04491.IsRegularizer.le_add_deriv_mul`,
   `Papers.arxiv_2501_04491.IsRegularizer.lipschitzOn_deriv`,
   `Papers.arxiv_2501_04491.isRegularizer_rpow`,
-  `Papers.arxiv_2501_04491.isRegularizer_log_rpow`.
+  `Papers.arxiv_2501_04491.isRegularizer_log_rpow`,
+  `Papers.arxiv_2501_04491.exists_lsc_assumption21_not_continuousOn`.
 * `Papers.arxiv_2501_04491.regInv`, `Papers.arxiv_2501_04491.regDerivInv`,
   `Papers.arxiv_2501_04491.regDeriv2Inv`,
   `Papers.arxiv_2501_04491.apply_regInv`, `Papers.arxiv_2501_04491.regDerivInv_pos`,
@@ -49,17 +50,23 @@ least-squares group-sparse objective and inertial Lyapunov functionals for `FITS
 Anchored to `FITS3-group.tex` (`arXiv:2501.04491v1`, submitted
 2025-01-08):
 
-* `\label{eq:object-func_00}`: `objective`, `objective_pos_of_b_ne_zero`,
+* Eq. (1) (`FITS3-group.tex`, lines 144–146): `objective`, `objective_pos_of_b_ne_zero`,
   `isBounded_sublevel_objective`, `exists_isMinOn_objective`, `objective_zero_lt_of_b_eq_zero`.
-* `\label{eq:object-func_lpq}`: `objective_rpow_eq`.
-* `\label{ass_psi}`: `IsRegularizer`, `isRegularizer_rpow`, `isRegularizer_log_rpow`, `regInv`,
-  `regDerivInv`, `regDeriv2Inv`.
-* `\label{property_psi}` (part (i)): `IsRegularizer.lipschitzOn_deriv`.
-* `\label{eq_ht}`: `lyapunovH`, `lyapunovHWithLp`.
+* Eq. (2) (`FITS3-group.tex`, lines 163–165): `objective_rpow_eq`.
+* Assumption 2.1 (`FITS3-group.tex`, lines 306–312): `IsRegularizer`, `isRegularizer_rpow`,
+  `isRegularizer_log_rpow`, `regInv`, `regDerivInv`, `regDeriv2Inv`,
+  `exists_lsc_assumption21_not_continuousOn`.
+* Remark 2.1(i) (`FITS3-group.tex`, lines 321–323): `IsRegularizer.lipschitzOn_deriv`.
+* Eq. (17) (`FITS3-group.tex`, lines 968–970): `lyapunovH`, `lyapunovHWithLp`.
 
 ## Formalization Notes
 
-None.
+* `IsRegularizer` makes `ContinuousOn ψ (Set.Ici 0)` explicit alongside the clauses written in
+  Assumption 2.1 (`FITS3-group.tex`, lines 306–312): the paper's convergence proofs explicitly rely
+  on the continuity of `objective` and `lyapunovH` (`FITS3-group.tex`, lines 1215, 1217, 1659,
+  1673), whereas continuity at `0` does not follow from concavity, lower semicontinuity,
+  coercivity, `ψ(0) = 0`, `C²` smoothness on `(0, +∞)`, `ψ'(0+) = +∞`, and monotonicity of `ψ''`
+  on `(0, +∞)` alone (witnessed by `exists_lsc_assumption21_not_continuousOn`).
 -/
 
 public section
@@ -599,7 +606,7 @@ theorem objective_rpow_eq (G : GroupPartition n r) (A : Matrix (Fin m) (Fin n) �
     (b : EuclideanSpace ℝ (Fin m)) (α p q : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     objective G A b α p (fun t ↦ t ^ q) x =
       (1 / 2 : ℝ) * ‖A.toEuclideanLin x - b‖ ^ 2 + α * lpqQuasiNormRpow G p q x := by
-  rw [objective_def, lpqQuasiNormRpow_def]
+  rw [objective_def G, lpqQuasiNormRpow_def G]
 
 private lemma sum_reg_pos_of_ne_zero (G : GroupPartition n r) {p : ℝ} (hp : 0 < p)
     (ψ : ℝ → ℝ) (hψ : IsRegularizer ψ) {x : EuclideanSpace ℝ (Fin n)} (hx : x ≠ 0) :
@@ -699,5 +706,169 @@ theorem continuous_lyapunovHWithLp (G : GroupPartition n r) (A : Matrix (Fin m) 
   (continuous_lyapunovH G A b α hp ψ hψ β ε).comp (WithLp.prod_continuous_ofLp _ _ _)
 
 end Objective
+
+section Assumption21Independence
+
+/-- Counterexample showing that Assumption 2.1 (`FITS3-group.tex`, lines 306–312) without
+explicit continuity at `0` does not imply `ContinuousOn ψ (Set.Ici 0)`—even when `ψ` is lower
+semicontinuous on `[0, +∞)`: the jump-shifted root `ψ₀(t) = 0` (`t ≤ 0`), `1 + √t` (`t > 0`)
+satisfies `ψ₀(0) = 0`, nonnegativity, lower semicontinuity, concavity, coercivity, `C²` smoothness
+on `(0, +∞)`, `ψ₀'(0+) = +∞`, and monotonicity of `ψ₀''` on `(0, +∞)`, yet is discontinuous at `0`
+(making `objective` discontinuous at `0`). -/
+theorem exists_lsc_assumption21_not_continuousOn :
+    ∃ ψ : ℝ → ℝ,
+      ψ 0 = 0 ∧
+      (∀ t ≥ 0, 0 ≤ ψ t) ∧
+      LowerSemicontinuousOn ψ (Set.Ici 0) ∧
+      ConcaveOn ℝ (Set.Ici 0) ψ ∧
+      Filter.Tendsto ψ Filter.atTop Filter.atTop ∧
+      ContDiffOn ℝ 2 ψ (Set.Ioi 0) ∧
+      Filter.Tendsto (deriv ψ) (nhdsWithin 0 (Set.Ioi 0)) Filter.atTop ∧
+      MonotoneOn (deriv (deriv ψ)) (Set.Ioi 0) ∧
+      ¬ ContinuousOn ψ (Set.Ici 0) ∧
+      ¬ Continuous (objective (GroupPartition.singleton 1)
+        (1 : Matrix (Fin 1) (Fin 1) ℝ) 0 1 2 ψ) := by
+  let ψ : ℝ → ℝ := fun t ↦ if t ≤ 0 then 0 else 1 + t ^ (1 / 2 : ℝ)
+  let base : ℝ → ℝ := fun t ↦ t ^ (1 / 2 : ℝ)
+  have hbase : IsRegularizer base := isRegularizer_rpow (by norm_num) (by norm_num)
+  have hψ_pos : ∀ {t : ℝ}, 0 < t → ψ t = 1 + base t := fun {t} ht ↦ by
+    dsimp [ψ, base]; split_ifs <;> linarith
+  have hψ_ev : ∀ {t : ℝ}, 0 < t → ψ =ᶠ[𝓝 t] fun s ↦ 1 + base s := fun {t} ht ↦
+    Filter.eventually_of_mem (Ioi_mem_nhds ht) fun s hs ↦ hψ_pos hs
+  have hψ_nonneg : ∀ t ≥ 0, 0 ≤ ψ t := fun t _ ↦ by
+    dsimp [ψ]
+    split_ifs with h
+    · exact le_rfl
+    · exact add_nonneg zero_le_one (Real.rpow_nonneg (lt_of_not_ge h).le _)
+  have hψ_map_zero : ψ 0 = 0 := by simp [ψ]
+  have hψ_lsc : LowerSemicontinuousOn ψ (Set.Ici 0) := by
+    intro x hx y hy
+    rcases eq_or_lt_of_le hx with rfl | hx_pos
+    · rw [hψ_map_zero] at hy
+      exact Filter.eventually_of_mem self_mem_nhdsWithin fun s hs ↦ hy.trans_le (hψ_nonneg s hs)
+    · have hcont : ContinuousAt (fun s : ℝ ↦ 1 + base s) x :=
+        continuousAt_const.add (hbase.continuousOn.continuousAt (Ici_mem_nhds hx_pos))
+      have hcont_ψ : ContinuousAt ψ x := hcont.congr (hψ_ev hx_pos).symm
+      exact (hcont_ψ.tendsto.mono_left nhdsWithin_le_nhds).eventually (lt_mem_nhds hy)
+  have hψ_conc : ConcaveOn ℝ (Set.Ici 0) ψ := by
+    refine ⟨convex_Ici 0, fun x hx y hy a b ha hb hab ↦ ?_⟩
+    rcases eq_or_lt_of_le ha with rfl | ha_pos
+    · have hb1 : b = 1 := by linarith
+      subst hb1; simp
+    · rcases eq_or_lt_of_le hb with rfl | hb_pos
+      · have ha1 : a = 1 := by linarith
+        subst ha1; simp
+      · have hbase_conc := hbase.concaveOn.2 hx hy ha hb hab
+        rcases eq_or_lt_of_le hx with rfl | hx_pos <;> rcases eq_or_lt_of_le hy with rfl | hy_pos
+        · simp [ψ]
+        · have hby : 0 < a • (0 : ℝ) + b • y := by simpa [smul_eq_mul] using mul_pos hb_pos hy_pos
+          have hb_le : b ≤ 1 := by linarith
+          have hb_rpow : b ≤ b ^ (1 / 2 : ℝ) := by
+            simpa using
+              Real.rpow_le_rpow_of_exponent_ge hb_pos hb_le (by norm_num : (1 / 2 : ℝ) ≤ 1)
+          rw [hψ_map_zero, hψ_pos hy_pos, hψ_pos hby]
+          simp only [smul_eq_mul, mul_zero, zero_add]
+          have hmul : b * base y ≤ base (b * y) := by
+            dsimp [base]
+            rw [Real.mul_rpow hb_pos.le hy_pos.le]
+            exact mul_le_mul_of_nonneg_right hb_rpow (Real.rpow_nonneg hy_pos.le _)
+          linarith
+        · have hax : 0 < a • x + b • (0 : ℝ) := by simpa [smul_eq_mul] using mul_pos ha_pos hx_pos
+          have ha_le : a ≤ 1 := by linarith
+          have ha_rpow : a ≤ a ^ (1 / 2 : ℝ) := by
+            simpa using
+              Real.rpow_le_rpow_of_exponent_ge ha_pos ha_le (by norm_num : (1 / 2 : ℝ) ≤ 1)
+          rw [hψ_map_zero, hψ_pos hx_pos, hψ_pos hax]
+          simp only [smul_eq_mul, mul_zero, add_zero]
+          have hmul : a * base x ≤ base (a * x) := by
+            dsimp [base]
+            rw [Real.mul_rpow ha_pos.le hx_pos.le]
+            exact mul_le_mul_of_nonneg_right ha_rpow (Real.rpow_nonneg hx_pos.le _)
+          linarith
+        · have hcomb : 0 < a • x + b • y :=
+            add_pos (mul_pos ha_pos hx_pos) (mul_pos hb_pos hy_pos)
+          rw [hψ_pos hx_pos, hψ_pos hy_pos, hψ_pos hcomb]
+          simp only [smul_eq_mul] at hbase_conc ⊢
+          linarith
+  have hψ_coercive : Filter.Tendsto ψ Filter.atTop Filter.atTop := by
+    refine Filter.tendsto_atTop.mpr fun M ↦ ?_
+    filter_upwards [Filter.tendsto_atTop.mp hbase.coercive M, eventually_gt_atTop (0 : ℝ)] with
+      t hM ht
+    rw [hψ_pos ht]
+    linarith
+  have hψ_contDiff : ContDiffOn ℝ 2 ψ (Set.Ioi 0) :=
+    (contDiffOn_const.add hbase.contDiffOn).congr fun t ht ↦ hψ_pos ht
+  have hψ_deriv_eq : ∀ {t : ℝ}, 0 < t → deriv ψ t = deriv base t := fun {t} ht ↦ by
+    rw [(hψ_ev ht).deriv_eq, deriv_const_add]
+  have hψ_deriv_top : Filter.Tendsto (deriv ψ) (nhdsWithin 0 (Set.Ioi 0)) Filter.atTop := by
+    have hev : deriv base =ᶠ[nhdsWithin 0 (Set.Ioi 0)] deriv ψ :=
+      eventually_mem_nhdsWithin.mono fun t ht ↦ (hψ_deriv_eq ht).symm
+    exact hbase.deriv_tendsto_atTop.congr' hev
+  have hψ_deriv2_eq : ∀ {t : ℝ}, 0 < t → deriv (deriv ψ) t = deriv (deriv base) t :=
+    fun {t} ht ↦ by
+      have hev : deriv ψ =ᶠ[𝓝 t] deriv base :=
+        Filter.eventually_of_mem (Ioi_mem_nhds ht) fun s hs ↦ hψ_deriv_eq hs
+      exact hev.deriv_eq
+  have hψ_mono2 : MonotoneOn (deriv (deriv ψ)) (Set.Ioi 0) := fun a ha b hb hab ↦ by
+    rw [hψ_deriv2_eq ha, hψ_deriv2_eq hb]
+    exact hbase.monotoneOn_deriv2 ha hb hab
+  have hψ_not_cont : ¬ ContinuousOn ψ (Set.Ici 0) := fun hcont ↦ by
+    have hlim : Filter.Tendsto ψ (nhdsWithin 0 (Set.Ioi 0)) (𝓝 0) := by
+      simpa [hψ_map_zero] using
+        (hcont 0 (le_refl 0)).tendsto.mono_left (nhdsWithin_mono 0 Ioi_subset_Ici_self)
+    have hge : ∀ᶠ t in nhdsWithin 0 (Set.Ioi 0), (1 : ℝ) ≤ ψ t :=
+      eventually_mem_nhdsWithin.mono fun t ht ↦ by
+        rw [hψ_pos ht]
+        exact le_add_of_nonneg_right (Real.rpow_nonneg ht.le _)
+    have h10 : (1 : ℝ) ≤ 0 := le_of_tendsto_of_tendsto tendsto_const_nhds hlim hge
+    norm_num at h10
+  have hobj_not_cont : ¬ Continuous (objective (GroupPartition.singleton 1)
+      (1 : Matrix (Fin 1) (Fin 1) ℝ) 0 1 2 ψ) :=
+    fun hcont ↦ by
+      let γ : ℝ → EuclideanSpace ℝ (Fin 1) := fun t ↦ WithLp.toLp 2 (fun _ ↦ t)
+      have hγ : Continuous γ :=
+        (PiLp.continuous_toLp 2 _).comp (continuous_pi fun _ ↦ continuous_id)
+      have h0 : objective (GroupPartition.singleton 1)
+          (1 : Matrix (Fin 1) (Fin 1) ℝ) 0 1 2 ψ (γ 0) = 0 := by
+        have hγ0 : γ 0 = 0 := by ext j; rfl
+        rw [hγ0, objective_def]
+        simp [hψ_map_zero]
+      have ht0 : Filter.Tendsto
+          (fun t ↦ objective (GroupPartition.singleton 1) (1 : Matrix (Fin 1) (Fin 1) ℝ) 0 1 2 ψ
+            (γ t))
+          (𝓝 0) (𝓝 0) := by
+        have hcomp := ((hcont.comp hγ).continuousAt (x := (0 : ℝ))).tendsto
+        rwa [Function.comp_apply, h0] at hcomp
+      have hlim : Filter.Tendsto
+          (fun t ↦ objective (GroupPartition.singleton 1) (1 : Matrix (Fin 1) (Fin 1) ℝ) 0 1 2 ψ
+            (γ t))
+          (nhdsWithin 0 (Set.Ioi 0)) (𝓝 0) :=
+        ht0.mono_left nhdsWithin_le_nhds
+      have hge : ∀ᶠ t in nhdsWithin 0 (Set.Ioi 0), (1 : ℝ) ≤
+          objective (GroupPartition.singleton 1) (1 : Matrix (Fin 1) (Fin 1) ℝ) 0 1 2 ψ (γ t) :=
+        eventually_mem_nhdsWithin.mono fun t ht ↦ by
+          rw [objective_def, Fin.sum_univ_one]
+          have hnorm : groupLpNorm (GroupPartition.singleton 1) 2 (γ t) 0 = t := by
+            have hsq_eq :
+                ‖(GroupPartition.singleton 1).restrictGroup 0 (γ t)‖ ^ 2 = ‖γ t‖ ^ 2 := by
+              rw [← Fin.sum_univ_one
+                (fun i ↦ ‖(GroupPartition.singleton 1).restrictGroup i (γ t)‖ ^ 2),
+                ← (GroupPartition.singleton 1).norm_sq_eq_sum_group]
+            have hnorm_eq : ‖(GroupPartition.singleton 1).restrictGroup 0 (γ t)‖ = ‖γ t‖ :=
+              (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp hsq_eq
+            rw [groupLpNorm_two_eq, hnorm_eq, EuclideanSpace.norm_eq, Fin.sum_univ_one]
+            simp only [γ, Real.norm_eq_abs, sq_abs]
+            exact Real.sqrt_sq ht.le
+          rw [hnorm, hψ_pos ht, one_mul]
+          have hsq : 0 ≤ (1 / 2 : ℝ) *
+              ‖(1 : Matrix (Fin 1) (Fin 1) ℝ).toEuclideanLin (γ t) - 0‖ ^ 2 := by positivity
+          have hrpow : 0 ≤ base t := Real.rpow_nonneg ht.le _
+          linarith
+      have h10 : (1 : ℝ) ≤ 0 := le_of_tendsto_of_tendsto tendsto_const_nhds hlim hge
+      norm_num at h10
+  exact ⟨ψ, hψ_map_zero, hψ_nonneg, hψ_lsc, hψ_conc, hψ_coercive, hψ_contDiff, hψ_deriv_top,
+    hψ_mono2, hψ_not_cont, hobj_not_cont⟩
+
+end Assumption21Independence
 
 end Papers.arxiv_2501_04491

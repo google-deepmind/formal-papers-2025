@@ -819,10 +819,10 @@ theorem maxLocationMonotonicityQuestion_def : maxLocationMonotonicityQuestion �
 /-- Predicate that `(σ, τ)` maps positive maximum locations of `|E_z|` to positive maxima. -/
 def maxLocationSymmetryQuestion (σ τ : ℝ → ℝ) : Prop := ∀ p α : ℝ, p ∈ Icc 0 1 →
   σ p ∈ Icc 0 1 → 0 < α → IsMaxOn (fun a ↦ |reducedAxialFieldZ p (1 - p) a|) (Ioi 0) α →
-  IsMaxOn (fun a ↦ |reducedAxialFieldZ (σ p) (1 - σ p) a|) (Ioi 0) (τ α)
+  0 < τ α ∧ IsMaxOn (fun a ↦ |reducedAxialFieldZ (σ p) (1 - σ p) a|) (Ioi 0) (τ α)
 theorem maxLocationSymmetryQuestion_def (σ τ : ℝ → ℝ) : maxLocationSymmetryQuestion σ τ ↔
     ∀ p α : ℝ, p ∈ Icc 0 1 → σ p ∈ Icc 0 1 → 0 < α → IsMaxOn (fun a ↦
-      |reducedAxialFieldZ p (1 - p) a|) (Ioi 0) α → IsMaxOn (fun a ↦
+      |reducedAxialFieldZ p (1 - p) a|) (Ioi 0) α → 0 < τ α ∧ IsMaxOn (fun a ↦
         |reducedAxialFieldZ (σ p) (1 - σ p) a|) (Ioi 0) (τ α) := Iff.rfl
 
 end Papers.arxiv_2503_01104

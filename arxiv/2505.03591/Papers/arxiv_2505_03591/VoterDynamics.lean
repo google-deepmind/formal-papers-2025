@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christoph Borgers, Natasa Dragovic, Arkadz
-   Kirshtein, "Candidate Voter Dynamics", arXiv:2505.03591 (v1),
-   https://arxiv.org/abs/2505.03591v1. Original paper copyright (c) 2025 the author(s), licensed
+   Kirshtein, "Candidate Voter Dynamics", arXiv:2505.03591 (v2),
+   https://arxiv.org/abs/2505.03591v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -36,7 +36,7 @@ import Mathlib.Topology.Piecewise
 # Candidate Voter Dynamics: Particle and Continuous Voter Models
 
 Formalization of Section 2 (`sec:particle_model`) of Borgers, Dragovic, and Kirshtein
-(`arXiv:2505.03591v1`), proving properties of the empirical Dirac opinion distribution,
+(`arXiv:2505.03591v2`), proving properties of the empirical Dirac opinion distribution,
 uniform Riemann-sum weak approximation, discrete Hegselmann–Krause momentum conservation,
 Gaussian mollification weak convergence, uniqueness and `C^1` regularity of the cubic Hermite
 initial opinion density, and skew-symmetric cancellation in the continuous velocity field.
@@ -63,7 +63,7 @@ initial opinion density, and skew-symmetric cancellation in the continuous veloc
 
 ## Source correspondence
 
-* `Candidate_voter_arxiv_version.tex` (`arXiv:2505.03591v1`):
+* `Candidate_voter_arxiv_version.tex` (`arXiv:2505.03591v2`):
   Section 2 (`\label{sec:particle_model}`, lines 188–321).
 -/
 

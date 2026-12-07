@@ -24,7 +24,7 @@ import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Topology.Order.IntermediateValue
 
 /-!
-# Case-2 Refutations for `arxiv-2509.03532`
+# Formal Refutations for `arxiv-2509.03532`
 
 Formalizes standard-Lean-axioms disproofs of the five irreparably false claims in Sabir Ahammed,
 Molla Basir Ahamed, and Rajesh Hossain, *The Bohr inequality for vector-valued holomorphic

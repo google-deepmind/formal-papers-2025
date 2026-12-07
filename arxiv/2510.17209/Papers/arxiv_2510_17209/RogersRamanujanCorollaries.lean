@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dandan Chen, Tianjian Xu, "On Bilateral
-   Multiple Sums and Rogers-Ramanujan Type Identities", arXiv:2510.17209 (v1),
-   https://arxiv.org/abs/2510.17209v1, SIGMA 22 (2026), 038, DOI:
+   Multiple Sums and Rogers-Ramanujan Type Identities", arXiv:2510.17209 (v5),
+   https://arxiv.org/abs/2510.17209v5, SIGMA 22 (2026), 038, DOI:
    https://doi.org/10.3842/SIGMA.2026.038 (10.3842/SIGMA.2026.038). Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,7 +24,7 @@ import PaperLib.NumberTheory.QSeries.A2Bailey
 This module formalizes all six multi-sum Rogers--Ramanujan type identities of Corollary 1.2
 (`\label{cor}`, equations (1.11)–(1.16)) together with equation (3.6) from
 Sections 1 and 3 of Chen and Xu (*On Bilateral Multiple Sums and Rogers--Ramanujan Type
-Identities*, `arXiv:2510.17209v1`, SIGMA 22 (2026), 038), plus concrete non-vacuity witnesses:
+Identities*, `arXiv:2510.17209v5`, SIGMA 22 (2026), 038), plus concrete non-vacuity witnesses:
 
 1. **Double sum of index $(1, 1)$ (`cor_double_sum_one_one`, equation (1.11))**:
    $\sum_{i, j \ge 0} \frac{q^{i^2 - i j + j^2}}{(q; q)_i (q; q)_j} =
@@ -67,7 +67,7 @@ Identities*, `arXiv:2510.17209v1`, SIGMA 22 (2026), 038), plus concrete non-vacu
 
 ## Source correspondence
 
-Corresponds to `sigma26-038.tex` (`arXiv:2510.17209v1`, SIGMA 22
+Corresponds to `sigma26-038.tex` (`arXiv:2510.17209v5`, SIGMA 22
 (2026), 038):
 
 * Corollary 1.2:

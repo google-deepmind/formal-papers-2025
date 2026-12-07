@@ -15,9 +15,9 @@ public import Papers.arxiv_2507_03481.StrongDualityAndThreshold
 import TauCeti.InformationTheory.KullbackLeibler.Pinsker
 
 /-!
-# Primal-Domain Partitioned JSCC Expurgation Bounds (`arXiv:2507.03481v1`)
+# Primal-Domain Partitioned JSCC Expurgation Bounds (`arXiv:2507.03481v3`)
 
-Section III.A primal-domain results for `arXiv:2507.03481v1`:
+Section III.A primal-domain results for `arXiv:2507.03481v3`:
 * `lem_primal_given_slack`: unconditional rate-slack primal partitioned bound.
 * `lem_primal_given`: zero-slack Lemma `lem-primal-given` when all Bhattacharyya coefficients
   are nonzero, via discrete Pinsker and convexity of `R ↦ (exExPrime W Q R).toReal`.

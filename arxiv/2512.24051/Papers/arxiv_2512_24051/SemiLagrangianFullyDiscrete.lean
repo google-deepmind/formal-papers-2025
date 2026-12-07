@@ -23,7 +23,7 @@ Cartesian grid `\mathcal{G}` with piecewise-multilinear $\mathbb{Q}_1$ spatial i
 `O(h / \Delta t)` (Proposition 3.7, `\label{prop:stima_semi_fully_semilag}`, lines 852–858), and
 fully discrete $L^1$ and $L^p$ convergence rates (Corollary 3.8, lines 861–871) for Alessio Basti
 and Fabio Camilli, *"$L^p$ error estimates for numerical approximation of convex Hamilton–Jacobi
-equations"* (`arXiv:2512.24051v1`), proved under standard Lean axioms (`propext`,
+equations"* (`arXiv:2512.24051v2`), proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -42,7 +42,7 @@ equations"* (`arXiv:2512.24051v1`), proved under standard Lean axioms (`propext`
 
 ## Source correspondence
 
-- `error_et_adjoint_6.tex` (`arXiv:2512.24051v1`), lines 837–871:
+- `error_et_adjoint_6.tex` (`arXiv:2512.24051v2`), lines 837–871:
   - Fully discrete semi-Lagrangian scheme `\eqref{HJhk}` and `\tilde u_n^\varepsilon`
     (lines 838–848): `gridMultilinearInterp`, `gridSLStep`, `gridSLScheme`, `fullyDiscreteSL`,
     `exists_gridSLStep_min`, `fullyDiscreteSL_gridNode`.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniele Iannotti, Gianluca Esposito,
    Lorenzo Campos Venuti, Alioscia Hamma, "Entanglement and Stabilizer entropies of random
-   bipartite pure quantum states", arXiv:2501.19261 (v1), https://arxiv.org/abs/2501.19261v1, DOI:
+   bipartite pure quantum states", arXiv:2501.19261 (v4), https://arxiv.org/abs/2501.19261v4, DOI:
    https://doi.org/10.22331/q-2025-07-21-1797. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,7 +29,7 @@ import TauCeti.Topology.Instances.Matrix
 # Schmidt-Orbit Typicality, Normal Lévy Families, Milman Product Theorem, and Exponential Bounds
 
 This module formalizes Section 4.1 (lines 629–679) of
-Iannotti–Esposito–Campos Venuti–Hamma (`arXiv:2501.19261v1`), under standard Lean axioms
+Iannotti–Esposito–Campos Venuti–Hamma (`arXiv:2501.19261v4`), under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Bhatia–Davis variance and Chebyshev typicality** (Eqs. 35–38): `bhatiaDavis_variance_le`,
@@ -52,7 +52,7 @@ Iannotti–Esposito–Campos Venuti–Hamma (`arXiv:2501.19261v1`), under standa
 
 ## Source correspondence
 
-- `IEVH_quantum_ACCEPTED.tex` (`arXiv:2501.19261v1`):
+- `IEVH_quantum_ACCEPTED.tex` (`arXiv:2501.19261v4`):
   - Section 4.1 (lines 629–679, Eqs. 35–38 and lines 658–677).
 
 ## Formalization Notes

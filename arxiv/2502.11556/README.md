@@ -1,8 +1,10 @@
-# Lyapunov-like Stability Inequality with an Asymmetric Matrix (`arXiv:2502.11556v5`)
+# Lyapunov-like Stability Inequality with an Asymmetric Matrix (`arXiv:2502.11556v7`)
+
+> This formalization is of v7 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record the statement discrepancies and technical formalization notes identified in Avinash Kumar, *"Lyapunov-like Stability Inequality with an Asymmetric Matrix and application to Suboptimal Linear Quadratic Control"* (`arXiv:2502.11556v5`, compiled source `v5.tex`), together with compiling Lean 4 counterexamples and amended statements in [`SuboptimalLQR.lean`](Papers/arxiv_2502_11556/SuboptimalLQR.lean).
+The notes below record the statement discrepancies and technical formalization notes identified in Avinash Kumar, *"Lyapunov-like Stability Inequality with an Asymmetric Matrix and application to Suboptimal Linear Quadratic Control"* (`arXiv:2502.11556v7`, compiled source `v5.tex`), together with compiling Lean 4 counterexamples and amended statements in [`SuboptimalLQR.lean`](Papers/arxiv_2502_11556/SuboptimalLQR.lean).
 
 ---
 
@@ -49,14 +51,14 @@ The notes below record the statement discrepancies and technical formalization n
 - **Title**: *Lyapunov-like Stability Inequality with an Asymmetric Matrix and Application to Suboptimal LQ Control Design* (LaTeX source title: *Lyapunov-like Stability Inequality with an Asymmetric Matrix and application to Suboptimal Linear Quadratic Control*)
 - **Author(s)**: Avinash Kumar
 - **Copyright**: Copyright © 2025 Avinash Kumar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.11556 (`arXiv:2502.11556v5`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2502.11556 (`arXiv:2502.11556v7`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Mathematical Scope
 
-This directory contains a complete Lean 4 (`v4.36.0`, `module` system) formalization of Avinash Kumar's preprint `arXiv:2502.11556v5` (`v5.tex`), proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, zero external axioms, and zero open-conjecture assumptions. All paper-specific definitions, lemmas, and theorems live inside `namespace Papers.arxiv_2502_11556`.
+This directory contains a complete Lean 4 (`v4.36.0`, `module` system) formalization of Avinash Kumar's preprint `arXiv:2502.11556v7` (`v5.tex`), proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, zero external axioms, and zero open-conjecture assumptions. All paper-specific definitions, lemmas, and theorems live inside `namespace Papers.arxiv_2502_11556`.
 
 Every formalizable definition, proposition, lemma, theorem, remark, and numerical example across Sections 1–4 of `v5.tex` is formalized in full (Section 5 is a brief narrative conclusion). In accordance with mathematical rigor, statement discrepancies and boundary clarifications in the source preprint are documented with compiling Lean counterexamples and sharp amended theorems in `## Formalization Notes`:
 

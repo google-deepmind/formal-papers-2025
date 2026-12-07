@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tamara Broderick, Ali Jadbabaie, Vanessa
    Lin, Manuel Quintero, Arnab Sarker, Sean R. Sinclair, "Network and Risk Analysis of Surety
-   Bonds", arXiv:2511.05691 (v1), https://arxiv.org/abs/2511.05691. Original paper copyright (c)
+   Bonds", arXiv:2511.05691 (v2), https://arxiv.org/abs/2511.05691. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 
 This module provides general refutations and a self-contained three-node contractor network
 witness (`errataWitnessNetwork`) backing both source-paper errata recorded in
-`README.md#formalization-notes` for `arXiv:2511.05691v1`:
+`README.md#formalization-notes` for `arXiv:2511.05691v2`:
 
 1. **Unguarded large-`ε` logarithmic mixing-time bound (`parts/stochastic_process.tex`, line 46,
    `\label{eq:tmix_bound}`)**:
@@ -63,7 +63,7 @@ witness (`errataWitnessNetwork`) backing both source-paper errata recorded in
 ## Formalization notes
 
 - Documents with machine-checked counterexamples both entries of
-  `README.md#formalization-notes` on `arXiv:2511.05691v1`.
+  `README.md#formalization-notes` on `arXiv:2511.05691v2`.
 -/
 
 public section

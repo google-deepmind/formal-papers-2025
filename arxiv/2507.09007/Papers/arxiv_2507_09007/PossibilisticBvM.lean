@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryan Martin, "Possibilistic inferential
-   models: a review", arXiv:2507.09007, https://arxiv.org/abs/2507.09007, DOI:
-   https://doi.org/10.1080/01621459.2025.2606127. Original paper copyright (c) 2025 the
+   models: a review", arXiv:2507.09007 (v2), https://arxiv.org/abs/2507.09007, DOI:
+   https://doi.org/10.1080/01621459.2025.2606127. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 
 This module establishes the uniform Wilks chi-squared approximation for the likelihood-ratio
 deviance and possibilistic IM contour over compact parameter sets, together with the first
-possibilistic Bernstein-von Mises theorem (Display 1 of Theorem 3 in `arXiv:2507.09007`):
+possibilistic Bernstein-von Mises theorem (Display 1 of Theorem 3 in `arXiv:2507.09007v2`):
 
 1. **Uniform Wilks chi-squared approximation**: `tendsto_unif_wilks_chiSquared_forall`,
    `tendsto_unif_wilks_chiSquared`, and `tendsto_unif_possibilisticIMContour_sub_chiSquared`,
@@ -35,20 +35,21 @@ possibilistic Bernstein-von Mises theorem (Display 1 of Theorem 3 in `arXiv:2507
 
 ## Main declarations
 
-- `Papers.«arxiv-2507.09007».possibilisticIMContourOnTT_nonneg`,
-  `Papers.«arxiv-2507.09007».possibilisticIMContourOnTT_le_one`
-- `Papers.«arxiv-2507.09007».tendsto_unif_wilks_chiSquared_forall`,
-  `Papers.«arxiv-2507.09007».tendsto_unif_wilks_chiSquared`,
-  `Papers.«arxiv-2507.09007».tendsto_unif_possibilisticIMContour_sub_chiSquared`
-- `Papers.«arxiv-2507.09007».possibilistic_bernstein_von_mises`,
-  `Papers.«arxiv-2507.09007».possibilistic_bernstein_von_mises_sSup`
+- `Papers.arxiv_2507_09007.possibilisticIMContourOnTT_nonneg`,
+  `Papers.arxiv_2507_09007.possibilisticIMContourOnTT_le_one`
+- `Papers.arxiv_2507_09007.tendsto_unif_wilks_chiSquared_forall`,
+  `Papers.arxiv_2507_09007.tendsto_unif_wilks_chiSquared`,
+  `Papers.arxiv_2507_09007.tendsto_unif_possibilisticIMContour_sub_chiSquared`
+- `Papers.arxiv_2507_09007.possibilistic_bernstein_von_mises`,
+  `Papers.arxiv_2507_09007.possibilistic_bernstein_von_mises_sSup`
 
 ## Source correspondence
 
-Corresponds to `imreview.tex` (`arXiv:2507.09007`):
-- `\label{eq:wilks}` (`imreview.tex:594`): `tendsto_unif_wilks_chiSquared_forall`,
-  `tendsto_unif_wilks_chiSquared`, `tendsto_unif_possibilisticIMContour_sub_chiSquared`.
-- `\label{thm:bvm}` Display 1 (`imreview.tex:528-534`):
+Corresponds to `imreview.tex` (`arXiv:2507.09007v2`):
+- Section 3.3.2 and Appendix C, Remark 3 (`imreview.tex:517-519, 1006-1011`):
+  `tendsto_unif_wilks_chiSquared_forall`, `tendsto_unif_wilks_chiSquared`,
+  `tendsto_unif_possibilisticIMContour_sub_chiSquared`.
+- Theorem 3 Display 1 (`imreview.tex:523-532`):
   `possibilistic_bernstein_von_mises`, `possibilistic_bernstein_von_mises_sSup`.
 -/
 
@@ -381,7 +382,7 @@ private lemma gaussianIMContour_local_inv_eq [NeZero d]
       _ = 1 := mul_inv_cancel₀ (mul_ne_zero hn_sqrt_ne hn_sqrt_ne)
   rw [← mul_assoc, ← mul_assoc, hcoef, one_mul]
 
-/-- **Possibilistic Bernstein-von Mises Theorem (Display 1 of Theorem 3, `arXiv:2507.09007`)**:
+/-- **Possibilistic Bernstein-von Mises Theorem (Display 1 of Theorem 3, `arXiv:2507.09007v2`)**:
 under `IsRegularIIDModel`, for `θ₀ ∈ TT` and any compact subset `𝒯 ⊆ TT`, the possibilistic IM
 contour `possibilisticIMContourOnTT TT P p (n + 1) z θ` converges in `iidLaw P (n + 1) θ₀`
 probability uniformly over `θ ∈ 𝒯` to the local Gaussian possibility contour centered at

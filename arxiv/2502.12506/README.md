@@ -1,5 +1,7 @@
 # Approximate Solutions in Multiobjective Interval-Valued Optimization Problems (`arXiv:2502.12506v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Chuang-liang Zhang, Yun-cheng Liu, and Nan-jing Huang, *"Approximate solutions in multiobjective interval-valued optimization problems: Existence theorems and optimality conditions"* (`arXiv:2502.12506v1`).
 
 ## Source & Attribution

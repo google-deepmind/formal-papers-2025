@@ -65,20 +65,20 @@ structure BrunovskyTrajectory where
   /-- Inertial longitudinal position `x(t)`. -/
   x : ℝ → ℝ
   /-- Inertial longitudinal velocity `v_x(t)`. -/
-  v_x : ℝ → ℝ
+  vx : ℝ → ℝ
   /-- Inertial transverse position `y(t)`. -/
   y : ℝ → ℝ
   /-- Inertial transverse velocity `v_y(t)`. -/
-  v_y : ℝ → ℝ
+  vy : ℝ → ℝ
 
 /-- Virtual acceleration control inputs `(w_x, w_y)` of the planar Brunovský double-integrator
 form (`eq:mod_bruno` in Section 3.3 of `arXiv:2505.00168v1`). -/
 @[ext]
 structure BrunovskyControl where
   /-- Virtual longitudinal acceleration input `w_x(t)`. -/
-  w_x : ℝ → ℝ
+  wx : ℝ → ℝ
   /-- Virtual transverse acceleration input `w_y(t)`. -/
-  w_y : ℝ → ℝ
+  wy : ℝ → ℝ
 
 /-- Solution predicate for the decoupled planar double-integrator Brunovský representation
 (`eq:mod_bruno` in Section 3.3 of `arXiv:2505.00168v1`):
@@ -88,19 +88,19 @@ structure BrunovskyControl where
 - `\dot{v}_y = w_y`. -/
 def IsBrunovskySolution (traj : BrunovskyTrajectory) (ctrl : BrunovskyControl) : Prop :=
   ∀ t : ℝ,
-    HasDerivAt traj.x (traj.v_x t) t ∧
-    HasDerivAt traj.v_x (ctrl.w_x t) t ∧
-    HasDerivAt traj.y (traj.v_y t) t ∧
-    HasDerivAt traj.v_y (ctrl.w_y t) t
+    HasDerivAt traj.x (traj.vx t) t ∧
+    HasDerivAt traj.vx (ctrl.wx t) t ∧
+    HasDerivAt traj.y (traj.vy t) t ∧
+    HasDerivAt traj.vy (ctrl.wy t) t
 
 /-- Definitional equality for `IsBrunovskySolution`. -/
 theorem isBrunovskySolution_def :
     IsBrunovskySolution = fun traj ctrl ↦
       ∀ t : ℝ,
-        HasDerivAt traj.x (traj.v_x t) t ∧
-        HasDerivAt traj.v_x (ctrl.w_x t) t ∧
-        HasDerivAt traj.y (traj.v_y t) t ∧
-        HasDerivAt traj.v_y (ctrl.w_y t) t := by
+        HasDerivAt traj.x (traj.vx t) t ∧
+        HasDerivAt traj.vx (ctrl.wx t) t ∧
+        HasDerivAt traj.y (traj.vy t) t ∧
+        HasDerivAt traj.vy (ctrl.wy t) t := by
   rfl
 
 /-- Characterization of `IsBrunovskySolution`. -/
@@ -108,34 +108,33 @@ theorem isBrunovskySolution_def :
 theorem isBrunovskySolution_iff (traj : BrunovskyTrajectory) (ctrl : BrunovskyControl) :
     IsBrunovskySolution traj ctrl ↔
       ∀ t : ℝ,
-        HasDerivAt traj.x (traj.v_x t) t ∧
-        HasDerivAt traj.v_x (ctrl.w_x t) t ∧
-        HasDerivAt traj.y (traj.v_y t) t ∧
-        HasDerivAt traj.v_y (ctrl.w_y t) t := by
-  rfl
+        HasDerivAt traj.x (traj.vx t) t ∧
+        HasDerivAt traj.vx (ctrl.wx t) t ∧
+        HasDerivAt traj.y (traj.vy t) t ∧
+        HasDerivAt traj.vy (ctrl.wy t) t := by rfl
 
 /-- Longitudinal position derivative `\dot{x} = v_x` along a Brunovský solution. -/
 theorem IsBrunovskySolution.hasDerivAt_x {traj : BrunovskyTrajectory} {ctrl : BrunovskyControl}
     (h : IsBrunovskySolution traj ctrl) (t : ℝ) :
-    HasDerivAt traj.x (traj.v_x t) t :=
+    HasDerivAt traj.x (traj.vx t) t :=
   (h t).1
 
 /-- Longitudinal velocity derivative `\dot{v}_x = w_x` along a Brunovský solution. -/
 theorem IsBrunovskySolution.hasDerivAt_v_x {traj : BrunovskyTrajectory} {ctrl : BrunovskyControl}
     (h : IsBrunovskySolution traj ctrl) (t : ℝ) :
-    HasDerivAt traj.v_x (ctrl.w_x t) t :=
+    HasDerivAt traj.vx (ctrl.wx t) t :=
   (h t).2.1
 
 /-- Transverse position derivative `\dot{y} = v_y` along a Brunovský solution. -/
 theorem IsBrunovskySolution.hasDerivAt_y {traj : BrunovskyTrajectory} {ctrl : BrunovskyControl}
     (h : IsBrunovskySolution traj ctrl) (t : ℝ) :
-    HasDerivAt traj.y (traj.v_y t) t :=
+    HasDerivAt traj.y (traj.vy t) t :=
   (h t).2.2.1
 
 /-- Transverse velocity derivative `\dot{v}_y = w_y` along a Brunovský solution. -/
 theorem IsBrunovskySolution.hasDerivAt_v_y {traj : BrunovskyTrajectory} {ctrl : BrunovskyControl}
     (h : IsBrunovskySolution traj ctrl) (t : ℝ) :
-    HasDerivAt traj.v_y (ctrl.w_y t) t :=
+    HasDerivAt traj.vy (ctrl.wy t) t :=
   (h t).2.2.2
 
 /-! ### 2. Forward State & Input Transformations -/
@@ -146,17 +145,17 @@ position-velocity Brunovský trajectory `(x, v_x, y, v_y)` (`eq:mod_bruno` in Se
 noncomputable def PlanarVesselTrajectory.toBrunovskyTrajectory
     (traj : PlanarVesselTrajectory) : BrunovskyTrajectory where
   x := traj.x
-  v_x := fun t ↦ traj.u t * Real.cos (traj.ψ t) - traj.v t * Real.sin (traj.ψ t)
+  vx := fun t ↦ traj.u t * Real.cos (traj.ψ t) - traj.v t * Real.sin (traj.ψ t)
   y := traj.y
-  v_y := fun t ↦ traj.u t * Real.sin (traj.ψ t) + traj.v t * Real.cos (traj.ψ t)
+  vy := fun t ↦ traj.u t * Real.sin (traj.ψ t) + traj.v t * Real.cos (traj.ψ t)
 
 /-- Definitional equality for `PlanarVesselTrajectory.toBrunovskyTrajectory`. -/
 theorem PlanarVesselTrajectory.toBrunovskyTrajectory_def :
     PlanarVesselTrajectory.toBrunovskyTrajectory = fun traj ↦
       { x := traj.x
-        v_x := fun t ↦ traj.u t * Real.cos (traj.ψ t) - traj.v t * Real.sin (traj.ψ t)
+        vx := fun t ↦ traj.u t * Real.cos (traj.ψ t) - traj.v t * Real.sin (traj.ψ t)
         y := traj.y
-        v_y := fun t ↦ traj.u t * Real.sin (traj.ψ t) + traj.v t * Real.cos (traj.ψ t) } := by
+        vy := fun t ↦ traj.u t * Real.sin (traj.ψ t) + traj.v t * Real.cos (traj.ψ t) } := by
   rfl
 
 /-- Longitudinal position of `PlanarVesselTrajectory.toBrunovskyTrajectory`. -/
@@ -170,7 +169,7 @@ theorem PlanarVesselTrajectory.toBrunovskyTrajectory_x (traj : PlanarVesselTraje
 @[simp]
 theorem PlanarVesselTrajectory.toBrunovskyTrajectory_v_x
     (traj : PlanarVesselTrajectory) (t : ℝ) :
-    traj.toBrunovskyTrajectory.v_x t =
+    traj.toBrunovskyTrajectory.vx t =
       traj.u t * Real.cos (traj.ψ t) - traj.v t * Real.sin (traj.ψ t) := by
   rfl
 
@@ -185,7 +184,7 @@ theorem PlanarVesselTrajectory.toBrunovskyTrajectory_y (traj : PlanarVesselTraje
 @[simp]
 theorem PlanarVesselTrajectory.toBrunovskyTrajectory_v_y
     (traj : PlanarVesselTrajectory) (t : ℝ) :
-    traj.toBrunovskyTrajectory.v_y t =
+    traj.toBrunovskyTrajectory.vy t =
       traj.u t * Real.sin (traj.ψ t) + traj.v t * Real.cos (traj.ψ t) := by
   rfl
 
@@ -195,32 +194,32 @@ heading `ψ` (`eq:mod_bruno` in Section 3.3 of `arXiv:2505.00168v1`):
 - `w_y(t) = F_u(t) \sin ψ(t) - β v_y(t)`. -/
 noncomputable def toBrunovskyControl (β : ℝ) (traj : PlanarVesselTrajectory)
     (ctrl : ThrusterControl) : BrunovskyControl where
-  w_x := fun t ↦ ctrl.F_u t * Real.cos (traj.ψ t) - β * traj.toBrunovskyTrajectory.v_x t
-  w_y := fun t ↦ ctrl.F_u t * Real.sin (traj.ψ t) - β * traj.toBrunovskyTrajectory.v_y t
+  wx := fun t ↦ ctrl.fu t * Real.cos (traj.ψ t) - β * traj.toBrunovskyTrajectory.vx t
+  wy := fun t ↦ ctrl.fu t * Real.sin (traj.ψ t) - β * traj.toBrunovskyTrajectory.vy t
 
 /-- Definitional equality for `toBrunovskyControl`. -/
 theorem toBrunovskyControl_def :
     toBrunovskyControl = fun β traj ctrl ↦
-      { w_x := fun t ↦
-          ctrl.F_u t * Real.cos (traj.ψ t) - β * traj.toBrunovskyTrajectory.v_x t
-        w_y := fun t ↦
-          ctrl.F_u t * Real.sin (traj.ψ t) - β * traj.toBrunovskyTrajectory.v_y t } := by
+      { wx := fun t ↦
+          ctrl.fu t * Real.cos (traj.ψ t) - β * traj.toBrunovskyTrajectory.vx t
+        wy := fun t ↦
+          ctrl.fu t * Real.sin (traj.ψ t) - β * traj.toBrunovskyTrajectory.vy t } := by
   rfl
 
 /-- Longitudinal virtual acceleration `w_x` of `toBrunovskyControl`. -/
 @[simp]
 theorem toBrunovskyControl_w_x (β : ℝ) (traj : PlanarVesselTrajectory)
     (ctrl : ThrusterControl) (t : ℝ) :
-    (toBrunovskyControl β traj ctrl).w_x t =
-      ctrl.F_u t * Real.cos (traj.ψ t) - β * traj.toBrunovskyTrajectory.v_x t := by
+    (toBrunovskyControl β traj ctrl).wx t =
+      ctrl.fu t * Real.cos (traj.ψ t) - β * traj.toBrunovskyTrajectory.vx t := by
   rfl
 
 /-- Transverse virtual acceleration `w_y` of `toBrunovskyControl`. -/
 @[simp]
 theorem toBrunovskyControl_w_y (β : ℝ) (traj : PlanarVesselTrajectory)
     (ctrl : ThrusterControl) (t : ℝ) :
-    (toBrunovskyControl β traj ctrl).w_y t =
-      ctrl.F_u t * Real.sin (traj.ψ t) - β * traj.toBrunovskyTrajectory.v_y t := by
+    (toBrunovskyControl β traj ctrl).wy t =
+      ctrl.fu t * Real.sin (traj.ψ t) - β * traj.toBrunovskyTrajectory.vy t := by
   rfl
 
 /-! ### 3. Inverse Input & State Reconstruction -/
@@ -229,12 +228,12 @@ theorem toBrunovskyControl_w_y (β : ℝ) (traj : PlanarVesselTrajectory)
 from Brunovský variables (`eq:reconstruct` in Section 3.3 of `arXiv:2505.00168v1`). -/
 noncomputable def reconstructHeadingArctan (β : ℝ)
     (traj : BrunovskyTrajectory) (ctrl : BrunovskyControl) (t : ℝ) : ℝ :=
-  Real.arctan ((ctrl.w_y t + β * traj.v_y t) / (ctrl.w_x t + β * traj.v_x t))
+  Real.arctan ((ctrl.wy t + β * traj.vy t) / (ctrl.wx t + β * traj.vx t))
 
 /-- Definitional equality for `reconstructHeadingArctan`. -/
 theorem reconstructHeadingArctan_def :
     reconstructHeadingArctan = fun β traj ctrl t ↦
-      Real.arctan ((ctrl.w_y t + β * traj.v_y t) / (ctrl.w_x t + β * traj.v_x t)) := by
+      Real.arctan ((ctrl.wy t + β * traj.vy t) / (ctrl.wx t + β * traj.vx t)) := by
   rfl
 
 /-- Evaluation formula for `reconstructHeadingArctan`. -/
@@ -242,8 +241,7 @@ theorem reconstructHeadingArctan_def :
 theorem reconstructHeadingArctan_apply (β : ℝ)
     (traj : BrunovskyTrajectory) (ctrl : BrunovskyControl) (t : ℝ) :
     reconstructHeadingArctan β traj ctrl t =
-      Real.arctan ((ctrl.w_y t + β * traj.v_y t) / (ctrl.w_x t + β * traj.v_x t)) := by
-  rfl
+      Real.arctan ((ctrl.wy t + β * traj.vy t) / (ctrl.wx t + β * traj.vx t)) := by rfl
 
 /-- Reconstructs the normalized surge force
 `F_u(t) = (w_x(t) + β v_x(t)) \cos ψ(t) + (w_y(t) + β v_y(t)) \sin ψ(t)`
@@ -251,14 +249,14 @@ from Brunovský variables and heading `ψ` (`eq:reconstruct` in Section 3.3 of
 `arXiv:2505.00168v1`). -/
 noncomputable def reconstructSurgeForce (β : ℝ)
     (traj : BrunovskyTrajectory) (ctrl : BrunovskyControl) (ψ : ℝ → ℝ) (t : ℝ) : ℝ :=
-  (ctrl.w_x t + β * traj.v_x t) * Real.cos (ψ t) +
-    (ctrl.w_y t + β * traj.v_y t) * Real.sin (ψ t)
+  (ctrl.wx t + β * traj.vx t) * Real.cos (ψ t) +
+    (ctrl.wy t + β * traj.vy t) * Real.sin (ψ t)
 
 /-- Definitional equality for `reconstructSurgeForce`. -/
 theorem reconstructSurgeForce_def :
     reconstructSurgeForce = fun β traj ctrl ψ t ↦
-      (ctrl.w_x t + β * traj.v_x t) * Real.cos (ψ t) +
-        (ctrl.w_y t + β * traj.v_y t) * Real.sin (ψ t) := by
+      (ctrl.wx t + β * traj.vx t) * Real.cos (ψ t) +
+        (ctrl.wy t + β * traj.vy t) * Real.sin (ψ t) := by
   rfl
 
 /-- Evaluation formula for `reconstructSurgeForce`. -/
@@ -266,21 +264,20 @@ theorem reconstructSurgeForce_def :
 theorem reconstructSurgeForce_apply (β : ℝ)
     (traj : BrunovskyTrajectory) (ctrl : BrunovskyControl) (ψ : ℝ → ℝ) (t : ℝ) :
     reconstructSurgeForce β traj ctrl ψ t =
-      (ctrl.w_x t + β * traj.v_x t) * Real.cos (ψ t) +
-        (ctrl.w_y t + β * traj.v_y t) * Real.sin (ψ t) := by
-  rfl
+      (ctrl.wx t + β * traj.vx t) * Real.cos (ψ t) +
+        (ctrl.wy t + β * traj.vy t) * Real.sin (ψ t) := by rfl
 
 /-- Singularity-free four-quadrant heading reconstruction
 `ψ(t) = \mathrm{arctan2}(w_y(t) + β v_y(t), w_x(t) + β v_x(t))`
 (Remark 1 in Section 3.3 of `arXiv:2505.00168v1`). -/
 noncomputable def reconstructHeadingArctan2 (β : ℝ)
     (traj : BrunovskyTrajectory) (ctrl : BrunovskyControl) (t : ℝ) : ℝ :=
-  Real.arctan2 (ctrl.w_y t + β * traj.v_y t) (ctrl.w_x t + β * traj.v_x t)
+  Real.arctan2 (ctrl.wy t + β * traj.vy t) (ctrl.wx t + β * traj.vx t)
 
 /-- Definitional equality for `reconstructHeadingArctan2`. -/
 theorem reconstructHeadingArctan2_def :
     reconstructHeadingArctan2 = fun β traj ctrl t ↦
-      Real.arctan2 (ctrl.w_y t + β * traj.v_y t) (ctrl.w_x t + β * traj.v_x t) := by
+      Real.arctan2 (ctrl.wy t + β * traj.vy t) (ctrl.wx t + β * traj.vx t) := by
   rfl
 
 /-- Evaluation formula for `reconstructHeadingArctan2`. -/
@@ -288,8 +285,7 @@ theorem reconstructHeadingArctan2_def :
 theorem reconstructHeadingArctan2_apply (β : ℝ)
     (traj : BrunovskyTrajectory) (ctrl : BrunovskyControl) (t : ℝ) :
     reconstructHeadingArctan2 β traj ctrl t =
-      Real.arctan2 (ctrl.w_y t + β * traj.v_y t) (ctrl.w_x t + β * traj.v_x t) := by
-  rfl
+      Real.arctan2 (ctrl.wy t + β * traj.vy t) (ctrl.wx t + β * traj.vx t) := by rfl
 
 /-- Reconstructs a planar vessel trajectory `(x, y, ψ, u, v, r)` from a Brunovský trajectory
 `(x, v_x, y, v_y)`, heading `ψ`, and yaw rate `r` by rotating `(v_x, v_y)` into the body frame:
@@ -299,8 +295,8 @@ noncomputable def BrunovskyTrajectory.toPlanarVesselTrajectory
   x := btraj.x
   y := btraj.y
   ψ := ψ
-  u := fun t ↦ btraj.v_x t * Real.cos (ψ t) + btraj.v_y t * Real.sin (ψ t)
-  v := fun t ↦ -btraj.v_x t * Real.sin (ψ t) + btraj.v_y t * Real.cos (ψ t)
+  u := fun t ↦ btraj.vx t * Real.cos (ψ t) + btraj.vy t * Real.sin (ψ t)
+  v := fun t ↦ -btraj.vx t * Real.sin (ψ t) + btraj.vy t * Real.cos (ψ t)
   r := r
 
 /-- Definitional equality for `BrunovskyTrajectory.toPlanarVesselTrajectory`. -/
@@ -309,8 +305,8 @@ theorem BrunovskyTrajectory.toPlanarVesselTrajectory_def :
       { x := btraj.x
         y := btraj.y
         ψ := ψ
-        u := fun t ↦ btraj.v_x t * Real.cos (ψ t) + btraj.v_y t * Real.sin (ψ t)
-        v := fun t ↦ -btraj.v_x t * Real.sin (ψ t) + btraj.v_y t * Real.cos (ψ t)
+        u := fun t ↦ btraj.vx t * Real.cos (ψ t) + btraj.vy t * Real.sin (ψ t)
+        v := fun t ↦ -btraj.vx t * Real.sin (ψ t) + btraj.vy t * Real.cos (ψ t)
         r := r } := by
   rfl
 
@@ -340,7 +336,7 @@ theorem BrunovskyTrajectory.toPlanarVesselTrajectory_ψ
 theorem BrunovskyTrajectory.toPlanarVesselTrajectory_u
     (btraj : BrunovskyTrajectory) (ψ r : ℝ → ℝ) (t : ℝ) :
     (btraj.toPlanarVesselTrajectory ψ r).u t =
-      btraj.v_x t * Real.cos (ψ t) + btraj.v_y t * Real.sin (ψ t) := by
+      btraj.vx t * Real.cos (ψ t) + btraj.vy t * Real.sin (ψ t) := by
   rfl
 
 /-- Body-fixed sway velocity `v` of `BrunovskyTrajectory.toPlanarVesselTrajectory`. -/
@@ -348,7 +344,7 @@ theorem BrunovskyTrajectory.toPlanarVesselTrajectory_u
 theorem BrunovskyTrajectory.toPlanarVesselTrajectory_v
     (btraj : BrunovskyTrajectory) (ψ r : ℝ → ℝ) (t : ℝ) :
     (btraj.toPlanarVesselTrajectory ψ r).v t =
-      -btraj.v_x t * Real.sin (ψ t) + btraj.v_y t * Real.cos (ψ t) := by
+      -btraj.vx t * Real.sin (ψ t) + btraj.vy t * Real.cos (ψ t) := by
   rfl
 
 /-- Yaw rate `r` of `BrunovskyTrajectory.toPlanarVesselTrajectory`. -/
@@ -363,29 +359,27 @@ heading `ψ`, and yaw moment `Γ_r`. -/
 noncomputable def BrunovskyControl.toThrusterControl
     (β : ℝ) (btraj : BrunovskyTrajectory) (bctrl : BrunovskyControl)
     (ψ Γ_r : ℝ → ℝ) : ThrusterControl where
-  F_u := reconstructSurgeForce β btraj bctrl ψ
-  Γ_r := Γ_r
+  fu := reconstructSurgeForce β btraj bctrl ψ
+  γr := Γ_r
 
 /-- Definitional equality for `BrunovskyControl.toThrusterControl`. -/
 theorem BrunovskyControl.toThrusterControl_def :
     BrunovskyControl.toThrusterControl = fun β btraj bctrl ψ Γ_r ↦
-      { F_u := reconstructSurgeForce β btraj bctrl ψ
-        Γ_r := Γ_r } := by
+      { fu := reconstructSurgeForce β btraj bctrl ψ
+        γr := Γ_r } := by
   rfl
 
 /-- Surge propulsion force `F_u` of `BrunovskyControl.toThrusterControl`. -/
 @[simp]
 theorem BrunovskyControl.toThrusterControl_F_u
     (β : ℝ) (btraj : BrunovskyTrajectory) (bctrl : BrunovskyControl) (ψ Γ_r : ℝ → ℝ) :
-    (bctrl.toThrusterControl β btraj ψ Γ_r).F_u = reconstructSurgeForce β btraj bctrl ψ := by
-  rfl
+    (bctrl.toThrusterControl β btraj ψ Γ_r).fu = reconstructSurgeForce β btraj bctrl ψ := by rfl
 
 /-- Yaw rotating moment `Γ_r` of `BrunovskyControl.toThrusterControl`. -/
 @[simp]
 theorem BrunovskyControl.toThrusterControl_Γ_r
     (β : ℝ) (btraj : BrunovskyTrajectory) (bctrl : BrunovskyControl) (ψ Γ_r : ℝ → ℝ) :
-    (bctrl.toThrusterControl β btraj ψ Γ_r).Γ_r = Γ_r := by
-  rfl
+    (bctrl.toThrusterControl β btraj ψ Γ_r).γr = Γ_r := by rfl
 
 /-! ### 4. Bidirectional Equivalence of Hovercraft and Brunovský Models -/
 
@@ -424,9 +418,9 @@ theorem toBrunovskyTrajectory_toPlanarVesselTrajectory
     BrunovskyTrajectory.toPlanarVesselTrajectory_u,
     BrunovskyTrajectory.toPlanarVesselTrajectory_v]
   · have htrig := Real.cos_sq_add_sin_sq (ψ t)
-    linear_combination btraj.v_x t * htrig
+    linear_combination btraj.vx t * htrig
   · have htrig := Real.cos_sq_add_sin_sq (ψ t)
-    linear_combination btraj.v_y t * htrig
+    linear_combination btraj.vy t * htrig
 
 /-- Forward equivalence (`eq:mod_bruno` in Section 3.3 of `arXiv:2505.00168v1`): every solution
 `(traj, ctrl)` of the circular-hull hovercraft equations transforms to a solution of the
@@ -451,17 +445,17 @@ theorem hovercraft_toBrunovskySolution
       PlanarVesselTrajectory.toBrunovskyTrajectory_v_x] using hx
   · have hvx : HasDerivAt
         (fun s ↦ traj.u s * Real.cos (traj.ψ s) - traj.v s * Real.sin (traj.ψ s))
-        (((ctrl.F_u t + traj.v t * traj.r t - p.β * traj.u t) * Real.cos (traj.ψ t) +
+        (((ctrl.fu t + traj.v t * traj.r t - p.β * traj.u t) * Real.cos (traj.ψ t) +
             traj.u t * (-Real.sin (traj.ψ t) * traj.r t)) -
           ((-traj.u t * traj.r t - p.β * traj.v t) * Real.sin (traj.ψ t) +
             traj.v t * (Real.cos (traj.ψ t) * traj.r t))) t :=
       (hu.mul hcos).sub (hv.mul hsin)
     have heq :
-        ((ctrl.F_u t + traj.v t * traj.r t - p.β * traj.u t) * Real.cos (traj.ψ t) +
+        ((ctrl.fu t + traj.v t * traj.r t - p.β * traj.u t) * Real.cos (traj.ψ t) +
             traj.u t * (-Real.sin (traj.ψ t) * traj.r t)) -
           ((-traj.u t * traj.r t - p.β * traj.v t) * Real.sin (traj.ψ t) +
             traj.v t * (Real.cos (traj.ψ t) * traj.r t)) =
-          (toBrunovskyControl p.β traj ctrl).w_x t := by
+          (toBrunovskyControl p.β traj ctrl).wx t := by
       simp only [toBrunovskyControl_w_x, PlanarVesselTrajectory.toBrunovskyTrajectory_v_x]
       ring
     rwa [heq] at hvx
@@ -469,17 +463,17 @@ theorem hovercraft_toBrunovskySolution
       PlanarVesselTrajectory.toBrunovskyTrajectory_v_y] using hy
   · have hvy : HasDerivAt
         (fun s ↦ traj.u s * Real.sin (traj.ψ s) + traj.v s * Real.cos (traj.ψ s))
-        (((ctrl.F_u t + traj.v t * traj.r t - p.β * traj.u t) * Real.sin (traj.ψ t) +
+        (((ctrl.fu t + traj.v t * traj.r t - p.β * traj.u t) * Real.sin (traj.ψ t) +
             traj.u t * (Real.cos (traj.ψ t) * traj.r t)) +
           ((-traj.u t * traj.r t - p.β * traj.v t) * Real.cos (traj.ψ t) +
             traj.v t * (-Real.sin (traj.ψ t) * traj.r t))) t :=
       (hu.mul hsin).add (hv.mul hcos)
     have heq :
-        ((ctrl.F_u t + traj.v t * traj.r t - p.β * traj.u t) * Real.sin (traj.ψ t) +
+        ((ctrl.fu t + traj.v t * traj.r t - p.β * traj.u t) * Real.sin (traj.ψ t) +
             traj.u t * (Real.cos (traj.ψ t) * traj.r t)) +
           ((-traj.u t * traj.r t - p.β * traj.v t) * Real.cos (traj.ψ t) +
             traj.v t * (-Real.sin (traj.ψ t) * traj.r t)) =
-          (toBrunovskyControl p.β traj ctrl).w_y t := by
+          (toBrunovskyControl p.β traj ctrl).wy t := by
       simp only [toBrunovskyControl_w_y, PlanarVesselTrajectory.toBrunovskyTrajectory_v_y]
       ring
     rwa [heq] at hvy
@@ -497,10 +491,10 @@ theorem brunovskySolution_toHovercraft
     (hr : ∀ t : ℝ, HasDerivAt r (Γ_r t - p.γ * r t) t)
     (hwx : ∀ t : ℝ,
       reconstructSurgeForce p.β btraj bctrl ψ t * Real.cos (ψ t) =
-        bctrl.w_x t + p.β * btraj.v_x t)
+        bctrl.wx t + p.β * btraj.vx t)
     (hwy : ∀ t : ℝ,
       reconstructSurgeForce p.β btraj bctrl ψ t * Real.sin (ψ t) =
-        bctrl.w_y t + p.β * btraj.v_y t) :
+        bctrl.wy t + p.β * btraj.vy t) :
     IsHovercraftSolution p
       (btraj.toPlanarVesselTrajectory ψ r)
       (bctrl.toThrusterControl p.β btraj ψ Γ_r) := by
@@ -517,39 +511,39 @@ theorem brunovskySolution_toHovercraft
   have hsin : HasDerivAt (fun s ↦ Real.sin (ψ s)) (Real.cos (ψ t) * r t) t :=
     (Real.hasDerivAt_sin (ψ t)).comp t hψt
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · have hkin_x : btraj.v_x t =
+  · have hkin_x : btraj.vx t =
         (btraj.toPlanarVesselTrajectory ψ r).u t * Real.cos (ψ t) -
           (btraj.toPlanarVesselTrajectory ψ r).v t * Real.sin (ψ t) := by
       simp only [BrunovskyTrajectory.toPlanarVesselTrajectory_u,
         BrunovskyTrajectory.toPlanarVesselTrajectory_v]
       have htrig := Real.cos_sq_add_sin_sq (ψ t)
-      linear_combination -btraj.v_x t * htrig
+      linear_combination -btraj.vx t * htrig
     simpa only [BrunovskyTrajectory.toPlanarVesselTrajectory_x,
       BrunovskyTrajectory.toPlanarVesselTrajectory_ψ, hkin_x] using hbx
-  · have hkin_y : btraj.v_y t =
+  · have hkin_y : btraj.vy t =
         (btraj.toPlanarVesselTrajectory ψ r).u t * Real.sin (ψ t) +
           (btraj.toPlanarVesselTrajectory ψ r).v t * Real.cos (ψ t) := by
       simp only [BrunovskyTrajectory.toPlanarVesselTrajectory_u,
         BrunovskyTrajectory.toPlanarVesselTrajectory_v]
       have htrig := Real.cos_sq_add_sin_sq (ψ t)
-      linear_combination -btraj.v_y t * htrig
+      linear_combination -btraj.vy t * htrig
     simpa only [BrunovskyTrajectory.toPlanarVesselTrajectory_y,
       BrunovskyTrajectory.toPlanarVesselTrajectory_ψ, hkin_y] using hby
   · simpa only [BrunovskyTrajectory.toPlanarVesselTrajectory_ψ,
       BrunovskyTrajectory.toPlanarVesselTrajectory_r] using hψt
   · have hu_deriv : HasDerivAt
-        (fun s ↦ btraj.v_x s * Real.cos (ψ s) + btraj.v_y s * Real.sin (ψ s))
-        ((bctrl.w_x t * Real.cos (ψ t) + btraj.v_x t * (-Real.sin (ψ t) * r t)) +
-          (bctrl.w_y t * Real.sin (ψ t) + btraj.v_y t * (Real.cos (ψ t) * r t))) t :=
+        (fun s ↦ btraj.vx s * Real.cos (ψ s) + btraj.vy s * Real.sin (ψ s))
+        ((bctrl.wx t * Real.cos (ψ t) + btraj.vx t * (-Real.sin (ψ t) * r t)) +
+          (bctrl.wy t * Real.sin (ψ t) + btraj.vy t * (Real.cos (ψ t) * r t))) t :=
       (hbvx.mul hcos).add (hbvy.mul hsin)
     have htrig := Real.cos_sq_add_sin_sq (ψ t)
     have hwxt := hwx t
     have hwyt := hwy t
     simp only [reconstructSurgeForce_apply] at hwxt hwyt
     have heq :
-        (bctrl.w_x t * Real.cos (ψ t) + btraj.v_x t * (-Real.sin (ψ t) * r t)) +
-          (bctrl.w_y t * Real.sin (ψ t) + btraj.v_y t * (Real.cos (ψ t) * r t)) =
-          (bctrl.toThrusterControl p.β btraj ψ Γ_r).F_u t +
+        (bctrl.wx t * Real.cos (ψ t) + btraj.vx t * (-Real.sin (ψ t) * r t)) +
+          (bctrl.wy t * Real.sin (ψ t) + btraj.vy t * (Real.cos (ψ t) * r t)) =
+          (bctrl.toThrusterControl p.β btraj ψ Γ_r).fu t +
             (btraj.toPlanarVesselTrajectory ψ r).v t *
               (btraj.toPlanarVesselTrajectory ψ r).r t -
             p.β * (btraj.toPlanarVesselTrajectory ψ r).u t := by
@@ -559,20 +553,20 @@ theorem brunovskySolution_toHovercraft
         BrunovskyTrajectory.toPlanarVesselTrajectory_r]
       linear_combination
         Real.cos (ψ t) * hwxt + Real.sin (ψ t) * hwyt -
-          ((bctrl.w_x t + p.β * btraj.v_x t) * Real.cos (ψ t) +
-            (bctrl.w_y t + p.β * btraj.v_y t) * Real.sin (ψ t)) * htrig
+          ((bctrl.wx t + p.β * btraj.vx t) * Real.cos (ψ t) +
+            (bctrl.wy t + p.β * btraj.vy t) * Real.sin (ψ t)) * htrig
     rwa [heq] at hu_deriv
   · have hv_deriv : HasDerivAt
-        (fun s ↦ -btraj.v_x s * Real.sin (ψ s) + btraj.v_y s * Real.cos (ψ s))
-        ((-bctrl.w_x t * Real.sin (ψ t) + -btraj.v_x t * (Real.cos (ψ t) * r t)) +
-          (bctrl.w_y t * Real.cos (ψ t) + btraj.v_y t * (-Real.sin (ψ t) * r t))) t :=
+        (fun s ↦ -btraj.vx s * Real.sin (ψ s) + btraj.vy s * Real.cos (ψ s))
+        ((-bctrl.wx t * Real.sin (ψ t) + -btraj.vx t * (Real.cos (ψ t) * r t)) +
+          (bctrl.wy t * Real.cos (ψ t) + btraj.vy t * (-Real.sin (ψ t) * r t))) t :=
       ((hbvx.neg).mul hsin).add (hbvy.mul hcos)
     have hwxt := hwx t
     have hwyt := hwy t
     simp only [reconstructSurgeForce_apply] at hwxt hwyt
     have heq :
-        (-bctrl.w_x t * Real.sin (ψ t) + -btraj.v_x t * (Real.cos (ψ t) * r t)) +
-          (bctrl.w_y t * Real.cos (ψ t) + btraj.v_y t * (-Real.sin (ψ t) * r t)) =
+        (-bctrl.wx t * Real.sin (ψ t) + -btraj.vx t * (Real.cos (ψ t) * r t)) +
+          (bctrl.wy t * Real.cos (ψ t) + btraj.vy t * (-Real.sin (ψ t) * r t)) =
           -(btraj.toPlanarVesselTrajectory ψ r).u t *
               (btraj.toPlanarVesselTrajectory ψ r).r t -
             p.β * (btraj.toPlanarVesselTrajectory ψ r).v t := by
@@ -590,14 +584,14 @@ theorem brunovskySolution_toHovercraft
 Section 3.3 of `arXiv:2505.00168v1`) away from the `w_x(t) + β v_x(t) = 0` singularity. -/
 theorem reconstruct_arctan_right_inv
     (β : ℝ) (btraj : BrunovskyTrajectory) (bctrl : BrunovskyControl) {t : ℝ}
-    (hx : bctrl.w_x t + β * btraj.v_x t ≠ 0) :
+    (hx : bctrl.wx t + β * btraj.vx t ≠ 0) :
     let ψ := reconstructHeadingArctan β btraj bctrl
     let F_u := reconstructSurgeForce β btraj bctrl ψ
-    F_u t * Real.cos (ψ t) - β * btraj.v_x t = bctrl.w_x t ∧
-      F_u t * Real.sin (ψ t) - β * btraj.v_y t = bctrl.w_y t := by
+    F_u t * Real.cos (ψ t) - β * btraj.vx t = bctrl.wx t ∧
+      F_u t * Real.sin (ψ t) - β * btraj.vy t = bctrl.wy t := by
   dsimp only
-  set X : ℝ := bctrl.w_x t + β * btraj.v_x t
-  set Y : ℝ := bctrl.w_y t + β * btraj.v_y t
+  set X : ℝ := bctrl.wx t + β * btraj.vx t
+  set Y : ℝ := bctrl.wy t + β * btraj.vy t
   set s : ℝ := Real.sqrt (1 + (Y / X) ^ 2)
   have hs_pos : 0 < 1 + (Y / X) ^ 2 := by positivity
   have hs_ne : s ≠ 0 := (Real.sqrt_pos.mpr hs_pos).ne'
@@ -641,11 +635,11 @@ theorem reconstruct_arctan2_right_inv
     (β : ℝ) (btraj : BrunovskyTrajectory) (bctrl : BrunovskyControl) (t : ℝ) :
     let ψ := reconstructHeadingArctan2 β btraj bctrl
     let F_u := reconstructSurgeForce β btraj bctrl ψ
-    F_u t * Real.cos (ψ t) - β * btraj.v_x t = bctrl.w_x t ∧
-      F_u t * Real.sin (ψ t) - β * btraj.v_y t = bctrl.w_y t := by
+    F_u t * Real.cos (ψ t) - β * btraj.vx t = bctrl.wx t ∧
+      F_u t * Real.sin (ψ t) - β * btraj.vy t = bctrl.wy t := by
   dsimp only
-  set X : ℝ := bctrl.w_x t + β * btraj.v_x t
-  set Y : ℝ := bctrl.w_y t + β * btraj.v_y t
+  set X : ℝ := bctrl.wx t + β * btraj.vx t
+  set Y : ℝ := bctrl.wy t + β * btraj.vy t
   set R : ℝ := Real.sqrt (X ^ 2 + Y ^ 2)
   set θ : ℝ := reconstructHeadingArctan2 β btraj bctrl t
   have hcos : R * Real.cos θ = X := Real.norm_mul_cos_arctan2 Y X
@@ -673,11 +667,11 @@ theorem reconstruct_arctan2_right_inv
 reconstruction `reconstructHeadingArctan2` agrees with `reconstructHeadingArctan`. -/
 theorem reconstructHeadingArctan2_eq_arctan_of_pos
     (β : ℝ) (btraj : BrunovskyTrajectory) (bctrl : BrunovskyControl) {t : ℝ}
-    (hx : 0 < bctrl.w_x t + β * btraj.v_x t) :
+    (hx : 0 < bctrl.wx t + β * btraj.vx t) :
     reconstructHeadingArctan2 β btraj bctrl t =
       reconstructHeadingArctan β btraj bctrl t := by
   rw [reconstructHeadingArctan2_apply, reconstructHeadingArctan_apply]
-  exact Real.arctan2_of_pos hx
+  exact Real.arctan2_of_pos (y := bctrl.wy t + β * btraj.vy t) hx
 
 /-- Applying the forward Brunovský control transformation `toBrunovskyControl` to the
 reconstructed trajectory and `Real.arctan2`-based thruster control recovers `bctrl`

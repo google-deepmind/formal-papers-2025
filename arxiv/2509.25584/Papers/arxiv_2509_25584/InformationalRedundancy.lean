@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Hartman, Vidhata Jayaraman, Moulik
    Choraria, Akhil Bhimaraju, Lav R. Varshney, "Skip-It? Theoretical Conditions for Layer
-   Skipping in Vision-Language Models", arXiv:2509.25584 (v1), https://arxiv.org/abs/2509.25584.
+   Skipping in Vision-Language Models", arXiv:2509.25584 (v2), https://arxiv.org/abs/2509.25584.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 Formalization of the distance-based Fano inequalities and informational redundancy bounds from
 Hartman, Jayaraman, Choraria, Bhimaraju, and Varshney, "Skip-It? Theoretical Conditions for Layer
-Skipping in Vision-Language Models" (`arXiv:2509.25584v1`):
+Skipping in Vision-Language Models" (`arXiv:2509.25584v2`):
 
 - Duchi–Wainwright continuum Fano inequality lower-bounding `I(X_ℓ; X_{ℓ-1})`
   for a uniformly distributed representation on `𝒳` via the ball-volume ratio `μ(𝒳) / M_t`, in
@@ -53,14 +53,14 @@ Skipping in Vision-Language Models" (`arXiv:2509.25584v1`):
 
 ## Source correspondence
 
-- Theorem 3 (`example_paper.tex:753–758`, `arXiv:2509.25584v1`, citing Duchi and Wainwright 2013):
+- Theorem 3 (`example_paper.tex:753–758`, `arXiv:2509.25584v2`, citing Duchi and Wainwright 2013):
   `continuum_fano_ofReal_le`, `continuum_fano_ereal_le`, `continuum_fano_sSup_ereal_le`,
   `continuum_fano_binEntropy_le`, `continuum_fano_log_two_le`, `continuum_fano_sSup_log_two_le`.
-- Theorem 4 (`example_paper.tex:772–778`, `arXiv:2509.25584v1`, citing Braun and Pokutta 2015,
+- Theorem 4 (`example_paper.tex:772–778`, `arXiv:2509.25584v2`, citing Braun and Pokutta 2015,
   Proposition 2.2): `braunPokutta_mutualInfo_ofReal_le`, `braunPokutta_mutualInfo_ereal_le`,
   `braunPokutta_mutualInfo_sInf_sSup_ereal_le`, `braunPokutta_mutualInfo_le`,
   `braunPokutta_mutualInfo_le_discrete`.
-- Corollary 4 (`example_paper.tex:780–788`, `arXiv:2509.25584v1`, citing Braun and Pokutta 2015,
+- Corollary 4 (`example_paper.tex:780–788`, `arXiv:2509.25584v2`, citing Braun and Pokutta 2015,
   Corollary 2.3) and Section 3.2: `braunPokutta_condEntropy_le`,
   `braunPokutta_condEntropy_sInf_sSup_le`, `isInformationalRedundant_of_isProximalRedundant`.
 

@@ -14,7 +14,7 @@ import Mathlib.Tactic.Ring
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Valery Asiryan, "On the Irreducibility of
-   the Cuboid Polynomial $P_{a,u}(t)$", arXiv:2510.07643 (v1), https://arxiv.org/abs/2510.07643.
+   the Cuboid Polynomial $P_{a,u}(t)$", arXiv:2510.07643 (v2), https://arxiv.org/abs/2510.07643.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Key Lemma (`lem:gcd`), Corollary (`cor:coprime`), and Theorem
 (`thm:residual-closed`) in Section 3 of Valery Asiryan,
-*On the Irreducibility of the Cuboid Polynomial $P_{a,u}(t)$* (`arXiv:2510.07643v1`), proving that
+*On the Irreducibility of the Cuboid Polynomial $P_{a,u}(t)$* (`arXiv:2510.07643v2`), proving that
 for distinct coprime positive integers $a, u$, any integer solution $X$ to
 $$(\star)\quad (X^2 - 8\Delta^2)(X^2 - 9\Delta^2) = 4 a^2 u^2 X^2, \qquad \Delta = u^2 - a^2,$$
 satisfies $\gcd(X, \Delta) = 1$, and in particular $2 \nmid X$ when $2 \mid \Delta$ and

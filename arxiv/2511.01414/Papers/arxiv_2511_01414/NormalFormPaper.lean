@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Angelos Gkekas, Nikos A. Mitsiou, Ioannis
    Souldatos, George K. Karagiannidis, "On the Computability of Finding Capacity-Achieving
-   Codes", arXiv:2511.01414 (v1), https://arxiv.org/abs/2511.01414v1. Original paper copyright (c)
+   Codes", arXiv:2511.01414 (v2), https://arxiv.org/abs/2511.01414v2. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import PaperLib.Computability.Halting.Completeness
 # Kleene's Normal Form Theorem, Universal Functions, and Effectiveness
 
 This module formalizes Section III.C ("Normal Form Theorem") of Gkekas, Mitsiou, Souldatos, and
-Karagiannidis (`arXiv:2511.01414v1`) under standard Lean axioms (`propext`, `Classical.choice`,
+Karagiannidis (`arXiv:2511.01414v2`) under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`):
 
 - **Kleene's $U$ and $T_n$ (`kleeneU_paper`, `kleeneT_paper`)**: Output extraction
@@ -60,7 +60,7 @@ Karagiannidis (`arXiv:2511.01414v1`) under standard Lean axioms (`propext`, `Cla
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.01414v1`), Section III.C:
+From `main.tex` (`arXiv:2511.01414v2`), Section III.C:
 - Theorem 1: `kleeneU_paper`, `kleeneT_paper`, `kleeneS_paper`,
   `partrec_iff_exists_code`, `isMuRecTuple_iff_exists_code`, `universalRecFn_kleeneS_paper`,
   `kleene_normal_form_theorem`.

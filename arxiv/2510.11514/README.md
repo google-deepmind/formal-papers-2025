@@ -1,25 +1,21 @@
-# Formalization of `arXiv:2510.11514v1`
+# Formalization of `arXiv:2510.11514v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 - **Title**: *Toward Efficient and Privacy-Aware eHealth Systems: An Integrated Sensing, Computing, and Semantic Communication Approach*
 - **Authors**: Yinchao Yang, Yahao Ding, Zhaohui Yang, Chongwen Huang, Zhaoyang Zhang, Dusit Niyato, Mohammad Shikh-Bahaei
-- **Source**: `arXiv:2510.11514v1` (`main.tex`, 1,137 compiled lines)
-- **Scope & Axioms**: All formalizable sound definitions, constructions, lemmas, repairs, refutation proofs, and joint non-vacuity witnesses are formalized in Lean 4 under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero imported megatheorems. As detailed below under **Refuted Key Results**, `Proposition 1` (`main.tex:810-812`) and Appendix A (Lagrangian and stationarity equations, `main.tex:1114-1133`) are formally refuted under all standing and local assumptions of the paper, and step 10 of `Algorithm 1` (`main.tex:844-846`), which depends on `Proposition 1`, is accordingly omitted. All local statement discrepancies and repairs are documented in [Formalization Notes](#formalization-notes).
+- **Source**: `arXiv:2510.11514v2` (`main.tex`, 1,137 compiled lines)
+- **Scope & Axioms**: All formalizable sound definitions, constructions, lemmas, repairs, refutation proofs, and joint non-vacuity witnesses are formalized in Lean 4 under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero imported megatheorems. As detailed in [Formalization Notes](#formalization-notes), `Proposition 1` (`main.tex:810-812`) and Appendix A (Lagrangian and stationarity equations, `main.tex:1114-1133`) are formally refuted under all standing and local assumptions of the paper, and step 10 of `Algorithm 1` (`main.tex:844-846`), which depends on `Proposition 1`, is accordingly omitted; all local statement discrepancies and repairs are also documented there.
 
 ## Source & Attribution
 
 - **Title**: *Toward Efficient and Privacy-Aware eHealth Systems: An Integrated Sensing, Computing, and Semantic Communication Approach*
 - **Author(s)**: Yinchao Yang, Yahao Ding, Zhaohui Yang, Chongwen Huang, Zhaoyang Zhang, Dusit Niyato, Mohammad Shikh-Bahaei
 - **Copyright**: Copyright © 2025 Yinchao Yang, Yahao Ding, Zhaohui Yang, Chongwen Huang, Zhaoyang Zhang, Dusit Niyato, Mohammad Shikh-Bahaei (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.11514 (`arXiv:2510.11514v1`); arXiv eess.SP (2025)
+- **Source**: https://arxiv.org/abs/2510.11514 (`arXiv:2510.11514v2`); arXiv eess.SP (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **`Proposition 1` (`main.tex:810-812`, `arXiv:2510.11514v1`) and Appendix A (Lagrangian and stationarity equations, `main.tex:1114-1133`)**: Refuted under all standing and local hypotheses by `Papers.arxiv_2510_11514.proposition1_refuted` (paired with the standing-hypothesis joint system witness `Papers.arxiv_2510_11514.exists_joint_system_witness`, both under standard Lean axioms). As shown in `Papers.arxiv_2510_11514.secondDeriv_appendixALagrangianCoord_pos` and `Papers.arxiv_2510_11514.prop1Candidate_minimizes_appendixALagrangian`, the Appendix A Lagrangian summand `(ι D_k) / ρ_k + η F ln ρ_k` has strictly positive second derivative `(η F)³ / (ι D_k)² > 0` at its stationary point when `0 < η, F, ι, D_k`, so the clamped stationary candidate `prop1Candidate` globally *minimizes* (rather than maximizes) the Appendix A Lagrangian over `[ρ_{LB,k}, ρ_{UB,k}]` and fails to maximize Sub-problem 2 (Eq. (65)). Sharp positive characterizations replacing `Proposition 1` are proved in `Papers.arxiv_2510_11514.subproblem2_fin1_optimal` and `Papers.arxiv_2510_11514.subproblem2_at_most_one_interior_of_isMax`. See [Formalization Notes](#formalization-notes) for the full mathematical analysis and additional local repairs.
-
-Downstream results not formalized (depend on refuted `Proposition 1`): `Algorithm 1` step 10 (`main.tex:844-846`), which iteratively updates `ρ_k` by solving Eq. (65) via `Proposition 1`. (All sound components of `Algorithm 1`—IMM mixing/EKF prediction, Sub-problem 1 convex SCA updates, rank-one beamforming covariance, and EKF/IMM probability updates—are formalized in `IMMFilter.lean` and `RobustBeamforming.lean`.)
 
 ## Module Overview
 
@@ -48,11 +44,11 @@ Downstream results not formalized (depend on refuted `Proposition 1`): `Algorith
 
 ## Formalization Notes
 
-This document records mathematical discrepancies found during the Lean 4 formalization of Yinchao Yang, Yahao Ding, Zhaohui Yang, Chongwen Huang, Zhaoyang Zhang, Dusit Niyato, and Mohammad Shikh-Bahaei, *"Toward Efficient and Privacy-Aware eHealth Systems: An Integrated Sensing, Computing, and Semantic Communication Approach"* (`arXiv:2510.11514v1`, `main.tex`), together with formal counterexamples, refutations, and sharp repairs verified under standard Lean axioms.
+This document records mathematical discrepancies found during the Lean 4 formalization of Yinchao Yang, Yahao Ding, Zhaohui Yang, Chongwen Huang, Zhaoyang Zhang, Dusit Niyato, and Mohammad Shikh-Bahaei, *"Toward Efficient and Privacy-Aware eHealth Systems: An Integrated Sensing, Computing, and Semantic Communication Approach"* (`arXiv:2510.11514v2`, `main.tex`), together with formal counterexamples, refutations, and sharp repairs verified under standard Lean axioms.
 
-### 1. Refuted Result: `Proposition 1` and Appendix A (`main.tex:810-815, 1114-1133`)
+### 1. `Proposition 1` and Appendix A (`main.tex:810-815, 1114-1133`)
 
-- **Source claim (`main.tex:810-812`, `main.tex:1114-1133`, `arXiv:2510.11514v1`)**:
+- **Source claim (`main.tex:810-812`, `main.tex:1114-1133`, `arXiv:2510.11514v2`)**:
   `Proposition 1` asserts that for Sub-problem 2 (Eq. (65), `main.tex:802-807`), the optimal semantic extraction ratio is given by the clamped stationary formula
   $$\rho_k^*(\eta^*) = \min\!\left(\max\!\left(\frac{\iota D_k}{\eta^* F},\, \rho_{LB,k}\right),\, \rho_{UB,k}\right),$$
   derived in Appendix A (Lagrangian and stationarity equations, `main.tex:1118-1133`) by setting the first partial derivative of the Lagrangian
@@ -68,7 +64,7 @@ This document records mathematical discrepancies found during the Lean 4 formali
   - `Papers.arxiv_2510_11514.subproblem2_fin1_optimal` gives the exact `K = 1` closed-form maximizer `max (ρLB 0) (exp (-(Pt - Pcs) / F))` without bisection.
   - `Papers.arxiv_2510_11514.subproblem2_at_most_one_interior_of_isMax` proves that for arbitrary `K`, any global maximizer of `subproblem2SumObj` over `subproblem2Feasible` has **at most one** coordinate strictly interior to the box and rate constraints.
 - **Omitted dependent downstream step**:
-  - `Algorithm 1` step 10 (`main.tex:844-846`), which updates `\rho_k` by applying `Proposition 1` to Eq. (65), is omitted as strictly dependent on `Proposition 1`.
+  - `Algorithm 1` step 10 (`main.tex:844-846`), which iteratively updates `\rho_k` by solving Eq. (65) via `Proposition 1`, is omitted as strictly dependent on `Proposition 1`. (All sound components of `Algorithm 1`—IMM mixing/EKF prediction, Sub-problem 1 convex SCA updates, rank-one beamforming covariance, and EKF/IMM probability updates—are formalized in `IMMFilter.lean` and `RobustBeamforming.lean`.)
 
 ### 2. Local Statement Discrepancies and Sharp Repairs
 

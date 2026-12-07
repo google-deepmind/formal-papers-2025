@@ -1,10 +1,12 @@
-# The Tribonacci Constant and Finite Automata (`arXiv:2510.10834v1`)
+# The Tribonacci Constant and Finite Automata (`arXiv:2510.10834v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a complete Lean 4 formalization of the mathematical content of:
 
 - **Author**: Jeffrey Shallit
 - **Title**: *The Tribonacci constant and finite automata*
-- **arXiv**: `arXiv:2510.10834v1` (https://arxiv.org/abs/2510.10834)
+- **arXiv**: `arXiv:2510.10834v2` (https://arxiv.org/abs/2510.10834)
 
 All definitions, lemmas, propositions, and theorems in the paper are formalized without `sorry` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -13,14 +15,14 @@ All definitions, lemmas, propositions, and theorems in the paper are formalized 
 - **Title**: *The Tribonacci constant and finite automata*
 - **Author(s)**: Jeffrey Shallit
 - **Copyright**: Copyright © 2025 Jeffrey Shallit (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.10834 (`arXiv:2510.10834v1`); arXiv cs.FL (2025)
+- **Source**: https://arxiv.org/abs/2510.10834 (`arXiv:2510.10834v2`); arXiv cs.FL (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope & Main Results
 
-Every section of `arXiv:2510.10834v1` is formalized inside `namespace Papers.arxiv_2510_10834` on canonical shared carriers (`Nat.trib`, `List.tribVal`, `List.No111`, `List.IsTribRep`, `Nat.tribRep`, `Nat.tribShift`, `Real.tribonacciConstant`, `Complex.tribonacciConj`, `beattySeq`, `Beatty.natSeq`, `List.characteristicSturmian`, `List.tribWord`, `List.tribWordDFAO`, `List.tribZeroPos`, `Nat.tribShiftDFA`, `DFA`, `NFA`, `TauCeti.DFAO`, `Language`, `Language.IsRegular`, `Language.NerodeCongruence`, `Language.NerodeQuotient`, `Real.isEquidistributedModOne_nat_mul_add_iff`, `FirstOrder.Language`, `FirstOrder.Language.Structure`, `FirstOrder.Language.BoundedFormula`, `Set.Definable`, `Set.TermDefinable₁`, `Complex`, `Int.floor`, `Int.fract`, `Nat.fib`, `Real.goldenRatio`):
+Every section of `arXiv:2510.10834v2` is formalized inside `namespace Papers.arxiv_2510_10834` on canonical shared carriers (`Nat.trib`, `List.tribVal`, `List.No111`, `List.IsTribRep`, `Nat.tribRep`, `Nat.tribShift`, `Real.tribonacciConstant`, `Complex.tribonacciConj`, `beattySeq`, `Beatty.natSeq`, `List.characteristicSturmian`, `List.tribWord`, `List.tribWordDFAO`, `List.tribZeroPos`, `Nat.tribShiftDFA`, `DFA`, `NFA`, `TauCeti.DFAO`, `Language`, `Language.IsRegular`, `Language.NerodeCongruence`, `Language.NerodeQuotient`, `Real.isEquidistributedModOne_nat_mul_add_iff`, `FirstOrder.Language`, `FirstOrder.Language.Structure`, `FirstOrder.Language.BoundedFormula`, `Set.Definable`, `Set.TermDefinable₁`, `Complex`, `Int.floor`, `Int.fract`, `Nat.fib`, `Real.goldenRatio`):
 
 1. **Section 2 — The Tribonacci numbers (`Papers/arxiv_2510_10834/Tribonacci.lean`)**:
    - The Tribonacci sequence $T_0 = 0, T_1 = 1, T_2 = 1, T_{n+3} = T_{n+2} + T_{n+1} + T_n$ (`tribonacci`, bridging to `Nat.trib`), positivity, and strict monotonicity for $n \ge 2$ (`tribonacci_strictMonoOn`).
@@ -50,14 +52,14 @@ Every section of `arXiv:2510.10834v1` is formalized inside `namespace Papers.arx
 
 ## Formalization Notes
 
-Three minor typographical or interval-offset discrepancies in `trib2.tex` (`arXiv:2510.10834v1`) are resolved cleanly in the formalization without affecting any main theorem (each accompanied by a counterexample and sharp repair proved under standard Lean axioms):
+Three minor typographical or interval-offset discrepancies in `trib2.tex` (`arXiv:2510.10834v2`) are resolved cleanly in the formalization without affecting any main theorem (each accompanied by a counterexample and sharp repair proved under standard Lean axioms):
 
-1. **Section 4 (`trib2.tex:182`, `arXiv:2510.10834v1`) — Swapped variables in the first-order reduction for $b(n)$**:
+1. **Section 4 (`trib2.tex:182`, `arXiv:2510.10834v2`) — Swapped variables in the first-order reduction for $b(n)$**:
    - *Printed statement*: The first-order formula written for $b(n) = 1$ (using the synchronized relation $A(n, x) \iff x = a(n) = \lfloor \psi n \rfloor$) is $\exists y, z\, (A(n+2, y) \wedge A(n+1, z) \wedge z = y + 2)$.
    - *Note & counterexample*: Since $a(n+2) - a(n+1) = c(n+1) \in \{1, 2\}$, we always have $a(n+2) \ge a(n+1) + 1$, so $z = y + 2$ ($a(n+1) = a(n+2) + 2$) is unsatisfiable for every $n \in \mathbb{N}$ (`Papers.arxiv_2510_10834.erratum_bSeq_formula_false`, with concrete $n = 0$ witness `Papers.arxiv_2510_10834.erratum_bSeq_formula_counterexample_zero`, where $b(0) = 1$, $a(2) = 3$, and $a(1) = 1$).
    - *Repair*: Since $b(n) = a(n+2) - a(n+1) - 1$, $b(n) = 1$ holds if and only if $y = z + 2$ (`Papers.arxiv_2510_10834.bSeq_eq_one_iff_exists_aNatSeq`), yielding the Section 4 reduction `Papers.arxiv_2510_10834.IsTribonacciSynchronized.isTribonacciAutomatic_bSeq`.
 
-2. **Section 4 (`trib2.tex:243–256`, `arXiv:2510.10834v1`) — Case 1 and Case 2 Kronecker target intervals**:
+2. **Section 4 (`trib2.tex:243–256`, `arXiv:2510.10834v2`) — Case 1 and Case 2 Kronecker target intervals**:
    - *Printed statement*: In Case 1 ($0 < \delta < \pi$ where $\delta = \zeta d \bmod 2\pi$ and $\tau = \pi - \delta$), lines 243–248 state that $m \zeta \bmod 2\pi \in (\pi/2 - \tau, \pi/2)$ implies $c(T_m) = 1$ and $c(T_{m+d}) = 2$. In Case 2 ($\pi < \delta < 2\pi$ and $\tau = 2\pi - \delta$), lines 252–256 state that $m \zeta \bmod 2\pi \in (3\pi/2 - \tau, 3\pi/2)$ implies $c(T_m) = 2$ and $c(T_{m+d}) = 1$.
    - *Note & counterexamples*: Both cases write $m \zeta \bmod 2\pi$ in place of the shifted phase $v(m) = (\gamma + m\zeta) \bmod 2\pi$ (omitting $\gamma = \arg(c_2(\psi - \alpha)) \in (\pi/2, \pi)$), and even when $\gamma$ is restored in $v(m)$, the stated interval bounds using $\tau$ can yield the opposite values:
      - Case 1 literal without $\gamma$ (`Papers.arxiv_2510_10834.erratum_case1_literal_false`): there exists $d \ge 1$ with $0 < \delta < \pi$ and infinitely many $m \ge 5$ satisfying $m\zeta \bmod 2\pi \in (\pi/2 - \tau, \pi/2)$ yet $c(T_m) = 2 \ne 1$.
@@ -66,14 +68,14 @@ Three minor typographical or interval-offset discrepancies in `trib2.tex` (`arXi
      - Case 2 with $\gamma$ restored (`Papers.arxiv_2510_10834.erratum_case2_gamma_interval_false`): for $d = 1$, there exist infinitely many $m \ge 5$ with $v(m) \in (3\pi/2 - \tau, 3\pi/2)$ yet $c(T_{m+1}) = 2 \ne 1$.
    - *Repair*: Choosing the shifted fractional-phase intervals $(\max(0, 1/4 - \delta/(2\pi)), 1/4)$ in Case 1 (`Papers.arxiv_2510_10834.exists_cSeq_tribonacci_one_two_of_case1`) and $(\max(1/4, 1 - \delta/(2\pi)), 5/4 - \delta/(2\pi))$ in Case 2 (`Papers.arxiv_2510_10834.exists_cSeq_tribonacci_two_one_of_case2`) yields infinitely many $m \ge 5$ with $c(T_m) \ne c(T_{m+d})$ for every $d \ge 1$ (`Papers.arxiv_2510_10834.infinite_cSeq_tribonacci_ne_add`).
 
-3. **Section 6 (`trib2.tex:317`, `arXiv:2510.10834v1`) — Golden ratio $\varphi$ printed for $\psi$**:
+3. **Section 6 (`trib2.tex:317`, `arXiv:2510.10834v2`) — Golden ratio $\varphi$ printed for $\psi$**:
    - *Printed statement*: Line 317 writes that "the sign of $T_{n+1} - \varphi T_n$ is not periodic".
    - *Note & counterexample*: With $\varphi = (1 + \sqrt{5})/2 < 7/4 < \psi$, $T_{n+1} - \varphi T_n > 0$ holds for every $n \ge 2$ (`Papers.arxiv_2510_10834.erratum_trib_sub_goldenRatio_pos`), so the sign of $T_{n+1} - \varphi T_n$ is eventually constant of period $1$ (`Papers.arxiv_2510_10834.erratum_trib_sub_goldenRatio_eventually_periodic`).
    - *Repair*: For the Tribonacci constant $\psi$, the sign of $T_{n+1} - \psi T_n$ is not eventually periodic for any period $d \ge 1$ (`Papers.arxiv_2510_10834.not_eventually_periodic_tribonacci_sign`, `Papers.arxiv_2510_10834.not_periodic_tribonacci_sign`).
 
 ## Section-to-Module Mapping
 
-| Paper Section (`arXiv:2510.10834v1`) | Lean 4 Module(s) |
+| Paper Section (`arXiv:2510.10834v2`) | Lean 4 Module(s) |
 | :--- | :--- |
 | Section 1: Introduction | `Papers/arxiv_2510_10834/MainTheorem.lean` |
 | Section 2: The Tribonacci numbers | `Papers/arxiv_2510_10834/Tribonacci.lean` |

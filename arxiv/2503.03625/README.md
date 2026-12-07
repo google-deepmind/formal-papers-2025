@@ -1,5 +1,7 @@
 # Deterministic Global Optimization of the Acquisition Function in Bayesian Optimization: To Do or Not To Do?
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical formulations, benchmark definitions, Bayesian
 Optimization loop properties, and conditional logistic regression theorems from
 `arXiv:2503.03625` (`main_arXiv.tex`, dated 2025-12-17).
@@ -9,7 +11,7 @@ Optimization loop properties, and conditional logistic regression theorems from
 - **Title**: *Deterministic Global Optimization of the Acquisition Function in Bayesian Optimization: To Do or Not To Do?*
 - **Author(s)**: Anastasia Georgiou, Daniel Jungen, Luise Kaven, Verena Hunstig, Constantine Frangakis, Ioannis Kevrekidis, Alexander Mitsos
 - **Copyright**: Copyright © 2025 Anastasia Georgiou, Daniel Jungen, Luise Kaven, Verena Hunstig, Constantine Frangakis, Ioannis Kevrekidis, Alexander Mitsos (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.03625 (`arXiv:2503.03625`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2503.03625 (`arXiv:2503.03625v2`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

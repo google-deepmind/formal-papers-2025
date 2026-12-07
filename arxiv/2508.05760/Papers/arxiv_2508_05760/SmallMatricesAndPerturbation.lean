@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Susie Lu, John Urschel, "On the Maximum
-   Spread of Non-Negative Matrices", arXiv:2508.05760 (v1), https://arxiv.org/abs/2508.05760.
+   Spread of Non-Negative Matrices", arXiv:2508.05760 (v2), https://arxiv.org/abs/2508.05760.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import PaperLib.Combinatorics.SpectralGraph.SplitSpread
 This module formalizes the small-order extremal spread witnesses, Schur perturbation analysis,
 bivariate Perron–non-real spread envelope bounds, asymptotic threshold comparisons, and the `n = 4`
 symmetric-minimum Rayleigh contradiction from Susie Lu and John Urschel, *On the Maximum Spread of
-Non-Negative Matrices*, `arXiv:2508.05760v1` (`main.tex`,
+Non-Negative Matrices*, `arXiv:2508.05760v2` (`main.tex`,
 lines 299–560), under standard Lean axioms. All declarations live in
 `namespace Papers.arxiv_2508_05760`.
 
@@ -49,7 +49,7 @@ lines 299–560), under standard Lean axioms. All declarations live in
 
 ## Formalization Notes
 
-In `main.tex` (`arXiv:2508.05760v1`), Lemma 8 (`\label{lm:perturb}`,
+In `main.tex` (`arXiv:2508.05760v2`), Lemma 8 (`\label{lm:perturb}`,
 line 305) misquotes Golub and Van Loan (*Matrix Computations*, 4th ed., Theorem 7.2.3) by stating
 the unexponentiated bound
 `\min_{\lambda \in \Lambda(A)} |\lambda - \mu| \le \|E\|_2 \sum_{k=0}^{n-1} \|N\|_2^k` without the

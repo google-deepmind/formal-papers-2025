@@ -26,9 +26,9 @@ and 2 (`main.tex`, Section 2.4, lines 591–602) fail when the locally closed pa
 `T ⊆ EuclideanSpace ℝ (Fin pDim)` is non-convex (and, in Part 2, when the maximizer `θ₀` lies on
 the boundary of `T`):
 
-- **Parameter domain**: `T_nonconvex = [-2, -1] ∪ [1, 2] ⊂ EuclideanSpace ℝ (Fin 1)`, which is
-  compact (hence locally closed) and non-convex (`0 ∉ T_nonconvex` and
-  `ptPos1 ∉ interior T_nonconvex`).
+- **Parameter domain**: `tNonconvex = [-2, -1] ∪ [1, 2] ⊂ EuclideanSpace ℝ (Fin 1)`, which is
+  compact (hence locally closed) and non-convex (`0 ∉ tNonconvex` and
+  `ptPos1 ∉ interior tNonconvex`).
 - **Sample space & IID observations**: `nonconvexSampleLaw = ⊗_{n ∈ ℕ} Laplace(0, 1)` on `ℕ → ℝ`
   with coordinate projections `nonconvexSampleSeq i ω = ω i`, which are mutually independent and
   identically distributed with mean `0` and second moment `2`.
@@ -38,18 +38,18 @@ the boundary of `T`):
   `integral_bdryJumpPdfLik_eq_one`).
 - **Part 1 counterexample**: Under `asymPriorNonconvex = (1/3)(δ_{-3/2} + δ_{3/2} + δ_1)` and
   `jumpPdfLik`, every open ball around `ptPos32` has positive prior mass and `A1`, `A2`, `A2a`,
-  `A2b`, `A5`, `A6` (with weak limit `symPriorNonconvex` of mean `0 ∉ T_nonconvex`), and `A7` all
-  hold, yet `posteriorMean Π_n ∉ T_nonconvex` for all `(n, ω)` and `dicStat` fails to converge to
+  `A2b`, `A5`, `A6` (with weak limit `symPriorNonconvex` of mean `0 ∉ tNonconvex`), and `A7` all
+  hold, yet `posteriorMean Π_n ∉ tNonconvex` for all `(n, ω)` and `dicStat` fails to converge to
   Proposition 3 Part 1's formula (`not_dicStat_tendsto_prop3_part1_of_nonconvex`).
 - **Part 2 counterexample**: Under `bdryPriorNonconvex = (1/2)(δ_{-3/2} + δ_1)` and
   `bdryJumpPdfLik`, every open ball around the unique maximizer `ptPos1` has positive prior mass
   and `A1`–`A5`, `A2a`, `A2b`, and `A7` all hold, yet `posteriorMean Π_n` converges to `ptPos1`
-  from `(-1, 1) ⊂ ℝ \ T_nonconvex` almost surely and `dicStat` fails to converge to
+  from `(-1, 1) ⊂ ℝ \ tNonconvex` almost surely and `dicStat` fails to converge to
   `-2 popLogLik ptPos1` (`not_dicStat_tendsto_prop3_part2_of_nonconvex`).
 
 ## Main declarations
 
-- `Papers.arxiv_2502_03846.T_nonconvex`,
+- `Papers.arxiv_2502_03846.tNonconvex`,
   `Papers.arxiv_2502_03846.nonconvexSampleLaw`,
   `Papers.arxiv_2502_03846.nonconvexSampleSeq`
 - `Papers.arxiv_2502_03846.jumpPdfLik`,
@@ -79,16 +79,16 @@ namespace Papers.arxiv_2502_03846
 section NonconvexDIC
 
 /-- Disconnected non-convex compact subset `[-2, -1] ∪ [1, 2]` of `EuclideanSpace ℝ (Fin 1)`. -/
-def T_nonconvex : Set (EuclideanSpace ℝ (Fin 1)) :=
+def tNonconvex : Set (EuclideanSpace ℝ (Fin 1)) :=
   {θ | θ 0 ∈ Icc (-2 : ℝ) (-1) ∪ Icc (1 : ℝ) 2}
 
 lemma T_nonconvex_def :
-    T_nonconvex =
+    tNonconvex =
       {θ : EuclideanSpace ℝ (Fin 1) | θ 0 ∈ Icc (-2 : ℝ) (-1) ∪ Icc (1 : ℝ) 2} := by rfl
 
 @[simp]
 lemma mem_T_nonconvex_iff {θ : EuclideanSpace ℝ (Fin 1)} :
-    θ ∈ T_nonconvex ↔ θ 0 ∈ Icc (-2 : ℝ) (-1) ∪ Icc (1 : ℝ) 2 := by rfl
+    θ ∈ tNonconvex ↔ θ 0 ∈ Icc (-2 : ℝ) (-1) ∪ Icc (1 : ℝ) 2 := by rfl
 
 private noncomputable def euc1 (r : ℝ) : EuclideanSpace ℝ (Fin 1) :=
   (EuclideanSpace.equiv (Fin 1) ℝ).symm (fun _ ↦ r)
@@ -110,51 +110,51 @@ private lemma norm_eq_abs_eval_zero (x : EuclideanSpace ℝ (Fin 1)) : ‖x‖ =
   simpa [Real.norm_eq_abs] using Real.sqrt_sq_eq_abs (x 0)
 
 private lemma euc1_mem_T_nonconvex {r : ℝ} (hr : r ∈ Icc (-2 : ℝ) (-1) ∪ Icc (1 : ℝ) 2) :
-    euc1 r ∈ T_nonconvex := by simpa [mem_T_nonconvex_iff] using hr
+    euc1 r ∈ tNonconvex := by simpa [mem_T_nonconvex_iff] using hr
 
-/-- `0` does not belong to `T_nonconvex`. -/
-theorem zero_not_mem_T_nonconvex : (0 : EuclideanSpace ℝ (Fin 1)) ∉ T_nonconvex := by
+/-- `0` does not belong to `tNonconvex`. -/
+theorem zero_not_mem_T_nonconvex : (0 : EuclideanSpace ℝ (Fin 1)) ∉ tNonconvex := by
   simp [mem_T_nonconvex_iff]
 
-/-- `T_nonconvex` is not convex. -/
-theorem not_convex_T_nonconvex : ¬ Convex ℝ T_nonconvex := by
+/-- `tNonconvex` is not convex. -/
+theorem not_convex_T_nonconvex : ¬ Convex ℝ tNonconvex := by
   intro hconv
-  have hm1 : euc1 (-1) ∈ T_nonconvex := euc1_mem_T_nonconvex (Or.inl (by norm_num))
-  have hp1 : euc1 1 ∈ T_nonconvex := euc1_mem_T_nonconvex (Or.inr (by norm_num))
+  have hm1 : euc1 (-1) ∈ tNonconvex := euc1_mem_T_nonconvex (Or.inl (by norm_num))
+  have hp1 : euc1 1 ∈ tNonconvex := euc1_mem_T_nonconvex (Or.inr (by norm_num))
   have hmid := hconv hm1 hp1 (a := 1 / 2) (b := 1 / 2) (by norm_num) (by norm_num) (by norm_num)
   rw [show (1 / 2 : ℝ) • euc1 (-1) + (1 / 2 : ℝ) • euc1 1 = 0 from ext_fin1 (by simp)] at hmid
   exact zero_not_mem_T_nonconvex hmid
 
-/-- `T_nonconvex` is compact. -/
-theorem isCompact_T_nonconvex : IsCompact T_nonconvex := by
-  have himg : T_nonconvex = euc1 '' (Icc (-2 : ℝ) (-1) ∪ Icc (1 : ℝ) 2) := by
+/-- `tNonconvex` is compact. -/
+theorem isCompact_T_nonconvex : IsCompact tNonconvex := by
+  have himg : tNonconvex = euc1 '' (Icc (-2 : ℝ) (-1) ∪ Icc (1 : ℝ) 2) := by
     ext θ; refine ⟨fun h ↦ ⟨θ 0, h, ext_fin1 rfl⟩, ?_⟩
     rintro ⟨r, hr, rfl⟩; exact euc1_mem_T_nonconvex hr
   rw [himg]; exact (isCompact_Icc.union isCompact_Icc).image continuous_euc1
 
-/-- `T_nonconvex` is locally closed in `EuclideanSpace ℝ (Fin 1)`. -/
-theorem isLocallyClosed_T_nonconvex : IsLocallyClosed T_nonconvex :=
+/-- `tNonconvex` is locally closed in `EuclideanSpace ℝ (Fin 1)`. -/
+theorem isLocallyClosed_T_nonconvex : IsLocallyClosed tNonconvex :=
   isCompact_T_nonconvex.isClosed.isLocallyClosed
 
-/-- Support point `-3 / 2` in `↥T_nonconvex`. -/
-noncomputable def ptNeg32 : ↥T_nonconvex :=
+/-- Support point `-3 / 2` in `↥tNonconvex`. -/
+noncomputable def ptNeg32 : ↥tNonconvex :=
   ⟨euc1 (-3 / 2), euc1_mem_T_nonconvex (Or.inl (by norm_num))⟩
 
-/-- Support point `3 / 2` in `↥T_nonconvex`. -/
-noncomputable def ptPos32 : ↥T_nonconvex :=
+/-- Support point `3 / 2` in `↥tNonconvex`. -/
+noncomputable def ptPos32 : ↥tNonconvex :=
   ⟨euc1 (3 / 2), euc1_mem_T_nonconvex (Or.inr (by norm_num))⟩
 
-/-- Boundary support point `1` in `↥T_nonconvex`. -/
-noncomputable def ptPos1 : ↥T_nonconvex :=
+/-- Boundary support point `1` in `↥tNonconvex`. -/
+noncomputable def ptPos1 : ↥tNonconvex :=
   ⟨euc1 1, euc1_mem_T_nonconvex (Or.inr (by norm_num))⟩
 
 @[simp] lemma coe_ptNeg32_zero : (ptNeg32 : EuclideanSpace ℝ (Fin 1)) 0 = -3 / 2 := by rfl
 @[simp] lemma coe_ptPos32_zero : (ptPos32 : EuclideanSpace ℝ (Fin 1)) 0 = 3 / 2 := by rfl
 @[simp] lemma coe_ptPos1_zero : (ptPos1 : EuclideanSpace ℝ (Fin 1)) 0 = 1 := by rfl
 
-/-- The boundary point `ptPos1` does not belong to `interior T_nonconvex`. -/
+/-- The boundary point `ptPos1` does not belong to `interior tNonconvex`. -/
 theorem ptPos1_not_mem_interior_T_nonconvex :
-    (ptPos1 : EuclideanSpace ℝ (Fin 1)) ∉ interior T_nonconvex := by
+    (ptPos1 : EuclideanSpace ℝ (Fin 1)) ∉ interior tNonconvex := by
   intro hmem
   obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.mp (mem_interior_iff_mem_nhds.mp hmem)
   let δ : ℝ := min (r / 2) (1 / 2)
@@ -166,7 +166,7 @@ theorem ptPos1_not_mem_interior_T_nonconvex :
     simp only [PiLp.sub_apply, euc1_apply, coe_ptPos1_zero, sub_sub_cancel_left, abs_neg,
       abs_of_pos hδ_pos]
     exact hδ_lt
-  have hin : euc1 (1 - δ) ∈ T_nonconvex := hball hdist
+  have hin : euc1 (1 - δ) ∈ tNonconvex := hball hdist
   rw [mem_T_nonconvex_iff, euc1_apply] at hin
   rcases hin with ⟨_, h2⟩ | ⟨h1, _⟩ <;> linarith
 
@@ -218,16 +218,16 @@ theorem identDistrib_nonconvexSampleSeq (i j : ℕ) :
   refine ⟨(measurable_pi_apply i).aemeasurable, (measurable_pi_apply j).aemeasurable, ?_⟩
   rw [nonconvexSampleLaw_def, nonconvexSampleSeq_def, hi.map_eq, hj.map_eq]
 
-/-- Symmetric two-point probability prior `(1/2) δ_{-3/2} + (1/2) δ_{3/2}` on `↥T_nonconvex`. -/
-noncomputable def symPriorNonconvex : Measure ↥T_nonconvex :=
+/-- Symmetric two-point probability prior `(1/2) δ_{-3/2} + (1/2) δ_{3/2}` on `↥tNonconvex`. -/
+noncomputable def symPriorNonconvex : Measure ↥tNonconvex :=
   (1 / 2 : ℝ≥0∞) • (Measure.dirac ptNeg32 + Measure.dirac ptPos32)
 
 lemma symPriorNonconvex_def :
     symPriorNonconvex = (1 / 2 : ℝ≥0∞) • (Measure.dirac ptNeg32 + Measure.dirac ptPos32) := by
   rfl
 
-/-- Three-point probability prior `(1/3) (δ_{-3/2} + δ_{3/2} + δ_{1})` on `↥T_nonconvex`. -/
-noncomputable def asymPriorNonconvex : Measure ↥T_nonconvex :=
+/-- Three-point probability prior `(1/3) (δ_{-3/2} + δ_{3/2} + δ_{1})` on `↥tNonconvex`. -/
+noncomputable def asymPriorNonconvex : Measure ↥tNonconvex :=
   (1 / 3 : ℝ≥0∞) • (Measure.dirac ptNeg32 + Measure.dirac ptPos32 + Measure.dirac ptPos1)
 
 lemma asymPriorNonconvex_def :
@@ -235,16 +235,16 @@ lemma asymPriorNonconvex_def :
       (1 / 3 : ℝ≥0∞) •
         (Measure.dirac ptNeg32 + Measure.dirac ptPos32 + Measure.dirac ptPos1) := by rfl
 
-/-- Boundary two-point probability prior `(1/2) δ_{-3/2} + (1/2) δ_{1}` on `↥T_nonconvex`. -/
-noncomputable def bdryPriorNonconvex : Measure ↥T_nonconvex :=
+/-- Boundary two-point probability prior `(1/2) δ_{-3/2} + (1/2) δ_{1}` on `↥tNonconvex`. -/
+noncomputable def bdryPriorNonconvex : Measure ↥tNonconvex :=
   (1 / 2 : ℝ≥0∞) • (Measure.dirac ptNeg32 + Measure.dirac ptPos1)
 
 lemma bdryPriorNonconvex_def :
     bdryPriorNonconvex = (1 / 2 : ℝ≥0∞) • (Measure.dirac ptNeg32 + Measure.dirac ptPos1) := by
   rfl
 
-/-- Location parameter `m₁(θ)` equal to `|θ 0| - 3/2` for `θ ≠ 0` (including all `θ ∈ T_nonconvex`)
-and `2` at `0 ∉ T_nonconvex`. -/
+/-- Location parameter `m₁(θ)` equal to `|θ 0| - 3/2` for `θ ≠ 0` (including all `θ ∈ tNonconvex`)
+and `2` at `0 ∉ tNonconvex`. -/
 noncomputable def jumpMean (θ : EuclideanSpace ℝ (Fin 1)) : ℝ :=
   if θ = 0 then 2 else |θ 0| - (3 : ℝ) / 2
 
@@ -278,7 +278,7 @@ theorem integral_jumpPdfLik_eq_one (θ : EuclideanSpace ℝ (Fin 1)) :
 theorem jumpPdfLik_pos (x : ℝ) (θ : EuclideanSpace ℝ (Fin 1)) : 0 < jumpPdfLik x θ :=
   ProbabilityTheory.gaussianPDFReal_pos (jumpMean θ) 1 x one_ne_zero
 
-/-- Location parameter `m₂(θ)` equal to `θ 0 - 1` on `T_nonconvex` and `4` outside `T_nonconvex`. -/
+/-- Location parameter `m₂(θ)` equal to `θ 0 - 1` on `tNonconvex` and `4` outside `tNonconvex`. -/
 noncomputable def bdryJumpMean (θ : EuclideanSpace ℝ (Fin 1)) : ℝ :=
   if (-2 ≤ θ 0 ∧ θ 0 ≤ -1) ∨ (1 ≤ θ 0 ∧ θ 0 ≤ 2) then θ 0 - 1 else 4
 
@@ -291,12 +291,12 @@ lemma bdryJumpMean_apply (θ : EuclideanSpace ℝ (Fin 1)) :
     bdryJumpMean θ = if (-2 ≤ θ 0 ∧ θ 0 ≤ -1) ∨ (1 ≤ θ 0 ∧ θ 0 ≤ 2) then θ 0 - 1 else 4 := by
   rfl
 
-private lemma bdryJumpMean_of_mem {θ : EuclideanSpace ℝ (Fin 1)} (hθ : θ ∈ T_nonconvex) :
+private lemma bdryJumpMean_of_mem {θ : EuclideanSpace ℝ (Fin 1)} (hθ : θ ∈ tNonconvex) :
     bdryJumpMean θ = θ 0 - 1 := by
   rw [bdryJumpMean_apply, ite_eq_left_iff]
   exact fun h ↦ absurd hθ h
 
-private lemma bdryJumpMean_of_not_mem {θ : EuclideanSpace ℝ (Fin 1)} (hθ : θ ∉ T_nonconvex) :
+private lemma bdryJumpMean_of_not_mem {θ : EuclideanSpace ℝ (Fin 1)} (hθ : θ ∉ tNonconvex) :
     bdryJumpMean θ = 4 := by
   rw [bdryJumpMean_apply, ite_eq_right_iff]
   exact fun h ↦ absurd h hθ
@@ -340,19 +340,19 @@ private lemma isProb_threePoint {α : Type*} [MeasurableSpace α] (a b c : α) :
   norm_num
   exact ENNReal.inv_mul_cancel (by norm_num) (by norm_num)
 
-/-- `symPriorNonconvex` is a probability measure on `↥T_nonconvex`. -/
+/-- `symPriorNonconvex` is a probability measure on `↥tNonconvex`. -/
 theorem isProbabilityMeasure_symPriorNonconvex : IsProbabilityMeasure symPriorNonconvex := by
   rw [symPriorNonconvex_def]; exact isProb_twoPoint _ _
 
-/-- `asymPriorNonconvex` is a probability measure on `↥T_nonconvex`. -/
+/-- `asymPriorNonconvex` is a probability measure on `↥tNonconvex`. -/
 theorem isProbabilityMeasure_asymPriorNonconvex : IsProbabilityMeasure asymPriorNonconvex := by
   rw [asymPriorNonconvex_def]; exact isProb_threePoint _ _ _
 
-/-- `bdryPriorNonconvex` is a probability measure on `↥T_nonconvex`. -/
+/-- `bdryPriorNonconvex` is a probability measure on `↥tNonconvex`. -/
 theorem isProbabilityMeasure_bdryPriorNonconvex : IsProbabilityMeasure bdryPriorNonconvex := by
   rw [bdryPriorNonconvex_def]; exact isProb_twoPoint _ _
 
-/-- Every open ball around `ptPos32` in `↥T_nonconvex` has strictly positive `asymPriorNonconvex`
+/-- Every open ball around `ptPos32` in `↥tNonconvex` has strictly positive `asymPriorNonconvex`
 mass. -/
 theorem ball_pos_asymPriorNonconvex {ρ : ℝ} (hρ : 0 < ρ) :
     0 < asymPriorNonconvex (ball ptPos32 ρ) := by
@@ -365,7 +365,7 @@ theorem ball_pos_asymPriorNonconvex {ρ : ℝ} (hρ : 0 < ρ) :
     gcongr; exact le_trans h1 (le_trans le_add_self le_self_add)
   exact lt_of_lt_of_le (by norm_num) hge
 
-/-- Every open ball around `ptPos1` in `↥T_nonconvex` has strictly positive `bdryPriorNonconvex`
+/-- Every open ball around `ptPos1` in `↥tNonconvex` has strictly positive `bdryPriorNonconvex`
 mass. -/
 theorem ball_pos_bdryPriorNonconvex {ρ : ℝ} (hρ : 0 < ρ) :
     0 < bdryPriorNonconvex (ball ptPos1 ρ) := by
@@ -426,7 +426,7 @@ private lemma integral_weightedThreePoint {α E : Type*} [MeasurableSpace α]
     integral_dirac, integral_dirac, integral_dirac,
     ENNReal.toReal_ofReal hwa, ENNReal.toReal_ofReal hwb, ENNReal.toReal_ofReal hwc]
 
-/-- The mean of `symPriorNonconvex` equals `0 ∉ T_nonconvex`. -/
+/-- The mean of `symPriorNonconvex` equals `0 ∉ tNonconvex`. -/
 theorem posteriorMean_symPriorNonconvex_eq_zero : posteriorMean symPriorNonconvex = 0 := by
   rw [posteriorMean_def, symPriorNonconvex_def, integral_twoPoint]
   exact ext_fin1 (by simp; norm_num)
@@ -700,8 +700,8 @@ private lemma popLogLik_unitGauss_eq (m : EuclideanSpace ℝ (Fin 1) → ℝ)
   ring
 
 private lemma assumesA1_unitGauss {m : EuclideanSpace ℝ (Fin 1) → ℝ}
-    (hm : ContinuousOn m T_nonconvex) :
-    AssumesA1 T_nonconvex (fun x θ ↦ ProbabilityTheory.gaussianPDFReal (m θ) 1 x) := by
+    (hm : ContinuousOn m tNonconvex) :
+    AssumesA1 tNonconvex (fun x θ ↦ ProbabilityTheory.gaussianPDFReal (m θ) 1 x) := by
   rw [assumesA1_iff, PaperLib.ProbabilityTheory.isCaratheodoryOn_iff]
   refine ⟨⟨fun θ _ ↦ ProbabilityTheory.measurable_gaussianPDFReal (m θ) 1, fun x ↦ ?_⟩,
     fun x θ _ ↦ ProbabilityTheory.gaussianPDFReal_pos (m θ) 1 x one_ne_zero⟩
@@ -717,14 +717,14 @@ private lemma assumesA1_unitGauss {m : EuclideanSpace ℝ (Fin 1) → ℝ}
   exact hμ.comp_continuousOn hm
 
 private lemma exists_abs_le_on_T_nonconvex {m : EuclideanSpace ℝ (Fin 1) → ℝ}
-    (hm : ContinuousOn m T_nonconvex) :
-    ∃ B : ℝ, 0 ≤ B ∧ ∀ θ ∈ T_nonconvex, |m θ| ≤ B := by
+    (hm : ContinuousOn m tNonconvex) :
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ θ ∈ tNonconvex, |m θ| ≤ B := by
   obtain ⟨B₀, hB₀⟩ := (isCompact_T_nonconvex.image_of_continuousOn hm.abs).bddAbove
   refine ⟨max B₀ 0, le_max_right _ _, fun θ hθ ↦ le_max_of_le_left (hB₀ ⟨θ, hθ, rfl⟩)⟩
 
 private lemma assumesA2b_unitGauss {m : EuclideanSpace ℝ (Fin 1) → ℝ}
-    (hm : ContinuousOn m T_nonconvex) :
-    AssumesA2b nonconvexSampleLaw T_nonconvex
+    (hm : ContinuousOn m tNonconvex) :
+    AssumesA2b nonconvexSampleLaw tNonconvex
       (fun x θ ↦ ProbabilityTheory.gaussianPDFReal (m θ) 1 x) (nonconvexSampleSeq 0) := by
   rw [assumesA2b_iff]
   obtain ⟨B, _, hB⟩ := exists_abs_le_on_T_nonconvex hm
@@ -747,8 +747,8 @@ private lemma assumesA2b_unitGauss {m : EuclideanSpace ℝ (Fin 1) → ℝ}
       _ = |gaussLogConst| + x ^ 2 + (3 / 2 : ℝ) * B ^ 2 := by ring
 
 private lemma assumesA2_unitGauss {m : EuclideanSpace ℝ (Fin 1) → ℝ}
-    (hm : ContinuousOn m T_nonconvex) :
-    AssumesA2 nonconvexSampleLaw T_nonconvex
+    (hm : ContinuousOn m tNonconvex) :
+    AssumesA2 nonconvexSampleLaw tNonconvex
       (fun x θ ↦ ProbabilityTheory.gaussianPDFReal (m θ) 1 x) nonconvexSampleSeq := by
   rw [assumesA2_iff]
   obtain ⟨B, hB0, hB⟩ := exists_abs_le_on_T_nonconvex hm
@@ -779,8 +779,8 @@ private lemma assumesA2_unitGauss {m : EuclideanSpace ℝ (Fin 1) → ℝ}
     _ < ε := hlt
 
 private lemma assumesA2a_unitGauss {m : EuclideanSpace ℝ (Fin 1) → ℝ}
-    (hm : ContinuousOn m T_nonconvex) :
-    AssumesA2a nonconvexSampleLaw T_nonconvex
+    (hm : ContinuousOn m tNonconvex) :
+    AssumesA2a nonconvexSampleLaw tNonconvex
       (fun x θ ↦ ProbabilityTheory.gaussianPDFReal (m θ) 1 x) nonconvexSampleSeq := by
   rw [assumesA2a_iff]
   have hA2 := (assumesA2_iff _ _ _ _).mp (assumesA2_unitGauss hm)
@@ -805,9 +805,9 @@ private lemma isAUI_of_eventually_bdd {Θ : Type*} [MeasurableSpace Θ] {f : ℕ
     simp [he]
   rw [limsup_congr hempty, limsup_const]
 
-private lemma assumesA5_unitGauss (π₀ : Measure ↥T_nonconvex)
-    {m : EuclideanSpace ℝ (Fin 1) → ℝ} (hm : ContinuousOn m T_nonconvex) (β : ℕ → ℝ) :
-    AssumesA5 nonconvexSampleLaw T_nonconvex π₀
+private lemma assumesA5_unitGauss (π₀ : Measure ↥tNonconvex)
+    {m : EuclideanSpace ℝ (Fin 1) → ℝ} (hm : ContinuousOn m tNonconvex) (β : ℕ → ℝ) :
+    AssumesA5 nonconvexSampleLaw tNonconvex π₀
       (fun x θ ↦ ProbabilityTheory.gaussianPDFReal (m θ) 1 x) nonconvexSampleSeq β := by
   rw [assumesA5_iff, asAUI_iff]
   obtain ⟨B, _, hB⟩ := exists_abs_le_on_T_nonconvex hm
@@ -841,9 +841,9 @@ private lemma assumesA5_unitGauss (π₀ : Measure ↥T_nonconvex)
         abs_neg, abs_of_nonneg (a := m θ ^ 2 / 2) (div_nonneg (sq_nonneg _) zero_le_two)]
       linarith
 
-private lemma assumesA7_T_nonconvex (π₀ : Measure ↥T_nonconvex)
+private lemma assumesA7_T_nonconvex (π₀ : Measure ↥tNonconvex)
     (p : ℝ → EuclideanSpace ℝ (Fin 1) → ℝ) :
-    AssumesA7 nonconvexSampleLaw T_nonconvex π₀ p nonconvexSampleSeq := by
+    AssumesA7 nonconvexSampleLaw tNonconvex π₀ p nonconvexSampleSeq := by
   rw [assumesA7_iff, asAUI_iff]
   refine ae_of_all _ fun _ ↦ isAUI_of_eventually_bdd (B := 2) <| Eventually.of_forall fun _ θ ↦ ?_
   rw [abs_norm, norm_eq_abs_eval_zero]
@@ -885,7 +885,7 @@ private lemma tendsto_exp_neg_mul_of_tendsto_pos {f : ℕ → ℝ} {c : ℝ} (hc
 
 /-! #### Part 1 counterexample (`asymPriorNonconvex`, `symPriorNonconvex`, `jumpPdfLik`) -/
 
-private lemma continuousOn_jumpMean : ContinuousOn jumpMean T_nonconvex := by
+private lemma continuousOn_jumpMean : ContinuousOn jumpMean tNonconvex := by
   have hcont : Continuous (fun θ : EuclideanSpace ℝ (Fin 1) ↦ |θ 0| - (3 : ℝ) / 2) :=
     continuous_eval_zero.abs.sub (continuous_const (y := (3 : ℝ) / 2))
   refine hcont.continuousOn.congr fun θ hθ ↦ ?_
@@ -910,39 +910,39 @@ private lemma jumpMean_ptPos1 : jumpMean (ptPos1 : EuclideanSpace ℝ (Fin 1)) =
   rw [jumpMean_apply, ite_eq_right_iff.mpr fun h ↦ absurd h hne, coe_ptPos1_zero]
   norm_num
 
-/-- Assumption **A1** holds for the normalized Lebesgue PDF `jumpPdfLik` on `T_nonconvex`. -/
-theorem assumesA1_jumpPdfLik : AssumesA1 T_nonconvex jumpPdfLik := by
+/-- Assumption **A1** holds for the normalized Lebesgue PDF `jumpPdfLik` on `tNonconvex`. -/
+theorem assumesA1_jumpPdfLik : AssumesA1 tNonconvex jumpPdfLik := by
   rw [jumpPdfLik_def]
   exact assumesA1_unitGauss continuousOn_jumpMean
 
-/-- Assumption **A2** holds for `jumpPdfLik` and `nonconvexSampleSeq` on `T_nonconvex`. -/
+/-- Assumption **A2** holds for `jumpPdfLik` and `nonconvexSampleSeq` on `tNonconvex`. -/
 theorem assumesA2_jumpPdfLik :
-    AssumesA2 nonconvexSampleLaw T_nonconvex jumpPdfLik nonconvexSampleSeq := by
+    AssumesA2 nonconvexSampleLaw tNonconvex jumpPdfLik nonconvexSampleSeq := by
   rw [jumpPdfLik_def]
   exact assumesA2_unitGauss continuousOn_jumpMean
 
-/-- Assumption **A2a** holds for `jumpPdfLik` and `nonconvexSampleSeq` on `T_nonconvex`. -/
+/-- Assumption **A2a** holds for `jumpPdfLik` and `nonconvexSampleSeq` on `tNonconvex`. -/
 theorem assumesA2a_jumpPdfLik :
-    AssumesA2a nonconvexSampleLaw T_nonconvex jumpPdfLik nonconvexSampleSeq := by
+    AssumesA2a nonconvexSampleLaw tNonconvex jumpPdfLik nonconvexSampleSeq := by
   rw [jumpPdfLik_def]
   exact assumesA2a_unitGauss continuousOn_jumpMean
 
-/-- Assumption **A2b** holds for `jumpPdfLik` and `nonconvexSampleSeq` on `T_nonconvex`. -/
+/-- Assumption **A2b** holds for `jumpPdfLik` and `nonconvexSampleSeq` on `tNonconvex`. -/
 theorem assumesA2b_jumpPdfLik :
-    AssumesA2b nonconvexSampleLaw T_nonconvex jumpPdfLik (nonconvexSampleSeq 0) := by
+    AssumesA2b nonconvexSampleLaw tNonconvex jumpPdfLik (nonconvexSampleSeq 0) := by
   rw [jumpPdfLik_def]
   exact assumesA2b_unitGauss continuousOn_jumpMean
 
 /-- Assumption **A5** holds for `asymPriorNonconvex` and `jumpPdfLik` at `β = 1`. -/
 theorem assumesA5_asymPriorNonconvex_jumpPdfLik :
-    AssumesA5 nonconvexSampleLaw T_nonconvex asymPriorNonconvex jumpPdfLik nonconvexSampleSeq
+    AssumesA5 nonconvexSampleLaw tNonconvex asymPriorNonconvex jumpPdfLik nonconvexSampleSeq
       (fun _ ↦ 1) := by
   rw [jumpPdfLik_def]
   exact assumesA5_unitGauss asymPriorNonconvex continuousOn_jumpMean (fun _ ↦ 1)
 
 /-- Assumption **A7** holds for `asymPriorNonconvex` and `jumpPdfLik`. -/
 theorem assumesA7_asymPriorNonconvex_jumpPdfLik :
-    AssumesA7 nonconvexSampleLaw T_nonconvex asymPriorNonconvex jumpPdfLik nonconvexSampleSeq :=
+    AssumesA7 nonconvexSampleLaw tNonconvex asymPriorNonconvex jumpPdfLik nonconvexSampleSeq :=
   assumesA7_T_nonconvex asymPriorNonconvex jumpPdfLik
 
 private noncomputable def asymWeight (n : ℕ) (ω : ℕ → ℝ) : ℝ :=
@@ -952,7 +952,7 @@ private lemma asymWeight_pos (n : ℕ) (ω : ℕ → ℝ) : 0 < asymWeight n ω 
   Real.exp_pos _
 
 private lemma powerPosterior_asymPrior_eq (n : ℕ) (ω : ℕ → ℝ) :
-    powerPosterior asymPriorNonconvex (fun x (θ : ↥T_nonconvex) ↦ jumpPdfLik x θ)
+    powerPosterior asymPriorNonconvex (fun x (θ : ↥tNonconvex) ↦ jumpPdfLik x θ)
         nonconvexSampleSeq (fun _ ↦ 1) n ω =
       ENNReal.ofReal (1 / (2 + asymWeight n ω)) • Measure.dirac ptNeg32 +
         ENNReal.ofReal (1 / (2 + asymWeight n ω)) • Measure.dirac ptPos32 +
@@ -995,7 +995,7 @@ private lemma powerPosterior_asymPrior_eq (n : ℕ) (ω : ℕ → ℝ) :
 /-- Assumption **A6** holds for `asymPriorNonconvex` and `jumpPdfLik` with weak limit
 `symPriorNonconvex`. -/
 theorem assumesA6_asymPriorNonconvex_jumpPdfLik :
-    AssumesA6 nonconvexSampleLaw T_nonconvex asymPriorNonconvex jumpPdfLik nonconvexSampleSeq
+    AssumesA6 nonconvexSampleLaw tNonconvex asymPriorNonconvex jumpPdfLik nonconvexSampleSeq
       (fun _ ↦ 1) symPriorNonconvex := by
   rw [assumesA6_iff, asWeaklyConvergent_iff]
   intro f
@@ -1009,7 +1009,7 @@ theorem assumesA6_asymPriorNonconvex_jumpPdfLik :
   have hw3 : Tendsto (fun n ↦ asymWeight n ω * (2 + asymWeight n ω)⁻¹) atTop (𝓝 0) := by
     simpa using hq.mul hinv
   have heq : (fun n : ℕ ↦ ∫ θ, f θ ∂(powerPosterior asymPriorNonconvex
-        (fun x (θ : ↥T_nonconvex) ↦ jumpPdfLik x θ) nonconvexSampleSeq (fun _ ↦ 1) n ω)) =
+        (fun x (θ : ↥tNonconvex) ↦ jumpPdfLik x θ) nonconvexSampleSeq (fun _ ↦ 1) n ω)) =
       fun n : ℕ ↦ (2 + asymWeight n ω)⁻¹ * f ptNeg32 +
         (2 + asymWeight n ω)⁻¹ * f ptPos32 +
         (asymWeight n ω * (2 + asymWeight n ω)⁻¹) * f ptPos1 := by
@@ -1025,7 +1025,7 @@ theorem assumesA6_asymPriorNonconvex_jumpPdfLik :
 
 private lemma posteriorMean_asymPrior_eq (n : ℕ) (ω : ℕ → ℝ) :
     posteriorMean (powerPosterior asymPriorNonconvex
-      (fun x (θ : ↥T_nonconvex) ↦ jumpPdfLik x θ) nonconvexSampleSeq (fun _ ↦ 1) n ω) =
+      (fun x (θ : ↥tNonconvex) ↦ jumpPdfLik x θ) nonconvexSampleSeq (fun _ ↦ 1) n ω) =
       euc1 (asymWeight n ω / (2 + asymWeight n ω)) := by
   have hw_pos := asymWeight_pos n ω
   rw [posteriorMean_def, powerPosterior_asymPrior_eq,
@@ -1036,11 +1036,11 @@ private lemma posteriorMean_asymPrior_eq (n : ℕ) (ω : ℕ → ℝ) :
   ring
 
 /-- For every `n : ℕ` and every sample path `ω : ℕ → ℝ`, the posterior mean under
-`asymPriorNonconvex` and `jumpPdfLik` lies strictly in `(0, 1)` and hence outside `T_nonconvex`. -/
+`asymPriorNonconvex` and `jumpPdfLik` lies strictly in `(0, 1)` and hence outside `tNonconvex`. -/
 theorem posteriorMean_asymPriorNonconvex_not_mem (n : ℕ) (ω : ℕ → ℝ) :
     posteriorMean (powerPosterior asymPriorNonconvex
-      (fun x (θ : ↥T_nonconvex) ↦ jumpPdfLik x θ) nonconvexSampleSeq (fun _ ↦ 1) n ω) ∉
-      T_nonconvex := by
+      (fun x (θ : ↥tNonconvex) ↦ jumpPdfLik x θ) nonconvexSampleSeq (fun _ ↦ 1) n ω) ∉
+      tNonconvex := by
   rw [posteriorMean_asymPrior_eq, mem_T_nonconvex_iff, euc1_apply]
   have hq : 0 < asymWeight n ω := asymWeight_pos n ω
   have hgt : 0 < asymWeight n ω / (2 + asymWeight n ω) := by positivity
@@ -1049,7 +1049,7 @@ theorem posteriorMean_asymPriorNonconvex_not_mem (n : ℕ) (ω : ℕ → ℝ) :
   intro hmem
   rcases hmem with ⟨_, h2⟩ | ⟨h1, _⟩ <;> linarith
 
-/-- Counterexample to Proposition 3 Part 1 on non-convex `T_nonconvex`: although
+/-- Counterexample to Proposition 3 Part 1 on non-convex `tNonconvex`: although
 `nonconvexSampleSeq` is IID `Laplace(0, 1)` on `nonconvexSampleLaw`, `jumpPdfLik` is a normalized
 Lebesgue PDF (`∫ x, jumpPdfLik x θ = 1`), every open ball around `ptPos32` has positive prior mass,
 and `A1`, `A2`, `A2a`, `A2b`, `A5`, `A6`, and `A7` all hold for `β = 1`, `dicStat` converges almost
@@ -1059,7 +1059,7 @@ theorem not_dicStat_tendsto_prop3_part1_of_nonconvex :
     ¬ ∀ᵐ ω ∂nonconvexSampleLaw,
       Tendsto (fun n ↦ dicStat asymPriorNonconvex jumpPdfLik nonconvexSampleSeq n ω) atTop
         (𝓝 (-(4 : ℝ) *
-            (∫ θ : ↥T_nonconvex,
+            (∫ θ : ↥tNonconvex,
               popLogLik nonconvexSampleLaw jumpPdfLik (nonconvexSampleSeq 0)
                 (θ : EuclideanSpace ℝ (Fin 1)) ∂symPriorNonconvex) +
           2 * popLogLik nonconvexSampleLaw jumpPdfLik (nonconvexSampleSeq 0)
@@ -1067,7 +1067,7 @@ theorem not_dicStat_tendsto_prop3_part1_of_nonconvex :
   intro hae
   obtain ⟨ω, hpt, hω1, hω2⟩ := (hae.and slln_nonconvexSampleLaw).exists
   have hrhs : -(4 : ℝ) *
-        (∫ θ : ↥T_nonconvex,
+        (∫ θ : ↥tNonconvex,
           popLogLik nonconvexSampleLaw jumpPdfLik (nonconvexSampleSeq 0)
             (θ : EuclideanSpace ℝ (Fin 1)) ∂symPriorNonconvex) +
       2 * popLogLik nonconvexSampleLaw jumpPdfLik (nonconvexSampleSeq 0)
@@ -1145,7 +1145,7 @@ theorem not_dicStat_tendsto_prop3_part1_of_nonconvex :
 
 /-! #### Part 2 counterexample (`bdryPriorNonconvex`, `bdryJumpPdfLik`, `ptPos1`) -/
 
-private lemma continuousOn_bdryJumpMean : ContinuousOn bdryJumpMean T_nonconvex := by
+private lemma continuousOn_bdryJumpMean : ContinuousOn bdryJumpMean tNonconvex := by
   have hcont : Continuous (fun θ : EuclideanSpace ℝ (Fin 1) ↦ θ 0 - (1 : ℝ)) :=
     continuous_eval_zero.sub (continuous_const (y := (1 : ℝ)))
   exact hcont.continuousOn.congr fun _ hθ ↦ bdryJumpMean_of_mem hθ
@@ -1157,33 +1157,33 @@ private lemma bdryJumpMean_ptNeg32 :
 private lemma bdryJumpMean_ptPos1 : bdryJumpMean (ptPos1 : EuclideanSpace ℝ (Fin 1)) = 0 := by
   rw [bdryJumpMean_of_mem ptPos1.2, coe_ptPos1_zero]; norm_num
 
-/-- Assumption **A1** holds for the normalized Lebesgue PDF `bdryJumpPdfLik` on `T_nonconvex`. -/
-theorem assumesA1_bdryJumpPdfLik : AssumesA1 T_nonconvex bdryJumpPdfLik := by
+/-- Assumption **A1** holds for the normalized Lebesgue PDF `bdryJumpPdfLik` on `tNonconvex`. -/
+theorem assumesA1_bdryJumpPdfLik : AssumesA1 tNonconvex bdryJumpPdfLik := by
   rw [bdryJumpPdfLik_def]
   exact assumesA1_unitGauss continuousOn_bdryJumpMean
 
-/-- Assumption **A2** holds for `bdryJumpPdfLik` and `nonconvexSampleSeq` on `T_nonconvex`. -/
+/-- Assumption **A2** holds for `bdryJumpPdfLik` and `nonconvexSampleSeq` on `tNonconvex`. -/
 theorem assumesA2_bdryJumpPdfLik :
-    AssumesA2 nonconvexSampleLaw T_nonconvex bdryJumpPdfLik nonconvexSampleSeq := by
+    AssumesA2 nonconvexSampleLaw tNonconvex bdryJumpPdfLik nonconvexSampleSeq := by
   rw [bdryJumpPdfLik_def]
   exact assumesA2_unitGauss continuousOn_bdryJumpMean
 
-/-- Assumption **A2a** holds for `bdryJumpPdfLik` and `nonconvexSampleSeq` on `T_nonconvex`. -/
+/-- Assumption **A2a** holds for `bdryJumpPdfLik` and `nonconvexSampleSeq` on `tNonconvex`. -/
 theorem assumesA2a_bdryJumpPdfLik :
-    AssumesA2a nonconvexSampleLaw T_nonconvex bdryJumpPdfLik nonconvexSampleSeq := by
+    AssumesA2a nonconvexSampleLaw tNonconvex bdryJumpPdfLik nonconvexSampleSeq := by
   rw [bdryJumpPdfLik_def]
   exact assumesA2a_unitGauss continuousOn_bdryJumpMean
 
-/-- Assumption **A2b** holds for `bdryJumpPdfLik` and `nonconvexSampleSeq` on `T_nonconvex`. -/
+/-- Assumption **A2b** holds for `bdryJumpPdfLik` and `nonconvexSampleSeq` on `tNonconvex`. -/
 theorem assumesA2b_bdryJumpPdfLik :
-    AssumesA2b nonconvexSampleLaw T_nonconvex bdryJumpPdfLik (nonconvexSampleSeq 0) := by
+    AssumesA2b nonconvexSampleLaw tNonconvex bdryJumpPdfLik (nonconvexSampleSeq 0) := by
   rw [bdryJumpPdfLik_def]
   exact assumesA2b_unitGauss continuousOn_bdryJumpMean
 
-/-- Assumption **A3** holds for `bdryJumpPdfLik` on `T_nonconvex` at the boundary maximizer
+/-- Assumption **A3** holds for `bdryJumpPdfLik` on `tNonconvex` at the boundary maximizer
 `ptPos1`. -/
 theorem assumesA3_bdryJumpPdfLik :
-    AssumesA3 nonconvexSampleLaw T_nonconvex bdryJumpPdfLik (nonconvexSampleSeq 0)
+    AssumesA3 nonconvexSampleLaw tNonconvex bdryJumpPdfLik (nonconvexSampleSeq 0)
       (ptPos1 : EuclideanSpace ℝ (Fin 1)) := by
   rw [assumesA3_iff]
   refine ⟨ptPos1.2, fun θ hθ hne ↦ ?_⟩
@@ -1192,9 +1192,9 @@ theorem assumesA3_bdryJumpPdfLik :
   have hpos : 0 < (θ 0 - 1) ^ 2 := sq_pos_of_ne_zero (sub_ne_zero.mpr fun h0 ↦ hne (ext_fin1 h0))
   linarith
 
-/-- Assumption **A4** holds for `bdryJumpPdfLik` on `T_nonconvex` at `ptPos1`. -/
+/-- Assumption **A4** holds for `bdryJumpPdfLik` on `tNonconvex` at `ptPos1`. -/
 theorem assumesA4_bdryJumpPdfLik :
-    AssumesA4 nonconvexSampleLaw T_nonconvex bdryJumpPdfLik nonconvexSampleSeq
+    AssumesA4 nonconvexSampleLaw tNonconvex bdryJumpPdfLik nonconvexSampleSeq
       (ptPos1 : EuclideanSpace ℝ (Fin 1)) := by
   rw [assumesA4_iff]
   let S : Set (EuclideanSpace ℝ (Fin 1)) := {θ | θ 0 ∈ Icc (1 : ℝ) 2}
@@ -1203,7 +1203,7 @@ theorem assumesA4_bdryJumpPdfLik :
       ext θ; refine ⟨fun h ↦ ⟨θ 0, h, ext_fin1 rfl⟩, ?_⟩
       rintro ⟨r, hr, rfl⟩; simpa [S] using hr
     rw [himg]; exact isCompact_Icc.image continuous_euc1
-  have hS_ne : S ≠ T_nonconvex := by
+  have hS_ne : S ≠ tNonconvex := by
     intro heq
     have hmem : (ptNeg32 : EuclideanSpace ℝ (Fin 1)) ∈ S := by rw [heq]; exact ptNeg32.2
     simp only [S, Set.mem_ofPred_eq, mem_Icc, coe_ptNeg32_zero] at hmem
@@ -1232,14 +1232,14 @@ theorem assumesA4_bdryJumpPdfLik :
 
 /-- Assumption **A5** holds for `bdryPriorNonconvex` and `bdryJumpPdfLik` at `β = 1`. -/
 theorem assumesA5_bdryPriorNonconvex_bdryJumpPdfLik :
-    AssumesA5 nonconvexSampleLaw T_nonconvex bdryPriorNonconvex bdryJumpPdfLik nonconvexSampleSeq
+    AssumesA5 nonconvexSampleLaw tNonconvex bdryPriorNonconvex bdryJumpPdfLik nonconvexSampleSeq
       (fun _ ↦ 1) := by
   rw [bdryJumpPdfLik_def]
   exact assumesA5_unitGauss bdryPriorNonconvex continuousOn_bdryJumpMean (fun _ ↦ 1)
 
 /-- Assumption **A7** holds for `bdryPriorNonconvex` and `bdryJumpPdfLik`. -/
 theorem assumesA7_bdryPriorNonconvex_bdryJumpPdfLik :
-    AssumesA7 nonconvexSampleLaw T_nonconvex bdryPriorNonconvex bdryJumpPdfLik
+    AssumesA7 nonconvexSampleLaw tNonconvex bdryPriorNonconvex bdryJumpPdfLik
       nonconvexSampleSeq :=
   assumesA7_T_nonconvex bdryPriorNonconvex bdryJumpPdfLik
 
@@ -1250,7 +1250,7 @@ private lemma bdryWeight_pos (n : ℕ) (ω : ℕ → ℝ) : 0 < bdryWeight n ω 
   Real.exp_pos _
 
 private lemma powerPosterior_bdryPrior_eq (n : ℕ) (ω : ℕ → ℝ) :
-    powerPosterior bdryPriorNonconvex (fun x (θ : ↥T_nonconvex) ↦ bdryJumpPdfLik x θ)
+    powerPosterior bdryPriorNonconvex (fun x (θ : ↥tNonconvex) ↦ bdryJumpPdfLik x θ)
         nonconvexSampleSeq (fun _ ↦ 1) n ω =
       ENNReal.ofReal (bdryWeight n ω / (bdryWeight n ω + 1)) • Measure.dirac ptNeg32 +
         ENNReal.ofReal (1 / (bdryWeight n ω + 1)) • Measure.dirac ptPos1 := by
@@ -1285,7 +1285,7 @@ private lemma powerPosterior_bdryPrior_eq (n : ℕ) (ω : ℕ → ℝ) :
 
 private lemma posteriorMean_bdryPrior_eq (n : ℕ) (ω : ℕ → ℝ) :
     posteriorMean (powerPosterior bdryPriorNonconvex
-      (fun x (θ : ↥T_nonconvex) ↦ bdryJumpPdfLik x θ) nonconvexSampleSeq (fun _ ↦ 1) n ω) =
+      (fun x (θ : ↥tNonconvex) ↦ bdryJumpPdfLik x θ) nonconvexSampleSeq (fun _ ↦ 1) n ω) =
       euc1 (((-(3 : ℝ) / 2) * bdryWeight n ω + 1) / (bdryWeight n ω + 1)) := by
   have hw_pos := bdryWeight_pos n ω
   rw [posteriorMean_def, powerPosterior_bdryPrior_eq,
@@ -1296,13 +1296,13 @@ private lemma posteriorMean_bdryPrior_eq (n : ℕ) (ω : ℕ → ℝ) :
   ring
 
 /-- Almost surely under `nonconvexSampleLaw`, the posterior mean under `bdryPriorNonconvex` and
-`bdryJumpPdfLik` eventually lies in `(-1, 1)` and hence outside `T_nonconvex` while converging to
+`bdryJumpPdfLik` eventually lies in `(-1, 1)` and hence outside `tNonconvex` while converging to
 the boundary maximizer `ptPos1`. -/
 theorem eventually_posteriorMean_bdryPriorNonconvex_not_mem_ae :
     ∀ᵐ ω ∂nonconvexSampleLaw, ∀ᶠ n in atTop,
       posteriorMean (powerPosterior bdryPriorNonconvex
-        (fun x (θ : ↥T_nonconvex) ↦ bdryJumpPdfLik x θ) nonconvexSampleSeq (fun _ ↦ 1) n ω) ∉
-        T_nonconvex := by
+        (fun x (θ : ↥tNonconvex) ↦ bdryJumpPdfLik x θ) nonconvexSampleSeq (fun _ ↦ 1) n ω) ∉
+        tNonconvex := by
   filter_upwards [slln_nonconvexSampleLaw] with ω ⟨hω1, _⟩
   have hr : Tendsto (fun n ↦ bdryWeight n ω) atTop (𝓝 0) := by
     refine tendsto_exp_neg_mul_of_tendsto_pos (c := 25 / 8) (by norm_num) ?_
@@ -1317,7 +1317,7 @@ theorem eventually_posteriorMean_bdryPriorNonconvex_not_mem_ae :
   intro hmem
   rcases hmem with ⟨_, h2⟩ | ⟨h1, _⟩ <;> linarith
 
-/-- Counterexample to Proposition 3 Part 2 on non-convex `T_nonconvex` with boundary maximizer
+/-- Counterexample to Proposition 3 Part 2 on non-convex `tNonconvex` with boundary maximizer
 `ptPos1`: although `nonconvexSampleSeq` is IID `Laplace(0, 1)` on `nonconvexSampleLaw`,
 `bdryJumpPdfLik` is a normalized Lebesgue PDF (`∫ x, bdryJumpPdfLik x θ = 1`), every open ball
 around `ptPos1` has positive prior mass, and `A1`–`A5`, `A2a`, `A2b`, and `A7` all hold for `β = 1`,
@@ -1377,7 +1377,7 @@ theorem not_dicStat_tendsto_prop3_part2_of_nonconvex :
     have hr_pos := bdryWeight_pos n ω
     have h1r : bdryWeight n ω + 1 ≠ 0 := by positivity
     let θbar : EuclideanSpace ℝ (Fin 1) := posteriorMean
-      (powerPosterior bdryPriorNonconvex (fun x (θ : ↥T_nonconvex) ↦ bdryJumpPdfLik x θ)
+      (powerPosterior bdryPriorNonconvex (fun x (θ : ↥tNonconvex) ↦ bdryJumpPdfLik x θ)
         nonconvexSampleSeq (fun _ ↦ 1) n ω)
     have hm_out : bdryJumpMean θbar = 4 := bdryJumpMean_of_not_mem hnot
     have hplug_eq : avgLogLik bdryJumpPdfLik nonconvexSampleSeq n ω θbar =
@@ -1385,9 +1385,9 @@ theorem not_dicStat_tendsto_prop3_part2_of_nonconvex :
       rw [bdryJumpPdfLik_def, avgLogLik_unitGauss_eq _ hn, hm_out]
       ring
     have hint_eq :
-        (∫ θ : ↥T_nonconvex, avgLogLik bdryJumpPdfLik nonconvexSampleSeq n ω
+        (∫ θ : ↥tNonconvex, avgLogLik bdryJumpPdfLik nonconvexSampleSeq n ω
           (θ : EuclideanSpace ℝ (Fin 1)) ∂(powerPosterior bdryPriorNonconvex
-            (fun x (θ : ↥T_nonconvex) ↦ bdryJumpPdfLik x θ) nonconvexSampleSeq (fun _ ↦ 1) n ω)) =
+            (fun x (θ : ↥tNonconvex) ↦ bdryJumpPdfLik x θ) nonconvexSampleSeq (fun _ ↦ 1) n ω)) =
         (bdryWeight n ω / (bdryWeight n ω + 1)) *
             (gaussLogConst - empMean2 n ω / 2 - (5 / 2 : ℝ) * empMean1 n ω - 25 / 8) +
           (1 / (bdryWeight n ω + 1)) * (gaussLogConst - empMean2 n ω / 2) := by

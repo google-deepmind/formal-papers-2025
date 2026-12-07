@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jialin Liu, Lisang Ding, Stanley Osher,
    Wotao Yin, "Expressive Power of Implicit Models: Rich Equilibria and Test-Time Scaling",
-   arXiv:2510.03638 (v1), https://arxiv.org/abs/2510.03638. Original paper copyright (c) 2026
+   arXiv:2510.03638 (v4), https://arxiv.org/abs/2510.03638. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ This module formalizes Section 3.1 (Assumption 3.1 `assume:M`, Definition 3.2 `d
 Theorem 3.3 `thm:inverse-lip-1a`, Theorem 3.4 `thm:inverse-lip-1b`, and Corollary 3.5
 `cor:inverse-prob`) together with the complete five-step proofs in Appendix C (`sec:app-inv`) of
 Jialin Liu, Lisang Ding, Stanley Osher, and Wotao Yin, *"Expressive Power of Implicit Models:
-Rich Equilibria and Test-Time Scaling"* (`arXiv:2510.03638v1`):
+Rich Equilibria and Test-Time Scaling"* (`arXiv:2510.03638v4`):
 
 * `IsBiLipschitzManifoldPrior` and `admissibleObsSet`: Assumption 3.1 (`assume:M`) for a nonempty
   compact $C^2$ embedded submanifold prior `M ⊆ ℝ^n` of positive Federer reach `τ > 0` and nonzero

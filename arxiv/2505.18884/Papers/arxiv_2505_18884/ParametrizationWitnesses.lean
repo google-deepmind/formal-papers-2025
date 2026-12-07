@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Borna Khodabandeh, Amirabbas Afzali,
    Amirhossein Afsharrad, Seyed Shahabeddin Mousavi, Sanjay Lall, Sajjad Amini, Seyed-Mohsen
    Moosavi-Dezfooli, "LORE: Lagrangian-Optimized Robust Embeddings for Visual Encoders",
-   arXiv:2505.18884 (v1), https://arxiv.org/abs/2505.18884v1. Original paper copyright (c) 2025
+   arXiv:2505.18884 (v2), https://arxiv.org/abs/2505.18884v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Papers.arxiv_2505_18884.ParametrizationGap
 
 This module provides concrete counterexamples and joint non-vacuity witnesses for Appendix B
 of LORE ("Lagrangian-Optimized Robust Embeddings for Visual Encoders",
-`arXiv:2505.18884v1`). Using a 1D model on `EuclideanSpace ℝ (Fin 1)` (for the erratum
+`arXiv:2505.18884v2`). Using a 1D model on `EuclideanSpace ℝ (Fin 1)` (for the erratum
 counterexamples and constant-$\lambda$ strict gap witness) and a non-singleton two-point model
 on `EuclideanSpace ℝ (Fin 2)` (for `exists_parametrization_gap_witness`) where the reference
 encoder satisfies $\phi_0(x) = 1 + 100|x_0| \in \mathcal{H}$, $m(x) = \|\phi_0(x)\|^2$,
@@ -59,7 +59,7 @@ $\rho = 99/100$, $\eta = 1/10$, and $\phi_0$ satisfies Slater's condition strict
 
 ## Formalization Notes
 
-In `arXiv:2505.18884v1`, Appendix B (`sec/appendix.tex:309-342`) concludes $\tilde\lambda^* = 0$
+In `arXiv:2505.18884v2`, Appendix B (`sec/appendix.tex:309-342`) concludes $\tilde\lambda^* = 0$
 a.e. from complementary slackness, drops $-\eta\,\mathbb{E}[\tilde\lambda^*(x)]$ when
 lower-bounding $d^*$ by $\tilde p^*$, and omits $L_d$ in the proximity step. The theorems
 `erratum_*` exhibit a concrete counterexample satisfying $\phi_0 \in \mathcal{H}$,

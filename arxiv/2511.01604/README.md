@@ -1,10 +1,12 @@
-# Association Scheme on Triples from the Unitary Group (`arXiv:2511.01604v1`)
+# Association Scheme on Triples from the Unitary Group (`arXiv:2511.01604v2`)
 
-Complete Lean 4 formalization of Jose Maria P. Balmaceda, Dom Vito A. Briones, and Joris N. Buloron, *"Association Scheme on Triples from the Unitary Group"* (`arXiv:2511.01604v1`, `2025-11-27` source), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Complete Lean 4 formalization of Jose Maria P. Balmaceda, Dom Vito A. Briones, and Joris N. Buloron, *"Association Scheme on Triples from the Unitary Group"* (`arXiv:2511.01604v2`, `2025-11-27` source), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.
 
 ## Formalization Notes
 
-The notes below record minor statement discrepancies observed between the compiled preprint source `current.tex` (`arXiv:2511.01604v1`, `2025-11-27` source) and the Lean 4 formalization under `Papers/arxiv_2511_01604/`.
+The notes below record minor statement discrepancies observed between the compiled preprint source `current.tex` (`arXiv:2511.01604v2`, `2025-11-27` source) and the Lean 4 formalization under `Papers/arxiv_2511_01604/`.
 
 ### 1. Coset Domain for $\{b_5, \dots, b_{q+4}\}$ (Section 3, `current.tex` lines 407–408)
 
@@ -32,7 +34,7 @@ The notes below record minor statement discrepancies observed between the compil
 - **Title**: *Association Scheme on Triples from the Unitary Group*
 - **Author(s)**: Jose Maria P. Balmaceda, Dom Vito A. Briones, Joris N. Buloron
 - **Copyright**: Copyright © 2025 Jose Maria P. Balmaceda, Dom Vito A. Briones, Joris N. Buloron (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.01604v1 (`arXiv:2511.01604v1`, `2025-11-27`); arXiv math.CO (2025)
+- **Source**: https://arxiv.org/abs/2511.01604v2 (`arXiv:2511.01604v2`, `2025-11-27`); arXiv math.CO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -57,7 +59,7 @@ Non-vacuity is verified across all prime powers `q` (`exists_unitaryAST_intersec
 - [Papers/arxiv_2511_01604/DegenerateIntersections.lean](Papers/arxiv_2511_01604/DegenerateIntersections.lean) — Intersection numbers $p_{ijk}^\ell$ for $\ell \in \{1, 2, 3, 4\}$, including $p_{144}^1 = p_{424}^2 = p_{443}^3 = q - 1$, $p_{1ji}^1$, $p_{j2i}^2$, $p_{ji3}^3$, $p_{444}^4 = q - 2$, all mixed vanishing cases, and $p_{ijk}^4 \in \{q + 1, 0\}$.
 - [Papers/arxiv_2511_01604/NondegenerateIntersections.lean](Papers/arxiv_2511_01604/NondegenerateIntersections.lean) — Characteristic-free trace identities on $\Omega'$, intersection numbers $p_{ijk}^\ell$ for $\ell \ge 5$ (vanishing cases, $\{0, 1\}$-valued parameters $p_{4jk}^\ell$, $p_{i4k}^\ell$, $p_{ij4}^\ell$, and general $p_{ijk}^\ell$), and the multiplicative $F_0^\times$-necessary condition for $p_{ijk}^\ell \ne 0$.
 - [Papers/arxiv_2511_01604/TernarySubalgebra.lean](Papers/arxiv_2511_01604/TernarySubalgebra.lean) — Combined parameter summary, prime-power non-vacuity, $1$-dimensional ternary subalgebra $\mathrm{Span}_{\mathbb{C}}\{A_4\}$, characteristic-$2$ vanishing and unconditional non-subalgebra theorem for $\mathrm{Span}_{\mathbb{C}}\{A_i\}$ ($i \ge 5$), and concrete `GaloisField 2 2` and `GaloisField 3 2` witnesses.
-- `## Formalization Notes` — Statement discrepancies and formalization notes relative to `arXiv:2511.01604v1` (`2025-11-27` source), with verified finite-field counterexamples.
+- `## Formalization Notes` — Statement discrepancies and formalization notes relative to `arXiv:2511.01604v2` (`2025-11-27` source), with verified finite-field counterexamples.
 
 ## Source Correspondence
 

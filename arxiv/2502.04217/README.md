@@ -1,5 +1,7 @@
 # Recovering Sparse DFT from Missing Signals via Interior Point Method on GPU
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory in Wei Kuang, Alexis Montoison, Vishwas Rao,
 François Pacaud, and Mihai Anitescu, *"Recovering sparse DFT from missing signals via interior
 point method on GPU"* (`arXiv:2502.04217v1`, submitted 2025-02-06).

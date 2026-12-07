@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthew Kroesche, Lance L. Littlejohn,
-   Graeme Reinhart, "Carl Størmer and his Numbers", arXiv:2511.03030 (v1),
+   Graeme Reinhart, "Carl Størmer and his Numbers", arXiv:2511.03030 (v3),
    https://arxiv.org/abs/2511.03030. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes H. J. S. Smith's 1855 continuant proof of Fermat's Two Squares Theorem
 and the accompanying theory of tridiagonal continuants and Euclidean quotients from Section 1 of
-`Carl_Stormer_and_His_Numbers_with_author_names_07_01_25__1_.tex` (`arXiv:2511.03030v1`)
+`Carl_Stormer_and_His_Numbers_with_author_names_07_01_25__1_.tex` (`arXiv:2511.03030v3`)
 under standard Lean axioms.
 
 ## Main declarations

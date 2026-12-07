@@ -1,18 +1,20 @@
-# Offset-free Nonlinear MPC with Koopman-based Surrogate Models (`arXiv:2504.10954v1`)
+# Offset-free Nonlinear MPC with Koopman-based Surrogate Models (`arXiv:2504.10954v2`)
 
-Lean 4 formalization of the preprint *"Offset-free Nonlinear MPC with Koopman-based Surrogate Models"* by Irene Schimperna, Lea Bold, and Karl Worthmann (`arXiv:2504.10954v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
-**Theorem 1 part 2 refutation notice (Section 4.2, `arxiv_version.tex:367-373`, `arXiv:2504.10954v1`)**: While the observer convergence conclusions ($\lim_{k \to \infty}(x(k) - \tilde{x}(k)) = 0$ and $\lim_{k \to \infty}\hat{d}(k) = \bar{w}$) and the augmented steady-state equation ($x_\infty = \widehat{F}(x_\infty, u_\infty) + \bar{w}$) of Theorem 1 hold unconditionally, the literal steady-state output tracking assertion $r(x_\infty) = \bar{y}_\mathrm{c}$ in the second sentence of Theorem 1 is **false** as stated for every prediction horizon $N \ge 1$ without terminal constraints/costs or additional controllability conditions. See [`## Refuted Key Results`](#refuted-key-results) and `## Formalization Notes`, together with the all-$N \ge 1$ counterexample `Papers.arxiv_2504_10954.theorem1_part2_counterexample` and genuine positive tracking theorems under stabilizing conditions.
+Lean 4 formalization of the preprint *"Offset-free Nonlinear MPC with Koopman-based Surrogate Models"* by Irene Schimperna, Lea Bold, and Karl Worthmann (`arXiv:2504.10954v2`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms.
+
+**Theorem 1 part 2 notice (Section 4.2, `arxiv_version.tex:367-373`, `arXiv:2504.10954v2`)**: While the observer convergence conclusions ($\lim_{k \to \infty}(x(k) - \tilde{x}(k)) = 0$ and $\lim_{k \to \infty}\hat{d}(k) = \bar{w}$) and the augmented steady-state equation ($x_\infty = \widehat{F}(x_\infty, u_\infty) + \bar{w}$) of Theorem 1 hold unconditionally, the literal steady-state output tracking assertion $r(x_\infty) = \bar{y}_\mathrm{c}$ in the second sentence of Theorem 1 is **false** as stated for every prediction horizon $N \ge 1$ without terminal constraints/costs or additional controllability conditions. See `## Formalization Notes`, together with the all-$N \ge 1$ counterexample `Papers.arxiv_2504_10954.theorem1_part2_counterexample` and genuine positive tracking theorems under stabilizing conditions.
 
 ## Formalization Notes
 
-The notes below record three mathematical discrepancies identified while formalizing Irene Schimperna, Lea Bold, and Karl Worthmann, *"Offset-free Nonlinear MPC with Koopman-based Surrogate Models"* (`arXiv:2504.10954v1`), together with their Lean 4 counterexamples (verified under standard Lean axioms `propext`, `Classical.choice`, `Quot.sound`), standing-hypothesis non-vacuity witnesses, and sharp repaired/sufficient theorems.
+The notes below record three mathematical discrepancies identified while formalizing Irene Schimperna, Lea Bold, and Karl Worthmann, *"Offset-free Nonlinear MPC with Koopman-based Surrogate Models"* (`arXiv:2504.10954v2`), together with their Lean 4 counterexamples (verified under standard Lean axioms `propext`, `Classical.choice`, `Quot.sound`), standing-hypothesis non-vacuity witnesses, and sharp repaired/sufficient theorems.
 
 ---
 
 ### 1. Transpose Convention in the EDMD Normal-Equation Formula (Section 3.1, `arxiv_version.tex:201-206`)
 
-#### Source Location (`arXiv:2504.10954v1`)
+#### Source Location (`arXiv:2504.10954v2`)
 Section 3.1 (*EDMD for autonomous systems*), unnumbered displays on lines 197–206 of `arxiv_version.tex`:
 $$\Psi_X := [\Psi(x_1) \ \dots \ \Psi(x_d)] \quad \text{and} \quad \Psi_Y := [\Psi(y_1) \ \dots \ \Psi(y_d)],$$
 $$\widehat{K} = \operatorname{argmin}_{K \in \mathbb{R}^{(M+1)\times(M+1)}} \|K \Psi_X - \Psi_Y\|,$$
@@ -36,7 +38,7 @@ In `Papers/arxiv_2504_10954/KoopmanEDMD.lean`:
 
 ### 2. Frozen Control Subscript in Remark 2 Lifted Prediction (Section 4.1, `arxiv_version.tex:308`)
 
-#### Source Location (`arXiv:2504.10954v1`)
+#### Source Location (`arXiv:2504.10954v2`)
 Section 4.1 (*Case of known system equilibrium (ke)*), Remark 2, lines 305–309 of `arxiv_version.tex`:
 $$z(k) = \psi(x(k)), \qquad z(k+i+1) = \widehat{K}_{u(k)} z(k+i) + \hat{d}(k), \quad i \in [0:N-1].$$
 
@@ -52,9 +54,9 @@ In `Papers/arxiv_2504_10954/Observer.lean`:
 
 ---
 
-### 3. Refutation of Unconditional Steady-State Output Tracking in Theorem 1 (Section 4.2, `arxiv_version.tex:367-373`)
+### 3. Unconditional Steady-State Output Tracking in Theorem 1 (Section 4.2, `arxiv_version.tex:367-373`)
 
-#### Source Location (`arXiv:2504.10954v1`)
+#### Source Location (`arXiv:2504.10954v2`)
 Section 4.2 (*Case of unknown system equilibrium*), Theorem 1 (lines 367–373 of `arxiv_version.tex`):
 > **Theorem 1.** *Assume that $w$ is bounded and asymptotically constant, i.e. there exists $\bar{w}$ such that $\lim_{k \to \infty} w(k) = \bar{w}$. Then $\lim_{k \to \infty} x(k) - \tilde{x}(k) = 0$ and $\lim_{k \to \infty} \hat{d}(k) = \bar{w}$, where $\tilde{x}$ is defined in (6). Moreover, if the closed-loop system reaches an equilibrium with input $u_\infty$ and state $x_\infty$, then $r(x_\infty) = \bar{y}_\mathrm{c}$.*
 
@@ -71,32 +73,25 @@ However, the final conclusion $r(x_\infty) = \bar{y}_\mathrm{c}$ fails as litera
 In `Papers/arxiv_2504_10954/Observer.lean` and `Papers/arxiv_2504_10954/OffsetFreeMPC.lean`:
 - **Unconditional Observer Convergence (`Papers.arxiv_2504_10954.theorem1_observer_convergence`, `Papers.arxiv_2504_10954.theorem1_observer_convergence_rollout`, `Papers.arxiv_2504_10954.theorem1_bilinearEDMD_observer_convergence`)**: Proves boundedness of $w$, $\lim_{k \to \infty}(x(k) - \tilde{x}(k)) = 0$, and $\lim_{k \to \infty}\hat{d}(k) = \bar{w}$ unconditionally.
 - **Unconditional Augmented Steady-State Consistency (`Papers.arxiv_2504_10954.theorem1_augmented_equilibrium_of_tendsto`, `Papers.arxiv_2504_10954.theorem1_augmented_equilibrium_of_isSystemEquilibrium`)**: Proves $F(x_\infty, u_\infty) = x_\infty$, $\lim_{k \to \infty} w(k) = \bar{w}$, and $x_\infty = \widehat{F}(x_\infty, u_\infty) + \bar{w}$.
-- **All-$N \ge 1$ Disproof (`Papers.arxiv_2504_10954.theorem1_part2_counterexample`)**: Standard-Lean-axioms refutation for every horizon $N \ge 1$ verifying all standing and local hypotheses jointly on $F(x, u) = \widehat{F}(x, u) = x + x^2 u$ with $r(x_\infty) \neq \bar{y}_\mathrm{c}$.
-- **Linear $N = 1$ Disproof (`Papers.arxiv_2504_10954.theorem1_horizon_one_counterexample`)**: Standard-Lean-axioms refutation at $N = 1$ on $F(x, u) = x + u$.
+- **All-$N \ge 1$ Counterexample (`Papers.arxiv_2504_10954.theorem1_part2_counterexample`)**: Standard-Lean-axioms counterexample for every horizon $N \ge 1$ verifying all standing and local hypotheses jointly on $F(x, u) = \widehat{F}(x, u) = x + x^2 u$ (an exact SafEDMD surrogate on $\Psi(x) = (1, x, x^2)^\top$), $\mathbb{U} = [-2, 2]$, $\ell = \ell_\mathrm{r}$, $r = \mathrm{id}$, and $\bar{y}_\mathrm{c} = 1$, admitting an exact closed-loop execution of Algorithm 1 (`IsOffsetFreeMPCClosedLoop`) with unique feasible reference $(\bar{x}, \bar{u}) = (1, 0)$, unique optimal MPC control sequences $u^*_k(i) \equiv 0$, $u(k) \equiv 0 \in \mathrm{int}(\mathbb{U})$, $w(k) \equiv 0 \to 0$, and equilibrium convergence $(x(k), u(k)) \equiv (0, 0) \to (0, 0)$, yet $r(x_\infty) = 0 \neq 1 = \bar{y}_\mathrm{c}$.
+- **Linear $N = 1$ Counterexample (`Papers.arxiv_2504_10954.theorem1_horizon_one_counterexample`)**: Standard-Lean-axioms counterexample at $N = 1$ on the controllable 1D linear integrator $F(x, u) = x + u$.
 - **Standing-Hypothesis Non-Vacuity Witness (`Papers.arxiv_2504_10954.theorem1_part2_nonvacuity`)**: Shows all standing and local hypotheses of Theorem 1 hold jointly at $(x_\infty, u_\infty) = (1, 0)$ for $N = 2$ on `counterexampleSystem` (where $r(x_\infty) = 1 = \bar{y}_\mathrm{c}$ also holds).
 - **Valid Sufficient Positive Tracking Theorems (`Papers.arxiv_2504_10954.offsetFree_tracking_of_terminalConstraint`, `Papers.arxiv_2504_10954.offsetFree_tracking_scalar_linear_horizon_two`, `Papers.arxiv_2504_10954.offsetFree_tracking_scalar_damped_horizon_two`)**: Proves $x_\infty = \bar{x}$, $u_\infty = \bar{u}$, and $r(x_\infty) = \bar{y}_\mathrm{c}$ without tautological assumptions whenever either (a) a terminal equality constraint $x(N) = \bar{x}$ holds in eq. (7) (for general nonlinear plants and arbitrary $N \ge 1$ via Bellman shifting), or (b) $N = 2$ and $\widehat{F}(x, u) = a x + b u$ is a controllable non-degenerate scalar linear surrogate with $u_\infty \in \mathrm{int}(\mathbb{U})$.
-- **Omitted broken dependent claim**: The unconditional literal steady-state output equality $r(x_\infty) = \bar{y}_\mathrm{c}$ (`arxiv_version.tex:372-373`) without stabilizing terminal or controllability/horizon hypotheses (together with Remark 3's unqualified literal closed-loop reading for arbitrary $N \ge 1$) is omitted rather than conditionally wrapped.
+- **Omitted dependent claims**: The unconditional literal steady-state output equality $r(x_\infty) = \bar{y}_\mathrm{c}$ in the second sentence of Theorem 1 (`arxiv_version.tex:372-373`) without stabilizing terminal or controllability/horizon hypotheses, together with the unqualified known-equilibrium closed-loop steady-state convergence reading of Remark 3 (`arxiv_version.tex:375-377`) inherited from that literal claim, is omitted rather than conditionally wrapped. The sound reference-calculator specialization of Remark 3 (`Papers.arxiv_2504_10954.remark3_knownEquilibrium_specialization`), all unconditional observer and augmented-equilibrium conclusions of Theorem 1 (`theorem1_observer_convergence`, `theorem1_augmented_equilibrium_of_tendsto`), and the benchmark closed-loop instantiations are formalized.
 
 ## Source & Attribution
 
 - **Title**: *Offset-free Nonlinear MPC with Koopman-based Surrogate Models*
 - **Author(s)**: Irene Schimperna, Lea Bold, Karl Worthmann
 - **Copyright**: Copyright © 2025 Irene Schimperna, Lea Bold, Karl Worthmann (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.10954 (`arXiv:2504.10954v1`); arXiv eess.SY (2025)
+- **Source**: https://arxiv.org/abs/2504.10954 (`arXiv:2504.10954v2`); arXiv eess.SY (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
-## Refuted Key Results
-
-- **Theorem 1, second sentence — steady-state output tracking (`arxiv_version.tex:367-373`, `arXiv:2504.10954v1`)**: refuted in `Papers.arxiv_2504_10954.theorem1_part2_counterexample` (`Papers/arxiv_2504_10954/OffsetFreeMPC.lean`), which constructs for every prediction horizon $N \ge 1$ the smooth polynomial control-affine plant $F(x, u) = \widehat{F}(x, u) = x + x^2 u$ (an exact SafEDMD surrogate on $\Psi(x) = (1, x, x^2)^\top$), compact convex input constraint set $\mathbb{U} = [-2, 2]$, strictly positive-definite quadratic stage and steady-state costs $\ell = \ell_\mathrm{r}$, output map $r = \mathrm{id}$, and target equilibrium setpoint $\bar{y}_\mathrm{c} = 1$ (whose equilibrium $(1, 0)$ satisfies $0 \in \mathrm{int}(\mathbb{U})$), admitting an exact closed-loop execution of Algorithm 1 (`IsOffsetFreeMPCClosedLoop`) with unique feasible reference $(\bar{x}, \bar{u}) = (1, 0)$, unique optimal MPC control sequences $u^*_k(i) \equiv 0$, $u(k) \equiv 0 \in \mathrm{int}(\mathbb{U})$, bounded asymptotically constant modeling error $w(k) \equiv 0 \to 0$, and equilibrium convergence $(x(k), u(k)) \equiv (0, 0) \to (0, 0)$, yet $r(x_\infty) = 0 \neq 1 = \bar{y}_\mathrm{c}$. See `## Formalization Notes` (Section 3) for full details and genuine sufficient conditions (`Papers.arxiv_2504_10954.offsetFree_tracking_of_terminalConstraint` and `Papers.arxiv_2504_10954.offsetFree_tracking_scalar_linear_horizon_two`).
-- **Linear $N = 1$ refutation & standing-hypothesis non-vacuity (`arxiv_version.tex:367-373`, `arXiv:2504.10954v1`)**: `Papers.arxiv_2504_10954.theorem1_horizon_one_counterexample` proves that even for the controllable 1D linear integrator $F(x, u) = x + u$, horizon $N = 1$ without terminal cost/constraint fails to enforce $r(x_\infty) = \bar{y}_\mathrm{c}$; `Papers.arxiv_2504_10954.theorem1_part2_nonvacuity` proves that all standing and local hypotheses of Theorem 1 hold jointly at the non-zero equilibrium $(1, 0)$ for $N = 2$ (where $r(x_\infty) = 1 = \bar{y}_\mathrm{c}$ also holds). See `## Formalization Notes`.
-
-Downstream results not formalized (depend on refuted Theorem 1 part 2, `arxiv_version.tex:372-373`): the literal unconditional steady-state output equality $r(x_\infty) = \bar{y}_\mathrm{c}$ in the second sentence of Theorem 1 (`arxiv_version.tex:372-373`) for arbitrary horizon $N \ge 1$ without terminal cost/constraint or controllability hypotheses, together with the unqualified known-equilibrium closed-loop steady-state convergence reading of Remark 3 (`arxiv_version.tex:375-377`) inherited from that literal claim. The sound reference-calculator specialization of Remark 3 (`Papers.arxiv_2504_10954.remark3_knownEquilibrium_specialization`), all unconditional observer and augmented-equilibrium conclusions of Theorem 1 (`theorem1_observer_convergence`, `theorem1_augmented_equilibrium_of_tendsto`), and the benchmark closed-loop instantiations are formalized.
-
 ## Mathematical Scope
 
-All sound definitions, constructions, surrogate structures, observer identities, optimization problems, algorithm specifications, analytical benchmark theorems, and source-discrepancy counterexamples/repairs from `arXiv:2504.10954v1` are formalized in English under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+All sound definitions, constructions, surrogate structures, observer identities, optimization problems, algorithm specifications, analytical benchmark theorems, and source-discrepancy counterexamples/repairs from `arXiv:2504.10954v2` are formalized in English under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Shared Carriers & Core Definitions (`Papers/arxiv_2504_10954/Defs.lean`)**:
   - Canonical carriers reusing `Mathlib`, `TauCeti`, and `PaperLib`: `EuclideanSpace ℝ (Fin n)`, `Matrix.toQuadraticForm'` (`TauCeti.LinearAlgebra.Matrix.ToQuadraticForm`), `Matrix.toEuclideanLin`, `Matrix.frobeniusNormedAddCommGroup`, `BoundedContinuousFunction` ($C_b$), `ODE.controlAffineField` (`PaperLib.Analysis.ODE.ControlBarrier`), `_root_.rk4Step` (`PaperLib.NumericalAnalysis.TimeIntegration.RungeKuttaFour`), `Matrix.IsLeastSquaresSol` (`PaperLib.NumericalAnalysis.LinearAlgebra.LeastSquares`), and `Dynamics.IsMPCOptimalSeq` / `Dynamics.exists_isMPCOptimalSeq` (`PaperLib.Optimization.ModelPredictiveControl.Stability`).
@@ -118,7 +113,7 @@ All sound definitions, constructions, surrogate structures, observer identities,
 
 - **Offset-Free MPC, Reference Calculator & Theorem 1 Part 2 (`Papers/arxiv_2504_10954/OffsetFreeMPC.lean`)**:
   - Section 4.1 (eq. (7)) augmented MPC formulation and Weierstrass optimal-attainment theorem (`exists_isOptimalMPCSeq`, bridged via `Dynamics.exists_isMPCOptimalSeq`).
-  - Section 4.2 (eq. (8), Algorithm 1) reference calculator (`isOptimalReference_of_unique_feasible`), Remark 3 specialization (`remark3_knownEquilibrium_specialization`), unconditional steady-state augmented consistency (`theorem1_augmented_equilibrium_of_tendsto`), Theorem 1 part 2 refutations (`theorem1_part2_counterexample`, `theorem1_horizon_one_counterexample`, `theorem1_part2_nonvacuity`), Bellman-shift terminal tracking (`offsetFree_tracking_of_terminalConstraint`), $N = 2$ linear tracking (`offsetFree_tracking_scalar_linear_horizon_two`, `offsetFree_tracking_scalar_damped_horizon_two`), and SafEDMD origin exactness (`safEDMD_zero_modelingError_at_origin`).
+  - Section 4.2 (eq. (8), Algorithm 1) reference calculator (`isOptimalReference_of_unique_feasible`), Remark 3 specialization (`remark3_knownEquilibrium_specialization`), unconditional steady-state augmented consistency (`theorem1_augmented_equilibrium_of_tendsto`), Theorem 1 part 2 counterexamples (`theorem1_part2_counterexample`, `theorem1_horizon_one_counterexample`, `theorem1_part2_nonvacuity`), Bellman-shift terminal tracking (`offsetFree_tracking_of_terminalConstraint`), $N = 2$ linear tracking (`offsetFree_tracking_scalar_linear_horizon_two`, `offsetFree_tracking_scalar_damped_horizon_two`), and SafEDMD origin exactness (`safEDMD_zero_modelingError_at_origin`).
 
 - **Section 5.1 Van-der-Pol Benchmark (`Papers/arxiv_2504_10954/VanDerPol.lean`)**:
   - Continuous-time ODE (eq. (9)): `vanDerPolVectorField`, `isControlAffine_vanDerPolVectorField`, `continuous_vanDerPolVectorField`.
@@ -134,7 +129,7 @@ Empirical simulation plots in Section 5 (`vanDerPol_EDMDc_SafEDMD.pdf`, `fourTan
 
 ## Section-to-Module Mapping
 
-| Paper Section (`arXiv:2504.10954v1`) | Lean Module | Key Declarations |
+| Paper Section (`arXiv:2504.10954v2`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
 | Core Carriers & Shared Definitions (Secs. 1–5) | `Papers/arxiv_2504_10954/Defs.lean` | `inducedMatrixNorm`, `weightedQuadForm`, `IsStandardDictionary`, `IsObserverSequence`, `IsReferenceFeasible`, `IsOptimalMPCSeq`, `IsOffsetFreeMPCClosedLoop` |
 | Sections 1–3: Matrix Norms, Systems, Koopman & EDMD/SafEDMD (eqs. (1)–(5)) | `Papers/arxiv_2504_10954/KoopmanEDMD.lean` | `autonomousKoopman`, `edmdDomainKoopman`, `observableSpan`, `edmdKoopmanMatrix_least_squares_le`, `edmdPaperFormulaMatrix_ne_minimizer_counterexample`, `controlKoopmanMatrixOfBasis`, `bilinearEDMDSurrogate`, `safEDMD_preserves_origin_equilibrium` |

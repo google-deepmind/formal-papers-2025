@@ -18,7 +18,7 @@ public import PaperLib.Geometry.Convex.PseudoCone.Wulff
 # Pseudo-Conjugate Duality, Convexification, and Pseudo-Subdifferentials
 
 This module formalizes Section 2 of Rolf Schneider's *"Measure transport via
-pseudo-cones"* (`arXiv:2503.10449v1`) under standard Lean axioms:
+pseudo-cones"* (`arXiv:2503.10449v2`) under standard Lean axioms:
 
 - **Support–radial duality `(M1)`–`(M2)`**:
   `Papers.arxiv_2503_10449.absPseudoSupportFun_eq_sInf_omegaCone`,

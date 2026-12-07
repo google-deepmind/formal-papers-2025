@@ -1,5 +1,7 @@
 # Computing Radially-Symmetric Solutions of the Ultra-Relativistic Euler Equations with Entropy-Stable Discontinuous Galerkin Methods
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`Papers.arxiv_2508_21427`) of:
 
 - **Authors:** Ferdinand Thein, Hendrik Ranocha
@@ -83,7 +85,7 @@ In the smooth manufactured convergence test (`lines 1140–1150`), the wave spee
 - **Title**: *Computing Radially-Symmetric Solutions of the Ultra-Relativistic Euler Equations with Entropy-Stable Discontinuous Galerkin Methods*
 - **Author(s)**: Ferdinand Thein, Hendrik Ranocha
 - **Copyright**: Copyright © 2026 Ferdinand Thein, Hendrik Ranocha (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.21427 (`arXiv:2508.21427`); DOI: https://doi.org/10.1016/j.jcp.2026.114959; Journal of Computational Physics, vol. 561, 2026, p. 114959 (Rank #180)
+- **Source**: https://arxiv.org/abs/2508.21427 (`arXiv:2508.21427v2`); DOI: https://doi.org/10.1016/j.jcp.2026.114959; Journal of Computational Physics, vol. 561, 2026, p. 114959 (Rank #180)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

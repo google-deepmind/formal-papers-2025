@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2511.06156"
-  description: "Lean 4 formalization of \"A Note on Optimal Product Pricing\" (arXiv:2511.06156v1)."
+  description: "Lean 4 formalization of \"A Note on Optimal Product Pricing\" (arXiv:2511.06156v4)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2511.06156"
     source_category: "arxiv"
     arxiv: "2511.06156"
-    arxiv_version: "v1"
+    arxiv_version: "v4"
     venue: "arXiv math.OC (2026)"
 
 classification:

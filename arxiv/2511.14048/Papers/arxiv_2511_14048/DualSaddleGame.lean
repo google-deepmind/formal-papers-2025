@@ -19,7 +19,7 @@ public import Papers.arxiv_2511_14048.WassersteinGame
 This module formalizes the $\ell^1$ Kantorovich–Rubinstein dual saddle reformulation in Section 2
 (`eq:saddle`, lines 186–195) of Zifan Wang, Georgios Pantazis, Sergio Grammatico, Michael M.
 Zavlanos, and Karl H. Johansson, *Wasserstein Distributionally Robust Nash Equilibrium Seeking with
-Heterogeneous Data: A Lagrangian Approach* (`arXiv:2511.14048v1`), in Lean with standard axioms:
+Heterogeneous Data: A Lagrangian Approach* (`arXiv:2511.14048v2`), in Lean with standard axioms:
 
 - **Dual saddle objective and equilibrium**: `dualSaddleObj`, `dualSaddleObj_eq_wassersteinDualObj`,
   and `IsDualSaddleNE` using the exact $\ell^1$ ground norm `∑ j : Fin m, |ξ j - ξSample i k j|`.

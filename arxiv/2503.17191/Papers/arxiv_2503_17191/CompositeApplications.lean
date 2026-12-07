@@ -15,7 +15,7 @@ public import Papers.arxiv_2503_17191.CompatibleCompositeConstruction
 /-!
 # Distributive Laws from Compatible Composites and Applications
 
-Formalization of `\label{sec:composing}` (`mainmatter/composite-monad-cont.tex:41–84`) of Chris
+Formalization of Section 5 (`mainmatter/composite-monad-cont.tex:41–84`) of Chris
 Purdy and Stefania Damato, *"Distributive Laws of Monadic Containers"* (`arXiv:2503.17191v2`),
 extracting a monadic container distributive law from a compatible composite, establishing the
 bijection between compatible composites and distributive laws under the singleton position
@@ -40,7 +40,7 @@ augmentation.
   `(u, v)` formula without `[Subsingleton (C_S.B M_S.ι)]`.
 - `Papers.arxiv_2503_17191.zappaSzepMonoid`,
   `Papers.arxiv_2503_17191.zappaSzep_compatibleComposite_shape`: Zappa–Szép product monoid on
-  `A × B` induced by a matched pair of monoid actions via `\label{distr-law-to-composite}`
+  `A × B` induced by a matched pair of monoid actions via Proposition 5.2
   (`mainmatter/composite-monad-cont.tex:49`).
 - `Papers.arxiv_2503_17191.readerCompatibleComposite`,
   `Papers.arxiv_2503_17191.ofDistributiveLaw_readerDistrLaw`: compatible composite for the
@@ -49,8 +49,8 @@ augmentation.
   `Papers.arxiv_2503_17191.refinementSigmaUniverse`,
   `Papers.arxiv_2503_17191.refinementAugment`,
   `Papers.arxiv_2503_17191.refinementAugment_injective`,
-  `Papers.arxiv_2503_17191.refinementAugment_posEquiv`: refinement-type `Σ`-universe
-  augmentation (`\label{predicate-univ}` in `mainmatter/composite-monad-cont.tex:61–84`).
+  `Papers.arxiv_2503_17191.refinementAugmentPosEquiv`: refinement-type `Σ`-universe
+  augmentation (Example 5.5 in `mainmatter/composite-monad-cont.tex:61–84`).
 
 ## Formalization notes
 
@@ -61,7 +61,7 @@ subsingleton unit-position hypotheses `[Subsingleton (C_S.B M_S.ι)]` and
 `## Formalization Notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_17191
 
@@ -76,11 +76,13 @@ universe u
 section CompatibleToDistrLaw
 
 /-- Pack `C_S.Obj (C_T.Obj X)` into `(C_S.comp C_T).Obj X`. -/
+@[expose]
 def packComp {C_S C_T : PFunctor.{u, u}} (X : Type u) (w : C_S.Obj (C_T.Obj X)) :
     (C_S.comp C_T).Obj X :=
   .mk ⟨w.1, fun p ↦ (w.2 p).1⟩ (fun pq ↦ (w.2 pq.1).2 pq.2)
 
 /-- Unpack `(C_S.comp C_T).Obj X` into `C_S.Obj (C_T.Obj X)`. -/
+@[expose]
 def unpackComp {C_S C_T : PFunctor.{u, u}} (X : Type u) (z : (C_S.comp C_T).Obj X) :
     C_S.Obj (C_T.Obj X) :=
   .mk z.1.1 (fun p ↦ .mk (z.1.2 p) (fun q ↦ z.2 ⟨p, q⟩))
@@ -139,6 +141,7 @@ lemma middle_monad_law {C_S C_T : PFunctor.{u, u}}
 
 /-- Categorical morphism `M_S.toMonad.obj (M_T.toMonad.obj X) ⟶ c.toMonadicContainer.toMonad.obj X`
 packing a nested container object into a composite container object. -/
+@[expose]
 def packCompHom {C_S C_T : PFunctor.{u, u}}
     {M_S : MonadicContainer C_S} {M_T : MonadicContainer C_T}
     (_c : CompatibleComposite M_S M_T) (X : Type u) :
@@ -148,6 +151,7 @@ def packCompHom {C_S C_T : PFunctor.{u, u}}
 
 /-- Categorical morphism `c.toMonadicContainer.toMonad.obj X ⟶ M_S.toMonad.obj (M_T.toMonad.obj X)`
 unpacking a composite container object into a nested container object. -/
+@[expose]
 def unpackCompHom {C_S C_T : PFunctor.{u, u}}
     {M_S : MonadicContainer C_S} {M_T : MonadicContainer C_T}
     (_c : CompatibleComposite M_S M_T) (X : Type u) :
@@ -276,6 +280,7 @@ private lemma map_packComp_μ {C_S C_T : PFunctor.{u, u}}
 
 /-- Component of the Beck distributive law `M_T.toMonad ⋙ M_S.toMonad ⟶ M_S.toMonad ⋙ M_T.toMonad`
 induced by `c : CompatibleComposite M_S M_T` (`mainmatter/composite-monad-cont.tex:41–47`). -/
+@[expose]
 def compDistrHom {C_S C_T : PFunctor.{u, u}}
     {M_S : MonadicContainer C_S} {M_T : MonadicContainer C_T}
     (c : CompatibleComposite M_S M_T) (X : Type u) :
@@ -341,6 +346,7 @@ private lemma compDistrHom_mid {C_S C_T : PFunctor.{u, u}}
 
 /-- The Beck monad distributive law `M_T.toMonad ⋙ M_S.toMonad ⟶ M_S.toMonad ⋙ M_T.toMonad`
 induced by a compatible composite `c : CompatibleComposite M_S M_T`. -/
+@[expose]
 def catDistrLawOfCompatibleComposite {C_S C_T : PFunctor.{u, u}}
     {M_S : MonadicContainer C_S} {M_T : MonadicContainer C_T}
     (c : CompatibleComposite M_S M_T) :
@@ -454,6 +460,7 @@ Beck's convention) extracted from a compatible composite `c : CompatibleComposit
 shapes), assuming `[Subsingleton (C_S.B M_S.ι)]` and `[Subsingleton (C_T.B M_T.ι)]` (see
 `MonadicDistributiveLaw.ofCompatibleComposite_formula_counterexample` and
 `Papers/arxiv_2503_17191/README.md` `## Formalization Notes`). -/
+@[expose]
 def MonadicDistributiveLaw.ofCompatibleComposite {C_S C_T : PFunctor.{u, u}}
     {M_S : MonadicContainer C_S} {M_T : MonadicContainer C_T}
     (c : CompatibleComposite M_S M_T)
@@ -653,6 +660,7 @@ container distributive laws of `M_S` over `M_T` (`MonadicDistributiveLaw M_T M_S
 convention; `mainmatter/composite-monad-cont.tex:22`), assuming `[Subsingleton (C_S.B M_S.ι)]`
 and `[Subsingleton (C_T.B M_T.ι)]` (see `Papers/arxiv_2503_17191/README.md`
 `## Formalization Notes`). -/
+@[expose]
 def compatibleCompositeEquivDistributiveLaw {C_S C_T : PFunctor.{u, u}}
     (M_S : MonadicContainer C_S) (M_T : MonadicContainer C_T)
     [Subsingleton (C_S.B M_S.ι)] [Subsingleton (C_T.B M_T.ι)] :
@@ -1092,8 +1100,9 @@ end ReaderComposite
 section RefinementUniverse
 
 /-- Compatible composite of a `Σ`-universe `U` over the `Maybe` monadic container `(⊤ + ⊤) ◁ Tr`,
-constructed from `coprodDistrLaw U.toMonadicContainer PUnit.{u + 1}` (`\label{predicate-univ}` in
+constructed from `coprodDistrLaw U.toMonadicContainer PUnit.{u + 1}` (Example 5.5 in
 `mainmatter/composite-monad-cont.tex:61–80`). -/
+@[expose]
 def refinementCompatibleComposite {C : PFunctor.{u, u}} (U : SigmaUniverse C) :
     CompatibleComposite U.toMonadicContainer (coprodMonadicContainer PUnit.{u + 1}) :=
   CompatibleComposite.ofDistributiveLaw (coprodDistrLaw U.toMonadicContainer PUnit.{u + 1})
@@ -1427,7 +1436,7 @@ private lemma refinement_pr_right_inv {C : PFunctor.{u, u}} (U : SigmaUniverse C
   rw [happly]
 
 /-- The refinement-type `Σ`-universe on `C ∘ ((⊤ + ⊤) ◁ Tr)` augmenting a `Σ`-universe `U`
-(`\label{predicate-univ}` in `mainmatter/composite-monad-cont.tex:61–80`). -/
+(Example 5.5 in `mainmatter/composite-monad-cont.tex:61–80`). -/
 def refinementSigmaUniverse {C : PFunctor.{u, u}} (U : SigmaUniverse C) :
     SigmaUniverse (C.comp (coprodContainer PUnit.{u + 1})) where
   toMonadicContainer := (refinementCompatibleComposite U).toMonadicContainer
@@ -1449,6 +1458,7 @@ def refinementSigmaUniverse {C : PFunctor.{u, u}} (U : SigmaUniverse C) :
 
 /-- Canonical embedding of codes `s : C.A` of `U` into the refinement-type `Σ`-universe via the
 always-true predicate `λ_. inl ★` (`mainmatter/composite-monad-cont.tex:83`). -/
+@[expose]
 def refinementAugment {C : PFunctor.{u, u}} (_U : SigmaUniverse C) (s : C.A) :
     (C.comp (coprodContainer PUnit.{u + 1})).A :=
   ⟨s, fun _ ↦ .inl .unit⟩
@@ -1461,7 +1471,8 @@ theorem refinementAugment_injective {C : PFunctor.{u, u}} (U : SigmaUniverse C) 
 
 /-- The type decoded by `refinementAugment U s` is equivalent to the original type `C.B s`
 (`mainmatter/composite-monad-cont.tex:83`). -/
-def refinementAugment_posEquiv {C : PFunctor.{u, u}} (U : SigmaUniverse C) (s : C.A) :
+@[expose]
+def refinementAugmentPosEquiv {C : PFunctor.{u, u}} (U : SigmaUniverse C) (s : C.A) :
     (C.comp (coprodContainer PUnit.{u + 1})).B (refinementAugment U s) ≃ C.B s where
   toFun pq := pq.1
   invFun p := ⟨p, .unit⟩
@@ -1469,15 +1480,15 @@ def refinementAugment_posEquiv {C : PFunctor.{u, u}} (U : SigmaUniverse C) (s : 
   right_inv _ := rfl
 
 @[simp]
-lemma refinementAugment_posEquiv_apply {C : PFunctor.{u, u}} (U : SigmaUniverse C) (s : C.A)
+lemma refinementAugmentPosEquiv_apply {C : PFunctor.{u, u}} (U : SigmaUniverse C) (s : C.A)
     (pq : (C.comp (coprodContainer PUnit.{u + 1})).B (refinementAugment U s)) :
-    refinementAugment_posEquiv U s pq = pq.1 :=
+    refinementAugmentPosEquiv U s pq = pq.1 :=
   rfl
 
 @[simp]
-lemma refinementAugment_posEquiv_symm_apply {C : PFunctor.{u, u}} (U : SigmaUniverse C) (s : C.A)
+lemma refinementAugmentPosEquiv_symm_apply {C : PFunctor.{u, u}} (U : SigmaUniverse C) (s : C.A)
     (p : C.B s) :
-    (refinementAugment_posEquiv U s).symm p = ⟨p, .unit⟩ :=
+    (refinementAugmentPosEquiv U s).symm p = ⟨p, .unit⟩ :=
   rfl
 
 end RefinementUniverse

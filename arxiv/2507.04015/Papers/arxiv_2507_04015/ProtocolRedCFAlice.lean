@@ -13,7 +13,7 @@ module
 public import Papers.arxiv_2507_04015.ProtocolRedCF
 
 /-!
-# Lemma 1.7 Part 1: Dishonest Alice in Protocol 5 (`main.tex:575-583, 847-857`)
+# Lemma 1.8 Part 1: Dishonest Alice in Protocol 5 (`main.tex:575-583, 847-857`)
 
 Proves the exact cheating probability for dishonest Alice targeting `HEADS` (`0`, i.e., `false`) in
 Protocol 5 (`redRabinToCF P`):
@@ -1470,7 +1470,7 @@ private theorem redRabinToCF_aliceCheatingProb_ge (P : ROTProtocol) :
     rotAliceCheatingProb_le fun S₀ => by linarith [hbound S₀]
   linarith
 
-/-- Lemma 1.7 Part 1 (`lemma:LB`, `main.tex:575-583, 847-857`): dishonest Alice's cheating
+/-- Lemma 1.8 Part 1 (`lemma:LB`, `main.tex:575-583, 847-857`): dishonest Alice's cheating
 probability for `HEADS` (`0`) in Protocol 5 is `P_{A,0} = 1/2 + (1/2) P_A^*`. -/
 theorem redRabinToCF_aliceCheatingProb (P : ROTProtocol) :
     cfAliceCheatingProb (redRabinToCF P) false = 1 / 2 + (1 / 2) * rotAliceCheatingProb P :=

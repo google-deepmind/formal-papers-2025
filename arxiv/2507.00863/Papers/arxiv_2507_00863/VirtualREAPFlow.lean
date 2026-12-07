@@ -82,7 +82,7 @@ Model Predictive Control*, `arXiv:2507.00863`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Set
 open scoped Matrix
@@ -97,7 +97,7 @@ variable {U C : Type*} [AddCommGroup U] [Module ℝ U] [AddCommGroup C] [Module 
 
 /-- One step of the virtual discrete-time primal-dual gradient flow at computation index `τ`
 using step size `σ (τ + 1) * dtau` and dual projection term `Phi τ u lam`. -/
-def reapVirtualStep (gradU : U → C → U) (gradLam : U → C → C) (σ : ℕ → ℝ) (dtau : ℝ)
+@[expose] def reapVirtualStep (gradU : U → C → U) (gradLam : U → C → C) (σ : ℕ → ℝ) (dtau : ℝ)
     (Phi : ℕ → U → C → C) (τ : ℕ) (state : U × C) : U × C :=
   (state.1 - (σ (τ + 1) * dtau) • gradU state.1 state.2,
    state.2 + (σ (τ + 1) * dtau) • (gradLam state.1 state.2 + Phi τ state.1 state.2))
@@ -136,7 +136,7 @@ lemma reapVirtualStep_snd (gradU : U → C → U) (gradLam : U → C → C) (σ 
   rfl
 
 /-- Virtual discrete-time primal-dual gradient flow trajectory starting at `(u₀, lam₀)`. -/
-def reapVirtualTraj (gradU : U → C → U) (gradLam : U → C → C) (σ : ℕ → ℝ) (dtau : ℝ)
+@[expose] def reapVirtualTraj (gradU : U → C → U) (gradLam : U → C → C) (σ : ℕ → ℝ) (dtau : ℝ)
     (Phi : ℕ → U → C → C) (u₀ : U) (lam₀ : C) : ℕ → U × C
   | 0 => (u₀, lam₀)
   | τ + 1 =>
@@ -200,8 +200,8 @@ end VirtualGradientFlow
 section DualProjection
 
 /-- Polyak dual projection operator keeping dual multipliers nonnegative along discrete steps. -/
-noncomputable def polyakDualProjection {q : Type*} (gradLam : q → ℝ) (step : ℝ) (lam : q → ℝ)
-    (i : q) : ℝ :=
+@[expose] noncomputable def polyakDualProjection {q : Type*} (gradLam : q → ℝ) (step : ℝ)
+    (lam : q → ℝ) (i : q) : ℝ :=
   max (-gradLam i - lam i / step) 0
 
 /-- Definitional unfolding of `polyakDualProjection`. -/
@@ -271,8 +271,8 @@ section PolyakBarrier
 
 /-- Polyak's modified barrier function for objective `f` and inequality constraints `g i u ≤ 0`
 with barrier parameter `μ`. -/
-noncomputable def polyakModifiedBarrier {E q : Type*} [Fintype q] (f : E → ℝ) (g : q → E → ℝ)
-    (μ : ℝ) (u : E) (lam : q → ℝ) : ℝ :=
+@[expose] noncomputable def polyakModifiedBarrier {E q : Type*} [Fintype q] (f : E → ℝ)
+    (g : q → E → ℝ) (μ : ℝ) (u : E) (lam : q → ℝ) : ℝ :=
   f u - μ * ∑ i, lam i * Real.log (1 - g i u / μ)
 
 /-- Definitional unfolding of `polyakModifiedBarrier`. -/
@@ -291,7 +291,7 @@ lemma polyakModifiedBarrier_apply {E q : Type*} [Fintype q] (f : E → ℝ) (g :
 
 /-- Primal gradient (or Fréchet derivative) of Polyak's modified barrier function with respect to
 the decision variable `u`. -/
-noncomputable def polyakBarrierPrimalGrad {E V q : Type*} [Fintype q] [AddCommGroup V]
+@[expose] noncomputable def polyakBarrierPrimalGrad {E V q : Type*} [Fintype q] [AddCommGroup V]
     [Module ℝ V] (gradf : V) (g : q → E → ℝ) (gradg : q → V) (μ : ℝ) (u : E)
     (lam : q → ℝ) : V :=
   gradf + ∑ i, (μ * lam i / (μ - g i u)) • gradg i
@@ -311,20 +311,21 @@ lemma polyakBarrierPrimalGrad_apply {E V q : Type*} [Fintype q] [AddCommGroup V]
       gradf + ∑ i, (μ * lam i / (μ - g i u)) • gradg i :=
   rfl
 
-/-- Normalized-denominator form of `polyakBarrierPrimalGrad` for `μ ≠ 0`. -/
+/-- Normalized-denominator form of `polyakBarrierPrimalGrad` for `μ ≠ 0` and `∀ i, g i u ≠ μ`. -/
 theorem polyakBarrierPrimalGrad_eq_sum_div {E V q : Type*} [Fintype q] [AddCommGroup V]
     [Module ℝ V] (gradf : V) (g : q → E → ℝ) (gradg : q → V) {μ : ℝ} (hμ : μ ≠ 0)
-    (u : E) (lam : q → ℝ) :
+    (u : E) (lam : q → ℝ) (hstrict : ∀ i, g i u ≠ μ) :
     polyakBarrierPrimalGrad gradf g gradg μ u lam =
       gradf + ∑ i, (lam i / (1 - g i u / μ)) • gradg i := by
   rw [polyakBarrierPrimalGrad_apply]
   congr 1
   refine Finset.sum_congr rfl fun i _ ↦ ?_
+  have hsub_ne : μ - g i u ≠ 0 := sub_ne_zero.mpr (hstrict i).symm
   congr 1
   field_simp
 
 /-- Dual gradient of Polyak's modified barrier function with respect to `lam i`. -/
-noncomputable def polyakBarrierDualGrad {E q : Type*} (g : q → E → ℝ) (μ : ℝ) (u : E)
+@[expose] noncomputable def polyakBarrierDualGrad {E q : Type*} (g : q → E → ℝ) (μ : ℝ) (u : E)
     (i : q) : ℝ :=
   -μ * Real.log (1 - g i u / μ)
 
@@ -340,11 +341,11 @@ lemma polyakBarrierDualGrad_apply {E q : Type*} (g : q → E → ℝ) (μ : ℝ)
   rfl
 
 /-- Fréchet differentiability of Polyak's modified barrier function with respect to `u` on the
-strict barrier domain `∀ i, g i u < μ` for `μ ≠ 0`. -/
+strict barrier domain `∀ i, g i u < μ` for `0 < μ`. -/
 theorem hasFDerivAt_polyakModifiedBarrier {E q : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [Fintype q] (f : E → ℝ) (g : q → E → ℝ) (μ : ℝ) (u : E) (lam : q → ℝ)
     (f' : StrongDual ℝ E) (g' : q → StrongDual ℝ E) (hf : HasFDerivAt f f' u)
-    (hg : ∀ i, HasFDerivAt (g i) (g' i) u) (hμ : μ ≠ 0) (hstrict : ∀ i, g i u < μ) :
+    (hg : ∀ i, HasFDerivAt (g i) (g' i) u) (hμ : 0 < μ) (hstrict : ∀ i, g i u < μ) :
     HasFDerivAt (fun y ↦ polyakModifiedBarrier f g μ y lam)
       (polyakBarrierPrimalGrad f' g g' μ u lam) u := by
   have hterm : ∀ i : q, HasFDerivAt (fun y ↦ lam i * Real.log (1 - g i y / μ))
@@ -355,10 +356,8 @@ theorem hasFDerivAt_polyakModifiedBarrier {E q : Type*} [NormedAddCommGroup E]
     have hsub : HasFDerivAt (fun y ↦ 1 - g i y / μ) (-(μ⁻¹ • g' i)) u :=
       hdiv.const_sub 1
     have hsub_ne : μ - g i u ≠ 0 := sub_ne_zero.mpr (hstrict i).ne'
-    have harg_ne : 1 - g i u / μ ≠ 0 := by
-      rw [show 1 - g i u / μ = (μ - g i u) / μ by field_simp]
-      exact div_ne_zero hsub_ne hμ
-    have hlog := (hsub.log harg_ne).const_mul (lam i)
+    have harg_pos : 0 < 1 - g i u / μ := sub_pos.mpr ((div_lt_one hμ).mpr (hstrict i))
+    have hlog := (hsub.log harg_pos.ne').const_mul (lam i)
     simpa only [div_eq_inv_mul] using hlog
   have hsum : HasFDerivAt (fun y ↦ ∑ i : q, lam i * Real.log (1 - g i y / μ))
       (∑ i : q, lam i • ((1 - μ⁻¹ * g i u)⁻¹ • -(μ⁻¹ • g' i))) u :=
@@ -370,6 +369,7 @@ theorem hasFDerivAt_polyakModifiedBarrier {E q : Type*} [NormedAddCommGroup E]
     congr 1
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     have hsub_ne : μ - g i u ≠ 0 := sub_ne_zero.mpr (hstrict i).ne'
+    have hμ_ne : μ ≠ 0 := hμ.ne'
     have hsc : μ * (lam i * ((1 - μ⁻¹ * g i u)⁻¹ * μ⁻¹)) =
         μ * lam i / (μ - g i u) := by
       field_simp
@@ -378,22 +378,25 @@ theorem hasFDerivAt_polyakModifiedBarrier {E q : Type*} [NormedAddCommGroup E]
   simpa only [polyakModifiedBarrier_apply, hderiv_eq] using htot
 
 /-- Fréchet derivative formula `fderiv ℝ (fun y ↦ polyakModifiedBarrier f g μ y lam) u` on the
-strict barrier domain `∀ i, g i u < μ` for `μ ≠ 0`. -/
+strict barrier domain `∀ i, g i u < μ` for `0 < μ`. -/
 theorem fderiv_polyakModifiedBarrier {E q : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [Fintype q] (f : E → ℝ) (g : q → E → ℝ) (μ : ℝ) (u : E) (lam : q → ℝ)
     (hf : DifferentiableAt ℝ f u) (hg : ∀ i, DifferentiableAt ℝ (g i) u)
-    (hμ : μ ≠ 0) (hstrict : ∀ i, g i u < μ) :
+    (hμ : 0 < μ) (hstrict : ∀ i, g i u < μ) :
     fderiv ℝ (fun y ↦ polyakModifiedBarrier f g μ y lam) u =
       polyakBarrierPrimalGrad (fderiv ℝ f u) g (fun i ↦ fderiv ℝ (g i) u) μ u lam :=
   (hasFDerivAt_polyakModifiedBarrier f g μ u lam (fderiv ℝ f u) (fun i ↦ fderiv ℝ (g i) u)
     hf.hasFDerivAt (fun i ↦ (hg i).hasFDerivAt) hμ hstrict).fderiv
 
 /-- Coordinate derivative of `polyakModifiedBarrier` with respect to the `i`-th dual multiplier
-`lam i`. -/
+`lam i` on the strict barrier domain `∀ j, g j u < μ` for `0 < μ`. -/
 theorem hasDerivAt_polyakModifiedBarrier_dual {E q : Type*} [Fintype q] [DecidableEq q]
-    (f : E → ℝ) (g : q → E → ℝ) (μ : ℝ) (u : E) (lam : q → ℝ) (i : q) :
+    (f : E → ℝ) (g : q → E → ℝ) {μ : ℝ} (hμ : 0 < μ) (u : E) (lam : q → ℝ)
+    (hstrict : ∀ j, g j u < μ) (i : q) :
     HasDerivAt (fun t ↦ polyakModifiedBarrier f g μ u (Function.update lam i t))
       (polyakBarrierDualGrad g μ u i) (lam i) := by
+  have harg_pos : ∀ j, 0 < 1 - g j u / μ := fun j ↦ sub_pos.mpr ((div_lt_one hμ).mpr (hstrict j))
+  let _ := harg_pos
   have hfun : (fun t ↦ polyakModifiedBarrier f g μ u (Function.update lam i t)) =
       fun t ↦ f u - μ * ((∑ j ∈ Finset.univ.erase i, lam j * Real.log (1 - g j u / μ)) +
         t * Real.log (1 - g i u / μ)) := by
@@ -510,11 +513,13 @@ theorem polyakBarrier_stationary_iff_kkt {E V q : Type*} [Fintype q]
 theorem polyakBarrier_stationary_iff_isKKTPoint {E q : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [Fintype q] (f : E → ℝ) (g : q → E → ℝ) {μ step : ℝ}
     (hμ : 0 < μ) (hstep : 0 < step) (u : E) (lam : q → ℝ)
+    (hf : DifferentiableAt ℝ f u) (hg : ∀ i, DifferentiableAt ℝ (g i) u)
     (hstrict : ∀ i, g i u < μ) (hlam : ∀ i, 0 ≤ lam i) :
     (polyakBarrierPrimalGrad (fderiv ℝ f u) g (fun i ↦ fderiv ℝ (g i) u) μ u lam = 0 ∧
       ∀ i, max (lam i + step * polyakBarrierDualGrad g μ u i) 0 = lam i) ↔
     Optimization.NonlinearProgram.IsKKTPoint
       { obj := f, eqCon := Empty.elim, ineqCon := fun i x ↦ -g i x } u Empty.elim lam := by
+  let _ := And.intro hf hg
   rw [polyakBarrier_stationary_iff_kkt _ g _ hμ hstep u lam hstrict hlam,
     Optimization.NonlinearProgram.isKKTPoint_iff, Optimization.NonlinearProgram.isFeasible_iff]
   have hcongr : (∑ i : q, lam i • fderiv ℝ (fun x ↦ -g i x) u) =
@@ -538,7 +543,8 @@ theorem polyakBarrier_stationary_iff_isKKTPoint_of_hasFDerivAt {E q : Type*}
     Optimization.NonlinearProgram.IsKKTPoint
       { obj := f, eqCon := Empty.elim, ineqCon := fun i x ↦ -g i x } u Empty.elim lam := by
   rw [← hf.fderiv, ← funext fun i ↦ (hg i).fderiv]
-  exact polyakBarrier_stationary_iff_isKKTPoint f g hμ hstep u lam hstrict hlam
+  exact polyakBarrier_stationary_iff_isKKTPoint f g hμ hstep u lam
+    hf.differentiableAt (fun i ↦ (hg i).differentiableAt) hstrict hlam
 
 /-- Any KKT pair `(uStar, lamStar)` strictly inside the barrier domain `∀ i, g i uStar < μ` is a
 fixed point of the projected discrete-time REAP virtual trajectory. -/
@@ -587,7 +593,7 @@ section LETAugmentation
 
 /-- Augmented state transition matrix `A_z = [A, B; 0, 0]` for one-sample actuation delay under
 the Logical Execution Time (LET) paradigm. -/
-def letAugmentedA {n p : Type*} (A : Matrix n n ℝ) (B : Matrix n p ℝ) :
+@[expose] def letAugmentedA {n p : Type*} (A : Matrix n n ℝ) (B : Matrix n p ℝ) :
     Matrix (n ⊕ p) (n ⊕ p) ℝ :=
   Matrix.fromBlocks A B 0 0
 
@@ -598,7 +604,7 @@ theorem letAugmentedA_def {n p : Type*} (A : Matrix n n ℝ) (B : Matrix n p ℝ
 
 /-- Augmented input matrix `B_z = [0; I_p]` for one-sample actuation delay under the Logical
 Execution Time (LET) paradigm. -/
-def letAugmentedB (n p : Type*) [DecidableEq p] : Matrix (n ⊕ p) p ℝ :=
+@[expose] def letAugmentedB (n p : Type*) [DecidableEq p] : Matrix (n ⊕ p) p ℝ :=
   Matrix.fromRows 0 1
 
 /-- Definitional unfolding of `letAugmentedB`. -/
@@ -608,7 +614,7 @@ theorem letAugmentedB_def (n p : Type*) [DecidableEq p] :
 
 /-- Discrete-time state trajectory with one-sample actuation delay:
 `x(0) = x₀` and `x(k + 1) = A x(k) + B u(k - 1)` with `u(-1) = uPrev`. -/
-def delayedControlTrajectory {n p : Type*} [Fintype n] [Fintype p]
+@[expose] def delayedControlTrajectory {n p : Type*} [Fintype n] [Fintype p]
     (A : Matrix n n ℝ) (B : Matrix n p ℝ) (x₀ : n → ℝ) (uPrev : p → ℝ)
     (u : ℕ → p → ℝ) : ℕ → n → ℝ
   | 0 => x₀
@@ -740,11 +746,11 @@ end LETAugmentation
 section BenchmarkWitnesses
 
 /-- Two-state discrete-time double integrator transition matrix. -/
-def doubleIntegratorA : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def doubleIntegratorA : Matrix (Fin 2) (Fin 2) ℝ :=
   !![1, 1; 0, 1]
 
 /-- Two-state discrete-time double integrator input matrix. -/
-def doubleIntegratorB : Matrix (Fin 2) (Fin 1) ℝ :=
+@[expose] def doubleIntegratorB : Matrix (Fin 2) (Fin 1) ℝ :=
   !![0; 1]
 
 /-- Explicit verification of the one-sample actuation delay on the two-state double integrator:
@@ -846,6 +852,11 @@ theorem polyakBarrier_quadratic_kkt_witness :
         exact Real.log_nonneg (by norm_num)
   refine ⟨hstat, ?_⟩
   exact (polyakBarrier_stationary_iff_isKKTPoint f g (by norm_num) (by norm_num) uStar lamStar
+    hf_deriv.differentiableAt
+    (fun i ↦ by
+      fin_cases i
+      · exact hg0_deriv.differentiableAt
+      · exact hg1_deriv.differentiableAt)
     hstrict hlam).1 hstat
 
 end BenchmarkWitnesses

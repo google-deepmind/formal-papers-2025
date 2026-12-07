@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert C. Helling, "Bohmian Mechanics fails
-   to compute multi-time correlations", arXiv:2502.14449 (v1), https://arxiv.org/abs/2502.14449v1.
+   to compute multi-time correlations", arXiv:2502.14449 (v2), https://arxiv.org/abs/2502.14449v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Analysis.ODE.ScalarLinear
 /-!
 # Box GHZ Bohmian Flow Equivariance, Multi-Time Mermin No-Go, and Erratum #4
 
-Section 3 (`GHZbohm.tex`, L452–515, `arXiv:2502.14449v1`) constructive Bohmian trajectory flow on
+Section 3 (`GHZbohm.tex`, L452–515, `arXiv:2502.14449v2`) constructive Bohmian trajectory flow on
 `openBoxCube` for non-nodal equal-time intervals `[a, b] ⊂ (0, π / 9)`, equal-time equivariance
 from Schrödinger current conservation (`bohm_equivariance_boxGHZWavefunTime_equal_time`), the
 multi-time Mermin trajectory no-go theorem (`no_classical_trajectory_model_boxGHZ`), and the sharp
@@ -45,7 +45,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `GHZbohm.tex` (`arXiv:2502.14449v1`, Section 3, L452–515, Fig. 4–5): equal-time Bohmian
+* `GHZbohm.tex` (`arXiv:2502.14449v2`, Section 3, L452–515, Fig. 4–5): equal-time Bohmian
   equivariance on non-nodal box intervals, multi-time Mermin inequality, and `L458–463`.
 
 ## Formalization notes

@@ -16,6 +16,7 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Order.RelIso.Basic
 public import Mathlib.Topology.Algebra.InfiniteSum.Basic
 import Mathlib.InformationTheory.KullbackLeibler.KLFun
+import Mathlib.Topology.Algebra.InfiniteSum.Order
 
 /-!
 # Basic Definitions and Properties of Relative Divergence for Grading Functions
@@ -36,18 +37,18 @@ Lemma One (maximum of Shannon entropy on the simplex).
   finite chain.
 - `chainGeneralEntropy`: General Entropy $\mathcal{H}(F)\vert_c$ for unit null
   increments.
-- `intChainRelDiv`: Relative Divergence along a countable $\mathbb{Z}$-indexed
-  chain.
-- `chainRelDiv_add_const`, `chainRelDiv_const_mul`,
-  `chainGeneralEntropy_const_mul`, `chainGeneralEntropy_normalized`: shift,
-  scaling, and normalization laws.
+- `intChainRelDiv`, `intChainGeneralEntropy`: Relative Divergence and General
+  Entropy along a countable $\mathbb{Z}$-indexed chain.
+- `chainRelDiv_add_const`, `intChainRelDiv_add_const`, `chainRelDiv_const_mul`,
+  `intChainRelDiv_const_mul`, `chainGeneralEntropy_const_mul`,
+  `intChainGeneralEntropy_const_mul`, `intChainRelDiv_const_mul_unit`,
+  `chainGeneralEntropy_normalized`: shift, scaling, and normalization laws.
 - `shannonEntropy_le_log`, `shannonEntropy_eq_log_iff`: Lemma One (maximum
   value $\ln n$ of Shannon entropy, attained uniquely at $p_i = 1/n$).
 
 ## Source correspondence
 
-- Section 2 (`\label{Basics}`), Equations `(1)` (`\label{RDcountable}`) and
-  `(2)` (`\label{RD-Shannon}`), linearity properties 1--3, and Lemma One
+- Section 2, Equations `(1)` and `(2)`, linearity properties 1--3, and Lemma One
   in `MRDP_for_GFs_on_Posets.tex` (lines 53--116).
 -/
 
@@ -55,14 +56,14 @@ namespace Papers.arxiv_2510_04314
 
 open Finset Real
 
-@[expose] public section
+public section
 
 /-! ### Grading functions on preorders and chains -/
 
 /-- A real-valued function `F` on a preorder `W` is a grading function (GF) if it
 is strictly order-preserving (`StrictMono F`). On a linear order this is equivalent
 to order-comonotonicity `w < v ↔ F w < F v`. -/
-def IsGradingFunction {W : Type*} [Preorder W] (F : W → ℝ) : Prop :=
+@[expose] def IsGradingFunction {W : Type*} [Preorder W] (F : W → ℝ) : Prop :=
   StrictMono F
 
 theorem isGradingFunction_def {W : Type*} [Preorder W] (F : W → ℝ) :
@@ -96,6 +97,7 @@ theorem IsGradingFunction.comp_orderEmbedding {W₁ W₂ : Type*} [Preorder W₁
   hF.comp e.strictMono
 
 /-- The canonical indexing grading function `k ↦ (k : ℝ)` on `Fin (n + 1)`. -/
+@[expose]
 def natChainGF (n : ℕ) (k : Fin (n + 1)) : ℝ :=
   (k : ℝ)
 
@@ -114,6 +116,7 @@ theorem isGradingFunction_natChainGF (n : ℕ) :
 
 /-- The `k`-th step increment `F (c k.succ) - F (c k.castSucc)` of `F` along a
 finite chain `c : Fin (n + 1) ↪o W`. -/
+@[expose]
 def chainIncrement {W : Type*} [Preorder W] {n : ℕ}
     (F : W → ℝ) (c : Fin (n + 1) ↪o W) (k : Fin n) : ℝ :=
   F (c k.succ) - F (c k.castSucc)
@@ -159,6 +162,7 @@ theorem sum_chainIncrement {W : Type*} [Preorder W] {n : ℕ}
 
 /-- Relative Divergence $\mathcal{D}(F \Vert G)\vert_c$ of `F` from `G` along a
 finite chain `c : Fin (n + 1) ↪o W`. -/
+@[expose]
 noncomputable def chainRelDiv {W : Type*} [Preorder W] {n : ℕ}
     (F G : W → ℝ) (c : Fin (n + 1) ↪o W) : ℝ :=
   - ∑ k : Fin n, chainIncrement F c k *
@@ -173,6 +177,7 @@ theorem chainRelDiv_def {W : Type*} [Preorder W] {n : ℕ}
 
 /-- General Entropy $\mathcal{H}(F)\vert_c$ along a finite chain `c`, corresponding
 to unit null increments $g(e) = 1$ on every chain edge. -/
+@[expose]
 noncomputable def chainGeneralEntropy {W : Type*} [Preorder W] {n : ℕ}
     (F : W → ℝ) (c : Fin (n + 1) ↪o W) : ℝ :=
   - ∑ k : Fin n, chainIncrement F c k * Real.log (chainIncrement F c k)
@@ -192,6 +197,7 @@ theorem chainRelDiv_natChainGF_refl {n : ℕ} (F : Fin (n + 1) → ℝ) :
 
 /-- Relative Divergence along a countable $\mathbb{Z}$-indexed chain
 `w : ℤ ↪o W` (Equation `(1)` of the source). -/
+@[expose]
 noncomputable def intChainRelDiv {W : Type*} [Preorder W]
     (F G : W → ℝ) (w : ℤ ↪o W) : ℝ :=
   - ∑' k : ℤ, (F (w k) - F (w (k - 1))) *
@@ -203,6 +209,26 @@ theorem intChainRelDiv_def {W : Type*} [Preorder W]
       - ∑' k : ℤ, (F (w k) - F (w (k - 1))) *
           Real.log ((F (w k) - F (w (k - 1))) / (G (w k) - G (w (k - 1)))) :=
   rfl
+
+/-- General Entropy along a countable $\mathbb{Z}$-indexed chain `w : ℤ ↪o W`
+for unit null increments $g(e) = 1$. -/
+@[expose]
+noncomputable def intChainGeneralEntropy {W : Type*} [Preorder W]
+    (F : W → ℝ) (w : ℤ ↪o W) : ℝ :=
+  - ∑' k : ℤ, (F (w k) - F (w (k - 1))) * Real.log (F (w k) - F (w (k - 1)))
+
+theorem intChainGeneralEntropy_def {W : Type*} [Preorder W]
+    (F : W → ℝ) (w : ℤ ↪o W) :
+    intChainGeneralEntropy F w =
+      - ∑' k : ℤ, (F (w k) - F (w (k - 1))) * Real.log (F (w k) - F (w (k - 1))) :=
+  rfl
+
+/-- Along a $\mathbb{Z}$-indexed chain where `G` has unit increments, Relative
+Divergence equals `intChainGeneralEntropy`. -/
+theorem intChainRelDiv_eq_intChainGeneralEntropy {W : Type*} [Preorder W]
+    (F G : W → ℝ) (w : ℤ ↪o W) (hG : ∀ k : ℤ, G (w k) - G (w (k - 1)) = 1) :
+    intChainRelDiv F G w = intChainGeneralEntropy F w := by
+  simp [intChainRelDiv_def, intChainGeneralEntropy_def, hG]
 
 /-! ### Linearity, scaling, and normalization laws -/
 
@@ -265,7 +291,146 @@ theorem chainGeneralEntropy_const_mul {W : Type*} [Preorder W] {n : ℕ} {F : W 
     ← Finset.sum_mul, sum_chainIncrement]
   ring
 
+private lemma sum_Ioc_int_sub (u : ℤ → ℝ) (n : ℕ) :
+    ∑ k ∈ Finset.Ioc (-(n : ℤ)) (n : ℤ), (u k - u (k - 1)) = u n - u (-n) := by
+  induction n with
+  | zero => simp
+  | succ m ih =>
+      have hset : Finset.Ioc (-(↑(m + 1) : ℤ)) (↑(m + 1) : ℤ) =
+          insert (-(m : ℤ)) (insert ((m + 1 : ℕ) : ℤ) (Finset.Ioc (-(m : ℤ)) (m : ℤ))) := by
+        ext k
+        simp only [Finset.mem_Ioc, Finset.mem_insert, Nat.cast_add, Nat.cast_one]
+        omega
+      have hmem1 : -(m : ℤ) ∉ insert ((m + 1 : ℕ) : ℤ) (Finset.Ioc (-(m : ℤ)) (m : ℤ)) := by
+        simp only [Finset.mem_insert, Finset.mem_Ioc, Nat.cast_add, Nat.cast_one]
+        omega
+      have hmem2 : ((m + 1 : ℕ) : ℤ) ∉ Finset.Ioc (-(m : ℤ)) (m : ℤ) := by
+        simp only [Finset.mem_Ioc, Nat.cast_add, Nat.cast_one]
+        omega
+      rw [hset, Finset.sum_insert hmem1, Finset.sum_insert hmem2, ih]
+      push_cast
+      ring_nf
+
+private lemma hasSum_int_sub_of_strictMono {u : ℤ → ℝ} (hu : StrictMono u)
+    (hbdd_below : BddBelow (Set.range u)) (hbdd_above : BddAbove (Set.range u)) :
+    HasSum (fun k : ℤ ↦ u k - u (k - 1)) (sSup (Set.range u) - sInf (Set.range u)) := by
+  have hnonneg : ∀ k : ℤ, 0 ≤ u k - u (k - 1) := fun k ↦
+    sub_nonneg.mpr (hu (by omega : k - 1 < k)).le
+  have hle_bound : ∀ s : Finset ℤ,
+      ∑ k ∈ s, (u k - u (k - 1)) ≤ sSup (Set.range u) - sInf (Set.range u) := by
+    intro s
+    let N : ℕ := s.sup Int.natAbs + 1
+    have hs_sub : s ⊆ Finset.Ioc (-(N : ℤ)) (N : ℤ) := by
+      intro k hk
+      have hle : k.natAbs ≤ s.sup Int.natAbs := Finset.le_sup hk
+      simp only [Finset.mem_Ioc]
+      omega
+    have hsum_le : ∑ k ∈ s, (u k - u (k - 1)) ≤
+        ∑ k ∈ Finset.Ioc (-(N : ℤ)) (N : ℤ), (u k - u (k - 1)) :=
+      Finset.sum_le_sum_of_subset_of_nonneg hs_sub (fun k _ _ ↦ hnonneg k)
+    rw [sum_Ioc_int_sub] at hsum_le
+    have htop : u N ≤ sSup (Set.range u) := le_csSup hbdd_above ⟨N, rfl⟩
+    have hbot : sInf (Set.range u) ≤ u (-N) := csInf_le hbdd_below ⟨-N, rfl⟩
+    linarith
+  have hsumm : Summable (fun k : ℤ ↦ u k - u (k - 1)) :=
+    summable_of_sum_le hnonneg hle_bound
+  have hIoc_tendsto : Filter.Tendsto (fun n : ℕ ↦ Finset.Ioc (-(n : ℤ)) (n : ℤ))
+      Filter.atTop Filter.atTop := by
+    rw [Filter.tendsto_atTop_atTop]
+    intro s
+    refine ⟨s.sup Int.natAbs + 1, fun n hn k hk ↦ ?_⟩
+    have hle : k.natAbs ≤ s.sup Int.natAbs := Finset.le_sup hk
+    simp only [Finset.mem_Ioc]
+    omega
+  have htend_tsum : Filter.Tendsto (fun n : ℕ ↦ u n - u (-n)) Filter.atTop
+      (nhds (∑' k : ℤ, (u k - u (k - 1)))) := by
+    have ht := hsumm.hasSum.comp hIoc_tendsto
+    simp_rw [Function.comp_def, sum_Ioc_int_sub] at ht
+    exact ht
+  have htend_sup : Filter.Tendsto (fun n : ℕ ↦ u n) Filter.atTop (nhds (sSup (Set.range u))) := by
+    rw [Metric.tendsto_atTop]
+    intro ε hε
+    obtain ⟨y, ⟨k₀, rfl⟩, hy⟩ := (lt_csSup_iff hbdd_above (Set.range_nonempty u)).mp
+      (sub_lt_self (sSup (Set.range u)) hε)
+    refine ⟨k₀.toNat, fun n hn ↦ ?_⟩
+    have hk₀_le : k₀ ≤ (n : ℤ) := by omega
+    have h1 : u k₀ ≤ u n := hu.monotone hk₀_le
+    have h2 : u n ≤ sSup (Set.range u) := le_csSup hbdd_above ⟨n, rfl⟩
+    rw [Real.dist_eq, abs_of_nonpos (sub_nonpos.mpr h2)]
+    linarith
+  have htend_inf : Filter.Tendsto (fun n : ℕ ↦ u (-n)) Filter.atTop
+      (nhds (sInf (Set.range u))) := by
+    rw [Metric.tendsto_atTop]
+    intro ε hε
+    obtain ⟨y, ⟨k₁, rfl⟩, hy⟩ := (csInf_lt_iff hbdd_below (Set.range_nonempty u)).mp
+      (lt_add_of_pos_right (sInf (Set.range u)) hε)
+    refine ⟨(-k₁).toNat, fun n hn ↦ ?_⟩
+    have hn_le : -(n : ℤ) ≤ k₁ := by omega
+    have h1 : u (-n) ≤ u k₁ := hu.monotone hn_le
+    have h2 : sInf (Set.range u) ≤ u (-n) := csInf_le hbdd_below ⟨-n, rfl⟩
+    rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr h2)]
+    linarith
+  have heq : ∑' k : ℤ, (u k - u (k - 1)) = sSup (Set.range u) - sInf (Set.range u) :=
+    tendsto_nhds_unique htend_tsum (htend_sup.sub htend_inf)
+  rw [← heq]
+  exact hsumm.hasSum
+
+/-- Property 3 ($\mathbb{Z}$-indexed chain): scaling `F` by `c > 0` while keeping unit null
+increments satisfies $\mathcal{H}(cF) = c\mathcal{H}(F) - (M - m)c\ln c$, where
+$m = \inf_{k \in \mathbb{Z}} F(w_k)$ and $M = \sup_{k \in \mathbb{Z}} F(w_k)$. -/
+theorem intChainGeneralEntropy_const_mul {W : Type*} [Preorder W] {F : W → ℝ}
+    (hF : IsGradingFunction F) (w : ℤ ↪o W)
+    (hbdd_below : BddBelow (Set.range (F ∘ w)))
+    (hbdd_above : BddAbove (Set.range (F ∘ w)))
+    (hsumm : Summable fun k : ℤ ↦
+      (F (w k) - F (w (k - 1))) * Real.log (F (w k) - F (w (k - 1))))
+    {c : ℝ} (hc : 0 < c) :
+    intChainGeneralEntropy (fun x ↦ c * F x) w =
+      c * intChainGeneralEntropy F w -
+        (sSup (Set.range (F ∘ w)) - sInf (Set.range (F ∘ w))) * c * Real.log c := by
+  have hhasSum : HasSum (fun k : ℤ ↦ F (w k) - F (w (k - 1)))
+      (sSup (Set.range (F ∘ w)) - sInf (Set.range (F ∘ w))) :=
+    hasSum_int_sub_of_strictMono (hF.comp w.strictMono) hbdd_below hbdd_above
+  have hterm : ∀ k : ℤ,
+      (c * F (w k) - c * F (w (k - 1))) * Real.log (c * F (w k) - c * F (w (k - 1))) =
+        c * ((F (w k) - F (w (k - 1))) * Real.log (F (w k) - F (w (k - 1)))) +
+          (F (w k) - F (w (k - 1))) * (c * Real.log c) := by
+    intro k
+    have hk : 0 < F (w k) - F (w (k - 1)) :=
+      sub_pos.mpr (hF (w.strictMono (by omega : k - 1 < k)))
+    have hinc : c * F (w k) - c * F (w (k - 1)) = c * (F (w k) - F (w (k - 1))) := by ring
+    rw [hinc, Real.log_mul hc.ne' hk.ne']
+    ring
+  have hs1 : Summable fun k : ℤ ↦
+      c * ((F (w k) - F (w (k - 1))) * Real.log (F (w k) - F (w (k - 1)))) :=
+    hsumm.mul_left c
+  have hs2 : Summable fun k : ℤ ↦ (F (w k) - F (w (k - 1))) * (c * Real.log c) :=
+    hhasSum.summable.mul_right (c * Real.log c)
+  rw [intChainGeneralEntropy_def, intChainGeneralEntropy_def]
+  simp_rw [hterm]
+  rw [hs1.tsum_add hs2, tsum_mul_left, tsum_mul_right, hhasSum.tsum_eq]
+  ring
+
+/-- Property 3 ($\mathbb{Z}$-indexed chain, Relative Divergence form): for any null
+grading function `G` with unit increments along `w`, scaling `F` by `c > 0` satisfies
+$\mathcal{D}(cF \Vert G)\vert_w = c\mathcal{D}(F \Vert G)\vert_w - (M - m)c\ln c$. -/
+theorem intChainRelDiv_const_mul_unit {W : Type*} [Preorder W] {F G : W → ℝ}
+    (hF : IsGradingFunction F) (w : ℤ ↪o W)
+    (hG : ∀ k : ℤ, G (w k) - G (w (k - 1)) = 1)
+    (hbdd_below : BddBelow (Set.range (F ∘ w)))
+    (hbdd_above : BddAbove (Set.range (F ∘ w)))
+    (hsumm : Summable fun k : ℤ ↦
+      (F (w k) - F (w (k - 1))) * Real.log (F (w k) - F (w (k - 1))))
+    {c : ℝ} (hc : 0 < c) :
+    intChainRelDiv (fun x ↦ c * F x) G w =
+      c * intChainRelDiv F G w -
+        (sSup (Set.range (F ∘ w)) - sInf (Set.range (F ∘ w))) * c * Real.log c := by
+  rw [intChainRelDiv_eq_intChainGeneralEntropy _ G w hG,
+    intChainRelDiv_eq_intChainGeneralEntropy F G w hG]
+  exact intChainGeneralEntropy_const_mul hF w hbdd_below hbdd_above hsumm hc
+
 /-- Normalized grading function $\hat{F}(w) = (F(w) - m) / (M - m)$ on `[m, M]`. -/
+@[expose]
 noncomputable def normalizedGF {W : Type*} (m M : ℝ) (F : W → ℝ) (w : W) : ℝ :=
   (F w - m) / (M - m)
 

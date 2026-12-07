@@ -16,7 +16,7 @@ public import Papers.arxiv_2502_04208.MixtureSupermartingale
 # Coordinate-Density Sufficiency Model and One-Sided Test Supermartingales
 
 This module formalizes the elementary conditional-density and Neyman–Fisher sufficiency model of
-Grünwald and Koolen (`arXiv:2502.04208v1`, Section 2, Equation (4), Lemma 3, and Theorem 4) and
+Grünwald and Koolen (`arXiv:2502.04208v2`, Section 2, Equation (4), Lemma 3, and Theorem 4) and
 constructs a continuous Gaussian non-vacuity witness under standard Lean axioms:
 
 1. **Elementary conditional-density and Neyman–Fisher factorization model**: `prefixObs`,
@@ -59,7 +59,7 @@ constructs a continuous Gaussian non-vacuity witness under standard Lean axioms:
 
 ## Source correspondence
 
-From `arxivsubmission.tex` (`arXiv:2502.04208v1`):
+From `arxivsubmission.tex` (`arXiv:2502.04208v2`):
 
 - `\label{eq:sufficiency}` (Section 2, Eq. (4)): `HasNeymanFisherSufficiency`.
 - `\label{eq:suffcons}` and `\label{lem:main}` (Section 2, Eq. (7) and Lemma 3):

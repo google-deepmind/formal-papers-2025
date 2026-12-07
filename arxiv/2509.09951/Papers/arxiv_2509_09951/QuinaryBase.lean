@@ -48,7 +48,7 @@ optimal $p$-ary cyclic codes* by Mengen Fang, Lanqiang Li, Fuyin Tian, and Li Li
 ## Source correspondence
 
 * `Fang_Mengen.tex` (`arXiv:2509.09951v1`), Section 4,
-  Eq. `\eqref{eq:4.2}`, Lemma 4.1, and Theorem 4.2.
+  $\mu(\pm 2)$ display (`Fang_Mengen.tex:420–426`), Lemma 4.1, and Theorem 4.2.
 
 ## Formalization notes
 
@@ -279,7 +279,7 @@ theorem theorem_4_2_quinary_optimal_iff {E : Type*} [Field E] [Fintype E] [Decid
     (ht_not_cs : (t : ZMod (5 ^ m - 1)) ∉
       cyclotomicCoset (5 ^ m - 1) 5 (((5 ^ m + 1) / 2 : ℕ) : ZMod (5 ^ m - 1)))
     (hct_card : #(cyclotomicCoset (5 ^ m - 1) 5 (t : ZMod (5 ^ m - 1))) = m) :
-    let _ : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
+    (let _ : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
     let s : ZMod (5 ^ m - 1) := (((5 ^ m + 1) / 2 : ℕ) : ZMod (5 ^ m - 1))
     let C := cyclicCodeOfZeroSet (p := 5) β {0, s, (t : ZMod (5 ^ m - 1))}
     (Module.finrank (ZMod 5) C = 5 ^ m - 2 * m - 2 ∧
@@ -290,7 +290,7 @@ theorem theorem_4_2_quinary_optimal_iff {E : Type*} [Field E] [Fintype E] [Decid
     (∀ x : E, x ≠ 0 → quadraticChar E x = 1 → quadraticChar E (x + 3) = -1 →
       x ^ t + (x + 3) ^ t + 3 ≠ 0) ∧
     (∀ x : E, x ≠ 0 → quadraticChar E x = -1 → quadraticChar E (x - 3) = -1 →
-      x ^ t + (-1 : E) ^ t * (x - 3) ^ t + 3 ≠ 0) := by
+      x ^ t + (-1 : E) ^ t * (x - 3) ^ t + 3 ≠ 0)) := by
   classical
   intro _ s C
   have hP5 : 5 ≤ 5 ^ m := le_trans (by omega) (Nat.le_self_pow (by omega) 5)

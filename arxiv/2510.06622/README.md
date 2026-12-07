@@ -1,13 +1,14 @@
 # $\alpha$-leakage Interpretation of Rényi Capacity (`arXiv:2510.06622v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ni Ding, Farhad Farokhi, Tao Guo, Yinfei Xu, and Xiang Zhang,
 *"$\alpha$-leakage Interpretation of Rényi Capacity"* (`arXiv:2510.06622v1`), proved entirely
 under standard Lean axioms. All sound results in Sections I–IV are proved in full, while
 Proposition 1 (`prop:PML`, `itw_arxiv.tex:319-324`) is formally refuted for every finite order
 $\alpha \in [0, \infty)$ under all standing hypotheses (with exact characterization across
 $\alpha \in [0, \infty]$) and literal discrepancies in Equation (9) and Remark 2 are
-counterexampled and amended; see [Refuted Key Results](#refuted-key-results) and
-`## Formalization Notes`.
+counterexampled and amended; see `## Formalization Notes`.
 
 ## Scope
 
@@ -26,36 +27,11 @@ bridging to `InformationTheory.renyiDiv`, `InformationTheory.sibsonMutualInfo`, 
   Proposition 2 `prop:XentropyDecompose`), and Section IV-C (Theorem 1 `theo:BA`, Rényi capacity
   max–max and max–min characterizations, simplex attainment, and monotone convergence with
   $O(1/t)$ KL-Lyapunov rate of the generalized Blahut–Arimoto alternating maximization algorithm).
-- **Refuted key result and repaired discrepancies**: Proposition 1 (`prop:PML`,
+- **Discrepancies and repaired formulations**: Proposition 1 (`prop:PML`,
   `itw_arxiv.tex:319-324`) is formally disproved for every finite order $\alpha \in [0, \infty)$
   under all standing hypotheses (while the $\alpha = \infty$ case holds and the finite-order
   supremum is characterized). Literal discrepancies in Equation (9) (`eq:FmeanAlphaLeak`) and
-  Remark 2 are formally counterexampled and amended. See `## Formalization Notes` and
-  [Refuted Key Results](#refuted-key-results) below.
-
-## Refuted Key Results
-
-- **Proposition 1 (`prop:PML`, `itw_arxiv.tex:319-324`, `arXiv:2510.06622v1`)**: Claims
-  $\sup_{P_{U|X}} \mathcal{L}_\alpha(U \to y) = D_\alpha(P_{X|Y=y} \| P_X)$ for all
-  $\alpha \in [0, \infty)$. Refuted for every finite $\alpha \in [0, \infty)$ under all standing
-  hypotheses by `Papers.arxiv_2510_06622.not_prop_PML_finite` and
-  `Papers.arxiv_2510_06622.not_prop_PML_sSup_eq` (with explicit witness
-  `Papers.arxiv_2510_06622.exists_elemLeakage_gt_pmfRenyiDiv` and standing-hypothesis
-  non-vacuity witness `Papers.arxiv_2510_06622.prop_PML_standing_hypotheses_nonempty`); see
-  `## Formalization Notes`. At $\alpha = \infty$, the equality holds and is proved by
-  `Papers.arxiv_2510_06622.elemLeakageTop_attr_le_pmfMaxDiv` and
-  `Papers.arxiv_2510_06622.exists_elemLeakageTop_attr_eq_pmfMaxDiv`; for $\alpha \in (1, \infty)$,
-  the exact supremum is $\frac{\alpha}{\alpha - 1} D_\infty(P_{X|Y=y} \| P_X)$
-  (`Papers.arxiv_2510_06622.elemLeakage_attr_le_scaled_pmfMaxDiv`,
-  `Papers.arxiv_2510_06622.exists_elemLeakage_attr_gt_of_lt_scaled_pmfMaxDiv`); and for every
-  $\alpha \in [0, 1]$, $\mathcal{L}_\alpha(U \to y)$ can be unbounded above over finite attribute
-  alphabets (`Papers.arxiv_2510_06622.exists_elemLeakage_attr_gt_of_le_one`).
-  - Downstream results depending on refuted Proposition 1: None — no downstream theorems or
-    propositions are omitted (all theorems and propositions in Sections III and IV are independent
-    of Proposition 1 and are formalized in full; the literal inequality in Remark 2 is
-    independently refuted by `Papers.arxiv_2510_06622.not_forall_arimoto_le_sibson` and amended
-    via `Papers.arxiv_2510_06622.pmfArimotoMutualInfo_one_le_pmfSibsonMutualInfo` and
-    `Papers.arxiv_2510_06622.pmfArimotoMutualInfo_attr_le_renyiCapacity`).
+  Remark 2 are formally counterexampled and amended. See `## Formalization Notes` below.
 
 ## Module Map
 
@@ -78,7 +54,7 @@ This document records mathematical discrepancies identified in the compiled LaTe
 and Xiang Zhang, *"$\alpha$-leakage Interpretation of Rényi Capacity"* (`arXiv:2510.06622v1`),
 together with Lean 4 counterexamples and adjusted formulations proved under standard Lean axioms.
 
-### 1. Proposition 1 (`prop:PML`, `itw_arxiv.tex:319-324`, `arXiv:2510.06622v1`) — Refuted for Finite $\alpha \in [0, \infty)$
+### 1. Proposition 1 (`prop:PML`, `itw_arxiv.tex:319-324`, `arXiv:2510.06622v1`) — Counterexampled for Finite $\alpha \in [0, \infty)$
 
 **Compiled statement.** Proposition 1 (`itw_arxiv.tex:319-324`) states that for a given input
 distribution $P_X$, channel $P_{Y|X}$, output realization $y$, and Markov chain
@@ -119,6 +95,13 @@ behavior of $\sup_{P_{U|X}} \mathcal{L}_\alpha(U \to y)$ over all finite attribu
   `Papers.arxiv_2510_06622.exists_elemLeakage_attr_gt_of_lt_scaled_pmfMaxDiv`).
 - For every $\alpha \in [0, 1]$, $\mathcal{L}_\alpha(U \to y)$ can be unbounded above over finite
   attribute alphabets (`Papers.arxiv_2510_06622.exists_elemLeakage_attr_gt_of_le_one`).
+
+**Downstream results.** No downstream theorems or propositions are omitted (all theorems and
+propositions in Sections III and IV are independent of Proposition 1 and are formalized in full;
+the literal inequality in Remark 2 is independently refuted by
+`Papers.arxiv_2510_06622.not_forall_arimoto_le_sibson` and amended via
+`Papers.arxiv_2510_06622.pmfArimotoMutualInfo_one_le_pmfSibsonMutualInfo` and
+`Papers.arxiv_2510_06622.pmfArimotoMutualInfo_attr_le_renyiCapacity`).
 
 ### 2. Equation (9) (`eq:FmeanAlphaLeak`, `itw_arxiv.tex:282-285`, `arXiv:2510.06622v1`) — Sign Inversion in $\tilde{f}$-Mean Exponent
 

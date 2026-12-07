@@ -19,9 +19,10 @@ public import Papers.arxiv_2508_08062.Defs
 # Preliminaries, LP Duality, and Dual Bound-Cone Characterization
 
 Formalization of the variational preliminaries, LP duality derivation, and dual bound-cone
-characterization from Section 2, Remark `\ref{remark-lambda}`, and Supplementary Material
-`\label{appen:Lambda}` of Zhou–Cipolla–Vuong, *"Anderson Accelerated Primal-Dual Hybrid Gradient
-for solving LP"* (`arXiv:2508.08062`, dated 2026-07-10):
+characterization from Section 2, Remark 1 (`INFORMS-IJOC-Template.tex:383–386`), and
+Supplementary Material Section 0.1 (`INFORMS-IJOC-Template.tex:1325–1491`) of Zhou–Cipolla–Vuong,
+*"Anderson Accelerated Primal-Dual Hybrid Gradient for solving LP"* (`arXiv:2508.08062`, dated
+2026-07-10):
 
 1. **Variational and metric preliminaries**: Hilbert projection distance and non-expansiveness,
    orthant normal-cone orthogonality, unit-step proximal–subgradient equivalence, indicator
@@ -63,11 +64,11 @@ for solving LP"* (`arXiv:2508.08062`, dated 2026-07-10):
 
 Anchored to `INFORMS-IJOC-Template.tex` (`arXiv:2508.08062`, dated
 2026-07-10):
-- Section `\label{se:Prelimi}` (lines 169–239): Def `\ref{de:projection}`,
-  Def `\ref{de:subgradient}`, Lemma `\ref{le:subgrad-prox}`, Def `\ref{de:conjugate-function}`,
-  Def `\ref{def:quasi-fejer}`, Lemma `\ref{le:strong-con}`.
-- Section `\label{se:problem-satement}` (lines 241–309), Remark `\ref{remark-lambda}` (lines
-  383–386), and Supplementary Material `\label{appen:Lambda}` (lines 1325–1491).
+- Section 2 (`INFORMS-IJOC-Template.tex:169–239`): Definition 1, Definition 3, Lemma 1,
+  Definition 4, Definition 5, Lemma 2.
+- Section 2.1 (`INFORMS-IJOC-Template.tex:241–309`), Remark 1
+  (`INFORMS-IJOC-Template.tex:383–386`), and Supplementary Material Section 0.1
+  (`INFORMS-IJOC-Template.tex:1325–1491`).
 
 ## Formalization Notes
 

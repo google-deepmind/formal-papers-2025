@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaia Marangon, Antonio Ponno, Lorenzo
    Zanelli, "From Klein-Gordon-Wave to Schrödinger-Wave: a Normal Form Approach",
-   arXiv:2504.20576 (v1), https://arxiv.org/abs/2504.20576, DOI:
+   arXiv:2504.20576 (v2), https://arxiv.org/abs/2504.20576, DOI:
    https://doi.org/10.1088/1751-8121/ae31c4. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import TauCeti.Analysis.PDE.FundamentalSolution.Euclidean.Distribution
 This module formalizes the first-order truncated Birkhoff normal-form Hamiltonian dynamics, the
 gauge and slow-time reductions to the Schrödinger--Wave (SW) PDE system, and the three-dimensional
 radiative decomposition into the Schrödinger--Poisson (SP) equation plus a causal retarded wave
-potential under standard Lean axioms (`arXiv:2504.20576v1`, Marangon, Ponno, and Zanelli):
+potential under standard Lean axioms (`arXiv:2504.20576v2`, Marangon, Ponno, and Zanelli):
 
 1. **First-order truncated normal form Hamiltonian `\widetilde{H}_{(1)} = H_0 + ε Z_1`**:
    explicit integral representation `kgwTruncHam1_eq_explicit`, variational gradient
@@ -68,7 +68,7 @@ potential under standard Lean axioms (`arXiv:2504.20576v1`, Marangon, Ponno, and
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2504.20576v1`):
+Corresponds to `main.tex` (`arXiv:2504.20576v2`):
 - Subsection 3.1 (`\label{sec:firstHamEq}`, `\label{sec:SWtoSP}`,
   `\eqref{eq:KGW_firstOrdHamEquas}`, `\eqref{eq:SWvarphi}`, lines 484--541): first-order truncated
   normal form Hamiltonian, Birkhoff Hamilton equations, gauge removal and slow-time SW reduction,
@@ -76,7 +76,7 @@ Corresponds to `main.tex` (`arXiv:2504.20576v1`):
 
 ## Formalization notes
 
-In `arXiv:2504.20576v1`, Subsection 3.1 (`main.tex`, line 497), the rightmost expanded expression
+In `arXiv:2504.20576v2`, Subsection 3.1 (`main.tex`, line 497), the rightmost expanded expression
 in the conjugate Hamilton equation `i ∂_τ ψ* = -δH̃_{(1)}/δψ = ψ* + ε [-(1/2) Δψ* + ϕ ψ*]` omits
 the overall minus sign from `-δH̃_{(1)}/δψ`: taking the complex conjugate of
 `i ∂_τ ψ = ψ + ε [-(1/2) Δψ + ϕ ψ]` yields `i ∂_τ ψ* = -(ψ* + ε [-(1/2) Δψ* + ϕ ψ*])`. See

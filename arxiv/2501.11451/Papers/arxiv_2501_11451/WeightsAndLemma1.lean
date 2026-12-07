@@ -81,7 +81,7 @@ theorem kappa_le_sqrt_two (φ : ℝ) : kappa φ ≤ Real.sqrt 2 := by
 
 theorem rayWeight_neg (d : Discretization) (φ t : ℝ) :
     rayWeight d φ (-t) = rayWeight d φ t := by
-  simp only [rayWeight_def, abs_neg]
+  simp only [rayWeight_def d, abs_neg]
 
 theorem rayWeight_nonneg (d : Discretization) (φ t : ℝ) : 0 ≤ rayWeight d φ t := by
   have hdx := d.δx_pos

@@ -18,6 +18,7 @@ public import Papers.arxiv_2506_11468.MainResults
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.InnerProductSpace.Calculus
+import Papers.arxiv_2506_11468.Tikhonov
 
 /-!
 # Open-Loop Problem 1.1 Fails for Feedback Solutions When `ε ≠ 0`
@@ -43,14 +44,14 @@ sufficiently small `ε ∈ [-ε₀, ε₀] \ {0}`) under standard Lean axioms
 ## Source correspondence
 
 Cites `LQSNDGBGFT.tex` (`arXiv:2506.11468v1`):
-* Problem 1 (`\label{twonash}`, lines 96–102): open-loop `IsTwoTeamNashEquilibrium`.
-* Proposition 2.1 (`\label{4-4}`–`\label{4-5}`, lines 204–262) & Theorem 2.1 (`\label{4-8}`,
+* Problem 1.1 (`LQSNDGBGFT.tex:96–102`): open-loop `IsTwoTeamNashEquilibrium`.
+* Proposition 2.1 (Eq. (6)–Eq. (7), lines 204–262) & Theorem 2.1 (Eq. (10),
   lines 297–322): disproved as literal open-loop statements when `ε ≠ 0`; repaired via closed-loop
   `IsFeedbackNashEquilibrium` in `NashVerification.lean` and `MainResults.lean`.
 
 ## Formalization notes
 
-See `README.md#formalization-notes` for full discrepancy analysis of `Problem 1.1` vs.
+See `README.md#formalization-notes` for full discrepancy analysis of Problem 1.1 vs.
 Proposition 2.1 / Theorem 2.1 for `ε ≠ 0`.
 -/
 
@@ -69,7 +70,7 @@ namespace Papers.arxiv_2506_11468
 section CounterexampleData
 
 /-- Unit constant function in `TeamSpace = L²([0, 1], ℝ)`. -/
-private def unitConstTeam : TeamSpace := (memLp_const (1 : ℝ)).toLp (fun _ : I ↦ (1 : ℝ))
+@[expose] def unitConstTeam : TeamSpace := (memLp_const (1 : ℝ)).toLp (fun _ : I ↦ (1 : ℝ))
 
 private lemma norm_unitConstTeam : ‖unitConstTeam‖ = 1 := by
   rw [unitConstTeam, Lp.norm_toLp _ (memLp_const (1 : ℝ)),
@@ -88,9 +89,9 @@ private lemma meanGraphonOp_unitConstTeam : meanGraphonOp unitConstTeam = unitCo
   filter_upwards [coeFn_meanGraphonOp unitConstTeam, hcoe] with α hα1 hα2
   rw [hα1, hint, hα2]
 
-/-- Standard-regime counterexample parameters refuting literal open-loop Problem 1 for
+/-- Standard-regime counterexample parameters refuting literal open-loop Problem 1.1 for
 Proposition 2.1 and Theorem 2.1 whenever `ε ≠ 0`. -/
-def cexParams : TeamGameParams where
+@[expose] def cexParams : TeamGameParams where
   T := 1 / 100
   A₁ := 0; B₁ := 1; D₁ := 0; F₁ := 0; σ₁ := 0
   A₂ := 0; B₂ := 1; D₂ := 0; F₂ := 1; σ₂ := 0
@@ -100,7 +101,7 @@ def cexParams : TeamGameParams where
   Γ₁ := 0; Γ₂ := 0
 
 /-- Deterministic initial state `x₀ = (0, 1) ∈ JointStateSpace` for the counterexample. -/
-def cexInitialState : JointStateSpace := WithLp.toLp 2 ((0 : TeamSpace), unitConstTeam)
+@[expose] def cexInitialState : JointStateSpace := WithLp.toLp 2 ((0 : TeamSpace), unitConstTeam)
 
 /-- Joint non-vacuity check: `cexParams` belongs to the standard regime `TeamGameParams.IsStandard`.
 -/
@@ -1066,11 +1067,11 @@ private lemma openLoop_false_of_cex_bigRiccati {ε : ℝ} (hε : ε ≠ 0)
   exact cex_second_deriv_contradiction hε hT_pos hPi₁_deriv hPi₂_deriv hPi₁_T hPi₂_T hy_deriv
     hy_fst_zero hK1_zero hyT_inner
 
-/-- **Unit-coupling Case 1 disproof (`ε = 1`)**: For `cexParams` (`cexParams.IsStandard`) and
+/-- **Unit-coupling open-loop refutation (`ε = 1`)**: For `cexParams` (`cexParams.IsStandard`) and
 `cexInitialState`, there exist coupled Riccati solutions `(Pi₁, Pi₂)` (`IsCoupledRiccatiSolution`),
 `C^{1,2}` value functions satisfying all Proposition 2.1 HJB conditions, and linear feedback
 strategies `(Kbar₁, Kbar₂)` forming an `IsFeedbackNashEquilibrium`, yet the realized controls
-`(ubar₁, ubar₂)` are NOT an open-loop Problem 1 equilibrium (`¬ IsTwoTeamNashEquilibrium`). -/
+`(ubar₁, ubar₂)` are NOT an open-loop Problem 1.1 equilibrium (`¬ IsTwoTeamNashEquilibrium`). -/
 theorem thm_openLoopNash_false_unitCoupling
     {ℱ : Filtration ℝ≥0 mΩ} {μP : Measure Ω}
     {β : κ₁ ⊕ κ₂ → ℝ≥0 → Ω → ℝ} (hβ : IsNormalCylindricalBrownian ℱ β μP)
@@ -1128,10 +1129,11 @@ theorem thm_openLoopNash_false_unitCoupling
     openLoop_false_of_cex_bigRiccati one_ne_zero hβ hW hPi_T hPi_bd hPi_deriv
   exact ⟨fun t ↦ (Pi t).block1, fun t ↦ (Pi t).block2, hRic, hhjb, hfb, xbar, hu₁, hu₂, hx, hnot⟩
 
-/-- **Small-coupling Case 1 disproof (`0 < |ε| ≤ ε₀`)**: Even for arbitrarily small nonzero
+/-- **Small-coupling open-loop refutation (`0 < |ε| ≤ ε₀`)**: Even for arbitrarily small nonzero
 coupling `ε ∈ [-ε₀, ε₀] \ {0}`, `cexParams` admits coupled Riccati solutions `(Pi₁, Pi₂)` and
 Proposition 2.1 `C^{1,2}` HJB value functions whose feedback strategies `(Kbar₁, Kbar₂)` satisfy
-`IsFeedbackNashEquilibrium` yet fail literal open-loop Problem 1 (`¬ IsTwoTeamNashEquilibrium`). -/
+`IsFeedbackNashEquilibrium` yet fail literal open-loop Problem 1.1 (`¬ IsTwoTeamNashEquilibrium`).
+-/
 theorem thm_openLoopNash_false_smallEps :
     ∃ ε₀ > 0, ∀ ε ∈ Icc (-ε₀) ε₀, ε ≠ 0 →
       ∀ {ℱ : Filtration ℝ≥0 mΩ} {μP : Measure Ω}

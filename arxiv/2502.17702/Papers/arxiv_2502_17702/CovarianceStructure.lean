@@ -12,13 +12,13 @@ module
 -/
 
 public import PaperLib.LinearAlgebra.Matrix.SchurComplement
+public import Mathlib.Data.Matrix.ColumnRowPartitioned
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.SchurComplement
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Papers.arxiv_2502_17702.ChannelModel
 public import Papers.arxiv_2502_17702.ZakharovShabat
-public import TauCeti.Analysis.Matrix.PosSemidef.Basic
 public import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Basic
 
 import Mathlib.Analysis.InnerProductSpace.l2Space
@@ -28,6 +28,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import Mathlib.Probability.Distributions.Gaussian.Fernique
 import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Probability.ProductMeasure
+import TauCeti.Analysis.Matrix.PosSemidef.Basic
 import TauCeti.MeasureTheory.Integral.Exp.Decay
 import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Moments
 
@@ -47,7 +48,7 @@ Kazakopoulos and Moustakas (`arXiv:2502.17702v1`, Sec. 3, Sec. 6, Appendix A).
   `posDef_noPropReducedCov`, `ampCov`, `ampCov_eq_fromBlocks`, `det_ampCov_of_jacobian`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_17702
 
@@ -62,10 +63,10 @@ section GordonHausPerturbation
 def gordonHausAlpha (K : ℕ) (Ls : ℝ) (k : Fin K) : ℝ := 8 * ((K - 1 - k.val : ℕ) : ℝ) * Ls
 
 theorem gordonHausAlpha_def (K : ℕ) (Ls : ℝ) :
-    gordonHausAlpha K Ls = fun k ↦ 8 * ((K - 1 - k.val : ℕ) : ℝ) * Ls := rfl
+    gordonHausAlpha K Ls = fun k ↦ 8 * ((K - 1 - k.val : ℕ) : ℝ) * Ls := by rfl
 
 @[simp] theorem gordonHausAlpha_apply (K : ℕ) (Ls : ℝ) (k : Fin K) :
-    gordonHausAlpha K Ls k = 8 * ((K - 1 - k.val : ℕ) : ℝ) * Ls := rfl
+    gordonHausAlpha K Ls k = 8 * ((K - 1 - k.val : ℕ) : ℝ) * Ls := by rfl
 
 theorem gordonHausAlpha_nonneg {K : ℕ} {Ls : ℝ} (hLs : 0 ≤ Ls) (k : Fin K) :
     0 ≤ gordonHausAlpha K Ls k := by rw [gordonHausAlpha_apply]; positivity
@@ -78,7 +79,7 @@ def muPertSum {K : ℕ} (dmu0 dlam0 : Fin K → ℂ) (a0Ratio lam0 : ℂ) (Ls : 
 theorem muPertSum_def {K : ℕ} (dmu0 dlam0 : Fin K → ℂ) (a0Ratio lam0 : ℂ) (Ls : ℝ) :
     muPertSum dmu0 dlam0 a0Ratio lam0 Ls = ∑ k : Fin K, (dmu0 k - a0Ratio * dlam0 k) - 4 * I *
       (Ls : ℂ) * ∑ k : Fin K, ((lam0 + ∑ j ∈ Finset.univ.filter
-        (fun j : Fin K ↦ j.val < k.val), dlam0 j) ^ 2 - lam0 ^ 2) := rfl
+        (fun j : Fin K ↦ j.val < k.val), dlam0 j) ^ 2 - lam0 ^ 2) := by rfl
 
 theorem muPertSum_eq_logBDetEvol {K : ℕ} (dmu0 dlam0 : Fin K → ℂ) (a0Ratio lam0 : ℂ) (Ls : ℝ) :
     muPertSum dmu0 dlam0 a0Ratio lam0 Ls = ∑ k : Fin K, (dmu0 k - a0Ratio * dlam0 k) +
@@ -93,7 +94,7 @@ def linearizedAmpMu {K : ℕ} (dmu0 dlam0 : Fin K → ℂ) (a0Ratio lam0 : ℂ) 
 
 theorem linearizedAmpMu_def {K : ℕ} (dmu0 dlam0 : Fin K → ℂ) (a0Ratio lam0 : ℂ) (Ls : ℝ)
     (k : Fin K) : linearizedAmpMu dmu0 dlam0 a0Ratio lam0 Ls k =
-      dmu0 k - (I * (gordonHausAlpha K Ls k : ℂ) * lam0 + a0Ratio) * dlam0 k := rfl
+      dmu0 k - (I * (gordonHausAlpha K Ls k : ℂ) * lam0 + a0Ratio) * dlam0 k := by rfl
 
 /-- Exact triangular double-sum reordering identity over `Fin K`. -/
 theorem sum_sum_lt_eq {K : ℕ} (dlam0 : Fin K → ℂ) :
@@ -171,10 +172,10 @@ def pertPair {Ω : Type*} (W : (ℝ → ℂ) → Ω → ℂ) (A B : ℝ → ℂ)
   star (W (fun t ↦ star (A t)) ω) + W B ω
 
 theorem pertPair_def {Ω : Type*} (W : (ℝ → ℂ) → Ω → ℂ) (A B : ℝ → ℂ) :
-    pertPair W A B = fun ω ↦ star (W (fun t ↦ star (A t)) ω) + W B ω := rfl
+    pertPair W A B = fun ω ↦ star (W (fun t ↦ star (A t)) ω) + W B ω := by rfl
 
 @[simp] theorem pertPair_apply {Ω : Type*} (W : (ℝ → ℂ) → Ω → ℂ) (A B : ℝ → ℂ) (ω : Ω) :
-    pertPair W A B ω = star (W (fun t ↦ star (A t)) ω) + W B ω := rfl
+    pertPair W A B ω = star (W (fun t ↦ star (A t)) ω) + W B ω := by rfl
 
 private lemma integral_star_mul_eq {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} (f g : Ω → ℂ) :
     ∫ ω, star (f ω) * g ω ∂P = ∫ ω, g ω * star (f ω) ∂P :=
@@ -299,7 +300,7 @@ section AppendixAEntries
 
 variable {Ω : Type*} [MeasurableSpace Ω] {εSq : ℝ} {W : (ℝ → ℂ) → Ω → ℂ} {P : Measure Ω}
 
-/-- Appendix A entry `M^{0k}_{λ1,nm}` (`\eqref{X_covariance1_diag}`). -/
+/-- Appendix A entry `M^{0k}_{λ1,nm}` (lines 742–760). -/
 theorem covLambda1 (hW : IsProperWhiteNoiseCov εSq W P) {psi1n psi2n psi1m psi2m : ℝ → ℂ}
     (gn gm : ℂ) (h1n : MemLp (fun t ↦ psi1n t ^ 2) 2 volume)
     (h2n : MemLp (fun t ↦ psi2n t ^ 2) 2 volume) (h1m : MemLp (fun t ↦ psi1m t ^ 2) 2 volume)
@@ -311,7 +312,7 @@ theorem covLambda1 (hW : IsProperWhiteNoiseCov εSq W P) {psi1n psi2n psi1m psi2
     (memLp_neg_div_const h1n _) (memLp_div_const h2m _) (memLp_neg_div_const h1m _)]
   congr 2; ext t; simp [star_div₀, div_mul_div_comm]; ring
 
-/-- Appendix A entry `M^{0k}_{λ2,nm}` (`\eqref{X_covariance1_diag}`). -/
+/-- Appendix A entry `M^{0k}_{λ2,nm}` (lines 742–760). -/
 theorem covLambda2 (hW : IsProperWhiteNoiseCov εSq W P) {psi1n psi2n psi1m psi2m : ℝ → ℂ}
     (gn gm : ℂ) (h1n : MemLp (fun t ↦ psi1n t ^ 2) 2 volume)
     (h2n : MemLp (fun t ↦ psi2n t ^ 2) 2 volume) (h1m : MemLp (fun t ↦ psi1m t ^ 2) 2 volume)
@@ -325,7 +326,7 @@ theorem covLambda2 (hW : IsProperWhiteNoiseCov εSq W P) {psi1n psi2n psi1m psi2
       by ring, ← integral_neg]
   congr 2; ext t; ring
 
-/-- Appendix A entry `M^{0k}_{ρ1,ξξ'}` (`\eqref{X_covariance1_diag}`). -/
+/-- Appendix A entry `M^{0k}_{ρ1,ξξ'}` (lines 742–760). -/
 theorem covRho1 (hW : IsProperWhiteNoiseCov εSq W P) {phi1x phi2x phi1y phi2y : ℝ → ℂ}
     (axSq aySq : ℂ) (h1x : MemLp (fun t ↦ phi1x t ^ 2) 2 volume)
     (h2x : MemLp (fun t ↦ phi2x t ^ 2) 2 volume) (h1y : MemLp (fun t ↦ phi1y t ^ 2) 2 volume)
@@ -389,7 +390,7 @@ theorem covMu2 (hW : IsProperWhiteNoiseCov εSq W P) {dpsi1n dpsi2n dpsi1m dpsi2
     (memLp_neg_div_const h1n _) (memLp_div_const h2m _) (memLp_neg_div_const h1m _)]
   congr 2; ext t; ring
 
-/-- Appendix A entry `M^{0k}_{λρ1,nξ}` (`\eqref{X_covariance2_offdiag}`). -/
+/-- Appendix A entry `M^{0k}_{λρ1,nξ}` (lines 797–826). -/
 theorem covLambdaRho1 (hW : IsProperWhiteNoiseCov εSq W P) {psi1n psi2n phi1x phi2x : ℝ → ℂ}
     (gn axSq : ℂ) (h1n : MemLp (fun t ↦ psi1n t ^ 2) 2 volume)
     (h2n : MemLp (fun t ↦ psi2n t ^ 2) 2 volume) (h1x : MemLp (fun t ↦ phi1x t ^ 2) 2 volume)
@@ -406,7 +407,7 @@ theorem covLambdaRho1 (hW : IsProperWhiteNoiseCov εSq W P) {psi1n psi2n phi1x p
     div_mul_div_comm, show gn * (-I * (starRingEnd ℂ) axSq) =
       -I * gn * (starRingEnd ℂ) axSq by ring, ← add_div]
 
-/-- Appendix A entry `M^{0k}_{λρ2,nξ}` (`\eqref{X_covariance2_offdiag}`). -/
+/-- Appendix A entry `M^{0k}_{λρ2,nξ}` (lines 797–826). -/
 theorem covLambdaRho2 (hW : IsProperWhiteNoiseCov εSq W P) {psi1n psi2n phi1x phi2x : ℝ → ℂ}
     (gn axSq : ℂ) (h1n : MemLp (fun t ↦ psi1n t ^ 2) 2 volume)
     (h2n : MemLp (fun t ↦ psi2n t ^ 2) 2 volume) (h1x : MemLp (fun t ↦ phi1x t ^ 2) 2 volume)
@@ -417,7 +418,7 @@ theorem covLambdaRho2 (hW : IsProperWhiteNoiseCov εSq W P) {psi1n psi2n phi1x p
     (memLp_neg_div_const h1n _) (memLp_div_const h2x _) (memLp_div_const h1x _)]
   congr 2; ext t; ring
 
-/-- Appendix A entry `M^{0k}_{ρμ1,ξn}` (`\eqref{X_covariance2_offdiag}`). -/
+/-- Appendix A entry `M^{0k}_{ρμ1,ξn}` (lines 797–826). -/
 theorem covRhoMu1 (hW : IsProperWhiteNoiseCov εSq W P) {phi1x phi2x dpsi1n dpsi2n : ℝ → ℂ}
     (axSq gn : ℂ) (h1x : MemLp (fun t ↦ phi1x t ^ 2) 2 volume)
     (h2x : MemLp (fun t ↦ phi2x t ^ 2) 2 volume) (h1n : MemLp dpsi1n 2 volume)
@@ -429,7 +430,7 @@ theorem covRhoMu1 (hW : IsProperWhiteNoiseCov εSq W P) {phi1x phi2x dpsi1n dpsi
     (memLp_div_const h1x _) (memLp_div_const h2n _) (memLp_neg_div_const h1n _)]
   congr 2; ext t; simp [star_div₀, div_mul_div_comm]; ring
 
-/-- Appendix A entry `M^{0k}_{ρμ2,ξn}` (`\eqref{X_covariance2_offdiag}`). -/
+/-- Appendix A entry `M^{0k}_{ρμ2,ξn}` (lines 797–826). -/
 theorem covRhoMu2 (hW : IsProperWhiteNoiseCov εSq W P) {phi1x phi2x dpsi1n dpsi2n : ℝ → ℂ}
     (axSq gn : ℂ) (h1x : MemLp (fun t ↦ phi1x t ^ 2) 2 volume)
     (h2x : MemLp (fun t ↦ phi2x t ^ 2) 2 volume) (h1n : MemLp dpsi1n 2 volume)
@@ -881,6 +882,9 @@ private lemma card_ιScat_eq_two_mul {M N Nc : ℕ} (h : 2 * M = 4 * N + 2 * Nc)
 def gordonHausD1 {N : ℕ} (Δlam : Matrix (Fin N) (Fin N) ℂ) : Matrix (ιMu N) (ιLam N) ℂ :=
   Matrix.fromBlocks (I • Δlam) 0 0 ((-I) • Δlam.map star)
 
+theorem gordonHausD1_def {N : ℕ} (Δlam : Matrix (Fin N) (Fin N) ℂ) :
+    gordonHausD1 Δlam = Matrix.fromBlocks (I • Δlam) 0 0 ((-I) • Δlam.map star) := by rfl
+
 /-- Block-diagonal initial-scattering shear coefficient `D₀ = diag(A₀, A₀*)`. -/
 def gordonHausD0 {N : ℕ} (A0 : Matrix (Fin N) (Fin N) ℂ) : Matrix (ιMu N) (ιLam N) ℂ :=
   Matrix.fromBlocks A0 0 0 (A0.map star)
@@ -892,7 +896,7 @@ def gordonHausD {N : ℕ} (α : ℝ) (Δlam A0 : Matrix (Fin N) (Fin N) ℂ) :
 
 theorem gordonHausD_def {N : ℕ} (α : ℝ) (Δlam A0 : Matrix (Fin N) (Fin N) ℂ) :
     gordonHausD α Δlam A0 = Matrix.fromBlocks ((I * (α : ℂ)) • Δlam + A0) 0 0
-      ((-I * (α : ℂ)) • Δlam.map star + A0.map star) := rfl
+      ((-I * (α : ℂ)) • Δlam.map star + A0.map star) := by rfl
 
 theorem gordonHausD_eq_smul_add {N : ℕ} (α : ℝ) (Δlam A0 : Matrix (Fin N) (Fin N) ℂ) :
     gordonHausD α Δlam A0 = (α : ℂ) • gordonHausD1 Δlam + gordonHausD0 A0 := by
@@ -906,7 +910,7 @@ def ampShear {N Nc : ℕ} (D : Matrix (ιMu N) (ιLam N) ℂ) :
 
 theorem ampShear_def {N Nc : ℕ} (D : Matrix (ιMu N) (ιLam N) ℂ) :
     ampShear (Nc := Nc) D =
-      Matrix.blockLowerShear (-(Matrix.fromRows D (0 : Matrix (ιRho Nc) (ιLam N) ℂ))) := rfl
+      Matrix.blockLowerShear (-(Matrix.fromRows D (0 : Matrix (ιRho Nc) (ιLam N) ℂ))) := by rfl
 
 @[simp] theorem ampShear_zero (N Nc : ℕ) : ampShear (N := N) (Nc := Nc) 0 = 1 := by
   have hz : -(Matrix.fromRows (0 : Matrix (ιMu N) (ιLam N) ℂ)
@@ -933,7 +937,7 @@ def ampCov {N Nc : ℕ} (M0 : Matrix (ιScat N Nc) (ιScat N Nc) ℂ)
   ampShear D * M0 * (ampShear D)ᴴ
 
 theorem ampCov_def {N Nc : ℕ} (M0 : Matrix (ιScat N Nc) (ιScat N Nc) ℂ)
-    (D : Matrix (ιMu N) (ιLam N) ℂ) : ampCov M0 D = ampShear D * M0 * (ampShear D)ᴴ := rfl
+    (D : Matrix (ιMu N) (ιLam N) ℂ) : ampCov M0 D = ampShear D * M0 * (ampShear D)ᴴ := by rfl
 
 @[simp] theorem ampCov_zero {N Nc : ℕ} (M0 : Matrix (ιScat N Nc) (ιScat N Nc) ℂ) :
     ampCov M0 0 = M0 := by simp [ampCov_def]
@@ -967,7 +971,7 @@ theorem ampCov_eq_fromBlocks {N Nc : ℕ} {M0 : Matrix (ιScat N Nc) (ιScat N N
     | inr i =>
         simp only [Z, C, Mlr, Matrix.fromRows_apply_inr, Matrix.sub_apply, Matrix.mul_apply,
           Fintype.sum_sum_type]; simp; rfl
-  have hS : ampShear (Nc := Nc) D = Matrix.fromBlocks 1 0 (-C) 1 := rfl
+  have hS : ampShear (Nc := Nc) D = Matrix.fromBlocks 1 0 (-C) 1 := by rfl
   have hSH : (ampShear (Nc := Nc) D)ᴴ = Matrix.fromBlocks 1 (-Cᴴ) 0 1 := by
     rw [hS, Matrix.fromBlocks_conjTranspose]; simp
   have hmul : ampCov M0 D = Matrix.fromBlocks Mll (B₂₁ᴴ - Mll * Cᴴ) (B₂₁ - C * Mll)
@@ -1061,14 +1065,15 @@ theorem posSemidef_ampCov {N Nc : ℕ} (M0 : Matrix (ιScat N Nc) (ιScat N Nc) 
   simpa [ampCov_def, Matrix.star_eq_conjTranspose] using
     (isUnit_ampShear (Nc := Nc) D).posSemidef_star_right_conjugate_iff (x := M0)
 
-/-- Full multi-amplifier scattering noise covariance matrix `S = ε² ∑ M^k` (`\eqref{S_mat_def}`). -/
+/-- Full multi-amplifier scattering noise covariance matrix `S = ε² ∑ M^k` (Section 3.1,
+line 305). -/
 def totalCov {K N Nc : ℕ} (εSq : ℝ) (M0 : Fin K → Matrix (ιScat N Nc) (ιScat N Nc) ℂ)
     (α : Fin K → ℝ) (D1 D0 : Matrix (ιMu N) (ιLam N) ℂ) : Matrix (ιScat N Nc) (ιScat N Nc) ℂ :=
   (εSq : ℂ) • ∑ k : Fin K, ampCov (M0 k) ((α k : ℂ) • D1 + D0)
 
 theorem totalCov_def {K N Nc : ℕ} (εSq : ℝ) (M0 : Fin K → Matrix (ιScat N Nc) (ιScat N Nc) ℂ)
     (α : Fin K → ℝ) (D1 D0 : Matrix (ιMu N) (ιLam N) ℂ) :
-    totalCov εSq M0 α D1 D0 = (εSq : ℂ) • ∑ k : Fin K, ampCov (M0 k) ((α k : ℂ) • D1 + D0) := rfl
+    totalCov εSq M0 α D1 D0 = (εSq : ℂ) • ∑ k : Fin K, ampCov (M0 k) ((α k : ℂ) • D1 + D0) := by rfl
 
 theorem totalCov_eq_conj {K N Nc : ℕ} (εSq : ℝ)
     (M0 : Fin K → Matrix (ιScat N Nc) (ιScat N Nc) ℂ) (α : Fin K → ℝ)
@@ -1097,13 +1102,13 @@ theorem posDef_totalCov {K N Nc : ℕ} (hK : 0 < K) {εSq : ℝ} (hε : 0 < εSq
     fun k _ ↦ (posDef_ampCov (M0 k) _).mpr (hM0 k)).smul (Complex.zero_lt_real.mpr hε)
 
 /-- Covariance matrix `\overline{S}_{noGH} = ε² ∑ M^{0k}` omitting Gordon–Haus coupling
-(`\eqref{eq:SnoGH}`). -/
+(Section 6.1, Eq. (53)). -/
 def noGHMeanCov {K N Nc : ℕ} (εSq : ℝ) (M0 : Fin K → Matrix (ιScat N Nc) (ιScat N Nc) ℂ) :
     Matrix (ιScat N Nc) (ιScat N Nc) ℂ := (εSq : ℂ) • ∑ k : Fin K, M0 k
 
 theorem noGHMeanCov_def {K N Nc : ℕ} (εSq : ℝ)
     (M0 : Fin K → Matrix (ιScat N Nc) (ιScat N Nc) ℂ) :
-    noGHMeanCov εSq M0 = (εSq : ℂ) • ∑ k : Fin K, M0 k := rfl
+    noGHMeanCov εSq M0 = (εSq : ℂ) • ∑ k : Fin K, M0 k := by rfl
 
 theorem posDef_noGHMeanCov {K N Nc : ℕ} (hK : 0 < K) {εSq : ℝ} (hε : 0 < εSq)
     {M0 : Fin K → Matrix (ιScat N Nc) (ιScat N Nc) ℂ} (hM0 : ∀ k, (M0 k).PosDef) :
@@ -1112,7 +1117,7 @@ theorem posDef_noGHMeanCov {K N Nc : ℕ} (hK : 0 < K) {εSq : ℝ} (hε : 0 < �
   exact (Matrix.posDef_sum ⟨⟨0, hK⟩, Finset.mem_univ _⟩ fun k _ ↦ hM0 k).smul
     (Complex.zero_lt_real.mpr hε)
 
-/-! #### 3a. Section 6 Soliton-Only Non-Propagating Reduction (`\eqref{eq:SsimpleGH}`) -/
+/-! #### 3a. Section 6 Soliton-Only Non-Propagating Reduction (Section 6.1, Eq. (54)) -/
 
 /-- Soliton-only unit-determinant block lower shear matrix `blockLowerShear (-D)`. -/
 def solAmpShear {N : ℕ} (D : Matrix (ιMu N) (ιLam N) ℂ) : Matrix (ιSol N) (ιSol N) ℂ :=
@@ -1136,7 +1141,7 @@ def solAmpCov {N : ℕ} (M0 : Matrix (ιSol N) (ιSol N) ℂ) (D : Matrix (ιMu 
     Matrix (ιSol N) (ιSol N) ℂ := solAmpShear D * M0 * (solAmpShear D)ᴴ
 
 theorem solAmpCov_def {N : ℕ} (M0 : Matrix (ιSol N) (ιSol N) ℂ) (D : Matrix (ιMu N) (ιLam N) ℂ) :
-    solAmpCov M0 D = solAmpShear D * M0 * (solAmpShear D)ᴴ := rfl
+    solAmpCov M0 D = solAmpShear D * M0 * (solAmpShear D)ᴴ := by rfl
 
 theorem solAmpCov_add {N : ℕ} (M0 : Matrix (ιSol N) (ιSol N) ℂ)
     (D₁ D₂ : Matrix (ιMu N) (ιLam N) ℂ) :
@@ -1148,12 +1153,12 @@ def noPropTotalCov {N : ℕ} (K : ℕ) (εSq : ℝ) (M0 : Matrix (ιSol N) (ιSo
     (D1 D0 : Matrix (ιMu N) (ιLam N) ℂ) (Ls : ℝ) : Matrix (ιSol N) (ιSol N) ℂ :=
   (εSq : ℂ) • ∑ k : Fin K, solAmpCov M0 ((gordonHausAlpha K Ls k : ℂ) • D1 + D0)
 
-/-- Gordon–Haus sample variance `ζ_K = (16 / 3) (K² - 1) L_s²` (`\eqref{eq:SsimpleGH}`). -/
+/-- Gordon–Haus sample variance `ζ_K = (16 / 3) (K² - 1) L_s²` (Section 6.1, Eq. (54)). -/
 noncomputable def gordonHausVariance (K : ℕ) (Ls : ℝ) : ℝ :=
   (16 / 3 : ℝ) * ((K : ℝ) ^ 2 - 1) * Ls ^ 2
 
 theorem gordonHausVariance_def (K : ℕ) (Ls : ℝ) :
-    gordonHausVariance K Ls = (16 / 3 : ℝ) * ((K : ℝ) ^ 2 - 1) * Ls ^ 2 := rfl
+    gordonHausVariance K Ls = (16 / 3 : ℝ) * ((K : ℝ) ^ 2 - 1) * Ls ^ 2 := by rfl
 
 theorem gordonHausVariance_nonneg {K : ℕ} (hK : 0 < K) (Ls : ℝ) : 0 ≤ gordonHausVariance K Ls := by
   rw [gordonHausVariance_def]
@@ -1168,6 +1173,13 @@ noncomputable def noPropReducedCov {N : ℕ} (K : ℕ) (εSq : ℝ) (M0 : Matrix
     (D1 : Matrix (ιMu N) (ιLam N) ℂ) (Ls : ℝ) : Matrix (ιSol N) (ιSol N) ℂ :=
   ((K : ℝ) * εSq : ℂ) • Matrix.fromBlocks M0.toBlocks₁₁ M0.toBlocks₁₂ M0.toBlocks₂₁
     (M0.toBlocks₂₂ + (gordonHausVariance K Ls : ℂ) • (D1 * M0.toBlocks₁₁ * D1ᴴ))
+
+theorem noPropReducedCov_def {N : ℕ} (K : ℕ) (εSq : ℝ) (M0 : Matrix (ιSol N) (ιSol N) ℂ)
+    (D1 : Matrix (ιMu N) (ιLam N) ℂ) (Ls : ℝ) :
+    noPropReducedCov K εSq M0 D1 Ls =
+      ((K : ℝ) * εSq : ℂ) • Matrix.fromBlocks M0.toBlocks₁₁ M0.toBlocks₁₂ M0.toBlocks₂₁
+        (M0.toBlocks₂₂ + (gordonHausVariance K Ls : ℂ) • (D1 * M0.toBlocks₁₁ * D1ᴴ)) := by
+  rfl
 
 private lemma sum_range_nat_cast (n : ℕ) :
     ∑ i ∈ Finset.range n, (i : ℝ) = (n : ℝ) * ((n : ℝ) - 1) / 2 := by
@@ -1243,7 +1255,7 @@ theorem noPropTotalCov_eq_conj_reduced {K N : ℕ} (hK : 0 < K) (εSq : ℝ)
         (M0.toBlocks₂₁ - (c k : ℂ) • (D1 * M0.toBlocks₁₁))
         (M0.toBlocks₂₂ - (c k : ℂ) • (D1 * M0.toBlocks₁₂ + M0.toBlocks₂₁ * D1ᴴ) +
           (c k : ℂ) ^ 2 • (D1 * M0.toBlocks₁₁ * D1ᴴ)) := by
-    have hS : solAmpShear ((c k : ℂ) • D1) = Matrix.fromBlocks 1 0 (-((c k : ℂ) • D1)) 1 := rfl
+    have hS : solAmpShear ((c k : ℂ) • D1) = Matrix.fromBlocks 1 0 (-((c k : ℂ) • D1)) 1 := by rfl
     have hSH : (solAmpShear ((c k : ℂ) • D1))ᴴ =
         Matrix.fromBlocks 1 (-((c k : ℂ) • D1)ᴴ) 0 1 := by
       rw [hS, Matrix.fromBlocks_conjTranspose]; simp
@@ -1339,20 +1351,22 @@ unit-determinant Jacobian covariance `M₀ = J * Jᴴ`. -/
 theorem noPropReducedCov_channel_nonvacuity {L β₂ γ P B σSq R ts : ℝ}
     (hL : 0 < L) (hβ₂ : 0 < β₂) (hγ : 0 < γ) (hP : 0 < P) (hB : 0 < B)
     (hσ : 0 < σSq) (hR : 0 < R) (hts : 0 < ts) (D1 : Matrix (ιMu 1) (ιLam 1) ℂ) :
-    let εSq := rescaledNoiseVar σSq R ts
-    let Ls := canonicalRescaledAmpDist L β₂ γ P B
-    let J : Matrix (ιSol 1) (ιSol 1) ℂ := solAmpShear 1
-    let M0 : Matrix (ιSol 1) (ιSol 1) ℂ := J * Jᴴ
-    0 < gordonHausVariance 2 Ls ∧ M0 = solAmpCov 1 1 ∧ M0.det = 1 ∧ M0.PosDef ∧
-      M0 (Sum.inl (Sum.inl 0)) (Sum.inr (Sum.inl 0)) ≠ 0 ∧
-      (noPropReducedCov 2 εSq M0 D1 Ls).PosDef := by
-  intro εSq Ls J M0
+    0 < gordonHausVariance 2 (canonicalRescaledAmpDist L β₂ γ P B) ∧
+      (solAmpShear (N := 1) 1 * (solAmpShear (N := 1) 1)ᴴ) = solAmpCov 1 1 ∧
+      (solAmpShear (N := 1) 1 * (solAmpShear (N := 1) 1)ᴴ).det = 1 ∧
+      (solAmpShear (N := 1) 1 * (solAmpShear (N := 1) 1)ᴴ).PosDef ∧
+      (solAmpShear (N := 1) 1 * (solAmpShear (N := 1) 1)ᴴ)
+        (Sum.inl (Sum.inl 0)) (Sum.inr (Sum.inl 0)) ≠ 0 ∧
+      (noPropReducedCov 2 (rescaledNoiseVar σSq R ts)
+        (solAmpShear (N := 1) 1 * (solAmpShear (N := 1) 1)ᴴ) D1
+        (canonicalRescaledAmpDist L β₂ γ P B)).PosDef := by
+  let εSq := rescaledNoiseVar σSq R ts; let Ls := canonicalRescaledAmpDist L β₂ γ P B
+  let J : Matrix (ιSol 1) (ιSol 1) ℂ := solAmpShear 1; let M0 := J * Jᴴ
   have hε : 0 < εSq := by dsimp only [εSq]; rw [rescaledNoiseVar_def]; positivity
   have hLs : 0 < Ls := canonicalRescaledAmpDist_pos hL hβ₂ hγ hP hB
   have hM0_eq : M0 = solAmpCov 1 1 := by simp [M0, J, solAmpCov_def]
   have hM0_det : M0.det = 1 := by
-    dsimp only [M0, J]
-    rw [Matrix.det_mul, Matrix.det_conjTranspose, det_solAmpShear, star_one, mul_one]
+    simp [M0, J]
   have hM0_pos : M0.PosDef := by
     rw [hM0_eq, solAmpCov_def]
     simpa [Matrix.star_eq_conjTranspose] using
@@ -1414,8 +1428,9 @@ private lemma exp_le_cosh_abs {η t : ℝ} (hη : 0 < η) (s : ℝ) (hs : s = -�
 /-- Square-integrability of `ψ₁²` for the 1-soliton ZS eigenfunction (`η > 0`). -/
 theorem memLp_oneSolitonPsi1_sq {η : ℝ} (hη : 0 < η) :
     MemLp (fun t : ℝ ↦ oneSolitonPsi1 η t ^ 2) 2 volume := by
-  have hcont : Continuous (fun t : ℝ ↦ oneSolitonPsi1 η t ^ 2) :=
-    (Complex.continuous_ofReal.comp ((Real.continuous_exp.comp
+  have hcont : Continuous (fun t : ℝ ↦ oneSolitonPsi1 η t ^ 2) := by
+    simp_rw [oneSolitonPsi1_apply]
+    exact (Complex.continuous_ofReal.comp ((Real.continuous_exp.comp
       (continuous_const.mul continuous_id)).div (Real.continuous_cosh.comp
         (continuous_const.mul continuous_id)) fun _ ↦ (Real.cosh_pos _).ne')).pow 2
   have hm : AEStronglyMeasurable (fun t : ℝ ↦ oneSolitonPsi1 η t ^ 2) volume :=
@@ -1437,8 +1452,9 @@ theorem memLp_oneSolitonPsi1_sq {η : ℝ} (hη : 0 < η) :
 /-- Square-integrability of `ψ₂²` for the 1-soliton ZS eigenfunction (`η > 0`). -/
 theorem memLp_oneSolitonPsi2_sq {η : ℝ} (hη : 0 < η) :
     MemLp (fun t : ℝ ↦ oneSolitonPsi2 η t ^ 2) 2 volume := by
-  have hcont : Continuous (fun t : ℝ ↦ oneSolitonPsi2 η t ^ 2) :=
-    (continuous_const.mul (Complex.continuous_ofReal.comp ((Real.continuous_exp.comp
+  have hcont : Continuous (fun t : ℝ ↦ oneSolitonPsi2 η t ^ 2) := by
+    simp_rw [oneSolitonPsi2_apply]
+    exact (continuous_const.mul (Complex.continuous_ofReal.comp ((Real.continuous_exp.comp
       (continuous_const.mul continuous_id)).div (Real.continuous_cosh.comp
         (continuous_const.mul continuous_id)) fun _ ↦ (Real.cosh_pos _).ne'))).pow 2
   have hm : AEStronglyMeasurable (fun t : ℝ ↦ oneSolitonPsi2 η t ^ 2) volume :=

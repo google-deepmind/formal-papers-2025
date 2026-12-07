@@ -1,6 +1,8 @@
 # Static Marginal Expected Shortfall: Systemic Risk Measurement Under Dependence Uncertainty
 
-Lean 4 formalization of the mathematical theory and analytical examples from `arXiv:2504.19953v1`,
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical theory and analytical examples from `arXiv:2504.19953v2`,
 proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -8,7 +10,7 @@ proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Title**: *Static marginal expected shortfall: Systemic risk measurement under dependence uncertainty*
 - **Author(s)**: Jinghui Chen, Edward Furman, X. Sheldon Lin
 - **Copyright**: Copyright © 2025 Jinghui Chen, Edward Furman, X. Sheldon Lin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.19953 (`arXiv:2504.19953v1`); arXiv q-fin.RM (2025)
+- **Source**: https://arxiv.org/abs/2504.19953 (`arXiv:2504.19953v2`); arXiv q-fin.RM (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -17,7 +19,7 @@ proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 - **Formalized content**: All compiled mathematical definitions, theorems, propositions,
   corollaries, and analytical worked examples in `MES_under_dependence_uncertainty_v4.tex`
-  (`arXiv:2504.19953v1`):
+  (`arXiv:2504.19953v2`):
   - Section 2: Definitions 2.1–2.3 (joint mixability, $p$-concentration, $\mathrm{LES}_p$),
     Theorem 2.1 (unconstrained and factor-constrained rearrangement bounds and feasible-set
     cross-link counterexamples), Proposition 2.1 (continuous-CDF bounds), the $p \to 0^+$
@@ -50,7 +52,7 @@ proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   in Figures 1–3, the Monte Carlo approximations of $m_j(p)$ and $m_j^f(p)$ in Example 3.3, and
   the rounded decimal entries in Tables 1–2 (whose exact analytical formulas are formalized) are
   data/plot artifacts outside the mathematical theorems.
-- **Statement clarifications**: Several statements in `arXiv:2504.19953v1` require mild regularity
+- **Statement clarifications**: Several statements in `arXiv:2504.19953v2` require mild regularity
   side conditions (such as $F_S(\mathrm{VaR}_p(S)) = p$, $d \ge 3$ for non-degenerate sums of
   pairwise jointly mixable marginals, or deterministic $Y$ for replacing $S_Y^c$ by the
   comonotonic sum), and certain bound or sharpness claims in Theorem 2.1, Proposition 2.1,
@@ -83,12 +85,12 @@ proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 ## Formalization Notes
 
 All references below are to the compiled LaTeX source `MES_under_dependence_uncertainty_v4.tex`
-of `arXiv:2504.19953v1`. Every item below is accompanied by a compiling Lean 4 counterexample
+of `arXiv:2504.19953v2`. Every item below is accompanied by a compiling Lean 4 counterexample
 under standard Lean axioms on genuine probability spaces satisfying the standing hypotheses of
 the paper, together with the corresponding sharp repaired theorem or verified benchmark formula
 in `Papers.arxiv_2504_19953`.
 
-1. **Proposition 2.1 (`MES_under_dependence_uncertainty_v4.tex:213`, `arXiv:2504.19953v1`) — Atom of $S$ at $\mathrm{VaR}_p(S)$**:
+1. **Proposition 2.1 (`MES_under_dependence_uncertainty_v4.tex:213`, `arXiv:2504.19953v2`) — Atom of $S$ at $\mathrm{VaR}_p(S)$**:
    Continuity of each marginal CDF $F_i$ does not prevent the dependent aggregate sum
    $S = \sum_{i=1}^d X_i$ from having a point mass at $\mathrm{VaR}_p(S)$ with
    $F_S(\mathrm{VaR}_p(S)) > p$, allowing $\mathrm{MES}_p(X_j, S) > \mathrm{ES}_p(X_j)$
@@ -105,7 +107,7 @@ in `Papers.arxiv_2504_19953`.
      `Papers.arxiv_2504_19953.lesRisk_one_sub_le_unconstrainedContLowerBound_of_continuous_cdf`,
      and `Papers.arxiv_2504_19953.unconstrainedContUpperBound_eq_esRisk_of_continuous_cdf`.
 
-2. **Theorem 2.1 (Eq. (2.2), `MES_under_dependence_uncertainty_v4.tex:202`, `arXiv:2504.19953v1`) — Interleaved cross-links across feasible sets**:
+2. **Theorem 2.1 (Eq. (2.2), `MES_under_dependence_uncertainty_v4.tex:202`, `arXiv:2504.19953v2`) — Interleaved cross-links across feasible sets**:
    While the five-term rearrangement chain holds for each fixed factor model
    (`Papers.arxiv_2504_19953.upper_bound_rearrangement_chain`) and the outer feasible-set bounds
    hold (`Papers.arxiv_2504_19953.mesRisk_antimonotone_le_unconstrainedContLowerBound`,
@@ -124,7 +126,7 @@ in `Papers.arxiv_2504_19953`.
      and `Papers.arxiv_2504_19953.exists_factor_factorContUpperBound_gt_condComonotone`
      ($\mathrm{MES}_{1/2}(X_{2\mid Y}^c, S_Y^c) = 1/2 < 7/12 \le M_2^{f,\mathrm{cont}}(1/2)$).
 
-3. **Corollary 2.1 (`MES_under_dependence_uncertainty_v4.tex:239`, `arXiv:2504.19953v1`) — Necessity of countermonotonicity**:
+3. **Corollary 2.1 (`MES_under_dependence_uncertainty_v4.tex:239`, `arXiv:2504.19953v2`) — Necessity of countermonotonicity**:
    Countermonotonicity of $(X_j, S)$ is sufficient for attaining the lower bound
    (`Papers.arxiv_2504_19953.mesRisk_eq_antimonotone_of_isCountermonotone`,
    `Papers.arxiv_2504_19953.unconstrainedContLowerBound_eq_mesRisk_of_isCountermonotone`,
@@ -135,7 +137,7 @@ in `Papers.arxiv_2504_19953`.
    - *Counterexample*: `Papers.arxiv_2504_19953.exists_mesRisk_eq_lesRisk_not_isCountermonotone`
      (`SharpnessAndErrata.lean`).
 
-4. **Example 2.1 (`MES_under_dependence_uncertainty_v4.tex:250`, `arXiv:2504.19953v1`) — Discrete uniform minimum value**:
+4. **Example 2.1 (`MES_under_dependence_uncertainty_v4.tex:250`, `arXiv:2504.19953v2`) — Discrete uniform minimum value**:
    For $X_1 \sim \mathrm{Unif}\{-2, -1, 0, 1, 2\}$ and $X_2 \sim \mathrm{Unif}\{-1, 1, 3, 5, 7\}$
    at $p = 3/5$, one indeed has $\mathrm{MES}_{3/5}(X_2^c, S^a) = 0$ and
    $M_2^{\mathrm{cont}}(3/5) = 6$, but the sharp minimum is $m_2^{\mathrm{cont}}(3/5) = 5 < 6$,
@@ -143,7 +145,7 @@ in `Papers.arxiv_2504_19953`.
    - *Counterexample & exact evaluation*: `Papers.arxiv_2504_19953.example21_discrete_bounds`
      (`SharpnessExamples.lean`).
 
-5. **Example 2.2 (`MES_under_dependence_uncertainty_v4.tex:254`, `arXiv:2504.19953v1`) — Dominant normal standard deviation**:
+5. **Example 2.2 (`MES_under_dependence_uncertainty_v4.tex:254`, `arXiv:2504.19953v2`) — Dominant normal standard deviation**:
    First, the Gaussian left expected shortfall places $\mu_j$ outside the fraction:
    $\mathrm{LES}_{1-p}(X_j) = \mu_j - \frac{\sigma_j \phi(\Phi^{-1}(1-p))}{1-p}$
    (`ProbabilityTheory.leftExpectedShortfall_gaussianReal`). Second, while the displayed coupling
@@ -153,7 +155,7 @@ in `Papers.arxiv_2504_19953`.
    - *Counterexample*: `Papers.arxiv_2504_19953.exists_normal_dominant_std_mesRisk_lt_esRisk`
      (`Examples.lean`).
 
-6. **Proposition 2.3 (`MES_under_dependence_uncertainty_v4.tex:271`, `arXiv:2504.19953v1`) — Degenerate sum for $d = 2$**:
+6. **Proposition 2.3 (`MES_under_dependence_uncertainty_v4.tex:271`, `arXiv:2504.19953v2`) — Degenerate sum for $d = 2$**:
    When $d = 2$ and $(F_1, F_2)$ is jointly mixable with center $c$, the construction gives a
    constant sum $S = c$ a.s., so $F_S(\mathrm{VaR}_p(S)) = 1 \ne p$ and
    $\mathbb{P}(S > \mathrm{VaR}_p(S)) = 0$.
@@ -171,7 +173,7 @@ in `Papers.arxiv_2504_19953`.
      `Papers.arxiv_2504_19953.mesRisk_jointlyMixable_eq_lesRisk`, and
      `Papers.arxiv_2504_19953.unconstrainedContLowerBound_jointlyMixable_eq_lesRisk`.
 
-7. **Example 2.4 (`MES_under_dependence_uncertainty_v4.tex:279`, `arXiv:2504.19953v1`) — Constrained lower bounds $m_j^f(p)$**:
+7. **Example 2.4 (`MES_under_dependence_uncertainty_v4.tex:279`, `arXiv:2504.19953v2`) — Constrained lower bounds $m_j^f(p)$**:
    The fixed conditionally antimonotonic couplings yield $\mathrm{MES}_p(X_j, S) =
    \frac{1 + p}{2} + \frac{1}{2} > \mathrm{MES}_p(X_{j \mid Y}^c, S_Y^a)$ in Part (1) and
    $\mathrm{MES}_p(X_2, S) = 0$ in Part (2)
@@ -185,7 +187,7 @@ in `Papers.arxiv_2504_19953`.
      `Papers.arxiv_2504_19953.example24_part2_factorContLowerBound_neg`
      ($m_2^{f,\mathrm{cont}}(1/2) < 0$).
 
-8. **Propositions 3.1–3.3 (`MES_under_dependence_uncertainty_v4.tex:317,408,438`, `arXiv:2504.19953v1`) — Non-deterministic factor $Y$**:
+8. **Propositions 3.1–3.3 (`MES_under_dependence_uncertainty_v4.tex:317,408,438`, `arXiv:2504.19953v2`) — Non-deterministic factor $Y$**:
    Replacing the conditional aggregate quantile $F_{S \mid Y}^{-1}(U)$ by the comonotonic sum
    (e.g., $Y \sum_i b_i + \sum_i \sigma_i G_i^{-1}(U)$) changes the conditioning law when $Y$ is
    non-deterministic and can fail to upper-bound $\mathrm{MES}_p(X_j, S)$.
@@ -201,7 +203,7 @@ in `Papers.arxiv_2504_19953`.
      `Papers.arxiv_2504_19953.mbbrm_mes_upper_of_deterministic`, and
      `Papers.arxiv_2504_19953.famaFrench_mes_upper_of_deterministic`.
 
-9. **Example 3.1 (`MES_under_dependence_uncertainty_v4.tex:327`, Table 1, `arXiv:2504.19953v1`) — Unconstrained and factor-constrained normal $\mathrm{ABRM}$ bounds**:
+9. **Example 3.1 (`MES_under_dependence_uncertainty_v4.tex:327`, Table 1, `arXiv:2504.19953v2`) — Unconstrained and factor-constrained normal $\mathrm{ABRM}$ bounds**:
    Within the bivariate normal family $(X_1, X_2) \sim N_2(0, \Sigma(\rho))$, the infimum of
    $\mathrm{MES}_p(X_1, S)$ as $\rho \to -1^+$ is indeed $0$
    (`Papers.arxiv_2504_19953.bivariateNormal_std_mesRisk_sInf_eq_zero`), and the fixed
@@ -221,7 +223,7 @@ in `Papers.arxiv_2504_19953`.
      `Papers.arxiv_2504_19953.example31_factorContUpperBound_gt_paper`, and
      `Papers.arxiv_2504_19953.example31_factorContLowerBound_neg` (`GaussianAbrmExamples.lean`).
 
-10. **Example 3.2 (`MES_under_dependence_uncertainty_v4.tex:419`, `arXiv:2504.19953v1`) — Lomax $\mathrm{MBRM}$ antimonotonicity and lower bounds**:
+10. **Example 3.2 (`MES_under_dependence_uncertainty_v4.tex:419`, `arXiv:2504.19953v2`) — Lomax $\mathrm{MBRM}$ antimonotonicity and lower bounds**:
     The closed-form Lomax marginal law, quantile, $\mathrm{ES}_p$, $\mathrm{LES}_{1-p}$, lower
     bound $\mathrm{LES}_{1-p}(X_j) \le m_j^{\mathrm{cont}}(p)$, and upper-bound coincidence
     $M_j^{f,\mathrm{cont}}(p) = M_j^{\mathrm{cont}}(p) = \mathrm{ES}_p(X_j)$ hold for all
@@ -240,7 +242,7 @@ in `Papers.arxiv_2504_19953`.
       `Papers.arxiv_2504_19953.example32_counterexample_params_satisfy_conditions`, and
       `Papers.arxiv_2504_19953.lesRisk_lt_unconstrainedContLowerBound_lomax_counterexample`.
 
-11. **Example 3.3 (`MES_under_dependence_uncertainty_v4.tex:448`, Figure 3, `arXiv:2504.19953v1`) — Exponential $\mathrm{MBBRM}$ lower bounds and Figure 3 labels**:
+11. **Example 3.3 (`MES_under_dependence_uncertainty_v4.tex:448`, Figure 3, `arXiv:2504.19953v2`) — Exponential $\mathrm{MBBRM}$ lower bounds and Figure 3 labels**:
     The exact upper-bound coincidence $M_j^{\mathrm{cont}}(p) = M_j^{f,\mathrm{cont}}(p) =
     (1 - \ln(1 - p)) / (r_0 + r)$ and the fixed antimonotone evaluations hold
     (`Papers.arxiv_2504_19953.mbbrm_exp_upperBounds`,
@@ -257,7 +259,7 @@ in `Papers.arxiv_2504_19953`.
       `Papers.arxiv_2504_19953.example33_factorContLowerBound_lt_paper`
       (`ExponentialMbbrmFactorErratum.lean`).
 
-12. **Theorem 4.2 (`MES_under_dependence_uncertainty_v4.tex:498`, `arXiv:2504.19953v1`) — Common linear parameters and constant-sum couplings**:
+12. **Theorem 4.2 (`MES_under_dependence_uncertainty_v4.tex:498`, `arXiv:2504.19953v2`) — Common linear parameters and constant-sum couplings**:
     Assuming common constants $\alpha, \beta$ across all coordinates in
     $\mathbb{E}[X_i \mid S] = \alpha + \beta S$ forces $\alpha = 0$ and $\beta = 1 / d$ whenever
     $S$ is not a.s. constant (`Papers.arxiv_2504_19953.linear_condExp_params_of_nonconst`,

@@ -1,13 +1,15 @@
-# The Resonance Bias Framework: Resonance, Structure, and Arithmetic in Quadrature Error (`arXiv:2503.12117v1`)
+# The Resonance Bias Framework: Resonance, Structure, and Arithmetic in Quadrature Error (`arXiv:2503.12117v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of William Cook, *The Resonance Bias Framework: Resonance, Structure, and
-Arithmetic in Quadrature Error* (`arXiv:2503.12117v1`).
+Arithmetic in Quadrature Error* (`arXiv:2503.12117v3`).
 
 ## Formalization Notes
 
 All citations below refer to the compiled LaTeX source `main.tex`
 of William Cook, *The Resonance Bias Framework: Resonance, Structure, and Arithmetic in
-Quadrature Error* (`arXiv:2503.12117v1`).
+Quadrature Error* (`arXiv:2503.12117v3`).
 
 ### 1. Root Set of the Continuous Correction Term $C(m)$ (Section 3.2, line 120)
 
@@ -72,18 +74,18 @@ Quadrature Error* (`arXiv:2503.12117v1`).
 - **Title**: *The Resonance Bias Framework: Resonance, Structure, and Arithmetic in Quadrature Error*
 - **Author(s)**: William Cook
 - **Copyright**: Copyright © 2025 William Cook (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.12117 (`arXiv:2503.12117v1`); arXiv math.GM (2025)
+- **Source**: https://arxiv.org/abs/2503.12117 (`arXiv:2503.12117v3`); arXiv math.GM (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Scope**: Formalizes all mathematical definitions, propositions, theorems, convergence bounds, two-dimensional tensor-product extensions, and Appendix A analytical test cases in `arXiv:2503.12117v1`.
+- **Scope**: Formalizes all mathematical definitions, propositions, theorems, convergence bounds, two-dimensional tensor-product extensions, and Appendix A analytical test cases in `arXiv:2503.12117v3`.
 
 ## Section-to-Module Mapping
 
-| Source Section (`arXiv:2503.12117v1`) | Lean Module | Key Declarations |
+| Source Section (`arXiv:2503.12117v3`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
 | Section 4.1–4.5 (Resonance functions $\tilde{\chi}_P, \chi_P$, Proposition 4.2, closed forms, Dirichlet kernel, rotating arrows, DFT on $\mathbb{Z}/P\mathbb{Z}$) | `Papers/arxiv_2503_12117/ResonanceFunction.lean` | `complexResonance`, `realResonance`, `norm_complexResonance_eq_one_iff`, `complexResonance_int_div_eq_ite`, `complexResonance_eq_sin_div_sin`, `realResonance_eq_sin_div_sin_mul_cos`, `complexResonance_odd_eq_dirichletKernel`, `invDFT_one_eq_complexResonance` |
 | Section 4.6 (Fine structure, Taylor expansion around integer resonances, Euler totient zeros, $P \to \infty$ limits) | `Papers/arxiv_2503_12117/ResonanceAsymptotics.lean` | `deriv_deriv_realResonance_int`, `realResonance_taylor_near_int`, `card_primitiveRationalZeros`, `tendsto_complexResonance_atTop_of_not_int`, `tendsto_complexResonance_half_atTop`, `not_tendsto_unnormalized_half_atTop` |
@@ -94,4 +96,4 @@ Quadrature Error* (`arXiv:2503.12117v1`).
 
 ## Source Notes
 
-Three minor statement discrepancies in `arXiv:2503.12117v1` were identified during formalization (the half-integer zeros of $C(m)$ in Section 3.2, the $P \to \infty$ limit of $\tilde{\chi}_P(n/q)$ in the Remark of Section 4.6, and the real-part expansion of $\chi_P^{(2)}(y_1, y_2)$ in the caption of Figure 5); see `## Formalization Notes` for details and formal counterexamples.
+Three minor statement discrepancies in `arXiv:2503.12117v3` were identified during formalization (the half-integer zeros of $C(m)$ in Section 3.2, the $P \to \infty$ limit of $\tilde{\chi}_P(n/q)$ in the Remark of Section 4.6, and the real-part expansion of $\chi_P^{(2)}(y_1, y_2)$ in the caption of Figure 5); see `## Formalization Notes` for details and formal counterexamples.

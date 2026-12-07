@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Getter, "Digital implementations of
-   deep feature extractors are intrinsically informative", arXiv:2502.15004 (v1),
+   deep feature extractors are intrinsically informative", arXiv:2502.15004 (v3),
    https://arxiv.org/abs/2502.15004, DOI: https://doi.org/10.1109/SampTA64769.2025.11133552.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ $L^1 * L^2 \to L^2$ Fourier convolution theorem and Parseval convolution norm id
 pointwise modulus operator $\sigma(f) = |f|$ on $L^2(G)$, and the modulus convolution domination
 inequality $\|u * (\xi_0 \varphi)\|_2 \le \||u| * \varphi\|_2$ from Section III.A and Appendix D
 Eq. (19) of Max Getter, *"Digital implementations of deep feature extractors are intrinsically
-informative"* (`arXiv:2502.15004v1`):
+informative"* (`arXiv:2502.15004v3`):
 
 1. **Left translation under `lcaFourierEquiv`** (`lcaFourierEquiv_leftTranslation_ae`):
    $\mathcal{F}(L_y u)(\xi) = \overline{\xi(y)}\,(\mathcal{F}u)(\xi)$ almost everywhere on
@@ -45,7 +45,7 @@ informative"* (`arXiv:2502.15004v1`):
    $\|\mathcal{C}_{\xi_0 \varphi} u\|_2^2 \le \|\mathcal{C}_\varphi |u|\|_2^2$.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter MeasureTheory Set Topology

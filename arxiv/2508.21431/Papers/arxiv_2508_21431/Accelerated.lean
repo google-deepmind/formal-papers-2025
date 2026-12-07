@@ -42,7 +42,7 @@ for Distributed Minimax Optimization* (`arXiv:2508.21431v1`), proved under stand
   `thm_acc_dogt_chebyshev_logKappa_of_hasConsensusGap`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_21431
 
@@ -56,7 +56,7 @@ variable {ι E : Type*} [Fintype ι] [NormedAddCommGroup E] [InnerProductSpace �
 
 /-- Accelerated two-step gossip consensus iteration on stacked node vectors with mixing matrix `W`
 and momentum parameter `η`, initialized at `θ_{-1} = θ_0 = θ`. -/
-noncomputable def accConsensusIter (W : Matrix ι ι ℝ) (η : ℝ)
+@[expose] noncomputable def accConsensusIter (W : Matrix ι ι ℝ) (η : ℝ)
     (θ : PiLp 2 fun _ : ι ↦ E) : ℕ → PiLp 2 fun _ : ι ↦ E
   | 0 => θ
   | 1 => (1 + η) • Matrix.kronIdMap W θ - η • θ
@@ -117,7 +117,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Effective `T`-step Liu–Morse mixing matrix `M_T` used by ADOGT with Chebyshev momentum
 `Polynomial.chebyshevGossipMomentum (spectralGapSq W)`. -/
-noncomputable def adogtLiuMorseMatrix (W : Matrix ι ι ℝ) (T : ℕ) : Matrix ι ι ℝ :=
+@[expose] noncomputable def adogtLiuMorseMatrix (W : Matrix ι ι ℝ) (T : ℕ) : Matrix ι ι ℝ :=
   Matrix.liuMorseMatrix W (Polynomial.chebyshevGossipMomentum (spectralGapSq W)) T
 
 /-- Definitional expansion of `adogtLiuMorseMatrix`. -/
@@ -156,7 +156,7 @@ theorem isSymm_adogtLiuMorseMatrix {W : Matrix ι ι ℝ} (hSym : W.IsSymm) (T :
 
 /-- Effective `T`-step Chebyshev first-kind accelerated mixing matrix tuned to the spectral
 radius `Real.sqrt (spectralGapSq W)` on the disagreement subspace. -/
-noncomputable def adogtChebyshevMatrix (W : Matrix ι ι ℝ) (T : ℕ) : Matrix ι ι ℝ :=
+@[expose] noncomputable def adogtChebyshevMatrix (W : Matrix ι ι ℝ) (T : ℕ) : Matrix ι ι ℝ :=
   Matrix.chebyshevGossipMatrix W (Real.sqrt (spectralGapSq W)) T
 
 /-- Definitional expansion of `adogtChebyshevMatrix`. -/
@@ -206,7 +206,7 @@ variable (γ : ℝ) (z0 : PiLp 2 fun _ : ι ↦ JointSpace E₁ E₂)
 
 /-- Joint recursive state `(Z_k, Z_{k-1}, R_k)` of ADOGT obtained by replacing each single-round
 gossip communication step of DOGT with `T` steps of `accConsensusIter`. -/
-noncomputable def adogtState :
+@[expose] noncomputable def adogtState :
     ℕ → (PiLp 2 fun _ : ι ↦ JointSpace E₁ E₂) ×
         (PiLp 2 fun _ : ι ↦ JointSpace E₁ E₂) ×
         (PiLp 2 fun _ : ι ↦ JointSpace E₁ E₂)
@@ -221,15 +221,15 @@ noncomputable def adogtState :
     (znext, st.1, rnext)
 
 /-- Joint primal-dual ADOGT iterate `Z_k`. -/
-noncomputable def adogtZ (k : ℕ) : PiLp 2 fun _ : ι ↦ JointSpace E₁ E₂ :=
+@[expose] noncomputable def adogtZ (k : ℕ) : PiLp 2 fun _ : ι ↦ JointSpace E₁ E₂ :=
   (adogtState W T gx gy γ z0 k).1
 
 /-- Previous joint ADOGT iterate `Z_{k-1}`, with `Z_{-1} = z0` at `k = 0`. -/
-noncomputable def adogtZPrev (k : ℕ) : PiLp 2 fun _ : ι ↦ JointSpace E₁ E₂ :=
+@[expose] noncomputable def adogtZPrev (k : ℕ) : PiLp 2 fun _ : ι ↦ JointSpace E₁ E₂ :=
   (adogtState W T gx gy γ z0 k).2.1
 
 /-- Joint gradient-tracking ADOGT iterate `R_k`. -/
-noncomputable def adogtR (k : ℕ) : PiLp 2 fun _ : ι ↦ JointSpace E₁ E₂ :=
+@[expose] noncomputable def adogtR (k : ℕ) : PiLp 2 fun _ : ι ↦ JointSpace E₁ E₂ :=
   (adogtState W T gx gy γ z0 k).2.2
 
 /-- Initial joint ADOGT iterate equals `z0`. -/

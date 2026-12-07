@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: P. L. Krapivsky, J. M. Luck, "Regularized
-   products of Gauss and Eisenstein integers and primes", arXiv:2510.24271,
-   https://arxiv.org/abs/2510.24271. Original paper copyright (c) 2025 the author(s), licensed
+   products of Gauss and Eisenstein integers and primes", arXiv:2510.24271v2,
+   https://arxiv.org/abs/2510.24271v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import Mathlib.NumberTheory.LSeries.ZMod
 
 Formalization of Section 4.1 (and Equation (6) in Section 1) of P. L. Krapivsky and
 J. M. Luck, "Regularized products of Gauss and Eisenstein integers and primes",
-`arXiv:2510.24271` (`1.tex`), proved under standard Lean
+`arXiv:2510.24271v2` (`1.tex`), proved under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Units, coordinate bridge, and 6-element orbit** (`1.tex` lines 439–457):
@@ -34,18 +34,18 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`):
    to `QuadraticAlgebra.EisensteinInt`, matching the norm `a ^ 2 - a * b + b ^ 2`,
    multiplication by `ρ = 1 + ω_tex`, the 6-step orbit, and the 6 Eisenstein units
    (`eisenstein_units_eq_unitFinset`, `card_eisensteinUnits_eq_six`).
-2. **Mod-3 character `chi3` and `L3`** (`\ref{chi3def}`, `\ref{l3h}`):
+2. **Mod-3 character `chi3` and `L3`** (Eqs. (59)–(60)):
    the odd primitive Dirichlet character modulo `3`, its alternating pair series, and its
    Hurwitz zeta representation `(3 ^ (-s)) * (ζ(s, 1/3) - ζ(s, 2/3))`.
-3. **Eisenstein Dedekind zeta `zeta3Sum` and factorization** (`\ref{z32def}`, `\ref{z3factor}`):
+3. **Eisenstein Dedekind zeta `zeta3Sum` and factorization** (Eqs. (55), (57)):
    convergence of `∑' z ≠ 0, N(z)^(-s)` for `Re(s) > 1` and factorization
    `zeta3 s = 6 * riemannZeta s * L3 s` via the Euler–Gauss norm representation count.
-4. **Euler product and partial prime products** (`\ref{l3zz}`, `\ref{z3132def}`, `\ref{z3132z}`):
+4. **Euler product and partial prime products** (Eqs. (62)–(64)):
    the partial prime zeta products `zeta31` and `zeta32`, the identity
    `zeta31 s * zeta32 s = (1 - 3 ^ (-s)) * riemannZeta s`, and
    `L3 s = zeta31 s * zeta32 (2 * s) / zeta32 s`.
 5. **Special values at `s = 0` and regularized product `|P_3|`**
-   (`\ref{l3res}`, `\ref{zeta3res}`, `\ref{p3}`):
+   (Eqs. (65)–(68), Eq. (6)):
    exact evaluation of `L3 0`, `deriv L3 0`, `zeta3 0`, `deriv zeta3 0`,
    `eisensteinIntRegProdSq`, and `eisensteinIntRegProdAbs`.
 

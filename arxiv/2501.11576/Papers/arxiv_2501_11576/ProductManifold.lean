@@ -77,7 +77,7 @@ ensembles:
   $\mathrm{Im}\,\langle\psi, v\rangle = 0$ (`sphereProjReal_eq_complexProj_of_im_zero`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_11576
 
@@ -89,23 +89,23 @@ open scoped InnerProductSpace
 
 /-- The relative interior $\Delta_+^{N-1}$ of the probability simplex in $\mathbb{R}^N$,
 consisting of strictly positive vectors whose coordinates sum to `1`. -/
-def OpenSimplex (N : ℕ) : Type :=
+@[expose] def OpenSimplex (N : ℕ) : Type :=
   { p : Fin N → ℝ // (∀ i, 0 < p i) ∧ ∑ i, p i = 1 }
 
 namespace OpenSimplex
 
 /-- Extensionality for points in `OpenSimplex N`. -/
-@[ext] theorem ext {N : ℕ} {p q : OpenSimplex N} (h : ∀ i, p.1 i = q.1 i) : p = q :=
-  Subtype.ext (funext h)
+@[ext] theorem ext {N : ℕ} {p q : OpenSimplex N} (h : ∀ i, p.1 i = q.1 i) : p = q := by
+  exact Subtype.ext (funext h)
 
 /-- Every coordinate of `p : OpenSimplex N` is strictly positive. -/
-theorem pos {N : ℕ} (p : OpenSimplex N) (i : Fin N) : 0 < p.1 i := p.2.1 i
+theorem pos {N : ℕ} (p : OpenSimplex N) (i : Fin N) : 0 < p.1 i := by exact p.2.1 i
 
 /-- Every coordinate of `p : OpenSimplex N` is nonnegative. -/
-theorem nonneg {N : ℕ} (p : OpenSimplex N) (i : Fin N) : 0 ≤ p.1 i := le_of_lt (p.pos i)
+theorem nonneg {N : ℕ} (p : OpenSimplex N) (i : Fin N) : 0 ≤ p.1 i := by exact le_of_lt (p.pos i)
 
 /-- The coordinates of `p : OpenSimplex N` sum to `1`. -/
-@[simp] theorem sum_eq_one {N : ℕ} (p : OpenSimplex N) : ∑ i, p.1 i = 1 := p.2.2
+@[simp] theorem sum_eq_one {N : ℕ} (p : OpenSimplex N) : ∑ i, p.1 i = 1 := by exact p.2.2
 
 /-- Every coordinate of `p : OpenSimplex N` is at most `1`. -/
 theorem le_one {N : ℕ} (p : OpenSimplex N) (i : Fin N) : p.1 i ≤ 1 := by
@@ -151,7 +151,7 @@ def uniform (N : ℕ) [NeZero N] : OpenSimplex N :=
 
 /-- Coordinate value of the uniform distribution in `OpenSimplex N`. -/
 @[simp] theorem uniform_apply (N : ℕ) [NeZero N] (i : Fin N) :
-    (uniform N).1 i = (N : ℝ)⁻¹ := rfl
+    (uniform N).1 i = (N : ℝ)⁻¹ := by rfl
 
 instance instNonempty (N : ℕ) [NeZero N] : Nonempty (OpenSimplex N) := ⟨uniform N⟩
 
@@ -159,17 +159,17 @@ end OpenSimplex
 
 /-- The tangent space $\mathrm{T}_p \Delta_+^{N-1}$ to the relative interior of the simplex,
 consisting of vectors in $\mathbb{R}^N$ whose coordinates sum to `0`. -/
-def SimplexTangent (N : ℕ) : Type :=
+@[expose] def SimplexTangent (N : ℕ) : Type :=
   { dp : Fin N → ℝ // ∑ i, dp i = 0 }
 
 namespace SimplexTangent
 
 /-- Extensionality for tangent vectors in `SimplexTangent N`. -/
-@[ext] theorem ext {N : ℕ} {dp dq : SimplexTangent N} (h : ∀ i, dp.1 i = dq.1 i) : dp = dq :=
-  Subtype.ext (funext h)
+@[ext] theorem ext {N : ℕ} {dp dq : SimplexTangent N} (h : ∀ i, dp.1 i = dq.1 i) : dp = dq := by
+  exact Subtype.ext (funext h)
 
 /-- The coordinates of any `dp : SimplexTangent N` sum to `0`. -/
-@[simp] theorem sum_eq_zero {N : ℕ} (dp : SimplexTangent N) : ∑ i, dp.1 i = 0 := dp.2
+@[simp] theorem sum_eq_zero {N : ℕ} (dp : SimplexTangent N) : ∑ i, dp.1 i = 0 := by exact dp.2
 
 instance instZero (N : ℕ) : Zero (SimplexTangent N) := ⟨⟨0, by simp⟩⟩
 
@@ -186,41 +186,41 @@ instance instSMul (N : ℕ) : SMul ℝ (SimplexTangent N) :=
   ⟨fun c dp ↦ ⟨c • dp.1, by simp [← Finset.mul_sum]⟩⟩
 
 /-- Coordinate evaluation of `0 : SimplexTangent N`. -/
-@[simp] theorem zero_apply {N : ℕ} (i : Fin N) : (0 : SimplexTangent N).1 i = 0 := rfl
+@[simp] theorem zero_apply {N : ℕ} (i : Fin N) : (0 : SimplexTangent N).1 i = 0 := by rfl
 
 /-- Coordinate evaluation of `dp + dq` in `SimplexTangent N`. -/
 @[simp] theorem add_apply {N : ℕ} (dp dq : SimplexTangent N) (i : Fin N) :
-    (dp + dq).1 i = dp.1 i + dq.1 i := rfl
+    (dp + dq).1 i = dp.1 i + dq.1 i := by rfl
 
 /-- Coordinate evaluation of `-dp` in `SimplexTangent N`. -/
 @[simp] theorem neg_apply {N : ℕ} (dp : SimplexTangent N) (i : Fin N) :
-    (-dp).1 i = -dp.1 i := rfl
+    (-dp).1 i = -dp.1 i := by rfl
 
 /-- Coordinate evaluation of `dp - dq` in `SimplexTangent N`. -/
 @[simp] theorem sub_apply {N : ℕ} (dp dq : SimplexTangent N) (i : Fin N) :
-    (dp - dq).1 i = dp.1 i - dq.1 i := rfl
+    (dp - dq).1 i = dp.1 i - dq.1 i := by rfl
 
 /-- Coordinate evaluation of `c • dp` in `SimplexTangent N`. -/
 @[simp] theorem smul_apply {N : ℕ} (c : ℝ) (dp : SimplexTangent N) (i : Fin N) :
-    (c • dp).1 i = c * dp.1 i := rfl
+    (c • dp).1 i = c * dp.1 i := by rfl
 
 instance instAddCommGroup (N : ℕ) : AddCommGroup (SimplexTangent N) where
-  add_assoc a b c := Subtype.ext (add_assoc a.1 b.1 c.1)
-  zero_add a := Subtype.ext (zero_add a.1)
-  add_zero a := Subtype.ext (add_zero a.1)
+  add_assoc a b c := by exact Subtype.ext (add_assoc a.1 b.1 c.1)
+  zero_add a := by exact Subtype.ext (zero_add a.1)
+  add_zero a := by exact Subtype.ext (add_zero a.1)
   nsmul := nsmulRec
   zsmul := zsmulRec
-  neg_add_cancel a := Subtype.ext (neg_add_cancel a.1)
-  add_comm a b := Subtype.ext (add_comm a.1 b.1)
-  sub_eq_add_neg a b := Subtype.ext (sub_eq_add_neg a.1 b.1)
+  neg_add_cancel a := by exact Subtype.ext (neg_add_cancel a.1)
+  add_comm a b := by exact Subtype.ext (add_comm a.1 b.1)
+  sub_eq_add_neg a b := by exact Subtype.ext (sub_eq_add_neg a.1 b.1)
 
 instance instModule (N : ℕ) : Module ℝ (SimplexTangent N) where
-  one_smul a := Subtype.ext (one_smul ℝ a.1)
-  mul_smul c d a := Subtype.ext (mul_smul c d a.1)
-  smul_zero c := Subtype.ext (smul_zero c)
-  smul_add c a b := Subtype.ext (smul_add c a.1 b.1)
-  add_smul c d a := Subtype.ext (add_smul c d a.1)
-  zero_smul a := Subtype.ext (zero_smul ℝ a.1)
+  one_smul a := by exact Subtype.ext (one_smul ℝ a.1)
+  mul_smul c d a := by exact Subtype.ext (mul_smul c d a.1)
+  smul_zero c := by exact Subtype.ext (smul_zero c)
+  smul_add c a b := by exact Subtype.ext (smul_add c a.1 b.1)
+  add_smul c d a := by exact Subtype.ext (add_smul c d a.1)
+  zero_smul a := by exact Subtype.ext (zero_smul ℝ a.1)
 
 end SimplexTangent
 
@@ -275,7 +275,7 @@ def simplexProj {N : ℕ} (x : Fin N → ℝ) : SimplexTangent N :=
 
 /-- Coordinate evaluation of `simplexProj x`. -/
 @[simp] theorem simplexProj_apply {N : ℕ} (x : Fin N → ℝ) (i : Fin N) :
-    (simplexProj x).1 i = x i - (∑ j, x j) / (N : ℝ) := rfl
+    (simplexProj x).1 i = x i - (∑ j, x j) / (N : ℝ) := by rfl
 
 /-- The coordinates of `simplexProj x` sum to `0`. -/
 theorem simplexProj_sum_eq_zero {N : ℕ} (x : Fin N → ℝ) :
@@ -374,17 +374,18 @@ theorem hasDerivAt_simplexRetract_apply {N : ℕ} (p : OpenSimplex N) (dp : Simp
 
 /-- The complex unit sphere $\mathrm{S}^{d-1} = \{\psi \in \mathbb{C}^n : \|\psi\| = 1\}$ of
 normalized pure quantum states. -/
-def PureStateSphere (n : Type*) [Fintype n] : Type _ :=
+@[expose] def PureStateSphere (n : Type*) [Fintype n] : Type _ :=
   { ψ : EuclideanSpace ℂ n // ‖ψ‖ = 1 }
 
 namespace PureStateSphere
 
 /-- Extensionality for unit vectors in `PureStateSphere n`. -/
-@[ext] theorem ext {n : Type*} [Fintype n] {ψ φ : PureStateSphere n} (h : ψ.1 = φ.1) : ψ = φ :=
-  Subtype.ext h
+@[ext] theorem ext {n : Type*} [Fintype n] {ψ φ : PureStateSphere n} (h : ψ.1 = φ.1) : ψ = φ := by
+  exact Subtype.ext h
 
 /-- Any `ψ : PureStateSphere n` has unit norm `‖ψ.1‖ = 1`. -/
-@[simp] theorem norm_eq_one {n : Type*} [Fintype n] (ψ : PureStateSphere n) : ‖ψ.1‖ = 1 := ψ.2
+@[simp] theorem norm_eq_one {n : Type*} [Fintype n] (ψ : PureStateSphere n) : ‖ψ.1‖ = 1 := by
+  exact ψ.2
 
 /-- Any `ψ : PureStateSphere n` has squared norm `‖ψ.1‖ ^ 2 = 1`. -/
 theorem norm_sq_eq_one {n : Type*} [Fintype n] (ψ : PureStateSphere n) :
@@ -412,11 +413,11 @@ def basis (n : Type*) [Fintype n] [DecidableEq n] (i : n) : PureStateSphere n :=
 
 /-- Definitional unfolding of `PureStateSphere.basis`. -/
 theorem basis_def (n : Type*) [Fintype n] [DecidableEq n] (i : n) :
-    basis n i = ⟨EuclideanSpace.single i 1, by simp⟩ := rfl
+    basis n i = ⟨EuclideanSpace.single i 1, by simp⟩ := by rfl
 
 /-- Underlying vector of `PureStateSphere.basis n i`. -/
 @[simp] theorem basis_val (n : Type*) [Fintype n] [DecidableEq n] (i : n) :
-    (basis n i).1 = EuclideanSpace.single i 1 := rfl
+    (basis n i).1 = EuclideanSpace.single i 1 := by rfl
 
 instance instNonempty (n : Type*) [Fintype n] [Nonempty n] : Nonempty (PureStateSphere n) := by
   classical
@@ -431,7 +432,7 @@ def toDensityMatrix {n : Type*} [Fintype n] (ψ : PureStateSphere n) :
 
 /-- Definitional unfolding of `PureStateSphere.toDensityMatrix`. -/
 theorem toDensityMatrix_def {n : Type*} [Fintype n] (ψ : PureStateSphere n) :
-    ψ.toDensityMatrix = CStarMatrix.pureState (WithLp.ofLp ψ.1) := rfl
+    ψ.toDensityMatrix = CStarMatrix.pureState (WithLp.ofLp ψ.1) := by rfl
 
 /-- Every pure state `ψ : PureStateSphere n` maps to a valid density matrix. -/
 theorem isDensityMatrix_toDensityMatrix {n : Type*} [Fintype n] (ψ : PureStateSphere n) :
@@ -459,19 +460,19 @@ private lemma re_inner_real_smul_left {E : Type*} [NormedAddCommGroup E] [InnerP
 /-- Real tangent space $\mathrm{T}_\psi \mathrm{S}^{d-1}$ to the complex unit sphere, consisting
 of vectors $\dot{\psi} \in \mathbb{C}^n$ satisfying
 $\mathrm{Re}\,\langle\psi, \dot{\psi}\rangle = 0$. -/
-def SphereTangent {n : Type*} [Fintype n] (ψ : PureStateSphere n) : Type _ :=
+@[expose] def SphereTangent {n : Type*} [Fintype n] (ψ : PureStateSphere n) : Type _ :=
   { dψ : EuclideanSpace ℂ n // RCLike.re ⟪ψ.1, dψ⟫_ℂ = 0 }
 
 namespace SphereTangent
 
 /-- Extensionality for tangent vectors in `SphereTangent ψ`. -/
 @[ext] theorem ext {n : Type*} [Fintype n] {ψ : PureStateSphere n} {dψ dφ : SphereTangent ψ}
-    (h : dψ.1 = dφ.1) : dψ = dφ :=
-  Subtype.ext h
+    (h : dψ.1 = dφ.1) : dψ = dφ := by
+  exact Subtype.ext h
 
 /-- Any `dψ : SphereTangent ψ` satisfies `RCLike.re ⟪ψ.1, dψ.1⟫_ℂ = 0`. -/
 theorem re_inner_eq_zero {n : Type*} [Fintype n] {ψ : PureStateSphere n}
-    (dψ : SphereTangent ψ) : RCLike.re ⟪ψ.1, dψ.1⟫_ℂ = 0 := dψ.2
+    (dψ : SphereTangent ψ) : RCLike.re ⟪ψ.1, dψ.1⟫_ℂ = 0 := by exact dψ.2
 
 instance instZero {n : Type*} [Fintype n] (ψ : PureStateSphere n) : Zero (SphereTangent ψ) :=
   ⟨⟨0, by simp⟩⟩
@@ -493,43 +494,43 @@ instance instSMul {n : Type*} [Fintype n] (ψ : PureStateSphere n) :
 
 /-- Underlying vector of `0 : SphereTangent ψ`. -/
 @[simp] theorem zero_apply {n : Type*} [Fintype n] (ψ : PureStateSphere n) :
-    (0 : SphereTangent ψ).1 = 0 := rfl
+    (0 : SphereTangent ψ).1 = 0 := by rfl
 
 /-- Underlying vector of `dψ + dφ` in `SphereTangent ψ`. -/
 @[simp] theorem add_apply {n : Type*} [Fintype n] {ψ : PureStateSphere n}
-    (dψ dφ : SphereTangent ψ) : (dψ + dφ).1 = dψ.1 + dφ.1 := rfl
+    (dψ dφ : SphereTangent ψ) : (dψ + dφ).1 = dψ.1 + dφ.1 := by rfl
 
 /-- Underlying vector of `-dψ` in `SphereTangent ψ`. -/
 @[simp] theorem neg_apply {n : Type*} [Fintype n] {ψ : PureStateSphere n}
-    (dψ : SphereTangent ψ) : (-dψ).1 = -dψ.1 := rfl
+    (dψ : SphereTangent ψ) : (-dψ).1 = -dψ.1 := by rfl
 
 /-- Underlying vector of `dψ - dφ` in `SphereTangent ψ`. -/
 @[simp] theorem sub_apply {n : Type*} [Fintype n] {ψ : PureStateSphere n}
-    (dψ dφ : SphereTangent ψ) : (dψ - dφ).1 = dψ.1 - dφ.1 := rfl
+    (dψ dφ : SphereTangent ψ) : (dψ - dφ).1 = dψ.1 - dφ.1 := by rfl
 
 /-- Underlying vector of `c • dψ` in `SphereTangent ψ`. -/
 @[simp] theorem smul_apply {n : Type*} [Fintype n] {ψ : PureStateSphere n}
-    (c : ℝ) (dψ : SphereTangent ψ) : (c • dψ).1 = c • dψ.1 := rfl
+    (c : ℝ) (dψ : SphereTangent ψ) : (c • dψ).1 = c • dψ.1 := by rfl
 
 instance instAddCommGroup {n : Type*} [Fintype n] (ψ : PureStateSphere n) :
     AddCommGroup (SphereTangent ψ) where
-  add_assoc a b c := Subtype.ext (add_assoc a.1 b.1 c.1)
-  zero_add a := Subtype.ext (zero_add a.1)
-  add_zero a := Subtype.ext (add_zero a.1)
+  add_assoc a b c := by exact Subtype.ext (add_assoc a.1 b.1 c.1)
+  zero_add a := by exact Subtype.ext (zero_add a.1)
+  add_zero a := by exact Subtype.ext (add_zero a.1)
   nsmul := nsmulRec
   zsmul := zsmulRec
-  neg_add_cancel a := Subtype.ext (neg_add_cancel a.1)
-  add_comm a b := Subtype.ext (add_comm a.1 b.1)
-  sub_eq_add_neg a b := Subtype.ext (sub_eq_add_neg a.1 b.1)
+  neg_add_cancel a := by exact Subtype.ext (neg_add_cancel a.1)
+  add_comm a b := by exact Subtype.ext (add_comm a.1 b.1)
+  sub_eq_add_neg a b := by exact Subtype.ext (sub_eq_add_neg a.1 b.1)
 
 instance instModule {n : Type*} [Fintype n] (ψ : PureStateSphere n) :
     Module ℝ (SphereTangent ψ) where
-  one_smul a := Subtype.ext (one_smul ℝ a.1)
-  mul_smul c d a := Subtype.ext (mul_smul c d a.1)
-  smul_zero c := Subtype.ext (smul_zero c)
-  smul_add c a b := Subtype.ext (smul_add c a.1 b.1)
-  add_smul c d a := Subtype.ext (add_smul c d a.1)
-  zero_smul a := Subtype.ext (zero_smul ℝ a.1)
+  one_smul a := by exact Subtype.ext (one_smul ℝ a.1)
+  mul_smul c d a := by exact Subtype.ext (mul_smul c d a.1)
+  smul_zero c := by exact Subtype.ext (smul_zero c)
+  smul_add c a b := by exact Subtype.ext (smul_add c a.1 b.1)
+  add_smul c d a := by exact Subtype.ext (add_smul c d a.1)
+  zero_smul a := by exact Subtype.ext (zero_smul ℝ a.1)
 
 end SphereTangent
 
@@ -537,6 +538,11 @@ end SphereTangent
 def sphereInner {n : Type*} [Fintype n] {ψ : PureStateSphere n}
     (dψ dφ : SphereTangent ψ) : ℝ :=
   RCLike.re ⟪dψ.1, dφ.1⟫_ℂ
+
+/-- Definitional unfolding of `sphereInner`. -/
+theorem sphereInner_def {n : Type*} [Fintype n] {ψ : PureStateSphere n}
+    (dψ dφ : SphereTangent ψ) :
+    sphereInner dψ dφ = RCLike.re ⟪dψ.1, dφ.1⟫_ℂ := by rfl
 
 /-- Symmetry of `sphereInner`. -/
 theorem sphereInner_comm {n : Type*} [Fintype n] {ψ : PureStateSphere n}
@@ -589,17 +595,17 @@ def sphereProjReal {n : Type*} [Fintype n] (ψ : PureStateSphere n)
 /-- Underlying vector of `sphereProjReal ψ v`. -/
 @[simp] theorem sphereProjReal_apply {n : Type*} [Fintype n] (ψ : PureStateSphere n)
     (v : EuclideanSpace ℂ n) :
-    (sphereProjReal ψ v).1 = v - (RCLike.re ⟪ψ.1, v⟫_ℂ : ℂ) • ψ.1 := rfl
+    (sphereProjReal ψ v).1 = v - (RCLike.re ⟪ψ.1, v⟫_ℂ : ℂ) • ψ.1 := by rfl
 
 /-- `sphereProjReal ψ v` satisfies the tangency condition `RCLike.re ⟪ψ.1, _⟫_ℂ = 0`. -/
 theorem sphereProjReal_re_inner_eq_zero {n : Type*} [Fintype n] (ψ : PureStateSphere n)
-    (v : EuclideanSpace ℂ n) : RCLike.re ⟪ψ.1, (sphereProjReal ψ v).1⟫_ℂ = 0 :=
-  (sphereProjReal ψ v).2
+    (v : EuclideanSpace ℂ n) : RCLike.re ⟪ψ.1, (sphereProjReal ψ v).1⟫_ℂ = 0 := by
+  exact (sphereProjReal ψ v).2
 
 /-- `sphereProjReal ψ` restricts to the identity on `SphereTangent ψ`. -/
 @[simp] theorem sphereProjReal_coe_tangent {n : Type*} [Fintype n] (ψ : PureStateSphere n)
-    (dψ : SphereTangent ψ) : sphereProjReal ψ dψ.1 = dψ :=
-  Subtype.ext (by
+    (dψ : SphereTangent ψ) : sphereProjReal ψ dψ.1 = dψ := by
+  exact Subtype.ext (by
     rw [sphereProjReal_apply, dψ.re_inner_eq_zero, Complex.ofReal_zero, zero_smul, sub_zero])
 
 /-- Orthogonal projection identity: for any `dψ : SphereTangent ψ` and `v : EuclideanSpace ℂ n`,
@@ -654,8 +660,8 @@ def sphereRetract {n : Type*} [Fintype n] (ψ : PureStateSphere n)
 
 /-- Retracting the zero tangent vector returns `ψ`. -/
 @[simp] theorem sphereRetract_zero {n : Type*} [Fintype n] (ψ : PureStateSphere n) :
-    sphereRetract ψ 0 = ψ :=
-  Subtype.ext (by simp [sphereRetract])
+    sphereRetract ψ 0 = ψ := by
+  exact Subtype.ext (by simp [sphereRetract])
 
 /-- First-order tangency of `sphereRetract`: the curve `t ↦ (sphereRetract ψ (t • dψ)).1`
 has derivative `dψ.1` at `t = 0`. -/
@@ -694,13 +700,13 @@ theorem hasDerivAt_sphereRetract {n : Type*} [Fintype n] (ψ : PureStateSphere n
 
 /-- Product manifold $\Delta_+^{N-1} \times (\mathrm{S}^{d-1})^N$ of positive probability vectors
 and `N`-tuples of pure quantum states. -/
-def HolevoManifold (n : Type*) [Fintype n] (N : ℕ) : Type _ :=
+@[expose] def HolevoManifold (n : Type*) [Fintype n] (N : ℕ) : Type _ :=
   OpenSimplex N × (Fin N → PureStateSphere n)
 
 /-- Extensionality for points in `HolevoManifold n N`. -/
 @[ext] theorem HolevoManifold.ext {n : Type*} [Fintype n] {N : ℕ} {m₁ m₂ : HolevoManifold n N}
-    (hp : m₁.1 = m₂.1) (hψ : ∀ i, m₁.2 i = m₂.2 i) : m₁ = m₂ :=
-  Prod.ext hp (funext hψ)
+    (hp : m₁.1 = m₂.1) (hψ : ∀ i, m₁.2 i = m₂.2 i) : m₁ = m₂ := by
+  exact Prod.ext hp (funext hψ)
 
 /-- The Holevo search space
 $\mathcal{M}_{d_A^2 + 1} = \Delta_+^{d_A^2 - 1} \times (\mathrm{S}^{d_A - 1})^{d_A^2}$
@@ -718,15 +724,15 @@ instance instNonemptyHolevoSearchSpace (n : Type*) [Fintype n] [Nonempty n] :
 $\mathrm{T}_m \mathcal{M} = \mathrm{T}_p \Delta_+^{N-1} \times
 \prod_{i=0}^{N-1} \mathrm{T}_{\psi_i} \mathrm{S}^{d-1}$
 at a point `m : HolevoManifold n N`. -/
-def HolevoTangent {n : Type*} [Fintype n] {N : ℕ} (m : HolevoManifold n N) : Type _ :=
+@[expose] def HolevoTangent {n : Type*} [Fintype n] {N : ℕ} (m : HolevoManifold n N) : Type _ :=
   SimplexTangent N × (∀ i : Fin N, SphereTangent (m.2 i))
 
 namespace HolevoTangent
 
 /-- Extensionality for tangent vectors in `HolevoTangent m`. -/
 @[ext] theorem ext {n : Type*} [Fintype n] {N : ℕ} {m : HolevoManifold n N}
-    {ξ η : HolevoTangent m} (hp : ξ.1 = η.1) (hψ : ∀ i, ξ.2 i = η.2 i) : ξ = η :=
-  Prod.ext hp (funext hψ)
+    {ξ η : HolevoTangent m} (hp : ξ.1 = η.1) (hψ : ∀ i, ξ.2 i = η.2 i) : ξ = η := by
+  exact Prod.ext hp (funext hψ)
 
 instance instZero {n : Type*} [Fintype n] {N : ℕ} (m : HolevoManifold n N) :
     Zero (HolevoTangent m) := ⟨⟨0, 0⟩⟩
@@ -745,63 +751,64 @@ instance instSMul {n : Type*} [Fintype n] {N : ℕ} (m : HolevoManifold n N) :
 
 /-- First component of `0 : HolevoTangent m`. -/
 @[simp] theorem zero_fst {n : Type*} [Fintype n] {N : ℕ} (m : HolevoManifold n N) :
-    (0 : HolevoTangent m).1 = 0 := rfl
+    (0 : HolevoTangent m).1 = 0 := by rfl
 
 /-- Second component of `0 : HolevoTangent m` at index `i`. -/
 @[simp] theorem zero_snd {n : Type*} [Fintype n] {N : ℕ} (m : HolevoManifold n N) (i : Fin N) :
-    (0 : HolevoTangent m).2 i = 0 := rfl
+    (0 : HolevoTangent m).2 i = 0 := by rfl
 
 /-- First component of `ξ + η` in `HolevoTangent m`. -/
 @[simp] theorem add_fst {n : Type*} [Fintype n] {N : ℕ} {m : HolevoManifold n N}
-    (ξ η : HolevoTangent m) : (ξ + η).1 = ξ.1 + η.1 := rfl
+    (ξ η : HolevoTangent m) : (ξ + η).1 = ξ.1 + η.1 := by rfl
 
 /-- Second component of `ξ + η` at index `i`. -/
 @[simp] theorem add_snd {n : Type*} [Fintype n] {N : ℕ} {m : HolevoManifold n N}
-    (ξ η : HolevoTangent m) (i : Fin N) : (ξ + η).2 i = ξ.2 i + η.2 i := rfl
+    (ξ η : HolevoTangent m) (i : Fin N) : (ξ + η).2 i = ξ.2 i + η.2 i := by rfl
 
 /-- First component of `-ξ` in `HolevoTangent m`. -/
 @[simp] theorem neg_fst {n : Type*} [Fintype n] {N : ℕ} {m : HolevoManifold n N}
-    (ξ : HolevoTangent m) : (-ξ).1 = -ξ.1 := rfl
+    (ξ : HolevoTangent m) : (-ξ).1 = -ξ.1 := by rfl
 
 /-- Second component of `-ξ` at index `i`. -/
 @[simp] theorem neg_snd {n : Type*} [Fintype n] {N : ℕ} {m : HolevoManifold n N}
-    (ξ : HolevoTangent m) (i : Fin N) : (-ξ).2 i = -ξ.2 i := rfl
+    (ξ : HolevoTangent m) (i : Fin N) : (-ξ).2 i = -ξ.2 i := by rfl
 
 /-- First component of `ξ - η` in `HolevoTangent m`. -/
 @[simp] theorem sub_fst {n : Type*} [Fintype n] {N : ℕ} {m : HolevoManifold n N}
-    (ξ η : HolevoTangent m) : (ξ - η).1 = ξ.1 - η.1 := rfl
+    (ξ η : HolevoTangent m) : (ξ - η).1 = ξ.1 - η.1 := by rfl
 
 /-- Second component of `ξ - η` at index `i`. -/
 @[simp] theorem sub_snd {n : Type*} [Fintype n] {N : ℕ} {m : HolevoManifold n N}
-    (ξ η : HolevoTangent m) (i : Fin N) : (ξ - η).2 i = ξ.2 i - η.2 i := rfl
+    (ξ η : HolevoTangent m) (i : Fin N) : (ξ - η).2 i = ξ.2 i - η.2 i := by rfl
 
 /-- First component of `c • ξ` in `HolevoTangent m`. -/
 @[simp] theorem smul_fst {n : Type*} [Fintype n] {N : ℕ} {m : HolevoManifold n N}
-    (c : ℝ) (ξ : HolevoTangent m) : (c • ξ).1 = c • ξ.1 := rfl
+    (c : ℝ) (ξ : HolevoTangent m) : (c • ξ).1 = c • ξ.1 := by rfl
 
 /-- Second component of `c • ξ` at index `i`. -/
 @[simp] theorem smul_snd {n : Type*} [Fintype n] {N : ℕ} {m : HolevoManifold n N}
-    (c : ℝ) (ξ : HolevoTangent m) (i : Fin N) : (c • ξ).2 i = c • ξ.2 i := rfl
+    (c : ℝ) (ξ : HolevoTangent m) (i : Fin N) : (c • ξ).2 i = c • ξ.2 i := by rfl
 
 instance instAddCommGroup {n : Type*} [Fintype n] {N : ℕ} (m : HolevoManifold n N) :
     AddCommGroup (HolevoTangent m) where
-  add_assoc a b c := Prod.ext (add_assoc a.1 b.1 c.1) (add_assoc a.2 b.2 c.2)
-  zero_add a := Prod.ext (zero_add a.1) (zero_add a.2)
-  add_zero a := Prod.ext (add_zero a.1) (add_zero a.2)
+  add_assoc a b c := by exact Prod.ext (add_assoc a.1 b.1 c.1) (add_assoc a.2 b.2 c.2)
+  zero_add a := by exact Prod.ext (zero_add a.1) (zero_add a.2)
+  add_zero a := by exact Prod.ext (add_zero a.1) (add_zero a.2)
   nsmul := nsmulRec
   zsmul := zsmulRec
-  neg_add_cancel a := Prod.ext (neg_add_cancel a.1) (neg_add_cancel a.2)
-  add_comm a b := Prod.ext (add_comm a.1 b.1) (add_comm a.2 b.2)
-  sub_eq_add_neg a b := Prod.ext (sub_eq_add_neg a.1 b.1) (sub_eq_add_neg a.2 b.2)
+  neg_add_cancel a := by exact Prod.ext (neg_add_cancel a.1) (neg_add_cancel a.2)
+  add_comm a b := by exact Prod.ext (add_comm a.1 b.1) (add_comm a.2 b.2)
+  sub_eq_add_neg a b := by exact Prod.ext (sub_eq_add_neg a.1 b.1) (sub_eq_add_neg a.2 b.2)
 
 instance instModule {n : Type*} [Fintype n] {N : ℕ} (m : HolevoManifold n N) :
     Module ℝ (HolevoTangent m) where
-  one_smul a := Prod.ext (one_smul ℝ a.1) (funext fun i ↦ one_smul ℝ (a.2 i))
-  mul_smul c d a := Prod.ext (mul_smul c d a.1) (funext fun i ↦ mul_smul c d (a.2 i))
-  smul_zero c := Prod.ext (smul_zero c) (funext fun _ ↦ smul_zero c)
-  smul_add c a b := Prod.ext (smul_add c a.1 b.1) (funext fun i ↦ smul_add c (a.2 i) (b.2 i))
-  add_smul c d a := Prod.ext (add_smul c d a.1) (funext fun i ↦ add_smul c d (a.2 i))
-  zero_smul a := Prod.ext (zero_smul ℝ a.1) (funext fun i ↦ zero_smul ℝ (a.2 i))
+  one_smul a := by exact Prod.ext (one_smul ℝ a.1) (funext fun i ↦ one_smul ℝ (a.2 i))
+  mul_smul c d a := by exact Prod.ext (mul_smul c d a.1) (funext fun i ↦ mul_smul c d (a.2 i))
+  smul_zero c := by exact Prod.ext (smul_zero c) (funext fun _ ↦ smul_zero c)
+  smul_add c a b := by
+    exact Prod.ext (smul_add c a.1 b.1) (funext fun i ↦ smul_add c (a.2 i) (b.2 i))
+  add_smul c d a := by exact Prod.ext (add_smul c d a.1) (funext fun i ↦ add_smul c d (a.2 i))
+  zero_smul a := by exact Prod.ext (zero_smul ℝ a.1) (funext fun i ↦ zero_smul ℝ (a.2 i))
 
 end HolevoTangent
 
@@ -810,11 +817,20 @@ def holevoInner {n : Type*} [Fintype n] {N : ℕ} {m : HolevoManifold n N}
     (ξ η : HolevoTangent m) : ℝ :=
   simplexInner ξ.1 η.1 + ∑ i, sphereInner (ξ.2 i) (η.2 i)
 
+/-- Definitional unfolding of `holevoInner`. -/
+theorem holevoInner_def {n : Type*} [Fintype n] {N : ℕ} {m : HolevoManifold n N}
+    (ξ η : HolevoTangent m) :
+    holevoInner ξ η = simplexInner ξ.1 η.1 + ∑ i, sphereInner (ξ.2 i) (η.2 i) := by rfl
+
 /-- Squared Riemannian norm $\langle \xi, \xi \rangle_m$ of a tangent vector
 `ξ : HolevoTangent m`. -/
 def holevoNormSq {n : Type*} [Fintype n] {N : ℕ} {m : HolevoManifold n N}
     (ξ : HolevoTangent m) : ℝ :=
   holevoInner ξ ξ
+
+/-- Definitional unfolding of `holevoNormSq`. -/
+theorem holevoNormSq_def {n : Type*} [Fintype n] {N : ℕ} {m : HolevoManifold n N}
+    (ξ : HolevoTangent m) : holevoNormSq ξ = holevoInner ξ ξ := by rfl
 
 /-- Symmetry of `holevoInner`. -/
 theorem holevoInner_comm {n : Type*} [Fintype n] {N : ℕ} {m : HolevoManifold n N}
@@ -877,7 +893,7 @@ def holevoRGrad {n : Type*} [Fintype n] {N : ℕ} (m : HolevoManifold n N)
 /-- Definitional unfolding of `holevoRGrad`. -/
 theorem holevoRGrad_def {n : Type*} [Fintype n] {N : ℕ} (m : HolevoManifold n N)
     (gp : Fin N → ℝ) (gψ : Fin N → EuclideanSpace ℂ n) :
-    holevoRGrad m gp gψ = ⟨simplexProj gp, fun i ↦ sphereProjReal (m.2 i) (gψ i)⟩ := rfl
+    holevoRGrad m gp gψ = ⟨simplexProj gp, fun i ↦ sphereProjReal (m.2 i) (gψ i)⟩ := by rfl
 
 /-- Metric duality characterizing the Riemannian gradient `holevoRGrad`: for every tangent vector
 `ξ : HolevoTangent m`, `holevoInner ξ (holevoRGrad m gp gψ)` equals the Euclidean directional
@@ -894,6 +910,15 @@ theorem holevoInner_holevoRGrad {n : Type*} [Fintype n] {N : ℕ} (m : HolevoMan
 def holevoRetract {n : Type*} [Fintype n] {N : ℕ} (m : HolevoManifold n N)
     (ξ : HolevoTangent m) : HolevoManifold n N :=
   ⟨simplexRetract m.1 ξ.1, fun i ↦ sphereRetract (m.2 i) (ξ.2 i)⟩
+
+/-- First component of `holevoRetract m ξ`. -/
+@[simp] theorem holevoRetract_fst {n : Type*} [Fintype n] {N : ℕ} (m : HolevoManifold n N)
+    (ξ : HolevoTangent m) : (holevoRetract m ξ).1 = simplexRetract m.1 ξ.1 := by rfl
+
+/-- Second component of `holevoRetract m ξ` at index `i`. -/
+@[simp] theorem holevoRetract_snd {n : Type*} [Fintype n] {N : ℕ} (m : HolevoManifold n N)
+    (ξ : HolevoTangent m) (i : Fin N) :
+    (holevoRetract m ξ).2 i = sphereRetract (m.2 i) (ξ.2 i) := by rfl
 
 /-- Retracting the zero tangent vector returns `m`. -/
 @[simp] theorem holevoRetract_zero {n : Type*} [Fintype n] {N : ℕ} (m : HolevoManifold n N) :

@@ -1,5 +1,14 @@
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Yoav Segev, "Two axes in non-associative
+   algebras with a Frobenius form", arXiv:2506.11303v6, https://arxiv.org/abs/2506.11303v6.
+   Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
+   provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import Papers.arxiv_2506_11303.Derivations
 public import Mathlib.Algebra.Field.Rat
 public import Mathlib.Algebra.Field.ZMod
@@ -16,10 +25,11 @@ import Mathlib.Tactic.NormNum
 
 Concrete intended-domain Jordan algebras with Frobenius bilinear forms, joint non-vacuity witnesses
 across all parameter regimes studied in Yoav Segev, *Two axes in non-associative algebras with a
-Frobenius form* (`arXiv:2506.11303`, `Yoav261final.tex`, https://arxiv.org/abs/2506.11303), and
+Frobenius form* (`arXiv:2506.11303v6`, `Yoav261final.tex`, https://arxiv.org/abs/2506.11303v6),
 compiling counterexamples disproving the six literal unprojected statements where the compiled
-source omits a $0$-eigenspace projection `(_)_0` together with a $6$-dimensional characteristic-$3$
-counterexample disproving the characteristic-unrestricted statement of Lemma `\label{fact7}`(3).
+source omits a $0$-eigenspace projection `(_)_0`, a $6$-dimensional characteristic-$3$
+counterexample disproving the characteristic-unrestricted statement of Lemma 8.5(3), and a
+zero-idempotent counterexample illustrating the nonzero-idempotent convention in Lemma 2.3(1)–(2).
 
 ## Main declarations
 
@@ -38,9 +48,10 @@ counterexample disproving the characteristic-unrestricted statement of Lemma `\l
 - Joint intended-domain non-vacuity witnesses:
   `ratAxisB`, `zmod7AxisB`, `zmod5AxisB`, `witness_generic_rat`, `witness_half_pairing_zmod7`,
   `witness_pairing_one_zmod5`, `witness_pairing_one_zeroPart_eq_zero`
-- Compiling counterexamples to literal unprojected compiled-source identities:
-  `counterexample_prop120a_part1`, `counterexample_important_part3`, `counterexample_cor120_part1`,
-  `counterexample_prop120b_part1`, `counterexample_ab12_part2ii`, `counterexample_fact7_part4ii`
+- Compiling counterexamples to literal unprojected or zero-idempotent compiled-source statements:
+  `counterexample_lemma2_3_zero`, `counterexample_prop120a_part1`,
+  `counterexample_important_part3`, `counterexample_cor120_part1`, `counterexample_prop120b_part1`,
+  `counterexample_ab12_part2ii`, `counterexample_fact7_part4ii`
 - Characteristic-$3$ counterexample and sharpness witnesses:
   `CharThreeAlg`, `charThreeFrobeniusForm`, `isFrobeniusForm_charThree`, `charThreeAxisA`,
   `charThreeAxisB`, `charThreeAxisA_isJordanHalfAxis`, `charThreeAxisB_isJordanHalfAxis`,
@@ -49,13 +60,14 @@ counterexample disproving the characteristic-unrestricted statement of Lemma `\l
 ## Source correspondence
 
 - `Yoav261final.tex`:
-  - Proposition `\label{prop120a}`(1) (line 5529) — `counterexample_prop120a_part1`
-  - Lemma `\label{important}`(3) (line 5577) — `counterexample_important_part3`
-  - Corollary `\label{cor120}`(1) (line 5696) — `counterexample_cor120_part1`
-  - Proposition `\label{prop120b}`(1) (line 5771) — `counterexample_prop120b_part1`
-  - Theorem `\label{ab12}`(2)(ii) (lines 6084–6085) — `counterexample_ab12_part2ii`
-  - Lemma `\label{fact7}`(3) (line 6458) — `counterexample_fact7_part3_char3`
-  - Lemma `\label{fact7}`(4)(ii) (line 6468) — `counterexample_fact7_part4ii`
+  - Lemma 2.3(1)–(2) (lines 488–525) — `counterexample_lemma2_3_zero`
+  - Proposition 7.4(1) (line 5529) — `counterexample_prop120a_part1`
+  - Lemma 7.5(3) (line 5577) — `counterexample_important_part3`
+  - Corollary 7.6(1) (line 5696) — `counterexample_cor120_part1`
+  - Proposition 7.8(1) (line 5771) — `counterexample_prop120b_part1`
+  - Theorem 8.1(2)(ii) (lines 6084–6085) — `counterexample_ab12_part2ii`
+  - Lemma 8.5(3) (line 6458) — `counterexample_fact7_part3_char3`
+  - Lemma 8.5(4)(ii) (line 6468) — `counterexample_fact7_part4ii`
 -/
 
 public section
@@ -245,6 +257,7 @@ def toMatrix {K : Type*} (X : SymMatrix3 K) : Matrix (Fin 3) (Fin 3) K :=
 
 /-- Every matrix in the image of `SymMatrix3.toMatrix` is symmetric. -/
 theorem toMatrix_isSymm {K : Type*} (X : SymMatrix3 K) : Matrix.IsSymm X.toMatrix := by
+  cases X
   ext i j
   fin_cases i <;> fin_cases j <;> rfl
 
@@ -262,7 +275,8 @@ theorem toMatrix_injective {K : Type*} : Function.Injective (toMatrix (K := K)) 
 /-- Compatibility of `SymMatrix3.toMatrix` with zero. -/
 theorem toMatrix_zero {K : Type*} [CommRing K] : (0 : SymMatrix3 K).toMatrix = 0 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> rfl
+  fin_cases i <;> fin_cases j <;>
+    simp [toMatrix, zero_a11, zero_a22, zero_a33, zero_a12, zero_a13, zero_a23]
 
 /-- Additivity of `SymMatrix3.toMatrix`. -/
 theorem toMatrix_add {K : Type*} [CommRing K] (X Y : SymMatrix3 K) :
@@ -273,6 +287,7 @@ theorem toMatrix_add {K : Type*} [CommRing K] (X Y : SymMatrix3 K) :
 /-- Negation compatibility of `SymMatrix3.toMatrix`. -/
 theorem toMatrix_neg {K : Type*} [CommRing K] (X : SymMatrix3 K) :
     (-X).toMatrix = -X.toMatrix := by
+  cases X
   ext i j
   fin_cases i <;> fin_cases j <;> rfl
 
@@ -285,6 +300,7 @@ theorem toMatrix_sub {K : Type*} [CommRing K] (X Y : SymMatrix3 K) :
 /-- Scalar-multiplication compatibility of `SymMatrix3.toMatrix`. -/
 theorem toMatrix_smul {K : Type*} [CommRing K] (r : K) (X : SymMatrix3 K) :
     (r • X).toMatrix = r • X.toMatrix := by
+  cases X
   ext i j
   fin_cases i <;> fin_cases j <;> rfl
 
@@ -887,6 +903,27 @@ theorem witness_pairing_one_zeroPart_eq_zero (K : Type*) [Field K] [NeZero (2 : 
 
 /-! ### 5. Compiling counterexamples to literal unprojected compiled-source identities -/
 
+/-- Counterexample in `SymMatrix3 ℚ` demonstrating why Lemma 2.3(1)–(2) require the standard
+axial-algebra convention $c \ne 0$: the zero idempotent $c = 0$ satisfies $c^2 = c$,
+$\mathrm{char}\,\mathbb{Q} \ne 3$, $P_0(0, 0) = 0$, and $Q_0(x) = 0$ for all $x$, whereas
+$B(0, 0) = 0 \ne 1$. -/
+theorem counterexample_lemma2_3_zero :
+    ∃ c : SymMatrix3 ℚ,
+      IsFrobeniusForm (traceFrobeniusForm ℚ) ∧
+      frobeniusRadical (traceFrobeniusForm ℚ) = ⊥ ∧
+      ringChar ℚ ≠ 3 ∧
+      IsIdempotentElem c ∧
+      polyP (traceFrobeniusForm ℚ) c c c = 0 ∧
+      (∀ x : SymMatrix3 ℚ, polyQ (traceFrobeniusForm ℚ) c x = 0) ∧
+      traceFrobeniusForm ℚ c c ≠ 1 := by
+  refine ⟨0, isFrobeniusForm_trace ℚ, frobeniusRadical_traceFrobeniusForm ℚ, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [ringChar.eq_zero]; decide
+  · simp [IsIdempotentElem]
+  · simp
+  · intro x
+    simp [polyQ_def]
+  · simp
+
 private lemma exists_rat_counterexample
     {P : (a b x₂ y₀ : SymMatrix3 ℚ) → IsJordanHalfAxis (traceFrobeniusForm ℚ) a → Prop}
     (hP : P (symE11 ℚ) ratAxisB (symE12 ℚ) (symE22 ℚ) (symE11_isJordanHalfAxis ℚ)) :
@@ -1235,6 +1272,7 @@ def basisVec : Fin 6 → CharThreeAlg
 theorem eq_sum_basisVec (p : CharThreeAlg) :
     p = p.ca • basisVec 0 + p.cb0 • basisVec 1 + p.cx • basisVec 2 +
       p.cu • basisVec 3 + p.cb2 • basisVec 4 + p.cw • basisVec 5 := by
+  rcases p with ⟨ca, cb0, cx, cu, cb2, cw⟩
   ext <;> simp [basisVec]
 
 end CharThreeAlg

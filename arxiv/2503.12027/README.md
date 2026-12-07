@@ -1,5 +1,7 @@
 # Two Identities Involving Cohen–Ramanujan Expansions
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, expansions, shifted convolution theorems, and asymptotic identities in **Arya Chandran and K. Vishnu Namboothiri**, *Two identities involving Cohen-Ramanujan expansions* (`arXiv:2503.12027`, posted 2025-12-06).
 
 ## Formalization Notes
@@ -42,7 +44,7 @@ The following four statement discrepancies were noted in the compiled LaTeX sour
 
 - **Title**: *Two identities involving Cohen-Ramanujan expansions*
 - **Author(s)**: Arya Chandran, K Vishnu Namboothiri
-- **Source**: [https://arxiv.org/abs/2503.12027](https://arxiv.org/abs/2503.12027) (`arXiv:2503.12027`, `2025-11-15-asymptotic-two-identities.tex`)
+- **Source**: [https://arxiv.org/abs/2503.12027](https://arxiv.org/abs/2503.12027) (`arXiv:2503.12027v2`, `2025-11-15-asymptotic-two-identities.tex`)
 - **Copyright**: Copyright © 2025 Arya Chandran, K Vishnu Namboothiri (retained under CC BY 4.0)
 - **License**: Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); full legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).

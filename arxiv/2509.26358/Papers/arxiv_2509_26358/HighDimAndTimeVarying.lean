@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ling-Zhe Zai, Lei-Lei Guo, Zhi-Yong Zhang,
    "HANN: Homotopy auxiliary neural network for solving nonlinear algebraic equations",
-   arXiv:2509.26358 (v1), https://arxiv.org/abs/2509.26358. Original paper copyright (c) 2025 the
+   arXiv:2509.26358 (v2), https://arxiv.org/abs/2509.26358. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -32,7 +32,7 @@ This module formalizes under standard Lean axioms the high-dimensional algebraic
 systems (ten coupled equations in $\mathbb{R}^{10}$) and the four-dimensional time-varying
 nonlinear algebraic system studied in Subsections 3.3.1, 3.3.2, and 3.4 of Ling-Zhe Zai,
 Lei-Lei Guo, and Zhi-Yong Zhang, *"HANN: Homotopy auxiliary neural network for solving nonlinear
-algebraic equations"* (`arXiv:2509.26358v1`).
+algebraic equations"* (`arXiv:2509.26358v2`).
 
 ## Main declarations
 
@@ -85,7 +85,7 @@ algebraic equations"* (`arXiv:2509.26358v1`).
 
 ## Formalization Notes
 
-In Subsection 3.4 of `arXiv:2509.26358v1`, the fourth equation of `\label{example-8}` (line 599)
+In Subsection 3.4 of `arXiv:2509.26358v2`, the fourth equation of `\label{example-8}` (line 599)
 is printed with a quadratic term $x_4^2(t) - t = 0$, whereas the stated closed-form solution
 `\label{true-so}` (line 604) gives $x_4^*(t) = t - 2$ and line 611 states that $x^*(0)$ is
 obtained by solving `\label{example-8}` at $t = 0$. Substituting `\label{true-so}` into

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thi Kim Nhung Dang, Benedikt Peterseim,
    Milan Lopuhaä-Zwakenberg, Mariëlle Stoelinga, "Fuzzy Fault Trees: the Fast and the Formal",
-   arXiv:2507.02886 (v1), https://arxiv.org/abs/2507.02886v1, DOI:
+   arXiv:2507.02886 (v2), https://arxiv.org/abs/2507.02886v2, DOI:
    https://doi.org/10.1007/978-3-032-05792-1_14. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ import Mathlib.Topology.Order.ProjIcc
 
 This module formalizes the core fuzzy fault tree definitions, the tree-structured bottom-up
 algorithm, and the general DAG-structured $\alpha$-cut endpoint algorithm from *Fuzzy Fault Trees:
-the Fast and the Formal* (`arXiv:2507.02886v1`) under standard Lean axioms:
+the Fast and the Formal* (`arXiv:2507.02886v2`) under standard Lean axioms:
 
 1. **Fuzzy probabilistic status vectors, fuzzy unreliability, and fuzzy fault trees**:
    unit-interval $\alpha$-cut endpoint projections `FuzzyElem.unitLeftEndpoint` and

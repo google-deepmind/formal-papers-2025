@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hao Zhu, Yuan Zhang, Joschka Boedecker,
-   "Inverse Reinforcement Learning via Convex Optimization", arXiv:2501.15957 (v1),
-   https://arxiv.org/abs/2501.15957v1. Original paper copyright (c) 2025 the author(s), licensed
+   "Inverse Reinforcement Learning via Convex Optimization", arXiv:2501.15957 (v2),
+   https://arxiv.org/abs/2501.15957v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Mathlib.Topology.Order.Compact
 # Convex Inverse Reinforcement Learning: MDP Foundations and Problem Formulation
 
 Formalizes Sections 2.1 and 2.2 of Hao Zhu, Yuan Zhang, and Joschka Boedecker,
-*Inverse Reinforcement Learning via Convex Optimization* (`arXiv:2501.15957v1`):
+*Inverse Reinforcement Learning via Convex Optimization* (`arXiv:2501.15957v2`):
 
 1. **Discounted MDP value equation and `PMF` bridge**: invertibility of `I - γ • P aStar` for
    row-stochastic `P aStar` and `|γ| < 1`, unique value vector `mdpValue P aStar γ r`, and
@@ -58,7 +58,7 @@ Formalizes Sections 2.1 and 2.2 of Hao Zhu, Yuan Zhang, and Joschka Boedecker,
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2501.15957v1`):
+* `main.tex` (`arXiv:2501.15957v2`):
   *  (lines 50–62): finite MDP parameters `(S, A, P, r, γ)`.
   *  (lines 63–117), `\eqref{eq:value_fn}` (lines 69–72),
     `\eqref{eq:opt_cond}` (lines 74–79), `\eqref{prob:cirl_gen}` (lines 86–92),
@@ -66,7 +66,7 @@ Formalizes Sections 2.1 and 2.2 of Hao Zhu, Yuan Zhang, and Joschka Boedecker,
 
 ## Formalization Notes
 
-None for Sections 2.1–2.2 (`arXiv:2501.15957v1`).
+None for Sections 2.1–2.2 (`arXiv:2501.15957v2`).
 -/
 
 public section

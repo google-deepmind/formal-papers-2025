@@ -20,7 +20,7 @@ import TauCeti.Analysis.PDE.Regularity.HarmonicReplacement
 /-!
 # Harmonic replacement, energy identity, and maximum principle
 
-This file formalizes Section 2.3 ("Useful estimates") of `arXiv:2508.14736v2`
+This file formalizes Section 2.3 ("Useful estimates") of `arXiv:2508.14736v1`
 (`ASTU4-FINAL.tex`, lines 269–287) covering harmonic replacement
 (`H¹` boundary problem and classical harmonic representative), the weak and pointwise maximum
 principles (`\eqref{harmonic}`), and Lemma 2.2 (`\label{ineq for harmonic replac}`). All
@@ -59,7 +59,7 @@ declarations are proved under standard Lean axioms (`propext`, `Classical.choice
 
 ## Source correspondence
 
-Coverage of `arXiv:2508.14736v2` (`ASTU4-FINAL.tex`), Section 2.3
+Coverage of `arXiv:2508.14736v1` (`ASTU4-FINAL.tex`), Section 2.3
 (`lines 269–287`):
 * Definition of harmonic replacement (`lines 273–276`):
   `Papers.«arxiv-2508.14736».IsHarmonicReplacement`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaston Nieuviarts, "Emergence of Lorentz
-   symmetry from an almost-commutative twisted spectral triple", arXiv:2502.18105 (v1),
+   symmetry from an almost-commutative twisted spectral triple", arXiv:2502.18105 (v3),
    https://arxiv.org/abs/2502.18105. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.LinearAlgebra.LinearPMap.Basic
 # Almost-Commutative Product of Twisted Spectral Triples and Emergence of the `K`-Morphism
 
 Formalization of §5.1–5.2 (`L2133–2409`) of Gaston Nieuviarts, *Emergence of Lorentz symmetry
-from an almost-commutative twisted spectral triple* (`arXiv:2502.18105v1`), under standard Lean
+from an almost-commutative twisted spectral triple* (`arXiv:2502.18105v3`), under standard Lean
 axioms: KO-dimension 6 sign tuples, `tensorAntiunitary`, product grading/twist/Dirac operators;
 parity
 decoupling and coupling constraints; product twisted derivations, twist-fixed `K`-unitaries,

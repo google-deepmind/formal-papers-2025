@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gil Goldshlager, Jiang Hu, Lin Lin, "Worth
    Their Weight: Randomized and Regularized Block Kaczmarz Algorithms without Preprocessing",
-   arXiv:2502.00882 (v1), https://arxiv.org/abs/2502.00882v1. Original paper copyright (c) 2025
+   arXiv:2502.00882 (v3), https://arxiv.org/abs/2502.00882v3. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 # Filtration Measurability and Conditional Expectation Contraction (`lemma:expect`)
 
 This module formalizes the filtration measurability and conditional expectation identities of
-Appendix A (`lemma:expect`) from Goldshlager, Hu, and Lin (`arXiv:2502.00882v1`) for both general
+Appendix A (`lemma:expect`) from Goldshlager, Hu, and Lin (`arXiv:2502.00882v3`) for both general
 i.i.d. random-block linear systems (`randBlockIterate`) and the finitely supported generalized
 block solver (`genIterate`).
 
@@ -47,7 +47,7 @@ block solver (`genIterate`).
 ## Source correspondence
 
 * `reblock_article.tex`: Appendix A,
-  `arXiv:2502.00882v1`.
+  `arXiv:2502.00882v3`.
 
 ## Formalization Notes
 

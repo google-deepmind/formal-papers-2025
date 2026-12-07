@@ -62,7 +62,7 @@ and `HasPositiveConditionNumber` for `arXiv:2508.13569` (Section 2):
 
 ## Source correspondence
 
-- `revisit.tex` (`arXiv:2508.13569v1`), Section 2:
+- `revisit.tex` (`arXiv:2508.13569v3`), Section 2:
   - `\label{weakly}`: `unique_minimizer_of_sharpness`,
     `clarkeConditionNumber_ge_of_weaklyConvex_sharp`,
     `hasPositiveConditionNumber_of_weaklyConvex_sharp`,

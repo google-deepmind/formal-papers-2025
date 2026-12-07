@@ -1,5 +1,7 @@
 # Spectral decomposition of power-bounded operators: The finite spectrum case
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Spectral decomposition of power-bounded operators: The finite spectrum
 case* by Shiho Oi and Jyamira Oppekepenguin (`arXiv:2501.02769`).
 
@@ -42,7 +44,7 @@ The items below document statement discrepancies observed when formalizing the c
 - **Authors**: Shiho Oi, Jyamira Oppekepenguin
 - **Copyright**: Copyright © 2025 Shiho Oi and Jyamira Oppekepenguin (retained under the source
   license; no separate copyright line appears in `main.tex`).
-- **Source**: <https://arxiv.org/abs/2501.02769> (`arXiv:2501.02769`, publication date
+- **Source**: <https://arxiv.org/abs/2501.02769> (`arXiv:2501.02769v1`, publication date
   `2025-01-06`; no `arxiv_metadata.json` file is present in the source archive, so
   version provenance comes from `SOURCE_LICENSE.txt` without a
   `vN` revision suffix).

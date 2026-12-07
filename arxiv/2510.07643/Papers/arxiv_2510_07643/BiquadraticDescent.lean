@@ -12,7 +12,7 @@ import Mathlib.Tactic.Ring
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Valery Asiryan, "On the Irreducibility of
-   the Cuboid Polynomial $P_{a,u}(t)$", arXiv:2510.07643 (v1), https://arxiv.org/abs/2510.07643.
+   the Cuboid Polynomial $P_{a,u}(t)$", arXiv:2510.07643 (v2), https://arxiv.org/abs/2510.07643.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 
 This module establishes the elementary infinite-descent obstructions used in the $2$-descent
 rank-$0$ proof for $E_0 : y^2 = x(x+1)(x+9)$ from Valery Asiryan, *On the Irreducibility of the
-Cuboid Polynomial $P_{a,u}(t)$* (`arXiv:2510.07643v1`, Section 3):
+Cuboid Polynomial $P_{a,u}(t)$* (`arXiv:2510.07643v2`, Section 3):
 
 * `no_pos_biquadratic_111`: $p^4 + p^2 q^2 + q^4 = C^2$ has no solutions in positive integers.
 * `no_pos_trivial_coset`, `no_rat_trivial_coset`: the trivial Selmer coset system

@@ -36,7 +36,7 @@ Corollary 2.5 (`cor:error`), the formal counterexample for Erratum 2 (zero-cente
 $\bm r$-centered Cauchy polydisc in Corollary 2.5), and the unified 3D thin-film micromagnetic
 non-vacuity theorem from Andreas A. Buchheit, Jonathan K. Busse, Torsten Keßler, and Filipp N.
 Rybakov, *Zeta expansion for long-range interactions under periodic boundary conditions with
-applications to micromagnetics* (`arXiv:2509.26274v1`).
+applications to micromagnetics* (`arXiv:2509.26274v3`).
 
 ## Main declarations
 

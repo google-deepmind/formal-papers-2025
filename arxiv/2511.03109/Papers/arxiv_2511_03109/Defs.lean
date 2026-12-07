@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abraham Khan, Chao Chen, Vishwas Rao,
    Arvind K. Saibaba, "Parametric Hierarchical Matrix Approximations to Kernel Matrices",
-   arXiv:2511.03109v1, https://arxiv.org/abs/2511.03109. Original paper copyright (c) 2025 the
+   arXiv:2511.03109v2, https://arxiv.org/abs/2511.03109. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import PaperLib.NumericalAnalysis.LinearAlgebra.TensorTrain
 /-!
 # Core Definitions: Parametric Kernels, Chebyshev Interpolation, and TT Core Algebra
 
-Shared definitions and foundational lemmas for `arXiv:2511.03109v1`
+Shared definitions and foundational lemmas for `arXiv:2511.03109v2`
 (*Parametric Hierarchical Matrix Approximations to Kernel Matrices*):
 
 1. **Parametric kernels and submatrices**: total dimension `deltaDim`, global Chebyshev node
@@ -53,7 +53,7 @@ Shared definitions and foundational lemmas for `arXiv:2511.03109v1`
 
 ## Source correspondence
 
-Corresponds to `main_draft.tex` (`arXiv:2511.03109v1`):
+Corresponds to `main_draft.tex` (`arXiv:2511.03109v2`):
 * Section 1, Section 5: `deltaDim`,
   `kernelMatrix`, `IsIsotropicKernel`, `IsTranslationInvariantKernel`.
 * Section 2.1: `tensorChebNorm`, `tensorModeProduct`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yifeng Xiong, Junsheng Mu, Shuangyang Li,
    Marco Lops, Jianhua Zhang, "Masked Modulation: High-Throughput Half-Duplex ISAC Transmission
-   Waveform Design", arXiv:2502.08996 (v1), https://arxiv.org/abs/2502.08996. Original paper
+   Waveform Design", arXiv:2502.08996 (v2), https://arxiv.org/abs/2502.08996. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Probability.Independence.Integration
 # Expected Range Glint, Expected Sidelobe Levels, and Full-Duplex Comparison
 
 This module formalizes the stochastic expectation results of Xiong, Mu, Li, Lops, and Zhang
-(`arXiv:2502.08996v1`, Sections III.B.2, IV, and VI.A) under standard Lean axioms.
+(`arXiv:2502.08996v2`, Sections III.B.2, IV, and VI.A) under standard Lean axioms.
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ This module formalizes the stochastic expectation results of Xiong, Mu, Li, Lops
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2502.08996v1`):
+- `main.tex` (`arXiv:2502.08996v2`):
   - Fourth-moment expansion `\eqref{fourth_moments}` (`main.tex:979-988`):
     `integral_norm_sq_mul_norm_sq`, `integral_four_constellation`.
   - Mainlobe cross-moments `\eqref{self_terms}`--`\eqref{cross_terms}` (`main.tex:924-935`):

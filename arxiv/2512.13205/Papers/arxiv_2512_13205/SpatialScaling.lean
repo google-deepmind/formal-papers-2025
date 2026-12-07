@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 This module formalizes the spatial scaling law for the kinetic field `ω(x)` and the inherited
 spatial master-surface scaling laws for the stationary density and temperature fields `ρ(x)` and
 `T(x)` in uniaxial compressible Navier-Stokes-Fourier (NSF) flows
-(`NSF-scaling-submitted-arXiv.tex`, Eqs. `\eqref{H2}` and `\eqref{rhoTx}`).
+(`NSF-scaling-submitted-arXiv.tex`, Eqs. (6) and (7)).
 
 ## Main declarations
 
@@ -38,9 +38,9 @@ spatial master-surface scaling laws for the stationary density and temperature f
   `∂_x [ℋ_{P,ξ}(ω(x))] = s * σ` from Newton's integrated shear-stress balance.
 - `Papers.arxiv_2512_13205.kineticField_spatial_scaling`: affine spatial law
   `ℋ_{P,ξ}(ω(x)) = s * σ * x + ζ` and master-surface representation
-  `ω(x) = 𝒲_{P,ξ}(s * σ * x + ζ)` (Eq. `\eqref{H2}`).
+  `ω(x) = 𝒲_{P,ξ}(s * σ * x + ζ)` (Eq. (6)).
 - `Papers.arxiv_2512_13205.density_temperature_spatial_scaling`: inherited spatial master-curve
-  and master-surface scaling for `ρ(x)` and `T(x)` (Eq. `\eqref{rhoTx}`).
+  and master-surface scaling for `ρ(x)` and `T(x)` (Eq. (7)).
 - `Papers.arxiv_2512_13205.spatialPrimitive_strictMonoOn_of_visc_pos`: strict monotonicity (and
   injectivity) of `ℋ_{P,ξ}` on convex subsets of `(0, ∞)` when isobaric viscosity is positive.
 -/

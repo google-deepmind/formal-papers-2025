@@ -1316,7 +1316,7 @@ theorem lemma_domin (W : DirectedWalk) (haper : W.IsAperiodic) :
       ⟨W.domSmallRoot_pos hx, W.domSmallRoot_lt_structuralConst hx, W.domSmallRoot_root hx⟩
       ⟨W.structuralConst_lt_domLargeRoot hx, W.domLargeRoot_root hx⟩ hw hroot⟩
 
-/-! ### Section 5: Case-2 Refutation of Property 1 (`prop:domin`) -/
+/-! ### Section 5: Refutation of Property 1 (`prop:domin`) -/
 
 /-- **Refutation of Property 1 (`prop:domin`, `rhbridge.tex:877–886`)**:
 For the aperiodic, reduced walk `branchPointWalk` (`P(u) = u^3 + 6 u^2 + u + 1 + u^{-1}`),

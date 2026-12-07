@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Niall Vyas, Disha Hegde, Jon Cockayne,
-   "Randomised Postiterations for Calibrated BayesCG", arXiv:2504.04247 (v1),
+   "Randomised Postiterations for Calibrated BayesCG", arXiv:2504.04247 (v2),
    https://arxiv.org/abs/2504.04247. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -57,7 +57,7 @@ the search directions, and the rank and null space of the inverse-prior posterio
 
 ## Formalization notes
 
-- In Theorem 2.5 (`thm:posterior_support`) of `arXiv:2504.04247v1`, the null space of the
+- In Theorem 2.5 (`thm:posterior_support`) of `arXiv:2504.04247v2`, the null space of the
   inverse-prior posterior covariance $\Sigma_m = A^{-1} - S_m (S_m^\top A S_m)^{-1} S_m^\top$ is
   stated as $K_m(A, r_0)$. Because $\Sigma_m A S_m = S_m - S_m = 0$ and $A$ is invertible, the exact
   null space is $A K_m(A, r_0)$ (`ker_invPriorPosteriorCov`), which differs from $K_m(A, r_0)$

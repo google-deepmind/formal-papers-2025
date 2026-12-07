@@ -17,19 +17,19 @@ import Mathlib.Order.Int.LeastGreatest
 /-!
 # Rational Cartier Congruences and Analytic-Element Cartier Ratios
 
-Formalization of Lemma 5 (`lemm_ecuacion_nivel_1`), Corollary 2 (`prop_induction`), and
-Proposition 2 (`prop_rational`) from Section 6 of `arXiv:2502.00768v3`.
+Formalization of Lemma 6.3, Corollary 6.4, and Proposition 6.5 from Section 6 of
+`arXiv:2502.00768v3`.
 
 ## Main declarations
 
-- `exists_K0Subalgebra_cartier_congr` (`lemm_ecuacion_nivel_1`): Lemma 5.3, approximating
+- `exists_K0Subalgebra_cartier_congr`: Lemma 6.3, approximating
   $f(z) / (\Lambda_p f)(z^p)$ modulo $\pi^m \mathcal{O}_K⟦z⟧$ by rational functions in $K_0(z)$ of
   Gauss norm $1$.
-- `cartier_ratio_mem_E0K`, `iter_cartier_ratio_mem_E0K` (`prop_induction`): Corollary 5.4,
+- `cartier_ratio_mem_E0K`, `iter_cartier_ratio_mem_E0K`: Corollary 6.4,
   analytic-element membership $f(z) / (\Lambda_{p^k} f)(z^{p^k}) \in E_{0, K}$.
 - `exists_norm_coeff_eq_norm_amiceK`: discrete-valuation norm attainment on `AmiceK p K` for
   finite extensions $K / \mathbb{Q}_p$.
-- `exists_K0Subalgebra_iter_cartier_div_congr` (`prop_rational`): Proposition 5.5, approximating
+- `exists_K0Subalgebra_iter_cartier_div_congr`: Proposition 6.5, approximating
   $\Lambda_p^{k h}(f(z)) / f(z)$ modulo $\pi^{k h} \mathcal{O}_K⟦z⟧$ by $Q_k \in K_0(z)$ of Gauss
   norm $1$.
 -/
@@ -47,7 +47,7 @@ theorem norm_sub_le_max_ultrametric {E : Type*} [NormedAddCommGroup E] [IsUltram
   rw [sub_eq_add_neg]
   exact (IsUltrametricDist.norm_add_le_max x (-y)).trans_eq (by rw [norm_neg])
 
-/-! ### 1. Lemma 5.3 (`lemm_ecuacion_nivel_1`) and Corollary 5.4 (`prop_induction`) -/
+/-! ### 1. Lemma 6.3 and Corollary 6.4 -/
 
 section CartierRatioE0K
 
@@ -358,7 +358,7 @@ private lemma exists_E0K_cartier_mod_pow (p : ℕ) [Fact p.Prime]
   rw [hW_cancel] at hmul_W
   exact ⟨W, hW_norm, psModNormLe_trans (psModNormLe_symm hmul_W) hd_mod⟩
 
-/-- **Lemma 5** (`lemm_ecuacion_nivel_1`, `arXiv:2502.00768v3`, lines 1227–1319):
+/-- **Lemma 6.3** (`arXiv:2502.00768v3`, lines 1227–1317):
 for any uniformizer $\pi$ of $\mathcal{O}_K$, MOM tuple $a \in (E_{0, K})^n$ with
 $\mathrm{eulerCompanion}(a) \in \mathcal{M}_K$, solution $f \in 1 + z K⟦z⟧$ of $a$, and integer
 $m > 0$, there exists $D_m \in K_0(z)$ of Gauss norm $1$ such that
@@ -495,7 +495,7 @@ private lemma iter_cartier_ratio_step_ps {R : Type*} [CommRing R] {p m : ℕ} (h
           invOneAddZ hgm1_0 := by ring
     _ = f * invOneAddZ hgm1_0 := by rw [h3, h1]
 
-/-- **Corollary 2** (`prop_induction`, `arXiv:2502.00768v3`, lines 1321–1336):
+/-- **Corollary 6.4** (`arXiv:2502.00768v3`, lines 1321–1335):
 for all $k \ge 1$, the ratio $f(z) / (\Lambda_{p^k} f)(z^{p^k})$ belongs to $E_{0, K}$. -/
 theorem iter_cartier_ratio_mem_E0K (p : ℕ) [Fact p.Prime]
     (K : IntermediateField ℚ_[p] ℂ_[p]) [CompleteSpace K] {n : ℕ} [NeZero n]
@@ -562,7 +562,7 @@ theorem iter_cartier_ratio_mem_E0K (p : ℕ) [Fact p.Prime]
 
 end CartierRatioE0K
 
-/-! ### 2. Proposition 5.5 (`prop_rational`) -/
+/-! ### 2. Proposition 6.5 -/
 
 section RationalCartierCongruence
 
@@ -1426,7 +1426,7 @@ private lemma exists_E0K_iter_cartier_div_mod (p : ℕ) [Fact p.Prime]
     ((hf_int.cartier (p ^ m)).mul hinvf_int)
     (pow_lt_one₀ hπ.norm_pos.le hπ.norm_lt_one hm_pos.ne') hWk_mod, hWk_mod⟩
 
-/-- **Proposition 2** (`prop_rational`, `arXiv:2502.00768v3`, lines 1339–1431):
+/-- **Proposition 6.5** (`arXiv:2502.00768v3`, lines 1339–1345):
 let $K$ be a Frobenius field with uniformizer $\pi$ of $\mathcal{O}_K$, let $a \in (E_{0, K})^n$
 be MOM at zero with $\lVert a_j \rVert \le 1$ and strong Frobenius structure of period $h > 0$,
 and let $f \in 1 + z K⟦z⟧$ solve $a$. Then for every integer $k \ge 0$, there exists

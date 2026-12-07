@@ -11,6 +11,7 @@ module
 -/
 
 public import PaperLib.NumericalAnalysis.QuasiMonteCarlo.Multilevel
+public import Papers.arxiv_2508_02925.LognormalRPDE
 public import Papers.arxiv_2508_02925.MLMCAndMLQMC
 public import Mathlib.Data.Matrix.Mul
 import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -25,26 +26,30 @@ This module formalizes Section 4 of Beck, Liu, von Schwerin, and Tempone, *Goal-
 Finite Element Multilevel Quasi-Monte Carlo* (`arXiv:2508.02925`):
 
 1. **Gaussian importance sampling** (`isWeightedQoI`, `isRQMCLevelEstimator`,
-   `integral_isWeightedQoI_eq`, `integral_isWeightedQoI_eq_unitCube`,
-   `integral_isRQMCLevelEstimator_eq`, `isEmpiricalSecondMoment`,
+   `isScrambledSobolRQMCLevelEstimator`, `integral_isWeightedQoI_eq`,
+   `integral_isWeightedQoI_eq_unitCube`, `integral_isRQMCLevelEstimator_eq`,
+   `integral_isScrambledSobolRQMCLevelEstimator_eq`, `isEmpiricalSecondMoment`,
    `integral_sq_isWeightedQoI_eq`, `gaussianProposalRatio_le_prod_of_one_le`):
    formulates the importance-weighted integrand
    $Q_{\mathrm{IS}}(\mathbf{y}) = Q(\mathbf{y})\,\varphi(\mathbf{y}) /
    \varphi_{\bm{\alpha}}(\mathbf{y})$,
    establishes unbiasedness under both $\varphi_{\bm{\alpha}}$ and the $[0, 1]^s$ inverse-CDF
-   pullback $\Phi_{\bm{\alpha}}^{-1}$, proves the second-moment identity
+   pullback $\Phi_{\bm{\alpha}}^{-1}$ for both randomly shifted and Owen-scrambled Sobol' point
+   sets,
+   proves the second-moment identity
    $\mathbb{E}_{\varphi_{\bm{\alpha}}}[Q_{\mathrm{IS}}^2] =
    \mathbb{E}_{\varphi}[Q^2 \varphi / \varphi_{\bm{\alpha}}]$ motivating the empirical
    optimization problem over $\alpha_j \ge 1$, and verifies uniform boundedness of the likelihood
    ratio when $\alpha_j \ge 1$.
 2. **Level-0 control variates and optimal coarsest-level retention**
-   (`IsEffectiveLevelZeroMC_CV`, `IsEffectiveLevelZeroRQMC_CV`,
-   `rpdeMLMCLevelZeroRetention_iff`, `rpdeMLQMCLevelZeroRetention_iff`,
-   `rpdeMLMCLevelZeroRetention_cv_iff`, `rpdeMLQMCLevelZeroRetention_cv_iff`,
-   `exists_cv_alters_optimal_levelZero_mlmc`, `exists_cv_alters_optimal_levelZero_mlqmc`):
-   formalizes Assumption 3, the classical and CV-modified MLMC/MLQMC level-0 retention
-   inequalities, and proves that an effective level-0 control variate can flip the optimal initial
-   mesh choice (Remark 1).
+   (`IsEffectiveLevelZeroMCCV`, `IsEffectiveLevelZeroRQMCCV`,
+   `IsEffectiveLevelZeroScrambledSobolRQMCCV`, `rpdeMLMCLevelZeroRetention_iff`,
+   `rpdeMLQMCLevelZeroRetention_iff`, `rpdeMLMCLevelZeroRetention_cv_iff`,
+   `rpdeMLQMCLevelZeroRetention_cv_iff`, `exists_cv_alters_optimal_levelZero_mlmc`,
+   `exists_cv_alters_optimal_levelZero_mlqmc`):
+   formalizes Assumption 3 for MC, shifted RQMC, and scrambled Sobol' RQMC estimators, the
+   classical and CV-modified MLMC/MLQMC level-0 retention inequalities, and proves that an
+   effective level-0 control variate can flip the optimal initial mesh choice (Remark 1).
 3. **Truncation-based and SVD-based control variates** (`truncatedDiffusivity`,
    `sqrt_variance_sub_cv_ge`, `svdRankKApprox`, `svdReducedCoords`,
    `map_svdReducedCoords_stdGaussianPi`):
@@ -60,14 +65,17 @@ Finite Element Multilevel Quasi-Monte Carlo* (`arXiv:2508.02925`):
 
 - `Papers.arxiv_2508_02925.isWeightedQoI`,
   `Papers.arxiv_2508_02925.isRQMCLevelEstimator`,
+  `Papers.arxiv_2508_02925.isScrambledSobolRQMCLevelEstimator`,
   `Papers.arxiv_2508_02925.integral_isWeightedQoI_eq`,
   `Papers.arxiv_2508_02925.integral_isWeightedQoI_eq_unitCube`,
   `Papers.arxiv_2508_02925.integral_isRQMCLevelEstimator_eq`,
+  `Papers.arxiv_2508_02925.integral_isScrambledSobolRQMCLevelEstimator_eq`,
   `Papers.arxiv_2508_02925.isEmpiricalSecondMoment`,
   `Papers.arxiv_2508_02925.integral_sq_isWeightedQoI_eq`,
   `Papers.arxiv_2508_02925.gaussianProposalRatio_le_prod_of_one_le`
-- `Papers.arxiv_2508_02925.IsEffectiveLevelZeroMC_CV`,
-  `Papers.arxiv_2508_02925.IsEffectiveLevelZeroRQMC_CV`,
+- `Papers.arxiv_2508_02925.IsEffectiveLevelZeroMCCV`,
+  `Papers.arxiv_2508_02925.IsEffectiveLevelZeroRQMCCV`,
+  `Papers.arxiv_2508_02925.IsEffectiveLevelZeroScrambledSobolRQMCCV`,
   `Papers.arxiv_2508_02925.rpdeMLMCLevelZeroRetention_iff`,
   `Papers.arxiv_2508_02925.rpdeMLQMCLevelZeroRetention_iff`,
   `Papers.arxiv_2508_02925.rpdeMLMCLevelZeroRetention_cv_iff`,
@@ -82,14 +90,11 @@ Finite Element Multilevel Quasi-Monte Carlo* (`arXiv:2508.02925`):
 
 ## Source correspondence
 
-- `Importance_Sampling.tex`: Section 4.1
-  (`\label{eq:is_expectation}`, `\label{eq:is_change_of_variables}`,
-  `\label{eq:bar_alpha_is_optimization}`), Section 4.2 (`\label{ass:cv_effective}`,
-  `\label{eq:optimal_level_0_old}`, `\label{eq:optimal_level_0_old_qmc}`,
-  `\label{eq:optimal_level_0_new_mc}`, `\label{eq:optimal_level_0_new_qmc}`).
+- `Importance_Sampling.tex`: Section 4.1 (Eqs. (48), (51)--(52)) and Section 4.2 (Assumption 3,
+  Remark 1, and Eqs. (55)--(57b)).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -105,6 +110,7 @@ section ImportanceSampling
 /-- Importance-weighted quantity of interest
 $Q_{\mathrm{IS}}(\mathbf{y}) =
 Q(\mathbf{y}) \frac{\varphi(\mathbf{y})}{\varphi_{\bm{\alpha}}(\mathbf{y})}$. -/
+@[expose]
 def isWeightedQoI {s : ℕ} (α : Fin s → ℝ) (Q : (Fin s → ℝ) → ℝ) (y : Fin s → ℝ) : ℝ :=
   Q y * QMC.gaussianProposalRatio α y
 
@@ -114,6 +120,7 @@ lemma isWeightedQoI_def {s : ℕ} (α : Fin s → ℝ) (Q : (Fin s → ℝ) → 
 
 /-- $R$-replicate randomly shifted QMC estimator with Gaussian importance sampling proposal
 $\varphi_{\bm{\alpha}}$ via $\mathbf{y} = \Phi_{\bm{\alpha}}^{-1}(\mathbf{t})$. -/
+@[expose]
 def isRQMCLevelEstimator {s : ℕ} (α : Fin s → ℝ) (f : (Fin s → ℝ) → ℝ) (R N : ℕ)
     (pts : ℕ → ℕ → Fin s → ℝ) (shifts : ℕ → Fin s → ℝ) : ℝ :=
   QMC.rqmcEstimate R N pts shifts (fun t ↦ isWeightedQoI α f (QMC.gaussianQuantileVec α t))
@@ -124,6 +131,23 @@ lemma isRQMCLevelEstimator_def {s : ℕ} (α : Fin s → ℝ) (f : (Fin s → �
     isRQMCLevelEstimator α f R N pts shifts =
       QMC.rqmcEstimate R N pts shifts
         (fun t ↦ isWeightedQoI α f (QMC.gaussianQuantileVec α t)) := rfl
+
+/-- $R$-replicate Owen-scrambled Sobol' QMC estimator with Gaussian importance sampling proposal
+$\varphi_{\bm{\alpha}}$ via $\mathbf{y} = \Phi_{\bm{\alpha}}^{-1}(\mathbf{t})$. -/
+@[expose]
+def isScrambledSobolRQMCLevelEstimator {s : ℕ} (α : Fin s → ℝ) (f : (Fin s → ℝ) → ℝ)
+    (R m : ℕ) (ωs : ℕ → QMC.OwenSpace 2 s) : ℝ :=
+  (R : ℝ)⁻¹ * ∑ r ∈ Finset.range R,
+    QMC.scrambledQMC 2 m s (sobolPrefixNet s m)
+      (fun t ↦ isWeightedQoI α f (QMC.gaussianQuantileVec α t)) (ωs r)
+
+/-- Defining formula for `isScrambledSobolRQMCLevelEstimator`. -/
+lemma isScrambledSobolRQMCLevelEstimator_def {s : ℕ} (α : Fin s → ℝ) (f : (Fin s → ℝ) → ℝ)
+    (R m : ℕ) (ωs : ℕ → QMC.OwenSpace 2 s) :
+    isScrambledSobolRQMCLevelEstimator α f R m ωs =
+      (R : ℝ)⁻¹ * ∑ r ∈ Finset.range R,
+        QMC.scrambledQMC 2 m s (sobolPrefixNet s m)
+          (fun t ↦ isWeightedQoI α f (QMC.gaussianQuantileVec α t)) (ωs r) := rfl
 
 /-- Importance sampling expectation identity on $\mathbb{R}^s$:
 $\mathbb{E}_{\varphi}[Q] = \mathbb{E}_{\varphi_{\bm{\alpha}}}[Q_{\mathrm{IS}}]$. -/
@@ -161,10 +185,44 @@ theorem integral_isRQMCLevelEstimator_eq {Ω : Type*} [MeasurableSpace Ω] {P : 
   rw [QMC.integral_rqmcEstimate_eq hR hN pts shifts hshifts hf_cube,
     ← integral_isWeightedQoI_eq_unitCube hα f]
 
+/-- Unbiasedness of the importance-sampled Owen-scrambled Sobol' estimator
+`isScrambledSobolRQMCLevelEstimator` for $\mathbb{E}_{\varphi}[f]$. -/
+theorem integral_isScrambledSobolRQMCLevelEstimator_eq
+    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {s R : ℕ} (hR : 0 < R) (m : ℕ) {α : Fin s → ℝ} (hα : ∀ j, α j ≠ 0)
+    (ωs : ℕ → Ω → QMC.OwenSpace 2 s)
+    (hωs : ∀ r ∈ Finset.range R, HasLaw (ωs r) (QMC.owenMeasure 2 s) P)
+    {f : (Fin s → ℝ) → ℝ} (hf : Integrable f (QMC.stdGaussianPi s)) :
+    ∫ ω, isScrambledSobolRQMCLevelEstimator α f R m (fun r ↦ ωs r ω) ∂P =
+      ∫ y, f y ∂QMC.stdGaussianPi s := by
+  have hf_is : Integrable (isWeightedQoI α f) (QMC.gaussianProposalPi α) :=
+    (QMC.integrable_stdGaussianPi_iff_mul_gaussianProposalRatio hα f).mp hf
+  have hmp := QMC.measurePreserving_gaussianQuantileVec α
+  let g : (Fin s → ℝ) → ℝ := fun t ↦ isWeightedQoI α f (QMC.gaussianQuantileVec α t)
+  have hf_cube : IntegrableOn g (QMC.unitCube s) volume :=
+    hmp.integrable_comp_of_integrable hf_is
+  have hg_owen : Integrable (QMC.scrambledQMC 2 m s (sobolPrefixNet s m) g) (QMC.owenMeasure 2 s) :=
+    (integrable_finsetSum Finset.univ fun i _ ↦
+      (QMC.measurePreserving_owenScramble (by norm_num)
+        (sobolPrefixNet s m i)).integrable_comp_of_integrable hf_cube).const_mul _
+  simp only [isScrambledSobolRQMCLevelEstimator_def]
+  rw [integral_const_mul,
+    integral_finsetSum _ fun r hr ↦ (hωs r hr).integrable_fun_comp hg_owen]
+  have hterm : ∀ r ∈ Finset.range R,
+      ∫ ω, QMC.scrambledQMC 2 m s (sobolPrefixNet s m) g (ωs r ω) ∂P =
+        ∫ y, f y ∂QMC.stdGaussianPi s := fun r hr ↦ by
+    have hcomp := (hωs r hr).integral_comp hg_owen.aestronglyMeasurable
+    simpa [Function.comp_def, g] using
+      (hcomp.trans (QMC.integral_scrambledQMC (by norm_num) _ hf_cube)).trans
+        (integral_isWeightedQoI_eq_unitCube hα f).symm
+  rw [Finset.sum_congr rfl hterm, Finset.sum_const, Finset.card_range, nsmul_eq_mul,
+    ← mul_assoc, inv_mul_cancel₀ (Nat.cast_ne_zero.2 hR.ne'), one_mul]
+
 /-- Empirical second-moment objective minimized over $\alpha_j \ge 1$ using training samples
 $\{\mathbf{y}_i\}_{i=1}^n$ drawn from the target standard Gaussian $\varphi$:
 $\frac{1}{n}\sum_{i=1}^n Q^2(\mathbf{y}_i)
 \frac{\varphi(\mathbf{y}_i)}{\varphi_{\bm{\alpha}}(\mathbf{y}_i)}$. -/
+@[expose]
 def isEmpiricalSecondMoment {n s : ℕ} (ySample : ℕ → Fin s → ℝ) (Q : (Fin s → ℝ) → ℝ)
     (α : Fin s → ℝ) : ℝ :=
   (n : ℝ)⁻¹ * ∑ i ∈ Finset.range n, (Q (ySample i)) ^ 2 * QMC.gaussianProposalRatio α (ySample i)
@@ -221,7 +279,8 @@ section LevelZeroControlVariate
 /-- Assumption 3 (MC variance reduction): the level-0 control variate $\tilde{Q}_0^{\mathrm{CV}}$
 reduces the single-sample variance by factor $K_0$:
 $\mathrm{Var}(\tilde{Q}_0 - \tilde{Q}_0^{\mathrm{CV}}) \le K_0\,\mathrm{Var}(\tilde{Q}_0)$. -/
-def IsEffectiveLevelZeroMC_CV {Ω : Type*} [MeasurableSpace Ω] (Q₀ Q₀CV : Ω → ℝ)
+@[expose]
+def IsEffectiveLevelZeroMCCV {Ω : Type*} [MeasurableSpace Ω] (Q₀ Q₀CV : Ω → ℝ)
     (K₀ : ℝ) (μ : Measure Ω) : Prop :=
   variance (fun ω ↦ Q₀ ω - Q₀CV ω) μ ≤ K₀ * variance Q₀ μ
 
@@ -229,7 +288,8 @@ def IsEffectiveLevelZeroMC_CV {Ω : Type*} [MeasurableSpace Ω] (Q₀ Q₀CV : �
 reduces the randomly shifted QMC variance by factor $K_0^Q$:
 $\mathrm{Var}(I_N(\tilde{Q}_0 - \tilde{Q}_0^{\mathrm{CV}}; \bm{\Delta})) \le
 K_0^Q\,\mathrm{Var}(I_N(\tilde{Q}_0; \bm{\Delta}))$. -/
-def IsEffectiveLevelZeroRQMC_CV {s : ℕ} (pts : ℕ → ℕ → Fin s → ℝ)
+@[expose]
+def IsEffectiveLevelZeroRQMCCV {s : ℕ} (pts : ℕ → ℕ → Fin s → ℝ)
     (f₀ f₀CV : (Fin s → ℝ) → ℝ) (K₀Q : ℝ) : Prop :=
   ∀ N : ℕ,
     variance (fun Δ ↦ QMC.qmcEstimate N (fun i ↦ QMC.unitCubeShift (pts N i) Δ)
@@ -237,7 +297,19 @@ def IsEffectiveLevelZeroRQMC_CV {s : ℕ} (pts : ℕ → ℕ → Fin s → ℝ)
       K₀Q * variance (fun Δ ↦ QMC.qmcEstimate N (fun i ↦ QMC.unitCubeShift (pts N i) Δ) f₀)
         (volume.restrict (QMC.unitCube s))
 
-/-- Classical MLMC level-0 retention inequality (Eq. 13):
+/-- Assumption 3 (Owen-scrambled Sobol' RQMC variance reduction): for every dyadic sample size
+$N = 2^m$, the control variate reduces the scrambled Sobol' QMC variance by factor $K_0^Q$:
+$\mathrm{Var}(I_{2^m}^{\mathrm{Sobol}}(\tilde{Q}_0 - \tilde{Q}_0^{\mathrm{CV}})) \le
+K_0^Q\,\mathrm{Var}(I_{2^m}^{\mathrm{Sobol}}(\tilde{Q}_0))$. -/
+@[expose]
+def IsEffectiveLevelZeroScrambledSobolRQMCCV {s : ℕ} (f₀ f₀CV : (Fin s → ℝ) → ℝ)
+    (K₀Q : ℝ) : Prop :=
+  ∀ m : ℕ,
+    variance (QMC.scrambledQMC 2 m s (sobolPrefixNet s m) (fun t ↦ f₀ t - f₀CV t))
+        (QMC.owenMeasure 2 s) ≤
+      K₀Q * variance (QMC.scrambledQMC 2 m s (sobolPrefixNet s m) f₀) (QMC.owenMeasure 2 s)
+
+/-- Classical MLMC level-0 retention inequality (Eq. (55)):
 $\sqrt{V_0 C_0} + \sqrt{V_1 C_1} < \sqrt{V_0 C_1}$. -/
 theorem rpdeMLMCLevelZeroRetention_iff {V₀ V₁ C₀ C₁ : ℝ}
     (hV₀ : 0 < V₀) (hV₁ : 0 ≤ V₁) (hC₁ : 0 ≤ C₁) :
@@ -378,6 +450,7 @@ section TruncationAndSVDCV
 $a_t(\mathbf{x}; \mathbf{y}) = \exp(\sum_{j=0}^{t-1} y_{J(j)} \psi_{J(j)}(\mathbf{x}))$
 under an index permutation $J \in S_s$ (ranking by importance $\bar{\alpha}_j$ for type-I or
 identity for natural-order type-II). -/
+@[expose]
 def truncatedDiffusivity {s d : ℕ} (ψ : Fin s → (Fin d → ℝ) → ℝ) (J : Fin s ≃ Fin s)
     (t : ℕ) (y : Fin s → ℝ) (x : Fin d → ℝ) : ℝ :=
   Real.exp (∑ j ∈ Finset.univ.filter (fun j : Fin s ↦ (j : ℕ) < t), y (J j) * ψ (J j) x)
@@ -413,6 +486,7 @@ theorem sqrt_variance_sub_cv_ge {Ω : Type*} [MeasurableSpace Ω] {P : Measure �
 /-- Rank-$k$ singular value decomposition approximation
 $\mathbf{A}_0^k = \mathbf{U}_k \mathbf{\Sigma}_k \mathbf{V}_k^T \in \mathbb{R}^{q_0 \times s}$
 obtained by retaining the leading $k$ singular modes of $\mathbf{A}_0$. -/
+@[expose]
 def svdRankKApprox {q₀ s : ℕ} (U : Matrix (Fin q₀) (Fin s) ℝ) (σ : Fin s → ℝ)
     (V : Matrix (Fin s) (Fin s) ℝ) (k : ℕ) : Matrix (Fin q₀) (Fin s) ℝ :=
   Matrix.of fun i j ↦ ∑ r ∈ Finset.univ.filter (fun r : Fin s ↦ (r : ℕ) < k),

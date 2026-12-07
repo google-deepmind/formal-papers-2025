@@ -28,13 +28,15 @@ Bart De Schutter, "Uniform Feasibility For Smoothed Backup Control Barrier Funct
 1. **Literal class-$\mathcal{K}_\infty\mathcal{K}$ discrepancy counterexamples**:
    `not_exists_isClassKKLiteral` (the literal definition is uninhabited) and
    `counterexample_converse_literal_eCBF` (even restricting strict monotonicity in the norm argument
-   to positive barrier values fails the converse eCBF theorem on a compact
-   `EuclideanSpace ℝ (Fin 1)` safe set with `C¹` dynamics `f`).
+   to positive barrier values fails the converse eCBF theorem on a compact nonempty
+   `EuclideanSpace ℝ (Fin 1)` safe set with `C¹` dynamics `f : E1 → ℝ → E1`, nonempty
+   `Uset : Set ℝ`, and admissible controller `k : E1 → ℝ`).
 2. **Unbounded-set CBF obstruction (Remark 1 / Mestres et al., Example IV.1)**:
    `not_isCBF_of_tendsto_lieDeriv_atBot_on_levelSet` (if the Lie derivative along a level set
    `h x = c ≥ 0` becomes arbitrarily negative, no class-$\mathcal{K}$ CBF can hold) and
    `witness_converse_general_unbounded` (explicit 2D unbounded half-plane safe set `h x = x 1`
-   with `C¹` closed-loop vector field `f x () = (0, -(x 0)^2 * x 1)` that is safe and satisfies
+   with `Uset = Icc (-1 : ℝ) 1` and `C¹` control-affine dynamics
+   `f x u = (0, -(x 0)^2 * x 1 + u)` whose `u = 0` feedback is safe and satisfies
    `IsECBF f Uset h` via `converse_general`, yet `¬ IsCBF f Uset h`).
 
 ## Main declarations
@@ -47,8 +49,7 @@ Bart De Schutter, "Uniform Feasibility For Smoothed Backup Control Barrier Funct
 ## Source correspondence
 
 - Source file: `ECC2025.tex`, Section II.A--II.B
-  (`\label{sec:background}`, lines 194–270, including Remark 1 / Example IV.1 of
-  Mestres et al.).
+  (lines 194–270, including Remark 1 / Example IV.1 of Mestres et al.).
 
 ## Formalization Notes
 
@@ -80,19 +81,23 @@ theorem not_exists_isClassKKLiteral : ¬ ∃ γ : ℝ → ℝ → ℝ, IsClassKK
   linarith
 
 /-- **Refutation of the literal converse eCBF statement on a compact `EuclideanSpace ℝ (Fin 1)`
-safe set**: for `h x = 1 - (x 0 + 1 / 2) ^ 2` and `F x = (1 / 4 - x 0) • single 0 1`, `safeSet h`
-is compact, `h` is `C¹` with regular value `0`, `x ↦ f x ()` is `C¹` (hence locally Lipschitz),
-and `F` is strictly safe (hence safe) on `safeSet h`, yet no `γ` satisfying `∀ r > 0, γ r 0 = 0`
-(in particular, no `γ` with `∀ r > 0, ODE.IsClassK (fun s ↦ γ r s)`) can satisfy the eCBF
-inequality at `x = 0`. -/
+safe set**: for `h x = 1 - (x 0 + 1 / 2) ^ 2`, `f x _ = (1 / 4 - x 0) • single 0 1`, `Uset = {0}`,
+and `k _ = 0`, `safeSet h` is compact and nonempty, `h` is `C¹` with regular value `0`, `Uset` is
+nonempty with `∀ x ∈ safeSet h, k x ∈ Uset`, `f` is jointly `C¹`, `x ↦ f x (k x)` is `C¹` and
+strictly safe (hence safe) on `safeSet h`, yet no `γ` satisfying `∀ r > 0, γ r 0 = 0` (in
+particular, no `γ` with `∀ r > 0, ODE.IsClassK (fun s ↦ γ r s)`) can satisfy the eCBF inequality
+at `x = 0`. -/
 theorem counterexample_converse_literal_eCBF :
     ∃ (h : EuclideanSpace ℝ (Fin 1) → ℝ)
-      (f : EuclideanSpace ℝ (Fin 1) → Unit → EuclideanSpace ℝ (Fin 1))
-      (Uset : Set Unit),
+      (f : EuclideanSpace ℝ (Fin 1) → ℝ → EuclideanSpace ℝ (Fin 1))
+      (Uset : Set ℝ) (k : EuclideanSpace ℝ (Fin 1) → ℝ),
+      (safeSet h).Nonempty ∧
       IsCompact (safeSet h) ∧ ContDiff ℝ 1 h ∧ RegularValue h 0 ∧
-      ContDiff ℝ 1 (fun x ↦ f x ()) ∧
-      IsStrictlySafe (fun x ↦ f x ()) (safeSet h) ∧
-      IsSafe (fun x ↦ f x ()) (safeSet h) ∧
+      Uset.Nonempty ∧ (∀ x ∈ safeSet h, k x ∈ Uset) ∧
+      ContDiff ℝ 1 (fun p : EuclideanSpace ℝ (Fin 1) × ℝ ↦ f p.1 p.2) ∧
+      ContDiff ℝ 1 (fun x ↦ f x (k x)) ∧
+      IsStrictlySafe (fun x ↦ f x (k x)) (safeSet h) ∧
+      IsSafe (fun x ↦ f x (k x)) (safeSet h) ∧
       ¬ ∃ γ : ℝ → ℝ → ℝ,
         (∀ r > 0, γ r 0 = 0) ∧
         ∀ x ∈ safeSet h, ∀ ε > 0, ∃ u ∈ Uset, -γ (h x) ‖x‖ - ε < lieDeriv h (f x u) x := by
@@ -107,15 +112,17 @@ theorem counterexample_converse_literal_eCBF :
     rw [PiLp.norm_single, norm_one]
   let h : E1 → ℝ := fun x ↦ 1 - (x 0 + 1 / 2) ^ 2
   let F : E1 → E1 := fun x ↦ (1 / 4 - x 0) • e₀
-  let f : E1 → Unit → E1 := fun x _ ↦ F x
-  let Uset : Set Unit := {()}
+  let f : E1 → ℝ → E1 := fun x _ ↦ F x
+  let Uset : Set ℝ := {0}
+  let k : E1 → ℝ := fun _ ↦ 0
   have hh_eq : h = fun x ↦ 1 - (p₀ x + 1 / 2) ^ 2 := rfl
   have hh_c1 : ContDiff ℝ 1 h := by
     rw [hh_eq]
     exact contDiff_const.sub ((p₀.contDiff.add contDiff_const).pow 2)
-  have hF_c1 : ContDiff ℝ 1 (fun x ↦ f x ()) := by
+  have hF_c1 : ContDiff ℝ 1 (fun x ↦ f x (k x)) := by
     change ContDiff ℝ 1 (fun x : E1 ↦ ((1 / 4 : ℝ) - p₀ x) • e₀)
     exact (contDiff_const.sub p₀.contDiff).smul contDiff_const
+  have hf_c1 : ContDiff ℝ 1 (fun p : E1 × ℝ ↦ f p.1 p.2) := hF_c1.comp contDiff_fst
   have hp₀_fderiv : ∀ x : E1, fderiv ℝ h x = (-(2 * (x 0 + 1 / 2))) • p₀ := fun x ↦ by
     have h1 : HasFDerivAt (fun y : E1 ↦ p₀ y + 1 / 2) p₀ x := p₀.hasFDerivAt.add_const (1 / 2)
     have h2 : HasFDerivAt (fun y : E1 ↦ (p₀ y + 1 / 2) ^ 2)
@@ -221,7 +228,11 @@ theorem counterexample_converse_literal_eCBF :
     have habs : |x t 0 + 1 / 2| < 1 := abs_lt.mpr ⟨by linarith, by linarith⟩
     have hsq : (x t 0 + 1 / 2) ^ 2 < 1 ^ 2 := sq_lt_sq.mpr (by simpa using habs)
     linarith
-  refine ⟨h, f, Uset, hcomp, hh_c1, hreg, hF_c1, hss, hss.isSafe, ?_⟩
+  have hsafe_ne : (safeSet h).Nonempty := ⟨0, (hsafe_coord 0).mpr (by norm_num)⟩
+  have hU_ne : Uset.Nonempty := ⟨0, rfl⟩
+  have hk_mem : ∀ x ∈ safeSet h, k x ∈ Uset := fun _ _ ↦ rfl
+  refine ⟨h, f, Uset, k, hsafe_ne, hcomp, hh_c1, hreg, hU_ne, hk_mem, hf_c1, hF_c1, hss,
+    hss.isSafe, ?_⟩
   rintro ⟨γ, hγ0, hspec⟩
   have h0_mem : (0 : E1) ∈ safeSet h := (hsafe_coord 0).mpr (by norm_num)
   obtain ⟨u, _, hlt⟩ := hspec 0 h0_mem (1 / 8) (by norm_num)
@@ -261,24 +272,24 @@ theorem not_isCBF_of_tendsto_lieDeriv_atBot_on_levelSet
   linarith
 
 /-- **Unbounded converse-safety witness separating `IsECBF` and `IsCBF` (Remark 1 / Mestres et al.,
-Example IV.1)**: on `EuclideanSpace ℝ (Fin 2)` with `h x = x 1`, `Uset = {()}`, and `C¹` dynamics
-`f x () = -(x 0 ^ 2 * x 1) • single 1 1`, the safe set `safeSet h` is unbounded, `h` is `C¹` with
-regular value `0`, the closed-loop system is safe on `safeSet h` (with trajectories
-`(x₀ 0, x₀ 1 * exp(-(x₀ 0)^2 * t))`), `converse_general` certifies `IsECBF f Uset h`, yet
-`¬ IsCBF f Uset h`. -/
+Example IV.1)**: on `EuclideanSpace ℝ (Fin 2)` with `h x = x 1`, `Uset = Icc (-1 : ℝ) 1`, and
+`C¹` control-affine dynamics `f x u = (0, -(x 0) ^ 2 * x 1 + u)`, the safe set `safeSet h` is
+unbounded, `h` is `C¹` with regular value `0`, the feedback `u = 0 ∈ Uset` renders `safeSet h`
+safe (with trajectories `(x₀ 0, x₀ 1 * exp(-(x₀ 0)^2 * t))`), `converse_general` certifies
+`IsECBF f Uset h`, yet `¬ IsCBF f Uset h`. -/
 theorem witness_converse_general_unbounded :
     let E2 := EuclideanSpace ℝ (Fin 2)
     let h : E2 → ℝ := fun x ↦ x 1
-    let f : E2 → Unit → E2 := fun x _ ↦ WithLp.toLp 2 ![0, -(x 0 ^ 2) * x 1]
-    let Uset : Set Unit := {()}
+    let f : E2 → ℝ → E2 := fun x u ↦ WithLp.toLp 2 ![0, -(x 0 ^ 2) * x 1 + u]
+    let Uset : Set ℝ := Set.Icc (-1 : ℝ) 1
     ContDiff ℝ 1 h ∧ RegularValue h 0 ∧ ¬ Bornology.IsBounded (safeSet h) ∧
-      ContDiff ℝ 1 (fun x ↦ f x ()) ∧ IsSafe (fun x ↦ f x ()) (safeSet h) ∧
+      ContDiff ℝ 1 (fun x ↦ f x 0) ∧ IsSafe (fun x ↦ f x 0) (safeSet h) ∧
       IsECBF f Uset h ∧ ¬ IsCBF f Uset h := by
   dsimp only
   let E2 := EuclideanSpace ℝ (Fin 2)
   let h : E2 → ℝ := fun x ↦ x 1
-  let f : E2 → Unit → E2 := fun x _ ↦ WithLp.toLp 2 ![0, -(x 0 ^ 2) * x 1]
-  let Uset : Set Unit := {()}
+  let f : E2 → ℝ → E2 := fun x u ↦ WithLp.toLp 2 ![0, -(x 0 ^ 2) * x 1 + u]
+  let Uset : Set ℝ := Set.Icc (-1 : ℝ) 1
   let p₀ : E2 →L[ℝ] ℝ := EuclideanSpace.proj (0 : Fin 2)
   let p₁ : E2 →L[ℝ] ℝ := EuclideanSpace.proj (1 : Fin 2)
   let e₁ : E2 := EuclideanSpace.single (1 : Fin 2) (1 : ℝ)
@@ -288,15 +299,14 @@ theorem witness_converse_general_unbounded :
   have he1_1 : e₁ 1 = 1 := by
     change (EuclideanSpace.single (1 : Fin 2) (1 : ℝ)).ofLp 1 = 1
     simp
-  have hF_eq : ∀ x : E2, f x () = (-(p₀ x ^ 2 * p₁ x)) • e₁ := fun x ↦ by
+  have hF_eq : ∀ x : E2, f x 0 = (-(p₀ x ^ 2 * p₁ x)) • e₁ := fun x ↦ by
     ext i
     fin_cases i
     · change (0 : ℝ) = (-(x 0 ^ 2 * x 1)) * e₁ 0
       rw [he1_0, mul_zero]
-    · change -(x 0 ^ 2) * x 1 = (-(x 0 ^ 2 * x 1)) * e₁ 1
+    · change -(x 0 ^ 2) * x 1 + 0 = (-(x 0 ^ 2 * x 1)) * e₁ 1
       rw [he1_1, mul_one]
       ring
-  have hh_eq : h = fun x ↦ p₁ x := rfl
   have hh_c1 : ContDiff ℝ 1 h := p₁.contDiff
   have hp₁_fderiv : ∀ x : E2, fderiv ℝ h x = p₁ := fun x ↦ p₁.hasFDerivAt.fderiv
   have hreg : RegularValue h 0 := fun x _ hgrad ↦ by
@@ -325,11 +335,11 @@ theorem witness_converse_general_unbounded :
     rw [dist_zero_right] at hdist_le
     rw [hxR0, abs_of_nonneg (by linarith [le_max_right C 0])] at h0_le_norm
     linarith [le_max_left C 0]
-  have hF_c1 : ContDiff ℝ 1 (fun x ↦ f x ()) := by
-    have hfun : (fun x : E2 ↦ f x ()) = fun x ↦ (-(p₀ x ^ 2 * p₁ x)) • e₁ := funext hF_eq
+  have hF_c1 : ContDiff ℝ 1 (fun x ↦ f x 0) := by
+    have hfun : (fun x : E2 ↦ f x 0) = fun x ↦ (-(p₀ x ^ 2 * p₁ x)) • e₁ := funext hF_eq
     rw [hfun]
     exact ((p₀.contDiff.pow 2).mul p₁.contDiff).neg.smul contDiff_const
-  have hsafe : IsSafe (fun x ↦ f x ()) (safeSet h) := by
+  have hsafe : IsSafe (fun x ↦ f x 0) (safeSet h) := by
     intro x₀ hx₀
     let x : ℝ → E2 := fun t ↦ WithLp.toLp 2 ![x₀ 0, x₀ 1 * Real.exp (-(x₀ 0 ^ 2 * t))]
     refine ⟨1, zero_lt_one, x, ?_, fun t ht ↦ ?_⟩
@@ -363,7 +373,7 @@ theorem witness_converse_general_unbounded :
           rw [hx_vec]
           have hconst := hasDerivAt_const t (x₀ 0 • EuclideanSpace.single (0 : Fin 2) (1 : ℝ))
           simpa using hconst.fun_add (hcoord1.smul_const e₁)
-        have hfx : f (x t) () = (-(x₀ 0 ^ 2) * (x₀ 1 * Real.exp (-(x₀ 0 ^ 2 * t)))) • e₁ := by
+        have hfx : f (x t) 0 = (-(x₀ 0 ^ 2) * (x₀ 1 * Real.exp (-(x₀ 0 ^ 2 * t)))) • e₁ := by
           rw [hF_eq (x t)]
           have hx0 : p₀ (x t) = x₀ 0 := rfl
           have hx1 : p₁ (x t) = x₀ 1 * Real.exp (-(x₀ 0 ^ 2 * t)) := rfl
@@ -375,23 +385,23 @@ theorem witness_converse_general_unbounded :
       · rw [mem_safeSet_iff]
         change 0 ≤ x₀ 1 * Real.exp (-(x₀ 0 ^ 2 * t))
         exact mul_nonneg (mem_safeSet_iff.mp hx₀) (Real.exp_pos _).le
+  have hk_mem : ∀ x ∈ safeSet h, (0 : ℝ) ∈ Uset := fun _ _ ↦ ⟨by norm_num, by norm_num⟩
   have hecbf : IsECBF f Uset h :=
-    converse_general hh_c1 hreg (fun _ ↦ ()) (fun _ _ ↦ Set.mem_singleton ())
-      hF_c1.continuous.continuousOn hsafe
+    converse_general hh_c1 hreg (fun _ ↦ 0) hk_mem hF_c1.continuous.continuousOn hsafe
   have hnot_cbf : ¬ IsCBF f Uset h := by
     refine not_isCBF_of_tendsto_lieDeriv_atBot_on_levelSet (c := 1) fun B ↦ ?_
-    let R : ℝ := max (|B| + 1) 1
+    let R : ℝ := max (|B| + 2) 1
     let xR : E2 := WithLp.toLp 2 ![R, 1]
-    refine ⟨xR, ?_, rfl, fun u _ ↦ ?_⟩
+    refine ⟨xR, ?_, rfl, fun u hu ↦ ?_⟩
     · rw [mem_safeSet_iff]
       change 0 ≤ (1 : ℝ)
       exact zero_le_one
-    · have hu_eq : u = () := Subsingleton.elim u ()
-      rw [hu_eq, lieDeriv_eq_fderiv, hp₁_fderiv xR]
-      change (f xR ()) 1 < B
-      have hfx1 : (f xR ()) 1 = -(R ^ 2) * 1 := rfl
+    · rw [lieDeriv_eq_fderiv, hp₁_fderiv xR]
+      change (f xR u) 1 < B
+      have hfx1 : (f xR u) 1 = -(R ^ 2) * 1 + u := rfl
       rw [hfx1, mul_one]
-      have hR_ge : |B| + 1 ≤ R := le_max_left _ _
+      have hu_le : u ≤ 1 := hu.2
+      have hR_ge : |B| + 2 ≤ R := le_max_left _ _
       have hR_ge1 : 1 ≤ R := le_max_right _ _
       have hR_sq : R ≤ R ^ 2 := le_self_pow₀ hR_ge1 (by norm_num)
       linarith [neg_abs_le B]

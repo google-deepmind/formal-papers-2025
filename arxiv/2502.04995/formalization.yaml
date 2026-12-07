@@ -27,7 +27,7 @@ sources:
     url: "https://arxiv.org/abs/2502.04995"
     source_category: "arxiv"
     arxiv: "2502.04995"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2026-01-01"
     doi: "10.1109/tit.2025.3629670"
     venue: "IEEE Transactions on Information Theory"

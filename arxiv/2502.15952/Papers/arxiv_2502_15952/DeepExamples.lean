@@ -24,7 +24,7 @@ import TauCeti.Analysis.Calculus.Gradient
 Formalization of Remark `\label{remark_diff}` and the Appendix `\label{additonal_results}`
 perturbation/escape-time analysis, together with a joint intended-domain
 non-vacuity example for `main_thm_deepHomog` from Kumar & Haupt,
-`arXiv:2502.15952v1`.
+`arXiv:2502.15952v3`.
 
 ## Main declarations
 

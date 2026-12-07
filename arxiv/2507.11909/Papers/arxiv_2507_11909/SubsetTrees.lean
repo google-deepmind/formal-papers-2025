@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: V. A. Buslov, "Splitting a graph by a
    given partition of the set of vertices based on the minimum weight of the induced trees",
-   arXiv:2507.11909 (v1) (2025-09-21), https://arxiv.org/abs/2507.11909v1. Original paper
+   arXiv:2507.11909 (v2) (2025-09-21), https://arxiv.org/abs/2507.11909v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ minimum weights `λ_D^{•q}`, `λ_D^•`, `λ_D^∘`, outgoing restriction incl
 **Property 1**, and **Property 2**) and Section 4.2's convexity inequality (`Eq. convex`) from
 V. A. Buslov, *Splitting a graph by a given partition of the set of vertices based on the minimum
 weight of the induced trees* (`Splitting.tex`,
-`arXiv:2507.11909v1`).
+`arXiv:2507.11909v2`).
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ weight of the induced trees* (`Splitting.tex`,
 None in the sections formalized here.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function Relation Digraph
 
@@ -69,7 +69,7 @@ namespace Subdigraph
 
 /-- `T ∈ T_D^{•q}(Ψ)`: `T` is a subdigraph of `Ψ` with `T.verts = D`, `T` is an entering tree,
 and `q ∈ D` is the unique root (sink) of `T`. -/
-def IsRootedSubsetTree {Ψ : Digraph V} (T : Subdigraph Ψ) (D : Set V) (q : V) : Prop :=
+@[expose] def IsRootedSubsetTree {Ψ : Digraph V} (T : Subdigraph Ψ) (D : Set V) (q : V) : Prop :=
   T.verts = D ∧ T.IsEnteringTree ∧ q ∈ D ∧ ∀ w, ¬ T.Adj q w
 
 lemma isRootedSubsetTree_def {Ψ : Digraph V} (T : Subdigraph Ψ) (D : Set V) (q : V) :
@@ -82,7 +82,7 @@ theorem isRootedSubsetTree_iff {Ψ : Digraph V} {T : Subdigraph Ψ} {D : Set V} 
 
 /-- `T ∈ T_D^•(Ψ)`: `T` is a subdigraph of `Ψ` with `T.verts = D` that is an entering tree
 (`T_D^• = ⋃_{q ∈ D} T_D^{•q}`). -/
-def IsSubsetTree {Ψ : Digraph V} (T : Subdigraph Ψ) (D : Set V) : Prop :=
+@[expose] def IsSubsetTree {Ψ : Digraph V} (T : Subdigraph Ψ) (D : Set V) : Prop :=
   T.verts = D ∧ T.IsEnteringTree
 
 lemma isSubsetTree_def {Ψ : Digraph V} (T : Subdigraph Ψ) (D : Set V) :
@@ -105,7 +105,7 @@ theorem isSubsetTree_iff_exists_isRootedSubsetTree [Finite V] {Ψ : Digraph V} {
 /-- `T ∈ T_D^∘(Ψ)`: `T` is an entering tree subdigraph of `Ψ` whose vertex set contains `D` with
 exactly one extra vertex outside `D` (`|T.verts| = |D| + 1`), whose induced subdigraph `T|_D` lies
 in `T_D^•`, and from every vertex of `D` an arc emanates in `T` (§1.1 lines 138–141). -/
-def IsOutRootedSubsetTree {Ψ : Digraph V} (T : Subdigraph Ψ) (D : Set V) : Prop :=
+@[expose] def IsOutRootedSubsetTree {Ψ : Digraph V} (T : Subdigraph Ψ) (D : Set V) : Prop :=
   T.IsEnteringTree ∧ D ⊆ T.verts ∧ (T.induce D).IsSubsetTree D ∧
     (T.verts \ D).ncard = 1 ∧ ∀ x ∈ D, ∃ y, T.Adj x y
 
@@ -241,9 +241,12 @@ theorem IsEnteringForest.outRestrict_isOutRootedSubsetTree [Finite V] {Ψ F : Di
         · left
           have husink : ∀ y, ¬ (Fsub.induce D).Adj u y := by
             rintro y ⟨huy, _, hyD⟩
-            exact hxD ((hFF.eq_of_adj_left huy hux) ▸ hyD)
+            have huy' : F.Adj u y := huy
+            have hux' : F.Adj u x := hux
+            exact hxD ((hFF.eq_of_adj_left huy' hux') ▸ hyD)
           have huq₀ : u = q₀ := hq₀uniq u ⟨by rw [hFD.1]; exact huD, husink⟩
-          exact hFF.eq_of_adj_left (huq₀ ▸ hux) hq₀r
+          have hux' : F.Adj u x := hux
+          exact hFF.eq_of_adj_left (huq₀ ▸ hux') hq₀r
     · rintro (rfl | hxD)
       · exact Or.inr ⟨q₀, hq₀D, hq₀r⟩
       · exact Or.inl ⟨Set.mem_univ x, hxD⟩
@@ -295,11 +298,12 @@ section SubsetWeights
 variable [Fintype V]
 
 /-- Outgoing weight of a subdigraph `G : Ψ.Subdigraph` on `S : Set V`. -/
-noncomputable def outWeight {Ψ : Digraph V} (G : Subdigraph Ψ) (w : V → V → ℝ) (S : Set V) : ℝ :=
+@[expose] noncomputable def outWeight {Ψ : Digraph V} (G : Subdigraph Ψ) (w : V → V → ℝ)
+    (S : Set V) : ℝ :=
   Papers.arxiv_2507_11909.outWeight G.toDigraph w S
 
 /-- Total arc weight `Υ^T` of a subdigraph `T : Ψ.Subdigraph`. -/
-noncomputable def totalWeight {Ψ : Digraph V} (G : Subdigraph Ψ) (w : V → V → ℝ) : ℝ :=
+@[expose] noncomputable def totalWeight {Ψ : Digraph V} (G : Subdigraph Ψ) (w : V → V → ℝ) : ℝ :=
   Papers.arxiv_2507_11909.totalWeight G.toDigraph w
 
 @[simp]
@@ -326,13 +330,15 @@ noncomputable instance instFintypeSubdigraph (Ψ : Digraph V) : Fintype (Subdigr
       (∀ u v, p.2.Adj u v → Ψ.Adj u v) ∧ (∀ u v, p.2.Adj u v → u ∈ p.1) ∧
         (∀ u v, p.2.Adj u v → v ∈ p.1)}
     { toFun := fun ⟨⟨vs, G⟩, hadj, hfst, hsnd⟩ ↦
-        ⟨vs, G.Adj, fun h ↦ hadj _ _ h, fun h ↦ hfst _ _ h, fun h ↦ hsnd _ _ h⟩
+        ⟨vs, {p | G.Adj p.1 p.2}, fun h ↦ hadj _ _ h, fun h ↦ hfst _ _ h, fun h ↦ hsnd _ _ h⟩
       invFun := fun T ↦
         ⟨⟨T.verts.toFinset, T.toDigraph⟩, fun _ _ h ↦ T.adj_sub h,
           fun _ _ h ↦ Set.mem_toFinset.mpr (T.fst_mem h),
           fun _ _ h ↦ Set.mem_toFinset.mpr (T.snd_mem h)⟩
       left_inv := by rintro ⟨⟨vs, G⟩, hadj, hfst, hsnd⟩; apply Subtype.ext; ext <;> simp
-      right_inv := by intro T; ext u <;> simp }
+      right_inv := by
+        intro T; apply Subdigraph.ext; · simp
+        · intro u v; exact T.toDigraph_adj u v }
 
 /-- Finite set of trees in `T_D^{•q}(Ψ)`. -/
 noncomputable def rootedSubsetTreeFinset (Ψ : Digraph V) (D : Set V) (q : V) :
@@ -361,16 +367,17 @@ noncomputable def outRootedSubsetTreeFinset (Ψ : Digraph V) (D : Set V) :
   classical simp [outRootedSubsetTreeFinset]
 
 /-- Minimum weight `λ_D^{•q}(Ψ)` of trees in `T_D^{•q}(Ψ)` (`Eq. 3`), in `WithTop ℝ`. -/
-noncomputable def rootedSubsetTreeWeight (Ψ : Digraph V) (w : V → V → ℝ) (D : Set V) (q : V) :
-    WithTop ℝ :=
+@[expose] noncomputable def rootedSubsetTreeWeight (Ψ : Digraph V) (w : V → V → ℝ) (D : Set V)
+    (q : V) : WithTop ℝ :=
   (rootedSubsetTreeFinset Ψ D q).inf fun T ↦ (T.totalWeight w : WithTop ℝ)
 
 /-- Minimum weight `λ_D^•(Ψ)` of trees in `T_D^•(Ψ)` (`Eq. 3–4`), in `WithTop ℝ`. -/
-noncomputable def subsetTreeWeight (Ψ : Digraph V) (w : V → V → ℝ) (D : Set V) : WithTop ℝ :=
+@[expose] noncomputable def subsetTreeWeight (Ψ : Digraph V) (w : V → V → ℝ) (D : Set V) :
+    WithTop ℝ :=
   (subsetTreeFinset Ψ D).inf fun T ↦ (T.totalWeight w : WithTop ℝ)
 
 /-- Minimum weight `λ_D^∘(Ψ)` of trees in `T_D^∘(Ψ)` (`Eq. 5`), in `WithTop ℝ`. -/
-noncomputable def outRootedSubsetTreeWeight (Ψ : Digraph V) (w : V → V → ℝ) (D : Set V) :
+@[expose] noncomputable def outRootedSubsetTreeWeight (Ψ : Digraph V) (w : V → V → ℝ) (D : Set V) :
     WithTop ℝ :=
   (outRootedSubsetTreeFinset Ψ D).inf fun T ↦ (T.totalWeight w : WithTop ℝ)
 
@@ -469,18 +476,18 @@ theorem subsetTreeWeight_eq_inf_rootedSubsetTreeWeight (Ψ : Digraph V) (w : V �
     exact le_trans (Finset.inf_le (by simp [hqD])) (rootedSubsetTreeWeight_le_of_mem hTq)
 
 /-- Minimal rooted tree `T ∈ tilde T_D^{•q}(Ψ)`. -/
-def Subdigraph.IsMinRootedSubsetTree {Ψ : Digraph V} (w : V → V → ℝ) (T : Subdigraph Ψ)
+@[expose] def Subdigraph.IsMinRootedSubsetTree {Ψ : Digraph V} (w : V → V → ℝ) (T : Subdigraph Ψ)
     (D : Set V) (q : V) : Prop :=
   T.IsRootedSubsetTree D q ∧ (T.totalWeight w : WithTop ℝ) = rootedSubsetTreeWeight Ψ w D q
 
 /-- Minimal rooted tree `T ∈ tilde T_D^•(Ψ)`. -/
-def Subdigraph.IsMinSubsetTree {Ψ : Digraph V} (w : V → V → ℝ) (T : Subdigraph Ψ)
+@[expose] def Subdigraph.IsMinSubsetTree {Ψ : Digraph V} (w : V → V → ℝ) (T : Subdigraph Ψ)
     (D : Set V) : Prop :=
   T.IsSubsetTree D ∧ (T.totalWeight w : WithTop ℝ) = subsetTreeWeight Ψ w D
 
 /-- Minimal outgoing rooted tree `T ∈ tilde T_D^∘(Ψ)`. -/
-def Subdigraph.IsMinOutRootedSubsetTree {Ψ : Digraph V} (w : V → V → ℝ) (T : Subdigraph Ψ)
-    (D : Set V) : Prop :=
+@[expose] def Subdigraph.IsMinOutRootedSubsetTree {Ψ : Digraph V} (w : V → V → ℝ)
+    (T : Subdigraph Ψ) (D : Set V) : Prop :=
   T.IsOutRootedSubsetTree D ∧ (T.totalWeight w : WithTop ℝ) = outRootedSubsetTreeWeight Ψ w D
 
 @[simp, grind =]
@@ -666,18 +673,18 @@ private lemma attachOutArc_isOutRootedSubsetTree {Ψ : Digraph V} (w : V → V �
       T.totalWeight w = T₀.totalWeight w + w q r := by
   let T : Subdigraph Ψ :=
     { verts := insert r D
-      Adj u v := T₀.Adj u v ∨ (u = q ∧ v = r)
-      adj_sub := by rintro u v (h | ⟨rfl, rfl⟩); exacts [T₀.adj_sub h, hqr]
-      fst_mem := by
-        rintro u v (h | ⟨h1, h2⟩)
+      arcs := {p | T₀.Adj p.1 p.2 ∨ (p.1 = q ∧ p.2 = r)}
+      adj_sub' := by rintro u v (h | ⟨rfl, rfl⟩); exacts [T₀.adj_sub h, hqr]
+      fst_mem' := by
+        rintro u v (h | ⟨h1, h2⟩) <;> dsimp at *
         · exact Set.mem_insert_of_mem r (hT₀.1 ▸ T₀.fst_mem h)
         · exact h1 ▸ Set.mem_insert_of_mem r hT₀.2.2.1
-      snd_mem := by
-        rintro u v (h | ⟨h1, h2⟩)
+      snd_mem' := by
+        rintro u v (h | ⟨h1, h2⟩) <;> dsimp at *
         · exact Set.mem_insert_of_mem r (hT₀.1 ▸ T₀.snd_mem h)
         · exact h2 ▸ Set.mem_insert r D }
   have hr_sink : ∀ y, ¬ T.Adj r y := by
-    rintro y (h | ⟨hrq, _⟩)
+    rintro y (h | ⟨hrq, _⟩) <;> dsimp at *
     · exact hrD (hT₀.1 ▸ T₀.fst_mem h)
     · exact hrD (hrq ▸ hT₀.2.2.1)
   have hT_forest : T.IsEnteringForest := by
@@ -780,7 +787,9 @@ private lemma attachOutArc_isOutRootedSubsetTree {Ψ : Digraph V} (w : V → V �
         (Classical.decPred _) Finset.univ) ∪ {(q, r)} := by
     ext ⟨u, v⟩
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union,
-      Finset.mem_singleton, Prod.mk.injEq, Subdigraph.toDigraph_adj, Set.mem_univ, T]
+      Finset.mem_singleton, Prod.mk.injEq, Subdigraph.toDigraph_adj, Set.mem_univ,
+      Subdigraph.adj_mk, T]
+    rfl
   rw [hunion, Finset.sum_union hdisj, Finset.sum_singleton]
 
 /-- **Property 2** (§1.3, Prop. 1 of [V11], Eq. `lo`, lines 175–180):

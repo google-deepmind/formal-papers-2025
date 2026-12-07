@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jifeng Ge, Juan Zhang, "Three-precision
    iterative refinement with parameter regularization and prediction for solving large sparse
-   linear systems", arXiv:2501.04229, https://arxiv.org/abs/2501.04229. Original paper copyright
-   (c) 2025 the author(s), licensed under CC BY 4.0
+   linear systems", arXiv:2501.04229v5, https://arxiv.org/abs/2501.04229. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -66,7 +66,7 @@ and the convergence theorem under accretive matrix splittings for square matrice
 
 ## Formalization Notes
 
-* **Erratum 1** (`docsiamart.tex`, Section 2.1, `lines 425–445`): the restated
+* **Note 1 (Theorem 2.1)** (`docsiamart.tex`, Section 2.1, `lines 425–445`): the restated
   convergence theorem assumes only `A = M + N` without specifying accretiveness of the splitting
   matrices `M` and `N` (nor invertibility of `A`, `α • 1 + M`, and `α • 1 + N`). Without the
   accretive splitting hypothesis (`M` and `N` accretive with at least one strictly accretive),
@@ -707,13 +707,13 @@ theorem spectralRadius_map_gadiIterMatrix_lt_one {M N : Matrix ι ι ℝ} {α ω
 
 end SpectralRadiusBounds
 
-/-! ### Erratum 1 Counterexamples on `Fin 2` -/
+/-! ### Note 1 (Theorem 2.1) Counterexamples on `Fin 2` -/
 
-section Erratum1Counterexamples
+section Note1Counterexamples
 
-/-- **Erratum 1 counterexample (singular GADI factor)**: over any `[RCLike 𝕜]`, `M = -1` and
-`N = (2 : 𝕜) • 1` split `A = M + N = 1` (`IsUnit A`) with `α = 1 > 0`, yet `gadiH M (α : 𝕜) = 0`
-is not invertible. -/
+/-- **Theorem 2.1 discrepancy counterexample (singular GADI factor)**: over any `[RCLike 𝕜]`,
+`M = -1` and `N = (2 : 𝕜) • 1` split `A = M + N = 1` (`IsUnit A`) with `α = 1 > 0`, yet
+`gadiH M (α : 𝕜) = 0` is not invertible. -/
 theorem exists_not_isUnit_gadiH_of_arbitrary_splitting {𝕜 : Type*} [RCLike 𝕜] :
     ∃ A M N : Matrix (Fin 2) (Fin 2) 𝕜, ∃ α : ℝ,
       0 < α ∧ A = M + N ∧ IsUnit A ∧ ¬ IsUnit (gadiH M (α : 𝕜)) := by
@@ -732,7 +732,7 @@ private lemma smul_one_pow {ι R : Type*} [Fintype ι] [DecidableEq ι] [CommRin
   | succ m ih =>
     rw [pow_succ, ih, smul_mul_assoc, mul_smul_comm, smul_smul, Matrix.one_mul, pow_succ]
 
-/-- **Erratum 1 counterexample (divergent iteration with invertible factors)**: on
+/-- **Theorem 2.1 discrepancy counterexample (divergent iteration with invertible factors)**: on
 `Matrix (Fin 2) (Fin 2) ℂ`, `M = (-3 : ℂ) • 1` and `N = (4 : ℂ) • 1` split `A = M + N = 1`
 (`IsUnit A`) with `α = 1 > 0`, `ω = 1 ∈ [0, 2)`, and invertible GADI factors `gadiH M 1` and
 `gadiS N 1`, yet `gadiIterMatrix M N 1 1 = (11 / 10 : ℂ) • 1`,
@@ -806,8 +806,8 @@ theorem exists_divergent_gadi_of_arbitrary_splitting :
   all_goals simpa only [Complex.ofReal_one] using
     (by first | exact hH_unit | exact hS_unit | exact hT_eq | exact hrho | exact hdiv)
 
-/-- **Erratum 1 counterexample (divergent real iteration with invertible factors)**: on
-`Matrix (Fin 2) (Fin 2) ℝ`, `M = (-3 : ℝ) • 1` and `N = (4 : ℝ) • 1` split `A = M + N = 1`
+/-- **Theorem 2.1 discrepancy counterexample (divergent real iteration with invertible factors)**:
+on `Matrix (Fin 2) (Fin 2) ℝ`, `M = (-3 : ℝ) • 1` and `N = (4 : ℝ) • 1` split `A = M + N = 1`
 (`IsUnit A`) with `α = 1 > 0`, `ω = 1 ∈ [0, 2)`, and invertible GADI factors `gadiH M 1` and
 `gadiS N 1`, yet `gadiIterMatrix M N 1 1 = (11 / 10 : ℝ) • 1`,
 `1 < spectralRadius ℂ ((gadiIterMatrix M N 1 1).map (algebraMap ℝ ℂ))`, and the GADI iterates
@@ -887,6 +887,6 @@ theorem exists_divergent_gadi_of_arbitrary_splitting_real :
   exact ⟨A, M, N, 1, 1, one_pos, zero_le_one, one_lt_two, hsum, isUnit_one, hH_unit, hS_unit,
     hT_eq, hrho, hdiv⟩
 
-end Erratum1Counterexamples
+end Note1Counterexamples
 
 end Papers.arxiv_2501_04229

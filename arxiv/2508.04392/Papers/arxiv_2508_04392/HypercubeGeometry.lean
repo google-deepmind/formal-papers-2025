@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of the geometric setup in Section 3.1 and the basic mapped-hypercube inequalities in
 Section 3.2 of *Explicit Construction of Approximate Kolmogorov Superpositions with C2 Smoothness*
-(`arXiv:2508.04392v1`) under standard Lean axioms.
+(`arXiv:2508.04392v2`) under standard Lean axioms.
 
 ## Main declarations
 

@@ -1,10 +1,12 @@
-# Periodic Optimal Regulation (`arXiv:2502.06267v1`)
+# Periodic Optimal Regulation (`arXiv:2502.06267v2`)
 
-Lean 4 formalization of Nir Gavish and Guy Katriel, *"Optimal regulation in a periodic environment: insights from a simple model"* (`arXiv:2502.06267v1`), compiled with zero `sorry`s strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external megatheorem axioms.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Nir Gavish and Guy Katriel, *"Optimal regulation in a periodic environment: insights from a simple model"* (`arXiv:2502.06267v2`), compiled with zero `sorry`s strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external megatheorem axioms.
 
 ## Formalization Notes
 
-All formalizations in `Papers.arxiv_2502_06267` compile under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) relative to the source preprint Nir Gavish and Guy Katriel, *"Optimal regulation in a periodic environment: insights from a simple model"* (`arXiv:2502.06267v1`, `PeriodicControl_preprint.tex`). The items below record statement refinements, missing boundary conditions, and minor typographical slips encountered when formalizing the preprint literally, together with formal counterexamples and amended theorems.
+All formalizations in `Papers.arxiv_2502_06267` compile under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) relative to the source preprint Nir Gavish and Guy Katriel, *"Optimal regulation in a periodic environment: insights from a simple model"* (`arXiv:2502.06267v2`, `PeriodicControl_preprint.tex`). The items below record statement refinements, missing boundary conditions, and minor typographical slips encountered when formalizing the preprint literally, together with formal counterexamples and amended theorems.
 
 ### 1. Pointwise-limit normalization in `lemma:pc` (`PeriodicControl_preprint.tex`, lines 428–447)
 
@@ -65,14 +67,14 @@ All formalizations in `Papers.arxiv_2502_06267` compile under standard Lean axio
 - **Title**: *Optimal regulation in a periodic environment: insights from a simple model*
 - **Author(s)**: Nir Gavish, Guy Katriel
 - **Copyright**: Copyright © 2025 Nir Gavish, Guy Katriel (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.06267 (`arXiv:2502.06267v1`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2502.06267 (`arXiv:2502.06267v2`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Open Conjecture Handling
 
-- **Analytical scope**: Every formalizable mathematical definition, assumption, lemma, proposition, theorem, corollary, and analytical benchmark example in Sections 1–5 and Appendix A of `PeriodicControl_preprint.tex` (`arXiv:2502.06267v1`) is formalized in `Papers.arxiv_2502_06267` under standard Lean axioms.
+- **Analytical scope**: Every formalizable mathematical definition, assumption, lemma, proposition, theorem, corollary, and analytical benchmark example in Sections 1–5 and Appendix A of `PeriodicControl_preprint.tex` (`arXiv:2502.06267v2`) is formalized in `Papers.arxiv_2502_06267` under standard Lean axioms.
 - **Open effort-monotonicity conjecture**: Following Section 5 of the paper, the open conjecture is represented cleanly as named `Prop` predicates (`MonotoneEffortConjecture` and `UniversalMonotoneEffortConjecture` in `Conjecture.lean`) rather than axiomatized. Observations (1)–(3) are proved conditionally under `MonotoneEffortConjecture`, the autonomous constant-data case is proved unconditionally (`monotoneEffortConjecture_const`), and counterexamples refuting the printed strict-$<$ reformulation on holiday intervals are proved unconditionally (`counterexample_conjecture_strict_lt`, `counterexample_conjecture_strict_lt_regular`).
 - **Source statement refinements**: Five minor statement/hypothesis refinements relative to the literal preprint text (Helly pointwise-limit normalization in `lemma:pc`, extended-real threshold & active-support complement in `eq:etam`/`th:pos`, constant-$w$ condition in the §3.2 Cauchy–Schwarz remark, period-boundary condition $c(T^-) \le c(0^+)$ and uniform lower bound in `prop:sd`, and non-strict inequality in `conj:1`) are documented in `## Formalization Notes`, each accompanied by formal counterexamples and amended theorems under standard Lean axioms.
 - **Computational scripts and figures**: Numerical figures (Figures 1–6) and the finite-difference MATLAB/SQP discretization section (`\section{Numerical methods}`, `PeriodicControl_preprint.tex`, lines 2131–2166) are numerical implementation notes outside the scope of this formalization; the analytical inflow profiles plotted in those figures (`cosineInflow`, `sawtoothDownInflow`, `sawtoothUpInflow`, `stepInflow`, `tentJumpInflow`) are fully formalized and verified.

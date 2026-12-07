@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: José A. Carrillo, Young-Pil Choi, Dowan Koo,
    Oliver Tse, "Exponential and algebraic decay in Euler--alignment system with nonlocal
-   interaction forces", arXiv:2510.14123, https://arxiv.org/abs/2510.14123v1. Original paper
+   interaction forces", arXiv:2510.14123, https://arxiv.org/abs/2510.14123v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -53,15 +53,16 @@ Euler--alignment system with nonlocal interaction forces* (`arXiv:2510.14123`).
 
 ## Source correspondence
 
-- `arXiv:2510.14123v1`, `\label{lem:ODI_1}`: `lem_ODI_1`, `lem_ODI_1_counterexample`.
-- `arXiv:2510.14123v1`, `\label{lem:ODI_2}`: `lem_ODI_2`.
+- `arXiv:2510.14123v2`, Lemma 4.1 (`LT_hydro_final_v2.tex:1474-1487`):
+  `lem_ODI_1`, `lem_ODI_1_counterexample`.
+- `arXiv:2510.14123v2`, Lemma 4.2 (`LT_hydro_final_v2.tex:1657-1670`): `lem_ODI_2`.
 
 ## Formalization notes
 
-- In `arXiv:2510.14123v1`, `\label{lem:ODI_1}` states the codomain as `[0, ∞) × ℝ`, which admits
-  the trivial solution `(X, Y) = (0, 0)` violating both `Y(t) > 0` and the positive exponential
-  lower bound (`lem_ODI_1_counterexample`). The repaired statement `lem_ODI_1` requires
-  `X(t) > 0` for `t ≥ 0` (matching `\label{lem:1dlc:basic}` and `\label{lem:ODI_2}`), and
+- In `arXiv:2510.14123v2`, Lemma 4.1 (`LT_hydro_final_v2.tex:1474-1487`) states the codomain as
+  `[0, ∞) × ℝ`, which admits the trivial solution `(X, Y) = (0, 0)` violating both `Y(t) > 0` and
+  the positive exponential lower bound (`lem_ODI_1_counterexample`). The repaired statement
+  `lem_ODI_1` requires `X(t) > 0` for `t ≥ 0` (matching Lemma 3.1 and Lemma 4.2), and
   establishes the exact claimed rate `min(c₂, λ / c₁)` (including resonance `c₂ = λ / c₁`) via the
   ratio `z = Y / X`.
 -/

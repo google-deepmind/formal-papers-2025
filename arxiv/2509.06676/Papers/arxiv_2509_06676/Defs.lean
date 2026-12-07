@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Hadi Abbaszadehpeivasti and Moslem Zamani, "On the convergence rate of the Douglas-Rachford
-splitting algorithm", arXiv:2509.06676v1 (preprint dated 2025-09-13),
-https://arxiv.org/abs/2509.06676v1. Original paper copyright (c) 2025 the author(s), licensed under
+splitting algorithm", arXiv:2509.06676v2 (preprint dated 2025-09-13),
+https://arxiv.org/abs/2509.06676v2. Original paper copyright (c) 2025 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -17,11 +17,11 @@ public import PaperLib.Optimization.VariationalAnalysis.StrongConvexityDuality
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
-# Shared Definitions for Douglas–Rachford Convergence Rate (`arXiv:2509.06676v1`)
+# Shared Definitions for Douglas–Rachford Convergence Rate (`arXiv:2509.06676v2`)
 
 Core objects, standing assumptions, convex-analytic bridges, and algorithm sequences corresponding
 to Sections 1, 2, 5, and 5.2 of Hadi Abbaszadehpeivasti and Moslem Zamani,
-*"On the convergence rate of the Douglas-Rachford splitting algorithm"* (`arXiv:2509.06676v1`,
+*"On the convergence rate of the Douglas-Rachford splitting algorithm"* (`arXiv:2509.06676v2`,
 2025-09-13):
 
 - **Algorithm 1 & Equation `\eqref{DR_ope}`**: `drsW`, `drsX`, `drsY`, fixed-point

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jia-Yin Peng, Bing-Zhao Li, "The 2p order
    Heisenberg-Pauli-Weyl uncertainty principles related to the offset linear canonical
-   transform", arXiv:2507.00010 (v1), https://arxiv.org/abs/2507.00010. Original paper copyright
+   transform", arXiv:2507.00010 (v2), https://arxiv.org/abs/2507.00010. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Fourier.LpSpace
 This module formalizes the Fourier-domain $2p$-order Heisenberg–Pauli–Weyl (HPW), $L^p$
 Heisenberg–Weyl (HW), and $2p$-order Sharpened Heisenberg–Weyl (SHW) uncertainty principles from
 Subsection 2.3 of Jia-Yin Peng and Bing-Zhao Li, *"The $2p$ order Heisenberg–Pauli–Weyl
-uncertainty principles related to the offset linear canonical transform"*, `arXiv:2507.00010v1`:
+uncertainty principles related to the offset linear canonical transform"*, `arXiv:2507.00010v2`:
 
 1. **Fourier $2p$-order HPW uncertainty principle** (`\eqref{2.2.1}`):
    `fourier_hpw_2p` (general $C^p$ weight and signal), `schwartz_fourier_hpw_2p`, and the

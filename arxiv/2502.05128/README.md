@@ -1,5 +1,7 @@
 # Tensor Tomography for Generalized V-Line Transforms in $\mathbb{R}^2$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Rahul Bhardwaj, *"Tensor tomography for a set of generalized V-line
 transforms in $\mathbb{R}^2$"* (`arXiv:2502.05128v1`), proving every definition, main theorem
 (Theorem 2.9 full-data explicit recovery on $\mathbb{D}_{R\sin\theta}$ and Theorem 2.10 full-disk

@@ -10,12 +10,13 @@ module
    README.md.
 -/
 
-public import PaperLib.Analysis.OrthogonalPolynomials.TensorLegendre
 public import PaperLib.Analysis.OrthogonalPolynomials.Legendre
-public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.Calculus.Deriv.Polynomial
 public import Mathlib.Analysis.Matrix.PosDef
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import PaperLib.Analysis.OrthogonalPolynomials.TensorLegendre
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 /-!
 # Shifted Legendre Polynomials, Projection Dynamics, and Appendix A Bessel Inequality
@@ -36,7 +37,7 @@ inequality for the reduced-order Smith predictor state-feedback stability analys
     $L_k(\zeta) = (-1)^k \sum_{i=0}^k p_i^k \frac{\zeta^i}{D^i}$ on $[0, D]$.
   - `Papers.arxiv_2512_02579.shiftedLegendreOn_eq_aeval_shiftedLegendre`,
     `Papers.arxiv_2512_02579.shiftedLegendreOn_eq_aeval_legendre`: affine bridges to
-    `Polynomial.shiftedLegendre` and `Polynomial.legendre`.
+    `Polynomial.shiftedLegendre` and `PaperLib.Polynomial.legendre`.
   - `Papers.arxiv_2512_02579.shiftedLegendreOn_zero_left`,
     `Papers.arxiv_2512_02579.shiftedLegendreOn_one_left`,
     `Papers.arxiv_2512_02579.shiftedLegendreOn_at_zero`,
@@ -80,18 +81,18 @@ inequality for the reduced-order Smith predictor state-feedback stability analys
 
 * `ToledoZucco2026ECC.tex`, Section IV and
   Appendix A:
-  - `\label{Eq:M}` (equation (22)): `matrixM` and its entry theorems.
+  - Equation (22): `matrixM` and its entry theorems.
   - Equation (23): `vecLD`, `vecL0`.
-  - `\label{Eq:Q}` (equation (24)): `matrixQ`, `matrixQ_isSymm`, `matrixQ_posDef`.
+  - Equation (24): `matrixQ`, `matrixQ_isSymm`, `matrixQ_posDef`.
   - Equation (30): `legendreProj`, `legendreProjVec`.
-  - Equations (31)–(32): `legendreBinomCoeff`, `shiftedLegendreOn`.
-  - Equation (33): `integral_shiftedLegendreOn_mul_deriv`.
-  - `\label{Eq:dLdzProperty}` (equation (34)): `hasDerivAt_shiftedLegendreOn`,
+  - Equation (31): `legendreBinomCoeff`, `shiftedLegendreOn`.
+  - Equation (32): `integral_shiftedLegendreOn_mul_deriv`.
+  - Equation (33): `hasDerivAt_shiftedLegendreOn`,
     `deriv_shiftedLegendreOn`.
-  - Equation (35): `legendreVec`.
-  - Equation (36): `integral_shiftedLegendreOn_mul_deriv_eq_matrixM`,
+  - Equation (34): `legendreVec`.
+  - Equation (35): `integral_shiftedLegendreOn_mul_deriv_eq_matrixM`,
     `hasDerivAt_legendreProjVec`.
-  - `\label{Eq:Orthogonality}` (equation (49), Appendix A): `dotProduct_matrixQ_mulVec`,
+  - Equation (46) (Appendix A): `dotProduct_matrixQ_mulVec`,
     `integral_sub_legendreTruncApprox_sq`, `legendre_orthogonality_ineq`,
     `sum_legendreProj_sq_le_integral_sq`.
 
@@ -100,11 +101,7 @@ inequality for the reduced-order Smith predictor state-feedback stability analys
 None.
 -/
 
-@[expose] public section
-
-namespace Polynomial
-export PaperLib.Polynomial (legendre)
-end Polynomial
+public section
 
 namespace Papers.arxiv_2512_02579
 
@@ -119,8 +116,8 @@ def legendreBinomCoeff (k i : ℕ) : ℝ :=
 
 /-- Definitional formula for `legendreBinomCoeff`. -/
 theorem legendreBinomCoeff_def (k i : ℕ) :
-    legendreBinomCoeff k i = (-1 : ℝ) ^ i * (k.choose i : ℝ) * ((k + i).choose i : ℝ) :=
-  rfl
+    legendreBinomCoeff k i = (-1 : ℝ) ^ i * (k.choose i : ℝ) * ((k + i).choose i : ℝ) := by
+  unfold legendreBinomCoeff; rfl
 
 /-- At $i = 0$, the binomial coefficient $p_0^k$ is always $1$. -/
 @[simp, grind =]
@@ -144,8 +141,8 @@ noncomputable def shiftedLegendreOn (D : ℝ) (k : ℕ) (ζ : ℝ) : ℝ :=
 /-- Definitional formula for `shiftedLegendreOn`. -/
 theorem shiftedLegendreOn_def (D : ℝ) (k : ℕ) (ζ : ℝ) :
     shiftedLegendreOn D k ζ =
-      (-1 : ℝ) ^ k * ∑ i ∈ Finset.range (k + 1), legendreBinomCoeff k i * (ζ ^ i / D ^ i) :=
-  rfl
+      (-1 : ℝ) ^ k * ∑ i ∈ Finset.range (k + 1), legendreBinomCoeff k i * (ζ ^ i / D ^ i) := by
+  unfold shiftedLegendreOn; rfl
 
 /-- Bridge expressing `shiftedLegendreOn D k ζ` in terms of Mathlib's integer polynomial
 `Polynomial.shiftedLegendre k` evaluated at $\zeta / D$. -/
@@ -161,10 +158,10 @@ theorem shiftedLegendreOn_eq_aeval_shiftedLegendre (D : ℝ) (k : ℕ) (ζ : ℝ
   ring
 
 /-- Bridge expressing `shiftedLegendreOn D k ζ` as the classical Legendre polynomial
-`Polynomial.legendre k` evaluated at the affine coordinate $2(\zeta / D) - 1 \in [-1, 1]$. -/
+`PaperLib.Polynomial.legendre k` evaluated at $2(\zeta / D) - 1 \in [-1, 1]$. -/
 theorem shiftedLegendreOn_eq_aeval_legendre (D : ℝ) (k : ℕ) (ζ : ℝ) :
     shiftedLegendreOn D k ζ =
-      Polynomial.aeval (2 * (ζ / D) - 1) (Polynomial.legendre k) := by
+      Polynomial.aeval (2 * (ζ / D) - 1) (PaperLib.Polynomial.legendre k) := by
   rw [shiftedLegendreOn_eq_aeval_shiftedLegendre]
   have hsymm :
       (-1 : ℝ) ^ k * Polynomial.aeval (ζ / D) (Polynomial.shiftedLegendre k) =
@@ -173,13 +170,13 @@ theorem shiftedLegendreOn_eq_aeval_legendre (D : ℝ) (k : ℕ) (ζ : ℝ) :
     rw [sub_sub_cancel] at h
     exact h.symm
   rw [hsymm, PaperLib.Polynomial.aeval_shiftedLegendre_eq_legendre]
-  exact congrArg (fun x : ℝ ↦ Polynomial.aeval x (Polynomial.legendre k)) (by ring)
+  exact congrArg (fun x : ℝ ↦ Polynomial.aeval x (PaperLib.Polynomial.legendre k)) (by ring)
 
 /-- Bridge expressing `shiftedLegendreOn D k ζ` as `Polynomial.eval` of `(legendre k).map` over
 `ℝ`. -/
 theorem shiftedLegendreOn_eq_eval_map_legendre (D : ℝ) (k : ℕ) (ζ : ℝ) :
     shiftedLegendreOn D k ζ =
-      ((Polynomial.legendre k).map (algebraMap ℚ ℝ)).eval (2 * (ζ / D) - 1) := by
+      ((PaperLib.Polynomial.legendre k).map (algebraMap ℚ ℝ)).eval (2 * (ζ / D) - 1) := by
   rw [shiftedLegendreOn_eq_aeval_legendre, Polynomial.eval_map, Polynomial.aeval_def]
 
 /-- The degree-0 shifted Legendre polynomial on $[0, D]$ is identically $1$. -/
@@ -222,13 +219,13 @@ theorem continuous_shiftedLegendreOn (D : ℝ) (k : ℕ) :
     Continuous (shiftedLegendreOn D k) := by
   change Continuous fun ζ ↦ shiftedLegendreOn D k ζ
   simp_rw [shiftedLegendreOn_eq_eval_map_legendre]
-  exact ((Polynomial.legendre k).map (algebraMap ℚ ℝ)).continuous.comp
+  exact ((PaperLib.Polynomial.legendre k).map (algebraMap ℚ ℝ)).continuous.comp
     ((continuous_const.mul (continuous_id.div_const D)).sub continuous_const)
 
 /-! ### 2. Endpoint Vectors `L(D)`, `L(0)`, Derivative Matrix `M`, and Derivative Identity -/
 
 /-- Upper boundary evaluation vector $L(D) = [1, 1, \dots, 1]^\top \in \mathbb{R}^{l \times 1}$. -/
-def vecLD (l : ℕ) : Matrix (Fin l) (Fin 1) ℝ :=
+@[expose] def vecLD (l : ℕ) : Matrix (Fin l) (Fin 1) ℝ :=
   Matrix.of fun _ _ ↦ 1
 
 /-- Definitional entry of `vecLD`. -/
@@ -238,7 +235,7 @@ theorem vecLD_apply (l : ℕ) (k : Fin l) (j : Fin 1) : vecLD l k j = 1 :=
 
 /-- Lower boundary evaluation vector
 $L(0) = [1, -1, 1, -1, \dots]^\top \in \mathbb{R}^{l \times 1}$. -/
-def vecL0 (l : ℕ) : Matrix (Fin l) (Fin 1) ℝ :=
+@[expose] def vecL0 (l : ℕ) : Matrix (Fin l) (Fin 1) ℝ :=
   Matrix.of fun k _ ↦ (-1 : ℝ) ^ (k : ℕ)
 
 /-- Definitional entry of `vecL0`. -/
@@ -255,8 +252,8 @@ noncomputable def legendreVec (D : ℝ) (l : ℕ) (ζ : ℝ) : Fin l → ℝ :=
 /-- Definitional component of `legendreVec`. -/
 @[simp, grind =]
 theorem legendreVec_apply (D : ℝ) (l : ℕ) (ζ : ℝ) (k : Fin l) :
-    legendreVec D l ζ k = shiftedLegendreOn D k ζ :=
-  rfl
+    legendreVec D l ζ k = shiftedLegendreOn D k ζ := by
+  unfold legendreVec; rfl
 
 /-- At $\zeta = 0$, the Legendre basis vector `legendreVec D l 0` agrees with `vecL0 l`. -/
 theorem legendreVec_zero (D : ℝ) (l : ℕ) (k : Fin l) :
@@ -271,7 +268,7 @@ theorem legendreVec_self {D : ℝ} (hD : D ≠ 0) (l : ℕ) (k : Fin l) :
 
 /-- Strictly lower-triangular Legendre derivative matrix $M \in \mathbb{R}^{l \times l}$ with
 entries $M_{k, i} = (2i + 1)(1 - (-1)^{k+i})$ for $i < k$ and $0$ for $i \ge k$. -/
-def matrixM (l : ℕ) : Matrix (Fin l) (Fin l) ℝ :=
+@[expose] def matrixM (l : ℕ) : Matrix (Fin l) (Fin l) ℝ :=
   Matrix.of fun k i ↦
     if (i : ℕ) < (k : ℕ) then (2 * (i : ℝ) + 1) * (1 - (-1 : ℝ) ^ ((k : ℕ) + (i : ℕ))) else 0
 
@@ -343,10 +340,10 @@ theorem matrixM_seven_subdiag_values :
 lower-degree Legendre polynomials $\{P_0(X), \dots, P_{k-1}(X)\}$:
 $$P_k'(X) = \sum_{i=0}^{k-1} \frac{2i + 1}{2}\bigl(1 - (-1)^{k+i}\bigr) P_i(X).$$ -/
 theorem derivative_legendre_eq_sum (k : ℕ) :
-    Polynomial.derivative (Polynomial.legendre k) =
+    Polynomial.derivative (PaperLib.Polynomial.legendre k) =
       ∑ i ∈ Finset.range k,
         Polynomial.C (((2 * (i : ℚ) + 1) / 2) * (1 - (-1 : ℚ) ^ (k + i))) *
-          Polynomial.legendre i := by
+          PaperLib.Polynomial.legendre i := by
   induction k using Nat.strong_induction_on with
   | ind k ih =>
     rcases k with _ | _ | k
@@ -356,18 +353,18 @@ theorem derivative_legendre_eq_sum (k : ℕ) :
       norm_num
     · have hrec :=
         PaperLib.Polynomial.derivative_legendre_add_two_sub_derivative_legendre k
-      have hder : Polynomial.derivative (Polynomial.legendre (k + 2)) =
-          Polynomial.derivative (Polynomial.legendre k) +
-            Polynomial.C (2 * (k : ℚ) + 3) * Polynomial.legendre (k + 1) :=
+      have hder : Polynomial.derivative (PaperLib.Polynomial.legendre (k + 2)) =
+          Polynomial.derivative (PaperLib.Polynomial.legendre k) +
+            Polynomial.C (2 * (k : ℚ) + 3) * PaperLib.Polynomial.legendre (k + 1) :=
         eq_add_of_sub_eq' hrec
       rw [hder, ih k (by omega), Finset.sum_range_succ, Finset.sum_range_succ]
       have hsum :
           ∑ i ∈ Finset.range k,
             Polynomial.C (((2 * (i : ℚ) + 1) / 2) * (1 - (-1 : ℚ) ^ (k + 2 + i))) *
-              Polynomial.legendre i =
+              PaperLib.Polynomial.legendre i =
           ∑ i ∈ Finset.range k,
             Polynomial.C (((2 * (i : ℚ) + 1) / 2) * (1 - (-1 : ℚ) ^ (k + i))) *
-              Polynomial.legendre i := by
+              PaperLib.Polynomial.legendre i := by
         refine Finset.sum_congr rfl fun i _ ↦ ?_
         have hpow : (-1 : ℚ) ^ (k + 2 + i) = (-1 : ℚ) ^ (k + i) := by
           rw [show k + 2 + i = (k + i) + 2 by omega, pow_add]
@@ -386,12 +383,13 @@ theorem derivative_legendre_eq_sum (k : ℕ) :
       push_cast
       ring
 
-/-- Expansion of the derivative of `(Polynomial.legendre k).map (algebraMap ℚ ℝ)` over `ℝ`. -/
+/-- Expansion of the derivative of `(PaperLib.Polynomial.legendre k).map (algebraMap ℚ ℝ)` over
+`ℝ`. -/
 theorem derivative_map_legendre_eq_sum (k : ℕ) :
-    Polynomial.derivative ((Polynomial.legendre k).map (algebraMap ℚ ℝ)) =
+    Polynomial.derivative ((PaperLib.Polynomial.legendre k).map (algebraMap ℚ ℝ)) =
       ∑ i ∈ Finset.range k,
         Polynomial.C (((2 * (i : ℝ) + 1) / 2) * (1 - (-1 : ℝ) ^ (k + i))) *
-          (Polynomial.legendre i).map (algebraMap ℚ ℝ) := by
+          (PaperLib.Polynomial.legendre i).map (algebraMap ℚ ℝ) := by
   rw [Polynomial.derivative_map, derivative_legendre_eq_sum, Polynomial.map_sum]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [Polynomial.map_mul, Polynomial.map_C]
@@ -409,14 +407,16 @@ theorem hasDerivAt_shiftedLegendreOn (D : ℝ) (k : ℕ) (ζ : ℝ) :
       (∑ i ∈ Finset.range k,
         ((2 * (i : ℝ) + 1) / D) * (1 - (-1 : ℝ) ^ (k + i)) * shiftedLegendreOn D i ζ) ζ := by
   have hfun : shiftedLegendreOn D k =
-      fun x : ℝ ↦ ((Polynomial.legendre k).map (algebraMap ℚ ℝ)).eval (2 * (x / D) - 1) := by
+      fun x : ℝ ↦
+        ((PaperLib.Polynomial.legendre k).map (algebraMap ℚ ℝ)).eval (2 * (x / D) - 1) := by
     ext x
     exact shiftedLegendreOn_eq_eval_map_legendre D k x
   rw [hfun]
   have hinner : HasDerivAt (fun x : ℝ ↦ 2 * (x / D) - 1) (2 * (1 / D)) ζ :=
     (((hasDerivAt_id ζ).div_const D).const_mul (2 : ℝ)).sub_const (1 : ℝ)
   have hcomp :=
-    (((Polynomial.legendre k).map (algebraMap ℚ ℝ)).hasDerivAt (2 * (ζ / D) - 1)).comp ζ hinner
+    (((PaperLib.Polynomial.legendre k).map (algebraMap ℚ ℝ)).hasDerivAt
+      (2 * (ζ / D) - 1)).comp ζ hinner
   refine hcomp.congr_deriv ?_
   rw [derivative_map_legendre_eq_sum, ← Polynomial.coe_evalRingHom, map_sum, Finset.sum_mul]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
@@ -507,8 +507,8 @@ theorem integral_shiftedLegendreOn_mul {D : ℝ} (hD : 0 < D) (m n : ℕ) :
   have hrew :
       (fun ζ : ℝ ↦ shiftedLegendreOn D m ζ * shiftedLegendreOn D n ζ) =
         fun ζ : ℝ ↦
-          Polynomial.aeval ((2 / D) * ζ - 1) (Polynomial.legendre m) *
-            Polynomial.aeval ((2 / D) * ζ - 1) (Polynomial.legendre n) := by
+          Polynomial.aeval ((2 / D) * ζ - 1) (PaperLib.Polynomial.legendre m) *
+            Polynomial.aeval ((2 / D) * ζ - 1) (PaperLib.Polynomial.legendre n) := by
     ext ζ
     simp only [shiftedLegendreOn_eq_aeval_legendre]
     rw [show 2 * (ζ / D) - 1 = (2 / D) * ζ - 1 by ring]
@@ -516,8 +516,8 @@ theorem integral_shiftedLegendreOn_mul {D : ℝ} (hD : 0 < D) (m n : ℕ) :
   have hsub :=
     intervalIntegral.integral_comp_mul_sub
       (f := fun u : ℝ ↦
-        Polynomial.aeval u (Polynomial.legendre m) *
-          Polynomial.aeval u (Polynomial.legendre n))
+        Polynomial.aeval u (PaperLib.Polynomial.legendre m) *
+          Polynomial.aeval u (PaperLib.Polynomial.legendre n))
       (a := (0 : ℝ)) (b := D) (c := 2 / D) (d := 1) (by positivity)
   have hlo : (2 / D) * (0 : ℝ) - 1 = -1 := by ring
   have hhi : (2 / D) * D - 1 = 1 := by field_simp [hDne]; ring
@@ -536,8 +536,8 @@ noncomputable def legendreProj (D : ℝ) (u : ℝ → ℝ → ℝ) (k : ℕ) (t 
 
 /-- Definitional formula for `legendreProj`. -/
 theorem legendreProj_def (D : ℝ) (u : ℝ → ℝ → ℝ) (k : ℕ) (t : ℝ) :
-    legendreProj D u k t = ∫ ζ in (0 : ℝ)..D, shiftedLegendreOn D k ζ * u ζ t :=
-  rfl
+    legendreProj D u k t = ∫ ζ in (0 : ℝ)..D, shiftedLegendreOn D k ζ * u ζ t := by
+  unfold legendreProj; rfl
 
 /-- The degree-0 Legendre projection $\Omega_0(t)$ equals the spatial integral
 $\int_0^D u(\zeta, t)\,d\zeta$. -/
@@ -553,8 +553,8 @@ noncomputable def legendreProjVec (D : ℝ) (l : ℕ) (u : ℝ → ℝ → ℝ) 
 /-- Definitional component of `legendreProjVec`. -/
 @[simp, grind =]
 theorem legendreProjVec_apply (D : ℝ) (l : ℕ) (u : ℝ → ℝ → ℝ) (t : ℝ) (k : Fin l) :
-    legendreProjVec D l u t k = legendreProj D u k t :=
-  rfl
+    legendreProjVec D l u t k = legendreProj D u k t := by
+  unfold legendreProjVec; rfl
 
 /-- Spatial integration-by-parts identity for the Legendre projection of a spatial derivative:
 for $D \ne 0$ and any $f : \mathbb{R} \to \mathbb{R}$ with derivative $f'$ on $\mathrm{uIcc}(0, D)$,
@@ -646,7 +646,7 @@ theorem hasDerivAt_legendreProjVec {D : ℝ} (hD : D ≠ 0) {l : ℕ} (k : Fin l
 
 /-- Diagonal Legendre norm weight matrix
 $Q = \mathrm{diag}(1, 3, 5, \dots, 2l - 1) \in \mathbb{R}^{l \times l}$. -/
-def matrixQ (l : ℕ) : Matrix (Fin l) (Fin l) ℝ :=
+@[expose] def matrixQ (l : ℕ) : Matrix (Fin l) (Fin l) ℝ :=
   Matrix.diagonal fun k : Fin l ↦ 2 * (k : ℝ) + 1
 
 /-- Definitional diagonal entry of `matrixQ`. -/
@@ -697,8 +697,8 @@ noncomputable def legendreTruncApprox (D : ℝ) (l : ℕ) (u : ℝ → ℝ → �
 /-- Definitional formula for `legendreTruncApprox`. -/
 theorem legendreTruncApprox_def (D : ℝ) (l : ℕ) (u : ℝ → ℝ → ℝ) (ζ t : ℝ) :
     legendreTruncApprox D l u ζ t =
-      ∑ k : Fin l, ((2 * (k : ℝ) + 1) / D) * legendreProj D u k t * shiftedLegendreOn D k ζ :=
-  rfl
+      ∑ k : Fin l, ((2 * (k : ℝ) + 1) / D) * legendreProj D u k t * shiftedLegendreOn D k ζ := by
+  unfold legendreTruncApprox; rfl
 
 /-- Continuity of `ζ ↦ legendreTruncApprox D l u ζ t` on `ℝ`. -/
 theorem continuous_legendreTruncApprox (D : ℝ) (l : ℕ) (u : ℝ → ℝ → ℝ) (t : ℝ) :

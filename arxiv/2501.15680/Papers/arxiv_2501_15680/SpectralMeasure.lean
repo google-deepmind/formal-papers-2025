@@ -35,7 +35,7 @@ import TauCeti.MeasureTheory.Function.Lp.DominatedConvergence
 This module develops the angular-frequency Bochner spectral measures, `L²(ℝ)` correlation-decay
 spectral densities, and Yaglom truncated-exponential kernels on `ℝ` for Jongwook Kim, *Random
 Processes with Stationary Increments and Intrinsic Random Functions on the Real Line*
-(`arXiv:2501.15680v1`, `arXiv:2501.15680`), under standard Lean axioms:
+(`arXiv:2501.15680v2`, `arXiv:2501.15680`), under standard Lean axioms:
 
 1. **Bochner angular-frequency spectral and correlation measures**: for a weakly stationary,
    quadratic-mean continuous process `Y` on a probability space, positive semi-definiteness of the

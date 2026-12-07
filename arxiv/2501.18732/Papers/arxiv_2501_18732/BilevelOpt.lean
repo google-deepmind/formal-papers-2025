@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Dongwei Zhao, Stefanos Delikaraoglou, Vladimir Dvorkin, Alberto J. Lamadrid L., and Audun
    Botterud, "Optimizing Bidding Curves for Renewable Energy in Two-Settlement Electricity
-   Markets", arXiv:2501.18732 (v1), https://arxiv.org/abs/2501.18732, DOI:
+   Markets", arXiv:2501.18732 (v2), https://arxiv.org/abs/2501.18732, DOI:
    10.1109/PMAPS70385.2026.11762301. Original paper copyright (c) 2026 the authors, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,11 +15,11 @@ public import Papers.arxiv_2501_18732.MarketClearing
 import Mathlib.Tactic.Linarith
 
 /-!
-# Bilevel Optimization Formulations for VRE Bidding Curves (`arXiv:2501.18732v1`, Sections 3--5)
+# Bilevel Optimization Formulations for VRE Bidding Curves (`arXiv:2501.18732v2`, Sections 3--5)
 
 Formalizes the bilevel optimization models for day-ahead variable renewable energy (VRE) bidding
 curves in two-settlement electricity markets from Sections 3--5 of Zhao, Delikaraoglou, Dvorkin,
-Lamadrid L., and Botterud (`arXiv:2501.18732v1`):
+Lamadrid L., and Botterud (`arXiv:2501.18732v2`):
 
 1. **General bilevel bidding curve optimization (`BiD`, Section 3)**: joint optimization over
 multi-segment VRE bidding curves
@@ -62,7 +62,7 @@ zero-price VRE quantity optimization
 
 ## Source correspondence
 
-- `Main_text.tex` (`arXiv:2501.18732v1`):
+- `Main_text.tex` (`arXiv:2501.18732v2`):
   - Section 3: `IsBiDFeasible`, `bidCostSet`, `bidOptVal`,
     `IsBiDOptimal`.
   - Section 4: `IsBiDQFeasible`, `bidQCostSet`, `bidQOptVal`,

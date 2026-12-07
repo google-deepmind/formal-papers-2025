@@ -70,7 +70,7 @@ In Section 7's classification of 3-dimensional Hom-rhizaform algebras:
   `threeDimExtraUntwisted` (`e₀ ≻ e₀ = e₁`, `≺ = 0`, `α = id`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_06798
 
@@ -84,7 +84,7 @@ variable (R : Type u) [CommRing R]
 
 /-- Build an `R`-linear endomorphism of `Fin 3 → R` from its `3 × 3` matrix entries
 `a₀₀ .. a₂₂`, mapping `x` to `[∑ j, a₀ⱼ xⱼ, ∑ j, a₁ⱼ xⱼ, ∑ j, a₂ⱼ xⱼ]`. -/
-def threeDimLinearMap (a₀₀ a₀₁ a₀₂ a₁₀ a₁₁ a₁₂ a₂₀ a₂₁ a₂₂ : R) :
+@[expose] def threeDimLinearMap (a₀₀ a₀₁ a₀₂ a₁₀ a₁₁ a₁₂ a₂₀ a₂₁ a₂₂ : R) :
     (Fin 3 → R) →ₗ[R] (Fin 3 → R) where
   toFun x :=
     ![a₀₀ * x 0 + a₀₁ * x 1 + a₀₂ * x 2,
@@ -95,7 +95,7 @@ def threeDimLinearMap (a₀₀ a₀₁ a₀₂ a₁₀ a₁₁ a₁₂ a₂₀ a
 
 /-- Build a scalar `R`-bilinear form on `Fin 3 → R` from its `3 × 3` table of coefficients
 `m₀₀ .. m₂₂` (`∑ i j, mᵢⱼ xᵢ yⱼ`). -/
-def threeDimCoordForm (m₀₀ m₀₁ m₀₂ m₁₀ m₁₁ m₁₂ m₂₀ m₂₁ m₂₂ : R) :
+@[expose] def threeDimCoordForm (m₀₀ m₀₁ m₀₂ m₁₀ m₁₁ m₁₂ m₂₀ m₂₁ m₂₂ : R) :
     (Fin 3 → R) →ₗ[R] (Fin 3 → R) →ₗ[R] R where
   toFun x :=
     { toFun := fun y ↦
@@ -108,7 +108,7 @@ def threeDimCoordForm (m₀₀ m₀₁ m₀₂ m₁₀ m₁₁ m₁₂ m₂₀ m
   map_smul' r x := LinearMap.ext fun y ↦ by simp; ring
 
 /-- Combine three scalar `R`-bilinear forms into an `R`-bilinear product on `Fin 3 → R`. -/
-def threeDimVecBilin (b₀ b₁ b₂ : (Fin 3 → R) →ₗ[R] (Fin 3 → R) →ₗ[R] R) :
+@[expose] def threeDimVecBilin (b₀ b₁ b₂ : (Fin 3 → R) →ₗ[R] (Fin 3 → R) →ₗ[R] R) :
     (Fin 3 → R) →ₗ[R] (Fin 3 → R) →ₗ[R] (Fin 3 → R) where
   toFun x :=
     { toFun := fun y ↦ ![b₀ x y, b₁ x y, b₂ x y]
@@ -153,7 +153,7 @@ variable (F : Type u) [Field F]
 
 /-- Listed 3-dimensional algebra `A₁(m)`: `e₀ ≻ e₁ = e₁ ≻ e₁ = e₁ ≻ e₂ = e₂ ≻ e₁ = e₀ + e₂`,
 `e₁ ≺ e₀ = e₀ + (3/2)e₂`, `e₁ ≺ e₁ = e₁ ≺ e₂ = e₂ ≺ e₁ = e₀ + e₂`, `α(e₁) = e₀`, `α(e₂) = e₁`. -/
-def threeDimA1 : HomSplitAlgebra F (Fin 3 → F) where
+@[expose] def threeDimA1 : HomSplitAlgebra F (Fin 3 → F) where
   twist := threeDimLinearMap F 0 1 0 0 0 1 0 0 0
   prec := threeDimVecBilin F
     (threeDimCoordForm F 0 0 0 1 1 1 0 1 0)
@@ -166,14 +166,14 @@ def threeDimA1 : HomSplitAlgebra F (Fin 3 → F) where
 
 /-- Representative `A₂(m)`: `e₀ ≻ e₁ = e₁ ≻ e₀ = e₁ ≻ e₂ = e₂ ≻ e₁ = e₀`,
 `e₁ ≺ e₀ = e₁ ≺ e₁ = e₁ ≺ e₂ = e₂ ≺ e₁ = e₀`, `α(e₁) = e₀`, `α(e₂) = e₂`. -/
-def threeDimA2 : HomSplitAlgebra F (Fin 3 → F) where
+@[expose] def threeDimA2 : HomSplitAlgebra F (Fin 3 → F) where
   twist := threeDimLinearMap F 0 1 0 0 0 0 0 0 1
   prec := threeDimVecBilin F (threeDimCoordForm F 0 0 0 1 1 1 0 1 0) 0 0
   succ := threeDimVecBilin F (threeDimCoordForm F 0 1 0 1 0 1 0 1 0) 0 0
 
 /-- Listed 3-dimensional algebra `A₃(nm)`: `e₀ ≻ e₀ = e₁ ≻ e₁ = e₂ ≻ e₀ = e₂ ≻ e₂ = e₁`,
 `e₀ ≺ e₂ = e₁ ≺ e₁ = e₂ ≺ e₁ = e₂ ≺ e₂ = e₁`, `α(e₁) = e₀`, `α(e₂) = e₂`. -/
-def threeDimA3 : HomSplitAlgebra F (Fin 3 → F) where
+@[expose] def threeDimA3 : HomSplitAlgebra F (Fin 3 → F) where
   twist := threeDimLinearMap F 0 1 0 0 0 0 0 0 1
   prec := threeDimVecBilin F 0 (threeDimCoordForm F 0 0 1 0 1 0 0 1 1) 0
   succ := threeDimVecBilin F 0 (threeDimCoordForm F 1 0 0 0 1 0 1 0 1) 0
@@ -181,7 +181,7 @@ def threeDimA3 : HomSplitAlgebra F (Fin 3 → F) where
 /-- Listed 3-dimensional family `A₄(nm)(η)`: `e₀ ≻ e₀ = e₀ ≻ e₁ = e₁ ≻ e₀ = e₂`,
 `e₁ ≻ e₁ = (1/4)e₂`, `e₀ ≺ e₀ = e₂`, `e₀ ≺ e₁ = η e₂`, `e₁ ≺ e₁ = e₁`, `e₂ ≺ e₁ = e₂`,
 `α(e₁) = e₀`, `α(e₂) = e₂`. -/
-def threeDimA4 (η : F) : HomSplitAlgebra F (Fin 3 → F) where
+@[expose] def threeDimA4 (η : F) : HomSplitAlgebra F (Fin 3 → F) where
   twist := threeDimLinearMap F 0 1 0 0 0 0 0 0 1
   prec := threeDimVecBilin F
     0
@@ -194,7 +194,7 @@ def threeDimA4 (η : F) : HomSplitAlgebra F (Fin 3 → F) where
 
 /-- Listed 3-dimensional algebra `A₅(nm)`: `e₀ ≻ e₁ = e₁ ≻ e₀ = e₁ ≻ e₁ = e₂ ≻ e₂ = e₂`,
 `e₀ ≺ e₀ = e₀ ≺ e₁ = e₂ ≺ e₁ = e₂`, `e₁ ≺ e₁ = e₁`, `α(e₀) = e₀`, `α(e₁) = e₀ + e₁`. -/
-def threeDimA5 : HomSplitAlgebra F (Fin 3 → F) where
+@[expose] def threeDimA5 : HomSplitAlgebra F (Fin 3 → F) where
   twist := threeDimLinearMap F 1 1 0 0 1 0 0 0 0
   prec := threeDimVecBilin F
     0
@@ -208,7 +208,7 @@ def threeDimA5 : HomSplitAlgebra F (Fin 3 → F) where
 /-- Representative `A₆(nm)(η)`: `e₀ ≻ e₂ = e₁ ≻ e₂ = e₂ ≻ e₁ = e₀ + e₁`, `e₂ ≻ e₀ = e₀ - e₁`,
 `e₂ ≻ e₂ = e₁`, `e₀ ≺ e₂ = e₁ ≺ e₂ = e₂ ≺ e₀ = e₂ ≺ e₁ = e₀ + e₁`, `e₂ ≺ e₂ = η e₀ + e₁`,
 `α(e₀) = e₀`, `α(e₁) = e₀ + e₁`. -/
-def threeDimA6 (η : F) : HomSplitAlgebra F (Fin 3 → F) where
+@[expose] def threeDimA6 (η : F) : HomSplitAlgebra F (Fin 3 → F) where
   twist := threeDimLinearMap F 1 1 0 0 1 0 0 0 0
   prec := threeDimVecBilin F
     (threeDimCoordForm F 0 0 1 0 0 1 1 1 η)
@@ -222,14 +222,14 @@ def threeDimA6 (η : F) : HomSplitAlgebra F (Fin 3 → F) where
 /-- Representative `A₇(nm)(η)`: `e₀ ≻ e₀ = e₀ ≻ e₁ = e₁ ≻ e₀ = e₂`, `e₁ ≻ e₁ = -e₂`,
 `e₀ ≺ e₀ = e₀ ≺ e₁ = e₁ ≺ e₀ = e₂`, `e₁ ≺ e₁ = η e₂`, `α(e₀) = e₀`, `α(e₁) = e₀ + e₁`,
 `α(e₂) = e₂`. -/
-def threeDimA7 (η : F) : HomSplitAlgebra F (Fin 3 → F) where
+@[expose] def threeDimA7 (η : F) : HomSplitAlgebra F (Fin 3 → F) where
   twist := threeDimLinearMap F 1 1 0 0 1 0 0 0 1
   prec := threeDimVecBilin F 0 0 (threeDimCoordForm F 1 1 0 1 η 0 0 0 0)
   succ := threeDimVecBilin F 0 0 (threeDimCoordForm F 1 1 0 1 (-1) 0 0 0 0)
 
 /-- Representative `A₈(nm)`: `e₀ ≻ e₂ = e₂ ≻ e₂ = e₁`, `e₂ ≻ e₀ = -e₁`, `e₀ ≺ e₂ = e₂ ≺ e₀ = e₁`,
 `e₂ ≺ e₂ = (1/4)e₁`, `α(e₀) = e₀`, `α(e₁) = e₀ + e₁`, `α(e₂) = e₁ + e₂`. -/
-def threeDimA8 : HomSplitAlgebra F (Fin 3 → F) where
+@[expose] def threeDimA8 : HomSplitAlgebra F (Fin 3 → F) where
   twist := threeDimLinearMap F 1 1 0 0 1 1 0 0 1
   prec := threeDimVecBilin F 0 (threeDimCoordForm F 0 0 1 0 0 0 1 0 (1 / 4)) 0
   succ := threeDimVecBilin F 0 (threeDimCoordForm F 0 0 1 0 0 0 (-1) 0 1) 0
@@ -237,7 +237,7 @@ def threeDimA8 : HomSplitAlgebra F (Fin 3 → F) where
 /-- Representative `A₉(nm)(η)`: `e₀ ≻ e₀ = e₀ ≻ e₂ = e₁ ≻ e₂ = e₁`, `e₂ ≻ e₁ = -e₁`,
 `e₂ ≻ e₂ = η e₁`, `e₀ ≺ e₂ = -e₁`, `e₁ ≺ e₂ = e₂ ≺ e₀ = e₂ ≺ e₁ = e₁`, `e₂ ≺ e₂ = (1/2)e₁`,
 `α(e₀) = e₀`, `α(e₁) = e₁`. -/
-def threeDimA9 (η : F) : HomSplitAlgebra F (Fin 3 → F) where
+@[expose] def threeDimA9 (η : F) : HomSplitAlgebra F (Fin 3 → F) where
   twist := threeDimLinearMap F 1 0 0 0 1 0 0 0 0
   prec := threeDimVecBilin F 0 (threeDimCoordForm F 0 0 (-1) 0 0 1 1 1 (1 / 2)) 0
   succ := threeDimVecBilin F 0 (threeDimCoordForm F 1 0 1 0 0 1 0 (-1) η) 0
@@ -245,7 +245,7 @@ def threeDimA9 (η : F) : HomSplitAlgebra F (Fin 3 → F) where
 /-- Listed 3-dimensional algebra `A₁₀(nm)`: `e₀ ≻ e₁ = e₁ ≻ e₁ = e₂ ≻ e₂ = e₂`,
 `e₁ ≻ e₀ = -e₂`, `e₀ ≺ e₁ = e₁`, `e₁ ≺ e₀ = e₂ ≺ e₂ = e₂`, `e₁ ≺ e₁ = -2e₂`, `α(e₀) = e₀`,
 `α(e₁) = e₁`. -/
-def threeDimA10 : HomSplitAlgebra F (Fin 3 → F) where
+@[expose] def threeDimA10 : HomSplitAlgebra F (Fin 3 → F) where
   twist := threeDimLinearMap F 1 0 0 0 1 0 0 0 0
   prec := threeDimVecBilin F
     0
@@ -258,21 +258,21 @@ def threeDimA10 : HomSplitAlgebra F (Fin 3 → F) where
 
 /-- Representative `A₁₁(nm)`: `e₀ ≻ e₁ = e₁ ≻ e₀ = e₁ ≻ e₁ = e₁ ≻ e₂ = e₂ ≻ e₁ = e₀`,
 `e₀ ≺ e₁ = e₁ ≺ e₀ = e₁ ≺ e₁ = e₂ ≺ e₁ = e₂ ≺ e₂ = e₀`, `α(e₀) = e₀`, `α(e₂) = e₂`. -/
-def threeDimA11 : HomSplitAlgebra F (Fin 3 → F) where
+@[expose] def threeDimA11 : HomSplitAlgebra F (Fin 3 → F) where
   twist := threeDimLinearMap F 1 0 0 0 0 0 0 0 1
   prec := threeDimVecBilin F (threeDimCoordForm F 0 1 0 1 1 0 0 1 1) 0 0
   succ := threeDimVecBilin F (threeDimCoordForm F 0 1 0 1 1 1 0 1 0) 0 0
 
 /-- Representative `A₁₂(nm)`: `e₀ ≻ e₀ = e₀ ≻ e₂ = e₁ ≻ e₁ = e₂ ≻ e₀ = e₂ ≻ e₂ = e₁`,
 `e₀ ≺ e₀ = e₀ ≺ e₂ = e₁ ≺ e₁ = e₂ ≺ e₀ = e₁`, `e₂ ≺ e₂ = -e₁`, `α(e₀) = e₀`, `α(e₂) = e₂`. -/
-def threeDimA12 : HomSplitAlgebra F (Fin 3 → F) where
+@[expose] def threeDimA12 : HomSplitAlgebra F (Fin 3 → F) where
   twist := threeDimLinearMap F 1 0 0 0 0 0 0 0 1
   prec := threeDimVecBilin F 0 (threeDimCoordForm F 1 0 1 0 1 0 1 0 (-1)) 0
   succ := threeDimVecBilin F 0 (threeDimCoordForm F 1 0 1 0 1 0 1 0 1) 0
 
 /-- Representative `A₁₃(nm)`: `e₀ ≻ e₀ = e₁ ≻ e₁ = e₀ + e₂`, `e₀ ≺ e₀ = e₀ + e₂`,
 `e₁ ≺ e₁ = e₀ - e₂`, `α(e₁) = e₁`, `α(e₂) = e₂`. -/
-def threeDimA13 : HomSplitAlgebra F (Fin 3 → F) where
+@[expose] def threeDimA13 : HomSplitAlgebra F (Fin 3 → F) where
   twist := threeDimLinearMap F 0 0 0 0 1 0 0 0 1
   prec := threeDimVecBilin F
     (threeDimCoordForm F 1 0 0 0 1 0 0 0 0)
@@ -285,7 +285,7 @@ def threeDimA13 : HomSplitAlgebra F (Fin 3 → F) where
 
 /-- Listed 3-dimensional algebra `A₁₄(nm)`: `e₀ ≻ e₀ = e₀ + e₂`, `e₁ ≻ e₁ = e₁`,
 `e₀ ≺ e₀ = e₀ + e₂`, `e₁ ≺ e₁ = e₁`, `α(e₁) = e₁`, `α(e₂) = e₂`. -/
-def threeDimA14 : HomSplitAlgebra F (Fin 3 → F) where
+@[expose] def threeDimA14 : HomSplitAlgebra F (Fin 3 → F) where
   twist := threeDimLinearMap F 0 0 0 0 1 0 0 0 1
   prec := threeDimVecBilin F
     (threeDimCoordForm F 1 0 0 0 0 0 0 0 0)
@@ -298,28 +298,28 @@ def threeDimA14 : HomSplitAlgebra F (Fin 3 → F) where
 
 /-- Representative `A₁₅(nm)`: `e₀ ≻ e₀ = e₂ ≻ e₂ = e₁`, `e₂ ≻ e₀ = -2e₁`,
 `e₀ ≺ e₀ = e₀ ≺ e₂ = e₂ ≺ e₂ = e₁`, `α(e₀) = e₀`, `α(e₁) = -2e₁`, `α(e₂) = e₂`. -/
-def threeDimA15 : HomSplitAlgebra F (Fin 3 → F) where
+@[expose] def threeDimA15 : HomSplitAlgebra F (Fin 3 → F) where
   twist := threeDimLinearMap F 1 0 0 0 (-2) 0 0 0 1
   prec := threeDimVecBilin F 0 (threeDimCoordForm F 1 0 1 0 0 0 0 0 1) 0
   succ := threeDimVecBilin F 0 (threeDimCoordForm F 1 0 0 0 0 0 (-2) 0 1) 0
 
 /-- Representative `A₁₆(m)`: `e₀ ≻ e₀ = e₀ ≻ e₂ = e₂ ≻ e₀ = e₂ ≻ e₂ = e₁`,
 `e₀ ≺ e₀ = e₀ ≺ e₂ = e₂ ≺ e₀ = e₂ ≺ e₂ = e₁`, `α = id`. -/
-def threeDimA16 : HomSplitAlgebra F (Fin 3 → F) where
+@[expose] def threeDimA16 : HomSplitAlgebra F (Fin 3 → F) where
   twist := LinearMap.id
   prec := threeDimVecBilin F 0 (threeDimCoordForm F 1 0 1 0 0 0 1 0 1) 0
   succ := threeDimVecBilin F 0 (threeDimCoordForm F 1 0 1 0 0 0 1 0 1) 0
 
 /-- Untwisted multiplicative 3-dimensional Hom-rhizaform algebra omitted from the
 classification list: `e₀ ≻ e₀ = e₁`, `≺ = 0`, `α = id`. -/
-def threeDimExtraUntwisted : HomSplitAlgebra F (Fin 3 → F) where
+@[expose] def threeDimExtraUntwisted : HomSplitAlgebra F (Fin 3 → F) where
   twist := LinearMap.id
   prec := 0
   succ := threeDimVecBilin F 0 (threeDimCoordForm F 1 0 0 0 0 0 0 0 0) 0
 
 /-- The ten valid 3-dimensional classification representatives
 (`A₂, A₆, A₇, A₈, A₉, A₁₁, A₁₂, A₁₃, A₁₅, A₁₆`) indexed by `Fin 10`. -/
-def threeDimValidRep (η6 η7 η9 : F) : Fin 10 → HomSplitAlgebra F (Fin 3 → F)
+@[expose] def threeDimValidRep (η6 η7 η9 : F) : Fin 10 → HomSplitAlgebra F (Fin 3 → F)
   | 0 => threeDimA2 F
   | 1 => threeDimA6 F η6
   | 2 => threeDimA7 F η7
@@ -332,7 +332,7 @@ def threeDimValidRep (η6 η7 η9 : F) : Fin 10 → HomSplitAlgebra F (Fin 3 →
   | 9 => threeDimA16 F
 
 /-- All sixteen 3-dimensional algebras `threeDimA1 .. threeDimA16` indexed by `Fin 16`. -/
-def threeDimAllRep (η4 η6 η7 η9 : F) (i : Fin 16) : HomSplitAlgebra F (Fin 3 → F) :=
+@[expose] def threeDimAllRep (η4 η6 η7 η9 : F) (i : Fin 16) : HomSplitAlgebra F (Fin 3 → F) :=
   match i.val with
   | 0 => threeDimA1 F
   | 1 => threeDimA2 F

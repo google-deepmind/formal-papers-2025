@@ -1,5 +1,7 @@
 # Dividing Sums of Cycles in the Semiring of Functional Digraphs (`arXiv:2504.11943`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Florian Bridoux, Christophe Crespelle, Thi Ha Duong Phan, and Adrien
 Richard, *"Dividing sums of cycles in the semiring of functional digraphs"*, `arXiv:2504.11943v2`
 (compiled TeX source `2026-01-07_div_R1.tex`, DOI `10.1007/s11047-026-10065-w`).

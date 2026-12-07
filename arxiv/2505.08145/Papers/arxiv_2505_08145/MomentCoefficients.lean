@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyed Mohammad Azimi-Abarghouyi, Carlo
    Fischione, "A Generalized Hierarchical Federated Learning Framework with Theoretical
-   Guarantees", arXiv:2505.08145 (v1), https://arxiv.org/abs/2505.08145v1. Public domain
+   Guarantees", arXiv:2505.08145 (v2), https://arxiv.org/abs/2505.08145v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -18,7 +18,7 @@ public import Papers.arxiv_2505_08145.Protocol
 This module defines the repaired multi-layer variance coefficients, prefix quantization products,
 elementary exponential-free Young-inflation bounds, partial layer-`k` block transitions, and nested
 global-gradient and drift functionals with weighted Cauchy-Schwarz and inner-product identities for
-`arXiv:2505.08145v1` under standard Lean axioms.
+`arXiv:2505.08145v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -36,7 +36,7 @@ global-gradient and drift functionals with weighted Cauchy-Schwarz and inner-pro
 
 ## Source correspondence
 
-* Appendix A (`Proof of Theorem 1`, `\label{diffexp}`–`\label{Nth}`): `quantProd`,
+* Appendix A (`Proof of Theorem 1`, `QMLHFL_Revised2.tex:917–982`): `quantProd`,
   `repairedVarCoeff`, `repairedCloudVarCoeff`, `blockStep`, `blockGradVec`, `blockGradSq`,
   `blockDriftSq`, `norm_blockGradVec_sq_le`, `norm_roundGradVec_sq_le`,
   `two_mul_inner_gradF_blockGradVec_ge`, `two_mul_inner_gradF_roundGradVec_ge`.
@@ -184,7 +184,7 @@ noncomputable def repairedVarCoeff {N : ℕ} (H : Hierarchy.{u} N) (q : Fin N �
     (τ : Fin N → ℕ) (h0 : 0 < N) (i : H.Node 0) (m : ℕ) :
     repairedVarCoeff H q τ 0 h0 i m =
       if m ≤ 1 then 0
-      else (1 + 2 * (N : ℝ)) * (H.deviceCount i : ℝ) * meanGradCoeff τ 0 m := (rfl)
+      else (1 + 2 * (N : ℝ)) * (H.deviceCount i : ℝ) * meanGradCoeff τ 0 m := by rfl
 
 @[simp] theorem repairedVarCoeff_succ {N : ℕ} (H : Hierarchy.{u} N) (q : Fin N → ℝ)
     (τ : Fin N → ℕ) {k : ℕ} (hk : k + 1 < N)
@@ -199,7 +199,7 @@ noncomputable def repairedVarCoeff {N : ℕ} (H : Hierarchy.{u} N) (q : Fin N �
                 repairedVarCoeff H q τ k (Nat.lt_of_succ_lt hk) v
                   (τ ⟨k, Nat.lt_of_succ_lt hk⟩)) +
         if m ≤ 1 then 0
-        else (1 + 2 * (N : ℝ)) * (H.deviceCount u : ℝ) * meanGradCoeff τ (k + 1) m := (rfl)
+        else (1 + 2 * (N : ℝ)) * (H.deviceCount u : ℝ) * meanGradCoeff τ (k + 1) m := by rfl
 
 /-- Nonnegativity of `repairedVarCoeff` whenever all quantization parameters satisfy `0 ≤ q n`. -/
 theorem repairedVarCoeff_nonneg {N : ℕ} (H : Hierarchy.{u} N) {q : Fin N → ℝ} (hq : ∀ n, 0 ≤ q n)
@@ -247,7 +247,7 @@ theorem repairedCloudVarCoeff_def {N : ℕ} (H : Hierarchy.{u} N) (q : Fin N →
             meanGradCoeff τ (N - 1) (τ ⟨N - 1, Nat.sub_lt hN zero_lt_one⟩) +
           (1 + q ⟨N - 1, Nat.sub_lt hN zero_lt_one⟩) *
             repairedVarCoeff H q τ (N - 1) (Nat.sub_lt hN zero_lt_one) u
-              (τ ⟨N - 1, Nat.sub_lt hN zero_lt_one⟩) := (rfl)
+              (τ ⟨N - 1, Nat.sub_lt hN zero_lt_one⟩) := by rfl
 
 /-- Nonnegativity of `repairedCloudVarCoeff` for `0 ≤ q`. -/
 theorem repairedCloudVarCoeff_nonneg {N : ℕ} (H : Hierarchy.{u} N) {q : Fin N → ℝ}
@@ -274,14 +274,14 @@ noncomputable def unitRepairedNodeCoeff {N : ℕ} (H : Hierarchy.{u} N) (q : Fin
 
 @[simp] theorem unitRepairedNodeCoeff_zero {N : ℕ} (H : Hierarchy.{u} N) (q : Fin N → ℝ)
     (h0 : 0 < N) (i : H.Node 0) :
-    unitRepairedNodeCoeff H q 0 h0 i = (H.deviceCount i : ℝ) * q ⟨0, h0⟩ := (rfl)
+    unitRepairedNodeCoeff H q 0 h0 i = (H.deviceCount i : ℝ) * q ⟨0, h0⟩ := by rfl
 
 @[simp] theorem unitRepairedNodeCoeff_succ {N : ℕ} (H : Hierarchy.{u} N) (q : Fin N → ℝ)
     {k : ℕ} (hk : k + 1 < N) (u : H.Node (⟨k, Nat.lt_of_succ_lt hk⟩ : Fin N).succ) :
     unitRepairedNodeCoeff H q (k + 1) hk u = (H.deviceCount u : ℝ) * q ⟨k + 1, hk⟩ +
       (1 + q ⟨k + 1, hk⟩) * (H.children ⟨k, Nat.lt_of_succ_lt hk⟩ u).sup'
         (H.children_nonempty ⟨k, Nat.lt_of_succ_lt hk⟩ u) fun v ↦
-          unitRepairedNodeCoeff H q k (Nat.lt_of_succ_lt hk) v := (rfl)
+          unitRepairedNodeCoeff H q k (Nat.lt_of_succ_lt hk) v := by rfl
 
 private theorem repairedVarCoeff_node_unit_eq {N : ℕ} (H : Hierarchy.{u} N) (q : Fin N → ℝ)
     {τ : Fin N → ℕ} (hτ : ∀ n, τ n = 1) :

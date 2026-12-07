@@ -13,7 +13,7 @@ import Mathlib.Tactic.Ring
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Valery Asiryan, "On the Irreducibility of
-   the Cuboid Polynomial $P_{a,u}(t)$", arXiv:2510.07643 (v1), https://arxiv.org/abs/2510.07643.
+   the Cuboid Polynomial $P_{a,u}(t)$", arXiv:2510.07643 (v2), https://arxiv.org/abs/2510.07643.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # Even-Prime ($p = 2$) Valuation Analysis for the Diophantine Equation $(\star)$
 
 This module formalizes the $p = 2$ part of Key Lemma (`lem:gcd`) in Section 3 of Valery Asiryan,
-*On the Irreducibility of the Cuboid Polynomial $P_{a,u}(t)$* (`arXiv:2510.07643v1`), showing
+*On the Irreducibility of the Cuboid Polynomial $P_{a,u}(t)$* (`arXiv:2510.07643v2`), showing
 that for coprime positive integers $a, u$ and any integer solution $X$ to $(\star)$, $2$ cannot
 divide both $X$ and $\Delta = u^2 - a^2$.
 

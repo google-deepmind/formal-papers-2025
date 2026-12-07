@@ -11,6 +11,7 @@ authors is implied. See README.md. -/
 
 public import Mathlib.Probability.Distributions.Exponential
 public import Papers.arxiv_2503_23221.PDMPGenerator
+public import Papers.arxiv_2503_23221.Preliminaries
 public import TauCeti.Probability.Process.MarkovChain
 
 import Mathlib.MeasureTheory.Integral.Prod
@@ -45,7 +46,7 @@ drawdown Records with Piecewise Deterministic Markov Processe in Capital Markets
   `\nu_t = J_n` on `[T_n, T_{n+1})` and jumps `\Delta_n = R_{T_n} - R_{T_{n-1}}`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Function MeasureTheory ProbabilityTheory Set
 open scoped BigOperators ENNReal NNReal Topology
@@ -61,16 +62,16 @@ record `r`, regime `\nu`, jump time `t`, and relative jump fraction `\rho`. -/
 abbrev PDMPStepState (K : Type*) := ℝ × K × ℝ × ℝ
 
 /-- Current record coordinate `r` of a `PDMPStepState`. -/
-def pdmpStepRecord {K : Type*} (x : PDMPStepState K) : ℝ := x.1
+@[expose] def pdmpStepRecord {K : Type*} (x : PDMPStepState K) : ℝ := x.1
 
 /-- Current regime coordinate `\nu` of a `PDMPStepState`. -/
-def pdmpStepRegime {K : Type*} (x : PDMPStepState K) : K := x.2.1
+@[expose] def pdmpStepRegime {K : Type*} (x : PDMPStepState K) : K := x.2.1
 
 /-- Current jump-occurrence time coordinate `t` of a `PDMPStepState`. -/
-def pdmpStepTime {K : Type*} (x : PDMPStepState K) : ℝ := x.2.2.1
+@[expose] def pdmpStepTime {K : Type*} (x : PDMPStepState K) : ℝ := x.2.2.1
 
 /-- Current relative jump-fraction coordinate `\rho` of a `PDMPStepState`. -/
-def pdmpStepFrac {K : Type*} (x : PDMPStepState K) : ℝ := x.2.2.2
+@[expose] def pdmpStepFrac {K : Type*} (x : PDMPStepState K) : ℝ := x.2.2.2
 
 @[simp]
 theorem pdmpStepRecord_mk {K : Type*} (r : ℝ) (ν : K) (t ρ : ℝ) :
@@ -89,7 +90,7 @@ theorem pdmpStepFrac_mk {K : Type*} (r : ℝ) (ν : K) (t ρ : ℝ) :
     pdmpStepFrac (r, ν, t, ρ) = ρ := rfl
 
 /-- Discrete probability distribution on `K` given by row `i` of transition matrix `Q`. -/
-noncomputable def regimeStepMeasure {K : Type*} [MeasurableSpace K]
+@[expose] noncomputable def regimeStepMeasure {K : Type*} [MeasurableSpace K]
     (Q : Matrix K K ℝ) (i : K) : Measure K :=
   Measure.sum (fun j : K ↦ ENNReal.ofReal (Q i j) • Measure.dirac j)
 
@@ -128,7 +129,7 @@ theorem integral_regimeStepMeasure {K : Type*} [Fintype K] [DecidableEq K]
 /-- Joint one-step innovation law on `(s, j, ρ) : ℝ × K × ℝ` out of regime `ν`: exponential
 waiting time `s ~ expMeasure (lam ν)`, next regime `j ~ regimeStepMeasure Q ν`, and relative jump
 fraction `ρ ~ G j`. -/
-noncomputable def pdmpInnovationMeasure {K : Type*} [Fintype K] [MeasurableSpace K]
+@[expose] noncomputable def pdmpInnovationMeasure {K : Type*} [Fintype K] [MeasurableSpace K]
     [MeasurableSingletonClass K] (lam : K → ℝ) (Q : Matrix K K ℝ) (G : K → Measure ℝ)
     (ν : K) : Measure (ℝ × K × ℝ) :=
   (expMeasure (lam ν)).prod ((regimeStepMeasure Q ν) ⊗ₘ Kernel.ofFunOfCountable G)
@@ -190,7 +191,7 @@ theorem integral_pdmpInnovationMeasure {K : Type*} [Fintype K] [DecidableEq K]
 
 /-- Deterministic one-step state update sending current state `(r, \nu, t, _)` and innovation
 `(s, j, \rho)` to `(r + \rho(1 - r), j, t + s, \rho)`. -/
-def pdmpNextState {K : Type*} (x : PDMPStepState K) (w : ℝ × K × ℝ) : PDMPStepState K :=
+@[expose] def pdmpNextState {K : Type*} (x : PDMPStepState K) (w : ℝ × K × ℝ) : PDMPStepState K :=
   (recordUpdate x.1 w.2.2, w.2.1, x.2.2.1 + w.1, w.2.2)
 
 @[simp]
@@ -203,7 +204,7 @@ lemma measurable_pdmpNextState {K : Type*} [MeasurableSpace K] :
   fun_prop
 
 /-- Canonical one-step Markov transition kernel on `PDMPStepState K = ℝ × K × ℝ × ℝ`. -/
-noncomputable def pdmpStepKernel {K : Type*} [Fintype K] [MeasurableSpace K]
+@[expose] noncomputable def pdmpStepKernel {K : Type*} [Fintype K] [MeasurableSpace K]
     [MeasurableSingletonClass K] (lam : K → ℝ) (Q : Matrix K K ℝ) (G : K → Measure ℝ) :
     Kernel (PDMPStepState K) (PDMPStepState K) :=
   let innovK : Kernel (PDMPStepState K) (ℝ × K × ℝ) :=
@@ -270,7 +271,7 @@ theorem integral_pdmpStepKernel {K : Type*} [Fintype K] [DecidableEq K]
 
 /-- Canonical probability measure `pdmpPathLaw lam hlam Q hQ G hG r \nu` on path space
 `ℕ → PDMPStepState K` started at `(r, \nu, 0, 0)`. -/
-noncomputable def pdmpPathLaw {K : Type*} [Fintype K] [DecidableEq K]
+@[expose] noncomputable def pdmpPathLaw {K : Type*} [Fintype K] [DecidableEq K]
     [MeasurableSpace K] [MeasurableSingletonClass K]
     (lam : K → ℝ) (hlam : ∀ i, 0 < lam i)
     (Q : Matrix K K ℝ) (hQ : Q ∈ Matrix.rowStochastic ℝ K)
@@ -311,19 +312,19 @@ end CanonicalMarkovChain
 section ContinuousTimePaths
 
 /-- Sequence of jump occurrence times `(T_n)_{n ∈ ℕ}` along a PDMP trajectory. -/
-def pdmpJumpTime {K : Type*} (ω : ℕ → PDMPStepState K) (n : ℕ) : ℝ :=
+@[expose] def pdmpJumpTime {K : Type*} (ω : ℕ → PDMPStepState K) (n : ℕ) : ℝ :=
   (ω n).2.2.1
 
 /-- Sequence of embedded regime states `(J_n)_{n ∈ ℕ}` along a PDMP trajectory. -/
-def pdmpRegimeSeq {K : Type*} (ω : ℕ → PDMPStepState K) (n : ℕ) : K :=
+@[expose] def pdmpRegimeSeq {K : Type*} (ω : ℕ → PDMPStepState K) (n : ℕ) : K :=
   (ω n).2.1
 
 /-- Sequence of drawdown records `(R_{T_n})_{n ∈ ℕ}` along a PDMP trajectory. -/
-def pdmpRecordSeq {K : Type*} (ω : ℕ → PDMPStepState K) (n : ℕ) : ℝ :=
+@[expose] def pdmpRecordSeq {K : Type*} (ω : ℕ → PDMPStepState K) (n : ℕ) : ℝ :=
   (ω n).1
 
 /-- Sequence of relative jump fractions `(\rho_n)_{n ∈ ℕ}` along a PDMP trajectory. -/
-def pdmpJumpFrac {K : Type*} (ω : ℕ → PDMPStepState K) (n : ℕ) : ℝ :=
+@[expose] def pdmpJumpFrac {K : Type*} (ω : ℕ → PDMPStepState K) (n : ℕ) : ℝ :=
   (ω n).2.2.2
 
 @[simp, grind =]
@@ -368,8 +369,8 @@ lemma measurable_pdmpRegimeSeq {K : Type*} [MeasurableSpace K] (n : ℕ) :
 
 /-- Continuous-time PDMP record process
 `R_t(\omega) = R_0(\omega) + \sum_{k \ge 1} \Delta_k \mathbf{1}_{t \ge T_k}`
-(Equation `\label{eq.1.2}`). -/
-noncomputable def pdmpRecordProcess {K : Type*} (ω : ℕ → PDMPStepState K) (t : ℝ) : ℝ :=
+(Eq. (5)). -/
+@[expose] noncomputable def pdmpRecordProcess {K : Type*} (ω : ℕ → PDMPStepState K) (t : ℝ) : ℝ :=
   recordProcess (pdmpRecordSeq ω 0) (pdmpJumpFrac ω) (pdmpJumpTime ω) t
 
 /-- Definitional unfolding of `pdmpRecordProcess`. -/
@@ -379,7 +380,7 @@ theorem pdmpRecordProcess_def {K : Type*} (ω : ℕ → PDMPStepState K) (t : �
 
 /-- Continuous-time PDMP regime process
 `\nu_t(\omega) = \sum_{n \ge 0} J_n \mathbf{1}_{[T_n, T_{n+1})}(t)` (Section 2.1.1). -/
-noncomputable def pdmpRegimeProcess {K : Type*} (ω : ℕ → PDMPStepState K) (t : ℝ) : K :=
+@[expose] noncomputable def pdmpRegimeProcess {K : Type*} (ω : ℕ → PDMPStepState K) (t : ℝ) : K :=
   regimeProcess (pdmpRegimeSeq ω) (pdmpJumpTime ω) t
 
 /-- Definitional unfolding of `pdmpRegimeProcess`. -/

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pascal Bergsträßer, Ryan Cotterell, Anthony
-   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v1),
+   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v3),
    https://arxiv.org/abs/2510.19315. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime
 # B-RASP Reduction from the `2^n`-Tiling Problem
 
 This module constructs the polynomial-time reduction `tilingToBRASP` from `ExpTilingInstance` to
-`BRASPProgram` following Appendix A.1 of `arXiv:2510.19315v1`, proves its well-formedness, and
+`BRASPProgram` following Appendix A.1 of `arXiv:2510.19315v3`, proves its well-formedness, and
 certifies `polyTime_tilingToBRASP`.
 -/
 
@@ -294,7 +294,7 @@ abbrev idxY (m n : ℕ) : ℕ := braspBase m + 3 * n + 16 + m
       braspOpE m n, braspOpMdown inst, braspOpMleft inst, braspOpM m n, braspOpY m n]
 
 /-- Polynomial-time reduction from `ExpTilingInstance` to `BRASPProgram` (Appendix A.1 of
-`arXiv:2510.19315v1`). -/
+`arXiv:2510.19315v3`). -/
 @[expose] def tilingToBRASP (inst : ExpTilingInstance) : BRASPProgram :=
   if decide (0 < inst.n) && decide (inst.finalTile ∈ inst.tiles) then
     ⟨inst.tiles.length + 3, tilingBRASPOps inst, idxY inst.tiles.length inst.n, .last⟩

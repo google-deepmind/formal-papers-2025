@@ -59,7 +59,7 @@ Dwivedi and Cortés, *On the dual valued generalized hypergeometric function and
   integral representations (Eqs. (6.21)–(6.23)).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_19501
 
@@ -70,6 +70,7 @@ open scoped DualNumber Nat Topology BigOperators
 
 /-- Classical generalized hypergeometric series coefficient
 `(a₁)_k ⋯ (a_p)_k / ((b₁)_k ⋯ (b_q)_k · k!)`. -/
+@[expose]
 noncomputable def realHypergeomCoeff {p q : ℕ} (a : Fin p → ℝ) (b : Fin q → ℝ) (k : ℕ) : ℝ :=
   (∏ i : Fin p, (ascPochhammer ℝ k).eval (a i)) /
     ((∏ j : Fin q, (ascPochhammer ℝ k).eval (b j)) * (k ! : ℝ))
@@ -81,11 +82,11 @@ theorem realHypergeomCoeff_def {p q : ℕ} (a : Fin p → ℝ) (b : Fin q → �
   rfl
 
 /-- Classical generalized hypergeometric series `{}_pF_q(a; b; x)`. -/
-noncomputable def realHypergeom {p q : ℕ} (a : Fin p → ℝ) (b : Fin q → ℝ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def realHypergeom {p q : ℕ} (a : Fin p → ℝ) (b : Fin q → ℝ) (x : ℝ) : ℝ :=
   ∑' k : ℕ, realHypergeomCoeff a b k * x ^ k
 
 /-- Dual-valued generalized hypergeometric series coefficient (Eq. (6.3)). -/
-noncomputable def dualHypergeomCoeff {p q : ℕ} (a : Fin p → DualNumber ℝ)
+@[expose] noncomputable def dualHypergeomCoeff {p q : ℕ} (a : Fin p → DualNumber ℝ)
     (b : Fin q → DualNumber ℝ) (k : ℕ) : DualNumber ℝ :=
   (∏ i : Fin p, (ascPochhammer (DualNumber ℝ) k).eval (a i)) *
     ((∏ j : Fin q, (ascPochhammer (DualNumber ℝ) k).eval (b j)) * inl (k ! : ℝ))⁻¹
@@ -100,7 +101,7 @@ theorem dualHypergeomCoeff_def {p q : ℕ} (a : Fin p → DualNumber ℝ)
 /-- Dual-valued generalized hypergeometric function
 `{}_pF_q(\widehat{a}_1, \dots, \widehat{a}_p; \widehat{b}_1, \dots, \widehat{b}_q; \widehat{x})`
 (Eqs. (6.1)–(6.3)). -/
-noncomputable def dualHypergeom {p q : ℕ} (a : Fin p → DualNumber ℝ)
+@[expose] noncomputable def dualHypergeom {p q : ℕ} (a : Fin p → DualNumber ℝ)
     (b : Fin q → DualNumber ℝ) (x : DualNumber ℝ) : DualNumber ℝ :=
   inl (∑' k : ℕ, (dualHypergeomCoeff a b k * x ^ k).fst) +
     inr (∑' k : ℕ, (dualHypergeomCoeff a b k * x ^ k).snd)
@@ -118,7 +119,7 @@ theorem dualHypergeom_snd {p q : ℕ} (a : Fin p → DualNumber ℝ)
   simp [dualHypergeom]
 
 /-- Componentwise absolute convergence of the dual hypergeometric series. -/
-def IsDualHypergeomAbsConv {p q : ℕ} (a : Fin p → DualNumber ℝ)
+@[expose] def IsDualHypergeomAbsConv {p q : ℕ} (a : Fin p → DualNumber ℝ)
     (b : Fin q → DualNumber ℝ) (x : DualNumber ℝ) : Prop :=
   Summable (fun k : ℕ ↦ ‖(dualHypergeomCoeff a b k * x ^ k).fst‖) ∧
     Summable (fun k : ℕ ↦ ‖(dualHypergeomCoeff a b k * x ^ k).snd‖)

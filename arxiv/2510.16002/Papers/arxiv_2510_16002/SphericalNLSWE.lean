@@ -46,7 +46,7 @@ axioms.
 ## Main declarations
 
 - Parameters & coordinates: `SphericalParams`, `earthParams`, `dimensionlessParams`,
-  `coriolisParam`, `sigmaCoord`, `augState4`, `augState4_proj`, `tildeEtaSigma`, `tildeHSigma`.
+  `coriolisParam`, `sigmaCoord`, `augState4`, `augState4Proj`, `tildeEtaSigma`, `tildeHSigma`.
 - Fluxes, sources, conservative splitting & PDE equivalences: `fluxTheta`, `fluxPhi`,
   `pressureTheta`, `pressurePhi`, `dimPressureTheta`, `dimPressurePhi`, `sourcePhi1`, `sourcePhi2`,
   `dimSourcePhi2`, `sourcePhi`, `consFluxTheta`, `consFluxPhi`, `consSourcePhi2`,
@@ -69,9 +69,8 @@ axioms.
 ## Source correspondence
 
 - `review1_ex_article.tex`:
-  - Section 2: `\label{2DRotatingSWESphere}`,
-    `\label{1dAssociatedFunctions}`.
-  - Section 4.1: `\label{2DLinearRtotatingSWESphere}`, and cross-derivative meridional
+  - Section 2: `(2.1)`–`(2.7)`.
+  - Section 4.1: `(4.1)`–`(4.2)`, and cross-derivative meridional
     compatibility.
   - Section 4.2.4: conservative-pressure flux and source splitting.
 
@@ -80,7 +79,7 @@ axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_16002
 
@@ -115,7 +114,7 @@ theorem SphericalParams.ρ_ne_zero (P : SphericalParams) : P.ρ ≠ 0 := P.hρ.n
 /-- Representative geophysical parameters for Earth: $R = 6371220\,\mathrm{m}$,
 $g = 9.80616\,\mathrm{m/s^2}$, $\rho = 1025\,\mathrm{kg/m^3}$, and
 $\Omega = 7.295 \times 10^{-5}\,\mathrm{s^{-1}}$. -/
-noncomputable def earthParams : SphericalParams :=
+@[expose] noncomputable def earthParams : SphericalParams :=
   ⟨6371220, 980616 / 100000, 1025, 7295 / 100000000, by norm_num, by norm_num, by norm_num⟩
 
 @[simp] theorem earthParams_R : earthParams.R = 6371220 := rfl
@@ -125,7 +124,7 @@ noncomputable def earthParams : SphericalParams :=
 
 /-- Dimensionless spherical shallow-water parameters with $R = 1$, $g = 1$, $\rho = 1$, and
 $\Omega = 1$. -/
-def dimensionlessParams : SphericalParams :=
+@[expose] def dimensionlessParams : SphericalParams :=
   ⟨1, 1, 1, 1, by norm_num, by norm_num, by norm_num⟩
 
 @[simp] theorem dimensionlessParams_R : dimensionlessParams.R = 1 := rfl
@@ -134,7 +133,7 @@ def dimensionlessParams : SphericalParams :=
 @[simp] theorem dimensionlessParams_Ω : dimensionlessParams.Ω = 1 := rfl
 
 /-- Latitude-dependent Coriolis parameter $f(\varphi) = 2\Omega \sin(\varphi)$. -/
-noncomputable def coriolisParam (Ω φ : ℝ) : ℝ := 2 * Ω * Real.sin φ
+@[expose] noncomputable def coriolisParam (Ω φ : ℝ) : ℝ := 2 * Ω * Real.sin φ
 
 theorem coriolisParam_def (Ω φ : ℝ) : coriolisParam Ω φ = 2 * Ω * Real.sin φ := rfl
 @[simp] theorem coriolisParam_zero_omega (φ : ℝ) : coriolisParam 0 φ = 0 := by
@@ -143,7 +142,7 @@ theorem coriolisParam_def (Ω φ : ℝ) : coriolisParam Ω φ = 2 * Ω * Real.si
   simp [coriolisParam_def]
 
 /-- Metric factor $\sigma(\varphi) = \cos(\varphi)$ in spherical longitude-latitude coordinates. -/
-noncomputable def sigmaCoord (φ : ℝ) : ℝ := Real.cos φ
+@[expose] noncomputable def sigmaCoord (φ : ℝ) : ℝ := Real.cos φ
 
 theorem sigmaCoord_def (φ : ℝ) : sigmaCoord φ = Real.cos φ := rfl
 @[simp] theorem sigmaCoord_zero : sigmaCoord 0 = 1 := by simp [sigmaCoord_def]
@@ -167,7 +166,7 @@ theorem deriv_coriolisParam (Ω φ : ℝ) :
 
 /-- Augmented 4-component state $W = (h_\sigma, Q_\theta, Q_\varphi, \sigma)^T$ built from the
 3-component conserved state $w = (h_\sigma, Q_\theta, Q_\varphi)^T$ and $\sigma$. -/
-def augState4 (w : Fin 3 → ℝ) (σ : ℝ) : Fin 4 → ℝ := ![w 0, w 1, w 2, σ]
+@[expose] def augState4 (w : Fin 3 → ℝ) (σ : ℝ) : Fin 4 → ℝ := ![w 0, w 1, w 2, σ]
 
 theorem augState4_def (w : Fin 3 → ℝ) (σ : ℝ) : augState4 w σ = ![w 0, w 1, w 2, σ] := rfl
 theorem augState4_apply (w : Fin 3 → ℝ) (σ : ℝ) (i : Fin 4) :
@@ -179,26 +178,26 @@ theorem augState4_apply (w : Fin 3 → ℝ) (σ : ℝ) (i : Fin 4) :
 
 /-- Projection of the augmented 4-component state $W = (h_\sigma, Q_\theta, Q_\varphi, \sigma)^T$
 onto the 3-component conserved vector $w = (h_\sigma, Q_\theta, Q_\varphi)^T$. -/
-def augState4_proj (W : Fin 4 → ℝ) : Fin 3 → ℝ := ![W 0, W 1, W 2]
+@[expose] def augState4Proj (W : Fin 4 → ℝ) : Fin 3 → ℝ := ![W 0, W 1, W 2]
 
-theorem augState4_proj_def (W : Fin 4 → ℝ) : augState4_proj W = ![W 0, W 1, W 2] := rfl
+theorem augState4_proj_def (W : Fin 4 → ℝ) : augState4Proj W = ![W 0, W 1, W 2] := rfl
 theorem augState4_proj_apply (W : Fin 4 → ℝ) (i : Fin 3) :
-    augState4_proj W i = (![W 0, W 1, W 2] : Fin 3 → ℝ) i := rfl
-@[simp] theorem augState4_proj_zero (W : Fin 4 → ℝ) : augState4_proj W 0 = W 0 := rfl
-@[simp] theorem augState4_proj_one (W : Fin 4 → ℝ) : augState4_proj W 1 = W 1 := rfl
-@[simp] theorem augState4_proj_two (W : Fin 4 → ℝ) : augState4_proj W 2 = W 2 := rfl
+    augState4Proj W i = (![W 0, W 1, W 2] : Fin 3 → ℝ) i := rfl
+@[simp] theorem augState4_proj_zero (W : Fin 4 → ℝ) : augState4Proj W 0 = W 0 := rfl
+@[simp] theorem augState4_proj_one (W : Fin 4 → ℝ) : augState4Proj W 1 = W 1 := rfl
+@[simp] theorem augState4_proj_two (W : Fin 4 → ℝ) : augState4Proj W 2 = W 2 := rfl
 @[simp] theorem augState4_proj_augState4 (w : Fin 3 → ℝ) (σ : ℝ) :
-    augState4_proj (augState4 w σ) = w := by ext i; fin_cases i <;> rfl
+    augState4Proj (augState4 w σ) = w := by ext i; fin_cases i <;> rfl
 @[simp] theorem augState4_augState4_proj (W : Fin 4 → ℝ) :
-    augState4 (augState4_proj W) (W 3) = W := by ext i; fin_cases i <;> rfl
+    augState4 (augState4Proj W) (W 3) = W := by ext i; fin_cases i <;> rfl
 
 /-- Modified $\sigma$-weighted free surface
 $\widetilde{\eta_\sigma} := h_\sigma - H_\sigma + p_\sigma^a$. -/
-def tildeEtaSigma (hσ Hσ pσa : ℝ) : ℝ := hσ - Hσ + pσa
+@[expose] def tildeEtaSigma (hσ Hσ pσa : ℝ) : ℝ := hσ - Hσ + pσa
 theorem tildeEtaSigma_def (hσ Hσ pσa : ℝ) : tildeEtaSigma hσ Hσ pσa = hσ - Hσ + pσa := rfl
 
 /-- Modified $\sigma$-weighted bottom topography $\widetilde{H_\sigma} := H_\sigma - p_\sigma^a$. -/
-def tildeHSigma (Hσ pσa : ℝ) : ℝ := Hσ - pσa
+@[expose] def tildeHSigma (Hσ pσa : ℝ) : ℝ := Hσ - pσa
 theorem tildeHSigma_def (Hσ pσa : ℝ) : tildeHSigma Hσ pσa = Hσ - pσa := rfl
 theorem sub_tildeHSigma_eq_tildeEtaSigma (hσ Hσ pσa : ℝ) :
     hσ - tildeHSigma Hσ pσa = tildeEtaSigma hσ Hσ pσa := by
@@ -213,7 +212,7 @@ section FluxesAndSources
 /-- Advective flux in the longitude ($\theta$) direction:
 $F_\theta(W) =
 (Q_\theta/\sigma,\; Q_\theta^2/(h_\sigma\sigma),\; Q_\theta Q_\varphi/(h_\sigma\sigma))^T$. -/
-noncomputable def fluxTheta (W : Fin 4 → ℝ) : Fin 3 → ℝ :=
+@[expose] noncomputable def fluxTheta (W : Fin 4 → ℝ) : Fin 3 → ℝ :=
   ![W 1 / W 3, W 1 ^ 2 / (W 0 * W 3), W 1 * W 2 / (W 0 * W 3)]
 
 theorem fluxTheta_def (W : Fin 4 → ℝ) :
@@ -227,7 +226,7 @@ theorem fluxTheta_apply (W : Fin 4 → ℝ) (i : Fin 3) :
 
 /-- Advective flux in the latitude ($\varphi$) direction:
 $F_\varphi(W) = (Q_\varphi,\; Q_\theta Q_\varphi / h_\sigma,\; Q_\varphi^2 / h_\sigma)^T$. -/
-noncomputable def fluxPhi (W : Fin 4 → ℝ) : Fin 3 → ℝ :=
+@[expose] noncomputable def fluxPhi (W : Fin 4 → ℝ) : Fin 3 → ℝ :=
   ![W 2, W 1 * W 2 / W 0, W 2 ^ 2 / W 0]
 
 theorem fluxPhi_def (W : Fin 4 → ℝ) : fluxPhi W = ![W 2, W 1 * W 2 / W 0, W 2 ^ 2 / W 0] := rfl
@@ -239,7 +238,7 @@ theorem fluxPhi_apply (W : Fin 4 → ℝ) (i : Fin 3) :
 
 /-- Dimensionless non-conservative pressure vector in the $\theta$-direction:
 $T_\theta^p(W) = (0,\; h_\sigma / \sigma^2,\; 0)^T$. -/
-noncomputable def pressureTheta (W : Fin 4 → ℝ) : Fin 3 → ℝ := ![0, W 0 / W 3 ^ 2, 0]
+@[expose] noncomputable def pressureTheta (W : Fin 4 → ℝ) : Fin 3 → ℝ := ![0, W 0 / W 3 ^ 2, 0]
 
 theorem pressureTheta_def (W : Fin 4 → ℝ) : pressureTheta W = ![0, W 0 / W 3 ^ 2, 0] := rfl
 theorem pressureTheta_apply (W : Fin 4 → ℝ) (i : Fin 3) :
@@ -250,7 +249,7 @@ theorem pressureTheta_apply (W : Fin 4 → ℝ) (i : Fin 3) :
 
 /-- Dimensionless non-conservative pressure vector in the $\varphi$-direction:
 $T_\varphi^p(W) = (0,\; 0,\; h_\sigma / \sigma)^T$. -/
-noncomputable def pressurePhi (W : Fin 4 → ℝ) : Fin 3 → ℝ := ![0, 0, W 0 / W 3]
+@[expose] noncomputable def pressurePhi (W : Fin 4 → ℝ) : Fin 3 → ℝ := ![0, 0, W 0 / W 3]
 
 theorem pressurePhi_def (W : Fin 4 → ℝ) : pressurePhi W = ![0, 0, W 0 / W 3] := rfl
 theorem pressurePhi_apply (W : Fin 4 → ℝ) (i : Fin 3) :
@@ -261,7 +260,7 @@ theorem pressurePhi_apply (W : Fin 4 → ℝ) (i : Fin 3) :
 
 /-- Dimensional non-conservative pressure vector in the $\theta$-direction:
 $T_\theta^{p,\mathrm{dim}}(g, W) = (0,\; g h_\sigma / \sigma^2,\; 0)^T$. -/
-noncomputable def dimPressureTheta (g : ℝ) (W : Fin 4 → ℝ) : Fin 3 → ℝ :=
+@[expose] noncomputable def dimPressureTheta (g : ℝ) (W : Fin 4 → ℝ) : Fin 3 → ℝ :=
   ![0, g * W 0 / W 3 ^ 2, 0]
 
 theorem dimPressureTheta_def (g : ℝ) (W : Fin 4 → ℝ) :
@@ -275,7 +274,7 @@ theorem dimPressureTheta_def (g : ℝ) (W : Fin 4 → ℝ) :
 
 /-- Dimensional non-conservative pressure vector in the $\varphi$-direction:
 $T_\varphi^{p,\mathrm{dim}}(g, W) = (0,\; 0,\; g h_\sigma / \sigma)^T$. -/
-noncomputable def dimPressurePhi (g : ℝ) (W : Fin 4 → ℝ) : Fin 3 → ℝ :=
+@[expose] noncomputable def dimPressurePhi (g : ℝ) (W : Fin 4 → ℝ) : Fin 3 → ℝ :=
   ![0, 0, g * W 0 / W 3]
 
 theorem dimPressurePhi_def (g : ℝ) (W : Fin 4 → ℝ) :
@@ -290,7 +289,7 @@ theorem dimPressurePhi_def (g : ℝ) (W : Fin 4 → ℝ) :
 /-- First geometric/Coriolis source vector $G_\varphi^1(W)$ multiplying $\partial_\varphi \sigma$:
 $G_\varphi^1(W) = (0,\; Q_\theta Q_\varphi / (h_\sigma \sigma) + 2\Omega Q_\varphi R,\;
 -Q_\theta^2 / (h_\sigma \sigma) - 2\Omega Q_\theta R)^T$. -/
-noncomputable def sourcePhi1 (R Ω : ℝ) (W : Fin 4 → ℝ) : Fin 3 → ℝ :=
+@[expose] noncomputable def sourcePhi1 (R Ω : ℝ) (W : Fin 4 → ℝ) : Fin 3 → ℝ :=
   ![0, W 1 * W 2 / (W 0 * W 3) + 2 * Ω * W 2 * R, -(W 1 ^ 2) / (W 0 * W 3) - 2 * Ω * W 1 * R]
 
 theorem sourcePhi1_def (R Ω : ℝ) (W : Fin 4 → ℝ) :
@@ -305,7 +304,7 @@ theorem sourcePhi1_def (R Ω : ℝ) (W : Fin 4 → ℝ) :
 /-- Dimensionless second geometric pressure-metric source vector:
 $G_\varphi^2(h_\sigma, \widetilde{\eta_\sigma}, \sigma) =
 (0,\; 0,\; -h_\sigma \widetilde{\eta_\sigma} / \sigma^2)^T$. -/
-noncomputable def sourcePhi2 (hσ tildeEtaσ σ : ℝ) : Fin 3 → ℝ :=
+@[expose] noncomputable def sourcePhi2 (hσ tildeEtaσ σ : ℝ) : Fin 3 → ℝ :=
   ![0, 0, -(hσ * tildeEtaσ) / σ ^ 2]
 
 theorem sourcePhi2_def (hσ tildeEtaσ σ : ℝ) :
@@ -318,7 +317,7 @@ theorem sourcePhi2_def (hσ tildeEtaσ σ : ℝ) :
 /-- Dimensional second geometric pressure-metric source vector:
 $G_\varphi^{2,\mathrm{dim}}(g, h_\sigma, \widetilde{\eta_\sigma}, \sigma) =
 (0,\; 0,\; -g h_\sigma \widetilde{\eta_\sigma} / \sigma^2)^T$. -/
-noncomputable def dimSourcePhi2 (g hσ tildeEtaσ σ : ℝ) : Fin 3 → ℝ :=
+@[expose] noncomputable def dimSourcePhi2 (g hσ tildeEtaσ σ : ℝ) : Fin 3 → ℝ :=
   ![0, 0, -(g * hσ * tildeEtaσ) / σ ^ 2]
 
 theorem dimSourcePhi2_def (g hσ tildeEtaσ σ : ℝ) :
@@ -335,7 +334,7 @@ theorem dimSourcePhi2_def (g hσ tildeEtaσ σ : ℝ) :
 
 /-- Total dimensionless geometric/Coriolis source vector
 $G_\varphi(W) = G_\varphi^1(W) + G_\varphi^2(h_\sigma, \widetilde{\eta_\sigma}, \sigma)$. -/
-noncomputable def sourcePhi (R Ω : ℝ) (W : Fin 4 → ℝ) (tildeEtaσ : ℝ) : Fin 3 → ℝ :=
+@[expose] noncomputable def sourcePhi (R Ω : ℝ) (W : Fin 4 → ℝ) (tildeEtaσ : ℝ) : Fin 3 → ℝ :=
   sourcePhi1 R Ω W + sourcePhi2 (W 0) tildeEtaσ (W 3)
 theorem sourcePhi_def (R Ω : ℝ) (W : Fin 4 → ℝ) (tildeEtaσ : ℝ) :
     sourcePhi R Ω W tildeEtaσ = sourcePhi1 R Ω W + sourcePhi2 (W 0) tildeEtaσ (W 3) := rfl
@@ -353,7 +352,7 @@ theorem sourcePhi_def (R Ω : ℝ) (W : Fin 4 → ℝ) (tildeEtaσ : ℝ) :
 $F_\theta^{\mathrm{cons}}(g, W) =
 (Q_\theta/\sigma,\; Q_\theta^2/(h_\sigma\sigma) + g h_\sigma^2/(2\sigma^2),\;
 Q_\theta Q_\varphi/(h_\sigma\sigma))^T$. -/
-noncomputable def consFluxTheta (g : ℝ) (W : Fin 4 → ℝ) : Fin 3 → ℝ :=
+@[expose] noncomputable def consFluxTheta (g : ℝ) (W : Fin 4 → ℝ) : Fin 3 → ℝ :=
   ![W 1 / W 3, W 1 ^ 2 / (W 0 * W 3) + g * W 0 ^ 2 / (2 * W 3 ^ 2), W 1 * W 2 / (W 0 * W 3)]
 theorem consFluxTheta_def (g : ℝ) (W : Fin 4 → ℝ) :
     consFluxTheta g W = ![W 1 / W 3, W 1 ^ 2 / (W 0 * W 3) + g * W 0 ^ 2 / (2 * W 3 ^ 2),
@@ -368,7 +367,7 @@ theorem consFluxTheta_def (g : ℝ) (W : Fin 4 → ℝ) :
 $F_\varphi^{\mathrm{cons}}(g, W) =
 (Q_\varphi,\; Q_\theta Q_\varphi / h_\sigma,\;
 Q_\varphi^2 / h_\sigma + g h_\sigma^2 / (2\sigma))^T$. -/
-noncomputable def consFluxPhi (g : ℝ) (W : Fin 4 → ℝ) : Fin 3 → ℝ :=
+@[expose] noncomputable def consFluxPhi (g : ℝ) (W : Fin 4 → ℝ) : Fin 3 → ℝ :=
   ![W 2, W 1 * W 2 / W 0, W 2 ^ 2 / W 0 + g * W 0 ^ 2 / (2 * W 3)]
 theorem consFluxPhi_def (g : ℝ) (W : Fin 4 → ℝ) :
     consFluxPhi g W = ![W 2, W 1 * W 2 / W 0, W 2 ^ 2 / W 0 + g * W 0 ^ 2 / (2 * W 3)] := rfl
@@ -380,7 +379,7 @@ theorem consFluxPhi_def (g : ℝ) (W : Fin 4 → ℝ) :
 
 /-- Conservative-pressure geometric source term in the flat-bottom constant-pressure splitting:
 $G_\varphi^{2,\mathrm{cons}}(g, W) = (0,\; 0,\; g h_\sigma^2 / (2\sigma^2))^T$. -/
-noncomputable def consSourcePhi2 (g : ℝ) (W : Fin 4 → ℝ) : Fin 3 → ℝ :=
+@[expose] noncomputable def consSourcePhi2 (g : ℝ) (W : Fin 4 → ℝ) : Fin 3 → ℝ :=
   ![0, 0, g * W 0 ^ 2 / (2 * W 3 ^ 2)]
 theorem consSourcePhi2_def (g : ℝ) (W : Fin 4 → ℝ) :
     consSourcePhi2 g W = ![0, 0, g * W 0 ^ 2 / (2 * W 3 ^ 2)] := rfl
@@ -415,10 +414,12 @@ section RotationalInvariance
 /-- Metric-weighted normal length $\delta = \sqrt{(n_\theta / \sigma)^2 + n_\varphi^2}$. -/
 noncomputable def normalDelta (nθ nφ σ : ℝ) : ℝ := Real.sqrt ((nθ / σ) ^ 2 + nφ ^ 2)
 theorem normalDelta_def (nθ nφ σ : ℝ) :
-    normalDelta nθ nφ σ = Real.sqrt ((nθ / σ) ^ 2 + nφ ^ 2) := rfl
-theorem normalDelta_nonneg (nθ nφ σ : ℝ) : 0 ≤ normalDelta nθ nφ σ := Real.sqrt_nonneg _
-theorem normalDelta_sq (nθ nφ σ : ℝ) : normalDelta nθ nφ σ ^ 2 = (nθ / σ) ^ 2 + nφ ^ 2 :=
-  Real.sq_sqrt (by positivity)
+    normalDelta nθ nφ σ = Real.sqrt ((nθ / σ) ^ 2 + nφ ^ 2) := by
+  unfold normalDelta; rfl
+theorem normalDelta_nonneg (nθ nφ σ : ℝ) : 0 ≤ normalDelta nθ nφ σ := by
+  rw [normalDelta_def]; exact Real.sqrt_nonneg _
+theorem normalDelta_sq (nθ nφ σ : ℝ) : normalDelta nθ nφ σ ^ 2 = (nθ / σ) ^ 2 + nφ ^ 2 := by
+  rw [normalDelta_def]; exact Real.sq_sqrt (by positivity)
 theorem normalDelta_pos {nθ nφ σ : ℝ} (hσ : σ ≠ 0) (hn : nθ ≠ 0 ∨ nφ ≠ 0) :
     0 < normalDelta nθ nφ σ := by
   rw [normalDelta_def, Real.sqrt_pos]
@@ -430,7 +431,7 @@ theorem normalDelta_ne_zero {nθ nφ σ : ℝ} (hσ : σ ≠ 0) (hn : nθ ≠ 0 
 
 /-- Metric-normalized unit normal vector
 $\vec{\nu} = (n_\theta / (\sigma \delta),\; n_\varphi / \delta)^T$. -/
-noncomputable def unitNormalNu (nθ nφ σ : ℝ) : Fin 2 → ℝ :=
+@[expose] noncomputable def unitNormalNu (nθ nφ σ : ℝ) : Fin 2 → ℝ :=
   ![nθ / (σ * normalDelta nθ nφ σ), nφ / normalDelta nθ nφ σ]
 theorem unitNormalNu_def (nθ nφ σ : ℝ) :
     unitNormalNu nθ nφ σ = ![nθ / (σ * normalDelta nθ nφ σ), nφ / normalDelta nθ nφ σ] := rfl
@@ -446,13 +447,13 @@ theorem unitNormalNu_norm_sq {nθ nφ σ : ℝ} (hσ : σ ≠ 0) (hn : nθ ≠ 0
   field_simp; rw [hsq]; field_simp
 
 /-- Orthogonal unit normal vector $\vec{\nu}^\perp = (-\nu_\varphi, \nu_\theta)^T$. -/
-def unitNormalNuPerp (ν : Fin 2 → ℝ) : Fin 2 → ℝ := ![-ν 1, ν 0]
+@[expose] def unitNormalNuPerp (ν : Fin 2 → ℝ) : Fin 2 → ℝ := ![-ν 1, ν 0]
 theorem unitNormalNuPerp_def (ν : Fin 2 → ℝ) : unitNormalNuPerp ν = ![-ν 1, ν 0] := rfl
 @[simp] theorem unitNormalNuPerp_zero (ν : Fin 2 → ℝ) : unitNormalNuPerp ν 0 = -ν 1 := rfl
 @[simp] theorem unitNormalNuPerp_one (ν : Fin 2 → ℝ) : unitNormalNuPerp ν 1 = ν 0 := rfl
 
 /-- Rotation matrix $R_{\vec{\nu}}$ acting on $(h_\sigma, Q_\theta, Q_\varphi)^T$. -/
-def rotMatrix (ν : Fin 2 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+@[expose] def rotMatrix (ν : Fin 2 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   !![1, 0, 0; 0, ν 0, ν 1; 0, -ν 1, ν 0]
 theorem rotMatrix_def (ν : Fin 2 → ℝ) :
     rotMatrix ν = !![1, 0, 0; 0, ν 0, ν 1; 0, -ν 1, ν 0] := rfl
@@ -499,7 +500,7 @@ theorem det_rotMatrix {ν : Fin 2 → ℝ} (hν : ν 0 ^ 2 + ν 1 ^ 2 = 1) : (ro
   rw [det_rotMatrix_eq, hν]
 
 /-- Normal advective flux $F_{\vec{n}}(W) = n_\theta F_\theta(W) + n_\varphi F_\varphi(W)$. -/
-noncomputable def normalFlux (nθ nφ : ℝ) (W : Fin 4 → ℝ) : Fin 3 → ℝ :=
+@[expose] noncomputable def normalFlux (nθ nφ : ℝ) (W : Fin 4 → ℝ) : Fin 3 → ℝ :=
   nθ • fluxTheta W + nφ • fluxPhi W
 theorem normalFlux_def (nθ nφ : ℝ) (W : Fin 4 → ℝ) :
     normalFlux nθ nφ W = nθ • fluxTheta W + nφ • fluxPhi W := rfl
@@ -514,7 +515,7 @@ theorem normalFlux_def (nθ nφ : ℝ) (W : Fin 4 → ℝ) :
 
 /-- Normal non-conservative pressure term
 $T_{\vec{n}}^p(W) = n_\theta T_\theta^p(W) + n_\varphi T_\varphi^p(W)$. -/
-noncomputable def normalPressure (nθ nφ : ℝ) (W : Fin 4 → ℝ) : Fin 3 → ℝ :=
+@[expose] noncomputable def normalPressure (nθ nφ : ℝ) (W : Fin 4 → ℝ) : Fin 3 → ℝ :=
   nθ • pressureTheta W + nφ • pressurePhi W
 theorem normalPressure_def (nθ nφ : ℝ) (W : Fin 4 → ℝ) :
     normalPressure nθ nφ W = nθ • pressureTheta W + nφ • pressurePhi W := rfl
@@ -529,14 +530,15 @@ theorem normalPressure_def (nθ nφ : ℝ) (W : Fin 4 → ℝ) :
 $F(U_\sigma) =
 (Q_{\vec{\nu}},\; Q_{\vec{\nu}}^2 / h_\sigma,\;
 Q_{\vec{\nu}} Q_{\vec{\nu}^\perp} / h_\sigma)^T$. -/
-noncomputable def flux1D (U : Fin 3 → ℝ) : Fin 3 → ℝ := ![U 1, U 1 ^ 2 / U 0, U 1 * U 2 / U 0]
+@[expose] noncomputable def flux1D (U : Fin 3 → ℝ) : Fin 3 → ℝ :=
+  ![U 1, U 1 ^ 2 / U 0, U 1 * U 2 / U 0]
 theorem flux1D_def (U : Fin 3 → ℝ) : flux1D U = ![U 1, U 1 ^ 2 / U 0, U 1 * U 2 / U 0] := rfl
 @[simp] theorem flux1D_zero (U : Fin 3 → ℝ) : flux1D U 0 = U 1 := rfl
 @[simp] theorem flux1D_one (U : Fin 3 → ℝ) : flux1D U 1 = U 1 ^ 2 / U 0 := rfl
 @[simp] theorem flux1D_two (U : Fin 3 → ℝ) : flux1D U 2 = U 1 * U 2 / U 0 := rfl
 
 /-- 1D associated pressure vector $T^p(h) = (0, h, 0)^T$. -/
-def pressure1D (h : ℝ) : Fin 3 → ℝ := ![0, h, 0]
+@[expose] def pressure1D (h : ℝ) : Fin 3 → ℝ := ![0, h, 0]
 theorem pressure1D_def (h : ℝ) : pressure1D h = ![0, h, 0] := rfl
 @[simp] theorem pressure1D_zero (h : ℝ) : pressure1D h 0 = 0 := rfl
 @[simp] theorem pressure1D_one (h : ℝ) : pressure1D h 1 = h := rfl
@@ -548,7 +550,7 @@ theorem rotMatrix_mulVec_normalFlux (nθ nφ : ℝ) (W : Fin 4 → ℝ)
     (hσ : W 3 ≠ 0) (hn : nθ ≠ 0 ∨ nφ ≠ 0) :
     (rotMatrix (unitNormalNu nθ nφ (W 3))).mulVec (normalFlux nθ nφ W) =
       normalDelta nθ nφ (W 3) •
-        flux1D ((rotMatrix (unitNormalNu nθ nφ (W 3))).mulVec (augState4_proj W)) := by
+        flux1D ((rotMatrix (unitNormalNu nθ nφ (W 3))).mulVec (augState4Proj W)) := by
   have hδ : normalDelta nθ nφ (W 3) ≠ 0 := normalDelta_ne_zero hσ hn
   ext i; fin_cases i <;> simp <;> field_simp
 
@@ -642,7 +644,8 @@ theorem consSplitting_eq_noncons (g R Ω : ℝ) (hσ Qθ Qφ : ℝ → ℝ → �
   have hd_cfφ := deriv_vec3 hfφ0 hfφ1 (hfφ2.fun_add hpφd)
   dsimp [W, consFluxTheta, consFluxPhi, fluxTheta, fluxPhi, augState4]
   rw [hd_fθ, hd_cfθ, hd_fφ, hd_cfφ]
-  simp only [dimPressureTheta_def, dimPressurePhi_def, dimSourcePhi2_def]
+  simp only [dimPressureTheta_def, dimPressurePhi_def, dimSourcePhi2_def,
+    sourcePhi1_def, consSourcePhi2_def]
   ext i; fin_cases i <;> dsimp
   · ring
   · set d1θ := deriv (fun i ↦ Qθ i φ ^ 2 / (hσ i φ * sigmaCoord φ)) θ
@@ -681,7 +684,8 @@ noncomputable def dimScalarResidual (P : SphericalParams)
     (hσ Qθ Qφ ησ pa : ℝ → ℝ → ℝ → ℝ) (t θ φ : ℝ) :
     dimScalarResidual P hσ Qθ Qφ ησ pa t θ φ 0 =
       deriv (fun t' ↦ hσ t' θ φ) t + (1 / P.R) *
-        (deriv (fun θ' ↦ Qθ t θ' φ / sigmaCoord φ) θ + deriv (fun φ' ↦ Qφ t θ φ') φ) := rfl
+        (deriv (fun θ' ↦ Qθ t θ' φ / sigmaCoord φ) θ + deriv (fun φ' ↦ Qφ t θ φ') φ) := by
+  unfold dimScalarResidual; rfl
 @[simp] theorem dimScalarResidual_one (P : SphericalParams)
     (hσ Qθ Qφ ησ pa : ℝ → ℝ → ℝ → ℝ) (t θ φ : ℝ) :
     dimScalarResidual P hσ Qθ Qφ ησ pa t θ φ 1 =
@@ -691,7 +695,8 @@ noncomputable def dimScalarResidual (P : SphericalParams)
         (Qθ t θ φ * Qφ t θ φ / (P.R * hσ t θ φ * sigmaCoord φ)) * deriv sigmaCoord φ +
         (P.g * hσ t θ φ / (P.R * sigmaCoord φ ^ 2)) * deriv (fun θ' ↦ ησ t θ' φ) θ -
         coriolisParam P.Ω φ * Qφ t θ φ +
-        (hσ t θ φ / (P.ρ * P.R * sigmaCoord φ)) * deriv (fun θ' ↦ pa t θ' φ) θ := rfl
+        (hσ t θ φ / (P.ρ * P.R * sigmaCoord φ)) * deriv (fun θ' ↦ pa t θ' φ) θ := by
+  unfold dimScalarResidual; rfl
 @[simp] theorem dimScalarResidual_two (P : SphericalParams)
     (hσ Qθ Qφ ησ pa : ℝ → ℝ → ℝ → ℝ) (t θ φ : ℝ) :
     dimScalarResidual P hσ Qθ Qφ ησ pa t θ φ 2 =
@@ -702,7 +707,8 @@ noncomputable def dimScalarResidual (P : SphericalParams)
           P.g * hσ t θ φ * ησ t θ φ / (P.R * sigmaCoord φ ^ 2)) * deriv sigmaCoord φ +
         (P.g * hσ t θ φ / (P.R * sigmaCoord φ)) * deriv (fun φ' ↦ ησ t θ φ') φ +
         coriolisParam P.Ω φ * Qθ t θ φ +
-        (hσ t θ φ / (P.ρ * P.R)) * deriv (fun φ' ↦ pa t θ φ') φ := rfl
+        (hσ t θ φ / (P.ρ * P.R)) * deriv (fun φ' ↦ pa t θ φ') φ := by
+  unfold dimScalarResidual; rfl
 
 /-- Solution predicate for the dimensional 2D rotating spherical shallow-water system. -/
 def IsDimScalarSphericalSWESolution (P : SphericalParams)
@@ -713,7 +719,7 @@ theorem isDimScalarSphericalSWESolution_def (P : SphericalParams)
     (hσ Qθ Qφ ησ pa : ℝ → ℝ → ℝ → ℝ) :
     IsDimScalarSphericalSWESolution P hσ Qθ Qφ ησ pa ↔
       ∀ t θ φ, sigmaCoord φ ≠ 0 → hσ t θ φ ≠ 0 →
-        dimScalarResidual P hσ Qθ Qφ ησ pa t θ φ = 0 := Iff.rfl
+        dimScalarResidual P hσ Qθ Qφ ησ pa t θ φ = 0 := by cases P; exact Iff.rfl
 
 /-- Pointwise PDE residual of the compact dimensionless spherical shallow-water system. -/
 noncomputable def compactScalarResidual (R Ω : ℝ)
@@ -1018,14 +1024,15 @@ theorem isSphericalGeostrophicBalanceAt_def (P : SphericalParams)
       deriv (fun θ' ↦ uθ θ' φ) θ + deriv (fun φ' ↦ sigmaCoord φ' * uφ θ φ') φ = 0 ∧
         P.g * deriv (fun θ' ↦ η θ' φ) θ =
           P.R * coriolisParam P.Ω φ * sigmaCoord φ * uφ θ φ ∧
-        P.g * deriv (fun φ' ↦ η θ φ') φ = -P.R * coriolisParam P.Ω φ * uθ θ φ := Iff.rfl
+        P.g * deriv (fun φ' ↦ η θ φ') φ = -P.R * coriolisParam P.Ω φ * uθ θ φ := by
+  cases P; exact Iff.rfl
 
 /-- Global spherical geostrophic equilibrium for $(\eta, u_\theta, u_\varphi)$. -/
 def IsSphericalGeostrophicBalance (P : SphericalParams) (η uθ uφ : ℝ → ℝ → ℝ) : Prop :=
   ∀ θ φ, IsSphericalGeostrophicBalanceAt P η uθ uφ θ φ
 theorem isSphericalGeostrophicBalance_def (P : SphericalParams) (η uθ uφ : ℝ → ℝ → ℝ) :
     IsSphericalGeostrophicBalance P η uθ uφ ↔
-      ∀ θ φ, IsSphericalGeostrophicBalanceAt P η uθ uφ θ φ := Iff.rfl
+      ∀ θ φ, IsSphericalGeostrophicBalanceAt P η uθ uφ θ φ := by cases P; exact Iff.rfl
 
 /-- Pointwise residual of the linearized 2D rotating spherical shallow-water system around
 $(h_0, 0, 0)$ with bottom perturbation $\epsilon \widetilde{H}$. -/

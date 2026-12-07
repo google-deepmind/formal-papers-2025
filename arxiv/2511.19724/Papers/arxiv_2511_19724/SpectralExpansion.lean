@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sabia Asghar, Qiyao Peng, Fred Vermolen,
    Cornelis Vuik, "On the Inversion of Polynomials of Discrete Laplace Matrices",
-   arXiv:2511.19724 (arXiv:2511.19724v1), https://arxiv.org/abs/2511.19724, DOI:
+   arXiv:2511.19724 (arXiv:2511.19724v2), https://arxiv.org/abs/2511.19724, DOI:
    https://doi.org/10.1016/j.rinam.2026.100686. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import TauCeti.LinearAlgebra.Matrix.Polynomial
 # Orthogonal Eigenvector Expansions and Matrix Polynomial Inversion
 
 This module formalizes the general spectral expansion and matrix-polynomial inversion framework
-from Sections 2 and 3 of `Manuscript.tex` (`arXiv:2511.19724v1`), working on canonical `Mathlib`
+from Sections 2 and 3 of `Manuscript.tex` (`arXiv:2511.19724v2`), working on canonical `Mathlib`
 and `TauCeti` matrix, spectral, and polynomial types inside `Papers.arxiv_2511_19724`:
 
 1. **Weighted inner products and orthogonal eigenvector expansions**: the weighted vector inner
@@ -73,7 +73,7 @@ and `TauCeti` matrix, spectral, and polynomial types inside `Papers.arxiv_2511_1
 
 ## Source correspondence
 
-* `Manuscript.tex` (`arXiv:2511.19724v1`):
+* `Manuscript.tex` (`arXiv:2511.19724v2`):
   * Section 2 (`L99–163`): `weightedDot`,
     `meanDot`, `betaCoeff`, `eq_sum_betaCoeff_smul`, `mulVec_sum_betaCoeff_div_eq`,
     `eq_of_mulVec_eq_of_orthogonalEigenvectors`, `symm_nonsing_exists_orthogonal_eigenvectors`.

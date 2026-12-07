@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 /-!
 # Equivariant Polar Decomposition and Phase Continuity (`arXiv:2503.00446`, Lemma 4.5(1))
 
-Formalizes the polar-coordinate structure and Lemma 4.5 (`\label{RPl2}`) Part (1) setup:
+Formalizes the polar-coordinate structure and Lemma 4.5 Part (1) setup:
 - `TorusEquivC1Diffeo`: `(Fin n → Circle)`-equivariant `C^1` diffeomorphism `f : A → B` between
   open `(Fin n → Circle)`-invariant neighborhoods `A, B ⊆ Fin n → ℂ` of `0`;
 - `radiusMap`, `signedRadiusMap`, `phaseUnit`, `partialG`, `partialSigned`;
@@ -39,7 +39,7 @@ Formalizes the polar-coordinate structure and Lemma 4.5 (`\label{RPl2}`) Part (1
 
 ## Formalization notes
 
-In `main.tex` Lemma 4.5(1) (`\label{RPl2}`, lines 608–612), existence of global continuous
+In `main.tex` Lemma 4.5(1) (lines 608–612), existence of global continuous
 real-valued phase functions $\psi_k \colon A \cap \mathbb{R}^n_{\ge} \to \mathbb{R}$ requires
 contractibility/simple connectedness (e.g. star-convexity at $0$, which holds on every vertex
 slice $S_v^P \cap \mathbb{R}^n_{\ge}$ used in Theorem 4.1) whereas the `Circle`-valued phase

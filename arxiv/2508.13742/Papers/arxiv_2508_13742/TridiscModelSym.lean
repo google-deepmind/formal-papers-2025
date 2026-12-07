@@ -26,7 +26,7 @@ Formalizes the elementary symmetric functions `elemSym1`--`elemSym3`, the symmet
 `symmetrizedTridisc`, and the Costara and Gorai--Sarkar parametrizations relative to
 `Complex.symmetrizedBidisc` from Section 10 (`example.tex`) of
 Agler--Evans--Lykova--Young, *Boundary behavior of functions in the Schur-Agler class of the
-polydisc* (`arXiv:2508.13742v1`).
+polydisc* (`arXiv:2508.13742v2`).
 
 ## Source correspondence
 

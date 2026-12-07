@@ -223,7 +223,7 @@ theorem two_mul_dist_sq_le_logb_card_sub_entropy {S : Type*} [Fintype S] [Nonemp
   exact hpinsker.trans (le_div_iff₀ hlog2_pos |>.mpr
     (mul_le_of_le_one_right hkl_nonneg hlog2_le_one))
 
-/-- **Fact 1 (`\label{fact:pinsker-app}`, `03-prelims.tex:19-25`)**: Relating Shannon entropy to
+/-- **Fact 1 (`03-prelims.tex:19-25`)**: Relating Shannon entropy to
 statistical distance from the uniform distribution on a finite set `S`. If `ε = SD(X, R) ≤ 1/4`,
 then `2 ε² ≤ log₂ |S| - H(X) ≤ 2 ε log₂ |S| + 2 √ε`. -/
 theorem fact_pinsker_app {S : Type*} [Fintype S] [Nonempty S] (p : PMF S)
@@ -325,7 +325,7 @@ theorem dist_key_sample_le_sqrt_sub_conditionalEntropy {K : Type*} [Fintype K] {
           rw [← Finset.sum_mul, sum_toReal, one_mul, conditionalEntropy_eq_sum]
   exact Real.le_sqrt_of_sq_le (hsq.trans hsum_le)
 
-/-- Generalized key-entropy version of **Lemma 1 (`\label{lem:stats}`, `03-prelims.tex:38-47`)**.
+/-- Generalized key-entropy version of **Lemma 1 (`03-prelims.tex:38-47`)**.
 For any finite key type `K`, any `m > 0`, and any joint distribution `joint` of `(K, X_1, ..., X_m)`
 whose single-sample marginals `(K, X_i)` all equal `single`, if `(X_1, ..., X_m)` is `ε`-close to
 uniform on `({0,1}^n)^m`, then `(K, X)` is `√(2 ε n + 2 √ε / m + H(K) / m)`-close to `(K, U_n)`. -/
@@ -454,7 +454,7 @@ theorem dist_key_sample_uniform_le_of_forall {K : Type*} [Fintype K] {n : ℕ}
     linarith
   linarith
 
-/-- **Lemma 1 (`\label{lem:stats}`, `03-prelims.tex:38-47`)**: Let `{D_sk}_{sk ∈ {0,1}^ℓ}` be a
+/-- **Lemma 1 (`03-prelims.tex:38-47`)**: Let `{D_sk}_{sk ∈ {0,1}^ℓ}` be a
 family of distributions over `{0,1}^n`. Let `sk` be uniform in `{0,1}^ℓ` and `x, x_1, ..., x_m`
 be independent samples from `D_sk` (`m > 0`). If `(x_1, ..., x_m)` is `ε`-close to uniform, then
 `(sk, x)` is `√(2 ε n + 2 √ε / m + ℓ / m)`-close to uniform on `{0,1}^ℓ × {0,1}^n`. -/

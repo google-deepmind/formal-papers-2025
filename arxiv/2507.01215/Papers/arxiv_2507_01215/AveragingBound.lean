@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert L. Kosut, Daniel A. Lidar, Herschel
-   Rabitz, "A Fundamental Bound for Robust Quantum Gate Control", arXiv:2507.01215 (v1),
+   Rabitz, "A Fundamental Bound for Robust Quantum Gate Control", arXiv:2507.01215 (v2),
    https://arxiv.org/abs/2507.01215. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ and Coddington–Levinson Bellman–Grönwall propagator error bounds under stan
 
 ## Source correspondence & formalization notes
 
-Corresponds to `arXiv:2507.01215v1` (`final.tex`), Section 4.1
+Corresponds to `arXiv:2507.01215v2` (`final.tex`), Section 4.1
 (`\label{eq:Omunc def}`, lines 1434–1478) and Appendix B (`\label{sec:avgThm}`, lines 2429–2675:
 `\label{eq:r2v}`, Lemma 3 `\label{lem:K-inv-bound}`, `\label{eq:Dbnd1}`–`\label{eq:Ebnd3}`). In
 `\label{eq:Omunc def}` (line 1454), `uncertaintyHamiltonian` retains `I_S ⊗ H_B` whereas

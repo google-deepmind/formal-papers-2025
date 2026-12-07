@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. L. Kozlov, A. G. Leiderman, "On two
    methods of constructing compactifications of topological groups", arXiv:2507.10353,
-   https://arxiv.org/abs/2507.10353v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2507.10353v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ public import Papers.arxiv_2507_10353.SemigroupCompactifications
 
 Formalization of Section 5.5 (`\label{propBcomp}` and Example 5.9) of K. L. Kozlov and
 A. G. Leiderman, *"On two methods of constructing compactifications of topological groups"*
-(`arXiv:2507.10353v1`), under standard Lean axioms: comparison inequalities between the graph map
+(`arXiv:2507.10353v2`), under standard Lean axioms: comparison inequalities between the graph map
 $\mathfrak{G}$ and the Ellis map $\mathfrak{E}$, and complete verification of
 $\mathfrak{G}(bG) = \mathfrak{E}(bG) = bG$ for the Alexandroff one-point compactification
 $\alpha G$ of a locally compact noncompact Hausdorff group and the ordered two-point
@@ -49,7 +49,7 @@ compactification $b\mathbb{Z}$ of $\mathbb{Z}$.
 
 ## Source correspondence
 
-- `versionArchivKozLiedII.tex` (`arXiv:2507.10353v1`), §5.5:
+- `versionArchivKozLiedII.tex` (`arXiv:2507.10353v2`), §5.5:
   Corollary `\label{propBcomp}` and Example 5.9 (1)--(2).
 
 ## Formalization Notes

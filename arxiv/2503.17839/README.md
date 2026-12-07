@@ -1,5 +1,7 @@
 # Adaptive Robust Optimization Models for DER Planning in Distribution Networks
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Fernando García Muñoz and Cristian Duran-Mateluna, *"Adaptive Robust Optimization Models for DER Planning in Distribution Networks under Long- and Short-Term Uncertainties"* (`arXiv:2503.17839v1`, 2025).
 
 ## Scope

@@ -13,10 +13,15 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2501_04781.ProxRegularRate
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Papers.arxiv_2501_04781.Defs
 
-import Mathlib.Analysis.LocallyConvex.WeakSpace
+import Papers.arxiv_2501_04781.CatchingUpGrid
+import Papers.arxiv_2501_04781.CatchingUpScheme
+import Papers.arxiv_2501_04781.ProxRegularConvergence
+import Papers.arxiv_2501_04781.ProxRegularRate
+import Papers.arxiv_2501_04781.WeakCompactConvergence
+import Papers.arxiv_2501_04781.WeakDerivCompact
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import TauCeti.Analysis.Normed.Module.DoubleDual
 import TauCeti.Analysis.Normed.Module.Dual.Reflexive.WeakCompact
@@ -51,7 +56,7 @@ convergence rate) in Section 4 of Garrido–Lioi–Vilches (`arXiv:2501.04781`).
   `n > 2 L_C T / ρ`. See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter intervalIntegral MeasureTheory Metric Set
 open scoped ENNReal NNReal Pointwise RealInnerProductSpace Topology
@@ -120,7 +125,8 @@ private lemma inexactCatchingUp_limit_and_rate [CompleteSpace H]
       h_tol hε_lim hη_lim hseq
   obtain ⟨hLh_pos, hh_nn, hh_lip, hh_ae⟩ := hF2
   obtain ⟨hγ_pos, hf_props⟩ := hF3
-  let hf_meas : ∀ z : H, StronglyMeasurable (fun t ↦ f t z) := fun z ↦ (hf_props z).1
+  let hf_meas : ∀ z : H, MeasureTheory.AEStronglyMeasurable (fun t ↦ f t z)
+      (MeasureTheory.volume.restrict (Set.Icc 0 T)) := fun z ↦ (hf_props z).1
   let hf_approx : ∀ z : H, ∀ t ∈ Set.Icc 0 T, f t z ∈ approxProj (F t z) γ 0 :=
     fun z ↦ (hf_props z).2
   let μ : ℕ → ℝ := fun n ↦ T / (n : ℝ)
@@ -364,9 +370,12 @@ private lemma inexactCatchingUp_limit_and_rate [CompleteSpace H]
       filter_upwards [ae_restrict_iff' measurableSet_Icc |>.mp (hf_norm_ae (xGrid (k + 1) j))]
         with s hs hmem
       exact hs (Set.Ioc_subset_Icc_self hmem)
+    have : Fact (volume (Set.uIoc 0 T) < ⊤) := ⟨measure_Ioc_lt_top⟩
     exact intervalIntegrable_iff.mpr
-      (Measure.integrableOn_of_bounded measure_Ioc_lt_top.ne
-        (hf_meas (xGrid (k + 1) j)).aestronglyMeasurable hae_uIoc)
+      (Integrable.of_bound
+        ((hf_meas (xGrid (k + 1) j)).mono_set
+          (by rw [Set.uIoc_of_le hT.le]; exact Set.Ioc_subset_Icc_self))
+        (h (xGrid (k + 1) j) + Real.sqrt γ) hae_uIoc)
   let dxSeq : ℕ → ℝ → H := fun k t ↦ inexactCatchingUpDeriv T (k + 1) f (xGrid (k + 1)) t
   have hdx_int_rep : ∀ k : ℕ,
       IntervalIntegrable (dxSeq k) volume 0 T ∧
@@ -1000,9 +1009,10 @@ private lemma inexactCatchingUp_limit_and_rate [CompleteSpace H]
 
 /-- **Theorem 4.1 (`arXiv:2501.04781`)**: under the hypotheses of Theorem 3.2, if `C(t)` is
 `ρ`-uniformly prox-regular (`0 < ρ`) for all `t ∈ [0, T]` and `F(t, ·)` satisfies the local
-one-sided hypomonotonicity condition `\eqref{monotonicity}`, then `(xCurve n)` converges
-uniformly on `[0, T]` to a Lipschitz continuous solution `x` of `\eqref{SP}`. Moreover, if
-`‖y‖ ≤ c(t) * (‖z‖ + 1)` for some `c ∈ L¹([0, T]; ℝ₊)`, then `x` is unique. -/
+one-sided hypomonotonicity condition (Eq. (15)), then `(xCurve n)` converges
+uniformly on `[0, T]` to a Lipschitz continuous solution `x` of Eq. (6). Moreover, if
+`‖y‖ ≤ c(t) * (‖z‖ + 1)` for all `z ∈ H` and a.e. `t ∈ [0, T]` for some `c ∈ L¹([0, T]; ℝ₊)`,
+then `x` is unique. -/
 theorem inexactCatchingUp_tendsto_of_isUniformlyProxRegular [CompleteSpace H]
     {C : ℝ → Set H} {F : ℝ → H → Set H} {f : ℝ → H → H}
     {h : H → ℝ} {T L_h γ L_C : ℝ} {ρ : ℝ≥0∞} {x₀ : H} {ε η : ℕ → ℝ}
@@ -1033,7 +1043,8 @@ theorem inexactCatchingUp_tendsto_of_isUniformlyProxRegular [CompleteSpace H]
       ((∃ c : ℝ → ℝ,
         (∀ t ∈ Set.Icc 0 T, 0 ≤ c t) ∧
         IntervalIntegrable c volume 0 T ∧
-        ∀ t ∈ Set.Icc 0 T, ∀ z y : H, y ∈ F t z → ‖y‖ ≤ c t * (‖z‖ + 1)) →
+        ∀ᵐ t ∂(MeasureTheory.volume.restrict (Set.Icc 0 T)),
+          ∀ z y : H, y ∈ F t z → ‖y‖ ≤ c t * (‖z‖ + 1)) →
         ∀ x' : ℝ → H, IsSweepingProcessSol C F T x₀ x' → ∀ t ∈ Set.Icc 0 T, x' t = x t) := by
   obtain ⟨x, K, _, hK_nn, _, hunif, hlip, hsol, _⟩ :=
     inexactCatchingUp_limit_and_rate hT hρ hF1 hF2 hF3 hLC hx₀ hC_ne hC_cl hC_upr hC_fin hC_lip
@@ -1091,7 +1102,7 @@ section Remark43Erratum
 `arXiv:2501.04781`), with `σ_p = 2 ε_p + 2 K₃ η_p μ_p + 4 η_p²` and `μ_p = T / p` (restoring
 `√σ_m` for the duplicated `√σ_n` in line 652; either convention has the same `√(η_n / μ_n)` term
 from line 653). -/
-noncomputable def remark43PairQty (T α L_C Γ ρ k_norm K₂ K₃ K₄ K₅ K₇ : ℝ)
+@[expose] noncomputable def remark43PairQty (T α L_C Γ ρ k_norm K₂ K₃ K₄ K₅ K₇ : ℝ)
     (ε η : ℕ → ℝ) (m n : ℕ) : ℝ :=
   let μ : ℕ → ℝ := fun p ↦ T / (p : ℝ)
   let σ : ℕ → ℝ := fun p ↦ 2 * ε p + 2 * K₃ * η p * μ p + 4 * η p ^ 2
@@ -1109,16 +1120,16 @@ noncomputable def remark43PairQty (T α L_C Γ ρ k_norm K₂ K₃ K₄ K₅ K�
       3 * (η n + η m) + (K₄ + K₅) * (μ n + μ m)) ^ 2
 
 /-- Limit quantity `A_n := lim_{m → ∞} A_{m,n}` from Remark 4.3 (line 682 of `arXiv:2501.04781`). -/
-noncomputable def remark43LimitQty (T α L_C Γ ρ k_norm K₂ K₃ K₄ K₅ K₇ : ℝ)
+@[expose] noncomputable def remark43LimitQty (T α L_C Γ ρ k_norm K₂ K₃ K₄ K₅ K₇ : ℝ)
     (ε η : ℕ → ℝ) (n : ℕ) : ℝ :=
   limUnder atTop (fun m ↦ remark43PairQty T α L_C Γ ρ k_norm K₂ K₃ K₄ K₅ K₇ ε η m n)
 
 /-- Example 7.3 tolerance sequence `ε_n = 1 / n^{2.1}` (`arXiv:2501.04781`, line 933). -/
-noncomputable def example73Eps (n : ℕ) : ℝ :=
+@[expose] noncomputable def example73Eps (n : ℕ) : ℝ :=
   1 / (n : ℝ) ^ (2.1 : ℝ)
 
 /-- Example 7.3 tolerance sequence `η_n = 1 / n^{1.05}` (`arXiv:2501.04781`, line 933). -/
-noncomputable def example73Eta (n : ℕ) : ℝ :=
+@[expose] noncomputable def example73Eta (n : ℕ) : ℝ :=
   1 / (n : ℝ) ^ (1.05 : ℝ)
 
 /-- Verification that Example 7.3's schedule `(example73Eps, example73Eta)` on `[0, 1]` satisfies
@@ -1483,5 +1494,4 @@ theorem not_exists_remark43_six_term_bound
   linarith
 
 end Remark43Erratum
-
 end Papers.arxiv_2501_04781

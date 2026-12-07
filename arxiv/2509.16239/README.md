@@ -1,5 +1,7 @@
 # Gödel Mirror: A Formal System for Contradiction-Driven Recursion (`arXiv:2509.16239`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Jhet Chan, *Gödel Mirror: A Formal System for
 Contradiction-Driven Recursion* (`arXiv:2509.16239`), verified under **standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
@@ -9,7 +11,7 @@ Contradiction-Driven Recursion* (`arXiv:2509.16239`), verified under **standard 
 - **Title**: *Gödel Mirror: A Formal System For Contradiction-Driven Recursion*
 - **Author(s)**: Jhet Chan
 - **Copyright**: Copyright © 2025 Jhet Chan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.16239 (`arXiv:2509.16239`)
+- **Source**: https://arxiv.org/abs/2509.16239 (`arXiv:2509.16239v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -34,67 +36,13 @@ under both the literal and repaired operational semantics.
 All proofs use strictly **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`)
 with zero `sorry`s and zero megatheorems.
 
-## Refuted Key Results
-
-All refutations below are proved unconditionally under standard Lean axioms on the exact literal
-syntax (`MirrorSystem`), paradox predicate (`IsParadox`), operational semantics (`Step`), and
-completion procedure (`complete`) defined in `main.tex` (`arXiv:2509.16239`); see
-`## Formalization Notes` below for details and unconditional non-degenerate witnesses:
-
-- **Theorem 1 (Progress)** (`main.tex:185-187`, `arXiv:2509.16239`):
-  Refuted by `Papers.arxiv_2509_16239.not_progress_literal` (single-step `Step`),
-  `Papers.arxiv_2509_16239.not_progress_literal_multiStep` (`MultiStep`),
-  `Papers.arxiv_2509_16239.not_progress_base_or_selfRef` (even when `selfRef` is included as a
-  value), and `Papers.arxiv_2509_16239.not_progress_repaired` (even under `StepRepaired`).
-  Exact normal-form characterization and sharp progress dichotomy proved in
-  `Papers.arxiv_2509_16239.normal_step_iff_isIrreducible`,
-  `Papers.arxiv_2509_16239.progress_exact`, and
-  `Papers.arxiv_2509_16239.progress_repaired_exact`.
-  Downstream results not formalized (depend on refuted Theorem 1): None (all subsequent claims are
-  addressed directly).
-
-- **Theorem 2 (Label Preservation)** (`main.tex:197-199`, `arXiv:2509.16239`):
-  Refuted by `Papers.arxiv_2509_16239.not_label_preservation_literal` (`Step`),
-  `Papers.arxiv_2509_16239.not_label_preservation_multiStep` (`MultiStep`), and
-  `Papers.arxiv_2509_16239.not_label_preservation_repaired` (`StepRepaired`), witnessed by
-  `named "Liar" selfRef → cap (named "Liar" selfRef)`.
-  Sharp repair under the non-paradox guard `¬ IsParadox (.named s t)` proved in
-  `Papers.arxiv_2509_16239.label_preservation_of_not_isParadox`,
-  `Papers.arxiv_2509_16239.label_preservation_multiStep_of_not_isParadox`, and
-  `Papers.arxiv_2509_16239.label_preservation_repaired_of_not_isParadox`.
-  Downstream results not formalized (depend on refuted Theorem 2): None.
-
-- **Theorem 3 (Controlled Reaction to Paradox)** (`main.tex:207-212`, `arXiv:2509.16239`):
-  Refuted under the literal `[Reduction-Reentry]` rule (`main.tex:140-143`) by
-  `Papers.arxiv_2509_16239.not_controlled_reaction_literal`,
-  `Papers.arxiv_2509_16239.normal_enter_of_isParadox`,
-  `Papers.arxiv_2509_16239.not_step_enter_node_of_isParadox`,
-  `Papers.arxiv_2509_16239.not_relatesInSteps_three_of_isParadox`, and
-  `Papers.arxiv_2509_16239.not_multiStep_node_of_isParadox`.
-  Under the repaired re-entry rule `StepRepaired` matching the paper's prose at `main.tex:214` and
-  `main.tex:281`, the full deterministic 3-step reaction is proved in
-  `Papers.arxiv_2509_16239.controlled_reaction_repaired`,
-  `Papers.arxiv_2509_16239.relatesInSteps_three_of_isParadox_repaired`, and
-  `Papers.arxiv_2509_16239.unique_relatesInSteps_three_of_isParadox_repaired`.
-  Downstream results not formalized (depend on refuted Theorem 3): None (Proposition 1 and the
-  Section 7 case study are both analyzed directly under `Step` and `StepRepaired`).
-
-- **Proposition 1 (Weak Normalization for Stratified Terms)** (`main.tex:239-241`, `arXiv:2509.16239`):
-  Irreparably refuted under both literal `Step` and repaired `StepRepaired` by
-  `Papers.arxiv_2509_16239.not_weak_normalization_stratified`,
-  `Papers.arxiv_2509_16239.not_weak_normalization_stratified_normalizable`,
-  `Papers.arxiv_2509_16239.not_weak_normalization_stratified_repaired`,
-  `Papers.arxiv_2509_16239.not_weak_normalization_stratified_normalizable_repaired`,
-  `Papers.arxiv_2509_16239.not_weak_normalization_paradox`,
-  `Papers.arxiv_2509_16239.not_normal_complete_of_hasParadoxSubterm`, and
-  `Papers.arxiv_2509_16239.not_normalizable_complete_of_hasParadoxSubterm`.
-  The exact fragment on which `complete t` is irreducible is characterized by
-  `Papers.arxiv_2509_16239.normal_step_complete_iff` and
-  `Papers.arxiv_2509_16239.normal_stepRepaired_complete_iff`.
-  Downstream results not formalized (depend on refuted Proposition 1): None (Proposition 1 is the
-  final formal statement of the paper).
-
 ## Formalization Notes
+
+All counterexamples and repairs below are proved unconditionally under standard Lean axioms on the
+exact literal syntax (`MirrorSystem`), paradox predicate (`IsParadox`), operational semantics
+(`Step`), and completion procedure (`complete`) defined in `main.tex` (`arXiv:2509.16239`). No
+strictly dependent downstream results were omitted: all subsequent claims (including Proposition 1
+and the Section 7 case study) are addressed directly under both `Step` and `StepRepaired`.
 
 1. **Theorem 1 (Progress, `main.tex:185-187`, `arXiv:2509.16239`)**:
    The statement asserts that every `t : MirrorSystem` is either `base` or reducible. However,
@@ -102,22 +50,30 @@ completion procedure (`complete`) defined in `main.tex` (`arXiv:2509.16239`); se
    `named "a" base` is stuck because `[Reduction-Named]` (`main.tex:152`) requires the inner term
    to step while `base` is irreducible; under literal `[Reduction-Reentry]` (`main.tex:142`),
    `enter (named s self_ref)` is also stuck. These counterexamples are formally proved in
-   `not_progress_literal`, `not_progress_literal_multiStep`, `not_progress_base_or_selfRef`, and
-   `not_progress_repaired`. The exact normal-form sets (`IsIrreducible` for `Step`,
-   `IsIrreducibleRepaired` for `StepRepaired`) and sharp progress dichotomies are proved in
-   `normal_step_iff_isIrreducible`, `progress_exact`, `normal_stepRepaired_iff`, and
-   `progress_repaired_exact`.
+   `Papers.arxiv_2509_16239.not_progress_literal` (single-step `Step`),
+   `Papers.arxiv_2509_16239.not_progress_literal_multiStep` (`MultiStep`),
+   `Papers.arxiv_2509_16239.not_progress_base_or_selfRef` (even when `selfRef` is included as a
+   value), and `Papers.arxiv_2509_16239.not_progress_repaired` (even under `StepRepaired`). The
+   exact normal-form sets (`IsIrreducible` for `Step`, `IsIrreducibleRepaired` for `StepRepaired`)
+   and sharp progress dichotomies are proved in
+   `Papers.arxiv_2509_16239.normal_step_iff_isIrreducible`,
+   `Papers.arxiv_2509_16239.progress_exact`, `normal_stepRepaired_iff`, and
+   `Papers.arxiv_2509_16239.progress_repaired_exact`.
 
 2. **Theorem 2 (Label Preservation, `main.tex:197-199`, `arXiv:2509.16239`)**:
    The statement omits the side condition `¬ is_paradox (named s t)` (equivalently `t ≠ self_ref`).
    When `t = self_ref`, `[Reduction-Paradox]` (`main.tex:130-133`) fires and produces
-   `cap (named s self_ref)`, which does not have `named s` at the head (`not_label_preservation_literal`,
-   `not_label_preservation_multiStep`, `not_label_preservation_repaired`). Adding
+   `cap (named s self_ref)` (witnessed by `named "Liar" selfRef → cap (named "Liar" selfRef)`),
+   which does not have `named s` at the head
+   (`Papers.arxiv_2509_16239.not_label_preservation_literal` for `Step`,
+   `Papers.arxiv_2509_16239.not_label_preservation_multiStep` for `MultiStep`, and
+   `Papers.arxiv_2509_16239.not_label_preservation_repaired` for `StepRepaired`). Adding
    `¬ IsParadox (.named s t)` makes Label Preservation true for single-step `Step` and (because
    `self_ref` is never produced by any rule, `not_step_selfRef`) for `ReflTransGen Step` and
-   `MultiStep` as well (`label_preservation_of_not_isParadox`,
+   `MultiStep` as well (`Papers.arxiv_2509_16239.label_preservation_of_not_isParadox`,
    `label_preservation_reflTransGen_of_not_isParadox`,
-   `label_preservation_multiStep_of_not_isParadox`, and their `StepRepaired` counterparts).
+   `Papers.arxiv_2509_16239.label_preservation_multiStep_of_not_isParadox`, and
+   `Papers.arxiv_2509_16239.label_preservation_repaired_of_not_isParadox`).
 
 3. **Theorem 3 (Controlled Reaction to Paradox, `main.tex:207-212`, `arXiv:2509.16239`) and
    `[Reduction-Reentry]` (`main.tex:140-143`)**:
@@ -126,15 +82,19 @@ completion procedure (`complete`) defined in `main.tex` (`arXiv:2509.16239`); se
    For a paradoxical term `t = named s self_ref`, the first two steps
    `t → cap(t) → enter(t)` fire deterministically (`paradox_first_two_steps_literal`), but
    `is_paradox(t)` remains true inside `enter(t)`, so literal `[Reduction-Reentry]` cannot fire
-   and `enter(t)` is stuck (`normal_enter_of_isParadox`, `not_step_enter_node_of_isParadox`,
-   `not_relatesInSteps_three_of_isParadox`, `not_multiStep_node_of_isParadox`,
-   `not_controlled_reaction_literal`). The proof sketch at `main.tex:214` and trace narrative at
-   `main.tex:281` explain that the intended guard is `¬ is_paradox(enter(t))` (which holds
-   unconditionally because the outer constructor is `enter`). Under the resulting repaired
-   semantics `StepRepaired`, Theorem 3 and the Section 7.2 execution trace hold deterministically
-   in exactly three steps (`controlled_reaction_repaired`,
-   `relatesInSteps_three_of_isParadox_repaired`,
-   `unique_relatesInSteps_three_of_isParadox_repaired`, `paradoxicalTerm_repaired_trace`).
+   and `enter(t)` is stuck (`Papers.arxiv_2509_16239.normal_enter_of_isParadox`,
+   `Papers.arxiv_2509_16239.not_step_enter_node_of_isParadox`,
+   `Papers.arxiv_2509_16239.not_relatesInSteps_three_of_isParadox`,
+   `Papers.arxiv_2509_16239.not_multiStep_node_of_isParadox`,
+   `Papers.arxiv_2509_16239.not_controlled_reaction_literal`). The proof sketch at `main.tex:214`
+   and trace narrative at `main.tex:281` explain that the intended guard is
+   `¬ is_paradox(enter(t))` (which holds unconditionally because the outer constructor is `enter`).
+   Under the resulting repaired semantics `StepRepaired`, Theorem 3 and the Section 7.2 execution
+   trace hold deterministically in exactly three steps
+   (`Papers.arxiv_2509_16239.controlled_reaction_repaired`,
+   `Papers.arxiv_2509_16239.relatesInSteps_three_of_isParadox_repaired`,
+   `Papers.arxiv_2509_16239.unique_relatesInSteps_three_of_isParadox_repaired`,
+   `paradoxicalTerm_repaired_trace`).
 
 4. **Proposition 1 (Weak Normalization for Stratified Terms, `main.tex:239-241`, `arXiv:2509.16239`)**:
    Because every constructor of `MirrorSystem` (`main.tex:96-102`) has arity 0 or 1, every term
@@ -143,21 +103,24 @@ completion procedure (`complete`) defined in `main.tex` (`arXiv:2509.16239`); se
    either `Step` or `StepRepaired`:
    - On paradox-free terms such as `node base`, `complete (node base) = node base`, which reduces
      infinitely via `[Reduction-Node]` (`not_normal_complete_node_base`,
-     `not_weak_normalization_stratified`, `not_weak_normalization_stratified_normalizable`,
-     `not_weak_normalization_stratified_repaired`,
-     `not_weak_normalization_stratified_normalizable_repaired`).
+     `Papers.arxiv_2509_16239.not_weak_normalization_stratified`,
+     `Papers.arxiv_2509_16239.not_weak_normalization_stratified_normalizable`,
+     `Papers.arxiv_2509_16239.not_weak_normalization_stratified_repaired`,
+     `Papers.arxiv_2509_16239.not_weak_normalization_stratified_normalizable_repaired`).
    - On every term `t` containing a paradoxical subterm (including `named "Liar" self_ref`),
      replacing `p` by `node p` (`main.tex:231`) both leaves `p` present as a subterm
      (`hasParadoxSubterm_complete_of_hasParadoxSubterm`) and places a `node` constructor that
      triggers non-terminating `[Reduction-Node]` growth, so `complete t` is neither normal nor
      weakly normalizable under either `Step` or `StepRepaired`
-     (`not_weak_normalization_paradox`, `not_normal_complete_of_hasParadoxSubterm`,
-     `not_normalizable_complete_of_hasParadoxSubterm`,
+     (`Papers.arxiv_2509_16239.not_weak_normalization_paradox`,
+     `Papers.arxiv_2509_16239.not_normal_complete_of_hasParadoxSubterm`,
+     `Papers.arxiv_2509_16239.not_normalizable_complete_of_hasParadoxSubterm`,
      `not_normal_repaired_complete_of_hasParadoxSubterm`,
      `not_normalizable_repaired_complete_of_hasParadoxSubterm`).
    - `complete t` is normal (under both `Step` and `StepRepaired`) if and only if `t` belongs to
-     the pure value fragment `IsIrreducibleRepaired` (`normal_step_complete_iff`,
-     `normal_stepRepaired_complete_iff`).
+     the pure value fragment `IsIrreducibleRepaired`
+     (`Papers.arxiv_2509_16239.normal_step_complete_iff`,
+     `Papers.arxiv_2509_16239.normal_stepRepaired_complete_iff`).
 
 5. **Non-Vacuity Witnesses**:
    Unconditional non-degenerate witnesses verifying that `IsParadox`, `IsStratified`, the guarded

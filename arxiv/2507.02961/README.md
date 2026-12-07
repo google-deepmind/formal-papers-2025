@@ -1,5 +1,7 @@
 # Formalization of *Flow-Through Tensors: A Unified Computational Graph Architecture for Multi-Layer Transportation Network Optimization*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All references below are to the compiled LaTeX source `main.tex` (`arXiv:2507.02961v1`, `arXiv math.OC (2025)`). Only active compiled text prior to `\end{document}` (line 1384) is cited. All counterexamples and amended statements are formalized in [`ErrataCounterexamples.lean`](Papers/arxiv_2507_02961/ErrataCounterexamples.lean) (and supporting modules) under standard Lean axioms.
@@ -61,7 +63,7 @@ All references below are to the compiled LaTeX source `main.tex` (`arXiv:2507.02
 - **Title**: *Flow-Through Tensors: A Unified Computational Graph Architecture for Multi-Layer Transportation Network Optimization*
 - **Author(s)**: Xuesong Zhou, Taehooie Kim, Mostafa Ameli, Henan Zhu, Yudai Honma, Ram M. Pendyala
 - **Copyright**: Copyright © 2025 Xuesong Zhou, Taehooie Kim, Mostafa Ameli, Henan Zhu, Yudai Honma, Ram M. Pendyala (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.02961v1 (`arXiv:2507.02961v1`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2507.02961v2 (`arXiv:2507.02961v2`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

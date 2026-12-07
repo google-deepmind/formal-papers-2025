@@ -24,7 +24,7 @@ import TauCeti.MeasureTheory.Measure.WithDensity
 
 Formalization in Lean 4 under standard Lean axioms of the reverse terminal expectation
 $\cev{v}(x, s) = \mathbb{E}[\varphi(X_0) \mid X_{T_* - s} = x]$ (Section 2.2.2,
-, `\eqref{eq:cev_v_pde}`) from
+Proposition 2.1, Eq. (2.25)) from
 `reverse_diff.tex`.
 
 ## Main declarations
@@ -50,9 +50,9 @@ $\cev{v}(x, s) = \mathbb{E}[\varphi(X_0) \mid X_{T_* - s} = x]$ (Section 2.2.2,
 ## Source correspondence
 
 `reverse_diff.tex`:
-* :
-  * `\eqref{eq:v_reverse}`--`\eqref{eq:v_reverse2}`: `ouCevV`, `condExp_fst_ouJointLaw_eq_ouCevV`.
-  *  (`\eqref{eq:cev_v_pde}`): `ouForwardDensity_mul_ouCevV`,
+* Section 2.2.2 (Reverse SDE):
+  * Eq. (2.21)--Eq. (2.22): `ouCevV`, `condExp_fst_ouJointLaw_eq_ouCevV`.
+  * Proposition 2.1 (Eq. (2.25)): `ouForwardDensity_mul_ouCevV`,
     `contDiff_two_ouCevV`, `hasDerivAt_ouCevV`, `tendsto_ouCevV_terminal`.
 
 ## Formalization Notes
@@ -60,7 +60,7 @@ $\cev{v}(x, s) = \mathbb{E}[\varphi(X_0) \mid X_{T_* - s} = x]$ (Section 2.2.2,
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -141,7 +141,8 @@ def ouCevV {d : ℕ} (μ₀ : Measure (Euc(d))) (T_star : ℝ) (φ : Euc(d) → 
 theorem ouCevV_def {d : ℕ} (μ₀ : Measure (Euc(d))) (T_star : ℝ) (φ : Euc(d) → ℝ) (s : ℝ) :
     ouCevV μ₀ T_star φ s = fun x ↦ if s < T_star then
       (∫ y : Euc(d), φ y * ouTransitionDensity (T_star - s) y x ∂μ₀) /
-        ouForwardDensity μ₀ (T_star - s) x else φ x := rfl
+        ouForwardDensity μ₀ (T_star - s) x else φ x := by
+  unfold ouCevV; rfl
 
 /-- Evaluation of `ouCevV` when `s < T_star`. -/
 theorem ouCevV_of_lt {d : ℕ} (μ₀ : Measure (Euc(d))) {T_star s : ℝ} (hs : s < T_star)
@@ -165,7 +166,8 @@ theorem measurable_ouCevV {d : ℕ} (μ₀ : Measure (Euc(d))) [SFinite μ₀] (
   by_cases hs : s < T_star
   · rw [show ouCevV μ₀ T_star φ s = fun x ↦
         (∫ y : Euc(d), φ y * ouTransitionDensity (T_star - s) y x ∂μ₀) /
-          ouForwardDensity μ₀ (T_star - s) x from funext (ouCevV_of_lt μ₀ hs φ)]
+          ouForwardDensity μ₀ (T_star - s) x from funext (ouCevV_of_lt μ₀ hs φ),
+      ouForwardDensity_def]
     exact ((hφ.comp measurable_fst).mul (measurable_ouTransitionDensity_pair
       (T_star - s))).stronglyMeasurable.integral_prod_left.measurable.div
       (measurable_ouTransitionDensity_pair
@@ -281,7 +283,8 @@ theorem integral_mul_ouCevV_eq_ouJointLaw {d : ℕ} (μ₀ : Measure (Euc(d))) [
         _ = Mψ * Mφ := by rw [integral_const_mul, integral_ouTransitionDensity_eq_one ht y, mul_one]
     have hlhs : ∫ p : Euc(d) × Euc(d), ψ p.2 * φ p.1 ∂(ouJointLaw μ₀ t) =
         ∫ y, ∫ x, ψ x * φ y * ouTransitionDensity t y x ∂volume ∂μ₀ := by
-      rw [ouJointLaw_def, Measure.integral_compProd hint_j]
+      rw [ouJointLaw_def] at hint_j ⊢
+      rw [Measure.integral_compProd hint_j]
       refine integral_congr_ae (.of_forall fun y ↦ ?_); dsimp only
       rw [ouTransitionKernel_of_nonneg ht.le,
         ouEuclideanKernelMeasure_eq_withDensity_ouTransitionDensity ht y,

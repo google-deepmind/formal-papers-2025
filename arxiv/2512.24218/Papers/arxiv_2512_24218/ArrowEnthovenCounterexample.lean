@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Yuhki Hosoya, "An Equivalence Result on the
-Order of Differentiability in Frobenius' Theorem", arXiv:2512.24218 (v1),
+Order of Differentiability in Frobenius' Theorem", arXiv:2512.24218 (v3),
 https://arxiv.org/abs/2512.24218 (DOI: 10.23952/cot.2027.11). Original paper copyright (c)
 2025-2026 Yuhki Hosoya, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -29,7 +29,7 @@ import TauCeti.Analysis.Calculus.Gradient
 # Arrow-Enthoven Counterexample (Appendix A.2)
 
 Formalization of Appendix A.2 of Yuhki Hosoya's "An Equivalence Result on the Order of
-Differentiability in Frobenius' Theorem" (`arXiv:2512.24218v1`): the Arrow-Enthoven smooth
+Differentiability in Frobenius' Theorem" (`arXiv:2512.24218v3`): the Arrow-Enthoven smooth
 positive Jacobi-integrable vector field `aeField` on `ℝ^2_{++}`, whose regular solution `aeSol` is
 quasiconvex (and every normal/regular solution is quasiconvex, and `aeField` satisfies local
 semimonotonicity and the nonnegative tangential `limsup` condition), yet no convex normal solution
@@ -49,7 +49,7 @@ exists on `ℝ^2_{++}`. All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-Read against `LI4.tex` (`arXiv:2512.24218v1`), Appendix A.2
+Read against `LI4.tex` (`arXiv:2512.24218v3`), Appendix A.2
 (lines 684-802).
 
 ## Formalization Notes

@@ -1,5 +1,7 @@
 # `arXiv:2508.19723`: Sturdiness and Cross-$t$-Intersecting Separated Families
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of all definitions, lemmas, theorems, examples, and
 counterexamples in Yongjiang Wu, Zhiyi Liu, Lihua Feng, and Yongtao Li, *Two results on set
 families: Sturdiness and intersection*, under standard Lean axioms (`propext`,
@@ -77,7 +79,7 @@ generality via discrete convexity:
 - **Authors**: Yongjiang Wu, Zhiyi Liu, Lihua Feng, Yongtao Li
 - **Copyright**: Copyright © 2025–2026 Yongjiang Wu, Zhiyi Liu, Lihua Feng, and Yongtao Li
   (retained under the CC BY 4.0 license)
-- **Source**: [arXiv:2508.19723](https://arxiv.org/abs/2508.19723) (archived snapshot without
+- **Source**: [arXiv:2508.19723v2](https://arxiv.org/abs/2508.19723) (archived snapshot without
   explicit `vN` revision tag in local the source archive); published in *Journal
   of Combinatorial Theory, Series A* 220 (2026) 106153, DOI
   [https://doi.org/10.1016/j.jcta.2025.106153](https://doi.org/10.1016/j.jcta.2025.106153)

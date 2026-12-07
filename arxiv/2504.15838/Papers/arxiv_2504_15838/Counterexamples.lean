@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: András Sasfi, Ivan Markovsky, Alberto
    Padoan, Florian Dörfler, "Gaussian behaviors: representations and data-driven control",
-   arXiv:2504.15838 (v1), https://arxiv.org/abs/2504.15838, DOI:
+   arXiv:2504.15838 (v2), https://arxiv.org/abs/2504.15838, DOI:
    https://doi.org/10.1109/CDC57313.2025.11312426. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ public import Papers.arxiv_2504_15838.SystemRepresentations
 This module provides concrete intended-domain inhabitation checks verifying that the main
 hypotheses of `Papers.arxiv_2504_15838` are jointly satisfied on non-degenerate dynamical and
 control objects, together with explicit compiling counterexamples for the four typographical
-discrepancies in `main.tex` (`arXiv:2504.15838v1`).
+discrepancies in `main.tex` (`arXiv:2504.15838v2`).
 
 ## Main declarations
 

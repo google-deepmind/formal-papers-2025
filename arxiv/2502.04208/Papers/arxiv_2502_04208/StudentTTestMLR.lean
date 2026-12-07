@@ -19,7 +19,7 @@ public import Papers.arxiv_2502_04208.NoncentralTMLR
 
 Formalization of the maximal scale invariants, scale-invariant Student-`t` statistic,
 noncentral-`t` distributional law, sample-size-`2` conditional likelihood-ratio non-monotonicity,
-and Neyman–Fisher sufficiency / MLR model of Grünwald and Koolen (`arXiv:2502.04208v1`, Section 1
+and Neyman–Fisher sufficiency / MLR model of Grünwald and Koolen (`arXiv:2502.04208v2`, Section 1
 Example 1 `\label{ex:ttest}`, Section 1 "The Difficulty" `\label{eq:condlr}`, and Section 2
 Example 2 `\label{ex:t2}`, `\label{eq:t.stat}`, `\label{eq:t-test}`) under standard Lean axioms:
 
@@ -52,7 +52,7 @@ Example 2 `\label{ex:t2}`, `\label{eq:t.stat}`, `\label{eq:t-test}`) under stand
 
 ## Source correspondence
 
-From `arxivsubmission.tex` (`arXiv:2502.04208v1`):
+From `arxivsubmission.tex` (`arXiv:2502.04208v2`):
 - `\label{ex:ttest}` (Section 1, Example 1): `scaleInvariantObs`, `scaleInvariantObs_const_mul`,
   `scaleInvariantObs_eq_iff_exists_pos_mul`.
 - `\label{eq:condlr}` (Section 1, "The Difficulty"): `scaleInvTStat_fin_two_one`,

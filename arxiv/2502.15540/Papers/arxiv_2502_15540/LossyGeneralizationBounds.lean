@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milad Sefidgaran, Abdellatif Zaidi, Piotr
    Krasnowski, "Generalization Guarantees for Representation Learning via Data-Dependent
-   Gaussian Mixture Priors", arXiv:2502.15540 (v1), https://arxiv.org/abs/2502.15540. Original
+   Gaussian Mixture Priors", arXiv:2502.15540 (v2), https://arxiv.org/abs/2502.15540. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -40,10 +40,10 @@ in-expectation and tail generalization bounds at $n = 10$ under standard Lean ax
 
 ## Source correspondence
 
-* `arXiv:2502.15540v1`, Section 3.3 and
+* `arXiv:2502.15540v2`, Section 3.3 and
   Appendix A: lossy generalization bounds via quantized encoders
   under a distortion constraint $\varepsilon$ in $h_D^{-1}$ and square-root forms.
-* `arXiv:2502.15540v1`, Section 3.1 and Section 3.2: base-$2$ vs. nat scaling counterexamples.
+* `arXiv:2502.15540v2`, Section 3.1 and Section 3.2: base-$2$ vs. nat scaling counterexamples.
 
 ## Formalization Notes
 

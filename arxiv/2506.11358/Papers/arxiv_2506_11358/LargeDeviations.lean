@@ -28,7 +28,7 @@ Formalizes Section 2 (Theorem 2.3, Theorem 2.2, and Proposition 2.1) of Martin K
   $\mathrm{PS}(MN)$ and their mutual independence (`iIndepSet`).
 - `Papers.arxiv_2506_11358.cylinderEvent`: intersection events $E_{Y, X}$ for $Y \subseteq X$.
 - `Papers.arxiv_2506_11358.alonSpencer_cor_A_1_7`: two-sided Hoeffding–Chernoff concentration
-  bound $\mathrm{Pr}(|X_0| > a) \le 2 \exp(-2a^2 / m)$ for sums of $m$ independent centered
+  bound $\mathrm{Pr}(|X_0| > a) < 2 \exp(-2a^2 / m)$ for sums of $m$ independent centered
   Bernoulli random variables (Alon–Spencer Corollary A.1.7, with the factor of $2$ restored).
 - `Papers.arxiv_2506_11358.largeDeviation_A`, `Papers.arxiv_2506_11358.largeDeviation_A'`,
   `Papers.arxiv_2506_11358.largeDeviation_C`: large-deviation bounds over subsets $Y \subseteq X$
@@ -57,8 +57,11 @@ open scoped ENNReal NNReal
 /-! ### Finite uniform probability space $\mathrm{PS}(K)$ -/
 
 /-- The uniform probability measure $\mathrm{PS}(K)$ on `Fin K` for `K ≥ 1`. -/
-noncomputable def uniformFinMeasure (K : ℕ) : Measure (Fin K) :=
+@[expose] noncomputable def uniformFinMeasure (K : ℕ) : Measure (Fin K) :=
   ((K : ℝ≥0∞)⁻¹) • Measure.count
+
+theorem uniformFinMeasure_def (K : ℕ) :
+    uniformFinMeasure K = ((K : ℝ≥0∞)⁻¹) • Measure.count := rfl
 
 instance instIsProbabilityMeasureUniformFinMeasure (K : ℕ) [NeZero K] :
     IsProbabilityMeasure (uniformFinMeasure K) where
@@ -206,12 +209,70 @@ theorem iIndepSet_eventC {p q : ℚ} (hp0 : 0 < p) (hp1 : p ≤ 1)
   iIndepSet_of_real_biInter_eq_pow (eventC p q n) (fun _ ↦ MeasurableSet.of_discrete)
     ((p : ℝ) * (q : ℝ)) (uniformFinMeasure_biInter_eventC hp0 hp1 hq0 hq1 n)
 
-/-! ### Alon–Spencer Corollary A.1.7 (`\label{thm_corInPM}`, repaired) -/
+/-! ### Alon–Spencer Corollary A.1.7 (Theorem 2.3, repaired) -/
 
-/-- **Theorem 2.3 / Alon–Spencer Corollary A.1.7** (`\label{thm_corInPM}`, repaired with the
+private lemma hasSubgaussianMGF_measure_gt_lt {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {Y : Ω → ℝ} {c : ℝ≥0} (hc : 0 < c)
+    (hY_meas : Measurable Y) (hY : HasSubgaussianMGF Y c μ) {a : ℝ} (ha : 0 < a) :
+    μ.real {ω | a < Y ω} < Real.exp (-a ^ 2 / (2 * (c : ℝ))) := by
+  let S : Set Ω := {ω | a < Y ω}
+  by_cases hS0 : μ.real S = 0
+  · rw [hS0]
+    exact Real.exp_pos _
+  have hS_meas_pos : 0 < μ S := pos_iff_ne_zero.mpr fun h ↦ hS0 (by simp [Measure.real, h])
+  have hc_real : (0 : ℝ) < c := NNReal.coe_pos.mpr hc
+  let t : ℝ := a / (c : ℝ)
+  have ht : 0 < t := div_pos ha hc_real
+  have hSm : MeasurableSet S := measurableSet_lt measurable_const hY_meas
+  have hint : Integrable (fun ω ↦ Real.exp (t * Y ω)) μ := hY.integrable_exp_mul t
+  let g : Ω → ℝ := S.indicator (fun ω ↦ Real.exp (t * Y ω) - Real.exp (t * a))
+  have hg_nonneg : 0 ≤ g := by
+    intro ω
+    change 0 ≤ g ω
+    by_cases hω : ω ∈ S
+    · simp only [g, Set.indicator_of_mem hω]
+      exact sub_nonneg.mpr (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left (le_of_lt hω) ht.le))
+    · simp [g, hω]
+  have hg_int : Integrable g μ := (hint.sub (integrable_const _)).indicator hSm
+  have hg_supp : Function.support g = S := by
+    ext ω
+    by_cases hω : ω ∈ S
+    · have hlt : Real.exp (t * a) < Real.exp (t * Y ω) :=
+        Real.exp_lt_exp.mpr (mul_lt_mul_of_pos_left hω ht)
+      simp [g, hω, sub_ne_zero.mpr hlt.ne']
+    · simp [g, hω]
+  have hg_pos : 0 < ∫ ω, g ω ∂μ := by
+    rw [integral_pos_iff_support_of_nonneg hg_nonneg hg_int, hg_supp]
+    exact hS_meas_pos
+  have hg_eq : ∫ ω, g ω ∂μ =
+      (∫ ω in S, Real.exp (t * Y ω) ∂μ) - Real.exp (t * a) * μ.real S := by
+    rw [integral_indicator hSm,
+      integral_sub hint.integrableOn (integrable_const _).integrableOn,
+      setIntegral_const, smul_eq_mul, mul_comm (μ.real S)]
+  have h_strict : Real.exp (t * a) * μ.real S < Real.exp ((c : ℝ) * t ^ 2 / 2) := by
+    have h_le : ∫ ω in S, Real.exp (t * Y ω) ∂μ ≤ Real.exp ((c : ℝ) * t ^ 2 / 2) := by
+      calc ∫ ω in S, Real.exp (t * Y ω) ∂μ
+        _ ≤ ∫ ω, Real.exp (t * Y ω) ∂μ :=
+          setIntegral_le_integral hint (ae_of_all _ fun ω ↦ (Real.exp_pos _).le)
+        _ = mgf Y μ t := rfl
+        _ ≤ Real.exp ((c : ℝ) * t ^ 2 / 2) := hY.mgf_le t
+    linarith
+  calc μ.real S
+    _ = Real.exp (-t * a) * (Real.exp (t * a) * μ.real S) := by
+      rw [← mul_assoc, ← Real.exp_add, neg_mul, neg_add_cancel, Real.exp_zero, one_mul]
+    _ < Real.exp (-t * a) * Real.exp ((c : ℝ) * t ^ 2 / 2) :=
+      mul_lt_mul_of_pos_left h_strict (Real.exp_pos _)
+    _ = Real.exp (-a ^ 2 / (2 * (c : ℝ))) := by
+      rw [← Real.exp_add]
+      congr 1
+      dsimp only [t]
+      field_simp [hc_real.ne']
+      ring
+
+/-- **Theorem 2.3 / Alon–Spencer Corollary A.1.7** (`proofread2.tex:547-553`, repaired with the
 two-sided factor of `2`): if $X_1, \dots, X_m$ are independent two-valued real random variables
 taking values $1 - r$ with probability $r \in [0, 1]$ and $-r$ with probability $1 - r$, then
-$X_0 = \sum_{i=1}^m X_i$ satisfies $\mathrm{Pr}(|X_0| > a) \le 2 \exp(-2a^2 / m)$ for every
+$X_0 = \sum_{i=1}^m X_i$ satisfies $\mathrm{Pr}(|X_0| > a) < 2 \exp(-2a^2 / m)$ for every
 $a > 0$ and $m \ge 1$. -/
 theorem alonSpencer_cor_A_1_7 {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {m : ℕ} (hm : 1 ≤ m) {r : ℝ} (_hr0 : 0 ≤ r) (_hr1 : r ≤ 1)
@@ -219,7 +280,7 @@ theorem alonSpencer_cor_A_1_7 {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω
     (h_supp : ∀ i ω, X i ω = 1 - r ∨ X i ω = -r)
     (h_prob : ∀ i, μ.real {ω | X i ω = 1 - r} = r)
     {a : ℝ} (ha : 0 < a) :
-    μ.real {ω | a < |∑ i : Fin m, X i ω|} ≤ 2 * Real.exp (-2 * a ^ 2 / (m : ℝ)) := by
+    μ.real {ω | a < |∑ i : Fin m, X i ω|} < 2 * Real.exp (-2 * a ^ 2 / (m : ℝ)) := by
   have hsubG_pos : ∀ i : Fin m, HasSubgaussianMGF (X i) ((‖(1 - r) - (-r)‖₊ / 2) ^ 2) μ := by
     intro i
     refine hasSubgaussianMGF_of_mem_Icc_of_integral_eq_zero (h_meas i).aemeasurable
@@ -250,52 +311,62 @@ theorem alonSpencer_cor_A_1_7 {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω
         hcompl_prob, h_prob i]
       ring
   have hdiff : (1 - r) - (-r) = (1 : ℝ) := by ring
-  have h_upper : μ.real {ω | a ≤ ∑ i : Fin m, X i ω} ≤ Real.exp (-2 * a ^ 2 / (m : ℝ)) := by
-    have h := HasSubgaussianMGF.measure_sum_ge_le_of_iIndepFun h_indep
-      (s := Finset.univ) (fun i _ ↦ hsubG_pos i) ha.le
-    simp only [hdiff, nnNorm_one, one_div, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-      nsmul_eq_mul, NNReal.coe_mul, NNReal.coe_natCast, NNReal.coe_pow, NNReal.coe_inv,
-      NNReal.coe_ofNat] at h
-    refine h.trans_eq ?_
-    congr 1
-    have hm_ne : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  let c : ℝ≥0 := ∑ _i : Fin m, ((‖(1 - r) - (-r)‖₊ / 2) ^ 2)
+  have hc_pos : 0 < c := by
+    have hm_pos : 0 < m := hm
+    simp only [c, hdiff, nnNorm_one, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+      nsmul_eq_mul]
+    positivity
+  have hc_val : (c : ℝ) = (m : ℝ) / 4 := by
+    simp only [c, hdiff, nnNorm_one, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+      nsmul_eq_mul, NNReal.coe_mul, NNReal.coe_natCast, NNReal.coe_pow, NNReal.coe_div,
+      NNReal.coe_one, NNReal.coe_ofNat]
+    ring
+  have hm_ne : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  have hexp_eq : -a ^ 2 / (2 * (c : ℝ)) = -2 * a ^ 2 / (m : ℝ) := by
+    rw [hc_val]
     field_simp [hm_ne]
+    ring
+  have h_upper : μ.real {ω | a < ∑ i : Fin m, X i ω} < Real.exp (-2 * a ^ 2 / (m : ℝ)) := by
+    have hsum_subG : HasSubgaussianMGF (fun ω ↦ ∑ i : Fin m, X i ω) c μ :=
+      HasSubgaussianMGF.sum_of_iIndepFun h_indep (fun i _ ↦ hsubG_pos i)
+    have hsum_meas : Measurable (fun ω ↦ ∑ i : Fin m, X i ω) := by fun_prop
+    exact (hasSubgaussianMGF_measure_gt_lt hc_pos hsum_meas hsum_subG ha).trans_eq
+      (congrArg Real.exp hexp_eq)
   have h_indep_neg : iIndepFun (fun i ω ↦ -X i ω) μ :=
     h_indep.comp (fun _ x ↦ -x) (fun _ ↦ measurable_neg)
   have hsubG_neg : ∀ i : Fin m, HasSubgaussianMGF (fun ω ↦ -X i ω)
       ((‖(1 - r) - (-r)‖₊ / 2) ^ 2) μ := fun i ↦ (hsubG_pos i).neg
-  have h_lower : μ.real {ω | a ≤ ∑ i : Fin m, -X i ω} ≤ Real.exp (-2 * a ^ 2 / (m : ℝ)) := by
-    have h := HasSubgaussianMGF.measure_sum_ge_le_of_iIndepFun h_indep_neg
-      (s := Finset.univ) (fun i _ ↦ hsubG_neg i) ha.le
-    simp only [hdiff, nnNorm_one, one_div, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-      nsmul_eq_mul, NNReal.coe_mul, NNReal.coe_natCast, NNReal.coe_pow, NNReal.coe_inv,
-      NNReal.coe_ofNat] at h
-    refine h.trans_eq ?_
-    congr 1
-    have hm_ne : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-    field_simp [hm_ne]
+  have h_lower : μ.real {ω | a < ∑ i : Fin m, -X i ω} < Real.exp (-2 * a ^ 2 / (m : ℝ)) := by
+    have hsum_subG : HasSubgaussianMGF (fun ω ↦ ∑ i : Fin m, -X i ω) c μ :=
+      HasSubgaussianMGF.sum_of_iIndepFun h_indep_neg (fun i _ ↦ hsubG_neg i)
+    have hsum_meas : Measurable (fun ω ↦ ∑ i : Fin m, -X i ω) := by fun_prop
+    exact (hasSubgaussianMGF_measure_gt_lt hc_pos hsum_meas hsum_subG ha).trans_eq
+      (congrArg Real.exp hexp_eq)
   have hsub_union : {ω | a < |∑ i : Fin m, X i ω|} ⊆
-      {ω | a ≤ ∑ i : Fin m, X i ω} ∪ {ω | a ≤ ∑ i : Fin m, -X i ω} := by
+      {ω | a < ∑ i : Fin m, X i ω} ∪ {ω | a < ∑ i : Fin m, -X i ω} := by
     intro ω hω
     simp only [Set.mem_ofPred_eq, Set.mem_union, Finset.sum_neg_distrib] at hω ⊢
-    rcases lt_abs.mp hω with h1 | h2
-    · exact Or.inl h1.le
-    · exact Or.inr h2.le
+    exact lt_abs.mp hω
   calc μ.real {ω | a < |∑ i : Fin m, X i ω|}
-    _ ≤ μ.real ({ω | a ≤ ∑ i : Fin m, X i ω} ∪ {ω | a ≤ ∑ i : Fin m, -X i ω}) :=
+    _ ≤ μ.real ({ω | a < ∑ i : Fin m, X i ω} ∪ {ω | a < ∑ i : Fin m, -X i ω}) :=
       measureReal_mono hsub_union
-    _ ≤ μ.real {ω | a ≤ ∑ i : Fin m, X i ω} + μ.real {ω | a ≤ ∑ i : Fin m, -X i ω} :=
+    _ ≤ μ.real {ω | a < ∑ i : Fin m, X i ω} + μ.real {ω | a < ∑ i : Fin m, -X i ω} :=
       measureReal_union_le _ _
-    _ ≤ Real.exp (-2 * a ^ 2 / (m : ℝ)) + Real.exp (-2 * a ^ 2 / (m : ℝ)) :=
-      add_le_add h_upper h_lower
+    _ < Real.exp (-2 * a ^ 2 / (m : ℝ)) + Real.exp (-2 * a ^ 2 / (m : ℝ)) :=
+      add_lt_add h_upper h_lower
     _ = 2 * Real.exp (-2 * a ^ 2 / (m : ℝ)) := by ring
 
 /-! ### Cylinder events $E_{Y, X}$ and Theorem 2.2 -/
 
 /-- Cylinder event $E_{Y, X} = \bigcap_{i \in Y} E_i \cap \bigcap_{i \in X \setminus Y} E_i^c$
 for $Y \subseteq X \subseteq [n]$. -/
+@[expose]
 def cylinderEvent {Ω : Type*} {n : ℕ} (E : Fin n → Set Ω) (Y X : Finset (Fin n)) : Set Ω :=
   (⋂ i ∈ Y, E i) ∩ (⋂ i ∈ X \ Y, (E i)ᶜ)
+
+theorem cylinderEvent_def {Ω : Type*} {n : ℕ} (E : Fin n → Set Ω) (Y X : Finset (Fin n)) :
+    cylinderEvent E Y X = (⋂ i ∈ Y, E i) ∩ (⋂ i ∈ X \ Y, (E i)ᶜ) := rfl
 
 lemma mem_cylinderEvent_iff {Ω : Type*} {n : ℕ} {E : Fin n → Set Ω} {Y X : Finset (Fin n)}
     (hYX : Y ⊆ X) {ω : Ω} :

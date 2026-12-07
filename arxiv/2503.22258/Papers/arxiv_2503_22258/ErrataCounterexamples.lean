@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andreas Habring, Alexander Falk, Martin
    Zach, Thomas Pock, "Diffusion at Absolute Zero: Langevin Sampling using Successive Moreau
-   Envelopes [journal paper]", arXiv:2503.22258, https://arxiv.org/abs/2503.22258. Original
+   Envelopes [journal paper]", arXiv:2503.22258v3, https://arxiv.org/abs/2503.22258. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,28 +27,30 @@ import TauCeti.MeasureTheory.Measure.TotalVariation.Basic
 import TauCeti.Probability.Distributions.Gaussian.Density
 
 /-!
-# Errata Counterexamples (`arXiv:2503.22258`)
+# Formalization-Note Counterexamples (`arXiv:2503.22258v3`)
 
 Compiling Lean counterexamples on genuine Euclidean carriers corresponding to Entries #1–#4 in
 `README.md#formalization-notes`:
 
-* **Erratum #1 (`thm:convex_ula`, `main.tex:464–472`)**:
+* **Note #1 (Theorem 4.5, `main.tex:464–472`)**:
   `erratum1_flat_potential_no_invariant` (`F = G = 0` on `ℝ` without Gibbs integrability) and
   `erratum1_oversized_step_no_invariant` (`F x = ‖x‖ ^ 2 / 2`, `G = 0`, `t = 1`, `τ = 3 > 1`).
-* **Erratum #2 (`prop:erg_small_t`, `main.tex:681, 775, 785`)**:
-  `erratum2_quantifier_order_counterexample` (`F x = ‖x‖ ^ 2 / 2`, `G = 0`, `t = 1 / 2`,
-  `x₀ = e₀` on `ℝ`, disproving a `τ`-independent `N`), and `erratum2_gaussian_moment_and_log_order`
+* **Note #2 (Theorem 4.15, `main.tex:681, 775, 785`)**:
+  `erratum2_quantifier_order_counterexample`, `erratum2_quantifier_order_event_counterexample`
+  (`F x = ‖x‖ ^ 2 / 2`, `G = 0`, `t = 1 / 2`, `x₀ = e₀` on `ℝ`, disproving a `τ`-independent `N`
+  both in `tvDist` and eventwise), and `erratum2_gaussian_moment_and_log_order`
   (`∫ ‖z‖ ^ 2 dN(0, I_2) = 2 ≠ 1` and `(Real.log ε) ^ 2 * ε ^ 2 → 0`).
-* **Erratum #3 (Remark 4.22, `main.tex:929–932`)**:
-  `erratum3_remark422_exact_values` (`d = 1`, `tmax = 1`, evaluating $Z_1$, $\mathcal{I}$, and the
-  TV Lipschitz constant).
-* **Erratum #4 (`prop:diffusion_gradient`, `main.tex:1132–1178`)**:
+* **Note #3 (Remark 4.23, `main.tex:929–932`)**:
+  `erratum3_remark422_exact_values` (`d = 1`, `tmax = 1`, evaluating $Z_1$, $K_{\mathrm{max}}$, and
+  the TV Lipschitz constant).
+* **Note #4 (Proposition 4.26, `main.tex:1132–1178`)**:
   `erratum4_non_differentiable_moreau_and_zero_score` (`G x = (‖x‖ ^ 2 - 1) ^ 2 / 4` on `ℝ`,
-  `1`-weakly convex, `t = 2 > 1`: non-differentiability of `moreauEnv G 2` at `0` while
+  `1`-weakly convex, `ConvexOutsideBall 2 G`, `IsSuperexponential G`, locally Lipschitz `∇G`,
+  `t = 2 > 1`: `± p₀ ∈ proxSet G 2 0` and non-differentiability of `moreauEnv G 2` at `0` while
   `gradient (diffusionPotential G 2 T) 0 = 0` for all `T > 0`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -208,12 +210,12 @@ private lemma convexOn_half_norm_sq_univ :
 
 end Helpers
 
-/-! ### 2. Erratum #1: Properness & Step-Size Bounds (`thm:convex_ula`) -/
+/-! ### 2. Note #1: Properness & Step-Size Bounds (Theorem 4.5) -/
 
 section Erratum1
 
-/-- **Erratum #1a**: Without properness (`∫ exp(-U) < ∞`), `F = G = 0` on `Euc(1)` satisfies
-all convexity and `L_F`-Lipschitz hypotheses of `thm:convex_ula` (`main.tex:464-472`) for
+/-- **Note #1a**: Without properness (`∫ exp(-U) < ∞`), `F = G = 0` on `Euc(1)` satisfies
+all convexity and `L_F`-Lipschitz hypotheses of Theorem 4.5 (`main.tex:464-472`) for
 `t = 1, τ = 1 < 2/(0 + 1)`, yet `∫ exp(-U^1) = ∞` and `dazKernel 0 0 1 1` has no invariant
 probability measure. -/
 theorem erratum1_flat_potential_no_invariant :
@@ -307,8 +309,8 @@ theorem erratum1_flat_potential_no_invariant :
     rw [charFun_zero, probReal_univ, Complex.ofReal_one] at hlim
     exact zero_ne_one hlim
 
-/-- **Erratum #1b**: Even when all structural, convexity, smoothness, and properness hypotheses of
-`thm:convex_ula` (`main.tex:464-472`) hold (`F x = ‖x‖ ^ 2 / 2`, `G = 0`, `L_F = 1`, `t = 1`), an
+/-- **Note #1b**: Even when all structural, convexity, smoothness, and properness hypotheses of
+Theorem 4.5 (`main.tex:464-472`) hold (`F x = ‖x‖ ^ 2 / 2`, `G = 0`, `L_F = 1`, `t = 1`), an
 oversized step size `τ = 3 ≥ 2 / (L_F + t⁻¹) = 1` destroys ergodicity: `dazKernel F 0 1 3` admits
 no invariant probability measure. -/
 theorem erratum1_oversized_step_no_invariant :
@@ -360,7 +362,7 @@ theorem erratum1_oversized_step_no_invariant :
 
 end Erratum1
 
-/-! ### 3. Erratum #2: Quantifier Order & Scaling (`prop:erg_small_t`) -/
+/-! ### 3. Note #2: Quantifier Order & Scaling (Theorem 4.15) -/
 
 section Erratum2
 
@@ -487,54 +489,14 @@ private lemma integrable_and_integral_norm_sub_sq_ulaKernel_id {τ : ℝ} (hτ :
     dsimp [w]; rw [norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]
   rw [hw_sq]; ring
 
-/-- **Erratum #2a**: In `prop:erg_small_t` (`main.tex:681`), the iteration threshold `N` must
-depend on both `ε` and `τ`. On `Euc(1)` with `F x = ‖x‖ ^ 2 / 2`, `G = 0`, `ρG = 1`, `M = 1`,
-`tmax = 1 / 2`, `t = 1 / 2 < 1 / ρG`, and `x₀ = e₀`, no `τ`-independent `N` works for
-`ε = 1 / 4`. -/
-theorem erratum2_quantifier_order_counterexample :
+private lemma erratum2_quantifier_order_event_witness (τBar : ℝ) (N : ℕ) (hτBar : 0 < τBar) :
     let F : Euc(1) → ℝ := fun x ↦ ‖x‖ ^ 2 / 2
     let x₀ : Euc(1) := EuclideanSpace.single 0 1
-    StandingPotential F 0 ∧ RegularAssumptions F 0 1 1 (1 / 2) ∧ IsSuperexponential F ∧
-    ¬ ∃ (τBar : ℝ) (N : ℕ), 0 < τBar ∧ ∀ τ ∈ Ioo (0 : ℝ) τBar, ∀ k : ℕ, N < k →
-      tvDist ((dazKernel F 0 (1 / 2) τ ^ k : Kernel (Euc(1)) (Euc(1))) ∘ₘ Measure.dirac x₀)
-        (gibbsMeasure (dazPotential F 0 (1 / 2))) < 1 / 4 := by
+    ∃ τ ∈ Ioo (0 : ℝ) τBar, ∃ k : ℕ, N < k ∧ ∃ A : Set (Euc(1)), MeasurableSet A ∧
+      (3 / 8 : ℝ) ≤
+        |((dazKernel F 0 (1 / 2) τ ^ k : Kernel (Euc(1)) (Euc(1))) ∘ₘ Measure.dirac x₀).real A -
+          (gibbsMeasure (dazPotential F 0 (1 / 2))).real A| := by
   intro F x₀
-  have hgrad : ∀ x : Euc(1), HasGradientAt F x x := fun x ↦ by
-    have h := TauCeti.hasGradientAt_mul_norm_sq_add (E := Euc(1)) 1 0 x
-    rw [one_div, one_smul] at h
-    convert h using 1; ext y; ring
-  have hF_lip : LipschitzWith 1 (gradient F) := by
-    refine LipschitzWith.of_dist_le_mul fun x y ↦ ?_
-    rw [dist_eq_norm, dist_eq_norm, (hgrad x).gradient, (hgrad y).gradient, NNReal.coe_one, one_mul]
-  have hF_ass : RegularAssumptions F 0 1 1 (1 / 2) := by
-    refine ⟨⟨1, fun x ↦ by rw [(hgrad x).gradient]; exact hgrad x, hF_lip⟩,
-      ⟨one_pos, ?_⟩, Or.inl ⟨0, LipschitzWith.const 0⟩,
-      ⟨one_pos, ConvexOn.convexOutsideBall convexOn_half_norm_sq_univ 1,
-        ConvexOn.convexOutsideBall (convexOn_const 0 convex_univ) 1⟩,
-      by norm_num, by norm_num, ?_⟩
-    · rw [NonsmoothOptimization.isWeaklyConvex_iff]
-      have hid : (fun x : Euc(1) ↦ (0 : Euc(1) → ℝ) x + (1 / 2 : ℝ) * ‖x‖ ^ 2) = F := by
-        ext x; simp [F, mul_comm, div_eq_mul_inv]
-      exact hid ▸ convexOn_half_norm_sq_univ
-    · have hphi0 : ∀ s : ℝ, phiBound (0 : Euc(1) → ℝ) (1 / 2) s = 0 := fun s ↦ by
-        rw [phiBound_def]
-        refine le_antisymm (Real.sSup_le ?_ le_rfl)
-          (Real.sSup_nonneg fun _ ⟨_, _, _, _, _, _, _, _, _, hr⟩ ↦ hr ▸ norm_nonneg _)
-        rintro r ⟨x, t, q, p, _, _, _, _, hp, rfl⟩
-        change p ∈ regSubdiff (fun _ : Euc(1) ↦ (0 : ℝ)) q at hp
-        rw [regSubdiff_eq_singleton_of_hasGradientAt (hasGradientAt_const q (0 : ℝ)),
-          mem_singleton_iff] at hp
-        rw [hp, norm_zero]
-      simp_rw [hphi0, zero_pow two_ne_zero, zero_mul]
-      exact integrable_zero _ _ _
-  have hsF : IsSuperexponential F := by
-    refine ⟨0, 1, 1, (isMinOn_univ_iff.2 fun y ↦ ?_), one_pos, one_pos, fun x _ v hv ↦ ?_⟩
-    · dsimp [F]; rw [norm_zero]; norm_num; positivity
-    · rw [regSubdiff_eq_singleton_of_hasGradientAt (hgrad x), mem_singleton_iff] at hv
-      subst hv
-      rw [sub_zero, one_mul, real_inner_self_eq_norm_sq]
-  refine ⟨standingPotential_half_norm_sq_euc1, hF_ass, hsF, ?_⟩
-  rintro ⟨τBar, N, hτBar, h_unif⟩
   let k : ℕ := N + 1
   have hk_pos : (0 : ℝ) < k := Nat.cast_pos.2 (Nat.succ_pos N)
   let τ : ℝ := min (τBar / 2) (min (1 / 2) (1 / (512 * (k : ℝ))))
@@ -697,16 +659,92 @@ theorem erratum2_quantifier_order_counterexample :
     have heq_real : (gibbsMeasure F).real A = (gibbsMeasure F).real B := by
       simp [Measure.real, h_eq_meas]
     linarith
-  have htv_ge : 3 / 8 ≤ tvDist μk (gibbsMeasure F) := by
-    have h1 := abs_measureReal_sub_le_tvDist (μ := μk) (ν := gibbsMeasure F) hA_meas
-    have h2 : (3 / 8 : ℝ) ≤ |μk.real A - (gibbsMeasure F).real A| :=
-      (by linarith : (3 / 8 : ℝ) ≤ μk.real A - (gibbsMeasure F).real A).trans (le_abs_self _)
-    exact h2.trans h1
-  have hlt_main := h_unif τ ⟨hτ_pos, hτ_lt⟩ k (Nat.lt_succ_self N)
-  rw [hμk_eq, hdaz_eq] at hlt_main
+  refine ⟨τ, ⟨hτ_pos, hτ_lt⟩, k, Nat.lt_succ_self N, A, hA_meas, ?_⟩
+  rw [hμk_eq, hdaz_eq]
+  exact (by linarith : (3 / 8 : ℝ) ≤ μk.real A - (gibbsMeasure F).real A).trans (le_abs_self _)
+
+/-- **Note #2a (eventwise lower bound)** (Theorem 4.15, `main.tex:681`): strengthens
+`erratum2_quantifier_order_counterexample` to exhibit an explicit measurable event `A` with
+`3 / 8 ≤ |μ_k(A) - π^{1/2}(A)|`, so the counterexample holds directly under both the $\sup_A$
+(`main.tex:246`) and $2 \sup_A$ (`main.tex:908`) total-variation normalizations. -/
+theorem erratum2_quantifier_order_event_counterexample :
+    let F : Euc(1) → ℝ := fun x ↦ ‖x‖ ^ 2 / 2
+    let x₀ : Euc(1) := EuclideanSpace.single 0 1
+    ∀ (τBar : ℝ) (N : ℕ), 0 < τBar →
+      ∃ τ ∈ Ioo (0 : ℝ) τBar, ∃ k : ℕ, N < k ∧ ∃ A : Set (Euc(1)), MeasurableSet A ∧
+        (3 / 8 : ℝ) ≤
+          |((dazKernel F 0 (1 / 2) τ ^ k : Kernel (Euc(1)) (Euc(1))) ∘ₘ Measure.dirac x₀).real A -
+            (gibbsMeasure (dazPotential F 0 (1 / 2))).real A| :=
+  fun τBar N hτBar ↦ erratum2_quantifier_order_event_witness τBar N hτBar
+
+/-- **Note #2a**: In Theorem 4.15 (`main.tex:681`), the iteration threshold `N` must
+depend on both `ε` and `τ`. On `Euc(1)` with `F x = ‖x‖ ^ 2 / 2`, `G = 0`, `ρG = 1`, `M = 1`,
+`tmax = 1 / 2`, `t = 1 / 2 < 1 / ρG`, and `x₀ = e₀`, no `τ`-independent `N` works for
+`ε = 1 / 4`. -/
+theorem erratum2_quantifier_order_counterexample :
+    let F : Euc(1) → ℝ := fun x ↦ ‖x‖ ^ 2 / 2
+    let x₀ : Euc(1) := EuclideanSpace.single 0 1
+    StandingPotential F 0 ∧ RegularAssumptions F 0 1 1 (1 / 2) ∧ IsSuperexponential F ∧
+    ¬ ∃ (τBar : ℝ) (N : ℕ), 0 < τBar ∧ ∀ τ ∈ Ioo (0 : ℝ) τBar, ∀ k : ℕ, N < k →
+      tvDist ((dazKernel F 0 (1 / 2) τ ^ k : Kernel (Euc(1)) (Euc(1))) ∘ₘ Measure.dirac x₀)
+        (gibbsMeasure (dazPotential F 0 (1 / 2))) < 1 / 4 := by
+  intro F x₀
+  have hgrad : ∀ x : Euc(1), HasGradientAt F x x := fun x ↦ by
+    have h := TauCeti.hasGradientAt_mul_norm_sq_add (E := Euc(1)) 1 0 x
+    rw [one_div, one_smul] at h
+    convert h using 1; ext y; ring
+  have hF_lip : LipschitzWith 1 (gradient F) := by
+    refine LipschitzWith.of_dist_le_mul fun x y ↦ ?_
+    rw [dist_eq_norm, dist_eq_norm, (hgrad x).gradient, (hgrad y).gradient, NNReal.coe_one, one_mul]
+  have hF_ass : RegularAssumptions F 0 1 1 (1 / 2) := by
+    refine ⟨⟨1, fun x ↦ by rw [(hgrad x).gradient]; exact hgrad x, hF_lip⟩,
+      ⟨one_pos, ?_⟩, Or.inl ⟨0, LipschitzWith.const 0⟩,
+      ⟨one_pos, ConvexOn.convexOutsideBall convexOn_half_norm_sq_univ 1,
+        ConvexOn.convexOutsideBall (convexOn_const 0 convex_univ) 1⟩,
+      by norm_num, by norm_num, ?_⟩
+    · rw [NonsmoothOptimization.isWeaklyConvex_iff]
+      have hid : (fun x : Euc(1) ↦ (0 : Euc(1) → ℝ) x + (1 / 2 : ℝ) * ‖x‖ ^ 2) = F := by
+        ext x; simp [F, mul_comm, div_eq_mul_inv]
+      exact hid ▸ convexOn_half_norm_sq_univ
+    · have hphi0 : ∀ s : ℝ, phiBound (0 : Euc(1) → ℝ) (1 / 2) s = 0 := fun s ↦ by
+        rw [phiBound_def]
+        refine le_antisymm (Real.sSup_le ?_ le_rfl)
+          (Real.sSup_nonneg fun _ ⟨_, _, _, _, _, _, _, _, _, hr⟩ ↦ hr ▸ norm_nonneg _)
+        rintro r ⟨x, t, q, p, _, _, _, _, hp, rfl⟩
+        change p ∈ regSubdiff (fun _ : Euc(1) ↦ (0 : ℝ)) q at hp
+        rw [regSubdiff_eq_singleton_of_hasGradientAt (hasGradientAt_const q (0 : ℝ)),
+          mem_singleton_iff] at hp
+        rw [hp, norm_zero]
+      simp_rw [hphi0, zero_pow two_ne_zero, zero_mul]
+      exact integrable_zero _ _ _
+  have hsF : IsSuperexponential F := by
+    refine ⟨0, 1, 1, (isMinOn_univ_iff.2 fun y ↦ ?_), one_pos, one_pos, fun x _ v hv ↦ ?_⟩
+    · dsimp [F]; rw [norm_zero]; norm_num; positivity
+    · rw [regSubdiff_eq_singleton_of_hasGradientAt (hgrad x), mem_singleton_iff] at hv
+      subst hv
+      rw [sub_zero, one_mul, real_inner_self_eq_norm_sq]
+  refine ⟨standingPotential_half_norm_sq_euc1, hF_ass, hsF, ?_⟩
+  rintro ⟨τBar, N, hτBar, h_unif⟩
+  obtain ⟨τ, hτ, k, hk, A, hA_meas, h_ev⟩ := erratum2_quantifier_order_event_witness τBar N hτBar
+  have hF_cont : Continuous F := (continuous_norm.pow 2).div_const 2
+  have hF_int : Integrable (fun x : Euc(1) ↦ Real.exp (-F x)) volume := by
+    simpa only [Pi.zero_apply, add_zero] using standingPotential_half_norm_sq_euc1.2.2
+  have hdaz_eq : dazPotential F 0 (1 / 2) = F := by
+    ext x; rw [dazPotential_def, moreauEnv_zero_eq, add_zero]
+  have hprob_pi : IsProbabilityMeasure (gibbsMeasure (dazPotential F 0 (1 / 2))) := by
+    rw [hdaz_eq]; exact isProbabilityMeasure_gibbsMeasure hF_cont hF_int
+  have hprob_μ : IsProbabilityMeasure
+      ((dazKernel F 0 (1 / 2) τ ^ k : Kernel (Euc(1)) (Euc(1))) ∘ₘ Measure.dirac x₀) := by
+    rw [Measure.dirac_bind (Kernel.measurable _) x₀]
+    exact IsMarkovKernel.isProbabilityMeasure x₀
+  have htv_ge : (3 / 8 : ℝ) ≤
+      tvDist ((dazKernel F 0 (1 / 2) τ ^ k : Kernel (Euc(1)) (Euc(1))) ∘ₘ Measure.dirac x₀)
+        (gibbsMeasure (dazPotential F 0 (1 / 2))) :=
+    h_ev.trans (abs_measureReal_sub_le_tvDist hA_meas)
+  have hlt_main := h_unif τ hτ k hk
   linarith
 
-/-- **Erratum #2b & #2c**: In `Euc(2)`, $\mathbb{E}_{Z \sim \mathcal{N}(0, I_2)}\|Z\|^2 = 2 \ne 1$
+/-- **Note #2b & #2c**: In `Euc(2)`, $\mathbb{E}_{Z \sim \mathcal{N}(0, I_2)}\|Z\|^2 = 2 \ne 1$
 (`main.tex:775`), and $(\log \varepsilon)^2 \varepsilon^2 \to 0$ as $\varepsilon \to 0^+$
 (`main.tex:785`). -/
 theorem erratum2_gaussian_moment_and_log_order :
@@ -736,13 +774,14 @@ theorem erratum2_gaussian_moment_and_log_order :
 
 end Erratum2
 
-/-! ### 4. Erratum #3 & #4: Remark 4.22 Constants and `prop:diffusion_gradient` -/
+/-! ### 4. Notes #3 & #4: Remark 4.23 Constants and Proposition 4.26 -/
 
 section Errata3And4
 
-/-- **Erratum #3** (`main.tex:929-932`, Remark 4.22): At `d = 1` and `tmax = 1` for
-`G x = ‖x‖ ^ 2 / 2`, the exact values of $Z_1$, $\mathcal{I}$, and the TV Lipschitz constant differ
-from the formulas stated in Remark 4.22. -/
+/-- **Note #3** (`main.tex:929-932`, Remark 4.23): At `d = 1` and `tmax = 1` for
+`G x = ‖x‖ ^ 2 / 2`, the exact values of $Z_1$, $K_{\mathrm{max}}$, and the TV Lipschitz constant
+differ from the formulas stated in Remark 4.23 (both the middle expression `3` and rightmost
+expression `5` at `main.tex:931`). -/
 theorem erratum3_remark422_exact_values :
     let G : Euc(1) → ℝ := fun y ↦ ‖y‖ ^ 2 / 2
     gibbsNormalizer (moreauEnv G 1) = √(4 * Real.pi) ∧
@@ -756,7 +795,11 @@ theorem erratum3_remark422_exact_values :
     ((∫ x : Euc(1), phiBound G 1 ‖x‖ ^ 2 * Real.exp (-moreauEnv G 1 x)) /
         (2 * gibbsNormalizer (moreauEnv G 0))) *
       (1 + gibbsNormalizer (moreauEnv G 1) / gibbsNormalizer (moreauEnv G 0)) ≠
-      (1 : ℝ) / 2 * (1 + 1 : ℝ) ^ (2 * 1 : ℝ) := by
+      (1 : ℝ) / 2 * (1 + 1 : ℝ) ^ (1 : ℕ) * (1 + (1 + 1 : ℝ) ^ (1 : ℕ)) ∧
+    ((∫ x : Euc(1), phiBound G 1 ‖x‖ ^ 2 * Real.exp (-moreauEnv G 1 x)) /
+        (2 * gibbsNormalizer (moreauEnv G 0))) *
+      (1 + gibbsNormalizer (moreauEnv G 1) / gibbsNormalizer (moreauEnv G 0)) ≠
+      (1 : ℝ) / 2 * (1 + 1 : ℝ) ^ (1 : ℕ) + (1 + 1 : ℝ) ^ (2 * 1 : ℕ) := by
   intro G
   have hZ1 : gibbsNormalizer (moreauEnv G 1) = √(4 * Real.pi) := by
     rw [gibbsNormalizer_half_norm_sq zero_le_one, Nat.cast_one, ← Real.sqrt_eq_rpow]
@@ -786,29 +829,47 @@ theorem erratum3_remark422_exact_values :
     have hsq := congrArg (fun r ↦ r ^ 2) heq
     rw [Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity)] at hsq
     linarith [Real.pi_pos]
-  have hne_L : √2 * (1 + √2) ≠ (1 : ℝ) / 2 * (1 + 1 : ℝ) ^ (2 * 1 : ℝ) := by
-    have hrhs : (1 : ℝ) / 2 * (1 + 1 : ℝ) ^ (2 * 1 : ℝ) = 2 := by norm_num
-    rw [hrhs]
-    have hmul : √2 * (1 + √2) = 2 + √2 := by
-      rw [mul_add, mul_one, Real.mul_self_sqrt zero_le_two]
-      ring
-    linarith [Real.sqrt_pos.2 zero_lt_two]
-  refine ⟨hZ1, ?_, hI1, ?_, hL1, ?_⟩
+  have hmul : √2 * (1 + √2) = 2 + √2 := by
+    rw [mul_add, mul_one, Real.mul_self_sqrt zero_le_two]
+    ring
+  have hsqrt_gt1 : 1 < √2 := by
+    rw [Real.lt_sqrt (by norm_num)]; norm_num
+  have hsqrt_lt2 : √2 < 2 := by
+    rw [Real.sqrt_lt' (by norm_num)]; norm_num
+  have hne_L1 : √2 * (1 + √2) ≠
+      (1 : ℝ) / 2 * (1 + 1 : ℝ) ^ (1 : ℕ) * (1 + (1 + 1 : ℝ) ^ (1 : ℕ)) := by
+    have hrhs : (1 : ℝ) / 2 * (1 + 1 : ℝ) ^ (1 : ℕ) * (1 + (1 + 1 : ℝ) ^ (1 : ℕ)) = 3 := by
+      norm_num
+    rw [hrhs, hmul]
+    linarith
+  have hne_L2 : √2 * (1 + √2) ≠
+      (1 : ℝ) / 2 * (1 + 1 : ℝ) ^ (1 : ℕ) + (1 + 1 : ℝ) ^ (2 * 1 : ℕ) := by
+    have hrhs : (1 : ℝ) / 2 * (1 + 1 : ℝ) ^ (1 : ℕ) + (1 + 1 : ℝ) ^ (2 * 1 : ℕ) = 5 := by
+      norm_num
+    rw [hrhs, hmul]
+    linarith
+  refine ⟨hZ1, ?_, hI1, ?_, hL1, ?_, ?_⟩
   · rw [hZ1]; exact hne_Z
   · rw [hI1, hZ1]; linarith
-  · rw [hL1]; exact hne_L
+  · rw [hL1]; exact hne_L1
+  · rw [hL1]; exact hne_L2
 
-/-- **Erratum #4** (`main.tex:1132-1178`, `prop:diffusion_gradient`): When `t ≥ 1 / ρ_G`,
+/-- **Note #4** (`main.tex:1132-1178`, Proposition 4.26): When `t ≥ 1 / ρ_G`,
 `moreauEnv G t` need not be differentiable everywhere. For `G x = (‖x‖ ^ 2 - 1) ^ 2 / 4` on
-`Euc(1)` (`StandingPotential 0 G`, `1`-weakly convex, locally Lipschitz gradient) and `t = 2 > 1`,
-both `± p₀` lie in `proxSet G 2 0`, `moreauEnv G 2` is non-differentiable at `0`, while
+`Euc(1)` (`StandingPotential 0 G`, `1`-weakly convex, `ConvexOutsideBall 2 G`,
+`IsSuperexponential G`, differentiable with locally Lipschitz gradient) and `t = 2 > 1`, both
+`± p₀` lie in `proxSet G 2 0`, `moreauEnv G 2` is non-differentiable at `0`, while
 `gradient (diffusionPotential G 2 T) 0 = 0` for all `T > 0`. -/
 theorem erratum4_non_differentiable_moreau_and_zero_score :
     let G : Euc(1) → ℝ := fun x ↦ (‖x‖ ^ 2 - 1) ^ 2 / 4
+    let p₀ : Euc(1) := EuclideanSpace.single 0 (1 / √2)
     StandingPotential (0 : Euc(1) → ℝ) G ∧ NonsmoothOptimization.IsWeaklyConvex 1 G ∧
+    ConvexOutsideBall 2 G ∧ IsSuperexponential G ∧
+    (∀ x : Euc(1), HasGradientAt G (gradient G x) x) ∧ LocallyLipschitz (gradient G) ∧
+    p₀ ∈ proxSet G 2 0 ∧ -p₀ ∈ proxSet G 2 0 ∧
     (¬ ∃ g : Euc(1), HasGradientAt (moreauEnv G 2) g 0) ∧
     (∀ T : ℝ, 0 < T → gradient (diffusionPotential G 2 T) 0 = 0) := by
-  intro G
+  intro G p₀
   have hStand : StandingPotential (0 : Euc(1) → ℝ) G := by
     refine ⟨fun _ ↦ le_rfl, fun x ↦ by dsimp [G]; positivity, ?_⟩
     have hdom := (TauCeti.integrable_exp_neg_mul_norm (E := Euc(1)) volume (by norm_num :
@@ -832,7 +893,8 @@ theorem erratum4_non_differentiable_moreau_and_zero_score :
         have h3 : ‖x‖ ^ 2 - 1 ≤ (‖x‖ ^ 2 - 1) ^ 2 := by nlinarith
         linarith
     have hG_bd : (1 / 4 : ℝ) * ‖x‖ - 1 / 2 ≤ G x := by
-      change (1 / 4 : ℝ) * ‖x‖ - 1 / 2 ≤ witnessDoubleWellG x / 4
+      rw [witnessDoubleWellG_def] at hbound
+      dsimp only [G]
       linarith
     calc Real.exp (-G x) ≤ Real.exp (1 / 2 - (1 / 4 : ℝ) * ‖x‖) :=
           Real.exp_le_exp.2 (by linarith)
@@ -847,27 +909,84 @@ theorem erratum4_non_differentiable_moreau_and_zero_score :
       ext x; dsimp only [G]; rw [witnessDoubleWellG_def, smul_eq_mul]; ring
     rw [hid]
     exact h4.smul (by norm_num)
-  refine ⟨hStand, hG_wc, ?_, ?_⟩
+  have hG_conv : ConvexOutsideBall 2 G := by
+    intro x y hx hy a b ha hb hab
+    have h := convexOutsideBall_witnessDoubleWellG hx hy ha hb hab
+    dsimp only [G]
+    rw [witnessDoubleWellG_def, witnessDoubleWellG_def, witnessDoubleWellG_def] at h
+    linarith
+  have hG_hasGrad : ∀ x : Euc(1), HasGradientAt G ((‖x‖ ^ 2 - 1) • x) x := by
+    intro x
+    have hfd := (hasGradientAt_iff_hasFDerivAt.1 (hasGradientAt_witnessDoubleWellG x)).const_smul
+      (1 / 4 : ℝ)
+    rw [hasGradientAt_iff_hasFDerivAt]
+    have hfun : ((1 / 4 : ℝ) • witnessDoubleWellG (d := 1)) = G := by
+      ext y; dsimp [G]; rw [witnessDoubleWellG_def]; ring
+    rw [hfun] at hfd
+    refine hfd.congr_fderiv ?_
+    ext v
+    simp only [smul_apply, smul_eq_mul,
+      InnerProductSpace.toDual_apply_apply, real_inner_smul_left]
+    ring
+  have hG_superexp : IsSuperexponential G := by
+    rcases isSuperexponential_witnessDoubleWellG (d := 1) with
+      ⟨xStar, ρ, Mρ, hmin, hρ, hMρ, hbound⟩
+    refine ⟨xStar, ρ / 4, Mρ, ?_, by positivity, hMρ, fun x hx v hv ↦ ?_⟩
+    · refine isMinOn_univ_iff.2 fun y ↦ ?_
+      have h := isMinOn_univ_iff.1 hmin y
+      dsimp only [G]
+      rw [witnessDoubleWellG_def, witnessDoubleWellG_def] at h
+      linarith
+    · have h4v : (4 : ℝ) • v ∈ regSubdiff (witnessDoubleWellG (d := 1)) x := by
+        rw [regSubdiff_eq_singleton_of_hasGradientAt (hG_hasGrad x), mem_singleton_iff] at hv
+        rw [regSubdiff_eq_singleton_of_hasGradientAt (hasGradientAt_witnessDoubleWellG x),
+          mem_singleton_iff, hv, smul_smul]
+      have hb := hbound x hx ((4 : ℝ) • v) h4v
+      rw [real_inner_smul_left] at hb
+      linarith
+  have hG_grad : ∀ x : Euc(1), HasGradientAt G (gradient G x) x := fun x ↦ by
+    rw [(hG_hasGrad x).gradient]
+    exact hG_hasGrad x
+  have hG_locLip : LocallyLipschitz (gradient G) := by
+    have hG_grad_eq :
+        gradient G = fun x : Euc(1) ↦ (1 / 4 : ℝ) • gradient (witnessDoubleWellG (d := 1)) x := by
+      funext x
+      rw [(hG_hasGrad x).gradient, (hasGradientAt_witnessDoubleWellG x).gradient, smul_smul]
+      have hcoef : (1 / 4 : ℝ) * (4 * (‖x‖ ^ 2 - 1)) = ‖x‖ ^ 2 - 1 := by ring
+      rw [hcoef]
+    rw [hG_grad_eq]
+    intro x
+    rcases locallyLipschitz_gradient_witnessDoubleWellG (d := 1) x with ⟨K, s, hs, hK⟩
+    refine ⟨(1 / 4 : ℝ≥0) * K, s, hs, ?_⟩
+    refine LipschitzOnWith.of_dist_le_mul fun y hy z hz ↦ ?_
+    have hyz := hK.dist_le_mul y hy z hz
+    rw [dist_eq_norm, dist_eq_norm, ← smul_sub, norm_smul, Real.norm_of_nonneg (by norm_num)]
+    rw [dist_eq_norm, dist_eq_norm] at hyz
+    simp only [NNReal.coe_mul, NNReal.coe_div, NNReal.coe_one, NNReal.coe_ofNat]
+    calc (1 / 4 : ℝ) * ‖gradient (witnessDoubleWellG (d := 1)) y -
+          gradient (witnessDoubleWellG (d := 1)) z‖
+        ≤ (1 / 4 : ℝ) * (↑K * ‖y - z‖) := by gcongr
+      _ = (1 / 4 : ℝ) * ↑K * ‖y - z‖ := by ring
+  have hp₀_norm : ‖p₀‖ ^ 2 = 1 / 2 := by
+    simp [p₀, EuclideanSpace.single, PiLp.norm_single, Real.sq_sqrt zero_le_two]
+  have hmin_at : ∀ y : Euc(1),
+      G p₀ + ‖0 - p₀‖ ^ 2 / (2 * (2 : ℝ)) ≤ G y + ‖0 - y‖ ^ 2 / (2 * (2 : ℝ)) := by
+    intro y
+    have hlhs : G p₀ + ‖0 - p₀‖ ^ 2 / (2 * (2 : ℝ)) = 3 / 16 := by
+      dsimp [G]; rw [zero_sub, norm_neg, hp₀_norm]; norm_num
+    have hrhs : G y + ‖0 - y‖ ^ 2 / (2 * (2 : ℝ)) =
+        ((‖y‖ ^ 2 - 1 / 2) ^ 2 + 3 / 4) / 4 := by
+      dsimp [G]; rw [zero_sub, norm_neg]; ring
+    rw [hlhs, hrhs]
+    nlinarith [sq_nonneg (‖y‖ ^ 2 - 1 / 2)]
+  have hp_mem : p₀ ∈ proxSet G 2 0 :=
+    (mem_proxSet_iff (by norm_num : (0 : ℝ) < 2)).2 (isMinOn_univ_iff.2 hmin_at)
+  have hneg_mem : -p₀ ∈ proxSet G 2 0 :=
+    (mem_proxSet_iff (by norm_num : (0 : ℝ) < 2)).2
+      (isMinOn_univ_iff.2 fun y ↦ by
+        simpa [G, zero_sub, norm_neg] using hmin_at y)
+  refine ⟨hStand, hG_wc, hG_conv, hG_superexp, hG_grad, hG_locLip, hp_mem, hneg_mem, ?_, ?_⟩
   · rintro ⟨g, hg⟩
-    let p₀ : Euc(1) := EuclideanSpace.single 0 (1 / √2)
-    have hp₀_norm : ‖p₀‖ ^ 2 = 1 / 2 := by
-      simp [p₀, EuclideanSpace.single, PiLp.norm_single, Real.sq_sqrt zero_le_two]
-    have hmin_at : ∀ y : Euc(1),
-        G p₀ + ‖0 - p₀‖ ^ 2 / (2 * (2 : ℝ)) ≤ G y + ‖0 - y‖ ^ 2 / (2 * (2 : ℝ)) := by
-      intro y
-      have hlhs : G p₀ + ‖0 - p₀‖ ^ 2 / (2 * (2 : ℝ)) = 3 / 16 := by
-        dsimp [G]; rw [zero_sub, norm_neg, hp₀_norm]; norm_num
-      have hrhs : G y + ‖0 - y‖ ^ 2 / (2 * (2 : ℝ)) =
-          ((‖y‖ ^ 2 - 1 / 2) ^ 2 + 3 / 4) / 4 := by
-        dsimp [G]; rw [zero_sub, norm_neg]; ring
-      rw [hlhs, hrhs]
-      nlinarith [sq_nonneg (‖y‖ ^ 2 - 1 / 2)]
-    have hp_mem : p₀ ∈ proxSet G 2 0 :=
-      (mem_proxSet_iff (by norm_num : (0 : ℝ) < 2)).2 (isMinOn_univ_iff.2 hmin_at)
-    have hneg_mem : -p₀ ∈ proxSet G 2 0 :=
-      (mem_proxSet_iff (by norm_num : (0 : ℝ) < 2)).2
-        (isMinOn_univ_iff.2 fun y ↦ by
-          simpa [G, zero_sub, norm_neg] using hmin_at y)
     have h1 := eq_smul_sub_of_hasGradientAt_moreauEnv (fun _ ↦ by dsimp [G]; positivity)
       (by norm_num : (0 : ℝ) < 2) hg hp_mem
     have h2 := eq_smul_sub_of_hasGradientAt_moreauEnv (fun _ ↦ by dsimp [G]; positivity)

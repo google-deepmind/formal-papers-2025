@@ -1,18 +1,20 @@
-# Distributional Surgery for Language Model Activations (`arXiv:2501.15758v1`)
+# Distributional Surgery for Language Model Activations (`arXiv:2501.15758v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical framework and theoretical results from Bao Nguyen,
 Binh Nguyen, Duy Nguyen, and Viet Anh Nguyen, *Distributional Surgery for Language Model
-Activations* (`arXiv:2501.15758v1`, RADIANT).
+Activations* (`arXiv:2501.15758v2`, RADIANT).
 
 ## Formalization Notes
 
 The notes below record a boundary-condition discrepancy observed during the Lean 4 formalization of
 Bao Nguyen, Binh Nguyen, Duy Nguyen, and Viet Anh Nguyen, *Distributional Surgery for Language
-Model Activations* (`arXiv:2501.15758v1`, `acl.tex`).
+Model Activations* (`arXiv:2501.15758v2`, `acl.tex`).
 
 ### 1. Strict vs. Closed Classifier Halfspace in Theorem 1
 
-- **Source location (`arXiv:2501.15758v1`)**:
+- **Source location (`arXiv:2501.15758v2`)**:
   - `acl.tex`, Section 2 (`\label{sec:probe}`, lines 128–137):
     headwise classifier definition assigning desirable label `0` strictly when
     `ϑ_{ℓh} + θ_{ℓh}ᵀ a_{ℓh} < 0`.
@@ -74,14 +76,14 @@ Model Activations* (`arXiv:2501.15758v1`, `acl.tex`).
 - **Title**: *Distributional Surgery for Language Model Activations*
 - **Author(s)**: Bao Nguyen, Binh Nguyen, Duy Nguyen, Viet Anh Nguyen
 - **Copyright**: Copyright © 2025 Bao Nguyen, Binh Nguyen, Duy Nguyen, Viet Anh Nguyen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.15758 (`arXiv:2501.15758v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2501.15758 (`arXiv:2501.15758v2`); arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Exact formalized version**: `arXiv:2501.15758v1` (`acl.tex`,
+- **Exact formalized version**: `arXiv:2501.15758v2` (`acl.tex`,
   lines 1–1060 strictly prior to `\end{document}`).
 - **Theoretical vs. empirical scope**: All formalizable mathematical definitions, constructions,
   analytic properties, optimal transport identities, chance-constrained semidefinite

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yahya Sattar, Yassir Jedra, Maryam Fazel,
    Sarah Dean, "Finite Sample Identification of Partially Observed Bilinear Dynamical Systems",
-   arXiv:2501.07652 (v1), https://arxiv.org/abs/2501.07652. Original paper copyright (c) 2025
+   arXiv:2501.07652 (v2), https://arxiv.org/abs/2501.07652. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import TauCeti.Probability.Independence.DisjointBlocks
 # Covariate Second and Fourth Moment Bounds (Lemma 4, `lemma:hyper_to_moment_cov`)
 
 Formalizes Appendix B.2 (Lemma 4, `lemma:hyper_to_moment_cov`, `main.tex:1742-1983`) of
-`arXiv:2501.07652v1` under standard Lean axioms, building on `InputHypercontractivity`.
+`arXiv:2501.07652v2` under standard Lean axioms, building on `InputHypercontractivity`.
 
 ## Main results
 

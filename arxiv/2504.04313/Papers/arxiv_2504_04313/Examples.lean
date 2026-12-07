@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ivan Z. Feng, "The Math Teaching Atlas:
-   Trails, Anchors, and Compass in Action", arXiv:2504.04313 (v1),
-   https://arxiv.org/abs/2504.04313v1, DOI: https://doi.org/10.5642/jhummath.ZXTF5739. Original
+   Trails, Anchors, and Compass in Action", arXiv:2504.04313 (v3),
+   https://arxiv.org/abs/2504.04313v3, DOI: https://doi.org/10.5642/jhummath.ZXTF5739. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Tactic.FinCases
 
 Worked mathematical examples, concrete route-graph instantiations, and non-vacuity witnesses
 from Ivan Z. Feng, *The Math Teaching Atlas: Trails, Anchors, and Compass in Action*
-(`arXiv:2504.04313v1`), formalized under standard Lean axioms:
+(`arXiv:2504.04313v3`), formalized under standard Lean axioms:
 
 1. **Inequality base-field extension**: `IneqTrail`,
    `elemIneqBase ⊆ advIneqBase`, base-field monotonicity, and strict separation of irreducibility.

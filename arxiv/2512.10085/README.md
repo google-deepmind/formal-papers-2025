@@ -1,5 +1,7 @@
 # Large Deviation Inequalities for Sums of Positive Correlated Variables with Clustering (`arXiv:2512.10085v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Miguel Abadi, *Large Deviation inequalities for sums of positive correlated variables with clustering* (`arXiv:2512.10085v1`, `2021-06-25.tex`).
 
 ## Formalization Notes

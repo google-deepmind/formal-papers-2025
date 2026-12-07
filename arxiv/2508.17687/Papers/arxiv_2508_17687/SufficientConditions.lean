@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexandre Magueresse, Santiago Badia, "A
    convergence framework for energy minimisation of linear self-adjoint elliptic PDEs in
-   nonlinear approximation spaces", arXiv:2508.17687 (v1), https://arxiv.org/abs/2508.17687v1.
+   nonlinear approximation spaces", arXiv:2508.17687 (v2), https://arxiv.org/abs/2508.17687v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 /-!
 # Sufficient Conditions for Energy Regularity, Reduced Regularity, and Directional Convexity
 
-Formalization of `arXiv:2508.17687v1` (§4.4, `4.convergence.tex` lines 313–418; `7.proofs.tex`
+Formalization of `arXiv:2508.17687v2` (§4.4, `4.convergence.tex` lines 313–418; `7.proofs.tex`
 lines 141–245): basis-sum bounds and nonlinear derivatives, Lemma 6 and `3 + 4b => 4a`, Lemma 7
 and `ν`-Hölder regularity of `∇K^red`, and Lemma 8 with curvature
 dominance on Bregman basins. All results hold under standard Lean axioms; `maxConditionBound`

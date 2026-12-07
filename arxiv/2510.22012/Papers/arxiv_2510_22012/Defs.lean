@@ -52,7 +52,7 @@ Jacobian matrix `FinslerGeometry.jacobianMatrix (covidVectorField p) x`.
 
 ## Source correspondence
 
-- `COVID_v2.tex` (`arXiv:2510.22012v2`):
+- `COVID_v2.tex` (`arXiv:2510.22012v1`):
   - Section 1, eq. `(1)` (L63–89): `CovidRates`, `IsEpidemiological`, `totalPop`, `infectionForce`,
     `deceasedRate`, `sum_covidVectorField_eq_neg_deceasedRate`.
   - Section 2, eqs. `(2)`–`(3)` (L96–115): `covidVectorField`.

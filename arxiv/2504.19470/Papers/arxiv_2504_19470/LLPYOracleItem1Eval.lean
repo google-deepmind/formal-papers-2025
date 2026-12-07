@@ -44,14 +44,6 @@ namespace LLPY
 open Cslib.Quantum Cslib.Quantum.GateCode Cslib.Circuits.Boolean Finset
 open scoped BigOperators
 
-noncomputable instance instDecidableMemDualBitCode (n : ℕ)
-    (c : Fin (llpyWordBits n) → ZMod 2) : Decidable (c ∈ dualBitCode n) :=
-  Classical.propDecidable _
-
-noncomputable instance instDecidableMemPrimalBitCode (n : ℕ)
-    (c : Fin (llpyWordBits n) → ZMod 2) : Decidable (c ∈ primalBitCode n) :=
-  Classical.propDecidable _
-
 /-- **Stage 3 & Stage 7**: `llpyStepHadE n` applies the exact `N`-qubit Walsh–Hadamard transform
 to register `E`. -/
 theorem eval_llpyStepHadE_ket (U : QuantumOracle) (n : ℕ) (x : List Bool)
@@ -100,8 +92,10 @@ theorem eval_llpyStep4PrepDual_ket (U : QuantumOracle) {n : ℕ} (hn : 1 ≤ n) 
     (ofOracleCodes (llpyVerifierWidth n) U (llpyStep4PrepDual n)).eval
         (ket (llpyWriteState n x e r (fun _ => false))) =
       (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) ^ (llpyDualK n * llpyT n) •
-        ∑ c ∈ Finset.univ.filter (fun c : Fin (llpyWordBits n) → ZMod 2 => c ∈ dualBitCode n),
+        ∑ c ∈ @Finset.filter _ (fun c : Fin (llpyWordBits n) → ZMod 2 => c ∈ dualBitCode n)
+            (fun _ => Classical.propDecidable _) Finset.univ,
           ket (llpyWriteState n x e r (boolOfZ2Vec n c)) := by
+  classical
   let W := llpyVerifierWidth n
   let d := llpyDualK n * llpyT n
   let N := llpyWordBits n
@@ -577,12 +571,13 @@ theorem eval_llpyStep5CopyCE_ket (U : QuantumOracle) (n : ℕ) (x : List Bool)
 /-- The "bad" Fourier error set `B_n`: words `e` with block weight `≥ 13 n / 25` OR within block
 distance `< 13 n / 25` of some nonzero dual codeword `c' ∈ dualBitCode n \ {0}`. -/
 @[expose] noncomputable def llpyBadSet (n : ℕ) : Finset (Fin (llpyWordBits n) → Bool) :=
-  Finset.univ.filter fun e =>
+  @Finset.filter _ (fun e : Fin (llpyWordBits n) → Bool =>
     13 * n ≤ 25 * (Finset.univ.filter fun i : Fin n => llpyBlockOfWord n e i ≠
       fun _ => false).card ∨
     ∃ c' : Fin (llpyWordBits n) → ZMod 2, c' ∈ dualBitCode n ∧ c' ≠ 0 ∧
       25 * (Finset.univ.filter fun i : Fin n =>
-        llpyBlockOfWord n e i ≠ llpyBlockOfWord n (boolOfZ2Vec n c') i).card < 13 * n
+        llpyBlockOfWord n e i ≠ llpyBlockOfWord n (boolOfZ2Vec n c') i).card < 13 * n)
+    (fun _ => Classical.propDecidable _) Finset.univ
 
 theorem mem_llpyBadSet_iff {n : ℕ} {e : Fin (llpyWordBits n) → Bool} :
     e ∈ llpyBadSet n ↔
@@ -1024,9 +1019,12 @@ theorem eval_llpyStep8Check_ket_accept {O : ClassicalOracle} {n : ℕ} (x : List
 /-- Exact character-orthogonality / Poisson summation sum over `dualBitCode n`:
 `∑_{c ∈ C^⊥} (-1)^{v · c} = |C^⊥|` if `v ∈ C`, and `0` otherwise. -/
 theorem sum_sign_dualBitCode {n : ℕ} (hn : 1 ≤ n) (v : Fin (llpyWordBits n) → Bool) :
-    (∑ c ∈ Finset.univ.filter (fun c : Fin (llpyWordBits n) → ZMod 2 => c ∈ dualBitCode n),
+    (∑ c ∈ @Finset.filter _ (fun c : Fin (llpyWordBits n) → ZMod 2 => c ∈ dualBitCode n)
+          (fun _ => Classical.propDecidable _) Finset.univ,
         (-1 : ℂ) ^ bitDot v (boolOfZ2Vec n c)) =
-      if z2VecOfBool n v ∈ primalBitCode n then ((2 : ℝ) ^ (llpyDualK n * llpyT n) : ℂ) else 0 := by
+      @ite _ (z2VecOfBool n v ∈ primalBitCode n) (Classical.propDecidable _)
+        ((2 : ℝ) ^ (llpyDualK n * llpyT n) : ℂ) 0 := by
+  classical
   let d := llpyDualK n * llpyT n
   let N := llpyWordBits n
   have hdual_eq := dualBitCode_eq_euclideanDual hn
@@ -1034,9 +1032,13 @@ theorem sum_sign_dualBitCode {n : ℕ} (hn : 1 ≤ n) (v : Fin (llpyWordBits n) 
   obtain ⟨_, _, _, _, _, hinj, hiff⟩ := llpyDualGenRref_spec hn
   let genMap : (Fin d → ZMod 2) → (Fin N → ZMod 2) := fun u col =>
     ∑ row : Fin d, u row * bitToZ2 ((llpyDualGenRref n).1.getD (row.1 * N + col.1) false)
-  have hcard : (Finset.univ.filter fun c : Fin N → ZMod 2 => c ∈ dualBitCode n).card = 2 ^ d := by
-    have hbij : (Finset.univ.filter fun c : Fin N → ZMod 2 => c ∈ dualBitCode n).card =
-        (Finset.univ : Finset (Fin d → ZMod 2)).card :=
+  have hcard :
+      (@Finset.filter _ (fun c : Fin N → ZMod 2 => c ∈ dualBitCode n)
+          (fun _ => Classical.propDecidable _) Finset.univ).card = 2 ^ d := by
+    have hbij :
+        (@Finset.filter _ (fun c : Fin N → ZMod 2 => c ∈ dualBitCode n)
+            (fun _ => Classical.propDecidable _) Finset.univ).card =
+          (Finset.univ : Finset (Fin d → ZMod 2)).card :=
       (Finset.card_bij (fun u _ => genMap u)
         (fun u _ => Finset.mem_filter.mpr ⟨Finset.mem_univ _, (hiff (genMap u)).mpr ⟨u, rfl⟩⟩)
         (fun _ _ _ _ h => hinj h)
@@ -1046,8 +1048,10 @@ theorem sum_sign_dualBitCode {n : ℕ} (hn : 1 ≤ n) (v : Fin (llpyWordBits n) 
     rw [hbij]; simp
   by_cases hv : z2VecOfBool n v ∈ primalBitCode n
   · rw [ite_eq_left hv]
-    have h1 : ∀ c ∈ Finset.univ.filter (fun c : Fin N → ZMod 2 => c ∈ dualBitCode n),
-        (-1 : ℂ) ^ bitDot v (boolOfZ2Vec n c) = 1 := by
+    have h1 :
+        ∀ c ∈ @Finset.filter _ (fun c : Fin N → ZMod 2 => c ∈ dualBitCode n)
+            (fun _ => Classical.propDecidable _) Finset.univ,
+          (-1 : ℂ) ^ bitDot v (boolOfZ2Vec n c) = 1 := by
       intro c hc
       have hcm : c ∈ Submodule.euclideanDual (primalBitCode n) :=
         hdual_eq ▸ (Finset.mem_filter.mp hc).2
@@ -1070,12 +1074,13 @@ theorem sum_sign_dualBitCode {n : ℕ} (hn : 1 ≤ n) (v : Fin (llpyWordBits n) 
       have heq : (fun k => bitToZ2 (boolOfZ2Vec n c₀ k)) = c₀ := by
         funext k; simp [boolOfZ2Vec_apply]
       rwa [heq]
-    set S := Finset.univ.filter fun c : Fin N → ZMod 2 => c ∈ dualBitCode n
+    set S := @Finset.filter _ (fun c : Fin N → ZMod 2 => c ∈ dualBitCode n)
+      (fun _ => Classical.propDecidable _) Finset.univ
     have hneg_sum : (∑ c ∈ S, (-1 : ℂ) ^ bitDot v (boolOfZ2Vec n c)) =
         -(∑ c ∈ S, (-1 : ℂ) ^ bitDot v (boolOfZ2Vec n c)) := by
       have hshift : (∑ c ∈ S, (-1 : ℂ) ^ bitDot v (boolOfZ2Vec n c)) =
           ∑ c ∈ S, (-1 : ℂ) ^ bitDot v (boolOfZ2Vec n (c + c₀)) :=
-        (Finset.sum_bij (fun c _ => c + c₀)
+        (Finset.sum_bij (s := S) (t := S) (fun c _ => c + c₀)
           (fun c hc => Finset.mem_filter.mpr
             ⟨Finset.mem_univ _, Submodule.add_mem _ (Finset.mem_filter.mp hc).2 hc₀⟩)
           (fun c₁ _ c₂ _ h => add_right_cancel h)

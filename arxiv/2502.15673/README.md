@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2502.15673`: Blow-Up Rate of Solution to Generalised Blasius Equation
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free, standard Lean axioms Lean 4 (`v4.36.0`, `module` system) formalization of:
 
 > **Guillaume Blanc and Alice Contat**, *Blow-up rate of solution to generalised Blasius equation*,
@@ -22,7 +24,7 @@ prose are handled directly in the Lean proofs:
 - **Title**: *Blow-up rate of solution to generalised Blasius equation*
 - **Author(s)**: Guillaume Blanc, Alice Contat
 - **Copyright**: Copyright © 2025 Guillaume Blanc, Alice Contat (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.15673 (`arXiv:2502.15673`)
+- **Source**: https://arxiv.org/abs/2502.15673 (`arXiv:2502.15673v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

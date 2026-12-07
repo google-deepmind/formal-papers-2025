@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abdelhamid Moussaoui, "Novel Perturbed
    b-Metric and Perturbed Extended b-Metric Spaces with Banach-Type Fixed Point Theorem",
-   arXiv:2512.21341v2, https://arxiv.org/abs/2512.21341v2. Original paper copyright (c) 2025 the
+   arXiv:2512.21341v1, https://arxiv.org/abs/2512.21341v1. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.Tactic
 
 This module formalizes the foundational definitions, reductions, continuity properties, and
 multi-point extensions introduced in Abdelhamid Moussaoui, *Novel Perturbed b-Metric and
-Perturbed Extended b-Metric Spaces with Banach-Type Fixed Point Theorem* (`arXiv:2512.21341v2`),
+Perturbed Extended b-Metric Spaces with Banach-Type Fixed Point Theorem* (`arXiv:2512.21341v1`),
 built directly over the canonical `BMetric`, `PaperLib.PerturbedMetric`, and `PaperLib.SbMetric`
 predicates in `PaperLib`:
 

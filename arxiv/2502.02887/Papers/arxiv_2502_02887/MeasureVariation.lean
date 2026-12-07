@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Samir M. Perlaza, Gaetan Bisson,
    "Variations on the Expectation due to Changes in the Probability Measure", arXiv:2502.02887
-   (v1), https://arxiv.org/abs/2502.02887v1. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2502.02887v2. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 # Closed-Form Representations of Pointwise Expectation Variations
 
 This module formalizes Section 3 of Samir M. Perlaza and Gaetan Bisson,
-*"Variations on the Expectation due to Changes in the Probability Measure"* (`arXiv:2502.02887v1`),
+*"Variations on the Expectation due to Changes in the Probability Measure"* (`arXiv:2502.02887v2`),
 proving the general four-divergence characterization of $\mathsf{G}_h(x, P_1, P_2)$ (Theorem 4),
 the three-divergence specializations when $P_1 \ll P_2$ or $P_2 \ll P_1$ (Corollary 5), the
 repaired convex-combination reference measure $Q_\alpha = \alpha P_1 + (1 - \alpha) P_2$ for
@@ -71,7 +71,7 @@ counting-measure discrete entropy (bridged to canonical `InformationTheory.shann
 
 ## Source correspondence
 
-* `V2-PerlazaBisson-Arxiv.tex` (`arXiv:2502.02887v1`), Section 3:
+* `V2-PerlazaBisson-Arxiv.tex` (`arXiv:2502.02887v2`), Section 3:
   Theorem 4 (`\label{TheoremDecember15at12h11in2024Nice}`,
   Eq. (22) `\label{EqDecember15at12h03in2024Nice}`),
   Corollary 5 (`\label{CorollaryDecember17at16h17n2024BusFromSophiaToNice}`,

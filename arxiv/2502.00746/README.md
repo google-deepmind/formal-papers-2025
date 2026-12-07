@@ -1,5 +1,7 @@
 # The Hartman-Stampacchia Theorem and the Maximum Displacements of Nonvanishing Continuous Vector-Valued Functions (`arXiv:2502.00746`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Nguyen Nang Thieu and Nguyen Dong Yen**, *"The Hartman-Stampacchia Theorem and the Maximum Displacements of Nonvanishing Continuous Vector-Valued Functions"*, `arXiv:2502.00746v1` (2 February 2025).
 
 ## Formalization Notes

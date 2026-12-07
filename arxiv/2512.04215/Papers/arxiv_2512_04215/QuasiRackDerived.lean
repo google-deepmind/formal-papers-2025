@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marzia Mazzotta, Paola Stefanelli,
    Magdalena Wiertel, "Quasi racks, quasi bijective and quasi non-degenerate set-theoretic
-   solutions of the Yang-Baxter equation", arXiv:2512.04215 (v1),
+   solutions of the Yang-Baxter equation", arXiv:2512.04215 (v2),
    https://arxiv.org/abs/2512.04215, DOI: https://doi.org/10.1142/s0219498827501982. Original
    paper copyright (c) 2026 Marzia Mazzotta, Paola Stefanelli, Magdalena Wiertel, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -18,7 +18,7 @@ public import Papers.arxiv_2512_04215.QuasiRackExamples
 
 This module formalizes Section 2, Part 2a (lines 836–1115) of Mazzotta, Stefanelli, and Wiertel,
 *Quasi racks, quasi bijective and quasi non-degenerate set-theoretic solutions of the Yang--Baxter
-equation* (`arXiv:2512.04215v1`).
+equation* (`arXiv:2512.04215v2`).
 
 ## Main declarations
 
@@ -47,19 +47,19 @@ equation* (`arXiv:2512.04215v1`).
 
 ## Source correspondence
 
-- `arXiv:2512.04215v1`, Section 2 (lines 836–1115):
-  - Theorem 2.15 (`\label{teo-request0}`, lines 836–872):
+- `arXiv:2512.04215v2`, Section 2 (lines 836–1115):
+  - Theorem 2.15 (lines 836–872):
     `QuasiRack.leftMul_leftMulIdem_of_condStar`,
     `QuasiRack.isYBESolution_derivedMap_of_condStar`,
     `QuasiRack.isQuasiNondegenerate_derivedMap_of_condStar`.
-  - Theorem 2.16 (`\label{teo-request}`, lines 933–1038):
+  - Theorem 2.16 (lines 933–1038):
     `QuasiRack.isYBESolution_derivedMap_of_condDoubleStar`,
     `QuasiRack.isQuasiNondegenerate_derivedMap_of_condDoubleStar`.
-  - Corollary 2.17 (`\label{cor-request}`, lines 1049–1058):
+  - Corollary 2.17 (lines 1049–1058):
     `QuasiRack.condDoubleStar_of_condTripleStar`,
     `QuasiRack.isYBESolution_derivedMap_of_condTripleStar`,
     `QuasiRack.isQuasiNondegenerate_derivedMap_of_condTripleStar`.
-  - Remarks 2.18 (`\label{rem-ex-astastast-noast}`, lines 1063–1071):
+  - Remarks 2.18 (lines 1063–1071):
     `CliffordDeformedQuasiRack.condStar`, `CliffordDeformedQuasiRack.condDoubleStar`,
     `isCliffordSemigroup_infSemigroup`, `not_condTripleStar_deformed_infSemigroup_bool`,
     `exists_condStar_and_condDoubleStar_not_condTripleStar`, `Rem218Two`,
@@ -107,7 +107,7 @@ private lemma idem_act_eq_act (x y z : X) :
     leftMulIdem x (y ◃ z) = leftMulIdem (y ◃ x) (y ◃ z) :=
   congrFun (leftMulIdem_comp_leftMul_eq_act x y) z
 
-/-- Helper identity `\label{cons0}` (line 847): under ($\ast$), $L_{L_x^0(y)} = L_x^0 \circ L_y$. -/
+/-- Helper identity (3) (line 847): under ($\ast$), $L_{L_x^0(y)} = L_x^0 \circ L_y$. -/
 theorem leftMul_leftMulIdem_of_condStar (h : CondStar X) (x y : X) :
     Shelf.leftMul (leftMulIdem x y) = leftMulIdem x ∘ Shelf.leftMul y := by
   have hstar := (condStar_iff X).mp h x (QuasiRack.leftMulInv x y)

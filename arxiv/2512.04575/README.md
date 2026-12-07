@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2512.04575`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the theoretical results from Ting Li, Deren Han, Tanxing Wang, and Xingju Cai, *"Research on the descent direction of prediction correction algorithms for pseudo-convex/convex optimization problems"* (`arXiv:2512.04575v1`; *Journal of Nonlinear and Convex Analysis*, Vol. 27, No. 9, 2187–2202, 2026), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

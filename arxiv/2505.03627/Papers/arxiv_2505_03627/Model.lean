@@ -172,20 +172,20 @@ variable {P S M V : Type*}
 
 @[simp]
 theorem actionEnabled_tick (s : TaskState P S M V) (p : P) :
-    s.ActionEnabled (.tick p) ↔ p ∉ s.crashed := Iff.rfl
+    s.ActionEnabled (.tick p) ↔ p ∉ s.crashed := by rfl
 
 @[simp]
 theorem actionEnabled_crash (s : TaskState P S M V) (p : P) :
-    s.ActionEnabled (.crash p) ↔ p ∉ s.crashed := Iff.rfl
+    s.ActionEnabled (.crash p) ↔ p ∉ s.crashed := by rfl
 
 theorem actionEnabled_deliver (s : TaskState P S M V) (id : ℕ) :
     s.ActionEnabled (.deliver id) ↔
-      ∃ pkt, s.sent[id]? = some pkt ∧ id ∉ s.delivered ∧ pkt.pkt.dest ∉ s.crashed := Iff.rfl
+      ∃ pkt, s.sent[id]? = some pkt ∧ id ∉ s.delivered ∧ pkt.pkt.dest ∉ s.crashed := by rfl
 
 theorem applyOut_sent_prefix [DecidableEq P] (p : P) (t : ℕ) (out : StepOut P S M V)
     (s : TaskState P S M V) :
     s.sent <+: (s.applyOut p t out).sent :=
-  List.prefix_append _ _
+  List.prefix_append s.sent (mkTimedPackets p t out.outgoing)
 
 end TaskState
 
@@ -253,12 +253,12 @@ theorem stepAction_deliver_some [DecidableEq P] {t : ℕ} {s : TaskState P S M V
 
 @[simp]
 theorem listEnabled_nil [DecidableEq P] (t : ℕ) (s : TaskState P S M V) :
-    π.ListEnabled t s [] ↔ True := Iff.rfl
+    π.ListEnabled t s [] ↔ True := by rfl
 
 theorem listEnabled_cons [DecidableEq P] (t : ℕ) (s : TaskState P S M V) (a : TaskAction P)
     (rest : List (TaskAction P)) :
     π.ListEnabled t s (a :: rest) ↔
-      s.ActionEnabled a ∧ π.ListEnabled t (π.stepAction t s a) rest := Iff.rfl
+      s.ActionEnabled a ∧ π.ListEnabled t (π.stepAction t s a) rest := by rfl
 
 theorem stepList_nil [DecidableEq P] (t : ℕ) (s : TaskState P S M V) :
     π.stepList t s [] = s := rfl
@@ -269,8 +269,10 @@ theorem stepList_cons [DecidableEq P] (t : ℕ) (s : TaskState P S M V) (a : Tas
 
 theorem stepList_append [DecidableEq P] (t : ℕ) (s : TaskState P S M V)
     (xs ys : List (TaskAction P)) :
-    π.stepList t s (xs ++ ys) = π.stepList t (π.stepList t s xs) ys :=
-  List.foldl_append
+    π.stepList t s (xs ++ ys) = π.stepList t (π.stepList t s xs) ys := by
+  induction xs generalizing s with
+  | nil => rfl
+  | cons _ _ ih => exact ih _
 
 theorem listEnabled_append [DecidableEq P] {t : ℕ} {s : TaskState P S M V}
     {xs ys : List (TaskAction P)} :
@@ -397,28 +399,28 @@ theorem stateBefore_sent_prefix_mono (π : TaskProtocol P V S M) (r : TaskRun P 
     (r.stateBefore π t₁).sent <+: (r.stateBefore π t₂).sent := by
   induction h with
   | refl => exact List.prefix_refl _
-  | step _ ih => exact ih.trans (π.stepList_sent_prefix _ _ _)
+  | step _ ih => exact ih.trans (π.stepList_sent_prefix _ (r.stateBefore π _) (r.events _))
 
 theorem stateBefore_delivered_mono (π : TaskProtocol P V S M) (r : TaskRun P V)
     {t₁ t₂ : ℕ} (h : t₁ ≤ t₂) :
     (r.stateBefore π t₁).delivered ⊆ (r.stateBefore π t₂).delivered := by
   induction h with
   | refl => exact Finset.Subset.refl _
-  | step _ ih => exact ih.trans (π.stepList_delivered_subset _ _ _)
+  | step _ ih => exact ih.trans (π.stepList_delivered_subset _ (r.stateBefore π _) (r.events _))
 
 theorem stateBefore_crashed_mono (π : TaskProtocol P V S M) (r : TaskRun P V)
     {t₁ t₂ : ℕ} (h : t₁ ≤ t₂) :
     (r.stateBefore π t₁).crashed ⊆ (r.stateBefore π t₂).crashed := by
   induction h with
   | refl => exact Finset.Subset.refl _
-  | step _ ih => exact ih.trans (π.stepList_crashed_subset _ _ _)
+  | step _ ih => exact ih.trans (π.stepList_crashed_subset _ (r.stateBefore π _) (r.events _))
 
 theorem stateBefore_decisions_prefix_mono (π : TaskProtocol P V S M) (r : TaskRun P V)
     {t₁ t₂ : ℕ} (h : t₁ ≤ t₂) :
     (r.stateBefore π t₁).decisions <+: (r.stateBefore π t₂).decisions := by
   induction h with
   | refl => exact List.prefix_refl _
-  | step _ ih => exact ih.trans (π.stepList_decisions_prefix _ _ _)
+  | step _ ih => exact ih.trans (π.stepList_decisions_prefix _ (r.stateBefore π _) (r.events _))
 
 /-- The monotone `Cslib.Distributed.FailureDetectors.FailurePattern` induced by task run `r`,
 recording the crashed processes immediately after each timestamp `t`. -/
@@ -436,25 +438,23 @@ def Correct (π : TaskProtocol P V S M) (r : TaskRun P V) : Set P :=
 
 /-- The `Correct` set of `r.failurePattern π` equals `r.Correct π`. -/
 theorem failurePattern_correct_eq (π : TaskProtocol P V S M) (r : TaskRun P V) :
-    (r.failurePattern π).Correct = r.Correct π := by
-  rfl
+    (r.failurePattern π).Correct = r.Correct π := by rfl
 
 /-- The `Crashed` set of `r.failurePattern π` equals `r.Faulty π`. -/
 theorem failurePattern_crashed_eq (π : TaskProtocol P V S M) (r : TaskRun P V) :
-    (r.failurePattern π).Crashed = r.Faulty π := by
-  rfl
+    (r.failurePattern π).Crashed = r.Faulty π := by rfl
 
 theorem mem_faulty_iff (π : TaskProtocol P V S M) (r : TaskRun P V) (p : P) :
-    p ∈ r.Faulty π ↔ ∃ t, p ∈ (r.stateAfter π t).crashed := by
-  simp only [Faulty, failurePattern, FailurePattern.mem_crashed_iff, FailurePattern.ofSucc]
+    p ∈ r.Faulty π ↔ ∃ t, p ∈ (r.stateAfter π t).crashed :=
+  FailurePattern.mem_crashed_iff (r.failurePattern π) p
 
 theorem mem_correct_iff (π : TaskProtocol P V S M) (r : TaskRun P V) (p : P) :
-    p ∈ r.Correct π ↔ ∀ t, p ∉ (r.stateAfter π t).crashed := by
-  simp only [Correct, failurePattern, FailurePattern.mem_correct_iff, FailurePattern.ofSucc]
+    p ∈ r.Correct π ↔ ∀ t, p ∉ (r.stateAfter π t).crashed :=
+  FailurePattern.mem_correct_iff (r.failurePattern π) p
 
 theorem not_mem_faulty_iff_mem_correct (π : TaskProtocol P V S M) (r : TaskRun P V) (p : P) :
     p ∉ r.Faulty π ↔ p ∈ r.Correct π := by
-  rw [mem_faulty_iff, mem_correct_iff]
+  rw [mem_faulty_iff π r p, mem_correct_iff π r p]
   push Not
   rfl
 
@@ -521,7 +521,7 @@ value by time `2Δ` (specifically, after all round-2 messages are delivered at `
 
 theorem isTwoStepDeciding_iff (π : TaskProtocol P V S M) (Δ : ℕ) (p : P) (v : V)
     (r : TaskRun P V) :
-    r.IsTwoStepDeciding π Δ p v ↔ (p, v) ∈ (r.stateAfter π (2 * Δ)).decisions := Iff.rfl
+    r.IsTwoStepDeciding π Δ p v ↔ (p, v) ∈ (r.stateAfter π (2 * Δ)).decisions := by rfl
 
 end TaskRun
 
@@ -872,8 +872,10 @@ theorem stepList_cons [DecidableEq P] (t : ℕ) (s : ObjectState P S M V) (a : O
 
 theorem stepList_append [DecidableEq P] (t : ℕ) (s : ObjectState P S M V)
     (xs ys : List (ObjectAction P V)) :
-    π.stepList t s (xs ++ ys) = π.stepList t (π.stepList t s xs) ys :=
-  List.foldl_append
+    π.stepList t s (xs ++ ys) = π.stepList t (π.stepList t s xs) ys := by
+  induction xs generalizing s with
+  | nil => rfl
+  | cons _ _ ih => exact ih _
 
 theorem listEnabled_append [DecidableEq P] {t : ℕ} {s : ObjectState P S M V}
     {xs ys : List (ObjectAction P V)} :
@@ -1168,10 +1170,10 @@ structure IsEFaultySync (π : ObjectProtocol P V S M) (Δ : ℕ) (E : Finset P)
   ∃ v : V, (r.stateAfter π (2 * Δ)).returned p = some v
 
 /-- Predicate asserting that in run `r`, process `p` is the only process to invoke `propose`,
-invoking `propose(v)` at `t = 0` (the beginning of the first round). -/
+invoking `propose(v)` at some timestamp. -/
 @[expose] def OnlyProposes (p : P) (v : V) (r : ObjectRun P V) : Prop :=
-  .propose p v ∈ r.events 0 ∧
-    ∀ t q w, .propose q w ∈ r.events t → t = 0 ∧ q = p ∧ w = v
+  (∃ t, .propose p v ∈ r.events t) ∧
+    ∀ t q w, .propose q w ∈ r.events t → q = p ∧ w = v
 
 /-- Predicate asserting that in run `r`, all processes in `Π \ E` invoke `propose(v)` at `t = 0`
 (the beginning of the first round), and no other `propose` invocations occur. -/

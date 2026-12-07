@@ -1,7 +1,9 @@
 # Efficient Iterative Techniques for Solving Tensor Problems with the T-Product
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the preprint *Efficient iterative techniques for solving tensor problems
-with the T-product* (`arXiv:2504.17861`) under standard Lean axioms (`propext`,
+with the T-product* (`arXiv:2504.17861v1`) under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -9,18 +11,17 @@ with the T-product* (`arXiv:2504.17861`) under standard Lean axioms (`propext`,
 The notes below record a statement discrepancy encountered when formalizing
 Malihe Nobakht Kooshkghazi, Salman Ahmadi-Asl, and Hamidreza Afshin,
 *Efficient iterative techniques for solving tensor problems with the T-product*,
-`arXiv:2504.17861` (`Revised-Final.tex`, staged with publication
-date `2026-09-18` in `SOURCE_LICENSE.txt`, without an explicit `vN` version tag). It cites the
-exact compiled TeX location, provides a Lean counterexample on non-degenerate multi-slice
-third-order tensors satisfying all standing assumptions, and points to the amended theorems.
+`arXiv:2504.17861v1` (`Revised-Final.tex`). It cites the exact compiled TeX location, provides a
+Lean counterexample on non-degenerate multi-slice third-order tensors satisfying all standing
+assumptions, and points to the amended theorems.
 
 ---
 
 ### 1. Finite Termination vs. Infinite Nonzero Indexing in Section 3 (Theorem 3.4 and Definition 2.15)
 
-- **Source location**: `Revised-Final.tex` (`arXiv:2504.17861`), Section 2, Definition 2.15
-  (lines 344–346) and Section 3, Theorem 3.4 (unlabelled `\begin{theorem}`, lines 500–502; note that
-  definitions, lemmas, and theorems share a single per-section counter in `Revised-Final.tex`).
+- **Source location**: `Revised-Final.tex` (`arXiv:2504.17861v1`), Section 2, Definition 2.15
+  (lines 304–306) and Section 3, Theorem 3.4 (lines 460–462; note that definitions, lemmas,
+  remarks, corollaries, and theorems share a single per-section counter in `Revised-Final.tex`).
 - **Note**: Definition 2.15 defines an *orthogonal tensor sequence* $\{R_k\}$ and a
   *$C$-orthogonal tensor sequence* $\{P_k\}$ as *non-zero* sequences indexed by $k = 1, 2, \dots$
   satisfying $\langle R_s, R_l \rangle = 0$ and $\langle C \star P_s, P_l \rangle = 0$ for all
@@ -61,7 +62,7 @@ third-order tensors satisfying all standing assumptions, and points to the amend
 - **Title**: *Efficient iterative techniques for solving tensor problems with the T-product*
 - **Author(s)**: Malihe Nobakht Kooshkghazi, Salman Ahmadi-Asl, Hamidreza Afshin
 - **Copyright**: Copyright © 2026 Malihe Nobakht Kooshkghazi, Salman Ahmadi-Asl, Hamidreza Afshin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.17861 (`arXiv:2504.17861`, formalized from `Revised-Final.tex`, staged with publication date `2026-09-18` in `SOURCE_LICENSE.txt` without an explicit `vN` version suffix); arXiv math.NA (2026)
+- **Source**: https://arxiv.org/abs/2504.17861 (`arXiv:2504.17861v1`, formalized from `Revised-Final.tex`); arXiv math.NA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -120,4 +121,3 @@ theorems in `## Formalization Notes`.
 | `Papers/arxiv_2504_17861/TensorStructures.lean` | Section 2 (part 2) | `tTranspose`, `tTrace`, `firstSliceTrace`, `tIdentity`, `IsTInvertible`, `inner_eq_inv_n3_bdiag_fft3Real`, `inner_eq_firstSliceTrace`, `IsTSymmPosDef`, `IsTSymmPosDef.firstSliceTrace_quad_nonneg`, `IsTSymmPosDef.isTInvertible`, `card_le_of_isFiniteOrthogonalTensorSeq` |
 | `Papers/arxiv_2504_17861/SymmetricPosDef.lean` | Section 3 | `tDirectionalDeriv`, `tDirectionalDeriv_spdQuadMap`, `tProd_eq_iff_isMin_spdQuadMap`, `algo1Iter`, `algo1Iter_isPairwiseOrthogonal`, `algo1Iter_isFiniteOrthogonal_of_R_ne_zero`, `algo1Iter_converges_at_most_dim`, `benchmark_spd_2x2x3` |
 | `Papers/arxiv_2504_17861/ConsistentLeastSquares.lean` | Sections 4–6 | `algo2Iter`, `algo2Iter_inner_R_succ`, `algo2Iter_firstSliceTrace_sub_Q`, `algo2Iter_orthog_of_consistent`, `algo2Iter_converges_consistent`, `inconsistent_iff_exists_R_ne_zero_and_Q_eq_zero`, `algo2Iter_minimal_frobenius_norm`, `isTLeastSquaresSol_iff_normal_eq`, `algo3Iter_converges_leastSquares`, `algo3Iter_minimal_frobenius_leastSquares`, `tensorPSNR`, `benchmark_consistent_minNorm_2x3x3`, `benchmark_inconsistent_leastSquares_3x2x3` |
-| `Papers/arxiv_2504_17861.lean` | Umbrella | Re-exports all modules for `arXiv:2504.17861` |

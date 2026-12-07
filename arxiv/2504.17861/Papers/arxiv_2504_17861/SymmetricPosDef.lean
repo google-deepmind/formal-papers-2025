@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Malihe Nobakht Kooshkghazi, Salman
    Ahmadi-Asl, Hamidreza Afshin, "Efficient iterative techniques for solving tensor problems
-   with the T-product", arXiv:2504.17861, https://arxiv.org/abs/2504.17861. Original paper
+   with the T-product", arXiv:2504.17861v1, https://arxiv.org/abs/2504.17861. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Calculus.Deriv.Slope
 # T-Symmetric Positive Definite Tensor Equations and Conjugate Gradient Iteration
 
 Section 3 of *Efficient iterative techniques for solving tensor problems with the T-product*
-(`arXiv:2504.17861`), formalizing the first-frontal-slice trace objective and right-hand
+(`arXiv:2504.17861v1`), formalizing the first-frontal-slice trace objective and right-hand
 directional derivative on third-order tensors, the quadratic variational characterization of
 `C ⋆ X = D` for T-symmetric positive definite `C`, the tensor conjugate gradient algorithm
 (Algorithm 2) with exact 1D line-search minimization and descent properties, the Hestenes–Stiefel
@@ -47,40 +47,40 @@ multi-slice non-diagonal T-SPD benchmarks under standard Lean axioms.
 ## Source correspondence
 
 - `Revised-Final.tex`:
-  - Section 3, Definition 3.1 (`\label{m3}`, lines 352–357): `firstSliceObj`,
+  - Section 3, Definition 3.1 (lines 312–317): `firstSliceObj`,
     `tDirectionalDeriv`, `hasDerivWithinAt_firstSliceObj_iff_tendsto`,
     `tDirectionalDeriv_eq_of_hasDerivWithinAt`, `tDirectionalDeriv_eq_of_tendsto`.
-  - Section 3, Lemma 3.2 (`\label{m6}`, lines 358–383): `spdQuadMap`, `spdQuadMap_add_smul`,
+  - Section 3, Lemma 3.2 (lines 318–343): `spdQuadMap`, `spdQuadMap_add_smul`,
     `tendsto_slope_spdQuadMap`, `tDirectionalDeriv_spdQuadMap_of_isTSymmetric`,
     `tDirectionalDeriv_spdQuadMap`, `tDirectionalDeriv_spdQuadMap_eq_frontalSlice_zero_trace`.
-  - Section 3, Lemma 3.3 (`\label{m5}`, Eq. `\label{m4}`, lines 384–424):
+  - Section 3, Lemma 3.3 (Eq. (3.1), lines 344–384):
     `spdQuadMap_sub_of_tProd_eq`, `firstSliceObj_spdQuadMap_sub_of_tProd_eq`,
     `tProd_eq_iff_isMin_spdQuadMap`, `tProd_eq_iff_isMin_spdQuadMap_frontalSlice_zero`,
     `firstSliceObj_spdQuadMap_lt_of_ne`.
-  - Section 3, Algorithm 2 (`\label{algo1}`, lines 425–499 & 549–555): `Algo1State`,
+  - Section 3, Algorithm 2 (lines 438–459 & 509–515): `Algo1State`,
     `algo1StepSize`, `algo1ConjCoeff`, `algo1Init`, `algo1Step`, `algo1Iter`,
     `algo1StepSize_isMin_spdQuadMap`, `tDirectionalDeriv_spdQuadMap_algo1Iter`,
     `algo1Iter_X_succ_eq_norm_sq`.
-  - Section 3, Theorem 3.4 & Eqs.– (lines 500–548):
+  - Section 3, Theorem 3.4 & Eq. (3.3) (lines 460–508):
     `algo1Iter_P_mem_span_R`, `algo1Iter_firstSliceTrace_P_R`,
     `algo1Iter_isPairwiseOrthogonal`, `algo1Iter_isFiniteOrthogonal_of_R_ne_zero`,
     `algo1Iter_converges_at_most_dim`.
 
 ## Formalization Notes
 
-- In `arXiv:2504.17861`, Theorem 3.4 (lines 500–502) indexes the sequences `{R_k}_{k=1}^∞` and
-  `{P_k}_{k=1}^∞` over all positive integers while Section 2 (lines 344–346) defines orthogonal and
-  `C`-orthogonal tensor sequences to consist of nonzero tensors. Because `ℝ^{n × l × n₃}` has
-  finite dimension `n * l * n₃`, no infinite sequence of nonzero pairwise orthogonal (or
-  `C`-orthogonal) tensors exists (`errata_thm34_counterexample`), and for `X₁ = C⁻¹ ⋆ D` all
-  residuals vanish from the initial step. The inductive proof in lines 503–548 establishes
-  unconditional pairwise orthogonality on `ℕ` (`algo1Iter_isPairwiseOrthogonal`) and nonzero
-  orthogonality on every active prefix before termination
+- In `arXiv:2504.17861v1`, Theorem 3.4 (lines 460–462) indexes the sequences `{R_k}_{k=1}^∞` and
+  `{P_k}_{k=1}^∞` over all positive integers while Section 2, Definition 2.15 (lines 304–306)
+  defines orthogonal and `C`-orthogonal tensor sequences to consist of nonzero tensors. Because
+  `ℝ^{n × l × n₃}` has finite dimension `n * l * n₃`, no infinite sequence of nonzero pairwise
+  orthogonal (or `C`-orthogonal) tensors exists (`errata_thm34_counterexample`), and for
+  `X₁ = C⁻¹ ⋆ D` all residuals vanish from the initial step. The inductive proof in lines 463–508
+  establishes unconditional pairwise orthogonality on `ℕ` (`algo1Iter_isPairwiseOrthogonal`) and
+  nonzero orthogonality on every active prefix before termination
   (`algo1Iter_isFiniteOrthogonal_of_R_ne_zero`), which implies exact finite-step convergence in at
   most `n * l * n₃` steps (`algo1Iter_converges_at_most_dim`).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix Kronecker InnerProductSpace ComplexOrder Topology
 
@@ -96,7 +96,7 @@ def firstSliceObj {n l n₃ : ℕ}
 /-- Unfolding equation for `firstSliceObj`. -/
 theorem firstSliceObj_def {n l n₃ : ℕ}
     (f : Tensor3 ℝ n l n₃ → Tensor3 ℝ l l n₃) (X : Tensor3 ℝ n l n₃) :
-    firstSliceObj f X = firstSliceTrace (f X) := rfl
+    firstSliceObj f X = firstSliceTrace (f X) := by rfl
 /-- For `n₃ ≠ 0`, `firstSliceObj f X` equals the matrix trace `(frontalSlice (f X) 0).trace`. -/
 @[simp] theorem firstSliceObj_eq_frontalSlice_zero_trace {n l n₃ : ℕ} [NeZero n₃]
     (f : Tensor3 ℝ n l n₃ → Tensor3 ℝ l l n₃) (X : Tensor3 ℝ n l n₃) :
@@ -112,7 +112,7 @@ noncomputable def tDirectionalDeriv {n l n₃ : ℕ}
 theorem tDirectionalDeriv_def {n l n₃ : ℕ}
     (f : Tensor3 ℝ n l n₃ → Tensor3 ℝ l l n₃) (X P : Tensor3 ℝ n l n₃) :
     tDirectionalDeriv f X P =
-      derivWithin (fun t : ℝ ↦ firstSliceObj f (X + t • P)) (Set.Ioi 0) 0 := rfl
+      derivWithin (fun t : ℝ ↦ firstSliceObj f (X + t • P)) (Set.Ioi 0) 0 := by rfl
 
 /-- Equivalence between `HasDerivWithinAt` on `(0, ∞)` at `0` and convergence of the right-hand
 difference quotient `(firstSliceObj f (X + t • P) - firstSliceObj f X) / t` as `t → 0⁺`. -/
@@ -171,7 +171,7 @@ noncomputable def spdQuadMap {n l n₃ : ℕ}
 theorem spdQuadMap_def {n l n₃ : ℕ}
     (C : Tensor3 ℝ n n n₃) (D X : Tensor3 ℝ n l n₃) :
     spdQuadMap C D X =
-      (1 / 2 : ℝ) • tProd (tProd (tTranspose X) C) X - tProd (tTranspose X) D := rfl
+      (1 / 2 : ℝ) • tProd (tProd (tTranspose X) C) X - tProd (tTranspose X) D := by rfl
 
 /-- Exact polynomial expansion of `spdQuadMap C D (X + t • P)` in powers of `t`. -/
 theorem spdQuadMap_add_smul {n l n₃ : ℕ}
@@ -410,13 +410,14 @@ theorem algo1StepSize_def {n l n₃ : ℕ}
     (C : Tensor3 ℝ n n n₃) (st : Algo1State n l n₃) :
     algo1StepSize C st =
       firstSliceTrace (tProd (tTranspose st.P) st.R) /
-        firstSliceTrace (tProd (tProd (tTranspose st.P) C) st.P) := rfl
+        firstSliceTrace (tProd (tProd (tTranspose st.P) C) st.P) := by rfl
 
 /-- Inner-product form of `algo1StepSize`: `⟪R, P⟫_ℝ / ⟪C ⋆ P, P⟫_ℝ`. -/
 theorem algo1StepSize_eq_inner {n l n₃ : ℕ}
     (C : Tensor3 ℝ n n n₃) (st : Algo1State n l n₃) :
     algo1StepSize C st = ⟪st.R, st.P⟫_ℝ / ⟪tProd C st.P, st.P⟫_ℝ := by
-  rw [algo1StepSize_def, ← inner_eq_firstSliceTrace, firstSliceTrace_quad_eq_inner]
+  rw [algo1StepSize_def C st, ← inner_eq_firstSliceTrace st.R st.P,
+    firstSliceTrace_quad_eq_inner C st.P]
 
 /-- Conjugate-direction update coefficient
 `α_k = -(Tr(((P_kᵀ ⋆ C) ⋆ R_{k+1})^{(1)}) / Tr(((P_kᵀ ⋆ C) ⋆ P_k)^{(1)}))`. -/
@@ -430,7 +431,7 @@ theorem algo1ConjCoeff_def {n l n₃ : ℕ}
     (C : Tensor3 ℝ n n n₃) (P R_next : Tensor3 ℝ n l n₃) :
     algo1ConjCoeff C P R_next =
       -(firstSliceTrace (tProd (tProd (tTranspose P) C) R_next) /
-        firstSliceTrace (tProd (tProd (tTranspose P) C) P)) := rfl
+        firstSliceTrace (tProd (tProd (tTranspose P) C) P)) := by rfl
 
 /-- Inner-product form of `algo1ConjCoeff`: `-(⟪C ⋆ R_next, P⟫_ℝ / ⟪C ⋆ P, P⟫_ℝ)`. -/
 theorem algo1ConjCoeff_eq_inner {n l n₃ : ℕ}
@@ -454,22 +455,22 @@ noncomputable def algo1Init {n l n₃ : ℕ}
 /-- Unfolding equation for `algo1Init`. -/
 theorem algo1Init_def {n l n₃ : ℕ}
     (C : Tensor3 ℝ n n n₃) (D X₁ : Tensor3 ℝ n l n₃) :
-    algo1Init C D X₁ = ⟨X₁, D - tProd C X₁, D - tProd C X₁⟩ := rfl
+    algo1Init C D X₁ = ⟨X₁, D - tProd C X₁, D - tProd C X₁⟩ := by rfl
 
 /-- Initial iterate field `(algo1Init C D X₁).X = X₁`. -/
 @[simp, grind =] theorem algo1Init_X {n l n₃ : ℕ}
     (C : Tensor3 ℝ n n n₃) (D X₁ : Tensor3 ℝ n l n₃) :
-    (algo1Init C D X₁).X = X₁ := rfl
+    (algo1Init C D X₁).X = X₁ := by rfl
 
 /-- Initial residual field `(algo1Init C D X₁).R = D - C ⋆ X₁`. -/
 @[simp, grind =] theorem algo1Init_R {n l n₃ : ℕ}
     (C : Tensor3 ℝ n n n₃) (D X₁ : Tensor3 ℝ n l n₃) :
-    (algo1Init C D X₁).R = D - tProd C X₁ := rfl
+    (algo1Init C D X₁).R = D - tProd C X₁ := by rfl
 
 /-- Initial direction field `(algo1Init C D X₁).P = D - C ⋆ X₁`. -/
 @[simp, grind =] theorem algo1Init_P {n l n₃ : ℕ}
     (C : Tensor3 ℝ n n n₃) (D X₁ : Tensor3 ℝ n l n₃) :
-    (algo1Init C D X₁).P = D - tProd C X₁ := rfl
+    (algo1Init C D X₁).P = D - tProd C X₁ := by rfl
 
 /-- Single conjugate gradient step updating `(X, R, P)` to `(X', R', P')`. -/
 noncomputable def algo1Step {n l n₃ : ℕ}
@@ -489,23 +490,23 @@ theorem algo1Step_def {n l n₃ : ℕ}
       let X' := st.X + t • st.P
       let R' := D - tProd C X'
       let P' := R' + algo1ConjCoeff C st.P R' • st.P
-      ⟨X', R', P'⟩ := rfl
+      ⟨X', R', P'⟩ := by rfl
 
 /-- Updated iterate `(algo1Step C D st).X = st.X + algo1StepSize C st • st.P`. -/
 @[simp, grind =] theorem algo1Step_X {n l n₃ : ℕ}
     (C : Tensor3 ℝ n n n₃) (D : Tensor3 ℝ n l n₃) (st : Algo1State n l n₃) :
-    (algo1Step C D st).X = st.X + algo1StepSize C st • st.P := rfl
+    (algo1Step C D st).X = st.X + algo1StepSize C st • st.P := by rfl
 
 /-- Updated residual `(algo1Step C D st).R = D - C ⋆ (algo1Step C D st).X`. -/
 @[simp, grind =] theorem algo1Step_R {n l n₃ : ℕ}
     (C : Tensor3 ℝ n n n₃) (D : Tensor3 ℝ n l n₃) (st : Algo1State n l n₃) :
-    (algo1Step C D st).R = D - tProd C (algo1Step C D st).X := rfl
+    (algo1Step C D st).R = D - tProd C (algo1Step C D st).X := by rfl
 
 /-- Updated search direction `(algo1Step C D st).P`. -/
 @[simp, grind =] theorem algo1Step_P {n l n₃ : ℕ}
     (C : Tensor3 ℝ n n n₃) (D : Tensor3 ℝ n l n₃) (st : Algo1State n l n₃) :
     (algo1Step C D st).P =
-      (algo1Step C D st).R + algo1ConjCoeff C st.P (algo1Step C D st).R • st.P := rfl
+      (algo1Step C D st).R + algo1ConjCoeff C st.P (algo1Step C D st).R • st.P := by rfl
 
 /-- Subtraction form of the direction update `(algo1Step C D st).P` matching the algorithmic
 pseudocode formula `R_k - (Tr((P_{k-1}ᵀ ⋆ C ⋆ R_k)^{(1)}) / Tr((P_{k-1}ᵀ ⋆ C ⋆ P_{k-1})^{(1)}))
@@ -528,12 +529,12 @@ noncomputable def algo1Iter {n l n₃ : ℕ}
 /-- Evaluation of `algo1Iter` at `k = 0`. -/
 @[simp, grind =] theorem algo1Iter_zero {n l n₃ : ℕ}
     (C : Tensor3 ℝ n n n₃) (D X₁ : Tensor3 ℝ n l n₃) :
-    algo1Iter C D X₁ 0 = algo1Init C D X₁ := rfl
+    algo1Iter C D X₁ 0 = algo1Init C D X₁ := by rfl
 
 /-- Step recurrence of `algo1Iter` at `k + 1`. -/
 @[simp, grind =] theorem algo1Iter_succ {n l n₃ : ℕ}
     (C : Tensor3 ℝ n n n₃) (D X₁ : Tensor3 ℝ n l n₃) (k : ℕ) :
-    algo1Iter C D X₁ (k + 1) = algo1Step C D (algo1Iter C D X₁ k) := rfl
+    algo1Iter C D X₁ (k + 1) = algo1Step C D (algo1Iter C D X₁ k) := by rfl
 
 /-- Exact residual identity `R_k = D - C ⋆ X_k` at every iteration `k : ℕ`. -/
 theorem algo1Iter_R_eq {n l n₃ : ℕ}
@@ -789,19 +790,19 @@ private theorem algo1Iter_hs_invariants {n l n₃ : ℕ}
       | zero => exact hR_next 0 (Nat.zero_le k)
       | succ m ihm =>
         have hPm : (st (m + 1)).P =
-            (st (m + 1)).R + algo1ConjCoeff C (st m).P (st (m + 1)).R • (st m).P := rfl
+            (st (m + 1)).R + algo1ConjCoeff C (st m).P (st (m + 1)).R • (st m).P := by rfl
         rw [hPm, inner_add_left, real_inner_smul_left, hR_next (m + 1) hjk, ihm (by omega),
           mul_zero, add_zero]
     have hPR_eq_next : ⟪(st (k + 1)).P, (st (k + 1)).R⟫_ℝ =
         ⟪(st (k + 1)).R, (st (k + 1)).R⟫_ℝ := by
       have hPk1 : (st (k + 1)).P =
-          (st (k + 1)).R + algo1ConjCoeff C (st k).P (st (k + 1)).R • (st k).P := rfl
+          (st (k + 1)).R + algo1ConjCoeff C (st k).P (st (k + 1)).R • (st k).P := by rfl
       rw [hPk1, inner_add_left, real_inner_smul_left, hPR_next k le_rfl, mul_zero, add_zero]
     have hPP_next : ∀ j ≤ k, ⟪tProd C (st j).P, (st (k + 1)).P⟫_ℝ = 0 := by
       intro j hjk
       rcases lt_or_eq_of_le hjk with hjk_lt | rfl
       · have hPk1 : (st (k + 1)).P =
-            (st (k + 1)).R + algo1ConjCoeff C (st k).P (st (k + 1)).R • (st k).P := rfl
+            (st (k + 1)).R + algo1ConjCoeff C (st k).P (st (k + 1)).R • (st k).P := by rfl
         rw [hPk1, inner_add_right, real_inner_smul_right, hPP j k hjk_lt le_rfl, mul_zero, add_zero]
         by_cases hRj : (st j).R = 0
         · rw [algo1Iter_P_eq_zero_of_R_eq_zero hRj, tProd_zero, inner_zero_left]
@@ -1009,7 +1010,7 @@ theorem spdCounterexampleC_def :
     spdCounterexampleC =
       tensor3OfSlices fun k ↦
         if (k : ℕ) = 0 then Matrix.of fun i j ↦ if i = j then 3 else 1
-        else Matrix.of fun i j ↦ if i = j then 1 else 0 := rfl
+        else Matrix.of fun i j ↦ if i = j then 1 else 0 := by rfl
 
 /-- Concrete nonzero `2 × 2 × 2` right-hand side tensor `D`. -/
 def spdCounterexampleD : Tensor3 ℝ 2 2 2 :=
@@ -1017,7 +1018,7 @@ def spdCounterexampleD : Tensor3 ℝ 2 2 2 :=
 /-- Unfolding equation for `spdCounterexampleD`. -/
 theorem spdCounterexampleD_def :
     spdCounterexampleD =
-      tensor3OfFn fun i j k ↦ ((i : ℕ) + (j : ℕ) + (k : ℕ) + 1 : ℝ) := rfl
+      tensor3OfFn fun i j k ↦ ((i : ℕ) + (j : ℕ) + (k : ℕ) + 1 : ℝ) := by rfl
 
 /-- `spdCounterexampleC` is T-symmetric positive definite. -/
 theorem isTSymmPosDef_spdCounterexampleC : IsTSymmPosDef spdCounterexampleC := by
@@ -1112,7 +1113,7 @@ theorem benchmarkSPD2x2x3C_def :
     benchmarkSPD2x2x3C =
       tensor3OfSlices fun k ↦
         if (k : ℕ) = 0 then Matrix.of fun i j ↦ if i = j then 4 else 1
-        else Matrix.of fun i j ↦ if i = j then 1 else 0 := rfl
+        else Matrix.of fun i j ↦ if i = j then 1 else 0 := by rfl
 
 /-- Concrete nonzero `2 × 2 × 3` right-hand side tensor `D`. -/
 def benchmarkSPD2x2x3D : Tensor3 ℝ 2 2 3 :=
@@ -1120,7 +1121,7 @@ def benchmarkSPD2x2x3D : Tensor3 ℝ 2 2 3 :=
 /-- Unfolding equation for `benchmarkSPD2x2x3D`. -/
 theorem benchmarkSPD2x2x3D_def :
     benchmarkSPD2x2x3D =
-      tensor3OfFn fun i j k ↦ ((i : ℕ) + 2 * (j : ℕ) + (k : ℕ) + 1 : ℝ) := rfl
+      tensor3OfFn fun i j k ↦ ((i : ℕ) + 2 * (j : ℕ) + (k : ℕ) + 1 : ℝ) := by rfl
 
 /-- Multi-slice (`2 × 2 × 3`) intended-domain verification of `IsTSymmPosDef` and exact 12-step
 conjugate gradient convergence from `X₁ = 0`. -/
@@ -1142,6 +1143,8 @@ theorem benchmark_spd_2x2x3 :
           frontalSlice (toComplex3 benchmarkSPD2x2x3C) 2 =
             frontalSlice (toComplex3 benchmarkSPD2x2x3C) 1 := by
         ext i j
+        rw [frontalSlice_apply, frontalSlice_apply, toComplex3_apply, toComplex3_apply,
+          benchmarkSPD2x2x3C_def, tensor3OfSlices_apply, tensor3OfSlices_apply]
         fin_cases i <;> fin_cases j <;> rfl
       rw [fft3Real_def, frontalSlice_fft3_eq_sum, Fin.sum_univ_three, hs12, add_assoc, ← add_smul]
       by_cases hk : k = 0

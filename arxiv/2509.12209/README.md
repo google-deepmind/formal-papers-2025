@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2509.12209v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Title**: *Generalized Non-Standard Finite Difference Method for Fractional PDEs on Non-Uniform Grids*
 - **Authors**: Devank Mishra, Sheerin Kayenat, and Amit K. Verma
 - **arXiv**: [`arXiv:2509.12209v1`](https://arxiv.org/abs/2509.12209) (`math.NA`, 2025)

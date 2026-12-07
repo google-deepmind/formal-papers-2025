@@ -26,19 +26,19 @@ Fletcher Gates and Scott Rodney, *Geometric Structure in Weighted Alpert Wavelet
   partition identity $\# F^n_k = \# \mathrm{ind}_k(G) + \# \mathrm{dep}_k(G)$
   (`depExponents`, `indExponents`, `depMonomials`, `indMonomials`,
   `card_indExponents_add_card_depExponents`).
-- Theorem 2 (`\label{thm:classification-theorem}`, `main.tex` lines 264–275): for a locally finite
+- Theorem 2 (`main.tex` lines 264–275): for a locally finite
   Borel measure $\mu$, dyadic cube $Q \in D$, degree bound $k \in \mathbb{N}$, graded monomial
   order $M$, and reduced Gröbner basis $G$ for $I_Q$, $\mathrm{ind}_k(G)$ forms a basis of the
   polynomial component space $P_{Q, F^n_k}(\mu)$, every $\{u_0\} \cup \mathrm{ind}_k(G)$ with
   $u_0 \in \mathrm{dep}_k(G)$ is linearly dependent in $L^2_Q(\mu)$, and
   $\dim P_{Q, F^n_k}(\mu) = \# F^n_k - \# \mathrm{dep}_k(G)$
   (`classification_theorem_linearIndependent`, `classification_theorem_dependent_insert`,
-  `classification_theorem_basis`, `classification_theorem_finrank`).
-- Lemma 2 (`\label{thm:unbounded-growth-lemma}`, `main.tex` lines 279–288): for any ideal
+  `classificationTheoremBasis`, `classification_theorem_finrank`).
+- Lemma 2 (`main.tex` lines 279–288): for any ideal
   $I \subseteq \mathbb{R}[\mathbf{x}]$ of Hilbert dimension $d$, there exists $k \in \mathbb{N}$
   such that $x^\alpha \in LT(I)$ for every $\alpha \in \mathbb{N}^n$ with more than $d$ entries
   greater than $k$ (`unbounded_growth_lemma`, `unbounded_growth_lemma_monomial`).
-- Proposition 1 (`\label{thm:hilbert-dimension-theorem}`, `main.tex` lines 292–301): if $I_Q$ has
+- Proposition 1 (`main.tex` lines 292–301): if $I_Q$ has
   Hilbert dimension $d$, then $\dim P_{Q, F^n_k}(\mu) = O(k^d)$ as $k \to \infty$
   (`hilbert_dimension_theorem_bound`, `hilbert_dimension_theorem_isBigO`).
 - The concluding remark (`main.tex` lines 303–304) showing that for a fixed Hilbert dimension $d$,
@@ -422,11 +422,11 @@ theorem classification_theorem_span_of_isGroebnerBasis {n : ℕ} (μ : Measure (
   rcases mem_monomialFunctions_iff.mp hf with ⟨α, hα, rfl⟩
   exact Submodule.mem_map_of_mem (hmon_mem α hα)
 
-/-- Theorem 2 (Basis construction, `\label{thm:classification-theorem}`, `main.tex` lines 264–275):
+/-- Theorem 2 (Basis construction, `main.tex` lines 264–275):
 Let $\mu$ be a locally finite positive Borel measure on $\mathbb{R}^n$, $D$ be a dyadic grid,
 $Q \in D$, $k \in \mathbb{N}$, $M$ be a graded monomial order, and $G$ be the reduced Gröbner
 basis for $I_Q$. Then $\mathrm{ind}_k(G)$ is a basis for $P_{Q, F^n_k}(\mu)$. -/
-noncomputable def classification_theorem_basis {n : ℕ} (μ : Measure (Fin n → ℝ))
+noncomputable def classificationTheoremBasis {n : ℕ} (μ : Measure (Fin n → ℝ))
     [IsLocallyFiniteMeasure μ] {D : Set (Set (Fin n → ℝ))} (hD : IsDyadicGrid D)
     {Q : Set (Fin n → ℝ)} (hQ : Q ∈ D) (k : ℕ) {M : MonomialOrder (Fin n)}
     (hM : IsGradedMonomialOrder M) {G : Set (MvPolynomial (Fin n) ℝ)}
@@ -441,11 +441,13 @@ theorem classification_theorem_basis_apply {n : ℕ} (μ : Measure (Fin n → �
     {Q : Set (Fin n → ℝ)} (hQ : Q ∈ D) (k : ℕ) {M : MonomialOrder (Fin n)}
     (hM : IsGradedMonomialOrder M) {G : Set (MvPolynomial (Fin n) ℝ)}
     (hG : M.IsReducedGroebnerBasis G (vanishingIdeal μ Q)) (α : indExponents M k G) :
-    classification_theorem_basis μ hD hQ k hM hG α = indMonomialFamily μ Q M k G α := by
-  exact Module.Basis.mk_apply _ _ α
+    classificationTheoremBasis μ hD hQ k hM hG α = indMonomialFamily μ Q M k G α := by
+  exact Module.Basis.mk_apply (classification_theorem_linearIndependent μ hD hQ k hG)
+    (classification_theorem_span_of_isGroebnerBasis μ (hD.isCube Q hQ) k hM
+      hG.isGroebnerBasis) α
 
-/-- Theorem 2 (`#ind_k(G)` dimension formula, `\label{thm:classification-theorem}`,
-`main.tex` line 266): $\dim P_{Q, F^n_k}(\mu) = \# \mathrm{ind}_k(G)$. -/
+/-- Theorem 2 (`#ind_k(G)` dimension formula, `main.tex` line 266):
+$\dim P_{Q, F^n_k}(\mu) = \# \mathrm{ind}_k(G)$. -/
 theorem classification_theorem_finrank_eq_card_indExponents {n : ℕ} (μ : Measure (Fin n → ℝ))
     [IsLocallyFiniteMeasure μ] {D : Set (Set (Fin n → ℝ))} (hD : IsDyadicGrid D)
     {Q : Set (Fin n → ℝ)} (hQ : Q ∈ D) (k : ℕ) {M : MonomialOrder (Fin n)}
@@ -453,10 +455,10 @@ theorem classification_theorem_finrank_eq_card_indExponents {n : ℕ} (μ : Meas
     (hG : M.IsReducedGroebnerBasis G (vanishingIdeal μ Q)) :
     Module.finrank ℝ (componentSpace μ Q (monomialFunctions n k)) =
       (indExponents M k G).card := by
-  rw [Module.finrank_eq_card_basis (classification_theorem_basis μ hD hQ k hM hG),
+  rw [Module.finrank_eq_card_basis (classificationTheoremBasis μ hD hQ k hM hG),
     Fintype.card_coe]
 
-/-- Theorem 2 (Dimension formula, `\label{thm:classification-theorem}`, `main.tex` line 266):
+/-- Theorem 2 (Dimension formula, `main.tex` line 266):
 $\dim P_{Q, F^n_k}(\mu) = \# F^n_k - \# \mathrm{dep}_k(G)$. -/
 theorem classification_theorem_finrank {n : ℕ} (μ : Measure (Fin n → ℝ))
     [IsLocallyFiniteMeasure μ] {D : Set (Set (Fin n → ℝ))} (hD : IsDyadicGrid D)
@@ -482,7 +484,7 @@ theorem finrank_polynomial_alpertSpace {n : ℕ} (μ : Measure (Fin n → ℝ))
 
 /-! ## Lemma 2: Unbounded Growth Lemma (`main.tex` lines 279–288) -/
 
-/-- Lemma 2 (`\label{thm:unbounded-growth-lemma}`, `main.tex` lines 279–288):
+/-- Lemma 2 (`main.tex` lines 279–288):
 Let $I$ be an ideal in $\mathbb{R}[\mathbf{x}]$ with Hilbert dimension $d$. Then there exists
 $k \in \mathbb{N}$ such that $\alpha \in LT(I)$ for all $\alpha \in \mathbb{N}^n$ with more than
 $d$ entries greater than $k$. -/
@@ -518,9 +520,9 @@ theorem unbounded_growth_lemma {n : ℕ} (M : MonomialOrder (Fin n))
     omega
   · rw [Finsupp.notMem_support_iff.mp hi]; exact Nat.zero_le _
 
-/-- Monomial formulation of Lemma 2 (`\label{thm:unbounded-growth-lemma}`,
-`main.tex` lines 279–288): there exists $k \in \mathbb{N}$ such that $x^\alpha \in LT(I)$ for all
-$\alpha \in \mathbb{N}^n$ with more than $d$ entries greater than $k$. -/
+/-- Monomial formulation of Lemma 2 (`main.tex` lines 279–288): there exists $k \in \mathbb{N}$
+such that $x^\alpha \in LT(I)$ for all $\alpha \in \mathbb{N}^n$ with more than $d$ entries greater
+than $k$. -/
 theorem unbounded_growth_lemma_monomial {n : ℕ} (M : MonomialOrder (Fin n))
     (I : Ideal (MvPolynomial (Fin n) ℝ)) :
     ∃ k : ℕ, ∀ α : Fin n →₀ ℕ,
@@ -595,9 +597,9 @@ private theorem card_indExponents_le_of_unbounded_growth {n : ℕ} {M : Monomial
         Nat.mul_le_mul_right _ ((Finset.card_filter_le _ _).trans_eq (by simp))
     _ = 2 ^ n * (k₀ + 1) ^ n * k ^ d := by ring
 
-/-- Proposition 1 (Explicit polynomial bound, `\label{thm:hilbert-dimension-theorem}`,
-`main.tex` lines 292–301): if $I_Q$ has Hilbert dimension $d$, then there exists $C > 0$ such
-that $\dim P_{Q, F^n_k}(\mu) \le C k^d$ for all $k \ge 1$. -/
+/-- Proposition 1 (Explicit polynomial bound, `main.tex` lines 292–301): if $I_Q$ has Hilbert
+dimension $d$, then there exists $C > 0$ such that $\dim P_{Q, F^n_k}(\mu) \le C k^d$ for all
+$k \ge 1$. -/
 theorem hilbert_dimension_theorem_bound {n : ℕ} (μ : Measure (Fin n → ℝ))
     [IsLocallyFiniteMeasure μ] {D : Set (Set (Fin n → ℝ))} (hD : IsDyadicGrid D)
     {Q : Set (Fin n → ℝ)} (hQ : Q ∈ D) {M : MonomialOrder (Fin n)}
@@ -617,9 +619,8 @@ theorem hilbert_dimension_theorem_bound {n : ℕ} (μ : Measure (Fin n → ℝ))
     Nat.cast_le.mpr (card_indExponents_le_of_unbounded_growth hG.isGroebnerBasis hk₀ hk)
   simpa [C, Nat.cast_mul, Nat.cast_pow] using hnat
 
-/-- Proposition 1 (Big-$O$ formulation, `\label{thm:hilbert-dimension-theorem}`,
-`main.tex` lines 292–301): if $I_Q$ has Hilbert dimension $d$, then
-$\dim P_{Q, F^n_k}(\mu) = O(k^d)$ as $k \to \infty$. -/
+/-- Proposition 1 (Big-$O$ formulation, `main.tex` lines 292–301): if $I_Q$ has Hilbert dimension
+$d$, then $\dim P_{Q, F^n_k}(\mu) = O(k^d)$ as $k \to \infty$. -/
 theorem hilbert_dimension_theorem_isBigO {n : ℕ} (μ : Measure (Fin n → ℝ))
     [IsLocallyFiniteMeasure μ] {D : Set (Set (Fin n → ℝ))} (hD : IsDyadicGrid D)
     {Q : Set (Fin n → ℝ)} (hQ : Q ∈ D) {M : MonomialOrder (Fin n)}

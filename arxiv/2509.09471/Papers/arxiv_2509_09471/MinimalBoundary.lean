@@ -31,7 +31,7 @@ import TauCeti.Analysis.SpecialFunctions.Artanh
 This file formalizes Theorem `th:minimal-main` (`main.tex:150-170`, proof `main.tex:742-893`) and
 Corollary `cor:centered-minimal-intro` (`main.tex:174-180`, proof `main.tex:895-897`) of
 David Kalaj, *Boundary Schwarz lemmas for holomorphic and conformal minimal disks*
-(`arXiv:2509.09471v1`).
+(`arXiv:2509.09471v4`).
 
 ## Main declarations
 

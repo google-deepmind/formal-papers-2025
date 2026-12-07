@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Krishnendu S. Tharakan, Hayssam Dahrouj,
    Nour Kouzayha, Hesham ElSawy, Tareq Y. Al-Naffouri, "Personalized Federated Learning for
-   Cellular VR: Online Learning and Dynamic Caching", arXiv:2501.11745 (v1),
+   Cellular VR: Online Learning and Dynamic Caching", arXiv:2501.11745 (v2),
    https://arxiv.org/abs/2501.11745. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Probability.ConditionalProbability
 Formalizes Algorithm 1 (`\label{alg:depe_fl_algo}`), Theorem 2 (`\label{thm:guarant}`),
 Algorithm 2 (`\label{alg:depe_fl_algo_vr}`), Theorem 3 (`\label{thm:guarant_delay}`), and the
 full Appendix B (`\label{appendix:proof_convg_cachingvr}`) and Appendix C
-(`\label{appendix:proof_convg_cachingvr_delay}`) convergence proofs of `arXiv:2501.11745v1`:
+(`\label{appendix:proof_convg_cachingvr_delay}`) convergence proofs of `arXiv:2501.11745v2`:
 
 1. Explicit multi-BS (`B` base stations) four-block DP-FL iterative update (`dpflWeightStep`,
    `dpflSignStep`, `dpflStep`, `dpflTrajectory`) using `Optimization.convexProj` for
@@ -57,7 +57,7 @@ full Appendix B (`\label{appendix:proof_convg_cachingvr}`) and Appendix C
 
 ## Source correspondence
 
-* `single_main.tex` (`arXiv:2501.11745v1`), Algorithm 1
+* `single_main.tex` (`arXiv:2501.11745v2`), Algorithm 1
   (`\label{alg:depe_fl_algo}`), Assumptions 1–6 (lines 385–403), Theorem 2
   (`\label{thm:guarant}`), Algorithm 2 (`\label{alg:depe_fl_algo_vr}`), Theorem 3
   (`\label{thm:guarant_delay}`), Appendix B (`\label{appendix:proof_convg_cachingvr}`),

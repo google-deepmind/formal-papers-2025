@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paula M. S. Fialho, Aldo Procacci, "On the
-   independent set polynomial of graphs and claw-free graphs", arXiv:2505.22766 (v1),
+   independent set polynomial of graphs and claw-free graphs", arXiv:2505.22766 (v2),
    https://arxiv.org/abs/2505.22766. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 Formalization of the statistical-mechanics polymer-gas derivation and partition-scheme forest
 representation of the independence polynomial of a finite simple graph, following Section 3.1 of
 Paula M. S. Fialho and Aldo Procacci, *"On the independent set polynomial of graphs and claw-free
-graphs"* (arXiv:2505.22766v1).
+graphs"* (arXiv:2505.22766v2).
 
 Main results include:
 - the occupation-number lattice-gas representation (`independencePolynomial_eq_sum_occupation`),

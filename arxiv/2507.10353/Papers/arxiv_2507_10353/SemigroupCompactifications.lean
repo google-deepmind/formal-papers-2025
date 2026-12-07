@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. L. Kozlov, A. G. Leiderman, "On two
    methods of constructing compactifications of topological groups", arXiv:2507.10353,
-   https://arxiv.org/abs/2507.10353v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2507.10353v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ import Mathlib.Topology.Order.IsLUB
 # Semigroup Compactifications, Involution Classes, Extrema, and Morphisms
 
 Formalization of Sections 3.2--3.3 of K. L. Kozlov and A. G. Leiderman,
-*"On two methods of constructing compactifications of topological groups"* (`arXiv:2507.10353v1`),
+*"On two methods of constructing compactifications of topological groups"* (`arXiv:2507.10353v2`),
 under standard Lean axioms: `lts`-, Ellis, `sm`-, `sm*`-, and `sim`-compactifications, Lawson
 joint-continuity characterizations, the two-point compactification of $\mathbb{Z}$,
 extremal elements ($\beta_G G$, Raĭkov completion, Alexandroff $\alpha G$, and `piSup`
@@ -55,7 +55,7 @@ suprema), and compactification morphisms with poset order embeddings.
 
 ## Source correspondence
 
-- `versionArchivKozLiedII.tex` (`arXiv:2507.10353v1`), §3.2--§3.3:
+- `versionArchivKozLiedII.tex` (`arXiv:2507.10353v2`), §3.2--§3.3:
   Remark `\label{seminvtop}`, Remark `\label{tscomp}`, Proposition `\label{compsg}`,
   Proposition `\label{ssaieqinv}`, Example `\label{example}`, Proposition `\label{order*comp}`,
   Remark 3.16 (a)--(e), Proposition on maps of $G$-compactifications, and Corollary 3.20.

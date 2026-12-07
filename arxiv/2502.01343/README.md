@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2502.01343v1` (Roswitha Hofer)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Roswitha Hofer's preprint *"A note on matrices over $\mathbb{Z}$ with entries stemming from binomial coefficients and from Catalan numbers once pure and once taken modulo $2$"* (`arXiv:2502.01343v1`).
 
 ## Formalization Notes

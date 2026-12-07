@@ -29,7 +29,7 @@ solution $R$ (`IsSOItoSDESolution`) of `Eq. (2)`:
   isometry, Lemma 1 (`lemma1_tasp_sub_eulerIto_bound`), and Grönwall's inequality.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -37,6 +37,101 @@ open MeasureTheory ProbabilityTheory Filter Finset Set TauCeti TauCeti.Finance T
 open scoped NNReal ENNReal Topology Matrix MatrixOrder Matrix.Norms.Frobenius
 
 namespace Papers.arxiv_2504_12650
+
+private def taspTrajPiecewise {n d : ℕ} {Ω : Type*}
+    (BoI : Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ)
+    (B : Fin d → Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ)
+    (R₀ : Matrix.specialOrthogonalGroup (Fin n) ℝ) (T : ℝ) (M : ℕ)
+    (W : Fin d → ℝ≥0 → Ω → ℝ) (s : ℝ) (ω : Ω) : Matrix (Fin n) (Fin n) ℝ :=
+  if s = T then (taspIterate BoI B R₀ T M W M ω : Matrix (Fin n) (Fin n) ℝ)
+  else ∑ k ∈ Finset.range M,
+    if (k : ℝ) * taspStepSize T M ≤ s ∧ s < ((k + 1 : ℕ) : ℝ) * taspStepSize T M then
+      (taspIterate BoI B R₀ T M W k ω : Matrix (Fin n) (Fin n) ℝ)
+    else 0
+
+private theorem taspTrajPiecewise_eq {n d : ℕ} {Ω : Type*}
+    (BoI : Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ)
+    (B : Fin d → Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ)
+    (R₀ : Matrix.specialOrthogonalGroup (Fin n) ℝ) {T : ℝ} (hT : 0 < T) {M : ℕ} (hM : 1 ≤ M)
+    (W : Fin d → ℝ≥0 → Ω → ℝ) {s : ℝ} (hs0 : 0 ≤ s) (hsT : s ≤ T) (ω : Ω) :
+    taspTrajPiecewise BoI B R₀ T M W s ω =
+      (taspTraj BoI B R₀ T M W s ω : Matrix (Fin n) (Fin n) ℝ) := by
+  unfold taspTrajPiecewise
+  by_cases hs_eq : s = T
+  · subst hs_eq
+    simp only [↓reduceIte, taspTraj_def, taspGridIndex_self hT M]
+  · simp only [hs_eq, ↓reduceIte]
+    have hs_lt : s < T := lt_of_le_of_ne hsT hs_eq
+    have hmem := taspGridIndex_mem_Icc hT hM hs0 hsT
+    set m := taspGridIndex T M s
+    have hM_mul : (M : ℝ) * taspStepSize T M = T := by
+      have hM_pos : (M : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+      rw [taspStepSize_def]
+      field_simp
+    have hm_lt : m < M := by
+      by_contra hle
+      have hm_eq : m = M := Nat.le_antisymm hmem.1 (Nat.le_of_not_lt hle)
+      have hT_le : T ≤ s := by simpa [hm_eq, hM_mul] using hmem.2.1
+      linarith
+    have hs_hi : s < ((m + 1 : ℕ) : ℝ) * taspStepSize T M := by
+      by_contra hle
+      have hge : ((m + 1 : ℕ) : ℝ) * taspStepSize T M ≤ s := le_of_not_gt hle
+      rcases lt_or_eq_of_le (Nat.succ_le_of_lt hm_lt) with hm1_lt | hm1_eq
+      · have hhi' : s < ((m + 1 + 1 : ℕ) : ℝ) * taspStepSize T M := by
+          have hδ : 0 < taspStepSize T M := taspStepSize_pos hT hM
+          have h2 : ((m + 1 : ℕ) : ℝ) * taspStepSize T M <
+              ((m + 1 + 1 : ℕ) : ℝ) * taspStepSize T M := by
+            push_cast; linarith
+          exact lt_of_le_of_lt hmem.2.2 h2
+        have hidx := taspGridIndex_eq_of_mem_Ico hT hm1_lt hge hhi'
+        have : m = m + 1 := hidx
+        omega
+      · have hm1_r : ((m + 1 : ℕ) : ℝ) = (M : ℝ) := by exact_mod_cast hm1_eq
+        rw [hm1_r, hM_mul] at hge
+        linarith
+    rw [Finset.sum_eq_single m]
+    · simp only [hmem.2.1, hs_hi, and_self, ↓reduceIte, taspTraj_def]; rfl
+    · intro k hk_mem hkm
+      rw [ite_eq_right_iff]
+      rintro ⟨hk_lo, hk_hi⟩
+      have hk_lt : k < M := Finset.mem_range.mp hk_mem
+      have hidx : taspGridIndex T M s = k := taspGridIndex_eq_of_mem_Ico hT hk_lt hk_lo hk_hi
+      exact absurd hidx.symm hkm
+    · intro hm_not
+      exact absurd (Finset.mem_range.mpr hm_lt) hm_not
+
+private theorem measurable_taspTrajPiecewise {n d : ℕ} {Ω : Type*}
+    {mΩ : MeasurableSpace Ω}
+    {BoI : Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ}
+    {B : Fin d → Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ}
+    (R₀ : Matrix.specialOrthogonalGroup (Fin n) ℝ) (T : ℝ) (M : ℕ)
+    (W : Fin d → ℝ≥0 → Ω → ℝ)
+    (hRk_meas : ∀ k, Measurable (fun ω ↦
+      (taspIterate BoI B R₀ T M W k ω : Matrix (Fin n) (Fin n) ℝ))) :
+    Measurable (fun s_ω : ℝ × Ω ↦ taspTrajPiecewise BoI B R₀ T M W s_ω.1 s_ω.2) := by
+  unfold taspTrajPiecewise
+  have hTeq : MeasurableSet {p : ℝ × Ω | p.1 = T} :=
+    (measurableSet_singleton T).preimage measurable_fst
+  refine Measurable.ite hTeq ((hRk_meas M).comp measurable_snd) ?_
+  refine Measurable.of_eval fun i ↦ Measurable.of_eval fun j ↦ ?_
+  have h_sum_eq : (fun p : ℝ × Ω ↦ (∑ k ∈ Finset.range M,
+      if (k : ℝ) * taspStepSize T M ≤ p.1 ∧ p.1 < ((k + 1 : ℕ) : ℝ) * taspStepSize T M then
+        (taspIterate BoI B R₀ T M W k p.2 : Matrix (Fin n) (Fin n) ℝ) else 0) i j) =
+      fun p : ℝ × Ω ↦ ∑ k ∈ Finset.range M,
+        if (k : ℝ) * taspStepSize T M ≤ p.1 ∧ p.1 < ((k + 1 : ℕ) : ℝ) * taspStepSize T M then
+          (taspIterate BoI B R₀ T M W k p.2 : Matrix (Fin n) (Fin n) ℝ) i j else 0 := by
+    ext p
+    simp only [Matrix.sum_apply, apply_ite (fun A : Matrix (Fin n) (Fin n) ℝ ↦ A i j),
+      Matrix.zero_apply]
+  rw [h_sum_eq]
+  refine Finset.measurable_sum (Finset.range M) fun k _ ↦ ?_
+  have hs_set : MeasurableSet {p : ℝ × Ω |
+      (k : ℝ) * taspStepSize T M ≤ p.1 ∧ p.1 < ((k + 1 : ℕ) : ℝ) * taspStepSize T M} :=
+    (measurableSet_Ici.preimage measurable_fst).inter
+      (measurableSet_Iio.preimage measurable_fst)
+  exact Measurable.ite hs_set
+    ((measurable_matrix_entry_local i j).comp ((hRk_meas k).comp measurable_snd))
+    measurable_const
 
 private theorem lemma2_eulerIto_sub_sol_bound_of_solution_measurable {n d : ℕ} {Ω : Type*}
     {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℝ≥0 mΩ}
@@ -148,7 +243,7 @@ private theorem lemma2_eulerIto_sub_sol_bound_of_solution_measurable {n d : ℕ}
   have hae_R := sde_integral_eq_ae_all hBoI_meas hC hR hT
   have hae_ito_diff : ∀ᵐ ω ∂P, ∀ (j : Fin d) (p q : Fin n) (v : ℝ≥0),
       (hW.coord_isFilteredPreBrownianReal j).itoIntegral (Hδ j p q) v ω -
-        hR.ito_term j p q v ω =
+        hR.itoTerm j p q v ω =
       (hW.coord_isFilteredPreBrownianReal j).itoIntegral (Hδ j p q - HR j p q) v ω := by
     rw [ae_all_iff]; intro j
     rw [ae_all_iff]; intro p
@@ -202,29 +297,28 @@ private theorem lemma2_eulerIto_sub_sol_bound_of_solution_measurable {n d : ℕ}
         let g1 : ℝ → ℝ := fun s ↦
           ((taspTraj BoI B R₀ T M W s ω : Matrix (Fin n) (Fin n) ℝ) *
             BoI (taspTraj BoI B R₀ T M W s ω : Matrix (Fin n) (Fin n) ℝ)) p q
+        let g1_m : ℝ → ℝ := fun s ↦
+          (taspTrajPiecewise BoI B R₀ T M W s ω *
+            BoI (taspTrajPiecewise BoI B R₀ T M W s ω)) p q
         let g2 : ℝ → ℝ := fun s ↦
           ((R (Real.toNNReal s) ω : Matrix (Fin n) (Fin n) ℝ) *
             BoI (R (Real.toNNReal s) ω : Matrix (Fin n) (Fin n) ℝ)) p q
-        have hfloor_m : Measurable (Nat.floor : ℝ → ℕ) :=
-          Monotone.measurable fun _ _ h ↦ Nat.floor_mono h
-        have hg1_meas : Measurable g1 := by
+        have hg1_m_meas : Measurable g1_m := by
           have ht_meas : Measurable (fun s : ℝ ↦
-              (taspTraj BoI B R₀ T M W s ω : Matrix (Fin n) (Fin n) ℝ)) := by
-            let p_fn : ℝ → ℕ := fun s ↦ taspGridIndex T M s
-            have hp_meas : Measurable p_fn :=
-              (hfloor_m.comp (measurable_id.div_const _)).min measurable_const
-            have hstep_meas : Measurable (fun k : ℕ ↦
-                (taspIterate BoI B R₀ T M W k ω : Matrix (Fin n) (Fin n) ℝ)) :=
-              measurable_of_countable _
-            exact hstep_meas.comp hp_meas
+              taspTrajPiecewise BoI B R₀ T M W s ω) :=
+            (measurable_taspTrajPiecewise R₀ T M W hRk_meas).comp
+              (measurable_id.prodMk measurable_const)
           have hBoI_t : Measurable (fun s : ℝ ↦
-              BoI (taspTraj BoI B R₀ T M W s ω : Matrix (Fin n) (Fin n) ℝ)) :=
+              BoI (taspTrajPiecewise BoI B R₀ T M W s ω)) :=
             hBoI_meas.comp ht_meas
-          dsimp only [g1]
+          dsimp only [g1_m]
           simp only [Matrix.mul_apply]
           exact Finset.measurable_sum Finset.univ fun l _ ↦
             ((measurable_matrix_entry_local p l).comp ht_meas).mul
               ((measurable_matrix_entry_local l q).comp hBoI_t)
+        have hg1_eq : Set.EqOn g1_m g1 (Set.Ioc (0 : ℝ) u) := fun s hs ↦ by
+          dsimp only [g1_m, g1]
+          simp only [taspTrajPiecewise_eq BoI B R₀ hT hM W hs.1.le (hs.2.trans huT) ω]
         have hg2_meas : Measurable g2 := by
           have hR_c : Measurable (fun s : ℝ ↦ (R (Real.toNNReal s) ω : Matrix (Fin n) (Fin n) ℝ)) :=
             ((hR.continuous_paths ω).comp continuous_real_toNNReal).measurable
@@ -236,16 +330,19 @@ private theorem lemma2_eulerIto_sub_sol_bound_of_solution_measurable {n d : ℕ}
           exact Finset.measurable_sum Finset.univ fun l _ ↦
             ((measurable_matrix_entry_local p l).comp hR_c).mul
               ((measurable_matrix_entry_local l q).comp hBoI_c)
-        have hg1_int : IntegrableOn g1 (Set.Ioc (0 : ℝ) u) :=
-          (integrableOn_const (hs := measure_Ioc_lt_top.ne) (C := C)).mono'
-            hg1_meas.aestronglyMeasurable
-            (Filter.Eventually.of_forall fun s ↦ by
-              rw [Real.norm_eq_abs]
-              have h1 := matrix_entry_abs_le_frobenius
-                ((taspTraj BoI B R₀ T M W s ω : Matrix (Fin n) (Fin n) ℝ) *
-                  BoI (taspTraj BoI B R₀ T M W s ω : Matrix (Fin n) (Fin n) ℝ)) p q
-              rw [frobenius_norm_so_mul (taspTraj BoI B R₀ T M W s ω)] at h1
-              exact h1.trans (hC.2.1 _))
+        have hg1_int : IntegrableOn g1 (Set.Ioc (0 : ℝ) u) := by
+          refine IntegrableOn.congr_fun
+            ((integrableOn_const (hs := measure_Ioc_lt_top.ne) (C := C)).mono'
+              hg1_m_meas.aestronglyMeasurable ?_)
+            hg1_eq measurableSet_Ioc
+          rw [ae_restrict_iff' measurableSet_Ioc]
+          refine Filter.Eventually.of_forall fun s hs ↦ ?_
+          rw [hg1_eq hs, Real.norm_eq_abs]
+          have h1 := matrix_entry_abs_le_frobenius
+            ((taspTraj BoI B R₀ T M W s ω : Matrix (Fin n) (Fin n) ℝ) *
+              BoI (taspTraj BoI B R₀ T M W s ω : Matrix (Fin n) (Fin n) ℝ)) p q
+          rw [frobenius_norm_so_mul (taspTraj BoI B R₀ T M W s ω)] at h1
+          exact h1.trans (hC.2.1 _)
         have hg2_int : IntegrableOn g2 (Set.Ioc (0 : ℝ) u) :=
           (integrableOn_const (hs := measure_Ioc_lt_top.ne) (C := C)).mono'
             hg2_meas.aestronglyMeasurable
@@ -312,16 +409,16 @@ private theorem lemma2_eulerIto_sub_sol_bound_of_solution_measurable {n d : ℕ}
             BoI (taspTraj BoI B R₀ T M W s ω : Matrix (Fin n) (Fin n) ℝ) -
           (R (Real.toNNReal s) ω : Matrix (Fin n) (Fin n) ℝ) *
             BoI (R (Real.toNNReal s) ω : Matrix (Fin n) (Fin n) ℝ)
-        have hΔ_meas : Measurable ΔBoI := by
+        let ΔBoI_m : ℝ → Matrix (Fin n) (Fin n) ℝ := fun s ↦
+          taspTrajPiecewise BoI B R₀ T M W s ω *
+            BoI (taspTrajPiecewise BoI B R₀ T M W s ω) -
+          (R (Real.toNNReal s) ω : Matrix (Fin n) (Fin n) ℝ) *
+            BoI (R (Real.toNNReal s) ω : Matrix (Fin n) (Fin n) ℝ)
+        have hΔ_m_meas : Measurable ΔBoI_m := by
           have ht_meas : Measurable (fun s : ℝ ↦
-              (taspTraj BoI B R₀ T M W s ω : Matrix (Fin n) (Fin n) ℝ)) := by
-            have hfloor_m : Measurable (Nat.floor : ℝ → ℕ) :=
-              Monotone.measurable fun _ _ h ↦ Nat.floor_mono h
-            have hstep_meas : Measurable (fun k : ℕ ↦
-                (taspIterate BoI B R₀ T M W k ω : Matrix (Fin n) (Fin n) ℝ)) :=
-              measurable_of_countable _
-            exact hstep_meas.comp
-              ((hfloor_m.comp (measurable_id.div_const _)).min measurable_const)
+              taspTrajPiecewise BoI B R₀ T M W s ω) :=
+            (measurable_taspTrajPiecewise R₀ T M W hRk_meas).comp
+              (measurable_id.prodMk measurable_const)
           have hR_c : Measurable (fun s : ℝ ↦ (R (Real.toNNReal s) ω : Matrix (Fin n) (Fin n) ℝ)) :=
             ((hR.continuous_paths ω).comp continuous_real_toNNReal).measurable
           have hmul_m : Measurable (fun P : Matrix (Fin n) (Fin n) ℝ × Matrix (Fin n) (Fin n) ℝ ↦
@@ -334,6 +431,9 @@ private theorem lemma2_eulerIto_sub_sol_bound_of_solution_measurable {n d : ℕ}
           exact measurable_matrix_sub_local.comp
             ((hmul_m.comp (ht_meas.prodMk (hBoI_meas.comp ht_meas))).prodMk
               (hmul_m.comp (hR_c.prodMk (hBoI_meas.comp hR_c))))
+        have hΔ_eq : Set.EqOn ΔBoI_m ΔBoI (Set.Ioc 0 t) := fun s hs ↦ by
+          dsimp only [ΔBoI_m, ΔBoI]
+          simp only [taspTrajPiecewise_eq BoI B R₀ hT hM W hs.1.le (hs.2.trans ht.2) ω]
         have hΔ_norm_bdd : ∀ s : ℝ, ‖ΔBoI s‖ ≤ 2 * C := by
           intro s
           have h1 : ‖(taspTraj BoI B R₀ T M W s ω : Matrix (Fin n) (Fin n) ℝ) *
@@ -347,10 +447,15 @@ private theorem lemma2_eulerIto_sub_sol_bound_of_solution_measurable {n d : ℕ}
           exact (norm_sub_le _ _).trans (by linarith)
         have hΔ_sq_int : ∀ p q : Fin n, IntegrableOn (fun s ↦ (ΔBoI s p q) ^ 2) (Set.Ioc 0 t) := by
           intro p q
-          refine (integrableOn_const (hs := measure_Ioc_lt_top.ne) (C := (2 * C) ^ 2)).mono'
-            (((measurable_matrix_entry_local p q).comp hΔ_meas).pow_const 2).aestronglyMeasurable
-            (Filter.Eventually.of_forall fun s ↦ ?_)
-          rw [Real.norm_of_nonneg (sq_nonneg _)]
+          have hm_sq : Measurable (fun s ↦ (ΔBoI_m s p q) ^ 2) :=
+            ((measurable_matrix_entry_local p q).comp hΔ_m_meas).pow_const 2
+          refine IntegrableOn.congr_fun
+            ((integrableOn_const (hs := measure_Ioc_lt_top.ne) (C := (2 * C) ^ 2)).mono'
+              hm_sq.aestronglyMeasurable ?_)
+            (fun s hs ↦ by simp only [hΔ_eq hs]) measurableSet_Ioc
+          rw [ae_restrict_iff' measurableSet_Ioc]
+          refine Filter.Eventually.of_forall fun s hs ↦ ?_
+          rw [hΔ_eq hs, Real.norm_of_nonneg (sq_nonneg _)]
           have he := (matrix_entry_abs_le_frobenius (ΔBoI s) p q).trans (hΔ_norm_bdd s)
           rw [← sq_abs (ΔBoI s p q)]
           exact pow_le_pow_left₀ (abs_nonneg _) he 2
@@ -362,12 +467,18 @@ private theorem lemma2_eulerIto_sub_sol_bound_of_solution_measurable {n d : ℕ}
             refine Finset.sum_le_sum fun p _ ↦ ?_
             rw [Finset.mul_sum]
             refine Finset.sum_le_sum fun q _ ↦ ?_
-            have hint_u : IntegrableOn (fun s ↦ ΔBoI s p q) (Set.Ioc 0 u) :=
-              (integrableOn_const (hs := measure_Ioc_lt_top.ne) (C := 2 * C)).mono'
-                ((measurable_matrix_entry_local p q).comp hΔ_meas).aestronglyMeasurable
-                (Filter.Eventually.of_forall fun s ↦ by
-                  rw [Real.norm_eq_abs]
-                  exact (matrix_entry_abs_le_frobenius (ΔBoI s) p q).trans (hΔ_norm_bdd s))
+            have hint_u : IntegrableOn (fun s ↦ ΔBoI s p q) (Set.Ioc 0 u) := by
+              have hm_pq : Measurable (fun s ↦ ΔBoI_m s p q) :=
+                (measurable_matrix_entry_local p q).comp hΔ_m_meas
+              refine IntegrableOn.congr_fun
+                ((integrableOn_const (hs := measure_Ioc_lt_top.ne) (C := 2 * C)).mono'
+                  hm_pq.aestronglyMeasurable ?_)
+                (fun s hs ↦ by simp only [hΔ_eq (Set.Ioc_subset_Ioc_right hu.2 hs)])
+                measurableSet_Ioc
+              rw [ae_restrict_iff' measurableSet_Ioc]
+              refine Filter.Eventually.of_forall fun s hs ↦ ?_
+              rw [hΔ_eq (Set.Ioc_subset_Ioc_right hu.2 hs), Real.norm_eq_abs]
+              exact (matrix_entry_abs_le_frobenius (ΔBoI s) p q).trans (hΔ_norm_bdd s)
             have hcs := sq_setIntegral_Ioc_le hu.1 hint_u
               ((hΔ_sq_int p q).mono_set (Set.Ioc_subset_Ioc_right hu.2))
             have hmono := setIntegral_mono_set (hΔ_sq_int p q)
@@ -435,10 +546,13 @@ private theorem lemma2_eulerIto_sub_sol_bound_of_solution_measurable {n d : ℕ}
                 gcongr; linarith
             _ = 2 * (L + C) ^ 2 * (S₁ ω + S₂ s ω) := by ring
         have hΔ_int : IntegrableOn (fun s ↦ ‖ΔBoI s‖ ^ 2) (Set.Ioc 0 t) := by
-          refine (integrableOn_const (hs := measure_Ioc_lt_top.ne) (C := (2 * C) ^ 2)).mono'
-            (measurable_frobenius_norm_sq_local hΔ_meas).aestronglyMeasurable
-            (Filter.Eventually.of_forall fun s ↦ ?_)
-          rw [Real.norm_of_nonneg (sq_nonneg _)]
+          refine IntegrableOn.congr_fun
+            ((integrableOn_const (hs := measure_Ioc_lt_top.ne) (C := (2 * C) ^ 2)).mono'
+              (measurable_frobenius_norm_sq_local hΔ_m_meas).aestronglyMeasurable ?_)
+            (fun s hs ↦ by rw [hΔ_eq hs]) measurableSet_Ioc
+          rw [ae_restrict_iff' measurableSet_Ioc]
+          refine Filter.Eventually.of_forall fun s hs ↦ ?_
+          rw [hΔ_eq hs, Real.norm_of_nonneg (sq_nonneg _)]
           exact pow_le_pow_left₀ (norm_nonneg _) (hΔ_norm_bdd s) 2
         have hS₂_int_s : IntegrableOn (fun s ↦ S₂ s ω) (Set.Ioc 0 t) := by
           refine (integrableOn_const (hs := measure_Ioc_lt_top.ne) (C := S₂ T ω)).mono'
@@ -542,8 +656,9 @@ private theorem lemma2_eulerIto_sub_sol_bound_of_solution_measurable {n d : ℕ}
         refine (integrable_const ((2 * C) ^ 2)).mono' ?_
           (Filter.Eventually.of_forall fun ω ↦ ?_)
         · have ht_m : Measurable (fun ω ↦
-              (taspTraj BoI B R₀ T M W s ω : Matrix (Fin n) (Fin n) ℝ)) :=
-            hRk_meas (taspGridIndex T M s)
+              (taspTraj BoI B R₀ T M W s ω : Matrix (Fin n) (Fin n) ℝ)) := by
+            simp_rw [taspTraj_def]
+            exact hRk_meas (taspGridIndex T M s)
           have hR_m := hR_meas (Real.toNNReal s)
           have hmul_m : Measurable (fun P : Matrix (Fin n) (Fin n) ℝ × Matrix (Fin n) (Fin n) ℝ ↦
               (P.1 * P.2) p q) :=
@@ -591,34 +706,31 @@ private theorem lemma2_eulerIto_sub_sol_bound_of_solution_measurable {n d : ℕ}
                 B j (R (Real.toNNReal s) ω : Matrix (Fin n) (Fin n) ℝ)) p q) ^ 2 ∂P)
             (Set.Ioc 0 t) := by
         intro p q j
-        refine (integrableOn_const (hs := measure_Ioc_lt_top.ne) (C := (2 * C) ^ 2)).mono' ?_
-          (Filter.Eventually.of_forall fun s ↦ ?_)
+        let F : ℝ → ℝ := fun s ↦ ∫ ω,
+          (((taspTraj BoI B R₀ T M W s ω : Matrix (Fin n) (Fin n) ℝ) *
+            B j (taspTraj BoI B R₀ T M W s ω : Matrix (Fin n) (Fin n) ℝ)) p q -
+            ((R (Real.toNNReal s) ω : Matrix (Fin n) (Fin n) ℝ) *
+              B j (R (Real.toNNReal s) ω : Matrix (Fin n) (Fin n) ℝ)) p q) ^ 2 ∂P
+        let F_m : ℝ → ℝ := fun s ↦ ∫ ω,
+          ((taspTrajPiecewise BoI B R₀ T M W s ω *
+            B j (taspTrajPiecewise BoI B R₀ T M W s ω)) p q -
+            ((R (Real.toNNReal s) ω : Matrix (Fin n) (Fin n) ℝ) *
+              B j (R (Real.toNNReal s) ω : Matrix (Fin n) (Fin n) ℝ)) p q) ^ 2 ∂P
+        have hF_eq : Set.EqOn F_m F (Set.Ioc 0 t) := fun s hs ↦ by
+          dsimp only [F_m, F]
+          refine integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ ?_)
+          simp only [taspTrajPiecewise_eq BoI B R₀ hT hM W hs.1.le (hs.2.trans ht.2) ω]
+        refine IntegrableOn.congr_fun
+          ((integrableOn_const (hs := measure_Ioc_lt_top.ne) (C := (2 * C) ^ 2)).mono' ?_ ?_)
+          hF_eq measurableSet_Ioc
         · have hjoint : Measurable (fun s_ω : ℝ × Ω ↦
-              (((taspTraj BoI B R₀ T M W s_ω.1 s_ω.2 : Matrix (Fin n) (Fin n) ℝ) *
-                B j (taspTraj BoI B R₀ T M W s_ω.1 s_ω.2 : Matrix (Fin n) (Fin n) ℝ)) p q -
+              ((taspTrajPiecewise BoI B R₀ T M W s_ω.1 s_ω.2 *
+                B j (taspTrajPiecewise BoI B R₀ T M W s_ω.1 s_ω.2)) p q -
                 ((R (Real.toNNReal s_ω.1) s_ω.2 : Matrix (Fin n) (Fin n) ℝ) *
                   B j (R (Real.toNNReal s_ω.1) s_ω.2 : Matrix (Fin n) (Fin n) ℝ)) p q) ^ 2) := by
-            have hfloor_m : Measurable (Nat.floor : ℝ → ℕ) :=
-              Monotone.measurable fun _ _ h ↦ Nat.floor_mono h
             have htraj_j : Measurable (fun s_ω : ℝ × Ω ↦
-                (taspTraj BoI B R₀ T M W s_ω.1 s_ω.2 : Matrix (Fin n) (Fin n) ℝ)) := by
-              let idx_fn : ℝ × Ω → ℕ := fun s_ω ↦ taspGridIndex T M s_ω.1
-              have hidx_m : Measurable idx_fn :=
-                (hfloor_m.comp (measurable_fst.div_const _)).min measurable_const
-              have hstep_m : Measurable (fun k_ω : ℕ × Ω ↦
-                  (taspIterate BoI B R₀ T M W k_ω.1 k_ω.2 : Matrix (Fin n) (Fin n) ℝ)) := by
-                intro s_set hs_set
-                have heq : (fun k_ω : ℕ × Ω ↦
-                    (taspIterate BoI B R₀ T M W k_ω.1 k_ω.2 :
-                      Matrix (Fin n) (Fin n) ℝ)) ⁻¹' s_set =
-                    ⋃ k : ℕ, ({k} : Set ℕ) ×ˢ
-                      ((fun ω ↦ (taspIterate BoI B R₀ T M W k ω :
-                        Matrix (Fin n) (Fin n) ℝ)) ⁻¹' s_set) := by
-                  ext ⟨k, ω⟩; simp
-                rw [heq]
-                exact MeasurableSet.iUnion fun k ↦
-                  (measurableSet_singleton k).prod (hRk_meas k hs_set)
-              exact hstep_m.comp (hidx_m.prodMk measurable_snd)
+                taspTrajPiecewise BoI B R₀ T M W s_ω.1 s_ω.2) :=
+              measurable_taspTrajPiecewise R₀ T M W hRk_meas
             have hR_j : Measurable (fun s_ω : ℝ × Ω ↦
                 (R (Real.toNNReal s_ω.1) s_ω.2 : Matrix (Fin n) (Fin n) ℝ)) :=
               Measurable.of_eval fun p' ↦ Measurable.of_eval fun q' ↦ by
@@ -639,7 +751,11 @@ private theorem lemma2_eulerIto_sub_sol_bound_of_solution_measurable {n d : ℕ}
             exact (((hmul_m.comp (htraj_j.prodMk ((hB_meas j).comp htraj_j))).sub
               (hmul_m.comp (hR_j.prodMk ((hB_meas j).comp hR_j)))).pow_const 2)
           exact hjoint.stronglyMeasurable.integral_prod_right'.aestronglyMeasurable
-        · rw [Real.norm_of_nonneg (integral_nonneg fun _ ↦ sq_nonneg _)]
+        · rw [ae_restrict_iff' measurableSet_Ioc]
+          refine Filter.Eventually.of_forall fun s hs ↦ ?_
+          rw [hF_eq hs]
+          dsimp only [F]
+          rw [Real.norm_of_nonneg (integral_nonneg fun _ ↦ sq_nonneg _)]
           calc
             ∫ ω, (((taspTraj BoI B R₀ T M W s ω : Matrix (Fin n) (Fin n) ℝ) *
                 B j (taspTraj BoI B R₀ T M W s ω : Matrix (Fin n) (Fin n) ℝ)) p q -
@@ -1331,7 +1447,7 @@ theorem lemma2_eulerIto_sub_sol_bound_of_solution {n d : ℕ} {Ω : Type*} {mΩ 
   have hC' : IsFrobeniusBoundedCoeff BoI' B' C :=
     isFrobeniusBoundedCoeff_of_eq_on_SO hBoI_eq hB_eq hC
   have hR' : IsSOItoSDESolution ℱ W P BoI' B' R₀ R :=
-    hR.of_eq_on_SO hBoI_eq hB_eq
+    hR.ofEqOnSO hBoI_eq hB_eq
   obtain ⟨C_lem2, hC_lem2_nn, hbound⟩ := lemma2_eulerIto_sub_sol_bound_of_solution_measurable
     hW hcont hBoI'_meas hB'_meas hSkew' hLip' hC' R₀ hR' hT hε0 hε1
   refine ⟨C_lem2, hC_lem2_nn, fun {M} hM ↦ ?_⟩

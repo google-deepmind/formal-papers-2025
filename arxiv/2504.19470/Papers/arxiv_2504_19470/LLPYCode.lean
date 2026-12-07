@@ -787,7 +787,8 @@ theorem natDegree_llpyIrredPoly (n : ℕ) : (llpyIrredPoly n).natDegree = llpyT 
 /-- Explicit finite field `𝔽_{2^{t(n)}} = (ZMod 2)[X] / (llpyIrredPoly n)`. -/
 abbrev llpyField (n : ℕ) : Type := AdjoinRoot (llpyIrredPoly n)
 
-instance instFactIrredLlpyIrredPoly (n : ℕ) : Fact (Irreducible (llpyIrredPoly n)) :=
+/-- Irreducibility fact for `llpyIrredPoly n`, scoped to `LLPY`. -/
+scoped instance instFactIrredLlpyIrredPoly (n : ℕ) : Fact (Irreducible (llpyIrredPoly n)) :=
   ⟨irreducible_llpyIrredPoly n⟩
 
 /-- Power basis `1, α, …, α^{t-1}` of `llpyField n` over `ZMod 2`. -/
@@ -795,7 +796,8 @@ noncomputable def llpyPowerBasis (n : ℕ) : Module.Basis (Fin (llpyT n)) (ZMod 
   (AdjoinRoot.powerBasis' (monic_llpyIrredPoly n)).basis.reindex
     (finCongr (natDegree_llpyIrredPoly n))
 
-noncomputable instance instFintypeLlpyField (n : ℕ) : Fintype (llpyField n) :=
+/-- Finite-field `Fintype` instance on `llpyField n`, scoped to `LLPY`. -/
+noncomputable scoped instance instFintypeLlpyField (n : ℕ) : Fintype (llpyField n) :=
   Fintype.ofEquiv (Fin (llpyT n) → ZMod 2)
     ((llpyPowerBasis n).equivFun.symm.toEquiv)
 

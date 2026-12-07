@@ -1,5 +1,7 @@
 # On Second-Order Karush–Kuhn–Tucker Optimality Conditions for $C^{1,1}$ Vector Optimization Problems (`arXiv:2503.00927v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of Nguyen Van Tuyen, *"On second-order Karush--Kuhn--Tucker optimality conditions for $C^{1,1}$ vector optimization problems"* (`arXiv:2503.00927v1`, posted 2025-03-02). All theorems are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

@@ -1,5 +1,14 @@
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Yoav Segev, "Two axes in non-associative
+   algebras with a Frobenius form", arXiv:2506.11303v6, https://arxiv.org/abs/2506.11303v6.
+   Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
+   provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import Papers.arxiv_2506_11303.Defs
 public import TauCeti.Algebra.Lie.Derivation.Basic
 
@@ -11,9 +20,9 @@ import Mathlib.Tactic.LinearCombination
 Derivation criteria for commutators of left-multiplication operators $[L_a, L_v]$ and $[L_a, L_b]$
 associated with a primitive axis `a` of Jordan type $1/2$ in a commutative nonassociative algebra
 equipped with a Frobenius bilinear form over a field of characteristic $\ne 2$, formalizing
-Section 3 (`\label{DER}`) and the introductory derivation theorem (`\label{Ider}`) of Yoav Segev,
-*Two axes in non-associative algebras with a Frobenius form* (`arXiv:2506.11303`,
-`Yoav261final.tex`, https://arxiv.org/abs/2506.11303).
+Section 3 (lines 604–964) and the introductory derivation theorem Theorem 1.2 of Yoav Segev,
+*Two axes in non-associative algebras with a Frobenius form* (`arXiv:2506.11303v6`,
+`Yoav261final.tex`, https://arxiv.org/abs/2506.11303v6).
 
 ## Main declarations
 
@@ -41,14 +50,14 @@ Section 3 (`\label{DER}`) and the introductory derivation theorem (`\label{Ider}
 - `Yoav261final.tex`:
   - Section 3, Definition 3.1 (lines 610–621) — `TauCeti.derivationLieAlgebra`,
     `mulLeftCommutator`
-  - Section 3, Lemma 3.2 (`\label{der1}`, lines 624–669) — `der1_part1` through `der1_part6`
-  - Section 3, Lemma 3.3 (`\label{der2}`, lines 672–714) — `der2_part1` through `der2_part4`
-  - Section 3, Lemma 3.4 (`\label{der3}`, lines 719–757) — `der3_part1` through `der3_part4`
-  - Section 3, Lemma 3.5 (`\label{der4}`, lines 760–823) — `der4_part1` through `der4_part4`
-  - Section 3, Lemma 3.6 (`\label{der5}`, lines 826–880) — `der5_part1` through `der5_part4`
-  - Section 3, Equation `\eqref{lal0}` (lines 906–910) — `mulLeftCommutator_axis_zeroPart`,
+  - Section 3, Lemma 3.2 (lines 624–669) — `der1_part1` through `der1_part6`
+  - Section 3, Lemma 3.3 (lines 672–714) — `der2_part1` through `der2_part4`
+  - Section 3, Lemma 3.4 (lines 719–757) — `der3_part1` through `der3_part4`
+  - Section 3, Lemma 3.5 (lines 760–823) — `der4_part1` through `der4_part4`
+  - Section 3, Lemma 3.6 (lines 826–880) — `der5_part1` through `der5_part4`
+  - Section 3, Equation (3.1) (lines 906–910) — `mulLeftCommutator_axis_zeroPart`,
     `mulLeftCommutator_axis_eq_etaPart`, `mulLeftCommutator_mem_derivation_iff_etaPart`
-  - Section 3, Theorem 3.7 (`\label{der}`, lines 883–964) and Section 1, Theorem `\label{Ider}`
+  - Section 3, Theorem 3.7 (lines 883–964) and Section 1, Theorem 1.2
     (lines 333–353) — `mulLeftCommutator_half_mem_derivation_iff`, `thm_der`
 -/
 

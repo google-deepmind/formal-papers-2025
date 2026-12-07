@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Ziwei, Zheng Zhiyong, "The second
-   moment of Ramanujan sums", arXiv:2506.18395, https://arxiv.org/abs/2506.18395. Original paper
+   moment of Ramanujan sums", arXiv:2506.18395v3, https://arxiv.org/abs/2506.18395. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,13 +21,13 @@ import Mathlib.NumberTheory.LSeries.Nonvanishing
 /-!
 # Contour-Shift Estimates and Secondary Term Analysis for `C₃`
 
-This module formalizes Subsection 3.3 (`\label{discussion}`) of Hong and Zheng's paper
+This module formalizes Subsection 3.3 of Hong and Zheng's paper
 *The second moment of Ramanujan sums* (`arXiv:2506.18395v3`), defining the secondary integral
 `termC3Res`, proving unconditional `Re s ≥ 1` polynomial bounds for `negZetaRatio`, extracting
 the residue at `s₂ = s₁` unconditionally (`termC3_eq_termC3Res_add_rem`) and with conditional RH
 shift (`termC3_sub_termC3Res_estimate_of_rh`), and establishing Cases 1–3 (`y = x²`, `y < x²`,
-`y > x²`) as well as the unconditional remainder estimate used to refute eq. (3.5) (`\eqref{C3}`,
-`main.tex:374-381`, branch `line 377`) at `y = x²`.
+`y > x²`) as well as the unconditional remainder estimate used to refute Eq. (3.5)
+(`main.tex:374-381`, branch `line 377`) at `y = x²`.
 
 ## Main declarations
 
@@ -57,22 +57,21 @@ shift (`termC3_sub_termC3Res_estimate_of_rh`), and establishing Cases 1–3 (`y 
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2506.18395v3`), Subsection 3.3
-(`\label{discussion}`): eq. (3.4) (`\eqref{eq:C_3}`, `main.tex:324`), Cases 1–3, and eq. (3.5)
-(`\eqref{C3}`, `main.tex:374-381`, branch `line 377`).
+Corresponds to `main.tex` (`arXiv:2506.18395v3`), Subsection 3.3:
+Eq. (3.4) (`main.tex:324`), Cases 1–3, and Eq. (3.5) (`main.tex:374-381`, branch `line 377`).
 
 ## Formalization notes
 
-- In `arXiv:2506.18395v3`, Subsection 3.3 eq. (3.4) (`\eqref{eq:C_3}`, `main.tex:324`) is the
+- In `arXiv:2506.18395v3`, Subsection 3.3 Eq. (3.4) (`main.tex:324`) is the
   valid residue-extraction identity for `C_3`.
-- In Subsection 3.3 Case 2 (`main.tex:354-361`) and eq. (3.5) (`\eqref{C3}`, `main.tex:374-381`,
+- In Subsection 3.3 Case 2 (`main.tex:354-361`) and Eq. (3.5) (`main.tex:374-381`,
   branch `line 377`), the paper states
   `C_3 \ll y^{3/2 - \varepsilon} x^{1 + \varepsilon} + y^{1/2 + \varepsilon} x^{3/2 + \varepsilon}`
   for `x < y \le x^2`, miscomputing the exponent of `x` in `(x^2 / y)^{1/2 + \varepsilon}` as
   `1 + \varepsilon` instead of `1 + 2\varepsilon` (matching Theorem 1.2 Part 1) and omitting the
   Case 1 secondary term `y^2` (`\sim c_0 x^4`) at `y = x^2` (`main.tex:340-349`).
   `termC3_rem_estimate_no_rh` provides the unconditional remainder estimate used to refute
-  eq. (3.5) (`\eqref{C3}`, `main.tex:374-381`, branch `line 377`) at `y = x^2`, while
+  Eq. (3.5) (`main.tex:374-381`, branch `line 377`) at `y = x^2`, while
   `termC3_estimate_lt_x_sq_of_rh` and `termC3_eq_x_sq_of_rh` prove the repaired bounds.
 -/
 

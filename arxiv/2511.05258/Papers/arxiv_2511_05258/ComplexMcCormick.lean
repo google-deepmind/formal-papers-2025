@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liding Xu, Ye-Chao Liu, Sebastian Pokutta,
    "Convex semidefinite tensor optimization and quantum entanglement", arXiv:2511.05258,
-   https://arxiv.org/abs/2511.05258v2. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2511.05258v1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ import TauCeti.Analysis.Matrix.Spectrum
 # Complex McCormick Inequalities, Violating Branching, and Alternating Heuristic
 
 Sections 4.1.3, 4.2, and 4.3 of *Convex semidefinite tensor optimization and quantum
-entanglement* (`arXiv:2511.05258v2`):
+entanglement* (`arXiv:2511.05258v1`):
 - **Entry bounds (`thm.implication`, `eq.implieq`)**: `hermRealPart`, `hermImagPart`,
   `thm_implication`, `eq_implieq_of_cond3`, `typo_E'_not_isHermitian`.
 - **Kronecker (`eq.zk`) & boxes**: `deltaIdx`, `hermKronReindex`, `eq_zk_kronecker`, `eq_zk_re`,

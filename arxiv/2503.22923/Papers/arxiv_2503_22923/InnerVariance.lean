@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yufeng Yang, Yi Zhou, Zhaosong Lu, "Nested
    Stochastic Algorithm for Generalized Sinkhorn distance-Regularized Distributionally Robust
-   Optimization", arXiv:2503.22923v1, https://arxiv.org/abs/2503.22923v1. Original paper
+   Optimization", arXiv:2503.22923v2, https://arxiv.org/abs/2503.22923v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Probability.Moments.Variance
 # Inner Smoothness, Variance Identities, Second Moments, and Directional Smoothness
 
 Analytical properties of the inner stochastic gradients and measurable inner minimizers for
-`arXiv:2503.22923v1`: `L²`-Lipschitz continuity of `innerGradSample`, `K'`-smoothness of
+`arXiv:2503.22923v2`: `L²`-Lipschitz continuity of `innerGradSample`, `K'`-smoothness of
 `dualInnerObj`, Hilbert and real two-sample variance identities, unbiasedness and second-moment
 bounds for `innerGradSample` and `innerMiniBatchGrad`, measurable inner minimizer selection via
 `innerMeasurableMinimizer`, and `P`-expected directional smoothness.
@@ -49,7 +49,7 @@ bounds for `innerGradSample` and `innerMiniBatchGrad`, measurable inner minimize
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2503.22923v1`):
+From `main.tex` (`arXiv:2503.22923v2`):
 
 * Lemma `\ref{thm: smooth2}`: `innerGradSample_l2_lipschitz`.
 * Proposition `\ref{var_comp}`: `var_comp_hilbert`, `var_comp_real`.

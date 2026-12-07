@@ -20,23 +20,23 @@ import Mathlib.Data.Finset.Card
 /-!
 # Clean Independent Sets in Planar Graphs: Unlocked and External-Vertex Lemmas
 
-This module formalizes the first half of Section 3.3 (`\label{sec:clean}`) of Nicolas Bousquet and
+This module formalizes the first half of Section 3.3 of Nicolas Bousquet and
 Daniel W. Cranston, *A Linear Kernel for Independent Set Reconfiguration in Planar Graphs*
-(`arXiv:2506.03319v2`): Lemmas `\label{lem:hardcase}` and `\label{lem:atmost8}`, good and bad
-$2$-classes, and Corollary `\label{cor:condition}`.
+(`arXiv:2506.03319v2`): Lemmas 24 and 25, good and bad
+$2$-classes, and Lemma 27.
 
 ## Main declarations
 
-- Lemma `\label{lem:hardcase}`: `lem_hardcase_threeClean`, `lem_hardcase_twoTwoClean`,
+- Lemma 24: `lem_hardcase_threeClean`, `lem_hardcase_twoTwoClean`,
   `IsThreeClean.isLocked_or_reachable`, `IsTwoTwoClean.isLocked_or_reachable`.
-- Lemma `\label{lem:atmost8}`: `lem_atmost8`, `lem_atmost8_of_planar`.
+- Lemma 25: `lem_atmost8`, `lem_atmost8_of_planar`.
 - Good and bad $2$-classes: `goodTwoClassKeys`, `badTwoClassKeys`, `goodClassC2`, `badClassC2`.
-- Corollary `\label{cor:condition}`: `cor_condition`.
+- Lemma 27: `cor_condition`.
 
 ## Source correspondence
 
 Citing `linear-kernel-planar-SIDMA-revised2.tex`
-(`arXiv:2506.03319v2`), Section 3.3 (`sec:clean`, L922--985, L1050--1061).
+(`arXiv:2506.03319v2`), Section 3.3 (L922--985, L1050--1061).
 -/
 
 public section
@@ -197,7 +197,7 @@ private lemma not_adj_of_disjoint_projClass [Fintype V] {G : SimpleGraph V} [Dec
 
 end TokenJumpHelpers
 
-/-! ### 1. Lemma `\label{lem:hardcase}`: Unlocked Clean Independent Sets -/
+/-! ### 1. Lemma 24: Unlocked Clean Independent Sets -/
 
 section HardCase
 
@@ -275,7 +275,7 @@ private lemma activate_of_not_isLocked {G : SimpleGraph V} [DecidableRel G.Adj]
   · exact hstep j₁ j₂ hj2 hwg
   · rw [Finset.erase_right_comm]; exact hstep j₂ j₁ hj1 (isWeaklyGreedyWith_swap_left hwg)
 
-/-- **Lemma `\label{lem:hardcase}` ($3$-clean case)**: if `I` is weakly `I_s`-greedy with
+/-- **Lemma 24 ($3$-clean case)**: if `I` is weakly `I_s`-greedy with
 activation pair `(i₁, i₂)` in a $2$-class `projClass G X Y` that is not locked in `I_s`
 (`¬ Y ⊆ I_s`), then `I_s` can be reconfigured into every `I_s.card`-element subset `J ⊆ I`
 staying within `I_s ∪ I`. -/
@@ -289,7 +289,7 @@ theorem lem_hardcase_threeClean {G : SimpleGraph V} [DecidableRel G.Adj]
   hwg.tokenJumpReachableWithin_of_activation (by rw [Finset.coe_union])
     (activate_of_not_isLocked hIsX hY hnot hwg hi₁) hJI hJcard
 
-/-- **Lemma `\label{lem:hardcase}` ($(2,2)$-clean case)**: if `I` is weakly `I_s`-greedy with
+/-- **Lemma 24 ($(2,2)$-clean case)**: if `I` is weakly `I_s`-greedy with
 activation pair `(i₁, i₂)` in a $2$-class `projClass G X Y` sharing a key vertex `x` with another
 $2$-class `projClass G X Y'` containing `i₃ ∈ I`, and `¬ (Y ∪ Y' ⊆ I_s)`, then `I_s` can be
 reconfigured into every `I_s.card`-element subset `J ⊆ I` staying within `I_s ∪ I`. -/
@@ -422,7 +422,7 @@ theorem IsTwoTwoClean.isLocked_or_reachable {G : SimpleGraph V} [DecidableRel G.
 
 end HardCase
 
-/-! ### 2. Lemma `\label{lem:atmost8}`: Reconfiguration Using One External Vertex -/
+/-! ### 2. Lemma 25: Reconfiguration Using One External Vertex -/
 
 section AtMost8
 
@@ -609,7 +609,7 @@ private lemma activate_twoTwoClean_with_aux {G : SimpleGraph V} [DecidableRel G.
   have hreach := ((((hs1.trans hs2).trans hs3).trans hs4).trans hs5).trans hs6
   rwa [← hS0, ← hS6] at hreach
 
-/-- **Lemma `\label{lem:atmost8}` ($K_{3,3}$-subgraph-free form)**: if `G` contains no $K_{3,3}$
+/-- **Lemma 25 ($K_{3,3}$-subgraph-free form)**: if `G` contains no $K_{3,3}$
 subgraph, `I` is clean for `I_s ⊆ X`, and at least `3` vertices lie outside the closed
 neighborhood $N[I_s]$, then there exists a single external vertex `a ∉ I_s` (non-adjacent to `I_s`)
 such that `I_s` can be reconfigured into every `I_s.card`-element subset `J ⊆ I` within
@@ -680,7 +680,7 @@ theorem lem_atmost8 {G : SimpleGraph V} [DecidableRel G.Adj]
             hj12 hwg hi₁ hi₂ hi₃ hi₄ hi₃I hi₄I hne34 haIs haNbr hn]
       · exact hof_reach hreach
 
-/-- Planar specialization of Lemma `\label{lem:atmost8}`: every topologically planar graph
+/-- Planar specialization of Lemma 25: every topologically planar graph
 excludes $K_{3,3}$ as a subgraph. -/
 theorem lem_atmost8_of_planar {G : SimpleGraph V} [DecidableRel G.Adj]
     (hG : G.IsTopologicallyPlanar) {X I_s I : Finset V} (hIsX : I_s ⊆ X)
@@ -711,7 +711,7 @@ theorem lem_atmost8_of_planar {G : SimpleGraph V} [DecidableRel G.Adj]
 
 end AtMost8
 
-/-! ### 3. Good and Bad $2$-Classes and Corollary `\label{cor:condition}` -/
+/-! ### 3. Good and Bad $2$-Classes and Lemma 27 -/
 
 section GoodBadClasses
 
@@ -957,7 +957,7 @@ theorem card_biUnion_projClass_le_of_per_class {G : SimpleGraph V} [DecidableRel
         rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, smul_eq_mul,
           mul_comm Rs.card 2]
 
-/-- **Corollary `\label{cor:condition}`**: in a planar graph `G`, if a family `Qs` of good
+/-- **Lemma 27**: in a planar graph `G`, if a family `Qs` of good
 $2$-classes for `I_s ⊆ X` (with `I_s` independent of size `k`) has total union size at least
 `2 * Qs.card + 2 * k`, then there exists a `k`-element independent set `I` inside their union that
 is `I_s`-greedy. -/

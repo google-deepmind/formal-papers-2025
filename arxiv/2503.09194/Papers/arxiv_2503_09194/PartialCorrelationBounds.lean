@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xudong Sun, Alex Markham, Pratik Misra,
    Carsten Marr, "Addressing pitfalls in implicit unobserved confounding synthesis using
-   explicit block hierarchical ancestral sampling", arXiv:2503.09194 (v1),
+   explicit block hierarchical ancestral sampling", arXiv:2503.09194 (v2),
    https://arxiv.org/abs/2503.09194. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ This module formalizes the support-degree, variance inflation factor, and Ostrow
 spectral bounds for the precision matrix $\Sigma^{-1}$ and partial correlation matrix $\tilde{R}$
 in Section 3.3 and Appendix E of Xudong Sun, Alex Markham, Pratik Misra, and Carsten Marr,
 *"Addressing pitfalls in implicit unobserved confounding synthesis using explicit block
-hierarchical ancestral sampling"* (`arXiv:2503.09194v1`), under standard Lean axioms.
+hierarchical ancestral sampling"* (`arXiv:2503.09194v2`), under standard Lean axioms.
 
 ## Main declarations
 

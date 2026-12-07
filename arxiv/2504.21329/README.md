@@ -1,8 +1,10 @@
-# Formalization of "Drawing Reeb Graphs" (`arXiv:2504.21329v1`)
+# Formalization of "Drawing Reeb Graphs" (`arXiv:2504.21329v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This package contains a complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of all definitions,
 constructions, lemmas, and theorems in Erin Chambers, Brittany Terese Fasy, Erfan Hosseini
-Sereshgi, and Maarten Löffler, *Drawing Reeb Graphs* (`arXiv:2504.21329v1`), proved unconditionally
+Sereshgi, and Maarten Löffler, *Drawing Reeb Graphs* (`arXiv:2504.21329v2`), proved unconditionally
 under standard Lean axioms.
 
 ## Source & Attribution
@@ -10,7 +12,7 @@ under standard Lean axioms.
 - **Title**: *Drawing Reeb Graphs*
 - **Author(s)**: Erin Chambers, Brittany Terese Fasy, Erfan Hosseini Sereshgi, Maarten Löffler
 - **Copyright**: © 2025 Erin Chambers, Brittany Terese Fasy, Erfan Hosseini Sereshgi, and Maarten Löffler
-- **Source**: https://arxiv.org/abs/2504.21329v1 (`arXiv:2504.21329v1`)
+- **Source**: https://arxiv.org/abs/2504.21329v2 (`arXiv:2504.21329v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -69,7 +71,7 @@ All declarations live in `namespace Papers.arxiv_2504_21329` and are re-exported
 
 ## Formalization Notes
 
-Four minor source-level discrepancies in `arXiv:2504.21329v1` were encountered during formalization
+Four minor source-level discrepancies in `arXiv:2504.21329v2` were encountered during formalization
 and are documented below together with compiling standard-Lean-axioms witnesses and the repaired
 formalizations used to establish all headline theorems in full:
 

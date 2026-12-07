@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-Pierre Fouque, Tomoyuki Ichiba, Ka Lok
-   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v1),
+   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v2),
    https://arxiv.org/abs/2510.12038. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -46,7 +46,7 @@ counterexample for `A(k)` when `θ > 0`, proved under standard Lean axioms.
 ## Source correspondence
 
 Formalizes Proposition 3.2 (`\label{prop: split_spectrum}`, `\label{eqns: split_matrix}`,
-`Section3.tex` lines 139–172) of `arXiv:2510.12038v1`.
+`Section3.tex` lines 139–172) of `arXiv:2510.12038v2`.
 
 ## Formalization notes
 

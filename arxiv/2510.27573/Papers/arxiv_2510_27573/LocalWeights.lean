@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandra Kowalska, "Sárközy's theorem
-   in $\mathbf{F}_2[x]$", arXiv:2510.27573, https://arxiv.org/abs/2510.27573. Original paper
-   copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   in $\mathbf{F}_2[x]$", arXiv:2510.27573v1, https://arxiv.org/abs/2510.27573v1. Original paper
+   copyright (c) 2025 Aleksandra Kowalska, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -30,8 +30,8 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the local prime weights, Euler-product approximations, Fourier
 coefficients $\alpha, \alpha'$, truncated weights $\Lambda_Q, H_Q$, and surrogate functions
-$\Psi, \Psi'$ in Section 4 (`\label{main_section}`) of Aleksandra Kowalska, *"Sárközy's
-theorem in $\mathbf{F}_2[x]$"* (`arXiv:2510.27573`):
+$\Psi, \Psi'$ in Section 4 of Aleksandra Kowalska, *"Sárközy's
+theorem in $\mathbf{F}_2[x]$"* (`arXiv:2510.27573v1`):
 
 1. **Local factors and prime-product approximations**:
    - `lambdaPrimeMod` ($\Lambda_r(f)$) and `tauSqMod` ($\tau^2_r(f)$) with Fourier expansions
@@ -41,15 +41,15 @@ theorem in $\mathbf{F}_2[x]$"* (`arXiv:2510.27573`):
 2. **Fourier coefficients $\alpha, \alpha'$, divisor expansions, and truncations**:
    - `alphaCoeff` ($\alpha(s)$) and `alphaPrimeCoeff` ($\alpha'(s)$) with pointwise bounds
      `abs_alphaCoeff_le` and `abs_alphaPrimeCoeff_le`;
-   - Divisor Fourier expansions `lambdaTilde_eq_sum_divisors` (`\label{lambda_tilde}`) and
-     `hTilde_eq_sum_divisors` (`\label{h_tilde}`);
-   - Fourier-truncated functions `lambdaTrunc` (`\label{lambda_def}`) and
-     `hTrunc` (`\label{h_def}`).
+   - Divisor Fourier expansions `lambdaTilde_eq_sum_divisors` (Eq. (4.7)) and
+     `hTilde_eq_sum_divisors` (Eq. (4.8));
+   - Fourier-truncated functions `lambdaTrunc` (Eq. (4.11)) and
+     `hTrunc` (Eq. (4.12)).
 3. **Majorant and surrogate functions $\Psi, \Psi'$**:
-   - `psiFun` (`\label{psi_def}`) and `psiPrimeFun` (`\label{psi_prime_def}`).
+   - `psiFun` (Eq. (4.13)) and `psiPrimeFun` (Eq. (4.14)).
 -/
 
-@[expose] public section
+public section
 
 open scoped LaurentSeries Polynomial
 
@@ -86,6 +86,7 @@ theorem isCoprime_of_irreducible_not_dvd {r f : (ZMod 2)[X]}
 
 /-- Local prime weight $\Lambda_r(f) = 0$ if $r \mid f$ and $\frac{2^{\deg r}}{2^{\deg r} - 1}$
 otherwise. -/
+@[expose]
 noncomputable def lambdaPrimeMod (r f : (ZMod 2)[X]) : ℝ := by
   classical exact if r ∣ f then 0 else (2 : ℝ) ^ r.natDegree / ((2 : ℝ) ^ r.natDegree - 1)
 
@@ -127,6 +128,7 @@ theorem lambdaPrimeMod_eq_one_sub_sum {r : (ZMod 2)[X]} (hr : Irreducible r)
 
 /-- Local divisor-square weight $\tau^2_r(f) = 4 \cdot \frac{2^{\deg r}}{2^{\deg r} + 3}$
 if $r \mid f$ and $\frac{2^{\deg r}}{2^{\deg r} + 3}$ otherwise. -/
+@[expose]
 noncomputable def tauSqMod (r f : (ZMod 2)[X]) : ℝ := by
   classical
   exact if r ∣ f then 4 * ((2 : ℝ) ^ r.natDegree / ((2 : ℝ) ^ r.natDegree + 3))
@@ -171,6 +173,7 @@ theorem tauSqMod_eq_one_add_sum {r : (ZMod 2)[X]} (hr : Irreducible r)
     push_cast; field_simp [hne]; ring
 
 /-- The finite set of irreducible polynomials in $G_Q = \{r \in \mathbf{F}_2[x] : \deg r < Q\}$. -/
+@[expose]
 noncomputable def primesLt (Q : ℕ) : Finset (ZMod 2)[X] := by
   classical exact (polyDegreeLt Q).filter Irreducible
 
@@ -184,6 +187,7 @@ lemma primesLt_def (Q : ℕ) [DecidablePred (Irreducible : (ZMod 2)[X] → Prop)
 
 /-- The product $P_Q = \prod_{r \in G_Q,\, r \text{ prime}} r$ of all irreducible polynomials of
 degree strictly less than $Q$. -/
+@[expose]
 noncomputable def prodPrimesLt (Q : ℕ) : (ZMod 2)[X] := ∏ r ∈ primesLt Q, r
 
 lemma prodPrimesLt_def (Q : ℕ) : prodPrimesLt Q = ∏ r ∈ primesLt Q, r := rfl
@@ -197,6 +201,7 @@ theorem prodPrimesLt_monic (Q : ℕ) : (prodPrimesLt Q).Monic :=
 
 /-- The Euler-product approximation $\widetilde{\Lambda}_Q(f) = \prod_{r \in G_Q,\, r \text{ prime}}
 \Lambda_r(f)$. -/
+@[expose]
 noncomputable def lambdaTilde (Q : ℕ) (f : (ZMod 2)[X]) : ℝ :=
   ∏ r ∈ primesLt Q, lambdaPrimeMod r f
 
@@ -205,6 +210,7 @@ lemma lambdaTilde_def (Q : ℕ) (f : (ZMod 2)[X]) :
 
 /-- The Euler-product approximation $\widetilde{H}_Q(f) = \prod_{r \in G_Q,\, r \text{ prime}}
 \tau^2_r(f)$. -/
+@[expose]
 noncomputable def hTilde (Q : ℕ) (f : (ZMod 2)[X]) : ℝ :=
   ∏ r ∈ primesLt Q, tauSqMod r f
 
@@ -349,7 +355,8 @@ theorem squarefree_prod_primesLt (R : ℕ) : Squarefree (prodPrimesLt R) :=
   squarefree_prod_of_subset_primesLt (Finset.Subset.refl _)
 
 /-- Fourier coefficient $\alpha(s) = \frac{\mu(s)}{\phi(s)}$ for nonzero squarefree
-$s \in \mathbf{F}_2[x]$ and $0$ otherwise (`\label{alpha}`). -/
+$s \in \mathbf{F}_2[x]$ and $0$ otherwise (Eq. (4.9)). -/
+@[expose]
 noncomputable def alphaCoeff (s : (ZMod 2)[X]) : ℝ := by
   classical
   exact if s ≠ 0 ∧ Squarefree s then
@@ -396,7 +403,8 @@ theorem alphaCoeff_mul_of_isCoprime {a b : (ZMod 2)[X]} (hab : IsCoprime a b) :
 
 /-- Fourier coefficient $\alpha'(s) = \prod_{r \mid s,\, r \text{ prime}}
 \frac{3}{2^{\deg r} + 3}$ for nonzero squarefree $s \in \mathbf{F}_2[x]$ and $0$ otherwise
-(`\label{alpha_prime}`). -/
+(Eq. (4.10)). -/
+@[expose]
 noncomputable def alphaPrimeCoeff (s : (ZMod 2)[X]) : ℝ := by
   classical
   exact if s ≠ 0 ∧ Squarefree s then
@@ -643,7 +651,7 @@ private theorem prod_one_add_primesLt (Q : ℕ) (w : (ZMod 2)[X] → ℝ)
     Finset.sum_image (injOn_prod_primesLt Q)]
   exact Finset.sum_congr rfl fun T hT ↦ hprod_subset T (Finset.mem_powerset.mp hT)
 
-/-- Fourier expansion of $\widetilde{\Lambda}_Q(f)$ (`\label{lambda_tilde}`):
+/-- Fourier expansion of $\widetilde{\Lambda}_Q(f)$ (Eq. (4.7)):
 $\widetilde{\Lambda}_Q(f) = \sum_{s \mid P_Q} \alpha(s) \sum_{t \in (\mathbf{F}_2[x]/(s))^\times}
 e(f t / s)$. -/
 theorem lambdaTilde_eq_sum_divisors (Q : ℕ) (f : (ZMod 2)[X])
@@ -674,7 +682,7 @@ theorem lambdaTilde_eq_sum_divisors (Q : ℕ) (f : (ZMod 2)[X])
   dsimp only [w]; congr 1
   rw [ramanujanSumReal_def]; refine Finset.sum_congr rfl fun t _ ↦ by rw [mul_comm t f]
 
-/-- Fourier expansion of $\widetilde{H}_Q(f)$ (`\label{h_tilde}`):
+/-- Fourier expansion of $\widetilde{H}_Q(f)$ (Eq. (4.8)):
 $\widetilde{H}_Q(f) = \sum_{s \mid P_Q} \alpha'(s) \sum_{t \in (\mathbf{F}_2[x]/(s))^\times}
 e(f t / s)$. -/
 theorem hTilde_eq_sum_divisors (Q : ℕ) (f : (ZMod 2)[X])
@@ -706,7 +714,8 @@ theorem hTilde_eq_sum_divisors (Q : ℕ) (f : (ZMod 2)[X])
   rw [ramanujanSumReal_def]; refine Finset.sum_congr rfl fun t _ ↦ by rw [mul_comm t f]
 
 /-- Fourier-truncated prime weight $\Lambda_Q(f) = \sum_{s \in G_Q} \alpha(s)
-\sum_{t \in (\mathbf{F}_2[x]/(s))^\times} e(f t / s)$ (`\label{lambda_def}`). -/
+\sum_{t \in (\mathbf{F}_2[x]/(s))^\times} e(f t / s)$ (Eq. (4.11)). -/
+@[expose]
 noncomputable def lambdaTrunc (Q : ℕ) (f : (ZMod 2)[X]) : ℝ := by
   classical
   exact ∑ s ∈ polyDegreeLt Q, alphaCoeff s *
@@ -721,7 +730,8 @@ lemma lambdaTrunc_def (Q : ℕ) (f : (ZMod 2)[X])
           addCharInf (fracToLaurentInf (f * t) s) := by unfold lambdaTrunc; congr!
 
 /-- Fourier-truncated divisor weight $H_Q(f) = \sum_{s \in G_Q} \alpha'(s)
-\sum_{t \in (\mathbf{F}_2[x]/(s))^\times} e(f t / s)$ (`\label{h_def}`). -/
+\sum_{t \in (\mathbf{F}_2[x]/(s))^\times} e(f t / s)$ (Eq. (4.12)). -/
+@[expose]
 noncomputable def hTrunc (Q : ℕ) (f : (ZMod 2)[X]) : ℝ := by
   classical
   exact ∑ s ∈ polyDegreeLt Q, alphaPrimeCoeff s *
@@ -742,7 +752,8 @@ end AlphaAndExpansions
 section PsiSurrogate
 
 /-- The majorant function $\Psi(f) = \Lambda'(f+1) H_Q(f) \cdot \mathbf{1}_{f \in G_N}$
-(`\label{psi_def}`). -/
+(Eq. (4.13)). -/
+@[expose]
 noncomputable def psiFun (N Q : ℕ) (f : (ZMod 2)[X]) : ℝ :=
   if f ∈ polyDegreeLt N then (vonMangoldtDeg (f + 1) : ℝ) * hTrunc Q f else 0
 
@@ -757,7 +768,8 @@ lemma psiFun_def (N Q : ℕ) (f : (ZMod 2)[X]) :
     psiFun N Q f = (vonMangoldtDeg (f + 1) : ℝ) * hTrunc Q f := ite_eq_left hf
 
 /-- The surrogate function $\Psi'(f) = \Lambda_R(f+1) H_Q(f) \cdot \mathbf{1}_{f \in G_N}$
-(`\label{psi_prime_def}`). -/
+(Eq. (4.14)). -/
+@[expose]
 noncomputable def psiPrimeFun (N R Q : ℕ) (f : (ZMod 2)[X]) : ℝ :=
   if f ∈ polyDegreeLt N then lambdaTrunc R (f + 1) * hTrunc Q f else 0
 

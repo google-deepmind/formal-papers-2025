@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Edgar Dobriban, "Solving a Research Problem
-   in Mathematical Statistics with AI Assistance", arXiv:2511.18828v1,
-   https://arxiv.org/abs/2511.18828v1. Original paper copyright (c) 2025 the author(s), licensed
+   in Mathematical Statistics with AI Assistance", arXiv:2511.18828v3,
+   https://arxiv.org/abs/2511.18828v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -35,25 +35,25 @@ and displacement-interpolation density bounds for `(q, r) = (2, 2)` and general 
 
 ## Main results
 
-* `Papers.«arxiv-2511.18828».hasDerivAt_integral_lineMap`: pointwise derivative identity along
+* `Papers.arxiv_2511_18828.hasDerivAt_integral_lineMap`: pointwise derivative identity along
   the linear displacement interpolation `(1 - t) • y + t • T y` (`GPT.tex:377-380`).
-* `Papers.«arxiv-2511.18828».integral_sub_integral_eq_integral_fderiv_lineMap`: fundamental
+* `Papers.arxiv_2511_18828.integral_sub_integral_eq_integral_fderiv_lineMap`: fundamental
   theorem of calculus identity along the linear displacement interpolation `(1 - t) • y + t • T y`
   for `C^1` compactly supported test functions.
-* `Papers.«arxiv-2511.18828».abs_integral_sub_integral_le_cauchySchwarz` and
-  `Papers.«arxiv-2511.18828».abs_integral_sub_integral_le_cauchySchwarz_wassersteinTwo`:
+* `Papers.arxiv_2511_18828.abs_integral_sub_integral_le_cauchySchwarz` and
+  `Papers.arxiv_2511_18828.abs_integral_sub_integral_le_cauchySchwarz_wassersteinTwo`:
   Cauchy–Schwarz `W_2` interpolation bounds for `C^1` compactly supported test functions, both
   for an arbitrary transport map `T` and combined with Brenier's optimal transport map.
-* `Papers.«arxiv-2511.18828».abs_kernel_contamination_bias_le_of_bounded_interp`,
-  `Papers.«arxiv-2511.18828».abs_kernel_contamination_bias_le_of_lipschitz`, and
-  `Papers.«arxiv-2511.18828».abs_kernel_contamination_bias_le_wassersteinOne`: `W_{q,r}` kernel
+* `Papers.arxiv_2511_18828.abs_kernel_contamination_bias_le_of_bounded_interp`,
+  `Papers.arxiv_2511_18828.abs_kernel_contamination_bias_le_of_lipschitz`, and
+  `Papers.arxiv_2511_18828.abs_kernel_contamination_bias_le_wassersteinOne`: `W_{q,r}` kernel
   contamination bias bounds for `r ∈ (1, ∞)` under uniform interpolant density envelope `M_ρ`,
   and for `r = 1` unconditionally via Kantorovich–Rubinstein duality.
-* `Papers.«arxiv-2511.18828».exists_brenier_transport_bounded_interp_density`: unconditional
+* `Papers.arxiv_2511_18828.exists_brenier_transport_bounded_interp_density`: unconditional
   existence of the Brenier optimal transport map `T` for `(q, r) = (2, 2)` satisfying the
   interpolant density bound `max M_f M_fTilde` on `(0, 1)`.
-* `Papers.«arxiv-2511.18828».wassersteinEDist_two_le_sqrt_mul` and
-  `Papers.«arxiv-2511.18828».exists_powerCost_transport_bounded_interp_density`: norm-equivalence
+* `Papers.arxiv_2511_18828.wassersteinEDist_two_le_sqrt_mul` and
+  `Papers.arxiv_2511_18828.exists_powerCost_transport_bounded_interp_density`: norm-equivalence
   comparison `W_{2, r} ≤ √p · W_{q, r}` and general `(q, r)` displacement-interpolation density
   control for `1 ≤ p`, `q ∈ [1, ∞]`, and `1 < r`.
 

@@ -1,5 +1,7 @@
 # Formalization of *The Lévy flight foraging hypothesis: comparison between stationary distributions and anomalous diffusion* (`arXiv:2508.13487v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *The Lévy flight foraging hypothesis: comparison between stationary distributions and anomalous diffusion*

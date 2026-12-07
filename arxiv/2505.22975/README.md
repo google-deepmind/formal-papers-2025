@@ -1,11 +1,13 @@
 # $C^2$-Lusin Approximation of Convex Functions: One Variable Case
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *$C^2$-Lusin approximation of convex functions: one variable case*
 - **Author(s)**: Paweł Goldstein, Piotr Hajłasz
 - **Copyright**: Copyright © 2025 Paweł Goldstein, Piotr Hajłasz (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.22975 (`arXiv:2505.22975v3`); arXiv math.CA (2025), compiled LaTeX source `GHN_v3_May_2025.tex`
+- **Source**: https://arxiv.org/abs/2505.22975 (`arXiv:2505.22975v2`); arXiv math.CA (2025), compiled LaTeX source `GHN_v3_May_2025.tex`
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -14,7 +16,7 @@
 
 ## Overview & Mathematical Scope
 
-This formalization verifies in Lean 4 under standard Lean axioms with zero `sorry`s the theorems of Paweł Goldstein and Piotr Hajłasz, *"$C^2$-Lusin approximation of convex functions: one variable case"* (`arXiv:2505.22975v3`).
+This formalization verifies in Lean 4 under standard Lean axioms with zero `sorry`s the theorems of Paweł Goldstein and Piotr Hajłasz, *"$C^2$-Lusin approximation of convex functions: one variable case"* (`arXiv:2505.22975v2`).
 
 Every theorem, lemma, and corollary proved in the paper is formalized under standard Lean axioms—including the one-dimensional $C^{1,1}$ convex Lusin reduction (proved from Alexandrov's second-order differentiability theorem and measure-theoretic perfect kernels) and the one-dimensional $C^2$ Whitney extension theorem (proved via quintic Hermite polynomials)—while the open higher-dimensional obstruction problem (`Conjecture 1.4`) is formulated as the `Prop` predicate `Convex.C2LusinBallObstructionConjecture`:
 

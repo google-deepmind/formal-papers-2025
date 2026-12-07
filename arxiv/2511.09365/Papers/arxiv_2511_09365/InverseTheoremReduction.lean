@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ben Green, Mehtaab Sawhney, "Bounds for
-   monochromatic solutions to $\{x+y,xy\}$", arXiv:2511.09365, https://arxiv.org/abs/2511.09365v1.
+   monochromatic solutions to $\{x+y,xy\}$", arXiv:2511.09365, https://arxiv.org/abs/2511.09365v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 # Reduction Steps for the Inverse Theorem (Dichotomy and Subdyadic Localization)
 
 This module formalizes the remaining reduction steps in Section 5.2 of Green and Sawhney
-(`arXiv:2511.09365v1`, lines 585–616) under standard Lean axioms, passing from the dyadic prime
+(`arXiv:2511.09365v2`, lines 585–616) under standard Lean axioms, passing from the dyadic prime
 slice output of `key_assump_to_dyadic_X` to the dichotomy `\label{eq304a}` vs `\label{eq304b}`
 and then localizing `\label{eq304a}` to `\label{eq306e}`.
 
@@ -32,7 +32,7 @@ and then localizing `\label{eq304a}` to `\label{eq306e}`.
 
 ## Source correspondence
 
-`sums-products-main.tex` (`arXiv:2511.09365v1`), Section 5.2:
+`sums-products-main.tex` (`arXiv:2511.09365v2`), Section 5.2:
 * Lines 585–602: `dyadic_X_to_eq304a_or_eq304b`.
 * Lines 605–616: `eq304a_to_eq306e`.
 

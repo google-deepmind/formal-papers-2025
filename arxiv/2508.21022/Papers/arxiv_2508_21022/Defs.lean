@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gil Goldshlager, Jiang Hu, Lin Lin, "A
    Sketch-and-Project Analysis of Subsampled Natural Gradient Algorithms", arXiv:2508.21022
-   (v1), https://arxiv.org/abs/2508.21022v1. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2508.21022v3. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,7 +24,7 @@ public import TauCeti.Analysis.Matrix.L2OpNorm
 # Core Definitions for Subsampled Natural Gradient and Sketch-and-Project Analysis
 
 This module formalizes the shared row-subsampling carriers, Tikhonov-regularized operators,
-moment matrices, spectral rate constants, and sampling laws for `arXiv:2508.21022v1` under
+moment matrices, spectral rate constants, and sampling laws for `arXiv:2508.21022v3` under
 standard Lean axioms.
 
 ## Main declarations
@@ -40,7 +40,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2508.21022v1`, Section 3, Section 4, Section 6, and Appendix A.
+- `arXiv:2508.21022v3`, Section 3, Section 4, Section 6, and Appendix A.
 -/
 
 public section

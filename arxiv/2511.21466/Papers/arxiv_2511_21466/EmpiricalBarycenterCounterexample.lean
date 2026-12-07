@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: William De Deyn, Michael Herty, Giovanni
    Samaey, "Mean-Field Model for Two-Layer Neural Networks Trained with Consensus-Based
-   Optimization", arXiv:2511.21466 (v1), https://arxiv.org/abs/2511.21466. Original paper
+   Optimization", arXiv:2511.21466 (v3), https://arxiv.org/abs/2511.21466. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,12 +19,12 @@ public import Papers.arxiv_2511_21466.OptimalTransportCBO
 
 This module formalizes an explicit $N = 3, M = 3, d = 3$ counterexample in
 $\mathcal{P}_2(\mathbb{R}^3)$ to the unrestricted empirical barycenter claim in Section 5.1,
-Proposition 2 of De Deyn, Herty, and Samaey (`arXiv:2511.21466v1`), proved under standard Lean
+Proposition 2 of De Deyn, Herty, and Samaey (`arXiv:2511.21466v3`), proved under standard Lean
 axioms.
 
 ## Mathematical summary and source erratum
 
-In Section 5.1, Proposition 2 (`arXiv:2511.21466v1`), the paper states that for $N$ uniform
+In Section 5.1, Proposition 2 (`arXiv:2511.21466v3`), the paper states that for $N$ uniform
 $M$-atom empirical measures $\hat{\mu}_n = \frac{1}{M}\sum_{i=1}^M \delta_{\bm{x}_{n,i}} \in
 \mathcal{P}_2(\mathbb{R}^d)$, the Wasserstein barycenter $\bar{\mu}$ in `\eqref{eq:barycenter}`
 is itself a uniform $M$-atom empirical measure $\frac{1}{M}\sum_{j=1}^M \delta_{\bm{y}_j}$ with

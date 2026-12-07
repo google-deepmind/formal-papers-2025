@@ -12,16 +12,17 @@ sources:
   - title: "Solving a Research Problem in Mathematical Statistics with AI Assistance"
     authors:
       - "Edgar Dobriban"
-    id: "https://arxiv.org/abs/2511.18828v1"
+    id: "https://arxiv.org/abs/2511.18828v3"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2025
-    url: "https://arxiv.org/abs/2511.18828v1"
+    url: "https://arxiv.org/abs/2511.18828v3"
     source_category: "arxiv"
-    arxiv: "2511.18828v1"
+    arxiv: "2511.18828"
+    arxiv_version: "v3"
     submitted_date: "2025-12-17"
     updated_date: "2025-12-18"
 
@@ -48,9 +49,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

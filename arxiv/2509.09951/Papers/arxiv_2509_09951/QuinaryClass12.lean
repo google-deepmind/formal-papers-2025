@@ -401,12 +401,12 @@ theorem theorem_4_3_optimal_code {E : Type*} [Field E] [Fintype E]
     {m r t : ℕ} (hm : Odd m) (hcard : Fintype.card E = 5 ^ m)
     {β : E} (hβ : IsPrimitiveRoot β (5 ^ m - 1))
     (ht_cong : (7 * (t : ℤ)) ≡ -2 * (5 : ℤ) ^ r [ZMOD ((5 ^ m - 1 : ℕ) : ℤ)]) :
-    let _ : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
+    (let _ : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
     let s : ZMod (5 ^ m - 1) := (((5 ^ m + 1) / 2 : ℕ) : ZMod (5 ^ m - 1))
     let C := cyclicCodeOfZeroSet (p := 5) β {0, s, (t : ZMod (5 ^ m - 1))}
     Module.finrank (ZMod 5) C = 5 ^ m - 2 * m - 2 ∧
       (C : Set (Fin (5 ^ m - 1) → ZMod 5)).hammingMinDist = 4 ∧
-      IsDistanceOptimal C := by
+      IsDistanceOptimal C) := by
   classical
   intro _ s code
   have hm1 : 1 ≤ m := hm.pos

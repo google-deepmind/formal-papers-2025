@@ -19,8 +19,8 @@ import TauCeti.Geometry.Manifold.VectorField.CoordinateFrame
 # Unshuffle Factorization and Even-Order Criterion for Generalized `m`-Poisson Structures
 
 Formalization of the unshuffle factorization of the generalized Jacobi identity, the even-order
-branch of Proposition 2.1 (`\label{PG}`, `main.tex:224-227`), and the decomposable Plücker and
-Lie-derivative identities of Remark 2.2 (`\label{Impor}`, `main.tex:247-264`) from Section 2 of
+branch of Proposition 2.1 (`main.tex:224-227`), and the decomposable Plücker and
+Lie-derivative identities of Remark 2.3 (`main.tex:247-264`) from Section 2 of
 C. Sardón and X. Zhao, *(Quasi) Hamiltonian Systems and Non-Decomposable Poisson Geometry*
 (`arXiv:2510.08307v1`).
 
@@ -37,11 +37,11 @@ C. Sardón and X. Zhao, *(Quasi) Hamiltonian Systems and Non-Decomposable Poisso
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2510.08307v1`, Section 2, `\label{GPo}`,
-  `\label{PG}`, `\label{Impor}`, `main.tex:173-181`, `224-264`).
+- `main.tex` (`arXiv:2510.08307v1`, Section 2, Proposition 2.1, Remark 2.3, `main.tex:173-181`,
+  `224-264`).
 -/
 
-@[expose] public section
+public section
 
 open Bundle Filter Manifold Matrix Module Set VectorField TauCeti
 open scoped ContDiff Manifold Topology
@@ -125,7 +125,7 @@ def injSubtypeEquiv {N k : ℕ} (g : Fin k → Fin N) (hg_inj : Function.Injecti
 @[simp]
 lemma injSubtypeEquiv_apply {N k : ℕ} (g : Fin k → Fin N) (hg_inj : Function.Injective g)
     (s : Set.powersetCard (Fin N) k) (hg_mem : ∀ j : Fin k, g j ∈ s.val) (j : Fin k) :
-    (injSubtypeEquiv g hg_inj s hg_mem j).1 = g j := rfl
+    (injSubtypeEquiv g hg_inj s hg_mem j).1 = g j := by rfl
 
 /-- Canonical order-preserving equivalence `Fin k ≃ s.val` for `s : Set.powersetCard (Fin N) k`. -/
 def sortedSubtypeEquiv {N k : ℕ} (s : Set.powersetCard (Fin N) k) :
@@ -136,7 +136,7 @@ def sortedSubtypeEquiv {N k : ℕ} (s : Set.powersetCard (Fin N) k) :
 
 @[simp]
 lemma sortedSubtypeEquiv_apply {N k : ℕ} (s : Set.powersetCard (Fin N) k) (j : Fin k) :
-    (sortedSubtypeEquiv s j).1 = Set.powersetCard.ofFinEmbEquiv.symm s j := rfl
+    (sortedSubtypeEquiv s j).1 = Set.powersetCard.ofFinEmbEquiv.symm s j := by rfl
 
 lemma sortedSubtypeEquiv_symm_apply {N k : ℕ} (s : Set.powersetCard (Fin N) k)
     (y : s.val) :
@@ -430,7 +430,7 @@ private lemma contMDiffMap_sum_apply {α : Type*} (ι : Finset α)
   | @insert a s ha ih =>
     rw [Finset.sum_insert ha, Finset.sum_insert ha, ContMDiffMap.coe_add, Pi.add_apply, ih]
 
-/-- **Proposition 2.1, even-order case (`\label{PG}`, `main.tex:227`)**:
+/-- **Proposition 2.1, even-order case (`main.tex:224-237`)**:
 For an even-order multivector field `𝒩 ∈ 𝔛^{p+1}(M)` (`Odd p`), `𝒩` defines a generalized
 `(p + 1)`-Poisson structure if and only if `[𝒩, 𝒩]_S = 0`. -/
 theorem isGeneralizedPoisson_iff_schoutenBracket_eq_zero {p : ℕ} (hp : Odd p)
@@ -460,6 +460,7 @@ theorem isGeneralizedPoisson_iff_schoutenBracket_eq_zero {p : ℕ} (hp : Odd p)
 
 /-- **Plücker condition `(A)`** (`main.tex:230-231`): `(i(α) 𝒩) ∧ (i(β) 𝒩) = 0` for all covectors
 `α, β ∈ T^*_x M` at every point `x : M`. -/
+@[expose]
 def SatisfiesPluckerCondition {r : ℕ} (𝒩 : SmoothMultivector I M (r + 1)) : Prop :=
   ∀ (x : M) (α β : Dual ℝ (TangentSpace I x)),
     exteriorPower.wedge ℝ (TangentSpace I x) r r
@@ -468,6 +469,7 @@ def SatisfiesPluckerCondition {r : ℕ} (𝒩 : SmoothMultivector I M (r + 1)) :
 /-- **Coordinate Lie-derivative condition `(B)`** (`main.tex:233-235`): in local chart
 coordinates `(x^u)` around every point `x₀ : M`,
 `∑_{u=1}^n (i(dx^u) 𝒩) ∧ (L_{∂/∂x^u} 𝒩) = 0` at `x₀`. -/
+@[expose]
 def SatisfiesCoordLieDerivCondition {r : ℕ} (𝒩 : SmoothMultivector I M (r + 1)) : Prop :=
   ∀ x₀ : M,
     ∃ (X : Fin (Module.finrank ℝ E) → Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯)

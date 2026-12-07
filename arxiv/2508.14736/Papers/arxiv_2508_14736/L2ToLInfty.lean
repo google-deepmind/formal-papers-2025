@@ -26,7 +26,7 @@ import TauCeti.MeasureTheory.Integral.Bochner.Basic
 # Local `L²` to `L^∞` Boundedness for Bounded-Potential Energy Minimizers
 
 This module formalizes the interior `L² → L^∞` De Giorgi boundedness estimate (Section 2.3,
-Lemma 2.4 of *Borderline regularity in singular free boundary problems*, `arXiv:2508.14736v2`,
+Lemma 2.4 of *Borderline regularity in singular free boundary problems*, `arXiv:2508.14736v1`,
 `ASTU4-FINAL.tex`), under standard Lean axioms.
 
 Given a local minimizer `u ∈ W^{1,2}(Ω)` of

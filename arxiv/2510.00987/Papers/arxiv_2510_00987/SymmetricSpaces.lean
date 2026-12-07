@@ -19,7 +19,7 @@ import Mathlib.Tactic.TFAE
 # Symmetric Spaces, Unions of Closed Subspaces, and $T_D$ Spatial Locales
 
 This module formalizes Subsection 3.2 (*What happens for spaces?*) of Igor Arrieta, *Joins of
-closed sublocales are not always a coframe* (`arXiv:2510.00987v1`,
+closed sublocales are not always a coframe* (`arXiv:2510.00987v2`,
 `joinscoframe.tex`).
 
 For a topological space `X`:

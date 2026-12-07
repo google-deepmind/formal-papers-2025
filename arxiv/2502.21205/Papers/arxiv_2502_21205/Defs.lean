@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Gian Paolo Leonardi and Giacomo Vianello, "Stability of axial free-boundary hyperplanes in
-circular cones", arXiv:2502.21205, https://arxiv.org/abs/2502.21205 (DOI:
+circular cones", arXiv:2502.21205v3, https://arxiv.org/abs/2502.21205 (DOI:
 https://doi.org/10.1007/s00526-025-03145-9). Original paper copyright (c) 2025 the authors,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,7 +16,7 @@ public import TauCeti.Analysis.Normed.Lp.GraphDomain
 import Mathlib.Analysis.Calculus.FDeriv.Const
 
 /-!
-# Geometric Carriers, Epigraphs, and Circular Cones (`arXiv:2502.21205`)
+# Geometric Carriers, Epigraphs, and Circular Cones (`arXiv:2502.21205v3`)
 
 Coordinate projections, constructors, isometric product decompositions, Lipschitz epigraphs,
 axial slices, slice supports, and circular-cone specializations in `EuclideanSpace ℝ (Fin (d + 1))`
@@ -50,16 +50,16 @@ domain `Ω`, dimension `n + 1 = d + 2`).
 ## Source correspondence
 
 * `ArXiv_resub_14_09_25.tex`:
-  * Section 1 (`\Omega_\lambda`, `\omega_\lambda`, `\Sigma`):
+  * Section 1 (`Ω_λ`, `ω_λ`, `Σ`):
     `Papers.arxiv_2502_21205.coneProfile`, `Papers.arxiv_2502_21205.circularCone`,
     `Papers.arxiv_2502_21205.coneSlice`, `Papers.arxiv_2502_21205.convex_circularCone`.
-  * Section 2.1 (Equation (2.1), `\Sigma = \Omega \cap p_{n+1}`):
+  * Section 2.1 (Eq. (2.1), `Σ = Ω ∩ p_{n+1}`):
     `Papers.arxiv_2502_21205.epigraph`, `Papers.arxiv_2502_21205.axialHyperplane`,
     `Papers.arxiv_2502_21205.axialSlice`,
     `Papers.arxiv_2502_21205.embedSlice_image_axialSlice`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set TopologicalSpace Filter
 open scoped NNReal ENNReal Topology
@@ -113,54 +113,54 @@ def embedSlice (x : EuclideanSpace ℝ (Fin (d + 1))) : EuclideanSpace ℝ (Fin 
 
 /-- Definitional equation for `sliceHoriz`. -/
 theorem sliceHoriz_def (x : EuclideanSpace ℝ (Fin (d + 1))) :
-    sliceHoriz x = WithLp.toLp 2 fun i : Fin d ↦ x i.castSucc :=
+    sliceHoriz x = WithLp.toLp 2 fun i : Fin d ↦ x i.castSucc := by
   rfl
 
 /-- Definitional equation for `sliceVert`. -/
 theorem sliceVert_def (x : EuclideanSpace ℝ (Fin (d + 1))) :
-    sliceVert x = x (Fin.last d) :=
+    sliceVert x = x (Fin.last d) := by
   rfl
 
 /-- Definitional equation for `mkSlice`. -/
 theorem mkSlice_def (x' : EuclideanSpace ℝ (Fin d)) (xn : ℝ) :
-    mkSlice x' xn = WithLp.toLp 2 (Fin.snoc (WithLp.ofLp x') xn) :=
+    mkSlice x' xn = WithLp.toLp 2 (Fin.snoc (WithLp.ofLp x') xn) := by
   rfl
 
 /-- Definitional equation for `ambientHoriz`. -/
 theorem ambientHoriz_def (y : EuclideanSpace ℝ (Fin (d + 2))) :
-    ambientHoriz y = WithLp.toLp 2 fun i : Fin d ↦ y i.castSucc.castSucc :=
+    ambientHoriz y = WithLp.toLp 2 fun i : Fin d ↦ y i.castSucc.castSucc := by
   rfl
 
 /-- Definitional equation for `ambientAxis`. -/
 theorem ambientAxis_def (y : EuclideanSpace ℝ (Fin (d + 2))) :
-    ambientAxis y = y (Fin.last d).castSucc :=
+    ambientAxis y = y (Fin.last d).castSucc := by
   rfl
 
 /-- Definitional equation for `ambientTransverse`. -/
 theorem ambientTransverse_def (y : EuclideanSpace ℝ (Fin (d + 2))) :
-    ambientTransverse y = y (Fin.last (d + 1)) :=
+    ambientTransverse y = y (Fin.last (d + 1)) := by
   rfl
 
 /-- Definitional equation for `ambientSliceProj`. -/
 theorem ambientSliceProj_def (y : EuclideanSpace ℝ (Fin (d + 2))) :
-    ambientSliceProj y = WithLp.toLp 2 fun j : Fin (d + 1) ↦ y j.castSucc :=
+    ambientSliceProj y = WithLp.toLp 2 fun j : Fin (d + 1) ↦ y j.castSucc := by
   rfl
 
 /-- Definitional equation for `mkAmbient`. -/
 theorem mkAmbient_def (x' : EuclideanSpace ℝ (Fin d)) (xn t : ℝ) :
-    mkAmbient x' xn t = mkSlice (mkSlice x' xn) t :=
+    mkAmbient x' xn t = mkSlice (mkSlice x' xn) t := by
   rfl
 
 /-- Definitional equation for `embedSlice`. -/
 theorem embedSlice_def (x : EuclideanSpace ℝ (Fin (d + 1))) :
-    embedSlice x = mkAmbient (sliceHoriz x) (sliceVert x) 0 :=
+    embedSlice x = mkAmbient (sliceHoriz x) (sliceVert x) 0 := by
   rfl
 
 /-! ### Coordinate evaluations -/
 
 @[simp, grind =]
 theorem sliceHoriz_apply (x : EuclideanSpace ℝ (Fin (d + 1))) (i : Fin d) :
-    sliceHoriz x i = x i.castSucc :=
+    sliceHoriz x i = x i.castSucc := by
   rfl
 
 @[simp, grind =]
@@ -194,12 +194,12 @@ theorem mkSlice_sliceHoriz_sliceVert (x : EuclideanSpace ℝ (Fin (d + 1))) :
 
 @[simp, grind =]
 theorem ambientHoriz_apply (y : EuclideanSpace ℝ (Fin (d + 2))) (i : Fin d) :
-    ambientHoriz y i = y i.castSucc.castSucc :=
+    ambientHoriz y i = y i.castSucc.castSucc := by
   rfl
 
 @[simp, grind =]
 theorem ambientSliceProj_apply (y : EuclideanSpace ℝ (Fin (d + 2))) (j : Fin (d + 1)) :
-    ambientSliceProj y j = y j.castSucc :=
+    ambientSliceProj y j = y j.castSucc := by
   rfl
 
 @[simp, grind =]
@@ -267,7 +267,7 @@ theorem sliceHoriz_ambientSliceProj (y : EuclideanSpace ℝ (Fin (d + 2))) :
 
 @[simp, grind =]
 theorem sliceVert_ambientSliceProj (y : EuclideanSpace ℝ (Fin (d + 2))) :
-    sliceVert (ambientSliceProj y) = ambientAxis y :=
+    sliceVert (ambientSliceProj y) = ambientAxis y := by
   rfl
 
 @[simp, grind =]
@@ -376,27 +376,27 @@ theorem sliceHoriz_smul (c : ℝ) (x : EuclideanSpace ℝ (Fin (d + 1))) :
   ext i; simp
 
 @[simp]
-theorem sliceVert_zero : sliceVert (0 : EuclideanSpace ℝ (Fin (d + 1))) = 0 :=
+theorem sliceVert_zero : sliceVert (0 : EuclideanSpace ℝ (Fin (d + 1))) = 0 := by
   rfl
 
 @[simp]
 theorem sliceVert_add (x y : EuclideanSpace ℝ (Fin (d + 1))) :
-    sliceVert (x + y) = sliceVert x + sliceVert y :=
+    sliceVert (x + y) = sliceVert x + sliceVert y := by
   rfl
 
 @[simp]
 theorem sliceVert_sub (x y : EuclideanSpace ℝ (Fin (d + 1))) :
-    sliceVert (x - y) = sliceVert x - sliceVert y :=
+    sliceVert (x - y) = sliceVert x - sliceVert y := by
   rfl
 
 @[simp]
 theorem sliceVert_neg (x : EuclideanSpace ℝ (Fin (d + 1))) :
-    sliceVert (-x) = -sliceVert x :=
+    sliceVert (-x) = -sliceVert x := by
   rfl
 
 @[simp]
 theorem sliceVert_smul (c : ℝ) (x : EuclideanSpace ℝ (Fin (d + 1))) :
-    sliceVert (c • x) = c * sliceVert x :=
+    sliceVert (c • x) = c * sliceVert x := by
   rfl
 
 @[simp]
@@ -453,51 +453,51 @@ theorem ambientHoriz_smul (c : ℝ) (x : EuclideanSpace ℝ (Fin (d + 2))) :
   ext i; simp
 
 @[simp]
-theorem ambientAxis_zero : ambientAxis (0 : EuclideanSpace ℝ (Fin (d + 2))) = 0 :=
+theorem ambientAxis_zero : ambientAxis (0 : EuclideanSpace ℝ (Fin (d + 2))) = 0 := by
   rfl
 
 @[simp]
 theorem ambientAxis_add (x y : EuclideanSpace ℝ (Fin (d + 2))) :
-    ambientAxis (x + y) = ambientAxis x + ambientAxis y :=
+    ambientAxis (x + y) = ambientAxis x + ambientAxis y := by
   rfl
 
 @[simp]
 theorem ambientAxis_sub (x y : EuclideanSpace ℝ (Fin (d + 2))) :
-    ambientAxis (x - y) = ambientAxis x - ambientAxis y :=
+    ambientAxis (x - y) = ambientAxis x - ambientAxis y := by
   rfl
 
 @[simp]
 theorem ambientAxis_neg (x : EuclideanSpace ℝ (Fin (d + 2))) :
-    ambientAxis (-x) = -ambientAxis x :=
+    ambientAxis (-x) = -ambientAxis x := by
   rfl
 
 @[simp]
 theorem ambientAxis_smul (c : ℝ) (x : EuclideanSpace ℝ (Fin (d + 2))) :
-    ambientAxis (c • x) = c * ambientAxis x :=
+    ambientAxis (c • x) = c * ambientAxis x := by
   rfl
 
 @[simp]
-theorem ambientTransverse_zero : ambientTransverse (0 : EuclideanSpace ℝ (Fin (d + 2))) = 0 :=
+theorem ambientTransverse_zero : ambientTransverse (0 : EuclideanSpace ℝ (Fin (d + 2))) = 0 := by
   rfl
 
 @[simp]
 theorem ambientTransverse_add (x y : EuclideanSpace ℝ (Fin (d + 2))) :
-    ambientTransverse (x + y) = ambientTransverse x + ambientTransverse y :=
+    ambientTransverse (x + y) = ambientTransverse x + ambientTransverse y := by
   rfl
 
 @[simp]
 theorem ambientTransverse_sub (x y : EuclideanSpace ℝ (Fin (d + 2))) :
-    ambientTransverse (x - y) = ambientTransverse x - ambientTransverse y :=
+    ambientTransverse (x - y) = ambientTransverse x - ambientTransverse y := by
   rfl
 
 @[simp]
 theorem ambientTransverse_neg (x : EuclideanSpace ℝ (Fin (d + 2))) :
-    ambientTransverse (-x) = -ambientTransverse x :=
+    ambientTransverse (-x) = -ambientTransverse x := by
   rfl
 
 @[simp]
 theorem ambientTransverse_smul (c : ℝ) (x : EuclideanSpace ℝ (Fin (d + 2))) :
-    ambientTransverse (c • x) = c * ambientTransverse x :=
+    ambientTransverse (c • x) = c * ambientTransverse x := by
   rfl
 
 @[simp]
@@ -767,12 +767,12 @@ def sliceToNormalProd (d : ℕ) :
 
 @[simp]
 theorem sliceToNormalProd_apply (x : EuclideanSpace ℝ (Fin (d + 1))) :
-    sliceToNormalProd d x = WithLp.toLp 2 (sliceVert x, sliceHoriz x) :=
+    sliceToNormalProd d x = WithLp.toLp 2 (sliceVert x, sliceHoriz x) := by
   rfl
 
 @[simp]
 theorem sliceToNormalProd_symm_apply (p : WithLp 2 (ℝ × EuclideanSpace ℝ (Fin d))) :
-    (sliceToNormalProd d).symm p = mkSlice p.snd p.fst :=
+    (sliceToNormalProd d).symm p = mkSlice p.snd p.fst := by
   rfl
 
 /-- Linear isometric equivalence between `EuclideanSpace ℝ (Fin (d + 2))` and
@@ -801,12 +801,12 @@ def ambientToSliceProd (d : ℕ) :
 
 @[simp]
 theorem ambientToSliceProd_apply (y : EuclideanSpace ℝ (Fin (d + 2))) :
-    ambientToSliceProd d y = WithLp.toLp 2 (ambientSliceProj y, ambientTransverse y) :=
+    ambientToSliceProd d y = WithLp.toLp 2 (ambientSliceProj y, ambientTransverse y) := by
   rfl
 
 @[simp]
 theorem ambientToSliceProd_symm_apply (p : WithLp 2 (EuclideanSpace ℝ (Fin (d + 1)) × ℝ)) :
-    (ambientToSliceProd d).symm p = mkSlice p.fst p.snd :=
+    (ambientToSliceProd d).symm p = mkSlice p.fst p.snd := by
   rfl
 
 @[fun_prop]
@@ -834,7 +834,7 @@ def sliceHorizL (d : ℕ) : EuclideanSpace ℝ (Fin (d + 1)) →L[ℝ] Euclidean
 
 @[simp]
 theorem sliceHorizL_apply (x : EuclideanSpace ℝ (Fin (d + 1))) :
-    sliceHorizL d x = sliceHoriz x :=
+    sliceHorizL d x = sliceHoriz x := by
   rfl
 
 /-- `sliceVert` as a continuous linear functional. -/
@@ -846,7 +846,7 @@ def sliceVertL (d : ℕ) : EuclideanSpace ℝ (Fin (d + 1)) →L[ℝ] ℝ where
 
 @[simp]
 theorem sliceVertL_apply (x : EuclideanSpace ℝ (Fin (d + 1))) :
-    sliceVertL d x = sliceVert x :=
+    sliceVertL d x = sliceVert x := by
   rfl
 
 /-- `embedSlice` as a linear isometry. -/
@@ -859,7 +859,7 @@ noncomputable def embedSliceₗᵢ (d : ℕ) :
 
 @[simp]
 theorem embedSliceₗᵢ_apply (x : EuclideanSpace ℝ (Fin (d + 1))) :
-    embedSliceₗᵢ d x = embedSlice x :=
+    embedSliceₗᵢ d x = embedSlice x := by
   rfl
 
 /-- `embedSlice` as a continuous linear map. -/
@@ -869,7 +869,7 @@ noncomputable def embedSliceL (d : ℕ) :
 
 @[simp]
 theorem embedSliceL_apply (x : EuclideanSpace ℝ (Fin (d + 1))) :
-    embedSliceL d x = embedSlice x :=
+    embedSliceL d x = embedSlice x := by
   rfl
 
 /-- `ambientHoriz` as a continuous linear map. -/
@@ -881,7 +881,7 @@ def ambientHorizL (d : ℕ) : EuclideanSpace ℝ (Fin (d + 2)) →L[ℝ] Euclide
 
 @[simp]
 theorem ambientHorizL_apply (y : EuclideanSpace ℝ (Fin (d + 2))) :
-    ambientHorizL d y = ambientHoriz y :=
+    ambientHorizL d y = ambientHoriz y := by
   rfl
 
 /-- `ambientAxis` as a continuous linear functional. -/
@@ -893,7 +893,7 @@ def ambientAxisL (d : ℕ) : EuclideanSpace ℝ (Fin (d + 2)) →L[ℝ] ℝ wher
 
 @[simp]
 theorem ambientAxisL_apply (y : EuclideanSpace ℝ (Fin (d + 2))) :
-    ambientAxisL d y = ambientAxis y :=
+    ambientAxisL d y = ambientAxis y := by
   rfl
 
 /-- `ambientTransverse` as a continuous linear functional. -/
@@ -905,7 +905,7 @@ def ambientTransverseL (d : ℕ) : EuclideanSpace ℝ (Fin (d + 2)) →L[ℝ] �
 
 @[simp]
 theorem ambientTransverseL_apply (y : EuclideanSpace ℝ (Fin (d + 2))) :
-    ambientTransverseL d y = ambientTransverse y :=
+    ambientTransverseL d y = ambientTransverse y := by
   rfl
 
 /-- `ambientSliceProj` as a continuous linear map. -/
@@ -918,7 +918,7 @@ def ambientSliceProjL (d : ℕ) :
 
 @[simp]
 theorem ambientSliceProjL_apply (y : EuclideanSpace ℝ (Fin (d + 2))) :
-    ambientSliceProjL d y = ambientSliceProj y :=
+    ambientSliceProjL d y = ambientSliceProj y := by
   rfl
 
 end Coordinates
@@ -945,35 +945,35 @@ def axialSlice (ω : EuclideanSpace ℝ (Fin d) → ℝ → ℝ) :
 
 /-- Definitional equation for `epigraph`. -/
 theorem epigraph_def (ω : EuclideanSpace ℝ (Fin d) → ℝ → ℝ) :
-    epigraph ω = {y | ω (ambientHoriz y) (ambientTransverse y) < ambientAxis y} :=
+    epigraph ω = {y | ω (ambientHoriz y) (ambientTransverse y) < ambientAxis y} := by
   rfl
 
 /-- Definitional equation for `axialHyperplane`. -/
 theorem axialHyperplane_def (d : ℕ) :
-    axialHyperplane d = {y | ambientTransverse y = 0} :=
+    axialHyperplane d = {y | ambientTransverse y = 0} := by
   rfl
 
 /-- Definitional equation for `axialSlice`. -/
 theorem axialSlice_def (ω : EuclideanSpace ℝ (Fin d) → ℝ → ℝ) :
-    axialSlice ω = {x | ω (sliceHoriz x) 0 < sliceVert x} :=
+    axialSlice ω = {x | ω (sliceHoriz x) 0 < sliceVert x} := by
   rfl
 
 @[simp]
 theorem mem_epigraph {ω : EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
     {y : EuclideanSpace ℝ (Fin (d + 2))} :
-    y ∈ epigraph ω ↔ ω (ambientHoriz y) (ambientTransverse y) < ambientAxis y :=
-  Iff.rfl
+    y ∈ epigraph ω ↔ ω (ambientHoriz y) (ambientTransverse y) < ambientAxis y := by
+  exact Iff.rfl
 
 @[simp]
 theorem mem_axialHyperplane {y : EuclideanSpace ℝ (Fin (d + 2))} :
-    y ∈ axialHyperplane d ↔ ambientTransverse y = 0 :=
-  Iff.rfl
+    y ∈ axialHyperplane d ↔ ambientTransverse y = 0 := by
+  exact Iff.rfl
 
 @[simp]
 theorem mem_axialSlice {ω : EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
     {x : EuclideanSpace ℝ (Fin (d + 1))} :
-    x ∈ axialSlice ω ↔ ω (sliceHoriz x) 0 < sliceVert x :=
-  Iff.rfl
+    x ∈ axialSlice ω ↔ ω (sliceHoriz x) 0 < sliceVert x := by
+  exact Iff.rfl
 
 /-- The strict epigraph of a continuous function `ω` is open. -/
 theorem isOpen_epigraph {ω : EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
@@ -1116,7 +1116,7 @@ noncomputable def sliceSupport (ω : EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
 /-- Definitional equation for `sliceSupport`. -/
 theorem sliceSupport_def (ω : EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
     (f : EuclideanSpace ℝ (Fin (d + 1)) → ℝ) :
-    sliceSupport ω f = Subtype.val '' tsupport (fun x : closure (axialSlice ω) ↦ f x) :=
+    sliceSupport ω f = Subtype.val '' tsupport (fun x : closure (axialSlice ω) ↦ f x) := by
   rfl
 
 /-- `sliceSupport ω f` is closed in `EuclideanSpace ℝ (Fin (d + 1))`. -/
@@ -1194,27 +1194,28 @@ noncomputable def circularCone (d : ℕ) (lam : ℝ) : Set (EuclideanSpace ℝ (
   epigraph (coneProfile lam)
 
 /-- Axial slice `Σ = axialSlice (coneProfile lam)` in `EuclideanSpace ℝ (Fin (d + 1))`. -/
-noncomputable def coneSlice (d : ℕ) (lam : ℝ) : Set (EuclideanSpace ℝ (Fin (d + 1))) :=
+@[expose] noncomputable def coneSlice (d : ℕ) (lam : ℝ) :
+    Set (EuclideanSpace ℝ (Fin (d + 1))) :=
   axialSlice (coneProfile lam)
 
 /-- Definitional equation for `coneProfile`. -/
 theorem coneProfile_def (lam : ℝ) (x' : EuclideanSpace ℝ (Fin d)) (t : ℝ) :
-    coneProfile lam x' t = lam * Real.sqrt (‖x'‖ ^ 2 + t ^ 2) :=
+    coneProfile lam x' t = lam * Real.sqrt (‖x'‖ ^ 2 + t ^ 2) := by
   rfl
 
 /-- Definitional equation for `coneProfileMap`. -/
 theorem coneProfileMap_def (lam : ℝ) (p : WithLp 2 (EuclideanSpace ℝ (Fin d) × ℝ)) :
-    coneProfileMap lam p = coneProfile lam p.fst p.snd :=
+    coneProfileMap lam p = coneProfile lam p.fst p.snd := by
   rfl
 
 /-- Definitional equation for `circularCone`. -/
 theorem circularCone_def (d : ℕ) (lam : ℝ) :
-    circularCone d lam = epigraph (coneProfile lam) :=
+    circularCone d lam = epigraph (coneProfile lam) := by
   rfl
 
 /-- Definitional equation for `coneSlice`. -/
 theorem coneSlice_def (d : ℕ) (lam : ℝ) :
-    coneSlice d lam = axialSlice (coneProfile lam) :=
+    coneSlice d lam = axialSlice (coneProfile lam) := by
   rfl
 
 @[simp]

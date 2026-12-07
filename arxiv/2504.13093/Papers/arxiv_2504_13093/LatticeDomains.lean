@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Youssef Lazar, "A lattice point counting
    approach for the study of the number of self-avoiding walks on $\mathbb{Z}^{d}$",
-   arXiv:2504.13093v1, https://arxiv.org/abs/2504.13093. Original paper copyright (c) 2025 the
+   arXiv:2504.13093v2, https://arxiv.org/abs/2504.13093. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # Lattice Point Counting and Shell Domains for Self-Avoiding Walks
 
 Formalization under standard Lean axioms of Sections 1.2, 2.1, and 2.2 of Youssef Lazar's
-preprint `arXiv:2504.13093v1` (*"A lattice point counting approach for the study of the number of
+preprint `arXiv:2504.13093v2` (*"A lattice point counting approach for the study of the number of
 self-avoiding walks on $\mathbb{Z}^{d}$"*), generalized across arbitrary dimension $d$ and
 walk length $n$.
 
@@ -74,7 +74,7 @@ walk length $n$.
 
 ## Formalization Notes
 
-- In Section 2.2 of `arXiv:2504.13093v1`, the prose states that $\mathcal{E}_n$ is a convex
+- In Section 2.2 of `arXiv:2504.13093v2`, the prose states that $\mathcal{E}_n$ is a convex
   body whose volume asymptotically approximates $c_n$. On the canonical domain `domainE d n`,
   `not_convex_domainE` proves that `domainE d n` is not convex whenever $d \ge 1$ and $n \ge 2$
   (by central symmetry `neg_mem_domainE_iff`, both $x$ and $-x$ belong to `domainE d n`, whereas
@@ -82,7 +82,7 @@ walk length $n$.
   `MeasureTheory.volume (domainE d n) = 0` whenever $d \ge 1$ and $n \ge 1$ (because
   $1 \le Q_{01}(x) \le 1$ restricts the first step vector to the unit sphere in $\mathbb{R}^d$,
   which has Lebesgue measure zero).
-- In Section 2.2 of `arXiv:2504.13093v1`, the display
+- In Section 2.2 of `arXiv:2504.13093v2`, the display
   $\mathcal{E}_{jk} = \{1 \le Q_{jk} \le k - j\}$ omits the square on $k - j$ present in the
   preceding inequality $1 \le Q_{jk}(x) \le (k - j)^2$; `shellDomainE` uses $(k - j)^2$.
 -/

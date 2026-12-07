@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Hadi Abbaszadehpeivasti and Moslem Zamani, "On the convergence rate of the Douglas-Rachford
-splitting algorithm", arXiv:2509.06676v1 (preprint dated 2025-09-13),
-https://arxiv.org/abs/2509.06676v1. Original paper copyright (c) 2025 the author(s), licensed under
+splitting algorithm", arXiv:2509.06676v2 (preprint dated 2025-09-13),
+https://arxiv.org/abs/2509.06676v2. Original paper copyright (c) 2025 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -12,10 +12,10 @@ README.md. -/
 public import Papers.arxiv_2509_06676.Defs
 
 /-!
-# Linear Convergence of the Douglas–Rachford Splitting Method (`arXiv:2509.06676v1`, Section 4)
+# Linear Convergence of the Douglas–Rachford Splitting Method (`arXiv:2509.06676v2`, Section 4)
 
 Formalization of Section 4 of Hadi Abbaszadehpeivasti and Moslem Zamani,
-*"On the convergence rate of the Douglas-Rachford splitting algorithm"* (`arXiv:2509.06676v1`,
+*"On the convergence rate of the Douglas-Rachford splitting algorithm"* (`arXiv:2509.06676v2`,
 2025-09-13):
 
 1. **Distance sublevel set and error-bound condition (`\eqref{ER}`)**: `drSublevel`,
@@ -73,7 +73,7 @@ All paper-specific declarations live in `namespace Papers.arxiv_2509_06676`.
 
 ## Formalization Notes
 
-In the prose remark immediately following `Theorem \ref{Th.L}` (line 428 of `arXiv:2509.06676v1`),
+In the prose remark immediately following `Theorem \ref{Th.L}` (line 428 of `arXiv:2509.06676v2`),
 the lower bound on the error-bound modulus $\mu$ for $w^1 \notin W^\star$ is written without the
 square root as $\tfrac{2}{\lambda} - 1$ rather than $\sqrt{\tfrac{2}{\lambda} - 1}$. Because the
 contraction factor in `Theorem \ref{Th.L}` is $\sqrt{1 - \mu^{-2}(\tfrac{2}{\lambda} - 1)}$, the

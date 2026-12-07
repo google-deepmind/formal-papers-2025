@@ -24,7 +24,7 @@ paper's $\mathbf{GL}_n$ local-tabularity proof for `[Finite P]` and the general 
 atom types `P`). All results use standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_06696
 
@@ -39,7 +39,7 @@ section PreInterpolation
 variable {P Q : Type*}
 
 /-- A unimodal formula is box-free if it contains no `box` modality. -/
-def IsBoxFree : UnimodalFormula P → Prop
+@[expose] def IsBoxFree : UnimodalFormula P → Prop
   | .var _ | .bot => True
   | .imp φ ψ => IsBoxFree φ ∧ IsBoxFree ψ
   | .box _ => False
@@ -54,7 +54,7 @@ lemma isBoxFree_def (φ : UnimodalFormula P) :
 @[simp, grind =] lemma isBoxFree_box (φ : UnimodalFormula P) : IsBoxFree (box φ) ↔ False := Iff.rfl
 
 /-- Simultaneous substitution of atoms from type `P` into unimodal formulas over `Q`. -/
-def substMap (σ : P → UnimodalFormula Q) : UnimodalFormula P → UnimodalFormula Q
+@[expose] def substMap (σ : P → UnimodalFormula Q) : UnimodalFormula P → UnimodalFormula Q
   | .var p => σ p
   | .bot => .bot
   | .imp φ ψ => .imp (substMap σ φ) (substMap σ ψ)
@@ -72,7 +72,7 @@ lemma substMap_eq_subst (σ : P → UnimodalFormula P) (φ : UnimodalFormula P) 
     substMap σ φ = subst σ φ := by induction φ <;> simp [*]
 
 /-- Box-free skeleton `B` over `P ⊕ Q` with injective `C : Q → UnimodalFormula P` recovering `φ`. -/
-def IsPropositionalSkeleton (φ : UnimodalFormula P) (B : UnimodalFormula (P ⊕ Q))
+@[expose] def IsPropositionalSkeleton (φ : UnimodalFormula P) (B : UnimodalFormula (P ⊕ Q))
     (C : Q → UnimodalFormula P) : Prop :=
   IsBoxFree B ∧ Function.Injective C ∧ substMap (Sum.elim var (fun q ↦ box (C q))) B = φ
 
@@ -86,7 +86,7 @@ lemma isPropositionalSkeleton_iff {φ : UnimodalFormula P} {B : UnimodalFormula 
       substMap (Sum.elim var (fun q ↦ box (C q))) B = φ := Iff.rfl
 
 /-- Canonical propositional skeleton replacing each top-level `box ψ` by `Sum.inr ψ`. -/
-def canonicalSkeleton : UnimodalFormula P → UnimodalFormula (P ⊕ UnimodalFormula P)
+@[expose] def canonicalSkeleton : UnimodalFormula P → UnimodalFormula (P ⊕ UnimodalFormula P)
   | .var p => .var (Sum.inl p)
   | .bot => .bot
   | .imp φ ψ => .imp (canonicalSkeleton φ) (canonicalSkeleton ψ)
@@ -171,7 +171,7 @@ theorem lm_boxes_are_variables_counterexample :
     (fun _ hm ↦ hm.elim); simp at hev
 
 /-- List of propositional variables occurring outside any `box` modality in `φ`. -/
-def unboxedVarList : UnimodalFormula P → List P
+@[expose] def unboxedVarList : UnimodalFormula P → List P
   | .var p => [p]
   | .bot | .box _ => []
   | .imp φ ψ => unboxedVarList φ ++ unboxedVarList ψ
@@ -182,7 +182,7 @@ private lemma mem_unboxedVarList_iff [DecidableEq P] (φ : UnimodalFormula P) (p
                    | imp _ _ ih₁ ih₂ => simp [unboxedVarList, ih₁, ih₂]
 
 /-- Replace every unboxed occurrence of `var p` by `θ`, leaving boxed subformulas unchanged. -/
-def substUnboxedVar [DecidableEq P] (p : P) (θ : UnimodalFormula P) :
+@[expose] def substUnboxedVar [DecidableEq P] (p : P) (θ : UnimodalFormula P) :
     UnimodalFormula P → UnimodalFormula P
   | .var q => if q = p then θ else .var q
   | .bot => .bot
@@ -190,18 +190,19 @@ def substUnboxedVar [DecidableEq P] (p : P) (θ : UnimodalFormula P) :
   | .box φ => .box φ
 
 /-- One universal-elimination step for variable `p`: `φ[p := ⊤] ∧ φ[p := ⊥]`. -/
+@[expose]
 def preInterpolantStep [DecidableEq P] (p : P) (φ : UnimodalFormula P) : UnimodalFormula P :=
   (substUnboxedVar p top φ).and (substUnboxedVar p bot φ)
 
 /-- Computable purely modal uniform pre-interpolant `A*` of a unimodal formula `A`. -/
-def preInterpolant [DecidableEq P] (φ : UnimodalFormula P) : UnimodalFormula P :=
+@[expose] def preInterpolant [DecidableEq P] (φ : UnimodalFormula P) : UnimodalFormula P :=
   (unboxedVarList φ).dedup.foldr preInterpolantStep φ
 
 lemma preInterpolant_def [DecidableEq P] (φ : UnimodalFormula P) :
     preInterpolant φ = (unboxedVarList φ).dedup.foldr preInterpolantStep φ := rfl
 
 /-- Finite set of inner formulas `ψ` of top-level (unboxed) occurrences `box ψ` in `φ`. -/
-def topBoxes [DecidableEq P] : UnimodalFormula P → Finset (UnimodalFormula P)
+@[expose] def topBoxes [DecidableEq P] : UnimodalFormula P → Finset (UnimodalFormula P)
   | .var _ | .bot => ∅
   | .imp φ ψ => topBoxes φ ∪ topBoxes ψ
   | .box φ => {φ}
@@ -376,7 +377,7 @@ section BasesGL
 variable {W P : Type*}
 
 /-- Full dependency relation on a tree: `w R⁺ z`, or `ImmediatePred R p w ∧ p R⁺ x ∧ x R⁺ z`. -/
-def TrueDep (R : W → W → Prop) (w z : W) : Prop :=
+@[expose] def TrueDep (R : W → W → Prop) (w z : W) : Prop :=
   relPlus R w z ∨ ∃ p x, ImmediatePred R p w ∧ relPlus R p x ∧ relPlus R x z
 
 lemma trueDep_def (R : W → W → Prop) (w z : W) :
@@ -444,7 +445,7 @@ theorem satisfiesPlus_iff_immediatePred {M : ProvabilityPreModel W P}
    fun ⟨p, hpw, hall⟩ ↦ ⟨p, hpw.1, hall⟩⟩
 
 /-- Evaluation of a purely modal formula at `v` from an arbitrary successor-provability oracle. -/
-def purelyModalSat (R : W → W → Prop) {v : W}
+@[expose] def purelyModalSat (R : W → W → Prop) {v : W}
     (prov : ∀ z, R v z → UnimodalFormula P → Prop) : UnimodalFormula P → Prop
   | .var _ | .bot => False
   | .imp φ ψ => purelyModalSat R prov φ → purelyModalSat R prov ψ
@@ -462,7 +463,7 @@ private lemma purelyModalSat_iff_satisfies {M : ProvabilityPreModel W P} {v : W}
   | box α => exact forall₂_congr fun z hz ↦ hprov z hz α
 
 /-- One recursive step constructing the theory at world `w` from `TrueDep`-successors of `w`. -/
-noncomputable def generatedTheoryStep (M : ProvabilityPreModel W P) (w : W)
+@[expose] noncomputable def generatedTheoryStep (M : ProvabilityPreModel W P) (w : W)
     (recT : ∀ z, TrueDep M.rel w z → PropTheory (UnimodalFormula P)) :
     PropTheory (UnimodalFormula P) := by
   classical
@@ -477,17 +478,17 @@ noncomputable def generatedTheoryStep (M : ProvabilityPreModel W P) (w : W)
   else M.theory w
 
 /-- Recursive theory assignment `T̄_w` of the provability model generated by `M`. -/
-noncomputable def generatedTheory (M : ProvabilityPreModel W P)
+@[expose] noncomputable def generatedTheory (M : ProvabilityPreModel W P)
     (hTree : IsTreeRel M.rel) (hCwf : IsConverseWellFounded M.rel) (w : W) :
     PropTheory (UnimodalFormula P) :=
   WellFounded.fix (r := fun u v ↦ TrueDep M.rel v u) (cwf_trueDep hTree hCwf)
     (generatedTheoryStep M) w
 
 /-- The provability model `M̄` generated by a converse well-founded tree pre-model `M`. -/
-noncomputable def generatedModel (M : ProvabilityPreModel W P)
+@[expose] noncomputable def generatedModel (M : ProvabilityPreModel W P)
     (hTree : IsTreeRel M.rel) (hCwf : IsConverseWellFounded M.rel) :
     ProvabilityPreModel W P where
-  nonempty := M.nonempty; rel := M.rel; theory := generatedTheory M hTree hCwf; val := M.val
+  nonempty := M.nonempty; relSet := M.relSet; theory := generatedTheory M hTree hCwf; val := M.val
 
 @[simp] lemma generatedModel_rel (M : ProvabilityPreModel W P)
     (hTree : IsTreeRel M.rel) (hCwf : IsConverseWellFounded M.rel) :
@@ -497,7 +498,7 @@ noncomputable def generatedModel (M : ProvabilityPreModel W P)
     (generatedModel M hTree hCwf).val = M.val := rfl
 
 /-- Generating base set `Γ(w)` at an accessible world `w` of `generatedModel M hTree hCwf`. -/
-def generatedBase (M : ProvabilityPreModel W P) (hTree : IsTreeRel M.rel)
+@[expose] def generatedBase (M : ProvabilityPreModel W P) (hTree : IsTreeRel M.rel)
     (hCwf : IsConverseWellFounded M.rel) (w : W) : Set (UnimodalFormula P) :=
   {φ | (M.theory w).Proves φ} ∪
   {φ | IsPurelyModal φ ∧ (generatedModel M hTree hCwf).SatisfiesPlus w φ} ∪
@@ -832,7 +833,7 @@ theorem generatedModel_proves_iff_satisfiesPlus_preInterpolant_boxdot [Decidable
     (fun _ hψ ↦ by rw [Set.mem_singleton_iff] at hψ; subst hψ; exact hbox z hvz)⟩
 
 /-- Bounded-length reachability check on a finite type `W` (`1` to `k` steps of `R`). -/
-def relUpTo [Fintype W] (R : W → W → Prop) [DecidableRel R] : ℕ → W → W → Bool
+@[expose] def relUpTo [Fintype W] (R : W → W → Prop) [DecidableRel R] : ℕ → W → W → Bool
   | 0, _, _ => false
   | k + 1, x, y => decide (R x y) || decide (∃ z : W, R x z ∧ relUpTo R k z y = true)
 
@@ -883,12 +884,12 @@ theorem relUpTo_card_eq_true_iff [Fintype W] (R : W → W → Prop) [DecidableRe
   exact relUpTo_mono R (by have := hnodup.length_le_card; omega) hup
 
 /-- Computable decidability of `relPlus R` on a finite converse well-founded frame. -/
-def decidableRelPlus_of_cwf [Fintype W] (R : W → W → Prop) [DecidableRel R]
+@[expose] def decidableRelPlusOfCwf [Fintype W] (R : W → W → Prop) [DecidableRel R]
     (hCwf : IsConverseWellFounded R) (x y : W) : Decidable (relPlus R x y) :=
   decidable_of_iff (relUpTo R (Fintype.card W) x y = true) (relUpTo_card_eq_true_iff R hCwf x y)
 
 /-- Computable Boolean evaluator for purely modal formulas from a successor-provability oracle. -/
-def decidePmSat [Fintype W] (R : W → W → Prop) [DecidableRel R] (v : W)
+@[expose] def decidePmSat [Fintype W] (R : W → W → Prop) [DecidableRel R] (v : W)
     (prov : ∀ z, R v z → UnimodalFormula P → Bool) : UnimodalFormula P → Bool
   | .var _ | .bot => false
   | .imp φ ψ => !decidePmSat R v prov φ || decidePmSat R v prov ψ
@@ -910,10 +911,11 @@ private lemma decidePmSat_eq_true_iff [Fintype W] {M : ProvabilityPreModel W P}
              exact forall₂_congr fun z hz ↦ hprov z hz α
 
 /-- One recursive step of the computable theoremhood decision procedure `decideGeneratedProves`. -/
+@[expose]
 def decideGeneratedProvesStep [Fintype W] [DecidableEq P] (R : W → W → Prop) [DecidableRel R]
     (hCwf : IsConverseWellFounded R) (ax : W → List (UnimodalFormula P)) (w : W)
     (recDec : ∀ z, TrueDep R w z → UnimodalFormula P → Bool) (φ : UnimodalFormula P) : Bool :=
-  let _ : DecidableRel (relPlus R) := fun x y ↦ decidableRelPlus_of_cwf R hCwf x y
+  let _ : DecidableRel (relPlus R) := fun x y ↦ decidableRelPlusOfCwf R hCwf x y
   let _ : DecidableRel (ImmediatePred R) := fun x y ↦
     inferInstanceAs (Decidable (R x y ∧ ¬ ∃ v : W, relPlus R x v ∧ relPlus R v y))
   if _ : ∃ u : W, R u w then
@@ -925,7 +927,7 @@ def decideGeneratedProvesStep [Fintype W] [DecidableEq P] (R : W → W → Prop)
 
 /-- Computable recursive decision procedure for theoremhood in `generatedModel` (Theorem `bases-gl`,
 part 4). -/
-def decideGeneratedProves [Fintype W] [DecidableEq P] (R : W → W → Prop) [DecidableRel R]
+@[expose] def decideGeneratedProves [Fintype W] [DecidableEq P] (R : W → W → Prop) [DecidableRel R]
     (hTree : IsTreeRel R) (hCwf : IsConverseWellFounded R)
     (ax : W → List (UnimodalFormula P)) (w : W) (φ : UnimodalFormula P) : Bool :=
   WellFounded.fix (C := fun _ ↦ UnimodalFormula P → Bool) (r := fun u v ↦ TrueDep R v u)
@@ -967,7 +969,7 @@ theorem decideGeneratedProves_eq_true_iff [Fintype W] [DecidableEq P]
     rw [generatedModel_theory_of_not_accessible M hTree hCwf hw, hax w φ]
 
 /-- Computable `Decidable` instance for theoremhood in `generatedModel` of a bi-finite pre-model. -/
-def decidableGeneratedProves [Fintype W] [DecidableEq P]
+@[expose] def decidableGeneratedProves [Fintype W] [DecidableEq P]
     (M : ProvabilityPreModel W P) [DecidableRel M.rel]
     (hTree : IsTreeRel M.rel) (hCwf : IsConverseWellFounded M.rel)
     (ax : W → List (UnimodalFormula P))
@@ -977,7 +979,7 @@ def decidableGeneratedProves [Fintype W] [DecidableEq P]
     (decideGeneratedProves_eq_true_iff M hTree hCwf hax w φ)
 
 /-- Computable satisfaction decision procedure for `generatedModel` of a bi-finite pre-model. -/
-def decideGeneratedSatisfies [Fintype W] [DecidableEq P] (M : ProvabilityPreModel W P)
+@[expose] def decideGeneratedSatisfies [Fintype W] [DecidableEq P] (M : ProvabilityPreModel W P)
     [DecidableRel M.rel] [∀ p, DecidablePred (· ∈ M.val p)]
     (hTree : IsTreeRel M.rel) (hCwf : IsConverseWellFounded M.rel)
     (ax : W → List (UnimodalFormula P)) (w : W) : UnimodalFormula P → Bool
@@ -1008,7 +1010,7 @@ theorem decideGeneratedSatisfies_eq_true_iff [Fintype W] [DecidableEq P]
     exact forall₂_congr fun u _ ↦ decideGeneratedProves_eq_true_iff M hTree hCwf hax u α
 
 /-- Computable `Decidable` instance for satisfaction in `generatedModel` (bi-finite pre-model). -/
-def decidableGeneratedSatisfies [Fintype W] [DecidableEq P]
+@[expose] def decidableGeneratedSatisfies [Fintype W] [DecidableEq P]
     (M : ProvabilityPreModel W P) [DecidableRel M.rel] [∀ p, DecidablePred (· ∈ M.val p)]
     (hTree : IsTreeRel M.rel) (hCwf : IsConverseWellFounded M.rel)
     (ax : W → List (UnimodalFormula P))
@@ -1021,7 +1023,7 @@ def decidableGeneratedSatisfies [Fintype W] [DecidableEq P]
 Theorem `bases-gl` (`K-seman.tex:1155`) fails `M ⊆ M̄` for a non-`mp`/`nec` rule. -/
 theorem bases_gl_axioms_vs_proves_counterexample :
     let M : ProvabilityPreModel (Fin 2) (Fin 2) :=
-      { nonempty := ⟨0⟩, rel := (· < ·)
+      { nonempty := ⟨0⟩, relSet := {p | p.1 < p.2}
         theory := fun w ↦ if w = 1 then { axioms := {var 0}, rules := {⟨{var 0}, var 1⟩} }
           else { axioms := ∅, rules := ∅ }
         val := fun _ ↦ ∅ }
@@ -1036,7 +1038,10 @@ theorem bases_gl_axioms_vs_proves_counterexample :
   intro M Γlit Tlit
   refine ⟨fun w u _ _ _ ↦ (lt_trichotomy w u).elim (fun h ↦ Or.inr (Or.inl (relPlus_single h)))
       fun h ↦ h.elim Or.inl (fun h ↦ Or.inr (Or.inr (relPlus_single h))),
-    IsConverseWellFounded.of_finite_trans_irrefl (fun _ _ _ ↦ lt_trans) (fun _ ↦ lt_irrefl _),
+    IsConverseWellFounded.of_finite_trans_irrefl (R := M.rel)
+      (fun a b c (hab : M.rel a b) (hbc : M.rel b c) ↦
+        lt_trans (show a < b from hab) (show b < c from hbc))
+      (fun x (hx : M.rel x x) ↦ lt_irrefl x (show x < x from hx)),
     PropTheory.Proves.rule (r := ⟨{var 0}, var 1⟩) (by simp [M]) fun ψ hψ ↦ by
       rw [Finset.mem_singleton] at hψ; subst hψ; exact PropTheory.Proves.ax (by simp [M]),
     fun hprov ↦ ?_⟩
@@ -1052,8 +1057,9 @@ theorem bases_gl_axioms_vs_proves_counterexample :
 
 /-- Bi-finite converse well-founded tree pre-model on `(Fin 3, <)` with empty theories and
 `V(()) = {2}`, witnessing the obstruction to global minimum existence in Theorem `bases-gl`. -/
-def emptyFin3PreModel : ProvabilityPreModel (Fin 3) Unit where
-  nonempty := ⟨0⟩; rel := (· < ·); theory _ := { axioms := ∅, rules := ∅ }; val _ := {2}
+@[expose] def emptyFin3PreModel : ProvabilityPreModel (Fin 3) Unit where
+  nonempty := ⟨0⟩; relSet := {p | p.1 < p.2}
+  theory _ := { axioms := ∅, rules := ∅ }; val _ := {2}
 
 private lemma not_proves_var_emptyFin3_top :
     have hTree := fin3ProvabilityModel_isTreeRel emptyFin3PreModel.val
@@ -1155,7 +1161,7 @@ section FinitaryCompleteness
 variable {W P : Type*}
 
 /-- Definition `finitary` (`K-seman.tex:1234-1242`): generated by a bi-finite cwf tree pre-model. -/
-def IsFinitary (M : ProvabilityPreModel W P) : Prop :=
+@[expose] def IsFinitary (M : ProvabilityPreModel W P) : Prop :=
   ∃ (M₀ : ProvabilityPreModel W P) (hTree : IsTreeRel M₀.rel) (hCwf : IsConverseWellFounded M₀.rel),
     M₀.IsBiFinite ∧ (generatedModel M₀ hTree hCwf).IsLIsomorphic M
 
@@ -1224,7 +1230,7 @@ theorem completeness_GL_finitary_of_finite [Finite P] {φ : UnimodalFormula P}
     exists_ulift_tree_countermodel.{_, v} hnot
   let n := Fintype.card W; obtain ⟨X, hX⟩ := gl_local_tabularity (P := P) n
   let M₀ : ProvabilityPreModel W P :=
-    { nonempty := ⟨w₀⟩, rel := R'
+    { nonempty := ⟨w₀⟩, relSet := {p | R' p.1 p.2}
       theory := fun w ↦ { axioms := {B | B ∈ X ∧ satisfies R' V' w B.boxdot}, rules := ∅ }
       val := V' }
   let Mbar := generatedModel M₀ hTree' hCwf'; let M' := ofTransKripkeModel R' V'
@@ -1339,7 +1345,7 @@ theorem completeness_GL_finitary {φ : UnimodalFormula P}
   have htop_mem_boxS : ∀ ψ ∈ G, topBoxes ψ ⊆ boxS :=
     fun ψ hψ ↦ Finset.subset_biUnion_of_mem topBoxes (List.mem_toFinset.mpr hψ)
   let M₀ : ProvabilityPreModel W P :=
-    { nonempty := ⟨w₀⟩, rel := R'
+    { nonempty := ⟨w₀⟩, relSet := {p | R' p.1 p.2}
       theory := fun w ↦ { axioms := {B | B ∈ G ∧ satisfies R' V' w B.boxdot}, rules := ∅ }
       val := V' }
   let Mbar := generatedModel M₀ hTree' hCwf'
@@ -1363,8 +1369,8 @@ theorem completeness_GL_finitary {φ : UnimodalFormula P}
           let axU := G.filter (fun B ↦ decide (satisfies R' V' u B.boxdot))
           have hax_eq : ∀ χ, (M₀.theory u).Proves χ ↔ χ ∈ axU := fun χ ↦ by
             rw [PropTheory.proves_iff_of_rules_empty rfl]; simp [M₀, axU]
-          have hplusE := (generatedModel_proves_iff_satisfiesPlus_preInterpolant_conjBox hTree'
-            hCwf' ⟨w, hwu⟩ hax_eq C).mp (hbox u hwu)
+          have hplusE := (generatedModel_proves_iff_satisfiesPlus_preInterpolant_conjBox
+            (M := M₀) hTree' hCwf' ⟨w, hwu⟩ hax_eq C).mp (hbox u hwu)
           let E := preInterpolant (((conjList axU).and (conjList (axU.map box))).imp C)
           have htopE : topBoxes E ⊆ boxS ∪ axU.toFinset :=
             (topBoxes_preInterpolant_subset _).trans (by
@@ -1411,43 +1417,80 @@ theorem completeness_GL_finitary {φ : UnimodalFormula P}
       ⟨M₀, hTree', hCwf', ⟨inferInstance, fun _ ↦ ⟨G.toFinset.finite_toSet.subset fun _ h ↦
         List.mem_toFinset.mpr h.1, rfl⟩⟩, ProvabilityPreModel.IsLIsomorphic.refl Mbar⟩ w₀))
 
-/-- Non-vacuity witness: `generatedModel emptyFin3PreModel` is finitary with necessitation,
+/-- Bi-finite converse well-founded tree pre-model on `(Fin 3, <)` over `Bool` atoms with empty
+theories and distinct atom valuations (`val true = {2}`, `val false = ∅`). -/
+@[expose] def fin3BoolPreModel : ProvabilityPreModel (Fin 3) Bool where
+  nonempty := ⟨0⟩
+  relSet := {p | p.1 < p.2}
+  theory _ := { axioms := ∅, rules := ∅ }
+  val b := {w | b = true ∧ w = 2}
+
+private lemma not_proves_var_fin3Bool_top :
+    have hTree := fin3ProvabilityModel_isTreeRel fin3BoolPreModel.val
+    have hCwf := fin3ProvabilityModel_isConverseWellFounded fin3BoolPreModel.val
+    ¬ ((generatedModel fin3BoolPreModel hTree hCwf).theory 2).Proves (var true) := by
+  intro hTree hCwf hprov
+  have hth := generatedModel_theory_of_accessible fin3BoolPreModel hTree hCwf
+    ⟨1, show (1 : Fin 3) < 2 by decide⟩
+  have hev := (derivesCL_of_proves_mpOnly (by rw [hth]) hprov).propEval_eq_true
+    (fun _ ↦ false) (fun _ ↦ true) fun ψ hψ ↦ by
+      rw [hth] at hψ; rcases hψ with ((hM | ⟨hpm, hplus⟩) | ht) | ⟨_, _, rfl⟩
+      · exact False.elim ((PropTheory.proves_iff_of_rules_empty rfl).mp hM)
+      · have heq : ∀ θ : UnimodalFormula Bool, IsPurelyModal θ →
+            ((generatedModel fin3BoolPreModel hTree hCwf).Satisfies 2 θ ↔
+              propEval (fun _ ↦ false) (fun _ ↦ true) θ = true) := fun θ hθ ↦ by
+          induction θ with
+          | var _ => exact False.elim hθ | bot => simp
+          | imp α β ih₁ ih₂ =>
+            simp only [ProvabilityPreModel.satisfies_imp, propEval_imp, Bool.or_eq_true,
+              Bool.not_eq_true', ih₁ hθ.1, ih₂ hθ.2]
+            cases propEval (fun _ ↦ false) (fun _ ↦ true) α <;>
+              cases propEval (fun _ ↦ false) (fun _ ↦ true) β <;> simp
+          | box _ => simp only [ProvabilityPreModel.satisfies_box, propEval_box, iff_true]
+                     intro u hu; change (2 : Fin 3) < u at hu; omega
+        exact (heq ψ hpm).mp hplus.satisfies
+      · exact isTautology_iff_forall_propEval.mp ht _ _
+      · rfl
+  simp at hev
+
+/-- Non-vacuity witness: `generatedModel fin3BoolPreModel` is finitary with necessitation,
 computable satisfaction decider, and modal separation between `0` (`⊭ □⊥`) and `2` (`⊨ □⊥`). -/
 theorem fin3Finitary_nonvacuity :
-    let _ : DecidableRel emptyFin3PreModel.rel :=
+    let _ : DecidableRel fin3BoolPreModel.rel :=
       inferInstanceAs (DecidableRel ((· < ·) : Fin 3 → _))
-    let _ : ∀ p, DecidablePred (· ∈ emptyFin3PreModel.val p) := fun _ _ ↦
-      inferInstanceAs (Decidable (_ = (2 : Fin 3)))
-    let hTree := fin3ProvabilityModel_isTreeRel emptyFin3PreModel.val
-    let hCwf := fin3ProvabilityModel_isConverseWellFounded emptyFin3PreModel.val
-    let Mbar := generatedModel emptyFin3PreModel hTree hCwf
+    let _ : ∀ p, DecidablePred (· ∈ fin3BoolPreModel.val p) := fun b _ ↦
+      inferInstanceAs (Decidable (b = true ∧ _ = (2 : Fin 3)))
+    let hTree := fin3ProvabilityModel_isTreeRel fin3BoolPreModel.val
+    let hCwf := fin3ProvabilityModel_isConverseWellFounded fin3BoolPreModel.val
+    let Mbar := generatedModel fin3BoolPreModel hTree hCwf
     Mbar.IsProvabilityModel ∧ Mbar.HasNec ∧ IsFinitary Mbar ∧
       Mbar.Satisfies 2 (box bot) ∧ ¬ Mbar.Satisfies 0 (box bot) ∧
-      decideGeneratedSatisfies emptyFin3PreModel hTree hCwf (fun _ ↦ []) 2 (box bot) = true ∧
-      decideGeneratedSatisfies emptyFin3PreModel hTree hCwf (fun _ ↦ []) 0 (box bot) = false := by
+      decideGeneratedSatisfies fin3BoolPreModel hTree hCwf (fun _ ↦ []) 2 (box bot) = true ∧
+      decideGeneratedSatisfies fin3BoolPreModel hTree hCwf (fun _ ↦ []) 0 (box bot) = false := by
   dsimp only
-  let _ : DecidableRel emptyFin3PreModel.rel := inferInstanceAs (DecidableRel ((· < ·) : Fin 3 → _))
-  let _ : ∀ p, DecidablePred (· ∈ emptyFin3PreModel.val p) := fun _ _ ↦
-    inferInstanceAs (Decidable (_ = (2 : Fin 3)))
-  have hTree := fin3ProvabilityModel_isTreeRel emptyFin3PreModel.val
-  have hCwf := fin3ProvabilityModel_isConverseWellFounded emptyFin3PreModel.val
-  have hax : ∀ (w : Fin 3) (ψ : UnimodalFormula Unit),
-      (emptyFin3PreModel.theory w).Proves ψ ↔ ψ ∈ ([] : List (UnimodalFormula Unit)) := fun _ _ ↦ by
-    rw [PropTheory.proves_iff_of_rules_empty rfl]; simp [emptyFin3PreModel]
-  have hPM := generatedModel_isProvabilityModel emptyFin3PreModel hTree hCwf
-  have hsat2 : (generatedModel emptyFin3PreModel hTree hCwf).Satisfies 2 (box bot) := fun u hu ↦ by
+  let _ : DecidableRel fin3BoolPreModel.rel :=
+    inferInstanceAs (DecidableRel ((· < ·) : Fin 3 → _))
+  let _ : ∀ p, DecidablePred (· ∈ fin3BoolPreModel.val p) := fun b _ ↦
+    inferInstanceAs (Decidable (b = true ∧ _ = (2 : Fin 3)))
+  have hTree := fin3ProvabilityModel_isTreeRel fin3BoolPreModel.val
+  have hCwf := fin3ProvabilityModel_isConverseWellFounded fin3BoolPreModel.val
+  have hax : ∀ (w : Fin 3) (ψ : UnimodalFormula Bool),
+      (fin3BoolPreModel.theory w).Proves ψ ↔ ψ ∈ ([] : List (UnimodalFormula Bool)) := fun _ _ ↦ by
+    rw [PropTheory.proves_iff_of_rules_empty rfl]; simp [fin3BoolPreModel]
+  have hPM := generatedModel_isProvabilityModel fin3BoolPreModel hTree hCwf
+  have hsat2 : (generatedModel fin3BoolPreModel hTree hCwf).Satisfies 2 (box bot) := fun u hu ↦ by
     change (2 : Fin 3) < u at hu; omega
-  have hnsat0 : ¬ (generatedModel emptyFin3PreModel hTree hCwf).Satisfies 0 (box bot) := fun h0 ↦
-    not_proves_var_emptyFin3_top ((hPM.1 2 ⟨1, show (1 : Fin 3) < 2 by decide⟩).1 bot (var ())
+  have hnsat0 : ¬ (generatedModel fin3BoolPreModel hTree hCwf).Satisfies 0 (box bot) := fun h0 ↦
+    not_proves_var_fin3Bool_top ((hPM.1 2 ⟨1, show (1 : Fin 3) < 2 by decide⟩).1 bot (var true)
       ((hPM.1 2 ⟨1, show (1 : Fin 3) < 2 by decide⟩).2 _
         (isTautology_iff_forall_propEval.mpr fun _ _ ↦ by simp))
       (h0 2 (show (0 : Fin 3) < 2 by decide)))
-  exact ⟨hPM, generatedModel_hasNec emptyFin3PreModel hTree hCwf,
-    ⟨emptyFin3PreModel, hTree, hCwf, ⟨inferInstance, fun _ ↦ ⟨Set.finite_empty, rfl⟩⟩,
+  exact ⟨hPM, generatedModel_hasNec fin3BoolPreModel hTree hCwf,
+    ⟨fin3BoolPreModel, hTree, hCwf, ⟨inferInstance, fun _ ↦ ⟨Set.finite_empty, rfl⟩⟩,
       ProvabilityPreModel.IsLIsomorphic.refl _⟩, hsat2, hnsat0,
-    (decideGeneratedSatisfies_eq_true_iff emptyFin3PreModel hTree hCwf hax 2 _).mpr hsat2,
+    (decideGeneratedSatisfies_eq_true_iff fin3BoolPreModel hTree hCwf hax 2 _).mpr hsat2,
     Bool.eq_false_iff.mpr fun ht ↦ hnsat0
-      ((decideGeneratedSatisfies_eq_true_iff emptyFin3PreModel hTree hCwf hax 0 _).mp ht)⟩
+      ((decideGeneratedSatisfies_eq_true_iff fin3BoolPreModel hTree hCwf hax 0 _).mp ht)⟩
 
 end FinitaryCompleteness
 

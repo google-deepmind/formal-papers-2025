@@ -1,14 +1,16 @@
 # Recommend-to-Match with Random Supply Rejections: Formulation, Approximation, and Analysis
 
-Lean 4 formalization of the mathematical formulations, structural equivalences, algorithms, and worst-case/average-case approximation guarantees in Haoyue Liu, Sheng Liu, and Mingyao Qi, *Recommend-to-Match with Random Supply Rejections: Formulation, Approximation, and Analysis* (`arXiv:2510.19122v2`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical formulations, structural equivalences, algorithms, and worst-case/average-case approximation guarantees in Haoyue Liu, Sheng Liu, and Mingyao Qi, *Recommend-to-Match with Random Supply Rejections: Formulation, Approximation, and Analysis* (`arXiv:2510.19122v3`).
 
 ## Formalization Notes
 
-The notes below record verified statement discrepancies identified when formalizing Liu, Liu, and Qi, *Recommend-to-Match with Random Supply Rejections: Formulation, Approximation, and Analysis* (`arXiv:2510.19122v2`).
+The notes below record verified statement discrepancies identified when formalizing Liu, Liu, and Qi, *Recommend-to-Match with Random Supply Rejections: Formulation, Approximation, and Analysis* (`arXiv:2510.19122v3`).
 
 ### 1. Projection of `[R-SP2]` onto `[R-SP-LP]` (Section EC.1.2, Equations `(EC.1.3a)`–`(EC.1.3i)`)
 
-- **Source location (`arXiv:2510.19122v2`)**: Section EC.1.2 ("Proof of Corollary 1"), equations `(EC.1.3a)`–`(EC.1.3i)` defining `[R-SP2]`, citing `(2c)`, `(2d)`, `(2f)`, and `(EC.1.2a)`–`(EC.1.2b)`, together with the concluding projection paragraph of Section EC.1.2.
+- **Source location (`arXiv:2510.19122v3`)**: Section EC.1.2 ("Proof of Corollary 1"), equations `(EC.1.3a)`–`(EC.1.3i)` defining `[R-SP2]`, citing `(2c)`, `(2d)`, `(2f)`, and `(EC.1.2a)`–`(EC.1.2b)`, together with the concluding projection paragraph of Section EC.1.2.
 - **Source statement**: After formulating the intermediate MILP `[R-SP2]` (`IsFeasibleRSP2`) with cumulative variables `z_{ijr}`, truncation counts `t_{ir}`, and activation indicators `v_{ir}`, the text asserts:
   1. Given any feasible solution `ȳ` of `[R-SP-LP]` (`(EC.1.3b)`–`(EC.1.3c)`), the explicit lift `z̄_{ijr} = ∑_{k=1}^r ȳ_{ijk}`, `t̄_{ir} = min(∑_{j,r'} ȳ_{ijr'}, r)`, `v̄_{ir} = 1(∑_{j,r'} ȳ_{ijr'} ≥ r)` is feasible in `[R-SP2]`, so the projection of the feasible set of `[R-SP2]` onto `y`-space coincides with the feasible set of `[R-SP-LP]`.
   2. Consequently, `[R-SP2]` and `[R-SP-LP]` share the same set of optimal `y` solutions.
@@ -24,7 +26,7 @@ The notes below record verified statement discrepancies identified when formaliz
 
 ### 2. Unreduced `[DIMP]` vs. `[DIMP-LP]` Optimal Solutions in Propositions 2 and 5 (Sections 3.2.2, 3.3.2, EC.1.4, and EC.1.11)
 
-- **Source location (`arXiv:2510.19122v2`)**: Section 3.2.2 (`[DIMP]` `(5a)`, Proposition 2), Section 3.3.2 (Proposition 5), and Sections EC.1.4 and EC.1.11.
+- **Source location (`arXiv:2510.19122v3`)**: Section 3.2.2 (`[DIMP]` `(5a)`, Proposition 2), Section 3.3.2 (Proposition 5), and Sections EC.1.4 and EC.1.11.
 - **Source statement**: After presenting `[DIMP]` with feasible set `(1b)`–`(1d)` (`IsFeasibleRec θ x`), Section 3.2.2 states that `[DIMP]` can be equivalently reformulated as an LP (`[DIMP-LP]`) obtained by replacing `θ` with `1`, so that an optimal solution `x^M` of `[DIMP]` recommends at most one supply per demand (`x^M ∈ IsFeasibleRec 1`), satisfies `Obj^E(x^M) ≤ ∑_i p b_i`, and obeys Proposition 2 and Proposition 5.
 - **Note**: While `[DIMP]` and `[DIMP-LP]` attain the exact same optimal `[DIMP]` objective value (`objDIMP_eq_objDIMPMILP_eq_objDAP_one_of_isOptimal`) and every optimal solution of `[DIMP-LP]` lifts to an optimal `[DIMP]` solution (`IsOptimalDIMPReduced`), the *optimal solution sets* do not coincide when `θ ≥ 2`. Adding extra recommendations to inactive demand-supply pairs leaves `max_j p_{ij} u_{ij} x_{ij}` unchanged, so `[DIMP]` itself (`IsOptimalDIMP`) admits multi-recommendation optimal solutions `x^M` whose `[SP]` expected utility `Obj^E(x^M)` strictly exceeds `|A^D| p₀ b` (contradicting Proposition 2) and strictly exceeds the expected utility of `[ECA-SP]` for all small `τ > 0` even when `0 < α < α_max(θ, p)` (contradicting Proposition 5).
 - **Formalized counterexamples (`ErrataApproximation.lean`, `ErrataDominance.lean`)**:
@@ -34,7 +36,7 @@ The notes below record verified statement discrepancies identified when formaliz
 
 ### 3. Supply-Scarce Regime `|S| < |D|` and `θ = 1` under `[ECA-SP]` and Remark 2 `[ECA-SP]_ε` (Sections 3.3, 3.3.2, EC.1.10, EC.1.12, and EC.1.13)
 
-- **Source location (`arXiv:2510.19122v2`)**: Section 3.3 (`[ECA-SP]` `(8a)`–`(8c)`, Remark 2 `[ECA-SP]_ε`) and Section 3.3.2 (Corollary 3, Theorem 2, and Corollary 4, including `A^{\underline{D}} = A^{D'}` when `⌊γ⌋ = 0`).
+- **Source location (`arXiv:2510.19122v3`)**: Section 3.3 (`[ECA-SP]` `(8a)`–`(8c)`, Remark 2 `[ECA-SP]_ε`) and Section 3.3.2 (Corollary 3, Theorem 2, and Corollary 4, including `A^{\underline{D}} = A^{D'}` when `⌊γ⌋ = 0`).
 - **Note**:
   1. Whenever `|S| < |D|` (`⌊γ⌋ = 0`), every feasible recommendation `x` leaves at least one demand `i` with `∑_j x_{ij} = 0`, so `Y_i = 0` violates `(Z_i, 1, Y_i) ∈ K_exp`; hence unshifted `[ECA-SP]` has empty feasible set (`not_exists_isFeasibleECASP_of_card_lt` / `unshifted_ecasp_infeasible_of_card_lt`).
   2. When applying Remark 2's shifted formulation `[ECA-SP]_ε` with `ε ≤ p_min / θ` in the supply-scarce case `|S| < |D|` and `θ = 1`, `V_i^{A,ε}(x)` increases by up to `τ log(1 + ε / pLo)` relative to `V_i^A(x)` on active demands while inactive demands contribute `τ log ε` rather than zero, and the literal paper bounds at `θ = 1` can fail when `ε = p₀` (`|D| = 3, |S| = 2, θ = 1, p₀ = ε = 99/100, τ = 1`).
@@ -48,7 +50,7 @@ The notes below record verified statement discrepancies identified when formaliz
 - **Title**: *Recommend-to-Match with Random Supply Rejections: Formulation, Approximation, and Analysis*
 - **Author(s)**: Haoyue Liu, Sheng Liu, Mingyao Qi
 - **Copyright**: Copyright © 2026 Haoyue Liu, Sheng Liu, Mingyao Qi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.19122 (`arXiv:2510.19122v2`); arXiv math.OC (2026-03-31)
+- **Source**: https://arxiv.org/abs/2510.19122 (`arXiv:2510.19122v3`); arXiv math.OC (2026-03-31)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

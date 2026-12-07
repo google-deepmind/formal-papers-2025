@@ -56,7 +56,7 @@ statement.
   the prescribed round count `T`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_21431
 
@@ -891,7 +891,7 @@ section TheoremOneErratum
 
 /-- First Lyapunov coefficient `72 * γ * L / (n * (1 - ρ_W))` from the un-repaired DOGT
 convergence analysis. -/
-noncomputable def sourceLyapC1 {ι : Type*} [Fintype ι] [DecidableEq ι]
+@[expose] noncomputable def sourceLyapC1 {ι : Type*} [Fintype ι] [DecidableEq ι]
     (W : Matrix ι ι ℝ) (L γ : ℝ) : ℝ :=
   72 * γ * L / ((Fintype.card ι : ℝ) * (1 - spectralGapSq W))
 
@@ -902,7 +902,7 @@ theorem sourceLyapC1_def {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Second Lyapunov coefficient `4608 * γ ^ 3 * L / (n * (1 - ρ_W) ^ 3)` from the un-repaired
 DOGT convergence analysis. -/
-noncomputable def sourceLyapC2 {ι : Type*} [Fintype ι] [DecidableEq ι]
+@[expose] noncomputable def sourceLyapC2 {ι : Type*} [Fintype ι] [DecidableEq ι]
     (W : Matrix ι ι ℝ) (L γ : ℝ) : ℝ :=
   4608 * γ ^ 3 * L / ((Fintype.card ι : ℝ) * (1 - spectralGapSq W) ^ 3)
 
@@ -913,7 +913,7 @@ theorem sourceLyapC2_def {ι : Type*} [Fintype ι] [DecidableEq ι]
       4608 * γ ^ 3 * L / ((Fintype.card ι : ℝ) * (1 - spectralGapSq W) ^ 3) := rfl
 
 /-- Un-repaired DOGT Lyapunov functional evaluated at iteration `k`. -/
-noncomputable def sourceDogtLyapunov {ι E₁ E₂ : Type*} [Fintype ι] [DecidableEq ι]
+@[expose] noncomputable def sourceDogtLyapunov {ι E₁ E₂ : Type*} [Fintype ι] [DecidableEq ι]
     [NormedAddCommGroup E₁] [InnerProductSpace ℝ E₁]
     [NormedAddCommGroup E₂] [InnerProductSpace ℝ E₂]
     (W : Matrix ι ι ℝ) (gx : ι → E₁ → E₂ → E₁) (gy : ι → E₁ → E₂ → E₂)

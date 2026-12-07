@@ -1,5 +1,7 @@
 # Robust Density Estimation over Star-Shaped Density Classes (`arXiv:2501.10025v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Xiaolong Liu and Matey Neykov**, *Robust density estimation over star-shaped density classes*, `arXiv:2501.10025v1` (`math.ST`, `main.tex`, compiled lines 1–1198 ending at `\end{document}`).
 
 All declarations are packaged in `namespace Papers.arxiv_2501_10025`, exported via [`Papers/arxiv_2501_10025.lean`](Papers/arxiv_2501_10025/), and proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).

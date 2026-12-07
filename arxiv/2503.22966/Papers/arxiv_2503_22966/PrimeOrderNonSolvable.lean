@@ -66,7 +66,7 @@ prime order is non-solvable if and only if it is isomorphic to the alternating g
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_22966
 

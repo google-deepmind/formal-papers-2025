@@ -73,17 +73,18 @@ standard axioms.
 
 ## Source correspondence & errata (`authorsample.tex`, lines 50–120)
 
-- `lines 53–54`: `IsFiniteFirstMomentProb`, `ProbEuclid`, `IsProbDivergence`.
+- `lines 53–54`: `IsFiniteFirstMomentProb`, `ProbEuclid`, `IsProbDivergence` (`ProbEuclid` uses the
+  canonical Borel σ-algebra rather than Lebesgue σ-algebra; see `README.md`).
 - `lines 56–62`: `errata_radonNikodym_unitInterval_codomain_false`, `exists_nonneg_rnDeriv_prob`,
   `ae_eq_of_setLIntegral_ofReal_eq` (erratum: line 57 prints $f : \mathbb{R}^n \to [0, 1]$ instead
   of $[0, \infty)$, forcing $P_1 = P_2$ via `eq_of_setLIntegral_unitInterval_eq`).
 - `lines 65–79`: `toReal_klDiv_eq_integral_log_rnDeriv`,
   `toReal_klDiv_withDensity_eq_integral_mul_log_div`, `exists_probEuclid_klDiv_ne_symm`,
   `densityKL_le_iff_neg_crossEntropy_le`.
-- `Proposition \label{prop:2}` (`lines 88–103`): `klDiv_compProd_condKernel_eq_add`,
+- `Proposition 2` (`lines 88–103`): `klDiv_compProd_condKernel_eq_add`,
   `klDiv_fst_le_compProd_condKernel`, `densityELBO_le_log_marginal`, `densityMELBO_le_neg_klDiv`
   (erratum: line 101 prints a stray `da` after `MELBO(P_{1},P_{2},P_{3})`).
-- `Proposition \label{prop:3}` (`lines 107–118`): `unhalvedJensenShannonDiv`,
+- `Proposition 3` (`lines 107–118`): `unhalvedJensenShannonDiv`,
   `isProbDivergence_unhalvedJensenShannonDivReal`,
   `ereal_gan_lower_bound_le_two_mul_unhalvedJensenShannonDiv`,
   `gan_lower_bound_logb_two_le_two_mul_unhalvedJensenShannonDiv`,
@@ -113,7 +114,7 @@ theorem isFiniteFirstMomentProb_def {n : ℕ} (μ : Measure (EuclideanSpace ℝ 
     IsFiniteFirstMomentProb μ = (IsProbabilityMeasure μ ∧ TauCeti.HasFiniteMoment 1 μ) := by rfl
 
 /-- Characterization of `IsFiniteFirstMomentProb`. -/
-@[simp, grind =] theorem isFiniteFirstMomentProb_iff {n : ℕ}
+@[grind =] theorem isFiniteFirstMomentProb_iff {n : ℕ}
     (μ : Measure (EuclideanSpace ℝ (Fin n))) :
     IsFiniteFirstMomentProb μ ↔ IsProbabilityMeasure μ ∧ TauCeti.HasFiniteMoment 1 μ := Iff.rfl
 
@@ -196,7 +197,7 @@ theorem isProbDivergence_def {n : ℕ} (D : ProbEuclid n → ProbEuclid n → �
     IsProbDivergence D = ((∀ P₁ P₂, 0 ≤ D P₁ P₂) ∧ (∀ P₁ P₂, D P₁ P₂ = 0 ↔ P₁ = P₂)) := by rfl
 
 /-- Characterization of `IsProbDivergence`. -/
-@[simp, grind =] theorem isProbDivergence_iff {n : ℕ} (D : ProbEuclid n → ProbEuclid n → ℝ) :
+@[grind =] theorem isProbDivergence_iff {n : ℕ} (D : ProbEuclid n → ProbEuclid n → ℝ) :
     IsProbDivergence D ↔ (∀ P₁ P₂, 0 ≤ D P₁ P₂) ∧ (∀ P₁ P₂, D P₁ P₂ = 0 ↔ P₁ = P₂) := Iff.rfl
 
 end ProbEuclid
@@ -1262,7 +1263,7 @@ private lemma ofReal_two_mul_log_two_le_unhalvedJS_add_lintegral {n : ℕ}
     ← lintegral_add_left' (Measurable.aemeasurable (by fun_prop)), ← lintegral_add_left' hm_klF1]
   exact hint_const.symm ▸ lintegral_mono_ae hpt
 
-/-- **Proposition (`\label{prop:3}`, extended-real 1-to-1 binder version)**: for any
+/-- **Proposition 3 (extended-real 1-to-1 binder version)**: for any
 `P₁, P₂ ∈ Prob(ℝ^n)` and continuous `g : ℝ^n → [0, 1]`,
 `2 * Real.log 2 + erealLog2Integral g P₁ + erealLog2Integral (1 - g) P₂ ≤ 2 * D_JS(P₁ ‖ P₂)`. -/
 theorem ereal_gan_lower_bound_le_two_mul_unhalvedJensenShannonDiv {n : ℕ}
@@ -1371,7 +1372,7 @@ theorem gan_lower_bound_log_le_unhalvedJensenShannonDiv {n : ℕ}
     ENNReal.ofReal_le_ofReal_iff (add_nonneg (add_nonneg hD_nn h1_nn) h2_nn)] at hlog_bound
   rw [unhalvedJensenShannonDivReal_def]; linarith
 
-/-- **Proposition (`\label{prop:3}`, Bochner-integral specialization)**: for `P₁, P₂ ∈ Prob(ℝ^n)`
+/-- **Proposition 3 (Bochner-integral specialization)**: for `P₁, P₂ ∈ Prob(ℝ^n)`
 and `g : ℝ^n → (0, 1)` with integrable `log_2 ∘ g` under `P₁` and `log_2 ∘ (1 - g)` under `P₂`,
 `2 * log 2 + ∫ log_2(g) dP₁ + ∫ log_2(1 - g) dP₂ ≤ 2 * D_JS(P₁ ‖ P₂)`. -/
 theorem gan_lower_bound_logb_two_le_two_mul_unhalvedJensenShannonDiv {n : ℕ}

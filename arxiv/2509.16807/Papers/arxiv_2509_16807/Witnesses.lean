@@ -14,11 +14,11 @@ module
 public import Papers.arxiv_2509_16807.LowCodimension
 
 /-!
-# Intended-Domain Witnesses and Source-Errata Counterexamples
+# Intended-Domain Witnesses and Source-Statement Discrepancy Counterexamples
 
-This module provides concrete, nontrivial (`Nontrivial V`, $n \ge 1$) intended-domain witnesses and
-compiling counterexamples for the two source-statement discrepancies in
-B. Deręgowska, S. Foucart, and B. Lewandowska,
+This module provides concrete, nontrivial (`Nontrivial V`, $n \ge 1$) intended-domain witnesses,
+compiling counterexamples for source-statement discrepancies, and boundary/totalization witnesses
+for B. Deręgowska, S. Foucart, and B. Lewandowska,
 *"When is a subspace of $\ell_\infty^N$ isometrically isomorphic to $\ell_\infty^n$?"*
 (`arXiv:2509.16807`, `Codim_v3.tex`):
 
@@ -35,7 +35,7 @@ B. Deręgowska, S. Foucart, and B. Lewandowska,
      Baronti–Papini bounds and the $\Delta^k_\ell$ criterion at $(k, \ell) = (0, 1)$, hence
      isometrically isomorphic to $\ell_\infty^2$ with $d(V, \ell_\infty^2) = 1$ and
      $\lambda(V) = 1$.
-3. **Source discrepancy counterexamples**:
+3. **Source discrepancy and guard counterexamples**:
    - `counterexample_deltaVec_missing_nondegeneracy` (`Codim_v3.tex`, lines 345--353):
      `f = ![0, 0, 1, 1, 1, 1]` and `g = ![0, 0, 0, 1, 3, 7]` in $\mathbb{R}^6$ are linearly
      independent and define a $4$-dimensional subspace $V \subseteq \ell_\infty^6$ satisfying
@@ -46,6 +46,15 @@ B. Deręgowska, S. Foucart, and B. Lewandowska,
      ambient-index Laplace formula with $(-1)^{k+j}$ (in either 0-based or 1-based indexing) gives
      $-1 \ne 1 = h(S)^2_2$, demonstrating the need for the positional index
      `rowIndexPos S hS k hk`.
+   - `witness_n_zero_degenerate` (`Codim_v3.tex`, lines 474--486):
+     for $N = 1, m = 1, n = 0$, $F = [1]$ cuts out $V = \{0\} \subseteq \ell_\infty^1$, where
+     item `(i)` and $V \simeq_{\ell_i} \ell_\infty^0$ hold, yet $d(V, \ell_\infty^0) = 0$ and
+     $\lambda(V) = 0$, explaining the `1 ≤ n` hypothesis in the 4-way TFAE statements.
+   - `counterexample_det_totalization_guard` (`Codim_v3.tex`, lines 479--480):
+     for `F = twoColMatrix errataDeltaVec₁ errataDeltaVec₂` and $S = \{0, 1\}$,
+     $\det(F_S) = 0$ yields `‖h(S)^k‖₁ = 0 ≤ 2` for all $k \in S$ via Lean's `div_zero`, even
+     though $V \not\cong \ell_\infty^4$, explaining why item `(i)` explicitly requires
+     `(rowSubmatrix F S hS).det ≠ 0`.
 
 ## Main declarations
 
@@ -54,25 +63,31 @@ B. Deręgowska, S. Foucart, and B. Lewandowska,
 - `Papers.arxiv_2509_16807.witness_codimTwo_pos`
 - `Papers.arxiv_2509_16807.counterexample_deltaVec_missing_nondegeneracy`
 - `Papers.arxiv_2509_16807.counterexample_laplace_ambient_index_sign`
+- `Papers.arxiv_2509_16807.witness_n_zero_degenerate`
+- `Papers.arxiv_2509_16807.counterexample_det_totalization_guard`
 
 ## Source correspondence
 
 - `Codim_v3.tex`:
   - Prelude $m = 1$ and $m = 2$ non-vacuity checks (lines 332--358):
     `witness_hyperplane_pos`, `witness_hyperplane_neg`, `witness_codimTwo_pos`.
-  - Prelude $m = 2$ erratum (lines 345--353):
+  - Prelude $m = 2$ discrepancy (lines 345--353):
     `counterexample_deltaVec_missing_nondegeneracy`.
-  - Main-result Laplace sign erratum (line 455):
+  - Main-result Laplace sign discrepancy (line 455):
     `counterexample_laplace_ambient_index_sign`.
+  - Theorem 1 `1 ≤ n` and `det(F_S) ≠ 0` guard checks (lines 474--486):
+    `witness_n_zero_degenerate`, `counterexample_det_totalization_guard`.
 
 ## Formalization Notes
 
-See `Papers.arxiv_2509_16807.counterexample_deltaVec_missing_nondegeneracy` and
-`Papers.arxiv_2509_16807.counterexample_laplace_ambient_index_sign` above and
+See `Papers.arxiv_2509_16807.counterexample_deltaVec_missing_nondegeneracy`,
+`Papers.arxiv_2509_16807.counterexample_laplace_ambient_index_sign`,
+`Papers.arxiv_2509_16807.witness_n_zero_degenerate`, and
+`Papers.arxiv_2509_16807.counterexample_det_totalization_guard`, together with
 `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix NormedSpace TauCeti
 open scoped BigOperators ENNReal
@@ -82,7 +97,7 @@ namespace Papers.arxiv_2509_16807
 section HyperplaneWitnesses
 
 /-- Positive hyperplane witness vector `![2, 1, 1] : Fin 3 → ℝ`. -/
-def witnessHyperplanePosVec : Fin 3 → ℝ := ![2, 1, 1]
+@[expose] def witnessHyperplanePosVec : Fin 3 → ℝ := ![2, 1, 1]
 
 /-- Definitional formula for `witnessHyperplanePosVec`. -/
 theorem witnessHyperplanePosVec_def : witnessHyperplanePosVec = ![2, 1, 1] := rfl
@@ -136,7 +151,7 @@ theorem witness_hyperplane_pos :
   exact ⟨hf_ne, hbound, hcodim, hnt, hiso, hbm, hlam⟩
 
 /-- Negative hyperplane witness vector `![1, 1, 1] : Fin 3 → ℝ`. -/
-def witnessHyperplaneNegVec : Fin 3 → ℝ := ![1, 1, 1]
+@[expose] def witnessHyperplaneNegVec : Fin 3 → ℝ := ![1, 1, 1]
 
 /-- Definitional formula for `witnessHyperplaneNegVec`. -/
 theorem witnessHyperplaneNegVec_def : witnessHyperplaneNegVec = ![1, 1, 1] := rfl
@@ -210,11 +225,11 @@ section CodimensionTwoWitness
 
 /-- First orthogonal complement vector `![2, 0, 1, 1] : Fin 4 → ℝ` for the positive `m = 2`
 witness. -/
-def witnessCodimTwoPosVec₁ : Fin 4 → ℝ := ![2, 0, 1, 1]
+@[expose] def witnessCodimTwoPosVec₁ : Fin 4 → ℝ := ![2, 0, 1, 1]
 
 /-- Second orthogonal complement vector `![0, 2, 1, -1] : Fin 4 → ℝ` for the positive `m = 2`
 witness. -/
-def witnessCodimTwoPosVec₂ : Fin 4 → ℝ := ![0, 2, 1, -1]
+@[expose] def witnessCodimTwoPosVec₂ : Fin 4 → ℝ := ![0, 2, 1, -1]
 
 /-- Definitional formula for `witnessCodimTwoPosVec₁`. -/
 @[grind =]
@@ -304,11 +319,11 @@ section ErrataCounterexamples
 
 /-- First vector `![0, 0, 1, 1, 1, 1] : Fin 6 → ℝ` of the minimal `m = 2` counterexample showing
 that the `Δ^k_ℓ ≠ 0` nondegeneracy hypothesis cannot be omitted in `Codim_v3.tex:345--353`. -/
-def errataDeltaVec₁ : Fin 6 → ℝ := ![0, 0, 1, 1, 1, 1]
+@[expose] def errataDeltaVec₁ : Fin 6 → ℝ := ![0, 0, 1, 1, 1, 1]
 
 /-- Second vector `![0, 0, 0, 1, 3, 7] : Fin 6 → ℝ` of the minimal `m = 2` counterexample showing
 that the `Δ^k_ℓ ≠ 0` nondegeneracy hypothesis cannot be omitted in `Codim_v3.tex:345--353`. -/
-def errataDeltaVec₂ : Fin 6 → ℝ := ![0, 0, 0, 1, 3, 7]
+@[expose] def errataDeltaVec₂ : Fin 6 → ℝ := ![0, 0, 0, 1, 3, 7]
 
 /-- Definitional formula for `errataDeltaVec₁`. -/
 @[grind =]
@@ -429,7 +444,7 @@ theorem counterexample_deltaVec_missing_nondegeneracy :
 
 /-- The `3 × 2` matrix `[e_0, e_2]` exhibiting the sign mismatch of the ambient-index Laplace
 formula on `Codim_v3.tex`, line 455. -/
-def errataLaplaceMatrix : Matrix (Fin 3) (Fin 2) ℝ :=
+@[expose] def errataLaplaceMatrix : Matrix (Fin 3) (Fin 2) ℝ :=
   Matrix.of fun i j ↦
     match i, j with
     | 0, 0 => 1
@@ -453,7 +468,7 @@ theorem errataLaplaceMatrix_apply (i : Fin 3) (j : Fin 2) :
       | _, _ => 0 := rfl
 
 /-- The `2`-element subset `{0, 2} ⊆ Fin 3` for the Laplace sign counterexample. -/
-def errataLaplaceSet : Finset (Fin 3) := {0, 2}
+@[expose] def errataLaplaceSet : Finset (Fin 3) := {0, 2}
 
 /-- Cardinality of `errataLaplaceSet`. -/
 theorem errataLaplaceSet_card : errataLaplaceSet.card = 2 := by decide
@@ -549,6 +564,108 @@ theorem counterexample_laplace_ambient_index_sign :
       he_col1, errataLaplaceMatrix_apply]
     norm_num
   exact ⟨hli, hdet, hval, h0based, h1based⟩
+
+/-- Degenerate `n = 0` boundary witness (`Codim_v3.tex`, lines 474--486): for `N = 1, m = 1, n = 0`,
+`F = colMatrix ![1]` cuts out `V = {0} ⊆ ℓ_∞^1`. Item `(i)` and `V ≃ₗᵢ ℓ_∞^0` hold, while
+`d(V, ℓ_∞^0) = 0 ≠ 1` and `λ(V) = 0 ≠ 1`, confirming that `1 ≤ n` cannot be omitted from the
+4-way TFAE statements `isometricallyIsomorphic_linfty_tfae_of_cols` and
+`isometricallyIsomorphic_linfty_tfae`. -/
+theorem witness_n_zero_degenerate :
+    let F := colMatrix (![1] : Fin 1 → ℝ)
+    let V := subspaceOfCols F
+    let S : Finset (Fin 1) := {0}
+    let hS : S.card = 1 := Finset.card_singleton 0
+    Subsingleton V ∧
+      Module.finrank ℝ V = 0 ∧
+      (rowSubmatrix F S hS).det ≠ 0 ∧
+      (∀ k ∈ S, l1Norm (intrinsicBasisVec F S hS k) ≤ 2) ∧
+      Nonempty (V ≃ₗᵢ[ℝ] PiLp ∞ (fun _ : Fin 0 ↦ ℝ)) ∧
+      TauCeti.banachMazurDist ℝ V (PiLp ∞ (fun _ : Fin 0 ↦ ℝ)) = 0 ∧
+      NormedSpace.projectionConstant ℝ V = 0 := by
+  dsimp only
+  let F := colMatrix (![1] : Fin 1 → ℝ)
+  let V := subspaceOfCols F
+  let S : Finset (Fin 1) := {0}
+  have hS : S.card = 1 := Finset.card_singleton 0
+  have hli : LinearIndependent ℝ (fun j i ↦ F i j) :=
+    (linearIndependent_colMatrix_iff (![1] : Fin 1 → ℝ)).mpr (by
+      intro h0
+      have := congrFun h0 0
+      norm_num at this)
+  have hcodim : 1 + Module.finrank ℝ V = 1 := finrank_subspaceOfCols_add_eq hli
+  have hdim : Module.finrank ℝ V = 0 := by omega
+  have hsub : Subsingleton V := Module.finrank_zero_iff.mp hdim
+  have hdet : (rowSubmatrix F S hS).det ≠ 0 := by
+    have h0 : S.orderEmbOfFin hS 0 = 0 := by
+      exact Finset.mem_singleton.mp (S.orderEmbOfFin_mem hS 0)
+    rw [Matrix.det_fin_one, rowSubmatrix_apply, h0]
+    dsimp only [F]
+    rw [colMatrix_apply]
+    norm_num
+  have hnorm : ∀ k ∈ S, l1Norm (intrinsicBasisVec F S hS k) ≤ 2 := by
+    intro k hk
+    obtain rfl : k = 0 := Finset.mem_singleton.mp hk
+    rw [intrinsicBasisVec_colMatrix]
+    norm_num [l1Norm_def]
+  have hiso : Nonempty (V ≃ₗᵢ[ℝ] PiLp ∞ (fun _ : Fin 0 ↦ ℝ)) :=
+    ⟨{ toFun := fun _ ↦ 0
+       invFun := fun _ ↦ 0
+       map_add' := fun _ _ ↦ (add_zero 0).symm
+       map_smul' := fun _ _ ↦ (smul_zero _).symm
+       left_inv := fun _ ↦ Subsingleton.elim _ _
+       right_inv := fun _ ↦ Subsingleton.elim _ _
+       norm_map' := fun v ↦ by
+         rw [Subsingleton.elim v 0]
+         simp }⟩
+  let T : V ≃L[ℝ] PiLp ∞ (fun _ : Fin 0 ↦ ℝ) := hiso.some.toContinuousLinearEquiv
+  have hT0 : (T : V →L[ℝ] PiLp ∞ (fun _ : Fin 0 ↦ ℝ)) = 0 := by
+    ext v
+    simp [Subsingleton.elim v 0]
+  have hbm_le : TauCeti.banachMazurDist ℝ V (PiLp ∞ (fun _ : Fin 0 ↦ ℝ)) ≤ 0 := by
+    calc TauCeti.banachMazurDist ℝ V (PiLp ∞ (fun _ : Fin 0 ↦ ℝ))
+        ≤ ‖(T : V →L[ℝ] PiLp ∞ (fun _ : Fin 0 ↦ ℝ))‖ *
+            ‖(T.symm : PiLp ∞ (fun _ : Fin 0 ↦ ℝ) →L[ℝ] V)‖ :=
+          TauCeti.banachMazurDist_le T
+      _ = 0 := by rw [hT0, norm_zero, zero_mul]
+  have hbm0 : TauCeti.banachMazurDist ℝ V (PiLp ∞ (fun _ : Fin 0 ↦ ℝ)) = 0 :=
+    le_antisymm hbm_le TauCeti.banachMazurDist_nonneg
+  have hlam0 : NormedSpace.projectionConstant ℝ V = 0 :=
+    NormedSpace.projectionConstant_subsingleton (𝕜 := ℝ) (E := V)
+  exact ⟨hsub, hdim, hdet, hnorm, hiso, hbm0, hlam0⟩
+
+/-- Totalization guard witness for `(rowSubmatrix F S hS).det ≠ 0` in item `(i)` of Theorem 1
+(`Codim_v3.tex`, lines 479--480): for `F = twoColMatrix errataDeltaVec₁ errataDeltaVec₂` and
+`S = {0, 1}`, `det(F_S) = 0` causes `intrinsicBasisVec F S hS k = 0` by `div_zero`, so
+`∀ k ∈ S, ‖h(S)^k‖₁ ≤ 2` holds vacuously even though `V ≇ ℓ_∞^4`. -/
+theorem counterexample_det_totalization_guard :
+    let F := twoColMatrix errataDeltaVec₁ errataDeltaVec₂
+    let V := subspaceOfCols F
+    let S : Finset (Fin 6) := {0, 1}
+    let hS : S.card = 2 := by decide
+    LinearIndependent ℝ (fun j i ↦ F i j) ∧
+      (rowSubmatrix F S hS).det = 0 ∧
+      (∀ k ∈ S, l1Norm (intrinsicBasisVec F S hS k) ≤ 2) ∧
+      ¬ Nonempty (V ≃ₗᵢ[ℝ] PiLp ∞ (fun _ : Fin 4 ↦ ℝ)) := by
+  dsimp only
+  let F := twoColMatrix errataDeltaVec₁ errataDeltaVec₂
+  let V := subspaceOfCols F
+  let S : Finset (Fin 6) := {0, 1}
+  have hS : S.card = 2 := by decide
+  obtain ⟨hli_pair, -, -, -, -, -, hnot_iso, -, -⟩ := counterexample_deltaVec_missing_nondegeneracy
+  have hli : LinearIndependent ℝ (fun j i ↦ F i j) :=
+    (linearIndependent_twoColMatrix_iff _ _).mpr hli_pair
+  have hdet0 : (rowSubmatrix F S hS).det = 0 := by
+    have hdet_eq := det_rowSubmatrix_twoColMatrix_pair errataDeltaVec₁ errataDeltaVec₂
+      (by decide : (0 : Fin 6) ≠ 1) hS
+    simpa [F, S, deltaVec_apply, errataDeltaVec₁_def, errataDeltaVec₂_def] using hdet_eq
+  have hnorm : ∀ k ∈ S, l1Norm (intrinsicBasisVec F S hS k) ≤ 2 := by
+    intro k hk
+    have hvec0 : intrinsicBasisVec F S hS k = 0 := by
+      ext i
+      rw [intrinsicBasisVec_apply F S hS hk i, hdet0, div_zero, Pi.zero_apply]
+    rw [hvec0, l1Norm_zero]
+    norm_num
+  exact ⟨hli, hdet0, hnorm, hnot_iso⟩
 
 end ErrataCounterexamples
 

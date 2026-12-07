@@ -1,5 +1,7 @@
 # Future Cover of a Sofic Shift (`arXiv:2512.01368v4`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Klaus Thomsen, *On the future cover of a sofic shift* (`arXiv:2512.01368v4` `v4`, compiled source `futurecover3.tex`, lines `1–1901` through `\end{document}`; uncompiled post-`\end{document}` lines are excluded), built under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with no external axioms or `sorry`s.
 
 Every compiled definition, construction, lemma, proposition, theorem, corollary, and concrete example in `futurecover3.tex:1–1901` is formalized faithfully on canonical `Mathlib` and `PaperLib` carriers.

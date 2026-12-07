@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zoltán Füredi, András Imolay, Ádám
-   Schweitzer, "Clique Number of XOR-Powers of Kneser Graphs", arXiv:2510.01509v2,
+   Schweitzer, "Clique Number of XOR-Powers of Kneser Graphs", arXiv:2510.01509v1,
    https://arxiv.org/abs/2510.01509, DOI: https://doi.org/10.37236/14969. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic.Positivity
 
 /-!
-# Cross-Intersecting Matchings and Explicit Error Bounds (`arXiv:2510.01509v2`)
+# Cross-Intersecting Matchings and Explicit Error Bounds (`arXiv:2510.01509v1`)
 
 Formalizes the definition of `k`-uniform cross-intersecting matchings, the per-matching size
 upper bound `(𝒜 i).card ≤ k`, and the explicit error sequence `γ(k)` together with its small-`k`

@@ -87,7 +87,7 @@ eigenfunction and structured Darcy benchmarks from Section 4 of Sebastian Schaff
   while the $(1 / s^2)$ $L^2$-damping bound requires $s > 0$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -111,16 +111,16 @@ def openUnitBox2D : Opens (EuclideanSpace ℝ (Fin 2)) where
     exact isOpen_iInter_of_finite fun j ↦ isOpen_Ioo.preimage (PiLp.continuous_apply 2 _ j)
 theorem coe_openUnitBox2D :
     (openUnitBox2D : Set (EuclideanSpace ℝ (Fin 2))) =
-      {x | ∀ j : Fin 2, x j ∈ Ioo (-1 / 2 : ℝ) (1 / 2)} := rfl
+      {x | ∀ j : Fin 2, x j ∈ Ioo (-1 / 2 : ℝ) (1 / 2)}  := by rfl
 @[simp, grind =] theorem mem_openUnitBox2D_iff {x : EuclideanSpace ℝ (Fin 2)} :
-    x ∈ openUnitBox2D ↔ ∀ j : Fin 2, x j ∈ Ioo (-1 / 2 : ℝ) (1 / 2) := Iff.rfl
+    x ∈ openUnitBox2D ↔ ∀ j : Fin 2, x j ∈ Ioo (-1 / 2 : ℝ) (1 / 2)  := by exact Iff.rfl
 /-- The closed planar computational box $[-1/2, 1/2]^2 \subseteq \mathbb{R}^2$. -/
 def closedUnitBox2D : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x : EuclideanSpace ℝ (Fin 2) | ∀ j : Fin 2, x j ∈ Icc (-1 / 2 : ℝ) (1 / 2)}
 theorem closedUnitBox2D_def :
-    closedUnitBox2D = {x | ∀ j : Fin 2, x j ∈ Icc (-1 / 2 : ℝ) (1 / 2)} := rfl
+    closedUnitBox2D = {x | ∀ j : Fin 2, x j ∈ Icc (-1 / 2 : ℝ) (1 / 2)}  := by rfl
 @[simp, grind =] theorem mem_closedUnitBox2D_iff {x : EuclideanSpace ℝ (Fin 2)} :
-    x ∈ closedUnitBox2D ↔ ∀ j : Fin 2, x j ∈ Icc (-1 / 2 : ℝ) (1 / 2) := Iff.rfl
+    x ∈ closedUnitBox2D ↔ ∀ j : Fin 2, x j ∈ Icc (-1 / 2 : ℝ) (1 / 2)  := by exact Iff.rfl
 /-- The closed computational box `closedUnitBox2D` is a closed subset of $\mathbb{R}^2$. -/
 theorem isClosed_closedUnitBox2D : IsClosed closedUnitBox2D := by
   have h_eq : closedUnitBox2D =
@@ -135,7 +135,7 @@ theorem openUnitBox2D_subset_closedUnitBox2D :
 def boundaryUnitBox2D : Set (EuclideanSpace ℝ (Fin 2)) :=
   frontier (openUnitBox2D : Set (EuclideanSpace ℝ (Fin 2)))
 theorem boundaryUnitBox2D_def :
-    boundaryUnitBox2D = frontier (openUnitBox2D : Set (EuclideanSpace ℝ (Fin 2))) := rfl
+    boundaryUnitBox2D = frontier (openUnitBox2D : Set (EuclideanSpace ℝ (Fin 2)))  := by rfl
 /-- The closure of the open box `(-1/2, 1/2)^2` equals the closed box `[-1/2, 1/2]^2`. -/
 theorem closure_openUnitBox2D :
     closure (openUnitBox2D : Set (EuclideanSpace ℝ (Fin 2))) = closedUnitBox2D := by
@@ -245,25 +245,25 @@ section Operators
 /-- Classical Poisson differential operator $u \mapsto -\Delta u$ on $\mathbb{R}^d$. -/
 def poissonOp {d : ℕ} (u : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   -Δ u x
-theorem poissonOp_def {d : ℕ} (u : EuclideanSpace ℝ (Fin d) → ℝ) : poissonOp u = fun x ↦ -Δ u x :=
-  rfl
+theorem poissonOp_def {d : ℕ} (u : EuclideanSpace ℝ (Fin d) → ℝ) :
+    poissonOp u = fun x ↦ -Δ u x := by rfl
 @[simp, grind =] theorem poissonOp_apply {d : ℕ} (u : EuclideanSpace ℝ (Fin d) → ℝ)
-    (x : EuclideanSpace ℝ (Fin d)) : poissonOp u x = -Δ u x := rfl
+    (x : EuclideanSpace ℝ (Fin d)) : poissonOp u x = -Δ u x  := by rfl
 /-- Classical screened Poisson operator $u \mapsto -\Delta u + s u$ on $\mathbb{R}^d$. -/
 def screenedPoissonOp {d : ℕ} (s : ℝ) (u : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ := -Δ u x + s * u x
 theorem screenedPoissonOp_def {d : ℕ} (s : ℝ) (u : EuclideanSpace ℝ (Fin d) → ℝ) :
-    screenedPoissonOp s u = fun x ↦ -Δ u x + s * u x := rfl
+    screenedPoissonOp s u = fun x ↦ -Δ u x + s * u x  := by rfl
 @[simp, grind =] theorem screenedPoissonOp_apply {d : ℕ} (s : ℝ) (u : EuclideanSpace ℝ (Fin d) → ℝ)
-    (x : EuclideanSpace ℝ (Fin d)) : screenedPoissonOp s u x = -Δ u x + s * u x := rfl
+    (x : EuclideanSpace ℝ (Fin d)) : screenedPoissonOp s u x = -Δ u x + s * u x  := by rfl
 /-- Divergence-form Darcy operator $u \mapsto -\nabla \cdot (c \nabla u)$ on $\mathbb{R}^d$. -/
 def darcyOp {d : ℕ} (c u : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   -TauCeti.PDE.pointwiseDiv (fun y ↦ c y • ∇ u y) x
 theorem darcyOp_def {d : ℕ} (c u : EuclideanSpace ℝ (Fin d) → ℝ) :
-    darcyOp c u = fun x ↦ -TauCeti.PDE.pointwiseDiv (fun y ↦ c y • ∇ u y) x := rfl
+    darcyOp c u = fun x ↦ -TauCeti.PDE.pointwiseDiv (fun y ↦ c y • ∇ u y) x  := by rfl
 @[simp, grind =] theorem darcyOp_apply {d : ℕ} (c u : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) :
-    darcyOp c u x = -TauCeti.PDE.pointwiseDiv (fun y ↦ c y • ∇ u y) x := rfl
+    darcyOp c u x = -TauCeti.PDE.pointwiseDiv (fun y ↦ c y • ∇ u y) x  := by rfl
 /-- At zero screening parameter $s = 0$, `screenedPoissonOp` reduces identically to `poissonOp`. -/
 @[simp] theorem screenedPoissonOp_zero {d : ℕ} (u : EuclideanSpace ℝ (Fin d) → ℝ) :
     screenedPoissonOp 0 u = poissonOp u := by ext x; simp
@@ -322,7 +322,7 @@ def IsClassicalPoissonDirichlet {d : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin d
     IsClassicalPoissonDirichlet Ω f u ↔
       ContDiffOn ℝ 2 u Ω ∧ ContinuousOn u (closure (Ω : Set (EuclideanSpace ℝ (Fin d)))) ∧
         (∀ x ∈ Ω, poissonOp u x = f x) ∧
-        ∀ x ∈ frontier (Ω : Set (EuclideanSpace ℝ (Fin d))), u x = 0 := Iff.rfl
+        ∀ x ∈ frontier (Ω : Set (EuclideanSpace ℝ (Fin d))), u x = 0  := by exact Iff.rfl
 /-- Classical solution predicate for the homogeneous Dirichlet screened Poisson problem. -/
 def IsClassicalScreenedPoissonDirichlet {d : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin d)))
     (s : ℝ) (f u : EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
@@ -334,7 +334,7 @@ def IsClassicalScreenedPoissonDirichlet {d : ℕ} (Ω : Opens (EuclideanSpace �
     IsClassicalScreenedPoissonDirichlet Ω s f u ↔
       ContDiffOn ℝ 2 u Ω ∧ ContinuousOn u (closure (Ω : Set (EuclideanSpace ℝ (Fin d)))) ∧
         (∀ x ∈ Ω, screenedPoissonOp s u x = f x) ∧
-        ∀ x ∈ frontier (Ω : Set (EuclideanSpace ℝ (Fin d))), u x = 0 := Iff.rfl
+        ∀ x ∈ frontier (Ω : Set (EuclideanSpace ℝ (Fin d))), u x = 0  := by exact Iff.rfl
 /-- At $s = 0$, screened Poisson classical solutions coincide with Poisson classical solutions. -/
 theorem isClassicalScreenedPoissonDirichlet_zero_iff {d : ℕ}
     {Ω : Opens (EuclideanSpace ℝ (Fin d))} {f u : EuclideanSpace ℝ (Fin d) → ℝ} :
@@ -352,7 +352,7 @@ def IsClassicalDarcyDirichlet {d : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin d))
       DifferentiableOn ℝ c Ω ∧ ContDiffOn ℝ 2 u Ω ∧
         ContinuousOn u (closure (Ω : Set (EuclideanSpace ℝ (Fin d)))) ∧
         (∀ x ∈ Ω, darcyOp c u x = f x) ∧
-        ∀ x ∈ frontier (Ω : Set (EuclideanSpace ℝ (Fin d))), u x = 0 := Iff.rfl
+        ∀ x ∈ frontier (Ω : Set (EuclideanSpace ℝ (Fin d))), u x = 0  := by exact Iff.rfl
 /-- Unit conductivity $c \equiv 1$ identifies Darcy and Poisson classical Dirichlet solutions. -/
 theorem isClassicalDarcyDirichlet_one_iff {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     {f u : EuclideanSpace ℝ (Fin d) → ℝ} :
@@ -618,20 +618,20 @@ theorem norm_poissonSolutionOp_le
   rw [← eq_poissonSolutionOp hsol]; linarith
 /-- Center point $(0.7, 0)^T \in \mathbb{R}^2$ of the structured Darcy Gaussian source. -/
 def darcyStructuredCenter : EuclideanSpace ℝ (Fin 2) := !₂[(7 / 10 : ℝ), 0]
-theorem darcyStructuredCenter_def : darcyStructuredCenter = !₂[(7 / 10 : ℝ), 0] := rfl
+theorem darcyStructuredCenter_def : darcyStructuredCenter = !₂[(7 / 10 : ℝ), 0]  := by rfl
 /-- Structured Darcy Gaussian source $f(x) = \exp(-2 \|x - (0.7, 0)^T\|^2)$ on $\mathbb{R}^2$. -/
 def darcyStructuredSource (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   Real.exp (-2 * ‖x - darcyStructuredCenter‖ ^ 2)
 theorem darcyStructuredSource_def :
-    darcyStructuredSource = fun x ↦ Real.exp (-2 * ‖x - darcyStructuredCenter‖ ^ 2) := rfl
+    darcyStructuredSource = fun x ↦ Real.exp (-2 * ‖x - darcyStructuredCenter‖ ^ 2)  := by rfl
 @[simp, grind =] theorem darcyStructuredSource_apply (x : EuclideanSpace ℝ (Fin 2)) :
-    darcyStructuredSource x = Real.exp (-2 * ‖x - darcyStructuredCenter‖ ^ 2) := rfl
+    darcyStructuredSource x = Real.exp (-2 * ‖x - darcyStructuredCenter‖ ^ 2)  := by rfl
 /-- Structured affine Darcy conductivity $c(x) = 0.6 x_0 + 0.6$ on $\mathbb{R}^2$. -/
 def darcyAffineConductivity (x : EuclideanSpace ℝ (Fin 2)) : ℝ := (3 / 5 : ℝ) * x 0 + (3 / 5 : ℝ)
 theorem darcyAffineConductivity_def :
-    darcyAffineConductivity = fun x ↦ (3 / 5 : ℝ) * x 0 + (3 / 5 : ℝ) := rfl
+    darcyAffineConductivity = fun x ↦ (3 / 5 : ℝ) * x 0 + (3 / 5 : ℝ)  := by rfl
 @[simp, grind =] theorem darcyAffineConductivity_apply (x : EuclideanSpace ℝ (Fin 2)) :
-    darcyAffineConductivity x = (3 / 5 : ℝ) * x 0 + (3 / 5 : ℝ) := rfl
+    darcyAffineConductivity x = (3 / 5 : ℝ) * x 0 + (3 / 5 : ℝ)  := by rfl
 /-- The structured Gaussian source `darcyStructuredSource` is $C^\infty$ on $\mathbb{R}^2$. -/
 theorem contDiff_darcyStructuredSource : ContDiff ℝ ⊤ darcyStructuredSource :=
   Real.contDiff_exp.comp (contDiff_const.mul ((contDiff_id.sub contDiff_const).norm_sq ℝ))
@@ -672,23 +672,23 @@ end SobolevOperators
 
 section Eigenfunctions
 /-- Tensor-product sinusoidal source $f_k(x_0, x_1) = \sin(k \pi x_0) \sin(k \pi x_1)$ on
-$\mathbb{R}^2$ (`\eqref{eq:sin-source}`). -/
+$\mathbb{R}^2$ (`Section 4.2`, `main_arxiv.tex:378`). -/
 def sinModalSource (k : ℤ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   Real.sin ((k : ℝ) * Real.pi * x 0) * Real.sin ((k : ℝ) * Real.pi * x 1)
 theorem sinModalSource_def (k : ℤ) :
     sinModalSource k =
-      fun x ↦ Real.sin ((k : ℝ) * Real.pi * x 0) * Real.sin ((k : ℝ) * Real.pi * x 1) := rfl
+      fun x ↦ Real.sin ((k : ℝ) * Real.pi * x 0) * Real.sin ((k : ℝ) * Real.pi * x 1)  := by rfl
 @[simp, grind =] theorem sinModalSource_apply (k : ℤ) (x : EuclideanSpace ℝ (Fin 2)) :
     sinModalSource k x =
-      Real.sin ((k : ℝ) * Real.pi * x 0) * Real.sin ((k : ℝ) * Real.pi * x 1) := rfl
+      Real.sin ((k : ℝ) * Real.pi * x 0) * Real.sin ((k : ℝ) * Real.pi * x 1)  := by rfl
 /-- Exact analytical Poisson solution
 $u_k(x_0, x_1) = \frac{1}{2 k^2 \pi^2} \sin(k \pi x_0) \sin(k \pi x_1)$ on $\mathbb{R}^2$. -/
 def sinPoissonSol (k : ℤ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (1 / (2 * (k : ℝ) ^ 2 * Real.pi ^ 2)) * sinModalSource k x
 theorem sinPoissonSol_def (k : ℤ) :
-    sinPoissonSol k = fun x ↦ (1 / (2 * (k : ℝ) ^ 2 * Real.pi ^ 2)) * sinModalSource k x := rfl
+    sinPoissonSol k = fun x ↦ (1 / (2 * (k : ℝ) ^ 2 * Real.pi ^ 2)) * sinModalSource k x  := by rfl
 @[simp, grind =] theorem sinPoissonSol_apply (k : ℤ) (x : EuclideanSpace ℝ (Fin 2)) :
-    sinPoissonSol k x = (1 / (2 * (k : ℝ) ^ 2 * Real.pi ^ 2)) * sinModalSource k x := rfl
+    sinPoissonSol k x = (1 / (2 * (k : ℝ) ^ 2 * Real.pi ^ 2)) * sinModalSource k x  := by rfl
 /-- Exact analytical screened Poisson solution
 $u_{k, s}(x_0, x_1) = \frac{1}{2 k^2 \pi^2 + s} \sin(k \pi x_0) \sin(k \pi x_1)$ on
 $\mathbb{R}^2$. -/
@@ -696,11 +696,11 @@ def sinScreenedPoissonSol (k : ℤ) (s : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
   (1 / (2 * (k : ℝ) ^ 2 * Real.pi ^ 2 + s)) * sinModalSource k x
 theorem sinScreenedPoissonSol_def (k : ℤ) (s : ℝ) :
     sinScreenedPoissonSol k s =
-      fun x ↦ (1 / (2 * (k : ℝ) ^ 2 * Real.pi ^ 2 + s)) * sinModalSource k x := rfl
+      fun x ↦ (1 / (2 * (k : ℝ) ^ 2 * Real.pi ^ 2 + s)) * sinModalSource k x  := by rfl
 @[simp, grind =] theorem sinScreenedPoissonSol_apply (k : ℤ) (s : ℝ)
     (x : EuclideanSpace ℝ (Fin 2)) :
     sinScreenedPoissonSol k s x =
-      (1 / (2 * (k : ℝ) ^ 2 * Real.pi ^ 2 + s)) * sinModalSource k x := rfl
+      (1 / (2 * (k : ℝ) ^ 2 * Real.pi ^ 2 + s)) * sinModalSource k x  := by rfl
 /-- At $s = 0$, `sinScreenedPoissonSol k 0` coincides with `sinPoissonSol k`. -/
 @[simp] theorem sinScreenedPoissonSol_zero (k : ℤ) :
     sinScreenedPoissonSol k 0 = sinPoissonSol k := by ext x; simp
@@ -785,7 +785,7 @@ theorem screenedPoissonOp_sinScreenedPoissonSol {k : ℤ} (hk : k ≠ 0) {s : �
     (x : EuclideanSpace ℝ (Fin 2)) :
     screenedPoissonOp s (sinScreenedPoissonSol k s) x = sinModalSource k x := by
   have hsmul : sinScreenedPoissonSol k s =
-      (1 / (2 * (k : ℝ) ^ 2 * Real.pi ^ 2 + s)) • sinModalSource k := rfl
+      (1 / (2 * (k : ℝ) ^ 2 * Real.pi ^ 2 + s)) • sinModalSource k  := by rfl
   have hcd : ContDiffAt ℝ 2 (sinModalSource k) x :=
     ((contDiff_sinModalSource k).of_le le_top).contDiffAt
   have hden_pos : 0 < 2 * (k : ℝ) ^ 2 * Real.pi ^ 2 + s := by

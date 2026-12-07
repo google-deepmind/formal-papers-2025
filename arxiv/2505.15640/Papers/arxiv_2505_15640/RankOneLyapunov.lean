@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ninoslav Truhar, Krešimir Veselić,
-   "Damping optimization of discrete mechanical systems -- rod/string model", arXiv:2505.15640,
+   "Damping optimization of discrete mechanical systems -- rod/string model", arXiv:2505.15640v1,
    https://arxiv.org/abs/2505.15640. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -58,15 +58,14 @@ oscillators.
 ## Source correspondence
 
 Corresponds to `OptDampPositMC2025.tex` (`arXiv:2505.15640v1`):
-- Section 3.2, `\eqref{Def_MatrixANum}` (lines 838–843): `rankOneDampedMatrix`,
+- Section 3.2, Eq. (34) (lines 838–843): `rankOneDampedMatrix`,
   `isHurwitzStable_rankOneDampedMatrix`.
-- Section 3.2, `\eqref{LyapEq1Dnum}` (lines 834–837): `rankOneLyapSol`, `isSymm_rankOneLyapSol`,
+- Section 3.2, Eq. (33) (lines 834–837): `rankOneLyapSol`, `isSymm_rankOneLyapSol`,
   `rankOneLyapSol_lyapunov`, `eq_rankOneLyapSol_of_lyapunov`.
-- Section 3.2, `\eqref{Strucure_ofTraceXZ}`, `\eqref{TraceofSolXZ}`, `\eqref{TraceofSolXZ-b}`,
-  `\eqref{Def-Z_Delta}` (lines 845–861): `rankOneLyapX₂₂_diag`, `rankOneLyapX₁₁_diag`,
+- Section 3.2, Eqs. (35)–(38) (lines 845–861): `rankOneLyapX₂₂_diag`, `rankOneLyapX₁₁_diag`,
   `veselicCoeffA`, `veselicCoeffB`, `veselicTopCoeffA`, `veselicTopCoeffB`,
   `trace_diag_mul_rankOneLyapSol`, `trace_topDiag_mul_rankOneLyapSol`.
-- Section 3.2, `\eqref{OptimalVisc}`–`\eqref{OptimalTraceXZ}` (lines 863–871):
+- Section 3.2, Eqs. (39)–(40) (lines 863–871):
   `isLeast_div_add_mul`, `eq_sqrt_div_of_div_add_mul_eq`,
   `isLeast_trace_diag_mul_rankOneLyapSol`, `isLeast_trace_topDiag_mul_rankOneLyapSol`.
 - Section 3.4, Remark 1 (lines 1339–1365): `partialVeselicCoeffA_eq_of_le`,
@@ -75,7 +74,7 @@ Corresponds to `OptDampPositMC2025.tex` (`arXiv:2505.15640v1`):
   `exists_fin_two_three_veselicCoeffB_two_gt`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_15640
 
@@ -90,12 +89,12 @@ section Stability
 variable {ι : Type*} [DecidableEq ι]
 
 /-- Rank-one damped oscillator matrix `[[0, diag ω], [-diag ω, -v • (c ⊗ c)]]`. -/
-def rankOneDampedMatrix (v : ℝ) (ω c : ι → ℝ) : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ :=
+@[expose] def rankOneDampedMatrix (v : ℝ) (ω c : ι → ℝ) : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ :=
   Matrix.fromBlocks 0 (Matrix.diagonal ω) (-Matrix.diagonal ω) (-(v • Matrix.vecMulVec c c))
 
 @[simp]
 theorem rankOneDampedMatrix_inl_inl (v : ℝ) (ω c : ι → ℝ) (i j : ι) :
-    rankOneDampedMatrix v ω c (Sum.inl i) (Sum.inl j) = 0 := rfl
+    rankOneDampedMatrix v ω c (Sum.inl i) (Sum.inl j) = 0 := by rfl
 
 @[simp]
 theorem rankOneDampedMatrix_inl_inr (v : ℝ) (ω c : ι → ℝ) (i j : ι) :
@@ -109,7 +108,7 @@ theorem rankOneDampedMatrix_inr_inl (v : ℝ) (ω c : ι → ℝ) (i j : ι) :
 
 @[simp]
 theorem rankOneDampedMatrix_inr_inr (v : ℝ) (ω c : ι → ℝ) (i j : ι) :
-    rankOneDampedMatrix v ω c (Sum.inr i) (Sum.inr j) = -(v * (c i * c j)) := rfl
+    rankOneDampedMatrix v ω c (Sum.inr i) (Sum.inr j) = -(v * (c i * c j)) := by rfl
 
 variable [Fintype ι]
 
@@ -242,7 +241,7 @@ def rankOneLyapX₁₂ (ω c : ι → ℝ) : Matrix ι ι ℝ :=
 theorem rankOneLyapX₁₂_apply (ω c : ι → ℝ) (i j : ι) :
     rankOneLyapX₁₂ ω c i j =
       if i = j then 1 / (2 * ω i)
-      else ω i * (c i ^ 2 + c j ^ 2) / (c i * c j * (ω i ^ 2 - ω j ^ 2)) := rfl
+      else ω i * (c i ^ 2 + c j ^ 2) / (c i * c j * (ω i ^ 2 - ω j ^ 2)) := by rfl
 
 variable [Fintype ι]
 
@@ -283,18 +282,18 @@ theorem rankOneLyapX₂₂_apply (v : ℝ) (ω c : ι → ℝ) (i j : ι) :
               (ω i ^ 2 - ω l ^ 2)) * c l
       else
         v * (ω j * c i * rankOneLyapS ω c j - ω i * c j * rankOneLyapS ω c i) /
-          (ω i ^ 2 - ω j ^ 2) := rfl
+          (ω i ^ 2 - ω j ^ 2) := by rfl
 
 @[simp]
 theorem rankOneLyapX₁₁_apply (v : ℝ) (ω c : ι → ℝ) (i j : ι) :
     rankOneLyapX₁₁ v ω c i j =
-      (ω i * rankOneLyapX₂₂ v ω c i j + v * rankOneLyapS ω c i * c j) / ω j := rfl
+      (ω i * rankOneLyapX₂₂ v ω c i j + v * rankOneLyapS ω c i * c j) / ω j := by rfl
 
 /-- Definitional expansion of `rankOneLyapSol`. -/
 theorem rankOneLyapSol_def (v : ℝ) (ω c : ι → ℝ) :
     rankOneLyapSol v ω c =
       Matrix.fromBlocks (rankOneLyapX₁₁ v ω c) (rankOneLyapX₁₂ ω c)
-        (rankOneLyapX₁₂ ω c)ᵀ (rankOneLyapX₂₂ v ω c) := rfl
+        (rankOneLyapX₁₂ ω c)ᵀ (rankOneLyapX₂₂ v ω c) := by rfl
 
 private lemma isSymm_rankOneLyapX₂₂ (v : ℝ) (ω c : ι → ℝ) :
     (rankOneLyapX₂₂ v ω c).IsSymm := by
@@ -744,7 +743,7 @@ def veselicCoeffA (c z : ι → ℝ) : ℝ :=
 
 omit [DecidableEq ι] in
 theorem veselicCoeffA_def (c z : ι → ℝ) :
-    veselicCoeffA c z = ∑ k : ι, 2 * z k / c k ^ 2 := rfl
+    veselicCoeffA c z = ∑ k : ι, 2 * z k / c k ^ 2 := by rfl
 
 /-- Second Veselić trace coefficient `b` for `diag z ⊕ diag z`. -/
 def veselicCoeffB (ω c z : ι → ℝ) : ℝ :=
@@ -766,7 +765,7 @@ theorem veselicCoeffB_def (ω c z : ι → ℝ) :
                 (3 * ω k ^ 2 * c j ^ 2 + ω k ^ 2 * c k ^ 2 + ω j ^ 2 * c j ^ 2 +
                   ω j ^ 2 * c k ^ 2) / (ω k ^ 2 - ω j ^ 2) ^ 2 +
               2 * (ω k ^ 2 / c k ^ 2) *
-                (∑ j ∈ Finset.univ.erase k, c j ^ 2 / (ω k ^ 2 - ω j ^ 2)) ^ 2)) := rfl
+                (∑ j ∈ Finset.univ.erase k, c j ^ 2 / (ω k ^ 2 - ω j ^ 2)) ^ 2)) := by rfl
 
 /-- Upper-block Veselić trace coefficient `a_top = ∑ k, z k / c k ^ 2` for `diag z ⊕ 0`. -/
 def veselicTopCoeffA (c z : ι → ℝ) : ℝ :=
@@ -774,7 +773,7 @@ def veselicTopCoeffA (c z : ι → ℝ) : ℝ :=
 
 omit [DecidableEq ι] in
 theorem veselicTopCoeffA_def (c z : ι → ℝ) :
-    veselicTopCoeffA c z = ∑ k : ι, z k / c k ^ 2 := rfl
+    veselicTopCoeffA c z = ∑ k : ι, z k / c k ^ 2 := by rfl
 
 /-- Upper-block Veselić trace coefficient `b_top` for `diag z ⊕ 0`. -/
 def veselicTopCoeffB (ω c z : ι → ℝ) : ℝ :=
@@ -794,7 +793,7 @@ theorem veselicTopCoeffB_def (ω c z : ι → ℝ) :
             (∑ j ∈ Finset.univ.erase k,
                 (2 * ω k ^ 2 * c j ^ 2 + ω k ^ 2 * c k ^ 2) / (ω k ^ 2 - ω j ^ 2) ^ 2 +
               (ω k ^ 2 / c k ^ 2) *
-                (∑ j ∈ Finset.univ.erase k, c j ^ 2 / (ω k ^ 2 - ω j ^ 2)) ^ 2)) := rfl
+                (∑ j ∈ Finset.univ.erase k, c j ^ 2 / (ω k ^ 2 - ω j ^ 2)) ^ 2)) := by rfl
 
 private lemma trace_diag_mul_fromBlocks (z : ι → ℝ) (X₁₁ X₁₂ X₂₁ X₂₂ : Matrix ι ι ℝ) :
     (Matrix.fromBlocks (Matrix.diagonal z) 0 0 (Matrix.diagonal z) *
@@ -1050,10 +1049,10 @@ def cutoffIndicator (s k : ℕ) : ℝ :=
   if k < s then 1 else 0
 
 theorem cutoffIndicator_def (s k : ℕ) :
-    cutoffIndicator s k = if k < s then 1 else 0 := rfl
+    cutoffIndicator s k = if k < s then 1 else 0 := by rfl
 
 @[simp] theorem cutoffIndicator_apply (s k : ℕ) :
-    cutoffIndicator s k = if k < s then 1 else 0 := rfl
+    cutoffIndicator s k = if k < s then 1 else 0 := by rfl
 
 /-- Partial `a`-coefficient over `Finset.range n` with `s`-mode cutoff weights. -/
 def partialVeselicCoeffA (c : ℕ → ℝ) (s n : ℕ) : ℝ :=

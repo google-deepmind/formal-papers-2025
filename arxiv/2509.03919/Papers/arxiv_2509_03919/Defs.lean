@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sudip Bera, Peter J. Cameron, "On the
    difference of the intersection power graph and the power graph of a finite group",
-   arXiv:2509.03919, https://arxiv.org/abs/2509.03919, DOI:
-   https://doi.org/10.1016/j.disc.2026.115387. Original paper copyright (c) 2026 the author(s),
+   arXiv:2509.03919v2, https://arxiv.org/abs/2509.03919v2, DOI:
+   https://doi.org/10.1016/j.disc.2026.115387. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import Mathlib.Data.Nat.PrimeFin
 
 This module formalizes the foundational definitions and quotient API of Section 1 of S. Bera and
 P. J. Cameron, *"On the difference of the intersection power graph and the power graph of a finite
-group"* (`arXiv:2509.03919`), under standard Lean axioms on canonical `Mathlib` and `PaperLib`
+group"* (`arXiv:2509.03919v2`), under standard Lean axioms on canonical `Mathlib` and `PaperLib`
 carriers:
 
 1. **Prime divisor sets and canonical power-type graphs**:
@@ -53,10 +53,10 @@ carriers:
 
 ## Source correspondence
 
-- `Diff-R2_DM_-Unmarked.tex` (`arXiv:2509.03919`):
-  - Lines 105–133 (`\label{Def:ipg}` and Remark): `groupPrimeDivisors`, `elemPrimeDivisors`,
+- `Diff-R2_DM_-Unmarked.tex` (`arXiv:2509.03919v2`):
+  - Lines 105–133 (Definition 1.1 and Remark 1.1): `groupPrimeDivisors`, `elemPrimeDivisors`,
     `powerGraph_le_intersectionPowerGraph_and_enhancedPowerGraph`.
-  - Lines 141–171 (`\label{Def:dg}` and base graph $\mathcal{B}_1(G), \mathcal{B}(G)$):
+  - Lines 141–171 (Definition 1.2 and base graph $\mathcal{B}_1(G), \mathcal{B}(G)$):
     `undeletedDiffGraph`, `isolatedVertices`, `diffGraphVertex`, `diffGraph`,
     `isEmpty_diffGraphVertex_iff_intersectionPowerGraph_eq_powerGraph`, `cyclicSubgroups`,
     `baseGraph1`, `baseGraphVertex`, `baseGraph`, `diffGraphToBaseGraph`,

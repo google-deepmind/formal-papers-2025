@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sihong Shao, Chuan Yang, Xinyang Ye,
    "Conductance Estimation in Digraphs: Submodular Transformation, Lovász Extension, and
-   Dinkelbach Iteration", arXiv:2506.23131v2, https://arxiv.org/abs/2506.23131v2, DOI:
+   Dinkelbach Iteration", arXiv:2506.23131v1, https://arxiv.org/abs/2506.23131v1, DOI:
    https://doi.org/10.1137/25m1772393. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ Boundary subgradient indicators `a`, `χ`, `b`, boundary-sorting permutations `I
 active boundary maximizer set `dsiBoundarySet`, and direct coordinate-interval bounds and sign
 propagation for `vecSubdiff (dinkelbachQ W r) x` in Sihong Shao, Chuan Yang, and Xinyang Ye,
 *Conductance Estimation in Digraphs: Submodular Transformation, Lovász Extension, and Dinkelbach
-Iteration* (`arXiv:2506.23131v2`, `article.tex`, Section 3.1,
+Iteration* (`arXiv:2506.23131v1`, `article.tex`, Section 3.1,
 lines 818–893), developed in `namespace Papers.arxiv_2506_23131` on top of
 `Papers.arxiv_2506_23131.MedianSubdifferential`.
 

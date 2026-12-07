@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir Dorodnitsyn, Roman Kozlov, Sergey
    Meleshko, "Symmetry Approach to Integration of Ordinary Differential Equations with Retarded
-   Argument", arXiv:2510.25391 (v1), https://arxiv.org/abs/2510.25391, DOI:
+   Argument", arXiv:2510.25391 (v3), https://arxiv.org/abs/2510.25391, DOI:
    https://doi.org/10.46298/ocnmp.16819. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -31,7 +31,7 @@ import TauCeti.Analysis.Calculus.ParametricIntegral.Basic
 
 This module formalizes Subsections 5.1–5.3 of Section 5 ("Lagrangian approach for DODEs") of
 Dorodnitsyn, Kozlov, and Meleshko, *Symmetry Approach to Integration of Ordinary Differential
-Equations with Retarded Argument* (`arXiv:2510.25391v1`), under standard Lean axioms. Noether's
+Equations with Retarded Argument* (`arXiv:2510.25391v3`), under standard Lean axioms. Noether's
 operator identity, Noether-type theorems, and the integral first-variation stationarity
 equivalences deduced from Noether's identity are proved in
 `Papers.arxiv_2510_25391.LagrangianNoether`, and the delay oscillator example (Subsection 5.5)

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hanwen Zhang, "Constructing optimal Wannier
    functions via potential theory: isolated single band for matrix models", arXiv:2502.08641
-   (v1), https://arxiv.org/abs/2502.08641v1. Original paper copyright (c) 2025 the author(s),
+   (v3), https://arxiv.org/abs/2502.08641v3. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Positivity
 This file formalizes the honeycomb Bravais lattice, shared $2 \times 2$ Haldane Bloch Hamiltonian
 machinery, and Example 2 in Section 8 (`sec:trivial`, `main.tex:2720-2727`) of Hanwen Zhang,
 *"Constructing optimal Wannier functions via potential theory: isolated single band for matrix
-models"* (`arXiv:2502.08641v1`), while Example 3 (the topological Haldane model) is formalized in
+models"* (`arXiv:2502.08641v3`), while Example 3 (the topological Haldane model) is formalized in
 `ExamplesHaldaneTopo.lean` and `ExamplesHaldaneChern.lean`:
 
 * `haldaneLattice`: the honeycomb Bravais lattice with `a₁ = (1/2)(√3, 1)`, `a₂ = (1/2)(√3, -1)`,

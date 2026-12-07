@@ -38,9 +38,9 @@ away from the uniform-stability and second-harmonic resonance denominators.
 
 ## Source correspondence
 
-- `\label{sec:Odelta3}` (`main.tex`, lines 589–617, 631–635):
-  `\label{eqn:wna_mu_def}`,
-  together with `\label{eqn:wna_c20_val}` and `\label{eqn:wna_c22_val}` (lines 496, 552).
+- Section 4.3 (`main.tex`, lines 589–617, 631–635):
+  Eq. (4.43b),
+  together with Eq. (4.33) and Eq. (4.41) (lines 496, 552).
 
 ## Formalization Notes
 

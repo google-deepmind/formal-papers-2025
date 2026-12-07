@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: William Cook, "The Resonance Bias
-   Framework: Resonance, Structure, and Arithmetic in Quadrature Error", arXiv:2503.12117 (v1),
+   Framework: Resonance, Structure, and Arithmetic in Quadrature Error", arXiv:2503.12117 (v3),
    https://arxiv.org/abs/2503.12117. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 # Two-Dimensional Extension and Appendix A Analytical Benchmarks
 
 This module formalizes Section 5.6 and Appendix A (Table 1) of William Cook, *The Resonance Bias
-Framework: Resonance, Structure, and Arithmetic in Quadrature Error* (`arXiv:2503.12117v1`):
+Framework: Resonance, Structure, and Arithmetic in Quadrature Error* (`arXiv:2503.12117v3`):
 
 1. **Two-dimensional quadrature and resonance functions** (Section 5.6):
    $P \times P$ tensor-product trapezoidal rule `periodicTrapezoidal2D`, unit-square integral
@@ -54,7 +54,7 @@ Framework: Resonance, Structure, and Arithmetic in Quadrature Error* (`arXiv:250
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2503.12117v1`, Section 5.6 & Appendix A):
+* `main.tex` (`arXiv:2503.12117v3`, Section 5.6 & Appendix A):
   * `\label{eq:2d_resonance_factorisation}`: `complexResonance2D_eq_mul`.
   * `\label{eq:rbf_bias_2d}`: `quadratureBias2D_eq_tsum_complexResonance`.
   * `\label{eq:classical_alias_2d}`: `quadratureBias2D_eq_tsum_aliasing`.

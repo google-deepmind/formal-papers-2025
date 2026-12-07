@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Swantje Mahncke, Malte Ott, Lars C.
    Reining, Thomas S. A. Wallis, "Ideal Observer for Segmentation of Dead Leaves Images",
-   arXiv:2512.05539 (v1), https://arxiv.org/abs/2512.05539. Original paper copyright (c) 2026
+   arXiv:2512.05539 (v3), https://arxiv.org/abs/2512.05539. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,9 +19,9 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 /-!
 # Singular Boundary Points and Circle Intersections
 
-Formalization of the singular boundary-point parametrization `\label{lem:singular points}` from
+Formalization of the singular boundary-point parametrization (Lemma 3) from
 Section 3.1.2 (`prior.tex`) of Mahncke, Ott, Reining, and Wallis, *"Ideal Observer for Segmentation
-of Dead Leaves Images"* (`arXiv:2512.05539v1`), proved under standard Lean axioms.
+of Dead Leaves Images"* (`arXiv:2512.05539v3`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -37,10 +37,10 @@ of Dead Leaves Images"* (`arXiv:2512.05539v1`), proved under standard Lean axiom
 
 ## Source correspondence
 
-* Section 3.1.2 (`prior.tex`): `\label{lem:singular points}`.
+* Section 3.1.2 (`prior.tex`): Lemma 3 (`prior.tex:584-602`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_05539
 
@@ -56,7 +56,7 @@ noncomputable def paperAngle (x y : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   Real.arctan2 (y 1 - x 1) (y 0 - x 0)
 
 lemma paperAngle_def (x y : EuclideanSpace ℝ (Fin 2)) :
-    paperAngle x y = Real.arctan2 (y 1 - x 1) (y 0 - x 0) := rfl
+    paperAngle x y = Real.arctan2 (y 1 - x 1) (y 0 - x 0) := by rfl
 
 lemma paperAngle_mem_Ioc (x y : EuclideanSpace ℝ (Fin 2)) :
     paperAngle x y ∈ Set.Ioc (-Real.pi) Real.pi := Real.arctan2_mem_Ioc _ _
@@ -67,7 +67,7 @@ noncomputable def paperAngleSign (x y : EuclideanSpace ℝ (Fin 2)) : ℝ :=
 
 lemma paperAngleSign_def (x y : EuclideanSpace ℝ (Fin 2)) :
     paperAngleSign x y =
-      Real.sign (y 1 - x 1) + (1 - Real.sign (y 1 - x 1) ^ 2) * Real.sign (y 0 - x 0) := rfl
+      Real.sign (y 1 - x 1) + (1 - Real.sign (y 1 - x 1) ^ 2) * Real.sign (y 0 - x 0) := by rfl
 
 /-- Unit direction `unitDir t` is continuous in `t`. -/
 lemma continuous_unitDir : Continuous (fun t : ℝ ↦ EuclideanGeometry.unitDir t) := by
@@ -97,7 +97,7 @@ lemma sub_eq_dist_smul_unitDir_paperAngle {x y : EuclideanSpace ℝ (Fin 2)} (hn
   rw [unitDir_paperAngle hne, smul_smul, mul_inv_cancel₀ (dist_pos.mpr hne).ne', one_smul]
 
 /-- Signed arccosine representation `α_{ij} = s_{ij} * arccos ((y₀ - x₀) / dist x y)` on
-`(-π, π)` (`\label{lem:singular points}`). -/
+`(-π, π)` (Lemma 3). -/
 theorem paperAngle_eq_sign_arccos {x y : EuclideanSpace ℝ (Fin 2)}
     (hbranch : y 1 ≠ x 1 ∨ x 0 < y 0) :
     paperAngle x y = paperAngleSign x y * Real.arccos ((y 0 - x 0) / dist x y) := by
@@ -164,13 +164,12 @@ theorem unitDir_paperAngle_swap {x y : EuclideanSpace ℝ (Fin 2)} (hne : x ≠ 
       smul_neg]
   rw [hswap]; ext i; fin_cases i <;> simp [Real.cos_sub_pi, Real.sin_sub_pi]
 
-/-- Half-chord offset angle `β_{ij}(r) = arccos (dist x y / (2 * r))` (`\label{lem:singular
-points}`). -/
+/-- Half-chord offset angle `β_{ij}(r) = arccos (dist x y / (2 * r))` (Lemma 3). -/
 noncomputable def halfChordAngle (x y : EuclideanSpace ℝ (Fin 2)) (r : ℝ) : ℝ :=
   Real.arccos (dist x y / (2 * r))
 
 lemma halfChordAngle_def (x y : EuclideanSpace ℝ (Fin 2)) (r : ℝ) :
-    halfChordAngle x y r = Real.arccos (dist x y / (2 * r)) := rfl
+    halfChordAngle x y r = Real.arccos (dist x y / (2 * r)) := by rfl
 
 theorem halfChordAngle_symm (x y : EuclideanSpace ℝ (Fin 2)) (r : ℝ) :
     halfChordAngle y x r = halfChordAngle x y r := by
@@ -225,10 +224,10 @@ noncomputable def circleInterAngleNeg (x y : EuclideanSpace ℝ (Fin 2)) (r : �
   paperAngle x y - halfChordAngle x y r
 
 lemma circleInterAnglePos_def (x y : EuclideanSpace ℝ (Fin 2)) (r : ℝ) :
-    circleInterAnglePos x y r = paperAngle x y + halfChordAngle x y r := rfl
+    circleInterAnglePos x y r = paperAngle x y + halfChordAngle x y r := by rfl
 
 lemma circleInterAngleNeg_def (x y : EuclideanSpace ℝ (Fin 2)) (r : ℝ) :
-    circleInterAngleNeg x y r = paperAngle x y - halfChordAngle x y r := rfl
+    circleInterAngleNeg x y r = paperAngle x y - halfChordAngle x y r := by rfl
 
 /-- Positive intersection point `x_{ij+} = x + r • unitDir (t_{ij+})`. -/
 noncomputable def circleInterPointPos (x y : EuclideanSpace ℝ (Fin 2)) (r : ℝ) :
@@ -239,10 +238,10 @@ noncomputable def circleInterPointNeg (x y : EuclideanSpace ℝ (Fin 2)) (r : �
     EuclideanSpace ℝ (Fin 2) := arcPoint x r (circleInterAngleNeg x y r)
 
 lemma circleInterPointPos_def (x y : EuclideanSpace ℝ (Fin 2)) (r : ℝ) :
-    circleInterPointPos x y r = arcPoint x r (circleInterAnglePos x y r) := rfl
+    circleInterPointPos x y r = arcPoint x r (circleInterAnglePos x y r) := by rfl
 
 lemma circleInterPointNeg_def (x y : EuclideanSpace ℝ (Fin 2)) (r : ℝ) :
-    circleInterPointNeg x y r = arcPoint x r (circleInterAngleNeg x y r) := rfl
+    circleInterPointNeg x y r = arcPoint x r (circleInterAngleNeg x y r) := by rfl
 
 /-- Signed intersection point `x_{ij±}` parameterized by `isPos : Bool`. -/
 noncomputable def circleInterPointSigned (x y : EuclideanSpace ℝ (Fin 2)) (r : ℝ)
@@ -251,7 +250,7 @@ noncomputable def circleInterPointSigned (x y : EuclideanSpace ℝ (Fin 2)) (r :
 
 lemma circleInterPointSigned_def (x y : EuclideanSpace ℝ (Fin 2)) (r : ℝ) (isPos : Bool) :
     circleInterPointSigned x y r isPos =
-      if isPos then circleInterPointPos x y r else circleInterPointNeg x y r := rfl
+      if isPos then circleInterPointPos x y r else circleInterPointNeg x y r := by rfl
 
 lemma continuousOn_circleInterPointPos (x y : EuclideanSpace ℝ (Fin 2)) :
     ContinuousOn (fun r ↦ circleInterPointPos x y r) (Set.Ioi 0) := by
@@ -351,7 +350,7 @@ lemma dist_circleInterPointSigned_right {x y : EuclideanSpace ℝ (Fin 2)} {r : 
   cases isPos <;> simp [circleInterPointSigned, dist_circleInterPointNeg_right hne hr hle,
     dist_circleInterPointPos_right hne hr hle]
 
-/-- Symmetry identity `x_{ij+} = x_{ji-}` (`\label{lem:singular points}`). -/
+/-- Symmetry identity `x_{ij+} = x_{ji-}` (Lemma 3). -/
 theorem circleInterPointPos_swap {x y : EuclideanSpace ℝ (Fin 2)} {r : ℝ} (hne : x ≠ y)
     (hr : 0 < r) (hle : dist x y ≤ 2 * r) :
     circleInterPointPos x y r = circleInterPointNeg y x r := by
@@ -369,7 +368,7 @@ theorem circleInterPointPos_swap {x y : EuclideanSpace ℝ (Fin 2)} {r : ℝ} (h
     linarith
   exact EuclideanGeometry.eq_circleInterNeg_of_dist_eq hne.symm h1 h2 hcross
 
-/-- Symmetry identity `x_{ij-} = x_{ji+}` (`\label{lem:singular points}`). -/
+/-- Symmetry identity `x_{ij-} = x_{ji+}` (Lemma 3). -/
 theorem circleInterPointNeg_swap {x y : EuclideanSpace ℝ (Fin 2)} {r : ℝ} (hne : x ≠ y)
     (hr : 0 < r) (hle : dist x y ≤ 2 * r) :
     circleInterPointNeg x y r = circleInterPointPos y x r :=

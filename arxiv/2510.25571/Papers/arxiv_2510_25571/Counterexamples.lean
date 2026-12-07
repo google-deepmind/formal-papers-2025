@@ -13,25 +13,25 @@ module
 public import Papers.arxiv_2510_25571.Witnesses
 
 /-!
-# Counterexample Toolkit and Lemma `\label{lemma: M3}` Discrepancy (`arXiv:2510.25571v1`)
+# Counterexample Toolkit and Lemma 5.4 Discrepancy (`arXiv:2510.25571v1`)
 
 This module provides shared diagonal/orthogonal/PCG counterexample infrastructure and the
-compiling counterexample for the missing logarithmic factor in Lemma `\label{lemma: M3}` (see
-`Papers/arxiv_2510_25571/README.md`, `## Formalization Notes`):
-- `erratum_lemma_M3_counterexample` (Lemma `\label{lemma: M3}`, `inverse-arxiv.tex`, lines
+compiling counterexample for the missing logarithmic factor in Lemma 5.4 (see
+`README.md`, `## Formalization Notes`):
+- `erratum_lemma_M3_counterexample` (Lemma 5.4, `inverse-arxiv.tex`, lines
   1011–1013 and 1154–1160): exhibits an `8 × 8` invertible real symmetric family with `x = 0`
   where `vertFirstOrderM A E a₁ T ≥ (δ / 300) * Real.log (1 / δ)` exceeds any constant multiple
   of `‖E‖ / (λ_{k-k₁} * σ_{n-r}) + r^2 * x / (λ_{k-k₁} * δ_{k-k₁})` for both `r = min r₁ r₂`
   and `r = I_r.card`.
 
-The statement-discrepancy counterexamples for Theorem `\label{theo: main0}` and Corollary
-`\label{cor: PCG}` (`\eqref{kappabound}`) are formalized in
+The statement-discrepancy counterexamples for Theorem 5.1 and Corollary
+B.1 (Eq. (15)) are formalized in
 `Papers.arxiv_2510_25571.CounterexampleMain0` and
 `Papers.arxiv_2510_25571.CounterexamplePCG`.
 
 ## Source correspondence
 
-- `inverse-arxiv.tex`, Lemma `\label{lemma: M3}`, lines
+- `inverse-arxiv.tex`, Lemma 5.4, lines
   1011–1013 and 1154–1160 (`erratum_lemma_M3_counterexample`).
 -/
 
@@ -376,7 +376,7 @@ lemma pcgIterate_smul_zero {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 end CounterexampleToolkit
 
-/-! ### 2. Counterexample to Lemma `\label{lemma: M3}` (`L1011–1013`, `L1154–1160`) -/
+/-! ### 2. Counterexample to Lemma 5.4 (`L1011–1013`, `L1154–1160`) -/
 
 section CounterexampleM3
 
@@ -659,11 +659,11 @@ private lemma m3_data {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1 / 8) :
   exact ⟨hunit, hE, hsign, hwin, hr1, hr2, hpert1, hpert2, hx0,
     hlam1, hlam2, hsv0, hsv1, hsv4, hnormE, hlow⟩
 
-/-- **Counterexample to un-repaired Lemma `\label{lemma: M3}` (`inverse-arxiv.tex`,
+/-- **Counterexample to un-repaired Lemma 5.4 (`inverse-arxiv.tex`,
 lines 1011–1013 and 1154–1160)**: for every `C > 0`, there exist an `8 × 8` invertible real
 symmetric matrix `A` (`k = 4, p = 3, k₁ = 2`), a symmetric perturbation `E`, and the paper's
 minimal doubling choices `r₁ = 3, r₂ = 3` (`I_r = {1, ..., 6}`, `x = 0`) satisfying all hypotheses
-of `theo: main0`, yet `vertFirstOrderM A E a₁ T` strictly exceeds
+of Theorem 5.1, yet `vertFirstOrderM A E a₁ T` strictly exceeds
 `C * (‖E‖ / (λ₂ * σ_{8-r}) + r² * x / (λ₂ * δ₂))` for both `r = min r₁ r₂ = 3` and
 `r = I_r.card = 6`. -/
 theorem erratum_lemma_M3_counterexample {C : ℝ} (hC : 0 < C) :

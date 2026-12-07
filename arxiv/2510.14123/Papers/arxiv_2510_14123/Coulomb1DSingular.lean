@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: José A. Carrillo, Young-Pil Choi, Dowan Koo,
    Oliver Tse, "Exponential and algebraic decay in Euler--alignment system with nonlocal
-   interaction forces", arXiv:2510.14123, https://arxiv.org/abs/2510.14123v1. Original paper
+   interaction forces", arXiv:2510.14123, https://arxiv.org/abs/2510.14123v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -17,7 +17,6 @@ public import Mathlib.MeasureTheory.Function.LpSeminorm.Defs
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Typeclasses.NullSingletonClass
 public import Mathlib.Order.Interval.Set.Basic
-public import Mathlib.Order.Monotone.Defs
 public import Mathlib.Topology.Algebra.Support
 public import Mathlib.Topology.Compactness.Compact
 public import Papers.arxiv_2510_14123.Coulomb1DBounded
@@ -31,6 +30,7 @@ import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.Order.Monotone.Defs
 import Papers.arxiv_2510_14123.LagrangianBridge1D
 import Papers.arxiv_2510_14123.PrimitiveEstimates
 import Papers.arxiv_2510_14123.WassersteinBridge
@@ -43,39 +43,43 @@ Coulomb--quadratic Lagrangian solutions (Proposition 5.1(ii)), and Eulerian conv
 traveling flock profile `ρ_∞(t, x) = (1/2) 1_{[η_c(t) - 1, η_c(t) + 1]}` (Theorem 1.2(i)-(ii))
 from Sections 1.1.2 and 5.2--5.3 of José A. Carrillo, Young-Pil Choi, Dowan Koo, and Oliver Tse,
 *Exponential and algebraic decay in Euler--alignment system with nonlocal interaction forces*
-(`arXiv:2510.14123v1`).
+(`arXiv:2510.14123v2`).
 
 ## Main declarations
 
 - `lem_wsc`: Lemma 5.2, controlling the `L²(μ₀)` mismatch
   `∫ |Ψ(η(x) - η(z)) - Ψ(η_r(x) - η_r(z))|² dμ₀(z)` in terms of `‖η̃(x) - η̃(·)‖²_{L²(μ₀)}` and
   an error `(Ψ(δ))² δ` for any `δ > 0`.
-- `prop_5_1_ii`: Proposition 5.1(ii) (`\label{thm_2}` (ii)), algebraic decay
+- `prop_5_1_ii`: Proposition 5.1(ii) (`LT_hydro_final_v2.tex:1895-1916`), algebraic decay
   `O((1 + t)^{-(3 / (2 α) - 1)})` for `X(t) + Y(t)` and
   `O((1 + t)^{-(1 - α)(3 / (2 α) - 1)})` for `Z(t)` under `φ(r) ≤ B r^{-α}` on `(0, D̄]`.
-- `thm_1_2_i`: Theorem 1.2(i) (`\label{thm_2:new}` (i)), exponential Eulerian convergence in
-  `W_∞(ρ(t), ρ_∞(t)) + ‖u(t, ·) - u_∞‖_{L^∞(ρ(t))}` for bounded positive weights.
-- `thm_1_2_ii`: Theorem 1.2(ii) (`\label{thm_2:new}` (ii)), algebraic Eulerian convergence in
-  `W_2(ρ(t), ρ_∞(t))` and `‖u(t, ·) - u_∞‖_{L^2(ρ(t))}` for weakly singular positive weights.
+- `thm_1_2_i`: Theorem 1.2(i) (`LT_hydro_final_v2.tex:420-435`), exponential Eulerian convergence in
+  `W_∞(ρ(t), ρ_∞(t)) + ‖u(t, ·) - u_∞‖_{L^∞(ρ(t))}` for bounded weights satisfying `ψ_m ≤ φ`
+  on `(0, R]` with `(∀ r > 0, 0 < φ r) ∨ D̄ ≤ R`.
+- `thm_1_2_ii`: Theorem 1.2(ii) (`LT_hydro_final_v2.tex:420-446`), algebraic Eulerian convergence in
+  `W_2(ρ(t), ρ_∞(t))` and `‖u(t, ·) - u_∞‖_{L^2(ρ(t))}` for weakly singular weights satisfying
+  `ψ_m ≤ φ(r) ≤ B r^{-α}` on `(0, R]` with `(∀ r > 0, 0 < φ r) ∨ D̄ ≤ R`.
 - `rmk_5_2_counterexample`: counterexample to Remark 5.2, showing that a
   local lower bound on `[0, R]` does not extend to `(0, coulombDiamBound φ ρ₀ η v]` for
   compactly supported nonnegative weights such as `φ = 1_{[0, 1]}`.
 
 ## Source correspondence
 
-- `arXiv:2510.14123v1`, Lemma 5.2: `lem_wsc`.
-- `arXiv:2510.14123v1`, Proposition 5.1(ii): `prop_5_1_ii`.
-- `arXiv:2510.14123v1`, Theorem 1.2, Remark 5.2, and
+- `arXiv:2510.14123v2`, Lemma 5.2: `lem_wsc`.
+- `arXiv:2510.14123v2`, Proposition 5.1(ii): `prop_5_1_ii`.
+- `arXiv:2510.14123v2`, Theorem 1.2, Remark 5.2, and
   Section 5.3: `thm_1_2_i`, `thm_1_2_ii`, `rmk_5_2_counterexample`.
 
 ## Formalization notes
 
-In `arXiv:2510.14123v1`, Theorem 1.2 (`\label{thm_2:new}`, `LT_hydro_final_v2.tex:420-446`) states
+In `arXiv:2510.14123v2`, Theorem 1.2 (`LT_hydro_final_v2.tex:420-446`) states
 only a local lower bound `φ(|x|) ≥ ψ_m > 0` on `|x| ≤ R` for some `R > 0`, whereas Section 1
 defines `φ` on `[0, ∞)` as merely nonnegative and nonincreasing. Consequently, Remark 5.2's
-(`\label{rmk:relax}`, `LT_hydro_final_v2.tex:1936-1938`) extension of that local bound to
-`|x| ≤ D̄` fails for compactly supported nonnegative weights (`rmk_5_2_counterexample`), requiring
-strict positivity `∀ r > 0, 0 < φ r` in `thm_1_2_i` and `thm_1_2_ii`.
+(`LT_hydro_final_v2.tex:1936-1938`) extension of that local bound to `|x| ≤ D̄` fails for
+compactly supported nonnegative weights when `R < D̄` (`rmk_5_2_counterexample`). Accordingly,
+`thm_1_2_i` and `thm_1_2_ii` take Theorem 1.2's local lower bound on `(0, R]` together with the
+disjunction `(∀ r > 0, 0 < φ r) ∨ coulombDiamBoundEulerian φ (ρ 0) (u 0) ≤ R`, accommodating
+both globally positive weights (Remark 5.2) and compactly supported weights with `R ≥ D̄`.
 -/
 
 open Filter MeasureTheory Set Topology
@@ -706,9 +710,9 @@ private lemma prop_5_1_ii_XY_decay {φ ρ₀ : ℝ → ℝ} {η v : ℝ → ℝ 
   rw [hsplit]
   exact hXY_le_L.trans hL_le
 
-/-- Proposition 5.1(ii) (`\label{thm_2}` (ii)): for a compactly supported 1D Coulomb--quadratic
-Lagrangian solution with weakly singular weight `φ(r) ≤ B r^{-α}` (`0 < α < 1`) and
-`φ(r) ≥ ψ_m > 0` on `(0, D̄]`, the spatial/auxiliary fluctuation decays as
+/-- Proposition 5.1(ii) (`LT_hydro_final_v2.tex:1895-1916`): for a compactly supported 1D
+Coulomb--quadratic Lagrangian solution with weakly singular weight `φ(r) ≤ B r^{-α}` (`0 < α < 1`)
+and `φ(r) ≥ ψ_m > 0` on `(0, D̄]`, the spatial/auxiliary fluctuation decays as
 `O((1 + t)^{-(3 / (2 α) - 1)})` and the velocity fluctuation decays as
 `O((1 + t)^{-(1 - α)(3 / (2 α) - 1)})`. -/
 theorem prop_5_1_ii {φ ρ₀ : ℝ → ℝ} {η v : ℝ → ℝ → ℝ} {ψ_m α B : ℝ}
@@ -916,13 +920,16 @@ theorem prop_5_1_ii {φ ρ₀ : ℝ → ℝ} {η v : ℝ → ℝ → ℝ} {ψ_m 
 
 /-! ### Theorem 1.2: Eulerian convergence to the Coulomb--quadratic flock profile -/
 
-/-- Theorem 1.2(i) (`\label{thm_2:new}` (i)): for a compactly supported global classical 1D
-Eulerian solution with Coulomb--quadratic interaction `W'(x) = x - sgn(x)` and a positive bounded
-communication weight `φ`, `W_∞(ρ(t), ρ_∞(t)) + ‖u(t, ·) - u_∞‖_{L^∞(ρ(t))} → 0` exponentially
-fast as `t → ∞`. -/
-theorem thm_1_2_i {φ : ℝ → ℝ} {ρ u : ℝ → ℝ → ℝ} {ψ_M : ℝ}
+/-- Theorem 1.2(i) (`LT_hydro_final_v2.tex:420-435`): for a compactly supported global classical 1D
+Eulerian solution with Coulomb--quadratic interaction `W'(x) = x - sgn(x)` and a bounded
+communication weight `φ` satisfying `ψ_m ≤ φ(r)` on `(0, R]` with either `∀ r > 0, 0 < φ r` or
+`D̄ ≤ R`, `W_∞(ρ(t), ρ_∞(t)) + ‖u(t, ·) - u_∞‖_{L^∞(ρ(t))} → 0` exponentially fast as `t → ∞`. -/
+theorem thm_1_2_i {φ : ℝ → ℝ} {ρ u : ℝ → ℝ → ℝ} {R ψ_m ψ_M : ℝ}
     (h : IsClassicalEulerAlignment1D coulombQuadDeriv φ ρ u) (hcomp : HasCompactSupport (ρ 0))
-    (hφ : IsCommWeight1D φ) (hφ_pos : ∀ r > 0, 0 < φ r) (hφ_ub : ∀ r ≥ 0, φ r ≤ ψ_M) :
+    (hφ : IsCommWeight1D φ) (hR : 0 < R) (hψ_m : 0 < ψ_m)
+    (hφ_lb : ∀ r ∈ Set.Ioc 0 R, ψ_m ≤ φ r)
+    (hφ_ext : (∀ r > 0, 0 < φ r) ∨ coulombDiamBoundEulerian φ (ρ 0) (u 0) ≤ R)
+    (hφ_ub : ∀ r ≥ 0, φ r ≤ ψ_M) :
     let μ := fun t ↦ densityMeasure (ρ t)
     let η_c := fun t ↦ centerOfMass (μ t)
     let u_inf := asympVelocity (μ 0) (u 0)
@@ -930,6 +937,7 @@ theorem thm_1_2_i {φ : ℝ → ℝ} {ρ u : ℝ → ℝ → ℝ} {ψ_M : ℝ}
       TauCeti.wassersteinEDist ∞ (μ t) (measureAsympCoulomb (η_c t)) +
         eLpNorm (fun z ↦ u t z - u_inf) ∞ (μ t) ≤ ENNReal.ofReal (C * Real.exp (-γ * t)) := by
   dsimp only
+  have _ := hR
   obtain ⟨η, hL, hmap, _, _, _, _⟩ :=
     h.exists_lagrangian hcomp hφ locallyIntegrable_coulombQuadDeriv
   set μ₀ : Measure ℝ := densityMeasure (ρ 0); set S : Set ℝ := μ₀.support
@@ -941,10 +949,15 @@ theorem thm_1_2_i {φ : ℝ → ℝ} {ρ u : ℝ → ℝ → ℝ} {ψ_M : ℝ}
   have := noAtoms_densityMeasure (ρ 0)
   have hS_comp : IsCompact S := isCompact_support_densityMeasure hL.rho0_nonneg hL.rho0_cont hcomp
   have hDbar_pos : 0 < coulombDiamBound φ (ρ 0) η v := coulombDiamBound_pos φ (ρ 0) η v
-  have hφ_lb : ∀ r ∈ Set.Ioc 0 (coulombDiamBound φ (ρ 0) η v),
-      φ (coulombDiamBound φ (ρ 0) η v) ≤ φ r := fun r hr ↦
-    ((isCommWeight_iff φ).1 ((isCommWeight1D_iff φ).1 hφ).1).2 hr.1 hDbar_pos hr.2
-  obtain ⟨C, hC_pos, γ, hγ_pos, hdecay⟩ := prop_5_1_i hL hcomp hφ (hφ_pos _ hDbar_pos) hφ_lb hφ_ub
+  have hDbar_eq : coulombDiamBound φ (ρ 0) η v = coulombDiamBoundEulerian φ (ρ 0) (u 0) :=
+    coulombDiamBound_eq_eulerian φ (ρ 0) (u 0) hL.eta_zero (fun x ↦ congrFun hv0 x)
+  have hψm_Dbar : ∃ ψ_m' > 0, ∀ r ∈ Set.Ioc 0 (coulombDiamBound φ (ρ 0) η v), ψ_m' ≤ φ r := by
+    rcases hφ_ext with hpos | hDR
+    · exact ⟨φ (coulombDiamBound φ (ρ 0) η v), hpos _ hDbar_pos, fun r hr ↦
+        ((isCommWeight_iff φ).1 ((isCommWeight1D_iff φ).1 hφ).1).2 hr.1 hDbar_pos hr.2⟩
+    · exact ⟨ψ_m, hψ_m, fun r hr ↦ hφ_lb r ⟨hr.1, hr.2.trans (hDbar_eq ▸ hDR)⟩⟩
+  obtain ⟨ψ_m', hψ_m'_pos, hφ_lb'⟩ := hψm_Dbar
+  obtain ⟨C, hC_pos, γ, hγ_pos, hdecay⟩ := prop_5_1_i hL hcomp hφ hψ_m'_pos hφ_lb' hφ_ub
   refine ⟨C, hC_pos, γ, hγ_pos, fun t ht ↦ ?_⟩
   have hηt_c : Continuous (η t) := hL.eta_cont.comp (continuous_const.prodMk continuous_id)
   have hut_c : Continuous (u t) := h.u_contDiff.continuous.comp
@@ -999,15 +1012,18 @@ theorem thm_1_2_i {φ : ℝ → ℝ} {ρ u : ℝ → ℝ → ℝ} {ψ_M : ℝ}
         (ENNReal.ofReal_add Metric.diam_nonneg Metric.diam_nonneg).symm
     _ ≤ ENNReal.ofReal (C * Real.exp (-γ * t)) := ENNReal.ofReal_le_ofReal hdiam_sum
 
-/-- Theorem 1.2(ii) (`\label{thm_2:new}` (ii)): for a compactly supported global classical 1D
-Eulerian solution with Coulomb--quadratic interaction `W'(x) = x - sgn(x)` and a positive weakly
-singular communication weight `φ(r) ≤ B r^{-α}` on `(0, R]` (`0 < α < 1`), `W_2(ρ(t), ρ_∞(t))`
-decays as `O((1 + t)^{-(3 / (4 α) - 1 / 2)})` and `‖u(t, ·) - u_∞‖_{L²(ρ(t))}` decays as
-`O((1 + t)^{-(1 - α)(3 / (4 α) - 1 / 2)})`. -/
-theorem thm_1_2_ii {φ : ℝ → ℝ} {ρ u : ℝ → ℝ → ℝ} {α R B : ℝ}
+/-- Theorem 1.2(ii) (`LT_hydro_final_v2.tex:420-446`): for a compactly supported global classical 1D
+Eulerian solution with Coulomb--quadratic interaction `W'(x) = x - sgn(x)` and a weakly singular
+communication weight satisfying `ψ_m ≤ φ(r) ≤ B r^{-α}` on `(0, R]` (`0 < α < 1`) with either
+`∀ r > 0, 0 < φ r` or `D̄ ≤ R`, `W_2(ρ(t), ρ_∞(t))` decays as `O((1 + t)^{-(3 / (4 α) - 1 / 2)})`
+and `‖u(t, ·) - u_∞‖_{L²(ρ(t))}` decays as `O((1 + t)^{-(1 - α)(3 / (4 α) - 1 / 2)})`. -/
+theorem thm_1_2_ii {φ : ℝ → ℝ} {ρ u : ℝ → ℝ → ℝ} {α R ψ_m B : ℝ}
     (h : IsClassicalEulerAlignment1D coulombQuadDeriv φ ρ u) (hcomp : HasCompactSupport (ρ 0))
-    (hφ : IsCommWeight1D φ) (hφ_pos : ∀ r > 0, 0 < φ r) (hα0 : 0 < α) (hα1 : α < 1)
-    (hR : 0 < R) (hB : 0 < B) (hφ_ub : ∀ r ∈ Set.Ioc 0 R, φ r ≤ B * r ^ (-α)) :
+    (hφ : IsCommWeight1D φ) (hR : 0 < R) (hψ_m : 0 < ψ_m)
+    (hφ_lb : ∀ r ∈ Set.Ioc 0 R, ψ_m ≤ φ r)
+    (hφ_ext : (∀ r > 0, 0 < φ r) ∨ coulombDiamBoundEulerian φ (ρ 0) (u 0) ≤ R)
+    (hα0 : 0 < α) (hα1 : α < 1) (hB : 0 < B)
+    (hφ_ub : ∀ r ∈ Set.Ioc 0 R, φ r ≤ B * r ^ (-α)) :
     let μ := fun t ↦ densityMeasure (ρ t)
     let η_c := fun t ↦ centerOfMass (μ t)
     let u_inf := asympVelocity (μ 0) (u 0)
@@ -1029,8 +1045,14 @@ theorem thm_1_2_ii {φ : ℝ → ℝ} {ρ u : ℝ → ℝ → ℝ} {α R B : ℝ
   have hS_comp : IsCompact S := isCompact_support_densityMeasure hL.rho0_nonneg hL.rho0_cont hcomp
   set Dbar : ℝ := coulombDiamBound φ (ρ 0) η v
   have hDbar_pos : 0 < Dbar := coulombDiamBound_pos φ (ρ 0) η v
-  have hφ_lb : ∀ r ∈ Set.Ioc 0 Dbar, φ Dbar ≤ φ r := fun r hr ↦
-    ((isCommWeight_iff φ).1 ((isCommWeight1D_iff φ).1 hφ).1).2 hr.1 hDbar_pos hr.2
+  have hDbar_eq : Dbar = coulombDiamBoundEulerian φ (ρ 0) (u 0) :=
+    coulombDiamBound_eq_eulerian φ (ρ 0) (u 0) hL.eta_zero (fun x ↦ congrFun hv0 x)
+  have hψm_Dbar : ∃ ψ_m' > 0, ∀ r ∈ Set.Ioc 0 Dbar, ψ_m' ≤ φ r := by
+    rcases hφ_ext with hpos | hDR
+    · exact ⟨φ Dbar, hpos Dbar hDbar_pos, fun r hr ↦
+        ((isCommWeight_iff φ).1 ((isCommWeight1D_iff φ).1 hφ).1).2 hr.1 hDbar_pos hr.2⟩
+    · exact ⟨ψ_m, hψ_m, fun r hr ↦ hφ_lb r ⟨hr.1, hr.2.trans (hDbar_eq ▸ hDR)⟩⟩
+  obtain ⟨ψ_m', hψ_m'_pos, hφ_lb'⟩ := hψm_Dbar
   set B' : ℝ := B * max 1 ((Dbar / R) ^ α)
   have hB'_pos : 0 < B' := mul_pos hB (lt_of_lt_of_le one_pos (le_max_left _ _))
   have hφ_ub' : ∀ r ∈ Set.Ioc 0 Dbar, φ r ≤ B' * r ^ (-α) := fun r hr ↦ by
@@ -1057,7 +1079,7 @@ theorem thm_1_2_ii {φ : ℝ → ℝ} {ρ u : ℝ → ℝ → ℝ} {α R B : ℝ
             exact mul_le_mul_of_nonneg_right
               (mul_le_mul_of_nonneg_left (le_max_right _ _) hB.le) (Real.rpow_nonneg hr.1.le _)
   obtain ⟨K₁, hK₁_pos, K₂, hK₂_pos, hdecay⟩ :=
-    prop_5_1_ii hL hcomp hφ (hφ_pos Dbar hDbar_pos) hφ_lb hα0 hα1 hB'_pos hφ_ub'
+    prop_5_1_ii hL hcomp hφ hψ_m'_pos hφ_lb' hα0 hα1 hB'_pos hφ_ub'
   refine ⟨Real.sqrt (K₁ / 2), Real.sqrt_pos.2 (half_pos hK₁_pos),
     Real.sqrt (K₂ / 2), Real.sqrt_pos.2 (half_pos hK₂_pos), fun t ht ↦ ?_⟩
   have hηt_c : Continuous (η t) := hL.eta_cont.comp (continuous_const.prodMk continuous_id)
@@ -1140,8 +1162,8 @@ theorem thm_1_2_ii {φ : ℝ → ℝ} {ρ u : ℝ → ℝ → ℝ} {α R B : ℝ
       ← Real.rpow_mul (by linarith)]
     congr 2; ring
 
-/-- Counterexample to Remark 5.2 (`\label{rmk:relax}`, `LT_hydro_final_v2.tex:1936-1938`,
-`arXiv:2510.14123v1`): `φ = 1_{[0, 1]}` satisfies `IsCommWeight1D φ` and Theorem 1.2's local
+/-- Counterexample to Remark 5.2 (`LT_hydro_final_v2.tex:1936-1938`,
+`arXiv:2510.14123v2`): `φ = 1_{[0, 1]}` satisfies `IsCommWeight1D φ` and Theorem 1.2's local
 lower bound `1 ≤ φ r` on `[0, 1]`, yet for every `(ρ₀, η, v)` we have
 `2 ≤ coulombDiamBound φ ρ₀ η v` and `φ 2 = 0`, so no `ψ_m' > 0` bounds `φ` below on
 `(0, coulombDiamBound φ ρ₀ η v]`. -/

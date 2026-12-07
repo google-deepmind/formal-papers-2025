@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ian Orzel, "Computing the Elementary
-   Symmetric Polynomials in Positive Characteristics", arXiv:2509.05009v1,
-   https://arxiv.org/abs/2509.05009v1. Original paper copyright (c) 2025 the author(s), licensed
+   Symmetric Polynomials in Positive Characteristics", arXiv:2509.05009v3,
+   https://arxiv.org/abs/2509.05009v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -30,7 +30,7 @@ import TauCeti.RingTheory.MvPolynomial.Symmetric.Homogeneous
 # Core Definitions and Elementary Symmetric Polynomial Identities
 
 Core definitions for the formalization of Ian Orzel, *"Computing the Elementary Symmetric
-Polynomials in Positive Characteristics"* (`arXiv:2509.05009v1`), covering:
+Polynomials in Positive Characteristics"* (`arXiv:2509.05009v3`), covering:
 
 * Order-$2$ zero ideals, order-$2$ zero sets, and affine/Krull dimensions (`eq:order_two_zero`).
 * Partition subspaces $P_\pi$ and $S_k$ (`eq:perm_set`).

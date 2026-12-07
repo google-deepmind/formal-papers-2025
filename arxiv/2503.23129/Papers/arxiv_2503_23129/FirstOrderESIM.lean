@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michaël Darche, Raphaël Assier, Sébastien
    Guenneau, Bruno Lombard, Marie Touboul, "Scattering of transient waves by an interface with
-   time-modulated jump conditions", arXiv:2503.23129 (v1), https://arxiv.org/abs/2503.23129.
+   time-modulated jump conditions", arXiv:2503.23129 (v2), https://arxiv.org/abs/2503.23129.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 First-order velocity-stress boundary-value problem, Explicit Simplified Interface Method (ESIM)
 higher-order jump hierarchy for time-modulated interfaces, consistency-order selection rule,
 compactly supported `C^6` truncated-sinusoid forcing, and right-going Cauchy initial data for
-`arXiv:2503.23129v1` under standard Lean axioms.
+`arXiv:2503.23129v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -54,17 +54,16 @@ compactly supported `C^6` truncated-sinusoid forcing, and right-going Cauchy ini
 
 ## Source correspondence
 
-- `crmeca-V2_clean.tex`, Section 3.1 (`\label{SecNum}`, `\eqref{SysOrdre1}`, `\eqref{A_BE}`,
-  `\eqref{BVP}`), Section 3.2 (`\eqref{Esim1}`, `\eqref{Esim2}`, `\eqref{Esim3}`, `\eqref{Esim4}`,
-  `\eqref{Esim-AN}`), and Section 3.3 (`\eqref{Cauchy}`, `\eqref{Source}`, Figure 3(a)).
+- `crmeca-V2_clean.tex`, Section 3.1 (Eqs. (3.1)–(3.2)), Section 3.2 (Eqs. (3.4)–(3.9)),
+  and Section 3.3 (Eqs. (3.10), (3.12), Figure 3(a)).
 
 ## Formalization Notes
 
-- Section 3.2 (`arXiv:2503.23129v1`, line 654): `𝐂_k^±(t)` is described in prose as block lower
+- Section 3.2 (`arXiv:2503.23129v2`, line 654): `𝐂_k^±(t)` is described in prose as block lower
   diagonal, whereas row `i` (`0 ≤ i < k`) incorporates the `(i + 1)`-th spatial-derivative term
   with matrix `𝐁(t) (𝐀^±)^(i+1)` and thus has one nonzero superdiagonal `2 × 2` block `(i, i + 1)`
   when `𝐁(t) ≠ 0` (block lower Hessenberg, witnessed by `esimOpPlus_superdiag_plexiglass_ne_zero`).
-- Section 3.3 (`\eqref{Cauchy}`, lines 708–718, and Figure 3(a)): `\eqref{Cauchy}` prints
+- Section 3.3 (Eq. (3.10), lines 708–718, and Figure 3(a)): Eq. (3.10) prints
   `𝐔(x, 0) = (ρ, -1/c)ᵀ S(t₀ - x/c)` for a right-going initial wave in `𝐔 = (v, σ)ᵀ`, whereas the
   `+c` right-going eigenvector with stress `-S` is `((ρ c)⁻¹, -1)ᵀ S(t₀ - x/c)` (matching
   Figure 3(a) peak velocity `≈ 2.98 × 10⁻⁷` m/s on Plexiglass; witnessed by
@@ -101,15 +100,19 @@ noncomputable def bulkFluxMatrix (M : ElasticMedium) (x : ℝ) : Matrix (Fin 2) 
 /-- Action of `bulkFluxMatrix M x` on a two-component state vector. -/
 @[simp] theorem bulkFluxMatrix_mulVec (M : ElasticMedium) (x : ℝ) (w : Fin 2 → ℝ) :
     bulkFluxMatrix M x *ᵥ w = ![-(w 1 / M.density x), -(M.youngModulus x * w 0)] := by
+  rw [show bulkFluxMatrix M x =
+    Matrix.of ![![0, -(1 / M.density x)], ![-M.youngModulus x, 0]] from rfl]
   ext i; fin_cases i <;>
-    simp [bulkFluxMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_two, div_eq_mul_inv, mul_comm]
+    simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, div_eq_mul_inv, mul_comm]
 /-- Time-modulated interface compliance-inertia matrix `𝐁(t) = [[0, 𝒞(t)], [ℳ(t), 0]]`. -/
 def interfaceCapMatrix (I : InterfaceModulation) (t : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of ![![0, I.compliance t], ![I.inertia t, 0]]
 /-- Action of `interfaceCapMatrix I t` on a two-component vector. -/
 @[simp] theorem interfaceCapMatrix_mulVec (I : InterfaceModulation) (t : ℝ) (w : Fin 2 → ℝ) :
     interfaceCapMatrix I t *ᵥ w = ![I.compliance t * w 1, I.inertia t * w 0] := by
-  ext i; fin_cases i <;> simp [interfaceCapMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  rw [show interfaceCapMatrix I t =
+    Matrix.of ![![0, I.compliance t], ![I.inertia t, 0]] from rfl]
+  ext i; fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
 /-- For perfect bonding (`𝒞 = ℳ = 0`), the compliance-inertia matrix vanishes identically. -/
 @[simp] theorem interfaceCapMatrix_perfectBonding :
     interfaceCapMatrix perfectBondingModulation = 0 := by
@@ -120,7 +123,9 @@ def interfaceDissipMatrix (I : InterfaceModulation) (t : ℝ) : Matrix (Fin 2) (
 /-- Action of `interfaceDissipMatrix I t` on a two-component vector. -/
 @[simp] theorem interfaceDissipMatrix_mulVec (I : InterfaceModulation) (t : ℝ) (w : Fin 2 → ℝ) :
     interfaceDissipMatrix I t *ᵥ w = ![I.complianceDissip t * w 1, I.inertiaDissip t * w 0] := by
-  ext i; fin_cases i <;> simp [interfaceDissipMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  rw [show interfaceDissipMatrix I t =
+    Matrix.of ![![0, I.complianceDissip t], ![I.inertiaDissip t, 0]] from rfl]
+  ext i; fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
 /-- For perfect bonding (`𝒬_C = 𝒬_M = 0`), the interface dissipation matrix vanishes identically. -/
 @[simp] theorem interfaceDissipMatrix_perfectBonding :
     interfaceDissipMatrix perfectBondingModulation = 0 := by

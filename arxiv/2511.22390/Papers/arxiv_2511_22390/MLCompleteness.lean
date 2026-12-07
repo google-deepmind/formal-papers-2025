@@ -51,7 +51,7 @@ Anchored to `SimTARK.tex` (arXiv:2511.22390):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_22390
 
@@ -93,7 +93,7 @@ private theorem nonempty_of_formula : Formula P A → Nonempty P
 
 /-- A set $\Gamma \subseteq \mathcal{L}^\Box$ is **ML**-consistent if no finite conjunction of
 formulas in $\Gamma$ has a provable negation in **ML**. -/
-def IsConsSetML [Nonempty P] (Γ : Set (Formula P A)) : Prop :=
+@[expose] def IsConsSetML [Nonempty P] (Γ : Set (Formula P A)) : Prop :=
   (∀ φ ∈ Γ, φ.IsBasicModal) ∧
     ∀ l : List (Formula P A), (∀ φ ∈ l, φ ∈ Γ) → ¬ DerivesML (Formula.conjList l).neg
 
@@ -104,7 +104,7 @@ theorem isConsSetML_def [Nonempty P] (Γ : Set (Formula P A)) :
   rfl
 
 /-- A maximal **ML**-consistent set $\Gamma \subseteq \mathcal{L}^\Box$. -/
-def IsMaxConsML [Nonempty P] (Γ : Set (Formula P A)) : Prop :=
+@[expose] def IsMaxConsML [Nonempty P] (Γ : Set (Formula P A)) : Prop :=
   IsConsSetML Γ ∧ ∀ Δ : Set (Formula P A), IsConsSetML Δ → Γ ⊆ Δ → Δ = Γ
 
 theorem isMaxConsML_def [Nonempty P] (Γ : Set (Formula P A)) :
@@ -394,12 +394,12 @@ section CanonicalModel
 
 /-- The canonical Kripke model for multi-agent basic modal logic **ML**, whose states are maximal
 **ML**-consistent sets of basic modal formulas. -/
-noncomputable def canonicalModelML (P A : Type u) [Nonempty P] : KripkeModel P A where
+@[expose] noncomputable def canonicalModelML (P A : Type u) [Nonempty P] : KripkeModel P A where
   State := {Γ : Set (Formula P A) // IsMaxConsML Γ}
   nonempty :=
     let h := Classical.choose_spec (exists_isMaxConsML (isConsSetML_empty (P := P) (A := A)))
     ⟨⟨_, h.2⟩⟩
-  rel a Γ Δ := ∀ ψ : Formula P A, Formula.box a ψ ∈ Γ.1 → ψ ∈ Δ.1
+  rel a Γ := { Δ | ∀ ψ : Formula P A, Formula.box a ψ ∈ Γ.1 → ψ ∈ Δ.1 }
   val Γ := {p : P | Formula.atom p ∈ Γ.1}
 
 theorem canonicalModelML_def (P A : Type u) [Nonempty P] :
@@ -408,13 +408,13 @@ theorem canonicalModelML_def (P A : Type u) [Nonempty P] :
         nonempty :=
           let h := Classical.choose_spec (exists_isMaxConsML (isConsSetML_empty (P := P) (A := A)))
           ⟨⟨_, h.2⟩⟩
-        rel := fun a Γ Δ ↦ ∀ ψ : Formula P A, Formula.box a ψ ∈ Γ.1 → ψ ∈ Δ.1
+        rel := fun a Γ ↦ { Δ | ∀ ψ : Formula P A, Formula.box a ψ ∈ Γ.1 → ψ ∈ Δ.1 }
         val := fun Γ ↦ {p : P | Formula.atom p ∈ Γ.1} } := rfl
 
 @[simp, grind =]
 theorem canonicalModelML_rel {P A : Type u} [Nonempty P] (a : A)
     (Γ Δ : (canonicalModelML P A).State) :
-    (canonicalModelML P A).rel a Γ Δ ↔ ∀ ψ : Formula P A, Formula.box a ψ ∈ Γ.1 → ψ ∈ Δ.1 :=
+    Δ ∈ (canonicalModelML P A).rel a Γ ↔ ∀ ψ : Formula P A, Formula.box a ψ ∈ Γ.1 → ψ ∈ Δ.1 :=
   Iff.rfl
 
 @[simp, grind =]

@@ -1,5 +1,7 @@
 # Heterogeneous Multi-Agent Multi-Target Tracking using Cellular Sheaves
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of `arXiv:2512.24886v1`, *Heterogeneous Multi-Agent Multi-Target Tracking using Cellular Sheaves*, by Tyler Hanks, Cristian F. Nino, Joana Bou Barcelo, Austin Copeland, Warren Dixon, and James Fairbanks.
 
 ## Formalization Notes

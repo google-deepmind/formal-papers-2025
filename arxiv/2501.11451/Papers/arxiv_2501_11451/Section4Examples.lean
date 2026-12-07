@@ -234,7 +234,7 @@ theorem example1_convBackproj_at_center (d : Discretization) (ω : ℝ → ℝ �
       ∑ q : Fin d.Nphi, ∑ p : Fin d.Ns,
         d.δs * d.angleWidth q *
           ω (d.phi q) (⟪d.pixelCenter i j, unitDir (d.phi q)⟫_ℝ - d.detCenter p) := by
-  rw [convBackprojFun_at_pixelCenter]
+  rw [convBackprojFun_at_pixelCenter d]
   refine Finset.sum_congr rfl fun q _ ↦ Finset.sum_congr rfl fun p _ ↦ ?_
   rw [setIntegral_const, smul_eq_mul, mul_one, sinoMeasure_real_prod_anglePixel_detPixel]
   ring
@@ -268,14 +268,12 @@ lemma example2Sinogram_def (d : Discretization) (qHat : Fin d.Nphi) :
     example2Sinogram d qHat =
       fun ps ↦
         @ite _ (ps.1 ∈ d.anglePixel qHat ∧ ps.2 ∈ Ioo (-1 : ℝ) 1) (Classical.propDecidable _)
-          (d.angleWidth qHat)⁻¹ 0 := by
-  rfl
+          (d.angleWidth qHat)⁻¹ 0 := by rfl
 
 theorem example2Sinogram_apply (d : Discretization) (qHat : Fin d.Nphi) (ps : ℝ × ℝ) :
     example2Sinogram d qHat ps =
       @ite _ (ps.1 ∈ d.anglePixel qHat ∧ ps.2 ∈ Ioo (-1 : ℝ) 1) (Classical.propDecidable _)
-        (d.angleWidth qHat)⁻¹ 0 := by
-  rfl
+        (d.angleWidth qHat)⁻¹ 0 := by rfl
 
 /-- For every point $x$ in the open unit disk $B(0, 1)$, the continuous backprojection of
 $g_{\hat q}$ equals $1$. -/
@@ -333,7 +331,7 @@ theorem example2_convBackproj_at_center (d : Discretization) (ω : ℝ → ℝ �
     convBackprojFun d ω (example2Sinogram d qHat) (d.pixelCenter i j) =
       ∑ p : Fin d.Ns,
         d.δs * ω (d.phi qHat) (⟪d.pixelCenter i j, unitDir (d.phi qHat)⟫_ℝ - d.detCenter p) := by
-  rw [convBackprojFun_at_pixelCenter, Finset.sum_eq_single qHat]
+  rw [convBackprojFun_at_pixelCenter d, Finset.sum_eq_single qHat]
   · refine Finset.sum_congr rfl fun p _ ↦ ?_
     rw [setIntegral_example2Sinogram, ite_eq_left_iff.mpr fun h ↦ absurd rfl h, mul_comm]
   · intro q _ hq

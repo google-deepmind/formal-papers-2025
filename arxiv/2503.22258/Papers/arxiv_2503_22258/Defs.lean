@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andreas Habring, Alexander Falk, Martin
    Zach, Thomas Pock, "Diffusion at Absolute Zero: Langevin Sampling using Successive Moreau
-   Envelopes [journal paper]", arXiv:2503.22258, https://arxiv.org/abs/2503.22258. Original
+   Envelopes [journal paper]", arXiv:2503.22258v3, https://arxiv.org/abs/2503.22258. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -52,7 +52,7 @@ Pock (*Diffusion at Absolute Zero: Langevin Sampling using Successive Moreau Env
   `Papers.«arxiv-2503.22258».diffusionGibbsMeasure`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -70,12 +70,14 @@ section SubdiffAndMoreau
 /-- **Regular (Fréchet) subdifferential** $\partial H(x) \subseteq \mathbb{R}^d$ of
 `H : Euc(d) → ℝ` at `x` (§3, Eq. on p. 4), identified with primal vectors via
 `VariationalAnalysis.innerFrechetSubdiff`. -/
+@[expose]
 def regSubdiff {d : ℕ} (H : Euc(d) → ℝ) (x : Euc(d)) : Set (Euc(d)) :=
   VariationalAnalysis.innerFrechetSubdiff (fun z ↦ (H z : EReal)) x
 
 /-- Definitional unfolding of `regSubdiff`. -/
 theorem regSubdiff_def {d : ℕ} (H : Euc(d) → ℝ) (x : Euc(d)) :
-    regSubdiff H x = VariationalAnalysis.innerFrechetSubdiff (fun z ↦ (H z : EReal)) x := rfl
+    regSubdiff H x = VariationalAnalysis.innerFrechetSubdiff (fun z ↦ (H z : EReal)) x := by
+  unfold regSubdiff; rfl
 
 /-- Filter-based characterization of `v ∈ regSubdiff H x`. -/
 theorem mem_regSubdiff_iff_eventually {d : ℕ} {H : Euc(d) → ℝ} {x v : Euc(d)} :
@@ -87,7 +89,6 @@ theorem mem_regSubdiff_iff_eventually {d : ℕ} {H : Euc(d) → ℝ} {x v : Euc(
 
 /-- Metric `ε`-`δ` characterization of `v ∈ regSubdiff H x` matching the $\liminf$ inequality in
 §3. -/
-@[simp]
 theorem mem_regSubdiff_iff {d : ℕ} {H : Euc(d) → ℝ} {x v : Euc(d)} :
     v ∈ regSubdiff H x ↔
       ∀ ε > (0 : ℝ), ∃ δ > (0 : ℝ), ∀ y : Euc(d), ‖y - x‖ < δ →
@@ -156,22 +157,27 @@ theorem regSubdiff_eq_singleton_of_hasGradientAt {d : ℕ} {H : Euc(d) → ℝ} 
 /-- **Moreau envelope** $M_H^t(x)$ of `H : Euc(d) → ℝ` with parameter `t : ℝ`, wrapped directly
 around `TauCeti.moreauEnvelope` (coerced to `ℝ≥0` via `Real.toNNReal`, agreeing with $H(x)$ at
 $t = 0$). -/
+@[expose]
 def moreauEnv {d : ℕ} (H : Euc(d) → ℝ) (t : ℝ) (x : Euc(d)) : ℝ :=
   TauCeti.moreauEnvelope (fun z ↦ (H z : EReal)) (Real.toNNReal t) x
 
 /-- Definitional unfolding of `moreauEnv`. -/
 theorem moreauEnv_def {d : ℕ} (H : Euc(d) → ℝ) (t : ℝ) (x : Euc(d)) :
-    moreauEnv H t x = TauCeti.moreauEnvelope (fun z ↦ (H z : EReal)) (Real.toNNReal t) x := rfl
+    moreauEnv H t x =
+      TauCeti.moreauEnvelope (fun z ↦ (H z : EReal)) (Real.toNNReal t) x := by
+  unfold moreauEnv; rfl
 
 /-- **Proximal set** $\mathrm{prox}_{t H}(x) \subseteq \mathbb{R}^d$ of `H : Euc(d) → ℝ` with
 parameter `t : ℝ`, wrapped directly around `TauCeti.moreauYosidaResolvent`. -/
+@[expose]
 def proxSet {d : ℕ} (H : Euc(d) → ℝ) (t : ℝ) (x : Euc(d)) : Set (Euc(d)) :=
   TauCeti.moreauYosidaResolvent (fun z ↦ (H z : EReal)) (Real.toNNReal t) x
 
 /-- Definitional unfolding of `proxSet`. -/
 theorem proxSet_def {d : ℕ} (H : Euc(d) → ℝ) (t : ℝ) (x : Euc(d)) :
     proxSet H t x =
-      TauCeti.moreauYosidaResolvent (fun z ↦ (H z : EReal)) (Real.toNNReal t) x := rfl
+      TauCeti.moreauYosidaResolvent (fun z ↦ (H z : EReal)) (Real.toNNReal t) x := by
+  unfold proxSet; rfl
 
 /-- At `t ≤ 0`, `moreauEnv H t x = H x` identically (in particular $M_H^0 = H$). -/
 @[simp]
@@ -323,9 +329,10 @@ end SubdiffAndMoreau
 
 section GeometricConditions
 
-/-- **Nonconvexity functional** $\mathrm{NC}(H) \in [0, \infty]$ (Lemma 4.2):
+/-- **Nonconvexity functional** $\mathrm{NC}(H) \in [0, \infty]$ (Lemma 4.1):
 $\sup_{x, y \in \mathbb{R}^d, \lambda \in [0, 1]}
 (H(\lambda x + (1-\lambda)y) - \lambda H(x) - (1-\lambda)H(y))$. -/
+@[expose]
 def nonconvexity {d : ℕ} (H : Euc(d) → ℝ) : EReal :=
   ⨆ (x : Euc(d)) (y : Euc(d)) (a : Icc (0 : ℝ) 1),
     ((H ((a : ℝ) • x + (1 - (a : ℝ)) • y) - (a : ℝ) * H x -
@@ -335,7 +342,8 @@ def nonconvexity {d : ℕ} (H : Euc(d) → ℝ) : EReal :=
 theorem nonconvexity_def {d : ℕ} (H : Euc(d) → ℝ) :
     nonconvexity H = ⨆ (x : Euc(d)) (y : Euc(d)) (a : Icc (0 : ℝ) 1),
       ((H ((a : ℝ) • x + (1 - (a : ℝ)) • y) - (a : ℝ) * H x -
-        (1 - (a : ℝ)) * H y : ℝ) : EReal) := rfl
+        (1 - (a : ℝ)) * H y : ℝ) : EReal) := by
+  unfold nonconvexity; rfl
 
 /-- `0 ≤ nonconvexity H` for every `H : Euc(d) → ℝ` (attained at $x = y$). -/
 @[simp]
@@ -356,6 +364,7 @@ theorem nonconvexity_nonneg {d : ℕ} (H : Euc(d) → ℝ) : (0 : EReal) ≤ non
 /-- **Convexity outside a ball** $B_M(0)$ (Assumption 4.3.3): for any $x, y \in B_M^c(0)$
 (i.e. $M < \|x\|$ and $M < \|y\|$) and convex combination $\lambda x + (1-\lambda)y$,
 $H(\lambda x + (1-\lambda)y) \le \lambda H(x) + (1-\lambda)H(y)$. -/
+@[expose]
 def ConvexOutsideBall {d : ℕ} (M : ℝ) (H : Euc(d) → ℝ) : Prop :=
   ∀ ⦃x y : Euc(d)⦄, M < ‖x‖ → M < ‖y‖ → ∀ ⦃a b : ℝ⦄, 0 ≤ a → 0 ≤ b → a + b = 1 →
     H (a • x + b • y) ≤ a * H x + b * H y
@@ -439,6 +448,7 @@ theorem inner_sub_nonneg_of_convexOutsideBall {d : ℕ} {M : ℝ} {H : Euc(d) �
 /-- **Superexponentiality with explicit parameters** (`def:superexponential`, `main.tex:529-536`):
 $x^*$ is a global minimizer of $H$, $\rho > 0$, $M_\rho > 0$, and for all $x \in B_{M_\rho}^c(x^*)$
 and $v \in \partial H(x)$, $\langle v, x - x^* \rangle \ge \rho \|x - x^*\|^2$. -/
+@[expose]
 def IsSuperexponentialWith {d : ℕ} (H : Euc(d) → ℝ) (xStar : Euc(d)) (ρ Mρ : ℝ) : Prop :=
   IsMinOn H Set.univ xStar ∧ 0 < ρ ∧ 0 < Mρ ∧
     ∀ x : Euc(d), Mρ < ‖x - xStar‖ → ∀ v ∈ regSubdiff H x,
@@ -452,6 +462,7 @@ theorem isSuperexponentialWith_iff {d : ℕ} {H : Euc(d) → ℝ} {xStar : Euc(d
           ρ * ‖x - xStar‖ ^ 2 ≤ ⟪v, x - xStar⟫ := Iff.rfl
 
 /-- **Superexponentiality** of `H : Euc(d) → ℝ` (`def:superexponential`, `main.tex:529-536`). -/
+@[expose]
 def IsSuperexponential {d : ℕ} (H : Euc(d) → ℝ) : Prop :=
   ∃ xStar ρ Mρ, IsSuperexponentialWith H xStar ρ Mρ
 
@@ -468,6 +479,7 @@ section PotentialAndKernels
 /-- **Proximal subgradient growth envelope** $\phi(s)$ (`ass:phi integrable`, `main.tex:402`):
 $\sup \{ \|p\| \mid p \in \partial G(q), q \in \mathrm{prox}_{t G}(x),
 \|x\| \le s, 0 < t \le t_{\max} \}$. -/
+@[expose]
 def phiBound {d : ℕ} (G : Euc(d) → ℝ) (tmax s : ℝ) : ℝ :=
   sSup {r : ℝ | ∃ (x : Euc(d)) (t : ℝ) (q p : Euc(d)),
     ‖x‖ ≤ s ∧ 0 < t ∧ t ≤ tmax ∧ q ∈ proxSet G t x ∧ p ∈ regSubdiff G q ∧ r = ‖p‖}
@@ -476,7 +488,8 @@ def phiBound {d : ℕ} (G : Euc(d) → ℝ) (tmax s : ℝ) : ℝ :=
 theorem phiBound_def {d : ℕ} (G : Euc(d) → ℝ) (tmax s : ℝ) :
     phiBound G tmax s =
       sSup {r : ℝ | ∃ (x : Euc(d)) (t : ℝ) (q p : Euc(d)),
-        ‖x‖ ≤ s ∧ 0 < t ∧ t ≤ tmax ∧ q ∈ proxSet G t x ∧ p ∈ regSubdiff G q ∧ r = ‖p‖} := rfl
+        ‖x‖ ≤ s ∧ 0 < t ∧ t ≤ tmax ∧ q ∈ proxSet G t x ∧ p ∈ regSubdiff G q ∧ r = ‖p‖} := by
+  unfold phiBound; rfl
 
 /-- `0 ≤ phiBound G tmax s` everywhere. -/
 @[simp]
@@ -497,12 +510,14 @@ theorem phiBound_mono {d : ℕ} {G : Euc(d) → ℝ} {tmax s₁ s₂ : ℝ} (hs 
 
 /-- **DAZ regularized potential** $U^t(x) \coloneqq F(x) + M_G^t(x)$ (`main.tex:270`), reducing
 to $U(x) = F(x) + G(x)$ at $t = 0$. -/
+@[expose]
 def dazPotential {d : ℕ} (F G : Euc(d) → ℝ) (t : ℝ) (x : Euc(d)) : ℝ :=
   F x + moreauEnv G t x
 
 /-- Definitional unfolding of `dazPotential`. -/
 theorem dazPotential_def {d : ℕ} (F G : Euc(d) → ℝ) (t : ℝ) (x : Euc(d)) :
-    dazPotential F G t x = F x + moreauEnv G t x := rfl
+    dazPotential F G t x = F x + moreauEnv G t x := by
+  unfold dazPotential; rfl
 
 /-- At `t ≤ 0`, `dazPotential F G t x = F x + G x` identically. -/
 @[simp]
@@ -521,6 +536,7 @@ theorem antitone_dazPotential {d : ℕ} (F : Euc(d) → ℝ) {G : Euc(d) → ℝ
 /-- **Standing assumptions on the composite potential** $U = F + G$ (§1, `main.tex:68`):
 $F, G : \mathbb{R}^d \to [0, \infty)$ and
 $\int_{\mathbb{R}^d} \exp(-(F(x) + G(x)))\,\mathrm{d}x < \infty$. -/
+@[expose]
 def StandingPotential {d : ℕ} (F G : Euc(d) → ℝ) : Prop :=
   (∀ x : Euc(d), 0 ≤ F x) ∧ (∀ x : Euc(d), 0 ≤ G x) ∧
     Integrable (fun x : Euc(d) ↦ Real.exp (-(F x + G x))) volume
@@ -540,6 +556,7 @@ theorem standingPotential_iff {d : ℕ} {F G : Euc(d) → ℝ} :
    $\int_{\mathbb{R}^d} \phi(\|x\|)^2 \exp(-U^{t_{\max}}(x))\,\mathrm{d}x < \infty$.
 (Note that on $\mathbb{R}^d$, weak convexity implies local Lipschitz continuity and hence local
 boundedness.) -/
+@[expose]
 def RegularAssumptions {d : ℕ} (F G : Euc(d) → ℝ) (ρG M tmax : ℝ) : Prop :=
   (∃ LF : ℝ≥0, (∀ x, HasGradientAt F (gradient F x) x) ∧ LipschitzWith LF (gradient F)) ∧
   (0 < ρG ∧ NonsmoothOptimization.IsWeaklyConvex ρG G) ∧
@@ -560,21 +577,25 @@ theorem regularAssumptions_iff {d : ℕ} {F G : Euc(d) → ℝ} {ρG M tmax : �
           Real.exp (-dazPotential F G tmax x)) volume) := Iff.rfl
 
 /-- Gibbs normalizing constant $Z_U = \int_{\mathbb{R}^d} \exp(-U(y))\,\mathrm{d}y$. -/
+@[expose]
 def gibbsNormalizer {d : ℕ} (U : Euc(d) → ℝ) : ℝ :=
   ∫ y : Euc(d), Real.exp (-U y)
 
 /-- Definitional unfolding of `gibbsNormalizer`. -/
 theorem gibbsNormalizer_def {d : ℕ} (U : Euc(d) → ℝ) :
-    gibbsNormalizer U = ∫ y : Euc(d), Real.exp (-U y) := rfl
+    gibbsNormalizer U = ∫ y : Euc(d), Real.exp (-U y) := by
+  unfold gibbsNormalizer; rfl
 
 /-- Normalized Gibbs probability measure $\pi_U(\mathrm{d}x) \propto \exp(-U(x))\,\mathrm{d}x$
 via `ProbabilityTheory.lebesgueDensityMeasure`. -/
+@[expose]
 def gibbsMeasure {d : ℕ} (U : Euc(d) → ℝ) : Measure (Euc(d)) :=
   ProbabilityTheory.lebesgueDensityMeasure (fun y ↦ Real.exp (-U y))
 
 /-- Definitional unfolding of `gibbsMeasure`. -/
 theorem gibbsMeasure_def {d : ℕ} (U : Euc(d) → ℝ) :
-    gibbsMeasure U = ProbabilityTheory.lebesgueDensityMeasure (fun y ↦ Real.exp (-U y)) := rfl
+    gibbsMeasure U = ProbabilityTheory.lebesgueDensityMeasure (fun y ↦ Real.exp (-U y)) := by
+  unfold gibbsMeasure; rfl
 
 /-- `gibbsMeasure U` is a probability measure whenever `U` is continuous and $\exp(-U)$ is
 integrable. -/
@@ -634,21 +655,25 @@ theorem proxSel_eq_of_proxSet_eq_singleton {d : ℕ} {G : Euc(d) → ℝ} {t : �
 
 /-- **DAZ ULA drift vector field** $x \mapsto \nabla F(x) + \frac{1}{t}(x - \mathrm{prox}_{tG}(x))$
 (`eq:ULA_subroutine`, `main.tex:455`), implemented using `proxSel G t`. -/
+@[expose]
 def dazDrift {d : ℕ} (F G : Euc(d) → ℝ) (t : ℝ) (x : Euc(d)) : Euc(d) :=
   gradient F x + t⁻¹ • (x - proxSel G t x)
 
 /-- Definitional unfolding of `dazDrift`. -/
 theorem dazDrift_def {d : ℕ} (F G : Euc(d) → ℝ) (t : ℝ) (x : Euc(d)) :
-    dazDrift F G t x = gradient F x + t⁻¹ • (x - proxSel G t x) := rfl
+    dazDrift F G t x = gradient F x + t⁻¹ • (x - proxSel G t x) := by
+  unfold dazDrift; rfl
 
 /-- **DAZ ULA Markov transition kernel** $R_\tau$ (`eq:ULA_subroutine`, `main.tex:455, 461`),
 defined via `ProbabilityTheory.ulaKernel`. -/
+@[expose]
 def dazKernel {d : ℕ} (F G : Euc(d) → ℝ) (t τ : ℝ) : Kernel (Euc(d)) (Euc(d)) :=
   ProbabilityTheory.ulaKernel (dazDrift F G t) τ
 
 /-- Definitional unfolding of `dazKernel`. -/
 theorem dazKernel_def {d : ℕ} (F G : Euc(d) → ℝ) (t τ : ℝ) :
-    dazKernel F G t τ = ProbabilityTheory.ulaKernel (dazDrift F G t) τ := rfl
+    dazKernel F G t τ = ProbabilityTheory.ulaKernel (dazDrift F G t) τ := by
+  unfold dazKernel; rfl
 
 /-- `dazKernel F G t τ` is unconditionally a Markov kernel. -/
 instance instIsMarkovKernelDazKernel {d : ℕ} (F G : Euc(d) → ℝ) (t τ : ℝ) :
@@ -659,6 +684,7 @@ instance instIsMarkovKernelDazKernel {d : ℕ} (F G : Euc(d) → ℝ) (t τ : �
 `main.tex:994-996`):
 $$G_T^t(x) \coloneqq -T \log \left( \frac{1}{(2\pi T t)^{d/2}} \int_{\mathbb{R}^d}
   \exp\left(-\frac{G(y)}{T} - \frac{1}{2Tt}\|x - y\|^2\right)\,\mathrm{d}y \right).$$ -/
+@[expose]
 def diffusionPotential {d : ℕ} (G : Euc(d) → ℝ) (t T : ℝ) (x : Euc(d)) : ℝ :=
   -T * Real.log (((2 * Real.pi * T * t) ^ ((d : ℝ) / 2))⁻¹ *
     ∫ y : Euc(d), Real.exp (-G y / T - ‖x - y‖ ^ 2 / (2 * T * t)))
@@ -667,16 +693,19 @@ def diffusionPotential {d : ℕ} (G : Euc(d) → ℝ) (t T : ℝ) (x : Euc(d)) :
 theorem diffusionPotential_def {d : ℕ} (G : Euc(d) → ℝ) (t T : ℝ) (x : Euc(d)) :
     diffusionPotential G t T x =
       -T * Real.log (((2 * Real.pi * T * t) ^ ((d : ℝ) / 2))⁻¹ *
-        ∫ y : Euc(d), Real.exp (-G y / T - ‖x - y‖ ^ 2 / (2 * T * t))) := rfl
+        ∫ y : Euc(d), Real.exp (-G y / T - ‖x - y‖ ^ 2 / (2 * T * t))) := by
+  unfold diffusionPotential; rfl
 
 /-- Normalized Gibbs probability measure $\pi_T^t(\mathrm{d}x) \propto \exp(-G_T^t(x))\,\mathrm{d}x$
 for the annealed diffusion potential (`prop:zero_temp_TV`, `main.tex:1075`). -/
+@[expose]
 def diffusionGibbsMeasure {d : ℕ} (G : Euc(d) → ℝ) (t T : ℝ) : Measure (Euc(d)) :=
   gibbsMeasure (diffusionPotential G t T)
 
 /-- Definitional unfolding of `diffusionGibbsMeasure`. -/
 theorem diffusionGibbsMeasure_def {d : ℕ} (G : Euc(d) → ℝ) (t T : ℝ) :
-    diffusionGibbsMeasure G t T = gibbsMeasure (diffusionPotential G t T) := rfl
+    diffusionGibbsMeasure G t T = gibbsMeasure (diffusionPotential G t T) := by
+  unfold diffusionGibbsMeasure; rfl
 
 end PotentialAndKernels
 

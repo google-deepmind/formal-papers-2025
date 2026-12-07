@@ -12,9 +12,9 @@ module
 
 public import Papers.arxiv_2501_09091.EDF
 public import Papers.arxiv_2501_09091.Laminar
+public import Papers.arxiv_2501_09091.NonDegWitness
 public import Papers.arxiv_2501_09091.Runtime
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Fintype.Prod
 import Mathlib.Data.Fintype.Sum
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.IntervalCases
@@ -35,23 +35,25 @@ This module provides compiling counterexamples under standard Lean axioms (`prop
    - the maximum level `laminarMaxLevel t ρ` can exceed `ρ` (`t = 64, n = 2^64, q = 2`,
      where `ρ = 7` but `laminarMaxLevel 64 7 = 10 > 7`);
    - existence fails even for an unguessed job trapped into a length-1 level-1 interval
-     (`Fin 8`, `m = 2, q = 2, T = 4`);
-   - uniqueness fails under Section 3.2's literal cumulative guess sets: boundary-slot jobs
-     in `G^(1)` trap `Prop1Job.star ∈ J_top^(0)` into a single level-2 interval where it remains
-     flexible, placing `Prop1Job.star ∈ J_top^(0) ∩ J_top^(2)` (`m = 3, q = 2, T = 2^20`).
+     (`Fin 8`, `m = 2, q = 2, T = 4`, with terminated level-0 guess set `{0, 1, 2, 3, 5, 6, 7}`);
+   - uniqueness fails under Section 3.2's literal cumulative guess sets: with terminated
+     guess sets `prop1Guess 0..2`, boundary jobs in `G^(1)` trap
+     `Prop1Job.star ∈ J_top^(0)` into a single level-2 interval where it remains flexible,
+     placing `Prop1Job.star ∈ J_top^(0) ∩ J_top^(2)` (`m = 3, q = 2, T = 2^20`).
 2. **Lemma 7 (`lemma:waste`, `main.tex:724-728`)** — `lemma_waste_literal_false`:
-   a concrete 2-job top chain on meta-interval `[0, 2)` inside `[0, 128)` (`m = 2, q = 2, n = 128`)
-   whose chain length `2` is strictly below Section 3.2's threshold `4`, satisfies all
-   meta-interval and pending-job hypotheses, yet has an idle machine on both slots of `[0, 2)`
-   (`2 > 2 * (1 / 2) / (2 * log₂ 128)`).
+   extracted directly from the `130560`-job strict partial order `NonDegJob` (`m = 4, q = 4`,
+   `T = 2^15 = 32768`, `ρ = 7`, `L₁ = 256`, `L₂ = 2`) with terminated Section 3.2 guess sets
+   `nonDegGuess 0` and `nonDegGuess 1` (checked against the exact real threshold
+   `ε * T / (m * 2^⌈log₂ log₂ n⌉) = 64`): on the verified level-2 meta-interval `Î = [2, 510)`,
+   every slot has a pending non-degenerate top job, yet EDF leaves an idle machine on `60` slots
+   (`60 > |Î| * ε / (m * log₂ n)`).
 3. **Lemma 8 (`lem:non-deg`, `main.tex:761-763`)** — `lemma_non_deg_literal_false`:
-   a concrete strict partial order `NonDegJob` (`m = 5, q = 4, T = 2^15 = 32768`,
-   `n = 114688`, `ρ = 7`, `B = 128`, `L = 256`) consisting of a disconnected full spine chain
-   `fullSpine` (setting `optMakespan = 32768`) plus `32` pairwise incomparable 4-interval blocks
-   `(blkSpine, blkV, blkC, blkU)`. Every chain in `J_top` has length `≤ 101 < 102.4` (strictly
-   below Section 3.2's level-0 threshold), every job in `J_top` is non-degenerate, yet `edfRun`
-   discards at least `6336` non-degenerate jobs in `J_top`, strictly exceeding Lemma 8's claimed
-   bound `5 * 32768 * (2 * (1/4) / (log₂ n)^2 + (1/4) / log₂ n) < 2880`.
+   on `NonDegJob` (`m = 4, q = 4, T = 32768, n = 130560, ρ = 7`, descending from `J_top^(0)`
+   with a 1-level gap to level-2 partition `P` of segment length `L₂ = 2` where `J_top^(1) = ∅`),
+   every chain in `J_top` has length `≤ 61 < 64 = ε * T / (m * 2^⌈log₂ log₂ n⌉)`, every job in
+   `J_top` is non-degenerate, yet `edfRun` discards at least `3776` non-degenerate jobs in
+   `J_top` (purely from `blkU` blocked behind the length-60 chains `blkC`), strictly exceeding
+   Lemma 8's claimed bound `4 * 32768 * (2 * (1/4) / (log₂ n)^2 + (1/4) / log₂ n) < 2304`.
 4. **Theorem 1 vs Lemma 1 runtime exponent (`main.tex:916-918` vs `main.tex:406-416`)** —
    `algorithm_branches_exceed_theorem_exponent`: for every `m ≥ 1, q ≥ 1` and constant `C : ℕ`,
    Section 2's single-node branching count `(1 + n * T)^(paramK m q n)` (and `solveFixedTWork`)
@@ -62,10 +64,9 @@ See `Laminar.lean` (`laminarNumLevels_literal_counterexample`) for the fifth not
 
 ## Main definitions
 
-* `literalIsFlexible`, `literalJTop`: literal Section 3.2 flexibility and level-`ℓ` top-job sets.
-* `Prop1Job`, `prop1Prec`: concrete strict partial order refuting uniqueness in Proposition 1.
-* `wastePrec`: concrete 2-job top chain refuting literal Lemma 7.
-* `NonDegJob`, `nonDegPrec`: concrete strict partial order refuting literal Lemma 8.
+* `Prop1Job`, `prop1Prec`, `prop1Opt`, `prop1Guess`: concrete strict partial order refuting
+  uniqueness in literal Proposition 1 (reusing `literalIsFlexible`, `literalJTop`, and
+  `NonDegJob` / `nonDeg_witness_props` from `NonDegWitness.lean`).
 
 ## Main results
 
@@ -82,47 +83,9 @@ namespace Papers.arxiv_2501_09091
 
 open Finset Cslib.Algorithms.Lean.Scheduling.Precedence
 
-/-! ### Helper: exact `Real.logb 2 (2 ^ k)` evaluation -/
-
-private theorem real_logb_two_pow (k : ℕ) : Real.logb 2 ((2 ^ k : ℕ) : ℝ) = (k : ℝ) := by
-  push_cast
-  exact (Real.logb_pow (b := 2) (x := 2) (k := k)).trans (by
-    rw [Real.logb_self_eq_one (by norm_num : (1 : ℝ) < 2), mul_one])
-
 /-! ### 1. Counterexample to literal Proposition 1 (`prop:unique`, `main.tex:489-515`) -/
 
 section Prop1Counterexample
-
-/-- Literal Section 3.2 flexibility (`main.tex:493-498`): relative to cumulative guess sets
-`G_prev` (levels `< ℓ`) and `G_cum` (levels `≤ ℓ`), job `j` is flexible at level `ℓ` inside
-`I = laminarInterval t ρ ℓ i` iff `|I| > 1`, `j` is forced into `I` by `G_prev`, `j ∉ G_cum`,
-and `j` is not forced into any single level-`(ℓ+1)` subinterval by `G_cum`. -/
-@[expose] def literalIsFlexible {J : Type*} (prec : J → J → Prop)
-    [DecidableRel prec] (t ρ ℓ : ℕ) (G_prev G_cum : Finset J) (sOpt : J → ℕ) (j : J) : Prop :=
-  1 < laminarLevelLen t ρ ℓ ∧
-  j ∉ G_cum ∧
-  (∃ i < 2 ^ t / laminarLevelLen t ρ ℓ,
-    isForcedInto prec ⟨0, 2 ^ t⟩ G_prev sOpt j (laminarInterval t ρ ℓ i)) ∧
-  (∀ i' < 2 ^ t / laminarLevelLen t ρ (ℓ + 1),
-    ¬ isForcedInto prec ⟨0, 2 ^ t⟩ G_cum sOpt j (laminarInterval t ρ (ℓ + 1) i'))
-
-/-- Literal Section 3.2 `J_top^(ℓ)` (`main.tex:509-511`) given per-level guess sets
-`G : ℕ → Finset J`. -/
-noncomputable def literalJTop {J : Type*} [Fintype J] [DecidableEq J] (prec : J → J → Prop)
-    [DecidableRel prec] (t ρ : ℕ) (G : ℕ → Finset J) (sOpt : J → ℕ) (ℓ : ℕ) : Finset J := by
-  classical
-  exact Finset.univ.filter fun j =>
-    literalIsFlexible prec t ρ ℓ ((Finset.range ℓ).biUnion G) ((Finset.range (ℓ + 1)).biUnion G)
-      sOpt j
-
-private theorem mem_literalJTop {J : Type*} [Fintype J] [DecidableEq J] {prec : J → J → Prop}
-    [DecidableRel prec] {t ρ : ℕ} {G : ℕ → Finset J} {sOpt : J → ℕ} {ℓ : ℕ} {j : J} :
-    j ∈ literalJTop prec t ρ G sOpt ℓ ↔
-      literalIsFlexible prec t ρ ℓ ((Finset.range ℓ).biUnion G) ((Finset.range (ℓ + 1)).biUnion G)
-        sOpt j := by
-  classical
-  unfold literalJTop
-  simp
 
 /-- Small 8-job DAG on `Fin 8` witnessing failure of existence in literal Proposition 1
 (even for unguessed job `4`). -/
@@ -187,19 +150,29 @@ instance instDecidableRelProp1Prec : DecidableRel prop1Prec := fun x y => by
   | .cR i => 16640 + i.val
   | .star => 16385
 
-/-- Boolean decision predicate for `prop1Guess`. -/
+/-- Boolean decision predicate for `prop1Guess` (pairwise disjoint per-level guesses). -/
 @[expose] def prop1GuessBool (ℓ : ℕ) (j : Prop1Job) : Bool :=
   match ℓ, j with
   | 0, .c0 i => decide (i.val % 16384 = 0 ∨ i.val % 16384 = 16383)
-  | 1, .c0 i => decide (i.val % 256 = 0 ∨ i.val % 256 = 255)
+  | 1, .c0 i => decide ((i.val % 256 = 0 ∨ i.val % 256 = 255) ∧
+      ¬ (i.val % 16384 = 0 ∨ i.val % 16384 = 16383))
   | 1, .cL i => decide (i.val = 0 ∨ i.val = 43 ∨ i.val = 44 ∨ i.val = 299)
   | 1, .cR i => decide (i.val = 0 ∨ i.val = 255 ∨ i.val = 256 ∨ i.val = 299)
-  | 2, .c0 i => decide (i.val % 4 = 0 ∨ i.val % 4 = 3)
+  | 2, .c0 i => decide ((i.val % 4 = 0 ∨ i.val % 4 = 3) ∧
+      ¬ (i.val % 256 = 0 ∨ i.val % 256 = 255))
+  | 2, .cL i => decide ((i.val % 4 = 0 ∨ i.val % 4 = 3) ∧
+      ¬ (i.val = 0 ∨ i.val = 43 ∨ i.val = 44 ∨ i.val = 299))
+  | 2, .cR i => decide ((i.val % 4 = 0 ∨ i.val % 4 = 3) ∧
+      ¬ (i.val = 0 ∨ i.val = 255 ∨ i.val = 256 ∨ i.val = 299))
   | _, _ => false
 
 /-- Exact level-`ℓ` guess sets produced by Section 3.2's chain-breaking procedure on `Prop1Job`. -/
 def prop1Guess (ℓ : ℕ) : Finset Prop1Job :=
   Finset.univ.filter fun j => prop1GuessBool ℓ j = true
+
+private theorem mem_prop1Guess {ℓ : ℕ} {j : Prop1Job} :
+    j ∈ prop1Guess ℓ ↔ prop1GuessBool ℓ j = true := by
+  simp [prop1Guess]
 
 private theorem isStrictOrder_prop1Prec : IsStrictOrder Prop1Job prop1Prec where
   irrefl x := by cases x <;> simp [prop1Prec]
@@ -288,25 +261,33 @@ private theorem isFeasible_prop1Opt :
 /-- **Disproof of literal Proposition 1 (`prop:unique`, `main.tex:512-515`)**:
 1. The upper level bound `ρ` in `{0, ..., ρ}` can be strictly exceeded
    (`laminarMaxLevel 64 7 = 10 > 7 = laminarRho (2^64) 2`).
-2. Existence fails on a concrete 8-job DAG (`m = 2, q = 2, T = 4`): even the unguessed job
-   `4 : Fin 8` belongs to `literalJTop ℓ` for NO level `ℓ : ℕ`.
+2. Existence fails on a concrete 8-job DAG (`m = 2, q = 2, T = 4`, `optMakespan = 4`): with
+   terminated level-0 guess set `{0, 1, 2, 3, 5, 6, 7}`, zero flexible jobs remain at any level
+   (`literalJTop ... ℓ = ∅` for all `ℓ`), so the unguessed job `4 : Fin 8` belongs to
+   `literalJTop ℓ` for NO level `ℓ : ℕ`.
 3. Uniqueness fails on the transitive strict partial order `Prop1Job` (`m = 3, q = 2, T = 2^20`,
-   `n = 2^20 + 601`, `laminarRho n 2 = 6`): under Section 3.2's literal cumulative guess sets
-   `prop1Guess`, boundary jobs `cL 299 ∈ prop1Guess 1` (slot `16383`) and `cR 0 ∈ prop1Guess 1`
-   (slot `16640`) trap `Prop1Job.star` into level-2 interval `[16384, 16640)`, placing
-   `Prop1Job.star ∈ literalJTop 0 ∩ literalJTop 2`. -/
+   `n = 2^20 + 601`, `laminarRho n 2 = 6`, `⌈log₂ log₂ n⌉ = 5`): with terminated level-`0..2`
+   guess sets `prop1Guess` (every flexible chain at levels `0..2` has length `≤ 1`, strictly
+   below `ε * L_ℓ / (m * 2^⌈log₂ log₂ n⌉)`), boundary jobs `cL 299 ∈ prop1Guess 1` (slot `16383`)
+   and `cR 0 ∈ prop1Guess 1` (slot `16640`) trap `Prop1Job.star` into level-2 interval
+   `[16384, 16640)`, placing `Prop1Job.star ∈ literalJTop 0 ∩ literalJTop 2`. -/
 theorem prop_unique_literal_false :
     (laminarRho (2 ^ 64) 2 < laminarMaxLevel 64 (laminarRho (2 ^ 64) 2)) ∧
     (IsStrictOrder (Fin 8) prop1ExistPrec ∧
+      optMakespan 2 prop1ExistPrec = 4 ∧
       laminarRho 8 2 = 3 ∧
-      let G0 : ℕ → Finset (Fin 8) := fun ℓ => if ℓ = 0 then {0, 1, 2, 3} else ∅
+      let G0 : ℕ → Finset (Fin 8) := fun ℓ => if ℓ = 0 then {0, 1, 2, 3, 5, 6, 7} else ∅
       let s0 : Fin 8 → ℕ := ![0, 1, 2, 3, 1, 0, 2, 3]
       IsFeasible 2 prop1ExistPrec unitProc s0 ∧
       (4 : Fin 8) ∉ G0 0 ∧
-      ∀ ℓ : ℕ, (4 : Fin 8) ∉ literalJTop prop1ExistPrec 2 3 G0 s0 ℓ) ∧
+      ∀ ℓ : ℕ, literalJTop prop1ExistPrec 2 3 G0 s0 ℓ = ∅) ∧
     (IsStrictOrder Prop1Job prop1Prec ∧
       optMakespan 3 prop1Prec = 2 ^ 20 ∧
       laminarRho (Fintype.card Prop1Job) 2 = 6 ∧
+      (∀ ℓ < 3, ∀ c : List Prop1Job, c.IsChain prop1Prec →
+        (∀ z ∈ c, z ∈ literalJTop prop1Prec 20 6 prop1Guess prop1Opt ℓ) →
+        (c.length : ℝ) < ((1 : ℝ) / 2) * (laminarLevelLen 20 6 ℓ : ℝ) /
+          (3 * ((2 ^ Nat.ceil (Real.logb 2 (Real.logb 2 (Fintype.card Prop1Job : ℝ))) : ℕ) : ℝ))) ∧
       Prop1Job.star ∈ literalJTop prop1Prec 20 6 prop1Guess prop1Opt 0 ∧
       Prop1Job.star ∈ literalJTop prop1Prec 20 6 prop1Guess prop1Opt 2) := by
   refine ⟨?_, ?_, ?_⟩
@@ -324,9 +305,6 @@ theorem prop_unique_literal_false :
         rw [h8, real_logb_two_pow 3]; norm_num
       · have h8 : ((8 : ℕ) : ℝ) = ((2 ^ 3 : ℕ) : ℝ) := by norm_num
         rw [h8, real_logb_two_pow 3]; norm_num
-    refine ⟨hord8, hrho8, ?_⟩
-    dsimp only
-    let G0 : ℕ → Finset (Fin 8) := fun ℓ => if ℓ = 0 then {0, 1, 2, 3} else ∅
     let s0 : Fin 8 → ℕ := ![0, 1, 2, 3, 1, 0, 2, 3]
     have hs0 : IsFeasible 2 prop1ExistPrec unitProc s0 := by
       rw [isFeasible_unit_iff]
@@ -339,17 +317,43 @@ theorem prop_unique_literal_false :
           fin_cases j <;> simp [s0] <;> omega
         rw [hemp, Finset.card_empty]
         exact Nat.zero_le 2
-    refine ⟨hs0, by decide, fun ℓ hmem => ?_⟩
+    have hopt8 : optMakespan 2 prop1ExistPrec = 4 := by
+      have hmk_le : makespan unitProc s0 ≤ 4 := by
+        rw [makespan_unit_le_iff]
+        intro j; fin_cases j <;> simp [s0]
+      have hle := (optMakespan_le hs0).trans hmk_le
+      have hge : 4 ≤ optMakespan 2 prop1ExistPrec := by
+        obtain ⟨s, hs, _⟩ := exists_optMakespan (m := 2) (by omega) hord8
+        have hprec := (isFeasible_unit_iff.mp hs).1
+        have h01 : s 0 + 1 ≤ s 1 := hprec 0 1 (by decide)
+        have h12 : s 1 + 1 ≤ s 2 := hprec 1 2 (by decide)
+        have h23 : s 2 + 1 ≤ s 3 := hprec 2 3 (by decide)
+        have hfin := le_makespan_unit s 3
+        omega
+      exact le_antisymm hle hge
+    refine ⟨hord8, hopt8, hrho8, ?_⟩
+    dsimp only
+    refine ⟨hs0, by decide, fun ℓ => ?_⟩
+    rw [Finset.eq_empty_iff_forall_notMem]
+    intro j hmem
     have hflex := mem_literalJTop.mp hmem
     cases ℓ with
     | zero =>
+      have hj4 : j = 4 := by
+        have hng := hflex.2.1
+        simp only [Nat.zero_add, Finset.range_one, Finset.singleton_biUnion, ↓reduceIte,
+          Finset.mem_insert, Finset.mem_singleton] at hng
+        fin_cases j <;> simp_all
+      subst hj4
       have hnot := hflex.2.2.2 1 (by decide)
       apply hnot
       have hI1 : laminarInterval 2 3 1 1 = ⟨1, 2⟩ := by
         have hlen : laminarLevelLen 2 3 1 = 1 := by decide
         ext <;> simp only [laminarInterval_lo, laminarInterval_hi, hlen]
       rw [hI1]
-      have hGcum : (Finset.range 1).biUnion G0 = {0, 1, 2, 3} := by simp [G0]
+      have hGcum : (Finset.range 1).biUnion
+          (fun ℓ : ℕ => if ℓ = 0 then ({0, 1, 2, 3, 5, 6, 7} : Finset (Fin 8)) else ∅) =
+          {0, 1, 2, 3, 5, 6, 7} := by simp
       rw [hGcum]
       refine ⟨by dsimp; omega, ?_, ?_⟩
       · exact le_earliestSlot_iff.mpr (Or.inr ⟨0, by decide, by decide, by simp⟩)
@@ -363,32 +367,48 @@ theorem prop_unique_literal_false :
   · have hcard : Fintype.card Prop1Job = 2 ^ 20 + 601 := by
       rw [Fintype.card_congr prop1JobEquiv]
       simp [Fintype.card_sum, Fintype.card_fin]
+    have hlog_gt20 : (20 : ℝ) < Real.logb 2 ((2 ^ 20 + 601 : ℕ) : ℝ) := by
+      have hgt : ((2 ^ 20 : ℕ) : ℝ) < ((2 ^ 20 + 601 : ℕ) : ℝ) := by norm_num
+      have h20 : (20 : ℝ) = Real.logb 2 ((2 ^ 20 : ℕ) : ℝ) := by
+        rw [real_logb_two_pow]; norm_num
+      rw [h20]; exact Real.logb_lt_logb (by norm_num) (by positivity) hgt
+    have hlog_le21 : Real.logb 2 ((2 ^ 20 + 601 : ℕ) : ℝ) ≤ (21 : ℝ) := by
+      have hlt : ((2 ^ 20 + 601 : ℕ) : ℝ) ≤ ((2 ^ 21 : ℕ) : ℝ) := by norm_num
+      have h21 : Real.logb 2 ((2 ^ 21 : ℕ) : ℝ) = (21 : ℝ) := by
+        rw [real_logb_two_pow]; norm_num
+      rw [← h21]; exact Real.logb_le_logb_of_le (by norm_num) (by positivity) hlt
     have hrho20 : laminarRho (Fintype.card Prop1Job) 2 = 6 := by
       rw [hcard]
       refine laminarRho_eq_of_bounds (by omega) ?_ ?_
-      · have hgt : ((2 ^ 20 : ℕ) : ℝ) < ((2 ^ 20 + 601 : ℕ) : ℝ) := by norm_num
-        have h20 : (20 : ℝ) = Real.logb 2 ((2 ^ 20 : ℕ) : ℝ) := by
-          rw [real_logb_two_pow]; norm_num
-        have hlog : (20 : ℝ) < Real.logb 2 ((2 ^ 20 + 601 : ℕ) : ℝ) := by
-          rw [h20]; exact Real.logb_lt_logb (by norm_num) (by positivity) hgt
-        norm_num at hlog ⊢; linarith
-      · have hlt : ((2 ^ 20 + 601 : ℕ) : ℝ) ≤ ((2 ^ 21 : ℕ) : ℝ) := by norm_num
-        have h21 : Real.logb 2 ((2 ^ 21 : ℕ) : ℝ) = (21 : ℝ) := by
-          rw [real_logb_two_pow]; norm_num
-        have hlog : Real.logb 2 ((2 ^ 20 + 601 : ℕ) : ℝ) ≤ (21 : ℝ) := by
-          rw [← h21]; exact Real.logb_le_logb_of_le (by norm_num) (by positivity) hlt
-        norm_num at hlog ⊢; linarith
-    refine ⟨isStrictOrder_prop1Prec, isFeasible_prop1Opt.2, hrho20, ?_, ?_⟩
-    · rw [mem_literalJTop]
+      · norm_num at hlog_gt20 ⊢; linarith
+      · norm_num at hlog_le21 ⊢; linarith
+    have hceil5 : Nat.ceil (Real.logb 2 (Real.logb 2 (Fintype.card Prop1Job : ℝ))) = 5 := by
+      rw [hcard, Nat.ceil_eq_iff (by norm_num)]
+      have h16 : (4 : ℝ) = Real.logb 2 ((2 ^ 4 : ℕ) : ℝ) := by rw [real_logb_two_pow]; norm_num
+      have h32 : Real.logb 2 ((2 ^ 5 : ℕ) : ℝ) = (5 : ℝ) := by rw [real_logb_two_pow]; norm_num
+      have hgt16 : ((2 ^ 4 : ℕ) : ℝ) < Real.logb 2 ((2 ^ 20 + 601 : ℕ) : ℝ) := by
+        rw [show ((2 ^ 4 : ℕ) : ℝ) = 16 by norm_num]; exact lt_trans (by norm_num) hlog_gt20
+      have hle32 : Real.logb 2 ((2 ^ 20 + 601 : ℕ) : ℝ) ≤ ((2 ^ 5 : ℕ) : ℝ) := by
+        rw [show ((2 ^ 5 : ℕ) : ℝ) = 32 by norm_num]; linarith
+      refine ⟨?_, ?_⟩
+      · have h := Real.logb_lt_logb (b := 2) (by norm_num) (by positivity) hgt16
+        rw [← h16] at h; norm_num; exact h
+      · have h := Real.logb_le_logb_of_le (b := 2) (by norm_num) (by linarith) hle32
+        rw [h32] at h; norm_num; exact h
+    have hlen0 : laminarLevelLen 20 6 0 = 2 ^ 20 := by decide
+    have hlen1 : laminarLevelLen 20 6 1 = 16384 := by decide
+    have hlen2 : laminarLevelLen 20 6 2 = 256 := by decide
+    have hlen3 : laminarLevelLen 20 6 3 = 4 := by decide
+    have hstar0 : Prop1Job.star ∈ literalJTop prop1Prec 20 6 prop1Guess prop1Opt 0 := by
+      rw [mem_literalJTop]
       have hG0 : (Finset.range 1).biUnion prop1Guess = prop1Guess 0 := by simp
       have hGprev0 : (Finset.range 0).biUnion prop1Guess = ∅ := by simp
-      refine ⟨by decide, ?_, ?_, ?_⟩
-      · rw [hG0]; simp [prop1Guess, prop1GuessBool]
-      · refine ⟨0, by decide, ?_⟩
+      refine ⟨by rw [hlen0]; omega, ?_, ?_, ?_⟩
+      · rw [hG0, mem_prop1Guess]; simp [prop1GuessBool]
+      · refine ⟨0, by rw [hlen0]; omega, ?_⟩
         rw [hGprev0]
         have hI0 : laminarInterval 20 6 0 0 = ⟨0, 2 ^ 20⟩ := by
-          have hlen : laminarLevelLen 20 6 0 = 2 ^ 20 := by decide
-          ext <;> simp only [laminarInterval_lo, laminarInterval_hi, hlen] <;> omega
+          ext <;> simp only [laminarInterval_lo, laminarInterval_hi, hlen0] <;> omega
         rw [hI0]
         exact ⟨by positivity, Nat.zero_le _, latestSlot_le_iff.mpr (Or.inl le_rfl)⟩
       · intro i' _ hforced
@@ -398,44 +418,43 @@ theorem prop_unique_literal_false :
           refine ⟨Nat.zero_le 1, fun g hg hprec => ?_⟩
           cases g with
           | c0 a => have ha : a.val = 0 := hprec; simp [prop1Opt, ha]
-          | cL _ => simp [prop1Guess, prop1GuessBool] at hg
-          | cR _ => simp [prop1Guess, prop1GuessBool] at hg
+          | cL _ => rw [mem_prop1Guess] at hg; simp [prop1GuessBool] at hg
+          | cR _ => rw [mem_prop1Guess] at hg; simp [prop1GuessBool] at hg
           | star => simp [prop1Prec] at hprec
         have hlate : 32767 ≤ latestSlot prop1Prec ⟨0, 2 ^ 20⟩ (prop1Guess 0) prop1Opt .star := by
           rw [le_latestSlot_iff]
           refine ⟨by norm_num, fun g hg hprec => ?_⟩
           cases g with
           | c0 b => have hb : 32767 ≤ b.val := hprec; simpa [prop1Opt] using hb
-          | cL _ => simp [prop1Guess, prop1GuessBool] at hg
-          | cR _ => simp [prop1Guess, prop1GuessBool] at hg
+          | cL _ => rw [mem_prop1Guess] at hg; simp [prop1GuessBool] at hg
+          | cR _ => rw [mem_prop1Guess] at hg; simp [prop1GuessBool] at hg
           | star => simp [prop1Prec] at hprec
-        have hlen1 : laminarLevelLen 20 6 1 = 16384 := by decide
         have hlo : i' * 16384 ≤ 1 := by
           have := hforced.2.1; rw [laminarInterval_lo, hlen1] at this; omega
         have hhi : 32767 ≤ (i' + 1) * 16384 := by
           have := hforced.2.2; rw [laminarInterval_hi, hlen1] at this; omega
         omega
-    · rw [mem_literalJTop]
-      have hlen2 : laminarLevelLen 20 6 2 = 256 := by decide
-      have hlen3 : laminarLevelLen 20 6 3 = 4 := by decide
-      refine ⟨by omega, ?_, ?_, ?_⟩
+    have hstar2 : Prop1Job.star ∈ literalJTop prop1Prec 20 6 prop1Guess prop1Opt 2 := by
+      rw [mem_literalJTop]
+      refine ⟨by rw [hlen2]; omega, ?_, ?_, ?_⟩
       · intro hmem
         obtain ⟨ℓ, hℓ, hstar⟩ := Finset.mem_biUnion.mp hmem
         have hlt3 : ℓ < 3 := Finset.mem_range.mp hℓ
-        interval_cases ℓ <;> simp [prop1Guess, prop1GuessBool] at hstar
-      · refine ⟨64, by decide, ?_⟩
+        rw [mem_prop1Guess] at hstar
+        interval_cases ℓ <;> simp [prop1GuessBool] at hstar
+      · refine ⟨64, by rw [hlen2]; omega, ?_⟩
         have hI2 : laminarInterval 20 6 2 64 = ⟨16384, 16640⟩ := by
           ext <;> simp only [laminarInterval_lo, laminarInterval_hi, hlen2]
         rw [hI2]
         refine ⟨by dsimp; omega, ?_, ?_⟩
         · refine le_earliestSlot_iff.mpr (Or.inr ⟨.cL ⟨299, by omega⟩, ?_, by simp [prop1Prec],
             by simp [prop1Opt]⟩)
-          exact Finset.mem_biUnion.mpr
-            ⟨1, Finset.mem_range.mpr (by omega), by simp [prop1Guess, prop1GuessBool]⟩
+          exact Finset.mem_biUnion.mpr ⟨1, Finset.mem_range.mpr (by omega),
+            mem_prop1Guess.mpr (by simp [prop1GuessBool])⟩
         · refine latestSlot_le_iff.mpr (Or.inr ⟨.cR ⟨0, by omega⟩, ?_, by simp [prop1Prec],
             by simp [prop1Opt]⟩)
-          exact Finset.mem_biUnion.mpr
-            ⟨1, Finset.mem_range.mpr (by omega), by simp [prop1Guess, prop1GuessBool]⟩
+          exact Finset.mem_biUnion.mpr ⟨1, Finset.mem_range.mpr (by omega),
+            mem_prop1Guess.mpr (by simp [prop1GuessBool])⟩
       · intro i' _ hforced
         have hearl : earliestSlot prop1Prec ⟨0, 2 ^ 20⟩
             ((Finset.range (2 + 1)).biUnion prop1Guess) prop1Opt .star ≤ 16384 := by
@@ -460,955 +479,739 @@ theorem prop_unique_literal_false :
         have hhi : 16640 ≤ (i' + 1) * 4 := by
           have := hforced.2.2; rw [laminarInterval_hi, hlen3] at this; omega
         omega
+    -- Every flexible job at levels 0..2 can only be `Prop1Job.star` (and none at level 1).
+    have honly_star : ∀ ℓ < 3, ∀ j,
+        j ∈ literalJTop prop1Prec 20 6 prop1Guess prop1Opt ℓ → j = .star := by
+      have hc0_in0 : ∀ i : Fin (2 ^ 20), i.val % 16384 = 0 ∨ i.val % 16384 = 16383 →
+          Prop1Job.c0 i ∈ (Finset.range 1).biUnion prop1Guess := fun i hi =>
+        Finset.mem_biUnion.mpr ⟨0, Finset.mem_range.mpr (by omega),
+          mem_prop1Guess.mpr (by simp only [prop1GuessBool, decide_eq_true_eq]; exact hi)⟩
+      have hc0_in1 : ∀ i : Fin (2 ^ 20), i.val % 256 = 0 ∨ i.val % 256 = 255 →
+          Prop1Job.c0 i ∈ (Finset.range 2).biUnion prop1Guess := by
+        intro i hi
+        by_cases h0 : i.val % 16384 = 0 ∨ i.val % 16384 = 16383
+        · exact Finset.mem_biUnion.mpr ⟨0, Finset.mem_range.mpr (by omega),
+            mem_prop1Guess.mpr (by simp only [prop1GuessBool, decide_eq_true_eq]; exact h0)⟩
+        · exact Finset.mem_biUnion.mpr ⟨1, Finset.mem_range.mpr (by omega),
+            mem_prop1Guess.mpr (by simp only [prop1GuessBool, decide_eq_true_eq]; exact ⟨hi, h0⟩)⟩
+      have hc0_in2 : ∀ i : Fin (2 ^ 20), i.val % 4 = 0 ∨ i.val % 4 = 3 →
+          Prop1Job.c0 i ∈ (Finset.range 3).biUnion prop1Guess := by
+        intro i hi
+        by_cases h1 : i.val % 256 = 0 ∨ i.val % 256 = 255
+        · obtain ⟨k, hk, hkg⟩ := Finset.mem_biUnion.mp (hc0_in1 i h1)
+          exact Finset.mem_biUnion.mpr
+            ⟨k, Finset.mem_range.mpr (by have := Finset.mem_range.mp hk; omega), hkg⟩
+        · exact Finset.mem_biUnion.mpr ⟨2, Finset.mem_range.mpr (by omega),
+            mem_prop1Guess.mpr (by simp only [prop1GuessBool, decide_eq_true_eq]; exact ⟨hi, h1⟩)⟩
+      have hcL_in1 : ∀ i : Fin 300, i.val = 0 ∨ i.val = 43 ∨ i.val = 44 ∨ i.val = 299 →
+          Prop1Job.cL i ∈ (Finset.range 2).biUnion prop1Guess := fun i hi =>
+        Finset.mem_biUnion.mpr ⟨1, Finset.mem_range.mpr (by omega),
+          mem_prop1Guess.mpr (by simp only [prop1GuessBool, decide_eq_true_eq]; exact hi)⟩
+      have hcR_in1 : ∀ i : Fin 300, i.val = 0 ∨ i.val = 255 ∨ i.val = 256 ∨ i.val = 299 →
+          Prop1Job.cR i ∈ (Finset.range 2).biUnion prop1Guess := fun i hi =>
+        Finset.mem_biUnion.mpr ⟨1, Finset.mem_range.mpr (by omega),
+          mem_prop1Guess.mpr (by simp only [prop1GuessBool, decide_eq_true_eq]; exact hi)⟩
+      have hcL_in2 : ∀ i : Fin 300, i.val % 4 = 0 ∨ i.val % 4 = 3 →
+          Prop1Job.cL i ∈ (Finset.range 3).biUnion prop1Guess := by
+        intro i hi
+        by_cases h1 : i.val = 0 ∨ i.val = 43 ∨ i.val = 44 ∨ i.val = 299
+        · obtain ⟨k, hk, hkg⟩ := Finset.mem_biUnion.mp (hcL_in1 i h1)
+          exact Finset.mem_biUnion.mpr
+            ⟨k, Finset.mem_range.mpr (by have := Finset.mem_range.mp hk; omega), hkg⟩
+        · exact Finset.mem_biUnion.mpr ⟨2, Finset.mem_range.mpr (by omega),
+            mem_prop1Guess.mpr (by simp only [prop1GuessBool, decide_eq_true_eq]; exact ⟨hi, h1⟩)⟩
+      have hcR_in2 : ∀ i : Fin 300, i.val % 4 = 0 ∨ i.val % 4 = 3 →
+          Prop1Job.cR i ∈ (Finset.range 3).biUnion prop1Guess := by
+        intro i hi
+        by_cases h1 : i.val = 0 ∨ i.val = 255 ∨ i.val = 256 ∨ i.val = 299
+        · obtain ⟨k, hk, hkg⟩ := Finset.mem_biUnion.mp (hcR_in1 i h1)
+          exact Finset.mem_biUnion.mpr
+            ⟨k, Finset.mem_range.mpr (by have := Finset.mem_range.mp hk; omega), hkg⟩
+        · exact Finset.mem_biUnion.mpr ⟨2, Finset.mem_range.mpr (by omega),
+            mem_prop1Guess.mpr (by simp only [prop1GuessBool, decide_eq_true_eq]; exact ⟨hi, h1⟩)⟩
+      intro ℓ hℓ j hmem
+      have hflex := mem_literalJTop.mp hmem
+      have hI1 : ∀ i, laminarInterval 20 6 1 i = ⟨i * 16384, (i + 1) * 16384⟩ := fun i => by
+        ext <;> simp only [laminarInterval_lo, laminarInterval_hi, hlen1]
+      have hI2 : ∀ i, laminarInterval 20 6 2 i = ⟨i * 256, (i + 1) * 256⟩ := fun i => by
+        ext <;> simp only [laminarInterval_lo, laminarInterval_hi, hlen2]
+      have hI3 : ∀ i, laminarInterval 20 6 3 i = ⟨i * 4, (i + 1) * 4⟩ := fun i => by
+        ext <;> simp only [laminarInterval_lo, laminarInterval_hi, hlen3]
+      interval_cases ℓ
+      · cases j with
+        | c0 i =>
+          by_cases hmod : i.val % 16384 = 0 ∨ i.val % 16384 = 16383
+          · exact absurd (hc0_in0 i hmod) hflex.2.1
+          · exfalso
+            refine hflex.2.2.2 (i.val / 16384) (by have := i.isLt; rw [hlen1]; omega) ?_
+            rw [hI1]
+            refine ⟨by dsimp; omega, ?_, ?_⟩
+            · exact le_earliestSlot_iff.mpr (Or.inr ⟨.c0 ⟨i.val / 16384 * 16384, by omega⟩,
+                hc0_in0 _ (Or.inl (by dsimp; omega)), by simp [prop1Prec]; omega,
+                by dsimp [prop1Opt]; omega⟩)
+            · exact latestSlot_le_iff.mpr (Or.inr ⟨.c0 ⟨i.val / 16384 * 16384 + 16383, by omega⟩,
+                hc0_in0 _ (Or.inr (by dsimp; omega)), by simp [prop1Prec]; omega,
+                by dsimp [prop1Opt]; omega⟩)
+        | cL i =>
+          exfalso
+          refine hflex.2.2.2 0 (by rw [hlen1]; omega) ?_
+          rw [hI1]
+          refine ⟨by dsimp; omega, ?_, ?_⟩
+          · exact le_earliestSlot_iff.mpr (Or.inr ⟨.c0 ⟨0, by decide⟩,
+              hc0_in0 _ (Or.inl rfl), by simp [prop1Prec], by simp [prop1Opt]⟩)
+          · exact latestSlot_le_iff.mpr (Or.inr ⟨.c0 ⟨16384, by decide⟩,
+              hc0_in0 _ (Or.inl rfl), by simp [prop1Prec], by simp [prop1Opt]⟩)
+        | cR i =>
+          exfalso
+          refine hflex.2.2.2 1 (by rw [hlen1]; omega) ?_
+          rw [hI1]
+          refine ⟨by dsimp; omega, ?_, ?_⟩
+          · exact le_earliestSlot_iff.mpr (Or.inr ⟨.c0 ⟨16384, by decide⟩,
+              hc0_in0 _ (Or.inl rfl), by simp [prop1Prec], by simp [prop1Opt]⟩)
+          · exact latestSlot_le_iff.mpr (Or.inr ⟨.c0 ⟨32767, by decide⟩,
+              hc0_in0 _ (Or.inr rfl), by simp [prop1Prec], by simp [prop1Opt]⟩)
+        | star => rfl
+      · exfalso
+        cases j with
+        | c0 i =>
+          by_cases hmod : i.val % 256 = 0 ∨ i.val % 256 = 255
+          · exact absurd (hc0_in1 i hmod) hflex.2.1
+          · refine hflex.2.2.2 (i.val / 256) (by have := i.isLt; rw [hlen2]; omega) ?_
+            rw [hI2]
+            refine ⟨by dsimp; omega, ?_, ?_⟩
+            · exact le_earliestSlot_iff.mpr (Or.inr ⟨.c0 ⟨i.val / 256 * 256, by omega⟩,
+                hc0_in1 _ (Or.inl (by dsimp; omega)), by simp [prop1Prec]; omega,
+                by dsimp [prop1Opt]; omega⟩)
+            · exact latestSlot_le_iff.mpr (Or.inr ⟨.c0 ⟨i.val / 256 * 256 + 255, by omega⟩,
+                hc0_in1 _ (Or.inr (by dsimp; omega)), by simp [prop1Prec]; omega,
+                by dsimp [prop1Opt]; omega⟩)
+        | cL i =>
+          by_cases hmod : i.val = 0 ∨ i.val = 43 ∨ i.val = 44 ∨ i.val = 299
+          · exact absurd (hcL_in1 i hmod) hflex.2.1
+          · by_cases h43 : i.val < 43
+            · refine hflex.2.2.2 62 (by rw [hlen2]; omega) ?_
+              rw [hI2]
+              refine ⟨by dsimp; omega, ?_, ?_⟩
+              · exact le_earliestSlot_iff.mpr (Or.inr ⟨.cL ⟨0, by omega⟩,
+                  hcL_in1 _ (Or.inl rfl), by simp [prop1Prec]; omega,
+                  by dsimp [prop1Opt]; omega⟩)
+              · exact latestSlot_le_iff.mpr (Or.inr ⟨.cL ⟨43, by omega⟩,
+                  hcL_in1 _ (Or.inr (Or.inl rfl)), by simp [prop1Prec]; omega,
+                  by dsimp [prop1Opt]; omega⟩)
+            · have := i.isLt
+              refine hflex.2.2.2 63 (by rw [hlen2]; omega) ?_
+              rw [hI2]
+              refine ⟨by dsimp; omega, ?_, ?_⟩
+              · exact le_earliestSlot_iff.mpr (Or.inr ⟨.cL ⟨44, by omega⟩,
+                  hcL_in1 _ (Or.inr (Or.inr (Or.inl rfl))), by simp [prop1Prec]; omega,
+                  by dsimp [prop1Opt]; omega⟩)
+              · exact latestSlot_le_iff.mpr (Or.inr ⟨.cL ⟨299, by omega⟩,
+                  hcL_in1 _ (Or.inr (Or.inr (Or.inr rfl))), by simp [prop1Prec]; omega,
+                  by dsimp [prop1Opt]; omega⟩)
+        | cR i =>
+          by_cases hmod : i.val = 0 ∨ i.val = 255 ∨ i.val = 256 ∨ i.val = 299
+          · exact absurd (hcR_in1 i hmod) hflex.2.1
+          · by_cases h255 : i.val < 255
+            · refine hflex.2.2.2 65 (by rw [hlen2]; omega) ?_
+              rw [hI2]
+              refine ⟨by dsimp; omega, ?_, ?_⟩
+              · exact le_earliestSlot_iff.mpr (Or.inr ⟨.cR ⟨0, by omega⟩,
+                  hcR_in1 _ (Or.inl rfl), by simp [prop1Prec]; omega,
+                  by dsimp [prop1Opt]; omega⟩)
+              · exact latestSlot_le_iff.mpr (Or.inr ⟨.cR ⟨255, by omega⟩,
+                  hcR_in1 _ (Or.inr (Or.inl rfl)), by simp [prop1Prec]; omega,
+                  by dsimp [prop1Opt]; omega⟩)
+            · have := i.isLt
+              refine hflex.2.2.2 66 (by rw [hlen2]; omega) ?_
+              rw [hI2]
+              refine ⟨by dsimp; omega, ?_, ?_⟩
+              · exact le_earliestSlot_iff.mpr (Or.inr ⟨.cR ⟨256, by omega⟩,
+                  hcR_in1 _ (Or.inr (Or.inr (Or.inl rfl))), by simp [prop1Prec]; omega,
+                  by dsimp [prop1Opt]; omega⟩)
+              · exact latestSlot_le_iff.mpr (Or.inr ⟨.cR ⟨299, by omega⟩,
+                  hcR_in1 _ (Or.inr (Or.inr (Or.inr rfl))), by simp [prop1Prec]; omega,
+                  by dsimp [prop1Opt]; omega⟩)
+        | star =>
+          refine hflex.2.2.2 64 (by rw [hlen2]; omega) ?_
+          rw [hI2]
+          refine ⟨by dsimp; omega, ?_, ?_⟩
+          · exact le_earliestSlot_iff.mpr (Or.inr ⟨.cL ⟨299, by omega⟩,
+              hcL_in1 _ (Or.inr (Or.inr (Or.inr rfl))), by simp [prop1Prec],
+              by dsimp [prop1Opt]; omega⟩)
+          · exact latestSlot_le_iff.mpr (Or.inr ⟨.cR ⟨0, by omega⟩,
+              hcR_in1 _ (Or.inl rfl), by simp [prop1Prec], by dsimp [prop1Opt]; omega⟩)
+      · cases j with
+        | c0 i =>
+          by_cases hmod : i.val % 4 = 0 ∨ i.val % 4 = 3
+          · exact absurd (hc0_in2 i hmod) hflex.2.1
+          · exfalso
+            refine hflex.2.2.2 (i.val / 4) (by have := i.isLt; rw [hlen3]; omega) ?_
+            rw [hI3]
+            refine ⟨by dsimp; omega, ?_, ?_⟩
+            · exact le_earliestSlot_iff.mpr (Or.inr ⟨.c0 ⟨i.val / 4 * 4, by omega⟩,
+                hc0_in2 _ (Or.inl (by dsimp; omega)), by simp [prop1Prec]; omega,
+                by dsimp [prop1Opt]; omega⟩)
+            · exact latestSlot_le_iff.mpr (Or.inr ⟨.c0 ⟨i.val / 4 * 4 + 3, by omega⟩,
+                hc0_in2 _ (Or.inr (by dsimp; omega)), by simp [prop1Prec]; omega,
+                by dsimp [prop1Opt]; omega⟩)
+        | cL i =>
+          by_cases hmod : i.val % 4 = 0 ∨ i.val % 4 = 3
+          · exact absurd (hcL_in2 i hmod) hflex.2.1
+          · exfalso
+            have := i.isLt
+            refine hflex.2.2.2 (4021 + i.val / 4) (by rw [hlen3]; omega) ?_
+            rw [hI3]
+            refine ⟨by dsimp; omega, ?_, ?_⟩
+            · exact le_earliestSlot_iff.mpr (Or.inr ⟨.cL ⟨i.val / 4 * 4, by omega⟩,
+                hcL_in2 _ (Or.inl (by dsimp; omega)), by simp [prop1Prec]; omega,
+                by dsimp [prop1Opt]; omega⟩)
+            · exact latestSlot_le_iff.mpr (Or.inr ⟨.cL ⟨i.val / 4 * 4 + 3, by omega⟩,
+                hcL_in2 _ (Or.inr (by dsimp; omega)), by simp [prop1Prec]; omega,
+                by dsimp [prop1Opt]; omega⟩)
+        | cR i =>
+          by_cases hmod : i.val % 4 = 0 ∨ i.val % 4 = 3
+          · exact absurd (hcR_in2 i hmod) hflex.2.1
+          · exfalso
+            have := i.isLt
+            refine hflex.2.2.2 (4160 + i.val / 4) (by rw [hlen3]; omega) ?_
+            rw [hI3]
+            refine ⟨by dsimp; omega, ?_, ?_⟩
+            · exact le_earliestSlot_iff.mpr (Or.inr ⟨.cR ⟨i.val / 4 * 4, by omega⟩,
+                hcR_in2 _ (Or.inl (by dsimp; omega)), by simp [prop1Prec]; omega,
+                by dsimp [prop1Opt]; omega⟩)
+            · exact latestSlot_le_iff.mpr (Or.inr ⟨.cR ⟨i.val / 4 * 4 + 3, by omega⟩,
+                hcR_in2 _ (Or.inr (by dsimp; omega)), by simp [prop1Prec]; omega,
+                by dsimp [prop1Opt]; omega⟩)
+        | star => rfl
+    refine ⟨isStrictOrder_prop1Prec, isFeasible_prop1Opt.2, hrho20, ?_, hstar0, hstar2⟩
+    intro ℓ hℓ c hch hmem
+    have hlen_le1 : c.length ≤ 1 := by
+      cases c with
+      | nil => simp
+      | cons a t =>
+        cases t with
+        | nil => simp
+        | cons b rest =>
+          rw [List.isChain_cons_cons] at hch
+          have ha := honly_star ℓ hℓ a (hmem a List.mem_cons_self)
+          have hb := honly_star ℓ hℓ b (hmem b (List.mem_cons_of_mem a List.mem_cons_self))
+          subst ha; subst hb
+          exact absurd hch.1 (isStrictOrder_prop1Prec.irrefl .star)
+    have hL_ge : 256 ≤ laminarLevelLen 20 6 ℓ := by
+      interval_cases ℓ <;> decide
+    rw [hceil5]
+    have hlenR : (c.length : ℝ) ≤ 1 := by exact_mod_cast hlen_le1
+    have hLR : (256 : ℝ) ≤ (laminarLevelLen 20 6 ℓ : ℝ) := by exact_mod_cast hL_ge
+    rw [show ((2 ^ 5 : ℕ) : ℝ) = 32 by norm_num]
+    norm_num
+    linarith
 
 end Prop1Counterexample
 
-/-! ### 2. Counterexample to literal Lemma 7 (`lemma:waste`, `main.tex:724-756`) -/
+/-! ### 2–3. Counterexamples to literal Lemma 7 (`lemma:waste`) and Lemma 8 (`lem:non-deg`) -/
 
-section Lemma7Counterexample
-
-/-- Concrete 2-job top chain (`0 ≺ 1`) on `[0, 2)` for the Lemma 7 counterexample. -/
-@[expose] def wastePrec (u v : Fin 2) : Prop := u = 0 ∧ v = 1
-
-instance instDecidableRelWastePrec : DecidableRel wastePrec := fun u v => by
-  unfold wastePrec; infer_instance
+section Lemma7And8Counterexamples
 
 /-- **Disproof of literal Lemma 7 (`lemma:waste`, `main.tex:724-728`)**:
-On `m = 2` machines, `q = 2` (`ε = 1 / 2`), ambient instance size `n = 128` (`|Ī| = 128`,
-Section 3.2 chain-breaking threshold `ε |Ī| / (m * 2^⌈log₂ log₂ n⌉) = 4`), consider the 2-job
-top chain `0 ≺ 1` with `r = 0, d = 2` on the meta-interval `Î = [0, 2)` with `busy = 0`.
-Both slots `0, 1 ∈ [0, 2)` have a pending job and an idle machine, giving `2` idle slots while
-Lemma 7 claims at most `2 * (1 / 2) / (2 * 7) = 1 / 14`. -/
+Extracted directly from the `130560`-job strict partial order `NonDegJob` (`m = 4`, `q = 4`,
+`T = 2^15 = 32768`, `ρ = 7`, level-`2` partition `P` of segment length `L₂ = 2` with
+terminated Section 3.2 guess sets `nonDegGuess 0` and `nonDegGuess 1` checked against
+`ε * T / (m * 2^⌈log₂ log₂ n⌉) = 64`): on the verified meta-interval `Î = [2, 510)` (block `0`),
+every slot `t ∈ Î` has a pending non-degenerate top job (`u₀ ∈ blkU 0 \ edf.1`), no pending
+job from `Î` crosses `510`, yet `edf` leaves at least one machine idle on all `60` slots of
+`[226, 286) ⊆ Î`, strictly exceeding Lemma 7's bound `|Î| * ε / (m * log₂ n) < 2`. -/
 theorem lemma_waste_literal_false :
-    let m : ℕ := 2
-    let q : ℕ := 2
-    let n : ℕ := 128
-    let Î : TimeInterval := ⟨0, 2⟩
-    let res := edfRun m wastePrec (fun _ => 0) Finset.univ (fun _ => 0) (fun _ => 2) Î
-    IsStrictOrder (Fin 2) wastePrec ∧
-    (2 : ℝ) < ((1 : ℝ) / (q : ℝ)) * (n : ℝ) /
-      ((m : ℝ) * ((2 ^ Nat.clog 2 (Nat.log 2 n) : ℕ) : ℝ)) ∧
-    res.1 = Finset.univ ∧ res.2 0 = 0 ∧ res.2 1 = 1 ∧
-    #(Î.toFinset.filter fun t => #(res.1.filter fun j => res.2 j = t) < m) = 2 ∧
-    ((Î.len : ℝ) * ((1 : ℝ) / (q : ℝ)) / ((m : ℝ) * Real.logb 2 (n : ℝ))) <
-      (#(Î.toFinset.filter fun t => #(res.1.filter fun j => res.2 j = t) < m) : ℝ) := by
-  intro m q n Î res
-  have hord : IsStrictOrder (Fin 2) wastePrec :=
-    { irrefl := by decide
-      trans := by decide }
-  have hinv : EdfInv 2 wastePrec (fun _ => 0) Finset.univ (fun _ => 0) (fun _ => 2)
-      0 2 res.1 res.2 :=
-    edfRun_inv (m := 2) (prec := wastePrec) (busy := fun _ => 0)
-      (fun _ => Nat.zero_le 2) (topSet := Finset.univ) (r := fun _ => 0) (d := fun _ => 2)
-      (I := Î) (Nat.zero_le 2)
-  have h0_mem : (0 : Fin 2) ∈ res.1 ∧ res.2 0 = 0 := by
-    by_contra hnot
-    have hor : (0 : Fin 2) ∉ res.1 ∨ 0 < res.2 0 := by
-      by_cases hm0 : (0 : Fin 2) ∈ res.1
-      · right
-        have hne : res.2 0 ≠ 0 := fun heq => hnot ⟨hm0, heq⟩
-        omega
-      · exact Or.inl hm0
-    have hpr := hinv.priority 0 le_rfl (show (0 : ℕ) < 2 by omega) 0 (Finset.mem_univ 0) hor
-      le_rfl (by omega) (fun u _ hu => by simp [wastePrec] at hu)
-    have h1_not0 : (1 : Fin 2) ∉ res.1.filter fun x => res.2 x = 0 ∧ 2 ≤ 2 := by
-      intro h1m
-      have h1s : (1 : Fin 2) ∈ res.1 := (Finset.mem_filter.mp h1m).1
-      have h1t : res.2 1 = 0 := (Finset.mem_filter.mp h1m).2.1
-      rcases hinv.pred_done 0 (Finset.mem_univ 0) 1 h1s ⟨rfl, rfl⟩ with ⟨_, hlt⟩ | hdu <;> omega
-    have h0_not0 : (0 : Fin 2) ∉ res.1.filter fun x => res.2 x = 0 ∧ 2 ≤ 2 := by
-      intro h0m
-      have h0s := (Finset.mem_filter.mp h0m).1
-      have h0t := (Finset.mem_filter.mp h0m).2.1
-      rcases hor with hnm | hgt
-      · exact hnm h0s
-      · omega
-    have hemp : (res.1.filter fun x => res.2 x = 0 ∧ 2 ≤ 2) = ∅ := by
-      rw [Finset.eq_empty_iff_forall_notMem]
-      intro x hx
-      fin_cases x
-      · exact h0_not0 hx
-      · exact h1_not0 hx
-    rw [hemp, Finset.card_empty] at hpr
-    omega
-  have h1_mem : (1 : Fin 2) ∈ res.1 ∧ res.2 1 = 1 := by
-    have h1_not0 : res.2 1 = 0 → (1 : Fin 2) ∉ res.1 := by
-      intro h10 h1s
-      have hlt := hinv.prec_le h0_mem.1 h1s ⟨rfl, rfl⟩
-      omega
-    by_contra hnot
-    have hor : (1 : Fin 2) ∉ res.1 ∨ 1 < res.2 1 := by
-      by_cases hm1 : (1 : Fin 2) ∈ res.1
-      · have hne0 : res.2 1 ≠ 0 := fun h0 => h1_not0 h0 hm1
-        have hne1 : res.2 1 ≠ 1 := fun h1 => hnot ⟨hm1, h1⟩
-        omega
-      · exact Or.inl hm1
-    have hpr := hinv.priority 1 (show (0 : ℕ) ≤ 1 by omega) (show (1 : ℕ) < 2 by omega) 1
-      (Finset.mem_univ 1) hor (by omega) (by omega) (fun u _ hu => by
-        have hu0 : u = 0 := hu.1
-        subst hu0
-        exact Or.inl ⟨h0_mem.1, by omega⟩)
-    have hemp : (res.1.filter fun x => res.2 x = 1 ∧ 2 ≤ 2) = ∅ := by
-      rw [Finset.eq_empty_iff_forall_notMem]
-      intro x hx
-      have hxs := (Finset.mem_filter.mp hx).1
-      have hxt := (Finset.mem_filter.mp hx).2.1
-      fin_cases x
-      · have h0 := h0_mem.2; change res.2 0 = 1 at hxt; omega
-      · change (1 : Fin 2) ∈ res.1 at hxs
-        change res.2 1 = 1 at hxt
-        rcases hor with hnm | hgt
-        · exact hnm hxs
-        · omega
-    rw [hemp, Finset.card_empty] at hpr
-    omega
-  have hres1 : res.1 = Finset.univ := by
-    ext x; fin_cases x <;> simp [h0_mem.1, h1_mem.1]
-  have hidle_eq : #(Î.toFinset.filter fun t => #(res.1.filter fun j => res.2 j = t) < m) = 2 := by
-    have hset : (Î.toFinset.filter fun t => #(res.1.filter fun j => res.2 j = t) < m) =
-        ({0, 1} : Finset ℕ) := by
-      ext t
-      simp only [Î, Finset.mem_filter, TimeInterval.mem_toFinset, TimeInterval.contains_iff,
-        Finset.mem_insert, Finset.mem_singleton]
-      constructor
-      · intro ht; omega
-      · rintro (rfl | rfl)
-        · refine ⟨⟨le_rfl, by omega⟩, ?_⟩
-          have hf0 : (res.1.filter fun j => res.2 j = 0) = {0} := by
-            ext j; fin_cases j <;> simp [hres1, h0_mem.2, h1_mem.2]
-          rw [hf0]; decide
-        · refine ⟨⟨by omega, by omega⟩, ?_⟩
-          have hf1 : (res.1.filter fun j => res.2 j = 1) = {1} := by
-            ext j; fin_cases j <;> simp [hres1, h0_mem.2, h1_mem.2]
-          rw [hf1]; decide
-    rw [hset]; decide
-  have hlog128 : Real.logb 2 (128 : ℝ) = 7 := by
-    have h128 : (128 : ℝ) = ((2 ^ 7 : ℕ) : ℝ) := by norm_num
-    rw [h128, real_logb_two_pow 7]; norm_num
-  have hclog : 2 ^ Nat.clog 2 (Nat.log 2 128) = 8 := by decide
-  refine ⟨hord, ?_, hres1, h0_mem.2, h1_mem.2, hidle_eq, ?_⟩
-  · dsimp only [m, q, n]; rw [hclog]; norm_num
-  · rw [hidle_eq, show Î.len = 2 by decide]; dsimp only [m, q, n]; push_cast; rw [hlog128]; norm_num
-
-end Lemma7Counterexample
-
-/-! ### 3. Counterexample to literal Lemma 8 (`lem:non-deg`, `main.tex:761-824`) -/
-
-section Lemma8Counterexample
-
-/-- Concrete job type for the Lemma 8 (`lem:non-deg`) counterexample (`m = 5, q = 4, ε = 1/4`,
-`T = 2^15 = 32768`, `n = 114688`, `ρ = 7`, `B = 128`, `L = 256`, `32` pairwise incomparable
-4-interval blocks `[1024*s, 1024*(s+1))`):
-- `fullSpine τ`: disconnected full chain of length `32768` on machine 5 (`optMakespan = 32768`);
-- `blkSpine s τ`: length-`1024` block spine chain on machine 1 (broken at level 0);
-- `blkC s i`: length-`100` chain `C_s` on machine 2 (`r = 1024*s + 256, d = 1024*s + 768`);
-- `blkU s i`: `412` independent successors `U_s` (`C_s ≺ u`, `r = 1024*s + 256, d = 1024*s + 768`);
-- `blkV s i`: `1024` earlier-deadline independent jobs `V_s`
-  (`r = 1024*s + 256, d = 1024*s + 512`). -/
-inductive NonDegJob where
-  | fullSpine (τ : Fin 32768)
-  | blkSpine (s : Fin 32) (τ : Fin 1024)
-  | blkC (s : Fin 32) (i : Fin 100)
-  | blkU (s : Fin 32) (i : Fin 412)
-  | blkV (s : Fin 32) (i : Fin 1024)
-  deriving DecidableEq
-
-/-- Explicit `Equiv` showing `NonDegJob` is finite of cardinality `114688`. -/
-def nonDegJobEquiv :
-    NonDegJob ≃
-      Fin 32768 ⊕
-      (Fin 32 × Fin 1024) ⊕
-      (Fin 32 × Fin 100) ⊕
-      (Fin 32 × Fin 412) ⊕
-      (Fin 32 × Fin 1024) where
-  toFun
-    | .fullSpine τ => .inl τ
-    | .blkSpine s τ => .inr (.inl (s, τ))
-    | .blkC s i => .inr (.inr (.inl (s, i)))
-    | .blkU s i => .inr (.inr (.inr (.inl (s, i))))
-    | .blkV s i => .inr (.inr (.inr (.inr (s, i))))
-  invFun
-    | .inl τ => .fullSpine τ
-    | .inr (.inl (s, τ)) => .blkSpine s τ
-    | .inr (.inr (.inl (s, i))) => .blkC s i
-    | .inr (.inr (.inr (.inl (s, i)))) => .blkU s i
-    | .inr (.inr (.inr (.inr (s, i)))) => .blkV s i
-  left_inv x := by cases x <;> rfl
-  right_inv x := by rcases x with _ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ <;> rfl
-
-/-- Canonical injective `ℕ` encoding for `NonDegJob` inducing a computable `LinearOrder`. -/
-@[expose] def nonDegCode : NonDegJob → ℕ
-  | .fullSpine τ => τ.val
-  | .blkSpine s τ => 32768 + s.val * 1024 + τ.val
-  | .blkC s i => 65536 + s.val * 100 + i.val
-  | .blkU s i => 68736 + s.val * 412 + i.val
-  | .blkV s i => 81920 + s.val * 1024 + i.val
-
-/-- Injectivity of `nonDegCode`. -/
-theorem nonDegCode_injective : Function.Injective nonDegCode := by
-  intro x y h
-  cases x <;> cases y <;> simp only [nonDegCode] at h <;> try omega
-  · congr 1; exact Fin.ext h
-  · exact congrArg₂ NonDegJob.blkSpine (Fin.ext (by omega)) (Fin.ext (by omega))
-  · exact congrArg₂ NonDegJob.blkC (Fin.ext (by omega)) (Fin.ext (by omega))
-  · exact congrArg₂ NonDegJob.blkU (Fin.ext (by omega)) (Fin.ext (by omega))
-  · exact congrArg₂ NonDegJob.blkV (Fin.ext (by omega)) (Fin.ext (by omega))
-
-instance instFintypeNonDegJob : Fintype NonDegJob :=
-  Fintype.ofEquiv _ nonDegJobEquiv.symm
-
-instance instLinearOrderNonDegJob : LinearOrder NonDegJob :=
-  LinearOrder.lift' nonDegCode nonDegCode_injective
-
-/-- Transitive irreflexive strict partial order on `NonDegJob`: `fullSpine` and each 4-interval
-block `s ∈ Fin 32` are pairwise incomparable, so every chain in `J_top` lies inside one block
-and has length at most `101`. -/
-@[expose] def nonDegPrec : NonDegJob → NonDegJob → Prop
-  | .fullSpine a, .fullSpine b => a.val < b.val
-  | .blkSpine s a, .blkSpine s' b => s = s' ∧ a.val < b.val
-  | .blkSpine s a, .blkC s' _ => s = s' ∧ a.val = 0
-  | .blkSpine s a, .blkU s' _ => s = s' ∧ a.val = 0
-  | .blkSpine s a, .blkV s' _ => s = s' ∧ a.val = 0
-  | .blkC s a, .blkC s' b => s = s' ∧ a.val < b.val
-  | .blkC s _, .blkU s' _ => s = s'
-  | .blkC s _, .blkSpine s' b => s = s' ∧ b.val = 1023
-  | .blkU s _, .blkSpine s' b => s = s' ∧ b.val = 1023
-  | .blkV s _, .blkSpine s' b => s = s' ∧ 767 ≤ b.val
-  | _, _ => False
-
-instance instDecidableRelNonDegPrec : DecidableRel nonDegPrec := fun x y => by
-  cases x <;> cases y <;> unfold nonDegPrec <;> infer_instance
-
-/-- Optimal schedule `nonDegOpt` on `m = 5` machines in `[0, 32768)`. -/
-@[expose] def nonDegOpt : NonDegJob → ℕ
-  | .fullSpine τ => τ.val
-  | .blkSpine s τ => 1024 * s.val + τ.val
-  | .blkC s i => 1024 * s.val + 1 + i.val
-  | .blkU s i => 1024 * s.val + 101 + i.val
-  | .blkV s i => 1024 * s.val + 1 + i.val / 2
-
-/-- Boolean decision predicate for `nonDegGuess0`. -/
-@[expose] def nonDegGuess0Bool : NonDegJob → Bool
-  | .fullSpine τ => decide (τ.val % 256 = 0 ∨ τ.val % 256 = 255)
-  | .blkSpine _ τ => decide (τ.val % 256 = 0 ∨ τ.val % 256 = 255)
-  | _ => false
-
-/-- Level-0 guess set `G^(0)` produced by Section 3.2: first and last jobs of `fullSpine` and
-every `blkSpine s` in every level-1 interval `[b * 256, (b + 1) * 256)`. -/
-def nonDegGuess0 : Finset NonDegJob :=
-  Finset.univ.filter fun j => nonDegGuess0Bool j = true
-
-private theorem isStrictOrder_nonDegPrec : IsStrictOrder NonDegJob nonDegPrec where
-  irrefl x := by cases x <;> simp [nonDegPrec]
-  trans x y z h1 h2 := by
-    cases x <;> cases y <;> cases z <;> simp only [nonDegPrec] at h1 h2 ⊢ <;> grind
-
-private theorem isFeasible_nonDegOpt :
-    IsFeasible 5 nonDegPrec unitProc nonDegOpt ∧ optMakespan 5 nonDegPrec = 32768 := by
-  have hfeas : IsFeasible 5 nonDegPrec unitProc nonDegOpt := by
-    rw [isFeasible_unit_iff]
-    refine ⟨fun u v huv => ?_, fun τ => ?_⟩
-    · cases u <;> cases v <;> simp only [nonDegPrec, nonDegOpt] at huv ⊢ <;> grind
-    · by_cases hτ : τ < 32768
-      · set s₀ := τ / 1024
-        set r₀ := τ % 1024
-        have hs₀ : s₀ < 32 := by omega
-        have hr₀ : r₀ < 1024 := Nat.mod_lt τ (by omega)
-        have hdm : 1024 * s₀ + r₀ = τ := Nat.div_add_mod τ 1024
-        let Ssp : Finset NonDegJob :=
-          {NonDegJob.fullSpine ⟨τ, hτ⟩, NonDegJob.blkSpine ⟨s₀, hs₀⟩ ⟨r₀, hr₀⟩}
-        let SC : Finset NonDegJob :=
-          if hr : 1 ≤ r₀ ∧ r₀ < 101 then {NonDegJob.blkC ⟨s₀, hs₀⟩ ⟨r₀ - 1, by omega⟩} else ∅
-        let SU : Finset NonDegJob :=
-          if hr : 101 ≤ r₀ ∧ r₀ < 513 then {NonDegJob.blkU ⟨s₀, hs₀⟩ ⟨r₀ - 101, by omega⟩} else ∅
-        let SV : Finset NonDegJob :=
-          if hr : 1 ≤ r₀ ∧ r₀ < 513 then
-            {NonDegJob.blkV ⟨s₀, hs₀⟩ ⟨2 * (r₀ - 1), by omega⟩,
-             NonDegJob.blkV ⟨s₀, hs₀⟩ ⟨2 * (r₀ - 1) + 1, by omega⟩} else ∅
-        have hsub : (Finset.univ.filter fun j : NonDegJob => nonDegOpt j = τ) ⊆
-            Ssp ∪ SC ∪ SU ∪ SV := by
+    let m : ℕ := 4
+    let q : ℕ := 4
+    let T : ℕ := 32768
+    let P := IntervalPartition.uniform 0 16384 2 (by omega : 0 < 16384)
+    let G := nonDegGuess 0 ∪ nonDegGuess 1
+    let Jtop := topJobs nonDegPrec P G nonDegOpt Finset.univ
+    let baseJobs := G ∪ bottomJobs nonDegPrec P G nonDegOpt Finset.univ
+    let busy := fun τ => #(baseJobs.filter fun u => nonDegOpt u = τ)
+    let rf := releaseDate nonDegPrec P G nonDegOpt Finset.univ
+    let df := deadline nonDegPrec P G nonDegOpt Finset.univ
+    let edf := edfRun m nonDegPrec busy Jtop rf df ⟨0, T⟩
+    let Î : TimeInterval := ⟨2, 510⟩
+    IsStrictOrder NonDegJob nonDegPrec ∧
+    optMakespan m nonDegPrec = T ∧
+    laminarRho (Fintype.card NonDegJob) q = 7 ∧
+    Nat.ceil (Real.logb 2 (Real.logb 2 (Fintype.card NonDegJob : ℝ))) = 5 ∧
+    (∀ c : List NonDegJob, c.IsChain nonDegPrec →
+      (∀ z ∈ c, z ∈ literalJTop nonDegPrec 15 7 nonDegGuess nonDegOpt 0) →
+      (c.length : ℝ) < ((1 : ℝ) / (q : ℝ)) * (T : ℝ) /
+        ((m : ℝ) *
+          ((2 ^ Nat.ceil (Real.logb 2 (Real.logb 2 (Fintype.card NonDegJob : ℝ))) : ℕ) : ℝ))) ∧
+    literalJTop nonDegPrec 15 7 nonDegGuess nonDegOpt 1 = ∅ ∧
+    Jtop = literalJTop nonDegPrec 15 7 nonDegGuess nonDegOpt 0 ∧
+    (∀ j ∈ Jtop, rf j < df j) ∧
+    (Î.lo < Î.hi ∧ Î.lo ∈ P.pts ∧ Î.hi ∈ P.pts) ∧
+    (∀ j ∈ Jtop, rf j < df j → rf j < Î.hi → (j ∈ edf.1 ∧ edf.2 j < Î.hi) ∨ df j ≤ Î.hi) ∧
+    (∀ t, Î.contains t → ∃ j ∈ Jtop, rf j < df j ∧ rf j ≤ t ∧ t < df j ∧ j ∉ edf.1) ∧
+    60 ≤ #(Î.toFinset.filter fun t => busy t + #(edf.1.filter fun j => edf.2 j = t) < m) ∧
+    ((Î.len : ℝ) * ((1 : ℝ) / (q : ℝ)) / ((m : ℝ) * Real.logb 2 (Fintype.card NonDegJob : ℝ))) <
+      (#(Î.toFinset.filter fun t => busy t + #(edf.1.filter fun j => edf.2 j = t) < m) : ℝ) := by
+  intro m q T P G Jtop baseJobs busy rf df edf Î
+  have hlog := nonDeg_log_bounds
+  rcases nonDeg_witness_props with
+    ⟨hJtop_lit0, hlit1_empty, hmem_Jtop, hnondeg, hinv, hbusy_eq, hrf_top, hdf_top, _⟩
+  have hP : P = nonDegP := by dsimp only [P]; rw [nonDegP_eq]
+  have hG : G = nonDegG := by dsimp only [G]; rw [nonDegG_eq]
+  have hJ : Jtop = nonDegJtop := by dsimp only [Jtop]; rw [nonDegJtop_eq, hP, hG]
+  have hb : busy = nonDegBusy := by
+    funext τ; dsimp only [busy, baseJobs]; rw [nonDegBusy_eq, hP, hG]
+  have hr : rf = nonDegRf := by dsimp only [rf]; rw [nonDegRf_eq, hP, hG]
+  have hd : df = nonDegDf := by dsimp only [df]; rw [nonDegDf_eq, hP, hG]
+  have he : edf = nonDegEdf := by
+    dsimp only [edf, m, T]; rw [nonDegEdf_eq, hJ, hb, hr, hd]
+  -- In block `0`, `blkV 0` fills `[2, 226)` completely (`2` jobs per slot).
+  have hV0_fill : ∀ τ, 2 ≤ τ → τ < 226 →
+      #(nonDegEdf.1.filter fun j => nonDegEdf.2 j = τ) = 2 ∧
+      ∀ j ∈ nonDegEdf.1, nonDegEdf.2 j = τ → ∃ i : Fin 448, j = .blkV 0 i := by
+    intro τ
+    induction τ using Nat.strong_induction_on with
+    | ind τ ih =>
+      intro hlo hhi
+      have honlyV : ∀ j ∈ nonDegEdf.1, nonDegEdf.2 j = τ →
+          (∃ i : Fin 448, j = .blkV 0 i) ∨ (∃ k : Fin 60, j = .blkC 0 k) := by
+        intro j hjE hslot
+        rcases (hmem_Jtop j).mp (hinv.sub_top hjE) with
+            ⟨s, i, rfl⟩ | ⟨s, i, rfl⟩ | ⟨s, i, rfl⟩
+        · have hrg := (hinv.slot_range _ hjE).2.2.1
+          rw [(hrf_top s).1 i] at hrg
+          have hs0 : s = 0 := Fin.ext (by omega)
+          subst hs0; exact Or.inr ⟨i, rfl⟩
+        · have hrg := (hinv.slot_range _ hjE).2.2.1
+          rw [(hrf_top s).2.1 i] at hrg
+          have hs0 : s = 0 := Fin.ext (by omega)
+          subst hs0
+          rcases hinv.pred_done (.blkC 0 ⟨0, by omega⟩)
+              ((hmem_Jtop _).mpr (Or.inl ⟨0, ⟨0, by omega⟩, rfl⟩))
+              (.blkU 0 i) hjE (nonDegPrec_blkC_blkU 0 ⟨0, by omega⟩ i) with ⟨hcE, hlt⟩ | hdfC
+          · have hrgC := (hinv.slot_range _ hcE).2.2.1
+            rw [(hrf_top 0).1 ⟨0, by omega⟩] at hrgC
+            have hlt_tau := (ih (nonDegEdf.2 (.blkC 0 ⟨0, by omega⟩)) (by omega) hrgC (by omega)).2
+              (.blkC 0 ⟨0, by omega⟩) hcE rfl
+            rcases hlt_tau with ⟨_, hc⟩; cases hc
+          · rw [(hdf_top 0).1 ⟨0, by omega⟩] at hdfC; omega
+        · have hrg := (hinv.slot_range _ hjE).2.2.1
+          rw [(hrf_top s).2.2 i] at hrg
+          have hs0 : s = 0 := Fin.ext (by omega)
+          subst hs0; exact Or.inl ⟨i, rfl⟩
+      -- At most `2 * (τ - 2)` jobs of `blkV 0` are scheduled strictly before `τ`.
+      have hbefore_le : #(nonDegEdf.1.filter fun j =>
+          (∃ i : Fin 448, j = .blkV 0 i) ∧ nonDegEdf.2 j < τ) ≤ 2 * (τ - 2) := by
+        have hsub : (nonDegEdf.1.filter fun j =>
+            (∃ i : Fin 448, j = .blkV 0 i) ∧ nonDegEdf.2 j < τ) ⊆
+            (Finset.Ico 2 τ).biUnion fun t => nonDegEdf.1.filter fun j => nonDegEdf.2 j = t := by
           intro j hj
-          have hEq : nonDegOpt j = τ := (Finset.mem_filter.mp hj).2
-          cases j with
-          | fullSpine a =>
-            have ha : a = ⟨τ, hτ⟩ := Fin.ext (by simpa [nonDegOpt] using hEq)
-            simp [Ssp, ha]
-          | blkSpine s a =>
-            have hs_lt := s.isLt; have ha_lt := a.isLt
-            dsimp only [nonDegOpt] at hEq
-            have hs' : s = ⟨s₀, hs₀⟩ := Fin.ext (by dsimp only; omega)
-            have ha' : a = ⟨r₀, hr₀⟩ := Fin.ext (by dsimp only; omega)
-            simp [Ssp, hs', ha']
-          | blkC s i =>
-            have hs_lt := s.isLt; have hi_lt := i.isLt
-            dsimp only [nonDegOpt] at hEq
-            have hr : 1 ≤ r₀ ∧ r₀ < 101 := by omega
-            have hs' : s = ⟨s₀, hs₀⟩ := Fin.ext (by dsimp only; omega)
-            have hi' : i = ⟨r₀ - 1, by omega⟩ := Fin.ext (by dsimp only; omega)
-            simp [SC, hr, hs', hi']
-          | blkU s i =>
-            have hs_lt := s.isLt; have hi_lt := i.isLt
-            dsimp only [nonDegOpt] at hEq
-            have hr : 101 ≤ r₀ ∧ r₀ < 513 := by omega
-            have hs' : s = ⟨s₀, hs₀⟩ := Fin.ext (by dsimp only; omega)
-            have hi' : i = ⟨r₀ - 101, by omega⟩ := Fin.ext (by dsimp only; omega)
-            simp [SU, hr, hs', hi']
-          | blkV s i =>
-            have hs_lt := s.isLt; have hi_lt := i.isLt
-            dsimp only [nonDegOpt] at hEq
-            have hr : 1 ≤ r₀ ∧ r₀ < 513 := by omega
-            have hs' : s = ⟨s₀, hs₀⟩ := Fin.ext (by dsimp only; omega)
-            have hi_or : i = ⟨2 * (r₀ - 1), by omega⟩ ∨ i = ⟨2 * (r₀ - 1) + 1, by omega⟩ := by
-              rcases Nat.even_or_odd' i.val with ⟨k, hk | hk⟩
-              · left; exact Fin.ext (by dsimp only; omega)
-              · right; exact Fin.ext (by dsimp only; omega)
-            refine Finset.mem_union_right _ ?_
-            simp only [SV, hr, hs']
-            rcases hi_or with h | h <;> simp [h]
-        refine (Finset.card_le_card hsub).trans ?_
-        have hsp : #Ssp ≤ 2 := Finset.card_le_two
-        have hCU : #SC + #SU ≤ 1 := by
-          dsimp [SC, SU]
-          by_cases hr1 : 1 ≤ r₀ ∧ r₀ < 101
-          · have hr2 : ¬(101 ≤ r₀ ∧ r₀ < 513) := by omega
-            simp [hr1, hr2]
-          · simp only [hr1, ↓reduceDIte, Finset.card_empty, Nat.zero_add]
-            split_ifs <;> simp
-        have hV : #SV ≤ 2 := by dsimp [SV]; split_ifs <;> [exact Finset.card_le_two; simp]
-        calc #(Ssp ∪ SC ∪ SU ∪ SV)
-            ≤ #(Ssp ∪ SC ∪ SU) + #SV := Finset.card_union_le _ _
-          _ ≤ #(Ssp ∪ SC) + #SU + #SV := Nat.add_le_add_right (Finset.card_union_le _ _) _
-          _ ≤ #Ssp + #SC + #SU + #SV :=
-              Nat.add_le_add_right (Nat.add_le_add_right (Finset.card_union_le _ _) _) _
-          _ ≤ 5 := by omega
-      · have hemp : (Finset.univ.filter fun j : NonDegJob => nonDegOpt j = τ) = ∅ := by
-          rw [Finset.filter_eq_empty_iff]
-          intro j _
-          cases j <;> dsimp [nonDegOpt] <;> omega
-        rw [hemp, Finset.card_empty]
-        exact Nat.zero_le 5
-  have hmk_le : makespan unitProc nonDegOpt ≤ 32768 := by
-    rw [makespan_unit_le_iff]
-    intro j
-    cases j <;> simp [nonDegOpt] <;> omega
-  have hopt_le : optMakespan 5 nonDegPrec ≤ 32768 := (optMakespan_le hfeas).trans hmk_le
-  have hopt_ge : 32768 ≤ optMakespan 5 nonDegPrec := by
-    obtain ⟨s, hs, hmk⟩ := exists_optMakespan (m := 5) (by omega) isStrictOrder_nonDegPrec
-    have hprec_s := (isFeasible_unit_iff.mp hs).1
-    have hchain : ∀ k (hk : k < 32768), k ≤ s (.fullSpine ⟨k, hk⟩) := by
-      intro k
-      induction k with
-      | zero => intro _; exact Nat.zero_le _
-      | succ k ih =>
-        intro hk
-        have hprev := ih (by omega)
-        have hstep := hprec_s (.fullSpine ⟨k, by omega⟩) (.fullSpine ⟨k + 1, hk⟩)
-          (by simp [nonDegPrec])
+          obtain ⟨hjE, ⟨i, rfl⟩, hlt⟩ := Finset.mem_filter.mp hj
+          have hrg := (hinv.slot_range (.blkV 0 i) hjE).2.2.1
+          rw [(hrf_top 0).2.2 i] at hrg
+          exact Finset.mem_biUnion.mpr ⟨nonDegEdf.2 (.blkV 0 i), Finset.mem_Ico.mpr ⟨hrg, hlt⟩,
+            Finset.mem_filter.mpr ⟨hjE, rfl⟩⟩
+        calc #(nonDegEdf.1.filter fun j =>
+              (∃ i : Fin 448, j = .blkV 0 i) ∧ nonDegEdf.2 j < τ)
+            ≤ #((Finset.Ico 2 τ).biUnion fun t =>
+                nonDegEdf.1.filter fun j => nonDegEdf.2 j = t) :=
+              Finset.card_le_card hsub
+          _ ≤ ∑ t ∈ Finset.Ico 2 τ, #(nonDegEdf.1.filter fun j => nonDegEdf.2 j = t) :=
+              Finset.card_biUnion_le
+          _ = ∑ _t ∈ Finset.Ico 2 τ, 2 := Finset.sum_congr rfl fun t ht =>
+              (ih t (Finset.mem_Ico.mp ht).2 (Finset.mem_Ico.mp ht).1 (by
+                have := (Finset.mem_Ico.mp ht).2; omega)).1
+          _ = #(Finset.Ico 2 τ) * 2 := by simp
+          _ = 2 * (τ - 2) := by rw [Nat.card_Ico]; ring
+      have hcardV_at : #(nonDegEdf.1.filter fun j =>
+          (∃ i : Fin 448, j = .blkV 0 i) ∧ nonDegEdf.2 j = τ) = 2 := by
+        by_contra hne
+        have hcap := hinv.cap_le τ
+        rw [hbusy_eq τ (by omega)] at hcap
+        have hle2 : #(nonDegEdf.1.filter fun j =>
+            (∃ i : Fin 448, j = .blkV 0 i) ∧ nonDegEdf.2 j = τ) ≤ 2 := by
+          have hsub : (nonDegEdf.1.filter fun j =>
+              (∃ i : Fin 448, j = .blkV 0 i) ∧ nonDegEdf.2 j = τ) ⊆
+              (nonDegEdf.1.filter fun j => nonDegEdf.2 j = τ) := fun j hj => by
+            rw [Finset.mem_filter] at hj ⊢; exact ⟨hj.1, hj.2.2⟩
+          exact (Finset.card_le_card hsub).trans (by omega)
+        have hlt2 : #(nonDegEdf.1.filter fun j =>
+            (∃ i : Fin 448, j = .blkV 0 i) ∧ nonDegEdf.2 j = τ) ≤ 1 := by omega
+        let schedLe : Finset (Fin 448) :=
+          Finset.univ.filter fun i =>
+            NonDegJob.blkV 0 i ∈ nonDegEdf.1 ∧ nonDegEdf.2 (.blkV 0 i) ≤ τ
+        have hinj : Function.Injective (fun i : Fin 448 => NonDegJob.blkV 0 i) := by
+          intro a b h; cases h; rfl
+        have hle_tot : #schedLe ≤ 2 * (τ - 2) + 1 := by
+          have hsub_u : schedLe.image (NonDegJob.blkV 0) ⊆
+              (nonDegEdf.1.filter fun j => (∃ i : Fin 448, j = .blkV 0 i) ∧ nonDegEdf.2 j < τ) ∪
+              (nonDegEdf.1.filter fun j => (∃ i : Fin 448, j = .blkV 0 i) ∧ nonDegEdf.2 j = τ) := by
+            intro j hj
+            obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hj
+            obtain ⟨hiE, hle⟩ := (Finset.mem_filter.mp hi).2
+            rcases lt_or_eq_of_le hle with hlt | heq
+            · exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨hiE, ⟨i, rfl⟩, hlt⟩)
+            · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hiE, ⟨i, rfl⟩, heq⟩)
+          rw [← Finset.card_image_of_injective schedLe hinj]
+          exact (Finset.card_le_card hsub_u).trans
+            ((Finset.card_union_le _ _).trans (by omega))
+        have hlt_448 : #schedLe < #(Finset.univ : Finset (Fin 448)) := by
+          simp only [Finset.card_univ, Fintype.card_fin]; omega
+        obtain ⟨i₀, _, hi₀⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt_448
+        have hor : NonDegJob.blkV 0 i₀ ∉ nonDegEdf.1 ∨ τ < nonDegEdf.2 (.blkV 0 i₀) := by
+          simp only [schedLe, Finset.mem_filter, Finset.mem_univ, true_and, not_and,
+            not_le] at hi₀
+          by_cases hm : NonDegJob.blkV 0 i₀ ∈ nonDegEdf.1
+          · exact Or.inr (hi₀ hm)
+          · exact Or.inl hm
+        have hpr := hinv.priority τ (by omega) (by omega) (.blkV 0 i₀)
+          ((hmem_Jtop _).mpr (Or.inr (Or.inr ⟨0, i₀, rfl⟩))) hor
+          (by rw [(hrf_top 0).2.2 i₀]; omega) (by rw [(hdf_top 0).2.2 i₀]; omega)
+          (fun u hu hprec => (not_nonDegPrec_to_blkV u 0 i₀ ((hmem_Jtop u).mp hu) hprec).elim)
+        rw [hbusy_eq τ (by omega)] at hpr
+        have hsub_df : (nonDegEdf.1.filter fun x =>
+            nonDegEdf.2 x = τ ∧ nonDegDf x ≤ nonDegDf (.blkV 0 i₀)) ⊆
+            (nonDegEdf.1.filter fun j => (∃ i : Fin 448, j = .blkV 0 i) ∧ nonDegEdf.2 j = τ) := by
+          intro x hx
+          obtain ⟨hxE, hxSlot, hle⟩ := Finset.mem_filter.mp hx
+          rw [(hdf_top 0).2.2 i₀] at hle
+          rcases honlyV x hxE hxSlot with ⟨i, rfl⟩ | ⟨k, rfl⟩
+          · exact Finset.mem_filter.mpr ⟨hxE, ⟨i, rfl⟩, hxSlot⟩
+          · rw [(hdf_top 0).1 k] at hle; omega
+        have := Finset.card_le_card hsub_df
         omega
-    have hlast := hchain 32767 (by omega)
-    have hfin := le_makespan_unit s (.fullSpine ⟨32767, by omega⟩)
-    omega
-  exact ⟨hfeas, le_antisymm hopt_le hopt_ge⟩
-
-private theorem chain_length_le_101_of_top (c : List NonDegJob)
-    (hch : c.IsChain nonDegPrec)
-    (htop : ∀ z ∈ c, (∃ s i, z = .blkC s i) ∨ (∃ s i, z = .blkU s i) ∨ (∃ s i, z = .blkV s i)) :
-    c.length ≤ 101 := by
-  let rk : NonDegJob → ℕ
-    | .blkC _ i => i.val
-    | _ => 100
-  have hrk_lt : ∀ x y, nonDegPrec x y →
-      ((∃ s i, x = .blkC s i) ∨ (∃ s i, x = .blkU s i) ∨ (∃ s i, x = .blkV s i)) →
-      ((∃ s i, y = .blkC s i) ∨ (∃ s i, y = .blkU s i) ∨ (∃ s i, y = .blkV s i)) →
-      rk x < rk y := by
-    intro x y hxy hx hy
-    rcases hx with ⟨sx, ix, rfl⟩ | ⟨sx, ix, rfl⟩ | ⟨sx, ix, rfl⟩ <;>
-      rcases hy with ⟨sy, iy, rfl⟩ | ⟨sy, iy, rfl⟩ | ⟨sy, iy, rfl⟩ <;>
-      simp only [nonDegPrec] at hxy
-    · exact hxy.2
-    · dsimp [rk]; exact ix.isLt
-  have haux : ∀ (l : List NonDegJob), l.IsChain nonDegPrec →
-      (∀ z ∈ l, (∃ s i, z = .blkC s i) ∨ (∃ s i, z = .blkU s i) ∨ (∃ s i, z = .blkV s i)) →
-      ∀ x, l.head? = some x → rk x + l.length ≤ 101 := by
-    intro l
-    induction l with
-    | nil => intro _ _ _ h; simp at h
-    | cons a t ih =>
-      intro hch_l htop_l x hx
-      simp only [List.head?_cons, Option.some.injEq] at hx
-      subst hx
-      cases t with
-      | nil =>
-        have ha : rk a ≤ 100 := by cases a <;> dsimp [rk] <;> omega
-        simp; omega
-      | cons b rest =>
-        rw [List.isChain_cons_cons] at hch_l
-        have hlt := hrk_lt a b hch_l.1 (htop_l a List.mem_cons_self)
-          (htop_l b (List.mem_cons_of_mem a List.mem_cons_self))
-        have hrec := ih hch_l.2 (fun z hz => htop_l z (List.mem_cons_of_mem a hz)) b rfl
-        simp only [List.length_cons] at hrec ⊢
+      have hcap := hinv.cap_le τ
+      rw [hbusy_eq τ (by omega)] at hcap
+      have hsub_eq : (nonDegEdf.1.filter fun j =>
+          (∃ i : Fin 448, j = .blkV 0 i) ∧ nonDegEdf.2 j = τ) =
+          (nonDegEdf.1.filter fun j => nonDegEdf.2 j = τ) := by
+        refine Finset.eq_of_subset_of_card_le (fun j hj => by
+          rw [Finset.mem_filter] at hj ⊢; exact ⟨hj.1, hj.2.2⟩) (by omega)
+      refine ⟨by rw [← hsub_eq, hcardV_at], fun j hjE hslot => ?_⟩
+      have hmem : j ∈ nonDegEdf.1.filter (fun j => nonDegEdf.2 j = τ) :=
+        Finset.mem_filter.mpr ⟨hjE, hslot⟩
+      rw [← hsub_eq, Finset.mem_filter] at hmem
+      exact hmem.2.1
+  -- All `448` jobs of `blkV 0` are scheduled in `[2, 226)`.
+  have hV0_all_lt226 : ∀ i : Fin 448,
+      NonDegJob.blkV 0 i ∈ nonDegEdf.1 ∧ nonDegEdf.2 (.blkV 0 i) < 226 := by
+    let V0 := (Finset.univ : Finset (Fin 448)).image (NonDegJob.blkV 0)
+    have hsub : ((Finset.Ico 2 226).biUnion fun t =>
+        nonDegEdf.1.filter fun j => nonDegEdf.2 j = t) ⊆ V0 ∩ nonDegEdf.1 := by
+      intro j hj
+      obtain ⟨t, ht, hjt⟩ := Finset.mem_biUnion.mp hj
+      obtain ⟨hjE, hslot⟩ := Finset.mem_filter.mp hjt
+      have hrg := Finset.mem_Ico.mp ht
+      obtain ⟨i, rfl⟩ := (hV0_fill t hrg.1 hrg.2).2 j hjE hslot
+      exact Finset.mem_inter.mpr ⟨Finset.mem_image.mpr ⟨i, Finset.mem_univ i, rfl⟩, hjE⟩
+    have hdisj : Set.PairwiseDisjoint ((Finset.Ico 2 226 : Finset ℕ) : Set ℕ)
+        (fun t => nonDegEdf.1.filter fun j => nonDegEdf.2 j = t) := by
+      intro a _ b _ hne
+      rw [Function.onFun, Finset.disjoint_left]
+      intro j h1 h2
+      exact hne ((Finset.mem_filter.mp h1).2.symm.trans (Finset.mem_filter.mp h2).2)
+    have hcard_ge : 448 ≤ #(V0 ∩ nonDegEdf.1) := by
+      calc 448 = ∑ _t ∈ Finset.Ico 2 226, 2 := by simp
+        _ = ∑ t ∈ Finset.Ico 2 226, #(nonDegEdf.1.filter fun j => nonDegEdf.2 j = t) :=
+            Finset.sum_congr rfl fun t ht =>
+              (hV0_fill t (Finset.mem_Ico.mp ht).1 (Finset.mem_Ico.mp ht).2).1.symm
+        _ = #((Finset.Ico 2 226).biUnion fun t => nonDegEdf.1.filter fun j => nonDegEdf.2 j = t) :=
+            (Finset.card_biUnion hdisj).symm
+        _ ≤ #(V0 ∩ nonDegEdf.1) := Finset.card_le_card hsub
+    have hV0_card : #V0 = 448 := by
+      rw [Finset.card_image_of_injective _ (fun _ _ h => by cases h; rfl)]; simp
+    have hV0_sub : V0 ⊆ nonDegEdf.1 := by
+      have heq := Finset.eq_of_subset_of_card_le
+        (Finset.inter_subset_left : V0 ∩ nonDegEdf.1 ⊆ V0) (by omega)
+      rw [← heq]; exact Finset.inter_subset_right
+    intro i
+    have hm : NonDegJob.blkV 0 i ∈ nonDegEdf.1 :=
+      hV0_sub (Finset.mem_image.mpr ⟨i, Finset.mem_univ i, rfl⟩)
+    refine ⟨hm, ?_⟩
+    by_contra hge
+    have hle : 226 ≤ nonDegEdf.2 (.blkV 0 i) := by omega
+    have hnot : NonDegJob.blkV 0 i ∉
+        (Finset.Ico 2 226).biUnion fun t => nonDegEdf.1.filter fun j => nonDegEdf.2 j = t := by
+      intro hmem
+      obtain ⟨t, ht, hjt⟩ := Finset.mem_biUnion.mp hmem
+      have := (Finset.mem_filter.mp hjt).2
+      have := (Finset.mem_Ico.mp ht).2
+      omega
+    have heq : ((Finset.Ico 2 226).biUnion fun t =>
+        nonDegEdf.1.filter fun j => nonDegEdf.2 j = t) = V0 := by
+      refine Finset.eq_of_subset_of_card_le (hsub.trans Finset.inter_subset_left) ?_
+      rw [hV0_card, Finset.card_biUnion hdisj]
+      exact le_of_eq (by
+        calc 448 = ∑ _t ∈ Finset.Ico 2 226, 2 := by simp
+          _ = _ := Finset.sum_congr rfl fun t ht =>
+              (hV0_fill t (Finset.mem_Ico.mp ht).1 (Finset.mem_Ico.mp ht).2).1.symm)
+    rw [heq] at hnot
+    exact hnot (Finset.mem_image.mpr ⟨i, Finset.mem_univ i, rfl⟩)
+  -- No job of `blkC 0` or `blkU 0` is scheduled before `226`, and no `blkU 0` before `286`.
+  have hC0_ge226 : ∀ (k : Fin 60), NonDegJob.blkC 0 k ∈ nonDegEdf.1 →
+      226 + k.val ≤ nonDegEdf.2 (.blkC 0 k) := by
+    intro k
+    obtain ⟨kv, hkv⟩ := k
+    induction kv with
+    | zero =>
+      intro hE
+      by_contra hlt
+      dsimp only at hlt
+      have hrg := (hinv.slot_range (.blkC 0 ⟨0, hkv⟩) hE).2.2.1
+      rw [(hrf_top 0).1 ⟨0, hkv⟩] at hrg
+      obtain ⟨i, hc⟩ := (hV0_fill (nonDegEdf.2 (.blkC 0 ⟨0, hkv⟩)) hrg (by omega)).2 _ hE rfl
+      cases hc
+    | succ kv ih =>
+      intro hE
+      rcases hinv.pred_done (.blkC 0 ⟨kv, by omega⟩)
+          ((hmem_Jtop _).mpr (Or.inl ⟨0, ⟨kv, by omega⟩, rfl⟩))
+          (.blkC 0 ⟨kv + 1, hkv⟩) hE
+          (nonDegPrec_blkC_blkC (by dsimp only; omega)) with ⟨hpE, hlt⟩ | hdf
+      · have := ih (by omega) hpE; dsimp only at this ⊢; omega
+      · rw [(hdf_top 0).1 ⟨kv, by omega⟩] at hdf
+        have hrg := (hinv.slot_range (.blkC 0 ⟨kv + 1, hkv⟩) hE).2.2.2
+        rw [(hdf_top 0).1 ⟨kv + 1, hkv⟩] at hrg
         omega
-  cases c with
-  | nil => simp
-  | cons a t =>
-    have := haux (a :: t) hch htop a rfl
+  have hU0_ge286 : ∀ (i : Fin 508), NonDegJob.blkU 0 i ∈ nonDegEdf.1 →
+      286 ≤ nonDegEdf.2 (.blkU 0 i) := by
+    intro i hE
+    rcases hinv.pred_done (.blkC 0 ⟨59, by omega⟩)
+        ((hmem_Jtop _).mpr (Or.inl ⟨0, ⟨59, by omega⟩, rfl⟩))
+        (.blkU 0 i) hE (nonDegPrec_blkC_blkU 0 ⟨59, by omega⟩ i) with ⟨hpE, hlt⟩ | hdf
+    · have := hC0_ge226 ⟨59, by omega⟩ hpE; dsimp only at this; omega
+    · rw [(hdf_top 0).1 ⟨59, by omega⟩] at hdf
+      have hrg := (hinv.slot_range (.blkU 0 i) hE).2.2.2
+      rw [(hdf_top 0).2.1 i] at hrg
+      omega
+  -- All `60` slots in `[226, 286)` have an idle machine (`≤ 1` job in `edf` + `2` busy = `3 < 4`).
+  have h_idle_226 : ∀ τ, 226 ≤ τ → τ < 286 →
+      nonDegBusy τ + #(nonDegEdf.1.filter fun j => nonDegEdf.2 j = τ) < 4 := by
+    intro τ hlo hhi
+    rw [hbusy_eq τ (by omega)]
+    have hle1 : #(nonDegEdf.1.filter fun j => nonDegEdf.2 j = τ) ≤ 1 := by
+      by_contra hgt
+      have h1 : 1 < #(nonDegEdf.1.filter fun j => nonDegEdf.2 j = τ) := by omega
+      rw [Finset.one_lt_card] at h1
+      obtain ⟨a, ha, b, hb, hab⟩ := h1
+      have haE := (Finset.mem_filter.mp ha).1
+      have haS := (Finset.mem_filter.mp ha).2
+      have hbE := (Finset.mem_filter.mp hb).1
+      have hbS := (Finset.mem_filter.mp hb).2
+      have honlyC : ∀ j ∈ nonDegEdf.1, nonDegEdf.2 j = τ → ∃ k : Fin 60, j = .blkC 0 k := by
+        intro j hjE hjS
+        rcases (hmem_Jtop j).mp (hinv.sub_top hjE) with
+            ⟨s, i, rfl⟩ | ⟨s, i, rfl⟩ | ⟨s, i, rfl⟩
+        · have hrg := (hinv.slot_range _ hjE).2.2.1
+          rw [(hrf_top s).1 i] at hrg
+          have hs0 : s = 0 := Fin.ext (by omega)
+          subst hs0; exact ⟨i, rfl⟩
+        · have hrg := (hinv.slot_range _ hjE).2.2.1
+          rw [(hrf_top s).2.1 i] at hrg
+          have hs0 : s = 0 := Fin.ext (by omega)
+          subst hs0; have := hU0_ge286 i hjE; omega
+        · have hrg := (hinv.slot_range _ hjE).2.2.1
+          rw [(hrf_top s).2.2 i] at hrg
+          have hs0 : s = 0 := Fin.ext (by omega)
+          subst hs0; have := (hV0_all_lt226 i).2; omega
+      obtain ⟨ka, rfl⟩ := honlyC a haE haS
+      obtain ⟨kb, rfl⟩ := honlyC b hbE hbS
+      rcases lt_trichotomy ka.val kb.val with hlt | heq | hgt'
+      · have := hinv.prec_le haE hbE (nonDegPrec_blkC_blkC hlt); omega
+      · exact hab (congrArg (NonDegJob.blkC 0) (Fin.ext heq))
+      · have := hinv.prec_le hbE haE (nonDegPrec_blkC_blkC hgt'); omega
     omega
+  -- At least one `blkU 0` job is never scheduled in `edf.1`.
+  have hex_u0_unsched : ∃ i₀ : Fin 508, NonDegJob.blkU 0 i₀ ∉ nonDegEdf.1 := by
+    let schedU : Finset (Fin 508) :=
+      Finset.univ.filter fun i => NonDegJob.blkU 0 i ∈ nonDegEdf.1
+    have hinj : Function.Injective (fun i : Fin 508 => NonDegJob.blkU 0 i) := by
+      intro a b h; cases h; rfl
+    have hsub : schedU.image (NonDegJob.blkU 0) ⊆
+        (Finset.Ico 286 510).biUnion fun t => nonDegEdf.1.filter fun j => nonDegEdf.2 j = t := by
+      intro j hj
+      obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hj
+      have hiE : NonDegJob.blkU 0 i ∈ nonDegEdf.1 := (Finset.mem_filter.mp hi).2
+      have hge := hU0_ge286 i hiE
+      have hrg := (hinv.slot_range _ hiE).2.2.2
+      rw [(hdf_top 0).2.1 i] at hrg
+      exact Finset.mem_biUnion.mpr ⟨nonDegEdf.2 (.blkU 0 i), Finset.mem_Ico.mpr ⟨hge, hrg⟩,
+        Finset.mem_filter.mpr ⟨hiE, rfl⟩⟩
+    have hcard_le : #schedU ≤ 448 := by
+      rw [← Finset.card_image_of_injective schedU hinj]
+      calc #(schedU.image (NonDegJob.blkU 0))
+          ≤ #((Finset.Ico 286 510).biUnion fun t =>
+              nonDegEdf.1.filter fun j => nonDegEdf.2 j = t) :=
+            Finset.card_le_card hsub
+        _ ≤ ∑ t ∈ Finset.Ico 286 510, #(nonDegEdf.1.filter fun j => nonDegEdf.2 j = t) :=
+            Finset.card_biUnion_le
+        _ ≤ ∑ _t ∈ Finset.Ico 286 510, 2 := by
+            refine Finset.sum_le_sum fun t ht => ?_
+            have hcap := hinv.cap_le t
+            have htlt : t < 32768 := by have := (Finset.mem_Ico.mp ht).2; omega
+            rw [hbusy_eq t htlt] at hcap
+            omega
+        _ = 448 := by simp
+    have hlt_508 : #schedU < #(Finset.univ : Finset (Fin 508)) := by
+      simp only [Finset.card_univ, Fintype.card_fin]; omega
+    obtain ⟨i₀, _, hi₀⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt_508
+    exact ⟨i₀, by simpa [schedU] using hi₀⟩
+  rw [hP, hJ, hb, hr, hd, he]
+  refine ⟨isStrictOrder_nonDegPrec, isFeasible_nonDegOpt.2, hlog.2.2.1, hlog.2.2.2,
+    ?_, hlit1_empty, hJtop_lit0, hnondeg, ?_, ?_, ?_, ?_, ?_⟩
+  · intro c hch hmem
+    have hlen61 := nonDeg_chain_length_le_61 c hch fun z hz =>
+      (hmem_Jtop z).mp (hJtop_lit0 ▸ hmem z hz)
+    rw [hlog.2.2.2]
+    have hlenR : (c.length : ℝ) ≤ 61 := by exact_mod_cast hlen61
+    dsimp only [m, q, T]; norm_num at hlenR ⊢; linarith
+  · refine ⟨by dsimp [Î]; omega, ?_, ?_⟩
+    · rw [nonDegP_eq, IntervalPartition.mem_pts_uniform_iff]; exact ⟨1, by omega, rfl⟩
+    · rw [nonDegP_eq, IntervalPartition.mem_pts_uniform_iff]; exact ⟨255, by omega, rfl⟩
+  · intro j hj _ hrf_lt
+    right
+    rcases (hmem_Jtop j).mp hj with ⟨s, i, rfl⟩ | ⟨s, i, rfl⟩ | ⟨s, i, rfl⟩
+    · rw [(hrf_top s).1 i] at hrf_lt
+      have hs0 : s = 0 := Fin.ext (by dsimp [Î] at hrf_lt; omega)
+      subst hs0; rw [(hdf_top 0).1 i]; dsimp [Î]; omega
+    · rw [(hrf_top s).2.1 i] at hrf_lt
+      have hs0 : s = 0 := Fin.ext (by dsimp [Î] at hrf_lt; omega)
+      subst hs0; rw [(hdf_top 0).2.1 i]; dsimp [Î]; omega
+    · rw [(hrf_top s).2.2 i] at hrf_lt
+      have hs0 : s = 0 := Fin.ext (by dsimp [Î] at hrf_lt; omega)
+      subst hs0; rw [(hdf_top 0).2.2 i]; dsimp [Î]; omega
+  · obtain ⟨i₀, hi₀⟩ := hex_u0_unsched
+    intro t ht
+    rw [TimeInterval.contains_iff] at ht
+    refine ⟨.blkU 0 i₀, (hmem_Jtop _).mpr (Or.inr (Or.inl ⟨0, i₀, rfl⟩)), ?_, ?_, ?_, hi₀⟩
+    · rw [(hrf_top 0).2.1 i₀, (hdf_top 0).2.1 i₀]; omega
+    · rw [(hrf_top 0).2.1 i₀]; dsimp [Î] at ht; omega
+    · rw [(hdf_top 0).2.1 i₀]; dsimp [Î] at ht; omega
+  · have hsub : Finset.Ico 226 286 ⊆
+        Î.toFinset.filter fun t =>
+          nonDegBusy t + #(nonDegEdf.1.filter fun j => nonDegEdf.2 j = t) < 4 := by
+      intro t ht
+      rw [Finset.mem_Ico] at ht
+      exact Finset.mem_filter.mpr
+        ⟨TimeInterval.mem_toFinset.mpr ⟨by dsimp [Î]; omega, by dsimp [Î]; omega⟩,
+         h_idle_226 t ht.1 ht.2⟩
+    calc 60 = #(Finset.Ico 226 286) := by simp
+      _ ≤ _ := Finset.card_le_card hsub
+  · have hidle60 : (60 : ℝ) ≤
+        (#(Î.toFinset.filter fun t =>
+          nonDegBusy t + #(nonDegEdf.1.filter fun j => nonDegEdf.2 j = t) < 4) : ℝ) := by
+      have hsub : Finset.Ico 226 286 ⊆
+          Î.toFinset.filter fun t =>
+            nonDegBusy t + #(nonDegEdf.1.filter fun j => nonDegEdf.2 j = t) < 4 := by
+        intro t ht
+        rw [Finset.mem_Ico] at ht
+        exact Finset.mem_filter.mpr
+          ⟨TimeInterval.mem_toFinset.mpr ⟨by dsimp [Î]; omega, by dsimp [Î]; omega⟩,
+           h_idle_226 t ht.1 ht.2⟩
+      exact_mod_cast (by calc 60 = #(Finset.Ico 226 286) := by simp
+        _ ≤ _ := Finset.card_le_card hsub)
+    have hinv1 : (1 : ℝ) / Real.logb 2 (Fintype.card NonDegJob : ℝ) < 1 / 16 :=
+      one_div_lt_one_div_of_lt (by norm_num) hlog.1
+    have hlen : (Î.len : ℝ) = 508 := by
+      rw [show Î = ⟨2, 510⟩ from rfl, TimeInterval.len_mk]; norm_num
+    rw [hlen]
+    dsimp only [m, q]
+    have hbound : (508 : ℝ) * ((1 : ℝ) / 4) / ((4 : ℝ) * Real.logb 2 (Fintype.card NonDegJob : ℝ)) <
+        (508 : ℝ) * (1 / 4) / (4 * 16) := by
+      calc (508 : ℝ) * ((1 : ℝ) / 4) / ((4 : ℝ) * Real.logb 2 (Fintype.card NonDegJob : ℝ))
+          = ((508 : ℝ) * (1 / 4) / 4) * (1 / Real.logb 2 (Fintype.card NonDegJob : ℝ)) := by ring
+        _ < ((508 : ℝ) * (1 / 4) / 4) * (1 / 16) := by
+            apply mul_lt_mul_of_pos_left hinv1; norm_num
+        _ = (508 : ℝ) * (1 / 4) / (4 * 16) := by ring
+    have hnum : (508 : ℝ) * (1 / 4) / (4 * 16) < 60 := by norm_num
+    linarith
 
 /-- **Disproof of literal Lemma 8 (`lem:non-deg`, `main.tex:761-763`)**:
-On `NonDegJob` (`m = 5`, `q = 4`, `ε = 1/4`, `T = 2^15 = 32768`, `n = 114688`, `ρ = 7`,
-`B = 128`, `L = 256`), relative to Section 3.2's level-0 guess set `nonDegGuess0` and the
-level-1 uniform partition `P`:
-1. `IsStrictOrder NonDegJob nonDegPrec`, `optMakespan 5 nonDegPrec = 32768`, and
-   `laminarRho (Fintype.card NonDegJob) 4 = 7`.
-2. Every chain in `J_top = topJobs nonDegPrec P nonDegGuess0 nonDegOpt univ` has length `≤ 101`,
-   strictly below Section 3.2's level-0 chain threshold `ε * T / (m * 2^⌈log₂ log₂ n⌉) = 102.4`,
-   and every job in `J_top` is non-degenerate (`rf j < df j`).
+On `NonDegJob` (`m = 4`, `q = 4`, `ε = 1/4`, `T = 2^15 = 32768`, `n = 130560`, `ρ = 7`,
+`L₁ = 256`, `L₂ = 2`), relative to Section 3.2's terminated level-`0, 1` guess sets
+`nonDegGuess 0`, `nonDegGuess 1` and the level-2 uniform partition `P` (1-level gap from
+`J_top^(0)`, with `J_top^(1) = ∅`):
+1. `IsStrictOrder NonDegJob nonDegPrec`, `optMakespan 4 nonDegPrec = 32768`,
+   `laminarRho (Fintype.card NonDegJob) 4 = 7`, and
+   `Nat.ceil (Real.logb 2 (Real.logb 2 (Fintype.card NonDegJob : ℝ))) = 5`.
+2. Every chain in `J_top = topJobs nonDegPrec P G nonDegOpt univ = literalJTop ... 0` has length
+   `≤ 61 < 64 = ε * T / (m * 2^⌈log₂ log₂ n⌉)` (under the exact real `⌈log₂ log₂ n⌉`
+   threshold of `main.tex:508`), `literalJTop ... 1 = ∅`, and every job in `J_top` is
+   non-degenerate (`rf j < df j`).
 3. When `comb` schedules all guessed and bottom jobs at `nonDegOpt`, `edfRun` discards at least
-   `6336` non-degenerate jobs in `J_top`, strictly exceeding Lemma 8's claimed upper bound
-   `5 * 32768 * (2 * (1/4) / (log₂ n)^2 + (1/4) / log₂ n) < 2880`. -/
+   `3776` non-degenerate jobs in `J_top` (purely from `blkU` blocked behind the length-60
+   chains `blkC`), strictly exceeding Lemma 8's claimed upper bound
+   `4 * 32768 * (2 * (1/4) / (log₂ n)^2 + (1/4) / log₂ n) < 2304`. -/
 theorem lemma_non_deg_literal_false :
-    let m := 5
+    let m := 4
     let q := 4
     let T := 32768
-    let P := IntervalPartition.uniform 0 128 256 (by omega : 0 < 128)
-    let Jtop := topJobs nonDegPrec P nonDegGuess0 nonDegOpt Finset.univ
-    let baseJobs := nonDegGuess0 ∪ bottomJobs nonDegPrec P nonDegGuess0 nonDegOpt Finset.univ
+    let P := IntervalPartition.uniform 0 16384 2 (by omega : 0 < 16384)
+    let G := nonDegGuess 0 ∪ nonDegGuess 1
+    let Jtop := topJobs nonDegPrec P G nonDegOpt Finset.univ
+    let baseJobs := G ∪ bottomJobs nonDegPrec P G nonDegOpt Finset.univ
     let busy := fun τ => #(baseJobs.filter fun u => nonDegOpt u = τ)
-    let rf := releaseDate nonDegPrec P nonDegGuess0 nonDegOpt Finset.univ
-    let df := deadline nonDegPrec P nonDegGuess0 nonDegOpt Finset.univ
+    let rf := releaseDate nonDegPrec P G nonDegOpt Finset.univ
+    let df := deadline nonDegPrec P G nonDegOpt Finset.univ
     let edf := edfRun m nonDegPrec busy Jtop rf df ⟨0, T⟩
     IsStrictOrder NonDegJob nonDegPrec ∧
     optMakespan m nonDegPrec = T ∧
     laminarRho (Fintype.card NonDegJob) q = 7 ∧
-    (∀ c : List NonDegJob, c.IsChain nonDegPrec → (∀ z ∈ c, z ∈ Jtop) → c.length ≤ 101) ∧
-    (101 : ℝ) < ((1 : ℝ) / (q : ℝ)) * (T : ℝ) /
-      ((m : ℝ) * ((2 ^ Nat.clog 2 (Nat.log 2 (Fintype.card NonDegJob)) : ℕ) : ℝ)) ∧
+    Nat.ceil (Real.logb 2 (Real.logb 2 (Fintype.card NonDegJob : ℝ))) = 5 ∧
+    literalJTop nonDegPrec 15 7 nonDegGuess nonDegOpt 1 = ∅ ∧
+    Jtop = literalJTop nonDegPrec 15 7 nonDegGuess nonDegOpt 0 ∧
+    (∀ c : List NonDegJob, c.IsChain nonDegPrec → (∀ z ∈ c, z ∈ Jtop) → c.length ≤ 61) ∧
+    (61 : ℝ) < ((1 : ℝ) / (q : ℝ)) * (T : ℝ) /
+      ((m : ℝ) *
+        ((2 ^ Nat.ceil (Real.logb 2 (Real.logb 2 (Fintype.card NonDegJob : ℝ))) : ℕ) : ℝ)) ∧
     (∀ j ∈ Jtop, rf j < df j) ∧
-    6336 ≤ #(Jtop \ edf.1) ∧
+    3776 ≤ #(Jtop \ edf.1) ∧
     ((m : ℝ) * (T : ℝ) *
       ((2 * ((1 : ℝ) / (q : ℝ))) / (Real.logb 2 (Fintype.card NonDegJob : ℝ)) ^ 2 +
         ((1 : ℝ) / (q : ℝ)) / Real.logb 2 (Fintype.card NonDegJob : ℝ))) <
       (#(Jtop \ edf.1) : ℝ) := by
-  intro m q T P Jtop baseJobs busy rf df edf
-  have hcard : Fintype.card NonDegJob = 114688 := by
-    rw [Fintype.card_congr nonDegJobEquiv]
-    simp [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
-  have hlog_gt16 : (16 : ℝ) < Real.logb 2 (114688 : ℝ) := by
-    have hgt : ((2 ^ 16 : ℕ) : ℝ) < (114688 : ℝ) := by norm_num
-    have h16 : (16 : ℝ) = Real.logb 2 ((2 ^ 16 : ℕ) : ℝ) := by
-      rw [real_logb_two_pow]; norm_num
-    rw [h16]
-    exact Real.logb_lt_logb (by norm_num) (by positivity) hgt
-  have hlog_lt17 : Real.logb 2 (114688 : ℝ) < (17 : ℝ) := by
-    have hlt : (114688 : ℝ) < ((2 ^ 17 : ℕ) : ℝ) := by norm_num
-    have h17 : Real.logb 2 ((2 ^ 17 : ℕ) : ℝ) = (17 : ℝ) := by
-      rw [real_logb_two_pow]; norm_num
-    rw [← h17]
-    exact Real.logb_lt_logb (by norm_num) (by positivity) hlt
-  have hrho7 : laminarRho (Fintype.card NonDegJob) q = 7 := by
-    rw [hcard]
-    refine laminarRho_eq_of_bounds (by omega) ?_ ?_
-    · change ((2 ^ 6 : ℕ) : ℝ) < Real.logb 2 ((114688 : ℕ) : ℝ) * ((4 : ℕ) : ℝ)
-      norm_num; linarith
-    · change Real.logb 2 ((114688 : ℕ) : ℝ) * ((4 : ℕ) : ℝ) ≤ ((2 ^ 7 : ℕ) : ℝ)
-      norm_num; linarith
-  -- Spine jobs are either guessed or forced into a single level-1 segment.
-  have hfull_forced : ∀ τ : Fin 32768,
-      .fullSpine τ ∈ nonDegGuess0 ∨
-      ∃ i : Fin P.numSegs, isForcedInto nonDegPrec ⟨0, 0 + 128 * 256⟩ nonDegGuess0 nonDegOpt
-        (.fullSpine τ) (P.seg i) := by
-    intro τ
-    by_cases hmod : τ.val % 256 = 0 ∨ τ.val % 256 = 255
-    · exact Or.inl (Finset.mem_filter.mpr ⟨Finset.mem_univ _, decide_eq_true hmod⟩)
-    · right
-      set b := τ.val / 256
-      have hb : b < P.numSegs := by rw [IntervalPartition.numSegs_uniform]; omega
-      refine ⟨⟨b, hb⟩, ?_⟩
-      rw [IntervalPartition.seg_uniform]
-      refine ⟨by dsimp; omega, ?_, ?_⟩
-      · refine le_earliestSlot_iff.mpr (Or.inr ⟨.fullSpine ⟨b * 256, by omega⟩,
-          Finset.mem_filter.mpr ⟨Finset.mem_univ _, decide_eq_true (Or.inl (by dsimp only; omega))⟩,
-          by simp [nonDegPrec]; omega, by dsimp [nonDegOpt]; omega⟩)
-      · refine latestSlot_le_iff.mpr (Or.inr ⟨.fullSpine ⟨b * 256 + 255, by omega⟩,
-          Finset.mem_filter.mpr ⟨Finset.mem_univ _, decide_eq_true (Or.inr (by dsimp only; omega))⟩,
-          by simp [nonDegPrec]; omega, by dsimp [nonDegOpt]; omega⟩)
-  have hblkS_forced : ∀ (s : Fin 32) (τ : Fin 1024),
-      .blkSpine s τ ∈ nonDegGuess0 ∨
-      ∃ i : Fin P.numSegs, isForcedInto nonDegPrec ⟨0, 0 + 128 * 256⟩ nonDegGuess0 nonDegOpt
-        (.blkSpine s τ) (P.seg i) := by
-    intro s τ
-    by_cases hmod : τ.val % 256 = 0 ∨ τ.val % 256 = 255
-    · exact Or.inl (Finset.mem_filter.mpr ⟨Finset.mem_univ _, decide_eq_true hmod⟩)
-    · right
-      set off := τ.val / 256
-      set b := 4 * s.val + off
-      have hb : b < P.numSegs := by rw [IntervalPartition.numSegs_uniform]; omega
-      refine ⟨⟨b, hb⟩, ?_⟩
-      rw [IntervalPartition.seg_uniform]
-      refine ⟨by dsimp; omega, ?_, ?_⟩
-      · refine le_earliestSlot_iff.mpr (Or.inr ⟨.blkSpine s ⟨off * 256, by omega⟩,
-          Finset.mem_filter.mpr ⟨Finset.mem_univ _, decide_eq_true (Or.inl (by dsimp only; omega))⟩,
-          by simp [nonDegPrec]; omega, by dsimp [nonDegOpt]; omega⟩)
-      · refine latestSlot_le_iff.mpr (Or.inr ⟨.blkSpine s ⟨off * 256 + 255, by omega⟩,
-          Finset.mem_filter.mpr ⟨Finset.mem_univ _, decide_eq_true (Or.inr (by dsimp only; omega))⟩,
-          by simp [nonDegPrec]; omega, by dsimp [nonDegOpt]; omega⟩)
-  -- Helper: any top job in block `s` whose guessed preds are at slot `1024*s` and succs `≥ +767`.
-  have hnot_forced_blk : ∀ (s : Fin 32) (j : NonDegJob),
-      j ∉ nonDegGuess0 →
-      (∀ a : Fin 32768, ¬ nonDegPrec (.fullSpine a) j) →
-      (∀ (s' : Fin 32) (a : Fin 1024), nonDegPrec (.blkSpine s' a) j → s' = s ∧ a.val = 0) →
-      (∀ b : Fin 32768, ¬ nonDegPrec j (.fullSpine b)) →
-      (∀ (s' : Fin 32) (b : Fin 1024), nonDegPrec j (.blkSpine s' b) → s' = s ∧ 767 ≤ b.val) →
-      (j ∈ Finset.univ ∧ j ∉ nonDegGuess0) ∧
-      ¬ ((j ∈ Finset.univ ∧ j ∉ nonDegGuess0) ∧
-          ∃ idx : Fin P.numSegs, isForcedInto nonDegPrec ⟨0, 0 + 128 * 256⟩ nonDegGuess0 nonDegOpt
-            j (P.seg idx)) := by
-    intro s j hng hpf hpb hsf hsb
-    refine ⟨⟨Finset.mem_univ _, hng⟩, fun ⟨_, idx, hf⟩ => ?_⟩
-    have he : earliestSlot nonDegPrec ⟨0, 0 + 128 * 256⟩ nonDegGuess0 nonDegOpt j ≤
-        1024 * s.val + 1 := by
-      rw [earliestSlot_le_iff]
-      refine ⟨Nat.zero_le _, fun g hg hprec => ?_⟩
-      cases g with
-      | fullSpine a => exact (hpf a hprec).elim
-      | blkSpine s' a => rcases hpb s' a hprec with ⟨rfl, ha⟩; simp [nonDegOpt, ha]
-      | blkC _ _ => simp [nonDegGuess0, nonDegGuess0Bool] at hg
-      | blkU _ _ => simp [nonDegGuess0, nonDegGuess0Bool] at hg
-      | blkV _ _ => simp [nonDegGuess0, nonDegGuess0Bool] at hg
-    have hl : 1024 * s.val + 767 ≤
-        latestSlot nonDegPrec ⟨0, 0 + 128 * 256⟩ nonDegGuess0 nonDegOpt j := by
-      rw [le_latestSlot_iff]
-      refine ⟨by dsimp; omega, fun g hg hprec => ?_⟩
-      cases g with
-      | fullSpine b => exact (hsf b hprec).elim
-      | blkSpine s' b => rcases hsb s' b hprec with ⟨rfl, hb⟩; dsimp only [nonDegOpt]; omega
-      | blkC _ _ => simp [nonDegGuess0, nonDegGuess0Bool] at hg
-      | blkU _ _ => simp [nonDegGuess0, nonDegGuess0Bool] at hg
-      | blkV _ _ => simp [nonDegGuess0, nonDegGuess0Bool] at hg
-    rw [IntervalPartition.seg_uniform] at hf
-    have h1 := hf.2.1; have h2 := hf.2.2
-    dsimp only [TimeInterval.lo, TimeInterval.hi] at h1 h2; omega
-  have hmem_Jtop : ∀ j : NonDegJob, j ∈ Jtop ↔
-      (∃ s i, j = .blkC s i) ∨ (∃ s i, j = .blkU s i) ∨ (∃ s i, j = .blkV s i) := by
-    intro j
-    rw [mem_topJobs, Finset.mem_sdiff, mem_bottomJobs, Finset.mem_sdiff]
-    cases j with
-    | fullSpine τ =>
-      exact ⟨fun ⟨⟨_, hng⟩, hnb⟩ =>
-          absurd ⟨⟨Finset.mem_univ _, hng⟩, (hfull_forced τ).resolve_left hng⟩ hnb,
-        by rintro (⟨_, _, h⟩ | ⟨_, _, h⟩ | ⟨_, _, h⟩) <;> cases h⟩
-    | blkSpine s τ =>
-      exact ⟨fun ⟨⟨_, hng⟩, hnb⟩ =>
-          absurd ⟨⟨Finset.mem_univ _, hng⟩, (hblkS_forced s τ).resolve_left hng⟩ hnb,
-        by rintro (⟨_, _, h⟩ | ⟨_, _, h⟩ | ⟨_, _, h⟩) <;> cases h⟩
-    | blkC s i =>
-      exact ⟨fun _ => Or.inl ⟨s, i, rfl⟩, fun _ =>
-        hnot_forced_blk s _ (by simp [nonDegGuess0, nonDegGuess0Bool])
-          (fun _ h => h) (fun _ _ h => h) (fun _ h => h) (fun _ _ ⟨h1, h2⟩ => ⟨h1.symm, by omega⟩)⟩
-    | blkU s i =>
-      exact ⟨fun _ => Or.inr (Or.inl ⟨s, i, rfl⟩), fun _ =>
-        hnot_forced_blk s _ (by simp [nonDegGuess0, nonDegGuess0Bool])
-          (fun _ h => h) (fun _ _ h => h) (fun _ h => h) (fun _ _ ⟨h1, h2⟩ => ⟨h1.symm, by omega⟩)⟩
-    | blkV s i =>
-      exact ⟨fun _ => Or.inr (Or.inr ⟨s, i, rfl⟩), fun _ =>
-        hnot_forced_blk s _ (by simp [nonDegGuess0, nonDegGuess0Bool])
-          (fun _ h => h) (fun _ _ h => h) (fun _ h => h) (fun _ _ ⟨h1, h2⟩ => ⟨h1.symm, h2⟩)⟩
-  have hmem_base : ∀ j : NonDegJob, j ∈ baseJobs ↔
-      (∃ τ, j = .fullSpine τ) ∨ (∃ s τ, j = .blkSpine s τ) := by
-    intro j
-    have hcomp : j ∈ baseJobs ↔ j ∉ Jtop := by
-      constructor
-      · intro hb ht
-        obtain ⟨h1, h2⟩ := mem_topJobs.mp ht
-        rcases Finset.mem_union.mp hb with hg | hbot
-        · exact (Finset.mem_sdiff.mp h1).2 hg
-        · exact h2 hbot
-      · intro hnt
-        by_cases hg : j ∈ nonDegGuess0
-        · exact Finset.mem_union_left _ hg
-        · by_cases hbot : j ∈ bottomJobs nonDegPrec P nonDegGuess0 nonDegOpt Finset.univ
-          · exact Finset.mem_union_right _ hbot
-          · exact absurd (mem_topJobs.mpr ⟨Finset.mem_sdiff.mpr ⟨Finset.mem_univ j, hg⟩, hbot⟩) hnt
-    rw [hcomp, hmem_Jtop]
-    cases j <;> simp
-  -- Validity of `nonDegGuess0` and exact `busy τ = 2` on `[0, 32768)`.
-  have hopt_on : IsFeasibleOn 5 nonDegPrec ⟨0, 0 + 128 * 256⟩ Finset.univ nonDegOpt :=
-    isFeasibleOn_of_isFeasible isFeasible_nonDegOpt.1
-      (by rw [makespan_unit_le_iff]; intro j; cases j <;> simp [nonDegOpt] <;> omega)
-      Finset.univ
-  have hval0 : IsValidGuess m nonDegPrec ⟨0, 0 + 128 * 256⟩ nonDegGuess0 nonDegOpt Finset.univ := by
-    refine ⟨⟨fun g _ => hopt_on.slot_mem g (Finset.mem_univ g),
-      fun u _ v _ huv => hopt_on.prec_le u (Finset.mem_univ u) v (Finset.mem_univ v) huv,
-      fun τ => (Finset.card_le_card (Finset.filter_subset_filter _
-        (Finset.subset_univ _))).trans (hopt_on.card_le τ)⟩, fun j _ => ?_⟩
-    have hwin := earliestSlot_le_and_lt_latestSlot hopt_on (Finset.subset_univ nonDegGuess0)
-      (fun _ _ => rfl) (Finset.mem_univ j)
-    omega
-  have hbusy_eq : ∀ τ < 32768, busy τ = 2 := by
-    intro τ hτ
-    have hdm : 1024 * (τ / 1024) + τ % 1024 = τ := Nat.div_add_mod τ 1024
-    have hset : (baseJobs.filter fun u => nonDegOpt u = τ) =
-        {.fullSpine ⟨τ, hτ⟩,
-         .blkSpine ⟨τ / 1024, by omega⟩ ⟨τ % 1024, Nat.mod_lt τ (by omega)⟩} := by
-      ext u
-      simp only [Finset.mem_filter, hmem_base, Finset.mem_insert, Finset.mem_singleton]
-      constructor
-      · rintro ⟨⟨a, rfl⟩ | ⟨s, a, rfl⟩, hEq⟩
-        · exact Or.inl (congrArg NonDegJob.fullSpine
-            (Fin.ext (by dsimp only [nonDegOpt] at hEq ⊢; exact hEq)))
-        · right
-          have hs_lt := s.isLt; have ha_lt := a.isLt
-          dsimp only [nonDegOpt] at hEq
-          exact congrArg₂ NonDegJob.blkSpine
-            (Fin.ext (by dsimp only; omega)) (Fin.ext (by dsimp only; omega))
-      · rintro (rfl | rfl)
-        · exact ⟨Or.inl ⟨_, rfl⟩, rfl⟩
-        · exact ⟨Or.inr ⟨_, _, rfl⟩, by dsimp [nonDegOpt]; omega⟩
-    dsimp only [busy]
-    rw [hset, Finset.card_pair (by intro h; cases h)]
-  have hbusy_le : ∀ τ, busy τ ≤ 5 := fun τ =>
-    (Finset.card_le_card (Finset.filter_subset_filter _ (Finset.subset_univ _))).trans
-      (hopt_on.card_le τ)
-  -- Exact segment of any `blkSpine s τ`: `4*s + τ/256`.
-  have hseg_blkS : ∀ (s : Fin 32) (τ : Fin 1024),
-      P.seg (fixedSegIdx nonDegPrec P nonDegGuess0 nonDegOpt (.blkSpine s τ)) =
-        ⟨(4 * s.val + τ.val / 256) * 256, (4 * s.val + τ.val / 256 + 1) * 256⟩ := by
-    intro s τ
-    have hmem : NonDegJob.blkSpine s τ ∈ baseJobs := (hmem_base _).mpr (Or.inr ⟨s, τ, rfl⟩)
-    have hopt_s := opt_mem_fixedSeg (Finset.subset_univ nonDegGuess0) (fun _ _ => rfl)
-      hopt_on hval0 hmem
-    have hidx : fixedSegIdx nonDegPrec P nonDegGuess0 nonDegOpt (.blkSpine s τ) =
-        ⟨4 * s.val + τ.val / 256, by rw [IntervalPartition.numSegs_uniform]; omega⟩ := by
-      have hu : (⟨0, 0 + 128 * 256⟩ : TimeInterval).contains (nonDegOpt (.blkSpine s τ)) :=
-        hopt_on.slot_mem _ (Finset.mem_univ _)
-      refine (P.existsUnique_seg_contains hu).unique hopt_s ?_
-      rw [IntervalPartition.seg_uniform, TimeInterval.contains_iff]
-      simp only [nonDegOpt]
-      omega
-    rw [hidx, IntervalPartition.seg_uniform]
-    ext <;> dsimp <;> omega
-  -- Exact release dates and deadlines for `blkC`, `blkU`, `blkV`.
-  have hrf_top : ∀ s : Fin 32,
-      (∀ i : Fin 100, rf (.blkC s i) = 1024 * s.val + 256) ∧
-      (∀ i : Fin 412, rf (.blkU s i) = 1024 * s.val + 256) ∧
-      (∀ i : Fin 1024, rf (.blkV s i) = 1024 * s.val + 256) := by
-    intro s
-    have hrf_of : ∀ j : NonDegJob,
-        (∀ a : Fin 32768, ¬ nonDegPrec (.fullSpine a) j) →
-        (∀ (s' : Fin 32) (a : Fin 1024), nonDegPrec (.blkSpine s' a) j ↔ s' = s ∧ a.val = 0) →
-        rf j = 1024 * s.val + 256 := by
-      intro j hpf hpb
-      refine le_antisymm ?_ ?_
-      · rw [releaseDate_le_iff]
-        refine ⟨Nat.zero_le _, fun u hu hprec => ?_⟩
-        rcases (hmem_base u).mp hu with ⟨a, rfl⟩ | ⟨s', a, rfl⟩
-        · exact (hpf a hprec).elim
-        · rcases (hpb s' a).mp hprec with ⟨rfl, ha⟩
-          rw [hseg_blkS s' a]; dsimp only [TimeInterval.hi]; omega
-      · by_contra hlt
-        push Not at hlt
-        have hle := releaseDate_le_iff.mp (le_rfl : rf j ≤ rf j)
-        have hmem0 : NonDegJob.blkSpine s ⟨0, by omega⟩ ∈ baseJobs :=
-          (hmem_base _).mpr (Or.inr ⟨s, ⟨0, by omega⟩, rfl⟩)
-        have hhi := hle.2 _ hmem0 ((hpb s ⟨0, by omega⟩).mpr ⟨rfl, rfl⟩)
-        rw [hseg_blkS s ⟨0, by omega⟩] at hhi
-        dsimp only [TimeInterval.hi] at hhi; omega
-    exact ⟨fun i => hrf_of (.blkC s i) (fun _ h => h) (fun _ _ => Iff.rfl),
-           fun i => hrf_of (.blkU s i) (fun _ h => h) (fun _ _ => Iff.rfl),
-           fun i => hrf_of (.blkV s i) (fun _ h => h) (fun _ _ => Iff.rfl)⟩
-  have hdf_top : ∀ s : Fin 32,
-      (∀ i : Fin 100, df (.blkC s i) = 1024 * s.val + 768) ∧
-      (∀ i : Fin 412, df (.blkU s i) = 1024 * s.val + 768) ∧
-      (∀ i : Fin 1024, df (.blkV s i) = 1024 * s.val + 512) := by
-    intro s
-    have hdf_of : ∀ (j : NonDegJob) (dval : ℕ) (b₀ : Fin 1024),
-        nonDegPrec j (.blkSpine s b₀) →
-        (4 * s.val + b₀.val / 256) * 256 = dval →
-        dval ≤ 32768 →
-        (∀ a : Fin 32768, ¬ nonDegPrec j (.fullSpine a)) →
-        (∀ (s' : Fin 32) (a : Fin 1024), nonDegPrec j (.blkSpine s' a) →
-          dval ≤ (4 * s'.val + a.val / 256) * 256) →
-        df j = dval := by
-      intro j dval b₀ hprec₀ hlo₀ hdle hsf hsb
-      refine le_antisymm ?_ ?_
-      · by_contra hgt
-        push Not at hgt
-        have hge := le_deadline_iff.mp (le_rfl : df j ≤ df j)
-        have hle := hge.2 (.blkSpine s b₀) ((hmem_base _).mpr (Or.inr ⟨s, b₀, rfl⟩)) hprec₀
-        rw [hseg_blkS] at hle
-        dsimp only [TimeInterval.lo] at hle; omega
-      · rw [le_deadline_iff]
-        refine ⟨show dval ≤ 0 + 128 * 256 by omega, fun w hw hprec => ?_⟩
-        rcases (hmem_base w).mp hw with ⟨a, rfl⟩ | ⟨s', a, rfl⟩
-        · exact (hsf a hprec).elim
-        · rw [hseg_blkS]; exact hsb s' a hprec
-    exact ⟨fun i => hdf_of (.blkC s i) (1024 * s.val + 768) ⟨1023, by omega⟩ ⟨rfl, rfl⟩
-             (by dsimp only; omega) (by omega) (fun _ h => h)
-             (fun _ _ ⟨h1, h2⟩ => by subst h1; omega),
-           fun i => hdf_of (.blkU s i) (1024 * s.val + 768) ⟨1023, by omega⟩ ⟨rfl, rfl⟩
-             (by dsimp only; omega) (by omega) (fun _ h => h)
-             (fun _ _ ⟨h1, h2⟩ => by subst h1; omega),
-           fun i => hdf_of (.blkV s i) (1024 * s.val + 512) ⟨767, by omega⟩ ⟨rfl, le_rfl⟩
-             (by dsimp only; omega) (by omega) (fun _ h => h)
-             (fun _ _ ⟨h1, h2⟩ => by subst h1; omega)⟩
-  -- Non-degeneracy of every `j ∈ Jtop`.
-  have hnondeg : ∀ j ∈ Jtop, rf j < df j := by
-    intro j hj
-    rcases (hmem_Jtop j).mp hj with ⟨s, i, rfl⟩ | ⟨s, i, rfl⟩ | ⟨s, i, rfl⟩
-    · rw [(hrf_top s).1 i, (hdf_top s).1 i]; omega
-    · rw [(hrf_top s).2.1 i, (hdf_top s).2.1 i]; omega
-    · rw [(hrf_top s).2.2 i, (hdf_top s).2.2 i]; omega
-  -- Per-block discard lower bound `198 ≤ #(blkTop s \ edf.1)` via `EdfInv`.
-  have hinv := edfRun_inv (m := 5) (prec := nonDegPrec) hbusy_le (topSet := Jtop)
-    (r := rf) (d := df) (I := ⟨0, 32768⟩) (Nat.zero_le 32768)
-  change EdfInv 5 nonDegPrec busy Jtop rf df 0 32768 edf.1 edf.2 at hinv
-  let blkTop : Fin 32 → Finset NonDegJob := fun s =>
-    ((Finset.univ : Finset (Fin 100)).image (NonDegJob.blkC s)) ∪
-    ((Finset.univ : Finset (Fin 412)).image (NonDegJob.blkU s)) ∪
-    ((Finset.univ : Finset (Fin 1024)).image (NonDegJob.blkV s))
-  have hblk_sub : ∀ s : Fin 32, blkTop s ⊆ Jtop := by
-    intro s j hj
-    rw [hmem_Jtop]
-    simp only [blkTop, Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and] at hj
-    rcases hj with (⟨i, rfl⟩ | ⟨i, rfl⟩) | ⟨i, rfl⟩
-    · exact Or.inl ⟨s, i, rfl⟩
-    · exact Or.inr (Or.inl ⟨s, i, rfl⟩)
-    · exact Or.inr (Or.inr ⟨s, i, rfl⟩)
-  have hblk_card : ∀ s : Fin 32, #(blkTop s) = 1536 := by
-    intro s
-    have hd1 : Disjoint ((Finset.univ : Finset (Fin 100)).image (NonDegJob.blkC s))
-        ((Finset.univ : Finset (Fin 412)).image (NonDegJob.blkU s)) := by
-      rw [Finset.disjoint_left]; intro _ h1 h2
-      rcases Finset.mem_image.mp h1 with ⟨_, _, rfl⟩
-      rcases Finset.mem_image.mp h2 with ⟨_, _, h⟩; cases h
-    have hd2 : Disjoint (((Finset.univ : Finset (Fin 100)).image (NonDegJob.blkC s)) ∪
-        ((Finset.univ : Finset (Fin 412)).image (NonDegJob.blkU s)))
-        ((Finset.univ : Finset (Fin 1024)).image (NonDegJob.blkV s)) := by
-      rw [Finset.disjoint_left]; intro _ h1 h2
-      rcases Finset.mem_image.mp h2 with ⟨_, _, rfl⟩
-      rcases Finset.mem_union.mp h1 with h1 | h1 <;>
-        rcases Finset.mem_image.mp h1 with ⟨_, _, h⟩ <;> cases h
-    dsimp only [blkTop]
-    rw [Finset.card_union_of_disjoint hd2, Finset.card_union_of_disjoint hd1,
-      Finset.card_image_of_injective _ (fun _ _ h => by cases h; rfl),
-      Finset.card_image_of_injective _ (fun _ _ h => by cases h; rfl),
-      Finset.card_image_of_injective _ (fun _ _ h => by cases h; rfl)]
-    simp
-  have hblk_disc : ∀ s : Fin 32, 198 ≤ #(blkTop s \ edf.1) := by
-    intro s
-    by_cases hC99 : NonDegJob.blkC s ⟨99, by omega⟩ ∈ edf.1
-    · have hCall : ∀ k (hk : k < 100), NonDegJob.blkC s ⟨k, hk⟩ ∈ edf.1 := by
-        intro k hk
-        by_cases hkeq : k = 99
-        · subst hkeq; exact hC99
-        · have hprec : nonDegPrec (.blkC s ⟨k, hk⟩) (.blkC s ⟨99, by omega⟩) := by
-            simp [nonDegPrec]; omega
-          rcases hinv.pred_done _ ((hmem_Jtop _).mpr (Or.inl ⟨s, _, rfl⟩)) _ hC99 hprec with
-            ⟨hm, _⟩ | hd
-          · exact hm
-          · have hrg := (hinv.slot_range _ hC99).2.2.2
-            rw [(hdf_top s).1 ⟨k, hk⟩] at hd
-            rw [(hdf_top s).1 ⟨99, by omega⟩] at hrg
-            omega
-      have hCmono : ∀ (a b : Fin 100), a.val < b.val →
-          edf.2 (.blkC s a) < edf.2 (.blkC s b) := fun a b hab => by
-        have hstep := hinv.prec_le (hCall a.val a.isLt) (hCall b.val b.isLt)
-          (by simp [nonDegPrec, hab])
-        simp only [Fin.eta] at hstep
-        omega
-      let W : Finset ℕ := Finset.Ico (1024 * s.val + 256) (1024 * s.val + 768)
-      let S99 : Finset ℕ := (Finset.Ico 1 100).image fun k =>
-        if hk : k < 100 then edf.2 (.blkC s ⟨k, hk⟩) else 0
-      have hS99_sub : S99 ⊆ W := by
-        intro τ hτ
-        obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp hτ
-        have hklt : k < 100 := (Finset.mem_Ico.mp hk).2
-        simp only [hklt, ↓reduceDIte]
-        have hrg := hinv.slot_range _ (hCall k hklt)
-        rw [(hrf_top s).1 ⟨k, hklt⟩, (hdf_top s).1 ⟨k, hklt⟩] at hrg
-        exact Finset.mem_Ico.mpr ⟨hrg.2.2.1, hrg.2.2.2⟩
-      have hS99_card : #S99 = 99 := by
-        have hinj : Set.InjOn (fun k => if hk : k < 100 then edf.2 (.blkC s ⟨k, hk⟩) else 0)
-            ((Finset.Ico 1 100 : Finset ℕ) : Set ℕ) := by
-          intro a ha b hb heq
-          have ha' := (Finset.mem_Ico.mp ha).2
-          have hb' := (Finset.mem_Ico.mp hb).2
-          simp only [ha', hb', ↓reduceDIte] at heq
-          rcases lt_trichotomy a b with hlt | rfl | hgt
-          · exact absurd heq (ne_of_lt (hCmono ⟨a, ha'⟩ ⟨b, hb'⟩ hlt))
-          · rfl
-          · exact absurd heq.symm (ne_of_lt (hCmono ⟨b, hb'⟩ ⟨a, ha'⟩ hgt))
-        rw [Finset.card_image_of_injOn hinj, Nat.card_Ico]
-      have hS99_le1 : ∀ τ ∈ S99, #((blkTop s ∩ edf.1).filter fun j => edf.2 j = τ) ≤ 1 := by
-        intro τ hτ
-        obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp hτ
-        have hk1 : 1 ≤ k := (Finset.mem_Ico.mp hk).1
-        have hk100 : k < 100 := (Finset.mem_Ico.mp hk).2
-        simp only [hk100, ↓reduceDIte]
-        have hsub1 : ((blkTop s ∩ edf.1).filter fun j =>
-            edf.2 j = edf.2 (.blkC s ⟨k, hk100⟩)) ⊆ {.blkC s ⟨k, hk100⟩} := by
-          intro j hj
-          rw [Finset.mem_singleton]
-          obtain ⟨hjBI, hjSlot⟩ := Finset.mem_filter.mp hj
-          obtain ⟨hjB, hjE⟩ := Finset.mem_inter.mp hjBI
-          simp only [blkTop, Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and] at hjB
-          rcases hjB with (⟨i, rfl⟩ | ⟨i, rfl⟩) | ⟨i, rfl⟩
-          · rcases lt_trichotomy i.val k with hlt | heq | hgt
-            · exact absurd hjSlot (ne_of_lt (hCmono i ⟨k, hk100⟩ hlt))
-            · exact congrArg (NonDegJob.blkC s) (Fin.ext heq)
-            · exact absurd hjSlot.symm (ne_of_lt (hCmono ⟨k, hk100⟩ i hgt))
-          · have hlt := hinv.prec_le (hCall k hk100) hjE (by simp [nonDegPrec])
-            omega
-          · have hτ0_lt : edf.2 (.blkC s ⟨0, by omega⟩) < edf.2 (.blkC s ⟨k, hk100⟩) :=
-              hCmono ⟨0, by omega⟩ ⟨k, hk100⟩ (by dsimp only; omega)
-            have hrgV := hinv.slot_range _ hjE
-            rw [(hrf_top s).2.2 i, (hdf_top s).2.2 i] at hrgV
-            have hrg0 := hinv.slot_range _ (hCall 0 (by omega))
-            rw [(hrf_top s).1 ⟨0, by omega⟩, (hdf_top s).1 ⟨0, by omega⟩] at hrg0
-            have hpr := hinv.priority (edf.2 (.blkC s ⟨0, by omega⟩)) hrg0.1 hrg0.2.1
-              (.blkV s i) ((hmem_Jtop _).mpr (Or.inr (Or.inr ⟨s, i, rfl⟩)))
-              (Or.inr (by omega)) (by rw [(hrf_top s).2.2 i]; omega)
-              (by rw [(hdf_top s).2.2 i]; omega) (fun u hu hprec => by
-                rcases (hmem_Jtop u).mp hu with ⟨_, _, rfl⟩ | ⟨_, _, rfl⟩ | ⟨_, _, rfl⟩ <;>
-                  simp [nonDegPrec] at hprec)
-            have hssub : (edf.1.filter fun x =>
-                edf.2 x = edf.2 (.blkC s ⟨0, by omega⟩) ∧ df x ≤ df (.blkV s i)) ⊂
-                (edf.1.filter fun x => edf.2 x = edf.2 (.blkC s ⟨0, by omega⟩)) := by
-              rw [Finset.ssubset_iff_of_subset (fun x hx => by
-                rw [Finset.mem_filter] at hx ⊢; exact ⟨hx.1, hx.2.1⟩)]
-              refine ⟨.blkC s ⟨0, by omega⟩, Finset.mem_filter.mpr ⟨hCall 0 (by omega), rfl⟩, ?_⟩
-              rw [Finset.mem_filter]
-              intro hmem
-              have hle := hmem.2.2
-              rw [(hdf_top s).1 ⟨0, by omega⟩, (hdf_top s).2.2 i] at hle
-              omega
-            have hstrict := Finset.card_lt_card hssub
-            have hcap := hinv.cap_le (edf.2 (.blkC s ⟨0, by omega⟩))
-            omega
-        exact (Finset.card_le_card hsub1).trans (by simp)
-      have hcard_inter : #(blkTop s ∩ edf.1) =
-          ∑ τ ∈ W, #((blkTop s ∩ edf.1).filter fun j => edf.2 j = τ) := by
-        rw [← Finset.card_biUnion]
-        · refine congrArg Finset.card ?_; ext j
-          simp only [Finset.mem_biUnion, Finset.mem_filter, Finset.mem_inter]
-          constructor
-          · rintro ⟨hjB, hjE⟩
-            have hrg := hinv.slot_range j hjE
-            have hW : edf.2 j ∈ W := by
-              simp only [blkTop, Finset.mem_union, Finset.mem_image, Finset.mem_univ,
-                true_and] at hjB
-              rcases hjB with (⟨i, rfl⟩ | ⟨i, rfl⟩) | ⟨i, rfl⟩
-              · rw [(hrf_top s).1 i, (hdf_top s).1 i] at hrg
-                exact Finset.mem_Ico.mpr ⟨hrg.2.2.1, hrg.2.2.2⟩
-              · rw [(hrf_top s).2.1 i, (hdf_top s).2.1 i] at hrg
-                exact Finset.mem_Ico.mpr ⟨hrg.2.2.1, hrg.2.2.2⟩
-              · rw [(hrf_top s).2.2 i, (hdf_top s).2.2 i] at hrg
-                exact Finset.mem_Ico.mpr ⟨hrg.2.2.1, by omega⟩
-            exact ⟨edf.2 j, hW, ⟨hjB, hjE⟩, rfl⟩
-          · rintro ⟨_, _, hj, _⟩; exact hj
-        · intro τ₁ _ τ₂ _ hne
-          rw [Function.onFun, Finset.disjoint_left]
-          intro j h1 h2
-          exact hne ((Finset.mem_filter.mp h1).2.symm.trans (Finset.mem_filter.mp h2).2)
-      have hW_le3 : ∀ τ ∈ W, #((blkTop s ∩ edf.1).filter fun j => edf.2 j = τ) ≤ 3 := by
-        intro τ hτ
-        have hτ_lt : τ < 32768 := by have := (Finset.mem_Ico.mp hτ).2; omega
-        have hb2 := hbusy_eq τ hτ_lt
-        have hcap := hinv.cap_le τ
-        have hsub : ((blkTop s ∩ edf.1).filter fun j => edf.2 j = τ) ⊆
-            (edf.1.filter fun j => edf.2 j = τ) :=
-          Finset.filter_subset_filter _ Finset.inter_subset_right
-        have := Finset.card_le_card hsub
-        omega
-      have hsum_le : #(blkTop s ∩ edf.1) ≤ 1338 := by
-        rw [hcard_inter, ← Finset.sum_sdiff hS99_sub]
-        have h1 : ∑ τ ∈ S99, #((blkTop s ∩ edf.1).filter fun j => edf.2 j = τ) ≤ 99 := by
-          calc _ ≤ ∑ _τ ∈ S99, 1 := Finset.sum_le_sum hS99_le1
-            _ = #S99 := by simp
-            _ = 99 := hS99_card
-        have h2 : ∑ τ ∈ W \ S99, #((blkTop s ∩ edf.1).filter fun j => edf.2 j = τ) ≤ 1239 := by
-          have hcW : #(W \ S99) = 413 := by
-            rw [Finset.card_sdiff_of_subset hS99_sub, hS99_card]
-            dsimp only [W]; rw [Nat.card_Ico]; omega
-          calc _ ≤ ∑ _τ ∈ W \ S99, 3 :=
-                Finset.sum_le_sum fun τ hτ => hW_le3 τ (Finset.mem_sdiff.mp hτ).1
-            _ = #(W \ S99) * 3 := by simp
-            _ = 1239 := by rw [hcW]
-        omega
-      have hsdiff : #(blkTop s \ edf.1) = #(blkTop s) - #(blkTop s ∩ edf.1) := by
-        have h := Finset.card_sdiff_add_card_inter (blkTop s) edf.1
-        omega
-      rw [hsdiff, hblk_card s]
-      omega
-    · have hU_disc : (Finset.univ : Finset (Fin 412)).image (NonDegJob.blkU s) ⊆
-          blkTop s \ edf.1 := by
-        intro j hj
-        obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hj
-        refine Finset.mem_sdiff.mpr ⟨?_, fun hjE => ?_⟩
-        · exact Finset.mem_union_left _ (Finset.mem_union_right _
-            (Finset.mem_image.mpr ⟨i, Finset.mem_univ i, rfl⟩))
-        · rcases hinv.pred_done _ ((hmem_Jtop _).mpr (Or.inl ⟨s, ⟨99, by omega⟩, rfl⟩))
-              _ hjE (by simp [nonDegPrec]) with ⟨hm, _⟩ | hd
-          · exact hC99 hm
-          · have hrg := (hinv.slot_range _ hjE).2.2.2
-            rw [(hdf_top s).1 ⟨99, by omega⟩] at hd
-            rw [(hdf_top s).2.1 i] at hrg
-            omega
-      have hU_card : #((Finset.univ : Finset (Fin 412)).image (NonDegJob.blkU s)) = 412 := by
-        rw [Finset.card_image_of_injective _ (fun _ _ h => by cases h; rfl)]
-        simp
-      have := Finset.card_le_card hU_disc
-      omega
-  have hdisc_tot : 6336 ≤ #(Jtop \ edf.1) := by
-    have hdisj : Set.PairwiseDisjoint ((Finset.univ : Finset (Fin 32)) : Set (Fin 32))
-        (fun s => blkTop s \ edf.1) := by
-      intro s₁ _ s₂ _ hne
-      rw [Function.onFun, Finset.disjoint_left]
-      intro j h1 h2
-      have h1' := (Finset.mem_sdiff.mp h1).1
-      have h2' := (Finset.mem_sdiff.mp h2).1
-      simp only [blkTop, Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and] at h1' h2'
-      rcases h1' with (⟨_, rfl⟩ | ⟨_, rfl⟩) | ⟨_, rfl⟩ <;>
-        rcases h2' with (⟨_, h⟩ | ⟨_, h⟩) | ⟨_, h⟩ <;> cases h <;> exact hne rfl
-    have hsub_all : (Finset.univ.biUnion fun s : Fin 32 => blkTop s \ edf.1) ⊆ Jtop \ edf.1 := by
-      intro j hj
-      obtain ⟨s, _, hjs⟩ := Finset.mem_biUnion.mp hj
-      obtain ⟨hjB, hjN⟩ := Finset.mem_sdiff.mp hjs
-      exact Finset.mem_sdiff.mpr ⟨hblk_sub s hjB, hjN⟩
-    calc 6336 = ∑ _s : Fin 32, 198 := by simp
-      _ ≤ ∑ s : Fin 32, #(blkTop s \ edf.1) := Finset.sum_le_sum fun s _ => hblk_disc s
-      _ = #(Finset.univ.biUnion fun s : Fin 32 => blkTop s \ edf.1) :=
-          (Finset.card_biUnion hdisj).symm
-      _ ≤ #(Jtop \ edf.1) := Finset.card_le_card hsub_all
-  have hclog16 : 2 ^ Nat.clog 2 (Nat.log 2 (Fintype.card NonDegJob)) = 16 := by
-    rw [hcard]; decide
-  refine ⟨isStrictOrder_nonDegPrec, isFeasible_nonDegOpt.2, hrho7,
-    fun c hch hmem => chain_length_le_101_of_top c hch fun z hz => (hmem_Jtop z).mp (hmem z hz),
+  intro m q T P G Jtop baseJobs busy rf df edf
+  have hlog := nonDeg_log_bounds
+  rcases nonDeg_witness_props with
+    ⟨hJtop_lit0, hlit1_empty, hmem_Jtop, hnondeg, _, _, _, _, hdisc_tot⟩
+  have hP : P = nonDegP := by dsimp only [P]; rw [nonDegP_eq]
+  have hG : G = nonDegG := by dsimp only [G]; rw [nonDegG_eq]
+  have hJ : Jtop = nonDegJtop := by dsimp only [Jtop]; rw [nonDegJtop_eq, hP, hG]
+  have hb : busy = nonDegBusy := by
+    funext τ; dsimp only [busy, baseJobs]; rw [nonDegBusy_eq, hP, hG]
+  have hr : rf = nonDegRf := by dsimp only [rf]; rw [nonDegRf_eq, hP, hG]
+  have hd : df = nonDegDf := by dsimp only [df]; rw [nonDegDf_eq, hP, hG]
+  have he : edf = nonDegEdf := by
+    dsimp only [edf, m, T]; rw [nonDegEdf_eq, hJ, hb, hr, hd]
+  rw [hJ, hr, hd, he]
+  refine ⟨isStrictOrder_nonDegPrec, isFeasible_nonDegOpt.2, hlog.2.2.1, hlog.2.2.2,
+    hlit1_empty, hJtop_lit0,
+    fun c hch hmem => nonDeg_chain_length_le_61 c hch fun z hz => (hmem_Jtop z).mp (hmem z hz),
     ?_, hnondeg, hdisc_tot, ?_⟩
-  · rw [hclog16]; dsimp only [m, q, T]; norm_num
-  · rw [hcard]
-    have hinv1 : (1 : ℝ) / Real.logb 2 (114688 : ℝ) < 1 / 16 :=
-      one_div_lt_one_div_of_lt (by norm_num) hlog_gt16
-    have hsq : (16 : ℝ) ^ 2 < (Real.logb 2 (114688 : ℝ)) ^ 2 :=
-      pow_lt_pow_left₀ hlog_gt16 (by norm_num) (by norm_num)
-    have hinv2 : (1 : ℝ) / (Real.logb 2 (114688 : ℝ)) ^ 2 < 1 / 16 ^ 2 :=
+  · rw [hlog.2.2.2]; dsimp only [m, q, T]; norm_num
+  · have hinv1 : (1 : ℝ) / Real.logb 2 (Fintype.card NonDegJob : ℝ) < 1 / 16 :=
+      one_div_lt_one_div_of_lt (by norm_num) hlog.1
+    have hsq : (16 : ℝ) ^ 2 < (Real.logb 2 (Fintype.card NonDegJob : ℝ)) ^ 2 :=
+      pow_lt_pow_left₀ hlog.1 (by norm_num) (by norm_num)
+    have hinv2 : (1 : ℝ) / (Real.logb 2 (Fintype.card NonDegJob : ℝ)) ^ 2 < 1 / 16 ^ 2 :=
       one_div_lt_one_div_of_lt (by norm_num) hsq
-    have hdiscR : (6336 : ℝ) ≤ (#(Jtop \ edf.1) : ℝ) := by
-      rw [← Nat.cast_ofNat (n := 6336)]
+    have hdiscR : (3776 : ℝ) ≤ (#(nonDegJtop \ nonDegEdf.1) : ℝ) := by
+      rw [← Nat.cast_ofNat (n := 3776)]
       exact Nat.cast_le.mpr hdisc_tot
-    have h1 : (2 * ((1 : ℝ) / 4)) / (Real.logb 2 (114688 : ℝ)) ^ 2 < (1 / 2) * (1 / 16 ^ 2) := by
-      calc (2 * ((1 : ℝ) / 4)) / (Real.logb 2 (114688 : ℝ)) ^ 2
-          = (1 / 2) * (1 / (Real.logb 2 (114688 : ℝ)) ^ 2) := by ring
+    have h1 : (2 * ((1 : ℝ) / 4)) / (Real.logb 2 (Fintype.card NonDegJob : ℝ)) ^ 2 <
+        (1 / 512 : ℝ) := by
+      calc (2 * ((1 : ℝ) / 4)) / (Real.logb 2 (Fintype.card NonDegJob : ℝ)) ^ 2
+          = (1 / 2) * (1 / (Real.logb 2 (Fintype.card NonDegJob : ℝ)) ^ 2) := by ring
         _ < (1 / 2) * (1 / 16 ^ 2) := mul_lt_mul_of_pos_left hinv2 (by norm_num)
-    have h2 : ((1 : ℝ) / 4) / Real.logb 2 (114688 : ℝ) < (1 / 4) * (1 / 16) := by
-      calc ((1 : ℝ) / 4) / Real.logb 2 (114688 : ℝ)
-          = (1 / 4) * (1 / Real.logb 2 (114688 : ℝ)) := by ring
+        _ = 1 / 512 := by norm_num
+    have h2 : ((1 : ℝ) / 4) / Real.logb 2 (Fintype.card NonDegJob : ℝ) < (1 / 64 : ℝ) := by
+      calc ((1 : ℝ) / 4) / Real.logb 2 (Fintype.card NonDegJob : ℝ)
+          = (1 / 4) * (1 / Real.logb 2 (Fintype.card NonDegJob : ℝ)) := by ring
         _ < (1 / 4) * (1 / 16) := mul_lt_mul_of_pos_left hinv1 (by norm_num)
+        _ = 1 / 64 := by norm_num
     dsimp only [m, q, T]
-    norm_num at h1 h2 ⊢
+    rw [show ((4 : ℕ) : ℝ) = 4 by norm_num, show ((32768 : ℕ) : ℝ) = 32768 by norm_num]
     linarith
 
-end Lemma8Counterexample
+end Lemma7And8Counterexamples
 
 /-! ### 4. Theorem 1 vs Lemma 1 runtime exponent (`main.tex:916-918` vs `main.tex:406-416`) -/
 

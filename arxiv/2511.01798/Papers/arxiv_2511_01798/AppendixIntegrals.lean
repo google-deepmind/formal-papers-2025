@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Dimitrios Tyrovolas, Sotiris A. Tegos, Yue
    Xiao, Panagiotis D. Diamantoulakis, Sotiris Ioannidis, Christos Liaskos, George K.
    Karagiannidis, Stylianos D. Asimonis, "Ergodic Rate Analysis of Two-State Pinching-Antenna
-   Systems", arXiv:2511.01798 (v1), https://arxiv.org/abs/2511.01798. Original paper copyright
+   Systems", arXiv:2511.01798 (v2), https://arxiv.org/abs/2511.01798. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ This module uses the canonical arctangent integral function
 from `PaperLib.Analysis.SpecialFunctions.ArctangentIntegral` (defined via the principal complex
 dilogarithm `TauCeti.Polylog.polylog 2`) and derives the closed-form integral evaluations of
 $I_i(x)$, $J_1(x)$, $J_2(x)$, and $I_j(x)$ from Section III and Appendix A of
-*Ergodic Rate Analysis of Two-State Pinching-Antenna Systems* (`arXiv:2511.01798v1`).
+*Ergodic Rate Analysis of Two-State Pinching-Antenna Systems* (`arXiv:2511.01798v2`).
 
 The intermediate complex-logarithm steps Eqs. (27)–(32),
 including formal counterexamples and sharp repairs for the branch-term omission in Eqs. (29)–(32),
@@ -72,7 +72,7 @@ are formalized in `Papers.arxiv_2511_01798.AppendixErrata`.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2511.01798v1`), Section III
+Corresponds to `main.tex` (`arXiv:2511.01798v2`), Section III
 Eqs. (7)–(8), (12)–(13) and Appendix A Eqs. (15)–(26), (33):
 * Proposition 1 ($\mathrm{Ti}_2$ definition): uses `Complex.arctangentIntegral` and
   `Real.arctangentIntegral` from `PaperLib.Analysis.SpecialFunctions.ArctangentIntegral`

@@ -47,8 +47,7 @@ open scoped Finset
 
 namespace Papers.arxiv_2504_19842
 
-/-! ### Reduction Rule 5: `ImbalancedVertex`
-(`\label{pr:viecut_2}`, `main.tex:250-261, 275-278`) -/
+/-! ### Reduction Rule 5: `ImbalancedVertex` (`main.tex:250-261, 275-278`) -/
 
 section Rule5ImbalancedVertex
 
@@ -343,8 +342,7 @@ theorem imbalancedVertex_strict_batch_contract_minCut [DecidableEq V] {H : Multi
 
 end Rule5ImbalancedVertex
 
-/-! ### Reduction Rule 6: `ImbalancedTriangle`
-(`\label{pr:viecut_3}`, `main.tex:263-267, 278`) -/
+/-! ### Reduction Rule 6: `ImbalancedTriangle` (`main.tex:263-267, 278`) -/
 
 section Rule6ImbalancedTriangle
 
@@ -890,8 +888,7 @@ theorem imbalancedTriangle_matching_contract_minCut [DecidableEq V] {H : MultiHy
 
 end Rule6ImbalancedTriangle
 
-/-! ### Reduction Rule 7: `HeavyNeighborhood`
-(`\label{pr:viecut_4}`, `main.tex:269-273`) -/
+/-! ### Reduction Rule 7: `HeavyNeighborhood` (`main.tex:269-273`) -/
 
 section Rule7HeavyNeighborhood
 

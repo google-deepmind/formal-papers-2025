@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yicheng Tang, Pradip Kattel, J. H. Pixley,
    Natan Andrei, "Two Channel Kondo behavior in the quantum XX chain with a boundary defect",
-   arXiv:2501.16415 (v1), https://arxiv.org/abs/2501.16415v1, DOI:
+   arXiv:2501.16415 (v2), https://arxiv.org/abs/2501.16415v2, DOI:
    https://doi.org/10.1103/t78z-pyfr. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Topology.UniformSpace.HeineCantor
 
 This module formalizes ten explicit, genuine-carrier counterexamples corresponding 1-to-1 to the
 statement discrepancies documented in `README.md#formalization-notes` for Tang–Kattel–Pixley–
-Andrei (`arXiv:2501.16415v1`), all evaluated under the paper's standing assumptions $N \ge 1$ and
+Andrei (`arXiv:2501.16415v2`), all evaluated under the paper's standing assumptions $N \ge 1$ and
 $J \in \mathbb{R}$:
 
 1. **Hamiltonian sign under Jordan–Wigner mapping (Eqs. (1)–(3))**: on `QubitSpace (1 + 1)`

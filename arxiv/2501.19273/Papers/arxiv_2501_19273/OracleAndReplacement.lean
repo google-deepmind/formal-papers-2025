@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Millen Kanabar, Michael Gastpar, "Model
    Non-Collapse: Minimax Bounds for Recursive Discrete Distribution Estimation",
-   arXiv:2501.19273, https://arxiv.org/abs/2501.19273, DOI:
+   arXiv:2501.19273v4, https://arxiv.org/abs/2501.19273v4, DOI:
    https://doi.org/10.1109/tit.2025.3649611. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,42 +20,42 @@ import TauCeti.InformationTheory.KullbackLeibler.Finite
 /-!
 # Oracle-Assisted Minimax Bounds and Data-Replacement Lower Bounds
 
-Formalization of the oracle-assisted self-consuming estimation model and Lemma
-`\label{lem:oracle-minimax}` (Sections III-B and VII), Corollary
-`\label{cor:lower-bound-replacement}` (Sections III-B and Appendix B), sharpness counterexamples,
-and the multi-stage data-replacement recursion of Section IV-F for
-`self-consumption_arxiv.tex` (lines 200–220, 346–360, 435–440,
-511–543).
+Formalization of the oracle-assisted self-consuming estimation model and Lemma 5
+(Section III-B and Appendix C), Corollary 4 (Section III-A and Appendix A), sharpness
+counterexamples, and the multi-stage data-replacement recursion of Section IV-E for
+`self-consumption_final_arxiv.tex` (`arXiv:2501.19273v4`, lines 235–254, 405–421, 499–505,
+574–609).
 
-## Main declarations (all in `namespace Papers.«arxiv-2501.19273»`)
+## Main declarations (all in `namespace Papers.arxiv_2501_19273`)
 
-* **Oracle model & Lemma 1**: `OracleStageData`, `OracleSampleHistory`, `OracleStageEstimator`,
+* **Oracle model & Lemma 5**: `OracleStageData`, `OracleSampleHistory`, `OracleStageEstimator`,
   `oracleStepKernel`, `oracleSelfConsumingMeasure`, `oracleWorstCaseL2SqRisk`,
   `oracleMinimaxL2SqRisk`, `klDiv_oracleSelfConsumingMeasure_eq`, `oracleMinimaxL2SqRisk_ge`,
   `oracleEmpiricalEstimator`, `oracleMinimaxL2SqRisk_le`.
-* **Data replacement & Corollary 2**: `replacementMixKernel`, `replacementBatchMeasure`,
+* **Data replacement & Corollary 4**: `replacementMixKernel`, `replacementBatchMeasure`,
   `replacementErrorTerm`, `replacementWorstCaseRisk`, `replacementMinimaxRisk`,
   `replacementWorstCaseL2SqRisk`, `replacementWorstCaseL1Risk`, `replacementMinimaxL2SqRisk`,
   `replacementMinimaxL1Risk`, `klDiv_replacementBatchMeasure_same_prior_le`,
   `klDiv_replacementBatchMeasure_le`, `ReplacementPriorAssouadKL`, `replacementMinimaxL2SqRisk_ge`,
   `replacementMinimaxL1Risk_ge`, `replacementMinimaxL2SqRisk_ge_of_const`,
   `not_replacementMinimaxL2SqRisk_ge_of_dirac`, `not_replacementMinimaxL2SqRisk_ge_of_lt_quarter`.
-* **Section IV-F recursion & simplex diameter**: `replacementErrorTerm_le_mul_worstCase`,
+* **Section IV-E recursion & simplex diameter**: `replacementErrorTerm_le_mul_worstCase`,
   `replacement_stage_step_ge`, `replacement_trajectory_inf_ge`,
   `replacement_trajectory_inf_ge_two`, `l2SqLoss_dirac_eq_two`.
 
-## Source correspondence & errata
+## Source correspondence & formalization notes
 
-* Corollary `\label{cor:lower-bound-replacement}` (lines 200–207) omits $k \ge 2$, omits
+* Corollary 4 (lines 235–242) omits $k \ge 2$, omits
   $D_{\mathrm{KL}}(\mathbf{Q}_{p_v} \| \mathbf{Q}_{p_{v-2e_j}})$ (refuted for $\mathbf{Q}_p =
   \delta_p$ by `not_replacementMinimaxL2SqRisk_ge_of_dirac`), and requires $k/4 \le n_1 \alpha^2 +
   h(1/(4k))$ (`not_replacementMinimaxL2SqRisk_ge_of_lt_quarter`).
-* Section IV-F line 351 omits the minus sign in $\hat{P}_t[j] < p'[j] - \frac{1}{4k}$ (cf. line
-  206), and line 360 states $M \le \sqrt{2}$ whereas the sharp $\ell_2^2$ diameter for $k \ge 2$ is
-  $2$ (`l2SqLoss_dirac_eq_two`), giving $m \ge \frac{1}{512(B_0 + 1 + 32 k^2) n \alpha}$.
+* Section IV-E line 410 omits the minus sign in $\hat{P}_t[j] < p'[j] - \frac{1}{4k}$ (cf. line
+  241), and line 420 states $M \le \sqrt{2}$ whereas the sharp $\ell_2^2$ diameter for $k \ge 2$ is
+  $2$ (`l2SqLoss_dirac_eq_two`), giving $m \ge \frac{1}{512(B_0 + n \alpha^2 + 32 k^2 n \alpha)}$
+  (and $\frac{1}{512(1 + 32 k^2) n \alpha}$ when $B_0 = 0$).
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal NNReal
 
@@ -86,7 +86,7 @@ abbrev OracleStageEstimator (n : ℕ → ℕ) (k i : ℕ) : Type :=
   OracleSampleHistory n k i → StdSimplex ℝ≥0 (Fin k)
 
 /-- Prefix of the first `t + 1` stages of a stage-`(t + 1)` oracle sample history. -/
-def oracleHistoryInit {n : ℕ → ℕ} {k t : ℕ} (x : OracleSampleHistory n k (t + 1)) :
+@[expose] def oracleHistoryInit {n : ℕ → ℕ} {k t : ℕ} (x : OracleSampleHistory n k (t + 1)) :
     OracleSampleHistory n k t := fun i ↦ x i.castSucc
 
 @[simp, grind =]
@@ -94,11 +94,11 @@ theorem oracleHistoryInit_apply {n : ℕ → ℕ} {k t : ℕ} (x : OracleSampleH
     (i : Fin (t + 1)) : oracleHistoryInit x i = x i.castSucc := rfl
 
 /-- Final stage-`(t + 1)` pair $(W_{t+1}^{n_{t+1}}, X_{t+1}^{n_{t+1}})$ of an oracle history. -/
-def oracleHistoryLast {n : ℕ → ℕ} {k t : ℕ} (x : OracleSampleHistory n k (t + 1)) :
+@[expose] def oracleHistoryLast {n : ℕ → ℕ} {k t : ℕ} (x : OracleSampleHistory n k (t + 1)) :
     (Fin (n (t + 1)) → Bool) × (Fin (n (t + 1)) → Fin k) := x (Fin.last (t + 1))
 
 /-- Measurable equivalence identifying `OracleSampleHistory n k 0` with `Fin (n 0) → Fin k`. -/
-def oracleHistoryZeroMeasurableEquiv {n : ℕ → ℕ} {k : ℕ} :
+@[expose] def oracleHistoryZeroMeasurableEquiv {n : ℕ → ℕ} {k : ℕ} :
     OracleSampleHistory n k 0 ≃ᵐ (Fin (n 0) → Fin k) where
   toFun x := x 0
   invFun x₀ i := Fin.cases x₀ (fun j ↦ Fin.elim0 j) i
@@ -109,7 +109,8 @@ def oracleHistoryZeroMeasurableEquiv {n : ℕ → ℕ} {k : ℕ} :
 
 /-- Measurable equivalence splitting `OracleSampleHistory n k (t + 1)` into
 `(oracleHistoryInit, oracleHistoryLast)`. -/
-def oracleHistorySplitMeasurableEquiv {n : ℕ → ℕ} {k t : ℕ} : OracleSampleHistory n k (t + 1) ≃ᵐ
+@[expose] def oracleHistorySplitMeasurableEquiv {n : ℕ → ℕ} {k t : ℕ} :
+    OracleSampleHistory n k (t + 1) ≃ᵐ
       OracleSampleHistory n k t × ((Fin (n (t + 1)) → Bool) × (Fin (n (t + 1)) → Fin k)) where
   toFun x := (oracleHistoryInit x, oracleHistoryLast x)
   invFun p := Fin.snoc (α := fun i : Fin (t + 2) ↦ OracleStageData n k i.1) p.1 p.2
@@ -121,7 +122,7 @@ def oracleHistorySplitMeasurableEquiv {n : ℕ → ℕ} {k t : ℕ} : OracleSamp
   measurable_invFun := measurable_of_finite _
 
 /-- Conditional kernel generating stage-`(t + 1)` samples given indicators `w` and history `x`. -/
-noncomputable def oracleCondSampleKernel {k t : ℕ} (n : ℕ → ℕ)
+@[expose] noncomputable def oracleCondSampleKernel {k t : ℕ} (n : ℕ → ℕ)
     (est : OracleStageEstimator n k t) (p : StdSimplex ℝ≥0 (Fin k))
     (x : OracleSampleHistory n k t) : Kernel (Fin (n (t + 1)) → Bool) (Fin (n (t + 1)) → Fin k) :=
   ⟨fun w ↦ Measure.pi fun s ↦ categoricalMeasure (if w s then est x else p), measurable_of_finite _⟩
@@ -132,7 +133,7 @@ instance instIsMarkovKernelOracleCondSampleKernel {k t : ℕ} (n : ℕ → ℕ)
 
 /-- Oracle-assisted transition kernel generating `(W_{t+1}^{n_{t+1}}, X_{t+1}^{n_{t+1}})` given
 the stage-`t` oracle history `x`. -/
-noncomputable def oracleStepKernel {k t : ℕ} (n : ℕ → ℕ) (α_next : ℝ)
+@[expose] noncomputable def oracleStepKernel {k t : ℕ} (n : ℕ → ℕ) (α_next : ℝ)
     (hα : α_next ∈ Set.Icc (0 : ℝ) 1) (est : OracleStageEstimator n k t)
     (p : StdSimplex ℝ≥0 (Fin k)) : Kernel (OracleSampleHistory n k t)
       ((Fin (n (t + 1)) → Bool) × (Fin (n (t + 1)) → Fin k)) :=
@@ -152,7 +153,7 @@ instance instIsMarkovKernelOracleStepKernel {k t : ℕ} (n : ℕ → ℕ) (α_ne
   isProbabilityMeasure x := by rw [oracleStepKernel_apply]; infer_instance
 
 /-- Recursive joint law $\bar{\mathbf{P}}'_{t, (p)}$ of the oracle-assisted sample history. -/
-noncomputable def oracleSelfConsumingMeasure {k : ℕ} (n : ℕ → ℕ) (α : ℕ → ℝ) :
+@[expose] noncomputable def oracleSelfConsumingMeasure {k : ℕ} (n : ℕ → ℕ) (α : ℕ → ℝ) :
     (t : ℕ) → (hα : ∀ i, 1 ≤ i → i ≤ t → α i ∈ Set.Icc (0 : ℝ) 1) →
       (pHat : ∀ i : Fin t, OracleStageEstimator n k i.1) →
       (p : StdSimplex ℝ≥0 (Fin k)) → Measure (OracleSampleHistory n k t)
@@ -190,17 +191,17 @@ instance instIsProbabilityMeasureOracleSelfConsumingMeasure {k : ℕ} (n : ℕ �
     have _ := ih (fun i hi₁ hi₂ ↦ hα i hi₁ (Nat.le_succ_of_le hi₂)) (fun i ↦ pHat i.castSucc)
     infer_instance
 
-/-! ### 2. Oracle-Assisted Risks, KL Decomposition, and Lemma 1 Lower Bound -/
+/-! ### 2. Oracle-Assisted Risks, KL Decomposition, and Lemma 5 Lower Bound -/
 
 /-- Worst-case expected $\ell_2^2$ risk of a stage-`t` oracle-assisted estimator `est`. -/
-noncomputable def oracleWorstCaseL2SqRisk {k : ℕ} (n : ℕ → ℕ) (α : ℕ → ℝ) (t : ℕ)
+@[expose] noncomputable def oracleWorstCaseL2SqRisk {k : ℕ} (n : ℕ → ℕ) (α : ℕ → ℝ) (t : ℕ)
     (hα : ∀ i, 1 ≤ i → i ≤ t → α i ∈ Set.Icc (0 : ℝ) 1)
     (pHat : ∀ i : Fin t, OracleStageEstimator n k i.1) (est : OracleStageEstimator n k t) : ℝ :=
   ⨆ p : StdSimplex ℝ≥0 (Fin k),
     ∫ x, l2SqLoss (est x) p ∂oracleSelfConsumingMeasure n α t hα pHat p
 
 /-- Stage-`t` oracle-assisted minimax $\ell_2^2$ risk $r^{\ell_2^2, \mathrm{oracle}}_{t, k}$. -/
-noncomputable def oracleMinimaxL2SqRisk {k : ℕ} (n : ℕ → ℕ) (α : ℕ → ℝ) (t : ℕ)
+@[expose] noncomputable def oracleMinimaxL2SqRisk {k : ℕ} (n : ℕ → ℕ) (α : ℕ → ℝ) (t : ℕ)
     (hα : ∀ i, 1 ≤ i → i ≤ t → α i ∈ Set.Icc (0 : ℝ) 1)
     (pHat : ∀ i : Fin t, OracleStageEstimator n k i.1) : ℝ :=
   ⨅ est : OracleStageEstimator n k t, oracleWorstCaseL2SqRisk n α t hα pHat est
@@ -286,7 +287,7 @@ private lemma klDiv_oracleStepKernel {k t : ℕ} (n : ℕ → ℕ) (α_next : �
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
     ENNReal.ofReal_mul (Nat.cast_nonneg _), ENNReal.ofReal_natCast]
 
-/-- Exact KL decomposition (`\label{eq:oracle-kl-decomposition}`, line 523) for oracle-assisted
+/-- Exact KL decomposition (eq. (19), line 584) for oracle-assisted
 self-consuming sample laws when `α 0 = 1`. -/
 theorem klDiv_oracleSelfConsumingMeasure_eq {k : ℕ} (n : ℕ → ℕ) (α : ℕ → ℝ) (t : ℕ)
     (hα₀ : α 0 = 1) (hα : ∀ i, 1 ≤ i → i ≤ t → α i ∈ Set.Icc (0 : ℝ) 1)
@@ -351,7 +352,7 @@ private lemma toReal_klDiv_categorical_assouad_le' {k : ℕ} [NeZero k] {δ : �
   exact (hsum.trans (mul_le_mul_of_nonneg_left (inv_one_sub_add_inv_one_add_le hδ)
     (by positivity))).trans_eq (by field_simp [hk_pos.ne']; ring)
 
-/-- Lemma 1 (`\label{lem:oracle-minimax}`) lower bound: for `2 ≤ k`, `α 0 = 1`, and
+/-- Lemma 5 lower bound: for `2 ≤ k`, `α 0 = 1`, and
 `(k : ℝ) / 4 ≤ ∑ i ≤ t, n i * α i`, the oracle-assisted minimax $\ell_2^2$ risk is at least
 `(1 / 512) / (∑ i ≤ t, n i * α i)`. -/
 theorem oracleMinimaxL2SqRisk_ge {k : ℕ} (hk : 2 ≤ k) (n : ℕ → ℕ) (α : ℕ → ℝ) (t : ℕ)
@@ -375,27 +376,27 @@ theorem oracleMinimaxL2SqRisk_ge {k : ℕ} (hk : 2 ≤ k) (n : ℕ → ℕ) (α 
   exact ENNReal.ofReal_le_ofReal ((mul_le_mul_of_nonneg_left
     (toReal_klDiv_categorical_assouad_le' hδq v j hv) hB_pos.le).trans_eq (by ring))
 
-/-! ### 3. Oracle Empirical Estimator and Lemma 1 Upper Bound -/
+/-! ### 3. Oracle Empirical Estimator and Lemma 5 Upper Bound -/
 
 /-- Flat sample index `(0, s)` at stage `0` and `(r + 1, s)` at stages `1..t`. -/
 abbrev OracleSampleIdx (n : ℕ → ℕ) (t : ℕ) : Type := Fin (n 0) ⊕ (Σ r : Fin t, Fin (n (r.1 + 1)))
 
 /-- Extracts the full source-indicator vector (`false` at stage `0`, `W_{r+1}[s]` at `r + 1`). -/
-def oracleIndicators {n : ℕ → ℕ} {k t : ℕ} (x : OracleSampleHistory n k t) :
+@[expose] def oracleIndicators {n : ℕ → ℕ} {k t : ℕ} (x : OracleSampleHistory n k t) :
     OracleSampleIdx n t → Bool
   | Sum.inl _ => false
   | Sum.inr ⟨r, s⟩ => (x r.succ).1 s
 
 /-- Extracts the flat sample vector across stages `0..t` from an oracle sample history. -/
-def oracleSamples {n : ℕ → ℕ} {k t : ℕ} (x : OracleSampleHistory n k t) :
+@[expose] def oracleSamples {n : ℕ → ℕ} {k t : ℕ} (x : OracleSampleHistory n k t) :
     OracleSampleIdx n t → Fin k
   | Sum.inl s => (x 0) s
   | Sum.inr ⟨r, s⟩ => (x r.succ).2 s
 
-/-- Oracle empirical estimator $\hat{p}_{t, \mathrm{oracle}}$ (line 533): outputs the empirical
+/-- Oracle empirical estimator $\hat{p}_{t, \mathrm{oracle}}$ (line 597): outputs the empirical
 distribution of all real samples (`W = false`, including all stage-`0` samples), defaulting to
 `uniformStdSimplex k` when the real-sample count `Z_t` is `0`. -/
-noncomputable def oracleEmpiricalEstimator (n : ℕ → ℕ) (k t : ℕ) [NeZero k] :
+@[expose] noncomputable def oracleEmpiricalEstimator (n : ℕ → ℕ) (k t : ℕ) [NeZero k] :
     OracleStageEstimator n k t := fun x ↦
   let realSet := Finset.univ.filter fun idx : OracleSampleIdx n t ↦ oracleIndicators x idx = false
   if hz : realSet.card = 0 then uniformStdSimplex k else
@@ -776,7 +777,7 @@ private lemma oracleEmpiricalEstimator_cond_loss_le {k : ℕ} [NeZero k] (n : �
     exact div_le_div_of_nonneg_right
       ((sum_weights_mul_one_sub_le p).trans (sub_le_self 1 (by positivity))) (Nat.cast_nonneg _)
 
-/-- Lemma 1 (`\label{lem:oracle-minimax}`) upper bound: for `[NeZero k]`, `α 0 = 1`, and
+/-- Lemma 5 upper bound: for `[NeZero k]`, `α 0 = 1`, and
 `0 < ∑ i ≤ t, n i * α i`, the oracle-assisted minimax $\ell_2^2$ risk is at most
 `2 / (∑ i ≤ t, n i * α i)`. -/
 theorem oracleMinimaxL2SqRisk_le {k : ℕ} [NeZero k] (n : ℕ → ℕ) (α : ℕ → ℝ) (t : ℕ)
@@ -815,7 +816,7 @@ theorem oracleMinimaxL2SqRisk_le {k : ℕ} [NeZero k] (n : ℕ → ℕ) (α : �
       (integral_inv_one_add_card_filter_le_inv_sum hq (by rwa [sum_oracleAlphaFlat]))
       (by norm_num)).trans_eq (by rw [sum_oracleAlphaFlat]; ring))
 
-/-! ### 4. Data-Replacement Batch Law and Corollary 2 (`\label{cor:lower-bound-replacement}`) -/
+/-! ### 4. Data-Replacement Batch Law and Corollary 4 -/
 
 private lemma measurable_stdSimplex_weight {k : ℕ} (j : Fin k) :
     Measurable fun p : StdSimplex ℝ≥0 (Fin k) ↦ (p.weights j : ℝ) :=
@@ -849,7 +850,8 @@ private lemma integrable_l2SqLoss_left {k : ℕ} (μ : Measure (StdSimplex ℝ�
 
 /-- Markov kernel mapping a prior simplex estimate $\hat{P}$ to the $n_1$-fold product categorical
 measure $\tilde{P}(p, \hat{P}, \alpha)^{n_1}$. -/
-noncomputable def replacementMixKernel {k : ℕ} (n₁ : ℕ) (α : ℝ) (hα : α ∈ Set.Icc (0 : ℝ) 1)
+@[expose] noncomputable def replacementMixKernel {k : ℕ} (n₁ : ℕ) (α : ℝ)
+    (hα : α ∈ Set.Icc (0 : ℝ) 1)
     (p : StdSimplex ℝ≥0 (Fin k)) : Kernel (StdSimplex ℝ≥0 (Fin k)) (Fin n₁ → Fin k) where
   toFun pHat := Measure.pi fun _ : Fin n₁ ↦ categoricalMeasure (mixStdSimplex p pHat α hα)
   measurable' := by
@@ -881,7 +883,8 @@ instance instIsMarkovKernelReplacementMixKernel {k : ℕ} (n₁ : ℕ) (α : ℝ
 
 /-- Marginal law of a data-replacement batch $X_1^{n_1} \sim \tilde{P}(p, \hat{P}, \alpha)^{n_1}$
 where $\hat{P} \sim \mathbf{Q}_p$. -/
-noncomputable def replacementBatchMeasure {k : ℕ} (n₁ : ℕ) (α : ℝ) (hα : α ∈ Set.Icc (0 : ℝ) 1)
+@[expose] noncomputable def replacementBatchMeasure {k : ℕ} (n₁ : ℕ) (α : ℝ)
+    (hα : α ∈ Set.Icc (0 : ℝ) 1)
     (Q : StdSimplex ℝ≥0 (Fin k) → Measure (StdSimplex ℝ≥0 (Fin k)))
     (p : StdSimplex ℝ≥0 (Fin k)) : Measure (Fin n₁ → Fin k) :=
   ((Q p) ⊗ₘ replacementMixKernel n₁ α hα p).snd
@@ -899,9 +902,9 @@ instance instIsProbabilityMeasureReplacementBatchMeasure {k : ℕ} (n₁ : ℕ) 
 
 /-- Data-replacement deviation error term
 $h(\epsilon) := n_1 \alpha \sup_{p \in \Delta_k} \max_{j \in \mathrm{Fin}\,k}
-\mathbf{Q}_p\{\hat{P}[j] < p[j] - \epsilon\}$ (line 206). -/
-noncomputable def replacementErrorTerm {k : ℕ} (n₁ : ℕ) (α : ℝ) (Q : StdSimplex ℝ≥0 (Fin k) →
-      Measure (StdSimplex ℝ≥0 (Fin k))) (ε : ℝ) : ℝ :=
+\mathbf{Q}_p\{\hat{P}[j] < p[j] - \epsilon\}$ (line 241). -/
+@[expose] noncomputable def replacementErrorTerm {k : ℕ} (n₁ : ℕ) (α : ℝ)
+    (Q : StdSimplex ℝ≥0 (Fin k) → Measure (StdSimplex ℝ≥0 (Fin k))) (ε : ℝ) : ℝ :=
   (n₁ : ℝ) * α * ⨆ p : StdSimplex ℝ≥0 (Fin k),
     ⨆ j : Fin k, (Q p).real {pHat | (pHat.weights j : ℝ) < (p.weights j : ℝ) - ε}
 
@@ -932,35 +935,36 @@ theorem replacementErrorTerm_nonneg {k : ℕ} [NeZero k] (n₁ : ℕ) {α : ℝ}
     ⟨0, NeZero.pos k⟩).trans (le_ciSup (bddAbove_outer_replacementErrorTerm Q ε) hp₀))
 
 /-- Worst-case expected loss in the data-replacement model. -/
-noncomputable def replacementWorstCaseRisk {k : ℕ}
+@[expose] noncomputable def replacementWorstCaseRisk {k : ℕ}
     (loss : StdSimplex ℝ≥0 (Fin k) → StdSimplex ℝ≥0 (Fin k) → ℝ)
     (n₁ : ℕ) (α : ℝ) (hα : α ∈ Set.Icc (0 : ℝ) 1) (Q : StdSimplex ℝ≥0 (Fin k) →
       Measure (StdSimplex ℝ≥0 (Fin k))) (est : (Fin n₁ → Fin k) → StdSimplex ℝ≥0 (Fin k)) : ℝ :=
   ⨆ p : StdSimplex ℝ≥0 (Fin k), ∫ x, loss (est x) p ∂replacementBatchMeasure n₁ α hα Q p
 
 /-- Minimax risk $r^{\ell}_{k, \{\alpha, n_1\}}$ in the data-replacement model. -/
-noncomputable def replacementMinimaxRisk {k : ℕ}
+@[expose] noncomputable def replacementMinimaxRisk {k : ℕ}
     (loss : StdSimplex ℝ≥0 (Fin k) → StdSimplex ℝ≥0 (Fin k) → ℝ)
     (n₁ : ℕ) (α : ℝ) (hα : α ∈ Set.Icc (0 : ℝ) 1) (Q : StdSimplex ℝ≥0 (Fin k) →
       Measure (StdSimplex ℝ≥0 (Fin k))) : ℝ :=
   ⨅ est : (Fin n₁ → Fin k) → StdSimplex ℝ≥0 (Fin k), replacementWorstCaseRisk loss n₁ α hα Q est
 
 /-- Worst-case expected $\ell_2^2$ risk in the data-replacement model. -/
-noncomputable def replacementWorstCaseL2SqRisk {k : ℕ} (n₁ : ℕ) (α : ℝ)
+@[expose] noncomputable def replacementWorstCaseL2SqRisk {k : ℕ} (n₁ : ℕ) (α : ℝ)
     (hα : α ∈ Set.Icc (0 : ℝ) 1) (Q : StdSimplex ℝ≥0 (Fin k) → Measure (StdSimplex ℝ≥0 (Fin k)))
     (est : (Fin n₁ → Fin k) → StdSimplex ℝ≥0 (Fin k)) : ℝ :=
   replacementWorstCaseRisk l2SqLoss n₁ α hα Q est
 /-- Worst-case expected $\ell_1$ risk in the data-replacement model. -/
-noncomputable def replacementWorstCaseL1Risk {k : ℕ} (n₁ : ℕ) (α : ℝ)
+@[expose] noncomputable def replacementWorstCaseL1Risk {k : ℕ} (n₁ : ℕ) (α : ℝ)
     (hα : α ∈ Set.Icc (0 : ℝ) 1) (Q : StdSimplex ℝ≥0 (Fin k) → Measure (StdSimplex ℝ≥0 (Fin k)))
     (est : (Fin n₁ → Fin k) → StdSimplex ℝ≥0 (Fin k)) : ℝ :=
   replacementWorstCaseRisk l1Loss n₁ α hα Q est
 /-- Minimax $\ell_2^2$ risk $r^{\ell_2^2}_{k, \{\alpha, n_1\}}$ in the data-replacement model. -/
-noncomputable def replacementMinimaxL2SqRisk {k : ℕ} (n₁ : ℕ) (α : ℝ)
+@[expose] noncomputable def replacementMinimaxL2SqRisk {k : ℕ} (n₁ : ℕ) (α : ℝ)
     (hα : α ∈ Set.Icc (0 : ℝ) 1) (Q : StdSimplex ℝ≥0 (Fin k) →
       Measure (StdSimplex ℝ≥0 (Fin k))) : ℝ := replacementMinimaxRisk l2SqLoss n₁ α hα Q
 /-- Minimax $\ell_1$ risk $r^{\ell_1}_{k, \{\alpha, n_1\}}$ in the data-replacement model. -/
-noncomputable def replacementMinimaxL1Risk {k : ℕ} (n₁ : ℕ) (α : ℝ) (hα : α ∈ Set.Icc (0 : ℝ) 1)
+@[expose] noncomputable def replacementMinimaxL1Risk {k : ℕ} (n₁ : ℕ) (α : ℝ)
+    (hα : α ∈ Set.Icc (0 : ℝ) 1)
     (Q : StdSimplex ℝ≥0 (Fin k) → Measure (StdSimplex ℝ≥0 (Fin k))) : ℝ :=
   replacementMinimaxRisk l1Loss n₁ α hα Q
 
@@ -1015,7 +1019,7 @@ theorem klDiv_replacementBatchMeasure_le {k : ℕ} (n₁ : ℕ) (α : ℝ) (hα 
   exact (klDiv_map_le _ _ measurable_snd).trans_eq (by
     rw [TauCeti.klDiv_compProd_eq_add_lintegral, lintegral_klDiv_replacementMixKernel])
 
-/-- Same-prior KL convexity bound for data replacement (Appendix B, eq. (30), line 438). -/
+/-- Same-prior KL convexity bound for data replacement (Appendix A, line 502). -/
 theorem klDiv_replacementBatchMeasure_same_prior_le {k : ℕ} (n₁ : ℕ) (α : ℝ)
     (hα : α ∈ Set.Icc (0 : ℝ) 1) (Q : StdSimplex ℝ≥0 (Fin k) → Measure (StdSimplex ℝ≥0 (Fin k)))
     [∀ p, IsProbabilityMeasure (Q p)] (p q : StdSimplex ℝ≥0 (Fin k)) : klDiv
@@ -1203,7 +1207,7 @@ private lemma klDiv_replacementBatchMeasure_assouad_of_prior {k : ℕ} (hk : 2 �
   rw [← ENNReal.ofReal_add (by positivity) ht2]
   exact ENNReal.ofReal_le_ofReal (le_of_eq (by dsimp [B, δ]; ring))
 
-/-- Corollary 2 (`\label{cor:lower-bound-replacement}`) for $\ell_2^2$ minimax risk when `Q`
+/-- Corollary 4 for $\ell_2^2$ minimax risk when `Q`
 satisfies `ReplacementPriorAssouadKL` with effective sample size `B₀ ≥ 0`. -/
 theorem replacementMinimaxL2SqRisk_ge {k : ℕ} (hk : 2 ≤ k) (n₁ : ℕ) (α : ℝ)
     (hα : α ∈ Set.Icc (0 : ℝ) 1) (Q : StdSimplex ℝ≥0 (Fin k) → Measure (StdSimplex ℝ≥0 (Fin k)))
@@ -1218,7 +1222,7 @@ theorem replacementMinimaxL2SqRisk_ge {k : ℕ} (hk : 2 ≤ k) (n₁ : ℕ) (α 
     hthresh (klDiv_replacementBatchMeasure_assouad_of_prior hk n₁ α hα Q hB₀ hthresh hQ_kl)
     (measurable_of_finite est)
 
-/-- Corollary 2 (`\label{cor:lower-bound-replacement}`) for $\ell_1$ minimax risk when `Q`
+/-- Corollary 4 for $\ell_1$ minimax risk when `Q`
 satisfies `ReplacementPriorAssouadKL` with effective sample size `B₀ ≥ 0`. -/
 theorem replacementMinimaxL1Risk_ge {k : ℕ} (hk : 2 ≤ k) (n₁ : ℕ) (α : ℝ)
     (hα : α ∈ Set.Icc (0 : ℝ) 1) (Q : StdSimplex ℝ≥0 (Fin k) → Measure (StdSimplex ℝ≥0 (Fin k)))
@@ -1234,7 +1238,7 @@ theorem replacementMinimaxL1Risk_ge {k : ℕ} (hk : 2 ≤ k) (n₁ : ℕ) (α : 
     hthresh (klDiv_replacementBatchMeasure_assouad_of_prior hk n₁ α hα Q hB₀ hthresh hQ_kl)
     (measurable_of_finite est)
 
-/-- Specialization of Corollary 2 to a $p$-independent prior distribution `Q₀` (`B₀ = 0`). -/
+/-- Specialization of Corollary 4 to a $p$-independent prior distribution `Q₀` (`B₀ = 0`). -/
 theorem replacementMinimaxL2SqRisk_ge_of_const {k : ℕ} (hk : 2 ≤ k) (n₁ : ℕ) (α : ℝ)
     (hα : α ∈ Set.Icc (0 : ℝ) 1) (Q₀ : Measure (StdSimplex ℝ≥0 (Fin k)))
     [IsProbabilityMeasure Q₀] (hthresh : (k : ℝ) / 4 ≤
@@ -1245,7 +1249,7 @@ theorem replacementMinimaxL2SqRisk_ge_of_const {k : ℕ} (hk : 2 ≤ k) (n₁ : 
   simpa using replacementMinimaxL2SqRisk_ge hk n₁ α hα (fun _ ↦ Q₀) (B₀ := 0) le_rfl
     (by simpa using hthresh) (fun _ _ _ ↦ by simp)
 
-/-- Counterexample showing Corollary `\label{cor:lower-bound-replacement}` requires bounding
+/-- Counterexample showing Corollary 4 requires bounding
 $D_{\mathrm{KL}}(\mathbf{Q}_{p_v} \| \mathbf{Q}_{p_{v-2e_j}})$: `Q p = Measure.dirac p` with
 `k = 2`, `n₁ = 1024`, `α = 1 / 32` gives `replacementMinimaxL2SqRisk ≤ 1 / 2048 < 1 / 512`. -/
 theorem not_replacementMinimaxL2SqRisk_ge_of_dirac :
@@ -1290,8 +1294,8 @@ theorem not_replacementMinimaxL2SqRisk_ge_of_dirac :
           (by norm_num))
   linarith
 
-/-- Sharpness showing the threshold `(k : ℝ) / 4 ≤ n₁ * α ^ 2 + h(1 / (4 * k))` in Corollary
-`\label{cor:lower-bound-replacement}` cannot be dropped even for a constant prior `Q₀`. -/
+/-- Sharpness showing the threshold `(k : ℝ) / 4 ≤ n₁ * α ^ 2 + h(1 / (4 * k))` in Corollary 4
+cannot be dropped even for a constant prior `Q₀`. -/
 theorem not_replacementMinimaxL2SqRisk_ge_of_lt_quarter :
     ∃ (k : ℕ) (n₁ : ℕ) (α : ℝ) (hα : α ∈ Set.Icc (0 : ℝ) 1)
       (Q₀ : Measure (StdSimplex ℝ≥0 (Fin k))) (_ : IsProbabilityMeasure Q₀), 2 ≤ k ∧
@@ -1325,9 +1329,9 @@ theorem not_replacementMinimaxL2SqRisk_ge_of_lt_quarter :
   have hcontra : (1 / 512 : ℝ) / (1 / 1048576 + 1 / 1024) ≤ 1 / 2 := hdiv.trans (hle.trans hub)
   norm_num at hcontra
 
-/-! ### 5. Multi-Stage Data-Replacement Recursion (Section IV-F, lines 346–360) -/
+/-! ### 5. Multi-Stage Data-Replacement Recursion (Section IV-E, lines 405–421) -/
 
-/-- Chebyshev/Markov bound on `replacementErrorTerm` (Section IV-F, line 355):
+/-- Chebyshev/Markov bound on `replacementErrorTerm` (Section IV-E, line 415):
 $h(\frac{1}{4k}) \le 16 n \alpha k^2 \sigma_{\mathrm{prev}}$. -/
 theorem replacementErrorTerm_le_mul_worstCase {k : ℕ} [NeZero k] (n : ℕ) {α : ℝ} (hα : 0 ≤ α)
     (Q : StdSimplex ℝ≥0 (Fin k) → Measure (StdSimplex ℝ≥0 (Fin k)))
@@ -1365,8 +1369,8 @@ theorem replacementErrorTerm_le_mul_worstCase {k : ℕ} [NeZero k] (n : ℕ) {α
       (le_of_eq (by field_simp [hk_pos.ne']; ring))
   exact (mul_le_mul_of_nonneg_left hsup_le (mul_nonneg (Nat.cast_nonneg n) hα)).trans_eq (by ring)
 
-/-- One-step recursion in the Section IV-F data-replacement setting
-(eqs. `\eqref{eq:data-replacement-lb}` and line 356) with prior KL budget `B₀ ≥ 0`. -/
+/-- One-step recursion in the Section IV-E data-replacement setting
+(eq. (11) and line 416) with prior KL budget `B₀ ≥ 0`. -/
 theorem replacement_stage_step_ge {k : ℕ} (hk : 2 ≤ k) (n : ℕ) (α : ℝ)
     (hα : α ∈ Set.Icc (0 : ℝ) 1) (Q : StdSimplex ℝ≥0 (Fin k) → Measure (StdSimplex ℝ≥0 (Fin k)))
     [∀ p, IsProbabilityMeasure (Q p)] {B₀ : ℝ} (hB₀ : 0 ≤ B₀)
@@ -1394,7 +1398,7 @@ theorem replacement_stage_step_ge {k : ℕ} (hk : 2 ≤ k) (n : ℕ) (α : ℝ)
     _ ≤ replacementMinimaxL2SqRisk n α hα Q :=
         replacementMinimaxL2SqRisk_ge hk n α hα Q hB₀ hB_ge hQ_kl
 
-/-- Trajectory-wide infimum lower bound for multi-stage data replacement (Section IV-F, line 358):
+/-- Trajectory-wide infimum lower bound for multi-stage data replacement (Section IV-E, line 418):
 $m := \inf_{t \ge 1} \bar{\sigma}_t^2 \ge \frac{1}{512 (B_0 + n \alpha^2 + 16 M n \alpha k^2)}$. -/
 theorem replacement_trajectory_inf_ge {k : ℕ} (hk : 2 ≤ k) (n : ℕ) (α : ℝ)
     (hα : α ∈ Set.Icc (0 : ℝ) 1) (Q : ℕ → StdSimplex ℝ≥0 (Fin k) →
@@ -1423,7 +1427,7 @@ theorem replacement_trajectory_inf_ge {k : ℕ} (hk : 2 ≤ k) (n : ℕ) (α : �
     ((replacement_stage_step_ge hk n α hα (Q m) hB₀ hthresh (hσ_prev m) (hQ_kl m)).trans
       (hσ_next m))
 
-/-- Unconditional $O(1 / (n \alpha))$ trajectory lower bound in the Section IV-F data-replacement
+/-- Unconditional $O(1 / (n \alpha))$ trajectory lower bound in the Section IV-E data-replacement
 setting using the universal simplex diameter bound `M ≤ 2` (`l2SqLoss_le_two`, with `B₀ = 0`):
 $\inf_{t \ge 1} \bar{\sigma}_t^2 \ge \frac{1}{512 (1 + 32 k^2) n \alpha}$. -/
 theorem replacement_trajectory_inf_ge_two {k : ℕ} (hk : 2 ≤ k) (n : ℕ) (α : ℝ)
@@ -1470,7 +1474,7 @@ theorem replacement_trajectory_inf_ge_two {k : ℕ} (hk : 2 ≤ k) (n : ℕ) (α
       (min_le_left _ _)
   exact (one_div_le_one_div_of_le (by positivity) hden_le).trans (hbase.trans hinf_le)
 
-/-- Sharpness of `l2SqLoss_le_two` (Section IV-F line 360): for `2 ≤ k`, two distinct point-mass
+/-- Sharpness of `l2SqLoss_le_two` (Section IV-E line 420): for `2 ≤ k`, two distinct point-mass
 distributions on `Fin k` achieve `l2SqLoss p₀ p₁ = 2`. -/
 theorem l2SqLoss_dirac_eq_two {k : ℕ} (hk : 2 ≤ k) :
     ∃ p₀ p₁ : StdSimplex ℝ≥0 (Fin k), l2SqLoss p₀ p₁ = 2 := by

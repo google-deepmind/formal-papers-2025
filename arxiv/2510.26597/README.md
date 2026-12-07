@@ -1,14 +1,16 @@
 # Bijections Between Smirnov Words and Hamiltonian Cycles in Complete Multipartite Graphs
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of El-Mehdi Mehiri, *Bijections Between Smirnov Words and Hamiltonian Cycles in
-Complete Multipartite Graphs* (`arXiv:2510.26597v1`).
+Complete Multipartite Graphs* (`arXiv:2510.26597v2`).
 
 ## Formalization Notes
 
 Source: El-Mehdi Mehiri, *Bijections Between Smirnov Words and Hamiltonian Cycles in Complete
-Multipartite Graphs*, `arXiv:2510.26597v1` (`main.tex`).
+Multipartite Graphs*, `arXiv:2510.26597v2` (`main.tex`).
 
-The notes below record four statement discrepancies in `arXiv:2510.26597v1` together with their
+The notes below record four statement discrepancies in `arXiv:2510.26597v2` together with their
 compiling Lean 4 counterexamples and sharp amended formulations inside
 `namespace Papers.arxiv_2510_26597`.
 
@@ -135,7 +137,7 @@ compiling Lean 4 counterexamples and sharp amended formulations inside
 - **Title**: *Bijections Between Smirnov Words and Hamiltonian Cycles in Complete Multipartite Graphs*
 - **Author(s)**: El-Mehdi Mehiri
 - **Copyright**: Copyright © 2026 El-Mehdi Mehiri (`© E.-M.Mehiri 2026`, retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.26597 (`arXiv:2510.26597v1`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2510.26597 (`arXiv:2510.26597v2`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -143,10 +145,10 @@ compiling Lean 4 counterexamples and sharp amended formulations inside
 ## Scope
 
 All definitions, intermediate lemmas, propositions, theorems, corollaries, remarks, and numerical
-tables of `arXiv:2510.26597v1` are formalized inside `namespace Papers.arxiv_2510_26597` and
+tables of `arXiv:2510.26597v2` are formalized inside `namespace Papers.arxiv_2510_26597` and
 verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero
 `sorry`s and zero external megatheorems or conditional hypotheses. Four minor statement and table
-discrepancies in `arXiv:2510.26597v1` (the `a_i = 0` summation limit in Theorem 1, the `N \ge 3`
+discrepancies in `arXiv:2510.26597v2` (the `a_i = 0` summation limit in Theorem 1, the `N \ge 3`
 cycle-length threshold in Corollary 1 / Theorem 3 / Corollary 3, a transposed digit block at
 `(5, 5)` in Table 2, and the constant prefactor `c_m = \frac{1}{m^2}(\frac{m}{m-2})^{(m-1)/2}` in
 Proposition 2) are documented with compiling counterexamples and adjusted formulations in

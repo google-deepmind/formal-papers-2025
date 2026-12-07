@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. Dargaville, R. P. Smedley-Stevenson, P.
    N. Smith, C. C. Pain, "Solving advection equations with reduction multigrids on GPUs",
-   arXiv:2508.17517, https://arxiv.org/abs/2508.17517. Original paper copyright (c) 2025 the
+   arXiv:2508.17517v3, https://arxiv.org/abs/2508.17517. Original paper copyright (c) 2025 the
    author(s) (UK Ministry of Defence © Crown owned copyright 2025/AWE), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -15,8 +15,9 @@ public import PaperLib.NumericalAnalysis.LinearAlgebra.Multigrid
 public import Papers.arxiv_2508_17517.AdvectionDiscretization
 public import Papers.arxiv_2508_17517.AirgAlgorithm
 public import Papers.arxiv_2508_17517.GmresPolynomials
-public import Papers.arxiv_2508_17517.ReductionMultigrid
 public import Papers.arxiv_2508_17517.SplittingCleanup
+
+import Papers.arxiv_2508_17517.ReductionMultigrid
 
 /-!
 # AIRG Storage/Cycle Complexity Bounds and End-to-End 2D Upwind Advection Pipeline
@@ -25,7 +26,7 @@ Formalization under standard Lean axioms of the AIRG storage and V-cycle work co
 analysis, F-only vs. F+C smoothing memory savings, hierarchy-truncation tradeoffs, geometric
 coarsening bounds, and end-to-end 2D structured upwind advection witnesses from Sections 2 and 3 of
 Dargaville, Smedley-Stevenson, Smith, and Pain, "Solving advection equations with reduction
-multigrids on GPUs" (`arXiv:2508.17517`).
+multigrids on GPUs" (`arXiv:2508.17517v3`).
 
 ## Main declarations
 
@@ -42,14 +43,14 @@ multigrids on GPUs" (`arXiv:2508.17517`).
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:2508.17517`):
+- `paper.tex` (`arXiv:2508.17517v3`):
   - Sections 2.1–2.4 & Section 3: `airgStorageComplexity`, `airgCycleComplexity`, F-only vs. F+C
     storage savings, automatic truncation work/storage tradeoffs, geometric coarsening complexity
     bounds, and 2D structured upwind advection benchmarks (`v = (cos(π/4), sin(π/4))` and
     grid-aligned `v = (1, 0)`).
 -/
 
-@[expose] public section
+public section
 
 open Polynomial
 
@@ -98,7 +99,7 @@ noncomputable def solveDataStorageNnz.{v} : ∀ {n : Type v}, AirgSolveData n �
 theorem airgStorageNnz_eq_solveDataStorageNnz.{v} :
     ∀ {n : Type v} {A : Matrix n n ℝ} (H : AirgHierarchy A),
       airgStorageNnz H = solveDataStorageNnz (toSolveData H)
-  | _, _, .coarsest _ _ => rfl
+  | _, _, .coarsest _ _ => by simp [airgStorageNnz, toSolveData_coarsest, solveDataStorageNnz]
   | _, A, @AirgHierarchy.refine _ instFn instDn _ F _ Z _ coarse => by
       let : Fintype _ := instFn
       let : DecidableEq _ := instDn
@@ -621,19 +622,19 @@ theorem endToEnd_upwind2x2_piDivFour_witness :
     let b_f : EuclideanSpace ℝ F := WithLp.toLp 2 (fun _ ↦ (1 : ℝ))
     let lvl := airgBuildLevel A F b_f 1 0 0
     let b_c : EuclideanSpace ℝ ↥(Fᶜ) := WithLp.toLp 2 (fun _ ↦ (1 : ℝ))
-    let q_c := gmresInversePoly lvl.A_coarse b_c 1
-    let H : AirgHierarchy A := AirgHierarchy.ofLevel lvl (.coarsest lvl.A_coarse q_c)
+    let q_c := gmresInversePoly lvl.aCoarse b_c 1
+    let H : AirgHierarchy A := AirgHierarchy.ofLevel lvl (.coarsest lvl.aCoarse q_c)
     (0 < v 0 ∧ 0 < v 1) ∧
       (∀ u₁ u₂ : (Fin 2 → ℝ) → ℝ, DifferentiableOn ℝ u₁ (advectionDomain 1 1) →
         DifferentiableOn ℝ u₂ (advectionDomain 1 1) →
         (∀ y ∈ advectionDomain 1 1, advectionOp v u₁ y = advectionOp v u₂ y) →
-        (∀ y ∈ inflowBoundary 1 1, u₁ y = u₂ y) →
+        (∀ y ∈ inflowBoundary 1 1 v, u₁ y = u₂ y) →
         ∀ x ∈ advectionDomain 1 1, u₁ x = u₂ x) ∧
       A.IsLowerTriangular ∧ A.IsRowDiagDominant ∧ IsUnit A ∧
       IsPMISRIndependent A 0 F ∧ ddcCleanupPass A F 1 = F ∧
       (cfBlock₁₁ A F).IsDiag ∧ IsUnit (cfBlock₁₁ A F) ∧
       lvl.Z = idealRestrictionBlock (cfBlock₁₁ A F) (cfBlock₂₁ A F) ∧
-      lvl.A_coarse = Real.sqrt 2 • (1 : Matrix ↥(Fᶜ) ↥(Fᶜ) ℝ) ∧
+      lvl.aCoarse = Real.sqrt 2 • (1 : Matrix ↥(Fᶜ) ↥(Fᶜ) ℝ) ∧
       IsExactAirgHierarchy H ∧
       (∀ b x₀ : (Fin 2 ×ₗ Fin 2) → ℝ, A *ᵥ airgVCycleStep H b x₀ = b) ∧
       airgStorageNnz H < fcSmoothStorageNnz H := by
@@ -659,32 +660,35 @@ theorem endToEnd_upwind2x2_piDivFour_witness :
   have hqf : aeval (cfBlock₁₁ A F) (gmresInversePoly (cfBlock₁₁ A F) b_f 1) =
       (cfBlock₁₁ A F)⁻¹ := by
     rw [h11_eq]; exact aeval_gmresInversePoly_eq_inv_of_smul_one hd_ne le_rfl hbf_ne
-  have hhat : lvl.B_hat = (cfBlock₁₁ A F)⁻¹ :=
+  have hhat : lvl.bHat = (cfBlock₁₁ A F)⁻¹ :=
     airgBuildLevel_B_hat_eq_inv_of_isDiag hddc.2.1 (fun i ↦ by rw [h11_eq]; simp [hd_ne]) hqf
   have hZ : lvl.Z = idealRestrictionBlock (cfBlock₁₁ A F) (cfBlock₂₁ A F) :=
     airgBuildLevel_Z_eq_ideal le_rfl hhat
-  have hAc_eq : lvl.A_coarse = Real.sqrt 2 • (1 : Matrix ↥(Fᶜ) ↥(Fᶜ) ℝ) := by
+  have hAc_eq : lvl.aCoarse = Real.sqrt 2 • (1 : Matrix ↥(Fᶜ) ↥(Fᶜ) ℝ) := by
     rw [airgBuildLevel_A_coarse_of_nonpos A F b_f 1 0 le_rfl, hZ, twoByTwo_Z_mul_Afc_zero,
       add_zero, h22_eq]
-  have hAc_unit : IsUnit lvl.A_coarse := by rw [hAc_eq]; exact isUnit_smul_one hd_ne
-  have hqc : aeval lvl.A_coarse q_c = lvl.A_coarse⁻¹ := by
+  have hAc_unit : IsUnit lvl.aCoarse := by rw [hAc_eq]; exact isUnit_smul_one hd_ne
+  have hqc : aeval lvl.aCoarse q_c = lvl.aCoarse⁻¹ := by
     dsimp only [q_c]; rw [hAc_eq]
     exact aeval_gmresInversePoly_eq_inv_of_smul_one hd_ne le_rfl hbc_ne
   have hex : IsExactAirgHierarchy H :=
     isExactAirgHierarchy_of_airgBuildLevel_isDiag hddc.2.2 hddc.2.1
       (fun i ↦ by rw [h11_eq]; simp [hd_ne]) hqf le_rfl le_rfl
-      (.coarsest lvl.A_coarse q_c) ⟨hAc_unit, hqc⟩
+      (.coarsest lvl.aCoarse q_c) ((isExactAirgHierarchy_coarsest _ _).mpr ⟨hAc_unit, hqc⟩)
   have hne22 : cfBlock₂₂ A F ≠ 0 := fun h0 ↦ by
     have hc0 : cfBlock₂₂ A F ⟨toLex (0, 1), by simp [F]⟩ ⟨toLex (0, 1), by simp [F]⟩ = 0 := by
       rw [h0]; rfl
     rw [h22_eq] at hc0; simp [hd_ne] at hc0
-  exact ⟨⟨hvx, hvy⟩, fun u₁ u₂ hu₁ hu₂ hpde hbc ↦ advection_uniqueness hvx hvy hu₁ hu₂ hpde hbc,
+  exact ⟨⟨hvx, hvy⟩, fun u₁ u₂ hu₁ hu₂ hpde hbc ↦
+      advection_uniqueness zero_lt_one zero_lt_one (fun h0 ↦ hvx.ne' (congrFun h0 0))
+        hu₁ hu₂ hpde hbc,
     upwindFDMatrix_isLowerTriangular 2 2 1 1 vx vy,
     upwindFDMatrix_isRowDiagDominant 2 2 zero_lt_one zero_lt_one hvx.le hvy.le,
     upwindFDMatrix_isUnit 2 2 zero_lt_one zero_lt_one hvx.le hvy.le (add_pos hvx hvy),
     isPMISRIndependent_upwindFDMatrix_checkerboardF 2 2 1 1 vx vy, hddc.1, hddc.2.1, hddc.2.2,
     hZ, hAc_eq, hex, fun b x₀ ↦ (airgVCycleStep_exact hex b x₀).2,
-    airgStorageNnz_lt_fcSmoothStorageNnz_of_refine_ne_zero (Or.inr hne22)⟩
+    by dsimp only [H]; rw [AirgHierarchy.ofLevel_def]
+       exact airgStorageNnz_lt_fcSmoothStorageNnz_of_refine_ne_zero (Or.inr hne22)⟩
 
 private lemma threeByThree_coarse_mul_zero {vx vy : ℝ} (p q : Fin 3 ×ₗ Fin 3)
     (hsum : ∀ r : Fin 3 ×ₗ Fin 3, r ∈ checkerboardF 3 3 →
@@ -707,16 +711,17 @@ private lemma threeByThree_coarse_mul_zero {vx vy : ℝ} (p q : Fin 3 ×ₗ Fin 
   have hrow : (cfBlock₂₁ A F * (cfBlock₁₁ A F)⁻¹) ⟨p, hp⟩ r =
       A p r.1 * (cfBlock₁₁ A F)⁻¹ r r := by
     rw [Matrix.mul_apply, Finset.sum_eq_single r]
-    · rfl
+    · rw [cfBlock₂₁_apply]
     · intro x _ hxr; rw [hinv_diag hxr, mul_zero]
     · intro hr; exact absurd (Finset.mem_univ r) hr
   rw [hrow]
   rcases hsum r.1 r.2 with hpr | hrq
-  · change (A p r.1 * (cfBlock₁₁ A F)⁻¹ r r) * A r.1 q = 0
-    rw [show A p r.1 = upwindFDMatrix 3 3 (1 / 3) (1 / 3) vx vy p r.1 from rfl, hpr, zero_mul,
-      zero_mul]
-  · change (A p r.1 * (cfBlock₁₁ A F)⁻¹ r r) * A r.1 q = 0
-    rw [show A r.1 q = upwindFDMatrix 3 3 (1 / 3) (1 / 3) vx vy r.1 q from rfl, hrq, mul_zero]
+  · rw [cfBlock₁₂_apply,
+      show A p r.1 = upwindFDMatrix 3 3 (1 / 3) (1 / 3) vx vy p r.1 from rfl, hpr,
+      zero_mul, zero_mul]
+  · rw [cfBlock₁₂_apply,
+      show A r.1 q = upwindFDMatrix 3 3 (1 / 3) (1 / 3) vx vy r.1 q from rfl, hrq,
+      mul_zero]
 
 private lemma upwind3_apply_ne_zero_sum_eq {vx vy : ℝ} {p q : Fin 3 ×ₗ Fin 3} (hpq : p ≠ q)
     (hnz : upwindFDMatrix 3 3 (1 / 3) (1 / 3) vx vy p q ≠ 0) :
@@ -756,15 +761,15 @@ theorem endToEnd_upwind3x3_piDivFour_witness :
     let F₀ := checkerboardF 3 3
     let b_f0 : EuclideanSpace ℝ F₀ := WithLp.toLp 2 (fun _ ↦ (1 : ℝ))
     let lvl₀ := airgBuildLevel A F₀ b_f0 1 0 0
-    let A₁ := lvl₀.A_coarse
+    let A₁ := lvl₀.aCoarse
     let F₁ : Finset ↥(F₀ᶜ) :=
       Finset.univ.filter fun c ↦ (ofLex c.1).1.val + (ofLex c.1).2.val = 1
     let b_f1 : EuclideanSpace ℝ F₁ := WithLp.toLp 2 (fun _ ↦ (1 : ℝ))
     let lvl₁ := airgBuildLevel A₁ F₁ b_f1 1 0 0
     let b_c2 : EuclideanSpace ℝ ↥(F₁ᶜ) := WithLp.toLp 2 (fun _ ↦ (1 : ℝ))
-    let q_c2 := gmresInversePoly lvl₁.A_coarse b_c2 1
+    let q_c2 := gmresInversePoly lvl₁.aCoarse b_c2 1
     let H : AirgHierarchy A :=
-      AirgHierarchy.ofLevel lvl₀ (AirgHierarchy.ofLevel lvl₁ (.coarsest lvl₁.A_coarse q_c2))
+      AirgHierarchy.ofLevel lvl₀ (AirgHierarchy.ofLevel lvl₁ (.coarsest lvl₁.aCoarse q_c2))
     IsPMISRIndependent A 0 F₀ ∧ ddcCleanupPass A F₀ 1 = F₀ ∧
       ¬ A₁.IsDiag ∧
       IsPMISRIndependent A₁ 0 F₁ ∧ ddcCleanupPass A₁ F₁ 1 = F₁ ∧
@@ -793,7 +798,7 @@ theorem endToEnd_upwind3x3_piDivFour_witness :
   have hqf0 : aeval (cfBlock₁₁ A F₀) (gmresInversePoly (cfBlock₁₁ A F₀) b_f0 1) =
       (cfBlock₁₁ A F₀)⁻¹ := by
     rw [h11_0]; exact aeval_gmresInversePoly_eq_inv_of_smul_one hd_ne le_rfl hbf0_ne
-  have hhat0 : lvl₀.B_hat = (cfBlock₁₁ A F₀)⁻¹ :=
+  have hhat0 : lvl₀.bHat = (cfBlock₁₁ A F₀)⁻¹ :=
     airgBuildLevel_B_hat_eq_inv_of_isDiag hddc0.2.1 (fun i ↦ by rw [h11_0]; simp [hd_ne]) hqf0
   have hZ0 : lvl₀.Z = idealRestrictionBlock (cfBlock₁₁ A F₀) (cfBlock₂₁ A F₀) :=
     airgBuildLevel_Z_eq_ideal le_rfl hhat0
@@ -913,6 +918,7 @@ theorem endToEnd_upwind3x3_piDivFour_witness :
       exact hA1_off u.1 v.1 (Or.inl (hu.trans hv.symm)) (Subtype.coe_ne_coe.mpr huv)
   have h12_1 : cfBlock₁₂ A₁ F₁ = 0 := by
     ext u v
+    simp only [cfBlock₁₂_apply, Matrix.zero_apply]
     exact hA1_off u.1 v.1 (Or.inr (Finset.mem_filter.mp u.2).2)
       (fun h ↦ (Finset.mem_compl.mp v.2) (h ▸ u.2))
   have hddc1 : ddcCleanupPass A₁ F₁ 1 = F₁ := by
@@ -935,16 +941,18 @@ theorem endToEnd_upwind3x3_piDivFour_witness :
   have hqf1 : aeval (cfBlock₁₁ A₁ F₁) (gmresInversePoly (cfBlock₁₁ A₁ F₁) b_f1 1) =
       (cfBlock₁₁ A₁ F₁)⁻¹ := by
     rw [h11_1]; exact aeval_gmresInversePoly_eq_inv_of_smul_one hd_ne le_rfl hbf1_ne
-  have hAc2_eq : lvl₁.A_coarse = (3 * Real.sqrt 2) • (1 : Matrix ↥(F₁ᶜ) ↥(F₁ᶜ) ℝ) := by
+  have hAc2_eq : lvl₁.aCoarse = (3 * Real.sqrt 2) • (1 : Matrix ↥(F₁ᶜ) ↥(F₁ᶜ) ℝ) := by
     rw [airgBuildLevel_A_coarse_of_nonpos A₁ F₁ b_f1 1 0 le_rfl, h12_1, Matrix.mul_zero, add_zero,
       h22_1]
-  have hqc2 : aeval lvl₁.A_coarse q_c2 = lvl₁.A_coarse⁻¹ := by
+  have hqc2 : aeval lvl₁.aCoarse q_c2 = lvl₁.aCoarse⁻¹ := by
     dsimp only [q_c2]; rw [hAc2_eq]
     exact aeval_gmresInversePoly_eq_inv_of_smul_one hd_ne le_rfl hbc2_ne
-  have hex1 : IsExactAirgHierarchy (AirgHierarchy.ofLevel lvl₁ (.coarsest lvl₁.A_coarse q_c2)) :=
+  have hex1 : IsExactAirgHierarchy (AirgHierarchy.ofLevel lvl₁ (.coarsest lvl₁.aCoarse q_c2)) :=
     isExactAirgHierarchy_of_airgBuildLevel_isDiag h11_1_unit h11_1_diag
       (fun w ↦ by rw [h11_1]; simp [hd_ne]) hqf1 le_rfl le_rfl
-      (.coarsest lvl₁.A_coarse q_c2) ⟨by rw [hAc2_eq]; exact isUnit_smul_one hd_ne, hqc2⟩
+      (.coarsest lvl₁.aCoarse q_c2)
+      ((isExactAirgHierarchy_coarsest _ _).mpr
+        ⟨by rw [hAc2_eq]; exact isUnit_smul_one hd_ne, hqc2⟩)
   have hex0 : IsExactAirgHierarchy H :=
     isExactAirgHierarchy_of_airgBuildLevel_isDiag hddc0.2.2 hddc0.2.1
       (fun i ↦ by rw [h11_0]; simp [hd_ne]) hqf0 le_rfl le_rfl _ hex1
@@ -955,7 +963,8 @@ theorem endToEnd_upwind3x3_piDivFour_witness :
   exact ⟨isPMISRIndependent_upwindFDMatrix_checkerboardF 3 3 (1 / 3) (1 / 3) vx vy, hddc0.1,
     hA1_not_diag, hpmisr1, hddc1, h11_1_diag, h11_1_unit, hex0,
     fun b x₀ ↦ (airgVCycleStep_exact hex0 b x₀).2,
-    airgStorageNnz_lt_fcSmoothStorageNnz_of_refine_ne_zero (Or.inr hne22_0)⟩
+    by dsimp only [H]; rw [AirgHierarchy.ofLevel_def]
+       exact airgStorageNnz_lt_fcSmoothStorageNnz_of_refine_ne_zero (Or.inr hne22_0)⟩
 
 /-- **Grid-aligned 1D cyclic reduction witness**: along `v = (1, 0)` on `3 × 3`, each `j`-slice
 `S := lowerBidiag 3 (-3)` with red-black splitting `F = {0, 2}`, `C = {1}` gives diagonal
@@ -968,8 +977,8 @@ theorem endToEnd_gridAligned_cyclicReduction_witness (j : Fin 3) :
     let b_f : EuclideanSpace ℝ F := WithLp.toLp 2 (fun _ ↦ (1 : ℝ))
     let lvl := airgBuildLevel S F b_f 1 0 0
     let b_c : EuclideanSpace ℝ ↥(Fᶜ) := WithLp.toLp 2 (fun _ ↦ (1 : ℝ))
-    let q_c := gmresInversePoly lvl.A_coarse b_c 1
-    let H : AirgHierarchy S := AirgHierarchy.ofLevel lvl (.coarsest lvl.A_coarse q_c)
+    let q_c := gmresInversePoly lvl.aCoarse b_c 1
+    let H : AirgHierarchy S := AirgHierarchy.ofLevel lvl (.coarsest lvl.aCoarse q_c)
     S = Matrix.lowerBidiag (fun _ : Fin 3 ↦ (3 : ℝ)) (fun _ : Fin 2 ↦ (-3 : ℝ)) ∧
       IsPMISRIndependent S 0 F ∧ ddcCleanupPass S F 1 = F ∧
       cfBlock₁₁ S F = (3 : ℝ) • (1 : Matrix F F ℝ) ∧ IsUnit (cfBlock₁₁ S F) ∧
@@ -1026,7 +1035,7 @@ theorem endToEnd_gridAligned_cyclicReduction_witness (j : Fin 3) :
   have hqf : aeval (cfBlock₁₁ S F) (gmresInversePoly (cfBlock₁₁ S F) b_f 1) =
       (cfBlock₁₁ S F)⁻¹ := by
     rw [h11_eq]; exact aeval_gmresInversePoly_eq_inv_of_smul_one (by norm_num) le_rfl hbf_ne
-  have hhat : lvl.B_hat = (cfBlock₁₁ S F)⁻¹ :=
+  have hhat : lvl.bHat = (cfBlock₁₁ S F)⁻¹ :=
     airgBuildLevel_B_hat_eq_inv_of_isDiag h11_diag (fun a ↦ by rw [h11_eq]; simp) hqf
   have hZ : lvl.Z = idealRestrictionBlock (cfBlock₁₁ S F) (cfBlock₂₁ S F) :=
     airgBuildLevel_Z_eq_ideal le_rfl hhat
@@ -1034,7 +1043,7 @@ theorem endToEnd_gridAligned_cyclicReduction_witness (j : Fin 3) :
     have hm := Finset.mem_compl.mp hc
     have : c = 0 ∨ c = 1 ∨ c = 2 := by omega
     rcases this with rfl | rfl | rfl <;> simp [F] at hm ⊢
-  have hAc_3 : lvl.A_coarse = (3 : ℝ) • (1 : Matrix ↥(Fᶜ) ↥(Fᶜ) ℝ) := by
+  have hAc_3 : lvl.aCoarse = (3 : ℝ) • (1 : Matrix ↥(Fᶜ) ↥(Fᶜ) ℝ) := by
     rw [airgBuildLevel_A_coarse_of_nonpos S F b_f 1 0 le_rfl, hZ]
     have hZ12_zero : idealRestrictionBlock (cfBlock₁₁ S F) (cfBlock₂₁ S F) * cfBlock₁₂ S F = 0 := by
       have hinv : (cfBlock₁₁ S F)⁻¹ = (3 : ℝ)⁻¹ • (1 : Matrix F F ℝ) := by
@@ -1064,18 +1073,20 @@ theorem endToEnd_gridAligned_cyclicReduction_witness (j : Fin 3) :
     simp [cfBlock₂₂_apply, hS_eq, Matrix.lowerBidiag_apply_self]
   have hbc_ne : b_c ≠ 0 := fun h0 ↦ by
     have h := congr_fun (congr_arg WithLp.ofLp h0) ⟨1, by simp [F]⟩; norm_num [b_c] at h
-  have hqc : aeval lvl.A_coarse q_c = lvl.A_coarse⁻¹ := by
+  have hqc : aeval lvl.aCoarse q_c = lvl.aCoarse⁻¹ := by
     dsimp only [q_c]; rw [hAc_3]
     exact aeval_gmresInversePoly_eq_inv_of_smul_one (by norm_num) le_rfl hbc_ne
   have hex : IsExactAirgHierarchy H :=
     isExactAirgHierarchy_of_airgBuildLevel_isDiag h11_unit h11_diag (fun a ↦ by rw [h11_eq]; simp)
-      hqf le_rfl le_rfl (.coarsest lvl.A_coarse q_c)
-      ⟨by rw [hAc_3]; exact isUnit_smul_one (by norm_num), hqc⟩
+      hqf le_rfl le_rfl (.coarsest lvl.aCoarse q_c)
+      ((isExactAirgHierarchy_coarsest _ _).mpr
+        ⟨by rw [hAc_3]; exact isUnit_smul_one (by norm_num), hqc⟩)
   have hne22 : cfBlock₂₂ S F ≠ 0 := fun h0 ↦ by
     have h11 : cfBlock₂₂ S F ⟨1, by simp [F]⟩ ⟨1, by simp [F]⟩ = 0 := by rw [h0]; rfl
     rw [cfBlock₂₂_apply, hS_eq, Matrix.lowerBidiag_apply_self] at h11; norm_num at h11
   exact ⟨hS_eq, hpmisr, hddc, h11_eq, h11_unit, hex, fun b x₀ ↦ (airgVCycleStep_exact hex b x₀).2,
-    airgStorageNnz_lt_fcSmoothStorageNnz_of_refine_ne_zero (Or.inr hne22)⟩
+    by dsimp only [H]; rw [AirgHierarchy.ofLevel_def]
+       exact airgStorageNnz_lt_fcSmoothStorageNnz_of_refine_ne_zero (Or.inr hne22)⟩
 
 /-- **Direct inter-module cyclic reduction on 2D grid-aligned upwind slices**: for any grid size
 `N_x, N_y` and `v_y = 0`, every `j`-slice `S` of `upwindFDMatrix N_x N_y h_x h_y v_x 0` satisfies

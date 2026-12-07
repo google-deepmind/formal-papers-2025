@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lóránt Nagy, Miklós Rásonyi, "On the
-   utility problem in a market where price impact is transient", arXiv:2511.12093 (v1),
-   https://arxiv.org/abs/2511.12093v1. Original paper copyright (c) 2026 the author(s), licensed
+   utility problem in a market where price impact is transient", arXiv:2511.12093 (v2),
+   https://arxiv.org/abs/2511.12093v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -41,7 +41,7 @@ conditional expectations on $\mathbb{R}^n$.
 ## Source correspondence
 
 Supports Section 5 (`\label{dyna}`, lines 1348–1416 and 1536–1572) of
-`impfin.tex` (`arXiv:2511.12093v1`).
+`impfin.tex` (`arXiv:2511.12093v2`).
 
 ## Formalization Notes
 

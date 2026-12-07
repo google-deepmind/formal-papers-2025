@@ -1,5 +1,7 @@
 # Computing the Fréchet Distance When Just One Curve is $c$-Packed: A Simple Almost-Tight Algorithm (`arXiv:2508.10537`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of all definitions, geometric complexity bounds, and approximation algorithms (with explicit Real-RAM running times in `Cslib.Algorithms.Lean.TimeM ℕ`) from Conradi, van der Hoog, van der Horst, and Ophelders (`arXiv:2508.10537`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero megatheorem axioms.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 (`v4.36.0`) formalization of all definitions, geometric complexity bounds
 - **Title**: *Computing the Fréchet Distance When Just One Curve is $c$-Packed: A Simple Almost-Tight Algorithm*
 - **Author(s)**: Jacobus Conradi, Ivor van der Hoog, Thijs van der Horst, Tim Ophelders
 - **Copyright**: Copyright © 2025 Jacobus Conradi, Ivor van der Hoog, Thijs van der Horst, Tim Ophelders (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.10537 (`arXiv:2508.10537`)
+- **Source**: https://arxiv.org/abs/2508.10537 (`arXiv:2508.10537v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

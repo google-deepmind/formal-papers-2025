@@ -1,8 +1,10 @@
-# Formalization of *No Infinite $(p,q)$-Theorem for Piercing Compact Convex Sets in $\mathbb{R}^3$ with Lines* (`arXiv:2509.06731v1`)
+# Formalization of *No Infinite $(p,q)$-Theorem for Piercing Compact Convex Sets in $\mathbb{R}^3$ with Lines* (`arXiv:2509.06731v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization (`v4.36.0`, `module` system) of Sutanoya Chakraborty and Arijit Ghosh,
 *No Infinite $(p,q)$-Theorem for Piercing Compact Convex Sets in $\mathbb{R}^3$ with Lines*
-(`arXiv:2509.06731v1`), exported via [`Papers/arxiv_2509_06731.lean`](Papers/arxiv_2509_06731/).
+(`arXiv:2509.06731v2`), exported via [`Papers/arxiv_2509_06731.lean`](Papers/arxiv_2509_06731/).
 
 ## Source & Attribution
 
@@ -11,7 +13,7 @@ Lean 4 formalization (`v4.36.0`, `module` system) of Sutanoya Chakraborty and Ar
 - **Authors**: Sutanoya Chakraborty and Arijit Ghosh (Indian Statistical Institute, Kolkata, India)
 - **Copyright**: Copyright © 2025 Sutanoya Chakraborty and Arijit Ghosh, retained under the
   Creative Commons Attribution 4.0 International license.
-- **Source**: https://arxiv.org/abs/2509.06731 — formalized version `arXiv:2509.06731v1`
+- **Source**: https://arxiv.org/abs/2509.06731 — formalized version `arXiv:2509.06731v2`
   (2025-09-11; `main.tex`).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) —
   https://creativecommons.org/licenses/by/4.0/ (legal code:
@@ -22,14 +24,14 @@ Lean 4 formalization (`v4.36.0`, `module` system) of Sutanoya Chakraborty and Ar
 - **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2509_06731/`, the
   umbrella module `Papers/arxiv_2509_06731.lean`, and the accompanying documentation (`README.md`)
   constitute an AI-generated formalization adapted from the source preprint
-  `arXiv:2509.06731v1`, translating and formalizing its mathematical definitions, constructions,
+  `arXiv:2509.06731v2`, translating and formalizing its mathematical definitions, constructions,
   statements, and proofs in Lean 4. No endorsement by, or affiliation with, the original authors or
   copyright holders is implied.
 
 ## Formalized Scope
 
 - **Sections 2 & 3 (`our_result.tex`, `example.tex`)**: All results, constructions, and proofs of
-  `arXiv:2509.06731v1` — namely Theorem `\ref{exmpl:lines_R3}` and Steps I, II, and III of its
+  `arXiv:2509.06731v2` — namely Theorem `\ref{exmpl:lines_R3}` and Steps I, II, and III of its
   proof on `EuclideanSpace ℝ (Fin 3)` — are formalized and proved under standard Lean axioms,
   together with Bukh's coordinate-inclusion and hyperplane-stacking extensions to $k$-flats in
   $\mathbb{R}^d$ for every $1 \le k$ and $k + 2 \le d$ (`our_result.tex`, lines 5–6; `intro.tex`,
@@ -66,7 +68,7 @@ All declarations below are in `namespace Papers.arxiv_2509_06731`.
 
 All declarations below are in `namespace Papers.arxiv_2509_06731`.
 
-| Source Location (`arXiv:2509.06731v1`) | Module | Key Declarations |
+| Source Location (`arXiv:2509.06731v2`) | Module | Key Declarations |
 | :--- | :--- | :--- |
 | `intro.tex`, lines 1–4 ($k$-flats, $k$-transversals, point/line transversals, piercing) | `Defs.lean` | `Pierces`, `IsKFlat`, `IsKTransversal`, `IsPointTransversal`, `IsLineTransversal`, `HasFiniteKTransversal`, `HasKTransversalOfCardLE` |
 | `intro.tex`, lines 9–13 ($p = q = d + 1$ Helly base case) | `BackgroundProperties.lean` | `hasKTransversalOfCardLE_one_of_forall_le_inter_nonempty`, `hasKTransversalOfCardLE_one_of_hasFlatPQProperty_self` |
@@ -84,5 +86,5 @@ All declarations below are in `namespace Papers.arxiv_2509_06731`.
 
 ## Formalization Notes
 
-- **Section 1 background near-ball inequality (`intro.tex`, line 47, `arXiv:2509.06731v1`)**:
+- **Section 1 background near-ball inequality (`intro.tex`, line 47, `arXiv:2509.06731v2`)**:
   Line 47 defines a compact set $B \subseteq \mathbb{R}^d$ to be a near-ball with parameter $\rho \ge 1$ using the condition $\rho r_B \ge R_B$ and $\rho + r_B \ge R_B$ with $0 < r_B \ge R_B$ and $\overline{B}(b, r_B) \subseteq B \subseteq \overline{B}(b, R_B)$ for some $b \in B$, printing $0 < r_B \ge R_B$ instead of the intended $0 < r_B \le R_B$ (compare the parallel definition of $\rho$-fat sets on line 66 of `intro.tex`, which prints $0 < r_B \le R_B$). For $d \ge 1$ and $0 \le r_B$, $\overline{B}(b, r_B) \subseteq B \subseteq \overline{B}(b, R_B)$ implies $r_B \le R_B$, so requiring $R_B \le r_B$ forces $r_B = R_B$ and $B = \overline{B}(b, r_B)$, restricting the printed condition to exact closed Euclidean balls. `Papers.arxiv_2509_06731.IsNearBall` (`Defs.lean`) formalizes the intended condition $0 < r_B \le R_B$, and `BackgroundProperties.lean` proves both the closed-ball collapse under $R_B \le r_B$ (`Papers.arxiv_2509_06731.le_of_closedBall_subset_closedBall`, `Papers.arxiv_2509_06731.eq_closedBall_of_closedBall_subset_of_ge`) and the non-spherical compact convex witness `Papers.arxiv_2509_06731.unitSquareFin2` (`Papers.arxiv_2509_06731.exists_compact_convex_isNearBall_not_closedBall_ge`). The main theorem and its three-step proof require no changes.

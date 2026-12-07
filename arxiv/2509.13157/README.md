@@ -1,5 +1,7 @@
 # Space-Time Trade-off in Bounded Iterated Memory (`arXiv:2509.13157`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Guillermo Toyos-Marfurt and Petr Kuznetsov,
 *"Space-Time Trade-off in Bounded Iterated Memory"* (`arXiv:2509.13157`), verified with zero `sorry`
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -21,7 +23,7 @@ refuting the claims in `main.tex` that do not hold as stated:
 - **Refuted results (0-`sorry` disproofs under standard Lean axioms)**: Lemma 1, Theorem 1 (for
   `R ≥ 2`), Corollary 1, Lemma 5 (as a protocol lower bound), Theorem 2, Corollary 2, literal
   Algorithm 2 termination, Lemma 8 (and its 4-outer-iteration proof claim), and the lower bounds
-  of Theorems 4 and 5 (see `## Refuted Key Results` and `## Formalization Notes`).
+  of Theorems 4 and 5 (see `## Formalization Notes`).
 - **Omitted downstream results**: the upper-bound assertions of Theorem 4 and Theorem 5 depend
   strictly on refuted Lemma 1 and Lemma 8 and are omitted.
 
@@ -30,36 +32,17 @@ refuting the claims in `main.tex` that do not hold as stated:
 - **Title**: *Space-Time Trade-off in Bounded Iterated Memory*
 - **Author(s)**: Guillermo Toyos-Marfurt, Petr Kuznetsov
 - **Copyright**: Copyright © 2025 Guillermo Toyos-Marfurt, Petr Kuznetsov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.13157 (`arXiv:2509.13157`)
+- **Source**: https://arxiv.org/abs/2509.13157 (`arXiv:2509.13157v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
-## Refuted Key Results
-
-Each claim below is compiled in `main.tex` (`arXiv:2509.13157`) and
-is formally refuted under all standing and local hypotheses by a public zero-`sorry` theorem under
-standard Lean axioms:
-
-- **Lemma 1** (`lemma:asymp_boundf`, `main.tex:309-314`, `arXiv:2509.13157`): refuted by `Papers.arxiv_2509_13157.refute_lemma_asymp_boundf`.
-- **Theorem 1** (`theorem:encodings`, `main.tex:607-616`, `arXiv:2509.13157`): refuted for multi-round protocols (`R ≥ 2`) by `Papers.arxiv_2509_13157.refute_theorem_encodings`.
-- **Corollary 1** (`corollary:distset`, `main.tex:682-687`, `arXiv:2509.13157`): refuted by `Papers.arxiv_2509_13157.refute_corollary_distset`.
-- **Lemma 5** (`lemma:min_rounds`, `main.tex:717-732`, `arXiv:2509.13157`): refuted as a protocol round lower bound by `Papers.arxiv_2509_13157.refute_lemma_min_rounds`.
-- **Theorem 2** (`theorem:final_low`, `main.tex:795-804`, `arXiv:2509.13157`): refuted across all `P ∈ {IC, IAS, IIS}` by `Papers.arxiv_2509_13157.refute_theorem_final_low`.
-- **Corollary 2** (`main.tex:807-809`, `arXiv:2509.13157`): refuted across all `P ∈ {IC, IAS, IIS}` by `Papers.arxiv_2509_13157.refute_corollary_bit_complexity`.
-- **Lemma 8** (`lemma:max_rounds_star`, `main.tex:879-888`, `arXiv:2509.13157`): refuted by `Papers.arxiv_2509_13157.refute_lemma_max_rounds_star` and `Papers.arxiv_2509_13157.refute_greedyStar_four_outer_iterations`.
-- **Theorem 4 (lower bound)** (`theorem:finalbound_IC`, `main.tex:1014-1026`, `arXiv:2509.13157`): refuted by `Papers.arxiv_2509_13157.refute_theorem_finalbound_IC_lower`.
-- **Theorem 5 (lower bound)** (`theorem:finalbound_Snap`, `main.tex:1028-1046`, `arXiv:2509.13157`): refuted by `Papers.arxiv_2509_13157.refute_theorem_finalbound_Snap_lower`.
-
-Downstream results not formalized (depend on refuted Lemma 1 and Lemma 8): the upper-bound
-assertions of **Theorem 4** (`theorem:finalbound_IC`, `main.tex:1024`) and **Theorem 5**
-(`theorem:finalbound_Snap`, `main.tex:1044`).
-
 ## Formalization Notes
 
 The notes below document mathematical discrepancies observed between the compiled source
-(`main.tex`, `arXiv:2509.13157`) and the verified Lean 4 theorems,
-together with each compiling counterexample or repair.
+(`main.tex`, `arXiv:2509.13157`) and the verified Lean 4 theorems, together with each compiling
+counterexample (proved under all standing and local hypotheses as a public zero-`sorry` theorem
+under standard Lean axioms) or repair.
 
 1. **Corner degree growth in iterated chromatic subdivisions (Lemma 1, `lemma:asymp_boundf`,
    `main.tex:309-314`)**:
@@ -88,9 +71,10 @@ together with each compiling counterexample or repair.
      chromatic isomorphism `ProtocolMapIso P _ (bitStarComplex m) 1` for every
      `P ∈ {IC, IAS, IIS}` (`bitStreamProtocol_iso`), yet no leaf is distinguishable in any single
      round even under raw Definition 1 (`bitStreamProtocol_leaf_not_distinguishable`). Instantiating
-     `m = 2` refutes Theorem 1 (`refute_theorem_encodings`) and Corollary 1
-     (`refute_corollary_distset`); instantiating `m = 6` (`deg = 64`, `R = 6 < ⌈64 / 6⌉ = 11`)
-     refutes Lemma 5 as a protocol lower bound (`refute_lemma_min_rounds`).
+     `m = 2` refutes Theorem 1 (`Papers.arxiv_2509_13157.refute_theorem_encodings`) and Corollary 1
+     (`Papers.arxiv_2509_13157.refute_corollary_distset`); instantiating `m = 6` (`deg = 64`,
+     `R = 6 < ⌈64 / 6⌉ = 11`) refutes Lemma 5 as a protocol lower bound
+     (`Papers.arxiv_2509_13157.refute_lemma_min_rounds`).
 
 3. **NP-hardness proof of bounded distinguishable cover (Lemma 4, `NP`, `main.tex:691-695`)**:
    The informal proof sketch (`main.tex:696-707`) cites a reduction from Set Cover that does not
@@ -107,10 +91,14 @@ together with each compiling counterexample or repair.
    (`simplexOneRoundProtocol_iso`), and the `2`-round, `(d + 1)`-bit protocol
    `simplexTwoRoundProtocol d` simulates `FI_P^2(Δ^d)` (`simplexTwoRoundProtocol_iso`) for every
    `P ∈ {IC, IAS, IIS}`. These protocols violate the asymptotic lower bounds of Theorem 2
-   (`refute_theorem_final_low`), both parts of Corollary 2 (`refute_corollary_bit_complexity`), and
-   the lower bounds of Theorem 4 (`refute_theorem_finalbound_IC_lower`) and Theorem 5
-   (`refute_theorem_finalbound_Snap_lower`) on `n`-dimensional / `(n - 1)`-dimensional complexes
-   for arbitrarily large `n`.
+   (`Papers.arxiv_2509_13157.refute_theorem_final_low`), both parts of Corollary 2
+   (`Papers.arxiv_2509_13157.refute_corollary_bit_complexity`), and the lower bounds of Theorem 4
+   (`Papers.arxiv_2509_13157.refute_theorem_finalbound_IC_lower`) and Theorem 5
+   (`Papers.arxiv_2509_13157.refute_theorem_finalbound_Snap_lower`) on `n`-dimensional /
+   `(n - 1)`-dimensional complexes for arbitrarily large `n`. Downstream results not formalized
+   because they depend on refuted Lemma 1 and Lemma 8: the upper-bound assertions of Theorem 4
+   (`theorem:finalbound_IC`, `main.tex:1024`) and Theorem 5 (`theorem:finalbound_Snap`,
+   `main.tex:1044`).
 
 5. **Literal Algorithm 2 termination and Greedy Star repair (Algorithm 2, `alg:greedyCover`,
    `main.tex:822-849`; Lemma 7, `main.tex:851-866`; Theorem 3, `theorem:gs_gives_collect`,

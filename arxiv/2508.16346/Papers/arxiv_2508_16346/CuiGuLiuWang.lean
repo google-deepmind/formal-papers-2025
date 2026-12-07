@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. C. Ajeyakashi, H. S. Sumanth Bharadwaj,
    S. Chandankumar, "Extending Recent Congruence Results on $t$-Schur overpartitions",
-   arXiv:2508.16346, https://arxiv.org/abs/2508.16346. Original paper copyright (c) 2025 the
+   arXiv:2508.16346 (v1), https://arxiv.org/abs/2508.16346. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,11 +19,11 @@ import Mathlib.Tactic
 # Ramanujan's General Theta Function and Cui–Gu / Liu–Wang $p$-Dissections
 
 Formalization of Ramanujan's general theta function `ramanujanF` ($f(a, b)$), the Cui–Gu
-$p$-dissections of $f_1$ (`\eqref{a17}`) and $\psi(q)$ (`\eqref{a2}`), and the Liu–Wang
-$p$-dissection of $f_1^3$ (`\eqref{abc1}`) together with coefficient extraction for
+$p$-dissections of $f_1$ (Eq. (2.22)) and $\psi(q)$ (Eq. (2.23)), and the Liu–Wang
+$p$-dissection of $f_1^3$ (Eq. (2.24)) together with coefficient extraction for
 `jacobiCubeSeries` (`coeff_jacobiCubeSeries_extract_p_mul`), from Section 2 of
 K. C. Ajeyakashi, H. S. Sumanth Bharadwaj, and S. Chandankumar,
-*Extending Recent Congruence Results on $t$-Schur Overpartitions* (`arXiv:2508.16346`),
+*Extending Recent Congruence Results on $t$-Schur Overpartitions* (`arXiv:2508.16346v1`),
 under standard Lean axioms.
 
 ## Main declarations
@@ -38,7 +38,7 @@ under standard Lean axioms.
 - `Papers.arxiv_2508_16346.ramanujanPsi_p_dissect`,
   `Papers.arxiv_2508_16346.ramanujanPsi_p_dissect_quot`,
   `Papers.arxiv_2508_16346.tri_residue_ne`.
-- `Papers.arxiv_2508_16346.liuWangB_doubled`, `Papers.arxiv_2508_16346.liuWangB`,
+- `Papers.arxiv_2508_16346.liuWangBDoubled`, `Papers.arxiv_2508_16346.liuWangB`,
   `Papers.arxiv_2508_16346.two_mul_pentagonalSeries_cube_p_dissect`,
   `Papers.arxiv_2508_16346.pentagonalSeries_cube_p_dissect_field`,
   `Papers.arxiv_2508_16346.coeff_jacobiCubeSeries_extract_p_mul`.
@@ -46,7 +46,7 @@ under standard Lean axioms.
 ## Source correspondence
 
 - `t-_Schur_Overpartions.tex`, Section 2 (`Preliminaries`,
-  lines 172–181 and lines 300–334): $f(a,b)$, `\eqref{a17}`, `\eqref{a2}`, and `\eqref{abc1}`.
+  lines 172–181 and lines 300–334): $f(a,b)$, Eq. (2.22), Eq. (2.23), and Eq. (2.24).
 
 ## Formalization Notes
 
@@ -247,11 +247,11 @@ theorem ramanujanF_X_X_cube (R : Type*) [CommRing R] :
 
 end RamanujanF
 
-/-! ### Cui–Gu $p$-Dissection of $f_1$ (`\eqref{a17}`) -/
+/-! ### Cui–Gu $p$-Dissection of $f_1$ (Eq. (2.22)) -/
 
 section CuiGuPentagonal
 
-/-- The distinguished residue `(±p - 1) / 6` in Cui–Gu's $p$-dissection of $f_1$ (`\eqref{a17}`). -/
+/-- The distinguished residue `(±p - 1) / 6` in Cui–Gu's $p$-dissection of $f_1$ (Eq. (2.22)). -/
 def signedDivSixPM (p : ℕ) : ℤ := if p % 6 = 1 then ((p : ℤ) - 1) / 6 else (-(p : ℤ) - 1) / 6
 
 theorem signedDivSixPM_def (p : ℕ) :
@@ -402,7 +402,7 @@ private lemma jacobiTerm_neg_X_pow_pentagonal {R : Type*} [CommRing R] {p : ℕ}
       linear_combination 2 * hek_eq + hq1' + hq2' + (q : ℤ) * ((q : ℤ) + 1) * hu_eq +
         ((q : ℤ) + 1) * ((q : ℤ) + 2) * hv_eq - 2 * hq3)
 
-/-- **Cui–Gu $p$-dissection of $f_1$ (`\eqref{a17}`)**: for any prime `p ≥ 5` and any commutative
+/-- **Cui–Gu $p$-dissection of $f_1$ (Eq. (2.22))**: for any prime `p ≥ 5` and any commutative
 ring `R`, `pentagonalSeries R` splits over `k ∈ [(1 - p) / 2, (p - 1) / 2]` with the isolated
 `k = signedDivSixPM p` term yielding `(-1)^{(±p-1)/6} q^{(p^2-1)/24} f_{p^2}`. -/
 theorem pentagonalSeries_p_dissect {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
@@ -486,11 +486,11 @@ theorem pentagonalSeries_p_dissect {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
 
 end CuiGuPentagonal
 
-/-! ### Cui–Gu $p$-Dissection of $\psi(q)$ (`\eqref{a2}`) -/
+/-! ### Cui–Gu $p$-Dissection of $\psi(q)$ (Eq. (2.23)) -/
 
 section CuiGuPsi
 
-/-- Non-coincidence lemma in `\eqref{a2}`: for an odd prime `p` and `0 ≤ m ≤ (p - 3) / 2`,
+/-- Non-coincidence lemma in Eq. (2.23): for an odd prime `p` and `0 ≤ m ≤ (p - 3) / 2`,
 `(m^2 + m) / 2 ≢ (p^2 - 1) / 8 [ZMOD p]`. -/
 theorem tri_residue_ne {p : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p) {m : ℕ} (hm : m ≤ (p - 3) / 2) :
     ¬ ((m * (m + 1) / 2 : ℤ) ≡ (((p ^ 2 - 1) / 8 : ℕ) : ℤ) [ZMOD p]) := by
@@ -596,7 +596,7 @@ private lemma jacobiTerm_X_pow_tri {R : Type*} [CommRing R] {p : ℕ} (hp : Odd 
     linear_combination 2 * htm + hu1'' + hv2'' +
       (q : ℤ) * ((q : ℤ) + 1) * hu2 + ((q : ℤ) + 1) * ((q : ℤ) + 2) * hv2 - 2 * h3
 
-/-- **Cui–Gu $p$-dissection of $\psi(q)$ (`\eqref{a2}`)**: for any odd prime `p` and any
+/-- **Cui–Gu $p$-dissection of $\psi(q)$ (Eq. (2.23))**: for any odd prime `p` and any
 commutative ring `R`, `ramanujanPsi R` splits over `0 ≤ m ≤ (p - 3) / 2` plus
 `q^{(p^2-1)/8} ψ(q^{p^2})`. -/
 theorem ramanujanPsi_p_dissect {p : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p) (R : Type*) [CommRing R] :
@@ -667,7 +667,7 @@ theorem ramanujanPsi_p_dissect {p : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p) (R : Typ
         (4 * (p : ℤ) * q + 2 * (((p - 1) / 2 : ℕ) : ℤ) + 1 + (p : ℤ)) * hp2
     exact_mod_cast Int.eq_of_mul_eq_mul_left (by decide : (8 : ℤ) ≠ 0) hlin
 
-/-- Quotient form of `\eqref{a2}` expressing `\psi(q^{p^2})` as
+/-- Quotient form of Eq. (2.23) expressing `\psi(q^{p^2})` as
 `f_{2p^2}^2 * Ring.inverse f_{p^2}`. -/
 theorem ramanujanPsi_p_dissect_quot {p : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p)
     (R : Type*) [CommRing R] :
@@ -704,13 +704,13 @@ theorem ramanujanPsi_p_dissect_quot {p : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p)
 
 end CuiGuPsi
 
-/-! ### Liu–Wang $p$-Dissection of $f_1^3$ (`\eqref{abc1}`) -/
+/-! ### Liu–Wang $p$-Dissection of $f_1^3$ (Eq. (2.24)) -/
 
 section LiuWangCube
 
-/-- Doubled integer-ring form `2 * B_k(q)` of the Liu–Wang series (`\eqref{abc1}`), avoiding
+/-- Doubled integer-ring form `2 * B_k(q)` of the Liu–Wang series (Eq. (2.24)), avoiding
 division by `2` so it is well-defined over any commutative ring `R`. -/
-noncomputable def liuWangB_doubled (p : ℕ) (k : ℤ) (R : Type*) [CommRing R] : R⟦X⟧ :=
+noncomputable def liuWangBDoubled (p : ℕ) (k : ℤ) (R : Type*) [CommRing R] : R⟦X⟧ :=
   PowerSeries.mk fun d ↦
     ∑ n ∈ Finset.Icc (-(2 * (k.natAbs : ℤ) + 2 + 2 * d))
         (2 * (k.natAbs : ℤ) + 2 + 2 * d),
@@ -719,7 +719,7 @@ noncomputable def liuWangB_doubled (p : ℕ) (k : ℤ) (R : Type*) [CommRing R] 
       else 0
 
 theorem liuWangB_doubled_def (p : ℕ) (k : ℤ) (R : Type*) [CommRing R] :
-    liuWangB_doubled p k R = PowerSeries.mk fun d ↦
+    liuWangBDoubled p k R = PowerSeries.mk fun d ↦
       ∑ n ∈ Finset.Icc (-(2 * (k.natAbs : ℤ) + 2 + 2 * d))
           (2 * (k.natAbs : ℤ) + 2 + 2 * d),
         if (p : ℤ) * n ^ 2 + (2 * k + 1) * n = 2 * (d : ℤ) then
@@ -728,7 +728,7 @@ theorem liuWangB_doubled_def (p : ℕ) (k : ℤ) (R : Type*) [CommRing R] :
   by rfl
 
 @[simp, grind =] lemma coeff_liuWangB_doubled (p : ℕ) (k : ℤ) (R : Type*) [CommRing R] (d : ℕ) :
-    PowerSeries.coeff d (liuWangB_doubled p k R) =
+    PowerSeries.coeff d (liuWangBDoubled p k R) =
       ∑ n ∈ Finset.Icc (-(2 * (k.natAbs : ℤ) + 2 + 2 * d))
           (2 * (k.natAbs : ℤ) + 2 + 2 * d),
         if (p : ℤ) * n ^ 2 + (2 * k + 1) * n = 2 * (d : ℤ) then
@@ -740,15 +740,15 @@ theorem liuWangB_doubled_def (p : ℕ) (k : ℤ) (R : Type*) [CommRing R] :
 `B_k(q) := (1 / 2) * ∑_{n ∈ ℤ} (-1)^n (2pn + 2k + 1) q^{(pn^2 + (2k+1)n)/2}` over a
 field `K`. -/
 noncomputable def liuWangB (p : ℕ) (k : ℤ) (K : Type*) [Field K] : K⟦X⟧ :=
-  (2 : K)⁻¹ • liuWangB_doubled p k K
+  (2 : K)⁻¹ • liuWangBDoubled p k K
 
 theorem liuWangB_def (p : ℕ) (k : ℤ) (K : Type*) [Field K] :
-    liuWangB p k K = (2 : K)⁻¹ • liuWangB_doubled p k K :=
+    liuWangB p k K = (2 : K)⁻¹ • liuWangBDoubled p k K :=
   by rfl
 
 @[simp, grind =] lemma coeff_liuWangB (p : ℕ) (k : ℤ) (K : Type*) [Field K] (d : ℕ) :
     PowerSeries.coeff d (liuWangB p k K) =
-      (2 : K)⁻¹ * PowerSeries.coeff d (liuWangB_doubled p k K) := by
+      (2 : K)⁻¹ * PowerSeries.coeff d (liuWangBDoubled p k K) := by
   rw [liuWangB_def, map_smul, smul_eq_mul]
 
 private lemma liuWang_abs_bound {p : ℕ} (k n : ℤ) (d : ℕ)
@@ -795,9 +795,9 @@ private lemma liuWang_quad_props {p : ℕ} (hp : Odd p) {k : ℤ}
     obtain ⟨t, ht⟩ := Int.even_mul_succ_self n
     exact ⟨(m : ℤ) * n ^ 2 + k * n + t, by push_cast; linarith⟩
 
-/-- Involution symmetry `liuWangB_doubled p (-1 - k) R = -liuWangB_doubled p k R`. -/
+/-- Involution symmetry `liuWangBDoubled p (-1 - k) R = -liuWangBDoubled p k R`. -/
 theorem liuWangB_doubled_neg_sub_one (p : ℕ) (k : ℤ) (R : Type*) [CommRing R] :
-    liuWangB_doubled p (-1 - k) R = -liuWangB_doubled p k R := by
+    liuWangBDoubled p (-1 - k) R = -liuWangBDoubled p k R := by
   ext d; rw [map_neg, coeff_liuWangB_doubled, coeff_liuWangB_doubled, ← Finset.sum_neg_distrib]
   set B1 := 2 * ((-1 - k).natAbs : ℤ) + 2 + 2 * d
   set B2 := 2 * (k.natAbs : ℤ) + 2 + 2 * d
@@ -824,13 +824,13 @@ theorem liuWangB_doubled_neg_sub_one (p : ℕ) (k : ℤ) (R : Type*) [CommRing R
   · rw [Int.negOnePow_neg]; push_cast; ring
   · rw [neg_zero]
 
-private lemma liuWangB_doubled_hasSum {p : ℕ} (hp : Odd p) {k : ℤ}
+private lemma liuWangBDoubled_hasSum {p : ℕ} (hp : Odd p) {k : ℤ}
     (hk1 : -(p : ℤ) < 2 * k + 1) (hk2 : 2 * k + 1 < (p : ℤ))
     (R : Type*) [CommRing R] [TopologicalSpace R] :
     HasSum (fun n : ℤ ↦
         ((n.negOnePow : R) * (2 * (p : R) * (n : R) + 2 * (k : R) + 1)) •
           (X : R⟦X⟧) ^ (((p : ℤ) * n ^ 2 + (2 * k + 1) * n) / 2).toNat)
-      (liuWangB_doubled p k R) := by
+      (liuWangBDoubled p k R) := by
   rw [PowerSeries.WithPiTopology.hasSum_iff_hasSum_coeff]; intro d
   set s := Finset.Icc (-(2 * (k.natAbs : ℤ) + 2 + 2 * d))
     (2 * (k.natAbs : ℤ) + 2 + 2 * d)
@@ -841,7 +841,7 @@ private lemma liuWangB_doubled_hasSum {p : ℕ} (hp : Odd p) {k : ℤ}
   have hsum_eq : ∑ n ∈ s,
       PowerSeries.coeff d (((n.negOnePow : R) * (2 * (p : R) * (n : R) + 2 * (k : R) + 1)) •
         (X : R⟦X⟧) ^ (((p : ℤ) * n ^ 2 + (2 * k + 1) * n) / 2).toNat) =
-      PowerSeries.coeff d (liuWangB_doubled p k R) := by
+      PowerSeries.coeff d (liuWangBDoubled p k R) := by
     rw [coeff_liuWangB_doubled]; refine Finset.sum_congr rfl fun n _ ↦ ?_
     simp only [PowerSeries.coeff_smul, smul_eq_mul, PowerSeries.coeff_X_pow]
     split_ifs with h1 h2 h2
@@ -855,14 +855,14 @@ private lemma liuWangB_doubled_hasSum {p : ℕ} (hp : Odd p) {k : ℤ}
   · exact absurd (Finset.mem_Icc.mpr (abs_le.mp (liuWang_abs_bound k n d ((hiff n).mp h1)))) hn
   · simp
 
-/-- `tsum` representation of `liuWangB_doubled` for odd `p` and `|2k + 1| < p`. -/
+/-- `tsum` representation of `liuWangBDoubled` for odd `p` and `|2k + 1| < p`. -/
 theorem liuWangB_doubled_eq_tsum {p : ℕ} (hp : Odd p) {k : ℤ}
     (hk1 : -(p : ℤ) < 2 * k + 1) (hk2 : 2 * k + 1 < (p : ℤ))
     (R : Type*) [CommRing R] [TopologicalSpace R] [T2Space R] :
-    liuWangB_doubled p k R = ∑' n : ℤ,
+    liuWangBDoubled p k R = ∑' n : ℤ,
       ((n.negOnePow : R) * (2 * (p : R) * (n : R) + 2 * (k : R) + 1)) •
         (X : R⟦X⟧) ^ (((p : ℤ) * n ^ 2 + (2 * k + 1) * n) / 2).toNat :=
-  (liuWangB_doubled_hasSum hp hk1 hk2 R).tsum_eq.symm
+  (liuWangBDoubled_hasSum hp hk1 hk2 R).tsum_eq.symm
 
 /-- `tsum` representation of `liuWangB` (`B_k(q)`) over `[Field K] [CharZero K]`. -/
 theorem liuWangB_eq_tsum {p : ℕ} (hp : Odd p) {k : ℤ}
@@ -985,14 +985,14 @@ private lemma jacobiCube_branch_term {R : Type*} [CommRing R] {p : ℕ} (hp : Od
       Int.cast_negSucc, Nat.cast_add, Nat.cast_mul]
     rw [hc]; ring
 
-/-- Denominator-free integer-ring form of Liu–Wang's $p$-dissection (`\eqref{abc1}`) over any
+/-- Denominator-free integer-ring form of Liu–Wang's $p$-dissection (Eq. (2.24)) over any
 commutative ring `R` and any odd prime `p`. -/
 theorem two_mul_pentagonalSeries_cube_p_dissect {p : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p)
     (R : Type*) [CommRing R] :
     (2 : R) • (pentagonalSeries R ^ 3) =
       (∑ k ∈ Finset.Icc (-(((p : ℤ) - 1) / 2)) (((p : ℤ) - 3) / 2),
         (k.negOnePow : R⟦X⟧) * X ^ ((k ^ 2 + k) / 2).toNat *
-          expand p hp.ne_zero (liuWangB_doubled p k R)) +
+          expand p hp.ne_zero (liuWangBDoubled p k R)) +
       (2 : R) • ((((((p - 1) / 2 : ℕ) : ℤ).negOnePow : R⟦X⟧) * (p : R⟦X⟧) *
         X ^ ((p ^ 2 - 1) / 8) *
         expand (p ^ 2) (pow_ne_zero 2 hp.ne_zero) (pentagonalSeries R ^ 3))) := by
@@ -1012,7 +1012,7 @@ theorem two_mul_pentagonalSeries_cube_p_dissect {p : ℕ} (hp : p.Prime) (hp3 : 
   have hjc_split : jacobiCubeSeries R =
       (∑ m ∈ Finset.range ((p - 1) / 2),
         (((m : ℤ).negOnePow : R⟦X⟧) * X ^ (m * (m + 1) / 2) *
-          expand p hp.ne_zero (liuWangB_doubled p m R))) +
+          expand p hp.ne_zero (liuWangBDoubled p m R))) +
       (((((p - 1) / 2 : ℕ) : ℤ).negOnePow : R⟦X⟧) * (p : R⟦X⟧) *
         X ^ ((p ^ 2 - 1) / 8) *
         expand (p ^ 2) (pow_ne_zero 2 hp.ne_zero) (jacobiCubeSeries R)) := by
@@ -1033,7 +1033,7 @@ theorem two_mul_pentagonalSeries_cube_p_dissect {p : ℕ} (hp : p.Prime) (hp3 : 
       rw [Finset.mem_range] at hm; simp only [hm, ↓reduceDIte]
       have hk1 : -(p : ℤ) < 2 * (m : ℤ) + 1 := by omega
       have hk2 : 2 * (m : ℤ) + 1 < (p : ℤ) := by rcases hp_odd with ⟨k, rfl⟩; omega
-      have hB := liuWangB_doubled_hasSum hp_odd hk1 hk2 R
+      have hB := liuWangBDoubled_hasSum hp_odd hk1 hk2 R
       have hBexp := (PowerSeries.hasSum_expand hB p hp.ne_zero).summable
       rw [liuWangB_doubled_eq_tsum hp_odd hk1 hk2 R,
         PowerSeries.expand_tsum hB.summable p hp.ne_zero, ← hBexp.tsum_mul_left]
@@ -1095,10 +1095,10 @@ theorem two_mul_pentagonalSeries_cube_p_dissect {p : ℕ} (hp : p.Prime) (hp3 : 
     rw [Finset.disjoint_left]; intro k hk1 hk2; rw [Finset.mem_Icc] at hk1 hk2; omega
   have hhalf1 : (∑ k ∈ Finset.Icc 0 (((p : ℤ) - 3) / 2),
       (k.negOnePow : R⟦X⟧) * X ^ ((k ^ 2 + k) / 2).toNat *
-        expand p hp.ne_zero (liuWangB_doubled p k R)) =
+        expand p hp.ne_zero (liuWangBDoubled p k R)) =
       ∑ m ∈ Finset.range ((p - 1) / 2),
         (((m : ℤ).negOnePow : R⟦X⟧) * X ^ (m * (m + 1) / 2) *
-          expand p hp.ne_zero (liuWangB_doubled p m R)) := by
+          expand p hp.ne_zero (liuWangBDoubled p m R)) := by
     refine Finset.sum_nbij' Int.toNat (fun m : ℕ ↦ (m : ℤ))
       (fun k hk ↦ by rw [Finset.mem_Icc] at hk; rw [Finset.mem_range]; omega)
       (fun m hm ↦ by rw [Finset.mem_range] at hm; rw [Finset.mem_Icc]; omega)
@@ -1114,10 +1114,10 @@ theorem two_mul_pentagonalSeries_cube_p_dissect {p : ℕ} (hp : p.Prime) (hp3 : 
     simp only [Int.toNat_natCast]
   have hhalf2 : (∑ k ∈ Finset.Icc (-h) (-1),
       (k.negOnePow : R⟦X⟧) * X ^ ((k ^ 2 + k) / 2).toNat *
-        expand p hp.ne_zero (liuWangB_doubled p k R)) =
+        expand p hp.ne_zero (liuWangBDoubled p k R)) =
       ∑ k ∈ Finset.Icc 0 (((p : ℤ) - 3) / 2),
         (k.negOnePow : R⟦X⟧) * X ^ ((k ^ 2 + k) / 2).toNat *
-          expand p hp.ne_zero (liuWangB_doubled p k R) := by
+          expand p hp.ne_zero (liuWangBDoubled p k R) := by
     refine Finset.sum_nbij' (fun k ↦ -1 - k) (fun k ↦ -1 - k)
       (fun k hk ↦ by rw [Finset.mem_Icc] at hk ⊢; omega)
       (fun k hk ↦ by rw [Finset.mem_Icc] at hk ⊢; omega)
@@ -1131,7 +1131,7 @@ theorem two_mul_pentagonalSeries_cube_p_dissect {p : ℕ} (hp : p.Prime) (hp3 : 
       liuWangB_doubled_neg_sub_one, map_neg]; ring
   rw [hIcc_split, Finset.sum_union hdisj, hhalf2, hhalf1, two_smul]
 
-/-- Verbatim Liu–Wang $p$-dissection of $f_1^3$ (`\eqref{abc1}`) over a characteristic-zero
+/-- Verbatim Liu–Wang $p$-dissection of $f_1^3$ (Eq. (2.24)) over a characteristic-zero
 field `K`. -/
 theorem pentagonalSeries_cube_p_dissect_field {p : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p)
     (K : Type*) [Field K] [CharZero K] :

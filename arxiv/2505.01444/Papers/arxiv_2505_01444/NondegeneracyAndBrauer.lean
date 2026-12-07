@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alejandro González Nevado, "Order
-   Structures around Evolution Algebras", arXiv:2505.01444, https://arxiv.org/abs/2505.01444.
+   Structures around Evolution Algebras", arXiv:2505.01444v1, https://arxiv.org/abs/2505.01444.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -23,7 +23,7 @@ import Mathlib.Tactic.FinCases
 # Nondegeneracy, Semiprimeness, Minimal Ideals, and Brauer's Theorem
 
 This module formalizes the first half of Section 4.1 (lines 648–756) of Alejandro González
-Nevado's *Order Structures around Evolution Algebras* (`arXiv:2505.01444`) under standard Lean
+Nevado's *Order Structures around Evolution Algebras* (`arXiv:2505.01444v1`) under standard Lean
 axioms.
 
 ## Main declarations
@@ -45,15 +45,16 @@ axioms.
 
 ## Source correspondence
 
-`main.tex`, Section 4.1 (lines 648–756): Def L652 (`basisProj`);
-Def `\ref{37}` L656 (`IsSemiprimeAlg`, `IsLeftNondegenerate`, `HasNonDegenerateNaturalBasis`);
-Prop L662 (`span_mul_eq_top_of_isSimple`); Prop L673 (`isSemiprimeAlg_iff_isLeftNondegenerate`);
-Prop `\ref{A}` L679 (`structureMatrix_diag_ne_zero_of_isLeftNondegenerate`); Prop `\ref{41}` L689 &
+`main.tex`, Section 4.1 (lines 648–756): Def 36 L652 (`basisProj`);
+Def 37 L656 (`IsSemiprimeAlg`, `IsLeftNondegenerate`, `HasNonDegenerateNaturalBasis`);
+Prop 38 L662 (`span_mul_eq_top_of_isSimple`);
+Prop 39 L673 (`isSemiprimeAlg_iff_isLeftNondegenerate`);
+Prop 40 L679 (`structureMatrix_diag_ne_zero_of_isLeftNondegenerate`); Prop 41 L689 &
 L702 (`evolutionAlgebra_nondegeneracy_implications`, `nonDegenerateNotSemiprime_witness`,
-`semiprimeNotLeftNondegenerate_witness`); Def `\ref{42}` L706 (`IsMinimalIdeal`,
-`IsMinimalLeftIdeal`, `IsMinimalIdempotent`, `IsMinimalElement`); Thm `\ref{F}` L714
+`semiprimeNotLeftNondegenerate_witness`); Def 42 L706 (`IsMinimalIdeal`,
+`IsMinimalLeftIdeal`, `IsMinimalIdempotent`, `IsMinimalElement`); Thm 43 L714
 (`exists_idempotent_of_isMinimalLeftIdeal_ring`, `exists_idempotent_of_isMinimalLeftIdeal`,
-`matrix_fin2_rat_tidSpan_ne_leftIdeal`); Ex `\ref{Exa}` L720 (`exaMatrix`,
+`matrix_fin2_rat_tidSpan_ne_leftIdeal`); Ex 44 L720 (`exaMatrix`,
 `isSimple_ofMatrix_exaMatrix`, `isLeftNondegenerate_ofMatrix_exaMatrix`,
 `eq_zero_of_mul_self_ofMatrix_exaMatrix`).
 
@@ -67,7 +68,7 @@ L702 (`evolutionAlgebra_nondegeneracy_implications`, `nonDegenerateNotSemiprime_
   `matrix_fin2_rat_tidSpan_ne_leftIdeal`).
 -/
 
-@[expose] public section
+public section
 
 
 open scoped NonUnitalAlgEquiv
@@ -83,9 +84,9 @@ variable {ι K A : Type*} [Semiring K] [AddCommMonoid A] [Module K A]
 def basisProj (b : Module.Basis ι K A) (j : ι) (a : A) : K := b.repr a j
 
 theorem basisProj_def (b : Module.Basis ι K A) (j : ι) (a : A) :
-    basisProj b j a = b.repr a j := rfl
+    basisProj b j a = b.repr a j := by rfl
 @[simp, grind =] theorem basisProj_apply (b : Module.Basis ι K A) (j : ι) (a : A) :
-    basisProj b j a = b.repr a j := rfl
+    basisProj b j a = b.repr a j := by rfl
 theorem basisProj_self [DecidableEq ι] (b : Module.Basis ι K A) (i j : ι) :
     basisProj b j (b i) = if i = j then 1 else 0 := by
   simp only [basisProj_apply, b.repr_self, Finsupp.single_apply]
@@ -115,8 +116,8 @@ def IsSemiprimeAlg (K A : Type*) [CommSemiring K] [NonUnitalNonAssocSemiring A] 
 theorem isSemiprimeAlg_def (K A : Type*) [CommSemiring K] [NonUnitalNonAssocSemiring A]
     [Module K A] :
     IsSemiprimeAlg K A = (∀ I : Submodule K A, NonAssocAlgebra.IsTwoSidedIdealSubmodule K I →
-      NonAssocAlgebra.mulSubmodule K I I = ⊥ → I = ⊥) := rfl
-@[simp, grind =] theorem isSemiprimeAlg_iff (K A : Type*) [CommSemiring K]
+      NonAssocAlgebra.mulSubmodule K I I = ⊥ → I = ⊥) := by rfl
+@[grind =] theorem isSemiprimeAlg_iff (K A : Type*) [CommSemiring K]
     [NonUnitalNonAssocSemiring A] [Module K A] :
     IsSemiprimeAlg K A ↔ ∀ I : Submodule K A, NonAssocAlgebra.IsTwoSidedIdealSubmodule K I →
       NonAssocAlgebra.mulSubmodule K I I = ⊥ → I = ⊥ := Iff.rfl
@@ -151,8 +152,8 @@ def IsLeftNondegenerate (A : Type*) [Mul A] [Zero A] : Prop :=
   ∀ a : A, (∀ b : A, a * (b * a) = 0) → a = 0
 
 theorem isLeftNondegenerate_def (A : Type*) [Mul A] [Zero A] :
-    IsLeftNondegenerate A = (∀ a : A, (∀ b : A, a * (b * a) = 0) → a = 0) := rfl
-@[simp, grind =] theorem isLeftNondegenerate_iff (A : Type*) [Mul A] [Zero A] :
+    IsLeftNondegenerate A = (∀ a : A, (∀ b : A, a * (b * a) = 0) → a = 0) := by rfl
+@[grind =] theorem isLeftNondegenerate_iff (A : Type*) [Mul A] [Zero A] :
     IsLeftNondegenerate A ↔ ∀ a : A, (∀ b : A, a * (b * a) = 0) → a = 0 := Iff.rfl
 
 theorem isLeftNondegenerate_congr {K A B : Type*} [NonUnitalNonAssocSemiring A]
@@ -175,7 +176,7 @@ def HasNonDegenerateNaturalBasis (K A : Type*) [CommSemiring K] [NonUnitalNonAss
 theorem hasNonDegenerateNaturalBasis_def (K A : Type*) [CommSemiring K]
     [NonUnitalNonAssocSemiring A] [Module K A] :
     HasNonDegenerateNaturalBasis K A = (∃ (s : Set A) (b : Module.Basis s K A),
-      EvolutionAlgebra.IsNaturalBasis b ∧ ∀ i : s, b i * b i ≠ 0) := rfl
+      EvolutionAlgebra.IsNaturalBasis b ∧ ∀ i : s, b i * b i ≠ 0) := by rfl
 theorem HasNonDegenerateNaturalBasis.isEvolutionAlgebra {K A : Type*} [CommSemiring K]
     [NonUnitalNonAssocSemiring A] [Module K A] (h : HasNonDegenerateNaturalBasis K A) :
     EvolutionAlgebra.IsEvolutionAlgebra K A :=
@@ -495,7 +496,7 @@ def simpleNotLeftNondegenerateMatrix : Matrix (Fin 2) (Fin 2) ℚ :=
   Matrix.of fun i j ↦ if i = 0 ∧ j = 0 then 0 else 1
 
 @[simp] theorem simpleNotLeftNondegenerateMatrix_apply (i j : Fin 2) :
-    simpleNotLeftNondegenerateMatrix i j = if i = 0 ∧ j = 0 then 0 else 1 := rfl
+    simpleNotLeftNondegenerateMatrix i j = if i = 0 ∧ j = 0 then 0 else 1 := by rfl
 
 private lemma muMatrix_basis_mul :
     let ω := nonExtEvolIdealMatrix
@@ -537,13 +538,14 @@ theorem nonDegenerateNotSemiprime_witness :
       (EvolutionAlgebra.isNaturalBasis_stdBasis ω) fun i ↦ by fin_cases i <;> assumption
   have hIev : IsEvolutionIdeal ℚ nonExtEvolIdeal := isEvolutionIdeal_nonExtEvolIdeal
   have hIne : nonExtEvolIdeal ≠ ⊥ := fun hbot ↦ by
-    have hv : e₀ + e₁ ∈ nonExtEvolIdeal := Submodule.subset_span (Set.mem_singleton _)
+    have hv : e₀ + e₁ ∈ nonExtEvolIdeal :=
+      nonExtEvolIdeal_def ▸ Submodule.subset_span (Set.mem_singleton _)
     rw [hbot, Submodule.mem_bot] at hv
     exact hne0 (by rw [h00, hv])
   have hIsq : NonAssocAlgebra.mulSubmodule ℚ nonExtEvolIdeal nonExtEvolIdeal = ⊥ := by
     rw [← le_bot_iff, NonAssocAlgebra.mulSubmodule_le_iff]; intro x hx y hy
-    obtain ⟨r, rfl⟩ := Submodule.mem_span_singleton.mp hx
-    obtain ⟨s, rfl⟩ := Submodule.mem_span_singleton.mp hy
+    obtain ⟨r, rfl⟩ := Submodule.mem_span_singleton.mp (nonExtEvolIdeal_def ▸ hx)
+    obtain ⟨s, rfl⟩ := Submodule.mem_span_singleton.mp (nonExtEvolIdeal_def ▸ hy)
     rw [Submodule.mem_bot, smul_mul_assoc, mul_smul_comm]
     have hsum_sq : (e₀ + e₁) * (e₀ + e₁) = 0 := by
       have h01 := EvolutionAlgebra.isNaturalBasis_stdBasis ω 0 1 (by decide)
@@ -615,25 +617,25 @@ def IsMinimalElement (a : A) : Prop := IsMinimalIdeal K (tidSpan K {a})
 theorem isMinimalIdeal_def (I : Submodule K A) :
     IsMinimalIdeal K I = (I ≠ ⊥ ∧ NonAssocAlgebra.IsTwoSidedIdealSubmodule K I ∧
       ∀ J : Submodule K A, NonAssocAlgebra.IsTwoSidedIdealSubmodule K J →
-        J ≠ ⊥ → J ≤ I → J = I) := rfl
-@[simp, grind =] theorem isMinimalIdeal_iff (I : Submodule K A) :
+        J ≠ ⊥ → J ≤ I → J = I) := by rfl
+@[grind =] theorem isMinimalIdeal_iff (I : Submodule K A) :
     IsMinimalIdeal K I ↔ I ≠ ⊥ ∧ NonAssocAlgebra.IsTwoSidedIdealSubmodule K I ∧
       ∀ J : Submodule K A, NonAssocAlgebra.IsTwoSidedIdealSubmodule K J →
         J ≠ ⊥ → J ≤ I → J = I := Iff.rfl
 theorem isMinimalLeftIdeal_def (I : Submodule K A) :
     IsMinimalLeftIdeal K I = (I ≠ ⊥ ∧ NonAssocAlgebra.IsLeftIdealSubmodule K I ∧
       ∀ J : Submodule K A, NonAssocAlgebra.IsLeftIdealSubmodule K J →
-        J ≠ ⊥ → J ≤ I → J = I) := rfl
-@[simp, grind =] theorem isMinimalLeftIdeal_iff (I : Submodule K A) :
+        J ≠ ⊥ → J ≤ I → J = I) := by rfl
+@[grind =] theorem isMinimalLeftIdeal_iff (I : Submodule K A) :
     IsMinimalLeftIdeal K I ↔ I ≠ ⊥ ∧ NonAssocAlgebra.IsLeftIdealSubmodule K I ∧
       ∀ J : Submodule K A, NonAssocAlgebra.IsLeftIdealSubmodule K J →
         J ≠ ⊥ → J ≤ I → J = I := Iff.rfl
 theorem isMinimalIdempotent_def (e : A) :
-    IsMinimalIdempotent K e = (e * e = e ∧ IsMinimalIdeal K (tidSpan K {e})) := rfl
-@[simp, grind =] theorem isMinimalIdempotent_iff (e : A) :
+    IsMinimalIdempotent K e = (e * e = e ∧ IsMinimalIdeal K (tidSpan K {e})) := by rfl
+@[grind =] theorem isMinimalIdempotent_iff (e : A) :
     IsMinimalIdempotent K e ↔ e * e = e ∧ IsMinimalIdeal K (tidSpan K {e}) := Iff.rfl
 theorem isMinimalElement_def (a : A) :
-    IsMinimalElement K a = IsMinimalIdeal K (tidSpan K {a}) := rfl
+    IsMinimalElement K a = IsMinimalIdeal K (tidSpan K {a}) := by rfl
 @[simp, grind =] theorem isMinimalElement_iff (a : A) :
     IsMinimalElement K a ↔ IsMinimalIdeal K (tidSpan K {a}) := Iff.rfl
 
@@ -654,13 +656,13 @@ def IsMinimalLeftIdealRing (I : AddSubgroup R) : Prop :=
   I ≠ ⊥ ∧ IsLeftIdealRing I ∧ ∀ J : AddSubgroup R, IsLeftIdealRing J → J ≠ ⊥ → J ≤ I → J = I
 
 theorem isLeftIdealRing_def (I : AddSubgroup R) :
-    IsLeftIdealRing I = (∀ r : R, ∀ x ∈ I, r * x ∈ I) := rfl
-@[simp, grind =] theorem isLeftIdealRing_iff (I : AddSubgroup R) :
+    IsLeftIdealRing I = (∀ r : R, ∀ x ∈ I, r * x ∈ I) := by rfl
+@[grind =] theorem isLeftIdealRing_iff (I : AddSubgroup R) :
     IsLeftIdealRing I ↔ ∀ r : R, ∀ x ∈ I, r * x ∈ I := Iff.rfl
 theorem isMinimalLeftIdealRing_def (I : AddSubgroup R) :
     IsMinimalLeftIdealRing I = (I ≠ ⊥ ∧ IsLeftIdealRing I ∧
-      ∀ J : AddSubgroup R, IsLeftIdealRing J → J ≠ ⊥ → J ≤ I → J = I) := rfl
-@[simp, grind =] theorem isMinimalLeftIdealRing_iff (I : AddSubgroup R) :
+      ∀ J : AddSubgroup R, IsLeftIdealRing J → J ≠ ⊥ → J ≤ I → J = I) := by rfl
+@[grind =] theorem isMinimalLeftIdealRing_iff (I : AddSubgroup R) :
     IsMinimalLeftIdealRing I ↔ I ≠ ⊥ ∧ IsLeftIdealRing I ∧
       ∀ J : AddSubgroup R, IsLeftIdealRing J → J ≠ ⊥ → J ≤ I → J = I := Iff.rfl
 
@@ -793,7 +795,7 @@ theorem exists_idempotent_of_isMinimalLeftIdeal {K R : Type*} [CommRing K] [NonU
     exact (isLeftIdealSubmodule_lidSpan {e}) r e (mem_lidSpan_of_mem (Set.mem_singleton e))
   exact ⟨e, heI, hee, he0, congrArg SetLike.coe hReEq.symm, hILid⟩
 
-/-- Brauer's theorem (`Theorem \ref{F}`, repaired conclusion) directly under `IsSemiprimeRing` for
+/-- Brauer's theorem (Theorem 43, repaired conclusion) directly under `IsSemiprimeRing` for
 a `K`-algebra `R`. -/
 theorem exists_idempotent_of_isMinimalLeftIdeal_of_isSemiprimeRing {K R : Type*} [CommRing K]
     [NonUnitalRing R] [Module K R] [IsScalarTower K R R] [SMulCommClass K R R]
@@ -802,7 +804,7 @@ theorem exists_idempotent_of_isMinimalLeftIdeal_of_isSemiprimeRing {K R : Type*}
       I = lidSpan K {e} :=
   exists_idempotent_of_isMinimalLeftIdeal isSemiprimeAlg_of_isSemiprimeRing hI
 
-/-- Brauer's theorem (`Theorem \ref{F}`, repaired conclusion) for arbitrary semiprime associative
+/-- Brauer's theorem (Theorem 43, repaired conclusion) for arbitrary semiprime associative
 rings `[NonUnitalRing R] [IsSemiprimeRing R]` on `Submodule ℤ R` left ideals (without any base
 field assumption). -/
 theorem exists_idempotent_of_isMinimalLeftIdeal_int {R : Type*} [NonUnitalRing R]
@@ -811,7 +813,7 @@ theorem exists_idempotent_of_isMinimalLeftIdeal_int {R : Type*} [NonUnitalRing R
       I = lidSpan ℤ {e} :=
   exists_idempotent_of_isMinimalLeftIdeal isSemiprimeAlg_of_isSemiprimeRing hI
 
-/-- Brauer's theorem (`Theorem \ref{F}`, repaired conclusion) for arbitrary semiprime associative
+/-- Brauer's theorem (Theorem 43, repaired conclusion) for arbitrary semiprime associative
 rings `[NonUnitalRing R] [IsSemiprimeRing R]` on `AddSubgroup R` minimal left ideals. -/
 theorem exists_idempotent_of_isMinimalLeftIdeal_ring {R : Type*} [NonUnitalRing R]
     [IsSemiprimeRing R] {I : AddSubgroup R} (hI : IsMinimalLeftIdealRing I) :
@@ -831,7 +833,7 @@ def mat2BasisUnit (i j : Fin 2) : Matrix (Fin 2) (Fin 2) ℚ :=
   Matrix.of fun r c ↦ if r = i ∧ c = j then 1 else 0
 
 @[simp] theorem mat2BasisUnit_apply (i j r c : Fin 2) :
-    mat2BasisUnit i j r c = if r = i ∧ c = j then 1 else 0 := rfl
+    mat2BasisUnit i j r c = if r = i ∧ c = j then 1 else 0 := by rfl
 
 private lemma matrix_mul_mat2BasisUnit (A : Matrix (Fin 2) (Fin 2) ℚ) (j i r c : Fin 2) :
     (A * mat2BasisUnit j i) r c = if c = i then A r j else 0 := by
@@ -1051,7 +1053,7 @@ def exaMatrix : Matrix (Fin 2) (Fin 2) (ZMod 3) :=
   Matrix.of fun i j ↦ if i = 0 ∧ j = 1 then 2 else 1
 
 @[simp] theorem exaMatrix_apply (i j : Fin 2) :
-    exaMatrix i j = if i = 0 ∧ j = 1 then 2 else 1 := rfl
+    exaMatrix i j = if i = 0 ∧ j = 1 then 2 else 1 := by rfl
 
 theorem isSimple_ofMatrix_exaMatrix :
     NonAssocAlgebra.IsSimple (ZMod 3) (EvolutionAlgebra.OfMatrix exaMatrix) := by

@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: James Chok, Domenic Petzinna, "Constrained
-   Dikin-Langevin diffusion for polyhedra", arXiv:2510.04582 (v1),
-   https://arxiv.org/abs/2510.04582v1. Original paper copyright (c) 2026 the author(s), licensed
+   Dikin-Langevin diffusion for polyhedra", arXiv:2510.04582 (v3),
+   https://arxiv.org/abs/2510.04582v3. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ public import Papers.arxiv_2510_04582.BoxSolution
 This module formalizes the analytical benchmark formulas, unit-ball barrier geometry, anisotropic
 10-dimensional box target, nonconvex multimodal optimization landscape, three-phase annealing
 schedule, basin escape regions, and repaired stationary-point analyses from Section 4 of Chok and
-Petzinna, *Constrained Dikin–Langevin diffusion for polyhedra* (`arXiv:2510.04582v1`), in Lean with
+Petzinna, *Constrained Dikin–Langevin diffusion for polyhedra* (`arXiv:2510.04582v3`), in Lean with
 standard axioms.
 
 ## Main declarations

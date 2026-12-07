@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roger Lidón, Darío Martínez, Patrick
    Morris, Miquel Ortega, "Monochromatic products in random integer sets",
-   arXiv:2512.04916 (v1), https://arxiv.org/abs/2512.04916v1. Original paper copyright (c) 2026
+   arXiv:2512.04916 (v2), https://arxiv.org/abs/2512.04916v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 This module formalizes Group 3 (Cases 3.1–3.7 and permutation symmetry among `(d, e, f)`) of
 Proposition `\label{lem:NoForbidden}` in *Monochromatic products in random integer sets*
-(`arXiv:2512.04916v1`, `main.tex:771--993`), proved under standard
+(`arXiv:2512.04916v2`, `main.tex:771--993`), proved under standard
 Lean axioms.
 
 ## Main declarations
@@ -35,7 +35,7 @@ Lean axioms.
 
 Formalizes Group 3 (`\label{case:3.1}`--`\label{case:3.7}`, together with `(d, e, f)` permutation
 symmetry on `main.tex:677--679, 771--993`) of Proposition `\label{lem:NoForbidden}` in
-`main.tex` (`arXiv:2512.04916v1`) under standard Lean axioms.
+`main.tex` (`arXiv:2512.04916v2`) under standard Lean axioms.
 
 ## Formalization Notes
 

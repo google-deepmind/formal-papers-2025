@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marzia Mazzotta, Paola Stefanelli,
    Magdalena Wiertel, "Quasi racks, quasi bijective and quasi non-degenerate set-theoretic
-   solutions of the Yang-Baxter equation", arXiv:2512.04215 (v1),
+   solutions of the Yang-Baxter equation", arXiv:2512.04215 (v2),
    https://arxiv.org/abs/2512.04215, DOI: https://doi.org/10.1142/s0219498827501982. Original
    paper copyright (c) 2026 Marzia Mazzotta, Paola Stefanelli, Magdalena Wiertel, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -19,9 +19,9 @@ public import Papers.arxiv_2512_04215.QuasiBijectiveDerived
 /-!
 # Płonka Sums of Racks and Strong Semilattices of Derived Solutions
 
-This module formalizes Section 5 (`\label{sec:Plonka}`, lines 2308–2480) of Mazzotta, Stefanelli,
+This module formalizes Section 5 (lines 2308–2480) of Mazzotta, Stefanelli,
 and Wiertel, *Quasi racks, quasi bijective and quasi non-degenerate set-theoretic solutions of the
-Yang--Baxter equation* (`arXiv:2512.04215v1`).
+Yang--Baxter equation* (`arXiv:2512.04215v2`).
 
 ## Main declarations
 
@@ -66,10 +66,10 @@ Yang--Baxter equation* (`arXiv:2512.04215v1`).
 
 ## Source correspondence
 
-- `arXiv:2512.04215v1`, Section 5 (`\label{sec:Plonka}`, lines 2308–2480):
-  - Definition 5.1 (`\label{triangle}`, lines 2314–2326) & line 2331: `Shelf.PlonkaBundle`,
+- `arXiv:2512.04215v2`, Section 5 (lines 2308–2480):
+  - Definition 5.1 (lines 2314–2326) & line 2331: `Shelf.PlonkaBundle`,
     `Shelf.PlonkaSum`, `Shelf.PlonkaSum.proj_act`, `plonkaSum_proj_surjective`.
-  - Theorem 5.2 (`\label{theo-Plonka_sums}`, lines 2337–2392):
+  - Theorem 5.2 (lines 2337–2392):
     `instQuasiRackPlonkaSum`, `plonkaSum_leftMulIdem`, `plonkaSum_condTripleStar`,
     `plonkaSum_condStar`, `plonkaSum_isQuasiBijective_derivedMap`,
     `plonkaSum_isQuasiNondegenerate_derivedMap`.

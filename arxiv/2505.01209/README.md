@@ -1,4 +1,6 @@
-# Enabling Training-Free Semantic Communication Systems with Generative Diffusion Models (`arXiv:2505.01209v1`)
+# Enabling Training-Free Semantic Communication Systems with Generative Diffusion Models (`arXiv:2505.01209v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a Lean 4 formalization (under standard Lean axioms `propext`,
 `Classical.choice`, `Quot.sound`) of the mathematical models, algorithms, and distribution
@@ -6,22 +8,22 @@ analysis in:
 
 > Shunpu Tang, Yuanyuan Jia, Qianqian Yang, Ruichen Zhang, Jihong Park, and Dusit Niyato,
 > *"Enabling Training-Free Semantic Communication Systems with Generative Diffusion Models"*,
-> `arXiv:2505.01209v1` (2026).
+> `arXiv:2505.01209v3` (2026).
 
 ## Source & Attribution
 
 - **Title**: Enabling Training-Free Semantic Communication Systems with Generative Diffusion Models
 - **Authors**: Shunpu Tang, Yuanyuan Jia, Qianqian Yang, Ruichen Zhang, Jihong Park, and Dusit Niyato
 - **Copyright**: Copyright © 2026 Shunpu Tang, Yuanyuan Jia, Qianqian Yang, Ruichen Zhang, Jihong Park, and Dusit Niyato (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2505.01209 (`arXiv:2505.01209v1`); arXiv cs.IT (2026)
+- **Source**: https://arxiv.org/abs/2505.01209 (`arXiv:2505.01209v3`); arXiv cs.IT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, https://creativecommons.org/licenses/by/4.0/; full legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original work is licensed under CC BY 4.0 on an "AS IS" basis, without warranties or conditions of any kind, as set forth in Section 5 of the CC BY 4.0 Legal Code (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2505_01209.lean` and `Papers/arxiv_2505_01209/*.lean`) and companion documentation (`Papers/arxiv_2505_01209/README.md`) constitute an AI-generated mathematical formalization in Lean 4 adapted from the source preprint `arXiv:2505.01209v1`. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2505_01209.lean` and `Papers/arxiv_2505_01209/*.lean`) and companion documentation (`Papers/arxiv_2505_01209/README.md`) constitute an AI-generated mathematical formalization in Lean 4 adapted from the source preprint `arXiv:2505.01209v3`. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
 All mathematical definitions, update equations, algorithmic stages, and analytical results of
-`arXiv:2505.01209v1` are formalized inside `namespace Papers.arxiv_2505_01209` under standard
+`arXiv:2505.01209v3` are formalized inside `namespace Papers.arxiv_2505_01209` under standard
 Lean axioms over Mathlib's multivariate Gaussian measure theory
 (`ProbabilityTheory.multivariateGaussian` on `EuclideanSpace ℝ ι`):
 

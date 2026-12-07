@@ -1,5 +1,7 @@
 # Revisiting the Geometrically Decaying Step Size: Linear Convergence for Smooth or Non-Smooth Functions (`arXiv:2508.13569v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jihun Kim's paper *Revisiting the Geometrically Decaying Step Size: Linear Convergence for Smooth or Non-Smooth Functions* (`arXiv:2508.13569v3`).
 
 ## Source & Attribution

@@ -1,5 +1,7 @@
 # Extremal Planar Matchings of Inhomogeneous Random Bipartite Graphs (`arXiv:2504.06999v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Ghurumuruhan Ganesan, *Extremal Planar Matchings of Inhomogenous Random Bipartite Graphs* (`arXiv:2504.06999v1`, `min_plan_pap_rev_sub.tex`).
 
 All definitions, intermediate combinatorial and probabilistic estimates, Theorems 1–3, the Appendix edge-count bound, the power-law example, Figure 1–2 geometry, and verified discrepancy counterexamples/repairs are proved strictly **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms. Minor statement and proof-step discrepancies found in the compiled source (e.g., omitted `1 ≤ L ≤ n` bounds in Eq. (2.4), `2L` vs. `2⌊L⌋ + 1` vertex degrees, `ℝ≥0∞` quantile boundaries `t_n = ∞` for `τ ≥ n / 8` and `s_n = 0` without right-continuity, `1 < ρr < 2` in the strict upper bound of Theorem 3, and the `4en√p = 1/2` split in the Appendix) are formally disproved on genuine carriers, sharply repaired, and documented in [Formalization Notes](#formalization-notes).

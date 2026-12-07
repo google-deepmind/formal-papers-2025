@@ -56,12 +56,12 @@ operator `Φ^* = T^* + A^*`, and the real-dual correspondence.
     `norm_realDual`.
   - Proposition 2.3: `realDual_add`.
   - Proposition 2.4: `realDual_comp`.
-  - Remark 2.5 (`\label{R2.5}`): `realFunctionalEquiv`, `realFunctionalEquiv_comp_realDual`.
-  - Proposition 2.6 (`\label{P2.6}`): `isClosed_range_realDual_iff`,
+  - Remark 2.5 (`main.tex:211-236`): `realFunctionalEquiv`, `realFunctionalEquiv_comp_realDual`.
+  - Proposition 2.6 (`main.tex:240-247`): `isClosed_range_realDual_iff`,
     `injective_realDual_iff_denseRange`, `denseRange_weakDual_realDual_iff_injective`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_04347
 
@@ -114,7 +114,7 @@ noncomputable def continuousRealLinearOfContinuousAdd {Φ : X → Y} (hcont : Co
 @[simp]
 theorem continuousRealLinearOfContinuousAdd_apply {Φ : X → Y} (hcont : Continuous Φ)
     (hadd : ∀ x y : X, Φ (x + y) = Φ x + Φ y) (x : X) :
-    continuousRealLinearOfContinuousAdd hcont hadd x = Φ x := rfl
+    continuousRealLinearOfContinuousAdd hcont hadd x = Φ x := by rfl
 
 end ContinuityAdd
 
@@ -127,7 +127,7 @@ variable {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
 
 /-- View a continuous complex-antilinear operator `A : X →L⋆[ℂ] Y` as a continuous real-linear
 operator `X →L[ℝ] Y`. -/
-noncomputable def antilinearToReal (A : X →L⋆[ℂ] Y) : X →L[ℝ] Y where
+@[expose] noncomputable def antilinearToReal (A : X →L⋆[ℂ] Y) : X →L[ℝ] Y where
   toFun := A
   map_add' := map_add A
   map_smul' r x := by
@@ -137,7 +137,7 @@ noncomputable def antilinearToReal (A : X →L⋆[ℂ] Y) : X →L[ℝ] Y where
 
 @[simp]
 theorem antilinearToReal_apply (A : X →L⋆[ℂ] Y) (x : X) :
-    antilinearToReal A x = A x := rfl
+    antilinearToReal A x = A x := by rfl
 
 @[simp]
 theorem norm_antilinearToReal (A : X →L⋆[ℂ] Y) :
@@ -197,7 +197,7 @@ noncomputable def linearDual (T : X →L[ℂ] Y) : StrongDual ℂ Y →L[ℂ] St
 
 @[simp]
 theorem linearDual_apply (T : X →L[ℂ] Y) (y' : StrongDual ℂ Y) (x : X) :
-    linearDual T y' x = y' (T x) := rfl
+    linearDual T y' x = y' (T x) := by rfl
 
 /-- The Banach-space antilinear dual `A^* : StrongDual ℂ Y →L⋆[ℂ] StrongDual ℂ X` of a continuous
 antilinear operator `A : X →L⋆[ℂ] Y`, defined by `(A^* y^*) x = conj (y^* (A x))`. -/
@@ -421,12 +421,12 @@ variable {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
 
 @[simp]
 theorem realFunctionalEquiv_apply (x' : StrongDual ℂ X) (x : X) :
-    realFunctionalEquiv X x' x = (x' x).re := rfl
+    realFunctionalEquiv X x' x = (x' x).re := by rfl
 
 @[simp]
 theorem realFunctionalEquiv_symm_apply (xr' : StrongDual ℝ X) (x : X) :
     (realFunctionalEquiv X).symm xr' x =
-      (xr' x : ℂ) - Complex.I * (xr' (Complex.I • x) : ℂ) := rfl
+      (xr' x : ℂ) - Complex.I * (xr' (Complex.I • x) : ℂ) := by rfl
 
 /-- **Remark 2.5 (commuting diagram)**: `η_X ∘ Φ^* = Φ_r^* ∘ η_Y`, where
 `Φ_r^* = ContinuousLinearMap.precomp ℝ Φ`. -/

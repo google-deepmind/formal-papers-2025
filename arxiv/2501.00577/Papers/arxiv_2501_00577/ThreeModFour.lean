@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Natália Bátorová, Stevan Gajović,
    "Arithmetic-geometric mean sequences over finite fields $\mathbb{F}_q$, where
-   $q\equiv5\pmod{8}$", arXiv:2501.00577, https://arxiv.org/abs/2501.00577v1. Original paper
+   $q\equiv5\pmod{8}$", arXiv:2501.00577, https://arxiv.org/abs/2501.00577v2. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section 4 and the $q \equiv 3 \pmod{4}$ branching analysis from Section 6
 of Natália Bátorová and Stevan Gajović, *Arithmetic-geometric mean sequences over finite fields
-$\mathbb{F}_q$, where $q \equiv 5 \pmod{8}$* (`arXiv:2501.00577v1`), under standard Lean axioms.
+$\mathbb{F}_q$, where $q \equiv 5 \pmod{8}$* (`arXiv:2501.00577v2`), under standard Lean axioms.
 
 When $q \equiv 3 \pmod{4}$, $-1$ is a quadratic non-residue in $\mathbb{F}_q$. Consequently, every
 square in $\mathbb{F}_q^\times$ has a unique square root of prescribed quadratic character sign

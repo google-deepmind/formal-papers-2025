@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Beomhan Baek, Minhak Song, Chulhee Yun,
    "Implicit Bias of Per-sample Adam on Separable Data: Departure from the Full-batch Regime",
-   arXiv:2510.26303 (v1), https://arxiv.org/abs/2510.26303. Original paper copyright (c) 2026
+   arXiv:2510.26303 (v3), https://arxiv.org/abs/2510.26303. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import Papers.arxiv_2510_26303.TechnicalLemmas
 # Implicit Bias and Fixed-Point Characterization of `AdamProxy`
 
 Continuation of `Papers.arxiv_2510_26303.AdamProxy` formalizing the directional implicit bias
-and full fixed-point characterization of `AdamProxy` from `arXiv:2510.26303v1`:
+and full fixed-point characterization of `AdamProxy` from `arXiv:2510.26303v3`:
 `lemma:limit_point`, directional characterization for exponential and logistic losses
 (`lemma:direction_proxy`), `thm:fixed_pt` part (d) and full assembly, $\ell_2$-max-margin
 convergence on Scaled Rademacher data, and a joint intended-domain non-vacuity witness for

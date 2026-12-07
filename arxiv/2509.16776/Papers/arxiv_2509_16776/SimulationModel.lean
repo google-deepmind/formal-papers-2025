@@ -79,7 +79,8 @@ namespace Papers.arxiv_2509_16776
 /-- Intelligent reflecting surface (IRS) complex response vector
 $\mathbf{A} \circ e^{j\boldsymbol{\theta}} \in \mathbb{C}^S$ with elementwise amplitudes
 $\mathbf{A} \in \mathbb{R}^S$ and phases $\boldsymbol{\theta} \in \mathbb{R}^S$. -/
-@[expose] noncomputable def irsPhaseShiftVec {S : ℕ} (amp phase : EuclideanSpace ℝ (Fin S)) :
+@[expose]
+noncomputable def irsPhaseShiftVec {S : ℕ} (amp phase : EuclideanSpace ℝ (Fin S)) :
     EuclideanSpace ℂ (Fin S) :=
   WithLp.toLp 2 (fun s : Fin S ↦ (amp s : ℂ) * Complex.exp (Complex.I * (phase s : ℂ)))
 
@@ -100,7 +101,8 @@ $\mathbf{H}(\boldsymbol{\theta}, \omega) \in \mathbb{C}^{K \times M}$ combining 
 IRS-reflected link $\mathbf{G}(\omega)^{\mathsf{H}}
 \mathrm{Diag}(\mathbf{A} \circ e^{j\boldsymbol{\theta}}) \mathbf{h}_{r,k}(\omega)$ and the
 direct link $\mathbf{h}_{d,k}(\omega)$ for each receiver $k$. -/
-@[expose] noncomputable def irsEffectiveChannel {M K S : ℕ} {Ω : Type*}
+@[expose]
+noncomputable def irsEffectiveChannel {M K S : ℕ} {Ω : Type*}
     (G : Ω → Fin S → EuclideanSpace ℂ (Fin M))
     (hr : Ω → Fin K → EuclideanSpace ℂ (Fin S))
     (hd : Ω → Fin K → EuclideanSpace ℂ (Fin M))
@@ -129,7 +131,8 @@ theorem irsEffectiveChannel_apply {M K S : ℕ} {Ω : Type*}
 /-- Complex reflection coefficient $A(C_{\mathrm{var}}) e^{j\phi(C_{\mathrm{var}})}$ of a
 varactor-diode IRS element as a function of its tunable coupling capacitance $C_{\mathrm{var}}$,
 coupling the amplitude response `ampFn` and phase shift `phaseFn`. -/
-@[expose] noncomputable def varactorElementResponse (ampFn phaseFn : ℝ → ℝ) (cap : ℝ) : ℂ :=
+@[expose]
+noncomputable def varactorElementResponse (ampFn phaseFn : ℝ → ℝ) (cap : ℝ) : ℂ :=
   (ampFn cap : ℂ) * Complex.exp (Complex.I * (phaseFn cap : ℂ))
 
 /-- Defining formula for `varactorElementResponse`. -/
@@ -141,7 +144,8 @@ theorem varactorElementResponse_apply (ampFn phaseFn : ℝ → ℝ) (cap : ℝ) 
 
 /-- Varactor-diode IRS reflection vector parameterized by elementwise coupling capacitances
 $\mathbf{C}_{\mathrm{var}} \in \mathbb{R}^S$. -/
-@[expose] noncomputable def varactorPhaseShiftVec {S : ℕ} (ampFn phaseFn : ℝ → ℝ)
+@[expose]
+noncomputable def varactorPhaseShiftVec {S : ℕ} (ampFn phaseFn : ℝ → ℝ)
     (cap : EuclideanSpace ℝ (Fin S)) : EuclideanSpace ℂ (Fin S) :=
   WithLp.toLp 2 (fun s : Fin S ↦ varactorElementResponse ampFn phaseFn (cap s))
 
@@ -164,7 +168,8 @@ theorem norm_varactorPhaseShiftVec_apply {S : ℕ} (ampFn phaseFn : ℝ → ℝ)
 IRS element's reflection coefficient is coupled through its tunable capacitance
 $C_{\mathrm{var},s}$.
 -/
-@[expose] noncomputable def varactorEffectiveChannel {M K S : ℕ} {Ω : Type*}
+@[expose]
+noncomputable def varactorEffectiveChannel {M K S : ℕ} {Ω : Type*}
     (G : Ω → Fin S → EuclideanSpace ℂ (Fin M))
     (hr : Ω → Fin K → EuclideanSpace ℂ (Fin S))
     (hd : Ω → Fin K → EuclideanSpace ℂ (Fin M))
@@ -683,7 +688,8 @@ private lemma exists_complex_norm_sq_eq_and_dist_sq {z : ℂ} {r : ℝ} (hr : 0 
 /-- Explicit waterfilling optimal precoder $\mathbf{W}^*(\mathbf{H}) \in \mathbb{C}^{2 \times 2}$
 for a decoupled two-user diagonal MISO channel $\mathbf{H}$ under unit power budget $P = 1$
 and unit weights and noise variances. -/
-@[expose] noncomputable def diag2OptPrecoder (H : PrecoderSpace 2 2) : PrecoderSpace 2 2 :=
+@[expose]
+noncomputable def diag2OptPrecoder (H : PrecoderSpace 2 2) : PrecoderSpace 2 2 :=
   let g₀ := ‖H (0, 0)‖ ^ 2
   let g₁ := ‖H (1, 1)‖ ^ 2
   let p₀ := (1 + 1 / g₁ - 1 / g₀) / 2
@@ -1100,7 +1106,8 @@ theorem hasLojasiewiczPropertyOn_of_diag_bounds {S : ℕ} {Ω : Type*} [MeasureS
 
 /-- Stochastic IRS-to-transmitter channel matrix $\mathbf{G}(\omega) \in \mathbb{C}^{2 \times 2}$
 over $\Omega = \mathbb{R}^2$ for the non-degenerate diagonal IRS witness. -/
-@[expose] noncomputable def stochasticDiagG (omega : EuclideanSpace ℝ (Fin 2))
+@[expose]
+noncomputable def stochasticDiagG (omega : EuclideanSpace ℝ (Fin 2))
     (s : Fin 2) : EuclideanSpace ℂ (Fin 2) :=
   WithLp.toLp 2 (fun m : Fin 2 ↦
     if s = 0 then
@@ -1120,7 +1127,8 @@ theorem stochasticDiagG_apply (omega : EuclideanSpace ℝ (Fin 2)) (s m : Fin 2)
 
 /-- IRS-to-receiver unit orthogonal channel vectors $\mathbf{h}_{r,k}(\omega) = \mathbf{e}_k$
 for the stochastic diagonal IRS witness. -/
-@[expose] noncomputable def stochasticDiagHr (_omega : EuclideanSpace ℝ (Fin 2))
+@[expose]
+noncomputable def stochasticDiagHr (_omega : EuclideanSpace ℝ (Fin 2))
     (k : Fin 2) : EuclideanSpace ℂ (Fin 2) :=
   EuclideanSpace.single k 1
 
@@ -1132,7 +1140,8 @@ theorem stochasticDiagHr_apply (omega : EuclideanSpace ℝ (Fin 2)) (k s : Fin 2
 
 /-- Direct transmitter-to-receiver LoS channel vectors $\mathbf{h}_{d,k}(\omega) = \mathbf{e}_k$
 for the stochastic diagonal IRS witness. -/
-@[expose] noncomputable def stochasticDiagHd (_omega : EuclideanSpace ℝ (Fin 2))
+@[expose]
+noncomputable def stochasticDiagHd (_omega : EuclideanSpace ℝ (Fin 2))
     (k : Fin 2) : EuclideanSpace ℂ (Fin 2) :=
   EuclideanSpace.single k 1
 
@@ -1144,7 +1153,8 @@ theorem stochasticDiagHd_apply (omega : EuclideanSpace ℝ (Fin 2)) (k m : Fin 2
 
 /-- Unit IRS reflection amplitude vector $\mathbf{A} = (1, 1) \in \mathbb{R}^2$ for the
 stochastic diagonal IRS witness. -/
-@[expose] noncomputable def stochasticDiagAmp : EuclideanSpace ℝ (Fin 2) :=
+@[expose]
+noncomputable def stochasticDiagAmp : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 (fun _ : Fin 2 ↦ (1 : ℝ))
 
 /-- Defining coordinate formula for `stochasticDiagAmp`. -/
@@ -1156,7 +1166,8 @@ theorem stochasticDiagAmp_apply (s : Fin 2) :
 /-- Effective stochastic diagonal IRS channel
 $\mathbf{H}(\boldsymbol{\theta}, \omega) \in \mathbb{C}^{2 \times 2}$ over
 $\Omega = \mathbb{R}^2$. -/
-@[expose] noncomputable def stochasticDiagChannel :
+@[expose]
+noncomputable def stochasticDiagChannel :
     EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) → PrecoderSpace 2 2 :=
   irsEffectiveChannel stochasticDiagG stochasticDiagHr stochasticDiagHd stochasticDiagAmp
 

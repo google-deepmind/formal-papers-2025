@@ -1,10 +1,12 @@
 # Berms without Calibration — Lean 4 Formalization
 
-Formalization in Lean 4 of K. E. Feldman, *Berms without Calibration* (`arXiv:2510.15984v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of K. E. Feldman, *Berms without Calibration* (`arXiv:2510.15984v2`).
 
 ## Formalization Notes
 
-All items below refer to K. E. Feldman, *Berms without Calibration* (`arXiv:2510.15984v1`, DOI
+All items below refer to K. E. Feldman, *Berms without Calibration* (`arXiv:2510.15984v2`, DOI
 `10.21314/JOR.2025.015`). Each item is a local, repairable statement discrepancy: the formalization
 proves the sharp corrected theorem and an explicit counterexample to the literal printed formula
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), together with all
@@ -108,14 +110,14 @@ downstream results.
 - **Title**: *Berms without Calibration*
 - **Author(s)**: K. E. Feldman
 - **Copyright**: Copyright © 2025 K. E. Feldman
-- **Source**: https://arxiv.org/abs/2510.15984 (`arXiv:2510.15984v1`); DOI: https://doi.org/10.21314/JOR.2025.015; *Journal of Risk*, Volume 28, Number 1 (October 2025), Pages 31–53
+- **Source**: https://arxiv.org/abs/2510.15984 (`arXiv:2510.15984v2`); DOI: https://doi.org/10.21314/JOR.2025.015; *Journal of Risk*, Volume 28, Number 1 (October 2025), Pages 31–53
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All mathematical definitions, constructions, lemmas, propositions, theorems, and corollaries in Sections 1–5 of K. E. Feldman, *Berms without Calibration* (`arXiv:2510.15984v1`) are formalized inside `namespace Papers.arxiv_2510_15984` and proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero extra or external axioms.
+All mathematical definitions, constructions, lemmas, propositions, theorems, and corollaries in Sections 1–5 of K. E. Feldman, *Berms without Calibration* (`arXiv:2510.15984v2`) are formalized inside `namespace Papers.arxiv_2510_15984` and proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero extra or external axioms.
 
 Four local, repairable formula discrepancies in the source paper are documented with exact repairs and explicit counterexamples in `## Formalization Notes`. Figures 1 and 2 (`CanarySwpnMkt2Y1Y2YUSD20250630.PNG` and `PayerBermMkt5Y1Y10yUSD20250630.PNG`) and the accompanying market-data paragraphs are empirical USD swaption calibration/consensus plots containing no mathematical definitions or theorem statements.
 

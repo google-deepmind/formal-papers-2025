@@ -67,17 +67,17 @@ circles of badly approximable numbers and concrete Gaussian integer witnesses.
 
 Coverage of the remaining theorems and remarks of Section 3.2 and Section 3.3 of
 `Lagrange.tex` (`arXiv:2512.06937v1`):
-* `\label{Lagrange2}` and `\label{Lagrange2.1}` (`lines 435–450`, plus the application of
-  `\label{mono}` noted on `line 342`):
+* Corollary 3.5 and Corollary 3.5(i) (`lines 435–450`, plus the application of
+  Proposition 2.7 noted on `line 342`):
   `Papers.arxiv_2512_06937.exists_infinite_iter_and_partialQuot_eq_of_isQuadraticSurd`,
   `Papers.arxiv_2512_06937.eventuallyPeriodic_of_isQuadraticSurd_isAlgorithmicCFExpansion`,
   `Papers.arxiv_2512_06937.eventuallyPeriodic_of_isQuadraticSurd_partialQuot_cond`,
   `Papers.arxiv_2512_06937.isQuadraticSurd_iff_eventuallyPeriodic_nearestIntAlgorithm`.
-* `\label{Lagrange2.2}` (`lines 441–443, 451`):
+* Corollary 3.5(ii) (`lines 441–443, 451`):
   `Papers.arxiv_2512_06937.finite_range_iter_and_partialQuot_of_isQuadraticSurd`.
 * Farthest-within-$r$ algorithm remark (`lines 459–462`):
   `Papers.arxiv_2512_06937.eventuallyPeriodic_farthestWithinAlgorithm_of_isQuadraticSurd`.
-* `\label{hbounded}`, and `\label{rem:hbounded}`
+* Corollary 3.9 and Remark 3.10
   (`lines 472–498`):
   `Papers.arxiv_2512_06937.exists_strictMono_convergent_root_or_isBounded_partialQuot`,
   `Papers.arxiv_2512_06937.isBounded_partialQuot_of_hermitianQuadPoly_no_root`,

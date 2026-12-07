@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ben Green, Mehtaab Sawhney, "Bounds for
-   monochromatic solutions to $\{x+y,xy\}$", arXiv:2511.09365, https://arxiv.org/abs/2511.09365v1.
+   monochromatic solutions to $\{x+y,xy\}$", arXiv:2511.09365, https://arxiv.org/abs/2511.09365v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.NumberTheory.Chebyshev
 # Reduction Steps for the Inverse Theorem
 
 This module formalizes the reduction steps in the proof of the inverse theorem (Section 5.2 of
-Green and Sawhney, `arXiv:2511.09365v1`) under standard Lean axioms, bridging from the starting
+Green and Sawhney, `arXiv:2511.09365v2`) under standard Lean axioms, bridging from the starting
 bilinear-product correlation `\label{key-assump}` through `\label{eq304}` / `\label{eq304a}` /
 `\label{eq304b}` to the localized subdyadic uniform-average form `\label{eq306e}`.
 
@@ -37,7 +37,7 @@ bilinear-product correlation `\label{key-assump}` through `\label{eq304}` / `\la
 
 ## Source correspondence
 
-`sums-products-main.tex` (`arXiv:2511.09365v1`), Section 5.2:
+`sums-products-main.tex` (`arXiv:2511.09365v2`), Section 5.2:
 * Lines 577–585: `key_assump_to_dyadic_X`.
 * Lines 585–602: `dyadic_X_to_eq304a_or_eq304b`.
 * Lines 605–616: `eq304a_to_eq306e`.

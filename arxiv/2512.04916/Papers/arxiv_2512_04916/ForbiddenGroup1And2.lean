@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roger Lidón, Darío Martínez, Patrick
    Morris, Miquel Ortega, "Monochromatic products in random integer sets",
-   arXiv:2512.04916 (v1), https://arxiv.org/abs/2512.04916v1. Original paper copyright (c) 2026
+   arXiv:2512.04916 (v2), https://arxiv.org/abs/2512.04916v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Data.Nat.Factorization.Basic
 
 This module formalizes the Group 1 (`a = b`, Cases 1.1--1.3) and Group 2 (`a ≠ b` with `d, e, f`
 distinct, Cases 2.1--2.4) parts of Proposition `\label{lem:NoForbidden}` from
-`main.tex` (`arXiv:2512.04916v1`, `main.tex:685--771`), proved
+`main.tex` (`arXiv:2512.04916v2`, `main.tex:685--771`), proved
 completely under standard Lean axioms.
 
 ## Main declarations
@@ -37,7 +37,7 @@ completely under standard Lean axioms.
 ## Source correspondence
 
 Formalizes `main.tex:685--771` (`\label{case:1.1}`--`\label{case:1.3}` and
-`\label{case:2.1}`--`\label{case:2.4}`) of `arXiv:2512.04916v1` under standard Lean axioms. Note
+`\label{case:2.1}`--`\label{case:2.4}`) of `arXiv:2512.04916v2` under standard Lean axioms. Note
 that in Case 1.3 (`s = 3`, `main.tex:716--722`), where the paper asserts an
 `O(n ^ (1 / 4) * D(n) ^ 11)` upper bound, `isTailForbiddenGroup1_three_empty` proves the stronger
 fact that no such tail forbidden configuration exists (`a = x * y * z ≥ d ^ 2` gives

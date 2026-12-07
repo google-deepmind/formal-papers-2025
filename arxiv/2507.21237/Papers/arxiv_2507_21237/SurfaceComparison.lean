@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: François Arnault, Philippe Gaborit, Nicolas
    Saussay, "(2,2)-GB Codes: Classification and Comparison With Weight-4 Surface Codes",
-   arXiv:2507.21237, https://arxiv.org/abs/2507.21237v2, DOI:
+   arXiv:2507.21237, https://arxiv.org/abs/2507.21237v1, DOI:
    https://doi.org/10.1109/tit.2026.3691161. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the CGP-equivalence invariance properties (`L1123`) and the surface-code
 comparison results of Section 5 (`L1765–2342`) of Arnault, Gaborit, and Saussay, *"(2,2)-GB
-Codes: Classification and Comparison With Weight-4 Surface Codes"* (`arXiv:2507.21237v2`):
+Codes: Classification and Comparison With Weight-4 Surface Codes"* (`arXiv:2507.21237v1`):
 
 1. **Stabilizer conjugation and Hilbert-space dimension invariance (`L1123`)**:
    `qubitPermOp_conj_pauliOp` and `IsHilbertCGPEquiv.finrank_eq`.

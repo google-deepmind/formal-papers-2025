@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Zepeng Wang and Juan Peypouquet, "Fast convex optimization via inertial systems with
-asymptotically vanishing viscosity and Hessian-driven damping", arXiv:2506.21730v1 (2025-07-17),
+asymptotically vanishing viscosity and Hessian-driven damping", arXiv:2506.21730v2 (2025-07-17),
 https://arxiv.org/abs/2506.21730. Original paper copyright (c) 2025 Zepeng Wang and Juan
 Peypouquet, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,7 +29,7 @@ import TauCeti.Analysis.Convex.Hessian
 
 Continuous-time mixed exponential–polynomial convergence-rate analysis on an arbitrary real
 Hilbert space `H` for the inertial differential equation `(AVD-H)` under strong convexity
-(`arXiv:2506.21730v1`, Section 2.2), together with the asymptotic
+(`arXiv:2506.21730v2`, Section 2.2), together with the asymptotic
 `O(t ^ (-2 * α) * exp (-(1 / 2) * μ * β * t))` rate for `γ = 1`, an explicit scalar counterexample
 to the unscaled energy constant in the strong-convexity bound, and a closed-form non-degenerate
 Hilbert-space witness under standard Lean axioms.
@@ -55,7 +55,7 @@ Hilbert-space witness under standard Lean axioms.
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2506.21730v1`, Section 2.2):
+Read against `main.tex` (`arXiv:2506.21730v2`, Section 2.2):
 
 * Section 2.2, Theorem 2.5:
   `Papers.arxiv_2506_21730.inner_hessian_self_ge_of_strongConvexOn`,

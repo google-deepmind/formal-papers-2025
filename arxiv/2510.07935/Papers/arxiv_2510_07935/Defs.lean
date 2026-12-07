@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Diego García-Pérez, Emilio Parrado-Hernández,
 John Shawe-Taylor, "Some theoretical improvements on the tightness of PAC-Bayes risk certificates
-for neural networks", arXiv:2510.07935 (v1), https://arxiv.org/abs/2510.07935v1. Original paper
+for neural networks", arXiv:2510.07935 (v2), https://arxiv.org/abs/2510.07935v2. Original paper
 copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 This module formalizes the foundational definitions and notation from Section 2 and Section 5 of
 Diego García-Pérez, Emilio Parrado-Hernández, and John Shawe-Taylor, *"Some theoretical
 improvements on the tightness of PAC-Bayes risk certificates for neural networks"*
-(`arXiv:2510.07935v1`), building directly on canonical `PaperLib` carriers:
+(`arXiv:2510.07935v2`), building directly on canonical `PaperLib` carriers:
 
 1. **True and empirical risk functionals (`populationRisk`, `empiricalRisk`)**: for a measurable
    hypothesis space `H`, observation space `Z` with data distribution `μZ`, bounded loss

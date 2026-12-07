@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eray Can Elumar, Cem Tekin, Osman Yagan,
-   "Cost-aware LLM-based Online Dataset Annotation", arXiv:2505.15101 (v1),
-   https://arxiv.org/abs/2505.15101v1. Original paper copyright (c) 2025 the author(s), licensed
+   "Cost-aware LLM-based Online Dataset Annotation", arXiv:2505.15101 (v2),
+   https://arxiv.org/abs/2505.15101v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 This module formalizes the online contextual bandit confidence estimation, Laplace smoothing
 regularization, cost-minimizing subset selection oracle, and online majority-voting transitions and
-invariants of `arXiv:2505.15101v1`. All results in this module are proved under standard Lean
+invariants of `arXiv:2505.15101v2`. All results in this module are proved under standard Lean
 axioms.
 
 ## Main declarations
@@ -36,24 +36,36 @@ axioms.
   fallback, and probabilistic accuracy guarantee `selectOptimalSubset_prob_correct_ge_delta`.
 * `BaselineTracker`, `baselineInit`, `baselineStep`, and `baselineRun`: online full-ensemble
   weighted majority voting and empirical accuracy invariants.
+* `listSampleMean`, `listSampleVariance`, `flooredVariance`, and `betaMoMUpdateFromScores`:
+  method-of-moments Beta shape parameter updates from historical confidence score logs with
+  numerical variance floor `ε > 0`.
 * `CaMVoTracker`, `camvoInit`, `camvoRoundWeights`, `camvoRoundLCB`, `camvoStep`, and `camvoRun`:
-  online cost-aware subset selection and parameter-update transitions, singleton update-skipping
-  and self-agreement theorem, and multi-round positive-definiteness and `[0, 1]` invariants.
+  online cost-aware subset selection and internal parameter-update transitions (storing
+  class-conditioned historical confidence scores `posScores` and `negScores`), singleton
+  update-skipping and self-agreement theorem, and multi-round positive-definiteness, Beta-parameter
+  positivity, and `[0, 1]` invariants.
 * `camvoConcreteNonVacuity`: concrete `K = 3, d = 2, M = 2` instantiation verifying initial
-  invariants, positive voting weights, feasible subset selection, and round invariant preservation.
+  invariants, positive voting weights, feasible subset selection, live MoM Beta parameter updates,
+  and round invariant preservation.
 
 ## Source correspondence
 
 * Problem statement and online baseline weighted majority voting:
   `arxiv.tex`, Section `prob_state`, Appendix `append:baseline`, and
-  Algorithm `alg:baseline` (`arXiv:2505.15101v1`).
+  Algorithm `alg:baseline` (`arXiv:2505.15101v2`).
 * LinUCB ridge confidence estimation, Bayesian correctness estimation, Laplace smoothing, subset
-  selection oracle, and online parameter updates: `arxiv.tex`,
-  Section `sec:alg` and Algorithm `alg: CaMVo` (`arXiv:2505.15101v1`).
+  selection oracle, and online parameter updates: `arxiv.tex`, Section `sec:alg`,
+  Algorithm `alg: CaMVo`, and Appendix `append:beta_updates` (`arXiv:2505.15101v2`).
 
 ## Formalization Notes
 
-None.
+* `CaMVoTracker` and `camvoStep` implement the computationally practical method-of-moments Beta
+  parameter update from historical conditional confidence score logs (`posScores` for agreement
+  `h = 1`, `negScores` for disagreement `h = 0`) with the numerical variance floor `ε > 0`
+  (`arxiv.tex`, Appendix `append:beta_updates`); when a class score log is empty or the floored
+  variance exceeds `m (1 - m)`, `betaMoMUpdateFromScores` retains the current positive shape
+  parameters. The coupled MLE digamma score equations are formalized separately in
+  `Papers.arxiv_2505_15101.BetaEstimation`.
 -/
 
 public section
@@ -428,6 +440,10 @@ structure BaselineTracker (K : ℕ) where
 /-- Initial full-ensemble tracker with zero counts and uniform unit weights. -/
 def baselineInit (K : ℕ) : BaselineTracker K := ⟨fun _ ↦ 0, fun _ ↦ 0, fun _ ↦ 1⟩
 
+/-- Unfolding equation for `baselineInit`. -/
+theorem baselineInit_def (K : ℕ) :
+    baselineInit K = ⟨fun _ ↦ 0, fun _ ↦ 0, fun _ ↦ 1⟩ := by rfl
+
 /-- Single-round full-ensemble weighted majority vote prediction on `y : Fin K → Fin M`. -/
 noncomputable def baselinePredict {K M : ℕ} [NeZero M] (tr : BaselineTracker K)
     (y : Fin K → Fin M) : Fin M := weightedMajorityVote Finset.univ tr.weight y
@@ -445,9 +461,23 @@ noncomputable def baselineStep {K M : ℕ} [NeZero M] (tr : BaselineTracker K)
   let newMatch : Fin K → ℕ := fun i ↦ tr.matchCount i + if y i = yHat then 1 else 0
   ⟨newPull, newMatch, fun i ↦ (newMatch i : ℝ) / (newPull i : ℝ)⟩
 
+/-- Unfolding equation for `baselineStep`. -/
+theorem baselineStep_def {K M : ℕ} [NeZero M] (tr : BaselineTracker K)
+    (y : Fin K → Fin M) :
+    baselineStep tr y =
+      let yHat := baselinePredict tr y
+      let newPull : Fin K → ℕ := fun i ↦ tr.pullCount i + 1
+      let newMatch : Fin K → ℕ := fun i ↦ tr.matchCount i + if y i = yHat then 1 else 0
+      ⟨newPull, newMatch, fun i ↦ (newMatch i : ℝ) / (newPull i : ℝ)⟩ := by rfl
+
 /-- Multi-round execution of `baselineStep` across a list of round observation profiles. -/
 noncomputable def baselineRun {K M : ℕ} [NeZero M] (tr : BaselineTracker K)
     (ys : List (Fin K → Fin M)) : BaselineTracker K := ys.foldl baselineStep tr
+
+/-- Unfolding equation for `baselineRun`. -/
+theorem baselineRun_def {K M : ℕ} [NeZero M] (tr : BaselineTracker K)
+    (ys : List (Fin K → Fin M)) :
+    baselineRun tr ys = ys.foldl baselineStep tr := by rfl
 
 /-- `baselineInit` satisfies `matchCount i ≤ pullCount i` and `weight i ∈ [0, 1]` for all `i`. -/
 theorem baselineInit_empAccuracy_mem_Icc (K : ℕ) (i : Fin K) :
@@ -481,9 +511,199 @@ theorem baselineRun_empAccuracy_mem_Icc {K M : ℕ} [NeZero M] (tr : BaselineTra
     have hstep := baselineStep_empAccuracy_mem_Icc tr y hcnt
     exact ih (baselineStep tr y) (fun i ↦ (hstep i).1) (fun i ↦ (hstep i).2)
 
+/-! ### 4a. Historical-Score Method-of-Moments Beta Update with Variance Floor -/
+
+/-- Empirical mean `(1 / n) * ∑ q_k` of a list of historical confidence scores (`0` if empty). -/
+noncomputable def listSampleMean (qs : List ℝ) : ℝ :=
+  if qs.isEmpty then 0 else qs.sum / (qs.length : ℝ)
+
+/-- Unfolding equation for `listSampleMean`. -/
+theorem listSampleMean_def (qs : List ℝ) :
+    listSampleMean qs = if qs.isEmpty then 0 else qs.sum / (qs.length : ℝ) := by rfl
+
+/-- Uncorrected empirical variance `(1 / n) * ∑ (q_k - mean)^2` of a list of historical
+confidence scores (`0` if empty). -/
+noncomputable def listSampleVariance (qs : List ℝ) : ℝ :=
+  if qs.isEmpty then 0
+  else (qs.map (fun q ↦ (q - listSampleMean qs) ^ 2)).sum / (qs.length : ℝ)
+
+/-- Unfolding equation for `listSampleVariance`. -/
+theorem listSampleVariance_def (qs : List ℝ) :
+    listSampleVariance qs =
+      if qs.isEmpty then 0
+      else (qs.map (fun q ↦ (q - listSampleMean qs) ^ 2)).sum / (qs.length : ℝ) := by rfl
+
+/-- For nonempty `qs`, `listSampleMean qs` agrees with `ProbabilityTheory.finsetSampleMean` over
+`Fin qs.length`. -/
+theorem listSampleMean_eq_finsetSampleMean {qs : List ℝ} (hqs : qs ≠ []) :
+    listSampleMean qs =
+      ProbabilityTheory.finsetSampleMean (Finset.univ : Finset (Fin qs.length))
+        (fun k ↦ qs[k]) := by
+  have hemp : qs.isEmpty = false := List.isEmpty_eq_false_iff.mpr hqs
+  rw [listSampleMean_def, hemp]
+  simp [ProbabilityTheory.finsetSampleMean_apply, Fin.sum_univ_getElem]
+
+private theorem list_map_sum_eq_fin_sum (qs : List ℝ) (f : ℝ → ℝ) :
+    (qs.map f).sum = ∑ k : Fin qs.length, f qs[k] := by
+  induction qs with
+  | nil => simp
+  | cons x xs ih =>
+    simp only [List.map_cons, List.sum_cons, List.length_cons]
+    rw [Fin.sum_univ_succ]
+    simp only [Fin.getElem_fin, Fin.val_zero, Fin.val_succ,
+      List.getElem_cons_zero, List.getElem_cons_succ]
+    rw [ih]; simp only [Fin.getElem_fin]
+
+/-- For nonempty `qs`, `listSampleVariance qs` agrees with `sampleVariance` over
+`Fin qs.length`. -/
+theorem listSampleVariance_eq_sampleVariance {qs : List ℝ} (hqs : qs ≠ []) :
+    listSampleVariance qs =
+      sampleVariance (Finset.univ : Finset (Fin qs.length)) (fun k ↦ qs[k]) := by
+  have hemp : qs.isEmpty = false := List.isEmpty_eq_false_iff.mpr hqs
+  rw [listSampleVariance_def, hemp, sampleVariance_def]
+  simp only [Bool.false_eq_true, ↓reduceIte, Finset.card_univ, Fintype.card_fin,
+    ← listSampleMean_eq_finsetSampleMean hqs, list_map_sum_eq_fin_sum]
+
+/-- `listSampleVariance qs` is always nonnegative. -/
+theorem listSampleVariance_nonneg (qs : List ℝ) : 0 ≤ listSampleVariance qs := by
+  rw [listSampleVariance_def]
+  split_ifs
+  · exact le_rfl
+  · refine div_nonneg (List.sum_nonneg fun y hy ↦ ?_) (Nat.cast_nonneg _)
+    obtain ⟨q, _, rfl⟩ := List.mem_map.mp hy
+    exact sq_nonneg _
+
+/-- Variance floor `max ε v` clipping small empirical variances below `ε > 0` for numerical
+stability. -/
+def flooredVariance (eps v : ℝ) : ℝ := max eps v
+
+/-- Unfolding equation for `flooredVariance`. -/
+theorem flooredVariance_def (eps v : ℝ) : flooredVariance eps v = max eps v := by rfl
+
+/-- When `0 < eps`, `flooredVariance eps v` is strictly positive. -/
+theorem flooredVariance_pos {eps : ℝ} (heps : 0 < eps) (v : ℝ) :
+    0 < flooredVariance eps v := by
+  rw [flooredVariance_def]; exact lt_max_of_lt_left heps
+
+/-- `flooredVariance eps v` bounds `v` from above. -/
+theorem le_flooredVariance (eps v : ℝ) : v ≤ flooredVariance eps v := by
+  rw [flooredVariance_def]; exact le_max_right eps v
+
+/-- `flooredVariance eps v` bounds `eps` from above. -/
+theorem eps_le_flooredVariance (eps v : ℝ) : eps ≤ flooredVariance eps v := by
+  rw [flooredVariance_def]; exact le_max_left eps v
+
+/-- Method-of-moments Beta shape parameter update computed internally from historical score log
+`qs` with numerical variance floor `eps > 0`, retaining `(curAlpha, curBeta)` when `qs` is empty
+or when the resulting concentration `ν ≤ 0` fails positivity. -/
+noncomputable def betaMoMUpdateFromScores (eps : ℝ) (qs : List ℝ)
+    (curAlpha curBeta : ℝ) : ℝ × ℝ :=
+  if qs.isEmpty then (curAlpha, curBeta)
+  else
+    let m := listSampleMean qs
+    let v := flooredVariance eps (listSampleVariance qs)
+    let a := momAlpha m v
+    let b := momBeta m v
+    if 0 < a ∧ 0 < b then (a, b) else (curAlpha, curBeta)
+
+/-- Unfolding equation for `betaMoMUpdateFromScores`. -/
+theorem betaMoMUpdateFromScores_def (eps : ℝ) (qs : List ℝ) (curAlpha curBeta : ℝ) :
+    betaMoMUpdateFromScores eps qs curAlpha curBeta =
+      if qs.isEmpty then (curAlpha, curBeta)
+      else
+        let m := listSampleMean qs
+        let v := flooredVariance eps (listSampleVariance qs)
+        let a := momAlpha m v
+        let b := momBeta m v
+        if 0 < a ∧ 0 < b then (a, b) else (curAlpha, curBeta) := by rfl
+
+/-- `betaMoMUpdateFromScores` preserves strict positivity of both Beta shape parameters
+unconditionally. -/
+theorem betaMoMUpdateFromScores_pos (eps : ℝ) (qs : List ℝ) {curAlpha curBeta : ℝ}
+    (ha : 0 < curAlpha) (hb : 0 < curBeta) :
+    0 < (betaMoMUpdateFromScores eps qs curAlpha curBeta).1 ∧
+      0 < (betaMoMUpdateFromScores eps qs curAlpha curBeta).2 := by
+  rw [betaMoMUpdateFromScores_def]
+  cases hemp : qs.isEmpty
+  · simp only [Bool.false_eq_true, ↓reduceIte]
+    split_ifs with h2
+    · exact h2
+    · exact ⟨ha, hb⟩
+  · simp [ha, hb]
+
+/-- When `qs ≠ []`, `0 < eps`, `listSampleMean qs ∈ (0, 1)`, and the floored variance satisfies
+`flooredVariance eps (listSampleVariance qs) < m * (1 - m)`, `betaMoMUpdateFromScores` evaluates
+directly to `(momAlpha m v, momBeta m v)`. -/
+theorem betaMoMUpdateFromScores_eq_mom {eps : ℝ} (heps : 0 < eps) {qs : List ℝ} (hqs : qs ≠ [])
+    (curAlpha curBeta : ℝ) (hm : listSampleMean qs ∈ Set.Ioo (0 : ℝ) 1)
+    (hvm : flooredVariance eps (listSampleVariance qs) <
+      listSampleMean qs * (1 - listSampleMean qs)) :
+    betaMoMUpdateFromScores eps qs curAlpha curBeta =
+      (momAlpha (listSampleMean qs) (flooredVariance eps (listSampleVariance qs)),
+        momBeta (listSampleMean qs) (flooredVariance eps (listSampleVariance qs))) := by
+  have hemp : qs.isEmpty = false := List.isEmpty_eq_false_iff.mpr hqs
+  have hv0 : 0 < flooredVariance eps (listSampleVariance qs) :=
+    flooredVariance_pos heps _
+  have ha : 0 < momAlpha (listSampleMean qs) (flooredVariance eps (listSampleVariance qs)) :=
+    momAlpha_pos hm.1 hv0 hvm
+  have hb : 0 < momBeta (listSampleMean qs) (flooredVariance eps (listSampleVariance qs)) :=
+    momBeta_pos hm.2 hv0 hvm
+  rw [betaMoMUpdateFromScores_def, hemp]
+  simp [ha, hb]
+
+/-- For any score log `qs` in `(0, 1)` taking at least two distinct values, if `0 < eps` and
+`eps < listSampleMean qs * (1 - listSampleMean qs)`, then `betaMoMUpdateFromScores` evaluates to
+the variance-floored method-of-moments estimates `(momAlpha m v, momBeta m v)`. -/
+theorem betaMoMUpdateFromScores_eq_mom_of_samples {eps : ℝ} (heps : 0 < eps) {qs : List ℝ}
+    (hq : ∀ q ∈ qs, q ∈ Set.Ioo (0 : ℝ) 1) (hneq : ∃ q₁ ∈ qs, ∃ q₂ ∈ qs, q₁ ≠ q₂)
+    (heps_lt : eps < listSampleMean qs * (1 - listSampleMean qs)) (curAlpha curBeta : ℝ) :
+    betaMoMUpdateFromScores eps qs curAlpha curBeta =
+      (momAlpha (listSampleMean qs) (flooredVariance eps (listSampleVariance qs)),
+        momBeta (listSampleMean qs) (flooredVariance eps (listSampleVariance qs))) := by
+  obtain ⟨q₁, hq₁, q₂, hq₂, hne⟩ := hneq
+  have hne_nil : qs ≠ [] := List.ne_nil_of_mem hq₁
+  obtain ⟨i₁, hi₁⟩ := List.mem_iff_getElem.mp hq₁
+  obtain ⟨i₂, hi₂⟩ := List.mem_iff_getElem.mp hq₂
+  let f : Fin qs.length → ℝ := fun k ↦ qs[k]
+  have hf_mem : ∀ k ∈ (Finset.univ : Finset (Fin qs.length)), f k ∈ Set.Ioo (0 : ℝ) 1 :=
+    fun k _ ↦ hq _ (List.getElem_mem k.2)
+  have hf_neq : ∃ a ∈ (Finset.univ : Finset (Fin qs.length)),
+      ∃ b ∈ (Finset.univ : Finset (Fin qs.length)), f a ≠ f b :=
+    ⟨⟨i₁, hi₁.1⟩, Finset.mem_univ _, ⟨i₂, hi₂.1⟩, Finset.mem_univ _, by
+      simpa [f, hi₁.2, hi₂.2] using hne⟩
+  have hm : listSampleMean qs ∈ Set.Ioo (0 : ℝ) 1 := by
+    rw [listSampleMean_eq_finsetSampleMean hne_nil]
+    exact finsetSampleMean_mem_Ioo ⟨⟨i₁, hi₁.1⟩, Finset.mem_univ _⟩ hf_mem
+  have hv_lt : listSampleVariance qs < listSampleMean qs * (1 - listSampleMean qs) := by
+    rw [listSampleMean_eq_finsetSampleMean hne_nil, listSampleVariance_eq_sampleVariance hne_nil]
+    exact (sampleVariance_pos_and_lt hf_mem hf_neq).2
+  exact betaMoMUpdateFromScores_eq_mom heps hne_nil curAlpha curBeta hm
+    (max_lt heps_lt hv_lt)
+
+/-- Concrete variance-floor verification on a singleton score log `[1 / 2]` whose raw empirical
+variance is `0`: `flooredVariance (1 / 100)` prevents division by zero and yields `(12, 12)`. -/
+theorem betaMoMUpdateFromScores_zero_var_example :
+    listSampleVariance [1 / 2] = 0 ∧
+      flooredVariance (1 / 100) (listSampleVariance [1 / 2]) = 1 / 100 ∧
+      betaMoMUpdateFromScores (1 / 100) [1 / 2] 1 1 = (12, 12) := by
+  have hm : listSampleMean [1 / 2] = 1 / 2 := by
+    simp [listSampleMean_def]
+  have hv : listSampleVariance [1 / 2] = 0 := by
+    rw [listSampleVariance_def]; dsimp; rw [hm]; norm_num
+  have hf : flooredVariance (1 / 100) (listSampleVariance [1 / 2]) = 1 / 100 := by
+    rw [hv, flooredVariance_def]; norm_num
+  refine ⟨hv, hf, ?_⟩
+  rw [betaMoMUpdateFromScores_def, List.isEmpty_cons]
+  simp only [Bool.false_eq_true, ↓reduceIte, hm, hv]
+  rw [show flooredVariance (1 / 100) 0 = 1 / 100 by rw [flooredVariance_def]; norm_num]
+  norm_num [momAlpha_def, momBeta_def, momPrecision_def]
+
+/-! ### 4b. CaMVo Online State, Transitions, and Invariants -/
+
 /-- Online tracker for Cost-aware Majority Voting across `K` models and `d`-dimensional context
 embeddings, storing per-arm LinUCB matrices and vectors, query and agreement counts, empirical
-accuracies, and two-component Beta shape parameters. -/
+accuracies, historical class-conditioned confidence score logs (`posScores` and `negScores`), and
+two-component Beta shape parameters. -/
 structure CaMVoTracker (K d : ℕ) where
   /-- Per-arm ridge design matrix `A_{i, t-1}`. -/
   designMatrix : Fin K → Matrix (Fin d) (Fin d) ℝ
@@ -495,6 +715,11 @@ structure CaMVoTracker (K d : ℕ) where
   matchCount : Fin K → ℕ
   /-- Per-arm empirical relative accuracy `μ_{i, t-1}`. -/
   empAccuracy : Fin K → ℝ
+  /-- Historical confidence scores `q_{i, s}(e_s)` from rounds with agreement (`h_{i, s} = 1`). -/
+  posScores : Fin K → List ℝ
+  /-- Historical confidence scores `q_{i, s}(e_s)` from rounds with disagreement
+  (`h_{i, s} = 0`). -/
+  negScores : Fin K → List ℝ
   /-- First Beta shape parameter `α_{i, 1}` for conditional confidence given agreement. -/
   alpha1 : Fin K → ℝ
   /-- Second Beta shape parameter `β_{i, 1}` for conditional confidence given agreement. -/
@@ -505,9 +730,16 @@ structure CaMVoTracker (K d : ℕ) where
   beta0 : Fin K → ℝ
 
 /-- Initial CaMVo tracker with `A_{i, 0} = λ_L I_d`, `b_{i, 0} = 0`, zero query/match counts,
-prior accuracy `initAcc`, and initial Beta shape parameters. -/
+empty historical score logs, prior accuracy `initAcc`, and initial Beta shape parameters. -/
 def camvoInit (K d : ℕ) (lamL : ℝ) (initAcc a1 b1 a0 b0 : Fin K → ℝ) : CaMVoTracker K d :=
-  ⟨fun _ ↦ linUCBInitMatrix d lamL, fun _ ↦ 0, fun _ ↦ 0, fun _ ↦ 0, initAcc, a1, b1, a0, b0⟩
+  ⟨fun _ ↦ linUCBInitMatrix d lamL, fun _ ↦ 0, fun _ ↦ 0, fun _ ↦ 0, initAcc,
+    fun _ ↦ [], fun _ ↦ [], a1, b1, a0, b0⟩
+
+/-- Unfolding equation for `camvoInit`. -/
+theorem camvoInit_def (K d : ℕ) (lamL : ℝ) (initAcc a1 b1 a0 b0 : Fin K → ℝ) :
+    camvoInit K d lamL initAcc a1 b1 a0 b0 =
+      ⟨fun _ ↦ linUCBInitMatrix d lamL, fun _ ↦ 0, fun _ ↦ 0, fun _ ↦ 0, initAcc,
+        fun _ ↦ [], fun _ ↦ [], a1, b1, a0, b0⟩ := by rfl
 
 /-- Per-round voting weights `ω_{i, t} = μ_{i, t-1} * q_{i, t}(e_t)`. -/
 noncomputable def camvoRoundWeights {K d : ℕ} (tr : CaMVoTracker K d) (e : Fin d → ℝ) :
@@ -581,17 +813,31 @@ theorem camvoSelectedSubset_guarantees
     fun Y yStar hYm hInd hw hL0 hLle hex ↦ ⟨(selectOptimalSubset_spec _ _ _ _ _ _ hex).1,
       selectOptimalSubset_prob_correct_ge_delta _ _ _ _ _ _ Y yStar hYm hInd hw hL0 hLle hex⟩⟩
 
-/-- Single-round CaMVo parameter update given selected subset `A_t`, context `e`, model outputs
-`y`, and updated Beta shape parameters `(a1', b1', a0', b0')`. When `A_t.card ≤ 1`, all parameters
-remain unchanged. -/
-noncomputable def camvoStep {K d M : ℕ} [NeZero M] (tr : CaMVoTracker K d)
-    (A_t : Finset (Fin K)) (e : Fin d → ℝ) (y : Fin K → Fin M)
-    (a1' b1' a0' b0' : Fin K → ℝ) : CaMVoTracker K d :=
+/-- Single-round CaMVo parameter update given variance floor `eps`, selected subset `A_t`,
+context `e`, and model outputs `y`. When `1 < A_t.card`, updates `pullCount`, `matchCount`,
+`empAccuracy`, `designMatrix`, `responseVec`, appends `q_{i, t}(e)` to `posScores` or
+`negScores`, and updates Beta parameters `(alpha1, beta1)` or `(alpha0, beta0)` internally via
+`betaMoMUpdateFromScores eps`. When `A_t.card ≤ 1`, all parameters remain unchanged. -/
+noncomputable def camvoStep {K d M : ℕ} [NeZero M] (tr : CaMVoTracker K d) (eps : ℝ)
+    (A_t : Finset (Fin K)) (e : Fin d → ℝ) (y : Fin K → Fin M) : CaMVoTracker K d :=
   if 1 < A_t.card then
     let yHat := weightedMajorityVote A_t (camvoRoundWeights tr e) y
     let newPull : Fin K → ℕ := fun i ↦ if i ∈ A_t then tr.pullCount i + 1 else tr.pullCount i
     let newMatch : Fin K → ℕ := fun i ↦
       if i ∈ A_t then tr.matchCount i + (if y i = yHat then 1 else 0) else tr.matchCount i
+    let qScore : Fin K → ℝ := fun i ↦ linUCBMean (tr.designMatrix i) (tr.responseVec i) e
+    let newPos : Fin K → List ℝ := fun i ↦
+      if i ∈ A_t ∧ y i = yHat then tr.posScores i ++ [qScore i] else tr.posScores i
+    let newNeg : Fin K → List ℝ := fun i ↦
+      if i ∈ A_t ∧ y i ≠ yHat then tr.negScores i ++ [qScore i] else tr.negScores i
+    let upd1 : Fin K → ℝ × ℝ := fun i ↦
+      if i ∈ A_t ∧ y i = yHat then
+        betaMoMUpdateFromScores eps (newPos i) (tr.alpha1 i) (tr.beta1 i)
+      else (tr.alpha1 i, tr.beta1 i)
+    let upd0 : Fin K → ℝ × ℝ := fun i ↦
+      if i ∈ A_t ∧ y i ≠ yHat then
+        betaMoMUpdateFromScores eps (newNeg i) (tr.alpha0 i) (tr.beta0 i)
+      else (tr.alpha0 i, tr.beta0 i)
     { designMatrix := fun i ↦
         if i ∈ A_t then linUCBUpdateMatrix (tr.designMatrix i) e else tr.designMatrix i
       responseVec := fun i ↦
@@ -601,58 +847,164 @@ noncomputable def camvoStep {K d M : ℕ} [NeZero M] (tr : CaMVoTracker K d)
       matchCount := newMatch
       empAccuracy := fun i ↦
         if i ∈ A_t then (newMatch i : ℝ) / (newPull i : ℝ) else tr.empAccuracy i
-      alpha1 := fun i ↦ if i ∈ A_t then a1' i else tr.alpha1 i
-      beta1 := fun i ↦ if i ∈ A_t then b1' i else tr.beta1 i
-      alpha0 := fun i ↦ if i ∈ A_t then a0' i else tr.alpha0 i
-      beta0 := fun i ↦ if i ∈ A_t then b0' i else tr.beta0 i }
+      posScores := newPos
+      negScores := newNeg
+      alpha1 := fun i ↦ (upd1 i).1
+      beta1 := fun i ↦ (upd1 i).2
+      alpha0 := fun i ↦ (upd0 i).1
+      beta0 := fun i ↦ (upd0 i).2 }
   else tr
 
+/-- Unfolding equation for `camvoStep`. -/
+theorem camvoStep_def {K d M : ℕ} [NeZero M] (tr : CaMVoTracker K d) (eps : ℝ)
+    (A_t : Finset (Fin K)) (e : Fin d → ℝ) (y : Fin K → Fin M) :
+    camvoStep tr eps A_t e y =
+      if 1 < A_t.card then
+        let yHat := weightedMajorityVote A_t (camvoRoundWeights tr e) y
+        let newPull : Fin K → ℕ := fun i ↦ if i ∈ A_t then tr.pullCount i + 1 else tr.pullCount i
+        let newMatch : Fin K → ℕ := fun i ↦
+          if i ∈ A_t then tr.matchCount i + (if y i = yHat then 1 else 0) else tr.matchCount i
+        let qScore : Fin K → ℝ := fun i ↦ linUCBMean (tr.designMatrix i) (tr.responseVec i) e
+        let newPos : Fin K → List ℝ := fun i ↦
+          if i ∈ A_t ∧ y i = yHat then tr.posScores i ++ [qScore i] else tr.posScores i
+        let newNeg : Fin K → List ℝ := fun i ↦
+          if i ∈ A_t ∧ y i ≠ yHat then tr.negScores i ++ [qScore i] else tr.negScores i
+        let upd1 : Fin K → ℝ × ℝ := fun i ↦
+          if i ∈ A_t ∧ y i = yHat then
+            betaMoMUpdateFromScores eps (newPos i) (tr.alpha1 i) (tr.beta1 i)
+          else (tr.alpha1 i, tr.beta1 i)
+        let upd0 : Fin K → ℝ × ℝ := fun i ↦
+          if i ∈ A_t ∧ y i ≠ yHat then
+            betaMoMUpdateFromScores eps (newNeg i) (tr.alpha0 i) (tr.beta0 i)
+          else (tr.alpha0 i, tr.beta0 i)
+        { designMatrix := fun i ↦
+            if i ∈ A_t then linUCBUpdateMatrix (tr.designMatrix i) e else tr.designMatrix i
+          responseVec := fun i ↦
+            if i ∈ A_t then linUCBUpdateVec (tr.responseVec i) e (if y i = yHat then 1 else 0)
+            else tr.responseVec i
+          pullCount := newPull
+          matchCount := newMatch
+          empAccuracy := fun i ↦
+            if i ∈ A_t then (newMatch i : ℝ) / (newPull i : ℝ) else tr.empAccuracy i
+          posScores := newPos
+          negScores := newNeg
+          alpha1 := fun i ↦ (upd1 i).1
+          beta1 := fun i ↦ (upd1 i).2
+          alpha0 := fun i ↦ (upd0 i).1
+          beta0 := fun i ↦ (upd0 i).2 }
+      else tr := by rfl
+
 /-- Full autonomous single-round CaMVo transition selecting `camvoSelectedSubset` and updating
-parameters via `camvoStep`. -/
+all parameters (including internal MoM Beta parameters with variance floor `eps`) via
+`camvoStep`. -/
 noncomputable def camvoOnlineRound {K d M : ℕ} [NeZero M] (tr : CaMVoTracker K d)
-    (rho H : Fin K → ℝ) (alpha lamR delta : ℝ) (kMin t : ℕ) (e : Fin d → ℝ)
-    (y : Fin K → Fin M) (a1' b1' a0' b0' : Fin K → ℝ) : CaMVoTracker K d :=
-  camvoStep tr (camvoSelectedSubset tr rho H alpha lamR delta kMin t e) e y a1' b1' a0' b0'
+    (rho H : Fin K → ℝ) (alpha lamR delta eps : ℝ) (kMin t : ℕ) (e : Fin d → ℝ)
+    (y : Fin K → Fin M) : CaMVoTracker K d :=
+  camvoStep tr eps (camvoSelectedSubset tr rho H alpha lamR delta kMin t e) e y
 
 /-- Unfolding equation for `camvoOnlineRound`. -/
 theorem camvoOnlineRound_def {K d M : ℕ} [NeZero M] (tr : CaMVoTracker K d)
-    (rho H : Fin K → ℝ) (alpha lamR delta : ℝ) (kMin t : ℕ) (e : Fin d → ℝ)
-    (y : Fin K → Fin M) (a1' b1' a0' b0' : Fin K → ℝ) :
-    camvoOnlineRound tr rho H alpha lamR delta kMin t e y a1' b1' a0' b0' =
-      camvoStep tr (camvoSelectedSubset tr rho H alpha lamR delta kMin t e)
-        e y a1' b1' a0' b0' := by rfl
+    (rho H : Fin K → ℝ) (alpha lamR delta eps : ℝ) (kMin t : ℕ) (e : Fin d → ℝ)
+    (y : Fin K → Fin M) :
+    camvoOnlineRound tr rho H alpha lamR delta eps kMin t e y =
+      camvoStep tr eps (camvoSelectedSubset tr rho H alpha lamR delta kMin t e) e y := by rfl
 
-/-- Per-round observation and parameter update input for multi-round CaMVo execution. -/
+/-- Per-round observation input for multi-round CaMVo execution. -/
 structure CaMVoRoundInput (K d M : ℕ) where
-  /-- Queried subset `A_t`, context `e_t`, model labels `y_t`, and updated Beta parameters. -/
+  /-- Queried subset `A_t`. -/
   selected : Finset (Fin K)
   /-- Context embedding `e_t` for the round. -/
   embedding : Fin d → ℝ
   /-- Observed model labels `y_{i, t}`. -/
   labels : Fin K → Fin M
-  /-- Updated Beta shape parameter `α_{i, 1}`. -/
-  nextAlpha1 : Fin K → ℝ
-  /-- Updated Beta shape parameter `β_{i, 1}`. -/
-  nextBeta1 : Fin K → ℝ
-  /-- Updated Beta shape parameter `α_{i, 0}`. -/
-  nextAlpha0 : Fin K → ℝ
-  /-- Updated Beta shape parameter `β_{i, 0}`. -/
-  nextBeta0 : Fin K → ℝ
 
-/-- Multi-round execution of `camvoStep` over a sequence of round inputs. -/
-noncomputable def camvoRun {K d M : ℕ} [NeZero M] (tr : CaMVoTracker K d)
+/-- Multi-round execution of `camvoStep` with variance floor `eps` over a sequence of round
+inputs. -/
+noncomputable def camvoRun {K d M : ℕ} [NeZero M] (tr : CaMVoTracker K d) (eps : ℝ)
     (rounds : List (CaMVoRoundInput K d M)) : CaMVoTracker K d :=
-  rounds.foldl (fun acc r ↦ camvoStep acc r.selected r.embedding r.labels
-    r.nextAlpha1 r.nextBeta1 r.nextAlpha0 r.nextBeta0) tr
+  rounds.foldl (fun acc r ↦ camvoStep acc eps r.selected r.embedding r.labels) tr
+
+/-- Unfolding equation for `camvoRun`. -/
+theorem camvoRun_def {K d M : ℕ} [NeZero M] (tr : CaMVoTracker K d) (eps : ℝ)
+    (rounds : List (CaMVoRoundInput K d M)) :
+    camvoRun tr eps rounds =
+      rounds.foldl (fun acc r ↦ camvoStep acc eps r.selected r.embedding r.labels) tr := by rfl
+
+/-- Informative (`1 < A_t.card`) update characterization of `camvoStep` for a queried model
+`i ∈ A_t` whose prediction agrees with the ensemble weighted majority vote: updates
+`designMatrix`, `responseVec` (with reward `1`), `pullCount`, `matchCount`, `empAccuracy`, appends
+`linUCBMean` to `posScores`, and updates `(alpha1 i, beta1 i)` via `betaMoMUpdateFromScores eps`
+while leaving `negScores`, `alpha0`, and `beta0` unchanged. -/
+theorem camvoStep_of_mem_agree {K d M : ℕ} [NeZero M] (tr : CaMVoTracker K d) (eps : ℝ)
+    (A_t : Finset (Fin K)) (e : Fin d → ℝ) (y : Fin K → Fin M) (hcard : 1 < A_t.card)
+    {i : Fin K} (hi : i ∈ A_t)
+    (hy : y i = weightedMajorityVote A_t (camvoRoundWeights tr e) y) :
+    let tr' := camvoStep tr eps A_t e y
+    let q := linUCBMean (tr.designMatrix i) (tr.responseVec i) e
+    let newPos := tr.posScores i ++ [q]
+    tr'.designMatrix i = linUCBUpdateMatrix (tr.designMatrix i) e ∧
+      tr'.responseVec i = linUCBUpdateVec (tr.responseVec i) e 1 ∧
+      tr'.pullCount i = tr.pullCount i + 1 ∧
+      tr'.matchCount i = tr.matchCount i + 1 ∧
+      tr'.empAccuracy i = ((tr.matchCount i + 1 : ℕ) : ℝ) / ((tr.pullCount i + 1 : ℕ) : ℝ) ∧
+      tr'.posScores i = newPos ∧
+      tr'.negScores i = tr.negScores i ∧
+      (tr'.alpha1 i, tr'.beta1 i) =
+        betaMoMUpdateFromScores eps newPos (tr.alpha1 i) (tr.beta1 i) ∧
+      tr'.alpha0 i = tr.alpha0 i ∧
+      tr'.beta0 i = tr.beta0 i := by
+  simp [camvoStep_def, hcard, hi, hy]
+
+/-- Informative (`1 < A_t.card`) update characterization of `camvoStep` for a queried model
+`i ∈ A_t` whose prediction disagrees with the ensemble weighted majority vote: updates
+`designMatrix`, `responseVec` (with reward `0`), `pullCount`, `matchCount`, `empAccuracy`, appends
+`linUCBMean` to `negScores`, and updates `(alpha0 i, beta0 i)` via `betaMoMUpdateFromScores eps`
+while leaving `posScores`, `alpha1`, and `beta1` unchanged. -/
+theorem camvoStep_of_mem_disagree {K d M : ℕ} [NeZero M] (tr : CaMVoTracker K d) (eps : ℝ)
+    (A_t : Finset (Fin K)) (e : Fin d → ℝ) (y : Fin K → Fin M) (hcard : 1 < A_t.card)
+    {i : Fin K} (hi : i ∈ A_t)
+    (hy : y i ≠ weightedMajorityVote A_t (camvoRoundWeights tr e) y) :
+    let tr' := camvoStep tr eps A_t e y
+    let q := linUCBMean (tr.designMatrix i) (tr.responseVec i) e
+    let newNeg := tr.negScores i ++ [q]
+    tr'.designMatrix i = linUCBUpdateMatrix (tr.designMatrix i) e ∧
+      tr'.responseVec i = linUCBUpdateVec (tr.responseVec i) e 0 ∧
+      tr'.pullCount i = tr.pullCount i + 1 ∧
+      tr'.matchCount i = tr.matchCount i ∧
+      tr'.empAccuracy i = (tr.matchCount i : ℝ) / ((tr.pullCount i + 1 : ℕ) : ℝ) ∧
+      tr'.posScores i = tr.posScores i ∧
+      tr'.negScores i = newNeg ∧
+      tr'.alpha1 i = tr.alpha1 i ∧
+      tr'.beta1 i = tr.beta1 i ∧
+      (tr'.alpha0 i, tr'.beta0 i) =
+        betaMoMUpdateFromScores eps newNeg (tr.alpha0 i) (tr.beta0 i) := by
+  simp [camvoStep_def, hcard, hi, hy]
+
+/-- Informative (`1 < A_t.card`) update characterization of `camvoStep` for an unqueried model
+`i ∉ A_t`: all per-arm state fields at coordinate `i` remain unchanged. -/
+theorem camvoStep_of_not_mem {K d M : ℕ} [NeZero M] (tr : CaMVoTracker K d) (eps : ℝ)
+    (A_t : Finset (Fin K)) (e : Fin d → ℝ) (y : Fin K → Fin M) {i : Fin K} (hi : i ∉ A_t) :
+    let tr' := camvoStep tr eps A_t e y
+    tr'.designMatrix i = tr.designMatrix i ∧
+      tr'.responseVec i = tr.responseVec i ∧
+      tr'.pullCount i = tr.pullCount i ∧
+      tr'.matchCount i = tr.matchCount i ∧
+      tr'.empAccuracy i = tr.empAccuracy i ∧
+      tr'.posScores i = tr.posScores i ∧
+      tr'.negScores i = tr.negScores i ∧
+      tr'.alpha1 i = tr.alpha1 i ∧
+      tr'.beta1 i = tr.beta1 i ∧
+      tr'.alpha0 i = tr.alpha0 i ∧
+      tr'.beta0 i = tr.beta0 i := by
+  by_cases hcard : 1 < A_t.card <;> simp [camvoStep_def, hcard, hi]
 
 /-- When `A_t.card ≤ 1`, `camvoStep` leaves the entire tracker unchanged; moreover, for any
 singleton `A_t = {i}` with positive voting weight `0 < w i`, the weighted majority vote equals
 `y i` so the self-agreement indicator `if y i = weightedMajorityVote {i} w y then 1 else 0` is
 identically `1` regardless of `y i`. -/
-theorem camvoStep_singleton_unchanged {K d M : ℕ} [NeZero M] (tr : CaMVoTracker K d)
-    (A_t : Finset (Fin K)) (e : Fin d → ℝ) (y : Fin K → Fin M)
-    (a1' b1' a0' b0' : Fin K → ℝ) (hcard : A_t.card ≤ 1) :
-    camvoStep tr A_t e y a1' b1' a0' b0' = tr ∧
+theorem camvoStep_singleton_unchanged {K d M : ℕ} [NeZero M] (tr : CaMVoTracker K d) (eps : ℝ)
+    (A_t : Finset (Fin K)) (e : Fin d → ℝ) (y : Fin K → Fin M) (hcard : A_t.card ≤ 1) :
+    camvoStep tr eps A_t e y = tr ∧
       ∀ (i : Fin K) (w : Fin K → ℝ), 0 < w i →
         weightedMajorityVote ({i} : Finset (Fin K)) w y = y i ∧
           (if y i = weightedMajorityVote ({i} : Finset (Fin K)) w y then (1 : ℝ) else 0) = 1 := by
@@ -662,41 +1014,41 @@ theorem camvoStep_singleton_unchanged {K d M : ℕ} [NeZero M] (tr : CaMVoTracke
 
 /-- `camvoStep` preserves positive definiteness of every arm's design matrix across both
 `A_t.card ≤ 1` and `1 < A_t.card`. -/
-theorem camvoStep_preserves_posDef {K d M : ℕ} [NeZero M] (tr : CaMVoTracker K d)
+theorem camvoStep_preserves_posDef {K d M : ℕ} [NeZero M] (tr : CaMVoTracker K d) (eps : ℝ)
     (A_t : Finset (Fin K)) (e : Fin d → ℝ) (y : Fin K → Fin M)
-    (a1' b1' a0' b0' : Fin K → ℝ) (hpd : ∀ i : Fin K, (tr.designMatrix i).PosDef) :
-    ∀ i : Fin K, ((camvoStep tr A_t e y a1' b1' a0' b0').designMatrix i).PosDef := fun i ↦ by
+    (hpd : ∀ i : Fin K, (tr.designMatrix i).PosDef) :
+    ∀ i : Fin K, ((camvoStep tr eps A_t e y).designMatrix i).PosDef := fun i ↦ by
+  have hi_pd : (tr.designMatrix i).PosDef := hpd i
   by_cases hcard : 1 < A_t.card
   · by_cases hi : i ∈ A_t
     · simp only [camvoStep, hcard, ↓reduceIte, hi]
-      exact posDef_linUCBUpdateMatrix (hpd i) e
-    · simp [camvoStep, hcard, hi, hpd i]
-  · simp [camvoStep, hcard, hpd i]
+      exact posDef_linUCBUpdateMatrix hi_pd e
+    · simp [camvoStep, hcard, hi, hi_pd]
+  · simp [camvoStep, hcard, hi_pd]
 
 /-- Starting from `camvoInit` with `0 < lamL`, every arm's design matrix remains positive definite
 after any finite sequence of rounds `camvoRun`. -/
 theorem camvoRun_designMatrix_posDef {K d M : ℕ} [NeZero M] {lamL : ℝ} (hlam : 0 < lamL)
-    (initAcc a1 b1 a0 b0 : Fin K → ℝ) (rounds : List (CaMVoRoundInput K d M)) :
+    (eps : ℝ) (initAcc a1 b1 a0 b0 : Fin K → ℝ) (rounds : List (CaMVoRoundInput K d M)) :
     ∀ i : Fin K,
-      ((camvoRun (camvoInit K d lamL initAcc a1 b1 a0 b0) rounds).designMatrix i).PosDef := by
+      ((camvoRun (camvoInit K d lamL initAcc a1 b1 a0 b0) eps rounds).designMatrix i).PosDef := by
   suffices hgen : ∀ (tr : CaMVoTracker K d), (∀ i : Fin K, (tr.designMatrix i).PosDef) →
-      ∀ i : Fin K, ((camvoRun tr rounds).designMatrix i).PosDef from
+      ∀ i : Fin K, ((camvoRun tr eps rounds).designMatrix i).PosDef from
     hgen _ (fun _ ↦ posDef_linUCBInitMatrix d hlam)
   induction rounds with
   | nil => exact fun _ hpd i ↦ hpd i
   | cons r rs ih =>
-    exact fun tr hpd ↦ ih _ (camvoStep_preserves_posDef tr r.selected r.embedding r.labels
-      r.nextAlpha1 r.nextBeta1 r.nextAlpha0 r.nextBeta0 hpd)
+    exact fun tr hpd ↦
+      ih _ (camvoStep_preserves_posDef tr eps r.selected r.embedding r.labels hpd)
 
 /-- `camvoStep` preserves `matchCount i ≤ pullCount i` and `empAccuracy i ∈ [0, 1]`. -/
-theorem camvoStep_empAccuracy_mem_Icc {K d M : ℕ} [NeZero M] (tr : CaMVoTracker K d)
+theorem camvoStep_empAccuracy_mem_Icc {K d M : ℕ} [NeZero M] (tr : CaMVoTracker K d) (eps : ℝ)
     (A_t : Finset (Fin K)) (e : Fin d → ℝ) (y : Fin K → Fin M)
-    (a1' b1' a0' b0' : Fin K → ℝ) (hcnt : ∀ i : Fin K, tr.matchCount i ≤ tr.pullCount i)
+    (hcnt : ∀ i : Fin K, tr.matchCount i ≤ tr.pullCount i)
     (hacc : ∀ i : Fin K, tr.empAccuracy i ∈ Set.Icc (0 : ℝ) 1) :
     ∀ i : Fin K,
-      (camvoStep tr A_t e y a1' b1' a0' b0').matchCount i ≤
-        (camvoStep tr A_t e y a1' b1' a0' b0').pullCount i ∧
-      (camvoStep tr A_t e y a1' b1' a0' b0').empAccuracy i ∈ Set.Icc (0 : ℝ) 1 := fun i ↦ by
+      (camvoStep tr eps A_t e y).matchCount i ≤ (camvoStep tr eps A_t e y).pullCount i ∧
+      (camvoStep tr eps A_t e y).empAccuracy i ∈ Set.Icc (0 : ℝ) 1 := fun i ↦ by
   by_cases hcard : 1 < A_t.card
   · by_cases hi : i ∈ A_t
     · have hle : tr.matchCount i +
@@ -711,61 +1063,108 @@ theorem camvoStep_empAccuracy_mem_Icc {K d M : ℕ} [NeZero M] (tr : CaMVoTracke
 
 /-- Across arbitrary multi-round runs `camvoRun`, `matchCount i ≤ pullCount i` and
 `empAccuracy i ∈ [0, 1]` are preserved at every round. -/
-theorem camvoRun_empAccuracy_mem_Icc {K d M : ℕ} [NeZero M] (tr : CaMVoTracker K d)
+theorem camvoRun_empAccuracy_mem_Icc {K d M : ℕ} [NeZero M] (tr : CaMVoTracker K d) (eps : ℝ)
     (rounds : List (CaMVoRoundInput K d M))
     (hcnt : ∀ i : Fin K, tr.matchCount i ≤ tr.pullCount i)
     (hacc : ∀ i : Fin K, tr.empAccuracy i ∈ Set.Icc (0 : ℝ) 1) :
     ∀ i : Fin K,
-      (camvoRun tr rounds).matchCount i ≤ (camvoRun tr rounds).pullCount i ∧
-        (camvoRun tr rounds).empAccuracy i ∈ Set.Icc (0 : ℝ) 1 := by
+      (camvoRun tr eps rounds).matchCount i ≤ (camvoRun tr eps rounds).pullCount i ∧
+        (camvoRun tr eps rounds).empAccuracy i ∈ Set.Icc (0 : ℝ) 1 := by
   induction rounds generalizing tr with
   | nil => exact fun i ↦ ⟨hcnt i, hacc i⟩
   | cons r rs ih =>
-    have hstep := camvoStep_empAccuracy_mem_Icc tr r.selected r.embedding r.labels
-      r.nextAlpha1 r.nextBeta1 r.nextAlpha0 r.nextBeta0 hcnt hacc
+    have hstep := camvoStep_empAccuracy_mem_Icc tr eps r.selected r.embedding r.labels hcnt hacc
     exact ih _ (fun i ↦ (hstep i).1) (fun i ↦ (hstep i).2)
+
+/-- `camvoStep` preserves strict positivity of all four Beta shape parameters
+`(alpha1, beta1, alpha0, beta0)` for every model. -/
+theorem camvoStep_betaParams_pos {K d M : ℕ} [NeZero M] (tr : CaMVoTracker K d) (eps : ℝ)
+    (A_t : Finset (Fin K)) (e : Fin d → ℝ) (y : Fin K → Fin M)
+    (hpos : ∀ i : Fin K, 0 < tr.alpha1 i ∧ 0 < tr.beta1 i ∧ 0 < tr.alpha0 i ∧ 0 < tr.beta0 i) :
+    ∀ i : Fin K,
+      0 < (camvoStep tr eps A_t e y).alpha1 i ∧ 0 < (camvoStep tr eps A_t e y).beta1 i ∧
+      0 < (camvoStep tr eps A_t e y).alpha0 i ∧ 0 < (camvoStep tr eps A_t e y).beta0 i :=
+  fun i ↦ by
+    obtain ⟨ha1, hb1, ha0, hb0⟩ := hpos i
+    by_cases hcard : 1 < A_t.card
+    · simp only [camvoStep, hcard, ↓reduceIte]
+      by_cases hi : i ∈ A_t
+      · by_cases hy : y i = weightedMajorityVote A_t (camvoRoundWeights tr e) y
+        · simp only [hi, hy, and_self, ↓reduceIte, ne_eq, not_true_eq_false, and_false]
+          have hmom := betaMoMUpdateFromScores_pos eps
+            (tr.posScores i ++ [linUCBMean (tr.designMatrix i) (tr.responseVec i) e]) ha1 hb1
+          exact ⟨hmom.1, hmom.2, ha0, hb0⟩
+        · simp only [hi, hy, and_false, ↓reduceIte, ne_eq, not_false_eq_true, and_self]
+          have hmom := betaMoMUpdateFromScores_pos eps
+            (tr.negScores i ++ [linUCBMean (tr.designMatrix i) (tr.responseVec i) e]) ha0 hb0
+          exact ⟨ha1, hb1, hmom.1, hmom.2⟩
+      · simp [hi, ha1, hb1, ha0, hb0]
+    · simp [camvoStep, hcard, ha1, hb1, ha0, hb0]
+
+/-- Across arbitrary multi-round runs `camvoRun`, strict positivity of all four Beta shape
+parameters is preserved at every round. -/
+theorem camvoRun_betaParams_pos {K d M : ℕ} [NeZero M] (tr : CaMVoTracker K d) (eps : ℝ)
+    (rounds : List (CaMVoRoundInput K d M))
+    (hpos : ∀ i : Fin K, 0 < tr.alpha1 i ∧ 0 < tr.beta1 i ∧ 0 < tr.alpha0 i ∧ 0 < tr.beta0 i) :
+    ∀ i : Fin K,
+      0 < (camvoRun tr eps rounds).alpha1 i ∧ 0 < (camvoRun tr eps rounds).beta1 i ∧
+      0 < (camvoRun tr eps rounds).alpha0 i ∧ 0 < (camvoRun tr eps rounds).beta0 i := by
+  induction rounds generalizing tr with
+  | nil => exact hpos
+  | cons r rs ih =>
+    exact ih _ (camvoStep_betaParams_pos tr eps r.selected r.embedding r.labels hpos)
 
 /-! ### 5. Concrete Non-Vacuity Instantiation -/
 
 /-- Concrete `K = 3, d = 2, M = 2` non-vacuity verification (`lamL = 1`, `lamR = 1`,
-`alpha = 1 / 4`, `kMin = 2`): starting from `camvoInit` followed by an informative round-1 update
-and evaluating round 2 via `camvoSelectedSubset` and `camvoOnlineRound`, all design matrices are
-positive definite, empirical accuracies lie in `[0, 1]`, round voting weights are strictly positive,
-and `camvoSelectedSubset` selects a feasible subset of cardinality at least `2` while preserving all
-invariants in the next step. -/
+`alpha = 1 / 4`, `kMin = 2`, variance floor `eps = 1 / 100`): starting from `camvoInit` followed by
+an informative round-1 update and evaluating round 2 via `camvoSelectedSubset` and
+`camvoOnlineRound`, all design matrices are positive definite, empirical accuracies lie in `[0, 1]`,
+Beta shape parameters remain strictly positive, round voting weights are strictly positive,
+`camvoSelectedSubset` selects a feasible subset of cardinality at least `2`, and round 2 updates
+`alpha1` and `beta1` internally from the accumulated positive score logs. -/
 theorem camvoConcreteNonVacuity :
     let initTr := camvoInit 3 2 1 (fun _ ↦ (3 / 4 : ℝ)) (fun _ ↦ 2) (fun _ ↦ 1)
       (fun _ ↦ 1) (fun _ ↦ 2)
     let e : Fin 2 → ℝ := ![1, 0]
     let y : Fin 3 → Fin 2 := fun _ ↦ 0
-    let tr1 := camvoStep initTr Finset.univ e y (fun _ ↦ 2) (fun _ ↦ 1) (fun _ ↦ 1) (fun _ ↦ 2)
+    let eps : ℝ := 1 / 100
+    let tr1 := camvoStep initTr eps Finset.univ e y
     let w1 := camvoRoundWeights tr1 e
     let L1 := camvoRoundLCB tr1 (1 / 4) 1 2 e
     let A2 := camvoSelectedSubset tr1 ![1, 2, 3] (fun _ ↦ 1) (1 / 4) 1 (1 / 4) 2 2 e
-    let tr2 := camvoOnlineRound tr1 ![1, 2, 3] (fun _ ↦ 1) (1 / 4) 1 (1 / 4) 2 2 e y
-      (fun _ ↦ 2) (fun _ ↦ 1) (fun _ ↦ 1) (fun _ ↦ 2)
+    let tr2 := camvoOnlineRound tr1 ![1, 2, 3] (fun _ ↦ 1) (1 / 4) 1 (1 / 4) eps 2 2 e y
     (∀ i : Fin 3, (initTr.designMatrix i).PosDef) ∧
       (∀ i : Fin 3, initTr.empAccuracy i ∈ Set.Icc (0 : ℝ) 1) ∧
       (∀ i : Fin 3, 0 < w1 i) ∧ IsFeasibleSubset L1 w1 (1 / 4) 2 A2 ∧
       (∀ i : Fin 3, (tr2.designMatrix i).PosDef) ∧
       (∀ i : Fin 3, tr2.matchCount i ≤ tr2.pullCount i ∧
-        tr2.empAccuracy i ∈ Set.Icc (0 : ℝ) 1) := by
+        tr2.empAccuracy i ∈ Set.Icc (0 : ℝ) 1) ∧
+      (∀ i : Fin 3, 0 < tr2.alpha1 i ∧ 0 < tr2.beta1 i ∧
+        0 < tr2.alpha0 i ∧ 0 < tr2.beta0 i) ∧
+      (∀ i ∈ A2, tr2.posScores i = [0, 1 / 2] ∧ tr2.alpha1 i = 1 / 2 ∧
+        tr2.beta1 i = 3 / 2) := by
   dsimp only
   set a1 : Fin 3 → ℝ := fun _ ↦ 2; set b1 : Fin 3 → ℝ := fun _ ↦ 1
   set a0 : Fin 3 → ℝ := fun _ ↦ 1; set b0 : Fin 3 → ℝ := fun _ ↦ 2
   set initTr := camvoInit 3 2 1 (fun _ ↦ (3 / 4 : ℝ)) a1 b1 a0 b0
   set e : Fin 2 → ℝ := ![1, 0]; set y : Fin 3 → Fin 2 := fun _ ↦ 0
-  set tr1 := camvoStep initTr Finset.univ e y a1 b1 a0 b0
+  set eps : ℝ := 1 / 100
+  set tr1 := camvoStep initTr eps Finset.univ e y
   set w1 := camvoRoundWeights tr1 e; set L1 := camvoRoundLCB tr1 (1 / 4) 1 2 e
   set A2 := camvoSelectedSubset tr1 ![1, 2, 3] (fun _ ↦ 1) (1 / 4) 1 (1 / 4) 2 2 e
-  set tr2 := camvoOnlineRound tr1 ![1, 2, 3] (fun _ ↦ 1) (1 / 4) 1 (1 / 4) 2 2 e y a1 b1 a0 b0
+  set tr2 := camvoOnlineRound tr1 ![1, 2, 3] (fun _ ↦ 1) (1 / 4) 1 (1 / 4) eps 2 2 e y
   have hinit_pd : ∀ i : Fin 3, (initTr.designMatrix i).PosDef :=
     fun _ ↦ posDef_linUCBInitMatrix 2 zero_lt_one
   have hinit_acc : ∀ i : Fin 3, initTr.empAccuracy i ∈ Set.Icc (0 : ℝ) 1 := fun _ ↦ by
     simp only [initTr, camvoInit, Set.mem_Icc]; norm_num
-  have htr1_pd := camvoStep_preserves_posDef initTr Finset.univ e y a1 b1 a0 b0 hinit_pd
-  have htr1_inv := camvoStep_empAccuracy_mem_Icc initTr Finset.univ e y a1 b1 a0 b0
+  have hinit_beta : ∀ i : Fin 3,
+      0 < initTr.alpha1 i ∧ 0 < initTr.beta1 i ∧ 0 < initTr.alpha0 i ∧ 0 < initTr.beta0 i :=
+    fun _ ↦ by simp only [initTr, camvoInit, a1, b1, a0, b0]; norm_num
+  have htr1_pd := camvoStep_preserves_posDef initTr eps Finset.univ e y hinit_pd
+  have htr1_inv := camvoStep_empAccuracy_mem_Icc initTr eps Finset.univ e y
     (fun _ ↦ le_rfl) hinit_acc
+  have htr1_beta := camvoStep_betaParams_pos initTr eps Finset.univ e y hinit_beta
   have hcard_univ : 1 < (Finset.univ : Finset (Fin 3)).card := by decide
   have hyhat : weightedMajorityVote (Finset.univ : Finset (Fin 3))
       (camvoRoundWeights initTr e) y = 0 := by
@@ -775,14 +1174,23 @@ theorem camvoConcreteNonVacuity :
         (camvoRoundWeights initTr e) y 0 := by
       rw [isWeightedMajorityWinner_iff]; intro m'; simp [hw0, voteWeight_def]
     exact le_antisymm (weightedMajorityVote_le_of_isWinner hwin) (Fin.zero_le _)
+  have hq0 : ∀ i : Fin 3, linUCBMean (initTr.designMatrix i) (initTr.responseVec i) e = 0 :=
+    fun i ↦ by simp [linUCBMean_def, initTr, camvoInit]
+  have hmom0 : ∀ i : Fin 3,
+      betaMoMUpdateFromScores eps [0] (a1 i) (b1 i) = (a1 i, b1 i) := fun i ↦ by
+    have hm0 : listSampleMean [0] = 0 := by simp [listSampleMean_def]
+    have hv0 : listSampleVariance [0] = 0 := by simp [listSampleVariance_def, hm0]
+    rw [betaMoMUpdateFromScores_def, List.isEmpty_cons]
+    simp only [Bool.false_eq_true, ↓reduceIte, hm0, hv0, momAlpha_def, zero_mul, lt_self_iff_false,
+      false_and]
   have htr1_fields : ∀ i : Fin 3,
       tr1.designMatrix i = Matrix.of ![![2, 0], ![0, 1]] ∧ tr1.responseVec i = e ∧
-      tr1.pullCount i = 1 ∧ tr1.empAccuracy i = 1 ∧ tr1.alpha1 i = 2 ∧ tr1.beta1 i = 1 := by
+      tr1.pullCount i = 1 ∧ tr1.empAccuracy i = 1 ∧ tr1.posScores i = [0] ∧
+      tr1.alpha1 i = 2 ∧ tr1.beta1 i = 1 := by
     intro i
     have hyi : y i = weightedMajorityVote (Finset.univ : Finset (Fin 3))
         (camvoRoundWeights initTr e) y := hyhat.symm
-    refine ⟨?_, ?_, by simp [tr1, camvoStep, initTr, camvoInit], ?_,
-      by simp [tr1, camvoStep, a1], by simp [tr1, camvoStep, b1]⟩
+    refine ⟨?_, ?_, by simp [tr1, camvoStep, initTr, camvoInit], ?_, ?_, ?_, ?_⟩
     · simp only [tr1, camvoStep, hcard_univ, ↓reduceIte, Finset.mem_univ,
         initTr, camvoInit, linUCBUpdateMatrix_def, linUCBInitMatrix_def, one_smul]
       ext r c; fin_cases r <;> fin_cases c <;> simp [e]; norm_num
@@ -790,6 +1198,19 @@ theorem camvoConcreteNonVacuity :
         hyi, linUCBUpdateVec_def, initTr, camvoInit, zero_add, one_smul]
     · simp only [tr1, camvoStep, hcard_univ, ↓reduceIte, Finset.mem_univ,
         hyi, initTr, camvoInit]; norm_num
+    · have hq0' : linUCBMean (initTr.designMatrix i) (initTr.responseVec i) e = 0 := hq0 i
+      dsimp only [initTr, camvoInit] at hq0'
+      simp [tr1, camvoStep, hyi, initTr, camvoInit, hq0']
+    · have hq0' : linUCBMean (initTr.designMatrix i) (initTr.responseVec i) e = 0 := hq0 i
+      dsimp only [initTr, camvoInit] at hq0'
+      simp only [tr1, camvoStep, hcard_univ, ↓reduceIte, Finset.mem_univ, hyi, and_self,
+        initTr, camvoInit, hq0']
+      exact congrArg Prod.fst (hmom0 i)
+    · have hq0' : linUCBMean (initTr.designMatrix i) (initTr.responseVec i) e = 0 := hq0 i
+      dsimp only [initTr, camvoInit] at hq0'
+      simp only [tr1, camvoStep, hcard_univ, ↓reduceIte, Finset.mem_univ, hyi, and_self,
+        initTr, camvoInit, hq0']
+      exact congrArg Prod.snd (hmom0 i)
   have hmean1 : ∀ i : Fin 3, linUCBMean (tr1.designMatrix i) (tr1.responseVec i) e = 1 / 2 := by
     intro i
     have hsol := linUCBMean_eq_inner_ridgeSolution (htr1_pd i) (tr1.responseVec i) e
@@ -802,7 +1223,7 @@ theorem camvoConcreteNonVacuity :
     rw [(htr1_fields i).2.2.2.1, hmean1 i]; ring
   have hw1_pos : ∀ i : Fin 3, 0 < w1 i := fun i ↦ by rw [hw1_eq i]; norm_num
   have hL1_bounds : ∀ i : Fin 3, (1 / 2 : ℝ) ≤ L1 i ∧ L1 i ≤ 1 := fun i ↦ by
-    obtain ⟨_, hrv, hpull1, hacc1, ha1, hb1⟩ := htr1_fields i
+    obtain ⟨_, hrv, hpull1, hacc1, _, ha1, hb1⟩ := htr1_fields i
     have hquad : dotProduct e ((tr1.designMatrix i)⁻¹ *ᵥ e) = 1 / 2 := by
       have hm := hmean1 i; rwa [linUCBMean_def, hrv] at hm
     have hraw_Ioo : linUCBRawLCB (1 / 4) (tr1.designMatrix i) (tr1.responseVec i) e ∈
@@ -848,11 +1269,47 @@ theorem camvoConcreteNonVacuity :
     rw [hA2_eq]
     exact (selectOptimalSubset_spec ![1, 2, 3] (fun _ ↦ 1) L1 w1 (1 / 4) 2
       ⟨{0, 1}, hpair_feas⟩).1
-  have htr2_eq : tr2 = camvoStep tr1 A2 e y a1 b1 a0 b0 :=
-    camvoOnlineRound_def _ _ _ _ _ _ _ _ _ _ _ _ _ _
+  have htr2_eq : tr2 = camvoStep tr1 eps A2 e y :=
+    camvoOnlineRound_def _ _ _ _ _ _ _ _ _ _ _
+  have hA2_card : 1 < A2.card := lt_of_lt_of_le (by decide) hA2_feas.1
+  have hyhat2 : weightedMajorityVote A2 (camvoRoundWeights tr1 e) y = 0 := by
+    have hwin : IsWeightedMajorityWinner A2 (camvoRoundWeights tr1 e) y 0 := by
+      rw [isWeightedMajorityWinner_iff]; intro m'
+      by_cases hm' : m' = 0
+      · subst hm'; exact le_rfl
+      · have h0 : voteWeight A2 (camvoRoundWeights tr1 e) y m' = 0 := by
+          rw [voteWeight_def]; exact Finset.sum_eq_zero fun i _ ↦ by simp [y, Ne.symm hm']
+        rw [h0]; exact voteWeight_nonneg (fun i _ ↦ (hw1_pos i).le) y 0
+    exact le_antisymm (weightedMajorityVote_le_of_isWinner hwin) (Fin.zero_le _)
+  have hmom2 : betaMoMUpdateFromScores eps [0, 1 / 2] 2 1 = (1 / 2, 3 / 2) := by
+    have hm2 : listSampleMean [0, 1 / 2] = 1 / 4 := by
+      simp [listSampleMean_def]; norm_num
+    have hv2 : listSampleVariance [0, 1 / 2] = 1 / 16 := by
+      rw [listSampleVariance_def]; dsimp; rw [hm2]; norm_num
+    rw [betaMoMUpdateFromScores_def, List.isEmpty_cons]
+    simp only [Bool.false_eq_true, ↓reduceIte, hm2, hv2]
+    rw [show flooredVariance eps (1 / 16) = 1 / 16 by rw [flooredVariance_def]; norm_num [eps]]
+    norm_num [momAlpha_def, momBeta_def, momPrecision_def]
+  have htr2_mom : ∀ i ∈ A2,
+      tr2.posScores i = [0, 1 / 2] ∧ tr2.alpha1 i = 1 / 2 ∧ tr2.beta1 i = 3 / 2 := by
+    intro i hiA2
+    have hyi2 : y i = weightedMajorityVote A2 (camvoRoundWeights tr1 e) y := hyhat2.symm
+    have hpos_i : tr1.posScores i ++ [linUCBMean (tr1.designMatrix i) (tr1.responseVec i) e] =
+        [0, 1 / 2] := by
+      rw [(htr1_fields i).2.2.2.2.1, hmean1 i]; simp
+    refine ⟨?_, ?_, ?_⟩
+    · simp [htr2_eq, camvoStep, hA2_card, hiA2, hyi2, hpos_i]
+    · simp only [htr2_eq, camvoStep, hA2_card, ↓reduceIte, hiA2, hyi2, and_self, hpos_i,
+        (htr1_fields i).2.2.2.2.2.1, (htr1_fields i).2.2.2.2.2.2]
+      exact congrArg Prod.fst hmom2
+    · simp only [htr2_eq, camvoStep, hA2_card, ↓reduceIte, hiA2, hyi2, and_self, hpos_i,
+        (htr1_fields i).2.2.2.2.2.1, (htr1_fields i).2.2.2.2.2.2]
+      exact congrArg Prod.snd hmom2
   exact ⟨hinit_pd, hinit_acc, hw1_pos, hA2_feas,
-    htr2_eq ▸ camvoStep_preserves_posDef tr1 A2 e y a1 b1 a0 b0 htr1_pd,
-    htr2_eq ▸ camvoStep_empAccuracy_mem_Icc tr1 A2 e y a1 b1 a0 b0
-      (fun i ↦ (htr1_inv i).1) (fun i ↦ (htr1_inv i).2)⟩
+    htr2_eq ▸ camvoStep_preserves_posDef tr1 eps A2 e y htr1_pd,
+    htr2_eq ▸ camvoStep_empAccuracy_mem_Icc tr1 eps A2 e y
+      (fun i ↦ (htr1_inv i).1) (fun i ↦ (htr1_inv i).2),
+    htr2_eq ▸ camvoStep_betaParams_pos tr1 eps A2 e y htr1_beta,
+    htr2_mom⟩
 
 end Papers.arxiv_2505_15101

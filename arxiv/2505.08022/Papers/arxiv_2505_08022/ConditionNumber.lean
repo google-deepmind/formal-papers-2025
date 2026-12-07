@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Steffen Schotthöfer, H. Lexie Yang, Stefan
    Schnake, "Dynamical Low-Rank Compression of Neural Networks with Robustness under Adversarial
-   Attacks", arXiv:2505.08022 (v1), https://arxiv.org/abs/2505.08022. Original paper copyright
+   Attacks", arXiv:2505.08022 (v3), https://arxiv.org/abs/2505.08022. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 
 This module formalizes Proposition 2 (`\label{prop:regularizer_bnd}`,
 `\label{eqn:regularizer_bnd:0}`) in Section 4 and Appendix C and the orthonormal-factor
-conditioning invariance in Section 2 of Schotthöfer, Yang, and Schnake (`arXiv:2505.08022v1`):
+conditioning invariance in Section 2 of Schotthöfer, Yang, and Schnake (`arXiv:2505.08022v3`):
 
 1. **Von Szőkefalvi-Nagy inequality and Proposition 2 (`\label{prop:regularizer_bnd}`)**: for
    `r ≥ 2` and any finite sequence $\{x_k\}_{k=0}^{r-1}$,
@@ -63,7 +63,7 @@ conditioning invariance in Section 2 of Schotthöfer, Yang, and Schnake (`arXiv:
 
 ## Source correspondence
 
-- `output.tex` (`arXiv:2505.08022v1`):
+- `output.tex` (`arXiv:2505.08022v3`):
   - Section 2, orthonormal invariance $\kappa(U S V^\top) = \kappa(S)$ (lines 187, 193):
     `singularValues_isometric_embed`, `l2_opNorm_isometric_embed`, `pinv_isometric_embed`,
     `l2_opNorm_pinv_isometric_embed`, `pinvL2CondNumber_isometric_embed`,

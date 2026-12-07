@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sagar Mandal, "Divisibility and Sequence
-   Properties of $\sigma^+$ and $\varphi^+$", arXiv:2508.11660 (v1),
-   https://arxiv.org/abs/2508.11660v1, DOI: https://doi.org/10.7546/nntdm.2025.31.4.899-907.
+   Properties of $\sigma^+$ and $\varphi^+$", arXiv:2508.11660 (v2),
+   https://arxiv.org/abs/2508.11660v2, DOI: https://doi.org/10.7546/nntdm.2025.31.4.899-907.
    Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,7 +27,7 @@ $\{\varphi^+(n)\}_{n=1}^\infty$ (infinitely many repeated values, infinitely man
 three-term arithmetic progressions, and local growth at primes $q = 2p - 1$ for $p \in
 \text{OEIS A005382}$ with $p > 2$), together with canonical `Prop` definitions for Conjectures 1--2
 and Open Questions 1--6 from Sagar Mandal,
-*"Divisibility and Sequence Properties of $\sigma^+$ and $\varphi^+$"* (`arXiv:2508.11660v1`).
+*"Divisibility and Sequence Properties of $\sigma^+$ and $\varphi^+$"* (`arXiv:2508.11660v2`).
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ and Open Questions 1--6 from Sagar Mandal,
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2508.11660v1`):
+- `main.tex` (`arXiv:2508.11660v2`):
   - Open question 1 (lines 133--134): `OpenQuestion1`, `openQuestion1_iff`.
   - Open questions 2--3 (lines 191--192): `OpenQuestion2`, `openQuestion2_iff`, `OpenQuestion3`,
     `openQuestion3_iff`.
@@ -333,7 +333,7 @@ theorem totientPlus_lt_succ_of_isA005382Prime {p : ℕ} (hp : IsA005382Prime p) 
     Nat.totientPlus_prime Nat.prime_two, Nat.totientPlus_prime hp.1]
   omega
 
-/-- **Conjecture 1** of `arXiv:2508.11660v1`: for every prime $q \ge 3$, there exist infinitely
+/-- **Conjecture 1** of `arXiv:2508.11660v2`: for every prime $q \ge 3$, there exist infinitely
 many pairs $(p, n) \in \mathbb{N}^2$ with $p$ prime and $n \ge 1$ such that
 $\sigma^+(n) = 2p - q$. -/
 def SigmaPlusPrimeConjecture : Prop :=
@@ -352,7 +352,7 @@ theorem sigmaPlusPrimeConjecture_iff :
           (pair.2.sigmaPlus : ℤ) = 2 * (pair.1 : ℤ) - (q : ℤ)}.Infinite :=
   Iff.rfl
 
-/-- **Conjecture 2** of `arXiv:2508.11660v1`: for every prime $q \ge 3$, there exist infinitely
+/-- **Conjecture 2** of `arXiv:2508.11660v2`: for every prime $q \ge 3$, there exist infinitely
 many pairs $(p, n) \in \mathbb{N}^2$ with $p$ prime and $n \ge 1$ such that
 $\varphi^+(n) = 2p - q$. -/
 def TotientPlusPrimeConjecture : Prop :=
@@ -371,7 +371,7 @@ theorem totientPlusPrimeConjecture_iff :
           (pair.2.totientPlus : ℤ) = 2 * (pair.1 : ℤ) - (q : ℤ)}.Infinite :=
   Iff.rfl
 
-/-- **Open Question 1** of `arXiv:2508.11660v1`: are there infinitely many positive composite
+/-- **Open Question 1** of `arXiv:2508.11660v2`: are there infinitely many positive composite
 integers $n$ such that $n + 1 \mid \sigma(n)$? -/
 def OpenQuestion1 : Prop :=
   {n : ℕ | 1 < n ∧ ¬ n.Prime ∧ n + 1 ∣ ArithmeticFunction.sigma 1 n}.Infinite
@@ -383,7 +383,7 @@ theorem openQuestion1_iff :
       {n : ℕ | 1 < n ∧ ¬ n.Prime ∧ n + 1 ∣ ArithmeticFunction.sigma 1 n}.Infinite :=
   Iff.rfl
 
-/-- **Open Question 2** of `arXiv:2508.11660v1`: does there exist any positive composite integer
+/-- **Open Question 2** of `arXiv:2508.11660v2`: does there exist any positive composite integer
 $n$ such that $n + 1 \mid \sigma^+(n)$? -/
 def OpenQuestion2 : Prop :=
   ∃ n : ℕ, 1 < n ∧ ¬ n.Prime ∧ n + 1 ∣ n.sigmaPlus
@@ -394,7 +394,7 @@ theorem openQuestion2_iff :
     OpenQuestion2 ↔ ∃ n : ℕ, 1 < n ∧ ¬ n.Prime ∧ n + 1 ∣ n.sigmaPlus :=
   Iff.rfl
 
-/-- **Open Question 3** of `arXiv:2508.11660v1`: are there infinitely many positive composite
+/-- **Open Question 3** of `arXiv:2508.11660v2`: are there infinitely many positive composite
 integers $n$ such that $n + 1 \mid \sigma^+(n)$? -/
 def OpenQuestion3 : Prop :=
   {n : ℕ | 1 < n ∧ ¬ n.Prime ∧ n + 1 ∣ n.sigmaPlus}.Infinite
@@ -405,7 +405,7 @@ theorem openQuestion3_iff :
     OpenQuestion3 ↔ {n : ℕ | 1 < n ∧ ¬ n.Prime ∧ n + 1 ∣ n.sigmaPlus}.Infinite :=
   Iff.rfl
 
-/-- **Open Question 4** of `arXiv:2508.11660v1`: does there exist any positive composite integer
+/-- **Open Question 4** of `arXiv:2508.11660v2`: does there exist any positive composite integer
 $n \neq 4$ such that $\varphi^+(n) \mid (n - 1)$? -/
 def OpenQuestion4 : Prop :=
   ∃ n : ℕ, 1 < n ∧ ¬ n.Prime ∧ n ≠ 4 ∧ n.totientPlus ∣ n - 1
@@ -416,7 +416,7 @@ theorem openQuestion4_iff :
     OpenQuestion4 ↔ ∃ n : ℕ, 1 < n ∧ ¬ n.Prime ∧ n ≠ 4 ∧ n.totientPlus ∣ n - 1 :=
   Iff.rfl
 
-/-- **Open Question 5** of `arXiv:2508.11660v1`: are there infinitely many positive composite
+/-- **Open Question 5** of `arXiv:2508.11660v2`: are there infinitely many positive composite
 integers $n$ such that $\varphi^+(n) \mid (n - 1)$? -/
 def OpenQuestion5 : Prop :=
   {n : ℕ | 1 < n ∧ ¬ n.Prime ∧ n.totientPlus ∣ n - 1}.Infinite
@@ -427,7 +427,7 @@ theorem openQuestion5_iff :
     OpenQuestion5 ↔ {n : ℕ | 1 < n ∧ ¬ n.Prime ∧ n.totientPlus ∣ n - 1}.Infinite :=
   Iff.rfl
 
-/-- **Open Question 6** of `arXiv:2508.11660v1`: are there infinitely many primes $p$ such that
+/-- **Open Question 6** of `arXiv:2508.11660v2`: are there infinitely many primes $p$ such that
 $\varphi^+(p) < \varphi^+(p + 1)$? -/
 def OpenQuestion6 : Prop :=
   {p : ℕ | p.Prime ∧ p.totientPlus < (p + 1).totientPlus}.Infinite

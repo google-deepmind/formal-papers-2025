@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qifeng Hu, Shamsulhaq Basir, Inanc Senocak,
    "Conditionally adaptive augmented Lagrangian method for physics-informed learning of forward
-   and inverse problems", arXiv:2508.15695 (v1), https://arxiv.org/abs/2508.15695v1. Original
+   and inverse problems", arXiv:2508.15695 (v2), https://arxiv.org/abs/2508.15695v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,8 +12,8 @@ module
 -/
 
 public import Papers.arxiv_2508_15695.Formulation
-public import Mathlib.Analysis.SpecificLimits.Basic
 
+import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # ALM Penalty Update Algorithms (MPU, CPU, and CAPU)
 
 Formalization of the exponential moving average residual history, RMSProp adaptive penalty
-scaling, and the MPU, CPU, and CAPU penalty update algorithms from `arXiv:2508.15695v1`.
+scaling, and the MPU, CPU, and CAPU penalty update algorithms from `arXiv:2508.15695v2`.
 
 ## Main declarations
 
@@ -40,17 +40,17 @@ scaling, and the MPU, CPU, and CAPU penalty update algorithms from `arXiv:2508.1
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2508.15695v1`):
-- `\label{alg:mpu_classic_training_algorithm}`: `mpuIter`, `mpuTheta`, `mpuLambda`, `mpuMu`,
+Anchored to `main.tex` (`arXiv:2508.15695v2`):
+- Algorithm 1 (`main.tex:213-238`): `mpuIter`, `mpuTheta`, `mpuLambda`, `mpuMu`,
   `mpuMu_le_muMax`, `mpuMu_eq_min_pow`, `mpuMu_monotone`.
-- `\label{alg:cpu_standard_training_algorithm}`: `cpuIter`, `cpuTheta`, `cpuLambda`, `cpuMu`,
+- Algorithm 2 (`main.tex:248-284`): `cpuIter`, `cpuTheta`, `cpuLambda`, `cpuMu`,
   `cpuPrevNorm`, `cpuIter_one`, `cpuMu_le_muMax`, `cpuMu_monotone`.
-- `\label{eq:rms_history}`, `\label{eq:rmsprop_lambda}`:
+- Section 3 Eqs. (7), (9) (`main.tex:312-324`):
   `emaStep`, `emaSeq`, `tendsto_emaSeq_zero`, `rmspropPenalty`, `rmspropPenalty_antitoneOn`,
   `abs_rmspropLambda_step_le`.
 - AMSGrad-vs-CAPU max/min duality remark (`main.tex:337`): `rmspropPenalty_sup'_eq_inf'`,
   `capuMu_eq_max_one_rmspropPenalty_inf'`.
-- `\label{eq:capu_mu}`, `\label{alg:capu_adaptive_training_algorithm}`:
+- Section 3 Eq. (10) & Algorithm 3 (`main.tex:331-388`):
   `capuDefaultZeta`, `capuDefaultOmegaT`, `capuDefaultEps`, `capuTriggerCond`, `capuIter`,
   `capuTheta`, `capuLambda`, `capuMu`, `capuV`, `capuPrevLoss`, `capuTriggered`,
   `capuIter_one_not_triggered`, `capuMu_monotone`, `capuMu_ge_one`.
@@ -59,11 +59,10 @@ Anchored to `main.tex` (`arXiv:2508.15695v1`):
 
 None for the algorithmic definitions in this module; see `Convergence.lean`,
 `ErrataCounterexamples.lean`, and `Papers/arxiv_2508_15695/README.md` (`## Formalization Notes`)
-for statement discrepancies in `\label{lem:capu_mu_boundedness}` and
-`\label{thm:capu_lambda_convergence}`.
+for statement discrepancies in Lemma 1 and Theorem 1 (Appendix C.2, `main.tex:1733-1780`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_15695
 
@@ -78,7 +77,7 @@ def emaStep (ζ v c : ℝ) : ℝ :=
   ζ * v + (1 - ζ) * c ^ 2
 
 /-- Definitional unfolding of `emaStep`. -/
-theorem emaStep_def (ζ v c : ℝ) : emaStep ζ v c = ζ * v + (1 - ζ) * c ^ 2 := rfl
+theorem emaStep_def (ζ v c : ℝ) : emaStep ζ v c = ζ * v + (1 - ζ) * c ^ 2 := by rfl
 
 /-- Sequence of exponential moving averages $\bar{v}^e$ along scalar residual trajectory `c`,
 with $\bar{v}^0 = v_0$ and $\bar{v}^{e+1} = \zeta \bar{v}^e + (1 - \zeta) c(e+1)^2$. -/
@@ -87,11 +86,11 @@ def emaSeq (ζ v₀ : ℝ) (c : ℕ → ℝ) : ℕ → ℝ
   | e + 1 => emaStep ζ (emaSeq ζ v₀ c e) (c (e + 1))
 
 @[simp, grind =]
-theorem emaSeq_zero (ζ v₀ : ℝ) (c : ℕ → ℝ) : emaSeq ζ v₀ c 0 = v₀ := rfl
+theorem emaSeq_zero (ζ v₀ : ℝ) (c : ℕ → ℝ) : emaSeq ζ v₀ c 0 = v₀ := by rfl
 
 @[simp, grind =]
 theorem emaSeq_succ (ζ v₀ : ℝ) (c : ℕ → ℝ) (e : ℕ) :
-    emaSeq ζ v₀ c (e + 1) = ζ * emaSeq ζ v₀ c e + (1 - ζ) * c (e + 1) ^ 2 := rfl
+    emaSeq ζ v₀ c (e + 1) = ζ * emaSeq ζ v₀ c e + (1 - ζ) * c (e + 1) ^ 2 := by rfl
 
 /-- Nonnegativity of the moving average sequence whenever `ζ ∈ [0, 1]` and `0 ≤ v₀`. -/
 theorem emaSeq_nonneg {ζ v₀ : ℝ} (hζ0 : 0 ≤ ζ) (hζ1 : ζ ≤ 1) (hv₀ : 0 ≤ v₀)
@@ -188,7 +187,7 @@ noncomputable def rmspropPenalty (η v eps : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `rmspropPenalty`. -/
 theorem rmspropPenalty_def (η v eps : ℝ) :
-    rmspropPenalty η v eps = η / Real.sqrt (v + eps) := rfl
+    rmspropPenalty η v eps = η / Real.sqrt (v + eps) := by rfl
 
 /-- Strict positivity of `rmspropPenalty` when `0 < η`, `0 ≤ v`, and `0 < eps`. -/
 theorem rmspropPenalty_pos {η v eps : ℝ} (hη : 0 < η) (hv : 0 ≤ v) (heps : 0 < eps) :
@@ -304,23 +303,23 @@ def mpuMu {E ι : Type*} (C : ι → E → ℝ) (step : E → (ι → ℝ) → �
 
 @[simp, grind =]
 theorem mpuMu_zero {E ι : Type*} (C : ι → E → ℝ) (step : E → (ι → ℝ) → ℝ → E)
-    (θ₀ : E) (β μMax : ℝ) : mpuMu C step θ₀ β μMax 0 = 1 := rfl
+    (θ₀ : E) (β μMax : ℝ) : mpuMu C step θ₀ β μMax 0 = 1 := by rfl
 
 @[simp, grind =]
 theorem mpuMu_succ {E ι : Type*} (C : ι → E → ℝ) (step : E → (ι → ℝ) → ℝ → E)
     (θ₀ : E) (β μMax : ℝ) (e : ℕ) :
-    mpuMu C step θ₀ β μMax (e + 1) = min (β * mpuMu C step θ₀ β μMax e) μMax := rfl
+    mpuMu C step θ₀ β μMax (e + 1) = min (β * mpuMu C step θ₀ β μMax e) μMax := by rfl
 
 @[simp, grind =]
 theorem mpuLambda_zero {E ι : Type*} (C : ι → E → ℝ) (step : E → (ι → ℝ) → ℝ → E)
-    (θ₀ : E) (β μMax : ℝ) : mpuLambda C step θ₀ β μMax 0 = fun _ ↦ 1 := rfl
+    (θ₀ : E) (β μMax : ℝ) : mpuLambda C step θ₀ β μMax 0 = fun _ ↦ 1 := by rfl
 
 @[simp, grind =]
 theorem mpuLambda_succ {E ι : Type*} (C : ι → E → ℝ) (step : E → (ι → ℝ) → ℝ → E)
     (θ₀ : E) (β μMax : ℝ) (e : ℕ) (i : ι) :
     mpuLambda C step θ₀ β μMax (e + 1) i =
       mpuLambda C step θ₀ β μMax e i +
-        mpuMu C step θ₀ β μMax e * C i (mpuTheta C step θ₀ β μMax (e + 1)) := rfl
+        mpuMu C step θ₀ β μMax e * C i (mpuTheta C step θ₀ β μMax (e + 1)) := by rfl
 
 /-- After epoch 0, the MPU penalty parameter is always capped by `μMax`. -/
 theorem mpuMu_le_muMax {E ι : Type*} (C : ι → E → ℝ) (step : E → (ι → ℝ) → ℝ → E)
@@ -392,7 +391,7 @@ noncomputable def cpuPrevNorm {E ι : Type*} [Fintype ι] (C : ι → E → ℝ)
 @[simp, grind =]
 theorem cpuIter_zero {E ι : Type*} [Fintype ι] (C : ι → E → ℝ) (step : E → (ι → ℝ) → ℝ → E)
     (θ₀ : E) (β μMax : ℝ) :
-    cpuIter C step θ₀ β μMax 0 = (θ₀, fun _ ↦ 1, 1, ⊤) := rfl
+    cpuIter C step θ₀ β μMax 0 = (θ₀, fun _ ↦ 1, 1, ⊤) := by rfl
 
 /-- At the first epoch (`e = 1`), since $\mathcal{P}^0 = \infty$, CPU always takes the dual-update
 branch, leaving $\mu^1 = 1$. -/
@@ -448,34 +447,35 @@ section CAPUAlgorithm
 noncomputable def capuDefaultZeta : ℝ := 99 / 100
 
 /-- Definitional unfolding of `capuDefaultZeta`. -/
-theorem capuDefaultZeta_def : capuDefaultZeta = 99 / 100 := rfl
+theorem capuDefaultZeta_def : capuDefaultZeta = 99 / 100 := by rfl
 
 /-- Default conditional loss-ratio threshold in CAPU (`ω_t = 0.999`). -/
 noncomputable def capuDefaultOmegaT : ℝ := 999 / 1000
 
 /-- Definitional unfolding of `capuDefaultOmegaT`. -/
-theorem capuDefaultOmegaT_def : capuDefaultOmegaT = 999 / 1000 := rfl
+theorem capuDefaultOmegaT_def : capuDefaultOmegaT = 999 / 1000 := by rfl
 
 /-- Default numerical stability constant in CAPU (`ε = 10^{-16}`). -/
 noncomputable def capuDefaultEps : ℝ := (10 : ℝ) ^ (-16 : ℤ)
 
 /-- Definitional unfolding of `capuDefaultEps`. -/
-theorem capuDefaultEps_def : capuDefaultEps = (10 : ℝ) ^ (-16 : ℤ) := rfl
+theorem capuDefaultEps_def : capuDefaultEps = (10 : ℝ) ^ (-16 : ℤ) := by rfl
 
 /-- Conditional update trigger for CAPU: given previous augmented loss `Lprev : WithTop ℝ`
 (initialized to `∞ = ⊤`) and current finite augmented loss `Lcur : ℝ`, returns `False` at epoch 1
-(`Lprev = ⊤`) and `ω_t ≤ Lcur / l` when `Lprev = (l : ℝ)`. -/
+(`Lprev = ⊤`) and `0 < l ∧ ω_t ≤ Lcur / l` when `Lprev = (l : ℝ)` (guarding division by zero
+and restricting the ratio test to the intended positive-loss regime `0 < l`). -/
 def capuTriggerCond (ωt : ℝ) (Lprev : WithTop ℝ) (Lcur : ℝ) : Prop :=
   match Lprev with
   | ⊤ => False
-  | (l : ℝ) => ωt ≤ Lcur / l
+  | (l : ℝ) => 0 < l ∧ ωt ≤ Lcur / l
 
 @[simp, grind =]
-theorem capuTriggerCond_top (ωt Lcur : ℝ) : capuTriggerCond ωt ⊤ Lcur = False := rfl
+theorem capuTriggerCond_top (ωt Lcur : ℝ) : capuTriggerCond ωt ⊤ Lcur = False := by rfl
 
 @[simp, grind =]
 theorem capuTriggerCond_coe (ωt l Lcur : ℝ) :
-    capuTriggerCond ωt (l : WithTop ℝ) Lcur = (ωt ≤ Lcur / l) := rfl
+    capuTriggerCond ωt (l : WithTop ℝ) Lcur = (0 < l ∧ ωt ≤ Lcur / l) := by rfl
 
 /-- Full coupled iterate `(θ^e, λ^e, μ^e, v̄^e, L^e)` of **CAPU**, initialized at
 `λ^0 = 1`, `μ^0 = 1`, `v̄^0 = 0`, `L^0 = ∞`. -/
@@ -540,7 +540,7 @@ variable {E ι : Type*} [Fintype ι] (J : E → ℝ) (C : ι → E → ℝ)
 variable (step : E → (ι → ℝ) → (ι → ℝ) → E) (θ₀ : E) (ζ ωt eps : ℝ) (η : ι → ℝ)
 
 @[simp, grind =]
-theorem capuTheta_zero : capuTheta J C step θ₀ ζ ωt eps η 0 = θ₀ := rfl
+theorem capuTheta_zero : capuTheta J C step θ₀ ζ ωt eps η 0 = θ₀ := by rfl
 
 @[simp, grind =]
 theorem capuTheta_succ (e : ℕ) :
@@ -551,16 +551,16 @@ theorem capuTheta_succ (e : ℕ) :
   split_ifs <;> rfl
 
 @[simp, grind =]
-theorem capuLambda_zero (i : ι) : capuLambda J C step θ₀ ζ ωt eps η 0 i = 1 := rfl
+theorem capuLambda_zero (i : ι) : capuLambda J C step θ₀ ζ ωt eps η 0 i = 1 := by rfl
 
 @[simp, grind =]
-theorem capuMu_zero (i : ι) : capuMu J C step θ₀ ζ ωt eps η 0 i = 1 := rfl
+theorem capuMu_zero (i : ι) : capuMu J C step θ₀ ζ ωt eps η 0 i = 1 := by rfl
 
 @[simp, grind =]
-theorem capuV_zero (i : ι) : capuV J C step θ₀ ζ ωt eps η 0 i = 0 := rfl
+theorem capuV_zero (i : ι) : capuV J C step θ₀ ζ ωt eps η 0 i = 0 := by rfl
 
 @[simp, grind =]
-theorem capuPrevLoss_zero : capuPrevLoss J C step θ₀ ζ ωt eps η 0 = ⊤ := rfl
+theorem capuPrevLoss_zero : capuPrevLoss J C step θ₀ ζ ωt eps η 0 = ⊤ := by rfl
 
 @[simp, grind =]
 theorem capuV_succ (e : ℕ) (i : ι) :
@@ -594,15 +594,17 @@ theorem capuTriggered_zero : ¬ capuTriggered J C step θ₀ ζ ωt eps η 0 := 
   exact not_false
 
 /-- Characterization of the CAPU conditional update trigger at step `e + 1`:
-`capuTriggered ... (e + 1)` holds iff the loss ratio $\mathcal{L}^{e+2} / \mathcal{L}^{e+1}$ is
-at least `ωt`. -/
+`capuTriggered ... (e + 1)` holds iff the previous loss $\mathcal{L}^{e+1}$ is strictly positive
+and the loss ratio $\mathcal{L}^{e+2} / \mathcal{L}^{e+1}$ is at least `ωt`. -/
 theorem capuTriggered_succ (e : ℕ) :
     capuTriggered J C step θ₀ ζ ωt eps η (e + 1) ↔
-      ωt ≤ heteroAugLagrangian J C (capuTheta J C step θ₀ ζ ωt eps η (e + 2))
-          (capuLambda J C step θ₀ ζ ωt eps η (e + 1))
-          (capuMu J C step θ₀ ζ ωt eps η (e + 1)) /
-        heteroAugLagrangian J C (capuTheta J C step θ₀ ζ ωt eps η (e + 1))
-          (capuLambda J C step θ₀ ζ ωt eps η e) (capuMu J C step θ₀ ζ ωt eps η e) := by
+      0 < heteroAugLagrangian J C (capuTheta J C step θ₀ ζ ωt eps η (e + 1))
+          (capuLambda J C step θ₀ ζ ωt eps η e) (capuMu J C step θ₀ ζ ωt eps η e) ∧
+        ωt ≤ heteroAugLagrangian J C (capuTheta J C step θ₀ ζ ωt eps η (e + 2))
+            (capuLambda J C step θ₀ ζ ωt eps η (e + 1))
+            (capuMu J C step θ₀ ζ ωt eps η (e + 1)) /
+          heteroAugLagrangian J C (capuTheta J C step θ₀ ζ ωt eps η (e + 1))
+            (capuLambda J C step θ₀ ζ ωt eps η e) (capuMu J C step θ₀ ζ ωt eps η e) := by
   dsimp only [capuTriggered]
   rw [capuPrevLoss_succ, capuTriggerCond_coe, ← capuTheta_succ J C step θ₀ ζ ωt eps η (e + 1)]
 

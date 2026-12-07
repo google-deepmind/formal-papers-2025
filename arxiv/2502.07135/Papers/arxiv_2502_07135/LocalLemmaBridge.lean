@@ -37,9 +37,9 @@ axioms only.
   `bernoulliHomMeasure_real_falseCount_ge_le`, `bernoulliHomMeasure_mgf_trueCount`,
   `bernoulliHomMeasure_real_trueCount_ge_le`
 
-## Source correspondence & errata
+## Source correspondence
 
-- `arxiv_sub3.tex`: `§2.2`. Source discrepancies: None.
+- `arxiv_sub3.tex`: `§2.2`.
 -/
 
 public section

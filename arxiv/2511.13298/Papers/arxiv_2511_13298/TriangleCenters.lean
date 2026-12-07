@@ -9,7 +9,10 @@ https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathemati
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
 See README.md. -/
 
-public import Papers.arxiv_2511_13298.MainTheorem
+public import Papers.arxiv_2511_13298.Defs
+public import Papers.arxiv_2511_13298.BarycentricTools
+import Papers.arxiv_2511_13298.ProjectivePrelims
+import Papers.arxiv_2511_13298.MainTheorem
 
 /-!
 # Encyclopedia of Triangle Centers, Shinagawa Coefficients & Explicit Conic Equation
@@ -325,7 +328,7 @@ end ShinagawaConnection
 section ExplicitPhiEquation
 
 /-- Homogeneous barycentric quadratic form of $\Phi(u, v)$ in the affine frame of $\triangle ABC$
-(Equation `\eqref{eq:conic_final}` of `arXiv:2511.13298v1`):
+(Equation (3.7) of `arXiv:2511.13298v1`):
 $$\sum_{\mathrm{cyc}} \frac{c^2 r x y}{u S^2 + v S_A S_B}
   \left(\frac{b^2 p}{u S^2 + v S_A S_C} - \frac{a^2 q}{u S^2 + v S_B S_C}\right).$$ -/
 noncomputable def eightPointConicPhiForm (a b c u v p q r x y z : ℝ) : ℝ :=
@@ -384,7 +387,7 @@ noncomputable def eightPointConicPhiMatrix (A B C D : P2) (u v : ℝ) : M3 :=
     (eightPointConicPhiBaryMatrix (dist B C) (dist C A) (dist A B) u v (w 0) (w 1) (w 2))
 
 /-- **Proposition 3.9**: In the affine frame of $\triangle ABC$,
-the explicit conic $\Phi(u, v)$ defined by Equation `\eqref{eq:conic_final}` is a nonzero
+the explicit conic $\Phi(u, v)$ defined by Equation (3.7) is a nonzero
 conic whose barycentric equation is `eightPointConicPhiForm = 0` and which passes through all
 eight points $A, B, C, D, Y_A, Y_B, Y_C, Y_D$. -/
 theorem eight_points_on_eightPointConicPhi
@@ -399,13 +402,13 @@ theorem eight_points_on_eightPointConicPhi
     (hXD_circ : dist (shinagawaCenter A B C u v) O ≠ R) :
     let Φ := eightPointConicPhiMatrix A B C D u v
     let hABC := h.affineIndependent_ABC
-    let p := baryToProj hABC D 0
-    let q := baryToProj hABC D 1
-    let r := baryToProj hABC D 2
+    let p := orthBaryCoord hABC 0 D
+    let q := orthBaryCoord hABC 1 D
+    let r := orthBaryCoord hABC 2 D
     Φ.IsSymm ∧ Φ ≠ 0 ∧
     (∀ X : P2, IsAffineOnConic Φ X ↔
       eightPointConicPhiForm (dist B C) (dist C A) (dist A B) u v p q r
-        (baryToProj hABC X 0) (baryToProj hABC X 1) (baryToProj hABC X 2) = 0) ∧
+        (orthBaryCoord hABC 0 X) (orthBaryCoord hABC 1 X) (orthBaryCoord hABC 2 X) = 0) ∧
     IsAffineOnConic Φ A ∧ IsAffineOnConic Φ B ∧ IsAffineOnConic Φ C ∧ IsAffineOnConic Φ D ∧
     IsAffineOnConic Φ (isogonalConjugate h.affineIndependent_BCD (shinagawaCenter B C D u v)) ∧
     IsAffineOnConic Φ (isogonalConjugate h.affineIndependent_ACD (shinagawaCenter A C D u v)) ∧
@@ -414,7 +417,6 @@ theorem eight_points_on_eightPointConicPhi
   intro Φ hABC p q r
   have hw_eq : (projToBaryMatrix A B C).mulVec (affineToProj D) = ![p, q, r] := by
     rw [projToBaryMatrix_mulVec_affineToProj hABC D]
-    ext i; fin_cases i <;> simp [p, q, r, baryToProj_apply]
   have hΦ_eq : Φ = baryConicToCartesianMatrix A B C
       (eightPointConicPhiBaryMatrix (dist B C) (dist C A) (dist A B) u v p q r) := by
     change baryConicToCartesianMatrix A B C (eightPointConicPhiBaryMatrix (dist B C) (dist C A)
@@ -423,19 +425,15 @@ theorem eight_points_on_eightPointConicPhi
       ((projToBaryMatrix A B C).mulVec (affineToProj D) 2)) = _
     rw [hw_eq]; rfl
   have hD_sides : p ≠ 0 ∧ q ≠ 0 ∧ r ≠ 0 := by
-    have hside : ∀ i : Fin 3, baryToProj hABC D i ≠ 0 := by
+    have hside : ∀ i : Fin 3, orthBaryCoord hABC i D ≠ 0 := by
       intro i hi
-      have hsum : baryToProj hABC D 0 + baryToProj hABC D 1 + baryToProj hABC D 2 = 1 := by
-        simpa only [Fin.sum_univ_three, add_assoc] using sum_baryToProj hABC D
-      have hsum' :
-          orthBaryCoord hABC 0 D + orthBaryCoord hABC 1 D + orthBaryCoord hABC 2 D = 1 := by
-        simpa only [baryToProj_apply] using hsum
-      have hD_lin : D = baryToProj hABC D 0 • A + baryToProj hABC D 1 • B +
-          baryToProj hABC D 2 • C := by
+      have hsum : orthBaryCoord hABC 0 D + orthBaryCoord hABC 1 D + orthBaryCoord hABC 2 D = 1 := by
+        simpa only [Fin.sum_univ_three, add_assoc] using sum_orthBaryCoord hABC D
+      have hD_lin : D = orthBaryCoord hABC 0 D • A + orthBaryCoord hABC 1 D • B +
+          orthBaryCoord hABC 2 D • C := by
         nth_rw 1 [(baryPoint_orthBaryCoord_eq_self hABC D).symm]
-        rw [baryPoint_eq_linear_combination A B C (hsum' ▸ one_ne_zero), hsum', inv_one,
+        rw [baryPoint_eq_linear_combination A B C (hsum ▸ one_ne_zero), hsum, inv_one,
           one_mul, one_mul, one_mul]
-        simp only [baryToProj_apply]
       have hnot_col (U V : P2) (t : ℝ) (hD_eq : D = (1 - t) • U + t • V)
           (hUVD : AffineIndependent ℝ ![U, V, D]) : False := by
         have hmem : D ∈ affineSpan ℝ ({U, V} : Set P2) := by
@@ -446,14 +444,17 @@ theorem eight_points_on_eightPointConicPhi
           ext x; simp only [Set.mem_insert_iff, Set.mem_singleton_iff]; tauto] at hnc
         exact hnc ((collinear_insert_iff_of_mem_affineSpan hmem).mpr (collinear_pair ℝ U V))
       fin_cases i <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk] at hi
-      · refine hnot_col B C (baryToProj hABC D 2) ?_ h.affineIndependent_BCD
-        rw [hi, show baryToProj hABC D 1 = 1 - baryToProj hABC D 2 by linarith [hi, hsum]] at hD_lin
+      · refine hnot_col B C (orthBaryCoord hABC 2 D) ?_ h.affineIndependent_BCD
+        rw [hi, show orthBaryCoord hABC 1 D = 1 - orthBaryCoord hABC 2 D by
+          linarith [hi, hsum]] at hD_lin
         nth_rw 1 [hD_lin]; module
-      · refine hnot_col A C (baryToProj hABC D 2) ?_ h.affineIndependent_ACD
-        rw [hi, show baryToProj hABC D 0 = 1 - baryToProj hABC D 2 by linarith [hi, hsum]] at hD_lin
+      · refine hnot_col A C (orthBaryCoord hABC 2 D) ?_ h.affineIndependent_ACD
+        rw [hi, show orthBaryCoord hABC 0 D = 1 - orthBaryCoord hABC 2 D by
+          linarith [hi, hsum]] at hD_lin
         nth_rw 1 [hD_lin]; module
-      · refine hnot_col A B (baryToProj hABC D 1) ?_ h.affineIndependent_ABD
-        rw [hi, show baryToProj hABC D 0 = 1 - baryToProj hABC D 1 by linarith [hi, hsum]] at hD_lin
+      · refine hnot_col A B (orthBaryCoord hABC 1 D) ?_ h.affineIndependent_ABD
+        rw [hi, show orthBaryCoord hABC 0 D = 1 - orthBaryCoord hABC 1 D by
+          linarith [hi, hsum]] at hD_lin
         nth_rw 1 [hD_lin]; module
     exact ⟨hside 0, hside 1, hside 2⟩
   have ha_ne : dist B C ≠ 0 := dist_ne_zero.mpr (isCyclicQuad_iff.mp h).2.2.2.2.2.2.2.2.1
@@ -498,7 +499,8 @@ theorem eight_points_on_eightPointConicPhi
   have hnp : ¬(q * qa = p * qb ∧ r * qb = q * qc ∧ p * qc = r * qa) := by
     rintro ⟨h01, h12, h02⟩
     have hsumD : p + q + r = 1 := by
-      dsimp only [p, q, r]; simpa only [Fin.sum_univ_three, add_assoc] using sum_baryToProj hABC D
+      dsimp only [p, q, r]
+      simpa only [Fin.sum_univ_three, add_assoc] using sum_orthBaryCoord hABC D
     have hqa_eq : qa = (qa + qb + qc) * p := by
       have h1 : qa * (p + q + r) = (qa + qb + qc) * p := by linear_combination h01 - h02
       rwa [hsumD, mul_one] at h1
@@ -513,7 +515,7 @@ theorem eight_points_on_eightPointConicPhi
             (baryPoint_smul A B C hqsum p q r)))
     have hYD_is_D : isogonalConjugate hABC (shinagawaCenter A B C u v) = D := by
       rw [hYD_eq, h1]
-      dsimp only [p, q, r]; simp only [baryToProj_apply]
+      dsimp only [p, q, r]
       exact baryPoint_orthBaryCoord_eq_self hABC D
     rcases isCyclicQuad_iff.mp h with ⟨_, hA, hB, hC, hD, _, _, hAD, _, hBD, hCD⟩
     exact isogonalConjugate_ne_circumcircle_pt hA hB hC hD hABC hXD_circ
@@ -527,12 +529,11 @@ theorem eight_points_on_eightPointConicPhi
     rw [hΦ_eq]; exact (baryConicToCartesianMatrix_ne_zero_iff hABC _).mpr hMb_ne
   have hΦ_iff : ∀ X : P2, IsAffineOnConic Φ X ↔
       eightPointConicPhiForm (dist B C) (dist C A) (dist A B) u v p q r
-        (baryToProj hABC X 0) (baryToProj hABC X 1) (baryToProj hABC X 2) = 0 := by
+        (orthBaryCoord hABC 0 X) (orthBaryCoord hABC 1 X) (orthBaryCoord hABC 2 X) = 0 := by
     intro X
     rw [hΦ_eq, isAffineOnConic_iff, isOnConic_baryConicToCartesianMatrix_iff hABC,
       eightPointConicPhiBaryMatrix, isOnConic_fivePointCircumconicMatrix_iff,
       eightPointConicPhiForm_eq_neg_fivePointCircumconicForm, neg_eq_zero]
-    simp only [baryToProj_apply]
   obtain ⟨M, hMsym, hMne, hMA, hMB, hMC, hMD, hMYA, hMYB, hMYC, hMYD⟩ :=
     eight_point_conic_shinagawa h huv hXA_circ hXB_circ hXC_circ hXD_circ
   rcases isCyclicQuad_iff.mp h with ⟨_, hA, hB, hC, hD, _, _, hAD, _, hBD, hCD⟩
@@ -547,20 +548,21 @@ theorem eight_points_on_eightPointConicPhi
     · simp only [Fin.reduceFinMk, baryWeights_two]; exact mul_ne_zero (inv_ne_zero hqsum) hqc
   have hΦA : IsAffineOnConic Φ A := (hΦ_iff A).mpr (by
     rw [eightPointConicPhiForm_eq_neg_fivePointCircumconicForm, fivePointCircumconicForm_apply]
-    simp [baryToProj_apply])
+    simp)
   have hΦB : IsAffineOnConic Φ B := (hΦ_iff B).mpr (by
     rw [eightPointConicPhiForm_eq_neg_fivePointCircumconicForm, fivePointCircumconicForm_apply]
-    simp [baryToProj_apply])
+    simp)
   have hΦC : IsAffineOnConic Φ C := (hΦ_iff C).mpr (by
     rw [eightPointConicPhiForm_eq_neg_fivePointCircumconicForm, fivePointCircumconicForm_apply]
-    simp [baryToProj_apply])
+    simp)
   have hΦD : IsAffineOnConic Φ D := (hΦ_iff D).mpr (by
     rw [eightPointConicPhiForm_eq_neg_fivePointCircumconicForm, fivePointCircumconicForm_apply]
     ring)
   have hΦYD : IsAffineOnConic Φ (isogonalConjugate hABC (shinagawaCenter A B C u v)) :=
     (hΦ_iff _).mpr (by
-      rw [eightPointConicPhiForm_eq_neg_fivePointCircumconicForm, fivePointCircumconicForm_apply,
-        hYD_bary, baryWeights_zero, baryWeights_one, baryWeights_two]; ring)
+      rw [eightPointConicPhiForm_eq_neg_fivePointCircumconicForm, fivePointCircumconicForm_apply]
+      simp only [← baryToProj_apply, hYD_bary, baryWeights_zero, baryWeights_one,
+        baryWeights_two]; ring)
   have htransfer (Q : P2) (hMQ : IsAffineOnConic M Q) : IsAffineOnConic Φ Q :=
     isAffineOnConic_sixth_of_five_points h hQD_sides hYD_ne_D hΦ_sym hMsym hMne
       hΦA hΦB hΦC hΦD hΦYD hMA hMB hMC hMD hMYD hMQ

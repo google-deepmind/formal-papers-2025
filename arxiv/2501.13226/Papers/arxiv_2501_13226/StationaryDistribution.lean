@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Saad Kriouile, Mohamad Assaad, and Touraj Soleymani, "Semantics of Instability in Networked
-Control", arXiv:2501.13226 (v1), https://arxiv.org/abs/2501.13226. Original paper copyright (c)
+Control", arXiv:2501.13226 (v2), https://arxiv.org/abs/2501.13226. Original paper copyright (c)
 2025 Saad Kriouile, Mohamad Assaad, and Touraj Soleymani, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -15,7 +15,7 @@ public import Papers.arxiv_2501_13226.TrajectoryObjective
 # Induced DTMC Parameters and Stationary Distribution (Proposition 1)
 
 This module formalizes Section III.B.1 (line 361) and Proposition 1 (Eqs. (7)–(9)) of Kriouile,
-Assaad, and Soleymani (`arXiv:2501.13226v1`):
+Assaad, and Soleymani (`arXiv:2501.13226v2`):
 
 * The six one-step DTMC increment parameters `dtmcA`, `dtmcB`, `dtmcC`, `dtmcD`, `dtmcE`, `dtmcF`
   under a multi-threshold policy `(n₁, n₂)`, together with `dtmcFPaper` recording the literal
@@ -41,7 +41,7 @@ Assaad, and Soleymani (`arXiv:2501.13226v1`):
 
 ## Source correspondence
 
-`arXiv:2501.13226v1` (`main_appendix_conf.tex`), Section III.B.1 (line 361) and Proposition 1
+`arXiv:2501.13226v2` (`main_appendix_conf.tex`), Section III.B.1 (line 361) and Proposition 1
 (Eqs. (7)–(9), lines 362–415).
 
 ## Formalization notes

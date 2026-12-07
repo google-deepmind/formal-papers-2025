@@ -1,10 +1,12 @@
 # On the Stability of the Penalty Function for a Nearest-Neighbor $\mathbb{Z}^2$ Subshift of Finite Type with the Single-Site Fillability
 
-Lean 4 formalization of Chihiro Oguri and Mao Shinoda, *"On the stability of the penalty function for a nearest-neighbor $\mathbb{Z}^2$ subshift of finite type with the single-site fillability"* (arXiv metadata title: *"On the stability of the penalty function for the $\mathbb{Z}^2$-hard square shift"*, `arXiv:2503.06958v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2503_06958`.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Chihiro Oguri and Mao Shinoda, *"On the stability of the penalty function for a nearest-neighbor $\mathbb{Z}^2$ subshift of finite type with the single-site fillability"* (arXiv metadata title: *"On the stability of the penalty function for the $\mathbb{Z}^2$-hard square shift"*, `arXiv:2503.06958v3`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2503_06958`.
 
 ## Formalization Notes
 
-All entries below refer to the compiled LaTeX source `2507_DS_stability.tex` of `arXiv:2503.06958v1` (Chihiro Oguri and Mao Shinoda). Both items are minor statement-level omissions in preparatory lemmas that are cleanly repaired without affecting any downstream proof or Theorem 1.
+All entries below refer to the compiled LaTeX source `2507_DS_stability.tex` of `arXiv:2503.06958v3` (Chihiro Oguri and Mao Shinoda). Both items are minor statement-level omissions in preparatory lemmas that are cleanly repaired without affecting any downstream proof or Theorem 1.
 
 ### 1. Lemma 3.1 (`\label{lemma:Lip_bound}`, `2507_DS_stability.tex:338-346`)
 
@@ -25,14 +27,14 @@ All entries below refer to the compiled LaTeX source `2507_DS_stability.tex` of 
 - **Title**: *On the stability of the penalty function for the $\mathbb{Z}^2$-hard square shift*
 - **Author(s)**: Chihiro Oguri, Mao Shinoda
 - **Copyright**: Copyright © 2025 Chihiro Oguri, Mao Shinoda (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.06958 (`arXiv:2503.06958v1`); arXiv math.DS (2025)
+- **Source**: https://arxiv.org/abs/2503.06958 (`arXiv:2503.06958v3`); arXiv math.DS (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All definitions, examples, lemmas, intermediate estimates, and Theorem 1 of `arXiv:2503.06958v1` are formalized in `Papers/arxiv_2503_06958/` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems or conjecture hypotheses. Two minor statement-level omissions in preparatory Lemmas 3.1 and 3.2 are documented with compiling counterexample theorems and adjusted formulations in `## Formalization Notes`; all downstream Section 3 estimates and Theorem 1 hold unconditionally as stated.
+All definitions, examples, lemmas, intermediate estimates, and Theorem 1 of `arXiv:2503.06958v3` are formalized in `Papers/arxiv_2503_06958/` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems or conjecture hypotheses. Two minor statement-level omissions in preparatory Lemmas 3.1 and 3.2 are documented with compiling counterexample theorems and adjusted formulations in `## Formalization Notes`; all downstream Section 3 estimates and Theorem 1 hold unconditionally as stated.
 
 ## Module Structure
 

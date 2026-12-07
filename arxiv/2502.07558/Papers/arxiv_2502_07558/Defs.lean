@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Savostianov, Michael T. Schaub,
    Nicola Guglielmi, Francesco Tudisco, "Efficient Sparsification of Simplicial Complexes via
-   Local Densities of States", arXiv:2502.07558 (v1), https://arxiv.org/abs/2502.07558. Original
+   Local Densities of States", arXiv:2502.07558 (v2), https://arxiv.org/abs/2502.07558. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.LinearAlgebra.Trace.Idempotent
 # Core Definitions: Weighted Simplicial Hodge Laplacians, GER, and Local Densities of States
 
 Foundational definitions, operator identities, and concrete complex witnesses for the formalization
-of `arXiv:2502.07558v1` (Savostianov, Schaub, Guglielmi, Tudisco, *Efficient Sparsification of
+of `arXiv:2502.07558v2` (Savostianov, Schaub, Guglielmi, Tudisco, *Efficient Sparsification of
 Simplicial Complexes via Local Densities of States*):
 
 1. **Loewner order & spectral $\varepsilon$-closeness** (Section 2.1): canonical `MatrixOrder` `≤`

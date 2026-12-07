@@ -1,18 +1,20 @@
 # Formalization of *The three kinds of three-qubit entanglement*
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *The three kinds of three-qubit entanglement*
 - **Author(s)**: Szilárd Szalay
 - **Copyright**: Copyright © 2026 Szilárd Szalay (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.07617 (`arXiv:2511.07617v1`); DOI: https://doi.org/10.22331/q-2026-10-22-2242; Quantum 10, 2242 (2026)
+- **Source**: https://arxiv.org/abs/2511.07617 (`arXiv:2511.07617v3`); DOI: https://doi.org/10.22331/q-2026-10-22-2242; Quantum 10, 2242 (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This directory contains a complete, `sorry`-free Lean 4 formalization of Szilárd Szalay, *The three kinds of three-qubit entanglement* (`arXiv:2511.07617v1`, Quantum 10, 2242 (2026)). All declarations live in `namespace Papers.arxiv_2511_07617` and are exported through `Papers/arxiv_2511_07617.lean`.
+This directory contains a complete, `sorry`-free Lean 4 formalization of Szilárd Szalay, *The three kinds of three-qubit entanglement* (`arXiv:2511.07617v3`, Quantum 10, 2242 (2026)). All declarations live in `namespace Papers.arxiv_2511_07617` and are exported through `Papers/arxiv_2511_07617.lean`.
 
 The formalization uses canonical Hilbert-space and quantum-information carriers:
 - Three-qubit state space `ThreeQubitVec := EuclideanSpace ℂ (Fin 3 → Fin 2)` (with unitary equivalence `qubitSpaceEquiv` to `QuantumInformation.QubitSpace 3`), normalized states `QuantumInformation.IsNormalizedState ψ`, pure density matrix `Matrix.pureStateDensity ψ`, and reduced density operators `Matrix.marginal a (densityOp ψ)` and `(Matrix.sitePerm a (densityOp ψ)).partialTraceRight`.
@@ -66,14 +68,14 @@ The formalization uses canonical Hilbert-space and quantum-information carriers:
 
 ## Formalization Notes
 
-Two minor source-text inaccuracies were encountered in `3qbW.tex` (`arXiv:2511.07617v1`); both are strictly localized, easily repaired, and leave all main results of the paper intact:
+Two minor source-text inaccuracies were encountered in `3qbW.tex` (`arXiv:2511.07617v3`); both are strictly localized, easily repaired, and leave all main results of the paper intact:
 
-1. **Factor of $4$ vs. $16$ in $\tau^2$ in terms of $I_5$ (`3qbW.tex:543`, `\eqref{eq:invsbyI}`, `arXiv:2511.07617v1`)**:
+1. **Factor of $4$ vs. $16$ in $\tau^2$ in terms of $I_5$ (`3qbW.tex:543`, `\eqref{eq:invsbyI}`, `arXiv:2511.07617v3`)**:
    - The paper defines $\tau(\psi) := 2|q(\psi)| = 4|\mathrm{Det}(\psi)|$ (`3qbW.tex:402`) and $I_5(\psi) := |\mathrm{Det}(\psi)|^2$ (`3qbW.tex:516`), but writes $\tau^2 = 4 I_5$ in `\eqref{eq:invsbyI}` (`3qbW.tex:543`). Since $(4|\mathrm{Det}(\psi)|)^2 = 16|\mathrm{Det}(\psi)|^2$, the exact identity is $\tau(\psi)^2 = 16 I_5(\psi)$.
    - **Counterexample**: `Papers.arxiv_2511_07617.threeTangle_sq_ne_four_invI₅_psiGHZ` (and `exists_norm_one_threeTangle_sq_ne_four_invI₅` in `ReducedInvariants.lean`), evaluating on the normalized GHZ state $|\psi_{\mathrm{GHZ}}\rangle$ where $\tau^2 = 1$ while $4 I_5 = 1/4$.
    - **Repair**: `Papers.arxiv_2511_07617.threeTangle_sq_eq_invs` proves $\tau(\psi)^2 = 16 I_5(\psi)$ for all $\psi \in \mathcal{H}_1 \otimes \mathcal{H}_2 \otimes \mathcal{H}_3$.
 
-2. **Degenerate zero-concurrence branch in equal-concurrence equivalence (`3qbW.tex:1222`, `arXiv:2511.07617v1`)**:
+2. **Degenerate zero-concurrence branch in equal-concurrence equivalence (`3qbW.tex:1222`, `arXiv:2511.07617v3`)**:
    - For normalized Acín canonical states with $\eta_4 = 0$, the paper writes that the three squared concurrences $c_{1|23}^2 = 4\eta_0(\eta_2+\eta_3)$, $c_{2|13}^2 = 4\eta_3(\eta_0+\eta_2)$, and $c_{3|12}^2 = 4\eta_2(\eta_0+\eta_3)$ take the same value "if and only if $\eta_0 = \eta_2 = \eta_3 \le 1/3$." As written, this omits the degenerate triseparable branch where at least two of $\{\eta_0, \eta_2, \eta_3\}$ vanish and all three concurrences equal $0$ (for example, $\eta = (1, 0, 0, 0, 0)$, corresponding to $|000\rangle$).
    - **Counterexample**: `Papers.arxiv_2511_07617.not_canonical_equal_concurrences_iff_eta_eq` (`Maximizations.lean`).
    - **Sharp repair & downstream results**: `Papers.arxiv_2511_07617.canonical_equal_concurrences_iff` establishes the exact equivalence (either $\eta_0 = \eta_2 = \eta_3 \le 1/3$ or at least two of $\eta_0, \eta_2, \eta_3$ vanish), `canonical_equal_concurrences_of_pos_iff` recovers the original equivalence under $c_{1|23}(\psi_{\mathrm{C}}) > 0$, and all downstream maximization claims (`simultaneous_concurrence_le_of_threeTangle_eq_zero`, `not_all_concurrence_eq_one_of_threeTangle_eq_zero`, `simultaneous_concurrence_eq_max_iff`) are proved in full generality.

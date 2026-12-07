@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kanata Oowada, Hideaki Iiduka, "Faster
    Convergence of Riemannian Stochastic Gradient Descent with Increasing Batch Size",
-   arXiv:2501.18164 (v1), https://arxiv.org/abs/2501.18164. Original paper copyright (c) 2025
+   arXiv:2501.18164 (v6), https://arxiv.org/abs/2501.18164. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 Formalization of all constant, decaying, and warm-up learning-rate schedules (equations (1)–(4) and
 (7)–(8) in Section 3) and all learning-rate summation bounds from Appendix D.2, D.4, and D.5 of
 Kanata Oowada and Hideaki Iiduka, *Faster Convergence of Riemannian Stochastic Gradient Descent
-with Increasing Batch Size*, `arXiv:2501.18164v1`, proved under standard Lean axioms:
+with Increasing Batch Size*, `arXiv:2501.18164v6`, proved under standard Lean axioms:
 
 1. **Constant and decaying learning-rate schedules (1)–(4)**:
    * `constLR` (eq. (1)): $\eta_t = \eta_{\max}$.
@@ -86,7 +86,7 @@ with Increasing Batch Size*, `arXiv:2501.18164v1`, proved under standard Lean ax
 
 ## Formalization notes
 
-* In Appendix D.2 (`arXiv:2501.18164v1`, `main.tex:767–768`), the intermediate
+* In Appendix D.2 (`arXiv:2501.18164v6`, `main.tex:767–768`), the intermediate
   display for $\sum_{t=0}^{T-1} \eta_t^2$ under polynomial decay writes $\eta_{\min} T$ for the
   constant-squared term instead of $\eta_{\min}^2 T$ (disproved under strict
   $0 < \eta_{\min} < \eta_{\max}$ in `appendixD2_polyDecayLR_sq_sum_counterexample`); both the

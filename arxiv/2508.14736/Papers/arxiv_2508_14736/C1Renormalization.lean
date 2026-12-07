@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 This module formalizes the abstract nonlinear modulus renormalization core, the $C^1$
 free-boundary renormalization sequence, the uniform-in-normalization potential majorant, and the
 Alt--Phillips Hölder specialization from Section 5 of *Borderline regularity in singular free
-boundary problems* (`arXiv:2508.14736v2`, `ASTU4-FINAL.tex`), under standard Lean axioms.
+boundary problems* (`arXiv:2508.14736v1`, `ASTU4-FINAL.tex`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ boundary problems* (`arXiv:2508.14736v2`, `ASTU4-FINAL.tex`), under standard Lea
 
 ## Source correspondence
 
-Corresponds to Section 5 of `ASTU4-FINAL.tex` (`arXiv:2508.14736v2`):
+Corresponds to Section 5 of `ASTU4-FINAL.tex` (`arXiv:2508.14736v1`):
 * Theorem 5.1 (`\label{C1 regularity at free boundary}`): `c1RenormFactors`, `c1RenormProd`,
   `c1Modulus`, `c1UniformPotential`, `tendsto_c1RenormProd_zero`, `c1RenormProd_smallness`,
   `norm_le_two_mul_norm_mul_c1Modulus_of_dyadic`.
@@ -56,7 +56,7 @@ Corresponds to Section 5 of `ASTU4-FINAL.tex` (`arXiv:2508.14736v2`):
 
 ## Formalization notes
 
-1. **Theorem 5.1 (`\label{C1 regularity at free boundary}`, `arXiv:2508.14736v2`)**:
+1. **Theorem 5.1 (`\label{C1 regularity at free boundary}`, `arXiv:2508.14736v1`)**:
    * (a) The proof asserts $\sigma(2^{-1}) < \sigma(1) \le \delta$ and enforces
      $\mu_{k+1} \ge \mu_k$; strict inequality fails for nondecreasing moduli constant near $1$
      (such as $\sigma(t) = \min(4 \delta t, \delta)$). Selecting `renormStep` as the infimum of
@@ -66,7 +66,7 @@ Corresponds to Section 5 of `ASTU4-FINAL.tex` (`arXiv:2508.14736v2`):
      $(2^{-1} / K)^2 \sigma(K t)$ depends on $K$; taking the supremum over
      $K \ge \sqrt{M / \delta}$ in `c1UniformPotential` produces a modulus of continuity
      independent of the solution norm.
-2. **Remark 5.1 (`\label{rem}`, `arXiv:2508.14736v2`)**: For $\sigma(t) = \delta t^\gamma$ with
+2. **Remark 5.1 (`\label{rem}`, `arXiv:2508.14736v1`)**: For $\sigma(t) = \delta t^\gamma$ with
    $0 < \gamma < 2$, the algebraic fixed-point ratio $\mu = (2^{-1})^{\gamma / (2 - \gamma)}$
    satisfies $\mu \in [2^{-1}, 1)$ if and only if $0 < \gamma \le 1$ (`c1RenormFactors_rpow_eq`);
    when $1 < \gamma$, $\mu < 2^{-1}$, so the renormalization constrained to $[2^{-1}, 1]$ instead

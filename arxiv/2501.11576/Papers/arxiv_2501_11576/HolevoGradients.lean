@@ -38,7 +38,7 @@ product channels $\mathcal{N} \otimes \mathcal{N}'$:
    - `holevoCostRGrad_snd_apply`: closed-form pure-state sphere component
      $[\mathrm{grad}\,f_{\mathcal{N}}(m)]_i = 2p_i[\mathcal{N}^\dagger(\log_2\sigma -
      \log_2\sigma_i) + D(\sigma_i \Vert \sigma)\mathbb{I}]|\psi_i\rangle$.
-2. **Classical-quantum (cq) channel simplex gradient (Corollary 1, repaired)**:
+2. **Classical-quantum (cq) channel simplex gradient (Corollary 2, repaired)**:
    - `cqQuantumChannel`: measure-and-prepare quantum channel $A \mapsto \sum_x A_{xx} \Phi(x)$
      associated to a cq channel $\Phi : \mathcal{X} \to \mathcal{D}(B)$.
    - `cqHolevoCost`, `cqHolevoRGrad`, `cqHolevoRGrad_apply`,
@@ -74,10 +74,10 @@ product channels $\mathcal{N} \otimes \mathcal{N}'$:
   - Proposition 1 (`prop:qq_de`, lines 143–152): `holevoCostRGrad`,
     `hasDerivAt_holevoCost_retract`, `holevoCostRGrad_fst_apply`,
     `holevoCostRGrad_fst_sum_eq_zero`, `holevoCostRGrad_snd_apply`.
-  - Corollary 1 (lines 238–243): `cqQuantumChannel`, `cqHolevoCost`, `cqHolevoRGrad`,
+  - Corollary 2 (lines 238–243): `cqQuantumChannel`, `cqHolevoCost`, `cqHolevoRGrad`,
     `cqHolevoRGrad_apply`, `cqHolevoRGrad_eq_holevoCostRGrad_fst`,
     `hasDerivAt_cqHolevoCost_retract`.
-  - Proposition 2 (`prop:2copy_qq_de`, lines 266–274) and stationarity remark (line 275):
+  - Proposition 3 (`prop:2copy_qq_de`, lines 266–274) and stationarity remark (line 275):
     `kronHolevoManifold`, `holevoCostRGrad_kronecker_snd_apply`,
     `norm_holevoCostRGrad_kronecker_snd_le`, `norm_holevoCostRGrad_kronecker_snd_le_two_mul`.
 
@@ -86,13 +86,15 @@ product channels $\mathcal{N} \otimes \mathcal{N}'$:
 - **Proposition 1 (`prop:qq_de`, lines 146–151)**: In `arXiv:2501.11576v1`, the simplex component
   of the Riemannian gradient is printed as
   $q_j = 1 - D(\sigma_j \Vert \sigma) + p_j(\sum_k p_k D(\sigma_k \Vert \sigma) - 1)$
-  (matching the Fisher–Rao metric rather than the Euclidean simplex metric and projection
+  (in natural-logarithm units, subtracting $p_j \sum_k p_k \partial_{p_k}\bar{f}_{\mathcal{N}}$
+  instead of the mean $\frac{1}{N}\sum_k \partial_{p_k}\bar{f}_{\mathcal{N}}$ under the Euclidean
+  simplex metric and projection
   $[\mathrm{Proj}_p(x)]_i = x_i - \frac{1}{N}\sum_j x_j$ defined in lines 124 and 133), which
-  does not sum to $0$ in general. Under the Euclidean simplex metric and projection of Eq. `(3)`,
+  does not sum to $0$ in general. Under the Euclidean simplex metric and projection of Eq. `(4)`,
   the exact simplex component is
   $[\mathrm{grad}\,f_{\mathcal{N}}(m)]_0(j) = -D(\sigma_j \Vert \sigma) +
   \frac{1}{N}\sum_{r=0}^{N-1} D(\sigma_r \Vert \sigma)$ (`holevoCostRGrad_fst_apply`).
-- **Corollary 2 (lines 238–243)**: Inherits the same Fisher–Rao simplex formula (plus a typo
+- **Corollary 2 (lines 238–243)**: Inherits the same non-tangent simplex formula (plus a typo
   $D(\rho_x \Vert \rho)$ inside the inner sum $\sum_j p_j D(\rho_x \Vert \rho)$); under the
   Euclidean simplex metric of Section III, the gradient is
   $-D(\rho_x \Vert \rho) + \frac{1}{|\mathcal{X}|}\sum_{y \in \mathcal{X}} D(\rho_y \Vert \rho)$
@@ -106,7 +108,7 @@ product channels $\mathcal{N} \otimes \mathcal{N}'$:
   line 275 (`norm_holevoCostRGrad_kronecker_snd_le_two_mul`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_11576
 
@@ -190,8 +192,10 @@ section HolevoRiemannianGradient
 smooth ambient extension `holevoCostAmbient`. -/
 theorem holevoCost_eq_holevoCostAmbient {n k : Type*} [Fintype n] [Fintype k] [DecidableEq k]
     {N : ℕ} (Φ : QuantumChannel n k) (m : HolevoManifold n N) :
-    holevoCost Φ m = holevoCostAmbient Φ m.1.1 (fun i ↦ (m.2 i).1) :=
-  (holevoCostAmbient_eq_neg_holevoChiEnsemble Φ m).symm
+    holevoCost Φ m = holevoCostAmbient Φ m.1.1 (fun i ↦ (m.2 i).1) := by
+  rw [holevoCost_def, holevoCostAmbient_def]
+  simp only [PureStateSphere.toDensityMatrix_def, map_sum,
+    RCLike.real_smul_eq_coe_smul (K := ℂ), map_smul]
 
 /-- Riemannian gradient $\mathrm{grad}\,f_{\Phi}(m)$ of the Holevo cost function at
 `m : HolevoManifold n N`, obtained by orthogonally projecting the Euclidean partial gradients
@@ -314,7 +318,10 @@ theorem holevoCostRGrad_snd_apply {n k : Type*} [Fintype n] [Fintype k] [Decidab
     relEntropy2Real (Φ (m.2 i).toDensityMatrix) (∑ r, m.1.1 r • Φ (m.2 r).toDensityMatrix)
   have hre : RCLike.re ⟪(m.2 i).1, w⟫_ℂ = -d :=
     re_inner_applyHeisenbergDual_log2Diff Φ (∑ r, m.1.1 r • Φ (m.2 r).toDensityMatrix) (m.2 i)
-  have heuc : holevoEucGradPsi Φ m.1.1 (fun j ↦ (m.2 j).1) i = (2 * c) • w := rfl
+  have heuc : holevoEucGradPsi Φ m.1.1 (fun j ↦ (m.2 j).1) i = (2 * c) • w := by
+    rw [holevoEucGradPsi_def]
+    dsimp only [c, w, σ, σ_i]
+    simp only [PureStateSphere.toDensityMatrix_def]
   change ((holevoCostRGrad Φ m).2 i).1 = (2 * c) • (w + (d : ℂ) • (m.2 i).1)
   simp only [holevoCostRGrad, holevoRGrad_def, sphereProjReal_apply, heuc,
     re_inner_real_smul_right, hre]
@@ -327,7 +334,7 @@ theorem holevoCostRGrad_snd_apply {n k : Type*} [Fintype n] [Fintype k] [Decidab
 
 end HolevoRiemannianGradient
 
-/-! ### 2. Classical-quantum (cq) channel simplex gradient (Corollary 1, repaired) -/
+/-! ### 2. Classical-quantum (cq) channel simplex gradient (Corollary 2, repaired) -/
 
 section ClassicalQuantumGradient
 
@@ -418,7 +425,7 @@ def cqHolevoRGrad {X k : Type*} [Fintype X] [Fintype k] [DecidableEq k]
   simplexProj fun idx ↦
     (Real.log 2)⁻¹ - relEntropy2Real (Φ (e idx)) (∑ r, p.1 r • Φ (e r))
 
-/-- **Corollary 1 (repaired)**: closed-form simplex Riemannian gradient of a classical-quantum
+/-- **Corollary 2 (repaired)**: closed-form simplex Riemannian gradient of a classical-quantum
 channel $\Phi : X \to \mathcal{D}(k)$ at `p : OpenSimplex (Fintype.card X)`:
 $$[\mathrm{grad}\,f_{\Phi}(p)]_x =
 -D(\Phi(e(x)) \Vert \rho) + \frac{1}{|X|} \sum_{y} D(\Phi(e(y)) \Vert \rho),$$
@@ -453,7 +460,8 @@ theorem cqHolevoRGrad_eq_holevoCostRGrad_fst {X k : Type*} [Fintype X] [Decidabl
           (CStarMatrix.pureState
             (WithLp.ofLp (PureStateSphere.basis X ((Fintype.equivFin X).symm idx)).1)) =
         Φ ((Fintype.equivFin X).symm idx) :=
-    cqQuantumChannel_basis_toDensityMatrix Φ hΦ_dm _
+    cqQuantumChannel_basis_toDensityMatrix Φ hΦ_dm _ |> fun h ↦ by
+      simpa [PureStateSphere.toDensityMatrix_def] using h
   ext idx
   simp only [cqHolevoRGrad, holevoCostRGrad, holevoRGrad_def, simplexProj_apply,
     holevoEucGradP_def, hbasis, hp, hb]
@@ -488,9 +496,12 @@ theorem hasDerivAt_cqHolevoCost_retract {X k : Type*} [Fintype X]
     dsimp only [cqHolevoCost]
     rw [map_sum]
     have hfst (idx : Fin (Fintype.card X)) :
-        (holevoRetract m (t • ξ)).1.1 idx = (simplexRetract p (t • dp)).1 idx := rfl
+        (holevoRetract m (t • ξ)).1.1 idx = (simplexRetract p (t • dp)).1 idx := by
+      rw [holevoRetract_fst]
+      rfl
     have hsnd (idx : Fin (Fintype.card X)) :
         (holevoRetract m (t • ξ)).2 idx = PureStateSphere.basis X (e idx) := by
+      rw [holevoRetract_snd]
       change sphereRetract (m.2 idx) (t • (0 : SphereTangent (m.2 idx))) = m.2 idx
       rw [smul_zero]
       exact sphereRetract_zero (m.2 idx)
@@ -506,8 +517,10 @@ theorem hasDerivAt_cqHolevoCost_retract {X k : Type*} [Fintype X]
     have hsnd :
         ∑ idx, sphereInner (ξ.2 idx) ((holevoCostRGrad Φch m).2 idx) = 0 := by
       refine Finset.sum_eq_zero fun idx _ ↦ ?_
+      rw [sphereInner_def]
       change RCLike.re ⟪(0 : EuclideanSpace ℂ X), _⟫_ℂ = 0
       simp
+    rw [holevoInner_def]
     change simplexInner dp (cqHolevoRGrad Φ p) =
       simplexInner dp (holevoCostRGrad Φch m).1 +
         ∑ idx, sphereInner (ξ.2 idx) ((holevoCostRGrad Φch m).2 idx)
@@ -529,7 +542,7 @@ def kronVec {n₁ n₂ : Type*} (u : EuclideanSpace ℂ n₁) (v : EuclideanSpac
 /-- Coordinate evaluation of `kronVec u v`. -/
 @[simp] theorem kronVec_apply {n₁ n₂ : Type*} (u : EuclideanSpace ℂ n₁)
     (v : EuclideanSpace ℂ n₂) (a : n₁) (b : n₂) :
-    (kronVec u v).ofLp (a, b) = u.ofLp a * v.ofLp b := rfl
+    (kronVec u v).ofLp (a, b) = u.ofLp a * v.ofLp b := by rfl
 
 /-- Left additivity of `kronVec`. -/
 theorem kronVec_add_left {n₁ n₂ : Type*} (u₁ u₂ : EuclideanSpace ℂ n₁)
@@ -585,7 +598,7 @@ def kronPureState {n₁ n₂ : Type*} [Fintype n₁] [Fintype n₂]
 /-- Underlying vector of `kronPureState ψ₁ ψ₂`. -/
 @[simp] theorem kronPureState_val {n₁ n₂ : Type*} [Fintype n₁] [Fintype n₂]
     (ψ₁ : PureStateSphere n₁) (ψ₂ : PureStateSphere n₂) :
-    (kronPureState ψ₁ ψ₂).1 = kronVec ψ₁.1 ψ₂.1 := rfl
+    (kronPureState ψ₁ ψ₂).1 = kronVec ψ₁.1 ψ₂.1 := by rfl
 
 private lemma kronPureState_toDensityMatrix {n₁ n₂ : Type*} [Fintype n₁] [Fintype n₂]
     (ψ₁ : PureStateSphere n₁) (ψ₂ : PureStateSphere n₂) :
@@ -769,7 +782,7 @@ private lemma log2Diff_kronecker {k₁ k₂ : Type*} [Fintype k₁] [DecidableEq
     RCLike.real_smul_eq_coe_mul]
   ring
 
-/-- **Proposition 2 (`prop:2copy_qq_de`, repaired)**: for two quantum channels `Φ₁, Φ₂` and
+/-- **Proposition 3 (`prop:2copy_qq_de`, repaired)**: for two quantum channels `Φ₁, Φ₂` and
 pure-state ensembles `m₁, m₂` with positive definite pure output states, the pure-state sphere
 component of `holevoCostRGrad (Φ₁.kronecker Φ₂)` at the product state `(i, j)` of
 `kronHolevoManifold m₁ m₂` is

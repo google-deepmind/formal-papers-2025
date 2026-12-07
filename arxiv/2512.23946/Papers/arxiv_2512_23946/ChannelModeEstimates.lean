@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Channel Mode Regularity, Domain Bridges, and Norm Estimates
 
 Provides domain-compatibility lemmas between `Defs.lean` and `NavierSlip`, dominant normal-mode
-extraction for Theorem 2.2 (`\label{ThmNonlinear}`), $C^2$/$C^1$ regularity of normal-mode
+extraction for Theorem 2.2, $C^2$/$C^1$ regularity of normal-mode
 profiles, period-cell $L^2$/$H^2$ scaling, running-supremum continuity, and continuity of the
 cell $L^2$ norm along $H^2$-continuous trajectories.
 

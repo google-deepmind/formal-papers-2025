@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amirmohammad Farzaneh, Matteo Zecchin,
    Osvaldo Simeone, "Synthetic Counterfactual Labels for Efficient Conformal Counterfactual
-   Inference", arXiv:2509.04112 (v1), https://arxiv.org/abs/2509.04112. Original paper copyright
+   Inference", arXiv:2509.04112 (v3), https://arxiv.org/abs/2509.04112. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Probability.Moments.SubGaussian
 # SP-CCI++ E-Process Coverage and Asymptotic Efficiency Guarantees
 
 This module formalizes Appendix E (Efficiency Guarantees and Width Scaling) of Farzaneh,
-Zecchin, and Simeone (`arXiv:2509.04112v1`) under standard Lean axioms.
+Zecchin, and Simeone (`arXiv:2509.04112v3`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ Zecchin, and Simeone (`arXiv:2509.04112v1`) under standard Lean axioms.
 
 ## Source correspondence
 
-Compiled source `neurips_2026.tex` (`arXiv:2509.04112v1`):
+Compiled source `neurips_2026.tex` (`arXiv:2509.04112v3`):
 - Appendix E, Eqs. (30)–(31) (lines 820–832): e-process validity, mixture thresholding, and
   exact $\lambda = 0$ RCPS equivalence.
 - Appendix E, Theorem E.1 and Eq. (32) (lines 833–865): `spcciPP_high_prob_coverage`,

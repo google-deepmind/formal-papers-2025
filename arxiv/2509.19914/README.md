@@ -1,5 +1,7 @@
 # Stealing From the Dragon's Hoard: Online Unbounded Knapsack With Removal
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Stealing From the Dragon's Hoard: Online Unbounded Knapsack With Removal*
 by Matthias Gehnen, Kübra Güven, and Moritz Stocker (`arXiv:2509.19914`). Every definition,
 algorithm, fact, lemma, and theorem in the compiled paper (`main.tex`) is proved without `sorry`

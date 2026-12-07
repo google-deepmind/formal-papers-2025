@@ -32,7 +32,7 @@ import TauCeti.LinearAlgebra.Matrix.PerronFrobenius.Nonnegative
 # Stability Analysis and Optimal Equilibria of the NBF-SIR Model
 
 Formalization of Section `\label{sec:stability}` ("Stability analysis") of
-*Network Behavioral-Feedback SIR Epidemic Model* (`arXiv:2507.03852v1`) in Lean with standard
+*Network Behavioral-Feedback SIR Epidemic Model* (`arXiv:2507.03852v2`) in Lean with standard
 axioms:
 
 1. **Equilibrium Jacobian and spectrum (`\eqref{J}`)**: `jacobianEq`, `jacobianEq_charpoly`,

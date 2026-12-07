@@ -31,21 +31,21 @@ Section 3 of Zhou, Wang, and Li (`arXiv:2512.09355v1`):
 ## Source correspondence
 
 From `main.tex` (`arXiv:2512.09355v1`):
-- Definition 5 (`\label{def:bipartite-rep}`, `main.tex:227-236`): `varFeatureEncode`,
+- Definition 5 (`main.tex:227-236`): `varFeatureEncode`,
   `varFeatureVec`, `consFeatureVec`, `StandardMILP.varNeighbors`, `StandardMILP.consNeighbors`.
-- Definition 6 (`\label{def:subgraph-gnn}`, `main.tex:247-267`): `BipartiteSubgraphGNN`,
+- Definition 6 (`main.tex:247-267`): `BipartiteSubgraphGNN`,
   `BipartiteSubgraphGNN.layerStates`, `BipartiteSubgraphGNN.eval`, `BipartiteSubgraphGNN.IsMLP`.
-- Definition 7 (`\label{def:mpnn}`, `main.tex:271-290`): `BipartiteMPNN`,
+- Definition 7 (`main.tex:271-290`): `BipartiteMPNN`,
   `BipartiteMPNN.layerStates`, `BipartiteMPNN.eval`, `BipartiteMPNN.IsMLP`.
-- Definition 8 (`\label{def:fwl2}`, `main.tex:292-311`): `BipartiteTwoFGNN`,
+- Definition 8 (`main.tex:292-311`): `BipartiteTwoFGNN`,
   `BipartiteTwoFGNN.layerStates`, `BipartiteTwoFGNN.eval`, `BipartiteTwoFGNN.IsMLP`.
-- Lemma 4 architecture (`\label{lemma:bridging}`, `main.tex:331-333`): `ModifiedSubgraphGNN`,
+- Lemma 4 architecture (`main.tex:331-333`): `ModifiedSubgraphGNN`,
   `ModifiedSubgraphGNN.layerStates`, `ModifiedSubgraphGNN.eval`, `ModifiedSubgraphGNN.IsMLP`.
 
 ## Formalization notes
 
-None in the definitions; notes and source repairs for `lemma:bridging`, `thm:sol`, and
-`thm:main` are documented in `Papers/arxiv_2512_09355/README.md`.
+None in the definitions; notes for Lemma 4, Theorem 3, and Theorem 1 are documented in
+`README.md`.
 -/
 
 public section

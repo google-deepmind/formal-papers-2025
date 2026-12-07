@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ziyu Li, Chen Fei, Weiyin Fei, "Research on
    Optimal Control Problem Based on Reinforcement Learning under Knightian Uncertainty",
-   arXiv:2506.13207v1, https://arxiv.org/abs/2506.13207v1. Original paper copyright (c) 2026 the
+   arXiv:2506.13207v2, https://arxiv.org/abs/2506.13207v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -51,7 +51,7 @@ under standard Lean axioms:
 Formalizes the discounted $G$-Itô calculus (`Section III`, `Section IV`, proofs of Theorem 1 and
 Proposition 1) and closed-loop Grönwall moment, infinite-horizon square-integrability, and
 transversality bounds (`Appendix A`, `\label{eq:A.1}`–`\label{eq:A.4}`) of
-`document.tex` (`arXiv:2506.13207v1`).
+`document.tex` (`arXiv:2506.13207v2`).
 
 ## Formalization Notes
 

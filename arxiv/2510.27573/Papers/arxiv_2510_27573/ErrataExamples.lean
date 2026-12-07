@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandra Kowalska, "Sárközy's theorem
-   in $\mathbf{F}_2[x]$", arXiv:2510.27573, https://arxiv.org/abs/2510.27573. Original paper
-   copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   in $\mathbf{F}_2[x]$", arXiv:2510.27573v1, https://arxiv.org/abs/2510.27573v1. Original paper
+   copyright (c) 2025 Aleksandra Kowalska, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,21 +21,20 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# Counterexample for the Section 9 Proof Step in `arXiv:2510.27573`
+# Counterexample for the Section 9 Proof Step in `arXiv:2510.27573v1`
 
 This module formalizes a compiling counterexample on `(ZMod 2)[X]` documenting the proof-step
 discrepancy in `README.md#formalization-notes` for Aleksandra Kowalska, *"Sárközy's theorem
-in $\mathbf{F}_2[x]$"* (`arXiv:2510.27573`):
+in $\mathbf{F}_2[x]$"* (`arXiv:2510.27573v1`):
 
-- `main_lemma_for_34_step_counterexample` (`main.tex`, Section 9, proof of Lemma
-  `\label{main_lemma_for_34}`, line 578):
+- `main_lemma_for_34_step_counterexample` (`main.tex`, Section 9, proof of Lemma 9.1, line 578):
   for $d = x(x+1)(x^2+x+1)$ and $r' = q_1' = 1$,
   $2 \sum_{f \in G_4} 2^{\deg (f, d)} = 126 < 160 = \sum_{f \in G_4} 2^{\deg (f + f^2 r' q_1', d)}$
   (Lemma 9.1 itself holds and is proved via CRT in
   `Papers.arxiv_2510_27573.abs_sum_addCharInf_congr_le` in `CongruenceCharSum.lean`).
 -/
 
-@[expose] public section
+public section
 
 open scoped Polynomial
 
@@ -120,7 +119,7 @@ private theorem polyDegreeLt_four_eq_image :
 
 end SmallPolyHelpers
 
-/-! ### Proof Step in Lemma `\label{main_lemma_for_34}` (`main.tex` line 578) -/
+/-! ### Proof Step in Lemma 9.1 (`main.tex` line 578) -/
 
 section MainLemma34Counterexample
 
@@ -334,26 +333,51 @@ private theorem dvd_p3_add_sq_poly4 (a b c d : ZMod 2) :
     rcases zmod2_cases' d with rfl | rfl <;>
     decide
 
-/-- Counterexample to the proof step in Lemma `\label{main_lemma_for_34}`
+/-- Counterexample to the proof step in Lemma 9.1
 (`main.tex`, line 578): for the squarefree polynomial
 $d = x(x+1)(x^2+x+1)$ and $r' = q_1' = 1$,
 $2 \sum_{f \in G_4} 2^{\deg (f, d)} = 126 < 160 =
 \sum_{f \in G_4} 2^{\deg (f + f^2 r' q_1', d)}$. -/
 theorem main_lemma_for_34_step_counterexample :
-    let d : (ZMod 2)[X] := Polynomial.X * (Polynomial.X + 1) * (Polynomial.X ^ 2 + Polynomial.X + 1)
-    let r' : (ZMod 2)[X] := 1
-    let q₁' : (ZMod 2)[X] := 1
-    d ≠ 0 ∧ Squarefree d ∧
-      2 * ∑ f ∈ polyDegreeLt d.natDegree,
-          (2 : ℝ) ^ (EuclideanDomain.gcd f d).natDegree = 126 ∧
-      ∑ f ∈ polyDegreeLt d.natDegree,
-          (2 : ℝ) ^ (EuclideanDomain.gcd (f + f ^ 2 * r' * q₁') d).natDegree = 160 ∧
-      2 * ∑ f ∈ polyDegreeLt d.natDegree,
-          (2 : ℝ) ^ (EuclideanDomain.gcd f d).natDegree <
-        ∑ f ∈ polyDegreeLt d.natDegree,
-          (2 : ℝ) ^ (EuclideanDomain.gcd (f + f ^ 2 * r' * q₁') d).natDegree := by
+    (Polynomial.X * (Polynomial.X + 1) * (Polynomial.X ^ 2 + Polynomial.X + 1) : (ZMod 2)[X]) ≠ 0 ∧
+      Squarefree
+        (Polynomial.X * (Polynomial.X + 1) * (Polynomial.X ^ 2 + Polynomial.X + 1) : (ZMod 2)[X]) ∧
+      2 * ∑ f ∈ polyDegreeLt
+            (Polynomial.X * (Polynomial.X + 1) * (Polynomial.X ^ 2 + Polynomial.X + 1) :
+              (ZMod 2)[X]).natDegree,
+          (2 : ℝ) ^ (EuclideanDomain.gcd f
+            (Polynomial.X * (Polynomial.X + 1) * (Polynomial.X ^ 2 + Polynomial.X + 1))).natDegree =
+        126 ∧
+      ∑ f ∈ polyDegreeLt
+            (Polynomial.X * (Polynomial.X + 1) * (Polynomial.X ^ 2 + Polynomial.X + 1) :
+              (ZMod 2)[X]).natDegree,
+          (2 : ℝ) ^ (EuclideanDomain.gcd (f + f ^ 2 * 1 * 1)
+            (Polynomial.X * (Polynomial.X + 1) * (Polynomial.X ^ 2 + Polynomial.X + 1))).natDegree =
+        160 ∧
+      2 * ∑ f ∈ polyDegreeLt
+            (Polynomial.X * (Polynomial.X + 1) * (Polynomial.X ^ 2 + Polynomial.X + 1) :
+              (ZMod 2)[X]).natDegree,
+          (2 : ℝ) ^ (EuclideanDomain.gcd f
+            (Polynomial.X * (Polynomial.X + 1) * (Polynomial.X ^ 2 + Polynomial.X + 1))).natDegree <
+        ∑ f ∈ polyDegreeLt
+            (Polynomial.X * (Polynomial.X + 1) * (Polynomial.X ^ 2 + Polynomial.X + 1) :
+              (ZMod 2)[X]).natDegree,
+          (2 : ℝ) ^ (EuclideanDomain.gcd (f + f ^ 2 * 1 * 1)
+            (Polynomial.X * (Polynomial.X + 1) *
+              (Polynomial.X ^ 2 + Polynomial.X + 1))).natDegree := by
   classical
-  intro d r' q₁'
+  let d : (ZMod 2)[X] := Polynomial.X * (Polynomial.X + 1) * (Polynomial.X ^ 2 + Polynomial.X + 1)
+  let r' : (ZMod 2)[X] := 1
+  let q₁' : (ZMod 2)[X] := 1
+  change d ≠ 0 ∧ Squarefree d ∧
+    2 * ∑ f ∈ polyDegreeLt d.natDegree,
+        (2 : ℝ) ^ (EuclideanDomain.gcd f d).natDegree = 126 ∧
+    ∑ f ∈ polyDegreeLt d.natDegree,
+        (2 : ℝ) ^ (EuclideanDomain.gcd (f + f ^ 2 * r' * q₁') d).natDegree = 160 ∧
+    2 * ∑ f ∈ polyDegreeLt d.natDegree,
+        (2 : ℝ) ^ (EuclideanDomain.gcd f d).natDegree <
+      ∑ f ∈ polyDegreeLt d.natDegree,
+        (2 : ℝ) ^ (EuclideanDomain.gcd (f + f ^ 2 * r' * q₁') d).natDegree
   have hd_ne : d ≠ 0 :=
     mul_ne_zero (mul_ne_zero Polynomial.X_ne_zero irreducible_X_add_one.ne_zero)
       irreducible_x2_x_1.ne_zero

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yufeng Yang, Yi Zhou, Zhaosong Lu, "Nested
    Stochastic Algorithm for Generalized Sinkhorn distance-Regularized Distributionally Robust
-   Optimization", arXiv:2503.22923v1, https://arxiv.org/abs/2503.22923v1. Original paper
+   Optimization", arXiv:2503.22923v2, https://arxiv.org/abs/2503.22923v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.MeasureTheory.OptimalTransport.Disintegration
 
 Measurable dual minimizer selection `dualMinimizer`, optimal conditional density
 `dualOptimalDensity`, optimal Markov kernel `dualOptimalKernel`, and strong duality with primal
-attainment (`arXiv:2503.22923v1`, Theorem `\ref{thm: dual formulation}`, Eq. `\eqref{dual2}`)
+attainment (`arXiv:2503.22923v2`, Theorem `\ref{thm: dual formulation}`, Eq. `\eqref{dual2}`)
 under standard Lean axioms.
 
 ## Main declarations
@@ -46,7 +46,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2503.22923v1`):
+From `main.tex` (`arXiv:2503.22923v2`):
 
 * Theorem `\ref{thm: dual formulation}`, Eq. `\eqref{dual2}` (smooth primal attainment):
   `isMinOn_dualMinimizer`, `isMarkovKernel_dualOptimalKernel`,

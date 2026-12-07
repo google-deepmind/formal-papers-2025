@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Title: Judicious Partitions in Edge-Weighted Graphs with Bounded Maximum Weighted Degree
    Authors: Gregory Gutin, Mads Anker Nielsen, Anders Yeo, Yacong Zhou
-   Source: https://arxiv.org/abs/2507.05827v10 (arXiv:2507.05827v10)
+   Source: https://arxiv.org/abs/2507.05827v1 (arXiv:2507.05827v1)
    Copyright: Copyright © 2025 Gregory Gutin, Mads Anker Nielsen, Anders Yeo, Yacong Zhou
    License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/ ;
      https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -39,7 +39,7 @@ weight, cut weight, and degree-extremum API on Mathlib's `SimpleGraph`, bridging
 
 ## Source correspondence
 
-Corresponds to `wjud_v10.tex` (`arXiv:2507.05827v10`, Section 1
+Corresponds to `wjud_v10.tex` (`arXiv:2507.05827v1`, Section 1
 `\subsection{Our contribution}`: definitions of $w : E(G) \to \mathbb{R}_{\ge 0}$, $w(v)$,
 $\Delta_w(G)$, $d_w(G)$, $w(G[V_i])$, and $w_X(v)$).
 

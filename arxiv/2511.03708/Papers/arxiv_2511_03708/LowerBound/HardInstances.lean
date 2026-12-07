@@ -26,7 +26,7 @@ family `hardBandit` over any `StripeLayout`; proves global `(β, L)`-Hölder smo
 (`isHolderSmooth_hardBandit`), exact margin-set mass (`hardCovariateLaw_real_marginSet`), and
 Tsybakov margin membership (`prop_smooth_margin_equalStripe`, `prop_smooth_margin`,
 `hardBandit_mem_envClass_oracle`); establishes `propo_alpha_le` and `propo_alpha` (Proposition 1);
-and proves two errata counterexamples (`arXiv:2511.03708v1`).
+and proves two discrepancy counterexamples (`arXiv:2511.03708v2`).
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ and proves two errata counterexamples (`arXiv:2511.03708v1`).
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.03708v1`):
+From `main.tex` (`arXiv:2511.03708v2`):
 - Section 2.1, Section 5.2, Appendix A.4, and Appendix C.1.
 -/
 
@@ -385,6 +385,17 @@ theorem hardBandit_rewardKernel {β L_lip : ℝ} (hβ0 : 0 < β) (hL : 0 < L_lip
     (S : ∀ m : Fin M, Finset (Fin (S_lay.numCells m)))
     (σ : ∀ m : Fin M, Fin (S_lay.numCells m) → Bool) (i : Fin M) :
     (S_lay.hardBandit hβ0 hL S σ i).rewardKernel = S_lay.hardRewardKernel hβ0 hL S σ i := by rfl
+
+/-- Evaluation of `hardRewardKernel` at a covariate `x`. -/
+theorem hardRewardKernel_apply {β L_lip : ℝ} (hβ0 : 0 < β) (hL : 0 < L_lip)
+    (S : ∀ m : Fin M, Finset (Fin (S_lay.numCells m)))
+    (σ : ∀ m : Fin M, Fin (S_lay.numCells m) → Bool) (i : Fin M) (x : Fin d → ℝ) :
+    S_lay.hardRewardKernel hβ0 hL S σ i x =
+      (bernoulliMeasure (1 : ℝ) 0
+        ⟨S_lay.hardPosReward β L_lip S σ i x, S_lay.hardPosReward_mem_Icc hβ0 hL S σ i x⟩).prod
+        (bernoulliMeasure (1 : ℝ) 0 ⟨1 / 2, by norm_num, by norm_num⟩) := by
+  dsimp only [hardRewardKernel]
+  exact (Kernel.prod_apply _ _ x).trans (by rw [Kernel.const_apply]; rfl)
 
 @[simp, grind =]
 theorem meanReward_hardBandit_true {β L_lip : ℝ} (hβ0 : 0 < β) (hL : 0 < L_lip)
@@ -803,7 +814,7 @@ private theorem inv_mul_le_of_two_mul {K z₁ z₂ : ℕ} (hK : 1 ≤ K) (hz₁ 
       _ ≤ K * z₂ := Nat.mul_le_mul_left K hzz)
   linarith
 
-/-- **Proposition 5 (`\label{prop:smooth-margin}`, equal-stripe layout)**. -/
+/-- **Proposition 6** (`main.tex:1088–1090`, equal-stripe layout). -/
 theorem prop_smooth_margin_equalStripe {d M : ℕ} (hd : 1 ≤ d) (hM : 1 ≤ M)
     (z : Fin M → ℕ) (hz : ∀ m, 1 ≤ z m) (hz0 : z ⟨0, hM⟩ = 1)
     {β L_lip cLow cHigh δ₀ D₀ : ℝ} (hβ0 : 0 < β) (hβ1 : β ≤ 1) (hL : 0 < L_lip)
@@ -834,7 +845,7 @@ theorem prop_smooth_margin_equalStripe {d M : ℕ} (hd : 1 ≤ d) (hM : 1 ≤ M)
       equalStripeSpec_subdiv, equalStripeSpec_invWidth, equalStripeSpec_subdiv]
     exact inv_mul_le_of_two_mul hM (hz m₁) (hz m₂) (hz_geom m₁ m₂ hm₁ hlt)
 
-/-- **Proposition 5 (`\label{prop:smooth-margin}`, `M`-independent split-stripe layout)**. -/
+/-- **Proposition 6** (`main.tex:1088–1090`, `M`-independent split-stripe layout). -/
 theorem prop_smooth_margin {d M : ℕ} (hd : 1 ≤ d) (hM : 2 ≤ M)
     (z : Fin M → ℕ) (hz : ∀ m, 1 ≤ z m) {β L_lip cLow cHigh δ₀ D₀ : ℝ}
     (hβ0 : 0 < β) (hβ1 : β ≤ 1) (hL : 0 < L_lip)
@@ -970,7 +981,7 @@ private theorem exists_twoStripe_instance {d : ℕ} (hd : 1 ≤ d) {β L_lip cLo
   · rw [hrew₁, StripeLayout.meanReward_hardBandit_false, add_sub_cancel_left,
       abs_of_pos (S_lay.stripeDelta_pos β hL 0), hdel_eq]
 
-/-- **Proposition 1 (`\label{propo:alpha}`, subcritical case `α ≤ d / β`)**. -/
+/-- **Proposition 1** (`main.tex:372–380`, subcritical case `α ≤ d / β`). -/
 theorem propo_alpha_le {d : ℕ} (hd : 1 ≤ d) {β L_lip cLow cHigh δ₀ D₀ : ℝ}
     (hβ0 : 0 < β) (hβ1 : β ≤ 1) (hL : 0 < L_lip)
     (hcLow_pos : 0 < cLow) (hcLow : cLow ≤ (1 / 4 : ℝ) ^ d) (hcHigh : (4 : ℝ) ^ d ≤ cHigh)
@@ -1015,7 +1026,7 @@ theorem propo_alpha_le {d : ℕ} (hd : 1 ≤ d) {β L_lip cLow cHigh δ₀ D₀ 
     rw [Real.inv_rpow h2z_pos.le, ← div_eq_mul_inv, div_lt_iff₀ (Real.rpow_pos_of_pos h2z_pos β)]
     linarith [(div_lt_iff₀ hε).1 hrpow_gt]
 
-/-- **Proposition 1 (`\label{propo:alpha}`, full interplay between `α` and `d / β`)**. -/
+/-- **Proposition 1** (`main.tex:372–380`, full interplay between `α` and `d / β`). -/
 theorem propo_alpha {d : ℕ} (hd : 1 ≤ d) {β L_lip cLow cHigh δ₀ D₀ : ℝ}
     (hβ0 : 0 < β) (hβ1 : β ≤ 1) (hL : 0 < L_lip)
     (hcLow_pos : 0 < cLow) (hcLow : cLow ≤ (1 / 4 : ℝ) ^ d) (hcHigh : (4 : ℝ) ^ d ≤ cHigh)
@@ -1041,10 +1052,11 @@ end PropoAlpha
 
 /-! ### Compiling counterexamples for `## Formalization Notes` -/
 
-section ErrataCounterexamples
+section DiscrepancyCounterexamples
 
-/-- **Errata counterexample 1 (`\label{eq:xi}` bump constant)**: at `d = 2, M = 2, β = 1/2`,
-`L = 1/2`, `D_raw = min (4^{-β} L) (1/4) = 1/4` violates `(β, L)`-Hölder smoothness. -/
+/-- **Discrepancy counterexample 1** (`Eq. (17)`, `main.tex:1071` bump constant): at
+`d = 2, M = 2, β = 1/2`, `L = 1/2`, `D_raw = min (4^{-β} L) (1/4) = 1/4` violates
+`(β, L)`-Hölder smoothness. -/
 theorem exists_unrepaired_bumpConst_not_holder :
     let d : ℕ := 2
     let M : ℕ := 2
@@ -1158,7 +1170,8 @@ private theorem equalStripe_level_one_not_hasMargin {d M : ℕ} (hd : 1 ≤ d) (
         (fun m _ ↦ mul_nonneg (Nat.cast_nonneg _) (pow_nonneg (S_lay.cellWidth_pos m).le _)) hmem)
   linarith
 
-/-- **Errata counterexample 2 (`equalStripeSpec` level-`1` margin threshold)**. -/
+/-- **Discrepancy counterexample 2** (`Proposition 6`, `main.tex:1033–1035, 1088–1090`,
+`equalStripeSpec` level-`1` margin threshold). -/
 theorem exists_equalStripe_level_one_not_hasMargin :
     (∀ {d M : ℕ} (hd : 1 ≤ d) (hM : 1 ≤ M) (z : Fin M → ℕ) (hz : ∀ m, 1 ≤ z m)
       (_ : z ⟨0, hM⟩ = 1) {β L_lip δ₀ D₀ : ℝ} (hβ0 : 0 < β) (hL : 0 < L_lip)
@@ -1181,6 +1194,6 @@ theorem exists_equalStripe_level_one_not_hasMargin :
       equalStripe_level_one_not_hasMargin le_rfl (by norm_num) (fun _ ↦ 1) (fun _ ↦ le_rfl)
         rfl zero_lt_one zero_lt_one _ _ (by simp) (by rw [bumpConst_def]; norm_num)⟩
 
-end ErrataCounterexamples
+end DiscrepancyCounterexamples
 
 end Papers.arxiv_2511_03708

@@ -1,5 +1,7 @@
 # Cardinalities of $g$-difference sets
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`namespace Papers.arxiv_2501_11736`) of Eric Schmutz and Michael Tait,
 *Cardinalities of $g$-difference sets* (`arXiv:2501.11736v1`, 2025-01-20).
 

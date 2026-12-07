@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniil Medyakov, Gleb Molodtsov, Savelii
    Chezhegov, Alexey Rebrikov, Aleksandr Beznosikov, "Variance Reduction Methods Do Not Need to
-   Compute Full Gradients: Improved Efficiency through Shuffling", arXiv:2502.14648 (v1),
+   Compute Full Gradients: Improved Efficiency through Shuffling", arXiv:2502.14648 (v2),
    https://arxiv.org/abs/2502.14648. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2502_14648.Preliminaries
 Formalization of Section `\ref{subsection:svrgalgorithm}` (Algorithm `\ref{alg2}`, Non-convex
 Section `\ref{subsection:svrgnonconvex}`, Strongly convex Section
 `\ref{subsection:svrgstronglyconvex}`) and Appendix Section `\ref{nfgsvrg_appendix}` of
-`arXiv:2502.14648v1`.
+`arXiv:2502.14648v2`.
 
 ## Main declarations
 
@@ -85,12 +85,12 @@ From `aistats2026.tex`:
 
 ## Formalization Notes
 
-* In Theorem `\ref{theorem2}` (`arXiv:2502.14648v1`), the contraction bound is written with exponent
+* In Theorem `\ref{theorem2}` (`arXiv:2502.14648v2`), the contraction bound is written with exponent
   `S + 1` as `f(ω_{S+1}) - f(x^*) ≤ (1 - γ μ n / 2) ^ (S + 1) * Δ_0`. Because epoch `0`
   initializes `v_0 = 0` and thus leaves `ω_1 = x_0`, at `S = 0` with `f(x_0) > f(x^*)` and
   `γ, μ, n > 0` we have `f(ω_1) - f(x^*) = f(x_0) - f(x^*) > (1 - γ μ n / 2) * (f(x_0) - f(x^*))`.
   The sharp exponent is `S`, formalized in `nfgSvrg_stronglyConvex_subopt_le`.
-* In the proofs of Theorems `\ref{nfgt1}` and `\ref{theorem2}` (`arXiv:2502.14648v1`), isolated
+* In the proofs of Theorems `\ref{nfgt1}` and `\ref{theorem2}` (`arXiv:2502.14648v2`), isolated
   intermediate displays substitute `n + 1` for `n`; the stated hypothesis `γ ≤ 1 / (20 * L * n)`
   suffices directly for all `n ≥ 1`.
 -/

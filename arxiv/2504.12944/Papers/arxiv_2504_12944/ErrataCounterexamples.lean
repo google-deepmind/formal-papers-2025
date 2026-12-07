@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luke Fairley, Rob Shone, Peter Jacko,
    Jefferson Huang, "A Bi-Objective Markov Decision Process Design approach to redundancy
-   allocation with dynamic maintenance for a parallel system", arXiv:2504.12944 (v1),
+   allocation with dynamic maintenance for a parallel system", arXiv:2504.12944 (v2),
    https://arxiv.org/abs/2504.12944. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.NormNum
 # Compiled-Source Discrepancies and Counterexamples
 
 This module formalizes explicit counterexamples and disproofs for the five compiled-source
-discrepancies in `arXiv:2504.12944v1` (`main_short.tex`),
+discrepancies in `arXiv:2504.12944v2` (`main_short.tex`),
 using only standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -50,7 +50,7 @@ using only standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-Corresponds to `arXiv:2504.12944v1` (`main_short.tex`):
+Corresponds to `arXiv:2504.12944v2` (`main_short.tex`):
 Section 2.1 (lines 230–231, 254, Eq. (3) line 287), Appendix A.1 (line 966), and
 Appendix B.2 Algorithm 1 `SP1` (line 1132).
 -/

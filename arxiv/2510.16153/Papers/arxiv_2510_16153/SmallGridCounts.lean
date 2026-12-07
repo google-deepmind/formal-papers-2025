@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert Dougherty-Bliss, Natalya Ter-Saakov,
-   Doron Zeilberger, "Cutting 4 by $n$ grids into two congruent pieces", arXiv:2510.16153,
+   Doron Zeilberger, "Cutting 4 by $n$ grids into two congruent pieces", arXiv:2510.16153 (v2),
    https://arxiv.org/abs/2510.16153. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,17 +39,17 @@ quotients under standard Lean axioms.
   injections of Graham cut symmetry classes into all congruent grid cut symmetry classes.
 
 ## Source correspondence
-- `decoupage.tex`: Introduction (lines 210–265, first OEIS terms
-  $c_1 = 1, c_2 = 3, c_3 = 5, c_4 = 14$) and Section "The grammar" (lines 321–350,
-  symmetry-breaking stipulations on $4 \times n$ Graham matrices).
+- `decoupage.tex` (`arXiv:2510.16153v2`): Introduction (lines 213–273, first `v2` OEIS terms
+  $c_1 = 1, c_2 = 3, c_3 = 5, c_4 = 6$) and Section "The grammar" (lines 331–358,
+  baseline symmetry-breaking stipulations on $4 \times n$ Graham matrices).
 
 ## Formalization notes
-- `decoupage.tex` (`arXiv:2510.16153v1`, Section "The grammar",
-  lines 327–348): equality between `stipulatedGrahamCount n` and `grahamRectSymCutCount n` holds
+- `decoupage.tex` (`arXiv:2510.16153v2`, Section "The grammar",
+  lines 331–358): equality between `stipulatedGrahamCount n` and `grahamRectSymCutCount n` holds
   for all $n < 4$ (`stipulatedGrahamCount_eq_grahamRectSymCutCount_of_lt_four`, including $5$ vs
-  $5$ at $n = 3$), while tie-breaking discrepancies start at $n = 4$ (not $n = 3$), where
-  stipulations 1 and 2 permit symmetry-equivalent pairs of distinct stipulated $4 \times 4$ Graham
-  matrices so `stipulatedGrahamCount 4 = 14` exceeds `grahamRectSymCutCount 4 = 12` and
+  $5$ at $n = 3$), while baseline tie-breaking discrepancies start at $n = 4$ (not $n = 3$), where
+  baseline stipulations 1 and 2 permit symmetry-equivalent pairs of distinct stipulated $4 \times 4$
+  Graham matrices so `stipulatedGrahamCount 4 = 14` exceeds `grahamRectSymCutCount 4 = 12` and
   `grahamGridAutCutCount 4 = 6`.
 -/
 
@@ -965,7 +965,7 @@ private lemma stipulatedGrahamCount_one_eq : stipulatedGrahamCount 1 = grahamRec
       Finset.card_singleton]
   have : Nonempty (Quotient (grahamRectSymSetoid 1)) :=
     ⟨Quotient.mk _ ⟨mat41, mem_grahamMatrices.mpr isGrahamMatrix_mat41⟩⟩
-  have hpos : 0 < grahamRectSymCutCount 1 := Nat.card_pos
+  have hpos : 0 < grahamRectSymCutCount 1 := (grahamRectSymCutCount_def 1).symm ▸ Nat.card_pos
   have := h1 ▸ grahamRectSymCutCount_le_stipulatedGrahamCount 1; omega
 /-- At $n = 3$, there are $5$ stipulated $4 \times 3$ Graham matrices. -/
 theorem stipulatedGrahamCount_three : stipulatedGrahamCount 3 = 5 := by

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Duy Ho, Trygve Johnsen, "On the
-   hull-variation problem of equivalent vector rank metric codes", arXiv:2505.08506 (v1),
-   https://arxiv.org/abs/2505.08506v1, DOI: https://doi.org/10.3934/amc.2026005. Original paper
+   hull-variation problem of equivalent vector rank metric codes", arXiv:2505.08506 (v2),
+   https://arxiv.org/abs/2505.08506v2, DOI: https://doi.org/10.3934/amc.2026005. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.LinearAlgebra.Matrix.Symmetric
 This module formalizes the main hull-variation theorems for vector rank-metric codes and their
 consequences for associated matrix codes and extended block codes from Sections 3 and 4 of Duy Ho
 and Trygve Johnsen, *On the hull-variation problem of equivalent vector rank-metric codes*
-(`arXiv:2505.08506v1`), under standard Lean axioms:
+(`arXiv:2505.08506v2`), under standard Lean axioms:
 
 1. **Block crux hull-variation reduction**: given `C ≤ (Fin n → L)` over `L / F`, `ℓ ≤ C.hullDim`,
    and `Y ∈ \mathrm{GL}_{C.\mathrm{hullDim} - \ell}(F)` with `Y Y^\top - I` invertible, right

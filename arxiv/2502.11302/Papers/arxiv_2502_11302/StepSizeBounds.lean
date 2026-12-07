@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Frank E. Curtis, Shima Dezfulian, Andreas
    Waechter, "An interior-point algorithm for continuous nonlinearly constrained optimization
-   with noisy function and derivative evaluations", arXiv:2502.11302,
+   with noisy function and derivative evaluations", arXiv:2502.11302 (v1),
    https://arxiv.org/abs/2502.11302, DOI: https://doi.org/10.1007/s10107-026-02433-2. Original
-   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -34,9 +34,9 @@ and the shifted Lyapunov contradiction argument along non-terminating runs.
 ## Source correspondence
 
 * `body.tex` (`arXiv:2502.11302v1`), `body.tex:918-982, 1003-1028`:
-  `Lemma \ref{lemma.lb_on_alpha_1}` (`\eqref{eq.hat_alpha_k}`, `\eqref{eq.err_cond_0}`,
-  `\eqref{eq.bar_alpha_k}`, `\eqref{eq.err_cond_rho1}`, `\eqref{eq.tmp_alpha_armijo_0}`) and the
-  merit-function telescoping contradiction in the proof of `Theorem \ref{thm.main1}`.
+  `Lemma 4.21` (`(45)`, `(46)`,
+  `(47)`, `(48)`, `(49)`) and the
+  merit-function telescoping contradiction in the proof of `Theorem 1`.
 
 ## Formalization notes
 
@@ -49,7 +49,7 @@ and the shifted Lyapunov contradiction argument along non-terminating runs.
   and unused `AssumptionNoiseLevel` in `lb_on_alpha_bar`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set
 open scoped BigOperators InnerProductSpace Matrix.Norms.L2Operator MatrixOrder Topology
@@ -111,11 +111,11 @@ theorem hatAlphaSeq_def (P : NlpProblem n q) (μ Lg LJ : ℝ) (p : AlgoParams)
             modelRed (P.trueBarrierGrad μ (zSeq k)) (P.trueBarrierCon (zSeq k))
               (P.trueBarrierJac (zSeq k)) (dBarSeq k) (tauBarSeq k) /
           (2 * xiTwo Lg LJ μ p.etaS (tauSeq k) * ‖dBarSeq k + epskd dSeq dBarSeq k‖ ^ 2))
-        (alphaMaxSeq k) := rfl
+        (alphaMaxSeq k) := by rfl
 
 /-- Iteration-wise model-reduction error inequality ensuring Armijo acceptance up to
 `hatAlphaSeq`. -/
-def errCondZero (P : NlpProblem n q) (O : NoisyOracle n q) (μ : ℝ) (p : AlgoParams)
+@[expose] def errCondZero (P : NlpProblem n q) (O : NoisyOracle n q) (μ : ℝ) (p : AlgoParams)
     (zSeq dSeq dBarSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q)) (tauSeq tauBarSeq : ℕ → ℝ)
     (k : ℕ) : Prop :=
   p.etaPhi * EkmOne P O μ zSeq dSeq tauSeq k -
@@ -132,7 +132,7 @@ theorem errCondZero_def (P : NlpProblem n q) (O : NoisyOracle n q) (μ : ℝ) (p
           (1 - p.etaPhi) * EkmTwo P μ zSeq dSeq tauSeq dBarSeq tauBarSeq k ≤
         (1 / 2 : ℝ) * (1 - p.etaPhi) *
           modelRed (P.trueBarrierGrad μ (zSeq k)) (P.trueBarrierCon (zSeq k))
-            (P.trueBarrierJac (zSeq k)) (dBarSeq k) (tauBarSeq k) := Iff.rfl
+            (P.trueBarrierJac (zSeq k)) (dBarSeq k) (tauBarSeq k) := by rfl
 
 /-- Explicit Armijo step-size threshold `\bar{α}_k` expressed via uniform step-coercivity and
 step-error constants `(xiD, epsD)`. -/
@@ -155,10 +155,10 @@ theorem barAlphaSeq_def (P : NlpProblem n q) (μ Lg LJ xiD epsD : ℝ) (p : Algo
       min
         ((1 - p.etaPhi) * xiD * dm /
           (4 * xiTwo Lg LJ μ p.etaS (tauSeq k) * (dm + xiD * epsD ^ 2)))
-        (alphaMaxSeq k) := rfl
+        (alphaMaxSeq k) := by rfl
 
 /-- Uniform-bound error condition ensuring Armijo acceptance up to `barAlphaSeq`. -/
-def errCondRhoOne (P : NlpProblem n q) (ε : NoiseBounds) (μ xiD epsD gSup JSup : ℝ)
+@[expose] def errCondRhoOne (P : NlpProblem n q) (ε : NoiseBounds) (μ xiD epsD gSup JSup : ℝ)
     (p : AlgoParams) (zSeq dBarSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q))
     (tauSeq tauBarSeq : ℕ → ℝ) (k : ℕ) : Prop :=
   let dm := modelRed (P.trueBarrierGrad μ (zSeq k)) (P.trueBarrierCon (zSeq k))
@@ -179,7 +179,7 @@ theorem errCondRhoOne_def (P : NlpProblem n q) (ε : NoiseBounds) (μ xiD epsD g
           (1 - p.etaPhi) * emTwoOneFormula (tauSeq 0) gSup JSup epsD) +
         (Real.sqrt xiD)⁻¹ * (p.etaPhi * emOneTwoFormula (tauSeq 0) ε.epsG ε.epsJ +
           (1 - p.etaPhi) * emTwoTwoFormula (max (tauSeq 0) (tauBarSeq 0)) gSup) * Real.sqrt dm ≤
-        (1 / 2 : ℝ) * (1 - p.etaPhi) * dm := Iff.rfl
+        (1 / 2 : ℝ) * (1 - p.etaPhi) * dm := by rfl
 
 section RunStepSize
 
@@ -251,11 +251,7 @@ theorem armijo_of_err_quad_drop (hErr : AssumptionErr0 P O ε X (fun k ↦ prima
   have hekm := ekm_eq_add P O μ zSeq dSeq tauSeq dBarSeq tauBarSeq k
   have heps := mul_le_mul_of_nonneg_right hp.zeta_pos.le
     (epsk_pos hRun.noise_pos (hRun.tauSeq_nonneg k)).le
-  rw [satisfiesArmijo_def]
-  change O.merit μ (tauSeq k) _ ≤ O.merit μ (tauSeq k) (zSeq k) -
-    p.etaPhi * α * modelRed (O.barrierGrad μ (zSeq k)) (O.barrierCon (zSeq k))
-      (O.barrierJac (zSeq k)) (dSeq k) (tauSeq k) + (2 + p.zeta) * epsk ε tauSeq k
-  rw [hmod_noisy, hekm]
+  rw [satisfiesArmijo_def, ← epsk_def ε tauSeq k, hmod_noisy, hekm]
   linarith only [hmerit, hdrop, herr_mul, hquad, heps]
 
 /-- Nonnegativity of the noiseless linearized model reduction `Δm̄_k(d̄_k, τ̄_k)` along an
@@ -338,15 +334,19 @@ theorem lb_on_alpha_hat_of_lipschitz
     rw [errCondZero_def] at hcond
     exact armijo_of_err_quad_drop hErr hRun hTrial hLJ hlipG hlipJ hα_max le_rfl hcond hquad
 
-/-- Joint existence of positive Lipschitz constants `(Lg, LJ)` from `AssumptionErr0` witnessing
-both true-merit decrease bounds and Armijo acceptance on `[0, hatAlphaSeq k]`, without passing
-extra Lipschitz constant binders. -/
+/-- Joint existence and universal Lipschitz-constant form of true-merit decrease and Armijo
+acceptance on `[0, hatAlphaSeq k]` under `AssumptionErr0`, `IsAlgoRun`, and `TrialSegInDomain`. -/
 theorem exists_dec_phi_delta_m_and_lb_on_alpha
     (hErr : AssumptionErr0 P O ε X (fun k ↦ primalX (zSeq k)))
     (hRun : IsAlgoRun P O ε p μ y0 zSeq vSeq WSeq dSeq ySeq tauSeq alphaMaxSeq alphaSeq
       vBarSeq uBarSeq dBarSeq yBarSeq tauBarSeq)
     (hTrial : TrialSegInDomain X zSeq dSeq alphaMaxSeq) :
-    ∃ Lg LJ : ℝ, 0 < Lg ∧ 0 < LJ ∧
+    (∃ Lg LJ : ℝ, 0 < Lg ∧ 0 < LJ ∧
+      (∀ x ∈ X, ∀ y ∈ X, ‖P.trueGrad0 x - P.trueGrad0 y‖ ≤ Lg * ‖x - y‖) ∧
+      (∀ x ∈ X, ∀ y ∈ X, ‖P.trueJacI x - P.trueJacI y‖ ≤ LJ * ‖x - y‖)) ∧
+    ∀ (Lg LJ : ℝ), 0 ≤ LJ →
+      (∀ x ∈ X, ∀ y ∈ X, ‖P.trueGrad0 x - P.trueGrad0 y‖ ≤ Lg * ‖x - y‖) →
+      (∀ x ∈ X, ∀ y ∈ X, ‖P.trueJacI x - P.trueJacI y‖ ≤ LJ * ‖x - y‖) →
       (∀ k : ℕ, ∀ α ∈ Set.Ioc 0 1,
         (∀ t ∈ Set.Icc 0 α, primalX (zSeq k) + t • primalX (dSeq k) ∈ X) →
         (∀ i, -p.etaS ≤ α * primalS (dSeq k) i) →
@@ -368,10 +368,10 @@ theorem exists_dec_phi_delta_m_and_lb_on_alpha
           SatisfiesArmijo O μ ε.epsF ε.epsC p.etaPhi p.zeta (tauSeq k) α (zSeq k) (dSeq k) := by
   obtain ⟨Lg, hLg, hlipG⟩ := hErr.lipschitz_trueGrad0
   obtain ⟨LJ, hLJ, hlipJ⟩ := hErr.lipschitz_trueJacI
-  exact ⟨Lg, LJ, hLg, hLJ,
-    fun k α hα hseg hds ↦ ⟨dec_phi_delta_m hErr hRun hLJ.le hlipG hlipJ hα hseg hds,
-      dec_phi_delta_m_2 hErr hRun hLJ.le hlipG hlipJ hα hseg hds⟩,
-    fun k hcond ↦ lb_on_alpha_hat_of_lipschitz hErr hRun hTrial hLJ.le hlipG hlipJ hcond⟩
+  exact ⟨⟨Lg, LJ, hLg, hLJ, hlipG, hlipJ⟩, fun _ _ hLJ' hlipG' hlipJ' ↦
+    ⟨fun k α hα hseg hds ↦ ⟨dec_phi_delta_m hErr hRun hLJ' hlipG' hlipJ' hα hseg hds,
+        dec_phi_delta_m_2 hErr hRun hLJ' hlipG' hlipJ' hα hseg hds⟩,
+      fun k hcond ↦ lb_on_alpha_hat_of_lipschitz hErr hRun hTrial hLJ' hlipG' hlipJ' hcond⟩⟩
 
 /-- Explicit-constant sufficient Armijo interval `[0, barAlphaSeq k]` whenever `errCondRhoOne`
 holds at `k ≥ kJ`. -/
@@ -473,9 +473,10 @@ theorem lb_on_alpha_bar_of_bounds (hErr : AssumptionErr0 P O ε X (fun k ↦ pri
         _ ≤ (1 / 2 : ℝ) * (1 - p.etaPhi) * dm := hcond
     exact armijo_of_err_quad_drop hErr hRun hTrial hLJ hlipG hlipJ hα_max le_rfl herr_lin hquad
 
-/-- Explicit-Lipschitz existential step-size threshold guarantee for `barAlphaSeq` under
-`AssumptionErr0`, `AssumptionBounded`, `AssumptionSBounded`, `AssumptionSigmaJ`,
-`TrialSegInDomain`, and `IsAlgoRun`. -/
+/-- Explicit-Lipschitz step-size threshold guarantee for `barAlphaSeq` under `AssumptionErr0`,
+`AssumptionBounded`, `AssumptionSBounded`, `AssumptionSigmaJ`, `TrialSegInDomain`, and
+`IsAlgoRun`, proving both existence of uniform constants and the threshold for all valid
+constants. -/
 theorem lb_on_alpha_bar_of_lipschitz
     (hErr : AssumptionErr0 P O ε X (fun k ↦ primalX (zSeq k)))
     (hBnd : AssumptionBounded P O μ zSeq vSeq vBarSeq WSeq) (hS : AssumptionSBounded zSeq)
@@ -484,7 +485,7 @@ theorem lb_on_alpha_bar_of_lipschitz
       vBarSeq uBarSeq dBarSeq yBarSeq tauBarSeq) (hLJ : 0 ≤ LJ)
     (hlipG : ∀ x ∈ X, ∀ y ∈ X, ‖P.trueGrad0 x - P.trueGrad0 y‖ ≤ Lg * ‖x - y‖)
     (hlipJ : ∀ x ∈ X, ∀ y ∈ X, ‖P.trueJacI x - P.trueJacI y‖ ≤ LJ * ‖x - y‖) :
-    ∃ (k0 : ℕ) (xiD epsD gSup JSup tauBar : ℝ), 0 < xiD ∧ 0 < epsD ∧ 0 < gSup ∧ 0 < JSup ∧
+    (∃ (k0 : ℕ) (xiD epsD gSup JSup tauBar : ℝ), 0 < xiD ∧ 0 < epsD ∧ 0 < gSup ∧ 0 < JSup ∧
       0 < tauBar ∧ (∀ k, k0 ≤ k → tauBarSeq k = tauBar) ∧
       (∀ k, xiD * ‖dBarSeq k‖ ^ 2 ≤ modelRed (P.trueBarrierGrad μ (zSeq k))
         (P.trueBarrierCon (zSeq k)) (P.trueBarrierJac (zSeq k)) (dBarSeq k) (tauBarSeq k)) ∧
@@ -494,39 +495,52 @@ theorem lb_on_alpha_bar_of_lipschitz
             emOneTwoFormula (tauSeq 0) ε.epsG ε.epsJ * ‖dBarSeq k‖ ∧
         calEkmTwo P μ epsD zSeq dBarSeq tauSeq tauBarSeq k ≤
           emTwoOneFormula (tauSeq 0) gSup JSup epsD +
-            emTwoTwoFormula (max (tauSeq 0) (tauBarSeq 0)) gSup * ‖dBarSeq k‖) ∧
+            emTwoTwoFormula (max (tauSeq 0) (tauBarSeq 0)) gSup * ‖dBarSeq k‖ ∧
+        ‖P.trueBarrierGrad μ (zSeq k)‖ ≤ gSup ∧ ‖P.trueBarrierJac (zSeq k)‖ ≤ JSup)) ∧
+    (∀ (k0 : ℕ) (xiD epsD gSup JSup : ℝ), 0 < xiD →
+      (∀ k, xiD * ‖dBarSeq k‖ ^ 2 ≤ modelRed (P.trueBarrierGrad μ (zSeq k))
+        (P.trueBarrierCon (zSeq k)) (P.trueBarrierJac (zSeq k)) (dBarSeq k) (tauBarSeq k)) →
+      (∀ j, k0 ≤ j → ‖dBarSeq j - dSeq j‖ ≤ epsD) →
+      (∀ k, k0 ≤ k → ‖P.trueBarrierGrad μ (zSeq k)‖ ≤ gSup) →
+      (∀ k, k0 ≤ k → ‖P.trueBarrierJac (zSeq k)‖ ≤ JSup) →
       ∀ k, k0 ≤ k →
         errCondRhoOne P ε μ xiD epsD gSup JSup p zSeq dBarSeq tauSeq tauBarSeq k →
         ∀ α ∈ Set.Icc 0 (barAlphaSeq P μ Lg LJ xiD epsD p zSeq dBarSeq tauSeq alphaMaxSeq
             tauBarSeq k),
-          SatisfiesArmijo O μ ε.epsF ε.epsC p.etaPhi p.zeta (tauSeq k) α (zSeq k) (dSeq k) := by
+          SatisfiesArmijo O μ ε.epsF ε.epsC p.etaPhi p.zeta (tauSeq k) α (zSeq k) (dSeq k)) := by
   obtain ⟨kTau, tauBar, htau_pos, htau_eq⟩ := bounded_tauBar hErr hBnd hS hSig hRun
   obtain ⟨xiD, hxiD, hdm⟩ := dBar_sq_le_delta_m hErr hBnd hS hSig hRun
   obtain ⟨kJ, epsD, hepsD, hd⟩ := exists_pos_ub_epskd hErr hBnd hS hSig hRun
   obtain ⟨gSup, JSup, hg_pos, hJ_pos, hgJ⟩ := trueGrad_trueJac_bdd_of_assumptionSBounded hErr hS μ
   let k0 := max kTau kJ
-  refine ⟨k0, xiD, epsD, gSup, JSup, tauBar, hxiD, hepsD, hg_pos, hJ_pos, htau_pos,
-    fun k hk ↦ htau_eq k ((le_max_left kTau kJ).trans hk), hdm, fun k hk ↦ ?_,
-    fun k hk hcond ↦ ?_⟩
-  · have hc := cor_m1_m2_bound_of_epsD hErr hRun ((le_max_right kTau kJ).trans hk) hd
-      (hgJ k).1 (hgJ k).2
-    exact ⟨hd k ((le_max_right kTau kJ).trans hk), hc.1, hc.2⟩
-  · exact lb_on_alpha_bar_of_bounds hErr hRun hTrial hLJ hlipG hlipJ hxiD
-      ((le_max_right kTau kJ).trans hk) hd (hgJ k).1 (hgJ k).2 (hdm k) hcond
+  refine ⟨⟨k0, xiD, epsD, gSup, JSup, tauBar, hxiD, hepsD, hg_pos, hJ_pos, htau_pos,
+    fun k hk ↦ htau_eq k ((le_max_left kTau kJ).trans hk), hdm, fun k hk ↦ ?_⟩,
+    fun k0' xiD' epsD' gSup' JSup' hxiD' hdm' hd' hg' hJ' k hk hcond ↦
+      lb_on_alpha_bar_of_bounds hErr hRun hTrial hLJ hlipG hlipJ hxiD' hk hd' (hg' k hk)
+        (hJ' k hk) (hdm' k) hcond⟩
+  have hc := cor_m1_m2_bound_of_epsD hErr hRun ((le_max_right kTau kJ).trans hk) hd
+    (hgJ k).1 (hgJ k).2
+  exact ⟨hd k ((le_max_right kTau kJ).trans hk), hc.1, hc.2, (hgJ k).1, (hgJ k).2⟩
 
-/-- Existential step-size threshold guarantee for both `hatAlphaSeq` and `barAlphaSeq`, extracting
-`(Lg, LJ)` directly from `AssumptionErr0` with no auxiliary Lipschitz binders. -/
+/-- Step-size threshold guarantee for both `hatAlphaSeq` and `barAlphaSeq`, proving both existence
+of `(Lg, LJ)` and valid uniform constants and the Armijo interval for all valid Lipschitz and
+bound constants. -/
 theorem lb_on_alpha_bar (hErr : AssumptionErr0 P O ε X (fun k ↦ primalX (zSeq k)))
     (hBnd : AssumptionBounded P O μ zSeq vSeq vBarSeq WSeq) (hS : AssumptionSBounded zSeq)
     (hSig : AssumptionSigmaJ O ε zSeq) (hTrial : TrialSegInDomain X zSeq dSeq alphaMaxSeq)
     (hRun : IsAlgoRun P O ε p μ y0 zSeq vSeq WSeq dSeq ySeq tauSeq alphaMaxSeq alphaSeq
       vBarSeq uBarSeq dBarSeq yBarSeq tauBarSeq) :
-    ∃ (Lg LJ : ℝ), 0 < Lg ∧ 0 < LJ ∧
+    (∃ (Lg LJ : ℝ), 0 < Lg ∧ 0 < LJ ∧
+      (∀ x ∈ X, ∀ y ∈ X, ‖P.trueGrad0 x - P.trueGrad0 y‖ ≤ Lg * ‖x - y‖) ∧
+      (∀ x ∈ X, ∀ y ∈ X, ‖P.trueJacI x - P.trueJacI y‖ ≤ LJ * ‖x - y‖)) ∧
+    ∀ (Lg LJ : ℝ), 0 ≤ LJ →
+      (∀ x ∈ X, ∀ y ∈ X, ‖P.trueGrad0 x - P.trueGrad0 y‖ ≤ Lg * ‖x - y‖) →
+      (∀ x ∈ X, ∀ y ∈ X, ‖P.trueJacI x - P.trueJacI y‖ ≤ LJ * ‖x - y‖) →
       (∀ k : ℕ, errCondZero P O μ p zSeq dSeq dBarSeq tauSeq tauBarSeq k →
         ∀ α ∈ Set.Icc 0 (hatAlphaSeq P μ Lg LJ p zSeq dSeq dBarSeq tauSeq alphaMaxSeq
             tauBarSeq k),
           SatisfiesArmijo O μ ε.epsF ε.epsC p.etaPhi p.zeta (tauSeq k) α (zSeq k) (dSeq k)) ∧
-      ∃ (k0 : ℕ) (xiD epsD gSup JSup tauBar : ℝ), 0 < xiD ∧ 0 < epsD ∧ 0 < gSup ∧ 0 < JSup ∧
+      (∃ (k0 : ℕ) (xiD epsD gSup JSup tauBar : ℝ), 0 < xiD ∧ 0 < epsD ∧ 0 < gSup ∧ 0 < JSup ∧
         0 < tauBar ∧ (∀ k, k0 ≤ k → tauBarSeq k = tauBar) ∧
         (∀ k, xiD * ‖dBarSeq k‖ ^ 2 ≤ modelRed (P.trueBarrierGrad μ (zSeq k))
           (P.trueBarrierCon (zSeq k)) (P.trueBarrierJac (zSeq k)) (dBarSeq k) (tauBarSeq k)) ∧
@@ -536,17 +550,25 @@ theorem lb_on_alpha_bar (hErr : AssumptionErr0 P O ε X (fun k ↦ primalX (zSeq
               emOneTwoFormula (tauSeq 0) ε.epsG ε.epsJ * ‖dBarSeq k‖ ∧
           calEkmTwo P μ epsD zSeq dBarSeq tauSeq tauBarSeq k ≤
             emTwoOneFormula (tauSeq 0) gSup JSup epsD +
-              emTwoTwoFormula (max (tauSeq 0) (tauBarSeq 0)) gSup * ‖dBarSeq k‖) ∧
+              emTwoTwoFormula (max (tauSeq 0) (tauBarSeq 0)) gSup * ‖dBarSeq k‖ ∧
+          ‖P.trueBarrierGrad μ (zSeq k)‖ ≤ gSup ∧ ‖P.trueBarrierJac (zSeq k)‖ ≤ JSup)) ∧
+      (∀ (k0 : ℕ) (xiD epsD gSup JSup : ℝ), 0 < xiD →
+        (∀ k, xiD * ‖dBarSeq k‖ ^ 2 ≤ modelRed (P.trueBarrierGrad μ (zSeq k))
+          (P.trueBarrierCon (zSeq k)) (P.trueBarrierJac (zSeq k)) (dBarSeq k) (tauBarSeq k)) →
+        (∀ j, k0 ≤ j → ‖dBarSeq j - dSeq j‖ ≤ epsD) →
+        (∀ k, k0 ≤ k → ‖P.trueBarrierGrad μ (zSeq k)‖ ≤ gSup) →
+        (∀ k, k0 ≤ k → ‖P.trueBarrierJac (zSeq k)‖ ≤ JSup) →
         ∀ k, k0 ≤ k →
           errCondRhoOne P ε μ xiD epsD gSup JSup p zSeq dBarSeq tauSeq tauBarSeq k →
           ∀ α ∈ Set.Icc 0 (barAlphaSeq P μ Lg LJ xiD epsD p zSeq dBarSeq tauSeq alphaMaxSeq
               tauBarSeq k),
-            SatisfiesArmijo O μ ε.epsF ε.epsC p.etaPhi p.zeta (tauSeq k) α (zSeq k) (dSeq k) := by
+            SatisfiesArmijo O μ ε.epsF ε.epsC p.etaPhi p.zeta (tauSeq k) α (zSeq k) (dSeq k)) := by
   obtain ⟨Lg, hLg, hlipG⟩ := hErr.lipschitz_trueGrad0
   obtain ⟨LJ, hLJ, hlipJ⟩ := hErr.lipschitz_trueJacI
-  exact ⟨Lg, LJ, hLg, hLJ,
-    fun k hcond ↦ lb_on_alpha_hat_of_lipschitz hErr hRun hTrial hLJ.le hlipG hlipJ hcond,
-    lb_on_alpha_bar_of_lipschitz hErr hBnd hS hSig hTrial hRun hLJ.le hlipG hlipJ⟩
+  refine ⟨⟨Lg, LJ, hLg, hLJ, hlipG, hlipJ⟩, fun _ _ hLJ' hlipG' hlipJ' ↦ ?_⟩
+  have hbar := lb_on_alpha_bar_of_lipschitz hErr hBnd hS hSig hTrial hRun hLJ' hlipG' hlipJ'
+  exact ⟨fun k hcond ↦ lb_on_alpha_hat_of_lipschitz hErr hRun hTrial hLJ' hlipG' hlipJ' hcond,
+    hbar.1, hbar.2⟩
 
 end RunStepSize
 

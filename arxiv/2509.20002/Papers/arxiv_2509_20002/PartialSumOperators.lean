@@ -70,34 +70,34 @@ All declarations below reside in `namespace Papers.arxiv_2509_20002`:
 ## Source correspondence
 
 `Norms_partial_sums_for_F-basis.tex` (Section 4):
-- `\label{defF-bas}`: `Papers.arxiv_2509_20002.IsFilterBasis` (recall of
+- Definition 1.1: `Papers.arxiv_2509_20002.IsFilterBasis` (recall of
   `NormedSpace.IsFilterBasis`).
-- `\label{ineqSnRn}`: `Papers.arxiv_2509_20002.one_le_norm_partialSumCLM`,
+- Equation (4.1): `Papers.arxiv_2509_20002.one_le_norm_partialSumCLM`,
   `Papers.arxiv_2509_20002.one_le_norm_remainderCLM`,
   `Papers.arxiv_2509_20002.norm_remainderCLM_le_norm_partialSumCLM_add_one`,
   `Papers.arxiv_2509_20002.norm_partialSumCLM_le_norm_remainderCLM_add_one`,
   `Papers.arxiv_2509_20002.norm_remainderCLM_le_two_mul_norm_partialSumCLM`,
   `Papers.arxiv_2509_20002.norm_partialSumCLM_le_two_mul_norm_remainderCLM` (recalls from
   `PaperLib.Analysis.NormedSpace.FilterBasis`).
-- `\label{f-op-thm1}`:
+- Theorem 4.1:
   `Papers.arxiv_2509_20002.isWeakStarFilterAcceptable_iff_exists_continuousLinearMap_tendsto`.
-- `\label{cor-rem1}`: `Papers.arxiv_2509_20002.isWeakStarFilterAcceptable_norm_remainderCLM`.
-- `\label{thm-F-bas-nec}`: `Papers.arxiv_2509_20002.isPAdmissible_one_norm_partialSumCLM`,
+- Corollary 4.2: `Papers.arxiv_2509_20002.isWeakStarFilterAcceptable_norm_remainderCLM`.
+- Theorem 4.3: `Papers.arxiv_2509_20002.isPAdmissible_one_norm_partialSumCLM`,
   `Papers.arxiv_2509_20002.isPAdmissible_two_norm_partialSumCLM_hilbert`,
   `Papers.arxiv_2509_20002.isPAdmissible_two_norm_partialSumCLM_lp_two`,
   `Papers.arxiv_2509_20002.isPAdmissible_of_lt_norm_partialSumCLM_lp`,
   `Papers.arxiv_2509_20002.isPAdmissible_of_lt_norm_partialSumCLM_lp_ofReal`,
   `Papers.arxiv_2509_20002.filterBasis_norm_partialSumCLM_necessary`.
-- `\label{example1}` and `\label{eq-ex-newsums}`: `Papers.arxiv_2509_20002.exampleBasis`,
+- Example 4.4 and Equation (4.2): `Papers.arxiv_2509_20002.exampleBasis`,
   `Papers.arxiv_2509_20002.exampleCoord`, `Papers.arxiv_2509_20002.isBiorthogonal_example`,
   `Papers.arxiv_2509_20002.example_partialSum_eq`,
   `Papers.arxiv_2509_20002.isFilterBasis_exampleBasis_iff`.
-- `\label{thm-F-bas-1}`:
+- Theorem 4.5:
   `Papers.arxiv_2509_20002.exists_isFilterBasis_norm_partialSumCLM_lp_one_tfae`.
-- `\label{thm-F-bas-2}`:
+- Theorem 4.6:
   `Papers.arxiv_2509_20002.exists_isFilterBasis_norm_partialSumCLM_hilbert_iff`,
   `Papers.arxiv_2509_20002.exists_isFilterBasis_norm_partialSumCLM_lp_two_iff`.
-- `\label{thm-F-bas-3}`: `Papers.arxiv_2509_20002.exists_isFilterBasis_norm_partialSumCLM_lp`,
+- Theorem 4.7: `Papers.arxiv_2509_20002.exists_isFilterBasis_norm_partialSumCLM_lp`,
   `Papers.arxiv_2509_20002.exists_isFilterBasis_norm_partialSumCLM_lp_ofReal`,
   `Papers.arxiv_2509_20002.lp_partialSumCLM_filterBasis_bounds`,
   `Papers.arxiv_2509_20002.lp_partialSumCLM_filterBasis_bounds_ofReal`.
@@ -105,14 +105,14 @@ All declarations below reside in `namespace Papers.arxiv_2509_20002`:
 ## Implementation notes
 
 - Section 1 of the source paper reserves `X, Y, E` for infinite-dimensional real Banach spaces;
-  `\label{f-op-thm1}` generalizes `Y` to any nontrivial real normed space `[Nontrivial Y]`.
+  Theorem 4.1 generalizes `Y` to any nontrivial real normed space `[Nontrivial Y]`.
 - The paper uses 1-based sequence indexing (`b_1 = 1`, `∑_{k=1}^n`), whereas Lean's `ℕ` is 0-based
   (`b 0 = 1`, `Finset.range (n + 1)`).
-- Theorem `\label{thm-F-bas-3}` is stated for `1 < p < 2`; the underlying construction holds for
+- Theorem 4.7 is stated for `1 < p < 2`; the underlying construction holds for
   all `1 ≤ p < ∞`, and is exposed at that natural generality alongside `1 < p < 2` bounds.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_20002
 
@@ -179,7 +179,7 @@ theorem norm_partialSumCLM_le_two_mul_norm_remainderCLM {𝕜 X : Type*}
 
 end FilterBasisRecalls
 
-/-! ### 1. Operator characterization and remainder acceptability (`\label{f-op-thm1}`, etc.) -/
+/-! ### 1. Operator characterization and remainder acceptability (Theorem 4.1, Corollary 4.2) -/
 
 section OperatorAndRemainder
 
@@ -375,6 +375,7 @@ section ExampleConstruction
 
 /-- The primal sequence `v n = ∑ i ∈ Finset.range (n + 1), b i • u i` of Kadets' `V(U, B)`
 construction. -/
+@[expose]
 def exampleBasis {X : Type*} [AddCommMonoid X] [Module ℝ X]
     (u : ℕ → X) (b : ℕ → ℝ) (n : ℕ) : X :=
   ∑ i ∈ Finset.range (n + 1), b i • u i
@@ -392,6 +393,7 @@ lemma exampleBasis_apply {X : Type*} [AddCommMonoid X] [Module ℝ X]
 
 /-- The biorthogonal coordinate functional `(b n)⁻¹ • uStar n - (b (n + 1))⁻¹ • uStar (n + 1)`
 of Kadets' `V(U, B)` construction. -/
+@[expose]
 noncomputable def exampleCoord {X : Type*} [TopologicalSpace X] [AddCommGroup X] [Module ℝ X]
     (uStar : ℕ → StrongDual ℝ X) (b : ℕ → ℝ) (n : ℕ) : StrongDual ℝ X :=
   (b n)⁻¹ • uStar n - (b (n + 1))⁻¹ • uStar (n + 1)
@@ -1027,8 +1029,8 @@ theorem exists_isFilterBasis_norm_partialSumCLM_lp_two_iff
     exact exists_isFilterBasis_norm_partialSumCLM_lp (p := 2) ENNReal.ofNat_ne_top hF ha
       (by simpa using hadm)
 
-/-- **Combined `ℓ_p` partial-sum norm bounds for `1 < p < 2`** (`\label{thm-F-bas-nec}` and
-`\label{thm-F-bas-3}`): for a free filter `F` on `ℕ`, `1 < p < 2`, and `a : ℕ → ℝ` with
+/-- **Combined `ℓ_p` partial-sum norm bounds for `1 < p < 2`** (Theorem 4.3 and
+Theorem 4.7): for a free filter `F` on `ℕ`, `1 < p < 2`, and `a : ℕ → ℝ` with
 `1 < a n`:
 - if `a` is `(F, p)`-admissible, then `a` is realized by an `F`-basis of `ℓ_p(ℕ, ℝ)` with
   continuous coordinate functionals;

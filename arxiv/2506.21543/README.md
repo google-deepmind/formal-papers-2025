@@ -1,5 +1,7 @@
 # Detecting weighted hidden cliques (`arXiv:2506.21543v2`, draft 2026-05-28)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record five discrepancies identified while formalizing *Detecting weighted hidden cliques* (`arxiv_draft_May28_2026.tex`, `arXiv:2506.21543v2`, draft 2026-05-28). Every discrepancy below is accompanied by a compiling Lean 4 counterexample on genuine probability measures on `ℝ` in [`ErrataWitnesses.lean`](Papers/arxiv_2506_21543/ErrataWitnesses.lean), proved under standard Lean axioms.

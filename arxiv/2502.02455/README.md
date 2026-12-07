@@ -1,5 +1,7 @@
 # A Note on Ordered Ruzsa–Szemerédi Graphs (`arXiv:2502.02455v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Kevin Pratt, *"A note on Ordered Ruzsa-Szemerédi graphs"* (`arXiv:2502.02455v1`). Every definition, observation, lemma, and theorem of the paper is formalized and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). One minor counting discrepancy in the proof of Lemma 2.1 (`ors.tex`, line 137: $|M_a| = 2^{k-1} r^k$ instead of $r^k$ for the literal undirected tensor-power graph $H_s$) is documented with a counterexample and adjusted formulation in `## Formalization Notes`; Lemma 2.1 and Theorem 1.3 hold verbatim.
 
 ## Formalization Notes

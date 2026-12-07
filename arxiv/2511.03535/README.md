@@ -1,5 +1,7 @@
 # Asymptotics of the Location MLE for the Pearson Type VII Distribution (`arXiv:2511.03535v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source: Kazuki Okamura, *Asymptotics of the maximum likelihood estimator of the location parameter of Pearson Type VII distribution*, Sankhya A 88, 670–711 (2026), `arXiv:2511.03535v2` (`loc-MLE-Pearson7-revision-arXiv-v2.tex`).

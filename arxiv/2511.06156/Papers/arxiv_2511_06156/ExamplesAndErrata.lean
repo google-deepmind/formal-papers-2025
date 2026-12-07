@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maximilian Schaller, Stephen Boyd, "A Note
-   on Optimal Product Pricing", arXiv:2511.06156 (v1), https://arxiv.org/abs/2511.06156.
+   on Optimal Product Pricing", arXiv:2511.06156 (v4), https://arxiv.org/abs/2511.06156.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ Formalization of the two-product non-unimodality example and numerical scaling d
 Section 4.4, intended-domain joint non-vacuity and full
 algorithmic pipeline witnesses for the PPP, and the counterexample and full multi-product diagonal
 repair for positive self-elasticities (`E_{ii} > 0`) in Section 2.4 of
-Maximilian Schaller and Stephen Boyd, *A Note on Optimal Product Pricing* (`arXiv:2511.06156v1`).
+Maximilian Schaller and Stephen Boyd, *A Note on Optimal Product Pricing* (`arXiv:2511.06156v4`).
 
 ## Main declarations
 

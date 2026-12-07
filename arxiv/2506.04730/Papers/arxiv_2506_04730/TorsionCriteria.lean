@@ -105,7 +105,7 @@ private lemma exists_subset_essSup_inv_le_of_mem_extendedLimitSet
     [IsFiniteMeasureOnCompacts μ]
     {p : ℝ≥0∞} [hp : Fact (1 ≤ p)] (hp_top : p ≠ ∞)
     (a : G) (ha : IsOfFinOrder a) (ω : G → ℝ) (hω_cont : Continuous ω)
-    (hω_pos : ∀ x, 0 < ω x) (hω_bdd : BddAbove (Set.range ω))
+    (hω_pos : ∀ x, 0 < ω x) (hω_bdd : MemLp ω ∞ μ)
     {F : Set G} (hF_comp : IsCompact F)
     {ε δ : ℝ} (hε : 0 < ε) (hδ : 0 < δ)
     (hmem : ∀ (S : Set G) (hS_meas : MeasurableSet S) (hS_fin : μ S ≠ ∞),
@@ -270,7 +270,7 @@ private lemma extendedLimitSet_zero_eq_univ_of_forall_essSup_inv_le
     [IsFiniteMeasureOnCompacts μ] [μ.InnerRegularCompactLTTop]
     {p : ℝ≥0∞} [hp : Fact (1 ≤ p)] (hp_top : p ≠ ∞)
     (a : G) (ha : IsOfFinOrder a) (ω : G → ℝ) (hω_cont : Continuous ω)
-    (hω_pos : ∀ x, 0 < ω x) (hω_bdd : BddAbove (Set.range ω))
+    (hω_pos : ∀ x, 0 < ω x) (hω_bdd : MemLp ω ∞ μ)
     (hcond : ∀ F : Set G, IsCompact F → 0 < μ F → ∀ ε δ : ℝ, 0 < ε → 0 < δ →
       ∃ (n : ℕ) (E : Set G), E ⊆ F ∧ MeasurableSet E ∧
         μ (F \ E) < ENNReal.ofReal δ ∧
@@ -602,11 +602,12 @@ end Helpers
 
 section MainResults
 
-/-- **Theorem 2.4** (`arXiv:2506.04730v2`, Section 2):
+/-- **Theorem 2.4** (`jvectoronLCG-77-arxiv.tex`, Section 2):
 For a locally compact Hausdorff group $G$ with right Haar measure $\mu$, a finite-order element
-$a \in G$, and a continuous strictly positive bounded weight $\omega : G \to (0, \infty)$, the
-extended limit set $J_{T_{a,\omega}}(0)$ equals $L^p(G, \mu)$ ($1 \le p < \infty$) if and only if
-for every compact $F \subseteq G$ with $\mu(F) > 0$ and every $\varepsilon, \delta > 0$, there exist
+$a \in G$, and a continuous strictly positive weight $\omega : G \to (0, \infty)$ with
+$\omega \in L^\infty(G, \mu)$ and $1/\omega \in L^\infty(G, \mu)$, the extended limit set
+$J_{T_{a,\omega}}(0)$ equals $L^p(G, \mu)$ ($1 \le p < \infty$) if and only if for every
+compact $F \subseteq G$ with $\mu(F) > 0$ and every $\varepsilon, \delta > 0$, there exist
 $n \in \mathbb{N}$ and a Borel subset $E \subseteq F$ with $\mu(F \setminus E) < \delta$ and
 $\mathrm{ess\,sup}_{x \in E} \omega_n(x)^{-1} \le \varepsilon$. -/
 theorem extendedLimitSet_zero_eq_univ_iff_of_isOfFinOrder
@@ -615,7 +616,8 @@ theorem extendedLimitSet_zero_eq_univ_iff_of_isOfFinOrder
     [IsFiniteMeasureOnCompacts μ] [μ.InnerRegularCompactLTTop]
     {p : ℝ≥0∞} [hp : Fact (1 ≤ p)] (hp_top : p ≠ ∞)
     (a : G) (ha : IsOfFinOrder a) (ω : G → ℝ) (hω_cont : Continuous ω)
-    (hω_pos : ∀ x, 0 < ω x) (hω_bdd : BddAbove (Set.range ω)) :
+    (hω_pos : ∀ x, 0 < ω x) (hω_bdd : MemLp ω ∞ μ)
+    (_hω_inv_bdd : MemLp (fun x ↦ (ω x)⁻¹) ∞ μ) :
     Dynamics.extendedLimitSet
         (weightedTranslation μ (p := p) a ω hω_cont.measurable hω_pos hω_bdd) 0 =
         Set.univ ↔
@@ -632,9 +634,10 @@ theorem extendedLimitSet_zero_eq_univ_iff_of_isOfFinOrder
     exact extendedLimitSet_zero_eq_univ_of_forall_essSup_inv_le μ hp_top a ha ω hω_cont hω_pos
       hω_bdd hcond
 
-/-- **Corollary 2.5** (`arXiv:2506.04730v2`, Section 2):
-For a torsion element $a \in G$ of a locally compact Hausdorff group $G$, $0$ lies in the interior
-of $J_{T_{a,\omega}}(0)$ in $L^p(G, \mu)$ ($1 \le p < \infty$) if and only if
+/-- **Corollary 2.5** (`jvectoronLCG-77-arxiv.tex`, Section 2):
+For a torsion element $a \in G$ of a locally compact Hausdorff group $G$ and a continuous strictly
+positive weight $\omega : G \to (0, \infty)$ with $\omega, 1/\omega \in L^\infty(G, \mu)$, $0$ lies
+in the interior of $J_{T_{a,\omega}}(0)$ in $L^p(G, \mu)$ ($1 \le p < \infty$) if and only if
 $J_{T_{a,\omega}}(0) = L^p(G, \mu)$. -/
 theorem zero_mem_interior_extendedLimitSet_zero_iff_of_isOfFinOrder
     {G : Type*} [Group G] [TopologicalSpace G] [T2Space G] [IsTopologicalGroup G]
@@ -642,7 +645,8 @@ theorem zero_mem_interior_extendedLimitSet_zero_iff_of_isOfFinOrder
     [IsFiniteMeasureOnCompacts μ] [μ.InnerRegularCompactLTTop]
     {p : ℝ≥0∞} [hp : Fact (1 ≤ p)] (hp_top : p ≠ ∞)
     (a : G) (ha : IsOfFinOrder a) (ω : G → ℝ) (hω_cont : Continuous ω)
-    (hω_pos : ∀ x, 0 < ω x) (hω_bdd : BddAbove (Set.range ω)) :
+    (hω_pos : ∀ x, 0 < ω x) (hω_bdd : MemLp ω ∞ μ)
+    (hω_inv_bdd : MemLp (fun x ↦ (ω x)⁻¹) ∞ μ) :
     (0 : Lp ℂ p μ) ∈ interior
         (Dynamics.extendedLimitSet
           (weightedTranslation μ (p := p) a ω hω_cont.measurable hω_pos hω_bdd) 0) ↔
@@ -654,7 +658,7 @@ theorem zero_mem_interior_extendedLimitSet_zero_iff_of_isOfFinOrder
   · intro h0_int
     obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.mp (mem_interior_iff_mem_nhds.mp h0_int)
     refine (extendedLimitSet_zero_eq_univ_iff_of_isOfFinOrder μ hp_top a ha ω hω_cont hω_pos
-      hω_bdd).mpr fun F hF_comp _ ε δ hε hδ ↦ ?_
+      hω_bdd hω_inv_bdd).mpr fun F hF_comp _ ε δ hε hδ ↦ ?_
     refine exists_subset_essSup_inv_le_of_mem_extendedLimitSet μ hp_top a ha ω hω_cont hω_pos hω_bdd
       hF_comp hε hδ fun S hS_meas hS_fin ↦ ?_
     set f_S : Lp ℂ p μ := indicatorConstLp p hS_meas hS_fin (1 : ℂ)

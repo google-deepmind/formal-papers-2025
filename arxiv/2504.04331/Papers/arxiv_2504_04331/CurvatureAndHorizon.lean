@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ali Övgün, Mohsen Fathi, "Shedding Light on
    Gravity: Black Hole Shadows and Lensing Signatures in Lorentz Gauge Theory", arXiv:2504.04331
-   (v1), https://arxiv.org/abs/2504.04331, DOI: https://doi.org/10.1016/j.nuclphysb.2025.117063.
+   (v2), https://arxiv.org/abs/2504.04331, DOI: https://doi.org/10.1016/j.nuclphysb.2025.117063.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Non
 /-!
 # Section 2: Spacetime Symmetries, Horizon-Detecting Invariants, and Curvature Obstruction
 
-Formalization of Section 2 of Övgün and Fathi (`arXiv:2504.04331v1`, Eqs. `(1)`, `(7)`–`(17)`):
+Formalization of Section 2 of Övgün and Fathi (`arXiv:2504.04331v2`, Eqs. `(1)`, `(7)`–`(17)`):
 Killing symmetries (`∂_t`, `∂_φ`), Schwarzschild limit `A₀² = 1` as an explicit local isometry,
 horizon/lapse monotonicity, 2D `(t, r)` induced invariants `K`, `Σ I₅`, `Σ I₃` (`Eqs. (8)–(16)`),
 4D LGT/Schwarzschild curvature invariants (`Eq. (17)`), no-local-isometry & rescaling obstruction

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alejandro González Nevado, "Order
-   Structures around Evolution Algebras", arXiv:2505.01444, https://arxiv.org/abs/2505.01444.
+   Structures around Evolution Algebras", arXiv:2505.01444v1, https://arxiv.org/abs/2505.01444.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the evolution substructure definitions, extension conditions, and pairwise
 separation witnesses from Section 2 of *Order Structures around Evolution Algebras*
-(`arXiv:2505.01444`), continuing `Papers.«arxiv-2505.01444».Preliminaries`.
+(`arXiv:2505.01444v1`), continuing `Papers.arxiv_2505_01444.Preliminaries`.
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ separation witnesses from Section 2 of *Order Structures around Evolution Algebr
     distinctness of the five substructure notions (lines 412–420).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_01444
 
@@ -69,7 +69,7 @@ def IsEvolutionIdeal (I : Submodule K A) : Prop :=
     IsEvolutionSubalgebra K (idealToSubalgebra hI)
 
 theorem isEvolutionSubalgebra_def (S : NonUnitalSubalgebra K A) :
-    IsEvolutionSubalgebra K S = EvolutionAlgebra.IsEvolutionAlgebra K S := rfl
+    IsEvolutionSubalgebra K S = EvolutionAlgebra.IsEvolutionAlgebra K S := by rfl
 
 @[simp, grind =] theorem isEvolutionSubalgebra_iff (S : NonUnitalSubalgebra K A) :
     IsEvolutionSubalgebra K S ↔ EvolutionAlgebra.IsEvolutionAlgebra K S := Iff.rfl
@@ -77,7 +77,7 @@ theorem isEvolutionSubalgebra_def (S : NonUnitalSubalgebra K A) :
 theorem isEvolutionIdeal_def (I : Submodule K A) :
     IsEvolutionIdeal K I =
       ∃ hI : NonAssocAlgebra.IsTwoSidedIdealSubmodule K I,
-        IsEvolutionSubalgebra K (idealToSubalgebra hI) := rfl
+        IsEvolutionSubalgebra K (idealToSubalgebra hI) := by rfl
 
 variable {K}
 
@@ -223,11 +223,20 @@ theorem isEvolutionAlgebra_iff_extendsToNaturalBasis_empty :
       exact ⟨∅, Module.Basis.empty A, fun i ↦ i.2.elim, fun i ↦ i.2.elim, Set.empty_subset _⟩
   · rintro ⟨B, b, hb, _, _⟩; exact ⟨B, b, hb⟩
 
+theorem extendsToNaturalBasis_def (T : Set A) :
+    ExtendsToNaturalBasis K T =
+      (∃ (B : Set A) (b : Module.Basis B K A),
+        EvolutionAlgebra.IsNaturalBasis b ∧ (∀ x : B, b x = x.1) ∧ T ⊆ B) := by rfl
+
+theorem satisfiesSubsetLinearExt_def (X : Set A) :
+    SatisfiesSubsetLinearExt K X =
+      (∃ T ⊆ X, X ⊆ (Submodule.span K T : Set A) ∧ ExtendsToNaturalBasis K T) := by rfl
+
 theorem isExtEvolutionSubalgebra_def (S : NonUnitalSubalgebra K A) :
-    IsExtEvolutionSubalgebra K S = SatisfiesSubalgExt K S := rfl
+    IsExtEvolutionSubalgebra K S = SatisfiesSubalgExt K S := by rfl
 
 theorem isExtEvolutionIdeal_def (I : Submodule K A) :
-    IsExtEvolutionIdeal K I = SatisfiesIdealExt K I := rfl
+    IsExtEvolutionIdeal K I = SatisfiesIdealExt K I := by rfl
 
 theorem IsExtEvolutionSubalgebra.isEvolutionSubalgebra {S : NonUnitalSubalgebra K A}
     (hS : IsExtEvolutionSubalgebra K S) : IsEvolutionSubalgebra K S :=
@@ -477,14 +486,14 @@ def extEvolutionSubalgebraEquivExtEvolutionIdeal (K A : Type*) [CommSemiring K]
     [CommSemiring K] [NonUnitalNonAssocSemiring A] [Module K A] [IsScalarTower K A A]
     [SMulCommClass K A A]
     (S : {S : NonUnitalSubalgebra K A // IsExtEvolutionSubalgebra K S}) :
-    (extEvolutionSubalgebraEquivExtEvolutionIdeal K A S).1 = S.1.toSubmodule := rfl
+    (extEvolutionSubalgebraEquivExtEvolutionIdeal K A S).1 = S.1.toSubmodule := by rfl
 
 @[simp, grind =] theorem extEvolutionSubalgebraEquivExtEvolutionIdeal_symm_apply {K A : Type*}
     [CommSemiring K] [NonUnitalNonAssocSemiring A] [Module K A] [IsScalarTower K A A]
     [SMulCommClass K A A]
     (I : {I : Submodule K A // IsExtEvolutionIdeal K I}) :
     ((extEvolutionSubalgebraEquivExtEvolutionIdeal K A).symm I).1 =
-      idealToSubalgebra I.2.toIsTwoSidedIdealSubmodule := rfl
+      idealToSubalgebra I.2.toIsTwoSidedIdealSubmodule := by rfl
 
 end ExtSubalgEquiv
 
@@ -618,7 +627,7 @@ def nonExtEvolIdealMatrix : Matrix (Fin 2) (Fin 2) ℚ :=
   Matrix.of fun i _ ↦ if i = 0 then 1 else -1
 
 @[simp, grind =] theorem nonExtEvolIdealMatrix_apply (i j : Fin 2) :
-    nonExtEvolIdealMatrix i j = if i = 0 then 1 else -1 := rfl
+    nonExtEvolIdealMatrix i j = if i = 0 then 1 else -1 := by rfl
 
 /-- The 1-dimensional submodule `span_ℚ {e₀ + e₁}` inside `OfMatrix nonExtEvolIdealMatrix`. -/
 noncomputable def nonExtEvolIdeal :
@@ -626,6 +635,11 @@ noncomputable def nonExtEvolIdeal :
   Submodule.span ℚ
     {EvolutionAlgebra.stdBasis nonExtEvolIdealMatrix 0 +
       EvolutionAlgebra.stdBasis nonExtEvolIdealMatrix 1}
+
+theorem nonExtEvolIdeal_def :
+    nonExtEvolIdeal = Submodule.span ℚ
+      {EvolutionAlgebra.stdBasis nonExtEvolIdealMatrix 0 +
+        EvolutionAlgebra.stdBasis nonExtEvolIdealMatrix 1} := by rfl
 
 private theorem mem_nonExtEvolIdeal_iff {x : EvolutionAlgebra.OfMatrix nonExtEvolIdealMatrix} :
     x ∈ nonExtEvolIdeal ↔ x 0 = x 1 := by
@@ -735,19 +749,22 @@ theorem obs_10_extEvolSubalg_iff_extEvolIdeal {K A : Type*} [CommSemiring K]
 theorem obs_10_evolIdeal_not_extEvolIdeal :
     ∃ (A : Type) (_ : NonUnitalNonAssocRing A) (_ : Module ℚ A) (_ : IsScalarTower ℚ A A)
       (_ : SMulCommClass ℚ A A) (I : Submodule ℚ A),
-      EvolutionAlgebra.IsEvolutionAlgebra ℚ A ∧
+      FiniteDimensional ℚ A ∧ EvolutionAlgebra.IsEvolutionAlgebra ℚ A ∧
         IsEvolutionIdeal ℚ I ∧ ¬ IsExtEvolutionIdeal ℚ I :=
   ⟨_, inferInstance, inferInstance, inferInstance, inferInstance, nonExtEvolIdeal,
+    Module.Finite.of_basis (EvolutionAlgebra.stdBasis nonExtEvolIdealMatrix),
     EvolutionAlgebra.isEvolutionAlgebra_ofMatrix nonExtEvolIdealMatrix,
     isEvolutionIdeal_nonExtEvolIdeal, not_isExtEvolutionIdeal_nonExtEvolIdeal⟩
 
 theorem obs_10_ideal_not_evolIdeal :
     ∃ (A : Type) (_ : NonUnitalNonAssocRing A) (_ : Module ℚ A) (_ : IsScalarTower ℚ A A)
       (_ : SMulCommClass ℚ A A) (I : Submodule ℚ A),
-      EvolutionAlgebra.IsEvolutionAlgebra ℚ A ∧
+      FiniteDimensional ℚ A ∧ EvolutionAlgebra.IsEvolutionAlgebra ℚ A ∧
         NonAssocAlgebra.IsTwoSidedIdealSubmodule ℚ I ∧ ¬ IsEvolutionIdeal ℚ I :=
   ⟨_, inferInstance, inferInstance, inferInstance, inferInstance,
     (EvolutionAlgebra.nonEvolutionSubalg ℚ).toSubmodule,
+    Module.Finite.of_basis
+      (EvolutionAlgebra.stdBasis (EvolutionAlgebra.nonEvolutionSubalgMatrix ℚ)),
     EvolutionAlgebra.isEvolutionAlgebra_ofMatrix (EvolutionAlgebra.nonEvolutionSubalgMatrix ℚ),
     isTwoSidedIdealSubmodule_nonEvolutionSubalg, not_isEvolutionIdeal_nonEvolutionSubalg⟩
 
@@ -755,11 +772,13 @@ theorem obs_10_ideal_not_evolSubalg :
     ∃ (A : Type) (_ : NonUnitalNonAssocRing A) (_ : Module ℚ A) (_ : IsScalarTower ℚ A A)
       (_ : SMulCommClass ℚ A A) (I : Submodule ℚ A)
       (hI : NonAssocAlgebra.IsTwoSidedIdealSubmodule ℚ I),
-      EvolutionAlgebra.IsEvolutionAlgebra ℚ A ∧
+      FiniteDimensional ℚ A ∧ EvolutionAlgebra.IsEvolutionAlgebra ℚ A ∧
         ¬ IsEvolutionSubalgebra ℚ (idealToSubalgebra hI) :=
   ⟨_, inferInstance, inferInstance, inferInstance, inferInstance,
     (EvolutionAlgebra.nonEvolutionSubalg ℚ).toSubmodule,
     isTwoSidedIdealSubmodule_nonEvolutionSubalg,
+    Module.Finite.of_basis
+      (EvolutionAlgebra.stdBasis (EvolutionAlgebra.nonEvolutionSubalgMatrix ℚ)),
     EvolutionAlgebra.isEvolutionAlgebra_ofMatrix (EvolutionAlgebra.nonEvolutionSubalgMatrix ℚ),
     by have heq : idealToSubalgebra isTwoSidedIdealSubmodule_nonEvolutionSubalg =
           EvolutionAlgebra.nonEvolutionSubalg ℚ := NonUnitalSubalgebra.toSubmodule_injective rfl
@@ -768,71 +787,84 @@ theorem obs_10_ideal_not_evolSubalg :
 theorem obs_10_ideal_not_extEvolIdeal :
     ∃ (A : Type) (_ : NonUnitalNonAssocRing A) (_ : Module ℚ A) (_ : IsScalarTower ℚ A A)
       (_ : SMulCommClass ℚ A A) (I : Submodule ℚ A),
-      EvolutionAlgebra.IsEvolutionAlgebra ℚ A ∧
+      FiniteDimensional ℚ A ∧ EvolutionAlgebra.IsEvolutionAlgebra ℚ A ∧
         NonAssocAlgebra.IsTwoSidedIdealSubmodule ℚ I ∧ ¬ IsExtEvolutionIdeal ℚ I :=
   ⟨_, inferInstance, inferInstance, inferInstance, inferInstance,
     (EvolutionAlgebra.nonEvolutionSubalg ℚ).toSubmodule,
+    Module.Finite.of_basis
+      (EvolutionAlgebra.stdBasis (EvolutionAlgebra.nonEvolutionSubalgMatrix ℚ)),
     EvolutionAlgebra.isEvolutionAlgebra_ofMatrix (EvolutionAlgebra.nonEvolutionSubalgMatrix ℚ),
     isTwoSidedIdealSubmodule_nonEvolutionSubalg, not_isExtEvolutionIdeal_nonEvolutionSubalg⟩
 
 theorem obs_10_evolSubalg_not_ideal :
     ∃ (A : Type) (_ : NonUnitalNonAssocRing A) (_ : Module ℚ A) (_ : IsScalarTower ℚ A A)
       (_ : SMulCommClass ℚ A A) (S : NonUnitalSubalgebra ℚ A),
-      EvolutionAlgebra.IsEvolutionAlgebra ℚ A ∧
+      FiniteDimensional ℚ A ∧ EvolutionAlgebra.IsEvolutionAlgebra ℚ A ∧
         IsEvolutionSubalgebra ℚ S ∧ ¬ NonAssocAlgebra.IsTwoSidedIdealSubmodule ℚ S.toSubmodule :=
   ⟨_, inferInstance, inferInstance, inferInstance, inferInstance, diagSumSubalg,
+    Module.Finite.of_basis (EvolutionAlgebra.stdBasis (EvolutionAlgebra.diagMatrix (Fin 2) ℚ)),
     EvolutionAlgebra.isEvolutionAlgebra_ofMatrix (EvolutionAlgebra.diagMatrix (Fin 2) ℚ),
     isEvolutionSubalgebra_diagSumSubalg, not_isTwoSidedIdealSubmodule_diagSumSubalg⟩
 
 theorem obs_10_evolSubalg_not_evolIdeal :
     ∃ (A : Type) (_ : NonUnitalNonAssocRing A) (_ : Module ℚ A) (_ : IsScalarTower ℚ A A)
       (_ : SMulCommClass ℚ A A) (S : NonUnitalSubalgebra ℚ A),
-      EvolutionAlgebra.IsEvolutionAlgebra ℚ A ∧
+      FiniteDimensional ℚ A ∧ EvolutionAlgebra.IsEvolutionAlgebra ℚ A ∧
         IsEvolutionSubalgebra ℚ S ∧ ¬ IsEvolutionIdeal ℚ S.toSubmodule :=
   ⟨_, inferInstance, inferInstance, inferInstance, inferInstance, diagSumSubalg,
+    Module.Finite.of_basis (EvolutionAlgebra.stdBasis (EvolutionAlgebra.diagMatrix (Fin 2) ℚ)),
     EvolutionAlgebra.isEvolutionAlgebra_ofMatrix (EvolutionAlgebra.diagMatrix (Fin 2) ℚ),
     isEvolutionSubalgebra_diagSumSubalg, not_isEvolutionIdeal_diagSumSubalg⟩
 
 theorem obs_10_evolSubalg_not_extEvolSubalg :
     ∃ (A : Type) (_ : NonUnitalNonAssocRing A) (_ : Module ℚ A) (_ : IsScalarTower ℚ A A)
       (_ : SMulCommClass ℚ A A) (S : NonUnitalSubalgebra ℚ A),
-      EvolutionAlgebra.IsEvolutionAlgebra ℚ A ∧
+      FiniteDimensional ℚ A ∧ EvolutionAlgebra.IsEvolutionAlgebra ℚ A ∧
         IsEvolutionSubalgebra ℚ S ∧ ¬ IsExtEvolutionSubalgebra ℚ S :=
   ⟨_, inferInstance, inferInstance, inferInstance, inferInstance, diagSumSubalg,
+    Module.Finite.of_basis (EvolutionAlgebra.stdBasis (EvolutionAlgebra.diagMatrix (Fin 2) ℚ)),
     EvolutionAlgebra.isEvolutionAlgebra_ofMatrix (EvolutionAlgebra.diagMatrix (Fin 2) ℚ),
     isEvolutionSubalgebra_diagSumSubalg, not_isExtEvolutionSubalgebra_diagSumSubalg⟩
 
 theorem obs_10_subalg_not_ideal :
     ∃ (A : Type) (_ : NonUnitalNonAssocRing A) (_ : Module ℚ A) (_ : IsScalarTower ℚ A A)
       (_ : SMulCommClass ℚ A A) (S : NonUnitalSubalgebra ℚ A),
-      EvolutionAlgebra.IsEvolutionAlgebra ℚ A ∧
+      FiniteDimensional ℚ A ∧ EvolutionAlgebra.IsEvolutionAlgebra ℚ A ∧
         ¬ NonAssocAlgebra.IsTwoSidedIdealSubmodule ℚ S.toSubmodule :=
   ⟨_, inferInstance, inferInstance, inferInstance, inferInstance, diagSumSubalg,
+    Module.Finite.of_basis (EvolutionAlgebra.stdBasis (EvolutionAlgebra.diagMatrix (Fin 2) ℚ)),
     EvolutionAlgebra.isEvolutionAlgebra_ofMatrix (EvolutionAlgebra.diagMatrix (Fin 2) ℚ),
     not_isTwoSidedIdealSubmodule_diagSumSubalg⟩
 
 theorem obs_10_subalg_not_evolIdeal :
     ∃ (A : Type) (_ : NonUnitalNonAssocRing A) (_ : Module ℚ A) (_ : IsScalarTower ℚ A A)
       (_ : SMulCommClass ℚ A A) (S : NonUnitalSubalgebra ℚ A),
-      EvolutionAlgebra.IsEvolutionAlgebra ℚ A ∧ ¬ IsEvolutionIdeal ℚ S.toSubmodule :=
+      FiniteDimensional ℚ A ∧ EvolutionAlgebra.IsEvolutionAlgebra ℚ A ∧
+        ¬ IsEvolutionIdeal ℚ S.toSubmodule :=
   ⟨_, inferInstance, inferInstance, inferInstance, inferInstance, diagSumSubalg,
+    Module.Finite.of_basis (EvolutionAlgebra.stdBasis (EvolutionAlgebra.diagMatrix (Fin 2) ℚ)),
     EvolutionAlgebra.isEvolutionAlgebra_ofMatrix (EvolutionAlgebra.diagMatrix (Fin 2) ℚ),
     not_isEvolutionIdeal_diagSumSubalg⟩
 
 theorem obs_10_subalg_not_evolSubalg :
     ∃ (A : Type) (_ : NonUnitalNonAssocRing A) (_ : Module ℚ A) (_ : IsScalarTower ℚ A A)
       (_ : SMulCommClass ℚ A A) (S : NonUnitalSubalgebra ℚ A),
-      EvolutionAlgebra.IsEvolutionAlgebra ℚ A ∧ ¬ IsEvolutionSubalgebra ℚ S :=
+      FiniteDimensional ℚ A ∧ EvolutionAlgebra.IsEvolutionAlgebra ℚ A ∧
+        ¬ IsEvolutionSubalgebra ℚ S :=
   ⟨_, inferInstance, inferInstance, inferInstance, inferInstance,
     EvolutionAlgebra.nonEvolutionSubalg ℚ,
+    Module.Finite.of_basis
+      (EvolutionAlgebra.stdBasis (EvolutionAlgebra.nonEvolutionSubalgMatrix ℚ)),
     EvolutionAlgebra.isEvolutionAlgebra_ofMatrix (EvolutionAlgebra.nonEvolutionSubalgMatrix ℚ),
     not_isEvolutionSubalgebra_nonEvolutionSubalg⟩
 
 theorem obs_10_subalg_not_extEvolSubalg :
     ∃ (A : Type) (_ : NonUnitalNonAssocRing A) (_ : Module ℚ A) (_ : IsScalarTower ℚ A A)
       (_ : SMulCommClass ℚ A A) (S : NonUnitalSubalgebra ℚ A),
-      EvolutionAlgebra.IsEvolutionAlgebra ℚ A ∧ ¬ IsExtEvolutionSubalgebra ℚ S :=
+      FiniteDimensional ℚ A ∧ EvolutionAlgebra.IsEvolutionAlgebra ℚ A ∧
+        ¬ IsExtEvolutionSubalgebra ℚ S :=
   ⟨_, inferInstance, inferInstance, inferInstance, inferInstance, diagSumSubalg,
+    Module.Finite.of_basis (EvolutionAlgebra.stdBasis (EvolutionAlgebra.diagMatrix (Fin 2) ℚ)),
     EvolutionAlgebra.isEvolutionAlgebra_ofMatrix (EvolutionAlgebra.diagMatrix (Fin 2) ℚ),
     not_isExtEvolutionSubalgebra_diagSumSubalg⟩
 

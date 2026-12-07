@@ -1,15 +1,17 @@
 # Universal Criterion for Selective Outcomes under Stochastic Resetting
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 - **Title:** *Universal criterion for selective outcomes under stochastic resetting*
 - **Authors:** Suvam Pal, Leonardo Dagdug, Dibakar Ghosh, Denis Boyer, Arnab Pal
-- **Reference:** `arXiv:2502.09127v1` ([https://arxiv.org/abs/2502.09127](https://arxiv.org/abs/2502.09127)); published in *Phys. Rev. E* **112**, 034116 (2025), DOI: [10.1103/p3yc-kmt1](https://doi.org/10.1103/p3yc-kmt1)
+- **Reference:** `arXiv:2502.09127v2` ([https://arxiv.org/abs/2502.09127](https://arxiv.org/abs/2502.09127)); published in *Phys. Rev. E* **112**, 034116 (2025), DOI: [10.1103/p3yc-kmt1](https://doi.org/10.1103/p3yc-kmt1)
 - **Umbrella Module:** `Papers.arxiv_2502_09127` (`Papers/arxiv-2502.09127.lean`)
 
 ## Overview
 
-This package formalizes all definitions, renewal identities, asymptotic expansions, universal optimization criteria, trade-off phase diagrams, preferential biasing rules, Fokker–Planck Green's function calculations, and probabilistic Brownian-motion exit derivations of Pal, Dagdug, Ghosh, Boyer, and Pal (`arXiv:2502.09127v1`).
+This package formalizes all definitions, renewal identities, asymptotic expansions, universal optimization criteria, trade-off phase diagrams, preferential biasing rules, Fokker–Planck Green's function calculations, and probabilistic Brownian-motion exit derivations of Pal, Dagdug, Ghosh, Boyer, and Pal (`arXiv:2502.09127v2`).
 
 Specifically:
 
@@ -58,7 +60,7 @@ None.
 - **Title**: *Universal criterion for selective outcomes under stochastic resetting*
 - **Author(s)**: Suvam Pal, Leonardo Dagdug, Dibakar Ghosh, Denis Boyer, Arnab Pal
 - **Copyright**: Copyright © 2025 Suvam Pal, Leonardo Dagdug, Dibakar Ghosh, Denis Boyer, Arnab Pal (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.09127 (`arXiv:2502.09127v1`); DOI: https://doi.org/10.1103/p3yc-kmt1; Phys. Rev. E 112, 034116, 2025
+- **Source**: https://arxiv.org/abs/2502.09127 (`arXiv:2502.09127v2`); DOI: https://doi.org/10.1103/p3yc-kmt1; Phys. Rev. E 112, 034116, 2025
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

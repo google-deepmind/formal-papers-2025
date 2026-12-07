@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2502.21050v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of Ying Wang and Yingrui Zhang,
 *"Hankel determinants for convolution powers of Motzkin numbers"* (`arXiv:2502.21050v1`),
 verified strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`)
@@ -10,7 +12,7 @@ with zero external megatheorems and zero conditional conjecture axioms.
 > quadratic transformation $\tau$), the Section 3.1 and 3.2 calculations, and Conjecture 8 for
 > $3 \le r \le 7$ — are formally proved. **Theorem 9** (`main.tex:193, 334-336`, *"The above
 > Conjectures hold for $r \le 27$"*) is **formally refuted** under standard Lean axioms; see
-> [Refuted Key Results](#refuted-key-results) and [Formalization Notes](#formalization-notes).
+> [Formalization Notes](#formalization-notes).
 
 ## Source & Attribution
 
@@ -21,27 +23,6 @@ with zero external megatheorems and zero conditional conjecture axioms.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (including [Formalization Notes](#formalization-notes)) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Theorem 9 (`main.tex:193, 334-336`, `arXiv:2502.21050v1`)**: Claims *"The above Conjectures
-  hold for $r \le 27$"* (under the standing $r \ge 3$ scope of `main.tex:193`, referring to
-  Conjectures 3, 7, and 8). Refuted under standard Lean axioms under both the literal
-  constant-sign reading (`Papers.arxiv_2502_21050.not_theorem9Literal`) and the $n$-dependent
-  sign-relaxed reading (`Papers.arxiv_2502_21050.not_theorem9SignRelaxed`), and independently
-  refuted when restricted solely to Conjecture 3 at $r = 9 \in [3, 27]$
-  (`Papers.arxiv_2502_21050.not_theorem9_conj3_only`, via
-  `Papers.arxiv_2502_21050.hankelDet_motzkinPowSeries_nine_nine` proving
-  $H_9(F(x, 9)) = +256 \neq -256$, `Papers.arxiv_2502_21050.not_conjecture3SignCorrected_nine`,
-  and `Papers.arxiv_2502_21050.not_conjecture3ConstantAlpha_nine`) or solely to Conjecture 7 at
-  $r \in \{4, 5, 7\} \subseteq [3, 27]$ (`Papers.arxiv_2502_21050.not_theorem9_conj7_only`,
-  via `Papers.arxiv_2502_21050.not_conjecture7SignRelaxed_four`,
-  `Papers.arxiv_2502_21050.not_conjecture7SignRelaxed_five`, and
-  `Papers.arxiv_2502_21050.not_conjecture7SignRelaxed_seven`), with public joint non-vacuity
-  witness `Papers.arxiv_2502_21050.theorem9_hypotheses_nonvacuous`. Full details and repaired
-  sign discrepancies for Theorems 4, 5, and 6 are documented in [Formalization Notes](#formalization-notes).
-  Downstream results depending on refuted Theorem 9: None (all remaining results of the paper are
-  formalized).
 
 ## Canonical Shared Carriers
 
@@ -101,9 +82,9 @@ below is proved in Lean 4 strictly under standard Lean axioms (`propext`, `Class
 
 ---
 
-### 1. Refuted Key Result: Theorem 9 (`main.tex:193, 334-336`, `arXiv:2502.21050v1`)
+### 1. Theorem 9 (`main.tex:193, 334-336`, `arXiv:2502.21050v1`)
 
-**Compiled claim (`main.tex:334-336`, under the standing $r \ge 3$ scope of `main.tex:193`):**
+**Compiled claim (`main.tex:334-336`, under the standing $r \ge 3$ scope of `main.tex:193`, referring to Conjectures 3, 7, and 8):**
 > **Theorem 9.** *The above Conjectures hold for $r \leq 27$.*
 
 **Discrepancy:**
@@ -132,7 +113,7 @@ classes modulo $3$ within the standing scope $3 \le r \le 27$:
 - `Papers.arxiv_2502_21050.theorem9_hypotheses_nonvacuous` (joint non-vacuity witness for
   $3 \le r \le 27$ in both congruence classes $r \equiv 0 \pmod 3$ and $r \equiv 1, 2 \pmod 3$)
 
-**Downstream results depending on refuted Theorem 9:** None (all remaining results of the paper are formalized).
+**Downstream results depending on Theorem 9:** None (all remaining results of the paper are formalized).
 
 ---
 
@@ -218,7 +199,8 @@ $r \in \{4, 5, 7\}$ within the standing $r \ge 3$ scope:
   (Even with the sign typos of Theorems 4, 5, and 6, the sum would have been
   $\pm 2 ((2r)(n + 1))^{r-2}$, differing by a factor of $2$.)
 - **Formal disproofs:** `Papers.arxiv_2502_21050.not_conjecture7SignRelaxed_four`,
-  `not_conjecture7SignRelaxed_five`, `not_conjecture7SignRelaxed_seven`.
+  `Papers.arxiv_2502_21050.not_conjecture7SignRelaxed_five`,
+  `Papers.arxiv_2502_21050.not_conjecture7SignRelaxed_seven`.
 - **Repaired identities for $r = 4, 5, 7$:**
   `Papers.arxiv_2502_21050.conjecture7_repaired_four`,
   `Papers.arxiv_2502_21050.conjecture7_repaired_five`, and

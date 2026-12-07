@@ -42,20 +42,20 @@ Markov Processe in Capital Markets* (`arXiv:2503.23221v1`).
   `uncondMean_eq_one_sub_exp`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Function MeasureTheory ProbabilityTheory Set
 open scoped BigOperators Matrix NNReal Topology
 
 namespace Papers.arxiv_2503_23221
 
-/-! ### 1. Conditional & Unconditional First Moments (`\label{eq.1.11}`–`\label{eq.1.13}`) -/
+/-! ### 1. Conditional & Unconditional First Moments (§3.1, Eqs. (12)–(13)) -/
 
 section ConditionalFirstMoment
 
 /-- Identity observable `r ↦ r` on `[0, 1]` for computing first moments `m(t, r, \nu)`. -/
-noncomputable def idIccObs (K : Type*) : PDMPObs K :=
-  fun _ ↦ ⟨Subtype.val, continuous_subtype_val⟩
+@[expose] noncomputable def idIccObs (K : Type*) : PDMPObs K :=
+  fun _ ↦ BoundedMeasurableIcc.ofContinuous ⟨Subtype.val, continuous_subtype_val⟩
 
 /-- Definitional unfolding of `Papers.arxiv_2503_23221.idIccObs`. -/
 theorem idIccObs_def (K : Type*) (ν : K) (r : Set.Icc (0 : ℝ) 1) :
@@ -73,14 +73,14 @@ theorem extendPDMPObs_idIccObs_of_mem {K : Type*} {r : ℝ} (hr : r ∈ Set.Icc 
 theorem norm_idIccObs_le_one (K : Type*) [Fintype K] : ‖idIccObs K‖ ≤ 1 := by
   rw [pi_norm_le_iff_of_nonneg zero_le_one]
   intro ν
-  rw [ContinuousMap.norm_le _ zero_le_one]
+  rw [BoundedMeasurableIcc.norm_le _ zero_le_one]
   intro r
-  rw [idIccObs_apply, Real.norm_eq_abs, abs_of_nonneg r.2.1]
+  rw [idIccObs_apply, abs_of_nonneg r.2.1]
   exact r.2.2
 
 /-- **Conditional mean** `m(t, r, \nu) = \mathbb{E}_{(r, \nu)}[R_t]` of the record process at
 time `t` given initial state `(R_0, \nu_0) = (r, \nu)` (Section 3.1). -/
-noncomputable def condMean {K : Type*} [Fintype K] [DecidableEq K]
+@[expose] noncomputable def condMean {K : Type*} [Fintype K] [DecidableEq K]
     [MeasurableSpace K] [MeasurableSingletonClass K]
     (lam : K → ℝ) (hlam : ∀ i, 0 < lam i)
     (Q : Matrix K K ℝ) (hQ : Q ∈ Matrix.rowStochastic ℝ K)
@@ -100,7 +100,7 @@ theorem condMean_def {K : Type*} [Fintype K] [DecidableEq K]
 
 /-- **Unconditional mean** `m(t, r) = \sum_{\nu \in K} \pi_\nu m(t, r, \nu)` of the record
 process given initial record `R_0 = r` and initial regime law `\pi` (Section 3.1). -/
-noncomputable def uncondMean {K : Type*} [Fintype K] [DecidableEq K]
+@[expose] noncomputable def uncondMean {K : Type*} [Fintype K] [DecidableEq K]
     [MeasurableSpace K] [MeasurableSingletonClass K]
     (lam : K → ℝ) (hlam : ∀ i, 0 < lam i)
     (Q : Matrix K K ℝ) (hQ : Q ∈ Matrix.rowStochastic ℝ K)
@@ -166,7 +166,7 @@ theorem integral_pdmpUncondPathLaw_fun {K : Type*} [Fintype K] [DecidableEq K]
       ih, Finset.sum_insert ha]
 
 /-- Unconditional expectation identity `\mathbb{E}_{(r, \pi)}[f(R_t, \nu_t)] =
-\sum_{\nu \in K} \pi_\nu \mathcal{P}_t f(r, \nu)` for any continuous observable
+\sum_{\nu \in K} \pi_\nu \mathcal{P}_t f(r, \nu)` for any bounded measurable observable
 `f : PDMPObs K` and nonnegative initial weights `\pi_\nu \ge 0`. -/
 theorem integral_pdmpUncondPathLaw {K : Type*} [Fintype K] [DecidableEq K]
     [MeasurableSpace K] [MeasurableSingletonClass K]
@@ -281,7 +281,7 @@ theorem continuous_uncondMean_time {K : Type*} [Fintype K] [DecidableEq K]
   continuous_finsetSum Finset.univ fun ν _ ↦
     continuous_const.mul (continuous_condMean_time lam hlam Q hQ G hG hG_supp r ν)
 
-/-- **Kolmogorov ODE for the conditional mean** on `[0, \infty)` (Equation `\label{eq.1.11}`):
+/-- **Kolmogorov ODE for the conditional mean** on `[0, \infty)` (Eq. (12)):
 `\partial_t m(t, r, \nu) = \lambda_\nu \sum_{j \in K} q_{\nu j}
 \int_{[0, 1]} (m(t, r + \rho(1 - r), j) - m(t, r, \nu)) G_j(d\rho)`. -/
 theorem hasDerivWithinAt_condMean_nonneg {K : Type*} [Fintype K] [DecidableEq K]
@@ -298,7 +298,7 @@ theorem hasDerivWithinAt_condMean_nonneg {K : Type*} [Fintype K] [DecidableEq K]
       (Set.Ici 0) t :=
   hasDerivWithinAt_pdmpExpectation_nonneg lam hlam Q hQ G hG hG_supp (idIccObs K) ht r ν
 
-/-- **Lemma 1 affine scaling identity for the conditional mean** (Equation `\label{eq.1.12}`):
+/-- **Lemma 1 affine scaling identity for the conditional mean** (Eq. (13)):
 for `r, \rho \in [0, 1]`,
 `m(t, r + \rho(1 - r), j) = \rho + (1 - \rho) m(t, r, j)`. -/
 theorem condMean_record_affine {K : Type*} [Fintype K] [DecidableEq K]
@@ -347,7 +347,7 @@ theorem condMean_record_affine {K : Type*} [Fintype K] [DecidableEq K]
 
 /-- Expected relative jump fraction `\mu_j = \int_{[0, 1]} \rho \, G_j(d\rho)` in regime `j`
 (Proposition 1). -/
-noncomputable def jumpMean {K : Type*} (G : K → Measure ℝ) (j : K) : ℝ :=
+@[expose] noncomputable def jumpMean {K : Type*} (G : K → Measure ℝ) (j : K) : ℝ :=
   ∫ ρ in Set.Icc (0 : ℝ) 1, ρ ∂(G j)
 
 /-- Definitional unfolding of `Papers.arxiv_2503_23221.jumpMean`. -/
@@ -376,7 +376,7 @@ theorem jumpMean_mem_Icc {G : Measure ℝ} [IsProbabilityMeasure G]
     (integrableOn_const (C := (1 : ℝ)) (hs := (measure_lt_top G _).ne))
     measurableSet_Icc fun ρ hρ ↦ hρ.2
 
-/-- **Linearized Kolmogorov ODE for the conditional mean** (Equation `\label{eq.1.13}`):
+/-- **Linearized Kolmogorov ODE for the conditional mean** (§3.1, Proof of Proposition 1):
 for `r \in [0, 1]` and `t \ge 0`,
 `\partial_t m(t, r, \nu) = \lambda_\nu \sum_{j \in K} q_{\nu j}
 (\mu_j + (1 - \mu_j) m(t, r, j) - m(t, r, \nu))`. -/
@@ -442,7 +442,7 @@ section Proposition1
 
 /-- Regime-indexed conditional mean vector
 `\bar{m}(t, r) = (m(t, r, \nu))_{\nu \in K}` (Proposition 1). -/
-noncomputable def condMeanVec {K : Type*} [Fintype K] [DecidableEq K]
+@[expose] noncomputable def condMeanVec {K : Type*} [Fintype K] [DecidableEq K]
     [MeasurableSpace K] [MeasurableSingletonClass K]
     (lam : K → ℝ) (hlam : ∀ i, 0 < lam i)
     (Q : Matrix K K ℝ) (hQ : Q ∈ Matrix.rowStochastic ℝ K)
@@ -461,8 +461,8 @@ theorem condMeanVec_def {K : Type*} [Fintype K] [DecidableEq K]
       fun ν ↦ condMean lam hlam Q hQ G hG t r ν := rfl
 
 /-- Generator matrix `B = \Lambda Q (I - M) - \Lambda` governing the first-moment ODE system
-(Proposition 1, Equation `\label{eq.1.14}`). -/
-def meanCoeffMatrix {K : Type*} [Fintype K] [DecidableEq K]
+(Proposition 1, Eq. (14)). -/
+@[expose] def meanCoeffMatrix {K : Type*} [Fintype K] [DecidableEq K]
     (lam : K → ℝ) (Q : Matrix K K ℝ) (μ : K → ℝ) : Matrix K K ℝ :=
   Matrix.diagonal lam * Q * (1 - Matrix.diagonal μ) - Matrix.diagonal lam
 
@@ -529,7 +529,7 @@ theorem isUnit_meanCoeffMatrix_of_irreducible {K : Type*} [Fintype K] [Decidable
     (fun j ↦ ⟨sub_nonneg.mpr (hμ_mem j).2, sub_le_self 1 (hμ_mem j).1⟩)
     ⟨j₀, sub_lt_self 1 hj₀⟩
 
-/-- **Matrix ODE system for the conditional mean vector** (Equation `\label{eq.1.14}`):
+/-- **Matrix ODE system for the conditional mean vector** (Eq. (14)):
 `\partial_t \bar{m}(t, r) = \Lambda Q \mu + B \bar{m}(t, r)` for all `t \ge 0` and
 `r \in [0, 1]`. -/
 theorem hasDerivWithinAt_condMeanVec_nonneg {K : Type*} [Fintype K] [DecidableEq K]
@@ -618,7 +618,7 @@ theorem condMeanVec_eq_one_sub_exp {K : Type*} [Fintype K] [DecidableEq K]
     Finset.mul_sum]
   simp_rw [mul_comm _ (1 - r)]
 
-/-- **Proposition 1, vector formula** (Equation `\label{eq.1.15}`):
+/-- **Proposition 1, vector formula** (Eq. (15)):
 `\bar{m}(t, r) = e^{B t} r + (e^{B t} - I) B^{-1} \Lambda Q \mu`
 for `t \ge 0` and `r \in [0, 1]` whenever `B = \Lambda Q (I - M) - \Lambda` is invertible. -/
 theorem proposition1_condMeanVec {K : Type*} [Fintype K] [DecidableEq K]
@@ -657,7 +657,7 @@ theorem proposition1_condMeanVec {K : Type*} [Fintype K] [DecidableEq K]
     ← Finset.sum_add_distrib]
   exact congrArg (1 + ·) (Finset.sum_congr rfl fun x _ ↦ by ring)
 
-/-- **Proposition 1, scalar unconditional mean** (`\label{prop.1.2}`, Equation `\label{eq.1.10}`):
+/-- **Proposition 1, scalar unconditional mean** (Proposition 1, Eq. (11)):
 `m(t, r) = \pi e^{B t} r + \pi (e^{B t} - I) B^{-1} \Lambda Q \mu`
 for `t \ge 0` and `r \in [0, 1]` whenever `B = \Lambda Q (I - M) - \Lambda` is invertible. -/
 theorem proposition1_firstMoment {K : Type*} [Fintype K] [DecidableEq K]

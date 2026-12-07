@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Frank E. Curtis, Shima Dezfulian, Andreas
    Waechter, "An interior-point algorithm for continuous nonlinearly constrained optimization
-   with noisy function and derivative evaluations", arXiv:2502.11302,
+   with noisy function and derivative evaluations", arXiv:2502.11302 (v1),
    https://arxiv.org/abs/2502.11302, DOI: https://doi.org/10.1007/s10107-026-02433-2. Original
-   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -34,7 +34,7 @@ failing at the noisy multiplier `y_{k+1}`, plus a coordinatewise benchmark for `
 
 * `body.tex` (`arXiv:2502.11302v1`):
   - Trial-segment domain containment (`body.tex:55, 765`).
-  - Noiseless vs noisy multiplier in `Lemma \ref{lemma.delta_m_stat_meas}` (`body.tex:667`).
+  - Noiseless vs noisy multiplier in `Lemma 4.10` (`body.tex:667`).
 
 ## Formalization notes
 
@@ -42,7 +42,7 @@ Provides compiling counterexamples referenced in `README.md#formalization-notes`
 coordinatewise slack-step benchmark.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set
 open scoped BigOperators InnerProductSpace Matrix.Norms.L2Operator MatrixOrder Topology
@@ -86,7 +86,7 @@ private lemma err_assumptionBounded_one (P : NlpProblem 1 1) (O : NoisyOracle 1 
   have hspd : ∀ q : EuclideanSpace ℝ (Fin 1 ⊕ Fin 1), q ≠ 0 →
       0 < ⟪q, (1 : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℝ).toEuclideanLin q⟫_ℝ :=
     fun q hq ↦ by rw [one_toEuclideanLin_id, real_inner_self_eq_norm_sq]; positivity
-  { block_form := fun _ ↦ ⟨1, onesVec 1, Matrix.isSymm_one, fun _ ↦ zero_lt_one,
+  { block_form := fun _ ↦ ⟨1, onesVec 1, Matrix.isSymm_one, fun _ ↦ by simp [onesVec_apply],
       one_eq_hessianBlock⟩
     unique_sol_noisy := fun k ↦ (existsUnique_perturbedNewtonSol_of_spd_null
       (by rw [NoisyOracle.barrierJac_def]; exact hasFullRowRank_combinedJac_of_pos _ (hs k))
@@ -115,7 +115,7 @@ private lemma err_isNormalTRStep_zero_of_con_zero {J : Matrix (Fin 1) (Fin 1 ⊕
 
 end Helpers
 
-/-! ### Erratum 4: Trial-Segment Domain Failure & Componentwise `α d_k^s ≥ -η_s` -/
+/-! ### Formalization Note 5: Trial-Segment Domain Failure & Componentwise `α d_k^s ≥ -η_s` -/
 
 section Erratum4
 
@@ -186,11 +186,11 @@ private lemma err4_tauStep_eq (gx dx : ℝ) (hdx : dx = -gx) :
       fin1_toLp_abs, sq_abs]
   exact err_tauStep_eq_one_of_denom_nonpos (by rw [hinner_g, hinner_W]; nlinarith [sq_nonneg dx])
 
-/-- Counterexample for Erratum 4a: constructs an explicit `NlpProblem`, `NoisyOracle`,
+/-- Counterexample for Formalization Note 5a: constructs an explicit `NlpProblem`, `NoisyOracle`,
 `NoiseBounds`, `AlgoParams`, `μ = 1`, open convex domain `X = Metric.ball 0 1`, and a genuine
 infinite non-terminating sequence satisfying `AssumptionErr0`, `AssumptionBounded`,
 `AssumptionSBounded`, and `IsAlgoRun`, yet `TrialSegInDomain X zSeq dSeq alphaMaxSeq` fails and
-the quadratic merit-decrease inequality of `lemma.dec_phi_delta_m` is violated on
+the quadratic merit-decrease inequality of `Lemma 4.14` is violated on
 `Set.Ioc 0 (alphaMaxSeq 0)`. -/
 theorem erratum4_trial_segment_domain_counterexample :
     ∃ (P : NlpProblem 1 1) (O : NoisyOracle 1 1) (ε : NoiseBounds) (p : AlgoParams) (μ : ℝ)
@@ -565,11 +565,15 @@ theorem erratum5a_noisy_multiplier_kkt_counterexample :
     refine ⟨⟨by ext i; fin_cases i; simp [onesVec_apply],
       by ext i; fin_cases i; simp [s0, onesVec_apply]⟩, by simp⟩
   have hkkt_true : err5P.IsBarrierKKT 1 0 s0 (onesVec 1) :=
-    ⟨by ext i; fin_cases i; rw [err5_trueGrad0_eq 0, err5_trueJacI_eq 0]; simp [onesVec_apply],
+    ⟨(hErr.contDiff_fBar0.differentiableOn one_ne_zero 0 (hErr.iter_mem 0)).differentiableAt
+      (hErr.isOpen_X.mem_nhds (hErr.iter_mem 0)),
+     (hErr.contDiff_cBarI.differentiableOn one_ne_zero 0 (hErr.iter_mem 0)).differentiableAt
+      (hErr.isOpen_X.mem_nhds (hErr.iter_mem 0)),
+     by ext i; fin_cases i; rw [err5_trueGrad0_eq 0, err5_trueJacI_eq 0]; simp [onesVec_apply],
      fun i ↦ by fin_cases i; simp [s0, onesVec_apply],
      by ext i; fin_cases i; simp [err5P, s0, onesVec_apply], hs0⟩
   have hnot_kkt_noisy : ¬ err5P.IsBarrierKKT 1 0 s0 y1 := fun h ↦ by
-    have h0 := h.2.1 0; simp [s0, y1, onesVec_apply] at h0; norm_num at h0
+    have h0 := h.2.2.2.1 0; simp [s0, y1, onesVec_apply] at h0; norm_num at h0
   exact ⟨err5P, err5O, ε, p, 1, X, 0, s0, y1, onesVec 1, 1, 0, d0, 0, 0, 0, 1,
     AlgoParams.standard_inRange, hErr.pos_noise, zero_lt_one, hErr, hBnd, hs0, rfl,
     err_isNormalTRStep_zero_of_con_zero hcon_noisy, hsol_noisy,

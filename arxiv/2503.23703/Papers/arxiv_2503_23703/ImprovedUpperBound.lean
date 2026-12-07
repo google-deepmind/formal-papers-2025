@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dima Grigoriev, Cristhian Garay López,
-   "Minimal solutions of tropical linear differential systems", arXiv:2503.23703,
+   "Minimal solutions of tropical linear differential systems", arXiv:2503.23703v1,
    https://arxiv.org/abs/2503.23703. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,57 +24,54 @@ import Mathlib.Tactic.Ring
 # Improved Asymptotic Upper Bound on Minimal Solutions of Tropical Linear Differential Systems
 
 This module formalizes the tropical application in Section 6 of Grigoriev and Garay López,
-*Minimal solutions of tropical linear differential systems* (`arXiv:2503.23703`), combining the
+*Minimal solutions of tropical linear differential systems* (`arXiv:2503.23703v1`), combining the
 uniqueness and top-stratum structure from `Papers.arxiv_2503_23703.GeneralBounds` with the
 permutation-family inversion bound from `Papers.arxiv_2503_23703.PermutationInversionBound`:
 
 - Construction of the low-index rank permutation family $w_1, \dots, w_n \in
-  \mathrm{Sym}(k_1 + \dots + k_n)$ (`sysRankPerm`) associated with the sequence `\eqref{57}` of
+  \mathrm{Sym}(k_1 + \dots + k_n)$ (`sysRankPerm`) associated with the sequence Eq. (18) of
   pairwise distinct values $A_{\alpha, j}(P_l)$ ($\alpha < k_j$) of a regular square system.
-- Top-stratum inversion property (`\eqref{59}`): for every minimal solution $S$ of a regular
+- Top-stratum inversion property (Eq. (65)): for every minimal solution $S$ of a regular
   strongly-generic square system with $\sum_j |S_j| = 2n$ (equivalently `(lowFinset k S).card = n`),
   the encoded low-index set `lowFinImage k S` is a family inversion of `sysRankPerm sys hreg`.
 - Stratification into top stratum (`(lowFinset k S).card = n`, bounded by
   `familyInvCount (sysRankPerm sys hreg)`) and lower strata (`(lowFinset k S).card < n`, bounded by
   $\sum_{r = 0}^{n - 1} \binom{K}{r}$), plus emptiness of `sysMinSolSet sys` when $K = 0$.
-- Explicit non-asymptotic and `Asymptotics.IsBigO` forms of Theorem `\label{upper_improved}`:
+- Explicit non-asymptotic and `Asymptotics.IsBigO` forms of Theorem 6.5:
   for $n \ge 2$ and $K = \sum_j k_j$,
   `#μ(Sol(Σ)) ≤ 2 * K^n / (n * n!) + (2 * n - 1) * K^(n - 1)` (and `= 2 * K^n / (n * n!) +
   O(K^(n - 1))`).
-- Remark (i)–(ii) after Theorem `\label{upper_improved}`: the leading-coefficient improvement
-  factor $n / 2$ over `\eqref{60}`, eventual strict dominance for $n \ge 3$, and the uniform
-  $n = 3$ specialization `#μ(Sol(Σ)) ≤ 3 * m^3 + 45 * m^2 = 3 * m^3 + O(m^2)`.
+- Remark 6.6 (i)–(ii): the leading-coefficient improvement factor $n / 2$ over Eq. (63),
+  eventual strict dominance for $n \ge 3$, and the uniform $n = 3$ specialization
+  `#μ(Sol(Σ)) ≤ 3 * m^3 + 45 * m^2 = 3 * m^3 + O(m^2)`.
 
 ## Main declarations
 
 * `evalA_lowIdx_injective_of_sysIsRegular`, `sysLowSeq`, `sysRankPerm`, `sysRankPerm_le_iff`,
-  `sysRankPerm_lt_iff`: low-index evaluation sequence `\eqref{57}` and its rank permutations.
+  `sysRankPerm_lt_iff`: low-index evaluation sequence Eq. (18) and its rank permutations.
 * `lowFinImage`, `isFamilyInversion_sysRankPerm_of_card_low_eq`,
   `isFamilyInversion_sysRankPerm_of_sum_card_eq`, `ncard_topStratum_le_familyInvCount`:
-  top-stratum inversion theorem (`\eqref{59}`) and top-stratum count bound.
+  top-stratum inversion theorem (Eq. (65)) and top-stratum count bound.
 * `ncard_lowerStrata_le_sum_choose`, `ncard_sysMinSolSet_le_familyInvCount_add_sum_choose`,
   `sysMinSolSet_eq_empty_of_sum_eq_zero`: lower-strata bound, full stratum split, and $K = 0$
   vanishing.
 * `ncard_sysMinSolSet_le_improved`, `ncard_sysMinSolSet_two_le_improved`,
-  `exists_isBigO_ncard_sysMinSolSet_le`: explicit and `IsBigO` forms of Theorem
-  `\label{upper_improved}`.
+  `exists_isBigO_ncard_sysMinSolSet_le`: explicit and `IsBigO` forms of Theorem 6.5.
 * `improved_bound_leading_ratio`, `improved_bound_leading_term_ratio`,
   `eventually_improved_bound_lt_choose`, `eventually_improved_bound_lt_leading_bound60`,
   `eventually_improved_bound_lt_sum_choose`, `ncard_sysMinSolSet_three_le_explicit`,
-  `exists_isBigO_ncard_sysMinSolSet_three_le`: Remark (i)–(ii) after Theorem
-  `\label{upper_improved}`.
+  `exists_isBigO_ncard_sysMinSolSet_three_le`: Remark 6.6 (i)–(ii).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2503.23703`), Section 6
-(Theorem `\label{upper_improved}`, Equation `\eqref{59}`, and Remark (i)–(ii) following
-Theorem `\label{upper_improved}`).
+Corresponds to `main.tex` (`arXiv:2503.23703v1`), Section 6 (Theorem 6.5, Eq. (65), and
+Remark 6.6 (i)–(ii)).
 
 ## Formalization Notes
 
-Theorem `\label{upper_improved}` relies on Lemma `\label{unique_extended}` and therefore requires
-`SysIsStronglyGeneric` (extending condition `(62)` of Definition `\label{regular}` to alternating
-paths of length $r \ge 1$) for $n \ge 3$; for $n = 2$ it coincides with `SysIsGeneric`
+Theorem 6.5 relies on Lemma 5.3 and therefore requires `SysIsStronglyGeneric` (extending the
+pairwise difference condition of Definition 4.3 to alternating paths of length $r \ge 1$) for
+$n \ge 3$; for $n = 2$ it coincides with `SysIsGeneric`
 (`sysIsStronglyGeneric_iff_sysIsGeneric_two`).
 -/
 
@@ -96,7 +93,7 @@ theorem evalA_lowIdx_injective_of_sysIsRegular {n : ℕ} {k : Fin n → ℕ}
     Function.Injective (fun x : Σ j : Fin n, Fin (k j) ↦ evalA (sys l) x.1 x.2.1) :=
   (isRegular_iff.mp (sysIsRegular_iff.mp hreg l)).2
 
-/-- The flattened low-index sequence `\eqref{57}` for equation `l`:
+/-- The flattened low-index sequence Eq. (18) for equation `l`:
 `A_{0, 1, l}, ..., A_{k_1 - 1, 1, l}, ..., A_{0, n, l}, ..., A_{k_n - 1, n, l}`,
 indexed by `Fin (∑ j : Fin n, k j)` via `finSigmaFinEquiv`. -/
 def sysLowSeq {n : ℕ} {k : Fin n → ℕ} (sys : TLDESystem n k) (l : Fin n)
@@ -127,7 +124,7 @@ theorem sysLowSeq_injective_of_sysIsRegular {n : ℕ} {k : Fin n → ℕ}
 
 /-- The family of rank permutations $w_1, \dots, w_n \in \mathrm{Sym}(\sum_j k_j)$ ordering the
 pairwise distinct low-index sequence `sysLowSeq sys l` in increasing order for each equation `l`
-(proof of Theorem `\label{upper_improved}`). -/
+(proof of Theorem 6.5). -/
 noncomputable def sysRankPerm {n : ℕ} {k : Fin n → ℕ} (sys : TLDESystem n k)
     (hreg : SysIsRegular sys) : Fin n → Perm (Fin (∑ j : Fin n, k j)) :=
   fun l ↦ rankPerm (sysLowSeq sys l) (sysLowSeq_injective_of_sysIsRegular hreg l)
@@ -168,7 +165,7 @@ theorem sysRankPerm_finSigmaFinEquiv_le_iff {n : ℕ} {k : Fin n → ℕ} {sys :
 
 end SysRankPerm
 
-/-! ### Top-stratum inversion property (`\eqref{59}`) -/
+/-! ### Top-stratum inversion property (Eq. (65)) -/
 
 section TopStratum
 
@@ -213,7 +210,7 @@ theorem lowFinImage_injOn_sysMinSolSet {n : ℕ} {k : Fin n → ℕ} {sys : TLDE
     simpa [mem_lowFinset_iff] using hmem
   exact minSol_eq_of_lowPart_eq hreg hsg hS hS' (lowFinset_eq_iff_lowPart_eq.mp hlow)
 
-/-- Top-stratum inversion theorem (`\eqref{59}`): for a regular strongly-generic square system,
+/-- Top-stratum inversion theorem (Eq. (65)): for a regular strongly-generic square system,
 every minimal solution `S ∈ sysMinSolSet sys` with `(lowFinset k S).card = n` yields a family
 inversion `lowFinImage k S` of `sysRankPerm sys hreg`. -/
 theorem isFamilyInversion_sysRankPerm_of_card_low_eq {n : ℕ} {k : Fin n → ℕ}
@@ -236,7 +233,7 @@ theorem isFamilyInversion_sysRankPerm_of_card_low_eq {n : ℕ} {k : Fin n → �
   rw [Equiv.apply_symm_apply] at hmin
   simpa [sysLowSeq_def] using hmin
 
-/-- Equivalent form of the top-stratum inversion theorem (`\eqref{59}`) phrased via total solution
+/-- Equivalent form of the top-stratum inversion theorem (Eq. (65)) phrased via total solution
 cardinality `∑ j, (S j).ncard = 2 * n`. -/
 theorem isFamilyInversion_sysRankPerm_of_sum_card_eq {n : ℕ} {k : Fin n → ℕ}
     {sys : TLDESystem n k} (hreg : SysIsRegular sys) (hsg : SysIsStronglyGeneric sys)
@@ -532,11 +529,11 @@ theorem sum_choose_range_le_mul_pow {K n : ℕ} (hK : 1 ≤ K) :
 
 end LowerStrataAndZeroOrder
 
-/-! ### Theorem `\label{upper_improved}`: explicit and asymptotic forms -/
+/-! ### Theorem 6.5: explicit and asymptotic forms -/
 
 section ImprovedUpperBound
 
-/-- Explicit non-asymptotic Theorem `\label{upper_improved}`: for `2 ≤ n` and any regular
+/-- Explicit non-asymptotic Theorem 6.5: for `2 ≤ n` and any regular
 strongly-generic square system `sys : TLDESystem n k` with total order `K = ∑ j, k j`,
 `((sysMinSolSet sys).ncard : ℝ) ≤ 2 * K ^ n / (n * n !) + (2 * n - 1) * K ^ (n - 1)`. -/
 theorem ncard_sysMinSolSet_le_improved {n : ℕ} (hn : 2 ≤ n) {k : Fin n → ℕ}
@@ -561,7 +558,7 @@ theorem ncard_sysMinSolSet_le_improved {n : ℕ} (hn : 2 ≤ n) {k : Fin n → �
     linarith [show ((n - 1 : ℕ) : ℝ) * (K : ℝ) ^ (n - 1) + (n : ℝ) * (K : ℝ) ^ (n - 1) =
       ((2 * n - 1 : ℕ) : ℝ) * (K : ℝ) ^ (n - 1) by rw [← add_mul, hcoef]]
 
-/-- Explicit Theorem `\label{upper_improved}` for $n = 2$ under the original `SysIsGeneric`
+/-- Explicit Theorem 6.5 for $n = 2$ under the original `SysIsGeneric`
 condition (`sysIsStronglyGeneric_iff_sysIsGeneric_two`). -/
 theorem ncard_sysMinSolSet_two_le_improved {k : Fin 2 → ℕ} {sys : TLDESystem 2 k}
     (hreg : SysIsRegular sys) (hgen : SysIsGeneric sys) :
@@ -576,7 +573,7 @@ theorem ncard_sysMinSolSet_two_le_improved {k : Fin 2 → ℕ} {sys : TLDESystem
   change ((sysMinSolSet sys).ncard : ℝ) ≤ K ^ 2 / 2 + 3 * K
   linarith [show 2 * K ^ 2 / ((2 : ℝ) * 2) + 3 * K ^ (2 - 1) = K ^ 2 / 2 + 3 * K by ring]
 
-/-- Asymptotic `IsBigO` formulation of Theorem `\label{upper_improved}`: for every fixed `n ≥ 2`,
+/-- Asymptotic `IsBigO` formulation of Theorem 6.5: for every fixed `n ≥ 2`,
 there exists `g = O(K ^ (n - 1))` as `K → ∞` such that every regular strongly-generic square system
 `sys : TLDESystem n k` has at most `2 * K ^ n / (n * n !) + g K` minimal solutions, where
 `K = ∑ j, k j`. -/
@@ -594,20 +591,19 @@ theorem exists_isBigO_ncard_sysMinSolSet_le {n : ℕ} (hn : 2 ≤ n) :
 
 end ImprovedUpperBound
 
-/-! ### Remark (i)–(ii) after Theorem `\label{upper_improved}` -/
+/-! ### Remark 6.6 (i)–(ii) -/
 
 section Remarks
 
-/-- Remark (i) after Theorem `\label{upper_improved}`: the ratio of the leading coefficient
-`1 / n !` of bound `\eqref{60}` to the leading coefficient `2 / (n * n !)` of Theorem
-`\label{upper_improved}` is `n / 2`. -/
+/-- Remark 6.6 (i): the ratio of the leading coefficient `1 / n !` of Eq. (63) to the leading
+coefficient `2 / (n * n !)` of Theorem 6.5 is `n / 2`. -/
 theorem improved_bound_leading_ratio {n : ℕ} (hn : 1 ≤ n) :
     (1 / (n.factorial : ℝ)) / (2 / ((n : ℝ) * (n.factorial : ℝ))) = (n : ℝ) / 2 := by
   have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr hn
   have hf_pos : (0 : ℝ) < n.factorial := Nat.cast_pos.mpr (Nat.factorial_pos n)
   field_simp [hn_pos.ne', hf_pos.ne']
 
-/-- Remark (i) leading-term ratio for any `n ≥ 1` and `K ≥ 1`:
+/-- Remark 6.6 (i) leading-term ratio for any `n ≥ 1` and `K ≥ 1`:
 `(K ^ n / n !) / (2 * K ^ n / (n * n !)) = n / 2`. -/
 theorem improved_bound_leading_term_ratio {n K : ℕ} (hn : 1 ≤ n) (hK : 1 ≤ K) :
     ((K : ℝ) ^ n / (n.factorial : ℝ)) /
@@ -617,7 +613,7 @@ theorem improved_bound_leading_term_ratio {n K : ℕ} (hn : 1 ≤ n) (hK : 1 ≤
   have hf_pos : (0 : ℝ) < n.factorial := Nat.cast_pos.mpr (Nat.factorial_pos n)
   field_simp [hn_pos.ne', hK_pos.ne', hf_pos.ne']
 
-/-- Remark (i): for `3 ≤ n`, the explicit upper bound of Theorem `\label{upper_improved}` is
+/-- Remark 6.6 (i): for `3 ≤ n`, the explicit upper bound of Theorem 6.5 is
 strictly smaller than `K.choose n` for all sufficiently large `K`. -/
 theorem eventually_improved_bound_lt_choose {n : ℕ} (hn : 3 ≤ n) :
     ∀ᶠ K : ℕ in Filter.atTop,
@@ -673,8 +669,8 @@ theorem eventually_improved_bound_lt_choose {n : ℕ} (hn : 3 ≤ n) :
     rw [hK_split]; ring
   linarith
 
-/-- Remark (i): for `3 ≤ n`, the explicit upper bound of Theorem `\label{upper_improved}` is
-eventually strictly smaller than the leading term `K ^ n / n !` of `\eqref{60}`. -/
+/-- Remark 6.6 (i): for `3 ≤ n`, the explicit upper bound of Theorem 6.5 is
+eventually strictly smaller than the leading term `K ^ n / n !` of Eq. (63). -/
 theorem eventually_improved_bound_lt_leading_bound60 {n : ℕ} (hn : 3 ≤ n) :
     ∀ᶠ K : ℕ in Filter.atTop,
       2 * (K : ℝ) ^ n / ((n : ℝ) * (n.factorial : ℝ)) +
@@ -689,9 +685,9 @@ theorem eventually_improved_bound_lt_leading_bound60 {n : ℕ} (hn : 3 ≤ n) :
     exact_mod_cast hnat
   exact lt_of_lt_of_le hK hle
 
-/-- Remark (i): for `3 ≤ n`, the explicit upper bound of Theorem `\label{upper_improved}` is
+/-- Remark 6.6 (i): for `3 ≤ n`, the explicit upper bound of Theorem 6.5 is
 eventually strictly smaller than the full binomial bound `∑ r ≤ n, K.choose r` (and hence strictly
-smaller than `\eqref{60}`). -/
+smaller than Eq. (63)). -/
 theorem eventually_improved_bound_lt_sum_choose {n : ℕ} (hn : 3 ≤ n) :
     ∀ᶠ K : ℕ in Filter.atTop,
       2 * (K : ℝ) ^ n / ((n : ℝ) * (n.factorial : ℝ)) +
@@ -703,7 +699,7 @@ theorem eventually_improved_bound_lt_sum_choose {n : ℕ} (hn : 3 ≤ n) :
       (Finset.mem_range.mpr (Nat.lt_succ_self n))
   exact lt_of_lt_of_le hK (Nat.cast_le.mpr hle)
 
-/-- Remark (ii) after Theorem `\label{upper_improved}` (explicit form): for `n = 3` and uniform
+/-- Remark 6.6 (ii) (explicit form): for `n = 3` and uniform
 order `k = (m, m, m)`, every regular strongly-generic square system has at most
 `3 * m ^ 3 + 45 * m ^ 2` minimal solutions. -/
 theorem ncard_sysMinSolSet_three_le_explicit {m : ℕ} {sys : TLDESystem 3 (fun _ ↦ m)}
@@ -717,7 +713,7 @@ theorem ncard_sysMinSolSet_three_le_explicit {m : ℕ} {sys : TLDESystem 3 (fun 
   push_cast at h
   linarith
 
-/-- Remark (ii) after Theorem `\label{upper_improved}` (`IsBigO` form): for `n = 3` and uniform
+/-- Remark 6.6 (ii) (`IsBigO` form): for `n = 3` and uniform
 order `k = (m, m, m)`, there exists `g = O(m ^ 2)` as `m → ∞` such that every regular
 strongly-generic square system has at most `3 * m ^ 3 + g m` minimal solutions. -/
 theorem exists_isBigO_ncard_sysMinSolSet_three_le :

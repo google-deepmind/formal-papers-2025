@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shengyu Li, Zhigang Wang, "Combinatorial
-   Calabi flow for ideal circle pattern", arXiv:2501.01678v1, https://arxiv.org/abs/2501.01678,
+   Calabi flow for ideal circle pattern", arXiv:2501.01678v2, https://arxiv.org/abs/2501.01678,
    DOI: https://doi.org/10.1007/s12220-025-01993-7. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 # Preliminaries on Ideal Circle Patterns and Discrete Curvature Variations
 
 This module formalizes Section 1 and the surface-level results of Section 2 of Shengyu Li and
-Zhigang Wang, *Combinatorial Calabi flow for ideal circle pattern* (`arXiv:2501.01678v1`):
+Zhigang Wang, *Combinatorial Calabi flow for ideal circle pattern* (`arXiv:2501.01678v2`):
 
 1. **Thurston's construction, curvature map `Th`, and attainable curvatures** (Section 1.1–1.2):
    - Positive radius domain `RadiusDom V` ($\mathbb{R}_+^V$), hyperbolic and Euclidean ideal edge
@@ -82,7 +82,7 @@ formalized in `Papers/arxiv_2501_01678/TwoCircleTriangles.lean`.
 
 ## Source correspondence
 
-Read against `ideal-circle-pattern.tex` (`arXiv:2501.01678v1`):
+Read against `ideal-circle-pattern.tex` (`arXiv:2501.01678v2`):
 * Section 1.1 (`Definition 1`, Figure 1, `(C1)`): `IsIdealCirclePattern`,
   `idealAngleCond_cosine_bounds`, `idealAngleCond_isStructCond`.
 * Section 1.1–1.2 (Eq. (1.1), Eq. (1.2), Eq. (1.3)): `RadiusDom`,

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Dor Tsur, Carol Xuan Long, Claudio Mayrink
    Verdun, Hsiang Hsu, Chen-Fu Chen, Haim Permuter, Sajani Vithana, Flavio P. Calmon,
    "HeavyWater and SimplexWater: Distortion-Free LLM Watermarks for Low-Entropy Next-Token
-   Predictions", arXiv:2506.06409 (v1), https://arxiv.org/abs/2506.06409v1. Original paper
+   Predictions", arXiv:2506.06409 (v2), https://arxiv.org/abs/2506.06409v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ public import TauCeti.Topology.Semicontinuity.GammaConvergence
 This module formalizes the optimal-transport duality and variational-analysis foundations used in
 the proof of Theorem 3 (`thm:gumbel_as_ot`) of Tsur, Long, Mayrink Verdun, Hsu, Chen, Permuter,
 Vithana, and Calmon, *"HeavyWater and SimplexWater: Distortion-Free LLM Watermarks for Low-Entropy
-Next-Token Predictions"*, `arXiv:2506.06409v1`.
+Next-Token Predictions"*, `arXiv:2506.06409v2`.
 
 ## Main declarations
 
@@ -61,7 +61,7 @@ Next-Token Predictions"*, `arXiv:2506.06409v1`.
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_06409
 
@@ -113,7 +113,7 @@ def dualFeasibleMax (f : ι → κ → ℝ) (α : ι → ℝ) (β : κ → ℝ) 
   ∀ x s, f x s ≤ α x + β s
 
 lemma dualFeasibleMax_def (f : ι → κ → ℝ) (α : ι → ℝ) (β : κ → ℝ) :
-    dualFeasibleMax f α β = ∀ x s, f x s ≤ α x + β s := rfl
+    dualFeasibleMax f α β = ∀ x s, f x s ≤ α x + β s := (rfl)
 
 private lemma dualFeasibleMax_iff_neg (f : ι → κ → ℝ) (α : ι → ℝ) (β : κ → ℝ) :
     dualFeasibleMax f α β ↔ ∀ x s, (-α) x + (-β) s ≤ -f x s := by
@@ -129,7 +129,7 @@ noncomputable def optimalBeta [Nonempty ι] (f : ι → κ → ℝ) (α : ι →
   Finset.univ.sup' Finset.univ_nonempty (fun x ↦ f x s - α x)
 
 lemma optimalBeta_def [Nonempty ι] (f : ι → κ → ℝ) (α : ι → ℝ) (s : κ) :
-    optimalBeta f α s = Finset.univ.sup' Finset.univ_nonempty (fun x ↦ f x s - α x) := rfl
+    optimalBeta f α s = Finset.univ.sup' Finset.univ_nonempty (fun x ↦ f x s - α x) := (rfl)
 
 lemma dualFeasibleMax_optimalBeta [Nonempty ι] (f : ι → κ → ℝ) (α : ι → ℝ) :
     dualFeasibleMax f α (optimalBeta f α) := by
@@ -154,7 +154,7 @@ noncomputable def dualObjMax (p : PMF ι) (α : ι → ℝ) (β : κ → ℝ) : 
 
 lemma dualObjMax_def (p : PMF ι) (α : ι → ℝ) (β : κ → ℝ) :
     dualObjMax p α β =
-      ∑ x : ι, (p x).toReal * α x + ((Fintype.card κ : ℝ)⁻¹) * ∑ s : κ, β s := rfl
+      ∑ x : ι, (p x).toReal * α x + ((Fintype.card κ : ℝ)⁻¹) * ∑ s : κ, β s := (rfl)
 
 private lemma scoreExp_eq_neg_cost_neg (f : ι → κ → ℝ) {p : PMF ι} {q : PMF κ}
     (A : TransportMatrix p q) :
@@ -174,10 +174,10 @@ lemma empiricalDualObj_def [Nonempty ι] (p : PMF ι) (f : ι → κ → ℝ) (�
     empiricalDualObj p f α =
       ∑ x : ι, (p x).toReal * α x +
         ((Fintype.card κ : ℝ)⁻¹) *
-          ∑ s : κ, Finset.univ.sup' Finset.univ_nonempty (fun x ↦ f x s - α x) := rfl
+          ∑ s : κ, Finset.univ.sup' Finset.univ_nonempty (fun x ↦ f x s - α x) := (rfl)
 
 lemma dualObjMax_optimalBeta [Nonempty ι] (p : PMF ι) (f : ι → κ → ℝ) (α : ι → ℝ) :
-    dualObjMax p α (optimalBeta f α) = empiricalDualObj p f α := rfl
+    dualObjMax p α (optimalBeta f α) = empiricalDualObj p f α := (rfl)
 
 lemma empiricalDualObj_le_dualObjMax [Nonempty ι] (p : PMF ι) {f : ι → κ → ℝ} {α : ι → ℝ}
     {β : κ → ℝ} (hfeas : dualFeasibleMax f α β) :
@@ -200,7 +200,7 @@ noncomputable def primalOTValue (p : PMF ι) (f : ι → κ → ℝ) : ℝ :=
 
 lemma primalOTValue_def (p : PMF ι) (f : ι → κ → ℝ) :
     primalOTValue p f =
-      sSup (Set.range fun A : TransportMatrix p (PMF.uniformFintype κ) ↦ scoreExp f A) := rfl
+      sSup (Set.range fun A : TransportMatrix p (PMF.uniformFintype κ) ↦ scoreExp f A) := (rfl)
 
 /-- Attainment of the primal optimal transport value `primalOTValue p f`. -/
 theorem exists_scoreExp_eq_primalOTValue (p : PMF ι) (f : ι → κ → ℝ) :
@@ -228,10 +228,12 @@ theorem primalOTValue_eq_detectionGapAt_add (p : PMF ι) (f : ι → κ → ℝ)
     primalOTValue p f = detectionGapAt f p + indepScoreExp f p (PMF.uniformFintype κ) := by
   obtain ⟨A, hA, hAmax⟩ := exists_scoreExp_eq_primalOTValue p f
   obtain ⟨B, hB, hBmax⟩ := exists_couplingGap_eq_detectionGapAt f p
-  have h1 : scoreExp f A - indepScoreExp f p (PMF.uniformFintype κ) ≤ couplingGap f B :=
-    hBmax A
-  have h2 : couplingGap f B ≤ scoreExp f A - indepScoreExp f p (PMF.uniformFintype κ) :=
-    sub_le_sub_right (hAmax B) _
+  have h1 : scoreExp f A - indepScoreExp f p (PMF.uniformFintype κ) ≤ couplingGap f B := by
+    rw [← couplingGap_def]
+    exact hBmax A
+  have h2 : couplingGap f B ≤ scoreExp f A - indepScoreExp f p (PMF.uniformFintype κ) := by
+    rw [couplingGap_def]
+    exact sub_le_sub_right (hAmax B) _
   linarith [hA, hB]
 
 private lemma dualObjMax_eq_neg_finiteDualValue (p : PMF ι) (α : ι → ℝ) (β : κ → ℝ) :
@@ -589,7 +591,7 @@ def IsEquiLowerSemicontinuous {X : Type*} [TopologicalSpace X] (F : ℕ → X �
 
 lemma isEquiLowerSemicontinuous_def {X : Type*} [TopologicalSpace X] (F : ℕ → X → ℝ) :
     IsEquiLowerSemicontinuous F =
-      ∀ x : X, ∀ ε > 0, ∃ V ∈ 𝓝 x, ∀ k : ℕ, ∀ y ∈ V, F k x - ε < F k y := rfl
+      ∀ x : X, ∀ ε > 0, ∃ V ∈ 𝓝 x, ∀ k : ℕ, ∀ y ∈ V, F k x - ε < F k y := (rfl)
 
 /-- Equivalent infimum formulation of equi-lower semicontinuity matching `appendix.tex:520`:
 $\inf_{y \in V} F_k(y) > F_k(x) - \varepsilon$ for all $k$ (with `BddBelow` guarding totalized

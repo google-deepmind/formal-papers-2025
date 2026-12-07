@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthieu Cornillault, Samuel Belliard,
    "Modified rational six vertex model on a rectangular lattice : new formula, homogeneous and
-   thermodynamic limits", arXiv:2509.11797, https://arxiv.org/abs/2509.11797v1, DOI:
+   thermodynamic limits", arXiv:2509.11797, https://arxiv.org/abs/2509.11797v3, DOI:
    https://doi.org/10.21468/SciPostPhys.20.3.076. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -33,7 +33,7 @@ import Mathlib.Topology.MetricSpace.Basic
 # Divided-Difference Recurrence, Discrete Leibniz Rule, and Homogeneous Limits
 
 This module develops the Lagrange divided-difference tools required for the homogeneous limit in
-Section 2.1 of Cornillault–Belliard (`arXiv:2509.11797v1`, lines 483–502) in Lean under standard
+Section 2.1 of Cornillault–Belliard (`arXiv:2509.11797v3`, lines 483–502) in Lean under standard
 Lean axioms:
 
 1. Exact divided-difference evaluation for `(z + A)⁻¹` (`dividedDiffEval_inv_add`).
@@ -47,7 +47,7 @@ Lean axioms:
 
 ## Source correspondence
 
-- Section 2.1 (`arXiv:2509.11797v1`, lines 483–502): `dividedDiffEval_inv_add`,
+- Section 2.1 (`arXiv:2509.11797v3`, lines 483–502): `dividedDiffEval_inv_add`,
   `dividedDiffEval_Icc_newton`, `dividedDiffEval_Icc_mul`,
   `tendsto_dividedDiffEval_Icc_prod_inv_add`, `neBot_nhdsWithin_distinct`,
   `tendsto_dividedDiffEval_phiBeta_add`, `iteratedDeriv_psiPoly`, `tendsto_dividedDiffEval_psiPoly`.

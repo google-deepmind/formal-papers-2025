@@ -1,5 +1,7 @@
 # Online Metric TSP (`arXiv:2504.17716`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Christian Bertram, *Online Metric TSP* (`arXiv:2504.17716`, 2025). Every definition, lemma, theorem, corollary, and claim in `main.tex` is proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with a sharp empty-array guard noted and verified for Appendix A.2 Claim 2 (see [Formalization Notes](#formalization-notes)).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 (`v4.36.0`) formalization of Christian Bertram, *Online Metric TSP* (`arX
 - **Title**: *Online Metric TSP*
 - **Author(s)**: Christian Bertram
 - **Copyright**: Copyright © 2025 Christian Bertram (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.17716 (`arXiv:2504.17716`)
+- **Source**: https://arxiv.org/abs/2504.17716 (`arXiv:2504.17716v3`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

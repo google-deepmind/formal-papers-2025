@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pio Ong, Haejoon Lee, Tamas G. Molnar,
    Dimitra Panagou, Aaron D. Ames, "Combinatorial Control Barrier Functions: Nested Boolean and
-   p-choose-r Compositions of Safety Constraints", arXiv:2509.10716 (v1),
+   p-choose-r Compositions of Safety Constraints", arXiv:2509.10716 (v2),
    https://arxiv.org/abs/2509.10716, DOI: https://doi.org/10.1109/LCSYS.2025.3640191. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,7 @@ public import Papers.arxiv_2509_10716.CombinatorialCBFQP
 # Section IV: Nested Combinatorial Logic (Theorem 2) and MCBF Eigenvalue Composition
 
 Formalizes Section IV (Nested Logic for Safety Constraints) of Ong, Lee, Molnar, Panagou, and Ames
-(`arXiv:2509.10716v1`), proved under standard Lean axioms:
+(`arXiv:2509.10716v2`), proved under standard Lean axioms:
 
 1. **Two-Level Nested Combinatorial CBFs (Eq. (19)) and Example 3 (L-Shaped Region, Eq. (20),
    Fig. 2(d))**:

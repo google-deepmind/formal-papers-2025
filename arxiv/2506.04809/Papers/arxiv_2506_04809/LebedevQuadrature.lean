@@ -11,6 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2506_04809.Defs
 public import Papers.arxiv_2506_04809.SphericalHarmonicInterp
 public import PaperLib.Analysis.SpecialFunctions.SphericalHarmonics.SurfaceMeasure
 public import PaperLib.NumericalAnalysis.Approximation.SphericalQuadrature.Hyperinterpolation
@@ -19,10 +20,10 @@ public import PaperLib.NumericalAnalysis.Approximation.SphericalQuadrature.Hyper
 # Lebedev Quadrature Exactness, Octahedral Witness, and Section 2.2 Formalization Notes
 
 Formalizes exactness of spherical harmonic interpolation under exact spherical quadrature rules
-(`\eqref{equ:interpolation:expansion}`--`\eqref{equ:interpolation:b}`), proves an unconditional
+(Eqs. (10a)–(13), `Manuscript.tex:417–456`), proves an unconditional
 6-point octahedral Lebedev quadrature witness ($N_S = 1$, $N_Q = 6$) with its canonical Cartesian
 axial characterization on $\mathbb{S}^2$, and documents formalization-note counterexamples for
-verbatim `\eqref{equ:interpolation:expansion}`, `\eqref{equ:interpolation:b}`, and Algorithm 1.
+verbatim Eqs. (10a)–(10b), Eq. (13), and Algorithm 1 (`Manuscript.tex:965–985`).
 -/
 
 public section
@@ -174,7 +175,7 @@ theorem sphericalHarmonicInterpolant_exact_harmonicSin {NS NQ n m : ℕ}
 
 /-- Exact reproduction of any finite real spherical harmonic expansion up to degree $N_S$
 by `sphericalHarmonicInterpolant`
-(`\eqref{equ:interpolation:expansion}`--`\eqref{equ:interpolation:b}`). -/
+(Eqs. (10a)-(13), `Manuscript.tex:417-456`). -/
 theorem sphericalHarmonicInterpolant_exact_linearComb {NS NQ : ℕ}
     {w θq φq : Fin NQ → ℝ} (hq : IsExactSphericalQuadRule NS NQ w θq φq)
     (a b : ℕ → ℕ → ℝ) (θ φ : ℝ) :
@@ -228,20 +229,20 @@ $\pm\mathbf{e}_2$, $\pm\mathbf{e}_3$). -/
 @[expose] def octahedralLebedevWeights : Fin 6 → ℝ := fun _ ↦ 2 * Real.pi / 3
 
 /-- Canonical Cartesian axial characterization of the 6-point octahedral Lebedev rule: the nodes
-map under `SphericalHarmonic.sphereParam` to $\pm\mathbf{e}_0, \pm\mathbf{e}_1, \pm\mathbf{e}_2$,
-and the weights sum to the surface area $4\pi$ of $\mathbb{S}^2$. -/
+map under `PaperLib.SphericalHarmonic.sphereParam` to $\pm\mathbf{e}_0, \pm\mathbf{e}_1,
+\pm\mathbf{e}_2$, and the weights sum to the surface area $4\pi$ of $\mathbb{S}^2$. -/
 theorem octahedralLebedev_sphereParam_eq :
-    (SphericalHarmonic.sphereParam (octahedralLebedevPhi 0)
+    (PaperLib.SphericalHarmonic.sphereParam (octahedralLebedevPhi 0)
         (Real.pi / 2 - octahedralLebedevTheta 0) = EuclideanSpace.single 0 1) ∧
-    (SphericalHarmonic.sphereParam (octahedralLebedevPhi 1)
+    (PaperLib.SphericalHarmonic.sphereParam (octahedralLebedevPhi 1)
         (Real.pi / 2 - octahedralLebedevTheta 1) = EuclideanSpace.single 0 (-1)) ∧
-    (SphericalHarmonic.sphereParam (octahedralLebedevPhi 2)
+    (PaperLib.SphericalHarmonic.sphereParam (octahedralLebedevPhi 2)
         (Real.pi / 2 - octahedralLebedevTheta 2) = EuclideanSpace.single 1 1) ∧
-    (SphericalHarmonic.sphereParam (octahedralLebedevPhi 3)
+    (PaperLib.SphericalHarmonic.sphereParam (octahedralLebedevPhi 3)
         (Real.pi / 2 - octahedralLebedevTheta 3) = EuclideanSpace.single 1 (-1)) ∧
-    (SphericalHarmonic.sphereParam (octahedralLebedevPhi 4)
+    (PaperLib.SphericalHarmonic.sphereParam (octahedralLebedevPhi 4)
         (Real.pi / 2 - octahedralLebedevTheta 4) = EuclideanSpace.single 2 1) ∧
-    (SphericalHarmonic.sphereParam (octahedralLebedevPhi 5)
+    (PaperLib.SphericalHarmonic.sphereParam (octahedralLebedevPhi 5)
         (Real.pi / 2 - octahedralLebedevTheta 5) = EuclideanSpace.single 2 (-1)) ∧
     (∑ i : Fin 6, octahedralLebedevWeights i =
       (volume : Measure E3).toSphere.real Set.univ) ∧
@@ -253,23 +254,25 @@ theorem octahedralLebedev_sphereParam_eq :
     rw [show 3 * Real.pi / 2 = Real.pi / 2 + Real.pi by ring, Real.sin_add_pi, Real.sin_pi_div_two]
   have hw : ∑ i : Fin 6, octahedralLebedevWeights i = 4 * Real.pi := by
     simp only [Fin.sum_univ_six, octahedralLebedevWeights]; ring
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, by rw [hw, SphericalHarmonic.toSphere_volume_fin_three_real_univ],
-    hw⟩ <;>
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_,
+    by rw [hw, PaperLib.SphericalHarmonic.toSphere_volume_fin_three_real_univ], hw⟩ <;>
     (ext j; fin_cases j <;> simp [octahedralLebedevPhi, octahedralLebedevTheta,
       EuclideanSpace.single, hcos3, hsin3])
 
 /-- Canonical $\mathbb{S}^2$ embedding of the 6-point octahedral Lebedev nodes. -/
 @[expose] def octahedralLebedevNodesS2 (i : Fin 6) : S2 :=
-  SphericalHarmonic.sphereParamSphere (octahedralLebedevPhi i)
+  PaperLib.SphericalHarmonic.sphereParamSphere (octahedralLebedevPhi i)
     (Real.pi / 2 - octahedralLebedevTheta i)
 
 theorem octahedralLebedevNodesS2_def (i : Fin 6) :
-    octahedralLebedevNodesS2 i = SphericalHarmonic.sphereParamSphere (octahedralLebedevPhi i)
-      (Real.pi / 2 - octahedralLebedevTheta i) := rfl
+    octahedralLebedevNodesS2 i =
+      PaperLib.SphericalHarmonic.sphereParamSphere (octahedralLebedevPhi i)
+        (Real.pi / 2 - octahedralLebedevTheta i) := rfl
 
 @[simp, grind =] theorem coe_octahedralLebedevNodesS2 (i : Fin 6) :
-    (octahedralLebedevNodesS2 i : E3) = SphericalHarmonic.sphereParam (octahedralLebedevPhi i)
-      (Real.pi / 2 - octahedralLebedevTheta i) := rfl
+    (octahedralLebedevNodesS2 i : E3) =
+      PaperLib.SphericalHarmonic.sphereParam (octahedralLebedevPhi i)
+        (Real.pi / 2 - octahedralLebedevTheta i) := rfl
 
 /-- Canonical degree-$\le 1$ linear harmonic basis $\{1, x_0, x_1, x_2\}$ on $\mathbb{S}^2$. -/
 @[expose] def octahedralLinearBasis : Fin 4 → S2 → ℝ
@@ -407,7 +410,7 @@ theorem octahedralLebedev_isQuadratureExactOn_linear :
   have hcont (k : Fin 4) : Continuous (amb k) := by fin_cases k <;> dsimp [amb] <;> fun_prop
   obtain ⟨hc00, hc10, hc11, -, hs11⟩ := carleyHarmonic_octahedral_eval
   have hmatch (k : Fin 4) {θ : ℝ} (hθ : θ ∈ Set.Icc 0 Real.pi) (φ : ℝ) :
-      amb k (SphericalHarmonic.sphereParam φ (Real.pi / 2 - θ)) = c k * H k θ φ := by
+      amb k (PaperLib.SphericalHarmonic.sphereParam φ (Real.pi / 2 - θ)) = c k * H k θ φ := by
     have hsin : (1 - Real.cos θ ^ 2) ^ (1 / 2 : ℝ) = Real.sin θ := by
       rw [show 1 - Real.cos θ ^ 2 = Real.sin θ ^ 2 by linarith [Real.sin_sq_add_cos_sq θ],
         ← Real.sqrt_eq_rpow, Real.sqrt_sq (Real.sin_nonneg_of_mem_Icc hθ)]
@@ -432,7 +435,7 @@ theorem octahedralLebedev_isQuadratureExactOn_linear :
   have hint : ∫ u : S2, octahedralLinearBasis i u * octahedralLinearBasis j u
       ∂(volume : Measure E3).toSphere = c i * c j * carleySphereInner (H i) (H j) := by
     simp_rw [hamb]
-    rw [SphericalHarmonic.integral_toSphere_fin_three_mul_eq_sphericalInnerReal
+    rw [PaperLib.SphericalHarmonic.integral_toSphere_fin_three_mul_eq_sphericalInnerReal
       (hcont i) (hcont j), SphericalHarmonic.sphericalInnerReal_def, carleySphereInner_def,
       ← intervalIntegral.integral_const_mul]
     refine intervalIntegral.integral_congr fun θ hθ ↦ ?_
@@ -540,7 +543,7 @@ theorem errata_alg1_missing_kronecker_factor_counterexample (c : ℝ) :
   simp only [↓reduceIte, Nat.one_ne_zero, one_mul] at h10 h11
   rintro ⟨he10, he11⟩; linarith
 
-/-- Formalization note for `\eqref{equ:interpolation:expansion}`: evaluating the unscaled
+/-- Formalization note for Eqs. (10a)-(10b) (`Manuscript.tex:417-430`): evaluating the unscaled
 quadrature formula without $1/\pi$ on the exact 6-point octahedral Lebedev rule for $f \equiv 1$
 reproduces $\pi \ne 1$ at every $(\theta, \phi)$. -/
 theorem errata_interpolation_expansion_constant_one_counterexample (θ φ : ℝ) :
@@ -561,7 +564,7 @@ theorem errata_interpolation_expansion_constant_one_counterexample (θ φ : ℝ)
     linear_combination 2 * Real.pi * hsq
   exact ⟨hval, by linarith [hval, Real.two_le_pi]⟩
 
-/-- Unbarred evaluation vector printed verbatim in `\eqref{equ:interpolation:b}`, using
+/-- Unbarred evaluation vector printed verbatim in Eq. (13) (`Manuscript.tex:450-456`), using
 unnormalized $P_n^m(\cos\theta)$ instead of normalized $\bar{P}_n^m(\theta)$ (Algorithm 2). -/
 @[expose] def paperUnbarredEvalVec (NS : ℕ) (θ φ : ℝ) : Fin (sphericalModeCount NS) → ℝ :=
   fun r ↦
@@ -572,7 +575,7 @@ unnormalized $P_n^m(\cos\theta)$ instead of normalized $\bar{P}_n^m(\theta)$ (Al
         Real.assocLegendreUnsigned n (m : ℤ) (Real.cos θ) * Real.sin ((m : ℝ) * φ)
       else 0
 
-/-- Formalization note for `\eqref{equ:interpolation:b}`: replacing $\bar{P}_1^0(\theta)$ by
+/-- Formalization note for Eq. (13) (`Manuscript.tex:450-456`): replacing $\bar{P}_1^0(\theta)$ by
 unbarred $P_1^0(\cos\theta) = (Polynomial.legendre\ 1).\mathrm{eval}(\cos\theta)$ in the
 evaluation vector fails to reproduce `carleyHarmonicCos 1 0` at $\theta = 0, \phi = 0$
 ($1 \ne \sqrt{3/2}$). -/

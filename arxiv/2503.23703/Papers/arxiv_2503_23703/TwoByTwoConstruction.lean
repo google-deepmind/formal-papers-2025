@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dima Grigoriev, Cristhian Garay López,
-   "Minimal solutions of tropical linear differential systems", arXiv:2503.23703,
+   "Minimal solutions of tropical linear differential systems", arXiv:2503.23703v1,
    https://arxiv.org/abs/2503.23703. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,40 +18,40 @@ import Mathlib.Data.Finset.Powerset
 # Sharp Lower Bound and Tightness for $2 \times 2$ Generic Regular Systems
 
 This module formalizes Section 4.2 of Grigoriev and Garay López, *Minimal solutions of tropical
-linear differential systems* (`arXiv:2503.23703`), establishing under standard Lean axioms that the
-upper bound $(k_0 + k_1)(k_0 + k_1 + 1) / 2$ of `Papers.arxiv_2503_23703.TwoByTwo` is attained for
-every differential order $k = (k_0, k_1) \in \mathbb{N}^2$:
+linear differential systems* (`arXiv:2503.23703v1`), establishing under standard Lean axioms that
+the upper bound $(k_0 + k_1)(k_0 + k_1 + 1) / 2$ of `Papers.arxiv_2503_23703.TwoByTwo` is attained
+for every differential order $k = (k_0, k_1) \in \mathbb{N}^2$:
 
 - Growth and monotonicity properties of the maps $j \mapsto A_j(P)$ under step inequalities on the
-  coefficients of a univariate TLDE $P$ (Remark `\label{increase}`).
-- Coefficient inequalities `(32)`–`(37)` (`SysSatisfiesTwoByTwoIneqs`) and their strict-step
+  coefficients of a univariate TLDE $P$ (Remark 4.9).
+- Coefficient inequalities Eqs. (50)–(54) (`SysSatisfiesTwoByTwoIneqs`) and their strict-step
   variant (`SysSatisfiesStrictTwoByTwoIneqs`), which implies `SysIsRegular`.
 - Construction of minimal solutions of all types $i)_{uv}$, $i)_{uu}$ (for all $0 \le i \le i_0 <
   k_0$, including the double-active case $i = i_0$), and $i)_{vv}$ (for all $0 \le p \le p_0 <
   k_1$), together with nonexistence of minimal solutions of types $i)_u$ and $i)_v$ and the exact
-  minimal-solution count $(k_0 + k_1)(k_0 + k_1 + 1) / 2$ (Theorem `\label{construction}`).
+  minimal-solution count $(k_0 + k_1)(k_0 + k_1 + 1) / 2$ (Theorem 4.10).
 - An explicit family `twoByTwoWitnessSys k` of regular generic $2 \times 2$ systems realizing the
-  maximal count for all $k : \mathrm{Fin}\, 2 \to \mathbb{N}$ (Corollary `\label{gap}`).
+  maximal count for all $k : \mathrm{Fin}\, 2 \to \mathbb{N}$ (Corollary 4.11).
 
 ## Main declarations
 
 * `evalA1_eq_add_of_step_ge`, `evalA1_strictMono_of_step_ge`, `evalA1_eq_coeff_of_step_le_one`,
-  `evalA1_strictAnti_of_step_lt`: Remark `\label{increase}`.
+  `evalA1_strictAnti_of_step_lt`: Remark 4.9.
 * `SysSatisfiesTwoByTwoIneqs`, `SysSatisfiesStrictTwoByTwoIneqs`,
   `sysIsRegular_of_strictTwoByTwoIneqs`: system inequalities and repaired regularity criterion.
-* `twoByTwo_construction`, `ncard_sysMinSolSet_eq_of_twoByTwoIneqs`: Theorem `\label{construction}`.
+* `twoByTwo_construction`, `ncard_sysMinSolSet_eq_of_twoByTwoIneqs`: Theorem 4.10.
 * `twoByTwoWitnessSys`, `exists_twoByTwo_ncard_eq`, `max_ncard_sysMinSolSet_twoByTwo`:
-  Corollary `\label{gap}`.
+  Corollary 4.11.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2503.23703`), Section 4.2.
+Corresponds to `main.tex` (`arXiv:2503.23703v1`), Section 4.2.
 
 ## Formalization Notes
 
-In Theorem `\label{construction}`, the weak step inequalities `(32)` and `(35)` with increment
-$\ge 1$ allow $a_{i+1} = a_i + 1$, which places $P \in V(A_{i+1})$ and prevents regularity.
-Replacing the increment $\ge 1$ by $\ge 2$ (`SysSatisfiesStrictTwoByTwoIneqs`) yields regularity
+In Theorem 4.10, the weak step inequalities Eqs. (50) and (53) with increment $\ge 1$ allow
+$a_{i+1} = a_i + 1$, which places $P \in V(A_{i+1})$ and prevents regularity. Replacing the
+increment $\ge 1$ by $\ge 2$ (`SysSatisfiesStrictTwoByTwoIneqs`) yields regularity
 (`sysIsRegular_of_strictTwoByTwoIneqs`), while the minimal-solution construction itself holds under
 `SysIsRegular`, `SysIsGeneric`, and the original inequalities `SysSatisfiesTwoByTwoIneqs`.
 -/
@@ -60,7 +60,7 @@ public section
 
 namespace Papers.arxiv_2503_23703
 
-/-! ### Monotonicity of $A_j(P)$ (Remark `\label{increase}`) -/
+/-! ### Monotonicity of $A_j(P)$ (Remark 4.9) -/
 
 section RemarkIncrease
 
@@ -85,7 +85,7 @@ private lemma coeff_sub_le_of_step_ge {k : ℕ} {P : TLDE1 k}
     dsimp only at hprev ⊢
     omega
 
-/-- Remark `\label{increase}` (part 1): if $a_{i+1} \ge a_i + 1$ for all $0 \le i < k$, then
+/-- Remark 4.9 (part 1): if $a_{i+1} \ge a_i + 1$ for all $0 \le i < k$, then
 $A_j(P) = a_0 + j$ for every $j \in \mathbb{N}$. -/
 theorem evalA1_eq_add_of_step_ge {k : ℕ} {P : TLDE1 k}
     (hstep : ∀ i : Fin k, P i.castSucc + 1 ≤ P i.succ) (j : ℕ) :
@@ -97,7 +97,7 @@ theorem evalA1_eq_add_of_step_ge {k : ℕ} {P : TLDE1 k}
     have hi := coeff_sub_le_of_step_ge hstep i
     omega
 
-/-- Remark `\label{increase}` (part 1, monotonicity): if $a_{i+1} \ge a_i + 1$ for all
+/-- Remark 4.9 (part 1, monotonicity): if $a_{i+1} \ge a_i + 1$ for all
 $0 \le i < k$, then $j \mapsto A_j(P)$ is strictly increasing on $\mathbb{N}$. -/
 theorem evalA1_strictMono_of_step_ge {k : ℕ} {P : TLDE1 k}
     (hstep : ∀ i : Fin k, P i.castSucc + 1 ≤ P i.succ) :
@@ -123,7 +123,7 @@ private lemma coeff_sub_anti_of_step_le_one {k : ℕ} {P : TLDE1 k}
     dsimp only at hprev
     omega
 
-/-- Remark `\label{increase}` (part 2): if $a_{i+1} \le a_i + 1$ for all $0 \le i < k$, then
+/-- Remark 4.9 (part 2): if $a_{i+1} \le a_i + 1$ for all $0 \le i < k$, then
 $A_j(P) = a_j$ for all $0 \le j \le k$. -/
 theorem evalA1_eq_coeff_of_step_le_one {k : ℕ} {P : TLDE1 k}
     (hstep : ∀ i : Fin k, P i.succ ≤ P i.castSucc + 1) (j : Fin (k + 1)) :
@@ -154,7 +154,7 @@ private lemma coeff_strictAnti_of_step_lt {k : ℕ} {P : TLDE1 k}
     rw [h1, h2] at hs
     exact lt_trans hs hprev
 
-/-- Remark `\label{increase}` (part 3): if $a_{i+1} < a_i$ for all $0 \le i < k$, then
+/-- Remark 4.9 (part 3): if $a_{i+1} < a_i$ for all $0 \le i < k$, then
 $j \mapsto A_j(P)$ is strictly decreasing on $\{0, \dots, k\}$. -/
 theorem evalA1_strictAnti_of_step_lt {k : ℕ} {P : TLDE1 k}
     (hstep : ∀ i : Fin k, P i.succ < P i.castSucc) :
@@ -168,11 +168,11 @@ theorem evalA1_strictAnti_of_step_lt {k : ℕ} {P : TLDE1 k}
 
 end RemarkIncrease
 
-/-! ### System inequalities and repaired regularity (Theorem `\label{construction}`) -/
+/-! ### System inequalities and repaired regularity (Theorem 4.10) -/
 
 section SystemInequalities
 
-/-- The coefficient inequalities `(32)`–`(37)` of Theorem `\label{construction}` for a $2 \times 2$
+/-- The coefficient inequalities Eqs. (50)–(54) of Theorem 4.10 for a $2 \times 2$
 TLDE system. -/
 def SysSatisfiesTwoByTwoIneqs {k : Fin 2 → ℕ} (sys : TLDESystem 2 k) : Prop :=
   (∀ i : Fin (k 0), sys 0 0 i.castSucc + 1 ≤ sys 0 0 i.succ) ∧
@@ -191,8 +191,8 @@ theorem sysSatisfiesTwoByTwoIneqs_def {k : Fin 2 → ℕ} (sys : TLDESystem 2 k)
       (sys 0 1 0 < sys 0 0 0 ∧ sys 1 0 0 < sys 1 1 0) :=
   Iff.rfl
 
-/-- Strict-step variant of `SysSatisfiesTwoByTwoIneqs` replacing the step $\ge 1$ in `(32)` and
-`(35)` by $\ge 2$, which guarantees regularity (`sysIsRegular_of_strictTwoByTwoIneqs`). -/
+/-- Strict-step variant of `SysSatisfiesTwoByTwoIneqs` replacing the step $\ge 1$ in Eqs. (50) and
+(53) by $\ge 2$, which guarantees regularity (`sysIsRegular_of_strictTwoByTwoIneqs`). -/
 def SysSatisfiesStrictTwoByTwoIneqs {k : Fin 2 → ℕ} (sys : TLDESystem 2 k) : Prop :=
   (∀ i : Fin (k 0), sys 0 0 i.castSucc + 2 ≤ sys 0 0 i.succ) ∧
   (∀ i : Fin (k 1), sys 0 1 i.succ ≤ sys 0 1 i.castSucc - 1) ∧
@@ -272,7 +272,7 @@ private lemma not_isInHyperplaneA1_of_step_le_neg_one {m : ℕ} {P : TLDE1 m}
       omega
   exact h12 ((huniq i₁ hi₁ h1).trans (huniq i₂ hi₂ h2).symm)
 
-/-- Repaired regularity part of Theorem `\label{construction}`: every $2 \times 2$ TLDE system
+/-- Repaired regularity part of Theorem 4.10: every $2 \times 2$ TLDE system
 satisfying `SysSatisfiesStrictTwoByTwoIneqs` is regular. -/
 theorem sysIsRegular_of_strictTwoByTwoIneqs {k : Fin 2 → ℕ} {sys : TLDESystem 2 k}
     (h : SysSatisfiesStrictTwoByTwoIneqs sys) : SysIsRegular sys := by
@@ -344,7 +344,7 @@ theorem sysIsRegular_of_strictTwoByTwoIneqs {k : Fin 2 → ℕ} {sys : TLDESyste
 
 end SystemInequalities
 
-/-! ### Minimal-solution construction and exact count (Theorem `\label{construction}`) -/
+/-! ### Minimal-solution construction and exact count (Theorem 4.10) -/
 
 section Construction
 
@@ -915,7 +915,7 @@ private lemma exists_minSol_isTypeVV {k : Fin 2 → ℕ} {sys : TLDESystem 2 k}
         simpa only [sys', activeSlice_swapEqsSys, activeSlice_swapVarsSys,
           Matrix.cons_val_zero, Matrix.cons_val_one] using h0
 
-/-- Theorem `\label{construction}`: every regular generic $2 \times 2$ TLDE system satisfying
+/-- Theorem 4.10: every regular generic $2 \times 2$ TLDE system satisfying
 `SysSatisfiesTwoByTwoIneqs` realizes every configuration of types $i)_{uv}$, $i)_{uu}$
 ($0 \le i \le i_0 < k_0$), and $i)_{vv}$ ($0 \le p \le p_0 < k_1$) as a minimal solution, and has
 no minimal solutions of types $i)_u$ or $i)_v$. -/
@@ -933,7 +933,7 @@ theorem twoByTwo_construction {k : Fin 2 → ℕ} {sys : TLDESystem 2 k}
    fun _ hS ↦ ⟨not_isTypeU_of_twoByTwoIneqs hreg hgen hineq hS,
      not_isTypeV_of_twoByTwoIneqs hreg hgen hineq hS⟩⟩
 
-/-- Exact minimal-solution count for Theorem `\label{construction}`: every regular generic
+/-- Exact minimal-solution count for Theorem 4.10: every regular generic
 $2 \times 2$ TLDE system satisfying `SysSatisfiesTwoByTwoIneqs` has exactly
 $(k_0 + k_1)(k_0 + k_1 + 1) / 2$ minimal solutions. -/
 theorem ncard_sysMinSolSet_eq_of_twoByTwoIneqs {k : Fin 2 → ℕ} {sys : TLDESystem 2 k}
@@ -1028,7 +1028,7 @@ theorem ncard_sysMinSolSet_eq_of_twoByTwoIneqs {k : Fin 2 → ℕ} {sys : TLDESy
 
 end Construction
 
-/-! ### Explicit witness family and maximal count (Corollary `\label{gap}`) -/
+/-! ### Explicit witness family and maximal count (Corollary 4.11) -/
 
 section CorollaryGap
 
@@ -1187,7 +1187,7 @@ theorem twoByTwoWitnessSys_isGeneric (k : Fin 2 → ℕ) :
         have := α.2; have := β.2; omega
     · exact (hne rfl).elim
 
-/-- Corollary `\label{gap}` (existence): for every order $k = (k_0, k_1)$, there exists a regular
+/-- Corollary 4.11 (existence): for every order $k = (k_0, k_1)$, there exists a regular
 generic $2 \times 2$ TLDE system with exactly $(k_0 + k_1)(k_0 + k_1 + 1) / 2$ minimal
 solutions. -/
 theorem exists_twoByTwo_ncard_eq (k : Fin 2 → ℕ) :
@@ -1198,7 +1198,7 @@ theorem exists_twoByTwo_ncard_eq (k : Fin 2 → ℕ) :
     ncard_sysMinSolSet_eq_of_twoByTwoIneqs (twoByTwoWitnessSys_isRegular k)
       (twoByTwoWitnessSys_isGeneric k) (twoByTwoWitnessSys_strictIneqs k).toWeak⟩
 
-/-- Corollary `\label{gap}`: the maximal number of minimal solutions of a regular generic
+/-- Corollary 4.11: the maximal number of minimal solutions of a regular generic
 $2 \times 2$ TLDE system of differential order $(k_0, k_1)$ is
 $(k_0 + k_1)(k_0 + k_1 + 1) / 2$. -/
 theorem max_ncard_sysMinSolSet_twoByTwo (k : Fin 2 → ℕ) :

@@ -135,14 +135,14 @@ theorem prodDFA_isNormalized {A : FinLinAut V} (hA : A.IsNormalized) (B : FinDFA
   constructor
   · intro u
     simp only [prodDFA]
-    split_ifs
-    · exact hA.1 _
-    · exact Or.inl rfl
+    by_cases h : (finProdFinEquiv.symm u).2 = B.dfa.start
+    · simp only [h, ↓reduceIte]; exact hA.1 _
+    · simp only [h, ↓reduceIte]; exact Or.inl rfl
   · intro u
     simp only [prodDFA]
-    split_ifs
-    · exact hA.2 _
-    · exact Or.inl rfl
+    by_cases h : (finProdFinEquiv.symm u).2 ∈ B.dfa.accept
+    · simp only [h, ↓reduceIte]; exact hA.2 _
+    · simp only [h, ↓reduceIte]; exact Or.inl rfl
 
 @[simp] theorem prodDFA_numStates (A : FinLinAut V) (B : FinDFA V) :
     (A.prodDFA B).numStates = A.numStates * B.numStates := rfl
@@ -153,7 +153,12 @@ theorem prodDFA_trans_apply (A : FinLinAut V) (B : FinDFA V)
       match (A.trans q r).var with
       | none => if t = s then A.trans q r else LinEntry.zero
       | some X => if t = B.dfa.step s X then A.trans q r else LinEntry.zero := by
-  simp [prodDFA]
+  change _ = match (A.trans q r).var with
+    | none => if t = s then A.trans q r else LinEntry.zero
+    | some X => if t = B.dfa.step s X then A.trans q r else LinEntry.zero
+  dsimp only [prodDFA]
+  rw [Equiv.symm_apply_apply finProdFinEquiv (q, s),
+    Equiv.symm_apply_apply finProdFinEquiv (r, t)]
 
 theorem prodDFA_size_le (A : FinLinAut V) (B : FinDFA V) :
     (A.prodDFA B).size ≤ A.size * B.numStates := by
@@ -1042,5 +1047,109 @@ theorem decrAut_mass [DecidableEq V] {A : FinLinAut V} (hA : A.IsNormalized) (X 
   exact prodDFA_guard_compl_mass hA (.lt X 1)
 
 end FinLinAut
+
+/-- Exact transition-size identity for `A.prodDFA B`: every nonzero transition of `A` induces
+exactly `B.numStates` nonzero transitions in `A.prodDFA B` (one per DFA state `s`, stepping to
+`s` on ε-transitions and to `B.dfa.step s X` on `X`-transitions). -/
+theorem prodDFA_size_eq {V : Type} (A : FinLinAut V) (B : FinDFA V) :
+    (A.prodDFA B).size = A.size * B.numStates := by
+  classical
+  let e := Equiv.prodCongr (finProdFinEquiv (m := A.numStates) (n := B.numStates))
+    (finProdFinEquiv (m := A.numStates) (n := B.numStates))
+  rw [FinLinAut.size_eq_card, FinLinAut.size_eq_card]
+  change (Finset.univ.filter fun p : Fin (A.numStates * B.numStates) ×
+      Fin (A.numStates * B.numStates) => ((A.prodDFA B).trans p.1 p.2).weight ≠ 0).card = _
+  have hcard :
+      (Finset.univ.filter fun p : Fin (A.numStates * B.numStates) ×
+          Fin (A.numStates * B.numStates) => ((A.prodDFA B).trans p.1 p.2).weight ≠ 0).card =
+      (Finset.univ.filter fun p : (Fin A.numStates × Fin B.numStates) ×
+          (Fin A.numStates × Fin B.numStates) =>
+        ((A.prodDFA B).trans (finProdFinEquiv p.1) (finProdFinEquiv p.2)).weight ≠ 0).card := by
+    refine Finset.card_bij (fun p _ => e.symm p) ?_ ?_ ?_
+    · intro p hp
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp ⊢
+      have h1 : finProdFinEquiv (e.symm p).1 = p.1 := finProdFinEquiv.apply_symm_apply p.1
+      have h2 : finProdFinEquiv (e.symm p).2 = p.2 := finProdFinEquiv.apply_symm_apply p.2
+      rw [h1, h2]
+      exact hp
+    · intro p₁ _ p₂ _ h; exact e.symm.injective h
+    · intro p hp
+      refine ⟨e p, ?_, e.symm_apply_apply p⟩
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp ⊢
+      exact hp
+  rw [hcard]
+  let f : (Fin A.numStates × Fin A.numStates) × Fin B.numStates →
+      (Fin A.numStates × Fin B.numStates) × (Fin A.numStates × Fin B.numStates) :=
+    fun ⟨⟨q, r⟩, s⟩ =>
+      match (A.trans q r).var with
+      | none => ((q, s), (r, s))
+      | some X => ((q, s), (r, B.dfa.step s X))
+  let dom : Finset ((Fin A.numStates × Fin A.numStates) × Fin B.numStates) :=
+    (Finset.univ.filter fun p : Fin A.numStates × Fin A.numStates =>
+      (A.trans p.1 p.2).weight ≠ 0) ×ˢ (Finset.univ : Finset (Fin B.numStates))
+  have hbij : (Finset.univ.filter fun p : (Fin A.numStates × Fin B.numStates) ×
+        (Fin A.numStates × Fin B.numStates) =>
+      ((A.prodDFA B).trans (finProdFinEquiv p.1) (finProdFinEquiv p.2)).weight ≠ 0) =
+      dom.image f := by
+    ext ⟨⟨q, s⟩, ⟨r, t⟩⟩
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image, dom,
+      Finset.mem_product, and_true, FinLinAut.prodDFA_trans_apply]
+    constructor
+    · intro hp
+      cases hv : (A.trans q r).var with
+      | none =>
+        rw [hv] at hp; dsimp only at hp
+        have hts : t = s := by by_contra hne; simp [hne] at hp
+        rw [hts] at hp ⊢
+        simp only [ite_true] at hp
+        exact ⟨((q, r), s), hp, by simp [f, hv]⟩
+      | some X =>
+        rw [hv] at hp; dsimp only at hp
+        have hts : t = B.dfa.step s X := by by_contra hne; simp [hne] at hp
+        rw [hts] at hp ⊢
+        simp only [ite_true] at hp
+        exact ⟨((q, r), s), hp, by simp [f, hv]⟩
+    · rintro ⟨⟨⟨q', r'⟩, s'⟩, hne, hfeq⟩
+      cases hv : (A.trans q' r').var with
+      | none =>
+        simp only [f, hv, Prod.mk.injEq] at hfeq
+        rcases hfeq with ⟨⟨rfl, rfl⟩, ⟨rfl, rfl⟩⟩
+        simp [hv, hne]
+      | some X =>
+        simp only [f, hv, Prod.mk.injEq] at hfeq
+        rcases hfeq with ⟨⟨rfl, rfl⟩, ⟨rfl, rfl⟩⟩
+        simp [hv, hne]
+  have hinj : Function.Injective f := by
+    intro ⟨⟨q₁, r₁⟩, s₁⟩ ⟨⟨q₂, r₂⟩, s₂⟩ h
+    dsimp only [f] at h
+    cases hv1 : (A.trans q₁ r₁).var <;> cases hv2 : (A.trans q₂ r₂).var <;>
+      simp only [hv1, hv2, Prod.mk.injEq] at h <;>
+      rcases h with ⟨⟨rfl, rfl⟩, ⟨rfl, _⟩⟩ <;> rfl
+  rw [hbij, Finset.card_image_of_injective _ hinj]
+  simp [dom, Finset.card_product]
+
+theorem FinLinAut.two_mul_le_decrAut_size {V : Type} [DecidableEq V] (A : FinLinAut V) (X : V) :
+    2 * A.size ≤ (A.decrAut X).size := by
+  classical
+  have hpos : (A.decrPos X).size = (A.prodDFA (FinDFA.lt X 1).compl).size := by
+    rw [FinLinAut.size_eq_card, FinLinAut.size_eq_card]
+    change (Finset.univ.filter fun p : Fin (A.prodDFA (FinDFA.lt X 1).compl).numStates ×
+        Fin (A.prodDFA (FinDFA.lt X 1).compl).numStates =>
+      ((A.decrPos X).trans p.1 p.2).weight ≠ 0).card =
+      (Finset.univ.filter fun p : Fin (A.prodDFA (FinDFA.lt X 1).compl).numStates ×
+        Fin (A.prodDFA (FinDFA.lt X 1).compl).numStates =>
+      ((A.prodDFA (FinDFA.lt X 1).compl).trans p.1 p.2).weight ≠ 0).card
+    congr 1; ext ⟨u, v⟩
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    change (if _ then LinEntry.eps ((A.prodDFA (FinDFA.lt X 1).compl).trans u v).weight
+      else (A.prodDFA (FinDFA.lt X 1).compl).trans u v).weight ≠ 0 ↔
+      ((A.prodDFA (FinDFA.lt X 1).compl).trans u v).weight ≠ 0
+    split_ifs <;> rfl
+  have hprod := prodDFA_size_eq A (FinDFA.lt X 1).compl
+  have hnum : (FinDFA.lt X 1).compl.numStates = 2 := rfl
+  rw [hnum] at hprod
+  unfold FinLinAut.decrAut
+  rw [FinLinAut.weightedUnion_size, hpos, hprod]
+  omega
 
 end Papers.arxiv_2509_15074

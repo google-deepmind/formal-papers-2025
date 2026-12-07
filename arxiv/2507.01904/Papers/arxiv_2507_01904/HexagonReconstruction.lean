@@ -17,7 +17,7 @@ public import Papers.arxiv_2507_01904.Hexagon
 
 Formalizes the 20-term reconstruction formula (`\eqref{hexagon_reconstruction}`,
 `Arxiv_1.tex:1802-1820`) for the $n = 6$ conformal integral and the equilateral-orbit multiplicity
-discrepancy of Alkalaev and Mandrygin (`arXiv:2507.01904v1`) under standard Lean axioms:
+discrepancy of Alkalaev and Mandrygin (`arXiv:2507.01904v2`) under standard Lean axioms:
 
 1. `nonRepeatingReconstructionSum_six_eq`: explicit 20-term expansion of the non-repeating sum
    over $R_6$ grouped by the four $\mathbb{Z}_6$-orbits of sizes $6 + 6 + 6 + 2$.

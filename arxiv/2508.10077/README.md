@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2508.10077v1`: Proximity and Radius in Outerplanar Graphs with Bounded Faces
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Peter Dankelmann, Sonwabile Mafunda, and Sufiyan Mallu,
 *"Proximity and radius in outerplanar graphs with bounded faces"* (`arXiv:2508.10077v1`, single
 arXiv version submitted 13 Aug 2025; DOI `10.1016/j.disc.2026.115250`, *Discrete Mathematics*). All

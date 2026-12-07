@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ulrich Langer, Richard Löscher, Olaf
    Steinbach, Huidong Yang, "State-based nested iteration solution of optimal control problems
-   with PDE constraints", arXiv:2505.19062, https://arxiv.org/abs/2505.19062. Original paper
+   with PDE constraints", arXiv:2505.19062v1, https://arxiv.org/abs/2505.19062. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,18 +21,18 @@ public import Papers.arxiv_2505_19062.Regularization
 This module formalizes Section 2.2 of Langer, Löscher, Steinbach, and Yang (`arXiv:2505.19062`,
 `LLSY2024MCRF.tex`, lines 1100–1260):
 
-* **Céa's lemma** (`\eqref{Eqn:AbstractOCP:AbstractCea}`, lines 1141–1146): exact orthogonal
+* **Céa's lemma** (Eq. (2.13), lines 1141–1146): exact orthogonal
   decomposition (`galerkinError_pythagorean`), pointwise best-approximation (`cea_energy_le`), and
   infimum characterization (`cea_energy_eq_sInf`, `cea_energy_le_sInf`).
-* **State-norm Galerkin error estimate** (`\eqref{Eqn:AbstractOCP:Error yrho}`, lines 1149–1158):
+* **State-norm Galerkin error estimate** (Eq. (2.14), lines 1149–1158):
   bound in terms of `‖y_ρ‖_D` under approximation assumption
-  `\eqref{Eqn:AbstractOCP:Approximation Assumption}`, and its specialization to the optimal
-  parameter choice `ρ = h ^ (2 * α)` (`\eqref{Eqn:AbstractOCP:Optimal Parameter}`).
-* **Lemma 2** (`\eqref{Eqn:AbstractOCP:Error}`, lines 1166–1228): Galerkin error bounds in the
+  Eq. (2.10), and its specialization to the optimal
+  parameter choice `ρ = h ^ (2 * α)` (Eq. (2.15)).
+* **Lemma 2** (Eq. (2.16), lines 1166–1228): Galerkin error bounds in the
   combined norm `‖ι_Y (y_ρ - y_{ρh})‖² + h^(2α) ‖y_ρ - y_{ρh}‖_D²` for targets in `H_Y`, in `Y`,
   and with `D ȳ ∈ H_Y`.
-* **Theorem 1** (`\eqref{Eqn:AbstractOCP:Error target}` and
-  `\eqref{Eqn:AbstractOCP:Error Interpolation}`, lines 1237–1260): discrete target error bounds
+* **Theorem 1** (Eq. (2.17) and
+  Eq. (2.18), lines 1237–1260): discrete target error bounds
   `‖ι_Y y_{ρh} - ȳ‖_{H_Y}` across all three regularity regimes, together with real space
   interpolation estimates on `(gelfandCouple ι_Y hι).KMethodSpace s q` for `s ∈ (0, 1)` (including
   the Hilbert interpolation space `[H_Y, Y]_{|s} = (H_Y, Y)_{s, 2}`) and endpoint cases `s = 0`
@@ -41,30 +41,30 @@ This module formalizes Section 2.2 of Langer, Löscher, Steinbach, and Yang (`ar
 ## Main declarations
 
 * `Papers.arxiv_2505_19062.cea_energy_le`, `Papers.arxiv_2505_19062.cea_energy_le_sInf`:
-  Céa's lemma `\eqref{Eqn:AbstractOCP:AbstractCea}`.
+  Céa's lemma Eq. (2.13).
 * `Papers.arxiv_2505_19062.galerkinError_energy_le_state`: estimate
-  `\eqref{Eqn:AbstractOCP:Error yrho}`.
+  Eq. (2.14).
 * `Papers.arxiv_2505_19062.galerkinError_optimal_param`: Lemma 2
-  (`\eqref{Eqn:AbstractOCP:Error}`).
+  (Eq. (2.16)).
 * `Papers.arxiv_2505_19062.targetError_optimal_param`: Theorem 1, Part 1
-  (`\eqref{Eqn:AbstractOCP:Error target}`).
+  (Eq. (2.17)).
 * `Papers.arxiv_2505_19062.galerkinTargetErrorOp`,
   `Papers.arxiv_2505_19062.targetError_interpolation`,
   `Papers.arxiv_2505_19062.targetError_interpolation_Icc`: Theorem 1, Part 2
-  (`\eqref{Eqn:AbstractOCP:Error Interpolation}`).
+  (Eq. (2.18)).
 
 ## Source correspondence
 
 * `LLSY2024MCRF.tex` (`arXiv:2505.19062`), Section 2.2:
-  `\eqref{Eqn:AbstractOCP:AbstractCea}` (lines 1141–1146),
-  `\eqref{Eqn:AbstractOCP:Error yrho}`–`\eqref{Eqn:AbstractOCP:Optimal Parameter}` (lines
-  1149–1158), Lemma 2 (`\eqref{Eqn:AbstractOCP:Error}`, lines 1166–1228), and Theorem 1
-  (`\eqref{Eqn:AbstractOCP:Error target}`–`\eqref{Eqn:AbstractOCP:Error Interpolation}`, lines
+  Eq. (2.13) (lines 1141–1146),
+  Eq. (2.14)–Eq. (2.15) (lines
+  1149–1158), Lemma 2 (Eq. (2.16), lines 1166–1228), and Theorem 1
+  (Eq. (2.17)–Eq. (2.18), lines
   1237–1260).
 
 ## Formalization Notes
 
-1. In the intermediate display `\eqref{Eqn:AbstractOCP:Error yrho}` (line 1152 of
+1. In the intermediate display Eq. (2.14) (line 1152 of
    `LLSY2024MCRF.tex`), the coefficient of `ρ` is printed as `c₂` instead of `c₂²` when squaring
    `‖y - P_h y‖_D ≤ c₂ ‖y‖_D` from line 1118 (which is false for `c₂ > 1` on non-orthogonal
    projections); the true intermediate bound `(c₁² h^(2α) + c₂² ρ) ‖y_ρ‖_D²` yields the stated

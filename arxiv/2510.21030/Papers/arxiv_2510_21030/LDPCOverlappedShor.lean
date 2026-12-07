@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: En-Jui Chang, "Overlapped-repetition Shor
-   codes achieving fourfold asymptotic rate", arXiv:2510.21030 (v1),
-   https://arxiv.org/abs/2510.21030v1. Original paper copyright (c) 2025 the author(s), licensed
+   codes achieving fourfold asymptotic rate", arXiv:2510.21030 (v2),
+   https://arxiv.org/abs/2510.21030v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # LDPC-Outer Overlapped-Repetition Shor CSS Codes
 
 This module formalizes Section IV.A (Eq. (11)) of En-Jui Chang, *"Overlapped-repetition Shor codes
-achieving fourfold asymptotic rate"* (`arXiv:2510.21030v1`), on the canonical
+achieving fourfold asymptotic rate"* (`arXiv:2510.21030v2`), on the canonical
 `QuantumCoding.CSSCode` carrier under standard Lean axioms.
 
 Replacing the outer overlapped-repetition layer by an arbitrary classical binary linear code

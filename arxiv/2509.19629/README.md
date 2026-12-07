@@ -1,14 +1,16 @@
 # A Multiobjective Optimization Framework for Irrigation Water Allocation
 
-Lean 4 (`v4.36.0`) formalization of **Nahid Sultana, M. M. Rizvi, G. M. Wali Ullah, and Micah Nehring**, *"A Multiobjective Optimization Framework for Irrigation Water Allocation"* (`arXiv:2509.19629v2`, manuscript source `MOPWA.tex` with revision header `Second Revision 12/02/2025`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`; zero `sorry`s and zero imported megatheorems).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`) formalization of **Nahid Sultana, M. M. Rizvi, G. M. Wali Ullah, and Micah Nehring**, *"A Multiobjective Optimization Framework for Irrigation Water Allocation"* (`arXiv:2509.19629v3`, manuscript source `MOPWA.tex` with revision header `Second Revision 12/02/2025`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`; zero `sorry`s and zero imported megatheorems).
 
 ## Formalization Notes
 
 The notes below record three mathematical statement discrepancies identified while formalizing
 Nahid Sultana, M. M. Rizvi, G. M. Wali Ullah, and Micah Nehring, *"A Multiobjective Optimization
-Framework for Irrigation Water Allocation"* (`arXiv:2509.19629v2`; staged source
+Framework for Irrigation Water Allocation"* (`arXiv:2509.19629v3`; staged source
 `MOPWA.tex`, carrying header comment `% Second Revision 12/02/2025`,
-corresponding to `arXiv:2509.19629v2` if numbered sequentially). Each item cites the exact compiled
+corresponding to `arXiv:2509.19629v3` if numbered sequentially). Each item cites the exact compiled
 location in `MOPWA.tex`, explains the discrepancy respectfully, references a compiling Lean 4
 counterexample on a calibrated 10-crop, 12-month Muhuri Irrigation Project basin satisfying all
 standing model assumptions, and points to the repaired formal statement.
@@ -17,7 +19,7 @@ standing model assumptions, and points to the repaired formal statement.
 
 ### 1. Table 3 Surplus Release (`200 GL/month`) Solves Model 2 and Weak Efficiency, Not Strict Model 3 Pareto Efficiency
 
-- **Source location**: `MOPWA.tex` (`arXiv:2509.19629v2`, `Second Revision 12/02/2025`),
+- **Source location**: `MOPWA.tex` (`arXiv:2509.19629v3`, `Second Revision 12/02/2025`),
   Section 6, Table 3 (`\label{table:ex1c}`, lines 489–505) and accompanying text
   (lines 507–510, 517):
   *"Optimal crop and environmental flow allocation for Model 3 \eqref{eqmathemodel3}"* with
@@ -64,7 +66,7 @@ standing model assumptions, and points to the repaired formal statement.
 
 ### 2. Sign and Utopia-Shift Omission in Printed Subproblems `(P_w^1)` and `(P_w^2)` (`\eqref{nchep1}`–`\eqref{nchep2}`)
 
-- **Source location**: `MOPWA.tex` (`arXiv:2509.19629v2`, `Second Revision 12/02/2025`),
+- **Source location**: `MOPWA.tex` (`arXiv:2509.19629v3`, `Second Revision 12/02/2025`),
   Section 7, Equations `\eqref{nchep1}` and `\eqref{nchep2}` (lines 537–554), and
   Appendix Subsection 10.2, Algorithm 1 Step 2 (`\min f_1`, line 782).
 - **Note**: Model 3 (`\eqref{eqmathemodel3}`, line 349) minimizes the bi-objective vector
@@ -106,7 +108,7 @@ standing model assumptions, and points to the repaired formal statement.
 
 ### 3. Algorithm 1 Step 4(b) Weak-vs-Strict Efficiency on Tied Pairs and Dominated-Point Wording Slip
 
-- **Source location**: `MOPWA.tex` (`arXiv:2509.19629v2`, `Second Revision 12/02/2025`),
+- **Source location**: `MOPWA.tex` (`arXiv:2509.19629v3`, `Second Revision 12/02/2025`),
   Section 7 (line 566: *"comparing their solutions, discarding any non-dominated points"*) and
   Appendix Subsection 10.2 (`\label{mopalg}`, Algorithm 1 Step 4(b)(i)–(ii) and Step 5,
   lines 789–799).
@@ -141,10 +143,10 @@ standing model assumptions, and points to the repaired formal statement.
 - **Title**: *A Multiobjective Optimization Framework for Irrigation Water Allocation*
 - **Authors**: Nahid Sultana, M. M. Rizvi, G. M. Wali Ullah, and Micah Nehring
 - **Copyright**: Copyright © 2026 Nahid Sultana, M. M. Rizvi, G. M. Wali Ullah, and Micah Nehring (retained under the source license; no separate copyright line is printed in `MOPWA.tex`, while `SOURCE_LICENSE.txt` records publication year 2026)
-- **Source**: https://arxiv.org/abs/2509.19629 (`arXiv:2509.19629v2`; staged manuscript `MOPWA.tex` carries revision comment `% Second Revision 12/02/2025`, corresponding to `arXiv:2509.19629v2` if numbered sequentially from initial submission; no journal DOI supplied)
+- **Source**: https://arxiv.org/abs/2509.19629 (`arXiv:2509.19629v3`; staged manuscript `MOPWA.tex` carries revision comment `% Second Revision 12/02/2025`, corresponding to `arXiv:2509.19629v3` if numbered sequentially from initial submission; no journal DOI supplied)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — canonical summary https://creativecommons.org/licenses/by/4.0/ and full legal code https://creativecommons.org/licenses/by/4.0/legalcode
 - **Disclaimer of Warranties**: The original paper is provided "as-is" and without warranties of any kind, as set forth in Section 5 (Disclaimer of Warranties and Limitation of Liability) of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2509_19629/` (together with `Papers/arxiv_2509_19629.lean`, and `README.md`) constitute an AI-generated mathematical formalization adapted from the arXiv preprint `arXiv:2509.19629v2`, translating its optimization models, scalarization formulations, and Muhuri Irrigation Project case-study analyses into machine-checked Lean 4 definitions, theorems, and proofs. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2509_19629/` (together with `Papers/arxiv_2509_19629.lean`, and `README.md`) constitute an AI-generated mathematical formalization adapted from the arXiv preprint `arXiv:2509.19629v3`, translating its optimization models, scalarization formulations, and Muhuri Irrigation Project case-study analyses into machine-checked Lean 4 definitions, theorems, and proofs. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 

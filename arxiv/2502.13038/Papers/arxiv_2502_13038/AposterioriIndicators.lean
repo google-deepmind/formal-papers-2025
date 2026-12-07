@@ -15,10 +15,11 @@ public import Papers.arxiv_2502_13038.MPTErrorIndicators
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
 import TauCeti.MeasureTheory.Function.L2Space
 
 /-!
-# Appendix B Weak-Form A-Posteriori Error Indicators and Errata
+# Appendix B Weak-Form A-Posteriori Error Indicators and Discrepancies
 
 This module formalizes Appendix B of P. D. Ledger, W. R. B. Lionheart, and J. Elgy,
 *"How far are two symmetric matrices from commuting? With an application to object
@@ -37,6 +38,7 @@ Lean axioms on genuine three-dimensional $\mathbf{H}_0(\mathrm{curl}, \Omega)$ s
   formulations.
 * `Papers.arxiv_2502_13038.mptN0AltMatrix`, `Papers.arxiv_2502_13038.mptCsigmaMatrix`,
   `Papers.arxiv_2502_13038.mptNsigmaMatrix`,
+  `Papers.arxiv_2502_13038.mptNsigmaMatrixPrinted`,
   `Papers.arxiv_2502_13038.mptN0AltMatrix_eq_mptN0Matrix`,
   `Papers.arxiv_2502_13038.mptNsigmaMatrix_sub_mptCsigmaMatrix_eq_add_penalty`,
   `Papers.arxiv_2502_13038.mptNsigmaMatrix_sub_mptCsigmaMatrix_eq`:
@@ -49,22 +51,26 @@ Lean axioms on genuine three-dimensional $\mathbf{H}_0(\mathrm{curl}, \Omega)$ s
   `Papers.arxiv_2502_13038.aposterioriIndR`, `Papers.arxiv_2502_13038.aposterioriIndI`,
   `Papers.arxiv_2502_13038.aposterioriCommIndZ`,
   `Papers.arxiv_2502_13038.aposterioriCommIndZ0`,
-  `Papers.arxiv_2502_13038.aposterioriCommIndZtilde`:
+  `Papers.arxiv_2502_13038.aposterioriCommIndZtilde`,
+  `Papers.arxiv_2502_13038.erratum_appendix_b_nsigma_coeff_counterexample`:
   weak-form integration-by-parts penalty indicators, commutator Frobenius error indicators, and
-  concentric-balls counterexample establishing the missing-tilde erratum in eqs. (41a)/(42a).
+  counterexamples for Appendix B discrepancies.
 
 ## Source correspondence
 
 Corresponds to `arXiv:2502.13038v1` (`mptnumanalpaperv8.tex`),
-Appendix B (`\label{sect:appendix}`, lines 1613–1715).
+Appendix B (lines 1613–1715).
 
 ## Formalization Notes
 
-* Missing tilde and diagonal index `(j, j)` in eqs. (41a)/(42a) (proved on concentric balls
+* Missing tilde and diagonal index `(j, j)` in Appendix B penalty indicator
+  (`mptnumanalpaperv8.tex:1645–1648, 1673–1676`; proved on concentric balls
   $B(0,1) \subset B(0,2)$ at $\mu_r = 1$).
-* Coefficient $-\alpha^3 / 4$ in printed eq. (39c) instead of $+\alpha^3 / 2$.
+* Coefficient $-\alpha^3 / 4$ in printed $\mathcal{N}^{\sigma_*}$
+  (`mptnumanalpaperv8.tex:1618`) instead of $+\alpha^3 / 2$, verified by
+  `erratum_appendix_b_nsigma_coeff_counterexample`.
 * Omitted $2 \|\mathcal{N}^{0,\varepsilon}\|_F \|\mathcal{I} - \mathcal{I}^\varepsilon\|_F$ term
-  in eq. (43c).
+  in Appendix B eq. (97c) (`mptnumanalpaperv8.tex:1709–1711`).
 -/
 
 public section
@@ -180,7 +186,7 @@ lemma inner_coordCrossField_eq (i : Fin 3) (ξ : Euclid3) (v : Vec3C) :
 
 /-- Unregularized weak magnetostatic variational problem in $\mathbf{H}_0(\mathrm{curl}, \Omega)$
 with Coulomb gauge $\nabla \cdot \tilde{\boldsymbol{\theta}}_i^{(0)} = 0$ in $\Omega$
-(`mptnumanalpaperv8.tex`, Section 5.1 & Appendix B eqs. 40a–e at $\varepsilon = 0$). -/
+(`mptnumanalpaperv8.tex`, Section 5.1 & Appendix B lines 1621–1632 at $\varepsilon = 0$). -/
 def IsMPTMagnetostaticWeakSol (B Ω : Set Euclid3) (μr : ℝ)
     (θ0Tilde curlθ0Tilde : Fin 3 → Euclid3 → Vec3C) : Prop :=
   (∀ i : Fin 3, MemH0CurlOn Ω (θ0Tilde i) (curlθ0Tilde i)) ∧
@@ -190,7 +196,7 @@ def IsMPTMagnetostaticWeakSol (B Ω : Set Euclid3) (μr : ℝ)
       ∫ ξ in B, ((1 - μr⁻¹ : ℝ) : ℂ) * ⟪curlw ξ, (2 : ℂ) • basisVec3C i⟫_ℂ
 
 /-- Unfolding characterization of `IsMPTMagnetostaticWeakSol`. -/
-@[simp, grind =]
+@[grind =]
 lemma isMPTMagnetostaticWeakSol_iff {B Ω : Set Euclid3} {μr : ℝ}
     {θ0Tilde curlθ0Tilde : Fin 3 → Euclid3 → Vec3C} :
     IsMPTMagnetostaticWeakSol B Ω μr θ0Tilde curlθ0Tilde ↔
@@ -201,7 +207,7 @@ lemma isMPTMagnetostaticWeakSol_iff {B Ω : Set Euclid3} {μr : ℝ}
           ∫ ξ in B, ((1 - μr⁻¹ : ℝ) : ℂ) * ⟪curlw ξ, (2 : ℂ) • basisVec3C i⟫_ℂ := Iff.rfl
 
 /-- Regularized weak magnetostatic variational problem in $\mathbf{H}_0(\mathrm{curl}, \Omega)$
-with parameter $\varepsilon$ (`mptnumanalpaperv8.tex`, Appendix B eqs. 40a–e). -/
+with parameter $\varepsilon$ (`mptnumanalpaperv8.tex`, Appendix B lines 1621–1632). -/
 def IsMPTRegMagnetostaticWeakSol (B Ω : Set Euclid3) (μr ε : ℝ)
     (θ0Tildeε curlθ0Tildeε : Fin 3 → Euclid3 → Vec3C) : Prop :=
   (∀ i : Fin 3, MemH0CurlOn Ω (θ0Tildeε i) (curlθ0Tildeε i)) ∧
@@ -211,7 +217,7 @@ def IsMPTRegMagnetostaticWeakSol (B Ω : Set Euclid3) (μr ε : ℝ)
       ∫ ξ in B, ((1 - μr⁻¹ : ℝ) : ℂ) * ⟪curlw ξ, (2 : ℂ) • basisVec3C i⟫_ℂ
 
 /-- Unfolding characterization of `IsMPTRegMagnetostaticWeakSol`. -/
-@[simp, grind =]
+@[grind =]
 lemma isMPTRegMagnetostaticWeakSol_iff {B Ω : Set Euclid3} {μr ε : ℝ}
     {θ0Tildeε curlθ0Tildeε : Fin 3 → Euclid3 → Vec3C} :
     IsMPTRegMagnetostaticWeakSol B Ω μr ε θ0Tildeε curlθ0Tildeε ↔
@@ -236,12 +242,12 @@ theorem isMPTRegMagnetostaticWeakSol_zero_of_mu_one (B Ω : Set Euclid3) (ε : �
     IsMPTRegMagnetostaticWeakSol B Ω 1 ε (fun _ _ ↦ 0) (fun _ _ ↦ 0) := by
   refine ⟨fun _ ↦ ⟨MemLp.zero, MemLp.zero, fun _ _ ↦ by simp⟩, fun _ _ _ _ ↦ by simp⟩
 
-/-! ### Alternative MPT Tensor Splitting (Appendix B, Eqs. 39a–c) -/
+/-! ### Alternative MPT Tensor Splitting (Appendix B, `mptnumanalpaperv8.tex:1614–1619`) -/
 
 /-- Alternative magnetostatic $3 \times 3$ tensor splitting
 $(\mathcal{N}^0_{\mathrm{alt}})_{ij} = \frac{\alpha^3}{2} \int_B (1 - \mu_r^{-1})
 \mathrm{Re}\langle \mathbf{e}_i, \nabla \times \boldsymbol{\theta}_j^{(0)} \rangle$
-(`mptnumanalpaperv8.tex`, Appendix B, eq. 39a). -/
+(`mptnumanalpaperv8.tex`, Appendix B, line 1616). -/
 def mptN0AltMatrix (B : Set Euclid3) (α μr : ℝ)
     (curlθ0 : Fin 3 → Euclid3 → Vec3C) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦
@@ -262,7 +268,8 @@ lemma mptN0AltMatrix_apply (B : Set Euclid3) (α μr : ℝ)
       (α ^ 3 / 2) * ∫ ξ in B, (1 - μr⁻¹) * RCLike.re ⟪basisVec3C i, curlθ0 j ξ⟫_ℂ := by
   rw [mptN0AltMatrix_def, Matrix.of_apply]
 
-/-- Complex eddy-current coupling tensor $\mathcal{C}^{\sigma_*}$ from Appendix B eq. (39b):
+/-- Complex eddy-current coupling tensor $\mathcal{C}^{\sigma_*}$ (`mptnumanalpaperv8.tex`,
+Appendix B, line 1617):
 $(\mathcal{C}^{\sigma_*})_{ij} = -\frac{\mathrm{i} \nu \alpha^3}{4} \int_B
 \langle \mathbf{e}_i, \boldsymbol{\xi} \times (\boldsymbol{\theta}_j^{(0)} +
 \boldsymbol{\theta}_j^{(1)}) \rangle_{\mathbb{C}^3}$. -/
@@ -293,7 +300,8 @@ lemma mptCsigmaMatrix_apply (B : Set Euclid3) (α ν : ℝ)
   rw [mptCsigmaMatrix_def, Matrix.of_apply]
 
 /-- Complex magnetic-contrast eddy-current tensor $\mathcal{N}^{\sigma_*}$ with the repaired
-coefficient $+\alpha^3 / 2$ (correcting printed $-\alpha^3 / 4$ in Appendix B eq. 39c):
+coefficient $+\alpha^3 / 2$ (correcting printed $-\alpha^3 / 4$ in `mptnumanalpaperv8.tex`,
+Appendix B, line 1618):
 $(\mathcal{N}^{\sigma_*})_{ij} = \frac{\alpha^3}{2} \int_B (1 - \mu_r^{-1})
 \langle \mathbf{e}_i, \nabla \times \boldsymbol{\theta}_j^{(1)} \rangle_{\mathbb{C}^3}$. -/
 def mptNsigmaMatrix (B : Set Euclid3) (α μr : ℝ)
@@ -317,6 +325,21 @@ lemma mptNsigmaMatrix_apply (B : Set Euclid3) (α μr : ℝ)
       ((α ^ 3 / 2 : ℝ) : ℂ) *
         ∫ ξ in B, ((1 - μr⁻¹ : ℝ) : ℂ) * ⟪basisVec3C i, curlθ1 j ξ⟫_ℂ := by
   rw [mptNsigmaMatrix_def, Matrix.of_apply]
+
+/-- Printed version of $\mathcal{N}^{\sigma_*}$ in Appendix B (`mptnumanalpaperv8.tex`,
+line 1618), which carries the erroneous coefficient $-\alpha^3 / 4$ in place of $+\alpha^3 / 2$. -/
+def mptNsigmaMatrixPrinted (B : Set Euclid3) (α μr : ℝ)
+    (curlθ1 : Fin 3 → Euclid3 → Vec3C) : Matrix (Fin 3) (Fin 3) ℂ :=
+  Matrix.of fun i j ↦
+    -((α ^ 3 / 4 : ℝ) : ℂ) * ∫ ξ in B, ((1 - μr⁻¹ : ℝ) : ℂ) * ⟪basisVec3C i, curlθ1 j ξ⟫_ℂ
+
+/-- Entrywise evaluation of `mptNsigmaMatrixPrinted`. -/
+@[simp, grind =]
+lemma mptNsigmaMatrixPrinted_apply (B : Set Euclid3) (α μr : ℝ)
+    (curlθ1 : Fin 3 → Euclid3 → Vec3C) (i j : Fin 3) :
+    mptNsigmaMatrixPrinted B α μr curlθ1 i j =
+      -((α ^ 3 / 4 : ℝ) : ℂ) * ∫ ξ in B, ((1 - μr⁻¹ : ℝ) : ℂ) * ⟪basisVec3C i, curlθ1 j ξ⟫_ℂ := by
+  rw [mptNsigmaMatrixPrinted, Matrix.of_apply]
 
 private lemma memLp_integrable_inner {S : Set Euclid3} {f g : Euclid3 → Vec3C}
     (hf : MemLp f 2 (volume.restrict S)) (hg : MemLp g 2 (volume.restrict S)) :
@@ -352,7 +375,7 @@ private lemma re_integral_inv_perm_mul {B Ω : Set Euclid3} (hB : MeasurableSet 
 private lemma re_inner_comm (u v : Vec3C) : RCLike.re ⟪u, v⟫_ℂ = RCLike.re ⟪v, u⟫_ℂ := by
   rw [← inner_conj_symm v u, RCLike.conj_re]
 
-/-- Exact magnetostatic weak-form penalty identity (repaired Appendix B eq. 41a, using
+/-- Exact magnetostatic weak-form penalty identity (repaired Appendix B lines 1645–1648, using
 tilded perturbations $\tilde{\boldsymbol{\theta}}^{(0),\varepsilon}$ and general indices
 `(i, j)`):
 $(\mathcal{N}^0_{\mathrm{alt}}(\boldsymbol{\theta}^{(0),\varepsilon}))_{ij} =
@@ -422,7 +445,7 @@ theorem mptN0AltMatrix_eq_mptN0Matrix_add_penalty {B Ω : Set Euclid3}
 
 /-- Exact equivalence $\mathcal{N}^0_{\mathrm{alt}}(\boldsymbol{\theta}^{(0)}) =
 \mathcal{N}^0(\tilde{\boldsymbol{\theta}}^{(0)})$ at $\varepsilon = 0$ for unregularized
-magnetostatic weak solutions (`mptnumanalpaperv8.tex`, eq. 39a vs. eq. 20a). -/
+magnetostatic weak solutions (`mptnumanalpaperv8.tex`, line 1616 vs. line 721). -/
 theorem mptN0AltMatrix_eq_mptN0Matrix {B Ω : Set Euclid3}
     (hB : MeasurableSet B) (hsub : B ⊆ Ω) (hbddB : Bornology.IsBounded B)
     {α μr : ℝ} (hμr : 0 < μr) {θ0Tilde curlθ0Tilde : Fin 3 → Euclid3 → Vec3C}
@@ -630,21 +653,27 @@ private lemma mpt_complex_split_hermitian {B Ω : Set Euclid3}
         (ε : ℂ) * (∫ ξ in (Ω \ closure B), ⟪θ1ε i ξ, θ1ε j ξ⟫_ℂ)) +
       Complex.I * ((ν : ℂ) * ∫ ξ in B,
         ⟪theta0Total θ0Tildeε i ξ + θ1ε i ξ, theta0Total θ0Tildeε j ξ + θ1ε j ξ⟫_ℂ) := by
-  have h1iB := (hreg1.1 i).1.mono_measure (Measure.restrict_mono hsub le_rfl)
-  have h1jB := (hreg1.1 j).1.mono_measure (Measure.restrict_mono hsub le_rfl)
+  have hreg1' := isMPTRegEddyWeakSol_iff.mp hreg1
+  have h1iB := (hreg1'.1 i).1.mono_measure (Measure.restrict_mono hsub le_rfl)
+  have h1jB := (hreg1'.1 j).1.mono_measure (Measure.restrict_mono hsub le_rfl)
   have h0tildeB := (hreg0.1 i).1.mono_measure (Measure.restrict_mono hsub le_rfl)
   have hccB := memLp_two_of_continuous_on_bounded hbddB (contDiff_coordCrossField i).continuous
-  have h0iB : MemLp (theta0Total θ0Tildeε i) 2 (volume.restrict B) := h0tildeB.add hccB
-  have h0jB : MemLp (theta0Total θ0Tildeε j) 2 (volume.restrict B) :=
-    ((hreg0.1 j).1.mono_measure (Measure.restrict_mono hsub le_rfl)).add
+  have h0iB : MemLp (theta0Total θ0Tildeε i) 2 (volume.restrict B) := by
+    rw [show theta0Total θ0Tildeε i = θ0Tildeε i + coordCrossField i from
+      funext (theta0Total_apply θ0Tildeε i)]
+    exact h0tildeB.add hccB
+  have h0jB : MemLp (theta0Total θ0Tildeε j) 2 (volume.restrict B) := by
+    rw [show theta0Total θ0Tildeε j = θ0Tildeε j + coordCrossField j from
+      funext (theta0Total_apply θ0Tildeε j)]
+    exact ((hreg0.1 j).1.mono_measure (Measure.restrict_mono hsub le_rfl)).add
       (memLp_two_of_continuous_on_bounded hbddB (contDiff_coordCrossField j).continuous)
-  have ht1a := hreg1.2 j (θ1ε i) (curlθ1ε i) (hreg1.1 i)
-  have ht1b := hreg1.2 j (θ0Tildeε i) (curlθ0Tildeε i) (hreg0.1 i)
+  have ht1a := hreg1'.2 j (θ1ε i) (curlθ1ε i) (hreg1'.1 i)
+  have ht1b := hreg1'.2 j (θ0Tildeε i) (curlθ0Tildeε i) (hreg0.1 i)
   have hht0_star : (∫ ξ in Ω, ((piecewisePermeability B μr ξ)⁻¹ : ℂ) *
         ⟪curlθ0Tildeε i ξ, curlθ1ε j ξ⟫_ℂ) +
       (ε : ℂ) * (∫ ξ in Ω, ⟪θ0Tildeε i ξ, θ1ε j ξ⟫_ℂ) =
       (2 : ℂ) * ∫ ξ in B, ((1 - μr⁻¹ : ℝ) : ℂ) * ⟪basisVec3C i, curlθ1ε j ξ⟫_ℂ := by
-    have hs := congrArg star (hreg0.2 i (θ1ε j) (curlθ1ε j) (hreg1.1 j))
+    have hs := congrArg star (hreg0.2 i (θ1ε j) (curlθ1ε j) (hreg1'.1 j))
     rw [star_add, star_mul, mul_comm _ (star (ε : ℂ)), ← complex_integral_inv_perm_conj_symm,
       ← complex_integral_conj_symm, congrFun Complex.star_def (ε : ℂ), Complex.conj_ofReal] at hs
     rw [hs, Complex.star_def, ← integral_conj, ← integral_const_mul]
@@ -694,18 +723,21 @@ private lemma mpt_complex_split_reciprocity {B Ω : Set Euclid3}
         ⟪conjVec3C (curlθ1ε j ξ), curlθ1ε i ξ⟫_ℂ) -
       Complex.I * (ν : ℂ) * (∫ ξ in B, ⟪conjVec3C (θ1ε j ξ), θ1ε i ξ⟫_ℂ) +
       (ε : ℂ) * (∫ ξ in (Ω \ closure B), ⟪conjVec3C (θ1ε j ξ), θ1ε i ξ⟫_ℂ) := by
-  have h1jB := (hreg1.1 j).1.mono_measure (Measure.restrict_mono hsub le_rfl)
+  have hreg1' := isMPTRegEddyWeakSol_iff.mp hreg1
+  have h1jB := (hreg1'.1 j).1.mono_measure (Measure.restrict_mono hsub le_rfl)
   have h0tildeBc := memLp_conjVec3C ((hreg0.1 i).1.mono_measure (Measure.restrict_mono hsub le_rfl))
   have hccB := memLp_two_of_continuous_on_bounded hbddB (contDiff_coordCrossField i).continuous
-  have h0jB : MemLp (theta0Total θ0Tildeε j) 2 (volume.restrict B) :=
-    ((hreg0.1 j).1.mono_measure (Measure.restrict_mono hsub le_rfl)).add
+  have h0jB : MemLp (theta0Total θ0Tildeε j) 2 (volume.restrict B) := by
+    rw [show theta0Total θ0Tildeε j = θ0Tildeε j + coordCrossField j from
+      funext (theta0Total_apply θ0Tildeε j)]
+    exact ((hreg0.1 j).1.mono_measure (Measure.restrict_mono hsub le_rfl)).add
       (memLp_two_of_continuous_on_bounded hbddB (contDiff_coordCrossField j).continuous)
   have he0 := hreg0.2 i (fun ξ ↦ conjVec3C (θ1ε j ξ)) (fun ξ ↦ conjVec3C (curlθ1ε j ξ))
-    (memH0CurlOn_conj (hreg1.1 j))
-  have he1 := hreg1.2 j (fun ξ ↦ conjVec3C (θ0Tildeε i ξ)) (fun ξ ↦ conjVec3C (curlθ0Tildeε i ξ))
+    (memH0CurlOn_conj (hreg1'.1 j))
+  have he1 := hreg1'.2 j (fun ξ ↦ conjVec3C (θ0Tildeε i ξ)) (fun ξ ↦ conjVec3C (curlθ0Tildeε i ξ))
     (memH0CurlOn_conj (hreg0.1 i))
-  have he2 := hreg1.2 i (fun ξ ↦ conjVec3C (θ1ε j ξ)) (fun ξ ↦ conjVec3C (curlθ1ε j ξ))
-    (memH0CurlOn_conj (hreg1.1 j))
+  have he2 := hreg1'.2 i (fun ξ ↦ conjVec3C (θ1ε j ξ)) (fun ξ ↦ conjVec3C (curlθ1ε j ξ))
+    (memH0CurlOn_conj (hreg1'.1 j))
   have hrhs0 : (∫ ξ in B, ((1 - μr⁻¹ : ℝ) : ℂ) *
         ⟪conjVec3C (curlθ1ε j ξ), (2 : ℂ) • basisVec3C i⟫_ℂ) =
       (2 : ℂ) * ∫ ξ in B, ((1 - μr⁻¹ : ℝ) : ℂ) * ⟪basisVec3C i, curlθ1ε j ξ⟫_ℂ := by
@@ -750,7 +782,7 @@ private lemma mpt_complex_split_reciprocity {B Ω : Set Euclid3}
   linear_combination -he0 + he1 - he2
 
 /-- Exact weak-form integration-by-parts identity for the complex eddy-current splitting
-$(\mathcal{N}^{\sigma_*} - \mathcal{C}^{\sigma_*})_{ij}$ (repaired Appendix B eq. 41b)
+$(\mathcal{N}^{\sigma_*} - \mathcal{C}^{\sigma_*})_{ij}$ (repaired Appendix B, lines 1649–1669)
 on solutions of `IsMPTRegMagnetostaticWeakSol` and `IsMPTRegEddyWeakSol`:
 by complex reciprocity symmetry of the weak variational problem for $\varepsilon \ge 0$,
 the imaginary parts of the Hermitian curl and eddy-current pairings cancel identically, leaving
@@ -809,27 +841,31 @@ theorem mptNsigmaMatrix_sub_mptCsigmaMatrix_eq_add_penalty {B Ω : Set Euclid3}
   obtain ⟨hXim, hYim⟩ := im_eq_zero_of_eq_star_add_I_mul_star hsymm_XY
   have hX_real : X = (X.re : ℂ) := by apply Complex.ext <;> simp [hXim]
   have hY_real : Y = (Y.re : ℂ) := by apply Complex.ext <;> simp [hYim]
+  have hreg1' := isMPTRegEddyWeakSol_iff.mp hreg1
   have hXre : X.re =
       -(∫ ξ in Ω, (piecewisePermeability B μr ξ)⁻¹ * RCLike.re ⟪curlθ1ε i ξ, curlθ1ε j ξ⟫_ℂ) -
         ε * ∫ ξ in (Ω \ closure B), RCLike.re ⟪θ1ε i ξ, θ1ε j ξ⟫_ℂ := by
     have hcomm : (∫ ξ in (Ω \ closure B), ⟪θ1ε i ξ, θ1ε j ξ⟫_ℂ).re =
         ∫ ξ in (Ω \ closure B), RCLike.re ⟪θ1ε i ξ, θ1ε j ξ⟫_ℂ := by
       simpa [Complex.reCLM_apply] using (Complex.reCLM.integral_comp_comm (memLp_integrable_inner
-        ((hreg1.1 i).1.mono_measure (Measure.restrict_mono sdiff_subset le_rfl))
-        ((hreg1.1 j).1.mono_measure (Measure.restrict_mono sdiff_subset le_rfl)))).symm
+        ((hreg1'.1 i).1.mono_measure (Measure.restrict_mono sdiff_subset le_rfl))
+        ((hreg1'.1 j).1.mono_measure (Measure.restrict_mono sdiff_subset le_rfl)))).symm
     simp only [X, Complex.neg_re, Complex.add_re, Complex.re_ofReal_mul,
-      re_integral_inv_perm_mul hB hμr (hreg1.1 i).2.1 (hreg1.1 j).2.1, hcomm]; ring
+      re_integral_inv_perm_mul hB hμr (hreg1'.1 i).2.1 (hreg1'.1 j).2.1, hcomm]; ring
   have hYre : Y.re = ∫ ξ in B,
       ν * RCLike.re ⟪θ1ε i ξ + theta0Total θ0Tildeε i ξ, θ1ε j ξ + theta0Total θ0Tildeε j ξ⟫_ℂ := by
     have htot (k : Fin 3) : MemLp (fun ξ ↦ theta0Total θ0Tildeε k ξ + θ1ε k ξ) 2
-        (volume.restrict B) :=
-      (((hreg0.1 k).1.mono_measure (Measure.restrict_mono hsub le_rfl)).add
+        (volume.restrict B) := by
+      rw [show (fun ξ ↦ theta0Total θ0Tildeε k ξ + θ1ε k ξ) =
+          (θ0Tildeε k + coordCrossField k) + θ1ε k from
+          funext fun ξ ↦ by simp [theta0Total_apply]]
+      exact (((hreg0.1 k).1.mono_measure (Measure.restrict_mono hsub le_rfl)).add
         (memLp_two_of_continuous_on_bounded hbddB (contDiff_coordCrossField k).continuous)).add
-        ((hreg1.1 k).1.mono_measure (Measure.restrict_mono hsub le_rfl))
+        ((hreg1'.1 k).1.mono_measure (Measure.restrict_mono hsub le_rfl))
     rw [show Y = ∫ ξ in B, (ν : ℂ) * ⟪theta0Total θ0Tildeε i ξ + θ1ε i ξ,
         theta0Total θ0Tildeε j ξ + θ1ε j ξ⟫_ℂ from (integral_const_mul _ _).symm,
       re_integral_mul_eq_integral_re ν (htot i) (htot j)]
-    exact integral_congr_ae (.of_forall fun _ ↦ by simp [add_comm])
+    exact integral_congr_ae (.of_forall fun _ ↦ by simp only [add_comm])
   rw [hX_real, hY_real] at hh_ij
   have hmul := congrArg (((α ^ 3 / 4 : ℝ) : ℂ) * ·) hh_ij
   rw [mptNsigmaMatrix_apply, mptCsigmaMatrix_apply, mptRMatrix_apply, mptIMatrix_apply]
@@ -838,7 +874,7 @@ theorem mptNsigmaMatrix_sub_mptCsigmaMatrix_eq_add_penalty {B Ω : Set Euclid3}
 /-- Exact equivalence between the complex alternative splitting
 $\mathcal{N}^{\sigma_*} - \mathcal{C}^{\sigma_*}$ and $\mathcal{R} + \mathrm{i}\mathcal{I}$
 at $\varepsilon = 0$ for unregularized weak solutions of `IsMPTMagnetostaticWeakSol` and
-`IsMPTEddyWeakSol` (`mptnumanalpaperv8.tex`, Appendix B eqs. 39b–c vs. eq. 20). -/
+`IsMPTEddyWeakSol` (`mptnumanalpaperv8.tex`, Appendix B lines 1617–1618 vs. Eq. (42)). -/
 theorem mptNsigmaMatrix_sub_mptCsigmaMatrix_eq {B Ω : Set Euclid3}
     (hB : MeasurableSet B) (hsub : B ⊆ Ω) (hbddB : Bornology.IsBounded B)
     {α μr ν : ℝ} (hμr : 0 < μr)
@@ -848,17 +884,19 @@ theorem mptNsigmaMatrix_sub_mptCsigmaMatrix_eq {B Ω : Set Euclid3}
     mptNsigmaMatrix B α μr curlθ1 i j - mptCsigmaMatrix B α ν θ0Tilde θ1 i j =
       ((mptRMatrix B Ω α μr curlθ1 i j : ℝ) : ℂ) +
         Complex.I * ((mptIMatrix B α ν θ0Tilde θ1 i j : ℝ) : ℂ) := by
+  have hsol1' := isMPTEddyWeakSol_iff.mp hsol1
   have hreg0 : IsMPTRegMagnetostaticWeakSol B Ω μr 0 θ0Tilde curlθ0Tilde :=
     ⟨hsol0.1, fun k w curlw hw ↦ by simpa using hsol0.2.2 k w curlw hw⟩
   have hreg1 : IsMPTRegEddyWeakSol B Ω μr ν 0 θ0Tilde θ1 curlθ1 :=
-    ⟨hsol1.1, fun k w curlw hw ↦ by simpa using hsol1.2.2 k w curlw hw⟩
+    isMPTRegEddyWeakSol_iff.mpr
+      ⟨hsol1'.1, fun k w curlw hw ↦ by simpa using hsol1'.2.2 k w curlw hw⟩
   simpa using mptNsigmaMatrix_sub_mptCsigmaMatrix_eq_add_penalty hB hsub hbddB hμr le_rfl
     hreg0 hreg1 i j
 
-/-! ### Constant-Free Penalty Error Indicators and Concentric-Balls Erratum (Eqs. 42–43) -/
+/-! ### Constant-Free Penalty Error Indicators and Concentric-Balls Erratum (Lines 1670–1713) -/
 
 /-- Repaired magnetostatic penalty error indicator matrix $\eta^{\mathcal{N}^0}_{\mathrm{pen}}$
-(correcting Appendix B eqs. 41a & 42a by using the tilded perturbations
+(correcting Appendix B lines 1645–1648 & 1673–1676 by using the tilded perturbations
 $\tilde{\boldsymbol{\theta}}^{(0)}$ and general entry indices `(i, j)` rather than
 untilded $\boldsymbol{\theta}_j^{(0)}$ on both sides):
 $(\eta^{\mathcal{N}^0}_{\mathrm{pen}})_{ij} := \frac{\varepsilon \alpha^3}{4}
@@ -883,7 +921,7 @@ lemma aposterioriIndN0_apply (Ω : Set Euclid3) (α ε : ℝ)
       (ε * α ^ 3 / 4) * ∫ ξ in Ω, RCLike.re ⟪θ0Tilde i ξ, θ0Tilde j ξ⟫_ℂ := by
   rw [aposterioriIndN0_def, Matrix.of_apply]
 
-/-- The paper's printed untilded magnetostatic penalty indicator from Appendix B eqs. (41a)/(42a):
+/-- The paper's printed untilded magnetostatic penalty indicator (Appendix B lines 1645–1676):
 $\frac{\varepsilon \alpha^3}{4} \int_\Omega
 \mathrm{Re}\langle \boldsymbol{\theta}_j^{(0)}, \boldsymbol{\theta}_j^{(0)} \rangle$,
 where $\boldsymbol{\theta}_j^{(0)} = \tilde{\boldsymbol{\theta}}_j^{(0)} +
@@ -946,7 +984,7 @@ private lemma pos_integral_cutoff_norm_sq_coordCrossField {B : Set Euclid3}
     (.of_forall fun ξ ↦ mul_nonneg (hψ_nn ξ) (sq_nonneg _))
     (Eventually.of_forall (hS_sub.trans hrB)))
 
-/-- Concentric-balls erratum counterexample for Appendix B eqs. (41a) and (42a):
+/-- Concentric-balls erratum counterexample for Appendix B lines 1645–1648 and 1673–1676:
 on $B = B(0, 1) \subset \Omega = B(0, 2) \subset \mathbb{R}^3$ at non-magnetic $\mu_r = 1$
 and any $\alpha, \varepsilon > 0$, the exact weak solutions of `IsMPTMagnetostaticWeakSol` and
 `IsMPTRegMagnetostaticWeakSol` are $\tilde{\boldsymbol{\theta}}^{(0)} =
@@ -981,7 +1019,7 @@ theorem erratum_appendix_b_missing_tilde_counterexample
   rwa [heq]
 
 /-- Complex boundary-free eddy-current penalty integral pairing on $\Omega \setminus \overline{B}$
-from Appendix B eqs. (41b), (42b), and (42c):
+from Appendix B lines 1649–1669 and 1677–1699:
 $P^{\mathrm{eddy}}_{ij} := \frac{\varepsilon \alpha^3}{4}\!\left(
 \int_{\Omega \setminus \overline{B}} \langle \boldsymbol{\theta}_j^{(1)},
 \boldsymbol{\theta}_i^{(1)}\rangle_{\mathbb{C}^3} +
@@ -1009,7 +1047,7 @@ lemma aposterioriPenaltyEddyC_apply (B Ω : Set Euclid3) (α ε : ℝ)
   rw [aposterioriPenaltyEddyC, Matrix.of_apply]
 
 /-- Constant-free a-posteriori indicator matrix for
-$|\mathcal{R}_{ij} - \mathcal{R}^\varepsilon_{ij}|$ from Appendix B eq. (42b). -/
+$|\mathcal{R}_{ij} - \mathcal{R}^\varepsilon_{ij}|$ from Appendix B lines 1677–1688. -/
 def aposterioriIndR (B Ω : Set Euclid3) (α ε : ℝ)
     (θ0Tilde θ1 : Fin 3 → Euclid3 → Vec3C) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦ |(aposterioriPenaltyEddyC B Ω α ε θ0Tilde θ1 i j).re|
@@ -1023,7 +1061,7 @@ lemma aposterioriIndR_apply (B Ω : Set Euclid3) (α ε : ℝ)
   rw [aposterioriIndR, Matrix.of_apply]
 
 /-- Constant-free a-posteriori indicator matrix for
-$|\mathcal{I}_{ij} - \mathcal{I}^\varepsilon_{ij}|$ from Appendix B eq. (42c). -/
+$|\mathcal{I}_{ij} - \mathcal{I}^\varepsilon_{ij}|$ from Appendix B lines 1691–1699. -/
 def aposterioriIndI (B Ω : Set Euclid3) (α ε : ℝ)
     (θ0Tilde θ1 : Fin 3 → Euclid3 → Vec3C) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦
@@ -1043,30 +1081,30 @@ lemma aposterioriIndI_apply (B Ω : Set Euclid3) (α ε : ℝ)
 
 /-- Constant-free commutator Frobenius indicator $\Delta_{\mathrm{app}}(\mathcal{Z}) :=
 2 \|\Delta\mathcal{R}\|_F \|\mathcal{I}^\varepsilon\|_F +
-2 \|\Delta\mathcal{I}\|_F \|\mathcal{R}^\varepsilon\|_F$ (Appendix B eq. 43a). -/
+2 \|\Delta\mathcal{I}\|_F \|\mathcal{R}^\varepsilon\|_F$ (Appendix B eq. 97a). -/
 def aposterioriCommIndZ (ΔR Rε ΔI Iε : Matrix (Fin 3) (Fin 3) ℝ) : ℝ :=
   commErrorIndZ Rε Iε ΔR ΔI
 
 /-- Definitional unfolding of `aposterioriCommIndZ`. -/
-@[simp, grind =]
+@[grind =]
 lemma aposterioriCommIndZ_def (ΔR Rε ΔI Iε : Matrix (Fin 3) (Fin 3) ℝ) :
     aposterioriCommIndZ ΔR Rε ΔI Iε = 2 * (‖Iε‖ * ‖ΔR‖ + ‖Rε‖ * ‖ΔI‖) := by
   rw [aposterioriCommIndZ, commErrorIndZ_def]
 
 /-- Constant-free commutator Frobenius indicator $\Delta_{\mathrm{app}}(\mathcal{Z}^{(0)}) :=
 2 \|\Delta\mathcal{N}^0\|_F \|\mathcal{I}^\varepsilon\|_F +
-2 \|\mathcal{N}^{0,\varepsilon}\|_F \|\Delta\mathcal{I}\|_F$ (Appendix B eq. 43b). -/
+2 \|\mathcal{N}^{0,\varepsilon}\|_F \|\Delta\mathcal{I}\|_F$ (Appendix B eq. 97b). -/
 def aposterioriCommIndZ0 (ΔN0 N0ε ΔI Iε : Matrix (Fin 3) (Fin 3) ℝ) : ℝ :=
   commErrorIndZ0 N0ε Iε ΔN0 ΔI
 
 /-- Definitional unfolding of `aposterioriCommIndZ0`. -/
-@[simp, grind =]
+@[grind =]
 lemma aposterioriCommIndZ0_def (ΔN0 N0ε ΔI Iε : Matrix (Fin 3) (Fin 3) ℝ) :
     aposterioriCommIndZ0 ΔN0 N0ε ΔI Iε = 2 * (‖Iε‖ * ‖ΔN0‖ + ‖N0ε‖ * ‖ΔI‖) := by
   rw [aposterioriCommIndZ0, commErrorIndZ0_def]
 
 /-- Repaired constant-free commutator Frobenius indicator for $\tilde{\mathcal{Z}}$
-(correcting Appendix B eq. 43c `\label{eqn:indiccommerrtil}` by restoring the omitted term
+(correcting Appendix B eq. (97c) by restoring the omitted term
 $2 \|\mathcal{N}^{0,\varepsilon}\|_F \|\Delta\mathcal{I}\|_F$):
 $\Delta_{\mathrm{app}}(\tilde{\mathcal{Z}}) := 2\|\mathcal{I}^\varepsilon\|_F
 (\|\Delta\mathcal{N}^0\|_F + \|\Delta\mathcal{R}\|_F) +
@@ -1075,14 +1113,14 @@ def aposterioriCommIndZtilde (ΔN0 N0ε ΔR Rε ΔI Iε : Matrix (Fin 3) (Fin 3)
   commErrorIndZtilde N0ε Rε Iε ΔN0 ΔR ΔI
 
 /-- Definitional unfolding of `aposterioriCommIndZtilde`. -/
-@[simp, grind =]
+@[grind =]
 lemma aposterioriCommIndZtilde_def (ΔN0 N0ε ΔR Rε ΔI Iε : Matrix (Fin 3) (Fin 3) ℝ) :
     aposterioriCommIndZtilde ΔN0 N0ε ΔR Rε ΔI Iε =
       2 * (‖Iε‖ * (‖ΔN0‖ + ‖ΔR‖) + (‖N0ε‖ + ‖Rε‖) * ‖ΔI‖) := by
   rw [aposterioriCommIndZtilde, commErrorIndZtilde_def]
 
 /-- Exact Frobenius commutator perturbation bound for `aposterioriCommIndZ`, `aposterioriCommIndZ0`,
-and `aposterioriCommIndZtilde` (linking Appendix B eqs. 43a–c to Frobenius submultiplicativity):
+and `aposterioriCommIndZtilde` (linking Appendix B eqs. 97a–c to Frobenius submultiplicativity):
 $\|[\mathcal{A}, \mathcal{B}] - [\mathcal{A}^\varepsilon, \mathcal{B}^\varepsilon]\|_F \le
 2 \|\mathcal{A} - \mathcal{A}^\varepsilon\|_F \|\mathcal{B}^\varepsilon\|_F +
 2 \|\mathcal{A}^\varepsilon\|_F \|\mathcal{B} - \mathcal{B}^\varepsilon\|_F +
@@ -1105,7 +1143,7 @@ theorem frobenius_commutator_error_le_aposteriori_add_quad
       mptCommZtilde_error_le_commErrorIndZtilde_add_quad N0 N0ε R Rε I Iε
         (N0 - N0ε) 0 (R - Rε) 0 (I - Iε) 0 (by simp) (by simp) (by simp)⟩
 
-/-- Counterexample for printed Appendix B eq. (43c) (`mptnumanalpaperv8.tex`, lines 1710–1711),
+/-- Counterexample for printed Appendix B eq. (97c) (`mptnumanalpaperv8.tex`, lines 1710–1711),
 which omits $2 \|\mathcal{N}^{0,\varepsilon}\|_F
 \|\mathcal{I} - \mathcal{I}^\varepsilon\|_F$: for every $\delta > 0$, there exist real symmetric
 $3 \times 3$ matrices $\mathcal{N}^0 = \mathcal{N}^{0,\varepsilon}$, $\mathcal{R} =
@@ -1137,5 +1175,100 @@ theorem erratum_appendix_b_eq_43c_missing_N0_counterexample {δ : ℝ} (hδ : 0 
   rw [norm_pos_iff]; intro h0
   have h01 := congrFun (congrFun h0 0) 1
   simp [mptCommZtilde_def, N0, R, I, Iε, Matrix.mul_apply] at h01; linarith
+
+private lemma classicalCurlVec3C_eq_of_eventuallyEq_loc {u v : Euclid3 → Vec3C} {x : Euclid3}
+    (h : u =ᶠ[𝓝 x] v) : classicalCurlVec3C u x = classicalCurlVec3C v x := by
+  have hp (j k : Fin 3) : partialDerivComplex j (fun y ↦ u y k) x =
+      partialDerivComplex j (fun y ↦ v y k) x := by
+    rw [partialDerivComplex_apply, partialDerivComplex_apply,
+      Filter.EventuallyEq.fderiv_eq (show (fun y ↦ u y k) =ᶠ[𝓝 x] (fun y ↦ v y k) from
+        h.mono fun y hy ↦ congrArg (fun w : Vec3C ↦ w k) hy)]
+  ext m; fin_cases m <;>
+    simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, classicalCurlVec3C_apply_zero,
+      classicalCurlVec3C_apply_one, classicalCurlVec3C_apply_two, hp]
+
+/-- Counterexample for the printed $-\alpha^3 / 4$ coefficient of $\mathcal{N}^{\sigma_*}$ in
+Appendix B (`mptnumanalpaperv8.tex`, line 1618):
+(1) on concentric balls $B = B(0, 1) \subset \Omega = B(0, 2)$ at $\alpha = 1, \mu_r = 2$, there
+exists a smooth field $\boldsymbol{\theta}_j^{(1)} \in \mathbf{H}_0(\mathrm{curl}, \Omega)$ for
+which `mptNsigmaMatrix B 1 2 curlθ1 0 0` is strictly positive while
+`mptNsigmaMatrixPrinted B 1 2 curlθ1 0 0` is strictly negative (and hence distinct); and
+(2) for any unregularized weak solutions of `IsMPTMagnetostaticWeakSol` and `IsMPTEddyWeakSol`
+with `mptNsigmaMatrix B α μr curlθ1 i j ≠ 0`, replacing `mptNsigmaMatrix` with
+`mptNsigmaMatrixPrinted` violates the reciprocity identity
+$\mathcal{N}^{\sigma_*} - \mathcal{C}^{\sigma_*} = \mathcal{R} + \mathrm{i}\mathcal{I}$. -/
+theorem erratum_appendix_b_nsigma_coeff_counterexample :
+    (let B : Set Euclid3 := ball (0 : Euclid3) 1
+     let Ω : Set Euclid3 := ball (0 : Euclid3) 2
+     ∃ θ1 curlθ1 : Fin 3 → Euclid3 → Vec3C,
+       (∀ j, MemH0CurlOn Ω (θ1 j) (curlθ1 j)) ∧
+       0 < (mptNsigmaMatrix B 1 2 curlθ1 0 0).re ∧
+       (mptNsigmaMatrixPrinted B 1 2 curlθ1 0 0).re < 0 ∧
+       mptNsigmaMatrixPrinted B 1 2 curlθ1 0 0 ≠ mptNsigmaMatrix B 1 2 curlθ1 0 0) ∧
+    (∀ {B Ω : Set Euclid3}, MeasurableSet B → B ⊆ Ω → Bornology.IsBounded B →
+       ∀ {α μr ν : ℝ}, 0 < μr →
+       ∀ {θ0Tilde curlθ0Tilde θ1 curlθ1 : Fin 3 → Euclid3 → Vec3C},
+       IsMPTMagnetostaticWeakSol B Ω μr θ0Tilde curlθ0Tilde →
+       IsMPTEddyWeakSol B Ω μr ν θ0Tilde θ1 curlθ1 →
+       ∀ (i j : Fin 3), mptNsigmaMatrix B α μr curlθ1 i j ≠ 0 →
+         mptNsigmaMatrixPrinted B α μr curlθ1 i j - mptCsigmaMatrix B α ν θ0Tilde θ1 i j ≠
+           ((mptRMatrix B Ω α μr curlθ1 i j : ℝ) : ℂ) +
+             Complex.I * ((mptIMatrix B α ν θ0Tilde θ1 i j : ℝ) : ℂ)) := by
+  refine ⟨?_, ?_⟩
+  · dsimp only
+    set B : Set Euclid3 := ball (0 : Euclid3) 1
+    set Ω : Set Euclid3 := ball (0 : Euclid3) 2
+    obtain ⟨χ, hχ_cd, _, hχ_one, hχ_cs, hχ_sub⟩ :=
+      (isCompact_closedBall (0 : Euclid3) 1).exists_contDiff_cutoff isOpen_ball
+        (Metric.closedBall_subset_ball (by norm_num : (1 : ℝ) < 2))
+    let θ1 : Fin 3 → Euclid3 → Vec3C := fun j ξ ↦ (χ ξ : ℂ) • coordCrossField j ξ
+    let curlθ1 : Fin 3 → Euclid3 → Vec3C := fun j ↦ classicalCurlVec3C (θ1 j)
+    have hθ1_mem (j : Fin 3) : MemH0CurlOn Ω (θ1 j) (curlθ1 j) := by
+      have hcd : ContDiff ℝ ∞ (θ1 j) :=
+        (Complex.ofRealCLM.contDiff.comp hχ_cd).smul (contDiff_coordCrossField j)
+      have hts : tsupport (θ1 j) ⊆ tsupport χ := closure_minimal
+        (fun ξ hξ ↦ subset_tsupport χ fun h0 ↦ hξ (by simp [θ1, h0])) (isClosed_tsupport χ)
+      exact memH0CurlOn_of_contDiff_hasCompactSupport hcd
+        (HasCompactSupport.of_support_subset_isCompact hχ_cs.isCompact
+          ((subset_tsupport _).trans hts))
+        (hts.trans hχ_sub)
+    have hint_eq : (∫ ξ in B, ((1 - (2 : ℝ)⁻¹ : ℝ) : ℂ) * ⟪basisVec3C 0, curlθ1 0 ξ⟫_ℂ) =
+        ((volume B).toReal : ℂ) := by
+      have hpt : ∀ ξ ∈ B, ((1 - (2 : ℝ)⁻¹ : ℝ) : ℂ) * ⟪basisVec3C 0, curlθ1 0 ξ⟫_ℂ = (1 : ℂ) := by
+        intro ξ hξ
+        have hnhds : θ1 0 =ᶠ[𝓝 ξ] coordCrossField 0 :=
+          Filter.Eventually.mono
+            (isOpen_interior.mem_nhds (hχ_one (Metric.ball_subset_closedBall hξ)))
+            fun y hy ↦ by
+              have hy1 : χ y = 1 := interior_subset hy
+              simp [θ1, hy1]
+        change ((1 - (2 : ℝ)⁻¹ : ℝ) : ℂ) * ⟪basisVec3C 0, classicalCurlVec3C (θ1 0) ξ⟫_ℂ = 1
+        rw [classicalCurlVec3C_eq_of_eventuallyEq_loc hnhds, classicalCurlVec3C_coordCrossField,
+          inner_smul_right, inner_basisVec3C]
+        norm_num
+      rw [setIntegral_congr_fun measurableSet_ball hpt, setIntegral_const, Measure.real,
+        Complex.real_smul, mul_one]
+    have hvol_pos : 0 < (volume B).toReal :=
+      ENNReal.toReal_pos (Metric.measure_ball_pos volume 0 zero_lt_one).ne' measure_ball_lt_top.ne
+    refine ⟨θ1, curlθ1, hθ1_mem, ?_, ?_, ?_⟩
+    · rw [mptNsigmaMatrix_apply, hint_eq, ← Complex.ofReal_mul, Complex.ofReal_re]
+      norm_num; linarith
+    · rw [mptNsigmaMatrixPrinted_apply, hint_eq, ← Complex.ofReal_neg, ← Complex.ofReal_mul,
+        Complex.ofReal_re]
+      norm_num; linarith
+    · intro heq
+      have hre := congrArg Complex.re heq
+      rw [mptNsigmaMatrixPrinted_apply, mptNsigmaMatrix_apply, hint_eq, ← Complex.ofReal_neg,
+        ← Complex.ofReal_mul, ← Complex.ofReal_mul, Complex.ofReal_re, Complex.ofReal_re] at hre
+      norm_num at hre; linarith
+  · intro B Ω hB hsub hbddB α μr ν hμr θ0Tilde curlθ0Tilde θ1 curlθ1 hsol0 hsol1 i j hnz heq
+    have hrep := mptNsigmaMatrix_sub_mptCsigmaMatrix_eq (α := α) hB hsub hbddB hμr hsol0 hsol1 i j
+    have hpr : mptNsigmaMatrixPrinted B α μr curlθ1 i j =
+        -(1 / 2 : ℂ) * mptNsigmaMatrix B α μr curlθ1 i j := by
+      rw [mptNsigmaMatrixPrinted_apply, mptNsigmaMatrix_apply]
+      push_cast; ring
+    have hsub0 : (3 / 2 : ℂ) * mptNsigmaMatrix B α μr curlθ1 i j = 0 := by
+      linear_combination hrep - heq + hpr
+    exact hnz ((mul_eq_zero.mp hsub0).resolve_left (by norm_num))
 
 end Papers.arxiv_2502_13038

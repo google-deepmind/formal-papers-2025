@@ -87,7 +87,7 @@ and 414–418), proved strictly under standard Lean axioms
 
 ## Formalization Notes
 
-In `arXiv:2506.09721v1` (`authorsample.tex`), Algorithm 2.1 (`\label{alg:1}`, lines 345–378):
+In `arXiv:2506.09721v1` (`authorsample.tex`), Algorithm 2.1 (lines 345–378):
 1. Equations (361), (367), and (373) write `(A^T A)^{-1} A (\delta c / 3)` for the minimum-norm
    constraint update (`A` of shape `l × N` with `N = n / 3`). Whenever `l < N` (e.g. `l = 1` mesh
    volume or `l = 3` barycenter on a multi-point cloud), `A^T * A` is necessarily singular
@@ -105,7 +105,7 @@ In `arXiv:2506.09721v1` (`authorsample.tex`), Algorithm 2.1 (`\label{alg:1}`, li
    `1 / n = 1 / (3 N)` (one-third of the `N`-point centroid `1 / N`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_09721
 
@@ -149,24 +149,25 @@ def pointCloudPoint {N : ℕ} (a : EuclideanSpace ℝ (Fin (3 * N))) (i : Fin N)
   WithLp.toLp 2 ![pointCloudX a i, pointCloudY a i, pointCloudZ a i]
 
 theorem pointCloudX_def {N : ℕ} (a : EuclideanSpace ℝ (Fin (3 * N))) :
-    pointCloudX a = fun i ↦ a ⟨3 * i.val, by omega⟩ := rfl
+    pointCloudX a = fun i ↦ a ⟨3 * i.val, by omega⟩ := by rfl
 theorem pointCloudY_def {N : ℕ} (a : EuclideanSpace ℝ (Fin (3 * N))) :
-    pointCloudY a = fun i ↦ a ⟨3 * i.val + 1, by omega⟩ := rfl
+    pointCloudY a = fun i ↦ a ⟨3 * i.val + 1, by omega⟩ := by rfl
 theorem pointCloudZ_def {N : ℕ} (a : EuclideanSpace ℝ (Fin (3 * N))) :
-    pointCloudZ a = fun i ↦ a ⟨3 * i.val + 2, by omega⟩ := rfl
+    pointCloudZ a = fun i ↦ a ⟨3 * i.val + 2, by omega⟩ := by rfl
 theorem reassemblePointCloud_def {N : ℕ} (x y z : Fin N → ℝ) :
     reassemblePointCloud x y z = WithLp.toLp 2 (fun j : Fin (3 * N) ↦
       if j.val % 3 = 0 then x ⟨j.val / 3, by omega⟩
       else if j.val % 3 = 1 then y ⟨j.val / 3, by omega⟩
-      else z ⟨j.val / 3, by omega⟩) := rfl
+      else z ⟨j.val / 3, by omega⟩) := by rfl
 theorem pointCloudPoint_def {N : ℕ} (a : EuclideanSpace ℝ (Fin (3 * N))) (i : Fin N) :
-    pointCloudPoint a i = WithLp.toLp 2 ![pointCloudX a i, pointCloudY a i, pointCloudZ a i] := rfl
+    pointCloudPoint a i = WithLp.toLp 2 ![pointCloudX a i, pointCloudY a i, pointCloudZ a i] := by
+  rfl
 theorem pointCloudX_apply {N : ℕ} (a : EuclideanSpace ℝ (Fin (3 * N))) (i : Fin N) :
-    pointCloudX a i = a ⟨3 * i.val, by omega⟩ := rfl
+    pointCloudX a i = a ⟨3 * i.val, by omega⟩ := by rfl
 theorem pointCloudY_apply {N : ℕ} (a : EuclideanSpace ℝ (Fin (3 * N))) (i : Fin N) :
-    pointCloudY a i = a ⟨3 * i.val + 1, by omega⟩ := rfl
+    pointCloudY a i = a ⟨3 * i.val + 1, by omega⟩ := by rfl
 theorem pointCloudZ_apply {N : ℕ} (a : EuclideanSpace ℝ (Fin (3 * N))) (i : Fin N) :
-    pointCloudZ a i = a ⟨3 * i.val + 2, by omega⟩ := rfl
+    pointCloudZ a i = a ⟨3 * i.val + 2, by omega⟩ := by rfl
 
 @[simp, grind =]
 theorem pointCloudX_reassemblePointCloud {N : ℕ} (x y z : Fin N → ℝ) :
@@ -204,29 +205,29 @@ theorem reassemblePointCloud_pointCloudXYZ {N : ℕ} (a : EuclideanSpace ℝ (Fi
   · exact congrArg a (Fin.ext (by dsimp; omega))
 
 @[simp, grind =] theorem pointCloudX_zero (N : ℕ) :
-    pointCloudX (0 : EuclideanSpace ℝ (Fin (3 * N))) = 0 := rfl
+    pointCloudX (0 : EuclideanSpace ℝ (Fin (3 * N))) = 0 := by rfl
 @[simp, grind =] theorem pointCloudY_zero (N : ℕ) :
-    pointCloudY (0 : EuclideanSpace ℝ (Fin (3 * N))) = 0 := rfl
+    pointCloudY (0 : EuclideanSpace ℝ (Fin (3 * N))) = 0 := by rfl
 @[simp, grind =] theorem pointCloudZ_zero (N : ℕ) :
-    pointCloudZ (0 : EuclideanSpace ℝ (Fin (3 * N))) = 0 := rfl
+    pointCloudZ (0 : EuclideanSpace ℝ (Fin (3 * N))) = 0 := by rfl
 @[simp, grind =] theorem pointCloudX_add {N : ℕ} (a b : EuclideanSpace ℝ (Fin (3 * N))) :
-    pointCloudX (a + b) = pointCloudX a + pointCloudX b := rfl
+    pointCloudX (a + b) = pointCloudX a + pointCloudX b := by rfl
 @[simp, grind =] theorem pointCloudY_add {N : ℕ} (a b : EuclideanSpace ℝ (Fin (3 * N))) :
-    pointCloudY (a + b) = pointCloudY a + pointCloudY b := rfl
+    pointCloudY (a + b) = pointCloudY a + pointCloudY b := by rfl
 @[simp, grind =] theorem pointCloudZ_add {N : ℕ} (a b : EuclideanSpace ℝ (Fin (3 * N))) :
-    pointCloudZ (a + b) = pointCloudZ a + pointCloudZ b := rfl
+    pointCloudZ (a + b) = pointCloudZ a + pointCloudZ b := by rfl
 @[simp, grind =] theorem pointCloudX_sub {N : ℕ} (a b : EuclideanSpace ℝ (Fin (3 * N))) :
-    pointCloudX (a - b) = pointCloudX a - pointCloudX b := rfl
+    pointCloudX (a - b) = pointCloudX a - pointCloudX b := by rfl
 @[simp, grind =] theorem pointCloudY_sub {N : ℕ} (a b : EuclideanSpace ℝ (Fin (3 * N))) :
-    pointCloudY (a - b) = pointCloudY a - pointCloudY b := rfl
+    pointCloudY (a - b) = pointCloudY a - pointCloudY b := by rfl
 @[simp, grind =] theorem pointCloudZ_sub {N : ℕ} (a b : EuclideanSpace ℝ (Fin (3 * N))) :
-    pointCloudZ (a - b) = pointCloudZ a - pointCloudZ b := rfl
+    pointCloudZ (a - b) = pointCloudZ a - pointCloudZ b := by rfl
 @[simp, grind =] theorem pointCloudX_smul {N : ℕ} (c : ℝ) (a : EuclideanSpace ℝ (Fin (3 * N))) :
-    pointCloudX (c • a) = c • pointCloudX a := rfl
+    pointCloudX (c • a) = c • pointCloudX a := by rfl
 @[simp, grind =] theorem pointCloudY_smul {N : ℕ} (c : ℝ) (a : EuclideanSpace ℝ (Fin (3 * N))) :
-    pointCloudY (c • a) = c • pointCloudY a := rfl
+    pointCloudY (c • a) = c • pointCloudY a := by rfl
 @[simp, grind =] theorem pointCloudZ_smul {N : ℕ} (c : ℝ) (a : EuclideanSpace ℝ (Fin (3 * N))) :
-    pointCloudZ (c • a) = c • pointCloudZ a := rfl
+    pointCloudZ (c • a) = c • pointCloudZ a := by rfl
 
 @[simp, grind =] theorem reassemblePointCloud_zero (N : ℕ) :
     reassemblePointCloud (0 : Fin N → ℝ) 0 0 = 0 := by
@@ -244,7 +245,7 @@ theorem reassemblePointCloud_pointCloudXYZ {N : ℕ} (a : EuclideanSpace ℝ (Fi
   ext j; simp only [reassemblePointCloud, PiLp.smul_apply, Pi.smul_apply, smul_eq_mul]
   split_ifs <;> rfl
 
-@[simp, grind =]
+@[grind =]
 theorem reassemblePointCloud_eq_iff {N : ℕ} {x₁ y₁ z₁ x₂ y₂ z₂ : Fin N → ℝ} :
     reassemblePointCloud x₁ y₁ z₁ = reassemblePointCloud x₂ y₂ z₂ ↔
       x₁ = x₂ ∧ y₁ = y₂ ∧ z₁ = z₂ := by
@@ -270,12 +271,12 @@ def pointCloudCoordEquiv (N : ℕ) :
 theorem pointCloudCoordEquiv_def (N : ℕ) :
     (pointCloudCoordEquiv N : EuclideanSpace ℝ (Fin (3 * N)) →
         (Fin N → ℝ) × (Fin N → ℝ) × (Fin N → ℝ)) =
-      fun a ↦ (pointCloudX a, pointCloudY a, pointCloudZ a) := rfl
+      fun a ↦ (pointCloudX a, pointCloudY a, pointCloudZ a) := by rfl
 @[simp, grind =] theorem pointCloudCoordEquiv_apply (N : ℕ) (a : EuclideanSpace ℝ (Fin (3 * N))) :
-    pointCloudCoordEquiv N a = (pointCloudX a, pointCloudY a, pointCloudZ a) := rfl
+    pointCloudCoordEquiv N a = (pointCloudX a, pointCloudY a, pointCloudZ a) := by rfl
 @[simp, grind =] theorem pointCloudCoordEquiv_symm_apply (N : ℕ)
     (p : (Fin N → ℝ) × (Fin N → ℝ) × (Fin N → ℝ)) :
-    (pointCloudCoordEquiv N).symm p = reassemblePointCloud p.1 p.2.1 p.2.2 := rfl
+    (pointCloudCoordEquiv N).symm p = reassemblePointCloud p.1 p.2.1 p.2.2 := by rfl
 
 private theorem sum_fin_three_mul {N : ℕ} (f : Fin (3 * N) → ℝ) :
     (∑ j : Fin (3 * N), f j) =
@@ -391,13 +392,13 @@ def IsPointCloudMultilinear {N l : ℕ}
 theorem isPointCloudMultilinear_def {N l : ℕ}
     (b : EuclideanSpace ℝ (Fin (3 * N)) → (Fin l → ℝ)) :
     IsPointCloudMultilinear b ↔
-      ∀ j : Fin l, IsTriAffineScalar (fun x y z ↦ b (reassemblePointCloud x y z) j) := Iff.rfl
+      ∀ j : Fin l, IsTriAffineScalar (fun x y z ↦ b (reassemblePointCloud x y z) j) := by rfl
 
 @[simp, grind =]
 theorem isPointCloudMultilinear_iff {N l : ℕ}
     (b : EuclideanSpace ℝ (Fin (3 * N)) → (Fin l → ℝ)) :
     IsPointCloudMultilinear b ↔
-      ∀ j : Fin l, IsTriAffineScalar (fun x y z ↦ b (reassemblePointCloud x y z) j) := Iff.rfl
+      ∀ j : Fin l, IsTriAffineScalar (fun x y z ↦ b (reassemblePointCloud x y z) j) := by rfl
 
 end TriAffineDefs
 
@@ -772,7 +773,7 @@ theorem paperExampleMap_def (a : EuclideanSpace ℝ (Fin (3 * 5))) :
     paperExampleMap a =
       ![pointCloudX a 0 * pointCloudY a 1 * pointCloudZ a 4 +
           pointCloudX a 1 * pointCloudY a 2 + pointCloudY a 4 + 1,
-        pointCloudX a 0 + pointCloudZ a 0] := rfl
+        pointCloudX a 0 + pointCloudZ a 0] := by rfl
 
 /-- Positive benchmark example (`authorsample.tex`, line 331): `paperExampleMap` satisfies
 `IsPointCloudMultilinear`. -/
@@ -849,7 +850,7 @@ theorem meshSignedVolume_def {N N_T : ℕ} (triangles : Fin N_T → Fin N × Fin
          + x (triangles h).2.2 * y (triangles h).1 * z (triangles h).2.1
          - x (triangles h).1 * y (triangles h).2.2 * z (triangles h).2.1
          - x (triangles h).2.1 * y (triangles h).1 * z (triangles h).2.2
-         + x (triangles h).1 * y (triangles h).2.1 * z (triangles h).2.2) := rfl
+         + x (triangles h).1 * y (triangles h).2.1 * z (triangles h).2.2) := by rfl
 
 /-- Each triangle summand in eq. (338) equals the `3 × 3` determinant of the three vertex
 row vectors `(x i, y i, z i)`, `(x j, y j, z j)`, `(x k, y k, z k)`. -/
@@ -908,14 +909,14 @@ theorem meshSignedVolumeConstraint_def {N N_T : ℕ}
     (triangles : Fin N_T → Fin N × Fin N × Fin N)
     (a : EuclideanSpace ℝ (Fin (3 * N))) :
     meshSignedVolumeConstraint triangles a =
-      fun _ ↦ meshSignedVolume triangles (pointCloudX a) (pointCloudY a) (pointCloudZ a) := rfl
+      fun _ ↦ meshSignedVolume triangles (pointCloudX a) (pointCloudY a) (pointCloudZ a) := by rfl
 
 @[simp, grind =]
 theorem meshSignedVolumeConstraint_apply {N N_T : ℕ}
     (triangles : Fin N_T → Fin N × Fin N × Fin N)
     (a : EuclideanSpace ℝ (Fin (3 * N))) (j : Fin 1) :
     meshSignedVolumeConstraint triangles a j =
-      meshSignedVolume triangles (pointCloudX a) (pointCloudY a) (pointCloudZ a) := rfl
+      meshSignedVolume triangles (pointCloudX a) (pointCloudY a) (pointCloudZ a) := by rfl
 
 /-- The surface mesh volume constraint `meshSignedVolumeConstraint triangles` satisfies
 `IsPointCloudMultilinear`. -/
@@ -938,7 +939,7 @@ theorem pointCloudBarycenter_def {N : ℕ} (a : EuclideanSpace ℝ (Fin (3 * N))
     pointCloudBarycenter a =
       ![(1 / (3 * N : ℝ)) * ∑ i : Fin N, pointCloudX a i,
         (1 / (3 * N : ℝ)) * ∑ i : Fin N, pointCloudY a i,
-        (1 / (3 * N : ℝ)) * ∑ i : Fin N, pointCloudZ a i] := rfl
+        (1 / (3 * N : ℝ)) * ∑ i : Fin N, pointCloudZ a i] := by rfl
 
 /-- The standard `N`-point centroid `((1 / N) ∑ xᵢ, (1 / N) ∑ yᵢ, (1 / N) ∑ zᵢ)`. -/
 noncomputable def pointCloudCentroid {N : ℕ} (a : EuclideanSpace ℝ (Fin (3 * N))) : Fin 3 → ℝ :=
@@ -950,7 +951,7 @@ theorem pointCloudCentroid_def {N : ℕ} (a : EuclideanSpace ℝ (Fin (3 * N))) 
     pointCloudCentroid a =
       ![(1 / (N : ℝ)) * ∑ i : Fin N, pointCloudX a i,
         (1 / (N : ℝ)) * ∑ i : Fin N, pointCloudY a i,
-        (1 / (N : ℝ)) * ∑ i : Fin N, pointCloudZ a i] := rfl
+        (1 / (N : ℝ)) * ∑ i : Fin N, pointCloudZ a i] := by rfl
 
 /-- The eq. (416) barycenter equals one-third of the `N`-point centroid. -/
 theorem pointCloudBarycenter_eq_smul_centroid {N : ℕ} (a : EuclideanSpace ℝ (Fin (3 * N))) :
@@ -1012,28 +1013,28 @@ noncomputable def restrictMatrixZ {N l : ℕ}
 theorem restrictMatrixX_def {N l : ℕ} (b : EuclideanSpace ℝ (Fin (3 * N)) → (Fin l → ℝ))
     (y z : Fin N → ℝ) :
     restrictMatrixX b y z = Matrix.of fun j i ↦
-      b (reassemblePointCloud (Pi.single i 1) y z) j - b (reassemblePointCloud 0 y z) j := rfl
+      b (reassemblePointCloud (Pi.single i 1) y z) j - b (reassemblePointCloud 0 y z) j := by rfl
 theorem restrictMatrixY_def {N l : ℕ} (b : EuclideanSpace ℝ (Fin (3 * N)) → (Fin l → ℝ))
     (x z : Fin N → ℝ) :
     restrictMatrixY b x z = Matrix.of fun j i ↦
-      b (reassemblePointCloud x (Pi.single i 1) z) j - b (reassemblePointCloud x 0 z) j := rfl
+      b (reassemblePointCloud x (Pi.single i 1) z) j - b (reassemblePointCloud x 0 z) j := by rfl
 theorem restrictMatrixZ_def {N l : ℕ} (b : EuclideanSpace ℝ (Fin (3 * N)) → (Fin l → ℝ))
     (x y : Fin N → ℝ) :
     restrictMatrixZ b x y = Matrix.of fun j i ↦
-      b (reassemblePointCloud x y (Pi.single i 1)) j - b (reassemblePointCloud x y 0) j := rfl
+      b (reassemblePointCloud x y (Pi.single i 1)) j - b (reassemblePointCloud x y 0) j := by rfl
 
 @[simp, grind =] theorem restrictMatrixX_apply {N l : ℕ}
     (b : EuclideanSpace ℝ (Fin (3 * N)) → (Fin l → ℝ)) (y z : Fin N → ℝ) (j : Fin l) (i : Fin N) :
     restrictMatrixX b y z j i =
-      b (reassemblePointCloud (Pi.single i 1) y z) j - b (reassemblePointCloud 0 y z) j := rfl
+      b (reassemblePointCloud (Pi.single i 1) y z) j - b (reassemblePointCloud 0 y z) j := by rfl
 @[simp, grind =] theorem restrictMatrixY_apply {N l : ℕ}
     (b : EuclideanSpace ℝ (Fin (3 * N)) → (Fin l → ℝ)) (x z : Fin N → ℝ) (j : Fin l) (i : Fin N) :
     restrictMatrixY b x z j i =
-      b (reassemblePointCloud x (Pi.single i 1) z) j - b (reassemblePointCloud x 0 z) j := rfl
+      b (reassemblePointCloud x (Pi.single i 1) z) j - b (reassemblePointCloud x 0 z) j := by rfl
 @[simp, grind =] theorem restrictMatrixZ_apply {N l : ℕ}
     (b : EuclideanSpace ℝ (Fin (3 * N)) → (Fin l → ℝ)) (x y : Fin N → ℝ) (j : Fin l) (i : Fin N) :
     restrictMatrixZ b x y j i =
-      b (reassemblePointCloud x y (Pi.single i 1)) j - b (reassemblePointCloud x y 0) j := rfl
+      b (reassemblePointCloud x y (Pi.single i 1)) j - b (reassemblePointCloud x y 0) j := by rfl
 
 /-- Affine representation of `b` in the `x`-block via `restrictMatrixX`. -/
 theorem pointCloud_eq_restrictMatrixX_mulVec_add {N l : ℕ}
@@ -1158,7 +1159,7 @@ noncomputable def minNormRightStep {l N : ℕ} (A : Matrix (Fin l) (Fin N) ℝ)
   A.transpose.mulVec ((A * A.transpose)⁻¹.mulVec rhs)
 
 theorem minNormRightStep_def {l N : ℕ} (A : Matrix (Fin l) (Fin N) ℝ) (rhs : Fin l → ℝ) :
-    minNormRightStep A rhs = A.transpose.mulVec ((A * A.transpose)⁻¹.mulVec rhs) := rfl
+    minNormRightStep A rhs = A.transpose.mulVec ((A * A.transpose)⁻¹.mulVec rhs) := by rfl
 @[simp, grind =] theorem minNormRightStep_zero {l N : ℕ} (A : Matrix (Fin l) (Fin N) ℝ) :
     minNormRightStep A 0 = 0 := by simp [minNormRightStep]
 theorem minNormRightStep_add {l N : ℕ} (A : Matrix (Fin l) (Fin N) ℝ) (r₁ r₂ : Fin l → ℝ) :
@@ -1187,7 +1188,7 @@ theorem sum_sq_eq_sum_sq_minNormRightStep_add {l N : ℕ} {A : Matrix (Fin l) (F
         (∑ i : Fin N, (w i - minNormRightStep A rhs i) ^ 2) := by
   let u := minNormRightStep A rhs
   let y := (A * A.transpose)⁻¹.mulVec rhs
-  have hu_eq : u = A.transpose.mulVec y := rfl
+  have hu_eq : u = A.transpose.mulVec y := by rfl
   have hdiff_null : A.mulVec (w - u) = 0 := by
     rw [Matrix.mulVec_sub, hw, mulVec_minNormRightStep hA rhs, sub_self]
   have horth : (∑ i : Fin N, u i * (w i - u i)) = 0 := by
@@ -1259,22 +1260,22 @@ theorem enforceStepX_def {N l : ℕ} (b : EuclideanSpace ℝ (Fin (3 * N)) → (
     (c : Fin l → ℝ) (a : EuclideanSpace ℝ (Fin (3 * N))) :
     enforceStepX b c a = pointCloudX a +
       minNormRightStep (restrictMatrixX b (pointCloudY a) (pointCloudZ a))
-        ((1 / 3 : ℝ) • (c - b a)) := rfl
+        ((1 / 3 : ℝ) • (c - b a)) := by rfl
 theorem enforceStepY_def {N l : ℕ} (b : EuclideanSpace ℝ (Fin (3 * N)) → (Fin l → ℝ))
     (c : Fin l → ℝ) (a : EuclideanSpace ℝ (Fin (3 * N))) :
     enforceStepY b c a = pointCloudY a +
       minNormRightStep (restrictMatrixY b (enforceStepX b c a) (pointCloudZ a))
-        ((1 / 3 : ℝ) • (c - b a)) := rfl
+        ((1 / 3 : ℝ) • (c - b a)) := by rfl
 theorem enforceStepZ_def {N l : ℕ} (b : EuclideanSpace ℝ (Fin (3 * N)) → (Fin l → ℝ))
     (c : Fin l → ℝ) (a : EuclideanSpace ℝ (Fin (3 * N))) :
     enforceStepZ b c a = pointCloudZ a +
       minNormRightStep (restrictMatrixZ b (enforceStepX b c a) (enforceStepY b c a))
-        ((1 / 3 : ℝ) • (c - b a)) := rfl
+        ((1 / 3 : ℝ) • (c - b a)) := by rfl
 theorem enforceMultilinearConstraint_def {N l : ℕ}
     (b : EuclideanSpace ℝ (Fin (3 * N)) → (Fin l → ℝ))
     (c : Fin l → ℝ) (a : EuclideanSpace ℝ (Fin (3 * N))) :
     enforceMultilinearConstraint b c a =
-      reassemblePointCloud (enforceStepX b c a) (enforceStepY b c a) (enforceStepZ b c a) := rfl
+      reassemblePointCloud (enforceStepX b c a) (enforceStepY b c a) (enforceStepZ b c a) := by rfl
 
 @[simp, grind =] theorem pointCloudX_enforceMultilinearConstraint {N l : ℕ}
     (b : EuclideanSpace ℝ (Fin (3 * N)) → (Fin l → ℝ))

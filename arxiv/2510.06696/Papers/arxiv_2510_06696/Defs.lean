@@ -38,7 +38,7 @@ Borja Sierra Miranda (`arXiv:2510.06696`), covering:
 All results use standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_06696
 
@@ -129,7 +129,7 @@ theorem derives_iff_exists_finset {T : PropTheory F} {Γ : Set F} {φ : F} :
     exact hder.mono hs
 
 /-- A formula `φ` is a theorem of `T` (`T ⊢ φ`) if it is derivable from no hypotheses. -/
-def Proves (T : PropTheory F) (φ : F) : Prop := T.Derives ∅ φ
+@[expose] def Proves (T : PropTheory F) (φ : F) : Prop := T.Derives ∅ φ
 lemma proves_def (T : PropTheory F) (φ : F) : T.Proves φ = T.Derives ∅ φ := rfl
 @[simp, grind =] lemma proves_iff {T : PropTheory F} {φ : F} :
     T.Proves φ ↔ T.Derives ∅ φ := Iff.rfl
@@ -175,13 +175,13 @@ theorem proves_iff_mem_axioms_of_closed {T : PropTheory F}
   · exact Proves.ax
 
 /-- Theory inclusion `T₁ ⊆ T₂`: every theorem of `T₁` is a theorem of `T₂`. -/
-def TheorySub (T₁ T₂ : PropTheory F) : Prop := ∀ φ, T₁.Proves φ → T₂.Proves φ
+@[expose] def TheorySub (T₁ T₂ : PropTheory F) : Prop := ∀ φ, T₁.Proves φ → T₂.Proves φ
 lemma theorySub_def (T₁ T₂ : PropTheory F) :
     T₁.TheorySub T₂ = ∀ φ, T₁.Proves φ → T₂.Proves φ := rfl
 @[simp, grind =] lemma theorySub_iff {T₁ T₂ : PropTheory F} :
     T₁.TheorySub T₂ ↔ ∀ φ, T₁.Proves φ → T₂.Proves φ := Iff.rfl
 
-theorem TheorySub.refl (T : PropTheory F) : T.TheorySub T := fun _ h ↦ h
+theorem TheorySub.refl (T : PropTheory F) : T.TheorySub T := fun _ (h : T.Proves _) ↦ h
 theorem TheorySub.trans {T₁ T₂ T₃ : PropTheory F}
     (h₁₂ : T₁.TheorySub T₂) (h₂₃ : T₂.TheorySub T₃) : T₁.TheorySub T₃ :=
   fun φ h ↦ h₂₃ φ (h₁₂ φ h)
@@ -190,7 +190,7 @@ theorem theorySub_of_subset {T₁ T₂ : PropTheory F} (hax : T₁.axioms ⊆ T�
   fun _ h ↦ h.mono_theory hax hrul
 
 /-- Theory equivalence: two theories prove the exact same set of theorems. -/
-def TheoryEquiv (T₁ T₂ : PropTheory F) : Prop := T₁.TheorySub T₂ ∧ T₂.TheorySub T₁
+@[expose] def TheoryEquiv (T₁ T₂ : PropTheory F) : Prop := T₁.TheorySub T₂ ∧ T₂.TheorySub T₁
 lemma theoryEquiv_def (T₁ T₂ : PropTheory F) :
     T₁.TheoryEquiv T₂ = (T₁.TheorySub T₂ ∧ T₂.TheorySub T₁) := rfl
 @[simp, grind =] lemma theoryEquiv_iff {T₁ T₂ : PropTheory F} :
@@ -223,7 +223,7 @@ theorem ne_imp_left (φ ψ : UnimodalFormula P) : φ ≠ φ.imp ψ := by
     intro h; injection h with h₁ _; exact ih₁ β h₁
 
 /-- Single-conclusion modus ponens rule `{φ, φ → ψ} / ψ` on unimodal formulas. -/
-def mpRule (φ ψ : UnimodalFormula P) : InferenceRule (UnimodalFormula P) where
+@[expose] def mpRule (φ ψ : UnimodalFormula P) : InferenceRule (UnimodalFormula P) where
   premises := Finset.cons φ {φ.imp ψ} (by simp [ne_imp_left])
   conclusion := ψ
 lemma mpRule_def (φ ψ : UnimodalFormula P) :
@@ -236,7 +236,7 @@ lemma mpRule_premises_eq [DecidableEq P] (φ ψ : UnimodalFormula P) :
     (mpRule φ ψ).premises = {φ, φ.imp ψ} := by simp [mpRule]
 
 /-- Single-conclusion necessitation rule `{φ} / □φ` on unimodal formulas. -/
-def necRule (φ : UnimodalFormula P) : InferenceRule (UnimodalFormula P) where
+@[expose] def necRule (φ : UnimodalFormula P) : InferenceRule (UnimodalFormula P) where
   premises := {φ}
   conclusion := φ.box
 lemma necRule_def (φ : UnimodalFormula P) : necRule φ = ⟨{φ}, φ.box⟩ := rfl
@@ -246,7 +246,7 @@ lemma necRule_def (φ : UnimodalFormula P) : necRule φ = ⟨{φ}, φ.box⟩ := 
     (necRule φ).conclusion = φ.box := rfl
 
 /-- Single-conclusion Löb rule `{□φ → φ} / φ` on unimodal formulas. -/
-def loebRule (φ : UnimodalFormula P) : InferenceRule (UnimodalFormula P) where
+@[expose] def loebRule (φ : UnimodalFormula P) : InferenceRule (UnimodalFormula P) where
   premises := {(φ.box).imp φ}
   conclusion := φ
 lemma loebRule_def (φ : UnimodalFormula P) : loebRule φ = ⟨{(φ.box).imp φ}, φ⟩ := rfl
@@ -258,7 +258,7 @@ lemma loebRule_def (φ : UnimodalFormula P) : loebRule φ = ⟨{(φ.box).imp φ}
 namespace PropTheory
 
 /-- Closure of a unimodal propositional theory under modus ponens on theorems. -/
-def HasMP (T : PropTheory (UnimodalFormula P)) : Prop :=
+@[expose] def HasMP (T : PropTheory (UnimodalFormula P)) : Prop :=
   ∀ φ ψ, T.Proves (φ.imp ψ) → T.Proves φ → T.Proves ψ
 lemma hasMP_def (T : PropTheory (UnimodalFormula P)) :
     T.HasMP = ∀ φ ψ, T.Proves (φ.imp ψ) → T.Proves φ → T.Proves ψ := rfl
@@ -283,7 +283,7 @@ theorem HasMP.of_theoryEquiv {T₁ T₂ : PropTheory (UnimodalFormula P)}
   fun φ ψ himp hφ ↦ heq.1 ψ (h φ ψ (heq.2 _ himp) (heq.2 _ hφ))
 
 /-- Closure of a unimodal propositional theory under necessitation on theorems. -/
-def HasNec (T : PropTheory (UnimodalFormula P)) : Prop :=
+@[expose] def HasNec (T : PropTheory (UnimodalFormula P)) : Prop :=
   ∀ φ, T.Proves φ → T.Proves φ.box
 lemma hasNec_def (T : PropTheory (UnimodalFormula P)) :
     T.HasNec = ∀ φ, T.Proves φ → T.Proves φ.box := rfl
@@ -306,7 +306,7 @@ theorem HasNec.of_theoryEquiv {T₁ T₂ : PropTheory (UnimodalFormula P)}
   fun φ hφ ↦ heq.1 φ.box (h φ (heq.2 φ hφ))
 
 /-- Closure of a unimodal propositional theory under Löb's rule on theorems. -/
-def HasLoeb (T : PropTheory (UnimodalFormula P)) : Prop :=
+@[expose] def HasLoeb (T : PropTheory (UnimodalFormula P)) : Prop :=
   ∀ φ, T.Proves ((φ.box).imp φ) → T.Proves φ
 lemma hasLoeb_def (T : PropTheory (UnimodalFormula P)) :
     T.HasLoeb = ∀ φ, T.Proves ((φ.box).imp φ) → T.Proves φ := rfl
@@ -330,7 +330,7 @@ theorem HasLoeb.of_theoryEquiv {T₁ T₂ : PropTheory (UnimodalFormula P)}
 
 /-- A unimodal propositional theory is classical if it is closed under modus ponens and proves
 every classical propositional tautology. -/
-def IsClassic (T : PropTheory (UnimodalFormula P)) : Prop :=
+@[expose] def IsClassic (T : PropTheory (UnimodalFormula P)) : Prop :=
   T.HasMP ∧ ∀ φ, IsTautology φ → T.Proves φ
 lemma isClassic_def (T : PropTheory (UnimodalFormula P)) :
     T.IsClassic = (T.HasMP ∧ ∀ φ, IsTautology φ → T.Proves φ) := rfl
@@ -365,7 +365,7 @@ section AccessibilityTrees
 variable {W : Type*}
 
 /-- A binary relation `R` on `W` is converse well-founded if `fun u w ↦ R w u` is well-founded. -/
-def IsConverseWellFounded (R : W → W → Prop) : Prop :=
+@[expose] def IsConverseWellFounded (R : W → W → Prop) : Prop :=
   WellFounded (fun u w ↦ R w u)
 lemma isConverseWellFounded_def (R : W → W → Prop) :
     IsConverseWellFounded R = WellFounded (fun u w ↦ R w u) := rfl
@@ -423,7 +423,7 @@ theorem IsConverseWellFounded.of_finite_trans_irrefl [Finite W] {R : W → W →
     (UnimodalFormula.frameValid_loebFormula_of_finite_trans_irrefl R () hTrans hIrrefl)).2
 
 /-- Transitive closure `R⁺` of an accessibility relation `R`. -/
-def relPlus (R : W → W → Prop) : W → W → Prop := Relation.TransGen R
+@[expose] def relPlus (R : W → W → Prop) : W → W → Prop := Relation.TransGen R
 lemma relPlus_def (R : W → W → Prop) : relPlus R = Relation.TransGen R := rfl
 @[simp, grind =] lemma relPlus_iff {R : W → W → Prop} {w u : W} :
     relPlus R w u ↔ Relation.TransGen R w u := Iff.rfl
@@ -458,7 +458,7 @@ theorem IsConverseWellFounded.relPlus_asymm {R : W → W → Prop}
   fun huw ↦ h.relPlus_irrefl w (relPlus_trans hwu huw)
 
 /-- Immediate predecessor relation `w ⊏¹ u`: `R w u` holds with no `R⁺`-intermediary. -/
-def ImmediatePred (R : W → W → Prop) (w u : W) : Prop :=
+@[expose] def ImmediatePred (R : W → W → Prop) (w u : W) : Prop :=
   R w u ∧ ¬ ∃ v, relPlus R w v ∧ relPlus R v u
 lemma immediatePred_def (R : W → W → Prop) (w u : W) :
     ImmediatePred R w u = (R w u ∧ ¬ ∃ v, relPlus R w v ∧ relPlus R v u) := rfl
@@ -470,7 +470,7 @@ theorem ImmediatePred.relPlus {R : W → W → Prop} {w u : W} (h : ImmediatePre
 
 /-- A relation `R` on `W` is a tree if any two `R`-predecessors of a node are equal or
 `R⁺`-comparable. -/
-def IsTreeRel (R : W → W → Prop) : Prop :=
+@[expose] def IsTreeRel (R : W → W → Prop) : Prop :=
   ∀ w u v, R w v → R u v → w = u ∨ relPlus R w u ∨ relPlus R u w
 lemma isTreeRel_def (R : W → W → Prop) :
     IsTreeRel R = ∀ w u v, R w v → R u v → w = u ∨ relPlus R w u ∨ relPlus R u w := rfl
@@ -524,7 +524,7 @@ theorem eq_or_relPlus_of_relPlus_of_immediatePred {R : W → W → Prop}
   · exact Or.inr hxp
 
 /-- Sibling relation `w ∼_⊏ u`: either `w = u` or `w` and `u` share an immediate predecessor. -/
-def SiblingRel (R : W → W → Prop) (w u : W) : Prop :=
+@[expose] def SiblingRel (R : W → W → Prop) (w u : W) : Prop :=
   w = u ∨ ∃ v, ImmediatePred R v w ∧ ImmediatePred R v u
 lemma siblingRel_def (R : W → W → Prop) (w u : W) :
     SiblingRel R w u = (w = u ∨ ∃ v, ImmediatePred R v w ∧ ImmediatePred R v u) := rfl
@@ -539,7 +539,7 @@ theorem siblingRel_symm {R : W → W → Prop} {w u : W} (h : SiblingRel R w u) 
   · exact Or.inr ⟨v, hvu, hvw⟩
 
 /-- Dependency relation `w \hat{⊏} u`: there exists a sibling `v` of `w` with `relPlus R v u`. -/
-def DepRel (R : W → W → Prop) (w u : W) : Prop :=
+@[expose] def DepRel (R : W → W → Prop) (w u : W) : Prop :=
   ∃ v, SiblingRel R w v ∧ relPlus R v u
 lemma depRel_def (R : W → W → Prop) (w u : W) :
     DepRel R w u = ∃ v, SiblingRel R w v ∧ relPlus R v u := rfl
@@ -627,8 +627,8 @@ Kripke model together with a propositional theory assigned to each world. -/
 structure ProvabilityPreModel (W : Type*) (P : Type*) where
   /-- Nonemptiness of the set of worlds. -/
   nonempty : Nonempty W
-  /-- Accessibility relation on worlds. -/
-  rel : W → W → Prop
+  /-- Accessibility relation on worlds stored as a set of ordered pairs. -/
+  relSet : Set (W × W)
   /-- Propositional theory assigned to each world. -/
   theory : W → PropTheory (UnimodalFormula P)
   /-- Valuation of propositional variables. -/
@@ -636,7 +636,7 @@ structure ProvabilityPreModel (W : Type*) (P : Type*) where
 
 /-- A unimodal formula is purely modal if every propositional variable lies in the scope of a
 `box` modality. -/
-def IsPurelyModal {P : Type*} : UnimodalFormula P → Prop
+@[expose] def IsPurelyModal {P : Type*} : UnimodalFormula P → Prop
   | .var _ => False
   | .bot => True
   | .imp φ ψ => IsPurelyModal φ ∧ IsPurelyModal ψ
@@ -693,8 +693,12 @@ namespace ProvabilityPreModel
 
 variable {W P : Type*}
 
+/-- Accessibility relation `w ⊏ u` of a provability pre-model `M`. -/
+@[expose] def rel (M : ProvabilityPreModel W P) (w u : W) : Prop :=
+  (w, u) ∈ M.relSet
+
 /-- A world `w` is accessible (`w ∈ W^⊏`) if it has an `M.rel`-predecessor. -/
-def Accessible (M : ProvabilityPreModel W P) (w : W) : Prop := ∃ u, M.rel u w
+@[expose] def Accessible (M : ProvabilityPreModel W P) (w : W) : Prop := ∃ u, M.rel u w
 lemma accessible_def (M : ProvabilityPreModel W P) (w : W) :
     M.Accessible w = ∃ u, M.rel u w := rfl
 @[simp, grind =] lemma accessible_iff {M : ProvabilityPreModel W P} {w : W} :
@@ -702,7 +706,7 @@ lemma accessible_def (M : ProvabilityPreModel W P) (w : W) :
 
 /-- Satisfaction `M, w ||⊨ φ` of a unimodal formula `φ` at world `w` in a provability
 pre-model `M`. -/
-def Satisfies (M : ProvabilityPreModel W P) : W → UnimodalFormula P → Prop
+@[expose] def Satisfies (M : ProvabilityPreModel W P) : W → UnimodalFormula P → Prop
   | w, .var p => w ∈ M.val p
   | _, .bot => False
   | w, .imp φ ψ => M.Satisfies w φ → M.Satisfies w ψ
@@ -711,7 +715,12 @@ def Satisfies (M : ProvabilityPreModel W P) : W → UnimodalFormula P → Prop
 lemma satisfies_def (M : ProvabilityPreModel W P) (w : W) (φ : UnimodalFormula P) :
     M.Satisfies w φ = UnimodalFormula.casesOn φ (fun p ↦ w ∈ M.val p) False
       (fun ψ χ ↦ M.Satisfies w ψ → M.Satisfies w χ)
-      (fun ψ ↦ ∀ u, M.rel w u → (M.theory u).Proves ψ) := by cases φ <;> rfl
+      (fun ψ ↦ ∀ u, M.rel w u → (M.theory u).Proves ψ) := by
+  cases φ with
+  | var p => exact Eq.refl (w ∈ M.val p)
+  | bot => rfl
+  | imp _ _ => rfl
+  | box _ => rfl
 @[simp, grind =] lemma satisfies_var (M : ProvabilityPreModel W P) (w : W) (p : P) :
     M.Satisfies w (var p) ↔ w ∈ M.val p := Iff.rfl
 @[simp, grind =] lemma satisfies_bot (M : ProvabilityPreModel W P) (w : W) :
@@ -798,7 +807,7 @@ theorem satisfies_congr_of_isPurelyModal {M₁ M₂ : ProvabilityPreModel W P} {
       fun h u hu₁ ↦ (htheory u hu₁).2 ψ (h u ((hrel u).mp hu₁))⟩
 
 /-- Persistent satisfaction `M, w ||⊨⁺ φ`: some `u ⊏ w` satisfies `φ` at every `v ⊐⁺ u`. -/
-def SatisfiesPlus (M : ProvabilityPreModel W P) (w : W) (φ : UnimodalFormula P) : Prop :=
+@[expose] def SatisfiesPlus (M : ProvabilityPreModel W P) (w : W) (φ : UnimodalFormula P) : Prop :=
   ∃ u, M.rel u w ∧ ∀ v, relPlus M.rel u v → M.Satisfies v φ
 lemma satisfiesPlus_def (M : ProvabilityPreModel W P) (w : W) (φ : UnimodalFormula P) :
     M.SatisfiesPlus w φ = ∃ u, M.rel u w ∧ ∀ v, relPlus M.rel u v → M.Satisfies v φ := rfl
@@ -813,7 +822,7 @@ theorem SatisfiesPlus.satisfies {M : ProvabilityPreModel W P} {w : W} {φ : Unim
   let ⟨_, huw, hall⟩ := h; hall w (relPlus_single huw)
 
 /-- Modal completeness: every purely modal formula with `M, w ||⊨⁺ φ` is provable at `w`. -/
-def IsModalComplete (M : ProvabilityPreModel W P) : Prop :=
+@[expose] def IsModalComplete (M : ProvabilityPreModel W P) : Prop :=
   ∀ w φ, IsPurelyModal φ → M.SatisfiesPlus w φ → (M.theory w).Proves φ
 lemma isModalComplete_def (M : ProvabilityPreModel W P) :
     M.IsModalComplete =
@@ -823,7 +832,7 @@ lemma isModalComplete_iff {M : ProvabilityPreModel W P} :
       ∀ w φ, IsPurelyModal φ → M.SatisfiesPlus w φ → (M.theory w).Proves φ := Iff.rfl
 
 /-- Classicality: the theory at every accessible world is classical. -/
-def IsClassic (M : ProvabilityPreModel W P) : Prop :=
+@[expose] def IsClassic (M : ProvabilityPreModel W P) : Prop :=
   ∀ w, M.Accessible w → (M.theory w).IsClassic
 lemma isClassic_def (M : ProvabilityPreModel W P) :
     M.IsClassic = ∀ w, M.Accessible w → (M.theory w).IsClassic := rfl
@@ -832,7 +841,7 @@ lemma isClassic_iff {M : ProvabilityPreModel W P} :
 
 /-- A provability model (under the standing classicality convention) is a classical and modally
 complete provability pre-model. -/
-def IsProvabilityModel (M : ProvabilityPreModel W P) : Prop :=
+@[expose] def IsProvabilityModel (M : ProvabilityPreModel W P) : Prop :=
   M.IsClassic ∧ M.IsModalComplete
 lemma isProvabilityModel_def (M : ProvabilityPreModel W P) :
     M.IsProvabilityModel = (M.IsClassic ∧ M.IsModalComplete) := rfl
@@ -840,7 +849,7 @@ lemma isProvabilityModel_iff {M : ProvabilityPreModel W P} :
     M.IsProvabilityModel ↔ M.IsClassic ∧ M.IsModalComplete := Iff.rfl
 
 /-- Logical property of necessitation: every accessible world's theory has necessitation. -/
-def HasNec (M : ProvabilityPreModel W P) : Prop :=
+@[expose] def HasNec (M : ProvabilityPreModel W P) : Prop :=
   ∀ w, M.Accessible w → (M.theory w).HasNec
 lemma hasNec_def (M : ProvabilityPreModel W P) :
     M.HasNec = ∀ w, M.Accessible w → (M.theory w).HasNec := rfl
@@ -848,7 +857,7 @@ lemma hasNec_iff {M : ProvabilityPreModel W P} :
     M.HasNec ↔ ∀ w, M.Accessible w → (M.theory w).HasNec := Iff.rfl
 
 /-- Logical property of Löb's rule: every accessible world's theory has Löb's rule. -/
-def HasLoebRule (M : ProvabilityPreModel W P) : Prop :=
+@[expose] def HasLoebRule (M : ProvabilityPreModel W P) : Prop :=
   ∀ w, M.Accessible w → (M.theory w).HasLoeb
 lemma hasLoebRule_def (M : ProvabilityPreModel W P) :
     M.HasLoebRule = ∀ w, M.Accessible w → (M.theory w).HasLoeb := rfl
@@ -856,7 +865,7 @@ lemma hasLoebRule_iff {M : ProvabilityPreModel W P} :
     M.HasLoebRule ↔ ∀ w, M.Accessible w → (M.theory w).HasLoeb := Iff.rfl
 
 /-- Local completeness: at every accessible world `w`, `M, w ||⊨⁺ φ` implies `M.theory w ⊢ φ`. -/
-def IsLocallyComplete (M : ProvabilityPreModel W P) : Prop :=
+@[expose] def IsLocallyComplete (M : ProvabilityPreModel W P) : Prop :=
   ∀ w φ, M.Accessible w → M.SatisfiesPlus w φ → (M.theory w).Proves φ
 lemma isLocallyComplete_def (M : ProvabilityPreModel W P) :
     M.IsLocallyComplete =
@@ -870,7 +879,7 @@ theorem IsLocallyComplete.isModalComplete {M : ProvabilityPreModel W P}
   fun w φ _ hplus ↦ h w φ hplus.accessible hplus
 
 /-- Local soundness: at every accessible world `w`, `M.theory w ⊢ φ` implies `M, w ||⊨ φ`. -/
-def IsLocallySound (M : ProvabilityPreModel W P) : Prop :=
+@[expose] def IsLocallySound (M : ProvabilityPreModel W P) : Prop :=
   ∀ w φ, M.Accessible w → (M.theory w).Proves φ → M.Satisfies w φ
 lemma isLocallySound_def (M : ProvabilityPreModel W P) :
     M.IsLocallySound = ∀ w φ, M.Accessible w → (M.theory w).Proves φ → M.Satisfies w φ := rfl
@@ -878,7 +887,7 @@ lemma isLocallySound_iff {M : ProvabilityPreModel W P} :
     M.IsLocallySound ↔ ∀ w φ, M.Accessible w → (M.theory w).Proves φ → M.Satisfies w φ := Iff.rfl
 
 /-- Validity `M ||⊨ φ` of a formula `φ` across all worlds of `M`. -/
-def Valid (M : ProvabilityPreModel W P) (φ : UnimodalFormula P) : Prop :=
+@[expose] def Valid (M : ProvabilityPreModel W P) (φ : UnimodalFormula P) : Prop :=
   ∀ w, M.Satisfies w φ
 lemma valid_def (M : ProvabilityPreModel W P) (φ : UnimodalFormula P) :
     M.Valid φ = ∀ w, M.Satisfies w φ := rfl
@@ -897,7 +906,7 @@ theorem IsProvabilityModel.proves_of_valid_of_isPurelyModal {M : ProvabilityPreM
   hM.2 w φ hφ (hvalid.satisfiesPlus hw)
 
 /-- Submodel relation `M₁ ⊆ M₂`: same frame and valuation, and pointwise theory inclusion. -/
-def IsSubmodel (M₁ M₂ : ProvabilityPreModel W P) : Prop :=
+@[expose] def IsSubmodel (M₁ M₂ : ProvabilityPreModel W P) : Prop :=
   M₁.rel = M₂.rel ∧ M₁.val = M₂.val ∧ ∀ w, (M₁.theory w).TheorySub (M₂.theory w)
 lemma isSubmodel_def (M₁ M₂ : ProvabilityPreModel W P) :
     M₁.IsSubmodel M₂ =
@@ -913,7 +922,7 @@ theorem IsSubmodel.trans {M₁ M₂ M₃ : ProvabilityPreModel W P}
   ⟨h₁₂.1.trans h₂₃.1, h₁₂.2.1.trans h₂₃.2.1, fun w ↦ (h₁₂.2.2 w).trans (h₂₃.2.2 w)⟩
 
 /-- l-isomorphism: same frame and valuation, and pointwise theory equivalence. -/
-def IsLIsomorphic (M₁ M₂ : ProvabilityPreModel W P) : Prop :=
+@[expose] def IsLIsomorphic (M₁ M₂ : ProvabilityPreModel W P) : Prop :=
   M₁.rel = M₂.rel ∧ M₁.val = M₂.val ∧ ∀ w, (M₁.theory w).TheoryEquiv (M₂.theory w)
 lemma isLIsomorphic_def (M₁ M₂ : ProvabilityPreModel W P) :
     M₁.IsLIsomorphic M₂ =
@@ -979,7 +988,7 @@ theorem IsLIsomorphic.hasLoebRule_iff {M₁ M₂ : ProvabilityPreModel W P}
 
 /-- A provability pre-model is bi-finite if `W` is finite and every world has finitely many axioms
 and no inference rules. -/
-def IsBiFinite (M : ProvabilityPreModel W P) : Prop :=
+@[expose] def IsBiFinite (M : ProvabilityPreModel W P) : Prop :=
   Finite W ∧ ∀ w, (M.theory w).axioms.Finite ∧ (M.theory w).rules = ∅
 lemma isBiFinite_def (M : ProvabilityPreModel W P) :
     M.IsBiFinite = (Finite W ∧ ∀ w, (M.theory w).axioms.Finite ∧ (M.theory w).rules = ∅) := rfl
@@ -1002,7 +1011,7 @@ variable {W P : Type*}
 
 /-- Local semantic consequence `Γ ||⊨_𝔓 φ` with respect to a class `𝔓` of provability
 pre-models. -/
-def LocalConsequence (𝔓 : Set (ProvabilityPreModel W P))
+@[expose] def LocalConsequence (𝔓 : Set (ProvabilityPreModel W P))
     (Γ : Set (UnimodalFormula P)) (φ : UnimodalFormula P) : Prop :=
   ∀ M ∈ 𝔓, ∀ w, (∀ ψ ∈ Γ, M.Satisfies w ψ) → M.Satisfies w φ
 lemma localConsequence_def (𝔓 : Set (ProvabilityPreModel W P))
@@ -1019,7 +1028,8 @@ theorem localConsequence_empty_iff (𝔓 : Set (ProvabilityPreModel W P)) (φ : 
   simp [LocalConsequence, ProvabilityPreModel.Valid]
 
 /-- Soundness of a unimodal theory `T` for a class `𝔓` of provability pre-models. -/
-def IsSoundFor (T : PropTheory (UnimodalFormula P)) (𝔓 : Set (ProvabilityPreModel W P)) : Prop :=
+@[expose] def IsSoundFor (T : PropTheory (UnimodalFormula P))
+    (𝔓 : Set (ProvabilityPreModel W P)) : Prop :=
   ∀ M ∈ 𝔓, ∀ φ, T.Proves φ → M.Valid φ
 lemma isSoundFor_def (T : PropTheory (UnimodalFormula P)) (𝔓 : Set (ProvabilityPreModel W P)) :
     IsSoundFor T 𝔓 = ∀ M ∈ 𝔓, ∀ φ, T.Proves φ → M.Valid φ := rfl
@@ -1027,7 +1037,7 @@ lemma isSoundFor_iff {T : PropTheory (UnimodalFormula P)} {𝔓 : Set (Provabili
     IsSoundFor T 𝔓 ↔ ∀ M ∈ 𝔓, ∀ φ, T.Proves φ → M.Valid φ := Iff.rfl
 
 /-- Completeness of a unimodal theory `T` for a class `𝔓` of provability pre-models. -/
-def IsCompleteFor (T : PropTheory (UnimodalFormula P))
+@[expose] def IsCompleteFor (T : PropTheory (UnimodalFormula P))
     (𝔓 : Set (ProvabilityPreModel W P)) : Prop :=
   ∀ φ, (∀ M ∈ 𝔓, M.Valid φ) → T.Proves φ
 lemma isCompleteFor_def (T : PropTheory (UnimodalFormula P))
@@ -1038,7 +1048,7 @@ lemma isCompleteFor_iff {T : PropTheory (UnimodalFormula P)} {𝔓 : Set (Provab
 
 /-- Strong completeness of a unimodal theory `T` for a class `𝔓` of provability pre-models under
 local semantic consequence. -/
-def IsStronglyCompleteFor (T : PropTheory (UnimodalFormula P))
+@[expose] def IsStronglyCompleteFor (T : PropTheory (UnimodalFormula P))
     (𝔓 : Set (ProvabilityPreModel W P)) : Prop :=
   ∀ Γ φ, LocalConsequence 𝔓 Γ φ → T.Derives Γ φ
 lemma isStronglyCompleteFor_def (T : PropTheory (UnimodalFormula P))
@@ -1064,23 +1074,27 @@ section NonVacuityWitness
 variable {P : Type*}
 
 /-- Rule set containing modus ponens, necessitation, and Löb's rule on unimodal formulas. -/
-def standardGLRules (P : Type*) : Set (InferenceRule (UnimodalFormula P)) :=
+@[expose] def standardGLRules (P : Type*) : Set (InferenceRule (UnimodalFormula P)) :=
   {r | (∃ φ ψ, r = mpRule φ ψ) ∨ (∃ φ, r = necRule φ) ∨ (∃ φ, r = loebRule φ)}
 
 /-- Explicit provability pre-model on `Fin 3` ordered by `(· < ·)` (`0 ⊏ 1 ⊏ 2`), where each world
 `w` carries the boxdot-truth theory of `(Fin 3, <, V)` with modus ponens, necessitation, and Löb's
 rule. -/
-def fin3ProvabilityModel (V : P → Set (Fin 3)) : ProvabilityPreModel (Fin 3) P where
+@[expose] def fin3ProvabilityModel (V : P → Set (Fin 3)) : ProvabilityPreModel (Fin 3) P where
   nonempty := ⟨0⟩
-  rel := (· < ·)
+  relSet := {p | p.1 < p.2}
   theory w :=
     { axioms := {φ | UnimodalFormula.satisfies ((· < ·) : Fin 3 → Fin 3 → Prop) V w φ.boxdot}
       rules := standardGLRules P }
   val := V
 
 theorem fin3ProvabilityModel_isConverseWellFounded (V : P → Set (Fin 3)) :
-    IsConverseWellFounded (fin3ProvabilityModel V).rel :=
-  IsConverseWellFounded.of_finite_trans_irrefl (fun _ _ _ ↦ lt_trans) (fun _ ↦ lt_irrefl _)
+    IsConverseWellFounded (fin3ProvabilityModel V).rel := by
+  refine IsConverseWellFounded.of_finite_trans_irrefl ?_ ?_
+  · intro a b c hab hbc
+    exact lt_trans (show a < b from hab) (show b < c from hbc)
+  · intro a ha
+    exact lt_irrefl a (show a < a from ha)
 
 theorem fin3ProvabilityModel_isTreeRel (V : P → Set (Fin 3)) :
     IsTreeRel (fin3ProvabilityModel V).rel := by

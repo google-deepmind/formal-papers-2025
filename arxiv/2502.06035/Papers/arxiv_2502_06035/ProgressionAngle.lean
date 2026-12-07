@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yun Yang, "Geometric flows and
-   space-periodic solitons on the light-cone", arXiv:2502.06035,
+   space-periodic solitons on the light-cone", arXiv:2502.06035v1,
    https://arxiv.org/abs/2502.06035, DOI: https://doi.org/10.1016/j.jde.2026.114666. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -51,9 +51,9 @@ three-dimensional Minkowski light-cone under standard Lean axioms.
 
 ## Source correspondence
 
-* `cfc250204.tex` (`arXiv:2502.06035`): Section 4.1 Theorem 4.5
-  (`\label{thm-ang}`, `\eqref{ang}`, `\eqref{or-A}`), the complete Legendre third-kind elliptic
-  integral representation, Proposition 4.6, and the monotonicity and range
+* `cfc250204.tex` (`arXiv:2502.06035v1`): Section 4.1 Theorem 4.5
+  (`thm-ang`, equations (4.1)–(4.2)), the complete Legendre third-kind elliptic
+  integral representation, Proposition 4.8 (`prop-lim`), and the monotonicity and range
   `2 √(2 / 3) π < Λ^Θ(λ) < 2 π`.
 -/
 
@@ -904,7 +904,7 @@ private lemma progressionAngle_eq_symmAngle {lam μ : ℝ} (hμ : 0 < μ)
   field_simp [hmu_rt]
   ring
 
-/-! ### 4. Monotonicity, continuity, limits (Proposition 4.6), and unique preimage -/
+/-! ### 4. Monotonicity, continuity, limits (Proposition 4.8), and unique preimage -/
 
 private lemma symmParam_gt_two {r : ℝ} (hr : r ∈ Ioo 0 1) : 2 < √r + (√r)⁻¹ := by
   have hp0 : 0 < √r := sqrt_pos.mpr hr.1
@@ -969,7 +969,7 @@ theorem continuousOn_progressionAngle {μ : ℝ} (hμ : 0 < μ) :
   exact hsymm_cont.congr fun lam hlam ↦
     progressionAngle_eq_symmAngle hμ (hasThreeRealCubicRoots_iff.mpr hlam)
 
-/-- Proposition 4.6 (1): For `μ > 0`, as `λ → 3 (μ / 2)^{2/3}⁺`,
+/-- Proposition 4.8 (1): For `μ > 0`, as `λ → 3 (μ / 2)^{2/3}⁺`,
 `Λ^Θ(λ, μ) → 2 √(2 / 3) π`. -/
 theorem tendsto_progressionAngle_threshold {μ : ℝ} (hμ : 0 < μ) :
     Tendsto (fun lam ↦ progressionAngle lam μ)
@@ -992,7 +992,7 @@ theorem tendsto_progressionAngle_threshold {μ : ℝ} (hμ : 0 < μ) :
   filter_upwards [self_mem_nhdsWithin] with lam hlam
   exact (progressionAngle_eq_symmAngle hμ (hasThreeRealCubicRoots_iff.mpr hlam)).symm
 
-/-- Proposition 4.6 (2): For `μ > 0`, as `λ → +∞`, `Λ^Θ(λ, μ) → 2 π`. -/
+/-- Proposition 4.8 (2): For `μ > 0`, as `λ → +∞`, `Λ^Θ(λ, μ) → 2 π`. -/
 theorem tendsto_progressionAngle_atTop {μ : ℝ} (hμ : 0 < μ) :
     Tendsto (fun lam ↦ progressionAngle lam μ) atTop (𝓝 (2 * π)) := by
   set lam₀ := 3 * ((μ / 2) ^ 2) ^ (1 / 3 : ℝ)

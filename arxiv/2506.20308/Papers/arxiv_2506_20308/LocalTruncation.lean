@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wei Cai, Shuixin Fang, Tao Zhou, "Deep
    random difference method for high-dimensional quasilinear parabolic partial differential
-   equations", arXiv:2506.20308 (v1), https://arxiv.org/abs/2506.20308v1. Original paper copyright
+   equations", arXiv:2506.20308 (v2), https://arxiv.org/abs/2506.20308v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,9 +18,9 @@ import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.Probability.Distributions.Gaussian.Real
 
 /-!
-# Local Truncation Error Analysis and `M_{2,4}` Counterexamples (`arXiv:2506.20308v1`)
+# Local Truncation Error Analysis and `M_{2,4}` Counterexamples (`arXiv:2506.20308v2`)
 
-This module formalizes Appendix A.1 of `arXiv:2506.20308v1` under standard Lean axioms: the
+This module formalizes Appendix A.1 of `arXiv:2506.20308v2` under standard Lean axioms: the
 first-order local truncation error bound for the generalized frozen-coefficient random difference
 operator (`Theorem 1`, `thm_pre_consist`), the consistency corollary for the quasilinear random
 difference operator (`Corollary 2`, `coro_consist`), and two concrete counterexamples certifying

@@ -1,5 +1,7 @@
 # Formalization of *Spectra of T-vertex and T-edge neighbourhood corona of Two Graphs* (`arXiv:2509.12342v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Indranil Mukherjee, Suvra Kanti Chakraborty, and Arpita Das, *Spectra of
 T-vertex and T-edge neighbourhood corona of Two Graphs* (`arXiv:2509.12342v1`,
 `main__2_.tex`).

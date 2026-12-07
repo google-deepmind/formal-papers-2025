@@ -1,5 +1,7 @@
 # Randomized Block Krylov Method for Approximation of Truncated Tensor SVD (`arXiv:2504.04989`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the third-order tensor T-product algebra, tensor decompositions (T-SVD,
 truncated T-SVD, T-QR, and tensor Moore–Penrose pseudoinverse), randomized block Krylov subspace
 algorithm and deterministic spectral/Frobenius approximation error bounds, and tensor completion
@@ -13,7 +15,7 @@ carriers under standard Lean axioms.
 - **Title**: *Randomized block Krylov method for approximation of truncated tensor SVD*
 - **Author(s)**: Malihe Nobakht Kooshkghazi, Salman Ahmadi-Asl, Andre L. F. de Almeida
 - **Copyright**: Copyright © 2026 Malihe Nobakht Kooshkghazi, Salman Ahmadi-Asl, Andre L. F. de Almeida (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.04989 (`arXiv:2504.04989`); arXiv math.NA (2026-03-23)
+- **Source**: https://arxiv.org/abs/2504.04989 (`arXiv:2504.04989v3`); arXiv math.NA (2026-03-23)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

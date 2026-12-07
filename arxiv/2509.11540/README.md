@@ -1,5 +1,7 @@
 # Positive Definiteness and Stability of Interval Tensors (`arXiv:2509.11540v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 - **Even order and positive dimension guards:** Section 3 states *"In the following we always assume $m$ is even, since this is only meaningful for even order tensors"* (line 200). Results involving nonzero vectors $x \in \mathbb{R}^n \setminus \{0\}$, the Rayleigh quotient minimum $g(\mathcal{A})$ (whose denominator $\sum_{i=1}^n x_i^m$ is positive on $\mathbb{R}^n \setminus \{0\}$ for even $m \ge 2$ and $n \ge 1$), and extremal H/Z-eigenvalues carry explicit `(hm_even : Even m) (hm : 2 ≤ m) (hn : 0 < n)` hypotheses so that no statement relies on totalized `0 / 0 = 0` or `sInf ∅ = 0` defaults.

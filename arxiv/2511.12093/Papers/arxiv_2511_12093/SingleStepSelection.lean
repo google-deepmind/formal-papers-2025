@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lóránt Nagy, Miklós Rásonyi, "On the
-   utility problem in a market where price impact is transient", arXiv:2511.12093 (v1),
-   https://arxiv.org/abs/2511.12093v1. Original paper copyright (c) 2026 the author(s), licensed
+   utility problem in a market where price impact is transient", arXiv:2511.12093 (v2),
+   https://arxiv.org/abs/2511.12093v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Function.Floor
 
 Formalizes Section 4 Lemmas `\ref{lemma::harmas}`, `\ref{optimal_H}`,
 `\ref{x_bound}`, and `\ref{lemma::lower_bd}` of Lóránt Nagy and Miklós Rásonyi, *"On the utility
-problem in a market where price impact is transient"* (`arXiv:2511.12093v1`), under standard Lean
+problem in a market where price impact is transient"* (`arXiv:2511.12093v2`), under standard Lean
 axioms.
 
 Given a pointwise conditional essential supremum version $G(\omega, x, j)$ of
@@ -60,7 +60,7 @@ $\mathrm{ess\,sup}_{H \in \Xi} L(\omega, x, j, H)$ from `SingleStepCutoff`:
 
 ## Source correspondence
 
-Corresponds to `impfin.tex` (`arXiv:2511.12093v1`), Section 4
+Corresponds to `impfin.tex` (`arXiv:2511.12093v2`), Section 4
 (`\label{single}`, lines 959–1274):
 * `Lemma \ref{lemma::harmas}` and `\eqref{fin1}`–`\eqref{fin3}`: `actionPayoffFamilyComp`,
   `isFamilyEssSup_comp_pointwiseEssSupVersion`, `familyEssSup_comp_ae_eq`.

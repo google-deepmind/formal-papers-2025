@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yiqi Tian, Pengfei Jin, Mingze Yuan, Na Li,
    Bo Zeng, Quanzheng Li, "RODS: Robust Optimization Inspired Diffusion Sampling for Detecting
-   and Reducing Hallucination in Generative Models", arXiv:2507.12201 (v1),
-   https://arxiv.org/abs/2507.12201v1. Original paper copyright (c) 2025 the author(s), licensed
+   and Reducing Hallucination in Generative Models", arXiv:2507.12201 (v2),
+   https://arxiv.org/abs/2507.12201v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -31,7 +31,7 @@ import TauCeti.Analysis.InnerProductSpace.Spectrum
 
 Formalization of the local curvature change detection mechanism, its second-order Taylor and
 spectral analysis, and empirical ROC threshold monotonicity from Section 4.1, Algorithm 2,
-Appendix A.2, and Section A.3.2 of `arXiv:2507.12201v1` (RODS).
+Appendix A.2, and Section A.3.2 of `arXiv:2507.12201v2` (RODS).
 
 ## Main declarations
 
@@ -75,7 +75,7 @@ Appendix A.2, and Section A.3.2 of `arXiv:2507.12201v1` (RODS).
 
 ## Source correspondence
 
-- `ArXiv_2.tex` (`arXiv:2507.12201v1`):
+- `ArXiv_2.tex` (`arXiv:2507.12201v2`):
   - Section 4.1 (, , line 387), Figure 1(c), and
     Algorithm 2 (, lines 341–344): `scoreNorm`, `curvatureDiff`,
     `fullCurvatureIndex`, `curvatureDiff_le_fullCurvatureIndex`, `approxCurvaturePerturb`,

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jin Yan, "Coherence and Transients in
-   Nonlocally Coupled Dissipative Kicked Rotors", arXiv:2506.10828 (v1),
+   Nonlocally Coupled Dissipative Kicked Rotors", arXiv:2506.10828 (v2),
    https://arxiv.org/abs/2506.10828, DOI: https://doi.org/10.1103/652d-6vhw. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,7 +27,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Prod
 Formalizes the linearization of the nonlocally coupled dissipative kicked rotor map around the
 zero synchronized state `(0, 0)` and its block-circulant spectral factorization into `2 × 2`
 Fourier mode blocks (Appendix B of Jin Yan, *Coherence and Transients in Nonlocally Coupled
-Dissipative Kicked Rotors*, `arXiv:2506.10828v1`).
+Dissipative Kicked Rotors*, `arXiv:2506.10828v2`).
 
 ## Main declarations
 

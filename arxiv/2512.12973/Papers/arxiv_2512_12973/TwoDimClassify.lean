@@ -28,14 +28,14 @@ connected simply connected matrix Lie group `Aff2D` with respect to the conjugat
 establishes smooth parameter extraction and local stratum persistence for smooth families in the
 non-degenerate strata (`Γ₂` with `μ ≠ -1`, and `Γ₃`), and constructs the explicit `C^∞` real
 functions witnessing the flat boundary remark and the Erratum 3 counterexample to the unguarded
-Theorem `\ref{def2}` of Section 4.
+Theorem 4.6 of Section 4.
 
 ## Main declarations
 
-- **Complete classification (Proposition `\ref{classfy}`)**:
+- **Complete classification (Proposition 4.1)**:
   `aff2D_lieCrossedHom_eq_gamma1`, `aff2D_lieCrossedHom_eq_gamma2`,
   `aff2D_lieCrossedHom_eq_gamma3`, `aff2D_crossedHom_classify_params`, `aff2D_crossedHom_classify`.
-- **Smooth family parameter extraction & local stratum persistence (repaired `\ref{formular}`)**:
+- **Smooth family parameter extraction & local stratum persistence (repaired Proposition 4.2)**:
   `aff2D_contDiff_log_diag_of_family`, `aff2D_contDiff_offDiag_of_family`,
   `aff2D_diag_two_of_family`, `aff2D_params_of_eq_gamma1`, `aff2D_params_of_eq_gamma2`,
   `aff2D_params_of_eq_gamma3`, `aff2D_family_stays_in_gamma2_of_ne_neg_one`,
@@ -50,27 +50,27 @@ Theorem `\ref{def2}` of Section 4.
 ## Source correspondence
 
 - `deformation-crossed-morphism.tex` (Section 4):
-  - Proposition `\label{classfy}` (lines 806–1024): `aff2D_lieCrossedHom_eq_gamma1`,
+  - Proposition 4.1 (lines 806–1024): `aff2D_lieCrossedHom_eq_gamma1`,
     `aff2D_lieCrossedHom_eq_gamma2`, `aff2D_lieCrossedHom_eq_gamma3`,
     `aff2D_crossedHom_classify_params`, `aff2D_crossedHom_classify`.
-  - Repaired Proposition `\label{formular}` (lines 1025–1155): `aff2D_diag_two_of_family`,
+  - Repaired Proposition 4.2 (lines 1025–1155): `aff2D_diag_two_of_family`,
     `aff2D_params_of_eq_gamma1`, `aff2D_params_of_eq_gamma2`, `aff2D_params_of_eq_gamma3`,
     `aff2D_family_stays_in_gamma2_of_ne_neg_one`, `aff2D_family_stays_in_gamma3`.
-  - Flat-function Remark (lines 1573–1583): `flatNegOneFunc`, `contDiff_flatNegOneFunc`,
+  - Remark 4.5 (lines 1573–1583): `flatNegOneFunc`, `contDiff_flatNegOneFunc`,
     `flatNegOneFunc_zero`, `flatNegOneFunc_ne_neg_one`, `iteratedDeriv_flatNegOneFunc_zero`,
     `deriv_flatNegOneFunc_of_ne_zero`.
-  - Theorem `\label{def2}` (lines 1667–1669, Erratum 3): `erratum3Param`,
+  - Theorem 4.6 (lines 1667–1669, Erratum 3): `erratum3Param`,
     `contDiff_erratum3Param`, `erratum3Param_zero`, `erratum3Param_pos`,
     `deriv_erratum3Param_zero_ne`, `deriv_erratum3Param_eq_zero_on`.
 
 ## Formalization Notes
 
-- **Erratum 1 (Proposition `\label{formular}`)**: The claimed local stratum persistence fails at
+- **Erratum 1 (Proposition 4.2)**: The claimed local stratum persistence fails at
   every element of `Γ₁` and at the `μ = -1` slice of `Γ₂`, as witnessed by `aff2DBridge` in
   `TwoDimModel.lean`. The sharp valid statement holds for `Γ₂` with `μ ≠ -1`
   (`aff2D_family_stays_in_gamma2_of_ne_neg_one`) and for all of `Γ₃`
   (`aff2D_family_stays_in_gamma3`).
-- **Erratum 3 (Theorem `\label{def2}`)**: The hypothesis that an open interval `I ⊂ (-ε, ε)`
+- **Erratum 3 (Theorem 4.6)**: The hypothesis that an open interval `I ⊂ (-ε, ε)`
   satisfies `g'(s) = 0` on `I` must additionally require `0 ∈ I`. Without `0 ∈ I`, the smooth
   function `erratum3Param` satisfies `erratum3Param 0 = 1`, `erratum3Param s > 0` everywhere,
   `deriv erratum3Param s = 0` on `(1/2, 1)`, yet `deriv erratum3Param 0 = 1 ≠ 0`.

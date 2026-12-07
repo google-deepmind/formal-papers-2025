@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Davide Murari, Takashi Furuya,
    Carola-Bibiane Schönlieb, "Approximation theory for 1-Lipschitz ResNets", arXiv:2505.12003
-   (v1), https://arxiv.org/abs/2505.12003. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2505.12003. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,7 +17,7 @@ public import Papers.arxiv_2505_12003.FixedWidthApprox
 
 Formalizes the $\mathrm{GroupSort}(\cdot; g)$ activation function and its properties in Appendix
 D of Murari, Furuya, and Schönlieb, *Approximation theory for
-1-Lipschitz ResNets* (`arXiv:2505.12003v1`): descending blockwise sorting on $\mathbb{R}^k$, its
+1-Lipschitz ResNets* (`arXiv:2505.12003v2`): descending blockwise sorting on $\mathbb{R}^k$, its
 1-Lipschitz continuity in both $\ell^2$ and $\ell^\infty$ norms, the identification of
 $\mathrm{GroupSort}(x_{1:3}; 2)$ with $(\max\{x_1, x_2\}, \min\{x_1, x_2\}, x_3)^\top$
 (Equation (D.2)), and the 3-layer residual factorization of $\mathrm{GroupSort}(\cdot; 3)$ inside
@@ -35,7 +35,7 @@ $\mathcal{E}_{3,\mathrm{ReLU}}$ (Equation (D.5)).
 ## Source correspondence
 
 - `mainArxiv.tex` (Appendix D `\label{app:extensionE}`,
-  `arXiv:2505.12003v1`):
+  `arXiv:2505.12003v2`):
   - GroupSort definition & 1-Lipschitz bound: `groupSort`, `lipschitzWith_groupSort`.
   - Equation (D.2): `groupSort2_three_eq`.
   - Equation (D.5): `groupSort3_eq_comp_gradFlowStep`.

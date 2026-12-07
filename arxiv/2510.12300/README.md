@@ -1,5 +1,7 @@
 # On the Formal Metatheory of the Pure Type Systems using One-sorted Variable Names and Multiple Substitutions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sebastián Urciuoli, *On the Formal Metatheory of the Pure Type Systems using One-sorted Variable Names and Multiple Substitutions* (`arXiv:2510.12300v1`, EPTCS 431, 2025, pp. 17–33).
 
 ## Formalization Notes

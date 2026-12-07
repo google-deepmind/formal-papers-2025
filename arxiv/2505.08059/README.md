@@ -1,8 +1,10 @@
 # Improving Travel Time Reliability with Variable Speed Limits (`arXiv:2505.08059`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Alexander Hammerl, Ravi Seshadri, Thomas Kjær Rasmussen, Otto Anker Nielsen
 - **Title**: *Improving Travel Time Reliability with Variable Speed Limits*
-- **Source**: `arXiv:2505.08059` (dated `2025-09-15`), compiled source `elsarticle-template-harv.tex`
+- **Source**: `arXiv:2505.08059v2` (dated `2025-09-15`), compiled source `elsarticle-template-harv.tex`
 - **Lean Entrypoint**: [`Papers.arxiv_2505_08059`](Papers/arxiv_2505_08059/) (namespace `Papers.arxiv_2505_08059`)
 
 ## Formalization Notes

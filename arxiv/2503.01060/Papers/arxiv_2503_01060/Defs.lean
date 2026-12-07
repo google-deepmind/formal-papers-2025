@@ -557,7 +557,7 @@ def IsFeasible (x : EuclideanSpace ℝ (Fin n)) (y : EuclideanSpace ℝ (Fin p))
 theorem isFeasible_def (x : EuclideanSpace ℝ (Fin n)) (y : EuclideanSpace ℝ (Fin p)) :
     P.IsFeasible x y = (x ∈ Convex.effectiveDomain P.g ∧ y ∈ P.Y ∧ P.residual x y = 0) := by rfl
 
-@[simp] theorem isFeasible_iff {x : EuclideanSpace ℝ (Fin n)}
+theorem isFeasible_iff {x : EuclideanSpace ℝ (Fin n)}
     {y : EuclideanSpace ℝ (Fin p)} :
     P.IsFeasible x y ↔ x ∈ Convex.effectiveDomain P.g ∧ y ∈ P.Y ∧ P.residual x y = 0 := by rfl
 
@@ -575,10 +575,13 @@ theorem feasibleSet_def :
     w ∈ P.feasibleSet ↔ P.IsFeasible (WithLp.ofLp w).1 (WithLp.ofLp w).2 := by rfl
 
 /-- KKT (first-order stationary) condition with explicit dual multiplier `λ*`:
-`-∇f(x*) - ∇F(x*)ᵀ λ* ∈ ∂g(x*)`, `-∇h(y*) - Gᵀ λ* ∈ N_Y(y*)`, and `F(x*) + G y* = 0`. -/
+`f, h, F` are differentiable at `x*, y*, x*`, `-∇f(x*) - ∇F(x*)ᵀ λ* ∈ ∂g(x*)`,
+`-∇h(y*) - Gᵀ λ* ∈ N_Y(y*)`, and `F(x*) + G y* = 0`. -/
 def IsKKTWith (xStar : EuclideanSpace ℝ (Fin n)) (yStar : EuclideanSpace ℝ (Fin p))
     (lamStar : EuclideanSpace ℝ (Fin m)) : Prop :=
   xStar ∈ Convex.effectiveDomain P.g ∧ yStar ∈ P.Y ∧
+    DifferentiableAt ℝ P.f xStar ∧ DifferentiableAt ℝ P.h yStar ∧
+    DifferentiableAt ℝ P.F xStar ∧
     -gradient P.f xStar - ContinuousLinearMap.adjoint (fderiv ℝ P.F xStar) lamStar ∈
       VariationalAnalysis.innerLimitingSubdiff P.g xStar ∧
     -gradient P.h yStar - matrixCLM P.G.transpose lamStar ∈
@@ -590,16 +593,20 @@ theorem isKKTWith_def (xStar : EuclideanSpace ℝ (Fin n))
     (yStar : EuclideanSpace ℝ (Fin p)) (lamStar : EuclideanSpace ℝ (Fin m)) :
     P.IsKKTWith xStar yStar lamStar =
       (xStar ∈ Convex.effectiveDomain P.g ∧ yStar ∈ P.Y ∧
+        DifferentiableAt ℝ P.f xStar ∧ DifferentiableAt ℝ P.h yStar ∧
+        DifferentiableAt ℝ P.F xStar ∧
         -gradient P.f xStar - ContinuousLinearMap.adjoint (fderiv ℝ P.F xStar) lamStar ∈
           VariationalAnalysis.innerLimitingSubdiff P.g xStar ∧
         -gradient P.h yStar - matrixCLM P.G.transpose lamStar ∈
           VariationalAnalysis.innerLimitingNormalCone P.Y yStar ∧
         P.residual xStar yStar = 0) := by rfl
 
-@[simp] theorem isKKTWith_iff {xStar : EuclideanSpace ℝ (Fin n)}
+theorem isKKTWith_iff {xStar : EuclideanSpace ℝ (Fin n)}
     {yStar : EuclideanSpace ℝ (Fin p)} {lamStar : EuclideanSpace ℝ (Fin m)} :
     P.IsKKTWith xStar yStar lamStar ↔
       xStar ∈ Convex.effectiveDomain P.g ∧ yStar ∈ P.Y ∧
+        DifferentiableAt ℝ P.f xStar ∧ DifferentiableAt ℝ P.h yStar ∧
+        DifferentiableAt ℝ P.F xStar ∧
         -gradient P.f xStar - ContinuousLinearMap.adjoint (fderiv ℝ P.F xStar) lamStar ∈
           VariationalAnalysis.innerLimitingSubdiff P.g xStar ∧
         -gradient P.h yStar - matrixCLM P.G.transpose lamStar ∈
@@ -618,16 +625,19 @@ theorem isKKTPoint_def (xStar : EuclideanSpace ℝ (Fin n))
     P.IsKKTPoint xStar yStar =
       ∃ lamStar : EuclideanSpace ℝ (Fin m), P.IsKKTWith xStar yStar lamStar := by rfl
 
-@[simp] theorem isKKTPoint_iff {xStar : EuclideanSpace ℝ (Fin n)}
+theorem isKKTPoint_iff {xStar : EuclideanSpace ℝ (Fin n)}
     {yStar : EuclideanSpace ℝ (Fin p)} :
     P.IsKKTPoint xStar yStar ↔
       ∃ lamStar : EuclideanSpace ℝ (Fin m), P.IsKKTWith xStar yStar lamStar := by rfl
 
-/-- An `ε`-KKT (`ε`-first-order) solution for `ε > 0`, guarding `Metric.infDist` against empty
-subdifferentials or normal cones via explicit nonemptiness. -/
+/-- An `ε`-KKT (`ε`-first-order) solution for `ε > 0`, guarding `gradient`/`fderiv` with
+differentiability and `Metric.infDist` against empty subdifferentials or normal cones via
+explicit nonemptiness. -/
 def IsEpsKKTPoint (ε : ℝ) (xEps : EuclideanSpace ℝ (Fin n))
     (yEps : EuclideanSpace ℝ (Fin p)) : Prop :=
   xEps ∈ Convex.effectiveDomain P.g ∧ yEps ∈ P.Y ∧
+    DifferentiableAt ℝ P.f xEps ∧ DifferentiableAt ℝ P.h yEps ∧
+    DifferentiableAt ℝ P.F xEps ∧
     ∃ lamEps : EuclideanSpace ℝ (Fin m),
       (VariationalAnalysis.innerLimitingSubdiff P.g xEps).Nonempty ∧
       Metric.infDist
@@ -643,6 +653,8 @@ theorem isEpsKKTPoint_def (ε : ℝ) (xEps : EuclideanSpace ℝ (Fin n))
     (yEps : EuclideanSpace ℝ (Fin p)) :
     P.IsEpsKKTPoint ε xEps yEps =
       (xEps ∈ Convex.effectiveDomain P.g ∧ yEps ∈ P.Y ∧
+        DifferentiableAt ℝ P.f xEps ∧ DifferentiableAt ℝ P.h yEps ∧
+        DifferentiableAt ℝ P.F xEps ∧
         ∃ lamEps : EuclideanSpace ℝ (Fin m),
           (VariationalAnalysis.innerLimitingSubdiff P.g xEps).Nonempty ∧
           Metric.infDist
@@ -653,10 +665,12 @@ theorem isEpsKKTPoint_def (ε : ℝ) (xEps : EuclideanSpace ℝ (Fin n))
             (VariationalAnalysis.innerLimitingNormalCone P.Y yEps) ≤ ε ∧
           ‖P.residual xEps yEps‖ ≤ ε) := by rfl
 
-@[simp] theorem isEpsKKTPoint_iff {ε : ℝ} {xEps : EuclideanSpace ℝ (Fin n)}
+theorem isEpsKKTPoint_iff {ε : ℝ} {xEps : EuclideanSpace ℝ (Fin n)}
     {yEps : EuclideanSpace ℝ (Fin p)} :
     P.IsEpsKKTPoint ε xEps yEps ↔
       xEps ∈ Convex.effectiveDomain P.g ∧ yEps ∈ P.Y ∧
+        DifferentiableAt ℝ P.f xEps ∧ DifferentiableAt ℝ P.h yEps ∧
+        DifferentiableAt ℝ P.F xEps ∧
         ∃ lamEps : EuclideanSpace ℝ (Fin m),
           (VariationalAnalysis.innerLimitingSubdiff P.g xEps).Nonempty ∧
           Metric.infDist
@@ -667,11 +681,11 @@ theorem isEpsKKTPoint_def (ε : ℝ) (xEps : EuclideanSpace ℝ (Fin n))
             (VariationalAnalysis.innerLimitingNormalCone P.Y yEps) ≤ ε ∧
           ‖P.residual xEps yEps‖ ≤ ε := by rfl
 
-/-- Constraint qualification (CQ) at a feasible point `(x̄, ȳ)`:
-(i) `∂^∞ g(x̄) ∩ range(∇F(x̄)ᵀ) ⊆ {0}` and (ii) `N_Y(ȳ) ∩ range(Gᵀ) ⊆ {0}`. -/
+/-- Constraint qualification (CQ) at a feasible point `(x̄, ȳ)` where `F` is differentiable at
+`x̄`: (i) `∂^∞ g(x̄) ∩ range(∇F(x̄)ᵀ) ⊆ {0}` and (ii) `N_Y(ȳ) ∩ range(Gᵀ) ⊆ {0}`. -/
 def SatisfiesCQ (xBar : EuclideanSpace ℝ (Fin n))
     (yBar : EuclideanSpace ℝ (Fin p)) : Prop :=
-  P.IsFeasible xBar yBar ∧
+  P.IsFeasible xBar yBar ∧ DifferentiableAt ℝ P.F xBar ∧
     (∀ v, v ∈ VariationalAnalysis.innerHorizonSubdiff P.g xBar →
       v ∈ Set.range (ContinuousLinearMap.adjoint (fderiv ℝ P.F xBar)) → v = 0) ∧
     (∀ w, w ∈ VariationalAnalysis.innerLimitingNormalCone P.Y yBar →
@@ -681,24 +695,24 @@ def SatisfiesCQ (xBar : EuclideanSpace ℝ (Fin n))
 theorem satisfiesCQ_def (xBar : EuclideanSpace ℝ (Fin n))
     (yBar : EuclideanSpace ℝ (Fin p)) :
     P.SatisfiesCQ xBar yBar =
-      (P.IsFeasible xBar yBar ∧
+      (P.IsFeasible xBar yBar ∧ DifferentiableAt ℝ P.F xBar ∧
         (∀ v, v ∈ VariationalAnalysis.innerHorizonSubdiff P.g xBar →
           v ∈ Set.range (ContinuousLinearMap.adjoint (fderiv ℝ P.F xBar)) → v = 0) ∧
         (∀ w, w ∈ VariationalAnalysis.innerLimitingNormalCone P.Y yBar →
           w ∈ Set.range (matrixCLM P.G.transpose) → w = 0)) := by rfl
 
-@[simp] theorem satisfiesCQ_iff {xBar : EuclideanSpace ℝ (Fin n)}
+theorem satisfiesCQ_iff {xBar : EuclideanSpace ℝ (Fin n)}
     {yBar : EuclideanSpace ℝ (Fin p)} :
     P.SatisfiesCQ xBar yBar ↔
-      P.IsFeasible xBar yBar ∧
+      P.IsFeasible xBar yBar ∧ DifferentiableAt ℝ P.F xBar ∧
         (∀ v, v ∈ VariationalAnalysis.innerHorizonSubdiff P.g xBar →
           v ∈ Set.range (ContinuousLinearMap.adjoint (fderiv ℝ P.F xBar)) → v = 0) ∧
         (∀ w, w ∈ VariationalAnalysis.innerLimitingNormalCone P.Y yBar →
           w ∈ Set.range (matrixCLM P.G.transpose) → w = 0) := by rfl
 
 /-- Smoothness and full-row-rank assumption on compact sets `Sx ⊆ dom g` and `Sy ⊆ Y`
-with positive constants `σ, Lf, Lh, LF`: `∇f`, `∇h`, `∇F` are Lipschitz on `Sx`, `Sy`, `Sx`,
-respectively, and `σ_min(G) = (Gᵀ).minSingularValue ≥ σ`. -/
+with positive constants `σ, Lf, Lh, LF`: `f`, `h`, `F` are differentiable on `Sx`, `Sy`, `Sx`,
+with Lipschitz `∇f`, `∇h`, `∇F`, respectively, and `σ_min(G) = (Gᵀ).minSingularValue ≥ σ`. -/
 structure SatisfiesSmoothAssump (Sx : Set (EuclideanSpace ℝ (Fin n)))
     (Sy : Set (EuclideanSpace ℝ (Fin p))) (σ Lf Lh LF : ℝ) : Prop where
   /-- Compactness of `Sx`. -/
@@ -717,6 +731,12 @@ structure SatisfiesSmoothAssump (Sx : Set (EuclideanSpace ℝ (Fin n)))
   Lh_pos : 0 < Lh
   /-- Positivity of `LF`. -/
   LF_pos : 0 < LF
+  /-- Differentiability of `f` on `Sx`. -/
+  diff_f : ∀ x ∈ Sx, DifferentiableAt ℝ P.f x
+  /-- Differentiability of `h` on `Sy`. -/
+  diff_h : ∀ y ∈ Sy, DifferentiableAt ℝ P.h y
+  /-- Differentiability of `F` on `Sx`. -/
+  diff_F : ∀ x ∈ Sx, DifferentiableAt ℝ P.F x
   /-- `Lf`-Lipschitz continuity of `∇f` on `Sx`. -/
   lip_grad_f : ∀ x ∈ Sx, ∀ x' ∈ Sx, ‖gradient P.f x - gradient P.f x'‖ ≤ Lf * ‖x - x'‖
   /-- `Lh`-Lipschitz continuity of `∇h` on `Sy`. -/
@@ -739,7 +759,7 @@ theorem boundedNormalConeBall_def {p : ℕ} (Y : Set (EuclideanSpace ℝ (Fin p)
     boundedNormalConeBall Y r y =
       VariationalAnalysis.innerLimitingNormalCone Y y ∩ Metric.closedBall 0 r := by rfl
 
-@[simp] theorem mem_boundedNormalConeBall_iff {p : ℕ}
+theorem mem_boundedNormalConeBall_iff {p : ℕ}
     {Y : Set (EuclideanSpace ℝ (Fin p))} {r : ℝ} {y w : EuclideanSpace ℝ (Fin p)} :
     w ∈ boundedNormalConeBall Y r y ↔
       w ∈ VariationalAnalysis.innerLimitingNormalCone Y y ∧ ‖w‖ ≤ r := by
@@ -759,7 +779,7 @@ theorem boundedNormalConeManifold_def {p q : ℕ}
     boundedNormalConeManifold H r y =
       ContinuousLinearMap.adjoint (fderiv ℝ H y) '' Metric.closedBall 0 r := by rfl
 
-@[simp] theorem mem_boundedNormalConeManifold_iff {p q : ℕ}
+theorem mem_boundedNormalConeManifold_iff {p q : ℕ}
     {H : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin q)} {r : ℝ}
     {y w : EuclideanSpace ℝ (Fin p)} :
     w ∈ boundedNormalConeManifold H r y ↔
@@ -786,7 +806,7 @@ theorem hasLipschitzNormalCone_def {p : ℕ} (Y : Set (EuclideanSpace ℝ (Fin p
         (∀ y ∈ Y, ∀ y' ∈ Y,
           Metric.hausdorffDist (NBar y) (NBar y') ≤ κ * ‖y - y'‖)) := by rfl
 
-@[simp] theorem hasLipschitzNormalCone_iff {p : ℕ} {Y : Set (EuclideanSpace ℝ (Fin p))}
+theorem hasLipschitzNormalCone_iff {p : ℕ} {Y : Set (EuclideanSpace ℝ (Fin p))}
     {NBar : EuclideanSpace ℝ (Fin p) → Set (EuclideanSpace ℝ (Fin p))} {κ : ℝ} :
     HasLipschitzNormalCone Y NBar κ ↔
       0 < κ ∧
@@ -818,7 +838,7 @@ theorem hasUniformTransversality_def (Sy : Set (EuclideanSpace ℝ (Fin p))) (σ
           ∀ v₂ ∈ VariationalAnalysis.innerLimitingNormalCone P.Y y,
             σ * ‖lam‖ ≤ ‖matrixCLM P.G.transpose lam + (v₁ - v₂)‖) := by rfl
 
-@[simp] theorem hasUniformTransversality_iff {Sy : Set (EuclideanSpace ℝ (Fin p))} {σ : ℝ} :
+theorem hasUniformTransversality_iff {Sy : Set (EuclideanSpace ℝ (Fin p))} {σ : ℝ} :
     P.HasUniformTransversality Sy σ ↔
       0 < σ ∧
         ∀ y ∈ Sy, ∀ lam : EuclideanSpace ℝ (Fin m),

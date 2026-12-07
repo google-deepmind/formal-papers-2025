@@ -1,5 +1,7 @@
 # Computing Polynomial Representation in Subrings of Multivariate Polynomial Rings
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Thi Xuan Vu**, *Computing Polynomial Representation in Subrings of Multivariate Polynomial Rings*, `arXiv:2504.21708v1` (2025).
 
 ## Mathematical Overview

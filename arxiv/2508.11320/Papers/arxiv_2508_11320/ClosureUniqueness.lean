@@ -45,20 +45,19 @@ spaces, the lexicographic `ℝ ×ₗ ℝ` example, uniqueness of `rc`-limits, an
 
 - `AKM_Manuscript.tex` (`arXiv:2508.11320v1`):
   - Section 3, Definition (lines 171–174): `roughClosure`
-  - Section 3, Proposition `\label{sequential topological convergence}` (lines 175–189):
+  - Section 3, Proposition 3.1 (lines 175–189):
     `rough_sequential_imp_seqClosure`, `rough_sequential_imp_sublattice_seqClosure`,
     `roughConverges_topological_iff_posPart_tendsto`,
     `rough_isSequentialConvergence_iff_seqClosure`, `roughConverges_not_eventually_mem_nhds`,
     `rough_subspace_seqClosure_not_imp_isSequentialConvergence`
   - Section 3, Example (lines 192–203): `lexReal_not_roughConverges`,
     `lexReal_roughConverges_not_tendstoDown`
-  - Section 3, Proposition `\label{additive and unique}` (lines 227–237) & Proposition
-    `\label{inequalities}` (lines 240–256): `HasUniqueRoughLimits`,
-    `rough_unique_iff_const_unique`, `rough_unique_tfae`
+  - Section 3, Proposition 3.4 (lines 227–237) & Proposition 3.5 (lines 240–256):
+    `HasUniqueRoughLimits`, `rough_unique_iff_const_unique`, `rough_unique_tfae`
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for Proposition `\ref{sequential topological convergence}`
+See `README.md#formalization-notes` for Proposition 3.1
 (lines 175–189).
 -/
 

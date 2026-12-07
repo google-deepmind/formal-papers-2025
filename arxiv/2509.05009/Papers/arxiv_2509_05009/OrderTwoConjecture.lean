@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ian Orzel, "Computing the Elementary
-   Symmetric Polynomials in Positive Characteristics", arXiv:2509.05009v1,
-   https://arxiv.org/abs/2509.05009v1. Original paper copyright (c) 2025 the author(s), licensed
+   Symmetric Polynomials in Positive Characteristics", arXiv:2509.05009v3,
+   https://arxiv.org/abs/2509.05009v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import TauCeti.RingTheory.MvPolynomial.Symmetric.Elementary
 
 Complete unconditional proof of the repaired Conjecture 2.11 (`orderTwoEsymmDimConjectureRepaired`)
 from Ian Orzel, *"Computing the Elementary Symmetric Polynomials in Positive Characteristics"*
-(`arXiv:2509.05009v1`, `main.tex`, L610–618), together with the full characteristic-free
+(`arXiv:2509.05009v3`, `main.tex`, L610–618), together with the full characteristic-free
 dichotomy `order_two_esp_iff`.
 
 Specifically, over any field `F` of prime characteristic `p` and for any `2 ≤ d ≤ n` with

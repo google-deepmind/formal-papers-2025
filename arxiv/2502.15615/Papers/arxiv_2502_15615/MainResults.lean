@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alisson Tezzin, Bárbara Amaral, Jonte R.
    Hance, "Sufficiency of the counterfactual account of Lüders' rule to rule out ontological
-   models of quantum mechanics", arXiv:2502.15615 (v1), https://arxiv.org/abs/2502.15615v1, DOI:
+   models of quantum mechanics", arXiv:2502.15615 (v3), https://arxiv.org/abs/2502.15615v3, DOI:
    https://doi.org/10.1103/65zd-1lys. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Data.Finset.Sort
 Formalization of Appendix A (`sec:measureTheory`, Theorem `thm:kolmogorov`), Section 6.2
 (`sec:incompatibilityObstructs`, Proposition `prop:impossibility` and Corollary
 `cor:impossibility`), and Appendix B (`Proof of Proposition~\ref{prop:impossibility}`) of Tezzin,
-Amaral, and Hance (*Phys. Rev. A* 112, 052208, `arXiv:2502.15615v1`).
+Amaral, and Hance (*Phys. Rev. A* 112, 052208, `arXiv:2502.15615v3`).
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ Amaral, and Hance (*Phys. Rev. A* 112, 052208, `arXiv:2502.15615v1`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2502.15615v1`):
+- `main.tex` (`arXiv:2502.15615v3`):
   - Appendix A (`thm:kolmogorov`, `eq:kolmogorovViaSet`, `ll. 770–801`):
     `kolmogorov_finite_extension`, `existsUnique_kolmogorov_finite_extension`,
     `kolmogorov_without_distinctness_counterexample`.

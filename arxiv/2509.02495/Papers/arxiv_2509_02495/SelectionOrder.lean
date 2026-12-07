@@ -44,14 +44,14 @@ theorem and applications* (`arXiv:2509.02495v1`).
 
 Source file: `main.tex` (`arXiv:2509.02495v1`):
 
-- Section 3.6 (`main.tex:738`), `\label{SLISTb}` `(Sc)`: `SelSc`, `selSc_stableRevisionOp`.
+- Section 3.6 (`main.tex:738`), `(Sc)`: `SelSc`, `selSc_stableRevisionOp`.
 - Section 4.3 (`main.tex:1032-1117`), Footnote 14 (`main.tex:1084`),
-  `\label{REPSEL}`: `SelDomStrict`, `SelDomWeak`, `SelDomStar`, `notLtOfGe_selDom`, `compA1_selDom`,
+  Theorem 4.4: `SelDomStrict`, `SelDomWeak`, `SelDomStar`, `notLtOfGe_selDom`, `compA1_selDom`,
   `SatisfiesSelScott`, `satisfiesSelScott_stableRevisionOp`, `selM1_of_s1_s2_scott`,
   `selM2_of_s1_s2_scott`, `selM3_of_s1_s2_scott`, `selM4_of_s1_s2_scott`, `selSc_of_s1_s2_scott`,
   `isRegularRepresentableSelection_half_iff`, `selS5_of_s1_s4_scott`,
   `counterexample_s1_s2_scott_not_selS5`.
-- Section 4.7 (`main.tex:1379-1403, 1435`), `\label{TBalanced}`: `occStrictA`, `occWeakA`,
+- Section 4.7 (`main.tex:1379-1403, 1435`), Definition 44: `occStrictA`, `occWeakA`,
   `occStrictB`, `occWeakB`, `IsTBalanced`, `SatisfiesScottT`.
 
 ## Formalization Notes
@@ -62,7 +62,7 @@ Source file: `main.tex` (`arXiv:2509.02495v1`):
   and `(S4)` (`counterexample_s1_s2_scott_not_selS5` on `Fin 5`; `selS5_of_s1_s4_scott`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_02495
 
@@ -76,6 +76,7 @@ variable {Ω : Type*}
 /-- Property `(Sc)`: for any balanced pair of event sequences $A \equiv_0 B$ and state sequence
 $\omega$, if $\omega_i \succ_\sigma A_i$ for every $i \le m$, then $\omega_i \succ_\sigma B_i$ for
 at least one $i \le m$. -/
+@[expose]
 def SelSc (σ : Set Ω → Set Ω) : Prop :=
   ∀ (m : ℕ) (A B : Fin (m + 1) → Set Ω) (ω : Fin (m + 1) → Ω),
     IsBalancedSeq A B → (∀ i : Fin (m + 1), SelStateDom σ (ω i) (A i)) →
@@ -84,7 +85,7 @@ def SelSc (σ : Set Ω → Set Ω) : Prop :=
 lemma selSc_def (σ : Set Ω → Set Ω) :
     SelSc σ = ∀ (m : ℕ) (A B : Fin (m + 1) → Set Ω) (ω : Fin (m + 1) → Ω),
       IsBalancedSeq A B → (∀ i : Fin (m + 1), SelStateDom σ (ω i) (A i)) →
-        ∃ i : Fin (m + 1), SelStateDom σ (ω i) (B i) :=
+        ∃ i : Fin (m + 1), SelStateDom σ (ω i) (B i) := by
   rfl
 
 lemma selSc_iff {σ : Set Ω → Set Ω} :
@@ -114,11 +115,12 @@ theorem selSc_stableRevisionOp [Fintype Ω] {μ : Ω → ℝ} (hμ : IsProbDist 
 
 /-- Set-level strict dominance $A \succ_\sigma B$: $A = \{\omega\}$ for some $\omega \in \Omega$
 with $\omega \succ_\sigma B$. -/
+@[expose]
 def SelDomStrict (σ : Set Ω → Set Ω) (A B : Set Ω) : Prop :=
   ∃ ω : Ω, A = {ω} ∧ SelStateDom σ ω B
 
 lemma selDomStrict_def (σ : Set Ω → Set Ω) (A B : Set Ω) :
-    SelDomStrict σ A B = ∃ ω : Ω, A = {ω} ∧ SelStateDom σ ω B :=
+    SelDomStrict σ A B = ∃ ω : Ω, A = {ω} ∧ SelStateDom σ ω B := by
   rfl
 
 lemma selDomStrict_iff {σ : Set Ω → Set Ω} {A B : Set Ω} :
@@ -133,11 +135,12 @@ lemma selDomStrict_singleton_iff {σ : Set Ω → Set Ω} {ω : Ω} {B : Set Ω}
 
 /-- Set-level weak non-dominance $A \succeq_\sigma B$: $B = \{\omega\}$ for some $\omega \in \Omega$
 such that $\omega \not\succ_\sigma A$. -/
+@[expose]
 def SelDomWeak (σ : Set Ω → Set Ω) (A B : Set Ω) : Prop :=
   ∃ ω : Ω, B = {ω} ∧ ¬ SelStateDom σ ω A
 
 lemma selDomWeak_def (σ : Set Ω → Set Ω) (A B : Set Ω) :
-    SelDomWeak σ A B = ∃ ω : Ω, B = {ω} ∧ ¬ SelStateDom σ ω A :=
+    SelDomWeak σ A B = ∃ ω : Ω, B = {ω} ∧ ¬ SelStateDom σ ω A := by
   rfl
 
 lemma selDomWeak_iff {σ : Set Ω → Set Ω} {A B : Set Ω} :
@@ -152,11 +155,12 @@ lemma selDomWeak_singleton_iff {σ : Set Ω → Set Ω} {A : Set Ω} {ω : Ω} :
 
 /-- Combined selection dominance $A \succcurlyeq^\ast_\sigma B \iff A \succ_\sigma B \lor
 A \succeq_\sigma B$. -/
+@[expose]
 def SelDomStar (σ : Set Ω → Set Ω) (A B : Set Ω) : Prop :=
   SelDomStrict σ A B ∨ SelDomWeak σ A B
 
 lemma selDomStar_def (σ : Set Ω → Set Ω) (A B : Set Ω) :
-    SelDomStar σ A B = (SelDomStrict σ A B ∨ SelDomWeak σ A B) :=
+    SelDomStar σ A B = (SelDomStrict σ A B ∨ SelDomWeak σ A B) := by
   rfl
 
 lemma selDomStar_iff {σ : Set Ω → Set Ω} {A B : Set Ω} :
@@ -192,19 +196,20 @@ theorem compA1_selDom (σ : Set Ω → Set Ω) :
 /-- Scott's balanced cancellation axiom `(Scott)` for $\succcurlyeq^\ast_\sigma$: if $A \equiv_0 B$
 and $A_i \succcurlyeq^\ast_\sigma B_i$ for all $i \le m$, then $B_i \succcurlyeq^\ast_\sigma A_i$
 for all $i \le m$. -/
+@[expose]
 def SatisfiesSelScott (σ : Set Ω → Set Ω) : Prop :=
   SatisfiesJointScott (fun A B ↦ SelDomStar σ B A)
 
 lemma satisfiesSelScott_def (σ : Set Ω → Set Ω) :
-    SatisfiesSelScott σ = SatisfiesJointScott (fun A B ↦ SelDomStar σ B A) :=
+    SatisfiesSelScott σ = SatisfiesJointScott (fun A B ↦ SelDomStar σ B A) := by
   rfl
 
 lemma satisfiesSelScott_iff {σ : Set Ω → Set Ω} :
     SatisfiesSelScott σ ↔
       ∀ (m : ℕ) (A B : Fin (m + 1) → Set Ω),
         IsBalancedSeq A B → (∀ i : Fin (m + 1), SelDomStar σ (A i) (B i)) →
-          ∀ i : Fin (m + 1), SelDomStar σ (B i) (A i) :=
-  Iff.rfl
+          ∀ i : Fin (m + 1), SelDomStar σ (B i) (A i) := by
+  rfl
 
 private lemma eventProb_le_of_selDomStar_half [Fintype Ω] {μ : Ω → ℝ} (hμ : IsProbDist μ)
     {A B : Set Ω} (h : SelDomStar (stableRevisionOp μ (1 / 2)) A B) :
@@ -509,16 +514,18 @@ theorem counterexample_s1_s2_scott_not_selS5 :
 /-! ### Section 4.7 Core Definitions: $(p, q)$-Balanced Sequences and `(Scott[t])` -/
 
 /-- Count of indices $i$ with $\omega \in A_i$ and $A_i \succ_\sigma B_i$. -/
+@[expose]
 noncomputable def occStrictA {n : ℕ} (σ : Set Ω → Set Ω) (A B : Fin n → Set Ω) (ω : Ω) : ℕ := by
   classical exact ∑ i : Fin n, if ω ∈ A i ∧ SelDomStrict σ (A i) (B i) then 1 else 0
 
 lemma occStrictA_def {n : ℕ} (σ : Set Ω → Set Ω) (A B : Fin n → Set Ω) (ω : Ω) :
     occStrictA σ A B ω =
-      by classical exact ∑ i : Fin n, if ω ∈ A i ∧ SelDomStrict σ (A i) (B i) then 1 else 0 :=
+      by classical exact ∑ i : Fin n, if ω ∈ A i ∧ SelDomStrict σ (A i) (B i) then 1 else 0 := by
   rfl
 
 /-- Count of indices $i$ with $\omega \in A_i$, $\neg (A_i \succ_\sigma B_i)$, and
 $A_i \succeq_\sigma B_i$. -/
+@[expose]
 noncomputable def occWeakA {n : ℕ} (σ : Set Ω → Set Ω) (A B : Fin n → Set Ω) (ω : Ω) : ℕ := by
   classical
   exact ∑ i : Fin n,
@@ -528,20 +535,22 @@ lemma occWeakA_def {n : ℕ} (σ : Set Ω → Set Ω) (A B : Fin n → Set Ω) (
     occWeakA σ A B ω = by
       classical
       exact ∑ i : Fin n,
-        if ω ∈ A i ∧ ¬ SelDomStrict σ (A i) (B i) ∧ SelDomWeak σ (A i) (B i) then 1 else 0 :=
+        if ω ∈ A i ∧ ¬ SelDomStrict σ (A i) (B i) ∧ SelDomWeak σ (A i) (B i) then 1 else 0 := by
   rfl
 
 /-- Count of indices $i$ with $\omega \in B_i$ and $A_i \succ_\sigma B_i$. -/
+@[expose]
 noncomputable def occStrictB {n : ℕ} (σ : Set Ω → Set Ω) (A B : Fin n → Set Ω) (ω : Ω) : ℕ := by
   classical exact ∑ i : Fin n, if ω ∈ B i ∧ SelDomStrict σ (A i) (B i) then 1 else 0
 
 lemma occStrictB_def {n : ℕ} (σ : Set Ω → Set Ω) (A B : Fin n → Set Ω) (ω : Ω) :
     occStrictB σ A B ω =
-      by classical exact ∑ i : Fin n, if ω ∈ B i ∧ SelDomStrict σ (A i) (B i) then 1 else 0 :=
+      by classical exact ∑ i : Fin n, if ω ∈ B i ∧ SelDomStrict σ (A i) (B i) then 1 else 0 := by
   rfl
 
 /-- Count of indices $i$ with $\omega \in B_i$, $\neg (A_i \succ_\sigma B_i)$, and
 $A_i \succeq_\sigma B_i$. -/
+@[expose]
 noncomputable def occWeakB {n : ℕ} (σ : Set Ω → Set Ω) (A B : Fin n → Set Ω) (ω : Ω) : ℕ := by
   classical
   exact ∑ i : Fin n,
@@ -551,13 +560,14 @@ lemma occWeakB_def {n : ℕ} (σ : Set Ω → Set Ω) (A B : Fin n → Set Ω) (
     occWeakB σ A B ω = by
       classical
       exact ∑ i : Fin n,
-        if ω ∈ B i ∧ ¬ SelDomStrict σ (A i) (B i) ∧ SelDomWeak σ (A i) (B i) then 1 else 0 :=
+        if ω ∈ B i ∧ ¬ SelDomStrict σ (A i) (B i) ∧ SelDomWeak σ (A i) (B i) then 1 else 0 := by
   rfl
 
 /-- Threshold-adjusted $(p, q)$-balancedness $A \equiv^t_0 B$ for $t = p / (p + q)$: for every
 state $\omega \in \Omega$,
 $q \cdot [\succ, A](\omega) + p \cdot [\succeq, A](\omega) =
 p \cdot [\succ, B](\omega) + q \cdot [\succeq, B](\omega)$. -/
+@[expose]
 def IsTBalanced {n : ℕ} (σ : Set Ω → Set Ω) (p q : ℕ) (A B : Fin n → Set Ω) : Prop :=
   ∀ ω : Ω,
     q * occStrictA σ A B ω + p * occWeakA σ A B ω =
@@ -566,7 +576,7 @@ def IsTBalanced {n : ℕ} (σ : Set Ω → Set Ω) (p q : ℕ) (A B : Fin n → 
 lemma isTBalanced_def {n : ℕ} (σ : Set Ω → Set Ω) (p q : ℕ) (A B : Fin n → Set Ω) :
     IsTBalanced σ p q A B = ∀ ω : Ω,
       q * occStrictA σ A B ω + p * occWeakA σ A B ω =
-        p * occStrictB σ A B ω + q * occWeakB σ A B ω :=
+        p * occStrictB σ A B ω + q * occWeakB σ A B ω := by
   rfl
 
 lemma isTBalanced_iff {n : ℕ} {σ : Set Ω → Set Ω} {p q : ℕ} {A B : Fin n → Set Ω} :
@@ -578,6 +588,7 @@ lemma isTBalanced_iff {n : ℕ} {σ : Set Ω → Set Ω} {p q : ℕ} {A B : Fin 
 /-- The parametric cancellation axiom `(Scott[t])` for ratio representation $t = p / (p + q)$: if
 $A \equiv^t_0 B$ and $A_i \succcurlyeq^\ast_\sigma B_i$ for all $i < m$, then
 $\neg (A_m \succ_\sigma B_m)$. -/
+@[expose]
 def SatisfiesScottT (σ : Set Ω → Set Ω) (p q : ℕ) : Prop :=
   ∀ (m : ℕ) (A B : Fin (m + 1) → Set Ω),
     IsTBalanced σ p q A B →
@@ -588,7 +599,7 @@ lemma satisfiesScottT_def (σ : Set Ω → Set Ω) (p q : ℕ) :
     SatisfiesScottT σ p q = ∀ (m : ℕ) (A B : Fin (m + 1) → Set Ω),
       IsTBalanced σ p q A B →
       (∀ i : Fin (m + 1), i < Fin.last m → SelDomStar σ (A i) (B i)) →
-      ¬ SelDomStrict σ (A (Fin.last m)) (B (Fin.last m)) :=
+      ¬ SelDomStrict σ (A (Fin.last m)) (B (Fin.last m)) := by
   rfl
 
 lemma satisfiesScottT_iff {σ : Set Ω → Set Ω} {p q : ℕ} :

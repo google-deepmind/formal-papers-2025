@@ -1,5 +1,7 @@
 # A Riemannian Viewpoint on the Amari–Čencov $\alpha$-Connections and Proudman–Johnson Equations (`arXiv:2508.00371v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Martin Bauer, Alice Le Brigant, and Cy Maor, *A Riemannian viewpoint on the Amari–Čencov $\alpha$-connections and Proudman–Johnson equations* (`arXiv:2508.00371v1`, `alpha_v2.tex`), proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.
 
 ## Formalization Notes

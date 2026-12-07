@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Dubbs, "Test Set Sizing for the
-   Ridge Regression", arXiv:2504.19231 (v1), https://arxiv.org/abs/2504.19231. Public domain
+   Ridge Regression", arXiv:2504.19231 (v2), https://arxiv.org/abs/2504.19231. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -15,7 +15,7 @@ public import Mathlib.Probability.Independence.Integration
   3) Formalizes the ridge regression train/test split model, residual decomposition, the
   conditional expectation over `(b, ε_train, ε_test)` yielding Eq. (14), and the eight Wishart
   trace expectation identities over `X_test` in Section 3 (`sn-article.tex` lines 247–298) of
-  Alexander Dubbs, *Test Set Sizing for the Ridge Regression* (`arXiv:2504.19231v1`), under
+  Alexander Dubbs, *Test Set Sizing for the Ridge Regression* (`arXiv:2504.19231v2`), under
   standard Lean axioms.
 -/
 @[expose] public section

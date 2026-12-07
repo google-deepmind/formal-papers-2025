@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yanhao Zhang, Zhihan Zhu, Yong Xia,
    "SPP-SBL: Space-Power Prior Sparse Bayesian Learning for Block Sparse Recovery",
-   arXiv:2505.08518 (v1), https://arxiv.org/abs/2505.08518, DOI:
+   arXiv:2505.08518 (v2), https://arxiv.org/abs/2505.08518, DOI:
    https://doi.org/10.1109/TSP.2026.3671631. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -60,7 +60,7 @@ proportionality and normalization-constant analysis.
   `erratum_spp3_not_eq`: Space-Power Prior (Section III.A, Remark 2, `\eqref{spp3}`).
 
 ## Source correspondence
-* `SPP_SBL.tex` (`arXiv:2505.08518v1`):
+* `SPP_SBL.tex` (`arXiv:2505.08518v2`):
   Section II.A–II.B (L156–347, Examples 1–4), Section II.C (L351–389, Remark 1, Fig. 2),
   Section III.A (L396–419, `\eqref{spp1}`–`\eqref{prior_x}`, Remark 2).
 

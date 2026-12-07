@@ -63,7 +63,7 @@ in Corollary 2.5 of Das and Paul (`arXiv:2501.03347`).
   Diestel (1977, *Glasgow Math. J.* 18, 87–91).
 -/
 
-@[expose] public section
+public section
 
 open Bornology Filter MeasureTheory Metric Set TopologicalSpace Topology
 open scoped ENNReal NNReal Pointwise
@@ -79,7 +79,7 @@ variable {X : Type*} [NormedAddCommGroup X] {Ω : Type*} [MeasurableSpace Ω]
 
 /-- The subset $L_p(\Sigma, C) = \{g \in L_p(\Sigma, X) \mid g(t) \in C \text{ a.e.}\}$ for a
 subset $C \subseteq X$. -/
-def bochnerLpSubset (μ : Measure Ω) (p : ℝ≥0∞) (C : Set X) : Set (Lp X p μ) :=
+@[expose] def bochnerLpSubset (μ : Measure Ω) (p : ℝ≥0∞) (C : Set X) : Set (Lp X p μ) :=
   {g : Lp X p μ | ∀ᵐ t ∂μ, g t ∈ C}
 
 @[simp]

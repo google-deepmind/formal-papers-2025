@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Youngjun Song, Youngsik Hwang, Jonghun Lee,
    Heechang Lee, Dong-Young Lim, "DGSAM: Domain Generalization via Individual Sharpness-Aware
-   Minimization", arXiv:2503.23430 (v1), https://arxiv.org/abs/2503.23430. Original paper
+   Minimization", arXiv:2503.23430 (v2), https://arxiv.org/abs/2503.23430. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Analysis.Normed.Group.Basic
 # Domain Generalization and Sharpness-Aware Minimization Definitions
 
 Core mathematical definitions from Song, Hwang, Lee, Lee, and Lim,
-*DGSAM: Domain Generalization via Individual Sharpness-Aware Minimization*, `arXiv:2503.23430v1`:
+*DGSAM: Domain Generalization via Individual Sharpness-Aware Minimization*, `arXiv:2503.23430v2`:
 total and individual source losses, global and individual zeroth-order sharpness, SAM objective,
 divergence uncertainty balls, average worst-case domain risk, and bounded/Lipschitz loss
 assumptions (`Assumption \ref{ass:ell}` and Eq. `\eqref{eq:rho-delta}`).
@@ -51,7 +51,7 @@ assumptions (`Assumption \ref{ass:ell}` and Eq. `\eqref{eq:rho-delta}`).
 ## Source correspondence
 
 Formalizes Sections 2, 3.1, 3.2, and Appendix B.2 (`eq:loss_source`, `eq:sam_objective`,
-`ass:ell`, `eq:rho-delta`) of `arXiv:2503.23430v1`.
+`ass:ell`, `eq:rho-delta`) of `arXiv:2503.23430v2`.
 
 ## Formalization Notes
 
@@ -293,7 +293,7 @@ theorem domainWorstRisk_apply [MeasurableSpace X] (div : Measure X → Measure X
       sSup {r : ℝ | ∃ D ∈ uncertaintyBall div D₀ δ, r = expectedLoss ℓ D θ} := by rfl
 
 /-- Average worst-case domain risk `E(θ; δ) = (1 / S) ∑ i, sup_{D ∈ U_i^δ} L_D(θ)`
-(Section 3.2 of `arXiv:2503.23430v1`). -/
+(Section 3.2 of `arXiv:2503.23430v2`). -/
 def worstCaseRisk [MeasurableSpace X] {S : ℕ} (div : Measure X → Measure X → ℝ≥0∞)
     (ℓ : E → X → ℝ) (src : Fin S → ProbabilityMeasure X) (δ : ℝ) (θ : E) : ℝ :=
   (S : ℝ)⁻¹ * ∑ i : Fin S, domainWorstRisk div ℓ (src i) δ θ

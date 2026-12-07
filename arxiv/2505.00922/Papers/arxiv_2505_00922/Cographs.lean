@@ -4,7 +4,7 @@ Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Nicola Galesi, Tony Huynh, Arnaud Patey,
 Fariba Ranjbar, "Cluster deletion in cographs, permutation graphs, and graphs with bounded
 clique number" ("Cluster deletion and clique partitioning in graphs with bounded clique
-number"), arXiv:2505.00922 (v1), https://arxiv.org/abs/2505.00922.
+number"), arXiv:2505.00922 (v2), https://arxiv.org/abs/2505.00922.
 Original paper copyright (c) 2025 the author(s) (\Copyright{Unknown}), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,7 +24,7 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 Formalization of exact optimality of `Greedy` on finite cographs via majorization, the `4`-vertex
 paw cograph witness, and an `8`-vertex counterexample showing literal maximality (versus greatest
 element) under `CliquePartition.Majorizes` fails in Lemma 4.2, from Galesi, Huynh, Patey, and
-Ranjbar (`arXiv:2505.00922v1`, Sec. 1 & 4). All results use standard Lean axioms.
+Ranjbar (`arXiv:2505.00922v2`, Sec. 1 & 4). All results use standard Lean axioms.
 
 ## Main declarations
 

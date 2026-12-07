@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ezequiel Smucler, Ludovico Lanni, David
    Masip, "A note on the properties of the confidence set for the local average treatment effect
-   obtained by inverting the score test", arXiv:2506.10449, https://arxiv.org/abs/2506.10449.
+   obtained by inverting the score test", arXiv:2506.10449v1, https://arxiv.org/abs/2506.10449v1.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,9 +20,9 @@ import TauCeti.Probability.Distributions.Gaussian.Affine
 # Non-Integrability of the Weak-IV Asymptotic Distribution
 
 This module formalizes the Marsaglia (1965) infinite-mean / non-integrability claim immediately
-following Theorem 2 (`\label{theo:weak_IV}`, `scoreconfidence.tex`,
-line 287) of Ezequiel Smucler, Ludovico Lanni, and David Masip, *"A note on the properties of the
-confidence set for the local average treatment effect obtained by inverting the score test"*
+following Theorem 2 (`scoreconfidence.tex`, line 287) of Ezequiel Smucler, Ludovico Lanni, and David
+Masip, *"A note on the properties of the confidence set for the local average treatment effect
+obtained by inverting the score test"*
 (`arXiv:2506.10449`): under weak-instrument asymptotics, the non-normal limiting distribution of
 $\widehat{\varphi} - \varphi(P_n)$ does not have a finite mean.
 

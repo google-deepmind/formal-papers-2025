@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Edward Berman, Jacob Ginesin, Marco Pacini,
-   Robin Walters, "On Uncertainty Calibration for Equivariant Functions", arXiv:2510.21691 (v1),
+   Robin Walters, "On Uncertainty Calibration for Equivariant Functions", arXiv:2510.21691 (v4),
    https://arxiv.org/abs/2510.21691. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,7 +36,7 @@ This module formalizes exact discrete fiber-independent accuracy and ECE lower b
 repaired continuous coarea and Lipschitz ECE lower bounds on `EuclideanSpace ℝ (Fin d)` via
 `coareaFiberDensity` and `(d - 1)`-dimensional Euclidean Hausdorff fiber mass bounds, and a
 2-dimensional horizontal-reflection counterexample on `EuclideanSpace ℝ (Fin 2)` refuting the
-unadjusted continuous orbit-mass substitutions (`arXiv:2510.21691v1`, Section 4.5), proved under
+unadjusted continuous orbit-mass substitutions (`arXiv:2510.21691v4`, Section 4.5), proved under
 standard Lean axioms.
 
 ## Source correspondence

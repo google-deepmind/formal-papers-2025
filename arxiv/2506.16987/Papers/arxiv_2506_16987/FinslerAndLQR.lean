@@ -46,7 +46,7 @@ stabilisation of falling liquid films* (`arXiv:2506.16987v1`), in Lean with stan
 
 - `sec:restricted_observations` (equations `(4.1)`–`(4.4)`): `SatisfiesStaticOutputFeedback`,
   `SatisfiesCARE`, `lqrGain`, `staticOutputFeedback_id_iff_care`.
-- `sub:observation_and_estimation` (equation `(4.8)`, line 351): `IsStabilizable`,
+- `sub:observation_and_estimation` (equation `(4.10)`, line 351): `IsStabilizable`,
   `IsDetectable`, `isDetectable_iff_isStabilizable_transpose`.
 
 ## Formalization Notes
@@ -539,7 +539,7 @@ theorem IsHurwitz.isStabilizable [Fintype n] [DecidableEq n] [Fintype m]
   ⟨0, by simpa using hA⟩
 
 /-- A pair `(A, C)` is **detectable** if there exists an observer gain `L : Matrix n p ℝ` such that
-`A - L * C` is Hurwitz (`IsHurwitz (A - L * C)`), matching equation `(4.8)` in Section 4.1. -/
+`A - L * C` is Hurwitz (`IsHurwitz (A - L * C)`), matching equation `(4.10)` in Section 4.1. -/
 def IsDetectable [Fintype n] [DecidableEq n] [Fintype p]
     (A : Matrix n n ℝ) (C : Matrix p n ℝ) : Prop :=
   ∃ L : Matrix n p ℝ, IsHurwitz (A - L * C)

@@ -58,7 +58,7 @@ Ruzsa's limit and realization theorem and its dyadic-block pigeonhole proof).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_03650
 
@@ -71,7 +71,7 @@ noncomputable def forbidDensityLimsup (X : Set ℤ) : ℝ :=
 /-- Definitional unfolding of `forbidDensityLimsup`. -/
 theorem forbidDensityLimsup_def (X : Set ℤ) :
     forbidDensityLimsup X =
-      Filter.limsup (fun N : ℕ ↦ (forbidDiffMax X N : ℝ) / (N : ℝ)) Filter.atTop :=
+      Filter.limsup (fun N : ℕ ↦ (forbidDiffMax X N : ℝ) / (N : ℝ)) Filter.atTop := by
   rfl
 
 private lemma forbidDiffMax_div_nonneg (X : Set ℤ) (N : ℕ) :
@@ -328,7 +328,7 @@ theorem goodDyadic_def (X : Set ℤ) (δ : ℝ) (j : ℕ) :
     goodDyadic X δ j =
       @Finset.filter (Finset ℕ)
         (fun B ↦ IsDiffFreeFinset X B ∧ δ * (2 ^ j : ℝ) ≤ (B.card : ℝ))
-        (Classical.decPred _) (Finset.Icc 1 (2 ^ j)).powerset :=
+        (Classical.decPred _) (Finset.Icc 1 (2 ^ j)).powerset := by
   rfl
 
 /-- Membership characterization for `goodDyadic`. -/
@@ -431,7 +431,7 @@ theorem extendsTo_def (X : Set ℤ) (δ : ℝ) (j k : ℕ) (B : Finset ℕ) :
         (∀ m, j ≤ m → m ≤ k → chain m ∈ goodDyadic X δ m) ∧
         (∀ m, j ≤ m → m < k →
           chain m = (chain (m + 1)).filter (· ≤ 2 ^ m) ∨
-            chain m = ((chain (m + 1)).filter (2 ^ m < ·)).image (· - 2 ^ m))) :=
+            chain m = ((chain (m + 1)).filter (2 ^ m < ·)).image (· - 2 ^ m))) := by
   rfl
 
 private lemma ExtendsTo.mono_right {X : Set ℤ} {δ : ℝ} {j m k : ℕ} {B : Finset ℕ}

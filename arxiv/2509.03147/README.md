@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2509.03147` — *Colored base-3 partitions, sequences of polynomials, and perfect numbers*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Karl Dilcher and Larry Ericksen, *Colored base-3 partitions, sequences of polynomials, and perfect numbers* ([arXiv:2509.03147](https://arxiv.org/abs/2509.03147), 2025-09-03)
 - **Umbrella module**: `Papers/arxiv_2509_03147.lean` (`Papers.arxiv_2509_03147`)
 - **Supporting libraries**: `Mathlib`, `TauCeti`, and reusable modules in `PaperLib` (`Combinatorics.Enumerative.ColoredPartition`, `Algebra.LinearRecurrence.Horadam`, `Algebra.Polynomial.{ReciprocalSeries,SelfReciprocal}`, `NumberTheory.Mersenne.EuclidEuler`)
@@ -64,7 +66,7 @@ During the formalization of Karl Dilcher and Larry Ericksen, *Colored base-3 par
 
 - **Title**: *Colored base-3 partitions, sequences of polynomials, and perfect numbers*
 - **Author(s)**: Karl Dilcher, Larry Ericksen
-- **Source**: [https://arxiv.org/abs/2509.03147](https://arxiv.org/abs/2509.03147) (`arXiv:2509.03147`, 2025-09-03; compiled LaTeX source staged at `perfect7.tex`)
+- **Source**: [https://arxiv.org/abs/2509.03147](https://arxiv.org/abs/2509.03147) (`arXiv:2509.03147v1`, 2025-09-03; compiled LaTeX source staged at `perfect7.tex`)
 - **Copyright**: Copyright © 2025 Karl Dilcher, Larry Ericksen (retained by the original authors under CC BY 4.0).
 - **Source Paper License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) ([legal code](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original preprint is provided under CC BY 4.0 subject to its disclaimer of warranties and limitation of liability (Section 5 of [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode)).

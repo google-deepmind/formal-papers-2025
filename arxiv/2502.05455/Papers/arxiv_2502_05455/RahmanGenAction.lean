@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryu Sasaki, "Exactly solvable
-   multicomponent spinless fermions", arXiv:2502.05455 (v1), https://arxiv.org/abs/2502.05455v1.
+   multicomponent spinless fermions", arXiv:2502.05455 (v2), https://arxiv.org/abs/2502.05455v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Analysis.Real.Sqrt
 # Symmetric Rahman Hamiltonians and Generating-Function Left Eigenvector Action
 
 Formalizes the shared Hamiltonian and generating-function action lemmas for Type (1) and Type (2)
-Rahman Markov chains from Section 4 of `arXiv:2502.05455v1`:
+Rahman Markov chains from Section 4 of `arXiv:2502.05455v2`:
 - Symmetric Hamiltonian `rahmanHamiltonian`, symmetry from reversibility, and lifting of left
   eigenvectors to orthonormal eigenfunctions `finiteOrthonormalPhi`,
 - Generating-function kernel actions `rahmanKernel1_genPoly_sum` and `rahmanKernel2_genPoly_sum`,
@@ -27,7 +27,7 @@ Rahman Markov chains from Section 4 of `arXiv:2502.05455v1`:
 
 ## Source correspondence
 
-Formalizes Section 4 (`main.tex:638-659, 670-675, 720-725`) of `arXiv:2502.05455v1`.
+Formalizes Section 4 (`main.tex:638-659, 670-675, 720-725`) of `arXiv:2502.05455v2`.
 -/
 
 namespace Papers.arxiv_2502_05455

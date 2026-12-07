@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ezequiel Smucler, Ludovico Lanni, David
    Masip, "A note on the properties of the confidence set for the local average treatment effect
-   obtained by inverting the score test", arXiv:2506.10449, https://arxiv.org/abs/2506.10449.
+   obtained by inverting the score test", arXiv:2506.10449v1, https://arxiv.org/abs/2506.10449v1.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ probability and stochastic boundedness:
 
 * Doubly robust machine learning (DRML) point estimator `drmlEst` ($\widehat{\varphi}$, line 169),
   asymptotic variance estimator `drmlVarEst` ($\widehat{\sigma}^2$, line 191), true nonparametric
-  asymptotic variance `asympVar` ($\sigma^2_P$, Equation `\eqref{eq:def_sigmap}`), and Wald
+  asymptotic variance `asympVar` ($\sigma^2_P$, Equation (11), line 445), and Wald
   confidence interval `waldInterval` ($W_n$, line 201).
 * Convergence in probability to zero `TendstoInProb` ($V_n = o_{P_n}(1)$, line 194) and
   stochastic boundedness `IsBigOProb` ($V_n = O_{P_n}(1)$), with algebraic closure under sums,
@@ -46,14 +46,14 @@ probability and stochastic boundedness:
   * Line 191 ($\widehat{\sigma}^2$): `drmlVarEst`.
   * Line 194 ($V_n = o_P(1)$): `TendstoInProb`, `IsBigOProb`.
   * Line 201 ($W_n$): `waldInterval`, `diam_waldInterval_eq`.
-  * Eq. `\eqref{eq:def_sigmap}` (line 445): `asympVar`, `asympVar_eq_div`.
+  * Equation (11) (line 445): `asympVar`, `asympVar_eq_div`.
 
 ## Formalization Notes
 
 None in the definitions of Section 4.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped BigOperators ENNReal NNReal Topology
@@ -73,7 +73,7 @@ noncomputable def drmlEst {𝒳 : Type*} (n : ℕ) (O : Fin n → Obs 𝒳)
 
 /-- Definitional equality for `drmlEst`. -/
 theorem drmlEst_def {𝒳 : Type*} (n : ℕ) (O : Fin n → Obs 𝒳) (m r g : Bool → 𝒳 → ℝ) :
-    drmlEst n O m r g = empiricalMean n O (psiB m g) / empiricalMean n O (psiA m r) := rfl
+    drmlEst n O m r g = empiricalMean n O (psiB m g) / empiricalMean n O (psiA m r) := by rfl
 
 /-- DRML asymptotic variance estimator
 $\widehat{\sigma}^2 =
@@ -88,7 +88,7 @@ noncomputable def drmlVarEst {𝒳 : Type*} (n : ℕ) (O : Fin n → Obs 𝒳)
 theorem drmlVarEst_def {𝒳 : Type*} (n : ℕ) (O : Fin n → Obs 𝒳) (m r g : Bool → 𝒳 → ℝ) :
     drmlVarEst n O m r g =
       empiricalMean n O (fun o ↦ (psiB m g o - drmlEst n O m r g * psiA m r o) ^ 2) /
-        (empiricalMean n O (psiA m r)) ^ 2 := rfl
+        (empiricalMean n O (psiA m r)) ^ 2 := by rfl
 
 /-- Nonnegativity of `drmlVarEst`. -/
 theorem drmlVarEst_nonneg {𝒳 : Type*} (n : ℕ) (O : Fin n → Obs 𝒳) (m r g : Bool → 𝒳 → ℝ) :
@@ -99,7 +99,7 @@ theorem drmlVarEst_nonneg {𝒳 : Type*} (n : ℕ) (O : Fin n → Obs 𝒳) (m r
     (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
 
 /-- Asymptotic variance $\sigma^2_P = \int (\varphi^1_P(o))^2\, dP$ of the nonparametric influence
-function (Equation `\eqref{eq:def_sigmap}`). -/
+function (Equation (11), line 445). -/
 noncomputable def asympVar {𝒳 : Type*} [MeasurableSpace 𝒳] (P : Measure (Obs 𝒳))
     (m r g : Bool → 𝒳 → ℝ) : ℝ :=
   ∫ o, (nonparamInfluenceFn P m r g o) ^ 2 ∂P
@@ -107,7 +107,7 @@ noncomputable def asympVar {𝒳 : Type*} [MeasurableSpace 𝒳] (P : Measure (O
 /-- Definitional equality for `asympVar`. -/
 theorem asympVar_def {𝒳 : Type*} [MeasurableSpace 𝒳] (P : Measure (Obs 𝒳))
     (m r g : Bool → 𝒳 → ℝ) :
-    asympVar P m r g = ∫ o, (nonparamInfluenceFn P m r g o) ^ 2 ∂P := rfl
+    asympVar P m r g = ∫ o, (nonparamInfluenceFn P m r g o) ^ 2 ∂P := by rfl
 
 /-- Nonnegativity of `asympVar`. -/
 theorem asympVar_nonneg {𝒳 : Type*} [MeasurableSpace 𝒳] (P : Measure (Obs 𝒳))
@@ -117,10 +117,11 @@ theorem asympVar_nonneg {𝒳 : Type*} [MeasurableSpace 𝒳] (P : Measure (Obs 
 
 /-- Ratio formula
 $\sigma^2_P = \frac{E_P\{\psi_{b,\eta_P} - \varphi(P)\psi_{a,\eta_P}\}^2}{E_P^2\psi_{a,\eta_P}}$
-from Equation `\eqref{eq:def_sigmap}`. -/
+from Equation (11) (line 445). -/
 theorem asympVar_eq_div {𝒳 : Type*} [MeasurableSpace 𝒳] {P : Measure (Obs 𝒳)}
     [IsProbabilityMeasure P] {m r g : Bool → 𝒳 → ℝ} {c_m : ℝ}
-    (hnuis : IsTrueNuisance P m r g) (hc_pos : 0 < c_m) (hm_pos : ∀ z x, c_m ≤ m z x)
+    (hnuis : IsTrueNuisance P m r g) (hc_pos : 0 < c_m)
+    (hm_pos : ∀ z, ∀ᵐ o ∂P, c_m ≤ m z (covariate o))
     (hr_int : ∀ z, Integrable (fun o : Obs 𝒳 ↦ r z (covariate o)) P) :
     asympVar P m r g =
       (∫ o, (psiB m g o - lateFunctional P r g * psiA m r o) ^ 2 ∂P) /
@@ -145,10 +146,10 @@ theorem waldInterval_def {𝒳 : Type*} (n : ℕ) (O : Fin n → Obs 𝒳)
     waldInterval n O m r g z =
       Set.Icc
         (drmlEst n O m r g - z * (Real.sqrt (drmlVarEst n O m r g) / Real.sqrt n))
-        (drmlEst n O m r g + z * (Real.sqrt (drmlVarEst n O m r g) / Real.sqrt n)) := rfl
+        (drmlEst n O m r g + z * (Real.sqrt (drmlVarEst n O m r g) / Real.sqrt n)) := by rfl
 
 /-- Membership characterization for `waldInterval`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_waldInterval_iff {𝒳 : Type*} {n : ℕ} {O : Fin n → Obs 𝒳}
     {m r g : Bool → 𝒳 → ℝ} {z θ : ℝ} :
     θ ∈ waldInterval n O m r g z ↔
@@ -176,14 +177,14 @@ def TendstoInProb {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
 theorem tendstoInProb_def {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
     (P : (n : ℕ) → Measure (Ω n)) (V : (n : ℕ) → Ω n → ℝ) :
     TendstoInProb P V =
-      ∀ ε > 0, Tendsto (fun n ↦ (P n).real {ω | ε < |V n ω|}) atTop (𝓝 0) := rfl
+      ∀ ε > 0, Tendsto (fun n ↦ (P n).real {ω | ε < |V n ω|}) atTop (𝓝 0) := by rfl
 
 /-- Characterization of `TendstoInProb`. -/
-@[simp, grind =]
+@[grind =]
 theorem tendstoInProb_iff {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
     {P : (n : ℕ) → Measure (Ω n)} {V : (n : ℕ) → Ω n → ℝ} :
     TendstoInProb P V ↔
-      ∀ ε > 0, Tendsto (fun n ↦ (P n).real {ω | ε < |V n ω|}) atTop (𝓝 0) := Iff.rfl
+      ∀ ε > 0, Tendsto (fun n ↦ (P n).real {ω | ε < |V n ω|}) atTop (𝓝 0) := by exact Iff.rfl
 
 /-- Stochastic boundedness ($V_n = O_{P_n}(1)$): defined via `ProbabilityTheory.IsBigOProb` against
 the constant sequence `1`. -/
@@ -194,10 +195,10 @@ abbrev IsBigOProb {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
 /-- Definitional equality for `IsBigOProb`. -/
 theorem isBigOProb_def {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
     (P : (n : ℕ) → Measure (Ω n)) (V : (n : ℕ) → Ω n → ℝ) :
-    IsBigOProb P V = ProbabilityTheory.IsBigOProb P V (fun _ _ ↦ 1) := rfl
+    IsBigOProb P V = ProbabilityTheory.IsBigOProb P V (fun _ _ ↦ 1) := by rfl
 
 /-- Characterization of `IsBigOProb`. -/
-@[simp, grind =]
+@[grind =]
 theorem isBigOProb_iff {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
     {P : (n : ℕ) → Measure (Ω n)} {V : (n : ℕ) → Ω n → ℝ} :
     IsBigOProb P V ↔

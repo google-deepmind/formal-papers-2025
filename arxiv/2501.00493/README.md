@@ -1,5 +1,7 @@
 # Complexity of Nonassociative Lambek Calculus with Classical Logic
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), this package formalizes Paweł Płaczek, *"Complexity of Nonassociative Lambek Calculus with classical logic"* (`arXiv:2501.00493v1`, submitted 2024-12-31; EPTCS 415, 2024, pp. 150–164; DOI `10.4204/EPTCS.415.15`), in Lean 4 (`v4.36.0`). All definitions, intermediate lemmas, and headline theorems of Sections 1–4 of `example.tex` are proved without `sorry` or custom axioms, connecting order-filter separation (`Mathlib.Order.PFilter`, `Mathlib.Order.PrimeIdeal`), nonassociative residuated algebra and residuated frame representation (`PaperLib`), and multi-tape Turing-machine exponential-time complexity (`CslibFrontier`).
 
 ## Source & Attribution

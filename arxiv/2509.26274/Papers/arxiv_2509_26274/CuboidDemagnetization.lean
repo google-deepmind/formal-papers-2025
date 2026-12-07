@@ -29,7 +29,7 @@ energy, single-cuboid demagnetizing factors, universal trace and cube identities
 `app:cuboids_classical`, lines 1335–1420), and planar periodic cube-array demagnetization
 asymptotics (Section 3.2, lines 653–707) from Andreas A. Buchheit, Jonathan K. Busse,
 Torsten Keßler, and Filipp N. Rybakov, *Zeta expansion for long-range interactions under periodic
-boundary conditions with applications to micromagnetics* (`arXiv:2509.26274v1`).
+boundary conditions with applications to micromagnetics* (`arXiv:2509.26274v3`).
 
 ## Main declarations
 
@@ -75,7 +75,7 @@ boundary conditions with applications to micromagnetics* (`arXiv:2509.26274v1`).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2509.26274v1`):
+Corresponds to `main.tex` (`arXiv:2509.26274v3`):
 - Section 3.2 (lines 653–707): `tendsto_demagFactorZBoxPartial_one`, `demagFactorZAsym`,
   `squareLatticeZetaOrigin_three_eq`, `demagOctupoleAlpha`, `demagOctupoleAlpha_pos`.
 - Appendix A (`app:cuboids_classical`, lines 1335–1420): `demagInteractionMatrix`,

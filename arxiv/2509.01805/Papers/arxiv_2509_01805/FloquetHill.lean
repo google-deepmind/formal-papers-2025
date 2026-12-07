@@ -13,7 +13,7 @@ module
 
 public import Papers.arxiv_2509_01805.Pendulum
 public import Papers.arxiv_2509_01805.Winkler
-public import Papers.arxiv_2509_01805.BlochStrip
+import Papers.arxiv_2509_01805.BlochStrip
 
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
@@ -57,8 +57,9 @@ modulated Winkler foundation of `arXiv:2509.01805` under standard Lean axioms:
 * `pendulum_ivp_unbounded_of_re_pos`, `isNondimWinklerSol_linear_comb`,
   `winkler_bvp_bounded_despite_unstable_mode`,
   `winkler_unmod_critical_bounded_vs_subcritical_unbounded`
-* `source_erratum_hill_h0_order`, `source_erratum_hill_hNeg1_index`,
-  `source_erratum_hill_diag_missing_I`, `source_erratum_pendulum_rational_subharmonic`
+* `hillApply_five_modes_zero`, `hillApply_five_modes_neg_one`, `source_erratum_hill_h0_order`,
+  `source_erratum_hill_hNeg1_index`, `source_erratum_hill_diag_missing_I`,
+  `source_erratum_pendulum_rational_subharmonic`
 
 ## Source correspondence
 
@@ -73,7 +74,7 @@ modulated Winkler foundation of `arXiv:2509.01805` under standard Lean axioms:
    `Im(s) / Ω̄ = 1 / 3` is `3T̄`-periodic (`source_erratum_pendulum_rational_subharmonic`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Matrix Real Topology
@@ -109,6 +110,7 @@ theorem hasDerivAt_floquetSeries_pendulum_iff_hillApply {p : InvertedPendulum}
     ODE.hasDerivAt_re_realMatrix (by simpa [pendulumJ_eq_hillFourierEval] using hode τ)⟩
 
 /-- Finite `2(2M + 1) × 2(2M + 1)` Hill truncation matrix for the inverted pendulum. -/
+@[expose]
 noncomputable def pendulumHillMatrix (p : InvertedPendulum) (M : ℕ) :
     Matrix (Fin (2 * M + 1) × Fin 2) (Fin (2 * M + 1) × Fin 2) ℂ :=
   ODE.hillTruncMatrix M {-1, 0, 1} (pendulumJMode p) p.omegaBar
@@ -136,6 +138,7 @@ theorem pendulum_hillMatrix_card (M : ℕ) :
 theorem pendulum_hillMatrix_card_nine : Fintype.card (Fin (2 * 9 + 1) × Fin 2) = 38 := by decide
 
 /-- Finite `4(2M + 1) × 4(2M + 1)` Hill truncation matrix for the modulated Winkler beam. -/
+@[expose]
 noncomputable def winklerHillMatrix (b : WinklerBeam) (M : ℕ) :
     Matrix (Fin (2 * M + 1) × Fin 4) (Fin (2 * M + 1) × Fin 4) ℂ :=
   ODE.hillTruncMatrix M {-1, 0, 1} (winklerJMode b) b.omegaBar
@@ -942,23 +945,30 @@ theorem source_erratum_hill_diag_missing_I {n : Type*} [DecidableEq n] [Nonempty
   exact hΩ (by linarith)
 
 /-- **Source erratum witness (rational subharmonic periodicity inside `(0, 0.5)`).** At
-`p := { M := 1, L := 1, k := 2, c := 0, g := 1, A := 0, Ω := 3 }` and `s = i`,
-`s.im / p.omegaBar = 1 / 3 ∈ (0, 1 / 2)`, yet `Real.cos` is a nontrivial `3 * p.drivingPeriod`-
-periodic `IsNondimPendulumSol p` (neither `T̄`-periodic nor `2T̄`-periodic). -/
+`p := { M := 1, L := 1, k := 2, c := 0, g := 1, A := 0, Ω := 3 }`, `s = i`, and
+`r _ = ![1, i]`, `(s, r)` is a `p.drivingPeriod`-periodic Floquet mode of `pendulumJ p` in the
+first Brillouin zone with `s.im / p.omegaBar = 1 / 3 ∈ (0, 1 / 2)` and real first coordinate
+`Real.cos`, which is a nontrivial `3 * p.drivingPeriod`-periodic `IsNondimPendulumSol p` (neither
+`T̄`-periodic nor `2T̄`-periodic). -/
 theorem source_erratum_pendulum_rational_subharmonic :
     let p : InvertedPendulum := { M := 1, L := 1, k := 2, c := 0, g := 1, A := 0, Ω := 3 }
     let s : ℂ := Complex.I
+    let r : ℝ → Fin 2 → ℂ := fun _ ↦ ![1, Complex.I]
     p.IsPhysical ∧ p.cBar = 0 ∧ p.aBar = 0 ∧ p.omegaBar = 3 ∧
       p.drivingPeriod = 2 * Real.pi / 3 ∧
       ODE.IsInFirstBrillouinWindow p.omegaBar 0 s ∧
       s.im / p.omegaBar = 1 / 3 ∧
       s.im / p.omegaBar ∈ Set.Ioo (0 : ℝ) (1 / 2) ∧
       s.im / p.omegaBar ∉ ({0, 1 / 2} : Set ℝ) ∧
+      Function.Periodic r p.drivingPeriod ∧ r ≠ 0 ∧
+      (∀ τ, HasDerivAt (ODE.floquetMode s r)
+        ((pendulumJ p τ).map Complex.ofReal *ᵥ ODE.floquetMode s r τ) τ) ∧
+      (fun τ ↦ (ODE.floquetMode s r τ 0).re) = Real.cos ∧
       IsNondimPendulumSol p Real.cos ∧ Real.cos ≠ 0 ∧
       Function.Periodic Real.cos (3 * p.drivingPeriod) ∧ Function.IsPosPeriodic Real.cos ∧
       ¬ Function.Periodic Real.cos p.drivingPeriod ∧
       ¬ Function.Periodic Real.cos (2 * p.drivingPeriod) := by
-  intro p s
+  intro p s r
   have hphys : p.IsPhysical := by rw [InvertedPendulum.isPhysical_iff]; norm_num [p]
   have hω0 : p.omega0 = 1 := by rw [InvertedPendulum.omega0_def]; norm_num [p]
   have hcBar : p.cBar = 0 := by rw [InvertedPendulum.cBar_def, hω0]; norm_num [p]
@@ -968,6 +978,20 @@ theorem source_erratum_pendulum_rational_subharmonic :
   have hwin : ODE.IsInFirstBrillouinWindow p.omegaBar 0 s := by
     rw [ODE.isInFirstBrillouinWindow_iff, hωBar]; norm_num [s]
   have hratio : s.im / p.omegaBar = 1 / 3 := by rw [hωBar]; norm_num [s]
+  have hr_per : Function.Periodic r p.drivingPeriod := fun _ ↦ rfl
+  have hr_ne : r ≠ 0 := fun h ↦ by simpa [r] using congrFun (congrFun h 0) 0
+  have hode : ∀ τ, HasDerivAt (ODE.floquetMode s r)
+      ((pendulumJ p τ).map Complex.ofReal *ᵥ ODE.floquetMode s r τ) τ := by
+    rw [ODE.hasDerivAt_floquetMode_iff]
+    intro τ
+    refine (hasDerivAt_const τ ![1, Complex.I]).congr_deriv ?_
+    ext i
+    fin_cases i <;>
+      simp [Matrix.mulVec, dotProduct, pendulumJ_eq, haBar, hcBar, s, r]
+  have hre_cos : (fun τ ↦ (ODE.floquetMode s r τ 0).re) = Real.cos := by
+    ext τ
+    simp [ODE.floquetMode_apply, s, r, mul_comm Complex.I (τ : ℂ), Complex.exp_mul_I,
+      Complex.cos_ofReal_re]
   have hsol : IsNondimPendulumSol p Real.cos := by
     rw [isNondimPendulumSol_iff]; refine ⟨Real.contDiff_cos, fun τ ↦ ?_⟩
     have hcos2 : iteratedDeriv 2 Real.cos τ = -Real.cos τ := by simp
@@ -986,8 +1010,8 @@ theorem source_erratum_pendulum_rational_subharmonic :
     rw [zero_add, Real.cos_zero, hT, show 2 * (2 * Real.pi / 3) = Real.pi / 3 + Real.pi by ring,
       Real.cos_add_pi, Real.cos_pi_div_three] at h0
     norm_num at h0
-  refine ⟨hphys, hcBar, haBar, hωBar, hT, hwin, hratio, ?_, ?_, hsol,
-    fun h ↦ by simpa using congrFun h 0, hper3, hposper, hnot1, hnot2⟩
+  refine ⟨hphys, hcBar, haBar, hωBar, hT, hwin, hratio, ?_, ?_, hr_per, hr_ne, hode, hre_cos,
+    hsol, fun h ↦ by simpa using congrFun h 0, hper3, hposper, hnot1, hnot2⟩
   · rw [hratio]; exact ⟨by norm_num, by norm_num⟩
   · rw [hratio]; simp only [Set.mem_insert_iff, Set.mem_singleton_iff]; norm_num
 

@@ -17,11 +17,11 @@ public import Papers.arxiv_2507_03481.ChannelDefs
 import Mathlib.Analysis.Convex.SpecificFunctions.Pow
 
 /-!
-# Poltyrev Type-Class Bound and Type-by-Type JSCC Expurgation (`arXiv:2507.03481v1`)
+# Poltyrev Type-Class Bound and Type-by-Type JSCC Expurgation (`arXiv:2507.03481v3`)
 
 Finite-blocklength and asymptotic type-by-type expurgation bounds for joint source-channel coding
 (JSCC), metric decoding error decomposition, and Poltyrev's uniform type-class expectation bounds
-for Moeini and Guillén i Fàbregas (`arXiv:2507.03481v1`, Sections II–V):
+for Moeini and Guillén i Fàbregas (`arXiv:2507.03481v3`, Sections II–V):
 
 - `bhattacharyyaCoeff_dmcExtend`, `bhattacharyyaCoeff_dmcExtend_rpow`: product factorization of
   the Bhattacharyya coefficient on a discrete memoryless channel extension.

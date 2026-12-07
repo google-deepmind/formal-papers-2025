@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tamara Broderick, Ali Jadbabaie, Vanessa
    Lin, Manuel Quintero, Arnab Sarker, Sean R. Sinclair, "Network and Risk Analysis of Surety
-   Bonds", arXiv:2511.05691 (v1), https://arxiv.org/abs/2511.05691. Original paper copyright (c)
+   Bonds", arXiv:2511.05691 (v2), https://arxiv.org/abs/2511.05691. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Papers.arxiv_2511_05691.DagLayers
 
 This module formalizes the five-organization contracting network example and concrete
 intended-domain witnesses illustrating joint satisfiability and hypothesis sharpness in
-`arXiv:2511.05691v1`:
+`arXiv:2511.05691v2`:
 
 1. **Five-organization network (`ExampleNode`, `exampleContractAmount`, `exampleNetwork`)**:
    raw contract amounts, incoming share normalizations, node roles, acyclicity, path depth `2`,

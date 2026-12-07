@@ -40,7 +40,7 @@ This module develops the finite controlled-generator flow closure `InGenFlowC1Cl
 joint smoothness and 1-jet Taylor estimates of autonomous flows on $\mathbb{T}$, and the 1-jet
 Lie-Trotter and group-commutator flow product convergence formulas for Eugenio Pozzoli and
 Alessandro Scagliotti, *Approximation of diffeomorphisms for quantum state transfers*
-(`arXiv:2503.14450`).
+(`arXiv:2503.14450v3`).
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ Alessandro Scagliotti, *Approximation of diffeomorphisms for quantum state trans
 
 ## Source correspondence
 
-* `main.tex`, Section 2 (`\label{sec:diffeo_ctrl}`, lines 243–274).
+* `main.tex`, Section 2 (lines 269–294).
 -/
 
 public section

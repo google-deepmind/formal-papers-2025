@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Steffen Schotthöfer, H. Lexie Yang, Stefan
    Schnake, "Dynamical Low-Rank Compression of Neural Networks with Robustness under Adversarial
-   Attacks", arXiv:2505.08022 (v1), https://arxiv.org/abs/2505.08022. Original paper copyright
+   Attacks", arXiv:2505.08022 (v3), https://arxiv.org/abs/2505.08022. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.NormNum
 # Intended-Domain Non-Vacuity Benchmarks and Source Discrepancy Counterexamples
 
 This module verifies that the main definitions, propositions, algorithmic constructions, and 2D
-convolutional Tucker factorizations of Schotthöfer, Yang, and Schnake (`arXiv:2505.08022v1`) are
+convolutional Tucker factorizations of Schotthöfer, Yang, and Schnake (`arXiv:2505.08022v3`) are
 jointly inhabited on concrete non-degenerate matrices, smooth trajectories on the differentiable
 locus $\mathcal{R}(S(\tau)) > 0$, and 4-way convolutional tensors, and compiles sharp
 counterexamples on canonical `Matrix` / `EuclideanSpace` carriers for the five statement
@@ -67,7 +67,7 @@ discrepancies documented in `README.md#formalization-notes`.
 
 ## Source correspondence
 
-- `output.tex` (`arXiv:2505.08022v1`):
+- `output.tex` (`arXiv:2505.08022v3`):
   - Section 2 (`\label{sensitivity}`), Section 4 (`\label{prop:grad_regularizer}`,
     `\label{prop:regularizer_bnd}`, `\label{prop:stability_estimate}`), Section 5
     (`\label{sec:robustdlrt}`), Section 5.1 (`\label{sec_tensor_extension}`), and Appendix C

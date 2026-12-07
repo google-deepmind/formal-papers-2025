@@ -1,5 +1,7 @@
 # Exact Sequence Interpolation with Transformers (`arXiv:2502.02270v4`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Exact Sequence Interpolation with Transformers* by Albert Alcalde,
 Giovanni Fantuzzi, and Enrique Zuazua (`arXiv:2502.02270v4`; author accepted manuscript in
 *Math. Found. Mach. Learn.* 2, 2 (2026)).

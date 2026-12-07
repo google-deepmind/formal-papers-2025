@@ -1,10 +1,12 @@
-# Localization: A Framework to Generalize Extremal Graph Problems (`arXiv:2508.20946v2`)
+# Localization: A Framework to Generalize Extremal Graph Problems (`arXiv:2508.20946v4`)
 
-Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of Rajat Adak and L. Sunil Chandran, *Localization: A Framework to Generalize Extremal Graph Problems* (`arXiv:2508.20946v2`, 2025; revised 2026-03-10).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of Rajat Adak and L. Sunil Chandran, *Localization: A Framework to Generalize Extremal Graph Problems* (`arXiv:2508.20946v4`, 2025; revised 2026-03-10).
 
 ## Formalization Notes
 
-The notes below record boundary-case and equality-characterization discrepancies identified during the formalization of Rajat Adak and L. Sunil Chandran, *Localization: A Framework to Generalize Extremal Graph Problems* (`arXiv:2508.20946v2`, compiled `main.tex`). Every numbered discrepancy item in Sections 1–4 is paired with a machine-checked counterexample in `Papers.arxiv_2508_20946`, followed in Section 5 by brief notation and nonzero-denominator conventions.
+The notes below record boundary-case and equality-characterization discrepancies identified during the formalization of Rajat Adak and L. Sunil Chandran, *Localization: A Framework to Generalize Extremal Graph Problems* (`arXiv:2508.20946v4`, compiled `main.tex`). Every numbered discrepancy item in Sections 1–4 is paired with a machine-checked counterexample in `Papers.arxiv_2508_20946`, followed in Section 5 by brief notation and nonzero-denominator conventions.
 
 ### 1. Localized Planar Girth Theorem (Theorem 7, Section 2 & Section 3.1)
 
@@ -66,7 +68,7 @@ The notes below record boundary-case and equality-characterization discrepancies
 - **Title**: *Localization: A Framework to Generalize Extremal Graph Problems*
 - **Author(s)**: Rajat Adak, L. Sunil Chandran
 - **Copyright**: Copyright © 2025 Rajat Adak, L. Sunil Chandran (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.20946 (`arXiv:2508.20946v2`); arXiv math.CO (2025; revised 2026-03-10)
+- **Source**: https://arxiv.org/abs/2508.20946 (`arXiv:2508.20946v4`); arXiv math.CO (2025; revised 2026-03-10)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

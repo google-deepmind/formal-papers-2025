@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Blaschke, T. Romańczukiewicz, K.
-   Sławińska, A. Wereszczyński, "Oscillons from $Q$-balls", arXiv:2502.09136 (v1),
-   https://arxiv.org/abs/2502.09136v1. Original paper copyright (c) 2025 the author(s), licensed
+   Sławińska, A. Wereszczyński, "Oscillons from $Q$-balls", arXiv:2502.09136 (v2),
+   https://arxiv.org/abs/2502.09136v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -33,7 +33,7 @@ import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 
 Formalizes the cubic-quintic RGPE equivalence, exact deformed $Q$-ball solutions, and exact
 sine-Gordon breather verification from Section 6 of *Oscillons from $Q$-balls*
-(`arXiv:2502.09136v1`, Eqs. 1064–1100, 1115, 1121):
+(`arXiv:2502.09136v2`, Eqs. 1064–1100, 1115, 1121):
 * Cubic-quintic renormalization-group coefficients `\alpha` (`higherOrderAlpha`, Eq. 1064) and
   `\beta` (`higherOrderBeta`, Eq. 1065), rescaling `higherOrderDressedPsi` (Eq. 1080), and exact
   equivalence theorem `higherOrderDressedPsi_iff_rgSecularOp` between the 5th-order RG equation
@@ -56,7 +56,7 @@ dressed `O(\lambda^3)` expansion and Eq. (1127) counterexample live in `HigherOr
 
 ## Source correspondence
 
-* `RG_oscillon_long_v9.tex` (`arXiv:2502.09136v1`), Section 6, Eqs. (1064)–(1100), (1115), (1121).
+* `RG_oscillon_long_v9.tex` (`arXiv:2502.09136v2`), Section 6, Eqs. (1064)–(1100), (1115), (1121).
 
 ## Formalization Notes
 

@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2506.08689"
     source_category: "arxiv"
     arxiv: "2506.08689"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2025-06-11"
     updated_date: "2025-06-13"
     venue: "arXiv eess.SY (2025)"

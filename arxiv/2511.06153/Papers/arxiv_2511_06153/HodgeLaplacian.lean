@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sixtus Dakurah, "Topologically Invariant
-   Permutation Test", arXiv:2511.06153 (v1), https://arxiv.org/abs/2511.06153v1. Original paper
+   Permutation Test", arXiv:2511.06153 (v2), https://arxiv.org/abs/2511.06153v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,14 +16,14 @@ public import Mathlib.Combinatorics.SimpleGraph.LapMatrix
 import Mathlib.Analysis.InnerProductSpace.Spectrum
 
 /-!
-# Combinatorial Hodge Laplacian, Eigenbasis, and Matrix Representations (`arXiv:2511.06153v1`)
+# Combinatorial Hodge Laplacian, Eigenbasis, and Matrix Representations (`arXiv:2511.06153v2`)
 
 Formalization of the simplicial Hodge Laplacian `L_k`, its self-adjointness, positivity,
 orthonormal eigenbasis decomposition (`Eq. (8)`, `Eq. (11)`), matrix representations in terms of
 simplicial boundary matrices `L_k = B_{k+1} B_{k+1}^T + B_k^T B_k` (`Eq. (9)`), and identification
 with the graph Laplacian `L_0 = D - A` on `graphComplex G` from Section 2.2
 (`draft.article.tex:174-200`) of Sixtus Dakurah, *Topologically Invariant Permutation Test*
-(`arXiv:2511.06153v1`), verified under standard Lean axioms.
+(`arXiv:2511.06153v2`), verified under standard Lean axioms.
 
 ## Main declarations
 

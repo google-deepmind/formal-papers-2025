@@ -41,7 +41,7 @@ axioms:
    `best_approximation_estimate` with `contact_patch_trace_bound` to derive the Case 1
    (`O(∑_i h_0^{2 p_0 + 1} (h_0 / h_i) + ∑_i h_i^{2 p_i})`) and Case 2
    (`O(h_0^{2(p_0 + 1 - s_0)} + ∑_i h_0^{2 p_0 + 1} (h_0 / h_i) + ∑_i h_i^{2 p_i})`) energy error
-   rates directly from bulk elementwise interpolation error bounds (`\label{eq:interpol}`).
+   rates directly from bulk elementwise interpolation error bounds (eq. (19)).
 
 ## Main declarations
 
@@ -63,7 +63,7 @@ axioms:
 ## Source correspondence
 
 Corresponds to `contact-hybrid-arXiv.tex` (`arXiv:2501.16882v1`):
-* Section 2.2 (`\label{eq:interpol}`, lines 213--216) and Section 3.2, Remark 3.1 (lines 589--640):
+* Section 2.2 (eq. (19), lines 213--216) and Section 3.2, Remark 3.1 (lines 589--640):
   `simplexFace_continuous_trace_bound`, `contactPatchSimplices`, `contactPatchL2Sq`,
   `contactPatchGradSq`, `contactPatchHessSq`, `conformingCellError`,
   `contactPatch_normalJump_trace_le`, `contactPatch_normalStress_trace_le`,
@@ -72,7 +72,7 @@ Corresponds to `contact-hybrid-arXiv.tex` (`arXiv:2501.16882v1`):
   `convergenceRateConstCase2`, `optimal_convergence_rate_case2`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -212,6 +212,7 @@ variable {d : ℕ}
 
 /-- Contact element patch `T_h(∂Ω_{i,C})`: the finite set of simplices `T` carrying at least one
 contact boundary facet `(T, f) ∈ Γ_C`. -/
+@[expose]
 def contactPatchSimplices [DecidableEq MeshSimplex[d]]
     (Γ_C : Finset (MeshSimplex[d] × Fin (d + 1))) : Finset MeshSimplex[d] :=
   Γ_C.image Prod.fst
@@ -224,6 +225,7 @@ theorem mem_contactPatchSimplices [DecidableEq MeshSimplex[d]]
   simp [contactPatchSimplices, Prod.exists]
 
 /-- Pointwise `d × d` Jacobian matrix `G_{r, c}(x) = (∇ w_r(x))_c` of a vector field `w`. -/
+@[expose]
 def cellJacMat (w : Euc[d] → Euc[d]) (x : Euc[d]) : Matrix (Fin d) (Fin d) ℝ :=
   Matrix.of fun r c ↦ (gradient (fun y ↦ (w y).ofLp r) x).ofLp c
 
@@ -233,6 +235,7 @@ theorem cellJacMat_apply (w : Euc[d] → Euc[d]) (x : Euc[d]) (r c : Fin d) :
     cellJacMat w x r c = (gradient (fun y ↦ (w y).ofLp r) x).ofLp c := rfl
 
 /-- Bulk `L²` norm squared `∑_{T ∈ T_h(∂Ω_{i,C})} ∫_T ‖θ_T(x)‖^2 dx` on the contact patch. -/
+@[expose]
 def contactPatchL2Sq [DecidableEq MeshSimplex[d]]
     (Γ_C : Finset (MeshSimplex[d] × Fin (d + 1)))
     (θ : MeshSimplex[d] → Euc[d] → Euc[d]) : ℝ :=
@@ -240,6 +243,7 @@ def contactPatchL2Sq [DecidableEq MeshSimplex[d]]
 
 /-- Bulk `H¹` gradient seminorm squared
 `∑_{T ∈ T_h(∂Ω_{i,C})} ∫_T ∑_r ‖∇(θ_T)_r(x)‖^2 dx` on the contact patch. -/
+@[expose]
 def contactPatchGradSq [DecidableEq MeshSimplex[d]]
     (Γ_C : Finset (MeshSimplex[d] × Fin (d + 1)))
     (θ : MeshSimplex[d] → Euc[d] → Euc[d]) : ℝ :=
@@ -248,6 +252,7 @@ def contactPatchGradSq [DecidableEq MeshSimplex[d]]
 
 /-- Bulk `H²` Hessian seminorm squared
 `∑_{T ∈ T_h(∂Ω_{i,C})} ∫_T ∑_{r,c} ‖∇((∇(θ_T)_r)_c)(x)‖^2 dx` on the contact patch. -/
+@[expose]
 def contactPatchHessSq [DecidableEq MeshSimplex[d]]
     (Γ_C : Finset (MeshSimplex[d] × Fin (d + 1)))
     (θ : MeshSimplex[d] → Euc[d] → Euc[d]) : ℝ :=
@@ -305,6 +310,7 @@ variable [NeZero d]
 /-- Canonical elementwise smooth error field `θ_T(x) = u(x) - p_{v_h, T}(x)` associated with a
 continuous displacement `u : ℝ^d → ℝ^d` and a discrete conforming element
 `v_h : ConformingVecFE hmesh k`. -/
+@[expose]
 def conformingCellError [DecidableEq MeshSimplex[d]] {Ω : Set Euc[d]}
     {mesh : Finset MeshSimplex[d]} {σ Q : ℝ}
     (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q) {k : ℕ}
@@ -811,6 +817,7 @@ section RateConstants
 
 /-- Explicit mesh-independent contact-patch trace constant built solely from spatial dimension `d`,
 shape-regularity `σ`, quasi-uniformity `Q`, and Lamé moduli `lam, μ`. -/
+@[expose]
 def contactPatchTraceConst (d : ℕ) (σ Q lam μ : Fin 2 → ℝ) : ℝ :=
   let C_σ := fun i : Fin 2 ↦
     ((d : ℝ) + 1) * σ i * (|lam i| * Real.sqrt d + 2 * |μ i|) ^ 2 *
@@ -836,6 +843,7 @@ theorem contactPatchTraceConst_nonneg (d : ℕ) (σ Q lam μ : Fin 2 → ℝ) :
 
 /-- Explicit mesh-independent convergence-rate constant in Case 1 (`a₀ = 0`), depending solely on
 `(d, σ, Q, lam, μ, γ₀, C_inv, C_interp)`. -/
+@[expose]
 def convergenceRateConstCase1 (d : ℕ) (σ Q lam μ : Fin 2 → ℝ)
     (γ₀ C_inv C_interp : ℝ) : ℝ :=
   let C_best := max (1 / 2 - 3 * C_inv * γ₀⁻¹)⁻¹ 2 * max (1 + 3 * C_inv) 2
@@ -865,6 +873,7 @@ theorem convergenceRateConstCase1_nonneg (d : ℕ) (σ Q lam μ : Fin 2 → ℝ)
 
 /-- Explicit mesh-independent convergence-rate constant in Case 2 (`I_a = {0, 1, 2}`), depending
 solely on `(d, σ, Q, lam, μ, ‖a₀‖, γ₀, C_inv, C_interp)`. -/
+@[expose]
 def convergenceRateConstCase2 (d : ℕ) (σ Q lam μ : Fin 2 → ℝ)
     (norm_a₀ γ₀ C_inv C_interp : ℝ) : ℝ :=
   let C_best := max (1 / 2 - 3 * C_inv * γ₀⁻¹)⁻¹ 2 * max (1 + 3 * C_inv) 2

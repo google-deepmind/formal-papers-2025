@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Slade Sanderson, "Superoptimal continued
-   fractions", arXiv:2508.19743v1, https://arxiv.org/abs/2508.19743, DOI:
+   fractions", arXiv:2508.19743v2, https://arxiv.org/abs/2508.19743, DOI:
    https://doi.org/10.1090/proc/17626. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Mathlib.Analysis.Real.Pi.Irrational
 This module derives 26-digit rational bounds on `Real.pi` via Machin's formula and the alternating
 Taylor series of `Real.arctan`, and uses them to certify the exact first 21 regular
 continued-fraction partial quotients and convergents of `π - 3` needed for the numerical examples
-in S. Sanderson, *Superoptimal continued fractions* (`arXiv:2508.19743v1`).
+in S. Sanderson, *Superoptimal continued fractions* (`arXiv:2508.19743v2`).
 
 ## Main declarations
 

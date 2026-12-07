@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seung-Yeon Cho, Byung-Hoon Hwang, Myeong-Su
-   Lee, Seok-Bae Yun, "Relativistic BGK model for reactive gas mixtures", arXiv:2509.02037 (v2),
+   Lee, Seok-Bae Yun, "Relativistic BGK model for reactive gas mixtures", arXiv:2509.02037 (v1),
    https://arxiv.org/abs/2509.02037, DOI: https://doi.org/10.3934/krm.2026018. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -32,7 +32,7 @@ This module evaluates the rest-frame relativistic Jüttner moment integrals `mIn
 `mTildeIntegral` in terms of Macdonald's modified Bessel functions `Real.besselK` (`K_0`, `K_1`,
 `K_2`), proves `C^∞` smoothness, strict antitonicity, and lower bounds of `mRatio`, and
 establishes the small-`β` (`0⁺`) and large-`β` (`+∞`) asymptotic limits of `mRatio`, `xiFun`, and
-`mTildeProdRatio` (`arXiv:2509.02037v2`, Section 3, Lemma 3.1 and Proposition 3.2).
+`mTildeProdRatio` (`arXiv:2509.02037v1`, Section 3, Lemma 3.1 and Proposition 3.2).
 
 ## Main declarations
 
@@ -56,10 +56,10 @@ establishes the small-`β` (`0⁺`) and large-`β` (`+∞`) asymptotic limits of
 
 ## Formalization Notes
 
-* Line 439 of `arXiv:2509.02037v2` states `\widetilde{M}_i(\widetilde{\beta}) =
+* Line 439 of `arXiv:2509.02037v1` states `\widetilde{M}_i(\widetilde{\beta}) =
   2\pi (m_i c) / (c \widetilde{\beta}) K_1(m_i c^2 \widetilde{\beta})`; the true coefficient
   is `4 * π * m / β` (matching `2 * π * (m * c)^2 * (K_2 - K_0)` via `K_2 - K_0 = (2/x) K_1`).
-* Line 553 of `arXiv:2509.02037v2` writes the large-`β` asymptotic of
+* Line 553 of `arXiv:2509.02037v1` writes the large-`β` asymptotic of
   `\widetilde{M}_3 \widetilde{M}_4 / (\widetilde{M}_1 \widetilde{M}_2)` with inverted mass factor
   `(m_1 m_2 / (m_3 m_4))^{1/2} exp(c \widetilde{\beta} \Delta m)`; the true leading asymptotic is
   `√(m_3 m_4 / (m_1 m_2)) * exp(c^2 * Δm * β)` (`tendsto_mTildeProdRatio_mul_exp_atTop`,

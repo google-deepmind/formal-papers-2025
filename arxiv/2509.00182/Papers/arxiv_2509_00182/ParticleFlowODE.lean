@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Uwe D. Hanebeck, "Newton-Flow Particle
-   Filters based on Generalized Cramér Distance", arXiv:2509.00182 (v1),
+   Filters based on Generalized Cramér Distance", arXiv:2509.00182 (v2),
    https://arxiv.org/abs/2509.00182. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Papers.arxiv_2509_00182.CramerCalculus
 # Iterative and Recursive Particle Flow ODEs
 
 Formalization of Section 5 of Uwe D. Hanebeck, *Newton-Flow Particle Filters based on Generalized
-Cramér Distance* (`arXiv:2509.00182v1`, `DistanceMeasure.tex` and `NewtonFlow.tex`):
+Cramér Distance* (`arXiv:2509.00182v2`, `DistanceMeasure.tex` and `NewtonFlow.tex`):
 
 - **Subsection 5.1**: Progressive reference likelihood normalization (`totalLikelihood`,
   `flowRefWeight`), relation to uniform-prior Bayesian posterior weights, and initial optimality

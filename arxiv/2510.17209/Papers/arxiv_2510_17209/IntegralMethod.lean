@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dandan Chen, Tianjian Xu, "On Bilateral
-   Multiple Sums and Rogers-Ramanujan Type Identities", arXiv:2510.17209 (v1),
-   https://arxiv.org/abs/2510.17209v1, SIGMA 22 (2026), 038, DOI:
+   Multiple Sums and Rogers-Ramanujan Type Identities", arXiv:2510.17209 (v5),
+   https://arxiv.org/abs/2510.17209v5, SIGMA 22 (2026), 038, DOI:
    https://doi.org/10.3842/SIGMA.2026.038 (10.3842/SIGMA.2026.038). Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -26,7 +26,7 @@ import TauCeti.Algebra.BigOperators.ZPow
 
 This module formalizes the analytic and algebraic ingredients used in the circle-integral proof of
 Theorem 1.1 of Chen and Xu (*On Bilateral Multiple Sums and Rogers--Ramanujan Type Identities*,
-`arXiv:2510.17209v1`, SIGMA 22 (2026), 038):
+`arXiv:2510.17209v5`, SIGMA 22 (2026), 038):
 
 1. **Multivariable quadratic theta series $\Theta_a$**: `thetaA a x q` defined as
    $\Theta_a(x_1, \dots, x_a; q) = \sum_{n_1, \dots, n_a \in \mathbb{Z}}
@@ -50,7 +50,7 @@ Theorem 1.1 of Chen and Xu (*On Bilateral Multiple Sums and Rogers--Ramanujan Ty
 
 ## Source correspondence
 
-Corresponds to `sigma26-038.tex` (`arXiv:2510.17209v1`, SIGMA 22
+Corresponds to `sigma26-038.tex` (`arXiv:2510.17209v5`, SIGMA 22
 (2026), 038):
 
 * Section 1 (`\section{Introduction}`, definition of $\Theta_a$ after `\label{main-result-a}`):

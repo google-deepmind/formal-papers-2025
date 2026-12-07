@@ -154,7 +154,7 @@ theorem sum_llpyRelation_eq_sum_primal {n : ℕ} [DecidablePred (· ∈ primalBi
     (H : llpyHashType n)
     (q : (Fin n → Bool) → (Fin (llpyWordBits n) → Bool) → ℝ) :
     (∑ r : Fin n → Bool, ∑ v : Fin (llpyWordBits n) → Bool,
-        if llpyRelation n H v r then q r v else 0) =
+        @ite _ (llpyRelation n H v r) (Classical.propDecidable _) (q r v) 0) =
       ∑ v : Fin (llpyWordBits n) → Bool,
         if z2VecOfBool n v ∈ primalBitCode n then q (llpyFunc n H v) v else 0 := by
   classical
@@ -193,7 +193,7 @@ theorem llpy_query_weight_tail {Z : Type*} [Fintype Z] {n sLen : ℕ} (hn : 100 
     ((Finset.univ.filter fun H : llpyHashType n =>
         ∃ z : Z, ε ≤ ((2 : ℝ) ^ n)⁻¹ * ∑ r : Fin n → Bool,
           ∑ v : Fin (llpyWordBits n) → Bool,
-            if llpyRelation n H v r then q z r v else 0).card : ℝ) /
+            @ite _ (llpyRelation n H v r) (Classical.propDecidable _) (q z r v) 0).card : ℝ) /
       (Fintype.card (llpyHashType n) : ℝ) ≤ ((2 : ℝ)⁻¹) ^ (n + 4) := by
   classical
   let δ : ℝ := ε ^ 2 / (8 * (n : ℝ) * T * ((sLen + n + 4 : ℕ) : ℝ))
@@ -411,7 +411,7 @@ theorem llpy_query_weight_tail_poly (PT Ps PE : Polynomial ℕ) :
       ((Finset.univ.filter fun H : llpyHashType n =>
           ∃ z : Z, ε ≤ ((2 : ℝ) ^ n)⁻¹ * ∑ r : Fin n → Bool,
             ∑ v : Fin (llpyWordBits n) → Bool,
-              if llpyRelation n H v r then q z r v else 0).card : ℝ) /
+              @ite _ (llpyRelation n H v r) (Classical.propDecidable _) (q z r v) 0).card : ℝ) /
         (Fintype.card (llpyHashType n) : ℝ) ≤ ((2 : ℝ)⁻¹) ^ (n + 4) := by
   classical
   let dT := PT.natDegree + PT.eval 1 + 2
@@ -649,7 +649,7 @@ theorem llpyGlobalOracle_flip_diff {b : ℕ → Bool} {H : ∀ m, llpyHashType m
                 s = List.replicate k true ++ false :: r0 := by
               intro s
               induction s with
-              | nil => intro _ _ h; simp [parseUnaryStrict_nil] at h
+              | nil => intro _ _ h; have := parseUnaryStrict_length h; simp at this
               | cons c s ih =>
                 intro r0 k hk
                 cases c
@@ -685,7 +685,7 @@ theorem llpyGlobalOracle_update_false_indep {b : ℕ → Bool} {H₁ H₂ : ∀ 
         · rw [dite_eq_left hm, dite_eq_left hm]
           by_cases hmn : m = n
           · subst hmn; simp
-          · simp [Function.update_of_ne hmn, hH m hmn]
+          · rw [Function.update_of_ne hmn, hH m hmn]
         · rw [dite_eq_right hm, dite_eq_right hm]
 
 /-- **Multi-level uniform indistinguishability for `llpyDistOracle`** (used directly in

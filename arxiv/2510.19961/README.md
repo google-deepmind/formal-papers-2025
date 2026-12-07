@@ -1,13 +1,15 @@
 # Loops with Squares in Two Nuclei (`arxiv-2510.19961`)
 
-Lean 4 formalization of Michael Kinyon and J. D. Phillips, *Loops with squares in two nuclei* (`arXiv:2510.19961v1`, `two_nuclei.tex`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on the canonical `PaperLib.Algebra.Loop` carriers (`Quasigroup`, `Loop`, `Loop.leftNucleus`, `Loop.midNucleus`, `Loop.rightNucleus`, `Loop.nucleus`, `Loop.center`, `Loop.mulGroup`, `Loop.innerMappingGroup`, `Loop.IsNormalSubloop`, `Loop.Quotient`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Michael Kinyon and J. D. Phillips, *Loops with squares in two nuclei* (`arXiv:2510.19961v2`, `two_nuclei.tex`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on the canonical `PaperLib.Algebra.Loop` carriers (`Quasigroup`, `Loop`, `Loop.leftNucleus`, `Loop.midNucleus`, `Loop.rightNucleus`, `Loop.nucleus`, `Loop.center`, `Loop.mulGroup`, `Loop.innerMappingGroup`, `Loop.IsNormalSubloop`, `Loop.Quotient`).
 
 ## Source & Attribution
 
 - **Title**: *Loops with squares in two nuclei*
 - **Author(s)**: Michael Kinyon, J. D. Phillips
 - **Copyright**: Copyright © 2025 Michael Kinyon, J. D. Phillips (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.19961 (`arXiv:2510.19961v1`); arXiv math.GR (2025)
+- **Source**: https://arxiv.org/abs/2510.19961 (`arXiv:2510.19961v2`); arXiv math.GR (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` documentation are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -18,17 +20,17 @@ Every definition, lemma, proposition, theorem, corollary, and finite separating 
 
 ## Formalization Notes
 
-Every numbered proposition, lemma, theorem, and corollary in Michael Kinyon and J. D. Phillips, *Loops with squares in two nuclei* (`arXiv:2510.19961v1`, `two_nuclei.tex`), holds as stated and is proved under standard Lean axioms. The following three localized typographic and remark-level discrepancies in `arXiv:2510.19961v1` have compiled Lean witnesses and repaired formulations:
+Every numbered proposition, lemma, theorem, and corollary in Michael Kinyon and J. D. Phillips, *Loops with squares in two nuclei* (`arXiv:2510.19961v2`, `two_nuclei.tex`), holds as stated and is proved under standard Lean axioms. The following three localized typographic and remark-level discrepancies in `arXiv:2510.19961v2` have compiled Lean witnesses and repaired formulations:
 
-1. **Right-inverse order in the AAIP characterization (`two_nuclei.tex:250`, `arXiv:2510.19961v1`)**:
+1. **Right-inverse order in the AAIP characterization (`two_nuclei.tex:250`, `arXiv:2510.19961v2`)**:
    - In Section 2, `(AAIP)` states the antiautomorphic inverse property (AAIP) as `(xy)^\ell = y^\ell x^\ell` "or equivalently, `(xy)^r = x^r y^r`". The right-hand identity `(xy)^r = x^r y^r` is the automorphic inverse property (AIP) rather than AAIP, which reverses factor order as `(xy)^r = y^r x^r`.
    - `Papers.arxiv_2510_19961.permFin3_hasAAIP` and `Papers.arxiv_2510_19961.permFin3_not_rightInv_mul_same_order` (`Basics.lean`) prove that `Equiv.Perm (Fin 3)` satisfies AAIP while failing `(xy)^r = x^r y^r`, while `Papers.arxiv_2510_19961.Ex2AIP5.hasAIP` and `Papers.arxiv_2510_19961.Ex2AIP5.not_hasAAIP` (`Basics.lean`) witness the converse separation. `Papers.arxiv_2510_19961.hasAAIP_iff_rightInv` proves the corrected equivalence `Loop.HasAAIP Q ↔ ∀ x y : Q, Loop.rightInv (x * y) = Loop.rightInv y * Loop.rightInv x`.
 
-2. **Omitted inverse exponent in the proof of Theorem 3.4(2) (`two_nuclei.tex:399`, `arXiv:2510.19961v1`)**:
+2. **Omitted inverse exponent in the proof of Theorem 3.4(2) (`two_nuclei.tex:399`, `arXiv:2510.19961v2`)**:
    - In Section 3, applying Lemma 3.3 to `(R_{a^r}^{-1}, L_a^{-1}, \mathrm{id}_Q) \in \mathrm{Atp}(Q, \cdot)`, the proof displays `(\mathrm{id}_Q, \lambda L_a^{-1} \rho, R_{a^r}) \in \mathrm{Atp}(Q, \circ)`, omitting the inverse exponent on `R_{a^r}^{-1}` (which equals `R_a^\circ`).
    - `Papers.arxiv_2510_19961.zmod3_iso_atp_proof_typo` (`Isostrophe.lean`) proves on `Multiplicative (ZMod 3)` with `a = Multiplicative.ofAdd 1 ∈ Loop.midNucleus Q` that the triple with `R_{a^r}` is not an autotopism of `RightIsostrophe Q`, while the corrected triple with `R_{a^r}^{-1}` is an autotopism. Theorem 3.4(2) itself holds verbatim and is proved in `Papers.arxiv_2510_19961.rightNucleus_rightIsostrophe` and `Papers.arxiv_2510_19961.midNucleus_rightIsostrophe`.
 
-3. **Central squares versus AIP / endomorphic squaring for left C loops (`two_nuclei.tex:922`, `arXiv:2510.19961v1`)**:
+3. **Central squares versus AIP / endomorphic squaring for left C loops (`two_nuclei.tex:922`, `arXiv:2510.19961v2`)**:
    - In Section 7, the prose introducing Theorem 7.5 states that by Theorem 5.4, left C loops with central squares can also be described as AIP left C loops or as left C loops with endomorphic squaring. In fact, for loops with squares in two nuclei (in particular, left C loops), AIP and endomorphic squaring are equivalent and strictly imply central squares, whereas central squares alone do not imply AIP or endomorphic squaring (as already noted for the dihedral group of order `8` in Section 6, `two_nuclei.tex:848–849`).
    - `Papers.arxiv_2510_19961.dihedral4_leftCLoop_centralSquares_not_hasAIP` and `Papers.arxiv_2510_19961.dihedral4_leftCLoop_centralSquares_not_isSqEndo` (`LeftC.lean`, building on `Decomposition.lean`) prove that `DihedralGroup 4` is a left C loop (indeed a C loop) with central squares satisfying neither AIP nor endomorphic squaring. The equivalence of AIP and endomorphic squaring for left C loops and the implication to central squares are proved in `Papers.arxiv_2510_19961.IsLeftCLoop.hasAIP_iff_isSqEndo`, `Papers.arxiv_2510_19961.IsLeftCLoop.hasCentralizingSqEndo_of_hasAIP`, and `Papers.arxiv_2510_19961.IsLeftCLoop.hasCentralizingSqEndo_of_isSqEndo`; Theorem 7.5 explicitly assumes AIP and holds as stated (`Papers.arxiv_2510_19961.decompMulEquiv_of_isLeftCLoop_hasAIP`).
 

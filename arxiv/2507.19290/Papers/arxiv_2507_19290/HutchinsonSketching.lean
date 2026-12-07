@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Noah Amsel, Pratyush Avi, Tyler Chen, Feyza
    Duman Keles, Chinmay Hegde, Cameron Musco, Christopher Musco, David Persson, "Query Efficient
-   Structured Matrix Learning", arXiv:2507.19290 (v1), https://arxiv.org/abs/2507.19290.
+   Structured Matrix Learning", arXiv:2507.19290 (v2), https://arxiv.org/abs/2507.19290.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 # Rademacher Frobenius-Norm Sketching and One-Sided Hutchinson Algorithm
 
 Formalization of the first half of Section 3.1 of
-`arXiv:2507.19290v1` (L312–340):
+`arXiv:2507.19290v2` (L312–340):
 
 1. **Rademacher Frobenius-norm sketching (`fact:hutch_standard`, L318)**: `fact_hutch_standard`
    (`ℓ ≥ 41 * log (2 / δ) / ε ^ 2`), `fact_hutch_standard_le_half` (`δ ≤ 1 / 2` with

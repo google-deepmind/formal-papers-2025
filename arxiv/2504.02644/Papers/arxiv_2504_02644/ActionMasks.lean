@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Mirko Stappert, Bernhard Lutz, Janis Brammer, and Dirk Neumann, "Solving the Paint Shop Problem
 with Flexible Management of Multi-Lane Buffers Using Reinforcement Learning and Action Masking",
-arXiv:2504.02644 (v1), https://arxiv.org/abs/2504.02644v1 (DOI: 10.1016/j.ejor.2025.12.017).
+arXiv:2504.02644 (v2), https://arxiv.org/abs/2504.02644v2 (DOI: 10.1016/j.ejor.2025.12.017).
 Original paper copyright (c) 2026 Mirko Stappert, Bernhard Lutz, Janis Brammer, and Dirk Neumann,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic.FinCases
 
 Formalization of the action-masking framework from Section 4.6 (`section:Action-masking`) and
 Figure 2a--d (`fig:Action_mask_illustration`) of Stappert, Lutz, Brammer, and Neumann
-(`arXiv:2504.02644v1`), together with literal counterexamples documenting boundary omissions in the
+(`arXiv:2504.02644v2`), together with literal counterexamples documenting boundary omissions in the
 printed mask formulas.
 
 ## Main declarations
@@ -43,7 +43,7 @@ printed mask formulas.
 
 ## Source correspondence
 
-Corresponds to `ps_ejor_arxiv_2.tex` (`arXiv:2504.02644v1`):
+Corresponds to `ps_ejor_arxiv_2.tex` (`arXiv:2504.02644v2`):
 - Section 4.6 (`section:Action-masking`): Equation (29) (`mINV`), Equation (32) (`mGR`),
   Equation (33) (`mFT`), Equation (34) (`mGS`), Equation (35) (`maskAnd`), Equation (36)
   (`maskSeq`), and the evaluated mask combinations (lines 902--908);

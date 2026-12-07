@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Tselishchev, "Rescaling of
    unconditional Schauder frames in Hilbert spaces and completely bounded maps",
-   arXiv:2508.02802v2, https://arxiv.org/abs/2508.02802. Original paper copyright (c) 2025 the
+   arXiv:2508.02802v1, https://arxiv.org/abs/2508.02802. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import Mathlib.Topology.Sequences
 This module formalizes Section 4, Section 2.5,
 and Section 1 of Anton Tselishchev, *Rescaling of
 unconditional Schauder frames in Hilbert spaces and completely bounded maps*
-(`arXiv:2508.02802v2`):
+(`arXiv:2508.02802v1`):
 
 1. **Paulsen--Stinespring representation** (`lem_stinespring`): every
    completely bounded map $\Psi : A \to B(H)$ with $\|\Psi\|_{\mathrm{cb}} = 1$ on a unital

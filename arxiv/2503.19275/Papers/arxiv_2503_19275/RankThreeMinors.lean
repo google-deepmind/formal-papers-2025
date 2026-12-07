@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Maximal Rank 3 Positive Cylinder Matrices and Reduction to Square Matrices
 
-Formalization of Section 5 (`\label{sec:3xn_case}`) of David Whiting, *Boundary measurements of
+Formalization of Section 5 of David Whiting, *Boundary measurements of
 positive networks on a cylinder of maximal rank 2 and 3*, `arXiv:2503.19275`.
 
 ## Main declarations
@@ -46,23 +46,24 @@ positive networks on a cylinder of maximal rank 2 and 3*, `arXiv:2503.19275`.
 
 ## Formalization notes
 
-- `Lemma 5.1` (`\label{lem:col_rem}`) omits a non-vanishing neighbor column hypothesis (satisfied
+- `Lemma 5.1` omits a non-vanishing neighbor column hypothesis (satisfied
   when the matrix has no zero columns); `zeroColCounterexample` exhibits a nonnegative `3 × 4`
   matrix of rank `3` with nonnegative `3 × 3` minors and linearly dependent consecutive columns
   `(v_0, v_1, v_2) = (0, e_0, e_1)` where `v_1` is not a linear combination of `v_0` and `v_2`.
-- `Corollary 5.3` (`\label{cor:3x3_pos}`) states that `M` can be constructed from a `3 × n`
+- `Corollary 5.3` states that `M` can be constructed from a `3 × n`
   matrix `M'` of the same width `n` with strictly positive `3 × 3` minors;
   `exists_fin3_fin4_no_same_width_posThreeMinors_cone` shows that `M = [e_0 | e_0 | e_1 | e_2]`
   has no such same-width generator `M' : 3 × 4`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_19275
 
 /-! ### Minor Predicates and Preservation Laws -/
 
 /-- Every `k × k` order-preserving minor of `M` is nonnegative. -/
+@[expose]
 def HasNonnegMinorOfSize {m n : ℕ} (k : ℕ) (M : Matrix (Fin m) (Fin n) ℝ) : Prop :=
   ∀ (r : Fin k ↪o Fin m) (c : Fin k ↪o Fin n), 0 ≤ (M.submatrix r c).det
 
@@ -78,6 +79,7 @@ theorem hasNonnegMinorOfSize_iff {m n : ℕ} (k : ℕ) (M : Matrix (Fin m) (Fin 
   Iff.rfl
 
 /-- Every `3 × 3` order-preserving minor of `M` is nonnegative. -/
+@[expose]
 def HasNonnegThreeMinors {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ) : Prop :=
   HasNonnegMinorOfSize 3 M
 
@@ -92,6 +94,7 @@ theorem hasNonnegThreeMinors_iff {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ) :
   Iff.rfl
 
 /-- Every maximal (`3 × 3`) order-preserving minor of a `3 × n` matrix `M` is strictly positive. -/
+@[expose]
 def HasPosMaximalThreeMinors {n : ℕ} (M : Matrix (Fin 3) (Fin n) ℝ) : Prop :=
   ∀ c : Fin 3 ↪o Fin n, 0 < (M.submatrix id c).det
 
@@ -105,6 +108,7 @@ theorem hasPosMaximalThreeMinors_iff {n : ℕ} (M : Matrix (Fin 3) (Fin n) ℝ) 
   Iff.rfl
 
 /-- Every odd-sized (`k × k`, `Odd k`) order-preserving minor of `M` is nonnegative. -/
+@[expose]
 def HasNonnegOddMinors {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ) : Prop :=
   ∀ k : ℕ, Odd k → HasNonnegMinorOfSize k M
 
@@ -650,6 +654,7 @@ theorem linearIndependent_pair_nonneg_col_dep {m : ℕ} (u v : Fin m → ℝ)
     linarith
 
 /-- Strict order embedding `Fin 3 ↪o Fin n` selecting the three indices `a < b < c`. -/
+@[expose]
 def orderEmbFin3 {n : ℕ} {a b c : Fin n} (hab : a < b) (hbc : b < c) : Fin 3 ↪o Fin n :=
   OrderEmbedding.ofStrictMono ![a, b, c] fun x y hxy ↦ by
     fin_cases x <;> fin_cases y <;> dsimp

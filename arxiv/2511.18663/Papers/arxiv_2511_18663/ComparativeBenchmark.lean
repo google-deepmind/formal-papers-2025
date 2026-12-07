@@ -39,7 +39,7 @@ F. J. López-Martínez, *Understanding the Role of Phase and Position Design in 
 Reconfigurable Intelligent Surfaces* (`main.tex`,
 `arXiv:2511.18663v1`), proved under standard Lean axioms. Spatial correlation and diversity
 collapse in Compact RIS (Abstract item (iii)) are formalized in
-`Papers.«arxiv-2511.18663».CorrelationDiversity`.
+`Papers.arxiv_2511_18663.CorrelationDiversity`.
 
 ## Main declarations
 
@@ -56,10 +56,12 @@ collapse in Compact RIS (Abstract item (iii)) are formalized in
   `map_selectedChannels_eq_of_same_submatrix`, `outageProb_eq_of_same_submatrix`,
   `outageProb_eq_of_uncorrelated_injective`, `optChannelMag`, `receivedSNR_le_sq_optChannelMag`,
   `optChannelMag_attained`, `optChannelMag_eq_mrt`, `optChannelMag_eq_sSup_p2`,
-  `outageProb_optChannelMag_eq_of_same_submatrix`, `integral_prod_nakagami_one`,
-  `variance_prod_nakagami_one`, `variance_coherentChannelMag_uncorrelated`,
-  `integral_sq_coherentChannelMag_uncorrelated`, `integral_coherentSNR_uncorrelated`,
-  `integral_receivedSNR_noncoherent_uncorrelated`,
+  `outageProb_optChannelMag_eq_of_same_submatrix`, `outageProb_optChannelMag_jakes_eq_of_dist_eq`,
+  `outageProb_optChannelMag_uncorrelated_eq`, `spoOptChannelMag`,
+  `spoOptChannelMag_dominates_conventionalRis`, `outageProb_spoOptChannelMag_le_conventionalRis`,
+  `integral_prod_nakagami_one`, `variance_prod_nakagami_one`,
+  `variance_coherentChannelMag_uncorrelated`, `integral_sq_coherentChannelMag_uncorrelated`,
+  `integral_coherentSNR_uncorrelated`, `integral_receivedSNR_noncoherent_uncorrelated`,
   `iIndepFun_eval_properComplexGaussianMeasure_one`,
   `variance_coherentChannelMag_uncorrelated_of_gaussianLaw`.
 
@@ -72,12 +74,14 @@ collapse in Compact RIS (Abstract item (iii)) are formalized in
   - Abstract (ii) & Section 5 (Fig. 2c, Fig. 3): `map_selectVector_frisUserChannelLaw`,
     `outageProb_eq_of_same_submatrix`, `optChannelMag`, `optChannelMag_attained`,
     `optChannelMag_eq_mrt`, `outageProb_optChannelMag_eq_of_same_submatrix`,
+    `outageProb_optChannelMag_jakes_eq_of_dist_eq`, `outageProb_optChannelMag_uncorrelated_eq`,
+    `spoOptChannelMag_dominates_conventionalRis`, `outageProb_spoOptChannelMag_le_conventionalRis`,
     `integral_coherentSNR_uncorrelated`, `variance_coherentChannelMag_uncorrelated_of_gaussianLaw`.
 
 ## Formalization notes
 
 * None in Section 5; the repaired Proposition 1 formula (`proposition1_repaired`) used in the
-  joint benchmark witness is documented in `Papers/arxiv-2511.18663/PerformanceAnalysis.lean`.
+  joint benchmark witness is documented in `Papers/arxiv_2511_18663/PerformanceAnalysis.lean`.
 -/
 
 public section
@@ -859,6 +863,127 @@ theorem outageProb_optChannelMag_eq_of_same_submatrix {Ω : Type*} [MeasurableSp
         (selectRows sel₂ (G_grid ω))) γBar R :=
   outageProb_eq_of_same_submatrix P hA hβ₁ hβ₂ hR hh hG_indep hG_law hhG hsub
     (continuous_optChannelMag M L P_max).measurable γBar R
+
+/-- Joint BF+PS outage probability invariance specialized directly to `frisUserChannelLaw` and
+`bsFrisColumnLaw` under Jakes' correlation whenever two selectors `sel₁, sel₂` preserve pairwise
+Euclidean distances between selected grid points. -/
+theorem outageProb_optChannelMag_jakes_eq_of_dist_eq {Ω : Type*} [MeasurableSpace Ω]
+    (P : Measure Ω) [IsProbabilityMeasure P] {N M L : ℕ} {A β₁ β₂ : ℝ} (hA : 0 ≤ A)
+    (hβ₁ : 0 ≤ β₁) (hβ₂ : 0 ≤ β₂) (lam : ℝ) (p_grid : Fin N → EuclideanSpace ℝ (Fin 2))
+    {h_grid : Ω → Fin N → ℂ} (hh : HasLaw h_grid (frisUserChannelLaw A β₂ lam p_grid) P)
+    {G_grid : Ω → Matrix (Fin N) (Fin L) ℂ} (hG_indep : iIndepFun (fun l ω n ↦ G_grid ω n l) P)
+    (hG_law : ∀ l : Fin L, HasLaw (fun ω n ↦ G_grid ω n l)
+      (bsFrisColumnLaw A β₁ lam p_grid) P)
+    (hhG : IndepFun h_grid G_grid P) {sel₁ sel₂ : Fin M → Fin N}
+    (hdist : ∀ m₁ m₂, dist (p_grid (sel₁ m₁)) (p_grid (sel₁ m₂)) =
+      dist (p_grid (sel₂ m₁)) (p_grid (sel₂ m₂)))
+    (P_max γBar R : ℝ) :
+    outageProb P (fun ω ↦ optChannelMag P_max (selectVector sel₁ (h_grid ω))
+        (selectRows sel₁ (G_grid ω))) γBar R =
+      outageProb P (fun ω ↦ optChannelMag P_max (selectVector sel₂ (h_grid ω))
+        (selectRows sel₂ (G_grid ω))) γBar R := by
+  have hsub : (jakesCorrMatrixComplex lam p_grid).submatrix sel₁ sel₁ =
+      (jakesCorrMatrixComplex lam p_grid).submatrix sel₂ sel₂ := by
+    ext m₁ m₂
+    simp only [Matrix.submatrix_apply, jakesCorrMatrixComplex_apply, jakesCorrMatrix_apply,
+      hdist m₁ m₂]
+  have hh' : HasLaw h_grid (TauCeti.Probability.properComplexGaussianMeasure 0
+      ((A * β₂ : ℂ) • jakesCorrMatrixComplex lam p_grid)) P := by
+    rw [← frisUserChannelLaw_def]; exact hh
+  have hG' : ∀ l : Fin L, HasLaw (fun ω n ↦ G_grid ω n l)
+      (TauCeti.Probability.properComplexGaussianMeasure 0
+        ((A * β₁ : ℂ) • jakesCorrMatrixComplex lam p_grid)) P := fun l ↦ by
+    rw [← bsFrisColumnLaw_def]; exact hG_law l
+  exact outageProb_optChannelMag_eq_of_same_submatrix P hA hβ₁ hβ₂
+    (jakesCorrMatrixComplex_posSemidef lam p_grid) hh' hG_indep hG' hhG hsub P_max γBar R
+
+/-- Joint BF+PS outage probability invariance under uncorrelated Rayleigh fading (`R_grid = 1`) for
+any two injective selectors `sel₁, sel₂` (such as Conventional RIS vs. any injective FRIS
+configuration). -/
+theorem outageProb_optChannelMag_uncorrelated_eq {Ω : Type*} [MeasurableSpace Ω]
+    (P : Measure Ω) [IsProbabilityMeasure P] {N M L : ℕ} {A β₁ β₂ : ℝ} (hA : 0 ≤ A)
+    (hβ₁ : 0 ≤ β₁) (hβ₂ : 0 ≤ β₂) {h_grid : Ω → Fin N → ℂ} (hh : HasLaw h_grid
+      (TauCeti.Probability.properComplexGaussianMeasure 0
+        ((A * β₂ : ℂ) • (1 : Matrix (Fin N) (Fin N) ℂ))) P)
+    {G_grid : Ω → Matrix (Fin N) (Fin L) ℂ} (hG_indep : iIndepFun (fun l ω n ↦ G_grid ω n l) P)
+    (hG_law : ∀ l : Fin L, HasLaw (fun ω n ↦ G_grid ω n l)
+      (TauCeti.Probability.properComplexGaussianMeasure 0
+        ((A * β₁ : ℂ) • (1 : Matrix (Fin N) (Fin N) ℂ))) P)
+    (hhG : IndepFun h_grid G_grid P) {sel₁ sel₂ : Fin M → Fin N}
+    (hsel₁ : Function.Injective sel₁) (hsel₂ : Function.Injective sel₂) (P_max γBar R : ℝ) :
+    outageProb P (fun ω ↦ optChannelMag P_max (selectVector sel₁ (h_grid ω))
+        (selectRows sel₁ (G_grid ω))) γBar R =
+      outageProb P (fun ω ↦ optChannelMag P_max (selectVector sel₂ (h_grid ω))
+        (selectRows sel₂ (G_grid ω))) γBar R :=
+  outageProb_eq_of_uncorrelated_injective P hA hβ₁ hβ₂ hh hG_indep hG_law hhG hsel₁ hsel₂
+    (continuous_optChannelMag M L P_max).measurable γBar R
+
+/-- Channel-dependent joint `(SPO + BF + PS)` optimal end-to-end channel magnitude maximizing
+`optChannelMag P_max` over all feasible FRIS position selectors `sel` on the grid. -/
+@[expose] def spoOptChannelMag (Mh Mv qh qv L : ℕ) (dH dV D P_max : ℝ)
+    (h_grid : Fin ((qh * Mh) * (qv * Mv)) → ℂ)
+    (G_grid : Matrix (Fin ((qh * Mh) * (qv * Mv))) (Fin L) ℂ) : ℝ :=
+  sSup {z : ℝ | ∃ sel : Fin (Mh * Mv) → Fin ((qh * Mh) * (qv * Mv)),
+    IsFeasiblePositionConfig (subareaByIndex Mh Mv qh qv dH dV) D
+      (gridPointByIndex (qh * Mh) (qv * Mv) dH dV ∘ sel) ∧
+    z = optChannelMag P_max (selectVector sel h_grid) (selectRows sel G_grid)}
+
+private lemma finite_spoOptChannelMagSet (Mh Mv qh qv L : ℕ) (dH dV D P_max : ℝ)
+    (h_grid : Fin ((qh * Mh) * (qv * Mv)) → ℂ)
+    (G_grid : Matrix (Fin ((qh * Mh) * (qv * Mv))) (Fin L) ℂ) :
+    {z : ℝ | ∃ sel : Fin (Mh * Mv) → Fin ((qh * Mh) * (qv * Mv)),
+      IsFeasiblePositionConfig (subareaByIndex Mh Mv qh qv dH dV) D
+        (gridPointByIndex (qh * Mh) (qv * Mv) dH dV ∘ sel) ∧
+      z = optChannelMag P_max (selectVector sel h_grid) (selectRows sel G_grid)}.Finite := by
+  refine (Set.finite_range fun sel : Fin (Mh * Mv) → Fin ((qh * Mh) * (qv * Mv)) ↦
+    optChannelMag P_max (selectVector sel h_grid) (selectRows sel G_grid)).subset ?_
+  rintro z ⟨sel, _, rfl⟩; exact ⟨sel, rfl⟩
+
+/-- Channel-dependent `(SPO + BF + PS)` dominates `(BF + PS)` at Conventional RIS for every
+channel realization `(h_grid, G_grid)`. -/
+theorem spoOptChannelMag_dominates_conventionalRis {Mh Mv qh qv L : ℕ}
+    (hqh : 0 < qh) (hqv : 0 < qv) {dH dV D P_max : ℝ} (hdH : 0 < dH) (hdV : 0 < dV)
+    (hD : D ≤ min ((qh : ℝ) * dH) ((qv : ℝ) * dV))
+    (h_grid : Fin ((qh * Mh) * (qv * Mv)) → ℂ)
+    (G_grid : Matrix (Fin ((qh * Mh) * (qv * Mv))) (Fin L) ℂ) :
+    optChannelMag P_max (selectVector (conventionalRisSelector Mh Mv qh qv hqh hqv) h_grid)
+        (selectRows (conventionalRisSelector Mh Mv qh qv hqh hqv) G_grid) ≤
+      spoOptChannelMag Mh Mv qh qv L dH dV D P_max h_grid G_grid :=
+  le_csSup (finite_spoOptChannelMagSet Mh Mv qh qv L dH dV D P_max h_grid G_grid).bddAbove
+    ⟨conventionalRisSelector Mh Mv qh qv hqh hqv,
+      isFeasiblePositionConfig_conventionalRisSelector hqh hqv hdH hdV hD, rfl⟩
+
+/-- Outage probability of channel-dependent `(SPO + BF + PS)` is at most that of `(BF + PS)` at
+Conventional RIS for any `γBar ≥ 0`. -/
+theorem outageProb_spoOptChannelMag_le_conventionalRis {Ω : Type*} [MeasurableSpace Ω]
+    (P : Measure Ω) [IsFiniteMeasure P] {Mh Mv qh qv L : ℕ}
+    (hqh : 0 < qh) (hqv : 0 < qv) {dH dV D P_max γBar : ℝ} (hdH : 0 < dH) (hdV : 0 < dV)
+    (hD : D ≤ min ((qh : ℝ) * dH) ((qv : ℝ) * dV)) (hγ : 0 ≤ γBar)
+    (h_grid : Ω → Fin ((qh * Mh) * (qv * Mv)) → ℂ)
+    (G_grid : Ω → Matrix (Fin ((qh * Mh) * (qv * Mv))) (Fin L) ℂ) (R : ℝ) :
+    outageProb P (fun ω ↦ spoOptChannelMag Mh Mv qh qv L dH dV D P_max (h_grid ω) (G_grid ω))
+        γBar R ≤
+      outageProb P (fun ω ↦ optChannelMag P_max
+        (selectVector (conventionalRisSelector Mh Mv qh qv hqh hqv) (h_grid ω))
+        (selectRows (conventionalRisSelector Mh Mv qh qv hqh hqv) (G_grid ω))) γBar R := by
+  rw [outageProb_def, outageProb_def]
+  refine measureReal_mono (fun ω hω ↦ ?_) (measure_ne_top P _)
+  have hle := spoOptChannelMag_dominates_conventionalRis hqh hqv hdH hdV hD (h_grid ω) (G_grid ω)
+    (P_max := P_max)
+  have hnn : 0 ≤ optChannelMag P_max
+      (selectVector (conventionalRisSelector Mh Mv qh qv hqh hqv) (h_grid ω))
+      (selectRows (conventionalRisSelector Mh Mv qh qv hqh hqv) (G_grid ω)) :=
+    optChannelMag_nonneg _ _ _
+  have hsq : 1 + γBar * (optChannelMag P_max
+      (selectVector (conventionalRisSelector Mh Mv qh qv hqh hqv) (h_grid ω))
+      (selectRows (conventionalRisSelector Mh Mv qh qv hqh hqv) (G_grid ω))) ^ 2 ≤
+      1 + γBar * (spoOptChannelMag Mh Mv qh qv L dH dV D P_max (h_grid ω) (G_grid ω)) ^ 2 := by
+    nlinarith [mul_le_mul_of_nonneg_left (sq_le_sq' (by linarith) hle) hγ]
+  have hpos : 0 < 1 + γBar * (optChannelMag P_max
+      (selectVector (conventionalRisSelector Mh Mv qh qv hqh hqv) (h_grid ω))
+      (selectRows (conventionalRisSelector Mh Mv qh qv hqh hqv) (G_grid ω))) ^ 2 := by
+    positivity
+  exact lt_of_le_of_lt (Real.logb_le_logb_of_le one_lt_two hpos hsq) hω
 
 /-- Mean of the product of independent `nakagamiMeasure 1 (A * β₂)` and
 `nakagamiMeasure 1 (A * β₁)` channel magnitudes in terms of `Real.Gamma (3 / 2)`. -/

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaia Marangon, Antonio Ponno, Lorenzo
    Zanelli, "From Klein-Gordon-Wave to Schrödinger-Wave: a Normal Form Approach",
-   arXiv:2504.20576 (v1), https://arxiv.org/abs/2504.20576, DOI:
+   arXiv:2504.20576 (v2), https://arxiv.org/abs/2504.20576, DOI:
    https://doi.org/10.1088/1751-8121/ae31c4. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Distribution.SchwartzSpace.Deriv
 This module assembles the main second-order Hamiltonian normal-form theorem for the rescaled
 Klein--Gordon--Wave (KGW) system on `BirkhoffPhaseSpace E` together with a concrete
 three-dimensional Hermite ground-state witness on `Space3` under standard Lean axioms
-(`arXiv:2504.20576v1`, Marangon, Ponno, and Zanelli):
+(`arXiv:2504.20576v2`, Marangon, Ponno, and Zanelli):
 
 1. **All-order Lie-derivative linearity and variational differentiability**: using the local
    polynomial Poisson algebra `IsLocalPolyFunctional`, iterated Lie derivatives `(lieDeriv K)^[n]`
@@ -65,7 +65,7 @@ three-dimensional Hermite ground-state witness on `Space3` under standard Lean a
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2504.20576v1`):
+Corresponds to `main.tex` (`arXiv:2504.20576v2`):
 - Section 3 (`\label{sec:mainResult}`, `\label{def:normalForm}`, `\label{thm:normalForm}`,
   `\eqref{eq:hamNormForm_mainRes}`, `\eqref{eq:Zdef_mainRes}`, `\eqref{eq:G1def_mainRes}`,
   `\eqref{eq:G2def_mainRes}`, lines 412--478): normal form to order `2` with respect to `h`,

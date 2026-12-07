@@ -29,15 +29,15 @@ import Mathlib.Topology.Order.MonotoneConvergence
 Formalizes Section III and the Appendix convergence theory of Chorobura, Lupu, and Necoara
 (`arXiv:2504.00770v1`):
 
-1. **Cluster point set `Ω(x_0)` and Lemma 3**: nonemptiness and compactness of
-   the limit-point set `clusterSet x`, constancy of `F` on `clusterSet x`, stationarity
+1. **Cluster point set `Ω(x_0)` and Lemma 3 (`RCD_matrix_fact_cdc22_vers2.tex:335`)**: nonemptiness
+   and compactness of `clusterSet x`, constancy of `F` on `clusterSet x`, stationarity
    `0 ∈ ∂ F(x^*)` for every `x^* ∈ clusterSet x`, and `dist(x_k, Ω(x_0)) → 0`.
-2. **Lemma 4 (`\label{lemma:rec}`, `\eqref{eq:61}`--`\eqref{eq:63}`)**: explicit sublinear
+2. **Lemma 4, Eqs. (13)-(16) (`RCD_matrix_fact_cdc22_vers2.tex:346-370`)**: explicit sublinear
    (`c = 1, α ∈ (0, 1)`), linear (`c > 0, α = 0`), and superlinear (`c > 0, α < 0`) convergence
    rates for nonnegative sequences satisfying `c Δ_{k+1}^{α+1} ≤ Δ_k - Δ_{k+1}`.
-3. **Theorem 1**: Kurdyka--Łojasiewicz descent recurrence and sublinear
-   (`q ∈ (1, 2)`), linear (`q = 2`), and superlinear (`q > 2`) objective-value convergence rates
-   for cyclic CPGD.
+3. **Theorem 3 (`RCD_matrix_fact_cdc22_vers2.tex:380-398`)**: Kurdyka--Łojasiewicz descent
+   recurrence and sublinear (`q ∈ (1, 2)`), linear (`q = 2`), and superlinear (`q > 2`)
+   objective-value convergence rates for cyclic CPGD.
 
 ## Main declarations
 
@@ -52,21 +52,25 @@ Formalizes Section III and the Appendix convergence theory of Chorobura, Lupu, a
   `Papers.arxiv_2504_00770.cpgdSeq_kl_convergence_rates`,
   `Papers.arxiv_2504_00770.cpgdSeq_kl_convergence_rates_from_zero`.
 
-## Source correspondence
+## Source correspondence (`RCD_matrix_fact_cdc22_vers2.tex`)
 
-- `\label{lemma:3}`: `clusterSet`, `clusterSet_cpgdSeq_properties`,
+- Lemma 3 (`RCD_matrix_fact_cdc22_vers2.tex:335`): `clusterSet`, `clusterSet_cpgdSeq_properties`,
   `tendsto_infDist_clusterSet_zero`.
-- `\label{lemma:rec}`, `\eqref{eq:61}`--`\eqref{eq:63}`: `recurrence_sublinear_rate`,
-  `recurrence_linear_rate`, `recurrence_superlinear_rate`.
-- `\label{theo:KL1}`: `cpgdSeq_kl_recurrence`, `cpgdSeq_kl_convergence_rates`,
-  `cpgdSeq_kl_convergence_rates_from_zero`.
+- Lemma 4, Eqs. (13)-(16) (`RCD_matrix_fact_cdc22_vers2.tex:346-370`):
+  `recurrence_sublinear_rate`, `recurrence_linear_rate`, `recurrence_superlinear_rate`.
+- Theorem 3 (`RCD_matrix_fact_cdc22_vers2.tex:380-398`): `cpgdSeq_kl_recurrence`,
+  `cpgdSeq_kl_convergence_rates`, `cpgdSeq_kl_convergence_rates_from_zero`.
 
 ## Formalization Notes
 
-None in this module (uses the corrected `2 H_{F,\max}^2` constant from Lemma 2).
+- Uses the corrected `2 H_{F,\max}^2` constant from Lemma 2 (`RCD_matrix_fact_cdc22_vers2.tex:377`).
+- `cpgdSeq_kl_convergence_rates` introduces the KL neighborhood entry index `K₀` because
+  Definition 1 (`RCD_matrix_fact_cdc22_vers2.tex:189-200`) applies only within `(δ, ε)` of
+  `Ω(x₀)`; `cpgdSeq_kl_convergence_rates_from_zero` recovers `K₀ = 0` from `k = 0` when iterates
+  stay in that neighborhood.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology NNReal InnerProductSpace
@@ -83,12 +87,12 @@ def clusterSet {H : Type*} [TopologicalSpace H] (u : ℕ → H) : Set H :=
 
 /-- Definitional unfolding of `clusterSet`. -/
 theorem clusterSet_def {H : Type*} [TopologicalSpace H] (u : ℕ → H) :
-    clusterSet u = {x | MapClusterPt x atTop u} := rfl
+    clusterSet u = {x | MapClusterPt x atTop u} := by rfl
 
 /-- Membership characterization for `clusterSet`. -/
 @[simp, grind =]
 theorem mem_clusterSet_iff {H : Type*} [TopologicalSpace H] {u : ℕ → H} {x : H} :
-    x ∈ clusterSet u ↔ MapClusterPt x atTop u := Iff.rfl
+    x ∈ clusterSet u ↔ MapClusterPt x atTop u := by rfl
 
 end ClusterSetAndLemma3
 
@@ -229,17 +233,17 @@ private theorem exists_subdiff_constants_of_assumption2 {f ψ : BlockVec E → �
     {H_f_seq : ℕ → Fin N → ℝ} {x₀ : BlockVec E} (A2 : Assumption2 A1 H_f_seq x₀)
     {eta_min : ℝ} (heta : 0 < eta_min)
     (hHf : ∀ (k : ℕ) (i : Fin N),
-      (A1.L i (cpgdInnerState f ψ Q A1.p A1.H_psi H_f_seq k i.1
-        (cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀ k)) + eta_min) / 2 ≤ H_f_seq k i) :
+      (A1.L i (cpgdInnerState f ψ Q A1.p A1.HPsi H_f_seq k i.1
+        (cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀ k)) + eta_min) / 2 ≤ H_f_seq k i) :
     ∃ (L : ℝ≥0) (L_psi_max H_F_max : ℝ),
       LipschitzOnWith L (gradient f) (Metric.closedBall 0 (2 * A2.R)) ∧
       0 ≤ L_psi_max ∧
       (∀ (i : Fin N) (y : BlockVec E), y ∈ Metric.closedBall 0 (2 * A2.R) →
         ∀ v : BlockVec E, ‖blockProj E i (fderiv ℝ (gradient ψ) y v)‖ ≤ L_psi_max * ‖v‖) ∧
       (∀ (k : ℕ) (i : Fin N),
-        let x_ki := cpgdInnerState f ψ Q A1.p A1.H_psi H_f_seq k i.1
-          (cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀ k)
-        adaptiveStepHF A1.p (A1.H_psi i) ‖x_ki‖ (H_f_seq k i)
+        let x_ki := cpgdInnerState f ψ Q A1.p A1.HPsi H_f_seq k i.1
+          (cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀ k)
+        adaptiveStepHF A1.p (A1.HPsi i) ‖x_ki‖ (H_f_seq k i)
           ‖blockProj E i (gradient (fun z ↦ f z + ψ z) x_ki)‖ ≤ H_F_max) := by
   let B₂ : Set (BlockVec E) := Metric.closedBall 0 (2 * A2.R)
   have hB₂_comp : IsCompact B₂ := isCompact_closedBall 0 (2 * A2.R)
@@ -294,11 +298,11 @@ private theorem exists_subdiff_constants_of_assumption2 {f ψ : BlockVec E → �
   have hG_nn : 0 ≤ G_max := le_max_right M_G 0
   have hG : ∀ (k : ℕ) (i : Fin N),
       ‖blockProj E i (gradient (fun z ↦ f z + ψ z)
-        (cpgdInnerState f ψ Q A1.p A1.H_psi H_f_seq k i.1
-          (cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀ k)))‖ ≤ G_max := by
+        (cpgdInnerState f ψ Q A1.p A1.HPsi H_f_seq k i.1
+          (cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀ k)))‖ ≤ G_max := by
     intro k i
-    let x_ki := cpgdInnerState f ψ Q A1.p A1.H_psi H_f_seq k i.1
-      (cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀ k)
+    let x_ki := cpgdInnerState f ψ Q A1.p A1.HPsi H_f_seq k i.1
+      (cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀ k)
     have hxki_mem : x_ki ∈ B₂ := by
       rw [Metric.mem_closedBall, dist_zero_right]
       exact norm_cpgdInnerState_le_two_mul_R A2 k i
@@ -321,9 +325,9 @@ theorem clusterSet_cpgdSeq_properties {f ψ : BlockVec E → ℝ} {Q : ∀ i : F
     (hx₀ : x₀ ∈ Optimization.productSet Q) (A2 : Assumption2 A1 H_f_seq x₀)
     {eta_min : ℝ} (heta : 0 < eta_min)
     (hHf : ∀ (k : ℕ) (i : Fin N),
-      (A1.L i (cpgdInnerState f ψ Q A1.p A1.H_psi H_f_seq k i.1
-        (cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀ k)) + eta_min) / 2 ≤ H_f_seq k i) :
-    let x := cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀
+      (A1.L i (cpgdInnerState f ψ Q A1.p A1.HPsi H_f_seq k i.1
+        (cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀ k)) + eta_min) / 2 ≤ H_f_seq k i) :
+    let x := cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀
     (clusterSet x).Nonempty ∧
       IsCompact (clusterSet x) ∧
       (∃ F_lim : ℝ,
@@ -348,7 +352,7 @@ theorem clusterSet_cpgdSeq_properties {f ψ : BlockVec E → ℝ} {Q : ∀ i : F
     isCompact_clusterSet_of_isCompact hcomp_ball Metric.isClosed_closedBall
       (Eventually.of_forall hx_ball)
   have hx_mem_Q : ∀ k : ℕ, x k ∈ Optimization.productSet Q :=
-    cpgdSeq_mem_productSet A1.Q_nonempty A1.Q_closed A1.Q_convex A1.p A1.H_psi H_f_seq hx₀
+    cpgdSeq_mem_productSet A1.Q_nonempty A1.Q_closed A1.Q_convex A1.p A1.HPsi H_f_seq hx₀
   -- Monotone convergence of `v k = f (x k) + ψ (x k)`
   let v : ℕ → ℝ := fun k ↦ f (x k) + ψ (x k)
   have hv_anti : Antitone v := by
@@ -411,7 +415,7 @@ theorem clusterSet_cpgdSeq_properties {f ψ : BlockVec E → ℝ} {Q : ∀ i : F
       exists_subdiff_constants_of_assumption2 A1 A2 heta hHf
     have hHf_pos : ∀ (k : ℕ) (i : Fin N), 0 < H_f_seq k i := by
       intro k i
-      have hLnn := A1.L_nonneg i (cpgdInnerState f ψ Q A1.p A1.H_psi H_f_seq k i.1 (x k))
+      have hLnn := A1.L_nonneg i (cpgdInnerState f ψ Q A1.p A1.HPsi H_f_seq k i.1 (x k))
       linarith [hHf k i]
     let C : ℝ := 4 * (N : ℝ) * (L : ℝ) ^ 2 + 4 * (N : ℝ) * L_psi_max ^ 2 + 2 * H_F_max ^ 2
     have hC_nn : 0 ≤ C := by dsimp [C]; positivity
@@ -454,8 +458,10 @@ theorem clusterSet_cpgdSeq_properties {f ψ : BlockVec E → ℝ} {Q : ∀ i : F
     have hex_ξ : ∀ k : ℕ,
         ∃ ξ ∈ VariationalAnalysis.limitingSubdiff (compositeObj f ψ Q) (x (k + 1)),
           subdiffDist (compositeObj f ψ Q) (x (k + 1)) = dist 0 ξ :=
-      fun k ↦ (VariationalAnalysis.isClosed_limitingSubdiff
-        (compositeObj f ψ Q) (x (k + 1))).exists_infDist_eq_dist (hsub_ne k) 0
+      fun k ↦ by
+        rw [subdiffDist_def]
+        exact (VariationalAnalysis.isClosed_limitingSubdiff
+          (compositeObj f ψ Q) (x (k + 1))).exists_infDist_eq_dist (hsub_ne k) 0
     choose ξ hξ_mem hξ_dist using hex_ξ
     have hξ_tend : Tendsto ξ atTop (𝓝 0) := by
       rw [tendsto_iff_norm_sub_tendsto_zero]
@@ -495,7 +501,7 @@ theorem clusterSet_cpgdSeq_properties {f ψ : BlockVec E → ℝ} {Q : ∀ i : F
 theorem tendsto_infDist_clusterSet_zero {f ψ : BlockVec E → ℝ} {Q : ∀ i : Fin N, Set (E i)}
     (A1 : Assumption1 f ψ Q) {H_f_seq : ℕ → Fin N → ℝ} {x₀ : BlockVec E}
     (A2 : Assumption2 A1 H_f_seq x₀) :
-    let x := cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀
+    let x := cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀
     Tendsto (fun k ↦ Metric.infDist (x k) (clusterSet x)) atTop (𝓝 0) := by
   intro x
   refine tendsto_infDist_clusterSet_zero_of_isCompact
@@ -593,8 +599,8 @@ private lemma sublinear_step_kernel {α a β u : ℝ} (hα : 0 < α) (ha : 0 < a
   dsimp [g] at hgu_le
   linarith
 
-/-- **Lemma 4(i) (`\label{lemma:rec}`, `\eqref{eq:61}`)**: sublinear convergence rate for
-`Δ_{k+1}^{α+1} ≤ Δ_k - Δ_{k+1}` with `c = 1` and `α ∈ (0, 1)`. -/
+/-- **Lemma 4(i)** (Eq. (14), `RCD_matrix_fact_cdc22_vers2.tex:346-358`): sublinear convergence
+rate for `Δ_{k+1}^{α+1} ≤ Δ_k - Δ_{k+1}` with `c = 1` and `α ∈ (0, 1)`. -/
 theorem recurrence_sublinear_rate {Δ : ℕ → ℝ} (hΔ_nonneg : ∀ k : ℕ, 0 ≤ Δ k)
     {α : ℝ} (hα : α ∈ Ioo (0 : ℝ) 1)
     (hrec : ∀ k : ℕ, Δ (k + 1) ^ (α + 1) ≤ Δ k - Δ (k + 1)) (k : ℕ) :
@@ -695,8 +701,8 @@ theorem recurrence_sublinear_rate {Δ : ℕ → ℝ} (hΔ_nonneg : ∀ k : ℕ, 
         (α * (k : ℝ) / (1 + α)) * Real.log (1 + Δ 0 ^ α) := by ring
     rwa [hrew] at hk
 
-/-- **Lemma 4(ii) (`\label{lemma:rec}`, `\eqref{eq:62}`)**: linear convergence rate and
-convergence to `0` for `c Δ_{k+1} ≤ Δ_k - Δ_{k+1}` (`c > 0`, `α = 0`). -/
+/-- **Lemma 4(ii)** (Eq. (15), `RCD_matrix_fact_cdc22_vers2.tex:359-364`): linear convergence
+rate and convergence to `0` for `c Δ_{k+1} ≤ Δ_k - Δ_{k+1}` (`c > 0`, `α = 0`). -/
 theorem recurrence_linear_rate {Δ : ℕ → ℝ} (hΔ_nonneg : ∀ k : ℕ, 0 ≤ Δ k)
     {c : ℝ} (hc : 0 < c)
     (hrec : ∀ k : ℕ, c * Δ (k + 1) ^ ((0 : ℝ) + 1) ≤ Δ k - Δ (k + 1)) :
@@ -724,8 +730,8 @@ theorem recurrence_linear_rate {Δ : ℕ → ℝ} (hΔ_nonneg : ∀ k : ℕ, 0 �
   exact ⟨hrate, tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hpow_tend
     hΔ_nonneg hrate⟩
 
-/-- **Lemma 4(iii) (`\label{lemma:rec}`, `\eqref{eq:63}`)**: superlinear convergence bound and
-convergence to `0` for `c Δ_{k+1}^{α+1} ≤ Δ_k - Δ_{k+1}` (`c > 0`, `α < 0`). -/
+/-- **Lemma 4(iii)** (Eq. (16), `RCD_matrix_fact_cdc22_vers2.tex:365-370`): superlinear convergence
+bound and convergence to `0` for `c Δ_{k+1}^{α+1} ≤ Δ_k - Δ_{k+1}` (`c > 0`, `α < 0`). -/
 theorem recurrence_superlinear_rate {Δ : ℕ → ℝ} (hΔ_nonneg : ∀ k : ℕ, 0 ≤ Δ k)
     {c α : ℝ} (hc : 0 < c) (_hα : α < 0)
     (hrec : ∀ k : ℕ, c * Δ (k + 1) ^ (α + 1) ≤ Δ k - Δ (k + 1)) :
@@ -773,7 +779,7 @@ theorem recurrence_superlinear_rate {Δ : ℕ → ℝ} (hΔ_nonneg : ∀ k : ℕ
 
 end ScalarRecurrenceLemma4
 
-/-! ### Theorem 1: Kurdyka--Łojasiewicz Convergence Rates for CPGD -/
+/-! ### Theorem 3: Kurdyka--Łojasiewicz Convergence Rates for CPGD -/
 
 section KLConvergenceTheorem1
 
@@ -792,24 +798,24 @@ theorem cpgdSeq_kl_recurrence {f ψ : BlockVec E → ℝ} {Q : ∀ i : Fin N, Se
     (hx₀ : x₀ ∈ Optimization.productSet Q) (A2 : Assumption2 A1 H_f_seq x₀)
     {eta_min : ℝ} (heta : 0 < eta_min)
     (hHf : ∀ (k : ℕ) (i : Fin N),
-      (A1.L i (cpgdInnerState f ψ Q A1.p A1.H_psi H_f_seq k i.1
-        (cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀ k)) + eta_min) / 2 ≤ H_f_seq k i)
+      (A1.L i (cpgdInnerState f ψ Q A1.p A1.HPsi H_f_seq k i.1
+        (cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀ k)) + eta_min) / 2 ≤ H_f_seq k i)
     {L : ℝ≥0} (hL : LipschitzOnWith L (gradient f) (Metric.closedBall 0 (2 * A2.R)))
     {L_psi_max : ℝ} (hLpsi_nn : 0 ≤ L_psi_max)
     (hLpsi : ∀ (i : Fin N) (y : BlockVec E), y ∈ Metric.closedBall 0 (2 * A2.R) →
       ∀ v : BlockVec E, ‖blockProj E i (fderiv ℝ (gradient ψ) y v)‖ ≤ L_psi_max * ‖v‖)
     {H_F_max : ℝ}
     (hHF_max : ∀ (k : ℕ) (i : Fin N),
-      let x_ki := cpgdInnerState f ψ Q A1.p A1.H_psi H_f_seq k i.1
-        (cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀ k)
-      adaptiveStepHF A1.p (A1.H_psi i) ‖x_ki‖ (H_f_seq k i)
+      let x_ki := cpgdInnerState f ψ Q A1.p A1.HPsi H_f_seq k i.1
+        (cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀ k)
+      adaptiveStepHF A1.p (A1.HPsi i) ‖x_ki‖ (H_f_seq k i)
         ‖blockProj E i (gradient (fun z ↦ f z + ψ z) x_ki)‖ ≤ H_F_max)
     {F_lim q σ_q δ ε : ℝ}
-    (hF_lim : Tendsto (fun k ↦ f (cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀ k) +
-      ψ (cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀ k)) atTop (𝓝 F_lim))
+    (hF_lim : Tendsto (fun k ↦ f (cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀ k) +
+      ψ (cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀ k)) atTop (𝓝 F_lim))
     (hKL : SatisfiesPaperKL (compositeObj f ψ Q)
-      (clusterSet (cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀)) F_lim q σ_q δ ε) :
-    let x := cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀
+      (clusterSet (cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀)) F_lim q σ_q δ ε) :
+    let x := cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀
     let C := 4 * (N : ℝ) * (L : ℝ) ^ 2 + 4 * (N : ℝ) * L_psi_max ^ 2 + 2 * H_F_max ^ 2
     let D := eta_min / (2 * C)
     ∃ K₀ : ℕ,
@@ -823,13 +829,14 @@ theorem cpgdSeq_kl_recurrence {f ψ : BlockVec E → ℝ} {Q : ∀ i : Fin N, Se
     clusterSet_cpgdSeq_properties A1 hx₀ A2 heta hHf
   have hF_eq : F_lim' = F_lim := tendsto_nhds_unique hv_tend' hF_lim
   subst hF_eq
+  rw [satisfiesPaperKL_def] at hKL
   rcases hKL with ⟨_, _, hq, hσ, hδ, hε, hkl_ineq⟩
   have hHf_pos : ∀ (k : ℕ) (i : Fin N), 0 < H_f_seq k i := by
     intro k i
-    have hLnn := A1.L_nonneg i (cpgdInnerState f ψ Q A1.p A1.H_psi H_f_seq k i.1 (x k))
+    have hLnn := A1.L_nonneg i (cpgdInnerState f ψ Q A1.p A1.HPsi H_f_seq k i.1 (x k))
     linarith [hHf k i]
   have hx_mem_Q : ∀ k : ℕ, x k ∈ Optimization.productSet Q :=
-    cpgdSeq_mem_productSet A1.Q_nonempty A1.Q_closed A1.Q_convex A1.p A1.H_psi H_f_seq hx₀
+    cpgdSeq_mem_productSet A1.Q_nonempty A1.Q_closed A1.Q_convex A1.p A1.HPsi H_f_seq hx₀
   have hC_nn : 0 ≤ C := by dsimp [C]; positivity
   have hD_nn : 0 ≤ D := by dsimp [D]; positivity
   have hstep_rec : ∀ k : ℕ,
@@ -870,7 +877,7 @@ theorem cpgdSeq_kl_recurrence {f ψ : BlockVec E → ℝ} {Q : ∀ i : Fin N, Se
         dsimp only [x] at hD_sub ⊢
         exact le_trans
           (mul_nonneg hD_nn (sq_nonneg (subdiffDist (compositeObj f ψ Q)
-            (cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀ (k + 1))))) hD_sub
+            (cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀ (k + 1))))) hD_sub
       · have hcomp_eq : compositeObj f ψ Q (x (k + 1)) =
             ((f (x (k + 1)) + ψ (x (k + 1)) : ℝ) : EReal) :=
           compositeObj_of_mem (hx_mem_Q (k + 1))
@@ -916,10 +923,10 @@ theorem cpgdSeq_kl_recurrence {f ψ : BlockVec E → ℝ} {Q : ∀ i : Fin N, Se
       linarith
     exact hstep_rec k hd1 hv1
 
-/-- **Theorem 1**: under `Assumption1`, `Assumption2`, and the
-Kurdyka--Łojasiewicz property (`SatisfiesPaperKL`) on `Ω(x₀) = clusterSet x` with exponent `q > 0`,
-there exists `K₀ : ℕ` (with `K₀ = 0` when the iterates stay in the KL neighborhood from `k = 0`)
-such that for all `k ≥ K₀`:
+/-- **Theorem 3** (`RCD_matrix_fact_cdc22_vers2.tex:380-398`): under `Assumption1`,
+`Assumption2`, and the Kurdyka--Łojasiewicz property (`SatisfiesPaperKL`) on
+`Ω(x₀) = clusterSet x` with exponent `q > 0`, there exists `K₀ : ℕ` (with `K₀ = 0` when the
+iterates stay in the KL neighborhood from `k = 0`) such that for all `k ≥ K₀`:
 - **(i)** if `1 < q < 2`, `f(x_k) + ψ(x_k) - F_lim` decays sublinearly;
 - **(ii)** if `q = 2`,
   `f(x_k) + ψ(x_k) - F_lim ≤ (σ_q / (σ_q + D))^{k - K₀} (f(x_{K₀}) + ψ(x_{K₀}) - F_lim)`;
@@ -932,24 +939,24 @@ theorem cpgdSeq_kl_convergence_rates {f ψ : BlockVec E → ℝ} {Q : ∀ i : Fi
     (hx₀ : x₀ ∈ Optimization.productSet Q) (A2 : Assumption2 A1 H_f_seq x₀)
     {eta_min : ℝ} (heta : 0 < eta_min)
     (hHf : ∀ (k : ℕ) (i : Fin N),
-      (A1.L i (cpgdInnerState f ψ Q A1.p A1.H_psi H_f_seq k i.1
-        (cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀ k)) + eta_min) / 2 ≤ H_f_seq k i)
+      (A1.L i (cpgdInnerState f ψ Q A1.p A1.HPsi H_f_seq k i.1
+        (cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀ k)) + eta_min) / 2 ≤ H_f_seq k i)
     {L : ℝ≥0} (hL : LipschitzOnWith L (gradient f) (Metric.closedBall 0 (2 * A2.R)))
     {L_psi_max : ℝ} (hLpsi_nn : 0 ≤ L_psi_max)
     (hLpsi : ∀ (i : Fin N) (y : BlockVec E), y ∈ Metric.closedBall 0 (2 * A2.R) →
       ∀ v : BlockVec E, ‖blockProj E i (fderiv ℝ (gradient ψ) y v)‖ ≤ L_psi_max * ‖v‖)
     {H_F_max : ℝ}
     (hHF_max : ∀ (k : ℕ) (i : Fin N),
-      let x_ki := cpgdInnerState f ψ Q A1.p A1.H_psi H_f_seq k i.1
-        (cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀ k)
-      adaptiveStepHF A1.p (A1.H_psi i) ‖x_ki‖ (H_f_seq k i)
+      let x_ki := cpgdInnerState f ψ Q A1.p A1.HPsi H_f_seq k i.1
+        (cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀ k)
+      adaptiveStepHF A1.p (A1.HPsi i) ‖x_ki‖ (H_f_seq k i)
         ‖blockProj E i (gradient (fun z ↦ f z + ψ z) x_ki)‖ ≤ H_F_max)
     {F_lim q σ_q δ ε : ℝ}
-    (hF_lim : Tendsto (fun k ↦ f (cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀ k) +
-      ψ (cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀ k)) atTop (𝓝 F_lim))
+    (hF_lim : Tendsto (fun k ↦ f (cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀ k) +
+      ψ (cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀ k)) atTop (𝓝 F_lim))
     (hKL : SatisfiesPaperKL (compositeObj f ψ Q)
-      (clusterSet (cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀)) F_lim q σ_q δ ε) :
-    let x := cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀
+      (clusterSet (cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀)) F_lim q σ_q δ ε) :
+    let x := cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀
     let C := 4 * (N : ℝ) * (L : ℝ) ^ 2 + 4 * (N : ℝ) * L_psi_max ^ 2 + 2 * H_F_max ^ 2
     let D := eta_min / (2 * C)
     ∃ K₀ : ℕ,
@@ -976,6 +983,7 @@ theorem cpgdSeq_kl_convergence_rates {f ψ : BlockVec E → ℝ} {Q : ∀ i : Fi
   subst hF_eq
   obtain ⟨K₀, hK₀_zero, hrec_K₀⟩ :=
     cpgdSeq_kl_recurrence A1 hx₀ A2 heta hHf hL hLpsi_nn hLpsi hHF_max hF_lim hKL
+  rw [satisfiesPaperKL_def] at hKL
   rcases hKL with ⟨_, _, hq, hσ, _, _, _⟩
   let Δ : ℕ → ℝ := fun m ↦ f (x (K₀ + m)) + ψ (x (K₀ + m)) - F_lim'
   have hΔ_nonneg : ∀ m : ℕ, 0 ≤ Δ m := fun m ↦ sub_nonneg.2 (hv_ge' (K₀ + m))
@@ -1013,7 +1021,7 @@ theorem cpgdSeq_kl_convergence_rates {f ψ : BlockVec E → ℝ} {Q : ∀ i : Fi
           by_contra hN_ne
           have hN_pos : 0 < N := Nat.pos_of_ne_zero hN_ne
           let i₀ : Fin N := ⟨0, hN_pos⟩
-          let x_0i := cpgdInnerState f ψ Q A1.p A1.H_psi H_f_seq 0 i₀.1 (x 0)
+          let x_0i := cpgdInnerState f ψ Q A1.p A1.HPsi H_f_seq 0 i₀.1 (x 0)
           have hHf0_pos : 0 < H_f_seq 0 i₀ := by
             have := A1.L_nonneg i₀ x_0i
             linarith [hHf 0 i₀]
@@ -1028,7 +1036,7 @@ theorem cpgdSeq_kl_convergence_rates {f ψ : BlockVec E → ℝ} {Q : ∀ i : Fi
         have hconst_x : ∀ r : ℕ, x r = x₀ := by
           intro r
           induction r with
-          | zero => rfl
+          | zero => exact cpgdSeq_zero f ψ Q A1.p A1.HPsi H_f_seq x₀
           | succ r ih =>
               ext j
               exact Fin.elim0 (hN0 ▸ j)
@@ -1153,9 +1161,9 @@ theorem cpgdSeq_kl_convergence_rates {f ψ : BlockVec E → ℝ} {Q : ∀ i : Fi
       rw [hm_curr, hm_prev, one_div_mul_eq_div] at hsup
       exact hsup
 
-/-- **Corollary of Theorem 1 (`\label{theo:KL1}` from `k = 0`)**: when the iterates remain within
-the Kurdyka--Łojasiewicz neighborhood `dist(x_{k+1}, Ω(x₀)) ≤ δ` and
-`f(x_{k+1}) + ψ(x_{k+1}) < F_lim + ε` for all `k ≥ 0`, Theorem 1 holds with `K₀ = 0` directly from
+/-- **Corollary of Theorem 3** (`RCD_matrix_fact_cdc22_vers2.tex:380-398` from `k = 0`): when the
+iterates remain within the Kurdyka--Łojasiewicz neighborhood `dist(x_{k+1}, Ω(x₀)) ≤ δ` and
+`f(x_{k+1}) + ψ(x_{k+1}) < F_lim + ε` for all `k ≥ 0`, Theorem 3 holds with `K₀ = 0` directly from
 the initial point `x₀`. -/
 theorem cpgdSeq_kl_convergence_rates_from_zero {f ψ : BlockVec E → ℝ}
     {Q : ∀ i : Fin N, Set (E i)} (A1 : Assumption1 f ψ Q)
@@ -1163,28 +1171,28 @@ theorem cpgdSeq_kl_convergence_rates_from_zero {f ψ : BlockVec E → ℝ}
     (hx₀ : x₀ ∈ Optimization.productSet Q) (A2 : Assumption2 A1 H_f_seq x₀)
     {eta_min : ℝ} (heta : 0 < eta_min)
     (hHf : ∀ (k : ℕ) (i : Fin N),
-      (A1.L i (cpgdInnerState f ψ Q A1.p A1.H_psi H_f_seq k i.1
-        (cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀ k)) + eta_min) / 2 ≤ H_f_seq k i)
+      (A1.L i (cpgdInnerState f ψ Q A1.p A1.HPsi H_f_seq k i.1
+        (cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀ k)) + eta_min) / 2 ≤ H_f_seq k i)
     {L : ℝ≥0} (hL : LipschitzOnWith L (gradient f) (Metric.closedBall 0 (2 * A2.R)))
     {L_psi_max : ℝ} (hLpsi_nn : 0 ≤ L_psi_max)
     (hLpsi : ∀ (i : Fin N) (y : BlockVec E), y ∈ Metric.closedBall 0 (2 * A2.R) →
       ∀ v : BlockVec E, ‖blockProj E i (fderiv ℝ (gradient ψ) y v)‖ ≤ L_psi_max * ‖v‖)
     {H_F_max : ℝ}
     (hHF_max : ∀ (k : ℕ) (i : Fin N),
-      let x_ki := cpgdInnerState f ψ Q A1.p A1.H_psi H_f_seq k i.1
-        (cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀ k)
-      adaptiveStepHF A1.p (A1.H_psi i) ‖x_ki‖ (H_f_seq k i)
+      let x_ki := cpgdInnerState f ψ Q A1.p A1.HPsi H_f_seq k i.1
+        (cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀ k)
+      adaptiveStepHF A1.p (A1.HPsi i) ‖x_ki‖ (H_f_seq k i)
         ‖blockProj E i (gradient (fun z ↦ f z + ψ z) x_ki)‖ ≤ H_F_max)
     {F_lim q σ_q δ ε : ℝ}
-    (hF_lim : Tendsto (fun k ↦ f (cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀ k) +
-      ψ (cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀ k)) atTop (𝓝 F_lim))
+    (hF_lim : Tendsto (fun k ↦ f (cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀ k) +
+      ψ (cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀ k)) atTop (𝓝 F_lim))
     (hKL : SatisfiesPaperKL (compositeObj f ψ Q)
-      (clusterSet (cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀)) F_lim q σ_q δ ε)
+      (clusterSet (cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀)) F_lim q σ_q δ ε)
     (hinit : ∀ k : ℕ,
-      let x := cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀
+      let x := cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀
       Metric.infDist (x (k + 1)) (clusterSet x) ≤ δ ∧
         f (x (k + 1)) + ψ (x (k + 1)) < F_lim + ε) :
-    let x := cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀
+    let x := cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀
     let C := 4 * (N : ℝ) * (L : ℝ) ^ 2 + 4 * (N : ℝ) * L_psi_max ^ 2 + 2 * H_F_max ^ 2
     let D := eta_min / (2 * C)
     (1 < q ∧ q < 2 → ∀ k : ℕ,
@@ -1208,10 +1216,12 @@ theorem cpgdSeq_kl_convergence_rates_from_zero {f ψ : BlockVec E → ℝ}
   subst hK0_eq
   refine ⟨fun hq k ↦ ?_, fun hq k ↦ ?_, fun hq k hk hval ↦ h3 hq k hk hval⟩
   · have h1' := h1 hq k (Nat.zero_le k)
-    simp only [Nat.sub_zero, cpgdSeq_zero] at h1'
+    dsimp only [x, C, D]
+    simp only [Nat.sub_zero, cpgdSeq_zero] at h1' ⊢
     exact h1'
   · have h2' := h2 hq k (Nat.zero_le k)
-    simp only [Nat.sub_zero, cpgdSeq_zero] at h2'
+    dsimp only [x, C, D]
+    simp only [Nat.sub_zero, cpgdSeq_zero] at h2' ⊢
     exact h2'
 
 end KLConvergenceTheorem1

@@ -66,7 +66,7 @@ Corresponds to `main.tex` (`arXiv:2504.02583v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Metric Set
 open scoped ENNReal NNReal Topology

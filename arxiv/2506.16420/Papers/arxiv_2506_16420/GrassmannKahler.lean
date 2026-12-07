@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Laura Grazioli, Yukuan Hu, Eric Cancès,
    "Critical point search and linear response theory for computing electronic excitation
    energies of molecular systems. Part I: General framework, application to Hartree-Fock and
-   DFT", arXiv:2506.16420 (v1), https://arxiv.org/abs/2506.16420, DOI:
+   DFT", arXiv:2506.16420 (v2), https://arxiv.org/abs/2506.16420, DOI:
    https://doi.org/10.1063/5.0302841. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Analysis.SpecialFunctions.Exponential
 Formalization under standard Lean axioms of the Hermitian inner product, Riemannian metric,
 symplectic form, complex structure `J_γ Q = -i [Q, γ]`, Frobenius orthogonal projector `P_γ`,
 commutator identities, and exponential map `\mathrm{Exp}_γ(Q) = e^{[γ, Q]} γ e^{-[γ, Q]}`
-on complex Grassmann manifolds (`arXiv:2506.16420v1`, Section 3.1, lines 435–496).
+on complex Grassmann manifolds (`arXiv:2506.16420v2`, Section 3.1, lines 435–496).
 
 ## Main declarations
 
@@ -32,7 +32,7 @@ on complex Grassmann manifolds (`arXiv:2506.16420v1`, Section 3.1, lines 435–4
 
 ## Source correspondence
 
-* `LR_Kahler_v2.tex` (`arXiv:2506.16420v1`), Section 3.1
+* `LR_Kahler_v2.tex` (`arXiv:2506.16420v2`), Section 3.1
   (`\label{subsec:geo_Grassmann}`, lines 435–496).
 
 ## Formalization Notes

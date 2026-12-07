@@ -24,7 +24,7 @@ together with references to the repaired statements proved in `PDHGOperator.lean
 
 ## Discrepancies verified
 
-1. **`\eqref{new-fixed-point}` and Assumption 1 (lines 360–381)**:
+1. **Eq. (11) and Assumption 1 (`INFORMS-IJOC-Template.tex:359–381`)**:
    On the well-posed KKT-solvable LP `erratumLP` (`min x` subject to `x ≥ 0`, `K = [[1]]`,
    `‖K‖₂ = 1`), the step sizes `τ = 4, σ = 1 / 8` satisfy `σ τ ‖K‖₂² = 1 / 2 < 1`, yet the raw
    block matrix `M = [[I, τ Kᵀ], [σ K, I]]` (`erratumLP.paperMetricMatrix 4 (1 / 8)`) is neither
@@ -34,9 +34,8 @@ together with references to the repaired statements proved in `PDHGOperator.lean
    `{z | y ∈ ∂ I_Q(z)}` is empty (`erratumLP_inv_subdifferential_constraintCone_empty`), whereas
    the symmetric preconditioner `pdhgMetricOp` and monotone operator `pdhgMonotoneOp` (with
    lower-right block `N_Y(y) - q = -B̄⁻¹(-y)`) recover `pdhgOp` cleanly.
-2. **Verbatim Algorithms 4–5,
-   Lemma `\ref{lem:conditioning_after_stab}`, and Theorem `\ref{th:FAA-convergence}`
-   (lines 742–775, 824–838)**:
+2. **Verbatim Algorithms 4–5, Lemma 7, and Theorem 3
+   (`INFORMS-IJOC-Template.tex:742–775, 824–838`)**:
    - On `erratumLP` with `τ = σ = 1 / 2` (`σ τ ‖K‖₂² = 1 / 4 < 1`) from the feasible starting
      point `u⁰ = (2, 0)`, the first PDHG residual difference vanishes (`Δg⁰ = 0`) while
      `Δu⁰ = (-1/2, 0) ≠ 0` (`erratumLP_first_step_deltaG_eq_zero`), so a verbatim
@@ -46,10 +45,9 @@ together with references to the repaired statements proved in `PDHGOperator.lean
      `‖Δu⁰‖ / ‖Δg⁰‖ = 1 / δ`. For any `κ̄ > 0`, `c_s ∈ (0, 1]`, `β ≥ 0`, and `D ≥ 2`, choosing
      `δ` small enough yields a 1-column matrix satisfying `HasSineGap` where the verbatim
      `k = m, ..., 1` length-filtering loop (`Matrix.nonemptyLengthFilterPrefix`) returns `m̄ = 1`
-     violating both Lemma `\ref{lem:conditioning_after_stab}` and the uniform operator-norm bound
-     `‖H¹‖₂ ≤ M` of Theorem `\ref{th:FAA-convergence}`
+     violating both Lemma 7 and the uniform operator-norm bound `‖H¹‖₂ ≤ M` of Theorem 3
      (`erratumLP_verbatim_lengthFilter_violates_conditioning_and_faa_bound`).
-3. **Lemma `\ref{eq:lemma1.51}` (line 799)**:
+3. **Lemma 5 (`INFORMS-IJOC-Template.tex:792–808`)**:
    The written hypothesis `cos(f_i, f_k) ≤ √(1 - c_s²)` for `k = 1, ..., i` includes the diagonal
    index `k = i`, where `cos(f_i, f_i) = 1 > √(1 - c_s²)` for every nonzero vector `f_i` and every
    `0 < c_s ≤ 1` (`self_cosine_gt_sqrt_one_sub_sq`). Restricting to `k = 1, ..., i - 1` holds
@@ -196,7 +194,7 @@ private lemma erratumLP_paperMetricMatrix_eq (τ σ : ℝ) :
     rw [show (⟨1, by decide⟩ : Fin 2) = 1 from rfl, pdIndexEquiv_101_symm_1]
     simp
 
-/-! ### 2. Erratum 1: `\eqref{new-fixed-point}` and Assumption 1 (Lines 360–381) -/
+/-! ### 2. Discrepancy 1: Eq. (11) and Assumption 1 (`INFORMS-IJOC-Template.tex:359–381`) -/
 
 /-- On `erratumLP` with `τ = 4, σ = 1 / 8`, the step-size bound `σ * τ * ‖K‖₂² = 1 / 2 < 1` holds,
 yet the unsymmetrized block matrix `M = [[I, τ Kᵀ], [σ K, I]]` is not symmetric. -/
@@ -268,8 +266,8 @@ theorem erratumLP_inv_subdifferential_constraintCone_empty
   rw [hw0] at hineq
   linarith
 
-/-! ### 3. Erratum 2: Verbatim Algorithms 4–5, Lemma `\ref{lem:conditioning_after_stab}`,
-and Theorem `\ref{th:FAA-convergence}` (Lines 742–775, 824–838) -/
+/-! ### 3. Discrepancy 2: Verbatim Algorithms 4–5, Lemma 7, and Theorem 3
+(`INFORMS-IJOC-Template.tex:742–775, 824–838`) -/
 
 /-- Exact closed form for one PDHG step on `erratumLP` with `τ = σ = 1 / 2` when `x ≥ 1 / 2`
 and `y = 0`. -/
@@ -605,7 +603,7 @@ theorem erratumLP_verbatim_lengthFilter_violates_conditioning_and_faa_bound
 
 end ErratumLP
 
-/-! ### 4. Erratum 3: Lemma `\ref{eq:lemma1.51}` Upper Index `k = 1, ..., i` (Line 799) -/
+/-! ### 4. Discrepancy 3: Lemma 5 Upper Index `k = 1, ..., i` (`INFORMS-IJOC-Template.tex:799`) -/
 
 section LemmaIndexErratum
 

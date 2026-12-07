@@ -22,7 +22,8 @@ sources:
     year: 2026
     url: "https://arxiv.org/abs/2503.09745v3"
     source_category: "arxiv"
-    arxiv: "2503.09745v3"
+    arxiv: "2503.09745"
+    arxiv_version: "v3"
     doi: "10.1016/j.topol.2025.109693"
 
 related_formalizations:

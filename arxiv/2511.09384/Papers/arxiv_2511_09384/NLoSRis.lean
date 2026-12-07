@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matteo Nerini, Bruno Clerckx, "Enabling
    Smart Radio Environments in the Frequency Domain With Movable Signals", arXiv:2511.09384
-   (v1), https://arxiv.org/abs/2511.09384. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2511.09384. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ public import TauCeti.Probability.Distributions.Uniform.Basic
 /-!
 # Comparison of Frequency-Domain FIS and Reconfigurable Intelligent Surfaces
 
-Formalization of Section III-D of `arXiv:2511.09384v1`, covering continuous RIS phase-shift
+Formalization of Section III-D of `arXiv:2511.09384v2`, covering continuous RIS phase-shift
 optimization, exact mean received power for unit-modulus channel models, the circularly symmetric
 complex Gaussian $\mathcal{CN}(0, N)$ scaling law, and the $4\times$ asymptotic FIS/RIS power
 ratio.
@@ -50,7 +50,7 @@ ratio.
 
 ## Source correspondence
 
-- Source: `arXiv:2511.09384v1` (`main.tex`), Section III-D
+- Source: `arXiv:2511.09384v2` (`main.tex`), Section III-D
   (`\label{sec:ris}`, Footnote 2, and
   unlabeled Equation (35)).
 

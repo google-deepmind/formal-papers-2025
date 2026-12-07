@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Phanindra Tallapragada, "Flow primitives
    and infinitesimal generators of Perron-Frobenius and Koopman operators", arXiv:2511.07832
-   (v1), https://arxiv.org/abs/2511.07832. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2511.07832. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -28,7 +28,7 @@ This module formalizes the flow-level symmetric operator-splitting error bounds 
 parameter-perturbation symmetric splitting approximations of Section 3.3 (`\label{sec:params}`,
 Eqs. `\eqref{eq:PF_param}` and `\eqref{eq:Koopman_param}`), and their benchmark instantiations
 in Sections 4.1–4.2 of Phanindra Tallapragada, *"Flow primitives and infinitesimal generators of
-Perron-Frobenius and Koopman operators"* (`arXiv:2511.07832v1`), under standard Lean axioms:
+Perron-Frobenius and Koopman operators"* (`arXiv:2511.07832v2`), under standard Lean axioms:
 
 1. **Flow-level $O(t^3)$ Koopman symmetric splitting (Eq. `\eqref{eq:K_cubic}`)**:
    Iterated Lie-derivative time expansions of `koopmanDensity` along flows of globally Lipschitz
@@ -71,7 +71,7 @@ Perron-Frobenius and Koopman operators"* (`arXiv:2511.07832v1`), under standard 
 
 ## Source correspondence
 
-Corresponds to `PFK_tallapragada_srep.tex` (`arXiv:2511.07832v1`):
+Corresponds to `PFK_tallapragada_srep.tex` (`arXiv:2511.07832v2`):
 - Section 3.2 (`\label{sec:approx}`, lines 398–407): $O(t^3)$ flow-level symmetric splitting
   formulas Eqs. `\eqref{eq:P_cubic}` (line 400) and `\eqref{eq:K_cubic}` (line 405).
 - Section 3.3 (`\label{sec:params}`, lines 432–440): parameter-perturbation symmetric splitting

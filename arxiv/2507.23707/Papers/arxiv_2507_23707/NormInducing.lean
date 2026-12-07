@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Renato Luis Garrido Cavalcante, Tomasz
    Piotrowski, Slawomir Stanczak, "Cellular, Cell-less, and Everything in Between: A Unified
-   Framework for Utility Region Analysis in Wireless Networks", arXiv:2507.23707 (v1),
+   Framework for Utility Region Analysis in Wireless Networks", arXiv:2507.23707 (v6),
    https://arxiv.org/abs/2507.23707. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.LinearAlgebra.Matrix.PerronFrobenius.Positive
 
 Formalization of Section II.B (`proposition.qnorm` through `example.induced_norm`,
 `scheduling.tex` lines 321–433) of Cavalcante, Piotrowski, and
-Stanczak, `arXiv:2507.23707v1`.
+Stanczak, `arXiv:2507.23707v6`.
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ Stanczak, `arXiv:2507.23707v1`.
 
 ## Source correspondence
 
-* Source: `scheduling.tex` (`arXiv:2507.23707v1`).
+* Source: `scheduling.tex` (`arXiv:2507.23707v6`).
 * Proposition 2 (`proposition.qnorm`), Proposition 3 (`prop.norm`), Eqs. (12)–(15) (`eq.minkowski`,
   `eq.setc`, `eq.ineq1`, `eq.ineq2`), Definition 5 (`def.norm_inducing`), Example 4 (`example.M`),
   Remark 2 (`remark.triangular`), Example 5 (`example.induced_norm`), Eq. (16) (`eq.Gnorm`).

@@ -17,7 +17,7 @@ public import Papers.arxiv_2501_10152.AsymptoticAdvantage
 
 Finite-`ε` and finite-`η` strict quantum advantage over optimal classical locally differentially
 private (LDP) mechanisms in both symmetric and asymmetric hypothesis testing, corresponding to
-Theorem 1 of Nam, Park, Lee, and Bae (`arXiv:2501.10152v1`).
+Theorem 1 of Nam, Park, Lee, and Bae (`arXiv:2501.10152v4`).
 
 ## Main declarations
 
@@ -33,7 +33,7 @@ Theorem 1 of Nam, Park, Lee, and Bae (`arXiv:2501.10152v1`).
 ## Source correspondence
 
 - `draft.tex`, Section `\label{sec:main}`, Theorem `\label{thm:main}`
-  (`arXiv:2501.10152v1`).
+  (`arXiv:2501.10152v4`).
 
 ## Formalization Notes
 

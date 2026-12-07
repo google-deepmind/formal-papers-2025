@@ -11,10 +11,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2502_15364.Defs
 public import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ZeroDetection
 public import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ZetaLogDeriv
 
+import Papers.arxiv_2502_15364.Defs
 import PaperLib.NumberTheory.ExplicitPrimeAbundancy.DirichletMeanValue
 import PaperLib.NumberTheory.ExplicitPrimeAbundancy.DivisorMeanValue
 import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ZetaFourthMoment
@@ -54,7 +54,7 @@ $\frac{1}{2} \le \mathrm{Re}(z) \le \frac{3}{2}$:
 
 ## Source correspondence
 
-* `main.tex`, Section 1 (`\eqref{eqn:zerodensity}`, lines 95–99):
+* `main.tex`, Section 1 (Eq. (3), lines 95–99):
   `zetaZerosUpperOpen` and `zetaZeroCountUpper`.
 -/
 

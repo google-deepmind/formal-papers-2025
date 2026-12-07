@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Section 2: Complete Spectrum of the One-Dimensional Robin Problem (Proposition 2.1)
 
 This module completes the formalization of Section 2 of Guowei Dai and Yingxin Sun,
-*"Complete spectrum of the Robin eigenvalue problem on the ball"* (`arXiv:2510.26331v1`),
+*"Complete spectrum of the Robin eigenvalue problem on the ball"* (`arXiv:2510.26331v3`),
 under standard Lean axioms:
 
 1. **Elementary ODE uniqueness and eigenpair classification** on $[0, 1]$ for $\mu > 0$,

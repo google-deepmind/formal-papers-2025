@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Willem van Beek, Victorita Dolean, Ben
    Moseley, "Local Feature Filtering for Scalable and Well-Conditioned Domain-Decomposed Random
-   Feature Methods", arXiv:2506.17626 (v1), https://arxiv.org/abs/2506.17626. Original paper
+   Feature Methods", arXiv:2506.17626 (v2), https://arxiv.org/abs/2506.17626. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Analysis.Matrix.Frobenius
 
 Formalization of the random orthogonal and semi-orthogonal matrix theory of van Beek, Dolean, and
 Moseley ("Local Feature Filtering for Scalable and Well-Conditioned Domain-Decomposed Random
-Feature Methods", `arXiv:2506.17626v1`, Appendix A.1) under standard Lean axioms:
+Feature Methods", `arXiv:2506.17626v2`, Appendix A.1) under standard Lean axioms:
 Haar random orthogonal matrices and two-sided invariance uniqueness, Stewart's positive-diagonal
 QR characterization and normalized Gaussian column law (including
 `integral_gaussNorm_sq_stdGaussian`), random semi-orthogonal matrices (`k`-frames), closure under

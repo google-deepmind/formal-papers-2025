@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Koppány István Encz, Monaldo Mastrolilli,
    Eleonora Vercesi, "Branch-and-Bound Algorithms as Polynomial-time Approximation Schemes",
-   arXiv:2504.15885 (v1), https://arxiv.org/abs/2504.15885. Original paper copyright (c) 2026
+   arXiv:2504.15885 (v3), https://arxiv.org/abs/2504.15885. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -38,11 +38,11 @@ subproblem LP infima (`unprunedRealLB`, `partialRealLB`), longest-job pivot lift
 (`card_pairwise_not_simProfile_le`), the repaired similarity lower-bound lemma (`similar_lb`) with
 an explicit upper-bound counterexample (`similar_lb_ub_counterexample`), and single-knapsack pivot
 monotonicity (`singleKnapCrit?`, `singleKnapCrit?_def`, `singleKnapPivot_mono`,
-`singleKnapPivot_mono_witness`) from `arXiv:2504.15885v1`, Section 4.
+`singleKnapPivot_mono_witness`) from `arXiv:2504.15885v3`, Section 4.
 
 ## Formalization Notes
 
-In `js_fptas_proof.tex` (`arXiv:2504.15885v1`, Lemma 8 /
+In `js_fptas_proof.tex` (`arXiv:2504.15885v3`, Lemma 8 /
 `\label{similar_lb}`), $|UB(u) - UB(v)| \le i \varepsilon / n$ fails even when $\Pi(u) = \Pi(v)$:
 on identical machines ($n = 5, m = 2, \bm{p} = (4,4,3,2,2), T'_0 = 8, i = 2$), one vertex at
 $T' = 1$ admits matchings rounding to $UB_1 = 9/8$ and $UB_2 = 1$

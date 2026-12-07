@@ -15,7 +15,7 @@ public import Papers.arxiv_2510_23647.ZariskiTopology
 /-!
 # K-Spectra of Free Algebras, Disjunctive Systems, and Standard Universal Algebraic Geometry
 
-This module formalizes Section 3 of `arXiv:2510.23647v2` inside
+This module formalizes Section 3 of `arXiv:2510.23647v1` inside
 `namespace Papers.arxiv_2510_23647`, under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`), using the canonical upstream carrier `Language.Quasivariety.freeObj V.toQuasivariety`
 for the free `V`-algebra `F_V(X)`:
@@ -65,7 +65,7 @@ for the free `V`-algebra `F_V(X)`:
 
 ## Source correspondence
 
-- `UAGfromCoherentConditions.tex` (`arXiv:2510.23647v2`, submitted 2025-10-25, updated 2025-10-29):
+- `UAGfromCoherentConditions.tex` (`arXiv:2510.23647v1`, submitted 2025-10-25, updated 2025-10-29):
   Section 1.1 (representative-independence of equational systems on free algebras), Section 3.1
   (Lemmas 3.1–3.3, Definition 3.1, Theorem 3.4, and empty-set remark), and Section 3.2
   (Definition 3.2, Theorem 3.5, Proposition 3.6).

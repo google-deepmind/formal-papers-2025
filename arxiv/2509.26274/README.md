@@ -1,14 +1,16 @@
 # Zeta Expansion for Long-Range Interactions Under Periodic Boundary Conditions (`arXiv:2509.26274`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms of:
 
 > Andreas A. Buchheit, Jonathan K. Busse, Torsten Keßler, and Filipp N. Rybakov,
 > *Zeta expansion for long-range interactions under periodic boundary conditions with applications to micromagnetics*,
-> *Journal of Computational Physics* **559**, 114885 (2026), DOI `10.1016/j.jcp.2026.114885` (`arXiv:2509.26274v1`).
+> *Journal of Computational Physics* **559**, 114885 (2026), DOI `10.1016/j.jcp.2026.114885` (`arXiv:2509.26274v3`).
 
 ## Formalization Notes
 
-During the Lean 4 formalization under standard Lean axioms of Andreas A. Buchheit, Jonathan K. Busse, Torsten Keßler, and Filipp N. Rybakov, *Zeta expansion for long-range interactions under periodic boundary conditions with applications to micromagnetics* (`arXiv:2509.26274v1`, `main.tex`), nine statement discrepancies and hypothesis refinements were identified. For each item, the Lean development includes both a formal counterexample or divergence witness for the literal phrasing and the amended theorem.
+During the Lean 4 formalization under standard Lean axioms of Andreas A. Buchheit, Jonathan K. Busse, Torsten Keßler, and Filipp N. Rybakov, *Zeta expansion for long-range interactions under periodic boundary conditions with applications to micromagnetics* (`arXiv:2509.26274v3`, `main.tex`), nine statement discrepancies and hypothesis refinements were identified. For each item, the Lean development includes both a formal counterexample or divergence witness for the literal phrasing and the amended theorem.
 
 ### 1. Theorem 2.3 (`thm:sem`) and Example 2.4
 
@@ -78,7 +80,7 @@ During the Lean 4 formalization under standard Lean axioms of Andreas A. Buchhei
 - **Title**: *Zeta expansion for long-range interactions under periodic boundary conditions with applications to micromagnetics*
 - **Author(s)**: Andreas A. Buchheit, Jonathan K. Busse, Torsten Keßler, Filipp N. Rybakov
 - **Copyright**: Copyright (c) 2026 Andreas A. Buchheit, Jonathan K. Busse, Torsten Keßler, Filipp N. Rybakov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.26274 (`arXiv:2509.26274v1`); DOI: https://doi.org/10.1016/j.jcp.2026.114885; *J. Comput. Phys.* **559**, 114885 (2026)
+- **Source**: https://arxiv.org/abs/2509.26274 (`arXiv:2509.26274v3`); DOI: https://doi.org/10.1016/j.jcp.2026.114885; *J. Comput. Phys.* **559**, 114885 (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source article. No endorsement by or affiliation with the original authors or copyright holders is implied.

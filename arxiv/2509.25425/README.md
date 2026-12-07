@@ -1,10 +1,12 @@
 # Explicit Construction of Infinite Families of Strongly Regular Digraphs (`arXiv:2509.25425`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the recursive strongly regular digraph construction of Viktor A. Byzov and Igor A. Pushkarev (`arXiv:2509.25425`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-**Source**: Viktor A. Byzov and Igor A. Pushkarev, *Explicit construction of infinite families of strongly regular digraphs with parameters $((v+(2^{n+1}-4)t)2^{n-1}, k+(2^n-2)t, t, \lambda, t)$*, `arXiv:2509.25425` (September 2025; DOI `10.17223/20710410/69/7`).
+**Source**: Viktor A. Byzov and Igor A. Pushkarev, *Explicit construction of infinite families of strongly regular digraphs with parameters $((v+(2^{n+1}-4)t)2^{n-1}, k+(2^n-2)t, t, \lambda, t)$*, `arXiv:2509.25425v1` (September 2025; DOI `10.17223/20710410/69/7`).
 
 None.
 

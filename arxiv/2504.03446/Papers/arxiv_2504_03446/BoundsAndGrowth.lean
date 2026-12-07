@@ -38,12 +38,13 @@ Formalizes Theorem 5 (Section 1) and all results of Section 3 of Noah Lebowitz-L
   asymptotic running-maximum sandwich `running_max_bounds_of_tendsto`, and the explicit
   counterexample $a(23) = 4 < 96/23 = A(23)/23$ to the pointwise claim $a(n) \ge A(n)/n$;
 - **Theorem 7 & Section 3 recurrences / pointwise bounds**: $g(n) \le n^{\rho}$
-  (`theorem_7_g_le_rpow`), exact divisor recurrences for $b(n)$ and $a(n)$, Coppersmith–Lowenstein
-  bounds $b(n) \le n^{\rho}$ and $a(n) \le 2n^{\rho}$ for $n \ge 1$, together with
-  counterexamples to the literal claims $b(1) = 1$ (`b_one_ne_one`) and
-  $a(n) = \sum_{d \mid n} a(n/d - 1)$ at $n = 2$ and $n = 10$;
-- **Conjecture 8 & minimal order**: $b(p) = 1$ for every prime $p$, two-sided constant
-  characterization of `PaperLib.Nat.DistinctDivisorChainOrderConjecture`, and the unconditional
+  (`theorem_7_g_le_rpow`), exact divisor recurrences for $b(n)$ (`b_recurrence`) and $a(n)$
+  (`a_recurrence_strict`), Coppersmith–Lowenstein bounds $b(n) \le n^{\rho}$ and
+  $a(n) \le 2n^{\rho}$ for $n \ge 1$, together with counterexamples to the literal claims
+  $b(1) = 1$ (`b_one_ne_one`) and $a(n) = \sum_{d \mid n} a(n/d - 1)$ at $n = 2$ and $n = 10$;
+- **Conjecture 8 & minimal order**: $b(p) = 1$ for every prime $p$ (`b_prime_eq_one`),
+  asymptotic-equivalence (`conjecture_8_isTheta_iff`) and two-sided constant (`conjecture_8_iff`)
+  characterizations of `PaperLib.Nat.DistinctDivisorChainOrderConjecture`, and the unconditional
   prime obstruction `conjecture_8_prime_obstruction`.
 
 All declarations in this module are proved unconditionally under standard Lean axioms.

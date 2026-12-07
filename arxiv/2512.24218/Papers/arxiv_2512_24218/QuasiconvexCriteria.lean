@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Yuhki Hosoya, "An Equivalence Result on the
-Order of Differentiability in Frobenius' Theorem", arXiv:2512.24218 (v1),
+Order of Differentiability in Frobenius' Theorem", arXiv:2512.24218 (v3),
 https://arxiv.org/abs/2512.24218 (DOI: 10.23952/cot.2027.11). Original paper copyright (c)
 2025-2026 Yuhki Hosoya, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -35,7 +35,7 @@ Necessary and sufficient differential-geometric and tangential-monotonicity crit
 quasiconvexity and strict quasiconvexity of regular solutions to total differential equations
 (`∇u = λ g`), formalizing Section 4, Theorem 3 and Proposition 3
 of Yuhki Hosoya's "An Equivalence Result on the Order of Differentiability in Frobenius' Theorem"
-(`arXiv:2512.24218v1`).
+(`arXiv:2512.24218v3`).
 
 ## Main declarations
 
@@ -59,7 +59,7 @@ of Yuhki Hosoya's "An Equivalence Result on the Order of Differentiability in Fr
 
 ## Source correspondence
 
-Read against `LI4.tex` (`arXiv:2512.24218v1`):
+Read against `LI4.tex` (`arXiv:2512.24218v3`):
 - Section 4, Theorem 3 (`\label{QC}`, lines 545-611): three-way equivalence between local
   semimonotonicity of `g`, nonnegative tangential `limsup`, and quasiconvexity of every regular
   solution on a convex domain.

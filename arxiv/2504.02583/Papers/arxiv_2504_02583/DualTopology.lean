@@ -83,7 +83,7 @@ Theorem 1.19, `nonempty_approxFunSet_iff_notMem_badlyApproxAffine` takes
 $\bm{\gamma} \in [0, 1)^m$ (`hγ : γ ∈ unitCubeVec m`). See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Metric Set
 open scoped ENNReal NNReal Topology
@@ -619,7 +619,7 @@ theorem interior_approxFunSet_eq_empty {m n : ℕ} [NeZero m]
       simp [show ¬ intVecSupNorm q < N by omega]
     rw [mem_ofPred_eq, hφ0] at hq
     exact hq.not_ge (distIntVec_nonneg _)
-  exact hφ_mem ((finite_intVecSupNorm_le n N).subset hsub_ball)
+  exact (mem_approxFunSet.mp hφ_mem) ((finite_intVecSupNorm_le n N).subset hsub_ball)
 
 /-- Residuality of $\mathcal{C}(A, \bm{\gamma})$ inside $(\mathcal{C}_{m,n}, d)$ for
 $(A, \bm{\gamma}) \in ([0, 1)^{m \times n} \times [0, 1)^m) \setminus \mathbf{Bad}(m, n)$. -/

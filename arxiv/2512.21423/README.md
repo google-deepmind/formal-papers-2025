@@ -1,5 +1,7 @@
 # Asymptotic Momentum of Dirac Particles in One Space Dimension (`arXiv:2512.21423v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Asymptotic Momentum of Dirac Particles in One Space Dimension* by Kabir Narayanan, Abigail Perryman, and A. Shadi Tahvildar-Zadeh (`arXiv:2512.21423v2`). All theorems are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2512_21423` and exported from [`Papers/arxiv_2512_21423.lean`](Papers/arxiv_2512_21423/).
 
 ## Source & Attribution

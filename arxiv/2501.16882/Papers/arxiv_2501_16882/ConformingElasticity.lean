@@ -62,7 +62,7 @@ live in `Papers.arxiv_2501_16882.ConvergenceRates`.
 ## Source correspondence
 
 Corresponds to `contact-hybrid-arXiv.tex` (`arXiv:2501.16882v1`):
-* Section 2.2--3.1 (`\label{eq:aicoer}`--`\label{eq:c-cont-b}`, lines 202--436):
+* Section 2.2--3.1 (eqs. (43)--(52), lines 202--436):
   `conformingElasticBilin`, `conformingElasticBilin_coercive_of_clamped`,
   `conformingNormalStress`, `conformingNormalStress_discrete_inverse_h1_le`,
   `conformingNormalStress_discrete_inverse_le`.
@@ -70,7 +70,7 @@ Corresponds to `contact-hybrid-arXiv.tex` (`arXiv:2501.16882v1`):
   `conformingContact_existsUnique_and_best_approx`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -90,6 +90,7 @@ variable {d : ℕ} {Ω : Set Euc[d]} {mesh : Finset MeshSimplex[d]} {σ Q : ℝ}
 
 /-- Physical Dirichlet boundary subset `Γ_D_set = ⋃ b ∈ Γ_D, simplexFace b.1 b.2 ⊆ frontier Ω`.
 -/
+@[expose]
 def conformingClampedSet (Γ_D : Finset (MeshSimplex[d] × Fin (d + 1))) : Set Euc[d] :=
   ⋃ b ∈ Γ_D, FiniteElement.simplexFace b.1 b.2
 
@@ -132,6 +133,7 @@ variable [NeZero d]
 
 /-- Canonical linear Sobolev embedding
 `ConformingVecFE hmesh k →ₗ[ℝ] TauCeti.PDE.SobolevH1Vec ⟨Ω, hmesh.isOpen⟩`. -/
+@[expose]
 def conformingVecFEToSobolev (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q) (k : ℕ) :
     FiniteElement.ConformingVecFE hmesh k →ₗ[ℝ]
       TauCeti.PDE.SobolevH1Vec ⟨Ω, hmesh.isOpen⟩ :=
@@ -204,6 +206,7 @@ theorem conformingVecFEToSobolev_mem_mixedDirichletSubmodule
 
 /-- Canonical continuous linear inclusion of clamped conforming vector elements into
 `TauCeti.PDE.MixedDirichletH1Vec`. -/
+@[expose]
 def conformingMixedDirichletIncl (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q)
     (hΩ : MeasureTheory.IsBoundedLipschitzDomain Ω)
     (Γ_D : Finset (MeshSimplex[d] × Fin (d + 1))) (k : ℕ) :
@@ -219,6 +222,7 @@ def conformingMixedDirichletIncl (hmesh : FiniteElement.IsConformingMesh Ω mesh
 
 /-- Isotropic Hooke–Lamé bilinear form on `FiniteElement.ConformingVecFE hmesh k`, pulled back
 directly from `elasticBodyBilinearForm lam μ` on `TauCeti.PDE.SobolevH1Vec`. -/
+@[expose]
 def conformingElasticBilin (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q)
     (k : ℕ) (lam μ : ℝ) :
     FiniteElement.ConformingVecFE hmesh k →L[ℝ]
@@ -376,6 +380,7 @@ theorem integrableOn_simplexFace_continuous [NeZero d] {T : MeshSimplex[d]}
 
 /-- Boundary contact surface measure `μC = μHE[d - 1] ⌞ (⋃ b ∈ Γ_C, simplexFace b.1 b.2)`
 supported on the contact facets `Γ_C ⊆ boundaryMeshFacets Ω mesh`. -/
+@[expose]
 def conformingContactMeasure (Γ_C : Finset (MeshSimplex[d] × Fin (d + 1))) :
     Measure Euc[d] :=
   (μHE[d - 1]).restrict (conformingClampedSet Γ_C)
@@ -396,6 +401,7 @@ scoped instance instIsFiniteMeasureConformingContactMeasure [NeZero d]
 variable [NeZero d]
 
 /-- Local elementwise Jacobian matrix `G_{r, c}(x) = (∇ p_{u_r, T}(x))_c` on cell `T ∈ mesh`. -/
+@[expose]
 def localJacMatrix {Ω : Set Euc[d]} {mesh : Finset MeshSimplex[d]} {σ Q : ℝ}
     {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {k : ℕ}
     {T : MeshSimplex[d]} (hT : T ∈ mesh) (u : FiniteElement.ConformingVecFE hmesh k)
@@ -458,6 +464,7 @@ private lemma continuous_scalarNormalStress_localJacMatrix {Ω : Set Euc[d]}
 `scalarNormalStress lam μ (simplexOutwardNormal b.1 b.2) (localJacMatrix hT u x)`, summed over
 `b ∈ Γ_C` weighted by facet indicators (which are `μHE[d - 1]`-almost disjoint on
 `boundaryMeshFacets`). -/
+@[expose]
 def conformingNormalStressFun {Ω : Set Euc[d]} {mesh : Finset MeshSimplex[d]} {σ Q : ℝ}
     (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q)
     {Γ_C : Finset (MeshSimplex[d] × Fin (d + 1))}
@@ -495,6 +502,7 @@ lemma memLp_conformingNormalStressFun {Ω : Set Euc[d]} {mesh : Finset MeshSimpl
 
 /-- Genuine linear boundary normal stress operator
 `ConformingVecFE hmesh k →ₗ[ℝ] Lp ℝ 2 (conformingContactMeasure Γ_C)`. -/
+@[expose]
 def conformingNormalStress {Ω : Set Euc[d]} {mesh : Finset MeshSimplex[d]} {σ Q : ℝ}
     (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q)
     {Γ_C : Finset (MeshSimplex[d] × Fin (d + 1))}

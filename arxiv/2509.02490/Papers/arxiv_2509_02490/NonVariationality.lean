@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arian L. von Blanckenburg, Domenico
    Giulini, Philip K. Schwartz, "The trace-free Einstein tensor is not variational for the
-   metric as field variable", arXiv:2509.02490 (v1), https://arxiv.org/abs/2509.02490v1, DOI:
+   metric as field variable", arXiv:2509.02490 (v2), https://arxiv.org/abs/2509.02490v2, DOI:
    https://doi.org/10.1088/1361-6382/ae4709. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -39,7 +39,7 @@ import TauCeti.Analysis.Calculus.IteratedFDeriv.Basic
 
 Completes the variational completion proof of Theorem 1 and the
 contravariant metric-variable counterpart from von Blanckenburg, Giulini, and Schwartz
-(`arXiv:2509.02490v1`), together with the manifold chart corollary and the counterexample to the
+(`arXiv:2509.02490v2`), together with the manifold chart corollary and the counterexample to the
 contravariant scaling factor printed at lines 385--386.
 
 ## Main declarations
@@ -66,18 +66,18 @@ contravariant scaling factor printed at lines 385--386.
   pseudo-Riemannian manifold `(M, g)` of dimension `n ≥ 3` with nonvanishing trace-free
   Einstein tensor.
 * `contravariant_scaling_paper_formula_false`: Lean counterexample refuting the `|u|^{n/2}`
-  scaling factor written at `arXiv:2509.02490v1`, lines 385--386.
+  scaling factor written at `arXiv:2509.02490v2`, lines 385--386.
 
 ## Source correspondence
 
-* `arXiv:2509.02490v1`, `trace-free_Einstein_not_variational.tex`, lines 194--206 and 324--389:
+* `arXiv:2509.02490v2`, `trace-free_Einstein_not_variational.tex`, lines 194--206 and 324--389:
   Theorem 1, proof via canonical variational completion, and contravariant
   metric-variable remark.
 
 ## Formalization Notes
 
 * `contravariant_scaling_paper_formula_false`: refutes the `|u|^{n/2}` scaling factor written at
-  `trace-free_Einstein_not_variational.tex` (`arXiv:2509.02490v1`), lines 385--386, on the 3D
+  `trace-free_Einstein_not_variational.tex` (`arXiv:2509.02490v2`), lines 385--386, on the 3D
   Lorentzian witness metric `lorentzianWitnessMetric 3 (by decide)` at `u = 2`, comparing against
   the exact `|u|^{n/2 - 2}` scaling law.
 -/
@@ -300,7 +300,7 @@ end ScalingIntegrals
 section VainbergTontiVerification
 
 /-- Exact vanishing of the extended Vainberg--Tonti Lagrangian of
-`densitisedTraceFreeEinsteinInvOp` (`arXiv:2509.02490v1`, lines 353--370). -/
+`densitisedTraceFreeEinsteinInvOp` (`arXiv:2509.02490v2`, lines 353--370). -/
 theorem vainbergTontiLagrangian_densitisedTraceFreeEinsteinInvOp_eq_zero {n : ℕ} (hn : 3 ≤ n)
     {Ω : Set (EuclideanSpace ℝ (Fin n))} {W : Set (SymMatrix n)}
     (hW : W ⊆ invertibleSymMatrixSet n) {H : EuclideanSpace ℝ (Fin n) → SymMatrix n}
@@ -321,7 +321,7 @@ theorem vainbergTontiLagrangian_densitisedTraceFreeEinsteinInvOp_eq_zero {n : �
     inner_inv_densitisedTraceFreeEinsteinOfJet_eq_zero (by omega) hx_inv, mul_zero, neg_zero]
 
 /-- Exact vanishing of the extended Vainberg--Tonti Lagrangian of
-`contravariantDensitisedTraceFreeEinsteinOp` (`arXiv:2509.02490v1`, lines 385--389). -/
+`contravariantDensitisedTraceFreeEinsteinOp` (`arXiv:2509.02490v2`, lines 385--389). -/
 theorem vainbergTontiLagrangian_contravariantDensitisedTraceFreeEinsteinOp_eq_zero {n : ℕ}
     (hn : 3 ≤ n) {Ω : Set (EuclideanSpace ℝ (Fin n))} {W : Set (SymMatrix n)}
     (hW : W ⊆ invertibleSymMatrixSet n) {G : EuclideanSpace ℝ (Fin n) → SymMatrix n}
@@ -724,7 +724,7 @@ theorem contravariant_not_variational_of_manifold_witness {n : ℕ} (hn : 3 ≤ 
       (ScalingRay.pos_of_mem_zero hu).ne' hmem)
     hG ⟨extChartAt I x₀ y, hzΩ, hne⟩
 
-/-- **Main Theorem (`\label{thm:non-var}`, `arXiv:2509.02490v1`, lines 194--206 and 324--376)**:
+/-- **Main Theorem (`\label{thm:non-var}`, `arXiv:2509.02490v2`, lines 194--206 and 324--376)**:
 For `n ≥ 3` and any nonempty open coordinate domain `Ω ⊆ EuclideanSpace ℝ (Fin n)`, the
 densitised trace-free Einstein tensor `\tilde{G}^{tf}_{μν}` cannot arise as the variational
 derivative of any local Lagrangian with respect to the inverse metric. -/
@@ -746,7 +746,7 @@ theorem densitisedTraceFreeEinstein_not_variational_of_nonempty {n : ℕ} (hn : 
   exact (densitisedTraceFreeEinstein_not_variational_of_manifold_witness hn g
     (mem_extChartAt_source x₀) (by simp) hΩ (by simp) (by simpa using hx₀) htf_ne).2
 
-/-- **Contravariant Metric-Variable Non-Variationality (`arXiv:2509.02490v1`, lines 378--389)**:
+/-- **Contravariant Metric-Variable Non-Variationality (`arXiv:2509.02490v2`, lines 378--389)**:
 For `n ≥ 3` and any nonempty open coordinate domain `Ω ⊆ EuclideanSpace ℝ (Fin n)`, the
 contravariant densitised trace-free Einstein tensor `\tilde{G}^{tf μν}` cannot arise as the
 variational derivative of any local Lagrangian with respect to the metric. -/
@@ -773,11 +773,11 @@ end MainNonVariationality
 
 section ErrataCounterexample
 
-/-- **Counterexample to `arXiv:2509.02490v1`, lines 385--386**:
+/-- **Counterexample to `arXiv:2509.02490v2`, lines 385--386**:
 On the 3-dimensional Lorentzian witness metric `lorentzianWitnessMetric 3 (by decide)` at the
 origin `0` and scaling factor `u = 2`, the contravariant densitised trace-free Einstein tensor
 scales by `|2|^{3/2 - 2}` (which equals `2⁻¹/²`), strictly disagreeing with the `|u|^{n/2}` factor
-(`|2|^{3/2}`) stated in `trace-free_Einstein_not_variational.tex` (`arXiv:2509.02490v1`),
+(`|2|^{3/2}`) stated in `trace-free_Einstein_not_variational.tex` (`arXiv:2509.02490v2`),
 lines 385--386. -/
 theorem contravariant_scaling_paper_formula_false :
     let g := lorentzianWitnessMetric 3 (by decide)

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandra Kowalska, "Sárközy's theorem
-   in $\mathbf{F}_2[x]$", arXiv:2510.27573, https://arxiv.org/abs/2510.27573. Original paper
-   copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   in $\mathbf{F}_2[x]$", arXiv:2510.27573v1, https://arxiv.org/abs/2510.27573v1. Original paper
+   copyright (c) 2025 Aleksandra Kowalska, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,13 +29,13 @@ import Mathlib.Tactic.Ring
 /-!
 # Sárközy's Theorem in $\mathbf{F}_2[x]$
 
-This module formalizes Section 6 (`\label{section_3_1}`, Proposition `\label{original_3_1}`),
-Section 3 (`\label{section_van_der_corput}`, Theorem `\label{original_2_1}` and its reduction),
-and Section 1 (`\label{section_introduction}`, Theorem `\label{original_1_1}`) of Aleksandra
-Kowalska, *"Sárközy's theorem in $\mathbf{F}_2[x]$"* (`arXiv:2510.27573`), unconditionally under
+This module formalizes Section 6 (Proposition 4.1),
+Section 3 (Theorem 3.1 and its reduction),
+and Section 1 (Theorem 1.1) of Aleksandra
+Kowalska, *"Sárközy's theorem in $\mathbf{F}_2[x]$"* (`arXiv:2510.27573v1`), unconditionally under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
-1. **Section 6 (`\label{section_3_1}`) — Exponential sum comparison for $\Psi - \Psi'$**:
+1. **Section 6 — Exponential sum comparison for $\Psi - \Psi'$**:
    - `two_pow_natDegree_div_polyTotient_le`: $2^{\deg s} / \phi(s) \le \tau(s)$ for nonzero
      $s \in \mathbf{F}_2[x]$;
    - `sum_polyDegreeLt_lambdaTrunc_eq` and `abs_sum_vonMangoldt_sub_lambdaTrunc_le`: comparison
@@ -65,14 +65,14 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2510.27573`):
+In `main.tex` (`arXiv:2510.27573v1`):
 - Section 6: `abs_sum_psiFun_sub_psiPrimeFun_le_of_uniform` (Lemma 6.1, uniform shifted-frequency
   form), `abs_sum_psiFun_sub_psiPrimeFun_le` (Proposition 4.1).
 - Section 3: `exists_vanDerCorput_weight` (Theorem 3.1), `sarkozy_of_vanDerCorput` (lines 221–238).
 - Section 1: `sarkozy_f2_poly` (Theorem 1.1).
 -/
 
-@[expose] public section
+public section
 
 open scoped LaurentSeries Polynomial
 
@@ -219,7 +219,7 @@ private theorem torus_approx_deg_lt {θ η : LaurentSeries (ZMod 2)} {u s : (ZMo
 
 end Helpers
 
-/-! ### 1. Section 6 (`\label{section_3_1}`): Proof of Proposition `\label{original_3_1}` -/
+/-! ### 1. Section 6: Proof of Proposition 4.1 -/
 
 section Prop31
 
@@ -1037,7 +1037,7 @@ private theorem abs_sum_psiFun_sub_psiPrimeFun_le_lt {ε : ℝ} (hε : 0 < ε) (
         refine mul_le_mul_of_nonneg_left
           (Real.rpow_le_rpow_of_exponent_le (by norm_num) hexp_le) (by norm_num)
 
-/-- Proposition `\label{original_3_1}` (Section 6): for every $\varepsilon > 0$,
+/-- Proposition 4.1 (Section 6): for every $\varepsilon > 0$,
 for all sufficiently large $N$, and all $\theta \in \mathbf{T}$,
 $$\left|\sum_{f \in G_N} (\Psi(f) - \Psi'(f)) e(f\theta)\right| \le \frac{1}{3} 2^{N - K}$$
 where $R = \lfloor N/4 \rfloor$, $Q = \lfloor N/8 \rfloor$, and
@@ -1057,7 +1057,7 @@ theorem abs_sum_psiFun_sub_psiPrimeFun_le {ε : ℝ} (hε : 0 < ε) :
 
 end Prop31
 
-/-! ### 2. Section 3 (`\label{section_van_der_corput}`): Van der Corput Property & Reduction -/
+/-! ### 2. Section 3: Van der Corput Property & Reduction -/
 
 section VanDerCorput
 
@@ -1106,7 +1106,7 @@ private theorem log_add_two_le_sixteenth (C₁ C₂ : ℝ) :
       (abs_nonneg C₁)).trans (by linarith)
   linarith
 
-/-- Theorem `\label{original_2_1}` (Section 3, van der Corput property): for every
+/-- Theorem 3.1 (Section 3, van der Corput property): for every
 $\varepsilon > 0$, there exists an absolute constant $c > 0$ (namely $c = \frac{7}{15}$)
 and $N_0 \in \mathbb{N}$ such that for all $N \ge N_0$, there exists a weight function
 $\Psi : \mathbf{F}_2[x] \to \mathbb{R}$ supported on $\{r - 1 : r \in G_N,\, r \text{ prime}\}$
@@ -1256,8 +1256,8 @@ theorem exists_vanDerCorput_weight {ε : ℝ} (hε : 0 < ε) :
     linarith
 
 /-- Deduction of Sárközy's density bound from the van der Corput weight (Section 3,
-lines 221–238): given a weight $\Psi$ satisfying the three conditions of Theorem
-`\label{original_2_1}`, any subset $A \subseteq G_N$ such that $A - A$ avoids $\{r - 1 :
+lines 221–238): given a weight $\Psi$ satisfying the three conditions of Theorem 3.1,
+any subset $A \subseteq G_N$ such that $A - A$ avoids $\{r - 1 :
 r \text{ irreducible}\}$ satisfies $|A| \le \frac{1}{c} 2^{(\frac{7}{8} + \varepsilon) N}$. -/
 theorem sarkozy_of_vanDerCorput {ε c : ℝ} (hc : 0 < c) {N : ℕ}
     {Ψ : (ZMod 2)[X] → ℝ}
@@ -1459,11 +1459,11 @@ theorem sarkozy_of_vanDerCorput {ε c : ℝ} (hc : 0 < c) {N : ℕ}
 
 end VanDerCorput
 
-/-! ### 3. Section 1 (`\label{section_introduction}`): Main Theorem (`\label{original_1_1}`) -/
+/-! ### 3. Section 1: Main Theorem (Theorem 1.1) -/
 
 section MainTheorem
 
-/-- Theorem `\label{original_1_1}` (Section 1, Sárközy's theorem in $\mathbf{F}_2[x]$):
+/-- Theorem 1.1 (Section 1, Sárközy's theorem in $\mathbf{F}_2[x]$):
 for every $\varepsilon > 0$, there exists $C > 0$ (depending only on $\varepsilon$) such that for
 all $N \in \mathbb{N}$ and every subset $A \subseteq G_N = \{f \in \mathbf{F}_2[x] :
 \deg f < N\}$ such that $A - A$ contains no polynomial of the form $r - 1$ with

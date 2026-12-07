@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of the trigonometric and quintic shape functions `shapeS` and `shapeP` together with
 the interlacing one-dimensional grid partitions from Section 2 of *Explicit Construction of
-Approximate Kolmogorov Superpositions with C2 Smoothness* (`arXiv:2508.04392v1`).
+Approximate Kolmogorov Superpositions with C2 Smoothness* (`arXiv:2508.04392v2`).
 
 ## Main declarations
 

@@ -1,10 +1,12 @@
-# Deep Learning Adaptive Model Predictive Control of Fed-Batch Cultivations (`arXiv:2502.01488v1`)
+# Deep Learning Adaptive Model Predictive Control of Fed-Batch Cultivations (`arXiv:2502.01488v2`)
 
-Lean 4 formalization of the mathematical models, difference-of-convex (DC) Input-Convex Neural Network (ICNN) decompositions, simplex tube-based Model Predictive Control (DC-TMPC) framework, online set-membership and projected Least Mean Squares (LMS) parameter estimators, and adaptive robust DC-TMPC guarantees from **`arXiv:2502.01488v1`**, verified strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical models, difference-of-convex (DC) Input-Convex Neural Network (ICNN) decompositions, simplex tube-based Model Predictive Control (DC-TMPC) framework, online set-membership and projected Least Mean Squares (LMS) parameter estimators, and adaptive robust DC-TMPC guarantees from **`arXiv:2502.01488v2`**, verified strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-**Paper**: Niels Krausch, Martin Doff-Sotta, Mark Cannon, Peter Neubauer, and Mariano Nicolas Cruz Bournazou, *"Deep learning adaptive Model Predictive Control of Fed-Batch Cultivations"*, `arXiv:2502.01488v1` (https://arxiv.org/abs/2502.01488).
+**Paper**: Niels Krausch, Martin Doff-Sotta, Mark Cannon, Peter Neubauer, and Mariano Nicolas Cruz Bournazou, *"Deep learning adaptive Model Predictive Control of Fed-Batch Cultivations"*, `arXiv:2502.01488v2` (https://arxiv.org/abs/2502.01488).
 
 ### 1. Reversed Inequality Directions in Display Equation (7a)–(7b) (`\label{eq:s_dynamics}`, `batch_bioreactor_tmpc.tex:371-383`)
 
@@ -27,14 +29,14 @@ Lean 4 formalization of the mathematical models, difference-of-convex (DC) Input
 - **Title**: *Deep learning adaptive Model Predictive Control of Fed-Batch Cultivations*
 - **Author(s)**: Niels Krausch, Martin Doff-Sotta, Mark Cannon, Peter Neubauer, Mariano Nicolas Cruz Bournazou
 - **Copyright**: Copyright © 2025 Niels Krausch, Martin Doff-Sotta, Mark Cannon, Peter Neubauer, Mariano Nicolas Cruz Bournazou (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.01488 (`arXiv:2502.01488v1`); arXiv math.OC
+- **Source**: https://arxiv.org/abs/2502.01488 (`arXiv:2502.01488v2`); arXiv math.OC
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope & Verification Summary
 
-All definitions, constructions, and mathematical claims across Sections 2–5 (and the Section 6 disturbance box, horizon, and LQR weights) of `arXiv:2502.01488v1` are formalized on canonical `Mathlib` and `PaperLib` carriers (`Fin nx → ℝ`, `Matrix`, `Convex`, `ConvexOn`, `convexHull`, `Optimization.Ficnn`, `Optimization.convexProj`, `Real.relu`) under standard Lean axioms:
+All definitions, constructions, and mathematical claims across Sections 2–5 (and the Section 6 disturbance box, horizon, and LQR weights) of `arXiv:2502.01488v2` are formalized on canonical `Mathlib` and `PaperLib` carriers (`Fin nx → ℝ`, `Matrix`, `Convex`, `ConvexOn`, `convexHull`, `Optimization.Ficnn`, `Optimization.convexProj`, `Real.relu`) under standard Lean axioms:
 
 - **Statement repair (Section 3, Eq. (7a)–(7b))**: In `batch_bioreactor_tmpc.tex:371-383`, the display inequalities `\label{eq:s_dynamics}`(a)–(b) print reversed inequality symbols (`≥` in (7a) and `≤` in (7b)) because a convex function is lower-bounded (rather than upper-bounded) by its Jacobian linearisation. The paper immediately uses the repaired directions (`≤` in (7a) and `≥` in (7b)) when deriving the simplex tube recursion `\label{eq:S_dyn}`(a)–(b) at lines 403–416. Both a counterexample to the literal printed directions (`Papers.arxiv_2502_01488.not_literal_eq_s_dynamics_direction`, paired with the standing-hypothesis non-vacuity witness `Papers.arxiv_2502_01488.exists_dc_perturbation_standing_hypotheses`) and the sharp amended bounds (`Papers.arxiv_2502_01488.s_dynamics_repaired_upper_bound`, `Papers.arxiv_2502_01488.s_dynamics_repaired_lower_bound`) and all downstream results are proved under standard Lean axioms; see `## Formalization Notes`.
 - **Joint non-vacuity of infinite-horizon closed-loop theorems (Sections 4–6)**: `ClosedLoopWitnesses.lean` instantiates concrete non-degenerate bioreactor dynamics, ICNN-like convex decompositions, initial trajectories, terminal invariant regimes, shrinking parameter boxes, and Section 6 disturbance bounds satisfying every hypothesis of `nominal_mpc_feasible_all_steps_of_feasible_init`, `adaptive_mpc_feasible_all_steps_of_feasible_init`, and `adaptive_mpc_feasible_of_setMembershipLP` on `(stateConstraintSet, controlConstraintSet, terminalStateBound, terminalRefControl, simDisturbanceSet)`.

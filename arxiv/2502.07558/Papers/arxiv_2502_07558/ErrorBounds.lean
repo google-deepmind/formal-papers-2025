@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Savostianov, Michael T. Schaub,
    Nicola Guglielmi, Francesco Tudisco, "Efficient Sparsification of Simplicial Complexes via
-   Local Densities of States", arXiv:2502.07558 (v1), https://arxiv.org/abs/2502.07558. Original
+   Local Densities of States", arXiv:2502.07558 (v2), https://arxiv.org/abs/2502.07558. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 # Spectral Inheritance, Lemma 4.4, and Korovkin–Jackson Chebyshev Approximation
 
 Formalization of the spectral inheritance and Korovkin–Jackson Chebyshev approximation results in
-Section 4.4 of `arXiv:2502.07558v1` (Savostianov, Schaub, Guglielmi, Tudisco, *Efficient
+Section 4.4 of `arXiv:2502.07558v2` (Savostianov, Schaub, Guglielmi, Tudisco, *Efficient
 Sparsification of Simplicial Complexes via Local Densities of States*) under standard Lean
 axioms:
 

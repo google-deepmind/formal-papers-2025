@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huaze Tang, Tianren Peng, Shao-lun Huang,
-   "On Theoretical Interpretations of Concept-Based In-Context Learning", arXiv:2509.20882 (v1),
-   https://arxiv.org/abs/2509.20882v1. Original paper copyright (c) 2025 the author(s), licensed
+   "On Theoretical Interpretations of Concept-Based In-Context Learning", arXiv:2509.20882 (v2),
+   https://arxiv.org/abs/2509.20882v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ public import Papers.arxiv_2509_20882.Spectrum
 
 This module formalizes the exact moment identities and excessive-risk decompositions of
 Section 4 and Appendices A.2–A.4 of *On Theoretical
-Interpretations of Concept-Based In-Context Learning* (`arXiv:2509.20882v1`) by Huaze Tang,
+Interpretations of Concept-Based In-Context Learning* (`arXiv:2509.20882v2`) by Huaze Tang,
 Tianren Peng, and Shao-lun Huang.
 
 ## Main declarations
@@ -61,7 +61,7 @@ Tianren Peng, and Shao-lun Huang.
 
 ## Formalization Notes
 
-* In Appendix A.4 (`arXiv:2509.20882v1`), line 940 of the proof of Corollary A.15 expands
+* In Appendix A.4 (`arXiv:2509.20882v2`), line 940 of the proof of Corollary A.15 expands
   `\hat{P}_{Y|X}(y \mid x_Q) - P_{Y|X}(y \mid x_Q)` with `+ R(x_Q, y)` instead of `- R(x_Q, y)`.
   Consequently, the two cross-terms linear in `\mathsf{R}(x_Q)` have flipped signs in
   Corollary A.15 (lines 930–931) and inside the squared norm in Corollary A.17 (line 995). Both

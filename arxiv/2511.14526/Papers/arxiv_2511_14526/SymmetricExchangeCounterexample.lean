@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Kristóf Bérczi and Benedek Nádor, "A note on embracing exchange sequences in oriented matroids",
-arXiv:2511.14526v1, https://arxiv.org/abs/2511.14526v1. Original paper copyright (c) 2025 the
+arXiv:2511.14526v2, https://arxiv.org/abs/2511.14526v2. Original paper copyright (c) 2025 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors is
@@ -14,7 +14,7 @@ public import Papers.arxiv_2511_14526.PlanarCircleConfig
 # Counterexample to the Symmetric Embracing Exchange Strengthening
 
 This module formalizes the impossibility and refutation theorems for Section 3 of Bérczi and Nádor
-(*A note on embracing exchange sequences in oriented matroids*, arXiv:2511.14526v1) together with
+(*A note on embracing exchange sequences in oriented matroids*, arXiv:2511.14526v2) together with
 two source discrepancy witnesses from Sections 1.1 and 3. Building on
 `Papers.arxiv_2511_14526.PlanarCircleConfig`, we prove the repaired general planar impossibility
 theorem for cyclic 6-point unit-circle configurations, construct a rational Pythagorean refutation

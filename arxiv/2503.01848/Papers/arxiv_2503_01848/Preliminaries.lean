@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lavinia Corina Ciungu,
-   "Implicative-ortholattices as orthogonality spaces", arXiv:2503.01848 (v1),
+   "Implicative-ortholattices as orthogonality spaces", arXiv:2503.01848 (v5),
    https://arxiv.org/abs/2503.01848. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -18,7 +18,7 @@ import Mathlib.Tactic.TFAE
 # Preliminaries on Implicative Ortholattices and Implicative Orthomodular Lattices
 
 This module formalizes Section 2 of Lavinia Corina Ciungu,
-*Implicative-ortholattices as orthogonality spaces* (`arXiv:2503.01848v1`), covering basic
+*Implicative-ortholattices as orthogonality spaces* (`arXiv:2503.01848v5`), covering basic
 identities of BE algebras and involutive BE algebras, axioms and order properties of implicative
 ortholattices, characterizations and arithmetic of implicative orthomodular lattices, and
 distributivity characterizations of implicative Boolean algebras. All proofs use only standard
@@ -69,7 +69,7 @@ Corresponds to Section 2 of `Implicative-ortholattices_as_orthogonality_spaces.t
 
 ## Formalization Notes
 
-In `arXiv:2503.01848v1`, Proposition 2.18(5)
+In `arXiv:2503.01848v5`, Proposition 2.18(5)
 (`Implicative-ortholattices_as_orthogonality_spaces.tex:439`) states that $x \le_L y$ and
 $x \le y$ imply $x = y$, which is false on `Bool` for $x = 0, y = 1$ (see
 `not_ioml50_part5_literal_bool`). The intended hypothesis is $y \le_L x$ and $x \le y$, proved in

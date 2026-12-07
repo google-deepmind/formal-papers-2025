@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ben Green, Mehtaab Sawhney, "Bounds for
-   monochromatic solutions to $\{x+y,xy\}$", arXiv:2511.09365, https://arxiv.org/abs/2511.09365v1.
+   monochromatic solutions to $\{x+y,xy\}$", arXiv:2511.09365, https://arxiv.org/abs/2511.09365v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Positivity
 /-!
 # Averaging Projections and Approximate Orthogonality
 
-This module formalizes Section 6 of Green and Sawhney (`arXiv:2511.09365v1`) under standard Lean
+This module formalizes Section 6 of Green and Sawhney (`arXiv:2511.09365v2`) under standard Lean
 axioms, introducing the averaging projection operators $\Pi_{q,H}$ along arithmetic progressions
 and proving their almost-periodicity, preservation of logarithmic local $U^1$-norms, approximate
 Pythagoras relation across scales, and maximal-function correlation lower bounds.
@@ -41,7 +41,7 @@ Pythagoras relation across scales, and maximal-function correlation lower bounds
 
 ## Source correspondence
 
-`sums-products-main.tex` (`arXiv:2511.09365v1`), Section 6:
+`sums-products-main.tex` (`arXiv:2511.09365v2`), Section 6:
 * `\label{proj-def}`: `proj`, `proj_def`, `proj_apply`, `proj_eq_iter_unifAvg`.
 * `\label{almost-per-proj}`: `almost_per_proj`.
 * `\label{lem:proj-check}`: `u1LogNorm_proj_sub_le`, `u1LogNorm_sub_proj_le`.

@@ -24,24 +24,22 @@ import TauCeti.Probability.Independence.ConvolutionPower
 /-!
 # Banach Fixed-Point Iteration and Exact Exponential Solutions for `\overline{K}(u)`
 
-This module formalizes Section 4.2 (`\label{equation--3}`, `\label{equation--4}`, Lemma 1
-`\label{Lemma-2}`, Remark 3, and Example 4 `\label{Ku-exact,Kn-iterative}` including
-`\label{Ku-exact}`, `\label{Kn-iterative}`, and the parameter sets of Tables 2 and 3) of
-Lazaros Kanellopoulos, *"Some continuity estimates for ruin probability and other ruin-related
-quantities"* (`arXiv:2511.12218v1`), under standard Lean axioms, together with a joint
-non-vacuity theorem witnessing all standing hypotheses across the paper's main theorems.
+This module formalizes Section 4.2 (eqs. 30–31, Lemma 1, Remark 3, and Example 4
+eqs. 33–34, including the parameter sets of Tables 4 and 5) of Lazaros Kanellopoulos,
+*"Some continuity estimates for ruin probability and other ruin-related quantities"*
+(`arXiv:2511.12218v1`), under standard Lean axioms, together with a joint non-vacuity theorem
+witnessing all standing hypotheses across the paper's main theorems.
 
 ## Main declarations
 
 * `Papers.«arxiv-2511.12218».perturbedAuxIter`:
-  Banach fixed-point iteration sequence `\overline{K}_n = T_d^n \overline{K}_0`
-  (`\label{equation--3}`, `\label{equation--4}`, eqs. 25–26).
+  Banach fixed-point iteration sequence `\overline{K}_n = T_d^n \overline{K}_0` (eqs. 30–31).
 * `Papers.«arxiv-2511.12218».supDist_perturbedAuxIter_le`,
   `Papers.«arxiv-2511.12218».tendsto_supDist_perturbedAuxIter`:
   geometric convergence
   `\nu_d(\overline{K}_n, \overline{K}) \le \phi^n \nu_d(\overline{K}_0, \overline{K}) \to 0`.
 * `Papers.«arxiv-2511.12218».perturbedAuxIter_const_eq`:
-  **Lemma 1** (`\label{Lemma-2}`, eq. 27) closed-form convolution-power expansion of
+  **Lemma 1** (Section 4.2, lines 769–779) closed-form convolution-power expansion of
   `\overline{K}_n(u)` from constant initialization `\overline{K}_0(u) = k`.
 * `Papers.«arxiv-2511.12218».perturbedAuxIter_claimLoadRatio_eq`,
   `Papers.«arxiv-2511.12218».tendsto_perturbedAuxIter_claimLoadRatio`:
@@ -50,22 +48,21 @@ non-vacuity theorem witnessing all standing hypotheses across the paper's main t
   `Papers.«arxiv-2511.12218».erlangPartialSum`,
   `Papers.«arxiv-2511.12218».perturbedAuxIter_expMeasure_erlang2`,
   `Papers.«arxiv-2511.12218».example4_table2_and_table3_exact`:
-  **Example 4** (`\label{Ku-exact,Kn-iterative}`) two-exponential exact solution
-  (`\label{Ku-exact}`, eq. 28), `Erlang(2, \beta)` iterative Poisson-tail formula
-  (`\label{Kn-iterative}`, eq. 29), and exact evaluations for Tables 2 and 3.
+  **Example 4** two-exponential exact solution (eq. 33), `Erlang(2, \beta)` iterative
+  Poisson-tail formula (eq. 34), and exact evaluations for Tables 4 and 5.
 * `Papers.«arxiv-2511.12218».joint_nonvacuity_all_main_theorems`:
   joint non-vacuity verification that all hypotheses of Theorems 1, 2, 3 and Lemma 1 hold
   simultaneously on genuine non-degenerate risk-model instances.
 
 ## Source correspondence
 
-* Section 4.2, eqs. (25)–(26) (`\label{equation--3}`, `\label{equation--4}`, lines 751–767):
+* Section 4.2, eqs. (30)–(31) (lines 751–767):
   `perturbedAuxIter`, `supDist_perturbedAuxIter_le`, `tendsto_supDist_perturbedAuxIter`.
-* Section 4.2, Lemma 1 (`\label{Lemma-2}`, eq. 27, lines 769–797):
+* Section 4.2, Lemma 1 (lines 769–797, proof eq. 32):
   `perturbedAuxIter_const_eq`.
 * Section 4.2, Remark 3 (lines 799–805):
   `perturbedAuxIter_claimLoadRatio_eq`, `tendsto_perturbedAuxIter_claimLoadRatio`.
-* Section 4.2, Example 4 (`\label{Ku-exact,Kn-iterative}`, eqs. 28–29, lines 807–878):
+* Section 4.2, Example 4 (eqs. 33–34, lines 807–878):
   `perturbedAuxTail_expMeasure_eq`, `erlangPartialSum`, `perturbedAuxIter_expMeasure_erlang2`,
   `example4_table2_and_table3_exact`.
 -/
@@ -75,6 +72,7 @@ public section
 noncomputable section
 
 open Filter Function MeasureTheory ProbabilityTheory Set Topology
+open PaperLib.MeasureTheory.Measure
 open scoped BigOperators ENNReal NNReal Topology
 
 namespace Papers.arxiv_2511_12218
@@ -83,8 +81,7 @@ namespace Papers.arxiv_2511_12218
 
 section BanachIteration
 
-/-- Banach fixed-point iterates `\overline{K}_n = T_d^n \overline{K}_0`
-(`\label{equation--3}`, `\label{equation--4}`, eqs. 25–26). -/
+/-- Banach fixed-point iterates `\overline{K}_n = T_d^n \overline{K}_0` (eqs. 30–31). -/
 def perturbedAuxIter (lam c D : ℝ) (μX : Measure ℝ) (x₀ : ℝ → ℝ) : ℕ → ℝ → ℝ
   | 0 => x₀
   | n + 1 => perturbedRenewalOp lam c D μX (perturbedAuxIter lam c D μX x₀ n)
@@ -210,7 +207,7 @@ theorem tendsto_supDist_perturbedAuxIter {lam c D : ℝ} {μX : Measure ℝ} [Is
 
 end BanachIteration
 
-/-! ### Section 2: Lemma 1 (`\label{Lemma-2}`) and Remark 3 -/
+/-! ### Section 2: Lemma 1 (lines 769–797) and Remark 3 -/
 
 section Lemma1AndRemark3
 
@@ -362,10 +359,10 @@ private lemma integral_Ioc_convPower_Iic_mul_density {c D : ℝ} {μX : Measure 
           Set.indicator_of_notMem (not_le.mpr (by linarith)) _)).trans lintegral_zero
       rw [h_zero, mul_zero]
 
-/-- **Lemma 1** (`\label{Lemma-2}`, eq. 27): closed-form formula for the `n`-th Banach iterate
+/-- **Lemma 1** (Section 4.2, lines 769–779): closed-form formula for the `n`-th Banach iterate
 `\overline{K}_n(u)` starting from a constant function `\overline{K}_0(u) = k`.
 (Note: line 794 of `arXiv:2511.12218v1` prints `A^{*(j+1)}` in the final summation display of the
-proof, whereas the statement eq. 27 and inductive algebra give
+proof, whereas the lemma statement and inductive algebra give
 `\sum_{i=1}^{n-1} \phi^i A^{*(i)}(u)`.) -/
 theorem perturbedAuxIter_const_eq {lam c D k : ℝ} {μX : Measure ℝ} [IsFiniteMeasure μX]
     (h_supp : μX (Set.Iio 0) = 0) (h_int : Integrable (fun x : ℝ ↦ |x|) μX)
@@ -568,12 +565,12 @@ theorem tendsto_perturbedAuxIter_claimLoadRatio {lam c D : ℝ} {μX : Measure �
 
 end Lemma1AndRemark3
 
-/-! ### Section 3: Example 4 (`\label{Ku-exact,Kn-iterative}`) and Tables 2–3 -/
+/-! ### Section 3: Example 4 (eqs. 33–34) and Tables 4–5 -/
 
 section Example4ExponentialAndErlang2
 
 /-- Partial exponential series `\mathcal{S}_m(z) = \sum_{r=0}^m z^r / r!`
-(`\mathcal{S}_{-1}(z) = 0`) appearing in eq. (29) (`\label{Kn-iterative}`). -/
+(`\mathcal{S}_{-1}(z) = 0`) appearing in eq. (34) (Section 4.2, Example 4). -/
 def erlangPartialSum : ℤ → ℝ → ℝ
   | Int.ofNat m, z => ∑ r ∈ Finset.range (m + 1), z ^ r / (Nat.factorial r : ℝ)
   | Int.negSucc _, _ => 0
@@ -608,10 +605,10 @@ theorem oscillationClaimDensity_expMeasure_eq_erlang2 {c D : ℝ} (hc : 0 < c) (
   rw [oscillationClaimDensity_apply]
   split_ifs with ht
   · have h_congr : (∫ z in Set.Ioc 0 t,
-          β * Real.exp (-β * (t - z)) * (expMeasure β).integratedTailDensity z) =
+          β * Real.exp (-β * (t - z)) * integratedTailDensity (expMeasure β) z) =
         ∫ z in Set.Ioc 0 t, β ^ 2 * Real.exp (-β * t) := by
       refine setIntegral_congr_fun measurableSet_Ioc fun z hz ↦ ?_
-      rw [Measure.integratedTailDensity_expMeasure_of_pos hβ hz.1]
+      rw [integratedTailDensity_expMeasure_of_pos hβ hz.1]
       have hexp : Real.exp (-β * (t - z)) * Real.exp (-β * z) = Real.exp (-β * t) := by
         rw [← Real.exp_add]; congr 1; ring
       calc β * Real.exp (-β * (t - z)) * (β * Real.exp (-β * z))
@@ -845,7 +842,7 @@ theorem oscillationClaimLaw_convolutionPower_erlang_Iic {c D : ℝ} (hc : 0 < c)
     rw [h_congr, erlang_conv_step_integral hβ hu (2 * (i + 1) - 1)]
     congr 3
 
-/-- **Example 4** (`\label{Kn-iterative}`, eq. 29): closed-form `Erlang(2, \beta)` iterative
+/-- **Example 4** (Section 4.2, eq. 34): closed-form `Erlang(2, \beta)` iterative
 approximation formula for `\overline{K}_n(u)` when `X \sim Exp(\beta)` with `\beta = c / D`. -/
 theorem perturbedAuxIter_expMeasure_erlang2 {lam c D k : ℝ} (hlam : 0 ≤ lam)
     (hc : 0 < c) (hD : 0 < D) {u : ℝ} (hu : 0 ≤ u) {n : ℕ} (hn : 1 ≤ n) :
@@ -925,7 +922,7 @@ theorem perturbedAuxIter_expMeasure_erlang2 {lam c D k : ℝ} (hlam : 0 ≤ lam)
       mul_sub (1 - claimLoadRatio lam (expMeasure (c / D)) c), h_geom, h_tele n hn2]
     ring
 
-/-- **Example 4** (`\label{Ku-exact}`, eq. 28): exact two-exponential closed-form solution for
+/-- **Example 4** (Section 4.2, eq. 33): exact two-exponential closed-form solution for
 `\overline{K}(u)` when `X \sim Exp(\beta)` with `\beta > \lambda / c`. -/
 theorem perturbedAuxTail_expMeasure_eq {lam c D β : ℝ} (hlam : 0 < lam) (hc : 0 < c) (hD : 0 < D)
     (hβ : lam / c < β) {u : ℝ} (hu : 0 ≤ u) :
@@ -1045,11 +1042,11 @@ theorem perturbedAuxTail_expMeasure_eq {lam c D β : ℝ} (hlam : 0 < lam) (hc :
           rw [oscillationClaimDensity_apply, ite_eq_left hx, ite_eq_left hx] at this
           exact this
         · have hc1 : (∫ z in Set.Ioc 0 x,
-                b₀ * Real.exp (-b₀ * (x - z)) * (expMeasure β).integratedTailDensity z) =
+                b₀ * Real.exp (-b₀ * (x - z)) * integratedTailDensity (expMeasure β) z) =
               ∫ z in (0 : ℝ)..x, b₀ * β * Real.exp (-b₀ * x) * Real.exp ((b₀ - β) * z) := by
             rw [intervalIntegral.integral_of_le hx.le]
             refine setIntegral_congr_fun measurableSet_Ioc fun z hz ↦ ?_
-            rw [Measure.integratedTailDensity_expMeasure_of_pos hβ_pos hz.1]
+            rw [integratedTailDensity_expMeasure_of_pos hβ_pos hz.1]
             have hexp : Real.exp (-b₀ * (x - z)) * Real.exp (-β * z) =
                 Real.exp (-b₀ * x) * Real.exp ((b₀ - β) * z) := by
               rw [← Real.exp_add, ← Real.exp_add]; congr 1; ring
@@ -1338,12 +1335,12 @@ theorem perturbedAuxTail_expMeasure_eq {lam c D β : ℝ} (hlam : 0 < lam) (hc :
   rw [ite_eq_left hu] at h_eq_u
   exact h_eq_u.symm
 
-/-- Exact first-iterate and fixed-point evaluations for Example 4 Tables 2 and 3 at `u = 1`:
-* Table 2 (`\beta = 2, \lambda = c = 1/2, D = 1/4`, so `\phi = 1/2, \theta = 1`):
+/-- Exact first-iterate and fixed-point evaluations for Example 4 Tables 4 and 5 at `u = 1`:
+* Table 4 (`\beta = 2, \lambda = c = 1/2, D = 1/4`, so `\phi = 1/2, \theta = 1`):
   `\overline{K}_1(1) = k / 2 + 3 (1 - k) e^{-2} / 2` and
   `\overline{K}(1) = \frac{2 + \sqrt{2}}{4\sqrt{2}} e^{-(2 - \sqrt{2})} +`
   `\frac{\sqrt{2} - 2}{4\sqrt{2}} e^{-(2 + \sqrt{2})}`.
-* Table 3 (`\beta = 3/2, \lambda = 3/4, c = 2/3, D = 4/9`, so `\phi = 3/4, \theta = 1/3`):
+* Table 5 (`\beta = 3/2, \lambda = 3/4, c = 2/3, D = 4/9`, so `\phi = 3/4, \theta = 1/3`):
   `\overline{K}_1(1) = 3 k / 4 + 15 (1 - k) e^{-3/2} / 8` and
   `\overline{K}(1) = \frac{6 + 3\sqrt{3}}{8\sqrt{3}} e^{-3(2 - \sqrt{3})/4} +`
   `\frac{3\sqrt{3} - 6}{8\sqrt{3}} e^{-3(2 + \sqrt{3})/4}`. -/

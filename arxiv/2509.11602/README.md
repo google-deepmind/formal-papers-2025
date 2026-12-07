@@ -1,5 +1,7 @@
 # On the Smallest Size of Internal Collage Systems (`arxiv-2509.11602`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *On the Smallest Size of Internal Collage Systems* by Soichiro Migita, Kyotaro Uehata, and Tomohiro I (`arXiv:2509.11602`).
 
 Every compiled definition, proposition, example, lemma, and theorem of the source paper (`main.tex`) is formalized and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.arxiv_2509_11602`, including explicit compiling counterexamples and sharp repairs for two boundary conditions in the Section 4 MAX-SAT formulation (see [Formalization Notes](#formalization-notes)).
@@ -9,7 +11,7 @@ Every compiled definition, proposition, example, lemma, and theorem of the sourc
 - **Title**: *On the Smallest Size of Internal Collage Systems*
 - **Author(s)**: Soichiro Migita, Kyotaro Uehata, Tomohiro I
 - **Copyright**: \Copyright{Soichiro Migita, Kyotaro Uehata and Tomohiro I}
-- **Source**: https://arxiv.org/abs/2509.11602 (`arXiv:2509.11602`)
+- **Source**: https://arxiv.org/abs/2509.11602 (`arXiv:2509.11602v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

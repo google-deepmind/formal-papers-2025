@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roger Lidón, Darío Martínez, Patrick
    Morris, Miquel Ortega, "Monochromatic products in random integer sets",
-   arXiv:2512.04916 (v1), https://arxiv.org/abs/2512.04916v1. Original paper copyright (c) 2026
+   arXiv:2512.04916 (v2), https://arxiv.org/abs/2512.04916v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ public import Papers.arxiv_2512_04916.OneStatementTwoColors
 
 This module assembles the case analysis for Groups 1, 2, and 3 together with the greedy coloring
 reductions and the two-color `(1)`-statement to prove the main two-color results of
-*Monochromatic products in random integer sets* (`arXiv:2512.04916v1`), proved under standard Lean
+*Monochromatic products in random integer sets* (`arXiv:2512.04916v2`), proved under standard Lean
 axioms.
 
 ## Main declarations
@@ -44,7 +44,7 @@ Formalizes Proposition `\label{lem:NoForbidden}` (`main.tex:438--442`, proof com
 `main.tex:682--683`), Proposition `\label{lem:NoForbidden_v1}` (`main.tex:425--460`),
 Theorem `\label{thm:2_col_0_statement}` (`main.tex:319--435`), and Theorem `\label{thm: 2 col}`
 (`main.tex:249--259`, `main.tex:317--322`) from `main.tex`
-(`arXiv:2512.04916v1`) under standard Lean axioms.
+(`arXiv:2512.04916v2`) under standard Lean axioms.
 
 ## Formalization Notes
 

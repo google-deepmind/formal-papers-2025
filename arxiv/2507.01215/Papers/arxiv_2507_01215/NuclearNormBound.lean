@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert L. Kosut, Daniel A. Lidar, Herschel
-   Rabitz, "A Fundamental Bound for Robust Quantum Gate Control", arXiv:2507.01215 (v1),
+   Rabitz, "A Fundamental Bound for Robust Quantum Gate Control", arXiv:2507.01215 (v2),
    https://arxiv.org/abs/2507.01215. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -47,7 +47,7 @@ the time-bandwidth performance-limit infidelity over-bound chain under standard 
 
 ## Source correspondence
 
-Corresponds to `arXiv:2507.01215v1` (`final.tex`), Appendix D
+Corresponds to `arXiv:2507.01215v2` (`final.tex`), Appendix D
 (`\label{sec:Fnuc}`, lines 3100–3163): `\label{eq:err Phib}`, and the limit infidelity
 comparison `\label{nuc}`.
 

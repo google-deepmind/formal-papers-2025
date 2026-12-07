@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anwar Al Ghabra, Benjamin Piché, Vasilisa
    Shramchenko, "Triangular isomonodromic solutions to a Fuchsian system from superelliptic
-   curves", arXiv:2507.10692 (v1), https://arxiv.org/abs/2507.10692. Original paper copyright
+   curves", arXiv:2507.10692 (v3), https://arxiv.org/abs/2507.10692. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,11 +35,11 @@ import TauCeti.Geometry.Manifold.IsManifold.RestrictScalars
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
-# Fundamental Upper-Triangular Fuchsian Solutions (`arXiv:2507.10692v1`)
+# Fundamental Upper-Triangular Fuchsian Solutions (`arXiv:2507.10692v3`)
 
 Formalization of Section 3 (`\label{sect_main}`) of Anwar Al Ghabra, Benjamin Piché, and Vasilisa
 Shramchenko, *Triangular isomonodromic solutions to a Fuchsian system from superelliptic curves*,
-`arXiv:2507.10692v1`, under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+`arXiv:2507.10692v3`, under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 
@@ -1166,7 +1166,7 @@ theorem example_residues_case2 (hm : 0 < m) (hN : 0 < N) (ha : Function.Injectiv
   exact ⟨ρ, hρ_pos, hball_U, Γ, ζ_root, hΓ_aff, hΓ_avoid, hζ_pow, hζ_inj,
     fun i ↦ congrFun hB i, hκ, hΦ, hsol⟩
 
-/-- **Errata counterexample to Example 6, Eq. `\label{kappa_example}` (`arXiv:2507.10692v1`)**:
+/-- **Errata counterexample to Example 6, Eq. `\label{kappa_example}` (`arXiv:2507.10692v3`)**:
 on the genuine superelliptic surface `w^3 = ζ` (`m = 3`, `N = 1`, `a = ![0]`, `n = 1`), the two
 distinct fiber points `q₁ = (1, 1)` and `q₂ = (1, exp(2πi/3))` over `z₀ = 1` both have residue `1`
 at `j = 3` (not distinct cube roots of unity); moreover, for NO branch `b` of `∏_i (1 - a_i)^{1/3}`

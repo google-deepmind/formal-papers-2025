@@ -1,5 +1,7 @@
 # Equivalences and Distinctions in Lexicographic Shellability of Posets (`arXiv:2503.22110v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Stephen Lacina and Grace Stadnyk,
 *"Equivalences and Distinctions in Lexicographic Shellability of Posets"* (`arXiv:2503.22110v1`).
 Every sound definition, construction, lemma, proposition, and theorem across Sections 2–6 —
@@ -12,8 +14,7 @@ LCRFAS` — is formalized under **standard Lean axioms** (`propext`, `Classical.
 unconditional RFAS sufficiency for shellability in Section 5 (`prop:all paths lead to first atom
 chain`, `prop:compatible max chain order from RFAS`, and the unconditional claim of
 `thm:RFAS implies shellable`) do not hold as stated and are formally refuted under standard Lean
-axioms in `Papers/arxiv_2503_22110/Refutations.lean` (see `## Refuted Key Results` and
-`## Formalization Notes`).
+axioms in `Papers/arxiv_2503_22110/Refutations.lean` (see `## Formalization Notes`).
 
 ## Formalization Notes
 
@@ -30,10 +31,10 @@ a TCL-labeling, and an LCRFAS) are jointly inhabited on the 4-element Boolean di
 
 ---
 
-### 1. Non-Termination of Arbitrary Pseudo-Descent Replacement (`prop:all paths lead to first atom chain`, `ct-hershstadnyk.tex:1107`)
+### 1. Non-Termination of Arbitrary Pseudo-Descent Replacement (Proposition 5.11, `prop:all paths lead to first atom chain`, `ct-hershstadnyk.tex:1107`)
 
-- **Compiled statement**: Let $P$ be a finite, bounded poset with an RFAS $\Omega$. Proposition
-  `prop:all paths lead to first atom chain` (`ct-hershstadnyk.tex:1107–1109`) asserts that any
+- **Compiled statement**: Let $P$ be a finite, bounded poset with an RFAS $\Omega$. Proposition 5.11
+  (`prop:all paths lead to first atom chain`, `ct-hershstadnyk.tex:1107–1109`) asserts that any
   sequence of maximal chains obtained by repeatedly replacing pseudo descents in maximal chains of
   $P$ with the corresponding first atom chains must eventually reach $c(\{\hat{0}\}, \hat{0},
   \hat{1})$.
@@ -52,12 +53,12 @@ a TCL-labeling, and an LCRFAS) are jointly inhabited on the 4-element Boolean di
 
 ---
 
-### 2. Antisymmetry of $\mathcal{M}_\Omega$ (`prop:compatible max chain order from RFAS`, `ct-hershstadnyk.tex:1118`)
+### 2. Antisymmetry of $\mathcal{M}_\Omega$ (Proposition 5.12, `prop:compatible max chain order from RFAS`, `ct-hershstadnyk.tex:1118`)
 
 - **Compiled statement**: Let $P$ be a finite, bounded poset with an RFAS $\Omega$, and let
   $\mathcal{M}_\Omega$ be the reflexive-transitive closure of $m \to m'$ (`def:max chain order from
-  RFAS`, `L1087–1089`). Proposition `prop:compatible max chain order from RFAS`
-  (`ct-hershstadnyk.tex:1118–1120`) asserts that $\mathcal{M}_\Omega$ is a partial order with
+  RFAS`, `L1087–1089`). Proposition 5.12 (`prop:compatible max chain order from RFAS`,
+  `ct-hershstadnyk.tex:1118–1120`) asserts that $\mathcal{M}_\Omega$ is a partial order with
   unique minimal element $c(\{\hat{0}\}, \hat{0}, \hat{1})$.
 - **Discrepancy on genuine carriers**: The proof (`L1122–1124`) deduces antisymmetry directly from
   `prop:all paths lead to first atom chain`. Because `RFASStep Omega_9` on `P_9` admits the
@@ -78,15 +79,15 @@ a TCL-labeling, and an LCRFAS) are jointly inhabited on the 4-element Boolean di
 
 ---
 
-### 3. Linear-Extension Existence and Unconditional RFAS Sufficiency (`thm:RFAS implies shellable`, `ct-hershstadnyk.tex:99, 129, 193, 1126, 1128`)
+### 3. Linear-Extension Existence and Unconditional RFAS Sufficiency (Theorem 5.13, `thm:RFAS implies shellable`, `ct-hershstadnyk.tex:99, 129, 193, 1126, 1128`)
 
 - **Compiled statements**:
-  - `thm:RFAS implies shellable` (`ct-hershstadnyk.tex:1128–1130`) states: *"Suppose finite, bounded
+  - Theorem 5.13 (`thm:RFAS implies shellable`, `ct-hershstadnyk.tex:1128–1130`) states: *"Suppose finite, bounded
     poset $P$ admits an RFAS $\Omega$. Let $M_\Omega$ be as defined in Definition 5.8. Then any
     linear extension of $M_\Omega$ gives a shelling of the order complex $\Delta(P)$."*
   - Abstract (`L99`), Figure 1 (`fig:implications`, `L129`), Introduction (`L193`), and Section 5
     prose (`L1126`) further assert unconditionally that admitting an RFAS implies shellability of
-    $P$.
+    $P$ (`AdmitsRFAS P → (orderComplex P).IsNonpureShellable`).
 - **Separation of conditional vs. unconditional claims**:
   - *Conditional part (holds and formalized)*: Whenever an RFAS `Omega` on a finite bounded poset `P`
     does admit a linear extension `Gamma` of $\mathcal{M}_\Omega$, `Gamma` produces a non-pure
@@ -110,6 +111,17 @@ a TCL-labeling, and an LCRFAS) are jointly inhabited on the 4-element Boolean di
   - `Papers.arxiv_2503_22110.not_rfas_implies_shellable` (`P_rp2`, `Omega_rp2`, via
     `Papers.arxiv_2503_22110.not_isNonpureShellable_orderComplex_rp2`)
   (`Papers/arxiv_2503_22110/Refutations.lean`).
+- **Downstream results not formalized** (depend on `prop:all paths lead to first atom chain` and
+  `prop:compatible max chain order from RFAS`): unconditional existence of a linear extension of
+  $\mathcal{M}_\Omega$ and the unconditional implication "every finite bounded poset admitting an
+  RFAS is shellable" (`ct-hershstadnyk.tex:99, 129, 193, 1126, 1128`). The conditional statement of
+  `thm:RFAS implies shellable` assuming a linear extension `Gamma` of $\mathcal{M}_\Omega$ exists
+  (`Papers.arxiv_2503_22110.rfas_linearExtension_isNonpureShellingOrder` and
+  `Papers.arxiv_2503_22110.isNonpureShellable_of_isRFASLinearExtension`), Remark `L1144-1146`
+  (`Papers.arxiv_2503_22110.rfas_linearExtension_mem_restrictionSet_iff`), and all of Section 6
+  (`lem:TCL implies RFAS`, `lem: RFAS has compatible labeling`, `rmk:only need compatible with RFAS to get TCL`,
+  `thm: tcl iff RFAS`, and `ex:RFAS not LCRFAS`) are true independently of the refuted propositions
+  and are formalized in full without assuming them.
 
 ---
 
@@ -183,21 +195,6 @@ a TCL-labeling, and an LCRFAS) are jointly inhabited on the 4-element Boolean di
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-Under all §2 standing hypotheses (nontrivial finite bounded poset `P` admitting an RFAS `Omega` —
-jointly inhabited alongside `IsTCLShellable P` and `AdmitsLCRFAS P` by the 4-element Boolean
-diamond in `Papers.arxiv_2503_22110.nonvacuity_standing_hypotheses`), the following compiled
-Section 1 and Section 5 claims of `arXiv:2503.22110v1` are formally disproved under standard Lean
-axioms in `Papers/arxiv_2503_22110/Refutations.lean` (detailed in `## Formalization Notes`):
-
-- Proposition 5.11 (ct-hershstadnyk.tex:1107) (`prop:all paths lead to first atom chain`, `arXiv:2503.22110v1`): disproved by `Papers.arxiv_2503_22110.not_all_paths_lead_to_first_atom_chain`, using the 9-element complete layered poset `P_9` (`1-2-3-2-1`) and explicit RFAS `Omega_9`, which admits an infinite `6`-cycle of `RFASStep` moves never reaching `firstAtomChain` (see `## Formalization Notes`).
-- Proposition 5.12 (ct-hershstadnyk.tex:1118) (`prop:compatible max chain order from RFAS`, `arXiv:2503.22110v1`): disproved by `Papers.arxiv_2503_22110.not_compatible_max_chain_order_from_RFAS` on `(P_9, Omega_9)`, where distinct maximal chains `m₁ ≠ m₂` satisfy both `RFASPreorder Omega_9 m₁ m₂` and `RFASPreorder Omega_9 m₂ m₁` (see `## Formalization Notes`).
-- Theorem 5.13 (ct-hershstadnyk.tex:1128) (`thm:RFAS implies shellable`, `arXiv:2503.22110v1`) — linear-extension existence for $\mathcal{M}_\Omega$: disproved by `Papers.arxiv_2503_22110.exists_rfas_no_linear_extension` on `(P_9, Omega_9)` (see `## Formalization Notes`).
-- Theorem 5.13 (ct-hershstadnyk.tex:1126) (and Section 1 claims at `ct-hershstadnyk.tex:99`, `ct-hershstadnyk.tex:129`, `ct-hershstadnyk.tex:193`, `arXiv:2503.22110v1`): the unconditional implication `AdmitsRFAS P → (orderComplex P).IsNonpureShellable` is disproved by `Papers.arxiv_2503_22110.not_rfas_implies_shellable` on the 33-element bounded face poset `P_rp2` of the 6-vertex minimal triangulation of $\mathbb{R}P^2$ (`Omega_rp2`, pure $2$-complex `sdRP2` with no free ridge and `reducedEulerChar = 0`; see `## Formalization Notes`).
-
-Downstream results not formalized (depend on refuted `prop:all paths lead to first atom chain`, `prop:compatible max chain order from RFAS`): unconditional existence of a linear extension of $\mathcal{M}_\Omega$ and the unconditional implication "every finite bounded poset admitting an RFAS is shellable" (`ct-hershstadnyk.tex:99, 129, 193, 1126, 1128`). The conditional statement of `thm:RFAS implies shellable` assuming a linear extension `Gamma` of $\mathcal{M}_\Omega$ exists (`Papers.arxiv_2503_22110.rfas_linearExtension_isNonpureShellingOrder` and `Papers.arxiv_2503_22110.isNonpureShellable_of_isRFASLinearExtension`), Remark `L1144-1146` (`Papers.arxiv_2503_22110.rfas_linearExtension_mem_restrictionSet_iff`), and all of Section 6 (`lem:TCL implies RFAS`, `lem: RFAS has compatible labeling`, `rmk:only need compatible with RFAS to get TCL`, `thm: tcl iff RFAS`, and `ex:RFAS not LCRFAS`) are true independently of the refuted propositions and are formalized in full without assuming them.
 
 ## Scope
 

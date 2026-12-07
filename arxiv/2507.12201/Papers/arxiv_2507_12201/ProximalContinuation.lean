@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yiqi Tian, Pengfei Jin, Mingze Yuan, Na Li,
    Bo Zeng, Quanzheng Li, "RODS: Robust Optimization Inspired Diffusion Sampling for Detecting
-   and Reducing Hallucination in Generative Models", arXiv:2507.12201 (v1),
-   https://arxiv.org/abs/2507.12201v1. Original paper copyright (c) 2025 the author(s), licensed
+   and Reducing Hallucination in Generative Models", arXiv:2507.12201 (v2),
+   https://arxiv.org/abs/2507.12201v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ import TauCeti.Analysis.Convex.Extrema
 # Continuation Method, Proximal Subproblems, and Euler Equivalence
 
 This module formalizes the optimization-theoretic foundations of diffusion sampling from
-`arXiv:2507.12201v1`:
+`arXiv:2507.12201v2`:
 
 1. **Continuation method (`continuationSubproblem`, `continuationSchedule`)**:
    * Regularized continuation objective `f x + lam * R x` and geometric penalty decay schedule
@@ -67,7 +67,7 @@ This module formalizes the optimization-theoretic foundations of diffusion sampl
      and `(L : ℝ) * η > 1`, and rescaling necessity counterexample
      (`exists_continuationEulerStep_ne_edmScaledEulerStep`).
 
-## Source correspondence (`ArXiv_2.tex`, `arXiv:2507.12201v1`)
+## Source correspondence (`ArXiv_2.tex`, `arXiv:2507.12201v2`)
 
 * Section 2.2 (`Continuation Equation`) and Appendix A.1 (`Continuation Algorithm`):
   `continuationSubproblem`, `continuationSchedule`, `exists_continuationSchedule_lt`,

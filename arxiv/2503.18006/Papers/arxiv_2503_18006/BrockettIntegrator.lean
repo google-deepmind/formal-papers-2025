@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Zuyev, Victoria Grushkovskaya,
    "On classical solutions in the stabilization problem for nonholonomic control systems with
-   time-varying feedback laws", arXiv:2503.18006 (v1), https://arxiv.org/abs/2503.18006, DOI:
+   time-varying feedback laws", arXiv:2503.18006 (v2), https://arxiv.org/abs/2503.18006, DOI:
    https://doi.org/10.1109/CDC57313.2025.11312233. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ import Mathlib.Tactic.FinCases
 /-!
 # Multidimensional Brockett Integrator Case Study
 
-Formalizes Section 3 of `arXiv:2503.18006v1`: the 10-state, 4-input
+Formalizes Section 3 of `arXiv:2503.18006v2`: the 10-state, 4-input
 multidimensional Brockett integrator `(3.1)`, its degree-2 bracket-generating
 property `(3.2)` (`[f_i, f_j](x) = 2 e_r`), step-2 nilpotency, non-resonant frequency assignment
 `κ = (1, 2, 3, 4, 5, 6)`, time-varying feedback design `(3.3)`–`(3.5)`, Lyapunov drift bounds
@@ -756,7 +756,7 @@ theorem brockett_p1_negDef_iff (γ : ℝ) :
     change -(1 - 3 / 4 * γ ^ 2) * s1 - γ ^ 2 * s2 < 0
     linarith
 
-/-- **Erratum 2 counterexample (`arXiv:2503.18006v1`, Eq. `(3.7)`)**: for `p = 1`, `γ = 5 / 4`
+/-- **Erratum 2 counterexample (`arXiv:2503.18006v2`, Eq. `(3.7)`)**: for `p = 1`, `γ = 5 / 4`
 satisfies `0 < γ < √2`, yet at `x = (1, 0, 0, 0, 1/10, 1/10, 1/10, 1/10, 1/10, 1/10)` (where
 every `x_4, …, x_9 ≠ 0`), `lyapunovMainPart` is strictly positive (`5 / 64 > 0`). -/
 theorem brockett_erratum_gamma_five_fourths :
@@ -1423,7 +1423,7 @@ lemma brockettGI_p3_supp {I : Fin 4 × Fin 4} (hI : I ∈ brockettPairs) {k : Fi
 
 /-! ### 6. Erratum 1 Counterexample: Missing `1/2` Factor in `(2.13)` -/
 
-/-- **Erratum 1 counterexample (`arXiv:2503.18006v1`, Theorem 2, Eq. `(2.13)`)**: on the 3-state,
+/-- **Erratum 1 counterexample (`arXiv:2503.18006v2`, Theorem 2, Eq. `(2.13)`)**: on the 3-state,
 2-input Heisenberg integrator `f_0(x) = (1, 0, -x_1)^⊤`, `f_1(x) = (0, 1, x_0)^⊤` with
 `[f_0, f_1](x) = 2 e_2` and `V(x) = (1/2)(x_0² + x_1² + x_2²)`, `inverseControlBracket_identity`
 `(2.14)` holds with the `1/2` factor in `inverseFeedbackCorrection` (giving

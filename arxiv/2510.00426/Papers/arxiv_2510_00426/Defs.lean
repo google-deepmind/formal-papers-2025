@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jingliang Du, Hua Wang, "Homogeneous
    fractional integral operators on weighted Lebesgue, Morrey and Campanato spaces",
-   arXiv:2510.00426, https://arxiv.org/abs/2510.00426. Original paper copyright (c) 2025 the
+   arXiv:2510.00426v1, https://arxiv.org/abs/2510.00426. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,56 +23,44 @@ moduli, and preliminary remarks for homogeneous fractional integral operators on
 
 ## Main declarations
 
-* `Papers.arxiv_2510_00426.sphereMeasure`, `Papers.arxiv_2510_00426.weightMeasure`:
-  surface measure on $\mathbb{S}^{n-1}$ and weighted measure $\omega(x)\,dx$ on $\mathbb{R}^n$.
-* `Papers.arxiv_2510_00426.IsWeight`, `Papers.arxiv_2510_00426.weightedLpSeminorm`,
-  `Papers.arxiv_2510_00426.MemWeightedLp`, `Papers.arxiv_2510_00426.weightedBMOSeminorm`,
-  `Papers.arxiv_2510_00426.MemWeightedBMO`: weights, $L^p(\omega)$, and $\mathrm{BMO}_\omega$.
-* `Papers.arxiv_2510_00426.muckenhouptApConst`, `Papers.arxiv_2510_00426.IsApWeight`,
-  `Papers.arxiv_2510_00426.muckenhouptWheedenConst`,
-  `Papers.arxiv_2510_00426.IsMuckenhouptWheeden`,
-  `Papers.arxiv_2510_00426.muckenhouptWheedenInftyConst`,
-  `Papers.arxiv_2510_00426.IsMuckenhouptWheedenInfty`: Muckenhoupt $A_p$ ($1 \le p < \infty$)
-  and Muckenhoupt--Wheeden $A(p, q)$ and $A(p, \infty)$ characteristics and weight classes.
-* `Papers.arxiv_2510_00426.weightedMorreySeminorm`,
-  `Papers.arxiv_2510_00426.MemWeightedMorrey`,
-  `Papers.arxiv_2510_00426.campanatoRespectWeightSeminorm`,
-  `Papers.arxiv_2510_00426.MemCampanatoRespectWeight`,
-  `Papers.arxiv_2510_00426.weightedCampanatoSeminorm`,
-  `Papers.arxiv_2510_00426.MemWeightedCampanato`: two-weight Morrey spaces
-  $\mathcal{M}^{p,\kappa}(\omega, \nu)$ and Campanato spaces $\mathcal{C}^{\gamma,\ell}_\omega$
-  and $\mathcal{C}^{\gamma,\ell}(\nu)$, with $\mathrm{BMO}_\omega$ and $\mathrm{BMO}(\mathbb{R}^n)$
-  coincidences at $\gamma = 0$, $\ell = 1$.
-* `Papers.arxiv_2510_00426.IsHomogeneousDegZero`, `Papers.arxiv_2510_00426.rotationDist`,
-  `Papers.arxiv_2510_00426.rotationModulus`, `Papers.arxiv_2510_00426.SatisfiesLsBetaDini`,
-  `Papers.arxiv_2510_00426.SatisfiesLsDini`: degree-zero homogeneous kernels, rotation distance
-  $|\rho| = \|\rho - I\|$ on $\mathrm{SO}(n)$, modulus $\omega_s(\delta)$, and
-  $\mathfrak{D}_{s;\beta}$.
-* `Papers.arxiv_2510_00426.homogFracIntegral`,
-  `Papers.arxiv_2510_00426.modifiedHomogFracIntegral`: operators $T_{\Omega,\alpha}$ and
+* `sphereMeasure`, `weightMeasure`: $\mathbb{S}^{n-1}$ surface measure and $\omega(x)\,dx$.
+* `IsWeight`, `weightedLpSeminorm`, `MemWeightedLp`, `weightedBMOSeminorm`, `MemWeightedBMO`:
+  weights, $L^p(\omega)$, and $\mathrm{BMO}_\omega$.
+* `muckenhouptApConst`, `IsApWeight`, `muckenhouptWheedenConst`, `IsMuckenhouptWheeden`,
+  `muckenhouptWheedenInftyConst`, `IsMuckenhouptWheedenInfty`: $A_p$, $A(p, q)$, and $A(p, \infty)$.
+* `weightedMorreySeminorm`, `MemWeightedMorrey`, `campanatoRespectWeightSeminorm`,
+  `MemCampanatoRespectWeight`, `weightedCampanatoSeminorm`, `MemWeightedCampanato`:
+  $\mathcal{M}^{p,\kappa}(\omega, \nu)$, $\mathcal{C}^{\gamma,\ell}_\omega$, and
+  $\mathcal{C}^{\gamma,\ell}(\nu)$ (and $\mathrm{BMO}$ coincidences at $\gamma = 0$, $\ell = 1$).
+* `IsHomogeneousDegZero`, `rotationDist`, `rotationModulus`, `SatisfiesLsBetaDini`,
+  `SatisfiesLsDini`, `homogFracIntegral`, `modifiedHomogFracIntegral`: homogeneous kernels,
+  $\omega_s(\delta)$, $\mathfrak{D}_{s;\beta}$, $T_{\Omega,\alpha}$, and
   $\widetilde{T}_{\Omega,\alpha}$.
 
 ## Source correspondence
 
-* Section 1: sphere and weighted measures, weights, $L^p(\omega)$,
-  $\mathrm{BMO}(\mathbb{R}^n)$ and $\mathrm{BMO}_\omega$, $A_p$, $A(p, q)$ and $A(p, \infty)$,
-  $\mathcal{M}^{p,\kappa}(\omega, \nu)$, $\mathcal{C}^{\gamma,\ell}_\omega$, and
-  $\mathcal{C}^{\gamma,\ell}(\nu)$.
-* Section 2: $\mathfrak{D}_{s;\beta}$ and $\mathfrak{D}_s$, $\mathfrak{D}_{s;\beta} \subseteq
-  \mathfrak{D}_s$, exponent relations in the remarks following the main theorems, and
-  $T_{\Omega,\alpha}$, $\widetilde{T}_{\Omega,\alpha}$.
+* Section 1 (`Yang2.tex:61--196`): sphere/weighted measures, weights, $L^p(\omega)$,
+  $\mathrm{BMO}$/$\mathrm{BMO}_\omega$ (Def. 1.1), $A_p$ (Def. 1.2), $A(p, q)$/$A(p, \infty)$
+  (Def. 1.3), $\mathcal{M}^{p,\kappa}(\omega, \nu)$, $\mathcal{C}^{\gamma,\ell}_\omega$ (Def. 1.4),
+  and $\mathcal{C}^{\gamma,\ell}(\nu)$ (Def. 1.5).
+* Section 2 (`Yang2.tex:197--262`): $\mathfrak{D}_{s;\beta}$, $\mathfrak{D}_s$ (Def. 2.1,
+  Remark 2.2), exponent remarks (Remarks 2.4, 2.6), $T_{\Omega,\alpha}$, and
+  $\widetilde{T}_{\Omega,\alpha}$.
 
 ## Formalization Notes
 
-* Definitions 1.4 and 1.5 (`Yang2.tex:174--190`) define $\mathcal{C}^{\gamma,\ell}_\omega$ and
-  $\mathcal{C}^{\gamma,\ell}(\nu)$ using global $L^1(\mathbb{R}^n)$ integrability rather than
-  local integrability $L^1_{\mathrm{loc}}(\mathbb{R}^n)$ (see `README.md#formalization-notes` Item 1
-  and
-  `counterexample_homogFracIntegral_ball_not_integrable` in `Examples.lean`).
-  `MemCampanatoRespectWeight` and `MemWeightedCampanato` require `LocallyIntegrable h volume`.
+* `Yang2.tex:151` and Defs. 1.4--1.5 (`Yang2.tex:174--190`) state global $L^1(\mathbb{R}^n)$
+  integrability instead of $L^1_{\mathrm{loc}}(\mathbb{R}^n)$ (see `Examples.lean`
+  `not_integrable_one_add_norm_inv`, `counterexample_homogFracIntegral_ball_not_integrable`, and
+  `README.md#formalization-notes` Item 1); `MemWeightedMorrey`, `MemCampanatoRespectWeight`, and
+  `MemWeightedCampanato` require `LocallyIntegrable · volume`.
+* `sphereMeasure n` (`Yang2.tex:62`) uses unnormalized $(n - 1)$-dimensional Hausdorff measure on
+  $\mathbb{S}^{n-1}$ (matching polar coordinates in `Yang2.tex:287--288`); `rotationModulus ⊤`
+  (`Yang2.tex:219`) uses `eLpNorm _ ⊤ (sphereMeasure n)` (essential supremum); and `n ≥ 1`
+  generalizes `n ≥ 2` (`Yang2.tex:62`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set
 open scoped ENNReal NNReal Pointwise Topology
@@ -81,9 +69,10 @@ namespace Papers.arxiv_2510_00426
 
 /-! ### 1. Ambient Surface and Weighted Measures -/
 
-/-- The surface measure on $\mathbb{S}^{n-1} \subset \mathbb{R}^n$, defined as the normalized
-$(n - 1)$-dimensional Euclidean Hausdorff measure restricted to the unit sphere. -/
-noncomputable def sphereMeasure (n : ℕ) : Measure (EuclideanSpace ℝ (Fin n)) :=
+/-- Unnormalized $(n - 1)$-dimensional Euclidean Hausdorff surface measure restricted to
+$\mathbb{S}^{n-1}$ (total mass $|\mathbb{S}^{n-1}|$, matching `Yang2.tex:287--288` and
+equivalent to probability-normalized sphere measure up to the constant $|\mathbb{S}^{n-1}|$). -/
+@[expose] noncomputable def sphereMeasure (n : ℕ) : Measure (EuclideanSpace ℝ (Fin n)) :=
   (μHE[n - 1] : Measure (EuclideanSpace ℝ (Fin n))).restrict (Metric.sphere 0 1)
 
 /-- Definitional unfolding of `sphereMeasure`. -/
@@ -123,7 +112,7 @@ theorem measurePreserving_sphereMeasure {n : ℕ}
   rw [hpre, ρ.symm.isometry.euclideanHausdorffMeasure_image]
 
 /-- The weighted measure $\omega(x)\,dx$ on $\mathbb{R}^n$ with density `ω`. -/
-noncomputable def weightMeasure {n : ℕ} (ω : EuclideanSpace ℝ (Fin n) → ℝ) :
+@[expose] noncomputable def weightMeasure {n : ℕ} (ω : EuclideanSpace ℝ (Fin n) → ℝ) :
     Measure (EuclideanSpace ℝ (Fin n)) :=
   volume.withDensity (fun x ↦ ENNReal.ofReal (ω x))
 
@@ -178,7 +167,7 @@ private lemma ball_laverage_rpow_neg_rpow_pos {n : ℕ} {ω : EuclideanSpace ℝ
 
 /-- A weight on $\mathbb{R}^n$ is a nonnegative, locally integrable function that is strictly
 positive almost everywhere with respect to Lebesgue measure. -/
-def IsWeight {n : ℕ} (ω : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
+@[expose] def IsWeight {n : ℕ} (ω : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
   (∀ x, 0 ≤ ω x) ∧ LocallyIntegrable ω volume ∧ ∀ᵐ x ∂volume, 0 < ω x
 
 /-- Definitional unfolding of `IsWeight`. -/
@@ -232,8 +221,8 @@ theorem weightMeasure_ball_lt_top {n : ℕ} {ω : EuclideanSpace ℝ (Fin n) →
   rw [← ofReal_norm]; exact ENNReal.ofReal_le_ofReal (le_abs_self _)
 
 /-- The weighted $L^p(\omega)$ seminorm $\|f\|_{L^p(\omega)}$ on $\mathbb{R}^n$. -/
-noncomputable def weightedLpSeminorm {n : ℕ} (p : ℝ) (ω f : EuclideanSpace ℝ (Fin n) → ℝ) :
-    ℝ≥0∞ :=
+@[expose] noncomputable def weightedLpSeminorm {n : ℕ} (p : ℝ)
+    (ω f : EuclideanSpace ℝ (Fin n) → ℝ) : ℝ≥0∞ :=
   eLpNorm f (ENNReal.ofReal p) (weightMeasure ω)
 
 /-- Definitional unfolding of `weightedLpSeminorm`. -/
@@ -241,7 +230,7 @@ theorem weightedLpSeminorm_def {n : ℕ} (p : ℝ) (ω f : EuclideanSpace ℝ (F
     weightedLpSeminorm p ω f = eLpNorm f (ENNReal.ofReal p) (weightMeasure ω) := rfl
 
 /-- Membership in the weighted Lebesgue space $L^p(\omega)$ on $\mathbb{R}^n$. -/
-def MemWeightedLp {n : ℕ} (p : ℝ) (ω f : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
+@[expose] def MemWeightedLp {n : ℕ} (p : ℝ) (ω f : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
   MemLp f (ENNReal.ofReal p) (weightMeasure ω)
 
 /-- Definitional unfolding of `MemWeightedLp`. -/
@@ -276,7 +265,8 @@ theorem memWeightedLp_const_one {n : ℕ} (p : ℝ) (f : EuclideanSpace ℝ (Fin
   rw [memWeightedLp_iff, weightMeasure_const_one]
 
 /-- The weighted $\mathrm{BMO}_\omega$ seminorm on $\mathbb{R}^n$. -/
-noncomputable def weightedBMOSeminorm {n : ℕ} (ω h : EuclideanSpace ℝ (Fin n) → ℝ) : ℝ≥0∞ :=
+@[expose] noncomputable def weightedBMOSeminorm {n : ℕ} (ω h : EuclideanSpace ℝ (Fin n) → ℝ) :
+    ℝ≥0∞ :=
   ⨆ (x₀ : EuclideanSpace ℝ (Fin n)) (r : ℝ) (_ : 0 < r),
     essSup (fun x ↦ ENNReal.ofReal (ω x)) (volume.restrict (Metric.ball x₀ r)) *
       ⨍⁻ x in Metric.ball x₀ r, ‖h x - ⨍ y in Metric.ball x₀ r, h y ∂volume‖ₑ ∂volume
@@ -289,7 +279,7 @@ theorem weightedBMOSeminorm_def {n : ℕ} (ω h : EuclideanSpace ℝ (Fin n) →
           ⨍⁻ x in Metric.ball x₀ r, ‖h x - ⨍ y in Metric.ball x₀ r, h y ∂volume‖ₑ ∂volume := rfl
 
 /-- Membership in the weighted bounded mean oscillation space $\mathrm{BMO}_\omega$. -/
-def MemWeightedBMO {n : ℕ} (ω h : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
+@[expose] def MemWeightedBMO {n : ℕ} (ω h : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
   LocallyIntegrable h volume ∧ weightedBMOSeminorm ω h < ∞
 
 /-- Definitional unfolding of `MemWeightedBMO`. -/
@@ -357,7 +347,8 @@ theorem memWeightedBMO_const_one {n : ℕ} (hn : 1 ≤ n) (h : EuclideanSpace �
 /-! ### 3. Weight Classes $A_p$, $A(p, q)$, and $A(p, \infty)$ -/
 
 /-- The Muckenhoupt $A_p$ characteristic $[\omega]_{A_p}$ ($1 \le p < \infty$) on $\mathbb{R}^n$. -/
-noncomputable def muckenhouptApConst {n : ℕ} (p : ℝ) (ω : EuclideanSpace ℝ (Fin n) → ℝ) : ℝ≥0∞ :=
+@[expose] noncomputable def muckenhouptApConst {n : ℕ} (p : ℝ)
+    (ω : EuclideanSpace ℝ (Fin n) → ℝ) : ℝ≥0∞ :=
   if p = 1 then
     sInf { C : ℝ≥0∞ | ∀ (x₀ : EuclideanSpace ℝ (Fin n)) {r : ℝ}, 0 < r →
       (⨍⁻ x in Metric.ball x₀ r, ENNReal.ofReal (ω x) ∂volume) ≤
@@ -376,7 +367,7 @@ theorem muckenhouptApConst_def {n : ℕ} (p : ℝ) (ω : EuclideanSpace ℝ (Fin
         MeasureTheory.muckenhouptConst volume p (fun x ↦ ENNReal.ofReal (ω x)) := rfl
 
 /-- Membership in the Muckenhoupt weight class $A_p$ on $\mathbb{R}^n$. -/
-def IsApWeight {n : ℕ} (p : ℝ) (ω : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
+@[expose] def IsApWeight {n : ℕ} (p : ℝ) (ω : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
   IsWeight ω ∧ muckenhouptApConst p ω < ∞
 
 /-- Definitional unfolding of `IsApWeight`. -/
@@ -517,7 +508,7 @@ theorem isApWeight_of_muckenhouptApConst_lt_top {n : ℕ} (hn : 1 ≤ n) {p : �
     rw [hge, ENNReal.top_mul hdual_pos.ne'] at hprod; exact lt_irrefl ∞ hprod
 
 /-- The Muckenhoupt--Wheeden $A(p, q)$ characteristic of $\omega$ on $\mathbb{R}^n$. -/
-noncomputable def muckenhouptWheedenConst {n : ℕ} (p q : ℝ)
+@[expose] noncomputable def muckenhouptWheedenConst {n : ℕ} (p q : ℝ)
     (ω : EuclideanSpace ℝ (Fin n) → ℝ) : ℝ≥0∞ :=
   if p = 1 then
     ⨆ (x₀ : EuclideanSpace ℝ (Fin n)) (r : ℝ) (_ : 0 < r),
@@ -543,7 +534,7 @@ theorem muckenhouptWheedenConst_def {n : ℕ} (p q : ℝ) (ω : EuclideanSpace �
               (1 / p.conjExponent) := rfl
 
 /-- Membership in the Muckenhoupt--Wheeden weight class $A(p, q)$ on $\mathbb{R}^n$. -/
-def IsMuckenhouptWheeden {n : ℕ} (p q : ℝ) (ω : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
+@[expose] def IsMuckenhouptWheeden {n : ℕ} (p q : ℝ) (ω : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
   IsWeight ω ∧ muckenhouptWheedenConst p q ω < ∞
 
 /-- Definitional unfolding of `IsMuckenhouptWheeden`. -/
@@ -650,7 +641,7 @@ theorem isWeight_and_rpow_of_muckenhouptWheedenConst_lt_top {n : ℕ} (hn : 1 �
   filter_upwards [hω_pos] with x hx using Real.rpow_pos_of_pos hx q
 
 /-- The Muckenhoupt--Wheeden $A(p, \infty)$ characteristic of $\omega$ on $\mathbb{R}^n$. -/
-noncomputable def muckenhouptWheedenInftyConst {n : ℕ} (p : ℝ)
+@[expose] noncomputable def muckenhouptWheedenInftyConst {n : ℕ} (p : ℝ)
     (ω : EuclideanSpace ℝ (Fin n) → ℝ) : ℝ≥0∞ :=
   ⨆ (x₀ : EuclideanSpace ℝ (Fin n)) (r : ℝ) (_ : 0 < r),
     essSup (fun x ↦ ENNReal.ofReal (ω x)) (volume.restrict (Metric.ball x₀ r)) *
@@ -666,7 +657,7 @@ theorem muckenhouptWheedenInftyConst_def {n : ℕ} (p : ℝ) (ω : EuclideanSpac
             (1 / p.conjExponent) := rfl
 
 /-- Membership in the Muckenhoupt--Wheeden weight class $A(p, \infty)$ on $\mathbb{R}^n$. -/
-def IsMuckenhouptWheedenInfty {n : ℕ} (p : ℝ) (ω : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
+@[expose] def IsMuckenhouptWheedenInfty {n : ℕ} (p : ℝ) (ω : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
   IsWeight ω ∧ muckenhouptWheedenInftyConst p ω < ∞
 
 /-- Definitional unfolding of `IsMuckenhouptWheedenInfty`. -/
@@ -723,7 +714,7 @@ theorem isWeight_of_muckenhouptWheedenInftyConst_lt_top {n : ℕ} (hn : 1 ≤ n)
 
 /-- The two-weight Morrey seminorm $\|f\|_{\mathcal{M}^{p,\kappa}(\omega, \nu)}$ on $\mathbb{R}^n$.
 -/
-noncomputable def weightedMorreySeminorm {n : ℕ} (p κ : ℝ)
+@[expose] noncomputable def weightedMorreySeminorm {n : ℕ} (p κ : ℝ)
     (ω ν f : EuclideanSpace ℝ (Fin n) → ℝ) : ℝ≥0∞ :=
   ⨆ (x₀ : EuclideanSpace ℝ (Fin n)) (r : ℝ) (_ : 0 < r),
     eLpNorm f (ENNReal.ofReal p) ((weightMeasure ω).restrict (Metric.ball x₀ r)) /
@@ -738,7 +729,7 @@ theorem weightedMorreySeminorm_def {n : ℕ} (p κ : ℝ) (ω ν f : EuclideanSp
 
 /-- Membership in the two-weight Morrey space $\mathcal{M}^{p,\kappa}(\omega, \nu)$ on
 $\mathbb{R}^n$. -/
-def MemWeightedMorrey {n : ℕ} (p κ : ℝ) (ω ν f : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
+@[expose] def MemWeightedMorrey {n : ℕ} (p κ : ℝ) (ω ν f : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
   LocallyIntegrable f volume ∧ weightedMorreySeminorm p κ ω ν f < ∞
 
 /-- Definitional unfolding of `MemWeightedMorrey`. -/
@@ -847,7 +838,7 @@ theorem weightedMorreySeminorm_zero_kappa {n : ℕ} (hn : 1 ≤ n)
 
 /-- The Campanato seminorm $\|h\|_{\mathcal{C}^{\gamma,\ell}_\omega}$ with respect to $\omega$ on
 $\mathbb{R}^n$. -/
-noncomputable def campanatoRespectWeightSeminorm {n : ℕ} (γ ℓ : ℝ)
+@[expose] noncomputable def campanatoRespectWeightSeminorm {n : ℕ} (γ ℓ : ℝ)
     (ω h : EuclideanSpace ℝ (Fin n) → ℝ) : ℝ≥0∞ :=
   ⨆ (x₀ : EuclideanSpace ℝ (Fin n)) (r : ℝ) (_ : 0 < r),
     essSup (fun y ↦ ENNReal.ofReal (ω y)) (volume.restrict (Metric.ball x₀ r)) /
@@ -867,7 +858,8 @@ theorem campanatoRespectWeightSeminorm_def {n : ℕ} (γ ℓ : ℝ)
 
 /-- Membership in the Campanato space $\mathcal{C}^{\gamma,\ell}_\omega$ with respect to $\omega$
 on $\mathbb{R}^n$. -/
-def MemCampanatoRespectWeight {n : ℕ} (γ ℓ : ℝ) (ω h : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
+@[expose] def MemCampanatoRespectWeight {n : ℕ} (γ ℓ : ℝ)
+    (ω h : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
   LocallyIntegrable h volume ∧ campanatoRespectWeightSeminorm γ ℓ ω h < ∞
 
 /-- Definitional unfolding of `MemCampanatoRespectWeight`. -/
@@ -894,7 +886,7 @@ theorem campanatoRespectWeightSeminorm_le_iff {n : ℕ} {γ ℓ : ℝ}
   simp only [campanatoRespectWeightSeminorm_def, iSup_le_iff]
 
 /-- The weighted Campanato seminorm $\|h\|_{\mathcal{C}^{\gamma,\ell}(\nu)}$ on $\mathbb{R}^n$. -/
-noncomputable def weightedCampanatoSeminorm {n : ℕ} (γ ℓ : ℝ)
+@[expose] noncomputable def weightedCampanatoSeminorm {n : ℕ} (γ ℓ : ℝ)
     (ν h : EuclideanSpace ℝ (Fin n) → ℝ) : ℝ≥0∞ :=
   ⨆ (x₀ : EuclideanSpace ℝ (Fin n)) (r : ℝ) (_ : 0 < r),
     (⨍⁻ x in Metric.ball x₀ r, ‖h x - ⨍ y in Metric.ball x₀ r, h y ∂volume‖ₑ ^ ℓ ∂volume) ^
@@ -911,7 +903,7 @@ theorem weightedCampanatoSeminorm_def {n : ℕ} (γ ℓ : ℝ)
 
 /-- Membership in the weighted Campanato space $\mathcal{C}^{\gamma,\ell}(\nu)$ on $\mathbb{R}^n$.
 -/
-def MemWeightedCampanato {n : ℕ} (γ ℓ : ℝ) (ν h : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
+@[expose] def MemWeightedCampanato {n : ℕ} (γ ℓ : ℝ) (ν h : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
   LocallyIntegrable h volume ∧ weightedCampanatoSeminorm γ ℓ ν h < ∞
 
 /-- Definitional unfolding of `MemWeightedCampanato`. -/
@@ -1026,7 +1018,7 @@ theorem memWeightedCampanato_zero_one {n : ℕ} (hn : 1 ≤ n)
 
 /-- A function $\Omega : \mathbb{R}^n \to \mathbb{R}$ is homogeneous of degree zero if
 $\Omega(t \cdot x) = \Omega(x)$ for all $t > 0$ and $x \in \mathbb{R}^n$. -/
-def IsHomogeneousDegZero {n : ℕ} (Ω : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
+@[expose] def IsHomogeneousDegZero {n : ℕ} (Ω : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
   ∀ (t : ℝ), 0 < t → ∀ x : EuclideanSpace ℝ (Fin n), Ω (t • x) = Ω x
 
 /-- Definitional unfolding of `IsHomogeneousDegZero`. -/
@@ -1129,7 +1121,7 @@ theorem AEStronglyMeasurable.aestronglyMeasurable_volume_of_isHomogeneousDegZero
 
 /-- The operator-norm rotation distance $|\rho| = \|\rho - I\|$ for
 $\rho \in \mathrm{SO}(\mathbb{R}^n)$. -/
-noncomputable def rotationDist {n : ℕ}
+@[expose] noncomputable def rotationDist {n : ℕ}
     (ρ : TauCeti.specialOrthogonalGroup (EuclideanSpace ℝ (Fin n))) : ℝ :=
   ‖((ρ : unitary (EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n))) :
       EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n)) -
@@ -1229,8 +1221,10 @@ theorem rotationDist_eq_sSup_sphere {n : ℕ} (hn : 1 ≤ n)
 
 /-- The integral modulus of continuity $\omega_s(\delta)$ of order $s \in [0, \infty]$ of a kernel
 $\Omega$ on $\mathbb{S}^{n-1}$ under rotations $\rho \in \mathrm{SO}(\mathbb{R}^n)$ with
-$|\rho| < \delta$. -/
-noncomputable def rotationModulus {n : ℕ} (s : ℝ≥0∞) (Ω : EuclideanSpace ℝ (Fin n) → ℝ)
+$|\rho| < \delta$. At $s = \infty$, `eLpNorm _ ⊤ (sphereMeasure n)` gives the essential supremum
+on $\mathbb{S}^{n-1}$, which is invariant on `sphereMeasure n`-null sets and bounded above by the
+pointwise supremum in Eq. (2.2) (`Yang2.tex:219`). -/
+@[expose] noncomputable def rotationModulus {n : ℕ} (s : ℝ≥0∞) (Ω : EuclideanSpace ℝ (Fin n) → ℝ)
     (δ : ℝ) : ℝ≥0∞ :=
   ⨆ (ρ : TauCeti.specialOrthogonalGroup (EuclideanSpace ℝ (Fin n))) (_ : rotationDist ρ < δ),
     eLpNorm
@@ -1306,7 +1300,8 @@ theorem aemeasurable_rotationModulus {n : ℕ} (s : ℝ≥0∞) (Ω : EuclideanS
 /-- The $L^{s;\beta}$-Dini smoothness condition $\mathfrak{D}_{s;\beta}$ for a kernel $\Omega$ on
 $\mathbb{R}^n$: $\Omega$ is homogeneous of degree zero, belongs to $L^s(\mathbb{S}^{n-1})$, and
 satisfies $\int_0^1 \omega_s(\delta) \delta^{-(1+\beta)}\,d\delta < \infty$. -/
-def SatisfiesLsBetaDini {n : ℕ} (s : ℝ≥0∞) (β : ℝ) (Ω : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
+@[expose] def SatisfiesLsBetaDini {n : ℕ} (s : ℝ≥0∞) (β : ℝ)
+    (Ω : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
   IsHomogeneousDegZero Ω ∧ MemLp Ω s (sphereMeasure n) ∧
     ∫⁻ δ in Set.Ioo (0 : ℝ) 1, rotationModulus s Ω δ / ENNReal.ofReal (δ ^ (1 + β)) ∂volume < ∞
 
@@ -1457,7 +1452,7 @@ theorem one_le_div_and_one_lt_div_of_sobolev {n : ℕ} {α p q s' : ℝ}
   exact ⟨hq_pos, (one_le_div hs'_pos).mpr hs'p, (one_lt_div hs'_pos).mpr (hs'p.trans_lt hp_lt_q)⟩
 
 /-- The homogeneous fractional integral operator $T_{\Omega,\alpha}$ on $\mathbb{R}^n$. -/
-noncomputable def homogFracIntegral {n : ℕ} (Ω : EuclideanSpace ℝ (Fin n) → ℝ) (α : ℝ)
+@[expose] noncomputable def homogFracIntegral {n : ℕ} (Ω : EuclideanSpace ℝ (Fin n) → ℝ) (α : ℝ)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ∫ y, Ω (x - y) / ‖x - y‖ ^ ((n : ℝ) - α) * f y ∂volume
 
@@ -1469,8 +1464,8 @@ theorem homogFracIntegral_def {n : ℕ} (Ω : EuclideanSpace ℝ (Fin n) → ℝ
 
 /-- The Ding--Lu modified homogeneous fractional integral operator $\widetilde{T}_{\Omega,\alpha}$.
 -/
-noncomputable def modifiedHomogFracIntegral {n : ℕ} (Ω : EuclideanSpace ℝ (Fin n) → ℝ) (α : ℝ)
-    (f : EuclideanSpace ℝ (Fin n) → ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
+@[expose] noncomputable def modifiedHomogFracIntegral {n : ℕ} (Ω : EuclideanSpace ℝ (Fin n) → ℝ)
+    (α : ℝ) (f : EuclideanSpace ℝ (Fin n) → ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ∫ y, (Ω (x - y) / ‖x - y‖ ^ ((n : ℝ) - α) -
     (Metric.ball (0 : EuclideanSpace ℝ (Fin n)) 1)ᶜ.indicator
       (fun z ↦ Ω (-z) / ‖z‖ ^ ((n : ℝ) - α)) y) * f y ∂volume

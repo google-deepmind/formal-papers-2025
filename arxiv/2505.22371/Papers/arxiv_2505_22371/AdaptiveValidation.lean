@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Johannes Lederer, Anne Sabourin, Mahsa
    Taheri, "Adaptive tail index estimation: minimal assumptions and non-asymptotic guarantees",
-   arXiv:2505.22371 (v1), https://arxiv.org/abs/2505.22371. Original paper copyright (c) 2025
+   arXiv:2505.22371 (v2), https://arxiv.org/abs/2505.22371. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -38,14 +38,14 @@ uniform and high-probability adaptive error guarantees.
 
 ## Source correspondence
 
-Formalizes `Contents2/SectionAV.tex` (`arXiv:2505.22371v1`):
+Formalizes `Contents2/SectionAV.tex` (`arXiv:2505.22371v2`):
 `\label{cond:genericErrorDecomp}`, `\eqref{eq:assumptionGamma}`, `\label{cond:wideGrid}`,
 `\eqref{eq:kstar}`, `\label{prop:errorOracle}`, `\label{prop:optimality_kS}`,
 `\label{rem:interpretation_optimality}`, `\eqref{eq:defk0}`, `\eqref{eq:defn0}`,
 `\eqref{eq:khat-gamma}`, `\eqref{eq:criterion}`, `\label{lem:UnifDev-eventE}`,
 `\label{prop:hatk}`, and `\label{theo:AVguarantee}`.
 
-In `arXiv:2505.22371v1`, `\label{prop:hatk}` (`SectionAV.tex`, lines 412–418) quantifies
+In `arXiv:2505.22371v2`, `\label{prop:hatk}` (`SectionAV.tex`, lines 412–418) quantifies
 `(j, k) ∈ {1, ..., k*(δ_G, n)}` instead of `j, k ∈ grid`. `counterexample_prop_hatk_nonGrid`
 refutes the non-grid quantification on `TauCeti.Probability.uniformMeasure 0 1`, while
 `prop_hatk_on_event` proves the repaired `grid`-restricted statement matching the paper's proof.

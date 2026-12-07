@@ -1,5 +1,7 @@
 # Birkhoff Normal Form via Decorated Trees (`arXiv:2505.04547v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Reference version: Jacob Armstrong-Goodall and Yvain Bruned, *Birkhoff normal form via decorated trees*, `arXiv:2505.04547v1` (`Birkhoff_paper.tex`). Each item below identifies a mathematical formula or hypothesis in the preprint whose literal statement admits a counterexample, documents the compiling Lean counterexample, and states the sharp amended form formalized in `Papers/arxiv_2505_04547/`.

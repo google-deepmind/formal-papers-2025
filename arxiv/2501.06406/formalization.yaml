@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2501.06406"
     source_category: "arxiv"
     arxiv: "2501.06406"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2025-04-15"
     updated_date: "2025-04-16"
     venue: "arXiv physics.chem-ph (2025)"

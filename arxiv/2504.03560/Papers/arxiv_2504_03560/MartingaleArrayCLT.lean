@@ -27,7 +27,7 @@ import Mathlib.Probability.ConditionalExpectation
 This module formalizes the deterministic-variance martingale difference array central limit theorem
 and constructs an explicit counterexample showing that the random-variance Lindeberg CLT fails
 without row-to-row filtration nesting, for *Stochastic Optimization with Optimal Importance
-Sampling* (`arXiv:2504.03560v2`), under standard Lean axioms.
+Sampling* (`arXiv:2504.03560v3`), under standard Lean axioms.
 -/
 
 public section

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyed Mohammad Azimi-Abarghouyi, Carlo
    Fischione, "A Generalized Hierarchical Federated Learning Framework with Theoretical
-   Guarantees", arXiv:2505.08145 (v1), https://arxiv.org/abs/2505.08145v1. Public domain
+   Guarantees", arXiv:2505.08145 (v2), https://arxiv.org/abs/2505.08145v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -22,7 +22,7 @@ This module completes the inductive multi-layer conditional client-drift bound o
 and `roundDriftSq` and combines it with `TauCeti.HasLipschitzGrad`, the exact inner-product
 identity (`integral_prod_inner_qmlhflRound_sub_eq`), and the repaired second-moment bound
 (`integral_prod_norm_qmlhflRound_sub_sq_le`) to establish the one-round expected descent inequality
-`one_round_expected_descent` for `arXiv:2505.08145v1` under standard Lean axioms.
+`one_round_expected_descent` for `arXiv:2505.08145v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -42,10 +42,10 @@ identity (`integral_prod_inner_qmlhflRound_sub_eq`), and the repaired second-mom
 
 ## Formalization notes
 
-* Replaces the literally false one-round descent bound in Appendix A (`\label{minus_bound}`,
-  refuted by `wPot_minus_bound_counterexample`) with `one_round_expected_descent` using the
-  Young-split coefficients `repairedRoundDriftSigmaCoeff`, `repairedRoundDriftGradCoeff`,
-  `repairedCloudVarCoeff`, and `noiseFactor`.
+* Replaces the literally false one-round descent bound in Appendix A
+  (`QMLHFL_Revised2.tex:1053–1069`, refuted by `wPot_minus_bound_counterexample`) with
+  `one_round_expected_descent` using the Young-split coefficients `repairedRoundDriftSigmaCoeff`,
+  `repairedRoundDriftGradCoeff`, `repairedCloudVarCoeff`, and `noiseFactor`.
 -/
 
 public section

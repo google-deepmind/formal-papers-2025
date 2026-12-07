@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2505.10789`
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of **Bandwidth vs BFS Width in Matrix Reordering, Graph Reconstruction, and Graph Drawing** by David Eppstein, Michael T. Goodrich, and Songyu Liu (`arXiv:2505.10789`).
 
 Every compiled definition, claim, lemma, theorem, corollary, and algorithm in `main.tex` is formalized in `namespace Papers.arxiv_2505_10789` and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`, `admit`, `native_decide`, or custom axioms.

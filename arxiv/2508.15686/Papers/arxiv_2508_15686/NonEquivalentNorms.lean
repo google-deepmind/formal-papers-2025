@@ -44,11 +44,11 @@ This module formalizes the first part of Section 3 of Isneri, Baca, and Fernande
 
 ## Source correspondence
 
-- Theorem 1.3 (`\label{theorem1.3}`, pp. 3, 5–6): `theorem1_3`.
-- Remark 3.1 (`\label{remark3.4}`, p. 6): `exists_discontinuous_linearEquiv_involution`.
-- Corollary 3.2 (`\label{corollary3.1}`, p. 6): `corollary3_1`.
-- Corollary 3.3 (`\label{corollary3.2}`, p. 6): `corollary3_2`.
-- Corollary 3.4 (`\label{corollary3.3}`, p. 6): `corollary3_3`.
+- Theorem 1.3 (`Ren-Jos-Luc__2025_.tex:176-178, 331-357`): `theorem1_3`.
+- Remark 3.1 (`Ren-Jos-Luc__2025_.tex:359-361`): `exists_discontinuous_linearEquiv_involution`.
+- Corollary 3.2 (`Ren-Jos-Luc__2025_.tex:363-365`): `corollary3_1`.
+- Corollary 3.3 (`Ren-Jos-Luc__2025_.tex:370-372`): `corollary3_2`.
+- Corollary 3.4 (`Ren-Jos-Luc__2025_.tex:379-381`): `corollary3_3`.
 -/
 
 public section
@@ -229,7 +229,7 @@ theorem corollary3_1 (hinf : ¬ FiniteDimensional 𝕜 E) :
       ¬ NormsEquivalent (VectorNorm.ofNormedSpace 𝕜 E) ν₂ := by
   let ν₁ := VectorNorm.ofNormedSpace 𝕜 E
   obtain ⟨T, _, hT_not_cont, _⟩ := exists_discontinuous_linearEquiv_involution ν₁ hinf
-  refine ⟨VectorNorm.induced T, ⟨lemma3_1_b T, lemma3_1_c T⟩, ?_⟩
+  refine ⟨VectorNorm.induced T, ⟨inducedInnerProductSpace T, lemma3_1_c T⟩, ?_⟩
   rw [lemma3_1_g ν₁ T]
   have htop : ν₁.toNormedAddCommGroup.toUniformSpace.toTopologicalSpace =
       ‹NormedAddCommGroup E›.toUniformSpace.toTopologicalSpace := by

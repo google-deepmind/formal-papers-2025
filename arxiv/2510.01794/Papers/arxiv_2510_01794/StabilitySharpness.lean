@@ -16,7 +16,7 @@ public import Papers.arxiv_2510_01794.DiscreteISS
 # Sharpness Counterexamples for Theorem 17 (DRMPC Input-to-State Stability)
 
 This module formalizes two full-standing-hypotheses sharpness counterexamples showing that
-Theorem 17 (`\label{The:Stability}`, `RMPCforLSLinear_vs.tex:553`, `arXiv:2510.01794v1`) fails
+Theorem 17 (`RMPCforLSLinear_vs.tex:553`, `arXiv:2510.01794v2`) fails
 without uniform continuity of the stage cost on $\mathbb{X} \times \mathbb{U}$ (in particular,
 without continuity on compact constraint sets or without boundedness of $\mathbb{X}$ and
 $\mathbb{U}$), even when every standing assumption of the paper holds:
@@ -44,7 +44,7 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
 - `Papers.arxiv_2510_01794.exists_not_isDiscreteISSOn_of_unbounded`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_01794
 

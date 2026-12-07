@@ -1,5 +1,7 @@
 # Risk Measures for DC Pension Plan Decumulation (`arXiv:2502.16364v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical model, risk-reward formulations, Pareto frontier equivalences, subgame time-(in)consistency theorems, and calibrated analytical witnesses from Peter A. Forsyth and Yuying Li, *Risk Measures for DC Pension Plan Decumulation*.
 
 All theorems in `Papers/arxiv_2502_16364/` and the supporting `PaperLib/Probability/Distributions/KouDoubleExponential` distribution module are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no additional axioms.

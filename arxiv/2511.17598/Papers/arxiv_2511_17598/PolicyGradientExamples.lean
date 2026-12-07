@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhizuo Chen, Theodore T. Allen,
    "Non-stationary and Varying-discounting Markov Decision Processes for Reinforcement
-   Learning", arXiv:2511.17598 (v1), https://arxiv.org/abs/2511.17598. Original paper copyright
+   Learning", arXiv:2511.17598 (v2), https://arxiv.org/abs/2511.17598. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecificLimits.Normed
 This module provides unconditional, non-degenerate non-vacuity witnesses for the main results of
 Section 4 (`PolicyGradient.lean` and `TRPOBound.lean`) of Zhizuo Chen and Theodore T. Allen,
 *Non-stationary and Varying-discounting Markov Decision Processes for Reinforcement Learning*
-(`arXiv:2511.17598v1`), in Lean with standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
+(`arXiv:2511.17598v2`), in Lean with standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 On a concrete two-state, two-action Bernoulli-policy regular NVMDP (`bernoulliNVMDP`,
 `bernoulliPolicy`), we prove:

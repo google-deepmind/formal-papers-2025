@@ -24,11 +24,11 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
    `0 < τ`, the preconditioner `M = (Ã⁻¹)_p + τ (I - (Ã⁻¹)_p (Ã⁻¹)_p†)` is symmetric positive
    definite with `min ((4/5) ‖A‖⁻¹) τ ≤ λ_min(M)`, and
    `A.pcgPrecondMatrix M = M^{1/2} A M^{1/2}` is symmetric positive definite.
-2. **Condition-number estimate (`\eqref{kappabound}`)**: when `0 < τ ≤ ‖A‖⁻¹`,
+2. **Condition-number estimate (Eq. (15))**: when `0 < τ ≤ ‖A‖⁻¹`,
    `κ₂(M^{1/2} A M^{1/2}) ≤ (5/4) (‖A‖ / (τ λ_n)) (‖(Ã⁻¹)_p - A⁻¹_p‖ + 2 / ‖A‖)`,
    specialized both with `posDef_perturbation_bound` and with the
    classical baseline `eyn_posDef_perturbation_bound`.
-3. **Repaired Corollary `\label{cor: PCG}` and Remark (`EYM–N` comparison)**: split-preconditioned
+3. **Repaired Corollary B.1 and Remark B.2 (`EYM–N` comparison)**: split-preconditioned
    CG energy-norm equivalence `energyNorm_pcgIterate_sub_eq`, relative `A`-energy convergence,
    and Euclidean convergence with the repaired hypotheses `τ ≤ ‖A‖⁻¹` and initial error factor
    `‖x₀ - A⁻¹ b‖_A`.
@@ -37,30 +37,30 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - `lowRankRegPrecond_posDef`, `pcgMatrix_posDef`: SPD guarantees for `M` and `M^{1/2} A M^{1/2}`.
 - `pcgMatrix_l2CondNumber_le_of_inv_approx`, `pcgMatrix_l2CondNumber_le`,
-  `pcgMatrix_l2CondNumber_eyn_le`: condition-number bounds (`\eqref{kappabound}` and EYM–N).
+  `pcgMatrix_l2CondNumber_eyn_le`: condition-number bounds (Eq. (15) and EYM–N).
 - `energyNorm_pcgIterate_sub_eq`, `energyNorm_pcgIterate_sub_le_l2CondNumber`:
   split-preconditioned CG error identity and Chebyshev rate bound.
-- `pcg_energyNorm_convergence`, `pcg_euclidean_convergence`: repaired `\label{cor: PCG}`.
+- `pcg_energyNorm_convergence`, `pcg_euclidean_convergence`: repaired Corollary B.1.
 - `pcg_energyNorm_convergence_eyn`, `pcg_euclidean_convergence_eyn`: EYM–N PCG comparison remark.
 
 ## Source correspondence
 
 - `inverse-arxiv.tex`, Appendix B, lines 1401–1562:
   - `lowRankRegPrecond_posDef`, `pcgMatrix_posDef`: lines 1410–1414, 1474–1500.
-  - `pcgMatrix_l2CondNumber_le_of_inv_approx`, `pcgMatrix_l2CondNumber_le`: `\eqref{kappabound}`,
+  - `pcgMatrix_l2CondNumber_le_of_inv_approx`, `pcgMatrix_l2CondNumber_le`: Eq. (15),
     lines 1473–1523.
-  - `pcg_energyNorm_convergence`, `pcg_euclidean_convergence`: repaired `\label{cor: PCG}`,
+  - `pcg_energyNorm_convergence`, `pcg_euclidean_convergence`: repaired Corollary B.1,
     lines 1431–1471 and 1524.
   - `pcgMatrix_l2CondNumber_eyn_le`, `pcg_energyNorm_convergence_eyn`,
-    `pcg_euclidean_convergence_eyn`: Remark at lines 1527–1561.
+    `pcg_euclidean_convergence_eyn`: Remark B.2 at lines 1527–1561.
 
 ## Formalization notes
 
-- Corollary `\label{cor: PCG}` (`inverse-arxiv.tex`, lines 1431–1448): the formalization requires
+- Corollary B.1 (`inverse-arxiv.tex`, lines 1431–1448): the formalization requires
   the regularization bound `τ ≤ ‖A‖⁻¹` (introduced in the proof at line 1500) in the theorem
   hypotheses, states the `A`-energy bound as a relative error reduction, and includes the initial
   error factor `A.energyNorm (x₀ - A⁻¹.toEuclideanLin b)` inside the logarithm of the Euclidean
-  iteration bound; see `Papers/arxiv_2510_25571/README.md` (`## Formalization Notes`).
+  iteration bound; see `README.md` (`## Formalization Notes`).
 -/
 
 public section
@@ -355,7 +355,7 @@ theorem pcgMatrix_posDef {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι
 
 end PreconditionerSPD
 
-/-! ### 2. Condition Number Estimates (`\eqref{kappabound}` and EYM–N Baseline) -/
+/-! ### 2. Condition Number Estimates (Eq. (15) and EYM–N Baseline) -/
 
 section CondNumberBounds
 
@@ -422,7 +422,7 @@ private lemma l2_opNorm_sqrt_mul_truncatedSVD_inv_mul_sqrt_le_one {ι : Type*} [
   exact l2_opNorm_le_one_of_posSemidef_of_le_one hQ_psd hQ1_psd
 
 /-- **Condition-number bound in terms of truncated-inverse approximation error**
-(`\eqref{kappabound}`, `inverse-arxiv.tex`): for positive definite `A`, symmetric `E` with
+(Eq. (15), `inverse-arxiv.tex`): for positive definite `A`, symmetric `E` with
 `4 * ‖E‖ ≤ λ_min(A)`, any `p : ℕ`, and `0 < τ ≤ ‖A‖⁻¹`, the symmetrized preconditioned matrix
 `A.pcgPrecondMatrix (lowRankRegPrecond (A + E) p τ)` satisfies
 `κ₂(M^{1/2} A M^{1/2}) ≤ (5/4) * (‖A‖ / (τ * λ_min(A))) * (‖(Ã⁻¹)_p - A⁻¹_p‖ + 2 / ‖A‖)`. -/
@@ -573,7 +573,7 @@ theorem pcgMatrix_l2CondNumber_le_of_inv_approx {ι : Type*} [Fintype ι] [Decid
     _ = (5 / 4 : ℝ) * (‖A‖ / (τ * hA.isHermitian.minEigenvalue)) * (‖P - P₀‖ + 2 / ‖A‖) := by
         ring
 
-/-- **Preconditioned condition-number bound (`\eqref{kappabound}`, Appendix B)**: combining
+/-- **Preconditioned condition-number bound (Eq. (15), Appendix B)**: combining
 `pcgMatrix_l2CondNumber_le_of_inv_approx` with `posDef_perturbation_bound` gives
 `κ₂(M^{1/2} A M^{1/2}) ≤ (5/4) (‖A‖ / (τ λ_n)) *`
 `(4 ‖E‖ / λ_n^2 + 5 ‖E‖ / (λ_{n-p} δ_{n-p}) + 2 / ‖A‖)`. -/
@@ -617,7 +617,7 @@ theorem pcgMatrix_l2CondNumber_eyn_le {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 end CondNumberBounds
 
-/-! ### 3. Split-Preconditioned CG Identity and Convergence (`\label{cor: PCG}` & Remark) -/
+/-! ### 3. Split-Preconditioned CG Identity and Convergence (Corollary B.1 & Remark B.2) -/
 
 section PCGConvergence
 
@@ -818,7 +818,7 @@ private lemma pcg_euclidean_convergence_of_cond_le {ι : Type*} [Fintype ι] [De
     linarith [hlow, hlt]
   exact lt_of_mul_lt_mul_right hmul hsqrt_min_pos.le
 
-/-- **Repaired Corollary `\label{cor: PCG}` ($A$-energy convergence, Appendix B)**:
+/-- **Repaired Corollary B.1 ($A$-energy convergence, Appendix B)**:
 for positive definite `A`, symmetric `E`, `1 ≤ p < Fintype.card ι`,
 `4 * ‖E‖ ≤ min λ_n δ_{n-p}`, `0 < τ ≤ ‖A‖⁻¹`, `0 < ε`, and `1 ≤ k` with
 `(√K / 2) * Real.log (2 / ε) ≤ k`, the `k`-th PCG iterate satisfies
@@ -845,7 +845,7 @@ theorem pcg_energyNorm_convergence {ι : Type*} [Fintype ι] [DecidableEq ι] [N
     (lowRankRegPrecond_posDef hA hE p (hpert.trans (min_le_left _ _)) hτ_pos)
     hA (pcgMatrix_l2CondNumber_le hA hE hp1 hp_lt hpert hτ_pos hτ_le) b x₀ hε hk1 hk
 
-/-- **Repaired Corollary `\label{cor: PCG}` (Euclidean convergence, Appendix B)**:
+/-- **Repaired Corollary B.1 (Euclidean convergence, Appendix B)**:
 under the hypotheses of `pcg_energyNorm_convergence`, if `x₀ ≠ A⁻¹ b` and `1 ≤ k` satisfies
 `(√K / 2) * Real.log (2 * ‖x₀ - A⁻¹ b‖_A / (ε * √λ_n)) ≤ k`, then
 `‖x̂^{(k)} - A⁻¹ b‖ < ε`. -/

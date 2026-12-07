@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Run Zheng, Nung-Sing Sze, Zejun Huang, "The
    dimension and Bose distance of some BCH codes of length $\frac{q^{m}-1}λ$", arXiv:2510.02020
-   (v1), https://arxiv.org/abs/2510.02020. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2510.02020. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,7 +24,7 @@ Formalizes the BCH minimum-distance bridge, linear-code optimality predicates an
 distance-optimality criterion, and the dimension and Bose-distance formulas and code families for
 non-narrow-sense BCH codes of length $n = (q^m - 1)/\lambda$ from Run Zheng, Nung-Sing Sze, and
 Zejun Huang, *The dimension and Bose distance of some BCH codes of length $\frac{q^m-1}{\lambda}$*
-(`arXiv:2510.02020v1`), under standard Lean axioms.
+(`arXiv:2510.02020v2`), under standard Lean axioms.
 
 * **Main declarations**: `bch_le_hammingMinDist`, `bchBoseDistance_le_hammingMinDist`,
   `IsDistanceOptimalLinearCode`, `IsDimensionOptimalLinearCode`, `IsOptimalLinearCode`,
@@ -38,7 +38,7 @@ Zejun Huang, *The dimension and Bose distance of some BCH codes of length $\frac
   `example_nonNarrowSense_quaternary_255`.
 * **Source correspondence**: Section 6 optimality (L1349); Section 8 Theorem, Examples 1–2, and
   Hamming-bound optimality (L1769–1780).
-* **Source notes**: Section 8 of `arXiv:2510.02020v1` bounds $a$ using $\lceil S/\lambda \rceil$
+* **Source notes**: Section 8 of `arXiv:2510.02020v2` bounds $a$ using $\lceil S/\lambda \rceil$
   (L1712, $S = \sum_{\ell < h - j_b} b_\ell q^\ell$) before writing $\lfloor S/\lambda \rfloor$
   (L1680, L1716). Equation `\label{baobao}` holds on the floor range
   (`finrank_bchCode_nonNarrowSense`), while `\label{baobao2}` fails at the floor endpoint for

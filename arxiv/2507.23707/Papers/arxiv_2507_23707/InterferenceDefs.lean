@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Renato Luis Garrido Cavalcante, Tomasz
    Piotrowski, Slawomir Stanczak, "Cellular, Cell-less, and Everything in Between: A Unified
-   Framework for Utility Region Analysis in Wireless Networks", arXiv:2507.23707 (v1),
+   Framework for Utility Region Analysis in Wireless Networks", arXiv:2507.23707 (v6),
    https://arxiv.org/abs/2507.23707. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Topology.Order.Basic
 # Interference Mappings, Monotone Norms, and Asymptotic Mappings
 
 Core definitions and foundational properties for Section II.A (`def.sif`, `def.am`) of Cavalcante,
-Piotrowski, and Stanczak, `arXiv:2507.23707v1`.
+Piotrowski, and Stanczak, `arXiv:2507.23707v6`.
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ Piotrowski, and Stanczak, `arXiv:2507.23707v1`.
 
 ## Source correspondence
 
-* Source: `scheduling.tex` (`arXiv:2507.23707v1`).
+* Source: `scheduling.tex` (`arXiv:2507.23707v6`).
 * Section II.A (`sect.notation`), Definition 1 (`def.sif`), Definition 2 (`def.am`).
 -/
 

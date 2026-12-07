@@ -257,6 +257,9 @@ theorem pdt_quadPhase {a₁₁ a₁₂ a₂₂ b₁ b₂ c : ℝ → ℝ} {x y t
 def SolvesQuadPhaseODEOn (f g : ℝ → ℝ) (T : Set ℝ)
     (r a₁₁ a₁₂ a₂₂ b₁ b₂ c : ℝ → ℝ) : Prop :=
   ∀ t ∈ T,
+    DifferentiableAt ℝ r t ∧ DifferentiableAt ℝ a₁₁ t ∧ DifferentiableAt ℝ a₁₂ t ∧
+    DifferentiableAt ℝ a₂₂ t ∧ DifferentiableAt ℝ b₁ t ∧ DifferentiableAt ℝ b₂ t ∧
+    DifferentiableAt ℝ c t ∧
     deriv a₁₁ t = -(4 * a₁₁ t ^ 2 + a₁₂ t ^ 2) * f (r t) ∧
     deriv a₁₂ t = -4 * a₁₂ t * (a₁₁ t + a₂₂ t) * f (r t) ∧
     deriv a₂₂ t = -(4 * a₂₂ t ^ 2 + a₁₂ t ^ 2) * f (r t) ∧
@@ -269,6 +272,9 @@ theorem solvesQuadPhaseODEOn_iff (f g : ℝ → ℝ) (T : Set ℝ)
     (r a₁₁ a₁₂ a₂₂ b₁ b₂ c : ℝ → ℝ) :
     SolvesQuadPhaseODEOn f g T r a₁₁ a₁₂ a₂₂ b₁ b₂ c ↔
       ∀ t ∈ T,
+        DifferentiableAt ℝ r t ∧ DifferentiableAt ℝ a₁₁ t ∧ DifferentiableAt ℝ a₁₂ t ∧
+        DifferentiableAt ℝ a₂₂ t ∧ DifferentiableAt ℝ b₁ t ∧ DifferentiableAt ℝ b₂ t ∧
+        DifferentiableAt ℝ c t ∧
         deriv a₁₁ t = -(4 * a₁₁ t ^ 2 + a₁₂ t ^ 2) * f (r t) ∧
         deriv a₁₂ t = -4 * a₁₂ t * (a₁₁ t + a₂₂ t) * f (r t) ∧
         deriv a₂₂ t = -(4 * a₂₂ t ^ 2 + a₁₂ t ^ 2) * f (r t) ∧
@@ -310,6 +316,7 @@ private lemma quadPhase_pde_identities {f g : ℝ → ℝ}
 gives a solution of `SolvesCartesianPolarSystemOn` on `{p | p.2.2 ∈ T}`. -/
 theorem quadPhase_solvesCartesianPolarSystemOn {f g : ℝ → ℝ} {T : Set ℝ}
     {r a₁₁ a₁₂ a₂₂ b₁ b₂ c : ℝ → ℝ}
+    (hr : ∀ t ∈ T, DifferentiableAt ℝ r t)
     (ha₁₁ : ∀ t ∈ T, DifferentiableAt ℝ a₁₁ t) (ha₁₂ : ∀ t ∈ T, DifferentiableAt ℝ a₁₂ t)
     (ha₂₂ : ∀ t ∈ T, DifferentiableAt ℝ a₂₂ t) (hb₁ : ∀ t ∈ T, DifferentiableAt ℝ b₁ t)
     (hb₂ : ∀ t ∈ T, DifferentiableAt ℝ b₂ t) (hc : ∀ t ∈ T, DifferentiableAt ℝ c t)
@@ -319,17 +326,30 @@ theorem quadPhase_solvesCartesianPolarSystemOn {f g : ℝ → ℝ} {T : Set ℝ}
   rw [solvesCartesianPolarSystemOn_iff]; dsimp only
   rw [solvesQuadPhaseODEOn_iff] at hode
   intro x y t ht
-  obtain ⟨e1, e2, e3, e4, e5, e6, e7⟩ := hode t ht
+  obtain ⟨_, _, _, _, _, _, _, e1, e2, e3, e4, e5, e6, e7⟩ := hode t ht
   obtain ⟨id1, id2⟩ := quadPhase_pde_identities (f := f) (g := g) (r := r)
     (ha₁₁ t ht) (ha₁₂ t ht) (ha₂₂ t ht) (hb₁ t ht) (hb₂ t ht) (hc t ht) (x := x) (y := y)
   dsimp only at id1 id2 ⊢
-  rw [id1, id2, e1, e2, e3, e4, e5, e6, e7]
-  constructor <;> ring
+  refine ⟨hr t ht, ?_, contDiffAt_const, contDiffAt_const, ?_, ?_, ?_, ?_⟩
+  · have hd := (((((ha₁₁ t ht).mul_const (x ^ 2)).fun_add
+      ((ha₁₂ t ht).mul_const (x * y))).fun_add ((ha₂₂ t ht).mul_const (y ^ 2))).fun_add
+      ((hb₁ t ht).mul_const x)).fun_add ((hb₂ t ht).mul_const y) |>.fun_add (hc t ht)
+    exact hd.congr_of_eventuallyEq (Filter.Eventually.of_forall fun t' ↦ by
+      simp only [quadPhase_apply]; ring)
+  · exact (contDiff_quad1D (a₁₁ t) (a₁₂ t * y + b₁ t)
+      (a₂₂ t * y ^ 2 + b₂ t * y + c t)).contDiffAt.congr_of_eventuallyEq
+        (Filter.Eventually.of_forall fun x' ↦ by simp only [quadPhase_apply]; ring)
+  · exact (contDiff_quad1D (a₂₂ t) (a₁₂ t * x + b₂ t)
+      (a₁₁ t * x ^ 2 + b₁ t * x + c t)).contDiffAt.congr_of_eventuallyEq
+        (Filter.Eventually.of_forall fun y' ↦ by simp only [quadPhase_apply]; ring)
+  · rw [id1, e1, e2, e3, e4, e5, e6]; ring
+  · rw [id2, e7]; ring
 
 /-- Equivalence `(eq04) ↔ (eqq03)` for the quadratic-phase ansatz `(eqq02)` when `r t ≠ 0`
 on `T`. -/
 theorem quadPhase_solvesCartesianPolarSystemOn_iff {f g : ℝ → ℝ} {T : Set ℝ}
     {r a₁₁ a₁₂ a₂₂ b₁ b₂ c : ℝ → ℝ} (hr_ne : ∀ t ∈ T, r t ≠ 0)
+    (hr : ∀ t ∈ T, DifferentiableAt ℝ r t)
     (ha₁₁ : ∀ t ∈ T, DifferentiableAt ℝ a₁₁ t) (ha₁₂ : ∀ t ∈ T, DifferentiableAt ℝ a₁₂ t)
     (ha₂₂ : ∀ t ∈ T, DifferentiableAt ℝ a₂₂ t) (hb₁ : ∀ t ∈ T, DifferentiableAt ℝ b₁ t)
     (hb₂ : ∀ t ∈ T, DifferentiableAt ℝ b₂ t) (hc : ∀ t ∈ T, DifferentiableAt ℝ c t) :
@@ -337,7 +357,7 @@ theorem quadPhase_solvesCartesianPolarSystemOn_iff {f g : ℝ → ℝ} {T : Set 
         (fun _ _ t ↦ r t) (quadPhase a₁₁ a₁₂ a₂₂ b₁ b₂ c) ↔
       SolvesQuadPhaseODEOn f g T r a₁₁ a₁₂ a₂₂ b₁ b₂ c := by
   refine ⟨fun hsys ↦ ?_,
-    quadPhase_solvesCartesianPolarSystemOn ha₁₁ ha₁₂ ha₂₂ hb₁ hb₂ hc⟩
+    quadPhase_solvesCartesianPolarSystemOn hr ha₁₁ ha₁₂ ha₂₂ hb₁ hb₂ hc⟩
   rw [solvesCartesianPolarSystemOn_iff] at hsys; dsimp only at hsys
   rw [solvesQuadPhaseODEOn_iff]
   intro t ht
@@ -350,18 +370,19 @@ theorem quadPhase_solvesCartesianPolarSystemOn_iff {f g : ℝ → ℝ} {T : Set 
       (deriv c t + (b₁ t ^ 2 + b₂ t ^ 2) * f (r t) - g (r t)) = 0 := fun x y ↦ by
     obtain ⟨id1, _⟩ := quadPhase_pde_identities (f := f) (g := g) (r := r)
       (ha₁₁ t ht) (ha₁₂ t ht) (ha₂₂ t ht) (hb₁ t ht) (hb₂ t ht) (hc t ht) (x := x) (y := y)
-    have hpde := (hsys x y t ht).1
+    have hpde := (hsys x y t ht).2.2.2.2.2.2.1
     dsimp only at id1 hpde
     rw [hpde] at id1
     exact (mul_eq_zero.mp id1.symm).resolve_left (neg_ne_zero.mpr (hr_ne t ht))
   have h00 := hP 0 0; have h10 := hP 1 0; have hm10 := hP (-1) 0
   have h01 := hP 0 1; have h0m1 := hP 0 (-1); have h11 := hP 1 1
-  have h2 := (hsys 0 0 t ht).2
+  have h2 := (hsys 0 0 t ht).2.2.2.2.2.2.2
   obtain ⟨_, id2⟩ := quadPhase_pde_identities (f := f) (g := g) (r := r)
     (ha₁₁ t ht) (ha₁₂ t ht) (ha₂₂ t ht) (hb₁ t ht) (hb₂ t ht) (hc t ht) (x := 0) (y := 0)
   dsimp only at id2 h2
   rw [h2] at id2
-  refine ⟨by linarith, by linarith, by linarith, by linarith, by linarith, by linarith,
+  refine ⟨hr t ht, ha₁₁ t ht, ha₁₂ t ht, ha₂₂ t ht, hb₁ t ht, hb₂ t ht, hc t ht,
+    by linarith, by linarith, by linarith, by linarith, by linarith, by linarith,
     by linarith⟩
 
 /-- Complex NLSE `(eq00b)` solution from a nonnegative solution of `(eqq03)` on open `T`. -/
@@ -378,7 +399,7 @@ theorem quadPhase_solvesNLSE2DOn {f g : ℝ → ℝ} {T : Set ℝ}
     hT.preimage (continuous_snd.comp continuous_snd)
   refine (solvesNLSE2DOn_polarWave_iff hΩ (fun _ _ t ht ↦ hr_nonneg t ht)
     (fun _ _ t ht ↦ hr t ht) ?_ ?_ ?_ ?_ ?_).mpr
-    (quadPhase_solvesCartesianPolarSystemOn ha₁₁ ha₁₂ ha₂₂ hb₁ hb₂ hc hode)
+    (quadPhase_solvesCartesianPolarSystemOn hr ha₁₁ ha₁₂ ha₂₂ hb₁ hb₂ hc hode)
   · intro x y t ht
     have hd := (((((ha₁₁ t ht).mul_const (x ^ 2)).fun_add
       ((ha₁₂ t ht).mul_const (x * y))).fun_add ((ha₂₂ t ht).mul_const (y ^ 2))).fun_add
@@ -462,7 +483,9 @@ theorem eqq03Star_solvesQuadPhaseODEOn {g : ℝ → ℝ} (hg : Continuous g)
       Real.sq_sqrt (mul_pos hu1 hu2).le]
     field_simp [hu1.ne', hu2.ne', hsqrt_ne]; ring
   rw [ha11.deriv, deriv_const', ha22.deriv, hb1.deriv, hb2.deriv, hc.deriv, hr_deriv.deriv]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, rfl⟩ <;> dsimp only [a₁₁, a₁₂, a₂₂, b₁, b₂] <;>
+  refine ⟨hr_deriv.differentiableAt, ha11.differentiableAt, differentiableAt_const 0,
+    ha22.differentiableAt, hb1.differentiableAt, hb2.differentiableAt, hc.differentiableAt,
+    ?_, ?_, ?_, ?_, ?_, ?_, rfl⟩ <;> dsimp only [a₁₁, a₁₂, a₂₂, b₁, b₂] <;>
     field_simp [hu1.ne', hu2.ne'] <;> ring
 
 /-- Item `1°` `(eqq03*)`: complex standard NLSE solution `SolvesNLSE2DStandardOn` when
@@ -521,7 +544,7 @@ theorem ad01_firstIntegrals {f g : ℝ → ℝ} {I : Set ℝ}
         b₂ t = C₃ * a₂₂ t ∧ a₁₁ t * a₂₂ t = C₄ * r t ^ 2 := by
   rw [solvesQuadPhaseODEOn_iff] at hode
   have hI1 : ∀ t ∈ I, HasDerivAt (fun s ↦ (a₁₁ s)⁻¹ - (a₂₂ s)⁻¹) 0 t := fun t ht ↦ by
-    obtain ⟨e1, _, e3, _, _, _, _⟩ := hode t ht
+    obtain ⟨_, _, _, _, _, _, _, e1, _, e3, _, _, _, _⟩ := hode t ht
     simp only [ha₁₂ t ht, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
       add_zero] at e1 e3
     have h := ((ha₁₁ t ht).hasDerivAt.fun_inv (ha₁₁_ne t ht)).fun_sub
@@ -529,19 +552,19 @@ theorem ad01_firstIntegrals {f g : ℝ → ℝ} {I : Set ℝ}
     refine h.congr_deriv ?_
     rw [e1, e3]; field_simp [ha₁₁_ne t ht, ha₂₂_ne t ht]; ring
   have hI2 : ∀ t ∈ I, HasDerivAt (fun s ↦ b₁ s / a₁₁ s) 0 t := fun t ht ↦ by
-    obtain ⟨e1, _, _, e4, _, _, _⟩ := hode t ht
+    obtain ⟨_, _, _, _, _, _, _, e1, _, _, e4, _, _, _⟩ := hode t ht
     rw [ha₁₂ t ht] at e1 e4
     have h := (hb₁ t ht).hasDerivAt.fun_div (ha₁₁ t ht).hasDerivAt (ha₁₁_ne t ht)
     refine h.congr_deriv ?_
     rw [e1, e4]; field_simp [ha₁₁_ne t ht]; ring
   have hI3 : ∀ t ∈ I, HasDerivAt (fun s ↦ b₂ s / a₂₂ s) 0 t := fun t ht ↦ by
-    obtain ⟨_, _, e3, _, e5, _, _⟩ := hode t ht
+    obtain ⟨_, _, _, _, _, _, _, _, _, e3, _, e5, _, _⟩ := hode t ht
     rw [ha₁₂ t ht] at e3 e5
     have h := (hb₂ t ht).hasDerivAt.fun_div (ha₂₂ t ht).hasDerivAt (ha₂₂_ne t ht)
     refine h.congr_deriv ?_
     rw [e3, e5]; field_simp [ha₂₂_ne t ht]; ring
   have hI4 : ∀ t ∈ I, HasDerivAt (fun s ↦ a₁₁ s * a₂₂ s / r s ^ 2) 0 t := fun t ht ↦ by
-    obtain ⟨e1, _, e3, _, _, _, e7⟩ := hode t ht
+    obtain ⟨_, _, _, _, _, _, _, e1, _, e3, _, _, _, e7⟩ := hode t ht
     rw [ha₁₂ t ht] at e1 e3
     have h := ((ha₁₁ t ht).hasDerivAt.fun_mul (ha₂₂ t ht).hasDerivAt).fun_div
       ((hr t ht).hasDerivAt.fun_pow 2) (pow_ne_zero 2 (hr_ne t ht))
@@ -581,7 +604,7 @@ theorem ad01_elimination {f g : ℝ → ℝ} {I : Set ℝ}
         = (a₂₂ t - a₁₁ t) ^ 2 + 4 * (a₁₁ t * a₂₂ t) := by ring
       _ = (C₁ * C₄ * r t ^ 2) ^ 2 + 4 * (C₄ * r t ^ 2) := by rw [hdiff, h4 t ht]
       _ = C₁ ^ 2 * C₄ ^ 2 * r t ^ 4 + 4 * C₄ * r t ^ 2 := by ring
-  obtain ⟨_, _, _, _, _, _, e7⟩ := hode t ht
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, e7⟩ := hode t ht
   refine ⟨hsum, ?_⟩
   rw [e7]
   calc (-2 * (a₁₁ t + a₂₂ t) * r t * f (r t)) ^ 2
@@ -596,6 +619,7 @@ theorem ad02_ad03_solvesQuadPhaseODE {f g : ℝ → ℝ} {T : Set ℝ}
     {r φ c : ℝ → ℝ} (A B C₂ C₃ C₄ : ℝ)
     (hA : A ^ 2 = C₂ - 4 * C₂ ^ 2) (hB : B = 1 / 4 - C₂)
     (hφ_diff : ∀ t ∈ T, DifferentiableAt ℝ φ t)
+    (hr_diff : ∀ t ∈ T, DifferentiableAt ℝ r t) (hc_diff : ∀ t ∈ T, DifferentiableAt ℝ c t)
     (hφ_ode : ∀ t ∈ T, deriv φ t = -φ t ^ 2 * f (r t))
     (hr_ode : ∀ t ∈ T, deriv r t = -(1 / 2) * φ t * r t * f (r t))
     (hc_ode : ∀ t ∈ T, deriv c t =
@@ -610,7 +634,10 @@ theorem ad02_ad03_solvesQuadPhaseODE {f g : ℝ → ℝ} {T : Set ℝ}
   have hφd : HasDerivAt φ (-φ t ^ 2 * f (r t)) t := by
     rw [← hφ_ode t ht]; exact (hφ_diff t ht).hasDerivAt
   obtain ⟨e1, e2, e3, e4, e5⟩ := ad02_first_five_odes hA hB hφd
-  refine ⟨e1, e2, e3, e4, e5, hc_ode t ht, ?_⟩
+  refine ⟨hr_diff t ht, (hφ_diff t ht).const_mul C₂, (hφ_diff t ht).const_mul A,
+    (hφ_diff t ht).const_mul B, ((hφ_diff t ht).const_mul (2 * A * C₃)).add_const _,
+    ((hφ_diff t ht).const_mul ((1 - 4 * C₂) * C₃)).sub_const _, hc_diff t ht,
+    e1, e2, e3, e4, e5, hc_ode t ht, ?_⟩
   rw [hr_ode t ht, hB]; ring
 
 private lemma eqq04_domain_props (C₁ : ℝ) :
@@ -658,7 +685,7 @@ theorem eqq04_solvesQuadPhaseODEOn {g : ℝ → ℝ} (hg : Continuous g)
   obtain ⟨hT_open, hT_conv⟩ := eqq04_domain_props C₁
   obtain ⟨hb_cont, hgr_cont⟩ := eqq04_integrand_cont hg C₁ C₂ C₃ C₄ C₅ A
   have hmain := ad02_ad03_solvesQuadPhaseODE (f := fun _ ↦ 1) (g := g) (T := T)
-    (r := r) (φ := φ) (c := c) A B C₂ C₃ C₄ hA hB ?_ ?_ ?_ ?_
+    (r := r) (φ := φ) (c := c) A B C₂ C₃ C₄ hA hB ?_ ?_ ?_ ?_ ?_ ?_
   · rw [show a₁₁ = fun t ↦ C₂ * φ t from funext fun _ ↦ div_eq_mul_inv _ _,
       show a₁₂ = fun t ↦ A * φ t from funext fun _ ↦ div_eq_mul_inv _ _,
       show a₂₂ = fun t ↦ B * φ t from funext fun _ ↦ div_eq_mul_inv _ _,
@@ -669,6 +696,12 @@ theorem eqq04_solvesQuadPhaseODEOn {g : ℝ → ℝ} (hg : Continuous g)
     exact hmain
   · intro t ht; have ht' : 0 < t + C₁ := ht
     exact (differentiableAt_id.add_const C₁).inv ht'.ne'
+  · exact fun t ht ↦ (differentiableAt_const C₅).div
+      ((differentiableAt_id.add_const C₁).sqrt ht.ne') (Real.sqrt_pos.mpr ht).ne'
+  · exact fun t ht ↦
+      (((hasDerivAt_integral_on hT_open hT_conv ht₀ ht hb_cont).differentiableAt.neg.fun_add
+        (hasDerivAt_integral_on hT_open hT_conv ht₀ ht
+          hgr_cont).differentiableAt).add_const C₆)
   · intro t ht; have ht' : 0 < t + C₁ := ht
     have hd := ((hasDerivAt_id' t).add_const C₁).fun_inv ht'.ne'
     rw [hd.deriv]; dsimp [φ]; field_simp [ht'.ne']
@@ -856,8 +889,26 @@ theorem funcSep_solvesCartesianPolarSystem_iff (g r₀ : ℝ → ℝ) (a₁ a₂
     rw [hx, hy, deriv_const', deriv_const', add_zero]
   rw [hr_x, hr_y, hr_t, hr_lap, hφ_x, hφ_y, hφ_t, hφ_lap]
   dsimp only [r]
-  constructor <;> rintro ⟨h1, h2⟩ <;>
-    exact ⟨by linear_combination h1, by linear_combination h2⟩
+  have hrt : DifferentiableAt ℝ (fun t' ↦ r₀ (t' ^ 2 + a₁ * x + a₂ * y)) t :=
+    (hr₀.contDiffAt.comp t (((contDiff_id.pow 2).add contDiff_const).add
+      contDiff_const).contDiffAt).differentiableAt two_ne_zero
+  have hφt : DifferentiableAt ℝ (fun t' ↦ c * t' ^ 3 + t' * (b₁ * x + b₂ * y) + d) t :=
+    (((contDiff_const.mul (contDiff_id.pow 3)).add
+      (contDiff_id.mul contDiff_const)).add contDiff_const).contDiffAt.differentiableAt two_ne_zero
+  have hrx : ContDiffAt ℝ 2 (fun x' ↦ r₀ (t ^ 2 + a₁ * x' + a₂ * y)) x :=
+    hr₀.contDiffAt.comp x
+      ((contDiff_const.add (contDiff_const.mul contDiff_id)).add contDiff_const).contDiffAt
+  have hry : ContDiffAt ℝ 2 (fun y' ↦ r₀ (t ^ 2 + a₁ * x + a₂ * y')) y :=
+    hr₀.contDiffAt.comp y (contDiff_const.add (contDiff_const.mul contDiff_id)).contDiffAt
+  have hφx : ContDiffAt ℝ 2 (fun x' ↦ c * t ^ 3 + t * (b₁ * x' + b₂ * y) + d) x :=
+    ((contDiff_const.add (contDiff_const.mul ((contDiff_const.mul contDiff_id).add
+      contDiff_const))).add contDiff_const).contDiffAt
+  have hφy : ContDiffAt ℝ 2 (fun y' ↦ c * t ^ 3 + t * (b₁ * x + b₂ * y') + d) y :=
+    ((contDiff_const.add (contDiff_const.mul (contDiff_const.add
+      (contDiff_const.mul contDiff_id)))).add contDiff_const).contDiffAt
+  exact ⟨fun ⟨_, _, _, _, _, _, h1, h2⟩ ↦ ⟨by linear_combination h1, by linear_combination h2⟩,
+    fun ⟨h1, h2⟩ ↦ ⟨hrt, hφt, hrx, hry, hφx, hφy,
+      by linear_combination h1, by linear_combination h2⟩⟩
 
 /-- Under `(x03)` and `(x05)`, the reduced equation `(x06)` yields a solution of
 `SolvesCartesianPolarSystem (fun _ ↦ 1) g`. -/
@@ -1017,6 +1068,7 @@ def SolvesTravelingWaveODEOn (f g : ℝ → ℝ) (a b₁ b₂ c₁ c₂ lam : �
     (Z : Set ℝ) (r₀ θ : ℝ → ℝ) : Prop :=
   let h := fun z ↦ r₀ z * f (r₀ z)
   ∀ z ∈ Z,
+    DifferentiableAt ℝ r₀ z ∧ ContDiffAt ℝ 2 h z ∧ ContDiffAt ℝ 2 θ z ∧
     -r₀ z * (a + lam * deriv θ z) + (c₁ ^ 2 + c₂ ^ 2) * deriv (deriv h) z -
         h z * ((b₁ + c₁ * deriv θ z) ^ 2 + (b₂ + c₂ * deriv θ z) ^ 2) +
         r₀ z * g (r₀ z) = 0 ∧
@@ -1028,6 +1080,7 @@ theorem solvesTravelingWaveODEOn_iff (f g : ℝ → ℝ) (a b₁ b₂ c₁ c₂ 
     SolvesTravelingWaveODEOn f g a b₁ b₂ c₁ c₂ lam Z r₀ θ ↔
       let h := fun z ↦ r₀ z * f (r₀ z)
       ∀ z ∈ Z,
+        DifferentiableAt ℝ r₀ z ∧ ContDiffAt ℝ 2 h z ∧ ContDiffAt ℝ 2 θ z ∧
         -r₀ z * (a + lam * deriv θ z) + (c₁ ^ 2 + c₂ ^ 2) * deriv (deriv h) z -
             h z * ((b₁ + c₁ * deriv θ z) ^ 2 + (b₂ + c₂ * deriv θ z) ^ 2) +
             r₀ z * g (r₀ z) = 0 ∧
@@ -1193,16 +1246,50 @@ theorem travelingWave_solvesCartesianPolarSystemOn_iff (f g : ℝ → ℝ)
       (a := a) (b₁ := b₁) (b₂ := b₂) (c₁ := c₁) (c₂ := c₂) (lam := lam)
       (hr₀ _ ⟨(x, y, t), hmem, rfl⟩) (hh _ ⟨(x, y, t), hmem, rfl⟩)
       (hθ _ ⟨(x, y, t), hmem, rfl⟩)
-    obtain ⟨e1, e2⟩ := hsys x y t hmem
+    obtain ⟨e1, e2⟩ := (hsys x y t hmem).2.2.2.2.2.2
     dsimp only at id1 id2 e1 e2
-    rw [← id1, ← id2]; exact ⟨e1, e2⟩
-  · obtain ⟨id1, id2⟩ := travelingWave_pointwise_identities (f := f) (g := g)
+    rw [← id1, ← id2]
+    exact ⟨hr₀ _ ⟨(x, y, t), hmem, rfl⟩, hh _ ⟨(x, y, t), hmem, rfl⟩,
+      hθ _ ⟨(x, y, t), hmem, rfl⟩, e1, e2⟩
+  · have hm : c₁ * x + c₂ * y + lam * t ∈
+        (fun p : ℝ × ℝ × ℝ ↦ c₁ * p.1 + c₂ * p.2.1 + lam * p.2.2) '' Ω :=
+      ⟨(x, y, t), hmem, rfl⟩
+    obtain ⟨id1, id2⟩ := travelingWave_pointwise_identities (f := f) (g := g)
       (a := a) (b₁ := b₁) (b₂ := b₂) (c₁ := c₁) (c₂ := c₂) (lam := lam)
-      (hr₀ _ ⟨(x, y, t), hmem, rfl⟩) (hh _ ⟨(x, y, t), hmem, rfl⟩)
-      (hθ _ ⟨(x, y, t), hmem, rfl⟩)
-    obtain ⟨e1, e2⟩ := hode (c₁ * x + c₂ * y + lam * t) ⟨(x, y, t), hmem, rfl⟩
-    dsimp only at id1 id2 e1 e2 ⊢
-    rw [id1, id2]; exact ⟨e1, e2⟩
+      (hr₀ _ hm) (hh _ hm) (hθ _ hm)
+    obtain ⟨_, _, _, e1, e2⟩ := hode (c₁ * x + c₂ * y + lam * t) hm
+    dsimp only at id1 id2 e1 e2
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    · rw [show (fun t' ↦ r₀ (c₁ * x + c₂ * y + lam * t')) =
+          fun t' ↦ r₀ (lam * t' + (c₁ * x + c₂ * y)) from funext fun _ ↦ by ring_nf]
+      exact differentiableAt_comp_affine (by ring) (hr₀ _ hm)
+    · rw [show (fun t' ↦ a * t' + b₁ * x + b₂ * y + θ (c₁ * x + c₂ * y + lam * t')) =
+          fun t' ↦ a * t' + (b₁ * x + b₂ * y) + θ (lam * t' + (c₁ * x + c₂ * y)) from
+            funext fun _ ↦ by ring_nf]
+      exact (hasDerivAt_affine_var a (b₁ * x + b₂ * y) t).differentiableAt.fun_add
+        (differentiableAt_comp_affine (by ring) ((hθ _ hm).differentiableAt two_ne_zero))
+    · rw [show (fun x' ↦ r₀ (c₁ * x' + c₂ * y + lam * t) *
+            f (r₀ (c₁ * x' + c₂ * y + lam * t))) =
+          fun x' ↦ (fun s ↦ r₀ s * f (r₀ s)) (c₁ * x' + (c₂ * y + lam * t)) from
+            funext fun _ ↦ by ring_nf]
+      exact contDiffAt_comp_affine (by ring) (hh _ hm)
+    · rw [show (fun y' ↦ r₀ (c₁ * x + c₂ * y' + lam * t) *
+            f (r₀ (c₁ * x + c₂ * y' + lam * t))) =
+          fun y' ↦ (fun s ↦ r₀ s * f (r₀ s)) (c₂ * y' + (c₁ * x + lam * t)) from
+            funext fun _ ↦ by ring_nf]
+      exact contDiffAt_comp_affine (by ring) (hh _ hm)
+    · rw [show (fun x' ↦ a * t + b₁ * x' + b₂ * y + θ (c₁ * x' + c₂ * y + lam * t)) =
+          fun x' ↦ b₁ * x' + (a * t + b₂ * y) + θ (c₁ * x' + (c₂ * y + lam * t)) from
+            funext fun _ ↦ by ring_nf]
+      exact ((contDiffAt_const.mul contDiffAt_id).add contDiffAt_const).add
+        (contDiffAt_comp_affine (by ring) (hθ _ hm))
+    · rw [show (fun y' ↦ a * t + b₁ * x + b₂ * y' + θ (c₁ * x + c₂ * y' + lam * t)) =
+          fun y' ↦ b₂ * y' + (a * t + b₁ * x) + θ (c₂ * y' + (c₁ * x + lam * t)) from
+            funext fun _ ↦ by ring_nf]
+      exact ((contDiffAt_const.mul contDiffAt_id).add contDiffAt_const).add
+        (contDiffAt_comp_affine (by ring) (hθ _ hm))
+    · rw [id1]; exact e1
+    · rw [id2]; exact e2
 
 /-- Complex NLSE `(eq00b)` equivalence for the traveling-wave ansatz `(new10)` on open `I ⊆ ℝ`
 when `(c₁, c₂, λ) ≠ (0, 0, 0)` and `r₀ ≥ 0` on `I`. -/
@@ -1326,7 +1413,7 @@ theorem travelingWave_firstIntegral {f g H r₀ θ : ℝ → ℝ} {I : Set ℝ}
   have hd := travelingWave_firstIntegral_hasDerivAt b₁ b₂ c₁ c₂ lam z
     (hH z hz) (hr₀ z hz) (hh z hz) (hdθ z hz)
   dsimp only at hd
-  rw [(hode z hz).2, mul_zero] at hd
+  rw [(hode z hz).2.2.2.2, mul_zero] at hd
   exact hd
 
 /-- Explicit `intervalIntegral` realization of `(new12)` with `H(r) = ∫ s₀..r, s f(s) ds`
@@ -1360,6 +1447,7 @@ theorem travelingWave_orderReduction_iff (f g : ℝ → ℝ) (a b₁ b₂ c₁ c
     let ξ := deriv θ
     SolvesTravelingWaveODEOn f g a b₁ b₂ c₁ c₂ lam Z r₀ θ ↔
       ∀ z ∈ Z,
+        DifferentiableAt ℝ r₀ z ∧ ContDiffAt ℝ 2 h z ∧ ContDiffAt ℝ 2 θ z ∧
         -r₀ z * (a + lam * ξ z) + (c₁ ^ 2 + c₂ ^ 2) * deriv (deriv h) z -
             h z * ((b₁ + c₁ * ξ z) ^ 2 + (b₂ + c₂ * ξ z) ^ 2) + r₀ z * g (r₀ z) = 0 ∧
           lam * deriv r₀ z + 2 * (b₁ * c₁ + b₂ * c₂) * deriv h z +

@@ -1,5 +1,7 @@
 # Formalization of *Efficient $k$-limited Dominating Broadcasts in Product Graphs* (`arXiv:2502.04087`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Bharadwaj and A. Senthil Thilak, *Efficient $k$-limited Dominating Broadcasts in Product Graphs* (`m.tex`, `arXiv:2502.04087`), carried out strictly inside `namespace Papers.arxiv_2502_04087` using canonical `SimpleGraph` and complexity-theory carriers under **standard Lean axioms only** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero extra axioms.
 
 All compiled definitions, observations, constructions, lemmas, propositions, theorems, and corollaries in `m.tex:1-734` (up to `\end{document}`)—together with the diagrams `Tk1.png` and `k-eds3.png`—are formalized. Where literal compiled statements had boundary or hypothesis discrepancies, verified counterexamples and sharp amended theorems are provided and documented in [Formalization Notes](#formalization-notes). Commented draft sections (`m.tex:481-556`) and post-`\end{document}` text (`m.tex:735-793`), as well as the prose conclusion (`Section 4`), are outside the formal scope.
@@ -84,7 +86,7 @@ This document records statement discrepancies and precision refinements identifi
 - **Title**: *Efficient $k$-limited Dominating Broadcasts in Product Graphs*
 - **Author(s)**: Bharadwaj, A. Senthil Thilak
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2502.04087 (`arXiv:2502.04087`); arXiv math.CO (2025)
+- **Source**: https://arxiv.org/abs/2502.04087 (`arXiv:2502.04087v1`); arXiv math.CO (2025)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

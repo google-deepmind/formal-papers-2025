@@ -11,10 +11,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2505_24210.ModelsAndStiffness
 public import Papers.arxiv_2505_24210.ROCK4AndErrata
 public import Papers.arxiv_2505_24210.AlgorithmsAndTaylor
 
+import Papers.arxiv_2505_24210.ModelsAndStiffness
 import PaperLib.NumericalAnalysis.TimeIntegration.DiscreteGronwall
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 
@@ -25,8 +25,9 @@ Formalization of the main convergence theorem (`thm:STORK_convergence`, Section 
 `app:proof` of `iclr2026_conference.tex`, `arXiv:2505.24210v2`) on quasi-uniform and arbitrary
 variable-step backward grids:
 1. Order-`k` (`k = 2, 4`) global convergence of non-Taylor `storkExactRollout` to the ODE solution.
-2. Order-`2` global convergence of Taylor-approximated `storkTaylorRollout` (with both 3-point
-   and 4-point divided-difference Taylor expansions) to `x(t₀)` and to `storkExactRollout`.
+2. Order-`2` global convergence of Taylor-approximated `storkTaylorRollout` (with 2-point, 3-point,
+   and 4-point divided-difference Taylor expansions for orders `n ∈ {1, 2, 3}`) to `x(t₀)` and to
+   `storkExactRollout`.
 3. Specializations to `rkg2Tableau s` (`s ≥ 2`, STORK-2) and `rock4Tableau5` / order-4 ROCK4
    tableaus (STORK-4).
 
@@ -38,8 +39,8 @@ variable-step backward grids:
 * `Papers.«arxiv-2505.24210».stork_exact_convergence_order`:
   order-`p` (`1 ≤ p`) convergence of `storkExactRollout` on variable backward meshes.
 * `Papers.«arxiv-2505.24210».stork_taylor_convergence_order_two`:
-  order-`2` convergence of `storkTaylorRollout` (3- and 4-point divided differences) to the exact
-  solution and to `storkExactRollout`.
+  order-`2` convergence of `storkTaylorRollout` (2-, 3-, and 4-point divided differences) to the
+  exact solution and to `storkExactRollout`.
 * `Papers.«arxiv-2505.24210».stork2_convergence`, `Papers.«arxiv-2505.24210».stork4_convergence`,
   `Papers.«arxiv-2505.24210».stork4_rock4Tableau5_convergence`:
   STORK-2 and STORK-4 specializations of the main convergence theorem.
@@ -808,6 +809,103 @@ private lemma stork_taylor_combine_step_le {s : ℕ} {E : Type*} [NormedAddCommG
   dsimp only [Λrk, δ]
   ring
 
+private lemma norm_startUpEulerStep_sub_sol_le {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {v : ℝ → E → E} {x : ℝ → E} {a b tM hM h M₂ : ℝ}
+    (hhM_pos : 0 < hM) (hhM_le : hM ≤ h) (ha : a ≤ tM - hM) (hb : tM ≤ b)
+    (hx_cd : ContDiffOn ℝ 2 x (Set.Icc a b))
+    (hx_ode : ∀ t ∈ Set.Icc a b, HasDerivWithinAt x (v t (x t)) (Set.Icc a b) t)
+    (hM₂ : ∀ t ∈ Set.Icc a b, ‖iteratedDerivWithin 2 x (Set.Icc a b) t‖ ≤ M₂) :
+    ‖startUpEulerStep v tM hM (x tM) - x (tM - hM)‖ ≤ M₂ * h ^ 2 := by
+  have hab : a < b := by linarith
+  have htM : tM ∈ Set.Icc a b := ⟨by linarith, hb⟩
+  have hM₂_nn : 0 ≤ M₂ := (norm_nonneg _).trans (hM₂ tM htM)
+  have hdv := (hx_ode tM htM).derivWithin ((uniqueDiffOn_Icc hab).uniqueDiffWithinAt htM)
+  have hr := norm_sub_taylorSum_one_le hx_cd htM (dt := -hM) ⟨by linarith, by linarith⟩ hM₂
+  rw [norm_sub_rev, hdv, neg_smul, ← sub_eq_add_neg, ← sub_eq_add_neg, abs_neg,
+    abs_of_pos hhM_pos] at hr
+  rw [startUpEulerStep_apply]
+  exact hr.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hhM_pos.le hhM_le 2) hM₂_nn)
+
+private lemma norm_startUpEulerTraj_sub_sol_le {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {v : ℝ → E → E} {x : ℝ → E} {grid : ℕ → ℝ} {M k : ℕ}
+    {a b r h K M₂ M₃ : ℝ} (hk : k ≤ 3) (hkM : k ≤ M) (hr : 0 < r) (hh : 0 < h) (hh1 : h ≤ 1)
+    (ha : a ≤ grid 0) (hb : grid M ≤ b)
+    (hgrid : ∀ i < M, r * h ≤ grid (i + 1) - grid i ∧ grid (i + 1) - grid i ≤ h)
+    (hK : 0 ≤ K) (hv : ∀ t ∈ Set.Icc a b, ∀ u₁ u₂ : E, ‖v t u₁ - v t u₂‖ ≤ K * ‖u₁ - u₂‖)
+    (hx_cd : ContDiffOn ℝ 3 x (Set.Icc a b))
+    (hx_ode : ∀ t ∈ Set.Icc a b, HasDerivWithinAt x (v t (x t)) (Set.Icc a b) t)
+    (hM₂ : ∀ t ∈ Set.Icc a b, ‖iteratedDerivWithin 2 x (Set.Icc a b) t‖ ≤ M₂)
+    (hM₃ : ∀ t ∈ Set.Icc a b, ‖iteratedDerivWithin 3 x (Set.Icc a b) t‖ ≤ M₃) :
+    let c₁ := M₂
+    let c₂ := (1 + (1 / (2 * r) + 1) * K) * c₁ + M₃
+    let c₃ := (1 + (1 / (2 * r) + 1) * K) * c₂ + (1 / (2 * r)) * K * c₁ + M₃
+    ‖startUpEulerTraj v grid M (x (grid M)) (M - k) - x (grid (M - k))‖ ≤ c₃ * h ^ 2 := by
+  intro c₁ c₂ c₃
+  have hmono : ∀ {i j : ℕ}, i ≤ j → j ≤ M → grid i ≤ grid j := fun {i j} hij hjM ↦ by
+    induction hij with | refl => exact le_rfl | @step m _ ih =>
+      linarith [ih (by omega), (hgrid m (by omega)).1, mul_pos hr hh]
+  have hM_mem : grid M ∈ Set.Icc a b := ⟨ha.trans (hmono (Nat.zero_le M) le_rfl), hb⟩
+  have hM₂_nn : 0 ≤ M₂ := (norm_nonneg _).trans (hM₂ (grid M) hM_mem)
+  have hM₃_nn : 0 ≤ M₃ := (norm_nonneg _).trans (hM₃ (grid M) hM_mem)
+  have hc₁_nn : 0 ≤ c₁ := hM₂_nn
+  have hc₁₂ : c₁ ≤ c₂ := by nlinarith [show 0 ≤ (1 / (2 * r) + 1) * K * c₁ by positivity]
+  have hc₂₃ : c₂ ≤ c₃ := by nlinarith [show 0 ≤ (1 / (2 * r) + 1) * K * c₂ +
+    (1 / (2 * r)) * K * c₁ by positivity]
+  have hk1 : 1 ≤ M → ‖startUpEulerTraj v grid M (x (grid M)) (M - 1) - x (grid (M - 1))‖ ≤
+      c₁ * h ^ 2 := fun h1 ↦ by
+    rw [startUpEulerTraj_M_sub_one v grid h1]
+    have hg := hgrid (M - 1) (by omega); rw [show M - 1 + 1 = M by omega] at hg
+    simpa [sub_sub_cancel] using norm_startUpEulerStep_sub_sol_le
+      (lt_of_lt_of_le (mul_pos hr hh) hg.1) hg.2
+      (by linarith [ha, hmono (Nat.zero_le (M - 1)) (by omega)]) hb
+      (hx_cd.of_le (by norm_num)) hx_ode hM₂
+  have hab2_step : ∀ {j : ℕ} {d₁ d₂ : ℝ}, j + 2 ≤ M → 0 ≤ d₁ → 0 ≤ d₂ →
+      ‖startUpEulerTraj v grid M (x (grid M)) (j + 2) - x (grid (j + 2))‖ ≤ d₂ * h ^ 2 →
+      ‖startUpEulerTraj v grid M (x (grid M)) (j + 1) - x (grid (j + 1))‖ ≤ d₁ * h ^ 2 →
+      ‖startUpEulerTraj v grid M (x (grid M)) j - x (grid j)‖ ≤
+        ((1 + (1 / (2 * r) + 1) * K) * d₁ + (1 / (2 * r)) * K * d₂ + M₃) * h ^ 2 :=
+    fun {j d₁ d₂} hj _ _ h2 h1 ↦ by
+      rw [startUpEulerTraj_step v grid hj]
+      have g1 := hgrid (j + 1) (by omega); have g2 := hgrid j (by omega)
+      have ha' : a ≤ grid j := by linarith [ha, hmono (Nat.zero_le j) (by omega)]
+      have hab2 := norm_ab2VarStep_sub_sol_le hr hh (t_prev := grid (j + 2))
+        (t_curr := grid (j + 1)) (h_prev := grid (j + 2) - grid (j + 1))
+        (h_curr := grid (j + 1) - grid j) (by linarith) (hb.trans' (hmono hj le_rfl))
+        (by ring) g1.1 g1.2 (lt_of_lt_of_le (mul_pos hr hh) g2.1).le g2.2 hK hv hx_cd
+        hx_ode hM₃ h2 h1
+      rw [sub_sub_cancel] at hab2; nlinarith [show 0 ≤ ((1 / (2 * r) + 1) * K * d₁ +
+        (1 / (2 * r)) * K * d₂ + M₃) * h ^ 2 by positivity]
+  have hk2 : 2 ≤ M → ‖startUpEulerTraj v grid M (x (grid M)) (M - 2) - x (grid (M - 2))‖ ≤
+      c₂ * h ^ 2 := fun h2 ↦ by
+    have h1' := hk1 (by omega); rw [show M - 1 = M - 2 + 1 by omega] at h1'
+    simpa [c₂] using hab2_step (j := M - 2) (d₁ := c₁) (d₂ := 0) (by omega) hc₁_nn le_rfl
+      (by simp [show M - 2 + 2 = M by omega]) h1'
+  interval_cases k
+  · rw [Nat.sub_zero, startUpEulerTraj_of_le _ _ _ _ le_rfl, sub_self, norm_zero]; positivity
+  · exact (hk1 hkM).trans (mul_le_mul_of_nonneg_right (hc₁₂.trans hc₂₃) (by positivity))
+  · exact (hk2 hkM).trans (mul_le_mul_of_nonneg_right hc₂₃ (by positivity))
+  · have h1' := hk1 (by omega); have h2' := hk2 (by omega)
+    rw [show M - 1 = M - 3 + 2 by omega] at h1'; rw [show M - 2 = M - 3 + 1 by omega] at h2'
+    exact hab2_step (j := M - 3) (d₁ := c₂) (d₂ := c₁) (by omega) (hc₁_nn.trans hc₁₂) hc₁_nn h1' h2'
+
+private lemma stork_taylor_one_approx_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {v : ℝ → E → E} {x : ℝ → E} {K : ℝ≥0} {a b r h s1 s2 dt E_m Mg : ℝ} {y1 y2 : E}
+    (hr : 0 < r) (hh : 0 < h) (hv : LipschitzWith K (Function.uncurry v))
+    (ha : a ≤ s1) (hb : s2 ≤ b) (h10 : r * h ≤ s2 - s1) (h10_le : s2 - s1 ≤ h)
+    (hdt_mem : s1 + dt ∈ Set.Icc a b) (hdt : |dt| ≤ h)
+    (he1 : ‖y1 - x s1‖ ≤ E_m) (he2 : ‖y2 - x s2‖ ≤ E_m)
+    (hg_cd : ContDiffOn ℝ 2 (fun t ↦ v t (x t)) (Set.Icc a b))
+    (hMg : ∀ t ∈ Set.Icc a b, ‖iteratedDerivWithin 2 (fun t ↦ v t (x t)) (Set.Icc a b) t‖ ≤ Mg) :
+    ‖taylorVelocity1 (v s1 y1) (dd1 s1 s2 (v s1 y1) (v s2 y2)) dt -
+        v (s1 + dt) (x (s1 + dt))‖ ≤
+      (1 + 2 / r) * (K : ℝ) * E_m + (1 + 1 / r) * Mg * h ^ 2 := by
+  have hg1 : ‖v s1 y1 - v s1 (x s1)‖ ≤ (K : ℝ) * E_m :=
+    (spatial_lip_of_uncurry hv s1 y1 (x s1)).trans (mul_le_mul_of_nonneg_left he1 K.coe_nonneg)
+  have hg2 : ‖v s2 y2 - v s2 (x s2)‖ ≤ (K : ℝ) * E_m :=
+    (spatial_lip_of_uncurry hv s2 y2 (x s2)).trans (mul_le_mul_of_nonneg_left he2 K.coe_nonneg)
+  exact (norm_taylorVelocity1_dd_sub_le hr hh ha hb h10 h10_le hdt_mem hdt hg1 hg2 hg_cd
+    hMg).trans_eq (by ring)
+
 private lemma stork_taylor_two_approx_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {v : ℝ → E → E} {x : ℝ → E} {K : ℝ≥0} {a b r h s1 s2 s3 dt E_m Mg : ℝ} {y1 y2 y3 : E}
     (hr : 0 < r) (hh : 0 < h) (hh1 : h ≤ 1) (hv : LipschitzWith K (Function.uncurry v))
@@ -874,31 +972,33 @@ private lemma stork_taylor_three_approx_le {E : Type*} [NormedAddCommGroup E] [N
   linarith
 
 /-- Taylor STORK convergence of order `O(h^2)`: for any explicit, node-consistent Butcher tableau
-`T` of order at least `2` with nodes in `[0, 1]`, globally Lipschitz `C^{q+1}` field `v`
-(`q = 2` for 3-point finite differences, `q = 3` for 4-point finite differences), and quasi-uniform
-backward grid (`r * h ≤ grid (i + 1) - grid i ≤ h`, `h ≤ 1`), `storkTaylorRollout` converges with
-order `O(h^2)` both to the exact ODE solution `x (grid 0)` and to `storkExactRollout`. -/
+`T` of order at least `2` with nodes in `[0, 1]`, Taylor expansion order `n ∈ {1, 2, 3}`
+(`order : TaylorOrder`), globally Lipschitz `C^{order.minContDiff}` field `v` (`3` for `n = 1, 2`,
+`4` for `n = 3`), and quasi-uniform backward grid (`r * h ≤ grid (i + 1) - grid i ≤ h`, `h ≤ 1`),
+`storkTaylorRollout` converges with order `O(h^2)` both to the exact ODE solution `x (grid 0)` and
+to `storkExactRollout`. -/
 theorem stork_taylor_convergence_order_two {s : ℕ} {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [CompleteSpace E] [FiniteDimensional ℝ E] {T : ButcherTableau s}
     (hExp : T.IsExplicit) (hnc : T.IsNodeConsistent)
-    (hnodes : ∀ j : Fin s, T.nodes j ∈ Set.Icc (0 : ℝ) 1) (hord : T.IsOrder 2) (useFourPt : Bool)
+    (hnodes : ∀ j : Fin s, T.nodes j ∈ Set.Icc (0 : ℝ) 1) (hord : T.IsOrder 2) (order : TaylorOrder)
     {v : ℝ → E → E} {x : ℝ → E} {K : ℝ≥0} {a b r : ℝ}
     (hab : a < b) (hr : 0 < r) (hv : LipschitzWith K (Function.uncurry v))
-    (hv_cd : ContDiff ℝ ((if useFourPt then 3 else 2) + 1) (Function.uncurry v))
+    (hv_cd : ContDiff ℝ order.minContDiff (Function.uncurry v))
     (hx : ∀ t : ℝ, HasDerivAt x (v t (x t)) t) :
     ∃ C ≥ 0, ∀ (M : ℕ) (grid : ℕ → ℝ) (h : ℝ), 0 < h → h ≤ 1 → a ≤ grid 0 → grid M ≤ b →
       (∀ i < M, r * h ≤ grid (i + 1) - grid i ∧ grid (i + 1) - grid i ≤ h) →
-      ‖storkTaylorRollout T useFourPt v grid M (x (grid M)) 0 - x (grid 0)‖ ≤ C * h ^ 2 ∧
-        ‖storkTaylorRollout T useFourPt v grid M (x (grid M)) 0 -
+      ‖storkTaylorRollout T order v grid M (x (grid M)) 0 - x (grid 0)‖ ≤ C * h ^ 2 ∧
+        ‖storkTaylorRollout T order v grid M (x (grid M)) 0 -
             storkExactRollout T v grid M (x (grid M)) 0‖ ≤ C * h ^ 2 := by
   have hcd3 : ContDiff ℝ ((2 + 1 : ℕ) : WithTop ℕ∞) (Function.uncurry v) :=
-    hv_cd.of_le (by cases useFourPt <;> norm_num)
+    hv_cd.of_le (by exact_mod_cast order.three_le_minContDiff)
   have haug := lipschitzWith_augmentField hv
   have hx_cd3 : ContDiff ℝ ((2 + 1 : ℕ) : WithTop ℕ∞) x := contDiff_integralCurve hv hcd3 hx
   have hx_cd2 : ContDiff ℝ 2 x := hx_cd3.of_le (by norm_num)
   let g : ℝ → E := fun t ↦ v t (x t)
   have hg_cd3 : ContDiff ℝ ((2 + 1 : ℕ) : WithTop ℕ∞) g :=
     hcd3.comp (contDiff_id.prodMk hx_cd3)
+  have hg_cd2 : ContDiff ℝ ((1 + 1 : ℕ) : WithTop ℕ∞) g := hg_cd3.of_le (by norm_num)
   obtain ⟨M₀, hM₀_nn, hM₀⟩ := exists_bound_iteratedDerivWithin_Icc (n := 3) (k := 0) (by decide)
     hg_cd3 hab
   have hM₀' : ∀ t ∈ Set.Icc a b, ‖v t (x t)‖ ≤ M₀ := fun t ht ↦ by
@@ -921,29 +1021,29 @@ theorem stork_taylor_convergence_order_two {s : ℕ} {E : Type*} [NormedAddCommG
   have hTN := T.rowSumNorm_nonneg
   let Λst : ℝ := (1 + 1 * T.rowSumNorm * (K : ℝ)) ^ s
   let Λrk : ℝ := T.weightNorm * (K : ℝ) * Λst
-  let c₁ : ℝ := (1 + (3 / 4 : ℝ) * (K : ℝ)) * (M₂ / 4) + M₃ / 8
+  let c₁ : ℝ := M₂
   let c₂ : ℝ := (1 + (1 / (2 * r) + 1) * (K : ℝ)) * c₁ + M₃
   let c₃ : ℝ := (1 + (1 / (2 * r) + 1) * (K : ℝ)) * c₂ + (1 / (2 * r)) * (K : ℝ) * c₁ + M₃
   have hc₃ : 0 ≤ c₃ := by positivity
-  have finish : ∀ (b_fp : Bool) {n : ℕ} {Ar Br Mg : ℝ}, 0 ≤ Ar → 0 ≤ Br → 0 ≤ Mg →
+  have finish : ∀ (ord : TaylorOrder) {n : ℕ} {Ar Br Mg : ℝ}, 0 ≤ Ar → 0 ≤ Br → 0 ≤ Mg →
       (∀ (M : ℕ) (grid : ℕ → ℝ) (h : ℝ), 0 < h → h ≤ 1 → a ≤ grid 0 → grid M ≤ b →
         (∀ i < M, r * h ≤ grid (i + 1) - grid i ∧ grid (i + 1) - grid i ≤ h) →
-        ∀ k ≤ n, ‖storkTaylorRollout T b_fp v grid M (x (grid M)) (M - min k M) -
+        ∀ k ≤ n, ‖storkTaylorRollout T ord v grid M (x (grid M)) (M - min k M) -
           x (grid (M - min k M))‖ ≤ c₃ * h ^ 2) →
       (∀ (M : ℕ) (grid : ℕ → ℝ) (h : ℝ), 0 < h → h ≤ 1 → a ≤ grid 0 → grid M ≤ b →
         (∀ i < M, r * h ≤ grid (i + 1) - grid i ∧ grid (i + 1) - grid i ≤ h) →
         ∀ m, n ≤ m → m < M →
-          let y := storkTaylorRollout T b_fp v grid M (x (grid M))
+          let y := storkTaylorRollout T ord v grid M (x (grid M))
           ‖y (M - (m + 1)) - x (grid (M - (m + 1)))‖ ≤
             (1 + h * (Λrk + T.weightNorm * ((Ar + Λst) * (K : ℝ)))) *
               maxBackErr y x grid M m +
               (Cloc + T.weightNorm * (Br * Mg + (K : ℝ) * Cst)) * h ^ 3) →
       ∃ C ≥ 0, ∀ (M : ℕ) (grid : ℕ → ℝ) (h : ℝ), 0 < h → h ≤ 1 → a ≤ grid 0 → grid M ≤ b →
         (∀ i < M, r * h ≤ grid (i + 1) - grid i ∧ grid (i + 1) - grid i ≤ h) →
-        ‖storkTaylorRollout T b_fp v grid M (x (grid M)) 0 - x (grid 0)‖ ≤ C * h ^ 2 ∧
-          ‖storkTaylorRollout T b_fp v grid M (x (grid M)) 0 -
+        ‖storkTaylorRollout T ord v grid M (x (grid M)) 0 - x (grid 0)‖ ≤ C * h ^ 2 ∧
+          ‖storkTaylorRollout T ord v grid M (x (grid M)) 0 -
               storkExactRollout T v grid M (x (grid M)) 0‖ ≤ C * h ^ 2 := by
-    intro b_fp n Ar Br Mg hAr hBr hMg hinit_all hstep_all
+    intro ord n Ar Br Mg hAr hBr hMg hinit_all hstep_all
     let Λtot : ℝ := Λrk + T.weightNorm * ((Ar + Λst) * (K : ℝ))
     let Dtot : ℝ := Cloc + T.weightNorm * (Br * Mg + (K : ℝ) * Cst)
     have hΛst_nn : 0 ≤ Λst := pow_nonneg (add_nonneg zero_le_one
@@ -957,34 +1057,98 @@ theorem stork_taylor_convergence_order_two {s : ℕ} {E : Type*} [NormedAddCommG
     have hCtay : 0 ≤ Ctay := mul_nonneg (Real.exp_nonneg _)
       (add_nonneg hc₃ (mul_nonneg (div_nonneg (by linarith) hr.le) hDtot))
     refine ⟨Ctay + Cex, add_nonneg hCtay hCex, fun M grid h hh hh1 ha hb hgrid ↦ ?_⟩
-    have hglobal := maxBackErr_gronwall_le (storkTaylorRollout T b_fp v grid M (x (grid M)))
+    have hglobal := maxBackErr_gronwall_le (storkTaylorRollout T ord v grid M (x (grid M)))
       x grid hr hh ha hb (fun i hi ↦ (hgrid i hi).1) hc₃ hΛtot hDtot
       (hinit_all M grid h hh hh1 ha hb hgrid) (hstep_all M grid h hh hh1 ha hb hgrid)
     have hex := hexact M grid h hh hh1 ha hb fun i hi ↦
       ⟨lt_of_lt_of_le (mul_pos hr hh) (hgrid i hi).1, (hgrid i hi).2⟩
     refine ⟨hglobal.trans
       (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right hCex) (sq_nonneg h)), ?_⟩
-    rw [← sub_add_sub_cancel (storkTaylorRollout T b_fp v grid M (x (grid M)) 0)
+    rw [← sub_add_sub_cancel (storkTaylorRollout T ord v grid M (x (grid M)) 0)
       (x (grid 0)) (storkExactRollout T v grid M (x (grid M)) 0)]
     refine (norm_add_le _ _).trans ?_
     rw [norm_sub_rev (x (grid 0)) _]
     exact (add_le_add hglobal hex).trans_eq (by ring)
-  cases hfp : useFourPt
+  cases hord_t : order
+  · obtain ⟨Mg2, hMg2_nn, hMg2⟩ := exists_bound_iteratedDerivWithin_Icc (n := 2) (k := 2)
+      (by decide) hg_cd2 hab
+    refine finish .one (n := 1) (Ar := 1 + 2 / r) (Br := 1 + 1 / r)
+      (Mg := Mg2) (by positivity) (by positivity) hMg2_nn ?_ ?_
+    · intro M grid h hh hh1 ha hb hgrid k hk
+      set j := min k M
+      have hj3 : j ≤ 3 := by omega
+      have hjM : j ≤ M := min_le_right k M
+      rw [storkTaylorRollout_startUp T .one v grid (by simp only [TaylorOrder.toNat_one]; omega)
+        (x (grid M))]
+      exact norm_startUpEulerTraj_sub_sol_le hj3 hjM hr hh hh1 ha hb hgrid K.coe_nonneg
+        (fun t _ u₁ u₂ ↦ spatial_lip_of_uncurry hv t u₁ u₂) hx_cd3.contDiffOn
+        (fun t _ ↦ (hx t).hasDerivWithinAt) hM₂ hM₃
+    · intro M grid h hh hh1 ha hb hgrid m hm hmM
+      dsimp only
+      let y := storkTaylorRollout T .one v grid M (x (grid M))
+      let i := M - (m + 1)
+      have hΔ_pos : ∀ k < M, 0 < grid (k + 1) - grid k := fun k hk ↦
+        lt_of_lt_of_le (mul_pos hr hh) (hgrid k hk).1
+      have hgi1 : grid (i + 1) ∈ Set.Icc a b := grid_mem_Icc ha hb hΔ_pos (by omega)
+      have hgi_mem : grid i ∈ Set.Icc a b := grid_mem_Icc ha hb hΔ_pos (by omega)
+      let hstep_i := grid (i + 1) - grid i
+      have hh_i_pos : 0 < hstep_i := hΔ_pos i (by omega)
+      have hh_i_le : hstep_i ≤ h := (hgrid i (by omega)).2
+      have hh_i_1 : |-hstep_i| ≤ 1 := by
+        rw [abs_neg, abs_of_pos hh_i_pos]; exact hh_i_le.trans hh1
+      have htm : ∀ q : Fin s, grid (i + 1) + (-hstep_i) * T.nodes q ∈ Set.Icc a b := fun q ↦
+        ⟨by have : -hstep_i * T.nodes q ≥ -hstep_i := by nlinarith [(hnodes q).1, (hnodes q).2]
+            linarith [hgi_mem.1],
+         by have : -hstep_i * T.nodes q ≤ 0 := by nlinarith [(hnodes q).1, (hnodes q).2]
+            linarith [hgi1.2]⟩
+      have hgi1_R : grid (i + 1) ∈ Metric.closedBall (0 : ℝ) R := by
+        rw [Metric.mem_closedBall, dist_zero_right, Real.norm_eq_abs]
+        exact (abs_le.mpr ⟨by linarith [hgi1.1, neg_abs_le a, le_max_left |a| |b|],
+          by linarith [hgi1.2, le_abs_self b, le_max_right |a| |b|]⟩).trans (le_max_right _ _)
+      have hxi1_R : x (grid (i + 1)) ∈ Metric.closedBall (0 : E) R := by
+        rw [Metric.mem_closedBall, dist_zero_right]
+        have hbx := hMx (grid (i + 1)) hgi1
+        rw [Real.norm_eq_abs, abs_norm] at hbx
+        exact hbx.trans ((le_max_left Mx 0).trans (le_max_left _ _))
+      have he1 : ‖y (i + 1) - x (grid (i + 1))‖ ≤ maxBackErr y x grid M m := by
+        simpa [i, show M - m = i + 1 by omega] using le_maxBackErr y x grid M (k := m) le_rfl
+      have he2 : ‖y (i + 2) - x (grid (i + 2))‖ ≤ maxBackErr y x grid M m := by
+        simpa [i, show M - (m - 1) = i + 2 by omega] using
+          le_maxBackErr y x grid M (k := m - 1) (Nat.sub_le m 1)
+      let vApprox : Fin s → E := fun q ↦ taylorVelocity1 (v (grid (i + 1)) (y (i + 1)))
+        (dd1 (grid (i + 1)) (grid (i + 2))
+          (v (grid (i + 1)) (y (i + 1))) (v (grid (i + 2)) (y (i + 2))))
+        ((-hstep_i) * T.nodes q)
+      have hyi : y i = ButcherTableau.taylorStepNonauto T v vApprox (grid (i + 1)) (-hstep_i)
+          (y (i + 1)) := by
+        simpa [vApprox, hstep_i] using storkTaylorRollout_step_one T v grid (by omega) (x (grid M))
+      refine stork_taylor_combine_step_le hExp hnc hv haug hx hCloc (by positivity) rfl
+        (by positivity) hMg2_nn hCst hloc hxi1_R hgi1_R hh_i_pos hh_i_le hh_i_1
+        (by ring : grid i = grid (i + 1) - hstep_i) he1 hyi fun q ↦ ?_
+      refine stork_taylor_stage_err_le hv hCst hstage hgi1 htm hh_i_pos hh_i_le hh_i_1 he1 q ?_
+      have hdt_abs : |-hstep_i * T.nodes q| ≤ h := by
+        rw [abs_mul, abs_neg, abs_of_pos hh_i_pos]
+        exact (mul_le_mul hh_i_le (abs_le.mpr ⟨by linarith [(hnodes q).1], (hnodes q).2⟩)
+          (abs_nonneg _) hh.le).trans_eq (mul_one h)
+      exact stork_taylor_one_approx_le hr hh hv hgi1.1
+        (grid_mem_Icc ha hb hΔ_pos (by omega)).2 (hgrid (i + 1) (by omega)).1
+        (hgrid (i + 1) (by omega)).2 (htm q) hdt_abs he1 he2 hg_cd2.contDiffOn hMg2
   · obtain ⟨Mg3, hMg3_nn, hMg3⟩ := exists_bound_iteratedDerivWithin_Icc (n := 3) (k := 3)
       (by decide) hg_cd3 hab
-    refine finish false (n := 2) (Ar := 1 + 6 / r + 2 / r ^ 2) (Br := 5 / 2 + 12 / r)
+    refine finish .two (n := 2) (Ar := 1 + 6 / r + 2 / r ^ 2) (Br := 5 / 2 + 12 / r)
       (Mg := Mg3) (by positivity) (by positivity) hMg3_nn ?_ ?_
     · intro M grid h hh hh1 ha hb hgrid k hk
       set j := min k M
       have hj3 : j ≤ 3 := by omega
       have hjM : j ≤ M := min_le_right k M
-      rw [storkTaylorRollout_startUp_two T v grid (by omega) (x (grid M))]
-      exact norm_startUpTraj_sub_sol_le hj3 hjM hr hh hh1 ha hb hgrid K.coe_nonneg
+      rw [storkTaylorRollout_startUp T .two v grid (by simp only [TaylorOrder.toNat_two]; omega)
+        (x (grid M))]
+      exact norm_startUpEulerTraj_sub_sol_le hj3 hjM hr hh hh1 ha hb hgrid K.coe_nonneg
         (fun t _ u₁ u₂ ↦ spatial_lip_of_uncurry hv t u₁ u₂) hx_cd3.contDiffOn
         (fun t _ ↦ (hx t).hasDerivWithinAt) hM₂ hM₃
     · intro M grid h hh hh1 ha hb hgrid m hm hmM
       dsimp only
-      let y := storkTaylorRollout T false v grid M (x (grid M))
+      let y := storkTaylorRollout T .two v grid M (x (grid M))
       let i := M - (m + 1)
       have hΔ_pos : ∀ k < M, 0 < grid (k + 1) - grid k := fun k hk ↦
         lt_of_lt_of_le (mul_pos hr hh) (hgrid k hk).1
@@ -1042,26 +1206,27 @@ theorem stork_taylor_convergence_order_two {s : ℕ} {E : Type*} [NormedAddCommG
         (by linarith [(hgrid (i + 1) (by omega)).2, (hgrid (i + 2) (by omega)).2])
         (htm q) hdt_abs he1 he2 he3 hg_cd3.contDiffOn hMg3
   · have hcd4 : ContDiff ℝ ((3 + 1 : ℕ) : WithTop ℕ∞) (Function.uncurry v) :=
-      hv_cd.of_le (by simp [hfp]; norm_num)
+      hv_cd.of_le (by rw [hord_t, TaylorOrder.minContDiff_three])
     have hx_cd4 : ContDiff ℝ ((3 + 1 : ℕ) : WithTop ℕ∞) x := contDiff_integralCurve hv hcd4 hx
     have hg_cd4 : ContDiff ℝ ((3 + 1 : ℕ) : WithTop ℕ∞) g :=
       hcd4.comp (contDiff_id.prodMk hx_cd4)
     obtain ⟨Mg4, hMg4_nn, hMg4⟩ := exists_bound_iteratedDerivWithin_Icc (n := 4) (k := 4)
       (by decide) hg_cd4 hab
-    refine finish true (n := 3) (Ar := 1 + 6 / r + 2 / r ^ 2 + 22 / r ^ 3)
+    refine finish .three (n := 3) (Ar := 1 + 6 / r + 2 / r ^ 2 + 22 / r ^ 3)
       (Br := 14 / 3 + 36 / r + 48 / r ^ 2 + 144 / r ^ 3) (Mg := Mg4)
       (by positivity) (by positivity) hMg4_nn ?_ ?_
     · intro M grid h hh hh1 ha hb hgrid k hk
       set j := min k M
       have hj3 : j ≤ 3 := by omega
       have hjM : j ≤ M := min_le_right k M
-      rw [storkTaylorRollout_startUp_three T v grid (by omega) (x (grid M))]
-      exact norm_startUpTraj_sub_sol_le hj3 hjM hr hh hh1 ha hb hgrid K.coe_nonneg
+      rw [storkTaylorRollout_startUp T .three v grid (by simp only [TaylorOrder.toNat_three]; omega)
+        (x (grid M))]
+      exact norm_startUpEulerTraj_sub_sol_le hj3 hjM hr hh hh1 ha hb hgrid K.coe_nonneg
         (fun t _ u₁ u₂ ↦ spatial_lip_of_uncurry hv t u₁ u₂) hx_cd3.contDiffOn
         (fun t _ ↦ (hx t).hasDerivWithinAt) hM₂ hM₃
     · intro M grid h hh hh1 ha hb hgrid m hm hmM
       dsimp only
-      let y := storkTaylorRollout T true v grid M (x (grid M))
+      let y := storkTaylorRollout T .three v grid M (x (grid M))
       let i := M - (m + 1)
       have hΔ_pos : ∀ k < M, 0 < grid (k + 1) - grid k := fun k hk ↦
         lt_of_lt_of_le (mul_pos hr hh) (hgrid k hk).1
@@ -1130,14 +1295,14 @@ theorem stork_taylor_convergence_order_two {s : ℕ} {E : Type*} [NormedAddCommG
 /-- **Theorem 1 (`thm:STORK_convergence`, `k = 2`)**: for every `s ≥ 2`, non-Taylor `STORK-2`
 (`storkExactRollout (rkg2Tableau s)`) converges globally with order `O(h^2)` on arbitrary variable
 backward meshes (`0 < grid (i + 1) - grid i ≤ h`), while Taylor `STORK-2`
-(`storkTaylorRollout (rkg2Tableau s) useFourPt`) converges with order `O(h^2)` both to `x (grid 0)`
-and to non-Taylor `STORK-2` on quasi-uniform backward meshes (`r * h ≤ grid (i + 1) - grid i ≤ h`,
-`h ≤ 1`). -/
-theorem stork2_convergence {s : ℕ} (hs : 2 ≤ s) (useFourPt : Bool) {E : Type*}
+(`storkTaylorRollout (rkg2Tableau s) order`, supporting Taylor orders `n ∈ {1, 2, 3}`) converges
+with order `O(h^2)` both to `x (grid 0)` and to non-Taylor `STORK-2` on quasi-uniform backward
+meshes (`r * h ≤ grid (i + 1) - grid i ≤ h`, `h ≤ 1`). -/
+theorem stork2_convergence {s : ℕ} (hs : 2 ≤ s) (order : TaylorOrder) {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] [FiniteDimensional ℝ E]
     {v : ℝ → E → E} {x : ℝ → E} {K : ℝ≥0} {a b r : ℝ} (hab : a < b) (hr : 0 < r)
     (hv : LipschitzWith K (Function.uncurry v))
-    (hv_cd : ContDiff ℝ ((if useFourPt then 3 else 2) + 1) (Function.uncurry v))
+    (hv_cd : ContDiff ℝ order.minContDiff (Function.uncurry v))
     (hx : ∀ t : ℝ, HasDerivAt x (v t (x t)) t) :
     (∃ Cex ≥ 0, ∀ (M : ℕ) (grid : ℕ → ℝ) (h : ℝ), 0 < h → h ≤ 1 → a ≤ grid 0 → grid M ≤ b →
       (∀ i < M, 0 < grid (i + 1) - grid i ∧ grid (i + 1) - grid i ≤ h) →
@@ -1145,28 +1310,29 @@ theorem stork2_convergence {s : ℕ} (hs : 2 ≤ s) (useFourPt : Bool) {E : Type
         Cex * h ^ 2) ∧
     (∃ Ctay ≥ 0, ∀ (M : ℕ) (grid : ℕ → ℝ) (h : ℝ), 0 < h → h ≤ 1 → a ≤ grid 0 → grid M ≤ b →
       (∀ i < M, r * h ≤ grid (i + 1) - grid i ∧ grid (i + 1) - grid i ≤ h) →
-      ‖storkTaylorRollout (rkg2Tableau s) useFourPt v grid M (x (grid M)) 0 - x (grid 0)‖ ≤
+      ‖storkTaylorRollout (rkg2Tableau s) order v grid M (x (grid M)) 0 - x (grid 0)‖ ≤
           Ctay * h ^ 2 ∧
-        ‖storkTaylorRollout (rkg2Tableau s) useFourPt v grid M (x (grid M)) 0 -
+        ‖storkTaylorRollout (rkg2Tableau s) order v grid M (x (grid M)) 0 -
             storkExactRollout (rkg2Tableau s) v grid M (x (grid M)) 0‖ ≤ Ctay * h ^ 2) := by
   have hExp := rkg2Tableau_isExplicit s
   have hnc := rkg2Tableau_isNodeConsistent hs
   have hord := rkg2Tableau_isOrder_two hs
   have hcd3 : ContDiff ℝ ((2 + 1 : ℕ) : WithTop ℕ∞) (Function.uncurry v) :=
-    hv_cd.of_le (by cases useFourPt <;> norm_num)
+    hv_cd.of_le (by exact_mod_cast order.three_le_minContDiff)
   exact ⟨stork_exact_convergence_order hExp hnc hord hab one_pos hv hcd3 hx,
-    stork_taylor_convergence_order_two hExp hnc (rkg2Tableau_nodes_mem_Icc hs) hord useFourPt
+    stork_taylor_convergence_order_two hExp hnc (rkg2Tableau_nodes_mem_Icc hs) hord order
       hab hr hv hv_cd hx⟩
 
 /-- **Theorem 1 (`thm:STORK_convergence`, `k = 4`, general order-4 tableau)**: for any explicit,
 node-consistent order-`4` Butcher tableau `T` with nodes in `[0, 1]` and globally Lipschitz `C^5`
 field `v`, non-Taylor `STORK-4` (`storkExactRollout T`) converges with order `O(h^4)` on arbitrary
 variable backward meshes (`0 < grid (i + 1) - grid i ≤ h`), while Taylor `STORK-4`
-(`storkTaylorRollout T useFourPt`) converges with order `O(h^2)` both to `x (grid 0)` and to
-non-Taylor `STORK-4` on quasi-uniform backward meshes (`r * h ≤ grid (i + 1) - grid i ≤ h`). -/
+(`storkTaylorRollout T order`, supporting Taylor orders `n ∈ {1, 2, 3}`) converges with order
+`O(h^2)` both to `x (grid 0)` and to non-Taylor `STORK-4` on quasi-uniform backward meshes
+(`r * h ≤ grid (i + 1) - grid i ≤ h`). -/
 theorem stork4_convergence {s : ℕ} {T : ButcherTableau s} (hExp : T.IsExplicit)
     (hnc : T.IsNodeConsistent) (hnodes : ∀ j : Fin s, T.nodes j ∈ Set.Icc (0 : ℝ) 1)
-    (hord : T.IsOrder 4) (useFourPt : Bool) {E : Type*} [NormedAddCommGroup E]
+    (hord : T.IsOrder 4) (order : TaylorOrder) {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [CompleteSpace E] [FiniteDimensional ℝ E] {v : ℝ → E → E} {x : ℝ → E}
     {K : ℝ≥0} {a b r : ℝ} (hab : a < b) (hr : 0 < r)
     (hv : LipschitzWith K (Function.uncurry v)) (hv_cd : ContDiff ℝ 5 (Function.uncurry v))
@@ -1176,19 +1342,19 @@ theorem stork4_convergence {s : ℕ} {T : ButcherTableau s} (hExp : T.IsExplicit
       ‖storkExactRollout T v grid M (x (grid M)) 0 - x (grid 0)‖ ≤ Cex * h ^ 4) ∧
     (∃ Ctay ≥ 0, ∀ (M : ℕ) (grid : ℕ → ℝ) (h : ℝ), 0 < h → h ≤ 1 → a ≤ grid 0 → grid M ≤ b →
       (∀ i < M, r * h ≤ grid (i + 1) - grid i ∧ grid (i + 1) - grid i ≤ h) →
-      ‖storkTaylorRollout T useFourPt v grid M (x (grid M)) 0 - x (grid 0)‖ ≤
+      ‖storkTaylorRollout T order v grid M (x (grid M)) 0 - x (grid 0)‖ ≤
           Ctay * h ^ 2 ∧
-        ‖storkTaylorRollout T useFourPt v grid M (x (grid M)) 0 -
+        ‖storkTaylorRollout T order v grid M (x (grid M)) 0 -
             storkExactRollout T v grid M (x (grid M)) 0‖ ≤ Ctay * h ^ 2) := by
-  have hcd_tay : ContDiff ℝ ((if useFourPt then 3 else 2) + 1) (Function.uncurry v) :=
-    hv_cd.of_le (by cases useFourPt <;> norm_num)
+  have hcd_tay : ContDiff ℝ order.minContDiff (Function.uncurry v) :=
+    hv_cd.of_le (by exact_mod_cast order.minContDiff_le_five)
   exact ⟨stork_exact_convergence_order hExp hnc hord hab one_pos hv (hv_cd.of_le (by norm_num)) hx,
-    stork_taylor_convergence_order_two hExp hnc hnodes (hord.mono (by decide)) useFourPt
+    stork_taylor_convergence_order_two hExp hnc hnodes (hord.mono (by decide)) order
       hab hr hv hcd_tay hx⟩
 
 /-- Concrete **Theorem 1 (`thm:STORK_convergence`, `k = 4`)** instantiation for the rational
-5-stage fourth-order ROCK4 tableau `rock4Tableau5` (`appendix.tex:102-109`). -/
-theorem stork4_rock4Tableau5_convergence (useFourPt : Bool) {E : Type*} [NormedAddCommGroup E]
+5-stage fourth-order ROCK4 tableau `rock4Tableau5` (`iclr2026_conference.tex:939-945`). -/
+theorem stork4_rock4Tableau5_convergence (order : TaylorOrder) {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [CompleteSpace E] [FiniteDimensional ℝ E] {v : ℝ → E → E} {x : ℝ → E}
     {K : ℝ≥0} {a b r : ℝ} (hab : a < b) (hr : 0 < r)
     (hv : LipschitzWith K (Function.uncurry v)) (hv_cd : ContDiff ℝ 5 (Function.uncurry v))
@@ -1198,12 +1364,12 @@ theorem stork4_rock4Tableau5_convergence (useFourPt : Bool) {E : Type*} [NormedA
       ‖storkExactRollout rock4Tableau5 v grid M (x (grid M)) 0 - x (grid 0)‖ ≤ Cex * h ^ 4) ∧
     (∃ Ctay ≥ 0, ∀ (M : ℕ) (grid : ℕ → ℝ) (h : ℝ), 0 < h → h ≤ 1 → a ≤ grid 0 → grid M ≤ b →
       (∀ i < M, r * h ≤ grid (i + 1) - grid i ∧ grid (i + 1) - grid i ≤ h) →
-      ‖storkTaylorRollout rock4Tableau5 useFourPt v grid M (x (grid M)) 0 - x (grid 0)‖ ≤
+      ‖storkTaylorRollout rock4Tableau5 order v grid M (x (grid M)) 0 - x (grid 0)‖ ≤
           Ctay * h ^ 2 ∧
-        ‖storkTaylorRollout rock4Tableau5 useFourPt v grid M (x (grid M)) 0 -
+        ‖storkTaylorRollout rock4Tableau5 order v grid M (x (grid M)) 0 -
             storkExactRollout rock4Tableau5 v grid M (x (grid M)) 0‖ ≤ Ctay * h ^ 2) :=
   stork4_convergence rock4Tableau5_isExplicit rock4Tableau5_isNodeConsistent
-    rock4Tableau5_nodes_mem_Icc rock4Tableau5_isOrder_four useFourPt hab hr hv hv_cd hx
+    rock4Tableau5_nodes_mem_Icc rock4Tableau5_isOrder_four order hab hr hv hv_cd hx
 
 end Papers.arxiv_2505_24210
 

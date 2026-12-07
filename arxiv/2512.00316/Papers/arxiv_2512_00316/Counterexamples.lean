@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Onrina Chandra, Min-ge Xie, "Finite-Sample
    Valid Rank Confidence Sets for a Broad Class of Statistical and Machine Learning Models",
-   arXiv:2512.00316 (v1), https://arxiv.org/abs/2512.00316. Original paper copyright (c) 2025
+   arXiv:2512.00316 (v2), https://arxiv.org/abs/2512.00316. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -81,7 +81,7 @@ Concrete probabilistic models on `TauCeti.Probability.uniformMeasure`,
 ## Formalization Notes
 
 Certifies on genuine probability spaces with `Function.Injective θ₀` three statement discrepancies
-in `arXiv:2512.00316v1`: (1) omission of `E[δ_{ij}] = 0` in `\label{thm:disc-markov-ordered}`(a),
+in `arXiv:2512.00316v2`: (1) omission of `E[δ_{ij}] = 0` in `\label{thm:disc-markov-ordered}`(a),
 (2) unconditional `\eqref{A1}` versus conditional neighborhood mass in `\label{coverage-disc}` and
 Corollary 1, and (3) small discordance budgets `0 < c < 2` in `\label{expectsize}` where
 `(c / 2 + 1) * (c / 2) ^ (c / 2) < 1` at `M(R) = ∅`.

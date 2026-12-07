@@ -23,21 +23,20 @@ Prox-regular Optimization Problems* (`arXiv:2509.05765v1`), under standard Lean 
 
 ## Main declarations
 
-- `eventually_unit_ssnStep` (Lemma 5.1 `\label{lemma-unit-step}`): eventual acceptance of the
+- `eventually_unit_ssnStep` (Lemma 5.1): eventual acceptance of the
   unit step-size `l_k = 0` (`y^{k+1} = x^k + d^k`).
-- `eventually_gk_newton_eq` (Proposition 5.1 `\label{prop-dk}`): eventual strict positivity of `G_k`
+- `eventually_gk_newton_eq` (Proposition 5.1): eventual strict positivity of `G_k`
   and exact Newton equation `G_k d^k + Q_*(x^k) ℛ_*(x^k) = 0`.
 - `infDist_x_le_mul_infDist_y`: distance comparison `dist(x^k, 𝒳*) ≤ √(L̃ / κ₀) dist(y^k, 𝒳*)`.
-- `superlinear_convergence_of_localRegime` (Theorem 5.1 `\label{dir-slinear}`): `1 + τ`-order
+- `superlinear_convergence_of_localRegime` (Theorem 5.1): `1 + τ`-order
   superlinear directions and `1 + τ`-order superlinear convergence of `dist(y^k, 𝒳*)`.
 
 ## Source correspondence & clarifications
 
-- Assumption 4 `\label{ass-local}` (`Final_version.tex:736-744`), Lemma 5.1
-  `\label{lemma-unit-step}` (`751-780`), Proposition 5.1 `\label{prop-dk}` (`794-825`),
-  Theorem 5.1 `\label{dir-slinear}` (`829-883`).
+- Assumption 4 (`Final_version.tex:736-744`), Lemma 5.1 (`Final_version.tex:751-780`),
+  Proposition 5.1 (`Final_version.tex:794-825`), Theorem 5.1 (`Final_version.tex:829-883`).
 - `Final_version.tex:875, 879, 881` writes `\kappa_2` for the quadratic-growth constant `\kappa_0`
-  of `\eqref{varphilam_quadgrowth}` (distinct from `\kappa_2` in `(C3)` at `788`).
+  of `Eq. (22)` (distinct from `\kappa_2` in `(C3)` at `Final_version.tex:788`).
 -/
 
 public section

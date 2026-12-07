@@ -1,5 +1,7 @@
 # Galois Groups of Apéry-like Series Modulo Primes (`arXiv:2510.23298v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, intermediate lemmas, propositions, and main
 theorems of `arXiv:2510.23298v1` under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) inside `namespace Papers.arxiv_2510_23298`.
@@ -39,7 +41,7 @@ amended statements, and downstream main results are proved under standard Lean a
   - At $p = 11 \equiv 5 \pmod 6$, $64 \cdot 3^2 - 20 \cdot 3 + 1 = 517 = 47 \cdot 11 \equiv 0
     \pmod{11}$ whereas $A_{\delta, 11}(3) \equiv 10 \not\equiv 0 \pmod{11}$, so
     $64t^2 - 20t + 1$ does not divide $A_{\delta, 11}(t)$ in $\mathbb{F}_{11}[t]$.
-* **Lean formalization (`Papers/arxiv-2510.23298/Domb.lean`)**:
+* **Lean formalization (`Papers/arxiv_2510_23298/Domb.lean`)**:
   - Non-vacuity witness at $p = 5$: `Papers.arxiv_2510_23298.dombPoly_five_eq_minus_disc_mul_sq`.
   - Counterexamples at $p = 11$: `Papers.arxiv_2510_23298.not_exists_dombPoly_eleven_eq_minus_disc_mul_sq`
     and `Papers.arxiv_2510_23298.not_forall_dombPoly_minus_disc`.
@@ -71,7 +73,7 @@ amended statements, and downstream main results are proved under standard Lean a
   Note that Proposition 8 (`𝔽_p(x, h^2) / 𝔽_p(t)` is abelian Galois) still holds at $p = 3$
   (trivially, of degree $1$), and Theorems 1 and 2 already
   exclude $p = 2, 3$ via the congruence classes modulo $24$.
-* **Lean formalization (`Papers/arxiv-2510.23298/Franel.lean` & `Papers/arxiv-2510.23298/Apery.lean`)**:
+* **Lean formalization (`Papers/arxiv_2510_23298/Franel.lean` & `Papers/arxiv_2510_23298/Apery.lean`)**:
   - Counterexamples at $p = 3$:
     `Papers.arxiv_2510_23298.not_isQuadraticExtension_aperyFt_three`,
     `Papers.arxiv_2510_23298.not_forall_odd_prime_apery_isQuadraticExtension`,
@@ -105,7 +107,7 @@ amended statements, and downstream main results are proved under standard Lean a
   $a_n(0, 0) = n + 1$, giving $a_p(0, 0) = p + 1 \equiv 1 \not\equiv 2 = a_1(0, 0) a_0(0, 0)
   \pmod p$, and $a_3(0, 1) = 35 \equiv 2 \not\equiv 0 = a_1(0, 1) a_0(0, 1) \pmod 3$. For all
   $r \ge 1$ and $s \ge 0$, $a_n(r, s)$ is indeed $p$-Lucas for every prime $p$.
-* **Lean formalization (`Papers/arxiv-2510.23298/Sequences.lean`)**:
+* **Lean formalization (`Papers/arxiv_2510_23298/Sequences.lean`)**:
   - Counterexamples at $r = 0$:
     `Papers.arxiv_2510_23298.not_genAperyCoeff_zero_zero_isPLucas` and
     `Papers.arxiv_2510_23298.not_genAperyCoeff_zero_one_isPLucas_three`.
@@ -127,7 +129,7 @@ amended statements, and downstream main results are proved under standard Lean a
   odd primes $p$. (Similarly, in the proof of Lemma 7 on `apery.tex:403`, the intermediate display
   for $p \equiv 5 \pmod 6$ prints $\binom{p-1}{(p-1)/3}$ in place of $\binom{p-1}{(2p-1)/3} =
   \binom{p-1}{(p-2)/3} \equiv -1 \pmod p$, while its stated value $-1 \pmod p$ is unaffected.)
-* **Lean formalization (`Papers/arxiv-2510.23298/QuadraticResidues.lean`)**:
+* **Lean formalization (`Papers/arxiv_2510_23298/QuadraticResidues.lean`)**:
   - Counterexamples at $p = 3, 5, 11$:
     `Papers.arxiv_2510_23298.not_isSquare_neg_one_iff_mod_five_at_three`,
     `Papers.arxiv_2510_23298.not_isSquare_neg_one_iff_mod_five_at_five`,
@@ -152,8 +154,8 @@ amended statements, and downstream main results are proved under standard Lean a
   warranties of any kind, as set forth in Section 5 of CC BY 4.0
   (<https://creativecommons.org/licenses/by/4.0/legalcode>).
 * **Modifications / Adaptation Notice**: Pursuant to CC BY 4.0 Section 3(a)(1)(B), the Lean 4
-  modules in `Papers/arxiv-2510.23298/` (together with `Papers/arxiv-2510.23298.lean` and
-  `README.md`) constitute an AI-generated formalization adapted from `arXiv:2510.23298v1` by
+  modules in `Papers/arxiv_2510_23298/` (together with `README.md`) constitute an AI-generated
+  formalization adapted from `arXiv:2510.23298v1` by
   translating its mathematical definitions, statements, and proofs into Lean 4. No endorsement by,
   or affiliation with, the original authors or copyright holders is implied.
 
@@ -167,7 +169,7 @@ amended statements, and downstream main results are proved under standard Lean a
 * **Section 3.3**: Section 3.3 presents empirical computer-algebra tables
   (Tables 1 and 2) of observed polynomial factorizations for additional Zagier sporadic and modular
   sequences without stated theorems or proofs (`apery.tex:549–743`, explicitly left to the reader on
-  `apery.tex:743`).
+  `apery.tex:614, 617`).
 * **Statement Discrepancies (`## Formalization Notes`)**: Four local statement discrepancies in `apery.tex`
   (notably `+20t` vs `-20t` in the alternating Domb discriminant factor of Theorem 3, refuted at
   $p = 11$ and non-vacuous at $p = 5$, and the $p = 3$ boundary case in Section 2) are accompanied
@@ -178,18 +180,18 @@ amended statements, and downstream main results are proved under standard Lean a
 
 | Module | Contents |
 |:--- |:--- |
-| `Papers/arxiv-2510.23298/Sequences.lean` | Franel, Apéry, alternating Domb, Almkvist–Zudilin, and generalized Apéry sequences, power series over `ℤ` and `ZMod p`, truncations `HPoly`, `aperyPoly`, `dombPoly`, `azPoly`, and direct $p$-Lucas congruences. |
-| `Papers/arxiv-2510.23298/Recurrences.lean` | Creative-telescoping proofs of the exact integer three-term recurrences for the Franel, Apéry, Domb, and Almkvist–Zudilin numbers. |
-| `Papers/arxiv-2510.23298/QuadraticResidues.lean` | Unique index-$2$ subgroup `squaresSubgroup p` of `(ZMod p)ˣ`, quadratic-residue congruences modulo $4, 6, 8, 12, 24$, and Chu–Vandermonde evaluation of `g27Poly p` at $1$. |
-| `Papers/arxiv-2510.23298/KummerRatio.lean` | Kummer ratio character `kummerRatioHom` into `(ZMod p)ˣ`, degree dichotomy, and squarefree-discriminant factorization descent in `RatFunc K`. |
-| `Papers/arxiv-2510.23298/KummerTower.lean` | Prolongations `liftInvolution`, involution criterion, and abelian Galois classification of two-step Kummer towers `Ft ≤ Fx ≤ M`. |
-| `Papers/arxiv-2510.23298/Franel.lean` | Picard–Fuchs differential equation for the Franel series and non-power theorem `HPoly_not_eq_pow` for $p \ge 5$ (plus the $p = 3$ counterexample $H_3(x) = (x + 1)^2$). |
-| `Papers/arxiv-2510.23298/FranelSymmetries.lean` | Hypergeometric identity $(1 - 2x) h(x) = g(x^2 / (1 - 2x)^3)$, evaluation $H_p(-1) = \pm 1$, palindromic AZ symmetry, and homogenized Apéry Möbius symmetry. |
-| `Papers/arxiv-2510.23298/SeriesRelations.lean` | Third-order Euler differential equations and formal substitution identities $f_\alpha(t) = (1 + x) h(x)^2$, $f_\delta(t_\delta) = (1 - 8x) h(x)^2$, and $f_\xi(t_\xi) = (1 + x)(1 - 8x) h(x)^2$. |
-| `Papers/arxiv-2510.23298/LaurentBridge.lean` | Canonical Laurent-series realization `(ZMod p)⸨X⸩` over `RatFunc (ZMod p)`, `franelSqField p`, Laurent substitution homomorphism, and intrinsic Kummer classification. |
-| `Papers/arxiv-2510.23298/Apery.lean` | Section 2 tower over `aperyFt p`, $p = 3$ boundary counterexamples, and Theorems 1 and 2 (`thm_apery`, `thm_Ap`). |
-| `Papers/arxiv-2510.23298/AlmkvistZudilin.lean` | Section 3.2 tower over `azFt p` and Theorem 4 (`thm_az`) for all odd primes $p$. |
-| `Papers/arxiv-2510.23298/Domb.lean` | Section 3.1 tower over `dombFt p`, $p = 11$ counterexample and $p = 5$ witness for `-20t`, and amended Theorem 3 (`thm_domb`). |
+| `Papers/arxiv_2510_23298/Sequences.lean` | Franel, Apéry, alternating Domb, Almkvist–Zudilin, and generalized Apéry sequences, power series over `ℤ` and `ZMod p`, truncations `HPoly`, `aperyPoly`, `dombPoly`, `azPoly`, and direct $p$-Lucas congruences. |
+| `Papers/arxiv_2510_23298/Recurrences.lean` | Creative-telescoping proofs of the exact integer three-term recurrences for the Franel, Apéry, Domb, and Almkvist–Zudilin numbers. |
+| `Papers/arxiv_2510_23298/QuadraticResidues.lean` | Unique index-$2$ subgroup `squaresSubgroup p` of `(ZMod p)ˣ`, quadratic-residue congruences modulo $4, 6, 8, 12, 24$, and Chu–Vandermonde evaluation of `g27Poly p` at $1$. |
+| `Papers/arxiv_2510_23298/KummerRatio.lean` | Kummer ratio character `kummerRatioHom` into `(ZMod p)ˣ`, degree dichotomy, and squarefree-discriminant factorization descent in `RatFunc K`. |
+| `Papers/arxiv_2510_23298/KummerTower.lean` | Prolongations `liftInvolution`, involution criterion, and abelian Galois classification of two-step Kummer towers `Ft ≤ Fx ≤ M`. |
+| `Papers/arxiv_2510_23298/Franel.lean` | Picard–Fuchs differential equation for the Franel series and non-power theorem `HPoly_not_eq_pow` for $p \ge 5$ (plus the $p = 3$ counterexample $H_3(x) = (x + 1)^2$). |
+| `Papers/arxiv_2510_23298/FranelSymmetries.lean` | Hypergeometric identity $(1 - 2x) h(x) = g(27x^2 / (1 - 2x)^3)$, evaluation $H_p(-1) = \pm 1$, palindromic AZ symmetry, and homogenized Apéry Möbius symmetry. |
+| `Papers/arxiv_2510_23298/SeriesRelations.lean` | Third-order Euler differential equations and formal substitution identities $f_\alpha(t) = (1 + x) h(x)^2$, $f_\delta(t_\delta) = (1 - 8x) h(x)^2$, and $f_\xi(t_\xi) = (1 + x)(1 - 8x) h(x)^2$. |
+| `Papers/arxiv_2510_23298/LaurentBridge.lean` | Canonical Laurent-series realization `(ZMod p)⸨X⸩` over `RatFunc (ZMod p)`, `franelSqField p`, Laurent substitution homomorphism, and intrinsic Kummer classification. |
+| `Papers/arxiv_2510_23298/Apery.lean` | Section 2 tower over `aperyFt p`, $p = 3$ boundary counterexamples, and Theorems 1 and 2 (`thm_apery`, `thm_Ap`). |
+| `Papers/arxiv_2510_23298/AlmkvistZudilin.lean` | Section 3.2 tower over `azFt p` and Theorem 4 (`thm_az`) for all odd primes $p$. |
+| `Papers/arxiv_2510_23298/Domb.lean` | Section 3.1 tower over `dombFt p`, $p = 11$ counterexample and $p = 5$ witness for `-20t`, and amended Theorem 3 (`thm_domb`). |
 
 ## Source-to-Lean Correspondence
 

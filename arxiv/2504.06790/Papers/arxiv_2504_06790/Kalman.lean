@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matteo Nerini, Bruno Clerckx, "Analog
    Computing for Signal Processing and Communications -- Part I: Computing with Microwave
-   Networks", arXiv:2504.06790 (v1), https://arxiv.org/abs/2504.06790v1. Original paper copyright
+   Networks", arXiv:2504.06790 (v3), https://arxiv.org/abs/2504.06790v3. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2504_06790.LMMSE
 
 Formalizes Section V (`sec:kalman`) of Matteo Nerini and Bruno Clerckx, *Analog Computing for
 Signal Processing and Communications -- Part I: Computing with Microwave Networks*
-(`arXiv:2504.06790v1`):
+(`arXiv:2504.06790v3`):
 
 * Discrete-time complex Kalman filter prediction and correction equations
   (`eq:Kalman1`–`eq:Kalman5`) and standard digital recursion (Algorithm 4, `alg:Kalman-digital`).

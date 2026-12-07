@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Brian Nelson, Behrouz Farhang-Boroujeny,
    "Theoretical Analysis of Multi-coding with Arbitrary Correlations Among the Codes",
-   arXiv:2503.07765 (v1), https://arxiv.org/abs/2503.07765. Original paper copyright (c) 2025
+   arXiv:2503.07765 (v3), https://arxiv.org/abs/2503.07765. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import TauCeti.Probability.Distributions.Gaussian.Affine
 # Upper Bounds on Symbol Error Probability and $M = 2$ Orthogonal-Boundary Analysis
 
 This module formalizes Section V (`sec:UpperBound`) and Figures 1–2 (`biortho_vectors.pgf`,
-`biortho_constellation.pgf`), covering equations (57)–(72) of `arXiv:2503.07765v1`.
+`biortho_constellation.pgf`), covering equations (57)–(72) of `arXiv:2503.07765v3`.
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ This module formalizes Section V (`sec:UpperBound`) and Figures 1–2 (`biortho_
 
 Formalizes Section V (`sec:UpperBound`, `sec:M4_special_case`, `sec:biortho_upper_bound`,
 `sec:ortho_upper_bound`), Figures 1–2 (`biortho_vectors.pgf`, `biortho_constellation.pgf`), and
-equations (57)–(72) in `non_ortho.tex` (`arXiv:2503.07765v1`).
+equations (57)–(72) in `non_ortho.tex` (`arXiv:2503.07765v3`).
 
 ## Formalization Notes
 

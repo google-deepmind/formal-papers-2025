@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2502.06377`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The items below record four minor typographical and intermediate proof-step discrepancies found in the compiled source `Revised_IBMI_Paper.tex` (`arXiv:2502.06377v2`; published in *SIAM Journal on Matrix Analysis and Applications*, DOI `10.1137/25m1732076`). Throughout `Revised_IBMI_Paper.tex`, the active compiled macros denote the SPD matrix by `\mathcal{A}`, its exact inverse by `\mathcal{H} = \mathcal{A}^{-1}`, and the IBMI approximation by `\tilde{\mathcal{H}}`. None of these items affects the validity of the paper's main statements (Lemma 3.1, Theorem 3.2, Corollary 3.4, or the final Section 4 sweep-cost formulas); each discrepancy is documented with a compiling Lean counterexample on genuine inputs and its repaired formal statement.

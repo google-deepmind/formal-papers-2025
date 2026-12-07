@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oliver Schnetz, "Graphical functions with
-   spin", arXiv:2504.05850 (v1), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
+   spin", arXiv:2504.05850 (v2), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,7 +13,7 @@ public import Papers.arxiv_2504_05850.TwoPointFunctions
 /-!
 # Three-Point Integrals, Canonical Frame Vectors, and Multilinear Stabilizer Tools
 
-Section 6 of `arXiv:2504.05850v1` (`gft2.tex:689--744`): three-point spin Feynman integrals
+Section 6 of `arXiv:2504.05850v2` (`gft2.tex:689--744`): three-point spin Feynman integrals
 `threePointIntegral`, canonical frame vectors `frameZ1`, `frameZ2` (`\label{eqzdef}`), invariants
 (`\label{eqinvs}`) and scalar products (`\label{zij}`), frame rotation equivalence
 `exists_orth_frame_of_invariants`, two-vector stabilizer $O(D-2)$ invariance
@@ -30,7 +30,7 @@ Section 6 of `arXiv:2504.05850v1` (`gft2.tex:689--744`): three-point spin Feynma
 
 ## Source correspondence
 
-Corresponds to `gft2.tex` (`arXiv:2504.05850v1`), Section 6
+Corresponds to `gft2.tex` (`arXiv:2504.05850v2`), Section 6
 (`\label{sectthreept}`, `\label{eqzdef}`, `\label{eqinvs}`, `\label{zij}`, lines 689--744).
 -/
 

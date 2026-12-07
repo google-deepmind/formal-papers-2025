@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Riccardo Cescon, Andrea Martin, Giancarlo
    Ferrari-Trecate, "On the Global Optimality of Linear Policies for Sinkhorn Distributionally
-   Robust Linear Quadratic Control", arXiv:2509.00956 (v1), https://arxiv.org/abs/2509.00956.
+   Robust Linear Quadratic Control", arXiv:2509.00956 (v2), https://arxiv.org/abs/2509.00956.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Sqrt
 /-!
 # Convexity and Compactness of the Entropy-Regularized Gelbrich Covariance Set
 
-This module establishes Lemma 1 of arXiv:2509.00956v1: for any
+This module establishes Lemma 1 of arXiv:2509.00956v2: for any
 positive-definite reference and nominal covariance matrices `S ≻ 0` and `S₁ ≻ 0` and any
 regularization parameter `ε > 0` and radius `ρ ≥ 0`, the positive-definite Gelbrich covariance
 set `D = {M ≻ 0 : G_ε(S₁, M) ≤ ρ}` is convex and compact, and admits uniform positive-definite

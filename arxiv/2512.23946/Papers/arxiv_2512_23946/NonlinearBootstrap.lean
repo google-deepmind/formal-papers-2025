@@ -38,7 +38,7 @@ Unconditional analytical core of Section 4 of `Navier-revision.tex` (`arXiv:2512
   `Papers.arxiv_2512_23946.escapeTime_le_const_mul_abs_log`: existence and uniqueness of the
   escape time $T^\delta > 0$ solving $\delta F_N(T^\delta) = \varepsilon_0$, divergence
   $T^\delta \to +\infty$ as $\delta \to 0^+$, and the logarithmic upper bound
-  $T^\delta = O(|\log \delta|)$ of Theorem 2.2 (`\label{ThmNonlinear}`, line 293).
+  $T^\delta = O(|\log \delta|)$ of Theorem 2.2 (line 293).
 * `Papers.arxiv_2512_23946.modeEnvelope_le_top_mode`,
   `Papers.arxiv_2512_23946.linear_plus_integral_modeEnvelope_le`: top-mode domination
   $F_N(t) \le C_4 |c_{N-1}| e^{\lambda_{N-1} t}$ and integrated envelope bound for $t \ge 0$.
@@ -54,15 +54,14 @@ Unconditional analytical core of Section 4 of `Navier-revision.tex` (`arXiv:2512
 
 ## Source correspondence
 
-- Theorem 2.2 (`Navier-revision.tex`, `\label{ThmNonlinear}`,
-  line 293): logarithmic escape-time bound $T^\delta = O(|\log \delta|)$
-  (`escapeTime_le_const_mul_abs_log`).
+- Theorem 2.2 (`Navier-revision.tex`, line 293): logarithmic escape-time bound
+  $T^\delta = O(|\log \delta|)$ (`escapeTime_le_const_mul_abs_log`).
 - Mode combination and escape time (`Navier-revision.tex`,
-  lines 532–572, Eqs. `\eqref{Ordering}`–`\eqref{H2bound-V}`): `modeEnvelope`,
+  lines 532–572, Eqs. (4.2)–(4.6)): `modeEnvelope`,
   `exists_escapeTime`, `tendsto_escapeTime_nhdsGT`, `escapeTime_le_const_mul_abs_log`,
   `linear_plus_integral_modeEnvelope_le`, `h2ExitTime`, `l2ExitTime`.
 - Difference-function Grönwall estimate (`Navier-revision.tex`,
-  lines 618–630, Eq. `\eqref{Bound-Ud}`): `gronwall_difference_bound`,
+  Section 4.2, lines 618–630): `gronwall_difference_bound`,
   `gronwall_difference_bound_Ioo`.
 - Top-mode domination, exit-time comparison, and nonlinear separation
   (`Navier-revision.tex`, Section 4.3, lines 635–665):
@@ -72,7 +71,7 @@ Unconditional analytical core of Section 4 of `Navier-revision.tex` (`arXiv:2512
 
 - On line 645 of `Navier-revision.tex` (`arXiv:2512.23946v2`,
   Section 4.3), the inequality displays $2C_3 \delta F_N(T^\delta) = 2C_2 \varepsilon_0$ when
-  applying `\eqref{H2bound-V}`; the leading constant from `\eqref{H2bound-V}` (line 570) is
+  applying Eq. (4.6); the leading constant from Eq. (4.6) (line 570) is
   $2C_2$, which is used in `bootstrap_exit_time_and_separation`.
 -/
 
@@ -278,7 +277,7 @@ theorem tendsto_escapeTime_nhdsGT {N : ℕ} {c lam : ℕ → ℝ} {ε₀ : ℝ}
     ((strictMono_modeEnvelope hN hc hlam).lt_iff_lt.mp hF_gt).le
 
 /-- Logarithmic upper bound $T^\delta = O(|\log \delta|)$ as $\delta \to 0^+$ from Theorem 2.2
-(`Navier-revision.tex`, `\label{ThmNonlinear}`, line 293): there exist $\delta_0 \in (0, e^{-1}]$
+(`Navier-revision.tex`, line 293): there exist $\delta_0 \in (0, e^{-1}]$
 and $C_T > 0$ such that $T^\delta \le C_T |\log \delta|$ for all $\delta \in (0, \delta_0)$. -/
 theorem escapeTime_le_const_mul_abs_log {N : ℕ} {c lam : ℕ → ℝ} {ε₀ : ℝ}
     (hN : 1 ≤ N) (hc : c (N - 1) ≠ 0) (hlam : ∀ j ∈ Finset.range N, 0 < lam j)
@@ -361,7 +360,7 @@ theorem modeEnvelope_le_top_mode {N : ℕ} {c lam : ℕ → ℝ}
     rw [add_mul, div_mul_cancel₀ _ habs.ne', one_mul]; linarith
   exact hstep1.trans (mul_le_mul_of_nonneg_right hstep2 (Real.exp_pos _).le)
 
-/-- Algebraic bound from `\eqref{H2bound-V}` (`Navier-revision.tex`, lines 569–570): for $t \ge 0$
+/-- Algebraic bound from Eq. (4.6) (`Navier-revision.tex`, lines 569–570): for $t \ge 0$
 and $\delta \ge 0$,
 $C_0 \delta + C_1 \delta \sum_{j=0}^{N-1} \frac{|c_j|}{\lambda_j}(e^{\lambda_j t} - 1) \le
 C_2 \delta F_N(t)$ for an explicit constant $C_2 > 0$ independent of $\delta, t$. -/
@@ -400,7 +399,7 @@ theorem linear_plus_integral_modeEnvelope_le {N : ℕ} {c lam : ℕ → ℝ} {C�
   have h2 := mul_le_mul_of_nonneg_left hsum_le (mul_nonneg hC₁ hδ)
   nlinarith [mul_nonneg hδ (modeEnvelope_nonneg N c lam t)]
 
-/-! ### Grönwall difference estimate (`\eqref{Bound-Ud}`) -/
+/-! ### Grönwall difference estimate (Section 4.2, lines 623–630) -/
 
 private lemma modeEnvelope_sq_le_sum_sq (N : ℕ) (c lam : ℕ → ℝ) (s : ℝ) :
     (modeEnvelope N c lam s) ^ 2 ≤
@@ -433,7 +432,7 @@ private lemma mode_sq_exp_le_modeEnvelope_sq {N : ℕ} {c lam : ℕ → ℝ}
       rw [← hexp]; ring
     _ ≤ (modeEnvelope N c lam t) ^ 2 := hsq
 
-/-- Grönwall difference estimate (`Navier-revision.tex`, Eq. `\eqref{Bound-Ud}`, lines 623–630):
+/-- Grönwall difference estimate (`Navier-revision.tex`, Section 4.2, lines 623–630):
 if $y(0) = 0$, $y$ is continuous on $[0, T]$, and
 $y'(t) \le \Lambda y(t) + C \delta^2 F_N(t)^2$ on $[0, T)$ with $\Lambda < 2\lambda_j$ for all
 $j < N$, then $y(t) \le C_3 \delta^2 F_N(t)^2$ for all $t \in [0, T]$, with an explicit $C_3 > 0$
@@ -647,9 +646,9 @@ theorem gronwall_difference_bound_Ioo {N : ℕ} {c lam : ℕ → ℝ} {Λ C : �
   refine (sub_nonpos.mp hgt_le).trans (hphi_le.trans ?_)
   dsimp [C₃]; nlinarith
 
-/-! ### Exit-time bootstrap and nonlinear separation (`\eqref{T-star}`–`\eqref{T-star2}`) -/
+/-! ### Exit-time bootstrap and nonlinear separation (Eqs. (4.4)–(4.5)) -/
 
-/-- Maximal $H^2$-bootstrap exit time $T^\star$ from `\eqref{T-star}`
+/-- Maximal $H^2$-bootstrap exit time $T^\star$ from Eq. (4.4)
 (`Navier-revision.tex`, line 550). -/
 def h2ExitTime (Tmax C₁ δ₀ : ℝ) (h2Norm : ℝ → ℝ) : ℝ :=
   sSup {t ∈ Ioo 0 Tmax | h2Norm t ≤ 2 * C₁ * δ₀}
@@ -663,7 +662,7 @@ theorem h2ExitTime_apply (Tmax C₁ δ₀ : ℝ) (h2Norm : ℝ → ℝ) :
     h2ExitTime Tmax C₁ δ₀ h2Norm = sSup {t ∈ Ioo 0 Tmax | h2Norm t ≤ 2 * C₁ * δ₀} := by
   unfold h2ExitTime; rfl
 
-/-- Maximal $L^2$-bootstrap exit time $T^{\star\star}$ from `\eqref{T-star2}`
+/-- Maximal $L^2$-bootstrap exit time $T^{\star\star}$ from Eq. (4.5)
 (`Navier-revision.tex`, line 554). -/
 def l2ExitTime (N : ℕ) (c lam : ℕ → ℝ) (Tmax C₁ δ : ℝ) (l2Norm : ℝ → ℝ) : ℝ :=
   sSup {t ∈ Ioo 0 Tmax | l2Norm t ≤ 3 * C₁ * δ * modeEnvelope N c lam t}

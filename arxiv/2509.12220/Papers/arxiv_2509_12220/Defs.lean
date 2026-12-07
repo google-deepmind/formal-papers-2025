@@ -31,9 +31,8 @@ for `arXiv:2509.12220` (`2026-03-13` revision) under standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2509.12220` (`2026-03-13` revision): Section II (`\label{sec:srafte}`,
-  `\label{eqn:L_reconstruction}`, `\label{eqn:opcomp}`, `\label{eqn:L_propagator}`), Section IV
-  (`\label{sec:data}`), and Section V (storage compression analysis).
+- `arXiv:2509.12220` (`2026-03-13` revision): Section II (`main.tex:296--465`, Eqs. (4)--(6)),
+  Section IV (`main.tex:517--655`), and Section V (`main.tex:1040--1141`, storage compression).
 -/
 
 namespace Papers.arxiv_2509_12220
@@ -143,7 +142,9 @@ noncomputable instance instNormedSpace (N : ℕ) [Fact (0 < N)] : NormedSpace �
     (x : PiLp 1 (fun _ : Fin N ↦ ℝ)) (i : Fin N) :
     (toPiLp1 N).symm x i = x.ofLp i := rfl
 theorem norm_eq_toPiLp1 {N : ℕ} [Fact (0 < N)] (v : AvgL1Grid N) :
-    ‖v‖ = (N : ℝ)⁻¹ * ‖toPiLp1 N v‖ := by rw [norm_def, PiLp.norm_eq_of_L1]; simp
+    ‖v‖ = (N : ℝ)⁻¹ * ‖toPiLp1 N v‖ := by
+  rw [norm_def v, PiLp.norm_eq_of_L1 (toPiLp1 N v)]
+  simp only [toPiLp1_apply, Real.norm_eq_abs]
 
 instance instCompleteSpace (N : ℕ) [Fact (0 < N)] : CompleteSpace (AvgL1Grid N) :=
   FiniteDimensional.completeSpace ℝ (AvgL1Grid N)
@@ -232,6 +233,15 @@ theorem norm_subsampleCLM {N_c N_f : ℕ} [Fact (0 < N_c)] [Fact (0 < N_f)]
     exact finProdFinEquiv.symm.injective (Prod.ext
       (Fin.ext (Nat.mul_left_cancel hs hp.1)) (Fin.ext (Nat.mul_left_cancel hs hp.2)))
 
+/-- Coordinate evaluation of `stride2DEmb`. -/
+theorem stride2DEmb_apply (s H_c W_c : ℕ) [Fact (0 < s)] (k : Fin (H_c * W_c)) :
+    stride2DEmb s H_c W_c k =
+      finProdFinEquiv
+        (⟨s * (finProdFinEquiv.symm k).1.1,
+            Nat.mul_lt_mul_of_pos_left (finProdFinEquiv.symm k).1.2 Fact.out⟩,
+         ⟨s * (finProdFinEquiv.symm k).2.1,
+            Nat.mul_lt_mul_of_pos_left (finProdFinEquiv.symm k).2.2 Fact.out⟩) := rfl
+
 /-- Uniform 2D $s$-stride spatial decimation operator on `AvgL1Grid`. -/
 @[expose] noncomputable def spatialDecimation2D (s H_c W_c : ℕ)
     [Fact (0 < s)] [Fact (0 < H_c)] [Fact (0 < W_c)] :
@@ -262,14 +272,27 @@ theorem norm_spatialDecimation2D (s H_c W_c : ℕ)
 @[simp] theorem gridSample_apply {Ω : Type*} {N : ℕ} (pts : Fin N → Ω) (u : Ω → ℝ) (i : Fin N) :
     gridSample pts u i = u (pts i) := rfl
 
-/-- Uniform 1-based $H \times W$ collocation nodes on the unit square $[0, 1)^2$. -/
+/-- Uniform 0-based $H \times W$ collocation nodes on the unit square $[0, 1)^2$. -/
 @[expose] noncomputable def unitSquareGridPts (H W : ℕ) : Fin (H * W) → ℝ × ℝ := fun k ↦
   let p := finProdFinEquiv.symm k
-  (NumericalAnalysis.periodicGridNodeOne 1 H p.1, NumericalAnalysis.periodicGridNodeOne 1 W p.2)
+  (NumericalAnalysis.periodicGridNode 1 H p.1, NumericalAnalysis.periodicGridNode 1 W p.2)
 @[simp] theorem unitSquareGridPts_apply (H W : ℕ) (k : Fin (H * W)) :
     unitSquareGridPts H W k =
-      (NumericalAnalysis.periodicGridNodeOne 1 H (finProdFinEquiv.symm k).1,
-       NumericalAnalysis.periodicGridNodeOne 1 W (finProdFinEquiv.symm k).2) := rfl
+      (NumericalAnalysis.periodicGridNode 1 H (finProdFinEquiv.symm k).1,
+       NumericalAnalysis.periodicGridNode 1 W (finProdFinEquiv.symm k).2) := rfl
+
+/-- Coarse-grid sampling at `unitSquareGridPts H_c W_c` coincides with $s$-stride decimation of
+fine-grid sampling at `unitSquareGridPts (s * H_c) (s * W_c)` ($P u_f = u_c$). -/
+theorem spatialDecimation2D_gridSample_unitSquareGridPts (s H_c W_c : ℕ)
+    [Fact (0 < s)] [Fact (0 < H_c)] [Fact (0 < W_c)] (u : ℝ × ℝ → ℝ) :
+    spatialDecimation2D s H_c W_c
+        (gridSample (unitSquareGridPts (s * H_c) (s * W_c)) u) =
+      gridSample (unitSquareGridPts H_c W_c) u := by
+  ext k
+  simp only [spatialDecimation2D, subsampleCLM_apply, gridSample_apply, unitSquareGridPts_apply,
+    stride2DEmb_apply, Equiv.symm_apply_apply, NumericalAnalysis.periodicGridNode_apply]
+  have hs : (s : ℝ) ≠ 0 := (Nat.cast_pos.mpr (Fact.out : 0 < s)).ne'
+  congr 1; refine Prod.ext ?_ ?_ <;> (push_cast; field_simp [hs])
 
 /-- One-step linear evolution propagator $\exp(\Delta t \, L)$ on a real normed vector space `E`. -/
 @[expose] noncomputable def expPropagator {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]

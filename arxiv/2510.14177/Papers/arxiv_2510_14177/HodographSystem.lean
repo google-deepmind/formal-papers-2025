@@ -29,7 +29,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 This module establishes the integrated modal oscillator identity, repeated integration-by-parts
 spectral summability for $C^4$ and $C^5$ boundary data, and the first-order linearized hodograph
-system on $(0, \sigma_L) \times \mathbb{R}$ for `arXiv:2510.14177v1`
+system on $(0, \sigma_L) \times \mathbb{R}$ for `arXiv:2510.14177v2`
 under standard Lean axioms.
 
 ## Main declarations
@@ -46,7 +46,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2510.14177v1`, Section 2 (`\label{linearsys-pre}`, `main.tex:188-267`).
+* `arXiv:2510.14177v2`, Section 2 (`\label{linearsys-pre}`, `main.tex:188-267`).
 
 ## Formalization notes
 

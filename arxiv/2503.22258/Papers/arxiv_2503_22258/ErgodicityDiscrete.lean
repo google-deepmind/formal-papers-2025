@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andreas Habring, Alexander Falk, Martin
    Zach, Thomas Pock, "Diffusion at Absolute Zero: Langevin Sampling using Successive Moreau
-   Envelopes [journal paper]", arXiv:2503.22258, https://arxiv.org/abs/2503.22258. Original
+   Envelopes [journal paper]", arXiv:2503.22258v3, https://arxiv.org/abs/2503.22258. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -59,7 +59,7 @@ Foster–Lyapunov geometric drift and Gaussian small-set Doeblin minorization:
   arbitrary $t > 0$ (`prop:ergodic1`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

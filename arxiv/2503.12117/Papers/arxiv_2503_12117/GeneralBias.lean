@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: William Cook, "The Resonance Bias
-   Framework: Resonance, Structure, and Arithmetic in Quadrature Error", arXiv:2503.12117 (v1),
+   Framework: Resonance, Structure, and Arithmetic in Quadrature Error", arXiv:2503.12117 (v3),
    https://arxiv.org/abs/2503.12117. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # General RBF Bias Formula, Equivalence to Classical Aliasing, and Convergence Rates
 
 This module formalizes Sections 2 and 5.1–5.5 of William Cook, *The Resonance Bias Framework:
-Resonance, Structure, and Arithmetic in Quadrature Error* (`arXiv:2503.12117v1`):
+Resonance, Structure, and Arithmetic in Quadrature Error* (`arXiv:2503.12117v3`):
 
 1. **Absolutely convergent $1$-periodic Fourier series** (`HasAbsConvFourierSeries`,
    Section 5.1): $f(x) = \sum_{k \in \mathbb{Z}} c_k e^{2\pi i k x}$ with
@@ -60,7 +60,7 @@ Resonance, Structure, and Arithmetic in Quadrature Error* (`arXiv:2503.12117v1`)
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2503.12117v1`, Sections 2 and 5.1–5.5):
+* `main.tex` (`arXiv:2503.12117v3`, Sections 2 and 5.1–5.5):
   * `\label{eq:classical_error}`: `quadratureBias_eq_tsum_aliasing`.
   * `\label{eq:Ip_filtered_spectrum}`: `periodicTrapezoidal_eq_tsum_complexResonance`.
   * `\label{thm:rbf_bias_general}`, `\label{eq:rbf_bias_general}`:

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Kanzow, Tanja Neder, "An adaptive
    proximal safeguarded augmented Lagrangian method for nonsmooth DC problems with convex
-   constraints", arXiv:2505.15369 (arXiv:2505.15369v2), https://arxiv.org/abs/2505.15369v2, DOI:
+   constraints", arXiv:2505.15369 (arXiv:2505.15369v4), https://arxiv.org/abs/2505.15369v4, DOI:
    https://doi.org/10.46298/jnsao-2026-15731. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ sequences `{v^k}` and `{u^k}`, together with the merit sequence
 `{ℓ_k}`, its near-monotonicity, and boundedness under bounded
 primal iterates and proximal parameters for Kanzow and Neder, *An adaptive proximal safeguarded
 augmented Lagrangian method for nonsmooth DC problems with convex constraints*
-(`arXiv:2505.15369v2`, JNSAO Vol. 6, 2026, DOI: `10.46298/jnsao-2026-15731`), proved under standard
+(`arXiv:2505.15369v4`, JNSAO Vol. 6, 2026, DOI: `10.46298/jnsao-2026-15731`), proved under standard
 Lean axioms inside `namespace Papers.arxiv_2505_15369`.
 
 ## Main declarations
@@ -40,7 +40,7 @@ Lean axioms inside `namespace Papers.arxiv_2505_15369`.
 
 ## Source correspondence
 
-Anchored to `psALMDC_jnsao.tex` (`arXiv:2505.15369v2`):
+Anchored to `psALMDC_jnsao.tex` (`arXiv:2505.15369v4`):
 
 * Auxiliary multiplier sequences (`\label{lem: auxiliarySequences}`, lines 505–545) —
   `PsALMDCIterates.u_nonneg`, `PsALMDCIterates.norm_v_succ_le`,

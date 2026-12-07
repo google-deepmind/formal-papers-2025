@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ben Green, Mehtaab Sawhney, "Bounds for
-   monochromatic solutions to $\{x+y,xy\}$", arXiv:2511.09365, https://arxiv.org/abs/2511.09365v1.
+   monochromatic solutions to $\{x+y,xy\}$", arXiv:2511.09365, https://arxiv.org/abs/2511.09365v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Papers.arxiv_2511_09365.InverseTheoremClaimAux
 This module proves the general dyadic averaging estimate Claim `\label{gen-avg-tau}` (both its
 trivial $L^1$ bound and its Fourier-supremum bound via Diophantine concatenation and the
 Gowers--Peluse box estimate) and derives the contradiction refuting `\label{eq306e}` from
-`\label{lem4point3}` in Section 5.2 of Green and Sawhney (`arXiv:2511.09365v1`), under standard
+`\label{lem4point3}` in Section 5.2 of Green and Sawhney (`arXiv:2511.09365v2`), under standard
 Lean axioms.
 
 ## Main declarations
@@ -38,7 +38,7 @@ Lean axioms.
 
 ## Source correspondence
 
-`sums-products-main.tex` (`arXiv:2511.09365v1`), Section 5.2:
+`sums-products-main.tex` (`arXiv:2511.09365v2`), Section 5.2:
 * `\label{gen-avg-tau}` (lines 617--620, 624--677): `claim_gen_avg_l1`,
   `claim_gen_avg_fourier_spec`, `claim_gen_avg_fourier`.
 * Lines 621--623 (refutation of `\label{eq306e}` via `\label{lem4point3}`):

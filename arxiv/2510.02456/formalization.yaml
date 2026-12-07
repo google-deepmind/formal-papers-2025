@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2510.02456"
-  description: "Lean 4 formalization of \"Market-Driven Subset Selection for Budgeted Training\" (arXiv:2510.02456v1)."
+  description: "Lean 4 formalization of \"Market-Driven Subset Selection for Budgeted Training\" (arXiv:2510.02456v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2510.02456"
     source_category: "arxiv"
     arxiv: "2510.02456"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2025-10-20"
     updated_date: "2025-10-21"
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Slade Sanderson, "Superoptimal continued
-   fractions", arXiv:2508.19743v1, https://arxiv.org/abs/2508.19743, DOI:
+   fractions", arXiv:2508.19743v2, https://arxiv.org/abs/2508.19743, DOI:
    https://doi.org/10.1090/proc/17626. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Legendre and Hurwitz–Borel Superoptimal Continued Fractions
 
 Formalizes Sections 3.2 and 3.2.1 (excluding the numerical example on `π - 3`) of S. Sanderson,
-*Superoptimal continued fractions* (`arXiv:2508.19743v1`):
+*Superoptimal continued fractions* (`arXiv:2508.19743v2`):
 
 1. **Legendre continued fractions (`0 < ε₀ ≤ 1 / 2`)**: defines
    `legendreRegion ε₀ = Ω ∩ g⁻¹([0, ε₀))`, proves

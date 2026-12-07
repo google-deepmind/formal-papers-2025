@@ -1,5 +1,7 @@
 # Weakly Compatible Mappings and Common Fixed Points Under Generalized Contractive Conditions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of all definitions, lemmas, theorems, corollaries, remarks, and examples from
 Alemayehu Negash and Meaza Bogale, *"Weakly Compatible Mappings and Common Fixed Points Under
 Generalized Contractive Conditions"* (`arXiv:2507.00035v1`), verified under standard Lean axioms

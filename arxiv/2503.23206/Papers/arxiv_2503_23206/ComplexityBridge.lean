@@ -46,7 +46,9 @@ section UnaryHelpers
 
 open Computability
 
-private def unaryNatBits (k : ℕ) : List Bool :=
+/-- Prefix-free unary bit-string encoding of a natural number $k$ as $k$ `true` bits followed by a
+terminating `false` delimiter. -/
+@[expose] def unaryNatBits (k : ℕ) : List Bool :=
   List.replicate k true ++ [false]
 
 private lemma unaryNatBits_def (k : ℕ) : unaryNatBits k = List.replicate k true ++ [false] := rfl
@@ -324,38 +326,44 @@ theorem finCSPLanguage_eq_univ_of_forall_homomorphic.{u} {σ : RelSignature.{0}}
     finCSPLanguage σ Y = Set.univ :=
   Set.eq_univ_iff_forall.mpr h
 
-private noncomputable def sigSymbolList (σ : RelSignature.{0}) [Fintype σ.Symbol] :
+/-- Canonical enumeration of the relation symbols of a finite signature `σ`. -/
+@[expose] noncomputable def sigSymbolList (σ : RelSignature.{0}) [Fintype σ.Symbol] :
     List σ.Symbol :=
   (Finset.univ : Finset σ.Symbol).toList
 
-@[simp] private lemma mem_sigSymbolList (σ : RelSignature.{0}) [Fintype σ.Symbol]
+/-- Every relation symbol belongs to `sigSymbolList σ`. -/
+@[simp] lemma mem_sigSymbolList (σ : RelSignature.{0}) [Fintype σ.Symbol]
     (R : σ.Symbol) : R ∈ sigSymbolList σ :=
   Finset.mem_toList.mpr (Finset.mem_univ R)
 
-private def finCSPTokenList (σ : RelSignature.{0}) (syms : List σ.Symbol)
+/-- Flattened list of natural-number tokens representing a `FinCSPInstance σ` relative to a symbol
+ordering `syms`. -/
+def finCSPTokenList (σ : RelSignature.{0}) (syms : List σ.Symbol)
     (I : FinCSPInstance σ) : List ℕ :=
   I.numVerts ::
     (syms.map (fun R => (I.tuples R).length) ++
       syms.flatMap (fun R => (I.tuples R).flatMap fun t =>
         (List.finRange (σ.arity R)).map fun i => (t i).1))
 
-private lemma finCSPTokenList_def (σ : RelSignature.{0}) (syms : List σ.Symbol)
+/-- Definitional unfolding of `finCSPTokenList`. -/
+lemma finCSPTokenList_def (σ : RelSignature.{0}) (syms : List σ.Symbol)
     (I : FinCSPInstance σ) :
     finCSPTokenList σ syms I =
       I.numVerts ::
         (syms.map (fun R => (I.tuples R).length) ++
           syms.flatMap (fun R => (I.tuples R).flatMap fun t =>
-            (List.finRange (σ.arity R)).map fun i => (t i).1)) := rfl
+            (List.finRange (σ.arity R)).map fun i => (t i).1)) := by rfl
 
 /-- Prefix-free unary bit-string encoding of `FinCSPInstance σ` for a finite signature `σ`. -/
 noncomputable def encodeFinCSPInstance (σ : RelSignature.{0}) [Fintype σ.Symbol]
     (I : FinCSPInstance σ) : List Bool :=
   (finCSPTokenList σ (sigSymbolList σ) I).flatMap unaryNatBits
 
-private lemma encodeFinCSPInstance_def (σ : RelSignature.{0}) [Fintype σ.Symbol]
+/-- Definitional unfolding of `encodeFinCSPInstance`. -/
+lemma encodeFinCSPInstance_def (σ : RelSignature.{0}) [Fintype σ.Symbol]
     (I : FinCSPInstance σ) :
     encodeFinCSPInstance σ I =
-      (finCSPTokenList σ (sigSymbolList σ) I).flatMap unaryNatBits := rfl
+      (finCSPTokenList σ (sigSymbolList σ) I).flatMap unaryNatBits := by rfl
 
 private lemma flatMap_unaryNatBits_injective :
     Function.Injective (fun ts : List ℕ => ts.flatMap unaryNatBits) := by
@@ -369,7 +377,8 @@ private lemma flatMap_unaryNatBits_injective :
   simpa [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hr₁,
     List.getElem?_eq_getElem hr₂] using htok
 
-private lemma length_flatMap_finCSP_tuples {V r : ℕ} (ts : List (Fin r → Fin V)) :
+/-- Length of the flattened coordinate block of a tuple list `ts`. -/
+lemma length_flatMap_finCSP_tuples {V r : ℕ} (ts : List (Fin r → Fin V)) :
     (ts.flatMap (fun t => (List.finRange r).map (fun i => (t i).1))).length =
       ts.length * r := by
   induction ts with
@@ -485,7 +494,8 @@ theorem computableInPolyTime_finCSP_numTuples (σ : RelSignature.{0}) [Fintype �
     List.getElem?_map, List.getElem?_eq_getElem hk]
   simp [hkEq]
 
-private lemma flatMap_finCSP_tupleCoord_getD {V r : ℕ} (ts : List (Fin r → Fin V))
+/-- Indexing into a flattened tuple coordinate block retrieves the corresponding coordinate. -/
+lemma flatMap_finCSP_tupleCoord_getD {V r : ℕ} (ts : List (Fin r → Fin V))
     (m : ℕ) (i : Fin r) :
     (ts.flatMap (fun t => (List.finRange r).map (fun j => (t j).1))).getD (m * r + i.1) 0 =
       (ts[m]?.map (fun t => (t i).1)).getD 0 := by
@@ -506,7 +516,8 @@ private lemma flatMap_finCSP_tupleCoord_getD {V r : ℕ} (ts : List (Fin r → F
       have hidx : (m' + 1) * r + i.1 - r = m' * r + i.1 := by rw [Nat.succ_mul]; omega
       rw [hidx, ih m']; simp
 
-private lemma length_flatMap_finCSP_syms {σ : RelSignature.{0}} (pre : List σ.Symbol)
+/-- Total coordinate length across a prefix `pre` of relation symbols. -/
+lemma length_flatMap_finCSP_syms {σ : RelSignature.{0}} (pre : List σ.Symbol)
     (I : FinCSPInstance σ) :
     (pre.flatMap (fun R' => (I.tuples R').flatMap fun t =>
       (List.finRange (σ.arity R')).map fun j => (t j).1)).length =
@@ -517,7 +528,8 @@ private lemma length_flatMap_finCSP_syms {σ : RelSignature.{0}} (pre : List σ.
     rw [List.flatMap_cons, List.length_append, length_flatMap_finCSP_tuples, ih,
       List.map_cons, List.sum_cons]
 
-private lemma list_split_at_getElem {α : Type*} (L : List α) {k : ℕ} (hk : k < L.length) :
+/-- Splits a list `L` around its `k`-th element. -/
+lemma list_split_at_getElem {α : Type*} (L : List α) {k : ℕ} (hk : k < L.length) :
     L = L.take k ++ L[k] :: L.drop (k + 1) := by
   induction k generalizing L with
   | zero => cases L with | nil => simp at hk | cons _ _ => rfl

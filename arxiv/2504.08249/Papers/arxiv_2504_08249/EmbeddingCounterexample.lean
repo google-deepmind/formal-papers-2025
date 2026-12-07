@@ -22,11 +22,10 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 Formalization in Lean under standard Lean axioms of the 1D control-affine safety-filter
 counterexample refuting the state-dependent input-matrix embedding formula in Section 3.1, Eq. (7)
-(`\label{eq:embeding}`) of Ajeyemi, Jafarpour, and Dall'Anese, *Neural Network-assisted Interval
-Reachability for Systems with Control Barrier Function-Based Safe Controllers*
-(`arXiv:2504.08249v1`), while satisfying all standing regularity, stabilization, CBF, and
-constraint-qualification hypotheses (Assumptions 1 and 2) and admitting an explicit continuous
-closed-form safety filter.
+of Ajeyemi, Jafarpour, and Dall'Anese, *Neural Network-assisted Interval Reachability for Systems
+with Control Barrier Function-Based Safe Controllers* (`arXiv:2504.08249v1`), while satisfying all
+standing regularity, stabilization, CBF, and constraint-qualification hypotheses (Assumptions 1 and
+2) and admitting an explicit continuous closed-form safety filter.
 
 ## Main declarations
 
@@ -47,9 +46,7 @@ closed-form safety filter.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2504.08249v1`), Section 3.1
-  (`\label{sec:reachability}`, Eqs. (7)–(8), `\label{eq:embeding}`, `\label{eq:interval-over}`,
-  lines 236–257).
+- `main.tex` (`arXiv:2504.08249v1`), Section 3.1 (Eqs. (7)–(8), lines 236–257).
 -/
 
 public section

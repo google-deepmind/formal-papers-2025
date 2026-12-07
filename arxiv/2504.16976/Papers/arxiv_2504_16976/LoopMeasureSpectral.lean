@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yves Le Jan, "Loop clusters on complete
-   graphs", arXiv:2504.16976 (v1), https://arxiv.org/abs/2504.16976. Original copyright (c)
+   graphs", arXiv:2504.16976 (v2), https://arxiv.org/abs/2504.16976. Original copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -31,7 +31,7 @@ This module derives the spectral-radius `< 1` bound for the symmetrized transiti
 `ν(DiscreteLoop G) = -log det(I - P)` and `ν({ξ | ξ.vertices ⊆ D}) = -log det(I - P_D)`,
 the partition crossing-mass Green determinant ratio, and the primitive loop fiber mass identity
 `ν({ξ | π ξ = η}) = -log(1 - ν({η}))` in Section 1 of Yves Le Jan,
-*Loop clusters on complete graphs* (`arXiv:2504.16976v1`).
+*Loop clusters on complete graphs* (`arXiv:2504.16976v2`).
 
 ## Main declarations
 

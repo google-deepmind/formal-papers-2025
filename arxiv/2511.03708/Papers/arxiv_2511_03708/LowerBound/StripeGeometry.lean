@@ -24,7 +24,7 @@ Constructs the parameterized multi-stripe domain partition (`StripeLayout`) unif
 stripes (`equalStripeSpec`) and split-width stripes (`splitStripeSpec`), defines micro-cells
 (`microCell`), centers (`microCenter`), inner balls (`microBall`), and the uniform hard-instance
 covariate distribution (`hardCovariateLaw`), and proves probability normalization, topological
-support, and bounded-density membership (`HasBoundedDensity`) (`arXiv:2511.03708v1`).
+support, and bounded-density membership (`HasBoundedDensity`) (`arXiv:2511.03708v2`).
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ support, and bounded-density membership (`HasBoundedDensity`) (`arXiv:2511.03708
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.03708v1`):
+From `main.tex` (`arXiv:2511.03708v2`):
 - Section 5.2 and Appendix A.4: multi-stripe domain partition, inner balls `B_{m,j}`,
   covariate distribution `P_X`, and Assumption 1 (`HasBoundedDensity`) verification.
 -/

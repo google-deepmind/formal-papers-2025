@@ -27,12 +27,12 @@ import TauCeti.LinearAlgebra.FreeModule.Int
 # Modular Units Supported on the Infinity Cusps (Sections 6.0--6.1)
 
 Formalization of Sections 6.0 and 6.1 of Lupoian (`arXiv:2502.04084v1`), together with
-`Theorem \ref{basis2}` and the Takagi--Yu square relation $h_1(p) = (h_1^\infty(p))^2$:
+Theorem 2 and the Takagi--Yu square relation $h_1(p) = (h_1^\infty(p))^2$:
 
 * Galois-invariant cuspidal divisors `Div_c_Q d`, rational-divisor modular units `F_Q d`, quotients
   `F_infty_mod_const d`, `F_Q_mod_const d`, `C_1_infty d`, `C_1_Q d`, and canonical injections
   `C_1_infty d →+ C_1_Q d →+ C_1 d` (`main.tex:956-967`).
-* **Theorem `\ref{basis2}`** (`unitIModConstBasis`, `basis2`, `basis2_fn`): $\{I_1, \ldots,
+* **Theorem 2** (`unitIModConstBasis`, `basis2`, `basis2_fn`): $\{I_1, \ldots,
   I_{n-1}\}$ is a $\mathbb{Z}$-basis of $\mathcal{F}^\infty(p) / \mathbb{C}^\times$ (proved
   natively via upper-echelon reduction on the `E`-exponent lattice and `isUnit_matM`, with zero
   reliance on unpublished preprints).
@@ -337,7 +337,7 @@ theorem C_1_Q_to_C_1_injective (d : PrimeData) : Function.Injective d.C_1_Q_to_C
     exact (QuotientAddGroup.eq_zero_iff (N := d.principalDiv_c_Q) D).mpr
       ((QuotientAddGroup.eq_zero_iff (N := principalDiv_c d) _).mp hx)
 
-/-! ### 2. Proof of Theorem `\ref{basis2}` (`main.tex:973-1002`) -/
+/-! ### 2. Proof of Theorem 2 (`main.tex:973-1002`) -/
 
 /-- `E`-exponent vector of `I_k` (`1 ≤ k ≤ n - 1`, indexed by `Fin (d.n - 1)`, `main.tex:976-978`).
 -/
@@ -787,13 +787,13 @@ theorem bijective_unitIModConstMap (d : PrimeData) :
       exact (d.mkInftyModConst_eq_zero_iff _).mpr hdiff
     exact (sub_eq_zero.mp h0).symm
 
-/-- `ℤ`-linear equivalence `(Fin (d.n - 1) → ℤ) ≃ₗ[ℤ] F_infty_mod_const d` (`Theorem \ref{basis2}`,
+/-- `ℤ`-linear equivalence `(Fin (d.n - 1) → ℤ) ≃ₗ[ℤ] F_infty_mod_const d` (Theorem 2,
 using `CongruenceSubgroup.takagi_cuspidalClassNumber_Gamma1_prime`). -/
 noncomputable def unitIModConstEquiv (d : PrimeData) :
     (Fin (d.n - 1) → ℤ) ≃ₗ[ℤ] F_infty_mod_const d :=
   LinearEquiv.ofBijective d.unitIModConstMap d.bijective_unitIModConstMap
 
-/-- **Theorem `\ref{basis2}`** (`main.tex:416-430, 973-1002`): `(I_1, ..., I_{n-1})` forms a
+/-- **Theorem 2** (`main.tex:416-430, 973-1002`): `(I_1, ..., I_{n-1})` forms a
 `ℤ`-basis of `F^∞(p) / ℂˣ` (using
 `CongruenceSubgroup.takagi_cuspidalClassNumber_Gamma1_prime`). -/
 noncomputable def unitIModConstBasis (d : PrimeData) :
@@ -809,7 +809,7 @@ theorem unitIModConstBasis_apply (d : PrimeData) (k : Fin (d.n - 1)) :
     d.mkInftyModConst (d.unitI_infty j) = _
   simp [Pi.single_apply]
 
-/-- **Theorem `\ref{basis2}` (unique multiplicative decomposition in `F_infty d`)**: every
+/-- **Theorem 2 (unique multiplicative decomposition in `F_infty d`)**: every
 `u : F_infty d` decomposes uniquely as `constantUnit c * ∏ k, unitI_mem k ^ v k` (using
 `CongruenceSubgroup.takagi_cuspidalClassNumber_Gamma1_prime`). -/
 theorem basis2 (d : PrimeData) (u : F_infty d) :
@@ -851,7 +851,7 @@ theorem basis2 (d : PrimeData) (u : F_infty d) :
   subst hv_eq
   exact Prod.ext (d.constantUnit_injective (mul_right_cancel (hcv.symm.trans hu₀_eq))) rfl
 
-/-- **Theorem `\ref{basis2}` (pointwise form on `ℍ`)** (`main.tex:416-430`, using
+/-- **Theorem 2 (pointwise form on `ℍ`)** (`main.tex:416-430`, using
 `CongruenceSubgroup.takagi_cuspidalClassNumber_Gamma1_prime`). -/
 theorem basis2_fn (d : PrimeData) {g : ℍ → ℂ}
     (hg : ModularForm.IsModularUnit (CongruenceSubgroup.Gamma1 d.p) g)

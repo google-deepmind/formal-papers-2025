@@ -16,24 +16,23 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # Key Lyapunov Inequality and Non-Asymptotic Iteration Complexity of Algorithm mFISTA
 
-Formalizes Lemma 4.1 (`\label{lem:keyinequality}`), its telescoping summation
-(`\label{ineq:convexityfk8}`), Theorem 4.2 (`\label{thm:main}`) establishing
-`\mathcal{O}(n^{-1/2})` complexity in the general nonconvex case and `\mathcal{O}(n^{-3/2})`
-complexity in the convex case, and Remark 4.3 (`\label{rem:convexityoptimalfunction}`)
-establishing `\mathcal{O}(n^{-2})` objective-value convergence and `\mathcal{O}(\epsilon^{-1/2})`
-iteration complexity from Chee-Khian Sim, *A First Order Algorithm on an Optimization Problem with
-Improved Convergence when Problem is Convex* (`arXiv:2508.13302`, Section 4).
+Formalizes Lemma 4.1 (line 636), its telescoping summation (Equation (26), line 723), Theorem 4.2
+(line 731) establishing `\mathcal{O}(n^{-1/2})` complexity in the general nonconvex case and
+`\mathcal{O}(n^{-3/2})` complexity in the convex case, and Remark 4.3 (line 775) establishing
+`\mathcal{O}(n^{-2})` objective-value convergence and `\mathcal{O}(\epsilon^{-1/2})` iteration
+complexity from Chee-Khian Sim, *A First Order Algorithm on an Optimization Problem with Improved
+Convergence when Problem is Convex* (`arXiv:2508.13302`, Section 4).
 
 ## Main declarations
 
-* `Papers.«arxiv-2508.13302».key_inequality`: one-step weighted Lyapunov inequality (Lemma 4.1).
-* `Papers.«arxiv-2508.13302».sum_key_inequality`: telescoping sum of Lemma 4.1 from `k = 2` to `n`.
-* `Papers.«arxiv-2508.13302».nonconvex_grad_norm_rate`: Theorem 4.2 `\mathcal{O}(n^{-1/2})`
+* `Papers.arxiv_2508_13302.key_inequality`: one-step weighted Lyapunov inequality (Lemma 4.1).
+* `Papers.arxiv_2508_13302.sum_key_inequality`: telescoping sum of Lemma 4.1 from `k = 2` to `n`.
+* `Papers.arxiv_2508_13302.nonconvex_grad_norm_rate`: Theorem 4.2 `\mathcal{O}(n^{-1/2})`
   gradient residual rate in the general nonconvex setting.
-* `Papers.«arxiv-2508.13302».convex_grad_norm_rate`: Theorem 4.2 `\mathcal{O}(n^{-3/2})`
+* `Papers.arxiv_2508_13302.convex_grad_norm_rate`: Theorem 4.2 `\mathcal{O}(n^{-3/2})`
   gradient residual rate when `f` is convex on `\Omega`.
-* `Papers.«arxiv-2508.13302».convex_objective_gap_rate`,
-  `Papers.«arxiv-2508.13302».convex_objective_gap_iteration_complexity`: Remark 4.3
+* `Papers.arxiv_2508_13302.convex_objective_gap_rate`,
+  `Papers.arxiv_2508_13302.convex_objective_gap_iteration_complexity`: Remark 4.3
   `\mathcal{O}(n^{-2})` objective gap rate and `\mathcal{O}(\epsilon^{-1/2})` iteration
   complexity when `f` is convex on `\Omega`.
 
@@ -41,21 +40,21 @@ Improved Convergence when Problem is Convex* (`arXiv:2508.13302`, Section 4).
 
 Read against `NonconvexFISTA_Ver6.tex`:
 
-* `\label{lem:keyinequality}`, `\label{ineq:convexityfk7}`: `key_inequality`.
-* `\label{ineq:convexityfk8}`: `sum_key_inequality`.
-* `\label{thm:main}`: `nonconvex_grad_norm_rate`, `convex_grad_norm_rate`.
-* `\label{rem:convexityoptimalfunction}`: `convex_objective_gap_rate`,
+* Lemma 4.1 (line 636), Eq. (20) (line 638): `key_inequality`.
+* Eq. (26) (line 723): `sum_key_inequality`.
+* Theorem 4.2 (line 731): `nonconvex_grad_norm_rate`, `convex_grad_norm_rate`.
+* Remark 4.3 (line 775): `convex_objective_gap_rate`,
   `convex_objective_gap_iteration_complexity`.
 
 ## Formalization notes
 
-In `NonconvexFISTA_Ver6.tex`, Lemma 4.1 (`\label{lem:keyinequality}`, line 641) and Equation (26)
-(`\label{ineq:convexityfk8}`, line 726) print `\|y^\ast - y_k\|^2` instead of `\|y^\ast - x_k\|^2`
-in the coefficient of `\frac{\underline{m} - L_k}{2} a_{k-1}`. The corrected `\|y^\ast - x_k\|^2`
-term follows directly from Equation (24) and Proposition 3.3, and since `\|x_k - y^\ast\| \le 4C`
-for all `k \ge 1` (replacing `2C^2` by `8C^2` in Equation (30)), all complexity theorems remain
-unchanged. See `Papers/arxiv-2508.13302/README.md` (`## Formalization Notes`) and
-`Papers.«arxiv-2508.13302».key_inequality_printed_counterexample`.
+In `NonconvexFISTA_Ver6.tex`, Lemma 4.1 (line 641) and Equation (26) (line 726) print
+`\|y^\ast - y_k\|^2` instead of `\|y^\ast - x_k\|^2` in the coefficient of
+`\frac{\underline{m} - L_k}{2} a_{k-1}`. The corrected `\|y^\ast - x_k\|^2` term follows directly
+from Equation (24) and Proposition 3.3, and since `\|x_k - y^\ast\| \le 4C` for all `k \ge 1`
+(replacing `2C^2` by `8C^2` in Equation (28)), all complexity theorems remain unchanged. See
+`README.md` (`## Formalization Notes`) and
+`Papers.arxiv_2508_13302.key_inequality_printed_counterexample`.
 -/
 
 public section

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Heiko Hoppe, Léo Baty, Louis Bouvier, Axel
    Parmentier, Maximilian Schiffer, "Structured Reinforcement Learning for Combinatorial
-   Decision-Making", arXiv:2505.19053 (v1), https://arxiv.org/abs/2505.19053. Original paper
+   Decision-Making", arXiv:2505.19053 (v2), https://arxiv.org/abs/2505.19053. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,11 +18,11 @@ import TauCeti.Analysis.Convex.Differentiability
 import TauCeti.Data.EReal.Operations
 
 /-!
-# Simplex–Polytope Duality, Fenchel–Young Losses, and Boundary Extensions (`arXiv:2505.19053v1`)
+# Simplex–Polytope Duality, Fenchel–Young Losses, and Boundary Extensions (`arXiv:2505.19053v2`)
 
 Simplex-to-moment-polytope convex duality, Fenchel–Young loss optimality, deterministic
 primal-dual updates, and negentropy boundary extensions for *Structured Reinforcement Learning for
-Combinatorial Decision-Making* (`arXiv:2505.19053v1`), proved under standard Lean axioms.
+Combinatorial Decision-Making* (`arXiv:2505.19053v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -52,7 +52,7 @@ Combinatorial Decision-Making* (`arXiv:2505.19053v1`), proved under standard Lea
 
 ## Source correspondence
 
-Anchored to `neurips_2025.tex` (`arXiv:2505.19053v1`):
+Anchored to `neurips_2025.tex` (`arXiv:2505.19053v2`):
 - `\label{eq:FYloss_def}`, `\label{prop:relation_primal_dual_static}`: Fenchel–Young loss
   identities, nonnegativity, convexity, zero-loss optimality, and dual update equivalence.
 - `\label{subsec:policy_structured_simplex}`, `\label{eq:policy_simplex}`,

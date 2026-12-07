@@ -80,23 +80,25 @@ closure $S = \langle x_1, \dots, x_m \rangle$):
 * Lemma 3.1 (`polypos.tex`, lines 499–525):
   `Papers.arxiv_2512_06125.eq_zero_or_one_of_semigroup_mul_self_eq_smul` (with `[Nontrivial A]`
   so the generating semigroup contains a nonzero element).
-* Theorem 3.1 (`\label{x2=x}`, `polypos.tex`, lines 533–575):
-  `Papers.arxiv_2512_06125.mul_comm_and_char_two_and_finrank_le_three_of_mul_self_eq_self`.
-* Example 3.1 (`\label{e3}`, `polypos.tex`, lines 577–582):
+* Theorem 3.1 (`polypos.tex`, lines 533–575):
+  `Papers.arxiv_2512_06125.mul_comm_and_char_two_and_finrank_le_three_of_mul_self_eq_self` and
+  unconditional companion
+  `Papers.arxiv_2512_06125.mul_comm_and_add_self_eq_zero_and_finrank_le_three_of_mul_self_eq_self`.
+* Example 3.1 (`polypos.tex`, lines 577–582):
   `Papers.arxiv_2512_06125.ex31Subalgebra`,
   `Papers.arxiv_2512_06125.mul_self_eq_self_ex31Subalgebra`,
   `Papers.arxiv_2512_06125.ex31Basis`,
   `Papers.arxiv_2512_06125.finrank_ex31Subalgebra`.
-* Theorem 3.2 (`\label{t32}`, `polypos.tex`, lines 585–597):
+* Theorem 3.2 (`polypos.tex`, lines 585–597):
   `Papers.arxiv_2512_06125.mul_comm_and_char_two_and_finrank_le_of_mul_self_eq_self` and
   unconditional companion
   `Papers.arxiv_2512_06125.mul_comm_and_add_self_eq_zero_and_finrank_le_of_mul_self_eq_self`.
-* Example 3.2 (`\label{e4}`, `polypos.tex`, lines 600–628):
+* Example 3.2 (`polypos.tex`, lines 600–628):
   `Papers.arxiv_2512_06125.ex32Subalgebra`,
   `Papers.arxiv_2512_06125.mul_self_eq_self_ex32Subalgebra`,
   `Papers.arxiv_2512_06125.ex32Basis`,
   `Papers.arxiv_2512_06125.finrank_ex32Subalgebra`.
-* Theorem 3.3 (`\label{t33}`, `polypos.tex`, lines 632–659):
+* Theorem 3.3 (`polypos.tex`, lines 632–659):
   `Papers.arxiv_2512_06125.finrank_le_six_of_semigroup_mul_self_eq_self`, together with the
   $6$-dimensional matrix witness `Papers.arxiv_2512_06125.thm33Subalgebra`,
   `Papers.arxiv_2512_06125.thm33Basis`, and `Papers.arxiv_2512_06125.finrank_thm33Subalgebra`
@@ -104,10 +106,22 @@ closure $S = \langle x_1, \dots, x_m \rangle$):
 
 ## Formalization Notes
 
-None.
+- **Non-degeneracy hypothesis `[Nontrivial A]` in Lemma 3.1 and Theorems 3.1–3.2 (`polypos.tex`,
+  lines 499–597)**:
+  - In Lemma 3.1 (`eq_zero_or_one_of_semigroup_mul_self_eq_smul`), `[Nontrivial A]` is necessary
+    because in the zero algebra $A = \{0\}$ every $X \in S$ satisfies $X^2 = k X$ for arbitrary
+    $k \in K$ (`eq_zero_or_one_mul_self_eq_smul_subsingleton_counterexample`).
+  - In Theorems 3.1 and 3.2 (`mul_comm_and_char_two_and_finrank_le_three_of_mul_self_eq_self` and
+    `mul_comm_and_char_two_and_finrank_le_of_mul_self_eq_self`), `[Nontrivial A]` is necessary for
+    the conclusion $\mathrm{char}(K) = 2$, because the zero algebra $A = \{0\}$ over $\mathbb{Q}$
+    vacuously satisfies $X^2 = X$ while $\mathrm{char}(\mathbb{Q}) = 0 \neq 2$
+    (`char_two_of_mul_self_eq_self_subsingleton_counterexample`). The unconditional companions
+    `mul_comm_and_add_self_eq_zero_and_finrank_le_of_mul_self_eq_self` and
+    `mul_comm_and_add_self_eq_zero_and_finrank_le_three_of_mul_self_eq_self` prove commutativity,
+    $a + a = 0$, and the dimension bound without `[Nontrivial A]`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_06125
 
@@ -156,6 +170,36 @@ theorem eq_zero_or_one_of_semigroup_mul_self_eq_smul {K A : Type*} [Field K] [No
     · exact Or.inl (mul_self_eq_zero.mp hkk)
     · exact Or.inr (sub_eq_zero.mp hk1)
   · exact absurd hX0 hXne
+
+/-- Counterexample showing that Lemma 3.1 (`polypos.tex`, lines 499–525) requires `[Nontrivial A]`:
+on the zero $\mathbb{Q}$-algebra $A = \mathbb{Z}/1\mathbb{Z}$, every element $X$ of the generating
+semigroup satisfies $X^2 = 2 X$, even though $2 \notin \{0, 1\}$. -/
+theorem eq_zero_or_one_mul_self_eq_smul_subsingleton_counterexample :
+    ∃ (_ : Module ℚ (ZMod 1)) (_ : IsScalarTower ℚ (ZMod 1) (ZMod 1))
+        (_ : SMulCommClass ℚ (ZMod 1) (ZMod 1)),
+      Subsingleton (ZMod 1) ∧
+      NonUnitalAlgebra.adjoin ℚ (Set.range (![(0 : ZMod 1)] : Fin 1 → ZMod 1)) = ⊤ ∧
+      (∀ X ∈ Subsemigroup.closure (Set.range (![(0 : ZMod 1)] : Fin 1 → ZMod 1)),
+        X * X = (2 : ℚ) • X) ∧
+      ((2 : ℚ) ≠ 0 ∧ (2 : ℚ) ≠ 1) := by
+  let mod : Module ℚ (ZMod 1) :=
+    { smul := fun _ _ ↦ 0
+      one_smul := fun _ ↦ Subsingleton.elim _ _
+      mul_smul := fun _ _ _ ↦ Subsingleton.elim _ _
+      smul_zero := fun _ ↦ rfl
+      smul_add := fun _ _ _ ↦ Subsingleton.elim _ _
+      add_smul := fun _ _ _ ↦ Subsingleton.elim _ _
+      zero_smul := fun _ ↦ Subsingleton.elim _ _ }
+  let tower : @IsScalarTower ℚ (ZMod 1) (ZMod 1) mod.toSMul _ _ :=
+    ⟨fun _ _ _ ↦ Subsingleton.elim _ _⟩
+  let comm : @SMulCommClass ℚ (ZMod 1) (ZMod 1) mod.toSMul _ :=
+    ⟨fun _ _ _ ↦ Subsingleton.elim _ _⟩
+  refine ⟨mod, tower, comm, inferInstance, ?_, ?_, by norm_num, by norm_num⟩
+  · refine top_unique fun a _ ↦ ?_
+    rw [Subsingleton.elim a 0]
+    exact zero_mem _
+  · intro X _
+    exact Subsingleton.elim _ _
 
 /-! ### Global identity $X^2 = X$ -/
 
@@ -353,6 +397,53 @@ theorem mul_comm_and_char_two_and_finrank_le_three_of_mul_self_eq_self {K A : Ty
     simp [or_comm]
   exact mul_comm_and_char_two_and_finrank_le_of_mul_self_eq_self ![x, y] (hrange.symm ▸ hgen) hsq
 
+/-- Unconditional two-generator companion to Theorem 3.1 (`polypos.tex`, lines 533–575):
+without assuming `[Nontrivial A]`, if every $X \in A$ satisfies $X^2 = X$, then $A$ is
+commutative, every $a \in A$ satisfies $a + a = 0$, $A$ is finitely generated over $K$, and
+$\dim_K(A) \le 3$. -/
+theorem mul_comm_and_add_self_eq_zero_and_finrank_le_three_of_mul_self_eq_self {K A : Type*}
+    [Field K] [NonUnitalRing A] [Module K A] [IsScalarTower K A A] [SMulCommClass K A A]
+    (x y : A) (hgen : NonUnitalAlgebra.adjoin K ({x, y} : Set A) = ⊤)
+    (hsq : ∀ X : A, X * X = X) :
+    (∀ a b : A, a * b = b * a) ∧ (∀ a : A, a + a = 0) ∧
+      Module.Finite K A ∧ Module.finrank K A ≤ 3 := by
+  have hrange : Set.range ![x, y] = ({x, y} : Set A) := by
+    ext a
+    simp [or_comm]
+  exact mul_comm_and_add_self_eq_zero_and_finrank_le_of_mul_self_eq_self ![x, y]
+    (hrange.symm ▸ hgen) hsq
+
+/-- Counterexample showing that Theorems 3.1 and 3.2 (`polypos.tex`, lines 533–597) require
+`[Nontrivial A]` for the conclusion $\mathrm{char}(K) = 2$: the zero $\mathbb{Q}$-algebra
+$A = \mathbb{Z}/1\mathbb{Z}$ satisfies $X^2 = X$ for all $X \in A$, yet
+$\mathrm{char}(\mathbb{Q}) = 0 \neq 2$. -/
+theorem char_two_of_mul_self_eq_self_subsingleton_counterexample :
+    ∃ (_ : Module ℚ (ZMod 1)) (_ : IsScalarTower ℚ (ZMod 1) (ZMod 1))
+        (_ : SMulCommClass ℚ (ZMod 1) (ZMod 1)),
+      Subsingleton (ZMod 1) ∧
+      NonUnitalAlgebra.adjoin ℚ ({(0 : ZMod 1), 0} : Set (ZMod 1)) = ⊤ ∧
+      (∀ X : ZMod 1, X * X = X) ∧
+      ringChar ℚ ≠ 2 := by
+  let mod : Module ℚ (ZMod 1) :=
+    { smul := fun _ _ ↦ 0
+      one_smul := fun _ ↦ Subsingleton.elim _ _
+      mul_smul := fun _ _ _ ↦ Subsingleton.elim _ _
+      smul_zero := fun _ ↦ rfl
+      smul_add := fun _ _ _ ↦ Subsingleton.elim _ _
+      add_smul := fun _ _ _ ↦ Subsingleton.elim _ _
+      zero_smul := fun _ ↦ Subsingleton.elim _ _ }
+  let tower : @IsScalarTower ℚ (ZMod 1) (ZMod 1) mod.toSMul _ _ :=
+    ⟨fun _ _ _ ↦ Subsingleton.elim _ _⟩
+  let comm : @SMulCommClass ℚ (ZMod 1) (ZMod 1) mod.toSMul _ :=
+    ⟨fun _ _ _ ↦ Subsingleton.elim _ _⟩
+  refine ⟨mod, tower, comm, inferInstance, ?_, ?_, ?_⟩
+  · refine top_unique fun a _ ↦ ?_
+    rw [Subsingleton.elim a 0]
+    exact zero_mem _
+  · intro X
+    exact Subsingleton.elim _ _
+  · simp
+
 /-! ### Shared helpers for concrete transformation-matrix algebras -/
 
 private def transMat (R : Type*) [Zero R] [One R] {n : ℕ} (f : Fin n → Fin n) :
@@ -444,6 +535,7 @@ private lemma span_eq_top_of_linearIndependent_of_finrank_le {K V : Type*} [Divi
 
 /-- First $3 \times 3$ generator matrix over $\mathbb{Z}_2$, with entries $1$ at $(0, 0)$,
 $(1, 2)$, $(2, 2)$ and $0$ elsewhere. -/
+@[expose]
 def ex31GenX : Matrix (Fin 3) (Fin 3) (ZMod 2) :=
   Matrix.of fun i j ↦
     if (i, j) ∈ ({(0, 0), (1, 2), (2, 2)} : Finset (Fin 3 × Fin 3)) then 1 else 0
@@ -463,6 +555,7 @@ theorem ex31GenX_apply (i j : Fin 3) :
 
 /-- Second $3 \times 3$ generator matrix over $\mathbb{Z}_2$, with entries $1$ at $(0, 2)$,
 $(1, 1)$, $(2, 2)$ and $0$ elsewhere. -/
+@[expose]
 def ex31GenY : Matrix (Fin 3) (Fin 3) (ZMod 2) :=
   Matrix.of fun i j ↦
     if (i, j) ∈ ({(0, 2), (1, 1), (2, 2)} : Finset (Fin 3 × Fin 3)) then 1 else 0
@@ -482,6 +575,7 @@ theorem ex31GenY_apply (i j : Fin 3) :
 
 /-- The non-unital $\mathbb{Z}_2$-subalgebra of $M_3(\mathbb{Z}_2)$ generated by `ex31GenX` and
 `ex31GenY`. -/
+@[expose]
 def ex31Subalgebra : NonUnitalSubalgebra (ZMod 2) (Matrix (Fin 3) (Fin 3) (ZMod 2)) :=
   NonUnitalAlgebra.adjoin (ZMod 2) {ex31GenX, ex31GenY}
 
@@ -617,6 +711,7 @@ theorem finrank_ex31Subalgebra : Module.finrank (ZMod 2) ex31Subalgebra = 3 := b
 
 /-- First $7 \times 7$ generator matrix over $\mathbb{Z}_2$, with entries $1$ at $(0, 0)$,
 $(1, 3)$, $(2, 4)$, $(3, 3)$, $(4, 4)$, $(5, 6)$, $(6, 6)$ and $0$ elsewhere. -/
+@[expose]
 def ex32GenX : Matrix (Fin 7) (Fin 7) (ZMod 2) :=
   Matrix.of fun i j ↦
     if (i, j) ∈ ({(0, 0), (1, 3), (2, 4), (3, 3), (4, 4), (5, 6), (6, 6)} :
@@ -639,6 +734,7 @@ theorem ex32GenX_apply (i j : Fin 7) :
 
 /-- Second $7 \times 7$ generator matrix over $\mathbb{Z}_2$, with entries $1$ at $(0, 3)$,
 $(1, 1)$, $(2, 5)$, $(3, 3)$, $(4, 6)$, $(5, 5)$, $(6, 6)$ and $0$ elsewhere. -/
+@[expose]
 def ex32GenY : Matrix (Fin 7) (Fin 7) (ZMod 2) :=
   Matrix.of fun i j ↦
     if (i, j) ∈ ({(0, 3), (1, 1), (2, 5), (3, 3), (4, 6), (5, 5), (6, 6)} :
@@ -661,6 +757,7 @@ theorem ex32GenY_apply (i j : Fin 7) :
 
 /-- Third $7 \times 7$ generator matrix over $\mathbb{Z}_2$, with entries $1$ at $(0, 4)$,
 $(1, 5)$, $(2, 2)$, $(3, 6)$, $(4, 4)$, $(5, 5)$, $(6, 6)$ and $0$ elsewhere. -/
+@[expose]
 def ex32GenZ : Matrix (Fin 7) (Fin 7) (ZMod 2) :=
   Matrix.of fun i j ↦
     if (i, j) ∈ ({(0, 4), (1, 5), (2, 2), (3, 6), (4, 4), (5, 5), (6, 6)} :
@@ -683,6 +780,7 @@ theorem ex32GenZ_apply (i j : Fin 7) :
 
 /-- The non-unital $\mathbb{Z}_2$-subalgebra of $M_7(\mathbb{Z}_2)$ generated by `ex32GenX`,
 `ex32GenY`, and `ex32GenZ`. -/
+@[expose]
 def ex32Subalgebra : NonUnitalSubalgebra (ZMod 2) (Matrix (Fin 7) (Fin 7) (ZMod 2)) :=
   NonUnitalAlgebra.adjoin (ZMod 2) {ex32GenX, ex32GenY, ex32GenZ}
 
@@ -928,6 +1026,7 @@ theorem finrank_le_six_of_semigroup_mul_self_eq_self {K A : Type*} [Field K] [No
 /-- First $7 \times 7$ generator matrix over $K$ for the $6$-dimensional semigroup-idempotent
 algebra, with entries $1$ at $(0, 1)$, $(1, 1)$, $(2, 3)$, $(3, 3)$, $(4, 5)$, $(5, 5)$, $(6, 3)$
 and $0$ elsewhere. -/
+@[expose]
 def thm33GenX (K : Type*) [Zero K] [One K] : Matrix (Fin 7) (Fin 7) K :=
   Matrix.of fun i j ↦
     if (i, j) ∈ ({(0, 1), (1, 1), (2, 3), (3, 3), (4, 5), (5, 5), (6, 3)} :
@@ -951,6 +1050,7 @@ theorem thm33GenX_apply (K : Type*) [Zero K] [One K] (i j : Fin 7) :
 /-- Second $7 \times 7$ generator matrix over $K$ for the $6$-dimensional semigroup-idempotent
 algebra, with entries $1$ at $(0, 2)$, $(1, 4)$, $(2, 2)$, $(3, 6)$, $(4, 4)$, $(5, 4)$, $(6, 6)$
 and $0$ elsewhere. -/
+@[expose]
 def thm33GenY (K : Type*) [Zero K] [One K] : Matrix (Fin 7) (Fin 7) K :=
   Matrix.of fun i j ↦
     if (i, j) ∈ ({(0, 2), (1, 4), (2, 2), (3, 6), (4, 4), (5, 4), (6, 6)} :
@@ -972,6 +1072,7 @@ theorem thm33GenY_apply (K : Type*) [Zero K] [One K] (i j : Fin 7) :
   rfl
 
 /-- The non-unital $K$-subalgebra of $M_7(K)$ generated by `thm33GenX K` and `thm33GenY K`. -/
+@[expose]
 def thm33Subalgebra (K : Type*) [CommSemiring K] :
     NonUnitalSubalgebra K (Matrix (Fin 7) (Fin 7) K) :=
   NonUnitalAlgebra.adjoin K {thm33GenX K, thm33GenY K}

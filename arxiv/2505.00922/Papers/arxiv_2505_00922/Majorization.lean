@@ -4,7 +4,7 @@ Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Nicola Galesi, Tony Huynh, Arnaud Patey,
 Fariba Ranjbar, "Cluster deletion in cographs, permutation graphs, and graphs with bounded
 clique number" ("Cluster deletion and clique partitioning in graphs with bounded clique
-number"), arXiv:2505.00922 (v1), https://arxiv.org/abs/2505.00922.
+number"), arXiv:2505.00922 (v2), https://arxiv.org/abs/2505.00922.
 Original paper copyright (c) 2025 the author(s) (\Copyright{Unknown}), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -25,7 +25,7 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 Formalization of the non-increasing prefix-sum majorization partial order on clique partitions,
 monotonicity of internal edge count under majorization, and the `4`-vertex paw cograph
 counterexample refuting the literal ascending-order statements of Lemma 4.2 and Theorem 4.3 in
-Galesi, Huynh, Patey, and Ranjbar (`arXiv:2505.00922v1`, Section 4, lines 352–380).
+Galesi, Huynh, Patey, and Ranjbar (`arXiv:2505.00922v2`, Section 4, lines 352–380).
 
 All results are proved under standard Lean axioms.
 

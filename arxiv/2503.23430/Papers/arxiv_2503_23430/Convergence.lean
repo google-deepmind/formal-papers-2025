@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Youngjun Song, Youngsik Hwang, Jonghun Lee,
    Heechang Lee, Dong-Young Lim, "DGSAM: Domain Generalization via Individual Sharpness-Aware
-   Minimization", arXiv:2503.23430 (v1), https://arxiv.org/abs/2503.23430. Original paper
+   Minimization", arXiv:2503.23430 (v2), https://arxiv.org/abs/2503.23430. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ Formalization of the stochastic trajectory measure, Fubini step-peeling identity
 moment and loss integrability, conditional descent recursion, and repaired finite-horizon
 $\varepsilon$-stationarity guarantees for Decreased-overhead Gradual Sharpness-Aware Minimization
 (DGSAM) from Song, Hwang, Lee, Lee, and Lim,
-*DGSAM: Domain Generalization via Individual Sharpness-Aware Minimization*, `arXiv:2503.23430v1`,
+*DGSAM: Domain Generalization via Individual Sharpness-Aware Minimization*, `arXiv:2503.23430v2`,
 under standard Lean axioms.
 
 ## Main declarations
@@ -62,7 +62,7 @@ under standard Lean axioms.
 ## Source correspondence
 
 Formalizes Section 4.2 (the unlabelled $\varepsilon$-stationarity theorem) and Appendix D.3
-(`thm:stationary`, `eq:fnormineq`, `eq:expectation_ineq`, `eq:T_ineq`) of `arXiv:2503.23430v1`.
+(`thm:stationary`, `eq:fnormineq`, `eq:expectation_ineq`, `eq:T_ineq`) of `arXiv:2503.23430v2`.
 
 ## Formalization Notes
 

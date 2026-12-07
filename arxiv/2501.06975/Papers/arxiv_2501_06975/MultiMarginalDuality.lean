@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tongseok Lim, Kyeongsik Nam, Jinwon Sohn,
-   "Monotone Curve Estimation via Convex Duality", arXiv:2501.06975 (v1),
-   https://arxiv.org/abs/2501.06975v1. Original paper copyright (c) 2025 the author(s), licensed
+   "Monotone Curve Estimation via Convex Duality", arXiv:2501.06975 (v2),
+   https://arxiv.org/abs/2501.06975v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -30,7 +30,7 @@ import TauCeti.Analysis.Convex.FenchelMoreau
 # Multi-Marginal Convex Duality, Diagonal Parametrization, and Potential Construction
 
 Formalization of §2.4 and the corresponding supplementary results of
-*Monotone Curve Estimation via Convex Duality* (`arXiv:2501.06975v1`):
+*Monotone Curve Estimation via Convex Duality* (`arXiv:2501.06975v2`):
 
 - $c$-conjugate tuples lie in duality position, and the multi-marginal $c$-transform
   $\bigl(\bigoplus_{j \ne i} f_j\bigr)^c$ is lower-semicontinuous with convex epigraph

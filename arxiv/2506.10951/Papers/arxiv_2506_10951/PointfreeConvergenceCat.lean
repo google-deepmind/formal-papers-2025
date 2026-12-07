@@ -26,16 +26,16 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `so
 
 ## Main declarations
 
-- `Papers.«arxiv-2506.10951».ConvergenceObj`,
-  `Papers.«arxiv-2506.10951».preimageFilter`,
-  `Papers.«arxiv-2506.10951».ConvergenceObj.IsContinuous`,
-  `Papers.«arxiv-2506.10951».ConvergenceObj.ContinuousHom`,
-  `Papers.«arxiv-2506.10951».ConvergenceCat`: convergence `C`-objects, preimage filters,
+- `Papers.arxiv_2506_10951.ConvergenceObj`,
+  `Papers.arxiv_2506_10951.preimageFilter`,
+  `Papers.arxiv_2506_10951.ConvergenceObj.IsContinuous`,
+  `Papers.arxiv_2506_10951.ConvergenceObj.ContinuousHom`,
+  `Papers.arxiv_2506_10951.ConvergenceCat`: convergence `C`-objects, preimage filters,
   pointfree continuity (`eq:ptfreeCont`), and the category `C^Conv`.
-- `Papers.«arxiv-2506.10951».frmToBddLat`,
-  `Papers.«arxiv-2506.10951».completeLatToBddLat`,
-  `Papers.«arxiv-2506.10951».convergenceFrameEquivConvergenceObj`,
-  `Papers.«arxiv-2506.10951».convergenceFrameCatEquivConvergenceCat`: faithful forgetful functors
+- `Papers.arxiv_2506_10951.frmToBddLat`,
+  `Papers.arxiv_2506_10951.completeLatToBddLat`,
+  `Papers.arxiv_2506_10951.convergenceFrameEquivConvergenceObj`,
+  `Papers.arxiv_2506_10951.convergenceFrameCatEquivConvergenceCat`: faithful forgetful functors
   from `Frm` and `CompleteLat` to `BddLat` and category equivalence
   `ConvergenceFrameCat ≌ ConvergenceCat frmToBddLat`.
 
@@ -142,12 +142,14 @@ lemma ConvergenceObj.isContinuous_iff {L L' : C}
     (X : ConvergenceObj U L) (X' : ConvergenceObj U L') (φ : L ⟶ L') :
     X.IsContinuous X' φ ↔
       ∀ F : Order.ProperPFilter (U.obj L'),
-        X'.lim F ≤ U.map φ (X.lim (preimageFilter U φ F)) := Iff.rfl
+        X'.lim F ≤ U.map φ (X.lim (preimageFilter U φ F)) := by rfl
 
 /-- The identity morphism `𝟙 L` is continuous on any convergence `C`-object. -/
 lemma ConvergenceObj.isContinuous_id {L : C} (X : ConvergenceObj U L) :
     X.IsContinuous X (𝟙 L) := fun F ↦ by
-  rw [preimageFilter_id, U.map_id, CategoryTheory.id_apply]
+  have h : U.map (𝟙 L) (X.lim (preimageFilter U (𝟙 L) F)) = X.lim F := by
+    rw [preimageFilter_id, U.map_id, CategoryTheory.id_apply]
+  exact h.ge
 
 /-- Composition of continuous `C`-morphisms is continuous. -/
 lemma ConvergenceObj.IsContinuous.comp {L L' L'' : C}
@@ -221,7 +223,8 @@ lemma toHom_comp {L₁ L₂ L₃ : C}
 @[simp]
 lemma id_apply [U.Faithful] {L : C} (X : ConvergenceObj U L) (x : U.obj L) :
     ContinuousHom.id X x = x := by
-  change U.map (𝟙 L) x = x; rw [U.map_id, CategoryTheory.id_apply]
+  change U.map (ContinuousHom.id X).toHom x = x
+  rw [toHom_id, U.map_id, CategoryTheory.id_apply]
 
 /-- Evaluation of `ContinuousHom.comp`. -/
 @[simp]

@@ -30,9 +30,9 @@ isogonal conjugate of a line.
 
 ## Source correspondence
 `A_Family_of_Eight-Point_Conics_arXiv.tex` (`arXiv:2511.13298v1`):
-* `\label{th2}`: `pencilLine`, `steinerPoint`, `steiner_fixed_common_line_iff`,
+* Lemma 2.1: `pencilLine`, `steinerPoint`, `steiner_fixed_common_line_iff`,
   `steiner_fixed_common_line`, `steiner_nonfixed_conic`.
-* `\label{th3}`: `projIsogonal`, `circumconicMatrix`, `projIsogonal_line_through_vertex`,
+* Lemma 2.2: `projIsogonal`, `circumconicMatrix`, `projIsogonal_line_through_vertex`,
   `projIsogonal_line_avoiding_vertices`, `isogonalConjugate_mem_line_or_circumconic`.
 
 ## Formalization Notes

@@ -1,11 +1,13 @@
-# On the Turán number of the $G_{3\times 3}$ in linear hypergraphs (`arXiv:2504.16973v1`)
+# On the Turán number of the $G_{3\times 3}$ in linear hypergraphs (`arXiv:2504.16973v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *On the Turán number of the $G_{3\times 3}$ in linear hypergraphs*
 - **Author(s)**: József Solymosi
 - **Copyright**: Copyright © 2025 József Solymosi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.16973 (`arXiv:2504.16973v1`, dated 2025-07-27); arXiv math.CO (2025)
+- **Source**: https://arxiv.org/abs/2504.16973 (`arXiv:2504.16973v3`, dated 2025-07-27); arXiv math.CO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint (`main.tex`). No endorsement by or affiliation with the original author or copyright holders is implied.
@@ -28,9 +30,9 @@ This directory formalizes the compiled mathematical content of József Solymosi'
 
 ## Formalization Notes
 
-Four mathematical calculation/statement discrepancies and two minor typographic slips were observed while formalizing the compiled preprint `main.tex` (`arXiv:2504.16973v1`, lines 1–406 up to `\end{document}`). All counterexamples and repaired statements below are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Four mathematical calculation/statement discrepancies and two minor typographic slips were observed while formalizing the compiled preprint `main.tex` (`arXiv:2504.16973v3`, lines 1–406 up to `\end{document}`). All counterexamples and repaired statements below are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-### 1. Section 2: Covering-Lemma Divisibility and Error Bound (`main.tex:141-187`, `arXiv:2504.16973v1`)
+### 1. Section 2: Covering-Lemma Divisibility and Error Bound (`main.tex:141-187`, `arXiv:2504.16973v3`)
 
 - **Source text**: Line 142 assumes a family $H \subset \binom{[N]}{2}$ with $|H| = \tfrac{1}{2}\binom{N}{2}$ and $k = \lfloor N/2 \rfloor$; lines 180–187 write
   $c(S) = |G(S)| / (N + k)^2 \ge \lceil (2kN - k^2 - k)/4 \rceil / (N + k)^2 = 1/12 - \delta_N$,
@@ -43,7 +45,7 @@ Four mathematical calculation/statement discrepancies and two minor typographic 
   - Disproof witnesses (`CoveringErrata.lean`, `SubsetCovering.lean`): `Papers.arxiv_2504_16973.covering_error_counterexample_nine` (at $N = 9$, $4 \mid 9 \cdot 8$, $1/12 - 1/13 = 1/156 > 4/(9 \cdot 9^2)$), `Papers.arxiv_2504_16973.covering_lemma_error_nine_gt`, and `Papers.arxiv_2504_16973.covering_error_counterexample_hundred` (at $N = 100$, $1/12 - 207/2500 = 1/1875 > 4/(9 \cdot 100^2)$).
   - Repaired uniform bound (`SubsetCovering.lean`, `CoveringErrata.lean`): `Papers.arxiv_2504_16973.covering_lemma`, `Papers.arxiv_2504_16973.covering_lemma_exact`, `Papers.arxiv_2504_16973.sharp_coveringLowerBound`, and `Papers.arxiv_2504_16973.exists_subset_coveringCount_sharp` establish $c(S) \ge \frac{1}{12} - \frac{1}{12N}$ for all $N \ge 2$, which suffices for Theorem 1 (`Papers.arxiv_2504_16973.solymosi_main_theorem`).
 
-### 2. Section 3: Nine-Vertex `2`-Core Containment (`main.tex:210`, `arXiv:2504.16973v1`)
+### 2. Section 3: Nine-Vertex `2`-Core Containment (`main.tex:210`, `arXiv:2504.16973v3`)
 
 - **Source text**: Line 210 states that the grid and the prism (double triangle) are subgraphs of any other `2`-core on nine vertices.
 - **Diagnosis & repair**: Every `3`-uniform `2`-core on $9$ vertices has $\ge 6$ hyperedges, and every *linear* `6`-edge `3`-uniform `2`-core on $9$ vertices is isomorphic to (and hence embeds) either `gridHypergraph 3` or `prismHypergraph`. However, a linear `3`-uniform `2`-core on $9$ vertices with $7$ hyperedges need not embed either `gridHypergraph 3` or `prismHypergraph`.
@@ -51,7 +53,7 @@ Four mathematical calculation/statement discrepancies and two minor typographic 
   - `Papers.arxiv_2504_16973.sevenEdgeLinearTwoCore_counterexample` and `Papers.arxiv_2504_16973.exists_nine_vertex_linear_two_core_not_embeds_grid_or_prism` (`CoveringErrata.lean`, `FurtherProblems.lean`): `TauCeti.UniformHypergraph.sevenEdgeLinearTwoCore` is a `7`-edge linear `3`-uniform `2`-core on `Fin 9` into which neither `gridHypergraph 3` nor `prismHypergraph` embeds.
   - `Papers.arxiv_2504_16973.two_core_nine_vertices_repaired`, `Papers.arxiv_2504_16973.gridHypergraph_three_or_prism_embeds_of_card_edges_eq_six`, and `Papers.arxiv_2504_16973.gridHypergraph_three_or_prism_embeds_or_seven_le_card_edges`: repaired classification at $6$ edges and trichotomy (`gridHypergraph 3`, `prismHypergraph`, or $\ge 7$ edges).
 
-### 3. Section 5 (Appendix): Evaluations of $N_{\mathrm{two}}(p)$ and $N_{\mathrm{one}}(p)$ (`main.tex:342-383`, `arXiv:2504.16973v1`)
+### 3. Section 5 (Appendix): Evaluations of $N_{\mathrm{two}}(p)$ and $N_{\mathrm{one}}(p)$ (`main.tex:342-383`, `arXiv:2504.16973v3`)
 
 - **Source text**: Line 344 writes $N_{\mathrm{two}}(p) = \tfrac{1}{2} \#\{(a, b) : a \neq b,\, \chi(\Delta_{a,b}) = +1\}$ and lines 359–360 evaluate $N_{\mathrm{two}}(p) = \tfrac{1}{2}\cdot\frac{(p-1)-(p-1)}{2} = 0$; lines 376–383 evaluate $N_{\mathrm{one}}(p) = [\chi(2) = +1] + [\chi(-2) = +1] \in \{0, 2\}$.
 - **Diagnosis & repair**:
@@ -62,7 +64,7 @@ Four mathematical calculation/statement discrepancies and two minor typographic 
   - `Papers.arxiv_2504_16973.tangentSecantCount_zmod_three_ne_zero` ($N_{\mathrm{one}}(3) = 1 \neq 0$), `Papers.arxiv_2504_16973.tangentSecantCount_zmod_seven_ne_zero` ($N_{\mathrm{one}}(7) = 2 \neq 0$), `Papers.arxiv_2504_16973.tangentSecantCount_zmod_five_ne_two` ($N_{\mathrm{one}}(5) = 1 \neq 2$), `Papers.arxiv_2504_16973.tangentSecantCount_zmod_thirteen_ne_two` ($N_{\mathrm{one}}(13) = 3 \neq 2$).
   - Repaired identities: `Papers.arxiv_2504_16973.four_mul_tangentSecantCount` ($4 N_{\mathrm{one}}(F) = |F| + 1 + \chi(2) + \chi(-2)$), `Papers.arxiv_2504_16973.sixteen_mul_twoPointSecantCount_of_card_mod_four_eq_three` ($16 N_{\mathrm{two}}(F) = (|F| + 1)(|F| - 3)$), and `Papers.arxiv_2504_16973.sixteen_mul_twoPointSecantCount_of_card_mod_four_eq_one`.
 
-### 4. Section 5 (Appendix): Total Intersecting Secants $N(p)$ for $p \equiv 1 \pmod 4$ (`main.tex:385-398`, `arXiv:2504.16973v1`)
+### 4. Section 5 (Appendix): Total Intersecting Secants $N(p)$ for $p \equiv 1 \pmod 4$ (`main.tex:385-398`, `arXiv:2504.16973v3`)
 
 - **Source text**: Lines 393–397 assert $N(p) = (p + 1)^2/16$ for $p \equiv 3 \pmod 4$ and $N(p) = (p - 1)^2/16 + 2$ for $p \equiv 1 \pmod 4$.
 - **Diagnosis & repair**: For $|F| \equiv 3 \pmod 4$, the involution $x \mapsto 2/x$ gives $\sum_{x \in F} \chi(x^4 - 4) = -1$ and $16 N(F) = (|F| + 1)^2$ holds identically (`sixteen_mul_intersectingSecantCount_of_card_mod_four_eq_three`, confirmed at $p = 3, 7$ in `intersectingSecantCount_zmod_three_and_seven`). For $|F| \equiv 1 \pmod 4$, $16 N(F)$ involves the nontrivial character sum $2 \sum_{x \in F} \chi(x^4 - 4) + 4 \chi(2)$ (`sixteen_mul_intersectingSecantCount_of_card_mod_four_eq_one`), while the asymptotic bound $N(p) = p^2/16 + O(p)$ (`sixteen_mul_intersectingSecantCount_bounds`) required for the deterministic construction on line 193 still holds.

@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2501.14075"
-  description: "Lean 4 formalization of \"A new class of tests for convex-ordered families based on expected order statistics\" (arXiv:2501.14075v1)."
+  description: "Lean 4 formalization of \"A new class of tests for convex-ordered families based on expected order statistics\" (arXiv:2501.14075v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2501.14075"
     source_category: "arxiv"
     arxiv: "2501.14075"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2025-06-24"
     updated_date: "2025-06-25"
     doi: "10.1214/25-EJS2398"

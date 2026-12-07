@@ -20,7 +20,7 @@ import Mathlib.Analysis.InnerProductSpace.LaxMilgram
 
 Formalizes the game-theoretic equilibrium bridges, Personalized Federated Learning equivalence
 (`1_arxiv.tex:329-340`), and Appendix D.1 assumption comparisons (`1_arxiv.tex:1452-1520`) from
-Yoon–Choudhury–Loizou (`arXiv:2501.08263v1`):
+Yoon–Choudhury–Loizou (`arXiv:2501.08263v2`):
 
 - **Equilibrium & strong-monotonicity bridges**: `isEquilibrium_iff_jointGrad_eq_zero`,
   `hasQSM_of_hasCVX_of_isStronglyMonotoneOperator`, and Lax–Milgram existence/uniqueness helpers

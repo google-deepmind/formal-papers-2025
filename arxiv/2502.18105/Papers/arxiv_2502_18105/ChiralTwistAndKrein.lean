@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaston Nieuviarts, "Emergence of Lorentz
-   symmetry from an almost-commutative twisted spectral triple", arXiv:2502.18105 (v1),
+   symmetry from an almost-commutative twisted spectral triple", arXiv:2502.18105 (v3),
    https://arxiv.org/abs/2502.18105. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 
 Formalization of the chiral twist construction (end of §2.1) and Section 2.2 of Gaston
 Nieuviarts, *Emergence of Lorentz symmetry from an almost-commutative twisted spectral triple*
-(`arXiv:2502.18105v1`):
+(`arXiv:2502.18105v3`):
 
 1. Chiral projections `p₊, p₋`, chiral representation `chiralRep`, canonical isomorphism
    `B ⊗[ℂ] (ℂ × ℂ) ≃⋆ₐ[ℂ] B × B`, and `twistByGrading` on `(A × A, H, D, ρ)`.
@@ -45,7 +45,7 @@ Nieuviarts, *Emergence of Lorentz symmetry from an almost-commutative twisted sp
 ## Source correspondence
 
 * `Emergence_of_Lorentz_symmetry_from_an_almost-commutative_twisted_spectral_triple.tex`
-  (`arXiv:2502.18105v1`), §2.1 and §2.2
+  (`arXiv:2502.18105v3`), §2.1 and §2.2
   (`\label{subsecFromTwToIndef}`,
   Definition Fundamental twist).
 

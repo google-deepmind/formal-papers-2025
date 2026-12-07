@@ -29,12 +29,12 @@ Schrödinger unitary group $e^{it\mathscr{L}}$ from Sections 1 and 2 of Nicola G
 *Dispersive equations with invariant measures* (`arXiv:2509.23466v1`), under standard Lean
 axioms:
 
-1. **Multidimensional $L^2$ Hardy uncertainty principle (`\label{T:har2}`, Theorem 2.1)**:
+1. **Multidimensional $L^2$ Hardy uncertainty principle (Theorem 2.1)**:
    instantiation of `MeasureTheory.hardy_uncertainty_L2` on $\mathbb{R}^m$ ($m \ge 1$) for both
    real- and complex-valued functions satisfying
    $\|e^{a|\cdot|^2} h\|_{L^2(\mathbb{R}^m)} + \|e^{b|\cdot|^2} \hat{h}\|_{L^2(\mathbb{R}^m)}
    < \infty$ with $a, b > 0$ and $a b \ge \pi^2$.
-2. **Time reduction and Gaussian chirp family for Proposition 1.4 (`\label{P:disp}`)**:
+2. **Time reduction and Gaussian chirp family for Proposition 1.4**:
    $2\pi$-periodicity and $t = \pi$ parity reduction of any $t \notin \pi\mathbb{Z}$ to
    $s_0 \in J^+ = (0, \pi)$, the Gaussian initial data
    $\varphi_\alpha(x) = e^{(-\alpha + 1/4)|x|^2} \in \mathscr{K}(\mathbb{R}^m)$ ($\Re \alpha > 0$),
@@ -43,16 +43,15 @@ axioms:
    ratio for every $2 < p \le \infty$.
 3. **Bargmann–Fourier intertwining transfer lemmas**:
    exact $L^{p'}$ dispersive norm identities, Gaussian-weighted $L^2$ transfer, and
-   almost-everywhere Gaussian decay transfer from the representation formula `\eqref{final}`.
-4. **Critical $L^\infty$ Hardy endpoint counterexample (`\label{P:main2}`)**:
+   almost-everywhere Gaussian decay transfer from the representation formula Eq. (1.24).
+4. **Critical $L^\infty$ Hardy endpoint counterexample (Proposition 1.6)**:
    explicit witness at $m = 1$, $a = b = 1/4$, $s = \pi/2$ ($a b \sin^2 s = 1/16$) showing that
    Proposition 1.6 requires strict inequality $a b \sin^2 s > 1/16$.
 
 ## Source correspondence
 
 - `Schrodinger_OU.tex`, Sections 1 and 2, lines 529–570, 737–832
-  (`\label{P:disp}`, `\label{disp}`, `\label{P:main}`, `\label{L2}`, `\label{P:main2}`,
-  `\label{Linfty}`, `\label{T:har2}`, `\label{hardyL2}`).
+  (Propositions 1.4–1.6, Eqs. (1.26), (1.29), (1.30), Theorem 2.1, Eq. (2.19)).
 -/
 
 public section
@@ -64,7 +63,7 @@ open scoped ENNReal NNReal InnerProductSpace FourierTransform
 
 namespace Papers.arxiv_2509_23466
 
-/-! ### 1. Multidimensional $L^2$ Hardy Uncertainty Principle (`\label{T:har2}`) -/
+/-! ### 1. Multidimensional $L^2$ Hardy Uncertainty Principle (Theorem 2.1) -/
 
 /-- Multidimensional $L^2$ Hardy uncertainty principle (complex-valued form): on $\mathbb{R}^m$
 with $m \ge 1$, if $a, b > 0$ satisfy $a b \ge \pi^2$ and both $x \mapsto e^{a|x|^2} h(x)$ and
@@ -312,7 +311,7 @@ theorem isInClassK_bargmannGaussianInit (m : ℕ) {α : ℂ} (hα : 0 < α.re) :
   exact isInClassK_bargmannPhi g
 
 /-- The chirped Bargmann Gaussian $h_{t,\alpha}(x) = e^{i \frac{\cot t}{4} |x|^2} \psi_\alpha(x)$
-appearing in `\eqref{final}` for initial datum $\varphi_\alpha$. -/
+appearing in Eq. (1.24) for initial datum $\varphi_\alpha$. -/
 noncomputable def chirpedGaussianPhase (m : ℕ) (t : ℝ) (α : ℂ)
     (x : EuclideanSpace ℝ (Fin m)) : ℂ :=
   Complex.exp (Complex.I * ((Real.cot t : ℂ) / 4) * (‖x‖ : ℂ) ^ 2) *
@@ -400,7 +399,7 @@ theorem eLpNorm_fourier_chirpedGaussianPhase_lt_beckner {m : ℕ} (hm : 1 ≤ m)
   simpa using eLpNorm_fourier_chirped_gaussian_lt_beckner
     (E := EuclideanSpace ℝ (Fin m)) hdim hα hβ hp1 hp2
 
-/-! ### 4. Optimality in the Range $2 < p \le \infty$ (Proposition 1.4, `\label{P:disp}`) -/
+/-! ### 4. Optimality in the Range $2 < p \le \infty$ (Proposition 1.4) -/
 
 private lemma eLpNorm_cexp_neg_sq_pos (m : ℕ) {p : ℝ≥0∞} (hp : p ≠ 0) :
     0 < eLpNorm (fun x : EuclideanSpace ℝ (Fin m) ↦ Complex.exp (-(‖x‖ : ℂ) ^ 2)) p volume ∧
@@ -725,8 +724,8 @@ private def intertwChirped (m : ℕ) (s₀ : ℝ) (ψ : EuclideanSpace ℝ (Fin 
     (y : EuclideanSpace ℝ (Fin m)) : ℂ :=
   Complex.exp (Complex.I * ((Real.cot s₀ : ℂ) / 4) * (‖y‖ : ℂ) ^ 2) * ψ y
 
-/-- **Dispersive $L^r$ norm identity from `\eqref{final}`**: if $s_0 \in J^+ = (0, \pi)$ and
-$u, \psi$ satisfy the modulus identity of `\eqref{final}`, then for every $0 < r \le \infty$,
+/-- **Dispersive $L^r$ norm identity from Eq. (1.24)**: if $s_0 \in J^+ = (0, \pi)$ and
+$u, \psi$ satisfy the modulus identity of Eq. (1.24), then for every $0 < r \le \infty$,
 $\|e^{-|\cdot|^2/4} u\|_{L^r(\mathbb{R}^m)} =
 (4\pi \sin s_0)^{-m(1/2 - 1/r)}
 \|\mathscr{F}(e^{i\frac{\cot s_0}{4}|\cdot|^2}\psi)\|_{L^r(\mathbb{R}^m)}$. -/
@@ -776,8 +775,8 @@ theorem eLpNorm_bargmannPsi_of_intertwining {m : ℕ} {s₀ : ℝ} (hs₀ : s₀
   congr 3
   ring
 
-/-- **Beckner dispersive inequality from `\eqref{final}` (`eLpNorm` form)**:
-for $s_0 \in J^+$, $1 \le p \le 2$, and integrable $\psi$, `\eqref{final}` implies
+/-- **Beckner dispersive inequality from Eq. (1.24) (`eLpNorm` form)**:
+for $s_0 \in J^+$, $1 \le p \le 2$, and integrable $\psi$, Eq. (1.24) implies
 $\|e^{-|\cdot|^2/4} u\|_{L^{p'}(\mathbb{R}^m)} \le
 B_p^m (4\pi \sin s_0)^{-m(1/2 - 1/p')} \|\psi\|_{L^p(\mathbb{R}^m)}$. -/
 theorem eLpNorm_bargmannPsi_le_beckner_of_intertwining {m : ℕ} {s₀ : ℝ}
@@ -829,9 +828,9 @@ theorem eLpNorm_bargmannPsi_le_beckner_of_intertwining {m : ℕ} {s₀ : ℝ}
         congr 2
         rw [neg_mul, Real.rpow_neg hα₀_pos.le, mul_comm, ← div_eq_mul_inv]
 
-/-- **Gaussian-weighted $L^2$ transfer from `\eqref{final}`**:
+/-- **Gaussian-weighted $L^2$ transfer from Eq. (1.24)**:
 if $s_0 \in J^+$, $b > 0$, $x \mapsto e^{b|x|^2} u(x)$ lies in $L^2(\mathbb{R}^m, d\gamma)$, and
-$u, \psi$ satisfy the intertwining modulus identity `\eqref{final}`, then
+$u, \psi$ satisfy the intertwining modulus identity Eq. (1.24), then
 $y \mapsto e^{(16 b \pi^2 \sin^2 s_0)|y|^2}
 \mathscr{F}(e^{i\frac{\cot s_0}{4}|\cdot|^2}\psi)(y)$ lies in $L^2(\mathbb{R}^m)$. -/
 theorem memLp_fourier_of_intertwining_memLp_gaussian {m : ℕ} {s₀ : ℝ}
@@ -948,7 +947,7 @@ theorem memLp_fourier_of_intertwining_memLp_gaussian {m : ℕ} {s₀ : ℝ}
   exact (hcomp_int.const_mul ((intertwScale s₀) ^ (m : ℝ))).congr
     (hae_scale.mono fun _ hy ↦ hy.symm)
 
-/-- **Almost-everywhere Gaussian decay transfer from `\eqref{final}`**:
+/-- **Almost-everywhere Gaussian decay transfer from Eq. (1.24)**:
 if $s_0 \in J^+$ and $\|e^{-|x|^2/4} u(x)\| \le C e^{-b|x|^2}$ almost everywhere, then
 $\|\mathscr{F}(e^{i\frac{\cot s_0}{4}|\cdot|^2}\psi)(y)\| \le
 C (4\pi \sin s_0)^{m/2} e^{-(16 b \pi^2 \sin^2 s_0)|y|^2}$ almost everywhere. -/
@@ -986,13 +985,13 @@ theorem ae_bound_fourier_of_intertwining_ae_bound {m : ℕ} {s₀ : ℝ}
     _ = (C * (intertwScale s₀) ^ ((m : ℝ) / 2)) *
           Real.exp (-(16 * b * Real.pi ^ 2 * Real.sin s₀ ^ 2) * ‖y‖ ^ 2) := by ring
 
-/-! ### 6. Critical $L^\infty$ Endpoint Counterexample (`\label{P:main2}`) -/
+/-! ### 6. Critical $L^\infty$ Endpoint Counterexample (Proposition 1.6) -/
 
 /-- Critical $L^\infty$ Hardy endpoint counterexample at $a b \sin^2 s = 1/16$:
 for $m = 1$, $C = 1$, $a = 1/4$, $b = 1/4$, and $s = \pi/2$, one has $a b \sin^2 s = 1/16$ and
 the nonzero ground-state Hermite mode $f_0 = \Phi_0 \in L^2(\mathbb{R}^1, d\gamma)$ (representing
 the constant function $\varphi \equiv 1 \in \mathscr{K}(\mathbb{R}^1)$) satisfies
-$e^{i(\pi/2)\mathscr{L}} f_0 = f_0 \ne 0$ and both Gaussian decay bounds `\eqref{Linfty}`
+$e^{i(\pi/2)\mathscr{L}} f_0 = f_0 \ne 0$ and both Gaussian decay bounds Eq. (1.30)
 everywhere on $\mathbb{R}^1$. -/
 theorem prop_main2_critical_counterexample :
     ∃ (f₀ : Lp ℂ 2 (ouGaussianMeasure 1)) (φ : EuclideanSpace ℝ (Fin 1) → ℂ),

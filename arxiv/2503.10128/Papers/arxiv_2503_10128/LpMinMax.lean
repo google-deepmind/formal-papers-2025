@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arpita Mal, "Min-max relations for tuples
-   of operators in terms of component spaces", arXiv:2503.10128,
+   of operators in terms of component spaces", arXiv:2503.10128v2,
    https://arxiv.org/abs/2503.10128. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import TauCeti.Analysis.Normed.Lp.Diagonal.Basic
 # Distance Min-Max Relations for Operator Tuples in $\ell_p^d$-Sums ($1 \le p < \infty$)
 
 This module formalizes Section 2 (results for $1 \le p < \infty$, lines 141--268) of Arpita Mal,
-*"Min-max relations for tuples of operators in terms of component spaces"* (`arXiv:2503.10128`):
+*"Min-max relations for tuples of operators in terms of component spaces"* (`arXiv:2503.10128v2`):
 
 * `lp_sum_infDist_apply_le`: unit-ball pointwise lower bound
   `∑ j, infDist (T j x) (span 𝕜 {S j x}) ^ p ≤ infDist (tupleOp p T) (tupleOpSpan 𝕜 p S) ^ p`.
@@ -51,10 +51,10 @@ This module formalizes Section 2 (results for $1 \le p < \infty$, lines 141--268
 
 ## Source correspondence
 
-- `Tuple-AFA-r1.tex` (`arXiv:2503.10128`):
+- `Tuple-AFA-r1.tex` (`arXiv:2503.10128v2`):
   - Section 2, line 141: `lp_sum_infDist_apply_le`.
   - Proposition 2.1: `prop_04`, `eq_012`.
-  - Equation: `eq_013`.
+  - Equation (2.2): `eq_013`.
   - Lemma 2.2: `lem_02`, `eq_01`.
   - Theorem 2.3: `th_02`, `eq_02`, `eq_07`.
   - Example 2.4: `ex_01_a`, `ex_01_b`.
@@ -1086,8 +1086,9 @@ theorem eq_07
 
 /-- **Example 2.4(a)**: given a compact operator `A` attaining its norm at `x` and a closed
 hyperplane `LinearMap.ker g` with `‖g‖ = 1` and `g x = 1` (so `x ⊥_B ker g`), the compact
-operators `T j u = g u • A.1 x + (1 / (j + 1)) • A.1 (u - g u • x)` and
-`S j u = (B j).1 (u - g u • x)` satisfy `‖T j‖ = ‖A‖`, `x ∈ ⋂ j, (T j).1.normAttainmentSet`, and
+operators `T j u = g u • A.1 x + (1 / (j.1 + 2)) • A.1 (u - g u • x)` and
+`S j u = (B j).1 (u - g u • x)` (corresponding to `1 / (i + 1)` for 1-based `1 ≤ i ≤ d`)
+satisfy `‖T j‖ = ‖A‖`, `x ∈ ⋂ j, (T j).1.normAttainmentSet`, and
 `(Metric.infDist (compactTupleOp p T) (compactTupleOpSpan 𝕜 p S)) ^ p.toReal =`
 `∑ j, (Metric.infDist (T j) (Submodule.span 𝕜 {S j})) ^ p.toReal`. -/
 theorem ex_01_a
@@ -1098,23 +1099,24 @@ theorem ex_01_a
     (B : Fin d → compactOperator (RingHom.id 𝕜) X Y)
     {x : X} (hx : x ∈ A.1.normAttainmentSet)
     {g : StrongDual 𝕜 X} (hg_norm : ‖g‖ = 1) (hgx : g x = 1) :
-    let T : Fin d → compactOperator (RingHom.id 𝕜) X Y := fun j ↦
-      ((1 : 𝕜) / ((j.1 : 𝕜) + 1)) • A +
-        (1 - (1 : 𝕜) / ((j.1 : 𝕜) + 1)) • ContinuousLinearMap.rankOneCompact g (A.1 x)
-    let S : Fin d → compactOperator (RingHom.id 𝕜) X Y := fun j ↦
-      B j - ContinuousLinearMap.rankOneCompact g ((B j).1 x)
-    (∀ j : Fin d, ∀ u : X,
-      (T j).1 u = g u • A.1 x + ((1 : 𝕜) / ((j.1 : 𝕜) + 1)) • A.1 (u - g u • x) ∧
-        (S j).1 u = (B j).1 (u - g u • x)) ∧
+    ∃ T S : Fin d → compactOperator (RingHom.id 𝕜) X Y,
+      (∀ j : Fin d, ∀ u : X,
+        (T j).1 u = g u • A.1 x + ((1 : 𝕜) / ((j.1 : 𝕜) + 2)) • A.1 (u - g u • x) ∧
+          (S j).1 u = (B j).1 (u - g u • x)) ∧
       (∀ j : Fin d, ‖T j‖ = ‖A‖) ∧
       x ∈ (⋂ j : Fin d, (T j).1.normAttainmentSet) ∧
       (Metric.infDist (compactTupleOp p T) (compactTupleOpSpan 𝕜 p S)) ^ p.toReal =
         ∑ j : Fin d, (Metric.infDist (T j) (Submodule.span 𝕜 {S j})) ^ p.toReal := by
-  intro T S
+  let T : Fin d → compactOperator (RingHom.id 𝕜) X Y := fun j ↦
+    ((1 : 𝕜) / ((j.1 : 𝕜) + 2)) • A +
+      (1 - (1 : 𝕜) / ((j.1 : 𝕜) + 2)) • ContinuousLinearMap.rankOneCompact g (A.1 x)
+  let S : Fin d → compactOperator (RingHom.id 𝕜) X Y := fun j ↦
+    B j - ContinuousLinearMap.rankOneCompact g ((B j).1 x)
+  refine ⟨T, S, ?_⟩
   obtain ⟨hx_norm, hAx_norm⟩ := (ContinuousLinearMap.mem_normAttainmentSet_iff A.1).mp hx
   have hpointwise :
       ∀ j : Fin d, ∀ u : X,
-        (T j).1 u = g u • A.1 x + ((1 : 𝕜) / ((j.1 : 𝕜) + 1)) • A.1 (u - g u • x) ∧
+        (T j).1 u = g u • A.1 x + ((1 : 𝕜) / ((j.1 : 𝕜) + 2)) • A.1 (u - g u • x) ∧
           (S j).1 u = (B j).1 (u - g u • x) := by
     intro j u
     refine ⟨?_, ?_⟩
@@ -1132,12 +1134,12 @@ theorem ex_01_a
     have hTj_le : ‖T j‖ ≤ ‖A‖ := by
       rw [← compactOperator_norm_coe (T j), ← compactOperator_norm_coe A]
       refine (T j).1.opNorm_le_bound (norm_nonneg _) fun u ↦ ?_
-      let c : ℝ := 1 / ((j.1 : ℝ) + 1)
+      let c : ℝ := 1 / ((j.1 : ℝ) + 2)
       have hc0 : 0 ≤ c := by positivity
       have hc1 : c ≤ 1 := by
         rw [div_le_one (by positivity)]
         linarith [Nat.cast_nonneg (α := ℝ) j.1]
-      have hck : ((1 : 𝕜) / ((j.1 : 𝕜) + 1)) = (c : 𝕜) := by
+      have hck : ((1 : 𝕜) / ((j.1 : 𝕜) + 2)) = (c : 𝕜) := by
         dsimp [c]
         push_cast
         rfl

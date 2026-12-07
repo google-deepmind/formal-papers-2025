@@ -1,14 +1,16 @@
-# Formalization of *A few good choices* (`arXiv:2506.22133v1`)
+# Formalization of *A few good choices* (`arXiv:2506.22133v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 All items below refer to the compiled source of Haoyu Song, Thành Nguyen, and Young-San Lin,
-*A few good choices*, `arXiv:2506.22133v1`. All three headline theorems (`thm:undominate`,
+*A few good choices*, `arXiv:2506.22133v2`. All three headline theorems (`thm:undominate`,
 `thm:generalized-cond`, `thm:k-alpha-lower`) and the 5-candidate Condorcet corollary hold as
 stated; the notes below concern three intermediate definitions and claims, each accompanied by a
 compiling Lean counterexample on genuine carriers and an adjusted formulation.
 
-### 1. Threshold distribution definition (`condorcet.tex:62-69`, `arXiv:2506.22133v1`)
+### 1. Threshold distribution definition (`condorcet.tex:62-69`, `arXiv:2506.22133v2`)
 
 - **Compiled statement**: Definition 3.2 specifies that a continuous distribution $\mathcal{I}^{\beta,\varepsilon}$ supported on $[0, 1]$ with CDF $F(x) = \Pr[X \le x]$ satisfies:
   - Condition (2): "$F(1 - \beta) = 1 - \varepsilon$, i.e., $\Pr[X \ge 1 - \varepsilon] = \beta$."
@@ -21,7 +23,7 @@ compiling Lean counterexample on genuine carriers and an adjusted formulation.
   - `Papers.arxiv_2506_22133.not_exists_literal_thresholdDist_cond3` (`Papers/arxiv-2506.22133/Errata.lean`)
 - **Formalization**: Formalize `IsThresholdDist` (`Papers/arxiv-2506.22133/CondorcetFive.lean`) using the intended properties actually invoked in `lemma:02` and `thm:undominate`: continuous CDF supported on $[0, 1]$, $F(1 - \varepsilon) = 1 - \beta$ (equivalently $\Pr[X \ge 1 - \varepsilon] = \beta$), and $\mathbb{E}[X] \le \beta$. An explicit two-piece uniform mixture `thresholdMeasure` is proved to satisfy `IsThresholdDist β ε` for all $\beta, \varepsilon \in (0, 1)$ (`isThresholdDist_thresholdMeasure`).
 
-### 2. Strict vs. weak $t$-covering (`generalized.tex:211-224`, `def:t-cover` and `claim:deviating_people`, `arXiv:2506.22133v1`)
+### 2. Strict vs. weak $t$-covering (`generalized.tex:211-224`, `def:t-cover` and `claim:deviating_people`, `arXiv:2506.22133v2`)
 
 - **Compiled statement**: `def:t-cover` defines a voter $v \in V$ to be $t$-covered by $C \subseteq A$ if $C \succ_v^t a_v$, i.e., $|\{c \in C : c \succ_v a_v\}| \ge t$ (strict preference over the boundary candidate $a_v$). `claim:deviating_people` then asserts that for every $\gamma \ge 1$, integer $t \ge 2$, and $\gamma t$-SLEO with budget $B \ge \gamma t$ and income $\mathbf{U}[1 - \varepsilon, 1]$, there exists a committee $C$ of size at most $\lceil B \rceil$ containing $\{a : y_a = 1\}$ that fails to $t$-cover at most $\omega(\gamma, t)|V|$ voters.
 - **Note**: Because $a_v$ itself is affordable for all realized incomes $b \in [1 - \varepsilon, 1]$, the support $\{a \in A : x_{v,a} > 0\}$ can include $a_v$ in addition to candidates strictly preferred to $a_v$. Consider the 1-voter, 3-candidate election with $c_2 \succ c_1 \succ c_0$, parameters $t = 2$, $\gamma = 1$, $B = 2$, $\varepsilon = 1/2$, income $\mathbf{U}[1/2, 1]$, prices $p_v = (0, 1/2, 3/4)$ (and $p_{v,\emptyset} = 0$), demands $x_v = (0, 1/2, 1/2)$, and allocation $y = (0, 1, 1)$. This triple is a valid $2$-SLEO with boundary candidate $a_v = c_1$. Strictly above $a_v = c_1$ there is only one candidate ($c_2$), so every committee $C \subseteq \{c_0, c_1, c_2\}$ fails to strictly $2$-cover the voter (uncovered count $1$), whereas $\omega(1, 2) \cdot |V| = 2/e < 1$.
@@ -29,7 +31,7 @@ compiling Lean counterexample on genuine carriers and an adjusted formulation.
   - `Papers.arxiv_2506_22133.counterexample_strict_tCover_deviating` (`Papers/arxiv-2506.22133/Errata.lean`)
 - **Formalization**: Define `IsTCovered` (`Papers/arxiv-2506.22133/Defs.lean`) using weak preference $|\{c \in C : c \succeq_v a_v\}| \ge t$, directly paralleling Section 3's covering definition (`condorcet.tex:127`). Under this weak definition, `claim:deviating_people` (`exists_good_committee_of_sleo`) holds because $\{a \in A : x_{v,a} > 0\} \subseteq \{a \in A : a \succeq_v a_v\}$, and `claim:t-cover`(ii) (`sleo_tCovered_deviating_le`) continues to hold verbatim because any outside candidate $c \in A \setminus C$ is distinct from all $d \in C$, so $c \preceq_v a_v$ still implies $d \succ_v c$ for every $d \in C$ with $d \succeq_v a_v$.
 
-### 3. Parameter restriction and iteration-count offset in Algorithm 1 (`generalized.tex:349-397`, `appendix.tex:373-380`, `alg:iterative` and `clm:algorithm-correctness`, `arXiv:2506.22133v1`)
+### 3. Parameter restriction and iteration-count offset in Algorithm 1 (`generalized.tex:349-397`, `appendix.tex:373-380`, `alg:iterative` and `clm:algorithm-correctness`, `arXiv:2506.22133v2`)
 
 - **Compiled statement**: `alg:iterative` and `clm:algorithm-correctness` assume $\gamma, \tau \ge 1$ with $\omega(\gamma, t)\tau < 1$, and state that the output committee $C$ has size at most
   $$\frac{\gamma \tau}{\tau - 1} \cdot \frac{1}{1 - \omega(\gamma, t)\tau} \cdot \frac{t}{\alpha} + \log_\tau\!\left(\frac{1}{1 - \omega(\gamma, t)\tau} \cdot \frac{1}{\alpha}\right).$$
@@ -55,7 +57,7 @@ Two additional proof arguments in the appendix contain local gaps whose target s
 - **Title**: *A few good choices*
 - **Author(s)**: Haoyu Song, Thành Nguyen, Young-San Lin
 - **Copyright**: Copyright © 2025 Haoyu Song, Thành Nguyen, Young-San Lin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.22133 (`arXiv:2506.22133v1`); arXiv cs.GT (2025)
+- **Source**: https://arxiv.org/abs/2506.22133 (`arXiv:2506.22133v2`); arXiv cs.GT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -63,7 +65,7 @@ Two additional proof arguments in the appendix contain local gaps whose target s
 ## Mathematical Scope
 
 This formalization covers every compiled definition, claim, lemma, proposition, algorithm,
-theorem, and corollary of `arXiv:2506.22133v1`, proved completely under standard Lean axioms
+theorem, and corollary of `arXiv:2506.22133v2`, proved completely under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) with zero external axioms or `sorry`s.
 
 - **Section 2 & Appendix A–B.2 (LEO and $s$-SLEO existence)**: Formalizes individual ordinal
@@ -90,7 +92,7 @@ theorem, and corollary of `arXiv:2506.22133v1`, proved completely under standard
   (`cl:pig`), and the lower bound (`thm:k-alpha-lower`) showing no $(t, \alpha)$-undominated
   committee of size $k$ exists whenever $\alpha < (t + 1) / (k + 1)$.
 
-Three minor statement discrepancies in intermediate definitions/claims of `arXiv:2506.22133v1`
+Three minor statement discrepancies in intermediate definitions/claims of `arXiv:2506.22133v2`
 (none affecting the validity of the three main theorems or the 5-candidate Condorcet corollary)
 are documented with compiling Lean counterexamples and adjusted formulations in
 `## Formalization Notes` and `Papers/arxiv-2506.22133/Errata.lean`.

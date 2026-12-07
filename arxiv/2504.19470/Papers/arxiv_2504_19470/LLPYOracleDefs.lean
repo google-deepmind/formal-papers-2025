@@ -156,11 +156,6 @@ theorem llpyRelation_iff (n : ℕ) (H : llpyHashType n) (v : Fin (llpyWordBits n
     (r : Fin n → Bool) :
     llpyRelation n H v r ↔ z2VecOfBool n v ∈ primalBitCode n ∧ llpyFunc n H v = r := Iff.rfl
 
-noncomputable instance instDecidableLlpyRelation (n : ℕ) (H : llpyHashType n)
-    (v : Fin (llpyWordBits n) → Bool) (r : Fin n → Bool) :
-    Decidable (llpyRelation n H v r) :=
-  Classical.propDecidable _
-
 /-- Blockwise field vector corresponding to `v : Fin (llpyWordBits n) → Bool` in basis `B`. -/
 noncomputable def blockFieldOfBits (n : ℕ)
     (B : Module.Basis (Fin (llpyT n)) (ZMod 2) (llpyField n))
@@ -311,7 +306,7 @@ theorem dualBitCode_blockWeight_ge {n : ℕ} (hn : 1 ≤ n) {c : Fin (llpyWordBi
   | false :: rest => some (0, rest)
   | [] => none
 
-theorem parseUnaryStrict_nil : parseUnaryStrict [] = none := rfl
+theorem parseUnaryStrict_nil : parseUnaryStrict List.nil = none := rfl
 
 theorem parseUnaryStrict_false (rest : List Bool) :
     parseUnaryStrict (false :: rest) = some (0, rest) := rfl
@@ -381,7 +376,8 @@ theorem length_type1Query (n : ℕ) (v : List Bool) :
     | some (m, v) =>
       if hm : 1 ≤ m ∧ v.length = llpyWordBits m then
         if b m then
-          decide (llpyRelation m (H m) (fun k => v.getD k.1 false) (r m))
+          @decide (llpyRelation m (H m) (fun k => v.getD k.1 false) (r m))
+            (Classical.propDecidable _)
         else false
       else false
     | none => false
@@ -404,7 +400,8 @@ theorem llpyGlobalOracle_true (b : ℕ → Bool) (H : ∀ n, llpyHashType n) (r 
       | some (m, v) =>
         if _hm : 1 ≤ m ∧ v.length = llpyWordBits m then
           if b m then
-            decide (llpyRelation m (H m) (fun k => v.getD k.1 false) (r m))
+            @decide (llpyRelation m (H m) (fun k => v.getD k.1 false) (r m))
+              (Classical.propDecidable _)
           else false
         else false
       | none => false := rfl
@@ -427,7 +424,8 @@ theorem llpyGlobalOracle_type0 (b : ℕ → Bool) (H : ∀ n, llpyHashType n)
 theorem llpyGlobalOracle_type1 (b : ℕ → Bool) (H : ∀ n, llpyHashType n)
     (r : ∀ n, Fin n → Bool) {n : ℕ} (hn : 1 ≤ n) (v : Fin (llpyWordBits n) → Bool) :
     llpyGlobalOracle b H r (type1Query n (List.ofFn v)) =
-      if b n then decide (llpyRelation n (H n) v (r n)) else false := by
+      if b n then @decide (llpyRelation n (H n) v (r n)) (Classical.propDecidable _)
+      else false := by
   unfold llpyGlobalOracle type1Query
   dsimp only
   rw [parseUnaryStrict_replicate]
@@ -490,10 +488,15 @@ theorem llpyOracle_type0 {n : ℕ} (b : Bool) (H : llpyHashType n) (r : Fin n �
 theorem llpyOracle_type1 {n : ℕ} (hn : 1 ≤ n) (b : Bool) (H : llpyHashType n) (r : Fin n → Bool)
     (v : Fin (llpyWordBits n) → Bool) :
     llpyOracle n b H r (type1Query n (List.ofFn v)) =
-      if b then decide (llpyRelation n H v r) else false := by
+      if b then @decide (llpyRelation n H v r) (Classical.propDecidable _) else false := by
   unfold llpyOracle
-  rw [llpyGlobalOracle_type1 _ _ _ hn v]
-  simp
+  rw [llpyGlobalOracle_type1 _ _ _ hn v, ite_eq_left rfl]
+  cases b
+  · rfl
+  · have hH : (if h : n = n then h ▸ H else fun _ _ => false) = H := dite_eq_left rfl
+    have hr : (if h : n = n then h ▸ r else fun _ => false) = r := dite_eq_left rfl
+    exact (@decide_eq_decide _ _ (Classical.propDecidable _) (Classical.propDecidable _)).mpr
+      (by rw [hH, hr])
 
 /-- Full `[LLPY24]` distributional oracle `{(O_n^{b_n}[H_n, r_n], r_n)}_{n ≥ 1}` with uniform
 index string `r_n ∈ {0,1}^n`. -/

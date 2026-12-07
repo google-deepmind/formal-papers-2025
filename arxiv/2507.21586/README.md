@@ -1,5 +1,7 @@
 # Grassmann Cactus Variety and Socle Dimension (`arXiv:2507.21586`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Weronika Buczyńska, Jarosław Buczyński, and Maciej Gałązka**, *Grassmann cactus variety and socle dimension*, [`arXiv:2507.21586`](https://arxiv.org/abs/2507.21586) (dated September 8, 2025; published in *Bulletin of the Polish Academy of Sciences Mathematics* 73 (2025), 11–18, DOI [`10.4064/ba250729-24-8`](https://doi.org/10.4064/ba250729-24-8)).
 
 ## Scope
@@ -50,6 +52,6 @@ All formalizable theorem, lemma, and example statements in Weronika Buczyńska, 
 
 - **Title**: *Grassmann cactus variety and socle dimension*
 - **Authors**: Weronika Buczyńska, Jarosław Buczyński, Maciej Gałązka
-- **Source**: [`arXiv:2507.21586`](https://arxiv.org/abs/2507.21586) (version dated September 8, 2025; *Bulletin of the Polish Academy of Sciences Mathematics* 73 (2025), 11–18, DOI [`10.4064/ba250729-24-8`](https://doi.org/10.4064/ba250729-24-8))
+- **Source**: [`arXiv:2507.21586v2`](https://arxiv.org/abs/2507.21586) (version dated September 8, 2025; *Bulletin of the Polish Academy of Sciences Mathematics* 73 (2025), 11–18, DOI [`10.4064/ba250729-24-8`](https://doi.org/10.4064/ba250729-24-8))
 - **Copyright & License**: Original paper copyright (c) 2025 the author(s), distributed under the Creative Commons Attribution 4.0 International License ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), full legal code at <https://creativecommons.org/licenses/by/4.0/legalcode>), provided without warranties as set forth in the license legal code.
 - **Adaptation & Non-Endorsement**: This directory contains an AI-generated Lean 4 formalization adapting the mathematical statements and proofs of the source paper. No endorsement by the original authors is implied.

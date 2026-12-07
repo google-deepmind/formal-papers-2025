@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhenyu Wang, Molei Liu, Jing Lei, Francis
    Bach, Zijian Guo, "StablePCA: Distributionally Robust Learning of Shared Representations from
-   Multi-Source Data", arXiv:2505.00940 (v1), https://arxiv.org/abs/2505.00940. Original paper
+   Multi-Source Data", arXiv:2505.00940 (v3), https://arxiv.org/abs/2505.00940. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Probability.Independence.Basic
 import Mathlib.Probability.Moments.SubGaussian
 
 /-!
-# Sub-Gaussian Counterexamples and Re-Exported Counterexample Witnesses (`arXiv:2505.00940v1`)
+# Sub-Gaussian Counterexamples and Re-Exported Counterexample Witnesses (`arXiv:2505.00940v3`)
 
 This module provides self-contained counterexamples on canonical `Mathlib`, `TauCeti`, and
 `PaperLib` carriers, proved under standard Lean axioms, for the sub-Gaussian scaling

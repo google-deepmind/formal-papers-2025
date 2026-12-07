@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Loss Residual Estimates, Flow Lipschitz Stability, and Auxiliary Grönwall Lemmas
 
 Formalization of the smooth loss residual estimates, gradient-flow continuous dependence, and
-scalar auxiliary inequalities from Kumar & Haupt, `arXiv:2502.15952v1`.
+scalar auxiliary inequalities from Kumar & Haupt, `arXiv:2502.15952v3`.
 
 ## Main declarations
 

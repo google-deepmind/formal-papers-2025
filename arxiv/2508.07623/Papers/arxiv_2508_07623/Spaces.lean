@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhun Gou, Nan-Jing Huang, Jian-Hao Kang,
    Jen-Chih Yao, "Nash Equilibria of Noncooperative/Mixed Differential Games with Density
-   Constraints in Infinite Dimensions", arXiv:2508.07623 (v1), https://arxiv.org/abs/2508.07623.
+   Constraints in Infinite Dimensions", arXiv:2508.07623 (v2), https://arxiv.org/abs/2508.07623.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,43 +33,43 @@ constraints in infinite dimensions, formalized under standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.«arxiv-2508.07623».spatialMeasure`, `Papers.«arxiv-2508.07623».SpatialL2`,
-  `Papers.«arxiv-2508.07623».MarketL2`, `Papers.«arxiv-2508.07623».constL2`,
-  `Papers.«arxiv-2508.07623».vecConstL2`, `Papers.«arxiv-2508.07623».marketBasisConst`:
+- `Papers.arxiv_2508_07623.spatialMeasure`, `Papers.arxiv_2508_07623.SpatialL2`,
+  `Papers.arxiv_2508_07623.MarketL2`, `Papers.arxiv_2508_07623.constL2`,
+  `Papers.arxiv_2508_07623.vecConstL2`, `Papers.arxiv_2508_07623.marketBasisConst`:
   spatial Lebesgue measure on `[a, b]`, Hilbert spaces `L^2([a, b], ℝ)` and `L^2([a, b], ℝ)^n`,
   embedded constant functions, and coordinate constant vectors.
-- `Papers.«arxiv-2508.07623».admissibleDensitySet`, `Papers.«arxiv-2508.07623».admissibleMarketSet`,
-  `Papers.«arxiv-2508.07623».nonnegMarketCone`, `Papers.«arxiv-2508.07623».perturbedMarketSet`,
-  `Papers.«arxiv-2508.07623».marketProjection`:
+- `Papers.arxiv_2508_07623.admissibleDensitySet`, `Papers.arxiv_2508_07623.admissibleMarketSet`,
+  `Papers.arxiv_2508_07623.nonnegMarketCone`, `Papers.arxiv_2508_07623.perturbedMarketSet`,
+  `Papers.arxiv_2508_07623.marketProjection`:
   admissible density constraint sets, their nonemptiness, closedness, completeness, and convexity,
   and the Hilbert metric projection onto `U^n`.
-- `Papers.«arxiv-2508.07623».iccExtend`, `Papers.«arxiv-2508.07623».iccIntegral`,
-  `Papers.«arxiv-2508.07623».clm_iccIntegral_comm`,
-  `Papers.«arxiv-2508.07623».existsUnique_forward_volterra`:
+- `Papers.arxiv_2508_07623.iccExtend`, `Papers.arxiv_2508_07623.iccIntegral`,
+  `Papers.arxiv_2508_07623.clm_iccIntegral_comm`,
+  `Papers.arxiv_2508_07623.existsUnique_forward_volterra`:
   interval-integration API and Banach-space Volterra contraction existence and uniqueness on
   compact time intervals `[s, T]`.
-- `Papers.«arxiv-2508.07623».DifferentialGame`, `Papers.«arxiv-2508.07623».stateDriftCurve`,
-  `Papers.«arxiv-2508.07623».IsStateTrajectory`,
-  `Papers.«arxiv-2508.07623».existsUnique_stateTrajectory`,
-  `Papers.«arxiv-2508.07623».stateTrajectory`:
+- `Papers.arxiv_2508_07623.DifferentialGame`, `Papers.arxiv_2508_07623.stateDriftCurve`,
+  `Papers.arxiv_2508_07623.IsStateTrajectory`,
+  `Papers.arxiv_2508_07623.existsUnique_stateTrajectory`,
+  `Papers.arxiv_2508_07623.stateTrajectory`:
   linear-quadratic differential game data structure, forward demand differential equation
   solutions, equivalence of integral and differential forms, and unique existence.
 
 ## Source correspondence
 
-Anchored to `Gou-2025_Cournot_game.tex` (`arXiv:2508.07623v1`):
+Anchored to `Gou-2025_Cournot_game.tex` (`arXiv:2508.07623v2`):
 
-- Section 1 & Section 2 notations (`H`, `H^n`, `U`, `U^n`, `\overline{U}^n`, `\eqref{79}`):
+- Section 1 & Section 2 notations (`H`, `H^n`, `U`, `U^n`, `\overline{U}^n`, Eq. (26)):
   `spatialMeasure`, `SpatialL2`, `MarketL2`, `constL2`, `vecConstL2`, `marketBasisConst`,
   `admissibleDensitySet`, `admissibleMarketSet`, `nonnegMarketCone`, `perturbedMarketSet`,
   `marketProjection`.
-- Equation `\eqref{1}` and Lemma 2.1 (`\label{8}`):
+- Eq. (2) and Lemma 2.1:
   `iccExtend`, `iccIntegral`, `clm_iccIntegral_comm`, `DifferentialGame`, `stateDriftCurve`,
   `IsStateTrajectory`, `isStateTrajectory_iff_hasDerivWithinAt`, `existsUnique_forward_volterra`,
   `existsUnique_stateTrajectory`, `stateTrajectory`, `stateTrajectory_sub_eq`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set Filter Topology
 open scoped InnerProductSpace RealInnerProductSpace ENNReal NNReal
@@ -100,6 +100,7 @@ noncomputable abbrev MarketL2 (a b : ℝ) (n : ℕ) : Type :=
   PiLp 2 (fun _ : Fin n ↦ SpatialL2 a b)
 
 /-- Constant function `x ↦ c` embedded in `SpatialL2 a b`. -/
+@[expose]
 noncomputable def constL2 (a b c : ℝ) : SpatialL2 a b :=
   Lp.const 2 (spatialMeasure a b) c
 
@@ -184,6 +185,7 @@ theorem norm_constL2_sq {a b : ℝ} (hab : a ≤ b) (c : ℝ) :
   ring
 
 /-- Spatial-constant vector in `MarketL2 a b n` induced by `v : EuclideanSpace ℝ (Fin n)`. -/
+@[expose]
 noncomputable def vecConstL2 (a b : ℝ) {n : ℕ} (v : EuclideanSpace ℝ (Fin n)) : MarketL2 a b n :=
   WithLp.toLp 2 (fun i ↦ constL2 a b (v i))
 
@@ -235,6 +237,7 @@ theorem norm_vecConstL2_sq {a b : ℝ} (hab : a ≤ b) {n : ℕ} (v : EuclideanS
 
 /-- The `i`-th coordinate constant vector `e_i` in `MarketL2 a b n`, equal to `1` in coordinate
 `i` and `0` in all other coordinates. -/
+@[expose]
 noncomputable def marketBasisConst (a b : ℝ) (n : ℕ) (i : Fin n) : MarketL2 a b n :=
   WithLp.toLp 2 (Pi.single i (constL2 a b 1))
 
@@ -283,6 +286,7 @@ theorem nontrivial_marketL2 {a b : ℝ} (hab : a < b) {n : ℕ} [NeZero n] :
 /-! ### Section 2: Admissible Density Sets and Hilbert Projection -/
 
 /-- Admissible density set `U = {v ∈ H | ⟪v, 1⟫_H = 1 ∧ v(x) ≥ 0 a.e.}` in `SpatialL2 a b`. -/
+@[expose]
 def admissibleDensitySet (a b : ℝ) : Set (SpatialL2 a b) :=
   {v | ⟪v, constL2 a b 1⟫ = 1 ∧ ∀ᵐ x ∂spatialMeasure a b, 0 ≤ v x}
 
@@ -310,6 +314,7 @@ theorem admissibleDensitySet_ae_nonneg {a b : ℝ} {v : SpatialL2 a b}
   hv.2
 
 /-- Product admissible density set `U^n` in `MarketL2 a b n`. -/
+@[expose]
 def admissibleMarketSet (a b : ℝ) (n : ℕ) : Set (MarketL2 a b n) :=
   {u | ∀ i : Fin n, ⟪u, marketBasisConst a b n i⟫ = 1 ∧ ∀ᵐ x ∂spatialMeasure a b, 0 ≤ u i x}
 
@@ -335,6 +340,7 @@ theorem mem_admissibleMarketSet_iff {a b : ℝ} {n : ℕ} {u : MarketL2 a b n} :
   rw [inner_marketBasisConst, mem_admissibleDensitySet_iff]
 
 /-- Coordinatewise nonnegative cone `\overline{U}^n` in `MarketL2 a b n`. -/
+@[expose]
 def nonnegMarketCone (a b : ℝ) (n : ℕ) : Set (MarketL2 a b n) :=
   {v | ∀ i : Fin n, ∀ᵐ x ∂spatialMeasure a b, 0 ≤ v i x}
 
@@ -355,6 +361,7 @@ theorem admissibleMarketSet_subset_nonnegMarketCone (a b : ℝ) (n : ℕ) :
 
 /-- Perturbed admissible density set `U_ε^n` in `MarketL2 a b n` with integral target `1 + ε₁` and
 coordinatewise lower bounds `ε₂ i`. -/
+@[expose]
 def perturbedMarketSet (a b : ℝ) {n : ℕ} (ε₁ : ℝ) (ε₂ : EuclideanSpace ℝ (Fin n)) :
     Set (MarketL2 a b n) :=
   {v | ∀ i : Fin n, ⟪v, marketBasisConst a b n i⟫ = 1 + ε₁ ∧
@@ -576,6 +583,7 @@ theorem nonempty_perturbedMarketSet_iff {a b : ℝ} (hab : a < b) {n : ℕ} (ε�
       exact constL2_mono ((le_div_iff₀' hsub).mpr (hle i))
 
 /-- Hilbert metric projection operator `P_{U^n}` onto `admissibleMarketSet a b n` when `a < b`. -/
+@[expose]
 noncomputable def marketProjection {a b : ℝ} (hab : a < b) (n : ℕ) :
     MarketL2 a b n → MarketL2 a b n :=
   GameTheory.hilbertProjection (admissibleMarketSet a b n)
@@ -631,6 +639,7 @@ section IccExtend
 variable {s T : ℝ} {E : Type*} [TopologicalSpace E]
 
 /-- Continuous extension of `g : C(Icc s T, E)` to all of `ℝ` by clamping via `Set.projIcc`. -/
+@[expose]
 noncomputable def iccExtend (hsT : s ≤ T) (g : C(Icc s T, E)) : ℝ → E :=
   fun τ ↦ g (projIcc s T hsT τ)
 
@@ -671,6 +680,7 @@ section NormedSpace
 variable [NormedSpace ℝ E]
 
 /-- Bochner interval integral `∫ τ in t₁..t₂, g(projIcc τ)` for `g : C(Icc s T, E)`. -/
+@[expose]
 noncomputable def iccIntegral (hsT : s ≤ T) (g : C(Icc s T, E)) (t₁ t₂ : ℝ) : E :=
   ∫ τ in t₁..t₂, iccExtend hsT g τ
 
@@ -870,6 +880,7 @@ structure DifferentialGame (a b s T : ℝ) (n : ℕ) where
   terminalPayoff : Fin n → (SpatialL2 a b →L[ℝ] SpatialL2 a b)
 
 /-- Continuous demand velocity curve `τ ↦ A_i(τ) X(τ) + ∑_j B_{ij}(τ) u_j + f_i(τ)` on `Icc s T`. -/
+@[expose]
 noncomputable def stateDriftCurve {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n)
     (u : MarketL2 a b n) (i : Fin n) (X : C(Icc s T, SpatialL2 a b)) :
     C(Icc s T, SpatialL2 a b) :=
@@ -898,6 +909,7 @@ theorem stateDriftCurve_apply {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a 
 
 /-- Integral-form solution predicate for the controlled demand equation in market `i`:
 `X(t) = ξ_i + ∫_s^t (A_i(τ) X(τ) + ∑_j B_{ij}(τ) u_j + f_i(τ)) dτ` for all `t ∈ [s, T]`. -/
+@[expose]
 def IsStateTrajectory {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n) (hsT : s ≤ T)
     (u : MarketL2 a b n) (i : Fin n) (X : C(Icc s T, SpatialL2 a b)) : Prop :=
   ∀ t : Icc s T, X t = G.initDemand i + iccIntegral hsT (stateDriftCurve G u i X) s t
@@ -1133,6 +1145,7 @@ theorem existsUnique_stateTrajectory {a b s T : ℝ} {n : ℕ} (G : Differential
 
 /-- Canonical demand trajectory `X_i ∈ C([s, T], H)` solving the forward state equation in market
 `i` under control `u`. -/
+@[expose]
 noncomputable def stateTrajectory {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n)
     (hsT : s ≤ T) (u : MarketL2 a b n) (i : Fin n) : C(Icc s T, SpatialL2 a b) :=
   (existsUnique_stateTrajectory G hsT u i).choose

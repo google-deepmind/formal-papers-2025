@@ -1,5 +1,7 @@
 # Variably Scaled Kernels for the Regularized Solution of the Parametric Fourier Imaging Problem
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, propositions, theorems, and corollaries in
 Anna Volpara, Alessandro Lupoli, and Emma Perracchione, *Variably Scaled Kernels for the regularized
 solution of the parametric Fourier imaging problem* (`arXiv:2505.14060`), verified under standard
@@ -77,6 +79,25 @@ Lean 4.
   $|\tau|$ and $|1 - \tau|$) and the exact un-absoluted form `landweber_parameter_stability_bound`
   for $0 \le \tau \le 1$ (covering the paper's numerical setting $\tau = 0.2$ in Section 3.1).
 
+### 5. Real-Valued Iterates in Proposition 2.4 (`ArXive.tex:178, 358, 371-376, 488`)
+
+- **Source location**: Section 2 (`sec:intro`, `ArXive.tex:178`) and Section 2.3 (`Landweber`,
+  `ArXive.tex:358, 371-376, 411-418`).
+- **Note**: While `ArXive.tex:178, 358, 488` assumes real-valued target images,
+  `ArXive.tex:371-376` defines $(\mathcal{P}_+ f)(x) = 0$ if $\Re(f(x)) < 0$ and $f(x)$ otherwise
+  on $\mathbb{C}$-valued iterates. On genuinely complex-valued iterates, $\mathcal{P}_+$ is
+  discontinuous along $\Re(z) = 0$ whenever $\Im(z) \ne 0$ and fails to be non-expansive
+  (for instance, at $k = 0$, $\tau = 1$, $D = [-2, 2]$, taking
+  $\bar{f}_{\mathrm{nb},1} = (-1/10 + i)\,\mathrm{sinc}^2$ and
+  $\bar{f}_{\mathrm{nb},2} = (1/10 + i)\,\mathrm{sinc}^2$ gives
+  $\|\mathcal{P}_+ \bar{f}_{\mathrm{nb},2} - \mathcal{P}_+ \bar{f}_{\mathrm{nb},1}\|_{L^2} =
+  \sqrt{1.01}\,\|\mathrm{sinc}^2\|_{L^2} > 0.2\,\|\mathrm{sinc}^2\|_{L^2} =
+  \|\bar{f}_{\mathrm{nb},2} - \bar{f}_{\mathrm{nb},1}\|_{L^2}$).
+- **Formalization**: `landweber_parameter_stability_bound` and
+  `landweber_parameter_stability_bound_abs` carry explicit almost-everywhere realness hypotheses
+  `hReal₁` and `hReal₂` encoding the real-valued setting required for 1-Lipschitz non-expansiveness
+  of $\mathcal{P}_+$ (`norm_posProjLp_sub_le_of_real`).
+
 ## Source & Attribution
 
 - **Title**: *Variably Scaled Kernels for the regularized solution of the parametric Fourier imaging problem*
@@ -89,12 +110,13 @@ Lean 4.
 
 ## Module Structure
 
-All declarations live in `namespace Papers.arxiv_2505_14060` and are re-exported by
-`Papers/arxiv_2505_14060.lean`:
+All declarations live in `namespace Papers.arxiv_2505_14060` across the modules under
+`Papers/arxiv_2505_14060/`:
 
 - `Papers/arxiv_2505_14060/VSKInterpolation.lean` — Section 2.1 (`sec:error`):
-  - `vskKernelMatrix`, `vskCoeffs`, `vskInterpolant`, `vskInterp`, `radialKernel`, and nodal
-    interpolation theorems (`vskInterp_node`, `vskInterp_node_of_posDef`).
+  - `vskKernelMatrix`, `vskCoeffs`, `vskInterpolant`, `vskInterp`, `radialKernel`,
+    `radialKernelL2`, and nodal interpolation theorems (`vskInterp_node`,
+    `vskInterp_node_of_posDef`).
   - `vskCardinalBasis` and `vskLebesgueFunction`, proving the VSK Lebesgue error bound
     `abs_sub_vskInterp_le` (Equations `(3)`–`(4)`).
   - `vskExtendRaw`, `vskExtend`, `indicatorLp`, and the $L^2$ Fourier stability estimates

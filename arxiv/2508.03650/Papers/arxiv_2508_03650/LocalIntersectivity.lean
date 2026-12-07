@@ -94,7 +94,7 @@ Corresponds to `arXiv:2508.03650` (`ForbiddenDifferencesPaper4.tex`):
    between local intersectivity and `d_X(m) = 0` for all `m`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_03650
 
@@ -107,7 +107,7 @@ def IsLocallyIntersective (X : Set ℤ) : Prop :=
 
 /-- Definitional unfolding of `IsLocallyIntersective`. -/
 theorem isLocallyIntersective_def (X : Set ℤ) :
-    IsLocallyIntersective X = (∀ m : ℕ, 0 < m → ∃ z ∈ X, z ≠ 0 ∧ (m : ℤ) ∣ z) :=
+    IsLocallyIntersective X = (∀ m : ℕ, 0 < m → ∃ z ∈ X, z ≠ 0 ∧ (m : ℤ) ∣ z) := by
   rfl
 
 /-- Elementwise characterization of `IsLocallyIntersective`. -/
@@ -312,7 +312,7 @@ def irrationalBeattySet (α : ℝ) : Set ℕ :=
 /-- Definitional unfolding of `irrationalBeattySet`. -/
 theorem irrationalBeattySet_def (α : ℝ) :
     irrationalBeattySet α =
-      {m : ℕ | 0 < m ∧ ∃ n : ℕ, 0 < n ∧ m = Int.toNat ⌊(n : ℝ) * α⌋} :=
+      {m : ℕ | 0 < m ∧ ∃ n : ℕ, 0 < n ∧ m = Int.toNat ⌊(n : ℝ) * α⌋} := by
   rfl
 
 /-- Membership characterization for `irrationalBeattySet`. -/
@@ -327,7 +327,7 @@ def irrationalTargetSet (α : ℝ) : Set ℤ :=
 /-- Definitional unfolding of `irrationalTargetSet`. -/
 theorem irrationalTargetSet_def (α : ℝ) :
     irrationalTargetSet α =
-      {z : ℤ | 0 < z ∧ ∃ k : ℕ, 0 < k ∧ |(z : ℝ) - ((k : ℝ) + 1 / 2) * α| < 1} :=
+      {z : ℤ | 0 < z ∧ ∃ k : ℕ, 0 < k ∧ |(z : ℝ) - ((k : ℝ) + 1 / 2) * α| < 1} := by
   rfl
 
 /-- Membership characterization for `irrationalTargetSet`. -/
@@ -714,7 +714,7 @@ def factorialDiffSet : Set ℤ :=
 
 /-- Definitional unfolding of `factorialDiffSet`. -/
 theorem factorialDiffSet_def :
-    factorialDiffSet = {z : ℤ | ∃ n : ℕ, 0 < n ∧ z = (n.factorial : ℤ)} :=
+    factorialDiffSet = {z : ℤ | ∃ n : ℕ, 0 < n ∧ z = (n.factorial : ℤ)} := by
   rfl
 
 /-- Membership characterization for `factorialDiffSet`. -/
@@ -740,7 +740,7 @@ def modClassImage (X : Set ℤ) (m : ℕ) : Set (ZMod m) :=
 
 /-- Definitional unfolding of `modClassImage`. -/
 theorem modClassImage_def (X : Set ℤ) (m : ℕ) :
-    modClassImage X m = ((↑) : ℤ → ZMod m) '' X :=
+    modClassImage X m = ((↑) : ℤ → ZMod m) '' X := by
   rfl
 
 /-- Elementwise membership characterization for `modClassImage`. -/
@@ -758,7 +758,7 @@ noncomputable def localAvoidanceMax (X : Set ℤ) (m : ℕ) : ℕ :=
 theorem localAvoidanceMax_def (X : Set ℤ) (m : ℕ) :
     localAvoidanceMax X m =
       sSup {k : ℕ | ∃ A : Finset (ZMod m),
-        (∀ a ∈ A, ∀ b ∈ A, a - b ∉ modClassImage X m) ∧ A.card = k} :=
+        (∀ a ∈ A, ∀ b ∈ A, a - b ∉ modClassImage X m) ∧ A.card = k} := by
   rfl
 
 private lemma localAvoidanceMax_set_nonempty (X : Set ℤ) (m : ℕ) :
@@ -902,7 +902,7 @@ def modClassImageNonzero (X : Set ℤ) (m : ℕ) : Set (ZMod m) :=
 
 /-- Definitional unfolding of `modClassImageNonzero`. -/
 theorem modClassImageNonzero_def (X : Set ℤ) (m : ℕ) :
-    modClassImageNonzero X m = ((↑) : ℤ → ZMod m) '' (X \ {0}) :=
+    modClassImageNonzero X m = ((↑) : ℤ → ZMod m) '' (X \ {0}) := by
   rfl
 
 /-- Elementwise membership characterization for `modClassImageNonzero`. -/
@@ -925,7 +925,7 @@ noncomputable def localAvoidanceMaxRepaired (X : Set ℤ) (m : ℕ) : ℕ :=
 theorem localAvoidanceMaxRepaired_def (X : Set ℤ) (m : ℕ) :
     localAvoidanceMaxRepaired X m =
       sSup {k : ℕ | ∃ A : Finset (ZMod m),
-        (∀ a ∈ A, ∀ b ∈ A, a - b ∉ modClassImageNonzero X m) ∧ A.card = k} :=
+        (∀ a ∈ A, ∀ b ∈ A, a - b ∉ modClassImageNonzero X m) ∧ A.card = k} := by
   rfl
 
 private lemma localAvoidanceMaxRepaired_eq_sdiff_zero (X : Set ℤ) (m : ℕ) :
@@ -1003,7 +1003,7 @@ def polyImageInt (h : Polynomial ℤ) : Set ℤ :=
 
 /-- Definitional unfolding of `polyImageInt`. -/
 theorem polyImageInt_def (h : Polynomial ℤ) :
-    polyImageInt h = Set.range (fun n : ℤ ↦ h.eval n) :=
+    polyImageInt h = Set.range (fun n : ℤ ↦ h.eval n) := by
   rfl
 
 /-- Elementwise membership characterization for `polyImageInt`. -/
@@ -1017,7 +1017,7 @@ def polyImagePrime (h : Polynomial ℤ) : Set ℤ :=
 
 /-- Definitional unfolding of `polyImagePrime`. -/
 theorem polyImagePrime_def (h : Polynomial ℤ) :
-    polyImagePrime h = {z : ℤ | ∃ p : ℕ, p.Prime ∧ z = h.eval (p : ℤ)} :=
+    polyImagePrime h = {z : ℤ | ∃ p : ℕ, p.Prime ∧ z = h.eval (p : ℤ)} := by
   rfl
 
 /-- Elementwise membership characterization for `polyImagePrime`. -/
@@ -1035,7 +1035,7 @@ def LocalAvoidanceConjectureUnguarded : Prop :=
 theorem localAvoidanceConjectureUnguarded_def :
     LocalAvoidanceConjectureUnguarded =
       (∀ h : Polynomial ℤ, h ≠ 0 → ∀ X ∈ ({polyImageInt h, polyImagePrime h} : Set (Set ℤ)),
-        intersectivityMeasure X = ⨆ m : ℕ+, (localAvoidanceMax X m : ℝ) / (m : ℝ)) :=
+        intersectivityMeasure X = ⨆ m : ℕ+, (localAvoidanceMax X m : ℝ) / (m : ℝ)) := by
   rfl
 
 /-- Repaired local avoidance conjecture using `localAvoidanceMaxRepaired` (excluding `0` before
@@ -1048,7 +1048,7 @@ def LocalAvoidanceConjecture : Prop :=
 theorem localAvoidanceConjecture_def :
     LocalAvoidanceConjecture =
       (∀ h : Polynomial ℤ, h ≠ 0 → ∀ X ∈ ({polyImageInt h, polyImagePrime h} : Set (Set ℤ)),
-        intersectivityMeasure X = ⨆ m : ℕ+, (localAvoidanceMaxRepaired X m : ℝ) / (m : ℝ)) :=
+        intersectivityMeasure X = ⨆ m : ℕ+, (localAvoidanceMaxRepaired X m : ℝ) / (m : ℝ)) := by
   rfl
 
 /-- For `h(x) = x - 2` and `X = h(ℙ) = ℙ - 2`, `0 ∈ X` forces `localAvoidanceMax X m = 0` for

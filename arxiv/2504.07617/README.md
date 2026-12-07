@@ -1,5 +1,7 @@
 # Möbius Transformation and the Integral Representation of Endofunctions
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Tomohiro Hayashi and Shigeru Yamagami, *"Möbius transformation and the integral representation of endofunctions"* (`arXiv:2504.07617`), compiled from `endofunction.tex` (lines 1–1347 up to `\end{document}`). All declarations are placed in `namespace Papers.arxiv_2504_07617` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Module Map

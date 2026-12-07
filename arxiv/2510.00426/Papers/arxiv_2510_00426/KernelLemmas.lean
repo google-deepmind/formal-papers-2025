@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jingliang Du, Hua Wang, "Homogeneous
    fractional integral operators on weighted Lebesgue, Morrey and Campanato spaces",
-   arXiv:2510.00426, https://arxiv.org/abs/2510.00426. Original paper copyright (c) 2025 the
+   arXiv:2510.00426v1, https://arxiv.org/abs/2510.00426. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -47,12 +47,13 @@ $\Omega(x - y) / |x - y|^{n - \alpha}$ on $\mathbb{R}^n$.
 
 ## Source correspondence
 
-* `Yang2.tex`, Section 3:
+* Section 3, Lemma 3.1 (`Yang2.tex:268--274`):
   `eLpNorm_div_rpow_ball_eq`, `exists_eLpNorm_div_rpow_ball_le`, and
   `exists_setLIntegral_div_rpow_ball_rpow_le`.
-* `Yang2.tex`, Section 3:
+* Section 3, Lemma 3.2 (`Yang2.tex:297--308`):
   `exists_eLpNorm_kernel_sub_annulus_le` and `exists_setLIntegral_kernel_sub_annulus_rpow_le`.
-* `Yang2.tex`, Section 3: `exists_eLpNorm_kernel_sub_center_dyadicAnnulus_le` and
+* Section 3, Lemma 3.3 (`Yang2.tex:311--325`):
+  `exists_eLpNorm_kernel_sub_center_dyadicAnnulus_le` and
   `exists_eLpNorm_kernel_sub_dyadicAnnulus_le`.
 
 ## Formalization Notes
@@ -60,7 +61,7 @@ $\Omega(x - y) / |x - y|^{n - \alpha}$ on $\mathbb{R}^n$.
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set
 open scoped ENNReal NNReal Pointwise Topology RealInnerProductSpace

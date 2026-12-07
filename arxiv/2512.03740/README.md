@@ -1,5 +1,7 @@
 # Quantum Max Cut for Complete Tripartite Graphs (`arXiv:2512.03740v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The following discrepancies were found between the compiled preprint `swaps2.tex` (`arXiv:2512.03740v1`) and the verified Lean 4 formalization. Each discrepancy is accompanied by a compiling Lean counterexample on the exact mathematical objects under all standing assumptions of the paper.

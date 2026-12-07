@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sungwoo Jeong, Alex Townsend, Christopher
-   Wang, "Convergence of pivoted Cholesky for Lipschitz kernels", arXiv:2509.13582 (v1),
+   Wang, "Convergence of pivoted Cholesky for Lipschitz kernels", arXiv:2509.13582 (v3),
    https://arxiv.org/abs/2509.13582. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Quadratic Fill-Distance Convergence for Pivoted Cholesky on Smooth Kernels
 
 Formalization of Section 5 of Jeong, Townsend, and Wang
-(`arXiv:2509.13582v1`):
+(`arXiv:2509.13582v3`):
 
 1. **Coordinate partial derivatives and smooth diagonal kernel regularity (`partialCoord`,
    `partialFirst`, `partialSecond`, `IsSmoothDiagonalKernel`, `main.tex:431-450`)**:
@@ -60,7 +60,7 @@ after one Cholesky step at pivot $z_0 \in \Omega$,
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2509.13582v1`), Section 5:
+`main.tex` (`arXiv:2509.13582v3`), Section 5:
 * Coordinate partial derivatives (`main.tex:431`): `partialCoord`, `partialFirst`, `partialSecond`.
 * Lemma 5.1: `IsSmoothDiagonalKernel`,
   `partialCoord_choleskyResidual_one_diag_abs_le`.

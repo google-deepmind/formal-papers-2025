@@ -24,7 +24,7 @@ Asymptotic natural density theorems for divisor-sum ratios and near superperfect
 with properties, concrete benchmarks, and density-zero theorems for Type II near and deficient
 superperfect numbers, $k$-near superperfect numbers, and $a$-$b$ hybrid superperfect sets $S_{a,b}$
 from Satvik Beri and Joshua Zelinsky, *On near superperfect numbers, the Goormaghtigh conjecture,
-and Mertens' theorem* (`arXiv:2505.08160v1`).
+and Mertens' theorem* (`arXiv:2505.08160v2`).
 
 ## Main declarations
 
@@ -60,9 +60,8 @@ and Mertens' theorem* (`arXiv:2505.08160v1`).
 
 ## Source correspondence
 
-`arXiv:2505.08160v1` (`main.tex`):
-- Section 2 (Lemmas 15–16, `\label{Arb large h(sigma(n)) on set of density 1}`, lines 255–263;
-  Proposition 17, `\label{density zero}`, lines 267–270):
+`arXiv:2505.08160v2` (`main.tex`):
+- Section 2 (Lemmas 15–16, lines 255–263; Proposition 17, lines 267–270):
   `hasAsymptoticDensity_exists_prime_isExactDivisor_mod_neg_one`,
   `hasAsymptoticDensity_factorial_dvd_sigma`,
   `hasAsymptoticDensity_sigma_sigma_gt_mul_sigma`,
@@ -76,7 +75,7 @@ and Mertens' theorem* (`arXiv:2505.08160v1`).
   `isTypeIINearSuperperfect_of_mem_initial_finset`,
   `isTypeIIDeficientSuperperfect_one`,
   `isTypeIIDeficientSuperperfect_of_mem_initial_finset`.
-- Section 4 (Proposition 30, `\label{stronger density zero claim}`, lines 391–408):
+- Section 4 (Proposition 30, lines 391–408):
   `hasAsymptoticDensity_exists_int_dvd_sigma_zero`,
   `hasAsymptoticDensity_isTypeIINearSuperperfect_zero`,
   `hasAsymptoticDensity_isTypeIIDeficientSuperperfect_zero`,
@@ -97,7 +96,7 @@ and Mertens' theorem* (`arXiv:2505.08160v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_08160
 

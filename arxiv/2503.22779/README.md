@@ -1,12 +1,14 @@
 # Policy Optimization and Multi-Agent Reinforcement Learning for Mean-Variance Team Stochastic Games
 
-Lean 4 formalization of Junkai Hu and Li Xia, *"Policy Optimization and Multi-agent Reinforcement Learning for Mean-variance Team Stochastic Games"*, `arXiv:2503.22779v1` (https://arxiv.org/abs/2503.22779).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Junkai Hu and Li Xia, *"Policy Optimization and Multi-agent Reinforcement Learning for Mean-variance Team Stochastic Games"*, `arXiv:2503.22779v3` (https://arxiv.org/abs/2503.22779).
 
 ## Scope
 
-All compiled mathematical definitions, lemmas, propositions, theorems, corollaries, tabular optimization algorithms, and structural multiple-microgrid energy-management results in `main.tex` (`arXiv:2503.22779v1`) are formalized inside `namespace Papers.arxiv_2503_22779` and proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `megatheorem`s, custom axioms, or unproved conjecture/preprint hypotheses. In particular, the cited average-reward trust-region inequality (Lemma 3, citing Zhang et al., 2021) is proved from scratch from unichain fundamental-matrix and Kemeny-constant identities. Empirical neural-network training curves, MLP architecture choices, and hyperparameter tables in Subsection 4.3 (Algorithm 3 sample-based implementation), Section 5, and Appendix C.2 are numerical illustrations outside the mathematical theorem scope.
+All compiled mathematical definitions, lemmas, propositions, theorems, corollaries, tabular optimization algorithms, and structural multiple-microgrid energy-management results in `main.tex` (`arXiv:2503.22779v3`) are formalized inside `namespace Papers.arxiv_2503_22779` and proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `megatheorem`s, custom axioms, or unproved conjecture/preprint hypotheses. In particular, the cited average-reward trust-region inequality (Lemma 3, citing Zhang et al., 2021) is proved from scratch from unichain fundamental-matrix and Kemeny-constant identities. Empirical neural-network training curves, MLP architecture choices, and hyperparameter tables in Subsection 4.3 (Algorithm 3 sample-based implementation), Section 5, and Appendix C.2 are numerical illustrations outside the mathematical theorem scope.
 
-Three mathematical discrepancies in `arXiv:2503.22779v1` (the constant shift $J^{\bm{\mu}}\bm{e}$ in Equation (7), simultaneous multi-agent tie combinations in Corollary 3 when $\mathcal{D}^{\tilde{\bm{\mu}}} \neq \emptyset$, and storage-state reducibility under deterministic zero discharge in Section 5.1) are documented with compiling genuine-carrier counterexamples and sharp amended theorems in `## Formalization Notes`.
+Three mathematical discrepancies in `arXiv:2503.22779v3` (the constant shift $J^{\bm{\mu}}\bm{e}$ in Equation (7), simultaneous multi-agent tie combinations in Corollary 3 when $\mathcal{D}^{\tilde{\bm{\mu}}} \neq \emptyset$, and storage-state reducibility under deterministic zero discharge in Section 5.1) are documented with compiling genuine-carrier counterexamples and sharp amended theorems in `## Formalization Notes`.
 
 ## Module Map
 
@@ -22,12 +24,12 @@ Three mathematical discrepancies in `arXiv:2503.22779v1` (the constant shift $J^
 
 ## Formalization Notes
 
-Source: Junkai Hu and Li Xia, *"Policy Optimization and Multi-agent Reinforcement Learning for Mean-variance Team Stochastic Games"*, `arXiv:2503.22779v1` (`main.tex`).
+Source: Junkai Hu and Li Xia, *"Policy Optimization and Multi-agent Reinforcement Learning for Mean-variance Team Stochastic Games"*, `arXiv:2503.22779v3` (`main.tex`).
 
 ### 1. Constant Shift in the Fundamental-Matrix Value Formula (Section 2, Equation (7))
 
 - **Location**: Section 2, Equation (7) (`\label{eq:fund_matrix}`, `main.tex:198–200`).
-- **Statement in `arXiv:2503.22779v1`**: Defines $V_f^{\bm{\mu}}(s) := \mathbb{E}_{\bm{\mu}}\bigl[\sum_{t=0}^\infty (f^{\bm{\mu}}(s_t, \bm{a}_t) - J^{\bm{\mu}}) \mid s_0 = s\bigr]$ (`main.tex:176–177`), and subsequently writes
+- **Statement in `arXiv:2503.22779v3`**: Defines $V_f^{\bm{\mu}}(s) := \mathbb{E}_{\bm{\mu}}\bigl[\sum_{t=0}^\infty (f^{\bm{\mu}}(s_t, \bm{a}_t) - J^{\bm{\mu}}) \mid s_0 = s\bigr]$ (`main.tex:176–177`), and subsequently writes
   $$\bm{V}_f^{\bm{\mu}} = (\bm{I} - \bm{P}^{\bm{\mu}} + \bm{e}\bm{\pi}^{\bm{\mu}})^{-1}\bm{f}^{\bm{\mu}}.$$
 - **Analysis**: For any unichain stochastic matrix $\bm{P}^{\bm{\mu}}$ with stationary row vector $\bm{\pi}^{\bm{\mu}}$, Kemeny's fundamental matrix $\bm{Z}^{\bm{\mu}} = (\bm{I} - \bm{P}^{\bm{\mu}} + \bm{e}\bm{\pi}^{\bm{\mu}})^{-1}$ satisfies $\bm{Z}^{\bm{\mu}} = \bm{D}^{\bm{\mu}} + \bm{e}\bm{\pi}^{\bm{\mu}}$, where $\bm{D}^{\bm{\mu}}$ is the mean-zero deviation matrix defining the bias vector $\bm{V}_f^{\bm{\mu}} = \bm{D}^{\bm{\mu}}\bm{f}^{\bm{\mu}}$. Because $\bm{\pi}^{\bm{\mu}}\bm{f}^{\bm{\mu}} = J^{\bm{\mu}}$, multiplying $\bm{Z}^{\bm{\mu}}$ by $\bm{f}^{\bm{\mu}}$ yields $\bm{Z}^{\bm{\mu}}\bm{f}^{\bm{\mu}} = \bm{V}_f^{\bm{\mu}} + J^{\bm{\mu}}\bm{e}$, which differs from $\bm{V}_f^{\bm{\mu}}$ whenever $J^{\bm{\mu}} \neq 0$ (though $A_f^{\bm{\mu}}(s, \bm{a}) = Q_f^{\bm{\mu}}(s, \bm{a}) - V_f^{\bm{\mu}}(s)$ is invariant under constant shifts).
 - **Lean counterexample and repair** (`Papers/arxiv_2503_22779/Model.lean`):
@@ -37,7 +39,7 @@ Source: Junkai Hu and Li Xia, *"Policy Optimization and Multi-agent Reinforcemen
 ### 2. Simultaneous Multi-Agent Tie Deviations in Corollary 3 (Section 3.3)
 
 - **Location**: Section 3.3, Corollary 3 (`\label{corollary:local optimal}`, `main.tex:430–434`), referencing Theorem 4 (`\label{threm:pruned_space}`, `main.tex:396–403`).
-- **Statement in `arXiv:2503.22779v1`**: Asserts that for the deterministic joint policy $\tilde{\bm{\mu}}$ returned by Algorithm 2, there exists $\bar{\delta} \in (0, 1]$ such that for all $\delta \in (0, \bar{\delta}]$ and all $\bm{\mu} \in \widetilde{\mathcal{D}} = \mathcal{D} \setminus \mathcal{D}^{\tilde{\bm{\mu}}}$, $J(\tilde{\bm{\mu}}) > J(\delta_{\tilde{\bm{\mu}}}^{\bm{\mu}})$.
+- **Statement in `arXiv:2503.22779v3`**: Asserts that for the deterministic joint policy $\tilde{\bm{\mu}}$ returned by Algorithm 2, there exists $\bar{\delta} \in (0, 1]$ such that for all $\delta \in (0, \bar{\delta}]$ and all $\bm{\mu} \in \widetilde{\mathcal{D}} = \mathcal{D} \setminus \mathcal{D}^{\tilde{\bm{\mu}}}$, $J(\tilde{\bm{\mu}}) > J(\delta_{\tilde{\bm{\mu}}}^{\bm{\mu}})$.
 - **Analysis**: Theorem 4 defines $\mathcal{D}^{\tilde{\bm{\mu}}} := \{(\mu_i, \tilde{\bm{\mu}}_{-i}) : \mu_i \in \mathcal{D}_i^{\tilde{\bm{\mu}}}, i \in \mathcal{N}\}$, which removes only *unilateral* deterministic tie deviations. When $N \ge 2$ and two or more agents simultaneously have tie policies $\mu_i \in \mathcal{D}_i^{\tilde{\bm{\mu}}}$, the joint deterministic policy $\bm{\mu} = (\mu_1, \dots, \mu_N)$ differs from $\tilde{\bm{\mu}}$ in multiple coordinates and therefore lies in $\widetilde{\mathcal{D}} = \mathcal{D} \setminus \mathcal{D}^{\tilde{\bm{\mu}}}$. Along the mixture from $\tilde{\bm{\mu}}$ toward $\bm{\mu}$, the first-order directional derivative vanishes while the quadratic variance-mean term $\beta(\eta^{\bm{\mu}'} - \eta^{\tilde{\bm{\mu}}})^2$ can be strictly positive for every $\delta \in (0, 1]$.
 - **Lean counterexample and repair** (`Papers/arxiv_2503_22779/PrunedOptimality.lean`):
   - Counterexample: `Papers.arxiv_2503_22779.corollary_local_optimal_counterexample` constructs a two-agent, two-state ergodic MV-TSG (`β = 1`, reward $2$ if both agents choose `true` and $1$ otherwise) where $\tilde{\bm{\mu}} = (\mathrm{false}, \mathrm{false})$ is a fixed point of Algorithm 2, $d_1 = (\mathrm{true}, \mathrm{true})$ belongs to $\widetilde{\mathcal{D}}$, and $J$ strictly increases from $1$ to $1 + \delta^4$ (decentralized `JointPolicy.prodMix`) and to $1 + \delta^2$ (centralized `TeamStochasticGame.mvPerfMix`) for every $\delta \in (0, 1]$.
@@ -46,7 +48,7 @@ Source: Junkai Hu and Li Xia, *"Policy Optimization and Multi-agent Reinforcemen
 ### 3. Reducibility Under Zero Storage Discharge in Scenario 1 (Section 5.1 & Appendix C.1)
 
 - **Location**: Section 5.1 (`\label{sec:exp_model based}`, `main.tex:679–690`) and Appendix C.1 (`\label{sec:app_setting_details}`, `main.tex:1004–1011`, Table 2 `\label{tab:action_c}`).
-- **Statement in `arXiv:2503.22779v1`**: Models storage evolution deterministically via $E_{i, t+1} = E_{i, t} - c_{i, t}$ with $c_{i, t} \in \{-2, -1, 0, 1, 2\}$ and evaluates the no-management baseline ($c_i \equiv 0, v_i \equiv 0$) alongside Assumption 1 (`\label{assum1}`, irreducibility of the induced Markov chain under every joint policy).
+- **Statement in `arXiv:2503.22779v3`**: Models storage evolution deterministically via $E_{i, t+1} = E_{i, t} - c_{i, t}$ with $c_{i, t} \in \{-2, -1, 0, 1, 2\}$ and evaluates the no-management baseline ($c_i \equiv 0, v_i \equiv 0$) alongside Assumption 1 (`\label{assum1}`, irreducibility of the induced Markov chain under every joint policy).
 - **Analysis**: Under the deterministic policy $c_i \equiv 0$, every storage state $E_i \in \{0, \dots, 5\}$ remains constant for all $t \ge 0$, partitioning the state space into $6^3$ closed communicating classes so uniform irreducibility over all joint policies does not hold on the unmodified transition kernel.
 - **Lean counterexample and repair** (`Papers/arxiv_2503_22779/Microgrid.lean`):
   - Reducibility proof: `Papers.arxiv_2503_22779.not_isErgodic_scenario1Game` proves $\neg\,\text{IsErgodic}$ for `scenario1Game`.
@@ -57,7 +59,7 @@ Source: Junkai Hu and Li Xia, *"Policy Optimization and Multi-agent Reinforcemen
 - **Title**: *Policy Optimization and Multi-agent Reinforcement Learning for Mean-variance Team Stochastic Games*
 - **Author(s)**: Junkai Hu, Li Xia
 - **Copyright**: Copyright © 2025 Junkai Hu, Li Xia (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.22779 (`arXiv:2503.22779v1`); arXiv cs.MA (2025)
+- **Source**: https://arxiv.org/abs/2503.22779 (`arXiv:2503.22779v3`); arXiv cs.MA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Patrick Jaillet, Jiashuo Jiang, Konstantina
    Mellou, Marco Molinaro, Chara Podimata, Zijie Zhou, "Online Scheduling for LLM Inference with
-   KV Cache Constraints", arXiv:2502.07115 (v1), https://arxiv.org/abs/2502.07115v1. Original
+   KV Cache Constraints", arXiv:2502.07115 (v5), https://arxiv.org/abs/2502.07115v5. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 Formalization of Algorithm 1 (`MC-SF`, `sec:stochastic`, `alg:1`), completion-time feasibility
 check equivalence (`predMemStep_le_iff_completion`), greedy longest feasible prefix selection
 (`mcsfSelectBatch`), full schedule construction (`mcsfSchedule`), and Algorithm 2 (`MC-Benchmark`,
-`app:num`, `alg:2`) from `arXiv:2502.07115v1` under standard Lean axioms.
+`app:num`, `alg:2`) from `arXiv:2502.07115v5` under standard Lean axioms.
 
 ## Formalization notes
 

@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes Subsection 5.1 (`main.tex:1502–1763`) of Yuga Kanaya and Kenjiro Takazawa, *On the
 Equivalence of the Graph-Structural and Optimization-Based Characterizations of Popular Matchings*
-(`arXiv:2508.00349v1`), under standard Lean axioms and without appealing to popularity:
+(`arXiv:2508.00349v2`), under standard Lean axioms and without appealing to popularity:
 
 1. **Alternating paths with `(+, +)` edges (`IsPlusPlusAltPath`, `CloserToU`, `CloserToV`,
    `uEven`, `uOdd`, `vEven`, `vOdd`)**: Family `𝒫` of `M`-alternating paths in `G_M^+` containing

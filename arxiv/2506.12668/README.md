@@ -1,21 +1,23 @@
 # SIC-Free Rate-Splitting Multiple Access: Constellation-Constrained Optimization and Application to Large-Scale Systems
 
-Formalization in Lean 4 of **Sibo Zhang, Bruno Clerckx, and David Vargas**, *SIC-Free Rate-Splitting Multiple Access: Constellation-Constrained Optimization and Application to Large-Scale Systems* (`arXiv:2506.12668v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of **Sibo Zhang, Bruno Clerckx, and David Vargas**, *SIC-Free Rate-Splitting Multiple Access: Constellation-Constrained Optimization and Application to Large-Scale Systems* (`arXiv:2506.12668v2`).
 
 ## Source & Attribution
 
 - **Title**: *SIC-Free Rate-Splitting Multiple Access: Constellation-Constrained Optimization and Application to Large-Scale Systems*
 - **Authors / Creators**: Sibo Zhang (Imperial College London & BBC Research and Development), Bruno Clerckx (Imperial College London), and David Vargas (BBC Research and Development)
 - **Copyright Notice**: Copyright © 2025 Sibo Zhang, Bruno Clerckx, and David Vargas, retained under the Creative Commons Attribution 4.0 International license
-- **Source e-Print**: [https://arxiv.org/abs/2506.12668](https://arxiv.org/abs/2506.12668) — formalized from staged version `arXiv:2506.12668v1` (`main.tex`)
+- **Source e-Print**: [https://arxiv.org/abs/2506.12668](https://arxiv.org/abs/2506.12668) — formalized from staged version `arXiv:2506.12668v2` (`main.tex`)
 - **Source Paper License**: **Creative Commons Attribution 4.0 International (CC BY 4.0)** ([https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/), legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: As set forth in Section 5 of the CC BY 4.0 legal code, the original work is provided "as-is" and "as-available", without representations or warranties of any kind.
-- **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2506_12668/`, the umbrella module `Papers/arxiv_2506_12668.lean`, and this `README.md` are an AI-generated mathematical formalization adapted from `arXiv:2506.12668v1`.
+- **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2506_12668/`, the umbrella module `Papers/arxiv_2506_12668.lean`, and this `README.md` are an AI-generated mathematical formalization adapted from `arXiv:2506.12668v2`.
 - **Non-Endorsement Notice**: Nothing in this formalization constitutes or implies endorsement by, or affiliation with, Sibo Zhang, Bruno Clerckx, David Vargas, Imperial College London, or BBC Research and Development.
 
 ## Mathematical Scope
 
-All mathematical definitions, propositions, lemmas, algorithms, and theorems across Sections II–VI and Appendices A–C of `arXiv:2506.12668v1` are formalized inside `namespace Papers.arxiv_2506_12668` on canonical `Mathlib` and `PaperLib` carriers (empirical Monte Carlo simulation plots in Section VI, Figures 2–8, and numerical FLOP estimates in Tables I–II are empirical illustrations of the formalized rate, optimization, and complexity theory):
+All mathematical definitions, propositions, lemmas, algorithms, and theorems across Sections II–VI and Appendices A–C of `arXiv:2506.12668v2` are formalized inside `namespace Papers.arxiv_2506_12668` on canonical `Mathlib` and `PaperLib` carriers (empirical Monte Carlo simulation plots in Section VI, Figures 2–8, and numerical FLOP estimates in Tables I–II are empirical illustrations of the formalized rate, optimization, and complexity theory):
 
 1. **Downlink RSMA System Model & Constellation-Constrained Entropy (Sections II & III-A)**:
    - Multi-antenna broadcast channel $y_k = \mathbf{h}_k^H \mathbf{x} + n_k$ with single-layer RSMA precoder $\mathbf{P} = [\mathbf{p}_{\mathrm{c}}, \mathbf{p}_1, \dots, \mathbf{p}_K]$ (`RSMAPrecoder`, with canonical Frobenius-isometric embedding into `EuclideanSpace ℂ (Fin nT × Option (Fin K))` and matrix view `RSMAPrecoder.toMatrix`), pre-SIC and post-SIC signal decompositions, SDMA specialization ($\|\mathbf{p}_{\mathrm{c}}\|^2 = 0$), and unit-power zero-mean constellation normalization (`IsNormalizedConstellation`, BPSK/QPSK witnesses, and expected transmit power $\mathbb{E}[\|\mathbf{P}\mathbf{s}\|^2] = \|\mathbf{P}\|_{\mathrm{F}}^2$).
@@ -32,7 +34,7 @@ All mathematical definitions, propositions, lemmas, algorithms, and theorems acr
 
 ## Module Structure
 
-| Paper Section (`arXiv:2506.12668v1`) | Lean Module | Key Declarations (`Papers.arxiv_2506_12668.*`) |
+| Paper Section (`arXiv:2506.12668v2`) | Lean Module | Key Declarations (`Papers.arxiv_2506_12668.*`) |
 | :--- | :--- | :--- |
 | Core carriers (Sections II–VI) | `Papers.arxiv_2506_12668.Defs` | `misoInner`, `vecNormSq`, `RSMAPrecoder`, `RSMAPrecoder.toEuclidean`, `piConstellation`, `privateEffSignal`, `jointEffSignal`, `IsFeasibleCommonAlloc`, `singleUserCommonAlloc`, `wsrObj`, `reducedWSRObj`, `mmfObj`, `UserGrouping`, `GroupedRSMAPrecoder`, `TransmissionMode` |
 | Sections II & III-A (lines 108–169) | `Papers.arxiv_2506_12668.SystemModel` | `rxSignal_eq_common_add_private`, `rxSignalAfterSIC_eq_private`, `rxSignal_eq_rxSignalAfterSIC_of_isSDMA`, `IsNormalizedConstellation`, `avg_txSignal_normSq_eq_frobNormSq`, `constellationCondEntropy_jensen_approx`, `constellationCondEntropy_eq_posterior`, `rsma_system_model_witness` |
@@ -45,21 +47,21 @@ All mathematical definitions, propositions, lemmas, algorithms, and theorems acr
 
 ## Formalization Notes
 
-All notes below refer specifically to the staged manuscript **`arXiv:2506.12668v1`** (`main.tex`). Each item is a minor, locally repairable typographical discrepancy in a displayed equation or prose exponent; in every case, a counterexample to the literal printed expression is proved under standard Lean axioms together with the sharp repaired statement and all downstream results.
+All notes below refer specifically to the staged manuscript **`arXiv:2506.12668v2`** (`main.tex`). Each item is a minor, locally repairable typographical discrepancy in a displayed equation or prose exponent; in every case, a counterexample to the literal printed expression is proved under standard Lean axioms together with the sharp repaired statement and all downstream results.
 
-1. **Section III-B, Eq. (18) (`main.tex:258-262`, `arXiv:2506.12668v1`) — Order of mutual-information terms in SIC vs. SIC-free rate difference**:
+1. **Section III-B, Eq. (18) (`main.tex:258-262`, `arXiv:2506.12668v2`) — Order of mutual-information terms in SIC vs. SIC-free rate difference**:
    - The display for $R_k^{\mathrm{SIC}} - R_k^{\mathrm{SIC\text{-}free}}$ prints $I(s_k; y_k) - I(s_k; y_k \mid s_{\mathrm{c}})$, swapping the two terms relative to Eqs. (12)–(13) ($R_{\mathrm{p}, k}^{\mathrm{SIC}} = I(s_k; y_k \mid s_{\mathrm{c}})$ and $R_{\mathrm{p}, k}^{\mathrm{SIC\text{-}free}} = I(s_k; y_k)$). Since conditioning on the independent common stream $s_{\mathrm{c}}$ cannot decrease mutual information, $R_k^{\mathrm{SIC}} - R_k^{\mathrm{SIC\text{-}free}} = I(s_k; y_k \mid s_{\mathrm{c}}) - I(s_k; y_k) \ge 0$, whereas the printed swapped difference is non-positive.
    - **Counterexample**: `Papers.arxiv_2506_12668.eq18_printed_order_counterexample` exhibits a 1-antenna, 1-user BPSK channel with strictly positive SIC gain $R_{\mathrm{p}, 0}^{\mathrm{SIC}} > R_{\mathrm{p}, 0}^{\mathrm{SIC\text{-}free}}$ (both exact and approximate), refuting the swapped order.
    - **Repair**: `Papers.arxiv_2506_12668.privateRateSICFree_le_privateRateSIC` and `Papers.arxiv_2506_12668.userRateSIC_sub_userRateSICFree` formalize the intended non-negative difference $R_k^{\mathrm{SIC}} - R_k^{\mathrm{SIC\text{-}free}} = R_{\mathrm{p}, k}^{\mathrm{SIC}} - R_{\mathrm{p}, k}^{\mathrm{SIC\text{-}free}} \ge 0$.
-2. **Section IV-A, Eq. (21) (`main.tex:307`, `arXiv:2506.12668v1`) — Weight subscript inside private-rate sum of $\mathcal{P}_2$**:
+2. **Section IV-A, Eq. (21) (`main.tex:307`, `arXiv:2506.12668v2`) — Weight subscript inside private-rate sum of $\mathcal{P}_2$**:
    - Problem $\mathcal{P}_2$ prints $u_{k'} R_{\mathrm{c}} + \sum_{k \in \mathcal{K}} u_{k'} R_{\mathrm{p}, k}$ with $u_{k'}$ inside the sum instead of user-specific weights $u_k$ as in $\mathcal{P}_1$ (Eq. (20)) and Eq. (24).
    - **Counterexample**: `Papers.arxiv_2506_12668.reducedWSR_uniform_weight_counterexample` exhibits two users with distinct weights where the printed sum disagrees with `wsrObj u Rp (singleUserCommonAlloc Rc 0)`.
    - **Repair**: `Papers.arxiv_2506_12668.reducedWSRObj` uses $u_{k'} R_{\mathrm{c}} + \sum_{k \in \mathcal{K}} u_k R_{\mathrm{p}, k}$, yielding the exact $\mathcal{P}_1 \leftrightarrow \mathcal{P}_2$ equivalence `Papers.arxiv_2506_12668.isWSROptimal_singleUserCommonAlloc_iff_isReducedWSROptimal`.
-3. **Section IV-B, Eq. (29) (`main.tex:446`, `arXiv:2506.12668v1`) — Sign of upper bound in log-sum-exp minimum approximation**:
+3. **Section IV-B, Eq. (29) (`main.tex:446`, `arXiv:2506.12668v2`) — Sign of upper bound in log-sum-exp minimum approximation**:
    - For $\gamma < 0$, Eq. (29) prints $0 \le \min_{1 \le i \le L} f_i - \frac{1}{\gamma} \log \sum_{i=1}^L \exp(\gamma f_i) \le \frac{1}{\gamma} \log L$. Because $\gamma < 0$ and $\log L > 0$ for $L \ge 2$, the printed upper bound $\frac{1}{\gamma} \log L$ is strictly negative while the gap is non-negative. Dividing $\log \sum_{i=1}^L \exp(\gamma f_i) \le \log L + \gamma \min_i f_i$ by $\gamma < 0$ reverses the inequality and gives $-\frac{1}{\gamma} \log L = \frac{1}{|\gamma|} \log L$.
    - **Counterexample**: `Papers.arxiv_2506_12668.lseMinApprox_printed_upper_bound_counterexample` refutes the printed upper bound at $L = 2$, $f = 0$, $\gamma = -1$.
    - **Repair**: `Papers.arxiv_2506_12668.lseMinApprox_gap_bounds` and `Papers.arxiv_2506_12668.pointwiseMin_sub_lseMinApprox_const` establish the sharp two-sided bounds $0 \le \min_i f_i - \frac{1}{\gamma} \log \sum_i \exp(\gamma f_i) \le -\frac{1}{\gamma} \log L$ and exact attainment on constant vectors.
-4. **Section V-C (`main.tex:644`, `arXiv:2506.12668v1`) — Pairwise summation exponent for 2-user groups**:
+4. **Section V-C (`main.tex:644`, `arXiv:2506.12668v2`) — Pairwise summation exponent for 2-user groups**:
    - For general $K$-user RSMA, Section V-C (`main.tex:642`) correctly states that double sums over $\mathcal{X}_{\mathcal{K}}$ and $\mathcal{X}_{\mathrm{c}} \times \mathcal{X}_{\mathcal{K}}$ have $|\mathcal{X}|^{2K}$ and $|\mathcal{X}_{\mathrm{c}}|^2 |\mathcal{X}|^{2K}$ pairs. For 2-user groups ($|\mathcal{K}_i| = 2$), substituting $K = 2$ yields $|\mathcal{X}|^4$ and $|\mathcal{X}_{\mathrm{c}}|^2 |\mathcal{X}|^4$ pairs (matching Table II's $K = 2$ FLOP counts), whereas `main.tex:644` prints $|\mathcal{X}|^2$ and $|\mathcal{X}_{\mathrm{c}}|^2 |\mathcal{X}|^2$.
    - **Counterexample**: `Papers.arxiv_2506_12668.grouped_complexity_printed_exponent_counterexample` refutes $4^2 = |\mathcal{X}_{\mathcal{K}_i}|^2$ for QPSK ($|\mathcal{X}| = 4$, 2-user group), showing $|\mathcal{X}_{\mathcal{K}_i}|^2 = 4^4 = 256 \neq 16$.
    - **Repair**: `Papers.arxiv_2506_12668.card_piConstellation_pair_sq`, `Papers.arxiv_2506_12668.card_jointConstellation_pair_sq`, and `Papers.arxiv_2506_12668.grouped_constellation_factor_lt` prove the exact $M^4$ and $M_{\mathrm{c}}^2 M^4$ counts and exponential reduction $M^4 < M^{2K}$ for all $M \ge 2$ and $K \ge 3$.

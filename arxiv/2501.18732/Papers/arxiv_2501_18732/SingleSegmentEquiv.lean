@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Dongwei Zhao, Stefanos Delikaraoglou, Vladimir Dvorkin, Alberto J. Lamadrid L., and Audun
    Botterud, "Optimizing Bidding Curves for Renewable Energy in Two-Settlement Electricity
-   Markets", arXiv:2501.18732 (v1), https://arxiv.org/abs/2501.18732, DOI:
+   Markets", arXiv:2501.18732 (v2), https://arxiv.org/abs/2501.18732, DOI:
    10.1109/PMAPS70385.2026.11762301. Original paper copyright (c) 2026 the authors, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,10 +16,10 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
 /-!
-# Equivalence of Multi-Segment BiD and Single-Segment Zero-Price BiD-q (`arXiv:2501.18732v1`)
+# Equivalence of Multi-Segment BiD and Single-Segment Zero-Price BiD-q (`arXiv:2501.18732v2`)
 
 Formalizes the main theoretical equivalence results from Section 4 and Appendix A of Zhao,
-Delikaraoglou, Dvorkin, Lamadrid L., and Botterud (`arXiv:2501.18732v1`):
+Delikaraoglou, Dvorkin, Lamadrid L., and Botterud (`arXiv:2501.18732v2`):
 
 1. **Collapse from `S`-segment `BiD` to single-segment zero-price `BiD-q` (Appendix A)**:
    given any multi-segment day-ahead optimal dispatch `da` under nonnegative bidding prices
@@ -65,7 +65,7 @@ Delikaraoglou, Dvorkin, Lamadrid L., and Botterud (`arXiv:2501.18732v1`):
 
 ## Source correspondence
 
-- `Main_text.tex` (`arXiv:2501.18732v1`):
+- `Main_text.tex` (`arXiv:2501.18732v2`):
   - Appendix A (`\label{eq:proofint2}`--`\label{eq:proofint1}`): `singleSegCollapseQty`,
     `singleSegCollapseDA`, `isDayAheadOptimal_zero_singleSegCollapseDA`, `biDFeasible_to_biDQ`.
   - Section 4, Theorem 1: `bidCostSet_eq_bidQCostSet`,

@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lorenzo Campos Venuti, Jovan Odavić,
    Alioscia Hamma, "Integrability and Chaos via fractal analysis of Spectral Form Factors:
-   Gaussian approximations and exact results", arXiv:2505.05199 (v1),
-   https://arxiv.org/abs/2505.05199v1, DOI: https://doi.org/10.1103/5xw1-x4kh. Original paper
+   Gaussian approximations and exact results", arXiv:2505.05199 (v3),
+   https://arxiv.org/abs/2505.05199v3, DOI: https://doi.org/10.1103/5xw1-x4kh. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,7 +36,7 @@ import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
 # Free-Fermion Spectral Form Factors: Log-Normal Limit and Exact Moments
 
 Formalizes the integrable free-fermion spectral form factor analysis of Campos Venuti, Odavić,
-and Hamma (`arXiv:2505.05199v1`), proving partition-function factorization and the general
+and Hamma (`arXiv:2505.05199v3`), proving partition-function factorization and the general
 Hermitian free-fermion Hamiltonian trace bridge, exact fractional moments and the non-degenerate
 average distance `(4 / π)^L`, single-mode log-cosine moments matching the variance `π^2 / 3` of
 `Unif[0, 2π]`, the Gaussian and log-normal limit laws under the degeneracy Lyapunov condition

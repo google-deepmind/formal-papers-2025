@@ -15,9 +15,9 @@ public import Papers.arxiv_2508_15628.MethodB
 import Mathlib.Data.PNat.Basic
 
 /-!
-# Example `\label{prop_minus}`: Type-3 Grassmann Automorphism
+# Example 10: Type-3 Grassmann Automorphism
 
-This module formalizes Example `\label{prop_minus}` in Section 3.3 of Alan Guimarães, *Interplay
+This module formalizes Example 10 in Section 3.3 of Alan Guimarães, *Interplay
 between $\mathbb{Z}_2$-gradings and automorphisms in the Grassmann algebra: a survey*
 (`arXiv:2508.15628`), all proved under standard Lean axioms:
 
@@ -37,7 +37,7 @@ $\Phi(e_1) = e_1$, $\Phi(e_n) = e_n + e_1 e_n$ ($n > 1$).
   `Papers.arxiv_2508_15628.propMinusShearAut`,
   `Papers.arxiv_2508_15628.examplePropMinusAut_zero_eq_center`,
   `Papers.arxiv_2508_15628.examplePropMinusAut_gradedAlgEquiv_canonical`: Example
-  `\label{prop_minus}` ($k = 0$, $t = 1$, $\lambda_n = 2$), identification $E_{0,\varphi} = Z(E)$,
+  10 ($k = 0$, $t = 1$, $\lambda_n = 2$), identification $E_{0,\varphi} = Z(E)$,
   and graded isomorphism $E_\varphi \simeq E_{\mathrm{can}}$.
 
 ## Source correspondence
@@ -45,7 +45,7 @@ $\Phi(e_1) = e_1$, $\Phi(e_n) = e_n + e_1 e_n$ ($n > 1$).
 Cites `Automorphism_and_gradings_-_a_survey.tex`
 (`arXiv:2508.15628`):
 
-- Section 3.3, Example `\label{prop_minus}` (lines 622–642): concrete type-3 automorphism
+- Section 3.3, Example 10 (lines 622–642): concrete type-3 automorphism
   $\varphi(e_1) = -e_1$, $\varphi(e_n) = -e_n + 2 e_1 e_n$ ($n > 1$), $E_{0,\varphi} = Z(E)$,
   and $E_\varphi \simeq E_{\mathrm{can}}$ — `examplePropMinusAut`,
   `examplePropMinusAut_isType3`, `not_isCanonicalType_examplePropMinusAut`,
@@ -59,13 +59,13 @@ open scoped GradedAlgebra
 
 namespace Papers.arxiv_2508_15628
 
-/-! ### Section 3.3, Example `\label{prop_minus}` -/
+/-! ### Section 3.3, Example 10 -/
 
 section ExamplePropMinus
 
 variable {F L : Type*} [Field F] [AddCommGroup L] [Module F L]
 
-/-- The automorphism $\varphi$ of Example `\label{prop_minus}` (`arXiv:2508.15628`, Section 3.3,
+/-- The automorphism $\varphi$ of Example 10 (`arXiv:2508.15628`, Section 3.3,
 lines 622–630), obtained from Method B with $k = 0$, $t = 1$, and $\lambda_n = 2$:
 $\varphi(e_1) = -e_1$ and $\varphi(e_n) = -e_n + 2 e_1 e_n$ for $n > 1$. -/
 @[expose] noncomputable def examplePropMinusAut (hchar : ringChar F ≠ 2)
@@ -388,7 +388,7 @@ theorem propMinusShearAut_eq_on_canonical_zero (hchar : ringChar F ≠ 2)
   | add y z _ _ ihy ihz => rw [map_add, ihy, ihz]
   | smul r y _ ihy => rw [map_smul, ihy]
 
-/-- In Example `\label{prop_minus}`, the even homogeneous component $E_{0,\varphi}$ coincides
+/-- In Example 10, the even homogeneous component $E_{0,\varphi}$ coincides
 with the center $Z(E)$ (`arXiv:2508.15628`, Section 3.3, line 638). -/
 theorem examplePropMinusAut_zero_eq_center (hchar : ringChar F ≠ 2)
     (b : Module.Basis ℕ+ F L) :
@@ -416,7 +416,7 @@ theorem examplePropMinusAut_zero_eq_center (hchar : ringChar F ≠ 2)
     apply Φ.injective
     rw [← propMinusShearAut_conj_parity hchar b x, hΦx, hψx]
 
-/-- In Example `\label{prop_minus}`, the induced superalgebra $E_\varphi$ is graded-isomorphic
+/-- In Example 10, the induced superalgebra $E_\varphi$ is graded-isomorphic
 to the canonical Grassmann superalgebra $E_{\mathrm{can}}$ (`arXiv:2508.15628`, Section 3.3,
 line 641). -/
 theorem examplePropMinusAut_gradedAlgEquiv_canonical (hchar : ringChar F ≠ 2)

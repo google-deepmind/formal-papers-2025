@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yifeng Xiong, Junsheng Mu, Shuangyang Li,
    Marco Lops, Jianhua Zhang, "Masked Modulation: High-Throughput Half-Duplex ISAC Transmission
-   Waveform Design", arXiv:2502.08996 (v1), https://arxiv.org/abs/2502.08996. Original paper
+   Waveform Design", arXiv:2502.08996 (v2), https://arxiv.org/abs/2502.08996. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Papers.arxiv_2502_08996.Defs
 # Range Glint Effect, Fourier Identities, and Difference-Set Characterization
 
 This module formalizes the deterministic and mask-level mainlobe fluctuation results of
-Xiong, Mu, Li, Lops, and Zhang (`arXiv:2502.08996v1`, Sections II.C and III) under standard
+Xiong, Mu, Li, Lops, and Zhang (`arXiv:2502.08996v2`, Sections II.C and III) under standard
 Lean axioms.
 
 ## Main declarations
@@ -52,7 +52,7 @@ Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2502.08996v1`):
+- `main.tex` (`arXiv:2502.08996v2`):
   - Remark on ARGI as conditional variance (`main.tex:235-241`): `argi_eq_sum_rgi`.
   - Blind range at `k = 0` (`main.tex:226`): `cyclicMainlobe_zero`, `maskCrossCorr_zero`.
   - Proposition `\label{prop:irgi_property}` (`main.tex:244-250`): `argi_neg`, `argi_add_const`.

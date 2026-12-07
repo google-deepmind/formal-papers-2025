@@ -62,17 +62,17 @@ the Feynman--Kac equation, and the standard Gaussian stationary equilibrium from
 ## Source correspondence
 
 `reverse_diff.tex`:
-*  (`\eqref{eq:forward_PDE}`): `ouForwardMeasure`, `ouForwardDensity`,
+* Section 2.1 (Eq. (2.1)): `ouForwardMeasure`, `ouForwardDensity`,
   `hasDerivAt_ouForwardDensity`, `tendsto_ouForwardDensity_zero`.
-* :
-  * `\eqref{eq:SDE}`--`\eqref{eq:sol_OU}`: `ouPathwiseProcess`, `ouItoCoord`, `ouItoProcess`,
+* Section 2.2.1 (Forward SDE):
+  * Eq. (2.11)--Eq. (2.12): `ouPathwiseProcess`, `ouItoCoord`, `ouItoProcess`,
     `isMultiLocalItoProcess_ouItoCoord`, `hasLaw_ouPathwiseProcess`, `hasLaw_ouItoProcess`.
-  * `\eqref{eq:u}`--`\eqref{eq:kolmo_backward}`: `ouBackwardSol`, `hasDerivAt_ouBackwardSol`.
-  * `\eqref{eq:v}`--`\eqref{eq:Feynmann_Kac}`: `ouFeynmanKacSol`, `hasDerivAt_ouFeynmanKacSol`.
-  * `\eqref{eq:joint_law}`, `\eqref{eq:joint_law_at_0}`: `ouJointLaw`.
-*  (`\eqref{eq:explicit_q_y_T_x_0}`): `ouTransitionDensity`,
+  * Eq. (2.14)--Eq. (2.15): `ouBackwardSol`, `hasDerivAt_ouBackwardSol`.
+  * Eq. (2.17)--Eq. (2.18): `ouFeynmanKacSol`, `hasDerivAt_ouFeynmanKacSol`.
+  * Eq. (2.23), Eq. (2.24): `ouJointLaw`.
+* Section 3.2 (Eq. (3.18)): `ouTransitionDensity`,
   `ouEuclideanKernelMeasure_eq_withDensity_ouTransitionDensity`.
-*  (`\eqref{eq:grad_rho}`): `eucGrad_ouTransitionDensity`.
+* Section 4.1 (Eq. (4.5)): `eucGrad_ouTransitionDensity`.
 
 ## Formalization Notes
 

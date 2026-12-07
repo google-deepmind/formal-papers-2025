@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Benjamin J. Zhang, Siting Liu, Stanley J.
    Osher, Markos A. Katsoulakis, "Probabilistic operator learning: generative modeling and
    uncertainty quantification for foundation models of differential equations", arXiv:2509.05186
-   (v1), https://arxiv.org/abs/2509.05186v1. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2509.05186v2. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -29,7 +29,7 @@ non-identifiability characterizations, Bayesian posterior predictive equivalence
 expectation denoising identities, and one-dimensional elliptic Poisson boundary value problem
 uncertainty quantification from Section 5 of Benjamin J. Zhang, Siting Liu, Stanley J. Osher, and
 Markos A. Katsoulakis, *"Probabilistic operator learning: generative modeling and uncertainty
-quantification for foundation models of differential equations"* (`arXiv:2509.05186v1`),
+quantification for foundation models of differential equations"* (`arXiv:2509.05186v2`),
 under standard Lean axioms.
 
 The formalization covers the four benchmark studies of the paper:

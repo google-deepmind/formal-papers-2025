@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaetano Agazzotti, Jean-Philippe Aguilar,
    "Fast and explicit European option pricing under tempered stable processes", arXiv:2510.01211
-   (v1), https://arxiv.org/abs/2510.01211. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2510.01211. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,7 +23,7 @@ import TauCeti.MeasureTheory.Integral.Exp.Decay
 
 Formalization of Section 4.2.2 (`sections/4_option_pricing_ts.tex`, lines 299–650), Section 4.3
 (lines 656–728), and Appendix B.4 (`sections/10_appendix.tex`, lines 277–313) of Agazzotti and
-Aguilar (`arXiv:2510.01211v1`) under standard Lean axioms:
+Aguilar (`arXiv:2510.01211v2`) under standard Lean axioms:
 
 - **Definitions**: `tsOptionSeriesTerm` and `tsOptionEURCoeff` (`Eqs. 4.14–4.19`).
 - **Master fiber integration**: `hasSum_tsOptionSeries_n2_n3_fiber` and
@@ -806,7 +806,7 @@ theorem hasSum_tsOption_AN_S4_iterated {S₀ K r q αPos βPos lamPos αNeg βNe
   exact ((h3e.summable.prod_factor n₂).tsum_prod' fun n₃ ↦
     (h3e.summable.prod_factor n₂).prod_factor n₃).symm
 
-/-- **Appendix B.4 discrepancy** (`sections/10_appendix.tex`, line 310, `arXiv:2510.01211v1`):
+/-- **Appendix B.4 discrepancy** (`sections/10_appendix.tex`, line 310, `arXiv:2510.01211v2`):
 the residue series $S_4^{\mathrm{AN}}$ evaluates to $K e^{k - (\zeta + r) T}$ rather than
 $K e^{k + (\zeta - r) T}$ whenever $K > 0$, $T > 0$, and $\zeta \neq 0$. -/
 theorem tsOption_AN_S4_ne_source_plus_zeta :
@@ -1237,7 +1237,7 @@ theorem tsEURPrice_pos_moneyness_eq_tsum_iterated
   exact htsum.symm
 
 /-- **Proposition 4.5 sign discrepancy** (`sections/4_option_pricing_ts.tex`,
-`\eqref{eur-series-gts}`, line 708, `arXiv:2510.01211v1`): replacing `- e^{\gamma T}` by
+`\eqref{eur-series-gts}`, line 708, `arXiv:2510.01211v2`): replacing `- e^{\gamma T}` by
 `+ e^{\gamma T}` fails even with the true `tsOptionEURCoeff` coefficients, because
 $C_{\mathrm{EUR}} \ge 0$ while $K e^{-r T}(e^{k - \zeta T} - 1) < 0$ for $k < 0$ and
 $S_0 e^{-q T} < K e^{-r T}$. -/

@@ -1,5 +1,7 @@
 # A Note on Global Positioning System (GPS) and Euclidean Distance Matrices (`arXiv:2507.04358v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 1. **Section 4 (`n ≥ 5`, `κ_n(d^m) = 0` self-consistency statement discrepancy)**

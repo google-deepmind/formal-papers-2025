@@ -1,5 +1,7 @@
 # Hardness of Finding Kings and Strong Kings
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All items below refer to the compiled source of Ziad Ismaili Alaoui and Nikhil S. Mande, *Hardness of Finding Kings and Strong Kings*, `arXiv:2504.19386v1` (the source archive). Both discrepancies occur in intermediate proof steps in Section 4.2; all theorem and lemma statements in the paper hold as stated.

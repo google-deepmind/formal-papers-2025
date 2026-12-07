@@ -60,7 +60,7 @@ Herbert Batte, *"On the Largest Prime factor of the $k$-generalized Pell numbers
 ## Source correspondence
 
 From `main.tex` (`arXiv:2504.19052v1`):
-- Section 1.1 (`main.tex` lines 51–77) and Table 1.1 (`\label{tab}`, lines 56–74):
+- Section 1.1 (`main.tex` lines 51–77) and Table 1.1 (lines 56–74):
   `maxPrimeFacConv`, `maxPrimeFacConv_def`, `maxPrimeFacConv_zero`,
   `maxPrimeFacConv_one`, `maxPrimeFacConv_neg`, `maxPrimeFacConv_neg_one`,
   `maxPrimeFacConv_natCast`, `maxPrimeFacConv_eq_natAbs_maxPrimeFac`,
@@ -69,18 +69,18 @@ From `main.tex` (`arXiv:2504.19052v1`):
   `isKPellSequence_apply_four`, `kPellStdSeq_four`, `kPell_table_values`,
   `maxPrimeFacConv_kPellStdSeq_mem_of_le_three`, `kPellStdSeq_pos`,
   `twelve_le_kPellStdSeq`, `one_lt_natAbs_kPellStdSeq`.
-- Section 2.1, Kiliç's Fibonacci identities (`\label{pnfn}`, `main.tex` lines 110–114):
+- Section 2.1, Kiliç's Fibonacci identities (`main.tex` lines 110–114):
   `kPellStdSeq_eq_fib`, `kPellStdSeq_add_two_eq_fib_sub_one`.
 - Section 2.1, subdominant roots and irreducibility of $\Psi_k(X)$ (`main.tex` lines 115–119):
   `norm_lt_one_of_aeval_kPellCharPoly_eq_zero_of_ne`, `irreducible_kPellCharPoly`,
   `irreducible_map_rat_kPellCharPoly`, `minpoly_rat_kPellRoot`,
   `finrank_adjoin_kPellRoot`.
-- Section 2.1, `\eqref{eq2.3m}` and `\eqref{pn_bound}` (`main.tex` lines 119–125):
+- Section 2.1, equations (2.1) and (2.2) (`main.tex` lines 119–125):
   `goldenRatio_sq_mul_one_sub_lt_kPellRoot`,
   `isKPellSequence_kPellRoot_zpow_sub_two_le`, `kPellRoot_zpow_sub_two_le_kPellStdSeq`.
-- Section 2.1, `\eqref{fk}` and non-integrality of $f_k(\alpha(k))$ (`main.tex` lines 131–140):
+- Section 2.1, equation (2.4) and non-integrality of $f_k(\alpha(k))$ (`main.tex` lines 131–140):
   `norm_kPellBinetCoeff_lt_one_of_ne`, `not_isIntegral_int_kPellBinetCoeff`.
-- Section 2.1, prime-factorization exponent bounds (`\eqref{pf}` and `\eqref{eq2.7p}`, `main.tex`
+- Section 2.1, prime-factorization exponent bounds (equations (2.6) and (2.7), `main.tex`
   lines 148–173): `sum_prime_exponents_lt_mul_sub_one`, `sum_prime_exponents_lt`,
   `prime_exponent_lt`.
 
@@ -89,7 +89,7 @@ From `main.tex` (`arXiv:2504.19052v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_19052
 
@@ -99,7 +99,7 @@ section MaxPrimeFacConv
 
 /-- The greatest prime divisor $\mathcal{P}(m)$ of an integer $m \in \mathbb{Z}$, with the
 convention $\mathcal{P}(0) = \mathcal{P}(\pm 1) = 1$. -/
-def maxPrimeFacConv (m : ℤ) : ℕ :=
+@[expose] def maxPrimeFacConv (m : ℤ) : ℕ :=
   if m = 0 then 1 else m.natAbs.maxPrimeFac
 
 /-- Definitional formula unfolding `maxPrimeFacConv`. -/

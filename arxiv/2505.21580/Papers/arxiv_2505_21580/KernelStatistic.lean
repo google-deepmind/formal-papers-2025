@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anum Fatima, Gesine Reinert, "A Pure
    Hypothesis Test for Inhomogeneous Random Graph Models Based on a Kernelised Stein
-   Discrepancy", arXiv:2505.21580 (v1), https://arxiv.org/abs/2505.21580. Original paper
+   Discrepancy", arXiv:2505.21580 (v3), https://arxiv.org/abs/2505.21580. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ kernelised Stein discrepancies, and the reproducing kernel Hilbert space (RKHS) 
 statistic (`IRG-gKSS`, together with its closed-form unit-ball supremum evaluation, its
 edge-resampled estimator, its multiplicity-weighted rewrite, and its two-sided Monte Carlo
 `p`-value) from Anum Fatima and Gesine Reinert, *A Pure Hypothesis Test for Inhomogeneous Random
-Graph Models Based on a Kernelised Stein Discrepancy* (`arXiv:2505.21580v1`).
+Graph Models Based on a Kernelised Stein Discrepancy* (`arXiv:2505.21580v3`).
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ Graph Models Based on a Kernelised Stein Discrepancy* (`arXiv:2505.21580v1`).
 
 ## Source correspondence
 
-`Paper_arXiv.tex` (`arXiv:2505.21580v1`):
+`Paper_arXiv.tex` (`arXiv:2505.21580v3`):
 - Sections 2.2–2.3 and Sections F.1–F.2 (`\eqref{eq:steindiscr}`, `\eqref{eq:ksd}`):
   `steinDiscrepancy`, `kernelSteinDiscrepancy`,
   `kernelSteinDiscrepancy_eq_steinDiscrepancy`.

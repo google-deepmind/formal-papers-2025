@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2503.14511"
-  description: "Lean 4 formalization of \"Green relations over finite monoids of $G$-equivariant functions\" (arXiv:2503.14511v1)."
+  description: "Lean 4 formalization of \"Green relations over finite monoids of $G$-equivariant functions\" (arXiv:2503.14511v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -14,16 +14,17 @@ sources:
     authors:
       - "Ramón H. Ruiz-Medina"
       - "Victor M. Lara-Gómez"
-    id: "https://arxiv.org/abs/2503.14511v1"
+    id: "https://arxiv.org/abs/2503.14511v2"
     type: "article"
     relationship: "formalizes"
     license: "CC0-1.0"
     license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
     author_endorsement: "not-contacted"
     year: 2025
-    url: "https://arxiv.org/abs/2503.14511v1"
+    url: "https://arxiv.org/abs/2503.14511v2"
     source_category: "arxiv"
-    arxiv: "2503.14511v1"
+    arxiv: "2503.14511"
+    arxiv_version: "v2"
     submitted_date: "2025-03-20"
     updated_date: "2025-03-24"
 

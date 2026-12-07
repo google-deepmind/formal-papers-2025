@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hao Zhu, Yuan Zhang, Joschka Boedecker,
-   "Inverse Reinforcement Learning via Convex Optimization", arXiv:2501.15957 (v1),
-   https://arxiv.org/abs/2501.15957v1. Original paper copyright (c) 2025 the author(s), licensed
+   "Inverse Reinforcement Learning via Convex Optimization", arXiv:2501.15957 (v2),
+   https://arxiv.org/abs/2501.15957v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import Mathlib.Topology.Instances.Matrix
 # Convex Inverse Reinforcement Learning: Subgoal Trajectory Relaxation and Renormalization
 
 Formalizes Section 2.5 of Hao Zhu, Yuan Zhang, and Joschka Boedecker,
-*Inverse Reinforcement Learning via Convex Optimization* (`arXiv:2501.15957v1`):
+*Inverse Reinforcement Learning via Convex Optimization* (`arXiv:2501.15957v2`):
 
 1. **Demonstration trajectory partitions and visited states**: contiguous slices
    `subgoalSegment D t j` of an expert trajectory `D : List (S × A)` and visited-state subsets
@@ -78,7 +78,7 @@ Formalizes Section 2.5 of Hao Zhu, Yuan Zhang, and Joschka Boedecker,
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2501.15957v1`):
+* `main.tex` (`arXiv:2501.15957v2`):
   *  (lines 174–211): trajectory partition `D_j` and visited states `S_j`
     (lines 181–183), relaxed constraints `\eqref{eq:relax_margin}` (lines 185–194) and
     `\eqref{eq:relax_optimcond}` (lines 196–199), submatrix invertibility note (line 205), and

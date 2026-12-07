@@ -1,5 +1,7 @@
 # On Asymptotic Behavior of Almost Surely Extreme Values of Independent Random Variables (`arXiv:2503.20487v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Kateryna Akbash and Ivan Matsak, *"On asymptotic behavior of almost surely extreme values of independent random variables"* (`arXiv:2503.20487v1`), proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

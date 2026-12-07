@@ -1,5 +1,7 @@
 # On the Inverse-Closedness of Operator-Valued Matrices with Polynomial Off-Diagonal Decay (`arXiv:2501.09603v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Lukas Köhldorfer and Peter Balazs, *On the inverse-closedness of operator-valued matrices with polynomial off-diagonal decay*, `arXiv:2501.09603v1` (2025-01-16).
 
 ## Formalization Notes

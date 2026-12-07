@@ -1,5 +1,7 @@
 # Inverse Single Facility Location Problem in the Plane with Variable Coordinates
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All line and label references below refer to the compiled LaTeX source `inverse-singl-cont-6-3-25.tex` of `arXiv:2503.07016v1` (*Inverse single facility location problem in the plane with variable coordinates*, Nazanin Tour-Savadkoohi and Jafar Fathali).

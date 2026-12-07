@@ -14,14 +14,14 @@ import Mathlib.LinearAlgebra.QuadraticForm.Basis
 
 /-!
 # Paths of Length Two in Binary Quadratic Representation Graphs
-This module formalizes Section 3.6 (`\label{sec:counting:lemma}`) of Nico Lorenz and Marc Christian
+This module formalizes Section 3.6 (`main.tex:685–831`) of Nico Lorenz and Marc Christian
 Zimmermann, *Diameter and Girth of Representation Graphs of Quadratic Forms*
 (`arXiv:2503.01721v1`), together with shortest-path distance bridges up to length `3` and the
 `4`-cycle diagonal decomposition helper used in Section 4.3:
 - **Sum-decomposition carriers and walk bridges**: `sumDecomps q a b w`, `uniqueSumSet q a b`,
   `twoSumSet q a b`, `edist_repGraph_zero_le_two_iff`, and
   `edist_repGraph_zero_le_three_of_add_mem_add_valueSet`.
-- **Lemma 3.12(a)–(b) (`\label{lem:NumberOfSums}`)**: over any field `F`, for a polar-nondegenerate
+- **Lemma 3.12(a)–(b) (`main.tex:689–696`)**: over any field `F`, for a polar-nondegenerate
   `2`-dimensional quadratic form `q` and `a, b ∈ Fˣ`:
   - every `w ≠ 0` has at most `2` decompositions in `sumDecomps q a b w`
     (`finite_and_natCard_sumDecomps_le_two`, proved via the linear-plus-quadratic coordinate
@@ -29,7 +29,7 @@ Zimmermann, *Diameter and Girth of Representation Graphs of Quadratic Forms*
   - for anisotropic `w` (`q w ≠ 0`), `w` admits two distinct decompositions in `V_a × V_b` iff it
     admits a linearly independent one (`exists_two_sumDecomps_iff_exists_linearIndependent`, proved
     via orthogonal reflection across `w⊥`).
-- **Lemma 3.12(c)–(d) (`\label{lem:NumberOfSums}`, Tables 3 and 4)**: exact finite-field
+- **Lemma 3.12(c)–(d) (`main.tex:703–731`, Tables 3 and 4)**: exact finite-field
   cardinalities of `uniqueSumSet q a b`, `twoSumSet q a a`, and `valueSet q a + valueSet q b` both
   under `q.Anisotropic ∨ a = b` (matching Tables 3 and 4) and in the isotropic
   `¬ q.Anisotropic ∧ a ≠ b` case where each of the `2 * (f - 1)` nonzero isotropic vectors has a
@@ -38,14 +38,14 @@ Zimmermann, *Diameter and Girth of Representation Graphs of Quadratic Forms*
   polar-nondegenerate `q` representing `1` and `a ∈ Fˣ`, `∃ w ∈ V_1 + V_1, q w = a` iff
   `det(q) * (4a - a²)` is a square (`char(F) ≠ 2`) or `arfInvariant(q) = [a⁻¹]` (`char(F) = 2`).
 ## Formalization Notes
-In Lemma 3.12(c)–(d) (`\label{lem:NumberOfSums}`, Tables 3 and 4 of `arXiv:2503.01721v1`), part (c)
+In Lemma 3.12(c)–(d) (`main.tex:703–731`, Tables 3 and 4 of `arXiv:2503.01721v1`), part (c)
 applies part (b) (`q(w) ≠ 0`) to all `w ≠ 0`. When `q ≅ ℍ` and `a ≠ b`, each of the `2(f - 1) = 2k`
 nonzero isotropic vectors also has a unique decomposition in `V_a × V_b`, adding `2k` in Table 3
 and `k` in Table 4. All paper applications use `q` anisotropic or `a = b`, where Tables 3 and 4
-hold verbatim. See `Papers/arxiv-2503.01721/README.md (`## Formalization Notes`)`.
+hold verbatim. See `README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_01721
 
@@ -59,6 +59,7 @@ section DefinitionsAndBridges
 variable {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
 
 /-- The set of decompositions `(u, v) ∈ V_a × V_b` with `u + v = w`. -/
+@[expose, nolint defsWithUnderscore]
 def sumDecomps (q : QuadraticForm F V) (a b : F) (w : V) : Set (V × V) :=
   {p | p.1 ∈ valueSet q a ∧ p.2 ∈ valueSet q b ∧ p.1 + p.2 = w}
 
@@ -77,6 +78,7 @@ theorem swap_mem_sumDecomps {q : QuadraticForm F V} {a b : F} {w : V} {p : V × 
   ⟨hp.2.1, hp.1, by simpa [add_comm] using hp.2.2⟩
 
 /-- Nonzero vectors `w ∈ V \ {0}` admitting a unique decomposition in `sumDecomps q a b w`. -/
+@[expose, nolint defsWithUnderscore]
 def uniqueSumSet (q : QuadraticForm F V) (a b : F) : Set V :=
   {w | w ≠ 0 ∧ ∃! p, p ∈ sumDecomps q a b w}
 
@@ -89,6 +91,7 @@ theorem mem_uniqueSumSet {q : QuadraticForm F V} {a b : F} {w : V} :
     w ∈ uniqueSumSet q a b ↔ w ≠ 0 ∧ ∃! p, p ∈ sumDecomps q a b w := Iff.rfl
 
 /-- Nonzero vectors `w ∈ V \ {0}` admitting exactly `2` decompositions in `sumDecomps q a b w`. -/
+@[expose, nolint defsWithUnderscore]
 def twoSumSet (q : QuadraticForm F V) (a b : F) : Set V :=
   {w | w ≠ 0 ∧ Nat.card (sumDecomps q a b w) = 2}
 
@@ -282,7 +285,7 @@ private lemma exists_orthogonal_basis_of_finrank_two {q : QuadraticForm F V}
     exact (smul_eq_zero.mp hg).resolve_right he₁0
   intro i; fin_cases i <;> [exact hg0; exact hw_pair]
 
-/-- **Lemma 3.12(a) (`\label{lem:NumberOfSums1}`)**: over any field `F`, for a polar-nondegenerate
+/-- **Lemma 3.12(a) (`main.tex:693`)**: over any field `F`, for a polar-nondegenerate
 `2`-dimensional quadratic form `q`, `a ≠ 0`, and any `b : F` and `w ≠ 0`, `sumDecomps q a b w` is
 finite of cardinality at most `2` (proved via the elementary linear-plus-quadratic coordinate
 reduction remarked on lines 791–793 of `main.tex`). -/
@@ -485,7 +488,7 @@ theorem exists_ne_mem_sumDecomps_of_linearIndependent {q : QuadraticForm F V}
     have hzv := (div_eq_zero_iff.mp (hv_eq.resolve_right hzw0)).resolve_right hqz
     exact hzw0 (eq_zero_of_polar_pair_zero hq hdim hli hzu hzv)
 
-/-- **Lemma 3.12(b) (`\label{lem:NumberOfSums2}`)**: for a polar-nondegenerate `2`-dimensional
+/-- **Lemma 3.12(b) (`main.tex:694–696`)**: for a polar-nondegenerate `2`-dimensional
 quadratic form `q`, `a ≠ 0`, `b : F`, and anisotropic `w` (`q w ≠ 0`), `w` has two distinct
 decompositions in `sumDecomps q a b w` if and only if it has a linearly independent decomposition in
 `sumDecomps q a b w`. -/
@@ -521,10 +524,9 @@ theorem mem_uniqueSumSet_iff_of_map_ne_zero {q : QuadraticForm F V}
     exact ⟨hw0, p, hp,
       (sumDecomps_subsingleton_of_not_linearIndependent hq hdim ha hqw hp hdep).2⟩
 
-/-- **Diagonal decomposition of `4`-cycles in dimension `2`
-(`\label{eq:unique:decomposition:diagonal}`, `main.tex:1166–1169`)**: if `(0, u, w, v, 0)` is a
-`4`-cycle in `repGraph q a` (`a ≠ 0`, `w ≠ 0`, `u ≠ v`) for a `2`-dimensional polar-nondegenerate
-form `q`, then `w = u + v`, `u, v` are linearly independent,
+/-- **Diagonal decomposition of `4`-cycles in dimension `2` (`main.tex:1166–1169`)**: if
+`(0, u, w, v, 0)` is a `4`-cycle in `repGraph q a` (`a ≠ 0`, `w ≠ 0`, `u ≠ v`) for a
+`2`-dimensional polar-nondegenerate form `q`, then `w = u + v`, `u, v` are linearly independent,
 `sumDecomps q a a w = {(u, v), (v, u)}`, and `w ∈ twoSumSet q a a`. -/
 theorem four_cycle_zero_eq_add {q : QuadraticForm F V} (hq : IsNondegeneratePolar q)
     (hdim : Module.finrank F V = 2) {a : F} (ha : a ≠ 0) {u w v : V}
@@ -663,7 +665,7 @@ theorem not_mem_add_valueSet_self_of_isotropic {q : QuadraticForm F V}
   rcases Set.mem_add.mp hw with ⟨u, hu, v, hv, rfl⟩
   exact hw0 (add_valueSet_inter_zero_eq_singleton_zero hq hdim ha u hu v hv hqw)
 
-/-- **Lemma 3.12(c), first part (`\label{lem:NumberOfSums3}`)**: under `q.Anisotropic ∨ a = b`,
+/-- **Lemma 3.12(c), first part (`main.tex:703`)**: under `q.Anisotropic ∨ a = b`,
 if `w ∈ uniqueSumSet q a b` (`a ≠ 0`, `b : F`), then `IsSquare (a * b)`. -/
 theorem isSquare_mul_of_mem_uniqueSumSet {q : QuadraticForm F V}
     (hq : IsNondegeneratePolar q) (hdim : Module.finrank F V = 2) {a b : F}
@@ -685,6 +687,7 @@ omit [FiniteDimensional F V] in
 /-- Common cardinality `k = |V_{q, a}|` (`a ≠ 0`) for a `2`-dimensional polar-nondegenerate
 quadratic form `q` over a finite field `F`: `|F| + 1` when `q` is anisotropic and `|F| - 1` when
 `q` is isotropic (`Lemma 3.12(c)`, `main.tex:706–707`). -/
+@[nolint defsWithUnderscore]
 noncomputable def binaryUnitCard (q : QuadraticForm F V) : ℕ := by
   classical exact if q.Anisotropic then Nat.card F + 1 else Nat.card F - 1
 
@@ -863,7 +866,7 @@ private lemma natCard_anisotropic_uniqueSumSet {q : QuadraticForm F V}
         · rw [hneg, CharTwo.neg_eq]⟩
     rw [hL1, one_mul]
 
-/-- **Lemma 3.12(c) (`\label{lem:NumberOfSums3}`, Table 3)**: under `q.Anisotropic ∨ a = b`, for
+/-- **Lemma 3.12(c) (`main.tex:703–715`, Table 3)**: under `q.Anisotropic ∨ a = b`, for
 `a ≠ 0` and `b ≠ 0` over a finite field `F` with `k = binaryUnitCard q` (`|F| + 1` if anisotropic,
 `|F| - 1` if isotropic), `Nat.card (uniqueSumSet q a b)` matches Table 3. -/
 theorem natCard_uniqueSumSet_of_anisotropic_or_eq {q : QuadraticForm F V}
@@ -887,7 +890,7 @@ theorem natCard_uniqueSumSet_of_anisotropic_or_eq {q : QuadraticForm F V}
   rw [hset_eq]
   exact natCard_anisotropic_uniqueSumSet hq hdim ha hb k rfl
 
-/-- **Lemma 3.12(c) (`\label{lem:NumberOfSums3}`, repaired isotropic `a ≠ b` counts)**: over a
+/-- **Lemma 3.12(c) (`main.tex:703–715`, repaired isotropic `a ≠ b` counts)**: over a
 finite field `F`, when `¬ q.Anisotropic` (`q ≅ ℍ`) and `a ≠ b` (`a ≠ 0`, `b ≠ 0`), with
 `k = |F| - 1`, the `2 * k` nonzero isotropic vectors combine with the anisotropic unique sums to
 give `2 * k` (`¬ IsSquare (a * b)`), `4 * k` (`IsSquare (a * b)`, `char ≠ 2`), and `3 * k`
@@ -1088,7 +1091,7 @@ private lemma sumDecomps_fiber_partition {q : QuadraticForm F V}
 
 /-- Cardinality of `twoSumSet q a a` for a `2`-dimensional polar-nondegenerate quadratic form `q`
 over a finite field `F` (`a ≠ 0`), giving `k² / 2 - k` in `char(F) ≠ 2` and `k * (k - 1) / 2` in
-`char(F) = 2` (`\label{eq:number:0:4:cycle}`, `main.tex:1197–1199`). -/
+`char(F) = 2` (Eq. (6), `main.tex:1197–1199`). -/
 theorem natCard_twoSumSet_self {q : QuadraticForm F V}
     (hq : IsNondegeneratePolar q) (hdim : Module.finrank F V = 2) {a : F} (ha : a ≠ 0) :
     let k := binaryUnitCard q
@@ -1111,7 +1114,7 @@ theorem natCard_twoSumSet_self {q : QuadraticForm F V}
       · rw [Nat.add_sub_cancel, _root_.sq, Nat.mul_add, mul_one, Nat.add_sub_cancel]
     rw [hmul]; omega
 
-/-- **Lemma 3.12(d) (`\label{lem:NumberOfSums4}`, Table 4)**: under `q.Anisotropic ∨ a = b`, for
+/-- **Lemma 3.12(d) (`main.tex:716–731`, Table 4)**: under `q.Anisotropic ∨ a = b`, for
 `a ≠ 0` and `b ≠ 0` over a finite field `F` with `k = binaryUnitCard q` (`|F| + 1` if anisotropic,
 `|F| - 1` if isotropic), `Nat.card (valueSet q a + valueSet q b)` matches Table 4. -/
 theorem natCard_add_valueSet_of_anisotropic_or_eq {q : QuadraticForm F V}
@@ -1164,7 +1167,7 @@ theorem natCard_add_valueSet_of_anisotropic_or_eq {q : QuadraticForm F V}
     have hmul : k * (k + 1) = k ^ 2 + k := by ring
     rw [hmul]; omega
 
-/-- **Lemma 3.12(d) (`\label{lem:NumberOfSums4}`, repaired isotropic `a ≠ b` counts)**: over a
+/-- **Lemma 3.12(d) (`main.tex:716–731`, repaired isotropic `a ≠ b` counts)**: over a
 finite field `F`, when `¬ q.Anisotropic` (`q ≅ ℍ`) and `a ≠ b` (`a ≠ 0`, `b ≠ 0`), with
 `k = |F| - 1`, `Nat.card (valueSet q a + valueSet q b)` equals `k * (k + 2) / 2`
 (`¬ IsSquare (a * b)`), `k * (k + 4) / 2` (`IsSquare (a * b)`, `char ≠ 2`), and

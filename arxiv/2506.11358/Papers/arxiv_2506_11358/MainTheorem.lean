@@ -38,11 +38,11 @@ Martin Klazar, "Cardinalities in proofreading" (`arXiv:2506.11358`).
 
 ## Source correspondence
 
-- `\label{thm_physPrrea}` (Theorem 1.5, `proofread2.tex:279-305`, deduced at `397-461`):
+- Theorem 1.5 (`proofread2.tex:279-305`, deduced at `397-461`):
   `polyaConst`, `polyaApprox`, `polyaApproxWithin`, `polya_proofreading_bound`.
-- `\label{cor_1stCor}` (Corollary 1.6, `proofread2.tex:317-334`):
+- Corollary 1.6 (`proofread2.tex:317-334`):
   `polya_proofreading_cor_sublinear`, `polya_proofreading_cor_sublinear_tendsto`.
-- `\label{cor_2ndCor}` (Corollary 1.7, `proofread2.tex:336-346`):
+- Corollary 1.7 (`proofread2.tex:336-346`):
   `polya_proofreading_cor_linear`, `polya_proofreading_cor_linear_tendsto`.
 
 ## Formalization Notes
@@ -60,8 +60,12 @@ open Filter Topology Real
 
 /-- The efficiency constant $c(p, q) = \frac{1}{2}(\frac{1}{p} + \frac{1}{q} + \frac{2}{pq})^{-1}$
 from Theorem 1.5. -/
-noncomputable def polyaConst (p q : ℚ) : ℝ :=
+@[expose] noncomputable def polyaConst (p q : ℚ) : ℝ :=
   (1 / 2 : ℝ) * (1 / (p : ℝ) + 1 / (q : ℝ) + 2 / ((p : ℝ) * (q : ℝ)))⁻¹
+
+theorem polyaConst_def (p q : ℚ) :
+    polyaConst p q =
+      (1 / 2 : ℝ) * (1 / (p : ℝ) + 1 / (q : ℝ) + 2 / ((p : ℝ) * (q : ℝ)))⁻¹ := rfl
 
 lemma polyaConst_pos {p q : ℚ} (hp0 : 0 < p) (hq0 : 0 < q) : 0 < polyaConst p q := by
   have hp : (0 : ℝ) < p := by exact_mod_cast hp0
@@ -131,11 +135,25 @@ lemma polyaConst_mul_le_half_mul {p q : ℚ} (hp0 : 0 < p) (hp1 : p ≤ 1)
 $\|P(\overline{s}, \overline{t})\| \cdot \|P(\overline{u}, \overline{t})\| /
 \|P(\overline{s}, P(\overline{u}, \overline{t}))\|$
 valued in `EReal`, returning `⊤` ($+\infty$) when the denominator vanishes. -/
-noncomputable def polyaApprox {n : ℕ} (s u t : Fin n → Fin 2) : EReal :=
+@[expose] noncomputable def polyaApprox {n : ℕ} (s u t : Fin n → Fin 2) : EReal :=
   let d₃ := hammingWeight (coordProd s (coordProd u t))
   if d₃ = 0 then ⊤
   else (((hammingWeight (coordProd s t) : ℝ) * (hammingWeight (coordProd u t) : ℝ) /
     (d₃ : ℝ) : ℝ) : EReal)
+
+theorem polyaApprox_def {n : ℕ} (s u t : Fin n → Fin 2) :
+    polyaApprox s u t =
+      let d₃ := hammingWeight (coordProd s (coordProd u t))
+      if d₃ = 0 then ⊤
+      else (((hammingWeight (coordProd s t) : ℝ) * (hammingWeight (coordProd u t) : ℝ) /
+        (d₃ : ℝ) : ℝ) : EReal) := rfl
+
+theorem polyaApprox_eq_top_iff {n : ℕ} (s u t : Fin n → Fin 2) :
+    polyaApprox s u t = ⊤ ↔ hammingWeight (coordProd s (coordProd u t)) = 0 := by
+  simp only [polyaApprox]
+  split_ifs with h
+  · simp [h]
+  · simp [h, EReal.coe_ne_top]
 
 /-- Accuracy predicate $|R - m| \le a$ for Pólya's approximation on a paired run $(\overline{s},
 \overline{u})$ and text $\overline{t}$, which holds iff the joint detection count
@@ -146,6 +164,20 @@ $a$ of $m$. -/
   d₃ ≠ 0 ∧
     |(hammingWeight (coordProd s t) : ℝ) * (hammingWeight (coordProd u t) : ℝ) / (d₃ : ℝ) -
       (m : ℝ)| ≤ a
+
+theorem polyaApproxWithin_iff_polyaApprox {n : ℕ} (s u t : Fin n → Fin 2)
+    (m : ℕ) (a : ℝ) :
+    polyaApproxWithin s u t m a ↔
+      ∃ r : ℝ, polyaApprox s u t = (r : EReal) ∧ |r - (m : ℝ)| ≤ a := by
+  simp only [polyaApproxWithin, polyaApprox]
+  split_ifs with h
+  · simp [h]
+  · constructor
+    · rintro ⟨_, hr⟩
+      exact ⟨_, rfl, hr⟩
+    · rintro ⟨r, hr_eq, hr⟩
+      rw [EReal.coe_eq_coe_iff] at hr_eq
+      exact ⟨h, hr_eq ▸ hr⟩
 
 noncomputable instance instDecidablePolyaApproxWithin {n : ℕ} (s u t : Fin n → Fin 2)
     (m : ℕ) (a : ℝ) : Decidable (polyaApproxWithin s u t m a) :=

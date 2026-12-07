@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: William De Deyn, Michael Herty, Giovanni
    Samaey, "Mean-Field Model for Two-Layer Neural Networks Trained with Consensus-Based
-   Optimization", arXiv:2511.21466 (v1), https://arxiv.org/abs/2511.21466. Original paper
+   Optimization", arXiv:2511.21466 (v3), https://arxiv.org/abs/2511.21466. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ public import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Space
 
 This module formalizes the Wasserstein-over-Wasserstein space $\mathcal{P}_2(\mathcal{P}_2(E))$
 and population barycenter theory (Assumptions 1 and 2) from Section 5.2 (*The infinite particle
-model ($N \to \infty$)*) of De Deyn, Herty, and Samaey (`arXiv:2511.21466v1`) under standard Lean
+model ($N \to \infty$)*) of De Deyn, Herty, and Samaey (`arXiv:2511.21466v3`) under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Wasserstein-over-Wasserstein space $\mathcal{P}_2(\mathcal{P}_2(E))$**: canonical carrier

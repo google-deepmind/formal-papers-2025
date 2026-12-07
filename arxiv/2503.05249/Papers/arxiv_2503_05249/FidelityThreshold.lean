@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: En-Jui Chang, "Quantum dual extended
-   Hamming code immune to collective coherent errors", arXiv:2503.05249 (v1),
-   https://arxiv.org/abs/2503.05249v1, DOI: https://doi.org/10.1103/qzd2-b2mx. Original paper
+   Hamming code immune to collective coherent errors", arXiv:2503.05249 (v5),
+   https://arxiv.org/abs/2503.05249v5, DOI: https://doi.org/10.1103/qzd2-b2mx. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 Formalization of the encoding-rate analysis (Introduction, Table I, lines 193-215), the
 `r = 2` vs `r = 3` parameter check (Section III.A, line 314), and the worst-case fidelity and
 code-capacity threshold analysis (Section III.A, Eqs. (11)-(13), lines 380-400) of
-`arXiv:2503.05249v1`:
+`arXiv:2503.05249v5`:
 1. Code rate `dualCodeRate r = (2^r - (r+1)) / 2^{r+1}`, strict monotonicity for `1 ≤ r`, range
    `[1/8, 1/2)` for `2 ≤ r`, limit `1/2` as `r → ∞`, and Table I comparisons with `[[5,1,2]]`,
    `[[15,1,4]]`, and `w`-codes (`wCodeRate`).
@@ -37,7 +37,7 @@ code-capacity threshold analysis (Section III.A, Eqs. (11)-(13), lines 380-400) 
 ## Source correspondence
 
 - `arxiv.tex`, Introduction & Table I (lines 193-215),
-  Section III.A (line 314, Eqs. (11)-(13), lines 380-400) (formalized for `arXiv:2503.05249v1`).
+  Section III.A (line 314, Eqs. (11)-(13), lines 380-400) (formalized for `arXiv:2503.05249v5`).
 
 ## Formalization Notes
 

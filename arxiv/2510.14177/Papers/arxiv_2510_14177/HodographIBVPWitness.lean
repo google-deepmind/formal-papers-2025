@@ -25,7 +25,7 @@ $(\sigma_L, 0)$ without $\psi_{\mathrm{b}}''(0) = 0$, and constructs explicit no
 potentials (`witnessBuoyPsiC4` with $\psi_{\mathrm{b}}'''(0) = 6 \neq 0$, and the causal
 $C^5(\mathbb{R})$ potential `witnessBuoyPsiC5`) certifying joint intended-domain non-vacuity of both
 the second-order forward hodograph wave IBVP and the first-order linearized
-hodograph system for `arXiv:2510.14177v1` under standard Lean axioms.
+hodograph system for `arXiv:2510.14177v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ hodograph system for `arXiv:2510.14177v1` under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2510.14177v1`, Section 2 (`\label{linearsys-pre}`,
+* `arXiv:2510.14177v2`, Section 2 (`\label{linearsys-pre}`,
   `main.tex:188-267`).
 -/
 
@@ -281,7 +281,7 @@ theorem contDiff_witnessBuoyPsiC5 : ContDiff ℝ 5 witnessBuoyPsiC5 := by
   exact hc1
 
 /-- Joint intended-domain non-vacuity witness for the forward hodograph IBVP and first-order
-linearized hodograph system (`arXiv:2510.14177v1`, Section 2): for every $\sigma_L > 0$,
+linearized hodograph system (`arXiv:2510.14177v2`, Section 2): for every $\sigma_L > 0$,
 `witnessBuoyPsiC5` is non-constant ($\psi_{\mathrm{b}}(1) = e^{-1} \neq 0$), belongs to
 $C^5(\mathbb{R})$, vanishes together with its first four derivatives at $\tau = 0$, and generates
 a classical $C^2$ solution of both the second-order hodograph wave IBVP
@@ -394,7 +394,7 @@ private lemma deriv_and_iteratedDeriv_two_eq_zero_of_vanish_Ici
   exact hd2g_a
 
 /-- Necessary second-derivative corner compatibility condition for the forward hodograph wave IBVP
-(`arXiv:2510.14177v1`): any classical $C^2$ solution $\psi$ of
+(`arXiv:2510.14177v2`): any classical $C^2$ solution $\psi$ of
 $\partial_\tau^2 \psi = \sigma \partial_\sigma^2 \psi + \partial_\sigma \psi$ on an open
 neighborhood $U$ of the corner $(\sigma_L, 0)$ with $\psi(\sigma, 0) = 0$ on $[0, \sigma_L]$ and
 $\psi(\sigma_L, \tau) = \psi_{\mathrm{b}}(\tau)$ on $[0, \infty)$ must satisfy

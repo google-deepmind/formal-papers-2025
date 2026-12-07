@@ -66,8 +66,8 @@ $\mathcal{O}(\delta^2)$ in Ridgway, Dalwadi, Pearce, and Chapman (`arXiv:2510.20
 
 ## Source correspondence
 
-- `\label{sec:Odelta2}` (`main.tex`, lines 349–446):
-  `\label{eqn:v_BCs}`, and `\label{eqn:wna_solv_cond_gen}`.
+- Section 4.2 (`main.tex`, lines 349–446):
+  Eq. (4.18), and Eq. (4.28).
 
 ## Formalization Notes
 
@@ -166,9 +166,9 @@ theorem adjOpSignal_apply (Dc beta gp : ℝ) (nStar : ℝ → ℝ)
 /-! ### Part 2: Adjoint State-Space Boundary Decay -/
 
 private lemma isExpSmall_gaussKernel_zero {lam uStar : ℝ} (hlam : 0 < lam) (huStar : 0 < uStar) :
-    IsExpSmall (fun ε ↦ gaussKernel lam uStar ε 0) :=
+    IsExpSmall (fun ε ↦ gaussKernel lam uStar ε 0) := (isExpSmall_iff _).mpr
   ⟨1, zero_lt_one, lam * uStar ^ 2 / 2, by positivity, Eventually.of_forall fun ε ↦ by
-    dsimp only; rw [gaussKernel_def, abs_of_pos (Real.exp_pos _), one_mul]
+    rw [gaussKernel_def, abs_of_pos (Real.exp_pos _), one_mul]
     exact le_of_eq (by congr 1; ring)⟩
 
 private lemma isExpSmall_mul_isBigO_rpow {r f : ℝ → ℝ} {p : ℝ}
@@ -187,7 +187,7 @@ private lemma isExpSmall_mul_isBigO_rpow {r f : ℝ → ℝ} {p : ℝ}
 theorem tendsto_gaussKernel_mul_atTop {lam uStar ε : ℝ} {ϕ : ℝ → ℝ}
     (hlam : 0 < lam) (hε : 0 < ε) (hϕ : IsPolyBoundedOnIoi ϕ uStar) :
     Tendsto (fun u ↦ gaussKernel lam uStar ε u * ϕ u) atTop (𝓝 0) := by
-  rcases hϕ with ⟨C, _, N, hN⟩
+  rw [isPolyBoundedOnIoi_iff] at hϕ; rcases hϕ with ⟨C, _, N, hN⟩
   have hb : 0 < lam / (2 * ε) := div_pos hlam (mul_pos zero_lt_two hε)
   have htend_pow : ∀ m : ℕ, Tendsto (fun u : ℝ ↦ |u - uStar| ^ m * gaussKernel lam uStar ε u)
       atTop (𝓝 0) := fun m ↦ by
@@ -530,7 +530,8 @@ private lemma steadyDensityLead_ftc (rhoStar : ℝ) {lam uStar ε : ℝ}
         -steadyDensityLead rhoStar lam uStar ε 0 := by
   have hcont : Continuous (steadyDensityLead rhoStar lam uStar ε) := by
     rw [show steadyDensityLead rhoStar lam uStar ε =
-      fun u ↦ steadyNormLead rhoStar lam ε * gaussKernel lam uStar ε u from rfl]
+      fun u ↦ steadyNormLead rhoStar lam ε * gaussKernel lam uStar ε u from
+      funext fun _ ↦ steadyDensityLead_apply _ _ _ _ _]
     exact continuous_const.mul (continuous_gaussKernel lam uStar ε)
   have hint : IntegrableOn (deriv (steadyDensityLead rhoStar lam uStar ε)) (Ioi (0 : ℝ)) := by
     rw [show deriv (steadyDensityLead rhoStar lam uStar ε) =
@@ -544,8 +545,9 @@ private lemma steadyDensityLead_ftc (rhoStar : ℝ) {lam uStar ε : ℝ}
       (by filter_upwards [Ioi_mem_atTop (0 : ℝ)] with u _; rw [steadyDensityLead_apply, mul_comm])
   have hderiv : ∀ u ∈ Ioi (0 : ℝ), HasDerivAt (steadyDensityLead rhoStar lam uStar ε)
       (deriv (steadyDensityLead rhoStar lam uStar ε) u) u := fun u _ ↦
-    (((hasDerivAt_gaussKernel lam uStar ε u).const_mul
-      (steadyNormLead rhoStar lam ε)).differentiableAt).hasDerivAt
+    ((((hasDerivAt_gaussKernel lam uStar ε u).const_mul
+      (steadyNormLead rhoStar lam ε)).congr_of_eventuallyEq
+      (Eventually.of_forall fun v ↦ steadyDensityLead_apply _ _ _ _ v)).differentiableAt).hasDerivAt
   refine ⟨hcont, hint, htop, ?_⟩
   have hFTC := integral_Ioi_of_hasDerivAt_of_tendsto hcont.continuousAt.continuousWithinAt
     hderiv hint htop
@@ -708,7 +710,8 @@ theorem isExpSmall_adjoint_bifurcation_integral_wkbjEta {D0 : ℝ → ℝ} {q W 
     ε (hε : 0 < ε) hqc hWc ⟨hqp, hq'p⟩ ⟨hWp, hW'p⟩ hηe hWe
   have hη_c2 : ∀ u ≥ 0, ContDiffAt ℝ 2 (wkbjEta lam uStar ε (q ε)) u := fun u hu ↦ by
     rw [show wkbjEta lam uStar ε (q ε) =
-      fun v ↦ ε ^ (-(3 / 2 : ℝ)) * q ε v * gaussKernel lam uStar ε v from rfl]
+      fun v ↦ ε ^ (-(3 / 2 : ℝ)) * q ε v * gaussKernel lam uStar ε v from
+      funext fun _ ↦ wkbjEta_apply _ _ _ _ _]
     exact (contDiffAt_const.mul (hqc u hu)).mul (contDiff_gaussKernel lam uStar ε).contDiffAt
   have hq_meas : AEStronglyMeasurable (q ε) (volume.restrict (Ioi (0 : ℝ))) :=
     ContinuousOn.aestronglyMeasurable
@@ -1269,11 +1272,13 @@ theorem isExpSmall_secondOrder_solvability_first {L lam uStar rhoStar gp gpp A p
   filter_upwards [self_mem_nhdsWithin, hq_cd, hq_poly] with ε (hε : 0 < ε) hqc ⟨hqp, hq'p⟩
   obtain ⟨hn_cont, hn_int, hn_top, _⟩ := steadyDensityLead_ftc rhoStar (uStar := uStar) hlam hε
   have hn_diff : ∀ u > 0, DifferentiableAt ℝ (steadyDensityLead rhoStar lam uStar ε) u :=
-    fun u _ ↦ ((hasDerivAt_gaussKernel lam uStar ε u).const_mul
-      (steadyNormLead rhoStar lam ε)).differentiableAt
+    fun u _ ↦ (((hasDerivAt_gaussKernel lam uStar ε u).const_mul
+      (steadyNormLead rhoStar lam ε)).congr_of_eventuallyEq
+      (Eventually.of_forall fun v ↦ steadyDensityLead_apply _ _ _ _ v)).differentiableAt
   have hη_diff_all : ∀ u ≥ 0, DifferentiableAt ℝ (wkbjEta lam uStar ε (q ε)) u := fun u hu ↦ by
     rw [show wkbjEta lam uStar ε (q ε) =
-      fun v ↦ ε ^ (-(3 / 2 : ℝ)) * q ε v * gaussKernel lam uStar ε v from rfl]
+      fun v ↦ ε ^ (-(3 / 2 : ℝ)) * q ε v * gaussKernel lam uStar ε v from
+      funext fun _ ↦ wkbjEta_apply _ _ _ _ _]
     exact ((differentiableAt_const _).mul ((hqc u hu).differentiableAt one_ne_zero)).mul
       (differentiable_gaussKernel lam uStar ε u)
   have hη_int : IntegrableOn (deriv (wkbjEta lam uStar ε (q ε))) (Ioi (0 : ℝ)) := by
@@ -1292,7 +1297,7 @@ theorem isExpSmall_secondOrder_solvability_first {L lam uStar rhoStar gp gpp A p
       have hd' : HasDerivAt (wkbjEta lam uStar ε (q ε)) _ u :=
         ((((hqc u hu.le).differentiableAt one_ne_zero).hasDerivAt.fun_mul
           (hasDerivAt_gaussKernel lam uStar ε u)).const_mul (ε ^ (-(3 / 2 : ℝ)))
-          ).congr_of_eventuallyEq (Eventually.of_forall fun v ↦ by dsimp [wkbjEta_apply]; ring)
+          ).congr_of_eventuallyEq (Eventually.of_forall fun v ↦ by rw [wkbjEta_apply]; ring)
       rw [hd'.deriv, pow_one]; ring
     have hlin_meas : AEStronglyMeasurable (fun u ↦ (lam / ε) * (u - uStar) ^ 1)
         (volume.restrict (Ioi (0 : ℝ))) :=

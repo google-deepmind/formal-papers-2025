@@ -1,5 +1,7 @@
 # Information Degradation and Misinformation in Gossip Networks (`arXiv:2501.13086v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of the paper:
 
 * **Title**: *Information Degradation and Misinformation in Gossip Networks*
@@ -27,24 +29,13 @@ carriers (`SimpleGraph.completeGraph`, `SimpleGraph.cycleGraph`, `Matrix.rowStoc
   Theorem 3 bounds directly on `limitingTruthfulProp (completeGraph (Fin n)) rate p` (together with
   a uniform-in-$p$ exponent caveat); and Lemma 1 (eq. (11))
   $\Theta(\sqrt{n})$ bounds on `expectedAuxHopCount (cycleGraph n) rate i`.
-- **Refuted key results:** Theorem 1 (eq. (3)) is refuted on the
+- **Counterexample results:** Theorem 1 (eq. (3)) is negated on the
   `some s` branch in **both** the finite-$\lambda_e$ version-counter model (`K_2`) and the
   fresh-timestamp ($\lambda_e = \infty$) limit (`triLeafGraph`), and Theorem 4 (eq. (24)) is
-  refuted for fixed $p \in (0, 1)$ in both the auxiliary FPP equilibrium model and the continuous-time
-  forward gossip model. See `## Refuted Key Results` and `## Formalization Notes` below for the
+  negated for fixed $p \in (0, 1)$ in both the auxiliary FPP equilibrium model and the continuous-time
+  forward gossip model. See `## Formalization Notes` below for the
   explicit disproof theorems, standing-hypothesis non-vacuity witnesses, and the affected
   forward-limit identifications (never wrapped in false conditional assumptions).
-
----
-
-## Refuted Key Results
-
-- **Theorem 1 (Section II-B, eq. (3)) — Finite external rate ($\lambda_e < \infty$, Section II-A):** Refuted on `SimpleGraph.completeGraph (Fin 2)` ($K_2$) at $O(t^4 / 96)$ in both 1-step and 0-step source mutation conventions by `Papers.arxiv_2501_13086.not_thm_general_finiteRate`, `Papers.arxiv_2501_13086.not_thm_general_finiteRate_zeroStep`, `Papers.arxiv_2501_13086.thm_general_false_finiteRate_oneStep`, and `Papers.arxiv_2501_13086.thm_general_false_finiteRate_zeroStep` (standing-hypothesis non-vacuity witness: `Papers.arxiv_2501_13086.standingHypotheses_nonvacuous_K2`).
-  - Downstream results not formalized (depend on refuted Theorem 1): identifying $\lim_{t \to \infty} \mathbb{E}[P_{G,\mathrm{fwd}}(t)]$ with `Papers.arxiv_2501_13086.limitingTruthfulProp` in eq. (9) and lifting auxiliary FPP upper bounds of eq. (10) / eq. (24) to $\lim_{t \to \infty} \mathbb{E}[P_{G,\mathrm{fwd}}(t)]$.
-- **Theorem 1 (Section II-B, eq. (3)) — Fresh-timestamp regime ($\lambda_e = \infty$, Section III):** Refuted on the 4-vertex connected undirected graph `triLeafGraph` (triangle `0-1-2` with leaf `0-3`, target vertex `1`) at uniformized Poisson jump order $m = 6$ with exact discrepancy $(M_0(3)_s - M_0(2)_s) / 2700000$ by `Papers.arxiv_2501_13086.not_thm_general_fresh`, `Papers.arxiv_2501_13086.not_thm_general_fresh_triLeaf`, `Papers.arxiv_2501_13086.thm_general_false_fresh`, and `Papers.arxiv_2501_13086.thm_general_false_fresh_misinfoChain` (standing-hypothesis non-vacuity witness: `Papers.arxiv_2501_13086.standingHypotheses_nonvacuous_triLeaf_fresh`).
-  - Downstream results not formalized (depend on refuted Theorem 1): identifying $\lim_{t \to \infty} \mathbb{E}[P_{G,\mathrm{fwd}}(t)]$ with `Papers.arxiv_2501_13086.limitingTruthfulProp` in eq. (9) and lifting auxiliary FPP upper bounds of eq. (10) / eq. (24) to $\lim_{t \to \infty} \mathbb{E}[P_{G,\mathrm{fwd}}(t)]$.
-- **Theorem 4 (Section IV, eq. (24)) — Fixed-$p$ upper bound $P(C_n) \le p^{c \sqrt{n}}$:** Refuted for every fixed $p \in (0, 1)$ and $c > 0$ in both the auxiliary FPP equilibrium model and the continuous-time forward Poisson gossip model by `Papers.arxiv_2501_13086.not_thm4_limitingTruthfulProp_fixed_p`, `Papers.arxiv_2501_13086.eventually_rpow_sqrt_lt_limitingTruthfulProp_cycleGraph`, `Papers.arxiv_2501_13086.not_thm4_forwardExpectedTruthfulProp_fixed_p`, and `Papers.arxiv_2501_13086.eventually_rpow_sqrt_lt_forwardExpectedTruthfulProp_cycleGraph` (standing-hypothesis non-vacuity witness: `Papers.arxiv_2501_13086.cycle_standingHypotheses_nonvacuous`), because the 1-hop direct-source contribution forces $P(C_n) \ge \frac{p}{n + 1}$ (resp. $\ge \frac{p}{2(n + 1)}$ for $t \ge \frac{\log 2}{\lambda}$).
-  - Downstream results not formalized (depend on refuted Theorem 4, eq. (24)): none beyond the false fixed-$p$ upper bound itself (the constant-fraction threshold following Theorem 4 requires only lower bounds and is proved in repaired form as `Papers.arxiv_2501_13086.limitingTruthfulProp_cycleGraph_ge_of_threshold`).
 
 ---
 
@@ -75,7 +66,7 @@ Networks"*, by Thomas Jacob Maranzatto, Arunabh Srivastava, and Sennur Ulukus, s
 2025-01-22) in Lean 4, together with the corresponding Lean counterexample theorems and amended
 results.
 
-### 1. Refutation of Theorem 1 (eq. (3)) and Section II-A Lag Inequality
+### 1. Theorem 1 (eq. (3)) and Section II-A Lag Inequality
 
 * **Source location (`arXiv:2501.13086v1`)**: Section II-A, Section II-B (Theorem 1, eq. (3)), and
   Section III.
@@ -117,6 +108,10 @@ results.
   3. The `none` ("no packet received") and zero-degradation `QualityChain.idChain` specializations
      remain universally true (`forwardQualityProb_none_eq_gossipQualityProb_none`,
      `forwardQualityProb_idChain_eq_gossipQualityProb`).
+  4. Downstream results not formalized (depend on Theorem 1): identifying
+     $\lim_{t \to \infty} \mathbb{E}[P_{G,\mathrm{fwd}}(t)]$ with
+     `Papers.arxiv_2501_13086.limitingTruthfulProp` in eq. (9) and lifting auxiliary FPP upper
+     bounds of eq. (10) / eq. (24) to $\lim_{t \to \infty} \mathbb{E}[P_{G,\mathrm{fwd}}(t)]$.
 
 ### 2. Competing Exponential Probability and Absorbing-Chain Sums on $C'_n$ (Lemma 1)
 
@@ -152,9 +147,10 @@ results.
     p^{\frac{1 - p}{4(-\log p)} \log n}$ do hold for all large $n$
     (`limitingTruthfulProp_completeGraph_rpow_bounds`), though no single constant $c > 0$ works
     uniformly across all $p \in (0, 1)$ (`not_limitingTruthfulProp_completeGraph_le_rpow_uniform_c`).
-  - **On $C_n$ (Theorem 4 refutation)**: For every fixed $p \in (0, 1)$ and every constant
-    $c > 0$, $p^{c \sqrt{n}}$ decays sub-exponentially faster than $\frac{p}{n + 1}$, refuting
-    $P(C_n) \le p^{c \sqrt{n}}$ in both the auxiliary FPP equilibrium model
+  - **On $C_n$ (Theorem 4)**: For every fixed $p \in (0, 1)$ and every constant
+    $c > 0$, $p^{c \sqrt{n}}$ decays sub-exponentially faster than $\frac{p}{n + 1}$ (resp.
+    $\frac{p}{2(n + 1)}$ for $t \ge \frac{\log 2}{\lambda}$), so the literal bound
+    $P(C_n) \le p^{c \sqrt{n}}$ admits a counterexample in both the auxiliary FPP equilibrium model
     (`Papers.arxiv_2501_13086.eventually_rpow_sqrt_lt_limitingTruthfulProp_cycleGraph`,
     `Papers.arxiv_2501_13086.not_thm4_limitingTruthfulProp_fixed_p`) and the continuous-time
     forward gossip model
@@ -163,7 +159,10 @@ results.
     `Papers.arxiv_2501_13086.cycle_standingHypotheses_nonvacuous`). The upper bound
     $p^{\Theta(\sqrt{n})}$ holds for the proxy $p^{\mathbb{E}[H(i, n_0)]}$
     (`rpow_expectedAuxHopCount_cycleGraph_bounds`) and in the high-reliability regime
-    $1 - p = O(n^{-1/2})$ via `cycleTruthfulProb_le_add_pow`.
+    $1 - p = O(n^{-1/2})$ via `cycleTruthfulProb_le_add_pow`. No downstream results beyond the
+    fixed-$p$ upper bound itself depend on this bound (the constant-fraction threshold following
+    Theorem 4 requires only lower bounds and is proved in repaired form as
+    `Papers.arxiv_2501_13086.limitingTruthfulProp_cycleGraph_ge_of_threshold`).
 
 ### 4. Sign and Reciprocal in the Constant-Fraction Thresholds for $K_n$ and $C_n$
 

@@ -29,7 +29,7 @@ jointly satisfiable.
 ## Source correspondence
 
 Companion intended-domain non-vacuity check for `contents/4-theory.tex` (`\label{theory1}`,
-`arXiv:2508.07142v1`).
+`arXiv:2508.07142v4`).
 
 ## Formalization Notes
 

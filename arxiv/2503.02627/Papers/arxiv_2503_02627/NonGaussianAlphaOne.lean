@@ -12,18 +12,18 @@ module
 
 public import Papers.arxiv_2503_02627.AlphaStableTailBounds
 public import Papers.arxiv_2503_02627.IteratedConvExpand
-public import Papers.arxiv_2503_02627.PartitionCombinatorics
 public import Papers.arxiv_2503_02627.VarianceAsymptotics
 
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Measure.CharacteristicFunction.TaylorExpansion
 import Papers.arxiv_2503_02627.GaussianDimThreeHeavyTail
+import Papers.arxiv_2503_02627.PartitionCombinatorics
 
 /-!
 # Non-Gaussian Bounded-Variance Limit in Dimension $1$ ($\alpha = 1$, Section 4.1)
 
-Formalizes Section 4.1 (`\label{sec_alpha_1}`, lines 585–645 of `main.tex`) of Gabriel Mastrilli,
+Formalizes Section 4.1 (lines 585–645 of `main.tex`) of Gabriel Mastrilli,
 *Asymptotic fluctuations of smooth linear statistics of independently perturbed lattices*,
 `arXiv:2503.02627v1`, under standard Lean axioms.
 
@@ -44,10 +44,10 @@ Formalizes Section 4.1 (`\label{sec_alpha_1}`, lines 585–645 of `main.tex`) of
 ## Source correspondence
 
 - `main.tex`:
-  - `\label{thm_no_clt_alpha_1}`, `\label{i_1_thm_al_1}` (lines 589–593, 597–632):
+  - Theorem 4.1, Theorem 4.1(1) (lines 589–593, 597–632):
     `sum_factorial_card_finpartition_le`, `thm_no_clt_alpha_1_part1`,
     `thm_no_clt_alpha_1_dim_one_part1`.
-  - `\label{i_2_thm_al_1}` (lines 594, 633–641): `gaussianSchwartz1D`,
+  - Theorem 4.1(2) (lines 594, 633–641): `gaussianSchwartz1D`,
     `thm_no_clt_alpha_1_part2`, `thm_no_clt_alpha_1`, `thm_no_clt_alpha_1_dim_one`.
 -/
 
@@ -1005,7 +1005,7 @@ theorem thm_no_clt_alpha_1_part2 {Ω : Type*} [MeasurableSpace Ω]
   intro m v heq; rw [heq, diagCumulant_id_gaussianReal_of_three_le m v (by omega)] at hpos
   exact lt_irrefl 0 hpos
 
-/-- **Theorem 4.1** (`\label{thm_no_clt_alpha_1}`, bundled): in dimension $1$ with
+/-- **Theorem 4.1** (bundled): in dimension $1$ with
 $1 - \varphi(x) \sim c|x|$ ($c > 0$), (1) $T_r^0 - r \int_{\mathbb{R}} f(x)\,\mathrm{d}x$
 converges in distribution to a unique moment-determinate limit $\mu$, and (2) for
 $f(x) = e^{-x^2}$, $\mu$ is not Gaussian. -/

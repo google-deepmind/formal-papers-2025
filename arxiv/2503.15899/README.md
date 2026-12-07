@@ -1,5 +1,7 @@
 # A Note on the Binomial Distribution Motivated by Chvátal's Theorem and Tomaszewski's Theorem
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Zheng-Yan Guo, Ze-Chun Hu, and Run-Yu Wang, *A note on the binomial distribution motivated by Chvátal's theorem and Tomaszewski's theorem* (`arXiv:2503.15899v1`, submitted 2025-03-20), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

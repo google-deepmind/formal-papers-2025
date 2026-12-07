@@ -28,10 +28,11 @@ import TauCeti.Analysis.ODE.ScalarComparison
 /-!
 # Non-Autonomous Treated System and Linear Pharmacokinetics
 
-Well-posedness of the treated tumor-vasculature ODE system (`\eqref{EVKwT}`) for piecewise
-continuous drug effects, linear bolus PK concentration `c(t)` (`\eqref{c(t)}`),
-Area Under the Curve (`\eqref{AUCnocd}`), and average drug effect formulas (`\eqref{Ea}`,
-`\eqref{E100}`, `\eqref{EcAp}`).
+Well-posedness of the treated tumor-vasculature ODE system Eq. (10) (`arxiv.tex:130-137`)
+for piecewise continuous drug effects, linear bolus PK concentration `c(t)` Eq. (13)
+(`arxiv.tex:392-403`), Area Under the Curve Eq. (14) (`arxiv.tex:404-406`), and exact average
+drug-effect identities Eq. (15) (`arxiv.tex:418-421`), Eq. (19) (`arxiv.tex:444-447`), and
+single-dose Emax integral (used in `AverageEffects.lean` for Eq. (16)–Eq. (18)).
 
 ## Main declarations
 
@@ -40,22 +41,24 @@ Area Under the Curve (`\eqref{AUCnocd}`), and average drug effect formulas (`\eq
 - `Papers.arxiv_2503_10670.discretePKConcentration`, `_def`, `_apply`, `_eq_zero_of_lt`,
   `_eq_sum_lt`, `_eq_sum_ge_last`, `_hasDerivAt`, `_jump`, `_weak_form`, `_integral_eq`,
   `Papers.arxiv_2503_10670.proposition1_discrete_pk_and_auc`: linear bolus PK Cauchy problem
-  (`\eqref{pCauchy}`) and Proposition 1 (`\eqref{c(t)}`, `\eqref{AUCnocd}`).
+  Eq. (11) and Proposition 1 (Eq. (13), Eq. (14)).
 - `Papers.arxiv_2503_10670.averageAntiangiogenicEffect_eq`,
   `Papers.arxiv_2503_10670.emaxCytotoxicEffect_rescale`,
-  `Papers.arxiv_2503_10670.single_dose_emax_integral`: average drug effects (`\eqref{Ea}`,
-  `\eqref{E100}`, `\eqref{EcAp}`).
+  `Papers.arxiv_2503_10670.single_dose_emax_integral`: average drug-effect identities Eq. (15),
+  Eq. (19), and single-interval Emax integral.
 
 ## Source correspondence
 
-* `arxiv.tex`: Theorem 3 (`\label{T3}`, lines 347–351),
-  linear PK Cauchy problem (`\eqref{pCauchy}`, lines 373–380), Proposition 1
-  (`\label{c(t),AUCnocd}`, lines 390–407), and average effects (`\eqref{Ea}`, `\eqref{Ec}`,
-  `\eqref{EcAp}`, `\eqref{E100}`, lines 417–448).
+* `arxiv.tex`: Theorem 3 (lines 347–351), linear PK Cauchy problem Eq. (11) (lines 373–380),
+  Proposition 1 (lines 390–407), and average effects Eq. (15) and Eq. (19) (lines 417–448);
+  see `AverageEffects.lean` for Eq. (16)–Eq. (18).
 
 ## Formalization Notes
 
-None.
+Eq. (17) (`arxiv.tex:428-431`) is an asymptotic approximation rather than an exact identity
+under Eq. (18) (`arxiv.tex:433-436`). `single_dose_emax_integral` gives the exact single-dose
+integral over `[0, Δ]`, while `AverageEffects.lean` and `README.md#formalization-notes` establish
+the multi-dose upper bound, strict inequality, and two-sided error bound for Eq. (16)–Eq. (18).
 -/
 
 public section
@@ -852,7 +855,7 @@ private lemma piecewise_unique_aux {lam1 lam2 b d : ℝ} :
       exact ⟨fun t ht ↦ ht.elim (fun h ↦ h0_eq.1 h) (fun h ↦ h1_eq.1 h),
         fun t ht ↦ ht.elim (fun h ↦ h0_eq.2 h) (fun h ↦ h1_eq.2 h)⟩
 
-/-- Uniqueness of `(W^{1,∞}[0, T])²` piecewise-continuous solutions to (`\eqref{EVKwT}`). -/
+/-- Uniqueness of `(W^{1,∞}[0, T])²` piecewise-continuous solutions to Eq. (10). -/
 theorem piecewiseTreatedSol_unique {lam1 lam2 b d T : ℝ} {m : ℕ}
     (hT : 0 < T) {Ec Ea : ℝ → ℝ} (hnn : ∀ t ∈ Icc (0 : ℝ) T, 0 ≤ Ec t ∧ 0 ≤ Ea t)
     {s : Fin (m + 1) → ℝ} (hs0 : s 0 = 0) (hsT : s (Fin.last m) = T) (hs_mono : StrictMono s)
@@ -944,9 +947,9 @@ private lemma piecewise_exist_aux {lam1 lam2 b d : ℝ}
             hd1.2.congr_of_eventuallyEq (Eventually.mono (Ioi_mem_nhds hgt) fun _ hx ↦
               ODE.glueTwoPiece_of_ge hx.le _ _)⟩
 
-/-- **Theorem 3**: Global existence, `(W^{1,∞}[0, T])²` Lipschitz regularity,
-positivity, and uniqueness on `[0, T]` for the treated tumor-vasculature ODE system
-(`\eqref{EVKwT}`) with piecewise continuous drug effects. -/
+/-- **Theorem 3** (`arxiv.tex:347-351`): Global existence, `(W^{1,∞}[0, T])²` Lipschitz
+regularity, positivity, and uniqueness on `[0, T]` for the treated tumor-vasculature ODE system
+Eq. (10) with piecewise continuous drug effects. -/
 theorem theorem3_piecewise_continuous_wellposed {lam1 lam2 b d T : ℝ} {m : ℕ}
     (hlam1 : 0 < lam1) (hlam2 : 0 ≤ lam2) (hb : 0 < b) (hd : 0 < d) (hT : 0 < T)
     {Ec Ea : ℝ → ℝ} (hnn : ∀ t ∈ Icc (0 : ℝ) T, 0 ≤ Ec t ∧ 0 ≤ Ea t)
@@ -1058,7 +1061,7 @@ theorem theorem3_piecewise_continuous_wellposed {lam1 lam2 b d T : ℝ} {m : ℕ
 
 /-! ### 4. Linear Bolus PK Concentration -/
 
-/-- Linear multi-bolus pharmacokinetic plasma concentration (`\eqref{c(t)}`). -/
+/-- Linear multi-bolus pharmacokinetic plasma concentration Eq. (13). -/
 @[expose] def discretePKConcentration (lam sigma : ℝ) {N : ℕ}
     (tDose dose : Fin N → ℝ) (t : ℝ) : ℝ :=
   sigma * Real.exp (-lam * t) *
@@ -1069,7 +1072,6 @@ theorem discretePKConcentration_def (lam sigma : ℝ) {N : ℕ} (tDose dose : Fi
       sigma * Real.exp (-lam * t) *
         ∑ i : Fin N, if tDose i ≤ t then Real.exp (lam * tDose i) * dose i else 0 := rfl
 
-@[simp]
 theorem discretePKConcentration_apply (lam sigma : ℝ) {N : ℕ} (tDose dose : Fin N → ℝ) (t : ℝ) :
     discretePKConcentration lam sigma tDose dose t =
       sigma * Real.exp (-lam * t) *
@@ -1111,7 +1113,7 @@ theorem discretePKConcentration_eq_sum_ge_last (lam sigma : ℝ) {N : ℕ}
     (hs.monotone (Fin.mk_le_of_le_val (Nat.le_sub_one_of_lt i.2))).trans ht
   simp only [hle, ↓reduceIte]
 
-/-- Away from bolus times `t ∉ {t_i}`, `c'(t) = -λ c(t)` (`\eqref{pCauchy}`). -/
+/-- Away from bolus times `t ∉ {t_i}`, `c'(t) = -λ c(t)` (Eq. (11)). -/
 theorem discretePKConcentration_hasDerivAt (lam sigma : ℝ) {N : ℕ}
     (tDose dose : Fin N → ℝ) {t : ℝ} (ht : t ∉ Finset.univ.image tDose) :
     HasDerivAt (discretePKConcentration lam sigma tDose dose)
@@ -1136,7 +1138,7 @@ theorem discretePKConcentration_hasDerivAt (lam sigma : ℝ) {N : ℕ}
     exact h1.congr_deriv (by simp only [mul_one]; ring)
   exact hd.congr_of_eventuallyEq hev
 
-/-- Jump condition `c(t_k⁺) - c(t_k⁻) = σ d_k` at each bolus time `t_k` (`\eqref{pCauchy}`). -/
+/-- Jump condition `c(t_k⁺) - c(t_k⁻) = σ d_k` at each bolus time `t_k` (Eq. (11)). -/
 theorem discretePKConcentration_jump (lam sigma : ℝ) {N : ℕ}
     {tDose : Fin N → ℝ} (dose : Fin N → ℝ) (hs : StrictMono tDose) (k : Fin N) :
     Tendsto (discretePKConcentration lam sigma tDose dose) (𝓝[<] tDose k)
@@ -1249,7 +1251,7 @@ private lemma intervalIntegral_discretePK_mul (lam sigma T : ℝ) {N : ℕ}
     rw [← intervalIntegral.integral_of_le hT0, ← hsplit, hleft, zero_add, hright,
       intervalIntegral.integral_const_mul]
 
-/-- Weak / distributional formulation of the linear bolus PK Cauchy problem (`\eqref{pCauchy}`). -/
+/-- Weak / distributional formulation of the linear bolus PK Cauchy problem Eq. (11). -/
 theorem discretePKConcentration_weak_form (lam sigma T : ℝ) {N : ℕ}
     {tDose dose : Fin N → ℝ} (htDose : ∀ i : Fin N, tDose i ∈ Icc (0 : ℝ) T)
     {φ : ℝ → ℝ} (hφ : ContDiffOn ℝ 1 φ (Icc (0 : ℝ) T)) (hφT : φ T = 0) :
@@ -1320,7 +1322,7 @@ theorem discretePKConcentration_weak_form (lam sigma T : ℝ) {N : ℕ}
       simp only [Pi.add_apply, Pi.neg_apply, Pi.mul_apply]
       rw [hftc, hφT, mul_zero, sub_self, mul_zero, Real.exp_zero]; ring
 
-/-- Closed-form Area Under the Curve (`\eqref{AUCnocd}`). -/
+/-- Closed-form Area Under the Curve Eq. (14). -/
 theorem discretePKConcentration_integral_eq (lam sigma T : ℝ) {N : ℕ}
     {tDose dose : Fin N → ℝ} (hlam : lam ≠ 0) (htDose : ∀ i : Fin N, tDose i ∈ Icc (0 : ℝ) T) :
     ∫ t in (0 : ℝ)..T, discretePKConcentration lam sigma tDose dose t =
@@ -1370,9 +1372,9 @@ theorem proposition1_discrete_pk_and_auc (lam sigma T : ℝ) {N : ℕ}
    fun k ↦ discretePKConcentration_jump lam sigma dose hs k,
    discretePKConcentration_integral_eq lam sigma T hlam htDose⟩
 
-/-! ### 5. Average Drug Effects (`\eqref{Ea}`, `\eqref{E100}`, `\eqref{EcAp}`) -/
+/-! ### 5. Average Drug Effects (Eq. (15), Eq. (19), single-interval Emax integral) -/
 
-/-- Time-averaged antiangiogenic drug effect for equal bolus doses `d̄` (`\eqref{Ea}`). -/
+/-- Time-averaged antiangiogenic drug effect for equal bolus doses `d̄` (Eq. (15)). -/
 theorem averageAntiangiogenicEffect_eq (lam_a sigma_a ea dBar T : ℝ) {N : ℕ}
     {tDose : Fin N → ℝ} (hlam : lam_a ≠ 0) (hT : T ≠ 0)
     (htDose : ∀ i : Fin N, tDose i ∈ Icc (0 : ℝ) T) :
@@ -1386,7 +1388,8 @@ theorem averageAntiangiogenicEffect_eq (lam_a sigma_a ea dBar T : ℝ) {N : ℕ}
       Fintype.card_fin, nsmul_eq_mul, mul_one]
   rw [hsum]; field_simp [hlam, hT]
 
-/-- Bioavailability rescaling identity `E_c(σ_c c̃) = k₁ c̃ / (k₂ / σ_c + c̃)` (`\eqref{E100}`). -/
+/-- Bioavailability rescaling identity `E_c(σ_c c̃) = k₁ c̃ / (k₂ / σ_c + c̃)`
+(Eq. (19)). -/
 theorem emaxCytotoxicEffect_rescale {k1 k2 sigma_c cTilde : ℝ}
     (hsigma : sigma_c ≠ 0) (hden : k2 + sigma_c * cTilde ≠ 0) :
     emaxCytotoxicEffect k1 k2 (sigma_c * cTilde) =
@@ -1396,8 +1399,8 @@ theorem emaxCytotoxicEffect_rescale {k1 k2 sigma_c cTilde : ℝ}
     intro h0; apply hden; have := congrArg (· * sigma_c) h0; field_simp [hsigma] at this; linarith
   field_simp [hsigma, hden, hden']
 
-/-- Exact single-interval integral of the Emax cytotoxic effect under exponential PK decay
-(`\eqref{EcAp}`). -/
+/-- Exact single-interval integral of the Emax cytotoxic effect over `[0, Δ]` under exponential
+PK decay (used in `AverageEffects.lean` to analyze Eq. (16)–Eq. (18)). -/
 theorem single_dose_emax_integral {lam_c k1 k2 sigma_c dBar : ℝ} (Δ : ℝ)
     (hlam : 0 < lam_c) (hk2 : 0 < k2) (hsd : 0 ≤ sigma_c * dBar) :
     ∫ t in (0 : ℝ)..Δ,

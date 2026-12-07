@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yun Yang, "Geometric flows and
-   space-periodic solitons on the light-cone", arXiv:2502.06035,
+   space-periodic solitons on the light-cone", arXiv:2502.06035v1,
    https://arxiv.org/abs/2502.06035, DOI: https://doi.org/10.1016/j.jde.2026.114666. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,28 +21,28 @@ import Mathlib.Order.Bounds.Basic
 import Mathlib.Topology.Order.IntermediateValue
 
 /-!
-# Proposition 4.13 and Corollary 4.14 for Space-Like Light-Cone Solitons
+# Proposition 4.19 and Corollary 4.20 for Space-Like Light-Cone Solitons
 
 This module completes Section 4.3 of the source paper on solitons rotating around the space-like
 `z`-axis on the right Minkowski light-cone:
 
 * `Papers.arxiv_2502_06035.spacelike_periodic_soliton_rotation`,
   `Papers.arxiv_2502_06035.spacelike_soliton_prop413`,
-  `Papers.arxiv_2502_06035.spacelikeSolitonPsi_unbounded_and_inf_zero`: Proposition 4.13,
+  `Papers.arxiv_2502_06035.spacelikeSolitonPsi_unbounded_and_inf_zero`: Proposition 4.19,
   proving that for every nonconstant periodic soliton rotating around
   the space-like `z`-axis, `ψ` is unbounded above and has infimum `0`.
 * `Papers.arxiv_2502_06035.spacelike_soliton_trig_mul_period`,
   `Papers.arxiv_2502_06035.spacelike_soliton_cor414_of_rot`,
   `Papers.arxiv_2502_06035.spacelike_soliton_cor414`,
-  `Papers.arxiv_2502_06035.spacelikeSolitonTheta_cor414`: Corollary 4.14,
+  `Papers.arxiv_2502_06035.spacelikeSolitonTheta_cor414`: Corollary 4.20,
   proving `sin θ(nT) = 1 / cosh(nω)`, `cos θ(nT) = sinh(nω) / cosh(nω)`, the exact formula
   `θ(nT) - 2nπ = arcsin (1 / cosh(nω))`, the strict bounds `2nπ < θ(nT) < (4n + 1)π / 2` for
   `n ≥ 1`, strict monotonic decrease of `θ(nT) - 2nπ`, and convergence to `0` as `n → ∞`.
 
 ## Source correspondence
 
-* `cfc250204.tex` (`arXiv:2502.06035`): Section 4.3, lines
-  1232–1255 (Proposition 4.13 `\label{prop-b-space}` and Corollary 4.14 `\label{cor-space}`).
+* `cfc250204.tex` (`arXiv:2502.06035v1`): Section 4.3, lines
+  1232–1255 (Proposition 4.19 `prop-b-space` and Corollary 4.20 `cor-space`).
 -/
 
 public section
@@ -52,7 +52,7 @@ namespace Papers.arxiv_2502_06035
 open Filter Matrix Real Set TauCeti.Real
 open scoped Interval Topology
 
-/-! ### 1. Proposition 4.13: unboundedness and infimum zero of `ψ` -/
+/-! ### 1. Proposition 4.19: unboundedness and infimum zero of `ψ` -/
 
 private lemma hasLightConeFrenet_shift {r T Y : ℝ → Fin 3 → ℝ} {kg : ℝ → ℝ}
     (hLC : HasLightConeFrenet r T Y kg) (s₀ : ℝ) :
@@ -386,7 +386,7 @@ theorem spacelike_periodic_soliton_rotation {r T Y : ℝ → Fin 3 → ℝ} {kg 
     rw [hw_eq]
     exact ⟨neg_ne_zero.mpr hw0_pos.ne', fun h ↦ (not_lt_of_ge hc_pos.le h).elim, hrot⟩
 
-/-- Proposition 4.13: for every nonconstant periodic light-cone soliton
+/-- Proposition 4.19: for every nonconstant periodic light-cone soliton
 rotating around the space-like `z`-axis, the radial function `ψ` is unbounded above and has
 infimum `0`. -/
 theorem spacelike_soliton_prop413 {r T Y : ℝ → Fin 3 → ℝ} {kg ψ θ : ℝ → ℝ}
@@ -496,7 +496,7 @@ theorem spacelike_soliton_prop413 {r T Y : ℝ → Fin 3 → ℝ} {kg ψ θ : �
       rcases hcos_pm u₁ hsin_u1 with h1 | h1 <;> linarith
   exact spacelike_soliton_unbounded_and_inf_zero_of_rot hLift hw_ne hrot hneg_cos hpos_cos
 
-/-- Specialization of Proposition 4.13 to the explicit canonical global `μ < 0` soliton radial
+/-- Specialization of Proposition 4.19 to the explicit canonical global `μ < 0` soliton radial
 profile `spacelikeSolitonPsi lam μ`. -/
 theorem spacelikeSolitonPsi_unbounded_and_inf_zero {lam μ : ℝ} (hμ : μ < 0)
     (hroots : HasThreeRealCubicRoots lam μ) :
@@ -517,7 +517,7 @@ theorem spacelikeSolitonPsi_unbounded_and_inf_zero {lam μ : ℝ} (hμ : μ < 0)
     hLift hLC (hSol.contDiff_kg.of_le (by simp)) (solitonPeriod_pos h12 h23)
     (periodic_jacobiSolitonCurvature h12 h23) hnc hAxis
 
-/-! ### 2. Corollary 4.14: period-end angles `θ(nT)` -/
+/-! ### 2. Corollary 4.20: period-end angles `θ(nT)` -/
 
 /-- Exact trigonometric values at integer multiples of the period when `θ(0) = π / 2`:
 `sin θ(nT) = 1 / cosh (n w)` and `cos θ(nT) = sinh (n w) / cosh (n w)`. -/
@@ -611,7 +611,7 @@ private lemma spacelike_theta_step {θ : ℝ → ℝ} {a b s₁ s₂ : ℝ} {n :
     exact lt_irrefl 0 hsu
   exact ⟨hgt_b, hlt_b⟩
 
-/-- General Corollary 4.14 mechanism: given hyperbolic boost periodicity with `w > 0`,
+/-- General Corollary 4.20 mechanism: given hyperbolic boost periodicity with `w > 0`,
 `θ(0) = π / 2`, and two sign-change zeros `0 < s₁ < s₂ < T` of `sin ∘ θ` in `[0, T]`, for every
 `n : ℕ`, `θ(nT) - 2nπ = arcsin (1 / cosh (n w))`, hence `2nπ < θ(nT) < (4n + 1)π / 2` for
 `n ≥ 1`, `n ↦ θ(nT) - 2nπ` is strictly decreasing on `ℕ`, and `θ(nT) - 2nπ → 0` as `n → ∞`. -/
@@ -875,7 +875,7 @@ private lemma spacelike_cor414_of_shift {r : ℝ → Fin 3 → ℝ} {ψ θ : ℝ
       nlinarith)
   exact ⟨spacelike_soliton_trig_mul_period hLift hθ0 hrot, hcor⟩
 
-/-- Corollary 4.14: for every nonconstant periodic light-cone soliton
+/-- Corollary 4.20: for every nonconstant periodic light-cone soliton
 rotating around the space-like `z`-axis with generator `(-√(-μ)) • vec3 0 0 1` (`μ < 0`) and
 initial angle `θ(0) = π / 2`, setting `T₀ = solitonPeriod x₁ x₂ x₃` and
 `w = spacelikeSolitonBoost lam μ > 0`:
@@ -926,7 +926,7 @@ theorem spacelike_soliton_cor414 {r T Y : ℝ → Fin 3 → ℝ} {kg ψ θ : ℝ
     spacelike_cor414_of_shift hμ hroots' hLift hθ0 hw_pos hrot' hsin_of_kg hkg0_neg
   exact ⟨lam, hroots', hw_pos, h1, h2, h3, h4, h5⟩
 
-/-- Specialization of Corollary 4.14 to the explicit canonical global `μ < 0` soliton angle
+/-- Specialization of Corollary 4.20 to the explicit canonical global `μ < 0` soliton angle
 `spacelikeSolitonTheta lam μ`. -/
 theorem spacelikeSolitonTheta_cor414 {lam μ : ℝ} (hμ : μ < 0)
     (hroots : HasThreeRealCubicRoots lam μ) :

@@ -42,7 +42,7 @@ $$\sum_{m_0} \int dx_0\, S(\sigma_0) W_\alpha(\sigma_1, \sigma_0) W_\beta(\sigma
 ## Source correspondence
 
 * `main.tex` (`arXiv:2509.11842v1`), Section 2:
-  - Eq.: `IsDecorationSolution`,
+  - Eq. (2.1): `IsDecorationSolution`,
     `IsContinuousDecorationSolution`.
 
 ## Formalization Notes

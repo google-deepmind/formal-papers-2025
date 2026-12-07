@@ -724,10 +724,10 @@ structure RatLinAut where
 
 namespace RatLinEntry
 
-/-- Structured binary encoding of `RatLinEntry` (`encRat` weight + optional unary variable). -/
+/-- Structured binary encoding of `RatLinEntry` (`encRat` weight + optional binary variable). -/
 enc_structure enc : RatLinEntry where
   weight : encRat,
-  var : (encOption encUnary)
+  var : (encOption encNat)
 
 end RatLinEntry
 

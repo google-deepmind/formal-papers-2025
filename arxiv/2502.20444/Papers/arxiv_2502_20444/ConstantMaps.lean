@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luca Cassia, Kiril Hristov, "Constant maps
-   in equivariant topological strings and geometric modeling of fluxes", arXiv:2502.20444 (v1),
-   https://arxiv.org/abs/2502.20444v1, DOI: https://doi.org/10.1088/1751-8121/ae22ac. Original
+   in equivariant topological strings and geometric modeling of fluxes", arXiv:2502.20444 (v4),
+   https://arxiv.org/abs/2502.20444v4, DOI: https://doi.org/10.1088/1751-8121/ae22ac. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 Formalizes Lemmas 2.2 and 2.3, the genus-one and higher-genus constant-map theorems, Section 2.3
 (Calabi–Yau cones, mesonic twist, and mesonic constraint), and Section 6.1 (Sasakian volume,
 master volume, and geometric R-charges) of Luca Cassia and Kiril Hristov, *Constant maps in
-equivariant topological strings and geometric modeling of fluxes* (`arXiv:2502.20444v1`).
+equivariant topological strings and geometric modeling of fluxes* (`arXiv:2502.20444v4`).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ equivariant topological strings and geometric modeling of fluxes* (`arXiv:2502.2
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2502.20444v1`, Sections 2.2, 2.3 & 6.1):
+- `main.tex` (`arXiv:2502.20444v4`, Sections 2.2, 2.3 & 6.1):
   Lemma 2.2, Lemma 2.3, `\label{eq:mesonicconstraint}` (and Footnote 6),
   `\label{eq:importantrelation}`.
 

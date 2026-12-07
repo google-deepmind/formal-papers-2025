@@ -47,9 +47,8 @@ Fractional Brownian Motion* (`arXiv:2503.04575v3`,
 ## Source correspondence
 
 Read against `Rybakov_arXiv_v3.tex` (`arXiv:2503.04575v3`):
-Section 2 (`\label{eqSpKH}`, line 138); Section 3 (`\label{eqSpAIOperExplicit}`–
-`\label{eqSpOperIExplicit}`, lines 214–279); Section 4 (`\label{thmMain}`,
-`\label{eqSpOperKHLExplicit}`–`\label{eqSpOperKHijExplicit}`, lines 292–382; `\label{remBM}` and
+Section 2 (Eq. (5), line 138); Section 3 (Eqs. (14)–(19), lines 214–279); Section 4 (Theorem 1,
+Eqs. (21)–(22), lines 292–382; Remark 1 and
 self-similarity scaling, lines 384–391).
 -/
 
@@ -156,7 +155,7 @@ theorem mulPowerMatrix_zero {T : ℝ} (hT : 0 < T) (i j : ℕ) :
   simp only [mulPowerMatrix_def, Real.rpow_zero, one_mul]
   exact integral_Icc_hatLegendrePoly_mul hT i j
 
-/-- Column expansion (`\label{eqSpAIOperExplicit}`) of `mulPowerMatrix` for `-1 < α` and `0 < T`. -/
+/-- Column expansion (Eq. (14)) of `mulPowerMatrix` for `-1 < α` and `0 < T`. -/
 theorem mulPowerMatrix_eq_sum {α T : ℝ} (hα : -1 < α) (hT : 0 < T) (i j : ℕ) :
     mulPowerMatrix α T i j = Real.sqrt ((2 * (j : ℝ) + 1) / T) *
       ∑ k ∈ Finset.range (j + 1),
@@ -257,7 +256,7 @@ theorem mulPowerMatrix_eq_prod {α T : ℝ} (hα : -1 < α) (hT : 0 < T)
         field_simp [hTk]
     _ = _ := by rw [hprod]
 
-/-- Safe symmetric product form (`\label{eqSpAOperAlphaExplicitSafe1}`) of `mulPowerMatrix`. -/
+/-- Safe symmetric product form (Eq. (15)) of `mulPowerMatrix`. -/
 theorem mulPowerMatrix_eq_safe_prod {α T : ℝ} (hα : -1 < α) (hT : 0 < T)
     (hnotNat : ∀ n : ℕ, α ≠ (n : ℝ)) (i j : ℕ) :
     mulPowerMatrix α T i j =
@@ -272,7 +271,7 @@ theorem mulPowerMatrix_eq_safe_prod {α T : ℝ} (hα : -1 < α) (hT : 0 < T)
   · exact mulPowerMatrix_eq_prod hα hT hnotNat i j
   · exact mulPowerMatrix_symm α T i j
 
-/-- Safe symmetric recurrence form (`\label{eqSpAOperAlphaExplicitSafe2}`) of `mulPowerMatrix`. -/
+/-- Safe symmetric recurrence form (Eq. (16)) of `mulPowerMatrix`. -/
 theorem mulPowerMatrix_eq_safe_rec {α T : ℝ} (hα : -1 < α) (hT : 0 < T)
     (hnotNat : ∀ n : ℕ, α ≠ (n : ℝ)) (i j : ℕ) :
     mulPowerMatrix α T i j =
@@ -413,7 +412,7 @@ private lemma rlFracOp_hatLegendrePoly {β T t : ℝ} (hβ : -1 < β) (hT : 0 < 
     refine Finset.sum_congr rfl fun k _ ↦ ?_
     rw [hden k]; ring
 
-/-- Column expansion (`\label{eqSpAIOperExplicit}`) of `rlFracMatrix` for `-1 < β` and `0 < T`. -/
+/-- Column expansion (Eq. (14)) of `rlFracMatrix` for `-1 < β` and `0 < T`. -/
 theorem rlFracMatrix_eq_sum {β T : ℝ} (hβ : -1 < β) (hT : 0 < T) (i j : ℕ) :
     rlFracMatrix β T i j = (1 / Real.Gamma (β + 1)) * Real.sqrt ((2 * (j : ℝ) + 1) / T) *
       ∑ k ∈ Finset.range (j + 1),
@@ -762,7 +761,7 @@ theorem rlFracMatrix_eq_prod {β T : ℝ} (hβ : -1 < β) (hT : 0 < T)
   have hris1_prod_ne : (∏ m ∈ Finset.Icc 1 k, (β + (m : ℝ))) ≠ 0 := hris1 ▸ hris1_ne
   field_simp [hTk, hris1_prod_ne]
 
-/-- Safe symmetric/skew-symmetric product form (`\label{eqSpOperIFracLExplicitSafe1}`) of
+/-- Safe symmetric/skew-symmetric product form (Eq. (17)) of
 `rlFracMatrix`. -/
 theorem rlFracMatrix_eq_safe_prod {β T : ℝ} (hβ : -1 < β) (hT : 0 < T)
     (hnotNat : ∀ n : ℕ, β ≠ (n : ℝ)) (i j : ℕ) :
@@ -779,7 +778,7 @@ theorem rlFracMatrix_eq_safe_prod {β T : ℝ} (hβ : -1 < β) (hT : 0 < T)
   · exact rlFracMatrix_eq_prod hβ hT hnotNat i j
   · exact rlFracMatrix_skew_symm hβ hT i j
 
-/-- Safe symmetric/skew-symmetric recurrence form (`\label{eqSpOperIFracLExplicitSafe2}`) of
+/-- Safe symmetric/skew-symmetric recurrence form (Eq. (18)) of
 `rlFracMatrix`. -/
 theorem rlFracMatrix_eq_safe_rec {β T : ℝ} (hβ : -1 < β) (hT : 0 < T)
     (hnotNat : ∀ n : ℕ, β ≠ (n : ℝ)) (i j : ℕ) :
@@ -792,7 +791,7 @@ theorem rlFracMatrix_eq_safe_rec {β T : ℝ} (hβ : -1 < β) (hT : 0 < T)
   rw [rlFracMatrix_eq_safe_prod hβ hT hnotNat i j]
   simp_rw [rlFracRecTerm_eq_prod]
 
-/-- Explicit tridiagonal matrix `P_{ij}^{-1}` (`\label{eqSpOperIExplicit}`) for the first-order
+/-- Explicit tridiagonal matrix `P_{ij}^{-1}` (Eq. (19)) for the first-order
 integration operator `𝒥_{0+}^1`. -/
 def rlIntegralOneMatrix (T : ℝ) (i j : ℕ) : ℝ :=
   if i = 0 ∧ j = 0 then T / 2
@@ -829,7 +828,7 @@ theorem rlFracMatrix_one_eq_integral_Ioo (T : ℝ) (i j : ℕ) :
   simp only [rlFracMatrix_def, rlFracOp_of_pos zero_lt_one, rlFracIntegral_def,
     MeasureTheory.riemannLiouvilleIntegral_one]
 
-/-- Explicit tridiagonal evaluation (`\label{eqSpOperIExplicit}`) `P_{ij}^{-1}` for `0 < T`. -/
+/-- Explicit tridiagonal evaluation (Eq. (19)) `P_{ij}^{-1}` for `0 < T`. -/
 theorem rlFracMatrix_one_eq_rlIntegralOneMatrix {T : ℝ} (hT : 0 < T) (i j : ℕ) :
     rlFracMatrix 1 T i j = rlIntegralOneMatrix T i j := by
   rw [rlFracMatrix_one_eq_integral_Ioo]
@@ -1040,7 +1039,7 @@ private lemma integrable_hatLegendrePoly_mul_fbmKernel_prod {H T : ℝ} (hH0 : 0
     exact hint_sub.trans (mul_le_mul_of_nonneg_left
       (mul_le_mul_of_nonneg_left hpow_le hcoeff_nn) hM_nn)
 
-/-- Double-integral representation (`\label{eqSpKH}`) of `fbmKernelMatrix`:
+/-- Double-integral representation (Eq. (5)) of `fbmKernelMatrix`:
 `K_{ij}^H = ∫_{[0, T] × [0, T]} P̂(i, t) P̂(j, τ) k_H(t, τ) d(t, τ)`. -/
 theorem fbmKernelMatrix_eq_integral_prod {H T : ℝ} (hH0 : 0 < H) (hH1 : H < 1) (hT : 0 < T)
     (i j : ℕ) :
@@ -1075,7 +1074,7 @@ theorem fbmKernelMatrix_eq_integral_prod {H T : ℝ} (hH0 : 0 < H) (hH1 : H < 1)
         fbmKernel_def, show ¬ (0 < τ ∧ τ < t) from fun h ↦ hτt h.2, ↓reduceIte, mul_zero]
   rw [hind, setIntegral_indicator measurableSet_Ioo, Set.inter_eq_right.mpr hsub]
 
-/-- **Theorem 1, Column Expansion** (`\label{thmMain}`, `\label{eqSpOperKHLExplicit}`):
+/-- **Theorem 1, Column Expansion** (Eq. (21)):
 for `H ∈ (0, 1)` and `0 < T`,
 `K_{ij}^H = a_H Γ(3/2 - H) √((2j + 1) / T) ∑_{k=0}^j (l_{jk} (3/2 - H)^{\overline{k}} /`
 `(T^k (H + 1/2 + k) k!)) F_i^{H + 1/2 + k}`. -/
@@ -1189,8 +1188,7 @@ theorem fbmKernelMatrix_eq_sum {H T : ℝ} (hH0 : 0 < H) (hH1 : H < 1) (hT : 0 <
     refine Finset.sum_congr rfl fun k _ ↦ by ring
   rw [hcongr, integral_Ioc_sum_const_mul_hatLegendrePoly_mul_rpow (by linarith) hT i j]
 
-/-- Multiplicative recurrence factor `Π_k^{(ij)}` in Theorem 1 (`\label{thmMain}`,
-`\label{eqSpOperKHijExplicit}`). -/
+/-- Multiplicative recurrence factor `Π_k^{(ij)}` in Theorem 1 (Eq. (22)). -/
 def fbmKernelRecTerm (H : ℝ) (i j : ℕ) : ℕ → ℝ
   | 0 => 1
   | k + 1 =>
@@ -1221,7 +1219,7 @@ private lemma fbmKernelRecTerm_eq_prod (H : ℝ) (i j k : ℕ) :
   | succ k ih =>
     rw [fbmKernelRecTerm_succ, Finset.prod_Icc_succ_top (Nat.succ_pos k), ih, mul_comm]
 
-/-- **Theorem 1, Expanded Recurrence Formula** (`\label{thmMain}`, `\label{eqSpOperKHijExplicit}`):
+/-- **Theorem 1, Expanded Recurrence Formula** (Eq. (22)):
 for `H ∈ (0, 1)`, `H ≠ 1 / 2`, and `0 < T`,
 `K_{ij}^H = a_H Γ(1/2 - H) √((2j + 1) / T) F_i^{H + 1/2} ∑_{k=0}^j (-1)^{j - k} ((1/2 - H + k)/`
 `(H + 1/2 + k)) Π_k^{(ij)}`. -/
@@ -1351,7 +1349,7 @@ end KernelMatrix
 
 section Remark1Scaling
 
-/-- **Remark 1** (`\label{remBM}`): at `H = 1 / 2`, `K_{ij}^{1/2}` coincides with the tridiagonal
+/-- **Remark 1**: at `H = 1 / 2`, `K_{ij}^{1/2}` coincides with the tridiagonal
 integration matrix `P_{ij}^{-1}` (`rlIntegralOneMatrix T i j`) for `0 < T`. -/
 theorem fbmKernelMatrix_half_eq {T : ℝ} (hT : 0 < T) (i j : ℕ) :
     fbmKernelMatrix (1 / 2) T i j = rlIntegralOneMatrix T i j := by

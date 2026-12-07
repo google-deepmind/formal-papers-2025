@@ -40,8 +40,8 @@ $\xi \ge 1/2$, compact convex $\Theta$, and `IsInexactOracle` / `HasSuboptimalit
   gradient norm of the composite Moreau envelope $\phi^{1/(2\rho)}$.
 - `thm_convergence_analysis`: Theorem 1 establishing weak convexity of $-f$ on $\Theta$ for all
   $\rho \ge \rho_0 > 0$ and $\mathcal{O}(\mathrm{tol}^2 + \bar{\varepsilon})$ non-asymptotic
-  convergence for $T + 1 = \Omega(\sqrt{S}\,\mathrm{tol}^{-4})$,
-  $\eta = \Theta(1 / (\sqrt{S}\sqrt{T + 1}))$, and $\mu = \mathcal{O}(1 / \sqrt{(M K)(T + 1)})$.
+  convergence for a positive stepsize schedule $\eta(T) > 0$,
+  $T + 1 \ge c_T \sqrt{S}\,\mathrm{tol}^{-4}$, and $0 < \mu \le c_\mu / \sqrt{(M K)(T + 1)}$.
 - `izosga_lojasiewicz_convergence_rate`: Łojasiewicz suboptimality corollary yielding
   $\mathcal{O}(\mathrm{tol}^2 + \frac{1}{T+1}\sum_{t=0}^T
   \mathbb{E}[\widetilde{\varepsilon}_t(\boldsymbol{\theta}_t, \omega_t)^\xi])$.
@@ -51,7 +51,7 @@ $\xi \ge 1/2$, compact convex $\Theta$, and `IsInexactOracle` / `HasSuboptimalit
 
 ## Source correspondence
 
-- `izosga_icassp.tex` (`sec:conv_anal`, `thm: convergence analysis`, lines 286–293):
+- `izosga_icassp.tex` (`sec:conv_anal`, `thm: convergence analysis`, lines 286–293, eq. (7)):
   `izosga_finite_horizon_bound` and `thm_convergence_analysis`.
 - `izosga_icassp.tex` (`sec:conv_anal`, lines 328–330): `izosga_lojasiewicz_convergence_rate`.
 
@@ -687,15 +687,7 @@ theorem izosga_finite_horizon_bound {M K S : ℕ} {Ω : Type*} [MeasureSpace Ω]
     linarith
   exact le_of_mul_le_mul_left h_isolated hdiv_pos
 
-/-- **Theorem 1** (`thm: convergence analysis`): Under full Assumption A (`SatisfiesAssumptionA`)
-with Łojasiewicz exponent $\xi \ge 1/2$, compact convex $\Theta$, and an inexact precoding oracle
-sequence, $-f$ is $\rho$-weakly convex on $\Theta$ for all $\rho \ge \rho_0 > 0$, and for any
-target tolerance $\mathrm{tol} > 0$, choosing horizon $T + 1 \ge c_T \sqrt{S}\,\mathrm{tol}^{-4}$,
-stepsize $\eta = c_\eta / (\sqrt{S}\sqrt{T + 1})$, and smoothing radius
-$0 < \mu \le c_\mu / \sqrt{(M K)(T + 1)}$, the uniformly sampled iterate $\boldsymbol{\theta}_{t^*}$
-satisfies $\mathbb{E}[\|\nabla \phi^{1/(2\rho)}(\boldsymbol{\theta}_{t^*})\|^2] \le
-C_1\,\mathrm{tol}^2 + C_2\,\bar{\varepsilon}$. -/
-theorem thm_convergence_analysis {M K S : ℕ} {Ω : Type*} [MeasureSpace Ω]
+private lemma thm_convergence_analysis_schedule {M K S : ℕ} {Ω : Type*} [MeasureSpace Ω]
     [IsProbabilityMeasure (volume : Measure Ω)]
     (hM : 1 ≤ M) (hK : 1 ≤ K) (hS : 1 ≤ S)
     {alpha sigmaSq : Fin K → ℝ} (hσ : ∀ k, 0 < sigmaSq k)
@@ -839,8 +831,66 @@ theorem thm_convergence_analysis {M K S : ℕ} {Ω : Type*} [MeasureSpace Ω]
   dsimp only [C₁, C₂]
   linarith
 
-/-- **Łojasiewicz Suboptimality Convergence Rate** (`sec:conv_anal`, eq. (9)): combining full
-Assumption A (`SatisfiesAssumptionA` with $\xi \ge 1/2$) and the natural second-stage
+/-- **Theorem 1** (`thm: convergence analysis`): Under full Assumption A (`SatisfiesAssumptionA`)
+with Łojasiewicz exponent $\xi \ge 1/2$, compact convex $\Theta$, and an inexact precoding oracle
+sequence, there exist $\rho_0 > 0$ and a positive stepsize schedule $\eta(T) > 0$ such that for
+all $\rho \ge \rho_0$, $-f$ is $\rho$-weakly convex on $\Theta$, and there exist constants
+$C_1, C_2 > 0$ such that for any target tolerance $\mathrm{tol} > 0$, horizon
+$T + 1 \ge c_T \sqrt{S}\,\mathrm{tol}^{-4}$, and smoothing radius
+$0 < \mu \le c_\mu / \sqrt{(M K)(T + 1)}$, the uniformly sampled iterate
+$\boldsymbol{\theta}_{t^*}$ satisfies
+$\mathbb{E}[\|\nabla \phi^{1/(2\rho)}(\boldsymbol{\theta}_{t^*})\|^2] \le
+C_1\,\mathrm{tol}^2 + C_2\,\bar{\varepsilon}$. -/
+theorem thm_convergence_analysis {M K S : ℕ} {Ω : Type*} [MeasureSpace Ω]
+    [IsProbabilityMeasure (volume : Measure Ω)]
+    (hM : 1 ≤ M) (hK : 1 ≤ K) (hS : 1 ≤ S)
+    {alpha sigmaSq : Fin K → ℝ} (hσ : ∀ k, 0 < sigmaSq k)
+    {P : ℝ} (hP : 0 ≤ P)
+    {H : EuclideanSpace ℝ (Fin S) → Ω → PrecoderSpace M K}
+    {Theta : Set (EuclideanSpace ℝ (Fin S))}
+    (hne : Theta.Nonempty) (hconv : Convex ℝ Theta) (hcomp : IsCompact Theta)
+    {C : PrecoderSpace M K → ℝ} {xiExp CH BH LH LgradH : ℝ}
+    (hA : SatisfiesAssumptionA alpha sigmaSq P H Theta C xiExp CH BH LH LgradH)
+    (hxi : 1 / 2 ≤ xiExp)
+    (hH_uncurry : Measurable (Function.uncurry H))
+    {Wtilde : ℕ → EuclideanSpace ℝ (Fin S) → Ω → PrecoderSpace M K}
+    {eps : ℕ → EuclideanSpace ℝ (Fin S) → Ω → ℝ}
+    (hWtilde_meas : ∀ t, Measurable (Function.uncurry (Wtilde t)))
+    (horacle : ∀ t, IsInexactOracle volume alpha sigmaSq P H Theta (Wtilde t) (eps t))
+    {theta0 : EuclideanSpace ℝ (Fin S)} (htheta0 : theta0 ∈ Theta)
+    {cT cMu : ℝ} (hcT : 0 < cT) (hcMu : 0 < cMu) :
+    ∃ rho₀ > 0, ∃ eta : ℕ → ℝ, (∀ T, 0 < eta T) ∧ ∀ rho ≥ rho₀,
+      NonsmoothOptimization.IsWeaklyConvexOn rho Theta
+        (fun z ↦ -firstStageObj alpha sigmaSq P H z) ∧
+      ∃ C₁ > 0, ∃ C₂ > 0,
+        ∀ (tol mu : ℝ) (T : ℕ),
+          0 < tol →
+          cT * Real.sqrt S * tol⁻¹ ^ 4 ≤ (T + 1 : ℝ) →
+          0 < mu →
+          mu ≤ cMu / Real.sqrt ((M * K : ℝ) * (T + 1 : ℝ)) →
+          let μ_traj := izosgaTrajMeasure S T
+          let θ_seq := izosgaTrajIterate alpha sigmaSq H Theta (eta T) mu Wtilde theta0 T
+          (∀ (t : ℕ) (ht : t < T + 1),
+            Integrable (fun xi ↦ eps t (θ_seq xi t) (xi ⟨t, ht⟩).1) μ_traj) →
+          (1 / (T + 1 : ℝ)) * ∑ t ∈ (Finset.range (T + 1)).attach,
+              (∫ xi, ‖gradient (moreauObj alpha sigmaSq P H Theta (2 * rho)) (θ_seq xi t.1)‖ ^ 2
+                ∂μ_traj) ≤
+            C₁ * tol ^ 2 +
+              C₂ * ((1 / (T + 1 : ℝ)) * ∑ t ∈ (Finset.range (T + 1)).attach,
+                (∫ xi, eps t.1 (θ_seq xi t.1)
+                  (xi ⟨t.1, Finset.mem_range.mp t.2⟩).1 ∂μ_traj)) := by
+  obtain ⟨rho₀, hrho₀, hsched⟩ := thm_convergence_analysis_schedule hM hK hS hσ hP
+    hne hconv hcomp hA hxi hH_uncurry hWtilde_meas horacle htheta0 hcT zero_lt_one hcMu
+  have hS_pos : (0 : ℝ) < S := by positivity
+  refine ⟨rho₀, hrho₀,
+    fun T ↦ 1 / (Real.sqrt S * Real.sqrt (T + 1 : ℝ)),
+    fun T ↦ by positivity,
+    fun rho hrho_ge ↦ ?_⟩
+  obtain ⟨hwc, C₁, hC₁, C₂, hC₂, hbound⟩ := hsched rho hrho_ge
+  exact ⟨hwc, C₁, hC₁, C₂, hC₂, hbound⟩
+
+/-- **Łojasiewicz Suboptimality Convergence Rate** (`sec:conv_anal`, `izosga_icassp.tex:328–330`):
+combining full Assumption A (`SatisfiesAssumptionA` with $\xi \ge 1/2$) and the natural second-stage
 suboptimality criterion (`HasSuboptimalityBound`) with Theorem 1 derives weak convexity of $-f$
 on $\Theta$ and bounds the expected Moreau envelope gradient norm by
 $\mathcal{O}(\mathrm{tol}^2 + \frac{1}{T+1}\sum_{t=0}^T
@@ -863,36 +913,36 @@ theorem izosga_lojasiewicz_convergence_rate {M K S : ℕ} {Ω : Type*} [MeasureS
     (hepsTilde_meas : ∀ t, Measurable (Function.uncurry (epsTilde t)))
     (hsubopt : ∀ t, HasSuboptimalityBound volume alpha sigmaSq P H Theta (Wtilde t) (epsTilde t))
     {theta0 : EuclideanSpace ℝ (Fin S)} (htheta0 : theta0 ∈ Theta)
-    {cT cEta cMu : ℝ} (hcT : 0 < cT) (hcEta : 0 < cEta) (hcMu : 0 < cMu) :
-    ∃ rho₀ > 0, ∀ rho ≥ rho₀,
+    {cT cMu : ℝ} (hcT : 0 < cT) (hcMu : 0 < cMu) :
+    ∃ rho₀ > 0, ∃ eta : ℕ → ℝ, (∀ T, 0 < eta T) ∧ ∀ rho ≥ rho₀,
       NonsmoothOptimization.IsWeaklyConvexOn rho Theta
         (fun z ↦ -firstStageObj alpha sigmaSq P H z) ∧
-      ∃ C₁ > 0, ∃ C₃ > 0, ∀ (tol mu : ℝ) (T : ℕ),
-        0 < tol →
-        cT * Real.sqrt S * tol⁻¹ ^ 4 ≤ (T + 1 : ℝ) →
-        0 < mu →
-        mu ≤ cMu / Real.sqrt ((M * K : ℝ) * (T + 1 : ℝ)) →
-        let eta := cEta / (Real.sqrt S * Real.sqrt (T + 1 : ℝ))
-        let μ_traj := izosgaTrajMeasure S T
-        let θ_seq := izosgaTrajIterate alpha sigmaSq H Theta eta mu Wtilde theta0 T
-        (∀ (t : ℕ) (ht : t < T + 1),
-          Integrable (fun xi ↦ epsTilde t (θ_seq xi t) (xi ⟨t, ht⟩).1 ^ xiExp) μ_traj) →
-        (1 / (T + 1 : ℝ)) * ∑ t ∈ (Finset.range (T + 1)).attach,
-            (∫ xi, ‖gradient (moreauObj alpha sigmaSq P H Theta (2 * rho)) (θ_seq xi t.1)‖ ^ 2
-              ∂μ_traj) ≤
-          C₁ * tol ^ 2 +
-            C₃ * ((1 / (T + 1 : ℝ)) * ∑ t ∈ (Finset.range (T + 1)).attach,
-              (∫ xi, epsTilde t.1 (θ_seq xi t.1)
-                (xi ⟨t.1, Finset.mem_range.mp t.2⟩).1 ^ xiExp ∂μ_traj)) := by
+      ∃ C₁ > 0, ∃ C₃ > 0,
+        ∀ (tol mu : ℝ) (T : ℕ),
+          0 < tol →
+          cT * Real.sqrt S * tol⁻¹ ^ 4 ≤ (T + 1 : ℝ) →
+          0 < mu →
+          mu ≤ cMu / Real.sqrt ((M * K : ℝ) * (T + 1 : ℝ)) →
+          let μ_traj := izosgaTrajMeasure S T
+          let θ_seq := izosgaTrajIterate alpha sigmaSq H Theta (eta T) mu Wtilde theta0 T
+          (∀ (t : ℕ) (ht : t < T + 1),
+            Integrable (fun xi ↦ epsTilde t (θ_seq xi t) (xi ⟨t, ht⟩).1 ^ xiExp) μ_traj) →
+          (1 / (T + 1 : ℝ)) * ∑ t ∈ (Finset.range (T + 1)).attach,
+              (∫ xi, ‖gradient (moreauObj alpha sigmaSq P H Theta (2 * rho)) (θ_seq xi t.1)‖ ^ 2
+                ∂μ_traj) ≤
+            C₁ * tol ^ 2 +
+              C₃ * ((1 / (T + 1 : ℝ)) * ∑ t ∈ (Finset.range (T + 1)).attach,
+                (∫ xi, epsTilde t.1 (θ_seq xi t.1)
+                  (xi ⟨t.1, Finset.mem_range.mp t.2⟩).1 ^ xiExp ∂μ_traj)) := by
   have hCH : 0 < CH := hA.2.1
   let eps : ℕ → EuclideanSpace ℝ (Fin S) → Ω → ℝ :=
     fun t theta omega ↦ CH * epsTilde t theta omega ^ xiExp
   have horacle : ∀ t, IsInexactOracle volume alpha sigmaSq P H Theta (Wtilde t) (eps t) := fun t ↦
     (oracle_error_bound_of_lojasiewiczOn hσ hP hA.1 (hsubopt t) (hepsTilde_meas t)
       hCH hA.2.2.2.2.2.1).1
-  obtain ⟨rho₀, hrho₀, hthm⟩ := thm_convergence_analysis hM hK hS hσ hP
-    hne hconv hcomp hA hxi hH_uncurry hWtilde_meas horacle htheta0 hcT hcEta hcMu
-  refine ⟨rho₀, hrho₀, fun rho hrho_ge ↦ ?_⟩
+  obtain ⟨rho₀, hrho₀, eta, heta_pos, hthm⟩ := thm_convergence_analysis hM hK hS hσ hP
+    hne hconv hcomp hA hxi hH_uncurry hWtilde_meas horacle htheta0 hcT hcMu
+  refine ⟨rho₀, hrho₀, eta, heta_pos, fun rho hrho_ge ↦ ?_⟩
   obtain ⟨hwc, C₁, hC₁, C₂, hC₂, hbound⟩ := hthm rho hrho_ge
   refine ⟨hwc, C₁, hC₁, C₂ * CH, mul_pos hC₂ hCH,
     fun tol mu T htol hT hmu hmu_ub hint_epsTilde ↦ ?_⟩
@@ -910,9 +960,10 @@ $\Omega = \mathbb{R}^2$ with $\Theta = \overline{B}(0, 1/2)$, Łojasiewicz const
 $C(\mathbf{H}) = 16 > 0$, exponent $\xi = 1/2$, initial point
 $\boldsymbol{\theta}_0 = (1/2, 0)$, and strictly suboptimal oracle $\widetilde{\mathbf{W}} = 0$
 with error $\varepsilon = 1 > 0$, all hypotheses of `thm_convergence_analysis` hold simultaneously,
-yielding $\rho > 0$ and $C_1, C_2 > 0$ with $f(\boldsymbol{\theta}_0) < f(0)$,
-$\nabla \phi^{1/(2\rho)}(\boldsymbol{\theta}_0) \ne 0$, nontrivial $(\boldsymbol{\theta}, \omega)$
-dependence, and strict second-stage suboptimality of $\widetilde{\mathbf{W}}$. -/
+yielding a positive stepsize schedule $\eta(T) > 0$, $\rho > 0$, and $C_1, C_2 > 0$ with
+$f(\boldsymbol{\theta}_0) < f(0)$, $\nabla \phi^{1/(2\rho)}(\boldsymbol{\theta}_0) \ne 0$,
+nontrivial $(\boldsymbol{\theta}, \omega)$ dependence, and strict second-stage suboptimality of
+$\widetilde{\mathbf{W}}$. -/
 theorem exists_nonvacuous_convergence_setup :
     ∃ (Ω : Type) (instMS : MeasureSpace Ω)
       (alpha sigmaSq : Fin 2 → ℝ) (P : ℝ)
@@ -922,10 +973,10 @@ theorem exists_nonvacuous_convergence_setup :
       (Wtilde : ℕ → EuclideanSpace ℝ (Fin 2) → Ω → PrecoderSpace 2 2)
       (eps : ℕ → EuclideanSpace ℝ (Fin 2) → Ω → ℝ)
       (theta0 : EuclideanSpace ℝ (Fin 2))
-      (rho C₁ C₂ : ℝ),
+      (eta : ℕ → ℝ) (rho C₁ C₂ : ℝ),
       @IsProbabilityMeasure Ω (@MeasureSpace.toMeasurableSpace Ω instMS) (@volume Ω instMS) ∧
       (∀ k, 0 < sigmaSq k) ∧
-      0 ≤ P ∧ 0 < rho ∧ 0 < C₁ ∧ 0 < C₂ ∧ (1 : ℝ) / 2 ≤ xiExp ∧
+      0 ≤ P ∧ (∀ T, 0 < eta T) ∧ 0 < rho ∧ 0 < C₁ ∧ 0 < C₂ ∧ (1 : ℝ) / 2 ≤ xiExp ∧
       theta0 ∈ Theta ∧ Theta.Nonempty ∧ Convex ℝ Theta ∧ IsCompact Theta ∧
       @SatisfiesAssumptionA 2 2 2 Ω instMS alpha sigmaSq P H Theta C xiExp CH BH LH LgradH ∧
       @Measurable (EuclideanSpace ℝ (Fin 2) × Ω) _
@@ -944,9 +995,8 @@ theorem exists_nonvacuous_convergence_setup :
         1 * Real.sqrt 2 * tol⁻¹ ^ 4 ≤ (T + 1 : ℝ) →
         0 < mu →
         mu ≤ 1 / Real.sqrt (((2 : ℝ) * (2 : ℝ)) * (T + 1 : ℝ)) →
-        let eta := 1 / (Real.sqrt 2 * Real.sqrt (T + 1 : ℝ))
         let μ_traj := @izosgaTrajMeasure 2 Ω instMS T
-        let θ_seq := izosgaTrajIterate alpha sigmaSq H Theta eta mu Wtilde theta0 T
+        let θ_seq := izosgaTrajIterate alpha sigmaSq H Theta (eta T) mu Wtilde theta0 T
         (1 / (T + 1 : ℝ)) * ∑ t ∈ (Finset.range (T + 1)).attach,
             (∫ xi, ‖gradient (@moreauObj 2 2 2 Ω instMS alpha sigmaSq P H Theta (2 * rho))
               (θ_seq xi t.1)‖ ^ 2 ∂μ_traj) ≤
@@ -1045,11 +1095,11 @@ theorem exists_nonvacuous_convergence_setup :
     rw [dist_zero_left]
     have hsq : ‖Wstar‖ ^ 2 ≤ 1 := mem_feasiblePrecoders_iff.mp hWstar_mem
     nlinarith [norm_nonneg Wstar]
-  obtain ⟨rho, hrho, hres⟩ := @thm_convergence_analysis 2 2 2 Ω instMS hprob
+  obtain ⟨rho, hrho, eta, heta_pos, hres⟩ := @thm_convergence_analysis 2 2 2 Ω instMS hprob
     (by decide) (by decide) (by decide) alpha sigmaSq hσ 1 zero_le_one
     stochasticDiagChannel Theta hne hconv hcomp (fun _ ↦ 16) ((1 : ℝ) / 2) 16 BH LH LgradH
     hA le_rfl hH_uncurry Wtilde eps (fun _ ↦ measurable_const) horacle theta0 htheta0
-    1 1 1 zero_lt_one zero_lt_one zero_lt_one
+    1 1 zero_lt_one zero_lt_one
   obtain ⟨hwc, C₁, hC₁, C₂, hC₂, hbound⟩ := hres rho le_rfl
   have hf_lt : @firstStageObj 2 2 2 Ω instMS alpha sigmaSq 1 stochasticDiagChannel theta0 <
       @firstStageObj 2 2 2 Ω instMS alpha sigmaSq 1 stochasticDiagChannel 0 :=
@@ -1095,8 +1145,8 @@ theorem exists_nonvacuous_convergence_setup :
     obtain ⟨h01, h10, h0_lo, h0_hi, h1_lo, h1_hi⟩ := stochasticDiagChannel_bounds htheta omega
     exact secondStageVal_diag2_pos h01 h10 h0_lo h0_hi h1_lo h1_hi
   refine ⟨Ω, instMS, alpha, sigmaSq, 1, stochasticDiagChannel, Theta, (fun _ ↦ 16),
-    ((1 : ℝ) / 2), 16, BH, LH, LgradH, Wtilde, eps, theta0, rho, C₁, C₂, ?_⟩
-  refine ⟨hprob, hσ, zero_le_one, hrho, hC₁, hC₂, le_rfl, htheta0, hne, hconv, hcomp, hA,
+    ((1 : ℝ) / 2), 16, BH, LH, LgradH, Wtilde, eps, theta0, eta, rho, C₁, C₂, ?_⟩
+  refine ⟨hprob, hσ, zero_le_one, heta_pos, hrho, hC₁, hC₂, le_rfl, htheta0, hne, hconv, hcomp, hA,
     hH_uncurry, (fun _ ↦ measurable_const), horacle, hwc, ?_, hf_lt, hgrad_ne,
     h_theta_dep, h_omega_dep, h_subopt⟩
   intro tol mu T htol hT hmu hmu_ub

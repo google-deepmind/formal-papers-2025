@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2505.08518"
     source_category: "arxiv"
     arxiv: "2505.08518"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     doi: "10.1109/TSP.2026.3671631"
     venue: "IEEE Transactions on Signal Processing, vol. 74, pp. 1293-1308, 2026"
 

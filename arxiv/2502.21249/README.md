@@ -1,5 +1,7 @@
 # A Relax-Fix-and-Exclude Algorithm for an MINLP Problem with Multilinear Interpolations
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical formulations, polyhedral relaxations, subproblem fixing and
 exclusion theory, algorithm convergence theorems, and offshore oil production optimization model from
 `arXiv:2502.21249v2`.

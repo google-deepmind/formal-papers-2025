@@ -15,14 +15,14 @@ public import Papers.arxiv_2510_08307.SchoutenBilinearity
 /-!
 # Schouten–Nijenhuis Bracket of Decomposable Multivector Fields
 
-Formalization of the decomposable wedge expansion formula (`\label{E2}` and `\label{Even}`,
+Formalization of the decomposable wedge expansion formula (Section 2,
 `main.tex:207-212`, `248-253`) for C. Sardón and X. Zhao, *(Quasi) Hamiltonian Systems and
 Non-Decomposable Poisson Geometry* (`arXiv:2510.08307v1`):
 
-1. **Decomposable wedge Schouten formula (`\label{E2}`)**:
+1. **Decomposable wedge Schouten formula (`main.tex:207-212`)**:
    `[X₀ ∧ ⋯ ∧ Xₚ, Y₀ ∧ ⋯ ∧ Y_q]_S =`
    `∑_{a, b} (-1)^{a+b} [X_a, Y_b] ∧ X₀ ∧ ⋯ ∧ X̂_a ∧ ⋯ ∧ Xₚ ∧ Y₀ ∧ ⋯ ∧ Ŷ_b ∧ ⋯ ∧ Y_q`.
-2. **Self-bracket of decomposable multivector fields (`\label{Even}`)**:
+2. **Self-bracket of decomposable multivector fields (Remark 2.3, `main.tex:248-253`)**:
    `[X₀ ∧ ⋯ ∧ X_{m-1}, X₀ ∧ ⋯ ∧ X_{m-1}]_S = 0` for `m ≠ 2`, and vanishing of
    `[X₀ ∧ ⋯ ∧ Xₚ, Y₀ ∧ ⋯ ∧ Y_q]_S` whenever `[X_a, Y_b] = 0` for all `a, b`.
 
@@ -34,15 +34,15 @@ Non-Decomposable Poisson Geometry* (`arXiv:2510.08307v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2510.08307v1`, Section 2, `\label{E2}`,
-  `main.tex:207-212`; `\label{Even}`, `main.tex:248-253`).
+- `main.tex` (`arXiv:2510.08307v1`, Section 2, `main.tex:207-212`; Remark 2.3,
+  `main.tex:248-253`).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Bundle Filter Manifold Matrix Module Set VectorField TauCeti
 open scoped ContDiff Manifold Topology
@@ -53,7 +53,7 @@ noncomputable section
 
 namespace SmoothMultivector
 
-/-! ### Decomposable wedge Schouten–Nijenhuis formula (`\label{E2}`) -/
+/-! ### Decomposable wedge Schouten–Nijenhuis formula (`main.tex:207-212`) -/
 
 section DecomposableWedge
 
@@ -653,7 +653,8 @@ private lemma halfSchouten_wedgeVectorFields_term {p q : ℕ}
 
 omit [FiniteDimensional ℝ E] [T2Space M] [BoundarylessManifold I M] in
 /-- Half-bracket expansion for two decomposable multivector fields:
-`halfSchouten (X₀ ∧ ⋯ ∧ Xₚ) (Y₀ ∧ ⋯ ∧ Y_q) f` equals the `Y_b(X_a(f_i))` sum in `\label{E2}`. -/
+`halfSchouten (X₀ ∧ ⋯ ∧ Xₚ) (Y₀ ∧ ⋯ ∧ Y_q) f` equals the `Y_b(X_a(f_i))` sum
+(`main.tex:207-212`). -/
 private lemma halfSchouten_wedgeVectorFields_apply {p q : ℕ}
     (X : Fin (p + 1) → Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯)
     (Y : Fin (q + 1) → Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯)
@@ -1239,7 +1240,7 @@ private lemma schoutenBracket_wedgeVectorFields_second {p q : ℕ}
     (fun k r ↦ vectorFieldDerivation (a.removeNth X k) (f r) x)
     (fun l r ↦ vectorFieldDerivation (b.removeNth Y l) (f r) x)
 
-/-- **Decomposable wedge Schouten–Nijenhuis formula** (`\label{E2}`, `main.tex:207-212`):
+/-- **Decomposable wedge Schouten–Nijenhuis formula** (`main.tex:207-212`):
 `[X₀ ∧ ⋯ ∧ Xₚ, Y₀ ∧ ⋯ ∧ Y_q]_S = ∑_{a, b} (-1)^{a+b} [X_a, Y_b] ∧ X₀ ∧ ⋯ ∧ X̂_a ∧ ⋯ ∧ Xₚ`
 ` ∧ Y₀ ∧ ⋯ ∧ Ŷ_b ∧ ⋯ ∧ Y_q`. -/
 theorem schoutenBracket_wedgeVectorFields {p q : ℕ}
@@ -1414,7 +1415,7 @@ theorem schoutenBracket_wedgeVectorFields_eq_zero {p q : ℕ}
   rw [hzero, smul_zero]
 
 /-- **Self-bracket of any decomposable multivector field of order `m ≠ 2` vanishes**
-(`\label{Even}`, `main.tex:248-253`): `[X₀ ∧ ⋯ ∧ Xₚ, X₀ ∧ ⋯ ∧ Xₚ]_S = 0` for `p ≠ 1`
+(Remark 2.3, `main.tex:248-253`): `[X₀ ∧ ⋯ ∧ Xₚ, X₀ ∧ ⋯ ∧ Xₚ]_S = 0` for `p ≠ 1`
 (i.e. `m = p + 1 = 1` or `m ≥ 3`). -/
 theorem schoutenBracket_self_eq_zero_of_wedgeVectorFields {p : ℕ} (hp1 : p ≠ 1)
     (X : Fin (p + 1) → Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :

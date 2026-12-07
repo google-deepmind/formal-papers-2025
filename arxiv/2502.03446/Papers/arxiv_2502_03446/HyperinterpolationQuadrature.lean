@@ -19,7 +19,6 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Order.Filter.AtTopBot.Defs
 public import Mathlib.RingTheory.MvPolynomial.Basic
 public import Mathlib.Topology.Compactness.Compact
-public import Mathlib.Topology.MetricSpace.Basic
 
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.LinearAlgebra.Dimension.Constructions
@@ -32,6 +31,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.MeasureTheory.Measure.Regular
 import Mathlib.Topology.Algebra.MvPolynomial
 import Mathlib.Topology.ContinuousMap.StoneWeierstrass
+import Mathlib.Topology.MetricSpace.Basic
 import TauCeti.RingTheory.MvPolynomial.Finrank
 
 /-!
@@ -76,7 +76,7 @@ standard axioms.
 `main.tex`, Section 2 (lines 98–121):
 * Orthonormal basis & dimension formula (line 101): `IsOrthonormalMvPolyBasis`,
   `card_eq_choose_of_isOrthonormalMvPolyBasis`, `card_eq_choose_n_of_isOrthonormalMvPolyBasis`.
-* Theorem 2.1 (`\label{2.1}`, lines 103–118):
+* Theorem 2.1 (lines 103–118):
   - Eqs. (1)–(2): `hyperinterpMoment`, `hyperinterpProjPoly`, `hyperinterpWeight`,
     `integral_mul_eval_eq_sum_hyperinterpWeight`.
   - Eq. (3): `tendsto_sum_abs_hyperinterpWeight`.
@@ -91,7 +91,7 @@ standard axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -129,7 +129,7 @@ theorem isOrthonormalMvPolyBasis_def (d n : ℕ) {ι : Type*}
           if j = k then 1 else 0) :=
   Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isOrthonormalMvPolyBasis_iff (d n : ℕ) {ι : Type*} [DecidableEq ι]
     (μ : Measure (Fin d → ℝ)) (φ : ι → MvPolynomial (Fin d) ℝ) :
     IsOrthonormalMvPolyBasis d n μ φ ↔
@@ -297,7 +297,7 @@ theorem isPosMvPolyQuadRule_def (d m : ℕ) {κ : Type*} [Fintype κ] (K : Set (
         ∑ i : κ, u i * MvPolynomial.eval (P i) p = ∫ x, MvPolynomial.eval x p ∂μ :=
   Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isPosMvPolyQuadRule_iff (d m : ℕ) {κ : Type*} [Fintype κ] (K : Set (Fin d → ℝ))
     (μ : Measure (Fin d → ℝ)) (P : κ → Fin d → ℝ) (u : κ → ℝ) :
     IsPosMvPolyQuadRule d m K μ P u ↔
@@ -320,7 +320,7 @@ theorem isMinimalMvPolyQuadRule_def (d n : ℕ) {κ : Type*} [Fintype κ] (K : S
       IsPosMvPolyQuadRule d (2 * n) K μ P u ∧ Fintype.card κ = (n + d).choose n :=
   Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isMinimalMvPolyQuadRule_iff (d n : ℕ) {κ : Type*} [Fintype κ] (K : Set (Fin d → ℝ))
     (μ : Measure (Fin d → ℝ)) (P : κ → Fin d → ℝ) (u : κ → ℝ) :
     IsMinimalMvPolyQuadRule d n K μ P u ↔
@@ -388,13 +388,11 @@ def hyperinterpMoment (j : ι) : ℝ :=
   ∫ x, MvPolynomial.eval x (φ j) * h x ∂μ
 
 theorem hyperinterpMoment_def (j : ι) :
-    hyperinterpMoment μ φ h j = ∫ x, MvPolynomial.eval x (φ j) * h x ∂μ :=
-  rfl
+    hyperinterpMoment μ φ h j = ∫ x, MvPolynomial.eval x (φ j) * h x ∂μ := by rfl
 
 @[simp, grind =]
 theorem hyperinterpMoment_apply (j : ι) :
-    hyperinterpMoment μ φ h j = ∫ x, MvPolynomial.eval x (φ j) * h x ∂μ :=
-  rfl
+    hyperinterpMoment μ φ h j = ∫ x, MvPolynomial.eval x (φ j) * h x ∂μ := by rfl
 
 /-- The $L^2(\mu)$-orthogonal projection polynomial $\sum_j m_j \phi_j$ of `h` onto the span
 of `φ`. -/
@@ -402,12 +400,12 @@ def hyperinterpProjPoly [Fintype ι] : MvPolynomial (Fin d) ℝ :=
   ∑ j : ι, MvPolynomial.C (hyperinterpMoment μ φ h j) * φ j
 
 theorem hyperinterpProjPoly_def [Fintype ι] :
-    hyperinterpProjPoly μ φ h = ∑ j : ι, MvPolynomial.C (hyperinterpMoment μ φ h j) * φ j :=
+    hyperinterpProjPoly μ φ h = ∑ j : ι, MvPolynomial.C (hyperinterpMoment μ φ h j) * φ j := by
   rfl
 
 @[simp, grind =]
 theorem hyperinterpProjPoly_apply [Fintype ι] :
-    hyperinterpProjPoly μ φ h = ∑ j : ι, MvPolynomial.C (hyperinterpMoment μ φ h j) * φ j :=
+    hyperinterpProjPoly μ φ h = ∑ j : ι, MvPolynomial.C (hyperinterpMoment μ φ h j) * φ j := by
   rfl
 
 /-- The product-like hyperinterpolation quadrature weight
@@ -417,14 +415,12 @@ def hyperinterpWeight [Fintype ι] (i : κ) : ℝ :=
 
 theorem hyperinterpWeight_def [Fintype ι] (i : κ) :
     hyperinterpWeight μ φ P u h i =
-      u i * ∑ j : ι, MvPolynomial.eval (P i) (φ j) * hyperinterpMoment μ φ h j :=
-  rfl
+      u i * ∑ j : ι, MvPolynomial.eval (P i) (φ j) * hyperinterpMoment μ φ h j := by rfl
 
 @[simp, grind =]
 theorem hyperinterpWeight_apply [Fintype ι] (i : κ) :
     hyperinterpWeight μ φ P u h i =
-      u i * ∑ j : ι, MvPolynomial.eval (P i) (φ j) * hyperinterpMoment μ φ h j :=
-  rfl
+      u i * ∑ j : ι, MvPolynomial.eval (P i) (φ j) * hyperinterpMoment μ φ h j := by rfl
 
 /-- Product-like weights evaluate the orthogonal projection polynomial at the quadrature nodes:
 $w_i = u_i\, (\mathcal{L}_n h)(P_i)$. -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Antonio Falcó, Daniela Falcó--Pomares, and Hermann G. Matthies, "A mathematical model for a
 universal digital quantum computer with an application to the Grover-Rudolph algorithm",
-arXiv:2503.13388 (v1), https://arxiv.org/abs/2503.13388. Original paper copyright (c) 2025 the
+arXiv:2503.13388 (v5), https://arxiv.org/abs/2503.13388. Original paper copyright (c) 2025 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors
@@ -27,7 +27,7 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 
 Formalization of Sections 2.1.1--2.1.3 (`\label{ch_2}`, lines 229--485) of Antonio Falcó,
 Daniela Falcó--Pomares, and Hermann G. Matthies, *"A mathematical model for a universal digital
-quantum computer with an application to the Grover-Rudolph algorithm"* (`arXiv:2503.13388v1`).
+quantum computer with an application to the Grover-Rudolph algorithm"* (`arXiv:2503.13388v5`).
 
 All results in this module are proved under standard Lean axioms.
 
@@ -53,7 +53,7 @@ All results in this module are proved under standard Lean axioms.
 
 ## Source correspondence
 
-`article_v5.tex` (`arXiv:2503.13388v1`), Section 2 (`\label{ch_2}`,
+`article_v5.tex` (`arXiv:2503.13388v5`), Section 2 (`\label{ch_2}`,
 lines 229--485):
 - Definition of algebraic probability spaces and classical `(Ω, ℱ, P)` embedding (lines 251--274):
   `IsAlgebraicState`, `isAlgebraicState_iff_exists_starPositiveFunctional`,
@@ -70,7 +70,7 @@ lines 229--485):
 
 ## Formalization Notes
 
-1. **Hilbert--Schmidt norm of an outer product** (`arXiv:2503.13388v1`, Sec. 2.1.2, line 368;
+1. **Hilbert--Schmidt norm of an outer product** (`arXiv:2503.13388v5`, Sec. 2.1.2, line 368;
    Sec. 2.1.3, line 414): the preprint writes $\|\ket{\Psi}\bra{\Psi}\|_{HS} = \|\Psi\|$, whereas
    $\mathrm{tr}((\ket{\Psi}\bra{\Psi})^\star (\ket{\Psi}\bra{\Psi})) = \langle\Psi|\Psi\rangle^2$
    gives $\|\ket{\Psi}\bra{\Psi}\|_{HS} = \|\Psi\|^2$ (`hsNorm_ketBra_self`), refuted for nonzero

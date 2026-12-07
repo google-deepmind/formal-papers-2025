@@ -27,7 +27,7 @@ import TauCeti.Analysis.ODE.Regularity
 # Global Existence, Uniqueness, Positivity, and Smoothness for the Untreated ODE System
 
 Global forward well-posedness, strict positivity, and `C^∞` regularity for the untreated
-Gompertz-Hahnfeldt tumor-vasculature system (`\eqref{EVK}`) in both regimes `λ₁ > 0` and `λ₁ < 0`,
+Gompertz-Hahnfeldt tumor-vasculature system (Eq. (9)) in both regimes `λ₁ > 0` and `λ₁ < 0`,
 together with the equilibrium invariance and finite-time non-vanishing properties of Remark 1.
 
 ## Main declarations
@@ -42,8 +42,8 @@ together with the equilibrium invariance and finite-time non-vanishing propertie
 
 ## Source correspondence
 
-* `arxiv.tex`: Theorem 1 (`\label{T1}` well-posedness),
-  Theorem 2 (`\label{T2}` well-posedness, lines 216–227), and Remark 1 (lines 231–236).
+* `arxiv.tex`: Theorem 1 (lines 147–161, well-posedness),
+  Theorem 2 (lines 175–184, 216–227, well-posedness), and Remark 1 (lines 231–236).
 
 ## Formalization Notes
 
@@ -241,7 +241,7 @@ private lemma untreated_pos_lam1_lt_upper_Ico {lam1 lam2 b d V0 K0 T : ℝ} {V K
       mul_pos (mul_pos hlam1 hM_pos) (Real.log_pos ((one_lt_div hK_pos).mpr hKt_lt))
     linarith
 
-/-- **Forward uniqueness on `[0, ∞)`**: two solutions of (`\eqref{EVK}`) in `(0, ∞)²` on `[0, ∞)`
+/-- **Forward uniqueness on `[0, ∞)`**: two solutions of (Eq. (9)) in `(0, ∞)²` on `[0, ∞)`
 sharing the same initial state `(V 0, K 0)` agree identically on `[0, ∞)`. -/
 theorem untreated_eqOn_Ici {lam1 lam2 b d : ℝ} {V₁ K₁ V₂ K₂ : ℝ → ℝ}
     (h1 : IsUntreatedSolOn lam1 lam2 b d (Ici 0) V₁ K₁)
@@ -329,7 +329,7 @@ private lemma K_lower_of_V_le {lam2 b d K0 M T : ℝ} {V K : ℝ → ℝ}
     nlinarith [ht.2])
   exact (mul_le_mul_of_nonneg_left hexp_le hK0.le).trans hlow
 
-/-- **Uniform upper bound for `λ₁ > 0`**: every global forward solution `(V, K)` of (`\eqref{EVK}`)
+/-- **Uniform upper bound for `λ₁ > 0`**: every global forward solution `(V, K)` of (Eq. (9))
 with `λ₁ > 0`, `λ₂ ≥ 0`, `b > 0`, `d > 0` satisfies
 `V(t) ≤ max (max V₀ K₀) ((b / d)^(3/2)) + 1` and `K(t) ≤ max (max V₀ K₀) ((b / d)^(3/2)) + 1`
 for all `t ≥ 0`. -/
@@ -349,7 +349,7 @@ theorem untreated_pos_lam1_le_upper {lam1 lam2 b d V0 K0 : ℝ} {V K : ℝ → �
 
 /-- **Global forward existence, uniqueness, positivity, and `C^∞` smoothness for `λ₁ > 0`**
 (well-posedness of Theorem 1): given `λ₁, b, d > 0`, `λ₂ ≥ 0`, and
-`(V₀, K₀) ∈ (0, ∞)²`, (`\eqref{EVK}`) admits a unique global forward solution `(V, K)` on
+`(V₀, K₀) ∈ (0, ∞)²`, (Eq. (9)) admits a unique global forward solution `(V, K)` on
 `[0, ∞)` staying in `(0, ∞)²` with `V, K ∈ C^∞([0, ∞))`. -/
 theorem existsUnique_global_untreated_pos_lam1 {lam1 lam2 b d V0 K0 : ℝ}
     (hlam1 : 0 < lam1) (hlam2 : 0 ≤ lam2) (hb : 0 < b) (hd : 0 < d)
@@ -712,7 +712,7 @@ private lemma neg_lam1_escape_contradiction {lam1 lam2 b d V0 K0 T : ℝ} {V K :
     linarith [hMV_all t ht]
 
 /-- **Global forward well-posedness for `λ₁ < 0`** (Theorem 2): for `λ₁ < 0`,
-`λ₂ ≥ 0`, `b, d > 0`, and `(V₀, K₀) ∈ (0, ∞)²`, (`\eqref{EVK}`) has a unique `C^∞` solution on
+`λ₂ ≥ 0`, `b, d > 0`, and `(V₀, K₀) ∈ (0, ∞)²`, (Eq. (9)) has a unique `C^∞` solution on
 `[0, ∞)` staying in `(0, ∞)²`. -/
 theorem existsUnique_global_untreated_neg_lam1 {lam1 lam2 b d V0 K0 : ℝ}
     (hlam1 : lam1 < 0) (hlam2 : 0 ≤ lam2) (hb : 0 < b) (hd : 0 < d)
@@ -730,7 +730,7 @@ theorem existsUnique_global_untreated_neg_lam1 {lam1 lam2 b d V0 K0 : ℝ}
       hVd hKd hescape
 
 /-- **Combined global forward well-posedness for `λ₁ ≠ 0`**: for `λ₁ ≠ 0`, `λ₂ ≥ 0`, `b, d > 0`,
-and `(V₀, K₀) ∈ (0, ∞)²`, (`\eqref{EVK}`) has a unique `C^∞` solution on `[0, ∞)` in `(0, ∞)²`. -/
+and `(V₀, K₀) ∈ (0, ∞)²`, (Eq. (9)) has a unique `C^∞` solution on `[0, ∞)` in `(0, ∞)²`. -/
 theorem existsUnique_global_untreated {lam1 lam2 b d V0 K0 : ℝ}
     (hlam1 : lam1 ≠ 0) (hlam2 : 0 ≤ lam2) (hb : 0 < b) (hd : 0 < d)
     (hV0 : 0 < V0) (hK0 : 0 < K0) :
@@ -747,7 +747,7 @@ theorem existsUnique_global_untreated {lam1 lam2 b d V0 K0 : ℝ}
   · exact existsUnique_global_untreated_pos_lam1 hpos hlam2 hb hd hV0 hK0
 
 /-- **Remark 1(i)** (`arxiv.tex:233`): when `b > λ₂` and `V₀ = K₀ = V_c`, the unique solution of
-(`\eqref{EVK}`) on `[0, ∞)` is identically `(V(t), K(t)) = (V_c, V_c)`. -/
+(Eq. (9)) on `[0, ∞)` is identically `(V(t), K(t)) = (V_c, V_c)`. -/
 theorem remark1_equilibrium_const_solution {lam1 lam2 b d : ℝ}
     (hb : lam2 < b) (hd : 0 < d) {V K : ℝ → ℝ}
     (hsol : IsUntreatedSolOn lam1 lam2 b d (Ici 0) V K)
@@ -765,7 +765,7 @@ theorem remark1_equilibrium_const_solution {lam1 lam2 b d : ℝ}
   exact ⟨fun t ht ↦ heqV ht, fun t ht ↦ heqK ht⟩
 
 /-- **Remark 1(ii)** (`arxiv.tex:234`): any continuous trajectory `(V, K)` on `[0, ∞)` starting in
-`(0, ∞)²` that satisfies (`\eqref{EVK}`) whenever `(V(t), K(t)) ∈ (0, ∞)²` (`b ≥ 0`) satisfies
+`(0, ∞)²` that satisfies (Eq. (9)) whenever `(V(t), K(t)) ∈ (0, ∞)²` (`b ≥ 0`) satisfies
 `0 < V(t) ∧ 0 < K(t)` for all `t ≥ 0` (the tumor never vanishes in finite time). -/
 theorem remark1_tumor_never_vanishes {lam1 lam2 b d : ℝ} (hb : 0 ≤ b) {V K : ℝ → ℝ}
     (hV_cont : ContinuousOn V (Ici 0)) (hK_cont : ContinuousOn K (Ici 0))

@@ -34,7 +34,7 @@ parameter families, including their `O(L / k^2)` / `O(L / k)` and `liminf s_k �
 guarantees. All results use standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -56,7 +56,7 @@ def adaNAGGPolyAlpha (p : ℝ) (k : ℕ) : ℝ :=
   (1 / 2) * (adaNAGGPolyTau p (k + 1) - 1) ^ 2 / adaNAGGPolyTau p k ^ 2
 /-- Definitional unfolding of `adaNAGGPolyAlpha`. -/
 theorem adaNAGGPolyAlpha_def (p : ℝ) (k : ℕ) : adaNAGGPolyAlpha p k =
-    (1 / 2) * (adaNAGGPolyTau p (k + 1) - 1) ^ 2 / adaNAGGPolyTau p k ^ 2 := rfl
+    (1 / 2) * (adaNAGGPolyTau p (k + 1) - 1) ^ 2 / adaNAGGPolyTau p k ^ 2 := by rfl
 /-- Closed-form expression `α_k = (k + 3)^2 / (2 * (k + p + 2)^2)`. -/
 theorem adaNAGGPolyAlpha_eq {p : ℝ} (hp : 0 < p) (k : ℕ) :
     adaNAGGPolyAlpha p k = ((k : ℝ) + 3) ^ 2 / (2 * ((k : ℝ) + p + 2) ^ 2) := by
@@ -65,7 +65,7 @@ theorem adaNAGGPolyAlpha_eq {p : ℝ} (hp : 0 < p) (k : ℕ) :
 def adaNAGGPolyB0 (p : ℝ) : ℝ := adaNAGGPolyAlpha p 0 ^ 2 * adaNAGGPolyTau p 0 ^ 2
 /-- Definitional unfolding of `adaNAGGPolyB0`. -/
 theorem adaNAGGPolyB0_def (p : ℝ) :
-    adaNAGGPolyB0 p = adaNAGGPolyAlpha p 0 ^ 2 * adaNAGGPolyTau p 0 ^ 2 := rfl
+    adaNAGGPolyB0 p = adaNAGGPolyAlpha p 0 ^ 2 * adaNAGGPolyTau p 0 ^ 2 := by rfl
 /-- Agreement of `adaNAGGPolyB0 p` with the `k = -1` recurrence formula. -/
 theorem adaNAGGPolyB0_eq_init {p : ℝ} (hp : 0 < p) :
     let τm1 := ((p + 1) / p : ℝ); let αm1 := (1 / 2 : ℝ) * (adaNAGGPolyTau p 0 - 1) ^ 2 / τm1 ^ 2
@@ -77,7 +77,7 @@ theorem adaNAGGPolyB0_eq_init {p : ℝ} (hp : 0 < p) :
 def adaNAGGPolyR (p : ℝ) : ℝ := 27 / (2 * (p + 3) * (2 * p ^ 2 + 8 * p + 17))
 /-- Definitional unfolding of `adaNAGGPolyR`. -/
 theorem adaNAGGPolyR_def (p : ℝ) :
-    adaNAGGPolyR p = 27 / (2 * (p + 3) * (2 * p ^ 2 + 8 * p + 17)) := rfl
+    adaNAGGPolyR p = 27 / (2 * (p + 3) * (2 * p ^ 2 + 8 * p + 17)) := by rfl
 private theorem tendsto_nat_add_div (a b : ℝ) :
     Tendsto (fun k : ℕ ↦ ((k : ℝ) + a) / ((k : ℝ) + b)) atTop (𝓝 1) := by
   have h1 : Tendsto (fun k : ℕ ↦ (1 : ℝ) + (a - b) / ((k : ℝ) + b)) atTop (𝓝 (1 + 0)) :=
@@ -93,7 +93,7 @@ private theorem poly_B_eq {p : ℝ} (hp : 0 < p) (k : ℕ) :
     adaNAGGB (adaNAGGPolyTau p) (adaNAGGPolyAlpha p) (adaNAGGPolyB0 p) k =
       adaNAGGPolyAlpha p k ^ 2 * adaNAGGPolyTau p k ^ 2 := by
   cases k with
-  | zero => rfl
+  | zero => rw [adaNAGGB_zero, adaNAGGPolyB0_def]
   | succ m =>
     rw [adaNAGGB_succ, adaNAGGPolyAlpha_eq hp, adaNAGGPolyAlpha_eq hp,
       adaNAGGPolyTau_def, adaNAGGPolyTau_def]; push_cast; field_simp; ring
@@ -117,6 +117,7 @@ theorem adaNAGGPolyAdmissible {p : ℝ} (hp : 2 < p) :
     AdaNAGGAdmissible (adaNAGGPolyTau p) (adaNAGGPolyAlpha p)
       (adaNAGGPolyB0 p) (adaNAGGPolyR p) := by
   have hp0 : 0 < p := by linarith
+  rw [adaNAGGAdmissible_iff]
   refine ⟨by rw [adaNAGGPolyR_def]; positivity, fun k ↦ ?_, fun k ↦ ?_, fun k ↦ ?_, fun k ↦ ?_,
     fun k ↦ ?_⟩
   · rw [adaNAGGPolyAlpha_eq hp0]
@@ -245,7 +246,7 @@ theorem adaNAGG_poly_convergence_of_le {p L L₀ : ℝ} (hp : 2 < p) (hL : 0 < L
     intro k; cases k with
     | zero =>
       have hs0_eq : s 0 = 9 * (p + 2) / (p * (2 * p ^ 2 + 8 * p + 17)) * (1 / L₀) := by
-        dsimp [s, s₀, τ, α]; rw [poly_A_eq hp0 0, adaNAGGPolyAlpha_eq hp0 0,
+        dsimp [s, s₀, τ, α]; rw [adaNAGGS_zero, poly_A_eq hp0 0, adaNAGGPolyAlpha_eq hp0 0,
           adaNAGGPolyAlpha_eq hp0 1, adaNAGGPolyTau_def, adaNAGGPolyR_def]; push_cast
         field_simp; ring
       have hnum : 27 / ((p + 3) * (2 * p ^ 2 + 8 * p + 17)) ≤
@@ -320,15 +321,15 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- Square-root `AdaNAG-G` sequence `τ_k = 2 * √(k + 3)`. -/
 def adaNAGGSqrtTau (k : ℕ) : ℝ := 2 * Real.sqrt ((k : ℝ) + 3)
 /-- Definitional unfolding of `adaNAGGSqrtTau`. -/
-theorem adaNAGGSqrtTau_def (k : ℕ) : adaNAGGSqrtTau k = 2 * Real.sqrt ((k : ℝ) + 3) := rfl
+theorem adaNAGGSqrtTau_def (k : ℕ) : adaNAGGSqrtTau k = 2 * Real.sqrt ((k : ℝ) + 3) := by rfl
 /-- Square-root `AdaNAG-G` weight `α_k = 1 / 2`. -/
 def adaNAGGSqrtAlpha (_ : ℕ) : ℝ := 1 / 2
 /-- Definitional unfolding of `adaNAGGSqrtAlpha`. -/
-theorem adaNAGGSqrtAlpha_def (k : ℕ) : adaNAGGSqrtAlpha k = 1 / 2 := rfl
+theorem adaNAGGSqrtAlpha_def (k : ℕ) : adaNAGGSqrtAlpha k = 1 / 2 := by rfl
 /-- Initial weight `B_0 = (27 - 12 * √3) / 4`. -/
 def adaNAGGSqrtB0 : ℝ := (27 - 12 * Real.sqrt 3) / 4
 /-- Definitional unfolding of `adaNAGGSqrtB0`. -/
-theorem adaNAGGSqrtB0_def : adaNAGGSqrtB0 = (27 - 12 * Real.sqrt 3) / 4 := rfl
+theorem adaNAGGSqrtB0_def : adaNAGGSqrtB0 = (27 - 12 * Real.sqrt 3) / 4 := by rfl
 /-- Agreement of `adaNAGGSqrtB0` with the `k = -1` recurrence formula. -/
 theorem adaNAGGSqrtB0_eq_init :
     let τm1 := (2 * Real.sqrt 2 : ℝ); let αm1 := (1 / 2 : ℝ)
@@ -404,6 +405,7 @@ private theorem sqrt_rL_ge_fifth (k : ℕ) :
 /-- Admissibility of the square-root parameter family with `r = 1 / 10`. -/
 theorem adaNAGGSqrtAdmissible :
     AdaNAGGAdmissible adaNAGGSqrtTau adaNAGGSqrtAlpha adaNAGGSqrtB0 (1 / 10) := by
+  rw [adaNAGGAdmissible_iff]
   refine ⟨by norm_num, fun k ↦ by rw [adaNAGGSqrtAlpha_def]; norm_num,
     fun k ↦ one_lt_two.trans (two_lt_sqrt_tau k), sqrt_B_pos, fun k ↦ ?_, fun k ↦ ?_⟩
   · have h4 : 2 ≤ Real.sqrt ((k : ℝ) + 4) :=

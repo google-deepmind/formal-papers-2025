@@ -53,7 +53,7 @@ finite-length global convergence framework on finite-dimensional real normed pro
 Anchored to `FITS3-group.tex` (`arXiv:2501.04491v1`, submitted
 2025-01-08):
 
-* `\label{thm-global-convergence}` (abstract inertial KL convergence engine of
+* Theorem 2 (`FITS3-group.tex`, lines 1668–1674; abstract inertial KL convergence engine of
   Ochs–Chen–Brox–Pock applied to the Lyapunov potential `H(x^{k+1}, x^k)`):
   `summable_norm_sub_and_tendsto_of_inertial_kl_descent`,
   `summable_norm_sub_and_tendsto_of_inertial_kl_descent_withLp`,
@@ -70,14 +70,6 @@ noncomputable section
 
 open Filter Set Topology
 open scoped RealInnerProductSpace
-
-namespace TauCeti
-
-/-- Alias for `PaperLib.Optimization.omegaLimitSet` preserving public theorem signatures. -/
-abbrev omegaLimitSet {X : Type*} [TopologicalSpace X] (z : ℕ → X) : Set X :=
-  PaperLib.Optimization.omegaLimitSet z
-
-end TauCeti
 
 namespace Papers.arxiv_2501_04491
 
@@ -266,10 +258,10 @@ private lemma summable_norm_sub_of_inertial_kl_strict
     (ha_pos : 0 < a) (hb_pos : 0 < b)
     (hkl : VariationalAnalysis.IsSubdiffKLFun (fun p : E × E ↦ (H p : EReal)))
     (hbdd_z : Bornology.IsBounded (Set.range fun k ↦ (x (k + 1), x k)))
-    (hΩ_ne : (TauCeti.omegaLimitSet (fun k ↦ (x (k + 1), x k))).Nonempty)
-    (hΩ_comp : IsCompact (TauCeti.omegaLimitSet (fun k ↦ (x (k + 1), x k))))
-    (hΩ_const : ∀ p ∈ TauCeti.omegaLimitSet (fun k ↦ (x (k + 1), x k)), H p = ζ)
-    (hΩ_crit : ∀ p ∈ TauCeti.omegaLimitSet (fun k ↦ (x (k + 1), x k)),
+    (hΩ_ne : (PaperLib.Optimization.omegaLimitSet (fun k ↦ (x (k + 1), x k))).Nonempty)
+    (hΩ_comp : IsCompact (PaperLib.Optimization.omegaLimitSet (fun k ↦ (x (k + 1), x k))))
+    (hΩ_const : ∀ p ∈ PaperLib.Optimization.omegaLimitSet (fun k ↦ (x (k + 1), x k)), H p = ζ)
+    (hΩ_crit : ∀ p ∈ PaperLib.Optimization.omegaLimitSet (fun k ↦ (x (k + 1), x k)),
       (0 : E × E →L[ℝ] ℝ) ∈
         VariationalAnalysis.limitingSubdiff (fun q : E × E ↦ (H q : EReal)) p)
     (hdesc : ∀ k ≥ K₀,
@@ -287,11 +279,11 @@ private lemma summable_norm_sub_of_inertial_kl_strict
   let z : ℕ → E × E := fun k ↦ (x (k + 1), x k)
   let e : ℕ → ℝ := fun k ↦ H (z k)
   let d : ℕ → ℝ := fun k ↦ ‖x (k + 1) - x k‖
-  have hΩ_φ : ∀ p ∈ TauCeti.omegaLimitSet z, φ p = (ζ : EReal) := fun p hp ↦ by
+  have hΩ_φ : ∀ p ∈ PaperLib.Optimization.omegaLimitSet z, φ p = (ζ : EReal) := fun p hp ↦ by
     simp [φ, hΩ_const p hp]
   obtain ⟨ε, hε_pos, η, ψ, hKL⟩ := VariationalAnalysis.exists_uniform_subdiffKL_of_isCompact
     hΩ_comp hΩ_ne hΩ_φ (fun p hp ↦ hkl p ⟨0, hΩ_crit p hp⟩)
-  have hdist_ev : ∀ᶠ k in atTop, Metric.infDist (z k) (TauCeti.omegaLimitSet z) < ε :=
+  have hdist_ev : ∀ᶠ k in atTop, Metric.infDist (z k) (PaperLib.Optimization.omegaLimitSet z) < ε :=
     (PaperLib.Optimization.tendsto_infDist_omegaLimitSet_of_isBounded hbdd_z).eventually
       (Iio_mem_nhds hε_pos)
   have he_ev : ∀ᶠ k in atTop, e k < ζ + η :=
@@ -299,7 +291,8 @@ private lemma summable_norm_sub_of_inertial_kl_strict
   obtain ⟨K₁', hK₁'⟩ := eventually_atTop.1 (hdist_ev.and he_ev)
   let K₁ : ℕ := max K₀ K₁'
   have hK₀_le_K₁ : K₀ ≤ K₁ := le_max_left _ _
-  have hK₁ : ∀ k ≥ K₁, Metric.infDist (z k) (TauCeti.omegaLimitSet z) < ε ∧ e k < ζ + η :=
+  have hK₁ : ∀ k ≥ K₁,
+      Metric.infDist (z k) (PaperLib.Optimization.omegaLimitSet z) < ε ∧ e k < ζ + η :=
     fun k hk ↦ hK₁' k ((le_max_right K₀ K₁').trans hk)
   let Δ : ℕ → ℝ := fun k ↦ ψ (e k - ζ) - ψ (e (k + 1) - ζ)
   have hstep_ineq : ∀ m ≥ K₁,
@@ -396,8 +389,8 @@ theorem summable_norm_sub_and_tendsto_of_inertial_kl_descent
         ‖γ‖ ≤ b * (‖x (k + 2) - x (k + 1)‖ + ‖x (k + 1) - x k‖)) :
     Tendsto (fun k ↦ ‖x (k + 1) - x k‖) atTop (𝓝 0) ∧
       (∃ ζ : ℝ, Tendsto (fun k ↦ H (x (k + 1), x k)) atTop (𝓝 ζ) ∧
-        ∀ p ∈ TauCeti.omegaLimitSet (fun k ↦ (x (k + 1), x k)), H p = ζ) ∧
-      (∀ p ∈ TauCeti.omegaLimitSet (fun k ↦ (x (k + 1), x k)),
+        ∀ p ∈ PaperLib.Optimization.omegaLimitSet (fun k ↦ (x (k + 1), x k)), H p = ζ) ∧
+      (∀ p ∈ PaperLib.Optimization.omegaLimitSet (fun k ↦ (x (k + 1), x k)),
         (0 : E × E →L[ℝ] ℝ) ∈
           VariationalAnalysis.limitingSubdiff (fun q : E × E ↦ (H q : EReal)) p) ∧
       Summable (fun k ↦ ‖x (k + 1) - x k‖) ∧
@@ -411,9 +404,9 @@ theorem summable_norm_sub_and_tendsto_of_inertial_kl_descent
   let e : ℕ → ℝ := fun k ↦ H (z k)
   let d : ℕ → ℝ := fun k ↦ ‖x (k + 1) - x k‖
   have hbdd_z : Bornology.IsBounded (Set.range z) := isBounded_range_pair_succ hbdd
-  have hΩ_ne : (TauCeti.omegaLimitSet z).Nonempty :=
+  have hΩ_ne : (PaperLib.Optimization.omegaLimitSet z).Nonempty :=
     PaperLib.Optimization.nonempty_omegaLimitSet_of_isBounded hbdd_z
-  have hΩ_comp : IsCompact (TauCeti.omegaLimitSet z) :=
+  have hΩ_comp : IsCompact (PaperLib.Optimization.omegaLimitSet z) :=
     PaperLib.Optimization.isCompact_omegaLimitSet_of_isBounded hbdd_z
   have he_shift_anti : Antitone (fun j ↦ e (j + K₀)) :=
     antitone_nat_of_succ_le fun j ↦ by
@@ -445,7 +438,7 @@ theorem summable_norm_sub_and_tendsto_of_inertial_kl_descent
     have heq : (⨅ j, e (j + K₀)) = ζ :=
       tendsto_nhds_unique (hconv.comp hσ₀_mono.tendsto_atTop) hσ₀_val
     rwa [heq] at hconv
-  have hΩ_const : ∀ p ∈ TauCeti.omegaLimitSet z, H p = ζ := by
+  have hΩ_const : ∀ p ∈ PaperLib.Optimization.omegaLimitSet z, H p = ζ := by
     intro p hp
     obtain ⟨σ, hσ_mono, hσ_lim⟩ := PaperLib.Optimization.mem_omegaLimitSet_iff_exists_subseq.1 hp
     exact tendsto_nhds_unique ((hH_cont.tendsto p).comp hσ_lim)
@@ -469,7 +462,7 @@ theorem summable_norm_sub_and_tendsto_of_inertial_kl_descent
     have hsqrt := (Real.continuous_sqrt.tendsto 0).comp hsq0
     rw [Real.sqrt_zero] at hsqrt
     exact hsqrt.congr fun k ↦ Real.sqrt_sq (norm_nonneg _)
-  have hΩ_crit : ∀ p ∈ TauCeti.omegaLimitSet z,
+  have hΩ_crit : ∀ p ∈ PaperLib.Optimization.omegaLimitSet z,
       (0 : E × E →L[ℝ] ℝ) ∈ VariationalAnalysis.limitingSubdiff φ p := by
     intro p hp
     obtain ⟨σ, hσ_mono, hσ_lim⟩ := PaperLib.Optimization.mem_omegaLimitSet_iff_exists_subseq.1 hp
@@ -545,8 +538,9 @@ theorem summable_norm_sub_and_tendsto_of_inertial_kl_descent_withLp
         ‖γ‖ ≤ b * (‖x (k + 2) - x (k + 1)‖ + ‖x (k + 1) - x k‖)) :
     Tendsto (fun k ↦ ‖x (k + 1) - x k‖) atTop (𝓝 0) ∧
       (∃ ζ : ℝ, Tendsto (fun k ↦ H (WithLp.toLp 2 (x (k + 1), x k))) atTop (𝓝 ζ) ∧
-        ∀ p ∈ TauCeti.omegaLimitSet (fun k ↦ WithLp.toLp 2 (x (k + 1), x k)), H p = ζ) ∧
-      (∀ p ∈ TauCeti.omegaLimitSet (fun k ↦ WithLp.toLp 2 (x (k + 1), x k)),
+        ∀ p ∈ PaperLib.Optimization.omegaLimitSet (fun k ↦ WithLp.toLp 2 (x (k + 1), x k)),
+          H p = ζ) ∧
+      (∀ p ∈ PaperLib.Optimization.omegaLimitSet (fun k ↦ WithLp.toLp 2 (x (k + 1), x k)),
         (0 : WithLp 2 (E × E) →L[ℝ] ℝ) ∈
           VariationalAnalysis.limitingSubdiff (fun q : WithLp 2 (E × E) ↦ (H q : EReal)) p) ∧
       Summable (fun k ↦ ‖x (k + 1) - x k‖) ∧
@@ -580,8 +574,8 @@ theorem summable_norm_sub_and_tendsto_of_inertial_kl_descent_withLp
       _ = b * C * (‖x (k + 2) - x (k + 1)‖ + ‖x (k + 1) - x k‖) := by ring
   obtain ⟨hd_lim, ⟨ζ, he_lim, hΩ_const⟩, hΩ_crit, hsumm, x_star, hx_lim, hcrit_star⟩ :=
     summable_norm_sub_and_tendsto_of_inertial_kl_descent hH'_cont hkl' hbdd hH1 hH2'
-  have hΩ_pull : ∀ p ∈ TauCeti.omegaLimitSet (fun k ↦ WithLp.toLp 2 (x (k + 1), x k)),
-      WithLp.ofLp p ∈ TauCeti.omegaLimitSet (fun k ↦ (x (k + 1), x k)) := by
+  have hΩ_pull : ∀ p ∈ PaperLib.Optimization.omegaLimitSet (fun k ↦ WithLp.toLp 2 (x (k + 1), x k)),
+      WithLp.ofLp p ∈ PaperLib.Optimization.omegaLimitSet (fun k ↦ (x (k + 1), x k)) := by
     intro p hp
     obtain ⟨σ, hσ_mono, hσ_lim⟩ := PaperLib.Optimization.mem_omegaLimitSet_iff_exists_subseq.1 hp
     refine PaperLib.Optimization.mem_omegaLimitSet_iff_exists_subseq.2 ⟨σ, hσ_mono, ?_⟩

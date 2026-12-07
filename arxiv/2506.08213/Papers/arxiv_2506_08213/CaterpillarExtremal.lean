@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 # Extremal Spine-Degree Permutations for Caterpillar Albertson Irregularity
 
 Formalization and sharp resolution of Hypothesize 1 in Section 3 of Hamoud and
-Kornosov (`arXiv:2506.08213v1`):
+Kornosov (`arXiv:2506.08213v3`):
 1. Decomposition of $\mathrm{irr}(\mathrm{Cat}(d))$ for any spine degree sequence
    $d : \mathrm{Fin}\,n \to \mathbb{N}$ ($n \ge 2$, $d_i \ge 2$) into a permutation-invariant
    quadratic vertex sum plus the cyclic tour perimeter
@@ -67,7 +67,7 @@ Kornosov (`arXiv:2506.08213v1`):
 Corresponds to Hypothesize 1 (`\begin{hypothesize}{\label{hy.1}}`) in Section 3 and the
 4-vertex extremum formulas (`irr_sigma_min`, `irr_sigma_max`) and Examples 1 & 2 (for both
 $\mathrm{irr}$ and $\sigma$) in Section 4 of `main.tex`
-(`arXiv:2506.08213v1`).
+(`arXiv:2506.08213v3`).
 
 ## Formalization notes
 

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiuyuan Cheng, Zheng Dong, Yao Xie, "Deep
-   spatio-temporal point processes: Advances and new directions", arXiv:2504.06364 (v1),
-   https://arxiv.org/abs/2504.06364v1. Original paper copyright (c) 2025 the author(s), licensed
+   spatio-temporal point processes: Advances and new directions", arXiv:2504.06364 (v2),
+   https://arxiv.org/abs/2504.06364v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -34,13 +34,13 @@ import TauCeti.MeasureTheory.Integral.Measurable
 
 Formalizes the likelihood, convex barrier, least-squares recovery, and online next-event
 prediction formulations in Sections 4.1, 4.1.1, 4.2, 4.3, and 5.1 of Cheng, Dong, and Xie, *Deep
-Spatio-temporal Point Processes: Advances and New Directions* (`arXiv:2504.06364v1`):
+Spatio-temporal Point Processes: Advances and New Directions* (`arXiv:2504.06364v2`):
 
 1. **STPP log-likelihood and low-rank double-integral factorization** (`stppLogLikelihood`,
    `integral_lowRankETAS_eq_event_sum`, `integral_lowRankETAS_general_baseline_eq_basis_sum`,
    `integral_lowRankETAS_eq_basis_sum`, `integral_lowRankETAS_truncated_eq`): reduces the double
-   integral over $[0, T] \times \mathcal{S}$ into basis integrals (`\eqref{eq:pp-log-likelihood}`,
-   `\eqref{eq:double-integral}`), including finite-range support truncation.
+   integral over $[0, T] \times \mathcal{S}$ into basis integrals (Eqs. (9)–(10)), including
+   finite-range support truncation.
 2. **Log-barrier penalized MLE** (`negLogLikelihood`, `logBarrierPenalty`, `logBarrierObjective`,
    `tendsto_logBarrier_zero_right`, `logBarrierObjective_convex_comb_on`,
    `convexOn_logBarrierObjective_lowRank`, `logBarrierObjective_convex_witness`): barrier blow-up
@@ -52,8 +52,7 @@ Spatio-temporal Point Processes: Advances and New Directions* (`arXiv:2504.06364
    `integral_empiricalCountingLSLoss_eq_populationLSLoss`,
    `integral_empiricalLSLoss_eq_populationLSLoss`, `leastSquares_nontrivial_witness`):
    squared-error decomposition, population optimality of $\lambda^*$, empirical unbiasedness
-   (`\eqref{pop_l2_loss}`, `\eqref{LS_loss}`), and an infinite continuous-space witness on
-   $\mathrm{Bool} \times [0, 1]^2$.
+   (Eqs. (14)–(15)), and an infinite continuous-space witness on $\mathrm{Bool} \times [0, 1]^2$.
 4. **Online next-event density and predictors** (`nextEventDensity`, `predictedNextTime`,
    `predictedNextLocation`, `integral_nextEventDensity_Icc_on`,
    `integral_nextEventDensity_Ioi_eq_one_on`, `nextEvent_homogeneous_witness`): survival
@@ -98,11 +97,11 @@ Spatio-temporal Point Processes: Advances and New Directions* (`arXiv:2504.06364
 
 ## Source correspondence
 
-- `final.tex` (`arXiv:2504.06364v1`):
-  - Section 4.1 (`\label{sec:MLE}`, `\eqref{eq:pp-log-likelihood}`, lines 499–516).
-  - Section 4.1.1 (`\label{sec:int}`, `\eqref{eq:double-integral}`, lines 519–546).
+- `final.tex` (`arXiv:2504.06364v2`):
+  - Section 4.1 (Eq. (9), lines 499–516).
+  - Section 4.1.1 (Eq. (10), lines 519–546).
   - Section 4.2 (lines 551–565).
-  - Section 4.3 (`\eqref{pop_l2_loss}`, `\eqref{LS_loss}`, lines 731–774).
+  - Section 4.3 (Eqs. (14)–(15), lines 731–774).
   - Section 5.1 (lines 795–811).
 
 ## Formalization Notes
@@ -122,7 +121,7 @@ namespace Papers.arxiv_2504_06364
 section LogLikelihoodAndFactorization
 variable {S : Type*} [MeasurableSpace S]
 
-/-- Single-trajectory STPP log-likelihood `\eqref{eq:pp-log-likelihood}`. -/
+/-- Single-trajectory STPP log-likelihood (Eq. (9)). -/
 def stppLogLikelihood (νS : Measure S) {n : ℕ} (events : Fin n → ℝ × S) (T : ℝ)
     (lam : ℝ × S → ℝ) : ℝ :=
   (∑ i : Fin n, Real.log (lam (events i))) - ∫ t in Set.Icc 0 T, ∫ s, lam (t, s) ∂νS
@@ -200,14 +199,16 @@ private lemma etasLowRank_spatial_eq [Sub S] (νS : Measure S) {n L R : ℕ} (μ
     · simpa [causalSpatioTemporalLowRankKernel_apply, ht, spatioTemporalLowRankKernel_apply] using
         integrable_finsetSum _ fun r _ ↦ integrable_finsetSum _ fun l _ ↦ (hv i r).const_mul _
     · simp [causalSpatioTemporalLowRankKernel_apply, ht]
-  simp_rw [fun s ↦ (by rw [etasIntensity_apply, causalHistory_def, Finset.sum_filter]; rfl :
+  simp_rw [fun s ↦ (by
+    rw [etasIntensity_apply, causalHistory_def, Finset.sum_filter]
+    simp only [causalSpatioTemporalLowRankKernel_apply] :
     etasIntensity μ (fun t t' s s' ↦ spatioTemporalLowRankKernel α ψ φ u v t' t s' s) events t s =
       μ (t, s) + ∑ i : Fin n,
         causalSpatioTemporalLowRankKernel α ψ φ u v (events i).1 t (events i).2 s)]
   rw [integral_add hμ (integrable_finsetSum _ fun i _ ↦ hint i),
     integral_finsetSum _ fun i _ ↦ hint i]
 
-/-- **First step of `\eqref{eq:double-integral}`** (Section 4.1.1, lines 523–529). -/
+/-- **First step of Eq. (10)** (Section 4.1.1, lines 523–529). -/
 theorem integral_lowRankETAS_eq_event_sum [Sub S] (νS : Measure S) [IsFiniteMeasure νS]
     {n L R : ℕ} (μ₀ : ℝ) (α : Fin L → Fin R → ℝ) (ψ φ : Fin L → ℝ → ℝ) (u v : Fin R → S → ℝ)
     (events : Fin n → ℝ × S) {T : ℝ} (hT : 0 ≤ T) (ht : ∀ i, (events i).1 ∈ Set.Icc 0 T)
@@ -227,7 +228,8 @@ theorem integral_lowRankETAS_eq_event_sum [Sub S] (νS : Measure S) [IsFiniteMea
   rw [integral_add (integrableOn_const isCompact_Icc.measure_ne_top)
       (integrable_finsetSum _ fun i _ ↦ hint i), setIntegral_const, smul_eq_mul,
     Real.volume_real_Icc_of_le hT, sub_zero, mul_comm T _,
-    integral_finsetSum _ fun i _ ↦ hint i]; rfl
+    integral_finsetSum _ fun i _ ↦ hint i]
+  simp only [causalSpatioTemporalLowRankKernel_apply]
 
 /-- **General-baseline low-rank double-integral factorization** for `μ : ℝ × S → ℝ`. -/
 theorem integral_lowRankETAS_general_baseline_eq_basis_sum [Sub S] (νS : Measure S) {n L R : ℕ}
@@ -247,7 +249,7 @@ theorem integral_lowRankETAS_general_baseline_eq_basis_sum [Sub S] (νS : Measur
     integral_finsetSum _ fun i _ ↦ (ht_i i).1]
   exact congrArg _ (Finset.sum_congr rfl fun i _ ↦ (ht_i i).2)
 
-/-- **Exact low-rank double-integral basis decomposition `\eqref{eq:double-integral}`**. -/
+/-- **Exact low-rank double-integral basis decomposition (Eq. (10))**. -/
 theorem integral_lowRankETAS_eq_basis_sum [Sub S] (νS : Measure S) [IsFiniteMeasure νS]
     {n L R : ℕ} (μ₀ : ℝ) (α : Fin L → Fin R → ℝ) (ψ φ : Fin L → ℝ → ℝ) (u v : Fin R → S → ℝ)
     (events : Fin n → ℝ × S) {T : ℝ} (hT : 0 ≤ T) (ht : ∀ i, (events i).1 ∈ Set.Icc 0 T)
@@ -262,7 +264,7 @@ theorem integral_lowRankETAS_eq_basis_sum [Sub S] (νS : Measure S) [IsFiniteMea
     integral_lowRankETAS_general_baseline_eq_basis_sum νS (fun _ ↦ μ₀) α ψ φ u v events
       (fun _ _ ↦ integrable_const μ₀) (integrableOn_const isCompact_Icc.measure_ne_top) ht hφ hv
 
-/-- **Finite-range support truncation for `\eqref{eq:double-integral}`** (Sec. 4.1.1). -/
+/-- **Finite-range support truncation for Eq. (10)** (Sec. 4.1.1). -/
 theorem integral_lowRankETAS_truncated_eq {d n L R : ℕ}
     {Sset : Set (EuclideanSpace ℝ (Fin d))} (hS_meas : MeasurableSet Sset)
     (hS_fin : volume Sset < ∞) (μ₀ : ℝ) (α : Fin L → Fin R → ℝ) (ψ φ : Fin L → ℝ → ℝ)
@@ -368,7 +370,7 @@ theorem etasIntensity_lowRank_smul [Sub S] {n L R : ℕ} (c : ℝ) (μ : ℝ × 
   exact congrArg _ (Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun r _ ↦
     Finset.sum_congr rfl fun l _ ↦ by ring)
 
-/-- `logBarrierObjective` preserves `\eqref{eq:double-integral}` for low-rank ETAS (Sec. 4.2). -/
+/-- `logBarrierObjective` preserves Eq. (10) for low-rank ETAS (Sec. 4.2). -/
 theorem logBarrierObjective_lowRankETAS_eq [MeasurableSpace S] [Sub S] (νS : Measure S)
     [IsFiniteMeasure νS] {n L R : ℕ} (μ₀ : ℝ) (α : Fin L → Fin R → ℝ) (ψ φ : Fin L → ℝ → ℝ)
     (u v : Fin R → S → ℝ) (events : Fin n → ℝ × S) {T : ℝ} (hT : 0 ≤ T) (η : ℝ)
@@ -719,7 +721,7 @@ theorem logBarrierObjective_convex_witness :
     (fun _ ↦ Real.continuous_exp.comp (continuous_norm.pow 2).neg) events
     (T := 1) (η := 1 / 2) (by norm_num) hev
   have hθ₁_mem : θ₁ ∈ Dom := ⟨1, one_pos, fun t _ s _ ↦ by
-    dsimp only [lamOf, θ₁, etasIntensity_apply, causalHistory_def,
+    simp only [lamOf, θ₁, etasIntensity_apply, causalHistory_def,
       spatioTemporalLowRankKernel_apply, ψ, φ, u, v]
     have hnn : 0 ≤ ∑ j ∈ Finset.univ.filter (fun j : Fin 1 ↦ (events j).1 < t),
         ∑ r : Fin 1, ∑ l : Fin 1, (1 : ℝ) * 1 * 1 *
@@ -728,7 +730,7 @@ theorem logBarrierObjective_convex_witness :
         by positivity
     linarith⟩
   have hθ₂_mem : θ₂ ∈ Dom := ⟨1, one_pos, fun t _ s _ ↦ by
-    dsimp only [lamOf, θ₂, etasIntensity_apply, causalHistory_def,
+    simp only [lamOf, θ₂, etasIntensity_apply, causalHistory_def,
       spatioTemporalLowRankKernel_apply, ψ, φ, u, v]
     by_cases hlt : (1 / 2 : ℝ) < t
     · have hf : (Finset.univ.filter fun j : Fin 1 ↦ (events j).1 < t) = Finset.univ :=
@@ -772,7 +774,7 @@ end LogBarrierMLE
 section LeastSquaresRecovery
 variable {Ω X : Type*} [MeasurableSpace Ω] [MeasurableSpace X]
 
-/-- Population-level least-squares loss `\eqref{pop_l2_loss}`. -/
+/-- Population-level least-squares loss (Eq. (14)). -/
 def populationLSLoss (ν : Measure X) (P : Measure Ω) (lam lamStar : Ω → X → ℝ) : ℝ :=
   ∫ ω, (∫ x, (lam ω x ^ 2 - 2 * lam ω x * lamStar ω x) ∂ν) ∂P
 /-- Definitional expansion of `populationLSLoss`. -/
@@ -810,7 +812,7 @@ theorem populationLSLoss_true_le (ν : Measure X) [SFinite ν] (P : Measure Ω) 
   linarith [show 0 ≤ ∫ ω, (∫ x, (lam ω x - lamStar ω x) ^ 2 ∂ν) ∂P from
     integral_nonneg fun ω ↦ integral_nonneg fun x ↦ sq_nonneg _]
 
-/-- Single-trajectory empirical least-squares loss `\eqref{LS_loss}`. -/
+/-- Single-trajectory empirical least-squares loss (Eq. (15)). -/
 def empiricalLSLoss (ν : Measure X) {n : ℕ} (events : Fin n → X) (lam : X → ℝ) : ℝ :=
   (∫ x, lam x ^ 2 ∂ν) - 2 * ∑ i : Fin n, lam (events i)
 /-- Definitional expansion of `empiricalLSLoss`. -/

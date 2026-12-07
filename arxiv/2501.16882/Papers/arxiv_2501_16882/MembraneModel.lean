@@ -44,7 +44,7 @@ axioms.
 ## Source correspondence
 
 Corresponds to `contact-hybrid-arXiv.tex` (`arXiv:2501.16882v1`):
-* Section 4.2.2 (`\label{eq:tangent-gradient}`, `\label{eq:LB}`, membrane shell constitutive
+* Section 4.2.2 (eqs. (99), (106), membrane shell constitutive
   model and benchmark parameters, lines 771--841):
   `tangentProjMat`, `tangentProjCLM`, `tangentGrad`, `tangentGrad_eq_of_eqOn`,
   `sphere_curve_tangency`, `tangentJacobian`, `surfaceDiv`, `strain3D`, `membraneStrain`,
@@ -53,7 +53,7 @@ Corresponds to `contact-hybrid-arXiv.tex` (`arXiv:2501.16882v1`):
   `integral_membraneStress_eq_membraneBilinearForm`, `membraneBenchmark_strict_stiffening_chain`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -65,6 +65,7 @@ open scoped InnerProductSpace
 /-! ### Tangential differential calculus membrane shell model -/
 
 /-- Orthogonal tangent-plane projection matrix `P_Γ = I - n_Γ ⊗ n_Γ` on `ℝ^3`. -/
+@[expose]
 def tangentProjMat (nΓ : EuclideanSpace ℝ (Fin 3)) : Matrix (Fin 3) (Fin 3) ℝ :=
   1 - Matrix.of fun i j ↦ nΓ.ofLp i * nΓ.ofLp j
 
@@ -74,6 +75,7 @@ theorem tangentProjMat_apply (nΓ : EuclideanSpace ℝ (Fin 3)) (i j : Fin 3) :
     tangentProjMat nΓ i j = (1 : Matrix (Fin 3) (Fin 3) ℝ) i j - nΓ.ofLp i * nΓ.ofLp j := rfl
 
 /-- Continuous linear orthogonal tangent-plane projector `w ↦ w - ⟪n_Γ, w⟫ n_Γ` on `ℝ^3`. -/
+@[expose]
 def tangentProjCLM (nΓ : EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3) :=
   ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin 3)) -
@@ -152,6 +154,7 @@ theorem trace_tangentProjMat {nΓ : EuclideanSpace ℝ (Fin 3)} (hn : ‖nΓ‖ 
   linarith
 
 /-- Surface tangential gradient `∇_Γ u(x) = P_Γ(x) ∇u(x)` of an ambiently extended scalar field. -/
+@[expose]
 def tangentGrad (nΓ : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (uBar : EuclideanSpace ℝ (Fin 3) → ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) :=
@@ -249,12 +252,14 @@ theorem sphere_curve_tangency (c : EuclideanSpace ℝ (Fin 3)) {r : ℝ} (hr : 0
       simpa only [zero_smul, hval] using hsum'
 
 /-- Tangential Jacobian matrix `((∇_Γ ⊗ v)^T)_{ij} = (∇_Γ v_i)_j`. -/
+@[expose]
 def tangentJacobian (nΓ : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (v : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (x : EuclideanSpace ℝ (Fin 3)) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦ (tangentGrad nΓ (fun y ↦ (v y).ofLp i) x).ofLp j
 
 /-- Surface divergence `∇_Γ · v = tr(∇_Γ ⊗ v)` on `ℝ^3`. -/
+@[expose]
 def surfaceDiv (nΓ : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (v : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (x : EuclideanSpace ℝ (Fin 3)) : ℝ :=
@@ -268,6 +273,7 @@ theorem surfaceDiv_def (nΓ : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ 
     surfaceDiv nΓ v x = ∑ i : Fin 3, tangentJacobian nΓ v x i i := rfl
 
 /-- Three-dimensional symmetric strain tensor `ε(u) = (1 / 2)(∇ ⊗ u + (∇ ⊗ u)^T)`. -/
+@[expose]
 def strain3D (u : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (x : EuclideanSpace ℝ (Fin 3)) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦
@@ -280,6 +286,7 @@ theorem strain3D_isSymm (u : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (
   ext i j; simp [strain3D, Matrix.transpose_apply, add_comm]
 
 /-- In-plane membrane strain tensor `ε_Γ(u) = P_Γ ε(u) P_Γ`. -/
+@[expose]
 def membraneStrain (nΓ : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (u : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (x : EuclideanSpace ℝ (Fin 3)) : Matrix (Fin 3) (Fin 3) ℝ :=
@@ -343,8 +350,10 @@ theorem trace_membraneStrain_eq_surfaceDiv
   ring
 
 /-- Plane-stress membrane shear modulus `μ_Γ = E_Γ t / (2 (1 + ν_Γ))`. -/
+@[expose]
 def membraneMu (EΓ t νΓ : ℝ) : ℝ := EΓ * t / (2 * (1 + νΓ))
 /-- Plane-stress membrane first Lamé modulus `λ_Γ = E_Γ ν_Γ t / (1 - ν_Γ^2)`. -/
+@[expose]
 def membraneLambda (EΓ t νΓ : ℝ) : ℝ := EΓ * νΓ * t / (1 - νΓ ^ 2)
 
 /-- Definitional unfolding of `membraneMu`. -/
@@ -373,6 +382,7 @@ theorem membraneBenchmark_moduli_pos :
   refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num [membraneMu, membraneLambda]
 
 /-- Membrane stress tensor `σ_Γ = 2 μ_Γ ε_Γ + λ_Γ tr(ε_Γ) P_Γ`. -/
+@[expose]
 def membraneStress (μΓ lamΓ : ℝ) (nΓ : EuclideanSpace ℝ (Fin 3))
     (εΓ : Matrix (Fin 3) (Fin 3) ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   (2 * μΓ) • εΓ + (lamΓ * Matrix.trace εΓ) • tangentProjMat nΓ
@@ -420,6 +430,7 @@ theorem membraneStress_inner_membraneStrain_eq
 
 /-- Surface membrane bilinear form
 `a_0(u, v) = ∫_Γ (2 μ_Γ ε_Γ(u) : ε_Γ(v) + λ_Γ (∇_Γ · u)(∇_Γ · v)) dσ_Γ`. -/
+@[expose]
 def membraneBilinearForm (σΓ : Measure (EuclideanSpace ℝ (Fin 3)))
     (nΓ : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (EΓ t νΓ : ℝ) (u v : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) : ℝ :=

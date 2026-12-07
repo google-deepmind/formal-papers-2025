@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # NCF Gradient Flow Rate Estimates for Two-Homogeneous Networks (`rate_ineq_2hm`)
 
 Formalization of the shared NCF spherical-flow calculus lemmas and Lemma `\label{rate_ineq_2hm}`
-from Kumar & Haupt, `arXiv:2502.15952v1`. (Lemma `\label{rate_ineq}` for `L > 2` lives in
+from Kumar & Haupt, `arXiv:2502.15952v3`. (Lemma `\label{rate_ineq}` for `L > 2` lives in
 `Papers.arxiv_2502_15952.DeepNCFRates`.)
 
 ## Main declarations

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kurt Butler, Guanchao Feng, Petar Djuric,
    "Higher-Order Feature Attribution: Bridging Statistics, Explainable AI, and Topological
-   Signal Processing", arXiv:2510.06165 (v1), https://arxiv.org/abs/2510.06165, DOI:
+   Signal Processing", arXiv:2510.06165 (v2), https://arxiv.org/abs/2510.06165, DOI:
    https://doi.org/10.1109/ICASSP55912.2026.11461829. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -44,7 +44,7 @@ Formalizes the prototypical monomial example in Section 2 (`f(x_1, x_2) = 3 x_1 
 the ground-truth interaction recovery claims in Section 4.1 (`Synthetic data experiment`,
 equation `(14)` / `eq:synthpoly`, lines 223–236) of Kurt Butler, Guanchao Feng, and Petar M.
 Djurić, *Higher-Order Feature Attribution: Bridging Statistics, Explainable AI, and Topological
-Signal Processing* (`arXiv:2510.06165v1`).
+Signal Processing* (`arXiv:2510.06165v2`).
 
 ## Formalization Notes
 

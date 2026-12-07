@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nadja Vater, Katherine Rossella Foglia,
    Vittorio Colao, Alfio Borzì, "A Low-Rank Symplectic Gradient Adjustment Method for Computing
-   Nash Equilibria", arXiv:2510.25716 (v1), https://arxiv.org/abs/2510.25716v1. Original paper
+   Nash Equilibria", arXiv:2510.25716 (v2), https://arxiv.org/abs/2510.25716v2. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 This module formalizes the analytical characterizations of the two deterministic nonlinear test
 games in Vater, Foglia, Colao, and Borzì, *A Low-Rank Symplectic Gradient Adjustment Method for
-Computing Nash Equilibria* (`arXiv:2510.25716v1`, Sections 6.1 and 6.2):
+Computing Nash Equilibria* (`arXiv:2510.25716v2`, Sections 6.1 and 6.2):
 
 * Low-dimensional nonconvex multi-equilibrium game (`subsec:low-dimensional-multiple-equilibria`,
   `main.tex:2705-2839`): exact classification of the three stationary points `E₀, E₁, E₂`, proof

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roger Lidón, Darío Martínez, Patrick
    Morris, Miquel Ortega, "Monochromatic products in random integer sets",
-   arXiv:2512.04916 (v1), https://arxiv.org/abs/2512.04916v1. Original paper copyright (c) 2026
+   arXiv:2512.04916 (v2), https://arxiv.org/abs/2512.04916v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 This module formalizes the multicolor `(0)`- and `(1)`-statements for the `r`-product-Schur
 property of binomial random subsets `[n]_p` from *Monochromatic products in random integer sets*
-(`arXiv:2512.04916v1`), proved under standard Lean axioms:
+(`arXiv:2512.04916v2`), proved under standard Lean axioms:
 
 1. **Multicolor `(0)`-statement via double-sum Schur numbers**: partitioning `(n^{1/S'(r)}, n]`
    into logarithmic blocks `I_i = (n^{i/S'(r)}, n^{(i+1)/S'(r)}]` for `1 ≤ i ≤ S'(r) - 1` and
@@ -47,7 +47,7 @@ threshold witness are formalized in `Papers.arxiv_2512_04916.SmallColorRefinemen
 
 ## Source correspondence
 
-Formalizes Section 4 and the multicolor theorem in Section 1 of `main.tex` (`arXiv:2512.04916v1`)
+Formalizes Section 4 and the multicolor theorem in Section 1 of `main.tex` (`arXiv:2512.04916v2`)
 under standard Lean axioms:
 - `\label{thm: more col}`: `theorem_more_colors`, `theorem_more_colors_zero`,
   `theorem_more_colors_one`.

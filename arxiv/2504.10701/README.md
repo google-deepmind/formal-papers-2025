@@ -1,5 +1,7 @@
 # Properties of Reproducing Kernel Hilbert Spaces of a Group Action (`arXiv:2504.10701`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Formalization notes identified during formalization of Tyler Blom, Samuel A. Hokamp, Alejandro Jimenez, and Jacob Laubacher, *Properties of reproducing kernel Hilbert spaces of a group action* (`main.tex`, `arXiv:2504.10701`):
@@ -27,7 +29,7 @@ Formalization notes identified during formalization of Tyler Blom, Samuel A. Hok
 - **Title**: *Properties of reproducing kernel Hilbert spaces of a group action*
 - **Author(s)**: Tyler Blom, Samuel A. Hokamp, Alejandro Jimenez, Jacob Laubacher
 - **Copyright**: Copyright © 2025 Tyler Blom, Samuel A. Hokamp, Alejandro Jimenez, Jacob Laubacher (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.10701 (`arXiv:2504.10701`, submitted April 14, 2025); arXiv math.FA (2025)
+- **Source**: https://arxiv.org/abs/2504.10701 (`arXiv:2504.10701v1`, submitted April 14, 2025); arXiv math.FA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

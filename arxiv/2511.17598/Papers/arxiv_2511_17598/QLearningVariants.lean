@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhizuo Chen, Theodore T. Allen,
    "Non-stationary and Varying-discounting Markov Decision Processes for Reinforcement
-   Learning", arXiv:2511.17598 (v1), https://arxiv.org/abs/2511.17598. Original paper copyright
+   Learning", arXiv:2511.17598 (v2), https://arxiv.org/abs/2511.17598. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the Q-learning convergence corollaries from Sections 3.3–3.4 of Zhizuo Chen
 and Theodore T. Allen, *Non-stationary and Varying-discounting Markov Decision Processes for
-Reinforcement Learning* (`arXiv:2511.17598v1`), recalls Appendix Lemmas A.5–A.7, and constructs
+Reinforcement Learning* (`arXiv:2511.17598v2`), recalls Appendix Lemmas A.5–A.7, and constructs
 explicit two-filtration i.i.d. coin-flip probability-space witnesses establishing joint
 satisfiability of all hypotheses of Theorem 3.3 (`genQLearning_ae_tendsto_of_visitTimes`,
 `genQLearning_ae_tendsto`, `maxminQ_ae_tendsto_of_visitTimes`, and `maxminQ_ae_tendsto`):

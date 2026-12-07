@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wouter Buijsman, "Average weighted ratio of
    consecutive level spacings for infinite-dimensional orthogonal random matrices",
-   arXiv:2508.14172 (v1), https://arxiv.org/abs/2508.14172v1, DOI:
+   arXiv:2508.14172 (v2), https://arxiv.org/abs/2508.14172v2, DOI:
    https://doi.org/10.1103/ny3r-6cmg. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 This module proves the differential, branch-selection, and small-$s$ asymptotic identities linking
 the Painlevé V $\sigma$-function to the Fredholm gap probabilities $E_2(s), E_1(s), E_4(s/2)$ and
 level spacing density $P_2(s)$ for infinite-dimensional random matrices (Section 4, Eqs. 17–23 of
-`arXiv:2508.14172v1`).
+`arXiv:2508.14172v2`).
 
 ## Main declarations
 
@@ -144,7 +144,7 @@ theorem hasDerivAt_unitaryGapProb {σ : ℝ → ℝ} {s s₀ : ℝ} (hs : 0 < s)
   rw [← unitaryGapProb_def]
   field_simp [Real.pi_ne_zero, hs.ne']
 
-/-- Second derivative identity (Eq. 21 of `arXiv:2508.14172v1`):
+/-- Second derivative identity (Eq. 21 of `arXiv:2508.14172v2`):
 $\frac{d^2}{ds^2} E_2(s) = \frac{1}{s^2}(\pi s\,\sigma'(\pi s) - \sigma(\pi s) + \sigma(\pi s)^2)
 E_2(s) = P_2(s)$ for $s > 0$. -/
 theorem secondDeriv_unitaryGapProb_eq {σ : ℝ → ℝ} {s : ℝ} (hs : 0 < s)
@@ -180,7 +180,7 @@ theorem secondDeriv_unitaryGapProb_eq {σ : ℝ → ℝ} {s : ℝ} (hs : 0 < s)
 
 /-! ### Small-$t$ Boundary Asymptotics of $\sigma(t)$ (Eq. 18) -/
 
-/-- Under the small-$t$ asymptotic boundary condition (Eq. 18 of `arXiv:2508.14172v1`),
+/-- Under the small-$t$ asymptotic boundary condition (Eq. 18 of `arXiv:2508.14172v2`),
 $\sigma(t) \to 0$ as $t \to 0^+$. -/
 theorem HasPainleveVSineKernelAsymptotics.tendsto_zero {σ : ℝ → ℝ}
     (hasymp : HasPainleveVSineKernelAsymptotics σ) :
@@ -195,7 +195,7 @@ theorem HasPainleveVSineKernelAsymptotics.tendsto_zero {σ : ℝ → ℝ}
   field_simp [ne_of_gt ht]
   ring
 
-/-- Under the small-$t$ asymptotic boundary condition (Eq. 18 of `arXiv:2508.14172v1`),
+/-- Under the small-$t$ asymptotic boundary condition (Eq. 18 of `arXiv:2508.14172v2`),
 $\sigma(t) / t \to -1 / \pi$ as $t \to 0^+$. -/
 theorem HasPainleveVSineKernelAsymptotics.tendsto_div_self {σ : ℝ → ℝ}
     (hasymp : HasPainleveVSineKernelAsymptotics σ) :
@@ -283,7 +283,7 @@ theorem secondDeriv_unitaryGapProb_eq_of_asymptotics {σ : ℝ → ℝ} {s : ℝ
 
 /-! ### Painlevé V $\sigma$-System Differential Identities (Eq. 17) -/
 
-/-- Painlevé V $\sigma$-equation differential identity (Eq. 17 of `arXiv:2508.14172v1`):
+/-- Painlevé V $\sigma$-equation differential identity (Eq. 17 of `arXiv:2508.14172v2`):
 since $\frac{d}{dt}(\sigma(t) - t\sigma'(t)) = -t\sigma''(t)$, a solution $\sigma$ satisfies
 $\frac{d}{dt}(\sigma(t) - t\sigma'(t)) =
   2\sqrt{(\sigma(t) - t\sigma'(t))(t\sigma'(t) - \sigma(t) + \sigma'(t)^2)}$. -/
@@ -302,7 +302,7 @@ theorem IsPainleveVSineKernelSigma.hasDerivAt_sub_mul_deriv {σ : ℝ → ℝ} {
     ring
   rwa [hval] at hsub
 
-/-- Squared Jimbo–Miwa–Mori–Sato Painlevé V $\sigma$-equation (Eq. 17 of `arXiv:2508.14172v1`):
+/-- Squared Jimbo–Miwa–Mori–Sato Painlevé V $\sigma$-equation (Eq. 17 of `arXiv:2508.14172v2`):
 $(t\sigma''(t))^2 = 4(\sigma(t) - t\sigma'(t))(t\sigma'(t) - \sigma(t) + \sigma'(t)^2)$, using
 the radicand nonnegativity guard in `IsPainleveVSineKernelSigma`. -/
 theorem IsPainleveVSineKernelSigma.sq_mul_secondDeriv_eq {σ : ℝ → ℝ} {I : Set ℝ}
@@ -402,7 +402,7 @@ private lemma exp_mul_I_integral_cpow_half {σ : ℝ → ℝ} {s c : ℝ}
   rfl
 
 /-- Real exponential representation of the orthogonal ($\beta = 1$) Fredholm gap probability
-(Eq. 22 of `arXiv:2508.14172v1`): when $\frac{d}{dt}(\sigma(t)/t) \le 0$ on $(0, \pi s]$,
+(Eq. 22 of `arXiv:2508.14172v2`): when $\frac{d}{dt}(\sigma(t)/t) \le 0$ on $(0, \pi s]$,
 $E_1(s) = \sqrt{E_2(s)} \exp\bigl(-\frac{1}{2} \int_0^{\pi s}
   \sqrt{-\frac{d}{dt}\frac{\sigma(t)}{t}}\,dt\bigr)$. -/
 theorem orthogonalGapProb_eq_real_exp {σ : ℝ → ℝ} {s : ℝ}
@@ -459,7 +459,7 @@ theorem orthogonalGapProb_im_eq_zero {σ : ℝ → ℝ} {s : ℝ}
     (orthogonalGapProb σ s).im = 0 := by
   rw [orthogonalGapProb_eq_real_exp hnonpos, Complex.ofReal_im]
 
-/-- Dyson–Mehta–Forrester hyperbolic cosine representation (Eqs. 22–23 of `arXiv:2508.14172v1`):
+/-- Dyson–Mehta–Forrester hyperbolic cosine representation (Eqs. 22–23 of `arXiv:2508.14172v2`):
 $E_4(s/2) = \frac{1}{2}(E_1(s) + E_2(s)/E_1(s)) = \sqrt{E_2(s)} \cosh(\Psi(s))$, where
 $\Psi(s) = \frac{1}{2} \int_0^{\pi s} \sqrt{-\frac{d}{dt}\frac{\sigma(t)}{t}}\,dt$. -/
 theorem symplecticHalfGapProb_eq_real_cosh {σ : ℝ → ℝ} {s : ℝ}
@@ -498,7 +498,7 @@ theorem symplecticHalfGapProb_im_eq_zero {σ : ℝ → ℝ} {s : ℝ}
   rw [symplecticHalfGapProb_eq_real_cosh hnonpos, Complex.ofReal_im]
 
 /-- Explicit derivative formula for $\frac{d}{ds} (E_1(s)).\mathrm{re}$ (Section 4 of
-`arXiv:2508.14172v1`):
+`arXiv:2508.14172v2`):
 $\frac{d}{ds} E_1(s) =
   \frac{1}{2}\Bigl(\frac{\sigma(\pi s)}{s} -
     \pi\sqrt{-\frac{d}{dt}\frac{\sigma(t)}{t}\big|_{t=\pi s}}\Bigr) E_1(s)$. -/
@@ -682,7 +682,7 @@ private lemma principalMinusOrthogonalGapProb_eq_real_exp {σ : ℝ → ℝ} {s 
   exact h
 
 /-- When $\frac{d}{dt}(\sigma(t)/t) \le 0$ on $(0, \pi s]$, evaluating the literal principal-branch
-expression with prefactor $-i / 2$ in Eq. (22) (`average-ratio.tex:168`, `arXiv:2508.14172v1`)
+expression with prefactor $-i / 2$ in Eq. (22) (`average-ratio.tex:168`, `arXiv:2508.14172v2`)
 produces the companion branch $E_2(s) / E_1(s) = \sqrt{E_2(s)} \exp(+\Psi(s))$ rather than
 $E_1(s)$. -/
 theorem orthogonalGapProb_principal_minus_eq_companion {σ : ℝ → ℝ} {s : ℝ}
@@ -761,7 +761,7 @@ private lemma asympModel_integrableOn_sqrt (b : ℝ) :
     (by simpa [sqrt_neg_neg_inv_pi_sq] using asympModel_tendsto_deriv_div_self.neg.sqrt)
 
 /-- Counterexample demonstrating why the principal square-root branch with prefactor $-i / 2$ in
-Eq. (22) (`average-ratio.tex:168`, `arXiv:2508.14172v1`) cannot represent $E_1(s)$: on the
+Eq. (22) (`average-ratio.tex:168`, `arXiv:2508.14172v2`) cannot represent $E_1(s)$: on the
 asymptotic solution $\sigma(t) = -t/\pi - (t/\pi)^2$, the real part $E_+(s)$ of the literal
 $-i / 2$ principal-branch expression satisfies $E_+(s) = e^{-s^2 / 4}$ for $s > 0$, hence
 $E_+'(0^+) = 0$ (instead of $-1$) and $E_+''(1) = -\frac{1}{4} e^{-1/4} < 0$, whereas the true

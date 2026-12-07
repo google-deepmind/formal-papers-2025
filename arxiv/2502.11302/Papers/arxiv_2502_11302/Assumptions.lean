@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Frank E. Curtis, Shima Dezfulian, Andreas
    Waechter, "An interior-point algorithm for continuous nonlinearly constrained optimization
-   with noisy function and derivative evaluations", arXiv:2502.11302,
+   with noisy function and derivative evaluations", arXiv:2502.11302 (v1),
    https://arxiv.org/abs/2502.11302, DOI: https://doi.org/10.1007/s10107-026-02433-2. Original
-   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.Analysis.InnerProductSpace.Convex
 /-!
 # Cauchy 1D Bound, Problem Assumptions, and `Fin 2` Witnesses (`arxiv-2502.11302`)
 
-Formalizes the 1D trust-region Cauchy quadratic bound (`eq.prelim_alpha`), domain/noise/rank
+Formalizes the 1D trust-region Cauchy quadratic bound (`Lemma 4.3`), domain/noise/rank
 assumptions (`AssumptionErr0`, `TrialSegInDomain`, `AssumptionSigmaJ`), and concrete `Fin 2`
 witnesses for Curtis, Dezfulian, and Wächter (*An Interior-Point Algorithm for Continuous
 Nonlinearly Constrained Optimization with Noisy Function and Derivative Evaluations*).
@@ -39,9 +39,9 @@ Nonlinearly Constrained Optimization with Noisy Function and Derivative Evaluati
 
 ## Source correspondence
 
-* `body.tex`, Sections `\ref{sec.problem}`,
-  `\ref{sec.assumptions}`, `\ref{sec.convergence}`: `Assumption \ref{assumption.err0}`,
-  `Assumption \ref{assumption.sigma_J}`, `\eqref{eq.sigma_J}`, `Lemma \ref{eq.prelim_alpha}`.
+* `body.tex`, Sections 2,
+  4.2, 4.3: `Assumption 2.1`,
+  `Assumption 4.3`, `(24)`, `Lemma 4.3`.
 
 ## Formalization notes
 
@@ -50,7 +50,7 @@ Nonlinearly Constrained Optimization with Noisy Function and Derivative Evaluati
   from trial-segment containment `TrialSegInDomain`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set
 open scoped BigOperators InnerProductSpace Matrix.Norms.L2Operator MatrixOrder Topology
@@ -59,7 +59,7 @@ namespace Papers.arxiv_2502_11302
 
 noncomputable section
 
-/-! ### 6. Cauchy 1D Trust-Region Quadratic Bound (`eq.prelim_alpha`) -/
+/-! ### 6. Cauchy 1D Trust-Region Quadratic Bound (`Lemma 4.3`) -/
 
 section CauchyScalarLemma
 
@@ -70,10 +70,10 @@ def prelimQuad (a b z : ℝ) : ℝ := (1 / 2 : ℝ) * z ^ 2 * a - z * b
 def prelimBound (a b ω : ℝ) : ℝ :=
   if a = 0 then -(b / 2) * ω else -(b / 2) * min (b / |a|) ω
 
-theorem prelimQuad_def (a b z : ℝ) : prelimQuad a b z = (1 / 2 : ℝ) * z ^ 2 * a - z * b := rfl
+theorem prelimQuad_def (a b z : ℝ) : prelimQuad a b z = (1 / 2 : ℝ) * z ^ 2 * a - z * b := by rfl
 
 theorem prelimBound_def (a b ω : ℝ) :
-    prelimBound a b ω = if a = 0 then -(b / 2) * ω else -(b / 2) * min (b / |a|) ω := rfl
+    prelimBound a b ω = if a = 0 then -(b / 2) * ω else -(b / 2) * min (b / |a|) ω := by rfl
 
 private lemma exists_witness_prelimQuad_le (a : ℝ) {b ω : ℝ} (hb : 0 ≤ b) (hω : 0 < ω) :
     ∃ z ∈ Set.Icc 0 ω, prelimQuad a b z ≤ prelimBound a b ω := by
@@ -124,7 +124,7 @@ section Assumptions
 variable {n q : ℕ}
 
 /-- Smoothness, uniform bounds, Lipschitz continuity, and deterministic noise bounds
-(`Assumption \ref{assumption.err0}`). -/
+(`Assumption 2.1`). -/
 structure AssumptionErr0 (P : NlpProblem n q) (O : NoisyOracle n q)
     (ε : NoiseBounds) (X : Set (EuclideanSpace ℝ (Fin n)))
     (xSeq : ℕ → EuclideanSpace ℝ (Fin n)) : Prop where
@@ -184,8 +184,8 @@ theorem AssumptionErr0.barrierJac_error_le {P : NlpProblem n q} {O : NoisyOracle
   rw [NlpProblem.trueBarrierJac_def, NoisyOracle.barrierJac_def, l2_opNorm_combinedJac_sub]
   exact h.err_JI (primalX z) hx
 
-/-- Segment invariance along trial steps `x_k + [0, α_k^max] d_k^x ⊆ X` (Erratum 4). -/
-def TrialSegInDomain (X : Set (EuclideanSpace ℝ (Fin n)))
+/-- Segment invariance along trial steps `x_k + [0, α_k^max] d_k^x ⊆ X` (Formalization Note 5). -/
+@[expose] def TrialSegInDomain (X : Set (EuclideanSpace ℝ (Fin n)))
     (zSeq dSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q))
     (alphaMaxSeq : ℕ → ℝ) : Prop :=
   ∀ k α, α ∈ Set.Icc 0 (alphaMaxSeq k) → primalX (zSeq k) + α • primalX (dSeq k) ∈ X
@@ -210,8 +210,8 @@ theorem trialSegInDomain_of_endpoint {X : Set (EuclideanSpace ℝ (Fin n))} (hco
   rwa [← heq]
 
 /-- Eventual lower singular-value bound `σ_min(J_k) ≥ γ > ε_J`
-(`Assumption \ref{assumption.sigma_J}`). -/
-def AssumptionSigmaJ (O : NoisyOracle n q) (ε : NoiseBounds)
+(`Assumption 4.3`). -/
+@[expose] def AssumptionSigmaJ (O : NoisyOracle n q) (ε : NoiseBounds)
     (zSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q)) : Prop :=
   ∃ (kJ : ℕ) (γ : ℝ), ε.epsJ < γ ∧
     ∀ k, kJ ≤ k → γ ≤ minRowSingularValue (O.barrierJac (zSeq k))
@@ -276,18 +276,24 @@ private def witnessProblemFin2 : NlpProblem 2 2 where
   fBar0 x := x 0 ^ 2 / 2 + x 1 ^ 2 / 2 - 2 * x 0
   cBarI x := WithLp.toLp 2 ![x 0 + x 1 - 1, x 0 - x 1 - 1]
 
+private lemma hasFDerivAt_fin2_of_linear (c : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
+    (M : Matrix (Fin 2) (Fin 2) ℝ)
+    (hdiff : ∀ x y : EuclideanSpace ℝ (Fin 2),
+      c (x + y) - c x - (M.toEuclideanLin y) = 0)
+    (x : EuclideanSpace ℝ (Fin 2)) :
+    HasFDerivAt c (LinearMap.toContinuousLinearMap M.toEuclideanLin) x := by
+  rw [hasFDerivAt_iff_isLittleO_nhds_zero]
+  rw [show (fun y ↦ c (x + y) - c x - (LinearMap.toContinuousLinearMap M.toEuclideanLin) y) =
+    fun _ ↦ 0 from funext fun y ↦ hdiff x y]
+  exact Asymptotics.isLittleO_zero _ _
+
 private lemma trueJacI_fin2_of_linear (c : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (M : Matrix (Fin 2) (Fin 2) ℝ)
     (hdiff : ∀ x y : EuclideanSpace ℝ (Fin 2),
       c (x + y) - c x - (M.toEuclideanLin y) = 0)
     (x : EuclideanSpace ℝ (Fin 2)) :
     (NlpProblem.mk (fun _ ↦ 0) c).trueJacI x = M := by
-  let L : EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
-    LinearMap.toContinuousLinearMap M.toEuclideanLin
-  have hc : HasFDerivAt c L x := by
-    rw [hasFDerivAt_iff_isLittleO_nhds_zero]
-    rw [show (fun y ↦ c (x + y) - c x - L y) = fun _ ↦ 0 from funext fun y ↦ hdiff x y]
-    exact Asymptotics.isLittleO_zero _ _
+  have hc := hasFDerivAt_fin2_of_linear c M hdiff x
   ext i j
   rw [NlpProblem.trueJacI_def, Matrix.of_apply, hc.fderiv]
   change (M *ᵥ (EuclideanSpace.single j (1 : ℝ)).ofLp) i = M i j
@@ -328,6 +334,14 @@ private lemma hasFDerivAt_witness_fBar0 (x : EuclideanSpace ℝ (Fin 2)) :
     ring
   rwa [hd_eq] at hf
 
+private lemma witness_diff_cBarI (x : EuclideanSpace ℝ (Fin 2)) :
+    DifferentiableAt ℝ witnessProblemFin2.cBarI x :=
+  (hasFDerivAt_fin2_of_linear witnessProblemFin2.cBarI (Matrix.of ![![1, 1], ![1, -1]])
+    (fun u y ↦ by
+      ext i; fin_cases i <;>
+        simp [witnessProblemFin2, Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;> ring)
+    x).differentiableAt
+
 private lemma witness_trueGrad0_eq (x : EuclideanSpace ℝ (Fin 2)) :
     witnessProblemFin2.trueGrad0 x = WithLp.toLp 2 ![x 0 - 2, x 1] := by
   rw [NlpProblem.trueGrad0_def]
@@ -335,8 +349,9 @@ private lemma witness_trueGrad0_eq (x : EuclideanSpace ℝ (Fin 2)) :
 
 private lemma witness_trueJacI_eq (x : EuclideanSpace ℝ (Fin 2)) :
     witnessProblemFin2.trueJacI x = Matrix.of ![![1, 1], ![1, -1]] := by
-  change (NlpProblem.mk (fun _ ↦ 0) witnessProblemFin2.cBarI).trueJacI x = _
-  refine trueJacI_fin2_of_linear _ _ (fun u y ↦ ?_) x
+  have h := trueJacI_fin2_of_linear witnessProblemFin2.cBarI
+    (Matrix.of ![![1, 1], ![1, -1]]) (fun u y ↦ ?_) x
+  · rw [NlpProblem.trueJacI_def] at h ⊢; exact h
   ext i
   fin_cases i <;>
     simp [witnessProblemFin2, Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;> ring
@@ -346,7 +361,8 @@ theorem exists_isNlpKKT_witness_fin2 :
       P.IsNlpKKT x y ∧ P.trueGrad0 x ≠ 0 := by
   let x : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 0]
   let y : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1 / 2, 1 / 2]
-  refine ⟨witnessProblemFin2, x, y, ⟨?_, ?_, ?_, ?_⟩, ?_⟩
+  refine ⟨witnessProblemFin2, x, y, ⟨(hasFDerivAt_witness_fBar0 x).differentiableAt,
+    witness_diff_cBarI x, ?_, ?_, ?_, ?_⟩, ?_⟩
   · ext i
     rw [witness_trueGrad0_eq, witness_trueJacI_eq]
     fin_cases i <;> simp [x, y]
@@ -366,7 +382,7 @@ theorem exists_not_isNlpKKT_witness_fin2 :
   let x : EuclideanSpace ℝ (Fin 2) := 0
   let y : EuclideanSpace ℝ (Fin 2) := 0
   refine ⟨witnessProblemFin2, x, y, fun h ↦ ?_⟩
-  have h0 := congrFun h.1 0
+  have h0 := congrFun h.2.2.1 0
   rw [witness_trueGrad0_eq, witness_trueJacI_eq] at h0
   simp [x, y] at h0
 
@@ -374,10 +390,19 @@ private def witnessInfeasProblemFin2 : NlpProblem 2 2 where
   fBar0 _ := 0
   cBarI x := WithLp.toLp 2 ![x 0 + x 1 - 2, -(x 0 + x 1) + 4]
 
+private lemma witnessInfeas_diff_cBarI (x : EuclideanSpace ℝ (Fin 2)) :
+    DifferentiableAt ℝ witnessInfeasProblemFin2.cBarI x :=
+  (hasFDerivAt_fin2_of_linear witnessInfeasProblemFin2.cBarI (Matrix.of ![![1, 1], ![-1, -1]])
+    (fun u y ↦ by
+      ext i; fin_cases i <;>
+        simp [witnessInfeasProblemFin2, Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;> ring)
+    x).differentiableAt
+
 private lemma witnessInfeas_trueJacI_eq (x : EuclideanSpace ℝ (Fin 2)) :
     witnessInfeasProblemFin2.trueJacI x = Matrix.of ![![1, 1], ![-1, -1]] := by
-  change (NlpProblem.mk (fun _ ↦ 0) witnessInfeasProblemFin2.cBarI).trueJacI x = _
-  refine trueJacI_fin2_of_linear _ _ (fun u y ↦ ?_) x
+  have h := trueJacI_fin2_of_linear witnessInfeasProblemFin2.cBarI
+    (Matrix.of ![![1, 1], ![-1, -1]]) (fun u y ↦ ?_) x
+  · rw [NlpProblem.trueJacI_def] at h ⊢; exact h
   ext i
   fin_cases i <;>
     simp [witnessInfeasProblemFin2, Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;> ring
@@ -392,7 +417,7 @@ theorem exists_isSlackInfeasStationary_witness_fin2 :
   have hc : ∀ i, 0 ≤ (witnessInfeasProblemFin2.cBarI x + s) i := fun i ↦ by
     fin_cases i <;> simp [witnessInfeasProblemFin2, x, s] <;> norm_num
   have hstat : witnessInfeasProblemFin2.IsSlackInfeasStationary x s := by
-    refine ⟨?_, ?_⟩
+    refine ⟨witnessInfeas_diff_cBarI x, ?_, ?_⟩
     · ext j
       rw [witnessInfeas_trueJacI_eq]
       fin_cases j <;>
@@ -410,7 +435,7 @@ theorem exists_isInfeasStationary_not_slack_witness_fin2 :
       P.IsInfeasStationary x ∧ ¬ P.IsSlackInfeasStationary x s := by
   let x : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![3, 0]
   let s : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 0]
-  refine ⟨witnessInfeasProblemFin2, x, s, ?_, ?_, ?_, ?_⟩
+  refine ⟨witnessInfeasProblemFin2, x, s, ?_, ?_, ⟨witnessInfeas_diff_cBarI x, ?_⟩, ?_⟩
   · intro i; fin_cases i <;> simp [s]
   · intro i; fin_cases i <;> simp [witnessInfeasProblemFin2, x, s] <;> norm_num
   · ext j
@@ -419,7 +444,7 @@ theorem exists_isInfeasStationary_not_slack_witness_fin2 :
       simp [witnessInfeasProblemFin2, x, posPartVec_def, Matrix.mulVec, dotProduct,
         Fin.sum_univ_two] <;> norm_num
   · intro hstat
-    have h0 := congrFun hstat.2 0
+    have h0 := congrFun hstat.2.2 0
     simp [diagMat_def, Matrix.mulVec_diagonal, witnessInfeasProblemFin2, x, s] at h0
     norm_num at h0
 
@@ -429,7 +454,8 @@ theorem exists_isBarrierKKT_witness_fin2 :
   let x : EuclideanSpace ℝ (Fin 2) := 0
   let s : EuclideanSpace ℝ (Fin 2) := onesVec 2
   let y : EuclideanSpace ℝ (Fin 2) := onesVec 2
-  refine ⟨witnessProblemFin2, 1, x, s, y, zero_lt_one, ?_, ⟨?_, ?_, ?_, ?_⟩⟩
+  refine ⟨witnessProblemFin2, 1, x, s, y, zero_lt_one, ?_,
+    ⟨(hasFDerivAt_witness_fBar0 x).differentiableAt, witness_diff_cBarI x, ?_, ?_, ?_, ?_⟩⟩
   · intro h0
     have h0' := congrArg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 0) h0
     simp [witnessProblemFin2, x] at h0'
@@ -445,7 +471,7 @@ theorem exists_not_isBarrierKKT_witness_fin2 :
     ∃ (P : NlpProblem 2 2) (μ : ℝ) (x s y : EuclideanSpace ℝ (Fin 2)),
       ¬ P.IsBarrierKKT μ x s y := by
   refine ⟨witnessProblemFin2, 1, 0, onesVec 2, 0, fun h ↦ ?_⟩
-  have h0 := h.2.1 0
+  have h0 := h.2.2.2.1 0
   simp [onesVec_apply] at h0
 
 theorem exists_assumptionSigmaJ_witness_fin2 :

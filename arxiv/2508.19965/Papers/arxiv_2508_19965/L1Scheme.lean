@@ -27,7 +27,7 @@ two-dimensional periodic grid `ZMod M × ZMod M → ℝ` (`[NeZero M]`):
    `l1UniformForm_matrix_posDef`, invertibility `l1UniformForm_matrix_isUnit`, single-step unique
    solvability `existsUnique_l1UniformForm_step`, and full-trajectory unique solvability
    `existsUnique_l1SESAV_step`.
-2. **Prediction iteration, unconditional MBP, contraction, and Theorem 2.4**:
+2. **Prediction iteration, unconditional MBP, contraction, and Theorem 2.5**:
    iteration-map bridges `isL1PredIterSeq_iff_iterate` and `isL1PredSolution_iff_isFixedPt`,
    unconditional MBP preservation `l1PredIterMap_mem_closedBall` and `l1PredIterSeq_mbp`,
    contraction estimate `l1PredIterMap_contractingWith`, sharp strict time-step condition
@@ -35,12 +35,12 @@ two-dimensional periodic grid `ZMod M × ZMod M → ℝ` (`[NeZero M]`):
    solvability `thm_cover_L1_iter`, explicit error and iteration complexity bound
    `thm_l1PredIter_error_bound` (with monotonicity in $\kappa$ `l1PredContractionFactor_mono`),
    and Algorithm 1 well-posedness `alg_l1_wellPosed`.
-3. **Discrete Caputo positive semidefiniteness (2D bridge) and Theorem 2.6**:
+3. **Discrete Caputo positive semidefiniteness (2D bridge) and Theorem 2.7**:
    spatial inner-product bridge `lem_DC_positive_2D`, single-step modified energy identity and
    inequality `l1Step_energy_diff_eq` / `l1Step_energy_diff`, and unconditional energy stability
    `thm_energy_L1`.
-4. **Discrete maximum-bound principle (Theorem 2.7)**:
-   strong-induction MBP preservation `l1SESAV_mbp_of_pred` and bundled Theorem 2.7 `thm_MBP_L1`.
+4. **Discrete maximum-bound principle (Theorem 2.8)**:
+   strong-induction MBP preservation `l1SESAV_mbp_of_pred` and bundled Theorem 2.8 `thm_MBP_L1`.
 
 ## Main declarations
 
@@ -72,9 +72,8 @@ two-dimensional periodic grid `ZMod M × ZMod M → ℝ` (`[NeZero M]`):
 ## Source correspondence
 
 - `tFAC_sESAV_MBP.tex` (`arXiv:2508.19965`):
-  - Section 2.1 Algorithm 1 (`\label{alg:L1}`, L476–496): `alg_l1_wellPosed`.
-  - Section 2.2 Theorem 2.4 (`\label{thm:cover_L1_iter}`, `\eqref{MBP:L1_inner}`,
-    `\eqref{Cover:L1_tau}`, `\eqref{Contra_fact}`, `\eqref{sch:L1_3}`–`\eqref{sch:L1_4}`,
+  - Section 2.1 Algorithm 1 (L476–496): `alg_l1_wellPosed`.
+  - Section 2.2 Theorem 2.5 (Eqs. (2.18)–(2.19), Eqs. (2.21)–(2.23),
     L605–677): `l1Step1_iff_l1UniformForm`, `l1StepN_iff_l1UniformForm`,
     `l1UniformForm_matrix_posDef`, `l1UniformForm_matrix_isUnit`,
     `existsUnique_l1UniformForm_step`, `existsUnique_l1SESAV_step`,
@@ -83,16 +82,15 @@ two-dimensional periodic grid `ZMod M × ZMod M → ℝ` (`[NeZero M]`):
     `l1PredIterMap_contractingWith`, `l1PredContractionFactor_lt_one`, `thm_cover_L1_iter`.
   - Section 2.2 Remark 4 (L679–687): `thm_l1PredIter_error_bound`,
     `l1PredContractionFactor_mono`.
-  - Section 2.3 Lemma 2.5 (`\label{lem:DC_positive}`, L701–706): `lem_DC_positive_2D`.
-  - Section 2.3 Theorem 2.6 (`\label{thm:energy_L1}`, `\eqref{energy1_f1}`, L708–737):
+  - Section 2.3 Lemma 2.6 (L701–706): `lem_DC_positive_2D`.
+  - Section 2.3 Theorem 2.7 (Eq. (2.24), L708–737):
     `l1Step_energy_diff_eq`, `l1Step_energy_diff`, `thm_energy_L1`.
-  - Section 2.3 Theorem 2.7 (`\label{thm:MBP_L1}`,
-    `\eqref{Formu:L1_MBP_1}`–`\eqref{Formu:L1_MBP_2}`, L740–772):
+  - Section 2.3 Theorem 2.8 (Eqs. (2.25)–(2.26), L740–772):
     `l1SESAV_mbp_of_pred`, `thm_MBP_L1`.
 
 ## Formalization Notes
 
-- In Theorem `\ref{thm:cover_L1_iter}` (`\eqref{Cover:L1_tau}`, L613 and L660), the non-strict
+- In Theorem 2.5 (Eq. (2.19), L613 and L660), the non-strict
   bound $\tau_1 \le (\kappa m \Gamma(2 - \alpha))^{-1/\alpha}$ yields contraction factor
   $\ell_{\mathcal{T}} = 1$ at equality rather than $\ell_{\mathcal{T}} < 1$. The theorem is
   formalized under the sharp strict condition $\tau_1 < (\kappa m \Gamma(2 - \alpha))^{-1/\alpha}$
@@ -471,7 +469,7 @@ theorem existsUnique_l1SESAV_step (M : ℕ) [NeZero M] {α h m ε κ β : ℝ}
 
 end UniformFormAndSolvability
 
-/-! ### 2. Theorem 2.4 (`thm:cover_L1_iter`), Remark 4, and Algorithm 1 -/
+/-! ### 2. Theorem 2.5 (`thm:cover_L1_iter`), Remark 4, and Algorithm 1 -/
 
 section PredIterationAndTheorem24
 
@@ -696,7 +694,7 @@ theorem l1PredContractionFactor_mono {α m κ₁ κ₂ : ℝ} (hα1 : α < 1) {t
     mul_nonneg (by positivity) (sub_nonneg.mpr hκ12)
   linarith
 
-/-- **Theorem 2.4 (`thm:cover_L1_iter`, sharpened with strict step-size bound)**:
+/-- **Theorem 2.5 (`thm:cover_L1_iter`, sharpened with strict step-size bound)**:
 under the reaction bounds `f(-β) ≥ 0`, `f(β) ≤ 0`, `|f'| ≤ κ` on `[-β, β]`, initial MBP bound
 `‖φ₀‖_∞ ≤ β`, and the strict step-size restriction
 `0 < κ → gridStep t 1 < (κ * m * Γ(2 - α)) ^ (-(1 / α))`:
@@ -797,7 +795,7 @@ theorem thm_cover_L1_iter (M : ℕ) [NeZero M] {α h m ε κ β : ℝ}
       exact huniq (φ', φhat', R') ⟨hφ'0, hhat'0, hR'0, hhat1_eq, hstep1', hstepN'⟩
 
 /-- Under `IsPotentialMonotone dom f β`, any `dom`-valued solution `ψ` of the nonlinear first-step
-predictor equation `IsL1PredSolution` (`\eqref{sch:L1_non_1}`) automatically satisfies
+predictor equation `IsL1PredSolution` (Eq. (2.9)) automatically satisfies
 `‖ψ‖_∞ ≤ β` unconditionally for any step size `τ₁ > 0`. -/
 theorem l1PredSolution_mbp_of_isPotentialMonotone (M : ℕ) [NeZero M] {α h m ε β : ℝ}
     {t : ℕ → ℝ} (hα1 : α < 1) (ht : StrictMono t) (hh : h ≠ 0) (hm : 0 < m)
@@ -892,7 +890,7 @@ theorem thm_cover_L1_iter_dom_unique (M : ℕ) [NeZero M] {α h m ε κ β : ℝ
       l1PredSolution_mbp_of_isPotentialMonotone M hα1 ht hh hm hpot hφ₀ hdom' hpred'
     exact htr_uniq tr' ⟨h1', hR', hball', hsch'⟩
 
-/-- **Remark 4 (`\eqref{Contra_fact}` and iteration complexity $\mathfrak{s}^*$)**:
+/-- **Remark 4 (Eq. (2.21) and iteration complexity $\mathfrak{s}^*$)**:
 for the first-step iteration sequence `ψseq` converging to the unique predictor `φhat₁` in the
 closed ball `‖·‖_∞ ≤ β`:
 1. `‖ψseq s - φhat₁‖_∞ ≤ L ^ s * (2 * β)` for every `s : ℕ`, where
@@ -988,7 +986,7 @@ theorem thm_l1PredIter_error_bound (M : ℕ) [NeZero M] {α h m ε κ β : ℝ}
     exact (hgeom sstar).trans (hceil_bound htol)
 
 /-- **Algorithm 1 (`alg:L1`) well-posedness and finite-tolerance termination**:
-under the hypotheses of Theorem 2.4, for any `tol > 0`, nonnegative auxiliary functional `V`, and
+under the hypotheses of Theorem 2.5, for any `tol > 0`, nonnegative auxiliary functional `V`, and
 initial data `(φ₀, R₀)` with `‖φ₀‖_∞ ≤ β`:
 1. there is a unique Step-1 iteration sequence `ψseq` satisfying `IsL1PredIterSeq`, it preserves
    `‖ψseq s‖_∞ ≤ β` for all `s`, and the stopping criterion `‖ψseq s - ψseq (s - 1)‖_∞ ≤ tol` is
@@ -1057,11 +1055,11 @@ theorem alg_l1_wellPosed (M : ℕ) [NeZero M] {α h m ε κ β : ℝ}
 
 end PredIterationAndTheorem24
 
-/-! ### 3. Lemma 2.5 (2D Spatial Bridge) and Theorem 2.6 (`thm:energy_L1`) -/
+/-! ### 3. Lemma 2.6 (2D Spatial Bridge) and Theorem 2.7 (`thm:energy_L1`) -/
 
 section EnergyStability
 
-/-- **Lemma 2.5 (2D spatial bridge, `lem:DC_positive`)**: for $0 < \alpha < 1$ and any strictly
+/-- **Lemma 2.6 (2D spatial bridge, `lem:DC_positive`)**: for $0 < \alpha < 1$ and any strictly
 increasing temporal grid $t$, the spatial inner-product double sum of the nonuniform $L1$ Caputo
 derivative paired with backward differences is nonnegative:
 `0 ≤ ∑ k ∈ Icc 1 n, ⟨(D_τ^α φ)^k, φ^k - φ^(k - 1)⟩`. -/
@@ -1125,7 +1123,7 @@ theorem l1Step_energy_diff_eq (M : ℕ) [NeZero M] {α h m ε κ : ℝ} {t : ℕ
   field_simp [hm]
   ring
 
-/-- Single-step discrete modified energy inequality `\eqref{energy1_f1}` for the $L1$-sESAV scheme
+/-- Single-step discrete modified energy inequality (Eq. (2.24)) for the $L1$-sESAV scheme
 at level `k ≥ 1`. -/
 theorem l1Step_energy_diff (M : ℕ) [NeZero M] {α h m ε κ β : ℝ} {t : ℕ → ℝ}
     (ht : StrictMono t) (hh : h ≠ 0) (hm : 0 < m)
@@ -1159,7 +1157,7 @@ private lemma sum_Icc_sub_pred (E : ℕ → ℝ) (n : ℕ) :
     rw [hsp, Finset.sum_insert hnot, Nat.add_sub_cancel, ih]
     ring
 
-/-- **Theorem 2.6 (`thm:energy_L1`, unconditional discrete energy stability)**:
+/-- **Theorem 2.7 (`thm:energy_L1`, unconditional discrete energy stability)**:
 every solution `(φ, φhat, R)` of the nonuniform $L1$-sESAV scheme satisfies
 `discreteEnergy M h ε (φ n) (R n) ≤ discreteEnergy M h ε (φ 0) (R 0)` for all `n ≥ 0`. -/
 theorem thm_energy_L1 (M : ℕ) [NeZero M] {α h m ε κ β : ℝ}
@@ -1198,11 +1196,11 @@ theorem thm_energy_L1 (M : ℕ) [NeZero M] {α h m ε κ β : ℝ}
 
 end EnergyStability
 
-/-! ### 4. Theorem 2.7 (`thm:MBP_L1`): Unconditional Discrete MBP of the $L1$-sESAV Scheme -/
+/-! ### 4. Theorem 2.8 (`thm:MBP_L1`): Unconditional Discrete MBP of the $L1$-sESAV Scheme -/
 
 section DiscreteMBP
 
-/-- **Theorem 2.7 (given MBP-preserving first-step predictor)**: for any solution `(φ, φhat, R)`
+/-- **Theorem 2.8 (given MBP-preserving first-step predictor)**: for any solution `(φ, φhat, R)`
 of `IsL1SESAVScheme` with `0 ≤ V`, `f(-β) ≥ 0`, `f(β) ≤ 0`, `|f'| ≤ κ` on `[-β, β]`,
 `‖φ 0‖_∞ ≤ β`, and `‖φhat 1‖_∞ ≤ β`, every time level satisfies `‖φ n‖_∞ ≤ β` and
 `‖φhat n‖_∞ ≤ β`. -/
@@ -1287,8 +1285,8 @@ theorem l1SESAV_mbp_of_pred (M : ℕ) [NeZero M] {α h m ε κ β : ℝ}
         le_of_mul_le_mul_left (hcoerc.trans hrhs) hlam
       exact ⟨hφ_n, hhat_n⟩
 
-/-- **Theorem 2.7 (`thm:MBP_L1`, unconditional discrete MBP of the $L1$-sESAV scheme)**:
-under the hypotheses of Theorem 2.4 together with nonnegativity of the auxiliary functional `V`
+/-- **Theorem 2.8 (`thm:MBP_L1`, unconditional discrete MBP of the $L1$-sESAV scheme)**:
+under the hypotheses of Theorem 2.5 together with nonnegativity of the auxiliary functional `V`
 (`(A2)`), for any initial data `(φ₀, R₀)` with `‖φ₀‖_∞ ≤ β`, the unique $L1$-sESAV trajectory
 `(φ, φhat, R)` with `‖φhat 1‖_∞ ≤ β` preserves the discrete maximum-bound principle
 `‖φ n‖_∞ ≤ β` and `‖φhat n‖_∞ ≤ β` for every time level `n ≥ 0`. -/

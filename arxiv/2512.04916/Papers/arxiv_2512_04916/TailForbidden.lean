@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roger Lidón, Darío Martínez, Patrick
    Morris, Miquel Ortega, "Monochromatic products in random integer sets",
-   arXiv:2512.04916 (v1), https://arxiv.org/abs/2512.04916v1. Original paper copyright (c) 2026
+   arXiv:2512.04916 (v2), https://arxiv.org/abs/2512.04916v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 This module develops the probabilistic union bounds, asymptotic divisor-absorption lemmas, and
 structural properties of forbidden configurations supported on `(n ^ (1 / 9), n]` used in Section 2
-of *Monochromatic products in random integer sets* (`arXiv:2512.04916v1`), proved under standard
+of *Monochromatic products in random integer sets* (`arXiv:2512.04916v2`), proved under standard
 Lean axioms.
 
 ## Main declarations
@@ -38,7 +38,7 @@ Lean axioms.
 
 Formalizes equation `\eqref{eq:union_bound}` and the structural properties of forbidden
 configurations in `[n]_p \cap (n^{1/9}, n]` from `main.tex`
-(`arXiv:2512.04916v1`, lines 462--570) under standard Lean axioms.
+(`arXiv:2512.04916v2`, lines 462--570) under standard Lean axioms.
 
 ## Formalization Notes
 

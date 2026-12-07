@@ -1,8 +1,10 @@
 # Watts-Per-Intelligence: Part I (Energy Efficiency)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-All citations below refer to the compiled LaTeX source `main.tex` of Elija Perrier, *Watts-Per-Intelligence: Part I (Energy Efficiency)* (`arXiv:2504.05328v1`). Sections 2 and 3 (`Intelligence.lean` and `WattsPerIntelligence.lean`) require no mathematical modifications beyond making standard positivity and non-degeneracy hypotheses explicit. In Section 4, three mathematical discrepancies appear in the compiled preprint and are resolved in Lean with compiling counterexamples (`ErrataCounterexamples.lean`) and sharp amended theorems (`AlgorithmicThermodynamics.lean`).
+All citations below refer to the compiled LaTeX source `main.tex` of Elija Perrier, *Watts-Per-Intelligence: Part I (Energy Efficiency)* (`arXiv:2504.05328v2`). Sections 2 and 3 (`Intelligence.lean` and `WattsPerIntelligence.lean`) require no mathematical modifications beyond making standard positivity and non-degeneracy hypotheses explicit. In Section 4, three mathematical discrepancies appear in the compiled preprint and are resolved in Lean with compiling counterexamples (`ErrataCounterexamples.lean`) and sharp amended theorems (`AlgorithmicThermodynamics.lean`).
 
 ### 1. Sign of the Environmental Entropy Flow $\Delta_e K$ (`main.tex`, Section 4, lines 208 and 213–220)
 
@@ -47,19 +49,19 @@ All citations below refer to the compiled LaTeX source `main.tex` of Elija Perri
 - **Title**: *Watts-Per-Intelligence: Part I (Energy Efficiency)*
 - **Author(s)**: Elija Perrier
 - **Copyright**: Copyright © 2025 Elija Perrier (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.05328 (`arXiv:2504.05328v1`); arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2504.05328 (`arXiv:2504.05328v2`); arXiv cs.IT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope & Summary
 
-This directory formalizes the mathematical definitions, thermodynamic lower bounds, substrate comparisons, and algorithmic-thermodynamic efficiency bounds of Elija Perrier's *Watts-Per-Intelligence: Part I (Energy Efficiency)* (`arXiv:2504.05328v1`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+This directory formalizes the mathematical definitions, thermodynamic lower bounds, substrate comparisons, and algorithmic-thermodynamic efficiency bounds of Elija Perrier's *Watts-Per-Intelligence: Part I (Energy Efficiency)* (`arXiv:2504.05328v2`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Section 2 (Measuring Intelligence)**: Formalizes Legg–Hutter universal intelligence $I_{\mathrm{LH}}(\pi) = \sum_{\mu} 2^{-K(\mu)} V_\mu(\pi)$ using prefix-free Kolmogorov complexity `Computability.prefixComplexity` and Kraft's inequality (proving summability, nonnegativity, boundedness, and monotonicity), finite-task intelligence $I(\pi) = \sum_{i=1}^n w_i P_i(\pi)$, and composite agent–substrate intelligence on `Alg × Sub`.
 - **Section 3 (Watts per Intelligence)**: Formalizes the Landauer constant $c = k_B T \ln 2$, average power $P = E / \tau$, overhead-scaled dissipation $E = F N c$, the watts-per-intelligence ratio $\Phi(\Sigma) = P(\Sigma) / I(\Sigma)$, the thermodynamic lower bound $\Phi(\Sigma) \ge c F(\Sigma) / (\alpha \tau)$, the reversible computing limits as $F \to 1$ and $\tau \to \infty$, and the CPU/GPU/neuromorphic substrate efficiency orderings alongside a concrete numerical benchmark.
 - **Section 4 (Algorithmic Entropy and Energy Cost)**: Formalizes coarse-grained algorithmic entropy $S_\pi(x) = K(x) + \log_2 \pi(x)$, exact entropy-change decompositions and isolated-system Landauer bounds, measure-theoretic Markov concentration and discrete Jarzynski–Crooks / algorithmic Kraft fluctuation inequalities, prefix-free Kolmogorov–Levin symmetry, parametric conditional Kraft–Chaitin and Levin kernel coding theorems, and repaired extended algorithmic and structural adaptivity efficiency upper bounds.
-- **Source Discrepancies & Repairs**: Three mathematical discrepancies in Section 4 of `arXiv:2504.05328v1` (the sign of $\Delta_e K$ in the decomposition following Eq. 12, the sign of $-\log(1/\delta)$ on line 303, and sign, direction, conversion-factor, and $\tau$-scaling issues in Eqs. 14 and 16) are documented in `## Formalization Notes`, accompanied by compiling counterexamples in [`Papers/arxiv_2504_05328/ErrataCounterexamples.lean`](Papers/arxiv_2504_05328/ErrataCounterexamples.lean) and sharp amended theorems in [`Papers/arxiv_2504_05328/AlgorithmicThermodynamics.lean`](Papers/arxiv_2504_05328/AlgorithmicThermodynamics.lean).
+- **Source Discrepancies & Repairs**: Three mathematical discrepancies in Section 4 of `arXiv:2504.05328v2` (the sign of $\Delta_e K$ in the decomposition following Eq. 12, the sign of $-\log(1/\delta)$ on line 303, and sign, direction, conversion-factor, and $\tau$-scaling issues in Eqs. 14 and 16) are documented in `## Formalization Notes`, accompanied by compiling counterexamples in [`Papers/arxiv_2504_05328/ErrataCounterexamples.lean`](Papers/arxiv_2504_05328/ErrataCounterexamples.lean) and sharp amended theorems in [`Papers/arxiv_2504_05328/AlgorithmicThermodynamics.lean`](Papers/arxiv_2504_05328/AlgorithmicThermodynamics.lean).
 - **Source Archive Note**: `fig1.eps` is marked `"usage": "ignore"` in `00README.json` and is an unused LLNCS class template sample figure absent from `main.tex` and the compiled PDF.
 
 ## Section-to-Module Map

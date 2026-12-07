@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Heiko Hoppe, Léo Baty, Louis Bouvier, Axel
    Parmentier, Maximilian Schiffer, "Structured Reinforcement Learning for Combinatorial
-   Decision-Making", arXiv:2505.19053 (v1), https://arxiv.org/abs/2505.19053. Original paper
+   Decision-Making", arXiv:2505.19053 (v2), https://arxiv.org/abs/2505.19053. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,11 +25,11 @@ import TauCeti.Data.EReal.Operations
 import TauCeti.Probability.Distributions.Gaussian.Density
 
 /-!
-# Sampling-Based Static Primal–Dual Actor Update and Boundary Sharpness (`arXiv:2505.19053v1`)
+# Sampling-Based Static Primal–Dual Actor Update and Boundary Sharpness (`arXiv:2505.19053v2`)
 
 Complete formalization of the static sampling-based primal–dual equivalence, Gaussian-smoothed
 actor objective calculus, and exposed-face subdifferential boundary sharpness for
-*Structured Reinforcement Learning for Combinatorial Decision-Making* (`arXiv:2505.19053v1`),
+*Structured Reinforcement Learning for Combinatorial Decision-Making* (`arXiv:2505.19053v2`),
 proved under standard Lean axioms:
 
 1. **Critic score vector and empirical sparse boundary subdifferentials**: `criticScoreVec`,
@@ -76,7 +76,7 @@ proved under standard Lean axioms:
 
 ## Source correspondence
 
-Anchored to `neurips_2025.tex` (`arXiv:2505.19053v1`):
+Anchored to `neurips_2025.tex` (`arXiv:2505.19053v2`):
 - `\label{subsec:SRL}`, `\label{eq:FYloss_def}`, `\label{eq:target_action}`:
   `perturbedActorLoss`, `convexOn_perturbedActorLoss`, `hasGradientAt_perturbedActorLoss`,
   `hasGradientAt_perturbedActorLoss_eq_integral`.

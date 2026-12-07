@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Taha Shah, "A Note on Exact State
-   Visit Probabilities in Two-State Markov Chains", arXiv:2502.03073 (v1),
+   Visit Probabilities in Two-State Markov Chains", arXiv:2502.03073 (v2),
    https://arxiv.org/abs/2502.03073. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 Algebraic and combinatorial closed-form formulas under standard Lean axioms for the state-visit
 probability expressions of Mohammad Taha Shah, *A Note on Exact State Visit Probabilities in
-Two-State Markov Chains* (`arXiv:2502.03073v1`,
+Two-State Markov Chains* (`arXiv:2502.03073v2`,
 `ArticleTemplate.tex`).
 
 Given initial state probabilities $(p_0, p_1)$ and transition probabilities
@@ -65,7 +65,7 @@ All public declarations live in `namespace Papers.arxiv_2502_03073`:
 
 ## Source correspondence
 
-- `ArticleTemplate.tex` (`arXiv:2502.03073v1`):
+- `ArticleTemplate.tex` (`arXiv:2502.03073v2`):
   - Section 2 (`N = 2, k = 1` illustration, line 103):
     `condVisitProbOne_one_two`, `condVisitProbZero_one_two`, `exactVisitProb_one_two`.
   - `\label{th:main_th}`, `\label{eq:eq_B}` (lines 107–135):
@@ -79,7 +79,7 @@ All public declarations live in `namespace Papers.arxiv_2502_03073`:
 
 ## Formalization Notes
 
-Two localized statement and typographical discrepancies in `arXiv:2502.03073v1` are recorded here
+Two localized statement and typographical discrepancies in `arXiv:2502.03073v2` are recorded here
 with repaired formulas and explicit counterexample witnesses:
 
 1. **Even-midpoint threshold for $c_3(k, N)$ (Proof of `\label{th:main_th}`, line 162)**:

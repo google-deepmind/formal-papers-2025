@@ -18,7 +18,7 @@ public import Papers.arxiv_2506_08017.GelationExamples
 # Criteria and Examples for Gelation in the Smoluchowski Coagulation Equation
 
 Umbrella module re-exporting Section 6 ("Criteria for gelation") of Kimura and Miyata
-(`arXiv:2506.08017v2`):
+(`arXiv:2506.08017v1`):
 
 * `Papers.«arxiv-2506.08017».GelationCriteria`: Theorems 6.1 and 6.2 (`gelation_of_A3` and
   `gelation_of_A3_mu_zero`).

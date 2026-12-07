@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nazanin Mirhosseini, Jie Luo, "Unified
    Error Analysis for Synchronous and Asynchronous Two-User Random Access", arXiv:2511.17718
-   (v1), https://arxiv.org/abs/2511.17718. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2511.17718. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,7 +17,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # `README.md#formalization-notes` Counterexamples for Theorem 1
 
 Formalizes the literal Theorem 1 (`\label{GEP12}`, lines 118–146 of
-`ISIT2026_Arxiv_Version.tex`, `arXiv:2511.17718v1`) bound variants
+`ISIT2026_Arxiv_Version.tex`, `arXiv:2511.17718v2`) bound variants
 and exhibits genuine-carrier universal counterexamples (holding over all codebooks `C` and all
 decoder rules `dec`) refuting both literal discrepancies:
 

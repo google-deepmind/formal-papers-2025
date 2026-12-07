@@ -21,7 +21,7 @@ import Mathlib.Tactic.FinCases
 # Tadpole Truncation, Path Prepending, and Separator Refinement
 
 Establishes reusable structural operations on induced tadpoles and minimal separators in signed
-bigraphs for Section 4.2 of Huang and Ye (`arXiv:2512.14886v1`):
+bigraphs for Section 4.2 of Huang and Ye (`arXiv:2512.14886v3`):
 - tail truncation of an induced tadpole (`truncateTadpole`, `truncateTadpoleVert`,
   `truncateTadpole_matchesTemplate`);
 - prepending an induced chordless path onto the end of a tadpole (`prependTadpoleShape`,

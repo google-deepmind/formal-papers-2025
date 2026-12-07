@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juraj Bodik, Yaxuan Huang, Bin Yu,
    "Cross-World Assumption and Refining Prediction Intervals for Individual Treatment Effects",
-   arXiv:2507.12581 (v1), https://arxiv.org/abs/2507.12581. Original paper copyright (c) 2026
+   arXiv:2507.12581 (v2), https://arxiv.org/abs/2507.12581. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,32 +21,32 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 Formalization of Appendix A.1 (`sections/Appendix_A_rho_estimation.tex:19-30`,
 `sections/lemma_rho_consistency.tex:3-81`) of Bodik, Huang, and Yu, *Cross-World Assumption and
-Refining Prediction Intervals for Individual Treatment Effects* (`arXiv:2507.12581v1`), under
+Refining Prediction Intervals for Individual Treatment Effects* (`arXiv:2507.12581v2`), under
 standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2507.12581».tendstoInMeasure_integral_of_dominated`: conditional dominated
+* `Papers.arxiv_2507_12581.tendstoInMeasure_integral_of_dominated`: conditional dominated
   convergence in probability on an auxiliary sample space `(Ω', P')` and conditional law `ν`.
-* `Papers.«arxiv-2507.12581».tendstoInMeasure_cov_of_dominated`,
-  `Papers.«arxiv-2507.12581».tendstoInMeasure_sqrt_mul_integral_of_dominated`: plug-in consistency
+* `Papers.arxiv_2507_12581.tendstoInMeasure_cov_of_dominated`,
+  `Papers.arxiv_2507_12581.tendstoInMeasure_sqrt_mul_integral_of_dominated`: plug-in consistency
   in probability of the explained conditional covariance estimator $\widehat A_n$ and residual
   Cauchy--Schwarz envelope estimator $\widehat B_{L,n}$.
-* `Papers.«arxiv-2507.12581».tendstoInMeasure_rhoLowerUnrestricted`,
-  `Papers.«arxiv-2507.12581».tendstoInMeasure_rhoLowerPosCov`,
-  `Papers.«arxiv-2507.12581».rhoLowerUnrestricted_consistency`,
-  `Papers.«arxiv-2507.12581».rhoLowerPosCov_consistency`: Slutsky continuous-mapping and full
+* `Papers.arxiv_2507_12581.tendstoInMeasure_rhoLowerUnrestricted`,
+  `Papers.arxiv_2507_12581.tendstoInMeasure_rhoLowerPosCov`,
+  `Papers.arxiv_2507_12581.rhoLowerUnrestricted_consistency`,
+  `Papers.arxiv_2507_12581.rhoLowerPosCov_consistency`: Slutsky continuous-mapping and full
   plug-in consistency of $\widehat{\tilde\rho}_{L,n}(x)$ and $\widehat{\rho}_{L,n}(x)$.
-* `Papers.«arxiv-2507.12581».tendsto_measureReal_sub_le_of_tendstoInMeasure`,
-  `Papers.«arxiv-2507.12581».ae_tendsto_rhoLowerUnrestricted_crossWorldCorr`,
-  `Papers.«arxiv-2507.12581».ae_tendsto_rhoLowerPosCov_crossWorldCorr`: end-to-end asymptotic
+* `Papers.arxiv_2507_12581.tendsto_measureReal_sub_le_of_tendstoInMeasure`,
+  `Papers.arxiv_2507_12581.ae_tendsto_rhoLowerUnrestricted_crossWorldCorr`,
+  `Papers.arxiv_2507_12581.ae_tendsto_rhoLowerPosCov_crossWorldCorr`: end-to-end asymptotic
   lower-bound validity $\lim_{n \to \infty} P'(\widehat\rho_{L,n}(x) - \varepsilon \le \rho(x)) = 1$
   wired directly to `crossWorldCorr P X Y₀ Y₁ x` and `condDistrib Z X P x`.
 
 ## Source correspondence
 
-* `\label{first_equation_in_appendix_A}`, `\label{eq:rho_lower_asymp_ineq}`,
-  `\label{lem_appendix_rho_lower_consistency}` (`sections/Appendix_A_rho_estimation.tex:19-30`,
+* `first_equation_in_appendix_A`, `eq:rho_lower_asymp_ineq`,
+  `lem_appendix_rho_lower_consistency` (`sections/Appendix_A_rho_estimation.tex:19-30`,
   `sections/lemma_rho_consistency.tex:3-81`): `tendstoInMeasure_integral_of_dominated`,
   `tendstoInMeasure_cov_of_dominated`, `tendstoInMeasure_sqrt_mul_integral_of_dominated`,
   `tendstoInMeasure_rhoLowerUnrestricted`, `tendstoInMeasure_rhoLowerPosCov`,

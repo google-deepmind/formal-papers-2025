@@ -1,5 +1,7 @@
 # An Inertial Iteratively Regularized Extragradient Method for Bilevel Variational Inequality Problems
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, lemmas, propositions, theorems, corollaries,
 and problem formulations in M. Marques Alves, Kangming Chen, and Ellen H. Fukuda, *"An inertial
 iteratively regularized extragradient method for bilevel variational inequality problems"*

@@ -28,11 +28,11 @@ under standard Lean axioms.
 
 ## Main declarations
 
-- `lipschitzOn_bounded_genRadius`: Proposition 4.1 (`\label{P4}`), local Lipschitz continuity of
+- `lipschitzOn_bounded_genRadius`: Proposition 4.1, local Lipschitz continuity of
   $x \mapsto r_f(x, F)$ on bounded subsets of $X$ for $f \in \mathscr{F}_{cm}(F)$.
 - `restrictedRad_eq_sInf_inter_union_closedBall`,
   `restrictedRad_eq_sInf_norm_le`, `restrictedCent_subset_inter_union_closedBall`,
-  `restrictedCent_subset_inter_iInter_closedBall`: Proposition 4.2 (`\label{P1}`), variational
+  `restrictedCent_subset_inter_iInter_closedBall`: Proposition 4.2, variational
   truncation of $\mathrm{rad}_Y^f(F)$ and closed-ball localization of $\mathrm{Cent}_Y^f(F)$.
 - `FinCardSets`, `tupleDistProfile`, `tupleGenRadius`, `tupleRestrictedRad`,
   `tupleRestrictedCent`: $N$-tuple distance profiles, generalized radii, and restricted centers
@@ -51,7 +51,7 @@ under standard Lean axioms.
   semicontinuous and not continuous.
 -/
 
-@[expose] public section
+public section
 
 open Bornology Filter Metric Set Topology
 open scoped NNReal
@@ -94,7 +94,10 @@ private lemma exists_mem_forall_dist_le_restrictedChebyshevRad_add
     ∃ y₀ ∈ V, ∀ t : F, ‖y₀ - (t : X)‖ ≤ restrictedChebyshevRad V hF + ε := by
   have hex :
       (approxRestrictedCent ε V (weightedFn (BoundedNonnegFn.const 1 zero_le_one)) hF).Nonempty :=
-    approxRestrictedCent_nonempty hV hF hε
+    approxRestrictedCent_nonempty hV
+      (fun _ ↦ Real.sSup_nonneg
+        (by rintro _ ⟨t, rfl⟩; exact mul_nonneg zero_le_one (BoundedNonnegFn.nonneg _ t)))
+      hF hε
   obtain ⟨y₀, hy₀V, hy₀_le⟩ := hex
   refine ⟨y₀, hy₀V, fun t ↦ ?_⟩
   have h1 := apply_le_weightedFn (BoundedNonnegFn.const 1 zero_le_one) (distProfile y₀ hF) t
@@ -104,7 +107,7 @@ private lemma exists_mem_forall_dist_le_restrictedChebyshevRad_add
   simpa only [BoundedNonnegFn.const_apply, one_mul, distProfile_apply] using h1.trans hy₀_cheb
 
 omit [NormedSpace ℝ X] in
-/-- **Proposition 4.1** (`\label{P4}`): for $F \in \mathcal{F}(X)$ (more generally any nonempty
+/-- **Proposition 4.1**: for $F \in \mathcal{F}(X)$ (more generally any nonempty
 bounded $F \subseteq X$) and $f \in \mathscr{F}_{cm}(F)$, the map $x \mapsto r_f(x, F)$ is
 Lipschitz continuous on every bounded subset $B \subseteq X$. -/
 theorem lipschitzOn_bounded_genRadius {F : Set X} (hne : F.Nonempty) (hF : IsBounded F)
@@ -135,7 +138,7 @@ theorem lipschitzOn_bounded_genRadius {F : Set X} (hne : F.Nonempty) (hF : IsBou
         L * BoundedNonnegFn.supDist (distProfile x hF) (distProfile y hF) := hLip hpx hpy
     _ ≤ L * ‖x - y‖ := mul_le_mul_of_nonneg_left hdist hL0
 
-/-- **Proposition 4.2(a), first equality** (`\label{P1}`): for a subspace $Y \subseteq X$, a
+/-- **Proposition 4.2(a), first equality**: for a subspace $Y \subseteq X$, a
 nonempty bounded set $F \subseteq X$, a nonnegative monotone function $f$, and $\varepsilon > 0$,
 $\mathrm{rad}_Y^f(F)$ is attained by taking the infimum over
 $Y \cap \bigcup_{t \in F} B[t, \mathrm{rad}_Y(F) + \varepsilon]$. -/
@@ -177,7 +180,7 @@ theorem restrictedRad_eq_sInf_inter_union_closedBall (Y : Submodule ℝ X)
       exact (csInf_le (bddBelow_genRadius_image S₁ hf0 hF) (mem_image_of_mem _ hy₀_mem)).trans
         (hmon hdom)
 
-/-- **Proposition 4.2(a), second equality** (`\label{P1}`): $\mathrm{rad}_Y^f(F)$ is also equal to
+/-- **Proposition 4.2(a), second equality**: $\mathrm{rad}_Y^f(F)$ is also equal to
 the infimum over $y \in Y$ satisfying
 $\|y\| \le \sup_{t \in F} \|t\| + \mathrm{rad}_Y(F) + \varepsilon$. -/
 theorem restrictedRad_eq_sInf_norm_le (Y : Submodule ℝ X)
@@ -230,7 +233,7 @@ theorem restrictedRad_eq_sInf_norm_le (Y : Submodule ℝ X)
   rw [hrad_eq] at h1 ⊢
   exact (le_antisymm h2 h1).symm
 
-/-- **Proposition 4.2(b)** (`\label{P1}`): if $f$ is weakly strictly monotone, then every
+/-- **Proposition 4.2(b)**: if $f$ is weakly strictly monotone, then every
 restricted $f$-center in $Y$ lies within $\mathrm{rad}_Y(F) + \varepsilon$ of at least one point
 of $F$. -/
 theorem restrictedCent_subset_inter_union_closedBall (Y : Submodule ℝ X)
@@ -259,7 +262,7 @@ theorem restrictedCent_subset_inter_union_closedBall (Y : Submodule ℝ X)
     restrictedRad_le_genRadius hf0 hF hy₀Y
   linarith
 
-/-- **Proposition 4.2(c)** (`\label{P1}`): if $f$ is weakly strictly monotone, then every
+/-- **Proposition 4.2(c)**: if $f$ is weakly strictly monotone, then every
 restricted $f$-center in $Y$ lies within $\mathrm{rad}_Y(F) + \mathrm{diam}(F) + \varepsilon$ of
 every point of $F$. -/
 theorem restrictedCent_subset_inter_iInter_closedBall (Y : Submodule ℝ X)
@@ -288,18 +291,19 @@ end Section4LipschitzAndLocalization
 section TupleMetricsAndProposition43
 
 /-- $\mathcal{F}_N(X)$: the collection of all finite subsets of `X` having cardinality `N`. -/
-def FinCardSets (N : ℕ) (X : Type*) : Set (Set X) :=
+@[expose] def FinCardSets (N : ℕ) (X : Type*) : Set (Set X) :=
   {F : Set X | F.Finite ∧ F.ncard = N}
 
 /-- Pullback of a profile on `range x` along `i ↦ x i`. -/
-def pullbackRangeProfile {X : Type*} {N : ℕ} (x : Fin N → X) (ψ : BoundedNonnegFn (range x)) :
+@[expose] def pullbackRangeProfile {X : Type*} {N : ℕ} (x : Fin N → X)
+    (ψ : BoundedNonnegFn (range x)) :
     BoundedNonnegFn (univ : Set (Fin N)) where
   toFun i := ψ ⟨x i.1, mem_range_self i.1⟩
   nonneg' i := ψ.nonneg ⟨x i.1, mem_range_self i.1⟩
   bddAbove' := (Set.toFinite _).bddAbove
 
 /-- Induced functional on `BoundedNonnegFn (range x)` from `f : BoundedNonnegFn univ → ℝ`. -/
-def inducedRangeFn {X : Type*} {N : ℕ} (x : Fin N → X)
+@[expose] def inducedRangeFn {X : Type*} {N : ℕ} (x : Fin N → X)
     (f : BoundedNonnegFn (univ : Set (Fin N)) → ℝ) (ψ : BoundedNonnegFn (range x)) : ℝ :=
   f (pullbackRangeProfile x ψ)
 
@@ -328,7 +332,7 @@ theorem range_mem_finCardSets_of_injective {X : Type*} {N : ℕ} {x : Fin N → 
 variable {X : Type*} [NormedAddCommGroup X]
 
 /-- The $N$-tuple distance profile $i \mapsto \|y - x_i\|$ in $\ell_\infty^+(\{0, \dots, N-1\})$. -/
-def tupleDistProfile {N : ℕ} (y : X) (x : Fin N → X) :
+@[expose] def tupleDistProfile {N : ℕ} (y : X) (x : Fin N → X) :
     BoundedNonnegFn (univ : Set (Fin N)) where
   toFun i := ‖y - x i.1‖
   nonneg' _ := norm_nonneg _
@@ -339,17 +343,17 @@ theorem tupleDistProfile_apply {N : ℕ} (y : X) (x : Fin N → X) (i : (univ : 
     tupleDistProfile y x i = ‖y - x i.1‖ := rfl
 
 /-- The generalized $f$-radius $r_f(y, (x_1, \dots, x_N)) = f((\|y - x_i\|)_{i=1}^N)$. -/
-def tupleGenRadius {N : ℕ} (f : BoundedNonnegFn (univ : Set (Fin N)) → ℝ)
+@[expose] def tupleGenRadius {N : ℕ} (f : BoundedNonnegFn (univ : Set (Fin N)) → ℝ)
     (y : X) (x : Fin N → X) : ℝ :=
   f (tupleDistProfile y x)
 
 /-- The restricted generalized $f$-radius $\mathrm{rad}_V^f(x_1, \dots, x_N)$. -/
-noncomputable def tupleRestrictedRad {N : ℕ} (V : Set X)
+@[expose] noncomputable def tupleRestrictedRad {N : ℕ} (V : Set X)
     (f : BoundedNonnegFn (univ : Set (Fin N)) → ℝ) (x : Fin N → X) : ℝ :=
   sInf ((fun y : X ↦ tupleGenRadius f y x) '' V)
 
 /-- The restricted $f$-center set $\mathrm{Cent}_V^f(x_1, \dots, x_N)$. -/
-noncomputable def tupleRestrictedCent {N : ℕ} (V : Set X)
+@[expose] noncomputable def tupleRestrictedCent {N : ℕ} (V : Set X)
     (f : BoundedNonnegFn (univ : Set (Fin N)) → ℝ) (x : Fin N → X) : Set X :=
   {y ∈ V | tupleGenRadius f y x = tupleRestrictedRad V f x}
 
@@ -364,21 +368,23 @@ theorem genRadius_inducedRangeFn {N : ℕ} (x : Fin N → X)
     genRadius (inducedRangeFn x f) y (finite_range x).isBounded = tupleGenRadius f y x := by
   rw [genRadius_def]
   simp only [inducedRangeFn, tupleGenRadius]
-  congr 1
+  refine congrArg f ?_
+  ext i
+  rfl
 
 theorem restrictedRad_inducedRangeFn {N : ℕ} (V : Set X) (x : Fin N → X)
     (f : BoundedNonnegFn (univ : Set (Fin N)) → ℝ) :
     restrictedRad V (inducedRangeFn x f) (finite_range x).isBounded = tupleRestrictedRad V f x := by
-  rw [restrictedRad_def]
-  simp only [tupleRestrictedRad, genRadius_inducedRangeFn]
+  rw [restrictedRad_def, tupleRestrictedRad]
+  exact congrArg (fun g : X → ℝ ↦ sInf (g '' V)) (funext fun y ↦ genRadius_inducedRangeFn x f y)
 
 theorem restrictedCent_inducedRangeFn {N : ℕ} (V : Set X) (x : Fin N → X)
     (f : BoundedNonnegFn (univ : Set (Fin N)) → ℝ) :
     restrictedCent V (inducedRangeFn x f) (finite_range x).isBounded =
       tupleRestrictedCent V f x := by
   ext y
-  simp only [mem_restrictedCent_iff, mem_tupleRestrictedCent_iff, genRadius_inducedRangeFn,
-    restrictedRad_inducedRangeFn]
+  simp only [mem_restrictedCent_iff, mem_tupleRestrictedCent_iff]
+  rw [genRadius_inducedRangeFn x f y, restrictedRad_inducedRangeFn V x f]
 
 variable [NormedSpace ℝ X]
 
@@ -564,7 +570,7 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
 /-- A subset `W : Set X` is open with respect to `mode : TopologyMode` iff its complement is
 `mode`-closed. -/
-def IsOpenTau (mode : TopologyMode) (W : Set X) : Prop :=
+@[expose] def IsOpenTau (mode : TopologyMode) (W : Set X) : Prop :=
   IsClosedTau mode Wᶜ
 
 @[simp]
@@ -581,7 +587,7 @@ theorem isOpenTau_weak_iff {W : Set X} :
 **$\tau$-upper semicontinuous** if for every $t_0 \in T$ and every $\tau$-open set $W \subseteq X$
 containing $\Phi(t_0)$, there exists a neighborhood $U \in \mathcal{N}(t_0)$ such that
 $\Phi(t) \subseteq W$ for all $t \in U$. -/
-def IsSetValuedUpperSemicontinuous {T : Type*} [TopologicalSpace T]
+@[expose] def IsSetValuedUpperSemicontinuous {T : Type*} [TopologicalSpace T]
     (mode : TopologyMode) (Φ : T → Set X) : Prop :=
   ∀ (t₀ : T) (W : Set X), IsOpenTau mode W → Φ t₀ ⊆ W →
     ∃ U ∈ 𝓝 t₀, ∀ t ∈ U, Φ t ⊆ W
@@ -735,7 +741,7 @@ structure DKSpace : Type where
 namespace DKSpace
 
 /-- The Deutsch–Kenderov norm on `DKSpace`. -/
-noncomputable def dkNorm (x : DKSpace) : ℝ :=
+@[expose] noncomputable def dkNorm (x : DKSpace) : ℝ :=
   Real.sqrt ((max (|x.x₂| - 2 * |x.x₁|) 0) ^ 2 + x.x₃ ^ 2) + 2 * |x.x₁|
 
 instance : Zero DKSpace where zero := ⟨0, 0, 0⟩
@@ -934,7 +940,7 @@ noncomputable instance : NormedSpace ℝ DKSpace :=
 theorem norm_def (x : DKSpace) : ‖x‖ = dkNorm x := rfl
 
 /-- Linear isomorphism `DKSpace ≃ₗ[ℝ] (Fin 3 → ℝ)` witnessing `dim DKSpace = 3`. -/
-def toFin3 : DKSpace ≃ₗ[ℝ] (Fin 3 → ℝ) where
+@[expose] def toFin3 : DKSpace ≃ₗ[ℝ] (Fin 3 → ℝ) where
   toFun x := ![x.x₁, x.x₂, x.x₃]
   invFun v := ⟨v 0, v 1, v 2⟩
   left_inv x := by ext <;> rfl
@@ -951,7 +957,7 @@ theorem finrank_eq_three : Module.finrank ℝ DKSpace = 3 := by
 end DKSpace
 
 /-- The one-dimensional subspace $Y = \mathbb{R} \cdot (1, 0, 0)$ of `DKSpace`. -/
-def dkLineSubmodule : Submodule ℝ DKSpace :=
+@[expose] def dkLineSubmodule : Submodule ℝ DKSpace :=
   Submodule.span ℝ {⟨1, 0, 0⟩}
 
 theorem mem_dkLineSubmodule_iff {y : DKSpace} :

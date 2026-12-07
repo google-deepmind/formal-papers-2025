@@ -1,5 +1,7 @@
 # Congestion Reduction in EV Charger Placement Using Traffic Equilibrium Models
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical models, equilibrium characterizations, optimization problems, greedy placement algorithm, counterexample, and calibration/recovery framework from Semih Kara, Yasin Sonmez, Can Kizilkale, Alex Kurzhanskiy, Nuno C. Martins, and Murat Arcak, *Congestion Reduction in EV Charger Placement Using Traffic Equilibrium Models* (`arXiv:2512.12081v1`, December 2025).
 
 ## Formalization Notes

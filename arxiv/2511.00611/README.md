@@ -1,10 +1,12 @@
 # From Generality to Specificity: Prior-Driven Optimal Sparse Transformation in Compressed Sensing
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical results in:
 
 - **Authors**: Zhihan Zhu, Yanhao Zhang, Yong Xia
 - **Title**: *From Generality to Specificity: Prior-Driven Optimal Sparse Transformation in Compressed Sensing*
-- **Preprint**: `arXiv:2511.00611` (arXiv math.OC, 2025)
+- **Preprint**: `arXiv:2511.00611v1` (arXiv math.OC, 2025)
 
 ## Scope
 

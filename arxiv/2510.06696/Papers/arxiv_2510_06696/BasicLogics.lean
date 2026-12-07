@@ -41,7 +41,7 @@ from *Provability Models* by Mojtaba Mojtahedi and Borja Sierra Miranda (`arXiv:
 All results use standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_06696
 
@@ -71,7 +71,7 @@ section KripkeTranslation
 variable {W P : Type*}
 
 /-- Rule set containing modus ponens on unimodal formulas. -/
-def mpOnlyRules (P : Type*) : Set (InferenceRule (UnimodalFormula P)) :=
+@[expose] def mpOnlyRules (P : Type*) : Set (InferenceRule (UnimodalFormula P)) :=
   {r | ∃ φ ψ, r = mpRule φ ψ}
 
 lemma mpOnlyRules_def (P : Type*) :
@@ -81,7 +81,7 @@ lemma mpOnlyRules_def (P : Type*) :
     r ∈ mpOnlyRules P ↔ ∃ φ ψ, r = mpRule φ ψ := Iff.rfl
 
 /-- Rule set containing modus ponens and necessitation on unimodal formulas. -/
-def mpNecRules (P : Type*) : Set (InferenceRule (UnimodalFormula P)) :=
+@[expose] def mpNecRules (P : Type*) : Set (InferenceRule (UnimodalFormula P)) :=
   {r | (∃ φ ψ, r = mpRule φ ψ) ∨ (∃ φ, r = necRule φ)}
 
 lemma mpNecRules_def (P : Type*) :
@@ -93,9 +93,10 @@ lemma mpNecRules_def (P : Type*) :
 /-- Provability pre-model associated to a general nonempty Kripke model `(W, R, V)`: at each world
 `w`, the axioms are the formulas true at `w` in `(W, R, V)` and the only inference rule is modus
 ponens. -/
-def ofKripkeModel [Nonempty W] (R : W → W → Prop) (V : P → Set W) : ProvabilityPreModel W P where
+@[expose] def ofKripkeModel [Nonempty W] (R : W → W → Prop) (V : P → Set W) :
+    ProvabilityPreModel W P where
   nonempty := ‹Nonempty W›
-  rel := R
+  relSet := {p | R p.1 p.2}
   theory w :=
     { axioms := {φ | satisfies R V w φ}
       rules := mpOnlyRules P }
@@ -161,10 +162,10 @@ theorem lem1_kripke_to_provability [Nonempty W] (R : W → W → Prop) (V : P �
 /-- Provability pre-model associated to a transitive nonempty Kripke model `(W, R, V)`: at each
 world `w`, the axioms are the formulas whose boxdot `φ.boxdot` holds at `w`, and the inference
 rules are modus ponens and necessitation. -/
-def ofTransKripkeModel [Nonempty W] (R : W → W → Prop) (V : P → Set W) :
+@[expose] def ofTransKripkeModel [Nonempty W] (R : W → W → Prop) (V : P → Set W) :
     ProvabilityPreModel W P where
   nonempty := ‹Nonempty W›
-  rel := R
+  relSet := {p | R p.1 p.2}
   theory w :=
     { axioms := {φ | satisfies R V w φ.boxdot}
       rules := mpNecRules P }
@@ -641,17 +642,17 @@ abbrev glCanonRel (P : Type u) : GLWorld0 P → GLWorld0 P → Prop :=
 
 /-- World type `W` of the canonical sequence provability model for $\mathbf{GL}$: nonempty finite
 `glCanonRel`-chains in `GLWorld0 P`. -/
-def GLSeqWorld (P : Type u) : Type u :=
+@[expose] def GLSeqWorld (P : Type u) : Type u :=
   {σ : List (GLWorld0 P) // σ ≠ [] ∧ σ.IsChain (glCanonRel P)}
 
 /-- Last maximal consistent set `ℓ(σ)` of a nonempty chain `σ : GLSeqWorld P`. -/
-def GLSeqWorld.last (σ : GLSeqWorld P) : GLWorld0 P :=
+@[expose] def GLSeqWorld.last (σ : GLSeqWorld P) : GLWorld0 P :=
   σ.1.getLast σ.2.1
 
 lemma GLSeqWorld.last_def (σ : GLSeqWorld P) : σ.last = σ.1.getLast σ.2.1 := rfl
 
 /-- Singleton sequence `⟨w⟩ : GLSeqWorld P`. -/
-def GLSeqWorld.singleton (w : GLWorld0 P) : GLSeqWorld P :=
+@[expose] def GLSeqWorld.singleton (w : GLWorld0 P) : GLSeqWorld P :=
   ⟨[w], List.cons_ne_nil w [], List.isChain_singleton w⟩
 
 @[simp, grind =] lemma GLSeqWorld.singleton_val (w : GLWorld0 P) :
@@ -661,7 +662,7 @@ def GLSeqWorld.singleton (w : GLWorld0 P) : GLSeqWorld P :=
     (GLSeqWorld.singleton w).last = w := rfl
 
 /-- Appending a `glCanonRel`-successor `u` of `σ.last` to `σ` produces a new `GLSeqWorld P`. -/
-def GLSeqWorld.snoc (σ : GLSeqWorld P) (u : GLWorld0 P) (hu : glCanonRel P σ.last u) :
+@[expose] def GLSeqWorld.snoc (σ : GLSeqWorld P) (u : GLWorld0 P) (hu : glCanonRel P σ.last u) :
     GLSeqWorld P :=
   ⟨σ.1 ++ [u], List.append_ne_nil_of_right_ne_nil σ.1 (List.cons_ne_nil u []),
     List.isChain_append.mpr ⟨σ.2.2, List.isChain_singleton u, fun x hx y hy ↦ by
@@ -681,7 +682,7 @@ def GLSeqWorld.snoc (σ : GLSeqWorld P) (u : GLWorld0 P) (hu : glCanonRel P σ.l
   simp [GLSeqWorld.last, GLSeqWorld.snoc]
 
 /-- One-step extension relation `σ ⊏ τ` on `GLSeqWorld P`: `τ = σ ++ [w]` for some `w`. -/
-def glSeqRel (σ τ : GLSeqWorld P) : Prop :=
+@[expose] def glSeqRel (σ τ : GLSeqWorld P) : Prop :=
   ∃ w : GLWorld0 P, τ.1 = σ.1 ++ [w]
 
 lemma glSeqRel_def (σ τ : GLSeqWorld P) :
@@ -728,7 +729,7 @@ lemma dropLast_eq_of_glSeqRel {σ τ : GLSeqWorld P} (h : glSeqRel σ τ) :
 
 /-- Axiom set `axioms(T' τ)` for an arbitrary `τ : GLSeqWorld P`: when `τ` has a predecessor
 `σ ⊏ τ`, this is `{B | ∀ u, σ.last ≺ u → B ∈ u.1}`; otherwise `∅`. -/
-def canonicalGLAxioms (τ : GLSeqWorld P) : Set (UnimodalFormula P) :=
+@[expose] def canonicalGLAxioms (τ : GLSeqWorld P) : Set (UnimodalFormula P) :=
   {φ | ∃ σ : GLSeqWorld P, glSeqRel σ τ ∧ ∀ u : GLWorld0 P, glCanonRel P σ.last u → φ ∈ u.1}
 
 lemma canonicalGLAxioms_def (τ : GLSeqWorld P) :
@@ -754,9 +755,10 @@ theorem nonempty_glSeqWorld (P : Type u) : Nonempty (GLSeqWorld P) := by
   exact ⟨GLSeqWorld.singleton w⟩
 
 /-- Rule-free canonical sequence provability pre-model `𝔓'` for $\mathbf{GL}$. -/
-def canonicalGLModelEmptyRules (P : Type u) : ProvabilityPreModel (GLSeqWorld P) P where
+@[expose] def canonicalGLModelEmptyRules (P : Type u) :
+    ProvabilityPreModel (GLSeqWorld P) P where
   nonempty := nonempty_glSeqWorld P
-  rel := glSeqRel
+  relSet := {p | glSeqRel p.1 p.2}
   theory τ :=
     { axioms := canonicalGLAxioms τ
       rules := ∅ }
@@ -764,9 +766,9 @@ def canonicalGLModelEmptyRules (P : Type u) : ProvabilityPreModel (GLSeqWorld P)
 
 /-- Rule-augmented canonical sequence provability pre-model `𝔓` for $\mathbf{GL}$ with modus ponens,
 necessitation, and Löb's rule at every world. -/
-def canonicalGLModel (P : Type u) : ProvabilityPreModel (GLSeqWorld P) P where
+@[expose] def canonicalGLModel (P : Type u) : ProvabilityPreModel (GLSeqWorld P) P where
   nonempty := nonempty_glSeqWorld P
-  rel := glSeqRel
+  relSet := {p | glSeqRel p.1 p.2}
   theory τ :=
     { axioms := canonicalGLAxioms τ
       rules := standardGLRules P }

@@ -1,5 +1,7 @@
 # The Index Problem for Subgroup Intersections (`arXiv:2511.22750`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Haran Mouli, *The Index Problem for Subgroup Intersections* (`arXiv:2511.22750`).
 
 ## Formalization Notes
@@ -20,7 +22,7 @@ Lean 4 formalization of Haran Mouli, *The Index Problem for Subgroup Intersectio
 - **Title**: *The Index Problem for Subgroup Intersections*
 - **Author(s)**: Haran Mouli
 - **Copyright**: Copyright © 2025 Haran Mouli (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.22750 (`arXiv:2511.22750`); arXiv math.GR (2025)
+- **Source**: https://arxiv.org/abs/2511.22750 (`arXiv:2511.22750v1`); arXiv math.GR (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

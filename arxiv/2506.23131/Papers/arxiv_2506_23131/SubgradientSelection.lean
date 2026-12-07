@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sihong Shao, Chuan Yang, Xinyang Ye,
    "Conductance Estimation in Digraphs: Submodular Transformation, Lovász Extension, and
-   Dinkelbach Iteration", arXiv:2506.23131v2, https://arxiv.org/abs/2506.23131v2, DOI:
+   Dinkelbach Iteration", arXiv:2506.23131v1, https://arxiv.org/abs/2506.23131v1, DOI:
    https://doi.org/10.1137/25m1772393. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2506_23131.SubproblemSolver
 Boundary-detected subgradient selection (with Source Erratum 4 counterexamples and sharp repair)
 and the exact strict-descent and stationarity equivalences of Theorem 3.4 in Sihong Shao, Chuan
 Yang, and Xinyang Ye, *Conductance Estimation in Digraphs: Submodular Transformation, Lovász
-Extension, and Dinkelbach Iteration* (`arXiv:2506.23131v2`,
+Extension, and Dinkelbach Iteration* (`arXiv:2506.23131v1`,
 `article.tex`, Section 3.1, lines 863–945), developed in
 `namespace Papers.arxiv_2506_23131` on top of `Papers.arxiv_2506_23131.BoundaryIndicators` and
 `Papers.arxiv_2506_23131.SubproblemSolver`.
@@ -55,7 +55,7 @@ Extension, and Dinkelbach Iteration* (`arXiv:2506.23131v2`,
 ## Formalization Notes
 
 - `article.tex`, Section 3.1, Algorithm 3.2, lines 931–934
-  (`arXiv:2506.23131v2`): defines the `y`-component as `χ_{i*} d^δ` when `J(x) = 0` and
+  (`arXiv:2506.23131v1`): defines the `y`-component as `χ_{i*} d^δ` when `J(x) = 0` and
   `sign(J(x)) d^δ` otherwise. Two independent edge cases arise:
   1. When `J_0(x) < 0`, `J(x) = |J_0(x)| > 0`, so `sign(J(x)) = 1 ≠ sign(J_0(x)) = -1`,
      producing `+d^δ ∉ ∂J(x)` and `s ∉ ∂Q_r(x)` on `singleArc2` at `![-1, 1]`

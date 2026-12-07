@@ -53,37 +53,39 @@ equations" (`arXiv:2510.22349`, lines 1771–1824):
 
 ## Main declarations
 
-* `Papers.«arxiv-2510.22349».charPolyZeroReal`, `Papers.«arxiv-2510.22349».charPolyZero`,
-  `Papers.«arxiv-2510.22349».charDelayReal`, `Papers.«arxiv-2510.22349».charDelay`,
-  `Papers.«arxiv-2510.22349».charDelayReal_zero`.
-* `Papers.«arxiv-2510.22349».nonDelayRootNeg`, `Papers.«arxiv-2510.22349».nonDelayRootPos₁`,
-  `Papers.«arxiv-2510.22349».nonDelayRootPos₂`,
-  `Papers.«arxiv-2510.22349».charPolyZero_has_neg_at_min_iff`,
-  `Papers.«arxiv-2510.22349».charPolyZero_witness_c4_D1`,
-  `Papers.«arxiv-2510.22349».charPolyZero_root_structure`.
-* `Papers.«arxiv-2510.22349».delayRootNeg`, `Papers.«arxiv-2510.22349».delayRootPos₁`,
-  `Papers.«arxiv-2510.22349».delayRootPos₂`,
-  `Papers.«arxiv-2510.22349».strictConvexOn_charDelayReal`,
-  `Papers.«arxiv-2510.22349».charDelay_root_persistence`.
-* `Papers.«arxiv-2510.22349».charDelay_neg_between_roots`,
-  `Papers.«arxiv-2510.22349».charDelay_neg_between_roots_at`,
-  `Papers.«arxiv-2510.22349».tendsto_charDelayReal_between_roots`.
+* `Papers.arxiv_2510_22349.charPolyZeroReal`, `Papers.arxiv_2510_22349.charPolyZero`,
+  `Papers.arxiv_2510_22349.charDelayReal`, `Papers.arxiv_2510_22349.charDelay`,
+  `Papers.arxiv_2510_22349.charDelayReal_zero`.
+* `Papers.arxiv_2510_22349.nonDelayRootNeg`, `Papers.arxiv_2510_22349.nonDelayRootPos₁`,
+  `Papers.arxiv_2510_22349.nonDelayRootPos₂`,
+  `Papers.arxiv_2510_22349.charPolyZero_has_neg_at_min_iff`,
+  `Papers.arxiv_2510_22349.charPolyZero_exists_two_pos_roots_iff`,
+  `Papers.arxiv_2510_22349.charPolyZero_witness_c4_D1`,
+  `Papers.arxiv_2510_22349.charPolyZero_root_structure`.
+* `Papers.arxiv_2510_22349.delayRootNeg`, `Papers.arxiv_2510_22349.delayRootPos₁`,
+  `Papers.arxiv_2510_22349.delayRootPos₂`,
+  `Papers.arxiv_2510_22349.strictConvexOn_charDelayReal`,
+  `Papers.arxiv_2510_22349.charDelay_root_persistence`.
+* `Papers.arxiv_2510_22349.charDelay_neg_between_roots`,
+  `Papers.arxiv_2510_22349.charDelay_neg_between_roots_at`,
+  `Papers.arxiv_2510_22349.tendsto_charDelayReal_between_roots`.
 
 ## Source correspondence
 
 * Section 4 (*Applications*), `Traveling_waves_in_nonclassical_diffusion_equations.tex`
   (lines 1771–1824):
-  * Equation `\eqref{char_delay}` (lines 1773–1780): `charDelay`, `charDelayReal`,
+  * Eq. (4.3) (lines 1773–1780): `charDelay`, `charDelayReal`,
     `charPolyZero`, `charPolyZeroReal`, `charDelayReal_zero`.
-  * Lemma `\label{nondelay root}` (lines 1782–1791): `charPolyZero_root_structure`,
-    `charPolyZero_has_neg_at_min_iff`, `charPolyZero_witness_c4_D1`.
-  * Lemma `\label{root1}` (lines 1810–1813): `delayRootNeg`, `delayRootPos₁`,
+  * Lemma 4.1 (lines 1782–1791): `charPolyZero_root_structure`,
+    `charPolyZero_has_neg_at_min_iff`, `charPolyZero_exists_two_pos_roots_iff`,
+    `charPolyZero_witness_c4_D1`.
+  * Lemma 4.2 (lines 1810–1813): `delayRootNeg`, `delayRootPos₁`,
     `delayRootPos₂`, `charDelay_root_persistence`.
-  * Lemma `\label{lem:continuity_r}` (lines 1815–1824): `charDelay_neg_between_roots`,
+  * Lemma 4.3 (lines 1815–1824): `charDelay_neg_between_roots`,
     `charDelay_neg_between_roots_at`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -98,7 +100,7 @@ section CharacteristicFunctions
 
 /-- The non-delayed characteristic cubic polynomial
 $\Delta_0(\lambda) = c\lambda^3 + D\lambda^2 - c\lambda + 1$ on $\mathbb{R}$. -/
-def charPolyZeroReal (c D lam : ℝ) : ℝ :=
+@[expose] def charPolyZeroReal (c D lam : ℝ) : ℝ :=
   c * lam ^ 3 + D * lam ^ 2 - c * lam + 1
 
 /-- Definitional unfolding of `charPolyZeroReal`. -/
@@ -114,7 +116,7 @@ theorem charPolyZeroReal_apply (c D lam : ℝ) :
 
 /-- The non-delayed characteristic cubic polynomial
 $\Delta_0(\lambda) = c\lambda^3 + D\lambda^2 - c\lambda + 1$ on $\mathbb{C}$. -/
-def charPolyZero (c D : ℝ) (lam : ℂ) : ℂ :=
+@[expose] def charPolyZero (c D : ℝ) (lam : ℂ) : ℂ :=
   (c : ℂ) * lam ^ 3 + (D : ℂ) * lam ^ 2 - (c : ℂ) * lam + 1
 
 /-- Definitional unfolding of `charPolyZero`. -/
@@ -130,7 +132,7 @@ theorem charPolyZero_apply (c D : ℝ) (lam : ℂ) :
 
 /-- The delayed characteristic quasipolynomial
 $\Delta_r(\lambda) = c\lambda^3 + D\lambda^2 - c\lambda + e^{-\lambda r}$ on $\mathbb{R}$. -/
-def charDelayReal (c D r lam : ℝ) : ℝ :=
+@[expose] def charDelayReal (c D r lam : ℝ) : ℝ :=
   c * lam ^ 3 + D * lam ^ 2 - c * lam + Real.exp (-lam * r)
 
 /-- Definitional unfolding of `charDelayReal`. -/
@@ -146,7 +148,7 @@ theorem charDelayReal_apply (c D r lam : ℝ) :
 
 /-- The delayed characteristic quasipolynomial
 $\Delta_r(\lambda) = c\lambda^3 + D\lambda^2 - c\lambda + e^{-\lambda r}$ on $\mathbb{C}$. -/
-def charDelay (c D r : ℝ) (lam : ℂ) : ℂ :=
+@[expose] def charDelay (c D r : ℝ) (lam : ℂ) : ℂ :=
   (c : ℂ) * lam ^ 3 + (D : ℂ) * lam ^ 2 - (c : ℂ) * lam + Complex.exp (-lam * (r : ℂ))
 
 /-- Definitional unfolding of `charDelay`. -/
@@ -224,17 +226,17 @@ noncomputable def nonDelayRootPos₂ (c D : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `nonDelayRootNeg`. -/
 theorem nonDelayRootNeg_def (c D : ℝ) :
-    nonDelayRootNeg c D = sSup {x : ℝ | x < 0 ∧ charPolyZeroReal c D x = 0} :=
+    nonDelayRootNeg c D = sSup {x : ℝ | x < 0 ∧ charPolyZeroReal c D x = 0} := by
   rfl
 
 /-- Definitional unfolding of `nonDelayRootPos₁`. -/
 theorem nonDelayRootPos₁_def (c D : ℝ) :
-    nonDelayRootPos₁ c D = sInf {x : ℝ | 0 < x ∧ charPolyZeroReal c D x = 0} :=
+    nonDelayRootPos₁ c D = sInf {x : ℝ | 0 < x ∧ charPolyZeroReal c D x = 0} := by
   rfl
 
 /-- Definitional unfolding of `nonDelayRootPos₂`. -/
 theorem nonDelayRootPos₂_def (c D : ℝ) :
-    nonDelayRootPos₂ c D = sSup {x : ℝ | 0 < x ∧ charPolyZeroReal c D x = 0} :=
+    nonDelayRootPos₂ c D = sSup {x : ℝ | 0 < x ∧ charPolyZeroReal c D x = 0} := by
   rfl
 
 /-- Equivalence between existence of a positive point where `charPolyZeroReal c D` is negative
@@ -421,6 +423,29 @@ theorem charPolyZero_root_structure {c D : ℝ} (hc : 0 < c) (hD : 0 < D)
     first | exact ⟨rfl, rfl, rfl⟩ | linarith
   exact ⟨lam_neg, lam₁, lam₂, hord, hiff, hfac, hbetween, huniq⟩
 
+/-- **Equivalence with the two-positive-roots criterion** (Lemma 4.1 / Corollary 4.7): for
+$c > 0$ and $D > 0$, $\Delta_0$ has two distinct positive real roots $0 < \lambda_1 < \lambda_2$
+if and only if there exists $\lambda_* > 0$ with $\Delta_0(\lambda_*) < 0$. -/
+theorem charPolyZero_exists_two_pos_roots_iff {c D : ℝ} (hc : 0 < c) (hD : 0 < D) :
+    (∃ lam₁ lam₂ : ℝ, 0 < lam₁ ∧ lam₁ < lam₂ ∧
+      charPolyZeroReal c D lam₁ = 0 ∧ charPolyZeroReal c D lam₂ = 0) ↔
+      ∃ lam_star : ℝ, 0 < lam_star ∧ charPolyZeroReal c D lam_star < 0 := by
+  constructor
+  · rintro ⟨lam₁, lam₂, h1, h12, hr1, hr2⟩
+    refine ⟨(lam₁ + lam₂) / 2, by linarith, ?_⟩
+    have hid : 2 * charPolyZeroReal c D ((lam₁ + lam₂) / 2) -
+        (charPolyZeroReal c D lam₁ + charPolyZeroReal c D lam₂) =
+        -((3 * c * (lam₁ + lam₂) + 2 * D) / 4) * (lam₂ - lam₁) ^ 2 := by
+      simp only [charPolyZeroReal_apply]
+      ring
+    have hpos : 0 < (3 * c * (lam₁ + lam₂) + 2 * D) / 4 * (lam₂ - lam₁) ^ 2 :=
+      mul_pos (by nlinarith) (sq_pos_of_pos (by linarith))
+    linarith
+  · intro hneg
+    obtain ⟨_, lam₁, lam₂, ⟨_, h1, h12⟩, hiff, _, _, _⟩ := charPolyZero_root_structure hc hD hneg
+    exact ⟨lam₁, lam₂, h1, h12, (hiff lam₁).mpr (Or.inr (Or.inl rfl)),
+      (hiff lam₂).mpr (Or.inr (Or.inr rfl))⟩
+
 /-- Ordering of the canonical non-delayed roots `nonDelayRootNeg c D < 0 < nonDelayRootPos₁ c D <
 nonDelayRootPos₂ c D`. -/
 theorem nonDelayRoots_ordered {c D : ℝ} (hc : 0 < c) (hD : 0 < D)
@@ -557,17 +582,17 @@ noncomputable def delayRootPos₂ (c D r : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `delayRootNeg`. -/
 theorem delayRootNeg_def (c D r : ℝ) :
-    delayRootNeg c D r = sSup {x : ℝ | x < 0 ∧ charDelayReal c D r x = 0} :=
+    delayRootNeg c D r = sSup {x : ℝ | x < 0 ∧ charDelayReal c D r x = 0} := by
   rfl
 
 /-- Definitional unfolding of `delayRootPos₁`. -/
 theorem delayRootPos₁_def (c D r : ℝ) :
-    delayRootPos₁ c D r = sInf {x : ℝ | 0 < x ∧ charDelayReal c D r x = 0} :=
+    delayRootPos₁ c D r = sInf {x : ℝ | 0 < x ∧ charDelayReal c D r x = 0} := by
   rfl
 
 /-- Definitional unfolding of `delayRootPos₂`. -/
 theorem delayRootPos₂_def (c D r : ℝ) :
-    delayRootPos₂ c D r = sSup {x : ℝ | 0 < x ∧ charDelayReal c D r x = 0} :=
+    delayRootPos₂ c D r = sSup {x : ℝ | 0 < x ∧ charDelayReal c D r x = 0} := by
   rfl
 
 /-- At zero delay $r = 0$, `delayRootNeg` reduces to `nonDelayRootNeg`. -/

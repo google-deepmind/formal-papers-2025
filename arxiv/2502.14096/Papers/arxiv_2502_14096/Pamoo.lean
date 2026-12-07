@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yonathan Efroni, Ben Kretzu, Daniel Jiang,
    Jalaj Bhandari, Zheqing, Zhu, Karen Ullrich, "Aligned Multi Objective Optimization",
-   arXiv:2502.14096 (v1), https://arxiv.org/abs/2502.14096v1. Original paper copyright (c) 2025
+   arXiv:2502.14096 (v2), https://arxiv.org/abs/2502.14096v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,13 +17,13 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 
 /-!
-# `PAMOO` Convergence Theorems and Compactness of `𝒞_ε` (`arXiv:2502.14096v1`)
+# `PAMOO` Convergence Theorems and Compactness of `𝒞_ε` (`arXiv:2502.14096v2`)
 
 Convergence analysis of `Weighted-GD` with the Polyak-Aligned Multi-Objective Optimization
 (`PAMOO`) weight optimizer in exact AMOO and approximate `ε`-AAMOO, together with compactness
 of `𝒞_ε` and attainment of `x̂_⋆^ε ∈ 𝒞_ε`, from Yonathan Efroni, Ben Kretzu, Daniel Jiang,
 Jalaj Bhandari, Zheqing (Bill) Zhu, and Karen Ullrich, *"Aligned Multi Objective Optimization"*
-(`arXiv:2502.14096v1`). All results are proved under standard Lean axioms.
+(`arXiv:2502.14096v2`). All results are proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ Jalaj Bhandari, Zheqing (Bill) Zhu, and Karen Ullrich, *"Aligned Multi Objective
 ## Source correspondence
 
 Read against `main_paper.tex` and `appendix.tex`
-(`arXiv:2502.14096v1`):
+(`arXiv:2502.14096v2`):
 
 * `\label{thm:exact_pamoo_convergence}` (`main_paper.tex:415-425`, `appendix.tex:368-433`):
   `exact_pamoo_convergence`.

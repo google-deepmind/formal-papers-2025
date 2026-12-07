@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muhammad Bilal, "Network-Optimised Spiking
-   Neural Network for Event-Driven Networking", arXiv:2509.23516 (v1),
-   https://arxiv.org/abs/2509.23516v1. Original paper copyright (c) 2026 the author(s), licensed
+   Neural Network for Event-Driven Networking", arXiv:2509.23516 (v4),
+   https://arxiv.org/abs/2509.23516v4. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -49,20 +49,14 @@ the analytic slope bounds of the bounded excitability nonlinearity.
 
 ## Source correspondence
 
-- `references.tex` (`arXiv:2509.23516v1`):
-  Equations `\eqref{eq:nos-v-eq}`, `\eqref{eq:nos-u-eq}`, `\eqref{eq:f_sat_def_main}`,
-  `\eqref{eq:nos-fsat}`, `\eqref{eq:nos-k-homotopy}`, `\eqref{eq:nos-surrogate}`,
-  `\eqref{eq:nm-exp-disc}`, `\eqref{eq:nos-exp-reset}`, `\eqref{eq:nos-cont-reset}`,
-  `\eqref{eq:nos-v-null}`, `\eqref{eq:nos-u-null}`, `\eqref{eq:nos-fsat-small}`--
-  `\eqref{eq:nos-fsat-deriv-max}`, `\eqref{eq:nos-shot}`--`\eqref{eq:nos-kernel-norm}`,
-  `\eqref{eq:qij}`--`\eqref{eq:nos-g-logistic}`, `\eqref{eq:equil_LC_defs}`,
-  `\eqref{eq:Ji_app}`--`\eqref{eq:Lambda_app}`, `\eqref{eq:kstar_gstar_defs}`,
-  `\eqref{eq:nos-op-margin}`, `\eqref{eq:blockJ}`.
+- `references.tex` (`arXiv:2509.23516v4`):
+  Equations (2)–(5), (17), (16), (20), (26)–(29), (30)–(33), (39)–(42), (43)–(47), (51),
+  (62)–(70), (79), (95), and (96).
 
 ## Formalization notes
 
-None in this module; see `## Formalization Notes` in `Papers/arxiv_2509_23516/README.md` for
-downstream statement repairs and counterexamples.
+None in this module; see `## Formalization Notes` in `README.md` for downstream statement repairs
+and counterexamples.
 -/
 
 public section
@@ -756,7 +750,7 @@ theorem normExpShotKernel_eq (τs t : ℝ) :
     normExpShotKernel τs t = (1 / τs) * expShotKernel τs t := by rfl
 
 /-- Physical rate $r_{\mathrm{phys}} = r / \Delta t$ in $\mathrm{s}^{-1}$ corresponding to a
-dimensionless per-bin rate $r$ with bin width $\Delta t$ (`\ref{subsec:nos-dynamics}`). -/
+dimensionless per-bin rate $r$ with bin width $\Delta t$ (Section 2.2). -/
 noncomputable def physRate (r dt : ℝ) : ℝ := r / dt
 
 theorem physRate_eq (r dt : ℝ) : physRate r dt = r / dt := by rfl
@@ -767,7 +761,7 @@ theorem physRate_five_ms (r : ℝ) : physRate r (5 / 1000) = 200 * r := by
 
 /-- Continuous-time graph-local delayed synaptic and exogenous drive
 $I_i(t) = \sum_j w_{ij}\,g(q_{ij}(t))\,S_j(t - \tau_{ij}) + \eta_i(t)$
-(`\eqref{eq:nos-input-delayed}`, Fig. `\ref{fig:nos-unit-schematic}`). -/
+(Equation (6), Fig. 1). -/
 noncomputable def nosGraphDelayedInput {ι : Type*} [Fintype ι] (W : Matrix ι ι ℝ)
     (g : ℝ → ℝ) (q : ι → ι → ℝ → ℝ) (S : ι → ℝ → ℝ) (τ : ι → ι → ℝ)
     (η : ι → ℝ → ℝ) (i : ι) (t : ℝ) : ℝ :=
@@ -780,20 +774,20 @@ theorem nosGraphDelayedInput_eq {ι : Type*} [Fintype ι] (W : Matrix ι ι ℝ)
       (∑ j : ι, W i j * g (q i j t) * S j (t - τ i j)) + η i t := by rfl
 
 /-- Adaptive firing threshold $v_{\mathrm{th}}(t) = v_{\mathrm{th,base}} + \sigma\,\xi(t)$
-(`\eqref{eq:nos-adapt-params}`, `\eqref{eq:nos-threshold}`). -/
+(Equations (15) and (25)). -/
 def adaptThreshold (vThBase σ ξ : ℝ) : ℝ := vThBase + σ * ξ
 
 theorem adaptThreshold_eq (vThBase σ ξ : ℝ) : adaptThreshold vThBase σ ξ = vThBase + σ * ξ := by rfl
 
 /-- Activity-dependent recovery rate $a(t) = a_0 + \kappa_{\mathrm{adapt}}\,\overline{S}_i(t)$
-(`\eqref{eq:nos-adapt-params}`). -/
+(Equation (15)). -/
 def adaptRecoveryRate (a₀ κAdapt sBar : ℝ) : ℝ := a₀ + κAdapt * sBar
 
 theorem adaptRecoveryRate_eq (a₀ κAdapt sBar : ℝ) :
     adaptRecoveryRate a₀ κAdapt sBar = a₀ + κAdapt * sBar := by rfl
 
 /-- Coupled network state $(v, u, \mathrm{buf})$ of the discrete-time NOS simulator (Algorithm 1,
-`\ref{alg:NOS}`), storing `v`, `u`, and per-edge FIFO spike arrival buffers `buf j i`. -/
+`L2280`), storing `v`, `u`, and per-edge FIFO spike arrival buffers `buf j i`. -/
 @[ext]
 structure NosSimState (ι : Type*) where
   /-- Node membrane / congestion states $v_i$. -/

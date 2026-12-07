@@ -45,7 +45,7 @@ $\mathcal{F}(k)$.
 
 ## Source correspondence
 
-In `shulga_analogue.tex` (`arXiv:2511.11832v1`):
+In `shulga_analogue.tex` (`arXiv:2511.11832v2`):
 
 * Section 1 (`\label{eq:FS}`, and the definitions of $\mathcal{F}(k)$,
   $\mathcal{S}(k)$, $\mathcal{G}$, $\mathcal{G}'$, and $G'$): `laurentPartialQuotDeg`,

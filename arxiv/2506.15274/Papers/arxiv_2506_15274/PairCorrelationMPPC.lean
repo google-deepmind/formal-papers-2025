@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tanmoy Bera, E. Malavika, "Metric
-   Poissonian pair correlation and additive energy", arXiv:2506.15274,
+   Poissonian pair correlation and additive energy", arXiv:2506.15274 (v2),
    https://arxiv.org/abs/2506.15274. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Positivity
 # Borel–Cantelli Variance Criterion for Metric Poissonian Pair Correlation
 
 This module formalizes the variance-to-MPPC reduction used in Section 4 of Bera–Malavika
-(*Metric Poissonian pair correlation and additive energy*, `arXiv:2506.15274`), all proved under
+(*Metric Poissonian pair correlation and additive energy*, `arXiv:2506.15274v2`), all proved under
 standard Lean axioms:
 
 - **Borel–Cantelli + monotonicity sandwich criterion** (`hasMPPC_of_pairCorrelationVar_decay`,
@@ -37,21 +37,23 @@ standard Lean axioms:
 
 ## Main declarations
 
-- `Papers.«arxiv-2506.15274».hasMPPC_of_pairCorrelationVar_decay`
-- `Papers.«arxiv-2506.15274».hasMPPC_of_pairCorrelationVar_decay_real`
-- `Papers.«arxiv-2506.15274».hasMPPC_of_shift_two`
+- `Papers.arxiv_2506_15274.hasMPPC_iff_ae_hasPPC`
+- `Papers.arxiv_2506_15274.hasMPPC_of_pairCorrelationVar_decay`
+- `Papers.arxiv_2506_15274.hasMPPC_of_pairCorrelationVar_decay_real`
+- `Papers.arxiv_2506_15274.hasMPPC_of_shift_two`
 
 ## Source correspondence
 
-- Section 4 (`MPPC_and_additive_energy.tex`, lines 337–340): `hasMPPC_of_pairCorrelationVar_decay`,
+- Section 1 (`MPPC_and_additive_energy.tex`, lines 115–125): `hasMPPC_iff_ae_hasPPC`.
+- Section 4 (`MPPC_and_additive_energy.tex`, lines 377–393): `hasMPPC_of_pairCorrelationVar_decay`,
   `hasMPPC_of_pairCorrelationVar_decay_real` (Borel–Cantelli reduction along a subexponential
   subsequence $\lfloor \exp(k^{1 / (1 + \delta / 2)}) \rfloor$ combined with a rational
   monotonicity sandwich).
-- Section 1 (`MPPC_and_additive_energy.tex`, lines 144–147): `hasMPPC_of_shift_two` (tail
+- Section 1 (`MPPC_and_additive_energy.tex`, lines 160–163): `hasMPPC_of_shift_two` (tail
   equivalence between shifted strictly increasing sequences and `⌊n (log n)^K⌋`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped BigOperators ENNReal Topology
@@ -61,6 +63,13 @@ namespace Papers.arxiv_2506_15274
 /-! ### 1. Borel–Cantelli and Monotonicity Sandwich Criterion for MPPC -/
 
 section BorelCantelliMPPC
+
+/-- A sequence `a : ℕ → ℕ` has metric Poissonian pair correlation (`HasMPPC a`) if and only if
+`n ↦ {a n * α}` has Poissonian pair correlation (`HasPPC`) for Lebesgue-almost every `α : ℝ`. -/
+theorem hasMPPC_iff_ae_hasPPC (a : ℕ → ℕ) :
+    HasMPPC a ↔ ∀ᵐ α : ℝ ∂volume, HasPPC (fun n ↦ Int.fract ((a n : ℝ) * α)) := by
+  rw [hasMPPC_def]
+  simp only [hasPPC_def]
 
 private lemma pairCorrelation_fract_mul_add_intCast (s : ℝ) (a : ℕ → ℕ) (α : ℝ)
     (z : ℤ) (N : ℕ) :
@@ -428,8 +437,8 @@ theorem hasMPPC_of_pairCorrelationVar_decay {a : ℕ → ℕ} {δ : ℝ} (hδ : 
     (hvar : ∀ q : ℚ, 0 < q → ∃ C > 0, ∃ N₀ : ℕ, ∀ N ≥ N₀,
       pairCorrelationVar (q : ℝ) a N ≤ C / (Real.log (N : ℝ)) ^ (1 + δ)) :
     HasMPPC a := by
-  intro s hs
-  filter_upwards [ae_tendsto_subseq_of_pairCorrelationVar_decay hδ hvar] with α hα
+  rw [hasMPPC_def]
+  filter_upwards [ae_tendsto_subseq_of_pairCorrelationVar_decay hδ hvar] with α hα s hs
   rw [tendsto_order]
   refine ⟨fun u hu ↦ ?_, fun v hv ↦ ?_⟩
   · obtain ⟨q₁, hq₁_lo, hq₁_hi⟩ := exists_rat_btwn (show max 0 (u / 2) < s by
@@ -1017,12 +1026,8 @@ theorem hasMPPC_of_shift_two {a b : ℕ → ℕ}
     (hb : ∀ n, 1 ≤ n → b n = a (n + 2))
     (hne : ∀ m, 3 ≤ m → a m ≠ a 1 ∧ a m ≠ a 2)
     (hmppc : HasMPPC b) : HasMPPC a := by
-  intro s hs
-  have hq_ae : ∀ᵐ α : ℝ ∂volume, ∀ q : {q : ℚ // 0 < q},
-      Tendsto (fun M ↦ pairCorrelation (q.1 : ℝ) (fun n ↦ Int.fract ((b n : ℝ) * α)) M)
-        atTop (𝓝 (2 * (q.1 : ℝ))) :=
-    ae_all_iff.mpr fun q ↦ hmppc (q.1 : ℝ) (Rat.cast_pos.mpr q.2)
-  filter_upwards [ae_tendsto_shiftErr_zero hne, hmppc s hs, hq_ae] with α herr hs_lim hq_lim
+  rw [hasMPPC_def] at hmppc ⊢
+  filter_upwards [ae_tendsto_shiftErr_zero hne, hmppc] with α herr hb_lim s hs
   have hlog_atTop : Tendsto (fun N : ℕ ↦ Nat.log 2 N) atTop atTop := by
     rw [Filter.tendsto_atTop_atTop]
     intro M
@@ -1050,7 +1055,7 @@ theorem hasMPPC_of_shift_two {a b : ℕ → ℕ}
         Tendsto (fun N : ℕ ↦ ((N - 2 : ℕ) : ℝ) / (N : ℝ) *
           pairCorrelation (q : ℝ) (fun n ↦ Int.fract ((b n : ℝ) * α)) (N - 2))
           atTop (𝓝 (2 * (q : ℝ))) := by
-      simpa using hratio_lim.mul ((hq_lim ⟨q, hq_pos⟩).comp hsub2_atTop)
+      simpa using hratio_lim.mul ((hb_lim (q : ℝ) (Rat.cast_pos.mpr hq_pos)).comp hsub2_atTop)
     have hcut_ev : ∀ᶠ N in atTop, (q : ℝ) / ((N - 2 : ℕ) : ℝ) ≤ s / (N : ℝ) := by
       have hratio_lt : (q : ℝ) / s < 1 := (div_lt_one hs).mpr hq_hi
       filter_upwards [eventually_ge_atTop 3,
@@ -1073,7 +1078,7 @@ theorem hasMPPC_of_shift_two {a b : ℕ → ℕ}
           Tendsto (fun N : ℕ ↦ ((N - 2 : ℕ) : ℝ) / (N : ℝ) *
             pairCorrelation s (fun n ↦ Int.fract ((b n : ℝ) * α)) (N - 2))
             atTop (𝓝 (2 * s)) := by
-        simpa using hratio_lim.mul (hs_lim.comp hsub2_atTop)
+        simpa using hratio_lim.mul ((hb_lim s hs).comp hsub2_atTop)
       have h2 : Tendsto (fun N : ℕ ↦ (2 : ℝ) / (N : ℝ)) atTop (𝓝 0) :=
         (tendsto_const_nhds (x := (2 : ℝ))).div_atTop tendsto_natCast_atTop_atTop
       have h3 : Tendsto (fun N : ℕ ↦ 2 * shiftErr a (Nat.ceil s) (Nat.log 2 N) α)

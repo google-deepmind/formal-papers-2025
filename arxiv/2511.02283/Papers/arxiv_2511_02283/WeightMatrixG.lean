@@ -14,8 +14,8 @@ public import Papers.arxiv_2511_02283.Defs
 # Augmented Lagrangian Subproblem and Primal Weight Matrix Spectral API
 
 Augmented Lagrangian and linearized proximal primal-dual subproblem
-(`\label{argmin approximation primal}`–`\label{x^k+1 vk}`) and spectral theory of the distributed
-stepsize matrix $\mathbf{G} = \alpha \mathbf{I}_{N d} - \beta \mathbf{L}$ from
+(Eqs. (5)–(9), `single-column_SupplementaryMaterial.tex:268-288`) and spectral theory of the
+distributed stepsize matrix $\mathbf{G} = \alpha \mathbf{I}_{N d} - \beta \mathbf{L}$ from
 Ou, Wang, Liu, and Lu (`arXiv:2511.02283v1`), formalized under standard Lean axioms.
 
 ## Main declarations
@@ -39,11 +39,12 @@ Ou, Wang, Liu, and Lu (`arXiv:2511.02283v1`), formalized under standard Lean axi
 
 From `single-column_SupplementaryMaterial.tex`
 (`arXiv:2511.02283v1`), proved under standard Lean axioms:
-- Section III `\label{argmin approximation primal}`–`\label{x^k+1 vk}` (eqs. (5)–(9)):
+- Section III, Eqs. (5)–(9) (`single-column_SupplementaryMaterial.tex:268-288`):
   `augLagrangian`, `proxAugLagObj`, `dualAscentStep`, `isMinOn_univ_proxAugLagObj_iff_foc`,
   `isMinOn_univ_proxAugLagObj_iff_eq`, `existsUnique_isMinOn_univ_proxAugLagObj`.
-- Section III-A `\label{def G}` (eq. (15)), Section IV `\label{def variable}` (eq. (22)) and
-  `\label{range alpha}` (eq. (27)), and Appendix A `\label{JGk}` (eq. (41)): `weightMatrixG`,
+- Section III-A Eq. (15) (`single-column_SupplementaryMaterial.tex:311`), Section IV Eqs. (22)
+  and (27) (`single-column_SupplementaryMaterial.tex:407-414, 435`), and Appendix A Eq. (41)
+  (`single-column_SupplementaryMaterial.tex:682`): `weightMatrixG`,
   `lambdaMaxG`, `lambdaMinG`, `kappaG`, `posDef_weightMatrixG`, `projJ_mul_weightMatrixG`,
   `lambdaMinG_param`, `kappaG_param`.
 

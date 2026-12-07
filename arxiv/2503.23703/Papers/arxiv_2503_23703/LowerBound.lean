@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dima Grigoriev, Cristhian Garay López,
-   "Minimal solutions of tropical linear differential systems", arXiv:2503.23703,
+   "Minimal solutions of tropical linear differential systems", arXiv:2503.23703v1,
    https://arxiv.org/abs/2503.23703. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,22 +25,22 @@ import Mathlib.Tactic.Linarith
 /-!
 # Holonomicity of Regular Generic Systems and Cyclic Lower Bounds
 
-This module formalizes Proposition `\label{several}` (ii) (holonomicity of regular generic square
+This module formalizes Proposition 4.1 (ii) (holonomicity of regular generic square
 systems) and the Section 5 lower-bound construction and counting results of Grigoriev and Garay
-López, *Minimal solutions of tropical linear differential systems* (`arXiv:2503.23703`):
+López, *Minimal solutions of tropical linear differential systems* (`arXiv:2503.23703v1`):
 
-- Acyclicity of `activeHigh sys S` from condition `\eqref{61}` alone
+- Acyclicity of `activeHigh sys S` from Eq. (16) alone
   (`noAltCycle_activeHigh_of_inj_tropDet`) and holonomicity of every regular square system with
   injective tropical determinant (`isHolonomic_of_sysIsRegular_of_inj_tropDet`,
-  `isHolonomic_of_sysIsRegular_of_sysIsGeneric`), proving Proposition `\label{several}` (ii)
+  `isHolonomic_of_sysIsRegular_of_sysIsGeneric`), proving Proposition 4.1 (ii)
   without requiring `SysIsStronglyGeneric`.
 - Cyclic predecessor `cycPrev`, cyclic independent sets `IsCyclicIndep` of $C_n$, and the
   partition `P ⊔ P.image cycPrev ⊔ lowerFreeSet P = Finset.univ`.
-- Theorem `\label{lower}`: explicit minimal solutions `lowerSol` for every regular strongly-generic
+- Theorem 5.1: explicit minimal solutions `lowerSol` for every regular strongly-generic
   square system satisfying the cyclic coefficient inequalities `SysSatisfiesLowerIneqs`, together
   with exact active slices and minimal-solution membership (`lowerSol_isSysSol`,
   `lowerSol_activeSlice_eq`, `lowerSol_mem_sysMinSolSet`).
-- Remark `\label{lower_bound}` and Remark (ii) of Section 6: exact cardinality identities, global
+- Remark 5.2 and Remark 6.6 (ii): exact cardinality identities, global
   injectivity across independent sets and index choices, per-independent-set count, the total
   independent-set lower bound `ncard_sysMinSolSet_ge_sum_cyclicIndep`, existence of witnessing
   systems `exists_sys_lower_bound`, and the $n = 3$ specialization `(5 * m ^ 3 + 3 * m ^ 2) / 2`
@@ -50,32 +50,31 @@ López, *Minimal solutions of tropical linear differential systems* (`arXiv:2503
 ## Main declarations
 
 * `noAltCycle_activeHigh_of_inj_tropDet`, `isHolonomic_of_sysIsRegular_of_inj_tropDet`,
-  `isHolonomic_of_sysIsRegular_of_sysIsGeneric`: Proposition `\label{several}` (ii).
+  `isHolonomic_of_sysIsRegular_of_sysIsGeneric`: Proposition 4.1 (ii).
 * `cycPrev`, `IsCyclicIndep`, `lowerFreeSet`, `lowerPartition_disjoint`, `lowerPartition_union`:
   cyclic independent sets and index partition.
 * `lowerHighExp`, `lowerSol`, `lowerSol_isSysSol`, `lowerSol_activeSlice_eq`,
-  `lowerSol_mem_sysMinSolSet`: Theorem `\label{lower}`.
+  `lowerSol_mem_sysMinSolSet`: Theorem 5.1.
 * `lowerSol_sum_activeSlice_ncard`, `lowerSol_sum_ncard_eq_two_mul`, `lowerSol_injective`,
   `card_lowerConfigs_eq`, `ncard_sysMinSolSet_ge_sum_cyclicIndep`, `exists_sys_lower_bound`,
   `ncard_sysMinSolSet_ge_three`, `ncard_sysMinSolSet_ge_three_real`,
-  `exists_sys_three_lower_bound`: Remark `\label{lower_bound}` and $n = 3$ lower bound.
+  `exists_sys_three_lower_bound`: Remark 5.2 and $n = 3$ lower bound.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2503.23703`), Section 4
-(`Proposition \label{several}` (ii)), Section 5 (`Theorem \label{lower}`,
-`Remark \label{lower_bound}`), and Section 6 (`Remark` (ii)).
+Corresponds to `main.tex` (`arXiv:2503.23703v1`), Section 4 (Proposition 4.1 (ii)),
+Section 5 (Theorem 5.1, Remark 5.2), and Section 6 (Remark 6.6 (ii)).
 -/
 
 public section
 
 namespace Papers.arxiv_2503_23703
 
-/-! ### Proposition `\label{several}` (ii): holonomicity of regular generic square systems -/
+/-! ### Proposition 4.1 (ii): holonomicity of regular generic square systems -/
 
 section RegularGenericHolonomic
 
-/-- Condition `\eqref{61}` (injectivity of the tropical determinant permutation sums) already
+/-- Eq. (16) (injectivity of the tropical determinant permutation sums) already
 implies that the active-high bipartite graph `activeHigh sys S` of any minimal solution `S` has
 no simple alternating cycle. -/
 theorem noAltCycle_activeHigh_of_inj_tropDet {n : ℕ} {k : Fin n → ℕ} {sys : TLDESystem n k}
@@ -209,7 +208,7 @@ theorem noAltCycle_activeHigh_of_inj_tropDet {n : ℕ} {k : Fin n → ℕ} {sys 
     · exact Finset.sum_congr rfl fun x hx ↦ by rw [hσ_compl x (Finset.mem_compl.mp hx)]
   exact hσ_ne (h61 hsum_eq)
 
-/-- Every regular square system satisfying condition `\eqref{61}` (injective tropical determinant
+/-- Every regular square system satisfying Eq. (16) (injective tropical determinant
 permutation sums) is holonomic: its minimal nonzero solution set is finite. -/
 theorem isHolonomic_of_sysIsRegular_of_inj_tropDet {n : ℕ} {k : Fin n → ℕ} {sys : TLDESystem n k}
     (hreg : SysIsRegular sys)
@@ -297,7 +296,7 @@ theorem isHolonomic_of_sysIsRegular_of_inj_tropDet {n : ℕ} {k : Fin n → ℕ}
       exact Set.finite_coe_iff.mp (Finite.of_injective f hf_inj)
     exact (hfin_box B).subset hsub
 
-/-- Proposition `\label{several}` (ii): every regular generic square system is holonomic. -/
+/-- Proposition 4.1 (ii): every regular generic square system is holonomic. -/
 theorem isHolonomic_of_sysIsRegular_of_sysIsGeneric {n : ℕ} {k : Fin n → ℕ} {sys : TLDESystem n k}
     (hreg : SysIsRegular sys) (hgen : SysIsGeneric sys) : IsHolonomic sys :=
   isHolonomic_of_sysIsRegular_of_inj_tropDet hreg (sysIsGeneric_def.mp hgen).1
@@ -405,7 +404,7 @@ theorem lowerPartition_union {n : ℕ} (P : Finset (Fin n)) :
 
 end CyclicIndependentSets
 
-/-! ### Theorem `\label{lower}`: explicit minimal solutions under cyclic inequalities -/
+/-! ### Theorem 5.1: explicit minimal solutions under cyclic inequalities -/
 
 section LowerBoundConstruction
 
@@ -555,15 +554,13 @@ def lowerTarget {n : ℕ} {k : Fin n → ℕ} (sys : TLDESystem n k) {P : Finset
   else if hN : cycNext l ∈ P then evalA (sys l) (cycNext l) (i1 (cycNext l) hN).1
   else evalA (sys l) l (ir l (mem_lowerFreeSet_iff.mpr ⟨hP, hN⟩)).1
 
-/-- High exponent $q_l > k_l$ solving $A_{q_l, l}(P_l) = \mathrm{lowerTarget}(l)$ in Theorem
-`\label{lower}`. -/
+/-- High exponent $q_l > k_l$ solving $A_{q_l, l}(P_l) = \mathrm{lowerTarget}(l)$ in Theorem 5.1. -/
 def lowerHighExp {n : ℕ} {k : Fin n → ℕ} (sys : TLDESystem n k) {P : Finset (Fin n)}
     (i1 i2 : (p : Fin n) → p ∈ P → Fin (k p))
     (ir : (r : Fin n) → r ∈ lowerFreeSet P → Fin (k r)) (l : Fin n) : ℕ :=
   (lowerTarget sys i1 i2 ir l - evalA (sys l) l (k l) + (k l : ℤ)).toNat
 
-/-- Explicit minimal solution $S = (S_{u_1}, \dots, S_{u_n})$ of Theorem `\label{lower}`
-(Equation `\eqref{55}`). -/
+/-- Explicit minimal solution $S = (S_{u_1}, \dots, S_{u_n})$ of Theorem 5.1 (Eq. (62)). -/
 def lowerSol {n : ℕ} {k : Fin n → ℕ} (sys : TLDESystem n k) {P : Finset (Fin n)}
     (i1 i2 : (p : Fin n) → p ∈ P → Fin (k p))
     (ir : (r : Fin n) → r ∈ lowerFreeSet P → Fin (k r)) : Fin n → Set ℕ :=
@@ -799,8 +796,8 @@ theorem tropEval_lowerSol_eq {n : ℕ} (hn : 2 ≤ n) {k : Fin n → ℕ} {sys :
     exact WithTop.coe_le_coe.mpr
       (lowerSol_evalA_ge_and_eq_iff hn hineq hP i1 i2 hi12 ir l j hα).1
 
-/-- Exact characterization of the active slices `activeSlice sys (lowerSol ...) l j` in Theorem
-`\label{lower}` (`main.tex:1260, 1270`). -/
+/-- Exact characterization of the active slices `activeSlice sys (lowerSol ...) l j` in Theorem 5.1
+(`main.tex:1260, 1270`). -/
 theorem lowerSol_activeSlice_eq {n : ℕ} (hn : 2 ≤ n) {k : Fin n → ℕ} {sys : TLDESystem n k}
     (hineq : SysSatisfiesLowerIneqs sys) {P : Finset (Fin n)} (hP : IsCyclicIndep P)
     (i1 i2 : (p : Fin n) → p ∈ P → Fin (k p))
@@ -928,7 +925,7 @@ theorem lowerSol_isSysSol {n : ℕ} (hn : 2 ≤ n) {k : Fin n → ℕ} {sys : TL
         simp [lowerTarget, hPl, hNl]
       exact isSol_of_between_of_tropEval_eq hT0_sol hT0_le le_rfl hT0_ev
 
-/-- Theorem `\label{lower}` (`main.tex:1230-1250`): for every regular strongly-generic square
+/-- Theorem 5.1 (`main.tex:1230-1250`): for every regular strongly-generic square
 system satisfying the cyclic inequalities `SysSatisfiesLowerIneqs`, every cyclic independent set
 `P` and valid low index choices `(i1, i2, ir)` yield a minimal nonzero solution
 `lowerSol sys i1 i2 ir ∈ sysMinSolSet sys`. -/
@@ -1032,11 +1029,11 @@ theorem lowerSol_mem_sysMinSolSet {n : ℕ} (hn : 2 ≤ n) {k : Fin n → ℕ} {
 
 end LowerBoundConstruction
 
-/-! ### Remark `\label{lower_bound}`: cardinalities, global injectivity, and total lower bound -/
+/-! ### Remark 5.2: cardinalities, global injectivity, and total lower bound -/
 
 section LowerBoundCounting
 
-/-- Remark `\label{lower_bound}` (active-slice multiplicity sum): for every `lowerSol` solution,
+/-- Remark 5.2 (active-slice multiplicity sum): for every `lowerSol` solution,
 the sum of cardinalities of all active slices equals `2 * n`. -/
 theorem lowerSol_sum_activeSlice_ncard {n : ℕ} (hn : 2 ≤ n) {k : Fin n → ℕ}
     {sys : TLDESystem n k} (hineq : SysSatisfiesLowerIneqs sys) {P : Finset (Fin n)}
@@ -1082,7 +1079,7 @@ theorem lowerSol_sum_activeSlice_ncard {n : ℕ} (hn : 2 ≤ n) {k : Fin n → �
       = ∑ _l : Fin n, 2 := Finset.sum_congr rfl fun l _ ↦ hrow l
     _ = 2 * n := by simp [mul_comm]
 
-/-- Remark `\label{lower_bound}` (set cardinality): when `i1 p < i2 p` for all `p ∈ P`,
+/-- Remark 5.2 (set cardinality): when `i1 p < i2 p` for all `p ∈ P`,
 the sum of coordinate cardinalities of `lowerSol` equals `2 * n`. -/
 theorem lowerSol_sum_ncard_eq_two_mul {n : ℕ} {k : Fin n → ℕ} {sys : TLDESystem n k}
     (hineq : SysSatisfiesLowerIneqs sys) {P : Finset (Fin n)} (hP : IsCyclicIndep P)
@@ -1305,7 +1302,7 @@ private lemma card_fin_le_pairs (m : ℕ) :
   have := hsum m
   omega
 
-/-- Remark `\label{lower_bound}` (per-independent-set count): for a fixed cyclic independent set
+/-- Remark 5.2 (per-independent-set count): for a fixed cyclic independent set
 `P`, the number of configurations `LowerConfig k P` equals
 `(∏ p ∈ P, k p * (k p + 1) / 2) * (∏ r ∈ lowerFreeSet P, k r)`. -/
 theorem card_lowerConfigs_eq {n : ℕ} (k : Fin n → ℕ) (P : Finset (Fin n)) :
@@ -1325,7 +1322,7 @@ theorem card_lowerConfigs_eq {n : ℕ} (k : Fin n → ℕ) (P : Finset (Fin n)) 
           Finset.prod_congr rfl fun r _ ↦ Fintype.card_fin (k r.1)
       _ = ∏ r ∈ lowerFreeSet P, k r := Finset.prod_coe_sort (lowerFreeSet P) k
 
-/-- Total lower bound (Theorem `\label{lower}` and Remark `\label{lower_bound}`): for every
+/-- Total lower bound (Theorem 5.1 and Remark 5.2): for every
 regular strongly-generic square system (`n ≥ 2`) satisfying `SysSatisfiesLowerIneqs`, the number
 of minimal solutions is at least the sum over all cyclic independent sets `P` of $C_n$ of
 `(∏ p ∈ P, k p * (k p + 1) / 2) * (∏ r ∈ lowerFreeSet P, k r)`. -/
@@ -1374,7 +1371,7 @@ theorem exists_sys_lower_bound {n : ℕ} (hn : 2 ≤ n) {k : Fin n → ℕ} (hk 
   obtain ⟨sys, hreg, hsg, hineq⟩ := exists_sys_regular_stronglyGeneric_lower hn hk
   exact ⟨sys, hreg, hsg, ncard_sysMinSolSet_ge_sum_cyclicIndep hn hreg hsg hineq⟩
 
-/-! ### Specialization to $n = 3$ (Section 6, Remark (ii)) -/
+/-! ### Specialization to $n = 3$ (Remark 6.6 (ii)) -/
 
 /-- Exact enumeration of cyclic independent sets of $C_3$: the empty set and the three
 singletons. -/
@@ -1415,7 +1412,7 @@ theorem sum_cyclicIndep_three (m : ℕ) :
     nlinarith
   rw [hdiv, h5, Nat.mul_div_right _ (by decide)]
 
-/-- Section 6, Remark (ii) ($n = 3$, exact natural-number form): for a regular strongly-generic
+/-- Remark 6.6 (ii) ($n = 3$, exact natural-number form): for a regular strongly-generic
 $3 \times 3$ system of uniform order `m` satisfying `SysSatisfiesLowerIneqs`,
 `(5 * m ^ 3 + 3 * m ^ 2) / 2 ≤ (sysMinSolSet sys).ncard`. -/
 theorem ncard_sysMinSolSet_ge_three {m : ℕ} {sys : TLDESystem 3 (fun _ : Fin 3 ↦ m)}
@@ -1425,7 +1422,7 @@ theorem ncard_sysMinSolSet_ge_three {m : ℕ} {sys : TLDESystem 3 (fun _ : Fin 3
   rw [← sum_cyclicIndep_three m]
   exact ncard_sysMinSolSet_ge_sum_cyclicIndep (by decide) hreg hsg hineq
 
-/-- Section 6, Remark (ii) ($n = 3$, real form):
+/-- Remark 6.6 (ii) ($n = 3$, real form):
 `(5 / 2 : ℝ) * m ^ 3 ≤ (sysMinSolSet sys).ncard`. -/
 theorem ncard_sysMinSolSet_ge_three_real {m : ℕ} {sys : TLDESystem 3 (fun _ : Fin 3 ↦ m)}
     (hreg : SysIsRegular sys) (hsg : SysIsStronglyGeneric sys)

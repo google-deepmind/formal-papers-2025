@@ -1,5 +1,7 @@
 # Robust Adaptive Meshing, Mesh Density Functions, and Nonlocal Observations for Ensemble Based Data Assimilation
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, derivations, error bounds, variational
 characterizations, PDE benchmark models, and finite-difference discretizations of **Jeremiah
 Buenger, Weizhang Huang, and Erik S. Van Vleck**, *"Robust Adaptive Meshing, Mesh Density Functions,

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: En-Jui Chang, "Quantum dual extended
-   Hamming code immune to collective coherent errors", arXiv:2503.05249 (v1),
-   https://arxiv.org/abs/2503.05249v1, DOI: https://doi.org/10.1103/qzd2-b2mx. Original paper
+   Hamming code immune to collective coherent errors", arXiv:2503.05249 (v5),
+   https://arxiv.org/abs/2503.05249v5, DOI: https://doi.org/10.1103/qzd2-b2mx. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic.FinCases
 # Verification of Encoded `[[8, 1, 3]]` Logical Codewords
 
 Proofs that the explicit concatenated codewords `encodedLogicalZero`, `encodedLogicalOne`, and
-`encodedLogicalState` (Eq. (10) and outer states on lines 349-357 of `arXiv:2503.05249v1`) satisfy:
+`encodedLogicalState` (Eq. (10) and outer states on lines 349-357 of `arXiv:2503.05249v5`) satisfy:
 1. Stabilization under all seven generators `g₀, ..., g₆` (`encodedLogicalZero_mem_codespace`,
    `encodedLogicalOne_mem_codespace`, `encodedLogicalState_mem_codespace`).
 2. Exact logical Pauli action (`logZ813` eigenvalues `±1`, `logX813` bit flip `|0̄⟩ ↔ |1̄⟩`).
@@ -29,7 +29,7 @@ Proofs that the explicit concatenated codewords `encodedLogicalZero`, `encodedLo
 ## Source correspondence
 
 - `arxiv.tex`, Section III.A (`Smallest example`, Eqs. (8)-(10),
-  lines 315-358) (formalized for `arXiv:2503.05249v1`).
+  lines 315-358) (formalized for `arXiv:2503.05249v5`).
 
 ## Formalization Notes
 

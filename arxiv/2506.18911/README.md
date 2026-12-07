@@ -1,12 +1,14 @@
-# Complexity of Radon Transforms (`arXiv:2506.18911v2`)
+# Complexity of Radon Transforms (`arXiv:2506.18911v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of I. V. Anikin, *Complexity of Radon transforms*,
-*Natural Sci.Rev.* 2 (2025) 5, 100501 (`arXiv:2506.18911v2`).
+*Natural Sci.Rev.* 2 (2025) 5, 100501 (`arXiv:2506.18911v3`).
 
 ## Overview & Scope
 
 This formalization covers all mathematical definitions, equations, and theorems in Sections 1–5
-of `arXiv:2506.18911v2` (`Radon-Complex-v6-ar2.tex`), verified
+of `arXiv:2506.18911v3` (`Radon-Complex-v6-ar2.tex`), verified
 completely without `sorry` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Fourier Slice Theorem & Regularity (`Defs.lean`, `FourierSlice.lean`)**:
@@ -58,7 +60,7 @@ completely without `sorry` under standard Lean axioms (`propext`, `Classical.cho
 
 ## Formalization Notes
 
-Reference source: `Radon-Complex-v6-ar2.tex` (`arXiv:2506.18911v2`).
+Reference source: `Radon-Complex-v6-ar2.tex` (`arXiv:2506.18911v3`).
 
 - **Half-line pole regularization factor (Section 2, Eq. (2.10))**: In Eq. (2.10), the manuscript
   writes $\int_0^{+\infty} e^{-i\lambda(\eta - i\varepsilon)}\,d\lambda = (\eta - i\varepsilon)^{-1}$,
@@ -111,12 +113,12 @@ Reference source: `Radon-Complex-v6-ar2.tex` (`arXiv:2506.18911v2`).
 - **Title**: *Complexity of Radon transforms*
 - **Author**: I. V. Anikin
 - **Journal & DOI**: *Natural Sci.Rev.* 2 (2025) 5, 100501 (`DOI: 10.54546/NaturalSciRev.100501`, published 2025-08-24)
-- **Preprint**: `arXiv:2506.18911v2` (<https://arxiv.org/abs/2506.18911>)
+- **Preprint**: `arXiv:2506.18911v3` (<https://arxiv.org/abs/2506.18911>)
 - **Copyright**: Copyright © 2025 I. V. Anikin
 - **License**: Creative Commons Attribution 4.0 International (CC BY 4.0) —
   <https://creativecommons.org/licenses/by/4.0/> (legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>).
 - **Warranty Disclaimer**: Provided without warranties of any kind, as set forth in CC BY 4.0 Section 5
   (Disclaimer of Warranties and Limitation of Liability).
 - **Modifications**: Adapted work consisting of an AI-generated Lean 4 formalization and documentation
-  translating the mathematical definitions, statements, and proofs of `arXiv:2506.18911v2`.
+  translating the mathematical definitions, statements, and proofs of `arXiv:2506.18911v3`.
 - **Non-Endorsement**: No endorsement of this formalization by the original author is implied.

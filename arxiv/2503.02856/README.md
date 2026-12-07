@@ -1,5 +1,7 @@
 # An Extended Picard Method to Solve Non-Linear Systems of ODE with Applications (`arXiv:2503.02856v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Manuel Gadella and Luis P. Lara, *An Extended Picard Method to solve non-linear systems of ODE with applications* (`arXiv:2503.02856v1`, `PICARD_N.tex`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

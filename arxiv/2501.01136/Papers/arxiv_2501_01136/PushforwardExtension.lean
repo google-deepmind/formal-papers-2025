@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikolaos Bousias, Stefanos Pertigkiozoglou,
    Kostas Daniilidis, George Pappas, "Symmetries-enhanced Multi-Agent Reinforcement Learning",
-   arXiv:2501.01136 (v1), https://arxiv.org/abs/2501.01136. Original paper copyright (c) 2025
+   arXiv:2501.01136 (v2), https://arxiv.org/abs/2501.01136. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ Formalization of the pushforward group action on smooth vector fields
 and the equivariant input-extension framework from
 Section 4 (`files/DynamicalSystemSymmetries.tex:32-48`) and Appendix I (`files/Appendix.tex:45-52`)
 of Bousias, Pertigkiozoglou, Daniilidis, and Pappas, *Symmetries-enhanced Multi-Agent Reinforcement
-Learning* (`arXiv:2501.01136v1`), proved under standard Lean axioms:
+Learning* (`arXiv:2501.01136v2`), proved under standard Lean axioms:
 
 1. **Pushforward linear group action and infinite dimensionality of `𝔛(ℝ)`**:
    `pushforwardAutomorphism`, `pushforwardAutomorphism_apply_eq_mfderiv_inv`, `lemma_push_forward`,
@@ -71,7 +71,7 @@ All declarations below belong to namespace `Papers.arxiv_2501_01136`:
 
 ## Source correspondence
 
-Corresponds to `arXiv:2501.01136v1`:
+Corresponds to `arXiv:2501.01136v2`:
 * `files/Preliminaries.tex:46`, `files/DynamicalSystemSymmetries.tex:35-38`:
   `pushforwardAutomorphism`, `lemma_push_forward`,
   `pushforwardAutomorphism_apply_eq_mfderiv_inv`, `not_finiteDimensional_smoothVectorField_real`.

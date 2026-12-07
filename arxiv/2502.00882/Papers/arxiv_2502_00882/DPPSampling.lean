@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gil Goldshlager, Jiang Hu, Lin Lin, "Worth
    Their Weight: Randomized and Regularized Block Kaczmarz Algorithms without Preprocessing",
-   arXiv:2502.00882 (v1), https://arxiv.org/abs/2502.00882v1. Original paper copyright (c) 2025
+   arXiv:2502.00882 (v3), https://arxiv.org/abs/2502.00882v3. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ import TauCeti.Order.Hom.PowersetCard
 /-!
 # Determinantal Point Process (`k`-DPP) Sampling for ReBlocK (Appendix E)
 
-Formalizes Appendix E from Goldshlager, Hu, and Lin (`arXiv:2502.00882v1`):
+Formalizes Appendix E from Goldshlager, Hu, and Lin (`arXiv:2502.00882v3`):
 
 1. **Regularized `k`-DPP (`eq:dpp`)**: `kDppSubmatrixDet`, `kDppPartitionFn`, `kDppPMF`,
    `kDppPMF_support_finite`, `kDppPMF_colSelectMatrix`.
@@ -44,7 +44,7 @@ Formalizes Appendix E from Goldshlager, Hu, and Lin (`arXiv:2502.00882v1`):
 
 ## Source correspondence & errata
 
-* `reblock_article.tex`: Appendix E, `arXiv:2502.00882v1`.
+* `reblock_article.tex`: Appendix E, `arXiv:2502.00882v3`.
 * Source discrepancies: None.
 -/
 

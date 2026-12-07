@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Preeti Kumari, P. Muthukumar, Jaydeb
-   Sarkar, "New norm estimate for composition operators", arXiv:2509.14655,
+   Sarkar, "New norm estimate for composition operators", arXiv:2509.14655 (v2),
    https://arxiv.org/abs/2509.14655. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,6 +10,8 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2509_14655.ExactNorms
+public import Papers.arxiv_2509_14655.OperatorProperties
 public import Papers.arxiv_2509_14655.RKHSComposition
 public import Papers.arxiv_2509_14655.SharperEstimates
 
@@ -17,37 +19,42 @@ public import Papers.arxiv_2509_14655.SharperEstimates
 # Examples of Sharper Norm Estimates, Lower Bounds, and H. Schwartz's Estimates
 
 Formalizes Section 5 ("Examples") and Section 6 ("H. Schwartz's estimates") of
-`arXiv:2509.14655v1`:
-- **Example 5.1 (`\label{eg}`, `bddCO.tex:712-737`)**: the lunar domain
-  $\Omega = \{z \in \mathbb{D} : |z - 1| > 1/2\}$, showing that any analytic self-map
-  $\varphi : \mathbb{D} \to \Omega$ with $\varphi(0) = 1/4$ satisfies
-  $\text{newNormEstimate}(\varphi) < \text{classicalNormEstimate}(\varphi)$ even when
-  $\overline{\varphi(\mathbb{D})} = \overline{\Omega}$ so that $\|\varphi\|_\infty = 1$, together
-  with an explicit non-constant analytic witness `lunarWitnessMap`.
-- **Example 5.2 (`\label{examp: 1 and i}`, `bddCO.tex:753-767`)**: the inscribed square domain
+`arXiv:2509.14655v2`:
+- **Example 5.1 (`bddCO.tex:712-747`)**: the lunar domain
+  $\Omega = \{z \in \mathbb{D} : |z - 1| > 1/2\}$, unconditional Riemann-mapping existence
+  (`example_5_1_riemannMap`) of a biholomorphic $\varphi : \mathbb{D} \to \Omega$ with
+  $\varphi(0) = 1/4$, $\|\varphi\|_\infty = 1$, non-innerness, unimodular radial boundary values
+  on positive measure, non-compactness of $C_\varphi$, and
+  $\text{newNormEstimate}(\varphi) < \text{classicalNormEstimate}(\varphi)$, together with an
+  auxiliary affine witness `lunarWitnessMap` (which has $\|\varphi\|_\infty = 3/8 < 1$).
+- **Example 5.2 (`bddCO.tex:753-767`)**: the inscribed square domain
   $\Omega = \{z \in \mathbb{C} : |\mathrm{Re} z| < 1/\sqrt{2},\,
-  |\mathrm{Im} z| < 1/\sqrt{2}\}$, its closure and vertices on $\partial \mathbb{D}$,
-  and the strict inequality $\text{newNormEstimate}(\varphi) <
-  \text{classicalNormEstimate}(\varphi)$ when $\varphi(0) = 1/4$.
-- **Example 5.3 (`\label{aff}`, `bddCO.tex:772-791`)**: Deddens's affine symbol
+  |\mathrm{Im} z| < 1/\sqrt{2}\}$, unconditional Riemann-mapping existence
+  (`example_5_2_riemannMap`) with $\varphi(0) = 1/4$, $\|\varphi\|_\infty = 1$, polygonal
+  compactness of $C_\varphi$, and strict sharpening
+  $\text{newNormEstimate}(\varphi) < \text{classicalNormEstimate}(\varphi)$.
+- **Example 5.3 (`bddCO.tex:772-791`)**: Deddens's affine symbol
   $\varphi(z) = \frac{1}{3}(1 + z)$, with $\|\varphi\|_\infty = 2/3$, pointwise denominator
   lower bound $|1 - \overline{\varphi(0)}\varphi(z)| \ge 7/9$, and
   $\|C_\varphi\| \le \text{newNormEstimate}(\varphi) = \frac{6\sqrt{2}}{7} < \sqrt{2} =
   \text{classicalNormEstimate}(\varphi)$.
-- **Example 5.4 (`bddCO.tex:797-810`)**: analytic maps into the inscribed square domain with
-  $\overline{\varphi(\mathbb{D})} = \overline{\Omega}$ and $\varphi(0) = \frac{1 + i}{4}$, for
-  which $\varphi(0) / |\varphi(0)| = \frac{1 + i}{\sqrt{2}} \in \partial \overline{\Omega}$ and
-  $\text{newNormEstimate}(\varphi) = \text{classicalNormEstimate}(\varphi)$.
+- **Example 5.4 (`bddCO.tex:797-810`)**: unconditional Riemann-mapping existence
+  (`example_5_4_riemannMap`) of a biholomorphic map $\varphi : \mathbb{D} \to \Omega$ into the
+  inscribed square domain with $\varphi(0) = \frac{1 + i}{4}$, $\|\varphi\|_\infty = 1$, compact
+  $C_\varphi$, $\varphi(0) / |\varphi(0)| = \frac{1 + i}{\sqrt{2}} \in \partial \overline{\Omega}$,
+  and $\text{newNormEstimate}(\varphi) = \text{classicalNormEstimate}(\varphi)$.
 - **Example 5.5 (`bddCO.tex:815-829`)**: Deddens's boundary-touching symbol
-  $\varphi(z) = \frac{1 + z}{2}$, with $\|\varphi\|_\infty = 1$,
+  $\varphi(z) = \frac{1 + z}{2}$, with $\|\varphi\|_\infty = 1$, non-compactness of $C_\varphi$,
   $1 \in \partial(\varphi(\mathbb{D}))$, and
   $\text{newNormEstimate}(\varphi) = \text{classicalNormEstimate}(\varphi) = \sqrt{3}$.
-- **Remark 5.6 (`\label{rem: not best}`, `bddCO.tex:842-864`)**: general lower bound
+- **Remark 5.6 (`bddCO.tex:842-864`)**: general lower bound
   $(1 - |\varphi(0)|^2)^{-1/2} \le \|C_\varphi\|$, exact norm $\|C_\varphi\| = 1$ when
   $\varphi(0) = 0$, attainment $\|C_c\| = \text{newNormEstimate}(c) = (1 - |c|^2)^{-1/2}$ for
-  constant self-maps, and the strict gap
-  $\sqrt{6 / (3 + \sqrt{5})} < \frac{6\sqrt{2}}{7} < \sqrt{2}$ for Example 5.3.
-- **Section 6 (`\label{prop: Schartz}`, `bddCO.tex:870-907`)**: maximum-modulus characterization
+  constant self-maps, Nordgren's inner-function attainment
+  $\|C_\varphi\| = \text{newNormEstimate}(\varphi) = \text{classicalNormEstimate}(\varphi)$, and
+  Cowen–MacCluer Theorem 9.4 exact norm $\|C_\varphi\| = \sqrt{6 / (3 + \sqrt{5})}$ with the
+  strict gap $\|C_\varphi\| < \frac{6\sqrt{2}}{7} < \sqrt{2}$ for Example 5.3.
+- **Section 6 (Proposition 6.1, `bddCO.tex:870-907`)**: maximum-modulus characterization
   of $\|\varphi(0)\| < \|\varphi\|_\infty$, Proposition 6.1 comparing the classical Littlewood
   estimate with H. Schwartz's 1969 thesis estimate, and the full inequality chain
   $\|C_\varphi\| \le \text{newNormEstimate}(\varphi) < \text{classicalNormEstimate}(\varphi) <
@@ -55,7 +62,7 @@ Formalizes Section 5 ("Examples") and Section 6 ("H. Schwartz's estimates") of
 
 ## Source correspondence
 
-- `bddCO.tex:712-737`: Example 5.1.
+- `bddCO.tex:712-747`: Example 5.1.
 - `bddCO.tex:753-767`: Example 5.2.
 - `bddCO.tex:772-791`: Example 5.3.
 - `bddCO.tex:797-810`: Example 5.4.
@@ -101,21 +108,6 @@ theorem div_norm_eq_one_of_eq_one_fourth {w : ℂ} (hw : w = 1 / 4) :
   norm_num
 
 /-! ### Section 5.1: Example 5.1 (The Lunar Domain) -/
-
-/-- The lunar domain $\Omega = \{z \in \mathbb{D} : |z - 1| > 1/2\}$ is contained in the open
-unit disc $\mathbb{D}$ (`bddCO.tex:718`). -/
-theorem lunarDomain_subset_ball : lunarDomain ⊆ ball (0 : ℂ) 1 :=
-  fun _ hz ↦ (mem_lunarDomain_iff.mp hz).1
-
-/-- Every point $z \in \overline{\Omega}$ in the closure of the lunar domain satisfies
-$|z - 1| \ge 1/2$ (`bddCO.tex:733`). -/
-theorem half_le_norm_sub_one_of_mem_closure_lunarDomain
-    {z : ℂ} (hz : z ∈ closure lunarDomain) :
-    (1 / 2 : ℝ) ≤ ‖z - 1‖ := by
-  have hsub : closure lunarDomain ⊆ {w : ℂ | (1 / 2 : ℝ) ≤ ‖w - 1‖} := by
-    refine closure_minimal (fun w hw ↦ (mem_lunarDomain_iff.mp hw).2.le) ?_
-    exact isClosed_le continuous_const (continuous_id.sub continuous_const).norm
-  exact hsub hz
 
 /-- The boundary point $1 \in \partial \mathbb{D}$ does not lie in the closure of the lunar
 domain (`bddCO.tex:733`). -/
@@ -168,14 +160,6 @@ theorem neg_one_mem_closure_lunarDomain : (-1 : ℂ) ∈ closure lunarDomain := 
       linarith [min_le_left (ε / 2) (1 / 2)]
     linarith
 
-/-- Any analytic map $\varphi : \mathbb{C} \to \mathbb{C}$ mapping $\mathbb{D}$ into
-`lunarDomain` is an analytic self-map of $\mathbb{D}$ (`bddCO.tex:721`). -/
-theorem isDiscSelfMap_of_mapsTo_lunarDomain
-    {φ : ℂ → ℂ} (hφ_diff : DifferentiableOn ℂ φ (ball (0 : ℂ) 1))
-    (hφ_lunar : MapsTo φ (ball (0 : ℂ) 1) lunarDomain) :
-    IsDiscSelfMap φ :=
-  isDiscSelfMap_iff.mpr ⟨hφ_diff, hφ_lunar.mono_right lunarDomain_subset_ball⟩
-
 /-- For any map $\varphi$ sending $\mathbb{D}$ into `lunarDomain`,
 $1 \notin \overline{\varphi(\mathbb{D})}$ (`bddCO.tex:733`). -/
 theorem one_notMem_closure_image_of_mapsTo_lunarDomain
@@ -183,7 +167,7 @@ theorem one_notMem_closure_image_of_mapsTo_lunarDomain
     (1 : ℂ) ∉ closure (φ '' ball (0 : ℂ) 1) :=
   fun hmem ↦ one_notMem_closure_lunarDomain (closure_mono hφ_lunar.image_subset hmem)
 
-/-- Example 5.1 (`\label{eg}`, `bddCO.tex:712-737`): if $\varphi$ is analytic on $\mathbb{D}$,
+/-- Example 5.1 (`bddCO.tex:712-737`): if $\varphi$ is analytic on $\mathbb{D}$,
 maps $\mathbb{D}$ into `lunarDomain`, and satisfies $\varphi(0) = 1/4$, then
 $$\left\|\frac{\sqrt{1 - |\varphi(0)|^2}}{1 - \overline{\varphi(0)}\varphi}\right\|_\infty
   < \sqrt{\frac{1 + |\varphi(0)|}{1 - |\varphi(0)|}}.$$ -/
@@ -258,35 +242,56 @@ theorem mapsTo_lunarWitnessMap_lunarDomain :
     rw [hnorm34, norm_mul, hnorm8] at htri
     linarith
 
-/-- Concrete non-vacuity instance of Example 5.1 for `lunarWitnessMap`. -/
+/-- Concrete non-vacuity instance of Example 5.1 for `lunarWitnessMap` (note that this auxiliary
+affine map has $\|\varphi\|_\infty = 3/8 < 1$, unlike the Riemann map `example_5_1_riemannMap`). -/
 theorem newNormEstimate_lunarWitnessMap_lt_classicalNormEstimate :
     newNormEstimate lunarWitnessMap < classicalNormEstimate lunarWitnessMap :=
   newNormEstimate_lt_classicalNormEstimate_of_mapsTo_lunarDomain
     differentiableOn_lunarWitnessMap mapsTo_lunarWitnessMap_lunarDomain lunarWitnessMap_zero
 
-/-! ### Section 5.2 & 5.4: Examples 5.2 and 5.4 (The Inscribed Square Domain) -/
+/-- Exact supremum norm of the auxiliary affine witness `lunarWitnessMap`:
+`discSupNorm lunarWitnessMap = 3 / 8`. -/
+theorem discSupNorm_lunarWitnessMap : discSupNorm lunarWitnessMap = 3 / 8 := by
+  have hfun : lunarWitnessMap = monomialPlusConst 1 (1 / 8) (1 / 4) := by
+    ext z
+    simp [lunarWitnessMap_def, monomialPlusConst_apply]
+    ring
+  rw [hfun, discSupNorm_monomialPlusConst Nat.zero_lt_one]
+  have h8 : ‖(1 / 8 : ℂ)‖ = 1 / 8 := by norm_num
+  have h4 : ‖(1 / 4 : ℂ)‖ = 1 / 4 := by norm_num
+  rw [h8, h4]
+  norm_num
 
-/-- The inscribed square domain
-$\Omega = \{z \in \mathbb{C} : |\mathrm{Re} z| < 1/\sqrt{2},\,
-|\mathrm{Im} z| < 1/\sqrt{2}\}$ is contained in the open unit disc $\mathbb{D}$
-(`bddCO.tex:754`). -/
-theorem inscribedSquareDomain_subset_ball : inscribedSquareDomain ⊆ ball (0 : ℂ) 1 := by
-  intro z hz
-  rw [mem_inscribedSquareDomain_iff] at hz
-  rw [mem_ball_zero_iff]
-  rcases hz with ⟨hz_re, hz_im⟩
-  have hre : z.re ^ 2 < 1 / 2 := by
-    have h1 : |z.re| ^ 2 < (1 / Real.sqrt 2) ^ 2 := by gcongr
-    rw [sq_abs, div_pow, one_pow, Real.sq_sqrt (by norm_num)] at h1
-    exact h1
-  have him : z.im ^ 2 < 1 / 2 := by
-    have h1 : |z.im| ^ 2 < (1 / Real.sqrt 2) ^ 2 := by gcongr
-    rw [sq_abs, div_pow, one_pow, Real.sq_sqrt (by norm_num)] at h1
-    exact h1
-  have hsq : ‖z‖ ^ 2 < 1 := by
-    rw [Complex.sq_norm, Complex.normSq_apply]
-    linarith
-  nlinarith [norm_nonneg z]
+/-- Unconditional **Example 5.1 (`bddCO.tex:712-747`)**: there exists a
+biholomorphic map $\varphi : \mathbb{D} \to \Omega$ onto `lunarDomain` with $\varphi(0) = 1/4$ such
+that $\overline{\varphi(\mathbb{D})} = \overline{\Omega}$, $\|\varphi\|_\infty = 1$, $\varphi$ is
+not an inner function, $|\varphi(e^{it})| = 1$ on a subset of $\mathbb{T}$ of positive Lebesgue
+measure, $C_\varphi$ is non-compact on $H^2(\mathbb{D})$, and
+$\text{newNormEstimate}(\varphi) < \text{classicalNormEstimate}(\varphi)$. -/
+theorem example_5_1_riemannMap :
+    ∃ φ : ℂ → ℂ, ∃ hφ : IsDiscSelfMap φ,
+      BijOn φ (ball (0 : ℂ) 1) lunarDomain ∧
+      DifferentiableOn ℂ (Function.invFunOn φ (ball (0 : ℂ) 1)) lunarDomain ∧
+      φ 0 = 1 / 4 ∧
+      closure (φ '' ball (0 : ℂ) 1) = closure lunarDomain ∧
+      discSupNorm φ = 1 ∧
+      ¬ Complex.IsInnerFunction φ ∧
+      0 < Complex.unitCircleMeasure {ξ : ℂ | ‖Complex.innerRadialMap φ ξ‖ = 1} ∧
+      ¬ IsCompactOperator (discCompositionOp φ hφ) ∧
+      newNormEstimate φ < classicalNormEstimate φ := by
+  obtain ⟨φ, hφ_diff, hφ_bij, hinv_diff, hφ0⟩ :=
+    exists_riemannMap_lunarDomain one_fourth_mem_lunarDomain
+  let hφ : IsDiscSelfMap φ := isDiscSelfMap_of_mapsTo_lunarDomain hφ_diff hφ_bij.mapsTo
+  have hclos : closure (φ '' ball (0 : ℂ) 1) = closure lunarDomain := by
+    rw [hφ_bij.image_eq]
+  refine ⟨φ, hφ, hφ_bij, hinv_diff, hφ0, hclos,
+    discSupNorm_eq_one_of_closure_image_eq_closure_lunarDomain hφ_diff hφ_bij.mapsTo hclos,
+    not_isInnerFunction_of_bijOn_lunarDomain hφ_bij,
+    unitCircleMeasure_norm_innerRadialMap_eq_one_pos_of_bijOn_lunarDomain hφ_diff hφ_bij,
+    not_isCompactOperator_discCompositionOp_of_bijOn_lunarDomain hφ_diff hφ_bij,
+    newNormEstimate_lt_classicalNormEstimate_of_mapsTo_lunarDomain hφ_diff hφ_bij.mapsTo hφ0⟩
+
+/-! ### Section 5.2 & 5.4: Examples 5.2 and 5.4 (The Inscribed Square Domain) -/
 
 /-- The closure of `inscribedSquareDomain` is the closed square
 $\{z \in \mathbb{C} : |\mathrm{Re} z| \le 1/\sqrt{2},\,
@@ -430,14 +435,6 @@ theorem inscribedSquareVertex_mem_frontier_closure :
       norm_inscribedSquareVertex, mul_one]
   linarith
 
-/-- Any analytic map $\varphi : \mathbb{C} \to \mathbb{C}$ mapping $\mathbb{D}$ into
-`inscribedSquareDomain` is an analytic self-map of $\mathbb{D}$ (`bddCO.tex:755`). -/
-theorem isDiscSelfMap_of_mapsTo_inscribedSquareDomain
-    {φ : ℂ → ℂ} (hφ_diff : DifferentiableOn ℂ φ (ball (0 : ℂ) 1))
-    (hφ_sq : MapsTo φ (ball (0 : ℂ) 1) inscribedSquareDomain) :
-    IsDiscSelfMap φ :=
-  isDiscSelfMap_iff.mpr ⟨hφ_diff, hφ_sq.mono_right inscribedSquareDomain_subset_ball⟩
-
 /-- For any map $\varphi$ sending $\mathbb{D}$ into `inscribedSquareDomain`,
 $1 \notin \overline{\varphi(\mathbb{D})}$ (`bddCO.tex:761`). -/
 theorem one_notMem_closure_image_of_mapsTo_inscribedSquareDomain
@@ -445,7 +442,7 @@ theorem one_notMem_closure_image_of_mapsTo_inscribedSquareDomain
     (1 : ℂ) ∉ closure (φ '' ball (0 : ℂ) 1) :=
   fun hmem ↦ one_notMem_closure_inscribedSquareDomain (closure_mono hφ_sq.image_subset hmem)
 
-/-- Example 5.2 (`\label{examp: 1 and i}`, `bddCO.tex:753-767`): if $\varphi$ is analytic on
+/-- Example 5.2 (`bddCO.tex:753-767`): if $\varphi$ is analytic on
 $\mathbb{D}$, maps $\mathbb{D}$ into `inscribedSquareDomain`, and satisfies
 $\varphi(0) = 1/4$, then
 $$\left\|\frac{\sqrt{1 - |\varphi(0)|^2}}{1 - \overline{\varphi(0)}\varphi}\right\|_\infty
@@ -502,6 +499,32 @@ theorem mapsTo_lunarWitnessMap_inscribedSquareDomain :
   exact ⟨(Complex.abs_re_le_norm _).trans_lt (hw_lt.trans hhalf_lt),
     (Complex.abs_im_le_norm _).trans_lt (hw_lt.trans hhalf_lt)⟩
 
+/-- Unconditional **Example 5.2 (`bddCO.tex:753-767`)**: there exists a
+biholomorphic map $\varphi : \mathbb{D} \to \Omega$ onto `inscribedSquareDomain` with
+$\varphi(0) = 1/4$ such that $\overline{\varphi(\mathbb{D})} = \overline{\Omega}$,
+$\|\varphi\|_\infty = 1$, $C_\varphi$ is compact on $H^2(\mathbb{D})$, and
+$\text{newNormEstimate}(\varphi) < \text{classicalNormEstimate}(\varphi)$. -/
+theorem example_5_2_riemannMap :
+    ∃ φ : ℂ → ℂ, ∃ hφ : IsDiscSelfMap φ,
+      BijOn φ (ball (0 : ℂ) 1) inscribedSquareDomain ∧
+      DifferentiableOn ℂ (Function.invFunOn φ (ball (0 : ℂ) 1)) inscribedSquareDomain ∧
+      φ 0 = 1 / 4 ∧
+      closure (φ '' ball (0 : ℂ) 1) = closure inscribedSquareDomain ∧
+      discSupNorm φ = 1 ∧
+      IsCompactOperator (discCompositionOp φ hφ) ∧
+      newNormEstimate φ < classicalNormEstimate φ := by
+  obtain ⟨φ, hφ_diff, hφ_bij, hinv_diff, hφ0⟩ :=
+    exists_riemannMap_inscribedSquareDomain one_fourth_mem_inscribedSquareDomain
+  let hφ : IsDiscSelfMap φ := isDiscSelfMap_of_mapsTo_inscribedSquareDomain hφ_diff hφ_bij.mapsTo
+  have hclos : closure (φ '' ball (0 : ℂ) 1) = closure inscribedSquareDomain := by
+    rw [hφ_bij.image_eq]
+  exact ⟨φ, hφ, hφ_bij, hinv_diff, hφ0, hclos,
+    discSupNorm_eq_one_of_closure_image_eq_closure_inscribedSquareDomain hφ_diff hφ_bij.mapsTo
+      hclos,
+    isCompactOperator_discCompositionOp_of_mapsTo_inscribedSquareDomain hφ_diff hφ_bij.mapsTo,
+    newNormEstimate_lt_classicalNormEstimate_of_mapsTo_inscribedSquareDomain hφ_diff hφ_bij.mapsTo
+      hφ0⟩
+
 /-- For $w = \frac{1 + i}{4}$, the unit direction $w / \|w\|$ equals the vertex
 $\frac{1 + i}{\sqrt{2}}$ (`bddCO.tex:800, 804`). -/
 theorem div_norm_eq_inscribedSquareVertex_of_eq_one_add_I_div_four
@@ -538,6 +561,32 @@ theorem newNormEstimate_eq_classicalNormEstimate_of_mapsTo_inscribedSquareDomain
   rw [hclos, div_norm_eq_inscribedSquareVertex_of_eq_one_add_I_div_four hφ0]
   exact inscribedSquareVertex_mem_frontier_closure
 
+/-- Unconditional **Example 5.4 (`bddCO.tex:797-810`)**: there exists a biholomorphic map
+$\varphi : \mathbb{D} \to \Omega$ onto `inscribedSquareDomain` with
+$\varphi(0) = \frac{1 + i}{4}$ such that $\overline{\varphi(\mathbb{D})} = \overline{\Omega}$,
+$\|\varphi\|_\infty = 1$, $C_\varphi$ is compact on $H^2(\mathbb{D})$, and
+$\text{newNormEstimate}(\varphi) = \text{classicalNormEstimate}(\varphi)$. -/
+theorem example_5_4_riemannMap :
+    ∃ φ : ℂ → ℂ, ∃ hφ : IsDiscSelfMap φ,
+      BijOn φ (ball (0 : ℂ) 1) inscribedSquareDomain ∧
+      DifferentiableOn ℂ (Function.invFunOn φ (ball (0 : ℂ) 1)) inscribedSquareDomain ∧
+      φ 0 = (1 + Complex.I) / 4 ∧
+      closure (φ '' ball (0 : ℂ) 1) = closure inscribedSquareDomain ∧
+      discSupNorm φ = 1 ∧
+      IsCompactOperator (discCompositionOp φ hφ) ∧
+      newNormEstimate φ = classicalNormEstimate φ := by
+  obtain ⟨φ, hφ_diff, hφ_bij, hinv_diff, hφ0⟩ :=
+    exists_riemannMap_inscribedSquareDomain one_add_I_div_four_mem_inscribedSquareDomain
+  let hφ : IsDiscSelfMap φ := isDiscSelfMap_of_mapsTo_inscribedSquareDomain hφ_diff hφ_bij.mapsTo
+  have hclos : closure (φ '' ball (0 : ℂ) 1) = closure inscribedSquareDomain := by
+    rw [hφ_bij.image_eq]
+  exact ⟨φ, hφ, hφ_bij, hinv_diff, hφ0, hclos,
+    discSupNorm_eq_one_of_closure_image_eq_closure_inscribedSquareDomain hφ_diff hφ_bij.mapsTo
+      hclos,
+    isCompactOperator_discCompositionOp_of_mapsTo_inscribedSquareDomain hφ_diff hφ_bij.mapsTo,
+    newNormEstimate_eq_classicalNormEstimate_of_mapsTo_inscribedSquareDomain_diag hφ_diff
+      hφ_bij.mapsTo hclos hφ0⟩
+
 /-! ### Section 5.3 & 5.5: Examples 5.3 and 5.5 (Deddens's Affine Self-Maps) -/
 
 /-- Deddens's symbol $\varphi(z) = \frac{1}{3}(1 + z)$ of Example 5.3 agrees with
@@ -555,12 +604,6 @@ theorem deddensThirdMap_zero : deddensThirdMap 0 = 1 / 3 := by
 
 private theorem norm_one_third_complex : ‖(1 / 3 : ℂ)‖ = 1 / 3 := by
   rw [norm_div, norm_one, Complex.norm_ofNat]
-
-/-- `deddensThirdMap` is an analytic self-map of $\mathbb{D}$ (`bddCO.tex:777`). -/
-theorem isDiscSelfMap_deddensThirdMap : IsDiscSelfMap deddensThirdMap := by
-  rw [deddensThirdMap_eq_monomialPlusConst,
-    isDiscSelfMap_monomialPlusConst_iff Nat.zero_lt_one, norm_one_third_complex]
-  norm_num
 
 /-- Supremum norm of `deddensThirdMap` on $\mathbb{D}$:
 $\|\varphi\|_\infty = 2/3$ (`bddCO.tex:777`). -/
@@ -645,12 +688,6 @@ theorem deddensHalfMap_zero : deddensHalfMap 0 = 1 / 2 := by
 
 private theorem norm_one_half_complex : ‖(1 / 2 : ℂ)‖ = 1 / 2 := by
   rw [norm_div, norm_one, Complex.norm_ofNat]
-
-/-- `deddensHalfMap` is an analytic self-map of $\mathbb{D}$ (`bddCO.tex:816`). -/
-theorem isDiscSelfMap_deddensHalfMap : IsDiscSelfMap deddensHalfMap := by
-  rw [deddensHalfMap_eq_monomialPlusConst,
-    isDiscSelfMap_monomialPlusConst_iff Nat.zero_lt_one, norm_one_half_complex]
-  norm_num
 
 /-- Supremum norm of `deddensHalfMap` on $\mathbb{D}$:
 $\|\varphi\|_\infty = 1$ (`bddCO.tex:818`). -/
@@ -750,7 +787,7 @@ theorem isDiscSelfMap_const {c : ℂ} (hc : ‖c‖ < 1) :
     IsDiscSelfMap (fun _ : ℂ ↦ c) :=
   isDiscSelfMap_iff.mpr ⟨differentiableOn_const c, fun _ _ ↦ mem_ball_zero_iff.mpr hc⟩
 
-/-- Remark 5.6 (`\label{rem: not best}`, `bddCO.tex:851-854`): for a constant self-map
+/-- Remark 5.6 (`bddCO.tex:851-854`): for a constant self-map
 $\varphi(z) = c$ with $\|c\| < 1$, the new norm estimate equals
 $(1 - \|c\|^2)^{-1/2}$. -/
 theorem newNormEstimate_const_eq {c : ℂ} (hc : ‖c‖ < 1) :
@@ -775,7 +812,7 @@ theorem newNormEstimate_const_eq {c : ℂ} (hc : ‖c‖ < 1) :
         mul_div_mul_left 1 (Real.sqrt (1 - ‖c‖ ^ 2)) (Real.sqrt_pos.mpr hpos).ne'
     _ = (Real.sqrt (1 - ‖c‖ ^ 2))⁻¹ := one_div _
 
-/-- Remark 5.6 (`\label{rem: not best}`, `bddCO.tex:851-854`): for a constant self-map
+/-- Remark 5.6 (`bddCO.tex:851-854`): for a constant self-map
 $\varphi(z) = c$ with $\|c\| < 1$, the operator norm $\|C_\varphi\|$ attains the lower bound
 $(1 - \|c\|^2)^{-1/2}$ and coincides with the new norm estimate. -/
 theorem norm_discCompositionOp_const_eq {c : ℂ} (hc : ‖c‖ < 1) :
@@ -828,6 +865,42 @@ theorem sqrt_six_div_three_add_sqrt_five_lt_sqrt_five :
     six_mul_sqrt_two_div_seven_lt_sqrt_two).trans
     (Real.sqrt_lt_sqrt (by norm_num) (by norm_num))
 
+/-- Remark 5.6 (`bddCO.tex:847-850`): for any inner function $\varphi$
+on $\mathbb{D}$, Nordgren's attainment theorem yields the three-way equality
+$$\|C_\varphi\| =
+  \left\|\frac{\sqrt{1 - |\varphi(0)|^2}}{1 - \overline{\varphi(0)}\varphi}\right\|_\infty =
+  \sqrt{\frac{1 + |\varphi(0)|}{1 - |\varphi(0)|}}.$$ -/
+theorem norm_discCompositionOp_eq_newNormEstimate_eq_classicalNormEstimate_of_isInnerFunction
+    {φ : ℂ → ℂ} (hφ : Complex.IsInnerFunction φ) :
+    let hself : IsDiscSelfMap φ := isDiscSelfMap_iff.mpr ⟨hφ.differentiableOn, hφ.mapsTo⟩
+    ‖discCompositionOp φ hself‖ = newNormEstimate φ ∧
+      newNormEstimate φ = classicalNormEstimate φ := by
+  intro hself
+  have h1 : ‖discCompositionOp φ hself‖ ≤ newNormEstimate φ :=
+    norm_discCompositionOp_le_newNormEstimate hself
+  have h2 : newNormEstimate φ ≤ classicalNormEstimate φ :=
+    hself.newNormEstimate_le_classicalNormEstimate
+  have h3 : ‖discCompositionOp φ hself‖ = classicalNormEstimate φ :=
+    norm_discCompositionOp_eq_classicalNormEstimate_of_isInnerFunction hφ
+  exact ⟨by linarith, by linarith⟩
+
+/-- Remark 5.6 strict gap (`bddCO.tex:855-863`): combining
+Cowen–MacCluer Theorem 9.4 (`norm_discCompositionOp_deddensThirdMap`) with the numerical bound,
+the exact operator norm $\|C_\varphi\|$ for `deddensThirdMap z = (1 + z) / 3` is strictly smaller
+than `newNormEstimate deddensThirdMap`. -/
+theorem norm_discCompositionOp_deddensThirdMap_lt_newNormEstimate :
+    ‖discCompositionOp deddensThirdMap isDiscSelfMap_deddensThirdMap‖ <
+      newNormEstimate deddensThirdMap := by
+  rw [norm_discCompositionOp_deddensThirdMap]
+  exact sqrt_six_div_three_add_sqrt_five_lt_newNormEstimate_deddensThirdMap
+
+/-- Remark 5.6 strict inequality against the classical estimate for `deddensThirdMap`. -/
+theorem norm_discCompositionOp_deddensThirdMap_lt_classicalNormEstimate :
+    ‖discCompositionOp deddensThirdMap isDiscSelfMap_deddensThirdMap‖ <
+      classicalNormEstimate deddensThirdMap :=
+  norm_discCompositionOp_deddensThirdMap_lt_newNormEstimate.trans
+    newNormEstimate_deddensThirdMap_lt_classicalNormEstimate
+
 /-! ### Section 6: H. Schwartz's Estimates -/
 
 /-- Maximum-modulus characterization of $\|\varphi(0)\| < \|\varphi\|_\infty$ for an analytic
@@ -869,7 +942,7 @@ private theorem schwartzRatio_sub_classicalRatio
   field_simp [h1, h2]
   ring
 
-/-- Proposition 6.1 (`\label{prop: Schartz}`, `bddCO.tex:879-895`): for an analytic self-map
+/-- Proposition 6.1 (`bddCO.tex:879-895`): for an analytic self-map
 $\varphi$ of $\mathbb{D}$ with $\varphi(0) \ne 0$, $\|\varphi(0)\| < \|\varphi\|_\infty$, and
 $\|\varphi\|_\infty < 1$,
 $$\frac{1 + |\varphi(0)|}{1 - |\varphi(0)|} <
@@ -900,7 +973,7 @@ theorem classicalNormEstimate_le_schwartzNormEstimate
   have hden2 : 0 < 1 - ‖φ 0‖ := hφ.one_sub_norm_zero_pos
   positivity
 
-/-- Square-root form of Proposition 6.1 (`\label{prop: Schartz}`, `bddCO.tex:879-901`): for an
+/-- Square-root form of Proposition 6.1 (`bddCO.tex:879-901`): for an
 analytic self-map $\varphi$ of $\mathbb{D}$ with $\varphi(0) \ne 0$,
 $\|\varphi(0)\| < \|\varphi\|_\infty$, and $\|\varphi\|_\infty < 1$,
 $$\sqrt{\frac{1 + |\varphi(0)|}{1 - |\varphi(0)|}} <
@@ -964,5 +1037,42 @@ theorem norm_discCompositionOp_lt_classical_lt_schwartz
   ⟨norm_discCompositionOp_le_newNormEstimate hφ,
     newNormEstimate_lt_classicalNormEstimate_of_discSupNorm_lt_one hφ hφ0 hsup,
     classicalNormEstimate_lt_schwartzNormEstimate_of_discSupNorm_lt_one hφ hφ0 hnonconst hsup⟩
+
+/-- Concrete evaluation of H. Schwartz's ratio on `deddensThirdMap`:
+`schwartzRatio deddensThirdMap = 3`. -/
+theorem schwartzRatio_deddensThirdMap : schwartzRatio deddensThirdMap = 3 := by
+  rw [schwartzRatio_def, discSupNorm_deddensThirdMap, deddensThirdMap_zero, norm_one_third_complex]
+  norm_num
+
+/-- Concrete nonzero evaluation of H. Schwartz's estimate on `deddensThirdMap`:
+`schwartzNormEstimate deddensThirdMap = √3`. -/
+theorem schwartzNormEstimate_deddensThirdMap :
+    schwartzNormEstimate deddensThirdMap = Real.sqrt 3 := by
+  rw [schwartzNormEstimate_def, schwartzRatio_deddensThirdMap]
+
+/-- Concrete non-vacuity and non-collapse witness instantiating Proposition 6.1 and the four-term
+chain `norm_discCompositionOp_lt_classical_lt_schwartz` on `deddensThirdMap`, together with exact
+nonzero closed-form evaluations `6√2 / 7 < √2 < √3`. -/
+theorem norm_discCompositionOp_lt_classical_lt_schwartz_deddensThirdMap :
+    ‖discCompositionOp deddensThirdMap isDiscSelfMap_deddensThirdMap‖ ≤
+        newNormEstimate deddensThirdMap ∧
+      newNormEstimate deddensThirdMap < classicalNormEstimate deddensThirdMap ∧
+      classicalNormEstimate deddensThirdMap < schwartzNormEstimate deddensThirdMap ∧
+      newNormEstimate deddensThirdMap = 6 * Real.sqrt 2 / 7 ∧
+      classicalNormEstimate deddensThirdMap = Real.sqrt 2 ∧
+      schwartzNormEstimate deddensThirdMap = Real.sqrt 3 := by
+  have hφ0 : deddensThirdMap 0 ≠ 0 := by
+    rw [deddensThirdMap_zero]
+    norm_num
+  have hnonconst : ‖deddensThirdMap 0‖ < discSupNorm deddensThirdMap := by
+    rw [deddensThirdMap_zero, norm_one_third_complex, discSupNorm_deddensThirdMap]
+    norm_num
+  have hsup : discSupNorm deddensThirdMap < 1 := by
+    rw [discSupNorm_deddensThirdMap]
+    norm_num
+  obtain ⟨h1, h2, h3⟩ := norm_discCompositionOp_lt_classical_lt_schwartz
+    isDiscSelfMap_deddensThirdMap hφ0 hnonconst hsup
+  exact ⟨h1, h2, h3, newNormEstimate_deddensThirdMap, classicalNormEstimate_deddensThirdMap,
+    schwartzNormEstimate_deddensThirdMap⟩
 
 end Papers.arxiv_2509_14655

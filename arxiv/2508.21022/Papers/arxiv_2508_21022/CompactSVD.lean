@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gil Goldshlager, Jiang Hu, Lin Lin, "A
    Sketch-and-Project Analysis of Subsampled Natural Gradient Algorithms", arXiv:2508.21022
-   (v1), https://arxiv.org/abs/2508.21022v1. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2508.21022v3. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import Mathlib.LinearAlgebra.Matrix.Rank
 
 This module develops rank-`J.rank` compact singular value decompositions (`IsRankCompactSVD`) for
 real matrices `J : Matrix (Fin m) (Fin n) ℝ`, extension to full SVDs, and exact formulas for
-Moore–Penrose pseudoinverses, fractional matrix powers, and column spaces for `arXiv:2508.21022v1`
+Moore–Penrose pseudoinverses, fractional matrix powers, and column spaces for `arXiv:2508.21022v3`
 under standard Lean axioms.
 
 ## Main declarations
@@ -44,7 +44,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2508.21022v1`, Appendix C, Appendix E, and
+- `arXiv:2508.21022v3`, Appendix C, Appendix E, and
   Appendix F: compact SVD prerequisites.
 -/
 

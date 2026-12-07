@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Akira Sone, Akram Touil, Kenji Maeda, Paola
    Cappellaro, Sebastian Deffner, "No-go theorem for environment-assisted invariance in
-   non-unitary dynamics", arXiv:2503.10400 (v1), https://arxiv.org/abs/2503.10400, DOI:
+   non-unitary dynamics", arXiv:2503.10400 (v3), https://arxiv.org/abs/2503.10400, DOI:
    https://doi.org/10.1088/1367-2630/ade46f. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import TauCeti.Analysis.CStarAlgebra.CStarMatrix
 # Unitary Envariance, SVD, and Schmidt Decomposition
 
 Formalizes Section 2.1 and Appendix C (`eq:generic_pure`–`eq:unitaryform`, `app:eq:reduced`) of
-`arXiv:2503.10400v1` using standard Lean axioms: singular value decomposition and Schmidt
+`arXiv:2503.10400v3` using standard Lean axioms: singular value decomposition and Schmidt
 decomposition of bipartite pure states, orthonormal complement extension, reduced-state formulas,
 the product-state rank criterion, Paris's (2005) characterization of local envariant unitaries,
 subspace uniqueness, channel-level envariance equivalence, and a Bell-state witness.
@@ -45,7 +45,7 @@ subspace uniqueness, channel-level envariance equivalence, and a Bell-state witn
 
 ## Source correspondence
 
-Corresponds to `outputFinal.tex` (`arXiv:2503.10400v1`):
+Corresponds to `outputFinal.tex` (`arXiv:2503.10400v3`):
 Section 2.1 (`\label{eq:generic_pure}`, `\label{eq:bipartite_entangle}`,
 `\label{eq:envariance_unitary_relation}`, `\label{eq:unitaryform}`) and Appendix C
 (`\label{app:eq:reduced}`).

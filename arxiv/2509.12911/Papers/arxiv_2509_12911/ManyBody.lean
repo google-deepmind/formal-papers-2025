@@ -46,7 +46,7 @@ Luijk, Stottmeister, and Wilming (`arXiv:2509.12911v1`):
   `Papers.arxiv_2509_12911.localSpinStarSubalgebra_relCommutant_eq`
 -/
 
-@[expose] public section
+public section
 
 open Filter Topology
 open scoped InnerProductSpace InnerProduct ENNReal lp ComplexOrder
@@ -105,6 +105,7 @@ theorem inner_spinBasis_spinBasis [DecidableEq Γ] (σ τ : SpinConfig Γ d) :
 if there exists a finite matrix `K : (Λ → Fin d) → (Λ → Fin d) → ℂ` such that for all
 configurations `σ, τ : SpinConfig Γ d`, `⟪|σ⟩, T |τ⟩⟫` equals `K (σ|_Λ) (τ|_Λ)` when `σ` and `τ`
 agree outside `Λ`, and `0` otherwise. -/
+@[expose]
 def HasFiniteSpinSupport (Λ : Finset Γ) (T : SpinHilbert Γ d →L[ℂ] SpinHilbert Γ d) : Prop := by
   classical
   exact ∃ K : (Λ → Fin d) → (Λ → Fin d) → ℂ,
@@ -433,7 +434,7 @@ theorem commute_of_disjoint_hasFiniteSpinSupport {Λ₁ Λ₂ : Finset Γ} (hdis
 
 /-- The unital `⋆`-subalgebra $\mathcal{A}_A \subseteq \mathcal{B}(\mathcal{H}_{\mathrm{spin}})$
 of operators with finite support contained in a subsystem $A \subseteq \Gamma$. -/
-noncomputable def localSpinStarSubalgebra [DecidableEq Γ] (A : Set Γ) :
+@[expose] noncomputable def localSpinStarSubalgebra [DecidableEq Γ] (A : Set Γ) :
     StarSubalgebra ℂ (SpinHilbert Γ d →L[ℂ] SpinHilbert Γ d) where
   carrier := {T | ∃ Λ : Finset Γ, (Λ : Set Γ) ⊆ A ∧ HasFiniteSpinSupport Γ d Λ T}
   mul_mem' := fun ⟨Λ₁, hA₁, h₁⟩ ⟨Λ₂, hA₂, h₂⟩ ↦

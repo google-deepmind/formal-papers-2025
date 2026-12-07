@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Equivalence of Classical and Weak Solutions
 
 This module formalizes the solution-equivalence results of Section 3 of Kimura and Miyata
-(`arXiv:2506.08017v2`): continuity of the gain and loss operators under `(C1)` and `(C3)`, the
+(`arXiv:2506.08017v1`): continuity of the gain and loss operators under `(C1)` and `(C3)`, the
 forward implication from classical to weak solutions (Proposition 3.4), explicit counterexamples
 showing the necessity of `(C1)` and `(C3)` for the reverse implication, and the sharp equivalence
 under `(C1)` and `(C3)`. (See `MassFlux.lean` for the ELMP weak-solution equivalence,

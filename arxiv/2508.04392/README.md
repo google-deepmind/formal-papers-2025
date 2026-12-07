@@ -1,6 +1,8 @@
 # Explicit Construction of Approximate Kolmogorov Superpositions with $C^2$ Smoothness
 
-Lean 4 formalization of **Explicit Construction of Approximate Kolmogorov Superpositions with C2 Smoothness** (`arXiv:2508.04392` / `arXiv:2508.04392v1`) by Lunji Song, Zilan Cheng, Juan Diego Toscano, and Li-Lian Wang.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Explicit Construction of Approximate Kolmogorov Superpositions with C2 Smoothness** (`arXiv:2508.04392` / `arXiv:2508.04392v2`) by Lunji Song, Zilan Cheng, Juan Diego Toscano, and Li-Lian Wang.
 
 ## Scope & Foundations
 
@@ -34,14 +36,14 @@ Empirical surface plots and floating-point timing/error tables (Table 1 and the 
 - **Title**: *Explicit Construction of Approximate Kolmogorov Superpositions with C2 Smoothness*
 - **Author(s)**: Lunji Song, Zilan Cheng, Juan Diego Toscano, Li-Lian Wang
 - **Copyright**: Copyright © 2026 Lunji Song, Zilan Cheng, Juan Diego Toscano, Li-Lian Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.04392 (`arXiv:2508.04392` / `arXiv:2508.04392v1`); arXiv math.NA (2026)
+- **Source**: https://arxiv.org/abs/2508.04392 (`arXiv:2508.04392` / `arXiv:2508.04392v2`); arXiv math.NA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Formalization Notes
 
-Notes on boundary-hypercube and row-major transition hypotheses in *Explicit Construction of Approximate Kolmogorov Superpositions with C2 Smoothness* (`arXiv:2508.04392` / `arXiv:2508.04392v1`). Every item below is accompanied by a compiling genuine-carrier counterexample in `Papers/arxiv_2508_04392/ErrataCounterexamples.lean` satisfying all standing assumptions of the paper, together with the sharp repaired theorem in `Papers/arxiv_2508_04392/`.
+Notes on boundary-hypercube and row-major transition hypotheses in *Explicit Construction of Approximate Kolmogorov Superpositions with C2 Smoothness* (`arXiv:2508.04392` / `arXiv:2508.04392v2`). Every item below is accompanied by a compiling genuine-carrier counterexample in `Papers/arxiv_2508_04392/ErrataCounterexamples.lean` satisfying all standing assumptions of the paper, together with the sharp repaired theorem in `Papers/arxiv_2508_04392/`.
 
 1. **Boundary-level endpoint corners in $\boldsymbol{E}_q$ (Eq. (3.12) and Lemma 3.1)**:
    - *Source statement*: Displays $\boldsymbol{E}_q$ over all indices $\boldsymbol{j} \in \{-1, \dots, N - 1\}^d$ and states that $\boldsymbol{E}_q$ is strictly increasing for $1 \le q \le N$ under Eq. (3.13) (while the proof notes removing the degenerate boundary rows when $q = 1, N$).

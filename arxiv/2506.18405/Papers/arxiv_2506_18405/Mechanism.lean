@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: V. Arvind Rameshwar, Anshoo Tandon,
-   "$(\ell,δ)$-Diversity: Linkage-Robustness via a Composition Theorem", arXiv:2506.18405 (v1),
+   "$(\ell,δ)$-Diversity: Linkage-Robustness via a Composition Theorem", arXiv:2506.18405 (v2),
    https://arxiv.org/abs/2506.18405. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Central-Agency Generalization Mechanism for $(\ell,\delta)$-Diversity
 
 This module formalizes the central-agency generalization mechanism for achieving approximate
-$(\ell,\delta)$-diversity under i.i.d. sampling in `arXiv:2506.18405v1`, together with the
+$(\ell,\delta)$-diversity under i.i.d. sampling in `arXiv:2506.18405v2`, together with the
 uniform-marginal equivalence-class bound identity and the exact-level $\ell$-diversity
 counterexample. All results are proved under standard Lean axioms.
 
@@ -44,7 +44,7 @@ counterexample. All results are proved under standard Lean axioms.
 
 * `approx-anon.tex` (`sec:approx`, `lem:constraint`, `alg:l-delta-div`, `lem:help-hp-l-div`,
   Remark 1 at lines 123–125, `eq:l-div-1`, `lem:hp-l-div`, Remark 2 at lines 192–195, and
-  `sec:numerics`) in `arXiv:2506.18405v1`.
+  `sec:numerics`) in `arXiv:2506.18405v2`.
 -/
 
 public section

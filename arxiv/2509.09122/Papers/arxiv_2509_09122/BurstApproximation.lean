@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuntao Lu, Yunxin Zhang, "Approximation
    Error of the Burst Approximation for a Stochastic Gene Expression Model", arXiv:2509.09122
-   (v1), https://arxiv.org/abs/2509.09122. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2509.09122. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecificLimits.Normed
 
 Formalization of Section 4 (`\label{sec7}`, Eq. `\eqref{accuracy}`) and Appendix D of Yuntao Lu
 and Yunxin Zhang, *Approximation Error of the Burst Approximation for a Stochastic Gene Expression
-Model* (`arXiv:2509.09122v1`), proved under standard Lean axioms:
+Model* (`arXiv:2509.09122v3`), proved under standard Lean axioms:
 
 1. **Resolvent identities and unconditional error bounds
    (`inv_smul_one_sub_generator_sub_inv_smul_one`,
@@ -47,7 +47,7 @@ Model* (`arXiv:2509.09122v1`), proved under standard Lean axioms:
 
 ## Formalization notes
 
-* `main.tex` (`arXiv:2509.09122v1`, lines 459–460, Appendix D):
+* `main.tex` (`arXiv:2509.09122v3`, lines 459–460, Appendix D):
   the intermediate estimate for `‖(u I - D)⁻¹ - u⁻¹ I‖_∞` omits a factor of `u⁻¹` when
   simplifying `I - u⁻¹ (u I - D) = u⁻¹ D`, printing `≤ u⁻¹ ‖D‖_∞` instead of `≤ u⁻² ‖D‖_∞`
   (`appendixD_resolvent_diff_printed_bound_counterexample`; see

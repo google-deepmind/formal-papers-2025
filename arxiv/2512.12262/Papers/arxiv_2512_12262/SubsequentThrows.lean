@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Francesco Camellini, Wissam Ghantous,
    Andrea M. Lanocita, Layna E. Mangiapanello, Steven J. Miller, Garrett Tresch, Elif Z.
    Yildirim, "On a Roll Again: Analysis of a Dice Removal Game", arXiv:2512.12262,
-   https://arxiv.org/abs/2512.12262v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2512.12262v3. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ import TauCeti.Probability.Distributions.Geometric.Basic
 
 This module formalizes Section 3 ("Subsequent Throws") of Camellini, Ghantous, Lanocita,
 Mangiapanello, Miller, Tresch, and Yildirim, *On a Roll Again: Analysis of a Dice Removal Game*
-(`arXiv:2512.12262v1`). All proofs are carried out in Lean with standard axioms.
+(`arXiv:2512.12262v3`). All proofs are carried out in Lean with standard axioms.
 
 Modeling each `s`-faced die individually, the elimination turn `Z i` of die `i` follows the
 shifted geometric distribution `Geom(1 / s)` on `{1, 2, ...}`, which we formalize as
@@ -82,7 +82,7 @@ value, second moment, and variance, connecting directly to `nonRecExpectedValueF
 ## Formalization Notes
 
 * In Proposition 3.1, Equation (3.1) (`\label{NonRecDistrib}`,
-  `arXiv:2512.12262v1`), the statement assumes $s \ge n > 0$ and writes the probability mass
+  `arXiv:2512.12262v3`), the statement assumes $s \ge n > 0$ and writes the probability mass
   $\mathbb{P}(Y_n^s = y)$ with the factor $(1 / q^k - 1)$ where $q = 1 - 1/s$. At the boundary
   case $s = n = 1$, every assumption of Proposition 3.1 holds, yet $q = 0$, so the denominator
   $q^k = 0$ vanishes and Lean's totalized expression gives $0$ at $y = 1$ whereas the true mass

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gianira N. Alfarano, Sebastian Degen, "The
-   polytope of all $q$-rank functions", arXiv:2505.08018 (v1), https://arxiv.org/abs/2505.08018v1.
+   polytope of all $q$-rank functions", arXiv:2505.08018 (v2), https://arxiv.org/abs/2505.08018v2.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 # Small-Parameter Examples and Faces of $\mathcal{P}_q^n$ and $\bar{\mathcal{P}}_q^n$
 
 Formalization of Examples 3.3, 3.6, and 3.7 of Gianira N. Alfarano and Sebastian Degen,
-*The polytope of all $q$-rank functions* (`arXiv:2505.08018v1`).
+*The polytope of all $q$-rank functions* (`arXiv:2505.08018v2`).
 
 ## Main declarations
 

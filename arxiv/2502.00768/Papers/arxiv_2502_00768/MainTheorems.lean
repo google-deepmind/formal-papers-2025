@@ -26,28 +26,28 @@ Formalization of Sections 1, 2, and 3 of `arXiv:2502.00768v3`:
 - Ingleton Hahn-Banach descent of algebraic independence (`algebraicIndependent_ep_iff_ek`): a
   family in $\mathcal{A}_K$ is algebraically independent over $E_p$ if and only if it is
   algebraically independent over $E_K$.
-- **Theorem 6** (`theo_Kolchin`): Kolchin's algebraic dependence theorem for exponential units in
+- **Theorem 3.3**: Kolchin's algebraic dependence theorem for exponential units in
   differential integral domains and its specialization to $(E_K, \mathcal{A}_K, \frac{d}{dz})$.
-- **Theorem 3** (`theo_alg_ind`): multiplicative $E_{0, K}$-power-product criterion for algebraic
+- **Theorem 2.3**: multiplicative $E_{0, K}$-power-product criterion for algebraic
   dependence of $f_1, \ldots, f_m \in \mathcal{M}\mathcal{F}(K)$ over $E_K$.
-- **Lemma 1** (`lemm_derivatives`) and **Theorem 4** (`theo_derivatives`): $f(z)/f^{(r)}(z)
+- **Lemma 3.4** and **Theorem 2.4**: $f(z)/f^{(r)}(z)
   \in E_K \setminus \{0\}$ and equivalence (`List.TFAE`) of algebraic dependence for arbitrary
   orders of derivatives over $E_K$.
-- **Theorem 1** (`theo_weak_analytic`) and **Theorem 2** (`theo_main`): the main $p$-adic
+- **Theorem 1.1** and **Theorem 1.2**: the main $p$-adic
   analyticity and algebraic-independence criteria over $E_p$ for totally ramified extensions
   $K / \mathbb{Q}_p$, together with concrete instantiations for $\mathbb{Q}_p$ and Dwork's
   exponential $E$-function $\exp(\pi_p z) \in \mathcal{M}\mathcal{F}(\mathbb{Q}_p(\pi_p))$.
 
 ## Source correspondence
 
-- `arXiv:2502.00768v3`, Theorem 1 (`theo_weak_analytic`: `memMF_weak_analytic_Ep`),
-  Theorem 2 (`theo_main`: `not_algebraicIndependent_Ep_iff_of_memMF`,
+- `arXiv:2502.00768v3`, Theorem 1.1 (`memMF_weak_analytic_Ep`),
+  Theorem 1.2 (`not_algebraicIndependent_Ep_iff_of_memMF`,
   `not_algebraicIndependent_Ep_iff_forall_iter_deriv_of_memMF`, `memMF_main_Ep`),
-  Theorem 3 (`theo_alg_ind`: `not_algebraicIndependent_EK_iff_of_memMF`,
+  Theorem 2.3 (`not_algebraicIndependent_EK_iff_of_memMF`,
   `algebraicIndependent_EK_iff_of_memMF`),
-  Theorem 4 (`theo_derivatives`: `memMF_derivatives_tfae_EK`),
-  Theorem 6 (`theo_Kolchin`: `kolchin_exponential_units`, `kolchin_amiceK_units`),
-  Lemma 1 (`lemm_derivatives`: `exists_e0k_iterate_derivative_eq_mul`,
+  Theorem 2.4 (`memMF_derivatives_tfae_EK`),
+  Theorem 3.3 (`kolchin_exponential_units`, `kolchin_amiceK_units`),
+  Lemma 3.4 (`exists_e0k_iterate_derivative_eq_mul`,
   `memMF_div_iterate_derivative_mem_EK`), and Section 2.4 (`dworkExpSeries` specialization:
   `not_algebraicIndependent_Ep_iterate_derivative_dworkExpSeries`).
 
@@ -474,7 +474,7 @@ theorem algebraicIndependent_ep_iff_ek (p : ℕ) [Fact p.Prime]
     exact hφ_ne (by simpa only [coeff_val_analyticDescend, AnalyticElement.val_zero,
       AmiceRing.coeff_zero] using congrArg (fun g : EK p K ↦ g.val.coeff n₀) hc_zero)
 
-/-! ### 3. Kolchin's theorem (`theo_Kolchin`) and Theorem 2.3 (`theo_alg_ind`) -/
+/-! ### 3. Theorem 3.3 (Kolchin's theorem) and Theorem 2.3 -/
 
 private lemma kolchin_deriv_prod_pow {C B R ι : Type*} [CommSemiring C] [Field B] [CommRing R]
     [Algebra C R] [Algebra B R] [Fintype ι] (D_R : Derivation C R R)
@@ -554,7 +554,7 @@ private lemma kolchin_not_algebraicIndependent_of_prod_zpow {B R ι : Type*} [Fi
   intro hind
   exact hP_ne (hind.eq_zero_of_aeval_eq_zero P hP_aeval)
 
-/-- **Theorem 6** (`theo_Kolchin`, `arXiv:2502.00768v3`, lines 469–475):
+/-- **Theorem 3.3** (`arXiv:2502.00768v3`, lines 469–474):
 Kolchin's algebraic dependence theorem for exponential units in a differential integral domain
 $(R, D_R)$ extending a differential field $(B, D_B)$. -/
 theorem kolchin_exponential_units {C B R : Type*} [CommSemiring C] [Field B] [CommRing R]
@@ -702,7 +702,7 @@ theorem kolchin_exponential_units {C B R : Type*} [CommSemiring C] [Field B] [Co
             dsimp only [v]; rw [map_mul, mul_assoc]
   exact (mul_right_cancel₀ (kolchin_isUnit_prod_pow f e₁).ne_zero hmul_prod).symm
 
-/-- Specialization of **Theorem 6** (`theo_Kolchin`) to $(E_K, \mathcal{A}_K, \frac{d}{dz})$ over
+/-- Specialization of **Theorem 3.3** to $(E_K, \mathcal{A}_K, \frac{d}{dz})$ over
 any finite extension $K / \mathbb{Q}_p$ (`arXiv:2502.00768v3`, line 476). -/
 theorem kolchin_amiceK_units (p : ℕ) [Fact p.Prime]
     (K : IntermediateField ℚ_[p] ℂ_[p]) [FiniteDimensional ℚ_[p] K] [CompleteSpace K]
@@ -783,7 +783,7 @@ private lemma exists_dlog_EK_of_memMF (p : ℕ) [Fact p.Prime]
       (by rw [hg_mul]; exact norm_coeff_iterate_derivative_le_one hf_bd 1)]
   congr 1; exact hg_mul.symm
 
-/-- **Theorem 3** (`theo_alg_ind`, `arXiv:2502.00768v3`, lines 324–331):
+/-- **Theorem 2.3** (`arXiv:2502.00768v3`, lines 324–329):
 over a Frobenius field $K$, series $f_1, \ldots, f_m \in \mathcal{M}\mathcal{F}(K)$ are
 algebraically dependent over $E_K$ if and only if there exists a nonzero integer tuple
 $a = (a_1, \ldots, a_m) \in \mathbb{Z}^m \setminus \{0\}$ such that
@@ -813,7 +813,7 @@ theorem not_algebraicIndependent_EK_iff_of_memMF (p : ℕ) [Fact p.Prime]
   rw [← hprod]
   exact (mem_range_e0kToPS_iff_psToAmiceK_mem_EK p K _).symm
 
-/-- Contrapositive (algebraic-independence) form of **Theorem 2.3** (`theo_alg_ind`). -/
+/-- Contrapositive (algebraic-independence) form of **Theorem 2.3**. -/
 theorem algebraicIndependent_EK_iff_of_memMF (p : ℕ) [Fact p.Prime]
     (K : IntermediateField ℚ_[p] ℂ_[p]) (hK : IsFrobeniusField p K) {m : ℕ}
     {f : Fin m → K⟦X⟧} :
@@ -835,7 +835,7 @@ theorem algebraicIndependent_EK_iff_of_memMF (p : ℕ) [Fact p.Prime]
   push Not
   exact not_algebraicIndependent_EK_iff_of_memMF p K hK hf
 
-/-! ### 4. Lemma 3.3 (`lemm_derivatives`) and Theorem 2.4 (`theo_derivatives`) -/
+/-! ### 4. Lemma 3.4 and Theorem 2.4 -/
 
 /-- For any series $f \in 1 + z \mathcal{O}_K⟦z⟧$ whose logarithmic derivative $f'(z)/f(z)$ lies
 in $E_{0, K}$, every $r$-th derivative satisfies $f^{(r)}(z) = u_r(z) f(z)$ for an open-disc
@@ -871,7 +871,7 @@ theorem exists_e0k_iterate_derivative_eq_mul (p : ℕ) [Fact p.Prime]
     (((inOneAddZInt_def K _).mp (inOneAddZInt_invOneAddZ hf)).2 ij.2)
     (norm_nonneg _) zero_le_one).trans_eq (one_mul 1)
 
-/-- **Lemma 1** (`lemm_derivatives`, `arXiv:2502.00768v3`, lines 488–496):
+/-- **Lemma 3.4** (`arXiv:2502.00768v3`, lines 488–490):
 over a Frobenius field $K$, if $f \in \mathcal{M}\mathcal{F}(K)$ satisfies $f^{(r)}(z) \ne 0$ for
 every $r \ge 0$, then for every $r \in \mathbb{N}$ the series $f^{(r)}(z)$ is a unit in
 $\mathcal{A}_K$ and $f(z) / f^{(r)}(z) \in E_K \setminus \{0\}$. -/
@@ -978,7 +978,7 @@ theorem algebraicIndependent_mul_units_iff {B R : Type*} [CommRing B] [CommRing 
     rw [← mul_assoc, ← map_mul, Units.inv_mul, map_one, one_mul]
   rwa [hfn]
 
-/-- **Theorem 4** (`theo_derivatives`, `arXiv:2502.00768v3`, lines 333–340):
+/-- **Theorem 2.4** (`arXiv:2502.00768v3`, lines 333–340):
 over a Frobenius field $K$, if $f_1, \ldots, f_m \in \mathcal{M}\mathcal{F}(K)$ satisfy
 $f_i^{(r)}(z) \ne 0$ for all $1 \le i \le m$ and all $r \ge 0$, then the following are equivalent:
 (i) $f_1, \ldots, f_m$ are algebraically dependent over $E_K$;
@@ -1053,7 +1053,7 @@ theorem memMF_derivatives_tfae_EK (p : ℕ) [Fact p.Prime]
   tfae_have 3 → 1 := fun ⟨s, hs⟩ ↦ mt (hequiv s).mpr hs
   tfae_finish
 
-/-! ### 5. Section 1 main theorems over $E_p$ (`theo_weak_analytic` and `theo_main`) and Dwork's
+/-! ### 5. Section 1 main theorems over $E_p$ (Theorems 1.1 and 1.2) and Dwork's
 exponential instantiation -/
 
 private lemma coeff_eq_zero_of_iterate_derivative_eq_zero {K : Type*} [Field K] [CharZero K]
@@ -1070,7 +1070,7 @@ private lemma coeff_eq_zero_of_iterate_derivative_eq_zero {K : Type*} [Field K] 
       show ((m : K) + 1) = ((m + 1 : ℕ) : K) by push_cast; rfl] at hm
     exact (mul_eq_zero.mp hm).resolve_right (Nat.cast_ne_zero.mpr (Nat.succ_ne_zero m))
 
-/-- **Theorem 1** (`theo_weak_analytic`, `arXiv:2502.00768v3`, lines 130–137):
+/-- **Theorem 1.1** (`arXiv:2502.00768v3`, lines 130–136):
 let $K / \mathbb{Q}_p$ be a totally ramified finite extension inside $\mathbb{C}_p$ and let
 $f(z) \in \mathcal{M}\mathcal{F}(K)$. Then:
 (i) $f(z) \in 1 + z \mathcal{O}_K⟦z⟧$;
@@ -1114,7 +1114,7 @@ theorem memMF_weak_analytic_Ep (p : ℕ) [Fact p.Prime]
   rw [hbK, map_mul, algebraMap_analyticElement_amiceRing_apply, hbK_map,
     algebraMap_analyticElement_amiceRing_apply, val_psToAmiceKUnit, map_psToAmiceK]
 
-/-- **Theorem 2(i)** (`theo_main` part (i), `arXiv:2502.00768v3`, lines 142–150):
+/-- **Theorem 1.2(i)** (`arXiv:2502.00768v3`, lines 142–151):
 for a totally ramified finite extension $K / \mathbb{Q}_p$ and
 $f_1, \ldots, f_m \in \mathcal{M}\mathcal{F}(K)$, $f_1, \ldots, f_m$ are algebraically dependent
 over $E_p$ if and only if there exists a nonzero tuple $a \in \mathbb{Z}^m \setminus \{0\}$ such
@@ -1150,7 +1150,7 @@ theorem not_algebraicIndependent_Ep_iff_of_memMF (p : ℕ) [Fact p.Prime]
     (fun i ↦ inOneAddZInt_of_memMF p K (hf i)) a]
   exact mem_range_e0kToPS_iff_psToAmiceP_mem_Ep p K _
 
-/-- **Theorem 2(ii)** (`theo_main` part (ii), `arXiv:2502.00768v3`, lines 142–150):
+/-- **Theorem 1.2(ii)** (`arXiv:2502.00768v3`, lines 142–151):
 for a totally ramified finite extension $K / \mathbb{Q}_p$ and
 $f_1, \ldots, f_m \in \mathcal{M}\mathcal{F}(K)$, $f_1, \ldots, f_m$ are algebraically dependent
 over $E_p$ if and only if for every $(r_1, \ldots, r_m) \in \mathbb{N}^m$,
@@ -1232,7 +1232,7 @@ theorem not_algebraicIndependent_Ep_iff_forall_iter_deriv_of_memMF (p : ℕ) [Fa
       exact one_ne_zero hc
   · simpa only [Pi.zero_apply, Function.iterate_zero_apply] using hall 0
 
-/-- **Theorem 2** (`theo_main`, `arXiv:2502.00768v3`, lines 142–150): combined statement of parts
+/-- **Theorem 1.2** (`arXiv:2502.00768v3`, lines 142–151): combined statement of parts
 (i) and (ii) over $E_p$ for any totally ramified finite extension $K / \mathbb{Q}_p$. -/
 theorem memMF_main_Ep (p : ℕ) [Fact p.Prime]
     (K : IntermediateField ℚ_[p] ℂ_[p]) (hK : IsTotallyRamifiedPadic p K) {m : ℕ}

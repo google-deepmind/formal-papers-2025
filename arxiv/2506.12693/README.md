@@ -1,22 +1,24 @@
 # Zero-shot Denoising via Neural Compression: Theoretical and Algorithmic Framework
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory and algorithmic analysis of Ali Zafari, Xi Chen,
 and Shirin Jalali, *Zero-shot Denoising via Neural Compression: Theoretical and algorithmic
-framework* (`arXiv:2506.12693v1`), proved under standard Lean axioms (`propext`,
+framework* (`arXiv:2506.12693v2`), proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 The notes below record statement discrepancies encountered while formalizing Ali Zafari, Xi Chen,
 and Shirin Jalali, *Zero-shot Denoising via Neural Compression: Theoretical and algorithmic
-framework* (`arXiv:2506.12693v1`), together with the corresponding Lean 4 counterexamples and
+framework* (`arXiv:2506.12693v2`), together with the corresponding Lean 4 counterexamples and
 amended theorems in `namespace Papers.arxiv_2506_12693`.
 
 ---
 
 ### 1. Constants $(C_1, C_2)$ in Section 3, Theorem 2
 
-- **Source location (`arXiv:2506.12693v1`)**: Section 3, Theorem 2 (`\label{thm:2}`, `main.tex`
+- **Source location (`arXiv:2506.12693v2`)**: Section 3, Theorem 2 (`\label{thm:2}`, `main.tex`
   lines 321–326) and Appendix A.4 (`main.tex` lines 1274–1277, 1293, 1311).
 - **Note**: Theorem 2 defines
   \[
@@ -64,7 +66,7 @@ amended theorems in `namespace Papers.arxiv_2506_12693`.
 
 ### 2. Codebook Open-Box Membership in Section 3, Theorems 2 and 3
 
-- **Source location (`arXiv:2506.12693v1`)**: Section 3 (`main.tex` line 249), Theorem 2
+- **Source location (`arXiv:2506.12693v2`)**: Section 3 (`main.tex` line 249), Theorem 2
   (`\label{thm:2}`, `main.tex` lines 321–326), Theorem 3 (`\label{thm:4}`, `main.tex` lines
   329–335), Appendix A.4 (`main.tex` lines 1248–1294), and Appendix A.5 (`main.tex` lines
   1363–1370).
@@ -107,7 +109,7 @@ amended theorems in `namespace Papers.arxiv_2506_12693`.
 
 ### 3. Cross-Term Prefactor and Outer Expectation in Section 4 Residual MSE Decompositions
 
-- **Source location (`arXiv:2506.12693v1`)**: Section 4, Case I, Equation (10) (`main.tex` line
+- **Source location (`arXiv:2506.12693v2`)**: Section 4, Case I, Equation (10) (`main.tex` line
   446) and Case II, Equation (11) (`\eqref{eq:poiss-mse-decompose}`, `main.tex` lines 458–460).
 - **Note**: In Equation (11) (`\eqref{eq:poiss-mse-decompose}`, `main.tex` line 459),
   expanding $\frac{1}{n}\mathbb{E}[\|(y/\alpha - x) + (x - \hat{x})\|_2^2]$ yields the cross term
@@ -139,7 +141,7 @@ amended theorems in `namespace Papers.arxiv_2506_12693`.
 - **Title**: *Zero-shot Denoising via Neural Compression: Theoretical and algorithmic framework*
 - **Author(s)**: Ali Zafari, Xi Chen, Shirin Jalali
 - **Copyright**: Copyright © 2025 Ali Zafari, Xi Chen, Shirin Jalali (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.12693 (`arXiv:2506.12693v1`); arXiv eess.IV (2025)
+- **Source**: https://arxiv.org/abs/2506.12693 (`arXiv:2506.12693v2`); arXiv eess.IV (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -149,7 +151,7 @@ amended theorems in `namespace Papers.arxiv_2506_12693`.
 All declarations live in `namespace Papers.arxiv_2506_12693` and depend solely on standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`). Every mathematical definition, denoiser
 formulation, concentration lemma, theorem, corollary, algorithm, and residual-risk identity in
-Sections 3–4 and Appendix A of `arXiv:2506.12693v1` is formalized on canonical Euclidean,
+Sections 3–4 and Appendix A of `arXiv:2506.12693v2` is formalized on canonical Euclidean,
 Gaussian, Poisson, and Kullback–Leibler carriers:
 
 - Euclidean signal vectors in $\mathbb{R}^n$: `EuclideanSpace ℝ (Fin n)`.
@@ -168,7 +170,7 @@ documented with concrete counterexamples and amended statements in `## Formaliza
 
 ## Section-to-Module Mapping
 
-| Source section (`arXiv:2506.12693v1`) | Lean module | Main formalized results |
+| Source section (`arXiv:2506.12693v2`) | Lean module | Main formalized results |
 |:--- |:--- |:--- |
 | Section 3 (`sec:compression-denoising`, lines 248–283) | `Papers/arxiv_2506_12693/Defs.lean` | `perSymbolMSE`, `LossyCompressionCode`, general ML loss `nllLoss`, AWGN nearest-codeword denoiser (`eq:comp-denoiser-awgn`), Poisson ML denoiser (`eq:ML-Poiss`), Poisson normalized MSE denoiser (`eq:Poisson-MSE`), `InOpenBox`, and deterministic projection/quadratic lemmas |
 | Section 3, Theorem 1 (`thm:1`, lines 290–296) & Appendix A.2 (lines 959–1043) | `Papers/arxiv_2506_12693/GaussianDenoising.lean` | `awgnObs`, `awgnErrorBound`, `awgn_denoising_error_bound`, `awgnDenoiser_error_bound`, and product-space instantiation `awgnDenoiser_error_bound_productMeasure` on `awgnProductMeasure` |

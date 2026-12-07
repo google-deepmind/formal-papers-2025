@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matteo Bergamaschi, Sara Venturini,
    Francesco Tudisco, Francesco Rinaldi, "An Efficient Network-aware Direct Search Method for
-   Influence Maximization", arXiv:2508.12164 (v1), https://arxiv.org/abs/2508.12164. Original
+   Influence Maximization", arXiv:2508.12164 (v2), https://arxiv.org/abs/2508.12164. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -53,7 +53,7 @@ set optimization under nonnegative monotonicity.
 
 ## Source correspondence
 
-* Source: `main_arxiv.tex` (arXiv:2508.12164v1), Section 3.1
+* Source: `main_arxiv.tex` (arXiv:2508.12164v2), Section 3.1
   (`\label{sec:prob_form}`, lines 125–176).
 * Eqs. `(1)`–`(2)`: `cumulativeInfluence`, `isMINLPFeasible_iff_support_card`.
 * Eq. `(3)` (`\eqref{minlp}`): `IsMINLPFeasible`, `isMINLPFeasible_iff_vec`.

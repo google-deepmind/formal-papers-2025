@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aditya Narayan Ravi, Ilan Shomorony,
    "Fundamental Limits of Non-Adaptive Group Testing with Markovian Correlation",
-   arXiv:2501.12588 (v1), https://arxiv.org/abs/2501.12588. Original paper copyright (c) 2025
+   arXiv:2501.12588 (v3), https://arxiv.org/abs/2501.12588. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,13 +15,13 @@ public import Papers.arxiv_2501_12588.MarkovConcentration
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
-# Asymptotic Single-Phase `p_2 = 1 - 1 / n` Disproof for Lemma 2 (`arXiv:2501.12588v1`)
+# Asymptotic Single-Phase `p_2 = 1 - 1 / n` Disproof for Lemma 2 (`arXiv:2501.12588v3`)
 
 Formalizes the block-internal false-positive lower bound and the full asymptotic disproof of
 Lemma 2's single-phase `p_2 = 1 - 1 / n` parameterization (`Proof_of_thm_1/proof.tex:317-328`,
 `Appendix/testlowerbound.tex:59-61`) from Aditya Narayan Ravi and Ilan Shomorony,
 *"Fundamental Limits of Non-Adaptive Group Testing with Markovian Correlation"*
-(`arXiv:2501.12588v1`).
+(`arXiv:2501.12588v3`).
 
 ## Main declarations
 
@@ -909,7 +909,7 @@ theorem tendsto_randomGroupTestErrorProb_lemma2SinglePhase_one {k' : ℝ} (hk' :
   · exact Eventually.of_forall fun _ ↦ InformationTheory.randomGroupTestErrorProb_le_one _ _ _
 
 /-- **Asymptotic disproof of Lemma 2 (`\label{lem:finaltestbound}`,
-`Proof_of_thm_1/proof.tex:317-328`, `arXiv:2501.12588v1`)**: for every valid parameter tuple
+`Proof_of_thm_1/proof.tex:317-328`, `arXiv:2501.12588v3`)**: for every valid parameter tuple
 (`0 < k'`, `0 < β < 1`, `2 ≤ C`, `0 < ν`, `0 < ε < 1`, `0 < τ`), the single-phase error probability
 with `p_1 = ν C / (n q̃_n)`, `p_2 = 1 - 1 / n`, and `T = ⌈τ n q_n log₂ n⌉` does not converge to
 `0` as `m → ∞` along `n = m * C`. -/

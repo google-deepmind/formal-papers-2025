@@ -17,7 +17,7 @@ public import Papers.arxiv_2506_16075.HStarClosed
 
 This module formalizes Examples 1.5, 1.6, and 1.7 and the strictness counterexamples for Remark 1.4
 of Neeraj Kumar Tomar, M. C. Sharma, and Amit Ujlayan, *H\*-Normal Spaces and Some Related
-Functions* (`arXiv:2506.16075v1`):
+Functions* (`arXiv:2506.16075v2`):
 
 1. **Examples 1.5 and 1.7 (`fin4Ex15Topology`)**: on $X = \{0, 1, 2, 3\}$ (modeling
    $\{p, q, r, s\}$) with open sets $\{\emptyset, \{0\}, \{1\}, \{0, 1\}, \{0, 1, 2\}, X\}$, the
@@ -59,12 +59,12 @@ Functions* (`arXiv:2506.16075v1`):
 
 ## Source correspondence
 
-- `arXiv:2506.16075v1`, Section 1, Remark 1.4 (`main.tex` lines 192–209):
+- `arXiv:2506.16075v2`, Section 1, Remark 1.4 (`main.tex` lines 192–209):
   strictness witnesses separating `IsClosed`, `IsAlphaClosed`, `IsHClosed`,
   `IsHStarClosed`/`IsGHClosed`/`IsGHStarClosed`, and `IsRGHClosed`/`IsRGHStarClosed` (with
   `IsRGHClosed` and `IsRGHStarClosed` holding universally by `isRGHClosed_of_subset` and
   `isRGHStarClosed_of_subset`).
-- `arXiv:2506.16075v1`, Section 1, Examples 1.5, 1.6, and 1.7 (`main.tex` lines 211–248):
+- `arXiv:2506.16075v2`, Section 1, Examples 1.5, 1.6, and 1.7 (`main.tex` lines 211–248):
   `fin4Ex15Topology`, `fin5Ex16Topology`, and their generalized closedness theorems.
 -/
 

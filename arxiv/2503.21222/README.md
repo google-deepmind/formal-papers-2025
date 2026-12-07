@@ -1,5 +1,7 @@
 # A Quantum Constraint Generation Framework for Binary Linear Programs (`arXiv:2503.21222`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical framework, QUBO-to-Ising derivations, big-$M$
 separation bounds, constraint-generation invariants, Weighted Exact Set Cover encoding, and
 Appendix D theoretical statements from András Czégel and Boglárka G. -Tóth,
@@ -9,8 +11,8 @@ verified strictly under standard Lean axioms (`propext`, `Classical.choice`, `Qu
 **Scope summary:** All formalizable mathematical definitions, algebraic derivations,
 algorithmic invariants, threshold characterizations, big-$M$ bounds, Weighted Exact Set Cover
 equivalences, and Appendix D Statement 2 are proved in full. Appendix D, Statement 1
-(`main.tex:587-592`) is formally refuted for standard $p = 1$ QAOA (see `## Refuted Key Results`
-and `## Formalization Notes`). Empirical Qiskit/SCIP benchmark tables and plots (Section 3.2
+(`main.tex:587-592`) is formally negated for standard $p = 1$ QAOA (see `## Formalization Notes`).
+Empirical Qiskit/SCIP benchmark tables and plots (Section 3.2
 Tables 1–2 and Appendix F figures) are computational experiments outside formal proof scope.
 
 ## Source & Attribution
@@ -18,16 +20,10 @@ Tables 1–2 and Appendix F figures) are computational experiments outside forma
 - **Title**: *A Quantum Constraint Generation Framework for Binary Linear Programs*
 - **Author(s)**: András Czégel, Boglárka G. -Tóth
 - **Copyright**: Copyright © 2025 András Czégel, Boglárka G. -Tóth (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.21222 (`arXiv:2503.21222`); DOI: https://doi.org/10.1140/epjqt/s40507-025-00364-z
+- **Source**: https://arxiv.org/abs/2503.21222 (`arXiv:2503.21222v2`); DOI: https://doi.org/10.1140/epjqt/s40507-025-00364-z
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- Statement 1 (main.tex:587) (`arXiv:2503.21222`, `main.tex:587-592`, `\newtheorem{statement}[theorem]{Statement}` — Theorem 1 counter): Disproved under standard Lean axioms by `Papers.arxiv_2503_21222.not_statement1_universal_qaoa1` and `Papers.arxiv_2503_21222.statement1_refuted_qaoa1` (and in reversed / relative-error direction by `Papers.arxiv_2503_21222.not_statement1_reversed_universal_qaoa1` and `Papers.arxiv_2503_21222.statement1_reversed_refuted_qaoa1`), with standing hypotheses verified jointly inhabited by `Papers.arxiv_2503_21222.statement1_standing_hypotheses_inhabited` and the exact Algorithm 1 step `RPH^{(0)} → RPH^{(1)}` verified by `Papers.arxiv_2503_21222.statement1_algorithm_step`. See `## Formalization Notes` below.
-
-Downstream results not formalized (depend on refuted Statement 1): None (the informal optimality commentary in Section 3.1, `main.tex:363`, rests on Statement 1; Statement 2 in Appendix D is logically independent and formalized in full).
 
 ## Formalization Notes
 
@@ -91,12 +87,12 @@ All discrepancies below refer to the compiled source `main.tex`
      with $M \ne 0$ (`BLP.aboveDiagNonzeroCount_rph_mono_of_nonneg`), covering all Weighted
      Exact Set Cover instances.
 
-6. **Appendix D Statement 1 (`main.tex:587-592`)**:
+6. **Appendix D Statement 1 (`main.tex:587-592`, `\newtheorem{statement}[theorem]{Statement}` — Theorem 1 counter)**:
    - The proof of Statement 1 cites empirical density observations rather than a formal proof,
      and the literal inequality
      $\mathcal{A}(\mathrm{RPH}^{(i)}) / \mathrm{OPT}(\mathrm{RPH}^{(i)}) \le
      \mathcal{A}(\mathrm{RPH}^{(i+1)}) / \mathrm{OPT}(\mathrm{RPH}^{(i+1)})$
-     is false for standard $p = 1$ QAOA on valid nonnegative 0-1 integer BLPs with strict
+     admits a counterexample for standard $p = 1$ QAOA on valid nonnegative 0-1 integer BLPs with strict
      big-$M$ separation: on $\min \{x_1 + 5 x_2 \mid x_1 + x_2 = 1\}$ with $M = 7$,
      $\mathrm{OPT}(\mathrm{RPH}^{(0)}) = -3 < 0$, $\mathrm{OPT}(\mathrm{RPH}^{(1)}) = -2 < 0$,
      $p = 1$ QAOA is exact on $\mathrm{RPH}^{(0)}$ (ratio $1$) and strictly suboptimal on
@@ -114,6 +110,9 @@ All discrepancies below refer to the compiled source `main.tex`
      suboptimal on $\mathrm{RPH}^{(0)}$ ($0$ couplings) yet $100\%$ exact on $\mathrm{RPH}^{(1)}$
      ($1$ coupling) (`Papers.arxiv_2503_21222.not_statement1_reversed_universal_qaoa1`,
      `Papers.arxiv_2503_21222.statement1_reversed_refuted_qaoa1`).
+   - Downstream results not formalized: None (the informal optimality commentary in Section 3.1,
+     `main.tex:363`, rests on Statement 1; Statement 2 in Appendix D is logically independent and
+     formalized in full).
 
 7. **Appendix D Statement 2 (`main.tex:613-629`)**:
    - Line 626 omits the factor $q$ on the right-hand side of the displayed inequality (which is

@@ -1,5 +1,7 @@
 # Forward-Backward-Forward Dynamical System for Solving Mixed Variational Inequality Problems
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Chidi Elijah Nwakpa, Chinedu Izuchukwu, and Chibueze Christian Okeke,
 *Forward-Backward-Forward Dynamical System for Solving Mixed Variational Inequality Problems*
 (`arXiv:2511.18638v1`, `Dynamical_system_for_MVIP.tex`).

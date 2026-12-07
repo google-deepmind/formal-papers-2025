@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2507.17435v3`: *Unified Toolbox for Multipartite Entanglement Certification*
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the paper *"Unified Toolbox for Multipartite Entanglement Certification"*
 by Ye-Chao Liu, Jannis Halbey, Sebastian Pokutta, and Sébastien Designolle
 (`LHPD25_v3.tex`, `arXiv:2507.17435v3`, published in *Phys. Rev. A*

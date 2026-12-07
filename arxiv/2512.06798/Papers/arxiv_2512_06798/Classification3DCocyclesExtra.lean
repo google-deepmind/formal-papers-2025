@@ -43,7 +43,7 @@ representatives).
   term `c₃₁¹ e₂` in `A₃`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_06798
 

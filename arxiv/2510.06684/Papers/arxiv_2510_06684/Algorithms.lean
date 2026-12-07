@@ -43,24 +43,25 @@ All results in this module are proved under standard Lean axioms (`propext`, `Cl
   without bias correction, its reduction at `\beta_1 = 0`, `\beta_2 = 1` for general `n` and
   `n = 2` (`noBiasAutoAdamRollout_zero_one_params_succ`,
   `noBiasAutoAdamRollout_zero_one_params_succ_two`), and positive gradient-scale invariance of its
-  normalized update directions (`noBiasAutoAdam_direction_scale_invariant`).
+  normalized update directions and parameter trajectories for arbitrary momentum parameters
+  (`noBiasAutoAdam_direction_task_scale_invariant`, `noBiasAutoAdamRollout_params_scale_invariant`,
+  and `autoAdamWRollout_params_scale_invariant` for `AutoAdamW` with `eps = 0`).
 
 ## Source correspondence
 
 * Diagonal preconditioning matrices `D = \mathrm{diag}(|\nabla L(w^0)|)` and `D^{-1/2}`:
-  Section 3.2 (Definition `\ref{def:bounded_init}`), Appendix `\ref{append:LemmaProof}`
-  (proofs of Theorem `\ref{thm:main_result}` and Corollary `\ref{cor:condnum}`).
-* Update-scale harmonization under gradient rescaling: Section 3.3 (`\ref{sec:GradientBalance}`).
-* `AutoAdamW` for `n` loss terms: Appendix `\ref{AutoAdamW}`.
-* Adam without bias correction: Appendix `\ref{alg:AdamWwithnobias}`.
-* AutoAdam for `n` loss functions without bias correction: Appendix `\ref{alg:nobiasAutoAdam}`.
+  Section 3.2 (Definition 1), Appendix A.4 (proofs of Theorem 1 and Corollary 1.1).
+* Update-scale harmonization under gradient rescaling: Section 3.3.
+* `AutoAdamW` for `n` loss terms: Appendix A.4, Algorithm 1.
+* Adam without bias correction: Appendix A.4, Algorithm 2.
+* AutoAdam for `n` loss functions without bias correction: Appendix A.4, Algorithm 3.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -82,7 +83,7 @@ entries `(Real.sqrt |v i|)⁻¹`. -/
 def invSqrtAbsDiag (v : ι → ℝ) : Matrix ι ι ℝ := Matrix.diagonal (fun i ↦ (Real.sqrt |v i|)⁻¹)
 
 /-- Definitional unfolding of `absDiag`. -/
-theorem absDiag_def (v : ι → ℝ) : absDiag v = Matrix.diagonal (fun i ↦ |v i|) := rfl
+theorem absDiag_def (v : ι → ℝ) : absDiag v = Matrix.diagonal (fun i ↦ |v i|) := by rfl
 
 @[simp, grind =]
 theorem absDiag_apply (v : ι → ℝ) (i j : ι) :
@@ -91,7 +92,7 @@ theorem absDiag_apply (v : ι → ℝ) (i j : ι) :
 
 /-- Definitional unfolding of `invSqrtAbsDiag`. -/
 theorem invSqrtAbsDiag_def (v : ι → ℝ) :
-    invSqrtAbsDiag v = Matrix.diagonal (fun i ↦ (Real.sqrt |v i|)⁻¹) := rfl
+    invSqrtAbsDiag v = Matrix.diagonal (fun i ↦ (Real.sqrt |v i|)⁻¹) := by rfl
 
 @[simp, grind =]
 theorem invSqrtAbsDiag_apply (v : ι → ℝ) (i j : ι) :
@@ -266,19 +267,20 @@ def AutoAdamWState.init {n : ℕ} (w₀ : EuclideanSpace ℝ ι) : AutoAdamWStat
 
 /-- Definitional unfolding of `AutoAdamWState.init`. -/
 theorem AutoAdamWState.init_def {n : ℕ} (w₀ : EuclideanSpace ℝ ι) :
-    AutoAdamWState.init (n := n) w₀ = { params := w₀, firstMoment := 0, secondMoment := 0 } := rfl
+    AutoAdamWState.init (n := n) w₀ = { params := w₀, firstMoment := 0, secondMoment := 0 } := by
+  rfl
 
 @[simp, grind =]
 theorem AutoAdamWState.init_params {n : ℕ} (w₀ : EuclideanSpace ℝ ι) :
-    (AutoAdamWState.init (n := n) w₀).params = w₀ := rfl
+    (AutoAdamWState.init (n := n) w₀).params = w₀ := by rfl
 
 @[simp, grind =]
 theorem AutoAdamWState.init_firstMoment {n : ℕ} (w₀ : EuclideanSpace ℝ ι) :
-    (AutoAdamWState.init (n := n) w₀).firstMoment = 0 := rfl
+    (AutoAdamWState.init (n := n) w₀).firstMoment = 0 := by rfl
 
 @[simp, grind =]
 theorem AutoAdamWState.init_secondMoment {n : ℕ} (w₀ : EuclideanSpace ℝ ι) :
-    (AutoAdamWState.init (n := n) w₀).secondMoment = 0 := rfl
+    (AutoAdamWState.init (n := n) w₀).secondMoment = 0 := by rfl
 
 /-- Bias-corrected first-moment estimate `\hat{m}_i^{k+1}` for component `i` at step `k`. -/
 def autoAdamWFirstMomentHat (n : ℕ) (β₁ : ℝ) (g : Fin n → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι)
@@ -290,7 +292,7 @@ theorem autoAdamWFirstMomentHat_def (n : ℕ) (β₁ : ℝ)
     (g : Fin n → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (k : ℕ) (st : AutoAdamWState ι n)
     (i : Fin n) :
     autoAdamWFirstMomentHat n β₁ g k st i =
-      (1 / (1 - β₁ ^ (k + 1))) • (β₁ • st.firstMoment i + (1 - β₁) • g i st.params) := rfl
+      (1 / (1 - β₁ ^ (k + 1))) • (β₁ • st.firstMoment i + (1 - β₁) • g i st.params) := by rfl
 
 @[simp, grind =]
 theorem autoAdamWFirstMomentHat_ofLp (n : ℕ) (β₁ : ℝ)
@@ -298,7 +300,7 @@ theorem autoAdamWFirstMomentHat_ofLp (n : ℕ) (β₁ : ℝ)
     (i : Fin n) (j : ι) :
     (autoAdamWFirstMomentHat n β₁ g k st i).ofLp j =
       (1 / (1 - β₁ ^ (k + 1))) *
-        (β₁ * (st.firstMoment i).ofLp j + (1 - β₁) * (g i st.params).ofLp j) := rfl
+        (β₁ * (st.firstMoment i).ofLp j + (1 - β₁) * (g i st.params).ofLp j) := by rfl
 
 /-- Bias-corrected second-moment estimate `\hat{v}_i^{k+1}` for component `i` at step `k`. -/
 def autoAdamWSecondMomentHat (n : ℕ) (β₂ : ℝ) (g : Fin n → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι)
@@ -313,7 +315,8 @@ theorem autoAdamWSecondMomentHat_def (n : ℕ) (β₂ : ℝ)
     (i : Fin n) :
     autoAdamWSecondMomentHat n β₂ g k st i = (1 / (1 - β₂ ^ (k + 1))) •
       (β₂ • st.secondMoment i +
-        (1 - β₂) • WithLp.toLp 2 (fun j ↦ (g i st.params).ofLp j * (g i st.params).ofLp j)) := rfl
+        (1 - β₂) • WithLp.toLp 2 (fun j ↦ (g i st.params).ofLp j * (g i st.params).ofLp j)) :=
+  by rfl
 
 @[simp, grind =]
 theorem autoAdamWSecondMomentHat_ofLp (n : ℕ) (β₂ : ℝ)
@@ -322,7 +325,7 @@ theorem autoAdamWSecondMomentHat_ofLp (n : ℕ) (β₂ : ℝ)
     (autoAdamWSecondMomentHat n β₂ g k st i).ofLp j =
       (1 / (1 - β₂ ^ (k + 1))) *
         (β₂ * (st.secondMoment i).ofLp j +
-          (1 - β₂) * ((g i st.params).ofLp j * (g i st.params).ofLp j)) := rfl
+          (1 - β₂) * ((g i st.params).ofLp j * (g i st.params).ofLp j)) := by rfl
 
 /-- Preconditioned update direction `d_i^{k+1}` for loss component `i` at step `k`. -/
 def autoAdamWDirection (n : ℕ) (β₁ β₂ eps : ℝ)
@@ -339,7 +342,7 @@ theorem autoAdamWDirection_def (n : ℕ) (β₁ β₂ eps : ℝ)
     autoAdamWDirection n β₁ β₂ eps g k st i =
       WithLp.toLp 2 fun j ↦
         (autoAdamWFirstMomentHat n β₁ g k st i).ofLp j /
-          Real.sqrt ((autoAdamWSecondMomentHat n β₂ g k st i).ofLp j + eps) := rfl
+          Real.sqrt ((autoAdamWSecondMomentHat n β₂ g k st i).ofLp j + eps) := by rfl
 
 @[simp, grind =]
 theorem autoAdamWDirection_ofLp (n : ℕ) (β₁ β₂ eps : ℝ)
@@ -347,7 +350,7 @@ theorem autoAdamWDirection_ofLp (n : ℕ) (β₁ β₂ eps : ℝ)
     (i : Fin n) (j : ι) :
     (autoAdamWDirection n β₁ β₂ eps g k st i).ofLp j =
       (autoAdamWFirstMomentHat n β₁ g k st i).ofLp j /
-        Real.sqrt ((autoAdamWSecondMomentHat n β₂ g k st i).ofLp j + eps) := rfl
+        Real.sqrt ((autoAdamWSecondMomentHat n β₂ g k st i).ofLp j + eps) := by rfl
 
 /-- One iteration of `AutoAdamW` for `n` loss components at zero-based step `k` (using
 bias-correction exponent `k + 1`), with moment decay rates `β₁`, `β₂`, stabilization constant
@@ -372,27 +375,27 @@ theorem autoAdamWStep_def (n : ℕ) (β₁ β₂ eps γ η : ℝ)
         fun i ↦ β₁ • st.firstMoment i + (1 - β₁) • g i st.params,
         fun i ↦ β₂ • st.secondMoment i +
           (1 - β₂) • WithLp.toLp 2 (fun j ↦ (g i st.params).ofLp j * (g i st.params).ofLp j)⟩ :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem autoAdamWStep_params (n : ℕ) (β₁ β₂ eps γ η : ℝ)
     (g : Fin n → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (k : ℕ) (st : AutoAdamWState ι n) :
     (autoAdamWStep n β₁ β₂ eps γ η g k st).params =
       (1 - η * γ) • st.params -
-        η • ((1 / (n : ℝ)) • ∑ i : Fin n, autoAdamWDirection n β₁ β₂ eps g k st i) := rfl
+        η • ((1 / (n : ℝ)) • ∑ i : Fin n, autoAdamWDirection n β₁ β₂ eps g k st i) := by rfl
 
 @[simp, grind =]
 theorem autoAdamWStep_firstMoment (n : ℕ) (β₁ β₂ eps γ η : ℝ)
     (g : Fin n → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (k : ℕ) (st : AutoAdamWState ι n) :
     (autoAdamWStep n β₁ β₂ eps γ η g k st).firstMoment =
-      fun i ↦ β₁ • st.firstMoment i + (1 - β₁) • g i st.params := rfl
+      fun i ↦ β₁ • st.firstMoment i + (1 - β₁) • g i st.params := by rfl
 
 @[simp, grind =]
 theorem autoAdamWStep_secondMoment (n : ℕ) (β₁ β₂ eps γ η : ℝ)
     (g : Fin n → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (k : ℕ) (st : AutoAdamWState ι n) :
     (autoAdamWStep n β₁ β₂ eps γ η g k st).secondMoment = fun i ↦
       β₂ • st.secondMoment i +
-        (1 - β₂) • WithLp.toLp 2 (fun j ↦ (g i st.params).ofLp j * (g i st.params).ofLp j) := rfl
+        (1 - β₂) • WithLp.toLp 2 (fun j ↦ (g i st.params).ofLp j * (g i st.params).ofLp j) := by rfl
 
 /-- `k`-step rollout of `AutoAdamW` starting from `w₀` under step-size schedule `η : ℕ → ℝ`. -/
 def autoAdamWRollout (n : ℕ) (β₁ β₂ eps γ : ℝ) (η : ℕ → ℝ)
@@ -411,13 +414,13 @@ theorem autoAdamWRollout_def (n : ℕ) (β₁ β₂ eps γ : ℝ) (η : ℕ → 
 @[simp, grind =]
 theorem autoAdamWRollout_zero (n : ℕ) (β₁ β₂ eps γ : ℝ) (η : ℕ → ℝ)
     (g : Fin n → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (w₀ : EuclideanSpace ℝ ι) :
-    autoAdamWRollout n β₁ β₂ eps γ η g w₀ 0 = AutoAdamWState.init w₀ := rfl
+    autoAdamWRollout n β₁ β₂ eps γ η g w₀ 0 = AutoAdamWState.init w₀ := by rfl
 
 @[simp, grind =]
 theorem autoAdamWRollout_succ (n : ℕ) (β₁ β₂ eps γ : ℝ) (η : ℕ → ℝ)
     (g : Fin n → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (w₀ : EuclideanSpace ℝ ι) (k : ℕ) :
     autoAdamWRollout n β₁ β₂ eps γ η g w₀ (k + 1) =
-      autoAdamWStep n β₁ β₂ eps γ (η k) g k (autoAdamWRollout n β₁ β₂ eps γ η g w₀ k) := rfl
+      autoAdamWStep n β₁ β₂ eps γ (η k) g k (autoAdamWRollout n β₁ β₂ eps γ η g w₀ k) := by rfl
 
 /-- When `0 ≤ β₂` and `β₂ ≤ 1`, every coordinate of every component second-moment estimate along
 an `AutoAdamW` rollout is nonnegative. -/
@@ -459,6 +462,80 @@ theorem autoAdamWRollout_sqrt_denom_pos (n : ℕ) (β₁ β₂ eps γ : ℝ) (η
   refine Real.sqrt_pos.mpr (add_pos_of_nonneg_of_pos ?_ heps)
   exact autoAdamWRollout_secondMomentHat_nonneg n β₁ β₂ eps γ η g w₀ hβ₂_nonneg hβ₂_lt k i j
 
+private lemma autoAdamWDirection_zero_eps_scale_of_eq {n : ℕ} (β₁ β₂ : ℝ)
+    (g : Fin n → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (c : Fin n → ℝ)
+    (hc : ∀ i, 0 < c i) (k : ℕ) (st₁ st₂ : AutoAdamWState ι n) (i : Fin n)
+    (hparams : st₁.params = st₂.params)
+    (hm : ∀ j, (st₁.firstMoment i).ofLp j = c i * (st₂.firstMoment i).ofLp j)
+    (hv : ∀ j, (st₁.secondMoment i).ofLp j = (c i) ^ 2 * (st₂.secondMoment i).ofLp j) :
+    autoAdamWDirection n β₁ β₂ 0 (fun i w ↦ c i • g i w) k st₁ i =
+      autoAdamWDirection n β₁ β₂ 0 g k st₂ i := by
+  apply WithLp.ofLp_injective 2; funext j
+  simp only [autoAdamWDirection_ofLp, autoAdamWFirstMomentHat_ofLp, autoAdamWSecondMomentHat_ofLp,
+    add_zero, hparams, hm j, hv j, WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul]
+  have hnum : (1 / (1 - β₁ ^ (k + 1))) * (β₁ * (c i * (st₂.firstMoment i).ofLp j) +
+      (1 - β₁) * (c i * (g i st₂.params).ofLp j)) =
+      c i * ((1 / (1 - β₁ ^ (k + 1))) *
+        (β₁ * (st₂.firstMoment i).ofLp j + (1 - β₁) * (g i st₂.params).ofLp j)) := by ring
+  have hden : (1 / (1 - β₂ ^ (k + 1))) * (β₂ * ((c i) ^ 2 * (st₂.secondMoment i).ofLp j) +
+      (1 - β₂) * ((c i * (g i st₂.params).ofLp j) * (c i * (g i st₂.params).ofLp j))) =
+      (c i) ^ 2 * ((1 / (1 - β₂ ^ (k + 1))) * (β₂ * (st₂.secondMoment i).ofLp j +
+        (1 - β₂) * ((g i st₂.params).ofLp j * (g i st₂.params).ofLp j))) := by ring
+  rw [hnum, hden, Real.sqrt_mul (sq_nonneg (c i)), Real.sqrt_sq (hc i).le,
+    mul_div_mul_left _ _ (hc i).ne']
+
+private lemma autoAdamWRollout_zero_eps_task_scale_aux (n : ℕ) (β₁ β₂ γ : ℝ) (η : ℕ → ℝ)
+    (g : Fin n → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (w₀ : EuclideanSpace ℝ ι)
+    (c : Fin n → ℝ) (hc : ∀ i, 0 < c i) (k : ℕ) :
+    (autoAdamWRollout n β₁ β₂ 0 γ η (fun i w ↦ c i • g i w) w₀ k).params =
+      (autoAdamWRollout n β₁ β₂ 0 γ η g w₀ k).params ∧
+    (∀ i j,
+      ((autoAdamWRollout n β₁ β₂ 0 γ η (fun i w ↦ c i • g i w) w₀ k).firstMoment i).ofLp j =
+        c i * ((autoAdamWRollout n β₁ β₂ 0 γ η g w₀ k).firstMoment i).ofLp j) ∧
+    (∀ i j,
+      ((autoAdamWRollout n β₁ β₂ 0 γ η (fun i w ↦ c i • g i w) w₀ k).secondMoment i).ofLp j =
+        (c i) ^ 2 * ((autoAdamWRollout n β₁ β₂ 0 γ η g w₀ k).secondMoment i).ofLp j) := by
+  induction k with
+  | zero =>
+      refine ⟨rfl, fun i j ↦ ?_, fun i j ↦ ?_⟩
+      · simp
+      · simp
+  | succ k ih =>
+      rcases ih with ⟨hp, hm, hv⟩
+      refine ⟨?_, fun i j ↦ ?_, fun i j ↦ ?_⟩
+      · simp only [autoAdamWRollout_succ, autoAdamWStep_params, hp]
+        congr 3
+        exact Finset.sum_congr rfl fun i _ ↦
+          autoAdamWDirection_zero_eps_scale_of_eq β₁ β₂ g c hc k _ _ i hp (hm i) (hv i)
+      · simp only [autoAdamWRollout_succ, autoAdamWStep_firstMoment, WithLp.ofLp_add,
+          WithLp.ofLp_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul, hp, hm i j]
+        ring
+      · simp only [autoAdamWRollout_succ, autoAdamWStep_secondMoment, WithLp.ofLp_add,
+          WithLp.ofLp_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul, hp, hv i j]
+        ring
+
+/-- In `AutoAdamW` with `eps = 0` and arbitrary momentum parameters `β₁`, `β₂`, rescaling each
+loss component's gradient `g i` by an independent positive factor `c i > 0` leaves every
+component's normalized update direction `d_i` unchanged at every iteration `k`. -/
+theorem autoAdamW_direction_task_scale_invariant (n : ℕ) (β₁ β₂ γ : ℝ) (η : ℕ → ℝ)
+    (g : Fin n → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (w₀ : EuclideanSpace ℝ ι)
+    (c : Fin n → ℝ) (hc : ∀ i, 0 < c i) (k : ℕ) (i : Fin n) :
+    autoAdamWDirection n β₁ β₂ 0 (fun i w ↦ c i • g i w) k
+        (autoAdamWRollout n β₁ β₂ 0 γ η (fun i w ↦ c i • g i w) w₀ k) i =
+      autoAdamWDirection n β₁ β₂ 0 g k (autoAdamWRollout n β₁ β₂ 0 γ η g w₀ k) i :=
+  let ⟨hp, hm, hv⟩ := autoAdamWRollout_zero_eps_task_scale_aux n β₁ β₂ γ η g w₀ c hc k
+  autoAdamWDirection_zero_eps_scale_of_eq β₁ β₂ g c hc k _ _ i hp (hm i) (hv i)
+
+/-- In `AutoAdamW` with `eps = 0` and arbitrary momentum parameters `β₁`, `β₂`, rescaling each
+loss component's gradient `g i` by an independent positive factor `c i > 0` leaves the entire
+parameter trajectory `w_k` unchanged. -/
+theorem autoAdamWRollout_params_scale_invariant (n : ℕ) (β₁ β₂ γ : ℝ) (η : ℕ → ℝ)
+    (g : Fin n → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (w₀ : EuclideanSpace ℝ ι)
+    (c : Fin n → ℝ) (hc : ∀ i, 0 < c i) (k : ℕ) :
+    (autoAdamWRollout n β₁ β₂ 0 γ η (fun i w ↦ c i • g i w) w₀ k).params =
+      (autoAdamWRollout n β₁ β₂ 0 γ η g w₀ k).params :=
+  (autoAdamWRollout_zero_eps_task_scale_aux n β₁ β₂ γ η g w₀ c hc k).1
+
 end AutoAdamW
 
 /-! ### Adam Without Bias Correction -/
@@ -488,22 +565,23 @@ def NoBiasAdamState.init (w₀ : EuclideanSpace ℝ ι)
 theorem NoBiasAdamState.init_def (w₀ : EuclideanSpace ℝ ι)
     (g : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) :
     NoBiasAdamState.init w₀ g =
-      ⟨w₀, g w₀, WithLp.toLp 2 (fun j ↦ (g w₀).ofLp j * (g w₀).ofLp j)⟩ := rfl
+      ⟨w₀, g w₀, WithLp.toLp 2 (fun j ↦ (g w₀).ofLp j * (g w₀).ofLp j)⟩ := by rfl
 
 @[simp, grind =]
 theorem NoBiasAdamState.init_params (w₀ : EuclideanSpace ℝ ι)
-    (g : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) : (NoBiasAdamState.init w₀ g).params = w₀ := rfl
+    (g : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) : (NoBiasAdamState.init w₀ g).params = w₀ := by
+  rfl
 
 @[simp, grind =]
 theorem NoBiasAdamState.init_firstMoment (w₀ : EuclideanSpace ℝ ι)
     (g : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) :
-    (NoBiasAdamState.init w₀ g).firstMoment = g w₀ := rfl
+    (NoBiasAdamState.init w₀ g).firstMoment = g w₀ := by rfl
 
 @[simp, grind =]
 theorem NoBiasAdamState.init_secondMoment (w₀ : EuclideanSpace ℝ ι)
     (g : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) :
     (NoBiasAdamState.init w₀ g).secondMoment =
-      WithLp.toLp 2 (fun j ↦ (g w₀).ofLp j * (g w₀).ofLp j) := rfl
+      WithLp.toLp 2 (fun j ↦ (g w₀).ofLp j * (g w₀).ofLp j) := by rfl
 
 /-- One iteration of Adam without bias correction with decay rates `β₁`, `β₂`, learning rate `η`,
 and gradient map `g`. -/
@@ -526,7 +604,7 @@ theorem noBiasAdamStep_def (β₁ β₂ η : ℝ) (g : EuclideanSpace ℝ ι →
                 (fun l ↦ (g st.params).ofLp l * (g st.params).ofLp l)).ofLp j)),
         β₁ • st.firstMoment + (1 - β₁) • g st.params,
         β₂ • st.secondMoment +
-          (1 - β₂) • WithLp.toLp 2 (fun j ↦ (g st.params).ofLp j * (g st.params).ofLp j)⟩ := rfl
+          (1 - β₂) • WithLp.toLp 2 (fun j ↦ (g st.params).ofLp j * (g st.params).ofLp j)⟩ := by rfl
 
 @[simp, grind =]
 theorem noBiasAdamStep_params (β₁ β₂ η : ℝ) (g : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι)
@@ -536,20 +614,20 @@ theorem noBiasAdamStep_params (β₁ β₂ η : ℝ) (g : EuclideanSpace ℝ ι 
         (β₁ • st.firstMoment + (1 - β₁) • g st.params).ofLp j /
           Real.sqrt ((β₂ • st.secondMoment +
             (1 - β₂) • WithLp.toLp 2
-              (fun l ↦ (g st.params).ofLp l * (g st.params).ofLp l)).ofLp j)) := rfl
+              (fun l ↦ (g st.params).ofLp l * (g st.params).ofLp l)).ofLp j)) := by rfl
 
 @[simp, grind =]
 theorem noBiasAdamStep_firstMoment (β₁ β₂ η : ℝ) (g : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι)
     (st : NoBiasAdamState ι) :
     (noBiasAdamStep β₁ β₂ η g st).firstMoment =
-      β₁ • st.firstMoment + (1 - β₁) • g st.params := rfl
+      β₁ • st.firstMoment + (1 - β₁) • g st.params := by rfl
 
 @[simp, grind =]
 theorem noBiasAdamStep_secondMoment (β₁ β₂ η : ℝ) (g : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι)
     (st : NoBiasAdamState ι) :
     (noBiasAdamStep β₁ β₂ η g st).secondMoment =
       β₂ • st.secondMoment +
-        (1 - β₂) • WithLp.toLp 2 (fun j ↦ (g st.params).ofLp j * (g st.params).ofLp j) := rfl
+        (1 - β₂) • WithLp.toLp 2 (fun j ↦ (g st.params).ofLp j * (g st.params).ofLp j) := by rfl
 
 /-- `k`-step rollout of Adam without bias correction starting from `w₀` with step size `η`. -/
 def noBiasAdamRollout (β₁ β₂ η : ℝ) (g : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι)
@@ -566,13 +644,14 @@ theorem noBiasAdamRollout_def (β₁ β₂ η : ℝ) (g : EuclideanSpace ℝ ι 
 
 @[simp, grind =]
 theorem noBiasAdamRollout_zero (β₁ β₂ η : ℝ) (g : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι)
-    (w₀ : EuclideanSpace ℝ ι) : noBiasAdamRollout β₁ β₂ η g w₀ 0 = NoBiasAdamState.init w₀ g := rfl
+    (w₀ : EuclideanSpace ℝ ι) : noBiasAdamRollout β₁ β₂ η g w₀ 0 = NoBiasAdamState.init w₀ g := by
+  rfl
 
 @[simp, grind =]
 theorem noBiasAdamRollout_succ (β₁ β₂ η : ℝ) (g : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι)
     (w₀ : EuclideanSpace ℝ ι) (k : ℕ) :
     noBiasAdamRollout β₁ β₂ η g w₀ (k + 1) =
-      noBiasAdamStep β₁ β₂ η g (noBiasAdamRollout β₁ β₂ η g w₀ k) := rfl
+      noBiasAdamStep β₁ β₂ η g (noBiasAdamRollout β₁ β₂ η g w₀ k) := by rfl
 
 /-- When `β₁ = 0` and `β₂ = 1`, the first-moment estimate of Adam without bias correction at
 step `k + 1` equals the gradient `g w_k` at the preceding iterate. -/
@@ -644,24 +723,24 @@ def NoBiasAutoAdamState.init {n : ℕ} (w₀ : EuclideanSpace ℝ ι)
 theorem NoBiasAutoAdamState.init_def {n : ℕ} (w₀ : EuclideanSpace ℝ ι)
     (g : Fin n → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) :
     NoBiasAutoAdamState.init w₀ g =
-      ⟨w₀, fun i ↦ g i w₀, fun i ↦ WithLp.toLp 2 (fun j ↦ (g i w₀).ofLp j * (g i w₀).ofLp j)⟩ :=
+      ⟨w₀, fun i ↦ g i w₀, fun i ↦ WithLp.toLp 2 (fun j ↦ (g i w₀).ofLp j * (g i w₀).ofLp j)⟩ := by
   rfl
 
 @[simp, grind =]
 theorem NoBiasAutoAdamState.init_params {n : ℕ} (w₀ : EuclideanSpace ℝ ι)
     (g : Fin n → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) :
-    (NoBiasAutoAdamState.init w₀ g).params = w₀ := rfl
+    (NoBiasAutoAdamState.init w₀ g).params = w₀ := by rfl
 
 @[simp, grind =]
 theorem NoBiasAutoAdamState.init_firstMoment {n : ℕ} (w₀ : EuclideanSpace ℝ ι)
     (g : Fin n → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) :
-    (NoBiasAutoAdamState.init w₀ g).firstMoment = fun i ↦ g i w₀ := rfl
+    (NoBiasAutoAdamState.init w₀ g).firstMoment = fun i ↦ g i w₀ := by rfl
 
 @[simp, grind =]
 theorem NoBiasAutoAdamState.init_secondMoment {n : ℕ} (w₀ : EuclideanSpace ℝ ι)
     (g : Fin n → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) :
     (NoBiasAutoAdamState.init w₀ g).secondMoment =
-      fun i ↦ WithLp.toLp 2 (fun j ↦ (g i w₀).ofLp j * (g i w₀).ofLp j) := rfl
+      fun i ↦ WithLp.toLp 2 (fun j ↦ (g i w₀).ofLp j * (g i w₀).ofLp j) := by rfl
 
 /-- Normalized update direction `d_i` for component `i` in `AutoAdam` without bias correction. -/
 def noBiasAutoAdamDirection {n : ℕ} (β₁ β₂ : ℝ)
@@ -681,7 +760,7 @@ theorem noBiasAutoAdamDirection_def {n : ℕ} (β₁ β₂ : ℝ)
         (β₁ • st.firstMoment i + (1 - β₁) • g i st.params).ofLp j /
           Real.sqrt ((β₂ • st.secondMoment i +
             (1 - β₂) • WithLp.toLp 2
-              (fun l ↦ (g i st.params).ofLp l * (g i st.params).ofLp l)).ofLp j)) := rfl
+              (fun l ↦ (g i st.params).ofLp l * (g i st.params).ofLp l)).ofLp j)) := by rfl
 
 @[simp, grind =]
 theorem noBiasAutoAdamDirection_ofLp {n : ℕ} (β₁ β₂ : ℝ)
@@ -691,7 +770,7 @@ theorem noBiasAutoAdamDirection_ofLp {n : ℕ} (β₁ β₂ : ℝ)
       (β₁ • st.firstMoment i + (1 - β₁) • g i st.params).ofLp j /
         Real.sqrt ((β₂ • st.secondMoment i +
           (1 - β₂) • WithLp.toLp 2
-            (fun l ↦ (g i st.params).ofLp l * (g i st.params).ofLp l)).ofLp j) := rfl
+            (fun l ↦ (g i st.params).ofLp l * (g i st.params).ofLp l)).ofLp j) := by rfl
 
 /-- One iteration of `AutoAdam` without bias correction over `n` loss components, with moment
 decay rates `β₁`, `β₂`, learning rate `η`, and component gradient maps `g`. -/
@@ -712,26 +791,26 @@ theorem noBiasAutoAdamStep_def (n : ℕ) (β₁ β₂ η : ℝ)
         fun i ↦ β₁ • st.firstMoment i + (1 - β₁) • g i st.params,
         fun i ↦ β₂ • st.secondMoment i +
           (1 - β₂) • WithLp.toLp 2 (fun j ↦ (g i st.params).ofLp j * (g i st.params).ofLp j)⟩ :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem noBiasAutoAdamStep_params (n : ℕ) (β₁ β₂ η : ℝ)
     (g : Fin n → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (st : NoBiasAutoAdamState ι n) :
     (noBiasAutoAdamStep n β₁ β₂ η g st).params =
-      st.params - η • ((1 / (n : ℝ)) • ∑ i : Fin n, noBiasAutoAdamDirection β₁ β₂ g st i) := rfl
+      st.params - η • ((1 / (n : ℝ)) • ∑ i : Fin n, noBiasAutoAdamDirection β₁ β₂ g st i) := by rfl
 
 @[simp, grind =]
 theorem noBiasAutoAdamStep_firstMoment (n : ℕ) (β₁ β₂ η : ℝ)
     (g : Fin n → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (st : NoBiasAutoAdamState ι n) :
     (noBiasAutoAdamStep n β₁ β₂ η g st).firstMoment =
-      fun i ↦ β₁ • st.firstMoment i + (1 - β₁) • g i st.params := rfl
+      fun i ↦ β₁ • st.firstMoment i + (1 - β₁) • g i st.params := by rfl
 
 @[simp, grind =]
 theorem noBiasAutoAdamStep_secondMoment (n : ℕ) (β₁ β₂ η : ℝ)
     (g : Fin n → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (st : NoBiasAutoAdamState ι n) :
     (noBiasAutoAdamStep n β₁ β₂ η g st).secondMoment = fun i ↦
       β₂ • st.secondMoment i +
-        (1 - β₂) • WithLp.toLp 2 (fun j ↦ (g i st.params).ofLp j * (g i st.params).ofLp j) := rfl
+        (1 - β₂) • WithLp.toLp 2 (fun j ↦ (g i st.params).ofLp j * (g i st.params).ofLp j) := by rfl
 
 /-- `k`-step rollout of `AutoAdam` without bias correction starting from `w₀` with step size `η`. -/
 def noBiasAutoAdamRollout (n : ℕ) (β₁ β₂ η : ℝ)
@@ -750,13 +829,13 @@ theorem noBiasAutoAdamRollout_def (n : ℕ) (β₁ β₂ η : ℝ)
 @[simp, grind =]
 theorem noBiasAutoAdamRollout_zero (n : ℕ) (β₁ β₂ η : ℝ)
     (g : Fin n → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (w₀ : EuclideanSpace ℝ ι) :
-    noBiasAutoAdamRollout n β₁ β₂ η g w₀ 0 = NoBiasAutoAdamState.init w₀ g := rfl
+    noBiasAutoAdamRollout n β₁ β₂ η g w₀ 0 = NoBiasAutoAdamState.init w₀ g := by rfl
 
 @[simp, grind =]
 theorem noBiasAutoAdamRollout_succ (n : ℕ) (β₁ β₂ η : ℝ)
     (g : Fin n → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (w₀ : EuclideanSpace ℝ ι) (k : ℕ) :
     noBiasAutoAdamRollout n β₁ β₂ η g w₀ (k + 1) =
-      noBiasAutoAdamStep n β₁ β₂ η g (noBiasAutoAdamRollout n β₁ β₂ η g w₀ k) := rfl
+      noBiasAutoAdamStep n β₁ β₂ η g (noBiasAutoAdamRollout n β₁ β₂ η g w₀ k) := by rfl
 
 /-- When `β₁ = 0` and `β₂ = 1`, the first-moment estimates of `AutoAdam` without bias correction
 at step `k + 1` equal `fun i ↦ g i w_k`. -/
@@ -825,74 +904,99 @@ theorem noBiasAutoAdamRollout_zero_one_params_succ_two [Fintype ι] [DecidableEq
   rw [noBiasAutoAdamRollout_zero_one_params_succ 2 η ![g₀, g₁] w₀ hv k, Fin.sum_univ_two]
   simp
 
-private lemma noBiasAutoAdamDirection_zero_one_scale_of_eq {n : ℕ}
-    (g : Fin n → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (w₀ : EuclideanSpace ℝ ι)
+private lemma noBiasAutoAdamDirection_scale_of_eq {n : ℕ} (β₁ β₂ : ℝ)
+    (g : Fin n → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι)
     (c : Fin n → ℝ) (hc : ∀ i, 0 < c i) (st₁ st₂ : NoBiasAutoAdamState ι n) (i : Fin n)
     (hparams : st₁.params = st₂.params)
-    (hv₁ : ∀ j, (st₁.secondMoment i).ofLp j = (c i) ^ 2 * ((g i w₀).ofLp j) ^ 2)
-    (hv₂ : ∀ j, (st₂.secondMoment i).ofLp j = ((g i w₀).ofLp j) ^ 2) :
-    noBiasAutoAdamDirection 0 1 (fun i w ↦ c i • g i w) st₁ i =
-      noBiasAutoAdamDirection 0 1 g st₂ i := by
+    (hm : ∀ j, (st₁.firstMoment i).ofLp j = c i * (st₂.firstMoment i).ofLp j)
+    (hv : ∀ j, (st₁.secondMoment i).ofLp j = (c i) ^ 2 * (st₂.secondMoment i).ofLp j) :
+    noBiasAutoAdamDirection β₁ β₂ (fun i w ↦ c i • g i w) st₁ i =
+      noBiasAutoAdamDirection β₁ β₂ g st₂ i := by
   apply WithLp.ofLp_injective 2; funext j
-  simp only [noBiasAutoAdamDirection_ofLp, zero_smul, sub_zero, one_smul, zero_add, sub_self,
-    add_zero, hparams, hv₁ j, hv₂ j, WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul]
-  rw [← mul_pow, Real.sqrt_sq_eq_abs, Real.sqrt_sq_eq_abs, abs_mul, abs_of_pos (hc i),
+  simp only [noBiasAutoAdamDirection_ofLp, WithLp.ofLp_add, WithLp.ofLp_smul, Pi.add_apply,
+    Pi.smul_apply, smul_eq_mul, hparams, hm j, hv j]
+  have hnum : β₁ * (c i * (st₂.firstMoment i).ofLp j) +
+      (1 - β₁) * (c i * (g i st₂.params).ofLp j) =
+      c i * (β₁ * (st₂.firstMoment i).ofLp j + (1 - β₁) * (g i st₂.params).ofLp j) := by ring
+  have hden : β₂ * ((c i) ^ 2 * (st₂.secondMoment i).ofLp j) +
+      (1 - β₂) * ((c i * (g i st₂.params).ofLp j) * (c i * (g i st₂.params).ofLp j)) =
+      (c i) ^ 2 * (β₂ * (st₂.secondMoment i).ofLp j +
+        (1 - β₂) * ((g i st₂.params).ofLp j * (g i st₂.params).ofLp j)) := by ring
+  rw [hnum, hden, Real.sqrt_mul (sq_nonneg (c i)), Real.sqrt_sq (hc i).le,
     mul_div_mul_left _ _ (hc i).ne']
 
-private lemma noBiasAutoAdamRollout_zero_one_task_scale_aux (n : ℕ) (η : ℝ)
+private lemma noBiasAutoAdamRollout_task_scale_aux (n : ℕ) (β₁ β₂ η : ℝ)
     (g : Fin n → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (w₀ : EuclideanSpace ℝ ι)
     (c : Fin n → ℝ) (hc : ∀ i, 0 < c i) (k : ℕ) :
-    (noBiasAutoAdamRollout n 0 1 η (fun i w ↦ c i • g i w) w₀ k).params =
-      (noBiasAutoAdamRollout n 0 1 η g w₀ k).params ∧
-    ∀ i j,
-      ((noBiasAutoAdamRollout n 0 1 η (fun i w ↦ c i • g i w) w₀ k).secondMoment i).ofLp j =
-        (c i) ^ 2 * ((g i w₀).ofLp j) ^ 2 := by
+    (noBiasAutoAdamRollout n β₁ β₂ η (fun i w ↦ c i • g i w) w₀ k).params =
+      (noBiasAutoAdamRollout n β₁ β₂ η g w₀ k).params ∧
+    (∀ i j,
+      ((noBiasAutoAdamRollout n β₁ β₂ η (fun i w ↦ c i • g i w) w₀ k).firstMoment i).ofLp j =
+        c i * ((noBiasAutoAdamRollout n β₁ β₂ η g w₀ k).firstMoment i).ofLp j) ∧
+    (∀ i j,
+      ((noBiasAutoAdamRollout n β₁ β₂ η (fun i w ↦ c i • g i w) w₀ k).secondMoment i).ofLp j =
+        (c i) ^ 2 * ((noBiasAutoAdamRollout n β₁ β₂ η g w₀ k).secondMoment i).ofLp j) := by
   induction k with
   | zero =>
-      refine ⟨rfl, fun i j ↦ ?_⟩
-      simp only [noBiasAutoAdamRollout_zero, NoBiasAutoAdamState.init_secondMoment,
-        WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul]
-      ring
+      refine ⟨rfl, fun i j ↦ ?_, fun i j ↦ ?_⟩
+      · simp
+      · simp only [noBiasAutoAdamRollout_zero, NoBiasAutoAdamState.init_secondMoment,
+          WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul]
+        ring
   | succ k ih =>
-      refine ⟨?_, fun i j ↦ by simpa using ih.2 i j⟩
-      simp only [noBiasAutoAdamRollout_succ, noBiasAutoAdamStep_params, ih.1]
-      congr 3
-      exact Finset.sum_congr rfl fun i _ ↦ noBiasAutoAdamDirection_zero_one_scale_of_eq g w₀ c hc
-        _ _ i ih.1 (ih.2 i) (noBiasAutoAdamRollout_zero_one_secondMoment n η g w₀ k i)
+      rcases ih with ⟨hp, hm, hv⟩
+      refine ⟨?_, fun i j ↦ ?_, fun i j ↦ ?_⟩
+      · simp only [noBiasAutoAdamRollout_succ, noBiasAutoAdamStep_params, hp]
+        congr 3
+        exact Finset.sum_congr rfl fun i _ ↦
+          noBiasAutoAdamDirection_scale_of_eq β₁ β₂ g c hc _ _ i hp (hm i) (hv i)
+      · simp only [noBiasAutoAdamRollout_succ, noBiasAutoAdamStep_firstMoment, WithLp.ofLp_add,
+          WithLp.ofLp_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul, hp, hm i j]
+        ring
+      · simp only [noBiasAutoAdamRollout_succ, noBiasAutoAdamStep_secondMoment, WithLp.ofLp_add,
+          WithLp.ofLp_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul, hp, hv i j]
+        ring
 
-/-- In `AutoAdam` without bias correction with `β₁ = 0` and `β₂ = 1`, rescaling each loss
-component's gradient `g i` by an independent positive factor `c i > 0` leaves every component's
-normalized update direction `d_i` unchanged at every iteration `k`. -/
-theorem noBiasAutoAdam_direction_task_scale_invariant (n : ℕ) (η : ℝ)
+/-- In `AutoAdam` without bias correction for arbitrary momentum parameters `β₁`, `β₂`, rescaling
+each loss component's gradient `g i` by an independent positive factor `c i > 0` leaves every
+component's normalized update direction `d_i` unchanged at every iteration `k`. -/
+theorem noBiasAutoAdam_direction_task_scale_invariant (n : ℕ) (β₁ β₂ η : ℝ)
     (g : Fin n → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (w₀ : EuclideanSpace ℝ ι)
     (c : Fin n → ℝ) (hc : ∀ i, 0 < c i) (k : ℕ) (i : Fin n) :
-    noBiasAutoAdamDirection 0 1 (fun i w ↦ c i • g i w)
-        (noBiasAutoAdamRollout n 0 1 η (fun i w ↦ c i • g i w) w₀ k) i =
-      noBiasAutoAdamDirection 0 1 g (noBiasAutoAdamRollout n 0 1 η g w₀ k) i :=
-  let ⟨hparams, hv₁⟩ := noBiasAutoAdamRollout_zero_one_task_scale_aux n η g w₀ c hc k
-  noBiasAutoAdamDirection_zero_one_scale_of_eq g w₀ c hc _ _ i hparams
-    (hv₁ i) (noBiasAutoAdamRollout_zero_one_secondMoment n η g w₀ k i)
+    noBiasAutoAdamDirection β₁ β₂ (fun i w ↦ c i • g i w)
+        (noBiasAutoAdamRollout n β₁ β₂ η (fun i w ↦ c i • g i w) w₀ k) i =
+      noBiasAutoAdamDirection β₁ β₂ g (noBiasAutoAdamRollout n β₁ β₂ η g w₀ k) i :=
+  let ⟨hp, hm, hv⟩ := noBiasAutoAdamRollout_task_scale_aux n β₁ β₂ η g w₀ c hc k
+  noBiasAutoAdamDirection_scale_of_eq β₁ β₂ g c hc _ _ i hp (hm i) (hv i)
 
-/-- In `AutoAdam` without bias correction with `β₁ = 0` and `β₂ = 1`, rescaling the component
-gradients `g i ↦ c • g i` by a positive scalar `c > 0` leaves every component's normalized update
-direction `d_i` unchanged at every iteration `k`. -/
-theorem noBiasAutoAdam_direction_scale_invariant (n : ℕ) (η : ℝ)
+/-- In `AutoAdam` without bias correction for arbitrary momentum parameters `β₁`, `β₂`, rescaling
+all component gradients `g i ↦ c • g i` by a positive scalar `c > 0` leaves every component's
+normalized update direction `d_i` unchanged at every iteration `k`. -/
+theorem noBiasAutoAdam_direction_scale_invariant (n : ℕ) (β₁ β₂ η : ℝ)
     (g : Fin n → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (w₀ : EuclideanSpace ℝ ι)
     (c : ℝ) (hc : 0 < c) (k : ℕ) (i : Fin n) :
-    noBiasAutoAdamDirection 0 1 (fun i w ↦ c • g i w)
-        (noBiasAutoAdamRollout n 0 1 η (fun i w ↦ c • g i w) w₀ k) i =
-      noBiasAutoAdamDirection 0 1 g (noBiasAutoAdamRollout n 0 1 η g w₀ k) i :=
-  noBiasAutoAdam_direction_task_scale_invariant n η g w₀ (fun _ ↦ c) (fun _ ↦ hc) k i
+    noBiasAutoAdamDirection β₁ β₂ (fun i w ↦ c • g i w)
+        (noBiasAutoAdamRollout n β₁ β₂ η (fun i w ↦ c • g i w) w₀ k) i =
+      noBiasAutoAdamDirection β₁ β₂ g (noBiasAutoAdamRollout n β₁ β₂ η g w₀ k) i :=
+  noBiasAutoAdam_direction_task_scale_invariant n β₁ β₂ η g w₀ (fun _ ↦ c) (fun _ ↦ hc) k i
 
-/-- In `AutoAdam` without bias correction with `β₁ = 0` and `β₂ = 1`, rescaling each loss
-component's gradient `g i` by an independent positive factor `c i > 0` leaves the entire parameter
-trajectory `w_k` unchanged. -/
+/-- In `AutoAdam` without bias correction for arbitrary momentum parameters `β₁`, `β₂`, rescaling
+each loss component's gradient `g i` by an independent positive factor `c i > 0` leaves the entire
+parameter trajectory `w_k` unchanged. -/
+theorem noBiasAutoAdamRollout_params_scale_invariant (n : ℕ) (β₁ β₂ η : ℝ)
+    (g : Fin n → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (w₀ : EuclideanSpace ℝ ι)
+    (c : Fin n → ℝ) (hc : ∀ i, 0 < c i) (k : ℕ) :
+    (noBiasAutoAdamRollout n β₁ β₂ η (fun i w ↦ c i • g i w) w₀ k).params =
+      (noBiasAutoAdamRollout n β₁ β₂ η g w₀ k).params :=
+  (noBiasAutoAdamRollout_task_scale_aux n β₁ β₂ η g w₀ c hc k).1
+
+/-- Specialization of `noBiasAutoAdamRollout_params_scale_invariant` to `β₁ = 0`, `β₂ = 1`. -/
 theorem noBiasAutoAdamRollout_zero_one_params_scale_invariant (n : ℕ) (η : ℝ)
     (g : Fin n → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (w₀ : EuclideanSpace ℝ ι)
     (c : Fin n → ℝ) (hc : ∀ i, 0 < c i) (k : ℕ) :
     (noBiasAutoAdamRollout n 0 1 η (fun i w ↦ c i • g i w) w₀ k).params =
       (noBiasAutoAdamRollout n 0 1 η g w₀ k).params :=
-  (noBiasAutoAdamRollout_zero_one_task_scale_aux n η g w₀ c hc k).1
+  noBiasAutoAdamRollout_params_scale_invariant n 0 1 η g w₀ c hc k
 
 end NoBiasAutoAdam
 

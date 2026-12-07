@@ -1,5 +1,7 @@
 # Modified Security Analysis of DIQKD with Random Key Basis (`arXiv:2508.12938v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Sawan Bhattacharyya, Turbasu Chatterjee, Pankaj Agrawal, and Prasenjit Deb, *Modified security analysis of device-independent quantum key distribution with random key basis* ([arXiv:2508.12938](https://arxiv.org/abs/2508.12938), version `arXiv:2508.12938v1`, compiled source `DIQKD_RKB.tex`, 2,510 lines).
 
 All theorems are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, zero external `megatheorem` axioms, and zero open-conjecture hypotheses. Where the compiled source contains statement-level discrepancies, the amended theorems are proved in the core modules and genuine-carrier counterexamples to the unedited source statements are verified in [`Counterexamples.lean`](Papers/arxiv_2508_12938/Counterexamples.lean) and documented in `## Formalization Notes`.

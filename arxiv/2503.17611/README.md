@@ -1,13 +1,15 @@
 # On continuous polynomials of the Macías space
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jhixon Macías, *"On continuous polynomials of the Macías space"*
-(`arXiv:2503.17611v1`), proved under standard Lean axioms (`propext`,
+(`arXiv:2503.17611v2`), proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-1. **Section 4 (`refcon.tex`, `arXiv:2503.17611v1`, Final comment)**:
-   - **Compiled statement**: In the closing discussion of Section 4 (`refcon.tex`, `arXiv:2503.17611v1`), the author writes:
+1. **Section 4 (`refcon.tex`, `arXiv:2503.17611v2`, Final comment)**:
+   - **Compiled statement**: In the closing discussion of Section 4 (`refcon.tex`, `arXiv:2503.17611v2`), the author writes:
      > *"For example, functions $f:\mathbb{N}\to\mathbb{N}$ of the form $f(x)=a^x+b$ with $a,b\in\mathbb{N}$ and $a\neq b$ are not continuous in $M(\mathbb{N})$ by applying the theory of primitive roots $\pmod p$ with $p$ a prime number and Theorem \ref{thfinal}."*
    - **Note**:
      1. When $a = 1$ (for instance $a = 1$ and $b = 2$, which satisfy $a, b \in \mathbb{N}_+$ and $a \neq b$), the map $f(x) = 1^x + b = 1 + b$ is constant (equal to $3$ when $b = 2$) and therefore continuous in $M(\mathbb{N})$.
@@ -22,7 +24,7 @@ Lean 4 formalization of Jhixon Macías, *"On continuous polynomials of the Mací
 - **Title**: *On continuous polynomials of the Macías space*
 - **Author(s)**: Jhixon Macías
 - **Copyright**: Copyright © 2025 Jhixon Macías (the author(s); retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.17611 (`arXiv:2503.17611v1`, formalized version `arXiv:2503.17611v1`); arXiv math.GN (2025)
+- **Source**: https://arxiv.org/abs/2503.17611 (`arXiv:2503.17611v2`, formalized version `arXiv:2503.17611v2`); arXiv math.GN (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original author or copyright holders is implied.
@@ -30,7 +32,7 @@ Lean 4 formalization of Jhixon Macías, *"On continuous polynomials of the Mací
 ## Mathematical Scope
 
 All compiled definitions, lemmas, theorems, corollaries, and examples in
-`arXiv:2503.17611v1` are formalized under standard Lean axioms (with the Section 4 remark on
+`arXiv:2503.17611v2` are formalized under standard Lean axioms (with the Section 4 remark on
 shifted exponential functions repaired at $a = 1$ and proved directly; see `## Formalization Notes`):
 
 - **Section 2 (The Macías space)**: the topological space $M(\mathbb{N}) = (\mathbb{N}_+, \tau_M)$

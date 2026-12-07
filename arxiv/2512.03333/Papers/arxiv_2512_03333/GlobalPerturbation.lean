@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xun Tang, Haoxuan Chen, Yuehaw Khoo, Lexing
    Ying, "Sketch Tomography: Hybridizing Classical Shadow and Matrix Product State",
-   arXiv:2512.03333 (v1), https://arxiv.org/abs/2512.03333. Original paper copyright (c) 2026
+   arXiv:2512.03333 (v2), https://arxiv.org/abs/2512.03333. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ public import Papers.arxiv_2512_03333.TTPerturbation
 
 Formalizes the global relative Frobenius accuracy bound, the informal sample-complexity
 guarantee, and a joint `n = 2` non-vacuity witness
-(`arXiv:2512.03333v1`, `sn-article.tex` §2 L184–187 and §4.4 L942–1027).
+(`arXiv:2512.03333v2`, `sn-article.tex` §2 L184–187 and §4.4 L942–1027).
 
 ## Main declarations
 

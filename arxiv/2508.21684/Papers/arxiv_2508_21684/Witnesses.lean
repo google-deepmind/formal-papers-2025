@@ -661,7 +661,7 @@ theorem nonlinear_robust_joint_witness :
       ring
 
 /-- Non-degenerate `Fin 2 × Fin 2` joint satisfiability witness for `IsHJBValueFunction` and all
-hypotheses of `nonlinear_hjb_verification` (`\label{eq:nLQR}`, `main.tex:384-396`):
+hypotheses of `nonlinear_hjb_verification` (Eq. (5), `main.tex:384-396`):
 nonlinear cubic drift `a(z) = (-z₀³, -z₁³)`, `b(z) = I₂`, nonnegative running cost
 `c(z) = 2 (z₀⁴ + z₁⁴) + z ⬝ᵥ z`, `R = I₂`, terminal cost `G(z) = (1/2) (z ⬝ᵥ z)` on `[0, 1]`,
 stationary HJB value function `φ(t, z) = (1/2) (z ⬝ᵥ z)`, and explicit nonzero controlled
@@ -752,7 +752,7 @@ theorem nonlinear_hjb_joint_witness :
       fun_prop
     exact hcont.intervalIntegrable 0 1
 
-/-- Non-degenerate dimensionality-reducing witness for `IsDMDcProjection` (`\label{eq:DMDc}`,
+/-- Non-degenerate dimensionality-reducing witness for `IsDMDcProjection` (Eq. (9),
 `main.tex:560-565`): the `2 × 3` projection matrix `Φ = !![1, 0, 0; 0, 1, 0]` has orthonormal rows
 `Φ * Φᵀ = 1`, and on `z = ![1, 2, 3]` both the reduced state `dmdcEncode Φ z = ![1, 2]` and the
 orthogonal residual `z - dmdcDecode Φ (dmdcEncode Φ z) = ![0, 0, 3]` are nonzero. -/

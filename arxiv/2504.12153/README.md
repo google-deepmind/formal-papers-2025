@@ -1,8 +1,10 @@
 # Formalization of *Central-Upwind Scheme for the Phase-Transition Traffic Flow Model* (`arXiv:2504.12153`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-Source: `CKMZ_PTM_Revised.tex` (`arXiv:2504.12153`, dated 2025-06-30; Shaoshuai Chu, Alexander Kurganov, Saeed Mohammadian, and Zuduo Zheng, *Central-Upwind Scheme for the Phase-Transition Traffic Flow Model*).
+Source: `CKMZ_PTM_Revised.tex` (`arXiv:2504.12153v2`, dated 2025-06-30; Shaoshuai Chu, Alexander Kurganov, Saeed Mohammadian, and Zuduo Zheng, *Central-Upwind Scheme for the Phase-Transition Traffic Flow Model*).
 
 ### 1. Boundary-Case Strict Inequality Gap in Phase-Space Projection (`\label{appc}`, Section 3.1, lines 506–514)
 

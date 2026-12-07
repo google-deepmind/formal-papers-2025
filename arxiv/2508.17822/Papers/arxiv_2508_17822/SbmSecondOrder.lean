@@ -13,11 +13,11 @@ module
 
 public import PaperLib.Probability.Combinatorics.BinomialRandomGraph.SparseGeodesic
 public import Papers.arxiv_2508_17822.Defs
-public import Papers.arxiv_2508_17822.PoissonAndEnsembles
-public import Papers.arxiv_2508_17822.OptimalConnectivity
+import Papers.arxiv_2508_17822.PoissonAndEnsembles
+import Papers.arxiv_2508_17822.OptimalConnectivity
 public import Papers.arxiv_2508_17822.SbmHomophily
-public import Papers.arxiv_2508_17822.SbmBounds
-public import Papers.arxiv_2508_17822.SbmFirstOrder
+import Papers.arxiv_2508_17822.SbmBounds
+import Papers.arxiv_2508_17822.SbmFirstOrder
 
 import PaperLib.Probability.Combinatorics.BinomialRandomGraph.WalkExpectation
 import PaperLib.Probability.Combinatorics.BinomialRandomGraph.WalkPatternBounds
@@ -44,7 +44,7 @@ ratio* (`arXiv:2508.17822v1`), proved unconditionally under standard Lean axioms
      `SimpleGraph.integral_walk_prod_on_edgeEvent_le` and
      `SimpleGraph.exists_integral_inv_add_one_pow_poissonMeasure_mul_le`, absorbed into `ε₀ n`),
      and the boundary `t = 2` damped bound (`setIntegral_pow_moorePenroseSymmAdj_boundary_le`
-     + monotonicity of `x ↦ (1 - exp (-x)) / x²` showing `damped(d') ≤ (1 + 2 θ) damped(d)`)
+     + antitonicity of `x ↦ (1 - exp (-x)) / x` showing `damped(d') ≤ (1 + 2 θ) damped(d)`)
      to bound `E[higherOrderHomophily G.moorePenroseSymmAdj 2 (y n)]` by
      `(1 + ε₀ n) (1 + θ n)² (π_nᵀ D_n⁻¹ B_n D_n⁻¹ π_n) + (1 + ε₂ n) (1 + 2 θ n) (1 + θ n)
      Tr(C_nᵀ D_n⁻¹/² B_n diag(sbmDampedDiagVec) Π_n B_n D_n⁻¹/² C_n)`.
@@ -228,7 +228,6 @@ private lemma sbm_order_two_damped_le {V κ : Type*} [Fintype V] [DecidableEq V]
     (h0' : ∀ u v : κ, 0 ≤ B u v / (Fintype.card V : ℝ))
     (hπemp : ∀ u : κ, empClassProp yHat u = π u)
     (hd_u_pos : ∀ u : κ, 0 < sbmDegreeVec B π u)
-    (hd2 : ∀ u : κ, 2 ≤ sbmDegreeVec B π u)
     {θ : ℝ} (hθ_nn : 0 ≤ θ)
     (hdeg_eq : ∀ i : V, expectedDegreeVec p i =
       sbmDegreeVec B π (yHat i) - B (yHat i) (yHat i) / (Fintype.card V : ℝ))
@@ -254,7 +253,7 @@ private lemma sbm_order_two_damped_le {V κ : Type*} [Fintype V] [DecidableEq V]
   have hl_dam : ∀ l : V,
       dampedInvDegMatrix p l l ≤ (1 + 2 * θ) * sbmDampedDiagVec B π (yHat l) := fun l ↦ by
     rw [dampedInvDegMatrix_apply_self, sbmDampedDiagVec_def, hdeg_eq l]
-    refine damped_diag_le_one_add_two_mul (hd2 (yHat l)) hθ_nn (hdeg_lb (yHat l)).1 ?_
+    refine damped_diag_le_one_add_two_mul (hd_u_pos (yHat l)) hθ_nn (hdeg_lb (yHat l)).1 ?_
       (hdeg_lb (yHat l)).2
     have hdiag_nn : 0 ≤ B (yHat l) (yHat l) / (Fintype.card V : ℝ) := h0' _ _
     linarith
@@ -686,7 +685,6 @@ section SecondOrder
 /-- Second-order bound in `lemma:sbm_homophily` (`main.tex:1338`, `L1856–1898`, `L1915–1941`,
 with the repaired second term `Cᵀ D⁻¹/² B (D⁻¹ - D⁻²(I - e⁻ᴰ)) Π B D⁻¹/² C`):
 for a sparse SBM sequence with `(max 1 ⟨d_n⟩) ^ 4 = o(|V n|)`, unconditionally, asymptotically
-whenever `2 ≤ sbmDegreeVec (B n) (π n) u`:
 `E[higherOrderHomophily G.moorePenroseSymmAdj 2 (y n)]` is bounded by
 `(1 + ε₀ n) (1 + θ n)² (π_n ⬝ᵥ (D_n⁻¹ *ᵥ (B_n *ᵥ (D_n⁻¹ *ᵥ π_n)))) + (1 + ε₂ n) (1 + 2 θ n)
 (1 + θ n) Tr(C_nᵀ D_n⁻¹/² B_n diag(sbmDampedDiagVec) Π_n B_n D_n⁻¹/² C_n)`. -/
@@ -715,7 +713,7 @@ theorem sbm_homophily_order_two_le {V κ : ℕ → Type*}
     ∃ (ε₀ ε₂ θ : ℕ → ℝ),
       Tendsto ε₀ atTop (𝓝 0) ∧ Tendsto ε₂ atTop (𝓝 0) ∧
       Tendsto θ atTop (𝓝 0) ∧ (∀ n, 0 ≤ θ n) ∧
-      ∀ᶠ n in atTop, (∀ u : κ n, 2 ≤ sbmDegreeVec (B n) (π n) u) →
+      ∀ᶠ n in atTop,
         ∫ G, higherOrderHomophily G.moorePenroseSymmAdj 2 (y n)
             ∂(inhomogeneousRandomMeasure (V n) (p n)) ≤
           (1 + ε₀ n) * (1 + θ n) ^ 2 *
@@ -792,7 +790,7 @@ theorem sbm_homophily_order_two_le {V κ : ℕ → Type*}
     sbm_eventually_nonneg_one_add hε₂, hcard_pos, hmean_pos, hdeg_pos, hA_le, hdeg_ev, hB_nn,
     hB_le_n, hπ_pos, hπ_emp, hd_pos, hB_C, hc_ev, hC_small, hC_half, hC'_small] with
     n hn_b hn_diag h12ε₀ h1ε₀ h1ε₂ hn_pos hm_pos hdp hA_C hdv hBnn hB1 hπpos hπemp
-    hdpos hBC hcev hCs hChalf hC's hd2
+    hdpos hBC hcev hCs hChalf hC's
   have hnR_pos : (0 : ℝ) < (Fintype.card (V n) : ℝ) := Nat.cast_pos.mpr hn_pos
   have hnR_ne : (Fintype.card (V n) : ℝ) ≠ 0 := hnR_pos.ne'
   have h0' : ∀ u v, 0 ≤ B n u v / (Fintype.card (V n) : ℝ) := fun u v ↦
@@ -851,7 +849,7 @@ theorem sbm_homophily_order_two_le {V κ : ℕ → Type*}
           (dampedInvDegMatrix (p n) * expectedAdjMatrix (p n)) ^ 1 *
           expectedInvSqrtDegMatrix (p n)) i j ≤
         (1 + 2 * θ n) * (1 + θ n) * liftBlockMatrix Mblk (yHat n) i j := fun i j ↦
-    sbm_order_two_damped_le (π n) (yHat n) hBnn h0' hπemp hd_u_pos hd2
+    sbm_order_two_damped_le (π n) (yHat n) hBnn h0' hπemp hd_u_pos
       (hθ_nn n) hdeg_eq hdeg_lb hA_le_blk i j
   have hdeg_U : ∀ U : Finset (V n), U.card ≤ 3 → ∀ u ∈ U,
       (c₁' / 2) * expectedMeanDegree (p n) ≤ extExpectedDeg (p n) U u := fun U hU u hu ↦ by

@@ -14,7 +14,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Runfeng Liu and Qi Wang,
 "On the cross-correlation properties of large-size families of Costas arrays",
-arXiv:2506.12559 (v1), https://arxiv.org/abs/2506.12559.
+arXiv:2506.12559 (v2), https://arxiv.org/abs/2506.12559.
 Original paper copyright (c) 2025 Runfeng Liu and Qi Wang, licensed under Creative Commons
 Attribution 4.0 International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see Section 5 of
@@ -40,7 +40,7 @@ import Mathlib.RingTheory.IntegralDomain
 # Exponential and Logarithmic Welch Families, Power Permutations, and Kelley–Owen Trinomial Bounds
 
 This module formalizes the algebraic Costas array and power permutation constructions together
-with the Kelley–Owen trinomial root bound from Section 2 (`arXiv:2506.12559v1`, `fca-rev.tex`):
+with the Kelley–Owen trinomial root bound from Section 2 (`arXiv:2506.12559v2`, `fca-rev.tex`):
 * `IsPrimitiveElement`, `finEquivZModUnits`, `expWelchPerm`, `logWelchPerm`, `expWelchFamily`,
   `logWelchFamily`: primitive elements of $\mathbb{F}_p$, exponential and logarithmic Welch Costas
   arrays, and their $\phi(p - 1)$-element families $\mathcal{W}_p$ and $\mathcal{W}_p^l$.
@@ -71,7 +71,7 @@ with the Kelley–Owen trinomial root bound from Section 2 (`arXiv:2506.12559v1`
 
 ## Source correspondence
 
-Section `\label{sec-pre}` of `fca-rev.tex` (`arXiv:2506.12559v1`):
+Section `\label{sec-pre}` of `fca-rev.tex` (`arXiv:2506.12559v2`):
 * Construction 1 (`\label{const-exp-welch}`, lines 193–199): `IsPrimitiveElement`, `expWelchPerm`,
   `isCostas_expWelchPerm`.
 * Construction 2 (`\label{const-log-welch}`, lines 201–205): `logWelchPerm`,

@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muhammad Bilal, "Network-Optimised Spiking
-   Neural Network for Event-Driven Networking", arXiv:2509.23516 (v1),
-   https://arxiv.org/abs/2509.23516v1. Original paper copyright (c) 2026 the author(s), licensed
+   Neural Network for Event-Driven Networking", arXiv:2509.23516 (v4),
+   https://arxiv.org/abs/2509.23516v4. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -54,14 +54,12 @@ saddle-node, Hopf, and Bogdanov–Takens bifurcation structure of NOS under stan
 
 ## Source correspondence
 
-- `references.tex` (`arXiv:2509.23516v1`): Sections
-  `\ref{sec:Jstability-local}`, `\ref{sec:stability-threshold}`, Discussion (`L463`), Appendix
-  `\ref{app:Jstability-local}`, and Appendix `\ref{sec:bifurcationOP}` (`L1918`–`L1985`).
+- `references.tex` (`arXiv:2509.23516v4`): Sections 3.2 and 3.4, Discussion (`L463`), Appendix K.3,
+  and Appendix L (`L1918`–`L1985`).
 
 ## Formalization notes
 
-None in this module; see `## Formalization Notes` in `Papers/arxiv_2509_23516/README.md` for
-downstream repairs.
+None in this module; see `## Formalization Notes` in `README.md` for downstream repairs.
 -/
 
 public section
@@ -721,7 +719,7 @@ theorem strictAnti_nosEqDrive_alpha {κ β γ lam χ vRest a b μ vStar : ℝ} (
 
 /-- Implicit-function queue reduction $\frac{dv^*}{d\kappa}(\kappa_0) < 0$ along any
 differentiable equilibrium branch $\kappa \mapsto v^*(\kappa)$ with $v^*(\kappa_0) \ne 0$ and
-$f'_{\mathrm{sat}}(v^*(\kappa_0)) + L < 0$ (`\eqref{eq:dvdkappa_IFT}`). -/
+$f'_{\mathrm{sat}}(v^*(\kappa_0)) + L < 0$ (Equation (78)). -/
 theorem deriv_vStar_kappa_neg {α κ₀ L C : ℝ} {vStar : ℝ → ℝ}
     (hα : 0 < α) (hκ₀ : 0 < κ₀) (hv₀ : vStar κ₀ ≠ 0)
     (hv_diff : DifferentiableAt ℝ vStar κ₀)
@@ -1029,7 +1027,7 @@ theorem exists_nosNodeJacobian_regime_witnesses :
   · exact (nosNodeJacobian_hopf_purelyImaginary_spectrum
       (by rw [nosNodeTrace_eq]; norm_num) (by norm_num)).2
 
-/-- Unconditional Table 3 witness for quadratic Hopf admissibility $(a + \mu)^2 < ab$,
+/-- Unconditional Table 4 witness for quadratic Hopf admissibility $(a + \mu)^2 < ab$,
 positive onset queue level $v_{\mathrm{H}} > 0$, strict ordering $I_{\mathrm{H}} < I_{\mathrm{SN}}$,
 strictly increasing $I_{\mathrm{H}}$ under a service-rate sweep $\lambda \in [1/5, 3/10]$, and
 Bogdanov--Takens coincidence $I_{\mathrm{H}} = I_{\mathrm{SN}}$ at $b = 5/4$. -/

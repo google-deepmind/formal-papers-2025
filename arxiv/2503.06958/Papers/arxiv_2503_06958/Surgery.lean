@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chihiro Oguri, Mao Shinoda, "On the
    stability of the penalty function for the $\mathbb{Z}^2$-hard square shift", arXiv:2503.06958
-   (v1), https://arxiv.org/abs/2503.06958v1. Original paper copyright (c) 2025 the author(s),
+   (v3), https://arxiv.org/abs/2503.06958v3. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,7 +17,7 @@ public import Papers.arxiv_2503_06958.Examples
 This module formalizes the two-dimensional path-wise surgery construction and Birkhoff sum
 estimates from Section 3 of Chihiro Oguri and Mao Shinoda, *On the stability of the penalty
 function for a nearest-neighbor $\mathbb{Z}^2$ subshift of finite type with the single-site
-fillability* (`arXiv:2503.06958v1`):
+fillability* (`arXiv:2503.06958v3`):
 
 * Bad-word sets on concentric shells $S^0$ and
   $S^i = \{\boldsymbol{u} \in \Lambda_i \setminus \Lambda_{i-1} \mid

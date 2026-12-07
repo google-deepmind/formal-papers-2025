@@ -1,17 +1,19 @@
 # New Perspectives on the Polyak Stepsize: Surrogate Functions and Negative Results
 
-Lean 4 formalization of `arXiv:2505.20219v1` in namespace `Papers.arxiv_2505_20219`. All
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2505.20219v2` in namespace `Papers.arxiv_2505_20219`. All
 definitions, lemmas, propositions, theorems, corollaries, and mathematical remarks in the compiled
 paper are formalized and proved from first principles under **standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms.
 
 ## Formalization Notes
 
-### Source Paper Notes and Statement Refinements (`arXiv:2505.20219v1`)
+### Source Paper Notes and Statement Refinements (`arXiv:2505.20219v2`)
 
 This document records five localized statement refinements encountered while formalizing Francesco
 Orabona and Ryan D'Orazio, *"New Perspectives on the Polyak Stepsize: Surrogate Functions and
-Negative Results"* (`arXiv:2505.20219v1`, `main.tex`). In every instance, the paper's underlying
+Negative Results"* (`arXiv:2505.20219v2`, `main.tex`). In every instance, the paper's underlying
 surrogate-function argument is mathematically sound and carries through once the intended
 subgradient qualification, constant factor, or recursion exponent is written out explicitly. Each
 item below lists the compiled `main.tex` location, a constructive counterexample to the literal
@@ -161,7 +163,7 @@ non-vacuity verification of the hypotheses, and the corresponding repaired theor
 - **Title**: *New Perspectives on the Polyak Stepsize: Surrogate Functions and Negative Results*
 - **Author(s)**: Francesco Orabona, Ryan D'Orazio
 - **Copyright**: Copyright © 2026 Francesco Orabona, Ryan D'Orazio (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.20219 (`arXiv:2505.20219v1`); arXiv math.OC (2026)
+- **Source**: https://arxiv.org/abs/2505.20219 (`arXiv:2505.20219v2`); arXiv math.OC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md`/`## Formalization Notes` files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -175,7 +177,7 @@ non-vacuity verification of the hypotheses, and the corresponding repaired theor
   independence/laws (`ProbabilityTheory.iIndepFun`, `ProbabilityTheory.HasLaw`,
   `MeasureTheory.Measure.infinitePi`, `MeasureTheory.volume`) reuse the shared `Mathlib`,
   `TauCeti`, and `PaperLib` libraries directly.
-- **Statement refinements**: Five localized statement discrepancies in `arXiv:2505.20219v1`
+- **Statement refinements**: Five localized statement discrepancies in `arXiv:2505.20219v2`
   (Theorem 1 items 1 and 3, Lemma 1 Equation (4), Lemma 2, and Theorem 3 bullet 3) are documented
   with constructive counterexamples and sharp repaired theorems in `## Formalization Notes`. Note
   that 1-based iterate indexing $(\boldsymbol{x}_1, \dots, \boldsymbol{x}_T)$ in `main.tex`

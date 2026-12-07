@@ -1,5 +1,7 @@
 # Revisiting the Blow-up Criterion and the Maximal Existence Time for Solutions of the Parabolic-Elliptic Keller-Segel System in 2D-Euclidean Space (`arXiv:2506.19582v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Patrick Maheux and Vittoria Pierfelice, *Revisiting the Blow-up Criterion and the Maximal Existence Time for Solutions of the Parabolic-Elliptic Keller-Segel System in 2D-Euclidean Space* (`arXiv:2506.19582v1`, `Vitt-Pat-art2-KS-Nonlinear-Arxiv.tex`), published in *Nonlinear Analysis* (DOI: `https://doi.org/10.1016/j.na.2025.114035`).
 
 ## Formalization Notes

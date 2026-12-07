@@ -1,5 +1,7 @@
 # The Lax–Friedrichs Method in One-Dimensional Hemodynamics (`arXiv:2501.16115v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the reduced one-dimensional cardiovascular fluid-structure models, Jin–Xin
 relaxation and Lax–Friedrichs finite-volume discretizations, characteristic MUSCL reconstructions,
 semi-implicit Voigt–Kelvin wall viscoelasticity, non-reflecting and physiological boundary

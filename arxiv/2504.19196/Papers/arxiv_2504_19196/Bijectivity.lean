@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarosh Adenwalla, "On a Generalisation of a
-   Function of Ron Graham's", arXiv:2504.19196 (v1), https://arxiv.org/abs/2504.19196v1. Original
+   Function of Ron Graham's", arXiv:2504.19196 (v2), https://arxiv.org/abs/2504.19196v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Papers.arxiv_2504_19196.UpperBounds
 # Bijectivity of $g_m$ for Prime Exponents, Composite Non-Bijectivity, and Fiber Bounds
 
 This module formalizes Section 5 of Sarosh Adenwalla, *On a Generalisation of a Function of Ron
-Graham's* (`arXiv:2504.19196v1`), proved under standard Lean axioms.
+Graham's* (`arXiv:2504.19196v2`), proved under standard Lean axioms.
 
 For prime exponents $m$, the generalized Graham function $g_m$ restricts to an explicit bijection
 between $\mathbb{N}$ and the set $\mathbb{N} \setminus \mathbb{P}$ of non-prime natural numbers,
@@ -455,7 +455,7 @@ theorem gEquivNonPrimes_symm_apply {m : ℕ} (hm : m.Prime) (y : {n : ℕ // ¬ 
 /-! ### Composite non-bijectivity conjecture and general composite non-injectivity criteria -/
 
 /-- Conjecture that for every composite exponent $m$, the function $g_m$ is neither injective nor
-surjective onto $\mathbb{N} \setminus \mathbb{P}$ (Adenwalla, `arXiv:2504.19196v1`). -/
+surjective onto $\mathbb{N} \setminus \mathbb{P}$ (Adenwalla, `arXiv:2504.19196v2`). -/
 def CompositeNonBijConjecture : Prop :=
   ∀ m : ℕ, m.IsComposite →
     ¬ Function.Injective (g m) ∧ ¬ (∀ y : ℕ, ¬ y.Prime → ∃ n : ℕ, g m n = y)
@@ -1135,7 +1135,7 @@ theorem not_surjective_and_not_injective_of_minFac_mem {m : ℕ} (hm : m.IsCompo
 /-! ### Prime-square collision conjecture and conditional $g_{4t}$ collisions -/
 
 /-- Conjecture that for every prime $p$, there exists $r \ne 2^p$ satisfying $g_{p^2}(r) = 2^p$
-(Adenwalla, `arXiv:2504.19196v1`). -/
+(Adenwalla, `arXiv:2504.19196v2`). -/
 def PrimeSqCollisionConjecture : Prop :=
   ∀ p : ℕ, p.Prime → ∃ r : ℕ, r ≠ 2 ^ p ∧ g (p ^ 2) r = 2 ^ p
 
@@ -1456,7 +1456,7 @@ theorem maxFiberSize_twentySeven : maxFiberSize 27 = 3 := by
   omega
 
 /-- Conjecture that the divisor-count bound $k(m) \le d(m) - 1$ is attained with equality for every
-prime power $m$ (Adenwalla, `arXiv:2504.19196v1`). -/
+prime power $m$ (Adenwalla, `arXiv:2504.19196v2`). -/
 def PrimePowFiberTightConjecture : Prop :=
   ∀ m : ℕ, IsPrimePow m → maxFiberSize m = m.divisors.card - 1
 

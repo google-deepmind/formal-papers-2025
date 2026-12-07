@@ -24,7 +24,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 Core definitions for Kangyu Lin and Toshiyuki Ohtsuka, *"A Gap Penalty Reformulation for
 Mathematical Programming with Complementarity Constraints: Convergence Analysis"*
-(`arXiv:2503.05181v1`):
+(`arXiv:2503.05181v2`):
 
 1. **MPCC formulation & index sets**: `MPCCPoint`, coordinate projections `projLamCoord`,
    `projEtaCoord`, `MPCCProblem`, `IsComplementarity`, `MPCCProblem.IsFeasible`,

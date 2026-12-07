@@ -1,5 +1,7 @@
 # Keyed Chaotic Dynamics for Privacy-Preserving Neural Inference (`arXiv:2505.23655`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical constructions, equations, algorithm, and dynamical and
 information-theoretic properties presented in Peter David Fagan, *Keyed Chaotic Dynamics for
 Privacy-Preserving Neural Inference* (`arXiv:2505.23655`), verified under standard Lean axioms.

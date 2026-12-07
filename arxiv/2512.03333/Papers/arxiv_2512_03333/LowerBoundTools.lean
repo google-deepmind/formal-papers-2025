@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xun Tang, Haoxuan Chen, Yuehaw Khoo, Lexing
    Ying, "Sketch Tomography: Hybridizing Classical Shadow and Matrix Product State",
-   arXiv:2512.03333 (v1), https://arxiv.org/abs/2512.03333. Original paper copyright (c) 2026
+   arXiv:2512.03333 (v2), https://arxiv.org/abs/2512.03333. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Basic.Real.Basic
 # Information-Theoretic Lower Bound Tools: Varshamov–Gilbert Lemma and Fano's Method
 
 This module formalizes the binary Varshamov–Gilbert packing lemma, Fano's multiple-hypothesis
-testing lower bound, and the symmetric Bernoulli relative-entropy bound from `arXiv:2512.03333v1`
+testing lower bound, and the symmetric Bernoulli relative-entropy bound from `arXiv:2512.03333v2`
 (Section 7), all under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 * `varshamov_gilbert_binary`, `sum_abs_sub_eq_card_filter`,

@@ -1,5 +1,7 @@
 # A Modified BGK Collision Operator for Exact Conservation in Numerical Solutions of Boltzmann-BGK
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Vienna B. Rossmanith, *"A Modified BGK Collision Operator for Exact Conservation in Numerical Solutions of Boltzmann-BGK"* ([`arXiv:2511.20664v1`](https://arxiv.org/abs/2511.20664)).
 
 ## Source & Attribution

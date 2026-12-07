@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleksandr Volkov, Nataliia Voinalovych, "On
-   a power series distribution with mean parameterization", arXiv:2511.00069 (v1),
+   a power series distribution with mean parameterization", arXiv:2511.00069 (v2),
    https://arxiv.org/abs/2511.00069, DOI: https://doi.org/10.24144/2616-7700.2025.47(2).22-27.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -57,7 +57,7 @@ the three classical variance-function examples (Bernoulli, Poisson, geometric).
 
 ## Source correspondence
 
-Formalized from `Volkov-Voinalovych.tex` (`arXiv:2511.00069v1`,
+Formalized from `Volkov-Voinalovych.tex` (`arXiv:2511.00069v2`,
 lines 45–46, 85–101, and 122–132).
 -/
 
@@ -491,7 +491,7 @@ theorem geometricExample_varianceFun {x : ℝ} (hx : 0 < x) :
 
 /-! ### Source discrepancy counterexamples -/
 
-/-- Counterexample for the Example 3 generating-function sign discrepancy in `arXiv:2511.00069v1`
+/-- Counterexample for the Example 3 generating-function sign discrepancy in `arXiv:2511.00069v2`
 (line 100): $w_{\mathrm{src}}(y) = (y - 1)^{-1}$ has Maclaurin series
 $\sum_{k=0}^\infty (-1) y^k$ on $(-1, 1)$ with negative coefficients $a_k = -1 < 0$ and takes
 negative values on $(0, 1)$, whereas $w(y) = (1 - y)^{-1}$ has $a_k = 1 \ge 0$ and variance
@@ -510,7 +510,7 @@ theorem geometricExample_source_sign_counterexample :
     ring
   rwa [hrhs] at hneg
 
-/-- Counterexample for the mean-parameterized PMF formula printed in `arXiv:2511.00069v1`
+/-- Counterexample for the mean-parameterized PMF formula printed in `arXiv:2511.00069v2`
 (lines 46, 131, and 200): setting $x = 1$ in
 $p_{\mathrm{src}}(k, x) = \binom{4k+1}{2k} 2^{-k} x^k (2k+1)^{k+1/2} (4k+1)^{-2k-3/2}$
 yields $p_{\mathrm{src}}(0, 1) = 1 \ne (\mathrm{volkovMeasure}\,1).\mathrm{real}\,\{0\}$ and

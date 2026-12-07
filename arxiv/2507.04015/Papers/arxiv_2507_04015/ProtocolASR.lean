@@ -20,7 +20,7 @@ public import Papers.arxiv_2507_04015.ProtocolCKS
 Formalizes Protocol 4 (`main.tex:458-495`), the two-qubit state family and its symmetry basis,
 the $N$-copy tensor-product matrix API, and index bounds (`sqrt_lt_of_two_le`),
 preparing the honest completeness proof in `ProtocolASRComplete.lean` and the security analyses in
-`ProtocolASRAlice.lean` (Theorem C.1) and `ProtocolASRBob.lean` (Lemma C.2 and Lemma 1.6).
+`ProtocolASRAlice.lean` (Theorem C.1) and `ProtocolASRBob.lean` (Lemma C.2 and Lemma 1.7).
 
 ## Main definitions
 
@@ -73,6 +73,16 @@ abbrev TestAnn (N : ℕ) : Type := Fin (Nat.sqrt N) → Bool × Bool
 theorem sqrt_lt_of_two_le {N : ℕ} (hN : 2 ≤ N) : Nat.sqrt N < N :=
   Nat.sqrt_lt_self (by omega)
 
+/-- Protocol 4 produces at least one untested ROT site (`0 < N - ⌊√N⌋`) if and only if `2 ≤ N`. -/
+theorem sub_sqrt_pos_iff (N : ℕ) : 0 < N - Nat.sqrt N ↔ 2 ≤ N := by
+  constructor
+  · intro h
+    by_contra hlt
+    have hle : N ≤ 1 := by omega
+    interval_cases N <;> simp at h
+  · intro hN
+    exact Nat.sub_pos_of_lt (sqrt_lt_of_two_le hN)
+
 /-- For any `S : TestSubset N`, the complement `S.1ᶜ` has cardinality `N - ⌊√N⌋`. -/
 theorem card_compl_testSubset {N : ℕ} (S : TestSubset N) : S.1ᶜ.card = N - Nat.sqrt N := by
   rw [Finset.card_compl, Fintype.card_fin, S.2]
@@ -122,6 +132,10 @@ theorem testedIndex_ne_untestedIndex {N : ℕ} (S : TestSubset N)
 /-- Default pair `(S₀, r₀)` for `N ≥ 2`. -/
 @[expose] def defaultSR (N : ℕ) (hN : 2 ≤ N) : TestSubset N × UntestedIdx N :=
   (defaultTestSubset N, defaultUntestedIdx N hN)
+
+theorem card_testSubset_pos (N : ℕ) : 0 < Fintype.card (TestSubset N) := by
+  have : Nonempty (TestSubset N) := ⟨defaultTestSubset N⟩
+  exact Fintype.card_pos
 
 theorem card_testSubset_prod_pos (N : ℕ) (hN : 2 ≤ N) :
     0 < Fintype.card (TestSubset N × UntestedIdx N) := by

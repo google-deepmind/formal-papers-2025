@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Frank E. Curtis, Shima Dezfulian, Andreas
    Waechter, "An interior-point algorithm for continuous nonlinearly constrained optimization
-   with noisy function and derivative evaluations", arXiv:2502.11302,
+   with noisy function and derivative evaluations", arXiv:2502.11302 (v1),
    https://arxiv.org/abs/2502.11302, DOI: https://doi.org/10.1007/s10107-026-02433-2. Original
-   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,8 +18,8 @@ public import Papers.arxiv_2502_11302.NormalStep
 /-!
 # Nullspace Bases, Finsler Coercivity, and Augmented-Hessian Perturbation (`arxiv-2502.11302`)
 
-Formalizes `Lemma \ref{lemma.prelim_tang_1}`, quantitative Finsler coercivity for `gammaMat`,
-`Lemma \ref{lemma.equiv_u_lambda}`, and `Lemma \ref{lemma.gamma_diff}` (`\eqref{eq.gamma_diff}`).
+Formalizes `Lemma 4.6`, quantitative Finsler coercivity for `gammaMat`,
+`Lemma 4.7`, and `Lemma 4.8` (`(38)`).
 
 ## Main declarations
 
@@ -36,15 +36,15 @@ Formalizes `Lemma \ref{lemma.prelim_tang_1}`, quantitative Finsler coercivity fo
 
 ## Source correspondence
 
-* `body.tex`, `body.tex:517-565` (`lemma.prelim_tang_1`,
-  `lemma.equiv_u_lambda`, `lemma.gamma_diff`).
+* `body.tex`, `body.tex:517-565` (`Lemma 4.6`,
+  `Lemma 4.7`, `Lemma 4.8`).
 
 ## Formalization notes
 
 * Generalizes away unused `AssumptionSBounded` in `equiv_u_lambda` and `gamma_diff`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set
 open scoped BigOperators InnerProductSpace Matrix.Norms.L2Operator MatrixOrder Topology
@@ -53,7 +53,7 @@ namespace Papers.arxiv_2502_11302
 
 noncomputable section
 
-/-! ### 1. Nullspace Bases and Oblique Projections (`Lemma \ref{lemma.prelim_tang_1}`) -/
+/-! ### 1. Nullspace Bases and Oblique Projections (`Lemma 4.6`) -/
 
 section PrelimTang
 variable {n q : ℕ}
@@ -126,7 +126,7 @@ theorem exists_orthonormal_nullspace_basis {J : Matrix (Fin q) (Fin n ⊕ Fin q)
             rw [hsum]; rfl
       _ = u i := congrFun hi i
 
-/-- **Oblique nullspace-basis projection properties (`Lemma \ref{lemma.prelim_tang_1}`)**: given
+/-- **Oblique nullspace-basis projection properties (`Lemma 4.6`)**: given
 `J.HasFullRowRank`, `Z` with `J * Z = 0` and `Zᵀ * Z = 1`, and `Γ.PosDef`. -/
 theorem prelim_tang_1_of_basis {J : Matrix (Fin q) (Fin n ⊕ Fin q) ℝ}
     {Z : Matrix (Fin n ⊕ Fin q) (Fin n) ℝ} {Γ : Matrix (Fin n ⊕ Fin q) (Fin n ⊕ Fin q) ℝ}
@@ -206,7 +206,7 @@ theorem prelim_tang_1_of_basis {J : Matrix (Fin q) (Fin n ⊕ Fin q) ℝ}
     Matrix.obliqueRangeProj_mul_self hUnit, hΓP, hΓQ, mk_adj hΓP, mk_adj hΓQ,
     hrange_P, hrange_Q, horth⟩
 
-/-- Existential form of `Lemma \ref{lemma.prelim_tang_1}`, constructing `Z` internally. -/
+/-- Existential form of `Lemma 4.6`, constructing `Z` internally. -/
 theorem prelim_tang_1 {J : Matrix (Fin q) (Fin n ⊕ Fin q) ℝ}
     {Γ : Matrix (Fin n ⊕ Fin q) (Fin n ⊕ Fin q) ℝ} (hJ : J.HasFullRowRank) (hΓ : Γ.PosDef) :
     let P := Matrix.obliqueComplProj J (Γ⁻¹ * Jᵀ); let Q := Matrix.obliqueRangeProj J (Γ⁻¹ * Jᵀ)
@@ -226,22 +226,22 @@ theorem prelim_tang_1 {J : Matrix (Fin q) (Fin n ⊕ Fin q) ℝ}
 
 end PrelimTang
 
-/-! ### 2. Quantitative Finsler Coercivity and `Lemma \ref{lemma.equiv_u_lambda}` -/
+/-! ### 2. Quantitative Finsler Coercivity and `Lemma 4.7` -/
 
 section GammaMatAndFinsler
 variable {n q : ℕ}
-/-- Augmented Hessian matrix `Γ = W + λ Jᵀ J` used in `\eqref{eq.equiv_u_lambda}`. -/
+/-- Augmented Hessian matrix `Γ = W + λ Jᵀ J` used in `(37)`. -/
 def gammaMat (W : Matrix (Fin n ⊕ Fin q) (Fin n ⊕ Fin q) ℝ) (lam : ℝ)
     (J : Matrix (Fin q) (Fin n ⊕ Fin q) ℝ) : Matrix (Fin n ⊕ Fin q) (Fin n ⊕ Fin q) ℝ :=
   W + lam • (Jᵀ * J)
 /-- Definitional equation for `gammaMat`. -/
 theorem gammaMat_def (W : Matrix (Fin n ⊕ Fin q) (Fin n ⊕ Fin q) ℝ) (lam : ℝ)
-    (J : Matrix (Fin q) (Fin n ⊕ Fin q) ℝ) : gammaMat W lam J = W + lam • (Jᵀ * J) := rfl
+    (J : Matrix (Fin q) (Fin n ⊕ Fin q) ℝ) : gammaMat W lam J = W + lam • (Jᵀ * J) := by rfl
 /-- Entrywise formula for `gammaMat`. -/
 @[simp, grind =]
 theorem gammaMat_apply (W : Matrix (Fin n ⊕ Fin q) (Fin n ⊕ Fin q) ℝ) (lam : ℝ)
     (J : Matrix (Fin q) (Fin n ⊕ Fin q) ℝ) (i j : Fin n ⊕ Fin q) :
-    gammaMat W lam J i j = W i j + lam * (Jᵀ * J) i j := rfl
+    gammaMat W lam J i j = W i j + lam * (Jᵀ * J) i j := by rfl
 /-- Action of `(gammaMat W lam J).toEuclideanLin` on `x`. -/
 theorem gammaMat_toEuclideanLin (W : Matrix (Fin n ⊕ Fin q) (Fin n ⊕ Fin q) ℝ) (lam : ℝ)
     (J : Matrix (Fin q) (Fin n ⊕ Fin q) ℝ) (x : EuclideanSpace ℝ (Fin n ⊕ Fin q)) :
@@ -425,7 +425,7 @@ theorem posDef_gammaMat_of_finsler (hW : W.IsSymm) (hW_norm : ‖W‖ ≤ κW) (
   (finsler_spectral_gammaMat hW hW_norm hσW hnull hq hγ hJ hlam).1
 end FinslerCorollaries
 
-/-- Saddle-point equivalence `\eqref{eq.equiv_u_lambda}`. -/
+/-- Saddle-point equivalence `(37)`. -/
 theorem isPerturbedNewtonSol_iff_tangStep_gammaMat (W : Matrix (Fin n ⊕ Fin q) (Fin n ⊕ Fin q) ℝ)
     (lam : ℝ) (J : Matrix (Fin q) (Fin n ⊕ Fin q) ℝ)
     (g v d : EuclideanSpace ℝ (Fin n ⊕ Fin q)) (y : EuclideanSpace ℝ (Fin q)) :
@@ -524,7 +524,7 @@ private lemma fold_min_le_iff {ι : Type*} (S : Finset ι) (b : ℝ) (f : ι →
       rcases Finset.mem_insert.mp hx with rfl | hxs
       exacts [min_le_left _ _, min_le_of_right_le (ih.2 x hxs)]
 
-/-- **`Lemma \ref{lemma.equiv_u_lambda}` (`body.tex:534-548`)**: uniform `lam ≥ 0` and `σΓ > 0`
+/-- **`Lemma 4.7` (`body.tex:534-548`)**: uniform `lam ≥ 0` and `σΓ > 0`
 for all `k : ℕ`. -/
 theorem equiv_u_lambda {P : NlpProblem n q} {O : NoisyOracle n q} {ε : NoiseBounds}
     {p : AlgoParams} {μ : ℝ} {y0 : EuclideanSpace ℝ (Fin q)}
@@ -598,7 +598,7 @@ theorem equiv_u_lambda {P : NlpProblem n q} {O : NoisyOracle n q} {ε : NoiseBou
 
 end GammaMatAndFinsler
 
-/-! ### 3. Augmented-Hessian Inverse Difference (`Lemma \ref{lemma.gamma_diff}`, `eq.gamma_diff`) -/
+/-! ### 3. Augmented-Hessian Inverse Difference (`Lemma 4.8`, `Eq. (38)`) -/
 
 section GammaDiff
 variable {n q : ℕ}
@@ -647,7 +647,7 @@ theorem l2_opNorm_inv_gammaMat_sub_le {W : Matrix (Fin n ⊕ Fin q) (Fin n ⊕ F
         hΓBar_inv (norm_nonneg _) (by positivity)
     _ = lam * σΓ ^ (-2 : ℤ) * δJ * (δJ + 2 * ‖JBar‖) := by rw [_root_.zpow_neg, zpow_two]; ring
 
-/-- Parametric version of `Lemma \ref{lemma.gamma_diff}` (`\eqref{eq.gamma_diff}`). -/
+/-- Parametric version of `Lemma 4.8` (`(38)`). -/
 theorem gamma_diff_of_bounds {P : NlpProblem n q} {O : NoisyOracle n q} {ε : NoiseBounds}
     {X : Set (EuclideanSpace ℝ (Fin n))} {zSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q)}
     {WSeq : ℕ → Matrix (Fin n ⊕ Fin q) (Fin n ⊕ Fin q) ℝ}
@@ -663,7 +663,7 @@ theorem gamma_diff_of_bounds {P : NlpProblem n q} {O : NoisyOracle n q} {ε : No
   l2_opNorm_inv_gammaMat_sub_le hlam hσΓ (hΓ k) (hΓBar k) (hΓ_inv k) (hΓBar_inv k)
     (hErr.barrierJac_error_le (hErr.iter_mem k))
 
-/-- **`Lemma \ref{lemma.gamma_diff}` (`\eqref{eq.gamma_diff}`, `body.tex:550-565`)**. -/
+/-- **`Lemma 4.8` (`(38)`, `body.tex:550-565`)**. -/
 theorem gamma_diff {P : NlpProblem n q} {O : NoisyOracle n q} {ε : NoiseBounds}
     {p : AlgoParams} {μ : ℝ} {y0 : EuclideanSpace ℝ (Fin q)}
     {X : Set (EuclideanSpace ℝ (Fin n))}

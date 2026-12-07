@@ -20,19 +20,19 @@ import Mathlib.Analysis.Calculus.LocalExtr.Basic
 /-!
 # Special Three-Dimensional and Spherical Central Paths (Subsection 3.2 & Section 4.2)
 
-Formalization of Theorem 6 (`\label{thm-cylinder}`, Subsection 3.2) and the Euclidean unit
+Formalization of Theorem 6 (Subsection 3.2) and the Euclidean unit
 ball/disc central path characterization (Section 4.2) of Catteau, Glancy,
 Holder, Milkowski, Renner, Tasik, and Testa, *Central Path Art* (`arXiv:2510.01933v1`):
 
 1. **Equivalence of central paths in a cylinder and a rotated box (Theorem 6)**: `box3DG`,
-`cylinder3DG`, `cylinderRotation`, and
+   `cylinder3DG`, `cylinderRotation`, and
    `cylinder_centralPath_eq_rotated_box`.
 2. **Explicit central path and closure in the Euclidean unit ball/disc (Section 4.2)**:
    `unitBallG`, `unitBallPoint`, `mem_centralPath_unitBall_iff`, and
    `closure_centralPath_unitBall_eq`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_01933
 
@@ -60,8 +60,8 @@ def cylinder3DG (b₁ b₂ : ℝ) (x : Fin 3 → ℝ) : Fin 3 → ℝ
   | 1 => -x 0 - b₁
   | 2 => x 1 ^ 2 + x 2 ^ 2 - b₂ ^ 2
 
-/-- Rotation matrix $R$ in the $(x_2, x_3)$-plane from Theorem 6 (`\label{thm-cylinder}`,
-lines 1113–1118), with $r = \sqrt{c_2^2 + c_3^2} > 0$. -/
+/-- Rotation matrix $R$ in the $(x_2, x_3)$-plane from Theorem 6
+(`CentralPathArt_arXiv.tex:1113-1118`), with $r = \sqrt{c_2^2 + c_3^2} > 0$. -/
 noncomputable def cylinderRotation (c₂ c₃ : ℝ) : Matrix (Fin 3) (Fin 3) ℝ
   | 0, 0 => 1
   | 0, 1 => 0
@@ -224,6 +224,51 @@ private lemma box1D_kkt_iff {b a μ x s₁ s₂ y₁ y₂ : ℝ} (hb : 0 < b) (h
     · rw [hy1]; exact mul_div_cancel₀ μ hs1_pos.ne'
     · rw [hy2]; exact mul_div_cancel₀ μ hs2_pos.ne'
 
+private lemma box1D_kkt_zero_iff {b μ x s₁ s₂ y₁ y₂ : ℝ} (hb : 0 < b) (hμ : 0 < μ) :
+    (x + s₁ = b ∧ -x + s₂ = b ∧ y₁ - y₂ = 0 ∧ s₁ * y₁ = μ ∧ s₂ * y₂ = μ ∧
+      0 < s₁ ∧ 0 < s₂ ∧ 0 < y₁ ∧ 0 < y₂) ↔
+      (x = 0 ∧ s₁ = b ∧ s₂ = b ∧ y₁ = μ / b ∧ y₂ = μ / b) := by
+  constructor
+  · rintro ⟨hf1, hf2, hd, hc1, hc2, hs1, hs2, hy1, hy2⟩
+    have hy_eq : y₁ = y₂ := by linarith
+    have hs_eq : s₁ = s₂ := by
+      have hmul : (s₁ - s₂) * y₁ = 0 := by rw [sub_mul, hc1, hy_eq, hc2, sub_self]
+      exact sub_eq_zero.mp ((mul_eq_zero.mp hmul).resolve_right hy1.ne')
+    have hx_eq : x = 0 := by linarith
+    have hs1_b : s₁ = b := by linarith
+    have hs2_b : s₂ = b := by linarith
+    refine ⟨hx_eq, hs1_b, hs2_b, ?_, ?_⟩
+    · rw [hs1_b, mul_comm] at hc1
+      exact eq_div_of_mul_eq hb.ne' hc1
+    · rw [hs2_b, mul_comm] at hc2
+      exact eq_div_of_mul_eq hb.ne' hc2
+  · rintro ⟨hx, hs1, hs2, hy1, hy2⟩
+    refine ⟨by linarith, by linarith, by linarith, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    · rw [hs1, hy1]; exact mul_div_cancel₀ μ hb.ne'
+    · rw [hs2, hy2]; exact mul_div_cancel₀ μ hb.ne'
+    · linarith
+    · linarith
+    · rw [hy1]; exact div_pos hμ hb
+    · rw [hy2]; exact div_pos hμ hb
+
+private noncomputable def box1DPoint (b a μ : ℝ) : ℝ :=
+  if a = 0 then 0 else (-μ + Real.sqrt (μ ^ 2 + a ^ 2 * b ^ 2)) / a
+
+private lemma box1D_kkt_any_iff {b a μ x s₁ s₂ y₁ y₂ : ℝ} (hb : 0 < b) (hμ : 0 < μ) :
+    (x + s₁ = b ∧ -x + s₂ = b ∧ y₁ - y₂ = a ∧ s₁ * y₁ = μ ∧ s₂ * y₂ = μ ∧
+      0 < s₁ ∧ 0 < s₂ ∧ 0 < y₁ ∧ 0 < y₂) ↔
+      (x = box1DPoint b a μ ∧ s₁ = b - x ∧ s₂ = b + x ∧ y₁ = μ / s₁ ∧ y₂ = μ / s₂) := by
+  by_cases ha : a = 0
+  · subst ha
+    simp only [box1DPoint, ↓reduceIte, box1D_kkt_zero_iff hb hμ]
+    constructor
+    · rintro ⟨rfl, rfl, rfl, rfl, rfl⟩
+      simp
+    · rintro ⟨rfl, hs1, hs2, hy1, hy2⟩
+      simp_all
+  · simp only [box1DPoint, ha, ↓reduceIte]
+    exact box1D_kkt_iff hb ha hμ
+
 private lemma jac_box3DG (b₁ b₂ b₃ : ℝ) (x : Fin 3 → ℝ) (i : Fin 6) (j : Fin 3) :
     jac (box3DG b₁ b₂ b₃) x i j =
       match i, j with
@@ -287,12 +332,12 @@ private lemma jac_cylinder3DG (b₁ b₂ : ℝ) (x : Fin 3 → ℝ) (i j : Fin 3
     simp [cylinder3DG, h0.fderiv, h1.fderiv, h2.fderiv]
 
 private noncomputable def box3DPoint (b₁ b₂ c₁ r μ : ℝ) : Fin 3 → ℝ
-  | 0 => (-μ + Real.sqrt (μ ^ 2 + c₁ ^ 2 * b₁ ^ 2)) / c₁
+  | 0 => box1DPoint b₁ c₁ μ
   | 1 => (-μ + Real.sqrt (μ ^ 2 + r ^ 2 * b₂ ^ 2)) / r
   | 2 => 0
 
 private lemma mem_centralPath_box3DG_iff {b₁ b₂ b₃ c₁ r : ℝ}
-    (hb₁ : 0 < b₁) (hb₂ : 0 < b₂) (hb₃ : 0 < b₃) (hc₁ : c₁ ≠ 0) (hr : r ≠ 0)
+    (hb₁ : 0 < b₁) (hb₂ : 0 < b₂) (hb₃ : 0 < b₃) (hr : r ≠ 0)
     (x : Fin 3 → ℝ) :
     x ∈ centralPath (box3DG b₁ b₂ b₃) ![c₁, r, 0] ↔
       ∃ μ > 0, x = box3DPoint b₁ b₂ c₁ r μ := by
@@ -321,7 +366,7 @@ private lemma mem_centralPath_box3DG_iff {b₁ b₂ b₃ c₁ r : ℝ}
         simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_six, Matrix.transpose_apply,
           jac_box3DG, Matrix.cons_val_one, Matrix.cons_val_zero] at h1
         linarith
-    have hx0 := ((box1D_kkt_iff hb₁ hc₁ hμ).mp hk1).1
+    have hx0 := ((box1D_kkt_any_iff hb₁ hμ).mp hk1).1
     have hx1 := ((box1D_kkt_iff hb₂ hr hμ).mp hk2).1
     have hx2 : x 2 = 0 := by
       have hf2 : x 2 + s 2 = b₃ := by
@@ -340,11 +385,11 @@ private lemma mem_centralPath_box3DG_iff {b₁ b₂ b₃ c₁ r : ℝ}
     refine ⟨μ, hμ, ?_⟩
     ext i; fin_cases i <;> simp [box3DPoint, hx0, hx1, hx2]
   · rintro ⟨μ, hμ, rfl⟩
-    rcases (box1D_kkt_iff (b := b₁) (a := c₁) (μ := μ)
+    rcases (box1D_kkt_any_iff (b := b₁) (a := c₁) (μ := μ)
         (x := box3DPoint b₁ b₂ c₁ r μ 0)
         (s₁ := b₁ - box3DPoint b₁ b₂ c₁ r μ 0) (s₂ := b₁ + box3DPoint b₁ b₂ c₁ r μ 0)
         (y₁ := μ / (b₁ - box3DPoint b₁ b₂ c₁ r μ 0))
-        (y₂ := μ / (b₁ + box3DPoint b₁ b₂ c₁ r μ 0)) hb₁ hc₁ hμ).mpr
+        (y₂ := μ / (b₁ + box3DPoint b₁ b₂ c₁ r μ 0)) hb₁ hμ).mpr
         ⟨rfl, rfl, rfl, rfl, rfl⟩ with
       ⟨_, _, hd03, hc0, hc3, hs0_pos, hs3_pos, hy0_pos, hy3_pos⟩
     rcases (box1D_kkt_iff (b := b₂) (a := r) (μ := μ)
@@ -387,7 +432,7 @@ private lemma mem_centralPath_box3DG_iff {b₁ b₂ b₃ c₁ r : ℝ}
         exact hy3_pos | exact hy4_pos
 
 private lemma mem_centralPath_cylinder3DG_mp {b₁ b₂ c₁ c₂ c₃ : ℝ}
-    (hb₁ : 0 < b₁) (hb₂ : 0 < b₂) (hc₁ : c₁ ≠ 0) (hc₂₃ : c₂ ≠ 0 ∨ c₃ ≠ 0)
+    (hb₁ : 0 < b₁) (hb₂ : 0 < b₂) (hc₂₃ : c₂ ≠ 0 ∨ c₃ ≠ 0)
     (z : Fin 3 → ℝ) (hz : z ∈ centralPath (cylinder3DG b₁ b₂) ![c₁, c₂, c₃]) :
     ∃ μ > 0, z = (cylinderRotation c₂ c₃)⁻¹ *ᵥ
       box3DPoint b₁ b₂ c₁ (Real.sqrt (c₂ ^ 2 + c₃ ^ 2)) μ := by
@@ -411,7 +456,7 @@ private lemma mem_centralPath_cylinder3DG_mp {b₁ b₂ c₁ c₂ c₃ : ℝ}
       simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_three, Matrix.transpose_apply,
         jac_cylinder3DG, Matrix.cons_val_zero] at h0
       linarith
-  have hz0 := ((box1D_kkt_iff hb₁ hc₁ hμ).mp hk1).1
+  have hz0 := ((box1D_kkt_any_iff hb₁ hμ).mp hk1).1
   have hs2_eq : s 2 = b₂ ^ 2 - (z 1 ^ 2 + z 2 ^ 2) := by
     have := congr_fun hfeas 2
     dsimp only [Pi.add_apply, Pi.zero_apply, cylinder3DG] at this; linarith
@@ -480,7 +525,7 @@ private lemma mem_centralPath_cylinder3DG_mp {b₁ b₂ c₁ c₂ c₃ : ℝ}
     field_simp [hr_pos.ne']; ring
 
 private lemma mem_centralPath_cylinder3DG_mpr {b₁ b₂ c₁ c₂ c₃ : ℝ}
-    (hb₁ : 0 < b₁) (hb₂ : 0 < b₂) (hc₁ : c₁ ≠ 0) (hc₂₃ : c₂ ≠ 0 ∨ c₃ ≠ 0)
+    (hb₁ : 0 < b₁) (hb₂ : 0 < b₂) (hc₂₃ : c₂ ≠ 0 ∨ c₃ ≠ 0)
     {μ : ℝ} (hμ : 0 < μ) :
     (cylinderRotation c₂ c₃)⁻¹ *ᵥ
       box3DPoint b₁ b₂ c₁ (Real.sqrt (c₂ ^ 2 + c₃ ^ 2)) μ ∈
@@ -511,11 +556,11 @@ private lemma mem_centralPath_cylinder3DG_mpr {b₁ b₂ c₁ c₂ c₃ : ℝ}
     simp only [R, cylinderRotation, box3DPoint, Matrix.mulVec, dotProduct, Fin.sum_univ_three,
       Matrix.transpose_apply]
     field_simp [hr_pos.ne']; ring
-  rcases (box1D_kkt_iff (b := b₁) (a := c₁) (μ := μ)
+  rcases (box1D_kkt_any_iff (b := b₁) (a := c₁) (μ := μ)
       (x := box3DPoint b₁ b₂ c₁ r μ 0)
       (s₁ := b₁ - box3DPoint b₁ b₂ c₁ r μ 0) (s₂ := b₁ + box3DPoint b₁ b₂ c₁ r μ 0)
       (y₁ := μ / (b₁ - box3DPoint b₁ b₂ c₁ r μ 0))
-      (y₂ := μ / (b₁ + box3DPoint b₁ b₂ c₁ r μ 0)) hb₁ hc₁ hμ).mpr
+      (y₂ := μ / (b₁ + box3DPoint b₁ b₂ c₁ r μ 0)) hb₁ hμ).mpr
       ⟨rfl, rfl, rfl, rfl, rfl⟩ with
     ⟨_, _, hd01, hc0, hc1, hs0_pos, hs1_pos, hy0_pos, hy1_pos⟩
   have hrad : z 1 ^ 2 + z 2 ^ 2 =
@@ -577,22 +622,23 @@ private lemma mem_centralPath_cylinder3DG_mpr {b₁ b₂ c₁ c₂ c₃ : ℝ}
     all_goals first | exact hy0_pos | exact hy1_pos | exact div_pos hμ hs2_pos
 
 private lemma mem_centralPath_cylinder3DG_iff {b₁ b₂ c₁ c₂ c₃ : ℝ}
-    (hb₁ : 0 < b₁) (hb₂ : 0 < b₂) (hc₁ : c₁ ≠ 0) (hc₂₃ : c₂ ≠ 0 ∨ c₃ ≠ 0)
+    (hb₁ : 0 < b₁) (hb₂ : 0 < b₂) (hc₂₃ : c₂ ≠ 0 ∨ c₃ ≠ 0)
     (z : Fin 3 → ℝ) :
     z ∈ centralPath (cylinder3DG b₁ b₂) ![c₁, c₂, c₃] ↔
       ∃ μ > 0, z = (cylinderRotation c₂ c₃)⁻¹ *ᵥ
         box3DPoint b₁ b₂ c₁ (Real.sqrt (c₂ ^ 2 + c₃ ^ 2)) μ :=
-  ⟨mem_centralPath_cylinder3DG_mp hb₁ hb₂ hc₁ hc₂₃ z,
-    by rintro ⟨μ, hμ, rfl⟩; exact mem_centralPath_cylinder3DG_mpr hb₁ hb₂ hc₁ hc₂₃ hμ⟩
+  ⟨mem_centralPath_cylinder3DG_mp hb₁ hb₂ hc₂₃ z,
+    by rintro ⟨μ, hμ, rfl⟩; exact mem_centralPath_cylinder3DG_mpr hb₁ hb₂ hc₂₃ hμ⟩
 
-/-- **Theorem 6 (`\label{thm-cylinder}`, lines 1108–1125)**: For $b_1, b_2, b_3 > 0$,
-$c = (c_1, c_2, c_3)^T$ with $c_1 \neq 0$ and $(c_2 \neq 0 \lor c_3 \neq 0)$, and $R$ the
-$(x_2, x_3)$-plane rotation aligning $(c_2, c_3)$ with $(\sqrt{c_2^2 + c_3^2}, 0)$, the rotated
-central path $R^{-1}(\mathbf{P}(G^1(x), R c))$ of the box coincides identically with the
-central path $\mathbf{P}(G^2(x), c)$ of the inscribed right circular cylinder. -/
+/-- **Theorem 6** (lines 1108–1125): For $b_1, b_2, b_3 > 0$,
+$c = (c_1, c_2, c_3)^T$ with $(c_2 \neq 0 \lor c_3 \neq 0)$ (strengthening the paper's
+$c_1 \neq 0$ hypothesis to all $c_1 \in \mathbb{R}$), and $R$ the $(x_2, x_3)$-plane rotation
+aligning $(c_2, c_3)$ with $(\sqrt{c_2^2 + c_3^2}, 0)$, the rotated central path
+$R^{-1}(\mathbf{P}(G^1(x), R c))$ of the box coincides identically with the central path
+$\mathbf{P}(G^2(x), c)$ of the inscribed right circular cylinder. -/
 theorem cylinder_centralPath_eq_rotated_box {b₁ b₂ b₃ c₁ c₂ c₃ : ℝ}
     (hb₁ : 0 < b₁) (hb₂ : 0 < b₂) (hb₃ : 0 < b₃)
-    (hc₁ : c₁ ≠ 0) (hc₂₃ : c₂ ≠ 0 ∨ c₃ ≠ 0) :
+    (hc₂₃ : c₂ ≠ 0 ∨ c₃ ≠ 0) :
     (fun x : Fin 3 → ℝ ↦ (cylinderRotation c₂ c₃)⁻¹ *ᵥ x) ''
         centralPath (box3DG b₁ b₂ b₃) (cylinderRotation c₂ c₃ *ᵥ ![c₁, c₂, c₃]) =
       centralPath (cylinder3DG b₁ b₂) ![c₁, c₂, c₃] := by
@@ -601,8 +647,8 @@ theorem cylinder_centralPath_eq_rotated_box {b₁ b₂ b₃ c₁ c₂ c₃ : ℝ
   have hr_pos : 0 < Real.sqrt (c₂ ^ 2 + c₃ ^ 2) := Real.sqrt_pos.mpr hr2
   rw [cylinderRotation_mulVec_c hc₂₃]
   ext z
-  simp only [mem_image, mem_centralPath_box3DG_iff hb₁ hb₂ hb₃ hc₁ hr_pos.ne',
-    mem_centralPath_cylinder3DG_iff hb₁ hb₂ hc₁ hc₂₃]
+  simp only [mem_image, mem_centralPath_box3DG_iff hb₁ hb₂ hb₃ hr_pos.ne',
+    mem_centralPath_cylinder3DG_iff hb₁ hb₂ hc₂₃]
   constructor
   · rintro ⟨x, ⟨μ, hμ, rfl⟩, rfl⟩
     exact ⟨μ, hμ, rfl⟩
@@ -667,6 +713,7 @@ theorem nonempty_strictInterior_box3DG {b₁ b₂ b₃ : ℝ}
 
 /-- Standing-assumption certificate (`SmoothConvexSystem 6 3`) for the three-dimensional box
 constraint map `box3DG b₁ b₂ b₃` with $b_1, b_2, b_3 > 0$. -/
+@[expose]
 noncomputable def box3DSystem (b₁ b₂ b₃ : ℝ) (hb₁ : 0 < b₁) (hb₂ : 0 < b₂) (hb₃ : 0 < b₃) :
     SmoothConvexSystem 6 3 where
   G := box3DG b₁ b₂ b₃

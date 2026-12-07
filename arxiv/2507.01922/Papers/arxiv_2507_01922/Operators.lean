@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mathilde Gaillard, Ulysse Herbach,
    "Efficient stochastic simulation of gene regulatory networks using hybrid models of
-   transcriptional bursting", arXiv:2507.01922 (v1), https://arxiv.org/abs/2507.01922, DOI:
+   transcriptional bursting", arXiv:2507.01922 (v3), https://arxiv.org/abs/2507.01922, DOI:
    https://doi.org/10.1007/978-3-032-01436-8_7. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import TauCeti.Probability.Distributions.Exponential.Basic
 
 This module constructs the bounded linear Markov contraction operators acting on the Banach space
 `ZeroAtInftyContinuousMap (GeneState n) ℝ` of continuous functions vanishing at infinity in
-Section 5 (`sec_proof`) of Gaillard and Herbach (`arXiv:2507.01922v1`):
+Section 5 (`sec_proof`) of Gaillard and Herbach (`arXiv:2507.01922v3`):
 
 * `koopmanOp`: the deterministic flow (Koopman) operator $K_t f(y, z) = f(\varphi(y, z, t))$,
   together with its contraction bound $\|K_t\| \le 1$, semigroup property $K_{s+t} = K_s \circ K_t$,

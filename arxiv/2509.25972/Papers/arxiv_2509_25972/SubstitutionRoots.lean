@@ -31,7 +31,7 @@ import TauCeti.RingTheory.PowerSeries.Substitution
 /-!
 # Compositional Roots in $\mathcal{J}(\mathbb{K})$, Characteristic $p > 0$, and $\mathbb{Z}_2$
 
-This module formalizes Section 3.1 (Theorem 3 `\label{theo.bg}` and Proposition 4) and Section 3.2
+This module formalizes Section 3.1 (Theorem 3 and Proposition 4) and Section 3.2
 (the geometric subgroup $\mathcal{G}(Z)$, Lemma 5, Theorem 6, Corollary 7, and Proposition 8 for
 $\mathbb{Z}_2$ together with its case-3 erratum) of `arXiv:2509.25972v1`, using standard Lean
 axioms:

@@ -65,21 +65,21 @@ of rational matrix functions*, `arXiv:2509.21101`):
 
 ## Source correspondence
 
-- Equation `(1.2)` (`\label{mat:G}`): `RationalMatrixFunction`, `RationalMatrixFunction.eval`.
-- Section 2 (`\label{sec:prelims}`): `csign`, `IsSkewHermitian`, `IsSkewSymm`,
+- Equation `(1.2)`: `RationalMatrixFunction`, `RationalMatrixFunction.eval`.
+- Section 2: `csign`, `IsSkewHermitian`, `IsSkewSymm`,
   `RationalMatrixFunction.IsRegular`, `RationalMatrixFunction.IsEigenTriplet`,
   `RationalMatrixFunction.SatisfiesAssumption`.
-- Table 1 (`\label{tab:my_label}`): `RationalMatrixFunction.IsSymmetricRMF`,
+- Table 1: `RationalMatrixFunction.IsSymmetricRMF`,
   `RationalMatrixFunction.IsSkewSymmetricRMF`, `RationalMatrixFunction.IsHermitianRMF`,
   `RationalMatrixFunction.IsSkewHermitianRMF`, `RationalMatrixFunction.IsStarEvenRMF`,
   `RationalMatrixFunction.IsStarOddRMF`, `RationalMatrixFunction.IsTEvenRMF`,
   `RationalMatrixFunction.IsTOddRMF`, `RationalMatrixFunction.IsStarPalindromicRMF`,
   `RationalMatrixFunction.IsTPalindromicRMF`.
-- Definition 2.2 (`\label{def:ucond}`, `\label{eq:scond1}`): `scond`, `ucond`.
-- Theorem 2.3 (`\label{thm:unstrcond}`): `ucond_eq`.
+- Definition 2.2 and Equation `(2.7)`: `scond`, `ucond`.
+- Theorem 2.3: `ucond_eq`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_21101
 
@@ -92,7 +92,7 @@ section ComplexSign
 
 /-- Complex sign function: $\mathrm{sign}(z) = \overline{z}/|z|$ for $z \neq 0$ and
 $\mathrm{sign}(0) = 1$. -/
-noncomputable def csign (z : ℂ) : ℂ :=
+@[expose] noncomputable def csign (z : ℂ) : ℂ :=
   if z = 0 then 1 else star z / (‖z‖ : ℂ)
 
 /-- Definitional expansion of `csign`. -/
@@ -217,7 +217,7 @@ section MatrixClasses
 variable {α n : Type*}
 
 /-- A square matrix `A` is skew-Hermitian if `Aᴴ = -A`. -/
-def IsSkewHermitian [Star α] [Neg α] (A : Matrix n n α) : Prop :=
+@[expose] def IsSkewHermitian [Star α] [Neg α] (A : Matrix n n α) : Prop :=
   Aᴴ = -A
 
 /-- Definitional expansion of `IsSkewHermitian`. -/
@@ -225,7 +225,7 @@ theorem isSkewHermitian_def [Star α] [Neg α] (A : Matrix n n α) :
     IsSkewHermitian A ↔ Aᴴ = -A := Iff.rfl
 
 /-- A square matrix `A` is skew-symmetric if `Aᵀ = -A`. -/
-def IsSkewSymm [Neg α] (A : Matrix n n α) : Prop :=
+@[expose] def IsSkewSymm [Neg α] (A : Matrix n n α) : Prop :=
   Aᵀ = -A
 
 /-- Definitional expansion of `IsSkewSymm`. -/
@@ -321,7 +321,7 @@ namespace RationalMatrixFunction
 variable {d m n : ℕ}
 
 /-- Scalar weight $w_j(z) = s_j(z)/q_j(z)$ evaluated at $z \in \mathbb{C}$. -/
-noncomputable def weight (G : RationalMatrixFunction d m n) (j : Fin m) (z : ℂ) : ℂ :=
+@[expose] noncomputable def weight (G : RationalMatrixFunction d m n) (j : Fin m) (z : ℂ) : ℂ :=
   Polynomial.eval z (G.numPoly j) / Polynomial.eval z (G.denPoly j)
 
 /-- Definitional expansion of `RationalMatrixFunction.weight`. -/
@@ -329,6 +329,7 @@ theorem weight_def (G : RationalMatrixFunction d m n) (j : Fin m) (z : ℂ) :
     G.weight j z = Polynomial.eval z (G.numPoly j) / Polynomial.eval z (G.denPoly j) := rfl
 
 /-- Formal rational derivative $w_j'(z) = (s_j'(z) q_j(z) - s_j(z) q_j'(z)) / q_j(z)^2$. -/
+@[expose]
 noncomputable def weightDeriv (G : RationalMatrixFunction d m n) (j : Fin m) (z : ℂ) : ℂ :=
   (Polynomial.eval z (Polynomial.derivative (G.numPoly j)) * Polynomial.eval z (G.denPoly j) -
     Polynomial.eval z (G.numPoly j) * Polynomial.eval z (Polynomial.derivative (G.denPoly j))) /
@@ -342,7 +343,7 @@ theorem weightDeriv_def (G : RationalMatrixFunction d m n) (j : Fin m) (z : ℂ)
         (Polynomial.eval z (G.denPoly j)) ^ 2 := rfl
 
 /-- Evaluation $G(z) = \sum_{k=0}^d z^k A_k + \sum_{j=1}^m w_j(z) E_j$ at $z \in \mathbb{C}$. -/
-noncomputable def eval (G : RationalMatrixFunction d m n) (z : ℂ) :
+@[expose] noncomputable def eval (G : RationalMatrixFunction d m n) (z : ℂ) :
     Matrix (Fin n) (Fin n) ℂ :=
   MatrixPolynomial.eval G.polyCoeff z + ∑ j : Fin m, G.weight j z • G.ratCoeff j
 
@@ -353,7 +354,7 @@ theorem eval_def (G : RationalMatrixFunction d m n) (z : ℂ) :
 
 /-- Derivative $G'(z) = \sum_{k=1}^d k z^{k-1} A_k + \sum_{j=1}^m w_j'(z) E_j$ at
 $z \in \mathbb{C}$. -/
-noncomputable def derivEval (G : RationalMatrixFunction d m n) (z : ℂ) :
+@[expose] noncomputable def derivEval (G : RationalMatrixFunction d m n) (z : ℂ) :
     Matrix (Fin n) (Fin n) ℂ :=
   (∑ k : Fin d, ((k.1 + 1 : ℂ) * z ^ k.1) • G.polyCoeff k.succ) +
     ∑ j : Fin m, G.weightDeriv j z • G.ratCoeff j
@@ -364,28 +365,33 @@ theorem derivEval_def (G : RationalMatrixFunction d m n) (z : ℂ) :
       ∑ j : Fin m, G.weightDeriv j z • G.ratCoeff j := rfl
 
 /-- $z \in \mathbb{C}$ is a pole of $G$ if $q_j(z) = 0$ for some $j$. -/
-def IsPole (G : RationalMatrixFunction d m n) (z : ℂ) : Prop :=
+@[expose] def IsPole (G : RationalMatrixFunction d m n) (z : ℂ) : Prop :=
   ∃ j : Fin m, Polynomial.eval z (G.denPoly j) = 0
 
+/-- Definitional expansion of `RationalMatrixFunction.IsPole`. -/
+theorem isPole_iff (G : RationalMatrixFunction d m n) (z : ℂ) :
+    G.IsPole z ↔ ∃ j : Fin m, Polynomial.eval z (G.denPoly j) = 0 := by
+  exact (Iff.rfl : G.IsPole z ↔ _)
+
 /-- $G$ is regular if $\det G(z) \neq 0$ at some non-pole $z \in \mathbb{C}$. -/
-def IsRegular (G : RationalMatrixFunction d m n) : Prop :=
+@[expose] def IsRegular (G : RationalMatrixFunction d m n) : Prop :=
   ∃ z : ℂ, ¬ G.IsPole z ∧ (G.eval z).det ≠ 0
 
 /-- $(\lambda, x, y)$ is a normalized eigentriplet of $G$ if $\lambda$ is not a pole,
 $\|x\|_2 = \|y\|_2 = 1$, $G(\lambda) x = 0$, and $G(\lambda)^* y = 0$. -/
-def IsEigenTriplet (G : RationalMatrixFunction d m n) (lam : ℂ)
+@[expose] def IsEigenTriplet (G : RationalMatrixFunction d m n) (lam : ℂ)
     (x y : EuclideanSpace ℂ (Fin n)) : Prop :=
   ¬ G.IsPole lam ∧ ‖x‖ = 1 ∧ ‖y‖ = 1 ∧
     (G.eval lam).toEuclideanLin x = 0 ∧ (G.eval lam)ᴴ.toEuclideanLin y = 0
 
 /-- $\lambda \in \mathbb{C}$ is a simple eigenvalue of $G$ if $G$ is regular, $\lambda$ is not a
 pole, and $\det G(z)$ vanishes to analytic order $1$ at $\lambda$. -/
-def IsSimpleEigenvalue (G : RationalMatrixFunction d m n) (lam : ℂ) : Prop :=
+@[expose] def IsSimpleEigenvalue (G : RationalMatrixFunction d m n) (lam : ℂ) : Prop :=
   G.IsRegular ∧ ¬ G.IsPole lam ∧ analyticOrderAt (fun z ↦ (G.eval z).det) lam = 1
 
-/-- Standing assumption (2.1) (`\label{assump}`): $\lambda$ is a simple eigenvalue of $G$,
+/-- Standing assumption (2.1): $\lambda$ is a simple eigenvalue of $G$,
 $w_j(\lambda) \neq 0$ for all $j = 1, \dots, m$, and $\lambda$ is not a pole of $G$. -/
-def SatisfiesAssumption (G : RationalMatrixFunction d m n) (lam : ℂ) : Prop :=
+@[expose] def SatisfiesAssumption (G : RationalMatrixFunction d m n) (lam : ℂ) : Prop :=
   G.IsSimpleEigenvalue lam ∧ (∀ j : Fin m, G.weight j lam ≠ 0) ∧ ¬ G.IsPole lam
 
 theorem hasDerivAt_weight (G : RationalMatrixFunction d m n) (j : Fin m) {z : ℂ}
@@ -533,14 +539,133 @@ private theorem hasDerivAt_matrix_det {M M' : ℂ → Matrix (Fin n) (Fin n) ℂ
           rw [Finset.mul_sum]
           refine Finset.sum_congr rfl fun c _ ↦ by ring
 
+/-- For a simple eigenvalue $\lambda$ with eigentriplet $(\lambda, x, y)$, the right kernel of
+$G(\lambda)$ is spanned by $x$. -/
+theorem ker_eq_span_of_isSimpleEigenvalue (G : RationalMatrixFunction d m n)
+    {lam : ℂ} {x y : EuclideanSpace ℂ (Fin n)}
+    (hsimple : G.IsSimpleEigenvalue lam) (htrip : G.IsEigenTriplet lam x y)
+    (u : EuclideanSpace ℂ (Fin n)) (hu : (G.eval lam).toEuclideanLin u = 0) :
+    ∃ α : ℂ, u = α • x := by
+  obtain ⟨_, hpole, hord⟩ := hsimple
+  obtain ⟨_, hx1, _, hGx, _⟩ := htrip
+  have hdet_deriv : HasDerivAt (fun z ↦ (G.eval z).det)
+      (Matrix.trace ((G.eval lam).adjugate * G.derivEval lam)) lam :=
+    hasDerivAt_matrix_det (fun r c ↦ G.hasDerivAt_eval_apply hpole r c)
+  have hopen : IsOpen {z : ℂ | ∀ j : Fin m, Polynomial.eval z (G.denPoly j) ≠ 0} := by
+    have heq : {z : ℂ | ∀ j : Fin m, Polynomial.eval z (G.denPoly j) ≠ 0} =
+        ⋂ j : Fin m, {z : ℂ | Polynomial.eval z (G.denPoly j) ≠ 0} := by
+      ext z; simp
+    rw [heq]
+    refine isOpen_iInter_of_finite fun j ↦ ?_
+    have hcont : Continuous fun z : ℂ ↦ Polynomial.eval z (G.denPoly j) :=
+      continuous_iff_continuousAt.mpr fun z ↦ ((G.denPoly j).hasDerivAt z).continuousAt
+    exact hcont.isOpen_preimage _ isOpen_ne
+  have hdiff : DifferentiableOn ℂ (fun z ↦ (G.eval z).det)
+      {z : ℂ | ∀ j : Fin m, Polynomial.eval z (G.denPoly j) ≠ 0} := by
+    intro z hz
+    have hnotpole : ¬ G.IsPole z := fun ⟨j, hj⟩ ↦ hz j hj
+    exact (hasDerivAt_matrix_det
+      (fun r c ↦ G.hasDerivAt_eval_apply hnotpole r c)).differentiableAt.differentiableWithinAt
+  have hana : AnalyticAt ℂ (fun z ↦ (G.eval z).det) lam :=
+    hdiff.analyticAt (hopen.mem_nhds fun j hj ↦ hpole ⟨j, hj⟩)
+  have hdet0 : (G.eval lam).det = 0 := by
+    by_contra hne
+    rw [hana.analyticOrderAt_eq_zero.mpr hne] at hord
+    exact absurd hord (by decide)
+  have hderiv_ne : Matrix.trace ((G.eval lam).adjugate * G.derivEval lam) ≠ 0 := by
+    intro htr0
+    have h1le : (1 : ℕ∞) ≤ analyticOrderAt (deriv fun z ↦ (G.eval z).det) lam :=
+      Order.one_le_iff_ne_zero.mpr
+        (hana.deriv.analyticOrderAt_ne_zero.mpr (hdet_deriv.deriv.trans htr0))
+    have hge2 : (2 : ℕ∞) ≤ analyticOrderAt (fun z ↦ (G.eval z).det) lam :=
+      (analyticOrderAt_deriv_ge_iff hana hdet0 (n := 1)).mp h1le
+    rw [hord] at hge2
+    exact absurd hge2 (by decide)
+  by_contra hnot
+  push Not at hnot
+  let w : EuclideanSpace ℂ (Fin n) := u - ⟪x, u⟫_ℂ • x
+  have hw_ker : (G.eval lam).toEuclideanLin w = 0 := by
+    simp [w, hu, hGx]
+  have hw_ne : w ≠ 0 := fun hw0 ↦ hnot ⟪x, u⟫_ℂ (sub_eq_zero.mp hw0)
+  have hxw : ⟪x, w⟫_ℂ = 0 := by
+    have hxnorm : ⟪x, x⟫_ℂ = 1 := by
+      rw [inner_self_eq_norm_sq_to_K, hx1]; norm_num
+    rw [inner_sub_right, inner_smul_right, hxnorm, mul_one, sub_self]
+  have hlin_ind : LinearIndependent ℂ ![x.ofLp, w.ofLp] := by
+    rw [Fintype.linearIndependent_iff]
+    intro g hg
+    have hg_vec : g 0 • x + g 1 • w = 0 := by
+      apply WithLp.ofLp_injective 2
+      simpa [Fin.sum_univ_two] using hg
+    have hxnorm : ⟪x, x⟫_ℂ = 1 := by
+      rw [inner_self_eq_norm_sq_to_K, hx1]; norm_num
+    have hwnorm : ⟪w, w⟫_ℂ ≠ 0 := inner_self_ne_zero.mpr hw_ne
+    have hg0 : g 0 = 0 := by
+      have h1 := congrArg (fun z ↦ ⟪x, z⟫_ℂ) hg_vec
+      rw [inner_add_right, inner_smul_right, inner_smul_right, hxnorm, hxw,
+        inner_zero_right] at h1
+      simpa using h1
+    have hg1 : g 1 = 0 := by
+      have hwx : ⟪w, x⟫_ℂ = 0 := by rw [← inner_conj_symm, hxw]; simp
+      have h2 := congrArg (fun z ↦ ⟪w, z⟫_ℂ) hg_vec
+      simp only [inner_add_right, inner_smul_right, hwx, mul_zero, zero_add,
+        inner_zero_right] at h2
+      exact (mul_eq_zero.mp h2).resolve_right hwnorm
+    intro i; fin_cases i <;> assumption
+  have hadj0 : (G.eval lam).adjugate = 0 := by
+    ext c r
+    rw [Matrix.adjugate_apply, Matrix.zero_apply]
+    obtain ⟨a, b, hab_ne, hcoord0⟩ :
+        ∃ a b : ℂ, (a ≠ 0 ∨ b ≠ 0) ∧ a * x.ofLp c + b * w.ofLp c = 0 := by
+      by_cases hxc : x.ofLp c = 0
+      · exact ⟨1, 0, Or.inl one_ne_zero, by simp [hxc]⟩
+      · exact ⟨w.ofLp c, -x.ofLp c, Or.inr (neg_ne_zero.mpr hxc), by ring⟩
+    let v : Fin n → ℂ := a • x.ofLp + b • w.ofLp
+    obtain ⟨k₀, hk₀⟩ : ∃ k₀ : Fin n, v k₀ ≠ 0 := by
+      by_contra h0
+      push Not at h0
+      have hv0 : v = 0 := funext h0
+      have hzero := Fintype.linearIndependent_iff.mp hlin_ind ![a, b]
+        (by simpa [Fin.sum_univ_two] using hv0)
+      rcases hab_ne with ha | hb
+      · exact ha (by simpa using hzero 0)
+      · exact hb (by simpa using hzero 1)
+    have hmul_v : ((G.eval lam).updateRow r (Pi.single c 1)) *ᵥ v = 0 := by
+      ext i
+      by_cases hir : i = r
+      · subst hir
+        simp only [Matrix.mulVec, dotProduct, Matrix.updateRow_self, Pi.zero_apply]
+        rw [Finset.sum_eq_single c]
+        · simp [v, hcoord0]
+        · intro k _ hkc; simp [Pi.single_eq_of_ne hkc]
+        · intro hc; exact absurd (Finset.mem_univ c) hc
+      · simp only [Matrix.mulVec, dotProduct, Matrix.updateRow_ne hir, Pi.zero_apply]
+        have h1 : (G.eval lam *ᵥ x.ofLp) i = 0 :=
+          congrFun (congrArg WithLp.ofLp hGx) i
+        have h2 : (G.eval lam *ᵥ w.ofLp) i = 0 :=
+          congrFun (congrArg WithLp.ofLp hw_ker) i
+        simp only [Matrix.mulVec, dotProduct] at h1 h2
+        calc ∑ k : Fin n, G.eval lam i k * v k
+            = a * ∑ k : Fin n, G.eval lam i k * x.ofLp k +
+                b * ∑ k : Fin n, G.eval lam i k * w.ofLp k := by
+                simp only [v, Pi.add_apply, Pi.smul_apply, smul_eq_mul, mul_add,
+                  Finset.sum_add_distrib, Finset.mul_sum]
+                refine congrArg₂ (· + ·) ?_ ?_ <;>
+                  refine Finset.sum_congr rfl fun k _ ↦ by ring
+          _ = 0 := by rw [h1, h2]; ring
+    exact Matrix.det_eq_zero_of_mulVec_eq_zero_of_mem_nonZeroDivisors
+      hmul_v (mem_nonZeroDivisors_of_ne_zero hk₀)
+  rw [hadj0, Matrix.zero_mul, Matrix.trace_zero] at hderiv_ne
+  exact hderiv_ne rfl
+
 /-- For a simple eigenvalue $\lambda$ with eigentriplet $(\lambda, x, y)$, the sensitivity
 denominator $y^* G'(\lambda) x$ is nonzero (Andrew–Chu–Lancaster 1993, Theorem 3.2). -/
 theorem inner_derivEval_ne_zero_of_isSimpleEigenvalue (G : RationalMatrixFunction d m n)
     {lam : ℂ} {x y : EuclideanSpace ℂ (Fin n)}
     (hsimple : G.IsSimpleEigenvalue lam) (htrip : G.IsEigenTriplet lam x y) :
     ⟪y, (G.derivEval lam).toEuclideanLin x⟫_ℂ ≠ 0 := by
-  obtain ⟨_, hpole, hord⟩ := hsimple
-  obtain ⟨_, hx1, hy1, hGx, hGy⟩ := htrip
+  have ⟨_, hpole, hord⟩ := hsimple
+  have ⟨_, hx1, hy1, hGx, hGy⟩ := htrip
   have hdet_deriv : HasDerivAt (fun z ↦ (G.eval z).det)
       (Matrix.trace ((G.eval lam).adjugate * G.derivEval lam)) lam :=
     hasDerivAt_matrix_det (fun r c ↦ G.hasDerivAt_eval_apply hpole r c)
@@ -601,84 +726,8 @@ theorem inner_derivEval_ne_zero_of_isSimpleEigenvalue (G : RationalMatrixFunctio
   have hx_ne : x ≠ 0 := fun h ↦ by simp [h] at hx1
   have hy_ne : y ≠ 0 := fun h ↦ by simp [h] at hy1
   have hker_dim : ∀ u : EuclideanSpace ℂ (Fin n),
-      (G.eval lam).toEuclideanLin u = 0 → ∃ α : ℂ, u = α • x := by
-    intro u hu
-    by_contra hnot
-    push Not at hnot
-    let w : EuclideanSpace ℂ (Fin n) := u - ⟪x, u⟫_ℂ • x
-    have hw_ker : (G.eval lam).toEuclideanLin w = 0 := by
-      simp [w, hu, hGx]
-    have hw_ne : w ≠ 0 := fun hw0 ↦ hnot ⟪x, u⟫_ℂ (sub_eq_zero.mp hw0)
-    have hxw : ⟪x, w⟫_ℂ = 0 := by
-      have hxnorm : ⟪x, x⟫_ℂ = 1 := by
-        rw [inner_self_eq_norm_sq_to_K, hx1]; norm_num
-      rw [inner_sub_right, inner_smul_right, hxnorm, mul_one, sub_self]
-    have hlin_ind : LinearIndependent ℂ ![x.ofLp, w.ofLp] := by
-      rw [Fintype.linearIndependent_iff]
-      intro g hg
-      have hg_vec : g 0 • x + g 1 • w = 0 := by
-        apply WithLp.ofLp_injective 2
-        simpa [Fin.sum_univ_two] using hg
-      have hxnorm : ⟪x, x⟫_ℂ = 1 := by
-        rw [inner_self_eq_norm_sq_to_K, hx1]; norm_num
-      have hwnorm : ⟪w, w⟫_ℂ ≠ 0 := inner_self_ne_zero.mpr hw_ne
-      have hg0 : g 0 = 0 := by
-        have h1 := congrArg (fun z ↦ ⟪x, z⟫_ℂ) hg_vec
-        rw [inner_add_right, inner_smul_right, inner_smul_right, hxnorm, hxw,
-          inner_zero_right] at h1
-        simpa using h1
-      have hg1 : g 1 = 0 := by
-        have hwx : ⟪w, x⟫_ℂ = 0 := by rw [← inner_conj_symm, hxw]; simp
-        have h2 := congrArg (fun z ↦ ⟪w, z⟫_ℂ) hg_vec
-        simp only [inner_add_right, inner_smul_right, hwx, mul_zero, zero_add,
-          inner_zero_right] at h2
-        exact (mul_eq_zero.mp h2).resolve_right hwnorm
-      intro i; fin_cases i <;> assumption
-    have hadj0 : (G.eval lam).adjugate = 0 := by
-      ext c r
-      rw [Matrix.adjugate_apply, Matrix.zero_apply]
-      obtain ⟨a, b, hab_ne, hcoord0⟩ :
-          ∃ a b : ℂ, (a ≠ 0 ∨ b ≠ 0) ∧ a * x.ofLp c + b * w.ofLp c = 0 := by
-        by_cases hxc : x.ofLp c = 0
-        · exact ⟨1, 0, Or.inl one_ne_zero, by simp [hxc]⟩
-        · exact ⟨w.ofLp c, -x.ofLp c, Or.inr (neg_ne_zero.mpr hxc), by ring⟩
-      let v : Fin n → ℂ := a • x.ofLp + b • w.ofLp
-      obtain ⟨k₀, hk₀⟩ : ∃ k₀ : Fin n, v k₀ ≠ 0 := by
-        by_contra h0
-        push Not at h0
-        have hv0 : v = 0 := funext h0
-        have hzero := Fintype.linearIndependent_iff.mp hlin_ind ![a, b]
-          (by simpa [Fin.sum_univ_two] using hv0)
-        rcases hab_ne with ha | hb
-        · exact ha (by simpa using hzero 0)
-        · exact hb (by simpa using hzero 1)
-      have hmul_v : ((G.eval lam).updateRow r (Pi.single c 1)) *ᵥ v = 0 := by
-        ext i
-        by_cases hir : i = r
-        · subst hir
-          simp only [Matrix.mulVec, dotProduct, Matrix.updateRow_self, Pi.zero_apply]
-          rw [Finset.sum_eq_single c]
-          · simp [v, hcoord0]
-          · intro k _ hkc; simp [Pi.single_eq_of_ne hkc]
-          · intro hc; exact absurd (Finset.mem_univ c) hc
-        · simp only [Matrix.mulVec, dotProduct, Matrix.updateRow_ne hir, Pi.zero_apply]
-          have h1 : (G.eval lam *ᵥ x.ofLp) i = 0 :=
-            congrFun (congrArg WithLp.ofLp hGx) i
-          have h2 : (G.eval lam *ᵥ w.ofLp) i = 0 :=
-            congrFun (congrArg WithLp.ofLp hw_ker) i
-          simp only [Matrix.mulVec, dotProduct] at h1 h2
-          calc ∑ k : Fin n, G.eval lam i k * v k
-              = a * ∑ k : Fin n, G.eval lam i k * x.ofLp k +
-                  b * ∑ k : Fin n, G.eval lam i k * w.ofLp k := by
-                  simp only [v, Pi.add_apply, Pi.smul_apply, smul_eq_mul, mul_add,
-                    Finset.sum_add_distrib, Finset.mul_sum]
-                  refine congrArg₂ (· + ·) ?_ ?_ <;>
-                    refine Finset.sum_congr rfl fun k _ ↦ by ring
-            _ = 0 := by rw [h1, h2]; ring
-      exact Matrix.det_eq_zero_of_mulVec_eq_zero_of_mem_nonZeroDivisors
-        hmul_v (mem_nonZeroDivisors_of_ne_zero hk₀)
-    rw [hadj0, Matrix.zero_mul, Matrix.trace_zero] at hderiv_ne
-    exact hderiv_ne rfl
+      (G.eval lam).toEuclideanLin u = 0 → ∃ α : ℂ, u = α • x :=
+    G.ker_eq_span_of_isSimpleEigenvalue hsimple htrip
   have hcol_scalar : ∀ c : Fin n, ∃ α : ℂ,
       ∀ r : Fin n, (G.eval lam).adjugate r c = α * x.ofLp r := by
     intro c
@@ -810,16 +859,16 @@ theorem inner_derivEval_ne_zero_of_isSimpleEigenvalue (G : RationalMatrixFunctio
 /-! ### Symmetry Structures on Rational Matrix Functions (Table 1) -/
 
 /-- Symmetric RMF (Table 1): $A_k^T = A_k$ for all $k$ and $E_j^T = E_j$ for all $j$. -/
-def IsSymmetricRMF (G : RationalMatrixFunction d m n) : Prop :=
+@[expose] def IsSymmetricRMF (G : RationalMatrixFunction d m n) : Prop :=
   (∀ k : Fin (d + 1), (G.polyCoeff k).IsSymm) ∧ (∀ j : Fin m, (G.ratCoeff j).IsSymm)
 
 /-- Skew-symmetric RMF (Table 1): $A_k^T = -A_k$ for all $k$ and $E_j^T = -E_j$ for all $j$. -/
-def IsSkewSymmetricRMF (G : RationalMatrixFunction d m n) : Prop :=
+@[expose] def IsSkewSymmetricRMF (G : RationalMatrixFunction d m n) : Prop :=
   (∀ k : Fin (d + 1), IsSkewSymm (G.polyCoeff k)) ∧ (∀ j : Fin m, IsSkewSymm (G.ratCoeff j))
 
 /-- Hermitian RMF (Table 1): $A_k^* = A_k$, and for each $j$,
 $\overline{w_j(z)} = w_j(\overline{z})$ and $E_j^* = E_j$. -/
-def IsHermitianRMF (G : RationalMatrixFunction d m n) : Prop :=
+@[expose] def IsHermitianRMF (G : RationalMatrixFunction d m n) : Prop :=
   (∀ k : Fin (d + 1), (G.polyCoeff k).IsHermitian) ∧
   (∀ j : Fin m, (∀ z : ℂ, star (G.weight j z) = G.weight j (star z)) ∧
     (G.ratCoeff j).IsHermitian)
@@ -829,11 +878,12 @@ theorem isHermitianRMF_def (G : RationalMatrixFunction d m n) :
     G.IsHermitianRMF ↔
       (∀ k : Fin (d + 1), (G.polyCoeff k).IsHermitian) ∧
       (∀ j : Fin m, (∀ z : ℂ, star (G.weight j z) = G.weight j (star z)) ∧
-        (G.ratCoeff j).IsHermitian) := Iff.rfl
+        (G.ratCoeff j).IsHermitian) := by
+  exact (Iff.rfl : G.IsHermitianRMF ↔ _)
 
 /-- Skew-Hermitian RMF (Table 1): $A_k^* = -A_k$, and for each $j$,
 $\overline{w_j(z)} = w_j(\overline{z})$ and $E_j^* = -E_j$. -/
-def IsSkewHermitianRMF (G : RationalMatrixFunction d m n) : Prop :=
+@[expose] def IsSkewHermitianRMF (G : RationalMatrixFunction d m n) : Prop :=
   (∀ k : Fin (d + 1), IsSkewHermitian (G.polyCoeff k)) ∧
   (∀ j : Fin m, (∀ z : ℂ, star (G.weight j z) = G.weight j (star z)) ∧
     IsSkewHermitian (G.ratCoeff j))
@@ -843,12 +893,13 @@ theorem isSkewHermitianRMF_def (G : RationalMatrixFunction d m n) :
     G.IsSkewHermitianRMF ↔
       (∀ k : Fin (d + 1), IsSkewHermitian (G.polyCoeff k)) ∧
       (∀ j : Fin m, (∀ z : ℂ, star (G.weight j z) = G.weight j (star z)) ∧
-        IsSkewHermitian (G.ratCoeff j)) := Iff.rfl
+        IsSkewHermitian (G.ratCoeff j)) := by
+  exact (Iff.rfl : G.IsSkewHermitianRMF ↔ _)
 
 /-- $*$-even RMF (Table 1): $A_k^* = (-1)^k A_k$, and each $j$ satisfies either
 $\overline{w_j(-z)} = w_j(\overline{z})$ with $E_j^* = E_j$ or
 $\overline{w_j(-z)} = -w_j(\overline{z})$ with $E_j^* = -E_j$. -/
-def IsStarEvenRMF (G : RationalMatrixFunction d m n) : Prop :=
+@[expose] def IsStarEvenRMF (G : RationalMatrixFunction d m n) : Prop :=
   (∀ k : Fin (d + 1), (G.polyCoeff k)ᴴ = ((-1 : ℂ) ^ k.1) • G.polyCoeff k) ∧
   (∀ j : Fin m,
     ((∀ z : ℂ, star (G.weight j (-z)) = G.weight j (star z)) ∧ (G.ratCoeff j).IsHermitian) ∨
@@ -858,7 +909,7 @@ def IsStarEvenRMF (G : RationalMatrixFunction d m n) : Prop :=
 /-- $*$-odd RMF (Table 1): $A_k^* = (-1)^{k+1} A_k$, and each $j$ satisfies either
 $\overline{w_j(-z)} = -w_j(\overline{z})$ with $E_j^* = E_j$ or
 $\overline{w_j(-z)} = w_j(\overline{z})$ with $E_j^* = -E_j$. -/
-def IsStarOddRMF (G : RationalMatrixFunction d m n) : Prop :=
+@[expose] def IsStarOddRMF (G : RationalMatrixFunction d m n) : Prop :=
   (∀ k : Fin (d + 1), (G.polyCoeff k)ᴴ = ((-1 : ℂ) ^ (k.1 + 1)) • G.polyCoeff k) ∧
   (∀ j : Fin m,
     ((∀ z : ℂ, star (G.weight j (-z)) = -G.weight j (star z)) ∧ (G.ratCoeff j).IsHermitian) ∨
@@ -867,7 +918,7 @@ def IsStarOddRMF (G : RationalMatrixFunction d m n) : Prop :=
 
 /-- $T$-even RMF (Table 1): $A_k^T = (-1)^k A_k$, and each $j$ satisfies either
 $w_j(-z) = w_j(z)$ with $E_j^T = E_j$ or $w_j(-z) = -w_j(z)$ with $E_j^T = -E_j$. -/
-def IsTEvenRMF (G : RationalMatrixFunction d m n) : Prop :=
+@[expose] def IsTEvenRMF (G : RationalMatrixFunction d m n) : Prop :=
   (∀ k : Fin (d + 1), (G.polyCoeff k)ᵀ = ((-1 : ℂ) ^ k.1) • G.polyCoeff k) ∧
   (∀ j : Fin m,
     ((∀ z : ℂ, G.weight j (-z) = G.weight j z) ∧ (G.ratCoeff j).IsSymm) ∨
@@ -875,7 +926,7 @@ def IsTEvenRMF (G : RationalMatrixFunction d m n) : Prop :=
 
 /-- $T$-odd RMF (Table 1): $A_k^T = (-1)^{k+1} A_k$, and each $j$ satisfies either
 $w_j(-z) = -w_j(z)$ with $E_j^T = E_j$ or $w_j(-z) = w_j(z)$ with $E_j^T = -E_j$. -/
-def IsTOddRMF (G : RationalMatrixFunction d m n) : Prop :=
+@[expose] def IsTOddRMF (G : RationalMatrixFunction d m n) : Prop :=
   (∀ k : Fin (d + 1), (G.polyCoeff k)ᵀ = ((-1 : ℂ) ^ (k.1 + 1)) • G.polyCoeff k) ∧
   (∀ j : Fin m,
     ((∀ z : ℂ, G.weight j (-z) = -G.weight j z) ∧ (G.ratCoeff j).IsSymm) ∨
@@ -883,7 +934,7 @@ def IsTOddRMF (G : RationalMatrixFunction d m n) : Prop :=
 
 /-- $*$-palindromic RMF (Table 1): $A_k^* = A_{d-k}$, $E_j^* = E_j$, and
 $\overline{w_j(z)} = \overline{z}^d w_j(1/\overline{z})$ for $z \neq 0$. -/
-def IsStarPalindromicRMF (G : RationalMatrixFunction d m n) : Prop :=
+@[expose] def IsStarPalindromicRMF (G : RationalMatrixFunction d m n) : Prop :=
   (∀ k : Fin (d + 1), (G.polyCoeff k)ᴴ = G.polyCoeff k.rev) ∧
   (∀ j : Fin m,
     (∀ z : ℂ, z ≠ 0 → star (G.weight j z) = (star z) ^ d * G.weight j ((star z)⁻¹)) ∧
@@ -891,7 +942,7 @@ def IsStarPalindromicRMF (G : RationalMatrixFunction d m n) : Prop :=
 
 /-- $T$-palindromic RMF (Table 1): $A_k^T = A_{d-k}$, $E_j^T = E_j$, and
 $w_j(z) = z^d w_j(1/z)$ for $z \neq 0$. -/
-def IsTPalindromicRMF (G : RationalMatrixFunction d m n) : Prop :=
+@[expose] def IsTPalindromicRMF (G : RationalMatrixFunction d m n) : Prop :=
   (∀ k : Fin (d + 1), (G.polyCoeff k)ᵀ = G.polyCoeff k.rev) ∧
   (∀ j : Fin m,
     (∀ z : ℂ, z ≠ 0 → G.weight j z = z ^ d * G.weight j (z⁻¹)) ∧
@@ -932,7 +983,7 @@ instance : SMul ℝ (PerturbationTuple d m n) where
 
 /-- Evaluated perturbation $\Delta G(z) = \sum_{k=0}^d z^k \Delta_{A_k} +
 \sum_{j=1}^m w_j(z) \Delta_{E_j}$ at $z \in \mathbb{C}$. -/
-noncomputable def evalAt (dG : PerturbationTuple d m n) (G : RationalMatrixFunction d m n)
+@[expose] noncomputable def evalAt (dG : PerturbationTuple d m n) (G : RationalMatrixFunction d m n)
     (z : ℂ) : Matrix (Fin n) (Fin n) ℂ :=
   MatrixPolynomial.eval dG.dPoly z + ∑ j : Fin m, G.weight j z • dG.dRat j
 
@@ -944,12 +995,44 @@ theorem evalAt_def (dG : PerturbationTuple d m n) (G : RationalMatrixFunction d 
 
 /-- Unit-ball constraint $\|\Delta G\|_{2,\infty} \le 1$, i.e., $\|\Delta_{A_k}\|_2 \le 1$ and
 $\|\Delta_{E_j}\|_2 \le 1$ for all $k, j$. -/
-def InUnitBall (dG : PerturbationTuple d m n) : Prop :=
+@[expose] def InUnitBall (dG : PerturbationTuple d m n) : Prop :=
   (∀ k : Fin (d + 1), ‖dG.dPoly k‖ ≤ 1) ∧ (∀ j : Fin m, ‖dG.dRat j‖ ≤ 1)
+
+/-- Ball constraint $\|\Delta G\|_{2,\infty} \le \varepsilon$, i.e.,
+$\|\Delta_{A_k}\|_2 \le \varepsilon$ and $\|\Delta_{E_j}\|_2 \le \varepsilon$ for all $k, j$. -/
+@[expose] def InBall (dG : PerturbationTuple d m n) (ε : ℝ) : Prop :=
+  (∀ k : Fin (d + 1), ‖dG.dPoly k‖ ≤ ε) ∧ (∀ j : Fin m, ‖dG.dRat j‖ ≤ ε)
+
+theorem inBall_one_iff (dG : PerturbationTuple d m n) : dG.InBall 1 ↔ dG.InUnitBall := by
+  exact (Iff.rfl : dG.InBall 1 ↔ dG.InUnitBall)
 
 theorem zero_inUnitBall : (0 : PerturbationTuple d m n).InUnitBall :=
   ⟨fun _ ↦ by change ‖(0 : Matrix (Fin n) (Fin n) ℂ)‖ ≤ 1; simp,
    fun _ ↦ by change ‖(0 : Matrix (Fin n) (Fin n) ℂ)‖ ≤ 1; simp⟩
+
+theorem zero_inBall {ε : ℝ} (hε : 0 ≤ ε) : (0 : PerturbationTuple d m n).InBall ε :=
+  ⟨fun _ ↦ by change ‖(0 : Matrix (Fin n) (Fin n) ℂ)‖ ≤ ε; simpa,
+   fun _ ↦ by change ‖(0 : Matrix (Fin n) (Fin n) ℂ)‖ ≤ ε; simpa⟩
+
+theorem inBall_smul {r : ℝ} (hr : 0 ≤ r) {dG : PerturbationTuple d m n}
+    (hdG : dG.InUnitBall) : (r • dG).InBall r := by
+  refine ⟨fun k ↦ ?_, fun j ↦ ?_⟩
+  · change ‖(r : ℂ) • dG.dPoly k‖ ≤ r
+    rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg hr]
+    exact mul_le_of_le_one_right hr (hdG.1 k)
+  · change ‖(r : ℂ) • dG.dRat j‖ ≤ r
+    rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg hr]
+    exact mul_le_of_le_one_right hr (hdG.2 j)
+
+theorem inUnitBall_smul_inv {ε : ℝ} (hε : 0 < ε) {dG : PerturbationTuple d m n}
+    (hdG : dG.InBall ε) : (ε⁻¹ • dG).InUnitBall := by
+  refine ⟨fun k ↦ ?_, fun j ↦ ?_⟩
+  · change ‖((ε⁻¹ : ℝ) : ℂ) • dG.dPoly k‖ ≤ 1
+    rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg (inv_nonneg.mpr hε.le)]
+    exact inv_mul_le_one_of_le₀ (hdG.1 k) hε.le
+  · change ‖((ε⁻¹ : ℝ) : ℂ) • dG.dRat j‖ ≤ 1
+    rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg (inv_nonneg.mpr hε.le)]
+    exact inv_mul_le_one_of_le₀ (hdG.2 j) hε.le
 
 theorem evalAt_zero (G : RationalMatrixFunction d m n) (z : ℂ) :
     (0 : PerturbationTuple d m n).evalAt G z = 0 := by
@@ -973,79 +1056,138 @@ end PerturbationTuple
 
 variable {d m n : ℕ}
 
+/-- Real cone predicate on a perturbation set $\mathbb{S}$: contains $0$ and is closed under
+positive real scaling. Every real subspace (including `Set.univ` and all ten Table 1 classes)
+satisfies `IsRealCone`. -/
+structure IsRealCone (S : Set (PerturbationTuple d m n)) : Prop where
+  /-- The zero perturbation tuple belongs to `S`. -/
+  zero_mem : (0 : PerturbationTuple d m n) ∈ S
+  /-- `S` is closed under positive real scalar multiplication. -/
+  smul_pos_mem : ∀ {r : ℝ}, 0 < r → ∀ {P : PerturbationTuple d m n}, P ∈ S → r • P ∈ S
+
+theorem univ_isRealCone : IsRealCone (Set.univ : Set (PerturbationTuple d m n)) where
+  zero_mem := Set.mem_univ _
+  smul_pos_mem _ _ _ := Set.mem_univ _
+
 /-- Symmetric perturbation set $\mathrm{Sym}(n)^{d+m+1}$. -/
-def symSet (d m n : ℕ) : Set (PerturbationTuple d m n) :=
+@[expose] def symSet (d m n : ℕ) : Set (PerturbationTuple d m n) :=
   {dG | (∀ k : Fin (d + 1), (dG.dPoly k).IsSymm) ∧ (∀ j : Fin m, (dG.dRat j).IsSymm)}
 
 /-- Skew-symmetric perturbation set $\mathrm{Ssym}(n)^{d+m+1}$. -/
-def ssymSet (d m n : ℕ) : Set (PerturbationTuple d m n) :=
+@[expose] def ssymSet (d m n : ℕ) : Set (PerturbationTuple d m n) :=
   {dG | (∀ k : Fin (d + 1), IsSkewSymm (dG.dPoly k)) ∧ (∀ j : Fin m, IsSkewSymm (dG.dRat j))}
 
 /-- Hermitian perturbation set $\mathrm{Herm}(n)^{d+m+1}$. -/
-def hermSet (d m n : ℕ) : Set (PerturbationTuple d m n) :=
+@[expose] def hermSet (d m n : ℕ) : Set (PerturbationTuple d m n) :=
   {dG | (∀ k : Fin (d + 1), (dG.dPoly k).IsHermitian) ∧ (∀ j : Fin m, (dG.dRat j).IsHermitian)}
 
 /-- Skew-Hermitian perturbation set $\mathrm{SHerm}(n)^{d+m+1}$. -/
-def shermSet (d m n : ℕ) : Set (PerturbationTuple d m n) :=
+@[expose] def shermSet (d m n : ℕ) : Set (PerturbationTuple d m n) :=
   {dG | (∀ k : Fin (d + 1), IsSkewHermitian (dG.dPoly k)) ∧
     (∀ j : Fin m, IsSkewHermitian (dG.dRat j))}
 
 /-- $*$-even perturbation set $\mathbb{S}_e$ (Section 3.2) parameterized by parity flags
 `isEvenWeight : Fin m → Bool` (true when $\overline{w_j(-z)} = w_j(\overline{z})$). -/
-def starEvenSet (d m n : ℕ) (isEvenWeight : Fin m → Bool) : Set (PerturbationTuple d m n) :=
+@[expose]
+def starEvenSet (d m n : ℕ) (isEvenWeight : Fin m → Bool) :
+    Set (PerturbationTuple d m n) :=
   {dG | (∀ k : Fin (d + 1), (dG.dPoly k)ᴴ = ((-1 : ℂ) ^ k.1) • dG.dPoly k) ∧
     (∀ j : Fin m, if isEvenWeight j then (dG.dRat j).IsHermitian
       else IsSkewHermitian (dG.dRat j))}
 
 /-- $*$-odd perturbation set $\mathbb{S}_o$ (Section 3.2) parameterized by parity flags
 `isOddWeight : Fin m → Bool` (true when $\overline{w_j(-z)} = -w_j(\overline{z})$). -/
-def starOddSet (d m n : ℕ) (isOddWeight : Fin m → Bool) : Set (PerturbationTuple d m n) :=
+@[expose]
+def starOddSet (d m n : ℕ) (isOddWeight : Fin m → Bool) :
+    Set (PerturbationTuple d m n) :=
   {dG | (∀ k : Fin (d + 1), (dG.dPoly k)ᴴ = ((-1 : ℂ) ^ (k.1 + 1)) • dG.dPoly k) ∧
     (∀ j : Fin m, if isOddWeight j then (dG.dRat j).IsHermitian
       else IsSkewHermitian (dG.dRat j))}
 
 /-- $T$-even perturbation set $\mathbb{S}_e$ (Section 3.3, `(3.16)`), where `isEven : Fin m → Bool`
 indicates $j \in X_e$ ($w_j$ even) vs $j \in X_o$ ($w_j$ odd). -/
+@[expose]
 def tEvenSet (d m n : ℕ) (isEven : Fin m → Bool) : Set (PerturbationTuple d m n) :=
   {dG | (∀ k : Fin (d + 1), (dG.dPoly k)ᵀ = ((-1 : ℂ) ^ k.1) • dG.dPoly k) ∧
     (∀ j : Fin m, if isEven j then (dG.dRat j).IsSymm else IsSkewSymm (dG.dRat j))}
 
 /-- $T$-odd perturbation set $\mathbb{S}_o$ (Section 3.3, `(3.17)`), where `isEven : Fin m → Bool`
 indicates $j \in X_e$ ($w_j$ even) vs $j \in X_o$ ($w_j$ odd). -/
+@[expose]
 def tOddSet (d m n : ℕ) (isEven : Fin m → Bool) : Set (PerturbationTuple d m n) :=
   {dG | (∀ k : Fin (d + 1), (dG.dPoly k)ᵀ = ((-1 : ℂ) ^ (k.1 + 1)) • dG.dPoly k) ∧
     (∀ j : Fin m, if isEven j then IsSkewSymm (dG.dRat j) else (dG.dRat j).IsSymm)}
 
 /-- $*$-palindromic perturbation set $\mathrm{Pal}_*$ (Section 3.4, `(3.26)`). -/
+@[expose]
 def starPalSet (d m n : ℕ) : Set (PerturbationTuple d m n) :=
   {dG | (∀ k : Fin (d + 1), (dG.dPoly k)ᴴ = dG.dPoly k.rev) ∧
     (∀ j : Fin m, (dG.dRat j).IsHermitian)}
 
 /-- $T$-palindromic perturbation set $\mathrm{Pal}_T$ (Section 3.4, `(3.27)`). -/
+@[expose]
 def tPalSet (d m n : ℕ) : Set (PerturbationTuple d m n) :=
   {dG | (∀ k : Fin (d + 1), (dG.dPoly k)ᵀ = dG.dPoly k.rev) ∧
     (∀ j : Fin m, (dG.dRat j).IsSymm)}
 
-/-- Structured eigenvalue condition number $\kappa^{\mathbb{S}}(\lambda, G)$ of a simple
-eigenvalue $\lambda$ with normalized eigentriplet $(\lambda, x, y)$ with respect to the
-$\|\cdot\|_{2,\infty}$ perturbation norm (Equation `(2.7)` / `\label{eq:scond1}`). -/
+/-- Set of normalized eigenvalue displacements $|\Delta \lambda| / \varepsilon$ at locality
+radius $\delta > 0$ and perturbation bound $\varepsilon > 0$ from Definition 2.2:
+$(G(\lambda + \Delta \lambda) + \Delta G(\lambda + \Delta \lambda))(x + \Delta x) = 0$
+with $\|\Delta \lambda\| \le \delta$, $\|\Delta x\| \le \delta$, $\Delta G \in \mathbb{S}$, and
+$\|\Delta G\|_{2,\infty} \le \varepsilon$. -/
+@[expose]
+def perturbedEigenSet (S : Set (PerturbationTuple d m n)) (G : RationalMatrixFunction d m n)
+    (lam : ℂ) (x : EuclideanSpace ℂ (Fin n)) (δ ε : ℝ) : Set ℝ :=
+  {r : ℝ | ∃ (dlam : ℂ) (dx : EuclideanSpace ℂ (Fin n)) (dG : PerturbationTuple d m n),
+    ‖dlam‖ ≤ δ ∧ ‖dx‖ ≤ δ ∧ dG ∈ S ∧ dG.InBall ε ∧
+    (G.eval (lam + dlam) + dG.evalAt G (lam + dlam)).toEuclideanLin (x + dx) = 0 ∧
+    r = ‖dlam‖ / ε}
+
+/-- Structured eigenvalue condition number $\kappa^{\mathbb{S}}(\lambda, G)$ (Definition 2.2):
+$$\kappa^{\mathbb{S}}(\lambda, G) = \lim_{\delta \to 0^+} \limsup_{\varepsilon \to 0^+}
+\sup \left\{ \frac{|\Delta \lambda|}{\varepsilon} :
+(G(\lambda + \Delta \lambda) + \Delta G(\lambda + \Delta \lambda))(x + \Delta x) = 0,\;
+\Delta G \in \mathbb{S},\; \|\Delta G\|_{2,\infty} \le \varepsilon,\;
+|\Delta \lambda|, \|\Delta x\| \le \delta \right\}.$$ -/
+@[expose]
 noncomputable def scond (S : Set (PerturbationTuple d m n)) (G : RationalMatrixFunction d m n)
-    (lam : ℂ) (x y : EuclideanSpace ℂ (Fin n)) : ℝ :=
-  (sSup {r : ℝ | ∃ dG ∈ S, dG.InUnitBall ∧
-    r = ‖⟪y, (dG.evalAt G lam).toEuclideanLin x⟫_ℂ‖}) /
-    ‖⟪y, (G.derivEval lam).toEuclideanLin x⟫_ℂ‖
+    (lam : ℂ) (x _y : EuclideanSpace ℂ (Fin n)) : ℝ :=
+  Filter.liminf (fun δ ↦
+    Filter.limsup (fun ε ↦ sSup (perturbedEigenSet S G lam x δ ε))
+      (nhdsWithin 0 (Set.Ioi 0)))
+    (nhdsWithin 0 (Set.Ioi 0))
 
 /-- Definitional expansion of `scond`. -/
 theorem scond_def (S : Set (PerturbationTuple d m n)) (G : RationalMatrixFunction d m n)
     (lam : ℂ) (x y : EuclideanSpace ℂ (Fin n)) :
     scond S G lam x y =
+      Filter.liminf (fun δ ↦
+        Filter.limsup (fun ε ↦ sSup (perturbedEigenSet S G lam x δ ε))
+          (nhdsWithin 0 (Set.Ioi 0)))
+        (nhdsWithin 0 (Set.Ioi 0)) := rfl
+
+/-- First-order variational eigenvalue condition number (Equation `(2.7)`):
+$$\frac{\sup \{ |y^* \Delta G(\lambda) x| :
+  \Delta G \in \mathbb{S},\, \|\Delta G\|_{2,\infty} \le 1 \}}
+{|y^* G'(\lambda) x|}.$$ -/
+@[expose]
+noncomputable def scondVar (S : Set (PerturbationTuple d m n)) (G : RationalMatrixFunction d m n)
+    (lam : ℂ) (x y : EuclideanSpace ℂ (Fin n)) : ℝ :=
+  (sSup {r : ℝ | ∃ dG ∈ S, dG.InUnitBall ∧
+    r = ‖⟪y, (dG.evalAt G lam).toEuclideanLin x⟫_ℂ‖}) /
+    ‖⟪y, (G.derivEval lam).toEuclideanLin x⟫_ℂ‖
+
+/-- Definitional expansion of `scondVar`. -/
+theorem scondVar_def (S : Set (PerturbationTuple d m n)) (G : RationalMatrixFunction d m n)
+    (lam : ℂ) (x y : EuclideanSpace ℂ (Fin n)) :
+    scondVar S G lam x y =
       (sSup {r : ℝ | ∃ dG ∈ S, dG.InUnitBall ∧
         r = ‖⟪y, (dG.evalAt G lam).toEuclideanLin x⟫_ℂ‖}) /
         ‖⟪y, (G.derivEval lam).toEuclideanLin x⟫_ℂ‖ := rfl
 
 /-- Unstructured eigenvalue condition number
 $\kappa(\lambda, G) = \kappa^{(\mathbb{C}^{n \times n})^{d+m+1}}(\lambda, G)$. -/
-noncomputable def ucond (G : RationalMatrixFunction d m n)
+@[expose] noncomputable def ucond (G : RationalMatrixFunction d m n)
     (lam : ℂ) (x y : EuclideanSpace ℂ (Fin n)) : ℝ :=
   scond Set.univ G lam x y
 
@@ -1056,7 +1198,7 @@ theorem ucond_def (G : RationalMatrixFunction d m n)
 
 /-- Unstructured weight sum
 $\alpha(\lambda, G) = \sum_{k=0}^d |\lambda|^k + \sum_{j=1}^m |w_j(\lambda)|$. -/
-noncomputable def unstrWeightSum (G : RationalMatrixFunction d m n) (lam : ℂ) : ℝ :=
+@[expose] noncomputable def unstrWeightSum (G : RationalMatrixFunction d m n) (lam : ℂ) : ℝ :=
   (∑ k : Fin (d + 1), ‖lam‖ ^ k.1) + ∑ j : Fin m, ‖G.weight j lam‖
 
 /-- Definitional expansion of `unstrWeightSum`. -/
@@ -1147,13 +1289,11 @@ theorem scond_set_nonempty_bddAbove {S : Set (PerturbationTuple d m n)}
   rintro r ⟨dG, _, hdG, rfl⟩
   exact norm_inner_evalAt_le dG hdG G lam hx hy
 
-/-- The structured condition number never exceeds the unstructured condition number:
-$\kappa^{\mathbb{S}}(\lambda, G) \le \kappa(\lambda, G)$ whenever $0 \in \mathbb{S}$. -/
-theorem scond_le_ucond {S : Set (PerturbationTuple d m n)}
+theorem scondVar_le_ucondVar {S : Set (PerturbationTuple d m n)}
     (h0 : (0 : PerturbationTuple d m n) ∈ S) (G : RationalMatrixFunction d m n) (lam : ℂ)
     {x y : EuclideanSpace ℂ (Fin n)} (hx : ‖x‖ = 1) (hy : ‖y‖ = 1) :
-    scond S G lam x y ≤ ucond G lam x y := by
-  unfold scond ucond
+    scondVar S G lam x y ≤ scondVar Set.univ G lam x y := by
+  unfold scondVar
   refine div_le_div_of_nonneg_right ?_ (norm_nonneg _)
   have ⟨hneS, _⟩ := scond_set_nonempty_bddAbove h0 G lam hx hy
   have ⟨_, hbddU⟩ :=
@@ -1163,7 +1303,7 @@ theorem scond_le_ucond {S : Set (PerturbationTuple d m n)}
   exact ⟨dG, Set.mem_univ _, hdG, rfl⟩
 
 /-- Rank-1 matrix $y x^*$ as a `Matrix (Fin n) (Fin n) ℂ`. -/
-def outerMatrix (y x : EuclideanSpace ℂ (Fin n)) : Matrix (Fin n) (Fin n) ℂ :=
+@[expose] def outerMatrix (y x : EuclideanSpace ℂ (Fin n)) : Matrix (Fin n) (Fin n) ℂ :=
   Matrix.vecMulVec y.ofLp (star x.ofLp)
 
 /-- Definitional expansion of `outerMatrix`. -/
@@ -1204,15 +1344,13 @@ theorem inner_outerMatrix_self {y x : EuclideanSpace ℂ (Fin n)}
     rw [inner_self_eq_norm_sq_to_K, hy]; norm_num
   rw [hxv, hxnorm, one_smul, hynorm]
 
-/-- **Theorem 2.3** (`\label{thm:unstrcond}`): For a rational matrix function $G(z)$ and a
-normalized eigentriplet $(\lambda, x, y)$ satisfying Assumption `(2.1)`,
-$$\kappa(\lambda, G) =
-\frac{\sum_{k=0}^d |\lambda|^k + \sum_{j=1}^m |w_j(\lambda)|}{|y^* G'(\lambda) x|}.$$ -/
-theorem ucond_eq (G : RationalMatrixFunction d m n) {lam : ℂ}
+/-- Closed-form expression for the variational unstructured condition number `scondVar Set.univ`. -/
+theorem ucondVar_eq (G : RationalMatrixFunction d m n) {lam : ℂ}
     {x y : EuclideanSpace ℂ (Fin n)} (htrip : G.IsEigenTriplet lam x y) :
-    ucond G lam x y = unstrWeightSum G lam / ‖⟪y, (G.derivEval lam).toEuclideanLin x⟫_ℂ‖ := by
+    scondVar Set.univ G lam x y =
+      unstrWeightSum G lam / ‖⟪y, (G.derivEval lam).toEuclideanLin x⟫_ℂ‖ := by
   obtain ⟨_, hx1, hy1, _, _⟩ := htrip
-  unfold ucond scond
+  unfold scondVar
   congr 1
   have ⟨hne, hbdd⟩ :=
     scond_set_nonempty_bddAbove (Set.mem_univ (0 : PerturbationTuple d m n)) G lam hx1 hy1
@@ -1250,14 +1388,6 @@ theorem ucond_eq (G : RationalMatrixFunction d m n) {lam : ℂ}
         ← Complex.ofReal_add, Complex.norm_real, norm_pow]
       symm
       exact Real.norm_of_nonneg (unstrWeightSum_pos G lam).le
-
-theorem ucond_pos (G : RationalMatrixFunction d m n) {lam : ℂ}
-    {x y : EuclideanSpace ℂ (Fin n)} (hsimple : G.IsSimpleEigenvalue lam)
-    (htrip : G.IsEigenTriplet lam x y) :
-    0 < ucond G lam x y := by
-  rw [ucond_eq G htrip]
-  exact div_pos (unstrWeightSum_pos G lam)
-    (norm_pos_iff.mpr (G.inner_derivEval_ne_zero_of_isSimpleEigenvalue hsimple htrip))
 
 end ConditionNumber
 

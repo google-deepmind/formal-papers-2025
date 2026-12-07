@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mattes Mollenhauer, Nicole Mücke, Dimitri
    Meunier, Arthur Gretton, "Regularized least squares learning with heavy-tailed noise is
-   minimax optimal", arXiv:2505.14214 (v1), https://arxiv.org/abs/2505.14214. Original paper
+   minimax optimal", arXiv:2505.14214 (v3), https://arxiv.org/abs/2505.14214. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,9 +33,9 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 
 Core definitions, integral and covariance operators, regularized population and empirical ridge
 estimators, distributional and smoothness assumptions, effective dimension, and eigenvalue decay
-for `arXiv:2505.14214v1`.
+for `arXiv:2505.14214v3`.
 
-## Source Correspondence (`arXiv:2505.14214v1`)
+## Source Correspondence (`arXiv:2505.14214v3`)
 
 * Canonical RKHS feature map (`content.tex:358–374`) and domain/kernel assumption
   `\label{assump:kernel}` (`content.tex:375–389`): `featureMap`, `inner_featureMap`,

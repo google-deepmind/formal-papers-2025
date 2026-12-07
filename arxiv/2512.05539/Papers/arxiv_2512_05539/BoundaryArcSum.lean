@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 
 Formalization of the reduction of the horizontal-slice boundary integral on each critical-radius
 interval `(r_l, r_{l+1})` into a sum over smooth active elementary circular boundary arcs for
-`possiblePos a v r` and `nonEmptyPos a r` (`\label{thm:leaf prob}`), proving that all endpoint
+`possiblePos a v r` and `nonEmptyPos a r` (Theorem 2), proving that all endpoint
 slice-correction terms `(1/2) p₀ p₁` cancel pairwise across intersecting circles via
 `circleInterPointSigned_swap` and `boundaryOrientSign_swap`.
 
@@ -35,11 +35,11 @@ slice-correction terms `(1/2) p₀ p₁` cancel pairwise across intersecting cir
 
 ## Source correspondence
 
-* Section 3.1.2 (`prior.tex`): `\label{thm:leaf prob}` (`prior.tex:1238-1255`, `1307-1311`),
-  `\label{prop:constructive computation}` endpoint cancellation (`prior.tex:1421-1536`).
+* Section 3.1.2 (`prior.tex`): Theorem 2 (`prior.tex:818-835`, `887-891`),
+  Proposition 1 endpoint cancellation (`prior.tex:972-976`, `1051-1065`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_05539
 
@@ -113,11 +113,11 @@ lemma relInterAngle_getElem_zero {a : Finset (EuclideanSpace ℝ (Fin 2))}
     dsimp only [L]; rw [map_relInterAngle_orderedInterLabels]; exact Finset.sortedLT_sort _
   have hle : relInterAngle x l₀ (L[0]'hlen) r ≤ relInterAngle x l₀ (L[j]'hj) r :=
     getElem_le_of_map_sortedLT hsort hlen hj (Nat.zero_le j)
-  rw [hjl, relInterAngle_self] at hle
+  rw [hjl, relInterAngle_self, relInterAngle_def] at hle
   have hge := (wrapAngleZeroTwoPi_mem_Ico
     (interAngle x (L[0]'hlen) r - interAngle x l₀ r)).1
   have hzero : relInterAngle x l₀ (L[0]'hlen) r = relInterAngle x l₀ l₀ r := by
-    rw [relInterAngle_self]; exact le_antisymm hle hge
+    rw [relInterAngle_self, relInterAngle_def]; exact le_antisymm hle hge
   exact hinj (orderedInterLabels_mem_set (List.getElem_mem hlen)) hl₀ hzero
 
 lemma orderedInterLabels_length_ge_two {a : Finset (EuclideanSpace ℝ (Fin 2))}
@@ -160,6 +160,8 @@ private lemma interPoint_dist_y_sign_near {x y : EuclideanSpace ℝ (Fin 2)} (hn
   have hβ : β ∈ Set.Ioo 0 (Real.pi / 2) := halfChordAngle_mem_Ioo hne hr hlt
   have hcos_β : Real.cos β = dist x y / (2 * r) := by
     have hnn : 0 ≤ dist x y / (2 * r) := div_nonneg dist_nonneg (by positivity)
+    dsimp only [β]
+    rw [halfChordAngle_def]
     exact Real.cos_arccos (by linarith) ((div_le_one (by linarith)).mpr hlt.le)
   have hcos_pos : 0 < Real.cos β := by
     rw [hcos_β]; exact div_pos (dist_pos.mpr hne) (by linarith)
@@ -240,6 +242,7 @@ lemma arcPoint_isRelevantPoint_iff_arcMidpoint {a v : Finset (EuclideanSpace ℝ
   have hinj := relInterAngle_injOn hrMin hlo hhi hdisj hx hr l₀
   constructor
   · intro hrel
+    rw [isRelevantPoint_iff] at hrel
     have hfront : arcPoint x r (interAngle x l₀ r + φ) ∈ frontier (possiblePos a v r) :=
       arcPoint_mem_frontier_possiblePos hx hrpos
         (fun y hyv hyx ↦ lt_of_le_of_ne (hrel.1 y hyv)
@@ -386,11 +389,13 @@ private lemma activeArc_adjacent_equiv {a v : Finset (EuclideanSpace ℝ (Fin 2)
     ⟨by linarith, by linarith⟩
   have hdist_j_y : if l.2 then r < dist (arcPoint x r (θ₀ + (arcStartAngle a x l₀ r j + δ))) l.1
       else dist (arcPoint x r (θ₀ + (arcStartAngle a x l₀ r j + δ))) l.1 < r := by
-    rw [harc_j_shift]; exact hnear.1 δ hδ_β
+    rw [harc_j_shift]
+    simpa [interAngle_def, circleInterAnglePos_def, circleInterAngleNeg_def] using hnear.1 δ hδ_β
   have hdist_prev_y :
       if l.2 then dist (arcPoint x r (θ₀ + (arcEndAngle a x l₀ r jPrev - δ))) l.1 < r
       else r < dist (arcPoint x r (θ₀ + (arcEndAngle a x l₀ r jPrev - δ))) l.1 := by
-    rw [harc_prev_shift]; exact hnear.2 δ hδ_β
+    rw [harc_prev_shift]
+    simpa [interAngle_def, circleInterAnglePos_def, circleInterAngleNeg_def] using hnear.2 δ hδ_β
   have hsign_z_j : ∀ z ∈ a, z ≠ x → z ≠ l.1 →
       Real.sign (dist (arcPoint x r (θ₀ + (arcStartAngle a x l₀ r j + δ))) z - r) =
         Real.sign (dist p z - r) := fun z hza hzx hzy ↦ by
@@ -405,7 +410,7 @@ private lemma activeArc_adjacent_equiv {a v : Finset (EuclideanSpace ℝ (Fin 2)
     have hne_icc : ∀ ε ∈ Set.Icc (0 : ℝ) δ,
         dist (arcPoint x r (interAngle x l r + ε)) z - r ≠ 0 := fun ε hε h0 ↦ by
       rcases eq_or_lt_of_le hε.1 with rfl | hε_pos
-      · rw [add_zero] at h0; exact hp_other z hza hzx hzy (sub_eq_zero.mp h0)
+      · rw [add_zero, ← interPoint_def] at h0; exact hp_other z hza hzx hzy (sub_eq_zero.mp h0)
       · rw [← harc_j_shift ε] at h0
         exact arcPoint_dist_ne_of_mem_openArc hrMin hlo hhi hdisj hx hr hinj hj
           ⟨by linarith [hε_pos], by linarith [hε.2, hδ_j]⟩ hza hzx (sub_eq_zero.mp h0)
@@ -443,7 +448,7 @@ private lemma activeArc_adjacent_equiv {a v : Finset (EuclideanSpace ℝ (Fin 2)
     have hne_icc : ∀ ε ∈ Set.Icc (0 : ℝ) δ,
         dist (arcPoint x r (interAngle x l r - ε)) z - r ≠ 0 := fun ε hε h0 ↦ by
       rcases eq_or_lt_of_le hε.1 with rfl | hε_pos
-      · rw [sub_zero] at h0; exact hp_other z hza hzx hzy (sub_eq_zero.mp h0)
+      · rw [sub_zero, ← interPoint_def] at h0; exact hp_other z hza hzx hzy (sub_eq_zero.mp h0)
       · rw [← harc_prev_shift ε] at h0
         exact arcPoint_dist_ne_of_mem_openArc hrMin hlo hhi hdisj hx hr hinj hjPrev
           ⟨by linarith [hε.2, hδ_prev], by linarith [hε_pos]⟩ hza hzx (sub_eq_zero.mp h0)
@@ -472,6 +477,7 @@ private lemma activeArc_adjacent_equiv {a v : Finset (EuclideanSpace ℝ (Fin 2)
       (∀ z ∈ a, z ≠ x → z ≠ l.1 → Real.sign (dist q z - r) = Real.sign (dist p z - r)) →
       ((l.1 ∈ v → dist q l.1 < r) ∧ (l.1 ∉ v → r < dist q l.1)) →
       (IsRelevantPoint a v r q ↔ IsRelevantPoint a v r p) := fun q hqx hs hqy ↦ by
+    simp only [isRelevantPoint_iff]
     refine ⟨fun hq ↦ ⟨fun z hzv ↦ ?_, fun z hzav ↦ ?_⟩,
       fun hp_rel ↦ ⟨fun z hzv ↦ ?_, fun z hzav ↦ ?_⟩⟩
     · rcases eq_or_ne z x with rfl | hzx; · exact hp_x.le
@@ -511,6 +517,7 @@ private lemma activeArc_adjacent_equiv {a v : Finset (EuclideanSpace ℝ (Fin 2)
   constructor
   · constructor
     · intro hq
+      rw [isRelevantPoint_iff] at hq
       have hside : (l.2 = true ∧ l.1 ∉ v) ∨ (l.2 = false ∧ l.1 ∈ v) := by
         cases hb : l.2 <;> simp only [hb, Bool.false_eq_true, ↓reduceIte] at hdist_j_y
         · right; refine ⟨rfl, by_contra fun hn ↦ ?_⟩
@@ -518,7 +525,8 @@ private lemma activeArc_adjacent_equiv {a v : Finset (EuclideanSpace ℝ (Fin 2)
         · left; refine ⟨rfl, fun hmem ↦ ?_⟩
           have hle := hq.1 l.1 hmem; linarith
       refine ⟨?_, hside⟩
-      refine (hrel_step qj hqj_x hsign_z_j ⟨fun hlv ↦ ?_, fun hlnv ↦ ?_⟩).mp hq
+      refine (hrel_step qj hqj_x hsign_z_j ⟨fun hlv ↦ ?_, fun hlnv ↦ ?_⟩).mp
+        (isRelevantPoint_iff.mpr hq)
       · cases hb : l.2 <;> simp only [hb, Bool.false_eq_true, ↓reduceIte] at hdist_j_y
         · exact hdist_j_y
         · exfalso; exact (hside.resolve_right (by simp [hb])).2 hlv
@@ -535,6 +543,7 @@ private lemma activeArc_adjacent_equiv {a v : Finset (EuclideanSpace ℝ (Fin 2)
         · exact False.elim (hlnv hv')
   · constructor
     · intro hq
+      rw [isRelevantPoint_iff] at hq
       have hside : (l.2 = true ∧ l.1 ∈ v) ∨ (l.2 = false ∧ l.1 ∉ v) := by
         cases hb : l.2 <;> simp only [hb, Bool.false_eq_true, ↓reduceIte] at hdist_prev_y
         · right; refine ⟨rfl, fun hmem ↦ ?_⟩
@@ -542,7 +551,8 @@ private lemma activeArc_adjacent_equiv {a v : Finset (EuclideanSpace ℝ (Fin 2)
         · left; refine ⟨rfl, by_contra fun hn ↦ ?_⟩
           have hge := hq.2 l.1 (Finset.mem_sdiff.mpr ⟨hy, hn⟩); linarith
       refine ⟨?_, hside⟩
-      refine (hrel_step qp hqp_x hsign_z_prev ⟨fun hlv ↦ ?_, fun hlnv ↦ ?_⟩).mp hq
+      refine (hrel_step qp hqp_x hsign_z_prev ⟨fun hlv ↦ ?_, fun hlnv ↦ ?_⟩).mp
+        (isRelevantPoint_iff.mpr hq)
       · cases hb : l.2 <;> simp only [hb, Bool.false_eq_true, ↓reduceIte] at hdist_prev_y
         · exfalso; exact (hside.resolve_left (by simp [hb])).2 hlv
         · exact hdist_prev_y
@@ -577,14 +587,12 @@ lemma activeArc_vertex_coeff {a v : Finset (EuclideanSpace ℝ (Fin 2))} (hva : 
     change (if j = 0 then L.length - 1 else j - 1) < L.length
     dsimp only [L] at *; split_ifs <;> omega
   obtain ⟨hj_iff, hjPrev_iff⟩ := activeArc_adjacent_equiv hva hrMin hlo hhi hdisj hx hr hl₀ hj
-  have hmem_j : j ∈ act ↔ IsRelevantPoint a v r (arcMidpoint a x l₀ r j) := by
-    classical
-    exact ⟨fun hm ↦ (Finset.mem_filter.mp hm).2,
-      fun hm ↦ Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hj, hm⟩⟩
-  have hmem_prev : jPrev ∈ act ↔ IsRelevantPoint a v r (arcMidpoint a x l₀ r jPrev) := by
-    classical
-    exact ⟨fun hm ↦ (Finset.mem_filter.mp hm).2,
-      fun hm ↦ Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hjPrev, hm⟩⟩
+  have hmem_j : j ∈ act ↔ IsRelevantPoint a v r (arcMidpoint a x l₀ r j) :=
+    ⟨fun hm ↦ (mem_activeElementaryArcIndices_iff.mp hm).2,
+      fun hm ↦ mem_activeElementaryArcIndices_iff.mpr ⟨hj, hm⟩⟩
+  have hmem_prev : jPrev ∈ act ↔ IsRelevantPoint a v r (arcMidpoint a x l₀ r jPrev) :=
+    ⟨fun hm ↦ (mem_activeElementaryArcIndices_iff.mp hm).2,
+      fun hm ↦ mem_activeElementaryArcIndices_iff.mpr ⟨hjPrev, hm⟩⟩
   by_cases hj_m : j ∈ act
   · rw [ite_eq_left hj_m]
     have hj_r := hmem_j.mp hj_m
@@ -752,7 +760,7 @@ private lemma sliceIntegral_possiblePos_circle_eq
           MeasureTheory.integral_Ioc_eq_integral_Ioo]
         refine MeasureTheory.setIntegral_congr_fun measurableSet_Ioo fun t ht ↦ ?_
         have hmid : IsRelevantPoint a v r (arcMidpoint a x l₀ r k) :=
-          (Finset.mem_filter.mp hact).2
+          (mem_activeElementaryArcIndices_iff.mp hact).2
         have hrel_t : IsRelevantPoint a v r (arcPoint x r t) := by
           have ht' : arcPoint x r t = arcPoint x r (θ₀ + (t - θ₀)) := by congr 1; ring
           rw [ht', arcPoint_isRelevantPoint_iff_arcMidpoint hva hrMin hlo hhi hdisj hx hr hk_len
@@ -762,7 +770,7 @@ private lemma sliceIntegral_possiblePos_circle_eq
       · rw [ite_eq_right hact]
         refine MeasureTheory.setIntegral_eq_zero_of_forall_eq_zero fun t ht ↦ ?_
         have hmid : ¬ IsRelevantPoint a v r (arcMidpoint a x l₀ r k) := fun hm ↦
-          hact (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hk_len, hm⟩)
+          hact (mem_activeElementaryArcIndices_iff.mpr ⟨hk_len, hm⟩)
         have hrel_t : ¬ IsRelevantPoint a v r (arcPoint x r t) := by
           have ht' : arcPoint x r t = arcPoint x r (θ₀ + (t - θ₀)) := by congr 1; ring
           rw [ht', arcPoint_isRelevantPoint_iff_arcMidpoint hva hrMin hlo hhi hdisj hx hr hk_len
@@ -774,7 +782,7 @@ private lemma sliceIntegral_possiblePos_circle_eq
         activeElementaryArcIndices a v x l₀ r := by
       ext k
       simp only [Finset.mem_filter, Finset.mem_range]
-      exact ⟨And.right, fun h ↦ ⟨Finset.mem_range.mp (Finset.mem_filter.mp h).1, h⟩⟩
+      exact ⟨And.right, fun h ↦ ⟨(mem_activeElementaryArcIndices_iff.mp h).1, h⟩⟩
     rw [hact_eq]
     have hsplit_arc : ∀ k ∈ activeElementaryArcIndices a v x l₀ r,
         ∫ t in (θ₀ + arcStartAngle a x l₀ r k)..(θ₀ + arcEndAngle a x l₀ r k),
@@ -881,6 +889,7 @@ private lemma sliceIntegral_possiblePos_circle_eq
     have hrel_const : ∀ t : ℝ,
         IsRelevantPoint a v r (arcPoint x r t) ↔ IsRelevantPoint a v r (arcPoint x r 0) := by
       have hchar : ∀ t : ℝ, IsRelevantPoint a v r (arcPoint x r t) ↔ ∀ y ∈ v, y = x := fun t ↦ by
+        rw [isRelevantPoint_iff]
         refine ⟨fun hrel y hyv ↦ by_contra fun hyx ↦ ?_,
           fun hsub ↦ ⟨fun y hyv ↦ ?_, fun y hyav ↦ ?_⟩⟩
         · have h2r := hgt y (hva hyv) hyx
@@ -1073,7 +1082,7 @@ private lemma possiblePos_vertex_sum_eq_zero {a v : Finset (EuclideanSpace ℝ (
   linarith
 
 /-- Exact area of `possiblePos a v r` as a sum over smooth elementary circular boundary arcs on
-any open interval `(r_l, r_{l+1})` disjoint from `criticalRadiusSet` (`\label{thm:leaf prob}`). -/
+any open interval `(r_l, r_{l+1})` disjoint from `criticalRadiusSet` (Theorem 2). -/
 theorem volume_possiblePos_eq_sum_arcIntegrals
     {a v : Finset (EuclideanSpace ℝ (Fin 2))} (hv : v.Nonempty) (hva : v ⊆ a)
     {rMin rMax r_l r_r : ℝ} (hrMin : 0 ≤ rMin) (hlo : rMin ≤ r_l) (hhi : r_r ≤ rMax)
@@ -1123,7 +1132,7 @@ theorem volume_possiblePos_eq_sum_arcIntegrals
     possiblePos_vertex_sum_eq_zero hva hrMin hlo hhi hdisj hr, add_zero]
 
 /-- Exact area of `nonEmptyPos a r` as a sum over smooth elementary circular boundary arcs on
-any open interval `(r_l, r_{l+1})` disjoint from `criticalRadiusSet` (`\label{thm:leaf prob}`). -/
+any open interval `(r_l, r_{l+1})` disjoint from `criticalRadiusSet` (Theorem 2). -/
 theorem volume_nonEmptyPos_eq_sum_arcIntegrals
     {a : Finset (EuclideanSpace ℝ (Fin 2))}
     {rMin rMax r_l r_r : ℝ} (hrMin : 0 ≤ rMin) (hlo : rMin ≤ r_l) (hhi : r_r ≤ rMax)
@@ -1175,11 +1184,8 @@ theorem volume_nonEmptyPos_eq_sum_arcIntegrals
     have hact_eq : ∀ l₀, nonEmptyActiveElementaryArcIndices a x l₀ r =
         activeElementaryArcIndices a ∅ x l₀ r := fun l₀ ↦ by
       ext k
-      refine ⟨fun hk ↦ ?_, fun hk ↦ ?_⟩
-      · have hk' := Finset.mem_filter.mp hk
-        exact Finset.mem_filter.mpr ⟨hk'.1, (hrel_iff _).mpr hk'.2⟩
-      · have hk' := Finset.mem_filter.mp hk
-        exact Finset.mem_filter.mpr ⟨hk'.1, (hrel_iff _).mp hk'.2⟩
+      simp only [mem_nonEmptyActiveElementaryArcIndices_iff,
+        mem_activeElementaryArcIndices_iff, hrel_iff]
     have hsl : (∫ t in (0 : ℝ)..(2 * Real.pi),
         if IsNonEmptyRelevantPoint a r (arcPoint x r t) then
           (1 : ℝ) * (arcPoint x r t) 0 * (r * Real.cos t) else 0) =

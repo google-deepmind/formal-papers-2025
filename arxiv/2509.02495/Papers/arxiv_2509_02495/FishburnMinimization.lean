@@ -44,7 +44,7 @@ reformulation of the $t = 1/2$ representation theorem.
 
 Source file: `main.tex` (`arXiv:2509.02495v1`):
 
-- Section 4.4 (`main.tex:1124-1200`), `\label{OBSonFISH}`:
+- Section 4.4 (`main.tex:1124-1200`), Observation 34:
   `eventProb_lt_of_sel_union_subset_compl_of_isProbDist`, `eventProb_lt_of_sel_union_subset_compl`,
   `eventProb_lt_of_sel_union_subset_diff`, `Separates`, `eventProb_lt_of_separates`, `SelDominates`,
   `eventProb_lt_of_selDominates`, `selDominates_singleton_of_eq_singleton`, `SatisfiesGFA`,
@@ -54,7 +54,7 @@ Source file: `main.tex` (`arXiv:2509.02495v1`):
   `isRegularProbDist_of_partiallyRepresents_selDominates`,
   `isProbStable_condProbDist_of_partiallyRepresents_selDominates`,
   `partiallyRepresentable_and_isProbStable_of_isFishburnStructure`.
-- Section 4.5 (`main.tex:1209-1306`), `\label{weakOr2}`:
+- Section 4.5 (`main.tex:1209-1306`), Proposition 35, Observations 36 & 38:
   `SelUnionSub`, `SelInterSubUnion`, `exists_minOrder_eq_iff`, `exists_asymm_minOrder_eq_iff`,
   `counterexample_minimop_asymm`, `selInterSubUnion_stableRevisionOp`, `SelWeakOr`,
   `atypicalStates`, `diff_subset_sel_iff_atypicalStates_subset`, `selWeakOr_two`,
@@ -68,7 +68,7 @@ Source file: `main.tex` (`arXiv:2509.02495v1`):
 
 ## Formalization Notes
 
-In `arXiv:2509.02495v1`, Proposition `\ref{MINIMOPPROP}` (`main.tex:1209-1223`) states that on a
+In `arXiv:2509.02495v1`, Proposition 35 (`main.tex:1209-1223`) states that on a
 finite state space $\Omega$, `(1)` $\sigma(X) \subseteq X$, `(2)` `SelUnionSub`, and `(3)`
 `SelInterSubUnion` are equivalent to $\sigma(X) = \min_R(X)$ for an *asymmetric* relation $R$.
 Conditions `(1)`--`(3)` characterize `minOrder R` for an *arbitrary* relation $R$
@@ -79,7 +79,7 @@ $\sigma(\{0, 1\}) = \emptyset$ and admits no asymmetric representing relation
 (`counterexample_minimop_asymm`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_02495
 
@@ -128,11 +128,11 @@ theorem eventProb_lt_of_sel_union_subset_diff [Fintype Ω] {μ : Ω → ℝ}
     (hsub : σ (A ∪ B) ⊆ A \ B) : eventProb μ B < eventProb μ A :=
   eventProb_lt_of_sel_union_subset_compl hμ ht0 ht1 hrep hne (hsub.trans fun _ hx ↦ hx.2)
 
-/-- Separation relation $A \triangleright_D B$ (`\label{SEPDEF}`, `main.tex:1136`). -/
+/-- Separation relation $A \triangleright_D B$ (Definition 28, `main.tex:1136`). -/
 def Separates (σ : Set Ω → Set Ω) (D A B : Set Ω) : Prop :=
   Disjoint D (A ∪ B) ∧ σ (D ∪ B) ⊆ Bᶜ ∧ ¬ (σ (D ∪ A) ⊆ Aᶜ)
 lemma separates_def (σ : Set Ω → Set Ω) (D A B : Set Ω) :
-    Separates σ D A B = (Disjoint D (A ∪ B) ∧ σ (D ∪ B) ⊆ Bᶜ ∧ ¬ (σ (D ∪ A) ⊆ Aᶜ)) := rfl
+    Separates σ D A B = (Disjoint D (A ∪ B) ∧ σ (D ∪ B) ⊆ Bᶜ ∧ ¬ (σ (D ∪ A) ⊆ Aᶜ)) := by rfl
 lemma separates_iff {σ : Set Ω → Set Ω} {D A B : Set Ω} :
     Separates σ D A B ↔ Disjoint D (A ∪ B) ∧ σ (D ∪ B) ⊆ Bᶜ ∧ ¬ (σ (D ∪ A) ⊆ Aᶜ) := Iff.rfl
 
@@ -178,11 +178,12 @@ theorem eventProb_lt_of_separates [Fintype Ω] {μ : Ω → ℝ} (hμ : IsRegula
       exact tauRule_subset_of_isProbStable hS_stable
     exact hDA (hDA_sub_S.trans (hSD.trans hDA_disj.subset_compl_right))
 
-/-- Selection dominance relation $A \triangleright B$ (`\label{DOMDEF}`, `main.tex:1153`). -/
+/-- Selection dominance relation $A \triangleright B$ (Definition 30, `main.tex:1153`). -/
 def SelDominates (σ : Set Ω → Set Ω) (A B : Set Ω) : Prop :=
   ((A ∪ B).Nonempty ∧ σ (A ∪ B) ⊆ Bᶜ) ∨ ∃ D : Set Ω, Separates σ D A B
 lemma selDominates_def (σ : Set Ω → Set Ω) (A B : Set Ω) :
-    SelDominates σ A B = (((A ∪ B).Nonempty ∧ σ (A ∪ B) ⊆ Bᶜ) ∨ ∃ D : Set Ω, Separates σ D A B) :=
+    SelDominates σ A B =
+      (((A ∪ B).Nonempty ∧ σ (A ∪ B) ⊆ Bᶜ) ∨ ∃ D : Set Ω, Separates σ D A B) := by
   rfl
 lemma selDominates_iff {σ : Set Ω → Set Ω} {A B : Set Ω} :
     SelDominates σ A B ↔ ((A ∪ B).Nonempty ∧ σ (A ∪ B) ⊆ Bᶜ) ∨ ∃ D : Set Ω, Separates σ D A B :=
@@ -218,11 +219,12 @@ lemma selDominates_singleton_empty {σ : Set Ω → Set Ω} (h1 : SelS1 σ) (h2 
 def SatisfiesGFA (σ : Set Ω → Set Ω) : Prop :=
   SatisfiesFishburn (fun A B ↦ SelDominates σ B A)
 lemma satisfiesGFA_def (σ : Set Ω → Set Ω) :
-    SatisfiesGFA σ = SatisfiesFishburn (fun A B ↦ SelDominates σ B A) := rfl
+    SatisfiesGFA σ = SatisfiesFishburn (fun A B ↦ SelDominates σ B A) := by rfl
 lemma satisfiesGFA_iff {σ : Set Ω → Set Ω} :
     SatisfiesGFA σ ↔ ∀ (m : ℕ) (A B : Fin (m + 1) → Set Ω), SeqDomLe A B →
       (∀ i : Fin (m + 1), i < Fin.last m → SelDominates σ (A i) (B i)) →
-        ¬ SelDominates σ (A (Fin.last m)) (B (Fin.last m)) := Iff.rfl
+        ¬ SelDominates σ (A (Fin.last m)) (B (Fin.last m)) := by
+  rw [satisfiesGFA_def, satisfiesFishburn_iff]
 
 /-- Proposition (`main.tex:1173`): regular $t$-representability ($t \in [1/2, 1)$) implies
 `(GFA)`. -/
@@ -239,7 +241,7 @@ theorem satisfiesGFA_of_isRegularRepresentableSelection [Fintype Ω] {t : ℝ}
 def IsFishburnStructure (σ : Set Ω → Set Ω) : Prop :=
   SelS1 σ ∧ SelS2 σ ∧ SelS3 σ ∧ SelS4 σ ∧ SatisfiesGFA σ
 lemma isFishburnStructure_def (σ : Set Ω → Set Ω) :
-    IsFishburnStructure σ = (SelS1 σ ∧ SelS2 σ ∧ SelS3 σ ∧ SelS4 σ ∧ SatisfiesGFA σ) := rfl
+    IsFishburnStructure σ = (SelS1 σ ∧ SelS2 σ ∧ SelS3 σ ∧ SelS4 σ ∧ SatisfiesGFA σ) := by rfl
 lemma isFishburnStructure_iff {σ : Set Ω → Set Ω} :
     IsFishburnStructure σ ↔ SelS1 σ ∧ SelS2 σ ∧ SelS3 σ ∧ SelS4 σ ∧ SatisfiesGFA σ := Iff.rfl
 
@@ -256,7 +258,7 @@ theorem isFishburnStructure_of_isRegularRepresentableSelection [Fintype Ω] {t :
     selS2_stableRevisionOp hμ.isProbDist ht0 ht1, selS3_stableRevisionOp hμ.isProbDist ht0 ht1,
     selS4_stableRevisionOp hμ.isProbDist ht0 ht1, hfun ▸ hGFA⟩
 
-/-- Observation `\ref{OBSonFISH}` (part a): $\triangleright$ is partially representable for any
+/-- Observation 34 (part a): $\triangleright$ is partially representable for any
 Fishburn structure on a finite nonempty state space. -/
 theorem partiallyRepresentable_of_isFishburnStructure [Fintype Ω] [Nonempty Ω]
     {σ : Set Ω → Set Ω} (hF : IsFishburnStructure σ) :
@@ -273,7 +275,7 @@ theorem isRegularProbDist_of_partiallyRepresents_selDominates [Fintype Ω] {σ :
   have hlt := partiallyRepresents_iff.mp hpart ∅ {ω} (selDominates_singleton_empty h1 h2 ω)
   rwa [eventProb_empty, eventProb_singleton] at hlt
 
-/-- Observation `\ref{OBSonFISH}` (part b, without `(S4)`): under `(S1)`--`(S3)`, any probability
+/-- Observation 34 (part b, without `(S4)`): under `(S1)`--`(S3)`, any probability
 distribution $\mu$ partially representing $\triangleright$ makes $\sigma(A)$ $(\mu_A, 1/2)$-stable
 for every nonempty $A$. -/
 theorem isProbStable_condProbDist_of_partiallyRepresents_selDominates [Fintype Ω]
@@ -301,7 +303,7 @@ theorem isProbStable_condProbDist_of_partiallyRepresents_selDominates [Fintype �
     (selDominates_singleton_of_eq_singleton (fun h ↦ h.2 hωS) hσB_eq)
   rw [eventProb_singleton] at hlt; linarith
 
-/-- Full Observation `\ref{OBSonFISH}` (`main.tex:1194`): every Fishburn structure on a finite
+/-- Full Observation 34 (`main.tex:1194`): every Fishburn structure on a finite
 nonempty state space admits a partial representation of $\triangleright$, and every partially
 representing probability distribution $\mu$ is regular and renders $\sigma(A)$ conditionally
 $(\mu_A, 1/2)$-stable for every nonempty $A$. -/
@@ -323,7 +325,7 @@ theorem partiallyRepresentable_and_isProbStable_of_isFishburnStructure [Fintype 
 def SelUnionSub (σ : Set Ω → Set Ω) : Prop :=
   ∀ (n : ℕ) (X : Fin (n + 1) → Set Ω), σ (⋃ i, X i) ⊆ ⋃ i, σ (X i)
 lemma selUnionSub_def (σ : Set Ω → Set Ω) :
-    SelUnionSub σ = ∀ (n : ℕ) (X : Fin (n + 1) → Set Ω), σ (⋃ i, X i) ⊆ ⋃ i, σ (X i) := rfl
+    SelUnionSub σ = ∀ (n : ℕ) (X : Fin (n + 1) → Set Ω), σ (⋃ i, X i) ⊆ ⋃ i, σ (X i) := by rfl
 lemma selUnionSub_iff {σ : Set Ω → Set Ω} :
     SelUnionSub σ ↔ ∀ (n : ℕ) (X : Fin (n + 1) → Set Ω), σ (⋃ i, X i) ⊆ ⋃ i, σ (X i) := Iff.rfl
 
@@ -331,7 +333,8 @@ lemma selUnionSub_iff {σ : Set Ω → Set Ω} :
 def SelInterSubUnion (σ : Set Ω → Set Ω) : Prop :=
   ∀ (n : ℕ) (X : Fin (n + 1) → Set Ω), (⋂ i, σ (X i)) ⊆ σ (⋃ i, X i)
 lemma selInterSubUnion_def (σ : Set Ω → Set Ω) :
-    SelInterSubUnion σ = ∀ (n : ℕ) (X : Fin (n + 1) → Set Ω), (⋂ i, σ (X i)) ⊆ σ (⋃ i, X i) := rfl
+    SelInterSubUnion σ = ∀ (n : ℕ) (X : Fin (n + 1) → Set Ω), (⋂ i, σ (X i)) ⊆ σ (⋃ i, X i) := by
+  rfl
 lemma selInterSubUnion_iff {σ : Set Ω → Set Ω} :
     SelInterSubUnion σ ↔ ∀ (n : ℕ) (X : Fin (n + 1) → Set Ω), (⋂ i, σ (X i)) ⊆ σ (⋃ i, X i) :=
   Iff.rfl
@@ -394,7 +397,7 @@ private lemma eq_minOrder_of_s2_union_inter [Finite Ω] {σ : Set Ω → Set Ω}
         fun hz ↦ ⟨e.symm ⟨z, hz⟩, Or.inl (by simp)⟩⟩
     exact hUY ▸ selInterSubUnion_iff.mp hI n Y (Set.mem_iInter.mpr fun i ↦ hall (e i) (e i).2)
 
-/-- Proposition `\ref{MINIMOPPROP}` (general relation): on finite $\Omega$, `(S2)`, `SelUnionSub`,
+/-- Proposition 35 (general relation): on finite $\Omega$, `(S2)`, `SelUnionSub`,
 and `SelInterSubUnion` hold iff $\sigma(X) = \min_R(X)$ for some binary relation $R$. -/
 theorem exists_minOrder_eq_iff [Finite Ω] (σ : Set Ω → Set Ω) :
     (SelS2 σ ∧ SelUnionSub σ ∧ SelInterSubUnion σ) ↔
@@ -402,7 +405,7 @@ theorem exists_minOrder_eq_iff [Finite Ω] (σ : Set Ω → Set Ω) :
   refine ⟨fun ⟨h2, hU, hI⟩ ↦ ⟨_, eq_minOrder_of_s2_union_inter h2 hU hI⟩, fun ⟨R, hR⟩ ↦ ?_⟩
   rw [funext hR]; exact ⟨selS2_minOrder R, selUnionSub_minOrder R, selInterSubUnion_minOrder R⟩
 
-/-- Proposition `\ref{MINIMOPPROP}` (asymmetric relation): on finite $\Omega$, $\sigma = \min_R$
+/-- Proposition 35 (asymmetric relation): on finite $\Omega$, $\sigma = \min_R$
 for an *asymmetric* $R$ iff `(S2)`, `SelUnionSub`, `SelInterSubUnion`, and all $\sigma(\{x, y\})$
 are nonempty. -/
 theorem exists_asymm_minOrder_eq_iff [Finite Ω] (σ : Set Ω → Set Ω) :
@@ -460,21 +463,21 @@ theorem selInterSubUnion_stableRevisionOp [Fintype Ω] {μ : Ω → ℝ} (hμ : 
   rw [Set.inter_eq_self_of_subset_right (Set.subset_iUnion X i₀)] at hS3
   exact (hS3 (Set.mem_iInter.mp hω i₀)).1
 
-/-- Weak disjunctive selection property `(wO)` (`\label{wOrsem}`, `main.tex:1231`). -/
+/-- Weak disjunctive selection property `(wO)` (Observation 36, Eq. (wO), `main.tex:1231`). -/
 def SelWeakOr (σ : Set Ω → Set Ω) : Prop :=
   ∀ (n : ℕ) (X : Fin (n + 1) → Set Ω),
     (∀ i j : Fin (n + 1), i ≠ j → X i \ X j ⊆ σ (X i)) → σ (⋃ i, X i) ⊆ ⋃ i, σ (X i)
 lemma selWeakOr_def (σ : Set Ω → Set Ω) :
     SelWeakOr σ = ∀ (n : ℕ) (X : Fin (n + 1) → Set Ω),
-      (∀ i j : Fin (n + 1), i ≠ j → X i \ X j ⊆ σ (X i)) → σ (⋃ i, X i) ⊆ ⋃ i, σ (X i) := rfl
+      (∀ i j : Fin (n + 1), i ≠ j → X i \ X j ⊆ σ (X i)) → σ (⋃ i, X i) ⊆ ⋃ i, σ (X i) := by rfl
 lemma selWeakOr_iff {σ : Set Ω → Set Ω} :
     SelWeakOr σ ↔ ∀ (n : ℕ) (X : Fin (n + 1) → Set Ω),
       (∀ i j : Fin (n + 1), i ≠ j → X i \ X j ⊆ σ (X i)) → σ (⋃ i, X i) ⊆ ⋃ i, σ (X i) := Iff.rfl
 
 /-- Atypical $A$-states $\mathsf{atyp}_\sigma(A) := A \setminus \sigma(A)$ (`main.tex:1253`). -/
 def atypicalStates (σ : Set Ω → Set Ω) (A : Set Ω) : Set Ω := A \ σ A
-lemma atypicalStates_def (σ : Set Ω → Set Ω) (A : Set Ω) : atypicalStates σ A = A \ σ A := rfl
-@[simp] lemma mem_atypicalStates_iff {σ : Set Ω → Set Ω} {A : Set Ω} {ω : Ω} :
+lemma atypicalStates_def (σ : Set Ω → Set Ω) (A : Set Ω) : atypicalStates σ A = A \ σ A := by rfl
+lemma mem_atypicalStates_iff {σ : Set Ω → Set Ω} {A : Set Ω} {ω : Ω} :
     ω ∈ atypicalStates σ A ↔ ω ∈ A ∧ ω ∉ σ A := Iff.rfl
 
 /-- Equivalence $A \setminus B \subseteq \sigma(A) \iff \mathsf{atyp}_\sigma(A) \subseteq B$
@@ -504,7 +507,7 @@ theorem selWeakOr_two_of_atypicalStates {σ : Set Ω → Set Ω} (hwO : SelWeakO
   selWeakOr_two hwO ((diff_subset_sel_iff_atypicalStates_subset σ A B).mpr hAB)
     ((diff_subset_sel_iff_atypicalStates_subset σ B A).mpr hBA) hAC hBC
 
-/-- Observation `\ref{weakOr}` (`main.tex:1229`) for `stableRevisionOp`. -/
+/-- Observation 36 (`main.tex:1229`) for `stableRevisionOp`. -/
 theorem selWeakOr_stableRevisionOp [Fintype Ω] {μ : Ω → ℝ} (hμ : IsProbDist μ) {t : ℝ}
     (ht0 : 1 / 2 ≤ t) (ht1 : t < 1) : SelWeakOr (stableRevisionOp μ t) := by
   rw [selWeakOr_iff]; intro n X hside
@@ -540,7 +543,7 @@ theorem selWeakOr_stableRevisionOp [Fintype Ω] {μ : Ω → ℝ} (hμ : IsProbD
       (eventProb_mono hμ.nonneg (hdiff_each j)) (div_nonneg (by linarith) (sub_pos.mpr ht1).le))
       (((stableRevisionOp_eq_iff hμ ht0 ht1 hXj_pos _).mp rfl).2.2.1 ω hωj)
 
-/-- Observation `\ref{weakOr}` (`main.tex:1229`): every $t$-representable selection function
+/-- Observation 36 (`main.tex:1229`): every $t$-representable selection function
 ($t \in [1/2, 1)$) satisfies `SelWeakOr`. -/
 theorem selWeakOr_of_isRepresentableSelection [Fintype Ω] {t : ℝ} (ht0 : 1 / 2 ≤ t) (ht1 : t < 1)
     {σ : Set Ω → Set Ω} (h : IsRepresentableSelection t σ) : SelWeakOr σ := by
@@ -564,19 +567,19 @@ theorem tauConseq_union_of_atypicalStates [Fintype Ω] {μ : Ω → ℝ} (hμ : 
 `2 = PitViper`, `3 = KingCobra`, `4 = Platypus`). -/
 noncomputable def speciesDist : Fin 5 → ℝ :=
   ![40 / 100, 20 / 100, 20 / 100, 16 / 100, 4 / 100]
-lemma speciesDist_def : speciesDist = ![40 / 100, 20 / 100, 20 / 100, 16 / 100, 4 / 100] := rfl
+lemma speciesDist_def : speciesDist = ![40 / 100, 20 / 100, 20 / 100, 16 / 100, 4 / 100] := by rfl
 
 /-- Event $\mathsf{Oviparous} = \{0, 1, 3, 4\}$ (`main.tex:1272`). -/
 def oviparous : Set (Fin 5) := {0, 1, 3, 4}
-lemma oviparous_def : oviparous = ({0, 1, 3, 4} : Set (Fin 5)) := rfl
+lemma oviparous_def : oviparous = ({0, 1, 3, 4} : Set (Fin 5)) := by rfl
 
 /-- Event $\mathsf{Venomous} = \{2, 3, 4\}$ (`main.tex:1273`). -/
 def venomous : Set (Fin 5) := {2, 3, 4}
-lemma venomous_def : venomous = ({2, 3, 4} : Set (Fin 5)) := rfl
+lemma venomous_def : venomous = ({2, 3, 4} : Set (Fin 5)) := by rfl
 
 /-- Event $\mathsf{Furry} = \{4\}$ (`main.tex:1274`). -/
 def furry : Set (Fin 5) := {4}
-lemma furry_def : furry = ({4} : Set (Fin 5)) := rfl
+lemma furry_def : furry = ({4} : Set (Fin 5)) := by rfl
 
 /-- `speciesDist` is a regular probability distribution on `Fin 5`. -/
 theorem isRegularProbDist_speciesDist : IsRegularProbDist speciesDist := by
@@ -700,7 +703,7 @@ theorem tauConseq_speciesDist_oviparous_union_venomous_compl_furry :
 
 /-! ### Reformulation of the $t = 1/2$ Representation Theorem via `(wO)` -/
 
-/-- Observation `\ref{weakOr2}` (`main.tex:1288`): `SelWeakOr` entails `(S4)`. -/
+/-- Observation 38 (`main.tex:1288`): `SelWeakOr` entails `(S4)`. -/
 theorem selS4_of_selWeakOr {σ : Set Ω → Set Ω} (hwO : SelWeakOr σ) : SelS4 σ := by
   rw [selS4_iff]; intro n A X hX
   let D : Fin (n + 1) → Set Ω := fun i ↦ A ∪ X i

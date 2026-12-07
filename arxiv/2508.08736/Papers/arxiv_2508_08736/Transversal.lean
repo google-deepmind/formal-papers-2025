@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hoang Ly, Emina Soljanin, "Optimum 1-Step
-   Majority-Logic Decoding of Binary Reed-Muller Codes", arXiv:2508.08736 (v1),
+   Majority-Logic Decoding of Binary Reed-Muller Codes", arXiv:2508.08736 (v3),
    https://arxiv.org/abs/2508.08736. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.LinearAlgebra.Projection
 Formalization of the optimal transversal theorem for complements `F \ S` of a subspace `S ≤ V`
 in all `r`-subspaces `F ≥ S` (Section 5, Theorem 8 and Remark 3(i)–(iii)) from Hoang Ly and
 Emina Soljanin, *"Optimum 1-Step Majority-Logic Decoding of Binary Reed-Muller Codes"*
-(`arXiv:2508.08736v1`).
+(`arXiv:2508.08736v3`).
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ Emina Soljanin, *"Optimum 1-Step Majority-Logic Decoding of Binary Reed-Muller C
 
 ## Source correspondence
 
-* `RM_Decoding_arxiv.tex` (`arXiv:2508.08736v1`, Section 5):
+* `RM_Decoding_arxiv.tex` (`arXiv:2508.08736v3`, Section 5):
   * Theorem 8: `truncatedSubspaces`, `IsTransversal`, `IsMinimalTransversal`,
     `transversalNumber`, `truncatedSubmoduleEquivQuotient`, `transversalProjSet`,
     `isTransversal_truncatedSubspaces_iff_isBlockingSet`, `pow_sub_one_le_ncard_of_isTransversal`,

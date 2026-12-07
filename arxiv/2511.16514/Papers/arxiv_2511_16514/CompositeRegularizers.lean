@@ -31,7 +31,7 @@ import TauCeti.Analysis.Convex.FenchelMoreau
 # Composite Polyhedral Regularizers, 1D Total Variation, and Poisson KL Regularization
 
 Formalization of Proposition 4.3, Section 4 Example (iv) (1D total variation semi-norm), and
-the Section 5.2 nonnegative $\ell_1$ regularizer and Poisson KL divergence Hessian computations of
+the Section 5.4 nonnegative $\ell_1$ regularizer and Poisson KL divergence Hessian computations of
 Tran T. A. Nghia, Nghia V. Vo, and Khoa V. H. Vu, *Nonsmooth Newton methods with effective
 subspaces for polyhedral regularization* (`arXiv:2511.16514`).
 
@@ -50,14 +50,14 @@ subspaces for polyhedral regularization* (`arXiv:2511.16514`).
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2511.16514`):
+Read against `main.tex` (`arXiv:2511.16514v3`):
 
-- `\label{eq:par-com}`, `\label{eq:Sol}`: `effectiveSubspace_comp_of_conjugate_attained`,
+- Proposition 4.3, Section 4, Eqs. (17)–(18): `effectiveSubspace_comp_of_conjugate_attained`,
   `prop_composite_effectiveSubspace`.
-- `\label{eq:D}`, `\label{eq:parcom}`, `\label{eq:yz}`, `\label{eq:Dhat}`: `diffOp1D`, `tv1DFun`,
-  `isPolyhedralConvexFun_tv1DFun`, `surjective_diffOp1D`, `adjoint_diffOp1D_eq_iff`,
-  `dom_fenchelConjugate_tv1DFun`, `effectiveSubspace_tv1DFun`.
-- Section 5.2 (`\label{eq:poisson_sr_problem}`, `\label{eq:prox_nonneg_l1}`): `nonnegOrthant`,
+- Section 4, Eqs. (21)–(24): `diffOp1D`, `tv1DFun`, `isPolyhedralConvexFun_tv1DFun`,
+  `surjective_diffOp1D`, `adjoint_diffOp1D_eq_iff`, `dom_fenchelConjugate_tv1DFun`,
+  `effectiveSubspace_tv1DFun`.
+- Section 5.4 (Eq. (2) and the nonnegative $\ell_1$ proximal formula): `nonnegOrthant`,
   `nonnegL1Box`, `nonnegL1Fun`, `isPolyhedralConvexFun_nonnegL1Fun`,
   `fenchelConjugate_nonnegL1Fun`, `normalCone_nonnegL1Box`, `effectiveSubspace_nonnegL1Fun`,
   `proximalMap_nonnegL1Fun`, `proximalMap_nonnegL1Fun_eq_proj_softThreshold`, `poissonKLFun`,
@@ -65,9 +65,9 @@ Read against `main.tex` (`arXiv:2511.16514`):
 
 ## Formalization notes
 
-1. In `arXiv:2511.16514`, Section 5.2 (`\label{eq:prox_nonneg_l1}`), the closed form
-   $\max(0, \mathrm{sign}(v) \odot (|v| - \alpha\lambda))$ omits the positive-part clamp
-   around $|v| - \alpha\lambda$; the exact formula is
+1. In `arXiv:2511.16514v3`, Section 5.4, the closed form
+   $\max(0, \mathrm{sign}(v) \odot (|v| - \alpha\lambda))$ for the nonnegative $\ell_1$ proximal
+   operator omits the positive-part clamp around $|v| - \alpha\lambda$; the exact formula is
    $\max(0, v_i - \alpha\lambda) = \max(0, \mathrm{sign}(v_i) \max(0, |v_i| - \alpha\lambda))$
    for $\alpha > 0$ and $\lambda > 0$.
 -/
@@ -208,7 +208,7 @@ theorem effectiveSubspace_comp_of_conjugate_attained {H₁ H₂ : Type*}
   rw [effectiveSubspace_def, hsub_eq]
   exact vectorSpan_preimage_eq_comap K Set.inter_subset_right hne
 
-/-- **Proposition 4.3 (Composite functions, `\label{eq:par-com}`, `\label{eq:Sol}`).** Let
+/-- **Proposition 4.3 (Composite functions, Section 4, Eqs. (17)–(18)).** Let
 `K : H₁ →L[ℝ] H₂` be a continuous linear operator between finite-dimensional real inner product
 spaces and `h : H₂ → EReal` a polyhedral convex function with `∃ x₀, h (K x₀) ≠ ⊤`. Then for every
 `z` in the effective domain of `(h ∘ K)*`:
@@ -263,7 +263,8 @@ end CompositeFunctions
 
 section TotalVariation1D
 
-/-- The `m × (m + 1)` 1D finite-difference operator `(D x)_i = x_i - x_{i+1}` (`\label{eq:D}`). -/
+/-- The `m × (m + 1)` 1D finite-difference operator `(D x)_i = x_i - x_{i+1}`
+(Section 4, Eq. (21)). -/
 noncomputable def diffOp1D (m : ℕ) :
     EuclideanSpace ℝ (Fin (m + 1)) →L[ℝ] EuclideanSpace ℝ (Fin m) :=
   LinearMap.toContinuousLinearMap
@@ -390,8 +391,8 @@ private lemma adjoint_diffOp1D_apply (m : ℕ) (y : EuclideanSpace ℝ (Fin m)) 
         omega
       simp [hne]
 
-/-- **Adjoint equation for 1D finite differences (`\label{eq:yz}`).** `(diffOp1D m).adjoint y = z`
-iff `∑ i, z i = 0` and `y k = ∑_{j ≤ k} z j` for every `k : Fin m`. -/
+/-- **Adjoint equation for 1D finite differences (Section 4, Eq. (23)).**
+`(diffOp1D m).adjoint y = z` iff `∑ i, z i = 0` and `y k = ∑_{j ≤ k} z j` for every `k : Fin m`. -/
 theorem adjoint_diffOp1D_eq_iff {m : ℕ} {y : EuclideanSpace ℝ (Fin m)}
     {z : EuclideanSpace ℝ (Fin (m + 1))} :
     (diffOp1D m).adjoint y = z ↔
@@ -524,8 +525,8 @@ theorem dom_fenchelConjugate_tv1DFun {m : ℕ} {z : EuclideanSpace ℝ (Fin (m +
         _ = 0 := by rw [fenchelConjugate_l1Fun, VariationalAnalysis.charIndicator_of_mem hy_mem]
     exact ne_top_of_le_ne_top (EReal.coe_ne_top 0) hle
 
-/-- **Effective subspace of the 1D total variation semi-norm (`\label{eq:parcom}`,
-`\label{eq:Dhat}`).** For `z ∈ dom (tv1DFun m)*`, `x ∈ effectiveSubspace (tv1DFun m) z` iff
+/-- **Effective subspace of the 1D total variation semi-norm (Section 4, Eqs. (22) and (24)).**
+For `z ∈ dom (tv1DFun m)*`, `x ∈ effectiveSubspace (tv1DFun m) z` iff
 `x_k = x_{k+1}` for every `k : Fin m` with `|∑_{j ≤ k} z j| < 1`. -/
 theorem effectiveSubspace_tv1DFun {m : ℕ} {z x : EuclideanSpace ℝ (Fin (m + 1))}
     (hz : TauCeti.fenchelConjugate (innerₗ (EuclideanSpace ℝ (Fin (m + 1)))) (tv1DFun m) z ≠ ⊤) :
@@ -551,7 +552,7 @@ theorem effectiveSubspace_tv1DFun {m : ℕ} {z x : EuclideanSpace ℝ (Fin (m + 
 
 end TotalVariation1D
 
-/-! ### 3. Nonnegative $\ell_1$ Regularizer and Poisson KL Hessian (Section 5.2) -/
+/-! ### 3. Nonnegative $\ell_1$ Regularizer and Poisson KL Hessian (Section 5.4) -/
 
 section NonnegL1AndPoissonKL
 
@@ -585,7 +586,7 @@ theorem mem_nonnegL1Box_iff {n : ℕ} {lam : ℝ} {z : EuclideanSpace ℝ (Fin n
     z ∈ nonnegL1Box n lam ↔ ∀ i : Fin n, z.ofLp i ≤ lam := by
   rw [nonnegL1Box]; rfl
 
-/-- The nonnegative $\ell_1$ regularizer `g(x) = λ ‖x‖₁ + δ_{ℝ₊ⁿ}(x)` from Section 5.2. -/
+/-- The nonnegative $\ell_1$ regularizer `g(x) = λ ‖x‖₁ + δ_{ℝ₊ⁿ}(x)` from Section 5.4. -/
 noncomputable def nonnegL1Fun {n : ℕ} (lam : ℝ) (x : EuclideanSpace ℝ (Fin n)) : EReal :=
   ((lam * ∑ i : Fin n, |x.ofLp i| : ℝ) : EReal) +
     VariationalAnalysis.charIndicator (nonnegOrthant n) x
@@ -658,7 +659,7 @@ theorem isPolyhedralConvexFun_nonnegL1Fun (n : ℕ) (lam : ℝ) :
     exact (TauCeti.isConvexPolyhedron_setOf_forall fCoord).inter
       (TauCeti.isConvexPolyhedron_setOf_le fEpi)
 
-/-- **Fenchel conjugate of the nonnegative $\ell_1$ regularizer (Section 5.2).**
+/-- **Fenchel conjugate of the nonnegative $\ell_1$ regularizer (Section 5.4).**
 `(nonnegL1Fun lam)* = charIndicator (nonnegL1Box n lam)`. -/
 theorem fenchelConjugate_nonnegL1Fun (n : ℕ) (lam : ℝ) :
     TauCeti.fenchelConjugate (innerₗ (EuclideanSpace ℝ (Fin n))) (nonnegL1Fun (n := n) lam) =
@@ -713,7 +714,7 @@ theorem fenchelConjugate_nonnegL1Fun (n : ℕ) (lam : ℝ) :
       exact lt_of_lt_of_le hlt hle
     exact (EReal.eq_top_iff_forall_lt _).mpr hgt
 
-/-- **Normal cone of the box `(-∞, λ]^n` (Section 5.2).** For `z ∈ nonnegL1Box n lam`,
+/-- **Normal cone of the box `(-∞, λ]^n` (Section 5.4).** For `z ∈ nonnegL1Box n lam`,
 `v ∈ ∂(nonnegL1Fun lam)*(z)` iff `v_i ≥ 0` when `z_i = lam` and `v_i = 0` when `z_i < lam`. -/
 theorem normalCone_nonnegL1Box {n : ℕ} {lam : ℝ} {z v : EuclideanSpace ℝ (Fin n)}
     (hz : z ∈ nonnegL1Box n lam) :
@@ -765,7 +766,7 @@ theorem normalCone_nonnegL1Box {n : ℕ} {lam : ℝ} {z v : EuclideanSpace ℝ (
     · rw [(hv i).2 hlt, zero_mul]
     · exact mul_nonpos_of_nonneg_of_nonpos ((hv i).1 heq) (sub_nonpos.mpr (heq ▸ hy i))
 
-/-- **Effective subspace of the nonnegative $\ell_1$ regularizer (Section 5.2).** For
+/-- **Effective subspace of the nonnegative $\ell_1$ regularizer (Section 5.4).** For
 `z ∈ nonnegL1Box n lam`, `v ∈ effectiveSubspace (nonnegL1Fun lam) z` iff `v_i = 0` for every `i`
 with `z_i < lam`. -/
 theorem effectiveSubspace_nonnegL1Fun {n : ℕ} {lam : ℝ} {z v : EuclideanSpace ℝ (Fin n)}
@@ -810,8 +811,9 @@ theorem effectiveSubspace_nonnegL1Fun {n : ℕ} {lam : ℝ} {z v : EuclideanSpac
       · rw [max_eq_left h, max_eq_right (neg_nonpos.mpr h), sub_zero]
       · rw [max_eq_right h, max_eq_left (neg_nonneg.mpr h)]; ring
 
-/-- **Proximal operator of the nonnegative $\ell_1$ regularizer (`\label{eq:prox_nonneg_l1}`,
-Erratum #1).** For `α > 0`, `(prox_{α g}(v))_i = max 0 (v_i - α λ)`. -/
+/-- **Proximal operator of the nonnegative $\ell_1$ regularizer (Section 5.4,
+nonnegative $\ell_1$ proximal formula; Erratum #1).** For `α > 0`,
+`(prox_{α g}(v))_i = max 0 (v_i - α λ)`. -/
 theorem proximalMap_nonnegL1Fun {n : ℕ} {lam : ℝ} {α : ℝ≥0} (hα : 0 < α)
     (v : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
     (TauCeti.proximalMap (nonnegL1Fun lam) α v).ofLp i = max 0 (v.ofLp i - (α : ℝ) * lam) := by
@@ -881,7 +883,7 @@ theorem proximalMap_nonnegL1Fun_eq_proj_softThreshold {n : ℕ} {lam : ℝ} (hla
   · rw [realSign_pos hpos, one_mul, abs_of_pos hpos, max_eq_right (le_max_left _ _)]
 
 /-- The Poisson Kullback–Leibler data-fidelity function
-`f(x) = ∑ i, (y_i log(y_i / ((A x)_i + b_i)) - y_i + (A x)_i + b_i)` from Section 5.2. -/
+`f(x) = ∑ i, (y_i log(y_i / ((A x)_i + b_i)) - y_i + (A x)_i + b_i)` from Section 5.4. -/
 noncomputable def poissonKLFun {n m : ℕ}
     (A : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m))
     (y b : EuclideanSpace ℝ (Fin m)) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
@@ -937,7 +939,7 @@ private lemma hasDerivAt_poissonKLTerm (c : ℝ) {t : ℝ} (ht : t ≠ 0) :
   convert h1 using 1
   rw [div_eq_mul_inv]; ring
 
-/-- **Regularity of the Poisson KL divergence (Section 5.2).** On the open domain
+/-- **Regularity of the Poisson KL divergence (Section 5.4).** On the open domain
 `{x | ∀ i, 0 < (A x)_i + b_i}`, `poissonKLFun A y b` is `C²`. -/
 theorem contDiffAt_poissonKLFun {n m : ℕ}
     (A : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m))
@@ -957,7 +959,7 @@ theorem contDiffAt_poissonKLFun {n m : ℕ}
   simp only [Function.comp_apply, aff]
   ring
 
-/-- **Gradient of the Poisson KL divergence (Section 5.2).** On `{x | ∀ i, 0 < (A x)_i + b_i}`,
+/-- **Gradient of the Poisson KL divergence (Section 5.4).** On `{x | ∀ i, 0 < (A x)_i + b_i}`,
 `∇ f(x) = A† (1 - y / (A x + b))`. -/
 theorem gradient_poissonKLFun {n m : ℕ}
     (A : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m))
@@ -992,7 +994,7 @@ theorem gradient_poissonKLFun {n m : ℕ}
     PiLp.proj_apply, smul_eq_mul, g]
   rw [ContinuousLinearMap.adjoint_inner_left, inner_eq_sum]
 
-/-- **Hessian operator of the Poisson KL divergence (Section 5.2).** On
+/-- **Hessian operator of the Poisson KL divergence (Section 5.4).** On
 `{x | ∀ i, 0 < (A x)_i + b_i}`,
 `∇² f(x) v = A† ((y / (A x + b)²) ⊙ (A v))`. -/
 theorem hessianOp_poissonKLFun {n m : ℕ}

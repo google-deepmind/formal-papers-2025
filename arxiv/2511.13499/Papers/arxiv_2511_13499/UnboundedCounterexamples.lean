@@ -11,9 +11,9 @@ module
 -/
 
 public import Papers.arxiv_2511_13499.UnboundedSoftMin
-public import Papers.arxiv_2511_13499.ConverseCounterexamples
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
+import Papers.arxiv_2511_13499.ConverseCounterexamples
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -30,14 +30,15 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Slow tail-gap counterexample**: `counterexample_unbounded_slow_gap` (`ECC2025.tex`, lines
 739–744), constructing a 2D system on `EuclideanSpace ℝ (Fin 2)`
-   satisfying all standing hypotheses of Theorem 4 (`\label{theo:unbounded}`, lines 661–769)—
+   satisfying all standing hypotheses of Theorem 4 (`ECC2025.tex`, lines 661–769)—
    `ContDiff ℝ 1`, unbounded nonempty safe set, `SatisfiesMFCQ`, `IsStrictlySafe`,
    `StrictLieBoundaryOnZeroSet`, and `UnboundedTailAssumption` with
    $\eta(r) \asymp \log \log r$ and $p = 3 > 0$—for which every $\theta > 0$ admits a point in
    `tailTube h ε R` with $L_F \tilde{h}_\theta(x) < 0$ and fails `IsECBF` for `softMin h θ`.
 2. **Explicit 2D unbounded joint witness**: `witness_unboundedSoftMin_fin2`, instantiating
-   `isECBF_softMin_general` on an unbounded half-plane safe set in `EuclideanSpace ℝ (Fin 2)`
-   with $p = 2 > 0$, quadratic tail gap $\eta(r) = r^2$, and `TailExponentialDomination` via
+   `isECBF_softMin_general_openLoop` on an unbounded half-plane safe set in
+   `EuclideanSpace ℝ (Fin 2)` with bounded control `Uset = Icc (-1 : ℝ) 1`, $p = 2 > 0$,
+   quadratic tail gap $\eta(r) = r^2$, and `TailExponentialDomination` via
    `tailExponentialDomination_of_superlog_gap`, while showing `¬ IsCBF` for all $\theta > \theta^*$.
 
 ## Main declarations
@@ -51,7 +52,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 ## Formalization Notes
 
-1. **Tail domination condition (`\label{eq:tailbound}`, lines 739–744,
+1. **Tail domination condition (Eq. (46), lines 739–744,
    `counterexample_unbounded_slow_gap`)**: when $p > 0$ and the tail gap grows sub-logarithmically
    ($\eta(r) \asymp \log \log r$), all standing hypotheses of Theorem 4
    together with `UnboundedTailAssumption` do not suffice to keep $L_F \tilde{h}_\theta > 0$ on
@@ -659,7 +660,7 @@ private lemma ceSlowGap_neg_at_periodic_slice {θ : ℝ} (hθ : 0 < θ) {k : ℕ
 /-- **Section III.C counterexample (`ECC2025.tex`, lines 739–744)**:
 on `EuclideanSpace ℝ (Fin 2)` with $N = 3$, $h_0(x) = x_1$,
 $h_1(x) = x_1 + (2 + \sin(x_0^3))(3 + \log(1 + \log(1 + x_0^2)))$, $h_2(x) = x_0$, and
-$F(x) = (1, 1)$, all standing hypotheses of Theorem 4 (`\label{theo:unbounded}`, lines 661–769)
+$F(x) = (1, 1)$, all standing hypotheses of Theorem 4 (`ECC2025.tex`, lines 661–769)
 hold—`ContDiff ℝ 1`, unbounded nonempty `safeSet`, `SatisfiesMFCQ`, `IsStrictlySafe`,
 `StrictLieBoundaryOnZeroSet`, and `UnboundedTailAssumption h F` (with $\varepsilon = 1$,
 $R = 10$, $\eta(r) = \frac{1}{4}(3 + \log(1 + \log(1 + r^2 / 2)))$, $C = 20$, $p = 3$,
@@ -964,37 +965,37 @@ private noncomputable def witAssumption : UnboundedTailAssumption witH witF wher
     nlinarith [htube.1, htube.2, sq_nonneg (x 0)]
 
 /-- **Non-degenerate 2D unbounded joint witness**: on `EuclideanSpace ℝ (Fin 2)` with
-$h_0(x) = x_1$, $h_1(x) = x_1 + 1 + x_0^2$, and $F(x) = (x_0, 1 - (x_1 - 1) x_0^2)$, the safe
-set $\{x \mid 0 \le x_1\}$ is nonempty and unbounded, `StrictLieBoundaryOnZeroSet h F` holds,
-`UnboundedTailAssumption h F` holds with $p = 2 > 0$ and quadratic gap $\eta(r) = r^2$ satisfying
-`TailExponentialDomination`, and for all $\theta > \theta^*$, `softMin h θ` is an extended CBF
-(`IsECBF`) but not a class-$\mathcal{K}$ CBF (`¬ IsCBF`). -/
+$h_0(x) = x_1$, $h_1(x) = x_1 + 1 + x_0^2$, bounded control input $u \in [-1, 1]$,
+control-affine dynamics $f(x, u) = (x_0, 1 - (x_1 - 1) x_0^2 + u)$, and feedback $k(x) = 0$, the
+safe set $\{x \mid 0 \le x_1\}$ is nonempty and unbounded, `StrictLieBoundaryOnZeroSet h (fun x ↦ f
+x (k x))` holds, `UnboundedTailAssumption` holds with $p = 2 > 0$ and quadratic gap $\eta(r) =
+r^2$ satisfying `TailExponentialDomination`, and for all $\theta > \theta^*$, `softMin h θ` is an
+extended CBF (`IsECBF f Uset`) but not a class-$\mathcal{K}$ CBF (`¬ IsCBF f Uset`). -/
 theorem witness_unboundedSoftMin_fin2 :
     let h : Fin 2 → EuclideanSpace ℝ (Fin 2) → ℝ :=
       ![fun x ↦ x 1, fun x ↦ x 1 + 1 + x 0 ^ 2]
-    let F : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
-      fun x ↦ WithLp.toLp 2 ![x 0, 1 - (x 1 - 1) * x 0 ^ 2]
+    let f : EuclideanSpace ℝ (Fin 2) → ℝ → EuclideanSpace ℝ (Fin 2) :=
+      fun x u ↦ WithLp.toLp 2 ![x 0, 1 - (x 1 - 1) * x 0 ^ 2 + u]
+    let k : EuclideanSpace ℝ (Fin 2) → ℝ := fun _ ↦ 0
+    let Uset : Set ℝ := Set.Icc (-1 : ℝ) 1
+    let F : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) := fun x ↦ f x (k x)
     (∀ i : Fin 2, ContDiff ℝ 1 (h i)) ∧
     ContDiff ℝ 1 F ∧
+    (∀ x ∈ safeSet (pointwiseMin h), k x ∈ Uset) ∧
     ¬ Bornology.IsBounded (safeSet (pointwiseMin h)) ∧
     (safeSet (pointwiseMin h)).Nonempty ∧
     StrictLieBoundaryOnZeroSet h F ∧
     ∃ A : UnboundedTailAssumption h F,
       0 < A.p ∧ TailExponentialDomination A ∧
       ∃ θ_star > (0 : ℝ), ∀ θ > θ_star,
-        IsECBF (fun x (_ : Unit) ↦ F x) univ (softMin h θ) ∧
-          ¬ IsCBF (fun x (_ : Unit) ↦ F x) univ (softMin h θ) := by
+        IsECBF f Uset (softMin h θ) ∧
+          ¬ IsCBF f Uset (softMin h θ) := by
   dsimp only
-  change (∀ i : Fin 2, ContDiff ℝ 1 (witH i)) ∧
-    ContDiff ℝ 1 witF ∧
-    ¬ Bornology.IsBounded (safeSet (pointwiseMin witH)) ∧
-    (safeSet (pointwiseMin witH)).Nonempty ∧
-    StrictLieBoundaryOnZeroSet witH witF ∧
-    ∃ A : UnboundedTailAssumption witH witF,
-      0 < A.p ∧ TailExponentialDomination A ∧
-      ∃ θ_star > (0 : ℝ), ∀ θ > θ_star,
-        IsECBF (fun x (_ : Unit) ↦ witF x) univ (softMin witH θ) ∧
-          ¬ IsCBF (fun x (_ : Unit) ↦ witF x) univ (softMin witH θ)
+  have hf_eq : (fun x : EuclideanSpace ℝ (Fin 2) ↦
+      WithLp.toLp 2 ![x 0, 1 - (x 1 - 1) * x 0 ^ 2 + (0 : ℝ)]) = witF := by
+    ext x i
+    fin_cases i <;> simp [witF]
+  rw [hf_eq]
   have hunb : ¬ Bornology.IsBounded (safeSet (pointwiseMin witH)) := by
     intro hbd
     obtain ⟨C, hC⟩ := Metric.isBounded_iff.mp hbd
@@ -1033,23 +1034,41 @@ theorem witness_unboundedSoftMin_fin2 :
     calc
       r = r ^ 2 / r := by field_simp [(by linarith : r ≠ 0)]
       _ ≤ r ^ 2 / Real.log (1 + r) := by gcongr
-  obtain ⟨θ₀, hθ₀_pos, hECBF⟩ :=
-    isECBF_softMin_general witF_contDiff.locallyLipschitz witH_contDiff hpos witAssumption hdom
-  refine ⟨witH_contDiff, witF_contDiff, hunb, hne, hpos, witAssumption,
+  have hk_mem : ∀ x ∈ safeSet (pointwiseMin witH), (0 : ℝ) ∈ Set.Icc (-1 : ℝ) 1 :=
+    fun _ _ ↦ ⟨by norm_num, by norm_num⟩
+  let f : EuclideanSpace ℝ (Fin 2) → ℝ → EuclideanSpace ℝ (Fin 2) :=
+    fun x u ↦ WithLp.toLp 2 ![x 0, 1 - (x 1 - 1) * x 0 ^ 2 + u]
+  have hf0_eq : witF = fun x ↦ f x (0 : ℝ) := by
+    ext x i
+    fin_cases i <;> simp [witF, f]
+  have ⟨θ₀, hθ₀_pos, hECBF⟩ : ∃ θ_star > (0 : ℝ), ∀ θ > θ_star,
+      IsECBF f (Set.Icc (-1 : ℝ) 1) (softMin witH θ) := by
+    have h_gen : ∀ (F' : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)),
+        F' = (fun x ↦ f x (0 : ℝ)) → LocallyLipschitz F' → StrictLieBoundaryOnZeroSet witH F' →
+        ∀ A : UnboundedTailAssumption witH F', TailExponentialDomination A →
+        ∃ θ_star > (0 : ℝ), ∀ θ > θ_star,
+          IsECBF f (Set.Icc (-1 : ℝ) 1) (softMin witH θ) := by
+      rintro F' rfl hF' hpos' A' hdom'
+      exact isECBF_softMin_general_openLoop (f := f) (Uset := Set.Icc (-1 : ℝ) 1)
+        (k := fun _ ↦ (0 : ℝ)) hF' witH_contDiff hk_mem hpos' A' hdom'
+    exact h_gen witF hf0_eq witF_contDiff.locallyLipschitz hpos witAssumption hdom
+  refine ⟨witH_contDiff, witF_contDiff, hk_mem, hunb, hne, hpos, witAssumption,
     by norm_num [witAssumption], hdom, max θ₀ 1, lt_max_of_lt_left hθ₀_pos, fun θ hθ ↦ ?_⟩
+  change IsECBF f (Set.Icc (-1 : ℝ) 1) (softMin witH θ) ∧
+    ¬ IsCBF f (Set.Icc (-1 : ℝ) 1) (softMin witH θ)
   have hθ₀ : θ₀ < θ := (le_max_left _ _).trans_lt hθ
   have hθ1 : 1 < θ := (le_max_right _ _).trans_lt hθ
   have hθ_pos : 0 < θ := zero_lt_one.trans hθ1
   refine ⟨hECBF θ hθ₀, ?_⟩
   refine not_isCBF_of_tendsto_lieDeriv_atBot_on_levelSet (c := 2) fun B ↦ ?_
-  let t : ℝ := max 2 (Real.sqrt (2 * |B| + 6) + 1)
+  let t : ℝ := max 2 (Real.sqrt (2 * |B| + 8) + 1)
   have ht2 : 2 ≤ t := le_max_left _ _
   have ht_pos : 0 < t := by linarith
-  have hsqrt_lt : Real.sqrt (2 * |B| + 6) < t := by
-    linarith [le_max_right 2 (Real.sqrt (2 * |B| + 6) + 1)]
-  have htsq_gt : 2 * |B| + 6 < t ^ 2 := by
-    have hsq : Real.sqrt (2 * |B| + 6) ^ 2 < t ^ 2 :=
-      sq_lt_sq' (by linarith [Real.sqrt_nonneg (2 * |B| + 6)]) hsqrt_lt
+  have hsqrt_lt : Real.sqrt (2 * |B| + 8) < t := by
+    linarith [le_max_right 2 (Real.sqrt (2 * |B| + 8) + 1)]
+  have htsq_gt : 2 * |B| + 8 < t ^ 2 := by
+    have hsq : Real.sqrt (2 * |B| + 8) ^ 2 < t ^ 2 :=
+      sq_lt_sq' (by linarith [Real.sqrt_nonneg (2 * |B| + 8)]) hsqrt_lt
     rwa [Real.sq_sqrt (by positivity)] at hsq
   let e0 := EuclideanSpace.single (0 : Fin 2) (1 : ℝ)
   let e1 := EuclideanSpace.single (1 : Fin 2) (1 : ℝ)
@@ -1083,14 +1102,56 @@ theorem witness_unboundedSoftMin_fin2 :
   let x : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![t, s]
   have hx0 : x 0 = t := rfl
   have hx1 : x 1 = s := rfl
-  refine ⟨x, mem_safeSet_iff.mpr (by linarith [hφs]), hφs, fun _ _ ↦ ?_⟩
-  have hlie_eq : lieDeriv (softMin witH θ) (witF x) x =
-      softMinWeight witH θ 0 x * lieDeriv (witH 0) (witF x) x +
-        softMinWeight witH θ 1 x * lieDeriv (witH 1) (witF x) x := by
+  refine ⟨x, mem_safeSet_iff.mpr (by linarith [hφs]), hφs, fun u hu ↦ ?_⟩
+  have hfu_eq : f x u = witF x + u • e1 := by
+    ext i
+    fin_cases i
+    · change x 0 = (witF x) 0 + u * e1 0
+      have he10 : e1 0 = 0 := by
+        change (EuclideanSpace.single (1 : Fin 2) (1 : ℝ)).ofLp 0 = 0
+        simp
+      rw [he10, mul_zero, add_zero]; rfl
+    · change 1 - (x 1 - 1) * x 0 ^ 2 + u = (witF x) 1 + u * e1 1
+      have he11 : e1 1 = 1 := by
+        change (EuclideanSpace.single (1 : Fin 2) (1 : ℝ)).ofLp 1 = 1
+        simp
+      rw [he11, mul_one]; rfl
+  have hlie_eq : lieDeriv (softMin witH θ) (f x u) x =
+      softMinWeight witH θ 0 x * lieDeriv (witH 0) (f x u) x +
+        softMinWeight witH θ 1 x * lieDeriv (witH 1) (f x u) x := by
     rw [lieDeriv_def,
       gradient_softMin hθ_pos.ne' fun i ↦ (witH_contDiff i).differentiable one_ne_zero x,
       sum_inner, Fin.sum_univ_two]
     simp_rw [real_inner_smul_left, ← lieDeriv_def]
+  have hlie0_fu : lieDeriv (witH 0) (f x u) x = lieDeriv (witH 0) (witF x) x + u := by
+    rw [hfu_eq, lieDeriv_eq_fderiv, map_add, map_smul, smul_eq_mul, ← lieDeriv_eq_fderiv]
+    have hp1 : fderiv ℝ (witH 0) x e1 = 1 := by
+      have hhas : HasFDerivAt (witH 0) (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)) x :=
+        (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)).hasFDerivAt
+      rw [hhas.fderiv]
+      change (EuclideanSpace.single (1 : Fin 2) (1 : ℝ)).ofLp 1 = 1
+      simp
+    rw [hp1, mul_one]
+  have hlie1_fu : lieDeriv (witH 1) (f x u) x = lieDeriv (witH 1) (witF x) x + u := by
+    rw [hfu_eq, lieDeriv_eq_fderiv, map_add, map_smul, smul_eq_mul, ← lieDeriv_eq_fderiv]
+    have hgrad1 : HasFDerivAt (witH 1)
+        (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2) +
+          (2 * x 0) • EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)) x := by
+      have hp0 := (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).hasFDerivAt (x := x)
+      have hp1 := (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)).hasFDerivAt (x := x)
+      have hsq : HasFDerivAt (fun y : EuclideanSpace ℝ (Fin 2) ↦ y 0 ^ 2)
+          ((2 * x 0) • EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)) x := by
+        refine (hp0.pow 2).congr_fderiv ?_
+        ext w; simp
+      exact (hp1.add_const (1 : ℝ)).add hsq
+    rw [hgrad1.fderiv]
+    have he10 : EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2) e1 = 0 := by
+      change (EuclideanSpace.single (1 : Fin 2) (1 : ℝ)).ofLp 0 = 0
+      simp
+    have he11 : EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2) e1 = 1 := by
+      change (EuclideanSpace.single (1 : Fin 2) (1 : ℝ)).ofLp 1 = 1
+      simp
+    simp [he10, he11]
   have hw_sum : softMinWeight witH θ 0 x + softMinWeight witH θ 1 x = 1 := by
     have h := sum_softMinWeight_eq_one witH θ x
     rwa [Fin.sum_univ_two] at h
@@ -1109,28 +1170,30 @@ theorem witness_unboundedSoftMin_fin2 :
       (inv_le_comm₀ (by positivity) (by norm_num)).mpr (by linarith)
     linarith
   have hw0_ge : 1 / 2 ≤ softMinWeight witH θ 0 x := by linarith
-  have hlie0_le : lieDeriv (witH 0) (witF x) x ≤ 1 - t ^ 2 := by
-    rw [(wit_lie x).1, hx0, hx1]
+  have hu_le : u ≤ 1 := hu.2
+  have hlie0_le : lieDeriv (witH 0) (f x u) x ≤ 2 - t ^ 2 := by
+    rw [hlie0_fu, (wit_lie x).1, hx0, hx1]
     nlinarith [hs.1, sq_nonneg t]
-  have hlie1_le : lieDeriv (witH 1) (witF x) x ≤ 1 + t ^ 2 := by
-    rw [(wit_lie x).2, hx0, hx1]
+  have hlie1_le : lieDeriv (witH 1) (f x u) x ≤ 2 + t ^ 2 := by
+    rw [hlie1_fu, (wit_lie x).2, hx0, hx1]
     nlinarith [hs.1, sq_nonneg t]
-  have hterm0 : softMinWeight witH θ 0 x * lieDeriv (witH 0) (witF x) x ≤
-      (1 / 2) * (1 - t ^ 2) := by
+  have hterm0 : softMinWeight witH θ 0 x * lieDeriv (witH 0) (f x u) x ≤
+      (1 / 2) * (2 - t ^ 2) := by
     have h1 := mul_le_mul_of_nonneg_left hlie0_le (softMinWeight_pos witH θ 0 x).le
-    have h2 : softMinWeight witH θ 0 x * (1 - t ^ 2) ≤ (1 / 2) * (1 - t ^ 2) := by
+    have h2 : softMinWeight witH θ 0 x * (2 - t ^ 2) ≤ (1 / 2) * (2 - t ^ 2) := by
       nlinarith
     linarith
-  have hterm1 : softMinWeight witH θ 1 x * lieDeriv (witH 1) (witF x) x ≤ 2 := by
+  have hterm1 : softMinWeight witH θ 1 x * lieDeriv (witH 1) (f x u) x ≤ 2 := by
     have h1 := mul_le_mul_of_nonneg_left hlie1_le (softMinWeight_pos witH θ 1 x).le
-    have h2 : softMinWeight witH θ 1 x * (1 + t ^ 2) ≤ (t ^ 2)⁻¹ * (1 + t ^ 2) :=
+    have h2 : softMinWeight witH θ 1 x * (2 + t ^ 2) ≤ (t ^ 2)⁻¹ * (2 + t ^ 2) :=
       mul_le_mul_of_nonneg_right (hw1_le_exp.trans hexp_le_inv) (by positivity)
-    have h3 : (t ^ 2)⁻¹ * (1 + t ^ 2) = (t ^ 2)⁻¹ + 1 := by
+    have h3 : (t ^ 2)⁻¹ * (2 + t ^ 2) = 2 * (t ^ 2)⁻¹ + 1 := by
       have hne : t ^ 2 ≠ 0 := by positivity
       field_simp [hne]
-    have h4 : (t ^ 2)⁻¹ ≤ 1 := (inv_le_one_iff₀.mpr (Or.inr (by linarith)))
+    have h4 : (t ^ 2)⁻¹ ≤ 1 / 4 :=
+      (inv_le_comm₀ (by positivity) (by norm_num)).mpr (by linarith)
     linarith
-  have hB_lt : (1 / 2) * (1 - t ^ 2) + 2 < B := by
+  have hB_lt : (1 / 2) * (2 - t ^ 2) + 2 < B := by
     linarith [neg_abs_le B]
   linarith
 

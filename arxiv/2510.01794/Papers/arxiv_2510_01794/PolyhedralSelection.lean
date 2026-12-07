@@ -11,10 +11,10 @@ module
 -/
 
 public import PaperLib.Optimization.LinearProgramming.RobustDuality
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 
+import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.InnerProductSpace.Projection.Minimal
+import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 
 /-!
@@ -23,7 +23,7 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 Formalization of Hoffman-type linear norm selection bounds for projections of polyhedral cones and
 polyhedra containing the origin, supporting the global $\mathcal{K}_\infty$ value-function upper
 bound in Theorem 17 of Georg Schildbach, *Robust MPC for Large-scale
-Linear Systems* (`arXiv:2510.01794v1`).
+Linear Systems* (`arXiv:2510.01794v2`).
 
 ## Main declarations
 
@@ -39,14 +39,14 @@ Linear Systems* (`arXiv:2510.01794v1`).
 
 ## Source correspondence
 
-Compiled source `RMPCforLSLinear_vs.tex` (`arXiv:2510.01794v1`):
-- Section 4.3, Theorem `\label{The:Stability}` (linear selection
+Compiled source `RMPCforLSLinear_vs.tex` (`arXiv:2510.01794v2`):
+- Section 4.3, Theorem 17 (`RMPCforLSLinear_vs.tex:553`, linear selection
   for feasible MPC trajectories in `Matrix.matrixPolyhedron` containing the origin):
   `exists_cone_matrix_linear_selection`, `exists_matrixPolyhedron_linear_selection`,
   `exists_matrixPolyhedron_fst_linear_selection`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_01794
 

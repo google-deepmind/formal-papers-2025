@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luke Fairley, Rob Shone, Peter Jacko,
    Jefferson Huang, "A Bi-Objective Markov Decision Process Design approach to redundancy
-   allocation with dynamic maintenance for a parallel system", arXiv:2504.12944 (v1),
+   allocation with dynamic maintenance for a parallel system", arXiv:2504.12944 (v2),
    https://arxiv.org/abs/2504.12944. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 Bellman Optimality
 
 Connects the continuous-time Markov chain (CTMC) and Markov decision process (MDP) foundations of
-`arXiv:2504.12944v1` (`main_short.tex`, Sections 2.1 and 3.3): unichainness and stationary
+`arXiv:2504.12944v2` (`main_short.tex`, Sections 2.1 and 3.3): unichainness and stationary
 uniqueness of `fullyActivePolicy`, convergence of `T⁻¹ * ctmcHorizonCost` to `BO-DOP` objectives,
 weak accessibility of the uniformized DMP, and constant-gain Bellman optimality
 (`IsFeasibleAvgBellmanSol`). Relies only on standard Lean axioms.

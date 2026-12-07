@@ -42,15 +42,15 @@ Foundational quantum-information carriers and non-local game definitions for
 
 - `main.tex` (`arXiv:2505.13537v1`, Secs. II.A & II.C):
   - Quantum states, separability, EPR state, POVMs, projective measurements (lines 218–263).
-  - Tensor product of quantum channels, `\label{def:2qbit-dep-channel}`,
-    `\label{def:4qbit-dep-channel}` (lines 264–278).
-  - LHV models, Bell inequalities, "Non-locality implies Entanglement" (lines 298–310).
-  - 2-Player Non-Local Game, `\label{def:NLG-strategy}`, `\label{def:NLG-score}`,
-    `\label{def:NLG-classicalbound}`, `\label{def:NLG-quantumbound}`, `\label{def:NLG-violation}`
-    (lines 314–354).
+  - Tensor product of quantum channels (Lemma 1), 2-qubit and 4-qubit depolarizing channels
+    (Definitions II.12–II.13, lines 264–278).
+  - LHV models, Bell inequalities, "Non-locality implies Entanglement" (Theorem II.1,
+    lines 298–310).
+  - 2-Player Non-Local Game, Strategy, Score, Local/Quantum Bounds, Violation
+    (Definitions II.19–II.24, lines 314–354).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_13537
 
@@ -62,19 +62,19 @@ open QuantumInformation
 section Kronecker
 
 /-- The Kronecker tensor product `A ⊗ B` lifted to `CStarMatrix`. -/
-def kron {m₁ m₂ : Type*} (A : CStarMatrix m₁ m₁ ℂ) (B : CStarMatrix m₂ m₂ ℂ) :
+@[expose] def kron {m₁ m₂ : Type*} (A : CStarMatrix m₁ m₁ ℂ) (B : CStarMatrix m₂ m₂ ℂ) :
     CStarMatrix (m₁ × m₂) (m₁ × m₂) ℂ :=
   CStarMatrix.ofMatrix (CStarMatrix.ofMatrix.symm A ⊗ₖ CStarMatrix.ofMatrix.symm B)
 
 /-- Definitional unfolding of `kron`. -/
 theorem kron_def {m₁ m₂ : Type*} (A : CStarMatrix m₁ m₁ ℂ) (B : CStarMatrix m₂ m₂ ℂ) :
     kron A B = CStarMatrix.ofMatrix (CStarMatrix.ofMatrix.symm A ⊗ₖ CStarMatrix.ofMatrix.symm B) :=
-  rfl
+  by rfl
 
 /-- Entrywise evaluation of `kron`. -/
 @[simp, grind =] theorem kron_apply {m₁ m₂ : Type*} (A : CStarMatrix m₁ m₁ ℂ)
     (B : CStarMatrix m₂ m₂ ℂ) (i₁ j₁ : m₁) (i₂ j₂ : m₂) :
-    kron A B (i₁, i₂) (j₁, j₂) = A i₁ j₁ * B i₂ j₂ := rfl
+    kron A B (i₁, i₂) (j₁, j₂) = A i₁ j₁ * B i₂ j₂ := by rfl
 
 /-- Kronecker product of `1` with `1` is `1`. -/
 @[simp] theorem kron_one_one {m₁ m₂ : Type*} [DecidableEq m₁] [DecidableEq m₂] :
@@ -173,21 +173,21 @@ end Kronecker
 section QuantumStates
 
 /-- A density matrix `ρ` is a *pure state* if it is idempotent (`ρ * ρ = ρ`). -/
-def IsPureState {n : Type*} [Fintype n] (ρ : CStarMatrix n n ℂ) : Prop :=
+@[expose] def IsPureState {n : Type*} [Fintype n] (ρ : CStarMatrix n n ℂ) : Prop :=
   CStarMatrix.IsDensityMatrix ρ ∧ ρ * ρ = ρ
 
 /-- A density matrix `ρ` is a *mixed state* if it is not pure (`ρ * ρ ≠ ρ`). -/
-def IsMixedState {n : Type*} [Fintype n] (ρ : CStarMatrix n n ℂ) : Prop :=
+@[expose] def IsMixedState {n : Type*} [Fintype n] (ρ : CStarMatrix n n ℂ) : Prop :=
   CStarMatrix.IsDensityMatrix ρ ∧ ρ * ρ ≠ ρ
 
 /-- The maximally mixed state `((card n)⁻¹ : ℝ) • 1` on an `n`-dimensional system. -/
-noncomputable def maximallyMixed (n : Type*) [Fintype n] [DecidableEq n] :
+@[expose] noncomputable def maximallyMixed (n : Type*) [Fintype n] [DecidableEq n] :
     CStarMatrix n n ℂ :=
   (Fintype.card n : ℝ)⁻¹ • (1 : CStarMatrix n n ℂ)
 
 /-- Definitional unfolding of `maximallyMixed`. -/
 theorem maximallyMixed_def (n : Type*) [Fintype n] [DecidableEq n] :
-    maximallyMixed n = (Fintype.card n : ℝ)⁻¹ • (1 : CStarMatrix n n ℂ) := rfl
+    maximallyMixed n = (Fintype.card n : ℝ)⁻¹ • (1 : CStarMatrix n n ℂ) := by rfl
 
 /-- The maximally mixed state is a density matrix. -/
 theorem isDensityMatrix_maximallyMixed (n : Type*) [Fintype n] [DecidableEq n] [Nonempty n] :
@@ -211,7 +211,7 @@ theorem isMixedState_maximallyMixed_two_qubit :
 
 /-- A bipartite density matrix `ρ` is *separable* if it is a finite convex combination of product
 density matrices `kron (ρA i) (ρB i)`. -/
-def IsSeparable {n₁ n₂ : Type*} [Fintype n₁] [Fintype n₂]
+@[expose] def IsSeparable {n₁ n₂ : Type*} [Fintype n₁] [Fintype n₂]
     (ρ : CStarMatrix (n₁ × n₂) (n₁ × n₂) ℂ) : Prop :=
   ∃ (k : ℕ) (p : Fin k → ℝ) (ρA : Fin k → CStarMatrix n₁ n₁ ℂ) (ρB : Fin k → CStarMatrix n₂ n₂ ℂ),
     (∀ i, 0 ≤ p i) ∧ (∑ i, p i = 1) ∧
@@ -245,24 +245,24 @@ theorem IsSeparable.isDensityMatrix {n₁ n₂ : Type*} [Fintype n₁] [Fintype 
       _ = 1 := by rw [hsum, Complex.ofReal_one]
 
 /-- A bipartite density matrix `ρ` is *entangled* if it is not separable. -/
-def IsEntangled {n₁ n₂ : Type*} [Fintype n₁] [Fintype n₂]
+@[expose] def IsEntangled {n₁ n₂ : Type*} [Fintype n₁] [Fintype n₂]
     (ρ : CStarMatrix (n₁ × n₂) (n₁ × n₂) ℂ) : Prop :=
   CStarMatrix.IsDensityMatrix ρ ∧ ¬ IsSeparable ρ
 
 /-- A bipartite density matrix on `n × n` is *maximally entangled* if it is pure and both of its
 reduced density matrices are maximally mixed. -/
-def IsMaximallyEntangled {n : Type*} [Fintype n] [DecidableEq n]
+@[expose] def IsMaximallyEntangled {n : Type*} [Fintype n] [DecidableEq n]
     (ρ : CStarMatrix (n × n) (n × n) ℂ) : Prop :=
   IsPureState ρ ∧
     CStarMatrix.partialTraceRightCP n n ρ = maximallyMixed n ∧
     CStarMatrix.partialTraceLeftCP n n ρ = maximallyMixed n
 
 /-- The canonical 2-qubit EPR Bell ket `(|00⟩ + |11⟩) / √2`. -/
-noncomputable def eprKet : (Fin 2 × Fin 2) → ℂ :=
+@[expose] noncomputable def eprKet : (Fin 2 × Fin 2) → ℂ :=
   fun p ↦ if p.1 = p.2 then (Real.sqrt 2 : ℂ)⁻¹ else 0
 
 /-- The 2-qubit EPR density matrix `|Φ⁺⟩⟨Φ⁺|`. -/
-noncomputable def eprState : CStarMatrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=
+@[expose] noncomputable def eprState : CStarMatrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=
   CStarMatrix.pureState eprKet
 
 /-- Entrywise evaluation of `eprState`. -/
@@ -317,7 +317,7 @@ theorem isMaximallyEntangled_eprState : IsMaximallyEntangled eprState :=
 
 /-- A `QuantumObservable` is a *projective measurement* if its effects are mutually orthogonal
 idempotents. -/
-def IsProjectiveObservable {n Ω : Type*} [Fintype n] [Fintype Ω] [DecidableEq n]
+@[expose] def IsProjectiveObservable {n Ω : Type*} [Fintype n] [Fintype Ω] [DecidableEq n]
     (A : QuantumObservable n Ω) : Prop :=
   (∀ x, A x * A x = A x) ∧ ∀ x y, x ≠ y → A x * A y = 0
 
@@ -352,7 +352,7 @@ section DepolarizingChannels
 
 /-- The 2-qubit depolarizing channel with visibility `η ∈ [0, 1]`:
 `ε_η^{2-qubit}(ρ) = η² ρ + (1 - η²) (I₄ / 4)` (or `η² ρ + (1 - η²) Tr(ρ) (I₄ / 4)` linearly). -/
-noncomputable def depolarizing2Qubit (η : ℝ) (hη0 : 0 ≤ η) (hη1 : η ≤ 1) :
+@[expose] noncomputable def depolarizing2Qubit (η : ℝ) (hη0 : 0 ≤ η) (hη1 : η ≤ 1) :
     QuantumChannel (Fin 2 × Fin 2) (Fin 2 × Fin 2) :=
   have h1 : 0 ≤ η ^ 2 := sq_nonneg η
   have h2 : 0 ≤ 1 - η ^ 2 := by nlinarith
@@ -395,7 +395,7 @@ theorem depolarizing2Qubit_apply_matrix {η : ℝ} (hη0 : 0 ≤ η) (hη1 : η 
   rw [depolarizing2Qubit_apply_matrix, hρ, one_smul]
 
 /-- The 4-qubit depolarizing channel `ε_η^{4-qubit} = ε_η^{2-qubit} ⊗ ε_η^{2-qubit}`. -/
-noncomputable def depolarizing4Qubit (η : ℝ) (hη0 : 0 ≤ η) (hη1 : η ≤ 1) :
+@[expose] noncomputable def depolarizing4Qubit (η : ℝ) (hη0 : 0 ≤ η) (hη1 : η ≤ 1) :
     QuantumChannel ((Fin 2 × Fin 2) × (Fin 2 × Fin 2))
       ((Fin 2 × Fin 2) × (Fin 2 × Fin 2)) :=
   (depolarizing2Qubit η hη0 hη1).kronecker (depolarizing2Qubit η hη0 hη1)
@@ -442,7 +442,7 @@ distribution over answer pairs `(a, b)` for each question pair `(x, y)`. -/
 
 /-- A correlation admits a *local hidden variable* (LHV) model if it is a finite convex mixture
 of local product distributions `P(a | x, λ) P(b | y, λ)`. -/
-def IsLHVCorrelation {X Y A B : Type*} [Fintype A] [Fintype B]
+@[expose] def IsLHVCorrelation {X Y A B : Type*} [Fintype A] [Fintype B]
     (P : Correlation X Y A B) : Prop :=
   ∃ (k : ℕ) (p : Fin k → ℝ) (pA : Fin k → X → A → ℝ) (pB : Fin k → Y → B → ℝ),
     (∀ i, 0 ≤ p i) ∧ (∑ i, p i = 1) ∧
@@ -451,7 +451,7 @@ def IsLHVCorrelation {X Y A B : Type*} [Fintype A] [Fintype B]
     ∀ x y a b, P.prob x y a b = ∑ i, p i * pA i x a * pB i y b
 
 /-- Deterministic local strategies `(f, g)` induce an LHV correlation. -/
-def deterministicCorrelation {X Y A B : Type*} [Fintype A] [Fintype B] [DecidableEq A]
+@[expose] def deterministicCorrelation {X Y A B : Type*} [Fintype A] [Fintype B] [DecidableEq A]
     [DecidableEq B] (f : X → A) (g : Y → B) : Correlation X Y A B where
   prob x y a b := if a = f x ∧ b = g y then 1 else 0
   nonneg _ _ _ _ := by split_ifs <;> norm_num
@@ -481,7 +481,7 @@ theorem isLHVCorrelation_deterministic {X Y A B : Type*} [Fintype A] [Fintype B]
 
 /-- Born-rule correlation `P(a, b | x, y) = Tr(ρ (M_{a|x} ⊗ N_{b|y}))` generated by a bipartite
 quantum state `ρ` and local POVMs `M, N`. -/
-noncomputable def quantumCorrelation {X Y A B : Type*} [Fintype A] [Fintype B]
+@[expose] noncomputable def quantumCorrelation {X Y A B : Type*} [Fintype A] [Fintype B]
     {dA dB : ℕ} (ρ : CStarMatrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ)
     (hρ : CStarMatrix.IsDensityMatrix ρ)
     (M : X → QuantumObservable (Fin dA) A) (N : Y → QuantumObservable (Fin dB) B) :
@@ -509,7 +509,7 @@ noncomputable def quantumCorrelation {X Y A B : Type*} [Fintype A] [Fintype B]
 
 /-- A bipartite correlation is *quantum-realizable* if it arises via the Born rule from some
 finite-dimensional bipartite density matrix and local POVMs. -/
-def IsQuantumCorrelation {X Y A B : Type*} [Fintype A] [Fintype B]
+@[expose] def IsQuantumCorrelation {X Y A B : Type*} [Fintype A] [Fintype B]
     (P : Correlation X Y A B) : Prop :=
   ∃ (dA dB : ℕ) (ρ : CStarMatrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ)
     (hρ : CStarMatrix.IsDensityMatrix ρ)
@@ -549,7 +549,7 @@ structure NonLocalGame (X Y A B : Type*) [Fintype X] [Fintype Y] where
   win : X → Y → A → B → Bool
 
 /-- Expected winning probability of a correlation `P` in game `G`. -/
-def gameScore {X Y A B : Type*} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
+@[expose] def gameScore {X Y A B : Type*} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
     (G : NonLocalGame X Y A B) (P : Correlation X Y A B) : ℝ :=
   ∑ x : X, ∑ y : Y, G.pi x y * ∑ a : A, ∑ b : B, if G.win x y a b then P.prob x y a b else 0
 
@@ -576,7 +576,7 @@ theorem gameScore_nonneg {X Y A B : Type*} [Fintype X] [Fintype Y] [Fintype A] [
   · exact le_rfl
 
 /-- Deterministic score of functions `f : X → A` and `g : Y → B` in game `G`. -/
-def detScore {X Y A B : Type*} [Fintype X] [Fintype Y]
+@[expose] def detScore {X Y A B : Type*} [Fintype X] [Fintype Y]
     (G : NonLocalGame X Y A B) (f : X → A) (g : Y → B) : ℝ :=
   ∑ x : X, ∑ y : Y, if G.win x y (f x) (g y) then G.pi x y else 0
 
@@ -872,13 +872,13 @@ theorem quantumBound_le_iff {X Y A B : Type*} [Fintype X] [Fintype Y] [Fintype A
   exact h P hP
 
 /-- A correlation `P` *violates* game `G` if its score strictly exceeds the classical bound. -/
-def ViolatesGame {X Y A B : Type*} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
+@[expose] def ViolatesGame {X Y A B : Type*} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
     (G : NonLocalGame X Y A B) (P : Correlation X Y A B) : Prop :=
   classicalBound G < gameScore G P
 
 /-- A bipartite quantum state `ρ` *violates* game `G` if there exist local POVMs producing a
 correlation that violates `G`. -/
-def StateViolatesGame {X Y A B : Type*} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
+@[expose] def StateViolatesGame {X Y A B : Type*} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
     (G : NonLocalGame X Y A B)
     {dA dB : ℕ} (ρ : CStarMatrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) : Prop :=
   ∃ (hρ : CStarMatrix.IsDensityMatrix ρ)
@@ -942,22 +942,22 @@ theorem nonlocality_implies_entanglement {X Y A B : Type*} [Fintype X] [Fintype 
 
 /-- Definitional unfolding of `IsPureState`. -/
 theorem isPureState_def {n : Type*} [Fintype n] (ρ : CStarMatrix n n ℂ) :
-    IsPureState ρ = (CStarMatrix.IsDensityMatrix ρ ∧ ρ * ρ = ρ) := rfl
+    IsPureState ρ = (CStarMatrix.IsDensityMatrix ρ ∧ ρ * ρ = ρ) := by rfl
 
 /-- Definitional unfolding of `IsMixedState`. -/
 theorem isMixedState_def {n : Type*} [Fintype n] (ρ : CStarMatrix n n ℂ) :
-    IsMixedState ρ = (CStarMatrix.IsDensityMatrix ρ ∧ ρ * ρ ≠ ρ) := rfl
+    IsMixedState ρ = (CStarMatrix.IsDensityMatrix ρ ∧ ρ * ρ ≠ ρ) := by rfl
 
 /-- Characterization of `IsProjectiveObservable`. -/
 theorem isProjectiveObservable_iff {n Ω : Type*} [Fintype n] [Fintype Ω] [DecidableEq n]
     (A : QuantumObservable n Ω) :
-    IsProjectiveObservable A ↔ (∀ x, A x * A x = A x) ∧ ∀ x y, x ≠ y → A x * A y = 0 :=
-  Iff.rfl
+    IsProjectiveObservable A ↔ (∀ x, A x * A x = A x) ∧ ∀ x y, x ≠ y → A x * A y = 0 := by
+  exact Iff.rfl
 
 /-- Entrywise evaluation of `deterministicCorrelation`. -/
 @[simp] theorem deterministicCorrelation_prob {X Y A B : Type*} [Fintype A] [Fintype B]
     [DecidableEq A] [DecidableEq B] (f : X → A) (g : Y → B) (x : X) (y : Y) (a : A) (b : B) :
-    (deterministicCorrelation f g).prob x y a b = if a = f x ∧ b = g y then 1 else 0 := rfl
+    (deterministicCorrelation f g).prob x y a b = if a = f x ∧ b = g y then 1 else 0 := by rfl
 
 /-- Entrywise evaluation of `quantumCorrelation`. -/
 @[simp] theorem quantumCorrelation_prob {X Y A B : Type*} [Fintype A] [Fintype B] {dA dB : ℕ}
@@ -966,29 +966,30 @@ theorem isProjectiveObservable_iff {n Ω : Type*} [Fintype n] [Fintype Ω] [Deci
     (M : X → QuantumObservable (Fin dA) A) (N : Y → QuantumObservable (Fin dB) B)
     (x : X) (y : Y) (a : A) (b : B) :
     (quantumCorrelation ρ hρ M N).prob x y a b =
-      (CStarMatrix.trace (ρ * kron (M x a) (N y b))).re := rfl
+      (CStarMatrix.trace (ρ * kron (M x a) (N y b))).re := by rfl
 
 /-- Definitional unfolding of `gameScore`. -/
 theorem gameScore_def {X Y A B : Type*} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
     (G : NonLocalGame X Y A B) (P : Correlation X Y A B) :
     gameScore G P =
       ∑ x : X, ∑ y : Y, G.pi x y * ∑ a : A, ∑ b : B, if G.win x y a b then P.prob x y a b else 0 :=
-  rfl
+  by rfl
 
 /-- Definitional unfolding of `detScore`. -/
 theorem detScore_def {X Y A B : Type*} [Fintype X] [Fintype Y]
     (G : NonLocalGame X Y A B) (f : X → A) (g : Y → B) :
-    detScore G f g = ∑ x : X, ∑ y : Y, if G.win x y (f x) (g y) then G.pi x y else 0 := rfl
+    detScore G f g = ∑ x : X, ∑ y : Y, if G.win x y (f x) (g y) then G.pi x y else 0 := by rfl
 
 /-- Definitional unfolding of `ViolatesGame`. -/
 theorem violatesGame_def {X Y A B : Type*} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
     (G : NonLocalGame X Y A B) (P : Correlation X Y A B) :
-    ViolatesGame G P = (classicalBound G < gameScore G P) := rfl
+    ViolatesGame G P = (classicalBound G < gameScore G P) := by rfl
 
 /-- Characterization of `ViolatesGame`. -/
 theorem violatesGame_iff {X Y A B : Type*} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
     (G : NonLocalGame X Y A B) (P : Correlation X Y A B) :
-    ViolatesGame G P ↔ classicalBound G < gameScore G P := Iff.rfl
+    ViolatesGame G P ↔ classicalBound G < gameScore G P := by
+  rw [violatesGame_def G P]
 
 /-- Definitional unfolding of `StateViolatesGame`. -/
 theorem stateViolatesGame_def {X Y A B : Type*} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
@@ -997,7 +998,7 @@ theorem stateViolatesGame_def {X Y A B : Type*} [Fintype X] [Fintype Y] [Fintype
     StateViolatesGame G ρ =
       (∃ (hρ : CStarMatrix.IsDensityMatrix ρ)
         (M : X → QuantumObservable (Fin dA) A) (N : Y → QuantumObservable (Fin dB) B),
-        ViolatesGame G (quantumCorrelation ρ hρ M N)) := rfl
+        ViolatesGame G (quantumCorrelation ρ hρ M N)) := by rfl
 
 /-- For a density matrix `ρ`, `ρ - ρ * ρ` is positive semidefinite. -/
 theorem sub_mul_self_nonneg_of_isDensityMatrix {n : Type*} [Fintype n]
@@ -1116,33 +1117,51 @@ structure BellExpression (X Y A B : Type*) where
   bound : ℝ
 
 /-- Linear evaluation `∑ x y a b, c(x, y, a, b) * P(a, b | x, y)` of a Bell expression on `P`. -/
-def bellEval {X Y A B : Type*} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
+@[expose] def bellEval {X Y A B : Type*} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
     (I : BellExpression X Y A B) (P : Correlation X Y A B) : ℝ :=
   ∑ x : X, ∑ y : Y, ∑ a : A, ∑ b : B, I.coeff x y a b * P.prob x y a b
 
 /-- Definitional unfolding of `bellEval`. -/
 theorem bellEval_def {X Y A B : Type*} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
     (I : BellExpression X Y A B) (P : Correlation X Y A B) :
-    bellEval I P = ∑ x : X, ∑ y : Y, ∑ a : A, ∑ b : B, I.coeff x y a b * P.prob x y a b := rfl
+    bellEval I P = ∑ x : X, ∑ y : Y, ∑ a : A, ∑ b : B, I.coeff x y a b * P.prob x y a b := by rfl
 
 /-- A `BellExpression` is a valid *Bell inequality* when every LHV correlation satisfies
 `bellEval I P ≤ I.bound`. -/
-def IsBellInequality {X Y A B : Type*} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
+@[expose] def IsBellInequality {X Y A B : Type*} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
     (I : BellExpression X Y A B) : Prop :=
   ∀ P : Correlation X Y A B, IsLHVCorrelation P → bellEval I P ≤ I.bound
 
+/-- Unfolding characterization of `IsBellInequality`. -/
+theorem isBellInequality_iff {X Y A B : Type*} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
+    (I : BellExpression X Y A B) :
+    IsBellInequality I ↔
+      ∀ P : Correlation X Y A B, IsLHVCorrelation P → bellEval I P ≤ I.bound :=
+  by rfl
+
 /-- Canonical Bell expression induced by a 2-player non-local game `G` and its classical bound. -/
-noncomputable def NonLocalGame.toBellExpression {X Y A B : Type*} [Fintype X] [Fintype Y]
-    (G : NonLocalGame X Y A B) : BellExpression X Y A B where
+@[expose] noncomputable def NonLocalGame.toBellExpression {X Y A B : Type*} [Fintype X]
+    [Fintype Y] (G : NonLocalGame X Y A B) : BellExpression X Y A B where
   coeff x y a b := if G.win x y a b then G.pi x y else 0
   bound := classicalBound G
+
+/-- Coefficient of `G.toBellExpression`. -/
+@[simp] theorem NonLocalGame.toBellExpression_coeff {X Y A B : Type*} [Fintype X] [Fintype Y]
+    (G : NonLocalGame X Y A B) (x : X) (y : Y) (a : A) (b : B) :
+    G.toBellExpression.coeff x y a b = if G.win x y a b then G.pi x y else 0 := by rfl
+
+/-- Threshold bound of `G.toBellExpression`. -/
+@[simp] theorem NonLocalGame.toBellExpression_bound {X Y A B : Type*} [Fintype X] [Fintype Y]
+    (G : NonLocalGame X Y A B) :
+    G.toBellExpression.bound = classicalBound G := by rfl
 
 /-- Evaluating `G.toBellExpression` on `P` equals `gameScore G P`. -/
 theorem bellEval_toBellExpression {X Y A B : Type*} [Fintype X] [Fintype Y]
     [Fintype A] [Fintype B]
     (G : NonLocalGame X Y A B) (P : Correlation X Y A B) :
     bellEval G.toBellExpression P = gameScore G P := by
-  simp only [bellEval_def, NonLocalGame.toBellExpression, gameScore_def]
+  rw [bellEval_def G.toBellExpression P, gameScore_def G P]
+  simp only [NonLocalGame.toBellExpression]
   refine Finset.sum_congr rfl fun x _ ↦ Finset.sum_congr rfl fun y _ ↦ ?_
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun a _ ↦ ?_

@@ -1,5 +1,7 @@
 # Formalization of "More Efficient Stealth Address Protocol" (`arXiv:2504.06744`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This package contains a Lean 4 (`v4.36.0`) formalization of the mathematical definitions,
 lattice-cryptographic primitives, Kyber/ML-KEM foundations, and the **Efficient Curvy** hybrid
 stealth address protocol (Sections 3 and 4) from:
@@ -18,7 +20,7 @@ registry-scanning speedup (`1/256` for a 1-byte view tag) is formalized directly
 - **Title**: *More Efficient Stealth Address Protocol*
 - **Author(s)**: Marija Mikic, Mihajlo Srbakoski, Strahinja Praska
 - **Copyright**: Copyright © 2025 Marija Mikic, Mihajlo Srbakoski, Strahinja Praska (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.06744 (`arXiv:2504.06744`)
+- **Source**: https://arxiv.org/abs/2504.06744 (`arXiv:2504.06744v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

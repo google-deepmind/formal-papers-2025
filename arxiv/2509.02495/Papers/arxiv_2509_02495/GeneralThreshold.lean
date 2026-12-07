@@ -29,13 +29,13 @@ Formalizes Sections 4.6--4.7 of Krzysztof Mierzewski (`arXiv:2509.02495v1`).
   `exists_rat_representsSelection`, `representsSelection_threshold_set_eq_Ico`,
   `representsSelection_threshold_set_eq_Ico_one`, `counterexample_threshold_interval_odds_vs_prob`.
 ## Source correspondence
-Sections 4.6--4.7 (`main.tex:1310-1535`): `\label{IncreasingThresholds}`,
-Footnotes 17--19, `\label{QREP}`.
+Sections 4.6--4.7 (`main.tex:1310-1535`): Proposition 40--Observation 46,
+Footnotes 17--19.
 ## Formalization Notes
 In `arXiv:2509.02495v1` (`main.tex:1528-1534`), $[\alpha, \beta)$ bounds the odds $q / (1 - q)$,
 giving $[\alpha / (\alpha + 1), \beta / (\beta + 1))$, with no upper bound if all $\ell_\omega = 0$.
 -/
-@[expose] public section
+public section
 namespace Papers.arxiv_2509_02495
 open ProbabilityTheory
 open scoped BigOperators Matrix
@@ -66,6 +66,13 @@ def ThresholdChainConstraints (m n : ℕ) (hm : 1 ≤ m)
   (∀ j : Fin n, σ {Sum.inl ⟨m - 1, Nat.sub_lt hm Nat.zero_lt_one⟩, Sum.inr j} =
     {Sum.inl ⟨m - 1, Nat.sub_lt hm Nat.zero_lt_one⟩}) ∧
   σ ({Sum.inl ⟨0, hm⟩} ∪ Set.range Sum.inr) ≠ {Sum.inl ⟨0, hm⟩}
+lemma thresholdChainConstraints_iff {m n : ℕ} {hm : 1 ≤ m}
+    {σ : Set (Fin m ⊕ Fin n) → Set (Fin m ⊕ Fin n)} :
+    ThresholdChainConstraints m n hm σ ↔
+      (∀ (i : Fin m) (hi : i.1 + 1 < m), σ {Sum.inl i, Sum.inl ⟨i.1 + 1, hi⟩} = {Sum.inl i}) ∧
+      (∀ j : Fin n, σ {Sum.inl ⟨m - 1, Nat.sub_lt hm Nat.zero_lt_one⟩, Sum.inr j} =
+        {Sum.inl ⟨m - 1, Nat.sub_lt hm Nat.zero_lt_one⟩}) ∧
+      σ ({Sum.inl ⟨0, hm⟩} ∪ Set.range Sum.inr) ≠ {Sum.inl ⟨0, hm⟩} := Iff.rfl
 private lemma eventProb_inr {m n : ℕ} (μ : Fin m ⊕ Fin n → ℝ) : eventProb μ (Set.range Sum.inr) = ∑
     j : Fin n, μ (Sum.inr j) := by
   classical
@@ -121,13 +128,13 @@ private lemma regRep_of_pow_lt {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) {t : �
       rw [eventProb_inr]; simp [μ, w, div_eq_mul_inv], show w (Sum.inl ⟨0, hm⟩) = (n : ℝ) * k by
         dsimp [w, ε]; rw [div_mul_cancel₀ _ hgp.ne']; ring, ← mul_div_assoc,
       div_lt_div_iff_of_pos_right hZ] at heq; linarith
-/-- Observation `\ref{OBSTHRESHOLDREP}` (regular form, `main.tex:1328`). -/
+/-- Observation 41 (regular form, `main.tex:1328`). -/
 theorem exists_regularRepresentable_thresholdChainConstraints_iff {m n : ℕ} (hm : 1 ≤ m) (hn :
     1 ≤ n) {t : ℝ} (ht0 : 1 / 2 ≤ t) (ht1 : t < 1) : (∃ σ, IsRegularRepresentableSelection t σ ∧
       ThresholdChainConstraints m n hm σ) ↔ (t / (1 - t)) ^ m - (n : ℝ) * (t / (1 - t)) < 0 :=
   ⟨fun ⟨_, hr, hc⟩ ↦ pow_lt_of_rep hm hn ht0 ht1 hr.isRepresentableSelection hc,
     regRep_of_pow_lt hm hn ht0 ht1⟩
-/-- Observation `\ref{OBSTHRESHOLDREP}` (`main.tex:1328`). -/
+/-- Observation 41 (`main.tex:1328`). -/
 theorem exists_representable_thresholdChainConstraints_iff {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) {t :
     ℝ} (ht0 : 1 / 2 ≤ t) (ht1 : t < 1) : (∃ σ, IsRepresentableSelection t σ ∧
       ThresholdChainConstraints m n hm σ) ↔ (t / (1 - t)) ^ m - (n : ℝ) * (t / (1 - t)) < 0 :=
@@ -157,7 +164,7 @@ theorem dense_solutions_pow_sub_nat_mul_in_Ici_one : Set.Ici (1 : ℝ) ⊆ closu
   obtain ⟨p, ⟨hpy, hyp⟩, hpU⟩ := (nhds_basis_Ioo y).mem_iff.mp hU
   obtain ⟨m, n, x, _, _, hyx, hxp, hr⟩ := exists_pow_sub_nat_mul_eq_zero_btwn hy hyp
   exact ⟨x, hpU ⟨lt_trans hpy hyx, hxp⟩, le_trans hy hyx.le, m, n, hr⟩
-/-- Proposition `\ref{IncreasingThresholds}` (`main.tex:1316`). -/
+/-- Proposition 40 (`main.tex:1316`). -/
 theorem exists_regularRepresentable_not_representable_of_lt {t q : ℝ} (ht0 : 1 / 2 ≤ t) (htq : t <
     q) (hq1 : q < 1) : ∃ (N : ℕ) (σ : Set (Fin N) → Set (Fin N)), IsRegularRepresentableSelection t
     σ ∧ ¬ IsRepresentableSelection q σ := by
@@ -209,6 +216,9 @@ theorem exists_regularRepresentable_not_representable_of_lt {t q : ℝ} (ht0 : 1
 /-- Normalized $(1, k, k^2)$ distribution on `Fin 3` with $k = t / (1 - t)$ (`main.tex:1369`). -/
 noncomputable def threeStatePowerDist (t : ℝ) : Fin 3 → ℝ :=
   let k := t / (1 - t); let Z := 1 + k + k ^ 2; ![1 / Z, k / Z, k ^ 2 / Z]
+lemma threeStatePowerDist_def (t : ℝ) :
+    threeStatePowerDist t =
+      let k := t / (1 - t); let Z := 1 + k + k ^ 2; ![1 / Z, k / Z, k ^ 2 / Z] := by rfl
 theorem isRegularProbDist_threeStatePowerDist {t : ℝ} (ht0 : 1 / 2 ≤ t) (ht1 : t < 1) :
     IsRegularProbDist (threeStatePowerDist t) := by
   have hk : 0 < t / (1 - t) := lt_of_lt_of_le zero_lt_one (odds_ge_one ht0 ht1)
@@ -502,7 +512,7 @@ theorem satisfiesSelScott_iff_satisfiesScottT_one_one [Finite Ω] {σ : Set Ω �
     (by simp only [selDomStar_iff, selDomStrict_iff, selDomWeak_iff, hd])
   have hS := satisfiesSelScott_stableRevisionOp hμ; rw [satisfiesSelScott_iff] at hS ⊢
   exact fun m A B hb hall i ↦ (hst _ _).mpr (hS m A B hb (fun j ↦ (hst _ _).mp (hall j)) i)
-/-- Theorem `\ref{GENREPSEL}` (ratio form, `main.tex:1427`). -/
+/-- Theorem 4.5 (ratio form, `main.tex:1427`). -/
 theorem isRegularRepresentableSelection_div_iff [Fintype Ω] [Nonempty Ω] {p q : ℕ} (hq : 0 < q) (hqp
     : q ≤ p) (σ : Set Ω → Set Ω) : IsRegularRepresentableSelection ((p : ℝ) / (p + q)) σ ↔ SelS1 σ ∧
     SelS2 σ ∧ SelS3 σ ∧ SelS4 σ ∧ SatisfiesScottT σ p q := by
@@ -555,7 +565,7 @@ theorem satisfiesScottRat_iff_satisfiesScottT {t : ℚ} (ht0 : 1 / 2 ≤ t) (ht1
   rw [div_eq_div_iff (add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) (Nat.cast_pos.mpr hd)).ne'
     (add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) (Nat.cast_pos.mpr hq)).ne'] at heq_r
   exact_mod_cast (show ((t / (1 - t)).num.natAbs : ℝ) * q = p * (t / (1 - t)).den by linarith)
-/-- Theorem `\ref{GENREPSEL}` (`main.tex:1427`). -/
+/-- Theorem 4.5 (`main.tex:1427`). -/
 theorem isRegularRepresentableSelection_rat_iff [Fintype Ω] [Nonempty Ω] {t : ℚ} (ht0 : 1 / 2 ≤ t)
     (ht1 : t < 1) (σ : Set Ω → Set Ω) : IsRegularRepresentableSelection (t : ℝ) σ ↔ SelS1 σ ∧ SelS2
     σ ∧ SelS3 σ ∧ SelS4 σ ∧ SatisfiesScottRat t σ := by
@@ -581,7 +591,7 @@ private lemma representsSelection_iff_odds [Fintype Ω] {μ : Ω → ℝ} (hμ :
   refine ⟨hBA, hBne, fun ω hωB ↦ (ho ω _ (fun (h : ω ∈ A \ _) ↦ h.2 hωB)).mpr (hgt ω hωB), fun X
     hXB hXne ↦ ?_⟩; obtain ⟨ω, hωX, hle⟩ := hmin X hXB hXne
   exact ⟨ω, hωX, not_lt.mp ((ho ω _ (fun (h : ω ∈ A \ X) ↦ h.2 hωX)).not.mpr (not_lt.mpr hle))⟩
-/-- Proposition `\ref{QREP}` (measure-preserving form, `main.tex:1519-1525`). -/
+/-- Proposition 45 (measure-preserving form, `main.tex:1519-1525`). -/
 theorem exists_rat_representsSelection [Fintype Ω] {μ : Ω → ℝ} (hμ : IsProbDist μ) {t : ℝ} (ht0 : 1
     / 2 ≤ t) (ht1 : t < 1) {σ : Set Ω → Set Ω} (hrep : RepresentsSelection μ t σ) : ∃ q : ℚ, 1 / 2 ≤
     q ∧ q < 1 ∧ RepresentsSelection μ (q : ℝ) σ := by
@@ -607,13 +617,13 @@ theorem exists_rat_representsSelection [Fintype Ω] {μ : Ω → ℝ} (hμ : IsP
       fun hlt_k ↦ (lt_div_iff₀ hXpos).mp (lt_of_lt_of_le hrU (Finset.min'_le S _
         (Finset.mem_insert_of_mem (Finset.mem_image.mpr ⟨(ω, X), Finset.mem_filter.mpr
           ⟨Finset.mem_univ _, hωX, hXpos, hlt_k⟩, rfl⟩))))⟩
-/-- Proposition `\ref{QREP}` (`main.tex:1519`). -/
+/-- Proposition 45 (`main.tex:1519`). -/
 theorem exists_rat_isRepresentableSelection [Fintype Ω] {t : ℝ} (ht0 : 1 / 2 ≤ t) (ht1 : t < 1) {σ :
     Set Ω → Set Ω} (h : IsRepresentableSelection t σ) : ∃ q : ℚ, 1 / 2 ≤ q ∧ q < 1 ∧
       IsRepresentableSelection (q : ℝ) σ :=
   let ⟨μ, hμ, hr⟩ := h; let ⟨q, h0, h1, hq⟩ := exists_rat_representsSelection hμ ht0 ht1 hr
   ⟨q, h0, h1, μ, hμ, hq⟩
-/-- Proposition `\ref{QREP}` (regular form). -/
+/-- Proposition 45 (regular form). -/
 theorem exists_rat_isRegularRepresentableSelection [Fintype Ω] {t : ℝ} (ht0 : 1 / 2 ≤ t) (ht1 : t <
     1) {σ : Set Ω → Set Ω} (h : IsRegularRepresentableSelection t σ) : ∃ q : ℚ, 1 / 2 ≤ q ∧ q < 1 ∧
       IsRegularRepresentableSelection (q : ℝ) σ :=
@@ -634,12 +644,27 @@ noncomputable def maxDominatedMass [Fintype Ω] (μ : Ω → ℝ) (σ : Set Ω �
 /-- Lower odds bound $\alpha = \max_{\omega \in \Omega} (\mu(\omega) / r_\omega)$. -/
 noncomputable def lowerThresholdOdds [Fintype Ω] [Nonempty Ω] (μ : Ω → ℝ) (σ : Set Ω → Set Ω) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty fun ω : Ω ↦ μ ω / minUndominatedMass μ σ ω
+lemma lowerThresholdOdds_def [Fintype Ω] [Nonempty Ω] (μ : Ω → ℝ) (σ : Set Ω → Set Ω) :
+    lowerThresholdOdds μ σ =
+      Finset.univ.sup' Finset.univ_nonempty fun ω : Ω ↦ μ ω / minUndominatedMass μ σ ω := by rfl
 /-- Upper odds bound $\beta = \min\{\mu(\omega) / \ell_\omega \mid \ell_\omega > 0\}$. -/
 noncomputable def upperThresholdOdds [Fintype Ω] (μ : Ω → ℝ) (σ : Set Ω → Set Ω) : ℝ := by
   classical
   exact if h : (Finset.univ.filter fun ω ↦ 0 < maxDominatedMass μ σ ω).Nonempty then
     (Finset.univ.filter fun ω ↦ 0 < maxDominatedMass μ σ ω).inf' h
       (fun ω ↦ μ ω / maxDominatedMass μ σ ω) else 0
+lemma upperThresholdOdds_def [Fintype Ω] (μ : Ω → ℝ) (σ : Set Ω → Set Ω)
+    [DecidablePred fun ω : Ω ↦ 0 < maxDominatedMass μ σ ω] :
+    upperThresholdOdds μ σ =
+      if h : (Finset.univ.filter fun ω ↦ 0 < maxDominatedMass μ σ ω).Nonempty then
+        (Finset.univ.filter fun ω ↦ 0 < maxDominatedMass μ σ ω).inf' h
+          (fun ω ↦ μ ω / maxDominatedMass μ σ ω) else 0 := by
+  unfold upperThresholdOdds
+  have hfilt : @Finset.filter Ω (fun ω ↦ 0 < maxDominatedMass μ σ ω)
+      (Classical.decPred _) Finset.univ =
+      Finset.univ.filter fun ω ↦ 0 < maxDominatedMass μ σ ω := by
+    ext ω; simp
+  simp only [hfilt]
 private lemma lt_le_minUndom [Fintype Ω] (μ : Ω → ℝ) (σ : Set Ω → Set Ω) (ω : Ω) {c : ℝ} :
     (c < minUndominatedMass μ σ ω ↔ ∀ X, SelDomWeak σ X {ω} → c < eventProb μ X) ∧
       (c ≤ minUndominatedMass μ σ ω ↔ ∀ X, SelDomWeak σ X {ω} → c ≤ eventProb μ X) := by

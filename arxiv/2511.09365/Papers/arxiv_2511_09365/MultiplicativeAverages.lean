@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ben Green, Mehtaab Sawhney, "Bounds for
-   monochromatic solutions to $\{x+y,xy\}$", arXiv:2511.09365, https://arxiv.org/abs/2511.09365v1.
+   monochromatic solutions to $\{x+y,xy\}$", arXiv:2511.09365, https://arxiv.org/abs/2511.09365v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Positivity
 # Dilation, Elliott's Inequality, and Iterated Logarithmic Averages
 
 This module develops multiplicative averaging tools from Appendix A of Green and Sawhney
-(`arXiv:2511.09365v1`), establishing:
+(`arXiv:2511.09365v2`), establishing:
 - logarithmic dilation invariance (`logAvg_dilate`);
 - the logarithmic Elliott inequality (`elliot_logAvg`) together with a
   self-contained proof of the second-moment prime orthogonality estimate;
@@ -37,7 +37,7 @@ This module develops multiplicative averaging tools from Appendix A of Green and
 
 ## Source correspondence
 
-`sums-products-main.tex` (`arXiv:2511.09365v1`), Appendix A:
+`sums-products-main.tex` (`arXiv:2511.09365v2`), Appendix A:
 * `\label{lem:dilate}`: `logAvg_dilate`, `logAvg_dilate_mul`.
 * `\label{lem:Elliot}`: `elliot_logAvg`, `elliot_logAvg_fin`.
 

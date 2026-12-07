@@ -39,7 +39,7 @@ expansion of `F ⋆ G`, and formal refutations of the compiled `(2, 2)` source d
 ## Source correspondence
 
 - `MHopfalgebra-26Aug26.tex` (`arXiv:2508.18658v1`):
-  - Section 2.5, Example 2.21 (`\label{examproduct3}`, lines 1530–1666):
+  - Section 2.5, Example 2.21 (lines 1530–1666):
     `example_forestMatrix_leafΩ_mul_leafX_relAt` and `example_shuffleMatrices_two_two_*`.
   - Section 2.5, Example 2.23 (lines 1726–1740): `example_dualMul_leafΩ_mul_leafX_graft_leafΩ` and
     `example_dualMul_two_two_erratum_ne`.
@@ -48,12 +48,12 @@ expansion of `F ⋆ G`, and formal refutations of the compiled `(2, 2)` source d
 
 All compiled source discrepancies below refer to `MHopfalgebra-26Aug26.tex` (`arXiv:2508.18658v1`):
 
-1. Example 2.21 (`\label{examproduct3}`, lines 1534–1537): prints row `1` of
+1. Example 2.21 (lines 1534–1537): prints row `1` of
    $M(\bullet_\alpha \bullet_x)$ as `(\alpha, =, h)` instead of `(\alpha, =, r)`.
-2. Example 2.21 (`\label{examproduct3}`, lines 1593–1621): $\mathcal{FM}_{(2413)}(A, B)$ omits the
+2. Example 2.21 (lines 1593–1621): $\mathcal{FM}_{(2413)}(A, B)$ omits the
    fifth matrix (representing $B_\beta^+(\bullet_\alpha B_\gamma^+(\bullet_x))$) and mislabels the
    second and third trees at lines 1618–1619.
-3. Example 2.21 (`\label{examproduct3}`, line 1622): prints `\mathcal{FM}_{()}(A, B)` as an
+3. Example 2.21 (line 1622): prints `\mathcal{FM}_{()}(A, B)` as an
    empty-subscript typo for $\sigma = (3412)$.
 4. Example 2.23 (lines 1726–1740): prints a `17`-term sum (also omitting `+` between lines
    1728–1729), missing $B_\beta^+(\bullet_\alpha \bullet_\gamma) \bullet_x$ from the true

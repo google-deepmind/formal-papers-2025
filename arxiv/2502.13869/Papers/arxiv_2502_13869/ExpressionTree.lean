@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sakshi Naik, Lorenz Biegler, Russell Bent,
    Robert Parker, "Variable aggregation for nonlinear optimization problems",
-   arXiv:2502.13869 (v2), https://arxiv.org/abs/2502.13869. Original paper copyright (c) 2026 the
+   arXiv:2502.13869 (v3), https://arxiv.org/abs/2502.13869. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes under standard Lean axioms the algebraic expression tree model, linear-time
 structural variable detection subroutines, symbolic variable substitution, and explicit linear
-defining expressions from Section 2.2 of `arXiv:2502.13869v2` ("Variable aggregation for nonlinear
+defining expressions from Section 2.2 of `arXiv:2502.13869v3` ("Variable aggregation for nonlinear
 optimization problems"):
 
 1. **Algebraic expression trees (`AlgExpr R X`)**: scalar expression ASTs built from constants,

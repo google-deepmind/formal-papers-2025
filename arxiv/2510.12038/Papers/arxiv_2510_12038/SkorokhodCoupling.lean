@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-Pierre Fouque, Tomoyuki Ichiba, Ka Lok
-   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v1),
+   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v2),
    https://arxiv.org/abs/2510.12038. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ counts, chiralities, and telegraph positions.
 
 ## Source correspondence
 
-Formalizes the weak-convergence proofs in Section 4 of `arXiv:2510.12038v1`:
+Formalizes the weak-convergence proofs in Section 4 of `arXiv:2510.12038v2`:
 * Section 4, Lemma (`\label{lemma: classical_scaling_limit}`, `\label{cvgD1}`, `\label{cvgD2}`,
   `\label{cvgD3}`, `Section4.tex`, lines 7–34): `tendstoInDistribution_rescaledSumPath`,
   `tendstoInDistribution_rescaledDirPath`, `tendstoInDistribution_rescaledPosPath`.

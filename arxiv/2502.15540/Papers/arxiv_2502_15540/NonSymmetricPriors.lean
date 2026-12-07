@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milad Sefidgaran, Abdellatif Zaidi, Piotr
    Krasnowski, "Generalization Guarantees for Representation Learning via Data-Dependent
-   Gaussian Mixture Priors", arXiv:2502.15540 (v1), https://arxiv.org/abs/2502.15540. Original
+   Gaussian Mixture Priors", arXiv:2502.15540 (v2), https://arxiv.org/abs/2502.15540. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -43,9 +43,9 @@ privacy or partial symmetry under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2502.15540v1`, Appendix D.1: strongly symmetric priors,
+* `arXiv:2502.15540v2`, Appendix D.1: strongly symmetric priors,
   Definition 3, and Proposition 1.
-* `arXiv:2502.15540v1`, Appendix G.3:
+* `arXiv:2502.15540v2`, Appendix G.3:
   Definition 5 and max-information proof of Proposition 1.
 
 ## Formalization Notes

@@ -42,7 +42,7 @@ assumptions.
   `one_div_dogtContractionRate_dogtMaxStepsize_le`, `rem_iter_complexity_dogt_explicit`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_21431
 
@@ -694,7 +694,7 @@ end SupportingLemmas
 section LyapunovWeights
 
 /-- Lyapunov weight `c₀ = 1 / (128 * n)` on the squared iterate difference `‖Z_k - Z_{k-1}‖ ^ 2`. -/
-noncomputable def lyapC0 (ι : Type*) [Fintype ι] : ℝ :=
+@[expose] noncomputable def lyapC0 (ι : Type*) [Fintype ι] : ℝ :=
   1 / (128 * (Fintype.card ι : ℝ))
 
 /-- Definitional expansion of `lyapC0`. -/
@@ -708,7 +708,7 @@ theorem lyapC0_pos {ι : Type*} [Fintype ι] [Nonempty ι] : 0 < lyapC0 ι := by
 
 /-- Repaired Lyapunov weight `c₁ = (16 * γ * L ^ 2 / μ + 1) / (n * (1 - spectralGapSq W))` on the
 squared consensus error. -/
-noncomputable def lyapC1 (ι : Type*) [Fintype ι] [DecidableEq ι]
+@[expose] noncomputable def lyapC1 (ι : Type*) [Fintype ι] [DecidableEq ι]
     (W : Matrix ι ι ℝ) (μ L γ : ℝ) : ℝ :=
   (16 * γ * L ^ 2 / μ + 1) / ((Fintype.card ι : ℝ) * (1 - spectralGapSq W))
 
@@ -729,7 +729,7 @@ theorem lyapC1_pos {ι : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι] {W :
 /-- Repaired Lyapunov weight
 `c₂ = 32 * γ ^ 2 * spectralGapSq W * (20 * γ * L ^ 2 / μ + 2) / (n * (1 - spectralGapSq W) ^ 3)`
 on the squared gradient-tracking error. -/
-noncomputable def lyapC2 (ι : Type*) [Fintype ι] [DecidableEq ι]
+@[expose] noncomputable def lyapC2 (ι : Type*) [Fintype ι] [DecidableEq ι]
     (W : Matrix ι ι ℝ) (μ L γ : ℝ) : ℝ :=
   32 * γ ^ 2 * spectralGapSq W * (20 * γ * L ^ 2 / μ + 2) /
     ((Fintype.card ι : ℝ) * (1 - spectralGapSq W) ^ 3)
@@ -754,7 +754,7 @@ theorem lyapC2_nonneg {ι : Type*} [Fintype ι] [DecidableEq ι] {W : Matrix ι 
 variable {ι : Type*} [Fintype ι]
 
 /-- Linear contraction rate `min (3 * γ * μ / 4) ((1 - spectralGapSq W) / 8)` of DOGT. -/
-noncomputable def dogtContractionRate [DecidableEq ι] (W : Matrix ι ι ℝ) (μ γ : ℝ) : ℝ :=
+@[expose] noncomputable def dogtContractionRate [DecidableEq ι] (W : Matrix ι ι ℝ) (μ γ : ℝ) : ℝ :=
   min (3 * γ * μ / 4) ((1 - spectralGapSq W) / 8)
 
 /-- Definitional expansion of `dogtContractionRate`. -/
@@ -774,7 +774,7 @@ theorem dogtContractionRate_le_one_div_eight [DecidableEq ι] (W : Matrix ι ι 
 
 /-- Repaired step-size admissibility condition guaranteeing linear contraction of `dogtLyapunov`,
 combining the smoothness, consensus-gap, and condition-number coupled mixing bounds. -/
-def IsValidDOGTStepsize [DecidableEq ι] (W : Matrix ι ι ℝ) (μ L γ : ℝ) : Prop :=
+@[expose] def IsValidDOGTStepsize [DecidableEq ι] (W : Matrix ι ι ℝ) (μ L γ : ℝ) : Prop :=
   0 < γ ∧
     γ * L ≤ 1 / 64 ∧
     γ * L * Real.sqrt (spectralGapSq W) ≤ (1 - spectralGapSq W) ^ 2 / 144 ∧
@@ -806,6 +806,7 @@ variable [NormedAddCommGroup E₂] [InnerProductSpace ℝ E₂]
 
 /-- Repaired DOGT Lyapunov potential combining the optimality gap, iterate gap, consensus error,
 and gradient-tracking error. -/
+@[expose]
 noncomputable def dogtLyapunov (W : Matrix ι ι ℝ) (gx : ι → E₁ → E₂ → E₁) (gy : ι → E₁ → E₂ → E₂)
     (μ L γ : ℝ) (z0 : PiLp 2 fun _ : ι ↦ JointSpace E₁ E₂)
     (zStar : JointSpace E₁ E₂) (k : ℕ) : ℝ :=
@@ -1263,7 +1264,7 @@ theorem one_div_dogtContractionRate_le {W : Matrix ι ι ℝ} {μ γ : ℝ}
 /-- Explicit maximal admissible DOGT step size achieving `IsValidDOGTStepsize W μ L γ` for any
 balanced consensus matrix with `spectralGapSq W < 1`, handling `spectralGapSq W = 0` without
 zero division. -/
-noncomputable def dogtMaxStepsize (W : Matrix ι ι ℝ) (μ L : ℝ) : ℝ :=
+@[expose] noncomputable def dogtMaxStepsize (W : Matrix ι ι ℝ) (μ L : ℝ) : ℝ :=
   if spectralGapSq W = 0 then
     1 / (64 * L)
   else

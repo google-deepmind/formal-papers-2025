@@ -1,10 +1,12 @@
 # Formalization of *An Alternate Method for Finding Particular Solutions of Nonhomogeneous Differential Equations*
 
-This directory contains a Lean 4 formalization of Ashot Djrbashian and Milena Safaryan, *An Alternate Method for Finding Particular Solutions of Nonhomegeneous Differential Equations* (`arXiv:2503.07616v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This directory contains a Lean 4 formalization of Ashot Djrbashian and Milena Safaryan, *An Alternate Method for Finding Particular Solutions of Nonhomegeneous Differential Equations* (`arXiv:2503.07616v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-During formalization of Ashot Djrbashian and Milena Safaryan, *An Alternate Method for Finding Particular Solutions of Nonhomegeneous Differential Equations* (`arXiv:2503.07616v1`, `Nonhomogeneous_equations.tex`), the following three algebraic and sign discrepancies were identified in Section 3 and resolved with verified formulations and compiling counterexamples in [`VariableCoefficients.lean`](Papers/arxiv_2503_07616/VariableCoefficients.lean):
+During formalization of Ashot Djrbashian and Milena Safaryan, *An Alternate Method for Finding Particular Solutions of Nonhomegeneous Differential Equations* (`arXiv:2503.07616v2`, `Nonhomogeneous_equations.tex`), the following three algebraic and sign discrepancies were identified in Section 3 and resolved with verified formulations and compiling counterexamples in [`VariableCoefficients.lean`](Papers/arxiv_2503_07616/VariableCoefficients.lean):
 
 1. **Section 3, Example 1 — Intermediate antiderivative prefactor (`Nonhomogeneous_equations.tex`, line 106)**:
    - **Preprint statement**: For $y'' + 5y' + 6y = e^t \cos t$ with roots $r_1 = -2, r_2 = -3$, the intermediate integral is written as
@@ -31,7 +33,7 @@ During formalization of Ashot Djrbashian and Milena Safaryan, *An Alternate Meth
 - **Title**: *An Alternate Method for Finding Particular Solutions of Nonhomegeneous Differential Equations*
 - **Author(s)**: Ashot Djrbashian, Milena Safaryan
 - **Copyright**: Copyright © 2025 Ashot Djrbashian, Milena Safaryan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.07616 (`arXiv:2503.07616v1`); arXiv math.GM (2025)
+- **Source**: https://arxiv.org/abs/2503.07616 (`arXiv:2503.07616v2`); arXiv math.GM (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -53,4 +55,4 @@ All declarations live inside `namespace Papers.arxiv_2503_07616` and are re-expo
 - [`Papers/arxiv_2503_07616/VariableCoefficients.lean`](Papers/arxiv_2503_07616/VariableCoefficients.lean) (Section 3, Example 5, equation `(12)`, and formalization notes counterexamples):
   - Defines the variable-coefficient operator `varShiftOp a n` representing $D + a x^n I$ for $x > 0$ and $n \in \mathbb{R}$, proves the exact product expansion of $(D + a x^n I)(D + b x^m I)$ (`varShiftOp_comp`), establishes the symmetric factorization $(D + a x^n I)(D - a x^n I) = D^2 - (a n x^{n-1} + a^2 x^{2n}) I$ (`varShiftOp_symm_comp`), and proves that the sequential integrating-factor formula (`varSecondOrderParticular`, `varSecondOrderParticular_solves`) solves $(D + a x^n I)(D - a x^n I) y = q(x)$ on $(0, \infty)$ for all $n \neq -1$.
   - Provides compiling counterexamples (`erratum_example1_antideriv_ne`, `erratum_example3_factorization_ne`, `erratum_example5_factorization_ne`) documenting the algebraic and sign discrepancies detailed in `## Formalization Notes`.
-- `## Formalization Notes`: records the three statement discrepancies identified in `Nonhomogeneous_equations.tex` (`arXiv:2503.07616v1`).
+- `## Formalization Notes`: records the three statement discrepancies identified in `Nonhomogeneous_equations.tex` (`arXiv:2503.07616v2`).

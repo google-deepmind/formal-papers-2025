@@ -9,6 +9,7 @@ module
    original authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2501_18236.AuxiliaryResults
 public import Papers.arxiv_2501_18236.SystemModel
 
 import PaperLib.InformationTheory.Renyi.DataProcessing
@@ -30,26 +31,22 @@ reliability set.
 
 ## Source correspondence
 
-In `arXiv:2501.18236`:
-- `sections/4-Main_Results.tex:231, 263-268` (`\eqref{eq. def. typical set reliability}` and
-  Lemma `lem. bound for error two`): `printedUpperTypicalSet`, `printedErrorTwoProb`, and
-  `exists_counterexample_printed_upper_typical_error_two`, refuting the printed upper-tail
-  sign `i[x^n; y^n] / n ≤ I[X; Y] + ε` on a noiseless two-stream binary `RISWiretapChannel`.
-- `sections/4-Main_Results.tex:204-216, 229-255, 274-279` (`\eqref{eq. new average decoding error}`,
-  `\eqref{eq. error relation}`, `\eqref{eq. P_epsilon1}`, `\eqref{eq. P_epsilon2}`,
-  `\eqref{eq. union bound}`): `reliabilityTypicalSet`, `reliabilityAtypicalSet`,
-  `reliabilityTypicalSlice`, `reliabilityAtypicalSlice`, `jointTypicalPairDecoder`,
-  `measurable_jointTypicalPairDecoder`, `jointTypicalWiretapCode`,
-  `avgDecodingError_jointTypical_le_pairDecodingError`, `errorOneProb`, `errorTwoProb`,
-  `pairDecodingError_le_avg_errorOne_add_errorTwo`, and random-codebook measurability and
-  integrability lemmas.
-- `sections/4-Main_Results.tex:256-261` and `sections/8-Appendix.tex:134-154`
-  (Lemma `lem. bound for error one`): `errorOne_expect_le_exp` and `exists_errorOne_exp_bound`.
-- `sections/4-Main_Results.tex:263-268` and `sections/8-Appendix.tex:156-174`
-  (Lemma `lem. bound for error two`): `errorTwo_expect_le_mul_exp`, `errorTwo_expect_le_exp`,
-  and `exists_errorTwo_exp_bound`.
-- `sections/4-Main_Results.tex:219-225, 271-300` (Lemma
-  `Bound for Expectation of Average Decoding Error` and `\eqref{eq. reliability result}`):
+In `arXiv:2501.18236v1`:
+- `sections/4-Main_Results.tex:231, 263-268` (Eq. (44) and Lemma 6): `printedUpperTypicalSet`,
+  `printedErrorTwoProb`, and `exists_counterexample_printed_upper_typical_error_two`, refuting the
+  printed upper-tail sign `i[x^n; y^n] / n ≤ I[X; Y] + ε` on a noiseless two-stream binary
+  `RISWiretapChannel`.
+- `sections/4-Main_Results.tex:204-216, 229-255, 274-279` (Eqs. (41)–(42), (48)–(49), and (52)):
+  `reliabilityTypicalSet`, `reliabilityAtypicalSet`, `reliabilityTypicalSlice`,
+  `reliabilityAtypicalSlice`, `jointTypicalPairDecoder`, `measurable_jointTypicalPairDecoder`,
+  `jointTypicalWiretapCode`, `avgDecodingError_jointTypical_le_pairDecodingError`, `errorOneProb`,
+  `errorTwoProb`, `pairDecodingError_le_avg_errorOne_add_errorTwo`, and random-codebook
+  measurability and integrability lemmas.
+- `sections/4-Main_Results.tex:256-261` and `sections/8-Appendix.tex:134-154` (Lemma 5):
+  `errorOne_expect_le_exp` and `exists_errorOne_exp_bound`.
+- `sections/4-Main_Results.tex:263-268` and `sections/8-Appendix.tex:156-174` (Lemma 6):
+  `errorTwo_expect_le_mul_exp`, `errorTwo_expect_le_exp`, and `exists_errorTwo_exp_bound`.
+- `sections/4-Main_Results.tex:219-225, 271-300` (Lemma 4 and Eq. (61)):
   `expect_pairDecodingError_eventually_le_exp`, `pairDecodingError_markov_step`,
   `avgDecodingError_markov_tail`, `ris_expect_pairDecodingError_eventually_le_exp`, and
   `ris_avgDecodingError_markov_tail`.
@@ -1326,7 +1323,7 @@ theorem ris_expect_pairDecodingError_eventually_le_exp [MeasurableSpace.Countabl
         ∫ C, pairDecodingError (T.bobKernel θ) (codebookEnc C)
           (jointTypicalPairDecoder (T.bobKernel θ) Q_X n ε (codebookEnc C))
           ∂randomCodebookMeasure Q_X n L L₁ ≤ Real.exp (-(n : ℝ) * Γ) :=
-  expect_pairDecodingError_eventually_le_exp hMGF hR₁
+  expect_pairDecodingError_eventually_le_exp (κ := T.bobKernel θ) hMGF hR₁
 
 /-- Specialization of `avgDecodingError_markov_tail` to Bob's two-stream transition kernel
 `T.bobKernel θ` of an `RISWiretapChannel`. -/
@@ -1347,7 +1344,7 @@ theorem ris_avgDecodingError_markov_tail [MeasurableSpace.CountablyGenerated Y]
             {C | Real.exp (-(n : ℝ) * γ₁) ≤ avgDecodingError (T.bobKernel θ)
               (jointTypicalWiretapCode (T.bobKernel θ) Q_X n ε (codebookEnc C))} ≤
             Real.exp (-(n : ℝ) * γ₂) :=
-  avgDecodingError_markov_tail hMGF hR₁
+  avgDecodingError_markov_tail (κ := T.bobKernel θ) hMGF hR₁
 
 end RISReliability
 

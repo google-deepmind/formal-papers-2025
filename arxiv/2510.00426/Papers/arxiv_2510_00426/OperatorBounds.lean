@@ -3,16 +3,17 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jingliang Du, Hua Wang, "Homogeneous
    fractional integral operators on weighted Lebesgue, Morrey and Campanato spaces",
-   arXiv:2510.00426, https://arxiv.org/abs/2510.00426. Original paper copyright (c) 2025 the
+   arXiv:2510.00426v1, https://arxiv.org/abs/2510.00426. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2510_00426.KernelLemmas
+public import Papers.arxiv_2510_00426.Defs
 
 import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
+import Papers.arxiv_2510_00426.KernelLemmas
 import TauCeti.MeasureTheory.Integral.MinkowskiIntegral
 
 /-!
@@ -43,7 +44,7 @@ $\widetilde{T}_{\Omega,\alpha}$ and $T_{\Omega,\alpha}$ on $\mathbb{R}^n$.
 
 ## Source correspondence
 
-* `Yang2.tex`, Sections 4–5 (`\label{doub}`,
+* `Yang2.tex`, Sections 4–5 (`Yang2.tex:459`, Eq. (4.2),
   local/tail decomposition on $4\mathcal{B}$ and $(4\mathcal{B})^\complement$).
 
 ## Formalization Notes

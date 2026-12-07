@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jinghui Chen, Edward Furman, X. Sheldon
    Lin, "Static marginal expected shortfall: Systemic risk measurement under dependence
-   uncertainty", arXiv:2504.19953 (v1), https://arxiv.org/abs/2504.19953. Original paper
+   uncertainty", arXiv:2504.19953 (v2), https://arxiv.org/abs/2504.19953. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.Probability.Distributions.Gaussian.Quantile
 
 Formalization of the analytical worked examples from Chen, Furman, and Lin,
 *Static marginal expected shortfall: Systemic risk measurement under dependence uncertainty*
-(`arXiv:2504.19953v1`), strictly under standard Lean axioms.
+(`arXiv:2504.19953v2`), strictly under standard Lean axioms.
 
 ## Main declarations
 
@@ -64,7 +64,7 @@ Formalization of the analytical worked examples from Chen, Furman, and Lin,
 
 * Section 2.3 (Examples 2.2 and 2.3), Section 3.1 (Example `\label{two normal example}`),
   Section 3.3 (Example `\label{exponential example}`), and Section 4 (Example
-  `\label{unif example}`) of `MES_under_dependence_uncertainty_v4.tex` (`arXiv:2504.19953v1`).
+  `\label{unif example}`) of `MES_under_dependence_uncertainty_v4.tex` (`arXiv:2504.19953v2`).
 -/
 
 @[expose] public section

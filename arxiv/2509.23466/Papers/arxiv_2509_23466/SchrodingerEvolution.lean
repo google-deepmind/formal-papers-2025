@@ -21,7 +21,7 @@ import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
 
 This module proves that the explicit oscillatory integral kernel `ouSchrodingerKernel φ`
 solves the Ornstein–Uhlenbeck Schrödinger Cauchy problem $\partial_t f - i \mathscr{L} f = 0$ on
-$\mathbb{R}^m \times J$ (`\label{P:OUim}`) and establishes locally uniform space-time bounds for
+$\mathbb{R}^m \times J$ (Proposition 1.1) and establishes locally uniform space-time bounds for
 $\mathscr{L}(f(\cdot, t))$ on compact subintervals of $J^+$, from Sections 1 and 2 of Nicola
 Garofalo, *Dispersive equations with invariant measures* (`arXiv:2509.23466v1`), under standard
 Lean axioms.
@@ -36,7 +36,7 @@ Lean axioms.
 ## Source correspondence
 
 - `Schrodinger_OU.tex`, Sections 1 and 2, lines 490–509 and
-  655–709 (`\label{P:OUim}`, `\eqref{OUim}`).
+  655–709 (Proposition 1.1, Eq. (1.23)).
 -/
 
 public section

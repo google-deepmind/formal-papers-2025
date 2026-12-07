@@ -56,12 +56,12 @@ upper-tail, lower-tail, and two-sided median deviation bounds under standard Lea
 
 - `arXiv:2512.00703`, §2.1, Definition 2.1: `IsIrreversibleMetric`, `IsReversibleMetric`,
   `forwardBall`, `backwardBall`.
-- `arXiv:2512.00703`, §3, eqs. `\label{confun}`, `\label{exp}`:
+- `arXiv:2512.00703`, §3, eqs. (3.1)–(3.3):
   `IsIrreversibleMetricMeasureSpace`, `forwardThickening`, `backwardThickening`,
   `concentrationFunction`, `concentrationFunction_le_half`,
   `tendsto_concentrationFunction_atTop`, `HasNormalConcentrationWith`, `HasNormalConcentration`,
   `HasExponentialConcentrationWith`, `HasExponentialConcentration`.
-- `arXiv:2512.00703`, §3, Definition 3.1 and eqs. `\label{mf1}`, `\label{mf3}`:
+- `arXiv:2512.00703`, §3, Definition 3.1 and eqs. (3.4)–(3.6):
   `IsIrrevLipschitz`, `irrevLipSet`, `IsMedian`, `exists_isMedian`,
   `measureReal_ge_median_add_le`, `measureReal_le_median_sub_le`,
   `measureReal_abs_sub_median_ge_le`.

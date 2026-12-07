@@ -14,7 +14,6 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
-public import Mathlib.Analysis.Normed.Operator.Banach
 public import Mathlib.Geometry.Manifold.Instances.Sphere
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
@@ -22,6 +21,7 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.Normed.Operator.Banach
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.Riemannian.Sphere.Basic
 
@@ -71,23 +71,19 @@ Banach manifold `Y` (with zero finite-dimensionality assumptions).
 
 ## Source correspondence
 
-Anchored to `contentMain.tex`
-(Section `\label{sec:CovDerivEmbedded}`, lines 466–567, `arXiv:2507.13836v1`):
-- Equation `\eqref{eq:CovectorTransportProjection}`: `embeddedCovectorBackTransport`,
-  `embeddedCovectorBackTransport_apply`.
-- Equation `\eqref{eq:EmbeddedQPrimal}` and tangential-connection remark (lines 485–498):
+Anchored to `contentMain.tex` (Section 5, lines 466–567, `arXiv:2507.13836v1`):
+- Equation (5.1): `embeddedCovectorBackTransport`, `embeddedCovectorBackTransport_apply`.
+- Equation (5.2) and tangential-connection Remark 5.1 (lines 485–498):
   `embedded_primalConnection_eq`.
-- Equation `\eqref{eq:Qstarembedded}`: `embedded_dualConnection_eq`,
-  `embedded_dualConnection_extension_indep`.
-- Equations `\eqref{eq:connorth}`, `\eqref{eq:Lagrange}` (restoring the minor TeX notation `= 0`
-  and `v ∈ H` in the unnumbered display on line 536): `lagrangeMultiplier`,
-  `lagrangeMultiplier_spec`, `lagrangeMultiplier_unique`, `restrictCovector_eq_zero_iff_lagrange`,
+- Equation (5.3): `embedded_dualConnection_eq`, `embedded_dualConnection_extension_indep`.
+- Equations (5.4)–(5.5) (restoring the minor TeX notation `= 0` and `v ∈ H` in the unnumbered
+  display on line 536): `lagrangeMultiplier`, `lagrangeMultiplier_spec`,
+  `lagrangeMultiplier_unique`, `restrictCovector_eq_zero_iff_lagrange`,
   `lagrangeMultiplier_sub_starProjection_add`.
-- Equation `\eqref{eq:Qstarconstrained}`: `mdifferentiableAt_submersedFiber_starProjection`,
+- Equation (5.6): `mdifferentiableAt_submersedFiber_starProjection`,
   `mdifferentiableAt_lagrangeMultiplier`, `lagrangeMultiplier_deriv_eq_projection_deriv`,
   `submersed_dualConnection_eq_lagrange`, `submersed_dualConnection_eq_lagrange_hilbert`.
-- Equation `\eqref{eq:QstarconstrainedOpt}`:
-  `constrainedOpt_dualConnection_eq_lagrangianHessian`,
+- Equation (5.7) (Remark 5.2): `constrainedOpt_dualConnection_eq_lagrangianHessian`,
   `constrainedOpt_dualConnection_eq_lagrangianHessian_hilbert`.
 
 ## Formalization Notes
@@ -95,7 +91,7 @@ Anchored to `contentMain.tex`
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Manifold InnerProductSpace RealInnerProductSpace Topology
 open ContinuousLinearMap Filter TopologicalSpace
@@ -127,34 +123,34 @@ noncomputable def embeddedCovectorBackTransport (E : Y → Submodule ℝ H) [∀
   (embeddedFwdTransport E y η).precomp ℝ
 
 lemma embeddedBackTransport_def (E : Y → Submodule ℝ H) [∀ y, CompleteSpace (E y)] (y η : Y) :
-    embeddedBackTransport E y η = (E y).orthogonalProjectionOnto.comp (E η).subtypeL :=
+    embeddedBackTransport E y η = (E y).orthogonalProjectionOnto.comp (E η).subtypeL := by
   rfl
 
 lemma embeddedFwdTransport_def (E : Y → Submodule ℝ H) [∀ y, CompleteSpace (E y)] (y η : Y) :
-    embeddedFwdTransport E y η = (E η).orthogonalProjectionOnto.comp (E y).subtypeL :=
+    embeddedFwdTransport E y η = (E η).orthogonalProjectionOnto.comp (E y).subtypeL := by
   rfl
 
 lemma embeddedCovectorBackTransport_def (E : Y → Submodule ℝ H) [∀ y, CompleteSpace (E y)]
     (y η : Y) :
-    embeddedCovectorBackTransport E y η = (embeddedFwdTransport E y η).precomp ℝ :=
+    embeddedCovectorBackTransport E y η = (embeddedFwdTransport E y η).precomp ℝ := by
   rfl
 
 @[simp, grind =]
 lemma embeddedBackTransport_apply (E : Y → Submodule ℝ H) [∀ y, CompleteSpace (E y)]
     (y η : Y) (v : E η) :
-    embeddedBackTransport E y η v = (E y).orthogonalProjectionOnto (v : H) :=
+    embeddedBackTransport E y η v = (E y).orthogonalProjectionOnto (v : H) := by
   rfl
 
 @[simp, grind =]
 lemma embeddedFwdTransport_apply (E : Y → Submodule ℝ H) [∀ y, CompleteSpace (E y)]
     (y η : Y) (u : E y) :
-    embeddedFwdTransport E y η u = (E η).orthogonalProjectionOnto (u : H) :=
+    embeddedFwdTransport E y η u = (E η).orthogonalProjectionOnto (u : H) := by
   rfl
 
 @[simp, grind =]
 lemma embeddedCovectorBackTransport_apply (E : Y → Submodule ℝ H) [∀ y, CompleteSpace (E y)]
     (y η : Y) (l : StrongDual ℝ (E η)) :
-    embeddedCovectorBackTransport E y η l = l.comp (embeddedFwdTransport E y η) :=
+    embeddedCovectorBackTransport E y η l = l.comp (embeddedFwdTransport E y η) := by
   rfl
 
 @[simp, grind =]
@@ -178,7 +174,7 @@ lemma embeddedCovectorBackTransport_self (E : Y → Submodule ℝ H) [∀ y, Com
 
 lemma embeddedBackTransport_eq_fwdTransport_swap (E : Y → Submodule ℝ H)
     [∀ y, CompleteSpace (E y)] (y η : Y) :
-    embeddedBackTransport E y η = embeddedFwdTransport E η y :=
+    embeddedBackTransport E y η = embeddedFwdTransport E η y := by
   rfl
 
 /-- The forward and backward orthogonal-projection vector transports are Hilbert-space adjoints:
@@ -348,13 +344,13 @@ noncomputable def embeddedBackTransportEquiv (E : Y → Submodule ℝ H) [∀ y,
 @[simp, grind =]
 lemma embeddedFwdTransportEquiv_apply (E : Y → Submodule ℝ H) [∀ y, CompleteSpace (E y)]
     {y η : Y} (h : ‖(E η).starProjection - (E y).starProjection‖ < 1) (u : E y) :
-    embeddedFwdTransportEquiv E h u = embeddedFwdTransport E y η u :=
+    embeddedFwdTransportEquiv E h u = embeddedFwdTransport E y η u := by
   rfl
 
 @[simp, grind =]
 lemma embeddedBackTransportEquiv_apply (E : Y → Submodule ℝ H) [∀ y, CompleteSpace (E y)]
     {y η : Y} (h : ‖(E η).starProjection - (E y).starProjection‖ < 1) (v : E η) :
-    embeddedBackTransportEquiv E h v = embeddedBackTransport E y η v :=
+    embeddedBackTransportEquiv E h v = embeddedBackTransport E y η v := by
   rfl
 
 end TransportsBasic
@@ -372,13 +368,13 @@ noncomputable def restrictCovector (E : Y → Submodule ℝ H) (lH : Y → Stron
   (lH η).comp (E η).subtypeL
 
 lemma restrictCovector_def (E : Y → Submodule ℝ H) (lH : Y → StrongDual ℝ H) (η : Y) :
-    restrictCovector E lH η = (lH η).comp (E η).subtypeL :=
+    restrictCovector E lH η = (lH η).comp (E η).subtypeL := by
   rfl
 
 @[simp, grind =]
 lemma restrictCovector_apply (E : Y → Submodule ℝ H) (lH : Y → StrongDual ℝ H) (η : Y)
     (v : E η) :
-    restrictCovector E lH η v = lH η (v : H) :=
+    restrictCovector E lH η v = lH η (v : H) := by
   rfl
 
 /-- Pointwise evaluation identity for covector back-transport of a restricted ambient covector:
@@ -524,13 +520,13 @@ def submersedFiber (A : Y → H →L[ℝ] R) (y : Y) : Submodule ℝ H :=
   (A y).ker
 
 lemma submersedFiber_def (A : Y → H →L[ℝ] R) (y : Y) :
-    submersedFiber A y = (A y).ker :=
+    submersedFiber A y = (A y).ker := by
   rfl
 
 @[simp, grind =]
 lemma mem_submersedFiber_iff (A : Y → H →L[ℝ] R) (y : Y) (v : H) :
-    v ∈ submersedFiber A y ↔ A y v = 0 :=
-  Iff.rfl
+    v ∈ submersedFiber A y ↔ A y v = 0 := by
+  exact Iff.rfl
 
 /-- Restriction `A_K(y) : (ker A(y))ᗮ →L[ℝ] R` of `A(y)` to the orthogonal complement of its
 kernel. -/
@@ -539,12 +535,12 @@ noncomputable def submersedOrthMap (A : Y → H →L[ℝ] R) (y : Y) :
   (A y).comp (submersedFiber A y)ᗮ.subtypeL
 
 lemma submersedOrthMap_def (A : Y → H →L[ℝ] R) (y : Y) :
-    submersedOrthMap A y = (A y).comp (submersedFiber A y)ᗮ.subtypeL :=
+    submersedOrthMap A y = (A y).comp (submersedFiber A y)ᗮ.subtypeL := by
   rfl
 
 @[simp, grind =]
 lemma submersedOrthMap_apply (A : Y → H →L[ℝ] R) (y : Y) (w : (submersedFiber A y)ᗮ) :
-    submersedOrthMap A y w = A y (w : H) :=
+    submersedOrthMap A y w = A y (w : H) := by
   rfl
 
 end SubmersedDefs
@@ -603,7 +599,7 @@ noncomputable def submersedOrthEquiv (A : Y → H →L[ℝ] R)
 @[simp, grind =]
 lemma submersedOrthEquiv_apply (A : Y → H →L[ℝ] R)
     (hSurj : ∀ y, Function.Surjective (A y)) (y : Y) (w : (submersedFiber A y)ᗮ) :
-    submersedOrthEquiv A hSurj y w = A y (w : H) :=
+    submersedOrthEquiv A hSurj y w = A y (w : H) := by
   rfl
 
 @[simp, grind =]
@@ -625,13 +621,13 @@ lemma lagrangeMultiplier_def (A : Y → H →L[ℝ] R)
     (hSurj : ∀ y, Function.Surjective (A y)) (lH : Y → StrongDual ℝ H) (y : Y) :
     lagrangeMultiplier A hSurj lH y =
       -((lH y).comp ((submersedFiber A y)ᗮ.subtypeL.comp
-        (submersedOrthEquiv A hSurj y).symm.toContinuousLinearMap)) :=
+        (submersedOrthEquiv A hSurj y).symm.toContinuousLinearMap)) := by
   rfl
 
 @[simp, grind =]
 lemma lagrangeMultiplier_apply (A : Y → H →L[ℝ] R)
     (hSurj : ∀ y, Function.Surjective (A y)) (lH : Y → StrongDual ℝ H) (y : Y) (r : R) :
-    lagrangeMultiplier A hSurj lH y r = -lH y ((submersedOrthEquiv A hSurj y).symm r : H) :=
+    lagrangeMultiplier A hSurj lH y r = -lH y ((submersedOrthEquiv A hSurj y).symm r : H) := by
   rfl
 
 /-- Existence property of the Lagrange multiplier: `(lH(y) + λ(y) ∘ A(y)) w = 0` for all
@@ -956,12 +952,12 @@ noncomputable def submersedGramOp (A : Y → H →L[ℝ] R) (y : Y) : R →L[ℝ
   (A y).comp (A y).adjoint
 
 lemma submersedGramOp_def (A : Y → H →L[ℝ] R) (y : Y) :
-    submersedGramOp A y = (A y).comp (A y).adjoint :=
+    submersedGramOp A y = (A y).comp (A y).adjoint := by
   rfl
 
 @[simp, grind =]
 lemma submersedGramOp_apply (A : Y → H →L[ℝ] R) (y : Y) (r : R) :
-    submersedGramOp A y r = A y ((A y).adjoint r) :=
+    submersedGramOp A y r = A y ((A y).adjoint r) := by
   rfl
 
 /-- The Gram operator `A(y) ∘ A(y)†` is bijective whenever `A(y)` is surjective. -/
@@ -1048,7 +1044,7 @@ noncomputable def submersedGramEquiv (A : Y → H →L[ℝ] R)
 @[simp, grind =]
 lemma submersedGramEquiv_apply (A : Y → H →L[ℝ] R)
     (hSurj : ∀ y, Function.Surjective (A y)) (y : Y) (r : R) :
-    submersedGramEquiv A hSurj y r = A y ((A y).adjoint r) :=
+    submersedGramEquiv A hSurj y r = A y ((A y).adjoint r) := by
   rfl
 
 /-- Explicit Hilbert-space formula for the orthogonal projection onto `ker A(y)`:
@@ -1257,17 +1253,17 @@ noncomputable def sphereConstraintDeriv
   (2 : ℝ) • innerSL ℝ (y : EuclideanSpace ℝ (Fin 3))
 
 lemma sphereConstraintMap_def (x : EuclideanSpace ℝ (Fin 3)) :
-    sphereConstraintMap x = ‖x‖ ^ 2 - 1 :=
+    sphereConstraintMap x = ‖x‖ ^ 2 - 1 := by
   rfl
 
 lemma sphereConstraintDeriv_def (y : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :
-    sphereConstraintDeriv y = (2 : ℝ) • innerSL ℝ (y : EuclideanSpace ℝ (Fin 3)) :=
+    sphereConstraintDeriv y = (2 : ℝ) • innerSL ℝ (y : EuclideanSpace ℝ (Fin 3)) := by
   rfl
 
 @[simp, grind =]
 lemma sphereConstraintDeriv_apply (y : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1)
     (v : EuclideanSpace ℝ (Fin 3)) :
-    sphereConstraintDeriv y v = 2 * ⟪(y : EuclideanSpace ℝ (Fin 3)), v⟫_ℝ :=
+    sphereConstraintDeriv y v = 2 * ⟪(y : EuclideanSpace ℝ (Fin 3)), v⟫_ℝ := by
   rfl
 
 /-- `sphereConstraintDeriv y` equals the Fréchet derivative of `sphereConstraintMap` at `y`. -/

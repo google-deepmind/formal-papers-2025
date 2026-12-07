@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abraham Khan, Chao Chen, Vishwas Rao,
    Arvind K. Saibaba, "Parametric Hierarchical Matrix Approximations to Kernel Matrices",
-   arXiv:2511.03109v1, https://arxiv.org/abs/2511.03109. Original paper copyright (c) 2025 the
+   arXiv:2511.03109v2, https://arxiv.org/abs/2511.03109. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import PaperLib.NumericalAnalysis.LinearAlgebra.HierarchicalMatrix
 # Standard $\mathcal{H}$-Matrices, $\mathcal{H}^2$-Matrices, Coupling Matrices, and Fast MVM
 
 Formalization of Sections 3.5–3.6 and Algorithms `alg:matrix_vector_mult_H`,
-`alg:matrix_vector_mult_H2`, `alg:forward`, and `alg:backward` of `arXiv:2511.03109v1`
+`alg:matrix_vector_mult_H2`, `alg:forward`, and `alg:backward` of `arXiv:2511.03109v2`
 (*Parametric Hierarchical Matrix Approximations to Kernel Matrices*) under standard Lean axioms:
 
 1. **$\mathcal{H}$-matrix rank condition and block assembly**: `IsHMatrixOfRank`, `prolongMat`,
@@ -60,7 +60,7 @@ Formalization of Sections 3.5–3.6 and Algorithms `alg:matrix_vector_mult_H`,
 
 ## Source correspondence
 
-Corresponds to `main_draft.tex` (`arXiv:2511.03109v1`):
+Corresponds to `main_draft.tex` (`arXiv:2511.03109v2`):
 * Section 3.5 and Appendix:
   `IsHMatrixOfRank`, `HMatrixFactors`, `hMatrixMVM`, `hMatrixMVM_eq_mulVec`,
   `blockAssemble_hMatrix_isHMatrixOfRank`.

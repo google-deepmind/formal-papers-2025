@@ -33,9 +33,10 @@ corrected moments (QCM) to the limiting QCM discrete Maxwellian, together with a
   `tendsto_dgCellPoly_imexStage2_qcmMaxwellian_fixed`: fixed-state stage-1 and stage-2 kinetic
   matrix convergence and nodal DG polynomial convergence as `ε → 0⁺`.
 * `tendsto_imexScheme_qcmMaxwellian_nhdsWithin`,
-  `tendsto_imexScheme_qcmMaxwellian_of_tendsto_inputs`, `tendsto_imexSingleStep_qcmMaxwellian`:
-  general `ε`-dependent, converging-QCM-parameter, and zero-boundedness single-step
-  asymptotic-preserving limit theorems for spatially varying Knudsen profiles `epsNode ε i p → 0⁺`.
+  `tendsto_imexScheme_qcmMaxwellian_of_tendsto_inputs`, `tendsto_imexSingleStep_qcmMaxwellian`,
+  `tendsto_imexQCM_scheme_asymptotic_limit`: general `ε`-dependent, converging-QCM-parameter,
+  single-step, and coupled QCM-equipped `ARS(2,2,2)` scheme asymptotic-preserving limit theorems
+  for spatially varying Knudsen profiles `epsNode ε i p → 0⁺`.
 * `exists_imex_ars222_qcm_ndg2_witness`: end-to-end intended-domain `NDG2` (`N_x = 4`, `k = 1`,
   `N_v = 2`) witness with spatially varying non-equilibrium initial distribution `C0`, CFL time
   step `dt > 0`, exact periodic conservation, QCM residual vanishing, moment consistency, and
@@ -43,16 +44,26 @@ corrected moments (QCM) to the limiting QCM discrete Maxwellian, together with a
 
 ## Source correspondence
 
-* `sec_algorithm.tex:325–359`, Proposition:
+* `sec_algorithm.tex:325–359`, Proposition 1 (Eq. (41a)–(41d), Eq. (46a)–(48)):
   `tendsto_imexStage1_qcmMaxwellian_fixed`, `tendsto_imexStage2_qcmMaxwellian_fixed`,
   `tendsto_dgCellPoly_imexStage2_qcmMaxwellian_fixed`,
   `tendsto_imexScheme_qcmMaxwellian_nhdsWithin`,
-  `tendsto_imexScheme_qcmMaxwellian_of_tendsto_inputs`, `tendsto_imexSingleStep_qcmMaxwellian`.
+  `tendsto_imexScheme_qcmMaxwellian_of_tendsto_inputs`, `tendsto_imexSingleStep_qcmMaxwellian`,
+  `tendsto_imexQCM_scheme_asymptotic_limit`.
 * `sec_algorithm.tex:214–359`, `sec_numerics.tex`: `exists_imex_ars222_qcm_ndg2_witness`.
 
 ## Formalization Notes
 
-None.
+* `sec_algorithm.tex:325–359`, Proposition 1: the paper's proof takes `ε → 0` formally in Eq. (48)
+  while implicitly assuming that the `ε`-dependent transport-plus-state combinations
+  `(A^i_p)^{(0)}`, `(A^i_p)^{(1)}`, and stage-1 Maxwellian `M_U(x^i_p, t^{(1)})` remain bounded
+  and that the stage-2 QCM Maxwellian `M_U(x^i_p, t^{(2)})` converges as `ε → 0⁺` (noting in
+  `sec_algorithm.tex:361` that discrete QCM behavior in the limit is subtle). We formalize the
+  limit rigorously via `Filter.Tendsto` along `𝓝[>] 0`, making explicit the boundedness
+  (`hBddA0`, `hBddA1`, `hBddM1`) or QCM parameter convergence (`hParam2`, `TM2_lim i p ≠ 0`)
+  hypotheses; `tendsto_imexQCM_scheme_asymptotic_limit` couples Eq. (41a)–(41d) and
+  `IsQCMCorrected` directly, proving stage-1 kinetic convergence, stage-2 moment convergence, and
+  limiting QCM consistency without extra boundedness assumptions on stage 1 or transport fluxes.
 
 All declarations live in `namespace Papers.arxiv_2508_16564` and use standard Lean axioms.
 -/
@@ -589,6 +600,142 @@ theorem tendsto_imexSingleStep_qcmMaxwellian {nx nv : ℕ} (m : UniformMesh nx) 
     (fun _ _ ↦ tendsto_const_nhds) (fun _ _ _ _ ↦ tendsto_const_nhds)
     (fun i p ↦ tendsto_qcmDiscreteMaxwellian_of_params vx vy (hTM2 i p) (hParam2 i p))
     hStage1 hStage2
+
+/-- **Proposition 1 (`sec_algorithm.tex:325–327`): Coupled `ARS(2,2,2)` IMEX–QCM asymptotic
+limit**: for the full scheme Eq. (41a)–(41d) equipped with QCM at both stages and spatially
+varying Knudsen profile `epsNode ε i p → 0⁺`, assuming the stage-2 QCM parameters converge with
+non-zero limiting temperatures `TM2_lim i p ≠ 0`, we obtain:
+1. stage-1 kinetic convergence `C1(ε, i, p) → M1 i p`,
+2. stage-2 moment convergence `U2(ε, i, p) → U2_lim i p`,
+3. exact limiting QCM consistency `IsQCMCorrected` of `(nM2_lim, uxM2_lim, uyM2_lim, TM2_lim)`
+   for `U2_lim i p`,
+4. exact discrete moment consistency `discreteMoments(C1) = U1` and `discreteMoments(C2) = U2`
+   eventually as `ε → 0⁺`, and
+5. stage-2 kinetic matrix and reconstructed nodal DG polynomial convergence to `M2_lim i p`. -/
+theorem tendsto_imexQCM_scheme_asymptotic_limit {nx nv : ℕ} (m : UniformMesh nx) (k : ℕ)
+    (hv : ℝ) (vx vy : Fin nv → ℝ) {dt : ℝ} (hdt : 0 < dt)
+    (epsNode : ℝ → Fin nx → Fin (k + 1) → ℝ)
+    (C0 : Fin nx → Fin (k + 1) → Matrix (Fin nv) (Fin nv) ℝ)
+    (nM1 uxM1 uyM1 TM1 : Fin nx → Fin (k + 1) → ℝ)
+    (C1 C2 : ℝ → Fin nx → Fin (k + 1) → Matrix (Fin nv) (Fin nv) ℝ)
+    (nM2 uxM2 uyM2 TM2 : ℝ → Fin nx → Fin (k + 1) → ℝ)
+    (nM2_lim uxM2_lim uyM2_lim TM2_lim : Fin nx → Fin (k + 1) → ℝ)
+    (hEpsPos : ∀ i : Fin nx, ∀ p : Fin (k + 1), ∀ᶠ ε in 𝓝[>] (0 : ℝ), 0 < epsNode ε i p)
+    (hEpsZero : ∀ i : Fin nx, ∀ p : Fin (k + 1),
+      Tendsto (fun ε ↦ epsNode ε i p) (𝓝[>] 0) (𝓝 0))
+    (hQCM1 : ∀ i : Fin nx, ∀ p : Fin (k + 1),
+      IsQCMCorrected hv vx vy
+        (m.imexMomentStage1 k hv vx vy dt (fun j q ↦ discreteMoments hv vx vy (C0 j q)) C0 i p)
+        (nM1 i p) (uxM1 i p) (uyM1 i p) (TM1 i p))
+    (hStage1 : ∀ i : Fin nx, ∀ p : Fin (k + 1), ∀ᶠ ε in 𝓝[>] (0 : ℝ),
+      IsIMEXKineticStage1 dt (epsNode ε i p) (C0 i p)
+        (m.kineticTransportRHS k vx C0 i p)
+        (qcmDiscreteMaxwellian vx vy (nM1 i p) (uxM1 i p) (uyM1 i p) (TM1 i p))
+        (C1 ε i p))
+    (hQCM2 : ∀ i : Fin nx, ∀ p : Fin (k + 1), ∀ᶠ ε in 𝓝[>] (0 : ℝ),
+      IsQCMCorrected hv vx vy
+        (m.imexMomentStage2 k hv vx vy dt
+          (fun j q ↦ discreteMoments hv vx vy (C0 j q)) C0 (C1 ε) i p)
+        (nM2 ε i p) (uxM2 ε i p) (uyM2 ε i p) (TM2 ε i p))
+    (hTM2 : ∀ i : Fin nx, ∀ p : Fin (k + 1), TM2_lim i p ≠ 0)
+    (hParam2 : ∀ i : Fin nx, ∀ p : Fin (k + 1),
+      Tendsto (fun ε ↦ (nM2 ε i p, uxM2 ε i p, uyM2 ε i p, TM2 ε i p)) (𝓝[>] 0)
+        (𝓝 (nM2_lim i p, uxM2_lim i p, uyM2_lim i p, TM2_lim i p)))
+    (hStage2 : ∀ i : Fin nx, ∀ p : Fin (k + 1), ∀ᶠ ε in 𝓝[>] (0 : ℝ),
+      IsIMEXKineticStage2 dt (epsNode ε i p) (C0 i p)
+        (m.kineticTransportRHS k vx C0 i p) (m.kineticTransportRHS k vx (C1 ε) i p)
+        (qcmDiscreteMaxwellian vx vy (nM1 i p) (uxM1 i p) (uyM1 i p) (TM1 i p))
+        (C1 ε i p)
+        (qcmDiscreteMaxwellian vx vy (nM2 ε i p) (uxM2 ε i p) (uyM2 ε i p) (TM2 ε i p))
+        (C2 ε i p)) :
+    let U0 := fun j q ↦ discreteMoments hv vx vy (C0 j q)
+    let U1 := m.imexMomentStage1 k hv vx vy dt U0 C0
+    let M1 := fun i p ↦ qcmDiscreteMaxwellian vx vy (nM1 i p) (uxM1 i p) (uyM1 i p) (TM1 i p)
+    let U2 := fun ε ↦ m.imexMomentStage2 k hv vx vy dt U0 C0 (C1 ε)
+    let U2_lim := m.imexMomentStage2 k hv vx vy dt U0 C0 M1
+    let M2_lim := fun i p ↦
+      qcmDiscreteMaxwellian vx vy (nM2_lim i p) (uxM2_lim i p) (uyM2_lim i p) (TM2_lim i p)
+    (∀ i : Fin nx, ∀ p : Fin (k + 1),
+      Tendsto (fun ε ↦ C1 ε i p) (𝓝[>] 0) (𝓝 (M1 i p))) ∧
+      (∀ i : Fin nx, ∀ p : Fin (k + 1),
+        Tendsto (fun ε ↦ U2 ε i p) (𝓝[>] 0) (𝓝 (U2_lim i p))) ∧
+      (∀ i : Fin nx, ∀ p : Fin (k + 1),
+        IsQCMCorrected hv vx vy (U2_lim i p)
+          (nM2_lim i p) (uxM2_lim i p) (uyM2_lim i p) (TM2_lim i p)) ∧
+      (∀ i : Fin nx, ∀ p : Fin (k + 1), ∀ᶠ ε in 𝓝[>] (0 : ℝ),
+        discreteMoments hv vx vy (C1 ε i p) = U1 i p ∧
+        discreteMoments hv vx vy (C2 ε i p) = U2 ε i p) ∧
+      (∀ i : Fin nx, ∀ p : Fin (k + 1),
+        Tendsto (fun ε ↦ C2 ε i p) (𝓝[>] 0) (𝓝 (M2_lim i p)) ∧
+        ∀ mv ny : Fin nv, Tendsto
+          (fun ε ↦ (m.dgCellPoly k i (fun q ↦ C2 ε i q mv ny)).eval (m.cellNodes k i p))
+          (𝓝[>] 0) (𝓝 (M2_lim i p mv ny))) := by
+  intro U0 U1 M1 U2 U2_lim M2_lim
+  have ha : imexGamma * dt ≠ 0 := (mul_pos imexGamma_pos hdt).ne'
+  have hC1_entry (i : Fin nx) (p : Fin (k + 1)) (mv ny : Fin nv) :
+      Tendsto (fun ε ↦ C1 ε i p mv ny) (𝓝[>] 0) (𝓝 (M1 i p mv ny)) := by
+    have hEq : (fun ε ↦ C1 ε i p mv ny) =ᶠ[𝓝[>] (0 : ℝ)] fun ε ↦
+        (epsNode ε i p / (epsNode ε i p + imexGamma * dt)) *
+            imexAuxStage0 dt (C0 i p) (m.kineticTransportRHS k vx C0 i p) mv ny +
+          (imexGamma * dt / (epsNode ε i p + imexGamma * dt)) * M1 i p mv ny := by
+      filter_upwards [hEpsPos i p, hStage1 i p] with ε hε hS1
+      rw [(isIMEXKineticStage1_iff hdt hε _ _ _ _).mp hS1, imexResolvedStage1_apply,
+        Matrix.add_apply, Matrix.smul_apply, Matrix.smul_apply, smul_eq_mul, smul_eq_mul]
+    rw [tendsto_congr' hEq]
+    simpa using
+      ((tendsto_self_div_self_add ha (hEpsZero i p)).mul_const
+          (imexAuxStage0 dt (C0 i p) (m.kineticTransportRHS k vx C0 i p) mv ny)).add
+        ((tendsto_const_div_self_add ha (hEpsZero i p)).mul_const (M1 i p mv ny))
+  have hC1_lim (i : Fin nx) (p : Fin (k + 1)) :
+      Tendsto (fun ε ↦ C1 ε i p) (𝓝[>] 0) (𝓝 (M1 i p)) :=
+    tendsto_matrix_of_entrywise (hC1_entry i p)
+  have hU2_lim (i : Fin nx) (p : Fin (k + 1)) :
+      Tendsto (fun ε ↦ U2 ε i p) (𝓝[>] 0) (𝓝 (U2_lim i p)) := by
+    rw [tendsto_pi_nhds]
+    intro comp
+    simp only [U2, U2_lim, UniformMesh.imexMomentStage2_apply, Pi.add_apply, Pi.smul_apply,
+      smul_eq_mul]
+    exact tendsto_const_nhds.add
+      (tendsto_const_nhds.mul
+        (tendsto_momentTransportRHS_of_tendsto m k hv vx vy hC1_entry i p comp))
+  have hM2_lim (i : Fin nx) (p : Fin (k + 1)) :
+      Tendsto (fun ε ↦ qcmDiscreteMaxwellian vx vy
+          (nM2 ε i p) (uxM2 ε i p) (uyM2 ε i p) (TM2 ε i p))
+        (𝓝[>] 0) (𝓝 (M2_lim i p)) :=
+    tendsto_qcmDiscreteMaxwellian_of_params vx vy (hTM2 i p) (hParam2 i p)
+  have hQCM2_lim (i : Fin nx) (p : Fin (k + 1)) :
+      IsQCMCorrected hv vx vy (U2_lim i p)
+        (nM2_lim i p) (uxM2_lim i p) (uyM2_lim i p) (TM2_lim i p) := by
+    rw [isQCMCorrected_iff]
+    ext comp
+    have hResLim : Tendsto (fun ε ↦ qcmResidual hv vx vy (U2 ε i p)
+          (nM2 ε i p) (uxM2 ε i p) (uyM2 ε i p) (TM2 ε i p) comp)
+        (𝓝[>] 0)
+        (𝓝 (qcmResidual hv vx vy (U2_lim i p)
+          (nM2_lim i p) (uxM2_lim i p) (uyM2_lim i p) (TM2_lim i p) comp)) := by
+      simp only [qcmResidual_apply]
+      exact ((tendsto_pi_nhds.mp (hU2_lim i p)) comp).sub
+        (tendsto_discreteMoments_of_tendsto hv vx vy
+          (fun mv ny ↦ tendsto_entrywise_of_matrix (hM2_lim i p) mv ny) comp)
+    have hResZero : Tendsto (fun ε ↦ qcmResidual hv vx vy (U2 ε i p)
+          (nM2 ε i p) (uxM2 ε i p) (uyM2 ε i p) (TM2 ε i p) comp)
+        (𝓝[>] 0) (𝓝 0) :=
+      tendsto_const_nhds.congr' (by
+        filter_upwards [hQCM2 i p] with ε hQ
+        exact (congrFun ((isQCMCorrected_iff _ _ _ _ _ _ _ _).mp hQ) comp).symm)
+    exact tendsto_nhds_unique hResLim hResZero
+  have hMom (i : Fin nx) (p : Fin (k + 1)) : ∀ᶠ ε in 𝓝[>] (0 : ℝ),
+      discreteMoments hv vx vy (C1 ε i p) = U1 i p ∧
+      discreteMoments hv vx vy (C2 ε i p) = U2 ε i p := by
+    filter_upwards [hEpsPos i p, hStage1 i p, hStage2 i p, hQCM2 i p] with ε hε hS1 hS2 hQ2
+    refine ⟨discreteMoments_imexStage1_eq_of_isQCM m k hv vx vy hdt hε U0 C0 (C1 ε)
+        nM1 uxM1 uyM1 TM1 i p rfl (hQCM1 i p) hS1,
+      discreteMoments_imexStage2_eq_of_isQCM m k hv vx vy hdt hε U0 C0 (C1 ε) (C2 ε)
+        nM1 uxM1 uyM1 TM1 (nM2 ε) (uxM2 ε) (uyM2 ε) (TM2 ε) i p rfl (hQCM1 i p) hQ2 hS1 hS2⟩
+  have hStage2_lim := tendsto_imexSingleStep_qcmMaxwellian m k hdt vx vy epsNode C0
+    nM1 uxM1 uyM1 TM1 C1 C2 nM2 uxM2 uyM2 TM2 nM2_lim uxM2_lim uyM2_lim TM2_lim
+    hTM2 hEpsPos hEpsZero hParam2 hStage1 hStage2
+  exact ⟨hC1_lim, hU2_lim, hQCM2_lim, hMom, fun i p ↦ ⟨hStage2_lim.1 i p, hStage2_lim.2 i p⟩⟩
 
 end AsymptoticLimit
 

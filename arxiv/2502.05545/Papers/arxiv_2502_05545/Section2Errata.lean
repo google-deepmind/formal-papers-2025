@@ -21,8 +21,9 @@ Section 2 of `BoNaSeTa-SubmittedToArXiv-8Feb25.tex` (`arXiv:2502.05545v1`).
 
 ## Main declarations
 
-- `Papers.arxiv_2502_05545.stefan1_eq_literal_ne`: counterexample to the minus sign printed on
-  the first term of Eq. (2.25).
+- `Papers.arxiv_2502_05545.stefan1_eq_literal_ne`: counterexample to the double-minus
+  right-hand side of Eq. (2.25) (where the minus sign printed on the second term should be a plus
+  sign).
 - `Papers.arxiv_2502_05545.xi2_typo_ratio_ne`: counterexample to the inverted diffusivity
   ratio $\sqrt{\alpha_1/\alpha_2}$ printed in Eq. (2.31).
 - `Papers.arxiv_2502_05545.spurious_root_Q_eq_Pcomp_in_Ioo`: counterexample proving that
@@ -50,7 +51,7 @@ open TauCeti.Real
 
 /-- Counterexample to the sign error in Eq. (2.25): both terms on the
 printed right-hand side carry minus signs and are therefore strictly negative, whereas
-$0 < \xi_1$. -/
+$0 < \xi_1$ (the minus sign on the second term should be a plus sign). -/
 theorem stefan1_eq_literal_ne {p : StefanParams} (hp : IsThreePhaseParams p)
     {ξ₂ ξ₁ : ℝ} (hξ₂ : 0 < ξ₂) (hord : ξ₂ < ξ₁) :
     ξ₁ ≠ -(p.k1 / (p.delta1 * p.alpha1 * Real.sqrt Real.pi)) *
@@ -115,10 +116,14 @@ theorem xi2_typo_ratio_ne {p : StefanParams} (hp : IsThreePhaseParams p)
   exact hne ((div_eq_one_iff_eq hp.alpha2_pos.ne').mp hratio)
 
 /-- Counterexample showing that Eq. (2.56) $Q(z) = P(\xi_2(z))$ admits
-a spurious root in $(0, z_0)$ when stated on $z \ge 0$ rather than $z > z_0$. -/
+a spurious root in $(0, z_0)$ when stated on $z \ge 0$ rather than $z > z_0$, even under the
+strict parameter regime $\alpha_3 < \alpha_2$, with $H(z) \in (-1, 1)$ (so $\mathrm{erf}^{-1}$
+is evaluated strictly inside its domain) and $\xi_2(z) < 0$. -/
 theorem spurious_root_Q_eq_Pcomp_in_Ioo :
-    ∃ p : StefanParams, ∃ q₀ : ℝ, IsThreePhaseParams p ∧ q2 p < q₀ ∧
-      ∃ z ∈ Ioo 0 (z0 p), Qfun p z = Pcomp p q₀ z := by
+    ∃ p : StefanParams, ∃ q₀ : ℝ,
+      IsThreePhaseParams p ∧ p.alpha3 < p.alpha2 ∧ q2 p < q₀ ∧
+        ∃ z ∈ Ioo 0 (z0 p),
+          Hfun p z ∈ Ioo (-1) 1 ∧ xi2Of p z < 0 ∧ Qfun p z = Pcomp p q₀ z := by
   let p0 : StefanParams :=
     { k1 := 1, k2 := 1, k3 := 1, c1 := 1, c2 := 1, c3 := 1,
       rho := 1, l1 := 1, l2 := 1, B := 2, C := 1, D := 0 }
@@ -235,7 +240,7 @@ theorem spurious_root_Q_eq_Pcomp_in_Ioo :
       dsimp [p, pBase]
       norm_num
     have hz0_eq : z0 p = z0 pBase :=
-      (z0_unique hpBase (z0_pos hp).le (by rw [← hHeq, Hfun_z0 hp])).symm
+      z0_unique hpBase (z0_pos hp).le (by rw [← hHeq, Hfun_z0 hp])
     rw [q2_def, q2_def, hz0_eq, ha1, ha2, StefanParams.alpha1_def, StefanParams.alpha2_def]
     dsimp [p, pBase]
     ring_nf
@@ -271,7 +276,8 @@ theorem spurious_root_Q_eq_Pcomp_in_Ioo :
   have hP_z0 : Qfun p (z0 p) < Pcomp p q₀ (z0 p) :=
     (Qfun_z0_lt_Pcomp_z0_iff hp q₀).mpr hq0
   have hxi2_cont : ContinuousOn (xi2Of p) (Icc za (z0 p)) := by
-    rw [show xi2Of p = fun z ↦ Real.sqrt (p.alpha2 / p.alpha1) * Real.erfInv (Hfun p z) from rfl]
+    rw [show xi2Of p = fun z ↦ Real.sqrt (p.alpha2 / p.alpha1) * Real.erfInv (Hfun p z) from
+      funext fun z ↦ xi2Of_def p z]
     refine continuousOn_const.mul (Real.continuousOn_erfInv.comp
       ((continuousOn_Hfun hp).mono fun x hx ↦ hza_pos.le.trans hx.1) fun x hx ↦ ?_)
     have hlo : -erf 1 ≤ Hfun p x :=
@@ -279,19 +285,42 @@ theorem spurious_root_Q_eq_Pcomp_in_Ioo :
     have hhi : Hfun p x ≤ 0 :=
       Hfun_z0 hp ▸ (strictMonoOn_Hfun hp).monotoneOn (hza_pos.le.trans hx.1) (z0_pos hp).le hx.2
     exact ⟨by linarith [erf_lt_one (1 : ℝ)], by linarith⟩
-  have hPcomp_cont : ContinuousOn (Pcomp p q₀) (Icc za (z0 p)) :=
-    (continuous_Pfun p q₀).continuousOn.comp hxi2_cont (Set.mapsTo_univ _ _)
+  have hPcomp_cont : ContinuousOn (Pcomp p q₀) (Icc za (z0 p)) := by
+    rw [show Pcomp p q₀ = Pfun p q₀ ∘ xi2Of p from funext fun z ↦ Pcomp_def p q₀ z]
+    exact (continuous_Pfun p q₀).continuousOn.comp hxi2_cont (Set.mapsTo_univ _ _)
   have hcont : ContinuousOn (fun z ↦ Pcomp p q₀ z - Qfun p z) (Icc za (z0 p)) :=
     hPcomp_cont.sub (continuous_Qfun p).continuousOn
   have hmem0 : (0 : ℝ) ∈ Icc (Pcomp p q₀ za - Qfun p za) (Pcomp p q₀ (z0 p) - Qfun p (z0 p)) :=
     ⟨by linarith, by linarith⟩
   obtain ⟨zr, hzr_mem, hzr_eq⟩ := intermediate_value_Icc hza_lt.le hcont hmem0
-  refine ⟨p, q₀, hp, hq0, zr, ⟨?_, ?_⟩, (sub_eq_zero.mp hzr_eq).symm⟩
-  · rcases eq_or_lt_of_le hzr_mem.1 with rfl | hgt
+  have hza_lt_zr : za < zr := by
+    rcases eq_or_lt_of_le hzr_mem.1 with rfl | hgt
     · linarith
-    · exact hza_pos.trans hgt
-  · rcases eq_or_lt_of_le hzr_mem.2 with rfl | hlt
+    · exact hgt
+  have hzr_lt_z0 : zr < z0 p := by
+    rcases eq_or_lt_of_le hzr_mem.2 with rfl | hlt
     · linarith
     · exact hlt
+  have hzr_pos : 0 < zr := hza_pos.trans hza_lt_zr
+  have hH_lo : -erf 1 < Hfun p zr := by
+    rw [← hHza]
+    exact strictMonoOn_Hfun hp hza_pos.le hzr_pos.le hza_lt_zr
+  have hH_hi : Hfun p zr < 0 := by
+    rw [← Hfun_z0 hp]
+    exact strictMonoOn_Hfun hp hzr_pos.le (z0_pos hp).le hzr_lt_z0
+  have hH_mem : Hfun p zr ∈ Ioo (-1) 1 :=
+    ⟨by linarith [erf_lt_one (1 : ℝ)], by linarith⟩
+  have hxi2_neg : xi2Of p zr < 0 := by
+    rw [xi2Of_def]
+    have herfInv_neg : Real.erfInv (Hfun p zr) < 0 := by
+      rw [← strictMono_erf.lt_iff_lt, Real.erf_erfInv hH_mem, erf_zero]
+      exact hH_hi
+    have hsqrt_pos : 0 < Real.sqrt (p.alpha2 / p.alpha1) :=
+      Real.sqrt_pos.mpr (div_pos hp.alpha2_pos hp.alpha1_pos)
+    exact mul_neg_of_pos_of_neg hsqrt_pos herfInv_neg
+  refine ⟨p, q₀, hp, ?_, hq0, zr, ⟨hzr_pos, hzr_lt_z0⟩, hH_mem, hxi2_neg,
+    (sub_eq_zero.mp hzr_eq).symm⟩
+  rw [ha3, ha2]
+  exact hk3_lt1
 
 end Papers.arxiv_2502_05545

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kanata Oowada, Hideaki Iiduka, "Faster
    Convergence of Riemannian Stochastic Gradient Descent with Increasing Batch Size",
-   arXiv:2501.18164 (v1), https://arxiv.org/abs/2501.18164. Original paper copyright (c) 2025
+   arXiv:2501.18164 (v6), https://arxiv.org/abs/2501.18164. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import Mathlib.Data.Fintype.Pi
 
 Formalization of Section 2 (`main.tex:102–122`) and the minibatch probability foundations of
 Appendix D (`main.tex:583–619`) of Kanata Oowada and Hideaki Iiduka, *Faster Convergence of
-Riemannian Stochastic Gradient Descent with Increasing Batch Size*, `arXiv:2501.18164v1`, proved
+Riemannian Stochastic Gradient Descent with Increasing Batch Size*, `arXiv:2501.18164v6`, proved
 under standard Lean axioms:
 
 1. **Retractions on a Riemannian manifold (Definition 1)**: `IsRetraction` requiring `R x 0 = x` and

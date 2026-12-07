@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Mykola Khrypchenko, "Totally compatible structures on the
-   radical of an incidence algebra", arXiv:2512.24881 (v1),
+   radical of an incidence algebra", arXiv:2512.24881 (v4),
    https://arxiv.org/abs/2512.24881 (JoNAS 1(1), 2026, jonas:17219,
    DOI: 10.46298/jonas.17219). Copyright (c) 2026 Mykola Khrypchenko, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,

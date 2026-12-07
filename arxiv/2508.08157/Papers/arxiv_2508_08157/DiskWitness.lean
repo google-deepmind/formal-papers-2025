@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 Constructs non-atomic, `W_∞`-continuous probability-measure histories supported on moving disks in
 `EuclideanSpace ℝ (Fin 2)` and proves global-in-time preservation of atomlessness
 (`NullSingletonClass`) along Lipschitz characteristic flows together with exponential consensus
-decay for the time-delayed leader-follower mean-field models of `arXiv:2508.08157v2` (Section 1,
+decay for the time-delayed leader-follower mean-field models of `arXiv:2508.08157v1` (Section 1,
 Theorem `\ref{1.7}` / `\eqref{pushf}`; Section 3; Section 4.2).
 
 ## Main declarations

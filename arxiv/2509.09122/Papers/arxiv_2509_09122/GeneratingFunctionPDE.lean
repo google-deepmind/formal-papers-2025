@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuntao Lu, Yunxin Zhang, "Approximation
    Error of the Burst Approximation for a Stochastic Gene Expression Model", arXiv:2509.09122
-   (v1), https://arxiv.org/abs/2509.09122. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2509.09122. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -27,7 +27,7 @@ import Mathlib.Analysis.Normed.Group.FunctionSeries
 
 Formalization of Appendix E (`\eqref{solution1}`–`\eqref{chain}`) of Yuntao Lu and Yunxin Zhang,
 *Approximation Error of the Burst Approximation for a Stochastic Gene Expression Model*
-(`arXiv:2509.09122v1`), proved under standard Lean axioms. Exports `generatorKernelMatrix`,
+(`arXiv:2509.09122v3`), proved under standard Lean axioms. Exports `generatorKernelMatrix`,
 `peanoBakerGenFun`, `dysonTermDeriv`, `peanoBakerGenFun_satisfies_pde`,
 `peanoBakerGenFun_differentiableAt`, `peanoBakerGenFun_unique`,
 `matrixGenFun_eq_peanoBakerGenFun`, and `peanoBakerGenFun_figOneRates_witness`.

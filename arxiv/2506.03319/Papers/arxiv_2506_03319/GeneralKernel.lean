@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 # Linear Kernel for $K_{3,r}$-Minor-Free Graphs
 
 Formalizes Sections 2.1 and 2.3 (unlocking and equivalence) and the Main General Theorem
-(`\label{main-thm}`) of Nicolas Bousquet and Daniel W. Cranston, *A Linear Kernel for Independent
+(Theorem 1) of Nicolas Bousquet and Daniel W. Cranston, *A Linear Kernel for Independent
 Set Reconfiguration in Planar Graphs* (`arXiv:2506.03319v2`), proved strictly under standard Lean
 axioms via the linear $K_{3,r}$-minor edge-density bound and radius-$1$ linear neighborhood
 complexity.
@@ -30,18 +30,17 @@ complexity.
 
 ## Main results
 
-- `lem_unlock`, `key_lem`, `isInducedKernel_generalKernelSet`, `lem_boundC2`: Lemmas `lem:unlock`,
-  `key-lem`, and `lem:boundC2`.
-- `main_general_thm`, `main_general_thm_dichotomy`, `nonvacuity_main_general_thm`: Theorem
-  `main-thm` and its non-degenerate joint non-vacuity witness.
+- `lem_unlock`, `key_lem`, `isInducedKernel_generalKernelSet`, `lem_boundC2`: Lemmas 4, 12, and 18.
+- `main_general_thm`, `main_general_thm_dichotomy`, `nonvacuity_main_general_thm`: Theorem 1 and
+  its non-degenerate joint non-vacuity witness.
 
 ## Source correspondence
 
 Citing `linear-kernel-planar-SIDMA-revised2.tex`
 (`arXiv:2506.03319v2`):
-- Section 1 (L187--191): Theorem `main-thm`.
-- Section 2.1 (`overview:sec`, L265--361): Lemma `key-lem` and Proof of Main General Theorem.
-- Section 2.3 (`C2:sec`, L463--614): Lemma `lem:boundC2`, Lemma `lem:unlock`.
+- Section 1 (L187--191): Theorem 1.
+- Section 2.1 (L265--361): Lemma 4 and Proof of Main General Theorem.
+- Section 2.3 (L463--614): Lemma 12, Lemma 18.
 -/
 
 public section
@@ -1030,7 +1029,7 @@ theorem lem_boundC2 {c r k : ℕ} {G : SimpleGraph V} [DecidableRel G.Adj] {I_s 
 
 end KeyLemmaAndBoundC2
 
-/-! ### 6. Main General Theorem (`\label{main-thm}`) -/
+/-! ### 6. Main General Theorem (Theorem 1) -/
 
 section MainGeneralTheorem
 

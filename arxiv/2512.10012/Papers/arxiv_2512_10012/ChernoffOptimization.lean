@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mattes Mollenhauer, Christian Fiedler,
    "Fuk-Nagaev inequality in smooth Banach spaces: Optimum bounds for distributions of
-   heavy-tailed martingales", arXiv:2512.10012, https://arxiv.org/abs/2512.10012. Original paper
-   copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   heavy-tailed martingales", arXiv:2512.10012v2, https://arxiv.org/abs/2512.10012v2. Original
+   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,11 +17,11 @@ public import Papers.arxiv_2512_10012.Definitions
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
-# Chernoff Bound Optimization via Inverse Legendre Transform (arXiv:2512.10012)
+# Chernoff Bound Optimization via Inverse Legendre Transform (arXiv:2512.10012v2)
 
 Formalization of Section 4.4 (*Chernoff bound optimization*, Steps 1–7, equations (4.7)–(4.8))
 of Mollenhauer–Fiedler (2025), *"Fuk–Nagaev inequality in smooth Banach spaces"*
-(`arXiv:2512.10012`):
+(`arXiv:2512.10012v2`):
 
 1. **Cumulant generating function majorants** (`fnEll0`, `fnEll1`, `fnPsiQ`, `fnEll2`) and
    constants `fnAlphaConst q D = D ^ 2 * min (1 / q) (1 / 5) + 1`,
@@ -57,8 +57,8 @@ of Mollenhauer–Fiedler (2025), *"Fuk–Nagaev inequality in smooth Banach spac
 
 ## Source correspondence
 
-* `main.tex` (Section 4.3, equation (4.7) `\label{eq:cgf_bound}`;
-  Section 4.4, Steps 1–7, equation (4.8) `\label{eq:fn_bound}`; Appendix B).
+* `main.tex` (Section 4.3, Eq. (4.7) at line 950; Section 4.4, Steps 1–7, Eq. (4.8) at line 1385;
+  Appendix B).
 
 ## Source notes
 
@@ -70,7 +70,7 @@ of Mollenhauer–Fiedler (2025), *"Fuk–Nagaev inequality in smooth Banach spac
   as well as `fnLinConst q 1 = fnConst q 1` for all `2 < q`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_10012
 
@@ -80,7 +80,7 @@ open scoped Nat
 /-! ### Cumulant majorant profiles and auxiliary constants -/
 
 /-- Quadratic variance profile $\ell_0(t) = \sigma^2 t^2 / 2$. -/
-noncomputable def fnEll0 (σ t : ℝ) : ℝ :=
+@[expose] noncomputable def fnEll0 (σ t : ℝ) : ℝ :=
   σ ^ 2 * t ^ 2 / 2
 
 /-- Definitional equality for `Papers.arxiv_2512_10012.fnEll0`. -/
@@ -88,7 +88,7 @@ lemma fnEll0_def (σ t : ℝ) : fnEll0 σ t = σ ^ 2 * t ^ 2 / 2 := rfl
 
 /-- Intermediate-moment polynomial profile
 $\ell_1(t) = \sum_{2 < k < q} \sigma^{2(q - k)/(q - 2)} t^k / k!$. -/
-noncomputable def fnEll1 (σ q t : ℝ) : ℝ :=
+@[expose] noncomputable def fnEll1 (σ q t : ℝ) : ℝ :=
   ∑' k : ℕ, if 2 < (k : ℝ) ∧ (k : ℝ) < q then
     σ ^ (2 * (q - (k : ℝ)) / (q - 2)) * (t ^ k / (k ! : ℝ)) else 0
 
@@ -98,7 +98,7 @@ lemma fnEll1_def (σ q t : ℝ) :
       σ ^ (2 * (q - (k : ℝ)) / (q - 2)) * (t ^ k / (k ! : ℝ)) else 0 := rfl
 
 /-- Upper factorial tail series $\psi_q(t) = \sum_{k \ge q} t^k / k!$. -/
-noncomputable def fnPsiQ (q t : ℝ) : ℝ :=
+@[expose] noncomputable def fnPsiQ (q t : ℝ) : ℝ :=
   ∑' k : ℕ, if q ≤ (k : ℝ) then t ^ k / (k ! : ℝ) else 0
 
 /-- Definitional equality for `Papers.arxiv_2512_10012.fnPsiQ`. -/
@@ -106,14 +106,14 @@ lemma fnPsiQ_def (q t : ℝ) :
     fnPsiQ q t = ∑' k : ℕ, if q ≤ (k : ℝ) then t ^ k / (k ! : ℝ) else 0 := rfl
 
 /-- Truncation-tail profile $\ell_2(t) = L^{-q} \psi_q(L t)$. -/
-noncomputable def fnEll2 (q L t : ℝ) : ℝ :=
+@[expose] noncomputable def fnEll2 (q L t : ℝ) : ℝ :=
   L ^ (-q) * fnPsiQ q (L * t)
 
 /-- Definitional equality for `Papers.arxiv_2512_10012.fnEll2`. -/
 lemma fnEll2_def (q L t : ℝ) : fnEll2 q L t = L ^ (-q) * fnPsiQ q (L * t) := rfl
 
 /-- Auxiliary constant $\alpha_{q,D} = D^2 \min\{1/q, 1/5\} + 1$. -/
-noncomputable def fnAlphaConst (q D : ℝ) : ℝ :=
+@[expose] noncomputable def fnAlphaConst (q D : ℝ) : ℝ :=
   D ^ 2 * min (1 / q) (1 / 5) + 1
 
 /-- Definitional equality for `Papers.arxiv_2512_10012.fnAlphaConst`. -/
@@ -122,7 +122,7 @@ lemma fnAlphaConst_def (q D : ℝ) :
 
 /-- Smooth-space Fuk–Nagaev polynomial constant
 $\tilde{c}_{q,D} = \frac{1}{2q} + D^2 \min\{1/q, 1/5\} + 1 + \mathbf{1}_{q > 3}\frac{D^2 q}{3}$. -/
-noncomputable def fnSmoothConst (q D : ℝ) : ℝ :=
+@[expose] noncomputable def fnSmoothConst (q D : ℝ) : ℝ :=
   1 / (2 * q) + D ^ 2 * min (1 / q) (1 / 5) + 1 + if 3 < q then D ^ 2 * q / 3 else 0
 
 /-- Definitional equality for `Papers.arxiv_2512_10012.fnSmoothConst`. -/
@@ -781,7 +781,7 @@ theorem quantile_bound_of_cgf_bound {q D σ u : ℝ} (hq : 2 < q) (hD : 1 ≤ D)
 /-- Linear-in-`D` Fuk–Nagaev polynomial constant
 $c^{\mathrm{lin}}_{q,D} =
   \frac{1}{2q} + D \min\{1/q, 1/5\} + 1 + \mathbf{1}_{q > 3} \frac{D q}{3}$. -/
-noncomputable def fnLinConst (q D : ℝ) : ℝ :=
+@[expose] noncomputable def fnLinConst (q D : ℝ) : ℝ :=
   1 / (2 * q) + D * min (1 / q) (1 / 5) + 1 + if 3 < q then D * q / 3 else 0
 
 /-- Definitional equality for `Papers.arxiv_2512_10012.fnLinConst`. -/

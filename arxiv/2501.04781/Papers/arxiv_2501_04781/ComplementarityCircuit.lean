@@ -17,8 +17,8 @@ public import Papers.arxiv_2501_04781.Defs
 public import PaperLib.Analysis.Matrix.HermitianInverse
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.LinearAlgebra.Matrix.PosDef
-public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
+import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Prod
@@ -31,16 +31,16 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 Formalization of Section 7 of Garrido–Lioi–Vilches (`arXiv:2501.04781`):
 
-1. **CDS-to-sweeping-process reformulation (`\eqref{CDS}`)**: polyhedral constraint set
+1. **CDS-to-sweeping-process reformulation (Eq. (19))**: polyhedral constraint set
    `cdsConstraintSet`, transformed moving set `cdsSweepingSet`, closedness, convexity, uniform
    prox-regularity, ball-compactness, and equivalence between linear complementarity dynamical
    systems (`D = 0`, `P * B = Cᵀ`, `R * R = P`) and perturbed Moreau sweeping processes.
-2. **Primal-dual quadratic program (`\eqref{P_t_canon}`–`\eqref{D_t_canon}`), KKT (`\eqref{KKT}`),
+2. **Primal-dual quadratic program (Eq. (20)–(21)), KKT (Eq. (22)),
    and Lemma 7.2**: weak duality, KKT primal-dual optimality,
    primal error estimate (`norm_sub_primal_le_opNorm_mul`), repaired `min`-bound approximate
    projection guarantee (`mem_approxProjEta_of_dual_bound`), and an explicit 2D counterexample
    (`not_mem_approxProjEta_under_max_bound`) showing that the original `max` bound fails.
-3. **Electrical circuit with ideal diodes (Example 7.3, `\eqref{Electrical-Circuit}`)**: state-space
+3. **Electrical circuit with ideal diodes (Example 7.3, Eq. (25))**: state-space
    matrices (`circuitA`, `circuitB`, `circuitC`, `circuitE`, `circuitP`, `circuitR`), verification
    of `P.PosDef`, `R * R = P`, `P * B = Cᵀ`, `HypF1`, `HypF2`, `HypF3`, global Lipschitzness, and
    instantiation on the paper's numerical parameters.
@@ -73,22 +73,22 @@ Formalization of Section 7 of Garrido–Lioi–Vilches (`arXiv:2501.04781`):
 ## Source correspondence
 
 - `Inexact_Catching-Up_Algorithm_for_Moreau_s_Sweeping_Processes_arxiv.tex` (`arXiv:2501.04781`):
-  - Section 7, `\eqref{CDS}`: `cdsConstraintSet`, `cdsSweepingSet`, `IsCDSSolAt`,
+  - Section 7, Eq. (19): `cdsConstraintSet`, `cdsSweepingSet`, `IsCDSSolAt`,
     `IsCDSSweepingSolAt`, `cds_implies_sweepingProcessAt`.
-  - Section 7, `\eqref{P_t_canon}`–`\eqref{projected-gradient}`: `cdsPrimalObj`, `cdsDualObj`,
+  - Section 7, Eq. (20)–(23): `cdsPrimalObj`, `cdsDualObj`,
     `cdsPrimalOfDual`, `cdsWeakDuality`, `cdsKKTOptimal`, `orthantProj`, `cdsProjGradStep`,
     `cdsProjGradSeq`, `cdsDualBoundConst`.
   - Section 7, Lemma 7.2: `norm_sub_primal_le_opNorm_mul` (item (i)),
     `mem_approxProjEta_of_dual_bound` (repaired item (ii)),
     `not_mem_approxProjEta_under_max_bound` and
     `not_forall_mem_approxProjEta_of_max_dual_bound` (counterexample to the `max` condition).
-  - Section 7, Example 7.3 (`\eqref{Electrical-Circuit}`): `circuitA`, `circuitB`, `circuitC`,
+  - Section 7, Example 7.3 (Eq. (25)): `circuitA`, `circuitB`, `circuitC`,
     `circuitE`, `circuitP`, `circuitR`, `circuit_isCDSSolAt_iff`,
     `circuit_sweepingProcess_properties`, `paperCircuit_instantiation`.
 
 ## Formalization Notes
 
-- Lemma 7.2(ii) (`\label{lema-dual-bound}`, line 850) writes
+- Lemma 7.2(ii) (line 850) writes
   `‖λ_{\bar{k}} - λ*‖ ≤ max {ε / M, η / (‖B‖ ‖R‖)}`, whereas the proof uses both bounds
   simultaneously (`min`, with strict inequality `<` for the strict `<` in `approxProjEta`).
   `mem_approxProjEta_of_dual_bound` proves the repaired `min` statement and
@@ -96,7 +96,7 @@ Formalization of Section 7 of Garrido–Lioi–Vilches (`arXiv:2501.04781`):
   See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set
 open scoped Matrix RealInnerProductSpace Topology
@@ -108,6 +108,7 @@ namespace Papers.arxiv_2501_04781
 section MatrixOperators
 
 /-- Continuous linear operator on `EuclideanSpace ℝ (Fin _)` induced by a real matrix `M`. -/
+@[expose]
 noncomputable def matOp {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ) :
     EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m) :=
   M.toEuclideanLin.toContinuousLinearMap
@@ -224,7 +225,8 @@ end MatrixOperators
 section CDSReformulation
 
 /-- Time-dependent polyhedral constraint set
-`K(t) = {x ∈ ℝⁿ | C x + G u(t) + F ≥ 0}` from `\eqref{CDS}`. -/
+`K(t) = {x ∈ ℝⁿ | C x + G u(t) + F ≥ 0}` from Eq. (19). -/
+@[expose]
 def cdsConstraintSet {n m p : ℕ} (C : Matrix (Fin m) (Fin n) ℝ)
     (G : Matrix (Fin m) (Fin p) ℝ) (F : EuclideanSpace ℝ (Fin m))
     (u : ℝ → EuclideanSpace ℝ (Fin p)) (t : ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
@@ -238,7 +240,7 @@ theorem cdsConstraintSet_def {n m p : ℕ} (C : Matrix (Fin m) (Fin n) ℝ)
       {x | ∀ i : Fin m, 0 ≤ (C.mulVec x.ofLp + G.mulVec (u t).ofLp + F.ofLp) i} := rfl
 
 /-- Membership characterization for `cdsConstraintSet`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_cdsConstraintSet_iff {n m p : ℕ} {C : Matrix (Fin m) (Fin n) ℝ}
     {G : Matrix (Fin m) (Fin p) ℝ} {F : EuclideanSpace ℝ (Fin m)}
     {u : ℝ → EuclideanSpace ℝ (Fin p)} {t : ℝ} {x : EuclideanSpace ℝ (Fin n)} :
@@ -246,6 +248,7 @@ theorem mem_cdsConstraintSet_iff {n m p : ℕ} {C : Matrix (Fin m) (Fin n) ℝ}
       ∀ i : Fin m, 0 ≤ (C.mulVec x.ofLp + G.mulVec (u t).ofLp + F.ofLp) i := Iff.rfl
 
 /-- Transformed moving constraint set `S(t) = R(K(t)) = {R x | x ∈ K(t)}`. -/
+@[expose]
 def cdsSweepingSet {n m p : ℕ} (R : Matrix (Fin n) (Fin n) ℝ)
     (C : Matrix (Fin m) (Fin n) ℝ) (G : Matrix (Fin m) (Fin p) ℝ)
     (F : EuclideanSpace ℝ (Fin m)) (u : ℝ → EuclideanSpace ℝ (Fin p))
@@ -261,7 +264,7 @@ theorem cdsSweepingSet_def {n m p : ℕ} (R : Matrix (Fin n) (Fin n) ℝ)
       (fun x ↦ WithLp.toLp 2 (R.mulVec x.ofLp)) '' cdsConstraintSet C G F u t := rfl
 
 /-- Membership characterization for `cdsSweepingSet`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_cdsSweepingSet_iff {n m p : ℕ} {R : Matrix (Fin n) (Fin n) ℝ}
     {C : Matrix (Fin m) (Fin n) ℝ} {G : Matrix (Fin m) (Fin p) ℝ}
     {F : EuclideanSpace ℝ (Fin m)} {u : ℝ → EuclideanSpace ℝ (Fin p)}
@@ -358,7 +361,8 @@ theorem isBallCompact_cdsSweepingSet {n m p : ℕ} {R : Matrix (Fin n) (Fin n) �
   isBallCompact_of_isClosed_finiteDimensional (isClosed_cdsSweepingSet hR_unit C G F u t)
 
 /-- Pointwise solution predicate at time `t` for the linear complementarity dynamical system
-`\eqref{CDS}` with `D = 0`. -/
+Eq. (19) with `D = 0`. -/
+@[expose]
 def IsCDSSolAt {n m p : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
     (C : Matrix (Fin m) (Fin n) ℝ) (E : Matrix (Fin n) (Fin p) ℝ)
     (G : Matrix (Fin m) (Fin p) ℝ) (F : EuclideanSpace ℝ (Fin m))
@@ -371,6 +375,7 @@ def IsCDSSolAt {n m p : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n
 
 /-- Pointwise differential inclusion predicate at time `t` for the transformed sweeping process
 `\dot{z}(t) ∈ -N(S(t); z(t)) + R A R⁻¹ z(t) + R E u(t)`. -/
+@[expose]
 def IsCDSSweepingSolAt {n m p : ℕ} (R A : Matrix (Fin n) (Fin n) ℝ)
     (C : Matrix (Fin m) (Fin n) ℝ) (E : Matrix (Fin n) (Fin p) ℝ)
     (G : Matrix (Fin m) (Fin p) ℝ) (F : EuclideanSpace ℝ (Fin m))
@@ -408,7 +413,7 @@ theorem neg_matOp_mul_mem_clarkeNormalCone {n m p : ℕ} {P R : Matrix (Fin n) (
   simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial]
   exact Finset.sum_nonneg fun i _ ↦ mul_nonneg (hy i) (hζ i)
 
-/-- Under complementarity and `D = 0`, `P * B = Cᵀ`, `R * R = P`, the ODE `\eqref{CDS}` at `t`
+/-- Under complementarity and `D = 0`, `P * B = Cᵀ`, `R * R = P`, the ODE (Eq. (19)) at `t`
 is equivalent to the transformed sweeping-process derivative identity for `z(s) = R x(s)` with
 normal `-R B ζ(t)`. -/
 theorem cds_iff_sweepingProcessAt_of_complementarity {n m p : ℕ}
@@ -455,7 +460,7 @@ theorem cds_iff_sweepingProcessAt_of_complementarity {n m p : ℕ}
       simp [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hR_det, Matrix.one_mulVec]
     rwa [hfun, hval] at hback
 
-/-- Every solution `(x, ζ)` of `\eqref{CDS}` at `t` produces a solution `z(s) = R x(s)` of the
+/-- Every solution `(x, ζ)` of Eq. (19) at `t` produces a solution `z(s) = R x(s)` of the
 transformed sweeping process at `t`. -/
 theorem cds_implies_sweepingProcessAt {n m p : ℕ}
     {P R A : Matrix (Fin n) (Fin n) ℝ} {B : Matrix (Fin n) (Fin m) ℝ}
@@ -477,7 +482,8 @@ end CDSReformulation
 
 section PrimalDualAndLemma72
 
-/-- Primal objective `‖x - R y‖²` of `\eqref{P_t_canon}`. -/
+/-- Primal objective `‖x - R y‖²` of Eq. (20). -/
+@[expose]
 noncomputable def cdsPrimalObj {n : ℕ} (R : Matrix (Fin n) (Fin n) ℝ)
     (x y : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ‖x - matOp R y‖ ^ 2
@@ -487,7 +493,7 @@ theorem cdsPrimalObj_def {n : ℕ} (R : Matrix (Fin n) (Fin n) ℝ)
     (x y : EuclideanSpace ℝ (Fin n)) :
     cdsPrimalObj R x y = ‖x - matOp R y‖ ^ 2 := rfl
 
-/-- Quadratic expansion `‖x - R y‖² = ⟪y, P y⟫ - 2 ⟪R x, y⟫ + ‖x‖²` from `\eqref{P_t_canon}`. -/
+/-- Quadratic expansion `‖x - R y‖² = ⟪y, P y⟫ - 2 ⟪R x, y⟫ + ‖x‖²` from Eq. (20). -/
 theorem cdsPrimalObj_eq_quadratic {n : ℕ} {P R : Matrix (Fin n) (Fin n) ℝ}
     (hR_symm : R.IsSymm) (hRR : R * R = P) (x y : EuclideanSpace ℝ (Fin n)) :
     cdsPrimalObj R x y = ⟪y, matOp P y⟫ - 2 * ⟪matOp R x, y⟫ + ‖x‖ ^ 2 := by
@@ -500,7 +506,8 @@ theorem cdsPrimalObj_eq_quadratic {n : ℕ} {P R : Matrix (Fin n) (Fin n) ℝ}
   rw [h1, h2]
   ring
 
-/-- Dual objective in `\eqref{D_t_canon}` with `Q = P`, `f = -R x`, `A = -C`, `b = G u(t) + F`. -/
+/-- Dual objective in Eq. (21) with `Q = P`, `f = -R x`, `A = -C`, `b = G u(t) + F`. -/
+@[expose]
 noncomputable def cdsDualObj {n m p : ℕ} (P R : Matrix (Fin n) (Fin n) ℝ)
     (C : Matrix (Fin m) (Fin n) ℝ) (G : Matrix (Fin m) (Fin p) ℝ)
     (F : EuclideanSpace ℝ (Fin m)) (u : ℝ → EuclideanSpace ℝ (Fin p))
@@ -509,7 +516,8 @@ noncomputable def cdsDualObj {n m p : ℕ} (P R : Matrix (Fin n) (Fin n) ℝ)
     2 * ⟪matOp (C * P⁻¹ * R) x + matOp G (u t) + F, lam⟫ -
     ⟪x, matOp (Rᵀ * P⁻¹ * R) x⟫
 
-/-- KKT primal recovery map `y(λ) = B λ + R⁻¹ x` from `\eqref{KKT}`. -/
+/-- KKT primal recovery map `y(λ) = B λ + R⁻¹ x` from Eq. (22). -/
+@[expose]
 noncomputable def cdsPrimalOfDual {n m : ℕ} (B : Matrix (Fin n) (Fin m) ℝ)
     (R_inv : Matrix (Fin n) (Fin n) ℝ) (lam : EuclideanSpace ℝ (Fin m))
     (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
@@ -521,7 +529,7 @@ theorem cdsPrimalOfDual_def {n m : ℕ} (B : Matrix (Fin n) (Fin m) ℝ)
     (x : EuclideanSpace ℝ (Fin n)) :
     cdsPrimalOfDual B R_inv lam x = matOp B lam + matOp R_inv x := rfl
 
-/-- Exact primal-dual gap identity for `\eqref{P_t_canon}`–`\eqref{D_t_canon}`. -/
+/-- Exact primal-dual gap identity for Eq. (20)–(21). -/
 theorem cdsPrimalObj_sub_cdsDualObj {n m p : ℕ} {P R : Matrix (Fin n) (Fin n) ℝ}
     {B : Matrix (Fin n) (Fin m) ℝ} {C : Matrix (Fin m) (Fin n) ℝ}
     {G : Matrix (Fin m) (Fin p) ℝ} {F : EuclideanSpace ℝ (Fin m)}
@@ -589,7 +597,7 @@ theorem cdsPrimalObj_sub_cdsDualObj {n m p : ℕ} {P R : Matrix (Fin n) (Fin n) 
   rw [hxnorm]
   ring
 
-/-- Weak duality between `\eqref{P_t_canon}` and `\eqref{D_t_canon}`:
+/-- Weak duality between Eq. (20) and Eq. (21):
 `cdsDualObj P R C G F u t x lam + ‖x‖ ^ 2 ≤ cdsPrimalObj R x y`. -/
 theorem cdsWeakDuality {n m p : ℕ} {P R : Matrix (Fin n) (Fin n) ℝ}
     {B : Matrix (Fin n) (Fin m) ℝ} {C : Matrix (Fin m) (Fin n) ℝ}
@@ -611,7 +619,7 @@ theorem cdsWeakDuality {n m p : ℕ} {P R : Matrix (Fin n) (Fin n) ℝ}
     exact Finset.sum_nonneg fun i _ ↦ mul_nonneg (hlam i) (hy i)
   linarith
 
-/-- KKT primal-dual optimality (`\eqref{KKT}`): if `(y*, λ*)` satisfies primal feasibility, dual
+/-- KKT primal-dual optimality (Eq. (22)): if `(y*, λ*)` satisfies primal feasibility, dual
 nonnegativity, complementarity, and `y* = B λ* + R⁻¹ x`, then `y*` minimizes `‖x - R y‖²` over
 `K(t)`, `λ*` maximizes the dual objective over `ℝ₊ᵐ`, and `d_{S(t)}(x) = ‖x - R y*‖`. -/
 theorem cdsKKTOptimal {n m p : ℕ} {P R : Matrix (Fin n) (Fin n) ℝ}
@@ -674,7 +682,8 @@ theorem isHermitian_cdsDualMatrix {n m : ℕ} {P : Matrix (Fin n) (Fin n) ℝ}
   rw [hPinv_symm, Matrix.mul_assoc]
 
 /-- Coordinatewise projection `[v]₊` onto the nonnegative orthant `ℝ₊ᵐ` in
-`EuclideanSpace ℝ (Fin m)` (`\eqref{projected-gradient}`). -/
+`EuclideanSpace ℝ (Fin m)` (Eq. (23)). -/
+@[expose]
 def orthantProj {m : ℕ} (v : EuclideanSpace ℝ (Fin m)) : EuclideanSpace ℝ (Fin m) :=
   WithLp.toLp 2 fun i : Fin m ↦ max 0 (v.ofLp i)
 
@@ -704,9 +713,10 @@ theorem orthantProj_mem_metricProjSet {m : ℕ} (v : EuclideanSpace ℝ (Fin m))
       nlinarith
   nlinarith [norm_nonneg (v - orthantProj v), norm_nonneg (v - w)]
 
-/-- Single projected-gradient iteration (`\eqref{projected-gradient}`, line 838) for the dual
-quadratic program `\eqref{D_t_canon}`:
+/-- Single projected-gradient iteration (Eq. (23), line 838) for the dual
+quadratic program (Eq. (21)):
 `λ ↦ [λ - (1 / λ_max(C B)) (C B λ + Bᵀ R x + G u(t) + F)]₊`. -/
+@[expose]
 noncomputable def cdsProjGradStep {n m p : ℕ} [NeZero m]
     {B : Matrix (Fin n) (Fin m) ℝ} {C : Matrix (Fin m) (Fin n) ℝ}
     (hCB : (C * B).IsHermitian) (R : Matrix (Fin n) (Fin n) ℝ)
@@ -716,8 +726,9 @@ noncomputable def cdsProjGradStep {n m p : ℕ} [NeZero m]
   orthantProj (lam - (1 / hCB.maxEigenvalue) •
     (matOp (C * B) lam + matOp Bᵀ (matOp R x) + matOp G (u t) + F))
 
-/-- Projected-gradient sequence `(λ_k)_{k ∈ ℕ}` generated by `\eqref{projected-gradient}` from
+/-- Projected-gradient sequence `(λ_k)_{k ∈ ℕ}` generated by Eq. (23) from
 initial dual iterate `lam₀`. -/
+@[expose]
 noncomputable def cdsProjGradSeq {n m p : ℕ} [NeZero m]
     {B : Matrix (Fin n) (Fin m) ℝ} {C : Matrix (Fin m) (Fin n) ℝ}
     (hCB : (C * B).IsHermitian) (R : Matrix (Fin n) (Fin n) ℝ)
@@ -747,7 +758,8 @@ theorem cdsProjGradSeq_succ {n m p : ℕ} [NeZero m]
       cdsProjGradStep hCB R G F u t x (cdsProjGradSeq hCB R G F u t x lam₀ k) := rfl
 
 /-- Sequence supremum `M := ⨆ k : ℕ, (‖P‖ ‖B (λ_k + λ*) + 2 R⁻¹ x‖ + 2 ‖R x‖) ‖B‖` from
-Lemma 7.2(ii) (`\label{lema-dual-bound}`, line 850). -/
+Lemma 7.2(ii) (line 850). -/
+@[expose]
 noncomputable def cdsDualBoundConst {n m : ℕ}
     (P R : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
     (x : EuclideanSpace ℝ (Fin n))
@@ -757,7 +769,7 @@ noncomputable def cdsDualBoundConst {n m : ℕ}
     (‖matOp P‖ * ‖matOp B (lamSeq k + lamStar) + (2 : ℝ) • matOp R⁻¹ x‖ +
       2 * ‖matOp R x‖) * ‖matOp B‖
 
-/-- Lemma 7.2(i) (`\label{lema-dual-bound}`, `arXiv:2501.04781`):
+/-- Lemma 7.2(i) (`arXiv:2501.04781`, Section 7):
 `‖y_k - y*‖ ≤ ‖B‖ ‖λ_k - λ*‖` for `y_k = B λ_k + R⁻¹ x` and `y* = B λ* + R⁻¹ x`. -/
 theorem norm_sub_primal_le_opNorm_mul {n m : ℕ} (B : Matrix (Fin n) (Fin m) ℝ)
     (R_inv : Matrix (Fin n) (Fin n) ℝ) (x : EuclideanSpace ℝ (Fin n))
@@ -770,8 +782,8 @@ theorem norm_sub_primal_le_opNorm_mul {n m : ℕ} (B : Matrix (Fin n) (Fin m) �
   rw [hdiff]
   exact (matOp B).le_opNorm (lam_k - lamStar)
 
-/-- Repaired Lemma 7.2(ii) (`\label{lema-dual-bound}`, `arXiv:2501.04781`):
-for the projected-gradient sequence `(λ_k)` generated by `\eqref{projected-gradient}` with
+/-- Repaired Lemma 7.2(ii) (`arXiv:2501.04781`, Section 7):
+for the projected-gradient sequence `(λ_k)` generated by Eq. (23) with
 bounded iterates and `M := cdsDualBoundConst P R B x (λ_k) λ*`, under the corrected strict `min`
 dual residual bound `‖λ_k - λ*‖ < min (ε / M) (η / (‖B‖ ‖R‖))`, the primal iterate
 `y_k = B λ_k + R⁻¹ x` satisfies `R y_k ∈ approxProjEta (cdsSweepingSet R C G F u t) ε η x`. -/
@@ -898,10 +910,10 @@ theorem mem_approxProjEta_of_dual_bound {n m p : ℕ} [NeZero m]
     rw [hinfDist]
     linarith [hε_pos]
 
-/-- Explicit 2D projected-gradient trajectory (`\eqref{projected-gradient}`) disproving the `max`
-formulation of Lemma 7.2(ii) (`\label{lema-dual-bound}`, line 850): on `P = R = B = C = I₂`,
+/-- Explicit 2D projected-gradient trajectory (Eq. (23)) disproving the `max`
+formulation of Lemma 7.2(ii) (line 850): on `P = R = B = C = I₂`,
 `G = 0`, `F = 0`, `u ≡ 0`, `t = 0`, `x = (-1, 0)`, `y* = (0, 0)`, `λ* = (1, 0)`, `ε = 1`,
-`η = 1/10`, starting `\eqref{projected-gradient}` at `λ₀ = (5/6, 0)` yields `λ_k = λ*` for all
+`η = 1/10`, starting Eq. (23) at `λ₀ = (5/6, 0)` yields `λ_k = λ*` for all
 `k ≥ 1`, exact sequence supremum `M = 13/6`, and `‖λ₀ - λ*‖ = 1/6 ≤ 6/13 = max (ε / M)`
 `(η / (‖B‖ ‖R‖))`, yet `R y₀ = (-1/6, 0) ∉ approxProjEta S 1 (1/10) x`. -/
 theorem not_mem_approxProjEta_under_max_bound :
@@ -1041,7 +1053,7 @@ theorem not_mem_approxProjEta_under_max_bound :
   linarith [(abs_le.mp hb0).1]
 
 /-- Universal refutation (`¬ ∀ ...`) of the `max` dual-residual implication in Lemma 7.2(ii)
-(`\label{lema-dual-bound}`, line 850) under all standing and local hypotheses of Section 7. -/
+(line 850) under all standing and local hypotheses of Section 7. -/
 theorem not_forall_mem_approxProjEta_of_max_dual_bound :
     ¬ (∀ (n m p : ℕ) [NeZero m] (P R : Matrix (Fin n) (Fin n) ℝ)
         (B : Matrix (Fin n) (Fin m) ℝ) (C : Matrix (Fin m) (Fin n) ℝ)
@@ -1103,12 +1115,14 @@ end PrimalDualAndLemma72
 section ElectricalCircuitExample
 
 /-- Affine-in-state sweeping process drift `f(t, z) = R A R⁻¹ z + R E u(t)` from Section 7. -/
+@[expose]
 noncomputable def cdsDrift {n : ℕ} (R A : Matrix (Fin n) (Fin n) ℝ)
     (E : Matrix (Fin n) (Fin 1) ℝ) (u : ℝ → ℝ) (t : ℝ)
     (z : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   matOp (R * A * R⁻¹) z + matOp (R * E) (WithLp.toLp 2 fun _ : Fin 1 ↦ u t)
 
 /-- Singleton set-valued drift `F(t, z) = {f(t, z)}` for `HypF1`, `HypF2`, `HypF3`. -/
+@[expose]
 noncomputable def cdsDriftSet {n : ℕ} (R A : Matrix (Fin n) (Fin n) ℝ)
     (E : Matrix (Fin n) (Fin 1) ℝ) (u : ℝ → ℝ) (t : ℝ)
     (z : EuclideanSpace ℝ (Fin n)) : Set (EuclideanSpace ℝ (Fin n)) :=
@@ -1127,7 +1141,7 @@ theorem cdsDrift_lipschitzWith {n : ℕ} (R A : Matrix (Fin n) (Fin n) ℝ)
   rw [hdiff]
   exact (matOp (R * A * R⁻¹)).le_opNorm (z₁ - z₂)
 
-/-- One-sided Lipschitz / monotonicity bound `\eqref{monotonicity}` for `cdsDrift`. -/
+/-- One-sided Lipschitz / monotonicity bound (Eq. (15)) for `cdsDrift`. -/
 theorem cdsDrift_oneSidedLipschitz {n : ℕ} (R A : Matrix (Fin n) (Fin n) ℝ)
     (E : Matrix (Fin n) (Fin 1) ℝ) (u : ℝ → ℝ) (t : ℝ)
     (z₁ z₂ : EuclideanSpace ℝ (Fin n)) :
@@ -1201,7 +1215,7 @@ theorem cdsDrift_hypF3 {n : ℕ} (R A : Matrix (Fin n) (Fin n) ℝ)
     (E : Matrix (Fin n) (Fin 1) ℝ) {u : ℝ → ℝ} (hu : Continuous u) (T : ℝ) :
     HypF3 (cdsDriftSet R A E u) T 1 (cdsDrift R A E u) := by
   refine ⟨zero_lt_one, fun z ↦ ⟨?_, fun t _ ↦ ?_⟩⟩
-  · refine Continuous.stronglyMeasurable ?_
+  · refine Continuous.aestronglyMeasurable ?_
     refine continuous_const.add ((matOp (R * E)).continuous.comp ?_)
     exact (PiLp.continuous_toLp 2 _).comp (continuous_pi fun _ ↦ hu)
   · rw [mem_approxProj_iff]
@@ -1209,34 +1223,40 @@ theorem cdsDrift_hypF3 {n : ℕ} (R A : Matrix (Fin n) (Fin n) ℝ)
     rw [cdsDriftSet, Metric.infDist_singleton]
     exact lt_add_one _
 
-/-- State matrix `A` of the 3-state diode circuit (`\eqref{Electrical-Circuit}`, Example 7.3). -/
+/-- State matrix `A` of the 3-state diode circuit (Eq. (25), Example 7.3). -/
+@[expose]
 noncomputable def circuitA (R₁ R₂ R₃ L₂ L₃ C₄ : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   !![0, 1, 0;
      -(1 / (L₃ * C₄)), -((R₁ + R₃) / L₃), R₁ / L₃;
      0, R₁ / L₂, -((R₁ + R₂) / L₂)]
 
 /-- Diode multiplier matrix `B` of Example 7.3. -/
+@[expose]
 noncomputable def circuitB (L₂ L₃ : ℝ) : Matrix (Fin 3) (Fin 2) ℝ :=
   !![0, 0;
      1 / L₃, 1 / L₃;
      -(1 / L₂), 0]
 
 /-- Complementarity output matrix `C` of Example 7.3. -/
+@[expose]
 def circuitC : Matrix (Fin 2) (Fin 3) ℝ :=
   !![0, 1, -1;
      0, 1, 0]
 
 /-- Source input matrix `E` of Example 7.3. -/
+@[expose]
 noncomputable def circuitE (L₂ L₃ : ℝ) : Matrix (Fin 3) (Fin 1) ℝ :=
   !![0;
      1 / L₃;
      1 / L₂]
 
 /-- Energy metric matrix `P = diag(1, L₃, L₂)` of Example 7.3. -/
+@[expose]
 def circuitP (L₂ L₃ : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.diagonal ![1, L₃, L₂]
 
 /-- Symmetric square-root matrix `R = diag(1, √L₃, √L₂)` of Example 7.3. -/
+@[expose]
 noncomputable def circuitR (L₂ L₃ : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.diagonal ![1, Real.sqrt L₃, Real.sqrt L₂]
 
@@ -1268,7 +1288,7 @@ theorem circuitP_mul_circuitB {L₂ L₃ : ℝ} (hL₂ : 0 < L₂) (hL₃ : 0 < 
       hL₃.ne', hL₂.ne']
 
 /-- Exact equivalence between the componentwise electrical circuit equations
-`\eqref{Electrical-Circuit}` (lines 881–892) and `IsCDSSolAt`. -/
+Eq. (25) (lines 881–892) and `IsCDSSolAt`. -/
 theorem circuit_isCDSSolAt_iff (R₁ R₂ R₃ L₂ L₃ C₄ : ℝ) (u : ℝ → ℝ)
     (x : ℝ → EuclideanSpace ℝ (Fin 3)) (ζ : ℝ → EuclideanSpace ℝ (Fin 2)) (t : ℝ) :
     IsCDSSolAt (circuitA R₁ R₂ R₃ L₂ L₃ C₄) (circuitB L₂ L₃) circuitC (circuitE L₂ L₃)
@@ -1419,6 +1439,7 @@ theorem circuit_sweepingProcess_properties (R₁ R₂ R₃ L₂ L₃ C₄ : ℝ)
 
 /-- Concrete numerical circuit parameters from Example 7.3 (`R₁ = 1, R₂ = 2, R₃ = 1, L₂ = 1,
 L₃ = 2, C₄ = 1`) and sinusoidal source `u(t) = 16 sin(6 π t) - 1/2`. -/
+@[expose]
 noncomputable def paperCircuitInput (t : ℝ) : ℝ :=
   16 * Real.sin (6 * Real.pi * t) - 1 / 2
 

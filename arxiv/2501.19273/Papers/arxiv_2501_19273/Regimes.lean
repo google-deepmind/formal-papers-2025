@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Millen Kanabar, Michael Gastpar, "Model
    Non-Collapse: Minimax Bounds for Recursive Discrete Distribution Estimation",
-   arXiv:2501.19273, https://arxiv.org/abs/2501.19273, DOI:
+   arXiv:2501.19273v4, https://arxiv.org/abs/2501.19273v4, DOI:
    https://doi.org/10.1109/tit.2025.3649611. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -10,50 +10,54 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2501_19273.LowerBounds
-public import Papers.arxiv_2501_19273.SequenceBounds
+public import Papers.arxiv_2501_19273.OracleAndReplacement
+public import Papers.arxiv_2501_19273.UpperBounds
+
+import Papers.arxiv_2501_19273.SequenceBounds
 
 /-!
 # Sample-Complexity Regimes for Recursive Discrete Distribution Estimation
 
 Formalization of the asymptotic and finite-stage minimax risk regimes for recursive self-consuming
-discrete distribution estimation (`self-consumption_arxiv.tex`):
+discrete distribution estimation (`self-consumption_final_arxiv.tex`):
 
-* **Section 1**: Proposition `\label{prop:basic}` (`prop_basic_lower_bound`,
+* **Section 1**: Proposition 1 (`prop_basic_lower_bound`,
   `prop_basic_upper_bound`) in the constant-bounded mixing regime $\alpha_i \ge l > 0$.
-* **Section 2**: Proposition `\label{prop:matching}` (`prop_matching_cumulErrorTerm_le`,
+* **Section 2**: Proposition 2 (`prop_matching_cumulErrorTerm_le`,
   `prop_matching_lower_bound`, `prop_matching_k_indep_asymptotic`) in the matching regime
   $\alpha_i = \Omega(1 / \sum_{j < i} n_j \alpha_j^2)$ and its $k$-independent asymptotic
   refinement when $1 / \sum_{j < i} n_j \alpha_j^2 = o(\alpha_i)$.
-* **Section 3**: Proposition `\label{prop:non-matching}` and Appendix `\label{app:non-matching}`
+* **Section 3**: Proposition 3 and Appendix D
   (`prop_non_matching_sum_sq_le`, `prop_non_matching_cumulErrorTerm_le`,
   `prop_non_matching_lower_bound`) in the fast-decay regime $\alpha_s = O(1 / \sum_{i < s} n_i
   \alpha_i^2)$ with $n_s \alpha_s = O(\sum_{i < s} n_i \alpha_i)$.
-* **Section 4**: Claims `\label{ex:matching}` and `\label{ex:non-matching}` and Figure
-  `\label{fig:regimesconvergence}` (`claim_matching_bounds`, `claim_matching_oracle_gap`,
+* **Section 4**: Claims 1 and 2 and Figure 2
+  (`claim_matching_bounds`, `claim_matching_bounds_of_beta_le_one`,
+  `claim_matching_oracle_gap`, `claim_matching_oracle_gap_of_beta_le_one`,
   `claim_non_matching_bounds`) for polynomial schedules $n_i \approx a(i+1)^{\beta+\gamma}$,
   $\alpha_i = (i+1)^{-\gamma}$.
-* **Section 5**: Table `\label{tab:regimes}` boundary regimes
+* **Section 5**: Table 1 boundary regimes
   (`table1_fast_real_arrival_lower_bound`, `table1_bounded_cumul_samples_bounds`).
 * **Section 6**: Intended-domain joint non-vacuity witness (`joint_non_vacuity_witness`).
 
 ## Source correspondence
 
-Anchored to `self-consumption_arxiv.tex`:
+Anchored to `self-consumption_final_arxiv.tex` (`arXiv:2501.19273v4`):
 
-* Table `\label{tab:regimes}` (lines 81–110): `prop_basic_lower_bound`, `prop_basic_upper_bound`,
+* Table 1 (lines 106–132): `prop_basic_lower_bound`, `prop_basic_upper_bound`,
   `prop_matching_lower_bound`, `prop_matching_k_indep_asymptotic`, `prop_non_matching_lower_bound`,
   `table1_fast_real_arrival_lower_bound`, `table1_bounded_cumul_samples_bounds`.
-* Claim `\label{ex:matching}` (lines 237–264): `claim_matching_bounds`,
-  `claim_matching_oracle_gap`.
-* Claim `\label{ex:non-matching}` and Figure `\label{fig:regimesconvergence}` (lines 270–295):
+* Claim 1 (lines 293–322): `claim_matching_bounds`,
+  `claim_matching_bounds_of_beta_le_one`, `claim_matching_oracle_gap`,
+  `claim_matching_oracle_gap_of_beta_le_one`.
+* Claim 2 and Figure 2 (lines 326–355):
   `claim_non_matching_bounds`.
-* Proposition `\label{prop:basic}` (lines 305–313): `prop_basic_lower_bound`,
+* Proposition 1 (lines 365–373): `prop_basic_lower_bound`,
   `prop_basic_upper_bound`.
-* Proposition `\label{prop:matching}` (lines 316–324): `prop_matching_cumulErrorTerm_le`,
+* Proposition 2 (lines 376–384): `prop_matching_cumulErrorTerm_le`,
   `prop_matching_lower_bound`, `prop_matching_k_indep_asymptotic`.
-* Proposition `\label{prop:non-matching}` and Section `\label{app:non-matching}` (lines 328–340,
-  557–597): `prop_non_matching_sum_sq_le`, `prop_non_matching_cumulErrorTerm_le`,
+* Proposition 3 and Appendix D (lines 388–401,
+  611–664): `prop_non_matching_sum_sq_le`, `prop_non_matching_cumulErrorTerm_le`,
   `prop_non_matching_lower_bound`.
 -/
 
@@ -113,9 +117,9 @@ private lemma cumulErrorTerm_le_sum_linear {k : ℕ} [NeZero k] (n : ℕ → ℕ
         · exact mul_nonneg (Nat.cast_nonneg _)
             (hα i hi_pos (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi))).1
 
-/-! ### 1. Constant-Bounded Mixing Regime (Proposition `\label{prop:basic}`) -/
+/-! ### 1. Constant-Bounded Mixing Regime (Proposition 1) -/
 
-/-- Proposition 1 (`\label{prop:basic}`), lower bound: when `2 ≤ k`, `α 0 = 1`, `l ≤ α i ≤ 1` for
+/-- Proposition 1, lower bound: when `2 ≤ k`, `α 0 = 1`, `l ≤ α i ≤ 1` for
 all `i ≤ t` (`0 < l`), and `k / (4 * l) ≤ ∑_{i ≤ t} n_i α_i`, the minimax $\ell_2^2$ risk is at
 least `(1 / 1024) / ∑_{i ≤ t} n_i α_i`. -/
 theorem prop_basic_lower_bound {k : ℕ} (hk : 2 ≤ k) (n : ℕ → ℕ) (α : ℕ → ℝ) (t : ℕ)
@@ -153,32 +157,46 @@ theorem prop_basic_lower_bound {k : ℕ} (hk : 2 ≤ k) (n : ℕ → ℕ) (α : 
     linarith
   exact hcmp.trans hlb
 
-/-- Proposition 1 (`\label{prop:basic}`), upper bound: when `0 < l ≤ α i` for all `i ≤ t` and
-`minimaxL2SqRisk ≤ (1 - 1 / k) / ∑_{i ≤ t} n_i α_i^2`, we have
-`minimaxL2SqRisk ≤ ((1 - 1 / k) / l) / ∑_{i ≤ t} n_i α_i`. -/
+/-- Proposition 1, upper bound: under Theorem 2's hypotheses (`0 < n 0`,
+`α 0 = 1`, `α i ∈ [0, 1]`, and `n i * α i ≤ ∑_{j ≤ i} n j * α j ^ 2`) and `0 < l ≤ α i` for all
+`i ≤ t`, the Theorem 2 estimator `linearSelfConsumingEst` satisfies
+`minimaxL2SqRisk n α t hα (fun i ↦ linearSelfConsumingEst n α k i.1) ≤
+((1 - 1 / k) / l) / ∑_{i ≤ t} n_i α_i`. -/
 theorem prop_basic_upper_bound {k : ℕ} [NeZero k] (n : ℕ → ℕ) (α : ℕ → ℝ) (t : ℕ)
+    (hn0 : 0 < n 0) (hα0 : α 0 = 1)
     (hα : ∀ i, 1 ≤ i → i ≤ t → α i ∈ Set.Icc (0 : ℝ) 1)
-    (pHat : ∀ i : Fin t, StageEstimator n k i.1) {l : ℝ} (hl : 0 < l)
-    (hα_ge : ∀ i ≤ t, l ≤ α i)
-    (hS₁_pos : 0 < ∑ i ∈ Finset.range (t + 1), (n i : ℝ) * α i)
-    (hub : minimaxL2SqRisk n α t hα pHat ≤
-      (1 - 1 / (k : ℝ)) / (∑ i ∈ Finset.range (t + 1), (n i : ℝ) * α i ^ 2)) :
-    minimaxL2SqRisk n α t hα pHat ≤
+    (hsched : ∀ i, 1 ≤ i → i ≤ t →
+      (n i : ℝ) * α i ≤ ∑ j ∈ Finset.range (i + 1), (n j : ℝ) * α j ^ 2)
+    {l : ℝ} (hl : 0 < l) (hα_ge : ∀ i ≤ t, l ≤ α i) :
+    minimaxL2SqRisk n α t hα (fun i ↦ linearSelfConsumingEst n α k i.1) ≤
       ((1 - 1 / (k : ℝ)) / l) / (∑ i ∈ Finset.range (t + 1), (n i : ℝ) * α i) := by
   have hk_ge_one : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast NeZero.pos k
   have hnum_nonneg : 0 ≤ 1 - 1 / (k : ℝ) :=
     sub_nonneg.mpr ((div_le_one (by positivity)).mpr hk_ge_one)
   let S₁ := ∑ i ∈ Finset.range (t + 1), (n i : ℝ) * α i
   let S₂ := ∑ i ∈ Finset.range (t + 1), (n i : ℝ) * α i ^ 2
+  have hS₁_pos : 0 < S₁ := by
+    have h0_mem : 0 ∈ Finset.range (t + 1) := Finset.mem_range.mpr (Nat.succ_pos t)
+    have h0_pos : 0 < (n 0 : ℝ) * α 0 := by
+      have : (0 : ℝ) < (n 0 : ℝ) := Nat.cast_pos.mpr hn0
+      simpa [hα0]
+    have hnonneg : ∀ i ∈ Finset.range (t + 1), 0 ≤ (n i : ℝ) * α i := fun i hi ↦
+      mul_nonneg (Nat.cast_nonneg _)
+        (hl.le.trans (hα_ge i (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi))))
+    exact lt_of_lt_of_le h0_pos (Finset.single_le_sum hnonneg h0_mem)
   have hS₂_ge : l * S₁ ≤ S₂ := mul_sum_le_sum_sq_of_ge n α t hl.le hα_ge
   have hS₂_pos : 0 < S₂ := lt_of_lt_of_le (mul_pos hl hS₁_pos) hS₂_ge
+  have hub : minimaxL2SqRisk n α t hα (fun i ↦ linearSelfConsumingEst n α k i.1) ≤
+      (1 - 1 / (k : ℝ)) / S₂ :=
+    (minimaxL2SqRisk_le_worstCaseL2SqRisk n α t hα _ (linearSelfConsumingEst n α k t)).trans
+      (worstCaseL2SqRisk_linearSelfConsumingEst_le n α k t hn0 hα0 hα hsched)
   refine hub.trans ?_
   rw [div_div, div_le_div_iff₀ hS₂_pos (mul_pos hl hS₁_pos)]
   exact mul_le_mul_of_nonneg_left hS₂_ge hnum_nonneg
 
-/-! ### 2. Matching-Bounds Regime (Proposition `\label{prop:matching}`) -/
+/-! ### 2. Matching-Bounds Regime (Proposition 2) -/
 
-/-- Proposition 2 (`\label{prop:matching}`), cumulative error bound: if stage `0..t-1` estimators
+/-- Proposition 2, cumulative error bound: if stage `0..t-1` estimators
 satisfy `worstCaseL2SqRisk ≤ c₀ / ∑_{j < i} n_j α_j^2` and `1 ≤ C₁ * α i * ∑_{j < i} n_j α_j^2`
 for `1 ≤ i ≤ t`, then `cumulErrorTerm(1/(4k)) ≤ 16 k^2 c₀ C₁ ∑_{i ≤ t} n_i α_i^2`. -/
 theorem prop_matching_cumulErrorTerm_le {k : ℕ} [NeZero k] (n : ℕ → ℕ) (α : ℕ → ℝ) (t : ℕ)
@@ -248,7 +266,7 @@ theorem prop_matching_cumulErrorTerm_le {k : ℕ} [NeZero k] (n : ℕ → ℕ) (
           _ ≤ 16 * (k : ℝ) ^ 2 * c₀ * C₁ * ∑ i ∈ Finset.range (t + 1), (n i : ℝ) * α i ^ 2 :=
               mul_le_mul_of_nonneg_left hsum_le (by positivity)
 
-/-- Proposition 2 (`\label{prop:matching}`), Part 1: when $\alpha_i = \Omega(1 / \sum_{j < i} n_j
+/-- Proposition 2, Part 1: when $\alpha_i = \Omega(1 / \sum_{j < i} n_j
 \alpha_j^2)$, the minimax $\ell_2^2$ risk is bounded below by
 `(1 / (512 * (1 + 16 * k^2 * c₀ * C₁))) / ∑_{i ≤ t} n_i α_i^2`, matching the upper bound up to a
 constant independent of the stage `t`. -/
@@ -289,7 +307,7 @@ theorem prop_matching_lower_bound {k : ℕ} (hk : 2 ≤ k) (n : ℕ → ℕ) (α
       _ = 1 / 512 * S := by field_simp [hfac_pos.ne']
   exact hcmp.trans hlb
 
-/-- Proposition 2 (`\label{prop:matching}`), Part 2: if additionally
+/-- Proposition 2, Part 2: if additionally
 $1 / (\alpha_i \sum_{j < i} n_j \alpha_j^2) \to 0$ as $i \to \infty$ (i.e.
 $1 / \sum_{j < i} n_j \alpha_j^2 = o(\alpha_i)$) and $\sum_{i \le t} n_i \alpha_i^2 \to +\infty$,
 then for every `ε > 0` there exists `t₀` such that for all `t ≥ t₀`,
@@ -474,9 +492,9 @@ theorem prop_matching_k_indep_asymptotic {k : ℕ} (hk : 2 ≤ k) (n : ℕ → �
       _ = 1 / 512 * S t := by field_simp [show (0 : ℝ) < 1 + ε by linarith]
   exact hcmp.trans hlb
 
-/-! ### 3. Non-Matching Regime (Proposition `\label{prop:non-matching}`, Section VIII) -/
+/-! ### 3. Non-Matching Regime (Proposition 3, Appendix D) -/
 
-/-- Proposition 3 (`\label{prop:non-matching}`), Part 1 (Appendix `\label{app:non-matching}`):
+/-- Proposition 3, Part 1 (Appendix D):
 for antitone $[0, 1]$-valued mixing weights $\alpha$ with $\alpha_s \sum_{i < s} n_i \alpha_i^2
 \le C$ and $n_s \alpha_s \le M_1 \sum_{i < s} n_i \alpha_i$, the effective sample size satisfies
 $\sum_{i=0}^t n_i \alpha_i^2 \le \sqrt{n_0 \alpha_0 + C(2 + M_1)} \sqrt{\sum_{i=0}^t n_i \alpha_i}$.
@@ -493,7 +511,7 @@ theorem prop_non_matching_sum_sq_le (n : ℕ → ℕ) (α : ℕ → ℝ) {C M₁
         Real.sqrt (∑ i ∈ Finset.range (t + 1), (n i : ℝ) * α i) :=
   sum_sq_weight_le_mul_sqrt_sum n α hα_mem hα_anti hC_nonneg hC hM₁_nonneg hM₁ t
 
-/-- Proposition 3 (`\label{prop:non-matching}`), Part 2 (Appendix `\label{app:non-matching}`):
+/-- Proposition 3, Part 2 (Appendix D):
 when $n_s \alpha_s \le M_1 \sum_{i < s} n_i \alpha_i$,
 $\sum_{i \le t} n_i \alpha_i \to +\infty$, and stage `0..t-1` estimators achieve worst-case
 $\ell_2^2$ risk at most $M / \sqrt{\sum_{j \le i} n_j \alpha_j}$, the cumulative error term
@@ -568,7 +586,7 @@ theorem prop_non_matching_cumulErrorTerm_le {k : ℕ} [NeZero k] (n : ℕ → �
           Real.sqrt (∑ i ∈ Finset.range (t + 1), (n i : ℝ) * α i) := by
         dsimp only [a]; ring
 
-/-- Proposition 3 (`\label{prop:non-matching}`): under the four structural conditions of
+/-- Proposition 3: under the four structural conditions of
 Proposition 3 and inductive accuracy $O(1 / \sqrt{\sum_{j \le i} n_j \alpha_j})$ at stages
 `0..t-1`, the minimax $\ell_2^2$ risk at stage `t` is bounded below by
 $m / \sqrt{\sum_{i=0}^t n_i \alpha_i}$ with explicit constant $m > 0$ independent of `t`. -/
@@ -639,7 +657,7 @@ theorem prop_non_matching_lower_bound {k : ℕ} (hk : 2 ≤ k) (n : ℕ → ℕ)
         _ ≤ 1 * Real.sqrt S₁ := by linarith
     exact (h1.trans h2).trans hlb
 
-/-! ### 4. Polynomial-Schedule Claims (`\label{ex:matching}`, `\label{ex:non-matching}`) -/
+/-! ### 4. Polynomial-Schedule Claims (Claims 1 and 2) -/
 
 /-- Polynomial mixing-weight schedule $\alpha_i = (i + 1)^{-\gamma}$. -/
 @[expose] noncomputable def polyAlpha (γ : ℝ) (i : ℕ) : ℝ :=
@@ -766,36 +784,49 @@ private lemma poly_quad_sum_bounds {a β γ : ℝ} (ha : 0 < a) (hβ : 0 < β) (
           mul_le_mul_of_nonneg_left (rpow_sum_upper_bound hsub t) (by linarith)
       _ = (a + 1) * max 1 (1 / (β - γ + 1)) * (((t : ℝ) + 1) ^ (β - γ + 1)) := by ring
 
-/-- Claim 1 (`\label{ex:matching}`, lines 237–260): for polynomial schedules
+/-- Lower quadratic-sum constant $a \min(1 / (\beta - \gamma + 1), 1)$ in Claim 1. -/
+@[expose] noncomputable def claimMatchingALo (a β γ : ℝ) : ℝ :=
+  a * min (1 / (β - γ + 1)) 1
+
+/-- Lower-bound constant $c_{\mathrm{lb}}$ in Claim 1. -/
+@[expose] noncomputable def claimMatchingCLb (k : ℕ) (a β γ : ℝ) : ℝ :=
+  let A_lo := claimMatchingALo a β γ
+  let A_hi := (a + 1) * max 1 (1 / (β - γ + 1))
+  let C₁ := (2 : ℝ) ^ γ / A_lo
+  (1 / (512 * (1 + 16 * (k : ℝ) ^ 2 * 1 * C₁))) / A_hi
+
+/-- Claim 1 (lines 293–318): for polynomial schedules
 `a * (i + 1)^(β + γ) ≤ n i ≤ a * (i + 1)^(β + γ) + 1` and `α i = (i + 1)^(-γ)` with `2 ≤ k`,
-`k / 4 ≤ a`, `0 < β`, `0 < γ ≤ min 1 ((1 + β) / 2)`, and stage `0..t-1` estimators achieving
-the Theorem 2 upper bound `(1 - 1 / k) / ∑_{j ≤ i} n_j α_j^2`, the minimax $\ell_2^2$ risk is
-bounded below by `c_lb * (t + 1)^(-(β - γ + 1))` (and above by `c_ub * (t + 1)^(-(β - γ + 1))`
-whenever `minimaxL2SqRisk ≤ (1 - 1 / k) / ∑_{i ≤ t} n_i α_i^2`), with explicit positive constants
-`c_lb, c_ub` independent of `t`. -/
+`k / 4 ≤ a`, `0 < β`, `0 < γ ≤ min 1 ((1 + β) / 2)`, and Theorem 2's schedule inequality `hsched`,
+the Theorem 2 estimator sequence `linearSelfConsumingEst` achieves
+`minimaxL2SqRisk = Θ((t + 1)^(-(β - γ + 1)))` and for any prior oracle stage estimators
+`pHatOracle`, `oracleMinimaxL2SqRisk = Θ((t + 1)^(-(β + 1)))`. -/
 theorem claim_matching_bounds {k : ℕ} (hk : 2 ≤ k) {a β γ : ℝ} (ha : 0 < a) (hβ₀ : 0 < β)
     (hγ₀ : 0 < γ) (hγ_match : γ ≤ min 1 ((1 + β) / 2))
     (ha_thresh : (k : ℝ) / 4 ≤ a) (n : ℕ → ℕ)
     (hn_lo : ∀ i : ℕ, a * (((i : ℝ) + 1) ^ (β + γ)) ≤ (n i : ℝ))
     (hn_hi : ∀ i : ℕ, (n i : ℝ) ≤ a * (((i : ℝ) + 1) ^ (β + γ)) + 1)
-    (t : ℕ) (pHat : ∀ i : Fin t, StageEstimator n k i.1)
-    (hopt : ∀ r : Fin t,
-      worstCaseL2SqRisk n (polyAlpha γ) r.1
-        (fun j _ _ ↦ polyAlpha_mem_Icc hγ₀.le j)
-        (fun j ↦ pHat (Fin.castLE r.2.le j)) (pHat r) ≤
-      (1 - 1 / (k : ℝ)) / (∑ j ∈ Finset.range (r.1 + 1), (n j : ℝ) * polyAlpha γ j ^ 2)) :
-    let A_lo := a * min (1 / (β - γ + 1)) 1
-    let A_hi := (a + 1) * max 1 (1 / (β - γ + 1))
-    let C₁ := (2 : ℝ) ^ γ / A_lo
-    let c_lb := (1 / (512 * (1 + 16 * (k : ℝ) ^ 2 * 1 * C₁))) / A_hi
-    0 < c_lb ∧
-      c_lb * (((t : ℝ) + 1) ^ (-(β - γ + 1))) ≤
+    (t : ℕ)
+    (hsched : ∀ i, 1 ≤ i → i ≤ t →
+      (n i : ℝ) * polyAlpha γ i ≤ ∑ j ∈ Finset.range (i + 1), (n j : ℝ) * polyAlpha γ j ^ 2)
+    (pHatOracle : ∀ i : Fin t, OracleStageEstimator n k i.1) :
+    let pHat : ∀ i : Fin t, StageEstimator n k i.1 :=
+      fun i ↦ @linearSelfConsumingEst n (polyAlpha γ) k ⟨by omega⟩ i.1
+    0 < claimMatchingCLb k a β γ ∧
+      claimMatchingCLb k a β γ * (((t : ℝ) + 1) ^ (-(β - γ + 1))) ≤
         minimaxL2SqRisk n (polyAlpha γ) t (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) pHat ∧
-      (minimaxL2SqRisk n (polyAlpha γ) t (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) pHat ≤
-        (1 - 1 / (k : ℝ)) / (∑ i ∈ Finset.range (t + 1), (n i : ℝ) * polyAlpha γ i ^ 2) →
-          minimaxL2SqRisk n (polyAlpha γ) t (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) pHat ≤
-            ((1 - 1 / (k : ℝ)) / A_lo) * (((t : ℝ) + 1) ^ (-(β - γ + 1)))) := by
-  intro A_lo A_hi C₁ c_lb
+      minimaxL2SqRisk n (polyAlpha γ) t (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) pHat ≤
+        ((1 - 1 / (k : ℝ)) / claimMatchingALo a β γ) * (((t : ℝ) + 1) ^ (-(β - γ + 1))) ∧
+      ((1 / 512 : ℝ) / (a + 1)) * (((t : ℝ) + 1) ^ (-(β + 1))) ≤
+        oracleMinimaxL2SqRisk n (polyAlpha γ) t
+          (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) pHatOracle ∧
+      oracleMinimaxL2SqRisk n (polyAlpha γ) t
+          (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) pHatOracle ≤
+        (2 * (β + 1) / a) * (((t : ℝ) + 1) ^ (-(β + 1))) := by
+  intro pHat
+  let A_lo := claimMatchingALo a β γ
+  let A_hi := (a + 1) * max 1 (1 / (β - γ + 1))
+  let C₁ := (2 : ℝ) ^ γ / A_lo
   have : NeZero k := ⟨by omega⟩
   have hk_pos : (0 : ℝ) < k := Nat.cast_pos.mpr (by omega)
   have hk_ge_one : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast (show 1 ≤ k by omega)
@@ -803,23 +834,38 @@ theorem claim_matching_bounds {k : ℕ} (hk : 2 ≤ k) {a β γ : ℝ} (ha : 0 <
   have hsub_pos : 0 < β - γ + 1 := by linarith
   have hγ_le_sub : γ ≤ β - γ + 1 := by linarith
   have hA_lo_pos : 0 < A_lo := by
-    dsimp only [A_lo]
+    dsimp only [A_lo, claimMatchingALo]
     exact mul_pos ha (lt_min (div_pos zero_lt_one hsub_pos) zero_lt_one)
   have hA_hi_pos : 0 < A_hi := by
     dsimp only [A_hi]
     exact mul_pos (by linarith) (lt_of_lt_of_le zero_lt_one (le_max_left _ _))
   have hC₁_pos : 0 < C₁ := div_pos (Real.rpow_pos_of_pos zero_lt_two γ) hA_lo_pos
-  have hc_lb_pos : 0 < c_lb := by dsimp only [c_lb]; positivity
+  have hc_lb_pos : 0 < claimMatchingCLb k a β γ := by
+    dsimp only [claimMatchingCLb, claimMatchingALo]; positivity
+  have hn0 : 0 < n 0 := by
+    have hn0_real : (0 : ℝ) < (n 0 : ℝ) := lt_of_lt_of_le ha (by simpa using hn_lo 0)
+    exact Nat.cast_pos.mp hn0_real
   have hquad := poly_quad_sum_bounds ha hβ₀ hγ₀ (by linarith) n hn_lo hn_hi t
+  have hlin := poly_linear_sum_bounds ha hβ₀ hγ₀ n hn_lo hn_hi t
   have hthresh : (k : ℝ) / 4 ≤
       ∑ i ∈ Finset.range (t + 1), (n i : ℝ) * polyAlpha γ i ^ 2 := by
-    have hn0 : a ≤ (n 0 : ℝ) := by simpa using hn_lo 0
+    have hn0_lo : a ≤ (n 0 : ℝ) := by simpa using hn_lo 0
     have h0_mem : 0 ∈ Finset.range (t + 1) := Finset.mem_range.mpr (Nat.succ_pos t)
     calc
       (k : ℝ) / 4 ≤ a := ha_thresh
-      _ ≤ (n 0 : ℝ) * polyAlpha γ 0 ^ 2 := by simp [hn0]
+      _ ≤ (n 0 : ℝ) * polyAlpha γ 0 ^ 2 := by simp [hn0_lo]
       _ ≤ ∑ i ∈ Finset.range (t + 1), (n i : ℝ) * polyAlpha γ i ^ 2 :=
           Finset.single_le_sum (fun i _ ↦ mul_nonneg (Nat.cast_nonneg _) (sq_nonneg _)) h0_mem
+  have hthresh_oracle : (k : ℝ) / 4 ≤
+      ∑ i ∈ Finset.range (t + 1), (n i : ℝ) * polyAlpha γ i := by
+    have hn0_lo : a ≤ (n 0 : ℝ) := by simpa using hn_lo 0
+    have h0_mem : 0 ∈ Finset.range (t + 1) := Finset.mem_range.mpr (Nat.succ_pos t)
+    calc
+      (k : ℝ) / 4 ≤ a := ha_thresh
+      _ ≤ (n 0 : ℝ) * polyAlpha γ 0 := by simp [hn0_lo]
+      _ ≤ ∑ i ∈ Finset.range (t + 1), (n i : ℝ) * polyAlpha γ i :=
+          Finset.single_le_sum
+            (fun i _ ↦ mul_nonneg (Nat.cast_nonneg _) (polyAlpha_pos γ i).le) h0_mem
   have hopt_one : ∀ r : Fin t,
       worstCaseL2SqRisk n (polyAlpha γ) r.1
         (fun j _ _ ↦ polyAlpha_mem_Icc hγ₀.le j)
@@ -828,7 +874,11 @@ theorem claim_matching_bounds {k : ℕ} (hk : 2 ≤ k) {a β γ : ℝ} (ha : 0 <
     intro r
     have hS_nonneg : 0 ≤ ∑ j ∈ Finset.range (r.1 + 1), (n j : ℝ) * polyAlpha γ j ^ 2 :=
       Finset.sum_nonneg fun j _ ↦ mul_nonneg (Nat.cast_nonneg _) (sq_nonneg _)
-    refine (hopt r).trans (div_le_div_of_nonneg_right ?_ hS_nonneg)
+    have h_ub := worstCaseL2SqRisk_linearSelfConsumingEst_le n (polyAlpha γ) k r.1 hn0
+      (polyAlpha_zero γ) (fun j _ _ ↦ polyAlpha_mem_Icc hγ₀.le j)
+      (fun j hj₁ hj₂ ↦ hsched j hj₁ (hj₂.trans r.2.le))
+    dsimp only [pHat]
+    refine h_ub.trans (div_le_div_of_nonneg_right ?_ hS_nonneg)
     linarith [show 0 ≤ 1 / (k : ℝ) by positivity]
   have hα_lb : ∀ i, 1 ≤ i → i ≤ t →
       1 ≤ C₁ * polyAlpha γ i * ∑ j ∈ Finset.range i, (n j : ℝ) * polyAlpha γ j ^ 2 := by
@@ -858,7 +908,7 @@ theorem claim_matching_bounds {k : ℕ} (hk : 2 ≤ k) {a β γ : ℝ} (ha : 0 <
       _ ≤ ((2 : ℝ) ^ γ * ((i : ℝ) ^ (β - γ + 1))) * polyAlpha γ i :=
           mul_le_mul_of_nonneg_right hi_rpow_le (polyAlpha_pos γ i).le
       _ = C₁ * polyAlpha γ i * (A_lo * ((i : ℝ) ^ (β - γ + 1))) := by
-          dsimp only [C₁, A_lo]; field_simp [hA_lo_pos.ne']
+          dsimp only [C₁]; field_simp [hA_lo_pos.ne']
       _ ≤ C₁ * polyAlpha γ i * ∑ j ∈ Finset.range i, (n j : ℝ) * polyAlpha γ j ^ 2 :=
           mul_le_mul_of_nonneg_left hprev
             (mul_nonneg hC₁_pos.le (polyAlpha_pos γ i).le)
@@ -867,24 +917,39 @@ theorem claim_matching_bounds {k : ℕ} (hk : 2 ≤ k) {a β γ : ℝ} (ha : 0 <
   have ht1_pos : (0 : ℝ) < (t : ℝ) + 1 := by positivity
   have hneg_rpow : (((t : ℝ) + 1) ^ (-(β - γ + 1))) = 1 / (((t : ℝ) + 1) ^ (β - γ + 1)) := by
     rw [Real.rpow_neg ht1_pos.le, one_div]
+  have hneg_rpow_lin : (((t : ℝ) + 1) ^ (-(β + 1))) = 1 / (((t : ℝ) + 1) ^ (β + 1)) := by
+    rw [Real.rpow_neg ht1_pos.le, one_div]
   have hS_quad_pos : 0 < ∑ i ∈ Finset.range (t + 1), (n i : ℝ) * polyAlpha γ i ^ 2 :=
     lt_of_lt_of_le (by positivity) hthresh
-  refine ⟨hc_lb_pos, ?_, ?_⟩
+  have hS_lin_pos : 0 < ∑ i ∈ Finset.range (t + 1), (n i : ℝ) * polyAlpha γ i :=
+    lt_of_lt_of_le (by positivity) hthresh_oracle
+  have hub_main : minimaxL2SqRisk n (polyAlpha γ) t (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) pHat ≤
+      (1 - 1 / (k : ℝ)) / (∑ i ∈ Finset.range (t + 1), (n i : ℝ) * polyAlpha γ i ^ 2) := by
+    dsimp only [pHat]
+    exact (minimaxL2SqRisk_le_worstCaseL2SqRisk n (polyAlpha γ) t
+      (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) _
+      (linearSelfConsumingEst n (polyAlpha γ) k t)).trans
+      (worstCaseL2SqRisk_linearSelfConsumingEst_le n (polyAlpha γ) k t hn0 (polyAlpha_zero γ)
+        (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) hsched)
+  have horacle_lb := oracleMinimaxL2SqRisk_ge hk n (polyAlpha γ) t (polyAlpha_zero γ)
+    (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) pHatOracle hthresh_oracle
+  have horacle_ub := oracleMinimaxL2SqRisk_le n (polyAlpha γ) t (polyAlpha_zero γ)
+    (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) pHatOracle hS_lin_pos
+  refine ⟨hc_lb_pos, ?_, ?_, ?_, ?_⟩
   · calc
-      c_lb * (((t : ℝ) + 1) ^ (-(β - γ + 1)))
+      claimMatchingCLb k a β γ * (((t : ℝ) + 1) ^ (-(β - γ + 1)))
         = (1 / (512 * (1 + 16 * (k : ℝ) ^ 2 * 1 * C₁))) /
             (A_hi * (((t : ℝ) + 1) ^ (β - γ + 1))) := by
-          dsimp only [c_lb]; rw [hneg_rpow]
+          dsimp only [claimMatchingCLb, A_hi, C₁, A_lo]; rw [hneg_rpow]
           field_simp [hA_hi_pos.ne', hC₁_pos.ne', hk_pos.ne', ht1_pos.ne']
       _ ≤ (1 / (512 * (1 + 16 * (k : ℝ) ^ 2 * 1 * C₁))) /
             (∑ i ∈ Finset.range (t + 1), (n i : ℝ) * polyAlpha γ i ^ 2) :=
           div_le_div_of_nonneg_left (by positivity) hS_quad_pos hquad.2
       _ ≤ minimaxL2SqRisk n (polyAlpha γ) t (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) pHat :=
           hlb_raw
-  · intro hub
-    have hnum_nonneg : 0 ≤ 1 - 1 / (k : ℝ) :=
+  · have hnum_nonneg : 0 ≤ 1 - 1 / (k : ℝ) :=
       sub_nonneg.mpr ((div_le_one hk_pos).mpr hk_ge_one)
-    refine hub.trans ?_
+    refine hub_main.trans ?_
     calc
       (1 - 1 / (k : ℝ)) / (∑ i ∈ Finset.range (t + 1), (n i : ℝ) * polyAlpha γ i ^ 2)
         ≤ (1 - 1 / (k : ℝ)) / (A_lo * (((t : ℝ) + 1) ^ (β - γ + 1))) :=
@@ -892,86 +957,145 @@ theorem claim_matching_bounds {k : ℕ} (hk : 2 ≤ k) {a β γ : ℝ} (ha : 0 <
             (mul_pos hA_lo_pos (Real.rpow_pos_of_pos ht1_pos _)) hquad.1
       _ = ((1 - 1 / (k : ℝ)) / A_lo) * (((t : ℝ) + 1) ^ (-(β - γ + 1))) := by
           rw [hneg_rpow]; ring
+  · calc
+      ((1 / 512 : ℝ) / (a + 1)) * (((t : ℝ) + 1) ^ (-(β + 1)))
+        = (1 / 512 : ℝ) / ((a + 1) * (((t : ℝ) + 1) ^ (β + 1))) := by
+          rw [hneg_rpow_lin]; field_simp [show (0 : ℝ) < a + 1 by linarith]
+      _ ≤ (1 / 512 : ℝ) / (∑ i ∈ Finset.range (t + 1), (n i : ℝ) * polyAlpha γ i) :=
+          div_le_div_of_nonneg_left (by positivity) hS_lin_pos hlin.2
+      _ ≤ oracleMinimaxL2SqRisk n (polyAlpha γ) t
+            (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) pHatOracle := horacle_lb
+  · refine horacle_ub.trans ?_
+    have hden_pos : 0 < (a / (β + 1)) * (((t : ℝ) + 1) ^ (β + 1)) := by positivity
+    calc
+      2 / (∑ i ∈ Finset.range (t + 1), (n i : ℝ) * polyAlpha γ i)
+        ≤ 2 / ((a / (β + 1)) * (((t : ℝ) + 1) ^ (β + 1))) :=
+          div_le_div_of_nonneg_left (by positivity) hden_pos hlin.1
+      _ = (2 * (β + 1) / a) * (((t : ℝ) + 1) ^ (-(β + 1))) := by
+          rw [hneg_rpow_lin]; field_simp [ha.ne', show (0 : ℝ) < β + 1 by linarith]
 
-/-- Claim 1 (`\label{ex:matching}`, eq. `\eqref{eq:rate-difference-polynomial}`): the ratio
-between `minimaxL2SqRisk` and the oracle-assisted rate `(∑_{i ≤ t} n_i α_i)⁻¹` grows as
-$\Theta((t + 1)^\gamma)$. -/
+/-- Specialization of `claim_matching_bounds` discharging `hsched` via
+`rounded_schedule_valid_of_beta_le_one` whenever `β ≤ 1` and `a + 1 / 4 ≤ n 0`. -/
+theorem claim_matching_bounds_of_beta_le_one {k : ℕ} (hk : 2 ≤ k) {a β γ : ℝ} (ha : 0 < a)
+    (hβ₀ : 0 < β) (hβ₁ : β ≤ 1) (hγ₀ : 0 < γ) (hγ_match : γ ≤ min 1 ((1 + β) / 2))
+    (ha_thresh : (k : ℝ) / 4 ≤ a) (n : ℕ → ℕ) (hn₀ : a + 1 / 4 ≤ (n 0 : ℝ))
+    (hn_lo : ∀ i : ℕ, a * (((i : ℝ) + 1) ^ (β + γ)) ≤ (n i : ℝ))
+    (hn_hi : ∀ i : ℕ, (n i : ℝ) ≤ a * (((i : ℝ) + 1) ^ (β + γ)) + 1)
+    (t : ℕ) (pHatOracle : ∀ i : Fin t, OracleStageEstimator n k i.1) :
+    let pHat : ∀ i : Fin t, StageEstimator n k i.1 :=
+      fun i ↦ @linearSelfConsumingEst n (polyAlpha γ) k ⟨by omega⟩ i.1
+    0 < claimMatchingCLb k a β γ ∧
+      claimMatchingCLb k a β γ * (((t : ℝ) + 1) ^ (-(β - γ + 1))) ≤
+        minimaxL2SqRisk n (polyAlpha γ) t (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) pHat ∧
+      minimaxL2SqRisk n (polyAlpha γ) t (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) pHat ≤
+        ((1 - 1 / (k : ℝ)) / claimMatchingALo a β γ) * (((t : ℝ) + 1) ^ (-(β - γ + 1))) ∧
+      ((1 / 512 : ℝ) / (a + 1)) * (((t : ℝ) + 1) ^ (-(β + 1))) ≤
+        oracleMinimaxL2SqRisk n (polyAlpha γ) t
+          (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) pHatOracle ∧
+      oracleMinimaxL2SqRisk n (polyAlpha γ) t
+          (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) pHatOracle ≤
+        (2 * (β + 1) / a) * (((t : ℝ) + 1) ^ (-(β + 1))) :=
+  claim_matching_bounds hk ha hβ₀ hγ₀ hγ_match ha_thresh n hn_lo hn_hi t
+    (fun i _ _ ↦ rounded_schedule_valid_of_beta_le_one n (polyAlpha γ) ha.le hβ₁ hγ₀.le
+      (hγ_match.trans (min_le_left _ _)) (polyAlpha_def γ) hn₀ hn_lo (fun j _ ↦ hn_hi j) i)
+    pHatOracle
+
+/-- Claim 1 (eq. (8)): the ratio
+between `minimaxL2SqRisk` (for Theorem 2's `linearSelfConsumingEst`) and `oracleMinimaxL2SqRisk`
+grows as $\Theta((t + 1)^\gamma)$. -/
 theorem claim_matching_oracle_gap {k : ℕ} (hk : 2 ≤ k) {a β γ : ℝ} (ha : 0 < a) (hβ₀ : 0 < β)
     (hγ₀ : 0 < γ) (hγ_match : γ ≤ min 1 ((1 + β) / 2))
     (ha_thresh : (k : ℝ) / 4 ≤ a) (n : ℕ → ℕ)
     (hn_lo : ∀ i : ℕ, a * (((i : ℝ) + 1) ^ (β + γ)) ≤ (n i : ℝ))
     (hn_hi : ∀ i : ℕ, (n i : ℝ) ≤ a * (((i : ℝ) + 1) ^ (β + γ)) + 1)
-    (t : ℕ) (pHat : ∀ i : Fin t, StageEstimator n k i.1)
-    (hopt : ∀ r : Fin t,
-      worstCaseL2SqRisk n (polyAlpha γ) r.1
-        (fun j _ _ ↦ polyAlpha_mem_Icc hγ₀.le j)
-        (fun j ↦ pHat (Fin.castLE r.2.le j)) (pHat r) ≤
-      (1 - 1 / (k : ℝ)) / (∑ j ∈ Finset.range (r.1 + 1), (n j : ℝ) * polyAlpha γ j ^ 2)) :
-    let A_lo := a * min (1 / (β - γ + 1)) 1
-    let A_hi := (a + 1) * max 1 (1 / (β - γ + 1))
-    let C₁ := (2 : ℝ) ^ γ / A_lo
-    let c_lb := (1 / (512 * (1 + 16 * (k : ℝ) ^ 2 * 1 * C₁))) / A_hi
-    (c_lb * (a / (β + 1))) * (((t : ℝ) + 1) ^ γ) ≤
+    (t : ℕ)
+    (hsched : ∀ i, 1 ≤ i → i ≤ t →
+      (n i : ℝ) * polyAlpha γ i ≤ ∑ j ∈ Finset.range (i + 1), (n j : ℝ) * polyAlpha γ j ^ 2)
+    (pHatOracle : ∀ i : Fin t, OracleStageEstimator n k i.1) :
+    let pHat : ∀ i : Fin t, StageEstimator n k i.1 :=
+      fun i ↦ @linearSelfConsumingEst n (polyAlpha γ) k ⟨by omega⟩ i.1
+    ((claimMatchingCLb k a β γ * a) / (2 * (β + 1))) * (((t : ℝ) + 1) ^ γ) ≤
         minimaxL2SqRisk n (polyAlpha γ) t (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) pHat /
-          (1 / ∑ i ∈ Finset.range (t + 1), (n i : ℝ) * polyAlpha γ i) ∧
-      (minimaxL2SqRisk n (polyAlpha γ) t (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) pHat ≤
-        (1 - 1 / (k : ℝ)) / (∑ i ∈ Finset.range (t + 1), (n i : ℝ) * polyAlpha γ i ^ 2) →
-          minimaxL2SqRisk n (polyAlpha γ) t (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) pHat /
-            (1 / ∑ i ∈ Finset.range (t + 1), (n i : ℝ) * polyAlpha γ i) ≤
-            (((1 - 1 / (k : ℝ)) / A_lo) * (a + 1)) * (((t : ℝ) + 1) ^ γ)) := by
-  intro A_lo A_hi C₁ c_lb
-  have hk_pos : (0 : ℝ) < k := Nat.cast_pos.mpr (by omega)
-  have hk_ge_one : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast (show 1 ≤ k by omega)
+          oracleMinimaxL2SqRisk n (polyAlpha γ) t
+            (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) pHatOracle ∧
+      minimaxL2SqRisk n (polyAlpha γ) t (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) pHat /
+          oracleMinimaxL2SqRisk n (polyAlpha γ) t
+            (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) pHatOracle ≤
+        (512 * (a + 1) * ((1 - 1 / (k : ℝ)) / claimMatchingALo a β γ)) * (((t : ℝ) + 1) ^ γ) := by
+  intro pHat
+  have hclaim := claim_matching_bounds hk ha hβ₀ hγ₀ hγ_match ha_thresh n hn_lo hn_hi t hsched
+    pHatOracle
+  obtain ⟨hc_lb_pos, hlb_base, hub_base, hlb_or, hub_or⟩ := hclaim
+  have ht1_pos : (0 : ℝ) < (t : ℝ) + 1 := by positivity
   have hsub_pos : 0 < β - γ + 1 := by
     have := hγ_match.trans (min_le_right _ _); linarith
-  have hA_lo_pos : 0 < A_lo := by
-    dsimp only [A_lo]
+  have hA_lo_pos : 0 < claimMatchingALo a β γ := by
+    dsimp only [claimMatchingALo]
     exact mul_pos ha (lt_min (div_pos zero_lt_one hsub_pos) zero_lt_one)
-  have hlin := poly_linear_sum_bounds ha hβ₀ hγ₀ n hn_lo hn_hi t
-  have hclaim := claim_matching_bounds hk ha hβ₀ hγ₀ hγ_match ha_thresh n hn_lo hn_hi t
-    pHat hopt
-  have ht1_pos : (0 : ℝ) < (t : ℝ) + 1 := by positivity
-  have hexp_eq : (((t : ℝ) + 1) ^ (-(β - γ + 1))) * (((t : ℝ) + 1) ^ (β + 1)) =
-      (((t : ℝ) + 1) ^ γ) := by
-    rw [← Real.rpow_add ht1_pos]; congr 1; ring
-  have hdiv_one_div : ∀ x y : ℝ, x / (1 / y) = x * y := fun x y ↦ by rw [one_div, div_inv_eq_mul]
-  have hrisk_nonneg : 0 ≤ minimaxL2SqRisk n (polyAlpha γ) t
+  have hk_pos : (0 : ℝ) < k := Nat.cast_pos.mpr (by omega)
+  have hnum_nonneg : 0 ≤ 1 - 1 / (k : ℝ) :=
+    sub_nonneg.mpr ((div_le_one hk_pos).mpr (by exact_mod_cast (show 1 ≤ k by omega)))
+  have hor_pos : 0 < oracleMinimaxL2SqRisk n (polyAlpha γ) t
+      (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) pHatOracle :=
+    lt_of_lt_of_le (by positivity) hlb_or
+  have hbase_nonneg : 0 ≤ minimaxL2SqRisk n (polyAlpha γ) t
       (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) pHat :=
-    (mul_nonneg hclaim.1.le (Real.rpow_nonneg ht1_pos.le _)).trans hclaim.2.1
+    (mul_nonneg hc_lb_pos.le (Real.rpow_nonneg ht1_pos.le _)).trans hlb_base
+  have hexp_div : (((t : ℝ) + 1) ^ (-(β - γ + 1))) / (((t : ℝ) + 1) ^ (-(β + 1))) =
+      (((t : ℝ) + 1) ^ γ) := by
+    rw [← Real.rpow_sub ht1_pos]; congr 1; ring
   refine ⟨?_, ?_⟩
-  · rw [hdiv_one_div]
-    calc
-      (c_lb * (a / (β + 1))) * (((t : ℝ) + 1) ^ γ)
-        = (c_lb * (((t : ℝ) + 1) ^ (-(β - γ + 1)))) *
-            ((a / (β + 1)) * (((t : ℝ) + 1) ^ (β + 1))) := by
-          rw [← hexp_eq]; ring
-      _ ≤ minimaxL2SqRisk n (polyAlpha γ) t (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) pHat *
-            ∑ i ∈ Finset.range (t + 1), (n i : ℝ) * polyAlpha γ i :=
-          mul_le_mul hclaim.2.1 hlin.1 (by positivity) hrisk_nonneg
-  · intro hub
-    rw [hdiv_one_div]
-    have hrisk_le := hclaim.2.2 hub
-    have hS₁_nonneg : 0 ≤ ∑ i ∈ Finset.range (t + 1), (n i : ℝ) * polyAlpha γ i :=
-      Finset.sum_nonneg fun i _ ↦ mul_nonneg (Nat.cast_nonneg _) (polyAlpha_pos γ i).le
-    have hub_rhs_nonneg :
-        0 ≤ ((1 - 1 / (k : ℝ)) / A_lo) * (((t : ℝ) + 1) ^ (-(β - γ + 1))) := by
-      have hnum : 0 ≤ 1 - 1 / (k : ℝ) := sub_nonneg.mpr ((div_le_one hk_pos).mpr hk_ge_one)
-      exact mul_nonneg (div_nonneg hnum hA_lo_pos.le) (Real.rpow_nonneg ht1_pos.le _)
-    calc
-      minimaxL2SqRisk n (polyAlpha γ) t (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) pHat *
-          ∑ i ∈ Finset.range (t + 1), (n i : ℝ) * polyAlpha γ i
-        ≤ (((1 - 1 / (k : ℝ)) / A_lo) * (((t : ℝ) + 1) ^ (-(β - γ + 1)))) *
-            ((a + 1) * (((t : ℝ) + 1) ^ (β + 1))) :=
-          mul_le_mul hrisk_le hlin.2 hS₁_nonneg hub_rhs_nonneg
-      _ = (((1 - 1 / (k : ℝ)) / A_lo) * (a + 1)) * (((t : ℝ) + 1) ^ γ) := by
-          rw [← hexp_eq]; ring
+  · calc
+      ((claimMatchingCLb k a β γ * a) / (2 * (β + 1))) * (((t : ℝ) + 1) ^ γ)
+        = (claimMatchingCLb k a β γ * (((t : ℝ) + 1) ^ (-(β - γ + 1)))) /
+            ((2 * (β + 1) / a) * (((t : ℝ) + 1) ^ (-(β + 1)))) := by
+          rw [← hexp_div]; field_simp [ha.ne', show (0 : ℝ) < β + 1 by linarith]
+      _ ≤ minimaxL2SqRisk n (polyAlpha γ) t (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) pHat /
+            oracleMinimaxL2SqRisk n (polyAlpha γ) t
+              (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) pHatOracle :=
+          div_le_div₀ hbase_nonneg hlb_base hor_pos hub_or
+  · calc
+      minimaxL2SqRisk n (polyAlpha γ) t (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) pHat /
+          oracleMinimaxL2SqRisk n (polyAlpha γ) t
+            (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) pHatOracle
+        ≤ (((1 - 1 / (k : ℝ)) / claimMatchingALo a β γ) * (((t : ℝ) + 1) ^ (-(β - γ + 1)))) /
+            (((1 / 512 : ℝ) / (a + 1)) * (((t : ℝ) + 1) ^ (-(β + 1)))) :=
+          div_le_div₀ (mul_nonneg (div_nonneg hnum_nonneg hA_lo_pos.le)
+            (Real.rpow_nonneg ht1_pos.le _)) hub_base (by positivity) hlb_or
+      _ = (512 * (a + 1) * ((1 - 1 / (k : ℝ)) / claimMatchingALo a β γ)) *
+            (((t : ℝ) + 1) ^ γ) := by
+          rw [← hexp_div]; field_simp [show (0 : ℝ) < a + 1 by linarith]
 
-/-- Claim 2 (`\label{ex:non-matching}`, lines 270–286) and Figure `\label{fig:regimesconvergence}`:
-when `(1 + β) / 2 < γ < 1` and stage `0..t-1` estimators achieve worst-case $\ell_2^2$ risk at
-most $M / (i + 1)^{(\beta + 1)/2}$, the minimax $\ell_2^2$ risk at stage `t` is bounded below by
-$m / (t + 1)^{(\beta + 1)/2}$ for an explicit constant $m > 0$ independent of `t`, whereas the
-Theorem 2 upper bound is $O((t + 1)^{-(\beta - \gamma + 1)})$ with $\beta - \gamma + 1 <
-(\beta + 1) / 2$. -/
+/-- Specialization of `claim_matching_oracle_gap` discharging `hsched` via
+`rounded_schedule_valid_of_beta_le_one` whenever `β ≤ 1` and `a + 1 / 4 ≤ n 0`. -/
+theorem claim_matching_oracle_gap_of_beta_le_one {k : ℕ} (hk : 2 ≤ k) {a β γ : ℝ} (ha : 0 < a)
+    (hβ₀ : 0 < β) (hβ₁ : β ≤ 1) (hγ₀ : 0 < γ) (hγ_match : γ ≤ min 1 ((1 + β) / 2))
+    (ha_thresh : (k : ℝ) / 4 ≤ a) (n : ℕ → ℕ) (hn₀ : a + 1 / 4 ≤ (n 0 : ℝ))
+    (hn_lo : ∀ i : ℕ, a * (((i : ℝ) + 1) ^ (β + γ)) ≤ (n i : ℝ))
+    (hn_hi : ∀ i : ℕ, (n i : ℝ) ≤ a * (((i : ℝ) + 1) ^ (β + γ)) + 1)
+    (t : ℕ) (pHatOracle : ∀ i : Fin t, OracleStageEstimator n k i.1) :
+    let pHat : ∀ i : Fin t, StageEstimator n k i.1 :=
+      fun i ↦ @linearSelfConsumingEst n (polyAlpha γ) k ⟨by omega⟩ i.1
+    ((claimMatchingCLb k a β γ * a) / (2 * (β + 1))) * (((t : ℝ) + 1) ^ γ) ≤
+        minimaxL2SqRisk n (polyAlpha γ) t (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) pHat /
+          oracleMinimaxL2SqRisk n (polyAlpha γ) t
+            (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) pHatOracle ∧
+      minimaxL2SqRisk n (polyAlpha γ) t (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) pHat /
+          oracleMinimaxL2SqRisk n (polyAlpha γ) t
+            (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) pHatOracle ≤
+        (512 * (a + 1) * ((1 - 1 / (k : ℝ)) / claimMatchingALo a β γ)) * (((t : ℝ) + 1) ^ γ) :=
+  claim_matching_oracle_gap hk ha hβ₀ hγ₀ hγ_match ha_thresh n hn_lo hn_hi t
+    (fun i _ _ ↦ rounded_schedule_valid_of_beta_le_one n (polyAlpha γ) ha.le hβ₁ hγ₀.le
+      (hγ_match.trans (min_le_left _ _)) (polyAlpha_def γ) hn₀ hn_lo (fun j _ ↦ hn_hi j) i)
+    pHatOracle
+
+/-- Claim 2 (lines 328–346) and Figure 2:
+when `(1 + β) / 2 < γ < 1` and stage `0..t-1` estimators `pHat` achieve worst-case $\ell_2^2$ risk
+at most $M / (i + 1)^{(\beta + 1)/2}$, the minimax $\ell_2^2$ risk at stage `t` is bounded below by
+$m / (t + 1)^{(\beta + 1)/2}$ for an explicit constant $m > 0$ independent of `t`, while under
+Theorem 2's schedule condition `hsched` the Theorem 2 estimator sequence `linearSelfConsumingEst`
+retains the upper bound `((1 - 1 / k) / A_lo) * (t + 1)^(-(β - γ + 1))` with
+`β - γ + 1 < (β + 1) / 2`. -/
 theorem claim_non_matching_bounds {k : ℕ} (hk : 2 ≤ k) {a β γ M : ℝ} (ha : 0 < a) (hβ₀ : 0 < β)
     (hγ_gt : (1 + β) / 2 < γ) (hγ_lt : γ < 1) (ha_thresh : (k : ℝ) / 4 ≤ a)
     (hM_pos : 0 < M) (n : ℕ → ℕ)
@@ -982,20 +1106,31 @@ theorem claim_non_matching_bounds {k : ℕ} (hk : 2 ≤ k) {a β γ M : ℝ} (ha
       worstCaseL2SqRisk n (polyAlpha γ) r.1
         (fun j _ _ ↦ polyAlpha_mem_Icc (by linarith) j)
         (fun j ↦ pHat (Fin.castLE r.2.le j)) (pHat r) ≤
-      M / (((r.1 : ℝ) + 1) ^ ((β + 1) / 2))) :
+      M / (((r.1 : ℝ) + 1) ^ ((β + 1) / 2)))
+    (hsched : ∀ i, 1 ≤ i → i ≤ t →
+      (n i : ℝ) * polyAlpha γ i ≤ ∑ j ∈ Finset.range (i + 1), (n j : ℝ) * polyAlpha γ j ^ 2) :
+    let A_lo := a * min (1 / (β - γ + 1)) 1
     let A_hi := (a + 1) * max 1 (1 / (β - γ + 1))
     let B_err := 16 * (k : ℝ) ^ 2 * (a + 1) * (2 : ℝ) ^ β * M * (2 / (β + 1))
     let m := 1 / (512 * (A_hi + B_err))
     0 < m ∧
       β - γ + 1 < (β + 1) / 2 ∧
       m / (((t : ℝ) + 1) ^ ((β + 1) / 2)) ≤
-        minimaxL2SqRisk n (polyAlpha γ) t (fun i _ _ ↦ polyAlpha_mem_Icc (by linarith) i) pHat := by
-  intro A_hi B_err m
+        minimaxL2SqRisk n (polyAlpha γ) t (fun i _ _ ↦ polyAlpha_mem_Icc (by linarith) i) pHat ∧
+      worstCaseL2SqRisk n (polyAlpha γ) t (fun i _ _ ↦ polyAlpha_mem_Icc (by linarith) i)
+          (fun i ↦ @linearSelfConsumingEst n (polyAlpha γ) k ⟨by omega⟩ i.1)
+          (@linearSelfConsumingEst n (polyAlpha γ) k ⟨by omega⟩ t) ≤
+        ((1 - 1 / (k : ℝ)) / A_lo) * (((t : ℝ) + 1) ^ (-(β - γ + 1))) := by
+  intro A_lo A_hi B_err m
   have : NeZero k := ⟨by omega⟩
   have hk_pos : (0 : ℝ) < k := Nat.cast_pos.mpr (by omega)
+  have hk_ge_one : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast (show 1 ≤ k by omega)
   have hγ₀ : 0 < γ := by linarith
   have hsub_pos : 0 < β - γ + 1 := by linarith
   have hexp_lt : β - γ + 1 < (β + 1) / 2 := by linarith
+  have hA_lo_pos : 0 < A_lo := by
+    dsimp only [A_lo]
+    exact mul_pos ha (lt_min (div_pos zero_lt_one hsub_pos) zero_lt_one)
   have hA_hi_pos : 0 < A_hi := by
     dsimp only [A_hi]
     exact mul_pos (by linarith) (lt_of_lt_of_le zero_lt_one (le_max_left _ _))
@@ -1003,13 +1138,13 @@ theorem claim_non_matching_bounds {k : ℕ} (hk : 2 ≤ k) {a β γ M : ℝ} (ha
   have hm_pos : 0 < m := by dsimp only [m]; positivity
   have ht1_pos : (0 : ℝ) < (t : ℝ) + 1 := by positivity
   have ht1_ge_one : (1 : ℝ) ≤ (t : ℝ) + 1 := by linarith [Nat.cast_nonneg (α := ℝ) t]
+  have hquad_bounds := poly_quad_sum_bounds ha hβ₀ hγ₀ (by linarith) n hn_lo hn_hi t
   have hquad_le :
       ∑ i ∈ Finset.range (t + 1), (n i : ℝ) * polyAlpha γ i ^ 2 ≤
         A_hi * (((t : ℝ) + 1) ^ ((β + 1) / 2)) := by
     calc
       ∑ i ∈ Finset.range (t + 1), (n i : ℝ) * polyAlpha γ i ^ 2
-        ≤ A_hi * (((t : ℝ) + 1) ^ (β - γ + 1)) :=
-          (poly_quad_sum_bounds ha hβ₀ hγ₀ (by linarith) n hn_lo hn_hi t).2
+        ≤ A_hi * (((t : ℝ) + 1) ^ (β - γ + 1)) := hquad_bounds.2
       _ ≤ A_hi * (((t : ℝ) + 1) ^ ((β + 1) / 2)) :=
           mul_le_mul_of_nonneg_left
             (Real.rpow_le_rpow_of_exponent_le ht1_ge_one hexp_lt.le) hA_hi_pos.le
@@ -1157,7 +1292,6 @@ theorem claim_non_matching_bounds {k : ℕ} (hk : 2 ≤ k) {a β γ M : ℝ} (ha
       (∑ i ∈ Finset.range (t + 1), (n i : ℝ) * polyAlpha γ i ^ 2) +
         cumulErrorTerm n (polyAlpha γ) t (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) pHat
           (1 / (4 * (k : ℝ))) := lt_of_lt_of_le (by positivity) hthresh
-  refine ⟨hm_pos, hexp_lt, ?_⟩
   have hcmp : m / (((t : ℝ) + 1) ^ ((β + 1) / 2)) ≤
       (1 / 512 : ℝ) /
         ((∑ i ∈ Finset.range (t + 1), (n i : ℝ) * polyAlpha γ i ^ 2) +
@@ -1178,11 +1312,25 @@ theorem claim_non_matching_bounds {k : ℕ} (hk : 2 ≤ k) {a β γ M : ℝ} (ha
               (1 / (4 * (k : ℝ))))
         ≤ 1 * ((A_hi + B_err) * (((t : ℝ) + 1) ^ ((β + 1) / 2))) := by linarith
       _ = 1 / 512 * (512 * (A_hi + B_err) * (((t : ℝ) + 1) ^ ((β + 1) / 2))) := by ring
-  exact hcmp.trans hlb
+  have hn0 : 0 < n 0 := Nat.cast_pos.mp (lt_of_lt_of_le ha (by simpa using hn_lo 0))
+  have hub := worstCaseL2SqRisk_linearSelfConsumingEst_le n (polyAlpha γ) k t hn0
+    (polyAlpha_zero γ) (fun i _ _ ↦ polyAlpha_mem_Icc hγ₀.le i) hsched
+  have hnum_nonneg : 0 ≤ 1 - 1 / (k : ℝ) :=
+    sub_nonneg.mpr ((div_le_one hk_pos).mpr hk_ge_one)
+  have hneg_rpow : (((t : ℝ) + 1) ^ (-(β - γ + 1))) = 1 / (((t : ℝ) + 1) ^ (β - γ + 1)) := by
+    rw [Real.rpow_neg ht1_pos.le, one_div]
+  refine ⟨hm_pos, hexp_lt, hcmp.trans hlb, hub.trans ?_⟩
+  calc
+    (1 - 1 / (k : ℝ)) / (∑ i ∈ Finset.range (t + 1), (n i : ℝ) * polyAlpha γ i ^ 2)
+      ≤ (1 - 1 / (k : ℝ)) / (A_lo * (((t : ℝ) + 1) ^ (β - γ + 1))) :=
+        div_le_div_of_nonneg_left hnum_nonneg
+          (mul_pos hA_lo_pos (Real.rpow_pos_of_pos ht1_pos _)) hquad_bounds.1
+    _ = ((1 - 1 / (k : ℝ)) / A_lo) * (((t : ℝ) + 1) ^ (-(β - γ + 1))) := by
+        rw [hneg_rpow]; ring
 
-/-! ### 5. Table 1 (`\label{tab:regimes}`) Boundary Regimes -/
+/-! ### 5. Table 1 Boundary Regimes -/
 
-/-- Table 1 (`\label{tab:regimes}`), fast real-arrival regime (`∑_{i < t} n_i α_i = o(n_t α_t)`):
+/-- Table 1, fast real-arrival regime (`∑_{i < t} n_i α_i = o(n_t α_t)`):
 when `∑_{i < t} n_i α_i ≤ C * (n_t α_t)` (`0 ≤ C`), `0 < n_t α_t`, and the Theorem 1 threshold
 `k / 4 ≤ ∑_{i ≤ t} n_i α_i^2 + h_t(1/(4k))` holds (in particular whenever `k / 4 ≤ n_t α_t^2`),
 the minimax $\ell_2^2$ risk is at least `(1 / 512) / ((C + 1) * (n_t α_t) + h_t(1/(4k)))`, and
@@ -1252,7 +1400,7 @@ theorem table1_fast_real_arrival_lower_bound {k : ℕ} (hk : 2 ≤ k) (n : ℕ �
       _ = 1 / 512 * (512 * (C + 1 + C') * ((n t : ℝ) * α t)) := by ring
   exact hcmp2.trans hmain
 
-/-- Table 1 (`\label{tab:regimes}`), bounded cumulative real-sample regime (`∑_{i ≤ t} n_i α_i =
+/-- Table 1, bounded cumulative real-sample regime (`∑_{i ≤ t} n_i α_i =
 O(1)`): when `2 ≤ k`, `α 0 = 1`, `α i ∈ [0, 1]`, and `∑_{i ≤ t} n_i α_i ≤ B`, the minimax
 $\ell_2^2$ risk is bounded both below and above by positive constants independent of `t`:
 `min ((1 / 512) / (2 * B)) (1 / (128 * k)) ≤ minimaxL2SqRisk ≤ 1 - 1 / k`. -/

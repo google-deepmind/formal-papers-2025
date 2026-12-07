@@ -1,5 +1,7 @@
 # A Variant of Wythoff's Game Defined by Hofstadter's G-Sequence (`arXiv:2510.11767v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The note below records a boundary-index discrepancy found in the compiled LaTeX source `variant_of_Wythoff.tex` (`arXiv:2510.11767v3`), together with compiling counterexamples and the adjusted formulation formalized in `Papers.arxiv_2510_11767`.

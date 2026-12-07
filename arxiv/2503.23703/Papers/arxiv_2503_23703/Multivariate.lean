@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dima Grigoriev, Cristhian Garay López,
-   "Minimal solutions of tropical linear differential systems", arXiv:2503.23703,
+   "Minimal solutions of tropical linear differential systems", arXiv:2503.23703v1,
    https://arxiv.org/abs/2503.23703. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,29 +25,29 @@ import Mathlib.Tactic.Linarith
 
 Formalization of Section 3.2 (`main.tex`, lines 689–862) of
 Grigoriev and Garay López, *Minimal solutions of tropical linear differential systems*
-(`arXiv:2503.23703`), characterizing
+(`arXiv:2503.23703v1`), characterizing
 $\mu(\mathrm{Sol}(P)) = F(P) \sqcup \mathcal{C}_{\mathbb{Z}_{\ge 0}}(P)$ for a single
 multivariate TLDE $P = \bigoplus_{j=1}^n P_j(u_j)$.
 
 ## Main declarations
 
 * `finPart_finite`, `mem_finPart_support_singleton_iff`, `mem_finPart_support_pair`:
-  Theorem `\label{thm:form_finite_part}`.
+  Theorem 3.21.
 * `tupleOrd`, `highPartOrd`, `injOn_tupleOrd_highPart`, `shiftSol`, `top_notMem_highPartOrd`,
   `shiftSol_mem_highPart`, `add_mem_highPartOrd`, `highPart_support_incomparable`,
-  `highPartOrd_elimination`: order map and Theorem `\label{thm_val_mat}`.
+  `highPartOrd_elimination`: order map and Theorem 3.22.
 * `loopSet`, `circuitSupports`, `tldeMatroid`, `circuitSupports_iff`, `tldeMatroid_isCircuit_iff`,
-  `tldeMatroid_isLoop_iff`: circuit matroid $M(P)$ (Corollary `\label{eq:circuits_n>1}`).
+  `tldeMatroid_isLoop_iff`: circuit matroid $M(P)$ (Corollary 3.25).
 * `highPart_eq`, `mem_finPart_cases`, `circuitVal`, `baseRep`,
   `existsUnique_shiftSol_baseRep_of_mem_highPart`, `highPart_eq_iUnion_shiftSol_baseRep`:
-  Theorem `\label{thm:s_n>1}` and Corollary `\label{cor:ordergeqkn>1_quot}`.
+  Theorem 3.26 and Corollary 3.27.
 * `loopSet_eq_empty_of_isRegular`, `isRegular_iff_finPart`, `tropLinearEval`,
-  `tropicalDiscriminant`, `not_isRegular_iff_mem_tropicalDiscriminant`: repaired Proposition
-  `\label{p:Pregn>1}` (adding `loopSet P = ∅`, since loop monomials lie in `highPart P` rather
-  than `finPart P`) and Remark `\label{rem:trop_disc_n>1}`.
+  `tropicalDiscriminant`, `not_isRegular_iff_mem_tropicalDiscriminant`: repaired Proposition 3.29
+  (adding `loopSet P = ∅`, since loop monomials lie in `highPart P` rather than `finPart P`) and
+  Remark 3.30.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_23703
 
@@ -76,6 +76,7 @@ theorem solSupport_singleSol_sup (i j : Fin n) (p q : ℕ) :
 
 /-- Componentwise order map $\mathrm{ord} : \mathcal{P}(\mathbb{Z}_{\ge 0})^n \to
 (\mathrm{WithTop}\,\mathbb{Z})^n$. -/
+@[expose]
 noncomputable def tupleOrd (S : Fin n → Set ℕ) : Fin n → WithTop ℤ := fun j ↦ setOrd (S j)
 
 /-- Evaluation of `tupleOrd S` at coordinate `j`. -/
@@ -100,6 +101,7 @@ theorem tupleOrd_eq_top_iff {S : Fin n → Set ℕ} {j : Fin n} :
   simp [tupleOrd, mem_solSupport_iff, Set.not_nonempty_iff_eq_empty]
 
 /-- Shift action $t^d \cdot S$ of $\mathbb{Z}_{\ge 0}$ on $\mathcal{P}(\mathbb{Z}_{\ge 0})^n$. -/
+@[expose]
 def shiftSol (d : ℕ) (S : Fin n → Set ℕ) : Fin n → Set ℕ := fun j ↦ (fun x ↦ x + d) '' S j
 
 /-- Evaluation of `shiftSol d S` at coordinate `j`. -/
@@ -169,7 +171,7 @@ private theorem le_singleSol_sup_cases {i j : Fin n} {p q : ℕ} {U : Fin n → 
 
 end SupportOrdShift
 
-/-! ### Minimal-solution characterizations and Theorem `\label{thm:form_finite_part}` -/
+/-! ### Minimal-solution characterizations and Theorem 3.21 -/
 
 section FinitePart
 
@@ -307,7 +309,7 @@ private theorem mem_minSolSet_support_singleton_iff {P : TLDE k} {S : Fin n → 
     · subst hlj; simpa using hsub
     · simp [hlj]
 
-/-- Theorem `\label{thm:form_finite_part}` (finiteness): the finite part `finPart P` is finite. -/
+/-- Theorem 3.21 (finiteness): the finite part `finPart P` is finite. -/
 theorem finPart_finite (P : TLDE k) : (finPart P).Finite := by
   let f₁ : (Σ i : Fin n, Fin (k i)) × (Σ j : Fin n, Fin (k j)) → Fin n → Set ℕ :=
     fun x ↦ singleSol x.1.1 x.1.2.1 ⊔ singleSol x.2.1 x.2.2.1
@@ -337,7 +339,7 @@ theorem finPart_finite (P : TLDE k) : (finPart P).Finite := by
   · exact hmem i j p q hSeq hp
   · exact hmem j i q p (hSeq.trans (sup_comm _ _)) hq
 
-/-- Theorem `\label{thm:form_finite_part}` (1): a minimal solution in `finPart P` has singleton
+/-- Theorem 3.21 (1): a minimal solution in `finPart P` has singleton
 support `{j}` iff it is the embedding of an element of `finPart1 (P j)`. -/
 theorem mem_finPart_support_singleton_iff {P : TLDE k} {S : Fin n → Set ℕ} {j : Fin n} :
     S ∈ finPart P ∧ solSupport S = {j} ↔
@@ -355,7 +357,7 @@ theorem mem_finPart_support_singleton_iff {P : TLDE k} {S : Fin n → Set ℕ} {
     obtain ⟨hSmin, hsupp⟩ := mem_minSolSet_support_singleton_iff.mpr ⟨T, hTmin, hSeq⟩
     exact ⟨mem_finPart_iff.mpr ⟨hSmin, j, by simpa [hSeq] using hTord⟩, hsupp⟩
 
-/-- Theorem `\label{thm:form_finite_part}` (2): a minimal solution in `finPart P` with support
+/-- Theorem 3.21 (2): a minimal solution in `finPart P` with support
 `{i, j}` (`i ≠ j`) has the form `singleSol i p ⊔ singleSol j q` with either both exponents below
 order or one below order and the other uniquely determined above order. -/
 theorem mem_finPart_support_pair {P : TLDE k} {S : Fin n → Set ℕ} {i j : Fin n} (hij : i ≠ j)
@@ -400,13 +402,14 @@ theorem mem_finPart_support_pair {P : TLDE k} {S : Fin n → Set ℕ} {i j : Fin
 
 end FinitePart
 
-/-! ### Loops, order image, Theorem `\label{thm_val_mat}`, and circuit matroid -/
+/-! ### Loops, order image, Theorem 3.22, and circuit matroid -/
 
 section ValuatedAndCircuitMatroid
 
 variable {n : ℕ} {k : Fin n → ℕ}
 
 /-- The set of loops $L(P) = \{j \in [n] \mid P_j \in V(A_{k_j})\}$ of a multivariate TLDE `P`. -/
+@[expose]
 def loopSet (P : TLDE k) : Set (Fin n) := {j : Fin n | IsInHyperplaneA1 (P j) (k j)}
 
 /-- Membership characterization of `loopSet P`. -/
@@ -416,6 +419,7 @@ theorem mem_loopSet_iff {P : TLDE k} {j : Fin n} :
 
 /-- The image $\mathrm{ord}(\mathcal{C}_{\mathbb{Z}_{\ge 0}}(P)) \subseteq
 (\mathrm{WithTop}\,\mathbb{Z})^n$ under `tupleOrd`. -/
+@[expose]
 noncomputable def highPartOrd (P : TLDE k) : Set (Fin n → WithTop ℤ) := tupleOrd '' highPart P
 
 /-- Membership characterization of `highPartOrd P`. -/
@@ -479,14 +483,14 @@ theorem injOn_tupleOrd_highPart (P : TLDE k) : Set.InjOn tupleOrd (highPart P) :
     ext l x
     rw [mem_iff_tupleOrd_eq_of_mem_highPart hS, heq, ← mem_iff_tupleOrd_eq_of_mem_highPart hT]
 
-/-- Theorem `\label{thm_val_mat}` (i): `(⊤, …, ⊤) ∉ highPartOrd P`. -/
+/-- Theorem 3.22 (i): `(⊤, …, ⊤) ∉ highPartOrd P`. -/
 theorem top_notMem_highPartOrd (P : TLDE k) :
     (fun _ : Fin n ↦ (⊤ : WithTop ℤ)) ∉ highPartOrd P := by
   rintro ⟨S, hS, htop⟩
   exact (mem_minSolSet_iff.mp (mem_highPart_iff.mp hS).1).1.2
     (funext fun j ↦ setOrd_eq_top_iff.mp (congr_fun htop j))
 
-/-- Theorem `\label{thm_val_mat}` (ii) on `highPart P`: `highPart P` is closed under
+/-- Theorem 3.22 (ii) on `highPart P`: `highPart P` is closed under
 `shiftSol d`. -/
 theorem shiftSol_mem_highPart {P : TLDE k} {S : Fin n → Set ℕ} (hS : S ∈ highPart P) (d : ℕ) :
     shiftSol d S ∈ highPart P := by
@@ -497,14 +501,14 @@ theorem shiftSol_mem_highPart {P : TLDE k} {S : Fin n → Set ℕ} (hS : S ∈ h
     rw [evalA_eq_add_sub_of_ge P a (by omega), evalA_eq_add_sub_of_ge P b (by omega)]
     rw [evalA_eq_add_sub_of_ge P a hka, evalA_eq_add_sub_of_ge P b hkb] at heq; omega
 
-/-- Theorem `\label{thm_val_mat}` (ii) on `highPartOrd P`: `highPartOrd P` is closed under
+/-- Theorem 3.22 (ii) on `highPartOrd P`: `highPartOrd P` is closed under
 coordinatewise tropical scaling `+ (d : ℤ)` for `d : ℕ`. -/
 theorem add_mem_highPartOrd {P : TLDE k} {s : Fin n → WithTop ℤ} (hs : s ∈ highPartOrd P) (d : ℕ) :
     (fun j ↦ s j + ((d : ℤ) : WithTop ℤ)) ∈ highPartOrd P := by
   obtain ⟨S, hS, rfl⟩ := hs
   exact ⟨shiftSol d S, shiftSol_mem_highPart hS d, tupleOrd_shiftSol d S⟩
 
-/-- Theorem `\label{thm_val_mat}` (iii): distinct supports of elements of `highPart P` are
+/-- Theorem 3.22 (iii): distinct supports of elements of `highPart P` are
 incomparable under inclusion. -/
 theorem highPart_support_incomparable {P : TLDE k} {S T : Fin n → Set ℕ}
     (hS : S ∈ highPart P) (hT : T ∈ highPart P) (hne : solSupport S ≠ solSupport T) :
@@ -530,7 +534,7 @@ theorem highPart_support_incomparable {P : TLDE k} {S T : Fin n → Set ℕ}
     · exact Set.pair_comm i j
     · exact absurd rfl hij
 
-/-- Theorem `\label{thm_val_mat}` (iv): circuit elimination axiom for `highPartOrd P`. -/
+/-- Theorem 3.22 (iv): circuit elimination axiom for `highPartOrd P`. -/
 theorem highPartOrd_elimination {P : TLDE k} {s t : Fin n → WithTop ℤ}
     (hs : s ∈ highPartOrd P) (ht : t ∈ highPartOrd P)
     {i j : Fin n} (hi_eq : s i = t i) (hi_ne : s i ≠ ⊤) (hj_lt : s j < t j) :
@@ -598,6 +602,7 @@ theorem highPartOrd_elimination {P : TLDE k} {s t : Fin n → WithTop ℤ}
 
 /-- The family $\mathcal{C}(P) = \{\mathrm{Supp}(S) \mid
 S \in \mathcal{C}_{\mathbb{Z}_{\ge 0}}(P)\}$ of circuit supports. -/
+@[expose]
 def circuitSupports (P : TLDE k) : Set (Set (Fin n)) := solSupport '' highPart P
 
 /-- Membership characterization of `circuitSupports P`. -/
@@ -615,7 +620,7 @@ private theorem pairBase_mem_highPart {P : TLDE k} {a b : Fin n}
     ?_, rfl⟩)
   rw [evalA_eq_add_sub_of_ge P b (Nat.le_add_right _ _)]; omega
 
-/-- Corollary `\label{eq:circuits_n>1}` (circuit supports): $\mathcal{C}(P) =
+/-- Corollary 3.25 (circuit supports): $\mathcal{C}(P) =
 \{\{j\} \mid j \in L(P)\} \cup \binom{[n] \setminus L(P)}{2}$. -/
 theorem circuitSupports_iff {P : TLDE k} {C : Set (Fin n)} :
     C ∈ circuitSupports P ↔
@@ -635,8 +640,9 @@ theorem circuitSupports_iff {P : TLDE k} {C : Set (Fin n)} :
       · exact ⟨_, pairBase_mem_highPart hab.symm hb ha hle,
           (solSupport_singleSol_sup _ _ _ _).trans (Set.pair_comm b a)⟩
 
-/-- The matroid $M(P)$ on ground set `Fin n` (Corollary `\label{eq:circuits_n>1}`): $I$ is
+/-- The matroid $M(P)$ on ground set `Fin n` (Corollary 3.25): $I$ is
 independent iff $I \subseteq L(P)^c$ and $|I| \le 1$. -/
+@[expose]
 def tldeMatroid (P : TLDE k) : Matroid (Fin n) :=
   IndepMatroid.matroid
     { E := Set.univ
@@ -677,7 +683,7 @@ theorem tldeMatroid_ground (P : TLDE k) : (tldeMatroid P).E = Set.univ := rfl
 theorem tldeMatroid_indep_iff (P : TLDE k) {I : Set (Fin n)} :
     (tldeMatroid P).Indep I ↔ I ⊆ (loopSet P)ᶜ ∧ I.Subsingleton := Iff.rfl
 
-/-- Corollary `\label{eq:circuits_n>1}`: the circuits of `tldeMatroid P` are precisely the
+/-- Corollary 3.25: the circuits of `tldeMatroid P` are precisely the
 elements of `circuitSupports P`. -/
 theorem tldeMatroid_isCircuit_iff (P : TLDE k) {C : Set (Fin n)} :
     (tldeMatroid P).IsCircuit C ↔ C ∈ circuitSupports P := by
@@ -722,7 +728,7 @@ theorem tldeMatroid_isCircuit_iff (P : TLDE k) {C : Set (Fin n)} :
           exact ⟨fun ⟨hx, hne⟩ ↦ hx.resolve_right hne, fun hx ↦ ⟨Or.inl hx, hx ▸ hab⟩⟩
         rw [hdiff]; exact ⟨Set.singleton_subset_iff.mpr ha, Set.subsingleton_singleton⟩
 
-/-- Corollary `\label{eq:circuits_n>1}` (loops): `j` is a loop of `tldeMatroid P` iff
+/-- Corollary 3.25 (loops): `j` is a loop of `tldeMatroid P` iff
 `j ∈ loopSet P`. -/
 theorem tldeMatroid_isLoop_iff (P : TLDE k) {j : Fin n} :
     (tldeMatroid P).IsLoop j ↔ j ∈ loopSet P := by
@@ -730,13 +736,13 @@ theorem tldeMatroid_isLoop_iff (P : TLDE k) {j : Fin n} :
 
 end ValuatedAndCircuitMatroid
 
-/-! ### Theorem `\label{thm:s_n>1}` and Corollary `\label{cor:ordergeqkn>1_quot}` -/
+/-! ### Theorem 3.26 and Corollary 3.27 -/
 
 section StructureAndValuation
 
 variable {n : ℕ} {k : Fin n → ℕ}
 
-/-- Theorem `\label{thm:s_n>1}` (i): complete orbit decomposition of `highPart P` under the
+/-- Theorem 3.26 (i): complete orbit decomposition of `highPart P` under the
 shift action of $\mathbb{Z}_{\ge 0}$. -/
 theorem highPart_eq {P : TLDE k} {S : Fin n → Set ℕ} :
     S ∈ highPart P ↔
@@ -763,7 +769,7 @@ theorem highPart_eq {P : TLDE k} {S : Fin n → Set ℕ} :
         (highPart_iff_single_or_pair.mpr (Or.inl ⟨j, hj, k j, le_rfl, rfl⟩)) d
     · exact shiftSol_mem_highPart (pairBase_mem_highPart hab ha hb hle) d
 
-/-- Theorem `\label{thm:s_n>1}` (ii): complete classification of `finPart P`. -/
+/-- Theorem 3.26 (ii): complete classification of `finPart P`. -/
 theorem mem_finPart_cases {P : TLDE k} {S : Fin n → Set ℕ} (hS : S ∈ finPart P) :
     (∃ j : Fin n, ∃ T ∈ finPart1 (P j), S = fun l ↦ if l = j then T else ∅) ∨
     (∃ i j : Fin n, ∃ p q : ℕ, i ≠ j ∧ S = singleSol i p ⊔ singleSol j q ∧
@@ -801,9 +807,10 @@ private theorem finset_min'_pair (u v : ℤ) : ({u, v} : Finset ℤ).min' (by si
       · exact min_le_left _ _
       · exact (Finset.mem_singleton.mp hz) ▸ min_le_right _ _)
 
-/-- Circuit valuation $\nu : \mathcal{C}(P) \to \mathbb{Z}_{\ge 0}$ (Corollary
-`\label{cor:ordergeqkn>1_quot}`): `k j` on a loop `{j}`, `|A_{k_a,a}(P) - A_{k_b,b}(P)|` on a
-pair `{a, b}`, and `0` outside `circuitSupports P`. -/
+/-- Circuit valuation $\nu : \mathcal{C}(P) \to \mathbb{Z}_{\ge 0}$ (Corollary 3.27):
+`k j` on a loop `{j}`, `|A_{k_a,a}(P) - A_{k_b,b}(P)|` on a pair `{a, b}`, and `0` outside
+`circuitSupports P`. -/
+@[expose]
 noncomputable def circuitVal (P : TLDE k) (C : Set (Fin n)) : ℕ :=
   let _ := Classical.dec (C ∈ circuitSupports P)
   if hC : C ∈ circuitSupports P then
@@ -851,7 +858,8 @@ theorem circuitVal_pair (P : TLDE k) {a b : Fin n} (hab : a ≠ b)
   · rw [max_eq_left h, min_eq_right h]
 
 /-- Canonical base representative in `highPart P` for each circuit support
-`C ∈ circuitSupports P` (Corollary `\label{cor:ordergeqkn>1_quot}`), and `⊥` otherwise. -/
+`C ∈ circuitSupports P` (Corollary 3.27), and `⊥` otherwise. -/
+@[expose]
 noncomputable def baseRep (P : TLDE k) (C : Set (Fin n)) : Fin n → Set ℕ :=
   let _ := Classical.dec (C ∈ circuitSupports P)
   let _ := Classical.decPred (· ∈ C)
@@ -925,7 +933,7 @@ theorem baseRep_mem_highPart (P : TLDE k) {C : Set (Fin n)} (hC : C ∈ circuitS
           (evalA P b (k b) - evalA P a (k a)).toNat by omega]
       exact ⟨pairBase_mem_highPart hab.symm hb ha hle, solSupport_singleSol_sup _ _ _ _⟩
 
-/-- Corollary `\label{cor:ordergeqkn>1_quot}`: every `S ∈ highPart P` is uniquely a shift
+/-- Corollary 3.27: every `S ∈ highPart P` is uniquely a shift
 `shiftSol d (baseRep P (solSupport S))` of the base representative of its circuit support. -/
 theorem existsUnique_shiftSol_baseRep_of_mem_highPart {P : TLDE k} {S : Fin n → Set ℕ}
     (hS : S ∈ highPart P) : ∃! d : ℕ, S = shiftSol d (baseRep P (solSupport S)) := by
@@ -950,7 +958,7 @@ theorem existsUnique_shiftSol_baseRep_of_mem_highPart {P : TLDE k} {S : Fin n �
   rw [tupleOrd_shiftSol, tupleOrd_shiftSol] at heq; dsimp only at heq
   rw [tupleOrd_apply, hm, ← WithTop.coe_add, ← WithTop.coe_add, WithTop.coe_eq_coe] at heq; omega
 
-/-- Corollary `\label{cor:ordergeqkn>1_quot}` (recovery): `highPart P` is the union of the
+/-- Corollary 3.27 (recovery): `highPart P` is the union of the
 $\mathbb{Z}_{\ge 0}$-orbits of `baseRep P C` over `C ∈ circuitSupports P`. -/
 theorem highPart_eq_iUnion_shiftSol_baseRep (P : TLDE k) :
     highPart P = ⋃ C ∈ circuitSupports P, Set.range (fun d : ℕ ↦ shiftSol d (baseRep P C)) := by
@@ -962,7 +970,7 @@ theorem highPart_eq_iUnion_shiftSol_baseRep (P : TLDE k) :
 
 end StructureAndValuation
 
-/-! ### Repaired Proposition `\label{p:Pregn>1}` and Remark `\label{rem:trop_disc_n>1}` -/
+/-! ### Repaired Proposition 3.29 and Remark 3.30 -/
 
 section RegularityAndDiscriminant
 
@@ -973,7 +981,7 @@ theorem loopSet_eq_empty_of_isRegular {P : TLDE k} (hP : IsRegular P) : loopSet 
   Set.eq_empty_iff_forall_notMem.mpr fun j hj ↦
     (isRegular_iff.mp hP).1 j ⟨k j, Nat.lt_succ_self (k j)⟩ hj
 
-/-- Repaired Proposition `\label{p:Pregn>1}`: `P` is regular iff `loopSet P = ∅` and every
+/-- Repaired Proposition 3.29: `P` is regular iff `loopSet P = ∅` and every
 element of `finPart P` has the form `singleSol i p ⊔ singleSol j q` with `p < k i` and
 `k j ≤ q`. -/
 theorem isRegular_iff_finPart {P : TLDE k} :
@@ -1054,6 +1062,7 @@ theorem isRegular_iff_finPart {P : TLDE k} :
 
 /-- Evaluation of the tropical linear polynomial $A_{\alpha, j}$ on an extended tropical point
 $a \in \prod_{j=1}^n (\mathrm{WithTop}\,\mathbb{Z})^{k_j + 1}$. -/
+@[expose]
 def tropLinearEval (a : (j : Fin n) → Fin (k j + 1) → WithTop ℤ) (j : Fin n) (α : ℕ) :
     WithTop ℤ :=
   (Finset.univ.filter (fun i : Fin (k j + 1) ↦ i.1 ≤ α)).inf
@@ -1079,9 +1088,10 @@ theorem tropLinearEval_coe (P : TLDE k) (j : Fin n) (α : ℕ) :
     have := evalA1_le (P j) i (Finset.mem_filter.mp hi).2; omega
 
 /-- The tropical discriminant $\Delta(\mathbf{k}) \subset
-\prod_{j=1}^n (\mathrm{WithTop}\,\mathbb{Z})^{k_j + 1}$ (Remark `\label{rem:trop_disc_n>1}`):
+\prod_{j=1}^n (\mathrm{WithTop}\,\mathbb{Z})^{k_j + 1}$ (Remark 3.30):
 union of the tropical linear hypersurfaces $V(A_{\alpha, j})$ and pairwise coincidence
 hypersurfaces $V(A_{\alpha_1, j_1} \oplus A_{\alpha_2, j_2})$ ($\alpha_r < k_{j_r}$). -/
+@[expose]
 def tropicalDiscriminant (k : Fin n → ℕ) :
     Set ((j : Fin n) → Fin (k j + 1) → WithTop ℤ) :=
   {a | (∃ (j : Fin n) (α : Fin (k j + 1)),
@@ -1101,7 +1111,7 @@ theorem mem_tropicalDiscriminant_iff {a : (j : Fin n) → Fin (k j + 1) → With
           TropVanishes ({x₁, x₂} : Finset (Σ j : Fin n, Fin (k j)))
             (fun x ↦ tropLinearEval a x.1 x.2.1)) := Iff.rfl
 
-/-- Remark `\label{rem:trop_disc_n>1}`: the intersection of `tropicalDiscriminant k` with
+/-- Remark 3.30: the intersection of `tropicalDiscriminant k` with
 `TLDE k` consists precisely of the non-regular TLDEs. -/
 theorem not_isRegular_iff_mem_tropicalDiscriminant (P : TLDE k) :
     ¬ IsRegular P ↔ (fun j i ↦ (P j i : WithTop ℤ)) ∈ tropicalDiscriminant k := by

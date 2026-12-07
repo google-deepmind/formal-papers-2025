@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaia Marangon, Antonio Ponno, Lorenzo
    Zanelli, "From Klein-Gordon-Wave to Schrödinger-Wave: a Normal Form Approach",
-   arXiv:2504.20576 (v1), https://arxiv.org/abs/2504.20576, DOI:
+   arXiv:2504.20576 (v2), https://arxiv.org/abs/2504.20576, DOI:
    https://doi.org/10.1088/1751-8121/ae31c4. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ This module formalizes the real-to-Birkhoff canonical field coordinate transform
 pullback along `birkhoffCLE` intertwines the complex Birkhoff Poisson bracket with the real
 canonical Poisson bracket, and defines the Klein--Gordon--Wave (KGW) Hamiltonians `H_0 = h + k`,
 `H_1`, and `H_ε = H_0 + ε H_1` in both real and Birkhoff coordinates under standard Lean axioms
-(`arXiv:2504.20576v1`, Marangon, Ponno, and Zanelli).
+(`arXiv:2504.20576v2`, Marangon, Ponno, and Zanelli).
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ canonical Poisson bracket, and defines the Klein--Gordon--Wave (KGW) Hamiltonian
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2504.20576v1`):
+Corresponds to `main.tex` (`arXiv:2504.20576v2`):
 - Section 2 (`\label{sec:model}`, `\eqref{eq:Heps}`, `\eqref{eq:H0structure}`,
   `\eqref{eq:HpertuIniziale}`, lines 284--316): real canonical KGW Hamiltonian, Birkhoff
   coordinate transformation `\psi = (u + i p_u) / \sqrt{2}`, transformed Hamiltonian

@@ -20,7 +20,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 # Minimum-Length Segments Cut from the Nonnegative Orthant
 
 Formalization under standard Lean axioms of Proposition 8 (`\label{dfl}`) and the counting and
-uniqueness remark from Section 3 of Mushkarov–Nikolov (`arXiv:2502.19381v1`) for minimum-length
+uniqueness remark from Section 3 of Mushkarov–Nikolov (`arXiv:2502.19381v2`) for minimum-length
 segments cut from $K = (\mathbb{R}_0^+)^n$:
 
 * `exists_zero_coords_of_orthant_line_segment`: boundary coordinate extraction for segments cut
@@ -34,7 +34,7 @@ segments cut from $K = (\mathbb{R}_0^+)^n$:
 
 ## Source correspondence
 
-* Section 3 (`cone.tex`, lines 434–470, `arXiv:2502.19381v1`):
+* Section 3 (`cone.tex`, lines 434–470, `arXiv:2502.19381v2`):
   Proposition 8 (`\label{dfl}`) and the counting/uniqueness remark (noting the proof display on
   lines 461–462 prints exponent $1/3$ for Proposition 8's $2/3$).
 

@@ -16,7 +16,7 @@ public import PaperLib.Topology.UniformSpace.ConvergenceConnectedness
 /-!
 # Convergences on Finite Sets and Directed Graphs (Section 3)
 
-Formalization of Section 3 (`\label{subsec:convergences-on-finite}`) of Bryan Castro Herrejón and
+Formalization of Section 3 (`subsec:convergences-on-finite`) of Bryan Castro Herrejón and
 Frédéric Mynard, *On connected subsets of a convergence space* (`arXiv:2506.10939v1`):
 
 * Directed and undirected adjacency relations `digraphAdj` (`y ∈ L (pure x)`) and `undirectedAdj`
@@ -32,13 +32,13 @@ Frédéric Mynard, *On connected subsets of a convergence space* (`arXiv:2506.10
   sets (`isClosed_iff_digraphAdj`), the topological modification on principal ultrafilters
   (`mem_topologicalModification_pure_iff_reflTransGen`), and clopen sets
   (`isClopen_iff_undirectedAdj`).
-* Proposition `prop:finiteconnected` (`isConnected_iff_isWeaklyConnectedDigraph`): a finite limit
-  space is connected if and only if its underlying directed graph is weakly connected.
+* Proposition `prop:finiteconnected` (`isConnected_iff_isWeaklyConnectedDigraph`): a finite
+  convergence space is connected if and only if its underlying directed graph is weakly connected.
 -/
 
 namespace Papers.arxiv_2506_10939
 
-@[expose] public section
+public section
 
 open Filter Set FilterConvergence
 
@@ -48,7 +48,7 @@ variable {X : Type*}
 
 /-- Directed adjacency `x → y` in the directed graph induced by a filter limit operator `L` on
 `X`, defined by `y ∈ L (pure x)`. -/
-def digraphAdj (L : Filter X → Set X) (x y : X) : Prop :=
+@[expose] def digraphAdj (L : Filter X → Set X) (x y : X) : Prop :=
   y ∈ L (pure x)
 
 /-- Definitional unfolding of `digraphAdj`. -/
@@ -67,7 +67,7 @@ lemma IsCentered.digraphAdj_refl {L : Filter X → Set X} (hL : IsCentered L) (x
 
 /-- Undirected adjacency `x ↔ y` in the underlying undirected graph of a filter limit operator `L`,
 defined by `digraphAdj L x y ∨ digraphAdj L y x`. -/
-def undirectedAdj (L : Filter X → Set X) (x y : X) : Prop :=
+@[expose] def undirectedAdj (L : Filter X → Set X) (x y : X) : Prop :=
   digraphAdj L x y ∨ digraphAdj L y x
 
 /-- Definitional unfolding of `undirectedAdj`. -/
@@ -90,7 +90,7 @@ lemma undirectedAdj_comm (L : Filter X → Set X) (x y : X) :
 
 /-- A list `l : List X` is a *directed path* in the digraph of `L` if `l` is nonempty and every
 pair of consecutive vertices `x, y` in `l` satisfies `digraphAdj L x y` (`y ∈ L (pure x)`). -/
-def IsDirectedPath (L : Filter X → Set X) : List X → Prop
+@[expose] def IsDirectedPath (L : Filter X → Set X) : List X → Prop
   | [] => False
   | [_] => True
   | x :: y :: rest => digraphAdj L x y ∧ IsDirectedPath L (y :: rest)
@@ -134,7 +134,7 @@ lemma isDirectedPath_iff_ne_nil_and_isChain {L : Filter X → Set X} {l : List X
 
 /-- A list `l : List X` is a *directed path in `A`* if `IsDirectedPath L l` and every element of
 `l` belongs to `A`. -/
-def IsDirectedPathIn (L : Filter X → Set X) (A : Set X) (l : List X) : Prop :=
+@[expose] def IsDirectedPathIn (L : Filter X → Set X) (A : Set X) (l : List X) : Prop :=
   IsDirectedPath L l ∧ ∀ x ∈ l, x ∈ A
 
 /-- Definitional unfolding of `IsDirectedPathIn`. -/
@@ -240,7 +240,7 @@ theorem exists_isDirectedPathIn_iff_reflTransGen {L : Filter X → Set X} {A : S
 
 /-- A filter limit operator `L` on `X` has a *weakly connected* digraph if every pair of vertices
 in `X` is joined by an undirected path in `undirectedAdj L`. -/
-def IsWeaklyConnectedDigraph (L : Filter X → Set X) : Prop :=
+@[expose] def IsWeaklyConnectedDigraph (L : Filter X → Set X) : Prop :=
   ∀ a b : X, Relation.ReflTransGen (undirectedAdj L) a b
 
 /-- Definitional unfolding of `IsWeaklyConnectedDigraph`. -/
@@ -254,7 +254,7 @@ lemma isWeaklyConnectedDigraph_iff {L : Filter X → Set X} :
 
 /-- A filter limit operator `L` on `X` has a *strongly connected* digraph if every ordered pair of
 vertices `(a, b)` in `X` is joined by a directed path in `digraphAdj L`. -/
-def IsStronglyConnectedDigraph (L : Filter X → Set X) : Prop :=
+@[expose] def IsStronglyConnectedDigraph (L : Filter X → Set X) : Prop :=
   ∀ a b : X, Relation.ReflTransGen (digraphAdj L) a b
 
 /-- Definitional unfolding of `IsStronglyConnectedDigraph`. -/
@@ -344,10 +344,10 @@ theorem isPretopologicalSpace_of_finite_isLimitSpace [Finite X] {L : Filter X �
   rw [eq_biInter_sInter_sets_pure_of_finite_isLimitSpace hL F] at hyF
   exact Set.mem_iInter₂.mp hyF x hxF
 
-/-- In a finite limit space `(X, L)`, `y ∈ adherence L A` if and only if there exists `x ∈ A` with
-`digraphAdj L x y` (`y ∈ L (pure x)`). -/
+/-- In a finite convergence space `(X, L)`, `y ∈ adherence L A` if and only if there exists
+`x ∈ A` with `digraphAdj L x y` (`y ∈ L (pure x)`). -/
 theorem mem_adherence_iff_exists_digraphAdj [Finite X] {L : Filter X → Set X}
-    (hL : IsLimitSpace L) {A : Set X} {y : X} :
+    (hL : IsKentSpace L) {A : Set X} {y : X} :
     y ∈ adherence L A ↔ ∃ x ∈ A, digraphAdj L x y := by
   refine ⟨fun hy ↦ ?_, fun ⟨x, hxA, hxy⟩ ↦ ?_⟩
   · rw [mem_adherence_iff] at hy
@@ -357,14 +357,14 @@ theorem mem_adherence_iff_exists_digraphAdj [Finite X] {L : Filter X → Set X}
       hAc (Filter.mem_of_superset (sInter_sets_mem_of_finite F) hsub)
     rw [Set.not_subset] at hnot_sub
     obtain ⟨x, hxF, hxAc⟩ := hnot_sub
-    exact ⟨x, Set.notMem_compl_iff.mp hxAc, hL.1.1 (pure_le_of_mem_sInter_sets hxF) hyF⟩
+    exact ⟨x, Set.notMem_compl_iff.mp hxAc, hL.1 (pure_le_of_mem_sInter_sets hxF) hyF⟩
   · rw [mem_adherence_iff]
     refine ⟨pure x, fun S hS ↦ ⟨x, Filter.mem_pure.mp hS, hxA⟩, hxy⟩
 
-/-- In a finite limit space `(X, L)`, a subset `A : Set X` is `L`-closed if and only if it is
-forward-closed under `digraphAdj L`. -/
+/-- In a finite convergence space `(X, L)`, a subset `A : Set X` is `L`-closed if and only if it
+is forward-closed under `digraphAdj L`. -/
 theorem isClosed_iff_digraphAdj [Finite X] {L : Filter X → Set X}
-    (hL : IsLimitSpace L) {A : Set X} :
+    (hL : IsKentSpace L) {A : Set X} :
     FilterConvergence.IsClosed L A ↔ ∀ x ∈ A, ∀ y, digraphAdj L x y → y ∈ A := by
   rw [isClosed_iff_adherence_subset]
   refine ⟨fun h x hxA y hxy ↦ h ((mem_adherence_iff_exists_digraphAdj hL).mpr ⟨x, hxA, hxy⟩),
@@ -372,11 +372,11 @@ theorem isClosed_iff_digraphAdj [Finite X] {L : Filter X → Set X}
   obtain ⟨x, hxA, hxy⟩ := (mem_adherence_iff_exists_digraphAdj hL).mp hy
   exact h x hxA y hxy
 
-/-- In a finite limit space `(X, L)`, the digraph of the topological modification
+/-- In a finite convergence space `(X, L)`, the digraph of the topological modification
 `topologicalModification L` is the reflexive-transitive closure of the digraph of `L`:
 `y ∈ topologicalModification L (pure x) ↔ Relation.ReflTransGen (digraphAdj L) x y`. -/
 theorem mem_topologicalModification_pure_iff_reflTransGen [Finite X] {L : Filter X → Set X}
-    (hL : IsLimitSpace L) {x y : X} :
+    (hL : IsKentSpace L) {x y : X} :
     y ∈ topologicalModification L (pure x) ↔ Relation.ReflTransGen (digraphAdj L) x y := by
   rw [mem_topologicalModification_iff]
   refine ⟨fun h ↦ ?_, fun h A hAx hA ↦ ?_⟩
@@ -393,10 +393,10 @@ theorem mem_topologicalModification_pure_iff_reflTransGen [Finite X] {L : Filter
     | refl => exact hxA
     | @tail u v _ huv ih => exact (isClosed_iff_digraphAdj hL).mp hA u ih v huv
 
-/-- In a finite limit space `(X, L)`, a subset `U : Set X` is `L`-clopen if and only if it is
-closed under `undirectedAdj L`. -/
+/-- In a finite convergence space `(X, L)`, a subset `U : Set X` is `L`-clopen if and only if it
+is closed under `undirectedAdj L`. -/
 theorem isClopen_iff_undirectedAdj [Finite X] {L : Filter X → Set X}
-    (hL : IsLimitSpace L) {U : Set X} :
+    (hL : IsKentSpace L) {U : Set X} :
     IsClopen L U ↔ ∀ x ∈ U, ∀ y, undirectedAdj L x y → y ∈ U := by
   rw [isClopen_iff, isOpen_iff_isClosed_compl, isClosed_iff_digraphAdj hL,
     isClosed_iff_digraphAdj hL]
@@ -407,10 +407,10 @@ theorem isClopen_iff_undirectedAdj [Finite X] {L : Filter X → Set X}
   · by_contra hyU
     exact hop y hyU x hyx hxU
 
-/-- **Proposition `prop:finiteconnected`**: a finite limit space `(X, L)` is connected if and
+/-- **Proposition `prop:finiteconnected`**: a finite convergence space `(X, L)` is connected if and
 only if its underlying directed graph is weakly connected. -/
 theorem isConnected_iff_isWeaklyConnectedDigraph [Finite X] {L : Filter X → Set X}
-    (hL : IsLimitSpace L) :
+    (hL : IsKentSpace L) :
     IsConnected L ↔ IsWeaklyConnectedDigraph L := by
   refine ⟨fun hconn a b ↦ ?_, fun hwc U hU ↦ ?_⟩
   · let C : Set X := {z : X | Relation.ReflTransGen (undirectedAdj L) a z}
@@ -431,10 +431,10 @@ theorem isConnected_iff_isWeaklyConnectedDigraph [Finite X] {L : Filter X → Se
       | refl => exact haU
       | @tail u v _ huv ih => exact (isClopen_iff_undirectedAdj hL).mp hU u ih v huv
 
-/-- Two finite limit spaces with the same underlying undirected graph have the same
+/-- Two finite convergence spaces with the same underlying undirected graph have the same
 connectedness. -/
 theorem isConnected_iff_of_undirectedAdj_eq [Finite X] {L₁ L₂ : Filter X → Set X}
-    (hL₁ : IsLimitSpace L₁) (hL₂ : IsLimitSpace L₂)
+    (hL₁ : IsKentSpace L₁) (hL₂ : IsKentSpace L₂)
     (hund : undirectedAdj L₁ = undirectedAdj L₂) :
     IsConnected L₁ ↔ IsConnected L₂ := by
   rw [isConnected_iff_isWeaklyConnectedDigraph hL₁, isConnected_iff_isWeaklyConnectedDigraph hL₂,
@@ -471,7 +471,7 @@ lemma isWeaklyConnectedDigraph_sierpinskiLimit : IsWeaklyConnectedDigraph sierpi
 /-- The Sierpiński space `sierpinskiLimit` on `Bool` is connected via Proposition
 `prop:finiteconnected`. -/
 lemma isConnected_sierpinskiLimit : IsConnected sierpinskiLimit :=
-  (isConnected_iff_isWeaklyConnectedDigraph isLimitSpace_sierpinskiLimit).mpr
+  (isConnected_iff_isWeaklyConnectedDigraph isKentSpace_sierpinskiLimit).mpr
     isWeaklyConnectedDigraph_sierpinskiLimit
 
 private lemma digraphAdj_directedStepLimit_iff {x y : Fin 3} :
@@ -506,7 +506,7 @@ lemma not_digraphAdj_directedStepLimit_zero_two : ¬ digraphAdj directedStepLimi
 lemma two_mem_topologicalModification_directedStepLimit_pure_zero :
     (2 : Fin 3) ∈ topologicalModification directedStepLimit (pure 0) := by
   rw [mem_topologicalModification_pure_iff_reflTransGen
-    isPretopologicalSpace_directedStepLimit.isLimitSpace]
+    isPretopologicalSpace_directedStepLimit.1]
   exact Relation.ReflTransGen.head digraphAdj_directedStepLimit_zero_one
     (Relation.ReflTransGen.single digraphAdj_directedStepLimit_one_two)
 

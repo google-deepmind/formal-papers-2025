@@ -29,7 +29,7 @@ import Papers.arxiv_2510_15923.GeneratingFunctions
 /-!
 # Limiting Spacing Gap Distribution for Vector Zeckendorf Decompositions
 
-This module proves Theorem 1.25 (`\label{thm:avegapsbulk}`) of `arXiv:2510.15923` under standard
+This module proves Theorem 1.25 of `arXiv:2510.15923` under standard
 Lean axioms, establishing the exact limiting probabilities $P(l) = \lim_{n \to \infty} P_n(l)$ of
 consecutive index gaps of length $l$ in satisfying vector Zeckendorf representations on shells
 $D_n \setminus D_{n-1}$, together with geometric decay for $l \ge 2$, vanishing of $P(1)$ at
@@ -49,7 +49,7 @@ $k = 2$, positivity of $P(1)$ for $k \ge 3$, nonnegativity, and $\sum'_l P(l) = 
 
 ## Source correspondence
 
-- Theorem 1.25 (`\label{thm:avegapsbulk}`, Section 1 and Section 3.3): `limitingGapProb`,
+- Theorem 1.25 (Section 1 and Section 3.3): `limitingGapProb`,
   `tendsto_gapProb_limitingGapProb`, `limitingGapProb_geometric_decay`, `limitingGapProb_one_k2`,
   `limitingGapProb_nonneg`, `hasSum_limitingGapProb`, `limiting_gap_distribution`.
 -/

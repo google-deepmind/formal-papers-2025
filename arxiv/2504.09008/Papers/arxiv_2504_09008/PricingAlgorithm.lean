@@ -55,27 +55,36 @@ Verástegui, and Villagra, *A Linear and Scalable Cutting-Plane Algorithm for El
 - `Papers.arxiv_2504_09008.PricingRule`, `Papers.arxiv_2504_09008.CppaConfig`,
   `Papers.arxiv_2504_09008.CppaLoopState`, `Papers.arxiv_2504_09008.cppaStep`,
   `Papers.arxiv_2504_09008.cppaLoop`,
+  `Papers.arxiv_2504_09008.cppaMasterFeasible`,
+  `Papers.arxiv_2504_09008.cppaPostLoopPricingFeasible`,
   `Papers.arxiv_2504_09008.cppaLoop_preserves_valid`,
   `Papers.arxiv_2504_09008.cppa_zero_violation_optimal_jabr`,
-  `Papers.arxiv_2504_09008.cppaLoop_terminates_in_bounded_steps`.
+  `Papers.arxiv_2504_09008.cppaLoop_terminates_in_bounded_steps`,
+  `Papers.arxiv_2504_09008.cppaPostLoopPricing_optimal_of_loop`.
 
 ## Source correspondence
 
 Anchored to `arxiv_main.tex`:
 - Section II.D (lines 282–283) and Section III.B (lines 343–348): `cpLiftedRegion`,
   `cpFlowRegion`, branch rotated-cone cuts, outer-approximation sandwich, exact separation.
-- Section III.A (`\label{sec:algorithmic-price-formation}`, lines 331–342):
+- Section III.A (Algorithmic Price Formation, lines 331–342):
   `IsFixedCommitmentFeasible`, `IsCHJointFeasible`, CH/IP convexity and welfare bounds.
-- Section III.B (`\label{alg:cutting-plane-pricing}`, lines 350–378) and Section IV.B (lines
+- Section III.B (Algorithm 1, lines 350–378) and Section IV.B (lines
   658–661): `PricingRule`, `CppaConfig`, `CppaLoopState`, `cppaStep`, `cppaLoop`, termination,
-  valid outer approximation, zero-violation Jabr optimality, and contingency warm-starts.
+  valid outer approximation, zero-violation Jabr optimality, post-loop CH/IP pricing selection,
+  and contingency warm-starts.
 
 ## Formalization Notes
 
-None.
+- `cppaStep` and `cppaLoop` abstract the master-problem solver as an oracle `solveMaster`
+  parameterized by `cfg.pricingRule`, and initialize `prevObj := none` (encoding $z_0 = +\infty$)
+  with `stallCount := 0` on the first iteration before applying `nextStallCount`.
+- Cut parallelism filtering in `cppaStep` is parameterized over an arbitrary real inner-product
+  space `V` via `cutVec : TrackedLinearCut (JabrLiftedState B E) → V`, allowing full-state
+  normal vectors across multi-branch networks without dimension collapse.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix BigOperators
 
@@ -96,10 +105,10 @@ def cpLiftedRegion (net : PowerNetwork B E G L)
 /-- Definitional equality for `cpLiftedRegion`. -/
 lemma cpLiftedRegion_def (net : PowerNetwork B E G L)
     (pool : List (TrackedLinearCut (JabrLiftedState B E))) :
-    cpLiftedRegion net pool = cutPoolRegion (jabrLinearRelaxRegion net) pool := rfl
+    cpLiftedRegion net pool = cutPoolRegion (jabrLinearRelaxRegion net) pool := by rfl
 
 /-- Membership characterization for `cpLiftedRegion`. -/
-@[simp, grind =] lemma mem_cpLiftedRegion_iff {net : PowerNetwork B E G L}
+@[grind =] lemma mem_cpLiftedRegion_iff {net : PowerNetwork B E G L}
     {pool : List (TrackedLinearCut (JabrLiftedState B E))} {w : JabrLiftedState B E} :
     w ∈ cpLiftedRegion net pool ↔
       IsJabrLinearWitness net w ∧ ∀ cut ∈ pool, cut.lhs w ≤ cut.rhs := by
@@ -114,10 +123,10 @@ def cpFlowRegion (net : PowerNetwork B E G L)
 /-- Definitional equality for `cpFlowRegion`. -/
 lemma cpFlowRegion_def (net : PowerNetwork B E G L)
     (pool : List (TrackedLinearCut (JabrLiftedState B E))) :
-    cpFlowRegion net pool = JabrLiftedState.flow '' cpLiftedRegion net pool := rfl
+    cpFlowRegion net pool = JabrLiftedState.flow '' cpLiftedRegion net pool := by rfl
 
 /-- Membership characterization for `cpFlowRegion`. -/
-@[simp, grind =] lemma mem_cpFlowRegion_iff {net : PowerNetwork B E G L}
+@[grind =] lemma mem_cpFlowRegion_iff {net : PowerNetwork B E G L}
     {pool : List (TrackedLinearCut (JabrLiftedState B E))} {f : BranchFlow E} :
     f ∈ cpFlowRegion net pool ↔
       ∃ vSq : B → ℝ, ∃ c s : E → ℝ, (f, vSq, c, s) ∈ cpLiftedRegion net pool := by
@@ -129,7 +138,7 @@ section BranchCoordinateMaps
 
 /-- Continuous linear map extracting the Jabr rotated-cone quadruple
 `(c_e, s_e, v^{(2)}_{src e}, v^{(2)}_{dst e})` from a `JabrLiftedState B E`. -/
-def jabrConeMap (net : PowerNetwork B E G L) (e : E) :
+@[expose] def jabrConeMap (net : PowerNetwork B E G L) (e : E) :
     JabrLiftedState B E →L[ℝ] (ℝ × ℝ × ℝ × ℝ) :=
   let vSqV : JabrLiftedState B E →L[ℝ] (B → ℝ) :=
     (ContinuousLinearMap.fst ℝ (B → ℝ) ((E → ℝ) × (E → ℝ))).comp
@@ -148,13 +157,13 @@ def jabrConeMap (net : PowerNetwork B E G L) (e : E) :
 /-- Definitional formula for `jabrConeMap`. -/
 lemma jabrConeMap_def (net : PowerNetwork B E G L) (e : E) (w : JabrLiftedState B E) :
     jabrConeMap net e w =
-      (w.cLift e, w.sLift e, w.vSq (net.src e), w.vSq (net.dst e)) := rfl
+      (w.cLift e, w.sLift e, w.vSq (net.src e), w.vSq (net.dst e)) := by rfl
 
 /-- Evaluation formula for `jabrConeMap`. -/
 @[simp, grind =] lemma jabrConeMap_apply (net : PowerNetwork B E G L) (e : E)
     (w : JabrLiftedState B E) :
     jabrConeMap net e w =
-      (w.cLift e, w.sLift e, w.vSq (net.src e), w.vSq (net.dst e)) := rfl
+      (w.cLift e, w.sLift e, w.vSq (net.src e), w.vSq (net.dst e)) := by rfl
 
 /-- Continuous linear map extracting `(P_{km}, Q_{km}, 0, v_k^{(2)})` for sending-end apparent
 current cuts on branch `e`. -/
@@ -176,12 +185,12 @@ def appCurrFwdLinMap (net : PowerNetwork B E G L) (e : E) :
 
 /-- Definitional formula for `appCurrFwdLinMap`. -/
 lemma appCurrFwdLinMap_def (net : PowerNetwork B E G L) (e : E) (w : JabrLiftedState B E) :
-    appCurrFwdLinMap net e w = (w.flow.pFwd e, w.flow.qFwd e, 0, w.vSq (net.src e)) := rfl
+    appCurrFwdLinMap net e w = (w.flow.pFwd e, w.flow.qFwd e, 0, w.vSq (net.src e)) := by rfl
 
 /-- Evaluation formula for `appCurrFwdLinMap`. -/
 @[simp, grind =] lemma appCurrFwdLinMap_apply (net : PowerNetwork B E G L) (e : E)
     (w : JabrLiftedState B E) :
-    appCurrFwdLinMap net e w = (w.flow.pFwd e, w.flow.qFwd e, 0, w.vSq (net.src e)) := rfl
+    appCurrFwdLinMap net e w = (w.flow.pFwd e, w.flow.qFwd e, 0, w.vSq (net.src e)) := by rfl
 
 /-- Continuous linear map extracting `(P_{mk}, Q_{mk}, 0, v_m^{(2)})` for receiving-end apparent
 current cuts on branch `e`. -/
@@ -204,15 +213,15 @@ def appCurrRevLinMap (net : PowerNetwork B E G L) (e : E) :
 
 /-- Definitional formula for `appCurrRevLinMap`. -/
 lemma appCurrRevLinMap_def (net : PowerNetwork B E G L) (e : E) (w : JabrLiftedState B E) :
-    appCurrRevLinMap net e w = (w.flow.pRev e, w.flow.qRev e, 0, w.vSq (net.dst e)) := rfl
+    appCurrRevLinMap net e w = (w.flow.pRev e, w.flow.qRev e, 0, w.vSq (net.dst e)) := by rfl
 
 /-- Evaluation formula for `appCurrRevLinMap`. -/
 @[simp, grind =] lemma appCurrRevLinMap_apply (net : PowerNetwork B E G L) (e : E)
     (w : JabrLiftedState B E) :
-    appCurrRevLinMap net e w = (w.flow.pRev e, w.flow.qRev e, 0, w.vSq (net.dst e)) := rfl
+    appCurrRevLinMap net e w = (w.flow.pRev e, w.flow.qRev e, 0, w.vSq (net.dst e)) := by rfl
 
 /-- Tracked linear cut for the Jabr rotated-cone constraint on branch `e` generated at `w'`. -/
-noncomputable def jabrBranchCut (net : PowerNetwork B E G L) (e : E)
+@[expose] noncomputable def jabrBranchCut (net : PowerNetwork B E G L) (e : E)
     (w' : JabrLiftedState B E) (age : ℕ := 0) : TrackedLinearCut (JabrLiftedState B E) :=
   let cutForm := rotatedCutLinearForm (w'.cLift e) (w'.sLift e)
     (w'.vSq (net.src e)) (w'.vSq (net.dst e))
@@ -225,15 +234,15 @@ noncomputable def jabrBranchCut (net : PowerNetwork B E G L) (e : E)
     (w' : JabrLiftedState B E) (age : ℕ) (w : JabrLiftedState B E) :
     (jabrBranchCut net e w' age).lhs w =
       rotatedCutLinearForm (w'.cLift e) (w'.sLift e) (w'.vSq (net.src e)) (w'.vSq (net.dst e))
-        (w.cLift e, w.sLift e, w.vSq (net.src e), w.vSq (net.dst e)) := rfl
+        (w.cLift e, w.sLift e, w.vSq (net.src e), w.vSq (net.dst e)) := by rfl
 
 /-- Right-hand side of `jabrBranchCut`. -/
 @[simp, grind =] lemma jabrBranchCut_rhs (net : PowerNetwork B E G L) (e : E)
-    (w' : JabrLiftedState B E) (age : ℕ) : (jabrBranchCut net e w' age).rhs = 0 := rfl
+    (w' : JabrLiftedState B E) (age : ℕ) : (jabrBranchCut net e w' age).rhs = 0 := by rfl
 
 /-- Age field of `jabrBranchCut`. -/
 @[simp, grind =] lemma jabrBranchCut_age (net : PowerNetwork B E G L) (e : E)
-    (w' : JabrLiftedState B E) (age : ℕ) : (jabrBranchCut net e w' age).age = age := rfl
+    (w' : JabrLiftedState B E) (age : ℕ) : (jabrBranchCut net e w' age).age = age := by rfl
 
 /-- Tracked linear cut for the sending-end apparent current-squared rotated-cone constraint on
 branch `e` generated at `w'`, derived by splitting the constant `iMaxSq` offset of
@@ -306,38 +315,42 @@ theorem appCurrRevBranchCut_sub_eq (net : PowerNetwork B E G L) (e : E)
 theorem isCutValid_jabrBranchCut (net : PowerNetwork B E G L) (e : E)
     (w' : JabrLiftedState B E) (age : ℕ := 0) :
     IsCutValid (jabrLiftedRegion net) (jabrBranchCut net e w' age) := by
+  rw [isCutValid_iff]
   intro w hw
   rw [mem_jabrLiftedRegion_iff, isJabrWitness_iff] at hw
   obtain ⟨_, hv, hbr⟩ := hw
   obtain ⟨hj, _, _⟩ := hbr e
-  rw [TrackedLinearCut.mem_halfspace_iff, jabrBranchCut_lhs_apply, jabrBranchCut_rhs]
-  exact rotatedConeSet_subset_rotatedCutHalfspace _ _ _ _ ⟨hv (net.src e), hv (net.dst e), hj⟩
+  rw [jabrBranchCut_lhs_apply, jabrBranchCut_rhs]
+  exact mem_rotatedCutHalfspace_iff.mp (rotatedConeSet_subset_rotatedCutHalfspace _ _ _ _
+    (mem_rotatedConeSet_iff.mpr ⟨hv (net.src e), hv (net.dst e), hj⟩))
 
 /-- Whenever `0 ≤ (net.branch e).maxCurrentSq`, every `appCurrFwdBranchCut` is valid on
 `jabrLiftedRegion net`. -/
 theorem isCutValid_appCurrFwdBranchCut {net : PowerNetwork B E G L} {e : E}
     (hcur : 0 ≤ (net.branch e).maxCurrentSq) (w' : JabrLiftedState B E) (age : ℕ := 0) :
     IsCutValid (jabrLiftedRegion net) (appCurrFwdBranchCut net e w' age) := by
+  rw [isCutValid_iff]
   intro w hw
   rw [mem_jabrLiftedRegion_iff, isJabrWitness_iff] at hw
   obtain ⟨_, hv, hbr⟩ := hw
   obtain ⟨_, hc1, _⟩ := hbr e
-  change (appCurrFwdBranchCut net e w' age).lhs w ≤ (appCurrFwdBranchCut net e w' age).rhs
   rw [← sub_nonpos, appCurrFwdBranchCut_sub_eq, apparentCurrentCutAffineMap_apply]
-  exact rotatedConeSet_subset_rotatedCutHalfspace _ _ _ _ ⟨hcur, hv (net.src e), hc1⟩
+  exact mem_rotatedCutHalfspace_iff.mp (rotatedConeSet_subset_rotatedCutHalfspace _ _ _ _
+    (mem_rotatedConeSet_iff.mpr ⟨hcur, hv (net.src e), hc1⟩))
 
 /-- Whenever `0 ≤ (net.branch e).maxCurrentSq`, every `appCurrRevBranchCut` is valid on
 `jabrLiftedRegion net`. -/
 theorem isCutValid_appCurrRevBranchCut {net : PowerNetwork B E G L} {e : E}
     (hcur : 0 ≤ (net.branch e).maxCurrentSq) (w' : JabrLiftedState B E) (age : ℕ := 0) :
     IsCutValid (jabrLiftedRegion net) (appCurrRevBranchCut net e w' age) := by
+  rw [isCutValid_iff]
   intro w hw
   rw [mem_jabrLiftedRegion_iff, isJabrWitness_iff] at hw
   obtain ⟨_, hv, hbr⟩ := hw
   obtain ⟨_, _, hc2⟩ := hbr e
-  change (appCurrRevBranchCut net e w' age).lhs w ≤ (appCurrRevBranchCut net e w' age).rhs
   rw [← sub_nonpos, appCurrRevBranchCut_sub_eq, apparentCurrentCutAffineMap_apply]
-  exact rotatedConeSet_subset_rotatedCutHalfspace _ _ _ _ ⟨hcur, hv (net.dst e), hc2⟩
+  exact mem_rotatedCutHalfspace_iff.mp (rotatedConeSet_subset_rotatedCutHalfspace _ _ _ _
+    (mem_rotatedConeSet_iff.mpr ⟨hcur, hv (net.dst e), hc2⟩))
 
 /-- **Outer-approximation sandwich for $\mathcal{Q}^{\mathrm{CP}}$**: for any pool of cuts valid on
 `jabrLiftedRegion net`, `jabrLiftedRegion net ⊆ cpLiftedRegion net pool ⊆ jabrLinearRelaxRegion net`
@@ -353,9 +366,12 @@ theorem cp_outer_approx_sandwich {net : PowerNetwork B E G L}
   have hsub1 : jabrLiftedRegion net ⊆ cpLiftedRegion net pool :=
     subset_cutPoolRegion_of_valid (jabrLiftedRegion_subset_jabrLinearRelaxRegion net) hvalid
   have hsub2 : cpLiftedRegion net pool ⊆ jabrLinearRelaxRegion net :=
-    fun _ hw ↦ (mem_cpLiftedRegion_iff.mp hw).1
-  have hflow : jabrFlowRegion net ⊆ cpFlowRegion net pool := Set.image_mono hsub1
+    fun _ hw ↦ (mem_jabrLinearRelaxRegion_iff net _).mpr (mem_cpLiftedRegion_iff.mp hw).1
+  have hflow : jabrFlowRegion net ⊆ cpFlowRegion net pool := by
+    rw [jabrFlowRegion_def, cpFlowRegion_def]
+    exact Set.image_mono hsub1
   have hconv_lift : Convex ℝ (cpLiftedRegion net pool) := by
+    rw [cpLiftedRegion_def, cutPoolRegion_def]
     refine (convex_jabrLinearRelaxRegion net).inter fun w₁ hw₁ w₂ hw₂ a b ha hb hab cut hc ↦ ?_
     calc
       cut.lhs (a • w₁ + b • w₂) = a * cut.lhs w₁ + b * cut.lhs w₂ := by
@@ -364,8 +380,9 @@ theorem cp_outer_approx_sandwich {net : PowerNetwork B E G L}
         add_le_add (mul_le_mul_of_nonneg_left (hw₁ cut hc) ha)
           (mul_le_mul_of_nonneg_left (hw₂ cut hc) hb)
       _ = cut.rhs := by rw [← add_mul, hab, one_mul]
-  have hconv : Convex ℝ (cpFlowRegion net pool) :=
-    hconv_lift.linear_image (LinearMap.fst ℝ (BranchFlow E) ((B → ℝ) × (E → ℝ) × (E → ℝ)))
+  have hconv : Convex ℝ (cpFlowRegion net pool) := by
+    rw [cpFlowRegion_def]
+    exact hconv_lift.linear_image (LinearMap.fst ℝ (BranchFlow E) ((B → ℝ) × (E → ℝ) × (E → ℝ)))
   exact ⟨hsub1, hsub2, hflow, hconv⟩
 
 /-- **AC-to-CP outer-approximation inclusion**: under polar voltage-bound compatibility,
@@ -400,10 +417,15 @@ theorem mem_jabrLiftedRegion_iff_forall_branchCuts {net : PowerNetwork B E G L}
         (jabrBranchCut net e r).lhs w' ≤ (jabrBranchCut net e r).rhs ∧
           (appCurrFwdBranchCut net e r).lhs w' ≤ (appCurrFwdBranchCut net e r).rhs ∧
           (appCurrRevBranchCut net e r).lhs w' ≤ (appCurrRevBranchCut net e r).rhs := by
-  have hv0 : ∀ k : B, 0 ≤ w'.vSq k := fun k ↦ (hvSq0 k).trans (hwLin.1 k).1
-  refine ⟨fun hw e r ↦ ⟨isCutValid_jabrBranchCut net e r 0 hw,
-      isCutValid_appCurrFwdBranchCut (hcur e) r 0 hw,
-      isCutValid_appCurrRevBranchCut (hcur e) r 0 hw⟩, fun hall ↦ ⟨hwLin, hv0, fun e ↦ ?_⟩⟩
+  have hwLin' : IsJabrLinearWitness net w' := (mem_jabrLinearRelaxRegion_iff net w').mp hwLin
+  have hv0 : ∀ k : B, 0 ≤ w'.vSq k :=
+    fun k ↦ (hvSq0 k).trans (((isJabrLinearWitness_iff net w').mp hwLin').1 k).1
+  refine ⟨fun hw e r ↦
+      ⟨(isCutValid_iff.mp (isCutValid_jabrBranchCut net e r 0)) w' hw,
+        (isCutValid_iff.mp (isCutValid_appCurrFwdBranchCut (hcur e) r 0)) w' hw,
+        (isCutValid_iff.mp (isCutValid_appCurrRevBranchCut (hcur e) r 0)) w' hw⟩,
+    fun hall ↦ (mem_jabrLiftedRegion_iff net w').mpr
+      ((isJabrWitness_iff net w').mpr ⟨hwLin', hv0, fun e ↦ ?_⟩)⟩
   by_contra hnot
   rcases not_and_or.mp hnot with hj | hcurr
   · have hjlt : w'.vSq (net.src e) * w'.vSq (net.dst e) < w'.cLift e ^ 2 + w'.sLift e ^ 2 :=
@@ -446,14 +468,17 @@ theorem exists_separating_branchCut_of_notMem_jabrLiftedRegion {net : PowerNetwo
         cut = appCurrRevBranchCut net e w' 0) ∧
       IsCutValid (jabrLiftedRegion net) cut ∧ cut.rhs < cut.lhs w' ∧
       ∀ pool, w' ∉ cpLiftedRegion net (pool ++ [cut]) := by
-  have hv0 : ∀ k : B, 0 ≤ w'.vSq k := fun k ↦ (hvSq0 k).trans (hwLin.1 k).1
+  have hwLin' : IsJabrLinearWitness net w' := (mem_jabrLinearRelaxRegion_iff net w').mp hwLin
+  have hv0 : ∀ k : B, 0 ≤ w'.vSq k :=
+    fun k ↦ (hvSq0 k).trans (((isJabrLinearWitness_iff net w').mp hwLin').1 k).1
   have hnotAll : ¬ ∀ e : E,
       w'.cLift e ^ 2 + w'.sLift e ^ 2 ≤ w'.vSq (net.src e) * w'.vSq (net.dst e) ∧
         (w'.flow.pFwd e ^ 2 + w'.flow.qFwd e ^ 2 ≤
           (net.branch e).maxCurrentSq * w'.vSq (net.src e) ∧
         w'.flow.pRev e ^ 2 + w'.flow.qRev e ^ 2 ≤
           (net.branch e).maxCurrentSq * w'.vSq (net.dst e)) :=
-    fun hbr ↦ hwNot ⟨hwLin, hv0, fun e ↦ ⟨(hbr e).1, (hbr e).2.1, (hbr e).2.2⟩⟩
+    fun hbr ↦ hwNot ((mem_jabrLiftedRegion_iff net w').mpr
+      ((isJabrWitness_iff net w').mpr ⟨hwLin', hv0, fun e ↦ ⟨(hbr e).1, (hbr e).2.1, (hbr e).2.2⟩⟩))
   push Not at hnotAll
   obtain ⟨e, he⟩ := hnotAll
   by_cases hj : w'.cLift e ^ 2 + w'.sLift e ^ 2 ≤ w'.vSq (net.src e) * w'.vSq (net.dst e)
@@ -496,7 +521,7 @@ variable {B E G L : Type*} [Fintype E] [Fintype G] [Fintype L] [DecidableEq B]
 /-- Fixed-commitment feasibility predicate for **Integer Programming (IP) Pricing**: fixes the
 generator commitment tuple `alloc.2.2.2 = xStar` and enforces nodal power balance, buyer feasibility
 `PL`, seller feasibility `PG xStar`, and steady-state power-flow membership `Q`. -/
-def IsFixedCommitmentFeasible (net : PowerNetwork B E G L) (Q : Set (BranchFlow E))
+@[expose] def IsFixedCommitmentFeasible (net : PowerNetwork B E G L) (Q : Set (BranchFlow E))
     (PL : Set (LoadDispatch L)) (PG : GenCommitment G → Set (GenDispatch G))
     (xStar : GenCommitment G) (alloc : MarketAllocation E G L) : Prop :=
   IsActivePowerBalance net alloc.1 alloc.2.1 alloc.2.2.1 ∧
@@ -504,7 +529,7 @@ def IsFixedCommitmentFeasible (net : PowerNetwork B E G L) (Q : Set (BranchFlow 
     alloc.2.2.2 = xStar ∧ alloc.2.1 ∈ PG xStar ∧ alloc.2.2.1 ∈ PL ∧ alloc.1 ∈ Q
 
 /-- Characterization of `IsFixedCommitmentFeasible`. -/
-@[simp, grind =] lemma isFixedCommitmentFeasible_iff (net : PowerNetwork B E G L)
+@[grind =] lemma isFixedCommitmentFeasible_iff (net : PowerNetwork B E G L)
     (Q : Set (BranchFlow E)) (PL : Set (LoadDispatch L))
     (PG : GenCommitment G → Set (GenDispatch G)) (xStar : GenCommitment G)
     (alloc : MarketAllocation E G L) :
@@ -517,7 +542,7 @@ def IsFixedCommitmentFeasible (net : PowerNetwork B E G L) (Q : Set (BranchFlow 
 /-- Joint convex-hull **CH Pricing** feasibility predicate with joint `(dG, x)` feasible region
 `PGRel : Set (GenDispatch G × GenCommitment G)`, modeling the convex hull / binary relaxation
 `RelBin(M)` of operational generator dispatch and unit commitments. -/
-def IsCHJointFeasible (net : PowerNetwork B E G L) (Q : Set (BranchFlow E))
+@[expose] def IsCHJointFeasible (net : PowerNetwork B E G L) (Q : Set (BranchFlow E))
     (PL : Set (LoadDispatch L)) (PGRel : Set (GenDispatch G × GenCommitment G))
     (alloc : MarketAllocation E G L) : Prop :=
   IsActivePowerBalance net alloc.1 alloc.2.1 alloc.2.2.1 ∧
@@ -526,7 +551,7 @@ def IsCHJointFeasible (net : PowerNetwork B E G L) (Q : Set (BranchFlow E))
     alloc.2.2.1 ∈ PL ∧ alloc.1 ∈ Q
 
 /-- Characterization of `IsCHJointFeasible`. -/
-@[simp, grind =] lemma isCHJointFeasible_iff (net : PowerNetwork B E G L) (Q : Set (BranchFlow E))
+@[grind =] lemma isCHJointFeasible_iff (net : PowerNetwork B E G L) (Q : Set (BranchFlow E))
     (PL : Set (LoadDispatch L)) (PGRel : Set (GenDispatch G × GenCommitment G))
     (alloc : MarketAllocation E G L) :
     IsCHJointFeasible net Q PL PGRel alloc ↔
@@ -540,15 +565,20 @@ private lemma convex_powerBalance_set (net : PowerNetwork B E G L) :
       IsActivePowerBalance net alloc.1 alloc.2.1 alloc.2.2.1 ∧
         IsReactivePowerBalance net alloc.1 alloc.2.1 alloc.2.2.1} := by
   rintro ⟨f₁, dG₁, dL₁, x₁⟩ ⟨ha₁, hr₁⟩ ⟨f₂, dG₂, dL₂, x₂⟩ ⟨ha₂, hr₂⟩ a b _ _ _
+  have ha₁' := (isActivePowerBalance_iff _ _ _ _).mp ha₁
+  have ha₂' := (isActivePowerBalance_iff _ _ _ _).mp ha₂
+  have hr₁' := (isReactivePowerBalance_iff _ _ _ _).mp hr₁
+  have hr₂' := (isReactivePowerBalance_iff _ _ _ _).mp hr₂
   have hpG (g : G) : (a • dG₁ + b • dG₂).pGen g = a * dG₁.pGen g + b * dG₂.pGen g := rfl
   have hpL (l : L) : (a • dL₁ + b • dL₂).pLoad l = a * dL₁.pLoad l + b * dL₂.pLoad l := rfl
   have hqG (g : G) : (a • dG₁ + b • dG₂).qGen g = a * dG₁.qGen g + b * dG₂.qGen g := rfl
   have hqL (l : L) : (a • dL₁ + b • dL₂).qLoad l = a * dL₁.qLoad l + b * dL₂.qLoad l := rfl
-  refine ⟨fun k ↦ ?_, fun k ↦ ?_⟩
+  refine ⟨(isActivePowerBalance_iff _ _ _ _).mpr fun k ↦ ?_,
+    (isReactivePowerBalance_iff _ _ _ _).mpr fun k ↦ ?_⟩
   · change net.nodalActiveFlow (a • f₁ + b • f₂) k =
       (∑ g : G with net.genBus g = k, (a • dG₁ + b • dG₂).pGen g) -
         (∑ l : L with net.loadBus l = k, (a • dL₁ + b • dL₂).pLoad l)
-    have hfa := ha₁ k; have hfb := ha₂ k
+    have hfa := ha₁' k; have hfb := ha₂' k
     simp only [PowerNetwork.nodalActiveFlow_apply, BranchFlow.pFwd_add, BranchFlow.pFwd_smul,
       BranchFlow.pRev_add, BranchFlow.pRev_smul, hpG, hpL] at hfa hfb ⊢
     simp only [Finset.sum_add_distrib, ← Finset.mul_sum]
@@ -558,7 +588,7 @@ private lemma convex_powerBalance_set (net : PowerNetwork B E G L) :
   · change net.nodalReactiveFlow (a • f₁ + b • f₂) k =
       (∑ g : G with net.genBus g = k, (a • dG₁ + b • dG₂).qGen g) -
         (∑ l : L with net.loadBus l = k, (a • dL₁ + b • dL₂).qLoad l)
-    have hra := hr₁ k; have hrb := hr₂ k
+    have hra := hr₁' k; have hrb := hr₂' k
     simp only [PowerNetwork.nodalReactiveFlow_apply, BranchFlow.qFwd_add, BranchFlow.qFwd_smul,
       BranchFlow.qRev_add, BranchFlow.qRev_smul, hqG, hqL] at hra hrb ⊢
     simp only [Finset.sum_add_distrib, ← Finset.mul_sum]
@@ -609,9 +639,11 @@ theorem isOptimal_fixedCommitment_of_binaryOptimal {net : PowerNetwork B E G L}
     IsFixedCommitmentFeasible net Q PL PG allocStar.2.2.2 allocStar ∧
       ∀ alloc, IsFixedCommitmentFeasible net Q PL PG allocStar.2.2.2 alloc →
         welfareObjective πL πG alloc ≤ welfareObjective πL πG allocStar := by
-  refine ⟨⟨hfeas.1, hfeas.2.1, rfl, hfeas.2.2.2.1, hfeas.2.2.2.2.1, hfeas.2.2.2.2.2⟩,
-    fun alloc hfix ↦ hopt alloc ⟨hfix.1, hfix.2.1, ?_, ?_, hfix.2.2.2.2.1, hfix.2.2.2.2.2⟩⟩
-  · rw [hfix.2.2.1]; exact hfeas.2.2.1
+  rcases (isWelfareFeasible_iff _ _ _ _ _).mp hfeas with ⟨hf1, hf2, hf3, hf4, hf5, hf6⟩
+  refine ⟨⟨hf1, hf2, rfl, hf4, hf5, hf6⟩, fun alloc hfix ↦
+    hopt alloc ((isWelfareFeasible_iff _ _ _ _ _).mpr ⟨hfix.1, hfix.2.1, ?_, ?_,
+      hfix.2.2.2.2.1, hfix.2.2.2.2.2⟩)⟩
+  · rw [hfix.2.2.1]; exact hf3
   · rw [hfix.2.2.1]; exact hfix.2.2.2.1
 
 /-- **Convexity of CH joint feasible set**: whenever `PL`, `PGRel`, and `Q` are convex,
@@ -711,11 +743,14 @@ theorem isConvexPolyhedron_ch_operational [Finite B] (net : PowerNetwork B E G L
     have hqL (l : L) : qLoadCLM l alloc = alloc.2.2.1.qLoad l := rfl
     constructor
     · intro ⟨ha, hr⟩ k
+      have ha' := (isActivePowerBalance_iff _ _ _ _).mp ha
+      have hr' := (isReactivePowerBalance_iff _ _ _ _).mp hr
       refine ⟨sub_eq_zero.mpr ?_, sub_eq_zero.mpr ?_, fun i ↦ Fin.elim0 i⟩
-      · simpa only [PowerNetwork.nodalActiveFlow_apply, hpF, hpR, hpG, hpL] using ha k
-      · simpa only [PowerNetwork.nodalReactiveFlow_apply, hqF, hqR, hqG, hqL] using hr k
+      · simpa only [PowerNetwork.nodalActiveFlow_apply, hpF, hpR, hpG, hpL] using ha' k
+      · simpa only [PowerNetwork.nodalReactiveFlow_apply, hqF, hqR, hqG, hqL] using hr' k
     · intro h
-      refine ⟨fun k ↦ ?_, fun k ↦ ?_⟩
+      refine ⟨(isActivePowerBalance_iff _ _ _ _).mpr fun k ↦ ?_,
+        (isReactivePowerBalance_iff _ _ _ _).mpr fun k ↦ ?_⟩
       · simpa only [PowerNetwork.nodalActiveFlow_apply, hpF, hpR, hpG, hpL] using
           sub_eq_zero.mp (h k).1
       · simpa only [PowerNetwork.nodalReactiveFlow_apply, hqF, hqR, hqG, hqL] using
@@ -818,7 +853,8 @@ lemma relaxedOptimalWelfareValue_def (net : PowerNetwork B E G L) (Q : Set (Bran
     (PL : Set (LoadDispatch L)) (PG : GenCommitment G → Set (GenDispatch G))
     (πL : L → ℝ → ℝ) (πG : G → ℝ × ℝ × ℝ × ℝ → ℝ) :
     relaxedOptimalWelfareValue net Q PL PG πL πG =
-      sSup (welfareObjective πL πG '' {alloc | IsRelaxedWelfareFeasible net Q PL PG alloc}) := rfl
+      sSup (welfareObjective πL πG ''
+        {alloc | IsRelaxedWelfareFeasible net Q PL PG alloc}) := by rfl
 
 /-- **MIP-to-CH relaxation bound**: whenever binary welfare is feasible and the relaxed CH welfare
 problem is bounded above, the MIP optimal welfare is at most the CH relaxed optimal welfare. -/
@@ -829,8 +865,9 @@ theorem optimalWelfareValue_le_relaxed {net : PowerNetwork B E G L} {Q : Set (Br
     (hbdd : BddAbove
       (welfareObjective πL πG '' {alloc | IsRelaxedWelfareFeasible net Q PL PG alloc})) :
     optimalWelfareValue net Q PL PG πL πG ≤
-      relaxedOptimalWelfareValue net Q PL PG πL πG :=
-  csSup_le_csSup hbdd (hne.image _)
+      relaxedOptimalWelfareValue net Q PL PG πL πG := by
+  rw [optimalWelfareValue_def, relaxedOptimalWelfareValue_def]
+  exact csSup_le_csSup hbdd (hne.image _)
     (Set.image_mono fun _ hfeas ↦ hfeas.isRelaxedWelfareFeasible)
 
 /-- **Jabr-to-CP optimal welfare relaxation bound**: for any pool of valid cuts on
@@ -853,8 +890,9 @@ theorem jabr_optimalWelfareValue_le_cp {net : PowerNetwork B E G L}
         relaxedOptimalWelfareValue net (cpFlowRegion net pool) PL PG πL πG := by
   have hsub := (cp_outer_approx_sandwich hvalid).2.2.1
   refine ⟨optimalWelfareValue_mono_flowRegion hsub hne hbdd,
-    csSup_le_csSup hbddRel (hneRel.image _) (Set.image_mono fun _ hfeas ↦
-      ⟨hfeas.1, hfeas.2.1, hfeas.2.2.1, hfeas.2.2.2.1, hfeas.2.2.2.2.1, hsub hfeas.2.2.2.2.2⟩)⟩
+    csSup_le_csSup hbddRel (hneRel.image _) (Set.image_mono fun _ hfeas ↦ ?_)⟩
+  rcases (isRelaxedWelfareFeasible_iff _ _ _ _ _).mp hfeas with ⟨h1, h2, h3, h4, h5, h6⟩
+  exact (isRelaxedWelfareFeasible_iff _ _ _ _ _).mpr ⟨h1, h2, h3, h4, h5, hsub h6⟩
 
 end OperationalConvexityAndPricingRules
 
@@ -913,15 +951,34 @@ structure CppaLoopState (B E : Type*) where
 
 /-- Initial CPPA state: empty cut pool (`Q = Rel(Q^Jabr)`),
 $z_0 = +\infty$ (`none`), $r = 0$, $t = 0$, $k = 0$. -/
-def CppaLoopState.init (B E : Type*) : CppaLoopState B E where
+@[expose] def CppaLoopState.init (B E : Type*) : CppaLoopState B E where
   pool := []
   prevObj := none
   stallCount := 0
   elapsedTime := 0
   iterCount := 0
 
+/-- Definitional equality for `CppaLoopState.init`. -/
+lemma CppaLoopState.init_def (B E : Type*) :
+    CppaLoopState.init B E = ⟨[], none, 0, 0, 0⟩ := by rfl
+
+@[simp, grind =] lemma CppaLoopState.init_pool (B E : Type*) :
+    (CppaLoopState.init B E).pool = [] := rfl
+
+@[simp, grind =] lemma CppaLoopState.init_prevObj (B E : Type*) :
+    (CppaLoopState.init B E).prevObj = none := rfl
+
+@[simp, grind =] lemma CppaLoopState.init_stallCount (B E : Type*) :
+    (CppaLoopState.init B E).stallCount = 0 := rfl
+
+@[simp, grind =] lemma CppaLoopState.init_elapsedTime (B E : Type*) :
+    (CppaLoopState.init B E).elapsedTime = 0 := rfl
+
+@[simp, grind =] lemma CppaLoopState.init_iterCount (B E : Type*) :
+    (CppaLoopState.init B E).iterCount = 0 := rfl
+
 /-- Initial state using a warm-start pool of branch-tagged cuts mapped onto surviving branches. -/
-def CppaLoopState.initWarmStart {B E E' : Type*} (mapEdge : E' → Option E)
+@[expose] def CppaLoopState.initWarmStart {B E E' : Type*} (mapEdge : E' → Option E)
     (warmCuts : List (BranchTaggedCut E' (JabrLiftedState B E)))
     (convertCut : BranchTaggedCut E' (JabrLiftedState B E) → E →
       TrackedLinearCut (JabrLiftedState B E)) : CppaLoopState B E where
@@ -931,77 +988,268 @@ def CppaLoopState.initWarmStart {B E E' : Type*} (mapEdge : E' → Option E)
   elapsedTime := 0
   iterCount := 0
 
+/-- Definitional equality for `CppaLoopState.initWarmStart`. -/
+lemma CppaLoopState.initWarmStart_def {B E E' : Type*} (mapEdge : E' → Option E)
+    (warmCuts : List (BranchTaggedCut E' (JabrLiftedState B E)))
+    (convertCut : BranchTaggedCut E' (JabrLiftedState B E) → E →
+      TrackedLinearCut (JabrLiftedState B E)) :
+    CppaLoopState.initWarmStart mapEdge warmCuts convertCut =
+      ⟨warmCuts.filterMap fun bc ↦ (mapEdge bc.branch).map (convertCut bc),
+        none, 0, 0, 0⟩ := by rfl
+
+@[simp, grind =] lemma CppaLoopState.initWarmStart_pool {B E E' : Type*} (mapEdge : E' → Option E)
+    (warmCuts : List (BranchTaggedCut E' (JabrLiftedState B E)))
+    (convertCut : BranchTaggedCut E' (JabrLiftedState B E) → E →
+      TrackedLinearCut (JabrLiftedState B E)) :
+    (CppaLoopState.initWarmStart mapEdge warmCuts convertCut).pool =
+      warmCuts.filterMap fun bc ↦ (mapEdge bc.branch).map (convertCut bc) := rfl
+
+@[simp, grind =] lemma CppaLoopState.initWarmStart_prevObj {B E E' : Type*}
+    (mapEdge : E' → Option E) (warmCuts : List (BranchTaggedCut E' (JabrLiftedState B E)))
+    (convertCut : BranchTaggedCut E' (JabrLiftedState B E) → E →
+      TrackedLinearCut (JabrLiftedState B E)) :
+    (CppaLoopState.initWarmStart mapEdge warmCuts convertCut).prevObj = none := rfl
+
+@[simp, grind =] lemma CppaLoopState.initWarmStart_stallCount {B E E' : Type*}
+    (mapEdge : E' → Option E) (warmCuts : List (BranchTaggedCut E' (JabrLiftedState B E)))
+    (convertCut : BranchTaggedCut E' (JabrLiftedState B E) → E →
+      TrackedLinearCut (JabrLiftedState B E)) :
+    (CppaLoopState.initWarmStart mapEdge warmCuts convertCut).stallCount = 0 := rfl
+
+@[simp, grind =] lemma CppaLoopState.initWarmStart_elapsedTime {B E E' : Type*}
+    (mapEdge : E' → Option E) (warmCuts : List (BranchTaggedCut E' (JabrLiftedState B E)))
+    (convertCut : BranchTaggedCut E' (JabrLiftedState B E) → E →
+      TrackedLinearCut (JabrLiftedState B E)) :
+    (CppaLoopState.initWarmStart mapEdge warmCuts convertCut).elapsedTime = 0 := rfl
+
+@[simp, grind =] lemma CppaLoopState.initWarmStart_iterCount {B E E' : Type*}
+    (mapEdge : E' → Option E) (warmCuts : List (BranchTaggedCut E' (JabrLiftedState B E)))
+    (convertCut : BranchTaggedCut E' (JabrLiftedState B E) → E →
+      TrackedLinearCut (JabrLiftedState B E)) :
+    (CppaLoopState.initWarmStart mapEdge warmCuts convertCut).iterCount = 0 := rfl
+
 /-- Continuation guard of the CPPA `while` loop (`t < T ∧ r < T_ftol`). -/
-def CppaLoopState.shouldContinue {B E : Type*} (cfg : CppaConfig) (st : CppaLoopState B E) :
-    Prop :=
+@[expose] def CppaLoopState.shouldContinue {B E : Type*} (cfg : CppaConfig)
+    (st : CppaLoopState B E) : Prop :=
   st.elapsedTime < cfg.timeLimit ∧ st.stallCount < cfg.maxStallRounds
 
-/-- Decidability of `CppaLoopState.shouldContinue` via `Classical.propDecidable`. -/
-noncomputable instance {B E : Type*} (cfg : CppaConfig) (st : CppaLoopState B E) :
-    Decidable (st.shouldContinue cfg) :=
-  Classical.propDecidable _
+/-- Definitional equality for `CppaLoopState.shouldContinue`. -/
+lemma CppaLoopState.shouldContinue_def {B E : Type*} (cfg : CppaConfig)
+    (st : CppaLoopState B E) :
+    st.shouldContinue cfg =
+      (st.elapsedTime < cfg.timeLimit ∧ st.stallCount < cfg.maxStallRounds) := by rfl
+
+/-- Characterization of `CppaLoopState.shouldContinue`. -/
+@[grind =] lemma CppaLoopState.shouldContinue_iff {B E : Type*} (cfg : CppaConfig)
+    (st : CppaLoopState B E) :
+    st.shouldContinue cfg ↔
+      st.elapsedTime < cfg.timeLimit ∧ st.stallCount < cfg.maxStallRounds := Iff.rfl
+
+/-- Negated continuation guard: Algorithm 1 termination condition
+`T ≤ t ∨ T_ftol ≤ r`. -/
+lemma CppaLoopState.not_shouldContinue_iff {B E : Type*} (cfg : CppaConfig)
+    (st : CppaLoopState B E) :
+    ¬ st.shouldContinue cfg ↔
+      cfg.timeLimit ≤ st.elapsedTime ∨ cfg.maxStallRounds ≤ st.stallCount := by
+  rw [shouldContinue_iff cfg st, not_and_or, not_lt, not_lt]
 
 /-- Single iteration of the cutting-plane pricing algorithm (CPPA):
 1. Checks the `while` guard `t < T ∧ r < T_ftol`;
-2. Queries a master solution `(objVal, wBar, stepTime)` from the solver `solveMaster`;
+2. Queries a master solution `(objVal, wBar, stepTime)` from `solveMaster cfg.pricingRule`;
 3. If `wBar ∉ jabrLiftedRegion net`, selects candidate valid cuts `candCuts wBar`, filters out
-   cuts $\varepsilon_{\mathrm{par}}$-parallel to kept cuts, ages and prunes expired
-   $\varepsilon$-slack cuts (`age ≥ T_age` and `rhs - lhs wBar > ε`), and appends the new
-   non-parallel cuts;
+   cuts $\varepsilon_{\mathrm{par}}$-parallel (in an arbitrary real inner-product space `V` via
+   `cutVec`) to kept cuts, ages and prunes expired $\varepsilon$-slack cuts
+   (`age ≥ T_age` and `rhs - lhs wBar > ε`), and appends the new non-parallel cuts;
 4. Updates the stall counter `r` (`nextStallCount`) and sets `z₀ ← some objVal`, `t ← t + stepTime`,
    and `k ← k + 1`. -/
-noncomputable def cppaStep {B E G L : Type*} (net : PowerNetwork B E G L) (cfg : CppaConfig)
-    (solveMaster : List (TrackedLinearCut (JabrLiftedState B E)) →
+noncomputable def cppaStep {B E G L V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+    (net : PowerNetwork B E G L) (cfg : CppaConfig)
+    (solveMaster : PricingRule → List (TrackedLinearCut (JabrLiftedState B E)) →
       ℝ × JabrLiftedState B E × ℝ)
     (candCuts : JabrLiftedState B E → List (TrackedLinearCut (JabrLiftedState B E)))
-    (cutVec : TrackedLinearCut (JabrLiftedState B E) → EuclideanSpace ℝ (Fin 4))
+    (cutVec : TrackedLinearCut (JabrLiftedState B E) → V)
     (st : CppaLoopState B E) : CppaLoopState B E :=
-  if _ : st.shouldContinue cfg then
-    let sol := solveMaster st.pool
-    let z := sol.1
-    let wBar := sol.2.1
-    let dt := sol.2.2
-    let agedPool := st.pool.map TrackedLinearCut.stepAge
-    let keptPool :=
-      if @decide (wBar ∈ jabrLiftedRegion net) (Classical.propDecidable _) then agedPool
-      else pruneExpiredCuts cfg.maxCutAge cfg.slackTol wBar agedPool
-    let rawNew :=
-      if @decide (wBar ∈ jabrLiftedRegion net) (Classical.propDecidable _) then []
-      else candCuts wBar
-    let newCuts :=
-      rawNew.filter fun c ↦
-        @decide (∀ c' ∈ keptPool, ¬ IsTooParallel cfg.parallelTol (cutVec c) (cutVec c'))
-          (Classical.propDecidable _)
-    let nextR := match st.prevObj with
-      | none => 0
-      | some z0 => nextStallCount cfg.relImproveTol z0 z st.stallCount
-    { pool := keptPool ++ newCuts
-      prevObj := some z
-      stallCount := nextR
-      elapsedTime := st.elapsedTime + dt
-      iterCount := st.iterCount + 1 }
-  else st
+  @dite _ (st.shouldContinue cfg) (Classical.propDecidable _)
+    (fun _ ↦
+      let sol := solveMaster cfg.pricingRule st.pool
+      let z := sol.1
+      let wBar := sol.2.1
+      let dt := sol.2.2
+      let agedPool := st.pool.map TrackedLinearCut.stepAge
+      let keptPool :=
+        if @decide (wBar ∈ jabrLiftedRegion net) (Classical.propDecidable _) then agedPool
+        else pruneExpiredCuts cfg.maxCutAge cfg.slackTol wBar agedPool
+      let rawNew :=
+        if @decide (wBar ∈ jabrLiftedRegion net) (Classical.propDecidable _) then []
+        else candCuts wBar
+      let newCuts :=
+        rawNew.filter fun c ↦
+          @decide (∀ c' ∈ keptPool, ¬ IsTooParallel cfg.parallelTol (cutVec c) (cutVec c'))
+            (Classical.propDecidable _)
+      let nextR := match st.prevObj with
+        | none => 0
+        | some z0 => nextStallCount cfg.relImproveTol z0 z st.stallCount
+      { pool := keptPool ++ newCuts
+        prevObj := some z
+        stallCount := nextR
+        elapsedTime := st.elapsedTime + dt
+        iterCount := st.iterCount + 1 })
+    (fun _ ↦ st)
 
 /-- Bounded `n`-step execution of the cutting-plane pricing algorithm (`cppaLoop`). -/
-noncomputable def cppaLoop {B E G L : Type*} (net : PowerNetwork B E G L) (cfg : CppaConfig)
-    (solveMaster : List (TrackedLinearCut (JabrLiftedState B E)) →
+noncomputable def cppaLoop {B E G L V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+    (net : PowerNetwork B E G L) (cfg : CppaConfig)
+    (solveMaster : PricingRule → List (TrackedLinearCut (JabrLiftedState B E)) →
       ℝ × JabrLiftedState B E × ℝ)
     (candCuts : JabrLiftedState B E → List (TrackedLinearCut (JabrLiftedState B E)))
-    (cutVec : TrackedLinearCut (JabrLiftedState B E) → EuclideanSpace ℝ (Fin 4))
+    (cutVec : TrackedLinearCut (JabrLiftedState B E) → V)
     (st0 : CppaLoopState B E) : ℕ → CppaLoopState B E
   | 0 => st0
   | n + 1 => cppaStep net cfg solveMaster candCuts cutVec
       (cppaLoop net cfg solveMaster candCuts cutVec st0 n)
 
+section CppaApi
+variable {B E G L V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+  (net : PowerNetwork B E G L) (cfg : CppaConfig)
+  (solveMaster : PricingRule → List (TrackedLinearCut (JabrLiftedState B E)) →
+    ℝ × JabrLiftedState B E × ℝ)
+  (candCuts : JabrLiftedState B E → List (TrackedLinearCut (JabrLiftedState B E)))
+  (cutVec : TrackedLinearCut (JabrLiftedState B E) → V)
+
+/-- Definitional equation for `cppaStep`. -/
+lemma cppaStep_def (st : CppaLoopState B E) :
+    cppaStep net cfg solveMaster candCuts cutVec st =
+      @dite _ (st.shouldContinue cfg) (Classical.propDecidable _)
+        (fun _ ↦
+          let sol := solveMaster cfg.pricingRule st.pool
+          let z := sol.1
+          let wBar := sol.2.1
+          let dt := sol.2.2
+          let agedPool := st.pool.map TrackedLinearCut.stepAge
+          let keptPool :=
+            if @decide (wBar ∈ jabrLiftedRegion net) (Classical.propDecidable _) then agedPool
+            else pruneExpiredCuts cfg.maxCutAge cfg.slackTol wBar agedPool
+          let rawNew :=
+            if @decide (wBar ∈ jabrLiftedRegion net) (Classical.propDecidable _) then []
+            else candCuts wBar
+          let newCuts :=
+            rawNew.filter fun c ↦
+              @decide (∀ c' ∈ keptPool, ¬ IsTooParallel cfg.parallelTol (cutVec c) (cutVec c'))
+                (Classical.propDecidable _)
+          let nextR := match st.prevObj with
+            | none => 0
+            | some z0 => nextStallCount cfg.relImproveTol z0 z st.stallCount
+          { pool := keptPool ++ newCuts
+            prevObj := some z
+            stallCount := nextR
+            elapsedTime := st.elapsedTime + dt
+            iterCount := st.iterCount + 1 })
+        (fun _ ↦ st) := by rfl
+
+/-- When the continuation guard fails, `cppaStep` leaves `st` unchanged. -/
+lemma cppaStep_of_not_shouldContinue {st : CppaLoopState B E} (hnot : ¬ st.shouldContinue cfg) :
+    cppaStep net cfg solveMaster candCuts cutVec st = st := by
+  rw [cppaStep_def, @dite_eq_right_iff _ _ (Classical.propDecidable _)]
+  exact fun hc ↦ absurd hc hnot
+
+/-- Evaluation formula for `cppaStep` when `st.shouldContinue cfg` holds. -/
+lemma cppaStep_of_shouldContinue {st : CppaLoopState B E} (hcont : st.shouldContinue cfg) :
+    cppaStep net cfg solveMaster candCuts cutVec st =
+      let sol := solveMaster cfg.pricingRule st.pool
+      let z := sol.1
+      let wBar := sol.2.1
+      let dt := sol.2.2
+      let agedPool := st.pool.map TrackedLinearCut.stepAge
+      let keptPool :=
+        if @decide (wBar ∈ jabrLiftedRegion net) (Classical.propDecidable _) then agedPool
+        else pruneExpiredCuts cfg.maxCutAge cfg.slackTol wBar agedPool
+      let rawNew :=
+        if @decide (wBar ∈ jabrLiftedRegion net) (Classical.propDecidable _) then []
+        else candCuts wBar
+      let newCuts :=
+        rawNew.filter fun c ↦
+          @decide (∀ c' ∈ keptPool, ¬ IsTooParallel cfg.parallelTol (cutVec c) (cutVec c'))
+            (Classical.propDecidable _)
+      let nextR := match st.prevObj with
+        | none => 0
+        | some z0 => nextStallCount cfg.relImproveTol z0 z st.stallCount
+      { pool := keptPool ++ newCuts
+        prevObj := some z
+        stallCount := nextR
+        elapsedTime := st.elapsedTime + dt
+        iterCount := st.iterCount + 1 } := by
+  rw [cppaStep_def]
+  exact (@dite_eq_left_iff _ _ (Classical.propDecidable _)).mpr fun hc ↦ absurd hcont hc
+
+lemma cppaStep_elapsedTime_of_shouldContinue {st : CppaLoopState B E}
+    (hcont : st.shouldContinue cfg) :
+    (cppaStep net cfg solveMaster candCuts cutVec st).elapsedTime =
+      st.elapsedTime + (solveMaster cfg.pricingRule st.pool).2.2 := by
+  rw [cppaStep_of_shouldContinue net cfg solveMaster candCuts cutVec hcont]
+
+lemma cppaStep_iterCount_of_shouldContinue {st : CppaLoopState B E}
+    (hcont : st.shouldContinue cfg) :
+    (cppaStep net cfg solveMaster candCuts cutVec st).iterCount = st.iterCount + 1 := by
+  rw [cppaStep_of_shouldContinue net cfg solveMaster candCuts cutVec hcont]
+
+lemma cppaStep_prevObj_of_shouldContinue {st : CppaLoopState B E}
+    (hcont : st.shouldContinue cfg) :
+    (cppaStep net cfg solveMaster candCuts cutVec st).prevObj =
+      some (solveMaster cfg.pricingRule st.pool).1 := by
+  rw [cppaStep_of_shouldContinue net cfg solveMaster candCuts cutVec hcont]
+
+lemma cppaStep_stallCount_of_shouldContinue {st : CppaLoopState B E}
+    (hcont : st.shouldContinue cfg) :
+    (cppaStep net cfg solveMaster candCuts cutVec st).stallCount =
+      match st.prevObj with
+      | none => 0
+      | some z0 =>
+          nextStallCount cfg.relImproveTol z0
+            (solveMaster cfg.pricingRule st.pool).1 st.stallCount := by
+  rw [cppaStep_of_shouldContinue net cfg solveMaster candCuts cutVec hcont]
+
+lemma cppaStep_pool_of_shouldContinue_mem {st : CppaLoopState B E}
+    (hcont : st.shouldContinue cfg)
+    (hw : (solveMaster cfg.pricingRule st.pool).2.1 ∈ jabrLiftedRegion net) :
+    (cppaStep net cfg solveMaster candCuts cutVec st).pool =
+      st.pool.map TrackedLinearCut.stepAge := by
+  classical
+  rw [cppaStep_of_shouldContinue net cfg solveMaster candCuts cutVec hcont]
+  simp only [decide_eq_true_eq, hw, ↓reduceIte, List.filter_nil, List.append_nil]
+
+lemma cppaStep_pool_of_shouldContinue_notMem {st : CppaLoopState B E}
+    (hcont : st.shouldContinue cfg)
+    (hw : (solveMaster cfg.pricingRule st.pool).2.1 ∉ jabrLiftedRegion net) :
+    (cppaStep net cfg solveMaster candCuts cutVec st).pool =
+      let keptPool := pruneExpiredCuts cfg.maxCutAge cfg.slackTol
+        (solveMaster cfg.pricingRule st.pool).2.1 (st.pool.map TrackedLinearCut.stepAge)
+      keptPool ++ (candCuts (solveMaster cfg.pricingRule st.pool).2.1).filter fun c ↦
+        @decide (∀ c' ∈ keptPool, ¬ IsTooParallel cfg.parallelTol (cutVec c) (cutVec c'))
+          (Classical.propDecidable _) := by
+  classical
+  rw [cppaStep_of_shouldContinue net cfg solveMaster candCuts cutVec hcont]
+  simp only [decide_eq_true_eq, hw, ↓reduceIte]
+  congr!
+
+@[simp, grind =] lemma cppaLoop_zero (st0 : CppaLoopState B E) :
+    cppaLoop net cfg solveMaster candCuts cutVec st0 0 = st0 := by rfl
+
+@[simp, grind =] lemma cppaLoop_succ (st0 : CppaLoopState B E) (n : ℕ) :
+    cppaLoop net cfg solveMaster candCuts cutVec st0 (n + 1) =
+      cppaStep net cfg solveMaster candCuts cutVec
+        (cppaLoop net cfg solveMaster candCuts cutVec st0 n) := by rfl
+
+end CppaApi
+
 /-- **Outer-approximation invariant of `cppaStep`**: if every cut in `st.pool` and every candidate
 cut produced by `candCuts` is valid on `jabrLiftedRegion net`, then every cut in
 `(cppaStep ...).pool` remains valid on `jabrLiftedRegion net`. -/
-theorem cppaStep_preserves_valid {B E G L : Type*} (net : PowerNetwork B E G L)
-    (cfg : CppaConfig)
-    (solveMaster : List (TrackedLinearCut (JabrLiftedState B E)) →
+theorem cppaStep_preserves_valid {B E G L V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+    (net : PowerNetwork B E G L) (cfg : CppaConfig)
+    (solveMaster : PricingRule → List (TrackedLinearCut (JabrLiftedState B E)) →
       ℝ × JabrLiftedState B E × ℝ)
     (candCuts : JabrLiftedState B E → List (TrackedLinearCut (JabrLiftedState B E)))
-    (cutVec : TrackedLinearCut (JabrLiftedState B E) → EuclideanSpace ℝ (Fin 4))
+    (cutVec : TrackedLinearCut (JabrLiftedState B E) → V)
     {st : CppaLoopState B E}
     (hpool : ∀ cut ∈ st.pool, IsCutValid (jabrLiftedRegion net) cut)
     (hcand : ∀ wBar cut, cut ∈ candCuts wBar → IsCutValid (jabrLiftedRegion net) cut) :
@@ -1014,26 +1262,28 @@ theorem cppaStep_preserves_valid {B E G L : Type*} (net : PowerNetwork B E G L)
     simp only [List.mem_append, List.mem_filter, decide_eq_true_eq] at hmem
     rcases hmem with hkept | ⟨hraw, _⟩
     · rcases List.mem_map.mp hkept with ⟨c0, hc0, rfl⟩
-      exact fun w hwmem ↦ hpool c0 hc0 hwmem
+      exact (isCutValid_def _ _).mpr
+        ((TrackedLinearCut.halfspace_stepAge c0).symm ▸ (isCutValid_def _ _).mp (hpool c0 hc0))
     · simp at hraw
   · intro cut hmem
     simp only [List.mem_append, List.mem_filter, decide_eq_true_eq] at hmem
     rcases hmem with hkept | ⟨hraw, _⟩
     · have hmem_aged := (mem_pruneExpiredCuts_iff.mp hkept).1
       rcases List.mem_map.mp hmem_aged with ⟨c0, hc0, rfl⟩
-      exact fun w hwmem ↦ hpool c0 hc0 hwmem
+      exact (isCutValid_def _ _).mpr
+        ((TrackedLinearCut.halfspace_stepAge c0).symm ▸ (isCutValid_def _ _).mp (hpool c0 hc0))
     · exact hcand _ cut hraw
   · exact hpool
 
 /-- **Multi-step outer-approximation & welfare-sandwich invariant of `cppaLoop`**: after any
 number `n` of iterations starting from a valid pool `st0.pool`, every cut in `(cppaLoop ... n).pool`
 is valid on `jabrLiftedRegion net`, so `jabrFlowRegion net ⊆ cpFlowRegion net pool`. -/
-theorem cppaLoop_preserves_valid {B E G L : Type*} (net : PowerNetwork B E G L)
-    (cfg : CppaConfig)
-    (solveMaster : List (TrackedLinearCut (JabrLiftedState B E)) →
+theorem cppaLoop_preserves_valid {B E G L V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+    (net : PowerNetwork B E G L) (cfg : CppaConfig)
+    (solveMaster : PricingRule → List (TrackedLinearCut (JabrLiftedState B E)) →
       ℝ × JabrLiftedState B E × ℝ)
     (candCuts : JabrLiftedState B E → List (TrackedLinearCut (JabrLiftedState B E)))
-    (cutVec : TrackedLinearCut (JabrLiftedState B E) → EuclideanSpace ℝ (Fin 4))
+    (cutVec : TrackedLinearCut (JabrLiftedState B E) → V)
     {st0 : CppaLoopState B E}
     (h0 : ∀ cut ∈ st0.pool, IsCutValid (jabrLiftedRegion net) cut)
     (hcand : ∀ wBar cut, cut ∈ candCuts wBar → IsCutValid (jabrLiftedRegion net) cut) (n : ℕ) :
@@ -1066,21 +1316,27 @@ theorem cppa_zero_violation_optimal_jabr {B E G L : Type*} [Fintype E] [Fintype 
       ∀ alloc, IsWelfareFeasible net (jabrFlowRegion net) PL PG alloc →
         welfareObjective πL πG alloc ≤ welfareObjective πL πG (wBar.flow, dG, dL, x) := by
   have hsub := (cp_outer_approx_sandwich hvalid).2.2.1
+  have hopt1 := (isWelfareFeasible_iff _ _ _ _ _).mp hopt.1
   have hfeasJ : IsWelfareFeasible net (jabrFlowRegion net) PL PG (wBar.flow, dG, dL, x) :=
-    ⟨hopt.1.1, hopt.1.2.1, hopt.1.2.2.1, hopt.1.2.2.2.1, hopt.1.2.2.2.2.1, ⟨wBar, hwJabr, rfl⟩⟩
-  exact ⟨hfeasJ, fun alloc ha ↦ hopt.2 alloc
-    ⟨ha.1, ha.2.1, ha.2.2.1, ha.2.2.2.1, ha.2.2.2.2.1, hsub ha.2.2.2.2.2⟩⟩
+    (isWelfareFeasible_iff _ _ _ _ _).mpr ⟨hopt1.1, hopt1.2.1, hopt1.2.2.1, hopt1.2.2.2.1,
+      hopt1.2.2.2.2.1, (mem_jabrFlowRegion_iff _ _).mpr
+        ⟨wBar.vSq, wBar.cLift, wBar.sLift, (mem_jabrLiftedRegion_iff _ _).mp hwJabr⟩⟩
+  refine ⟨hfeasJ, fun alloc ha ↦ hopt.2 alloc ?_⟩
+  have ha' := (isWelfareFeasible_iff _ _ _ _ _).mp ha
+  exact (isWelfareFeasible_iff _ _ _ _ _).mpr
+    ⟨ha'.1, ha'.2.1, ha'.2.2.1, ha'.2.2.2.1, ha'.2.2.2.2.1, hsub ha'.2.2.2.2.2⟩
 
 /-- **Finite-step termination of `cppaLoop`** whenever each guarded iteration adds strictly
 positive runtime `dt ≥ dtMin > 0`. -/
-theorem cppaLoop_terminates_in_bounded_steps {B E G L : Type*} (net : PowerNetwork B E G L)
-    (cfg : CppaConfig)
-    (solveMaster : List (TrackedLinearCut (JabrLiftedState B E)) →
+theorem cppaLoop_terminates_in_bounded_steps {B E G L V : Type*} [NormedAddCommGroup V]
+    [InnerProductSpace ℝ V] (net : PowerNetwork B E G L) (cfg : CppaConfig)
+    (solveMaster : PricingRule → List (TrackedLinearCut (JabrLiftedState B E)) →
       ℝ × JabrLiftedState B E × ℝ)
     (candCuts : JabrLiftedState B E → List (TrackedLinearCut (JabrLiftedState B E)))
-    (cutVec : TrackedLinearCut (JabrLiftedState B E) → EuclideanSpace ℝ (Fin 4))
+    (cutVec : TrackedLinearCut (JabrLiftedState B E) → V)
     {dtMin : ℝ} (hdtMin : 0 < dtMin)
-    (hstepDt : ∀ pool, dtMin ≤ (solveMaster pool).2.2) (st0 : CppaLoopState B E) :
+    (hstepDt : ∀ pool, dtMin ≤ (solveMaster cfg.pricingRule pool).2.2)
+    (st0 : CppaLoopState B E) :
     ∃ N : ℕ, ¬ (cppaLoop net cfg solveMaster candCuts cutVec st0 N).shouldContinue cfg := by
   have htime : ∀ n : ℕ,
       (cppaLoop net cfg solveMaster candCuts cutVec st0 n).shouldContinue cfg →
@@ -1095,17 +1351,16 @@ theorem cppaLoop_terminates_in_bounded_steps {B E G L : Type*} (net : PowerNetwo
           (cppaLoop net cfg solveMaster candCuts cutVec st0 k).shouldContinue cfg := by
         by_contra hnot
         have heq : cppaLoop net cfg solveMaster candCuts cutVec st0 (k + 1) =
-            cppaLoop net cfg solveMaster candCuts cutVec st0 k := by
-          dsimp [cppaLoop, cppaStep]
-          exact ite_eq_right_iff.mpr fun hc ↦ absurd hc hnot
+            cppaLoop net cfg solveMaster candCuts cutVec st0 k :=
+          cppaStep_of_not_shouldContinue net cfg solveMaster candCuts cutVec hnot
         rw [heq] at hcont
         exact hnot hcont
       have hk := ih hguard
       have hev : (cppaLoop net cfg solveMaster candCuts cutVec st0 (k + 1)).elapsedTime =
           (cppaLoop net cfg solveMaster candCuts cutVec st0 k).elapsedTime +
-            (solveMaster (cppaLoop net cfg solveMaster candCuts cutVec st0 k).pool).2.2 := by
-        dsimp [cppaLoop, cppaStep]
-        rw [ite_eq_left_iff.mpr fun hc ↦ absurd hguard hc]
+            (solveMaster cfg.pricingRule
+              (cppaLoop net cfg solveMaster candCuts cutVec st0 k).pool).2.2 :=
+        cppaStep_elapsedTime_of_shouldContinue net cfg solveMaster candCuts cutVec hguard
       rw [hev]
       have hdt := hstepDt (cppaLoop net cfg solveMaster candCuts cutVec st0 k).pool
       push_cast
@@ -1116,6 +1371,103 @@ theorem cppaLoop_terminates_in_bounded_steps {B E G L : Type*} (net : PowerNetwo
   have hlt := hcont.1
   have hN' : cfg.timeLimit - st0.elapsedTime < (N : ℝ) * dtMin := (div_lt_iff₀ hdtMin).mp hN
   linarith
+
+/-- Master-problem feasible allocation set selected by `rule : PricingRule` over
+`cpFlowRegion net pool`: `RelBin(M)` (`IsRelaxedWelfareFeasible`) under `PricingRule.ch`, and
+binary-commitment feasibility (`IsWelfareFeasible`) under `PricingRule.ip`
+(Algorithm 1, lines 355–357). -/
+@[expose] def cppaMasterFeasible {B E G L : Type*} [Fintype E] [Fintype G] [Fintype L]
+    [DecidableEq B] (rule : PricingRule) (net : PowerNetwork B E G L)
+    (pool : List (TrackedLinearCut (JabrLiftedState B E)))
+    (PL : Set (LoadDispatch L)) (PG : GenCommitment G → Set (GenDispatch G)) :
+    Set (MarketAllocation E G L) :=
+  match rule with
+  | .ch => {alloc | IsRelaxedWelfareFeasible net (cpFlowRegion net pool) PL PG alloc}
+  | .ip => {alloc | IsWelfareFeasible net (cpFlowRegion net pool) PL PG alloc}
+
+lemma cppaMasterFeasible_ch {B E G L : Type*} [Fintype E] [Fintype G] [Fintype L] [DecidableEq B]
+    (net : PowerNetwork B E G L) (pool : List (TrackedLinearCut (JabrLiftedState B E)))
+    (PL : Set (LoadDispatch L)) (PG : GenCommitment G → Set (GenDispatch G)) :
+    cppaMasterFeasible .ch net pool PL PG =
+      {alloc | IsRelaxedWelfareFeasible net (cpFlowRegion net pool) PL PG alloc} := rfl
+
+lemma cppaMasterFeasible_ip {B E G L : Type*} [Fintype E] [Fintype G] [Fintype L] [DecidableEq B]
+    (net : PowerNetwork B E G L) (pool : List (TrackedLinearCut (JabrLiftedState B E)))
+    (PL : Set (LoadDispatch L)) (PG : GenCommitment G → Set (GenDispatch G)) :
+    cppaMasterFeasible .ip net pool PL PG =
+      {alloc | IsWelfareFeasible net (cpFlowRegion net pool) PL PG alloc} := rfl
+
+/-- Post-loop convex pricing feasible set of Algorithm 1 (lines 370–372) after obtaining an
+optimal master allocation `allocStar`: `RelBin(M)` (`IsRelaxedWelfareFeasible`) for
+`PricingRule.ch`, and the fixed-commitment problem `IsFixedCommitmentFeasible` at
+`allocStar.2.2.2` for `PricingRule.ip`. -/
+@[expose] def cppaPostLoopPricingFeasible {B E G L : Type*} [Fintype E] [Fintype G] [Fintype L]
+    [DecidableEq B] (rule : PricingRule) (net : PowerNetwork B E G L)
+    (pool : List (TrackedLinearCut (JabrLiftedState B E)))
+    (PL : Set (LoadDispatch L)) (PG : GenCommitment G → Set (GenDispatch G))
+    (allocStar : MarketAllocation E G L) : Set (MarketAllocation E G L) :=
+  match rule with
+  | .ch => {alloc | IsRelaxedWelfareFeasible net (cpFlowRegion net pool) PL PG alloc}
+  | .ip => {alloc | IsFixedCommitmentFeasible net (cpFlowRegion net pool) PL PG
+      allocStar.2.2.2 alloc}
+
+lemma cppaPostLoopPricingFeasible_ch {B E G L : Type*} [Fintype E] [Fintype G] [Fintype L]
+    [DecidableEq B] (net : PowerNetwork B E G L)
+    (pool : List (TrackedLinearCut (JabrLiftedState B E)))
+    (PL : Set (LoadDispatch L)) (PG : GenCommitment G → Set (GenDispatch G))
+    (allocStar : MarketAllocation E G L) :
+    cppaPostLoopPricingFeasible .ch net pool PL PG allocStar =
+      {alloc | IsRelaxedWelfareFeasible net (cpFlowRegion net pool) PL PG alloc} := rfl
+
+lemma cppaPostLoopPricingFeasible_ip {B E G L : Type*} [Fintype E] [Fintype G] [Fintype L]
+    [DecidableEq B] (net : PowerNetwork B E G L)
+    (pool : List (TrackedLinearCut (JabrLiftedState B E)))
+    (PL : Set (LoadDispatch L)) (PG : GenCommitment G → Set (GenDispatch G))
+    (allocStar : MarketAllocation E G L) :
+    cppaPostLoopPricingFeasible .ip net pool PL PG allocStar =
+      {alloc | IsFixedCommitmentFeasible net (cpFlowRegion net pool) PL PG
+        allocStar.2.2.2 alloc} := rfl
+
+/-- **Algorithm 1 post-loop pricing validity and optimality preservation**: starting from a valid
+cut pool `st0.pool` and valid candidate cuts `candCuts`, any `n`-step CPPA state `stN` preserves
+cut validity and the Jabr outer-approximation `jabrFlowRegion net ⊆ cpFlowRegion net stN.pool`,
+and any allocation `allocStar` optimal over `cppaMasterFeasible cfg.pricingRule net stN.pool PL PG`
+remains feasible and optimal for the post-loop pricing problem `cppaPostLoopPricingFeasible`
+(`RelBin(M)` for `ch`, fixed-commitment LP/convex problem at `allocStar.2.2.2` for `ip`). -/
+theorem cppaPostLoopPricing_optimal_of_loop {B E G L V : Type*} [Fintype E] [Fintype G] [Fintype L]
+    [DecidableEq B] [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+    (net : PowerNetwork B E G L) (cfg : CppaConfig)
+    (solveMaster : PricingRule → List (TrackedLinearCut (JabrLiftedState B E)) →
+      ℝ × JabrLiftedState B E × ℝ)
+    (candCuts : JabrLiftedState B E → List (TrackedLinearCut (JabrLiftedState B E)))
+    (cutVec : TrackedLinearCut (JabrLiftedState B E) → V)
+    {st0 : CppaLoopState B E}
+    (h0 : ∀ cut ∈ st0.pool, IsCutValid (jabrLiftedRegion net) cut)
+    (hcand : ∀ wBar cut, cut ∈ candCuts wBar → IsCutValid (jabrLiftedRegion net) cut) (n : ℕ)
+    {PL : Set (LoadDispatch L)} {PG : GenCommitment G → Set (GenDispatch G)}
+    {πL : L → ℝ → ℝ} {πG : G → ℝ × ℝ × ℝ × ℝ → ℝ} {allocStar : MarketAllocation E G L}
+    (hfeas : allocStar ∈
+      cppaMasterFeasible cfg.pricingRule net
+        (cppaLoop net cfg solveMaster candCuts cutVec st0 n).pool PL PG)
+    (hopt : ∀ alloc ∈
+      cppaMasterFeasible cfg.pricingRule net
+        (cppaLoop net cfg solveMaster candCuts cutVec st0 n).pool PL PG,
+      welfareObjective πL πG alloc ≤ welfareObjective πL πG allocStar) :
+    let stN := cppaLoop net cfg solveMaster candCuts cutVec st0 n
+    (∀ cut ∈ stN.pool, IsCutValid (jabrLiftedRegion net) cut) ∧
+      jabrFlowRegion net ⊆ cpFlowRegion net stN.pool ∧
+      allocStar ∈ cppaPostLoopPricingFeasible cfg.pricingRule net stN.pool PL PG allocStar ∧
+      ∀ alloc ∈ cppaPostLoopPricingFeasible cfg.pricingRule net stN.pool PL PG allocStar,
+        welfareObjective πL πG alloc ≤ welfareObjective πL πG allocStar := by
+  have hinv := cppaLoop_preserves_valid net cfg solveMaster candCuts cutVec h0 hcand n
+  refine ⟨hinv.1, hinv.2, ?_⟩
+  cases hrule : cfg.pricingRule with
+  | ch =>
+    rw [hrule] at hfeas hopt
+    exact ⟨hfeas, hopt⟩
+  | ip =>
+    rw [hrule] at hfeas hopt
+    exact isOptimal_fixedCommitment_of_binaryOptimal hfeas hopt
 
 end CuttingPlanePricingAlgorithm
 

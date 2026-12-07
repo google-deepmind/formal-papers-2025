@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir Gol'dshtein, Yaroslav Kopylov,
    Roman Panenko, "Some Poincaré--Sobolev inequalities for differential forms",
-   arXiv:2507.05851v1, https://arxiv.org/abs/2507.05851. Original paper copyright (c) 2025 the
+   arXiv:2507.05851v2, https://arxiv.org/abs/2507.05851. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -34,7 +34,7 @@ import TauCeti.Topology.ContinuousMap.Ascoli
 # Preliminaries and Compactness of the Iwaniec–Lutoborski Operator
 
 This module formalizes Section 1 (`GKP2025.tex`, L111–407) of Gol'dshtein, Kopylov, and Panenko,
-*Some Poincaré--Sobolev inequalities for differential forms*, `arXiv:2507.05851v1`:
+*Some Poincaré--Sobolev inequalities for differential forms*, `arXiv:2507.05851v2`:
 
 1. **Sobolev spaces of `L^p` differential forms**: paper-level interfaces on the canonical
    `FormSobolev` carriers for `\Omega^k_p`, `\Omega^k_{p,p}`, `Z^k_p`, and `B^k_p` on both open

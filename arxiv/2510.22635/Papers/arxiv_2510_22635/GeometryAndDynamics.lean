@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paul Alexander Bilokon, "A Sieve on
-   Rational Imbalances and the First Appearance of Denominators", arXiv:2510.22635 (v1),
+   Rational Imbalances and the First Appearance of Denominators", arXiv:2510.22635 (v2),
    https://arxiv.org/abs/2510.22635. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 # Symmetries, Hyperbolic Geometry, Classical Trees, and Dihedral Dynamics
 
 Formalization of Sections 7, 8.1, 8.2, and 8.4 of Paul Alexander Bilokon,
-*A Sieve on Rational Imbalances and the First Appearance of Denominators* (`arXiv:2510.22635v1`):
+*A Sieve on Rational Imbalances and the First Appearance of Denominators* (`arXiv:2510.22635v2`):
 1. Sign and inversion involutions on $(-1, 1) \cap \mathbb{Q}$ and
    $(-1, 1) \cap \mathbb{Q} \setminus \{0\}$ (`main__8_.tex:208-212`).
 2. Hyperbolic rapidity identity $\tanh(\tfrac{1}{2}\log(p/q)) = \delta(p,q)$, rational

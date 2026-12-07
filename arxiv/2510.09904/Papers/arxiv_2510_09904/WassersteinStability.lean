@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kelvin Kan, Xingjian Li, Benjamin J. Zhang,
    Tuhin Sahai, Stanley Osher, Krishna Kumar, Markos A. Katsoulakis, "Stability of Transformers
-   under Layer Normalization", arXiv:2510.09904 (v1), https://arxiv.org/abs/2510.09904. Original
+   under Layer Normalization", arXiv:2510.09904 (v2), https://arxiv.org/abs/2510.09904. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Analysis.MeanInequalitiesPow
 
 This module formalizes the pairwise rollout sensitivity, entrywise `ℓ_p` matrix norm equivalences,
 and pushforward `p`-Wasserstein uncertainty-quantification bounds for Peri-LN Transformers from
-Kelvin Kan et al., *Stability of Transformers under Layer Normalization* (`arXiv:2510.09904v1`),
+Kelvin Kan et al., *Stability of Transformers under Layer Normalization* (`arXiv:2510.09904v2`),
 under standard Lean axioms:
 
 1. **Peri-LN sublayer difference and rollout sensitivity (`norm_toLp_layerNorm_unit_le_sqrt`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Dongwei Zhao, Stefanos Delikaraoglou, Vladimir Dvorkin, Alberto J. Lamadrid L., and Audun
    Botterud, "Optimizing Bidding Curves for Renewable Energy in Two-Settlement Electricity
-   Markets", arXiv:2501.18732 (v1), https://arxiv.org/abs/2501.18732, DOI:
+   Markets", arXiv:2501.18732 (v2), https://arxiv.org/abs/2501.18732, DOI:
    10.1109/PMAPS70385.2026.11762301. Original paper copyright (c) 2026 the authors, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# Two-Bus Benchmark Market, Lower Bounds, and StD/BiD Witnesses (`arXiv:2501.18732v1`)
+# Two-Bus Benchmark Market, Lower Bounds, and StD/BiD Witnesses (`arXiv:2501.18732v2`)
 
 Provides a concrete, physically valid two-bus, two-generator, one-VRE, two-scenario, two-period
 electricity market `sampleTwoBusMarket`, proves universal lower bounds across all market
@@ -62,7 +62,7 @@ segment Bilevel Bidding (`BiD`), and single-segment zero-price Bilevel Bidding (
 
 ## Source correspondence
 
-- `Main_text.tex` (`arXiv:2501.18732v1`):
+- `Main_text.tex` (`arXiv:2501.18732v2`):
   - Sections 2--4: intended-domain non-vacuity and attaining witnesses for `StD`, `BiD`,
     and `BiD-q`.
 

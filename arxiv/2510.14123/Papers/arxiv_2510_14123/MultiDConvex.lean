@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: José A. Carrillo, Young-Pil Choi, Dowan Koo,
    Oliver Tse, "Exponential and algebraic decay in Euler--alignment system with nonlocal
-   interaction forces", arXiv:2510.14123, https://arxiv.org/abs/2510.14123v1. Original paper
+   interaction forces", arXiv:2510.14123, https://arxiv.org/abs/2510.14123v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -24,9 +24,9 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 Lagrangian free-energy and cross-term dissipation identities `(6.1)`–`(6.2)` together with
 hypocoercive exponential decay in arbitrary spatial dimension `d ≥ 1` for bounded radial
-communication weights (`Proposition 6.1(i)`, `\label{thm_3}` (i)) of José A. Carrillo,
+communication weights (`Proposition 6.1(i)`, `LT_hydro_final_v2.tex:2467-2481`) of José A. Carrillo,
 Young-Pil Choi, Dowan Koo, and Oliver Tse, *Exponential and algebraic decay in Euler--alignment
-system with nonlocal interaction forces* (`arXiv:2510.14123v1`, Sections 6 and 6.1). Weakly
+system with nonlocal interaction forces* (`arXiv:2510.14123v2`, Sections 6 and 6.1). Weakly
 singular weights (`Proposition 6.1(ii)`) and Eulerian convergence (`Theorem 1.3`) belong to
 `MultiDConvexMain.lean`.
 
@@ -677,7 +677,7 @@ private theorem IsLagrangianSolMultiD.force_pair_symm_and_bound {d : ℕ}
   rw [hsub, hwg2_eq, hwg1_eq, hwxgx_split]
   linarith [hsym_W, hsym_A']
 
-/-- Free energy dissipation identity `(6.1)` / `\label{est_fe}`:
+/-- Free energy dissipation identity `(6.1)` (`LT_hydro_final_v2.tex:2487-2492`):
 `d/dt F(t) = -∬ φ(‖η(t, x) - η(t, y)‖) ‖v(t, x) - v(t, y)‖² d(μ₀ × μ₀)` for all `t ≥ 0`. -/
 theorem hasDerivWithinAt_freeEnergyMultiD {d : ℕ} {W : EuclideanSpace ℝ (Fin d) → ℝ}
     {lam Lam : ℝ} {φ : ℝ → ℝ} {ρ₀ : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -788,7 +788,7 @@ theorem hasDerivWithinAt_freeEnergyMultiD {d : ℕ} {W : EuclideanSpace ℝ (Fin
   rw [hK_val] at hsum
   exact hsum.congr_deriv (by ring)
 
-/-- Cross-term dissipation inequality `(6.2)` / `\label{est_m}`:
+/-- Cross-term dissipation inequality `(6.2)` (`LT_hydro_final_v2.tex:2520`):
 for every `t ≥ 0`, `crossTermMultiD` has a right-derivative `D_cross(t)` satisfying
 `D_cross(t) ≤ ∬ ‖Δv‖² - λ ∬ ‖Δη‖² - ∬ φ(‖Δη‖) ⟨Δη, Δv⟩`. -/
 theorem hasDerivWithinAt_crossTermMultiD {d : ℕ} {W : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -891,11 +891,11 @@ theorem hasDerivWithinAt_crossTermMultiD {d : ℕ} {W : EuclideanSpace ℝ (Fin 
   rw [integral_add h2 hint_gpair, hB_symm t htT]
   linarith
 
-/-! ### Section 2: Bounded communication weights (`Proposition 6.1(i)`, `\label{thm_3}` (i)) -/
+/-! ### Section 2: Bounded communication weights (`Proposition 6.1(i)`, `LT_hydro_final_v2.tex`) -/
 
-/-- **Proposition 6.1(i)** (`\label{thm_3}` (i)): if `φ` is bounded both below by `ψ_m > 0` and
-above by `ψ_M` on `[0, ∞)`, then the multi-dimensional `L²` position--velocity deviation
-`l2DeviationMultiD` decays exponentially as `t → ∞`. -/
+/-- **Proposition 6.1(i)** (`LT_hydro_final_v2.tex:2467-2476`): if `φ` is bounded both below by
+`ψ_m > 0` and above by `ψ_M` on `[0, ∞)`, then the multi-dimensional `L²` position--velocity
+deviation `l2DeviationMultiD` decays exponentially as `t → ∞`. -/
 theorem prop_6_1_i {d : ℕ} {W : EuclideanSpace ℝ (Fin d) → ℝ} {lam Lam : ℝ} {φ : ℝ → ℝ}
     {ρ₀ : EuclideanSpace ℝ (Fin d) → ℝ}
     {η v : ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}

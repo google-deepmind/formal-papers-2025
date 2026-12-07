@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kashvi Srivastava, Justin Eilertsen,
    Victoria Booth, Santiago Schnell, "Accuracy versus Predominance: Reassessing the validity of
-   the quasi-steady-state approximation", arXiv:2501.06406 (v1),
+   the quasi-steady-state approximation", arXiv:2501.06406 (v2),
    https://arxiv.org/abs/2501.06406. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ non-manifoldness, and Fenichel reductions), fast fibers and modified initial dat
 and source discrepancy counterexamples for Srivastava, Eilertsen, Booth, and Schnell, *"Accuracy
 versus
 Predominance: Reassessing the validity of the quasi-steady-state approximation"*
-(`arXiv:2501.06406v1`):
+(`arXiv:2501.06406v2`):
 
 1. **Section 4.2 (`L840-888`)**: `mmField_eq_rQSSA_splitting`, `erratum_L846_counterexample`,
    `fderiv_rQSSALayerField_bifurcation`, non-submanifoldness and non-normal-hyperbolicity on

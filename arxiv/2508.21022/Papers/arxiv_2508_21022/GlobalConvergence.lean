@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gil Goldshlager, Jiang Hu, Lin Lin, "A
    Sketch-and-Project Analysis of Subsampled Natural Gradient Algorithms", arXiv:2508.21022
-   (v1), https://arxiv.org/abs/2508.21022v1. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2508.21022v3. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -25,7 +25,7 @@ gradient steps (Lemma D.1), the diminishing-step-size stochastic gradient conver
 Bottou–Curtis–Nocedal (2018, Theorem 4.10) under standard Lean axioms, the global convergence
 theorem for squared-volume-sampled SNG (Theorem 4.2), the residual growth bound for linear
 least-quadratics (Proposition D.2), and a concrete `Fin 2` non-vacuity witness for
-`arXiv:2508.21022v1`.
+`arXiv:2508.21022v3`.
 
 ## Main declarations
 
@@ -41,9 +41,9 @@ least-quadratics (Proposition D.2), and a concrete `Fin 2` non-vacuity witness f
 
 ## Source correspondence
 
-- `arXiv:2508.21022v1`, Section 4, Theorem 4.2:
+- `arXiv:2508.21022v3`, Section 4, Theorem 4.2:
   `svs_sng_global_convergence`.
-- `arXiv:2508.21022v1`, Appendix D: Lemma D.1, Bottou–Curtis–Nocedal (2018) Theorem 4.10, and
+- `arXiv:2508.21022v3`, Appendix D: Lemma D.1, Bottou–Curtis–Nocedal (2018) Theorem 4.10, and
   Proposition D.2.
 -/
 

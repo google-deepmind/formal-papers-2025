@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Ziwei, Zheng Zhiyong, "The second
-   moment of Ramanujan sums", arXiv:2506.18395, https://arxiv.org/abs/2506.18395. Original paper
+   moment of Ramanujan sums", arXiv:2506.18395v3, https://arxiv.org/abs/2506.18395. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ bound `O(y^{3/4} x^{1 + ε₀})` for the triple-integral remainder `termR` at `c
 
 - `Papers.arxiv_2506_18395.termC4_estimate_v3_of_rh`: conditional upper bound
   `‖termC4 W x y c₁ c₂‖ ≤ C * y^{ε₀} * x^{3 - ε₀}` under `RiemannHypothesis` for `0 < ε₀` and
-  `1 < c₁, c₂ < 3 / 2 - ε₀ / 2`, matching eq. `\eqref{C4}` via the contour `c' = 3 / 2 - ε₀ / 2`.
+  `1 < c₁, c₂ < 3 / 2 - ε₀ / 2`, matching Eq. (3.7) via the contour `c' = 3 / 2 - ε₀ / 2`.
 - `Papers.arxiv_2506_18395.termC4_estimate_of_rh`: stronger conditional upper bound
   `‖termC4 W x y c₁ c₂‖ ≤ C * y^{-1/2 + ε₀} * x^{7/2 - ε₀}` under `RiemannHypothesis` for
   `0 < ε₀`, `1 < c₁, c₂ < 7 / 4 - ε₀ / 2`, and `c₁ + c₂ < 3`.
@@ -39,16 +39,15 @@ bound `O(y^{3/4} x^{1 + ε₀})` for the triple-integral remainder `termR` at `c
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2506.18395v3`), Subsection 3.4
-(`Error terms`), eqs. `\eqref{C4}` (eq. (3.7), lines 397-400) and `\eqref{R}` (eq. (3.8),
-lines 413-416).
+(`Error terms`), Eq. (3.7) (lines 397–400) and Eq. (3.8) (lines 413–416).
 
 ## Scope notes
 
 - `termC4_estimate_v3_of_rh` proves the exact compiled `arXiv:2506.18395v3` bound
-  `O(y^{ε₀} x^{3 - ε₀})` (`main.tex:397-400`, eq. `\eqref{C4}`, shifting to
+  `O(y^{ε₀} x^{3 - ε₀})` (`main.tex:397-400`, Eq. (3.7), shifting to
   `c' = 3 / 2 - ε₀ / 2`), while `termC4_estimate_of_rh` proves the strictly stronger
-  `O(y^{-1/2 + ε₀} x^{7/2 - ε₀})` bound (matching `arXiv:2506.18395v2` by shifting further
-  to `c' = 7 / 4 - ε₀ / 2`, justified by entireness of `mellinW W`).
+  `O(y^{-1/2 + ε₀} x^{7/2 - ε₀})` bound (obtained by shifting further to
+  `c' = 7 / 4 - ε₀ / 2`, justified by entireness of `mellinW W`).
 -/
 
 public section

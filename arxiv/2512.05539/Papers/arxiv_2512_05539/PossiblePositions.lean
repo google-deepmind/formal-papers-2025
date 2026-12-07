@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Swantje Mahncke, Malte Ott, Lars C.
    Reining, Thomas S. A. Wallis, "Ideal Observer for Segmentation of Dead Leaves Images",
-   arXiv:2512.05539 (v1), https://arxiv.org/abs/2512.05539. Original paper copyright (c) 2026
+   arXiv:2512.05539 (v3), https://arxiv.org/abs/2512.05539. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,32 +18,33 @@ public import Papers.arxiv_2512_05539.DeadLeavesModel
 # Areas of Possible Leaf Positions and Boundary Parametrization
 
 Formalization of the position-region geometry from Section 3.1.2 (`prior.tex`) and the 2×2
-checkerboard impossibility remark from Section 3.2 (`ideal_observer.tex`) of Mahncke, Ott,
+checkerboard impossibility remark from Section 3.4 (`ideal_observer.tex`) of Mahncke, Ott,
 Reining, and Wallis, *"Ideal Observer for Segmentation of Dead Leaves Images"*
-(`arXiv:2512.05539v1`).
+(`arXiv:2512.05539v3`).
 
 ## Main declarations
 
 * `discreteDisk`, `possiblePos`, `nonEmptyPos`: finite disk pixels `L_a(r, p)`, exact position
-  region `p_{r, v} = {p | L_a(r, p) = v}`, and non-empty leaf region `\bar{p}_{r, ∅}` (repaired
-  from `\forall x ∈ a` to `∃ x ∈ a` via `EuclideanGeometry.diskUnion`).
+  region `p_{r, v} = {p | L_a(r, p) = v}`, and non-empty leaf region `\bar{p}_{r, ∅}` (matching
+  `∃ x ∈ a` in `arXiv:2512.05539v3`; repaired from v1's `\forall x ∈ a`), realized on
+  `EuclideanGeometry.diskUnion`.
 * `possiblePos_eq_inter_sdiff`, `nonEmptyPos_eq_exists_dist_le`, `isCompact_nonEmptyPos`,
   `measurableSet_possiblePos`, `isBounded_possiblePos`, `possiblePos_subset_boundedSquare`,
   `nonEmptyPos_subset_boundedSquare`: topological, measure-theoretic, and bounded-square
-  properties (`\label{lem:area of possible positions}`).
+  properties (Lemma 1).
 * `checkerboardPixels`, `checkerboard_dist_sq_sum_eq`,
   `possiblePos_checkerboard_diag_main_eq_empty`, `possiblePos_checkerboard_diag_anti_eq_empty`:
   impossibility of 2×2 checkerboard pixel configurations under circular leaves.
 * `frontier_possiblePos_subset`, `frontier_nonEmptyPos_subset`, `arcPoint`, `outwardNormalSign`,
   `arcNormal`, `arcPoint_normal_step_spec`, `arcPoint_nonEmptyPos_normal_step_spec`: boundary
   containment in the union of spheres, circular-arc parametrization, and rigorous outward unit
-  normal verification (`\label{lem:boundary parametrization}`).
+  normal verification (Lemma 2).
 
 ## Source correspondence
 
-* Section 3.1.2 (`prior.tex`): `\label{lem:area of possible positions}`,
-  `\label{lem:boundary parametrization}`.
-* Section 3.2 (`ideal_observer.tex`): 2×2 checkerboard zero-prior remark.
+* Section 3.1.2 (`prior.tex`): Lemma 1 (`prior.tex:450-462`),
+  Lemma 2 (`prior.tex:514-531`).
+* Section 3.4 (`ideal_observer.tex`): 2×2 checkerboard zero-prior remark.
 
 ## Results
 
@@ -82,7 +83,7 @@ lemma mem_discreteDisk_iff {a : Finset (EuclideanSpace ℝ (Fin 2))} {r : ℝ}
     x ∈ discreteDisk a r p ↔ x ∈ a ∧ dist p x ≤ r :=
   discreteDisk_def a r p x
 
-/-- Area of possible leaf positions `p_{r, v}` (`\label{lem:area of possible positions}`): all
+/-- Area of possible leaf positions `p_{r, v}` (Lemma 1): all
 planar centers `p` within distance `r` of every pixel in `v` and strictly beyond distance `r`
 from every pixel in `a \ v`. -/
 def possiblePos (a v : Finset (EuclideanSpace ℝ (Fin 2))) (r : ℝ) :
@@ -101,8 +102,9 @@ lemma mem_possiblePos_iff {a v : Finset (EuclideanSpace ℝ (Fin 2))} {r : ℝ}
     p ∈ possiblePos a v r ↔ (∀ x ∈ v, dist p x ≤ r) ∧ (∀ x ∈ a \ v, r < dist p x) :=
   Iff.rfl
 
-/-- Area of non-empty leaf positions `\bar{p}_{r, ∅}` (`\label{lem:area of possible positions}`,
-repaired from `\forall x ∈ a` to `∃ x ∈ a`), realized on `EuclideanGeometry.diskUnion r a`. -/
+/-- Area of non-empty leaf positions `\bar{p}_{r, ∅}` (Lemma 1; matching `∃ x ∈ a` in
+`arXiv:2512.05539v3`, repaired from v1's `\forall x ∈ a`), realized on
+`EuclideanGeometry.diskUnion r a`. -/
 noncomputable def nonEmptyPos (a : Finset (EuclideanSpace ℝ (Fin 2))) (r : ℝ) :
     Set (EuclideanSpace ℝ (Fin 2)) :=
   EuclideanGeometry.diskUnion r a
@@ -235,7 +237,7 @@ theorem nonEmptyPos_subset_boundedSquare {a : Finset (EuclideanSpace ℝ (Fin 2)
 
 end AreaOfPossiblePositions
 
-/-! ### 2×2 Checkerboard impossibility (`ideal_observer.tex:103`) -/
+/-! ### 2×2 Checkerboard impossibility (`ideal_observer.tex:102`) -/
 
 section CheckerboardImpossibility
 
@@ -310,7 +312,7 @@ private lemma possiblePos_checkerboard_anti_aux {a v : Finset (EuclideanSpace �
   linarith [checkerboard_dist_sq_sum_eq p]
 
 /-- No circular disk of any radius `r` can cover `{(0, 0), (1, 1)}` while excluding `{(0, 1),
-(1, 0)}` (`ideal_observer.tex:103`). -/
+(1, 0)}` (`ideal_observer.tex:102`). -/
 theorem possiblePos_checkerboard_diag_main_eq_empty (r : ℝ) :
     possiblePos checkerboardPixels
       ({EuclideanGeometry.planarPoint 0 0, EuclideanGeometry.planarPoint 1 1} :
@@ -326,7 +328,7 @@ theorem possiblePos_checkerboard_diag_main_eq_empty (r : ℝ) :
     norm_num at h
 
 /-- No circular disk of any radius `r` can cover `{(0, 1), (1, 0)}` while excluding `{(0, 0),
-(1, 1)}` (`ideal_observer.tex:103`). -/
+(1, 1)}` (`ideal_observer.tex:102`). -/
 theorem possiblePos_checkerboard_diag_anti_eq_empty (r : ℝ) :
     possiblePos checkerboardPixels
       ({EuclideanGeometry.planarPoint 0 1, EuclideanGeometry.planarPoint 1 0} :
@@ -395,7 +397,7 @@ private lemma notMem_closure_of_open_disjoint {E : Type*} [TopologicalSpace E]
   exact Set.disjoint_left.mp hdisj hqU hqS
 
 /-- For `v ⊆ a`, the topological boundary of `possiblePos a v r` is contained in the union of the
-circle spheres `Metric.sphere x r` over `x ∈ a` (`\label{lem:boundary parametrization}`). -/
+circle spheres `Metric.sphere x r` over `x ∈ a` (Lemma 2). -/
 theorem frontier_possiblePos_subset {a v : Finset (EuclideanSpace ℝ (Fin 2))} (hva : v ⊆ a)
     (r : ℝ) :
     frontier (possiblePos a v r) ⊆ ⋃ x ∈ a, Metric.sphere x r := by
@@ -428,7 +430,7 @@ theorem frontier_possiblePos_subset {a v : Finset (EuclideanSpace ℝ (Fin 2))} 
         hp.1
 
 /-- The topological boundary of `nonEmptyPos a r` is contained in the union of the circle spheres
-`Metric.sphere x r` over `x ∈ a` (`\label{lem:boundary parametrization}`). -/
+`Metric.sphere x r` over `x ∈ a` (Lemma 2). -/
 theorem frontier_nonEmptyPos_subset (a : Finset (EuclideanSpace ℝ (Fin 2))) (r : ℝ) :
     frontier (nonEmptyPos a r) ⊆ ⋃ x ∈ a, Metric.sphere x r := by
   intro p hp
@@ -494,7 +496,7 @@ theorem mem_sphere_iff_exists_arcPoint {x p : EuclideanSpace ℝ (Fin 2)} {r : �
     exact arcPoint_mem_sphere x hr t
 
 /-- Outward unit normal orientation sign `c_v(x)`: `+1` when `x ∈ v` and `-1` otherwise
-(`\label{lem:boundary parametrization}`). -/
+(Lemma 2). -/
 noncomputable def outwardNormalSign (v : Finset (EuclideanSpace ℝ (Fin 2)))
     (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   if x ∈ v then 1 else -1
@@ -534,7 +536,7 @@ lemma abs_outwardNormalSign (v : Finset (EuclideanSpace ℝ (Fin 2)))
   by_cases hx : x ∈ v <;> simp [hx]
 
 /-- Outward unit normal vector `c_v(x) • unitDir t` along the circle around `x`
-(`\label{lem:boundary parametrization}`). -/
+(Lemma 2). -/
 noncomputable def arcNormal (v : Finset (EuclideanSpace ℝ (Fin 2)))
     (x : EuclideanSpace ℝ (Fin 2)) (t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   outwardNormalSign v x • EuclideanGeometry.unitDir t
@@ -606,7 +608,7 @@ private lemma dist_add_smul_arcPoint {x : EuclideanSpace ℝ (Fin 2)} {r t s : �
   rw [arcPoint_def, add_assoc, ← add_smul, dist_eq_norm, add_sub_cancel_left, norm_smul,
     Real.norm_eq_abs, EuclideanGeometry.norm_unitDir, mul_one]
 
-/-- Rigorous outward unit normal verification (`\label{lem:boundary parametrization}`): at any
+/-- Rigorous outward unit normal verification (Lemma 2): at any
 regular boundary point `p = arcPoint x r t` (`x ∈ a`, `0 < r`, strict interior/exterior gaps at
 all `y ≠ x`), moving inward by `-ε • arcNormal v x t` enters `interior (possiblePos a v r)`, while
 moving outward by `+ε • arcNormal v x t` leaves `closure (possiblePos a v r)` for all
@@ -735,7 +737,7 @@ private lemma exists_margin_nonEmptyPos {a : Finset (EuclideanSpace ℝ (Fin 2))
     exact False.elim (Finset.notMem_empty _ hy_s)
 
 /-- Rigorous outward unit normal verification for `nonEmptyPos`
-(`\label{lem:boundary parametrization}`): at any regular boundary point `p = arcPoint x r t`
+(Lemma 2): at any regular boundary point `p = arcPoint x r t`
 (`x ∈ a`, `0 < r`, `r < dist p y` for all `y ∈ a \ {x}`), the outward sign is `c_∅(x) = 1`, so
 moving inward by `-ε • unitDir t` enters `interior (nonEmptyPos a r)` and moving outward by
 `+ε • unitDir t` leaves `closure (nonEmptyPos a r)` for all sufficiently small `ε > 0`. -/

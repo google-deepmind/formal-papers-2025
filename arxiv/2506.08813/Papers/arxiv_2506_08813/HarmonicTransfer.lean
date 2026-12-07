@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kevin Schäfers, Jacob Finkenrath, Michael
    Günther, Francesco Knechtli, "Numerical stability of force-gradient integrators and their
-   Hessian-free variants in lattice QCD simulations", arXiv:2506.08813 (v1),
-   https://arxiv.org/abs/2506.08813v1, DOI: https://doi.org/10.1016/j.cpc.2026.110034. Original
+   Hessian-free variants in lattice QCD simulations", arXiv:2506.08813 (v2),
+   https://arxiv.org/abs/2506.08813v2, DOI: https://doi.org/10.1016/j.cpc.2026.110034. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -44,7 +44,7 @@ import Mathlib.Topology.Algebra.Polynomial
 This module formalizes the harmonic oscillator test problem, transfer-matrix representation,
 stability polynomial structure, and explicit `BACAB`/`BADAB` transfer matrices from Section 3 of
 Schäfers, Finkenrath, Günther, and Knechtli, *Numerical stability of force-gradient integrators
-and their Hessian-free variants in lattice QCD simulations* (`arXiv:2506.08813v1`), under
+and their Hessian-free variants in lattice QCD simulations* (`arXiv:2506.08813v2`), under
 standard Lean axioms.
 
 ## Main declarations
@@ -62,7 +62,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- `linear_stability_analysis.tex` (`arXiv:2506.08813v1`, Section 3):
+- `linear_stability_analysis.tex` (`arXiv:2506.08813v2`, Section 3):
   - Eqs. (15a)–(15b), lines 8–36 & 42–52:
     `IsSecondOrderHarmonicSol`, `oscKineticMatrix`, `oscPotentialMatrix`, `oscSystemMatrix`,
     `IsFirstOrderHarmonicSol`, `isSecondOrderHarmonicSol_iff_firstOrder`, `exactOscillatorFlow`,

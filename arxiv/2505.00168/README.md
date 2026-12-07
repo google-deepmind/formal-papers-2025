@@ -1,12 +1,14 @@
 # Guidance and Control of Unmanned Surface Vehicles via HEOL (`arXiv:2505.00168v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All items below refer strictly to the compiled LaTeX source of
 Loïck Degorre, Emmanuel Delaleau, Cédric Join, and Michel Fliess,
 *Guidance and Control of Unmanned Surface Vehicles via HEOL* (`arXiv:2505.00168v1`,
 file `2025-ifac-flat-mfc-usv.tex` prior to `\end{document}`), formalized in
-`Papers/arxiv-2505.00168/Errata.lean`, `Papers/arxiv-2505.00168/HEOLController.lean`, and
+`Papers/arxiv_2505_00168/Errata.lean`, `Papers/arxiv_2505_00168/HEOLController.lean`, and
 `PaperLib/Optimization/ModelFreeControl/SecondOrder.lean`.
 
 1. **Tracking-error definition and iPD disturbance-estimate sign (`Section 4.2`, lines 513–524 and 595–600)**
@@ -32,7 +34,7 @@ file `2025-ifac-flat-mfc-usv.tex` prior to `\end{document}`), formalized in
    - *Source text*: `eq:estimat` (line 538) writes `(T - \sigma^2) - 4(T - \sigma)\sigma + \sigma^2`
      as the weight multiplying `e_\zeta(\sigma + t - T)` and adds `+\frac{1}{2}(T - \sigma)^2\sigma^2 \Delta w_\zeta(\sigma + t - T)`.
    - *Discrepancy*: In `(T - \sigma)^2`, the exponent was placed inside the parentheses as `(T - \sigma^2)`
-     instead of `(T - \sigma)^2 = \frac{d^2}{d\sigma^2}\bigl[\frac{1}{2}(T-\sigma)^2\sigma^2\bigr]`
+     instead of `(T - \sigma)^2 - 4(T - \sigma)\sigma + \sigma^2 = \frac{d^2}{d\sigma^2}\bigl[\frac{1}{2}(T-\sigma)^2\sigma^2\bigr]`
      (and for `\ddot{e}_\zeta = F_\zeta + \Delta w_\zeta`, twice integration by parts requires
      subtracting `\frac{1}{2}(T - \sigma)^2\sigma^2 \Delta w_\zeta`). Without both corrections, the
      estimator fails to annihilate constant signals `e \equiv 1` and fails to cancel known controls
@@ -81,14 +83,13 @@ file `2025-ifac-flat-mfc-usv.tex` prior to `\end{document}`), formalized in
 
 This formalization covers all mathematical models, differential flatness proofs, Brunovský input transformations, homeostat/iPD closed-loop stabilization arguments, second-order algebraic disturbance estimation, Riachy's integral derivative-free reformulation, cascade HEOL thruster guidance, and the numerical parameter configurations of Sections 2–5 and the Appendix of `arXiv:2505.00168v1`, proved unconditionally **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.
 
-Because Section 5 evaluates the controller via numerical ODE simulations (`Figures 3–8`) rather than closed-form PDE/simulation trajectories, this formalization proves the exact structural properties of the Section 5 benchmarks (non-circularity of the Otter-like USV coefficients, non-degenerate straight-line hovercraft solution, and exact closed-loop exponential stabilization under constant wind disturbance) rather than reproducing discrete simulation plots.
+Because Section 5 evaluates the controller via numerical ODE simulations (`Figures 3–8`) rather than closed-form trajectories, this formalization proves the exact structural properties of the Section 5 benchmarks (non-circularity of the Otter-like USV coefficients, nonzero physical yaw Munk coupling `c ≠ 0` forced by `a = 0.58 ≠ 1` under the Appendix formulas, non-degenerate straight-line hovercraft solution, and an explicit closed-loop Brunovský/homeostat/iPD stabilization witness with `e_y(0) = 10` under constant wind disturbance) rather than reproducing discrete simulation plots. Because Section 5.2 specifies `a = 0.58`, `b = -1.72` (rounding `-1/a`), `β_u = 10`, and `β_v = 15` without specifying numerical values for `c` or `γ`, `otterUsvBenchmarkCoefficients` parameterizes both `c` and `γ`.
 
 ## Module Map
 
 - `PaperLib.Optimization.ModelFreeControl.SecondOrder` (`PaperLib/Optimization/ModelFreeControl/SecondOrder.lean`): Paper-independent second-order ultra-local models, iPD error control, Riachy's integral output reduction, second-order sliding-window algebraic estimator (`secondOrderAlgebraicEst`) with exact twice-integration-by-parts cancellation and uniform approximation bounds, quadratic Routh–Hurwitz criterion (`IsQuadraticHurwitz`), and Lyapunov exponential stability (`ipdLyapunovEnergy_le_exp`, `tendsto_zero_of_secondOrder_ipd`).
-- `Papers.arxiv_2505_00168.VehicleModels` (`Papers/arxiv-2505.00168/VehicleModels.lean`): Physical hydrodynamic parameters (`HydrodynamicCoefficients`, Appendix), reduced three-DOF underactuated surface vessel equations (`IsSurfaceVesselSolution`), circular-hull hovercraft reduction (`IsHovercraftSolution`), yaw subsystem decoupling (`hovercraft_yaw_decoupled`), and Section 5 benchmark configurations (`otterUsvBenchmark_ne_hovercraft`, `exists_nondegenerate_hovercraft_solution`).
-- `Papers.arxiv_2505_00168.Flatness` (`Papers/arxiv-2505.00168/Flatness.lean`): Twice-differentiable planar flat output trajectories (`PlanarFlatTrajectory`), forward and converse differential flatness (`hovercraft_implies_flatness`, `flatness_arctan_implies_hovercraft`), and four-quadrant `Real.arctan2` singularity-free reconstruction (`flatness_arctan2_implies_hovercraft`, Remark 1).
-- `Papers.arxiv_2505_00168.BrunovskyForm` (`Papers/arxiv-2505.00168/BrunovskyForm.lean`): Planar Brunovský double-integrator coordinates and virtual acceleration inputs (`IsBrunovskySolution`), bidirectional dynamical equivalence with the hovercraft model (`hovercraft_toBrunovskySolution`, `brunovskySolution_toHovercraft`), and exact input inversion (`reconstruct_arctan_right_inv`, `reconstruct_arctan2_right_inv`).
-- `Papers.arxiv_2505_00168.HEOLController` (`Papers/arxiv-2505.00168/HEOLController.lean`): Nominal feedforward controls (`nominalControl`), explicit surface-vessel mismatch and homeostat equations (`surfaceVessel_homeostat_eq`), repaired algebraic disturbance estimator (`heolAlgebraicEst`), Hurwitz iPD closed-loop exponential stabilization (`heol_closedLoop_exponential_convergence`), Riachy's integral reformulation (`riachy_homeostat_reduction`), cascade HEOL thruster guidance (`heolGuidanceArctan2_exact_feedforward`, `heol_nominal_feedforward_tracking`), and Section 5.1 wind-disturbance stabilization witness (`exists_heol_hovercraft_wind_stabilization`).
-- `Papers.arxiv_2505_00168.Errata` (`Papers/arxiv-2505.00168/Errata.lean`): Compiling counterexamples on genuine trajectories verifying the three compiled-TeX typos repaired in `## Formalization Notes`.
-- `Papers.arxiv_2505_00168` (`Papers/arxiv-2505.00168.lean`): Root module exporting all paper modules.
+- `Papers.arxiv_2505_00168.VehicleModels` (`Papers/arxiv_2505_00168/VehicleModels.lean`): Physical hydrodynamic parameters (`HydrodynamicCoefficients`, Appendix), reduced three-DOF underactuated surface vessel equations (`IsSurfaceVesselSolution`), circular-hull hovercraft reduction (`IsHovercraftSolution`), yaw subsystem decoupling (`hovercraft_yaw_decoupled`), physical `a ≠ 1 → c ≠ 0` constraint (`toSurfaceVesselCoefficients_c_ne_zero_of_a_ne_one`, `otterUsvBenchmark_c_ne_zero_of_physical`), and Section 5 benchmark configurations (`otterUsvBenchmarkCoefficients`, `exists_physical_otterUsv_coefficients`, `otterUsvBenchmark_ne_hovercraft`, `exists_nondegenerate_hovercraft_solution`).
+- `Papers.arxiv_2505_00168.Flatness` (`Papers/arxiv_2505_00168/Flatness.lean`): Twice-differentiable planar flat output trajectories (`PlanarFlatTrajectory`), forward and converse differential flatness (`hovercraft_implies_flatness`, `flatness_arctan_implies_hovercraft`), and four-quadrant `Real.arctan2` singularity-free reconstruction (`flatness_arctan2_implies_hovercraft`, Remark 1).
+- `Papers.arxiv_2505_00168.BrunovskyForm` (`Papers/arxiv_2505_00168/BrunovskyForm.lean`): Planar Brunovský double-integrator coordinates and virtual acceleration inputs (`IsBrunovskySolution`), bidirectional dynamical equivalence with the hovercraft model (`hovercraft_toBrunovskySolution`, `brunovskySolution_toHovercraft`), and exact input inversion (`reconstruct_arctan_right_inv`, `reconstruct_arctan2_right_inv`).
+- `Papers.arxiv_2505_00168.HEOLController` (`Papers/arxiv_2505_00168/HEOLController.lean`): Nominal feedforward controls (`nominalControl`), explicit surface-vessel mismatch and homeostat equations (`surfaceVessel_homeostat_eq`), repaired algebraic disturbance estimator (`heolAlgebraicEst`), Hurwitz iPD closed-loop exponential stabilization (`heol_closedLoop_exponential_convergence`), Riachy's integral reformulation (`riachy_homeostat_reduction`), cascade HEOL thruster guidance (`heolGuidanceArctan2_exact_feedforward`, `heol_nominal_feedforward_tracking`), and Section 5.1 wind-disturbance closed-loop stabilization witness (`exists_heol_hovercraft_wind_stabilization`).
+- `Papers.arxiv_2505_00168.Errata` (`Papers/arxiv_2505_00168/Errata.lean`): Compiling counterexamples on genuine trajectories verifying the three compiled-TeX typos repaired in `## Formalization Notes`.

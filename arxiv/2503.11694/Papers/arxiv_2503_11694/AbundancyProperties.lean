@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sagar Mandal, "A note on solitary numbers",
-   arXiv:2503.11694 (v1), https://arxiv.org/abs/2503.11694v1, DOI:
+   arXiv:2503.11694 (v2), https://arxiv.org/abs/2503.11694v2, DOI:
    https://doi.org/10.7546/nntdm.2025.31.3.617-623. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ public import PaperLib.NumberTheory.ArithmeticFunction.FriendlyNumbers.Basic
 Elementary multiplicative, product, monotonicity, and Euler-product upper-bound properties of the
 abundancy index $I(n) = \sigma_1(n) / n$, together with the foundational characterization and lower
 bound $F > 14$ for any friend $F$ of $14$, formalized under standard Lean axioms from Sagar
-Mandal, *"A note on solitary numbers"* (`arXiv:2503.11694v1`).
+Mandal, *"A note on solitary numbers"* (`arXiv:2503.11694v2`).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ Mandal, *"A note on solitary numbers"* (`arXiv:2503.11694v1`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2503.11694v1`):
+- `main.tex` (`arXiv:2503.11694v2`):
   - `\label{Lemma 2.1}`: `abundancyIndex_mul_of_coprime` (stated unconditionally for coprime
     $n, m \in \mathbb{N}$);
   - `\label{Lemma 2.2}`: `abundancyIndex_lt_mul_left`;

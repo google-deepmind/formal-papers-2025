@@ -24,7 +24,7 @@ import TauCeti.NumberTheory.SumPrimeReciprocals
 
 Core predicates, arithmetic functions, introductory theorems, and concrete benchmarks for Satvik
 Beri and Joshua Zelinsky, *On near superperfect numbers, the Goormaghtigh conjecture, and Mertens'
-theorem* (`arXiv:2505.08160v1`).
+theorem* (`arXiv:2505.08160v2`).
 
 ## Main declarations
 
@@ -50,14 +50,10 @@ theorem* (`arXiv:2505.08160v1`).
 
 ## Source correspondence
 
-`arXiv:2505.08160v1` (`main.tex`):
+`arXiv:2505.08160v2` (`main.tex`):
 - Section 1 (lines 83–92): superperfect and near superperfect numbers, Mersenne and prime-power
   theorems, witnesses (`8`, `512`), and Kalita–Saikia numbers up to `1156`.
-- Section 2 (`\label{Norton-Grun definition}`,
-  `\label{Kalita and Saikia variant of Norton's function}`,
-  `\label{conjecture that there no odd Kalita-Saikia near superperfect}`,
-  `\label{Kalita and Saikia second variant of Norton's function}`,
-  `\label{Kalita and Saikia generalform of Norton's function}`, line 282): `nortonFn`,
+- Section 2 (Eqs. (11)–(14), Conjecture 8, and line 282): `nortonFn`,
   `kalitaSaikiaFn`, `NoOddKalitaSaikiaNearSuperperfectConjecture`, `kalitaSaikiaFourFn`,
   `kalitaNortonSaikiaFn`, `oeisA337343Fn`.
 - Section 3 (lines 297–304) & Section 4 (lines 367–408): `isNearSuperperfect_twenty_one`,
@@ -69,7 +65,7 @@ theorem* (`arXiv:2505.08160v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_08160
 
@@ -81,7 +77,7 @@ open scoped ArithmeticFunction.sigma Topology
 section SuperperfectPredicates
 
 /-- A positive integer `n` is **superperfect** if `σ 1 (σ 1 n) = 2 * n`. -/
-def IsSuperperfect (n : ℕ) : Prop := 0 < n ∧ σ 1 (σ 1 n) = 2 * n
+@[expose] def IsSuperperfect (n : ℕ) : Prop := 0 < n ∧ σ 1 (σ 1 n) = 2 * n
 theorem isSuperperfect_def (n : ℕ) : IsSuperperfect n = (0 < n ∧ σ 1 (σ 1 n) = 2 * n) := rfl
 @[simp, grind =] theorem isSuperperfect_iff {n : ℕ} :
     IsSuperperfect n ↔ 0 < n ∧ σ 1 (σ 1 n) = 2 * n := Iff.rfl
@@ -93,7 +89,7 @@ theorem IsSuperperfect.pos {n : ℕ} (h : IsSuperperfect n) : 0 < n := h.1
 
 /-- A positive integer `n` is **near superperfect with omitted divisor `d`** if `d ∈ n.divisors`
 and `2 * n + d = σ 1 (σ 1 n)`. -/
-def IsNearSuperperfectWith (d n : ℕ) : Prop :=
+@[expose] def IsNearSuperperfectWith (d n : ℕ) : Prop :=
   0 < n ∧ d ∈ n.divisors ∧ 2 * n + d = σ 1 (σ 1 n)
 theorem isNearSuperperfectWith_def (d n : ℕ) :
     IsNearSuperperfectWith d n = (0 < n ∧ d ∈ n.divisors ∧ 2 * n + d = σ 1 (σ 1 n)) := rfl
@@ -106,7 +102,7 @@ scoped instance instDecidableIsNearSuperperfectWith (d n : ℕ) :
 
 /-- A positive integer `n` is **near superperfect** if `2 * n + d = σ 1 (σ 1 n)` for some positive
 divisor `d` of `n`. -/
-def IsNearSuperperfect (n : ℕ) : Prop := ∃ d : ℕ, IsNearSuperperfectWith d n
+@[expose] def IsNearSuperperfect (n : ℕ) : Prop := ∃ d : ℕ, IsNearSuperperfectWith d n
 theorem isNearSuperperfect_def (n : ℕ) :
     IsNearSuperperfect n = ∃ d : ℕ, IsNearSuperperfectWith d n := rfl
 @[simp, grind =] theorem isNearSuperperfect_iff {n : ℕ} :
@@ -130,7 +126,7 @@ theorem isNearSuperperfect_iff_exists_dvd {n : ℕ} :
 
 /-- A positive integer `n` is **deficient superperfect with divisor `d`** if `d ∈ n.divisors` and
 `σ 1 (σ 1 n) + d = 2 * n`. -/
-def IsDeficientSuperperfectWith (d n : ℕ) : Prop :=
+@[expose] def IsDeficientSuperperfectWith (d n : ℕ) : Prop :=
   0 < n ∧ d ∈ n.divisors ∧ σ 1 (σ 1 n) + d = 2 * n
 theorem isDeficientSuperperfectWith_def (d n : ℕ) :
     IsDeficientSuperperfectWith d n = (0 < n ∧ d ∈ n.divisors ∧ σ 1 (σ 1 n) + d = 2 * n) := rfl
@@ -148,7 +144,7 @@ theorem isDeficientSuperperfectWith_iff_intCast {d n : ℕ} :
 
 /-- A positive integer `n` is **deficient superperfect** if `σ 1 (σ 1 n) + d = 2 * n` for some
 positive divisor `d` of `n`. -/
-def IsDeficientSuperperfect (n : ℕ) : Prop := ∃ d : ℕ, IsDeficientSuperperfectWith d n
+@[expose] def IsDeficientSuperperfect (n : ℕ) : Prop := ∃ d : ℕ, IsDeficientSuperperfectWith d n
 theorem isDeficientSuperperfect_def (n : ℕ) :
     IsDeficientSuperperfect n = ∃ d : ℕ, IsDeficientSuperperfectWith d n := rfl
 @[simp, grind =] theorem isDeficientSuperperfect_iff {n : ℕ} :
@@ -169,7 +165,7 @@ theorem isDeficientSuperperfect_one : IsDeficientSuperperfect 1 :=
 
 /-- A positive integer `n` is **deficient-perfect with divisor `d`** if `d ∈ n.divisors` and
 `σ 1 n + d = 2 * n`. -/
-def IsDeficientPerfectWith (d n : ℕ) : Prop := 0 < n ∧ d ∈ n.divisors ∧ σ 1 n + d = 2 * n
+@[expose] def IsDeficientPerfectWith (d n : ℕ) : Prop := 0 < n ∧ d ∈ n.divisors ∧ σ 1 n + d = 2 * n
 theorem isDeficientPerfectWith_def (d n : ℕ) :
     IsDeficientPerfectWith d n = (0 < n ∧ d ∈ n.divisors ∧ σ 1 n + d = 2 * n) := rfl
 @[simp, grind =] theorem isDeficientPerfectWith_iff {d n : ℕ} :
@@ -181,7 +177,7 @@ scoped instance instDecidableIsDeficientPerfectWith (d n : ℕ) :
 
 /-- A positive integer `n` is **deficient-perfect** if `σ 1 n + d = 2 * n` for some positive
 divisor `d` of `n`. -/
-def IsDeficientPerfect (n : ℕ) : Prop := ∃ d : ℕ, IsDeficientPerfectWith d n
+@[expose] def IsDeficientPerfect (n : ℕ) : Prop := ∃ d : ℕ, IsDeficientPerfectWith d n
 theorem isDeficientPerfect_def (n : ℕ) :
     IsDeficientPerfect n = ∃ d : ℕ, IsDeficientPerfectWith d n := rfl
 @[simp, grind =] theorem isDeficientPerfect_iff {n : ℕ} :
@@ -198,7 +194,7 @@ theorem IsDeficientPerfect.pos {n : ℕ} (h : IsDeficientPerfect n) : 0 < n :=
 
 /-- Combined search predicate (`Q` in Section 3): `n` is either near superperfect or deficient
 superperfect, i.e. `σ 1 (σ 1 n) = 2 * n ± d` for some positive divisor `d` of `n`. -/
-def IsNearOrDeficientSuperperfect (n : ℕ) : Prop :=
+@[expose] def IsNearOrDeficientSuperperfect (n : ℕ) : Prop :=
   IsNearSuperperfect n ∨ IsDeficientSuperperfect n
 theorem isNearOrDeficientSuperperfect_def (n : ℕ) :
     IsNearOrDeficientSuperperfect n = (IsNearSuperperfect n ∨ IsDeficientSuperperfect n) := rfl
@@ -330,7 +326,7 @@ private lemma isExactDivisor_prime_pow_iff {n p a : ℕ} (hp : p.Prime) (ha : a 
 
 /-- A positive integer `n` is a **Kalita–Saikia number** if `(σ 1 (p ^ a)).Prime` whenever `p` is
 prime, `a ≠ 0`, and `p ^ a` is an exact divisor of `n` (`p ^ a ∥ n`). -/
-def IsKalitaSaikiaNumber (n : ℕ) : Prop :=
+@[expose] def IsKalitaSaikiaNumber (n : ℕ) : Prop :=
   0 < n ∧ ∀ p a : ℕ, p.Prime → a ≠ 0 → TauCeti.Nat.IsExactDivisor (p ^ a) n → (σ 1 (p ^ a)).Prime
 theorem isKalitaSaikiaNumber_def (n : ℕ) :
     IsKalitaSaikiaNumber n = (0 < n ∧ ∀ p a : ℕ, p.Prime → a ≠ 0 →
@@ -464,8 +460,8 @@ theorem isKalitaSaikiaNumber_of_mem_initial_finset :
 
 /-- Beri and Zelinsky's conjecture that no odd Kalita–Saikia near superperfect number exists
 (Satvik Beri and Joshua Zelinsky, *On near superperfect numbers, the Goormaghtigh conjecture, and
-Mertens' theorem*, `arXiv:2505.08160v1`). -/
-def NoOddKalitaSaikiaNearSuperperfectConjecture : Prop :=
+Mertens' theorem*, `arXiv:2505.08160v2`). -/
+@[expose] def NoOddKalitaSaikiaNearSuperperfectConjecture : Prop :=
   ¬ ∃ n : ℕ, Odd n ∧ IsKalitaSaikiaNumber n ∧ IsNearSuperperfect n
 theorem noOddKalitaSaikiaNearSuperperfectConjecture_def :
     NoOddKalitaSaikiaNearSuperperfectConjecture =
@@ -482,7 +478,7 @@ section NortonAndKalitaNortonSaikiaFunctions
 
 /-- The `1`-indexed `r`-th prime number `P_r = Nat.nth Nat.Prime (r - 1)`, so `P_1 = 2`, `P_2 = 3`,
 `P_3 = 5`, etc. -/
-noncomputable def nthPrimeOneIndexed (r : ℕ) : ℕ := Nat.nth Nat.Prime (r - 1)
+@[expose] noncomputable def nthPrimeOneIndexed (r : ℕ) : ℕ := Nat.nth Nat.Prime (r - 1)
 theorem nthPrimeOneIndexed_def (r : ℕ) : nthPrimeOneIndexed r = Nat.nth Nat.Prime (r - 1) := rfl
 
 /-- For every `r ≥ 1`, `nthPrimeOneIndexed r` is prime. -/
@@ -519,7 +515,7 @@ private lemma nthPrimeOneIndexed_eq_of_count {r p : ℕ} (hp : p.Prime)
 
 /-- The finite Kalita–Norton–Saikia prime product
 `∏_{r = n}^{n + m - 1} (P_r / (P_r - 1) + c / P_r ^ α)`. -/
-noncomputable def kalitaNortonSaikiaProd (α c : ℝ) (n m : ℕ) : ℝ :=
+@[expose] noncomputable def kalitaNortonSaikiaProd (α c : ℝ) (n m : ℕ) : ℝ :=
   ∏ r ∈ Finset.Ico n (n + m),
     ((nthPrimeOneIndexed r : ℝ) / ((nthPrimeOneIndexed r : ℝ) - 1) +
       c / (nthPrimeOneIndexed r : ℝ) ^ α)
@@ -587,13 +583,13 @@ theorem exists_two_lt_kalitaNortonSaikiaProd {α c : ℝ} {n : ℕ} (hn : 1 ≤ 
 
 /-- The **Kalita–Norton–Saikia function** `KNS_{α, c}(n)`: the least `m ≥ 1` such that
 `2 < kalitaNortonSaikiaProd α c n m`. -/
-noncomputable def kalitaNortonSaikiaFn (α c : ℝ) (n : ℕ) : ℕ :=
+@[expose] noncomputable def kalitaNortonSaikiaFn (α c : ℝ) (n : ℕ) : ℕ :=
   sInf {m : ℕ | 1 ≤ m ∧ 2 < kalitaNortonSaikiaProd α c n m}
 theorem kalitaNortonSaikiaFn_def (α c : ℝ) (n : ℕ) :
     kalitaNortonSaikiaFn α c n = sInf {m : ℕ | 1 ≤ m ∧ 2 < kalitaNortonSaikiaProd α c n m} := rfl
 
 /-- **Norton's function** `a(n) = KNS_{1, 0}(n)`. -/
-noncomputable def nortonFn (n : ℕ) : ℕ := kalitaNortonSaikiaFn 1 0 n
+@[expose] noncomputable def nortonFn (n : ℕ) : ℕ := kalitaNortonSaikiaFn 1 0 n
 theorem nortonFn_def (n : ℕ) : nortonFn n = kalitaNortonSaikiaFn 1 0 n := rfl
 
 /-- Characterization of Norton's function `a(n)` as the least `m ≥ 1` with
@@ -604,11 +600,11 @@ theorem nortonFn_eq_sInf (n : ℕ) :
   simp only [nortonFn, kalitaNortonSaikiaFn, kalitaNortonSaikiaProd, zero_div, add_zero]
 
 /-- The **Kalita–Saikia function** `KS(n) = KNS_{2, 1}(n)`. -/
-noncomputable def kalitaSaikiaFn (n : ℕ) : ℕ := kalitaNortonSaikiaFn 2 1 n
+@[expose] noncomputable def kalitaSaikiaFn (n : ℕ) : ℕ := kalitaNortonSaikiaFn 2 1 n
 theorem kalitaSaikiaFn_def (n : ℕ) : kalitaSaikiaFn n = kalitaNortonSaikiaFn 2 1 n := rfl
 
 /-- The fourth-power **Kalita–Saikia function** `KS_4(n) = KNS_{4, 1}(n)`. -/
-noncomputable def kalitaSaikiaFourFn (n : ℕ) : ℕ := kalitaNortonSaikiaFn 4 1 n
+@[expose] noncomputable def kalitaSaikiaFourFn (n : ℕ) : ℕ := kalitaNortonSaikiaFn 4 1 n
 theorem kalitaSaikiaFourFn_def (n : ℕ) :
     kalitaSaikiaFourFn n = kalitaNortonSaikiaFn 4 1 n := rfl
 
@@ -650,7 +646,7 @@ section OeisA337343
 
 /-- For `p > 2`, `prevOddPrime p` is the largest prime strictly less than `p` (and `0` for
 `p ≤ 2`). -/
-def prevOddPrime (p : ℕ) : ℕ := ((Finset.range p).filter Nat.Prime).sup id
+@[expose] def prevOddPrime (p : ℕ) : ℕ := ((Finset.range p).filter Nat.Prime).sup id
 theorem prevOddPrime_def (p : ℕ) : prevOddPrime p = ((Finset.range p).filter Nat.Prime).sup id :=
   rfl
 
@@ -677,7 +673,7 @@ theorem prevOddPrime_spec {p : ℕ} (hp : 2 < p) :
 
 /-- The multiplicative function `t : ArithmeticFunction ℕ` associated with OEIS A337343, mapping
 `0 ↦ 0` and `n ≠ 0` to `∏ p ∈ n.primeFactors, if p = 2 then 1 else prevOddPrime p ^ v_p(n)`. -/
-def oeisA337343Fn : ArithmeticFunction ℕ where
+@[expose] def oeisA337343Fn : ArithmeticFunction ℕ where
   toFun n :=
     if n = 0 then 0
     else ∏ p ∈ n.primeFactors, if p = 2 then 1 else (prevOddPrime p) ^ n.factorization p
@@ -735,7 +731,7 @@ section TypeIIAndHybridVariants
 
 /-- A positive integer `n` is **Type II near superperfect with divisor `d`** if
 `d ∈ (σ 1 n).divisors` and `2 * n + d = σ 1 (σ 1 n)`. -/
-def IsTypeIINearSuperperfectWith (d n : ℕ) : Prop :=
+@[expose] def IsTypeIINearSuperperfectWith (d n : ℕ) : Prop :=
   0 < n ∧ d ∈ (σ 1 n).divisors ∧ 2 * n + d = σ 1 (σ 1 n)
 theorem isTypeIINearSuperperfectWith_def (d n : ℕ) :
     IsTypeIINearSuperperfectWith d n =
@@ -750,7 +746,7 @@ scoped instance instDecidableIsTypeIINearSuperperfectWith (d n : ℕ) :
 
 /-- A positive integer `n` is **Type II near superperfect** if `2 * n + d = σ 1 (σ 1 n)` for some
 positive divisor `d` of `σ 1 n`. -/
-def IsTypeIINearSuperperfect (n : ℕ) : Prop := ∃ d : ℕ, IsTypeIINearSuperperfectWith d n
+@[expose] def IsTypeIINearSuperperfect (n : ℕ) : Prop := ∃ d : ℕ, IsTypeIINearSuperperfectWith d n
 theorem isTypeIINearSuperperfect_def (n : ℕ) :
     IsTypeIINearSuperperfect n = ∃ d : ℕ, IsTypeIINearSuperperfectWith d n := rfl
 @[simp, grind =] theorem isTypeIINearSuperperfect_iff {n : ℕ} :
@@ -768,7 +764,7 @@ theorem IsTypeIINearSuperperfect.pos {n : ℕ} (h : IsTypeIINearSuperperfect n) 
 
 /-- A positive integer `n` is **Type II deficient superperfect with divisor `d`** if
 `d ∈ (σ 1 n).divisors` and `σ 1 (σ 1 n) + d = 2 * n`. -/
-def IsTypeIIDeficientSuperperfectWith (d n : ℕ) : Prop :=
+@[expose] def IsTypeIIDeficientSuperperfectWith (d n : ℕ) : Prop :=
   0 < n ∧ d ∈ (σ 1 n).divisors ∧ σ 1 (σ 1 n) + d = 2 * n
 theorem isTypeIIDeficientSuperperfectWith_def (d n : ℕ) :
     IsTypeIIDeficientSuperperfectWith d n =
@@ -783,7 +779,8 @@ scoped instance instDecidableIsTypeIIDeficientSuperperfectWith (d n : ℕ) :
 
 /-- A positive integer `n` is **Type II deficient superperfect** if `σ 1 (σ 1 n) + d = 2 * n` for
 some positive divisor `d` of `σ 1 n`. -/
-def IsTypeIIDeficientSuperperfect (n : ℕ) : Prop := ∃ d : ℕ, IsTypeIIDeficientSuperperfectWith d n
+@[expose] def IsTypeIIDeficientSuperperfect (n : ℕ) : Prop :=
+  ∃ d : ℕ, IsTypeIIDeficientSuperperfectWith d n
 theorem isTypeIIDeficientSuperperfect_def (n : ℕ) :
     IsTypeIIDeficientSuperperfect n = ∃ d : ℕ, IsTypeIIDeficientSuperperfectWith d n := rfl
 @[simp, grind =] theorem isTypeIIDeficientSuperperfect_iff {n : ℕ} :
@@ -801,7 +798,7 @@ theorem IsTypeIIDeficientSuperperfect.pos {n : ℕ} (h : IsTypeIIDeficientSuperp
 
 /-- A positive integer `n` is **`k`-near superperfect** if `2 * n + ∑ d ∈ S, d = σ 1 (σ 1 n)` for
 some `k`-element subset `S ⊆ n.divisors`. -/
-def IsKNearSuperperfect (k n : ℕ) : Prop :=
+@[expose] def IsKNearSuperperfect (k n : ℕ) : Prop :=
   0 < n ∧ ∃ S ⊆ n.divisors, S.card = k ∧ 2 * n + ∑ d ∈ S, d = σ 1 (σ 1 n)
 theorem isKNearSuperperfect_def (k n : ℕ) : IsKNearSuperperfect k n =
     (0 < n ∧ ∃ S ⊆ n.divisors, S.card = k ∧ 2 * n + ∑ d ∈ S, d = σ 1 (σ 1 n)) := rfl
@@ -819,7 +816,7 @@ scoped instance instDecidableIsKNearSuperperfect (k n : ℕ) :
 
 /-- A positive integer `n` is **Type II `k`-near superperfect** if
 `2 * n + ∑ d ∈ S, d = σ 1 (σ 1 n)` for some `k`-element subset `S ⊆ (σ 1 n).divisors`. -/
-def IsTypeIIKNearSuperperfect (k n : ℕ) : Prop :=
+@[expose] def IsTypeIIKNearSuperperfect (k n : ℕ) : Prop :=
   0 < n ∧ ∃ S ⊆ (σ 1 n).divisors, S.card = k ∧ 2 * n + ∑ d ∈ S, d = σ 1 (σ 1 n)
 theorem isTypeIIKNearSuperperfect_def (k n : ℕ) : IsTypeIIKNearSuperperfect k n =
     (0 < n ∧ ∃ S ⊆ (σ 1 n).divisors, S.card = k ∧ 2 * n + ∑ d ∈ S, d = σ 1 (σ 1 n)) := rfl
@@ -838,7 +835,7 @@ scoped instance instDecidableIsTypeIIKNearSuperperfect (k n : ℕ) :
 /-- A positive integer `n` is **`a`-`b` hybrid superperfect** if there exist `a` distinct signed
 divisors `x_1, …, x_a` of `n` and `b` distinct signed divisors `y_1, …, y_b` of `σ 1 n` in `ℤ`
 such that `2 * n + ∑ i, x i + ∑ j, y j = σ 1 (σ 1 n)`. -/
-def IsHybridSuperperfect (a b n : ℕ) : Prop :=
+@[expose] def IsHybridSuperperfect (a b n : ℕ) : Prop :=
   0 < n ∧ ∃ (x : Fin a → ℤ) (y : Fin b → ℤ), Function.Injective x ∧ Function.Injective y ∧
     (∀ i, x i ∣ (n : ℤ)) ∧ (∀ j, y j ∣ (σ 1 n : ℤ)) ∧
     2 * (n : ℤ) + ∑ i, x i + ∑ j, y j = (σ 1 (σ 1 n) : ℤ)
@@ -852,7 +849,7 @@ theorem isHybridSuperperfect_def (a b n : ℕ) :
       (∀ j, y j ∣ (σ 1 n : ℤ)) ∧ 2 * (n : ℤ) + ∑ i, x i + ∑ j, y j = (σ 1 (σ 1 n) : ℤ) := Iff.rfl
 
 /-- The set `S_{a, b}` of `a`-`b` hybrid superperfect numbers. -/
-def hybridSuperperfectSet (a b : ℕ) : Set ℕ := {n : ℕ | IsHybridSuperperfect a b n}
+@[expose] def hybridSuperperfectSet (a b : ℕ) : Set ℕ := {n : ℕ | IsHybridSuperperfect a b n}
 theorem hybridSuperperfectSet_def (a b : ℕ) :
     hybridSuperperfectSet a b = {n : ℕ | IsHybridSuperperfect a b n} := rfl
 @[simp, grind =] theorem mem_hybridSuperperfectSet_iff {a b n : ℕ} :

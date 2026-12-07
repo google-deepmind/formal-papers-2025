@@ -1,6 +1,8 @@
-# Lean 4 Formalization of *A Nurse Staffing and Scheduling Problem with Bounded Flexibility and Demand Uncertainty* (`arXiv:2505.22124v1`)
+# Lean 4 Formalization of *A Nurse Staffing and Scheduling Problem with Bounded Flexibility and Demand Uncertainty* (`arXiv:2505.22124v2`)
 
-- **Paper:** Si Zhang, Paul Mingzheng Tang, and Hoong Chuin Lau, *A Nurse Staffing and Scheduling Problem with Bounded Flexibility and Demand Uncertainty*, `arXiv:2505.22124v1` (May 28, 2025).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+- **Paper:** Si Zhang, Paul Mingzheng Tang, and Hoong Chuin Lau, *A Nurse Staffing and Scheduling Problem with Bounded Flexibility and Demand Uncertainty*, `arXiv:2505.22124v2` (May 28, 2025).
 - **Root umbrella:** [`Papers/arxiv_2505_22124.lean`](Papers/arxiv_2505_22124/) (`namespace Papers.arxiv_2505_22124`)
 - **Scope:** Complete formalization of all deterministic and multi-stage stochastic mathematical programming formulations (Models 1–5), exact linearization equivalences, Theorem 1 (Proposition 1: block-separable recourse), Remark 1 (two-stage recourse equivalence), Value of Stochastic Solution (EVP, EEV, VSS, and two-stage TP benchmark bounds), Theorem 2 (Proposition 2: GFlowNet terminal proportionality), Trajectory Balance and variance-loss characterization, and the sequential Generative Nurse Scheduling (GNS) DAG and proxy reward monotonicity properties, together with non-degenerate hospital witnesses and Case-1 repairs documented below.
 
@@ -9,7 +11,7 @@
 - **Title:** *A Nurse Staffing and Scheduling Problem with Bounded Flexibility and Demand Uncertainty*
 - **Authors:** Si Zhang, Paul Mingzheng Tang, Hoong Chuin Lau
 - **Copyright:** Original paper copyright (c) 2025 the author(s).
-- **Source URL:** https://arxiv.org/abs/2505.22124 (`arXiv:2505.22124v1`)
+- **Source URL:** https://arxiv.org/abs/2505.22124 (`arXiv:2505.22124v2`)
 - **License:** Creative Commons Attribution 4.0 International (`CC-BY-4.0`, https://creativecommons.org/licenses/by/4.0/; full legal code: https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Disclaimer & Adaptation Note:** Per `CC-BY-4.0` §5, the original source work is provided without warranties. This formalization is an AI-generated Lean 4 adaptation translating the paper's mathematical definitions, statements, and proofs into machine-checked form; modifications are described in the modules below and in `## Formalization Notes`, and no endorsement by the original authors is implied.
 

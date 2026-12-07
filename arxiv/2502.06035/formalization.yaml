@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2502.06035"
-  description: "Lean 4 formalization of \"Geometric flows and space-periodic solitons on the light-cone\" (arXiv:2502.06035)."
+  description: "Lean 4 formalization of \"Geometric flows and space-periodic solitons on the light-cone\" (arXiv:2502.06035v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -40,9 +40,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

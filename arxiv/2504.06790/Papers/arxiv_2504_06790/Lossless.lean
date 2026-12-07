@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matteo Nerini, Bruno Clerckx, "Analog
    Computing for Signal Processing and Communications -- Part I: Computing with Microwave
-   Networks", arXiv:2504.06790 (v1), https://arxiv.org/abs/2504.06790v1. Original paper copyright
+   Networks", arXiv:2504.06790 (v3), https://arxiv.org/abs/2504.06790v3. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.LinearAlgebra.Matrix.PosDef
 
 Formalizes Section VI (`sec:implementation`) of Matteo Nerini and Bruno Clerckx, *Analog
 Computing for Signal Processing and Communications -- Part I: Computing with Microwave Networks*
-(`arXiv:2504.06790v1`), showing how a $P$-port complex MiLAC can be realized by a $2P$-port
+(`arXiv:2504.06790v3`), showing how a $P$-port complex MiLAC can be realized by a $2P$-port
 lossless microwave network whose admittance matrix $\bar{\mathbf{Y}} = j\bar{\mathbf{B}}$ has
 purely imaginary entries ($\bar{\mathbf{B}}$ real):
 

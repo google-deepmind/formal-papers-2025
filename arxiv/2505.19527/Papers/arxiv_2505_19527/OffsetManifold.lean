@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammed Djameleddine Belgoumri, Mohamed
    Reda Bouadjenek, Hakim Hacid, Imran Razzak, Sunil Aryal, "Rolling Ball Optimizer: Learning by
-   ironing out loss landscape wrinkles", arXiv:2505.19527 (v1),
+   ironing out loss landscape wrinkles", arXiv:2505.19527 (v3),
    https://arxiv.org/abs/2505.19527. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2505_19527.UpperOffset
 This module defines the upper offset set `S(X, ρ)` (`upperOffsetSet`) of a subset `X ⊂ ℝ^(d + 1)`
 and proves that when `X = graph φ` for a continuous function `φ : ℝ^d → ℝ` and `ρ > 0`, `S(Γ, ρ)`
 equals the graph of `upperOffset φ ρ`, is continuous, and coincides with the upper connected
-component of `frontier (Metric.thickening ρ (graph φ))` for `arXiv:2505.19527v1` under standard
+component of `frontier (Metric.thickening ρ (graph φ))` for `arXiv:2505.19527v3` under standard
 Lean axioms.
 
 ## Main declarations

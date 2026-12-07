@@ -27,7 +27,7 @@ import TauCeti.RingTheory.DiscreteValuationRing.Basic
 # Newton-Polygon Factorization over Discrete Valuation Domains
 
 This module formalizes the discrete valuation ring (DVR) Newton-polygon factorization results of
-Jitender Singh, *"A generalization of Dumas irreducibility criterion"* (`arXiv:2505.08549v6`,
+Jitender Singh, *"A generalization of Dumas irreducibility criterion"* (`arXiv:2505.08549v3`,
 Sections 1–2): Dumas's product theorem (`\label{th:B}`), lattice-point counts on segments
 (`\label{L:1}`), generalized Dumas factorization and irreducibility (`\label{th:1}`,
 `\label{th:A}`, `\label{c:1}`), and sharpness constructions (Remark after `\label{th:1}`).

@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jifeng Ge, Juan Zhang, "Three-precision
    iterative refinement with parameter regularization and prediction for solving large sparse
-   linear systems", arXiv:2501.04229, https://arxiv.org/abs/2501.04229. Original paper copyright
-   (c) 2025 the author(s), licensed under CC BY 4.0
+   linear systems", arXiv:2501.04229v5, https://arxiv.org/abs/2501.04229. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -15,11 +15,11 @@ public import Papers.arxiv_2501_04229.GadiConvergence
 public import Papers.arxiv_2501_04229.PerturbationBounds
 
 /-!
-# Backward Error Analysis for the GADI-IR Framework (`arXiv:2501.04229`)
+# Backward Error Analysis for the GADI-IR Framework (`arXiv:2501.04229v5`)
 
 Formalizes Section 2.3 of Jifeng Ge and Juan Zhang, *Three-Precision Iterative Refinement with
 Parameter Regularization and Prediction for Solving Large Sparse Linear Systems*
-(`arXiv:2501.04229`, `docsiamart.tex`, lines 807–959): the
+(`arXiv:2501.04229v5`, `docsiamart.tex`, lines 807–959): the
 residual-space GADI similarity identity, the update norm bound, the mixed-precision backward-error
 contraction inequality, and a `2 × 2` counterexample documenting the noncommuting left residual
 operator discrepancy.
@@ -49,14 +49,14 @@ operator discrepancy.
 ## Source correspondence
 
 * `docsiamart.tex`, Section 2.3 (`lines 807–959`):
-  - Eq. (2.22) (`line 922`): `l2_opNorm_yk_le_of_dxk_bound`.
-  - `\label{thm3}` (`lines 825–953`): `gadiAlphaB`, `gadiBetaB`, `gadiEta`,
+  - Eq. (2.25) (`line 922`): `l2_opNorm_yk_le_of_dxk_bound`.
+  - Theorem 2.6 (`lines 825–953`): `gadiAlphaB`, `gadiBetaB`, `gadiEta`,
     `one_sub_smul_mul_inv_gadiS_mul_inv_gadiH_eq_conj`, `div_norm_residual_gadiIR_le_of_bound`,
     `div_norm_residual_gadiIR_le`.
 
 ## Formalization Notes
 
-* **Erratum 5** (`docsiamart.tex`, Section 2.3, `lines 874–878` and `line 890`):
+* **Note 5** (`docsiamart.tex`, Section 2.3, `lines 874–878` and `line 890`):
   - Multiplying the error update on the left by `A` produces the residual-space unperturbed
     operator `I - p A S⁻¹ H⁻¹` (`p = (2 - ω) α`), which equals `A T(α, ω) A⁻¹` rather than
     `T(α, ω) = I - p S⁻¹ H⁻¹ A`. Lines 874–877 identify `I - p A S⁻¹ H⁻¹` with `T(α, ω)` and
@@ -695,9 +695,9 @@ theorem div_norm_residual_gadiIR_le
 
 end BackwardErrorTheorem
 
-/-! ### Erratum 5 Counterexample on `Fin 2` -/
+/-! ### Note 5 Counterexample on `Fin 2` -/
 
-section Erratum5Counterexample
+section Note5Counterexample
 
 /-- **Noncommuting left residual operator counterexample on `Fin 2`**: taking
 `M = diagonal ![1, 2]` (strictly accretive) and `N = Matrix.of ![![0, 1], ![-1, 0]]` (accretive),
@@ -827,6 +827,6 @@ theorem exists_noncommuting_left_residual_op_ne_gadiIterMatrix :
       norm_nonneg (A * gadiIterMatrix M N 1 1 * A⁻¹)]
   exact ⟨A, M, N, hM, hN, rfl, hA, hH, hS, hL_ne_T, hconj_ne_T, hnorm_lt, hnorm_lt.ne'⟩
 
-end Erratum5Counterexample
+end Note5Counterexample
 
 end Papers.arxiv_2501_04229

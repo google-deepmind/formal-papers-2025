@@ -1,5 +1,7 @@
 # The Covering Radius of Butson Hadamard Codes for the Homogeneous Metric
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Xingxing Xu, Minjia Shi, and Patrick Solé, *"The covering radius of Butson Hadamard codes for the homogeneous metric"* (`arXiv:2508.12859v1`).
 
 All definitions, lemmas, propositions, theorems, examples, and Table 1 computations in `main.tex` (`arXiv:2508.12859v1`) are formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, zero custom axioms, and zero megatheorems, including exact repairs and compiling counterexamples for three minor discrepancies in the source preprint (documented in `## Formalization Notes` below).

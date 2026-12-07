@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyed Mohammad Azimi-Abarghouyi, Carlo
    Fischione, "A Generalized Hierarchical Federated Learning Framework with Theoretical
-   Guarantees", arXiv:2505.08145 (v1), https://arxiv.org/abs/2505.08145v1. Public domain
+   Guarantees", arXiv:2505.08145 (v2), https://arxiv.org/abs/2505.08145v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 This module derives the combined second-moment bound for partial block steps, the exact global
 communication-round conditional expectation and second-moment upper bound for `qmlhflRound`,
 `L^2` closure for multi-round trajectories `qmlhflState`, and Bochner integrability of `L`-smooth
-losses on `L^2` iterates for `arXiv:2505.08145v1` under standard Lean axioms.
+losses on `L^2` iterates for `arXiv:2505.08145v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -42,8 +42,8 @@ losses on `L^2` iterates for `arXiv:2505.08145v1` under standard Lean axioms.
 ## Formalization notes
 
 * Uses `repairedCloudVarCoeff` and `noiseFactor` in `integral_prod_norm_qmlhflRound_sub_sq_le`,
-  replacing the extraneous `|C_{n-1}|` factor in `\label{convergence_condition}` and the
-  invalid direct variance splitting in Appendix A Steps `(a)`–`(c)`.
+  replacing the extraneous `|C_{n-1}|` factor in Theorem 1 (`QMLHFL_Revised2.tex:458–471`) and
+  the invalid direct variance splitting in Appendix A Steps `(a)`–`(c)`.
 -/
 
 public section

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arka Adhikari, Joscha Henheik, Marius Lemm,
    Tom Wessel, "Uniform-in-temperature locality estimates for weakly interacting quantum
-   systems", arXiv:2508.15907 (v1), https://arxiv.org/abs/2508.15907v1. Original paper copyright
+   systems", arXiv:2508.15907 (v2), https://arxiv.org/abs/2508.15907v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Normed.Algebra.MatrixExponential
 Finite-volume quantum spin algebras on `ℤ^D` built over `TauCeti.QuantumSpin`, finite-range
 Hamiltonians `H_Λ = H^0_Λ + V_Λ`, partition functions, Gibbs expectations, interaction bridge,
 on-site spectral gap, and relative form-boundedness, matching Section 2.1 (`sec:setup`) of
-`arXiv:2508.15907v1`.
+`arXiv:2508.15907v2`.
 
 ## Main declarations
 
@@ -37,7 +37,7 @@ on-site spectral gap, and relative form-boundedness, matching Section 2.1 (`sec:
 
 ## Source correspondence
 
-Formalizes `arXiv:2508.15907v1`:
+Formalizes `arXiv:2508.15907v2`:
 * `sec:setup`, `eq:relative-boundedness-assumption`, `eq:partition-function`, `eq:Gibbs-state`.
 
 ## Formalization Notes

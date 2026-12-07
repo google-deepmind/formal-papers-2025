@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. Rendon Restrepo, O. Gressel, "An
    efficient spectral Poisson solver for the nirvana-III code: the shearing-box case with
-   vertical vacuum boundary conditions", arXiv:2510.10070 (v1),
-   https://arxiv.org/abs/2510.10070v1, DOI: https://doi.org/10.1051/0004-6361/202557659. Original
+   vertical vacuum boundary conditions", arXiv:2510.10070 (v2),
+   https://arxiv.org/abs/2510.10070v2, DOI: https://doi.org/10.1051/0004-6361/202557659. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,11 +28,11 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
-# Spectral Poisson Solver, Shearing-Box Mapping, and SASHA (`arXiv:2510.10070v1`, Eqs. (1)–(6))
+# Spectral Poisson Solver, Shearing-Box Mapping, and SASHA (`arXiv:2510.10070v2`, Eqs. (1)–(6))
 
 Formalization of Sections 1, 2.1, and 2.2 of S. Rendon Restrepo and O. Gressel, *"An efficient
 spectral Poisson solver for the nirvana-III code: the shearing-box case with vertical vacuum
-boundary conditions"* (`arXiv:2510.10070v1`, `A&A` 706, A65, 2026):
+boundary conditions"* (`arXiv:2510.10070v2`, `A&A` 706, A65, 2026):
 
 * **Section 1 (Spectral Poisson equation in Fourier space, Eqs. (1)–(2))**: periodic 3D
   integration by parts for `boxFourierCoeff` of `laplacian3D` and the Fourier-space algebraic
@@ -77,7 +77,7 @@ boundary conditions"* (`arXiv:2510.10070v1`, `A&A` 706, A65, 2026):
 
 ## Source correspondence
 
-Compiled source `aa57659-25.tex` (`arXiv:2510.10070v1`),
+Compiled source `aa57659-25.tex` (`arXiv:2510.10070v2`),
 Sections 1, 2.1, and 2.2 (lines 90–198, Equations (1)–(6)).
 
 ## Formalization Notes

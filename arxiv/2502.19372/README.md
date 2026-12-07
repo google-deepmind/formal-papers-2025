@@ -1,5 +1,7 @@
 # On Cellular Automata (`arXiv:2502.19372`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Tawfiq Hamed and Mohammad Saleh,
 *On Cellular Automata*
 (`arXiv:2502.19372v1`; source file `main.tex`, dated `2025-02-26` in

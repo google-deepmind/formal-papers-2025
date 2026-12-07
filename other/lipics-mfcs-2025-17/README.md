@@ -1,5 +1,7 @@
 # Sensitivity and Query Complexity Under Uncertainty (`lipics-mfcs-2025-17`)
 
+> This formalization is of the published version of the paper (DOI `10.4230/LIPIcs.MFCS.2025.17`) — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then, e.g. in a subsequent revision or extended publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Sensitivity and Query Complexity Under Uncertainty*

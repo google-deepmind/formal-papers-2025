@@ -1,5 +1,7 @@
 # Formalization of *An etude on a renormalization* (`arXiv:2504.12818`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of Aleksandr V. Ivanov's paper *An etude on a renormalization* (`arXiv:2504.12818v1`, DOI `10.1142/S0219025725500092`, compiled source `34_eng.tex`). All compiled definitions, constructions, examples, lemmas, theorems, and comparative remarks across Sections 2–3 are proved in `namespace Papers.arxiv_2504_12818`, with formal counterexamples and sharp repairs for minor source discrepancies recorded in [Formalization Notes](#formalization-notes).
 
 ## Source & Attribution

@@ -25,21 +25,20 @@ Formal counterexamples on canonical carriers verifying six compiled-source discr
 ## Main declarations
 
 - `erratum_msgScoreOperator_unfiltered`: unfiltered MSG sums collapse to `4 • 1` or `1`.
-- `erratum_convApprox`: `ωc ≠ ωv` fails when `ωv < ωc` (`chshGame`, `η = 1 / 2`) and `Eq. (646)`
-  fails at finite `n` (`η = 1`, `n = 4`).
+- `erratum_convApprox`: `ωc ≠ ωv` fails when `ωv < ωc` (`chshGame`, `η = 1 / 2`) and Eq. (21)
+  (`main.tex:646`) fails at finite `n` (`η = 1`, `n = 4`).
 - `erratum_noiseTolUnconvincing`: at `η*`, `convincingness → 1 / 2` (never `1`) and stays `< 1`.
 - `erratum_strictlyIncGap_twoQubit`, `erratum_strictlyIncGap_fourQubit`: 2-qubit (`singletState`)
   and 4-qubit (`nonMonoGapGame`) counterexamples to unconditional gap monotonicity.
 - `erratum_etastarLessEtadag`: finite-`n` CHSH failures of `η* < η†` at `n = 1` and `n = 2`.
 - `erratum_eq899_vs_table1_table3`, `erratum_table2_discrepancies`: Bernstein vs. power-basis
-  mismatch (`Eq. (899)`) and Table 2 discrepancies for MSG and `2-CHSH-OPT (η' = 0.90)`.
+  mismatch (`main.tex:899`) and Table 2 discrepancies for MSG and `2-CHSH-OPT (η' = 0.90)`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2505.13537v1`): `\label{eqn:MSG-operator}`
-  (465–474), `\label{lemma:conv-approx}` (631–654), `Eq. (899)` & Table 2 (899, 1102–1109),
-  `\label{thm:etastar-less-etadag}` (1187–1199), `\label{pf:strictly-inc-gap}` (1201–1211), and
-  `\label{pf:noise-tol-unconvincing}` (1184, 1429–1437).
+- `main.tex` (`arXiv:2505.13537v1`): Definition II.32, Eq. (12) (`465–474`), Theorem III.4 &
+  Eq. (21) (`631–654`), `main.tex:899` & Table 2 (`1102–1109`), Theorem VI.6 (`1187–1199`),
+  Lemma 2 (`1201–1211`), and Lemma 3 (`1184, 1429–1437`).
 
 ## Formalization notes
 
@@ -48,7 +47,7 @@ repaired statements in `MsgGrid.lean`, `Convincingness.lean`, `GappedScore.lean`
 `NoiseRobustness.lean`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_13537
 
@@ -57,7 +56,7 @@ open scoped CStarAlgebra ComplexOrder Kronecker MatrixOrder ProbabilityTheory To
   unitInterval
 open QuantumInformation
 
-/-! ### Erratum 1: Unfiltered MSG Score Operator (`eqn:MSG-operator`) -/
+/-! ### Discrepancy 1: Unfiltered MSG Score Operator (`main.tex:465–474`) -/
 
 section ErratumMsgOperator
 
@@ -210,13 +209,14 @@ theorem erratum_msgScoreOperator_unfiltered :
       msg_depolarized_score (le_refl 0) zero_le_one]
     norm_num
   have hrep_opt : (CStarMatrix.trace (msgOptState * msgScoreOperator)).re = 1 := by
-    rw [← gameScore_msgGame_bipartiteCorrelation isDensityMatrix_msgOptState]
+    rw [← gameScore_msgGame_bipartiteCorrelation isDensityMatrix_msgOptState,
+      ← msgOptCorrelation_def]
     exact gameScore_msgOptCorrelation
   refine ⟨h3, ?_, hm, ?_, hrep_mix, hrep_opt⟩ <;> rw [msg_classicalBound] <;> linarith
 
 end ErratumMsgOperator
 
-/-! ### Erratum 2: Missing Directionality & Rounding Error (`lemma:conv-approx`) -/
+/-! ### Discrepancy 2: Missing Directionality & Rounding Error (`main.tex:631–654`) -/
 
 section ErratumConvApprox
 
@@ -288,7 +288,7 @@ theorem erratum_convApprox :
 
 end ErratumConvApprox
 
-/-! ### Erratum 3: Asymptotic `1 / 2` Limit at `η*` (`pf:noise-tol-unconvincing`) -/
+/-! ### Discrepancy 3: Asymptotic `1 / 2` Limit at `η*` (`main.tex:1184, 1429–1437`) -/
 
 section ErratumNoiseTolUnconvincing
 
@@ -394,18 +394,18 @@ theorem erratum_noiseTolUnconvincing :
 
 end ErratumNoiseTolUnconvincing
 
-/-! ### Erratum 4: Missing Monotonicity Hypotheses (`pf:strictly-inc-gap`) -/
+/-! ### Discrepancy 4: Missing Monotonicity Hypotheses (`main.tex:1201–1211`) -/
 
 section ErratumStrictlyIncGap
 
 /-- Pure two-qubit singlet ket `(|01⟩ - |10⟩) / √2`. -/
-noncomputable def singletKet : Fin 2 × Fin 2 → ℂ
+@[expose] noncomputable def singletKet : Fin 2 × Fin 2 → ℂ
   | (0, 1) => (Real.sqrt 2 : ℂ)⁻¹
   | (1, 0) => -(Real.sqrt 2 : ℂ)⁻¹
   | _ => 0
 
 /-- Pure two-qubit singlet density matrix `|Ψ⁻⟩⟨Ψ⁻|`. -/
-noncomputable def singletState : CStarMatrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=
+@[expose] noncomputable def singletState : CStarMatrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=
   CStarMatrix.pureState singletKet
 
 private lemma inv_sqrt2_complex_star : star (Real.sqrt 2 : ℂ)⁻¹ = (Real.sqrt 2 : ℂ)⁻¹ := by
@@ -495,11 +495,19 @@ theorem erratum_strictlyIncGap_twoQubit :
   linarith [mul_lt_mul_of_pos_left hsq hpos]
 
 /-- Trine single-qubit involution matrices `cos(2πx/3) σ_z + sin(2πx/3) σ_x` for `x : Fin 3`. -/
-noncomputable def triMat (x : Fin 3) : CStarMatrix (Fin 2) (Fin 2) ℂ :=
+@[expose] noncomputable def triMat (x : Fin 3) : CStarMatrix (Fin 2) (Fin 2) ℂ :=
   match x with
   | 0 => pauliZMat
   | 1 => (-1 / 2 : ℂ) • pauliZMat + ((Real.sqrt 3 / 2 : ℝ) : ℂ) • pauliXMat
   | 2 => (-1 / 2 : ℂ) • pauliZMat - ((Real.sqrt 3 / 2 : ℝ) : ℂ) • pauliXMat
+
+/-- Pattern-matching evaluation of `triMat`. -/
+theorem triMat_apply (x : Fin 3) :
+    triMat x = match x with
+      | 0 => pauliZMat
+      | 1 => (-1 / 2 : ℂ) • pauliZMat + ((Real.sqrt 3 / 2 : ℝ) : ℂ) • pauliXMat
+      | 2 => (-1 / 2 : ℂ) • pauliZMat - ((Real.sqrt 3 / 2 : ℝ) : ℂ) • pauliXMat := by
+  fin_cases x <;> rfl
 
 /-- Self-adjointness of `triMat x`. -/
 theorem star_triMat (x : Fin 3) : star (triMat x) = triMat x := by
@@ -539,8 +547,13 @@ theorem triMat_sq (x : Fin 3) : triMat x * triMat x = 1 := by
     exact triMat_mul_sq_aux _ (by rw [neg_mul_neg]; exact hb)
 
 /-- Projective trine single-qubit POVMs indexed by `x : Fin 3`. -/
-noncomputable def triSingleObs (x : Fin 3) : QuantumObservable (Fin 2) (Fin 2) :=
+@[expose] noncomputable def triSingleObs (x : Fin 3) : QuantumObservable (Fin 2) (Fin 2) :=
   observableOfInvolution (triMat x) (star_triMat x) (triMat_sq x)
+
+/-- Pointwise evaluation of `triSingleObs`. -/
+@[simp] theorem triSingleObs_apply (x : Fin 3) (a : Fin 2) :
+    triSingleObs x a =
+      if a = 0 then (1 / 2 : ℂ) • (1 + triMat x) else (1 / 2 : ℂ) • (1 - triMat x) := by rfl
 
 private lemma triMat_transpose (x : Fin 3) : (triMat x).transpose = triMat x := by
   ext i j
@@ -651,13 +664,13 @@ private lemma trace_mix_kron_pauliZObs (a b : Fin 2) :
 
 /-- Question probability distribution for the 4-qubit non-monotonicity counterexample game
 `nonMonoGapGame`. -/
-noncomputable def nonMonoPi : Fin 3 ⊕ Fin 2 → Fin 3 ⊕ Fin 2 → ℝ
+@[expose] noncomputable def nonMonoPi : Fin 3 ⊕ Fin 2 → Fin 3 ⊕ Fin 2 → ℝ
   | .inl x, .inl y => if x = y ∨ y = x + 1 then (19 / 120 : ℝ) else 0
   | .inr _, .inr _ => (1 / 80 : ℝ)
   | _, _ => 0
 
 /-- Winning predicate for the 4-qubit non-monotonicity counterexample game `nonMonoGapGame`. -/
-noncomputable def nonMonoWin :
+@[expose] noncomputable def nonMonoWin :
     Fin 3 ⊕ Fin 2 → Fin 3 ⊕ Fin 2 → Fin 2 × Fin 2 → Fin 2 × Fin 2 → Bool
   | .inl x, .inl y, a, b =>
       if x = y then ((a.1 == a.2) == (b.1 == b.2)) else !((a.1 == a.2) == (b.1 == b.2))
@@ -689,19 +702,19 @@ noncomputable def nonMonoGapGame :
   win := nonMonoWin
 
 /-- Definitional unfolding of `nonMonoGapGame.pi`. -/
-theorem nonMonoGapGame_pi_eq : nonMonoGapGame.pi = nonMonoPi := rfl
+theorem nonMonoGapGame_pi_eq : nonMonoGapGame.pi = nonMonoPi := by rfl
 
 /-- Definitional unfolding of `nonMonoGapGame.win`. -/
-theorem nonMonoGapGame_win_eq : nonMonoGapGame.win = nonMonoWin := rfl
+theorem nonMonoGapGame_win_eq : nonMonoGapGame.win = nonMonoWin := by rfl
 
 /-- Alice's measurement strategy for `nonMonoGapGame` on two qubits `Fin 2 × Fin 2`. -/
-noncomputable def nonMonoAliceProd :
+@[expose] noncomputable def nonMonoAliceProd :
     Fin 3 ⊕ Fin 2 → QuantumObservable (Fin 2 × Fin 2) (Fin 2 × Fin 2)
   | .inl x => kronObservable pauliZObs (triSingleObs x)
   | .inr x => kronObservable (chshOptAlice x) pauliZObs
 
 /-- Bob's measurement strategy for `nonMonoGapGame` on two qubits `Fin 2 × Fin 2`. -/
-noncomputable def nonMonoBobProd :
+@[expose] noncomputable def nonMonoBobProd :
     Fin 3 ⊕ Fin 2 → QuantumObservable (Fin 2 × Fin 2) (Fin 2 × Fin 2)
   | .inl y => kronObservable pauliZObs (triSingleObs y)
   | .inr y => kronObservable (chshOptBob y) pauliZObs
@@ -713,6 +726,7 @@ private lemma nonMono_tri_det_le (f g : Fin 3 → Bool) :
 
 private lemma nonMono_antiChsh_det_le (f g : Fin 2 → Fin 2) :
     (∑ x : Fin 2, ∑ y : Fin 2, if !(chshGame.win x y (f x) (g y)) then (1 : ℕ) else 0) ≤ 3 := by
+  simp only [chshGame_win]
   revert f g; decide
 
 /-- The classical bound of `nonMonoGapGame` equals `199 / 240`. -/
@@ -743,7 +757,7 @@ theorem nonMonoGapGame_classicalBound : classicalBound nonMonoGapGame = 199 / 24
     have hw_inr (x y : Fin 2) :
         (if nonMonoGapGame.win (.inr x) (.inr y) (f (.inr x)) (g (.inr y)) then
           nonMonoGapGame.pi (.inr x) (.inr y) else 0) =
-        if !(chshGame.win x y (f2 x) (g2 y)) then (1 / 80 : ℝ) else 0 := rfl
+        if !(chshGame.win x y (f2 x) (g2 y)) then (1 / 80 : ℝ) else 0 := by rfl
     have hsplit1 : (∑ x : Fin 3, ∑ y : Fin 3,
         if x = y ∨ y = x + 1 then
           (if (if x = y then (f1 x == g1 y) else !(f1 x == g1 y)) then (19 / 120 : ℝ) else 0)
@@ -1242,7 +1256,7 @@ theorem erratum_strictlyIncGap_fourQubit :
 
 end ErratumStrictlyIncGap
 
-/-! ### Erratum 5: Finite-`n` Failures of `η* < η†` (`thm:etastar-less-etadag`) -/
+/-! ### Discrepancy 5: Finite-`n` Failures of `η* < η†` (`main.tex:1187–1199`) -/
 
 section ErratumEtastarLessEtadag
 
@@ -1267,8 +1281,9 @@ private lemma chsh_roundHalfUp_two_lt {η : unitInterval} (hη : (η : ℝ) < et
   have h2pos : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
   have hsq : (η : ℝ) ^ 2 < 1 / Real.sqrt 2 := by
     have hlt := pow_lt_pow_left₀ hη η.2.1 (by norm_num : 2 ≠ 0)
-    have hs : etaStarCHSH ^ 2 = 1 / Real.sqrt 2 :=
-      Real.sq_sqrt (div_nonneg zero_le_one h2pos.le)
+    have hs : etaStarCHSH ^ 2 = 1 / Real.sqrt 2 := by
+      rw [etaStarCHSH_def]
+      exact Real.sq_sqrt (div_nonneg zero_le_one h2pos.le)
     linarith
   have hmul : (Real.sqrt 2 / 2) * (η : ℝ) ^ 2 < 1 / 2 := by
     calc (Real.sqrt 2 / 2) * (η : ℝ) ^ 2
@@ -1285,8 +1300,9 @@ private lemma chsh_roundHalfUp_two_ge {η : unitInterval} (hη : etaStarCHSH ≤
   have h2lt : Real.sqrt 2 < 1.5 := (Real.sqrt_lt' (by norm_num)).mpr (by norm_num)
   have hsq_ge : 1 / Real.sqrt 2 ≤ (η : ℝ) ^ 2 := by
     have hle := pow_le_pow_left₀ etaStarCHSH_pos.le hη 2
-    have hs : etaStarCHSH ^ 2 = 1 / Real.sqrt 2 :=
-      Real.sq_sqrt (div_nonneg zero_le_one h2pos.le)
+    have hs : etaStarCHSH ^ 2 = 1 / Real.sqrt 2 := by
+      rw [etaStarCHSH_def]
+      exact Real.sq_sqrt (div_nonneg zero_le_one h2pos.le)
     linarith
   have hmul : 1 / 2 ≤ (Real.sqrt 2 / 2) * (η : ℝ) ^ 2 := by
     calc (1 / 2 : ℝ) = (Real.sqrt 2 / 2) * (1 / Real.sqrt 2) := by
@@ -1372,7 +1388,7 @@ theorem erratum_etastarLessEtadag :
 
 end ErratumEtastarLessEtadag
 
-/-! ### Erratum 6: Formula and Table 2 Numerical Discrepancies (`main.tex:899, 1102-1103, 1109`) -/
+/-! ### Discrepancy 6: Formula and Table 2 Discrepancies (`main.tex:899, 1102–1109`) -/
 
 section ErratumTablesAndFormulas
 

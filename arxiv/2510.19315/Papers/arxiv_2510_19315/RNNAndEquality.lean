@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pascal Bergsträßer, Ryan Cotterell, Anthony
-   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v1),
+   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v3),
    https://arxiv.org/abs/2510.19315. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ This module formalizes:
 - **Shortest accepted word bounds** for Mathlib `NFA`, `DFA`, and fixed-precision `RealRNN`s.
 - **Lemma 9 (`lem:equality`)**: Construction of a masked UHA layer detecting exact equality of
   dual-rail bit vectors `(b_1, 1 - b_1, ..., b_d, 1 - b_d)` via dot-product attention scores
-  (Appendix A.2 of `arXiv:2510.19315v1`).
+  (Appendix A.2 of `arXiv:2510.19315v3`).
 -/
 
 public section
@@ -41,7 +41,7 @@ private theorem card_fixedPrecisionState (d k : ℕ) :
   simp [Fintype.card_fin, ← pow_mul]
 
 /-- The deterministic finite automaton with `2^(k * d)` states representing a bit-level
-`FixedPrecisionRNN` (Proposition 3 / `prop:rnn-dfa` of `arXiv:2510.19315v1`). -/
+`FixedPrecisionRNN` (Proposition 3 / `prop:rnn-dfa` of `arXiv:2510.19315v3`). -/
 def FixedPrecisionRNN.toDFA {α : Type*} {d k : ℕ} (M : FixedPrecisionRNN α d k) :
     DFA α (Fin d → Fin k → Bool) where
   step := M.step
@@ -323,7 +323,7 @@ theorem sndAffineMap_eval {r : ℕ} (v a : List ℚ) (hv : v.length = r) (ha : a
     omega
 
 /-- Equality-picking attention layer of width `2 * d` from Lemma 9 (`lem:equality`) of
-`arXiv:2510.19315v1`: uses `A = B = id` and outputs the attention vector `a_i`. -/
+`arXiv:2510.19315v3`: uses `A = B = id` and outputs the attention vector `a_i`. -/
 @[expose] def equalityAttentionLayer (d : ℕ) (m : Mask) (τ : TieBreak) : UHALayer where
   inDim := 2 * d
   outDim := 2 * d

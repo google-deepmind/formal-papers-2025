@@ -72,15 +72,15 @@ positive rational bases are deduced from `PaperLib.Real.matveev_linearForm_log` 
   `Papers.arxiv_2507_12906.absLogHeight₁_rat_eq_log_max`,
   `Papers.arxiv_2507_12906.absLogHeight₁_div_int_of_coprime`,
   `Papers.arxiv_2507_12906.absLogHeight₁_div_nat_le`.
-- `main.tex` (Lemma 5, `\label{tm:BMS}`, `\label{ineq:BMS}`, lines 245–254):
+- `main.tex` (Lemma 5, Eq. (7), lines 245–254):
   `Papers.arxiv_2507_12906.bms_abs_mulLinearFormSubOne_ge_exp`,
   `Papers.arxiv_2507_12906.log_abs_rat_three_gt`,
   `Papers.arxiv_2507_12906.matveev_three_const_lt`,
   `Papers.arxiv_2507_12906.matveev_three_const_lt_c2`,
   `Papers.arxiv_2507_12906.matveev_three_const_mul_two_six_lt_c1`.
-- `main.tex` (Lemma 6, `\label{lemma:supporting}`, lines 256–259):
+- `main.tex` (Lemma 6, lines 256–259):
   `Papers.arxiv_2507_12906.lt_two_pow_mul_log_pow_of_div_log_pow_lt`.
-- `main.tex` (Lemma 7, `\label{lemma:reduction}`, `\label{eqn:baker_d}`, lines 267–307):
+- `main.tex` (Lemma 7, Eq. (8), lines 267–307):
   `Papers.arxiv_2507_12906.baker_davenport_part_a`,
   `Papers.arxiv_2507_12906.baker_davenport_part_b`,
   `Papers.arxiv_2507_12906.linear_form_int_eq_zero_of_approx`.

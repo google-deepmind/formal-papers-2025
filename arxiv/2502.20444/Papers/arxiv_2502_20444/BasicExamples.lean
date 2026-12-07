@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luca Cassia, Kiril Hristov, "Constant maps
-   in equivariant topological strings and geometric modeling of fluxes", arXiv:2502.20444 (v1),
-   https://arxiv.org/abs/2502.20444v1, DOI: https://doi.org/10.1088/1751-8121/ae22ac. Original
+   in equivariant topological strings and geometric modeling of fluxes", arXiv:2502.20444 (v4),
+   https://arxiv.org/abs/2502.20444v4, DOI: https://doi.org/10.1088/1751-8121/ae22ac. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 # Basic Toric Examples: Complex Space, Discrete Quotients, Spindle, and Projective Space
 
 Formalizes Section 3 of Luca Cassia and Kiril Hristov, *Constant maps in equivariant topological
-strings and geometric modeling of fluxes* (`arXiv:2502.20444v1`): $\mathbb{C}^n$ and finite
+strings and geometric modeling of fluxes* (`arXiv:2502.20444v4`): $\mathbb{C}^n$ and finite
 quotients $\mathbb{C}^n / \Gamma$ (Section 3.1), the spindle $\mathbb{WP}^1_{a,b}$ (Section 3.2),
 and weighted/standard projective space $\mathbb{P}^k$ (Section 3.3).
 
@@ -56,13 +56,13 @@ and weighted/standard projective space $\mathbb{P}^k$ (Section 3.3).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2502.20444v1`, Section 3, lines 932–1171):
+- `main.tex` (`arXiv:2502.20444v4`, Section 3, lines 932–1171):
   `\label{eq:Cequivol}`,
   `\label{eq:WPk}`.
 
 ## Formalization Notes
 
-- In `main.tex` (`arXiv:2502.20444v1`, Section 3.3, line 1123), the
+- In `main.tex` (`arXiv:2502.20444v4`, Section 3.3, line 1123), the
   first-order expansion of $\mathrm{vol}_{\mathbb{P}^k}(t, \epsilon)$ prints $\sum_{i=1}^{k+1}
   \epsilon_k$ rather than $\sum_{i=1}^{k+1} \epsilon_i$; see
   `tendsto_equivariantVolume_projSpace_firstOrder` and

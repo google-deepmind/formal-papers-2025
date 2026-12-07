@@ -1,5 +1,7 @@
 # Variational Principles Using a Non-Symmetric Non-Triangular Distance (`arXiv:2504.20575v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Variational principles using a non-symmetric non-triangular distance* by Natthaya Boonyam, Parin Chaipunya, and Poom Kumam (`arXiv:2504.20575v1`). All declarations are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2504_20575` and exported via `Papers/arxiv_2504_20575.lean`.
 
 ## Formalization Notes

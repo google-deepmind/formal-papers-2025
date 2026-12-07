@@ -1,14 +1,16 @@
 # Barnsley–Navascués Fractal Operators on Banach Spaces on the Sierpiński Gasket
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of Asheesh Kumar Yadav, Himanshu Kumar, Saurabh
 Verma, and Bilel Selmi, *"Barnsley-Navascués fractal operators on Banach spaces on the Sierpiński
-gasket"*, `arXiv:2508.14436v1` ([https://arxiv.org/abs/2508.14436](https://arxiv.org/abs/2508.14436),
+gasket"*, `arXiv:2508.14436v2` ([https://arxiv.org/abs/2508.14436](https://arxiv.org/abs/2508.14436),
 compiled file `main2.tex`), proved under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-1. **Theorem 3.2(4) inverse operator-norm bounds (`main2.tex`, Subsection 3.1, Theorem 3.2 item (4), line 286 vs. line 386, `arXiv:2508.14436v1`)**:
+1. **Theorem 3.2(4) inverse operator-norm bounds (`main2.tex`, Subsection 3.1, Theorem 3.2 item (4), line 286 vs. line 386, `arXiv:2508.14436v2`)**:
    - **Statement note**: In the displayed inequality of Theorem 3.2(4) (`main2.tex:286`), the factor $2^{N\beta}$ multiplying $\|\alpha\|_\infty + \|\alpha\|_{\mathcal{C}^\beta}$ is omitted:
      $$\frac{1 - (\|\alpha\|_\infty + \|\alpha\|_{\mathcal{C}^\beta})}{1 + (\|\alpha\|_\infty + \|\alpha\|_{\mathcal{C}^\beta})\|T\|} \le \left\|(\mathcal{F}^\alpha_{N,T})^{-1}\right\| \le \frac{1 + (\|\alpha\|_\infty + \|\alpha\|_{\mathcal{C}^\beta})}{1 - (\|\alpha\|_\infty + \|\alpha\|_{\mathcal{C}^\beta})\|T\|},$$
      whereas the proof in `main2.tex:386` applies the Casazza–Christensen perturbation lemma (Lemma 3.1) with $\lambda_1 = 2^{N\beta}(\|\alpha\|_\infty + \|\alpha\|_{\mathcal{C}^\beta})\|T\|$ and $\lambda_2 = 2^{N\beta}(\|\alpha\|_\infty + \|\alpha\|_{\mathcal{C}^\beta})$ to establish the $2^{N\beta}$-scaled bounds:
@@ -18,7 +20,7 @@ compiled file `main2.tex`), proved under standard Lean axioms
      - `Papers.arxiv_2508_14436.exists_opNorm_oscFractalOpEquiv_symm_gt_unscaled` and `Papers.arxiv_2508_14436.not_theorem_3_2_item4_unscaled_bound` (`Papers/arxiv_2508_14436/OscillationFractalOperator.lean`) construct the bounded linear $V_0$-interpolating operator $P_0$ (`oscVertexInterpOp1`) on $\mathcal{C}^1(SG)$ ($\beta = 1 \in (0, \log 3 / \log 2]$) together with constant nowhere-zero scaling $\alpha_w \equiv -c$ ($c > 0$, $2^N(2c)\|P_0\| < 1$) satisfying all standing and local hypotheses of Theorem 3.2(4) for which $\left\|(\mathcal{F}^\alpha_{N,P_0})^{-1}\right\|$ strictly exceeds $\frac{1 + (\|\alpha\|_\infty + \|\alpha\|_{\mathcal{C}^1})}{1 - (\|\alpha\|_\infty + \|\alpha\|_{\mathcal{C}^1})\|P_0\|}$ (alongside the bound-comparison witness `Papers.arxiv_2508_14436.theorem_3_2_item4_bound_comparison`).
      - `Papers.arxiv_2508_14436.le_opNorm_oscFractalOpEquiv_symm`, `Papers.arxiv_2508_14436.opNorm_oscFractalOpEquiv_symm_le`, and `Papers.arxiv_2508_14436.theorem_3_2` (`Papers/arxiv_2508_14436/OscillationFractalOperator.lean`) formalize the sharp $2^{N\beta}$-scaled inverse operator-norm bounds derived in `main2.tex:386`.
 
-2. **Theorem 3.2(7) non-compactness at the upper endpoint $\beta = \frac{\log 3}{\log 2}$ (`main2.tex`, Subsection 3.1, line 198, Theorem 3.2 item (7) at line 290, and proof at line 413, `arXiv:2508.14436v1`)**:
+2. **Theorem 3.2(7) non-compactness at the upper endpoint $\beta = \frac{\log 3}{\log 2}$ (`main2.tex`, Subsection 3.1, line 198, Theorem 3.2 item (7) at line 290, and proof at line 413, `arXiv:2508.14436v2`)**:
    - **Statement note**: Subsection 3.1 (`main2.tex:198`) defines the oscillation Banach space $\mathcal{C}^\beta(SG)$ on the half-open-closed interval $0 < \beta \le \frac{\log 3}{\log 2}$, and Theorem 3.2(7) (`main2.tex:290`) states without further restriction on $\beta$ that $\mathcal{F}^\alpha_{N,T}$ is not a compact operator whenever $(\|\alpha\|_\infty + \|\alpha\|_{\mathcal{C}^\beta})\|T\| < \frac{1}{2^{N\beta}}$, arguing in `main2.tex:413` that $\mathcal{C}^\beta(SG)$ is infinite-dimensional. At the upper endpoint $\beta = \frac{\log 3}{\log 2}$, however, the oscillation weight $2^{n(\log 3 / \log 2 - \beta)}$ equals $1$ for every $n \in \mathbb{N}$, which forces every continuous function $g \in \mathcal{C}^{\log 3 / \log 2}(SG)$ to be constant on $SG$. Consequently $\mathcal{C}^{\log 3 / \log 2}(SG)$ is $1$-dimensional, and every fractal operator $\mathcal{F}^\alpha_{N,T}$ on $\mathcal{C}^{\log 3 / \log 2}(SG)$ is compact.
    - **Lean counterexample and repaired theorem**:
      - `Papers.arxiv_2508_14436.eq_constOscillationSpace_of_log_three_div_log_two`, `Papers.arxiv_2508_14436.oscillationSpaceEndpointLinearIsometryEquiv`, `Papers.arxiv_2508_14436.finiteDimensional_oscillationSpace_log_three_div_log_two`, and `Papers.arxiv_2508_14436.finrank_oscillationSpace_log_three_div_log_two` (`Papers/arxiv_2508_14436/OscillationSpace.lean`) prove that $\mathcal{C}^{\log 3 / \log 2}(SG) \simeq_{\ell i} \mathbb{R}$ consists solely of constant functions and has $\dim_{\mathbb{R}} \mathcal{C}^{\log 3 / \log 2}(SG) = 1$.
@@ -34,7 +36,7 @@ compiled file `main2.tex`), proved under standard Lean axioms
 - **Title**: *Barnsley-Navascués fractal operators on Banach spaces on the Sierpiński gasket*
 - **Author(s)**: Asheesh Kumar Yadav, Himanshu Kumar, Saurabh Verma, Bilel Selmi
 - **Copyright**: Copyright © 2025 Asheesh Kumar Yadav, Himanshu Kumar, Saurabh Verma, Bilel Selmi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.14436 (`arXiv:2508.14436v1`); arXiv math.FA (2025)
+- **Source**: https://arxiv.org/abs/2508.14436 (`arXiv:2508.14436v2`); arXiv math.FA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -42,7 +44,7 @@ compiled file `main2.tex`), proved under standard Lean axioms
 ## Scope
 
 This formalization covers all mathematical definitions, constructions, and theorems in
-Section 2 and Subsections 3.1, 3.2, and 3.4 of `arXiv:2508.14436v1` (`main2.tex`); Subsection 3.3
+Section 2 and Subsections 3.1, 3.2, and 3.4 of `arXiv:2508.14436v2` (`main2.tex`); Subsection 3.3
 (*Graphs of some $\alpha$-fractal function*) presents illustrative plots and Section 4 (*Concluding
 remarks and possible future aspects*) summarizes open directions:
 

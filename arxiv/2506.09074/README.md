@@ -1,20 +1,16 @@
 # Fixed Points of Meir-Keeler and Leader Contractions with Bounded Orbits in $b$-Metric Spaces
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Hassan Khandani, *"Fixed Points of Meir-Keeler and Leader Contractions with bounded orbits in b-Metric Spaces"* (`arXiv:2506.09074`, `math.MG`, 2025).
 
-> **Important mathematical note (refuted key results):** The paper's main fixed-point theorem (**Theorem 2.2** for $b$-metric coefficients $s > 1$), the backward implications of **Remark 2.3**, and **Remark 2.4** (dropping the triangle inequality) do not hold as stated in `Bounded_orbits.tex` (`arXiv:2506.09074`). All sound definitions, hierarchy results, $s = 1$ metric fixed-point results, general $s \ge 1$ asymptotic/uniqueness/convergence-dichotomy/orbit-boundedness results, and Section 3 examples are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and each false key claim is formally refuted under standard Lean axioms; see **Refuted Key Results** and **Formalization Notes** below.
-
-## Refuted Key Results
-
-- **Theorem 2.2 (`\label{thm_leader}`, `Bounded_orbits.tex:214`, `arXiv:2506.09074`)**: Refuted for **every** $b$-metric coefficient $s > 1$ (even for Meir–Keeler contractions with bounded orbits on nonempty, nontrivial complete $b$-metric spaces) by `Papers.arxiv_2506_09074.thm_leader_counterexample_of_one_lt`, `Papers.arxiv_2506_09074.thm_leader_bMetric_two_counterexample`, and the direct universal negation `Papers.arxiv_2506_09074.not_thm_leader` (the $\sup \le \inf$ step at `Bounded_orbits.tex:288`–`297` is also refuted by `Papers.arxiv_2506_09074.sup_le_inf_counterexample`; see **Formalization Notes** §2–§3 below). Standing-hypothesis non-vacuity is verified on nontrivial complete spaces with non-constant contractions for both $s = 1$ and $s = 2$ by `Papers.arxiv_2506_09074.exists_nontrivial_complete_bMetric_fixedPt_s_one` and `Papers.arxiv_2506_09074.exists_nontrivial_complete_bMetric_fixedPt_s_two`.
-- **Remark 2.3 (`Bounded_orbits.tex:322`, `arXiv:2506.09074`)**: The claimed backward implications $(2) \Rightarrow (1)$ and $(3) \Rightarrow (1)$ ("bounded orbit $\Rightarrow$ fixed point") are refuted for general non-expansive maps even in complete metric spaces ($s = 1$) by `Papers.arxiv_2506_09074.not_exists_isFixedPt_of_isNonexpansive_hasBoundedOrbits`, and for non-expansive Leader contractions for every $s > 1$ by `Papers.arxiv_2506_09074.thm_leader_counterexample_of_one_lt` (see **Formalization Notes** §2, §4 below). The sound parts of Remark 2.3—$(1) \Rightarrow (3) \Leftrightarrow (2)$ for non-expansive maps on all $b$-metric spaces ($s \ge 1$), the convergence-or-fixed-point-free dichotomy for non-expansive Leader contractions on all $b$-metric spaces ($s \ge 1$), and $(1) \Leftrightarrow (2) \Leftrightarrow (3)$ for non-expansive Leader contractions on complete metric spaces ($s = 1$)—are formally proved.
-- **Remark 2.4 (`Bounded_orbits.tex:326`, `arXiv:2506.09074`)**: The claim that Theorem 2.2 remains valid when the triangle inequality is replaced by uniqueness of limits and preserved contraction properties is refuted by `Papers.arxiv_2506_09074.remark_no_triangle_counterexample` (see **Formalization Notes** §5 below).
-
-**Downstream scope (`Bounded_orbits.tex`):** No other compiled theorems, propositions, or corollaries in `Bounded_orbits.tex` depend on the refuted $s > 1$ assertion of Theorem 2.2 (`Bounded_orbits.tex:214`) or the refuted $s > 1$ bounded-orbits-to-fixed-point implication of Remark 2.3 (`Bounded_orbits.tex:322`), and no conditional wrappers for those refuted claims are introduced (see `Papers.arxiv_2506_09074.thm_leader_counterexample_of_one_lt` and `Papers.arxiv_2506_09074.not_thm_leader`). Every sound compiled result in `Bounded_orbits.tex` is formally proved.
+> **Important mathematical note:** The paper's main fixed-point theorem (**Theorem 2.2** for $b$-metric coefficients $s > 1$), the backward implications of **Remark 2.3**, and **Remark 2.4** (dropping the triangle inequality) do not hold as stated in `Bounded_orbits.tex` (`arXiv:2506.09074`). All sound definitions, hierarchy results, $s = 1$ metric fixed-point results, general $s \ge 1$ asymptotic/uniqueness/convergence-dichotomy/orbit-boundedness results, and Section 3 examples are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and each false key claim is formally refuted under standard Lean axioms; see **Formalization Notes** below.
 
 ## Formalization Notes
 
 The items below record mathematical discrepancies and domain clarifications in `Bounded_orbits.tex` (`arXiv:2506.09074`) together with the corresponding Lean 4 formalizations and refutations.
+
+**Downstream scope (`Bounded_orbits.tex`):** No other compiled theorems, propositions, or corollaries in `Bounded_orbits.tex` depend on the $s > 1$ assertion of Theorem 2.2 (`Bounded_orbits.tex:214`) or the $s > 1$ bounded-orbits-to-fixed-point implication of Remark 2.3 (`Bounded_orbits.tex:322`), and no conditional wrappers for those claims are introduced (see `Papers.arxiv_2506_09074.thm_leader_counterexample_of_one_lt` and `Papers.arxiv_2506_09074.not_thm_leader`). Every sound compiled result in `Bounded_orbits.tex` is formally proved.
 
 ### 1. Definition 1.1 (`\label{metrics}`, `Bounded_orbits.tex:143`) & Definition 1.6 (`Bounded_orbits.tex:180`): Bounded Subsets and Non-Expansiveness Domain
 
@@ -73,7 +69,7 @@ Building on canonical $b$-metric and contraction-control foundations from `Paper
 - **Title**: *Fixed Points of Meir-Keeler and Leader Contractions with bounded orbits in b-Metric Spaces*
 - **Author(s)**: Hassan Khandani
 - **Copyright**: Copyright © 2025 Hassan Khandani (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.09074 (`arXiv:2506.09074`); arXiv math.MG (2025)
+- **Source**: https://arxiv.org/abs/2506.09074 (`arXiv:2506.09074v1`); arXiv math.MG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and this companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

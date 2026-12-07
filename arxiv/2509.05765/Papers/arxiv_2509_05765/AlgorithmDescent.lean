@@ -46,9 +46,9 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- Proposition 3.1 `\label{prop-descent}` (`Final_version.tex:539-553`).
-- Lemma 3.2 `\label{lemma-bounded}` (`Final_version.tex:563-589`).
-- Proposition 3.2 `\label{prop-dkzero}` (`Final_version.tex:591-611`).
+- Proposition 3.1 (`Final_version.tex:539-553`).
+- Lemma 3.2 (`Final_version.tex:563-589`).
+- Proposition 3.2 (`Final_version.tex:591-611`).
 -/
 
 public section
@@ -635,7 +635,9 @@ theorem exists_gammaMin_pgSSNRun
     · have hz_dom := closure_range_x_subset_effDom hreg hprox hrun hbdd hz
       have hz_sub := nonempty_innerLimitingSubdiff_of_mem_closure_range_x hreg hprox hrun hbdd hz
       obtain ⟨γHat, hγHat, _, _, hball⟩ :=
-        exists_pgMap_singleValued_lipschitz_and_fderiv_fbe hreg hprox hz_dom hz_sub
+        exists_pgMap_singleValued_lipschitz_and_fderiv_fbe hreg hz_dom
+          ((isProxRegularObjective_iff.1 hprox).1 z hz_dom)
+          (isProxRegularObjective_iff.1 hprox).2 hz_sub
       have hlim : Tendsto (fun j : ℕ ↦ lTilde⁻¹ * β ^ j) atTop (𝓝 0) := by
         simpa only [mul_zero] using
           (tendsto_pow_atTop_nhds_zero_of_lt_one hβ0.le hβ1).const_mul lTilde⁻¹
@@ -676,7 +678,7 @@ theorem exists_gammaMin_pgSSNRun
     ⟨hγMin_le_pg.trans (run_step hrun k).2.1.1, (run_step hrun k).2.1.2⟩⟩
 
 /-- Explicit residual-squared descent constant `c₁Bar` from a positive lower bound `γMin` on
-`{γ̃_k}` (`\label{lemma-bounded}(iii)`). -/
+`{γ̃_k}` (Lemma 3.2(iii)). -/
 theorem pgSSNRun_descent_const_of_gammaMin
     (hreg : IsCompositeRegular O f g L L₂) (hprox : IsProxRegularObjective g L)
     (hrun : IsPGSSNRun O f g β α γBar L lTilde τ ϱ ςLow ςHigh σLow σHigh

@@ -1,13 +1,15 @@
-# Formalization of *On the Logical Content of Knowledge Bases* (`arXiv:2503.05355v1`)
+# Formalization of *On the Logical Content of Knowledge Bases* (`arXiv:2503.05355v2`)
 
-This package formalizes the mathematical content of *On the Logical Content of Knowledge Bases* by Alexander V. Gheorghiu (listed as Alexader V. Gheorghiu in arXiv metadata) and Tao Gu (`arXiv:2503.05355v1`) in Lean 4. All definitions, theorems, counterexamples, and repaired statements are proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, reusing `Cslib.Logic.PL` for propositional formulae and natural deduction (`IPL`, `CPL`, `ND`, `ND₁`). Two subtleties in the Section 4 hybrid-system summary (`main.tex:446-450`) are documented with compiling counterexamples and sharp repairs in [Formalization Notes](#formalization-notes).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This package formalizes the mathematical content of *On the Logical Content of Knowledge Bases* by Alexander V. Gheorghiu (listed as Alexader V. Gheorghiu in arXiv metadata) and Tao Gu (`arXiv:2503.05355v2`) in Lean 4. All definitions, theorems, counterexamples, and repaired statements are proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, reusing `Cslib.Logic.PL` for propositional formulae and natural deduction (`IPL`, `CPL`, `ND`, `ND₁`). Two subtleties in the Section 4 hybrid-system summary (`main.tex:446-450`) are documented with compiling counterexamples and sharp repairs in [Formalization Notes](#formalization-notes).
 
 ## Source & Attribution
 
 - **Title**: *On the Logical Content of Knowledge Bases*
 - **Author(s)**: Alexander V. Gheorghiu (listed as Alexader V. Gheorghiu in arXiv metadata), Tao Gu
 - **Copyright**: Copyright © 2025 Alexander V. Gheorghiu, Tao Gu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.05355 (`arXiv:2503.05355v1`)
+- **Source**: https://arxiv.org/abs/2503.05355 (`arXiv:2503.05355v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -55,14 +57,14 @@ All declarations live inside `namespace Papers.arxiv_2503_05355`.
 
 ## Formalization Notes
 
-During formalization of the hybrid-system summary in Section 4 (`main.tex:446-450`, `arXiv:2503.05355v1`), two subtle points arise between the wording in `main.tex:446-450` and the formal definitions of Figure 1 (`main.tex:374-395`) and Section 2 (`main.tex:177-199,246-250`):
+During formalization of the hybrid-system summary in Section 4 (`main.tex:446-450`, `arXiv:2503.05355v2`), two subtle points arise between the wording in `main.tex:446-450` and the formal definitions of Figure 1 (`main.tex:374-395`) and Section 2 (`main.tex:177-199,246-250`):
 
-1. **Extrinsic $0$ vs. intrinsic $\bot$ in the hybrid fragment (`main.tex:446`, `arXiv:2503.05355v1`).**
+1. **Extrinsic $0$ vs. intrinsic $\bot$ in the hybrid fragment (`main.tex:446`, `arXiv:2503.05355v2`).**
    Section 4 (`main.tex:446`) describes the hybrid systems of Stafford et al. as using the connectives $\multimap, \land, \lor$, and $\bot$. Under Figure 1's clause $(\bot)$ (`main.tex:384`, where $\Vdash_{\mathscr{B}} \bot$ never holds), every base $\mathscr{B}$ in any basis closed under adding the zeroth-level rule $\infer{P}{}$ fails to support $P \multimap \bot$, and therefore vacuously supports $(P \multimap \bot) \multimap \bot$ (i.e. $\neg\neg P$). Since $\neg\neg P$ is not classically valid, it is derivable in neither `CPL`, Stafford's Logic, nor General Inquisitive Logic (`InqL`).
    - **Disproof theorem:** `Papers.arxiv_2503_05355.hybridBot_separates_from_cpl_and_inql` (built on `hybridBot_valid_double_neg_atom`, `not_derivable_cpl_double_neg_atom`, and `not_derivable_inql_double_neg_atom`), proved under standard Lean axioms.
    - **Sharp repair:** Interpreting falsum in the hybrid fragment by Figure 1's extrinsic unit $0$ (`ofPropHybridZero`, matching Stafford 2021) restores both Stafford's Logic over $\mathfrak{B}_1$ (`StaffordsLogic`, `ipl_subset_staffordsLogic`, `staffordsLogic_subset_cpl`) and General Inquisitive Logic over $\mathfrak{B}_\omega$ (`hybridZero_basisOmega_valid_iff_inql`, `hybridZero_basisOmega_iff_inql`).
 
-2. **Unrestricted $\mathfrak{B}_2$ vs. $\mathfrak{B}_\omega$ for the generalized Kreisel–Putnam axiom (`main.tex:197-199,248,446-450`, `arXiv:2503.05355v1`).**
+2. **Unrestricted $\mathfrak{B}_2$ vs. $\mathfrak{B}_\omega$ for the generalized Kreisel–Putnam axiom (`main.tex:197-199,248,446-450`, `arXiv:2503.05355v2`).**
    Section 2 (`main.tex:197-199,248`) defines an atomic system as an arbitrary (possibly infinite) set of atomic rules and $\mathfrak{B}_2$ as all atomic systems of level at most $2$ (whose discharged hypotheses are zeroth-level rules by Definition 1, `main.tex:178-192`), while noting at `main.tex:252` that the simulation of $\mathfrak{B}_\omega$ inside $\mathfrak{B}_2$ relies on an indefinite supply of fresh atoms. Over unrestricted $\mathfrak{B}_2$ (which admits infinite atomic systems exhausting all fresh atoms), the generalized Kreisel–Putnam axiom schema
    $$\big(\chi \multimap (\phi \lor \psi)\big) \multimap \big((\chi \multimap \phi) \lor (\chi \multimap \psi)\big) \qquad (\chi \text{ is }\lor\text{-free})$$
    stated at `main.tex:446-450` fails even for the repaired $(\multimap, \land, \lor, 0)$ semantics whenever `Atom` has at least three distinct elements: taking $\mathscr{B}_0 = \{\infer{A}{} \mid A \notin \{x, y, z, p\}\}$ exhausts all fresh atoms, and the meet $\mathscr{B} = \overline{\mathscr{C}_1}^{\mathfrak{B}_2} \cap \overline{\mathscr{C}_2}^{\mathfrak{B}_2}$ of $\mathscr{C}_1 = \mathscr{B}_0 \cup \{x \Rightarrow y\}$ and $\mathscr{C}_2 = \mathscr{B}_0 \cup \{\infer{z}{}\}$ supports $\chi \multimap (\phi \lor \psi)$ while refuting $(\chi \multimap \phi) \lor (\chi \multimap \psi)$ for $\chi = (((x \multimap y) \multimap p) \land (z \multimap p)) \multimap p$ and finite disjunctions $\phi, \psi$ of canonical second-level rule formulae.

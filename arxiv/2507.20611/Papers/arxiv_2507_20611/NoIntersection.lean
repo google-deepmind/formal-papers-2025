@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dominik Leib, Till Heller, Raphael Kühn,
    "Computing an optimal single machine schedule with sequence dependent setup times using
-   shortest path computations", arXiv:2507.20611 (v1), https://arxiv.org/abs/2507.20611v1.
+   shortest path computations", arXiv:2507.20611 (v2), https://arxiv.org/abs/2507.20611v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 # Non-Intersecting Same-Colored Blocks (Lemma 3.3)
 
 Formalization of Lemma 3.3 (`theoretical_results.tex`) from
-Leib, Heller, and Kühn (`arXiv:2507.20611v1`).
+Leib, Heller, and Kühn (`arXiv:2507.20611v2`).
 
 Starting from a schedule whose maximal monochromatic blocks are internally sorted by process
 temperature (Lemma 3.2(b)), any two same-colored blocks `A` and `B` whose temperature intervals

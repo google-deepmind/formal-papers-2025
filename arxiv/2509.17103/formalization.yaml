@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2509.17103"
-  description: "Lean 4 formalization of \"Clarke Differentials and the Envelope Theorem in Dynamic Programming\" (arXiv:2509.17103v1)."
+  description: "Lean 4 formalization of \"Clarke Differentials and the Envelope Theorem in Dynamic Programming\" (arXiv:2509.17103v4)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -22,9 +22,9 @@ sources:
     url: "https://arxiv.org/abs/2509.17103"
     source_category: "arxiv"
     arxiv: "2509.17103"
-    arxiv_version: "v1"
+    arxiv_version: "v4"
     submitted_date: "2025-09-21"
-    updated_date: "2025-09-21"
+    updated_date: "2026-06-30"
     doi: "10.23952/cot.2027.1"
     venue: "Commun. Optim. Theory 2027 (2027) 1"
 

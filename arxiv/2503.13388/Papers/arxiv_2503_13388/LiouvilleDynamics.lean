@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Antonio Falcó, Daniela Falcó--Pomares, and Hermann G. Matthies, "A mathematical model for a
 universal digital quantum computer with an application to the Grover-Rudolph algorithm",
-arXiv:2503.13388 (v1), https://arxiv.org/abs/2503.13388. Original paper copyright (c) 2025 the
+arXiv:2503.13388 (v5), https://arxiv.org/abs/2503.13388. Original paper copyright (c) 2025 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors
@@ -26,7 +26,7 @@ import TauCeti.Analysis.Matrix.UnitaryGroup.Connected
 Formalization of Section 3.2 (`\label{ch:dynamic}`, lines 776--853) and Appendix A
 (`\label{Appendix_1}`, lines 1763--1829) of Antonio Falcó, Daniela Falcó--Pomares, and Hermann G.
 Matthies, *"A mathematical model for a universal digital quantum computer with an application to
-the Grover-Rudolph algorithm"* (`arXiv:2503.13388v1`).
+the Grover-Rudolph algorithm"* (`arXiv:2503.13388v5`).
 
 All results in this module are proved under standard Lean axioms.
 
@@ -51,7 +51,7 @@ All results in this module are proved under standard Lean axioms.
 
 ## Source correspondence
 
-`article_v5.tex` (`arXiv:2503.13388v1`):
+`article_v5.tex` (`arXiv:2503.13388v5`):
 - Appendix A (`\label{Appendix_1}`, Proposition `\label{bounded}`, lines 1767--1800):
   `commutatorLin`, `commutatorCLM`, `commutatorCLM_isBoundedLinearMap`,
   `hsInner_commutatorCLM_left`, `commutatorHilbertLin_isSymmetric`,

@@ -727,7 +727,7 @@ theorem randomWalk_witness :
     let init : RandomWalkState 2 2 3 :=
       ⟨⟨11, example223.signNormalize⟩, ⟨11, example223.signNormalize⟩⟩
     let step : RandomWalkStepChoice :=
-      ⟨⟨.U, 1, 7⟩, ⟨false, 0, 1⟩, true, false, ⟨0, 1⟩, false, ⟨false, 0, 1⟩⟩
+      ⟨⟨.U, 1, 7⟩, ⟨false, .U, 0, 1⟩, true, false, ⟨.UV, 0, 1⟩, false, ⟨false, .U, 0, 1⟩⟩
     let res := randomWalk init [step]
     res.current.2.SatisfiesBrent ∧ res.current.2.IsTernary ∧
       res.current.2.IsSignNormalized ∧ res.best.1 ≤ 11 := by
@@ -736,9 +736,26 @@ theorem randomWalk_witness :
   have hN := Scheme.signNormalize_isSignNormalized example223
   have h := randomWalk_sound
     ⟨⟨11, example223.signNormalize⟩, ⟨11, example223.signNormalize⟩⟩
-    [⟨⟨.U, 1, 7⟩, ⟨false, 0, 1⟩, true, false, ⟨0, 1⟩, false, ⟨false, 0, 1⟩⟩]
+    [⟨⟨.U, 1, 7⟩, ⟨false, .U, 0, 1⟩, true, false, ⟨.UV, 0, 1⟩, false, ⟨false, .U, 0, 1⟩⟩]
     hB hT hN hB hT hN
   exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.2.2.2⟩
+
+/-- Non-degenerate execution witness for dual-direction flip (`FlipAxis.U'`) on `example223`:
+since `U 1 = U 7` and `W 1 + W 7`, `V 7 - V 1` remain ternary, `tryTernaryFlip` succeeds along
+`.U'`. -/
+theorem randomWalk_flipU'_witness :
+    ∃ D' : Scheme.DynScheme ℤ (Fin 2) (Fin 2) (Fin 3),
+      tryTernaryFlip ⟨11, example223.signNormalize⟩ ⟨.U', 1, 7⟩ = some D' ∧
+      D'.2.SatisfiesBrent ∧ D'.2.IsTernary ∧ D'.2.IsSignNormalized := by
+  have htry : (tryTernaryFlip ⟨11, example223.signNormalize⟩ ⟨.U', 1, 7⟩).isSome = true := by
+    decide
+  cases h : tryTernaryFlip ⟨11, example223.signNormalize⟩ ⟨.U', 1, 7⟩ with
+  | none => simp [h] at htry
+  | some D' =>
+    have hB := (Scheme.signNormalize_satisfiesBrent_iff example223).mpr example223_satisfiesBrent
+    have hT := (Scheme.signNormalize_isTernary_iff example223).mpr example223_isTernary
+    have hsound := tryTernaryFlip_sound h hB hT
+    exact ⟨D', rfl, hsound.1, hsound.2.1, hsound.2.2⟩
 
 /-- Non-degenerate execution witness for Algorithm 2 (`Resize`, `main.tex:396–425`) merging
 `exampleSignNorm` `(2, 2, 2 : 7)` with `standard 2 2 1` `(2, 2, 1 : 4)` to obtain a valid ternary
@@ -760,6 +777,23 @@ theorem resize_witness :
     ⟨false, 0, false, .double⟩
     exampleSignNorm_satisfiesBrent exampleSignNorm_isTernary hpool
   exact ⟨rfl, rfl, rfl, rfl, hsound.1, hsound.2.1, hsound.2.2⟩
+
+/-- Non-degenerate witness for `applyResizeOp .project` (`main.tex:301`): projecting out the third
+column (`col = 2`) of `example223.signNormalize` `(2, 2, 3 : 11)` excludes that dimension and
+prunes all four resulting zero rank-one summands, reducing rank from `11` to `7`. -/
+theorem resizeProject_prunes_zeros_witness :
+    let start : AnyScheme := ⟨2, 2, 3, 11, example223.signNormalize⟩
+    let res := applyResizeOp [] start (.project 2)
+    res.m = 2 ∧ res.n = 2 ∧ res.p = 2 ∧ res.r = 7 ∧
+      res.scheme.SatisfiesBrent ∧ res.scheme.IsTernary ∧ res.scheme.IsSignNormalized := by
+  have hB := (Scheme.signNormalize_satisfiesBrent_iff example223).mpr example223_satisfiesBrent
+  have hT := (Scheme.signNormalize_isTernary_iff example223).mpr example223_isTernary
+  have hN := Scheme.signNormalize_isSignNormalized example223
+  have hsound := applyResizeOp_sound (bestPool := [])
+    (S₁ := ⟨2, 2, 3, 11, example223.signNormalize⟩) (.project 2) hB hT hN (by simp)
+  have hr : (applyResizeOp [] ⟨2, 2, 3, 11, example223.signNormalize⟩ (.project 2)).r = 7 := by
+    decide
+  exact ⟨rfl, rfl, rfl, hr, hsound.1, hsound.2.1, hsound.2.2⟩
 
 end NonVacuityWitnesses
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Hartman, Vidhata Jayaraman, Moulik
    Choraria, Akhil Bhimaraju, Lav R. Varshney, "Skip-It? Theoretical Conditions for Layer
-   Skipping in Vision-Language Models", arXiv:2509.25584 (v1), https://arxiv.org/abs/2509.25584.
+   Skipping in Vision-Language Models", arXiv:2509.25584 (v2), https://arxiv.org/abs/2509.25584.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Algebra.Field.GeomSum
 
 Formalization of the Late Entry and Early Exit error bounds from Hartman, Jayaraman, Choraria,
 Bhimaraju, and Varshney, "Skip-It? Theoretical Conditions for Layer Skipping in Vision-Language
-Models" (`arXiv:2509.25584v1`).
+Models" (`arXiv:2509.25584v2`).
 
 ## Main declarations
 
@@ -39,9 +39,9 @@ Models" (`arXiv:2509.25584v1`).
 
 ## Source correspondence
 
-- Theorem 6 (`example_paper.tex:856–870`) in `arXiv:2509.25584v1`: `lateEntry_error_le_sum`,
+- Theorem 6 (`example_paper.tex:856–870`) in `arXiv:2509.25584v2`: `lateEntry_error_le_sum`,
   `lateEntry_error_le_of_one`, `lateEntry_error_le_of_ne_one`
-- Lemma 5 (`example_paper.tex:899–904`) in `arXiv:2509.25584v1`: `earlyExit_error_le_sum`,
+- Lemma 5 (`example_paper.tex:899–904`) in `arXiv:2509.25584v2`: `earlyExit_error_le_sum`,
   `earlyExit_error_le_of_one`, `earlyExit_error_le_of_ne_one`
 
 ## Formalization notes

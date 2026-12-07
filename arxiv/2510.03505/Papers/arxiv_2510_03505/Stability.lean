@@ -64,11 +64,11 @@ open channel segment `I = (a₁, a₂)` with `a₁ < a₂`, we establish:
 ## Source correspondence
 
 * `Inverse_p_SW.tex`, `arXiv:2510.03505v1`:
-  - `\label{Ms}` (L444–446), `\label{exactsystem}` (L448–453), `\label{errorsystem}` (L454–459):
+  - Equation (26) (L444–446), Equation (27) (L448–453), Equation (28) (L454–459):
     `stabilityMeasurement`, `IsSobolevInverseSolution`,
     `upstreamTrace_phi_of_isSobolevInverseSolution`,
     `exists_w1p_isSobolevInverseSolution_of_contDiffOn`.
-  - `\label{C11}` (L473–475), `\label{E}` (L477–482), `\label{stabilitycanst}` (L484–491):
+  - Equation (30) (L473–475), Equation (31) (L477–482), Equation (32) (L484–491):
     `stabilityConstC1`, `stabilityConstC2`, `stabilityConstC3`, `stabilityConstC4`,
     `stabilityAmplificationPaper`, `stabilityAmplification`, `stabilityAmplification_eq_paper`,
     `stabilityErrorTerm`.

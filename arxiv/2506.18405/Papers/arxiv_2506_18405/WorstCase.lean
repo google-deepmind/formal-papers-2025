@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: V. Arvind Rameshwar, Anshoo Tandon,
-   "$(\ell,δ)$-Diversity: Linkage-Robustness via a Composition Theorem", arXiv:2506.18405 (v1),
+   "$(\ell,δ)$-Diversity: Linkage-Robustness via a Composition Theorem", arXiv:2506.18405 (v2),
    https://arxiv.org/abs/2506.18405. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Order.Lattice.Nat
 This module formalizes worst-case degradation of deterministic $\ell$-diversity upon linking $t$
 generalized $N$-record datasets sharing a common user record over any user universe `U` admitting
 `Fin N ↪ U`, in both `(u₀, q₀, s₀)`-anchored and target-`q₀` forms, together with the explicit
-Hamming-weight reduction and hospital microdata benchmarks in `arXiv:2506.18405v1`.
+Hamming-weight reduction and hospital microdata benchmarks in `arXiv:2506.18405v2`.
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ Hamming-weight reduction and hospital microdata benchmarks in `arXiv:2506.18405v
 
 * `prelim.tex` (`sec:problem`), `worst-case.tex` (`sec:worst-case`, `eq:l-div-worst`,
   `prop:l-div-worst`, `eq:l-div-worst-reduce`, `lem:l-div-worst`, `eq:x`, `cor:l-div-worst`),
-  and `main-anon.tex` (`tab:anon`, `tab:linkage`) in `arXiv:2506.18405v1`.
+  and `main-anon.tex` (`tab:anon`, `tab:linkage`) in `arXiv:2506.18405v2`.
 -/
 
 public section

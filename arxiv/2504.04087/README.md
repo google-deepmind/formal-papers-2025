@@ -1,5 +1,7 @@
 # Dynamic and Programmatic Analysis of Fibonacci Word Density (`arXiv:2504.04087`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of Duaa Abdullah and Jasem Hamoud, *Dynamic and Programmatic Analysis of Fibonacci Word Density* (`arXiv:2504.04087`, dated `2025-04-09`).
 
 ## Formalization Notes
@@ -141,7 +143,7 @@ The notes below record statement, numerical, proof-step, and citation discrepanc
 * **Title**: Dynamic and Programmatic Analysis of Fibonacci Word Density
 * **Authors**: Duaa Abdullah and Jasem Hamoud (The Moscow Institute of Physics and Technology)
 * **Copyright**: Copyright © 2025 Duaa Abdullah and Jasem Hamoud (retained under the Creative Commons Attribution 4.0 International license)
-* **Source**: <https://arxiv.org/abs/2504.04087> (`arXiv:2504.04087`, dated `2025-04-09`, `math.CO`; local source TeX at `main.tex`)
+* **Source**: <https://arxiv.org/abs/2504.04087> (`arXiv:2504.04087v2`, dated `2025-04-09`, `math.CO`; local source TeX at `main.tex`)
 * **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — <https://creativecommons.org/licenses/by/4.0/> (legalcode: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 * **Disclaimer of Warranties**: Both the source preprint and this adapted formalization are provided "as is", without warranties of any kind (see Section 5 of CC BY 4.0 at <https://creativecommons.org/licenses/by/4.0/legalcode>).
 * **Modifications / Adaptation Notice**: This Lean 4 formalization ([`Papers/arxiv-2504.04087.lean`](Papers/arxiv_2504_04087/), [`Prelims.lean`](Papers/arxiv_2504_04087/Prelims.lean), [`FibonacciWordDensity.lean`](Papers/arxiv_2504_04087/FibonacciWordDensity.lean), [`AsymptoticsAndCatalan.lean`](Papers/arxiv_2504_04087/AsymptoticsAndCatalan.lean), `README.md`) is an AI-generated formalization adapted from the source preprint by translating and proving its mathematical definitions, theorems, and examples in Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.

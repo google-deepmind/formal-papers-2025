@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Francesco Camellini, Wissam Ghantous,
    Andrea M. Lanocita, Layna E. Mangiapanello, Steven J. Miller, Garrett Tresch, Elif Z.
    Yildirim, "On a Roll Again: Analysis of a Dice Removal Game", arXiv:2512.12262,
-   https://arxiv.org/abs/2512.12262v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2512.12262v3. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ import Mathlib.Topology.UniformSpace.UniformConvergenceTopology
 # Series Identities, Exponential Generating Functions, and Moment Equivalency
 
 This module formalizes in Lean with standard axioms the analytic and combinatorial machinery from
-Appendices A and B of *On a Roll Again: Analysis of a Dice Removal Game* (`arXiv:2512.12262v1`),
+Appendices A and B of *On a Roll Again: Analysis of a Dice Removal Game* (`arXiv:2512.12262v3`),
 together with the closed-form moment definitions, uniqueness of the Markovian recurrences, and
 algebraic moment and variance lower bounds used across the game analysis.
 
@@ -104,7 +104,7 @@ Specifically, we establish:
 
 ## Formalization Notes
 
-* In Appendix B, Lemma B.2 (`\label{lemma:CH}`, `arXiv:2512.12262v1`), the statement asserts that
+* In Appendix B, Lemma B.2 (`\label{lemma:CH}`, `arXiv:2512.12262v3`), the statement asserts that
   if $\lim_{n \to \infty} \sqrt[n]{|a_n|} = 0$, then the power series $\sum_{n=0}^\infty a_n z^n$
   converges uniformly for all $z \in \mathbb{R}$ (i.e. globally on $\mathbb{R}$). On the whole real
   line $\mathbb{R}$, uniform convergence of the partial sums $\sum_{n < N} a_n z^n$ holds only when
@@ -200,7 +200,7 @@ theorem tsum_succ_sq_mul_rpow_of_abs_rpow_lt_one {a b : ℝ} (ha : 0 ≤ a) (hab
 
 /-- Concrete counterexample at $x = 1 / 2$ to the intermediate typographical display
 $\sum_{i=0}^\infty i^2 x^i = x (1 + x) / (1 - x)^2$ in Appendix A, proof of Lemma A.1
-(line 806 of `onARollAgain-LongVersion.tex`, `arXiv:2512.12262v1`): $|1/2| < 1$ and the true
+(line 806 of `onARollAgain-LongVersion.tex`, `arXiv:2512.12262v3`): $|1/2| < 1$ and the true
 series sum is $6$, whereas the printed denominator $(1 - x)^2$ evaluates to $3$. -/
 theorem lemma_series_display_typo_counterexample :
     |(1 / 2 : ℝ)| < 1 ∧

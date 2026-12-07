@@ -1,5 +1,7 @@
 # Explicit zero-free regions for automorphic $L$-functions (`arXiv:2509.20873v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of all compiled definitions, intermediate lemmas, propositions, and main theorems of Steven Creech, Alia Hamieh, Simran Khunger, Kaneenika Sinha, Jakob Streipel, and Kin Ming Tsang, *Explicit zero-free regions for automorphic $L$-functions* (`arXiv:2509.20873v1`, source file `ZFR-MF-Sept2025.tex`), placed strictly inside `namespace Papers.arxiv_2509_20873`.
 
 ## Formalization Notes
@@ -8,11 +10,11 @@ The notes below record three mathematical discrepancies encountered while formal
 
 ### 1. Lemma 5.2 (`t = 0`) and Theorem 1.1 at Simple Real Zeros
 
-- **Source location**: `ZFR-MF-Sept2025.tex`, Lemma 5.2 (`\label{lem: j_f(sigma,t) bound}`, lines 875–910, proof at Eq. `\label{eqn:sum-zeros-jf(sigma,0)}` lines 977–981) and Theorem 1.1 (`\label{main-thm}`, lines 186–196).
-- **Observation**: At `t = 0`, Eq. `(eqn:sum-zeros-jf(sigma,0))` estimates the zero sum by dropping both $\rho_0$ and $\overline{\rho_0}$:
+- **Source location**: `ZFR-MF-Sept2025.tex`, Lemma 5.2 (lines 875–910, proof at Eq. (27), lines 977–981) and Theorem 1.1 (lines 186–196).
+- **Observation**: At `t = 0`, Eq. (27) estimates the zero sum by dropping both $\rho_0$ and $\overline{\rho_0}$:
   $$-\mathrm{Re}\!\left(\sum_\rho \frac{1}{\sigma - \rho} - \frac{1}{\sqrt{5}}\sum_\rho \frac{1}{\sigma_1 - \rho}\right) \le -\left(F(\sigma, \rho_0) - \frac{1}{\sqrt{5}}F(\sigma_1, \rho_0) + F(\sigma, \overline{\rho_0}) - \frac{1}{\sqrt{5}}F(\sigma_1, \overline{\rho_0})\right).$$
   This requires $\rho_0 \neq \overline{\rho_0}$ (that is, $\mathrm{Im}(\rho_0) \neq 0$) or a real zero of multiplicity $\ge 2$, because a simple real zero $\rho_0 = \overline{\rho_0} \in (1/2, 1)$ enters the sum only once with weight $1$. In the quadratic polynomial $u^2 j_0(\sigma, 0) + 2u j_f(\sigma, 0) + j_{f,2}(\sigma, 0)$ (Section 7), replacing $-2/(\sigma - \beta_0)$ by $-1/(\sigma - \beta_0)$ leaves zero weight $2u \le u^2 + 1$ (total pole weight), so no choice of $u$ can eliminate a simple real zero by the quadratic argument alone; more generally, any Stechkin differencing with a nonnegative symmetric-power polynomial at `t = 0` cannot prove `16.7053` at simple real zeros.
-- **Witness**: In [AuxBoundsOdd.lean](Papers/arxiv_2509_20873/AuxBoundsOdd.lean), `simpleRealZeroLData` constructs a concrete entire, self-dual, growth-order $\le 1$ `TauCeti.LFunctions.AnalyticLFunctionData` record whose completed function `(s - 3 / 4) * (s - 1 / 4)` has a simple real zero at $\rho_0 = 3/4 \in (1/2, 1)$ (`simpleRealZeroLData_props`, `simpleRealZeroLData_completedZeroMult_three_fourths`), and `simpleRealZeroLData_stechkin_pair_step_false` proves under standard Lean axioms that the claimed `-2 / (\sigma - \beta_0) + 1.2` upper bound fails at $\sigma = 1.1$. **Scope note**: this witness refutes *only* the abstract conjugate-pair zero-sum proof step Eq. `(eqn:sum-zeros-jf(sigma,0))` on general self-dual order-$\le 1$ `AnalyticLFunctionData`; it does **not** disprove Lemma 5.2 or Theorem 1.1 on `HeckeRing.GL2.Newform N k` (where `16.7053` at simple real zeros is an unproved gap in the preprint's proof and is expected to hold under GRH).
+- **Witness**: In [AuxBoundsOdd.lean](Papers/arxiv_2509_20873/AuxBoundsOdd.lean), `simpleRealZeroLData` constructs a concrete entire, self-dual, growth-order $\le 1$ `TauCeti.LFunctions.AnalyticLFunctionData` record whose completed function `(s - 3 / 4) * (s - 1 / 4)` has a simple real zero at $\rho_0 = 3/4 \in (1/2, 1)$ (`simpleRealZeroLData_props`, `simpleRealZeroLData_completedZeroMult_three_fourths`), and `simpleRealZeroLData_stechkin_pair_step_false` proves under standard Lean axioms that the claimed `-2 / (\sigma - \beta_0) + 1.2` upper bound fails at $\sigma = 1.1$. **Scope note**: this witness refutes *only* the abstract conjugate-pair zero-sum proof step Eq. (27) on general self-dual order-$\le 1$ `AnalyticLFunctionData`; it does **not** disprove Lemma 5.2 or Theorem 1.1 on `HeckeRing.GL2.Newform N k` (where `16.7053` at simple real zeros is an unproved gap in the preprint's proof and is expected to hold under GRH).
 - **Formalization & Repair**:
   1. `stechkinDiff_one_zero_bound` ([AuxBoundsOdd.lean](Papers/arxiv_2509_20873/AuxBoundsOdd.lean)) and `main_thm_of_im_ne_zero_or_mult_two` ([ZeroFreeSmallT.lean](Papers/arxiv_2509_20873/ZeroFreeSmallT.lean)) formalize the paper's exact `16.7053` / `16.9309` piecewise bound with the explicit condition `t ≠ 0 ∨ 2 ≤ (f.symmPowerLData 1).completedZeroMult (β + i t)`.
   2. To cover simple real zeros unconditionally without invoking Hoffstein–Ramakrishnan (1995) as an extra pillar, `zero_free_real_zero_unconditional` ([ZeroFreeSmallT.lean](Papers/arxiv_2509_20873/ZeroFreeSmallT.lean)) specializes the paper's own Section 4 quartic inequality directly at `t = 0` (`r_real = 0.08258`), yielding the explicit bound $\beta < 1 - \frac{1}{69.32 \log(k N)}$ on every zero $\beta \in (1/2, 1)$ at `t = 0` (already a $>6\times$ improvement over the prior published bound `445.994` of Hoey et al. 2023). `main_thm_unconditional` and `nonvanishing_region_unconditional` combine both regimes cleanly across all $s \in \mathbb{C}$.
@@ -48,7 +50,7 @@ All objects are formalized on canonical shared carriers (`HeckeRing.GL2.Newform 
   - Bad-prime Atkin–Lehner unitary eigenvalue identities and `symmPowerLogDerivCoeff` reality (`Defs.lean`).
   - Section 3 Stechkin and McCurley differencing inequalities, Taylor exponential enclosure bounds on logarithms/square roots/$\kappa$, `AnalyticLFunctionData` zero-sum symmetrization/isolation (`StechkinLemmas.lean`).
   - Explicit Stechkin-difference upper bounds for the shifted half-digamma terms (`HalfDigammaBounds.lean`) and Riemann zeta function (`ZetaStechkinBounds.lean`), proving McCurley's Lemmas 3 and 7 from first principles without external axioms.
-  - Lemma 5.1 (`stechkinDiff_zero_bound`), Lemma 5.2 (`stechkinDiff_one_ge_bound`, `stechkinDiff_one_lt_bound`, `stechkinDiff_one_zero_bound`), and the explicit self-dual entire order-`≤ 1` `AnalyticLFunctionData` counterexample `simpleRealZeroLData_stechkin_pair_step_false` showing that the abstract `t = 0` conjugate-pair step Eq. `(eqn:sum-zeros-jf(sigma,0))` requires non-realness or multiplicity `≥ 2`.
+  - Lemma 5.1 (`stechkinDiff_zero_bound`), Lemma 5.2 (`stechkinDiff_one_ge_bound`, `stechkinDiff_one_lt_bound`, `stechkinDiff_one_zero_bound`), and the explicit self-dual entire order-`≤ 1` `AnalyticLFunctionData` counterexample `simpleRealZeroLData_stechkin_pair_step_false` showing that the abstract `t = 0` conjugate-pair step Eq. (27) requires non-realness or multiplicity `≥ 2`.
 - **Main Theorem 1.1 & Simple Real Zeros**:
   - `main_thm_of_im_ne_zero_or_mult_two` (and `main_thm_of_im_ne_zero_or_mult_two_modularForm`, `nonvanishing_region_of_im_ne_zero_or_mult_two`) formalizes the exact `16.7053` / `16.9309` piecewise bound under the condition `t ≠ 0 ∨ 2 ≤ (f.symmPowerLData 1).completedZeroMult (β + i t)`.
   - `main_thm_unconditional` (and `main_thm_unconditional_modularForm`, `nonvanishing_region_unconditional`) removes that hypothesis completely by proving the unconditional bound `69.32` at simple real zeros (`zero_free_real_zero_unconditional`) via the Section 4 quartic inequality at `t = 0`.
@@ -82,19 +84,19 @@ Auditing all declarations under `Papers.arxiv_2509_20873` via `lake exe axioms -
 
 | Compiled TeX Item (`ZFR-MF-Sept2025.tex`) | Lean Declaration(s) |
 |:--- |:--- |
-| Theorem 1.1 (`\label{main-thm}`, L186–196) & Abstract (L82) | `main_thm_of_im_ne_zero_or_mult_two`, `main_thm_of_im_ne_zero_or_mult_two_modularForm`, `main_thm_unconditional`, `main_thm_unconditional_modularForm`, `nonvanishing_region_unconditional`, `nonvanishing_region_of_im_ne_zero_or_mult_two` |
-| Lemma 2.1 (`\label{L_q-log-der,log-der-L_q}`, L420–425) | `neg_logDeriv_auxLFunction_eq_LSeries`, `stechkinDiff_eq_tsum` |
-| Lemma 3.1 (`\label{lem:Stechkin}`, L538–550) | `stechkin_lemma_a`, `stechkin_lemma_b` |
-| Lemma 3.2 (`\label{lem:eq22mccurley}`, L556–562) | `mccurley_eq22_lemma` |
-| Lemma 3.3 (`\label{prop:stechkin with 3t}`, L579–585) | `stechkin_three_t_lemma` |
-| Lemma 3.4 & Cor. 3.5 (`\label{lem:genLem1&2MC}`, `\label{cor: Gamma Bound with M and C Functions}`, L610–736) | `digamma_stechkin_diff_bound`, `digamma_stechkin_diff_le_main_add_const` |
-| Proposition 4.1 (`\label{prop:positivity}`, L753–761) | `quartic_positivity` |
-| Lemma 5.1 (`\label{lem: j_f0(sigma,0) bound}`, L829–842) | `stechkinDiff_zero_bound` |
-| Lemma 5.2 (`\label{lem: j_f(sigma,t) bound}`, L875–910) | `stechkinDiff_one_ge_bound`, `stechkinDiff_one_lt_bound`, `stechkinDiff_one_zero_bound` |
-| Lemma 5.3 & Remark 5.4 (`\label{lem: j_f2(sigma,mt) bound}`, `\label{eqn:jf2mt-bound-error-sigma-phi}`, L996–1105) | `stechkinDiff_two_zero_bound`, `stechkinDiff_two_two_lt_bound`, `stechkinDiff_two_two_ge_bound`, `stechkinDiff_two_zero_phi_bound` |
-| Lemma 5.5 (`\label{lem: j_f3(sigma,t) bound}`, L1108–1136) | `stechkinDiff_three_ge_bound`, `stechkinDiff_three_lt_bound` |
-| Lemma 5.6 (`\label{lem: j_f3(sigma,3t) bound}`, L1179–1204) | `stechkinDiff_three_three_mul_ge_bound`, `stechkinDiff_three_three_mul_lt_bound` |
-| Lemma 5.7 (`\label{lem: j_f4(sigma,mt) bound}`, L1229–1270) | `stechkinDiff_four_zero_bound`, `stechkinDiff_four_two_lt_bound`, `stechkinDiff_four_two_ge_bound`, `stechkinDiff_four_four_lt_bound`, `stechkinDiff_four_four_ge_bound` |
-| Section 6 (`\label{sec: ZFR for t large}`, L1374–1469) | `ramifiedCombined_le`, `zero_free_large_t_lt`, `zero_free_large_t` |
-| Lemma 7.1 (`\label{lem:positivity-t-too-small}`, L1486–1491) | `quadratic_positivity`, `quadratic_positivity_weighted` |
-| Section 7 (`\label{sec: ZFR for t small}`, L1480–1609) | `zero_free_very_small_t_lt`, `zero_free_very_small_t`, `zero_free_intermed_t_lt`, `zero_free_intermed_t`, `zero_free_real_zero_unconditional_lt`, `zero_free_real_zero_unconditional` |
+| Theorem 1.1 (L186–196) & Abstract (L82) | `main_thm_of_im_ne_zero_or_mult_two`, `main_thm_of_im_ne_zero_or_mult_two_modularForm`, `main_thm_unconditional`, `main_thm_unconditional_modularForm`, `nonvanishing_region_unconditional`, `nonvanishing_region_of_im_ne_zero_or_mult_two` |
+| Lemma 2.1 (L420–425) | `neg_logDeriv_auxLFunction_eq_LSeries`, `stechkinDiff_eq_tsum` |
+| Lemma 3.1 (L538–550) | `stechkin_lemma_a`, `stechkin_lemma_b` |
+| Lemma 3.2 (L556–562) | `mccurley_eq22_lemma` |
+| Lemma 3.3 (L579–585) | `stechkin_three_t_lemma` |
+| Lemma 3.4 & Corollary 3.5 (L610–736) | `digamma_stechkin_diff_bound`, `digamma_stechkin_diff_le_main_add_const` |
+| Proposition 4.1 (L753–761) | `quartic_positivity` |
+| Lemma 5.1 (L829–842) | `stechkinDiff_zero_bound` |
+| Lemma 5.2 (L875–910) | `stechkinDiff_one_ge_bound`, `stechkinDiff_one_lt_bound`, `stechkinDiff_one_zero_bound` |
+| Lemma 5.3 & Remark 5.4 (L996–1105) | `stechkinDiff_two_zero_bound`, `stechkinDiff_two_two_lt_bound`, `stechkinDiff_two_two_ge_bound`, `stechkinDiff_two_zero_phi_bound` |
+| Lemma 5.5 (L1108–1136) | `stechkinDiff_three_ge_bound`, `stechkinDiff_three_lt_bound` |
+| Lemma 5.6 (L1179–1204) | `stechkinDiff_three_three_mul_ge_bound`, `stechkinDiff_three_three_mul_lt_bound` |
+| Lemma 5.7 (L1229–1270) | `stechkinDiff_four_zero_bound`, `stechkinDiff_four_two_lt_bound`, `stechkinDiff_four_two_ge_bound`, `stechkinDiff_four_four_lt_bound`, `stechkinDiff_four_four_ge_bound` |
+| Section 6 (L1374–1469) | `ramifiedCombined_le`, `zero_free_large_t_lt`, `zero_free_large_t` |
+| Lemma 7.1 (L1486–1491) | `quadratic_positivity`, `quadratic_positivity_weighted` |
+| Section 7 (L1480–1609) | `zero_free_very_small_t_lt`, `zero_free_very_small_t`, `zero_free_intermed_t_lt`, `zero_free_intermed_t`, `zero_free_real_zero_unconditional_lt`, `zero_free_real_zero_unconditional` |

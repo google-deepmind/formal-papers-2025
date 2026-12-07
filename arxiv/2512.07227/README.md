@@ -1,12 +1,14 @@
 # Formalization of `arXiv:2512.07227`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Disjointly almost trivial unbounded functionals** by Konstantin Storozhuk.
 
 ## Source & Attribution
 
 - **Title**: Disjointly almost trivial unbounded functionals
 - **Author**: Konstantin Storozhuk
-- **Source**: [arXiv:2512.07227](https://arxiv.org/abs/2512.07227) (`arXiv:2512.07227`, dated `2025-12-08`, `main.tex`, as recorded in `SOURCE_LICENSE.txt`)
+- **Source**: [arXiv:2512.07227v1](https://arxiv.org/abs/2512.07227) (`arXiv:2512.07227`, dated `2025-12-08`, `main.tex`, as recorded in `SOURCE_LICENSE.txt`)
 - **Copyright**: Copyright © 2025 Konstantin Storozhuk (retained under the source license)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [License Deed](https://creativecommons.org/licenses/by/4.0/) | [Legal Code](https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: In accordance with Section 5 of the CC BY 4.0 legal code, the source work and this adapted formalization are provided as-is without warranties of any kind.

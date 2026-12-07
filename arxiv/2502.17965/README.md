@@ -1,14 +1,16 @@
 # On Derivations and Semiprime Ideal of Rings
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (under standard Lean axioms `propext`, `Classical.choice`, and
 `Quot.sound` only) of every definition, lemma, theorem, and corollary of Gurninder Singh Sandhu
-and Nadeem Ur Rehman, *"On derivations and semiprime ideal of rings"*, `arXiv:2502.17965v2`
+and Nadeem Ur Rehman, *"On derivations and semiprime ideal of rings"*, `arXiv:2502.17965v3`
 (preprint dated `2025-11-26`).
 
 ## Formalization Notes
 
 The notes below record three statement discrepancies in the source paper by Gurninder Singh Sandhu
-and Nadeem Ur Rehman, *"On derivations and semiprime ideal of rings"*, `arXiv:2502.17965v2`
+and Nadeem Ur Rehman, *"On derivations and semiprime ideal of rings"*, `arXiv:2502.17965v3`
 (preprint dated `2025-11-26`, `arXiv.tex`). Each statement discrepancy is accompanied by a
 machine-checked counterexample on canonical ring carriers satisfying all standing and local
 hypotheses of the paper, alongside the sharp amended theorem.
@@ -17,7 +19,7 @@ hypotheses of the paper, alongside the sharp amended theorem.
 
 ### 1. $2$-Torsion-Freeness vs. Additive Characteristic $\neq 2$ on Semiprime Quotients (Lemma 2.9)
 
-- **Source location**: `arXiv:2502.17965v2` (`arXiv.tex`), Theorem 2.1 (lines 73–75, 90–95,
+- **Source location**: `arXiv:2502.17965v3` (`arXiv.tex`), Theorem 2.1 (lines 73–75, 90–95,
   183–188), Corollary 2.2 (lines 194–196), Theorem 2.5 (lines 231–233, 255–260), Corollary 2.6
   (lines 273–275), Lemma 2.8 (lines 286–288), Lemma 2.9 (lines 327–329, 341–346), Theorem 2.10
   (lines 373–375), Theorem 2.11 (lines 528–530), and Corollary 2.12 (lines 537–539).
@@ -49,7 +51,7 @@ hypotheses of the paper, alongside the sharp amended theorem.
 
 ### 2. Ideal-Level Centrality $d(I) \subseteq Z(R)$ vs. Global $d(R) \subseteq Z(R)$ (Corollaries 2.2 & 2.6)
 
-- **Source location**: `arXiv:2502.17965v2` (`arXiv.tex`), Corollary 2.2 (lines 194–196) and
+- **Source location**: `arXiv:2502.17965v3` (`arXiv.tex`), Corollary 2.2 (lines 194–196) and
   Corollary 2.6 (lines 273–275).
 - **Note**: Corollaries 2.2 and 2.6 state that if $R$ is a semiprime ring with
   $\mathrm{char}(R) \neq 2$, $I$ is a nonzero ideal of $R$, and $d : R \to R$ is a derivation such
@@ -79,7 +81,7 @@ hypotheses of the paper, alongside the sharp amended theorem.
 
 ### 3. Nonvanishing Hypothesis $d(I) \neq \{0\}$ in the Bell–Martindale Corollary (Corollary 2.12)
 
-- **Source location**: `arXiv:2502.17965v2` (`arXiv.tex`), Corollary 2.12 (lines 535–539).
+- **Source location**: `arXiv:2502.17965v3` (`arXiv.tex`), Corollary 2.12 (lines 535–539).
 - **Note**: Corollary 2.12 states that if $R$ is a semiprime ring with characteristic
   different from $2$, $I$ is a nonzero ideal of $R$, and $d : R \to R$ is a derivation satisfying
   $[d(x), x] d(x) = 0$ (or $d(x) [d(x), x] = 0$) for all $x \in I$, then $[d(x), x] = 0$ for all
@@ -108,7 +110,7 @@ hypotheses of the paper, alongside the sharp amended theorem.
 - **Authors**: Gurninder Singh Sandhu and Nadeem Ur Rehman
 - **Copyright**: Copyright © 2025 Gurninder Singh Sandhu and Nadeem Ur Rehman (retained under the
   source license)
-- **Source**: https://arxiv.org/abs/2502.17965v2 (`arXiv:2502.17965v2`, dated `2025-11-26`;
+- **Source**: https://arxiv.org/abs/2502.17965v3 (`arXiv:2502.17965v3`, dated `2025-11-26`;
   `math.AC`, `math.RA`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) —
   https://creativecommons.org/licenses/by/4.0/ (full legal code:

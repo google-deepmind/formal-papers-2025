@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Noah Amsel, Pratyush Avi, Tyler Chen, Feyza
    Duman Keles, Chinmay Hegde, Cameron Musco, Christopher Musco, David Persson, "Query Efficient
-   Structured Matrix Learning", arXiv:2507.19290 (v1), https://arxiv.org/abs/2507.19290.
+   Structured Matrix Learning", arXiv:2507.19290 (v2), https://arxiv.org/abs/2507.19290.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Logic.Equiv.Fin.Basic
 # Two-Sided Simulation Parameters and Query-Tree Combinators
 
 Helper combinators, uniform mask sampling bounds, and query-schedule bounds for
-`\label{alg:two_sided_simulation}` (Section 3.2 of `arXiv:2507.19290v1`, L443–483):
+`\label{alg:two_sided_simulation}` (Section 3.2 of `arXiv:2507.19290v2`, L443–483):
 
 1. **Query-schedule parameters (`twoSidedCoreRounds`, `twoSidedSimQueries`)**: handles `|F| = 1`
    with `0` queries, `2 ≤ |F| < 16` via `oneSidedHutchAlg`, and `16 ≤ |F|` via the two-sided
@@ -44,7 +44,7 @@ Helper combinators, uniform mask sampling bounds, and query-schedule bounds for
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2507.19290v1`):
+- `main.tex` (`arXiv:2507.19290v2`):
   - `\label{alg:two_sided_simulation}` (L443–483): `twoSidedSimAlg`, `twoSidedSimQueries`.
   - `\label{thm:main_opt_known}` (L486–635): `twoSidedSimQueries_le`, `thm_main_opt_known`,
     `exists_two_sided_sim_alg`.

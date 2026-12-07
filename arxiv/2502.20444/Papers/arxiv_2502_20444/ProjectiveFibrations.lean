@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luca Cassia, Kiril Hristov, "Constant maps
-   in equivariant topological strings and geometric modeling of fluxes", arXiv:2502.20444 (v1),
-   https://arxiv.org/abs/2502.20444v1, DOI: https://doi.org/10.1088/1751-8121/ae22ac. Original
+   in equivariant topological strings and geometric modeling of fluxes", arXiv:2502.20444 (v4),
+   https://arxiv.org/abs/2502.20444v4, DOI: https://doi.org/10.1088/1751-8121/ae22ac. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Asymptotics.Lemmas
 # Projective and Product Toric Fibrations (Appendix B)
 
 Formalizes Appendix B of Luca Cassia and Kiril Hristov, *Constant maps in equivariant topological
-strings and geometric modeling of fluxes* (`arXiv:2502.20444v1`):
+strings and geometric modeling of fluxes* (`arXiv:2502.20444v4`):
 
 - **Hirzebruch surfaces $F_k$**: toric charge matrix, positive-chamber Jeffrey–Kirwan poles,
   fibered equivariant volume decomposition over $\mathbb{P}^1$, compact non-equivariant limit
@@ -57,7 +57,7 @@ strings and geometric modeling of fluxes* (`arXiv:2502.20444v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2502.20444v1`, Appendix B,
+- `main.tex` (`arXiv:2502.20444v4`, Appendix B,
   lines 2558–2715): Hirzebruch surfaces (`(B.1)`–`(B.9)`),
   $\mathbb{P}^1$ and $\mathbb{P}^m$ over $\mathbb{WP}^1_{a,b}$ (`(B.10)`–`(B.13)`), and
   $\mathbb{C} \times \mathbb{P}^1$ over $\mathbb{P}^1$ (`(B.14)`–`(B.19)`).

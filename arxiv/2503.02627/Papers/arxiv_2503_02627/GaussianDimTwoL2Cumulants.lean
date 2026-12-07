@@ -11,9 +11,9 @@ module
 -/
 
 public import Papers.arxiv_2503_02627.GaussianDimTwoL2Taylor
-public import Papers.arxiv_2503_02627.PartitionCombinatorics
 
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Papers.arxiv_2503_02627.PartitionCombinatorics
 
 /-!
 # Vanishing of Higher Cumulants in Dimension 2 with Finite Variance (Section 3.2.1)

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: V. A. Buslov, "Splitting a graph by a
    given partition of the set of vertices based on the minimum weight of the induced trees",
-   arXiv:2507.11909 (v1), https://arxiv.org/abs/2507.11909v1. Original paper copyright (c) 2025
+   arXiv:2507.11909 (v2), https://arxiv.org/abs/2507.11909v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,21 +17,23 @@ public import Papers.arxiv_2507_11909.UndirectedPrincipals
 
 Formalization of Theorems 1'–3' and Equation `(ffp)` from Subsection 3.3 of V. A. Buslov,
 *Splitting a graph by a given partition of the set of vertices based on the minimum weight of the
-induced trees* (`Splitting.tex`, `arXiv:2507.11909v1`):
+induced trees* (`Splitting.tex`, `arXiv:2507.11909v2`):
 
 * **Theorem 1'** (`undirected_isMinimalPrincipal_iff`, repaired): `F` is a minimal principal
   of `F' in F^k(Phi|aleph)` iff `Upsilon^F_X = nu_X` for every `X in aleph` and
-  `Upsilon^F_X + phi_{xy} = nu_{XY}` (equivalently `phi_{xy} = phi^aleph_{XY}`) for every
-  edge `(X, Y)` of `F'` with unique cross-edge `(x, y)` of `F`.
-* **Concrete `Fin 3` erratum counterexample** (`theorem1'_literal_counterexample_finThree`)
-  disproving the literal equation `f_{xy} = nu_{XY}` in `Splitting.tex` line 968.
+  `nu_X + phi_{xy} = nu_{XY}` (equivalently `Upsilon^F_X + phi_{xy} = nu_{XY}` or
+  `phi_{xy} = phi^aleph_{XY}`) for every edge `(X, Y)` of `F'` with unique cross-edge `(x, y)`
+  of `F`.
+* **Concrete `Fin 3` source-discrepancy counterexample**
+  (`theorem1'_literal_counterexample_finThree`) disproving the literal equation `f_{xy} = nu_{XY}`
+  in `Splitting.tex` line 968.
 * **Theorem 2'** (`undirected_minimalPrincipal_splittingWeight_eq`, `Eq. ffp`): for a minimal
   principal `F` of `F'`, `phi^aleph_{XY} = phi_{xy} = f^aleph_{XY}`.
 * **Theorem 3'** (`mem_minDivisibleKSimpleForests_iff`): `F in tilde F^{*k}(Phi, P)` iff
   `F' in tilde F^k(Phi|aleph)`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function Relation
 
@@ -44,8 +46,8 @@ variable {V : Type*}
 /-- **Theorem 1'** (§3.3 lines 964–971, repaired): Let `F' ∈ F^k(Φ|ℵ)` and let `F` be a
 principal of `F'`. Then `F` is a minimal principal of `F'` if and only if:
 1. `Υ^F_X = ν_X` for every `X ∈ ℵ`, and
-2. `Υ^F_X + φ_{xy} = ν_{XY}` (equivalently `φ_{xy} = φ^ℵ_{XY}`) for every edge `(X, Y)` of `F'`
-   with unique cross-edge `(x, y)` of `F` between `X` and `Y`. -/
+2. `ν_X + φ_{xy} = ν_{XY}` (equivalently `Υ^F_X + φ_{xy} = ν_{XY}` or `φ_{xy} = φ^ℵ_{XY}`) for
+   every edge `(X, Y)` of `F'` with unique cross-edge `(x, y)` of `F` between `X` and `Y`. -/
 theorem undirected_isMinimalPrincipal_iff [Fintype V] [DecidableEq V]
     {Φ : SimpleGraph V} {φ : V → V → ℝ} (hφ : ∀ u v, φ u v = φ v u)
     {P : Finpartition (Finset.univ : Finset V)} (hdivΦ : IsUndirectedTreeDivisibleBy Φ P)
@@ -114,14 +116,14 @@ theorem undirected_minimalPrincipal_splittingWeight_eq [Fintype V] [DecidableEq 
 
 /-- The set `F^{*k}(Φ, P)` of `P`-divisible spanning `k`-forests of an undirected graph `Φ`
 (§3.3 line 986, §4.1 line 1005). -/
-def divisibleKSimpleForests [Fintype V] [DecidableEq V] (Φ : SimpleGraph V)
+@[expose] def divisibleKSimpleForests [Fintype V] [DecidableEq V] (Φ : SimpleGraph V)
     (P : Finpartition (Finset.univ : Finset V)) (k : ℕ) : Set Φ.Subgraph :=
   {F | F ∈ kSimpleForests Φ k ∧ IsDivisibleSimpleForest Φ F P}
 
 /-- The set `tilde F^{*k}(Φ, P)` of minimum-weight `P`-divisible spanning `k`-forests of `Φ`
 (§3.3 line 986). -/
-def minDivisibleKSimpleForests [Fintype V] [DecidableEq V] (Φ : SimpleGraph V) (φ : V → V → ℝ)
-    (P : Finpartition (Finset.univ : Finset V)) (k : ℕ) : Set Φ.Subgraph :=
+@[expose] def minDivisibleKSimpleForests [Fintype V] [DecidableEq V] (Φ : SimpleGraph V)
+    (φ : V → V → ℝ) (P : Finpartition (Finset.univ : Finset V)) (k : ℕ) : Set Φ.Subgraph :=
   {F | F ∈ divisibleKSimpleForests Φ P k ∧
     ∀ G ∈ divisibleKSimpleForests Φ P k, undirectedTotalWeight F φ ≤ undirectedTotalWeight G φ}
 
@@ -279,7 +281,7 @@ theorem IsDivisibleSimpleForest.splitting_isAcyclic [Fintype V] [DecidableEq V]
 
 /-- View the quotient splitting graph `simpleForestSplitting G P` of a `P`-divisible spanning
 forest `G` as a spanning subgraph of `undirectedSplittingGraph Φ P` (§3.3). -/
-def IsDivisibleSimpleForest.splittingSubgraph [Fintype V] [DecidableEq V]
+@[expose] def IsDivisibleSimpleForest.splittingSubgraph [Fintype V] [DecidableEq V]
     {Φ : SimpleGraph V} {G : Φ.Subgraph} {P : Finpartition (Finset.univ : Finset V)}
     (hGdiv : IsDivisibleSimpleForest Φ G P) :
     (undirectedSplittingGraph Φ P).Subgraph where
@@ -442,13 +444,13 @@ theorem mem_minDivisibleKSimpleForests_iff [Fintype V] [DecidableEq V]
 section Counterexample
 
 /-- First part `X = {0, 1}` of the 2-part partition on `Fin 3`. -/
-def finThreePartX : Finset (Fin 3) := {0, 1}
+@[expose] def finThreePartX : Finset (Fin 3) := {0, 1}
 
 /-- Second part `Y = {2}` of the 2-part partition on `Fin 3`. -/
-def finThreePartY : Finset (Fin 3) := {2}
+@[expose] def finThreePartY : Finset (Fin 3) := {2}
 
 /-- 2-part partition `{{0, 1}, {2}}` of `Fin 3`. -/
-def finThreePartition : Finpartition (Finset.univ : Finset (Fin 3)) where
+@[expose] def finThreePartition : Finpartition (Finset.univ : Finset (Fin 3)) where
   parts := Finset.cons finThreePartX {finThreePartY} (by decide)
   supIndep := by
     rw [Finset.supIndep_iff_pairwiseDisjoint]
@@ -472,14 +474,14 @@ def finThreePartition : Finpartition (Finset.univ : Finset (Fin 3)) where
     exact ⟨by decide, by decide⟩
 
 /-- Unit edge weight function on `Fin 3`. -/
-def finThreeUnitWeight : Fin 3 → Fin 3 → ℝ := fun u v ↦ if u = v then 0 else 1
+@[expose] def finThreeUnitWeight : Fin 3 → Fin 3 → ℝ := fun u v ↦ if u = v then 0 else 1
 
 private lemma finThreeUnitWeight_symm : ∀ u v : Fin 3,
     finThreeUnitWeight u v = finThreeUnitWeight v u := by
   intro u v; simp only [finThreeUnitWeight, eq_comm]
 
 /-- Spanning path `0 — 1 — 2` on `K_3` (`Fin 3`). -/
-def finThreeTreeF : (⊤ : SimpleGraph (Fin 3)).Subgraph where
+@[expose] def finThreeTreeF : (⊤ : SimpleGraph (Fin 3)).Subgraph where
   verts := Set.univ
   Adj u v := (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 1)
   adj_sub h := by rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> decide

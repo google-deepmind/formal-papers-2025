@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giacomo Albi, Giacomo Dimarco, Federica
    Ferrarese, Lorenzo Pareschi, "Robust feedback control of collisional plasma dynamics in
-   presence of uncertainties", arXiv:2505.19992 (v1), https://arxiv.org/abs/2505.19992. Original
+   presence of uncertainties", arXiv:2505.19992 (v2), https://arxiv.org/abs/2505.19992. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 Formalization of the benchmark plasma configurations, boundary thermal energy diagnostics
 (`\eqref{eq:energy}`–`\eqref{eq:mass_boundary}`), and concrete multi-regime non-vacuity witnesses
 for Section 4 (`\label{sec:num_esp}`) and Appendix A (`\label{app:old_control}`) of Albi,
-Dimarco, Ferrarese, and Pareschi (`arXiv:2505.19992v1`):
+Dimarco, Ferrarese, and Pareschi (`arXiv:2505.19992v2`):
 
 1. **2D Sod shock tube initial data (`\eqref{eq:sod_2D_initial_distr}`–`\eqref{eq:T0_10}`)**:
    piecewise density/temperature Maxwellian initialization and exact macroscopic moment recovery.
@@ -72,7 +72,7 @@ Dimarco, Ferrarese, and Pareschi (`arXiv:2505.19992v1`):
 
 ## Source correspondence
 
-* `ADFP.tex` (`arXiv:2505.19992v1`):
+* `ADFP.tex` (`arXiv:2505.19992v2`):
   `\eqref{eq:Poisson}`, `\label{sec:num_esp}`
   (`\eqref{eq:sod_2D_initial_distr}`–`\eqref{eq:temp_sigma_kelvin}`), and
   `\label{app:old_control}` comparison parameters.

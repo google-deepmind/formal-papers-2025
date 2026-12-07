@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Schleppy, Emina Soljanin, "Winning
-   Rates of $(n,k)$ Quantum Coset Monogamy Games", arXiv:2501.17736 (v1),
-   https://arxiv.org/abs/2501.17736v1. Original paper copyright (c) 2025 the author(s), licensed
+   Rates of $(n,k)$ Quantum Coset Monogamy Games", arXiv:2501.17736 (v2),
+   https://arxiv.org/abs/2501.17736v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the optimal winning probability $p_{k, n}$, Hadamard–SWAP duality symmetry,
 Theorem 1, and the $R = 1/2$ specialization of Sections 3, 4, and 6 of Schleppy and Soljanin
-(`arXiv:2501.17736v1`, *Winning Rates of $(n,k)$ Quantum Coset Monogamy Games*):
+(`arXiv:2501.17736v2`, *Winning Rates of $(n,k)$ Quantum Coset Monogamy Games*):
 
 1. **Optimal winning probability $p_{k, n}$ (`optCosetGameWinProb`)**:
    - Defines `achievableWinProbs n k` and `optCosetGameWinProb n k = sSup (achievableWinProbs n k)`,

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Fischer, Jobst Ziebell, "Tikhonov
-   Well-Posedness and Differentiability on Asymmetrically Normed Spaces", arXiv:2504.00675 (v1),
-   https://arxiv.org/abs/2504.00675v1. Original paper copyright (c) 2025 the author(s), licensed
+   Well-Posedness and Differentiability on Asymmetrically Normed Spaces", arXiv:2504.00675 (v2),
+   https://arxiv.org/abs/2504.00675v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import TauCeti.Data.EReal.Operations
 
 Formalizes the functional-analytic and measure-theoretic setup of Section 5, Example 2
 (`document.tex:940-976`) of Jan Fischer and Jobst Ziebell, *Tikhonov Well-Posedness and
-Differentiability on Asymmetrically Normed Spaces*, `arXiv:2504.00675v1`, under standard Lean
+Differentiability on Asymmetrically Normed Spaces*, `arXiv:2504.00675v2`, under standard Lean
 axioms, covering the cumulant subspaces, asymmetric norm $p_\mu$, cumulant-generating
 functionals, and Properties `(1)` and `(2)`.
 
@@ -51,7 +51,7 @@ functionals, and Properties `(1)` and `(2)`.
 
 ## Source correspondence
 
-Corresponds to Section 5, Example 2 (`document.tex:940-976`) of `arXiv:2504.00675v1`:
+Corresponds to Section 5, Example 2 (`document.tex:940-976`) of `arXiv:2504.00675v2`:
 
 - Spaces $\mathcal{K}(\mu)$, $\mathcal{M}(\mu)$, $\mathcal{L}(\mu)$ and asymmetric norm $p_\mu$
   (`document.tex:941-966`): `Papers.arxiv_2504_00675.cumulantK`,

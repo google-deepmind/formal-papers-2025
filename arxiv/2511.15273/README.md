@@ -1,5 +1,7 @@
 # `arxiv-2511.15273` — RLS Framework with Segmentation of the Forgetting Profile and Low Rank Updates
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system, verified in Lean with standard axioms
 `[propext, Classical.choice, Quot.sound]` and zero `sorry`) formalization of:
 
@@ -19,7 +21,7 @@ and `PaperLib.Statistics.TimeSeries.WhiteNoise`.
 - **Title**: *RLS Framework with Segmentation of the Forgetting Profile and Low Rank Updates*
 - **Author(s)**: Alexander Stotsky
 - **Copyright**: Copyright © 2025 Alexander Stotsky (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.15273 (`arXiv:2511.15273`); DOI: https://doi.org/10.5120/ijca2025925940; Published (math.OC, DOI 10.5120/ijca2025925940)
+- **Source**: https://arxiv.org/abs/2511.15273 (`arXiv:2511.15273v1`); DOI: https://doi.org/10.5120/ijca2025925940; Published (math.OC, DOI 10.5120/ijca2025925940)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

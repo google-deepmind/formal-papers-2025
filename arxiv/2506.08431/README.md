@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2506.08431v1` — *Softly $\pi g\widehat{D}$-Normal Spaces*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Neeraj Kumar Tomar, Fahed Zulfeqarr, and M. C. Sharma,
 *Softly $\pi g\widehat{D}$-Normal Spaces* (`arXiv:2506.08431v1`). All sound definitions, propositions,
 theorems, corollaries, examples, and sharp positive repairs are formalized in
@@ -7,8 +9,7 @@ theorems, corollaries, examples, and sharp positive repairs are formalized in
 (`Remark 3.6` weak non-reversibility, `Theorem 3.14` Urysohn necessity, `Lemma 3.17`,
 `Theorem 4.4`, and `Lemma 5.2` backward direction) together with four example and proof-step
 discrepancies are formally refuted by public standard-Lean-axiom counterexamples in
-`Papers/arxiv-2506.08431/Errata.lean` (see `## Refuted Key Results` and
-`## Formalization Notes`).
+`Papers/arxiv-2506.08431/Errata.lean` (see `## Formalization Notes`).
 
 ## Source & Attribution
 
@@ -39,7 +40,7 @@ discrepancies are formally refuted by public standard-Lean-axiom counterexamples
   inside `namespace Papers.arxiv_2506_08431`. Discrepancies identified during formalization are
   refuted with machine-checked counterexamples on genuine `TopologicalSpace` instances in
   `Papers/arxiv-2506.08431/Errata.lean` and repaired where applicable (see
-  `## Refuted Key Results` and `## Formalization Notes` below).
+  `## Formalization Notes` below).
 - **Key Structural Finding**: Every regular closed subset is both closed (`IsPiGDHatClosed`) and
   semi-open (`IsPiGDHatOpen`). Consequently, taking `(U, V) = (Bᶜ, B)` shows that **every**
   topological space is unconditionally almost-, softly-, and mildly-$\pi g\widehat{D}$-normal.
@@ -53,50 +54,11 @@ discrepancies are formally refuted by public standard-Lean-axiom counterexamples
   $\pi g\widehat{D}$-continuous $rc$-preserving injections into softly normal spaces, and
   strengthened genuine versions of `Theorems 5.6` and `5.7` are proved under `(hX : IsQuasiNormal X)`.
 
-## Refuted Key Results
-
-The following compiled claims in `main.tex` (`arXiv:2506.08431v1`)
-are false as stated under standard Lean axioms and are refuted by public counterexample theorems in
-`Papers/arxiv-2506.08431/Errata.lean`:
-
-- **`Remark 3.6` (weak non-reversibility)** (`main.tex:204-211`, `arXiv:2506.08431v1`):
-  `Papers.arxiv_2506_08431.erratum_remark3_6_weak_implications_reversible` refutes
-  non-reversibility of the weak $\pi g\widehat{D}$-normality implications: almost-, softly-, and
-  mildly-$\pi g\widehat{D}$-normality hold unconditionally on every topological space
-  (`Papers.arxiv_2506_08431.weak_piGDHatNormal_tfae`).
-- **`Theorem 3.14` (necessity direction)** (`main.tex:273`, `arXiv:2506.08431v1`):
-  `Papers.arxiv_2506_08431.erratum_thm3_14_no_urysohn_function` constructs a connected
-  softly $\pi g\widehat{D}$-normal five-point space admitting disjoint closed $\pi$-closed and
-  regular closed subsets with no continuous separating map to `[0, 1]`
-  (`¬ ContinuousUrysohnPiRegular X`). (The sufficiency direction holds and is proved as
-  `Papers.arxiv_2506_08431.isSoftlyNormal_of_continuousUrysohnPiRegular`,
-  `Papers.arxiv_2506_08431.isSoftlyPiGDHatNormal_of_continuousUrysohnPiRegular`, and
-  `Papers.arxiv_2506_08431.continuousUrysohnPiRegular_symm_iff`.)
-- **`Lemma 3.17`** (`main.tex:285`, `arXiv:2506.08431v1`):
-  `Papers.arxiv_2506_08431.erratum_lem3_17_not_hereditary` exhibits a regular closed subspace `M`
-  of a four-point space and a $\pi g\widehat{D}$-open set `A` whose trace `A ∩ M` fails to be
-  $\pi g\widehat{D}$-open in `M`. Both `Theorem 3.18`
-  (`Papers.arxiv_2506_08431.isSoftlyPiGDHatNormal_closedDomain_subtype`, holding unconditionally
-  for all subspaces via `instIsSoftlyPiGDHatNormal`) and `Corollary 3.19`
-  (`Papers.arxiv_2506_08431.isSoftlyPiGDHatNormal_clopen_subtype`, proved directly for clopen
-  subspaces via `Papers.arxiv_2506_08431.isPiGDHatOpen_preimage_of_isClopen`) are formalized
-  without relying on `Lemma 3.17`.
-- **`Theorem 4.4` (unguarded statement)** (`main.tex:353`, `arXiv:2506.08431v1`):
-  `Papers.arxiv_2506_08431.erratum_thm4_4_counterexample` refutes the printed statement on a
-  four-point space; sharp positive repairs are proved in `Maps.lean`
-  (`Papers.arxiv_2506_08431.isPiGDHatClosed_image_of_isAlmostPiContinuous_of_isPiGClosed` and
-  `Papers.arxiv_2506_08431.isPiGDHatClosed_image_of_dHatClosure`).
-- **`Lemma 5.2` (backward direction)** (`main.tex:377`, `arXiv:2506.08431v1`):
-  `Papers.arxiv_2506_08431.erratum_lem5_2_backward_counterexample` exhibits a four-point space and
-  subset `A` with `piGDHatInterior A = A` that is not $\pi g\widehat{D}$-open. (The forward
-  direction holds and is proved as
-  `Papers.arxiv_2506_08431.subset_piGDHatInterior_of_isPiGDHatOpen_of_subset`.)
-
 ## Formalization Notes
 
 All items below concern compiled statements and proofs in `arXiv:2506.08431v1` (`main.tex`
-before `\end{document}`) and are backed by machine-checked Lean 4 counterexamples on genuine
-`TopologicalSpace` instances in `Papers/arxiv-2506.08431/Errata.lean`.
+before `\end{document}`) under standard Lean axioms and are backed by machine-checked Lean 4
+counterexamples on genuine `TopologicalSpace` instances in `Papers/arxiv-2506.08431/Errata.lean`.
 
 1. **Example 2.8 (`main.tex:144`, `arXiv:2506.08431v1`)**:
    On $X = \{a, b, c\}$ with $\tau = \{X, \emptyset, \{a\}, \{b\}, \{a, b\}\}$, the sets $\{a\}$
@@ -133,7 +95,7 @@ before `\end{document}`) and are backed by machine-checked Lean 4 counterexample
 4. **Remark 3.6, Example 3.9, and Example 3.11 (`main.tex:204-229`, `arXiv:2506.08431v1`)**:
    - **Remark 3.6** (`main.tex:204-211`): Every topological space is unconditionally almost-,
      softly-, and mildly-$\pi g\widehat{D}$-normal (`Papers.arxiv_2506_08431.weak_piGDHatNormal_tfae`),
-     refuting non-reversibility of those weak implications
+     showing that the weak $\pi g\widehat{D}$-normality implications are reversible
      (`Papers.arxiv_2506_08431.erratum_remark3_6_weak_implications_reversible`).
    - **Example 3.9** (`main.tex:221`): On $X = \{a, b, c\}$,
      $\tau = \{\emptyset, \{a\}, \{a, b\}, \{a, c\}, X\}$, the only $\pi$-closed sets are
@@ -149,10 +111,11 @@ before `\end{document}`) and are backed by machine-checked Lean 4 counterexample
      (`Papers.arxiv_2506_08431.ex3_11_repaired_piGDHatNormal`).
 
 5. **Theorem 3.14 Necessity Direction (`main.tex:273`, `arXiv:2506.08431v1`)**:
-   On a connected five-point preorder space ($1 \to 0, 4$ and $3 \to 2, 4$), every continuous map
-   into $[0, 1]$ is constant, so disjoint closed $\pi$-closed ($A = \{0, 1\}$) and regular closed
-   ($B = \{2, 3\}$) sets admit no continuous separating function into $[0, 1]$
-   (`Papers.arxiv_2506_08431.erratum_thm3_14_no_urysohn_function`). The sufficiency direction holds
+   On a connected softly $\pi g\widehat{D}$-normal five-point preorder space ($1 \to 0, 4$ and
+   $3 \to 2, 4$), every continuous map into $[0, 1]$ is constant, so disjoint closed $\pi$-closed
+   ($A = \{0, 1\}$) and regular closed ($B = \{2, 3\}$) sets admit no continuous separating
+   function into $[0, 1]$ (`¬ ContinuousUrysohnPiRegular X`, proved in
+   `Papers.arxiv_2506_08431.erratum_thm3_14_no_urysohn_function`). The sufficiency direction holds
    (`Papers.arxiv_2506_08431.isSoftlyNormal_of_continuousUrysohnPiRegular`,
    `Papers.arxiv_2506_08431.isSoftlyPiGDHatNormal_of_continuousUrysohnPiRegular`, and
    `Papers.arxiv_2506_08431.continuousUrysohnPiRegular_symm_iff`).
@@ -161,11 +124,12 @@ before `\end{document}`) and are backed by machine-checked Lean 4 counterexample
    On $X = \{0, 1, 2, 3\}$ with open sets $\{U \subseteq X \mid 0 \in U \implies U = X\}$,
    $M = \{0, 1, 2\}$ is regular closed and $A = \{0, 3\}$ is $\pi g\widehat{D}$-open, yet
    $A \cap M = \{0\}$ fails to be $\pi g\widehat{D}$-open in $M$
-   (`Papers.arxiv_2506_08431.erratum_lem3_17_not_hereditary`). `Theorem 3.18`
-   (`Papers.arxiv_2506_08431.isSoftlyPiGDHatNormal_closedDomain_subtype`) nevertheless holds
-   unconditionally for all subspaces, and `Corollary 3.19`
-   (`Papers.arxiv_2506_08431.isSoftlyPiGDHatNormal_clopen_subtype`) is proved directly via clopen
-   preimage preservation (`Papers.arxiv_2506_08431.isPiGDHatOpen_preimage_of_isClopen`).
+   (`Papers.arxiv_2506_08431.erratum_lem3_17_not_hereditary`). Both `Theorem 3.18`
+   (`Papers.arxiv_2506_08431.isSoftlyPiGDHatNormal_closedDomain_subtype`, holding unconditionally
+   for all subspaces via `instIsSoftlyPiGDHatNormal`) and `Corollary 3.19`
+   (`Papers.arxiv_2506_08431.isSoftlyPiGDHatNormal_clopen_subtype`, proved directly via clopen
+   preimage preservation `Papers.arxiv_2506_08431.isPiGDHatOpen_preimage_of_isClopen`) are
+   formalized without relying on `Lemma 3.17`.
 
 7. **Example 4.3 (`main.tex:349`, `arXiv:2506.08431v1`)**:
    On $X = \{a, b, c, d\}$ with
@@ -178,9 +142,9 @@ before `\end{document}`) and are backed by machine-checked Lean 4 counterexample
 8. **Theorem 4.4 (`main.tex:353`, `arXiv:2506.08431v1`)**:
    The proof (`main.tex:356`) assumes $\widehat{D}\text{-}\mathrm{cl}(A)$ is closed in $X$. Without
    extra control, almost $\pi$-continuity and $\pi g\widehat{D}$-closedness of $f$ do not preserve
-   $\pi g\widehat{D}$-closedness of $A$
-   (`Papers.arxiv_2506_08431.erratum_thm4_4_counterexample`). Sharp positive repairs hold when
-   $A$ is $\pi g$-closed
+   $\pi g\widehat{D}$-closedness of $A$ on a four-point space
+   (`Papers.arxiv_2506_08431.erratum_thm4_4_counterexample`). Sharp positive repairs are proved in
+   `Maps.lean` when $A$ is $\pi g$-closed
    (`Papers.arxiv_2506_08431.isPiGDHatClosed_image_of_isAlmostPiContinuous_of_isPiGClosed`) or
    when $f(\widehat{D}\text{-}\mathrm{cl}(A))$ is $\pi g\widehat{D}$-closed
    (`Papers.arxiv_2506_08431.isPiGDHatClosed_image_of_dHatClosure`), jointly witnessed in
@@ -188,9 +152,9 @@ before `\end{document}`) and are backed by machine-checked Lean 4 counterexample
 
 9. **Lemma 5.2 Backward Direction and Section 5 Terminology Notes (`main.tex:370-390`, `arXiv:2506.08431v1`)**:
    - **Lemma 5.2** (`main.tex:377`): While the forward direction holds unconditionally
-     (`Papers.arxiv_2506_08431.subset_piGDHatInterior_of_isPiGDHatOpen_of_subset`),
-     $\pi g\widehat{D}\text{-}\mathrm{int}(A) = A$ does not imply `IsPiGDHatOpen A`
-     (`Papers.arxiv_2506_08431.erratum_lem5_2_backward_counterexample`).
+     (`Papers.arxiv_2506_08431.subset_piGDHatInterior_of_isPiGDHatOpen_of_subset`), on a
+     four-point space $\pi g\widehat{D}\text{-}\mathrm{int}(A) = A$ does not imply
+     `IsPiGDHatOpen A` (`Papers.arxiv_2506_08431.erratum_lem5_2_backward_counterexample`).
    - **Section 5 map terms and generalized preservation theorems**: `Theorems 5.1`, `5.5`, and
      `Corollary 5.3` invoke "softly $\pi g\widehat{D}$-closed", "$\pi g\widehat{D}$-irresolute", and
      "softly $\pi g\widehat{D}$-continuous", which are absent from `Definition 4.1`, and the source

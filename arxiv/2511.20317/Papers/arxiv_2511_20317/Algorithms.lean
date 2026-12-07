@@ -19,10 +19,10 @@ public import Papers.arxiv_2511_20317.SignSymmetry
 This module formalizes the two core algorithmic kernels of Section 3.4
 (`main.tex`, lines 321–438):
 
-* **Algorithm 1** (, `main.tex:356–381`): the `RandomWalk` kernel for
+* **Algorithm 1** (`alg:random_walk`, `main.tex:356–381`): the `RandomWalk` kernel for
   fixed matrix dimensions `(m, n, p)` combining ternary-safe `flip`, adaptive `best_rank`
   acceptance, probabilistic `reduce`, and rank-bounded `expand` (`plus`/`split`).
-* **Algorithm 2** (, `main.tex:396–425`): the `Resize` kernel exploring
+* **Algorithm 2** (`alg:resize`, `main.tex:396–425`): the `Resize` kernel exploring
   cross-dimensional transitions via `swap_sizes`, collaborative `merge` with the best-scheme pool,
   and conditional `project` / `product` / `double` / `extend`.
 
@@ -89,19 +89,154 @@ theorem matEqBool_eq_true_iff {a b : ℕ} (A B : Matrix (Fin a) (Fin b) ℤ) :
 
 end TernaryChecks
 
+section ZeroPruning
+
+/-- List of indices of non-zero rank-one summands of a finite integer scheme `S`. -/
+@[expose]
+def nonzeroTermIndices {m n p r : ℕ} (S : Scheme ℤ (Fin m) (Fin n) (Fin p) r) : List (Fin r) :=
+  (List.finRange r).filter fun l ↦
+    !(matEqBool (S.U l) 0) && !(matEqBool (S.V l) 0) && !(matEqBool (S.W l) 0)
+
+/-- Computable zero-term pruning on finite integer schemes (`main.tex:301`): removes every
+rank-one summand with `U l = 0 ∨ V l = 0 ∨ W l = 0`, returning a scheme of rank `r' ≤ r`. -/
+@[expose]
+def pruneZerosFin {m n p r : ℕ} (S : Scheme ℤ (Fin m) (Fin n) (Fin p) r) :
+    Scheme.DynScheme ℤ (Fin m) (Fin n) (Fin p) :=
+  let idxs := nonzeroTermIndices S
+  ⟨idxs.length, ⟨fun k ↦ S.U idxs[k], fun k ↦ S.V idxs[k], fun k ↦ S.W idxs[k]⟩⟩
+
+/-- `pruneZerosFin` never increases rank. -/
+theorem pruneZerosFin_rank_le {m n p r : ℕ} (S : Scheme ℤ (Fin m) (Fin n) (Fin p) r) :
+    (pruneZerosFin S).1 ≤ r := by
+  simpa [pruneZerosFin, nonzeroTermIndices, List.length_finRange] using
+    List.length_filter_le
+      (fun l ↦ !(matEqBool (S.U l) 0) && !(matEqBool (S.V l) 0) && !(matEqBool (S.W l) 0))
+      (List.finRange r)
+
+/-- Every rank-one term kept by `pruneZerosFin` has non-zero `U`, `V`, and `W` matrices. -/
+theorem pruneZerosFin_nonzero {m n p r : ℕ} (S : Scheme ℤ (Fin m) (Fin n) (Fin p) r)
+    (k : Fin (pruneZerosFin S).1) :
+    (pruneZerosFin S).2.U k ≠ 0 ∧ (pruneZerosFin S).2.V k ≠ 0 ∧ (pruneZerosFin S).2.W k ≠ 0 := by
+  have hmem := List.getElem_mem k.isLt (l := nonzeroTermIndices S)
+  simp only [nonzeroTermIndices, List.mem_filter, List.mem_finRange, true_and,
+    Bool.and_eq_true, Bool.not_eq_true', Bool.eq_false_iff, ne_eq, matEqBool_eq_true_iff] at hmem
+  exact ⟨hmem.1.1, hmem.1.2, hmem.2⟩
+
+private lemma sum_fin_list_getElem_aux {α : Type*} :
+    ∀ (n : ℕ) (L : List α) (h : L.length = n) (f : α → ℤ),
+      (∑ k : Fin n, f (L[k.1]'(h ▸ k.2))) = (L.map f).sum
+  | 0, [], _, _ => by simp
+  | 0, _ :: _, h, _ => by simp at h
+  | n + 1, [], h, _ => by simp at h
+  | n + 1, a :: t, h, f => by
+    have ht : t.length = n := Nat.succ.inj h
+    rw [Fin.sum_univ_succ]
+    simp [sum_fin_list_getElem_aux n t ht f]
+
+private lemma sum_fin_list_getElem {α : Type*} (L : List α) (f : α → ℤ) :
+    (∑ k : Fin L.length, f L[k]) = (L.map f).sum :=
+  sum_fin_list_getElem_aux L.length L rfl f
+
+private lemma sum_fin_eq_sum_map_finRange (r : ℕ) (f : Fin r → ℤ) :
+    (∑ l : Fin r, f l) = ((List.finRange r).map f).sum := by
+  induction r with
+  | zero => simp
+  | succ r ih =>
+    rw [Fin.sum_univ_succ, List.finRange_succ, List.map_cons, List.sum_cons, List.map_map]
+    simp [Function.comp_def, ih]
+
+private lemma sum_map_filter_eq_sum_map {α : Type*} (L : List α) (p : α → Bool) (f : α → ℤ)
+    (hz : ∀ x, p x = false → f x = 0) :
+    ((L.filter p).map f).sum = (L.map f).sum := by
+  induction L with
+  | nil => rfl
+  | cons a t ih =>
+    cases hpa : p a
+    · simp [hpa, ih, hz a hpa]
+    · simp [hpa, ih]
+
+/-- Computable `pruneZerosFin` preserves the trilinear tensor. -/
+theorem tensorEntry_pruneZerosFin {m n p r : ℕ} (S : Scheme ℤ (Fin m) (Fin n) (Fin p) r)
+    (i₁ : Fin m) (i₂ : Fin n) (j₁ : Fin n) (j₂ : Fin p) (k₁ : Fin p) (k₂ : Fin m) :
+    (pruneZerosFin S).2.tensorEntry i₁ i₂ j₁ j₂ k₁ k₂ = S.tensorEntry i₁ i₂ j₁ j₂ k₁ k₂ := by
+  let f : Fin r → ℤ := fun l ↦ S.U l i₁ i₂ * S.V l j₁ j₂ * S.W l k₁ k₂
+  let p : Fin r → Bool := fun l ↦
+    !(matEqBool (S.U l) 0) && !(matEqBool (S.V l) 0) && !(matEqBool (S.W l) 0)
+  change ∑ k : Fin (nonzeroTermIndices S).length, f (nonzeroTermIndices S)[k] = ∑ l : Fin r, f l
+  rw [sum_fin_list_getElem, nonzeroTermIndices]
+  rw [sum_map_filter_eq_sum_map (List.finRange r) p f, ← sum_fin_eq_sum_map_finRange]
+  intro l hpl
+  simp only [p, Bool.and_eq_false_iff, Bool.not_eq_false', matEqBool_eq_true_iff] at hpl
+  rcases hpl with (hU | hV) | hW
+  · simp [f, hU]
+  · simp [f, hV]
+  · simp [f, hW]
+
+/-- Computable `pruneZerosFin` preserves the Brent equations (`main.tex:301`). -/
+theorem satisfiesBrent_pruneZerosFin {m n p r : ℕ} {S : Scheme ℤ (Fin m) (Fin n) (Fin p) r}
+    (hS : S.SatisfiesBrent) : (pruneZerosFin S).2.SatisfiesBrent :=
+  (Scheme.satisfiesBrent_iff_of_tensorEntry_eq (tensorEntry_pruneZerosFin S)).mpr hS
+
+/-- Computable `pruneZerosFin` preserves ternarity. -/
+theorem isTernary_pruneZerosFin {m n p r : ℕ} {S : Scheme ℤ (Fin m) (Fin n) (Fin p) r}
+    (hS : S.IsTernary) : (pruneZerosFin S).2.IsTernary := by
+  rw [Scheme.isTernary_iff] at hS ⊢
+  exact ⟨fun _ ↦ hS.1 _, fun _ ↦ hS.2.1 _, fun _ ↦ hS.2.2 _⟩
+
+/-- Computable pruned `project` meta operator (`main.tex:301`): excludes dimension `c` along `p`
+and removes any resulting zero rank-one summands, yielding rank `r' ≤ r`. -/
+@[expose]
+def projectPPrunedFin {m n p r : ℕ} (c : Fin (p + 1))
+    (S : Scheme ℤ (Fin m) (Fin n) (Fin (p + 1)) r) :
+    Scheme.DynScheme ℤ (Fin m) (Fin n) (Fin p) :=
+  pruneZerosFin (S.projectPAt c)
+
+/-- `projectPPrunedFin` never increases rank. -/
+theorem projectPPrunedFin_rank_le {m n p r : ℕ} (c : Fin (p + 1))
+    (S : Scheme ℤ (Fin m) (Fin n) (Fin (p + 1)) r) :
+    (projectPPrunedFin c S).1 ≤ r :=
+  pruneZerosFin_rank_le (S.projectPAt c)
+
+/-- Every rank-one summand of `projectPPrunedFin` has non-zero `U`, `V`, and `W` matrices. -/
+theorem projectPPrunedFin_nonzero {m n p r : ℕ} (c : Fin (p + 1))
+    (S : Scheme ℤ (Fin m) (Fin n) (Fin (p + 1)) r) (k : Fin (projectPPrunedFin c S).1) :
+    (projectPPrunedFin c S).2.U k ≠ 0 ∧
+      (projectPPrunedFin c S).2.V k ≠ 0 ∧
+      (projectPPrunedFin c S).2.W k ≠ 0 :=
+  pruneZerosFin_nonzero (S.projectPAt c) k
+
+/-- `projectPPrunedFin` preserves the Brent equations (`main.tex:301`). -/
+theorem satisfiesBrent_projectPPrunedFin {m n p r : ℕ} (c : Fin (p + 1))
+    {S : Scheme ℤ (Fin m) (Fin n) (Fin (p + 1)) r} (hS : S.SatisfiesBrent) :
+    (projectPPrunedFin c S).2.SatisfiesBrent :=
+  satisfiesBrent_pruneZerosFin (Scheme.satisfiesBrent_projectP (Fin.succAboveEmb c) hS)
+
+/-- `projectPPrunedFin` preserves ternarity. -/
+theorem isTernary_projectPPrunedFin {m n p r : ℕ} (c : Fin (p + 1))
+    {S : Scheme ℤ (Fin m) (Fin n) (Fin (p + 1)) r} (hS : S.IsTernary) :
+    (projectPPrunedFin c S).2.IsTernary :=
+  isTernary_pruneZerosFin (Scheme.isTernary_projectP (Fin.succAboveEmb c) hS)
+
+end ZeroPruning
+
 section RandomWalkKernel
 
-/-- Which factor axis (`U`, `V`, or `W`, including opposite-sign `W`) a flip targets. -/
+/-- Which factor orientation a flip targets (`main.tex:297, 563`), covering all six
+permutations of `(U, V, W)` plus inverse-sign `W` flips. -/
 inductive FlipAxis
   | U
   | V
   | W
   | WNeg
+  | U'
+  | V'
+  | W'
+  | WNeg'
   deriving DecidableEq
 
 /-- Candidate flip move specified by axis and two raw natural indices. -/
 structure FlipMove where
-  /-- Factor tensor whose pair is matched. -/
+  /-- Factor orientation whose pair is matched. -/
   axis : FlipAxis
   /-- First summand index. -/
   i : ℕ
@@ -109,19 +244,41 @@ structure FlipMove where
   j : ℕ
   deriving DecidableEq
 
+/-- Factor permutation axis for `expand` (`plus` / `split`, `main.tex:297`), covering all six
+permutations of `(U, V, W)`. -/
+inductive ExpandAxis
+  | U
+  | V
+  | W
+  | U'
+  | V'
+  | W'
+  deriving DecidableEq
+
 /-- Candidate expansion move (`plus` when `usePlus = true`, `split` when `false`, matching
 `main.tex:297`). -/
 structure ExpandMove where
   /-- Select `plus` (`true`) or `split` (`false`). -/
   usePlus : Bool
+  /-- Factor permutation orientation (`main.tex:297`). -/
+  axis : ExpandAxis
   /-- First summand index. -/
   i : ℕ
   /-- Second summand index. -/
   j : ℕ
   deriving DecidableEq
 
-/-- Candidate reduction move specified by two raw indices. -/
+/-- Which pair of factors is matched by `reduce` (`main.tex:289–297`). -/
+inductive ReduceAxis
+  | UV
+  | VW
+  | WU
+  deriving DecidableEq
+
+/-- Candidate reduction move specified by orientation and two raw indices. -/
 structure ReduceMove where
+  /-- Matched factor pair (`UV`, `VW`, or `WU`, `main.tex:297`). -/
+  axis : ReduceAxis
   /-- Surviving index in `Fin r'`. -/
   i : ℕ
   /-- Eliminated index in `Fin (r' + 1)`. -/
@@ -155,7 +312,8 @@ structure RandomWalkState (m n p : ℕ) where
   /-- Best-rank scheme recorded so far. -/
   best : Scheme.DynScheme ℤ (Fin m) (Fin n) (Fin p)
 
-/-- Attempt a ternary-safe, sign-normalized flip on `D` (`try_flip()`, `main.tex:361, 565`). -/
+/-- Attempt a ternary-safe, sign-normalized flip on `D` (`try_flip()`, `main.tex:297, 361, 565`)
+across all six factor orientations and signed `W`-flips. -/
 @[expose]
 def tryTernaryFlip {m n p : ℕ} (D : Scheme.DynScheme ℤ (Fin m) (Fin n) (Fin p))
     (mv : FlipMove) : Option (Scheme.DynScheme ℤ (Fin m) (Fin n) (Fin p)) :=
@@ -191,11 +349,36 @@ def tryTernaryFlip {m n p : ℕ} (D : Scheme.DynScheme ℤ (Fin m) (Fin n) (Fin 
               isTernaryMatBool (S.V fj - S.V fi) then
             some ⟨r, (S.flipWSigned fi fj (-1)).signNormalize⟩
           else none
+        | .U' =>
+          if matEqBool (S.U fi) (S.U fj) &&
+              isTernaryMatBool (S.W fi + S.W fj) &&
+              isTernaryMatBool (S.V fj - S.V fi) then
+            some ⟨r, (S.flipU' fi fj).signNormalize⟩
+          else none
+        | .V' =>
+          if matEqBool (S.V fi) (S.V fj) &&
+              isTernaryMatBool (S.U fi + S.U fj) &&
+              isTernaryMatBool (S.W fj - S.W fi) then
+            some ⟨r, (S.flipV' fi fj).signNormalize⟩
+          else none
+        | .W' =>
+          if matEqBool (S.W fi) (S.W fj) &&
+              isTernaryMatBool (S.V fi + S.V fj) &&
+              isTernaryMatBool (S.U fj - S.U fi) then
+            some ⟨r, (S.flipW' fi fj).signNormalize⟩
+          else none
+        | .WNeg' =>
+          if matEqBool (S.W fi) ((-1 : ℤ) • S.W fj) &&
+              isTernaryMatBool (S.V fi + (-1 : ℤ) • S.V fj) &&
+              isTernaryMatBool (S.U fj - S.U fi) then
+            some ⟨r, (S.flipW'Signed fi fj (-1)).signNormalize⟩
+          else none
       else none
     else none
   else none
 
-/-- Attempt a ternary-safe, sign-normalized `expand` (`plus` or `split`, `main.tex:297, 362`). -/
+/-- Attempt a ternary-safe, sign-normalized `expand` (`plus` or `split`, `main.tex:273–297, 362`)
+across all factor permutations. -/
 @[expose]
 def tryTernaryExpand {m n p : ℕ} (D : Scheme.DynScheme ℤ (Fin m) (Fin n) (Fin p))
     (mv : ExpandMove) : Scheme.DynScheme ℤ (Fin m) (Fin n) (Fin p) :=
@@ -206,21 +389,67 @@ def tryTernaryExpand {m n p : ℕ} (D : Scheme.DynScheme ℤ (Fin m) (Fin n) (Fi
       let fi : Fin r := ⟨mv.i, hi⟩
       let fj : Fin r := ⟨mv.j, hj⟩
       if mv.usePlus then
-        if fi ≠ fj then
-          if isTernaryMatBool (S.U fj - S.U fi) &&
-              isTernaryMatBool (S.V fi + S.V fj) &&
-              isTernaryMatBool (S.W fj - S.W fi) then
-            ⟨r + 1, (S.plusU fi fj).signNormalize⟩
-          else D
+        if fi ≠ fj &&
+            !(matEqBool (S.U fi) (S.U fj)) &&
+            !(matEqBool (S.V fi) (S.V fj)) &&
+            !(matEqBool (S.W fi) (S.W fj)) then
+          match mv.axis with
+          | .U =>
+            if isTernaryMatBool (S.U fj - S.U fi) &&
+                isTernaryMatBool (S.V fi + S.V fj) &&
+                isTernaryMatBool (S.W fj - S.W fi) then
+              ⟨r + 1, (S.plusU fi fj).signNormalize⟩
+            else D
+          | .V =>
+            if isTernaryMatBool (S.V fj - S.V fi) &&
+                isTernaryMatBool (S.W fi + S.W fj) &&
+                isTernaryMatBool (S.U fj - S.U fi) then
+              ⟨r + 1, (S.plusV fi fj).signNormalize⟩
+            else D
+          | .W =>
+            if isTernaryMatBool (S.W fj - S.W fi) &&
+                isTernaryMatBool (S.U fi + S.U fj) &&
+                isTernaryMatBool (S.V fj - S.V fi) then
+              ⟨r + 1, (S.plusW fi fj).signNormalize⟩
+            else D
+          | .U' =>
+            if isTernaryMatBool (S.U fj - S.U fi) &&
+                isTernaryMatBool (S.W fi + S.W fj) &&
+                isTernaryMatBool (S.V fj - S.V fi) then
+              ⟨r + 1, (S.plusU' fi fj).signNormalize⟩
+            else D
+          | .V' =>
+            if isTernaryMatBool (S.V fj - S.V fi) &&
+                isTernaryMatBool (S.U fi + S.U fj) &&
+                isTernaryMatBool (S.W fj - S.W fi) then
+              ⟨r + 1, (S.plusV' fi fj).signNormalize⟩
+            else D
+          | .W' =>
+            if isTernaryMatBool (S.W fj - S.W fi) &&
+                isTernaryMatBool (S.V fi + S.V fj) &&
+                isTernaryMatBool (S.U fj - S.U fi) then
+              ⟨r + 1, (S.plusW' fi fj).signNormalize⟩
+            else D
         else D
       else
-        if isTernaryMatBool (S.U fi - S.U fj) then
-          ⟨r + 1, (S.splitU fi fj).signNormalize⟩
-        else D
+        match mv.axis with
+        | .U | .U' =>
+          if !(matEqBool (S.U fi) (S.U fj)) && isTernaryMatBool (S.U fi - S.U fj) then
+            ⟨r + 1, (S.splitU fi fj).signNormalize⟩
+          else D
+        | .V | .V' =>
+          if !(matEqBool (S.V fi) (S.V fj)) && isTernaryMatBool (S.V fi - S.V fj) then
+            ⟨r + 1, (S.splitV fi fj).signNormalize⟩
+          else D
+        | .W | .W' =>
+          if !(matEqBool (S.W fi) (S.W fj)) && isTernaryMatBool (S.W fi - S.W fj) then
+            ⟨r + 1, (S.splitW fi fj).signNormalize⟩
+          else D
     else D
   else D
 
-/-- Attempt a ternary-safe, sign-normalized `reduce` (`main.tex:289–294, 372`). -/
+/-- Attempt a ternary-safe, sign-normalized `reduce` (`main.tex:289–297, 372`) across all three
+factor-pair orientations (`UV`, `VW`, `WU`). -/
 @[expose]
 def tryTernaryReduce {m n p : ℕ} (D : Scheme.DynScheme ℤ (Fin m) (Fin n) (Fin p))
     (mv : ReduceMove) : Scheme.DynScheme ℤ (Fin m) (Fin n) (Fin p) :=
@@ -231,11 +460,25 @@ def tryTernaryReduce {m n p : ℕ} (D : Scheme.DynScheme ℤ (Fin m) (Fin n) (Fi
       if hj : mv.j < r + 1 then
         let fi : Fin r := ⟨mv.i, hi⟩
         let fj : Fin (r + 1) := ⟨mv.j, hj⟩
-        if matEqBool (S.U (fj.succAbove fi)) (S.U fj) &&
-            matEqBool (S.V (fj.succAbove fi)) (S.V fj) &&
-            isTernaryMatBool (S.W (fj.succAbove fi) + S.W fj) then
-          ⟨r, (S.reduceUV fi fj).signNormalize⟩
-        else ⟨r + 1, S⟩
+        match mv.axis with
+        | .UV =>
+          if matEqBool (S.U (fj.succAbove fi)) (S.U fj) &&
+              matEqBool (S.V (fj.succAbove fi)) (S.V fj) &&
+              isTernaryMatBool (S.W (fj.succAbove fi) + S.W fj) then
+            ⟨r, (S.reduceUV fi fj).signNormalize⟩
+          else ⟨r + 1, S⟩
+        | .VW =>
+          if matEqBool (S.V (fj.succAbove fi)) (S.V fj) &&
+              matEqBool (S.W (fj.succAbove fi)) (S.W fj) &&
+              isTernaryMatBool (S.U (fj.succAbove fi) + S.U fj) then
+            ⟨r, (S.reduceVW fi fj).signNormalize⟩
+          else ⟨r + 1, S⟩
+        | .WU =>
+          if matEqBool (S.W (fj.succAbove fi)) (S.W fj) &&
+              matEqBool (S.U (fj.succAbove fi)) (S.U fj) &&
+              isTernaryMatBool (S.V (fj.succAbove fi) + S.V fj) then
+            ⟨r, (S.reduceWU fi fj).signNormalize⟩
+          else ⟨r + 1, S⟩
       else ⟨r + 1, S⟩
     else ⟨r + 1, S⟩
 
@@ -323,6 +566,38 @@ theorem tryTernaryFlip_sound {m n p : ℕ} {D D' : Scheme.DynScheme ℤ (Fin m) 
       (Scheme.signNormalize_isTernary_iff _).mpr
         (Scheme.isTernary_flipWSigned hT hcond.1.2 hcond.2),
       Scheme.signNormalize_isSignNormalized _⟩
+  · refine ite_prop P (fun hcond X hX ↦ ?_) (fun _ _ h ↦ by cases h)
+    cases hX
+    simp only [Bool.and_eq_true, matEqBool_eq_true_iff, isTernaryMatBool_eq_true_iff] at hcond
+    exact ⟨(Scheme.signNormalize_satisfiesBrent_iff _).mpr
+        (Scheme.satisfiesBrent_flipU' hne hcond.1.1 hB),
+      (Scheme.signNormalize_isTernary_iff _).mpr
+        (Scheme.isTernary_flipU' hT hcond.1.2 hcond.2),
+      Scheme.signNormalize_isSignNormalized _⟩
+  · refine ite_prop P (fun hcond X hX ↦ ?_) (fun _ _ h ↦ by cases h)
+    cases hX
+    simp only [Bool.and_eq_true, matEqBool_eq_true_iff, isTernaryMatBool_eq_true_iff] at hcond
+    exact ⟨(Scheme.signNormalize_satisfiesBrent_iff _).mpr
+        (Scheme.satisfiesBrent_flipV' hne hcond.1.1 hB),
+      (Scheme.signNormalize_isTernary_iff _).mpr
+        (Scheme.isTernary_flipV' hT hcond.1.2 hcond.2),
+      Scheme.signNormalize_isSignNormalized _⟩
+  · refine ite_prop P (fun hcond X hX ↦ ?_) (fun _ _ h ↦ by cases h)
+    cases hX
+    simp only [Bool.and_eq_true, matEqBool_eq_true_iff, isTernaryMatBool_eq_true_iff] at hcond
+    exact ⟨(Scheme.signNormalize_satisfiesBrent_iff _).mpr
+        (Scheme.satisfiesBrent_flipW' hne hcond.1.1 hB),
+      (Scheme.signNormalize_isTernary_iff _).mpr
+        (Scheme.isTernary_flipW' hT hcond.1.2 hcond.2),
+      Scheme.signNormalize_isSignNormalized _⟩
+  · refine ite_prop P (fun hcond X hX ↦ ?_) (fun _ _ h ↦ by cases h)
+    cases hX
+    simp only [Bool.and_eq_true, matEqBool_eq_true_iff, isTernaryMatBool_eq_true_iff] at hcond
+    exact ⟨(Scheme.signNormalize_satisfiesBrent_iff _).mpr
+        (Scheme.satisfiesBrent_flipW'Signed hne (by norm_num) hcond.1.1 hB),
+      (Scheme.signNormalize_isTernary_iff _).mpr
+        (Scheme.isTernary_flipW'Signed hT hcond.1.2 hcond.2),
+      Scheme.signNormalize_isSignNormalized _⟩
 
 /-- `tryTernaryExpand` preserves Brent validity, ternarity, and sign normalization. -/
 theorem tryTernaryExpand_sound {m n p : ℕ} {D : Scheme.DynScheme ℤ (Fin m) (Fin n) (Fin p)}
@@ -338,18 +613,77 @@ theorem tryTernaryExpand_sound {m n p : ℕ} {D : Scheme.DynScheme ℤ (Fin m) (
   refine dite_prop P (fun hi ↦ ?_) (fun _ ↦ ⟨hB, hT, hN⟩)
   refine dite_prop P (fun hj ↦ ?_) (fun _ ↦ ⟨hB, hT, hN⟩)
   refine ite_prop P (fun _ ↦ ?_) (fun _ ↦ ?_)
-  · refine ite_prop P (fun hne ↦ ?_) (fun _ ↦ ⟨hB, hT, hN⟩)
-    refine ite_prop P (fun hcond ↦ ?_) (fun _ ↦ ⟨hB, hT, hN⟩)
-    simp only [Bool.and_eq_true, isTernaryMatBool_eq_true_iff] at hcond
-    exact ⟨(Scheme.signNormalize_satisfiesBrent_iff _).mpr (Scheme.satisfiesBrent_plusU hne hB),
-      (Scheme.signNormalize_isTernary_iff _).mpr
-        (Scheme.isTernary_plusU hT hcond.1.1 hcond.1.2 hcond.2),
-      Scheme.signNormalize_isSignNormalized _⟩
-  · refine ite_prop P (fun hcond ↦ ?_) (fun _ ↦ ⟨hB, hT, hN⟩)
-    rw [isTernaryMatBool_eq_true_iff] at hcond
-    exact ⟨(Scheme.signNormalize_satisfiesBrent_iff _).mpr (Scheme.satisfiesBrent_splitU _ _ hB),
-      (Scheme.signNormalize_isTernary_iff _).mpr (Scheme.isTernary_splitU hT hcond),
-      Scheme.signNormalize_isSignNormalized _⟩
+  · refine ite_prop P (fun hpre ↦ ?_) (fun _ ↦ ⟨hB, hT, hN⟩)
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at hpre
+    have hne : (⟨mv.i, hi⟩ : Fin D.1) ≠ ⟨mv.j, hj⟩ := hpre.1.1.1
+    cases mv.axis
+    · refine ite_prop P (fun hcond ↦ ?_) (fun _ ↦ ⟨hB, hT, hN⟩)
+      simp only [Bool.and_eq_true, isTernaryMatBool_eq_true_iff] at hcond
+      exact ⟨(Scheme.signNormalize_satisfiesBrent_iff _).mpr (Scheme.satisfiesBrent_plusU hne hB),
+        (Scheme.signNormalize_isTernary_iff _).mpr
+          (Scheme.isTernary_plusU hT hcond.1.1 hcond.1.2 hcond.2),
+        Scheme.signNormalize_isSignNormalized _⟩
+    · refine ite_prop P (fun hcond ↦ ?_) (fun _ ↦ ⟨hB, hT, hN⟩)
+      simp only [Bool.and_eq_true, isTernaryMatBool_eq_true_iff] at hcond
+      exact ⟨(Scheme.signNormalize_satisfiesBrent_iff _).mpr (Scheme.satisfiesBrent_plusV hne hB),
+        (Scheme.signNormalize_isTernary_iff _).mpr
+          (Scheme.isTernary_plusV hT hcond.1.1 hcond.1.2 hcond.2),
+        Scheme.signNormalize_isSignNormalized _⟩
+    · refine ite_prop P (fun hcond ↦ ?_) (fun _ ↦ ⟨hB, hT, hN⟩)
+      simp only [Bool.and_eq_true, isTernaryMatBool_eq_true_iff] at hcond
+      exact ⟨(Scheme.signNormalize_satisfiesBrent_iff _).mpr (Scheme.satisfiesBrent_plusW hne hB),
+        (Scheme.signNormalize_isTernary_iff _).mpr
+          (Scheme.isTernary_plusW hT hcond.1.1 hcond.1.2 hcond.2),
+        Scheme.signNormalize_isSignNormalized _⟩
+    · refine ite_prop P (fun hcond ↦ ?_) (fun _ ↦ ⟨hB, hT, hN⟩)
+      simp only [Bool.and_eq_true, isTernaryMatBool_eq_true_iff] at hcond
+      exact ⟨(Scheme.signNormalize_satisfiesBrent_iff _).mpr (Scheme.satisfiesBrent_plusU' hne hB),
+        (Scheme.signNormalize_isTernary_iff _).mpr
+          (Scheme.isTernary_plusU' hT hcond.1.1 hcond.1.2 hcond.2),
+        Scheme.signNormalize_isSignNormalized _⟩
+    · refine ite_prop P (fun hcond ↦ ?_) (fun _ ↦ ⟨hB, hT, hN⟩)
+      simp only [Bool.and_eq_true, isTernaryMatBool_eq_true_iff] at hcond
+      exact ⟨(Scheme.signNormalize_satisfiesBrent_iff _).mpr (Scheme.satisfiesBrent_plusV' hne hB),
+        (Scheme.signNormalize_isTernary_iff _).mpr
+          (Scheme.isTernary_plusV' hT hcond.1.1 hcond.1.2 hcond.2),
+        Scheme.signNormalize_isSignNormalized _⟩
+    · refine ite_prop P (fun hcond ↦ ?_) (fun _ ↦ ⟨hB, hT, hN⟩)
+      simp only [Bool.and_eq_true, isTernaryMatBool_eq_true_iff] at hcond
+      exact ⟨(Scheme.signNormalize_satisfiesBrent_iff _).mpr (Scheme.satisfiesBrent_plusW' hne hB),
+        (Scheme.signNormalize_isTernary_iff _).mpr
+          (Scheme.isTernary_plusW' hT hcond.1.1 hcond.1.2 hcond.2),
+        Scheme.signNormalize_isSignNormalized _⟩
+  · cases mv.axis
+    · refine ite_prop P (fun hcond ↦ ?_) (fun _ ↦ ⟨hB, hT, hN⟩)
+      simp only [Bool.and_eq_true, isTernaryMatBool_eq_true_iff] at hcond
+      exact ⟨(Scheme.signNormalize_satisfiesBrent_iff _).mpr (Scheme.satisfiesBrent_splitU _ _ hB),
+        (Scheme.signNormalize_isTernary_iff _).mpr (Scheme.isTernary_splitU hT hcond.2),
+        Scheme.signNormalize_isSignNormalized _⟩
+    · refine ite_prop P (fun hcond ↦ ?_) (fun _ ↦ ⟨hB, hT, hN⟩)
+      simp only [Bool.and_eq_true, isTernaryMatBool_eq_true_iff] at hcond
+      exact ⟨(Scheme.signNormalize_satisfiesBrent_iff _).mpr (Scheme.satisfiesBrent_splitV _ _ hB),
+        (Scheme.signNormalize_isTernary_iff _).mpr (Scheme.isTernary_splitV hT hcond.2),
+        Scheme.signNormalize_isSignNormalized _⟩
+    · refine ite_prop P (fun hcond ↦ ?_) (fun _ ↦ ⟨hB, hT, hN⟩)
+      simp only [Bool.and_eq_true, isTernaryMatBool_eq_true_iff] at hcond
+      exact ⟨(Scheme.signNormalize_satisfiesBrent_iff _).mpr (Scheme.satisfiesBrent_splitW _ _ hB),
+        (Scheme.signNormalize_isTernary_iff _).mpr (Scheme.isTernary_splitW hT hcond.2),
+        Scheme.signNormalize_isSignNormalized _⟩
+    · refine ite_prop P (fun hcond ↦ ?_) (fun _ ↦ ⟨hB, hT, hN⟩)
+      simp only [Bool.and_eq_true, isTernaryMatBool_eq_true_iff] at hcond
+      exact ⟨(Scheme.signNormalize_satisfiesBrent_iff _).mpr (Scheme.satisfiesBrent_splitU _ _ hB),
+        (Scheme.signNormalize_isTernary_iff _).mpr (Scheme.isTernary_splitU hT hcond.2),
+        Scheme.signNormalize_isSignNormalized _⟩
+    · refine ite_prop P (fun hcond ↦ ?_) (fun _ ↦ ⟨hB, hT, hN⟩)
+      simp only [Bool.and_eq_true, isTernaryMatBool_eq_true_iff] at hcond
+      exact ⟨(Scheme.signNormalize_satisfiesBrent_iff _).mpr (Scheme.satisfiesBrent_splitV _ _ hB),
+        (Scheme.signNormalize_isTernary_iff _).mpr (Scheme.isTernary_splitV hT hcond.2),
+        Scheme.signNormalize_isSignNormalized _⟩
+    · refine ite_prop P (fun hcond ↦ ?_) (fun _ ↦ ⟨hB, hT, hN⟩)
+      simp only [Bool.and_eq_true, isTernaryMatBool_eq_true_iff] at hcond
+      exact ⟨(Scheme.signNormalize_satisfiesBrent_iff _).mpr (Scheme.satisfiesBrent_splitW _ _ hB),
+        (Scheme.signNormalize_isTernary_iff _).mpr (Scheme.isTernary_splitW hT hcond.2),
+        Scheme.signNormalize_isSignNormalized _⟩
 
 /-- `tryTernaryReduce` preserves Brent validity, ternarity, and sign normalization. -/
 theorem tryTernaryReduce_sound {m n p : ℕ} {D : Scheme.DynScheme ℤ (Fin m) (Fin n) (Fin p)}
@@ -368,12 +702,25 @@ theorem tryTernaryReduce_sound {m n p : ℕ} {D : Scheme.DynScheme ℤ (Fin m) (
     dsimp only [tryTernaryReduce]
     refine dite_prop P (fun hi ↦ ?_) (fun _ ↦ ⟨hB, hT, hN⟩)
     refine dite_prop P (fun hj ↦ ?_) (fun _ ↦ ⟨hB, hT, hN⟩)
-    refine ite_prop P (fun hcond ↦ ?_) (fun _ ↦ ⟨hB, hT, hN⟩)
-    simp only [Bool.and_eq_true, matEqBool_eq_true_iff, isTernaryMatBool_eq_true_iff] at hcond
-    exact ⟨(Scheme.signNormalize_satisfiesBrent_iff _).mpr
-        (Scheme.satisfiesBrent_reduceUV hcond.1.1 hcond.1.2 hB),
-      (Scheme.signNormalize_isTernary_iff _).mpr (Scheme.isTernary_reduceUV hT hcond.2),
-      Scheme.signNormalize_isSignNormalized _⟩
+    cases mv.axis
+    · refine ite_prop P (fun hcond ↦ ?_) (fun _ ↦ ⟨hB, hT, hN⟩)
+      simp only [Bool.and_eq_true, matEqBool_eq_true_iff, isTernaryMatBool_eq_true_iff] at hcond
+      exact ⟨(Scheme.signNormalize_satisfiesBrent_iff _).mpr
+          (Scheme.satisfiesBrent_reduceUV hcond.1.1 hcond.1.2 hB),
+        (Scheme.signNormalize_isTernary_iff _).mpr (Scheme.isTernary_reduceUV hT hcond.2),
+        Scheme.signNormalize_isSignNormalized _⟩
+    · refine ite_prop P (fun hcond ↦ ?_) (fun _ ↦ ⟨hB, hT, hN⟩)
+      simp only [Bool.and_eq_true, matEqBool_eq_true_iff, isTernaryMatBool_eq_true_iff] at hcond
+      exact ⟨(Scheme.signNormalize_satisfiesBrent_iff _).mpr
+          (Scheme.satisfiesBrent_reduceVW hcond.1.1 hcond.1.2 hB),
+        (Scheme.signNormalize_isTernary_iff _).mpr (Scheme.isTernary_reduceVW hT hcond.2),
+        Scheme.signNormalize_isSignNormalized _⟩
+    · refine ite_prop P (fun hcond ↦ ?_) (fun _ ↦ ⟨hB, hT, hN⟩)
+      simp only [Bool.and_eq_true, matEqBool_eq_true_iff, isTernaryMatBool_eq_true_iff] at hcond
+      exact ⟨(Scheme.signNormalize_satisfiesBrent_iff _).mpr
+          (Scheme.satisfiesBrent_reduceWU hcond.1.1 hcond.1.2 hB),
+        (Scheme.signNormalize_isTernary_iff _).mpr (Scheme.isTernary_reduceWU hT hcond.2),
+        Scheme.signNormalize_isSignNormalized _⟩
 
 /-- Invariant preservation and monotone best-rank property for one step of Algorithm 1
 (`alg:random_walk`, `main.tex:356–381`). -/
@@ -502,9 +849,10 @@ def applyResizeOp (bestPool : List AnyScheme) (S₁ : AnyScheme) (op : ResizeOp)
   match op with
   | .project col =>
     match S₁ with
-    | ⟨m, n, p + 1, r, sc⟩ =>
+    | ⟨m, n, p + 1, _, sc⟩ =>
       if hc : col < p + 1 then
-        ⟨m, n, p, r, (sc.projectPAt ⟨col, hc⟩).signNormalize⟩
+        let pruned := projectPPrunedFin ⟨col, hc⟩ sc
+        ⟨m, n, p, pruned.1, pruned.2.signNormalize⟩
       else S₁
     | S₀ => S₀
   | .product idx =>
@@ -555,6 +903,57 @@ theorem tryMergeAny_sound {A B M : AnyScheme} (hres : tryMergeAny A B = some M)
     (Scheme.signNormalize_isTernary_iff _).mpr (Scheme.isTernary_mergePFin hAT hBT),
     Scheme.signNormalize_isSignNormalized _⟩
 
+/-- `applyResizeOp .project` never increases rank (`main.tex:301`). -/
+theorem applyResizeOp_project_rank_le (bestPool : List AnyScheme) (S₁ : AnyScheme) (col : ℕ) :
+    (applyResizeOp bestPool S₁ (.project col)).r ≤ S₁.r := by
+  rcases S₁ with ⟨m, n, p, r, sc⟩
+  cases p with
+  | zero => exact le_rfl
+  | succ p =>
+    dsimp only [applyResizeOp]
+    split_ifs with hc
+    · exact projectPPrunedFin_rank_le ⟨col, hc⟩ sc
+    · exact le_rfl
+
+private lemma matrix_smul_ne_zero {a b : ℕ} {s : ℤ} {M : Matrix (Fin a) (Fin b) ℤ}
+    (hs : s * s = 1) (hM : M ≠ 0) : s • M ≠ 0 := by
+  intro h0
+  apply hM
+  calc
+    M = (s * s) • M := by rw [hs, one_smul]
+    _ = s • (s • M) := mul_smul s s M
+    _ = 0 := by rw [h0, smul_zero]
+
+/-- When `applyResizeOp .project` excludes a valid column `col < S₁.p`, all zero rank-one
+summands are removed from the resulting scheme (`main.tex:301`). -/
+theorem applyResizeOp_project_nonzero (bestPool : List AnyScheme)
+    {m n p r : ℕ} (sc : Scheme ℤ (Fin m) (Fin n) (Fin (p + 1)) r)
+    {col : ℕ} (hc : col < p + 1)
+    (k : Fin (applyResizeOp bestPool ⟨m, n, p + 1, r, sc⟩ (.project col)).r) :
+    (applyResizeOp bestPool ⟨m, n, p + 1, r, sc⟩ (.project col)).scheme.U k ≠ 0 ∧
+      (applyResizeOp bestPool ⟨m, n, p + 1, r, sc⟩ (.project col)).scheme.V k ≠ 0 ∧
+      (applyResizeOp bestPool ⟨m, n, p + 1, r, sc⟩ (.project col)).scheme.W k ≠ 0 := by
+  let P : AnyScheme → Prop :=
+    fun X ↦ ∀ k : Fin X.r, X.scheme.U k ≠ 0 ∧ X.scheme.V k ≠ 0 ∧ X.scheme.W k ≠ 0
+  suffices hP : P (applyResizeOp bestPool ⟨m, n, p + 1, r, sc⟩ (.project col)) from hP k
+  dsimp only [applyResizeOp]
+  refine dite_prop P (fun hc' k' ↦ ?_) (fun hnc ↦ absurd hc hnc)
+  obtain ⟨hU, hV, hW⟩ := projectPPrunedFin_nonzero ⟨col, hc'⟩ sc k'
+  refine ⟨?_, ?_, ?_⟩
+  · simpa only [Scheme.signNormalize_U] using
+      matrix_smul_ne_zero (firstNonzeroSign_mul_self _) hU
+  · simpa only [Scheme.signNormalize_V] using
+      matrix_smul_ne_zero (firstNonzeroSign_mul_self _) hV
+  · have hsq :
+        (firstNonzeroSign (flattenMat ((projectPPrunedFin ⟨col, hc'⟩ sc).2.U k')) *
+          firstNonzeroSign (flattenMat ((projectPPrunedFin ⟨col, hc'⟩ sc).2.V k'))) *
+        (firstNonzeroSign (flattenMat ((projectPPrunedFin ⟨col, hc'⟩ sc).2.U k')) *
+          firstNonzeroSign (flattenMat ((projectPPrunedFin ⟨col, hc'⟩ sc).2.V k'))) = 1 := by
+      have ha := firstNonzeroSign_mul_self (flattenMat ((projectPPrunedFin ⟨col, hc'⟩ sc).2.U k'))
+      have hb := firstNonzeroSign_mul_self (flattenMat ((projectPPrunedFin ⟨col, hc'⟩ sc).2.V k'))
+      rw [mul_mul_mul_comm, ha, hb, mul_one]
+    simpa only [Scheme.signNormalize_W] using matrix_smul_ne_zero hsq hW
+
 /-- `applyResizeOp` preserves Brent validity, ternarity, and sign normalization. -/
 theorem applyResizeOp_sound {bestPool : List AnyScheme} {S₁ : AnyScheme} (op : ResizeOp)
     (hB : S₁.scheme.SatisfiesBrent) (hT : S₁.scheme.IsTernary) (hN : S₁.scheme.IsSignNormalized)
@@ -572,8 +971,9 @@ theorem applyResizeOp_sound {bestPool : List AnyScheme} {S₁ : AnyScheme} (op :
     | succ p =>
       dsimp only [applyResizeOp]
       refine dite_prop P (fun hc ↦ ?_) (fun _ ↦ ⟨hB, hT, hN⟩)
-      exact ⟨(Scheme.signNormalize_satisfiesBrent_iff _).mpr (Scheme.satisfiesBrent_projectP _ hB),
-        (Scheme.signNormalize_isTernary_iff _).mpr (Scheme.isTernary_projectP _ hT),
+      exact ⟨(Scheme.signNormalize_satisfiesBrent_iff _).mpr
+          (satisfiesBrent_projectPPrunedFin ⟨col, hc⟩ hB),
+        (Scheme.signNormalize_isTernary_iff _).mpr (isTernary_projectPPrunedFin ⟨col, hc⟩ hT),
         Scheme.signNormalize_isSignNormalized _⟩
   | product idx =>
     simp only [applyResizeOp]

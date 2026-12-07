@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nazanin Mirhosseini, Jie Luo, "Unified
    Error Analysis for Synchronous and Asynchronous Two-User Random Access", arXiv:2511.17718
-   (v1), https://arxiv.org/abs/2511.17718. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2511.17718. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,7 +18,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 Formalizes the two-user staggered-frame asynchronous multiple-access transmission model and
 subset-decoding generalized error performance `GEP_D` from Section III of Mirhosseini and Luo
-(`arXiv:2511.17718v1`).
+(`arXiv:2511.17718v2`).
 
 ## Main declarations
 
@@ -34,7 +34,7 @@ subset-decoding generalized error performance `GEP_D` from Section III of Mirhos
 
 ## Source correspondence & errata
 
-`ISIT2026_Arxiv_Version.tex` (`arXiv:2511.17718v1`): Section III-A
+`ISIT2026_Arxiv_Version.tex` (`arXiv:2511.17718v2`): Section III-A
 (`\label{FigAsynchronous}`, lines 219–245), III-B (`\label{ExtendedGEPM}`, lines 247–260), and
 Appendix C (`\label{AppGEPD}`, lines 650–811). Source discrepancies: None.
 -/

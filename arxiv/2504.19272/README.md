@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2504.19272`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Patrick Fischer and Claudio F. Paganini, *Causal Fermion
 Systems: Spacetime as the web of correlations of a many-body quantum system* (`arXiv:2504.19272v1`,
 *Class. Quantum Grav.* **43**, 045005 (2026), DOI `10.1088/1361-6382/ae2379`).
@@ -86,13 +88,25 @@ repairs.
 * **Source formula**: `main.tex:1220` states $\mathcal{L}(x, y) = 4\,\mathrm{Var}[\tilde{A}_{xy}] = 16 |\alpha|^2 (X_\mu X^\mu - \varepsilon^2 r^2)$, and the same $16 |\alpha|^2$ prefactor appears in `main.tex:1231` and `main.tex:1245` (`eq:total-variance`).
 * **Note**: From `main.tex:1214-1215`, $a_\mu = 2|\alpha|^2 X_\mu$ and $c_{0i} = -2|\alpha|^2 \varepsilon (y_i - x_i)$ are quadratic in $\alpha$. Substituting into $a_\mu a^\mu + 2 c_{\mu\nu} c^{\mu\nu}$ (`main.tex:1171, 1177`) therefore yields $4|\alpha|^4 (X_\mu X^\mu - \varepsilon^2 r^2)$, so for $X_\mu X^\mu > \varepsilon^2 r^2$,
   $$\mathcal{L}(x, y) = 4\,\mathrm{Var}[\tilde{A}_{xy}] = 16|\alpha|^4 \bigl(X_\mu X^\mu - \varepsilon^2 r^2\bigr),$$
-  with $|\alpha|^4$ in place of $|\alpha|^2$. (Note also two minor typographical slips: `main.tex:1177` drops the factor $4$ in front of $\mathrm{Var}_\Omega[\tilde{A}_{xy}]$ in an intermediate equality before restoring it in `main.tex:1220`, and `main.tex:1444` prints $\mathcal{H}_b$ for $\mathcal{H}_B$.)
+  with $|\alpha|^4$ in place of $|\alpha|^2$. (Note also two minor typographical slips: `main.tex:1177` drops the factor $4$ in front of $a_\mu a^\mu + 2 c_{\mu\nu} c^{\mu\nu}$ in an intermediate equality before writing $4\,\mathrm{Var}_\Omega[\tilde{A}_{xy}]$, and `main.tex:1444` prints $\mathcal{H}_b$ for $\mathcal{H}_B$.)
 * **Formalized disproofs** (`Papers/arxiv_2504_19272/ContinuumLimit.lean`):
   * `Papers.arxiv_2504_19272.errata_regularized_lagrangian_alpha_power_disproof` (explicit numerical witness $\alpha = 2, \beta = 1, \varepsilon = 1, x = 0, y = (1,0,0,0)$ giving $\mathcal{L}(x,y) = 64 \neq 16$)
   * `Papers.arxiv_2504_19272.errata_regularized_sea_lagrangian_alpha_power_disproof` (Dirac-sea witness for any $m > 0$ at sufficiently small $\varepsilon > 0$ where $|\alpha| > 1$)
 * **Sharp formula**:
   * `Papers.arxiv_2504_19272.closedChainDiscriminant_regVec`
   * `Papers.arxiv_2504_19272.regularized_lagrangian_eq_sixteen_norm_pow_four`
+
+---
+
+### 6. Omitted Outer $d\rho(y)$ Integral in the Boundedness Constraint (`main.tex:414`)
+
+* **Source location**: `main.tex:414` vs. `eq:el-equation-l` (`main.tex:423`, `arXiv:2504.19272v1`).
+* **Source formula**: `main.tex:414` prints $\int_{\mathcal{F}_n} \left( \sum_{j=1}^{2n} \lvert\lambda^{xy}_j\rvert \right)^2 d\rho(x) \le \mathrm{const}$ with a free variable $y$.
+* **Note**: The standard boundedness constraint in causal fermion systems whose first variation yields the $\kappa \int_M (\sum_{j=1}^{2n} \lvert\lambda^{xy}_j\rvert)^2 d\rho(y)$ term in `eq:el-equation-l` (`main.tex:423`) is the double integral $\iint_{\mathcal{F}_n \times \mathcal{F}_n} (\sum_{j=1}^{2n} \lvert\lambda^{xy}_j\rvert)^2\, d\rho(x)\, d\rho(y) \le C$. Moreover, using an extended-real Lebesgue integral avoids Bochner `integral_undef` collapse on divergent non-integrable probability measures (`exists_volumeConstraint_not_boundednessConstraint`), while Dirac measures satisfy all three constraints simultaneously (`exists_satisfiesAllConstraints_witness`).
+* **Adjusted formulation** (`Papers/arxiv_2504_19272/Defs.lean`):
+  * `Papers.arxiv_2504_19272.SatisfiesBoundednessConstraint`
+  * `Papers.arxiv_2504_19272.exists_satisfiesAllConstraints_witness`
+  * `Papers.arxiv_2504_19272.exists_volumeConstraint_not_boundednessConstraint`
 
 ## Source & Attribution
 
@@ -104,6 +118,13 @@ repairs.
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
+## Conditional Hypotheses
+
+* **Born's Rule Conjecture (`BornsRuleConjecture`, Conjecture 3.8, `main.tex:669-674`)**:
+  > *Let $(\mathcal{M}, g)$ be a classical globally hyperbolic spacetime. Let $B$ be a compact simply connected subset of a Cauchy surface $\mathcal{N}$. Suppose that $\mathcal{U} = D(B)$ is the domain of dependence of $B$. Then Proposition 3.1 of Finster and Reintjes (Adv. Theor. Math. Phys. 19 (2015), 761–803; `arXiv:1301.5420`) can be applied to pull back the spacetime observable of $\mathcal{U}$ to an observable on $B$.*
+
+  This open conjecture is formalized as an explicit `Prop` hypothesis `Papers.arxiv_2504_19272.BornsRuleConjecture` on Lorentzian Cauchy developments (`PaperLib.Geometry.Lorentzian.CauchyDevelopment`) with a fixed hypersurface measure assignment `μ : Set X → Measure X` and a single positive-operator-valued spatial density `K : X → H →L[ℂ] H` per Cauchy surface `N` (uniform across all compact simply connected `B ⊆ N`). The conditional consequences `Papers.arxiv_2504_19272.exists_hypersurface_null_vanishing_of_bornsRuleConjecture` and `Papers.arxiv_2504_19272.hypersurface_union_add_of_bornsRuleConjecture` take `BornsRuleConjecture` explicitly for the fixed `μ N`, while positivity of the domain-of-dependence position observable `Papers.arxiv_2504_19272.isPositive_positionObservable_cauchyDevelopment` is proved unconditionally.
+
 ## Scope
 
 All declarations in `Papers/arxiv_2504_19272/` live inside `namespace Papers.arxiv_2504_19272` and
@@ -112,16 +133,8 @@ typecheck cleanly with zero `sorry`s strictly **under standard Lean axioms** (`p
 
 Three mathematical scope notes apply directly to the source preprint (`arXiv:2504.19272v1`):
 
-1. **Open conjecture (`main.tex:669-674`, Born's rule pullback)**: The paper states a conjecture
-   relating spacetime position observables $\mathcal{O}(F(D(B)))$ on the Cauchy development $D(B)$
-   of a compact simply connected subset $B$ of a Cauchy surface $N$ in a $3+1$-dimensional globally
-   hyperbolic spacetime to positive spatial hypersurface observables $\int_B K_N\,d\mu_N$ via
-   Proposition 3.1 of Finster and Reintjes (*Adv. Theor. Math. Phys.* **19** (2015), 761–803;
-   `arXiv:1301.5420`). This is formalized as an explicit `Prop` predicate
-   `Papers.arxiv_2504_19272.BornsRuleConjecture` on Lorentzian Cauchy developments
-   (`PaperLib.Geometry.Lorentzian.CauchyDevelopment`) alongside the conditional null-vanishing
-   corollary `exists_hypersurface_null_vanishing_of_bornsRuleConjecture` and the unconditional
-   positivity theorem `isPositive_positionObservable_cauchyDevelopment`.
+1. **Open conjecture (`## Conditional Hypotheses`)**: Conjecture 3.8 (`main.tex:669-674`) is
+   explicitly carried as the `: Prop` predicate `Papers.arxiv_2504_19272.BornsRuleConjecture`.
 2. **Numerical quadrature plot (`fig:total-variance`, `main.tex:1254-1283`)**: Section 4.3 plots
    `numerical-integration.dat` for $m\varepsilon \in [10^{-20}, 10^{-12}]$ and reports an empirical
    power-law fit $l_\varepsilon(x) \approx 2.7 \times 10^{-8} (m\varepsilon)^8 \to 0$. The
@@ -129,31 +142,33 @@ Three mathematical scope notes apply directly to the source preprint (`arXiv:250
    timelike condition and Lagrangian, and basepoint independence `regularizedTotalVariance_independent`
    of $l_\varepsilon(x)$, while noting that the numerical quadrature fit itself is an empirical
    experiment rather than a theorem.
-3. **Statement discrepancies (`## Formalization Notes`)**: Five discrepancies in the
+3. **Statement discrepancies (`## Formalization Notes`)**: Six discrepancies in the
    source text (Proposition 3.6(2), Proposition 3.11(2), Lemma 3.18(1)–(2), the $\delta(k^2 + m^2)$
-   sign in `main.tex:1201`, and the $|\alpha|^2$ vs. $|\alpha|^4$ prefactor in `main.tex:1220, 1231, 1245`)
-   are accompanied by formalized counterexamples on genuine causal fermion systems and sharp
-   amended theorems under which all downstream arguments in the paper go through.
+   sign in `main.tex:1201`, the $|\alpha|^2$ vs. $|\alpha|^4$ prefactor in `main.tex:1220, 1231, 1245`,
+   and the omitted outer $d\rho(y)$ integral in `main.tex:414`) are accompanied by formalized
+   witnesses/counterexamples on genuine causal fermion systems and sharp amended formulations.
 
 ## Module Structure
 
 ### Paper Modules (`Papers/arxiv_2504_19272/`)
 
-* `Papers/arxiv_2504_19272.lean` — Top-level entry point re-exporting all six sections.
 * `Papers/arxiv_2504_19272/Defs.lean` — **Section 2**: Operator manifold $\mathcal{F}_n$
-  (`cfsOperatorSet`), regular points $\mathcal{F}_n^{\mathrm{reg}}$ (`cfsRegularSet`),
-  `CausalFermionSystem`, local correlation pushforward, spacetime $M = \mathrm{supp}\,\rho$, spin
-  spaces and physical wave functions, causal trichotomy (`IsSpacelike`, `IsTimelike`, `IsLightlike`),
-  causal Lagrangian and action (including `setIntegral_causalLagrangian_eq_zero_of_isSpacelike`),
-  constraints, Euler–Lagrange function, and the concrete witness `exists_cfs_not_transitive_timelike`
-  showing non-transitivity of timelike separation.
+  (`cfsOperatorSet`, closedness in operator norm `isClosed_cfsOperatorSet`), regular points
+  $\mathcal{F}_n^{\mathrm{reg}}$ (`cfsRegularSet`), `CausalFermionSystem`, local correlation
+  pushforward, spacetime $M = \mathrm{supp}\,\rho$, spin spaces and physical wave functions, causal
+  trichotomy (`IsSpacelike`, `IsTimelike`, `IsLightlike`), causal Lagrangian and action (including
+  `setIntegral_causalLagrangian_eq_zero_of_isSpacelike`), constraints, Euler–Lagrange function, and
+  the concrete witness `exists_cfs_not_transitive_timelike` showing non-transitivity of timelike
+  separation.
 * `Papers/arxiv_2504_19272/SubsystemsAndObservables.lean` — **Section 3.0–3.1**: Auxiliary Hilbert
   spaces (`finrank_lt_finrank_of_auxiliaryHilbertSpace`), subsystems, particle and occupation numbers
   (`particleNumber_totalSystem`, `totalSystem_proj_eq_sum_rankOne`,
   `occupationNumber_totalSystem_eq_zero_iff`), Pauli exclusion principle (`pauliExclusionPrinciple`),
-  spacetime position observables (`positionObservable`), positivity for all subsystems and one-particle
-  states, restriction to $U \cap M$, total-system volume law (`prop_total_volume_of_subset_regular`),
-  disproofs and adjusted formulations for Proposition 3.6(2), and `BornsRuleConjecture`.
+  spacetime position observables (`positionObservable`, trace-class membership
+  `positionObservable_mem_traceClass`), positivity for all subsystems and one-particle states,
+  restriction to $U \cap M$, total-system volume law (`prop_total_volume_of_subset_regular`) on
+  arbitrary separable Hilbert spaces, disproofs and adjusted formulations for Proposition 3.6(2), and
+  `BornsRuleConjecture`.
 * `Papers/arxiv_2504_19272/Superposition.lean` — **Section 3.2**: Subsystem and one-particle
   measures/spacetimes, countable and finite-dimensional measure superposition
   (`prop_superposition_measure_tsum`, `prop_superposition_expectationValue_sum`), disproofs and
@@ -169,10 +184,11 @@ Three mathematical scope notes apply directly to the source preprint (`arXiv:250
   two-point correlation strengths, disproofs and adjusted formulations for Lemma 3.18, and unconditional
   reality of $b(x, y)$ (`lemma_totalCorrelationStrength_real`).
 * `Papers/arxiv_2504_19272/ContinuumLimit.lean` — **Section 4**: Dirac equation in $1+3$
-  Minkowski spacetime, local correlation map $F : \mathbb{R}^{1,3} \to \mathcal{F}_2$ and
-  continuum CFS (`localCorrelationCFS`), negative-energy Dirac sea projector `minkowskiSeaKernel`
-  via modified Bessel functions $K_1, K_2$, vector-scalar closed chain and unconditional variance
-  identity $\mathcal{L}(x, y) = 4\,\mathrm{Var}_\Omega[\tilde{A}_{xy}]$
+  Minkowski spacetime, general separable-Hilbert-space local correlation map and continuum CFS
+  (`localCorrelationMapOfEval`, `localCorrelationCFSOfEval`) and finite-dimensional specialization
+  (`localCorrelationMap`, `localCorrelationCFS`), negative-energy Dirac sea projector
+  `minkowskiSeaKernel` via modified Bessel functions $K_1, K_2$, vector-scalar closed chain and
+  unconditional variance identity $\mathcal{L}(x, y) = 4\,\mathrm{Var}_\Omega[\tilde{A}_{xy}]$
   (`prop_causalLagrangian_eq_four_operatorVariance`, `matrixVariance4_closedChainMatrix`),
   $i\varepsilon$-regularization with $\mathrm{Re}(z) > 0$, timelike characterization
   (`isTimelike_regVec_iff`), verification of the $\delta(k^2 + m^2)$ sign typo, disproof and
@@ -181,8 +197,12 @@ Three mathematical scope notes apply directly to the source preprint (`arXiv:250
 * `Papers/arxiv_2504_19272/Experiments.lean` — **Section 5**: Regular-point dimension lower bound
   $\dim\mathcal{H} \ge 2n$ (`two_mul_le_rank_of_mem_cfsRegularSet`), probe–background orthogonal
   splits (`ProbeBackgroundSplit`) and single-fermion probe obstruction, Corollary 5.1 delocalization
-  in the Minkowski continuum limit (`cor_minkowski_continuum_delocalized` and 4-state Dirac-sea
-  witness `exists_minkowski_diracSea_all_delocalized_witness`), preferred reference-frame bases
+  in the Minkowski continuum limit (`cor_minkowski_continuum_delocalized` on arbitrary separable
+  Hilbert spaces via composing Hegerfeldt's $L^2$ open-set non-vanishing theorem
+  `eq_zero_of_negEnergyDiracEvolution_ae_zero_on_open` with
+  `isDelocalized_localCorrelationCFSOfEval_of_dense_nonzero`, infinite-dimensional $\ell^2(\mathbb{N})$
+  witness `exists_minkowski_l2_negEnergy_delocalized_witness`, and 4-state Dirac-sea witness
+  `exists_minkowski_diracSea_all_delocalized_witness`), preferred reference-frame bases
   (`IsPreferredBasis`, `exists_preferredBasis`), quasi-delocalized states (`IsQuasiDelocalized`),
   and three-sector probe–Earth–background splits (`ProbeEarthBackgroundSplit`,
   `subsystemSpacetime_causal_invariance`, `IsSpatialSuperpositionState`).
@@ -205,7 +225,18 @@ Three mathematical scope notes apply directly to the source preprint (`arXiv:250
 
 ```bash
 lake build
-lake exe axioms --module Papers.arxiv_2504_19272
-lake exe runLinter --no-build
-lake exe module-system Papers.arxiv_2504_19272
+lake exe axioms --module Papers.arxiv_2504_19272.Defs \
+  --module Papers.arxiv_2504_19272.SubsystemsAndObservables \
+  --module Papers.arxiv_2504_19272.Superposition \
+  --module Papers.arxiv_2504_19272.CausalCorrelations \
+  --module Papers.arxiv_2504_19272.ContinuumLimit \
+  --module Papers.arxiv_2504_19272.Experiments
+lake exe runLinter --no-build \
+  Papers.arxiv_2504_19272.Defs Papers.arxiv_2504_19272.SubsystemsAndObservables \
+  Papers.arxiv_2504_19272.Superposition Papers.arxiv_2504_19272.CausalCorrelations \
+  Papers.arxiv_2504_19272.ContinuumLimit Papers.arxiv_2504_19272.Experiments
+lake exe module-system \
+  Papers.arxiv_2504_19272.Defs Papers.arxiv_2504_19272.SubsystemsAndObservables \
+  Papers.arxiv_2504_19272.Superposition Papers.arxiv_2504_19272.CausalCorrelations \
+  Papers.arxiv_2504_19272.ContinuumLimit Papers.arxiv_2504_19272.Experiments
 ```

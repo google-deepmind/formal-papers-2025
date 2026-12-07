@@ -21,11 +21,11 @@ Section 4) together with the spectral block decomposition of vertical resolvent 
    `‖(Ã⁻¹)_p - A⁻¹_p‖` by `contourF` (positive definite case) and `contourF^{[1]} + contourF^{[2]}`
    (general invertible symmetric case).
 2. First-order and second-order resolvent expansions for `complexResolvent (A + E) z`.
-3. **Lemma `\label{keylemma}` (Contour Bootstrapping)**: whenever `‖E‖ * ‖(zI - Ã)⁻¹‖ ≤ 1` along
+3. **Lemma 3.1 (Contour Bootstrapping)**: whenever `‖E‖ * ‖(zI - Ã)⁻¹‖ ≤ 1` along
    the rectangle frontier, `contourF A (A + E) x₀ x₁ T ≤ 2 * contourF1 A E x₀ x₁ T`, instantiated
    on the tailored positive definite contour under `4 * ‖E‖ ≤ min λ_n δ_{n-p}`.
 4. Spectral rank-one / block-projector expansion of `firstOrderIntegrand A E z` used across all
-   vertical segment bounds (`lemma: M_1A`, `lemma: M3A`, `lemma: M_1`, and repaired `lemma: M3`).
+   vertical segment bounds (Lemmas 4.3, 4.4, 5.3, and repaired Lemma 5.4).
 
 ## Main declarations
 
@@ -34,14 +34,14 @@ Section 4) together with the spectral block decomposition of vertical resolvent 
 - `complexResolvent_add_sub_eq`, `complexResolvent_add_sub_second_order`: first- and second-order
   resolvent perturbation identities.
 - `contourF_le_two_mul_contourF1_of_resolvent_le`: general Contour Bootstrapping theorem.
-- `contourF_le_two_mul_contourF1`: **Lemma `\label{keylemma}`** on the positive definite contour.
+- `contourF_le_two_mul_contourF1`: **Lemma 3.1** on the positive definite contour.
 - `vertFirstOrderM_le_of_dist_ge`: unpartitioned vertical resolvent integral bound underlying
-  `lemma: M_1A` and `lemma: M3A`.
+  Lemmas 4.3 and 4.4.
 
 ## Source correspondence
 
 - `inverse-arxiv.tex`, lines 622–645,
-  lines 923–935, and lines 1146–1161 (`lemma: M_1A`, `lemma: M3A`).
+  lines 923–935, and lines 1146–1161 (Lemmas 4.3 and 4.4).
 
 ## Formalization notes
 
@@ -270,7 +270,7 @@ theorem norm_resolventDiffIntegrand_le_two_mul_firstOrder {A E : Matrix ι ι �
     (firstOrderIntegrand A E z * (E.toComplex * complexResolvent (A + E) z))
   linarith
 
-/-- **General Contour Bootstrapping Lemma** (`\label{keylemma}`, `inverse-arxiv.tex`, lines 638–645
+/-- **General Contour Bootstrapping Lemma** (Lemma 3.1, `inverse-arxiv.tex`, lines 638–645
 and 927–935): if `A` and `E` are real symmetric, `x₀ ≤ x₁`, `0 < T`, `0 ∉ [x₀, x₁]`, and on the
 contour frontier `‖E‖ * ‖complexResolvent (A + E) z‖ ≤ 1`, then
 `contourF A (A + E) x₀ x₁ T ≤ 2 * contourF1 A E x₀ x₁ T`. -/
@@ -386,7 +386,7 @@ theorem contourF_le_two_mul_contourF1_of_resolvent_le {A E : Matrix ι ι ℝ}
             vertArcIntegral (fun z ↦ ‖firstOrderIntegrand A E z‖) x₁ T +
             horizArcIntegral (fun z ↦ ‖firstOrderIntegrand A E z‖) x₀ x₁ (-T))) := by ring
 
-/-- **Lemma `\label{keylemma}` (Contour Bootstrapping on the Positive Definite Rectangle)**
+/-- **Lemma 3.1 (Contour Bootstrapping on the Positive Definite Rectangle)**
 (`inverse-arxiv.tex`, lines 638–645):
 for positive definite `A : Matrix ι ι ℝ` (`[Nonempty ι]`), symmetric `E : Matrix ι ι ℝ`,
 `1 ≤ p < Fintype.card ι`, `0 < eigGap hA.isHermitian (Fintype.card ι - p - 1)`,
@@ -532,8 +532,8 @@ theorem contourF_le_two_mul_contourF1 [Nonempty ι] {A E : Matrix ι ι ℝ}
         mul_le_mul hE_le_min hres (norm_nonneg _) hposAE.le
     _ = 1 := mul_inv_cancel₀ hposAE.ne'
 
-/-- General unpartitioned vertical resolvent integral bound (underlying `lemma: M_1A`,
-`lemma: M3A`, and Step 3 of `theo: Apositive`):
+/-- General unpartitioned vertical resolvent integral bound (underlying Lemma 4.3,
+Lemma 4.4, and Step 3 of Theorem 2.1):
 if `x ≠ 0`, `0 < d`, `0 ≤ T`, and `d ≤ |x - λ_i|` for every eigenvalue of `A`, then
 `vertFirstOrderM A E x T ≤ π * ‖E‖ / (|x| * d)`. -/
 theorem vertFirstOrderM_le_of_dist_ge {A : Matrix ι ι ℝ} (hA : A.IsHermitian)

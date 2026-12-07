@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huaze Tang, Tianren Peng, Shao-lun Huang,
-   "On Theoretical Interpretations of Concept-Based In-Context Learning", arXiv:2509.20882 (v1),
-   https://arxiv.org/abs/2509.20882v1. Original paper copyright (c) 2025 the author(s), licensed
+   "On Theoretical Interpretations of Concept-Based In-Context Learning", arXiv:2509.20882 (v2),
+   https://arxiv.org/abs/2509.20882v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -14,7 +14,7 @@ public import Papers.arxiv_2509_20882.ExcessiveRisk
 public import Papers.arxiv_2509_20882.Witnesses
 
 /-!
-# Formalization Notes Counterexamples for Appendix A.4 (`arXiv:2509.20882v1`)
+# Formalization Notes Counterexamples for Appendix A.4 (`arXiv:2509.20882v2`)
 
 This module constructs compiling counterexamples on genuine CB-ICL carriers satisfying every
 standing and local assumption of Section 3:
@@ -23,7 +23,7 @@ standing and local assumption of Section 3:
    an incomplete (`errataR ≠ 0`), rank-deficient (`¬ IsSufficientDemos errataF errataXSeq`) model
    on which the true conditional excessive risk equals `7 / 8` and coincides with the repaired
    formulas of Corollaries A.15 and A.17 (`corA15RepairedRHS`, `corA17RepairedRHS`), whereas
-   the printed formulas in `arXiv:2509.20882v1` (with `- \mathsf{R}(x_Q)`) evaluate to
+   the printed formulas in `arXiv:2509.20882v2` (with `- \mathsf{R}(x_Q)`) evaluate to
    `3 / 8 ≠ 7 / 8`. At `n = 1`, this also refutes the first printed intermediate spectral upper
    bound (`main.tex:1028`, `appA4Line1028PrintedRHS ≤ 3 / 8 < 7 / 8`).
 2. **Counterexample at `X = Fin 2`, `M = 2`, `K = 3`, `n = 3` (`errataXSeq3`)**:
@@ -61,7 +61,7 @@ standing and local assumption of Section 3:
 
 ## Formalization Notes
 
-* In `arXiv:2509.20882v1`, Appendix A.4, line 940 expands
+* In `arXiv:2509.20882v2`, Appendix A.4, line 940 expands
   `\hat{P}_{Y|X}(y \mid x_Q) - P_{Y|X}(y \mid x_Q)` with `+ R(x_Q, y)` instead of
   `- R(x_Q, y)`. This sign slip propagates into Corollary A.15 (lines 930–931), Corollary A.17
   (line 995), and both intermediate spectral upper bounds at lines 1028 and 1031. Averaging over

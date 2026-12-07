@@ -16,13 +16,13 @@ public import Mathlib.Data.Matrix.Block
 public import Mathlib.Data.ZMod.Defs
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.LinearAlgebra.SymplecticGroup
-public import Papers.arxiv_2510_13761.TausskyFactorization
 
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Data.Finset.Max
 import Mathlib.LinearAlgebra.LinearIndependent.Defs
 import Mathlib.LinearAlgebra.Matrix.Symmetric
 import Mathlib.Tactic.FinCases
+import Papers.arxiv_2510_13761.TausskyFactorization
 
 /-!
 # Binary Symplectic Decompositions for CNOT and Clifford Circuits
@@ -34,11 +34,11 @@ working directly in Mathlib's canonical symplectic group `Matrix.symplecticGroup
 ## Main definitions
 
 - `Papers.arxiv_2510_13761.sympOmega`: the standard `2n × 2n` symplectic form matrix `Ω`
-  (`main.tex:107`), equal to `Matrix.J (Fin n) (ZMod 2)` over `ZMod 2`.
+  (Eq. (4), `main.tex:107`), equal to `Matrix.J (Fin n) (ZMod 2)` over `ZMod 2`.
 - `Papers.arxiv_2510_13761.sympZ`, `Papers.arxiv_2510_13761.sympX`: symplectic matrices of
-  generalized `Z`-type and `X`-type multiqubit gates (`eqSUMQ`, `main.tex:151-159`).
+  generalized `Z`-type and `X`-type multiqubit gates (Eq. (8), `main.tex:151-159`).
 - `Papers.arxiv_2510_13761.sympCX`, `Papers.arxiv_2510_13761.sympCNOT`: block-diagonal
-  symplectic matrices of linear reversible (`-CX-`) and `CNOT` gates (`eqSCNOT`, `eqSCX`,
+  symplectic matrices of linear reversible (`-CX-`) and `CNOT` gates (Eqs. (9)–(10),
   `main.tex:165-177`).
 - `Papers.arxiv_2510_13761.sympHadLayer`: symplectic matrix of a single-qubit Hadamard layer
   acting on a subset `J : Finset (Fin n)` of qubits.
@@ -46,25 +46,25 @@ working directly in Mathlib's canonical symplectic group `Matrix.symplecticGroup
 ## Main results
 
 - `Papers.arxiv_2510_13761.sympCX_mem_symplecticGroup_iff`: `sympCX A B` is symplectic iff
-  `Bᵀ * A = 1 ∧ Aᵀ * B = 1` (Eq. `eq:symp_rul_ATB_is_I`, `main.tex:185`).
+  `Bᵀ * A = 1 ∧ Aᵀ * B = 1` (Eq. (12), `main.tex:185`).
 - `Papers.arxiv_2510_13761.sympCX_eq_five_XZXZX`: five-factor `X-Z-X-Z-X` symplectic identity
-  (Eq. `eqMagic`, `main.tex:194-195`; SM steps 1–6, `main.tex:295-413`).
+  (Eq. (13), `main.tex:194-195`; SM steps 1–6, `main.tex:295-413`).
 - `Papers.arxiv_2510_13761.sympCX_eq_five_ZXZXZ`: five-factor `Z-X-Z-X-Z` symplectic identity
-  (Eq. `eqMagic_alter`, `main.tex:202-203`; SM steps 1–6, `main.tex:427-555`).
+  (Eq. (14), `main.tex:202-203`; SM steps 1–6, `main.tex:427-555`).
 - `Papers.arxiv_2510_13761.exists_sympCX_five_XZXZX` and
   `Papers.arxiv_2510_13761.exists_sympCX_five_ZXZXZ`: universal five-gate symplectic
   decompositions for every linear reversible layer via Taussky–Zassenhaus factorization.
 - `Papers.arxiv_2510_13761.sympCX_eq_three_entangling_of_isSymm`: symmetric `B` reduction to
   three nontrivial multiqubit layers plus diagonal single-qubit layers (`main.tex:225`).
 - `Papers.arxiv_2510_13761.exists_symp_bravyiMaslov_decomp`: Bruhat/Bravyi–Maslov normal form
-  `-L-CX-CZ-L-CZ-L-` for every binary symplectic matrix (`eqDecomp`, `main.tex:91`).
+  `-L-CX-CZ-L-CZ-L-` for every binary symplectic matrix (Eq. (2), `main.tex:91`).
 - `Papers.arxiv_2510_13761.exists_symp_six_mq_decomp`: six-multiqubit-layer symplectic
   decomposition for every element of `Matrix.symplecticGroup (Fin n) (ZMod 2)` (`main.tex:93, 223`).
 - `Papers.arxiv_2510_13761.main_text_order_B_eq_S1_S2_counterexample`,
   `Papers.arxiv_2510_13761.literal_eqMagic2_swapped_S2_counterexample`, and
   `Papers.arxiv_2510_13761.literal_eqMagic2_alter_swapped_S2_counterexample`: concrete `n = 2`
   counterexamples documenting the main-text factor-order typo (`main.tex:190`) and swapped `S₂`
-  arguments in literal Eqs. (`eqMagic2`) and (`eqMagic2_alter`) (`main.tex:209, 217`).
+  arguments in literal Eqs. (15) and (16) (`main.tex:209, 217`).
 -/
 
 public section
@@ -126,32 +126,32 @@ theorem sympOmega_mul_self (n : ℕ) : sympOmega n * sympOmega n = 1 := by
   simp [Matrix.fromBlocks_one]
 
 /-- Membership in `Matrix.symplecticGroup (Fin n) (ZMod 2)` is equivalent to the paper's symplectic
-condition `Sᵀ * Ω * S = Ω` (`SymplecticConditon`, `main.tex:114`). -/
+condition `Sᵀ * Ω * S = Ω` (Eq. (5), `main.tex:114`). -/
 theorem mem_symplecticGroup_iff_transpose_mul_sympOmega_mul {n : ℕ}
     (S : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (ZMod 2)) :
     S ∈ Matrix.symplecticGroup (Fin n) (ZMod 2) ↔ Sᵀ * sympOmega n * S = sympOmega n := by
   rw [← SymplecticGroup.transpose_mem_iff, SymplecticGroup.mem_iff, sympOmega_eq_J,
     Matrix.transpose_transpose]
 
-/-- Symplectic matrix `[[I, 0], [ξ, I]]` of a `Z`-type multiqubit gate `GCZ(ξ)` (`eqSUMQ`,
+/-- Symplectic matrix `[[I, 0], [ξ, I]]` of a `Z`-type multiqubit gate `GCZ(ξ)` (Eq. (8),
 `main.tex:151`). -/
 def sympZ {n : ℕ} (ξ : Matrix (Fin n) (Fin n) (ZMod 2)) :
     Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (ZMod 2) :=
   Matrix.fromBlocks 1 0 ξ 1
 
-/-- Symplectic matrix `[[I, ξ], [0, I]]` of an `X`-type multiqubit gate `GCX(ξ)` (`eqSUMQ`,
+/-- Symplectic matrix `[[I, ξ], [0, I]]` of an `X`-type multiqubit gate `GCX(ξ)` (Eq. (8),
 `main.tex:156`). -/
 def sympX {n : ℕ} (ξ : Matrix (Fin n) (Fin n) (ZMod 2)) :
     Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (ZMod 2) :=
   Matrix.fromBlocks 1 ξ 0 1
 
 /-- Block-diagonal symplectic matrix `[[A, 0], [0, B]]` of a linear reversible `-CX-` layer
-(`eqSCX`, `main.tex:173`). -/
+(Eq. (10), `main.tex:173`). -/
 def sympCX {n : ℕ} (A B : Matrix (Fin n) (Fin n) (ZMod 2)) :
     Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (ZMod 2) :=
   Matrix.fromBlocks A 0 0 B
 
-/-- Symplectic matrix `[[I + E_{j,i}, 0], [0, I + E_{i,j}]]` of `CNOT_{i → j}` (`eqSCNOT`,
+/-- Symplectic matrix `[[I + E_{j,i}, 0], [0, I + E_{i,j}]]` of `CNOT_{i → j}` (Eq. (9),
 `main.tex:165`). -/
 def sympCNOT {n : ℕ} (i j : Fin n) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (ZMod 2) :=
   sympCX (1 + Matrix.single j i (1 : ZMod 2)) (1 + Matrix.single i j (1 : ZMod 2))
@@ -322,7 +322,7 @@ theorem sympX_mem_symplecticGroup_iff {n : ℕ} (ξ : Matrix (Fin n) (Fin n) (ZM
   · intro h
     rw [h.eq, matrix_zmod2_add_self]
 
-/-- Characterization of block-diagonal symplectic matrices (`eq:symp_rul_ATB_is_I`,
+/-- Characterization of block-diagonal symplectic matrices (Eq. (12),
 `main.tex:185`): `sympCX A B` is symplectic iff `Bᵀ * A = 1` (equivalently `Aᵀ * B = 1`). -/
 theorem sympCX_mem_symplecticGroup_iff {n : ℕ} (A B : Matrix (Fin n) (Fin n) (ZMod 2)) :
     sympCX A B ∈ Matrix.symplecticGroup (Fin n) (ZMod 2) ↔ Bᵀ * A = 1 ∧ Aᵀ * B = 1 := by
@@ -331,7 +331,7 @@ theorem sympCX_mem_symplecticGroup_iff {n : ℕ} (A B : Matrix (Fin n) (Fin n) (
   simp [Matrix.fromBlocks_inj, and_comm]
 
 /-- For `i ≠ j`, `sympCNOT i j` belongs to `Matrix.symplecticGroup (Fin n) (ZMod 2)`
-(`eqSCNOT`, `main.tex:165`). -/
+(Eq. (9), `main.tex:165`). -/
 theorem sympCNOT_mem_symplecticGroup {n : ℕ} {i j : Fin n} (hij : i ≠ j) :
     sympCNOT i j ∈ Matrix.symplecticGroup (Fin n) (ZMod 2) := by
   rw [sympCNOT, sympCX_mem_symplecticGroup_iff]
@@ -458,7 +458,7 @@ end SymplecticDefinitions
 
 section FiveGateDecompositions
 
-/-- **Equation (`eqMagic`)** (`main.tex:194-195` and Supplemental Material steps 1–6,
+/-- **Eq. (13)** (`main.tex:194-195` and Supplemental Material steps 1–6,
 `main.tex:295-413`): given invertible matrices `S₁, S₂` over `ZMod 2` with `B = S₂ * S₁` and
 `S₁ * S₂ * A = 1`, the block-diagonal symplectic matrix `sympCX A B` equals the five-factor
 `X-Z-X-Z-X` product
@@ -527,7 +527,7 @@ theorem sympCX_eq_five_XZXZX {n : ℕ} {A B S₁ S₂ : Matrix (Fin n) (Fin n) (
     _ = sympX S₂⁻¹ * sympZ S₂ * sympX (S₂⁻¹ + S₁) * sympZ S₁⁻¹ * sympX S₁ := by
         rw [hleft]
 
-/-- **Equation (`eqMagic_alter`)** (`main.tex:202-203` and Supplemental Material
+/-- **Eq. (14)** (`main.tex:202-203` and Supplemental Material
 right-multiplication steps 1–6, `main.tex:427-555`): given invertible matrices `S₁, S₂` over
 `ZMod 2` with `B = S₂ * S₁` and `S₁ * S₂ * A = 1`, the block-diagonal symplectic matrix
 `sympCX A B` equals the five-factor `Z-X-Z-X-Z` product
@@ -596,7 +596,7 @@ theorem sympCX_eq_five_ZXZXZ {n : ℕ} {A B S₁ S₂ : Matrix (Fin n) (Fin n) (
         simp only [Matrix.mul_assoc]
 
 /-- Every symplectic linear-reversible matrix `sympCX A B` (`Bᵀ * A = 1`) admits a five-factor
-`X-Z-X-Z-X` decomposition with symmetric invertible parameters `S₁, S₂` (`eqMagic`,
+`X-Z-X-Z-X` decomposition with symmetric invertible parameters `S₁, S₂` (Eq. (13),
 `main.tex:190-197`). -/
 theorem exists_sympCX_five_XZXZX {n : ℕ} {A B : Matrix (Fin n) (Fin n) (ZMod 2)}
     (hBA : Bᵀ * A = 1) :
@@ -608,7 +608,7 @@ theorem exists_sympCX_five_XZXZX {n : ℕ} {A B : Matrix (Fin n) (Fin n) (ZMod 2
   exact ⟨S₁, S₂, hS₁, hS₂, hS₁_u, hS₂_u, sympCX_eq_five_XZXZX hS₁_u hS₂_u hB hS₁S₂A⟩
 
 /-- Every symplectic linear-reversible matrix `sympCX A B` (`Bᵀ * A = 1`) admits a five-factor
-`Z-X-Z-X-Z` decomposition with symmetric invertible parameters `S₁, S₂` (`eqMagic_alter`,
+`Z-X-Z-X-Z` decomposition with symmetric invertible parameters `S₁, S₂` (Eq. (14),
 `main.tex:199-205`). -/
 theorem exists_sympCX_five_ZXZXZ {n : ℕ} {A B : Matrix (Fin n) (Fin n) (ZMod 2)}
     (hBA : Bᵀ * A = 1) :
@@ -867,7 +867,7 @@ theorem exists_hadLayer_mul_bottomRight_isUnit {n : ℕ}
     exact e.apply_symm_apply (Pi.single j 1)
   exact (isUnit_of_mul_eq_one_matrix hDE).1
 
-/-- **Symplectic Bruhat / Bravyi–Maslov normal form (`eqDecomp`, `main.tex:91`)**: every binary
+/-- **Symplectic Bruhat / Bravyi–Maslov normal form (Eq. (2), `main.tex:91`)**: every binary
 symplectic matrix `S ∈ Matrix.symplecticGroup (Fin n) (ZMod 2)` factors as
 `sympHadLayer J₃ * sympZ Γ₂ * sympHadLayer Finset.univ * sympZ Γ₁ * sympCX A B`
 (equivalently `sympHadLayer J * sympX Γ₂ * sympZ Γ₁ * sympCX A B`), with symmetric `Γ₁, Γ₂` and
@@ -960,7 +960,7 @@ theorem exists_symp_bravyiMaslov_decomp {n : ℕ}
 /-- **Six-multiqubit-layer binary symplectic decomposition (`main.tex:93, 223`)**: every binary
 symplectic matrix `S ∈ Matrix.symplecticGroup (Fin n) (ZMod 2)` factors as a single-qubit Hadamard
 layer followed by at most six alternating `X`/`Z` multiqubit layers, obtained by merging the
-outer `sympZ` gate of Eq. (`eqMagic_alter`) with the adjacent `sympZ` layer of Eq. (`eqDecomp`). -/
+outer `sympZ` gate of Eq. (14) with the adjacent `sympZ` layer of Eq. (2). -/
 theorem exists_symp_six_mq_decomp {n : ℕ}
     {S : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (ZMod 2)}
     (hS : S ∈ Matrix.symplecticGroup (Fin n) (ZMod 2)) :
@@ -981,7 +981,7 @@ section SourceNoteCounterexamples
 
 /-- Concrete `n = 2` counterexample documenting the factor-order discrepancy between main text
 `main.tex:190` (`B = S₁ * S₂`) and Supplemental Material `main.tex:287` (`B = S₂ * S₁`):
-for invertible symmetric `S₁, S₂` with `S₁ * S₂ ≠ S₂ * S₁`, the RHS of Eq. (`eqMagic`)
+for invertible symmetric `S₁, S₂` with `S₁ * S₂ ≠ S₂ * S₁`, the RHS of Eq. (13)
 (`main.tex:194-195`) equals `sympCX ((S₂ * S₁)ᵀ)⁻¹ (S₂ * S₁)`, not
 `sympCX ((S₁ * S₂)ᵀ)⁻¹ (S₁ * S₂)`. -/
 theorem main_text_order_B_eq_S1_S2_counterexample :
@@ -1013,8 +1013,8 @@ theorem main_text_order_B_eq_S1_S2_counterexample :
   have h01 := congrFun₂ hB 0 1
   revert h01; decide
 
-/-- Concrete `n = 2` counterexample to the literal argument order in Eq. (`eqMagic2`)
-(`main.tex:209`), where `S₂` and `S₂⁻¹` are transposed relative to Eq. (`eqMagic`)
+/-- Concrete `n = 2` counterexample to the literal argument order in Eq. (15)
+(`main.tex:209`), where `S₂` and `S₂⁻¹` are transposed relative to Eq. (13)
 (`main.tex:194`): taking `S₁ = I₂` and symmetric `S₂ = [[1, 1], [1, 0]]` (`S₂² ≠ I₂`), the
 literal product `sympX S₂ * sympZ S₂⁻¹ * sympX (S₁ + S₂⁻¹) * sympZ S₁⁻¹ * sympX S₁` has a
 nonzero lower-left block and therefore is not block-diagonal (`sympCX`). -/
@@ -1041,8 +1041,8 @@ theorem literal_eqMagic2_swapped_S2_counterexample :
     rw [← hzero, hEq, hcalc]
   revert this; decide
 
-/-- Concrete `n = 2` counterexample to the literal argument order in Eq. (`eqMagic2_alter`)
-(`main.tex:217`), where `S₂⁻¹` and `S₂` are transposed relative to Eq. (`eqMagic_alter`)
+/-- Concrete `n = 2` counterexample to the literal argument order in Eq. (16)
+(`main.tex:217`), where `S₂⁻¹` and `S₂` are transposed relative to Eq. (14)
 (`main.tex:202`): taking `S₁ = I₂` and symmetric `S₂ = [[1, 1], [1, 0]]` (`S₂² ≠ I₂`), the
 literal product `sympZ S₂⁻¹ * sympX S₂ * sympZ (S₁⁻¹ + S₂) * sympX S₁ * sympZ S₁⁻¹` has a
 nonzero upper-right block and therefore is not block-diagonal (`sympCX`). -/

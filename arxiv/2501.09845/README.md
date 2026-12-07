@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2501.09845v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 (`v4.36.0`, `module` system, standard Lean axioms only) formalization of E. Morotti, D. Evangelista, A. Sebastiani, and E. Loli Piccolomini, *"Adaptive Weighted Total Variation boosted by learning techniques in few-view tomographic imaging"* (`arXiv:2501.09845v1`), exported by [`Papers.arxiv_2501_09845`](Papers/arxiv_2501_09845/) inside namespace `Papers.arxiv_2501_09845`.
 
 ## Formalization Notes

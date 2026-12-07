@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Basit Auyoob Mir, Fouzul Atik, Priti
    Prasanna Mondal, "On the Spectral Analysis of Power Graph of Dihedral Groups",
-   arXiv:2502.19914 (v1), https://arxiv.org/abs/2502.19914v1. Original paper copyright (c) 2025
+   arXiv:2502.19914 (v2), https://arxiv.org/abs/2502.19914v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -44,7 +44,7 @@ preliminary theorems for `DihedralGroup n`:
 ## Source correspondence
 
 Formalizes Section 1 and Section 2 (Theorems 2.1, 2.2, and 2.4 / `\label{upperblockmat}`) of
-`main.tex` (`arXiv:2502.19914v1`).
+`main.tex` (`arXiv:2502.19914v2`).
 
 ## Formalization Notes
 

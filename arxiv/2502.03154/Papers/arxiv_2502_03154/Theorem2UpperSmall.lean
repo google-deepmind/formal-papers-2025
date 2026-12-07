@@ -15,6 +15,7 @@ public import Papers.arxiv_2502_03154.Theorem2UpperLarge
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Papers.arxiv_2502_03154.DoubleLogAux
 
 /-!
 # Upper Bound for Theorem 2: Infinitely Often Subexponential Regime (Shared Helpers and Case 3)
@@ -36,10 +37,10 @@ and Mathias Løkkegaard Laursen (`arXiv:2502.03154v1`), verified under standard 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2502.03154v1`, Section 4):
-  -  (Case 3, lines 1211–1286): `lemma_upper_bound_2_case3`.
+  - Lemma 19 (`lem:upper bound 2`, Case 3, lines 1211–1286): `lemma_upper_bound_2_case3`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_03154
 

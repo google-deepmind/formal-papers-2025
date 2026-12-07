@@ -542,51 +542,55 @@ private lemma tendstoLocallyUniformly_glasserWeightPoly_series
     (pow_le_pow_left₀ hnn hle _) (by positivity))) (norm_nonneg _)).trans_eq ?_
   rw [pow_succ]; ring
 
-private lemma entire_of_tendstoLocallyUniformly_poly {q : ℕ → Polynomial ℝ} {A : ℂ → ℂ}
-    (hq : TendstoLocallyUniformly
-      (fun N (z : ℂ) => ((q N).map (algebraMap ℝ ℂ)).eval z) A atTop) :
-    AnalyticOnNhd ℂ A Set.univ :=
-  (Complex.analyticOnNhd_iff_differentiableOn isOpen_univ).mpr <|
-    (tendstoLocallyUniformlyOn_univ.mpr hq).differentiableOn (Eventually.of_forall fun N z _ =>
+private lemma analyticOnNhd_of_tendstoLocallyUniformlyOn_poly {q : ℕ → Polynomial ℝ}
+    {A : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U)
+    (hq : TendstoLocallyUniformlyOn
+      (fun N (z : ℂ) => ((q N).map (algebraMap ℝ ℂ)).eval z) A atTop U) :
+    AnalyticOnNhd ℂ A U :=
+  (Complex.analyticOnNhd_iff_differentiableOn hU).mpr <|
+    hq.differentiableOn (Eventually.of_forall fun N z _ =>
       (((q N).map (algebraMap ℝ ℂ)).hasDerivAt z).differentiableAt.differentiableWithinAt)
-      isOpen_univ
+      hU
 
-private lemma tendsto_eval_re_of_tendstoLocallyUniformly {q : ℕ → Polynomial ℝ} {A : ℂ → ℂ}
-    (hq : TendstoLocallyUniformly
-      (fun N (z : ℂ) => ((q N).map (algebraMap ℝ ℂ)).eval z) A atTop) (x : ℝ) :
+private lemma tendsto_eval_re_of_tendstoLocallyUniformlyOn {q : ℕ → Polynomial ℝ}
+    {A : ℂ → ℂ} {U : Set ℂ} (hUR : ∀ x : ℝ, (x : ℂ) ∈ U)
+    (hq : TendstoLocallyUniformlyOn
+      (fun N (z : ℂ) => ((q N).map (algebraMap ℝ ℂ)).eval z) A atTop U) (x : ℝ) :
     Tendsto (fun N : ℕ => (q N).eval x) atTop (𝓝 (A x).re) := by
-  have hc := (tendstoLocallyUniformlyOn_univ.mpr hq).tendsto_at (Set.mem_univ (x : ℂ))
+  have hc := hq.tendsto_at (hUR x)
   refine (Complex.continuous_re.continuousAt.tendsto.comp hc).congr fun N => ?_
   dsimp only [Function.comp_def]
   rw [eval_map, ← Complex.coe_algebraMap, eval₂_at_apply, Complex.coe_algebraMap,
     Complex.ofReal_re]
 
-/-- Analytic-function reduction (Abstract and Section 1 of `EIMT.tex`): if complexified
-polynomials `p_N` and their transforms `q_N = glasserPolyTransform n a b (p_N)` converge locally
-uniformly on `ℂ` to `A₁` and `A₂`, then `A₁` and `A₂` are entire analytic functions, and under
-integrable dominating bounds on `p_N(x) F(u(x))` and `q_N(u) F(u)`, the limit integrals are
-integrable and equal. -/
-theorem glasser_analytic_reduction_of_tendstoLocallyUniformly
+/-- Analytic-function reduction on open complex neighborhoods of `ℝ` (Abstract and Section 1 of
+`EIMT.tex`): if complexified polynomials `p_N` and their transforms `q_N = glasserPolyTransform
+n a b (p_N)` converge locally uniformly on open sets `U, V ⊆ ℂ` containing `ℝ` to `A₁` and `A₂`,
+then `A₁` is analytic on `U`, `A₂` is analytic on `V`, and under integrable dominating bounds on
+`p_N(x) F(u(x))` and `q_N(u) F(u)`, the limit integrals are integrable and equal. -/
+theorem glasser_analytic_reduction_on
     {n : ℕ} {a b : Fin n → ℝ} (ha : ∀ k, 0 ≤ a k)
+    {U V : Set ℂ} (hU : IsOpen U) (hV : IsOpen V)
+    (hUR : ∀ x : ℝ, (x : ℂ) ∈ U) (hVR : ∀ u : ℝ, (u : ℂ) ∈ V)
     {p : ℕ → Polynomial ℝ} {A₁ A₂ : ℂ → ℂ}
-    (hp₁ : TendstoLocallyUniformly
-      (fun N (z : ℂ) => ((p N).map (algebraMap ℝ ℂ)).eval z) A₁ atTop)
-    (hp₂ : TendstoLocallyUniformly
+    (hp₁ : TendstoLocallyUniformlyOn
+      (fun N (z : ℂ) => ((p N).map (algebraMap ℝ ℂ)).eval z) A₁ atTop U)
+    (hp₂ : TendstoLocallyUniformlyOn
       (fun N (z : ℂ) =>
         ((glasserPolyTransform n a b (p N)).map (algebraMap ℝ ℂ)).eval z)
-      A₂ atTop)
+      A₂ atTop V)
     {F : ℝ → ℝ} (hF_meas : AEStronglyMeasurable F volume)
     {g₁ g₂ : ℝ → ℝ} (hg₁ : Integrable g₁) (hg₂ : Integrable g₂)
     (hdom₁ : ∀ N : ℕ, ∀ᵐ x ∂volume, ‖(p N).eval x * F (glasserMap n a b x)‖ ≤ g₁ x)
     (hdom₂ : ∀ N : ℕ, ∀ᵐ u ∂volume,
       ‖(glasserPolyTransform n a b (p N)).eval u * F u‖ ≤ g₂ u) :
-    AnalyticOnNhd ℂ A₁ Set.univ ∧
-      AnalyticOnNhd ℂ A₂ Set.univ ∧
+    AnalyticOnNhd ℂ A₁ U ∧
+      AnalyticOnNhd ℂ A₂ V ∧
       Integrable (fun x : ℝ => (A₁ x).re * F (glasserMap n a b x)) ∧
       Integrable (fun u : ℝ => (A₂ u).re * F u) ∧
       ∫ x : ℝ, (A₁ x).re * F (glasserMap n a b x) = ∫ u : ℝ, (A₂ u).re * F u := by
-  have hlim₁ := tendsto_eval_re_of_tendstoLocallyUniformly hp₁
-  have hlim₂ := tendsto_eval_re_of_tendstoLocallyUniformly hp₂
+  have hlim₁ := tendsto_eval_re_of_tendstoLocallyUniformlyOn hUR hp₁
+  have hlim₂ := tendsto_eval_re_of_tendstoLocallyUniformlyOn hVR hp₂
   have hF_comp := aestronglyMeasurable_comp_glasserMap (b := b) ha hF_meas
   have hm₁ : ∀ N : ℕ,
       AEStronglyMeasurable (fun x : ℝ => (p N).eval x * F (glasserMap n a b x)) volume :=
@@ -614,8 +618,37 @@ theorem glasser_analytic_reduction_of_tendstoLocallyUniformly
   rw [show (fun N : ℕ => ∫ x : ℝ, (p N).eval x * F (glasserMap n a b x)) =
       fun N : ℕ => ∫ u : ℝ, (glasserPolyTransform n a b (p N)).eval u * F u from
     funext fun N => glasser_polynomial_reduction ha (p N) (hg₁.mono' (hm₁ N) (hdom₁ N))] at htend₁
-  exact ⟨entire_of_tendstoLocallyUniformly_poly hp₁, entire_of_tendstoLocallyUniformly_poly hp₂,
+  exact ⟨analyticOnNhd_of_tendstoLocallyUniformlyOn_poly hU hp₁,
+    analyticOnNhd_of_tendstoLocallyUniformlyOn_poly hV hp₂,
     hint_lim₁, hint_lim₂, tendsto_nhds_unique htend₁ htend₂⟩
+
+/-- Analytic-function reduction (Abstract and Section 1 of `EIMT.tex`): if complexified
+polynomials `p_N` and their transforms `q_N = glasserPolyTransform n a b (p_N)` converge locally
+uniformly on `ℂ` to `A₁` and `A₂`, then `A₁` and `A₂` are entire analytic functions, and under
+integrable dominating bounds on `p_N(x) F(u(x))` and `q_N(u) F(u)`, the limit integrals are
+integrable and equal. -/
+theorem glasser_analytic_reduction_of_tendstoLocallyUniformly
+    {n : ℕ} {a b : Fin n → ℝ} (ha : ∀ k, 0 ≤ a k)
+    {p : ℕ → Polynomial ℝ} {A₁ A₂ : ℂ → ℂ}
+    (hp₁ : TendstoLocallyUniformly
+      (fun N (z : ℂ) => ((p N).map (algebraMap ℝ ℂ)).eval z) A₁ atTop)
+    (hp₂ : TendstoLocallyUniformly
+      (fun N (z : ℂ) =>
+        ((glasserPolyTransform n a b (p N)).map (algebraMap ℝ ℂ)).eval z)
+      A₂ atTop)
+    {F : ℝ → ℝ} (hF_meas : AEStronglyMeasurable F volume)
+    {g₁ g₂ : ℝ → ℝ} (hg₁ : Integrable g₁) (hg₂ : Integrable g₂)
+    (hdom₁ : ∀ N : ℕ, ∀ᵐ x ∂volume, ‖(p N).eval x * F (glasserMap n a b x)‖ ≤ g₁ x)
+    (hdom₂ : ∀ N : ℕ, ∀ᵐ u ∂volume,
+      ‖(glasserPolyTransform n a b (p N)).eval u * F u‖ ≤ g₂ u) :
+    AnalyticOnNhd ℂ A₁ Set.univ ∧
+      AnalyticOnNhd ℂ A₂ Set.univ ∧
+      Integrable (fun x : ℝ => (A₁ x).re * F (glasserMap n a b x)) ∧
+      Integrable (fun u : ℝ => (A₂ u).re * F u) ∧
+      ∫ x : ℝ, (A₁ x).re * F (glasserMap n a b x) = ∫ u : ℝ, (A₂ u).re * F u :=
+  glasser_analytic_reduction_on ha isOpen_univ isOpen_univ (fun _ => Set.mem_univ _)
+    (fun _ => Set.mem_univ _) (tendstoLocallyUniformlyOn_univ.mpr hp₁)
+    (tendstoLocallyUniformlyOn_univ.mpr hp₂) hF_meas hg₁ hg₂ hdom₁ hdom₂
 
 /-- Entire power-series reduction (Abstract and Section 1 of `EIMT.tex`): for any entire power
 series `A₁(z) = ∑' m, c_m z^m`, the transformed series `A₂(u) = ∑' m, c_m q_m(u)` converges

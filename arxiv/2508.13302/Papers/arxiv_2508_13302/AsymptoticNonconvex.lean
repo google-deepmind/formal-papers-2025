@@ -17,20 +17,20 @@ import Mathlib.Topology.Order.MonotoneConvergence
 /-!
 # Asymptotic Convergence Rates of Algorithm mFISTA for Convergent Nonconvex Trajectories
 
-Formalizes Subsection 4.1 Theorem 4.5 (`\label{thm:main3}`: asymptotic `o(n^{-1/2})` and
-`o(\epsilon^{-2})` rates when `\{y_k\}` converges in the general nonconvex setting) from
-Chee-Khian Sim, *A First Order Algorithm on an Optimization Problem with Improved Convergence when
-Problem is Convex* (`arXiv:2508.13302`, Section 4).
+Formalizes Subsection 4.1 Theorem 4.5 (line 855: asymptotic `o(n^{-1/2})` and `o(\epsilon^{-2})`
+rates when `\{y_k\}` converges in the general nonconvex setting) from Chee-Khian Sim, *A First Order
+Algorithm on an Optimization Problem with Improved Convergence when Problem is Convex*
+(`arXiv:2508.13302`, Section 4).
 
 ## Main declarations
 
-* `Papers.«arxiv-2508.13302».tendsto_x_of_tendsto_y`: convergence `x k → yStarStar` of the
+* `Papers.arxiv_2508_13302.tendsto_x_of_tendsto_y`: convergence `x k → yStarStar` of the
   extrapolated iterates whenever `y k → yStarStar`.
-* `Papers.«arxiv-2508.13302».tendsto_compositeObj_of_tendsto_y`: continuity of the composite
+* `Papers.arxiv_2508_13302.tendsto_compositeObj_of_tendsto_y`: continuity of the composite
   objective `F(y k) → F(yStarStar)` along a convergent trajectory `y k → yStarStar`.
-* `Papers.«arxiv-2508.13302».nonconvex_convergent_asymptotic_grad_norm_rate`: Theorem 4.5
+* `Papers.arxiv_2508_13302.nonconvex_convergent_asymptotic_grad_norm_rate`: Theorem 4.5
   asymptotic `o(n^{-1/2})` gradient-norm rate `n^{1/2} * min_{1 ≤ k ≤ n} ‖v k‖ → 0`.
-* `Papers.«arxiv-2508.13302».nonconvex_convergent_asymptotic_iteration_complexity`: Theorem 4.5
+* `Papers.arxiv_2508_13302.nonconvex_convergent_asymptotic_iteration_complexity`: Theorem 4.5
   finite attainment and asymptotic `o(\epsilon^{-2})` iteration complexity
   `\epsilon^2 * firstApproxIter f h \epsilon y v → 0` as `\epsilon → 0^+`.
 
@@ -38,7 +38,7 @@ Problem is Convex* (`arXiv:2508.13302`, Section 4).
 
 Read against `NonconvexFISTA_Ver6.tex`:
 
-* `\label{thm:main3}`, `\label{ineq:convexityfk11}`: `tendsto_x_of_tendsto_y`,
+* Theorem 4.5 (line 855), Eq. (34) (line 866): `tendsto_x_of_tendsto_y`,
   `tendsto_compositeObj_of_tendsto_y`, `nonconvex_convergent_asymptotic_grad_norm_rate`,
   `nonconvex_convergent_asymptotic_iteration_complexity`.
 
@@ -46,8 +46,8 @@ Read against `NonconvexFISTA_Ver6.tex`:
 
 In `NonconvexFISTA_Ver6.tex` (proof of Theorem 4.5, Equation (34) at line 869), the momentum
 weights are printed as `a_{n-1}^2` and `a_{2n-1}^2` instead of the linear weights `a_{n-1}` and
-`a_{2n-1}` from Lemma 4.1 (`\label{lem:keyinequality}`). The proof here telescopes Lemma 4.1 with
-the linear weights; see `Papers/arxiv-2508.13302/README.md` (`## Formalization Notes`).
+`a_{2n-1}` from Lemma 4.1 (line 640). The proof here telescopes Lemma 4.1 with the linear weights;
+see `README.md` (`## Formalization Notes`).
 -/
 
 public section
@@ -370,7 +370,7 @@ theorem tendsto_compositeObj_of_tendsto_y {f : H → ℝ} {h : H → EReal} {Ω 
       have hL := hp.lip_nonneg; positivity)] at hsp
     rw [Real.dist_eq, abs_lt]; constructor <;> linarith
   have hf_lim : Tendsto (fun k : ℕ ↦ f (y k)) atTop (𝓝 (f yStarStar)) :=
-    (hp.2.2.1.continuous.tendsto yStarStar).comp hy_lim
+    (hp.differentiableAt (hp.dom_subset hyStarStar_dom)).continuousAt.tendsto.comp hy_lim
   simpa [TauCeti.compositeObj_def] using hf_lim.add hh_lim
 
 private lemma nonconvex_convergent_block_bound {f : H → ℝ} {h : H → EReal} {Ω : Set H}

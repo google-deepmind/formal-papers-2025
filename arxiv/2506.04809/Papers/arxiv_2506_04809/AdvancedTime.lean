@@ -29,7 +29,7 @@ differentiation weights of Section 2.1 and Algorithm 4 of
   $(\Delta t)^{K-1}$.
 
 Matrix assembly and scatter-increment equivalence
-(`\eqref{equ:advanced}`--`\eqref{equ:advanced:matrix}`) live in
+(Eqs. (3)–(6), `Manuscript.tex:268–332`) live in
 `Papers.arxiv_2506_04809.AdvancedTimeMatrix`.
 
 ## Main declarations
@@ -48,17 +48,17 @@ Matrix assembly and scatter-increment equivalence
 
 ## Source correspondence
 
-* `Manuscript.tex` (`\label{sec:advanced}` and
-  `\label{alg:matrices}`):
+* `Manuscript.tex` (Section 2.1, `Manuscript.tex:245–343` and Algorithm 4,
+  `Manuscript.tex:1040–1092`):
   - Temporal interpolation and differentiation error scaling (Section 2.1, lines 315–322):
     `lagrangeInterpWeights_error_le`, `lagrangeDeriv1Weights_error_le`,
     `lagrangeDeriv2Weights_error_le`.
-  - Algorithm 4 (`\label{alg:matrices}`, lines 1051–1058): `delayStep`, `delayFrac`,
+  - Algorithm 4 (`Manuscript.tex:1051–1058`): `delayStep`, `delayFrac`,
     `lagrangeInterpWeights`, `lagrangeDeriv1Weights`, `lagrangeDeriv2Weights`.
 
 ## Formalization notes
 
-None for temporal delay decomposition and Lagrange weights; see `Papers/arxiv_2506_04809/README.md`
+None for temporal delay decomposition and Lagrange weights; see `README.md`
 (`## Formalization Notes`) for Section 2.1 conventions and discrepancies in Section 2.2 and
 Appendix A.
 -/

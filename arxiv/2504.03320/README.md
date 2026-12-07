@@ -1,5 +1,7 @@
 # On the consistency of stronger lower bounds for NEXP (`arXiv:2504.03320`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete, self-contained Lean 4 formalization of Neil Thapen,
 *"On the consistency of stronger lower bounds for NEXP"* (`arXiv:2504.03320`), proved
 unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero
@@ -10,7 +12,7 @@ unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot
 - **Title**: *On the consistency of stronger lower bounds for NEXP*
 - **Author(s)**: Neil Thapen
 - **Copyright**: Copyright © 2025 Neil Thapen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.03320 (`arXiv:2504.03320`); DOI: https://doi.org/10.46298/lmcs-21(4:23)2025; Logical Methods in Computer Science, Volume 21, Issue 4 (November 21, 2025) lmcs:15468
+- **Source**: https://arxiv.org/abs/2504.03320 (`arXiv:2504.03320v4`); DOI: https://doi.org/10.46298/lmcs-21(4:23)2025; Logical Methods in Computer Science, Volume 21, Issue 4 (November 21, 2025) lmcs:15468
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

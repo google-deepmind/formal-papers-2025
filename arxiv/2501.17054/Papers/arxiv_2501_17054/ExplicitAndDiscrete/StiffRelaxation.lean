@@ -48,7 +48,7 @@ Formalization in Lean 4 under standard Lean axioms of:
 ## Source correspondence
 
 `reverse_diff.tex`:
-*  (lines 749--754): `stiffRelaxationNoise`, `stiffRelaxationProcess`,
+* Section 4.1 (Remark 4, lines 749--754): `stiffRelaxationNoise`, `stiffRelaxationProcess`,
   `isMultiLocalItoProcess_stiffRelaxationCoord`, `hasLaw_stiffRelaxationNoise`.
 
 ## Formalization Notes
@@ -58,9 +58,13 @@ Formalization in Lean 4 under standard Lean axioms of:
   $t / T_*$ with $t = T_* - s$, which evaluates to $\overline{\mathbf{x}}_0$ at $s = 0$ and
   $\cev{X}_0$ at $s = T_*$; the integrating-factor calculation gives $s / T_* = 1 - t / T_*$
   (`stiffRelaxationProcess`, `stiffRelaxation_paper_formula_ne_of_ne`).
+* Because `IsMultiLocalItoProcess` models processes defined globally on $[0, \infty)$ while the
+  drift $(T_* - s)^{-1}$ blows up at $s = T_*$, `stiffRelaxationProcess` smoothly clamps $T_* - s$
+  past an arbitrary horizon $T_1 < T_*$ via `smoothClampRem`, agreeing identically with the
+  exact SDE solution on $0 \le s \le T_1$ (`stiffRelaxationProcess_eq_of_le`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -717,10 +721,11 @@ theorem hasLaw_stiffRelaxationNoise {d : ℕ} {T_star : ℝ} (hT_pos : 0 < T_sta
     field_simp [hT_pos.ne', hs_pos.ne']
   rwa [hcov_eq] at hcomp
 
-/-- **Erratum #2 (`reverse_diff.tex` line 751)**: the formula $y_0 + \frac{T_* - s}{T_*}
-(\overline{\mathbf{x}}_0 - y_0) + Z_s$ appearing in `reverse_diff.tex` line 751 does not satisfy
-$X_0 = y_0$ when $y_0 \ne \overline{\mathbf{x}}_0$, and its expectation disagrees with that of
-`stiffRelaxationProcess` at every time $s \in [0, T_1]$ with $s \ne T_* / 2$. -/
+/-- **Line 751 formula counterexample (`reverse_diff.tex` line 751)**: the formula
+$y_0 + \frac{T_* - s}{T_*}(\overline{\mathbf{x}}_0 - y_0) + Z_s$ appearing in
+`reverse_diff.tex` line 751 does not satisfy $X_0 = y_0$ when $y_0 \ne \overline{\mathbf{x}}_0$,
+and its expectation disagrees with that of `stiffRelaxationProcess` at every time $s \in [0, T_1]$
+with $s \ne T_* / 2$. -/
 theorem stiffRelaxation_paper_formula_ne_of_ne {d : ℕ} {T_star : ℝ} (hT_pos : 0 < T_star)
     {T₁ : ℝ≥0} (hT : (T₁ : ℝ) < T_star) {y₀ xbar₀ : Euc(d)} (hne : y₀ ≠ xbar₀) :
     (∀ᵐ ω : MultiWienerSpace (Fin d) ∂multiWienerMeasure (Fin d),

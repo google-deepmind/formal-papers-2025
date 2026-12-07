@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tamara Broderick, Ali Jadbabaie, Vanessa
    Lin, Manuel Quintero, Arnab Sarker, Sean R. Sinclair, "Network and Risk Analysis of Surety
-   Bonds", arXiv:2511.05691 (v1), https://arxiv.org/abs/2511.05691. Original paper copyright (c)
+   Bonds", arXiv:2511.05691 (v2), https://arxiv.org/abs/2511.05691. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 # Synchronous Quantile Coupling and Mixing Time of Surety Failure Chains
 
 This module formalizes Section 4.1 (`\label{sec:mixing_time}`, lines 23–136) of
-`arXiv:2511.05691v1`:
+`arXiv:2511.05691v2`:
 
 1. **Synchronous quantile coupling and Lemma 4 (`\label{lem:one_step_expected_difference}`)**:
    optimal Bernoulli quantile coupling `bernoulliCouplingMass` with uniform-threshold law on

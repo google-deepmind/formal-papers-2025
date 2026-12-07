@@ -23,7 +23,7 @@ import TauCeti.Analysis.SpecialFunctions.OrdinaryHypergeometric
 /-!
 # Pfaff and Euler Transformations for `{}_2F_1` and Formalization-Note Counterexamples
 
-Formalization of Theorem 7.2 (`\label{5.31}` Pfaff transformation and `\label{2.5.4}` Euler
+Formalization of Theorem 7.2 (Eq. (7.31) Pfaff transformation and Eq. (7.32) Euler
 transformation, TeX L680–726) of Dwivedi and Cortés, *On the dual valued generalized hypergeometric
 function and its special cases* (`arXiv:2507.19501v1`), together with compiling counterexamples
 for all five items in `README.md#formalization-notes`.
@@ -31,9 +31,9 @@ for all five items in `README.md#formalization-notes`.
 ## Main declarations
 
 * `Papers.«arxiv-2507.19501».dualGauss_euler_transform`: Theorem 7.2 Euler transformation
-  (`\label{2.5.4}`, TeX L686).
+  (Eq. (7.32), TeX L686).
 * `Papers.«arxiv-2507.19501».dualGauss_pfaff_transform`: Theorem 7.2 Pfaff transformation
-  (`\label{5.31}`, TeX L683).
+  (Eq. (7.31), TeX L683).
 * `Papers.«arxiv-2507.19501».erratum_unit_circle_threshold_counterexample`,
   `Papers.«arxiv-2507.19501».erratum_contig_U_power_counterexample`,
   `Papers.«arxiv-2507.19501».erratum_euler_Ioi_exponent_counterexample`,
@@ -47,14 +47,14 @@ for all five items in `README.md#formalization-notes`.
   transformations).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_19501
 
 open Real TrivSqZeroExt Filter MeasureTheory Polynomial
 open scoped DualNumber Nat Topology BigOperators
 
-/-! ### 6. Theorem 7.2: Pfaff and Euler Transformations (`\label{5.31}` and `\label{2.5.4}`) -/
+/-! ### 6. Theorem 7.2: Pfaff and Euler Transformations (Eqs. (7.31) and (7.32)) -/
 
 private def pfaffSigmaEquiv : (Σ k : ℕ, Fin (k + 1)) ≃ ℕ × ℕ where
   toFun s := (s.2.val, s.1 - s.2.val)
@@ -322,7 +322,7 @@ private lemma real_ordinaryHypergeometric_pfaff (a b c u : ℝ)
   exact hf_an.eqOn_of_preconnected_of_frequently_eq hg_an isPreconnected_Ioo
     ⟨by norm_num, by norm_num⟩ hfreq hu_mem
 
-/-- Theorem 7.2 (Euler transformation, Eq. `\label{2.5.4}`, TeX L686):
+/-- Theorem 7.2 (Euler transformation, Eq. (7.32), TeX L686):
 for `\Re(\widehat{b}_1) \notin -\mathbb{N}` and `|\widehat{x}| < 1`,
 `{}_2F_1(\widehat{a}_1, \widehat{a}_2; \widehat{b}_1; \widehat{x}) =
  (1 - \widehat{x})^{\widehat{b}_1 - \widehat{a}_1 - \widehat{a}_2}
@@ -482,7 +482,7 @@ private lemma dualJet_ordinaryHypergeometric_comp {a b c : DualNumber ℝ}
   · dsimp only [f₁, f₂, z]; simp [dualJet_def, jetParam_def]
   · simp only [dualJet_def, snd_add, snd_inl, snd_inr, zero_add]; exact hf₁_d.deriv
 
-/-- Theorem 7.2 (Pfaff transformation, Eq. `\label{5.31}`, TeX L683):
+/-- Theorem 7.2 (Pfaff transformation, Eq. (7.31), TeX L683):
 for `\Re(\widehat{b}_1) \notin -\mathbb{N}`, `|\widehat{x}| < 1`, and
 `|\widehat{x} (1 - \widehat{x})^{-1}| < 1`,
 `{}_2F_1(\widehat{a}_1, \widehat{a}_2; \widehat{b}_1; \widehat{x}) =
@@ -627,14 +627,14 @@ theorem erratum_unit_circle_threshold_counterexample :
   dsimp only
   refine ⟨by norm_num, by simp [dualAbs_def], not_summable_gauss_unit_circle_counterexample⟩
 
-/-- Counterexample for Formalization Note 2 (Section 6.1, Eqs. (6.16)–(6.18), TeX L501). -/
+/-- Counterexample for Formalization Note 2 (Section 6.1, Eqs. (6.17)–(6.19), TeX L501). -/
 theorem erratum_contig_U_power_counterexample :
     let a : Fin 2 → ℝ := ![1, 1]
     let b : Fin 1 → ℝ := ![2]
     (∏ s : Fin 2, (a s - b 0) * (b 0)⁻¹) ≠ (b 0)⁻¹ * ∏ s : Fin 2, (a s - b 0) := by
   norm_num [Fin.prod_univ_two]
 
-/-- Counterexample for Formalization Note 3 (Section 6.1, Theorem 6.2, Eq. (6.22), TeX L525). -/
+/-- Counterexample for Formalization Note 3 (Section 6.1, Theorem 6.2, Eq. (6.23), TeX L525). -/
 theorem erratum_euler_Ioi_exponent_counterexample :
     let a₁ : ℝ := 1
     let b₁ : ℝ := 2

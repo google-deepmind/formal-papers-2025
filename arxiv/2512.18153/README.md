@@ -1,5 +1,7 @@
 # Formalization of *Summable Orbits and the Minimal Caristi Potential* (`arXiv:2512.18153v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the compiled manuscript `summable_orbits.tex` of `arXiv:2512.18153v2` by
 Roblêdo Mak's Miranda Sette. All definitions, lemmas, propositions, theorems, corollaries, examples,
 and non-vacuity and sharpness witnesses across Sections 2–5 are formalized and proved under standard

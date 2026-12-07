@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2508.16817"
-  description: "Lean 4 formalization of \"Predictability Enables Parallelization of Nonlinear State Space Models\" (arXiv:2508.16817v2)."
+  description: "Lean 4 formalization of \"Predictability Enables Parallelization of Nonlinear State Space Models\" (arXiv:2508.16817v4)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -26,7 +26,7 @@ sources:
     url: "https://arxiv.org/abs/2508.16817"
     source_category: "arxiv"
     arxiv: "2508.16817"
-    arxiv_version: "v2"
+    arxiv_version: "v4"
     submitted_date: "2026-02-07"
     updated_date: "2026-02-10"
 

@@ -1,5 +1,7 @@
 # An hybrid stochastic Newton algorithm for logistic regression
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record statement and proof discrepancies identified in the compiled LaTeX source (`main.tex`, `arXiv:2512.01790v1`) of Bernard Bercu, Luis Fredes, and Eméric Gbaguidi, *"An hybrid stochastic Newton algorithm for logistic regression"*, together with machine-checked counterexamples and amended statements.

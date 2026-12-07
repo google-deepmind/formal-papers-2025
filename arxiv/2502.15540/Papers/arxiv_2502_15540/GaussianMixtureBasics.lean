@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milad Sefidgaran, Abdellatif Zaidi, Piotr
    Krasnowski, "Generalization Guarantees for Representation Learning via Data-Dependent
-   Gaussian Mixture Priors", arXiv:2502.15540 (v1), https://arxiv.org/abs/2502.15540. Original
+   Gaussian Mixture Priors", arXiv:2502.15540 (v2), https://arxiv.org/abs/2502.15540. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -45,20 +45,20 @@ sandwich bounds under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2502.15540v1`, Section 4,
+* `arXiv:2502.15540v2`, Section 4,
   Section 4.1, and Appendix B: diagonal Gaussian posteriors, uniform Gaussian mixture KL
   barycenter rationale, per-label strong symmetry, and mini-batch KL tensorization.
-* `arXiv:2502.15540v1`, Appendix C.1, Appendix C.2, and Appendix C.3: component initialization
+* `arXiv:2502.15540v2`, Appendix C.1, Appendix C.2, and Appendix C.3: component initialization
   and stochastic updates.
-* `arXiv:2502.15540v1`, Appendix F: GM-GM KL approximations and G-GM KL sandwich bounds.
+* `arXiv:2502.15540v2`, Appendix F: GM-GM KL approximations and G-GM KL sandwich bounds.
 
 ## Formalization Notes
 
-* In `arXiv:2502.15540v1`, Appendix F.1 (`\eqref{eq:KL_GM_GM_prod}` and
+* In `arXiv:2502.15540v2`, Appendix F.1 (`\eqref{eq:KL_GM_GM_prod}` and
   `\eqref{eq:KL_GM_GM_var}`), the numerator summation index is written $j' \in [M]$ rather than
   $j' \in [N]$ for the $N$-component mixture $P = \sum_{j=1}^N \beta_j P_j$; we index $j'$ over
   $\mathrm{Fin}\,N$.
-* In `arXiv:2502.15540v1`, `\eqref{eq:updates_lossless_single}`,
+* In `arXiv:2502.15540v2`, `\eqref{eq:updates_lossless_single}`,
   `\eqref{eq:updates_lossless_single_app}`, and `\eqref{eq:updates_lossy_single_app}`, adding
   unbounded Gaussian noise $\mathfrak{Z}_2^{(t+1)} \sim \mathcal{N}(\mathbf{0}_d,
   \zeta_2^{(t+1)}\mathrm{I}_d)$ ($\zeta_2^{(t+1)} > 0$) to the updated variance produces

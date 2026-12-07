@@ -1,5 +1,7 @@
 # A Note on Mixed Poisson Distributions (`arXiv:2502.08274v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Markus Kuba, *A note on mixed Poisson distributions* (`arXiv:2502.08274v1`, `MomSeqLimit.tex`).
 
 Every declaration and theorem in this formalization is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and no custom axioms.

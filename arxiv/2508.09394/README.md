@@ -1,5 +1,7 @@
 # Representations of Weighted Rota–Baxter Jacobi–Jordan Algebras (`arXiv:2508.09394v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of every definition, construction, proposition, theorem, corollary, and worked example in Jules Anitchéou and Sylvain Attan, *"Representations of weighted Rota-Baxter Jacobi-Jordan algebras"* (`arXiv:2508.09394v1`).
 
 ## Source & Attribution

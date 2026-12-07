@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: José A. Carrillo, Young-Pil Choi, Dowan Koo,
    Oliver Tse, "Exponential and algebraic decay in Euler--alignment system with nonlocal
-   interaction forces", arXiv:2510.14123, https://arxiv.org/abs/2510.14123v1. Original paper
+   interaction forces", arXiv:2510.14123, https://arxiv.org/abs/2510.14123v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -118,7 +118,6 @@ def IsLambdaConvex1D (W' : ℝ → ℝ) (lam : ℝ) : Prop :=
   0 < lam ∧ ∀ x y : ℝ, y < x → lam * (x - y) ≤ W' x - W' y
 
 /-- Characterizing equivalence for `IsLambdaConvex1D`. -/
-@[simp]
 theorem isLambdaConvex1D_iff (W' : ℝ → ℝ) (lam : ℝ) :
     IsLambdaConvex1D W' lam ↔ 0 < lam ∧ ∀ x y : ℝ, y < x → lam * (x - y) ≤ W' x - W' y := by
   rfl
@@ -130,7 +129,6 @@ def IsLambdaLambdaConvex1D (W' : ℝ → ℝ) (lam Lam : ℝ) : Prop :=
     ∀ x y : ℝ, y < x → lam * (x - y) ≤ W' x - W' y ∧ W' x - W' y ≤ Lam * (x - y)
 
 /-- Characterizing equivalence for `IsLambdaLambdaConvex1D`. -/
-@[simp]
 theorem isLambdaLambdaConvex1D_iff (W' : ℝ → ℝ) (lam Lam : ℝ) :
     IsLambdaLambdaConvex1D W' lam Lam ↔
       0 < lam ∧ lam ≤ Lam ∧
@@ -152,7 +150,6 @@ def IsLambdaLambdaConvex {d : ℕ} (W : EuclideanSpace ℝ (Fin d) → ℝ) (lam
         inner ℝ (gradient W x - gradient W y) (x - y) ≤ Lam * ‖x - y‖ ^ 2
 
 /-- Characterizing equivalence for `IsLambdaLambdaConvex`. -/
-@[simp]
 theorem isLambdaLambdaConvex_iff {d : ℕ} (W : EuclideanSpace ℝ (Fin d) → ℝ) (lam Lam : ℝ) :
     IsLambdaLambdaConvex W lam Lam ↔
       0 < lam ∧ lam ≤ Lam ∧ ContDiff ℝ 1 W ∧ (∀ x, W (-x) = W x) ∧
@@ -239,7 +236,6 @@ def IsCommWeight (φ : ℝ → ℝ) : Prop :=
   (∀ r ≥ 0, 0 ≤ φ r) ∧ AntitoneOn φ (Set.Ioi 0)
 
 /-- Characterizing equivalence for `IsCommWeight`. -/
-@[simp]
 theorem isCommWeight_iff (φ : ℝ → ℝ) :
     IsCommWeight φ ↔ (∀ r ≥ 0, 0 ≤ φ r) ∧ AntitoneOn φ (Set.Ioi 0) := by
   rfl
@@ -250,7 +246,6 @@ def IsCommWeight1D (φ : ℝ → ℝ) : Prop :=
   IsCommWeight φ ∧ ∀ R > 0, IntervalIntegrable φ volume 0 R
 
 /-- Characterizing equivalence for `IsCommWeight1D`. -/
-@[simp]
 theorem isCommWeight1D_iff (φ : ℝ → ℝ) :
     IsCommWeight1D φ ↔ IsCommWeight φ ∧ ∀ R > 0, IntervalIntegrable φ volume 0 R := by
   rfl

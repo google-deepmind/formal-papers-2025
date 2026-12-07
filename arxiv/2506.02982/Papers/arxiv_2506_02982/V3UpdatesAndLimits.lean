@@ -37,7 +37,7 @@ standard Lean axioms:
    return non-almost-sureness.
 2. The probability Dyck walk `dyckProbWalk`, Désiré André reflection identity `dyck_bridge_ge_prob`,
    and central-binomial and Gamma tail asymptotics (`central_binomial_ratio_sqrt_tendsto`,
-   `gamma_ratio_sqrt_tendsto` via Gautschi's inequality). Limit repairs and Case-2 disproofs for
+   `gamma_ratio_sqrt_tendsto` via Gautschi's inequality). Limit repairs and disproofs for
    `eq:limdesire`, `eq:getorder3He`, `eq:ucond`, and `rhbridge.tex:2590` live in
    `V3LimitRefutations.lean`.
 -/

@@ -25,44 +25,44 @@ when Problem is Convex* (`arXiv:2508.13302v1`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2508.13302».norm_metricProj_sub_le`,
-  `Papers.«arxiv-2508.13302».norm_sub_sq_triangle`: projection nonexpansiveness and three-point
+* `Papers.arxiv_2508_13302.norm_metricProj_sub_le`,
+  `Papers.arxiv_2508_13302.norm_sub_sq_triangle`: projection nonexpansiveness and three-point
   norm identity.
-* `Papers.«arxiv-2508.13302».abs_sub_linearization_le`,
-  `Papers.«arxiv-2508.13302».lowerCurvatureModulus_nonneg`,
-  `Papers.«arxiv-2508.13302».lowerCurvatureModulus_le`,
-  `Papers.«arxiv-2508.13302».lowerCurvatureModulus_spec`,
-  `Papers.«arxiv-2508.13302».lowerCurvatureModulus_eq_zero_iff_convexOn`: quadratic descent bounds
+* `Papers.arxiv_2508_13302.abs_sub_linearization_le`,
+  `Papers.arxiv_2508_13302.lowerCurvatureModulus_nonneg`,
+  `Papers.arxiv_2508_13302.lowerCurvatureModulus_le`,
+  `Papers.arxiv_2508_13302.lowerCurvatureModulus_spec`,
+  `Papers.arxiv_2508_13302.lowerCurvatureModulus_eq_zero_iff_convexOn`: quadratic descent bounds
   and characterization of the minimal lower curvature modulus `\underline{m}`.
-* `Papers.«arxiv-2508.13302».IsMFISTASeq.v_sub_grad_mem_subdifferential`,
-  `Papers.«arxiv-2508.13302».IsMFISTASeq.Lseq_nonneg`,
-  `Papers.«arxiv-2508.13302».IsMFISTASeq.Lseq_le_lowerCurvatureModulus`,
-  `Papers.«arxiv-2508.13302».IsMFISTASeq.Lseq_eq_zero_of_convexOn`: subdifferential inclusion and
+* `Papers.arxiv_2508_13302.IsMFISTASeq.v_sub_grad_mem_subdifferential`,
+  `Papers.arxiv_2508_13302.IsMFISTASeq.Lseq_nonneg`,
+  `Papers.arxiv_2508_13302.IsMFISTASeq.Lseq_le_lowerCurvatureModulus`,
+  `Papers.arxiv_2508_13302.IsMFISTASeq.Lseq_eq_zero_of_convexOn`: subdifferential inclusion and
   convexity detection bounds `0 ≤ L_k ≤ \underline{m} ≤ L`.
-* `Papers.«arxiv-2508.13302».nesterovWeight_ge_quarter_add_one`,
-  `Papers.«arxiv-2508.13302».nesterovWeight_le_one_add`,
-  `Papers.«arxiv-2508.13302».tendsto_nesterovWeight_ratio`: Proposition 2.2 on `a_k`.
-* `Papers.«arxiv-2508.13302».upper_lower_bound_fk`,
-  `Papers.«arxiv-2508.13302».convexity_fk_bound`,
-  `Papers.«arxiv-2508.13302».technical_momentum_bound`: Propositions 3.1, 3.2, and 3.3.
+* `Papers.arxiv_2508_13302.nesterovWeight_ge_quarter_add_one`,
+  `Papers.arxiv_2508_13302.nesterovWeight_le_one_add`,
+  `Papers.arxiv_2508_13302.tendsto_nesterovWeight_ratio`: Proposition 2.2 on `a_k`.
+* `Papers.arxiv_2508_13302.upper_lower_bound_fk`,
+  `Papers.arxiv_2508_13302.convexity_fk_bound`,
+  `Papers.arxiv_2508_13302.technical_momentum_bound`: Propositions 3.1, 3.2, and 3.3.
 
 ## Source correspondence
 
 Read against `NonconvexFISTA_Ver6.tex`:
 
-* `\label{ineq:projection}`, `\label{eq:triangle}`:
+* Eq. (1) (line 212), Eq. (2) (line 220):
   `norm_metricProj_sub_le`, `norm_sub_sq_triangle`.
-* `\label{ineq:lipschitzconsequence}`, `\label{ineq:lowerlipschitzconsequence2}`:
+* Eq. (4) (line 250), Eq. (7) (line 285):
   `abs_sub_linearization_le`, `lowerCurvatureModulus_nonneg`, `lowerCurvatureModulus_le`,
   `lowerCurvatureModulus_spec`, `lowerCurvatureModulus_eq_zero_iff_convexOn`.
-* `\label{rem:mFISTA}`: `IsMFISTASeq.Lseq_nonneg`, `IsMFISTASeq.Lseq_le_lowerCurvatureModulus`,
+* Remark 2.1 (line 423): `IsMFISTASeq.Lseq_nonneg`, `IsMFISTASeq.Lseq_le_lowerCurvatureModulus`,
   `IsMFISTASeq.Lseq_le`, `IsMFISTASeq.Lseq_eq_zero_of_convexOn`.
-* `\label{prop:ak}`, `\label{ineq:ak}`, `\label{ineq:ak2}`:
+* Proposition 2.2 (line 428), Eq. (14)–(15) (lines 430–436):
   `nesterovWeight_ge_quarter_add_one`, `nesterovWeight_le_one_add`,
   `nesterovWeight_ratio_mem_Icc`, `tendsto_nesterovWeight_ratio`.
-* `\label{prop:upperlowerboundfk}`: `upper_lower_bound_fk`.
-* `\label{prop:convexityfk}`, `\label{ineq:convexityfk}`: `convexity_fk_bound`.
-* `\label{prop:technical}`, `\label{ineq:technical}`: `technical_momentum_bound`.
+* Proposition 3.1 (line 477): `upper_lower_bound_fk`.
+* Proposition 3.2 (line 537), Eq. (18) (line 539): `convexity_fk_bound`.
+* Proposition 3.3 (line 583), Eq. (19) (line 585): `technical_momentum_bound`.
 
 ## Formalization notes
 
@@ -114,17 +114,20 @@ private lemma hasDerivAt_seg (u₂ u₁ : H) (t : ℝ) :
 variable [CompleteSpace H]
 
 /-- Upper quadratic descent bound `f u₁ - linearization f u₁ u₂ ≤ (L / 2) * ‖u₁ - u₂‖ ^ 2`
-for `u₁, u₂ ∈ Ω` when `Ω` is convex and `gradient f` is `L`-Lipschitz on `Ω`. -/
+for `u₁, u₂ ∈ Ω` when `Ω` is convex, `f` is Fréchet differentiable on `Ω`, and `gradient f` is
+`L`-Lipschitz on `Ω`. -/
 theorem sub_linearization_le {f : H → ℝ} {Ω : Set H} {L : ℝ}
-    (hΩ : Convex ℝ Ω) (hf : Differentiable ℝ f)
+    (hΩ : Convex ℝ Ω) (hf : ∀ u ∈ Ω, DifferentiableAt ℝ f u)
     (hlip : ∀ u₁ ∈ Ω, ∀ u₂ ∈ Ω, ‖gradient f u₁ - gradient f u₂‖ ≤ L * ‖u₁ - u₂‖)
     {u₁ u₂ : H} (hu₁ : u₁ ∈ Ω) (hu₂ : u₂ ∈ Ω) :
     f u₁ - linearization f u₁ u₂ ≤ (L / 2) * ‖u₁ - u₂‖ ^ 2 := by
   let γ : ℝ → H := fun s ↦ (1 - s) • u₂ + s • u₁
   let φ : ℝ → ℝ := f ∘ γ
   let B : ℝ → ℝ := fun t ↦ f u₂ + t * ⟪gradient f u₂, u₁ - u₂⟫ + L * ‖u₁ - u₂‖ ^ 2 * (t * t / 2)
-  have hφ : ∀ t : ℝ, HasDerivAt φ ⟪gradient f (γ t), u₁ - u₂⟫ t := fun t ↦ by
-    have hg := (hf (γ t)).hasGradientAt
+  have hγ_mem : ∀ t ∈ Icc (0 : ℝ) 1, γ t ∈ Ω := fun t ht ↦
+    hΩ hu₂ hu₁ (sub_nonneg.2 ht.2) ht.1 (sub_add_cancel 1 t)
+  have hφ : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivAt φ ⟪gradient f (γ t), u₁ - u₂⟫ t := fun t ht ↦ by
+    have hg := (hf (γ t) (hγ_mem t ht)).hasGradientAt
     rw [hasGradientAt_iff_hasFDerivAt] at hg
     simpa using HasFDerivAt.comp_hasDerivAt (𝕜 := ℝ) t hg (hasDerivAt_seg u₂ u₁ t)
   have hB : ∀ t : ℝ, HasDerivAt B (⟪gradient f u₂, u₁ - u₂⟫ + L * ‖u₁ - u₂‖ ^ 2 * t) t :=
@@ -139,7 +142,7 @@ theorem sub_linearization_le {f : H → ℝ} {Ω : Set H} {L : ℝ}
   have hbound : ∀ t ∈ Ico (0 : ℝ) 1,
       ⟪gradient f (γ t), u₁ - u₂⟫ ≤ ⟪gradient f u₂, u₁ - u₂⟫ + L * ‖u₁ - u₂‖ ^ 2 * t := by
     intro t ht
-    have ht_mem : γ t ∈ Ω := hΩ hu₂ hu₁ (sub_nonneg.2 ht.2.le) ht.1 (sub_add_cancel 1 t)
+    have ht_mem : γ t ∈ Ω := hγ_mem t ⟨ht.1, ht.2.le⟩
     have hcs := real_inner_le_norm (gradient f (γ t) - gradient f u₂) (u₁ - u₂)
     rw [inner_sub_left] at hcs
     have hlt := hlip (γ t) ht_mem u₂ hu₂
@@ -149,8 +152,8 @@ theorem sub_linearization_le {f : H → ℝ} {Ω : Set H} {L : ℝ}
       nlinarith [mul_le_mul_of_nonneg_right hlt (norm_nonneg (u₁ - u₂))]
     linarith
   have hle := image_le_of_deriv_right_le_deriv_boundary
-    (fun t _ ↦ (hφ t).continuousAt.continuousWithinAt)
-    (fun t _ ↦ (hφ t).hasDerivWithinAt) (by simp [φ, γ, B])
+    (fun t ht ↦ (hφ t ht).continuousAt.continuousWithinAt)
+    (fun t ht ↦ (hφ t ⟨ht.1, ht.2.le⟩).hasDerivWithinAt) (by simp [φ, γ, B])
     (fun t _ ↦ (hB t).continuousAt.continuousWithinAt)
     (fun t _ ↦ (hB t).hasDerivWithinAt) hbound (right_mem_Icc.2 zero_le_one)
   have hφ1 : φ 1 = f u₁ := by simp [φ, γ]
@@ -160,31 +163,33 @@ theorem sub_linearization_le {f : H → ℝ} {Ω : Set H} {L : ℝ}
   linarith
 
 /-- Lower quadratic descent bound `-(L / 2) * ‖u₁ - u₂‖ ^ 2 ≤ f u₁ - linearization f u₁ u₂`
-for `u₁, u₂ ∈ Ω` when `Ω` is convex and `gradient f` is `L`-Lipschitz on `Ω`. -/
+for `u₁, u₂ ∈ Ω` when `Ω` is convex, `f` is Fréchet differentiable on `Ω`, and `gradient f` is
+`L`-Lipschitz on `Ω`. -/
 theorem neg_le_sub_linearization {f : H → ℝ} {Ω : Set H} {L : ℝ}
-    (hΩ : Convex ℝ Ω) (hf : Differentiable ℝ f)
+    (hΩ : Convex ℝ Ω) (hf : ∀ u ∈ Ω, DifferentiableAt ℝ f u)
     (hlip : ∀ u₁ ∈ Ω, ∀ u₂ ∈ Ω, ‖gradient f u₁ - gradient f u₂‖ ≤ L * ‖u₁ - u₂‖)
     {u₁ u₂ : H} (hu₁ : u₁ ∈ Ω) (hu₂ : u₂ ∈ Ω) :
     -(L / 2) * ‖u₁ - u₂‖ ^ 2 ≤ f u₁ - linearization f u₁ u₂ := by
-  have hneg_grad : ∀ x : H, gradient (-f) x = -gradient f x := by
-    intro x
+  have hneg_grad : ∀ x ∈ Ω, gradient (-f) x = -gradient f x := by
+    intro x hx
     have hg : HasGradientAt (-f) (-gradient f x) x := by
       rw [hasGradientAt_iff_hasFDerivAt]
-      simpa using (hasGradientAt_iff_hasFDerivAt.1 (hf x).hasGradientAt).neg
+      simpa using (hasGradientAt_iff_hasFDerivAt.1 (hf x hx).hasGradientAt).neg
     exact hg.gradient
+  have hneg_diff : ∀ u ∈ Ω, DifferentiableAt ℝ (-f) u := fun u hu ↦ (hf u hu).neg
   have hneg_lip : ∀ v₁ ∈ Ω, ∀ v₂ ∈ Ω, ‖gradient (-f) v₁ - gradient (-f) v₂‖ ≤ L * ‖v₁ - v₂‖ := by
     intro v₁ hv₁ v₂ hv₂
-    rw [hneg_grad, hneg_grad,
+    rw [hneg_grad v₁ hv₁, hneg_grad v₂ hv₂,
       show -gradient f v₁ - -gradient f v₂ = -(gradient f v₁ - gradient f v₂) by abel, norm_neg]
     exact hlip v₁ hv₁ v₂ hv₂
-  have hup := sub_linearization_le hΩ hf.neg hneg_lip hu₁ hu₂
-  simp only [linearization_def, Pi.neg_apply, hneg_grad, inner_neg_left] at hup ⊢
+  have hup := sub_linearization_le hΩ hneg_diff hneg_lip hu₁ hu₂
+  simp only [linearization_def, Pi.neg_apply, hneg_grad u₂ hu₂, inner_neg_left] at hup ⊢
   linarith
 
 /-- Two-sided quadratic descent inequality
 `|f u₁ - linearization f u₁ u₂| ≤ (L / 2) * ‖u₁ - u₂‖ ^ 2` for `u₁, u₂ ∈ Ω`. -/
 theorem abs_sub_linearization_le {f : H → ℝ} {Ω : Set H} {L : ℝ}
-    (hΩ : Convex ℝ Ω) (hf : Differentiable ℝ f)
+    (hΩ : Convex ℝ Ω) (hf : ∀ u ∈ Ω, DifferentiableAt ℝ f u)
     (hlip : ∀ u₁ ∈ Ω, ∀ u₂ ∈ Ω, ‖gradient f u₁ - gradient f u₂‖ ≤ L * ‖u₁ - u₂‖)
     {u₁ u₂ : H} (hu₁ : u₁ ∈ Ω) (hu₂ : u₂ ∈ Ω) :
     |f u₁ - linearization f u₁ u₂| ≤ (L / 2) * ‖u₁ - u₂‖ ^ 2 := by
@@ -194,7 +199,7 @@ theorem abs_sub_linearization_le {f : H → ℝ} {Ω : Set H} {L : ℝ}
 
 /-- `L` belongs to `lowerCurvatureSet f Ω` under `L`-Lipschitz gradients on convex `Ω`. -/
 theorem mem_lowerCurvatureSet_of_lipschitz {f : H → ℝ} {Ω : Set H} {L : ℝ}
-    (hΩ : Convex ℝ Ω) (hf : Differentiable ℝ f) (hL : 0 ≤ L)
+    (hΩ : Convex ℝ Ω) (hf : ∀ u ∈ Ω, DifferentiableAt ℝ f u) (hL : 0 ≤ L)
     (hlip : ∀ u₁ ∈ Ω, ∀ u₂ ∈ Ω, ‖gradient f u₁ - gradient f u₂‖ ≤ L * ‖u₁ - u₂‖) :
     L ∈ lowerCurvatureSet f Ω :=
   ⟨hL, fun _ hu₁ _ hu₂ ↦ neg_le_sub_linearization hΩ hf hlip hu₁ hu₂⟩
@@ -218,7 +223,7 @@ theorem isClosed_lowerCurvatureSet (f : H → ℝ) (Ω : Set H) :
 
 /-- `lowerCurvatureModulus f Ω` attains the infimum in `lowerCurvatureSet f Ω`. -/
 theorem lowerCurvatureModulus_mem {f : H → ℝ} {Ω : Set H} {L : ℝ}
-    (hΩ : Convex ℝ Ω) (hf : Differentiable ℝ f) (hL : 0 ≤ L)
+    (hΩ : Convex ℝ Ω) (hf : ∀ u ∈ Ω, DifferentiableAt ℝ f u) (hL : 0 ≤ L)
     (hlip : ∀ u₁ ∈ Ω, ∀ u₂ ∈ Ω, ‖gradient f u₁ - gradient f u₂‖ ≤ L * ‖u₁ - u₂‖) :
     lowerCurvatureModulus f Ω ∈ lowerCurvatureSet f Ω :=
   (isClosed_lowerCurvatureSet f Ω).csInf_mem
@@ -232,7 +237,7 @@ theorem lowerCurvatureModulus_nonneg (f : H → ℝ) (Ω : Set H) :
 
 /-- Upper bound `lowerCurvatureModulus f Ω ≤ L`. -/
 theorem lowerCurvatureModulus_le {f : H → ℝ} {Ω : Set H} {L : ℝ}
-    (hΩ : Convex ℝ Ω) (hf : Differentiable ℝ f) (hL : 0 ≤ L)
+    (hΩ : Convex ℝ Ω) (hf : ∀ u ∈ Ω, DifferentiableAt ℝ f u) (hL : 0 ≤ L)
     (hlip : ∀ u₁ ∈ Ω, ∀ u₂ ∈ Ω, ‖gradient f u₁ - gradient f u₂‖ ≤ L * ‖u₁ - u₂‖) :
     lowerCurvatureModulus f Ω ≤ L :=
   csInf_le (bddBelow_lowerCurvatureSet f Ω)
@@ -240,7 +245,7 @@ theorem lowerCurvatureModulus_le {f : H → ℝ} {Ω : Set H} {L : ℝ}
 
 /-- Lower curvature inequality for `\underline{m} = lowerCurvatureModulus f Ω` on `Ω`. -/
 theorem lowerCurvatureModulus_spec {f : H → ℝ} {Ω : Set H} {L : ℝ}
-    (hΩ : Convex ℝ Ω) (hf : Differentiable ℝ f) (hL : 0 ≤ L)
+    (hΩ : Convex ℝ Ω) (hf : ∀ u ∈ Ω, DifferentiableAt ℝ f u) (hL : 0 ≤ L)
     (hlip : ∀ u₁ ∈ Ω, ∀ u₂ ∈ Ω, ‖gradient f u₁ - gradient f u₂‖ ≤ L * ‖u₁ - u₂‖)
     {u₁ u₂ : H} (hu₁ : u₁ ∈ Ω) (hu₂ : u₂ ∈ Ω) :
     -(lowerCurvatureModulus f Ω / 2) * ‖u₁ - u₂‖ ^ 2 ≤ f u₁ - linearization f u₁ u₂ :=
@@ -248,7 +253,7 @@ theorem lowerCurvatureModulus_spec {f : H → ℝ} {Ω : Set H} {L : ℝ}
 
 /-- Characterization `\underline{m} = 0 ↔ ConvexOn ℝ Ω f` on convex `Ω`. -/
 theorem lowerCurvatureModulus_eq_zero_iff_convexOn {f : H → ℝ} {Ω : Set H} {L : ℝ}
-    (hΩ : Convex ℝ Ω) (hf : Differentiable ℝ f) (hL : 0 ≤ L)
+    (hΩ : Convex ℝ Ω) (hf : ∀ u ∈ Ω, DifferentiableAt ℝ f u) (hL : 0 ≤ L)
     (hlip : ∀ u₁ ∈ Ω, ∀ u₂ ∈ Ω, ‖gradient f u₁ - gradient f u₂‖ ≤ L * ‖u₁ - u₂‖) :
     lowerCurvatureModulus f Ω = 0 ↔ ConvexOn ℝ Ω f := by
   constructor
@@ -280,9 +285,12 @@ theorem lowerCurvatureModulus_eq_zero_iff_convexOn {f : H → ℝ} {Ω : Set H} 
     simp only [zero_div, neg_zero, zero_mul, linearization_def]
     let φ : ℝ → ℝ := f ∘ fun s : ℝ ↦ (1 - s) • u₂ + s • u₁
     have hderiv : HasDerivAt φ ⟪gradient f u₂, u₁ - u₂⟫ 0 := by
-      have hg := (hf ((1 - (0 : ℝ)) • u₂ + (0 : ℝ) • u₁)).hasGradientAt
+      have hg := (hf u₂ hu₂).hasGradientAt
       rw [hasGradientAt_iff_hasFDerivAt] at hg
-      simpa [φ] using HasFDerivAt.comp_hasDerivAt (𝕜 := ℝ) (0 : ℝ) hg (hasDerivAt_seg u₂ u₁ 0)
+      have hg' : HasFDerivAt f (InnerProductSpace.toDual ℝ H (gradient f u₂))
+          ((1 - (0 : ℝ)) • u₂ + (0 : ℝ) • u₁) := by
+        simpa only [sub_zero, one_smul, zero_smul, add_zero] using hg
+      simpa [φ] using HasFDerivAt.comp_hasDerivAt (𝕜 := ℝ) (0 : ℝ) hg' (hasDerivAt_seg u₂ u₁ 0)
     have hslope_lim : Tendsto (slope φ 0) (𝓝[>] 0) (𝓝 ⟪gradient f u₂, u₁ - u₂⟫) :=
       (hasDerivWithinAt_iff_tendsto_slope' self_notMem_Ioi).1 hderiv.hasDerivWithinAt
     have hslope_le : ∀ᶠ t in 𝓝[>] (0 : ℝ), slope φ 0 t ≤ f u₁ - f u₂ := by
@@ -509,8 +517,8 @@ theorem Lseq_le_lowerCurvatureModulus (hs : IsMFISTASeq f h Ω L y₀ y x v Lseq
     split_ifs with hne
     · have hy_mem : y (j + 1) ∈ Ω := hp.dom_subset (hs.y_mem_dom hy₀ (j + 1))
       have hx_mem : x (j + 2) ∈ Ω := hs.x_mem hp hy₀ (by omega)
-      have hcurv := lowerCurvatureModulus_spec hp.convex_set hp.differentiable hp.lip_nonneg
-        hp.2.2.2.2.1 hy_mem hx_mem
+      have hcurv := lowerCurvatureModulus_spec hp.convex_set (fun _ ↦ hp.differentiableAt)
+        hp.lip_nonneg hp.2.2.2.2.1 hy_mem hx_mem
       have hpos : 0 < ‖y (j + 1) - x (j + 2)‖ ^ 2 := sq_pos_of_ne_zero hne
       rw [div_le_iff₀ hpos]
       nlinarith
@@ -521,15 +529,16 @@ theorem Lseq_le (hs : IsMFISTASeq f h Ω L y₀ y x v Lseq)
     (hp : IsSmoothCompositeProblem f h Ω L C) (hy₀ : h y₀ ≠ ⊤) {k : ℕ} (hk : 1 ≤ k) :
     Lseq k ≤ L :=
   (hs.Lseq_le_lowerCurvatureModulus hp hy₀ hk).trans
-    (lowerCurvatureModulus_le hp.convex_set hp.differentiable hp.lip_nonneg hp.2.2.2.2.1)
+    (lowerCurvatureModulus_le hp.convex_set (fun _ ↦ hp.differentiableAt)
+      hp.lip_nonneg hp.2.2.2.2.1)
 
 /-- Convexity detection: when `f` is convex on `Ω`, `Lseq k = 0` for all `k ≥ 1` (Remark 2.1). -/
 theorem Lseq_eq_zero_of_convexOn (hs : IsMFISTASeq f h Ω L y₀ y x v Lseq)
     (hp : IsSmoothCompositeProblem f h Ω L C) (hy₀ : h y₀ ≠ ⊤)
     (hf_conv : ConvexOn ℝ Ω f) {k : ℕ} (hk : 1 ≤ k) :
     Lseq k = 0 := by
-  have hm0 := (lowerCurvatureModulus_eq_zero_iff_convexOn hp.convex_set hp.differentiable
-    hp.lip_nonneg hp.2.2.2.2.1).2 hf_conv
+  have hm0 := (lowerCurvatureModulus_eq_zero_iff_convexOn hp.convex_set
+    (fun _ ↦ hp.differentiableAt) hp.lip_nonneg hp.2.2.2.2.1).2 hf_conv
   linarith [hs.Lseq_nonneg hk, hm0 ▸ hs.Lseq_le_lowerCurvatureModulus hp hy₀ hk]
 
 end IsMFISTASeq
@@ -590,10 +599,11 @@ theorem upper_lower_bound_fk {f : H → ℝ} {h : H → EReal} {Ω : Set H} {L C
         · have h0 : ‖y (j + 1) - x (j + 2)‖ = 0 := not_ne_iff.1 hne
           have heq : y (j + 1) = x (j + 2) := sub_eq_zero.1 (norm_eq_zero.1 h0)
           rw [heq]; simp
-    · have hcurv := lowerCurvatureModulus_spec hp.convex_set hp.differentiable hp.lip_nonneg
-        hp.2.2.2.2.1 hz hxk
+    · have hcurv := lowerCurvatureModulus_spec hp.convex_set (fun _ ↦ hp.differentiableAt)
+        hp.lip_nonneg hp.2.2.2.2.1 hz hxk
       linarith
-  · have hup := sub_linearization_le hp.convex_set hp.differentiable hp.2.2.2.2.1 hz hxk
+  · have hup := sub_linearization_le hp.convex_set (fun _ ↦ hp.differentiableAt)
+      hp.2.2.2.2.1 hz hxk
     have hLk := hs.Lseq_le hp hy₀ hk
     nlinarith [sq_nonneg ‖z - x k‖]
 

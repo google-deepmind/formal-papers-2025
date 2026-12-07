@@ -52,26 +52,26 @@ counterexamples.
 ## Source correspondence
 
 - `AKM_Manuscript.tex` (`arXiv:2508.11320v1`):
-  - Section 3, Proposition (lines 258–270) & Example `\label{rc is not linear}` (lines 273–281):
+  - Section 3, Proposition (lines 258–270) & Example 3.7 (lines 273–281):
     `RoughConverges.of_mem_pair`, `RoughConverges.of_mem_pair_of_linear`,
     `rough_of_mem_pair_fails_without_linearity`, `rough_not_linear_real`
-  - Section 3, Theorem `\label{full}` (lines 283–314) & Remark (lines 320–326):
+  - Section 3, Theorem 3.8 (lines 283–314) & Remark (lines 320–326):
     `rough_add_converges`, `rough_smul_converges`, `RoughConverges.of_converges`,
     `sub_converges_zero_of_rough_of_ge`, `converges_add_of_rough_of_ge`,
     `converges_add_of_rough_of_ge_fails_without_additivity`
-  - Section 3, Proposition `\label{first thm}` (lines 328–338), Proposition
-    `\label{LO are $p$-continuous}` (lines 345–355), & Theorem `\label{double nets}` + Remark
-    (lines 358–372): `RoughConverges.of_abs_sub_le`, `rough_sup_converges`,
-    `rough_sup_converges_fails_without_additivity`, `rough_unary_lattice_properties`,
-    `rough_linear_lattice_properties`, `rough_binary_lattice_properties_of_full`,
+  - Section 3, Proposition 3.11 (lines 328–338), Proposition 3.13 (lines 345–355),
+    & Theorem 3.14 + Remark (lines 358–372): `RoughConverges.of_abs_sub_le`,
+    `rough_sup_converges`, `rough_sup_converges_fails_without_additivity`,
+    `rough_unary_lattice_properties`, `rough_linear_lattice_properties`,
+    `rough_binary_lattice_properties_of_full`,
     `rough_binary_lattice_properties_locallySolid`, `IsLocallyFull`,
     `rough_binary_lattice_properties_fails_locallyFull`
 
 ## Formalization Notes
 
 See `README.md#formalization-notes` for the unlabelled selection proposition (lines 258–270),
-the unlabelled remark (lines 320–326), Proposition `\ref{LO are $p$-continuous}` (lines 345–355),
-and the locally full linear topology remark following Theorem `\ref{double nets}` (line 372).
+the unlabelled remark (lines 320–326), Proposition 3.13 (lines 345–355),
+and the locally full linear topology remark following Theorem 3.14 (line 372).
 -/
 
 public section
@@ -470,8 +470,8 @@ theorem rough_not_linear_real {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     linarith
 
 private def axisConvergence : NetConvergence.{0} (Fin 2 → ℝ) where
-  Converges x a := Tendsto x atTop (𝓝 a) ∧
-    ∃ α₀, (∀ α, α₀ ≤ α → (x α - a) 1 = 0) ∨ (∀ α, α₀ ≤ α → (x α - a) 0 = 0)
+  limits x := {a | Tendsto x atTop (𝓝 a) ∧
+    ∃ α₀, (∀ α, α₀ ≤ α → (x α - a) 1 = 0) ∨ (∀ α, α₀ ≤ α → (x α - a) 0 = 0)}
   converges_const _ := ⟨tendsto_const_nhds, Classical.arbitrary _, Or.inl fun _ _ ↦ by simp⟩
   converges_subnet {_ _ _ _ _ _ _ _ _ _ φ _} := by
     rintro ⟨ht, α₀, hax⟩ hφ
@@ -590,7 +590,7 @@ theorem rough_sup_converges_fails_without_additivity :
     rw [max_eq_left (by linarith), abs_of_pos (by linarith)] at hb; linarith
 
 private def zeroTopDiscreteConvergence : NetConvergence.{0} ℝ where
-  Converges u b := (b = 0 ∧ Tendsto u atTop (𝓝 0)) ∨ (b ≠ 0 ∧ ∃ α₀, ∀ α, α₀ ≤ α → u α = b)
+  limits u := {b | (b = 0 ∧ Tendsto u atTop (𝓝 0)) ∨ (b ≠ 0 ∧ ∃ α₀, ∀ α, α₀ ≤ α → u α = b)}
   converges_const b := if hb : b = 0 then Or.inl ⟨hb, hb ▸ tendsto_const_nhds⟩
     else Or.inr ⟨hb, Classical.arbitrary _, fun _ _ ↦ rfl⟩
   converges_subnet {_ _ _ _ _ _ _ _ _ _ φ _} hx hφ := hx.imp

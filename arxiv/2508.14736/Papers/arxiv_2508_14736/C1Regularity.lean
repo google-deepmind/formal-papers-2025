@@ -35,7 +35,7 @@ import Papers.arxiv_2508_14736.TwoPhaseHolderStep
 
 This module formalizes Theorem 5.1 (`\label{C1 regularity at free boundary}`, lines 595–719) and
 Remark 5.1 (`\label{rem}`, lines 721–751) in Section 5 of *Borderline regularity in singular free
-boundary problems* (`arXiv:2508.14736v2`, `ASTU4-FINAL.tex`), under standard Lean axioms.
+boundary problems* (`arXiv:2508.14736v1`, `ASTU4-FINAL.tex`), under standard Lean axioms.
 
 Combining the universal flatness lemma of `FlatnessAndLipschitz`, one-phase Stampacchia clamping
 of `OnePhaseTruncation`, and the nonlinear renormalization algorithm and uniform-in-normalization
@@ -69,7 +69,7 @@ potential majorant of `C1Renormalization`, we prove:
 
 ## Source correspondence
 
-Corresponds to Section 5 of `ASTU4-FINAL.tex` (`arXiv:2508.14736v2`):
+Corresponds to Section 5 of `ASTU4-FINAL.tex` (`arXiv:2508.14736v1`):
 * Theorem 5.1 (`\label{C1 regularity at free boundary}`, lines 595–719):
   `exists_c1_regularity_at_zero_point`, `exists_c1_regularity_at_freeBoundary`,
   `hasFDerivAt_zero_of_c1_regularity_at_zero_point`,
@@ -78,7 +78,7 @@ Corresponds to Section 5 of `ASTU4-FINAL.tex` (`arXiv:2508.14736v2`):
 
 ## Formalization notes
 
-* In `ASTU4-FINAL.tex` (`arXiv:2508.14736v2`, Section 5, proof of Theorem 5.1, lines 606 and
+* In `ASTU4-FINAL.tex` (`arXiv:2508.14736v1`, Section 5, proof of Theorem 5.1, lines 606 and
   631–684), the initial rescaling uses radius `2⁻¹` (which can leave `B_{3/4}(0)` when
   `‖x₀‖ ∈ (1/4, 1/2)`), and the renormalization algorithm requires a uniform-in-normalization
   potential majorant so that `ω` is independent of `u`, `M_u`, and `x₀`. Rescaling by radius `1/4`

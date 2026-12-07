@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pascal Bergsträßer, Ryan Cotterell, Anthony
-   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v1),
+   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v3),
    https://arxiv.org/abs/2510.19315. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.NormNum
 /-!
 # Succinctness Separations and Non-Vacuity Witnesses (Section 5)
 
-This module proves the three succinctness separations from Section 5 of `arXiv:2510.19315v1`,
+This module proves the three succinctness separations from Section 5 of `arXiv:2510.19315v3`,
 together with unconditional non-degenerate joint-hypothesis witnesses for the paper's core
 carriers and decision problems:
 
@@ -75,7 +75,7 @@ structure SizedDFA where
   dfa : DFA (Fin alphSize) (Fin numStates)
 
 /-- A fixed-precision `RealRNN` over `Fin alphSize` with hidden state dimension `dim` and fixed
-precision `prec` bits (Section 2.4–2.5 of `arXiv:2510.19315v1`). -/
+precision `prec` bits (Section 2.4–2.5 of `arXiv:2510.19315v3`). -/
 structure SizedFixedPrecisionRNN where
   /-- Alphabet size `|Σ|`. -/
   alphSize : ℕ

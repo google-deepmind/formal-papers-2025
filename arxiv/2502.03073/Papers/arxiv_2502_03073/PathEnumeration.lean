@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Taha Shah, "A Note on Exact State
-   Visit Probabilities in Two-State Markov Chains", arXiv:2502.03073 (v1),
+   Visit Probabilities in Two-State Markov Chains", arXiv:2502.03073 (v2),
    https://arxiv.org/abs/2502.03073. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import TauCeti.Combinatorics.Enumerative.TransitionCount
 
 Lean formalization (under standard Lean axioms) of the combinatorial path-enumeration engine of
 Mohammad Taha Shah, *A Note on Exact State Visit Probabilities in Two-State Markov Chains*
-(`arXiv:2502.03073v1`, `ArticleTemplate.tex`), built over
+(`arXiv:2502.03073v2`, `ArticleTemplate.tex`), built over
 `Combinatorics.weakCompositions` and `Combinatorics.posCompositionsOfLength` from
 `PaperLib.Combinatorics.Enumerative.WeakComposition` together with `Function.occCount` and
 `TauCeti.transitionCount` from `TauCeti.Combinatorics.Enumerative.TransitionCount`.
@@ -80,7 +80,7 @@ All public declarations live in `namespace Papers.arxiv_2502_03073`:
 
 ## Source correspondence
 
-Source file: `ArticleTemplate.tex` (`arXiv:2502.03073v1`):
+Source file: `ArticleTemplate.tex` (`arXiv:2502.03073v2`):
 
 - Proof of Theorem 1 (line 157) and Section 3 (lines 224–228):
   `card_weakCompositions_succ`, `card_weakCompositions`, `card_posCompositionsOfLength_succ`,

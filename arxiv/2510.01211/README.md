@@ -1,10 +1,12 @@
 # Fast and Explicit European Option Pricing Under Tempered Stable Processes
 
-Lean 4 formalization of Gaetano Agazzotti and Jean-Philippe Aguilar, *"Fast and explicit European option pricing under tempered stable processes"* (`arXiv:2510.01211v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`, zero external megatheorems, and zero open-conjecture axioms.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Gaetano Agazzotti and Jean-Philippe Aguilar, *"Fast and explicit European option pricing under tempered stable processes"* (`arXiv:2510.01211v2`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`, zero external megatheorems, and zero open-conjecture axioms.
 
 ## Formalization Notes
 
-This document records verified mathematical discrepancies found in the compiled preprint of Gaetano Agazzotti and Jean-Philippe Aguilar, *"Fast and explicit European option pricing under tempered stable processes"* (`arXiv:2510.01211v1`), together with the sharp amended statements and concrete counterexample theorems proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.arxiv_2510_01211`. All discrepancies are minor and repairable; every downstream pricing formula is proved in its amended form.
+This document records verified mathematical discrepancies found in the compiled preprint of Gaetano Agazzotti and Jean-Philippe Aguilar, *"Fast and explicit European option pricing under tempered stable processes"* (`arXiv:2510.01211v2`), together with the sharp amended statements and concrete counterexample theorems proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.arxiv_2510_01211`. All discrepancies are minor and repairable; every downstream pricing formula is proved in its amended form.
 
 ---
 
@@ -147,14 +149,14 @@ This document records verified mathematical discrepancies found in the compiled 
 - **Title**: *Fast and explicit European option pricing under tempered stable processes*
 - **Author(s)**: Gaetano Agazzotti, Jean-Philippe Aguilar
 - **Copyright**: Copyright © 2026 Gaetano Agazzotti, Jean-Philippe Aguilar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.01211 (`arXiv:2510.01211v1`); arXiv q-fin.CP (2026)
+- **Source**: https://arxiv.org/abs/2510.01211 (`arXiv:2510.01211v2`); arXiv q-fin.CP (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope and Verification Summary
 
-Every mathematical definition, proposition, corollary, remark, example, and appendix derivation in the compiled preprint (`arXiv:2510.01211v1`, Sections 2–6 and Appendices A–D) is formalized inside `namespace Papers.arxiv_2510_01211` and exported by `Papers/arxiv_2510_01211.lean`:
+Every mathematical definition, proposition, corollary, remark, example, and appendix derivation in the compiled preprint (`arXiv:2510.01211v2`, Sections 2–6 and Appendices A–D) is formalized inside `namespace Papers.arxiv_2510_01211` and exported by `Papers/arxiv_2510_01211.lean`:
 
 - **Section 2 & Appendix A** (Tempered stable distributions, Lévy–Khintchine characteristic functions, bilateral Gamma, KoBoL, CGMY, and Variance Gamma): `OneSidedDistributions.lean`, `Distributions.lean`.
 - **Section 3** (Multidimensional Mellin–Barnes integrals, characteristic vector, density integral representations, one-sided Mainardi–Wright series, double-sided iterated and unconditional triple series, Corollary 1): `MellinBarnes.lean`, `OneSidedMellin.lean`, `OneSidedSeries.lean`, `DoubleSidedDensity.lean`, `DoubleSidedSeries.lean`, `DoubleSidedTripleSeries.lean`.
@@ -164,7 +166,7 @@ Every mathematical definition, proposition, corollary, remark, example, and appe
 - **Appendix D** (Gil-Pelaez Fourier inversion for European calls): `GilPelaez.lean`.
 - **Sections 7–8** (Empirical numerical study and conclusion): Section 7 reports Python/PROJ timing and precision benchmarks (plots and tables) without new mathematical theorems; the parameter-admissibility check for the Section 7.1 benchmark parameter set is formalized in `ParticularCases.lean` (`numerical_benchmark_params_admissible`). Section 8 consists of concluding discussion and future directions with no mathematical claims.
 
-Several minor repairable typographical and sign/scaling discrepancies in `arXiv:2510.01211v1` were identified during formalization. Each is documented with a verified counterexample and adjusted formulation in `## Formalization Notes`.
+Several minor repairable typographical and sign/scaling discrepancies in `arXiv:2510.01211v2` were identified during formalization. Each is documented with a verified counterexample and adjusted formulation in `## Formalization Notes`.
 
 ## Module Map
 

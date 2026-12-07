@@ -36,7 +36,7 @@ Chorobura, Lupu, and Necoara (`arXiv:2504.00770v1`):
    norm bound `(6 λ ‖V‖_F^2 + 2 λ) ‖Z‖_F`, and the source discrepancy witness at `(W, V) = (0, 0)`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology NNReal InnerProductSpace Matrix Matrix.Norms.Frobenius
@@ -84,12 +84,14 @@ instance instModule (a b : ℕ) : Module ℝ (FrobMat a b) where
   add_smul c₁ c₂ A := FrobMat.ext (add_smul c₁ c₂ A.val)
   zero_smul A := FrobMat.ext (zero_smul ℝ A.val)
 
-@[simp, grind =] theorem val_zero (a b : ℕ) : (0 : FrobMat a b).val = 0 := rfl
-@[simp, grind =] theorem val_add {a b : ℕ} (A B : FrobMat a b) : (A + B).val = A.val + B.val := rfl
-@[simp, grind =] theorem val_sub {a b : ℕ} (A B : FrobMat a b) : (A - B).val = A.val - B.val := rfl
-@[simp, grind =] theorem val_neg {a b : ℕ} (A : FrobMat a b) : (-A).val = -A.val := rfl
+@[simp, grind =] theorem val_zero (a b : ℕ) : (0 : FrobMat a b).val = 0 := by rfl
+@[simp, grind =] theorem val_add {a b : ℕ} (A B : FrobMat a b) :
+    (A + B).val = A.val + B.val := by rfl
+@[simp, grind =] theorem val_sub {a b : ℕ} (A B : FrobMat a b) :
+    (A - B).val = A.val - B.val := by rfl
+@[simp, grind =] theorem val_neg {a b : ℕ} (A : FrobMat a b) : (-A).val = -A.val := by rfl
 @[simp, grind =] theorem val_smul {a b : ℕ} (c : ℝ) (A : FrobMat a b) :
-    (c • A).val = c • A.val := rfl
+    (c • A).val = c • A.val := by rfl
 
 /-- Linear isomorphism `FrobMat a b ≃ₗ[ℝ] Matrix (Fin a) (Fin b) ℝ`. -/
 def linearEquiv (a b : ℕ) : FrobMat a b ≃ₗ[ℝ] Matrix (Fin a) (Fin b) ℝ where
@@ -137,7 +139,7 @@ noncomputable instance instNormedSpace (a b : ℕ) : NormedSpace ℝ (FrobMat a 
 instance instCompleteSpace (a b : ℕ) : CompleteSpace (FrobMat a b) :=
   FiniteDimensional.completeSpace ℝ (FrobMat a b)
 
-theorem inner_eq_val {a b : ℕ} (A B : FrobMat a b) : ⟪A, B⟫_ℝ = ⟪A.val, B.val⟫_ℝ := rfl
+theorem inner_eq_val {a b : ℕ} (A B : FrobMat a b) : ⟪A, B⟫_ℝ = ⟪A.val, B.val⟫_ℝ := by rfl
 
 theorem norm_eq_val {a b : ℕ} (A : FrobMat a b) : ‖A‖ = ‖A.val‖ := by
   rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), ← real_inner_self_eq_norm_sq,
@@ -146,7 +148,7 @@ theorem norm_eq_val {a b : ℕ} (A : FrobMat a b) : ‖A‖ = ‖A.val‖ := by
 end FrobMat
 
 /-- Two-block coordinate family `Fin 2 → Type` for ONMF (`0 ↦ FrobMat m r`, `1 ↦ FrobMat r n`). -/
-@[reducible]
+@[expose, reducible]
 def ONMFBlockFamily (m r n : ℕ) : Fin 2 → Type
   | ⟨0, _⟩ => FrobMat m r
   | ⟨1, _⟩ => FrobMat r n
@@ -203,60 +205,70 @@ noncomputable def onmfPair {m r n : ℕ} (W : Matrix (Fin m) (Fin r) ℝ)
 @[simp, grind =]
 theorem onmfW_onmfPair {m r n : ℕ} (W : Matrix (Fin m) (Fin r) ℝ)
     (V : Matrix (Fin r) (Fin n) ℝ) :
-    onmfW (onmfPair W V) = W := rfl
+    onmfW (onmfPair W V) = W := by rfl
 
 @[simp, grind =]
 theorem onmfV_onmfPair {m r n : ℕ} (W : Matrix (Fin m) (Fin r) ℝ)
     (V : Matrix (Fin r) (Fin n) ℝ) :
-    onmfV (onmfPair W V) = V := rfl
+    onmfV (onmfPair W V) = V := by rfl
 
 @[simp, grind =]
-theorem onmfW_zero (m r n : ℕ) : onmfW (0 : ONMFBlockSpace m r n) = 0 := rfl
+theorem onmfW_zero (m r n : ℕ) : onmfW (0 : ONMFBlockSpace m r n) = 0 := by rfl
 
 @[simp, grind =]
-theorem onmfV_zero (m r n : ℕ) : onmfV (0 : ONMFBlockSpace m r n) = 0 := rfl
+theorem onmfV_zero (m r n : ℕ) : onmfV (0 : ONMFBlockSpace m r n) = 0 := by rfl
 
 @[simp, grind =]
 theorem onmfW_add {m r n : ℕ} (z₁ z₂ : ONMFBlockSpace m r n) :
-    onmfW (z₁ + z₂) = onmfW z₁ + onmfW z₂ := rfl
+    onmfW (z₁ + z₂) = onmfW z₁ + onmfW z₂ := by rfl
 
 @[simp, grind =]
 theorem onmfV_add {m r n : ℕ} (z₁ z₂ : ONMFBlockSpace m r n) :
-    onmfV (z₁ + z₂) = onmfV z₁ + onmfV z₂ := rfl
+    onmfV (z₁ + z₂) = onmfV z₁ + onmfV z₂ := by rfl
 
 @[simp, grind =]
 theorem onmfW_sub {m r n : ℕ} (z₁ z₂ : ONMFBlockSpace m r n) :
-    onmfW (z₁ - z₂) = onmfW z₁ - onmfW z₂ := rfl
+    onmfW (z₁ - z₂) = onmfW z₁ - onmfW z₂ := by rfl
 
 @[simp, grind =]
 theorem onmfV_sub {m r n : ℕ} (z₁ z₂ : ONMFBlockSpace m r n) :
-    onmfV (z₁ - z₂) = onmfV z₁ - onmfV z₂ := rfl
+    onmfV (z₁ - z₂) = onmfV z₁ - onmfV z₂ := by rfl
 
 @[simp, grind =]
 theorem onmfW_smul {m r n : ℕ} (c : ℝ) (z : ONMFBlockSpace m r n) :
-    onmfW (c • z) = c • onmfW z := rfl
+    onmfW (c • z) = c • onmfW z := by rfl
 
 @[simp, grind =]
 theorem onmfV_smul {m r n : ℕ} (c : ℝ) (z : ONMFBlockSpace m r n) :
-    onmfV (c • z) = c • onmfV z := rfl
+    onmfV (c • z) = c • onmfV z := by rfl
 
 theorem onmfW_blockInject_zero {m r n : ℕ} (H : FrobMat m r) :
-    onmfW (blockInject (ONMFBlockFamily m r n) 0 H) = H.val :=
-  congrArg FrobMat.val (blockProj_blockInject_same (ONMFBlockFamily m r n) 0 H)
+    onmfW (blockInject (ONMFBlockFamily m r n) 0 H) = H.val := by
+  rw [onmfW, ← blockProj_apply (ONMFBlockFamily m r n) 0, blockProj_blockInject_same]
 
 theorem onmfV_blockInject_zero {m r n : ℕ} (H : FrobMat m r) :
-    onmfV (blockInject (ONMFBlockFamily m r n) 0 H) = 0 :=
-  congrArg FrobMat.val
-    (blockProj_blockInject_of_ne (ONMFBlockFamily m r n) (j := 1) (i := 0) (by decide) H)
+    onmfV (blockInject (ONMFBlockFamily m r n) 0 H) = 0 := by
+  rw [onmfV, ← blockProj_apply (ONMFBlockFamily m r n) 1,
+    blockProj_blockInject_of_ne (ONMFBlockFamily m r n) (j := 1) (i := 0) (by decide) H]
+  rfl
 
 theorem onmfW_blockInject_one {m r n : ℕ} (H : FrobMat r n) :
-    onmfW (blockInject (ONMFBlockFamily m r n) 1 H) = 0 :=
-  congrArg FrobMat.val
-    (blockProj_blockInject_of_ne (ONMFBlockFamily m r n) (j := 0) (i := 1) (by decide) H)
+    onmfW (blockInject (ONMFBlockFamily m r n) 1 H) = 0 := by
+  rw [onmfW, ← blockProj_apply (ONMFBlockFamily m r n) 0,
+    blockProj_blockInject_of_ne (ONMFBlockFamily m r n) (j := 0) (i := 1) (by decide) H]
+  rfl
 
 theorem onmfV_blockInject_one {m r n : ℕ} (H : FrobMat r n) :
-    onmfV (blockInject (ONMFBlockFamily m r n) 1 H) = H.val :=
-  congrArg FrobMat.val (blockProj_blockInject_same (ONMFBlockFamily m r n) 1 H)
+    onmfV (blockInject (ONMFBlockFamily m r n) 1 H) = H.val := by
+  rw [onmfV, ← blockProj_apply (ONMFBlockFamily m r n) 1, blockProj_blockInject_same]
+
+theorem onmfW_eq_val_blockProj {m r n : ℕ} (z : ONMFBlockSpace m r n) :
+    onmfW z = (blockProj (ONMFBlockFamily m r n) 0 z).val := by
+  rw [onmfW, blockProj_apply]
+
+theorem onmfV_eq_val_blockProj {m r n : ℕ} (z : ONMFBlockSpace m r n) :
+    onmfV z = (blockProj (ONMFBlockFamily m r n) 1 z).val := by
+  rw [onmfV, blockProj_apply]
 
 theorem norm_onmfW_le {m r n : ℕ} (z : ONMFBlockSpace m r n) : ‖onmfW z‖ ≤ ‖z‖ := by
   rw [← FrobMat.norm_eq_val]
@@ -295,14 +307,14 @@ def nonnegMatSet (a b : ℕ) : Set (Matrix (Fin a) (Fin b) ℝ) :=
   {A | ∀ i j, 0 ≤ A i j}
 
 theorem nonnegMatSet_def (a b : ℕ) :
-    nonnegMatSet a b = {A : Matrix (Fin a) (Fin b) ℝ | ∀ i j, 0 ≤ A i j} := rfl
+    nonnegMatSet a b = {A : Matrix (Fin a) (Fin b) ℝ | ∀ i j, 0 ≤ A i j} := by rfl
 
 @[simp, grind =]
 theorem mem_nonnegMatSet_iff {a b : ℕ} {A : Matrix (Fin a) (Fin b) ℝ} :
-    A ∈ nonnegMatSet a b ↔ ∀ i j, 0 ≤ A i j := Iff.rfl
+    A ∈ nonnegMatSet a b ↔ ∀ i j, 0 ≤ A i j := by rfl
 
-theorem nonempty_nonnegMatSet (a b : ℕ) : (nonnegMatSet a b).Nonempty :=
-  ⟨0, fun _ _ ↦ le_rfl⟩
+theorem nonempty_nonnegMatSet (a b : ℕ) : (nonnegMatSet a b).Nonempty := by
+  exact ⟨0, fun _ _ ↦ le_rfl⟩
 
 theorem isClosed_nonnegMatSet (a b : ℕ) : IsClosed (nonnegMatSet a b) := by
   have heq : nonnegMatSet a b =
@@ -323,10 +335,10 @@ def onmfConstraintSet (m r n : ℕ) : ∀ i : Fin 2, Set (ONMFBlockFamily m r n 
   | ⟨1, _⟩ => {A : FrobMat r n | A.val ∈ nonnegMatSet r n}
 
 theorem mem_onmfConstraintSet_zero_iff {m r n : ℕ} (A : FrobMat m r) :
-    A ∈ onmfConstraintSet m r n 0 ↔ A.val ∈ nonnegMatSet m r := Iff.rfl
+    A ∈ onmfConstraintSet m r n 0 ↔ A.val ∈ nonnegMatSet m r := by rfl
 
 theorem mem_onmfConstraintSet_one_iff {m r n : ℕ} (A : FrobMat r n) :
-    A ∈ onmfConstraintSet m r n 1 ↔ A.val ∈ nonnegMatSet r n := Iff.rfl
+    A ∈ onmfConstraintSet m r n 1 ↔ A.val ∈ nonnegMatSet r n := by rfl
 
 theorem nonempty_onmfConstraintSet (m r n : ℕ) (i : Fin 2) :
     (onmfConstraintSet m r n i).Nonempty := by
@@ -364,30 +376,33 @@ theorem mem_productSet_onmfConstraintSet_iff {m r n : ℕ} (z : ONMFBlockSpace m
   rw [Optimization.mem_productSet_iff]
   exact ⟨fun h ↦ ⟨h 0, h 1⟩, fun h i ↦ by fin_cases i <;> [exact h.1; exact h.2]⟩
 
-/-- Smooth data-fidelity term `f(W, V) = (1 / 2) ‖X - W V‖_F^2` of `\eqref{eq:MF}`. -/
+/-- Smooth data-fidelity term `f(W, V) = (1 / 2) ‖X - W V‖_F^2` of Eq. (17)
+(`RCD_matrix_fact_cdc22_vers2.tex:410-416`). -/
 noncomputable def onmfF (m r n : ℕ) (X : Matrix (Fin m) (Fin n) ℝ)
     (z : ONMFBlockSpace m r n) : ℝ :=
   (1 / 2) * ‖X - onmfW z * onmfV z‖ ^ 2
 
 theorem onmfF_def (m r n : ℕ) (X : Matrix (Fin m) (Fin n) ℝ) (z : ONMFBlockSpace m r n) :
-    onmfF m r n X z = (1 / 2) * ‖X - onmfW z * onmfV z‖ ^ 2 := rfl
+    onmfF m r n X z = (1 / 2) * ‖X - onmfW z * onmfV z‖ ^ 2 := by rfl
 
-/-- Smooth orthogonality-penalty term `ψ(W, V) = (λ / 2) ‖I - V Vᵀ‖_F^2` of `\eqref{eq:MF}`. -/
+/-- Smooth orthogonality-penalty term `ψ(W, V) = (λ / 2) ‖I - V Vᵀ‖_F^2` of Eq. (17)
+(`RCD_matrix_fact_cdc22_vers2.tex:410-416`). -/
 noncomputable def onmfPsi (m r n : ℕ) (lam : ℝ) (z : ONMFBlockSpace m r n) : ℝ :=
   (lam / 2) * ‖(1 : Matrix (Fin r) (Fin r) ℝ) - onmfV z * (onmfV z)ᵀ‖ ^ 2
 
 theorem onmfPsi_def (m r n : ℕ) (lam : ℝ) (z : ONMFBlockSpace m r n) :
     onmfPsi m r n lam z =
-      (lam / 2) * ‖(1 : Matrix (Fin r) (Fin r) ℝ) - onmfV z * (onmfV z)ᵀ‖ ^ 2 := rfl
+      (lam / 2) * ‖(1 : Matrix (Fin r) (Fin r) ℝ) - onmfV z * (onmfV z)ᵀ‖ ^ 2 := by rfl
 
-/-- Composite extended-real objective `F(W, V) = f(W, V) + ψ(W, V) + φ(W, V)` of `\eqref{eq:MF}`. -/
+/-- Composite extended-real objective `F(W, V) = f(W, V) + ψ(W, V) + φ(W, V)` of Eq. (17)
+(`RCD_matrix_fact_cdc22_vers2.tex:410-433`). -/
 noncomputable def onmfObj (m r n : ℕ) (X : Matrix (Fin m) (Fin n) ℝ) (lam : ℝ) :
     ONMFBlockSpace m r n → EReal :=
   compositeObj (onmfF m r n X) (onmfPsi m r n lam) (onmfConstraintSet m r n)
 
 theorem onmfObj_def (m r n : ℕ) (X : Matrix (Fin m) (Fin n) ℝ) (lam : ℝ) :
     onmfObj m r n X lam =
-      compositeObj (onmfF m r n X) (onmfPsi m r n lam) (onmfConstraintSet m r n) := rfl
+      compositeObj (onmfF m r n X) (onmfPsi m r n lam) (onmfConstraintSet m r n) := by rfl
 
 end ONMFCarrier
 
@@ -800,7 +815,7 @@ noncomputable def onmfHessPsiCLM {m r n : ℕ} (lam : ℝ) (z : ONMFBlockSpace m
 theorem onmfHessPsiCLM_apply {m r n : ℕ} (lam : ℝ) (z h : ONMFBlockSpace m r n) :
     onmfHessPsiCLM lam z h =
       onmfPair 0 ((2 * lam) • (onmfV h * (onmfV z)ᵀ * onmfV z +
-        onmfV z * (onmfV h)ᵀ * onmfV z + onmfV z * (onmfV z)ᵀ * onmfV h - onmfV h)) := rfl
+        onmfV z * (onmfV h)ᵀ * onmfV z + onmfV z * (onmfV z)ᵀ * onmfV h - onmfV h)) := by rfl
 
 /-- Fréchet derivative of `gradient (onmfPsi m r n lam)` at `z`. -/
 theorem hasFDerivAt_gradient_onmfPsi {m r n : ℕ} (lam : ℝ) (z : ONMFBlockSpace m r n) :
@@ -893,10 +908,8 @@ theorem norm_blockProj_zero_gradient_onmfF_sub_le {m r n : ℕ}
       blockProj (ONMFBlockFamily m r n) 0 (gradient (onmfF m r n X) z)‖ ≤
       ‖onmfV z * (onmfV z)ᵀ‖ * ‖H‖ := by
   dsimp only [ONMFBlockFamily] at *
-  rw [FrobMat.norm_eq_val, FrobMat.norm_eq_val]
-  change ‖onmfW (gradient (onmfF m r n X) (z + blockInject (ONMFBlockFamily m r n) 0 H)) -
-      onmfW (gradient (onmfF m r n X) z)‖ ≤ _
-  rw [onmfW_gradient_onmfF, onmfW_gradient_onmfF,
+  rw [FrobMat.norm_eq_val, FrobMat.norm_eq_val, FrobMat.val_sub, ← onmfW_eq_val_blockProj,
+    ← onmfW_eq_val_blockProj, onmfW_gradient_onmfF, onmfW_gradient_onmfF,
     onmfW_add, onmfV_add, onmfW_blockInject_zero, onmfV_blockInject_zero, add_zero,
     onmf_block0_grad_diff_eq]
   calc ‖H.val * (onmfV z * (onmfV z)ᵀ)‖ ≤ ‖H.val‖ * ‖onmfV z * (onmfV z)ᵀ‖ :=
@@ -911,10 +924,8 @@ theorem norm_blockProj_one_gradient_onmfF_sub_le {m r n : ℕ}
       blockProj (ONMFBlockFamily m r n) 1 (gradient (onmfF m r n X) z)‖ ≤
       ‖(onmfW z)ᵀ * onmfW z‖ * ‖H‖ := by
   dsimp only [ONMFBlockFamily] at *
-  rw [FrobMat.norm_eq_val, FrobMat.norm_eq_val]
-  change ‖onmfV (gradient (onmfF m r n X) (z + blockInject (ONMFBlockFamily m r n) 1 H)) -
-      onmfV (gradient (onmfF m r n X) z)‖ ≤ _
-  rw [onmfV_gradient_onmfF, onmfV_gradient_onmfF,
+  rw [FrobMat.norm_eq_val, FrobMat.norm_eq_val, FrobMat.val_sub, ← onmfV_eq_val_blockProj,
+    ← onmfV_eq_val_blockProj, onmfV_gradient_onmfF, onmfV_gradient_onmfF,
     onmfW_add, onmfV_add, onmfW_blockInject_one, onmfV_blockInject_one, add_zero,
     onmf_block1_grad_diff_eq]
   exact Matrix.frobenius_norm_mul _ _
@@ -928,10 +939,8 @@ theorem inner_blockProj_one_hess_onmfPsi_le {m r n : ℕ} {lam : ℝ} (hlam : 0 
         (blockInject (ONMFBlockFamily m r n) 1 Z))⟫_ℝ ≤
       6 * lam * ‖Z‖ ^ 2 * ‖onmfV z‖ ^ 2 := by
   dsimp only [ONMFBlockFamily] at *
-  rw [FrobMat.inner_eq_val, FrobMat.norm_eq_val]
-  change ⟪Z.val, onmfV (fderiv ℝ (gradient (onmfPsi m r n lam)) z
-      (blockInject (ONMFBlockFamily m r n) 1 Z))⟫_ℝ ≤ _
-  rw [onmfV_fderiv_gradient_onmfPsi, inner_frobenius_smul_right, inner_sub_right]
+  rw [FrobMat.inner_eq_val, FrobMat.norm_eq_val, ← onmfV_eq_val_blockProj,
+    onmfV_fderiv_gradient_onmfPsi, inner_frobenius_smul_right, inner_sub_right]
   have h1 : ⟪Z.val, Z.val * (onmfV z)ᵀ * onmfV z + onmfV z * Z.valᵀ * onmfV z +
       onmfV z * (onmfV z)ᵀ * Z.val⟫_ℝ ≤ 3 * ‖Z.val‖ ^ 2 * ‖onmfV z‖ ^ 2 := by
     calc ⟪Z.val, Z.val * (onmfV z)ᵀ * onmfV z + onmfV z * Z.valᵀ * onmfV z +
@@ -960,10 +969,8 @@ theorem norm_blockProj_one_hess_onmfPsi_le {m r n : ℕ} {lam : ℝ} (hlam : 0 �
         (blockInject (ONMFBlockFamily m r n) 1 Z))‖ ≤
       (6 * lam * ‖onmfV z‖ ^ 2 + 2 * lam) * ‖Z‖ := by
   dsimp only [ONMFBlockFamily] at *
-  rw [FrobMat.norm_eq_val, FrobMat.norm_eq_val]
-  change ‖onmfV (fderiv ℝ (gradient (onmfPsi m r n lam)) z
-      (blockInject (ONMFBlockFamily m r n) 1 Z))‖ ≤ _
-  rw [onmfV_fderiv_gradient_onmfPsi]
+  rw [FrobMat.norm_eq_val, FrobMat.norm_eq_val, ← onmfV_eq_val_blockProj,
+    onmfV_fderiv_gradient_onmfPsi]
   calc ‖(2 * lam) • (Z.val * (onmfV z)ᵀ * onmfV z + onmfV z * Z.valᵀ * onmfV z +
           onmfV z * (onmfV z)ᵀ * Z.val - Z.val)‖
       ≤ (|2 * lam| * (3 * ‖onmfV z‖ ^ 2 + 1)) * ‖Z.val‖ :=
@@ -990,13 +997,8 @@ theorem onmf_hess_opNorm_zero_counterexample (m : ℕ) {lam : ℝ} (hlam : 0 < l
       (2 * lam) • (-Z.val) := by
     rw [onmfV_fderiv_gradient_onmfPsi, onmfV_zero]
     simp
-  rw [FrobMat.norm_eq_val, FrobMat.norm_eq_val]
-  change ‖onmfV (fderiv ℝ (gradient (onmfPsi m 1 1 lam)) z
-      (blockInject (ONMFBlockFamily m 1 1) 1 Z))‖ = 2 * lam ∧
-    6 * lam * ‖z‖ ^ 2 * ‖Z.val‖ <
-      ‖onmfV (fderiv ℝ (gradient (onmfPsi m 1 1 lam)) z
-        (blockInject (ONMFBlockFamily m 1 1) 1 Z))‖
-  rw [hval, frobenius_norm_smul, norm_neg, abs_of_nonneg (by linarith)]
+  rw [FrobMat.norm_eq_val, FrobMat.norm_eq_val, ← onmfV_eq_val_blockProj, hval,
+    frobenius_norm_smul, norm_neg, abs_of_nonneg (by linarith)]
   have hZ_norm : ‖Z.val‖ = 1 := by
     rw [Matrix.frobenius_norm_def]
     simp [Z]

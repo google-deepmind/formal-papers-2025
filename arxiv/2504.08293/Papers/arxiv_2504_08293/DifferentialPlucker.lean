@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kazuya Aokage, Eriko Shinkawa, Hiro-Fumi
-   Yamada, "Skew Plücker Relations", arXiv:2504.08293 (v1), https://arxiv.org/abs/2504.08293,
+   Yamada, "Skew Plücker Relations", arXiv:2504.08293 (v2), https://arxiv.org/abs/2504.08293,
    DOI: https://doi.org/10.3842/SIGMA.2025.080. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ public import Papers.arxiv_2504_08293.SkewPlucker
 # Generating-Function Schur Polynomials and Differential Plücker Relations
 
 This module formalizes Section 2 (`lines 127–207`) of K. Aokage, E. Shinkawa, and H.-F. Yamada,
-*"Skew Plücker Relations"*, SIGMA 21 (2025), 080 (`arXiv:2504.08293v1`):
+*"Skew Plücker Relations"*, SIGMA 21 (2025), 080 (`arXiv:2504.08293v2`):
 
 - Complete homogeneous polynomials $h_k(u) \in R[u_1, u_2, \dots]$ defined via the generating
   series $\exp(\sum_{j \ge 1} u_j x^j) = \sum_{k \ge 0} h_k(u) x^k$ (`uHomPoly`), together

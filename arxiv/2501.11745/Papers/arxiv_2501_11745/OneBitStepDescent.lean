@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Krishnendu S. Tharakan, Hayssam Dahrouj,
    Nour Kouzayha, Hesham ElSawy, Tareq Y. Al-Naffouri, "Personalized Federated Learning for
-   Cellular VR: Online Learning and Dynamic Caching", arXiv:2501.11745 (v1),
+   Cellular VR: Online Learning and Dynamic Caching", arXiv:2501.11745 (v2),
    https://arxiv.org/abs/2501.11745. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Analysis.Real.Sqrt
 Formalizes elementwise one-bit sign quantization (via `Real.sign`), the Markov–Jensen sign-mismatch
 probability bound (Appendix B, Eqs. (833)–(838)), mini-batch variance reduction, deterministic and
 expected one-step coordinate-smooth signSGD descent bounds (Eqs. (807)–(848)), and smooth
-projected-gradient one-step descent bounds (Eqs. (852)–(884)) of `arXiv:2501.11745v1`.
+projected-gradient one-step descent bounds (Eqs. (852)–(884)) of `arXiv:2501.11745v2`.
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ projected-gradient one-step descent bounds (Eqs. (852)–(884)) of `arXiv:2501.1
 
 ## Source correspondence
 
-* `single_main.tex` (`arXiv:2501.11745v1`), Subsection
+* `single_main.tex` (`arXiv:2501.11745v2`), Subsection
   `\label{sec:theo_guarant}` (Communication Cost and Convergence, Eqs. (375)–(380)) and Appendix B
   (`\label{appendix:proof_convg_cachingvr}`, Eqs. (805)–(884)).
 

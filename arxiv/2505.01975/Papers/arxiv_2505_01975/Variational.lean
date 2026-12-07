@@ -32,7 +32,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 
 This module establishes the variational calculus shared by the Pontryagin optimality proofs in
 Eldesoukey, Abdelgalil, and Georgiou, *Collective steering: Tracer-informed dynamics*
-(`arXiv:2505.01975v1`): the linearized state-transition flow, Duhamel's variation-of-constants
+(`arXiv:2505.01975v2`): the linearized state-transition flow, Duhamel's variation-of-constants
 formula, quantitative Lipschitz and quadratic remainder bounds, strict Fréchet differentiability of
 the terminal state-transition map on finite-dimensional perturbation spaces, first variations of
 fixed-weight and state-dependent quadratic action integrals, costate integration by parts,

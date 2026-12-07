@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Blaschke, T. Romańczukiewicz, K.
-   Sławińska, A. Wereszczyński, "Oscillons from $Q$-balls", arXiv:2502.09136 (v1),
-   https://arxiv.org/abs/2502.09136v1. Original paper copyright (c) 2025 the author(s), licensed
+   Sławińska, A. Wereszczyński, "Oscillons from $Q$-balls", arXiv:2502.09136 (v2),
+   https://arxiv.org/abs/2502.09136v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Complex.Trigonometric
 /-!
 # Section 5 (Part 1): Integrable Complex Sine-Gordon and Two-$Q$-Ball Profiles
 
-Formalizes the first part of Section 5 of *Oscillons from $Q$-balls* (`arXiv:2502.09136v1`,
+Formalizes the first part of Section 5 of *Oscillons from $Q$-balls* (`arXiv:2502.09136v2`,
 Eqs. 907–939):
 * The integrable complex sine-Gordon ($\mathbb{C}$sG) PDE (Eq. 907):
   `(1 - |\Psi|^2)(\partial^2 + 1)\Psi = (1 - |\Psi|^2)\Psi |\Psi|^2 -`
@@ -43,7 +43,7 @@ Eqs. 907–939):
 
 ## Source correspondence
 
-* `RG_oscillon_long_v9.tex` (`arXiv:2502.09136v1`), Section 5, Eqs. (907)–(939).
+* `RG_oscillon_long_v9.tex` (`arXiv:2502.09136v2`), Section 5, Eqs. (907)–(939).
 
 ## Formalization Notes
 

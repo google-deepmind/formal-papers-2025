@@ -1,5 +1,7 @@
 # Experimenting with Permutation Wordle
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Aurora Hiveley, *"Experimenting with Permutation Wordle"* (`main.tex`, `arXiv:2506.23452` v1).
 
 ## Formalization Notes
@@ -24,7 +26,7 @@ The following statements in the compiled source `main.tex` (`arXiv:2506.23452` v
 - **Title**: *Experimenting with Permutation Wordle*
 - **Author(s)**: Aurora Hiveley
 - **Copyright**: Copyright © 2025 Aurora Hiveley (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.23452 (`arXiv:2506.23452` v1); *Journal of Integer Sequences*, Vol. 29 (2026), Article 26.1.7
+- **Source**: https://arxiv.org/abs/2506.23452 (`arXiv:2506.23452v2` v1); *Journal of Integer Sequences*, Vol. 29 (2026), Article 26.1.7
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

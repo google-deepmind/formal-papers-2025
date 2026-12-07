@@ -22,7 +22,7 @@ import TauCeti.Analysis.Calculus.Gradient
 Canonical carrier equivalence, evaluation, regularity, positive homogeneity, and zero-preserving
 subset definitions for multi-layer feed-forward networks
 $\mathcal{H}(x; W_1, \dots, W_M) = W_M \sigma(W_{M-1} \cdots \sigma(W_1 x) \cdots)$
-from Section 4 of Kumar & Haupt, `arXiv:2502.15952v1`.
+from Section 4 of Kumar & Haupt, `arXiv:2502.15952v3`.
 
 ## Main declarations
 

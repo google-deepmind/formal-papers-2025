@@ -1,10 +1,12 @@
 # Fractals as Sculptures (`arXiv:2510.25949`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 - **Title**: *Fractals as Sculptures*
 - **Author**: Şahin Koçak
-- **Source**: [arXiv:2510.25949](https://arxiv.org/abs/2510.25949) (`math.DS`, `2025-10-29`, CC BY 4.0; staged at `FractalsAsSculptures.tex`). Because `arxiv_metadata.json` is not present in the staged source directory, no `vN` revision suffix is recorded locally.
+- **Source**: [arXiv:2510.25949v1](https://arxiv.org/abs/2510.25949) (`math.DS`, `2025-10-29`, CC BY 4.0; staged at `FractalsAsSculptures.tex`). Because `arxiv_metadata.json` is not present in the staged source directory, no `vN` revision suffix is recorded locally.
 
 ## Source & Attribution
 

@@ -12,13 +12,15 @@ public import Papers.arxiv_2507_09357.IdealDefs
 import Mathlib.Algebra.Polynomial.Eval.Defs
 import Mathlib.Algebra.Polynomial.Degree.Domain
 import Mathlib.Data.Nat.Factorization.Basic
+import Mathlib.Data.Rat.Defs
+import Mathlib.Algebra.Field.Rat
 import Mathlib.Tactic.Ring
 
 /-!
 # Counterexamples for Non-Commutativity, Intersections, Colons, and 1-Absorbing Ideals
 
 This module constructs concrete counterexamples on associative non-commutative polynomial rings,
-`ℤ`, `ZMod 4`, `ZMod 8`, and finite products thereof illustrating statement and proof-step
+`ℤ`, `ℚ`, `ZMod 4`, `ZMod 8`, and finite products thereof illustrating statement and proof-step
 discrepancies in Sections 2.1 and 2.3 of Maram Almahariq, *"On approximately ideals: primary and
 1-absorbing ideals in descriptive relator spaces"* (`arXiv:2507.09357v1`), when commutativity,
 multiplicative absorption on ideals, probe-product compatibility, or relative saturation are
@@ -41,6 +43,10 @@ omitted.
 * `not_isApproxOneAbsorbingPrimaryIdeal_of_isApproxPrimaryIdeal_counterexample`: an approximate
   primary ideal `Q` that is not an approximate `1`-absorbing primary ideal when `R` is only
   approximately multiplicatively closed.
+* `not_isApproxPrimeIdeal_approxRadical_oneAbsorbing_of_not_sat_counterexample`: even for a ring
+  homomorphism `Φ : ℚ →+* ZMod 1`, `R = Set.univ`, and a proper approximate `1`-absorbing primary
+  ideal `Q`, `approxRadical R Q` fails to be an approximate prime ideal when relative saturation
+  `(ofFeature Φ).closure Q ∩ R ⊆ Q` fails.
 * `exists_isApproxOneAbsorbingPrimary_not_primary_no_nonunit_witness_counterexample`: under
   `Φ : ZMod 4 →+* ZMod 2` with `R = Set.univ` and `W = {0}`, `W` is an approximate `1`-absorbing
   primary ideal that is not approximately primary, yet every pair `a, b ∈ R` with
@@ -62,6 +68,8 @@ omitted.
   `not_isApproxIdeal_approxColon_counterexample`, `approxColon_eq_empty_counterexample`.
 * Section 2.3, Theorem 6 (`main.tex` line 422):
   `not_isApproxOneAbsorbingPrimaryIdeal_of_isApproxPrimaryIdeal_counterexample`.
+* Section 2.3, Theorem 7 (`main.tex` line 430):
+  `not_isApproxPrimeIdeal_approxRadical_oneAbsorbing_of_not_sat_counterexample`.
 * Section 2.3, Theorem 8 proof claim (`main.tex` line 448):
   `exists_isApproxOneAbsorbingPrimary_not_primary_no_nonunit_witness_counterexample`.
 * Section 2.3, Theorem 9 (`main.tex` line 451):
@@ -826,5 +834,67 @@ theorem not_isApproxPrimaryIdeal_of_prod_counterexample :
     hPrimM, hNotPrimN⟩
   rw [hProd_eq, closure_ofFeature_univ, closure_ofFeature_univ, closure_ofFeature_univ,
     Set.univ_prod_univ]
+
+/-! ### Theorem 7 Failing Without Relative Saturation -/
+
+/-- Even for a ring homomorphism `Φ : ℚ →+* ZMod 1`, `R = Set.univ`, and a proper approximate
+`1`-absorbing primary ideal `Q`, `approxRadical R Q` fails to be an approximate prime ideal when
+relative saturation `(ofFeature Φ).closure Q ∩ R ⊆ Q` is omitted. -/
+theorem not_isApproxPrimeIdeal_approxRadical_oneAbsorbing_of_not_sat_counterexample :
+    ∃ (Φ : ℚ →+* ZMod 1) (R Q : Set ℚ),
+      IsApproxUnitalCommRing Φ R ∧
+        IsApproxAddGroupoid Φ ((ofFeature Φ).closure R) ∧
+        IsApproxMulGroupoid Φ ((ofFeature Φ).closure R) ∧
+        (∀ ⦃a b⦄, a ∈ R → b ∈ R → a * b ∈ R) ∧
+        IsApproxProperIdeal Φ R Q ∧
+        IsApproxOneAbsorbingPrimaryIdeal Φ R Q ∧
+        ¬ IsApproxPrimeIdeal Φ R (approxRadical R Q) := by
+  let Φ : ℚ →+* ZMod 1 :=
+    { toFun := fun _ ↦ 0
+      map_one' := Subsingleton.elim _ _
+      map_mul' := fun _ _ ↦ rfl
+      map_zero' := rfl
+      map_add' := fun _ _ ↦ rfl }
+  let Q : Set ℚ := {0, 1, -1}
+  have hQ_ideal : IsApproxIdeal Φ Set.univ Q := by
+    rw [isApproxIdeal_iff]
+    refine ⟨Set.subset_univ _, ⟨0, by simp [Q]⟩, ?_, ?_, ?_⟩
+    · intro _ _ _ _; exact (mem_closure_ofFeature_iff_exists).mpr ⟨0, by simp [Q], rfl⟩
+    · intro a ha; rcases ha with rfl | rfl | rfl <;> simp [Q]
+    · intro _ _ _ _; exact (mem_closure_ofFeature_iff_exists).mpr ⟨0, by simp [Q], rfl⟩
+  have hRing : IsApproxUnitalCommRing Φ Set.univ := isApproxUnitalCommRing_univ Φ
+  refine ⟨Φ, Set.univ, Q, hRing, hRing.isApproxRing.upperApprox_isApproxAddGroupoid,
+    hRing.isApproxRing.upperApprox_isApproxMulGroupoid, fun _ _ _ _ ↦ trivial, ?_, ?_, ?_⟩
+  · rw [isApproxProperIdeal_iff]
+    refine ⟨hQ_ideal, ?_⟩
+    intro hEq
+    have h2 : (2 : ℚ) ∈ Q := by rw [hEq]; trivial
+    rcases h2 with h | h | h
+    · exact absurd h (by decide)
+    · exact absurd h (by decide)
+    · exact absurd h (by decide)
+  · rw [isApproxOneAbsorbingPrimaryIdeal_iff]
+    refine ⟨hQ_ideal, ?_⟩
+    intro a b c _ _ _ _ _ hnc _
+    right
+    have hc0 : c = 0 := by
+      by_contra hc
+      exact hnc ((isApproxUnit_iff).mpr
+        ⟨trivial, ⟨c⁻¹, trivial, inv_mul_cancel₀ hc⟩, ⟨c⁻¹, trivial, mul_inv_cancel₀ hc⟩⟩)
+    exact mem_approxRadical_iff.mpr ⟨trivial, 1, by simp [hc0, Q]⟩
+  · intro hPrime
+    have hcl : (2 : ℚ) * 2 ∈ (ofFeature Φ).closure (approxRadical Set.univ Q) :=
+      (mem_closure_ofFeature_iff_exists).mpr
+        ⟨0, mem_approxRadical_iff.mpr ⟨trivial, 1, by simp [Q]⟩, rfl⟩
+    rcases hPrime.mem_or_mem trivial trivial hcl with h2 | h2
+    all_goals
+      rcases mem_approxRadical_iff.mp h2 with ⟨_, n, hn⟩
+      rw [posPow_eq_pow] at hn
+      have h1lt : (1 : ℚ) < (2 : ℚ) ^ (n : ℕ) :=
+        one_lt_pow₀ one_lt_two (PNat.ne_zero n)
+      rcases hn with h | h | h
+      · rw [h] at h1lt; exact absurd h1lt (by decide)
+      · rw [h] at h1lt; exact absurd h1lt (lt_irrefl 1)
+      · rw [h] at h1lt; exact absurd h1lt (by decide)
 
 end Papers.arxiv_2507_09357

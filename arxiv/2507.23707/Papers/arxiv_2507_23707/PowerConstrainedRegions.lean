@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Renato Luis Garrido Cavalcante, Tomasz
    Piotrowski, Slawomir Stanczak, "Cellular, Cell-less, and Everything in Between: A Unified
-   Framework for Utility Region Analysis in Wireless Networks", arXiv:2507.23707 (v1),
+   Framework for Utility Region Analysis in Wireless Networks", arXiv:2507.23707 (v6),
    https://arxiv.org/abs/2507.23707. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ Formalization of Section III.C (`sect.withpower`, Eq. (32) `eq.sp`, Eq. (33) `eq
 Eq. (34) `eq.csp`, Eq. (35) `eq.brp`, Proposition 6, Corollary 2, and Remark 5, `scheduling.tex`
 lines 592–660) together with the power-budget weak Pareto operating-point characterization from
 Section I.A (`scheduling.tex` line 102) of Cavalcante, Piotrowski, and Stańczak,
-`arXiv:2507.23707v1`.
+`arXiv:2507.23707v6`.
 
 ## Main declarations
 
@@ -63,7 +63,7 @@ Section I.A (`scheduling.tex` line 102) of Cavalcante, Piotrowski, and Stańczak
 
 ## Source correspondence
 
-* Source: `scheduling.tex` (`arXiv:2507.23707v1`).
+* Source: `scheduling.tex` (`arXiv:2507.23707v6`).
 * Section III.C (`sect.withpower`), Eqs. (32)–(33) (`eq.sp`, `eq.rp`), Proposition 5
   (`proposition.wp`), Eqs. (34)–(35) (`eq.csp`, `eq.brp`), Proposition 6
   (`proposition.norm_inducing_G`), Corollary 2 (`cor.withpc`), Remark 5 (`remark.simplicity`).

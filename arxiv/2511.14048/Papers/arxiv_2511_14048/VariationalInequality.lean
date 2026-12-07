@@ -20,7 +20,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 
 This module formalizes Proposition 9 in Section 3.1 of Zifan Wang, Georgios Pantazis, Sergio
 Grammatico, Michael M. Zavlanos, and Karl H. Johansson, *Wasserstein Distributionally Robust Nash
-Equilibrium Seeking with Heterogeneous Data: A Lagrangian Approach* (`arXiv:2511.14048v1`), in Lean
+Equilibrium Seeking with Heterogeneous Data: A Lagrangian Approach* (`arXiv:2511.14048v2`), in Lean
 with standard axioms (followed by `Papers.arxiv_2511_14048.StrongMonotonicity`):
 
 1. **Lagrangian pseudo-gradient**: `lagrangianPseudoGrad` assembling each player's empirical

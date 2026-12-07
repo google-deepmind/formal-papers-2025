@@ -1,8 +1,10 @@
-# Sinkhorn Distributionally Robust Linear Quadratic Control (`arXiv:2509.00956v1`)
+# Sinkhorn Distributionally Robust Linear Quadratic Control (`arXiv:2509.00956v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record mathematical discrepancies found in the compiled preprint `arXiv:2509.00956v1` (`main.tex`), together with machine-checked counterexamples in [`Errata.lean`](Papers/arxiv_2509_00956/Errata.lean) and exact repairs verified inside `namespace Papers.arxiv_2509_00956`.
+The notes below record mathematical discrepancies found in the compiled preprint `arXiv:2509.00956v2` (`main.tex`), together with machine-checked counterexamples in [`Errata.lean`](Papers/arxiv_2509_00956/Errata.lean) and exact repairs verified inside `namespace Papers.arxiv_2509_00956`.
 
 ### 1. Minimum Feasibility Radius of the Sinkhorn Ambiguity Set (Eq. (3), `main.tex:338-342`, `355`)
 
@@ -50,20 +52,20 @@ The following minor notational slips in `main.tex` were silently corrected in th
 - **Title**: *On the Global Optimality of Linear Policies for Sinkhorn Distributionally Robust Linear Quadratic Control*
 - **Author(s)**: Riccardo Cescon, Andrea Martin, Giancarlo Ferrari-Trecate
 - **Copyright**: Copyright © 2026 Riccardo Cescon, Andrea Martin, Giancarlo Ferrari-Trecate (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.00956 (`arXiv:2509.00956v1`); arXiv eess.SY (2026)
+- **Source**: https://arxiv.org/abs/2509.00956 (`arXiv:2509.00956v2`); arXiv eess.SY (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This directory formalizes the mathematical results of `arXiv:2509.00956v1` (`main.tex`) in Lean 4 inside `namespace Papers.arxiv_2509_00956`, using strictly **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
+This directory formalizes the mathematical results of `arXiv:2509.00956v2` (`main.tex`) in Lean 4 inside `namespace Papers.arxiv_2509_00956`, using strictly **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 The main theorem establishes that the infinite-dimensional discrete-time finite-horizon Sinkhorn distributionally robust LQG zero-sum game admits a pure Nash equilibrium $(\pi^\star, \mathbb{P}^\star)$, where $\pi^\star$ is a causal linear measurement-feedback policy globally optimal over all causal Borel-measurable policies and $\mathbb{P}^\star$ is an independent zero-mean Gaussian product distribution.
 
 ## Scope & Repaired Assumptions
 
-- **Covered formal content**: Every compiled mathematical definition, remark, proposition, lemma, theorem, corollary, and appendix SDP/conic reformulation in Sections 2–4 and the Appendix of `arXiv:2509.00956v1`.
+- **Covered formal content**: Every compiled mathematical definition, remark, proposition, lemma, theorem, corollary, and appendix SDP/conic reformulation in Sections 2–4 and the Appendix of `arXiv:2509.00956v2`.
 - **Definition 2 absolute continuity & generalized reference covariances**:
   - `sinkhornAmbiguitySet` includes Definition 2's absolute-continuity condition $Q \ll \nu = \mathcal{N}(0, S)$ (`main.tex:270-271`), which is automatic for finite Sinkhorn discrepancy when $0 < \varepsilon$ and ensures Corollary 1 (`sinkhornAmbiguitySet_subset_gelbrichAmbiguitySet`) holds for all $0 \le \varepsilon$ including $\varepsilon = 0$.
   - Rather than restricting to a single uniform reference covariance $\Sigma$ across all exogenous signals (`main.tex:280, 318, 355`), the formalization strictly generalizes to distinct positive-definite reference covariances `Sx, Sw : Matrix (Fin d) (Fin d) ℝ` and `Sv : Matrix (Fin p) (Fin p) ℝ` (recovering the paper's uniform choice whenever `Sx = Sw` in dimension $d = p$, and resolving the $d \ne p$ dimension issue in Proposition 5).

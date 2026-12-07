@@ -1,11 +1,13 @@
 # Cluster Deletion and Clique Partitioning in Graphs with Bounded Clique Number
 
-Lean 4 formalization of `arXiv:2505.00922v1`:
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2505.00922v2`:
 
 > Nicola Galesi, Tony Huynh, Arnaud Patey, and Fariba Ranjbar,
 > *"Cluster deletion in cographs, permutation graphs, and graphs with bounded clique number"*
 > (*"Cluster deletion and clique partitioning in graphs with bounded clique number"*),
-> `arXiv:2505.00922v1` (2025).
+> `arXiv:2505.00922v2` (2025).
 
 ---
 
@@ -18,7 +20,7 @@ Lean 4 formalization of `arXiv:2505.00922v1`:
 * **Copyright**: Original paper copyright © 2025 the author(s) (Nicola Galesi, Tony Huynh, Arnaud
   Patey, Fariba Ranjbar; retained supplied notice `\Copyright{Unknown}` in `arXiv2.tex`), retained
   under the Creative Commons Attribution 4.0 International license.
-* **Source**: https://arxiv.org/abs/2505.00922 (formalized version: `arXiv:2505.00922v1`)
+* **Source**: https://arxiv.org/abs/2505.00922 (formalized version: `arXiv:2505.00922v2`)
 * **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`),
   https://creativecommons.org/licenses/by/4.0/ (full legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -29,7 +31,7 @@ Lean 4 formalization of `arXiv:2505.00922v1`:
 * **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2505_00922/`,
   `Papers/arxiv_2505_00922.lean`, `Papers/arxiv_2505_00922/README.md`, and
   `Papers/arxiv_2505_00922/formalization.yaml` constitute an AI-generated formalization adapted
-  from the source preprint `arXiv:2505.00922v1`. The mathematical definitions, algorithm
+  from the source preprint `arXiv:2505.00922v2`. The mathematical definitions, algorithm
   specifications, counterexample constructions, and theorem proofs have been translated and
   verified in Lean 4 (including the Section 4 majorization clarifications documented under
   `## Formalization Notes` below). No endorsement by, or affiliation with, the original authors or
@@ -133,7 +135,7 @@ directly on canonical `Mathlib` and `PaperLib` carriers: `SimpleGraph.IsClusterG
 ## Formalization Notes
 
 1. **Non-increasing vs. non-decreasing part-size indexing in Section 4 (`arXiv2.tex:353–379`,
-   `arXiv:2505.00922v1`)**:
+   `arXiv:2505.00922v2`)**:
    On `arXiv2.tex:353`, the majorization relation $\mathcal{X} \preceq \mathcal{Y}$ is written with
    parts indexed in non-decreasing order $|X_1| \le \dots \le |X_s|$ and $|Y_1| \le \dots \le
    |Y_t|$, requiring $\sum_{i=1}^j |X_i| \le \sum_{i=1}^j |Y_i|$ for all $1 \le j \le
@@ -156,7 +158,7 @@ directly on canonical `Mathlib` and `PaperLib` carriers: `SimpleGraph.IsClusterG
    (`majorizes_of_isGreedyPartition`), and Theorem 1.1 (`isOptimal_of_isGreedyPartition`) hold for
    all finite cographs.
 2. **Maximal vs. maximum (greatest) element in Lemma 4.2 (`arXiv2.tex:355–357`,
-   `arXiv:2505.00922v1`)**:
+   `arXiv:2505.00922v2`)**:
    Lemma 4.2 (`arXiv2.tex:355–357`) states that any clique partition $\mathcal{X}$ of a graph $G$
    that is *maximal* under $\preceq$ is optimal. Even under the repaired non-increasing
    majorization preorder `CliquePartition.Majorizes`, majorization is not a total preorder, so an

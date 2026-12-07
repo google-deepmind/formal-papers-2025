@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Momin Abbas, Ali Falahati, Hossein Goli,
    Mohammad Mohammadi Amiri, "Medix: Out-of-Distribution Detection from Unlabeled Wild Data via
-   Robust Gradient Statistics", arXiv:2510.06505 (v1), https://arxiv.org/abs/2510.06505.
+   Robust Gradient Statistics", arXiv:2510.06505 (v2), https://arxiv.org/abs/2510.06505.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2510_06505.OutlierBound
 /-!
 # Two-Sided Robustness Guarantees and Random-Subset Fourth-Moment Bounds
 
-This module combines Theorems 4.2 and 4.4 and Corollary 4.5 of `arXiv:2510.06505v1` into unified
+This module combines Theorems 4.2 and 4.4 and Corollary 4.5 of `arXiv:2510.06505v2` into unified
 two-sided guarantees for the ideal size-constrained EWM filter, and discharges the reference-
 accuracy assumption over random Huber inlier sets via bounded fourth moments and sub-Gaussian tails.
 
@@ -38,7 +38,7 @@ accuracy assumption over random Huber inlier sets via bounded fourth moments and
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2510.06505v1`):
+From `main.tex` (`arXiv:2510.06505v2`):
 
 - Section 4 synthesis (lines 446–592, 606–617): `referenceEWMAccurate_of_fourth_moments_huber`,
   `two_sided_misclassification_bound_conditional`, `two_sided_misclassification_bound_subgaussian`,

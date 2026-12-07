@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Daniel Fadel, Henrique N. Sá Earp, Tomás S. R. Silva, "The exterior derivative and the mean value
-equality in \mathbb{R}^n", arXiv:2510.00999 (dated 2026-03-24), https://arxiv.org/abs/2510.00999.
+equality in \mathbb{R}^n", arXiv:2510.00999v3 (dated 2026-03-24), https://arxiv.org/abs/2510.00999.
 Original paper copyright (c) 2025-2026 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -35,11 +35,13 @@ Section 2.3 examples and counterexample.
 ## Source correspondence
 
 Corresponds to `sections/repercussions-of-trisection-lemma.tex`:
-- `\label{lemma: trisec for k-blocks}` / `\label{thm: lema}`: `trisection_lemma_continuous`.
-- `\label{dfn: cont}`: `IsFluxContinuousOn`.
-- `\label{thm: fundlemma}`: `trisection_lemma_flux`.
-- Section 2.3 (`Example`): `isFluxContinuousOn_of_continuous_add_riemannIntegrable`,
-  `heaviside_twoForm_example`, and `not_isFluxContinuousOn_dirichlet_twoForm`.
+- Lemma 6 (`sections/repercussions-of-trisection-lemma.tex:145–158`):
+  `trisection_lemma_continuous`.
+- Definition 7 (`sections/repercussions-of-trisection-lemma.tex:181–183`): `IsFluxContinuousOn`.
+- Lemma 8 (`sections/repercussions-of-trisection-lemma.tex:188–195`): `trisection_lemma_flux`.
+- Example 1 (`sections/repercussions-of-trisection-lemma.tex:199–250`):
+  `isFluxContinuousOn_of_continuous_add_riemannIntegrable`, `heaviside_twoForm_example`, and
+  `not_isFluxContinuousOn_dirichlet_twoForm`.
 
 ## Formalization Notes
 

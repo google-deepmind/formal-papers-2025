@@ -14,7 +14,7 @@ public import Papers.arxiv_2512_24196.OrbifoldZnFormula
 public import Papers.arxiv_2512_24196.OrbifoldZnVertex
 
 /-!
-# Transfer-Chain Support Bounds and Finite-Window Skew-Schur Matching (`arXiv:2512.24196v1`)
+# Transfer-Chain Support Bounds and Finite-Window Skew-Schur Matching (`arXiv:2512.24196v2`)
 
 Monomial support lower bounds for the finite-window $\mathbb{Z}_n$-transfer chain `znStepChain`,
 factorization by the minimal base-degree monomial `znBaseDeg`, and normal-form matching of the

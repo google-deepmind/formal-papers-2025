@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ben Green, Mehtaab Sawhney, "Bounds for
-   monochromatic solutions to $\{x+y,xy\}$", arXiv:2511.09365, https://arxiv.org/abs/2511.09365v1.
+   monochromatic solutions to $\{x+y,xy\}$", arXiv:2511.09365, https://arxiv.org/abs/2511.09365v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Positivity
 This module provides the averaging helpers, parameter-hierarchy thresholds, almost-prime upper
 bounds, factorial divisibility lemmas, and periodic block shift bounds used in the Case
 `\label{eq304b}` reduction (Section 5.2, lines 681–732 of Green and Sawhney,
-`arXiv:2511.09365v1`), all under standard Lean axioms.
+`arXiv:2511.09365v2`), all under standard Lean axioms.
 
 ## Main declarations
 
@@ -35,7 +35,7 @@ bounds, factorial divisibility lemmas, and periodic block shift bounds used in t
 
 ## Source correspondence
 
-`sums-products-main.tex` (`arXiv:2511.09365v1`), Section 5.2:
+`sums-products-main.tex` (`arXiv:2511.09365v2`), Section 5.2:
 * Lines 544–548 (`subsec41`) and lines 681–732: `caseB_thresholds`.
 
 ## Formalization Notes

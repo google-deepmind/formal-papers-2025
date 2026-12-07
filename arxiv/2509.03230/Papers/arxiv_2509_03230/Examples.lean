@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Silvia Noschese, Lothar Reichel, "Network
-   connectivity analysis via shortest paths", arXiv:2509.03230 (v1),
+   connectivity analysis via shortest paths", arXiv:2509.03230 (v2),
    https://arxiv.org/abs/2509.03230. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Worked Examples and Braess-Type Connectivity Increase Witness
 
 Worked 5-node network examples and Braess-type edge-removal witness from Silvia Noschese and
-Lothar Reichel, *"Network connectivity analysis via shortest paths"* (`arXiv:2509.03230v1`), under
+Lothar Reichel, *"Network connectivity analysis via shortest paths"* (`arXiv:2509.03230v2`), under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Example 1 (`\label{ex1}`, Figure 1, lines 624–713)**: `example1Digraph : Digraph (Fin 5)`
@@ -35,7 +35,7 @@ connectivity, diameter, `c^{(2)}, c^{(3)}, c`, and `e^{(2)}, e^{(3)},
    Example 2 comparisons across all `12` arcs.
 
 Source correspondence: `paperR5_after_galley_proof.tex`
-(`arXiv:2509.03230v1`), lines 624–825. Source discrepancies: None.
+(`arXiv:2509.03230v2`), lines 624–825. Source discrepancies: None.
 -/
 
 public section

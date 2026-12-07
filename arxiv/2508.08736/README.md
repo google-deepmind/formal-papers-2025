@@ -1,14 +1,16 @@
-# Optimum 1-Step Majority-Logic Decoding of Binary Reed–Muller Codes (`arXiv:2508.08736v1`)
+# Optimum 1-Step Majority-Logic Decoding of Binary Reed–Muller Codes (`arXiv:2508.08736v3`)
 
-Lean 4 formalization of the mathematical results in *Optimum 1-Step Majority-Logic Decoding of Binary Reed--Muller Codes* by Hoang Ly and Emina Soljanin (`arXiv:2508.08736v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical results in *Optimum 1-Step Majority-Logic Decoding of Binary Reed--Muller Codes* by Hoang Ly and Emina Soljanin (`arXiv:2508.08736v3`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The notes below record two scope clarifications identified while formalizing the compiled LaTeX source `RM_Decoding_arxiv.tex` (`arXiv:2508.08736v1`).
+The notes below record two scope clarifications identified while formalizing the compiled LaTeX source `RM_Decoding_arxiv.tex` (`arXiv:2508.08736v3`).
 
 ### 1. Boundary Case $\ell = r$ in Theorem 5 and Theorem 6
 
-- **Source location**: `RM_Decoding_arxiv.tex` (`arXiv:2508.08736v1`), Section 4, Theorem 5 and Theorem 6.
+- **Source location**: `RM_Decoding_arxiv.tex` (`arXiv:2508.08736v3`), Section 4, Theorem 5 and Theorem 6.
 - **Note**:
   1. In Theorem 5, for a degree-$\ell$ message symbol $a_{\sigma^\ell}$ with $\ell = r$, the text states that the canonical subspace recovery set $S$ has size $2^r$, matching the size of all other recovery sets for $a_{\sigma^r}$. While $2^r$ is the sharp *minimum* size of any recovery set for $a_{\sigma^r}$ (by Reed's partition and the minimum distance $2^{r+1}$ of the dual code $\mathrm{RM}(m-r-1, m)$), minimal recovery sets of cardinality $2^r$ are not the only minimal recovery sets whenever $m \ge r + 2$, because minimal recovery sets of strictly larger cardinality exist.
   2. In Theorem 6, the statement is phrased for all $\ell$ without restricting to $\ell < r$, asserting that there are $\binom{m-\ell}{r+1-\ell}_2$ recovery sets of size $2^{r+1} - 2^\ell$, each arising as the complement of $\mathscr{S}$ in an $(r+1)$-dimensional subspace containing $\mathscr{S}$. When $\ell = r$, $2^{r+1} - 2^r = 2^r$ and $\binom{m-r}{1}_2 = 2^{m-r} - 1$ counts the $2^{m-r} - 1$ affine coset complements of $\mathscr{S}$ (as noted in Remark 2), whereas the kernel subspace $\mathscr{S}$ itself is an additional minimal recovery set of size $2^r$, giving $2^{m-r} = 1 + \binom{m-r}{1}_2$ minimal recovery sets of size $2^r$ in total.
@@ -22,7 +24,7 @@ The notes below record two scope clarifications identified while formalizing the
 
 ### 2. Orthogonal vs. Overlapping 1-Step Majority-Logic Decoding in Theorem 2 and Equation (7)
 
-- **Source location**: `RM_Decoding_arxiv.tex` (`arXiv:2508.08736v1`), Section 3, Theorem 2 and intermediate proof step Equation (7) of Proposition 1.
+- **Source location**: `RM_Decoding_arxiv.tex` (`arXiv:2508.08736v3`), Section 3, Theorem 2 and intermediate proof step Equation (7) of Proposition 1.
 - **Note**: Theorem 2 (citing Peterson and Weldon, *Error-Correcting Codes*, 2nd ed., 1972, Thm. 10.2) states that any 1-step majority-logic decoder (1S-MLD) for an $(n, k)$ linear code with dual minimum distance $d^\perp$ can correct at most
   $$t \le \frac{n - 1}{2(d^\perp - 1)}$$
   errors, and the proof of Proposition 1 applies this bound in Equation (7) to every $\mathrm{RM}(r, m)$. The classical Peterson–Weldon bound applies specifically to *orthogonal* 1S-MLD parity-check families (where check sums for each message symbol are pairwise disjoint outside the target coordinate). When overlapping recovery sets are permitted—as in the paper's own decoder `boxRecoveryFamily`—the guaranteed error-correction radius for an individual code can strictly exceed $\frac{n - 1}{2(d^\perp - 1)}$. (By contrast, the universal conclusion of Proposition 1 across all $m \ge r + 1$ remains valid unconditionally without orthogonality, as proved in `Papers.arxiv_2508_08736.prop_MLD_limit`.)
@@ -37,14 +39,14 @@ The notes below record two scope clarifications identified while formalizing the
 - **Title**: *Optimum 1-Step Majority-Logic Decoding of Binary Reed--Muller Codes*
 - **Author(s)**: Hoang Ly, Emina Soljanin
 - **Copyright**: Copyright © 2026 Hoang Ly, Emina Soljanin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.08736 (`arXiv:2508.08736v1`); arXiv cs.IT (2026)
+- **Source**: https://arxiv.org/abs/2508.08736 (`arXiv:2508.08736v3`); arXiv cs.IT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized content**: All compiled theorems, propositions, lemmas, corollaries, remarks, and worked examples in `RM_Decoding_arxiv.tex` (`arXiv:2508.08736v1`) are formalized on canonical binary Reed–Muller, recovery-set, subspace-counting, and block-design carriers.
+- **Formalized content**: All compiled theorems, propositions, lemmas, corollaries, remarks, and worked examples in `RM_Decoding_arxiv.tex` (`arXiv:2508.08736v3`) are formalized on canonical binary Reed–Muller, recovery-set, subspace-counting, and block-design carriers.
 - **Scope refinements**: Two boundary/hypothesis clarifications in the preprint are documented with Lean counterexamples and sharp statements in `## Formalization Notes`:
   1. The $\ell = r$ boundary case in Theorem 5 and Theorem 6 (witnessed on $\mathrm{RM}(1, 3)$).
   2. The orthogonality hypothesis in Peterson–Weldon's single-code bound (Theorem 2 and intermediate step Equation (7)) versus overlapping 1-step majority-logic decoding (witnessed on $\mathrm{RM}(1, 5)$), while proving the universal Proposition 1 bound unconditionally for all decoders.

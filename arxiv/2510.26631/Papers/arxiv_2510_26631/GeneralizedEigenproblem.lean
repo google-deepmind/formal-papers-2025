@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mikhail S. Arbatskiy, Maksim V. Kukushkin,
    Dmitriy E. Balandin, Alexey V. Churov, "Natural methods of unsupervised topological
-   alignment", arXiv:2510.26631v1, https://arxiv.org/abs/2510.26631v1. Original paper copyright (c)
+   alignment", arXiv:2510.26631v2, https://arxiv.org/abs/2510.26631v2. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import TauCeti.Analysis.InnerProductSpace.NormalOperator
 
 Formalization of Subsection 3.1.1 (generalized eigenvectors, `B`-orthogonal kernel complementation,
 the `B`-normality spectral criterion, and `B`-orthonormal eigenbases on `\mathbf{1}^{\perp(B)}`) of
-*Natural methods of unsupervised topological alignment* (`arXiv:2510.26631v1`) under standard Lean
+*Natural methods of unsupervised topological alignment* (`arXiv:2510.26631v2`) under standard Lean
 axioms.
 
 ## Main declarations

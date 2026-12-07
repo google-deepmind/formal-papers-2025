@@ -1,5 +1,7 @@
 # Extensions of the truncated pentagonal number theorem (`arXiv:2504.04697v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of John M. Campbell's paper *Extensions of the truncated pentagonal number
 theorem*, `arXiv:2504.04697v1`, proved completely under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) and zero `sorry`s.

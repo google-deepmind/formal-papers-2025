@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ke He, Le He, Lisheng Fan, Xianfu Lei,
    Thang X. Vu, George K. Karagiannidis, Symeon Chatzinotas, "SCA-LLM: Spectral-Attentive
-   LLM-Based Wireless World Modeling for Agentic Communications", arXiv:2509.08139 (v1),
+   LLM-Based Wireless World Modeling for Agentic Communications", arXiv:2509.08139 (v2),
    https://arxiv.org/abs/2509.08139. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 # Two-Dimensional Discrete Cosine Transform and Multi-Spectral Channel Attention
 
 This module formalizes the spectral-analysis foundations and the Multi-Spectral Channel Attention
-(MSCA) architecture of SCA-LLM (`arXiv:2509.08139v1`) under standard Lean axioms.
+(MSCA) architecture of SCA-LLM (`arXiv:2509.08139v2`) under standard Lean axioms.
 
 We establish from first principles the orthogonality, completeness, exact inversion, and Parseval
 energy identity of the two-dimensional Type-II Discrete Cosine Transform (2-D DCT-II) basis on
@@ -80,28 +80,30 @@ witness at the architecture dimensions `(H_dct, W_dct, n, chPerGroup) = (7, 7, 3
 
 From `manuscript.tex`:
 
-- Section I-A (line 121), Section IV-B-2 (lines 295, 315–320), Appendix A (`\label{layer: msca}`,
-  lines 663–690): GAP preservation of only the DC frequency component, discard of higher-frequency
-  components, and parameter-free multi-spectral extension.
-- Appendix A Eq. (A.1) (`\label{eq:dct_basis}`, lines 670–675): `dct1DBasis`, `dct2DBasis`,
-  completeness and orthogonality of $\mathcal{B}_{\mathrm{DCT}}$.
-- Appendix A Eq. (A.2) (`\label{eq:dct_projection}`, lines 677–681): `dct2DProj`.
+- Section I-A (line 121), Section IV-B-2 (lines 295, 315–320), Appendix A (lines 663–690):
+  GAP preservation of only the DC frequency component, discard of higher-frequency components, and
+  parameter-free multi-spectral extension.
+- Appendix A Eq. (A.1) (lines 670–675): `dct1DBasis`, `dct2DBasis`, completeness and
+  orthogonality of $\mathcal{B}_{\mathrm{DCT}}$.
+- Appendix A Eq. (A.2) (lines 677–681): `dct2DProj`.
 - Appendix A-A (lines 684–686): `poolStart`, `poolEnd`, `poolBin`, `adaptiveAvgPool2D`.
-- Appendix A-B Eq. (A.3) (`\label{eq:fcanet_part_compression_redef}`, lines 687–695):
+- Appendix A-B Eq. (A.3) (lines 687–695):
   `splitChannelGroups`, `groupDCTFreq`, `MSCALayer.trainableParamCount_eq_of_fc_eq`.
-- Appendix A-C Eq. (A.4) (`\label{eq:fcanet_full_compression_redef}`, lines 697–704):
-  `concatSpectralGroups`, `multiSpectralDescriptor`.
-- Appendix A-D Eq. (A.5) (`\label{eq:fcanet_attention_weights_redef}`, lines 707–711):
-  `reluScalar`, `MSCALayer`, `MSCALayer.attentionWeights`.
-- Appendix A-E Eq. (A.6) (`\label{eq:feature_rescaling}`, lines 713–719) and Section IV-B-2
+- Appendix A-C Eq. (A.4) (lines 697–704): `concatSpectralGroups`, `multiSpectralDescriptor`.
+- Appendix A-D Eq. (A.5) (lines 707–711): `reluScalar`, `MSCALayer`, `MSCALayer.attentionWeights`.
+- Appendix A-E Eq. (A.6) (lines 713–719) and Section IV-B-2
   (lines 316–319): `MSCALayer.eval`, `MSCALayer.evalStack`.
 
 ## Formalization Notes
 
-None.
+- Appendix A-4 introduces the MSCA bottleneck reduction factor $R$ (`L_red = L_c / R`) without
+  specifying a numerical value in Section V-B. The separation witness
+  `exists_msca_32_4_7_7_separates_gap_blind_mode` instantiates `L_red = 16` ($R = 8$ at
+  `L_c = 128`), whereas the full-architecture parameter-budget witnesses in `AdapterAndLLM` and
+  `FrameworkAndEvaluation` instantiate `L_red = 8` ($R = 16$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_08139
 
@@ -115,7 +117,7 @@ noncomputable def dct1DBasis (M : ℕ) (u h : Fin M) : ℝ :=
   Real.cos (Real.pi * (u : ℝ) / (M : ℝ) * ((h : ℝ) + 1 / 2))
 
 lemma dct1DBasis_def (M : ℕ) (u h : Fin M) :
-    dct1DBasis M u h = Real.cos (Real.pi * (u : ℝ) / (M : ℝ) * ((h : ℝ) + 1 / 2)) := rfl
+    dct1DBasis M u h = Real.cos (Real.pi * (u : ℝ) / (M : ℝ) * ((h : ℝ) + 1 / 2)) := by rfl
 
 lemma dct1DBasis_of_val_eq_zero {M : ℕ} {u : Fin M} (hu : u.val = 0) (h : Fin M) :
     dct1DBasis M u h = 1 := by simp [dct1DBasis, hu]
@@ -131,7 +133,7 @@ noncomputable def dct1DNormSq (M : ℕ) (u : Fin M) : ℝ :=
   if u.val = 0 then (M : ℝ) else (M : ℝ) / 2
 
 lemma dct1DNormSq_def (M : ℕ) (u : Fin M) :
-    dct1DNormSq M u = if u.val = 0 then (M : ℝ) else (M : ℝ) / 2 := rfl
+    dct1DNormSq M u = if u.val = 0 then (M : ℝ) else (M : ℝ) / 2 := by rfl
 
 @[simp, grind =]
 lemma dct1DNormSq_zero {M : ℕ} (hM : 0 < M) : dct1DNormSq M ⟨0, hM⟩ = (M : ℝ) := by
@@ -156,16 +158,16 @@ noncomputable def dct2DBasis (H' W' : ℕ) (u : Fin H') (v : Fin W') :
   fun h w ↦ dct1DBasis H' u h * dct1DBasis W' v w
 
 lemma dct2DBasis_def (H' W' : ℕ) (u : Fin H') (v : Fin W') :
-    dct2DBasis H' W' u v = fun h w ↦ dct1DBasis H' u h * dct1DBasis W' v w := rfl
+    dct2DBasis H' W' u v = fun h w ↦ dct1DBasis H' u h * dct1DBasis W' v w := by rfl
 
 @[simp, grind =]
 lemma dct2DBasis_apply (H' W' : ℕ) (u : Fin H') (v : Fin W') (h : Fin H') (w : Fin W') :
-    dct2DBasis H' W' u v h w = dct1DBasis H' u h * dct1DBasis W' v w := rfl
+    dct2DBasis H' W' u v h w = dct1DBasis H' u h * dct1DBasis W' v w := by rfl
 
 lemma dct2DBasis_apply_cos (H' W' : ℕ) (u : Fin H') (v : Fin W') (h : Fin H') (w : Fin W') :
     dct2DBasis H' W' u v h w =
       Real.cos (Real.pi * (u : ℝ) / (H' : ℝ) * ((h : ℝ) + 1 / 2)) *
-        Real.cos (Real.pi * (v : ℝ) / (W' : ℝ) * ((w : ℝ) + 1 / 2)) := rfl
+        Real.cos (Real.pi * (v : ℝ) / (W' : ℝ) * ((w : ℝ) + 1 / 2)) := by rfl
 
 /-- The DC `(0, 0)` 2-D DCT basis matrix is identically `1` at every spatial entry. -/
 @[simp, grind =]
@@ -181,7 +183,7 @@ noncomputable def dct2DProj {H' W' : ℕ} (u : Fin H') (v : Fin W')
   ∑ h : Fin H', ∑ w : Fin W', Q h w * dct2DBasis H' W' u v h w
 
 lemma dct2DProj_def {H' W' : ℕ} (u : Fin H') (v : Fin W') (Q : Matrix (Fin H') (Fin W') ℝ) :
-    dct2DProj u v Q = ∑ h : Fin H', ∑ w : Fin W', Q h w * dct2DBasis H' W' u v h w := rfl
+    dct2DProj u v Q = ∑ h : Fin H', ∑ w : Fin W', Q h w * dct2DBasis H' W' u v h w := by rfl
 
 /-- Spectral projection `dct2DProj u v Q` equals `⟪Q, dct2DBasis H' W' u v⟫_ℝ`. -/
 theorem dct2DProj_eq_inner_right {H' W' : ℕ} (u : Fin H') (v : Fin W')
@@ -219,7 +221,7 @@ noncomputable def dct2DProjLinear {H' W' : ℕ} (u : Fin H') (v : Fin W') :
 @[simp, grind =]
 lemma dct2DProjLinear_apply {H' W' : ℕ} (u : Fin H') (v : Fin W')
     (Q : Matrix (Fin H') (Fin W') ℝ) :
-    dct2DProjLinear u v Q = dct2DProj u v Q := rfl
+    dct2DProjLinear u v Q = dct2DProj u v Q := by rfl
 
 /-- Spectral projection `dct2DProj u v` is continuous on `Matrix (Fin H') (Fin W') ℝ`. -/
 theorem continuous_dct2DProj {H' W' : ℕ} (u : Fin H') (v : Fin W') :
@@ -369,7 +371,7 @@ noncomputable def dctScale (M : ℕ) (u : Fin M) : ℝ :=
   if u.val = 0 then Real.sqrt (1 / (M : ℝ)) else Real.sqrt (2 / (M : ℝ))
 
 lemma dctScale_def (M : ℕ) (u : Fin M) :
-    dctScale M u = if u.val = 0 then Real.sqrt (1 / (M : ℝ)) else Real.sqrt (2 / (M : ℝ)) := rfl
+    dctScale M u = if u.val = 0 then Real.sqrt (1 / (M : ℝ)) else Real.sqrt (2 / (M : ℝ)) := by rfl
 
 lemma dctScale_pos {M : ℕ} (u : Fin M) : 0 < dctScale M u := by
   have hM : (0 : ℝ) < (M : ℝ) := Nat.cast_pos.mpr u.pos
@@ -395,12 +397,12 @@ noncomputable def normDCT2DBasis (H' W' : ℕ) (p : Fin H' × Fin W') :
 
 lemma normDCT2DBasis_def (H' W' : ℕ) (p : Fin H' × Fin W') :
     normDCT2DBasis H' W' p =
-      (dctScale H' p.1 * dctScale W' p.2) • dct2DBasis H' W' p.1 p.2 := rfl
+      (dctScale H' p.1 * dctScale W' p.2) • dct2DBasis H' W' p.1 p.2 := by rfl
 
 @[simp, grind =]
 lemma normDCT2DBasis_apply (H' W' : ℕ) (p : Fin H' × Fin W') (h : Fin H') (w : Fin W') :
     normDCT2DBasis H' W' p h w =
-      (dctScale H' p.1 * dctScale W' p.2) * dct2DBasis H' W' p.1 p.2 h w := rfl
+      (dctScale H' p.1 * dctScale W' p.2) * dct2DBasis H' W' p.1 p.2 h w := by rfl
 
 private lemma frobenius_inner_smul_left_real {m n : Type*} [Fintype m] [Fintype n]
     (r : ℝ) (A B : Matrix m n ℝ) : ⟪r • A, B⟫_ℝ = r * ⟪A, B⟫_ℝ := by
@@ -571,13 +573,13 @@ noncomputable def dct2DFullEquiv (H' W' : ℕ) :
 
 @[simp, grind =]
 lemma dct2DFullEquiv_apply {H' W' : ℕ} (Q : Matrix (Fin H') (Fin W') ℝ) (p : Fin H' × Fin W') :
-    dct2DFullEquiv H' W' Q p = dct2DProj p.1 p.2 Q := rfl
+    dct2DFullEquiv H' W' Q p = dct2DProj p.1 p.2 Q := by rfl
 
 @[simp, grind =]
 lemma dct2DFullEquiv_symm_apply {H' W' : ℕ} (coeff : Fin H' × Fin W' → ℝ) :
     (dct2DFullEquiv H' W').symm coeff =
       ∑ p : Fin H' × Fin W',
-        ((dctScale H' p.1 * dctScale W' p.2) ^ 2 * coeff p) • dct2DBasis H' W' p.1 p.2 := rfl
+        ((dctScale H' p.1 * dctScale W' p.2) ^ 2 * coeff p) • dct2DBasis H' W' p.1 p.2 := by rfl
 
 /-! ### Global Average Pooling vs Multi-Spectral 2-D DCT -/
 
@@ -587,7 +589,7 @@ noncomputable def globalAvgPool2D {H' W' : ℕ} (Q : Matrix (Fin H') (Fin W') �
   (∑ h : Fin H', ∑ w : Fin W', Q h w) / ((H' : ℝ) * (W' : ℝ))
 
 lemma globalAvgPool2D_def {H' W' : ℕ} (Q : Matrix (Fin H') (Fin W') ℝ) :
-    globalAvgPool2D Q = (∑ h : Fin H', ∑ w : Fin W', Q h w) / ((H' : ℝ) * (W' : ℝ)) := rfl
+    globalAvgPool2D Q = (∑ h : Fin H', ∑ w : Fin W', Q h w) / ((H' : ℝ) * (W' : ℝ)) := by rfl
 
 @[simp, grind =]
 lemma globalAvgPool2D_zero {H' W' : ℕ} :
@@ -693,13 +695,13 @@ theorem globalAvgPool2D_add_nonDC_perturbation {H' W' : ℕ} (hH : 0 < H') (hW :
 /-- Start index $\lfloor \mathrm{idx} \cdot M / D \rfloor$ of adaptive pooling bin `idx`. -/
 def poolStart (M D idx : ℕ) : ℕ := (idx * M) / D
 
-lemma poolStart_def (M D idx : ℕ) : poolStart M D idx = (idx * M) / D := rfl
+lemma poolStart_def (M D idx : ℕ) : poolStart M D idx = (idx * M) / D := by rfl
 
 /-- Exclusive end index $\lceil (\mathrm{idx} + 1) \cdot M / D \rceil =
 ((\mathrm{idx} + 1) \cdot M + D - 1) / D$ of adaptive pooling bin `idx`. -/
 def poolEnd (M D idx : ℕ) : ℕ := ((idx + 1) * M + D - 1) / D
 
-lemma poolEnd_def (M D idx : ℕ) : poolEnd M D idx = ((idx + 1) * M + D - 1) / D := rfl
+lemma poolEnd_def (M D idx : ℕ) : poolEnd M D idx = ((idx + 1) * M + D - 1) / D := by rfl
 
 /-- Spatial index window $\{h \in \mathrm{Fin}\, M \mid \mathrm{poolStart}\, M\, D\, i \le h <
 \mathrm{poolEnd}\, M\, D\, i\}$ of the `i`-th 1-D adaptive pooling bin. -/
@@ -709,7 +711,7 @@ def poolBin (M D : ℕ) (i : Fin D) : Finset (Fin M) :=
 lemma poolBin_def (M D : ℕ) (i : Fin D) :
     poolBin M D i =
       Finset.univ.filter fun h : Fin M ↦
-        poolStart M D i.val ≤ h.val ∧ h.val < poolEnd M D i.val := rfl
+        poolStart M D i.val ≤ h.val ∧ h.val < poolEnd M D i.val := by rfl
 
 @[simp, grind =]
 lemma mem_poolBin {M D : ℕ} (i : Fin D) (h : Fin M) :
@@ -768,14 +770,14 @@ noncomputable def adaptiveAvgPool2D (H_dct W_dct : ℕ) {N E_c : ℕ}
 lemma adaptiveAvgPool2D_def (H_dct W_dct : ℕ) {N E_c : ℕ} (Q : Matrix (Fin N) (Fin E_c) ℝ) :
     adaptiveAvgPool2D H_dct W_dct Q = fun i j ↦
       (∑ h ∈ poolBin N H_dct i, ∑ w ∈ poolBin E_c W_dct j, Q h w) /
-        (((poolBin N H_dct i).card : ℝ) * ((poolBin E_c W_dct j).card : ℝ)) := rfl
+        (((poolBin N H_dct i).card : ℝ) * ((poolBin E_c W_dct j).card : ℝ)) := by rfl
 
 @[simp, grind =]
 lemma adaptiveAvgPool2D_apply (H_dct W_dct : ℕ) {N E_c : ℕ}
     (Q : Matrix (Fin N) (Fin E_c) ℝ) (i : Fin H_dct) (j : Fin W_dct) :
     adaptiveAvgPool2D H_dct W_dct Q i j =
       (∑ h ∈ poolBin N H_dct i, ∑ w ∈ poolBin E_c W_dct j, Q h w) /
-        (((poolBin N H_dct i).card : ℝ) * ((poolBin E_c W_dct j).card : ℝ)) := rfl
+        (((poolBin N H_dct i).card : ℝ) * ((poolBin E_c W_dct j).card : ℝ)) := by rfl
 
 /-- Product-finset formulation of `adaptiveAvgPool2D` over
 `poolBin N H_dct i ×ˢ poolBin E_c W_dct j`. -/
@@ -849,13 +851,13 @@ def splitChannelGroups {B n chPerGroup H' W' : ℕ}
 
 lemma splitChannelGroups_def {B n chPerGroup H' W' : ℕ}
     (X : Fin B → Fin (n * chPerGroup) → Matrix (Fin H') (Fin W') ℝ) (k : Fin n) :
-    splitChannelGroups X k = fun b j ↦ X b (finProdFinEquiv (k, j)) := rfl
+    splitChannelGroups X k = fun b j ↦ X b (finProdFinEquiv (k, j)) := by rfl
 
 @[simp, grind =]
 lemma splitChannelGroups_apply {B n chPerGroup H' W' : ℕ}
     (X : Fin B → Fin (n * chPerGroup) → Matrix (Fin H') (Fin W') ℝ)
     (k : Fin n) (b : Fin B) (j : Fin chPerGroup) :
-    splitChannelGroups X k b j = X b (finProdFinEquiv (k, j)) := rfl
+    splitChannelGroups X k b j = X b (finProdFinEquiv (k, j)) := by rfl
 
 /-- Concatenate `n` groupwise spectral descriptors `Fin B → Fin chPerGroup → ℝ` along the channel
 axis into `Fin B → Fin (n * chPerGroup) → ℝ`. -/
@@ -865,13 +867,13 @@ def concatSpectralGroups {B n chPerGroup : ℕ}
 
 lemma concatSpectralGroups_def {B n chPerGroup : ℕ} (F : Fin n → Fin B → Fin chPerGroup → ℝ) :
     concatSpectralGroups F =
-      fun b c ↦ F (finProdFinEquiv.symm c).1 b (finProdFinEquiv.symm c).2 := rfl
+      fun b c ↦ F (finProdFinEquiv.symm c).1 b (finProdFinEquiv.symm c).2 := by rfl
 
 @[simp, grind =]
 lemma concatSpectralGroups_apply {B n chPerGroup : ℕ}
     (F : Fin n → Fin B → Fin chPerGroup → ℝ) (b : Fin B) (c : Fin (n * chPerGroup)) :
     concatSpectralGroups F b c =
-      F (finProdFinEquiv.symm c).1 b (finProdFinEquiv.symm c).2 := rfl
+      F (finProdFinEquiv.symm c).1 b (finProdFinEquiv.symm c).2 := by rfl
 
 @[grind =]
 lemma concatSpectralGroups_finProdFinEquiv {B n chPerGroup : ℕ}
@@ -894,7 +896,8 @@ lemma groupDCTFreq_def {B n chPerGroup H_dct W_dct N E_c : ℕ}
     (H_in : Fin B → Fin (n * chPerGroup) → Matrix (Fin N) (Fin E_c) ℝ) (k : Fin n) :
     groupDCTFreq freqs H_in k = fun b j ↦
       dct2DProj (freqs k).1 (freqs k).2
-        (splitChannelGroups (fun b' c' ↦ adaptiveAvgPool2D H_dct W_dct (H_in b' c')) k b j) := rfl
+        (splitChannelGroups (fun b' c' ↦ adaptiveAvgPool2D H_dct W_dct (H_in b' c')) k b j) :=
+  by rfl
 
 @[simp, grind =]
 lemma groupDCTFreq_apply {B n chPerGroup H_dct W_dct N E_c : ℕ}
@@ -903,7 +906,7 @@ lemma groupDCTFreq_apply {B n chPerGroup H_dct W_dct N E_c : ℕ}
     (k : Fin n) (b : Fin B) (j : Fin chPerGroup) :
     groupDCTFreq freqs H_in k b j =
       dct2DProj (freqs k).1 (freqs k).2
-        (adaptiveAvgPool2D H_dct W_dct (H_in b (finProdFinEquiv (k, j)))) := rfl
+        (adaptiveAvgPool2D H_dct W_dct (H_in b (finProdFinEquiv (k, j)))) := by rfl
 
 /-- Concatenated multi-spectral descriptor
 $\mathbf{Y}_{\mathrm{dct}} = \mathrm{Concat}([\mathbf{Freq}^0, \dots, \mathbf{Freq}^{n-1}])$. -/
@@ -916,7 +919,7 @@ noncomputable def multiSpectralDescriptor {B n chPerGroup H_dct W_dct N E_c : �
 lemma multiSpectralDescriptor_def {B n chPerGroup H_dct W_dct N E_c : ℕ}
     (freqs : Fin n → Fin H_dct × Fin W_dct)
     (H_in : Fin B → Fin (n * chPerGroup) → Matrix (Fin N) (Fin E_c) ℝ) :
-    multiSpectralDescriptor freqs H_in = concatSpectralGroups (groupDCTFreq freqs H_in) := rfl
+    multiSpectralDescriptor freqs H_in = concatSpectralGroups (groupDCTFreq freqs H_in) := by rfl
 
 @[simp, grind =]
 lemma multiSpectralDescriptor_apply {B n chPerGroup H_dct W_dct N E_c : ℕ}
@@ -950,7 +953,7 @@ theorem continuous_multiSpectralDescriptor {B n chPerGroup H_dct W_dct N E_c : �
 /-- Scalar Rectified Linear Unit (ReLU) activation $\mathrm{ReLU}(x) = \max(x, 0)$. -/
 def reluScalar (x : ℝ) : ℝ := max x 0
 
-lemma reluScalar_def (x : ℝ) : reluScalar x = max x 0 := rfl
+lemma reluScalar_def (x : ℝ) : reluScalar x = max x 0 := by rfl
 
 @[simp, grind =]
 lemma reluScalar_zero : reluScalar 0 = 0 := max_self 0
@@ -995,7 +998,7 @@ lemma attentionWeights_def {B n chPerGroup H_dct W_dct L_red N E_c : ℕ}
     (H_in : Fin B → Fin (n * chPerGroup) → Matrix (Fin N) (Fin E_c) ℝ) :
     L.attentionWeights H_in = fun b c ↦ Real.sigmoid
       (L.fc2.eval (NeuralNetwork.multidimAct reluScalar
-        (L.fc1.eval (multiSpectralDescriptor L.freqs H_in b))) c) := rfl
+        (L.fc1.eval (multiSpectralDescriptor L.freqs H_in b))) c) := by rfl
 
 @[simp, grind =]
 lemma attentionWeights_apply {B n chPerGroup H_dct W_dct L_red N E_c : ℕ}
@@ -1004,7 +1007,7 @@ lemma attentionWeights_apply {B n chPerGroup H_dct W_dct L_red N E_c : ℕ}
     (b : Fin B) (c : Fin (n * chPerGroup)) :
     L.attentionWeights H_in b c = Real.sigmoid
       (L.fc2.eval (NeuralNetwork.multidimAct reluScalar
-        (L.fc1.eval (multiSpectralDescriptor L.freqs H_in b))) c) := rfl
+        (L.fc1.eval (multiSpectralDescriptor L.freqs H_in b))) c) := by rfl
 
 /-- Feature rescaling operator $\mathbf{H}_{\mathrm{out}}[b, c, h, w] =
 \mathbf{H}_{\mathrm{in}}[b, c, h, w] \cdot \mathbf{W}_{\mathrm{att}}[b, c]$ on the unpooled input
@@ -1018,21 +1021,21 @@ noncomputable def eval {B n chPerGroup H_dct W_dct L_red N E_c : ℕ}
 lemma eval_def {B n chPerGroup H_dct W_dct L_red N E_c : ℕ}
     (L : MSCALayer n chPerGroup H_dct W_dct L_red)
     (H_in : Fin B → Fin (n * chPerGroup) → Matrix (Fin N) (Fin E_c) ℝ) :
-    L.eval H_in = fun b c h w ↦ H_in b c h w * L.attentionWeights H_in b c := rfl
+    L.eval H_in = fun b c h w ↦ H_in b c h w * L.attentionWeights H_in b c := by rfl
 
 @[simp, grind =]
 lemma eval_apply {B n chPerGroup H_dct W_dct L_red N E_c : ℕ}
     (L : MSCALayer n chPerGroup H_dct W_dct L_red)
     (H_in : Fin B → Fin (n * chPerGroup) → Matrix (Fin N) (Fin E_c) ℝ)
     (b : Fin B) (c : Fin (n * chPerGroup)) (h : Fin N) (w : Fin E_c) :
-    L.eval H_in b c h w = H_in b c h w * L.attentionWeights H_in b c := rfl
+    L.eval H_in b c h w = H_in b c h w * L.attentionWeights H_in b c := by rfl
 
 lemma eval_apply_matrix {B n chPerGroup H_dct W_dct L_red N E_c : ℕ}
     (L : MSCALayer n chPerGroup H_dct W_dct L_red)
     (H_in : Fin B → Fin (n * chPerGroup) → Matrix (Fin N) (Fin E_c) ℝ)
     (b : Fin B) (c : Fin (n * chPerGroup)) :
     L.eval H_in b c = L.attentionWeights H_in b c • H_in b c := by
-  ext h w; simp [mul_comm]
+  ext h w; rw [L.eval_apply]; simp [mul_comm]
 
 /-- Sequential composition $\mathbf{H}^{(i+1)} = \mathrm{MSCA}_i(\mathbf{H}^{(i)})$ of a stack of
 `MSCALayer` modules. -/
@@ -1046,14 +1049,14 @@ noncomputable def evalStack {B n chPerGroup H_dct W_dct L_red N E_c : ℕ} :
 @[simp, grind =]
 lemma evalStack_nil {B n chPerGroup H_dct W_dct L_red N E_c : ℕ}
     (H_in : Fin B → Fin (n * chPerGroup) → Matrix (Fin N) (Fin E_c) ℝ) :
-    evalStack ([] : List (MSCALayer n chPerGroup H_dct W_dct L_red)) H_in = H_in := rfl
+    evalStack ([] : List (MSCALayer n chPerGroup H_dct W_dct L_red)) H_in = H_in := by rfl
 
 @[simp, grind =]
 lemma evalStack_cons {B n chPerGroup H_dct W_dct L_red N E_c : ℕ}
     (L : MSCALayer n chPerGroup H_dct W_dct L_red)
     (rest : List (MSCALayer n chPerGroup H_dct W_dct L_red))
     (H_in : Fin B → Fin (n * chPerGroup) → Matrix (Fin N) (Fin E_c) ℝ) :
-    evalStack (L :: rest) H_in = evalStack rest (L.eval H_in) := rfl
+    evalStack (L :: rest) H_in = evalStack rest (L.eval H_in) := by rfl
 
 @[simp, grind =]
 lemma evalStack_append {B n chPerGroup H_dct W_dct L_red N E_c : ℕ}
@@ -1071,13 +1074,13 @@ def trainableParamCount {n chPerGroup H_dct W_dct L_red : ℕ}
 
 lemma trainableParamCount_def {n chPerGroup H_dct W_dct L_red : ℕ}
     (L : MSCALayer n chPerGroup H_dct W_dct L_red) :
-    L.trainableParamCount = L.fc1.paramCount + L.fc2.paramCount := rfl
+    L.trainableParamCount = L.fc1.paramCount + L.fc2.paramCount := by rfl
 
 @[simp, grind =]
 theorem trainableParamCount_eq {n chPerGroup H_dct W_dct L_red : ℕ}
     (L : MSCALayer n chPerGroup H_dct W_dct L_red) :
     L.trainableParamCount =
-      L_red * (n * chPerGroup + 1) + n * chPerGroup * (L_red + 1) := rfl
+      L_red * (n * chPerGroup + 1) + n * chPerGroup * (L_red + 1) := by rfl
 
 /-- Total trainable scalar parameters across a stack of `MSCALayer` modules. -/
 def stackTrainableParamCount {n chPerGroup H_dct W_dct L_red : ℕ}
@@ -1086,14 +1089,14 @@ def stackTrainableParamCount {n chPerGroup H_dct W_dct L_red : ℕ}
 
 @[simp, grind =]
 lemma stackTrainableParamCount_nil {n chPerGroup H_dct W_dct L_red : ℕ} :
-    stackTrainableParamCount ([] : List (MSCALayer n chPerGroup H_dct W_dct L_red)) = 0 := rfl
+    stackTrainableParamCount ([] : List (MSCALayer n chPerGroup H_dct W_dct L_red)) = 0 := by rfl
 
 @[simp, grind =]
 lemma stackTrainableParamCount_cons {n chPerGroup H_dct W_dct L_red : ℕ}
     (L : MSCALayer n chPerGroup H_dct W_dct L_red)
     (rest : List (MSCALayer n chPerGroup H_dct W_dct L_red)) :
     stackTrainableParamCount (L :: rest) =
-      L.trainableParamCount + stackTrainableParamCount rest := rfl
+      L.trainableParamCount + stackTrainableParamCount rest := by rfl
 
 /-! #### Structural Properties of `MSCALayer` and `evalStack` -/
 
@@ -1102,14 +1105,16 @@ theorem attentionWeights_pos {B n chPerGroup H_dct W_dct L_red N E_c : ℕ}
     (L : MSCALayer n chPerGroup H_dct W_dct L_red)
     (H_in : Fin B → Fin (n * chPerGroup) → Matrix (Fin N) (Fin E_c) ℝ)
     (b : Fin B) (c : Fin (n * chPerGroup)) :
-    0 < L.attentionWeights H_in b c := Real.sigmoid_pos _
+    0 < L.attentionWeights H_in b c := by
+  rw [L.attentionWeights_apply]; exact Real.sigmoid_pos _
 
 /-- Every MSCA attention weight is strictly bounded above by `1` (`W_att[b, c] < 1`). -/
 theorem attentionWeights_lt_one {B n chPerGroup H_dct W_dct L_red N E_c : ℕ}
     (L : MSCALayer n chPerGroup H_dct W_dct L_red)
     (H_in : Fin B → Fin (n * chPerGroup) → Matrix (Fin N) (Fin E_c) ℝ)
     (b : Fin B) (c : Fin (n * chPerGroup)) :
-    L.attentionWeights H_in b c < 1 := Real.sigmoid_lt_one _
+    L.attentionWeights H_in b c < 1 := by
+  rw [L.attentionWeights_apply]; exact Real.sigmoid_lt_one _
 
 /-- Every MSCA attention weight lies in the open unit interval `Set.Ioo 0 1`. -/
 theorem attentionWeights_mem_Ioo {B n chPerGroup H_dct W_dct L_red N E_c : ℕ}
@@ -1345,7 +1350,7 @@ def scaDefaultFreqs32x7x7 (k : Fin 32) : Fin 7 × Fin 7 :=
   (⟨k.val / 7, by omega⟩, ⟨k.val % 7, by omega⟩)
 
 lemma scaDefaultFreqs32x7x7_def (k : Fin 32) :
-    scaDefaultFreqs32x7x7 k = (⟨k.val / 7, by omega⟩, ⟨k.val % 7, by omega⟩) := rfl
+    scaDefaultFreqs32x7x7 k = (⟨k.val / 7, by omega⟩, ⟨k.val % 7, by omega⟩) := by rfl
 
 /-- All 32 channel groups in `scaDefaultFreqs32x7x7` receive pairwise distinct 2-D DCT frequencies
 in `Fin 7 × Fin 7`. -/

@@ -1,18 +1,20 @@
 # The Math Teaching Atlas: Trails, Anchors, and Compass in Action
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *The Math Teaching Atlas: Trails, Anchors, and Compass in Action*
 - **Author(s)**: Ivan Z. Feng
 - **Copyright**: Copyright © 2026 Ivan Z. Feng (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.04313 (`arXiv:2504.04313v1`); DOI: https://doi.org/10.5642/jhummath.ZXTF5739; Journal of Humanistic Mathematics 16(1) (2026) 344-364
+- **Source**: https://arxiv.org/abs/2504.04313 (`arXiv:2504.04313v3`); DOI: https://doi.org/10.5642/jhummath.ZXTF5739; Journal of Humanistic Mathematics 16(1) (2026) 344-364
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This formalization covers every formal definition, lemma, proposition, theorem, corollary, and worked mathematical example in `arXiv:2504.04313v1` (`main.tex`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no `sorry`s and no additional axioms.
+This formalization covers every formal definition, lemma, proposition, theorem, corollary, and worked mathematical example in `arXiv:2504.04313v3` (`main.tex`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no `sorry`s and no additional axioms.
 
 All declarations are isolated inside `namespace Papers.arxiv_2504_04313` and expressed on canonical shared mathematical carriers:
 
@@ -27,7 +29,7 @@ Note: In Section 3.1, the paper's Remark explicitly notes that a *mathematical c
 
 ## Section-to-Module Mapping
 
-| Paper section / items (`arXiv:2504.04313v1`) | Lean module | Key declarations |
+| Paper section / items (`arXiv:2504.04313v3`) | Lean module | Key declarations |
 |:--- |:--- |:--- |
 | Section 1.1 (`Sec:route-units`): waypoints, route units, two-way units, base fields, `B`-irreducibility, `lem:instantiation`, `lem:B-extension-irreducible` | `Papers/arxiv_2504_04313/RouteGraph.lean` | `RouteUnit`, `RouteUnit.isDefective`, `TwoWayRouteUnit`, `IsIrreducible`, `instantiation`, `IsIrreducible.mono` |
 | Section 1.2 (`Sec:routeways`): `def:routeway`, `cor:B-extension-routeway`, `def:routegraph` | `Papers/arxiv_2504_04313/RouteGraph.lean` | `UniversalRouteQuiver`, `Routeway`, `IsIrreducibleRouteway`, `IsIrreducibleRouteway.mono`, `RouteGraph`, `RouteGraph.inclusionPrefunctor`, `RouteGraph.pathEquivIrreducibleRouteway` |

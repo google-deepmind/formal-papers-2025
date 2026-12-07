@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2502.05821"
     source_category: "arxiv"
     arxiv: "2502.05821"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2025-06-13"
     updated_date: "2025-06-26"
     doi: "10.1016/j.jalgebra.2025.06.013"

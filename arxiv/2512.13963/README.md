@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2512.13963v1`: Offline Maximizing Minimally Invasive Proper Orthogonal Decomposition for Reduced Order Modeling of $S_n$ Radiation Transport
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization, proved in Lean with standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), of the mathematical formulation and analytical properties of:
 
 > **Quincy Huhn, Jean C. Ragusa, and Youngsoo Choi**, *"Offline Maximizing Minimally Invasive Proper Orthogonal Decomposition for Reduced Order Modeling of $S_n$ Radiation Transport"*, `arXiv:2512.13963v1` (submitted 2025-12-15; NeurIPS 2025 ML4PS Workshop; staged source `main.tex`).

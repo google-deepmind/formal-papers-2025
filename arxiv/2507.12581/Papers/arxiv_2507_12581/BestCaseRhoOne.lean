@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juraj Bodik, Yaxuan Huang, Bin Yu,
    "Cross-World Assumption and Refining Prediction Intervals for Individual Treatment Effects",
-   arXiv:2507.12581 (v1), https://arxiv.org/abs/2507.12581. Original paper copyright (c) 2026
+   arXiv:2507.12581 (v2), https://arxiv.org/abs/2507.12581. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,31 +15,31 @@ public import Papers.arxiv_2507_12581.Basic
 /-!
 # Best-Case ($\rho = 1$) Conditional and Marginal Validity
 
-Complete formalization of Theorem~\ref{rho_1_theorem} (best-case $\rho = 1$ scenario) and its
+Complete formalization of Theorem 5 (`rho_1_theorem`, best-case $\rho = 1$ scenario) and its
 conditional-validity companion from Section 4 and Appendix B of Bodik, Huang, and Yu, *Cross-World
 Assumption and Refining Prediction Intervals for Individual Treatment Effects*
-(`arXiv:2507.12581v1`). Companion counterexamples exhibiting the swapped-index and crossing-$b_x$
-obstructions are formalized in `Papers.«arxiv-2507.12581».BestCaseCounterexamples`.
+(`arXiv:2507.12581v2`). Companion counterexamples exhibiting the swapped-index and crossing-$b_x$
+obstructions are formalized in `Papers.arxiv_2507_12581.BestCaseCounterexamples`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2507.12581».condBias₀`, `Papers.«arxiv-2507.12581».condBias₁`,
-  `Papers.«arxiv-2507.12581».condSdRatio`, `Papers.«arxiv-2507.12581».SmallBiasAt`: signed
+* `Papers.arxiv_2507_12581.condBias₀`, `Papers.arxiv_2507_12581.condBias₁`,
+  `Papers.arxiv_2507_12581.condSdRatio`, `Papers.arxiv_2507_12581.SmallBiasAt`: signed
   conditional estimator biases $e_0(x), e_1(x)$, conditional standard-deviation ratio $b_x$, and
   the repaired small-bias condition at $x$.
-* `Papers.«arxiv-2507.12581».rho_1_cond_validity`: conditional coverage guarantee at $\rho(x) = 1$
+* `Papers.arxiv_2507_12581.rho_1_cond_validity`: conditional coverage guarantee at $\rho(x) = 1$
   under the repaired small-bias condition (`sections/Appendix_B_theory.tex:71-78`).
-* `Papers.«arxiv-2507.12581».rho_1_theorem_of_le_one`,
-  `Papers.«arxiv-2507.12581».rho_1_theorem_of_one_le`,
-  `Papers.«arxiv-2507.12581».rho_1_theorem_of_cond_coverage`,
-  `Papers.«arxiv-2507.12581».rho_1_theorem_of_equal_coverage`,
-  `Papers.«arxiv-2507.12581».rho_1_theorem`: marginal validity at $\rho = 1$ under the repaired
+* `Papers.arxiv_2507_12581.rho_1_theorem_of_le_one`,
+  `Papers.arxiv_2507_12581.rho_1_theorem_of_one_le`,
+  `Papers.arxiv_2507_12581.rho_1_theorem_of_cond_coverage`,
+  `Papers.arxiv_2507_12581.rho_1_theorem_of_equal_coverage`,
+  `Papers.arxiv_2507_12581.rho_1_theorem`: marginal validity at $\rho = 1$ under the repaired
   small-bias condition and any of the four sufficient regime hypotheses
   (`sections/Appendix_B_theory.tex:50-67`, `sections/Theorem_rho_plus_one.tex`).
 
 ## Source correspondence
 
-* `\label{rho_1_theorem}` (`sections/Appendix_B_theory.tex:50-78`,
+* Theorem 5 / `rho_1_theorem` (`sections/Appendix_B_theory.tex:50-78`,
   `sections/Theorem_rho_plus_one.tex:1-77`): `condBias₀`, `condBias₁`, `condSdRatio`,
   `SmallBiasAt`, `rho_1_cond_validity`, `rho_1_theorem_of_le_one`, `rho_1_theorem_of_one_le`,
   `rho_1_theorem_of_cond_coverage`, `rho_1_theorem_of_equal_coverage`, `rho_1_theorem`.
@@ -68,14 +68,14 @@ section BestCaseDefs
 
 variable {Ω α : Type*} [MeasurableSpace Ω] [MeasurableSpace α]
 
-/-- Signed control-arm bias $e_0(x) = -\mu_0(x) + \hat\mu_0(x)$ from `\label{rho_1_theorem}`. -/
+/-- Signed control-arm bias $e_0(x) = -\mu_0(x) + \hat\mu_0(x)$ from Theorem 5 (`rho_1_theorem`). -/
 def condBias₀ (μ₀ μHat₀ : ℝ) : ℝ := -μ₀ + μHat₀
 
 /-- Pointwise evaluation of `condBias₀`. -/
 @[simp, grind =] theorem condBias₀_apply (μ₀ μHat₀ : ℝ) :
     condBias₀ μ₀ μHat₀ = -μ₀ + μHat₀ := by rfl
 
-/-- Signed treated-arm bias $e_1(x) = \mu_1(x) - \hat\mu_1(x)$ from `\label{rho_1_theorem}`. -/
+/-- Signed treated-arm bias $e_1(x) = \mu_1(x) - \hat\mu_1(x)$ from Theorem 5 (`rho_1_theorem`). -/
 def condBias₁ (μ₁ μHat₁ : ℝ) : ℝ := μ₁ - μHat₁
 
 /-- Pointwise evaluation of `condBias₁`. -/
@@ -103,7 +103,7 @@ theorem condSdRatio_def (P : Measure Ω) [IsFiniteMeasure P] (X : Ω → α)
       √Var[(Prod.snd : ℝ × ℝ → ℝ); condDistrib (fun ω ↦ (Y₀ ω, Y₁ ω)) X P x] /
         √Var[(Prod.fst : ℝ × ℝ → ℝ); condDistrib (fun ω ↦ (Y₀ ω, Y₁ ω)) X P x] := by rfl
 
-/-- Repaired small-bias condition at covariate `x` for `\label{rho_1_theorem}`:
+/-- Repaired small-bias condition at covariate `x` for Theorem 5 (`rho_1_theorem`):
 - if $b \le 1$: $\tau - \hat\tau \le D_{\tilde\rho}(l_0, u_1) + (1 - b)(e_0 - l_0)$,
 - if $1 \le b$: $\tau - \hat\tau \le D_{\tilde\rho}(l_0, u_1) + (1 - 1/b)(e_1 - u_1)$.
 At $b = 1$, both branches coincide as $\tau - \hat\tau \le D_{\tilde\rho}(l_0, u_1)$. -/
@@ -266,7 +266,7 @@ private lemma memLp_condDistrib_fst_snd {P : Measure Ω} [IsProbabilityMeasure P
   exact ⟨(memLp_two_iff_integrable_sq measurable_fst.aestronglyMeasurable).mpr hx0,
     (memLp_two_iff_integrable_sq measurable_snd.aestronglyMeasurable).mpr hx1⟩
 
-/-- **Theorem `\label{rho_1_theorem}` (uniform $b_x \le 1$ regime)**: when $\rho(x) = 1$,
+/-- **Theorem 5 (`rho_1_theorem`, uniform $b_x \le 1$ regime)**: when $\rho(x) = 1$,
 $b_x \le 1$, and `SmallBiasAt` hold a.e., marginal validity of $\hat\mu_0 - l_0$ at level `q`
 implies marginal validity of $CW(\tilde\rho)$ at level `q`. -/
 theorem rho_1_theorem_of_le_one {P : Measure Ω} [IsProbabilityMeasure P]
@@ -305,7 +305,7 @@ theorem rho_1_theorem_of_le_one {P : Measure Ω} [IsProbabilityMeasure P]
   rw [crossWorldCorr_apply] at hcx; rw [condSdRatio_apply] at hbx hble
   exact (cond_cwUpper_ge_arm_of_pearsonCorr_eq_one h1 h2 hcx hbx).1 hble
 
-/-- **Theorem `\label{rho_1_theorem}` (uniform $1 \le b_x$ regime)**: when $\rho(x) = 1$,
+/-- **Theorem 5 (`rho_1_theorem`, uniform $1 \le b_x$ regime)**: when $\rho(x) = 1$,
 $1 \le b_x$, and `SmallBiasAt` hold a.e., marginal validity of $\hat\mu_1 + u_1$ at level `q`
 implies marginal validity of $CW(\tilde\rho)$ at level `q`. -/
 theorem rho_1_theorem_of_one_le {P : Measure Ω} [IsProbabilityMeasure P]
@@ -344,7 +344,7 @@ theorem rho_1_theorem_of_one_le {P : Measure Ω} [IsProbabilityMeasure P]
   rw [crossWorldCorr_apply] at hcx; rw [condSdRatio_apply] at hbx hbge
   exact (cond_cwUpper_ge_arm_of_pearsonCorr_eq_one h1 h2 hcx hbx).2 hbge
 
-/-- **Theorem `\label{rho_1_theorem}` (conditional-coverage regime)**: if both arm bounds satisfy
+/-- **Theorem 5 (`rho_1_theorem`, conditional-coverage regime)**: if both arm bounds satisfy
 conditional coverage at least `q` a.e. alongside $\rho(x) = 1$ and `SmallBiasAt`, then
 $CW(\tilde\rho)$ is marginally valid at level `q` even when $b_x$ crosses `1`. -/
 theorem rho_1_theorem_of_cond_coverage {P : Measure Ω} [IsProbabilityMeasure P]
@@ -369,7 +369,7 @@ theorem rho_1_theorem_of_cond_coverage {P : Measure Ω} [IsProbabilityMeasure P]
     with x ⟨h1, h2⟩ hcx hbx ⟨hc₀, hc₁⟩
   exact rho_1_cond_validity P X Y₀ Y₁ x h1 h2 hcx hc₀ hc₁ hbx
 
-/-- **Theorem `\label{rho_1_theorem}` (equal conditional coverage regime)**: if the two arms have
+/-- **Theorem 5 (`rho_1_theorem`, equal conditional coverage regime)**: if the two arms have
 equal conditional coverage a.e. ($\phi_0(x) = \phi_1(x)$), marginal validity of the control arm
 together with $\rho(x) = 1$ and `SmallBiasAt` yields marginal validity of $CW(\tilde\rho)$ even
 when $b_x$ crosses `1`. -/
@@ -417,7 +417,7 @@ theorem rho_1_theorem_of_equal_coverage {P : Measure Ω} [IsProbabilityMeasure P
   · exact hle hb
   · exact heqx.le.trans (hge hb)
 
-/-- **Unified Theorem `\label{rho_1_theorem}` (`sections/Appendix_B_theory.tex:50-67`)**:
+/-- **Unified Theorem 5 (`rho_1_theorem`, `sections/Appendix_B_theory.tex:50-67`)**:
 when $\rho(x) = 1$, both arm bounds are marginally valid at level `9 / 10`, `SmallBiasAt` holds
 a.e., and at least one of the four compatibility regimes holds ($b_x \le 1$ a.e., $1 \le b_x$ a.e.,
 conditional coverage $\ge 9 / 10$ a.e., or equal conditional coverages $\phi_0 = \phi_1$ a.e.), the

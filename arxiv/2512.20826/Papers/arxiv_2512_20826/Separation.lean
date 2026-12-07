@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simon Foucart, "Optimal Algorithms for
-   Nonlinear Estimation with Convex Models", arXiv:2512.20826 (v3),
+   Nonlinear Estimation with Convex Models", arXiv:2512.20826 (v1),
    https://arxiv.org/abs/2512.20826.
    Original paper copyright (c) 2025 Simon Foucart (retained under CC BY 4.0), licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
@@ -149,29 +149,26 @@ theorem bddAbove_intrinsicError_iff_sub {K : Set F} {Λ : F → α} {γ : F → 
     exact abs_sub_div_two_le (hM ⟨(f', f''), hp, rfl⟩)
       (hM ⟨(f'', f'), mem_sameObsPairs_iff.mpr ⟨hf'', hf', hΛ.symm⟩, rfl⟩)
 
-/-- Scalar intrinsic-error identity: for `γ : F → ℝ`,
-`e_♭ = sup { (γ f' - γ f'') / 2 | f', f'' ∈ K, Λ f' = Λ f'' }`. -/
-theorem intrinsicError_eq_sSup_sub (K : Set F) (Λ : F → α) (γ : F → ℝ) :
+/-- Scalar intrinsic-error identity: for `γ : F → ℝ` with bounded-above intrinsic error on
+`sameObsPairs K Λ`, `e_♭ = sup { (γ f' - γ f'') / 2 | f', f'' ∈ K, Λ f' = Λ f'' }`. -/
+theorem intrinsicError_eq_sSup_sub (K : Set F) (Λ : F → α) (γ : F → ℝ)
+    (hbdd : BddAbove ((fun p : F × F ↦ dist (γ p.1) (γ p.2) / 2) '' sameObsPairs K Λ)) :
     intrinsicError K Λ γ = sSup ((fun p : F × F ↦ (γ p.1 - γ p.2) / 2) '' sameObsPairs K Λ) := by
-  by_cases hbdd : BddAbove ((fun p : F × F ↦ dist (γ p.1) (γ p.2) / 2) '' sameObsPairs K Λ)
-  · have hbdd_sub := bddAbove_intrinsicError_iff_sub.mp hbdd
-    rcases (sameObsPairs K Λ).eq_empty_or_nonempty with hemp | hne
-    · simp [intrinsicError_def, hemp]
-    · rw [intrinsicError_def]
-      refine le_antisymm (csSup_le (hne.image _) ?_) (csSup_le (hne.image _) ?_)
-      · rintro _ ⟨⟨f', f''⟩, hp, rfl⟩
-        obtain ⟨hf', hf'', hΛ⟩ := mem_sameObsPairs_iff.mp hp
-        change dist (γ f') (γ f'') / 2 ≤ _; rw [Real.dist_eq]
-        exact abs_sub_div_two_le (le_csSup hbdd_sub ⟨(f', f''), hp, rfl⟩)
-          (le_csSup hbdd_sub ⟨(f'', f'), mem_sameObsPairs_iff.mpr ⟨hf'', hf', hΛ.symm⟩, rfl⟩)
-      · rintro _ ⟨p, hp, rfl⟩
-        have hle : dist (γ p.1) (γ p.2) / 2 ≤ sSup ((fun p : F × F ↦
-            dist (γ p.1) (γ p.2) / 2) '' sameObsPairs K Λ) := le_csSup hbdd ⟨p, hp, rfl⟩
-        rw [Real.dist_eq] at hle
-        exact le_trans (by linarith [le_abs_self (γ p.1 - γ p.2)]) hle
-  · have hnbdd : ¬ BddAbove ((fun p : F × F ↦ (γ p.1 - γ p.2) / 2) '' sameObsPairs K Λ) :=
-      fun h ↦ hbdd (bddAbove_intrinsicError_iff_sub.mpr h)
-    rw [intrinsicError_def, Real.sSup_of_not_bddAbove hbdd, Real.sSup_of_not_bddAbove hnbdd]
+  have hbdd_sub := bddAbove_intrinsicError_iff_sub.mp hbdd
+  rcases (sameObsPairs K Λ).eq_empty_or_nonempty with hemp | hne
+  · simp [intrinsicError_def, hemp]
+  · rw [intrinsicError_def]
+    refine le_antisymm (csSup_le (hne.image _) ?_) (csSup_le (hne.image _) ?_)
+    · rintro _ ⟨⟨f', f''⟩, hp, rfl⟩
+      obtain ⟨hf', hf'', hΛ⟩ := mem_sameObsPairs_iff.mp hp
+      change dist (γ f') (γ f'') / 2 ≤ _; rw [Real.dist_eq]
+      exact abs_sub_div_two_le (le_csSup hbdd_sub ⟨(f', f''), hp, rfl⟩)
+        (le_csSup hbdd_sub ⟨(f'', f'), mem_sameObsPairs_iff.mpr ⟨hf'', hf', hΛ.symm⟩, rfl⟩)
+    · rintro _ ⟨p, hp, rfl⟩
+      have hle : dist (γ p.1) (γ p.2) / 2 ≤ sSup ((fun p : F × F ↦
+          dist (γ p.1) (γ p.2) / 2) '' sameObsPairs K Λ) := le_csSup hbdd ⟨p, hp, rfl⟩
+      rw [Real.dist_eq] at hle
+      exact le_trans (by linarith [le_abs_self (γ p.1 - γ p.2)]) hle
 
 /-- Unconditional Section 1 lower bound `e_♭ ≤ e(Δ)` in `EReal` for every estimation map `Δ`. -/
 theorem eIntrinsicError_le_eWorstCaseError (K : Set F) (Λ : F → α) (Γ : F → X) (Δ : α → X) :
@@ -251,30 +248,25 @@ theorem esupportFun_eq_coe_supportFun {K : Set F} (hK : K.Nonempty) {η : F → 
     (hbdd : BddAbove (η '' K)) : esupportFun K η = (supportFun K η : EReal) := by
   rw [esupportFun_def, supportFun_def]; exact iSup_mem_coe_eq_coe_sSup hK hbdd
 
-/-- If `0 ∈ K` and `η 0 = 0`, then `0 ≤ supportFun K η`. -/
+/-- If `0 ∈ K`, `η` is bounded above on `K`, and `η 0 = 0`, then `0 ≤ supportFun K η`. -/
 theorem supportFun_nonneg_of_zero_mem [Zero F] {K : Set F} (h0 : (0 : F) ∈ K) {η : F → ℝ}
-    (hη0 : η 0 = 0) : 0 ≤ supportFun K η := by
-  by_cases hbdd : BddAbove (η '' K)
-  · simpa [hη0] using apply_le_supportFun hbdd h0
-  · rw [supportFun_def, Real.sSup_of_not_bddAbove hbdd]
+    (hbdd : BddAbove (η '' K)) (hη0 : η 0 = 0) : 0 ≤ supportFun K η := by
+  simpa [hη0] using apply_le_supportFun hbdd h0
 
-/-- Positive homogeneity of `supportFun` for `t ≥ 0` on a nonempty set `K`. -/
-theorem supportFun_smul_of_nonneg {K : Set F} (hK : K.Nonempty) {η : F → ℝ} {t : ℝ}
-    (ht : 0 ≤ t) : supportFun K (fun f ↦ t * η f) = t * supportFun K η := by
+/-- Positive homogeneity of `supportFun` for `t ≥ 0` on a nonempty set `K` when `η` is bounded
+above on `K`. -/
+theorem supportFun_smul_of_nonneg {K : Set F} (hK : K.Nonempty) {η : F → ℝ}
+    (hbdd : BddAbove (η '' K)) {t : ℝ} (ht : 0 ≤ t) :
+    supportFun K (fun f ↦ t * η f) = t * supportFun K η := by
   rcases ht.eq_or_lt with rfl | ht
   · simp only [zero_mul, supportFun_def]; rw [Set.Nonempty.image_const hK 0, csSup_singleton]
-  · by_cases hbdd : BddAbove (η '' K)
-    · have hbdd_t : BddAbove ((fun f ↦ t * η f) '' K) := ⟨t * supportFun K η, by
-        rintro _ ⟨f, hf, rfl⟩; exact mul_le_mul_of_nonneg_left (apply_le_supportFun hbdd hf) ht.le⟩
-      rw [supportFun_def, supportFun_def]
-      refine le_antisymm (csSup_le (hK.image _) ?_) ?_
-      · rintro _ ⟨f, hf, rfl⟩; exact mul_le_mul_of_nonneg_left (le_csSup hbdd ⟨f, hf, rfl⟩) ht.le
-      · rw [← le_div_iff₀' ht]; refine csSup_le (hK.image _) ?_
-        rintro _ ⟨f, hf, rfl⟩; exact (le_div_iff₀' ht).mpr (le_csSup hbdd_t ⟨f, hf, rfl⟩)
-    · have hnbdd : ¬ BddAbove ((fun f ↦ t * η f) '' K) := fun ⟨M, hM⟩ ↦ hbdd ⟨M / t, by
-        rintro _ ⟨f, hf, rfl⟩; exact (le_div_iff₀ ht).mpr (by rw [mul_comm]; exact hM ⟨f, hf, rfl⟩)⟩
-      rw [supportFun_def, supportFun_def, Real.sSup_of_not_bddAbove hnbdd,
-        Real.sSup_of_not_bddAbove hbdd, mul_zero]
+  · have hbdd_t : BddAbove ((fun f ↦ t * η f) '' K) := ⟨t * supportFun K η, by
+      rintro _ ⟨f, hf, rfl⟩; exact mul_le_mul_of_nonneg_left (apply_le_supportFun hbdd hf) ht.le⟩
+    rw [supportFun_def, supportFun_def]
+    refine le_antisymm (csSup_le (hK.image _) ?_) ?_
+    · rintro _ ⟨f, hf, rfl⟩; exact mul_le_mul_of_nonneg_left (le_csSup hbdd ⟨f, hf, rfl⟩) ht.le
+    · rw [← le_div_iff₀' ht]; refine csSup_le (hK.image _) ?_
+      rintro _ ⟨f, hf, rfl⟩; exact (le_div_iff₀' ht).mpr (le_csSup hbdd_t ⟨f, hf, rfl⟩)
 
 /-- Subadditivity of `supportFun` when both summands are bounded above on a nonempty set `K`. -/
 theorem supportFun_add_le {K : Set F} (hK : K.Nonempty) {η₁ η₂ : F → ℝ}
@@ -510,6 +502,86 @@ theorem esupportFun_prod_lpBall {F : Type*} [AddCommGroup F] [Module ℝ F] {m :
         rw [EReal.eq_top_iff_forall_lt]; refine fun r ↦ not_le.mp fun hle ↦ hbdd₁ ⟨r, ?_⟩
         rintro _ ⟨f, hf, rfl⟩; exact esupportFun_le_coe_iff.mp hle f hf
       have htop_prod : esupportFun (K ×ˢ lpUnitBall m p) (fun r ↦ η₁ r.1 + η₂ r.2) = ⊤ := by
+        rw [EReal.eq_top_iff_forall_lt]; refine fun r ↦ not_le.mp fun hle ↦ hbdd₁ ⟨r, ?_⟩
+        rintro _ ⟨f, hf, rfl⟩; simpa [η₂] using esupportFun_le_coe_iff.mp hle (f, 0) ⟨hf, h0⟩
+      rw [htop_prod, htop₁, EReal.top_add_coe]
+
+/-- Support function of the `ℓ_p^m` ball of radius `ε ≥ 0` equals `ε * ‖c‖_{p'}`:
+`\sup_{e ∈ ε B_p^m} ∑ c_k e_k = ε ‖c‖_{p'}`. -/
+theorem supportFun_lpBall_radius {m : ℕ} {p q : ℝ≥0∞} [h : p.HolderConjugate q] {ε : ℝ}
+    (hε : 0 ≤ ε) (c : Fin m → ℝ) :
+    BddAbove ((fun e : Fin m → ℝ ↦ ∑ k : Fin m, c k * e k) '' lpBall m p ε) ∧
+      supportFun (lpBall m p ε) (fun e ↦ ∑ k : Fin m, c k * e k) = ε * ‖WithLp.toLp q c‖ := by
+  have : Fact (1 ≤ p) := ⟨ENNReal.HolderConjugate.one_le p q⟩
+  have : Fact (1 ≤ q) := ⟨ENNReal.HolderConjugate.one_le q p⟩
+  have hpt : ∀ e ∈ lpBall m p ε, ∑ k : Fin m, c k * e k ≤ ε * ‖WithLp.toLp q c‖ := fun e he ↦ by
+    calc ∑ k : Fin m, c k * e k
+        ≤ ‖WithLp.toLp q c‖ * ‖WithLp.toLp p e‖ := inner_le_piLp_norm_mul (h := h) c e
+      _ ≤ ‖WithLp.toLp q c‖ * ε :=
+          mul_le_mul_of_nonneg_left (mem_lpBall_iff.mp he) (norm_nonneg (WithLp.toLp q c))
+      _ = ε * ‖WithLp.toLp q c‖ := mul_comm _ _
+  have hbdd : BddAbove ((fun e : Fin m → ℝ ↦ ∑ k : Fin m, c k * e k) '' lpBall m p ε) :=
+    ⟨ε * ‖WithLp.toLp q c‖, fun _ ⟨e, he, hEq⟩ ↦ hEq ▸ hpt e he⟩
+  refine ⟨hbdd, le_antisymm ?_ ?_⟩
+  · rw [supportFun_def]
+    exact csSup_le ⟨_, 0, zero_mem_lpBall hε, rfl⟩ fun _ ⟨e, he, hEq⟩ ↦ hEq ▸ hpt e he
+  · obtain ⟨e₀, he₀, he₀_eq⟩ := exists_lpUnitBall_inner_eq_norm (p := p) (q := q) c
+    have hεe₀ : ε • e₀ ∈ lpBall m p ε := by
+      rw [mem_lpBall_iff]
+      change ‖ε • WithLp.toLp p e₀‖ ≤ ε
+      rw [norm_smul, Real.norm_of_nonneg hε]
+      exact mul_le_of_le_one_right hε (mem_lpUnitBall_iff.mp he₀)
+    have heq : ∑ k : Fin m, c k * (ε • e₀) k = ε * ‖WithLp.toLp q c‖ := by
+      calc ∑ k : Fin m, c k * (ε • e₀) k
+          = ε * ∑ k : Fin m, c k * e₀ k := by
+            simp only [Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
+            refine Finset.sum_congr rfl fun k _ ↦ by ring
+        _ = ε * ‖WithLp.toLp q c‖ := by rw [he₀_eq]
+    rw [← heq]
+    exact apply_le_supportFun hbdd hεe₀
+
+/-- Section 2.3 support-function formula for inaccurate observations on `K × ε B_p^m`:
+`\tn{∑ c_k \tilde{λ}_k}_{K × ε B_p^m} = \tn{∑ c_k λ_k}_K + ε ‖c‖_{p'}`. -/
+theorem supportFun_prod_lpBall_radius {F : Type*} [AddCommGroup F] [Module ℝ F] {m : ℕ}
+    {K : Set F} (hK : K.Nonempty) {Λ : F →ₗ[ℝ] (Fin m → ℝ)} {p q : ℝ≥0∞} [h : p.HolderConjugate q]
+    {ε : ℝ} (hε : 0 ≤ ε) (c : Fin m → ℝ)
+    (hbdd : BddAbove ((fun f ↦ ∑ k : Fin m, c k * Λ f k) '' K)) :
+    BddAbove ((fun r : F × (Fin m → ℝ) ↦
+        ∑ k : Fin m, c k * inexactObs Λ r k) '' (K ×ˢ lpBall m p ε)) ∧
+      supportFun (K ×ˢ lpBall m p ε) (fun r ↦ ∑ k : Fin m, c k * inexactObs Λ r k) =
+        supportFun K (fun f ↦ ∑ k : Fin m, c k * Λ f k) + ε * ‖WithLp.toLp q c‖ := by
+  have : Fact (1 ≤ p) := ⟨ENNReal.HolderConjugate.one_le p q⟩
+  rw [sum_mul_inexactObs_eq]
+  have hE : (lpBall m p ε).Nonempty := ⟨0, zero_mem_lpBall hε⟩
+  obtain ⟨hbdd_lp, hsup_lp⟩ := supportFun_lpBall_radius (p := p) (q := q) hε c
+  obtain ⟨hbdd_prod, hsup_prod⟩ := supportFun_prod_add hK hE hbdd hbdd_lp
+  exact ⟨hbdd_prod, hsup_prod.trans (by rw [hsup_lp])⟩
+
+/-- Extended-real Section 2.3 support-function formula for inaccurate observations on
+`K × ε B_p^m` (`ε ≥ 0`), holding without `BddAbove` assumptions on `K`. -/
+theorem esupportFun_prod_lpBall_radius {F : Type*} [AddCommGroup F] [Module ℝ F] {m : ℕ}
+    (K : Set F) (Λ : F →ₗ[ℝ] (Fin m → ℝ)) {p q : ℝ≥0∞} [h : p.HolderConjugate q]
+    {ε : ℝ} (hε : 0 ≤ ε) (c : Fin m → ℝ) :
+    esupportFun (K ×ˢ lpBall m p ε) (fun r ↦ ∑ k : Fin m, c k * inexactObs Λ r k) =
+      esupportFun K (fun f ↦ ∑ k : Fin m, c k * Λ f k) +
+        ((ε * ‖WithLp.toLp q c‖ : ℝ) : EReal) := by
+  have : Fact (1 ≤ p) := ⟨ENNReal.HolderConjugate.one_le p q⟩
+  let η₁ : F → ℝ := fun f ↦ ∑ k : Fin m, c k * Λ f k
+  let η₂ : (Fin m → ℝ) → ℝ := fun e ↦ ∑ k : Fin m, c k * e k
+  rw [sum_mul_inexactObs_eq]
+  have h0 : (0 : Fin m → ℝ) ∈ lpBall m p ε := zero_mem_lpBall hε
+  have hE : (lpBall m p ε).Nonempty := ⟨0, h0⟩
+  obtain ⟨hbdd₂, hsup₂⟩ := supportFun_lpBall_radius (p := p) (q := q) hε c
+  rcases K.eq_empty_or_nonempty with rfl | hK
+  · simp [esupportFun_def]
+  · by_cases hbdd₁ : BddAbove (η₁ '' K)
+    · obtain ⟨hbdd_prod, hsup_prod⟩ := supportFun_prod_add hK hE hbdd₁ hbdd₂
+      rw [esupportFun_eq_coe_supportFun (hK.prod hE) hbdd_prod, hsup_prod, hsup₂, EReal.coe_add,
+        esupportFun_eq_coe_supportFun hK hbdd₁]
+    · have htop₁ : esupportFun K η₁ = ⊤ := by
+        rw [EReal.eq_top_iff_forall_lt]; refine fun r ↦ not_le.mp fun hle ↦ hbdd₁ ⟨r, ?_⟩
+        rintro _ ⟨f, hf, rfl⟩; exact esupportFun_le_coe_iff.mp hle f hf
+      have htop_prod : esupportFun (K ×ˢ lpBall m p ε) (fun r ↦ η₁ r.1 + η₂ r.2) = ⊤ := by
         rw [EReal.eq_top_iff_forall_lt]; refine fun r ↦ not_le.mp fun hle ↦ hbdd₁ ⟨r, ?_⟩
         rintro _ ⟨f, hf, rfl⟩; simpa [η₂] using esupportFun_le_coe_iff.mp hle (f, 0) ⟨hf, h0⟩
       rw [htop_prod, htop₁, EReal.top_add_coe]
@@ -832,6 +904,48 @@ theorem inexactObs_lpBall_nonvacuity_witness :
     rw [esupportFun_prod_lpBall K Λ (p := p) (q := q) c,
       esupportFun_eq_coe_supportFun hK_ne hbdd_K, hsup_K, hnorm_c, ← EReal.coe_add,
       show (5 : ℝ) + 5 = 10 by norm_num]
+    rfl
+  exact ⟨hconj, hnorm_c ▸ by norm_num, hsup_ball, hsup_prod, hesup_prod⟩
+
+/-- Non-vacuity witness for arbitrary-radius (`ε = 2`) Section 2.3 `ℓ_p^m` dual-norm and
+inaccurate-observation support identities with `p = 2` and `q = 2`. -/
+theorem inexactObs_lpBall_radius_nonvacuity_witness :
+    let p : ℝ≥0∞ := 2
+    let q : ℝ≥0∞ := 2
+    let ε : ℝ := 2
+    let K : Set (Fin 2 → ℝ) := lpUnitBall 2 p
+    let Λ : (Fin 2 → ℝ) →ₗ[ℝ] (Fin 2 → ℝ) := LinearMap.id
+    let c : Fin 2 → ℝ := ![3, 4]
+    p.HolderConjugate q ∧ 0 < ‖WithLp.toLp q c‖ ∧
+      supportFun (lpBall 2 p ε) (fun e ↦ ∑ k : Fin 2, c k * e k) = 10 ∧
+      supportFun (K ×ˢ lpBall 2 p ε) (fun r ↦ ∑ k : Fin 2, c k * inexactObs Λ r k) = 15 ∧
+      esupportFun (K ×ˢ lpBall 2 p ε) (fun r ↦ ∑ k : Fin 2, c k * inexactObs Λ r k) =
+        (15 : EReal) := by
+  intro p q ε K Λ c
+  have hconj : p.HolderConjugate q := inferInstance
+  have hnorm_c : ‖WithLp.toLp q c‖ = 5 := by
+    rw [PiLp.norm_eq_of_L2]
+    have hsum : ∑ i : Fin 2, ‖WithLp.toLp q c i‖ ^ 2 = (5 : ℝ) ^ 2 := by
+      simp [c, Fin.sum_univ_two, Real.norm_eq_abs]; norm_num
+    rw [hsum, Real.sqrt_sq (by norm_num)]
+  have hε : 0 ≤ ε := by norm_num
+  have hsup_ball : supportFun (lpBall 2 p ε) (fun e ↦ ∑ k : Fin 2, c k * e k) = 10 := by
+    rw [(supportFun_lpBall_radius (p := p) (q := q) hε c).2, hnorm_c]; norm_num
+  have hK_ne : K.Nonempty := ⟨0, mem_lpUnitBall_iff.mpr (by simp)⟩
+  have hbdd_K : BddAbove ((fun f ↦ ∑ k : Fin 2, c k * Λ f k) '' K) := by
+    simpa [K, Λ] using (supportFun_lpBall (p := p) (q := q) c).1
+  have hsup_K : supportFun K (fun f ↦ ∑ k : Fin 2, c k * Λ f k) = 5 := by
+    simpa [K, Λ] using (supportFun_lpBall (p := p) (q := q) c).2.trans hnorm_c
+  have hsup_prod :
+      supportFun (K ×ˢ lpBall 2 p ε) (fun r ↦ ∑ k : Fin 2, c k * inexactObs Λ r k) = 15 := by
+    rw [(supportFun_prod_lpBall_radius hK_ne (p := p) (q := q) hε c hbdd_K).2, hsup_K, hnorm_c]
+    norm_num
+  have hesup_prod :
+      esupportFun (K ×ˢ lpBall 2 p ε) (fun r ↦ ∑ k : Fin 2, c k * inexactObs Λ r k) =
+        (15 : EReal) := by
+    rw [esupportFun_prod_lpBall_radius K Λ (p := p) (q := q) hε c,
+      esupportFun_eq_coe_supportFun hK_ne hbdd_K, hsup_K, hnorm_c, ← EReal.coe_add,
+      show (5 : ℝ) + ε * 5 = 15 by norm_num]
     rfl
   exact ⟨hconj, hnorm_c ▸ by norm_num, hsup_ball, hsup_prod, hesup_prod⟩
 

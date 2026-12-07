@@ -23,7 +23,7 @@ import Mathlib.Data.Set.Finite.Basic
 # Sequent-Based Base-Extension Semantics: Simulation Bases and Classical Completeness
 
 Completeness of `IntFormula.CLpProves` with respect to structural validity `Valid`
-(`arXiv:2505.18589v1`, Section 4): hypothetical-from-categorical reduction, subformula closures and
+(`arXiv:2505.18589v2`, Section 4): hypothetical-from-categorical reduction, subformula closures and
 atomic mappings, simulation bases `simulationBase`, `uST`, and `uHS`, proof simulation, deduction
 translation into `IntFormula.CLpCutDeriv`, and classical completeness via Gentzen cut elimination.
 

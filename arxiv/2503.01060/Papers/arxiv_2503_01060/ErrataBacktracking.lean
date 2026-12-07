@@ -174,27 +174,29 @@ private lemma ceB_step_factor_le_one (t : ℕ) : 1 - 1 / (4 : ℝ) ^ (t + 1) ≤
   have : 0 ≤ 1 / (4 : ℝ) ^ (t + 1) := by positivity
   linarith
 
-private lemma ceBProblem_grad_f (x : EuclideanSpace ℝ (Fin 2)) :
-    gradient ceBProblem.f x = WithLp.toLp 2 ![x 0, 0] := by
-  have h : HasGradientAt ceBProblem.f (WithLp.toLp 2 ![x 0, 0]) x := by
-    rw [hasGradientAt_iff_hasFDerivAt]
-    dsimp only [ceBProblem]
-    have hproj : HasFDerivAt (fun z : EuclideanSpace ℝ (Fin 2) ↦ z 0)
-        (PiLp.proj 2 (𝕜 := ℝ) (fun _ : Fin 2 ↦ ℝ) 0) x :=
-      (PiLp.proj 2 (𝕜 := ℝ) (fun _ : Fin 2 ↦ ℝ) 0).hasFDerivAt
-    have hfd := (hproj.pow 2).const_mul (1 / 2 : ℝ)
-    convert hfd using 1
-    ext v
-    simp only [InnerProductSpace.toDual_apply_apply, eucl2_inner_bt, smul_apply, PiLp.proj_apply,
-      smul_eq_mul, nsmul_eq_mul, Nat.cast_ofNat, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_fin_one]
-    ring
-  exact h.gradient
+private lemma ceBProblem_hasGradientAt_f (x : EuclideanSpace ℝ (Fin 2)) :
+    HasGradientAt ceBProblem.f (WithLp.toLp 2 ![x 0, 0]) x := by
+  rw [hasGradientAt_iff_hasFDerivAt]
+  dsimp only [ceBProblem]
+  have hproj : HasFDerivAt (fun z : EuclideanSpace ℝ (Fin 2) ↦ z 0)
+      (PiLp.proj 2 (𝕜 := ℝ) (fun _ : Fin 2 ↦ ℝ) 0) x :=
+    (PiLp.proj 2 (𝕜 := ℝ) (fun _ : Fin 2 ↦ ℝ) 0).hasFDerivAt
+  have hfd := (hproj.pow 2).const_mul (1 / 2 : ℝ)
+  convert hfd using 1
+  ext v
+  simp only [InnerProductSpace.toDual_apply_apply, eucl2_inner_bt, smul_apply, PiLp.proj_apply,
+    smul_eq_mul, nsmul_eq_mul, Nat.cast_ofNat, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one]
+  ring
 
-private lemma ceBProblem_fderiv_F (x : EuclideanSpace ℝ (Fin 2)) :
-    fderiv ℝ ceBProblem.F x =
+private lemma ceBProblem_grad_f (x : EuclideanSpace ℝ (Fin 2)) :
+    gradient ceBProblem.f x = WithLp.toLp 2 ![x 0, 0] :=
+  (ceBProblem_hasGradientAt_f x).gradient
+
+private lemma ceBProblem_hasFDerivAt_F (x : EuclideanSpace ℝ (Fin 2)) :
+    HasFDerivAt ceBProblem.F
       (ContinuousLinearMap.smulRight (PiLp.proj 2 (𝕜 := ℝ) (fun _ : Fin 2 ↦ ℝ) 1)
-        (EuclideanSpace.single (0 : Fin 1) (1 : ℝ))) := by
+        (EuclideanSpace.single (0 : Fin 1) (1 : ℝ))) x := by
   have hproj : HasFDerivAt (fun z : EuclideanSpace ℝ (Fin 2) ↦ z 1)
       (PiLp.proj 2 (𝕜 := ℝ) (fun _ : Fin 2 ↦ ℝ) 1) x :=
     (PiLp.proj 2 (𝕜 := ℝ) (fun _ : Fin 2 ↦ ℝ) 1).hasFDerivAt
@@ -202,7 +204,13 @@ private lemma ceBProblem_fderiv_F (x : EuclideanSpace ℝ (Fin 2)) :
       z 1 • EuclideanSpace.single (0 : Fin 1) (1 : ℝ) := by
     ext z i; fin_cases i; simp [ceBProblem]
   rw [hfun]
-  exact (hproj.smul_const (EuclideanSpace.single (0 : Fin 1) (1 : ℝ))).fderiv
+  exact hproj.smul_const (EuclideanSpace.single (0 : Fin 1) (1 : ℝ))
+
+private lemma ceBProblem_fderiv_F (x : EuclideanSpace ℝ (Fin 2)) :
+    fderiv ℝ ceBProblem.F x =
+      (ContinuousLinearMap.smulRight (PiLp.proj 2 (𝕜 := ℝ) (fun _ : Fin 2 ↦ ℝ) 1)
+        (EuclideanSpace.single (0 : Fin 1) (1 : ℝ))) :=
+  (ceBProblem_hasFDerivAt_F x).fderiv
 
 private lemma ceBProblem_fderiv_F_norm (x : EuclideanSpace ℝ (Fin 2)) :
     ‖fderiv ℝ ceBProblem.F x‖ ≤ 1 := by
@@ -524,6 +532,9 @@ theorem ceBProblem_satisfiesSmoothAssump :
   Lf_pos := one_pos
   Lh_pos := one_pos
   LF_pos := one_pos
+  diff_f := fun x _ ↦ (ceBProblem_hasGradientAt_f x).differentiableAt
+  diff_h := fun _ _ ↦ differentiableAt_const _
+  diff_F := fun x _ ↦ (ceBProblem_hasFDerivAt_F x).differentiableAt
   lip_grad_f := fun x _ x' _ ↦ by
     rw [ceBProblem_grad_f x, ceBProblem_grad_f x']
     have hsq : ‖WithLp.toLp 2 ![x 0, (0 : ℝ)] - WithLp.toLp 2 ![x' 0, (0 : ℝ)]‖ ^ 2 ≤
@@ -604,7 +615,7 @@ theorem counterexample_alg2_zeta1_lt_zeta2 :
       ¬ ceBProblem.IsEpsKKTPoint (1 / 2) (ceBX t (k + 1)) (ceBY t (k + 1)) := by
   intro t k hk heps
   rw [ConstrainedOptProblem.isEpsKKTPoint_iff] at heps
-  obtain ⟨_, _, lamStar, _, hinf, _, _, _⟩ := heps
+  obtain ⟨_, _, _, _, _, lamStar, _, hinf, _, _, _⟩ := heps
   have hsubg : VariationalAnalysis.innerLimitingSubdiff ceBProblem.g (ceBX t (k + 1)) = {0} := by
     have hzero : ceBProblem.g = fun _ : EuclideanSpace ℝ (Fin 2) ↦ ((0 : ℝ) : EReal) := rfl
     rw [VariationalAnalysis.innerLimitingSubdiff_def, hzero,

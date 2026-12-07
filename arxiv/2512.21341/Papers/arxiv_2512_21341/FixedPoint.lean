@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abdelhamid Moussaoui, "Novel Perturbed
    b-Metric and Perturbed Extended b-Metric Spaces with Banach-Type Fixed Point Theorem",
-   arXiv:2512.21341v2, https://arxiv.org/abs/2512.21341v2. Original paper copyright (c) 2025 the
+   arXiv:2512.21341v1, https://arxiv.org/abs/2512.21341v1. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Tactic
 
 This module formalizes the main fixed-point theorem of Abdelhamid Moussaoui, *Novel Perturbed
 b-Metric and Perturbed Extended b-Metric Spaces with Banach-Type Fixed Point Theorem*
-(`arXiv:2512.21341v2`), its specialization to extended $b$-metric spaces, a joint non-vacuity
+(`arXiv:2512.21341v1`), its specialization to extended $b$-metric spaces, a joint non-vacuity
 witness on a non-constant-control perturbed extended $b$-metric space, and a concrete
 counterexample demonstrating the necessity of the perturbed continuity hypothesis:
 

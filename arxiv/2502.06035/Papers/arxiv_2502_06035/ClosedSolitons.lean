@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yun Yang, "Geometric flows and
-   space-periodic solitons on the light-cone", arXiv:2502.06035,
+   space-periodic solitons on the light-cone", arXiv:2502.06035v1,
    https://arxiv.org/abs/2502.06035, DOI: https://doi.org/10.1016/j.jde.2026.114666. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -40,15 +40,15 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Classification and Existence of Closed Solitons on the Light-Cone
 
-This module formalizes Remark 4.5 (every closed soliton on `LC*` has a strictly time-like Killing
-axis `μ > 0`) and Theorem 1.3 (`\begin{thm}` at `cfc250204.tex:316-323`, complete classification of
+This module formalizes Remark 4.7 (every closed soliton on `LC*` has a strictly time-like Killing
+axis `μ > 0`) and Theorem 1.3 (`cfc250204.tex:316-323`, complete classification of
 closed solitons into planar ellipses and non-planar closed solitons `x_{p,q}` with coprime `(p, q)`
 satisfying `√(2 / 3) < p / q < 1`, together with converse existence for every such pair `(p, q)`),
 under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.arxiv_2502_06035.closed_soliton_axis_timelike`: Remark 4.5 (non-closure of solitons
+* `Papers.arxiv_2502_06035.closed_soliton_axis_timelike`: Remark 4.7 (non-closure of solitons
   with `μ ≤ 0`; every closed soliton on `LC*` has strictly time-like Killing axis `μ > 0`).
 * `Papers.arxiv_2502_06035.closed_soliton_classification`: classification of every closed
   light-cone soliton into either a planar ellipse (`k_g ≡ c < 0`, `r(s) ∈ P(v, 1)` with `v`
@@ -60,8 +60,8 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `cfc250204.tex` (`arXiv:2502.06035`): Section 1 (closed soliton
-  classification theorem at lines 316–323) and Section 4.1 (Remark 4.5).
+* `cfc250204.tex` (`arXiv:2502.06035v1`): Section 1 (closed soliton
+  classification theorem at lines 316–323) and Section 4.1 (Remark 4.7).
 -/
 
 public section
@@ -195,7 +195,7 @@ private lemma timelikeRotMatrix_two_pi_mul_nat (n : ℕ) :
     exact sq_eq_zero_iff.mp (by linarith only [h])
   ext i j; fin_cases i <;> fin_cases j <;> simp [timelikeRotMatrix_def, hcos, hsin]
 
-/-! ### 1. Remark 4.5: non-closure of solitons with `μ ≤ 0` -/
+/-! ### 1. Remark 4.7: non-closure of solitons with `μ ≤ 0` -/
 
 /-- A closed light-cone soliton with constant curvature `k_g ≡ c` has `c < 0`, lies in a
 time-like pseudo-plane (hence is a planar ellipse), and its Killing axis `v` is strictly
@@ -557,7 +557,7 @@ private lemma not_periodic_spacelike_soliton {lam μ : ℝ} {r T Y : ℝ → Fin
     simp only [vec3_one] at h1; rw [show -(T₀ / 2) = -T₀ / 2 by ring] at h1; linarith only [h1, h2]
   exact spacelike_spinor_absurd hμ hroots hLC₂ hCross₂ hAxis₂ hr₂_01 hr₂_half1
 
-/-- Remark 4.5: every closed soliton on `LC*` (planar or non-planar) has a strictly time-like
+/-- Remark 4.7: every closed soliton on `LC*` (planar or non-planar) has a strictly time-like
 Killing axis `⟨v, v⟩_L < 0` (so `μ = -⟨v, v⟩_L > 0`); equivalently, no closed soliton on `LC*`
 can have `μ ≤ 0` (space-like or light-like rotation axis). -/
 theorem closed_soliton_axis_timelike {L : ℝ} {r T Y : ℝ → Fin 3 → ℝ} {kg ψ θ : ℝ → ℝ}

@@ -66,36 +66,47 @@ optional intermediate-time isomorphisms (`first`) at stage $1$.
 
 Source: `Short.tex` (`arXiv:2512.21379v1`).
 
-- Section 2.1, lines 169–201 & `\label{first}` (line 190): `ThreeStageSpace`, `MeasureSpaceIso`,
+- Section 2.1, lines 169–201 & Eq. (1) (`Short.tex:190`): `ThreeStageSpace`, `MeasureSpaceIso`,
   `IndividualTrial`, `IntermediateIso`, `PopulationStudy.popMeasure`.
-- Section 2.2, lines 202–216 & `\label{stochdef}` (line 215): `IndividualTrial.treat`,
+- Section 2.2, lines 202–216 & Eq. (2) (`Short.tex:215`): `IndividualTrial.treat`,
   `IndividualTrial.outcome`, `IndividualTrial.potFalse`, `IndividualTrial.potTrue`,
   `IntermediateIso.intvTreatFalse`, `IntermediateIso.intvTreatTrue`.
-- Section 2.3, lines 217–225, `\label{ints}` (line 219), `\label{nats}` (line 219), line 221:
+- Section 2.3, lines 217–225, Eq. (3) (`Short.tex:219`), Eq. (4) (`Short.tex:219`), line 221:
   `IndividualTrial.propensity`, `IndividualTrial.intvPrognosis`,
   `IndividualTrial.intvPrognosis_false_eq_probReal`,
   `IndividualTrial.intvPrognosis_true_eq_probReal`, `IndividualTrial.natCondPrognosis`,
   `IndividualTrial.natCondPrognosis_eq_integral_natCondMeasure`,
   `IndividualTrial.intermediatePrognosis`,
   `IndividualTrial.setAverage_intermediatePrognosis_eq_natCondPrognosis`.
-- Section 2.5, lines 231–264, `\label{0consdef}` (line 232), `\label{0conspar}` (line 236),
-  `\label{back1}` (line 249), `\label{longconf}` (line 253), `\label{back2}` (line 258),
-  `\label{0back3}` (line 260): `IndividualTrial.IsConsistent`,
+- Section 2.5, lines 231–264, Eq. (5) (`Short.tex:232`), Eq. (6) (`Short.tex:236`), Eq. (7)
+  (`Short.tex:249`), Eq. (8) (`Short.tex:252–255`), Eq. (9) (`Short.tex:258`), Eq. (10)
+  (`Short.tex:260`): `IndividualTrial.IsConsistent`,
   `IndividualTrial.isConsistent_iff_prognosis_eq`, `IndividualTrial.IsVersionUnconfounded`,
+  `IntermediateIso.IsInterventionalVersionUnconfounded`,
   `PopulationStudy.IsBackgroundUnconfounded`, `PopulationStudy.IsVersionUnconfounded`,
   `PopulationStudy.IsObservedUnconfounded`, `PopulationStudy.IsInterventionalUnconfounded`,
   `PopulationStudy.isObservedUnconfounded_iff_isInterventionalUnconfounded`.
-- Section 2.6, lines 279–292, `\label{taucausal}` (line 283), `\label{psinoncausal}` (line 288):
+- Section 2.6, lines 279–292, Eq. (11) (`Short.tex:283`), Eq. (12) (`Short.tex:288`):
   `PopulationStudy.causalEstimand`, `PopulationStudy.nonCausalEstimand`,
   `PopulationStudy.nonCausalEstimand_eq_causalEstimand_of_consistent`.
 
 ## Formalization Notes
 
-None in Section 2 (under standard positivity $0 < \pi_i < 1$ so conditional laws given $X_i = x$ are
-genuine probability measures).
+- `Short.tex:221, 251–264` (Eq. (8)): the source writes
+  $\forall i \in I,\, (R_{i|0}, R_{i|1}) \perp X_i$,
+  where $R_{i|x} := E(Y_i \mid \mathcal{F}_{i,1}) \mid (X_i = x)$ are conditional random variables
+  supported on the disjoint events $\{X_i = 0\}$ and $\{X_i = 1\}$, so the joint pair
+  $(R_{i|0}, R_{i|1})$ is ill-typed on $\Omega_i$. The ambient-space reading
+  $E(Y_i \mid \mathcal{F}_{i,1}) \perp X_i$ (`IndividualTrial.IsVersionUnconfounded`) is well-typed
+  without Eq. (1), but under $0 < \pi_i < 1$ it forces $r_{i|1} = r_{i|0}$ and $\psi = 0$
+  (`natCondPrognosis_true_eq_false_of_isVersionUnconfounded`,
+  `nonCausalEstimand_eq_zero_of_isVersionUnconfounded`). Under Eq. (1) (`IntermediateIso`), the
+  non-collapsing interventional repair `IntermediateIso.IsInterventionalVersionUnconfounded`
+  ($E(Y_{i,x} \mid \mathcal{F}_{i,x,1}) \perp X_i$ on $\Omega_{i,x}$) eliminates version-effect bias
+  while allowing $\tau = \psi \neq 0$ (witnessed in `Applications.lean`).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory
 open scoped ENNReal
@@ -103,7 +114,7 @@ open scoped ENNReal
 namespace Papers.arxiv_2512_21379
 
 /-- Binary indicator mapping `false ↦ 0` and `true ↦ 1` into `ℝ`. -/
-def boolToReal (b : Bool) : ℝ :=
+@[expose] def boolToReal (b : Bool) : ℝ :=
   if b then 1 else 0
 
 theorem boolToReal_def (b : Bool) : boolToReal b = if b then 1 else 0 := rfl
@@ -136,14 +147,14 @@ structure MeasureSpaceIso {Ω Ω' : Type*} (m : MeasurableSpace Ω) (μ : @Measu
 namespace MeasureSpaceIso
 
 /-- Reflexive isomorphism of $(\Omega, \mathcal{F}, \mu)$ with itself. -/
-def refl {Ω : Type*} (m : MeasurableSpace Ω) (μ : @Measure Ω m) :
+@[expose] def refl {Ω : Type*} (m : MeasurableSpace Ω) (μ : @Measure Ω m) :
     MeasureSpaceIso m μ m μ :=
   let _ : MeasurableSpace Ω := m
   { toMeasurableEquiv := MeasurableEquiv.refl Ω
     measurePreserving := MeasurePreserving.id μ }
 
 /-- Symmetric inverse of a measure-space isomorphism. -/
-def symm {Ω Ω' : Type*} {m : MeasurableSpace Ω} {μ : @Measure Ω m}
+@[expose] def symm {Ω Ω' : Type*} {m : MeasurableSpace Ω} {μ : @Measure Ω m}
     {m' : MeasurableSpace Ω'} {μ' : @Measure Ω' m'} (e : MeasureSpaceIso m μ m' μ') :
     MeasureSpaceIso m' μ' m μ :=
   let _ : MeasurableSpace Ω := m
@@ -152,7 +163,7 @@ def symm {Ω Ω' : Type*} {m : MeasurableSpace Ω} {μ : @Measure Ω m}
     measurePreserving := e.measurePreserving.symm e.toMeasurableEquiv }
 
 /-- Composition of two measure-space isomorphisms. -/
-def trans {Ω₁ Ω₂ Ω₃ : Type*} {m₁ : MeasurableSpace Ω₁} {μ₁ : @Measure Ω₁ m₁}
+@[expose] def trans {Ω₁ Ω₂ Ω₃ : Type*} {m₁ : MeasurableSpace Ω₁} {μ₁ : @Measure Ω₁ m₁}
     {m₂ : MeasurableSpace Ω₂} {μ₂ : @Measure Ω₂ m₂}
     {m₃ : MeasurableSpace Ω₃} {μ₃ : @Measure Ω₃ m₃}
     (e₁ : MeasureSpaceIso m₁ μ₁ m₂ μ₂) (e₂ : MeasureSpaceIso m₂ μ₂ m₃ μ₃) :
@@ -196,10 +207,10 @@ namespace ThreeStageSpace
 variable {Ω : Type*} (S : ThreeStageSpace Ω)
 
 /-- Outset background sub-$\sigma$-algebra $\mathcal{F}_0 := \mathbb{F}(0)$. -/
-@[instance_reducible] def m₀ : MeasurableSpace Ω := S.filtration 0
+@[expose, instance_reducible] def m₀ : MeasurableSpace Ω := S.filtration 0
 
 /-- Treatment-determination sub-$\sigma$-algebra $\mathcal{F}_1 := \mathbb{F}(1)$. -/
-@[instance_reducible] def m₁ : MeasurableSpace Ω := S.filtration 1
+@[expose, instance_reducible] def m₁ : MeasurableSpace Ω := S.filtration 1
 
 theorem m₀_def : S.m₀ = S.filtration 0 := rfl
 
@@ -227,7 +238,7 @@ noncomputable def trim₁ : @Measure Ω S.m₁ :=
 
 /-- Constructor building a `ThreeStageSpace` directly from nested $\sigma$-algebras
 `m₀ ≤ m₁ ≤ m₂` and a probability measure on `m₂`. -/
-def ofNested {Ω : Type*} (m₀ m₁ m₂ : MeasurableSpace Ω) (hm₀₁ : m₀ ≤ m₁) (hm₁₂ : m₁ ≤ m₂)
+@[expose] def ofNested {Ω : Type*} (m₀ m₁ m₂ : MeasurableSpace Ω) (hm₀₁ : m₀ ≤ m₁) (hm₁₂ : m₁ ≤ m₂)
     (prob : @Measure Ω m₂) (isProb : @IsProbabilityMeasure Ω m₂ prob) : ThreeStageSpace Ω where
   m₂ := m₂
   filtration :=
@@ -349,13 +360,13 @@ theorem intvTreatFalse_def :
     h.intvTreatFalse =
       (let _ : MeasurableSpace Ω := T.nat.m₁
        let _ : MeasurableSpace Ω₀ := T.intvFalse.m₁
-       T.treat ∘ h.isoFalse.toMeasurableEquiv.symm) := rfl
+       T.treat ∘ h.isoFalse.toMeasurableEquiv.symm) := by rfl
 
 theorem intvTreatTrue_def :
     h.intvTreatTrue =
       (let _ : MeasurableSpace Ω := T.nat.m₁
        let _ : MeasurableSpace Ω₁ := T.intvTrue.m₁
-       T.treat ∘ h.isoTrue.toMeasurableEquiv.symm) := rfl
+       T.treat ∘ h.isoTrue.toMeasurableEquiv.symm) := by rfl
 
 /-- Under (`first`), the transported treatment on $\Omega_{i,0}$ is $\mathcal{F}_{i,0,1}$-measurable
 (Section 2.2, line 205). -/
@@ -425,6 +436,27 @@ theorem prob_intvTreatTrue_eq (x : Bool) :
     ← trim_measurableSet_eq T.nat.hm₁₂ hs_nat]
   exact hiso
 
+/-- Non-collapsing interventional stage-`1` version unconfounding under Eq. (1) (`Short.tex:190`,
+repairing the ill-typed Eq. (8) at `Short.tex:254`): on each interventional space $\Omega_{i,x}$,
+$E(Y_{i,x} \mid \mathcal{F}_{i,x,1})$ is independent of the transported treatment $X_i$. Unlike
+`IndividualTrial.IsVersionUnconfounded`, this allows $\psi \neq 0$ and $\tau \neq 0$. -/
+def IsInterventionalVersionUnconfounded : Prop :=
+  (let _ : MeasurableSpace Ω₀ := T.intvFalse.m₂
+   IndepFun (condExp T.intvFalse.m₁ T.intvFalse.prob (boolToReal ∘ T.potFalse))
+     h.intvTreatFalse T.intvFalse.prob) ∧
+  (let _ : MeasurableSpace Ω₁ := T.intvTrue.m₂
+   IndepFun (condExp T.intvTrue.m₁ T.intvTrue.prob (boolToReal ∘ T.potTrue))
+     h.intvTreatTrue T.intvTrue.prob)
+
+theorem isInterventionalVersionUnconfounded_def :
+    h.IsInterventionalVersionUnconfounded ↔
+      (let _ : MeasurableSpace Ω₀ := T.intvFalse.m₂
+       IndepFun (condExp T.intvFalse.m₁ T.intvFalse.prob (boolToReal ∘ T.potFalse))
+         h.intvTreatFalse T.intvFalse.prob) ∧
+      (let _ : MeasurableSpace Ω₁ := T.intvTrue.m₂
+       IndepFun (condExp T.intvTrue.m₁ T.intvTrue.prob (boolToReal ∘ T.potTrue))
+         h.intvTreatTrue T.intvTrue.prob) := Iff.rfl
+
 end IntermediateIso
 
 namespace IndividualTrial
@@ -445,7 +477,7 @@ theorem measurable_treat : @Measurable Ω Bool T.nat.m₂ inferInstance T.treat 
 def treatEvent (x : Bool) : Set Ω :=
   {ω | T.treat ω = x}
 
-theorem treatEvent_def (x : Bool) : T.treatEvent x = {ω | T.treat ω = x} := rfl
+theorem treatEvent_def (x : Bool) : T.treatEvent x = {ω | T.treat ω = x} := by rfl
 
 @[simp]
 theorem mem_treatEvent (x : Bool) (ω : Ω) : ω ∈ T.treatEvent x ↔ T.treat ω = x := Iff.rfl
@@ -464,7 +496,7 @@ noncomputable def propensity : ℝ :=
 
 theorem propensity_def :
     T.propensity =
-      (let _ : MeasurableSpace Ω := T.nat.m₂; T.nat.prob.real (T.treatEvent true)) := rfl
+      (let _ : MeasurableSpace Ω := T.nat.m₂; T.nat.prob.real (T.treatEvent true)) := by rfl
 
 /-- Real probability $P_i(X_i = x)$ of treatment arm $x \in \{0, 1\}$. -/
 noncomputable def treatArmProb (x : Bool) : ℝ :=
@@ -474,10 +506,10 @@ noncomputable def treatArmProb (x : Bool) : ℝ :=
 
 theorem treatArmProb_def (x : Bool) :
     T.treatArmProb x =
-      (let _ : MeasurableSpace Ω := T.nat.m₂; T.nat.prob.real (T.treatEvent x)) := rfl
+      (let _ : MeasurableSpace Ω := T.nat.m₂; T.nat.prob.real (T.treatEvent x)) := by rfl
 
 @[simp]
-theorem treatArmProb_true : T.treatArmProb true = T.propensity := rfl
+theorem treatArmProb_true : T.treatArmProb true = T.propensity := by rfl
 
 /-- Complement probability $P_i(X_i = 0) = 1 - \pi_i$. -/
 @[simp]
@@ -524,7 +556,7 @@ noncomputable def natCondMeasure (x : Bool) : @Measure Ω T.nat.m₂ :=
 theorem natCondMeasure_def (x : Bool) :
     T.natCondMeasure x =
       (let _ : MeasurableSpace Ω := T.nat.m₂
-       ProbabilityTheory.cond T.nat.prob (T.treatEvent x)) := rfl
+       ProbabilityTheory.cond T.nat.prob (T.treatEvent x)) := by rfl
 
 private theorem real_outcome_integrable {α : Type*} (m : MeasurableSpace α) (μ : @Measure α m)
     [_hfin : @IsFiniteMeasure α m μ] {f : α → Bool} (hf : @Measurable α Bool m inferInstance f) :
@@ -565,7 +597,7 @@ theorem intvPrognosis_def (x : Bool) :
           ∫ ω₀, boolToReal (T.potFalse ω₀) ∂T.intvFalse.prob
       | true =>
           let _ : MeasurableSpace Ω₁ := T.intvTrue.m₂
-          ∫ ω₁, boolToReal (T.potTrue ω₁) ∂T.intvTrue.prob := rfl
+          ∫ ω₁, boolToReal (T.potTrue ω₁) ∂T.intvTrue.prob := by rfl
 
 @[simp]
 theorem intvPrognosis_false_eq_probReal :
@@ -615,7 +647,7 @@ noncomputable def natCondPrognosis (x : Bool) : ℝ :=
 theorem natCondPrognosis_def (x : Bool) :
     T.natCondPrognosis x =
       (let _ : MeasurableSpace Ω := T.nat.m₂
-       ⨍ ω in T.treatEvent x, boolToReal (T.outcome ω) ∂T.nat.prob) := rfl
+       ⨍ ω in T.treatEvent x, boolToReal (T.outcome ω) ∂T.nat.prob) := by rfl
 
 /-- `natCondPrognosis` equals the Bochner expectation of $Y_i$ under $P_i(\cdot \mid X_i = x)$. -/
 theorem natCondPrognosis_eq_integral_natCondMeasure (x : Bool) :
@@ -657,7 +689,7 @@ noncomputable def intermediatePrognosis : Ω → ℝ :=
 theorem intermediatePrognosis_def :
     T.intermediatePrognosis =
       (let _ : MeasurableSpace Ω := T.nat.m₂
-       condExp T.nat.m₁ T.nat.prob (boolToReal ∘ T.outcome)) := rfl
+       condExp T.nat.m₁ T.nat.prob (boolToReal ∘ T.outcome)) := by rfl
 
 /-- $R_{i|x}$'s ambient version $E(Y_i \mid \mathcal{F}_{i,1})$ is $\mathcal{F}_{i,1}$-measurable
 (Section 2.3, line 221). -/
@@ -772,9 +804,13 @@ theorem isConsistent_iff_prognosis_eq (hpos : 0 < T.propensity) (hlt : T.propens
     · exact (T.isArmConsistent_false_iff hlt).mpr (h false)
     · exact (T.isArmConsistent_true_iff hpos).mpr (h true)
 
-/-- Individual version unconfounding (`longconf`, eq. (8), line 253): independence of the
+/-- Ambient-space individual version unconfounding (`Short.tex:254`, Eq. (8)): independence of the
 $\mathcal{F}_{i,1}$-conditional prognosis random variable $E(Y_i \mid \mathcal{F}_{i,1})$ and $X_i$
-on $(\Omega_i, \mathcal{F}_{i,2}, P_i)$. -/
+on $(\Omega_i, \mathcal{F}_{i,2}, P_i)$. Because `Short.tex:254` writes $(R_{i|0}, R_{i|1}) \perp
+X_i$ using conditional laws on disjoint events $\{X_i = 0\}$ and $\{X_i = 1\}$, this ambient-space
+formalization replaces $(R_{i|0}, R_{i|1})$ with $E(Y_i \mid \mathcal{F}_{i,1})$ and forces
+$r_{i|1} = r_{i|0}$; see `IntermediateIso.IsInterventionalVersionUnconfounded` for the
+non-collapsing interventional formulation under Eq. (1). -/
 def IsVersionUnconfounded : Prop :=
   let _ : MeasurableSpace Ω := T.nat.m₂
   IndepFun T.intermediatePrognosis T.treat T.nat.prob
@@ -782,11 +818,11 @@ def IsVersionUnconfounded : Prop :=
 theorem isVersionUnconfounded_def :
     T.IsVersionUnconfounded =
       (let _ : MeasurableSpace Ω := T.nat.m₂
-       IndepFun T.intermediatePrognosis T.treat T.nat.prob) := rfl
+       IndepFun T.intermediatePrognosis T.treat T.nat.prob) := by rfl
 
-/-- Under individual version unconfounding (`longconf`) and probabilistic assignment
-$0 < \pi_i < 1$, both natural conditional prognosis probabilities equal the unconditional natural
-prognosis $E(Y_i)$, hence $r_{i|1} = r_{i|0}$. -/
+/-- Under ambient-space individual version unconfounding (`IsVersionUnconfounded`) and
+probabilistic assignment $0 < \pi_i < 1$, both natural conditional prognosis probabilities equal
+the unconditional natural prognosis $E(Y_i)$, hence $r_{i|1} = r_{i|0}$. -/
 theorem natCondPrognosis_true_eq_false_of_isVersionUnconfounded
     (hunc : T.IsVersionUnconfounded) (hpos : 0 < T.propensity) (hlt : T.propensity < 1) :
     T.natCondPrognosis true = T.natCondPrognosis false := by
@@ -835,7 +871,7 @@ individuals with a given attribute (Section 2.1, line 200). -/
 noncomputable def popMeasure (N : ℕ) : Measure (Fin N) :=
   (N : ℝ≥0∞)⁻¹ • Measure.count
 
-theorem popMeasure_def (N : ℕ) : popMeasure N = (N : ℝ≥0∞)⁻¹ • Measure.count := rfl
+theorem popMeasure_def (N : ℕ) : popMeasure N = (N : ℝ≥0∞)⁻¹ • Measure.count := by rfl
 
 instance instIsProbabilityMeasurePopMeasure : IsProbabilityMeasure (popMeasure N) := by
   constructor
@@ -890,20 +926,21 @@ noncomputable def dotIntvPrognosis (i : Fin N) : ℝ × ℝ :=
   ((P.unit i).intvPrognosis false, (P.unit i).intvPrognosis true)
 
 /-- Population consistency (`0consdef` across all $i \in I$, line 232). -/
-def IsConsistent : Prop :=
+@[expose] def IsConsistent : Prop :=
   ∀ i : Fin N, (P.unit i).IsConsistent
 
 /-- Probabilistic treatment assignment $\forall i \in I,\, 0 < \pi_i < 1$ (line 264). -/
-def HasProbabilisticAssignment : Prop :=
+@[expose] def HasProbabilisticAssignment : Prop :=
   ∀ i : Fin N, 0 < (P.unit i).propensity ∧ (P.unit i).propensity < 1
 
 /-- Background unconfounding $(\dot r_0, \dot r_1) \perp_I \dot\pi$ (`back1`, eq. (7), line 249). -/
 def IsBackgroundUnconfounded : Prop :=
   IndepFun P.dotNatPrognosis P.dotPropensity (popMeasure N)
 
-/-- Population version unconfounding $\forall i \in I,\, R_{i|\cdot} \perp X_i$
-(`longconf`, eq. (8), line 253). -/
-def IsVersionUnconfounded : Prop :=
+/-- Ambient-space population version unconfounding (`Short.tex:254`, Eq. (8)): every unit
+satisfies `IndividualTrial.IsVersionUnconfounded` ($E(Y_i \mid \mathcal{F}_{i,1}) \perp X_i$),
+which forces $\psi = 0$ under `HasProbabilisticAssignment`. -/
+@[expose] def IsVersionUnconfounded : Prop :=
   ∀ i : Fin N, (P.unit i).IsVersionUnconfounded
 
 /-- Observed-treatment natural prognosis unconfounding $(\dot r_0, \dot r_1) \perp_I \dot x$
@@ -934,7 +971,7 @@ noncomputable def obsJointProb (bx by_ : Bool) : ℝ :=
 
 theorem obsJointProb_def (bx by_ : Bool) :
     P.obsJointProb bx by_ =
-      (popMeasure N).real {i : Fin N | P.obsTreat i = bx ∧ P.obsOutcome i = by_} := rfl
+      (popMeasure N).real {i : Fin N | P.obsTreat i = bx ∧ P.obsOutcome i = by_} := by rfl
 
 /-- Observed empirical treatment prevalence $\mathrm{Pr}(x = 1)$ over $I$. -/
 noncomputable def obsTreatProb : ℝ :=
@@ -1017,7 +1054,8 @@ noncomputable def causalEstimand : ℝ :=
 
 theorem causalEstimand_def :
     P.causalEstimand =
-      (∑ i : Fin N, ((P.unit i).intvPrognosis true - (P.unit i).intvPrognosis false)) / N := rfl
+      (∑ i : Fin N, ((P.unit i).intvPrognosis true - (P.unit i).intvPrognosis false)) / N := by
+  rfl
 
 /-- Integral representation of $\tau$ against `popMeasure N`. -/
 theorem causalEstimand_eq_integral :
@@ -1032,7 +1070,8 @@ noncomputable def nonCausalEstimand : ℝ :=
 
 theorem nonCausalEstimand_def :
     P.nonCausalEstimand =
-      (∑ i : Fin N, ((P.unit i).natCondPrognosis true - (P.unit i).natCondPrognosis false)) / N :=
+      (∑ i : Fin N, ((P.unit i).natCondPrognosis true - (P.unit i).natCondPrognosis false)) /
+        N := by
   rfl
 
 /-- Integral representation of $\psi$ against `popMeasure N`. -/
@@ -1051,7 +1090,9 @@ theorem nonCausalEstimand_eq_causalEstimand_of_consistent
   have hi := ((P.unit i).isConsistent_iff_prognosis_eq (hprob i).1 (hprob i).2).mp (hcons i)
   rw [hi true, hi false]
 
-/-- Under population version unconfounding (`longconf`) and probabilistic assignment, $\psi = 0$. -/
+/-- Under ambient-space population version unconfounding (`PopulationStudy.IsVersionUnconfounded`)
+and probabilistic assignment, $\psi = 0$ (illustrating why the ambient reading of `Short.tex:254`
+collapses non-null effects). -/
 theorem nonCausalEstimand_eq_zero_of_isVersionUnconfounded
     (hver : P.IsVersionUnconfounded) (hprob : P.HasProbabilisticAssignment) :
     P.nonCausalEstimand = 0 := by

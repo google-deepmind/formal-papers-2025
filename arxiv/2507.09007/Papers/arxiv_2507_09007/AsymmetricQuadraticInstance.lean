@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryan Martin, "Possibilistic inferential
-   models: a review", arXiv:2507.09007, https://arxiv.org/abs/2507.09007, DOI:
-   https://doi.org/10.1080/01621459.2025.2606127. Original paper copyright (c) 2025 the
+   models: a review", arXiv:2507.09007 (v2), https://arxiv.org/abs/2507.09007, DOI:
+   https://doi.org/10.1080/01621459.2025.2606127. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,25 +22,24 @@ Concrete instantiation of the `C^{1,1}` asymmetric-quadratic location family
 `{P_θ : θ ∈ ℝ^1}` with piecewise-quadratic negative log-density `asymQuadPotential a b (z - θ_0)`
 (`0 < a < b`), proving that it satisfies `IsRegularIIDModel` while strictly failing
 `HasTwiceDiffLikelihood` at every parameter point `θ₀`
-(`imreview.tex`, `arXiv:2507.09007`, `\label{SSS:efficiency}`,
-`\label{thm:bvm}`).
+(`imreview.tex`, `arXiv:2507.09007v2`, Section 3.3.2, Theorem 3).
 
 ## Main declarations
 
-- `Papers.«arxiv-2507.09007».asymQuadPotential`,
-  `Papers.«arxiv-2507.09007».asymQuadNormConst`,
-  `Papers.«arxiv-2507.09007».asymQuadDensity`,
-  `Papers.«arxiv-2507.09007».asymQuadMeasure`,
-  `Papers.«arxiv-2507.09007».asymQuadScore`,
-  `Papers.«arxiv-2507.09007».asymQuadFisherVal`,
-  `Papers.«arxiv-2507.09007».asymQuadFisherInfo`
-- `Papers.«arxiv-2507.09007».isRegularIIDModel_asymQuad`
-- `Papers.«arxiv-2507.09007».not_hasTwiceDiffLikelihood_asymQuad`
+- `Papers.arxiv_2507_09007.asymQuadPotential`,
+  `Papers.arxiv_2507_09007.asymQuadNormConst`,
+  `Papers.arxiv_2507_09007.asymQuadDensity`,
+  `Papers.arxiv_2507_09007.asymQuadMeasure`,
+  `Papers.arxiv_2507_09007.asymQuadScore`,
+  `Papers.arxiv_2507_09007.asymQuadFisherVal`,
+  `Papers.arxiv_2507_09007.asymQuadFisherInfo`
+- `Papers.arxiv_2507_09007.isRegularIIDModel_asymQuad`
+- `Papers.arxiv_2507_09007.not_hasTwiceDiffLikelihood_asymQuad`
 
 ## Source correspondence
 
-Corresponds to `imreview.tex` (`arXiv:2507.09007`):
-- `\label{SSS:efficiency}`, `\label{thm:bvm}` (`imreview.tex:513-537`): non-Gaussian `C^{1,1}`
+Corresponds to `imreview.tex` (`arXiv:2507.09007v2`):
+- Section 3.3.2, Theorem 3 (`imreview.tex:509-532`): non-Gaussian `C^{1,1}`
   location family satisfying the first-order regularity conditions (`IsRegularIIDModel`) without
   a second derivative of the log-likelihood (`¬ HasTwiceDiffLikelihood`).
 -/

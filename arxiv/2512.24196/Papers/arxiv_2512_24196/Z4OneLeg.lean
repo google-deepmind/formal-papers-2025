@@ -18,7 +18,7 @@ public import Papers.arxiv_2512_24196.StaircaseTransfer
 # 1-Leg DT $\mathbb{Z}_4$-Vertex on Staircases (Lemma 4.34)
 
 Formalization of Lemma 4.34 (`\label{Z4-1-leg}`, lines 2780–2873) of Yijie Lin, *"On the 1-leg
-Donaldson-Thomas $\mathbb{Z}_2\times\mathbb{Z}_2$-vertex"* (`arXiv:2512.24196v1`), proved under
+Donaldson-Thomas $\mathbb{Z}_2\times\mathbb{Z}_2$-vertex"* (`arXiv:2512.24196v2`), proved under
 standard Lean axioms:
 
 - Closed-form evaluation of the $1$-leg $\mathbb{Z}_4$-vertex

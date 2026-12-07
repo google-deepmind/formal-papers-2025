@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alejandro González Nevado, "Order
-   Structures around Evolution Algebras", arXiv:2505.01444, https://arxiv.org/abs/2505.01444.
+   Structures around Evolution Algebras", arXiv:2505.01444v1, https://arxiv.org/abs/2505.01444.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -13,9 +13,9 @@ module
 public import Papers.arxiv_2505_01444.EvolutionIdealLattices
 public import Papers.arxiv_2505_01444.NondegeneracyAndSystems
 public import PaperLib.Algebra.EvolutionAlgebra.Structure
-public import PaperLib.Algebra.EvolutionAlgebra.Automorphism
 public import Mathlib.Algebra.CharP.Defs
 
+import PaperLib.Algebra.EvolutionAlgebra.Automorphism
 import Mathlib.LinearAlgebra.Basis.VectorSpace
 import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
@@ -28,19 +28,19 @@ import Mathlib.Tactic.Ring
 # Socles, Idempotent-Generated Ideal Classes, and Triangular Evolution Algebras
 
 This module formalizes the first part of Section 4.2 (`main.tex` lines 930–982) of Alejandro
-González Nevado's *Order Structures around Evolution Algebras* (`arXiv:2505.01444`) under
+González Nevado's *Order Structures around Evolution Algebras* (`arXiv:2505.01444v1`) under
 standard Lean axioms: ideal and evolution socles, relative socles, the Warning 62 counterexample,
 a positive answer to Question 63 for finite-dimensional evolution algebras, idempotent-generated
 ideal classes, and the triangular block evolution algebra examples.
 
 ## Main declarations
 
-- **Socles, evolution socles, and Question `\ref{63}`**:
+- **Socles, evolution socles, and Question 63**:
   `IsMinimalEvolutionIdeal`, `socle`, `evSocle`, `relSocle`, `relEvSocle`, `relSocle_le_socle`,
   `relEvSocle_le_evSocle`, `socle_le_evSocle_of_forall_isEvolutionIdeal`,
   `exists_isMinimalEvolutionIdeal_le_of_isEvolutionAlgebra`,
   `socle_le_evSocle_of_isEvolutionAlgebra`.
-- **Warning `\ref{62}` counterexample**: `socleCounterAlg`, `scE`, `socleCounterIdealI`,
+- **Warning 62 counterexample**: `socleCounterAlg`, `scE`, `socleCounterIdealI`,
   `socleCounterIdealG`, `isMinimalIdeal_socleCounterIdealI`,
   `isMinimalEvolutionIdeal_socleCounterIdealG`, `not_socle_le_evSocle_witness`.
 - **Idempotent-generated ideal classes and triangular evolution algebras**:
@@ -52,12 +52,12 @@ ideal classes, and the triangular block evolution algebra examples.
 
 ## Source correspondence
 
-`main.tex`, Section 4.2 (lines 930–982): Def `\ref{61}` &
+`main.tex`, Section 4.2 (lines 930–982): Def 61 &
 L934 (`IsMinimalEvolutionIdeal`, `socle`, `evSocle`, `relSocle`, `relEvSocle`); Warning
-`\ref{62}` & Question `\ref{63}` L936–950 (`not_socle_le_evSocle_witness`,
-`socle_le_evSocle_of_isEvolutionAlgebra`); Defs L954–966 & L968
+62 & Question 63 L936–950 (`not_socle_le_evSocle_witness`,
+`socle_le_evSocle_of_isEvolutionAlgebra`); Defs 64–67 L954–968
 (`HasMinEvIdGenByIdemp`, `HasEvIdGenByIdemp`, `HasMinAndEvIdGenByIdemp`, `HasMinIdGenByIdemp`);
-Ex L972–980 (`TriIdx`, `triCyclicMatrix`, `triTelescopicMatrix`, `triDiagOneMatrix`).
+Ex 68 L972–980 (`TriIdx`, `triCyclicMatrix`, `triTelescopicMatrix`, `triDiagOneMatrix`).
 
 ## Formalization notes
 
@@ -68,7 +68,7 @@ Ex L972–980 (`TriIdx`, `triCyclicMatrix`, `triTelescopicMatrix`, `triDiagOneMa
   has diagonal constantly `1` (`triDiagOne_minimal_evolution_ideal`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_01444
 
@@ -88,9 +88,9 @@ def IsMinimalEvolutionIdeal (I : Submodule K A) : Prop :=
 theorem isMinimalEvolutionIdeal_def (I : Submodule K A) :
     IsMinimalEvolutionIdeal K I =
       (I ≠ ⊥ ∧ IsEvolutionIdeal K I ∧
-        ∀ J : Submodule K A, IsEvolutionIdeal K J → J ≠ ⊥ → J ≤ I → J = I) := rfl
+        ∀ J : Submodule K A, IsEvolutionIdeal K J → J ≠ ⊥ → J ≤ I → J = I) := by rfl
 
-@[simp, grind =] theorem isMinimalEvolutionIdeal_iff (I : Submodule K A) :
+@[grind =] theorem isMinimalEvolutionIdeal_iff (I : Submodule K A) :
     IsMinimalEvolutionIdeal K I ↔
       I ≠ ⊥ ∧ IsEvolutionIdeal K I ∧
         ∀ J : Submodule K A, IsEvolutionIdeal K J → J ≠ ⊥ → J ≤ I → J = I := Iff.rfl
@@ -116,15 +116,15 @@ def relEvSocle (I : Submodule K A) : Submodule K A :=
     (_ : IsMinimalEvolutionIdeal K E ∧
       ∃ M : TwoSidedIdeal K A, M ∈ minEvid K (I : Set A) ∧ E ≤ M.1), E
 
-theorem socle_def : socle K A = ⨆ (I : Submodule K A) (_ : IsMinimalIdeal K I), I := rfl
+theorem socle_def : socle K A = ⨆ (I : Submodule K A) (_ : IsMinimalIdeal K I), I := by rfl
 theorem evSocle_def :
-    evSocle K A = ⨆ (E : Submodule K A) (_ : IsMinimalEvolutionIdeal K E), E := rfl
+    evSocle K A = ⨆ (E : Submodule K A) (_ : IsMinimalEvolutionIdeal K E), E := by rfl
 theorem relSocle_def (E : Submodule K A) :
-    relSocle K E = ⨆ (I : Submodule K A) (_ : IsMinimalIdeal K I ∧ I ≤ E), I := rfl
+    relSocle K E = ⨆ (I : Submodule K A) (_ : IsMinimalIdeal K I ∧ I ≤ E), I := by rfl
 theorem relEvSocle_def (I : Submodule K A) :
     relEvSocle K I = ⨆ (E : Submodule K A)
       (_ : IsMinimalEvolutionIdeal K E ∧
-        ∃ M : TwoSidedIdeal K A, M ∈ minEvid K (I : Set A) ∧ E ≤ M.1), E := rfl
+        ∃ M : TwoSidedIdeal K A, M ∈ minEvid K (I : Set A) ∧ E ≤ M.1), E := by rfl
 
 variable {K}
 
@@ -148,7 +148,7 @@ theorem relEvSocle_le_evSocle (I : Submodule K A) : relEvSocle K I ≤ evSocle K
 theorem isTwoSidedIdealSubmodule_socle :
     NonAssocAlgebra.IsTwoSidedIdealSubmodule K (socle K A) :=
   isTwoSidedIdealSubmodule_iSup fun _ ↦
-    isTwoSidedIdealSubmodule_iSup fun hI ↦ hI.2.1
+    isTwoSidedIdealSubmodule_iSup fun hI ↦ (isMinimalIdeal_iff K _).mp hI |>.2.1
 
 theorem isTwoSidedIdealSubmodule_evSocle :
     NonAssocAlgebra.IsTwoSidedIdealSubmodule K (evSocle K A) :=
@@ -157,8 +157,9 @@ theorem isTwoSidedIdealSubmodule_evSocle :
 
 theorem isMinimalEvolutionIdeal_of_isMinimalIdeal_of_isEvolutionIdeal {I : Submodule K A}
     (hmin : IsMinimalIdeal K I) (hev : IsEvolutionIdeal K I) :
-    IsMinimalEvolutionIdeal K I :=
-  ⟨hmin.1, hev, fun J hJ hJne hJI ↦ hmin.2.2 J hJ.toIsTwoSidedIdealSubmodule hJne hJI⟩
+    IsMinimalEvolutionIdeal K I := by
+  rw [isMinimalIdeal_iff] at hmin
+  exact ⟨hmin.1, hev, fun J hJ hJne hJI ↦ hmin.2.2 J hJ.toIsTwoSidedIdealSubmodule hJne hJI⟩
 
 /-- If every minimal ideal of `A` is an evolution ideal, then `socle K A ≤ evSocle K A`. -/
 theorem socle_le_evSocle_of_forall_isEvolutionIdeal
@@ -189,6 +190,7 @@ omit [FiniteDimensional K A] in
 private lemma isEvolutionIdeal_span_singleton_of_le_ann {I : Submodule K A}
     (hI : IsMinimalIdeal K I) (hann : I ≤ NonAssocAlgebra.annihilator K A) :
     IsEvolutionIdeal K I := by
+  rw [isMinimalIdeal_iff] at hI
   have hex : ∃ x ∈ I, x ≠ 0 := by
     by_contra hall; push Not at hall
     exact hI.1 (le_bot_iff.mp fun x hx ↦ (Submodule.mem_bot K).mpr (hall x hx))
@@ -203,7 +205,7 @@ private lemma isEvolutionIdeal_span_singleton_of_le_ann {I : Submodule K A}
   have hJne : J ≠ ⊥ := fun hbot ↦
     hx0 ((Submodule.mem_bot K).mp (hbot ▸ Submodule.subset_span (Set.mem_singleton x)))
   have hJI : J = I := hI.2.2 J hJ hJne hJ_le
-  rw [← hJI]
+  rw [← hJI, isEvolutionIdeal_def]
   refine ⟨hJ, ?_⟩
   let x' : idealToSubalgebra hJ := ⟨x, Submodule.subset_span (Set.mem_singleton x)⟩
   have hx'0 : x' ≠ 0 := fun h ↦ hx0 (congrArg Subtype.val h)
@@ -215,8 +217,9 @@ private lemma isEvolutionIdeal_span_singleton_of_le_ann {I : Submodule K A}
     change (⟨r • x, hy⟩ : idealToSubalgebra hJ) ∈ _
     rw [show (⟨r • x, hy⟩ : idealToSubalgebra hJ) = r • x' from Subtype.ext rfl]
     exact Submodule.smul_mem _ r (Submodule.subset_span ⟨0, rfl⟩)
-  exact EvolutionAlgebra.IsEvolutionAlgebra.of_basis (Module.Basis.mk hli hsp) fun i j hij ↦
-    absurd (Subsingleton.elim i j) hij
+  exact (isEvolutionSubalgebra_iff K _).mpr <|
+    EvolutionAlgebra.IsEvolutionAlgebra.of_basis (Module.Basis.mk hli hsp) fun i j hij ↦
+      absurd (Subsingleton.elim i j) hij
 
 omit [FiniteDimensional K A] in
 private lemma exists_section_of_piN {I W : Submodule K A} (piN piZ : A →ₗ[K] A)
@@ -251,14 +254,15 @@ theorem exists_isMinimalEvolutionIdeal_le_of_isEvolutionAlgebra
     (hA : EvolutionAlgebra.IsEvolutionAlgebra K A) {I : Submodule K A} (hI : IsMinimalIdeal K I) :
     ∃ E : Submodule K A, IsMinimalEvolutionIdeal K E ∧ I ≤ E := by
   classical
+  have hI' := (isMinimalIdeal_iff K I).mp hI
   by_cases hann : I ≤ NonAssocAlgebra.annihilator K A
   · exact ⟨I, isMinimalEvolutionIdeal_of_isMinimalIdeal_of_isEvolutionIdeal hI
       (isEvolutionIdeal_span_singleton_of_le_ann hI hann), le_rfl⟩
   · have hI_inf_ann : I ⊓ NonAssocAlgebra.annihilator K A = ⊥ := by
       by_contra hne
-      have hsub := hI.2.2 (I ⊓ NonAssocAlgebra.annihilator K A)
-        ⟨fun a x hx ↦ ⟨hI.2.1.1 a x hx.1, isTwoSidedIdealSubmodule_annihilator.1 a x hx.2⟩,
-         fun x hx a ↦ ⟨hI.2.1.2 x hx.1 a, isTwoSidedIdealSubmodule_annihilator.2 x hx.2 a⟩⟩
+      have hsub := hI'.2.2 (I ⊓ NonAssocAlgebra.annihilator K A)
+        ⟨fun a x hx ↦ ⟨hI'.2.1.1 a x hx.1, isTwoSidedIdealSubmodule_annihilator.1 a x hx.2⟩,
+         fun x hx a ↦ ⟨hI'.2.1.2 x hx.1 a, isTwoSidedIdealSubmodule_annihilator.2 x hx.2 a⟩⟩
         hne inf_le_left
       exact hann (hsub ▸ inf_le_right)
     rcases hA with ⟨s, b, hb⟩
@@ -351,7 +355,7 @@ theorem exists_isMinimalEvolutionIdeal_le_of_isEvolutionAlgebra
       obtain ⟨_, x, hxI, hxi⟩ := i.2
       have hbi_sq : b i.1 * b i.1 ∈ I := by
         have hmul : b.repr x i.1 • (b i.1 * b i.1) ∈ I :=
-          hb.mul_basis_eq_smul_mul_self x i.1 ▸ hI.2.1.2 x hxI (b i.1)
+          hb.mul_basis_eq_smul_mul_self x i.1 ▸ hI'.2.1.2 x hxI (b i.1)
         simpa [inv_smul_smul₀ hxi] using I.smul_mem (b.repr x i.1)⁻¹ hmul
       have hwa : wFun i * a = b.repr a i.1 • (b i.1 * b i.1) := by
         calc wFun i * a = b i.1 * a + L _ * a := add_mul _ _ a
@@ -396,6 +400,7 @@ theorem exists_isMinimalEvolutionIdeal_le_of_isEvolutionAlgebra
         (b.linearIndependent.comp _ Subtype.val_injective) _ hsum_b
       rw [hsum]; exact Finset.sum_eq_zero fun i _ ↦ by rw [hcoeffs i, zero_smul]
     have hE₀_ev : IsEvolutionIdeal K E₀ := by
+      rw [isEvolutionIdeal_def]
       refine ⟨hE₀_ideal, ?_⟩
       let bw : S_N → idealToSubalgebra hE₀_ideal := fun i ↦
         ⟨wFun i, Submodule.subset_span ⟨i, rfl⟩⟩
@@ -410,6 +415,7 @@ theorem exists_isMinimalEvolutionIdeal_le_of_isEvolutionAlgebra
           (Submodule.zero_mem _)
           (fun u v hu hv ihu ihv ↦ Submodule.add_mem _ ihu ihv)
           (fun r u hu ihu ↦ Submodule.smul_mem _ r ihu) hmem
+      rw [isEvolutionSubalgebra_iff]
       refine EvolutionAlgebra.IsEvolutionAlgebra.of_basis (Module.Basis.mk hli' hsp')
         fun i j hij ↦ Subtype.ext <| ?_
       rw [Module.Basis.mk_apply, Module.Basis.mk_apply]
@@ -424,9 +430,11 @@ theorem exists_isMinimalEvolutionIdeal_le_of_isEvolutionAlgebra
               (NonAssocAlgebra.mem_annihilator_iff.mp (hL_ann _) (L _)).1]
             simp
     let E₀_id : TwoSidedIdeal K A := ⟨E₀, hE₀_ideal, Set.empty_subset _⟩
-    have hE₀_evido : E₀_id ∈ evido K (I : Set A) := ⟨hE₀_ev, hIE₀⟩
+    have hE₀_evido : E₀_id ∈ evido K (I : Set A) :=
+      mem_evido_iff.mpr ⟨mem_evlattid_iff.mpr hE₀_ev, hIE₀⟩
     obtain ⟨E, hE_min, hEE₀⟩ := minEvid_nonempty_of_mem_evido hE₀_evido
-    have hE_ne : E.1 ≠ ⊥ := fun hbot ↦ hI.1 <| le_bot_iff.mp <| by
+    rw [mem_minEvid_iff, mem_evido_iff, mem_evlattid_iff] at hE_min
+    have hE_ne : E.1 ≠ ⊥ := fun hbot ↦ hI'.1 <| le_bot_iff.mp <| by
       intro x hx; exact hbot ▸ hE_min.1.2 hx
     refine ⟨E.1, ⟨hE_ne, hE_min.1.1, fun G hG hGne hGE ↦ ?_⟩, hE_min.1.2⟩
     have hGI_ne : G ⊓ I ≠ ⊥ := by
@@ -439,13 +447,14 @@ theorem exists_isMinimalEvolutionIdeal_le_of_isEvolutionAlgebra
           exact ⟨hxy0, hb.comm y x ▸ hxy0⟩
       exact hGne (le_bot_iff.mp <| hE₀_inf_ann ▸ le_inf (hGE.trans hEE₀) hG_ann)
     have hIG : I ≤ G := by
-      have hsub := hI.2.2 (G ⊓ I)
-        ⟨fun a x hx ↦ ⟨hG.toIsTwoSidedIdealSubmodule.1 a x hx.1, hI.2.1.1 a x hx.2⟩,
-         fun x hx a ↦ ⟨hG.toIsTwoSidedIdealSubmodule.2 x hx.1 a, hI.2.1.2 x hx.2 a⟩⟩
+      have hsub := hI'.2.2 (G ⊓ I)
+        ⟨fun a x hx ↦ ⟨hG.toIsTwoSidedIdealSubmodule.1 a x hx.1, hI'.2.1.1 a x hx.2⟩,
+         fun x hx a ↦ ⟨hG.toIsTwoSidedIdealSubmodule.2 x hx.1 a, hI'.2.1.2 x hx.2 a⟩⟩
         hGI_ne inf_le_right
       exact hsub ▸ inf_le_left
     let G_id : TwoSidedIdeal K A := ⟨G, hG.toIsTwoSidedIdealSubmodule, Set.empty_subset _⟩
-    exact congrArg Subtype.val (hE_min.2 G_id ⟨hG, hIG⟩ hGE)
+    exact congrArg Subtype.val
+      (hE_min.2 G_id (mem_evido_iff.mpr ⟨mem_evlattid_iff.mpr hG, hIG⟩) hGE)
 
 /-- Over any field `K`, every finite-dimensional evolution algebra `A` satisfies
 `socle K A ≤ evSocle K A`. -/
@@ -461,7 +470,7 @@ section SocleCounterexamples
 
 /-- 3D commutative associative non-evolution `ℚ`-algebra `ℚ[i] × ℚ` (`K₂ ⊕ ℚ g`) refuting
 `socle ≤ evSocle` in general commutative algebras. -/
-def socleCounterAlg : Type := Fin 3 → ℚ
+@[expose] def socleCounterAlg : Type := Fin 3 → ℚ
 
 instance : AddCommGroup socleCounterAlg := inferInstanceAs (AddCommGroup (Fin 3 → ℚ))
 instance : Module ℚ socleCounterAlg := inferInstanceAs (Module ℚ (Fin 3 → ℚ))
@@ -578,6 +587,7 @@ private lemma mem_socleCounterIdealG_iff {x : socleCounterAlg} :
   fin_cases i <;> simp [socleCounterAlg_smul, h0, h1]
 
 theorem isMinimalIdeal_socleCounterIdealI : IsMinimalIdeal ℚ socleCounterIdealI := by
+  rw [isMinimalIdeal_iff]
   refine ⟨fun hbot ↦ ?_, ⟨fun a x hx ↦ ?_, fun x hx a ↦ ?_⟩, fun J hJ hJne hJI ↦ ?_⟩
   · have hmem : scE 0 ∈ socleCounterIdealI := Submodule.subset_span (Set.mem_insert _ _)
     rw [hbot, Submodule.mem_bot] at hmem
@@ -634,6 +644,7 @@ theorem isMinimalIdeal_socleCounterIdealG : IsMinimalIdeal ℚ socleCounterIdeal
     have h2 := congrFun hmem 2
     change scE 2 2 = (0 : socleCounterAlg) 2 at h2
     simp [socleCounterAlg_zero] at h2
+  rw [isMinimalIdeal_iff]
   refine ⟨hG_ne, isTwoSidedIdealSubmodule_socleCounterIdealG, fun J _ hJne hJG ↦
     le_antisymm hJG ?_⟩
   have hex : ∃ x ∈ J, x ≠ 0 := by
@@ -655,7 +666,9 @@ theorem isMinimalEvolutionIdeal_socleCounterIdealG :
     IsMinimalEvolutionIdeal ℚ socleCounterIdealG := by
   let hG_id := isTwoSidedIdealSubmodule_socleCounterIdealG
   refine isMinimalEvolutionIdeal_of_isMinimalIdeal_of_isEvolutionIdeal
-    isMinimalIdeal_socleCounterIdealG ⟨hG_id, ?_⟩
+    isMinimalIdeal_socleCounterIdealG ?_
+  rw [isEvolutionIdeal_def]
+  refine ⟨hG_id, ?_⟩
   let u : idealToSubalgebra hG_id := ⟨scE 2, Submodule.subset_span (Set.mem_singleton _)⟩
   have hu0 : u ≠ 0 := fun h ↦ by
     have h2 := congrFun (congrArg Subtype.val h) 2; simp [u, socleCounterAlg_zero] at h2
@@ -667,14 +680,16 @@ theorem isMinimalEvolutionIdeal_socleCounterIdealG :
     change (⟨r • scE 2, hx⟩ : idealToSubalgebra hG_id) ∈ _
     rw [show (⟨r • scE 2, hx⟩ : idealToSubalgebra hG_id) = r • u from Subtype.ext rfl]
     exact Submodule.smul_mem _ r (Submodule.subset_span ⟨0, rfl⟩)
-  exact EvolutionAlgebra.IsEvolutionAlgebra.of_basis (Module.Basis.mk hli hsp) fun i j hij ↦
-    absurd (Subsingleton.elim i j) hij
+  exact (isEvolutionSubalgebra_iff ℚ _).mpr <|
+    EvolutionAlgebra.IsEvolutionAlgebra.of_basis (Module.Basis.mk hli hsp) fun i j hij ↦
+      absurd (Subsingleton.elim i j) hij
 
 private lemma isEvolutionIdeal_le_G_socleCounterAlg {E : Submodule ℚ socleCounterAlg}
     (hE : IsEvolutionIdeal ℚ E) : E ≤ socleCounterIdealG := by
   intro x hx
   rw [mem_socleCounterIdealG_iff]
   by_contra hnz
+  have hI_min := (isMinimalIdeal_iff ℚ socleCounterIdealI).mp isMinimalIdeal_socleCounterIdealI
   have hI_le : socleCounterIdealI ≤ E := by
     have hJI_ne : E ⊓ socleCounterIdealI ≠ ⊥ := fun hbot ↦ hnz <| by
       have hmul : scE 0 * x ∈ E ⊓ socleCounterIdealI :=
@@ -688,14 +703,13 @@ private lemma isEvolutionIdeal_le_G_socleCounterAlg {E : Submodule ℚ socleCoun
       simp only [scE_apply, Fin.isValue, ↓reduceIte, one_mul, Fin.reduceEq, zero_mul, sub_zero,
         add_zero] at hc0 hc1
       exact ⟨hc0, hc1⟩
-    have hsub := isMinimalIdeal_socleCounterIdealI.2.2 (E ⊓ socleCounterIdealI)
-      ⟨fun a y hy ↦ ⟨hE.toIsTwoSidedIdealSubmodule.1 a y hy.1,
-          isMinimalIdeal_socleCounterIdealI.2.1.1 a y hy.2⟩,
-       fun y hy a ↦ ⟨hE.toIsTwoSidedIdealSubmodule.2 y hy.1 a,
-          isMinimalIdeal_socleCounterIdealI.2.1.2 y hy.2 a⟩⟩
+    have hsub := hI_min.2.2 (E ⊓ socleCounterIdealI)
+      ⟨fun a y hy ↦ ⟨hE.toIsTwoSidedIdealSubmodule.1 a y hy.1, hI_min.2.1.1 a y hy.2⟩,
+       fun y hy a ↦ ⟨hE.toIsTwoSidedIdealSubmodule.2 y hy.1 a, hI_min.2.1.2 y hy.2 a⟩⟩
       hJI_ne inf_le_right
     exact hsub ▸ inf_le_left
-  rcases hE.isEvolutionSubalgebra with ⟨s, b, hb⟩
+  have hE_ev := (isEvolutionSubalgebra_iff ℚ _).mp hE.isEvolutionSubalgebra
+  rcases hE_ev with ⟨s, b, hb⟩
   have he0_mem : scE 0 ∈ idealToSubalgebra hE.toIsTwoSidedIdealSubmodule :=
     hI_le (Submodule.subset_span (Set.mem_insert _ _))
   have he1_mem : scE 1 ∈ idealToSubalgebra hE.toIsTwoSidedIdealSubmodule :=
@@ -808,6 +822,7 @@ theorem not_socle_le_evSocle_witness :
     have hm : scE 0 ∈ socleCounterIdealG := hle Submodule.mem_top
     have h0 := (mem_socleCounterIdealG_iff.mp hm).1
     simp at h0
+  rw [isCommutativeAlg_def]
   refine ⟨fun a b ↦ mul_comm a b, fun hEv ↦ ?_, hsoc, hevsoc, hnot⟩
   have htop : (⊤ : Submodule ℚ socleCounterAlg) ≤ socleCounterIdealG :=
     isEvolutionIdeal_le_G_socleCounterAlg (isEvolutionIdeal_top_iff.mpr hEv)
@@ -846,39 +861,39 @@ def HasMinIdGenByIdemp : Prop :=
 theorem hasMinEvIdGenByIdemp_def :
     HasMinEvIdGenByIdemp K A =
       (∀ I : Submodule K A, IsMinimalEvolutionIdeal K I →
-        ∃ e ∈ I, e * e = e ∧ tidSpan K {e} = I) := rfl
+        ∃ e ∈ I, e * e = e ∧ tidSpan K {e} = I) := by rfl
 
 theorem hasEvIdGenByIdemp_def :
     HasEvIdGenByIdemp K A =
       (∀ I : Submodule K A, IsEvolutionIdeal K I →
-        ∃ e ∈ I, e * e = e ∧ tidSpan K {e} = I) := rfl
+        ∃ e ∈ I, e * e = e ∧ tidSpan K {e} = I) := by rfl
 
 theorem hasMinAndEvIdGenByIdemp_def :
     HasMinAndEvIdGenByIdemp K A =
       (∀ I : Submodule K A, IsMinimalIdeal K I → IsEvolutionIdeal K I →
-        ∃ e ∈ I, e * e = e ∧ tidSpan K {e} = I) := rfl
+        ∃ e ∈ I, e * e = e ∧ tidSpan K {e} = I) := by rfl
 
 theorem hasMinIdGenByIdemp_def :
     HasMinIdGenByIdemp K A =
       (∀ I : Submodule K A, IsMinimalIdeal K I →
-        ∃ e ∈ I, e * e = e ∧ tidSpan K {e} = I) := rfl
+        ∃ e ∈ I, e * e = e ∧ tidSpan K {e} = I) := by rfl
 
-@[simp, grind =] theorem hasMinEvIdGenByIdemp_iff :
+@[grind =] theorem hasMinEvIdGenByIdemp_iff :
     HasMinEvIdGenByIdemp K A ↔
       ∀ I : Submodule K A, IsMinimalEvolutionIdeal K I →
         ∃ e ∈ I, e * e = e ∧ tidSpan K {e} = I := Iff.rfl
 
-@[simp, grind =] theorem hasEvIdGenByIdemp_iff :
+@[grind =] theorem hasEvIdGenByIdemp_iff :
     HasEvIdGenByIdemp K A ↔
       ∀ I : Submodule K A, IsEvolutionIdeal K I →
         ∃ e ∈ I, e * e = e ∧ tidSpan K {e} = I := Iff.rfl
 
-@[simp, grind =] theorem hasMinAndEvIdGenByIdemp_iff :
+@[grind =] theorem hasMinAndEvIdGenByIdemp_iff :
     HasMinAndEvIdGenByIdemp K A ↔
       ∀ I : Submodule K A, IsMinimalIdeal K I → IsEvolutionIdeal K I →
         ∃ e ∈ I, e * e = e ∧ tidSpan K {e} = I := Iff.rfl
 
-@[simp, grind =] theorem hasMinIdGenByIdemp_iff :
+@[grind =] theorem hasMinIdGenByIdemp_iff :
     HasMinIdGenByIdemp K A ↔
       ∀ I : Submodule K A, IsMinimalIdeal K I →
         ∃ e ∈ I, e * e = e ∧ tidSpan K {e} = I := Iff.rfl
@@ -999,6 +1014,7 @@ theorem triBlockIdeal_isEvolutionIdeal {n : ℕ} {K : Type*} [Field K]
           rw [hqm, zero_mul]
         · rw [hx q hq, zero_mul, mul_zero]
     exact ⟨fun u x hx ↦ mul_comm u x ▸ hr x hx u, hr⟩
+  rw [isEvolutionIdeal_def]
   refine ⟨hid, ?_⟩
   let bf : Fin (i.val + 1) → idealToSubalgebra hid := fun j ↦
     ⟨EvolutionAlgebra.stdBasis (triBlockMatrix a) ⟨i, j⟩, Submodule.subset_span ⟨j, rfl⟩⟩
@@ -1016,6 +1032,7 @@ theorem triBlockIdeal_isEvolutionIdeal {n : ℕ} {K : Type*} [Field K]
       (Submodule.zero_mem _)
       (fun u v hu hv ihu ihv ↦ Submodule.add_mem _ ihu ihv)
       (fun r u hu ihu ↦ Submodule.smul_mem _ r ihu) hx'
+  rw [isEvolutionSubalgebra_iff]
   refine EvolutionAlgebra.IsEvolutionAlgebra.of_basis (Module.Basis.mk hli hsp)
     fun j k hjk ↦ Subtype.ext ?_
   rw [Module.Basis.mk_apply, Module.Basis.mk_apply]
@@ -1120,6 +1137,7 @@ theorem triCyclic_minimal_evolution_ideal {n : ℕ} {K : Type*} [Field K] (i : F
     · dsimp only [ω]; rw [triBlockMatrix_apply_ne a (Ne.symm hp),
         ite_eq_right (fun h ↦ hp (congrArg Sigma.fst h))]
   have hmin : IsMinimalIdeal K (triBlockIdeal a i) := by
+    rw [isMinimalIdeal_iff]
     refine ⟨triBlockIdeal_ne_bot a i,
       (triBlockIdeal_isEvolutionIdeal a i).toIsTwoSidedIdealSubmodule,
       fun J hJ hJne hJI ↦ le_antisymm hJI ?_⟩
@@ -1202,6 +1220,7 @@ private lemma triTwoStep_isMinimalIdeal {n : ℕ} {K : Type*} [Field K]
       · dsimp only [ω]; rw [triBlockMatrix_apply_ne a (Ne.symm hp),
           ite_eq_right (fun h ↦ hp (congrArg Sigma.fst h)),
           ite_eq_right (fun h ↦ hp (congrArg Sigma.fst h))]; simp
+  rw [isMinimalIdeal_iff]
   refine ⟨triBlockIdeal_ne_bot a i,
     (triBlockIdeal_isEvolutionIdeal a i).toIsTwoSidedIdealSubmodule,
     fun J hJ hJne hJI ↦ le_antisymm hJI ?_⟩
@@ -1447,9 +1466,9 @@ theorem triDiagOne_minimal_evolution_ideal {n : ℕ} {K : Type*} [Field K]
   exact ⟨hmin, isMinimalEvolutionIdeal_of_isMinimalIdeal_of_isEvolutionIdeal hmin
     (triBlockIdeal_isEvolutionIdeal a i), finrank_triBlockIdeal a i, hdiag⟩
 
-/-- Erratum witness for Example L972 part 3 (`main.tex` line 979): in `triDiagOneMatrix n K`, the
-odd `1`-dimensional (`0`-indexed `0`) block satisfies `e_{11}² = 2 e_{11}`, so its diagonal entry
-is `2 ≠ 1` when `ringChar K = 0 ∨ 2 < ringChar K`. -/
+/-- Discrepancy witness for Example 68 part 3 (`main.tex` line 979): in `triDiagOneMatrix n K`,
+the odd `1`-dimensional (`0`-indexed `0`) block satisfies `e_{11}² = 2 e_{11}`, so its diagonal
+entry is `2 ≠ 1` when `ringChar K = 0 ∨ 2 < ringChar K`. -/
 theorem triDiagOneMatrix_zero_diag_eq_two {n : ℕ} (hn : 0 < n) {K : Type*} [Field K]
     (hchar : ringChar K = 0 ∨ 2 < ringChar K) :
     Odd ((⟨0, hn⟩ : Fin n).val + 1) ∧

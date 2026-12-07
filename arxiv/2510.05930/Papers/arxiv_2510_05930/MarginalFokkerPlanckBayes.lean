@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jacob Bamberger, Iolo Jones, Dennis Duncan,
    Michael M. Bronstein, Pierre Vandergheynst, Adam Gosztolai, "Carré du champ flow matching:
-   better quality-generalisation tradeoff in generative models", arXiv:2510.05930 (v1),
+   better quality-generalisation tradeoff in generative models", arXiv:2510.05930 (v2),
    https://arxiv.org/abs/2510.05930. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ This module establishes pointwise strict positivity of `marginalDensity`, exact 
 identities for `marginalDrift` and `marginalDiffusion`, identification of `marginalPath` and
 Bayes conditional expectations `\mathbb{E}_\nu[X_1 \mid X_t]` and
 `\mathbb{E}_\nu[\dot{\Sigma}_t(X_1) \mid X_t]` (`\ref{eq:diffusion}`, Section 3.1 L266 and
-Appendix D L875–884 of `arXiv:2510.05930v1`), and integrability lemmas for domination bounds and
+Appendix D L875–884 of `arXiv:2510.05930v2`), and integrability lemmas for domination bounds and
 empirical Dirac mixtures, under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations

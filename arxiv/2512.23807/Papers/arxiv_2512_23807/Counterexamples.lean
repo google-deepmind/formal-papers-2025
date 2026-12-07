@@ -3,7 +3,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Marco Zank, "A note on the space-time
 variational formulation for the wave equation with source term in $L^2(Q)$", arXiv:2512.23807
-(arXiv:2512.23807v1), https://arxiv.org/abs/2512.23807. Original paper copyright (c) 2026 Marco
+(arXiv:2512.23807v2), https://arxiv.org/abs/2512.23807. Original paper copyright (c) 2026 Marco
 Zank, licensed under Creative Commons Attribution 4.0 International (CC BY 4.0,
 https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -23,7 +23,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 /-!
 # Counterexample: $H^1_{0;0,}(Q;\square) \not\subset H^2(0, T; L^2(\Omega))$ and $H^2(Q)$
 
-This module formalizes the $H^2$-non-regularity counterexample of Marco Zank (`arXiv:2512.23807v1`,
+This module formalizes the $H^2$-non-regularity counterexample of Marco Zank (`arXiv:2512.23807v2`,
 Section 3, lines 227–284):
 
 Defines `HasSecondWeakTimeDeriv` ($\partial_{tt} u \in L^2(Q)$), proves that every $u \in H^1(Q)$
@@ -49,7 +49,7 @@ $H^1_{0;0,}(Q;\square) \not\subset H^2(Q)$.
 
 ## Source correspondence
 
-Corresponds to `zank.tex` (`arXiv:2512.23807v1`):
+Corresponds to `zank.tex` (`arXiv:2512.23807v2`):
 * Section 3, non-inclusion theorem (lines 227–284): `HasSecondWeakTimeDeriv`,
   `hasSecondWeakTimeDeriv_of_mem_h2Cylinder`, `zankCounterexampleBox`,
   `not_hasSecondWeakTimeDeriv_zankCounterexample`,

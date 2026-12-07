@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muhittin Evren Aydin, Rafael López,
    "Extension of a problem of Euler in Lorentz-Minkowski plane", arXiv:2508.17314
-   (arXiv:2508.17314v5), https://arxiv.org/abs/2508.17314,
+   (arXiv:2508.17314v1), https://arxiv.org/abs/2508.17314,
    DOI: https://doi.org/10.1016/j.exmath.2026.125811. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 # Lightlike-Cone Reflection and Hyperbolic Polar Coordinates
 
 Lightlike-cone reflection duality and hyperbolic polar coordinate calculus for $\alpha$-stationary
-curves in the Lorentz--Minkowski plane $\mathbb{L}^2$ for `arXiv:2508.17314v5` under standard Lean
+curves in the Lorentz--Minkowski plane $\mathbb{L}^2$ for `arXiv:2508.17314v1` under standard Lean
 axioms:
 
 - Duality of causal character, moving frames, geodesic curvature, and $\alpha$-stationarity under
@@ -50,7 +50,7 @@ axioms:
 
 ## Source correspondence
 
-- `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v5`):
+- `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v1`):
   - Section 3 (`\label{t31}`, lines 274--295): `isTimelikeCurveOn_coneSymmetry_comp_iff`,
     `isSpacelikeCurveOn_coneSymmetry_comp_iff`, `lorentzCurvature_coneSymmetry_comp`,
     `isAlphaStationaryOn_coneSymmetry_comp_iff`,

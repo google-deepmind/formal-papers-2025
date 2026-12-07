@@ -1,20 +1,22 @@
 # Formalization of *The Generalized Chernoff–Stein Lemma, Applications and Examples*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *The Generalized Chernoff–Stein Lemma, Applications and Examples*
 - **Author(s)**: Jihad Fahs, Ibrahim Abou Faycal, Ibrahim Issa
 - **Copyright**: Copyright © 2025 Jihad Fahs, Ibrahim Abou Faycal, Ibrahim Issa (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.12066 (`arXiv:2501.12066v1`); arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2501.12066 (`arXiv:2501.12066v2`); arXiv cs.IT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All definitions, lemmas, propositions, and theorems from the compiled manuscript (`ISIT_arxiv.tex`, `arXiv:2501.12066v1`)—covering Sections II–V and Appendices A–C—are formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry` placeholders and zero custom axioms.
+All definitions, lemmas, propositions, and theorems from the compiled manuscript (`ISIT_arxiv.tex`, `arXiv:2501.12066v2`)—covering Sections II–V and Appendices A–C—are formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry` placeholders and zero custom axioms.
 
-Four classes of statement discrepancies in `arXiv:2501.12066v1` are documented alongside compiling counterexamples and sharp repairs in [Formalization Notes](#formalization-notes): (1) the unrestricted finite-$n$ / varying-$\epsilon$ CLT $\epsilon$-goodness equivalences in Sections II (`ex:TTDG`/`eq:IIDeG`, `prop:epsdeltaCG`), III, and V-B (`eq:thkolmo`), repaired asymptotically for constant $\epsilon_0 \in (0, 1)$, fixed-quantile scalings $\delta_n = c\sqrt{n}$, $c\sqrt{n/2}$, and $c B_n/\sqrt{2}$ (plus the asymptotic $\sigma_s$ limit), and strict threshold inequalities `<`; (2) the strict-feasibility upper bound in `lma:BNDS`; (3) weak-norm vs. strong $\ell^2$ operator-norm inversion in `th:asymeq` item 3; and (4) the Appendix C exponent lemma at $\tau \ge 1$ (repaired on $0 < \tau < 1$). Both `thm:GCSL` and `Theorem Gaussian-Gaussian` hold unconditionally as stated.
+Four classes of statement discrepancies in `arXiv:2501.12066v2` are documented alongside compiling counterexamples and sharp repairs in [Formalization Notes](#formalization-notes): (1) the unrestricted finite-$n$ / varying-$\epsilon$ CLT $\epsilon$-goodness equivalences in Sections II (`ex:TTDG`/`eq:IIDeG`, `prop:epsdeltaCG`), III, and V-B (`eq:thkolmo`), repaired asymptotically for constant $\epsilon_0 \in (0, 1)$, fixed-quantile scalings $\delta_n = c\sqrt{n}$, $c\sqrt{n/2}$, and $c B_n/\sqrt{2}$ (plus the asymptotic $\sigma_s$ limit), and strict threshold inequalities `<`; (2) the strict-feasibility upper bound in `lma:BNDS`; (3) weak-norm vs. strong $\ell^2$ operator-norm inversion in `th:asymeq` item 3; and (4) the Appendix C exponent lemma at $\tau \ge 1$ (repaired on $0 < \tau < 1$). Both `thm:GCSL` and `Theorem Gaussian-Gaussian` hold unconditionally as stated.
 
 ## Module Organization
 
@@ -43,7 +45,7 @@ lake exe axioms --module Papers.arxiv_2501_12066
 
 ## Formalization Notes
 
-All references below are to the compiled LaTeX manuscript `ISIT_arxiv.tex` (`arXiv:2501.12066v1`, ignoring commented-out draft passages). Each item includes a compiling Lean counterexample on genuine mathematical carriers satisfying the standing hypotheses, together with a sharp repaired statement proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All references below are to the compiled LaTeX manuscript `ISIT_arxiv.tex` (`arXiv:2501.12066v2`, ignoring commented-out draft passages). Each item includes a compiling Lean counterexample on genuine mathematical carriers satisfying the standing hypotheses, together with a sharp repaired statement proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Sections II, III, and V-B, CLT $\epsilon$-Goodness Equivalences (`ISIT_arxiv.tex`, L264–278, L405–417, L549–560, L1172–1175)
 

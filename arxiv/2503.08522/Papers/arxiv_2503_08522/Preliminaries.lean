@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lahcen El Bourkhissi, Ion Necoara,
    "Convergence analysis of linearized $\ell_q$ penalty methods for nonconvex optimization with
-   nonlinear equality constraints", arXiv:2503.08522v1, https://arxiv.org/abs/2503.08522.
+   nonlinear equality constraints", arXiv:2503.08522v2, https://arxiv.org/abs/2503.08522.
    Original paper copyright (c) 2025 Lahcen El Bourkhissi, Ion Necoara, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5, see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -91,7 +91,7 @@ constrained optimization $\min_{x \in \mathbb{R}^n} \{f(x) \mid F(x) = 0\}$:
 
 ## Source correspondence
 
-Anchored to `TemplBULL.tex` (`arXiv:2503.08522v1`, Section 2,
+Anchored to `TemplBULL.tex` (`arXiv:2503.08522v2`, Section 2,
 lines 145–233):
 - Problem (1) and Section 2 notations (lines 148–161): `feasibleSet`, `IsWellPosedProblem`,
   `IsCriticalPoint`, `lqNormPow`, `lqNorm`, `absVecPow`, `signedPowScalar`, `signedPowVec`,

@@ -1,12 +1,14 @@
 # Efficient Lifting of Discrete Logarithms Modulo Prime Powers
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Giovanni Viglietta and Yasuyuki Kachi, *Efficient Lifting of Discrete
-Logarithms Modulo Prime Powers* (`arXiv:2505.07434v1`), proved entirely under standard Lean axioms
+Logarithms Modulo Prime Powers* (`arXiv:2505.07434v2`), proved entirely under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-All main results and algorithms introduced by Viglietta and Kachi in `arXiv:2505.07434v1`
+All main results and algorithms introduced by Viglietta and Kachi in `arXiv:2505.07434v2`
 (`dlp.tex` — Listings 1–3, Lemmas 1–3, Theorem 4,
 the worst-case modular multiplication bounds, and the Section 5 minimal-solution variant) hold as
 stated. One typographical slip in the background summary of Bach's 1984 algorithm is recorded
@@ -14,7 +16,7 @@ below together with a counterexample and amended statement.
 
 ### 1. Reduction Modulus in the Summary of Bach's Lifting Formula (Section 4, p. 6, line 356)
 
-- **Compiled source location (`arXiv:2505.07434v1`)**: `dlp.tex`,
+- **Compiled source location (`arXiv:2505.07434v2`)**: `dlp.tex`,
   Section 4 (*Optimizations and Performance Analysis*, paragraph *Performance of Bach's
   algorithm*), p. 6, lines 351–356 (summarizing Eric Bach, *Discrete Logarithms and Factoring*,
   Technical Report UCB/CSD-84-186, University of California, Berkeley, 1984).
@@ -54,7 +56,7 @@ below together with a counterexample and amended statement.
 - **Title**: *Efficient Lifting of Discrete Logarithms Modulo Prime Powers*
 - **Author(s)**: Giovanni Viglietta, Yasuyuki Kachi
 - **Copyright**: Copyright © 2025 Giovanni Viglietta, Yasuyuki Kachi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.07434 (`arXiv:2505.07434v1`); arXiv math.NT (2025)
+- **Source**: https://arxiv.org/abs/2505.07434 (`arXiv:2505.07434v2`); arXiv math.NT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -62,7 +64,7 @@ below together with a counterexample and amended statement.
 ## Scope
 
 Every mathematical result, algorithm, complexity bound, and structural characterization in the
-compiled source `dlp.tex` (`arXiv:2505.07434v1`) is formalized
+compiled source `dlp.tex` (`arXiv:2505.07434v2`) is formalized
 inside `namespace Papers.arxiv_2505_07434` under standard Lean axioms:
 
 - Section 1 notation, multiplicative orders in `ZMod m`, and Fermat's Little Theorem bridges;

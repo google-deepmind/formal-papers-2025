@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Avinash Kumar,
 "Choosing Augmentation Parameters in OSQP- A New Approach based on Conjugate Directions",
-arXiv:2503.05941 (v1), https://arxiv.org/abs/2503.05941v1.
+arXiv:2503.05941 (v2), https://arxiv.org/abs/2503.05941v2.
 Original paper copyright (c) 2025 Avinash Kumar, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (Section 5; see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ Lean 4 formalization of the convex quadratic-programming formulation, alternatin
 of multipliers (OSQP) direct and indirect linear-system steps, and conjugate-direction /
 conjugate-gradient background from Sections I and II of Avinash Kumar, *Choosing Augmentation
 Parameters in OSQP- A New Approach based on Conjugate Directions*
-(`v1.tex`, `arXiv:2503.05941v1`):
+(`v1.tex`, `arXiv:2503.05941v2`):
 
 1. **Box-constrained QP and split ADMM reformulation**: constraint box `osqpBoxSet`, primal box
    feasibility `IsOsqpBoxFeasible`, equality-constraint handling via matching lower and upper
@@ -95,7 +95,7 @@ Parameters in OSQP- A New Approach based on Conjugate Directions*
 
 ## Source correspondence
 
-Anchored to `v1.tex` (`arXiv:2503.05941v1`, Sections I–II):
+Anchored to `v1.tex` (`arXiv:2503.05941v2`, Sections I–II):
 
 - `\label{COP}` (Equation (1), box-constrained convex QP):
   `Optimization.qpObj` (`qpObj_eq_half_quad_add_lin`),

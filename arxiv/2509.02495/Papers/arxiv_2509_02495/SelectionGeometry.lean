@@ -39,8 +39,8 @@ $\omega \succ_\sigma X$ with properties `(M1)`--`(M4)`.
 
 Source file: `main.tex` (`arXiv:2509.02495v1`):
 
-- Section 3.4 (`main.tex:456-535`), Footnote 4 (`main.tex:466`),
-  `\label{GEOMETRY}`: `sInter_superset_eq`, `selection_conseq_eq_iff`, `RevisionEquiv`,
+- Section 3.4 (`main.tex:456-535`), Footnote 4 (`main.tex:466`), Proposition 14, and
+  Observation 16: `sInter_superset_eq`, `selection_conseq_eq_iff`, `RevisionEquiv`,
   `revisionEquiv_iff_tauConseq_eq`, `isProbStable_condProbDist_iff_of_isProbDist`,
   `isProbStable_condProbDist_iff`, `tauRule_condProbDist_eq_iff`, `stableRevisionOp_eq_iff`,
   `counterexample_prop_stab1_not_subset`, `counterexample_prop_stab1_empty`, `fixedOddsHyperplane`,
@@ -48,12 +48,12 @@ Source file: `main.tex` (`arXiv:2509.02495v1`):
   `sameSupport_iff_forall_pos`, `revisionEquiv_iff_sameFixedOddsRegion_and_sameSupport`,
   `revisionEquiv_iff_sameFixedOddsRegion_of_isRegularProbDist`,
   `counterexample_sameFixedOddsRegion_not_revisionEquiv`.
-- Section 3.5 (`main.tex:616-683`), `\label{prop:stab2}`: `SelS1`, `SelS2`,
+- Section 3.5 (`main.tex:616-683`), Proposition 17: `SelS1`, `SelS2`,
   `SelS3`, `SelS4`, `SelS5`, `selS1_stableRevisionOp_iff_isRegularProbDist`,
   `selS2_stableRevisionOp`, `selS3_stableRevisionOp`, `selS4_stableRevisionOp`,
   `selS5_stableRevisionOp`, `sel_apply_eq_iff_of_s1_s4`, `counterexample_prop_stab2_empty`.
 - Section 3.6 (`main.tex:686-692, 729-740`) and Section 4.2 (`main.tex:1033, 1042`),
-  `\label{SLISTb}`: `SelStateDom`, `selStateDom_iff_eq_singleton_diff`,
+  `(M1)`--`(M4)`: `SelStateDom`, `selStateDom_iff_eq_singleton_diff`,
   `selStateDom_stableRevisionOp_iff`, `SelM1`, `SelM2`, `SelM3`, `SelM4`, `SelM4Naive`,
   `selM1_stableRevisionOp`, `selM2_stableRevisionOp`, `selM3_stableRevisionOp`,
   `selM4_stableRevisionOp`, `counterexample_selM4Naive`.
@@ -62,19 +62,19 @@ Source file: `main.tex` (`arXiv:2509.02495v1`):
 
 In `arXiv:2509.02495v1`, implicit side conditions are made explicit with finite-state witnesses:
 
-- `\label{prop:stab1}` (`main.tex:471-490`): `main.tex:473-477` omits $B \subseteq A$
+- Proposition 14 (`main.tex:471-490`): `main.tex:473-477` omits $B \subseteq A$
   (`counterexample_prop_stab1_not_subset`), and `main.tex:473-489` omits $B \neq \emptyset$ and
   $X \neq \emptyset$ in (ii) (`counterexample_prop_stab1_empty`; `tauRule_condProbDist_eq_iff`).
-- `\label{GEOMETRY}` (`main.tex:504-506, 531-532`): `main.tex:505` requires equal support whereas
+- Observation 16 (`main.tex:504-506, 531-532`): `main.tex:505` requires equal support whereas
   the summary bullet at `main.tex:532` omits it
   (`counterexample_sameFixedOddsRegion_not_revisionEquiv`).
-- `\label{prop:stab2}` (`main.tex:650-656`): omits $A \neq \emptyset \to B \neq \emptyset$ and
+- Proposition 17 (`main.tex:650-656`): omits $A \neq \emptyset \to B \neq \emptyset$ and
   $X \neq \emptyset$ in (ii$'$) (`counterexample_prop_stab2_empty`; `sel_apply_eq_iff_of_s1_s4`).
-- `\label{SLISTb}` item `(M4)` (`main.tex:737`): omits $v_2 \notin X$ (`counterexample_selM4Naive`;
+- Section 3.6 item `(M4)` (`main.tex:737`): omits $v_2 \notin X$ (`counterexample_selM4Naive`;
   repaired in `SelM4` and `selM4_stableRevisionOp`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_02495
 
@@ -99,10 +99,10 @@ lemma selection_conseq_eq_iff (σ₁ σ₂ : Set Ω → Set Ω) :
 def RevisionEquiv [Fintype Ω] (t : ℝ) (μ ρ : Ω → ℝ) : Prop :=
   stableRevisionOp μ t = stableRevisionOp ρ t
 lemma revisionEquiv_def [Fintype Ω] (t : ℝ) (μ ρ : Ω → ℝ) :
-    RevisionEquiv t μ ρ = (stableRevisionOp μ t = stableRevisionOp ρ t) := rfl
+    RevisionEquiv t μ ρ = (stableRevisionOp μ t = stableRevisionOp ρ t) := by rfl
 lemma revisionEquiv_iff [Fintype Ω] {t : ℝ} {μ ρ : Ω → ℝ} :
     RevisionEquiv t μ ρ ↔ stableRevisionOp μ t = stableRevisionOp ρ t := Iff.rfl
-lemma RevisionEquiv.refl [Fintype Ω] (t : ℝ) (μ : Ω → ℝ) : RevisionEquiv t μ μ := rfl
+lemma RevisionEquiv.refl [Fintype Ω] (t : ℝ) (μ : Ω → ℝ) : RevisionEquiv t μ μ := by rfl
 lemma RevisionEquiv.symm [Fintype Ω] {t : ℝ} {μ ρ : Ω → ℝ} (h : RevisionEquiv t μ ρ) :
     RevisionEquiv t ρ μ := Eq.symm h
 lemma RevisionEquiv.trans [Fintype Ω] {t : ℝ} {μ ρ ν : Ω → ℝ}
@@ -253,7 +253,7 @@ theorem counterexample_prop_stab1_empty :
 def fixedOddsHyperplane [Fintype Ω] (t : ℝ) (ω : Ω) (X : Set Ω) : Set (Ω → ℝ) :=
   {x : Ω → ℝ | x ω = (t / (1 - t)) * eventProb x X}
 lemma fixedOddsHyperplane_def [Fintype Ω] (t : ℝ) (ω : Ω) (X : Set Ω) :
-    fixedOddsHyperplane t ω X = {x : Ω → ℝ | x ω = (t / (1 - t)) * eventProb x X} := rfl
+    fixedOddsHyperplane t ω X = {x : Ω → ℝ | x ω = (t / (1 - t)) * eventProb x X} := by rfl
 @[simp] lemma mem_fixedOddsHyperplane_iff [Fintype Ω] {t : ℝ} {ω : Ω} {X : Set Ω} {x : Ω → ℝ} :
     x ∈ fixedOddsHyperplane t ω X ↔ x ω = (t / (1 - t)) * eventProb x X := Iff.rfl
 
@@ -263,7 +263,7 @@ def SameFixedOddsRegion [Fintype Ω] (t : ℝ) (μ ρ : Ω → ℝ) : Prop :=
     ((t / (1 - t)) * eventProb μ X < μ ω ↔ (t / (1 - t)) * eventProb ρ X < ρ ω)
 lemma sameFixedOddsRegion_def [Fintype Ω] (t : ℝ) (μ ρ : Ω → ℝ) :
     SameFixedOddsRegion t μ ρ = (∀ (ω : Ω) (X : Set Ω), ω ∉ X → X.Nonempty →
-      ((t / (1 - t)) * eventProb μ X < μ ω ↔ (t / (1 - t)) * eventProb ρ X < ρ ω)) := rfl
+      ((t / (1 - t)) * eventProb μ X < μ ω ↔ (t / (1 - t)) * eventProb ρ X < ρ ω)) := by rfl
 lemma sameFixedOddsRegion_iff [Fintype Ω] {t : ℝ} {μ ρ : Ω → ℝ} :
     SameFixedOddsRegion t μ ρ ↔ ∀ (ω : Ω) (X : Set Ω), ω ∉ X → X.Nonempty →
       ((t / (1 - t)) * eventProb μ X < μ ω ↔ (t / (1 - t)) * eventProb ρ X < ρ ω) := Iff.rfl
@@ -272,7 +272,7 @@ lemma sameFixedOddsRegion_iff [Fintype Ω] {t : ℝ} {μ ρ : Ω → ℝ} :
 def SameSupport [Fintype Ω] (μ ρ : Ω → ℝ) : Prop :=
   ∀ A : Set Ω, eventProb μ A = 0 ↔ eventProb ρ A = 0
 lemma sameSupport_def [Fintype Ω] (μ ρ : Ω → ℝ) :
-    SameSupport μ ρ = (∀ A : Set Ω, eventProb μ A = 0 ↔ eventProb ρ A = 0) := rfl
+    SameSupport μ ρ = (∀ A : Set Ω, eventProb μ A = 0 ↔ eventProb ρ A = 0) := by rfl
 lemma sameSupport_iff [Fintype Ω] {μ ρ : Ω → ℝ} :
     SameSupport μ ρ ↔ ∀ A : Set Ω, eventProb μ A = 0 ↔ eventProb ρ A = 0 := Iff.rfl
 
@@ -402,8 +402,9 @@ theorem card_fixedOddsHyperplane_index [Fintype Ω] :
 /-! ### Section 3.5: Selection Function Axioms, Soundness, and Qualitative Characterization -/
 
 /-- Selection axiom `(S1)`: $\sigma(X) = \emptyset$ implies $X = \emptyset$. -/
+@[expose]
 def SelS1 (σ : Set Ω → Set Ω) : Prop := ∀ X : Set Ω, σ X = ∅ → X = ∅
-lemma selS1_def (σ : Set Ω → Set Ω) : SelS1 σ = (∀ X : Set Ω, σ X = ∅ → X = ∅) := rfl
+lemma selS1_def (σ : Set Ω → Set Ω) : SelS1 σ = (∀ X : Set Ω, σ X = ∅ → X = ∅) := by rfl
 lemma selS1_iff {σ : Set Ω → Set Ω} : SelS1 σ ↔ ∀ X : Set Ω, σ X = ∅ → X = ∅ := Iff.rfl
 
 /-- Under `(S1)`, every nonempty event has a nonempty selected subset. -/
@@ -411,8 +412,9 @@ lemma SelS1.nonempty {σ : Set Ω → Set Ω} (h1 : SelS1 σ) {X : Set Ω} (hX :
     (σ X).Nonempty := Set.nonempty_iff_ne_empty.mpr fun h ↦ hX.ne_empty (h1 X h)
 
 /-- Selection axiom `(S2)`: $\sigma(X) \subseteq X$ for every event $X$. -/
+@[expose]
 def SelS2 (σ : Set Ω → Set Ω) : Prop := ∀ X : Set Ω, σ X ⊆ X
-lemma selS2_def (σ : Set Ω → Set Ω) : SelS2 σ = (∀ X : Set Ω, σ X ⊆ X) := rfl
+lemma selS2_def (σ : Set Ω → Set Ω) : SelS2 σ = (∀ X : Set Ω, σ X ⊆ X) := by rfl
 lemma selS2_iff {σ : Set Ω → Set Ω} : SelS2 σ ↔ ∀ X : Set Ω, σ X ⊆ X := Iff.rfl
 lemma SelS2.apply_empty {σ : Set Ω → Set Ω} (h2 : SelS2 σ) : σ ∅ = ∅ :=
   Set.subset_empty_iff.mp (h2 ∅)
@@ -425,30 +427,33 @@ lemma SelS1.apply_singleton_eq {σ : Set Ω → Set Ω} (h1 : SelS1 σ) (h2 : Se
 
 /-- Selection axiom `(S3)`: $\sigma(A) \cap B \neq \emptyset \to \sigma(A \cap B) \subseteq
 \sigma(A) \cap B$. -/
+@[expose]
 def SelS3 (σ : Set Ω → Set Ω) : Prop := ∀ A B : Set Ω, (σ A ∩ B).Nonempty → σ (A ∩ B) ⊆ σ A ∩ B
 lemma selS3_def (σ : Set Ω → Set Ω) :
-    SelS3 σ = (∀ A B : Set Ω, (σ A ∩ B).Nonempty → σ (A ∩ B) ⊆ σ A ∩ B) := rfl
+    SelS3 σ = (∀ A B : Set Ω, (σ A ∩ B).Nonempty → σ (A ∩ B) ⊆ σ A ∩ B) := by rfl
 lemma selS3_iff {σ : Set Ω → Set Ω} :
     SelS3 σ ↔ ∀ A B : Set Ω, (σ A ∩ B).Nonempty → σ (A ∩ B) ⊆ σ A ∩ B := Iff.rfl
 
 /-- Selection axiom scheme `(S4)` over nonempty finite families indexed by $\mathrm{Fin}(n+1)$. -/
+@[expose]
 def SelS4 (σ : Set Ω → Set Ω) : Prop :=
   ∀ (n : ℕ) (A : Set Ω) (X : Fin (n + 1) → Set Ω),
     (∀ i, σ (A ∪ X i) = X i) → σ (A ∪ ⋃ i, X i) ⊆ ⋃ i, X i
 lemma selS4_def (σ : Set Ω → Set Ω) :
     SelS4 σ = (∀ (n : ℕ) (A : Set Ω) (X : Fin (n + 1) → Set Ω),
-      (∀ i, σ (A ∪ X i) = X i) → σ (A ∪ ⋃ i, X i) ⊆ ⋃ i, X i) := rfl
+      (∀ i, σ (A ∪ X i) = X i) → σ (A ∪ ⋃ i, X i) ⊆ ⋃ i, X i) := by rfl
 lemma selS4_iff {σ : Set Ω → Set Ω} :
     SelS4 σ ↔ ∀ (n : ℕ) (A : Set Ω) (X : Fin (n + 1) → Set Ω),
       (∀ i, σ (A ∪ X i) = X i) → σ (A ∪ ⋃ i, X i) ⊆ ⋃ i, X i := Iff.rfl
 
 /-- Selection axiom `(S5)` on pairwise disjoint events $A, B, C$. -/
+@[expose]
 def SelS5 (σ : Set Ω → Set Ω) : Prop :=
   ∀ A B C : Set Ω, Disjoint A B → Disjoint B C → Disjoint A C →
     σ (A ∪ B) ⊆ A → σ (B ∪ C) ⊆ B → σ (A ∪ C) ⊆ A
 lemma selS5_def (σ : Set Ω → Set Ω) :
     SelS5 σ = (∀ A B C : Set Ω, Disjoint A B → Disjoint B C → Disjoint A C →
-      σ (A ∪ B) ⊆ A → σ (B ∪ C) ⊆ B → σ (A ∪ C) ⊆ A) := rfl
+      σ (A ∪ B) ⊆ A → σ (B ∪ C) ⊆ B → σ (A ∪ C) ⊆ A) := by rfl
 lemma selS5_iff {σ : Set Ω → Set Ω} :
     SelS5 σ ↔ ∀ A B C : Set Ω, Disjoint A B → Disjoint B C → Disjoint A C →
       σ (A ∪ B) ⊆ A → σ (B ∪ C) ⊆ B → σ (A ∪ C) ⊆ A := Iff.rfl
@@ -620,9 +625,10 @@ theorem counterexample_prop_stab2_empty :
 
 /-- Selection state-dominance $\omega \succ_\sigma X$: $\omega \notin X$ and $\sigma(X \cup
 \{\omega\}) = \{\omega\}$. -/
+@[expose]
 def SelStateDom (σ : Set Ω → Set Ω) (ω : Ω) (X : Set Ω) : Prop := ω ∉ X ∧ σ (X ∪ {ω}) = {ω}
 lemma selStateDom_def (σ : Set Ω → Set Ω) (ω : Ω) (X : Set Ω) :
-    SelStateDom σ ω X = (ω ∉ X ∧ σ (X ∪ {ω}) = {ω}) := rfl
+    SelStateDom σ ω X = (ω ∉ X ∧ σ (X ∪ {ω}) = {ω}) := by rfl
 lemma selStateDom_iff {σ : Set Ω → Set Ω} {ω : Ω} {X : Set Ω} :
     SelStateDom σ ω X ↔ ω ∉ X ∧ σ (X ∪ {ω}) = {ω} := Iff.rfl
 
@@ -663,44 +669,49 @@ lemma selStateDom_stableRevisionOp_half_iff [Fintype Ω] {μ : Ω → ℝ} (hμ 
   rw [selStateDom_stableRevisionOp_iff_of_isProbDist hμ le_rfl (by norm_num) ω X]; norm_num
 
 /-- Property `(M1)`: downward monotonicity in the dominated event. -/
+@[expose]
 def SelM1 (σ : Set Ω → Set Ω) : Prop :=
   ∀ (ω : Ω) (X Y : Set Ω), SelStateDom σ ω X → Y ⊆ X → SelStateDom σ ω Y
 lemma selM1_def (σ : Set Ω → Set Ω) :
-    SelM1 σ = (∀ (ω : Ω) (X Y : Set Ω), SelStateDom σ ω X → Y ⊆ X → SelStateDom σ ω Y) := rfl
+    SelM1 σ = (∀ (ω : Ω) (X Y : Set Ω), SelStateDom σ ω X → Y ⊆ X → SelStateDom σ ω Y) := by rfl
 lemma selM1_iff {σ : Set Ω → Set Ω} :
     SelM1 σ ↔ ∀ (ω : Ω) (X Y : Set Ω), SelStateDom σ ω X → Y ⊆ X → SelStateDom σ ω Y := Iff.rfl
 
 /-- Property `(M2)`: replacement of $v \in X$ by an event $Y$ that $v$ dominates. -/
+@[expose]
 def SelM2 (σ : Set Ω → Set Ω) : Prop :=
   ∀ (ω v : Ω) (X Y : Set Ω),
     SelStateDom σ ω X → v ∈ X → SelStateDom σ v Y → SelStateDom σ ω ((X \ {v}) ∪ Y)
 lemma selM2_def (σ : Set Ω → Set Ω) :
     SelM2 σ = (∀ (ω v : Ω) (X Y : Set Ω),
-      SelStateDom σ ω X → v ∈ X → SelStateDom σ v Y → SelStateDom σ ω ((X \ {v}) ∪ Y)) := rfl
+      SelStateDom σ ω X → v ∈ X → SelStateDom σ v Y → SelStateDom σ ω ((X \ {v}) ∪ Y)) := by rfl
 lemma selM2_iff {σ : Set Ω → Set Ω} :
     SelM2 σ ↔ ∀ (ω v : Ω) (X Y : Set Ω),
       SelStateDom σ ω X → v ∈ X → SelStateDom σ v Y → SelStateDom σ ω ((X \ {v}) ∪ Y) := Iff.rfl
 
 /-- Property `(M3)` on disjoint $B_1, B_2$ with $\omega_1 \not\succ_\sigma B_1$ and $\omega_2
 \not\succ_\sigma B_2$. -/
+@[expose]
 def SelM3 (σ : Set Ω → Set Ω) : Prop :=
   ∀ (ω₁ ω₂ : Ω) (B₁ B₂ : Set Ω), Disjoint B₁ B₂ → ¬ SelStateDom σ ω₁ B₁ → ¬ SelStateDom σ ω₂ B₂ →
     ∀ ω : Ω, SelStateDom σ ω (B₁ ∪ B₂) → SelStateDom σ ω {ω₁, ω₂}
 lemma selM3_def (σ : Set Ω → Set Ω) :
     SelM3 σ = (∀ (ω₁ ω₂ : Ω) (B₁ B₂ : Set Ω), Disjoint B₁ B₂ → ¬ SelStateDom σ ω₁ B₁ →
-      ¬ SelStateDom σ ω₂ B₂ → ∀ ω : Ω, SelStateDom σ ω (B₁ ∪ B₂) → SelStateDom σ ω {ω₁, ω₂}) := rfl
+      ¬ SelStateDom σ ω₂ B₂ → ∀ ω : Ω, SelStateDom σ ω (B₁ ∪ B₂) → SelStateDom σ ω {ω₁, ω₂}) := by
+  rfl
 lemma selM3_iff {σ : Set Ω → Set Ω} :
     SelM3 σ ↔ ∀ (ω₁ ω₂ : Ω) (B₁ B₂ : Set Ω), Disjoint B₁ B₂ → ¬ SelStateDom σ ω₁ B₁ →
       ¬ SelStateDom σ ω₂ B₂ → ∀ ω : Ω, SelStateDom σ ω (B₁ ∪ B₂) → SelStateDom σ ω {ω₁, ω₂} :=
   Iff.rfl
 
 /-- Property `(M4)` with explicit side condition $v_2 \notin X$. -/
+@[expose]
 def SelM4 (σ : Set Ω → Set Ω) : Prop :=
   ∀ v₁ v₂ : Ω, (∃ X ω, v₂ ∉ X ∧ ¬ SelStateDom σ ω (X ∪ {v₁}) ∧ SelStateDom σ ω (X ∪ {v₂})) →
     SelStateDom σ v₁ {v₂}
 lemma selM4_def (σ : Set Ω → Set Ω) :
     SelM4 σ = (∀ v₁ v₂ : Ω, (∃ X ω, v₂ ∉ X ∧ ¬ SelStateDom σ ω (X ∪ {v₁}) ∧
-      SelStateDom σ ω (X ∪ {v₂})) → SelStateDom σ v₁ {v₂}) := rfl
+      SelStateDom σ ω (X ∪ {v₂})) → SelStateDom σ v₁ {v₂}) := by rfl
 lemma selM4_iff {σ : Set Ω → Set Ω} :
     SelM4 σ ↔ ∀ v₁ v₂ : Ω, (∃ X ω, v₂ ∉ X ∧ ¬ SelStateDom σ ω (X ∪ {v₁}) ∧
       SelStateDom σ ω (X ∪ {v₂})) → SelStateDom σ v₁ {v₂} := Iff.rfl
@@ -711,7 +722,7 @@ def SelM4Naive (σ : Set Ω → Set Ω) : Prop :=
     SelStateDom σ v₁ {v₂}
 lemma selM4Naive_def (σ : Set Ω → Set Ω) :
     SelM4Naive σ = (∀ v₁ v₂ : Ω, (∃ X ω, ¬ SelStateDom σ ω (X ∪ {v₁}) ∧
-      SelStateDom σ ω (X ∪ {v₂})) → SelStateDom σ v₁ {v₂}) := rfl
+      SelStateDom σ ω (X ∪ {v₂})) → SelStateDom σ v₁ {v₂}) := by rfl
 lemma selM4Naive_iff {σ : Set Ω → Set Ω} :
     SelM4Naive σ ↔ ∀ v₁ v₂ : Ω, (∃ X ω, ¬ SelStateDom σ ω (X ∪ {v₁}) ∧
       SelStateDom σ ω (X ∪ {v₂})) → SelStateDom σ v₁ {v₂} := Iff.rfl

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: I. V. Anikin,
-   "Complexity of Radon transforms", arXiv:2506.18911 (v2),
+   "Complexity of Radon transforms", arXiv:2506.18911 (v3),
    https://arxiv.org/abs/2506.18911 (DOI: 10.54546/NaturalSciRev.100501).
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -15,11 +15,11 @@ public import Papers.arxiv_2506_18911.FourierSlice
 public import Papers.arxiv_2506_18911.HadamardFinitePart
 
 /-!
-# Regularized Planar Radon Inversion (`arXiv:2506.18911v2`)
+# Regularized Planar Radon Inversion (`arXiv:2506.18911v3`)
 
 This module formalizes the $\varepsilon$-regularized inverse Radon transform and its universal
 Sokhotski--Plemelj decomposition from Sections 2 and 5 of I. V. Anikin, *Complexity of Radon
-transforms* (`arXiv:2506.18911v2`, *Natural Sci.Rev.* 2 (2025) 5, 100501):
+transforms* (`arXiv:2506.18911v3`, *Natural Sci.Rev.* 2 (2025) 5, 100501):
 
 1. **Polar axis degeneration at $\lambda = 0$**: `fourier2DPolar_zero_eq`,
    `fourier2DPolar_zero_indep_angle`, and `fourier2DPolar_zero_eq_integral_radonTransform2D`,

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aditya Narayan Ravi, Ilan Shomorony,
    "Fundamental Limits of Non-Adaptive Group Testing with Markovian Correlation",
-   arXiv:2501.12588 (v1), https://arxiv.org/abs/2501.12588. Original paper copyright (c) 2025
+   arXiv:2501.12588 (v3), https://arxiv.org/abs/2501.12588. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,13 +17,13 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
-# Asymptotic Limits and Rate Optimization (`arXiv:2501.12588v1`)
+# Asymptotic Limits and Rate Optimization (`arXiv:2501.12588v3`)
 
 Formalization of the binary Kullback--Leibler quadratic lower bound, the asymptotic parameter
 limits of Lemma 2, the `1/k` threshold divergence witness, and the
 optimization of `\nu \mapsto -\nu \log (1 - e^{-\nu})` at `\nu = \ln 2` from Aditya Narayan Ravi
 and Ilan Shomorony, *"Fundamental Limits of Non-Adaptive Group Testing with Markovian Correlation"*
-(`arXiv:2501.12588v1`, Section IV-B and Appendix B).
+(`arXiv:2501.12588v3`, Section IV-B and Appendix B).
 
 ## Main declarations
 
@@ -913,7 +913,7 @@ theorem tendsto_atTop_paperErrorUpperBound_of_lt {k' : ℝ} (hk' : 0 < k') {β :
   exact le_add_of_nonneg_left hfirst_nn
 
 /-- **Counterexample to the omitted `1/k` threshold in `proof.tex:325` and `testlowerbound.tex:150`
-(`arXiv:2501.12588v1`)**: at `k' = 1/4`, `β = 1/2` (`k = k'/β = 1/2 < 1`), `C = 2`, `ν = ln 2`,
+(`arXiv:2501.12588v3`)**: at `k' = 1/4`, `β = 1/2` (`k = k'/β = 1/2 < 1`), `C = 2`, `ν = ln 2`,
 and `τ = (11 / 16) / ln 2`, `τ` strictly exceeds both the base-2 `Proof_of_thm_1/proof.tex:325`
 threshold (with `+(k' - k)/...`) and the `Appendix/testlowerbound.tex:150` threshold (with
 `+(k - k')/...`, under either `log₂` or `ln`), yet lies strictly below the true

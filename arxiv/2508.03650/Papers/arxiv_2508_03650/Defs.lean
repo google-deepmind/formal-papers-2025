@@ -71,7 +71,7 @@ Corresponds to `arXiv:2508.03650` (`ForbiddenDifferencesPaper4.tex`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_03650
 
@@ -87,7 +87,7 @@ def IsDiffFreeSet (X : Set ℤ) (A : Set ℤ) : Prop :=
 
 /-- Definitional unfolding of `IsDiffFreeSet`. -/
 theorem isDiffFreeSet_def (X A : Set ℤ) :
-    IsDiffFreeSet X A = ((A - A) ∩ X ⊆ {0}) :=
+    IsDiffFreeSet X A = ((A - A) ∩ X ⊆ {0}) := by
   rfl
 
 /-- Elementwise characterization of `IsDiffFreeSet`: `A` is an `X`-set iff no two distinct
@@ -171,7 +171,7 @@ def IsNatDiffFree (X : Set ℤ) (A : Set ℕ) : Prop :=
 
 /-- Definitional unfolding of `IsNatDiffFree`. -/
 theorem isNatDiffFree_def (X : Set ℤ) (A : Set ℕ) :
-    IsNatDiffFree X A = ((∀ n ∈ A, 0 < n) ∧ IsDiffFreeSet X (Nat.cast '' A)) :=
+    IsNatDiffFree X A = ((∀ n ∈ A, 0 < n) ∧ IsDiffFreeSet X (Nat.cast '' A)) := by
   rfl
 
 /-- Elementwise characterization of `IsNatDiffFree`. -/
@@ -219,7 +219,7 @@ def IsDiffFreeFinset (X : Set ℤ) (A : Finset ℕ) : Prop :=
 
 /-- Definitional unfolding of `IsDiffFreeFinset`. -/
 theorem isDiffFreeFinset_def (X : Set ℤ) (A : Finset ℕ) :
-    IsDiffFreeFinset X A = (∀ a ∈ A, ∀ b ∈ A, a ≠ b → (a : ℤ) - (b : ℤ) ∉ X) :=
+    IsDiffFreeFinset X A = (∀ a ∈ A, ∀ b ∈ A, a ≠ b → (a : ℤ) - (b : ℤ) ∉ X) := by
   rfl
 
 /-- Equivalence between `IsDiffFreeFinset X A` and `IsDiffFreeSet X` on the integer image of `A`.
@@ -310,7 +310,7 @@ noncomputable def forbidDiffMax (X : Set ℤ) (N : ℕ) : ℕ :=
 /-- Definitional unfolding of `forbidDiffMax`. -/
 theorem forbidDiffMax_def (X : Set ℤ) (N : ℕ) :
     forbidDiffMax X N =
-      sSup {k : ℕ | ∃ A : Finset ℕ, A ⊆ Finset.Icc 1 N ∧ IsDiffFreeFinset X A ∧ A.card = k} :=
+      sSup {k : ℕ | ∃ A : Finset ℕ, A ⊆ Finset.Icc 1 N ∧ IsDiffFreeFinset X A ∧ A.card = k} := by
   rfl
 
 private lemma forbidDiffMax_set_nonempty (X : Set ℤ) (N : ℕ) :
@@ -510,7 +510,7 @@ def HasNaturalDensity (A : Set ℕ) (d : ℝ) : Prop :=
 theorem hasNaturalDensity_def (A : Set ℕ) (d : ℝ) :
     HasNaturalDensity A d =
       Filter.Tendsto (fun N : ℕ ↦ (Dynamics.prefixCardIcc A N : ℝ) / (N : ℝ))
-        Filter.atTop (nhds d) :=
+        Filter.atTop (nhds d) := by
   rfl
 
 /-- If `A` has natural density `d`, then its upper natural density equals `d`. -/
@@ -527,7 +527,7 @@ noncomputable def intersectivityMeasure (X : Set ℤ) : ℝ :=
 /-- Definitional unfolding of `intersectivityMeasure`. -/
 theorem intersectivityMeasure_def (X : Set ℤ) :
     intersectivityMeasure X =
-      sSup {d : ℝ | ∃ A : Set ℕ, IsNatDiffFree X A ∧ d = Dynamics.upperNaturalDensity A} :=
+      sSup {d : ℝ | ∃ A : Set ℕ, IsNatDiffFree X A ∧ d = Dynamics.upperNaturalDensity A} := by
   rfl
 
 private lemma intersectivityMeasure_set_nonempty (X : Set ℤ) :
@@ -608,7 +608,7 @@ def IsIntersective (X : Set ℤ) : Prop :=
 
 /-- Definitional unfolding of `IsIntersective`. -/
 theorem isIntersective_def (X : Set ℤ) :
-    IsIntersective X = (intersectivityMeasure X = 0) :=
+    IsIntersective X = (intersectivityMeasure X = 0) := by
   rfl
 
 /-- Characterization of intersectivity: `X` is intersective iff every positive-integer `X`-set has

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wei Cai, Shuixin Fang, Tao Zhou, "Deep
    random difference method for high-dimensional quasilinear parabolic partial differential
-   equations", arXiv:2506.20308 (v1), https://arxiv.org/abs/2506.20308v1. Original paper copyright
+   equations", arXiv:2506.20308 (v2), https://arxiv.org/abs/2506.20308v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,9 +27,9 @@ import Mathlib.Probability.Distributions.Gaussian.Real
 import TauCeti.MeasureTheory.Measure.NNReal
 
 /-!
-# Error Propagation, Fokker-Planck Adjoint, and Martingale/FBSDE Links (`arXiv:2506.20308v1`)
+# Error Propagation, Fokker-Planck Adjoint, and Martingale/FBSDE Links (`arXiv:2506.20308v2`)
 
-This module formalizes Sections 2.4–2.6 of `arXiv:2506.20308v1` under standard Lean axioms:
+This module formalizes Sections 2.4–2.6 of `arXiv:2506.20308v2` under standard Lean axioms:
 the linearized error PDE, `L^2(ℝ^d)` integration-by-parts duality between the frozen spatial
 operator `\mathcal{L}` and its Fokker-Planck formal adjoint `\mathcal{L}^*`, the weighted error
 ODE and adjoint error representation at `(0, x₀)`, and exact equivalences between the random

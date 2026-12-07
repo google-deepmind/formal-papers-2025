@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muhittin Evren Aydin, Rafael López,
    "Extension of a problem of Euler in Lorentz-Minkowski plane", arXiv:2508.17314
-   (arXiv:2508.17314v5), https://arxiv.org/abs/2508.17314,
+   (arXiv:2508.17314v1), https://arxiv.org/abs/2508.17314,
    DOI: https://doi.org/10.1016/j.exmath.2026.125811. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -32,7 +32,7 @@ import Mathlib.Topology.Order.Compact
 Elliptic comparison principle for the shifted $\alpha$-curvature $\overline{\kappa}$, non-existence
 of closed $C^1$ spacelike curves, and the sharp $\alpha > 1$ lower bound for properly immersed
 $\alpha$-stationary spacelike curves in $\mathcal{C}^-$ far from the lightlike cone for
-`arXiv:2508.17314v5` under standard Lean axioms.
+`arXiv:2508.17314v1` under standard Lean axioms.
 
 ## Main declarations
 
@@ -48,13 +48,13 @@ $\alpha$-stationary spacelike curves in $\mathcal{C}^-$ far from the lightlike c
 
 ## Source correspondence
 
-- `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v5`):
+- `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v1`):
   Section 2 (lines 244--267), Theorem 2.4 (`\label{t24}`, lines 252--264), and Remark 2.5
   (lines 266--267).
 
 ## Formalization Notes
 
-In Section 2 (lines 248--256 of `arXiv:2508.17314v5`), the literal shifted cone
+In Section 2 (lines 248--256 of `arXiv:2508.17314v1`), the literal shifted cone
 $\mathcal{C}_\delta = \{(x, y) : x^2 - (y - \delta)^2 < 0\}$ (`literalShiftedCone`) contains the
 entire lower origin-centered hyperbolic circle $s \mapsto (\sinh s, -\cosh s)$, which is a
 properly immersed $1$-stationary spacelike curve in $\mathcal{C}^-$ with $\alpha = 1 \not> 1$

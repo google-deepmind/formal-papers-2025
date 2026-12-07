@@ -22,7 +22,7 @@ public import Papers.arxiv_2502_05821.RandomAltMaps
 This module combines Higman's group construction and linear-algebraic reduction
 (`HigmanReduction`) with the probabilistic non-degeneracy theorems (`RandomAltMaps` and
 `QuadraticCharTwo`) to prove the two main existence theorems of Eberhard and Sabatini's
-*"Probabilistic construction of some extremal $p$-groups"* (`arXiv:2502.05821v1`) under standard
+*"Probabilistic construction of some extremal $p$-groups"* (`arXiv:2502.05821v2`) under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Theorem 1.1 (`\label{thExTop}`, ll. 179–188)**:

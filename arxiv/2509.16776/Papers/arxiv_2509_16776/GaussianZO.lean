@@ -211,7 +211,7 @@ theorem fderiv_weightedSumrate_channelTwoPointDiff {M K S : ℕ} {Ω : Type*}
   refine Finset.sum_congr rfl fun p _ ↦ ?_
   rw [map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul, mul_comm, mul_comm (dH p).im]
 
-/-- Explicit real-and-imaginary Wirtinger co-gradient sample estimator form (eq. (4) of
+/-- Explicit real-and-imaginary Wirtinger co-gradient sample estimator form (eq. (3) of
 `arXiv:2509.16776v1`) for the zeroth-order compositional sample gradient
 $\mathbf{D}_\mu(\boldsymbol{\theta}, \omega, \mathbf{U}; \mathbf{W})$. -/
 theorem zoSampleGrad_eq_real_imag_inner {M K S : ℕ} {Ω : Type*}

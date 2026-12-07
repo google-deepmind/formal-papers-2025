@@ -37,13 +37,13 @@ equal $\lvert\mathrm{Disc}(g_k)\rvert$.
 
 ## Source correspondence
 
-Formalizes Theorem 1.1 (`\label{thm1.1}`, lines 78--84) and the synthesis of Section 6
+Formalizes Theorem 1.1 (lines 78--84) and the synthesis of Section 6
 (lines 489--737) of Batte and Luca (`arXiv:2504.02514v1`,
 `main.tex`).
 
 ## Formalization Notes
 
-None in `thm1.1` itself; see `README.md#formalization-notes` for the two statement
+None in Theorem 1.1 itself; see `README.md#formalization-notes` for the two statement
 discrepancies in intermediate bounds of Sections 6.2 and 6.4.
 -/
 

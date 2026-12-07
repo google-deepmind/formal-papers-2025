@@ -49,38 +49,38 @@ counterexamples under standard Lean axioms.
 
 Read against `brainlab.tex` (`arXiv:2509.04133`):
 
-* `\label{alg:proxextragradvr}`, `\label{alg3:line11}` (lines 277–300, 804–806): `vrBar`,
-  `vrHalfStep`, `vrEstimator`, `vrNextZ`, `vrNextOmega`, `vrStepDet`, `vrTrajectoryDet`,
+* Algorithm 3 (`brainlab.tex:277–300`) and Appendix D Bernoulli update (`brainlab.tex:804–806`):
+  `vrBar`, `vrHalfStep`, `vrEstimator`, `vrNextZ`, `vrNextOmega`, `vrStepDet`, `vrTrajectoryDet`,
   `vrEpochDet`, `rrVRRunDet`, `soVRRunDet`, `bernoulliSeqPMF`, `rrVRSamplePMF`, `soVRSamplePMF`,
   `vrStepPMF`, `rrVRPMF`, `soVRPMF`, `pmfExpect_rrVRPMF_eq_tsum`, `pmfExpect_soVRPMF_eq_tsum`,
   `pmfExpect_rrVRSamplePMF_eq_integral`, `pmfExpect_soVRSamplePMF_eq_integral`,
   `pmfExpect_vrNextOmega_norm_sq`.
-* `\label{th:proxegvr}` and `\label{D}` (`\label{t2:ineq1}`,
-  lines 306–313, 701–821): `vrPotential`, `vrWeightedPotential`, `norm_vrNextZ_sub_sq_le`,
-  `norm_vrNextZ_sub_sq_le_of_alpha_ge`, `norm_vrNextZ_sub_sq_le_coupled`,
-  `rrVR_partial_convergence`, `soVR_partial_convergence`, `rrVR_convergence`, `soVR_convergence`,
-  `rrVR_weighted_convergence`, `soVR_weighted_convergence`.
+* Theorem 2 and Appendix D (`brainlab.tex:306–313, 701–821`, Eqs. (14)–(15)): `vrPotential`,
+  `vrWeightedPotential`, `norm_vrNextZ_sub_sq_le`, `norm_vrNextZ_sub_sq_le_of_alpha_ge`,
+  `norm_vrNextZ_sub_sq_le_coupled`, `rrVR_partial_convergence`, `soVR_partial_convergence`,
+  `rrVR_convergence`, `soVR_convergence`, `rrVR_weighted_convergence`,
+  `soVR_weighted_convergence`.
 * Uncoupled-parameter and small-`α` sharpness checks: `vr_uncoupled_alpha_counterexample_n1`,
   `vr_uncoupled_alpha_counterexample_n2`, `vr_small_alpha_counterexample`.
 
 ## Formalization Notes
 
-* In `arXiv:2509.04133`, `\label{alg:proxextragradvr}` (line 281) introduces $\alpha \in (0, 1)$
-  as a free algorithm parameter, and `\label{th:proxegvr}` (lines 306–313, 702–706) states the
+* In `arXiv:2509.04133`, Algorithm 3 (`brainlab.tex:281`) introduces $\alpha \in (0, 1)$
+  as a free algorithm parameter, and Theorem 2 (`brainlab.tex:306–313, 702–706`) states the
   unweighted Lyapunov bound $V_S^n \le (1 - \gamma \mu / 4)^T V_0^0$ under
   $\gamma \le (1 - \alpha)\mu / (6 L^2)$ and $p = 1 / n$ without stating the coupling
-  $\alpha = 1 - p$ (nor $n \ge 2$) substituted at line 812 of `\label{D}`. When $\alpha \ne 1 - p$
-  (for instance $n = 2, p = 1 / 2, \alpha = 9 / 10$, or $n = 1, p = 1$ where
+  $\alpha = 1 - p$ (nor $n \ge 2$) substituted at `brainlab.tex:812` of Appendix D. When
+  $\alpha \ne 1 - p$ (for instance $n = 2, p = 1 / 2, \alpha = 9 / 10$, or $n = 1, p = 1$ where
   $1 - p = 0 \notin (0, 1)$), the unweighted bound does not hold
   (`vr_uncoupled_alpha_counterexample_n2`, `vr_uncoupled_alpha_counterexample_n1`); in addition,
-  dropping $(\gamma \mu / 2 - \alpha)\|z_s^{t+1/2} - z_s^t\|^2$ at line 791 uses
+  dropping $(\gamma \mu / 2 - \alpha)\|z_s^{t+1/2} - z_s^t\|^2$ at `brainlab.tex:791` uses
   $\gamma \mu \le 2\alpha$ (`vr_small_alpha_counterexample`), which holds automatically when
   $\alpha \ge 1 / 13$ and in particular whenever $\alpha = 1 - 1 / n$ with $n \ge 2$. Both the
   coupled unweighted theorem (`rrVR_convergence`, `soVR_convergence`) and the general weighted
   potential bound (`rrVR_weighted_convergence`, `soVR_weighted_convergence`) are formalized here.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -96,7 +96,7 @@ section VRAlgorithmDefs
 variable {H : Type*}
 
 /-- Convex combination anchor $\overline{z} = \alpha z + (1 - \alpha)\omega$. -/
-def vrBar [AddCommGroup H] [Module ℝ H] (α : ℝ) (z ω : H) : H := α • z + (1 - α) • ω
+@[expose] def vrBar [AddCommGroup H] [Module ℝ H] (α : ℝ) (z ω : H) : H := α • z + (1 - α) • ω
 /-- Defining formula for `vrBar`. -/
 theorem vrBar_def [AddCommGroup H] [Module ℝ H] (α : ℝ) (z ω : H) :
     vrBar α z ω = α • z + (1 - α) • ω := rfl
@@ -104,15 +104,16 @@ theorem vrBar_def [AddCommGroup H] [Module ℝ H] (α : ℝ) (z ω : H) :
     vrBar α z ω = α • z + (1 - α) • ω := rfl
 /-- Variance-reduced extragradient half-step
 $z^{t+1/2} = \mathrm{prox}_{\gamma g}(\overline{z} - \gamma F(\omega))$. -/
-def vrHalfStep [NormedAddCommGroup H] [Module ℝ H] {n : ℕ} (F : Fin n → H → H) (g : H → EReal)
-    (γ α : ℝ) (z ω : H) : H := proxStep g γ (vrBar α z ω - γ • finiteSumOp F ω)
+@[expose] def vrHalfStep [NormedAddCommGroup H] [Module ℝ H] {n : ℕ} (F : Fin n → H → H)
+    (g : H → EReal) (γ α : ℝ) (z ω : H) : H :=
+  proxStep g γ (vrBar α z ω - γ • finiteSumOp F ω)
 /-- Defining formula for `vrHalfStep`. -/
 theorem vrHalfStep_def [NormedAddCommGroup H] [Module ℝ H] {n : ℕ} (F : Fin n → H → H)
     (g : H → EReal) (γ α : ℝ) (z ω : H) :
     vrHalfStep F g γ α z ω = proxStep g γ (vrBar α z ω - γ • finiteSumOp F ω) := rfl
 /-- Variance-reduced operator estimator
 $\hat{F}_i(z^{t+1/2}) = F_i(z^{t+1/2}) - F_i(\omega) + F(\omega)$ at component index `i`. -/
-def vrEstimator [AddCommGroup H] [Module ℝ H] {n : ℕ} (F : Fin n → H → H) (i : Fin n)
+@[expose] def vrEstimator [AddCommGroup H] [Module ℝ H] {n : ℕ} (F : Fin n → H → H) (i : Fin n)
     (ω zHalf : H) : H := F i zHalf - F i ω + finiteSumOp F ω
 /-- Defining formula for `vrEstimator`. -/
 theorem vrEstimator_def [AddCommGroup H] [Module ℝ H] {n : ℕ} (F : Fin n → H → H) (i : Fin n)
@@ -132,8 +133,8 @@ theorem pmfVecExpect_uniformPermPMF_vrEstimator [AddCommGroup H] [Module ℝ H] 
     pmfVecExpect_uniformPermPMF_apply_op, pmfVecExpect_const, sub_add_cancel]
 /-- Variance-reduced extragradient full-step iterate
 $z^{t+1} = \mathrm{prox}_{\gamma g}(\overline{z} - \gamma \hat{F}_i(z^{t+1/2}))$. -/
-def vrNextZ [NormedAddCommGroup H] [Module ℝ H] {n : ℕ} (F : Fin n → H → H) (g : H → EReal)
-    (γ α : ℝ) (i : Fin n) (z ω : H) : H :=
+@[expose] def vrNextZ [NormedAddCommGroup H] [Module ℝ H] {n : ℕ} (F : Fin n → H → H)
+    (g : H → EReal) (γ α : ℝ) (i : Fin n) (z ω : H) : H :=
   proxStep g γ (vrBar α z ω - γ • vrEstimator F i ω (vrHalfStep F g γ α z ω))
 /-- Defining formula for `vrNextZ`. -/
 theorem vrNextZ_def [NormedAddCommGroup H] [Module ℝ H] {n : ℕ} (F : Fin n → H → H)
@@ -141,7 +142,7 @@ theorem vrNextZ_def [NormedAddCommGroup H] [Module ℝ H] {n : ℕ} (F : Fin n �
     vrNextZ F g γ α i z ω =
       proxStep g γ (vrBar α z ω - γ • vrEstimator F i ω (vrHalfStep F g γ α z ω)) := rfl
 /-- Bernoulli snapshot update returning `z` on `true` and retaining `ω` on `false`. -/
-def vrNextOmega (z ω : H) (coin : Bool) : H := if coin then z else ω
+@[expose] def vrNextOmega (z ω : H) (coin : Bool) : H := if coin then z else ω
 /-- Defining formula for `vrNextOmega`. -/
 theorem vrNextOmega_def (z ω : H) (coin : Bool) : vrNextOmega z ω coin = if coin then z else ω :=
   rfl
@@ -150,8 +151,8 @@ theorem vrNextOmega_def (z ω : H) (coin : Bool) : vrNextOmega z ω coin = if co
 /-- Snapshot update on `false` retains `ω`. -/
 @[simp, grind =] theorem vrNextOmega_false (z ω : H) : vrNextOmega z ω false = ω := rfl
 /-- Deterministic single-step joint transition `(z, ω) ↦ (z^{t+1}, ω^{t+1})`. -/
-def vrStepDet [NormedAddCommGroup H] [Module ℝ H] {n : ℕ} (F : Fin n → H → H) (g : H → EReal)
-    (γ α : ℝ) (i : Fin n) (coin : Bool) (st : H × H) : H × H :=
+@[expose] def vrStepDet [NormedAddCommGroup H] [Module ℝ H] {n : ℕ} (F : Fin n → H → H)
+    (g : H → EReal) (γ α : ℝ) (i : Fin n) (coin : Bool) (st : H × H) : H × H :=
   (vrNextZ F g γ α i st.1 st.2, vrNextOmega st.1 st.2 coin)
 /-- Defining formula for `vrStepDet`. -/
 theorem vrStepDet_def [NormedAddCommGroup H] [Module ℝ H] {n : ℕ} (F : Fin n → H → H)
@@ -166,7 +167,7 @@ theorem vrStepDet_def [NormedAddCommGroup H] [Module ℝ H] {n : ℕ} (F : Fin n
     (F : Fin n → H → H) (g : H → EReal) (γ α : ℝ) (i : Fin n) (coin : Bool) (st : H × H) :
     (vrStepDet F g γ α i coin st).2 = vrNextOmega st.1 st.2 coin := rfl
 /-- Deterministic `k`-step trajectory driven by `s : Fin k → Fin n × Bool`. -/
-def vrTrajectoryDet [NormedAddCommGroup H] [Module ℝ H] {n : ℕ} (F : Fin n → H → H)
+@[expose] def vrTrajectoryDet [NormedAddCommGroup H] [Module ℝ H] {n : ℕ} (F : Fin n → H → H)
     (g : H → EReal) (γ α : ℝ) : ∀ k : ℕ, (Fin k → Fin n × Bool) → H × H → H × H
   | 0, _, st => st
   | k + 1, s, st =>
@@ -184,14 +185,15 @@ def vrTrajectoryDet [NormedAddCommGroup H] [Module ℝ H] {n : ℕ} (F : Fin n �
       vrStepDet F g γ α (s (Fin.last k)).1 (s (Fin.last k)).2
         (vrTrajectoryDet F g γ α k (fun j ↦ s j.castSucc) st) := rfl
 /-- Deterministic intra-epoch prefix of `r` steps (`r ≤ n`) under `π` and `coins`. -/
-def vrEpochPrefixDet [NormedAddCommGroup H] [Module ℝ H] {n : ℕ} (F : Fin n → H → H)
+@[expose] def vrEpochPrefixDet [NormedAddCommGroup H] [Module ℝ H] {n : ℕ} (F : Fin n → H → H)
     (g : H → EReal) (γ α : ℝ) (π : Equiv.Perm (Fin n)) (coins : Fin n → Bool) (r : ℕ)
     (hr : r ≤ n) (st : H × H) : H × H :=
   vrTrajectoryDet F g γ α r
     (fun j ↦ (π ⟨j.1, j.2.trans_le hr⟩, coins ⟨j.1, j.2.trans_le hr⟩)) st
 /-- Deterministic full-epoch transition (`n` inner steps) under `π` and `coins`. -/
-def vrEpochDet [NormedAddCommGroup H] [Module ℝ H] {n : ℕ} (F : Fin n → H → H) (g : H → EReal)
-    (γ α : ℝ) (π : Equiv.Perm (Fin n)) (coins : Fin n → Bool) (st : H × H) : H × H :=
+@[expose] def vrEpochDet [NormedAddCommGroup H] [Module ℝ H] {n : ℕ} (F : Fin n → H → H)
+    (g : H → EReal) (γ α : ℝ) (π : Equiv.Perm (Fin n)) (coins : Fin n → Bool) (st : H × H) :
+    H × H :=
   vrTrajectoryDet F g γ α n (fun j ↦ (π j, coins j)) st
 /-- Defining formula for `vrEpochDet`. -/
 theorem vrEpochDet_def [NormedAddCommGroup H] [Module ℝ H] {n : ℕ} (F : Fin n → H → H)
@@ -203,8 +205,9 @@ theorem vrEpochDet_def [NormedAddCommGroup H] [Module ℝ H] {n : ℕ} (F : Fin 
     (coins : Fin n → Bool) (st : H × H) :
     vrEpochPrefixDet F g γ α π coins n le_rfl st = vrEpochDet F g γ α π coins st := rfl
 /-- Deterministic `S`-epoch execution of Random Reshuffling (RR) variance-reduced extragradient. -/
-def rrVRRunDet [NormedAddCommGroup H] [Module ℝ H] {n : ℕ} (F : Fin n → H → H) (g : H → EReal)
-    (γ α : ℝ) : ∀ S : ℕ, (Fin S → Equiv.Perm (Fin n) × (Fin n → Bool)) → H × H → H × H
+@[expose] def rrVRRunDet [NormedAddCommGroup H] [Module ℝ H] {n : ℕ} (F : Fin n → H → H)
+    (g : H → EReal) (γ α : ℝ) : ∀ S : ℕ, (Fin S → Equiv.Perm (Fin n) × (Fin n → Bool)) →
+    H × H → H × H
   | 0, _, st => st
   | S + 1, ωs, st =>
       let ep := ωs (Fin.last S)
@@ -230,8 +233,9 @@ def vrEpochsWithPermDet [NormedAddCommGroup H] [Module ℝ H] {n : ℕ} (F : Fin
       vrEpochDet F g γ α π (css (Fin.last S))
         (vrEpochsWithPermDet F g γ α π S (fun s ↦ css s.castSucc) st)
 /-- Deterministic `S`-epoch execution of Shuffle Once (SO) variance-reduced extragradient. -/
-def soVRRunDet [NormedAddCommGroup H] [Module ℝ H] {n : ℕ} (F : Fin n → H → H) (g : H → EReal)
-    (γ α : ℝ) (S : ℕ) (ωs : Equiv.Perm (Fin n) × (Fin S → Fin n → Bool)) (st : H × H) : H × H :=
+@[expose] def soVRRunDet [NormedAddCommGroup H] [Module ℝ H] {n : ℕ} (F : Fin n → H → H)
+    (g : H → EReal) (γ α : ℝ) (S : ℕ) (ωs : Equiv.Perm (Fin n) × (Fin S → Fin n → Bool))
+    (st : H × H) : H × H :=
   vrEpochsWithPermDet F g γ α ωs.1 S ωs.2 st
 /-- Defining formula for `soVRRunDet`. -/
 theorem soVRRunDet_def [NormedAddCommGroup H] [Module ℝ H] {n : ℕ} (F : Fin n → H → H)
@@ -256,7 +260,7 @@ end VRAlgorithmDefs
 section VRStochasticInfrastructure
 
 /-- Product `PMF` of `k` independent `Bool` coin flips with parameter `p` (`0 ≤ p ≤ 1`). -/
-def bernoulliSeqPMF (p : ℝ) (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) : ∀ k : ℕ, PMF (Fin k → Bool)
+@[expose] def bernoulliSeqPMF (p : ℝ) (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) : ∀ k : ℕ, PMF (Fin k → Bool)
   | 0 => PMF.pure Fin.elim0
   | k + 1 =>
       (bernoulliSeqPMF p hp₀ hp₁ k).bind fun bs ↦
@@ -295,7 +299,7 @@ theorem pmfExpect_bernoulliSeqPMF_prefix (p : ℝ) (hp₀ : 0 ≤ p) (hp₁ : p 
       exact ih hrm
     · rfl
 /-- Single-epoch RR-VR sample distribution on `Equiv.Perm (Fin n) × (Fin n → Bool)`. -/
-def rrVREpochSamplePMF (n : ℕ) (p : ℝ) (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) :
+@[expose] def rrVREpochSamplePMF (n : ℕ) (p : ℝ) (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) :
     PMF (Equiv.Perm (Fin n) × (Fin n → Bool)) :=
   (uniformPermPMF n).bind fun π ↦ (bernoulliSeqPMF p hp₀ hp₁ n).map fun cs ↦ (π, cs)
 /-- Defining formula for `rrVREpochSamplePMF`. -/
@@ -318,7 +322,7 @@ def vrEpochCoinsPMF (n : ℕ) (p : ℝ) (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) :
       (vrEpochCoinsPMF n p hp₀ hp₁ S).bind fun css ↦
         (bernoulliSeqPMF p hp₀ hp₁ n).map fun cs ↦ Fin.snoc css cs
 /-- `S`-epoch SO-VR sample distribution on `Equiv.Perm (Fin n) × (Fin S → Fin n → Bool)`. -/
-def soVRSamplePMF (n : ℕ) (p : ℝ) (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (S : ℕ) :
+@[expose] def soVRSamplePMF (n : ℕ) (p : ℝ) (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (S : ℕ) :
     PMF (Equiv.Perm (Fin n) × (Fin S → Fin n → Bool)) :=
   (uniformPermPMF n).bind fun π ↦ (vrEpochCoinsPMF n p hp₀ hp₁ S).map fun css ↦ (π, css)
 /-- Defining formula for `soVRSamplePMF`. -/
@@ -330,8 +334,8 @@ theorem soVRSamplePMF_def (n : ℕ) (p : ℝ) (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1
 section StatePMFs
 variable {H : Type*} [NormedAddCommGroup H] [Module ℝ H]
 /-- Single-step pushforward state distribution on `H × H` given `i` and `(z, ω)`. -/
-def vrStepPMF {n : ℕ} (F : Fin n → H → H) (g : H → EReal) (γ α p : ℝ) (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1)
-    (i : Fin n) (z ω : H) : PMF (H × H) :=
+@[expose] def vrStepPMF {n : ℕ} (F : Fin n → H → H) (g : H → EReal) (γ α p : ℝ) (hp₀ : 0 ≤ p)
+    (hp₁ : p ≤ 1) (i : Fin n) (z ω : H) : PMF (H × H) :=
   (bernoulliBoolPMF p hp₀ hp₁).map fun b ↦ vrStepDet F g γ α i b (z, ω)
 /-- Defining formula for `vrStepPMF`. -/
 theorem vrStepPMF_def {n : ℕ} (F : Fin n → H → H) (g : H → EReal) (γ α p : ℝ) (hp₀ : 0 ≤ p)
@@ -339,8 +343,8 @@ theorem vrStepPMF_def {n : ℕ} (F : Fin n → H → H) (g : H → EReal) (γ α
     vrStepPMF F g γ α p hp₀ hp₁ i z ω =
       (bernoulliBoolPMF p hp₀ hp₁).map fun b ↦ vrStepDet F g γ α i b (z, ω) := rfl
 /-- Single-epoch pushforward state distribution on `H × H` for fixed permutation `π`. -/
-def vrEpochPMF {n : ℕ} (F : Fin n → H → H) (g : H → EReal) (γ α p : ℝ) (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1)
-    (π : Equiv.Perm (Fin n)) (st : H × H) : PMF (H × H) :=
+@[expose] def vrEpochPMF {n : ℕ} (F : Fin n → H → H) (g : H → EReal) (γ α p : ℝ) (hp₀ : 0 ≤ p)
+    (hp₁ : p ≤ 1) (π : Equiv.Perm (Fin n)) (st : H × H) : PMF (H × H) :=
   (bernoulliSeqPMF p hp₀ hp₁ n).map fun cs ↦ vrEpochDet F g γ α π cs st
 /-- Defining formula for `vrEpochPMF`. -/
 theorem vrEpochPMF_def {n : ℕ} (F : Fin n → H → H) (g : H → EReal) (γ α p : ℝ) (hp₀ : 0 ≤ p)
@@ -348,8 +352,8 @@ theorem vrEpochPMF_def {n : ℕ} (F : Fin n → H → H) (g : H → EReal) (γ �
     vrEpochPMF F g γ α p hp₀ hp₁ π st =
       (bernoulliSeqPMF p hp₀ hp₁ n).map fun cs ↦ vrEpochDet F g γ α π cs st := rfl
 /-- `S`-epoch RR-VR pushforward state distribution on `H × H`. -/
-def rrVRPMF {n : ℕ} (F : Fin n → H → H) (g : H → EReal) (γ α p : ℝ) (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1)
-    (S : ℕ) (st : H × H) : PMF (H × H) :=
+@[expose] def rrVRPMF {n : ℕ} (F : Fin n → H → H) (g : H → EReal) (γ α p : ℝ) (hp₀ : 0 ≤ p)
+    (hp₁ : p ≤ 1) (S : ℕ) (st : H × H) : PMF (H × H) :=
   (rrVRSamplePMF n p hp₀ hp₁ S).map fun ωs ↦ rrVRRunDet F g γ α S ωs st
 /-- Defining formula for `rrVRPMF`. -/
 theorem rrVRPMF_def {n : ℕ} (F : Fin n → H → H) (g : H → EReal) (γ α p : ℝ) (hp₀ : 0 ≤ p)
@@ -357,8 +361,8 @@ theorem rrVRPMF_def {n : ℕ} (F : Fin n → H → H) (g : H → EReal) (γ α p
     rrVRPMF F g γ α p hp₀ hp₁ S st =
       (rrVRSamplePMF n p hp₀ hp₁ S).map fun ωs ↦ rrVRRunDet F g γ α S ωs st := rfl
 /-- `S`-epoch SO-VR pushforward state distribution on `H × H`. -/
-def soVRPMF {n : ℕ} (F : Fin n → H → H) (g : H → EReal) (γ α p : ℝ) (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1)
-    (S : ℕ) (st : H × H) : PMF (H × H) :=
+@[expose] def soVRPMF {n : ℕ} (F : Fin n → H → H) (g : H → EReal) (γ α p : ℝ) (hp₀ : 0 ≤ p)
+    (hp₁ : p ≤ 1) (S : ℕ) (st : H × H) : PMF (H × H) :=
   (soVRSamplePMF n p hp₀ hp₁ S).map fun ωs ↦ soVRRunDet F g γ α S ωs st
 /-- `soVRPMF` Defining formula. -/
 theorem soVRPMF_def {n : ℕ} (F : Fin n → H → H) (g : H → EReal) (γ α p : ℝ) (hp₀ : 0 ≤ p)
@@ -412,7 +416,7 @@ end StatePMFs
 section Potentials
 variable {H : Type*} [NormedAddCommGroup H]
 /-- Unweighted Lyapunov potential $V(z, \omega) = \|z - z^*\|^2 + \|\omega - z^*\|^2$. -/
-def vrPotential (zStar : H) (st : H × H) : ℝ := ‖st.1 - zStar‖ ^ 2 + ‖st.2 - zStar‖ ^ 2
+@[expose] def vrPotential (zStar : H) (st : H × H) : ℝ := ‖st.1 - zStar‖ ^ 2 + ‖st.2 - zStar‖ ^ 2
 /-- Defining formula for `vrPotential`. -/
 theorem vrPotential_def (zStar : H) (st : H × H) :
     vrPotential zStar st = ‖st.1 - zStar‖ ^ 2 + ‖st.2 - zStar‖ ^ 2 := rfl
@@ -424,7 +428,7 @@ theorem vrPotential_nonneg (zStar : H) (st : H × H) : 0 ≤ vrPotential zStar s
   rw [vrPotential_def]; positivity
 /-- Weighted Lyapunov potential
 $W_{\alpha, p}(z, \omega) = \|z - z^*\|^2 + \frac{1 - \alpha}{p}\|\omega - z^*\|^2$. -/
-def vrWeightedPotential (α p : ℝ) (zStar : H) (st : H × H) : ℝ :=
+@[expose] def vrWeightedPotential (α p : ℝ) (zStar : H) (st : H × H) : ℝ :=
   ‖st.1 - zStar‖ ^ 2 + ((1 - α) / p) * ‖st.2 - zStar‖ ^ 2
 /-- Defining formula for `vrWeightedPotential`. -/
 theorem vrWeightedPotential_def (α p : ℝ) (zStar : H) (st : H × H) :

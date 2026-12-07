@@ -10,12 +10,12 @@ module
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md. -/
 
-public import Papers.arxiv_2505_06229.SigmoidalKernel
 public import Papers.arxiv_2505_06229.FractalInterpolation
 public import TauCeti.Analysis.Holder.Normed
 public import Mathlib.Topology.MetricSpace.HolderNorm
 
 import PaperLib.Dynamics.IteratedFunctionSystem.FractalInterpolation.Univariate
+import Papers.arxiv_2505_06229.SigmoidalKernel
 import TauCeti.Topology.MetricSpace.Holder
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Hölderian Function Spaces and Endpoint Interpolation Subspaces
 
-Formalization of Section 4 (`\label{sec4}`, Definition 4.1, lines 514–528) of Bhat, Khan, and
+Formalization of Section 4 (Definition 4.1, lines 514–528) of Bhat, Khan, and
 Mursaleen (`arXiv:2505.06229v2`), equipping `TauCeti.HolderSpace μ (Set.Icc a b) ℝ` with the
 paper's Hölderian norm $\|\phi\|_{0,\mu} = \max\{\|\phi\|_\infty, |\phi|_\mu\}$, proving
 equivalence with the canonical sum norm, constructing sub-exponent embeddings

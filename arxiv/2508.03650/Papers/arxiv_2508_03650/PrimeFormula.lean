@@ -55,7 +55,7 @@ Corresponds to `arXiv:2508.03650` (`ForbiddenDifferencesPaper4.tex`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_03650
 
@@ -67,7 +67,7 @@ def primeExceptSet : Finset ℕ :=
   {2, 3, 4, 11, 12}
 
 /-- Definitional unfolding of `primeExceptSet`. -/
-theorem primeExceptSet_def : primeExceptSet = ({2, 3, 4, 11, 12} : Finset ℕ) :=
+theorem primeExceptSet_def : primeExceptSet = ({2, 3, 4, 11, 12} : Finset ℕ) := by
   rfl
 
 /-- Elementwise membership characterization for `primeExceptSet`. -/
@@ -83,7 +83,7 @@ noncomputable def primeFormula (N : ℕ) : ℕ :=
 
 /-- Definitional unfolding of `primeFormula`. -/
 theorem primeFormula_def (N : ℕ) :
-    primeFormula N = ⌈(N : ℝ) / 4⌉₊ + if N ∈ primeExceptSet then 1 else 0 :=
+    primeFormula N = ⌈(N : ℝ) / 4⌉₊ + if N ∈ primeExceptSet then 1 else 0 := by
   rfl
 
 private lemma ceil_div_four_eq (N : ℕ) : ⌈(N : ℝ) / 4⌉₊ = (N + 3) / 4 := by

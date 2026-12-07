@@ -30,7 +30,7 @@ import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
 Formalization under standard Lean axioms of Section 4 (`sec:generalized_zeta_computation`,
 lines 774–1186) from Andreas A. Buchheit, Jonathan K. Busse, Torsten Keßler, and
 Filipp N. Rybakov, *Zeta expansion for long-range interactions under periodic boundary conditions
-with applications to micromagnetics* (`arXiv:2509.26274v1`):
+with applications to micromagnetics* (`arXiv:2509.26274v3`):
 
 - **Lemma 4.1 (`der-crandall`, lines 788–824)** and **Remark 4.2 (lines 860–867)**:
   analytic representations of multi-index partial derivatives $G_\nu^{(\bm\alpha)}(\bm r)$,
@@ -47,7 +47,7 @@ with applications to micromagnetics* (`arXiv:2509.26274v1`):
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2509.26274v1`):
+Corresponds to `main.tex` (`arXiv:2509.26274v3`):
 - Lemma 4.1 (`der-crandall`, lines 788–824): `Papers.«arxiv-2509.26274».crandallUpperDeriv_eq`,
   `Papers.«arxiv-2509.26274».crandallLowerDeriv_eq`,
   `Papers.«arxiv-2509.26274».incompleteBesselDeriv_eq`,

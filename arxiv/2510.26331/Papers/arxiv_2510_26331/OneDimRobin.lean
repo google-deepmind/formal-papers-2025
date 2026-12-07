@@ -22,7 +22,7 @@ import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 # Section 2: Spectrum of the One-Dimensional Robin Problem on $(0, 1)$
 
 This module formalizes Section 2 of Guowei Dai and Yingxin Sun,
-*"Complete spectrum of the Robin eigenvalue problem on the ball"* (`arXiv:2510.26331v1`),
+*"Complete spectrum of the Robin eigenvalue problem on the ball"* (`arXiv:2510.26331v3`),
 including the analytic properties of the characteristic branches $\alpha_\pm$, Proposition 2.1
 (parts (a), (b), and (c)), the critical threshold $\alpha = -2$ for negative eigenvalues, and the
 asymptotic limits as $\alpha \to -\infty$.

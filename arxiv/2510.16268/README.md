@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2510.16268v1`: Common Fixed Point Theorems and Invariant Approximation for $(f, g)$-Weakly Contractive Maps
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Common Fixed Point Theorems Of Weakly Compatible Maps Satisfying $(f,g)$-Weakly Contractive Condition And Invariant Approximation Results*

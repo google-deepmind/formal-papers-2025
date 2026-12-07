@@ -1,7 +1,9 @@
-# Symmetries-enhanced Multi-Agent Reinforcement Learning (`arXiv:2501.01136v1`)
+# Symmetries-enhanced Multi-Agent Reinforcement Learning (`arXiv:2501.01136v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Nikolaos Bousias, Stefanos Pertigkiozoglou, Kostas Daniilidis, and
-George Pappas, *Symmetries-enhanced Multi-Agent Reinforcement Learning* (`arXiv:2501.01136v1`),
+George Pappas, *Symmetries-enhanced Multi-Agent Reinforcement Learning* (`arXiv:2501.01136v2`),
 covering all sound definitions, lemmas, propositions, theorems, and corollaries under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), together with a standard-Lean-axioms
 refutation and sharp repairs of the literal second assertion of Proposition 1 (Section 4).
@@ -11,41 +13,50 @@ refutation and sharp repairs of the literal second assertion of Proposition 1 (S
 - **Title**: *Symmetries-enhanced Multi-Agent Reinforcement Learning*
 - **Author(s)**: Nikolaos Bousias, Stefanos Pertigkiozoglou, Kostas Daniilidis, George Pappas
 - **Copyright**: Copyright © 2025 Nikolaos Bousias, Stefanos Pertigkiozoglou, Kostas Daniilidis, George Pappas (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.01136 (`arXiv:2501.01136v1`); arXiv cs.RO (2025)
+- **Source**: https://arxiv.org/abs/2501.01136 (`arXiv:2501.01136v2`); arXiv cs.RO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
-## Refuted Key Results
-
-- **Proposition 1, Part 2** (Section 4, `files/DynamicalSystemSymmetries.tex:60-62` and Appendix I, `files/Appendix.tex:55-76`, `arXiv:2501.01136v1`) — refuted under standard Lean axioms by `Papers.arxiv_2501_01136.not_exists_equivariant_lifted_optimal_policy_exp2` (with standing-hypothesis non-vacuity `Papers.arxiv_2501_01136.non_vacuity_artificial_equivariance_exp2`): the second assertion of Proposition 1, claiming that whenever $\mathcal{L}$ is $G$-invariant there exists an optimal lifted policy $\hat{\pi}^* : \mathcal{X}^N \to \hat{\mathcal{U}}$ for the constrained lifted problem (Section 4) that is $G$-equivariant, fails on the $N = 2$ system over $M = U = \mathbb{R}$ with $G = (\mathbb{R}, +)$ (`Multiplicative ℝ`), linear dynamics $f(x, u) = u e^x$, and $G$-invariant cost $L(x, u) = ((x_0 - x_1)^2 + 1)((u_0 + 1)^2 + (u_1 + 1)^2)$ for every linear left-inverse retraction $h_{\mathcal{U}}$. Part 1 (equivalence of the original multi-robot optimal control problem in Section 3 and the constrained lifted problem in Section 4) is proved unconditionally in `Papers.arxiv_2501_01136.proposition_equivariant_problem_equivalence`, and sharp repaired forms of Part 2 are proved in `Papers.arxiv_2501_01136.proposition_equivariant_problem_unconstrained_hjb` (witnessed by the non-vacuous $N = 2$ quadratic-control example `Papers.arxiv_2501_01136.non_vacuity_unconstrained_hjb_exp2`) and `Papers.arxiv_2501_01136.proposition_equivariant_problem_equivariant_retraction` (witnessed by `Papers.arxiv_2501_01136.non_vacuity_equivariant_retraction_exp2`).
-
-No downstream theoretical claims depend on the refuted literal second assertion of Proposition 1: all subsequent results in Section 5 (Main-body Lemma 2 on group canonicalization and Graphormer equivariance), Section 6 (readout equivariance and $SE(3)$ proximity invariance), and Appendix IV are mathematically independent of Proposition 1, Part 2 and are formalized in full.
-
 ## Formalization Notes
 
 Every mathematical definition, lemma, proposition, theorem, and corollary in the compiled LaTeX
-sources of `arXiv:2501.01136v1` is formalized, with the following mathematical notes and
+sources of `arXiv:2501.01136v2` is formalized, with the following mathematical notes and
 clarifications:
 
-1. **Proposition 1, Part 2 (`files/DynamicalSystemSymmetries.tex:60-62`, `files/Appendix.tex:55-76`,
-   `arXiv:2501.01136v1`):** In `files/Appendix.tex:65-73`, the proof pulls the symmetry-breaking
-   retraction $h_{\mathcal{U}}$ past $\psi_{g^{-1}}$ and substitutes $h_{\mathcal{U}}(\psi_{g^{-1}}(u))$
-   into $F(x, \cdot)$, which relies on $G$-equivariance of $h_{\mathcal{U}}$. Part 1 holds in full
-   generality (`proposition_equivariant_problem_equivalence`), literal Part 2 is refuted by
-   `not_exists_equivariant_lifted_optimal_policy_exp2` (with non-vacuity
-   `non_vacuity_artificial_equivariance_exp2`), and sharp repaired versions are proved in
-   `proposition_equivariant_problem_unconstrained_hjb` (with non-vacuity witness
-   `non_vacuity_unconstrained_hjb_exp2`) and
-   `proposition_equivariant_problem_equivariant_retraction` (with non-vacuity witness
-   `non_vacuity_equivariant_retraction_exp2`).
-2. **Preliminaries typos (`files/Preliminaries.tex:4, 17`, `arXiv:2501.01136v1`):** Line 4 writes
+1. **Proposition 1, Part 2 (Section 4, `files/DynamicalSystemSymmetries.tex:60-62`, Appendix I,
+   `files/Appendix.tex:55-76`, `arXiv:2501.01136v2`):** In `files/Appendix.tex:65-73`, the proof
+   pulls the symmetry-breaking retraction $h_{\mathcal{U}}$ past $\psi_{g^{-1}}$ and substitutes
+   $h_{\mathcal{U}}(\psi_{g^{-1}}(u))$ into $F(x, \cdot)$, which relies on $G$-equivariance of
+   $h_{\mathcal{U}}$. Part 1 (equivalence of the original multi-robot optimal control problem in
+   Section 3 and the constrained lifted problem in Section 4) holds in full generality
+   (`Papers.arxiv_2501_01136.proposition_equivariant_problem_equivalence`). The literal second
+   assertion—claiming that whenever $\mathcal{L}$ is $G$-invariant there exists an optimal lifted
+   policy $\hat{\pi}^* : \mathcal{X}^N \to \hat{\mathcal{U}}$ for the constrained lifted problem
+   (Section 4) that is $G$-equivariant—is negated under standard Lean axioms in
+   `Papers.arxiv_2501_01136.not_exists_equivariant_lifted_optimal_policy_exp2` (with
+   standing-hypothesis non-vacuity
+   `Papers.arxiv_2501_01136.non_vacuity_artificial_equivariance_exp2`), failing on the $N = 2$
+   system over $M = U = \mathbb{R}$ with $G = (\mathbb{R}, +)$ (`Multiplicative ℝ`), linear
+   dynamics $f(x, u) = u e^x$, and $G$-invariant cost
+   $L(x, u) = ((x_0 - x_1)^2 + 1)((u_0 + 1)^2 + (u_1 + 1)^2)$ for every linear left-inverse
+   retraction $h_{\mathcal{U}}$. Sharp repaired versions are proved in
+   `Papers.arxiv_2501_01136.proposition_equivariant_problem_unconstrained_hjb` (witnessed by the
+   non-vacuous $N = 2$ quadratic-control example
+   `Papers.arxiv_2501_01136.non_vacuity_unconstrained_hjb_exp2`) and
+   `Papers.arxiv_2501_01136.proposition_equivariant_problem_equivariant_retraction` (witnessed by
+   `Papers.arxiv_2501_01136.non_vacuity_equivariant_retraction_exp2`). No downstream theoretical
+   claims depend on the literal second assertion of Proposition 1: all subsequent results in
+   Section 5 (Main-body Lemma 2 on group canonicalization and Graphormer equivariance), Section 6
+   (readout equivariance and $SE(3)$ proximity invariance), and Appendix IV are mathematically
+   independent of Proposition 1, Part 2 and are formalized in full.
+2. **Preliminaries typos (`files/Preliminaries.tex:4, 17`, `arXiv:2501.01136v2`):** Line 4 writes
    the identity axiom as $e \cdot g = g \cdot e = e$ instead of $e \cdot g = g \cdot e = g$, and
    line 17 writes the codomain action signature $\psi_g : X \to X$ before evaluating $\psi_g[f(x)]$
    on $f : X \to Y$ in line 19. Standard `Group` and codomain-action signatures are used throughout
    `Defs.lean`.
 3. **HJB time derivative and minimizer selection (`files/DynamicalSystemSymmetries.tex:20-21`,
-   `files/Appendix.tex:8, 11, 16, 18-31`, `arXiv:2501.01136v1`):**
+   `files/Appendix.tex:8, 11, 16, 18-31`, `arXiv:2501.01136v2`):**
    - `files/Appendix.tex:8, 11, 16` writes $-V_\pi(t, x(t))$ and $-V^*(t, x(t))$ on the left-hand
      side of the HJB equation, omitting $\partial_t$ from $\nabla_t V_\pi(t, x(t))\,dt$ on line 10.
      The exact time-derivative equation $-\partial_t V = H$ is proved in
@@ -61,7 +72,7 @@ clarifications:
      `optimalValue`) when neither uniqueness nor freeness holds
      (`non_unique_non_free_equivariant_hjb_counterexample`).
 4. **Complete Reducibility, Schur's Lemma, and Maschke's Theorem
-   (`files/Appendix.tex:196, 200-211, 222-224`, `arXiv:2501.01136v1`):**
+   (`files/Appendix.tex:196, 200-211, 222-224`, `arXiv:2501.01136v2`):**
    - `files/Appendix.tex:196` states that if a representation $W$ is reducible (admitting a nonzero
      proper subrepresentation), then there exists an invertible similarity matrix $Q$
      block-diagonalizing $\rho(g) = Q^{-1} [\bigoplus_i \rho_i(g)] Q$ for all $g \in G$. In general,
@@ -82,7 +93,7 @@ clarifications:
      representations or repeated summands in $\mathbb{C}[S_3]$
      (`maschke_sum_dim_sq_counterexample_perm3`).
 5. **Characters, Induced Representations, and Peter-Weyl (`files/Appendix.tex:245-264`,
-   `arXiv:2501.01136v1`):**
+   `arXiv:2501.01136v2`):**
    - `files/Appendix.tex:253` writes "$H$-invariant map" for the canonical map
      $p : W \to \mathrm{Ind}_H^G(W)$ and test maps $\phi : W \to V$; standard $H$-equivariant
      linear intertwiners $W \to \mathrm{Res}_H^G(V)$ are used (`IsInducedFDRep`,

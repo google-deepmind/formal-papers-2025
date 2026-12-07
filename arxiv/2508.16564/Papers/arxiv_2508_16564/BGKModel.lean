@@ -54,15 +54,15 @@ verified under standard Lean axioms.
 
 ## Source correspondence
 
-* `sec_model.tex:5–10`, `\label{eq: BGK}`: `bgkCollisionOp`, `bgkCharacteristic_eq_zero_iff`.
-* `sec_model.tex:13–18`, `\label{eq: MU}`: `bgkMaxwellian`, `bgkMaxwellian_pos`,
+* `sec_model.tex:5–10`, Eq. (1): `bgkCollisionOp`, `bgkCharacteristic_eq_zero_iff`.
+* `sec_model.tex:13–18`, Eq. (2): `bgkMaxwellian`, `bgkMaxwellian_pos`,
   `bgkMaxwellian_eq_mul_heatKernel`.
-* `sec_model.tex:21–31`, `\label{eq: U}`: `bgkDensityMoment`, `bgkMomentumMoment`,
+* `sec_model.tex:21–31`, Eq. (3): `bgkDensityMoment`, `bgkMomentumMoment`,
   `bgkEnergyMoment`, `bgkTotalEnergy`, `bgkTempFromKinetic`, `bgkTempFromKinetic_eq_iff`.
-* `sec_model.tex:35–41`, `\label{prop: collisional_invariants}`:
+* `sec_model.tex:35–41`, Property 1:
   `integral_bgkCollisionOp_eq_zero`, `integral_smul_bgkCollisionOp_eq_zero`,
   `integral_half_norm_sq_mul_bgkCollisionOp_eq_zero`, `bgkCollisionOp_collisional_invariants`.
-* `sec_model.tex:43–49`, `\label{prop: equilibrium}`: `bgkCollisionOp_eq_zero_iff`,
+* `sec_model.tex:43–49`, Property 2: `bgkCollisionOp_eq_zero_iff`,
   `bgkCharacteristic_eq_zero_iff`, `bgkMaxwellian_moments_selfConsistent`,
   `bgkMaxwellianOfKinetic_eq`, `bgkMaxwellianOfKinetic_bgkMaxwellian`,
   `bgkMaxwellian_finTwo_eq_separable`.

@@ -19,7 +19,7 @@ public import Papers.arxiv_2512_05055.NehariGeometry
 # Section 3.2: Hammerstein Integral Equation with Two Radial Critical Points
 
 This module completes the formalization of Section 3.2 of Radu Precup and Andrei Stan,
-*A Nehari manifold method for nonvariational problems* (`arXiv:2512.05055v1`), proved under
+*A Nehari manifold method for nonvariational problems* (`arXiv:2512.05055v2`), proved under
 standard Lean axioms. For every unit cone direction $v \in K_1 \subseteq C([0, 1], \mathbb{R})$,
 the radial energy functional $\mathcal{E}(v)(t)$ associated with `hammersteinOp` and
 `hammersteinPotential` coincides with the cubic profile $g(t)$ from `HammersteinCubic.lean` and
@@ -64,7 +64,7 @@ equation with $10 < \|u\| < 10^7$.
 
 ## Formalization notes
 
-In `arXiv:2512.05055v1`, line 1450 evaluates $\int_{1/4}^{3/4} \int_{1/4}^{3/4} k(t, s)\,ds\,dt$ as
+In `arXiv:2512.05055v2`, line 1450 evaluates $\int_{1/4}^{3/4} \int_{1/4}^{3/4} k(t, s)\,ds\,dt$ as
 $\frac{1}{32}$ (exact value $\frac{1}{24} > \frac{1}{32}$) and lines 1560–1565 evaluate
 $a_0 \max_{t \in [0, 1]} \frac{t(1 - t)}{2}$ as $\frac{a_0}{4}$ (exact value $\frac{a_0}{8} =
 \frac{1}{8} > 0$, see `HammersteinCubic.lean`). Neither arithmetic slip affects conditions

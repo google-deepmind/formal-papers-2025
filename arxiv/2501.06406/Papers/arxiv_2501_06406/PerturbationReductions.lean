@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kashvi Srivastava, Justin Eilertsen,
    Victoria Booth, Santiago Schnell, "Accuracy versus Predominance: Reassessing the validity of
-   the quasi-steady-state approximation", arXiv:2501.06406 (v1),
+   the quasi-steady-state approximation", arXiv:2501.06406 (v2),
    https://arxiv.org/abs/2501.06406. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ Geometric singular perturbation reductions, normal hyperbolicity checks, origin 
 expansions, nullcline-eigenvector misalignment, TFPV ambiguity, and Appendix E / Figure 1 analysis
 for Kashvi Srivastava, Justin Eilertsen, Victoria Booth, and Santiago Schnell, *"Accuracy versus
 Predominance: Reassessing the validity of the quasi-steady-state approximation"*
-(`arXiv:2501.06406v1`):
+(`arXiv:2501.06406v2`):
 
 1. **Small-`e₀` and small-`k₂` TFPV reductions (`\eqref{MMperturb}`, `\eqref{sQSSA2}`,
    `\eqref{massAC}`, `\eqref{slowp}`)**: layer splittings, normal hyperbolicity of critical
@@ -71,7 +71,7 @@ Predominance: Reassessing the validity of the quasi-steady-state approximation"*
 
 ## Formalization Notes
 
-- `sm145_6-preprint.tex` (`arXiv:2501.06406v1`, `L413`/`L1475`, `\eqref{slowp}`/`\eqref{slowp2}`):
+- `sm145_6-preprint.tex` (`arXiv:2501.06406v2`, `L413`/`L1475`, `\eqref{slowp}`/`\eqref{slowp2}`):
   the second component `spQSSADc` corresponds to evaluating `mmDc(s, γ_SP(s))` on `gammaSP`
   (`mmField_gammaSP_eq_spQSSA`) rather than the tangent Fenichel projection `spQSSATrueDc`
   (`smallK2_fenichel_reduction`), differing by an $O(k_2^2)$ term (`spQSSATrueDc_sub_spQSSADc`).

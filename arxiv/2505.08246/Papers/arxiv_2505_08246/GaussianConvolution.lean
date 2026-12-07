@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Jonathan Brokman, Itay Gershon, Amit
    Giloni, Omer Hofman, Roman Vainshtein, Hisashi Kojima, Guy Gilboa, "Identifying Memorization
    of Diffusion Models through $p$-Laplace Analysis: Estimators, Bounds and Applications",
-   arXiv:2505.08246, https://arxiv.org/abs/2505.08246v1. Original paper copyright (c) 2026 the
+   arXiv:2505.08246, https://arxiv.org/abs/2505.08246v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,8 +15,8 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jonathan Brokman, Itay Gershon, Amit Giloni,
 Omer Hofman, Roman Vainshtein, Hisashi Kojima, Guy Gilboa, "Identifying Memorization of Diffusion
-Models through p-Laplace Analysis: Estimators, Bounds and Applications", arXiv:2505.08246 (v1),
-https://arxiv.org/abs/2505.08246v1. Original paper copyright (c) 2025-2026 the author(s), licensed
+Models through p-Laplace Analysis: Estimators, Bounds and Applications", arXiv:2505.08246 (v2),
+https://arxiv.org/abs/2505.08246v2. Original paper copyright (c) 2025-2026 the author(s), licensed
 under Creative Commons Attribution 4.0 International (CC BY 4.0)
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5, Disclaimer
 of Warranties and Limitation of Liability, see
@@ -37,7 +37,7 @@ import TauCeti.Analysis.PDE.HeatKernel.Derivatives
 # Gaussian Convolution Regularity and Section 3.4 Density Normalization
 
 This module formalizes the Gaussian-convolution regularity paragraph in Section 3.4 of
-`arXiv:2505.08246v1` (lines 391–399):
+`arXiv:2505.08246v2` (lines 391–399):
 
 * `inducedNoisyDensity`: the true probability density induced by Eq. (4)
   `x_t = √(1 - α) x_0 + √α ε` from an integrable nonnegative density `p₀`,

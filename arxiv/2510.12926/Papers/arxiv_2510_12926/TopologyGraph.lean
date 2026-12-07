@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jaron Kent-Dobias, "Structure of solutions
    to continuous constraint satisfaction problems through the statistics of wedged and inscribed
-   spheres", arXiv:2510.12926 (v1), https://arxiv.org/abs/2510.12926. Original paper copyright
+   spheres", arXiv:2510.12926 (v2), https://arxiv.org/abs/2510.12926. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Papers.arxiv_2510_12926.Defs
 This module formalizes the combinatorial graph theory connecting the counts of wedged points
 and inscribed spheres to the topology of the solution space in Jaron Kent-Dobias,
 *"Structure of solutions to continuous constraint satisfaction problems through the statistics
-of wedged and inscribed spheres"* (`arXiv:2510.12926v1`, Section 3.3), under standard Lean axioms,
+of wedged and inscribed spheres"* (`arXiv:2510.12926v2`, Section 3.3), under standard Lean axioms,
 building on `SimpleGraph.cyclomaticNumber` from `PaperLib.Combinatorics.SimpleGraph.CycleSpace`.
 
 ## Main declarations

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Javier Carballo, Christiana Pantelidou,
    Benjamin Withers, "Non-modal effects in black hole perturbation theory: Transient
-   Superradiance", arXiv:2503.05871 (v1), https://arxiv.org/abs/2503.05871v1, DOI:
+   Superradiance", arXiv:2503.05871 (v2), https://arxiv.org/abs/2503.05871v2, DOI:
    https://doi.org/10.1007/JHEP08(2025)179. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -14,7 +14,11 @@ module
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Papers.arxiv_2503_05871.AppendixBWeights
 
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
@@ -26,10 +30,12 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the sesquilinear energy inner product $\langle \xi_1, \xi_2 \rangle$, the
 quadratic scalar energy $E_\psi[\xi] = \langle \xi, \xi \rangle$ and its
-completion-of-the-square positive-definiteness for $\mu^2 < 8$, the
+completion-of-the-square positive-definiteness (for $\mu^2 < 8$ on unconstrained continuous
+triples, and up to $\mu^2 \le 11$ on $C^1([0, 1])$ modes with $\chi_z = \partial_z \chi$,
+covering the paper's benchmark parameters $\mu = 2.9$ and $\mu = 3.1$), the
 conserved $U(1)$ charge $Q[\xi]$, and the canonical boundary-gauge
 scalar energy $\tilde{E}_\psi[\xi] = E_\psi[\xi] + \mu \int_0^1 z \rho_Q[\xi](z)\, dz$ from
-Section 3.3 and Section 4 of `arXiv:2503.05871v1`.
+Section 3.3 and Section 4 of `arXiv:2503.05871v2`.
 
 ## Main declarations
 
@@ -48,7 +54,7 @@ Section 3.3 and Section 4 of `arXiv:2503.05871v1`.
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:2503.05871v1`), Section 3.3 & Section 4:
+- `paper.tex` (`arXiv:2503.05871v2`), Section 3.3 & Section 4:
   - `\label{energyintegral}`, `\label{eq:innerprod}`: `HyperboloidalMode`,
     `energyInner`, `scalarEnergy`, `conj_energyInner`, `energyInner_self_eq_scalarEnergy`,
     `scalarEnergy_add_smul`, `scalarEnergy_nonneg`, `scalarEnergy_pos_of_ne_zero`.
@@ -787,6 +793,342 @@ theorem scalarEnergy_pos_of_ne_zero {μ q kSq zc : ℝ} (hμ8 : μ ^ 2 < 8) (hkS
             Complex.I * ((μ * q * (1 - z₀) * hyperboloidalHeightDeriv μ zc z₀) : ℝ) * ξ.χ z₀))]
   exact intervalIntegral.integral_pos zero_lt_one hcont_re
     (fun z hz ↦ energyInnerRegularIntegrand_self_re_nonneg hμ8 hkSq hroot ξ ⟨hz.1.le, hz.2⟩)
+    ⟨z₀, ⟨hz₀.1.le, hz₀.2⟩, hpos_z₀⟩
+
+/-! ### $C^1([0, 1])$ Energy Positive-Definiteness up to $\mu^2 \le 11$ -/
+
+/-- Bernstein-form effective potential numerator after integrating by parts with
+$B(z) = -\frac{\mu^2}{4} z^4 (1 - z) |\chi(z)|^2$ on $[0, 1]$:
+$(4 - \frac{\mu^2}{4} z) Q(z) - \frac{\mu^4}{4} z^3 (1 - z)$.
+Every Bernstein coefficient is strictly positive on $[0, 1]$ for all $\mu^2 \le 11$,
+covering the paper's benchmark parameters $\mu = 2.9$ ($\mu^2 = 8.41$) and
+$\mu = 3.1$ ($\mu^2 = 9.61$). -/
+private def shiftedEnergyBernsteinPoly (μ z : ℝ) : ℝ :=
+  16 * (1 - z) ^ 4 +
+    4 * (20 - μ ^ 2 / 4) * z * (1 - z) ^ 3 +
+    6 * (80 / 3 - 2 / 3 * μ ^ 2) * z ^ 2 * (1 - z) ^ 2 +
+    4 * (36 - 5 / 2 * μ ^ 2 - μ ^ 4 / 16) * z ^ 3 * (1 - z) +
+    (12 - μ ^ 2) * (16 - μ ^ 2) / 4 * z ^ 4
+
+private lemma shiftedEnergyBernsteinPoly_eq (μ z : ℝ) :
+    shiftedEnergyBernsteinPoly μ z =
+      (4 - μ ^ 2 / 4 * z) * blackeningCubicFactor μ z - μ ^ 4 / 4 * z ^ 3 * (1 - z) := by
+  unfold shiftedEnergyBernsteinPoly
+  rw [blackeningCubicFactor_def]
+  ring
+
+private lemma shiftedEnergyBernsteinPoly_pos {μ z : ℝ} (hμ11 : μ ^ 2 ≤ 11)
+    (hz0 : 0 ≤ z) (hz1 : z ≤ 1) :
+    0 < shiftedEnergyBernsteinPoly μ z := by
+  have h1mz : 0 ≤ 1 - z := sub_nonneg.mpr hz1
+  have hc0 : (0 : ℝ) < 16 := by norm_num
+  have hc1 : 0 < 20 - μ ^ 2 / 4 := by linarith
+  have hc2 : 0 < 80 / 3 - 2 / 3 * μ ^ 2 := by linarith
+  have hc3 : 0 < 36 - 5 / 2 * μ ^ 2 - μ ^ 4 / 16 := by
+    have hμ0 : 0 ≤ μ ^ 2 := sq_nonneg μ
+    nlinarith
+  have hc4 : 0 < (12 - μ ^ 2) * (16 - μ ^ 2) / 4 := by
+    have h1 : 0 < 12 - μ ^ 2 := by linarith
+    have h2 : 0 < 16 - μ ^ 2 := by linarith
+    positivity
+  have hsum_pos : 0 < (1 - z) ^ 4 + z ^ 4 := by
+    rcases le_or_gt z (1 / 2) with hz_le | hz_gt
+    · have h1 : (1 / 2 : ℝ) ≤ 1 - z := by linarith
+      have h2 : (1 / 2 : ℝ) ^ 4 ≤ (1 - z) ^ 4 := pow_le_pow_left₀ (by norm_num) h1 4
+      linarith [pow_nonneg hz0 4]
+    · have h1 : (1 / 2 : ℝ) ≤ z := by linarith
+      have h2 : (1 / 2 : ℝ) ^ 4 ≤ z ^ 4 := pow_le_pow_left₀ (by norm_num) h1 4
+      linarith [pow_nonneg h1mz 4]
+  have ht1 : 0 ≤ 4 * (20 - μ ^ 2 / 4) * z * (1 - z) ^ 3 := by positivity
+  have ht2 : 0 ≤ 6 * (80 / 3 - 2 / 3 * μ ^ 2) * z ^ 2 * (1 - z) ^ 2 := by positivity
+  have ht3 : 0 ≤ 4 * (36 - 5 / 2 * μ ^ 2 - μ ^ 4 / 16) * z ^ 3 * (1 - z) := by positivity
+  unfold shiftedEnergyBernsteinPoly
+  have h04 : 0 < 16 * (1 - z) ^ 4 + (12 - μ ^ 2) * (16 - μ ^ 2) / 4 * z ^ 4 := by
+    nlinarith [pow_nonneg h1mz 4, pow_nonneg hz0 4]
+  linarith
+
+private def shiftedEnergyIntegrand (μ q kSq zc : ℝ) (ξ : HyperboloidalMode) (z : ℝ) : ℝ :=
+  wERegular μ zc z *
+      Complex.normSq (ξ.χ_t z - Complex.I * ((μ * q * (1 - z)) : ℝ) * ξ.χ z) +
+    pERegular μ z *
+      Complex.normSq (ξ.χ_z z +
+        Complex.I * ((μ * q * (4 * hyperboloidalShiftPoly zc z /
+          blackeningCubicFactor μ z)) : ℝ) * ξ.χ z -
+        ((μ ^ 2 * z ^ 2 / blackeningCubicFactor μ z : ℝ) : ℂ) * ξ.χ z) +
+    (z ^ 3 * (shiftedEnergyBernsteinPoly μ z / blackeningCubicFactor μ z) + z ^ 2 * kSq) *
+      Complex.normSq (ξ.χ z)
+
+private lemma continuousOn_shiftedEnergyIntegrand {μ zc : ℝ} (q kSq : ℝ) (hμ12 : μ ^ 2 < 12)
+    (hzc : 0 < zc) {ξ : HyperboloidalMode} (hχ : ContinuousOn ξ.χ (Set.Icc 0 1))
+    (hχz : ContinuousOn ξ.χ_z (Set.Icc 0 1)) (hχt : ContinuousOn ξ.χ_t (Set.Icc 0 1)) :
+    ContinuousOn (shiftedEnergyIntegrand μ q kSq zc ξ) (Set.Icc 0 1) := by
+  have hQ_ne : ∀ z ∈ Set.Icc (0 : ℝ) 1, blackeningCubicFactor μ z ≠ 0 := fun z hz ↦
+    (blackeningCubicFactor_pos_of_lt hμ12 hz.1 hz.2).ne'
+  have hQ_cont : ContinuousOn (blackeningCubicFactor μ) (Set.Icc 0 1) := by
+    rw [funext (blackeningCubicFactor_def μ)]; fun_prop
+  have hd_ne : (3 * zc ^ 2 + 2 * zc + 1) * (zc ^ 2 + 2 * zc + 3) ≠ 0 := by positivity
+  have hg_cont : ContinuousOn (hyperboloidalShiftPoly zc) (Set.Icc 0 1) := by
+    rw [funext (hyperboloidalShiftPoly_def zc)]; fun_prop
+  have hw_cont : ContinuousOn (wERegular μ zc) (Set.Icc 0 1) := by
+    rw [funext (wERegular_def μ zc)]
+    simp only [shiftOneAddFactor_def]
+    exact (((((continuousOn_const.mul (continuousOn_pow 2)).mul (by fun_prop)).mul
+      (continuousOn_const.sub hg_cont)).div
+      (continuousOn_const.mul hQ_cont) fun z hz ↦ mul_ne_zero hd_ne (hQ_ne z hz)))
+  have hp_cont : ContinuousOn (pERegular μ) (Set.Icc 0 1) := by
+    rw [funext (pERegular_def μ)]
+    exact (((continuousOn_pow 2).mul (by fun_prop)).mul hQ_cont).div_const 4
+  have hs1_cont : ContinuousOn (fun z : ℝ ↦
+      ((μ * q * (4 * hyperboloidalShiftPoly zc z / blackeningCubicFactor μ z) : ℝ) : ℂ))
+      (Set.Icc 0 1) := by
+    apply Complex.continuous_ofReal.comp_continuousOn
+    exact continuousOn_const.mul ((continuousOn_const.mul hg_cont).div hQ_cont hQ_ne)
+  have hs2_cont : ContinuousOn (fun z : ℝ ↦
+      ((μ ^ 2 * z ^ 2 / blackeningCubicFactor μ z : ℝ) : ℂ)) (Set.Icc 0 1) := by
+    apply Complex.continuous_ofReal.comp_continuousOn
+    exact (continuousOn_const.mul (continuousOn_pow 2)).div hQ_cont hQ_ne
+  have hpoly_cont : ContinuousOn (shiftedEnergyBernsteinPoly μ) (Set.Icc 0 1) := by
+    unfold shiftedEnergyBernsteinPoly; fun_prop
+  have hterm1 : ContinuousOn (fun z ↦ wERegular μ zc z *
+      Complex.normSq (ξ.χ_t z - Complex.I * ((μ * q * (1 - z)) : ℝ) * ξ.χ z))
+      (Set.Icc 0 1) := by
+    refine hw_cont.mul (Complex.continuous_normSq.comp_continuousOn ?_)
+    exact hχt.sub ((continuousOn_const.mul (Complex.continuous_ofReal.comp_continuousOn
+      (by fun_prop))).mul hχ)
+  have hterm2 : ContinuousOn (fun z ↦ pERegular μ z * Complex.normSq (ξ.χ_z z +
+      Complex.I * ((μ * q * (4 * hyperboloidalShiftPoly zc z /
+        blackeningCubicFactor μ z)) : ℝ) * ξ.χ z -
+      ((μ ^ 2 * z ^ 2 / blackeningCubicFactor μ z : ℝ) : ℂ) * ξ.χ z)) (Set.Icc 0 1) := by
+    refine hp_cont.mul (Complex.continuous_normSq.comp_continuousOn ?_)
+    exact (hχz.add ((continuousOn_const.mul hs1_cont).mul hχ)).sub (hs2_cont.mul hχ)
+  have hterm3 : ContinuousOn (fun z ↦ (z ^ 3 * (shiftedEnergyBernsteinPoly μ z /
+      blackeningCubicFactor μ z) + z ^ 2 * kSq) * Complex.normSq (ξ.χ z)) (Set.Icc 0 1) := by
+    refine (((continuousOn_pow 3).mul (hpoly_cont.div hQ_cont hQ_ne)).add
+      ((continuousOn_pow 2).mul continuousOn_const)).mul
+      (Complex.continuous_normSq.comp_continuousOn hχ)
+  unfold shiftedEnergyIntegrand
+  exact (hterm1.add hterm2).add hterm3
+
+private lemma shiftedEnergyIntegrand_eq_add_bdryDeriv {μ q kSq zc z : ℝ} (hμ12 : μ ^ 2 < 12)
+    (hroot : IsCauchyHorizonRoot μ zc) (hz0 : 0 < z) (hz1 : z < 1) (ξ : HyperboloidalMode) :
+    shiftedEnergyIntegrand μ q kSq zc ξ z =
+      (energyInnerRegularIntegrand μ q kSq zc ξ ξ z).re +
+        (μ ^ 2 / 4 * (5 * z ^ 4 - 4 * z ^ 3) * Complex.normSq (ξ.χ z) -
+          2 * (μ ^ 2 / 4) * z ^ 4 * (1 - z) * (starRingEnd ℂ (ξ.χ z) * ξ.χ_z z).re) := by
+  have hQ : blackeningCubicFactor μ z ≠ 0 :=
+    (blackeningCubicFactor_pos_of_lt hμ12 hz0.le hz1.le).ne'
+  have h1mz : 1 - z ≠ 0 := sub_ne_zero.mpr hz1.ne'
+  have hgam := mul_hyperboloidalBlackening_heightDeriv_eq_shiftPoly hμ12 hroot hz0.ne' hz1
+  have hshift : (1 - z) * hyperboloidalHeightDeriv μ zc z =
+      4 * hyperboloidalShiftPoly zc z / blackeningCubicFactor μ z := by
+    rw [← hgam, hyperboloidalBlackening_eq_factor μ hz0.ne']
+    field_simp [hz0.ne', h1mz, hQ]
+  have hp_sq : pERegular μ z * (μ ^ 2 * z ^ 2 / blackeningCubicFactor μ z) ^ 2 =
+      μ ^ 4 / 4 * z ^ 6 * (1 - z) / blackeningCubicFactor μ z := by
+    rw [pERegular_def]; field_simp [hQ]
+  have hp_lin : pERegular μ z * (μ ^ 2 * z ^ 2 / blackeningCubicFactor μ z) =
+      μ ^ 2 / 4 * z ^ 4 * (1 - z) := by
+    rw [pERegular_def]; field_simp [hQ]
+  have hpot : z ^ 3 * (shiftedEnergyBernsteinPoly μ z / blackeningCubicFactor μ z) =
+      ((μ ^ 2 + 4) * z ^ 3 - 3 / 2 * μ ^ 2 * z ^ 4) +
+        μ ^ 2 / 4 * (5 * z ^ 4 - 4 * z ^ 3) -
+        μ ^ 4 / 4 * z ^ 6 * (1 - z) / blackeningCubicFactor μ z := by
+    rw [shiftedEnergyBernsteinPoly_eq]
+    field_simp [hQ]
+    rw [blackeningCubicFactor_def]
+    ring
+  rw [energyInnerRegularIntegrand_self_re_eq_squares hμ12 hroot hz0 hz1,
+    shiftedEnergyIntegrand,
+    show μ * q * (1 - z) * hyperboloidalHeightDeriv μ zc z =
+      μ * q * ((1 - z) * hyperboloidalHeightDeriv μ zc z) from by ring, hshift]
+  set s : ℝ := μ ^ 2 * z ^ 2 / blackeningCubicFactor μ z
+  set Dz : ℂ := ξ.χ_z z +
+    Complex.I * ((μ * q * (4 * hyperboloidalShiftPoly zc z / blackeningCubicFactor μ z)) : ℝ) *
+      ξ.χ z
+  have hDz_re : (starRingEnd ℂ (ξ.χ z) * Dz).re = (starRingEnd ℂ (ξ.χ z) * ξ.χ_z z).re := by
+    dsimp only [Dz]
+    simp only [mul_add, Complex.add_re, Complex.mul_re, Complex.mul_im,
+      Complex.conj_re, Complex.conj_im, Complex.ofReal_re, Complex.ofReal_im,
+      Complex.I_re, Complex.I_im]
+    ring
+  have hnorm_shift : Complex.normSq (Dz - (s : ℂ) * ξ.χ z) =
+      Complex.normSq Dz - 2 * s * (starRingEnd ℂ (ξ.χ z) * ξ.χ_z z).re +
+        s ^ 2 * Complex.normSq (ξ.χ z) := by
+    rw [← hDz_re]
+    simp only [Complex.normSq_apply, Complex.sub_re, Complex.sub_im, Complex.mul_re,
+      Complex.mul_im, Complex.conj_re, Complex.conj_im, Complex.ofReal_re, Complex.ofReal_im]
+    ring
+  rw [hnorm_shift]
+  linear_combination Complex.normSq (ξ.χ z) * hpot + Complex.normSq (ξ.χ z) * hp_sq -
+    2 * (starRingEnd ℂ (ξ.χ z) * ξ.χ_z z).re * hp_lin
+
+private lemma scalarEnergy_eq_integral_shifted {μ q kSq zc : ℝ} (hμ12 : μ ^ 2 < 12)
+    (hroot : IsCauchyHorizonRoot μ zc) {ξ : HyperboloidalMode}
+    (hχ : ContinuousOn ξ.χ (Set.Icc 0 1)) (hχz : ContinuousOn ξ.χ_z (Set.Icc 0 1))
+    (hχt : ContinuousOn ξ.χ_t (Set.Icc 0 1))
+    (hderiv : ∀ z ∈ Set.Ioo (0 : ℝ) 1, HasDerivAt ξ.χ (ξ.χ_z z) z) :
+    scalarEnergy μ q kSq (hyperboloidalHeightDeriv μ zc) ξ =
+      ∫ z in (0 : ℝ)..1, shiftedEnergyIntegrand μ q kSq zc ξ z := by
+  have hzc : 0 < zc := pos_of_isCauchyHorizonRoot hroot
+  rw [scalarEnergy_def, energyInner_eq_integral_regular hμ12 hroot]
+  have hcont_c := continuousOn_energyInnerRegularIntegrand q kSq hμ12 hzc hχ hχz hχt hχ hχz hχt
+  have hint_c : IntervalIntegrable (energyInnerRegularIntegrand μ q kSq zc ξ ξ) volume 0 1 :=
+    (Set.uIcc_of_le (zero_le_one : (0 : ℝ) ≤ 1) ▸ hcont_c).intervalIntegrable
+  have hre_int : (∫ z in (0 : ℝ)..1, energyInnerRegularIntegrand μ q kSq zc ξ ξ z).re =
+      ∫ z in (0 : ℝ)..1, (energyInnerRegularIntegrand μ q kSq zc ξ ξ z).re :=
+    (Complex.reCLM.intervalIntegral_comp_comm hint_c).symm
+  rw [hre_int]
+  let B : ℝ → ℝ := fun z ↦ -(μ ^ 2 / 4) * z ^ 4 * (1 - z) * Complex.normSq (ξ.χ z)
+  let Bp : ℝ → ℝ := fun z ↦
+    μ ^ 2 / 4 * (5 * z ^ 4 - 4 * z ^ 3) * Complex.normSq (ξ.χ z) -
+      2 * (μ ^ 2 / 4) * z ^ 4 * (1 - z) * (starRingEnd ℂ (ξ.χ z) * ξ.χ_z z).re
+  have hB_cont : ContinuousOn B (Set.Icc 0 1) :=
+    (by fun_prop : ContinuousOn (fun z : ℝ ↦ -(μ ^ 2 / 4) * z ^ 4 * (1 - z)) (Set.Icc 0 1)).mul
+      (Complex.continuous_normSq.comp_continuousOn hχ)
+  have hBp_cont : ContinuousOn Bp (Set.Icc 0 1) := by
+    have hns : ContinuousOn (fun z ↦ Complex.normSq (ξ.χ z)) (Set.Icc 0 1) :=
+      Complex.continuous_normSq.comp_continuousOn hχ
+    have hre : ContinuousOn (fun z ↦ (starRingEnd ℂ (ξ.χ z) * ξ.χ_z z).re) (Set.Icc 0 1) :=
+      Complex.continuous_re.comp_continuousOn
+        ((Complex.continuous_conj.comp_continuousOn hχ).mul hχz)
+    exact ((by fun_prop : ContinuousOn (fun z : ℝ ↦
+        μ ^ 2 / 4 * (5 * z ^ 4 - 4 * z ^ 3)) (Set.Icc 0 1)).mul hns).sub
+      ((by fun_prop : ContinuousOn (fun z : ℝ ↦
+        2 * (μ ^ 2 / 4) * z ^ 4 * (1 - z)) (Set.Icc 0 1)).mul hre)
+  have hB_deriv : ∀ z ∈ Set.Ioo (0 : ℝ) 1, HasDerivAt B (Bp z) z := fun z hz ↦ by
+    have hχ_d : HasDerivAt ξ.χ (ξ.χ_z z) z := hderiv z hz
+    have hns_d : HasDerivAt (fun x ↦ Complex.normSq (ξ.χ x))
+        (2 * (starRingEnd ℂ (ξ.χ z) * ξ.χ_z z).re) z := by
+      have hmul : HasDerivAt (fun x ↦ starRingEnd ℂ (ξ.χ x) * ξ.χ x)
+          (starRingEnd ℂ (ξ.χ_z z) * ξ.χ z + starRingEnd ℂ (ξ.χ z) * ξ.χ_z z) z :=
+        (Complex.conjCLE.hasFDerivAt.comp_hasDerivAt z hχ_d).mul hχ_d
+      have hre := Complex.reCLM.hasFDerivAt.comp_hasDerivAt z hmul
+      refine (hre.congr_of_eventuallyEq (Filter.Eventually.of_forall fun x ↦ by
+          change Complex.normSq (ξ.χ x) = (starRingEnd ℂ (ξ.χ x) * ξ.χ x).re
+          rw [← Complex.normSq_eq_conj_mul_self, Complex.ofReal_re])).congr_deriv ?_
+      simp only [Complex.reCLM_apply, Complex.add_re, Complex.mul_re,
+        Complex.conj_re, Complex.conj_im]
+      ring
+    have hpoly_d : HasDerivAt (fun x : ℝ ↦ -(μ ^ 2 / 4) * x ^ 4 * (1 - x))
+        (μ ^ 2 / 4 * (5 * z ^ 4 - 4 * z ^ 3)) z := by
+      have h1 : HasDerivAt (fun x : ℝ ↦ -(μ ^ 2 / 4) * x ^ 4)
+          (-(μ ^ 2 / 4) * (4 * z ^ 3)) z :=
+        ((hasDerivAt_pow 4 z).const_mul (-(μ ^ 2 / 4))).congr_deriv (by ring)
+      have h2 : HasDerivAt (fun x : ℝ ↦ 1 - x) (-1) z := by
+        simpa [Pi.sub_def] using (hasDerivAt_const z (1 : ℝ)).sub (hasDerivAt_id' z)
+      exact (h1.mul h2).congr_deriv (by ring)
+    exact (hpoly_d.mul hns_d).congr_deriv (by dsimp only [Bp]; ring)
+  have hftc : ∫ z in (0 : ℝ)..1, Bp z = 0 := by
+    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le zero_le_one hB_cont hB_deriv
+      (hBp_cont.intervalIntegrable_of_Icc zero_le_one)]
+    dsimp only [B]; ring
+  have hE_int : IntervalIntegrable
+      (fun z ↦ (energyInnerRegularIntegrand μ q kSq zc ξ ξ z).re) volume 0 1 :=
+    (Complex.continuous_re.comp_continuousOn hcont_c).intervalIntegrable_of_Icc zero_le_one
+  have hBp_int : IntervalIntegrable Bp volume 0 1 := hBp_cont.intervalIntegrable_of_Icc zero_le_one
+  have hadd : (∫ z in (0 : ℝ)..1, (energyInnerRegularIntegrand μ q kSq zc ξ ξ z).re) =
+      ∫ z in (0 : ℝ)..1, ((energyInnerRegularIntegrand μ q kSq zc ξ ξ z).re + Bp z) := by
+    rw [intervalIntegral.integral_add hE_int hBp_int, hftc, add_zero]
+  rw [hadd]
+  refine intervalIntegral.integral_congr_ae ?_
+  filter_upwards [compl_mem_ae_iff.mpr ((Set.toFinite ({0, 1} : Set ℝ)).measure_zero volume)]
+    with z hz hmem
+  rw [Set.uIoc_of_le zero_le_one] at hmem
+  have hz1 : z < 1 := lt_of_le_of_ne hmem.2 fun h1 ↦ hz (by simp [h1])
+  exact (shiftedEnergyIntegrand_eq_add_bdryDeriv hμ12 hroot hmem.1 hz1 ξ).symm
+
+private lemma shiftedEnergyIntegrand_nonneg {μ q kSq zc : ℝ} (hμ11 : μ ^ 2 ≤ 11)
+    (hkSq : 0 ≤ kSq) (hroot : IsCauchyHorizonRoot μ zc) (ξ : HyperboloidalMode) {z : ℝ}
+    (hz : z ∈ Set.Icc (0 : ℝ) 1) :
+    0 ≤ shiftedEnergyIntegrand μ q kSq zc ξ z := by
+  have hμ12 : μ ^ 2 < 12 := by linarith
+  have hzc : 0 < zc := pos_of_isCauchyHorizonRoot hroot
+  have hw : 0 ≤ wERegular μ zc z := wERegular_nonneg hμ12 hzc hz.1 hz.2
+  have hp : 0 ≤ pERegular μ z := by
+    rw [pERegular_def]
+    exact div_nonneg (mul_nonneg (mul_nonneg (sq_nonneg z) (sub_nonneg.mpr hz.2))
+      (blackeningCubicFactor_pos_of_lt hμ12 hz.1 hz.2).le) (by norm_num)
+  have hQ : 0 < blackeningCubicFactor μ z := blackeningCubicFactor_pos_of_lt hμ12 hz.1 hz.2
+  have hpoly : 0 < shiftedEnergyBernsteinPoly μ z :=
+    shiftedEnergyBernsteinPoly_pos hμ11 hz.1 hz.2
+  have hV : 0 ≤ z ^ 3 * (shiftedEnergyBernsteinPoly μ z / blackeningCubicFactor μ z) +
+      z ^ 2 * kSq :=
+    add_nonneg (mul_nonneg (pow_nonneg hz.1 3) (div_nonneg hpoly.le hQ.le))
+      (mul_nonneg (sq_nonneg z) hkSq)
+  unfold shiftedEnergyIntegrand
+  exact add_nonneg (add_nonneg (mul_nonneg hw (Complex.normSq_nonneg _))
+    (mul_nonneg hp (Complex.normSq_nonneg _))) (mul_nonneg hV (Complex.normSq_nonneg _))
+
+/-- **$C^1([0, 1])$ Non-Negativity of the Unshifted Scalar Energy**:
+for all subextremal $\mu^2 \le 11$ (covering $\mu = 2.9$ and $\mu = 3.1$) and $\vec{k}^2 \ge 0$
+along a Cauchy horizon root $z_c$, every $C^1([0, 1])$ mode state $\xi$ with $\partial_z \chi =
+\chi_z$ on $(0, 1)$ satisfies $E_\psi[\xi] \ge 0$. -/
+theorem scalarEnergy_nonneg_of_hasDerivAt {μ q kSq zc : ℝ} (hμ11 : μ ^ 2 ≤ 11) (hkSq : 0 ≤ kSq)
+    (hroot : IsCauchyHorizonRoot μ zc) {ξ : HyperboloidalMode}
+    (hχ : ContinuousOn ξ.χ (Set.Icc 0 1)) (hχz : ContinuousOn ξ.χ_z (Set.Icc 0 1))
+    (hχt : ContinuousOn ξ.χ_t (Set.Icc 0 1))
+    (hderiv : ∀ z ∈ Set.Ioo (0 : ℝ) 1, HasDerivAt ξ.χ (ξ.χ_z z) z) :
+    0 ≤ scalarEnergy μ q kSq (hyperboloidalHeightDeriv μ zc) ξ := by
+  have hμ12 : μ ^ 2 < 12 := by linarith
+  rw [scalarEnergy_eq_integral_shifted hμ12 hroot hχ hχz hχt hderiv]
+  exact intervalIntegral.integral_nonneg zero_le_one
+    fun z hz ↦ shiftedEnergyIntegrand_nonneg hμ11 hkSq hroot ξ hz
+
+/-- **$C^1([0, 1])$ Positive-Definiteness of the Unshifted Scalar Energy**:
+for all subextremal $\mu^2 \le 11$ (covering $\mu = 2.9$ and $\mu = 3.1$) and $\vec{k}^2 \ge 0$
+along a Cauchy horizon root $z_c$, if a $C^1([0, 1])$ mode state $\xi$ with $\partial_z \chi =
+\chi_z$ on $(0, 1)$ satisfies $\chi(z_0) \ne 0$ or $\partial_\tau \chi(z_0) \ne 0$ at some
+$z_0 \in (0, 1]$, then $E_\psi[\xi] > 0$. -/
+theorem scalarEnergy_pos_of_hasDerivAt_ne_zero {μ q kSq zc : ℝ} (hμ11 : μ ^ 2 ≤ 11)
+    (hkSq : 0 ≤ kSq) (hroot : IsCauchyHorizonRoot μ zc) {ξ : HyperboloidalMode}
+    (hχ : ContinuousOn ξ.χ (Set.Icc 0 1)) (hχz : ContinuousOn ξ.χ_z (Set.Icc 0 1))
+    (hχt : ContinuousOn ξ.χ_t (Set.Icc 0 1))
+    (hderiv : ∀ z ∈ Set.Ioo (0 : ℝ) 1, HasDerivAt ξ.χ (ξ.χ_z z) z)
+    {z₀ : ℝ} (hz₀ : z₀ ∈ Set.Ioc (0 : ℝ) 1) (hne : ξ.χ z₀ ≠ 0 ∨ ξ.χ_t z₀ ≠ 0) :
+    0 < scalarEnergy μ q kSq (hyperboloidalHeightDeriv μ zc) ξ := by
+  have hμ12 : μ ^ 2 < 12 := by linarith
+  have hzc : 0 < zc := pos_of_isCauchyHorizonRoot hroot
+  rw [scalarEnergy_eq_integral_shifted hμ12 hroot hχ hχz hχt hderiv]
+  have hcont := continuousOn_shiftedEnergyIntegrand q kSq hμ12 hzc hχ hχz hχt
+  have hpos_z₀ : 0 < shiftedEnergyIntegrand μ q kSq zc ξ z₀ := by
+    have hw : 0 < wERegular μ zc z₀ := wERegular_pos_of_pos hμ12 hzc hz₀.1 hz₀.2
+    have hp : 0 ≤ pERegular μ z₀ := by
+      rw [pERegular_def]
+      exact div_nonneg (mul_nonneg (mul_nonneg (sq_nonneg z₀) (sub_nonneg.mpr hz₀.2))
+        (blackeningCubicFactor_pos_of_lt hμ12 hz₀.1.le hz₀.2).le) (by norm_num)
+    have hQ : 0 < blackeningCubicFactor μ z₀ :=
+      blackeningCubicFactor_pos_of_lt hμ12 hz₀.1.le hz₀.2
+    have hpoly : 0 < shiftedEnergyBernsteinPoly μ z₀ :=
+      shiftedEnergyBernsteinPoly_pos hμ11 hz₀.1.le hz₀.2
+    have hV : 0 < z₀ ^ 3 * (shiftedEnergyBernsteinPoly μ z₀ / blackeningCubicFactor μ z₀) +
+        z₀ ^ 2 * kSq := by
+      have hz3 : 0 < z₀ ^ 3 * (shiftedEnergyBernsteinPoly μ z₀ / blackeningCubicFactor μ z₀) :=
+        mul_pos (pow_pos hz₀.1 3) (div_pos hpoly hQ)
+      linarith [mul_nonneg (sq_nonneg z₀) hkSq]
+    unfold shiftedEnergyIntegrand
+    by_cases hχ0 : ξ.χ z₀ = 0
+    · rcases hne with h | hχt0
+      · exact absurd hχ0 h
+      · have h1 : 0 < wERegular μ zc z₀ *
+            Complex.normSq (ξ.χ_t z₀ - Complex.I * ((μ * q * (1 - z₀)) : ℝ) * ξ.χ z₀) := by
+          rw [hχ0, mul_zero, sub_zero]
+          exact mul_pos hw (Complex.normSq_pos.mpr hχt0)
+        linarith [mul_nonneg hp (Complex.normSq_nonneg (ξ.χ_z z₀ +
+          Complex.I * ((μ * q * (4 * hyperboloidalShiftPoly zc z₀ /
+            blackeningCubicFactor μ z₀)) : ℝ) * ξ.χ z₀ -
+          ((μ ^ 2 * z₀ ^ 2 / blackeningCubicFactor μ z₀ : ℝ) : ℂ) * ξ.χ z₀)),
+          mul_nonneg hV.le (Complex.normSq_nonneg (ξ.χ z₀))]
+    · have h3 : 0 < (z₀ ^ 3 * (shiftedEnergyBernsteinPoly μ z₀ / blackeningCubicFactor μ z₀) +
+          z₀ ^ 2 * kSq) * Complex.normSq (ξ.χ z₀) :=
+        mul_pos hV (Complex.normSq_pos.mpr hχ0)
+      linarith [mul_nonneg hw.le (Complex.normSq_nonneg (ξ.χ_t z₀ -
+        Complex.I * ((μ * q * (1 - z₀)) : ℝ) * ξ.χ z₀)),
+        mul_nonneg hp (Complex.normSq_nonneg (ξ.χ_z z₀ +
+          Complex.I * ((μ * q * (4 * hyperboloidalShiftPoly zc z₀ /
+            blackeningCubicFactor μ z₀)) : ℝ) * ξ.χ z₀ -
+          ((μ ^ 2 * z₀ ^ 2 / blackeningCubicFactor μ z₀ : ℝ) : ℂ) * ξ.χ z₀))]
+  exact intervalIntegral.integral_pos zero_lt_one hcont
+    (fun z hz ↦ shiftedEnergyIntegrand_nonneg hμ11 hkSq hroot ξ ⟨hz.1.le, hz.2⟩)
     ⟨z₀, ⟨hz₀.1.le, hz₀.2⟩, hpos_z₀⟩
 
 end Papers.arxiv_2503_05871

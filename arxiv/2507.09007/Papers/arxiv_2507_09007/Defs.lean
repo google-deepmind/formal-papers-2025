@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryan Martin, "Possibilistic inferential
-   models: a review", arXiv:2507.09007, https://arxiv.org/abs/2507.09007, DOI:
-   https://doi.org/10.1080/01621459.2025.2606127. Original paper copyright (c) 2025 the
+   models: a review", arXiv:2507.09007 (v2), https://arxiv.org/abs/2507.09007, DOI:
+   https://doi.org/10.1080/01621459.2025.2606127. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -37,48 +37,47 @@ possibilistic inferential models (IMs), stated on canonical `MeasureTheory.Measu
 
 ## Main declarations
 
-- `Papers.«arxiv-2507.09007».lowerProbFCR`, `Papers.«arxiv-2507.09007».falseConfidenceRate`
-- `Papers.«arxiv-2507.09007».impreciseLowerProb`, `Papers.«arxiv-2507.09007».impreciseUpperProb`
-- `Papers.«arxiv-2507.09007».relativeLikelihood`,
-  `Papers.«arxiv-2507.09007».possibilisticIMContour`,
-  `Papers.«arxiv-2507.09007».possibilisticIMUpper`,
-  `Papers.«arxiv-2507.09007».possibilisticIMLower`,
-  `Papers.«arxiv-2507.09007».imConfidenceSet`, `Papers.«arxiv-2507.09007».imStrongCut`
-- `Papers.«arxiv-2507.09007».IsStronglyValidContour`,
-  `Papers.«arxiv-2507.09007».IsValidUpperIM`,
-  `Papers.«arxiv-2507.09007».IsUniformlyValidUpperIM`
-- `Papers.«arxiv-2507.09007».extensionMarginalContour`,
-  `Papers.«arxiv-2507.09007».relativeProfileLikelihood`,
-  `Papers.«arxiv-2507.09007».profileMarginalContour`,
-  `Papers.«arxiv-2507.09007».oracleProfileContourFull`,
-  `Papers.«arxiv-2507.09007».oracleProfileContourSplit`
-- `Papers.«arxiv-2507.09007».functionalIMContour`,
-  `Papers.«arxiv-2507.09007».populationRisk`, `Papers.«arxiv-2507.09007».empiricalRisk`,
-  `Papers.«arxiv-2507.09007».empiricalRiskRanking`,
-  `Papers.«arxiv-2507.09007».bootstrapRiskContour`
-- `Papers.«arxiv-2507.09007».IsFirstArgSymmetric`,
-  `Papers.«arxiv-2507.09007».supPredictiveContour`,
-  `Papers.«arxiv-2507.09007».permPredictiveContour`,
-  `Papers.«arxiv-2507.09007».conformalPredictiveContour`
+- `Papers.arxiv_2507_09007.lowerProbFCR`, `Papers.arxiv_2507_09007.falseConfidenceRate`
+- `Papers.arxiv_2507_09007.impreciseLowerProb`, `Papers.arxiv_2507_09007.impreciseUpperProb`
+- `Papers.arxiv_2507_09007.relativeLikelihood`,
+  `Papers.arxiv_2507_09007.possibilisticIMContour`,
+  `Papers.arxiv_2507_09007.possibilisticIMUpper`,
+  `Papers.arxiv_2507_09007.possibilisticIMLower`,
+  `Papers.arxiv_2507_09007.imConfidenceSet`, `Papers.arxiv_2507_09007.imStrongCut`
+- `Papers.arxiv_2507_09007.IsStronglyValidContour`,
+  `Papers.arxiv_2507_09007.IsValidUpperIM`,
+  `Papers.arxiv_2507_09007.IsUniformlyValidUpperIM`
+- `Papers.arxiv_2507_09007.extensionMarginalContour`,
+  `Papers.arxiv_2507_09007.relativeProfileLikelihood`,
+  `Papers.arxiv_2507_09007.profileMarginalContour`,
+  `Papers.arxiv_2507_09007.oracleProfileContourFull`,
+  `Papers.arxiv_2507_09007.oracleProfileContourSplit`
+- `Papers.arxiv_2507_09007.functionalIMContour`,
+  `Papers.arxiv_2507_09007.populationRisk`, `Papers.arxiv_2507_09007.empiricalRisk`,
+  `Papers.arxiv_2507_09007.empiricalRiskRanking`,
+  `Papers.arxiv_2507_09007.bootstrapRiskContour`
+- `Papers.arxiv_2507_09007.IsFirstArgSymmetric`,
+  `Papers.arxiv_2507_09007.supPredictiveContour`,
+  `Papers.arxiv_2507_09007.permPredictiveContour`,
+  `Papers.arxiv_2507_09007.conformalPredictiveContour`
 
 ## Source correspondence
 
-Corresponds to `imreview.tex` (`arXiv:2507.09007`):
-- `\label{eq:fcscore}` (`imreview.tex:272-274`, `491`): `lowerProbFCR`, `falseConfidenceRate`.
-- `\label{SS:what}` (`imreview.tex:364-365`): `impreciseLowerProb`, `impreciseUpperProb`.
-- `\label{SS:construction}`, `\label{eq:contour}`, `\label{eq:maxitive}`
-  (`imreview.tex:409-424`): `relativeLikelihood`, `possibilisticIMContour`, `possibilisticIMUpper`,
-  `possibilisticIMLower`.
-- `\label{eq:valid}`, `\label{eq:region}`, `\label{eq:valid.alt}`, `\label{cor:uniform}`
-  (`imreview.tex:453-501`, `604`): `IsStronglyValidContour`, `imConfidenceSet`, `imStrongCut`,
-  `IsValidUpperIM`, `IsUniformlyValidUpperIM`.
-- `\label{S:marginal}`, `\label{eq:mpl.ex}`, `\label{eq:mpl.pr}` (`imreview.tex:745-796`):
+Corresponds to `imreview.tex` (`arXiv:2507.09007v2`):
+- Section 2.4, Eq. (1), and Section 3.3.1 Corollary 2 (`imreview.tex:268-271, 490`):
+  `lowerProbFCR`, `falseConfidenceRate`.
+- Section 2.5 (`imreview.tex:359-361`): `impreciseLowerProb`, `impreciseUpperProb`.
+- Section 3.2, Eqs. (2)–(3) (`imreview.tex:406-423`): `relativeLikelihood`,
+  `possibilisticIMContour`, `possibilisticIMUpper`, `possibilisticIMLower`.
+- Section 3.3.1, Eqs. (4)–(6), and Appendix C Remark 2 (`imreview.tex:452-494, 999-1004`):
+  `IsStronglyValidContour`, `imConfidenceSet`, `imStrongCut`, `IsValidUpperIM`,
+  `IsUniformlyValidUpperIM`.
+- Section 5, Eqs. (12)–(13), and Trick 2 (`imreview.tex:708-731, 758-773`):
   `extensionMarginalContour`, `relativeProfileLikelihood`, `profileMarginalContour`,
   `oracleProfileContourFull`, `oracleProfileContourSplit`.
-- `\label{S:beyond}`, `\label{eq:pi.working}`, `\label{eq:pred.valid}` (`imreview.tex:821-879`):
-  `functionalIMContour`, `populationRisk`, `empiricalRisk`, `empiricalRiskRanking`,
-  `bootstrapRiskContour`, `IsFirstArgSymmetric`, `supPredictiveContour`, `permPredictiveContour`,
-  `conformalPredictiveContour`.
+- Section 6, Eqs. (14)–(15) (`imreview.tex:797-859`): `functionalIMContour`, `populationRisk`,
+  `empiricalRisk`, `empiricalRiskRanking`, `bootstrapRiskContour`, `IsFirstArgSymmetric`,
+  `supPredictiveContour`, `permPredictiveContour`, `conformalPredictiveContour`.
 -/
 
 public section
@@ -481,19 +480,19 @@ lemma oracleProfileContourSplit_def [MeasurableSpace Z] (P : Phi × Lam → Meas
   rfl
 
 /-- Model-free functional possibilistic IM contour
-`π_z(θ) = sup_{P ∈ probs(Z) : τ(P) = θ} P{ ρ(Z, θ) ≤ ρ(z, θ) }` associated with a statistical
-functional `τ` and ranking function `ρ`. -/
-def functionalIMContour [MeasurableSpace Z] (τ : ProbabilityMeasure Z → TT) (ρ : Z → TT → ℝ)
-    (z : Z) (θ : TT) : ℝ :=
+`π_z(θ) = sup_{P ∈ 𝓜 : τ(P) = θ} P{ ρ(Z, θ) ≤ ρ(z, θ) }` associated with a specified model
+class `𝓜 : Set (ProbabilityMeasure Z)`, functional `τ`, and ranking function `ρ`. -/
+def functionalIMContour [MeasurableSpace Z] (𝓜 : Set (ProbabilityMeasure Z))
+    (τ : ProbabilityMeasure Z → TT) (ρ : Z → TT → ℝ) (z : Z) (θ : TT) : ℝ :=
   sSup ((fun P : ProbabilityMeasure Z ↦ (P : Measure Z).real {w : Z | ρ w θ ≤ ρ z θ}) ''
-    {P : ProbabilityMeasure Z | τ P = θ})
+    {P ∈ 𝓜 | τ P = θ})
 
 /-- Unfolding formula for `functionalIMContour`. -/
-lemma functionalIMContour_def [MeasurableSpace Z] (τ : ProbabilityMeasure Z → TT) (ρ : Z → TT → ℝ)
-    (z : Z) (θ : TT) :
-    functionalIMContour τ ρ z θ =
+lemma functionalIMContour_def [MeasurableSpace Z] (𝓜 : Set (ProbabilityMeasure Z))
+    (τ : ProbabilityMeasure Z → TT) (ρ : Z → TT → ℝ) (z : Z) (θ : TT) :
+    functionalIMContour 𝓜 τ ρ z θ =
       sSup ((fun P : ProbabilityMeasure Z ↦ (P : Measure Z).real {w : Z | ρ w θ ≤ ρ z θ}) ''
-        {P : ProbabilityMeasure Z | τ P = θ}) := by
+        {P ∈ 𝓜 | τ P = θ}) := by
   rfl
 
 /-- Population risk `r(θ) = ∫ ℓ_θ(z) dP(z)` associated with a loss function `ℓ : TT → Z → ℝ`. -/

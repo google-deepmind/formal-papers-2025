@@ -16,7 +16,7 @@ public import PaperLib.AlgebraicGeometry.DonaldsonThomas.InterlacingMaya
 # Symmetric Interlacing Uniqueness for Staircase Partitions
 
 Formalization of Sections 3.2 and 3.3 (together with Remark 4.9) of Yijie Lin, *On the 1-leg
-Donaldson-Thomas $\mathbb{Z}_2\times\mathbb{Z}_2$-vertex* (`arXiv:2512.24196v1`), proved under
+Donaldson-Thomas $\mathbb{Z}_2\times\mathbb{Z}_2$-vertex* (`arXiv:2512.24196v2`), proved under
 standard Lean axioms.
 
 We compute the shift counters $\varepsilon_1,\varepsilon_2,\varepsilon_3,\varepsilon_4$, their

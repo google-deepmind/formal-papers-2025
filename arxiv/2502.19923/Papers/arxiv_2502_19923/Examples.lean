@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Varonka, Kazuki Watanabe, "On
-   Piecewise Affine Reachability with Bellman Operators", arXiv:2502.19923 (v1),
-   https://arxiv.org/abs/2502.19923v1. Original paper copyright (c) 2026 the author(s), licensed
+   Piecewise Affine Reachability with Bellman Operators", arXiv:2502.19923 (v3),
+   https://arxiv.org/abs/2502.19923v3. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Concrete Examples of Bellman Operators, Leaking Actions, and Matrix Semigroups
 
 Exact rational formalizations of the concrete MDP and product-family examples in Varonka and
-Watanabe (`arXiv:2502.19923v1`), illustrating:
+Watanabe (`arXiv:2502.19923v3`), illustrating:
 1. the two-state MDP (`Example \ref{ex:intro}` and `Example \ref{ex:mdp}`) and its piecewise
    affine Bellman operators $\Phi_{\max}$ and $\Phi_{\min}$;
 2. the three-state MDP (`Example \ref{fig:mdpLeakingAbove}`) where $\Phi_{\max}$ selects a leaking

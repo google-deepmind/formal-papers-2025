@@ -1,20 +1,22 @@
 # A Proof System with Causal Labels (Part II): checking Counterfactual Fairness
 
-Lean 4 formalization of *A Proof System with Causal Labels (Part II): checking Counterfactual Fairness* by Leonardo Ceragioli and Giuseppe Primiero (`arXiv:2507.14655v1`), proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *A Proof System with Causal Labels (Part II): checking Counterfactual Fairness* by Leonardo Ceragioli and Giuseppe Primiero (`arXiv:2507.14655v2`), proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *A Proof System with Causal Labels (Part II): checking Counterfactual Fairness*
 - **Author(s)**: Leonardo Ceragioli, Giuseppe Primiero
 - **Copyright**: Copyright © 2025 Leonardo Ceragioli, Giuseppe Primiero (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.14655v1 (`arXiv:2507.14655v1`)
+- **Source**: https://arxiv.org/abs/2507.14655v2 (`arXiv:2507.14655v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This package formalizes the probabilistic classifier semantics, causal graphs, interventions, Counterfactual Fairness (**CF**), labeled natural-deduction proof rules extending **TNDPQ**, and concrete examples from `arXiv:2507.14655v1`. All declarations live under `namespace Papers.arxiv_2507_14655` and reuse canonical upstream carriers from Mathlib (`Digraph`, `Relation.ReflTransGen`, `Relation.TransGen`, `PMF`), Cslib (`Relation.Acyclic`, `Relation.acyclic_le`, `Cslib.Probability.PMF.StatisticallyClose`), and CslibFrontier (`Relation.acyclic_of_rank`, `Relation.reflTransGenFinset`).
+This package formalizes the probabilistic classifier semantics, causal graphs, interventions, Counterfactual Fairness (**CF**), labeled natural-deduction proof rules extending **TNDPQ**, and concrete examples from `arXiv:2507.14655v2`. All declarations live under `namespace Papers.arxiv_2507_14655` and reuse canonical upstream carriers from Mathlib (`Digraph`, `Relation.ReflTransGen`, `Relation.TransGen`, `PMF`), Cslib (`Relation.Acyclic`, `Relation.acyclic_le`, `Cslib.Probability.PMF.StatisticallyClose`), and CslibFrontier (`Relation.acyclic_of_rank`, `Relation.reflTransGenFinset`).
 
 ## Modules
 
@@ -42,7 +44,7 @@ This package formalizes the probabilistic classifier semantics, causal graphs, i
 
 ## Formalization Notes
 
-During formalization of the Section 4 proof calculus (`arXiv:2507.14655v1`, Table 1 at `main.tex:408–434` and the converse statement at `main.tex:476`), two subtle statement discrepancies arose between the literal rules of Table 1 and the converse claim that complete erasure of a candidate sequent implies the candidate is the exact counterfactual Data Point:
+During formalization of the Section 4 proof calculus (`arXiv:2507.14655v2`, Table 1 at `main.tex:408–434` and the converse statement at `main.tex:476`), two subtle statement discrepancies arose between the literal rules of Table 1 and the converse claim that complete erasure of a candidate sequent implies the candidate is the exact counterfactual Data Point:
 
 1. **Subset erasability vs. exact counterfactual identity (`main.tex:476`)**: The four rules in Table 1 (`C-Weakening`, `I-Cut`, `▷-Cut*`, and `v-Cut**`) verify only that every erased judgment belongs to the counterfactual Data Point (`σ₀ ⊆ I.counterfactualJudgments`, proved in `Papers.arxiv_2507_14655.literalDerives_empty_iff`). They do not check that the imposed judgment `a : α` or every retained non-descendant factual judgment is actually present in the candidate. Because partial Data Points in $\Sigma$ may omit variables (`main.tex:193–204`), strict subsets of the counterfactual Data Point are also completely erasable. The compiling theorem `Papers.arxiv_2507_14655.literalDerives_counterexample_subset_unfair` exhibits a counterfactually unfair `PMF`-valued classifier on the Figure 1 domain (`0.60` factual vs. `0.20` true counterfactual) for which the literal Table 1 rules still derive the factual probability `0.60` via the strict subset `{G.: m, MS: div}`.
 2. **Missing factual-graph membership condition in `▷-Cut*` (`main.tex:410`)**: Condition `(*)` in Table 1 states only `v_k ≠ a` without requiring `v_i ▷ v_k ∈ ▷'_f`. Consequently, any finite set of edges not entering `a`—including edges absent from the factual causal graph—can be erased. The compiling theorem `Papers.arxiv_2507_14655.literalDerives_counterexample_spurious_edge` demonstrates this on Figure 1 using the acyclic edge set adding `SAT ▷ Loan ∉ fig1aEdges`.

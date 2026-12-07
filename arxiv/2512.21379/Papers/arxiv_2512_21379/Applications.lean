@@ -19,7 +19,7 @@ import Mathlib.Tactic
 This module formalizes Section 4 ("Applications") of Brian Knaeble, Qinyun Lin, Erich Kummerfeld,
 and Kenneth A. Frank, *"Sensitivity Analysis of the Consistency Assumption"* (`arXiv:2512.21379v1`),
 together with concrete non-degenerate filtered probability-space instantiations and counterexamples
-documenting the three mathematical discrepancies in `arXiv:2512.21379v1`.
+documenting the four mathematical discrepancies in `arXiv:2512.21379v1`.
 
 ## Main declarations
 
@@ -36,12 +36,19 @@ documenting the three mathematical discrepancies in `arXiv:2512.21379v1`.
     population study simultaneously instantiating `HasProbabilisticAssignment`, `IntermediateIso`,
     `IsBackgroundLPFeasible`, `nonCausalEstimand_mem_bounds`, and
     `causalEstimand_mem_lp_shifted_bounds`.
-- **Counterexample 1 (`Short.tex:358`, `\label{maininterval}` strict inequality)**:
+- **Counterexample 1 (`Short.tex:358`, Eq. (16) strict inequality)**:
   - `Papers.arxiv_2512_21379.strictMainIntervalCounterexampleStudy`,
     `Papers.arxiv_2512_21379.not_strict_maininterval_at_f_eq_zero`: non-degenerate population
     study with $f = 0$ where $L - K = \tau = U - K$, refuting strict $L - K < \tau < U - K$ while
     confirming repaired $L - K \le \tau \le U - K$.
-- **Section 4.1 — Golf application ("Does putting cause birdies?", Table 1 `\label{tab1}`)**:
+- **Eq. (8) Witness (`Short.tex:221, 251–264`, version unconfounding)**:
+  - `Papers.arxiv_2512_21379.intvVersionUnconfoundedTrial`,
+    `Papers.arxiv_2512_21379.intvVersionUnconfoundedStudy`,
+    `Papers.arxiv_2512_21379.intvVersionUnconfounded_witness_and_counterexample`: non-degenerate
+    consistent trial/study satisfying `IntermediateIso.IsInterventionalVersionUnconfounded` with
+    $K = 0$ and $\tau = \psi = 1/2 \neq 0$, refuting the ambient-space reading
+    `IndividualTrial.IsVersionUnconfounded`.
+- **Section 4.1 — Golf application ("Does putting cause birdies?", Table 1)**:
   - `Papers.arxiv_2512_21379.golfData`, `golfF`, `golfG` and Table 1 summary identities
     (`RR = 10`, `RD = 9/100`).
   - Counterexample 2 (`Short.tex:433`): `golfNegWitness`, `lpMinBound_golf_le_neg`,
@@ -49,29 +56,29 @@ documenting the three mathematical discrepancies in `arXiv:2512.21379v1`.
     brackets `-3/10 ≤ lpMinBound ≤ -232/825` and `43/100 ≤ lpMaxBound ≤ 9/20`.
   - `Papers.arxiv_2512_21379.golfTrial`, `golfTrialIso`: golfer version-confounding witness with
     expected gain asymmetry, $\delta_{i,1} = 0$, and $K_i = \delta_{i,2} = 5/12 \ge 5/100$.
-- **Section 4.2 — Marijuana & hard drug use (PATH study, Table 2 `\label{Drugs2}`)**:
+- **Section 4.2 — Marijuana & hard drug use (PATH study, Table 2)**:
   - `Papers.arxiv_2512_21379.drugData`, `drugF`, `drugG`, `drugData_relativeRisk_bounds`.
   - Rigorous LP brackets: `seven_fiftieths_le_lpMinBound_drug` ($0 < 7/50 \le L$),
-    `lpMinBound_drug_le` ($L \le 37/250 = 0.148$), `lpMaxBound_drug_ge` ($0.515 = 103/200 \le U$),
+    `lpMinBound_drug_le` ($L \le 4/25 = 0.16$), `lpMaxBound_drug_ge` ($0.515 = 103/200 \le U$),
     and `lpMaxBound_drug_le` ($U \le 53/100 = 0.53$).
   - `Papers.arxiv_2512_21379.drugTrial`, `drugTrialIso`: inconsistency-bias witness with
     $\delta_{i,1} \neq 0$, null causal effect $r_i(1) = r_i(0)$, and $K_i \ge 15/100$.
-- **Section 4.3 — Vaccine effectiveness (BNT162b2, Table 3 `\label{Vaccines}`)**:
+- **Section 4.3 — Vaccine effectiveness (BNT162b2, Table 3)**:
   - `Papers.arxiv_2512_21379.vaccineData`, exact Table 3 risk metrics, and Counterexample 3
     (`vaccineData_riskDiff_eq`, `vaccineData_riskDiff_ne_neg_sixty_four_ten_thousandths`).
   - `Papers.arxiv_2512_21379.lpBounds_vaccine_eq_riskDiff` and double-blind causal identification
     `causalEstimand_eq_vaccine_riskDiff_of_doubleBlind`.
-  - General algebraic consequences of equation (`negvers`) $r_i(0) > r_{i|0} = r_{i|1} > r_i(1)$
+  - General algebraic consequences of equation (21) $r_i(0) > r_{i|0} = r_{i|1} > r_i(1)$
     plus open-label precautionary/risk-compensation witness `vaccineOpenLabelTrial`.
 
 ## Source correspondence
 
 Source: `Short.tex` (`arXiv:2512.21379v1`), Section 1.1
-(lines 118–158), Section 3.2 (`\label{maininterval}`, line 358), and Section 4 (lines 422–509),
+(lines 118–158), Section 3.2 (Eq. (16), line 358), and Section 4 (lines 422–509),
 under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory
 open scoped ENNReal
@@ -295,7 +302,7 @@ theorem mkThresholdTrial_propensity {m n : ℕ} [NeZero m] [NeZero n]
     (X : Bool → Fin m → Bool) (yNat yFalse yTrue : Bool → Fin m → ℕ) :
     (mkThresholdTrial m n X yNat yFalse yTrue).propensity =
       ((∑ p : Bool × Fin m, if X p.1 p.2 = true then (1 : ℕ) else 0 : ℕ) : ℝ) / (2 * m : ℕ) := by
-  rw [IndividualTrial.propensity_def]
+  rw [IndividualTrial.propensity_def, IndividualTrial.treatEvent_def]
   change (finiteStageProb m n).real {ω | X ω.1 ω.2.1 = true} = _
   rw [finiteStageProb_real_of_bool (fun ω ↦ X ω.1 ω.2.1)]
   have h1 :
@@ -402,7 +409,7 @@ theorem mkThresholdTrial_natCondPrognosis {m n : ℕ} [NeZero m] [NeZero n]
     (mkThresholdTrial m n X yNat yFalse yTrue).natCondPrognosis x =
       ((∑ p : Bool × Fin m, if X p.1 p.2 = x then yNat p.1 p.2 else 0 : ℕ) : ℝ) /
         (((∑ p : Bool × Fin m, if X p.1 p.2 = x then (1 : ℕ) else 0 : ℕ) * n : ℕ) : ℝ) := by
-  rw [IndividualTrial.natCondPrognosis_def]
+  rw [IndividualTrial.natCondPrognosis_def, IndividualTrial.treatEvent_def]
   change (let _ : MeasurableSpace (FiniteStageSpace m n) := stageTwoMeasurableSpace m n
     ⨍ ω in {ω | X ω.1 ω.2.1 = x},
       boolToReal (decide (ω.2.2.val < yNat ω.1 ω.2.1)) ∂finiteStageProb m n) = _
@@ -420,7 +427,7 @@ theorem mkThresholdIso_condPotPrognosis_false {m n : ℕ} [NeZero m] [NeZero n]
     (mkThresholdIso m n X yNat yFalse yTrue).condPotPrognosis false b =
       ((∑ p : Bool × Fin m, if X p.1 p.2 = b then yFalse p.1 p.2 else 0 : ℕ) : ℝ) /
         (((∑ p : Bool × Fin m, if X p.1 p.2 = b then (1 : ℕ) else 0 : ℕ) * n : ℕ) : ℝ) := by
-  rw [IntermediateIso.condPotPrognosis_false_def]
+  rw [IntermediateIso.condPotPrognosis_false_def, IntermediateIso.intvTreatFalse_def]
   change (let _ : MeasurableSpace (FiniteStageSpace m n) := stageTwoMeasurableSpace m n
     ⨍ ω₀ in {ω₀ | X ω₀.1 ω₀.2.1 = b},
       boolToReal (decide (ω₀.2.2.val < yFalse ω₀.1 ω₀.2.1)) ∂finiteStageProb m n) = _
@@ -438,7 +445,7 @@ theorem mkThresholdIso_condPotPrognosis_true {m n : ℕ} [NeZero m] [NeZero n]
     (mkThresholdIso m n X yNat yFalse yTrue).condPotPrognosis true b =
       ((∑ p : Bool × Fin m, if X p.1 p.2 = b then yTrue p.1 p.2 else 0 : ℕ) : ℝ) /
         (((∑ p : Bool × Fin m, if X p.1 p.2 = b then (1 : ℕ) else 0 : ℕ) * n : ℕ) : ℝ) := by
-  rw [IntermediateIso.condPotPrognosis_true_def]
+  rw [IntermediateIso.condPotPrognosis_true_def, IntermediateIso.intvTreatTrue_def]
   change (let _ : MeasurableSpace (FiniteStageSpace m n) := stageTwoMeasurableSpace m n
     ⨍ ω₁ in {ω₁ | X ω₁.1 ω₁.2.1 = b},
       boolToReal (decide (ω₁.2.2.val < yTrue ω₁.1 ω₁.2.1)) ∂finiteStageProb m n) = _
@@ -675,7 +682,7 @@ private theorem equalPrognosisUnitTrial_stats :
     simp only [Fintype.sum_prod_type, Fin.sum_univ_two, eqCubeYTrue]
     norm_num
 
-/-- **Counterexample 1 (`Short.tex:358`, `\label{maininterval}` strict inequality)**:
+/-- **Counterexample 1 (`Short.tex:358`, Eq. (16) strict inequality)**:
 4-unit `PopulationStudy` with $f = 0$, $g = 1/4$, $\pi_i = r_{i|0} = r_{i|1} = 1/2$, $K = 1/4$,
 and $\tau = -1/4$. -/
 noncomputable def strictMainIntervalCounterexampleStudy :
@@ -738,9 +745,183 @@ theorem not_strict_maininterval_at_f_eq_zero :
     rw [hbounds.1, hrd, hK, htau] at hlt
     linarith
 
-/-! ### 3. Section 4.1: Golf Application ("Does putting cause birdies?", Table 1 `\label{tab1}`) -/
+private theorem condExp_const_threshold_ae_eq {m n : ℕ} [NeZero m] [NeZero n]
+    (k : ℕ) (hk : k ≤ n) :
+    let _ : MeasurableSpace (FiniteStageSpace m n) := stageTwoMeasurableSpace m n
+    (fun _ : FiniteStageSpace m n ↦ (k : ℝ) / n) =ᵐ[finiteStageProb m n]
+      condExp (stageOneMeasurableSpace m n) (finiteStageProb m n)
+        (fun ω ↦ boolToReal (decide (ω.2.2.val < k))) := by
+  let _ : MeasurableSpace (FiniteStageSpace m n) := stageTwoMeasurableSpace m n
+  have _ : DiscreteMeasurableSpace (FiniteStageSpace m n) := ⟨fun _ ↦ trivial⟩
+  have _ : IsProbabilityMeasure (finiteStageProb m n) := isProbabilityMeasure_finiteStageProb m n
+  have _ : SigmaFinite ((finiteStageProb m n).trim (stageOne_le_stageTwo m n)) :=
+    (isFiniteMeasure_trim (stageOne_le_stageTwo m n)).toSigmaFinite
+  have hf_int :
+      Integrable (fun ω : FiniteStageSpace m n ↦ boolToReal (decide (ω.2.2.val < k)))
+        (finiteStageProb m n) := by
+    refine Integrable.of_bound Measurable.of_discrete.aestronglyMeasurable 1
+      (Filter.Eventually.of_forall fun ω ↦ ?_)
+    rw [Real.norm_eq_abs, abs_of_nonneg (boolToReal_nonneg _)]
+    exact boolToReal_le_one _
+  refine ae_eq_condExp_of_forall_setIntegral_eq (stageOne_le_stageTwo m n) hf_int
+    (fun _ _ _ ↦ integrableOn_const) (fun s hs _ ↦ ?_)
+    (aestronglyMeasurable_const (m := stageOneMeasurableSpace m n))
+  rcases hs with ⟨t, _, rfl⟩
+  let P : Bool → Fin m → Bool := fun b v ↦ @decide ((b, v) ∈ t) (Classical.propDecidable _)
+  have hs_eq : (fun ω : FiniteStageSpace m n ↦ (ω.1, ω.2.1)) ⁻¹' t =
+      {ω : FiniteStageSpace m n | P ω.1 ω.2.1 = true} := by
+    ext ω
+    simp [P]
+  rw [hs_eq, setIntegral_const, smul_eq_mul, finiteStageProb_real_of_bool (fun ω ↦ P ω.1 ω.2.1)]
+  have hc2 :
+      (Finset.univ.filter (fun ω : FiniteStageSpace m n ↦ P ω.1 ω.2.1 = true)).card =
+      (∑ p : Bool × Fin m, if P p.1 p.2 = true then 1 else 0) * n := by
+    have h1 :
+        (Finset.univ.filter (fun ω : FiniteStageSpace m n ↦ P ω.1 ω.2.1 = true)) =
+        (Finset.univ.filter (fun ω : FiniteStageSpace m n ↦
+          (P ω.1 ω.2.1 && decide (ω.2.2.val < n)) = true)) := by
+      ext ω; simp
+    rw [h1, card_threshold_filter P (fun _ _ ↦ n) (fun _ _ _ ↦ le_rfl), Finset.sum_mul]
+    refine Finset.sum_congr rfl fun p _ ↦ ?_
+    split_ifs <;> simp
+  have hind :
+      (fun ω : FiniteStageSpace m n ↦ boolToReal (decide (ω.2.2.val < k))) =
+      {ω : FiniteStageSpace m n | ω.2.2.val < k}.indicator (1 : FiniteStageSpace m n → ℝ) := by
+    ext ω
+    by_cases h : ω.2.2.val < k <;> simp [h]
+  have hsetInt :
+      ∫ ω in {ω | P ω.1 ω.2.1 = true},
+          boolToReal (decide (ω.2.2.val < k)) ∂finiteStageProb m n =
+        (finiteStageProb m n).real
+          {ω : FiniteStageSpace m n | (P ω.1 ω.2.1 && decide (ω.2.2.val < k)) = true} := by
+    rw [hind, ← integral_indicator MeasurableSet.of_discrete, Set.indicator_indicator,
+      integral_indicator_one MeasurableSet.of_discrete]
+    congr 1; ext ω; simp
+  rw [hsetInt, finiteStageProb_real_of_bool
+    (fun ω ↦ P ω.1 ω.2.1 && decide (ω.2.2.val < k)),
+    card_threshold_filter P (fun _ _ ↦ k) (fun _ _ _ ↦ hk), hc2]
+  have hsumk :
+      (∑ p : Bool × Fin m, if P p.1 p.2 = true then k else 0) =
+      (∑ p : Bool × Fin m, if P p.1 p.2 = true then 1 else 0) * k := by
+    rw [Finset.sum_mul]
+    refine Finset.sum_congr rfl fun p _ ↦ ?_
+    split_ifs <;> simp
+  rw [hsumk]
+  have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne n)
+  push_cast
+  field_simp [hn0]
 
-/-- Contingency table data from Table 1 (`\label{tab1}`, `Short.tex:129–139`):
+/-- Stage-`1` treatment rule for the Eq. (8) witness trial ($\pi_i = 1/2$). -/
+def intvVerX (_b : Bool) (v : Fin 2) : Bool := decide (v.val = 1)
+
+/-- Stage-`2` control potential outcome threshold ($r_i(0) = 1/4$, independent of stage `1`). -/
+def intvVerYFalse (_b : Bool) (_v : Fin 2) : ℕ := 1
+
+/-- Stage-`2` active potential outcome threshold ($r_i(1) = 3/4$, independent of stage `1`). -/
+def intvVerYTrue (_b : Bool) (_v : Fin 2) : ℕ := 3
+
+/-- Stage-`2` natural outcome threshold matching potential outcomes ($r_{i|0} = 1/4$,
+$r_{i|1} = 3/4$). -/
+def intvVerYNat (b : Bool) (v : Fin 2) : ℕ :=
+  if intvVerX b v then intvVerYTrue b v else intvVerYFalse b v
+
+/-- Non-degenerate consistent individual trial (`Short.tex:221, 251–264`, Eq. (8)) with
+$0 < \pi_i = 1/2 < 1$, $r_{i|0} = r_i(0) = 1/4$, and $r_{i|1} = r_i(1) = 3/4$. -/
+noncomputable def intvVersionUnconfoundedTrial :
+    IndividualTrial (FiniteStageSpace 2 4) (FiniteStageSpace 2 4) (FiniteStageSpace 2 4) :=
+  mkThresholdTrial 2 4 intvVerX intvVerYNat intvVerYFalse intvVerYTrue
+
+/-- Intermediate-time isomorphism (`first`) for `intvVersionUnconfoundedTrial`. -/
+noncomputable def intvVersionUnconfoundedIso :
+    IntermediateIso intvVersionUnconfoundedTrial :=
+  mkThresholdIso 2 4 intvVerX intvVerYNat intvVerYFalse intvVerYTrue
+
+/-- 2-unit population study built from `intvVersionUnconfoundedTrial`. -/
+noncomputable def intvVersionUnconfoundedStudy :
+    PopulationStudy 2 (fun _ ↦ FiniteStageSpace 2 4) (fun _ ↦ FiniteStageSpace 2 4)
+      (fun _ ↦ FiniteStageSpace 2 4) where
+  unit _ := intvVersionUnconfoundedTrial
+  obsTreat := ![false, true]
+  obsOutcome := ![false, true]
+
+/-- **Eq. (8) Witness and Refutation (`Short.tex:221, 251–264`)**:
+`intvVersionUnconfoundedStudy` is consistent and satisfies the interventional stage-`1` condition
+`IntermediateIso.IsInterventionalVersionUnconfounded` with $K = 0$ and $\tau = \psi = 1/2 \neq 0$,
+whereas the ambient-space reading `IndividualTrial.IsVersionUnconfounded` is refuted because it
+would force $r_{i|1} = r_{i|0}$ and $\psi = 0$. -/
+theorem intvVersionUnconfounded_witness_and_counterexample :
+    intvVersionUnconfoundedStudy.HasProbabilisticAssignment ∧
+      intvVersionUnconfoundedStudy.IsConsistent ∧
+      intvVersionUnconfoundedIso.IsInterventionalVersionUnconfounded ∧
+      intvVersionUnconfoundedStudy.versionBias = 0 ∧
+      intvVersionUnconfoundedStudy.nonCausalEstimand = 1 / 2 ∧
+      intvVersionUnconfoundedStudy.causalEstimand = 1 / 2 ∧
+      ¬ intvVersionUnconfoundedTrial.IsVersionUnconfounded ∧
+      ¬ intvVersionUnconfoundedStudy.IsVersionUnconfounded := by
+  have hpi : intvVersionUnconfoundedTrial.propensity = 1 / 2 := by
+    rw [intvVersionUnconfoundedTrial, mkThresholdTrial_propensity]
+    simp only [Fintype.sum_prod_type, Fin.sum_univ_two, intvVerX]; norm_num
+  have hr0 : intvVersionUnconfoundedTrial.natCondPrognosis false = 1 / 4 := by
+    rw [intvVersionUnconfoundedTrial, mkThresholdTrial_natCondPrognosis _ _ _ _ false (by decide)]
+    simp only [Fintype.sum_prod_type, Fin.sum_univ_two, intvVerX, intvVerYNat,
+      intvVerYFalse, intvVerYTrue]
+    norm_num
+  have hr1 : intvVersionUnconfoundedTrial.natCondPrognosis true = 3 / 4 := by
+    rw [intvVersionUnconfoundedTrial, mkThresholdTrial_natCondPrognosis _ _ _ _ true (by decide)]
+    simp only [Fintype.sum_prod_type, Fin.sum_univ_two, intvVerX, intvVerYNat,
+      intvVerYFalse, intvVerYTrue]
+    norm_num
+  have hir0 : intvVersionUnconfoundedTrial.intvPrognosis false = 1 / 4 := by
+    rw [intvVersionUnconfoundedTrial, mkThresholdTrial_intvPrognosis_false _ _ _ _ (by decide)]
+    simp only [Fintype.sum_prod_type, Fin.sum_univ_two, intvVerYFalse]; norm_num
+  have hir1 : intvVersionUnconfoundedTrial.intvPrognosis true = 3 / 4 := by
+    rw [intvVersionUnconfoundedTrial, mkThresholdTrial_intvPrognosis_true _ _ _ _ (by decide)]
+    simp only [Fintype.sum_prod_type, Fin.sum_univ_two, intvVerYTrue]; norm_num
+  have hprob : intvVersionUnconfoundedStudy.HasProbabilisticAssignment := by
+    intro _; simp only [intvVersionUnconfoundedStudy, hpi]; norm_num
+  have hcons_trial : intvVersionUnconfoundedTrial.IsConsistent := by
+    rw [intvVersionUnconfoundedTrial.isConsistent_iff_prognosis_eq
+      (by linarith) (by linarith)]
+    intro x; cases x <;> [exact hr0.trans hir0.symm; exact hr1.trans hir1.symm]
+  have hcons : intvVersionUnconfoundedStudy.IsConsistent := fun _ ↦ hcons_trial
+  have hiso_unc : intvVersionUnconfoundedIso.IsInterventionalVersionUnconfounded := by
+    have _ : @IsProbabilityMeasure (FiniteStageSpace 2 4) (stageTwoMeasurableSpace 2 4)
+        (finiteStageProb 2 4) := isProbabilityMeasure_finiteStageProb 2 4
+    rw [IntermediateIso.isInterventionalVersionUnconfounded_def]
+    simp only [intvVersionUnconfoundedTrial, mkThresholdTrial, finiteThreeStageSpace,
+      ThreeStageSpace.ofNested_m₁, ThreeStageSpace.ofNested_prob]
+    refine ⟨?_, ?_⟩
+    · have hae := condExp_const_threshold_ae_eq (m := 2) (n := 4) 1 (by decide)
+      exact (indepFun_const_left (μ := finiteStageProb 2 4)
+        ((1 : ℕ) / (4 : ℕ) : ℝ) intvVersionUnconfoundedIso.intvTreatFalse).congr
+        hae Filter.EventuallyEq.rfl
+    · have hae := condExp_const_threshold_ae_eq (m := 2) (n := 4) 3 (by decide)
+      exact (indepFun_const_left (μ := finiteStageProb 2 4)
+        ((3 : ℕ) / (4 : ℕ) : ℝ) intvVersionUnconfoundedIso.intvTreatTrue).congr
+        hae Filter.EventuallyEq.rfl
+  have hK : intvVersionUnconfoundedStudy.versionBias = 0 := by
+    simp only [PopulationStudy.versionBias_def, IndividualTrial.versionBias_def,
+      intvVersionUnconfoundedStudy, hr0, hr1, hir0, hir1]
+    norm_num
+  have hpsi : intvVersionUnconfoundedStudy.nonCausalEstimand = 1 / 2 := by
+    simp only [PopulationStudy.nonCausalEstimand_def, intvVersionUnconfoundedStudy, hr0, hr1]
+    norm_num
+  have htau : intvVersionUnconfoundedStudy.causalEstimand = 1 / 2 := by
+    simp only [PopulationStudy.causalEstimand_def, intvVersionUnconfoundedStudy, hir0, hir1]
+    norm_num
+  have hnot_trial : ¬ intvVersionUnconfoundedTrial.IsVersionUnconfounded := by
+    intro hunc
+    have heq := intvVersionUnconfoundedTrial.natCondPrognosis_true_eq_false_of_isVersionUnconfounded
+      hunc (by linarith) (by linarith)
+    linarith
+  have hnot_study : ¬ intvVersionUnconfoundedStudy.IsVersionUnconfounded := by
+    intro hunc
+    exact hnot_trial (hunc 0)
+  exact ⟨hprob, hcons, hiso_unc, hK, hpsi, htau, hnot_trial, hnot_study⟩
+
+/-! ### 3. Section 4.1: Golf Application ("Does putting cause birdies?", Table 1) -/
+
+/-- Contingency table data from Table 1 (`Short.tex:129–139`):
 `p01 = 0.5%`, `p11 = 5%`, `p00 = 49.5%`, `p10 = 45%`. -/
 noncomputable def golfData : ContingencyData where
   p01 := 1 / 200
@@ -831,8 +1012,7 @@ theorem not_five_hundredths_le_lpMinBound_golf :
 /-- Dual lower bound `-3 / 10 ≤ lpMinBound golfData golfF golfG` (`-0.30 ≤ L`). -/
 theorem neg_three_tenths_le_lpMinBound_golf :
     -(3 / 10 : ℝ) ≤ lpMinBound golfData golfF golfG := by
-  refine le_csInf ⟨_, ⟨golfNegWitness, golfNegWitness_feasible, rfl⟩⟩ ?_
-  rintro _ ⟨μ, hμ, rfl⟩
+  refine le_lpMinBound ⟨golfNegWitness, golfNegWitness_feasible⟩ fun μ hμ ↦ ?_
   refine lpObjective_ge_of_four_corner_dual hμ (-(3 / 10)) (-(22 / 25)) (-(133 / 50)) 1 (9 / 5)
     (by norm_num) ?_ ?_ ?_ ?_
   · intro π _ _; rw [golfData_treatProb, golfData, golfF]; nlinarith [sq_nonneg (π - 23 / 90)]
@@ -883,8 +1063,7 @@ theorem forty_three_hundredths_le_lpMaxBound_golf :
 /-- Dual upper bound (`Short.tex:433`): `lpMaxBound golfData golfF golfG ≤ 9 / 20` (`0.45`). -/
 theorem lpMaxBound_golf_le_nine_twentieths :
     lpMaxBound golfData golfF golfG ≤ 9 / 20 := by
-  refine csSup_le ⟨_, ⟨golfNegWitness, golfNegWitness_feasible, rfl⟩⟩ ?_
-  rintro _ ⟨μ, hμ, rfl⟩
+  refine lpMaxBound_le ⟨golfNegWitness, golfNegWitness_feasible⟩ fun μ hμ ↦ ?_
   refine lpObjective_le_of_four_corner_dual hμ (9 / 20) (-(97 / 100)) (-(51 / 50))
     (107 / 50) (38 / 25) (by norm_num) ?_ ?_ ?_ ?_
   · intro π _ _; rw [golfData_treatProb, golfData, golfF]; nlinarith [sq_nonneg (π - 249 / 304)]

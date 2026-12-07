@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nobutaka Nakazono, "Solutions to an
    autonomous discrete KdV equation via Painlevé-type ordinary difference equations",
-   arXiv:2503.06013 (v1), https://arxiv.org/abs/2503.06013v1. Original paper copyright (c) 2026
+   arXiv:2503.06013 (v4), https://arxiv.org/abs/2503.06013v4. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the fundamental Coxeter and diagram relations (Equations (3.4a)–(3.4b))
 and the commuting translations $T_1 = w_0 w_1$ and $T_2 = \pi s_1 w_0$ (Equations (3.5)–(3.6b)) of
 the extended affine Weyl group $\widetilde{W}((A_1+A_1')^{(1)})$ from Section 3.1 of Nobutaka
-Nakazono's paper (`arXiv:2503.06013v1`). All results
+Nakazono's paper (`arXiv:2503.06013v4`). All results
 are proved unconditionally under standard Lean axioms.
 
 ## Main declarations

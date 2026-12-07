@@ -35,16 +35,15 @@ Method for Prox-regular Optimization Problems* (`arXiv:2509.05765v1`), under sta
 
 ## Source correspondence
 
-- Theorem 4.1 `\label{thm-gconvergence}` (`Final_version.tex:653-724`).
+- Theorem 4.1 (`Final_version.tex:653-724`).
 - Remark 4.1(ii) (`Final_version.tex:729`).
 
 ## Source clarifications
 
-- Theorem 4.1 (`\label{thm-gconvergence}`, `Final_version.tex:654, 701`) includes the closed right
-  endpoint `θ = 1 / (2 - ϱ)`, at which the scalar desingularizing function `\widetilde{\phi}` in
-  `Final_version.tex:701` has zero denominator `1 - θ (2 - ϱ) = 0`; we prove Theorem 4.1 on
-  `[1 / 2, 1 / (2 - ϱ))` and extend it to the closed endpoint `θ = 1 / (2 - ϱ)` whenever `H_k` is
-  eventually positive semidefinite.
+- Theorem 4.1 (`Final_version.tex:654, 701`) includes the closed right endpoint `θ = 1 / (2 - ϱ)`,
+  at which the scalar desingularizing function `\widetilde{\phi}` in `Final_version.tex:701` has
+  zero denominator `1 - θ (2 - ϱ) = 0`; we prove Theorem 4.1 on `[1 / 2, 1 / (2 - ϱ))` and extend
+  it to the closed endpoint `θ = 1 / (2 - ϱ)` whenever `H_k` is eventually positive semidefinite.
 -/
 
 public section
@@ -120,7 +119,6 @@ private lemma summable_norm_x_sub_y_of_kl
     (hrun : IsPGSSNRun O f g β α γBar L lTilde τ ϱ ςLow ςHigh σLow σHigh
       x y d γ γTilde σ ς H m l)
     (hbdd : Bornology.IsBounded (Set.range x))
-    (hmod : IsClusterProxModulusBounded f g lTilde x)
     {θ : ℝ} (hKL : ∀ xStar ∈ seqClusterSet x, HasSubdiffLojasiewiczAt (compositeObj f g) xStar θ) :
     Summable (fun k ↦ ‖x k - y k‖) := by
   let FBar : ℝ := ⨅ k, (compositeObj f g (x k)).toReal
@@ -149,7 +147,7 @@ private lemma summable_norm_x_sub_y_of_kl
     have ht_pos : ∀ k : ℕ, 0 < (compositeObj f g (x k)).toReal - FBar := fun k ↦
       sub_pos.2 (lt_of_le_of_ne (hFBar_le k) (Ne.symm (hhit k)))
     have hsupp := (toReal_compositeObj_eq_and_tendsto_fbeStar_of_mem_seqClusterSet
-      hreg_copy hprox_copy hrun hbdd hmod).1
+      hreg_copy hprox_copy hrun hbdd).1
     have hcover : ∀ xStar : EuclideanSpace ℝ (Fin n),
         ∃ r η c : ℝ, xStar ∈ seqClusterSet x →
           0 < r ∧ 0 < η ∧ 0 < c ∧ θ ∈ Set.Ioo 0 1 ∧
@@ -391,7 +389,7 @@ private lemma summable_norm_pgResidualStar_rpow_of_mul_lt_one
     rw [fbeStar_apply, fbeStar_apply]
     linarith
   have hsupp := toReal_compositeObj_eq_and_tendsto_fbeStar_of_mem_seqClusterSet
-    hreg_copy hprox_copy hrun hbdd hmod
+    hreg_copy hprox_copy hrun hbdd
   have hlim_fbe : Tendsto (fun k ↦ (fbeStar f g lTilde (x k)).toReal) atTop (𝓝 FBar) := hsupp.2
   have hFBar_le_tail : ∀ k > kBar, FBar ≤ (fbeStar f g lTilde (x k)).toReal := fun k hk ↦ by
     have hk_eq : k = kBar + 1 + (k - (kBar + 1)) := by omega
@@ -708,7 +706,7 @@ theorem summable_increments_and_tendsto_of_hasSubdiffLojasiewiczAt
   have hinv_lt1 : 1 / (2 - ϱ) < 1 := (div_lt_one (by linarith)).2 h2ϱ_gt1
   have hθ_Ico1 : θ ∈ Set.Ico (1 / 2 : ℝ) 1 := ⟨hθ.1, hθ.2.trans hinv_lt1⟩
   have hmul : θ * (2 - ϱ) < 1 := (lt_div_iff₀ (by linarith)).1 hθ.2
-  have hxy := summable_norm_x_sub_y_of_kl hreg hprox hrun hbdd hmod hKL
+  have hxy := summable_norm_x_sub_y_of_kl hreg hprox hrun hbdd hKL
   have hr_pow := summable_norm_pgResidualStar_rpow_of_mul_lt_one hreg hprox hrun hbdd hmod
     hθ_Ico1 ⟨hϱ0, hϱ_lt1⟩ hmul hKL
   obtain ⟨kBar, hkBar⟩ := eventually_m_eq_zero_and_gammaTilde_eq_inv_lTilde
@@ -845,7 +843,7 @@ theorem summable_increments_and_tendsto_endpoint_of_eventually_psd
     have hlt : 1 + τ < 2 - ϱ := by linarith
     rw [h2μ, one_div_mul_eq_div]
     exact (div_lt_one (by linarith)).2 hlt
-  have hxy := summable_norm_x_sub_y_of_kl hreg_copy hprox hrun hbdd hmod hKL
+  have hxy := summable_norm_x_sub_y_of_kl hreg_copy hprox hrun hbdd hKL
   have hr_pow := summable_norm_pgResidualStar_rpow_of_mul_lt_one hreg_copy hprox hrun hbdd hmod
     hθ_mem hμ_mem hmul hKL
   obtain ⟨kBar, hkBar⟩ := eventually_m_eq_zero_and_gammaTilde_eq_inv_lTilde

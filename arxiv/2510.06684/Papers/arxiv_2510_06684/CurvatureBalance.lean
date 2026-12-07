@@ -65,7 +65,7 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
 
 From `main.tex` (`arXiv:2510.06684v1`):
 
-* Section 3.2, Eq.: `quadraticObj`,
+* Section 3.2, Eq. (4): `quadraticObj`,
   `quadraticGrad`, `hasGradientAt_quadraticObj`, `lossOne`, `lossTwo`, `compositeQuadraticLoss`,
   `hasGradientAt_lossOne`, `hasGradientAt_lossTwo`, `hasGradientAt_compositeQuadraticLoss`,
   `compositeQuadraticLoss_nonneg`, `compositeQuadraticLoss_eq_zero_iff`.
@@ -85,10 +85,10 @@ From `main.tex` (`arXiv:2510.06684v1`):
 
 ## Formalization Notes
 
-* **Corollary 1.1 (`\label{cor:condnum}`, `arXiv:2510.06684v1`, Section 3.2, line 205)**:
+* **Corollary 1.1 (`arXiv:2510.06684v1`, Section 3.2, line 205)**:
   The printed statement of Corollary 1.1 Part 1 bounds the AutoAdam one-step convergence ratio by
   `(C_{1,2} / C_{1,1} + C_{2,2} / C_{2,1} - 1) / (C_{1,2} / C_{1,1} + C_{2,2} / C_{2,1} + 1)`.
-  However, Appendix A.4 (`\label{append:coro_proof}`, line 998) derives the condition-number
+  However, Appendix A.4 (line 998) derives the condition-number
   bound `\kappa \le C_{1,2} / C_{1,1} + C_{1,2} / C_{2,1}` using the lower bound
   `\lambda_{\min} \ge 1 / C_{1,2}` from `D_1^0 \preceq C_{1,2} I`, which places `C_{1,2}` rather
   than `C_{2,2}` in the second numerator. When `C_{1,2} > C_{2,2}`, the printed bound does not
@@ -102,7 +102,7 @@ From `main.tex` (`arXiv:2510.06684v1`):
   printed formula holds under the additional assumption `C_{1,2} \le C_{2,2}`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -144,7 +144,7 @@ section DecidableHelpers
 variable [DecidableEq ι]
 
 private lemma toEuclideanLin_ofLp (M : Matrix ι ι ℝ) (x : EuclideanSpace ℝ ι) :
-    (M.toEuclideanLin x).ofLp = M *ᵥ x.ofLp := rfl
+    (M.toEuclideanLin x).ofLp = M *ᵥ x.ofLp := by rfl
 
 private lemma inner_toEuclideanLin_eq_dotProduct (M : Matrix ι ι ℝ) (x y : EuclideanSpace ℝ ι) :
     ⟪x, M.toEuclideanLin y⟫_ℝ = x.ofLp ⬝ᵥ (M *ᵥ y.ofLp) := by
@@ -244,7 +244,7 @@ def quadraticObj (H : Matrix ι ι ℝ) (h w : EuclideanSpace ℝ ι) : ℝ :=
 
 /-- Definitional unfolding of `quadraticObj`. -/
 theorem quadraticObj_def (H : Matrix ι ι ℝ) (h w : EuclideanSpace ℝ ι) :
-    quadraticObj H h w = (1 / 2) * ⟪w, H.toEuclideanLin w⟫_ℝ + ⟪h, w⟫_ℝ := rfl
+    quadraticObj H h w = (1 / 2) * ⟪w, H.toEuclideanLin w⟫_ℝ + ⟪h, w⟫_ℝ := by rfl
 
 @[simp, grind =]
 theorem quadraticObj_zero_vec (H : Matrix ι ι ℝ) (h : EuclideanSpace ℝ ι) :
@@ -260,7 +260,7 @@ def quadraticGrad (H : Matrix ι ι ℝ) (h w : EuclideanSpace ℝ ι) : Euclide
 
 /-- Definitional unfolding of `quadraticGrad`. -/
 theorem quadraticGrad_def (H : Matrix ι ι ℝ) (h w : EuclideanSpace ℝ ι) :
-    quadraticGrad H h w = H.toEuclideanLin w + h := rfl
+    quadraticGrad H h w = H.toEuclideanLin w + h := by rfl
 
 @[simp, grind =]
 theorem quadraticGrad_zero_vec (H : Matrix ι ι ℝ) (h : EuclideanSpace ℝ ι) :
@@ -272,7 +272,7 @@ theorem quadraticGrad_zero_linear (H : Matrix ι ι ℝ) (w : EuclideanSpace ℝ
 
 @[simp, grind =]
 theorem quadraticGrad_ofLp (H : Matrix ι ι ℝ) (h w : EuclideanSpace ℝ ι) :
-    (quadraticGrad H h w).ofLp = H *ᵥ w.ofLp + h.ofLp := rfl
+    (quadraticGrad H h w).ofLp = H *ᵥ w.ofLp + h.ofLp := by rfl
 
 /-- Fréchet gradient of `quadraticObj H h` at `w` when `H` is symmetric. -/
 theorem hasGradientAt_quadraticObj {H : Matrix ι ι ℝ} (hH : H.IsSymm)
@@ -303,7 +303,7 @@ omit [DecidableEq ι]
 def lossOne (w : EuclideanSpace ℝ ι) : ℝ := (1 / 2) * ⟪w, w⟫_ℝ
 
 /-- Definitional unfolding of `lossOne`. -/
-theorem lossOne_def (w : EuclideanSpace ℝ ι) : lossOne w = (1 / 2) * ⟪w, w⟫_ℝ := rfl
+theorem lossOne_def (w : EuclideanSpace ℝ ι) : lossOne w = (1 / 2) * ⟪w, w⟫_ℝ := by rfl
 
 @[simp, grind =]
 theorem lossOne_zero : lossOne (0 : EuclideanSpace ℝ ι) = 0 := by simp [lossOne_def]
@@ -332,7 +332,7 @@ def lossTwo (A : Matrix ι ι ℝ) (w : EuclideanSpace ℝ ι) : ℝ :=
 
 /-- Definitional unfolding of `lossTwo`. -/
 theorem lossTwo_def (A : Matrix ι ι ℝ) (w : EuclideanSpace ℝ ι) :
-    lossTwo A w = (1 / 2) * ⟪w, (Aᵀ * A).toEuclideanLin w⟫_ℝ := rfl
+    lossTwo A w = (1 / 2) * ⟪w, (Aᵀ * A).toEuclideanLin w⟫_ℝ := by rfl
 
 @[simp, grind =]
 theorem lossTwo_zero (A : Matrix ι ι ℝ) : lossTwo A 0 = 0 := by simp [lossTwo_def]
@@ -361,7 +361,7 @@ def compositeQuadraticLoss (A : Matrix ι ι ℝ) (w : EuclideanSpace ℝ ι) : 
 
 /-- Definitional unfolding of `compositeQuadraticLoss`. -/
 theorem compositeQuadraticLoss_def (A : Matrix ι ι ℝ) (w : EuclideanSpace ℝ ι) :
-    compositeQuadraticLoss A w = lossOne w + lossTwo A w := rfl
+    compositeQuadraticLoss A w = lossOne w + lossTwo A w := by rfl
 
 @[simp, grind =]
 theorem compositeQuadraticLoss_zero (A : Matrix ι ι ℝ) :
@@ -499,7 +499,6 @@ theorem IsBoundedInitWith.grad_ofLp_ne_zero {H : Matrix ι ι ℝ} {hH : H.IsSym
   abs_pos.mp (lt_of_lt_of_le (mul_pos hInit.1 hmax) (hInit.2.2 i).1)
 
 /-- Largest eigenvalue of the identity matrix on a nonempty index type is `1`. -/
-@[simp]
 theorem maxEigenvalue_one [Nonempty ι] : (Matrix.isSymm_one (n := ι)).maxEigenvalue = 1 := by
   refine le_antisymm ?_ ?_
   · refine Matrix.IsSymm.maxEigenvalue_le_of_forall_le_dotProduct Matrix.isSymm_one fun c ↦ ?_
@@ -548,7 +547,7 @@ def optimalSpectralStepsize {S : Matrix ι ι ℝ} (hS : S.IsSymm) : ℝ :=
 
 /-- Definitional unfolding of `optimalSpectralStepsize`. -/
 theorem optimalSpectralStepsize_def {S : Matrix ι ι ℝ} (hS : S.IsSymm) :
-    optimalSpectralStepsize hS = 2 / (hS.maxEigenvalue + hS.minEigenvalue) := rfl
+    optimalSpectralStepsize hS = 2 / (hS.maxEigenvalue + hS.minEigenvalue) := by rfl
 
 /-- Positivity of `optimalSpectralStepsize` for positive-definite `S` on a nonempty index type. -/
 theorem optimalSpectralStepsize_pos [Nonempty ι] {S : Matrix ι ι ℝ} (hS_pd : S.PosDef) :
@@ -714,7 +713,7 @@ def autoAdamWeightMatrix (A : Matrix ι ι ℝ) (w₀ : EuclideanSpace ℝ ι) :
 /-- Definitional unfolding of `autoAdamWeightMatrix`. -/
 theorem autoAdamWeightMatrix_def (A : Matrix ι ι ℝ) (w₀ : EuclideanSpace ℝ ι) :
     autoAdamWeightMatrix A w₀ =
-      absDiag ((Aᵀ * A) *ᵥ w₀.ofLp) * (absDiag w₀.ofLp)⁻¹ + Aᵀ * A := rfl
+      absDiag ((Aᵀ * A) *ᵥ w₀.ofLp) * (absDiag w₀.ofLp)⁻¹ + Aᵀ * A := by rfl
 
 /-- AutoAdam effective preconditioned matrix `M_AutoAdam = (D₁⁰)⁻¹ + (D₂⁰)⁻¹ Aᵀ A`. -/
 def autoAdamPrecondMatrix (A : Matrix ι ι ℝ) (w₀ : EuclideanSpace ℝ ι) : Matrix ι ι ℝ :=
@@ -723,7 +722,7 @@ def autoAdamPrecondMatrix (A : Matrix ι ι ℝ) (w₀ : EuclideanSpace ℝ ι) 
 /-- Definitional unfolding of `autoAdamPrecondMatrix`. -/
 theorem autoAdamPrecondMatrix_def (A : Matrix ι ι ℝ) (w₀ : EuclideanSpace ℝ ι) :
     autoAdamPrecondMatrix A w₀ =
-      (absDiag w₀.ofLp)⁻¹ + (absDiag ((Aᵀ * A) *ᵥ w₀.ofLp))⁻¹ * (Aᵀ * A) := rfl
+      (absDiag w₀.ofLp)⁻¹ + (absDiag ((Aᵀ * A) *ᵥ w₀.ofLp))⁻¹ * (Aᵀ * A) := by rfl
 
 /-- AutoAdam symmetrized preconditioned matrix `(D₁⁰)⁻¹ + (D₂⁰)⁻¹/² Aᵀ A (D₂⁰)⁻¹/²`. -/
 def autoAdamSymmPrecond (A : Matrix ι ι ℝ) (w₀ : EuclideanSpace ℝ ι) : Matrix ι ι ℝ :=
@@ -735,13 +734,13 @@ theorem autoAdamSymmPrecond_def (A : Matrix ι ι ℝ) (w₀ : EuclideanSpace �
     autoAdamSymmPrecond A w₀ =
       (absDiag w₀.ofLp)⁻¹ +
         invSqrtAbsDiag ((Aᵀ * A) *ᵥ w₀.ofLp) * (Aᵀ * A) *
-          invSqrtAbsDiag ((Aᵀ * A) *ᵥ w₀.ofLp) := rfl
+          invSqrtAbsDiag ((Aᵀ * A) *ᵥ w₀.ofLp) := by rfl
 
 /-- Adam weighted-norm matrix `W_Adam = 1 + Aᵀ A` on the composite quadratic loss. -/
 def adamWeightMatrix (A : Matrix ι ι ℝ) : Matrix ι ι ℝ := 1 + Aᵀ * A
 
 /-- Definitional unfolding of `adamWeightMatrix`. -/
-theorem adamWeightMatrix_def (A : Matrix ι ι ℝ) : adamWeightMatrix A = 1 + Aᵀ * A := rfl
+theorem adamWeightMatrix_def (A : Matrix ι ι ℝ) : adamWeightMatrix A = 1 + Aᵀ * A := by rfl
 
 @[simp, grind =]
 theorem adamWeightMatrix_zero : adamWeightMatrix (0 : Matrix ι ι ℝ) = 1 := by
@@ -753,7 +752,7 @@ def adamPrecondMatrix (A : Matrix ι ι ℝ) (w₀ : EuclideanSpace ℝ ι) : Ma
 
 /-- Definitional unfolding of `adamPrecondMatrix`. -/
 theorem adamPrecondMatrix_def (A : Matrix ι ι ℝ) (w₀ : EuclideanSpace ℝ ι) :
-    adamPrecondMatrix A w₀ = (absDiag ((1 + Aᵀ * A) *ᵥ w₀.ofLp))⁻¹ * (1 + Aᵀ * A) := rfl
+    adamPrecondMatrix A w₀ = (absDiag ((1 + Aᵀ * A) *ᵥ w₀.ofLp))⁻¹ * (1 + Aᵀ * A) := by rfl
 
 /-- Adam symmetrized preconditioned matrix `(D⁰)⁻¹/² (1 + Aᵀ A) (D⁰)⁻¹/²`. -/
 def adamSymmPrecond (A : Matrix ι ι ℝ) (w₀ : EuclideanSpace ℝ ι) : Matrix ι ι ℝ :=
@@ -764,7 +763,7 @@ def adamSymmPrecond (A : Matrix ι ι ℝ) (w₀ : EuclideanSpace ℝ ι) : Matr
 theorem adamSymmPrecond_def (A : Matrix ι ι ℝ) (w₀ : EuclideanSpace ℝ ι) :
     adamSymmPrecond A w₀ =
       invSqrtAbsDiag ((1 + Aᵀ * A) *ᵥ w₀.ofLp) * (1 + Aᵀ * A) *
-        invSqrtAbsDiag ((1 + Aᵀ * A) *ᵥ w₀.ofLp) := rfl
+        invSqrtAbsDiag ((1 + Aᵀ * A) *ᵥ w₀.ofLp) := by rfl
 
 /-- Positive definiteness of `autoAdamWeightMatrix A w₀` under nonvanishing initial gradients. -/
 theorem autoAdamWeightMatrix_posDef {A : Matrix ι ι ℝ} {w₀ : EuclideanSpace ℝ ι}
@@ -1452,14 +1451,15 @@ theorem corollary_condnum_printed_counterexample :
   have hall_η : ∀ η : ℝ,
       (C₁₂ / C₁₁ + C₂₂ / C₂₁ - 1) / (C₁₂ / C₁₁ + C₂₂ / C₂₁ + 1) <
         Matrix.weightedNorm W (w η 1) / Matrix.weightedNorm W (w η 0) := fun η ↦ by
-    have hw0_eq : w η 0 = w₀ := rfl
+    have hw0_eq : w η 0 = w₀ := by simp [w]
     have hvec : (w η 1).ofLp = w₀.ofLp - (η / 2) •
         ((Matrix.diagonal fun i ↦ |w₀.ofLp i|⁻¹) *ᵥ w₀.ofLp +
           (Matrix.diagonal fun i ↦ |((Aᵀ * A) *ᵥ w₀.ofLp) i|⁻¹) *ᵥ ((Aᵀ * A) *ᵥ w₀.ofLp)) := by
       dsimp only [w]
       rw [noBiasAutoAdamRollout_quadratic_succ η A w₀ hv₁ hv₂ 0, toEuclideanLin_ofLp,
         Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec, autoAdamPrecondMatrix_def,
-        Matrix.add_mulVec, ← Matrix.mulVec_mulVec, absDiag_inv_eq hv₁, absDiag_inv_eq hv₂]; rfl
+        Matrix.add_mulVec, ← Matrix.mulVec_mulVec, absDiag_inv_eq hv₁, absDiag_inv_eq hv₂,
+        noBiasAutoAdamRollout_zero, NoBiasAutoAdamState.init_params]
     have hw1_0 : (w η 1).ofLp 0 = -1 := by
       rw [hvec, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Pi.add_apply, Matrix.mulVec_diagonal,
         Matrix.mulVec_diagonal, habs₁.1, habs₂.1, hv₂_val.1]; simp only [w₀]; norm_num

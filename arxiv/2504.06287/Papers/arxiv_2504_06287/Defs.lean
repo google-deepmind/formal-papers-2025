@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Gaigall, Stefan Weber, "Jointly
    Exchangeable Collective Risk Models: Interaction, Structure, and Limit Theorems",
-   arXiv:2504.06287 (v1), https://arxiv.org/abs/2504.06287. Original paper copyright (c) 2026
+   arXiv:2504.06287 (v2), https://arxiv.org/abs/2504.06287. Original paper copyright (c) 2026
    Daniel Gaigall, Stefan Weber (retained under CC BY 4.0:
    https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -35,23 +35,23 @@ normal mixture law for the dynamic collective risk model with contagious interac
 
 ## Main Definitions
 
-* `Papers.«arxiv-2504.06287».actualLoss`, `IsLossIndicators`, `IsLossExpenditures`: contagious
+* `Papers.arxiv_2504_06287.actualLoss`, `IsLossIndicators`, `IsLossExpenditures`: contagious
   infection/transmission indicators, conditional loss expenditures, and actual losses.
-* `Papers.«arxiv-2504.06287».IsCountingProcess`, `IsHomogeneousPoissonProcess`: event-count
+* `Papers.arxiv_2504_06287.IsCountingProcess`, `IsHomogeneousPoissonProcess`: event-count
   processes and homogeneous Poisson counting processes.
-* `Papers.«arxiv-2504.06287».Assumption1`–`Assumption4`: joint exchangeability and finite second
+* `Papers.arxiv_2504_06287.Assumption1`–`Assumption4`: joint exchangeability and finite second
   moments, joint dissociation, finite second moments for the counting process, and i.i.d.
   loss-event arrays independent of the counting process.
-* `Papers.«arxiv-2504.06287».pairLoss`, `entityLoss`, `totalLoss`, `eventLoss`,
+* `Papers.arxiv_2504_06287.pairLoss`, `entityLoss`, `totalLoss`, `eventLoss`,
   `fixedCountPairLoss`, `fixedCountTotalLoss`, `claimCount`: dynamic and fixed-count portfolio
   losses and claim counts.
-* `Papers.«arxiv-2504.06287».muN`, `sigmaNSq`, `muL`, `sigmaLSq`, `muS`, `sigmaSSq`, `tauSq`,
+* `Papers.arxiv_2504_06287.muN`, `sigmaNSq`, `muL`, `sigmaLSq`, `muS`, `sigmaSSq`, `tauSq`,
   `normalMixture`: moments, limiting asymptotic variance parameter, and scale-location normal
   mixture distribution.
 
 ## Source correspondence
 
-Formalizes the definitions and structural assumptions from `arXiv:2504.06287v1`
+Formalizes the definitions and structural assumptions from `arXiv:2504.06287v2`
 (`Risk-model.tex`, labels `con0`, `g:def`, `exc`, `a1`–`a4`, `number`, `total`, `exp`, `n incr`,
 `rel`) using zero-based `ℕ` indexing (`Finset.range n`).
 
@@ -148,14 +148,16 @@ theorem IsLossExpenditures.nonneg {Z : ℕ × ℕ → Ω → ℝ} (hZ : IsLossEx
 /-! ## Counting Process -/
 
 /-- A counting process on `[0, ∞)`: measurable marginals, starting at `0`, with nondecreasing
-sample paths. -/
+right-continuous sample paths. -/
 def IsCountingProcess (N : ℝ≥0 → Ω → ℕ) : Prop :=
-  (∀ t, Measurable (N t)) ∧ (∀ ω, N 0 ω = 0) ∧ (∀ ω, Monotone (fun t ↦ N t ω))
+  (∀ t, Measurable (N t)) ∧ (∀ ω, N 0 ω = 0) ∧ (∀ ω, Monotone (fun t ↦ N t ω)) ∧
+    (∀ ω t, ContinuousWithinAt (fun s ↦ N s ω) (Set.Ici t) t)
 
 /-- Definitional equivalence for `IsCountingProcess`. -/
 theorem isCountingProcess_def (N : ℝ≥0 → Ω → ℕ) :
     IsCountingProcess N ↔
-      (∀ t, Measurable (N t)) ∧ (∀ ω, N 0 ω = 0) ∧ (∀ ω, Monotone (fun t ↦ N t ω)) :=
+      (∀ t, Measurable (N t)) ∧ (∀ ω, N 0 ω = 0) ∧ (∀ ω, Monotone (fun t ↦ N t ω)) ∧
+        (∀ ω t, ContinuousWithinAt (fun s ↦ N s ω) (Set.Ici t) t) :=
   Iff.rfl
 
 /-- Marginals of a counting process are measurable. -/
@@ -171,7 +173,27 @@ theorem IsCountingProcess.zero {N : ℝ≥0 → Ω → ℕ} (hN : IsCountingProc
 /-- Sample paths of a counting process are monotone. -/
 theorem IsCountingProcess.monotone {N : ℝ≥0 → Ω → ℕ} (hN : IsCountingProcess N) (ω : Ω) :
     Monotone (fun t ↦ N t ω) :=
-  hN.2.2 ω
+  hN.2.2.1 ω
+
+/-- Sample paths of a counting process are right-continuous. -/
+theorem IsCountingProcess.continuousWithinAt {N : ℝ≥0 → Ω → ℕ} (hN : IsCountingProcess N)
+    (ω : Ω) (t : ℝ≥0) :
+    ContinuousWithinAt (fun s ↦ N s ω) (Set.Ici t) t :=
+  hN.2.2.2 ω t
+
+/-- Sample paths of a counting process are locally constant to the right. -/
+theorem IsCountingProcess.locally_rightConstant {N : ℝ≥0 → Ω → ℕ} (hN : IsCountingProcess N)
+    (ω : Ω) (s : ℝ≥0) :
+    ∃ δ : ℝ≥0, 0 < δ ∧ ∀ u ∈ Set.Ico s (s + δ), N u ω = N s ω := by
+  have hmem : (fun u ↦ N u ω) ⁻¹' {N s ω} ∈ nhdsWithin s (Set.Ici s) :=
+    (hN.continuousWithinAt ω s).preimage_mem_nhdsWithin (by simp [nhds_discrete])
+  obtain ⟨ε, hε, hball⟩ := Metric.mem_nhdsWithin_iff.mp hmem
+  refine ⟨⟨ε / 2, (half_pos hε).le⟩, half_pos hε, fun u hu ↦ ?_⟩
+  have hdist : dist u s < ε := by
+    rw [NNReal.dist_eq, abs_of_nonneg (sub_nonneg.mpr (NNReal.coe_le_coe.mpr hu.1))]
+    have hu_lt : (u : ℝ) < (s : ℝ) + ε / 2 := by exact_mod_cast hu.2
+    exact sub_lt_iff_lt_add'.mpr (hu_lt.trans (add_lt_add_of_le_of_lt le_rfl (half_lt_self hε)))
+  exact hball ⟨hdist, hu.1⟩
 
 /-- A homogeneous Poisson process with rate `r : ℝ≥0`: a counting process with independent
 increments whose increments `N t - N s` (`s ≤ t`) follow `poissonMeasure (r * (t - s))`. -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alfonso Davila Vera, "Explicit
    Constructions of Maximal 3-Zero-Sum-Free Subsets in $ (\mathbb{Z}/4\mathbb{Z})^n $",
-   arXiv:2509.01735 (v1), https://arxiv.org/abs/2509.01735v1. Original paper copyright (c) 2025
+   arXiv:2509.01735 (v2), https://arxiv.org/abs/2509.01735v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -113,7 +113,7 @@ bound (`Papers.arxiv_2509_01735.UpperBound`) under standard Lean axioms to estab
 
 ## Source correspondence
 
-Corresponds to `3_Zero_Sum_Free_Z4_v6.tex` (`arXiv:2509.01735v1`,
+Corresponds to `3_Zero_Sum_Free_Z4_v6.tex` (`arXiv:2509.01735v2`,
 Abstract, Section 3, Section 4, and Section 6):
 * Abstract and Section 3, Theorem 2 (maximum size `4 ^ n / 2 = 2 * 4 ^ (n - 1)`, optimal density
   `0.5`, and optimality/inclusion-maximality of the first-coordinate-odd and odd-weight
@@ -154,7 +154,7 @@ Abstract, Section 3, Section 4, and Section 6):
 
 ## Formalization Notes
 
-In `arXiv:2509.01735v1` (Abstract and Section 3, Theorem 2, `3_Zero_Sum_Free_Z4_v6.tex:47-52`),
+In `arXiv:2509.01735v2` (Abstract and Section 3, Theorem 2, `3_Zero_Sum_Free_Z4_v6.tex:47-52`),
 the maximum size `4 ^ n / 2` and density `0.5` of a `3`-zero-sum-free subset `H ⊆ (ℤ/4ℤ)^n` are
 stated for all `n` without excluding `n = 1`. In dimension `n = 1`, the nonzero subset
 `dimOneNonzeroSet = {1, 2, 3} ⊆ Fin 1 → ZMod 4` is `3`-zero-sum-free of cardinality

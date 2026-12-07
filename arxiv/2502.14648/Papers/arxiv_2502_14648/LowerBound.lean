@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniil Medyakov, Gleb Molodtsov, Savelii
    Chezhegov, Alexey Rebrikov, Aleksandr Beznosikov, "Variance Reduction Methods Do Not Need to
-   Compute Full Gradients: Improved Efficiency through Shuffling", arXiv:2502.14648 (v1),
+   Compute Full Gradients: Improved Efficiency through Shuffling", arXiv:2502.14648 (v2),
    https://arxiv.org/abs/2502.14648. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.GroupTheory.Perm.Basic
 # Lower Bounds for First-Order Finite-Sum Optimization
 
 Formalization of the first-order oracle lower bound for smooth non-convex finite-sum optimization
-in `arXiv:2502.14648v1` under standard Lean axioms, together with Krylov/span and zero-respecting
+in `arXiv:2502.14648v2` under standard Lean axioms, together with Krylov/span and zero-respecting
 transcript instantiations for both `No Full Grad SVRG` and `No Full Grad SARAH`, the
 modulo-`n` block-partitioned zero-chain construction, random-reshuffling hit-time combinatorics,
 and genuine-carrier counterexamples to two literal intermediate claims in the appendix proof.
@@ -73,7 +73,7 @@ and genuine-carrier counterexamples to two literal intermediate claims in the ap
 
 ## Source correspondence
 
-From `aistats2026.tex` (`arXiv:2502.14648v1`):
+From `aistats2026.tex` (`arXiv:2502.14648v2`):
 * Section `\ref{sec:lower_bound_main}`, Theorem `\ref{thm:lower}`:
   `thm_lower_bound_deterministic`, `thm_lower_bound_randomized`.
 * Appendix Section `\ref{sec:lower_bound}`, Proof of Theorem `\ref{thm:lower}`
@@ -87,7 +87,7 @@ From `aistats2026.tex` (`arXiv:2502.14648v1`):
 ## Formalization Notes
 
 Two intermediate deterministic claims in the appendix proof of Theorem `\ref{thm:lower}`
-(`aistats2026.tex`, lines 1451 and 1459 of `arXiv:2502.14648v1`)
+(`aistats2026.tex`, lines 1451 and 1459 of `arXiv:2502.14648v2`)
 do not hold literally as written:
 1. Line 1451 writes `\text{prog}(\nabla f_i(x)) = \text{prog}(x) + 1` whenever
    `i = \text{prog}(x) \bmod n`. Because `\Psi(z) = 0` for `|z| \le 1/2`, when the leading nonzero

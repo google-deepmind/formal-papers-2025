@@ -16,7 +16,7 @@ public import Papers.arxiv_2508_17804.MainStability
 # Analytical Diverge-Junction Example (Section IV)
 
 Complete formalization of the two-commodity diverge junction network from Section IV of Sipione and
-Como (`arXiv:2508.17804v1`, Figure 1 / `\label{fig:ex_cong}`):
+Como (`arXiv:2508.17804v1`, Figure 3):
 
 * **Network specification**: `divergeNetwork` on `V = Fin 2`, `E = Fin 3` (`0` = incoming cell `1`,
   `1` = outgoing cell `2`, `2` = outgoing cell `3`), `K = Fin 2` (`0` = commodity `a`,
@@ -25,7 +25,8 @@ Como (`arXiv:2508.17804v1`, Figure 1 / `\label{fig:ex_cong}`):
 * **Regions $\Lambda_{FF}$ and $\Lambda_B$**: `diverge_mem_stabilityRegion_iff` proves
   `divergeInflow lam_a lam_b ∈ divergeNetwork.stabilityRegion ↔ lam_a + 2 * lam_b < 2`.
   `diverge_exists_equilibrium_iff` proves that an equilibrium exists if and only if
-  `lam_a + lam_b ≤ 2 ∧ lam_b ≤ 1`; `diverge_lambdaB_inadmissible_witness` exhibits
+  `lam_a + lam_b ≤ 2 ∧ lam_b ≤ 1 ∧ (lam_b < 1 ∨ lam_a = 0)`;
+  `diverge_lambdaB_inadmissible_witness` exhibits
   `(lam_a, lam_b) = (1/4, 3/2)`, which lies in the paper's stated set
   `Λ_B = {λ : λ_a + λ_b ≤ 2}` (`multicommodity-stability-revised.tex:657`) yet admits no
   equilibrium because commodity `b` exits exclusively through cell `2` (capacity `≤ 1`).
@@ -67,7 +68,7 @@ Corresponds to `multicommodity-stability-revised.tex`
 (`arXiv:2508.17804v1`), Section IV.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Metric Set Topology
 open scoped Matrix NNReal ENNReal Topology
@@ -86,11 +87,11 @@ noncomputable def divergeRoutingA : Matrix (Fin 3) (Fin 3) ℝ :=
 noncomputable def divergeRoutingB : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j : Fin 3 ↦ if i = 0 ∧ j = 1 then 1 else 0
 
-private lemma divergeRoutingA_apply (i j : Fin 3) :
-    divergeRoutingA i j = if i = 0 ∧ (j = 1 ∨ j = 2) then 1 / 2 else 0 := rfl
+theorem divergeRoutingA_apply (i j : Fin 3) :
+    divergeRoutingA i j = if i = 0 ∧ (j = 1 ∨ j = 2) then 1 / 2 else 0 := by rfl
 
-private lemma divergeRoutingB_apply (i j : Fin 3) :
-    divergeRoutingB i j = if i = 0 ∧ j = 1 then 1 else 0 := rfl
+theorem divergeRoutingB_apply (i j : Fin 3) :
+    divergeRoutingB i j = if i = 0 ∧ j = 1 then 1 else 0 := by rfl
 
 /-- Directed multigraph of the diverge junction (`V = Fin 2`, `E = Fin 3`, `world = 1`): cell `0`
 enters junction `0` from `world = 1`, while cells `1` and `2` exit junction `0` to `world = 1`. -/
@@ -100,11 +101,17 @@ def divergeGraph : DirectedMultigraph (Fin 2) (Fin 3) where
   tail_ne_head := by decide
   world := 1
 
-private lemma divergeGraph_onRamps_iff (i : Fin 3) : i ∈ divergeGraph.onRamps ↔ i = 0 := by
+@[simp] theorem divergeGraph_tail : divergeGraph.tail = ![1, 0, 0] := by rfl
+
+@[simp] theorem divergeGraph_head : divergeGraph.head = ![0, 1, 1] := by rfl
+
+@[simp] theorem divergeGraph_world : divergeGraph.world = 1 := by rfl
+
+theorem divergeGraph_onRamps_iff (i : Fin 3) : i ∈ divergeGraph.onRamps ↔ i = 0 := by
   rw [DirectedMultigraph.mem_onRamps_iff]
   fin_cases i <;> decide
 
-private lemma divergeGraph_offRamps_iff (i : Fin 3) :
+theorem divergeGraph_offRamps_iff (i : Fin 3) :
     i ∈ divergeGraph.offRamps ↔ i = 1 ∨ i = 2 := by
   rw [DirectedMultigraph.mem_offRamps_iff]
   fin_cases i <;> decide
@@ -114,6 +121,7 @@ private lemma isRoutingMatrix_divergeRoutingA : IsRoutingMatrix divergeGraph div
   · intro i j
     rw [divergeRoutingA_apply]; split_ifs <;> norm_num
   · intro i j hij
+    rw [DirectedMultigraph.mem_adjacentPairs_iff] at hij
     fin_cases i <;> fin_cases j <;> simp [divergeRoutingA_apply, divergeGraph] at hij ⊢
   · intro i hi
     rw [divergeGraph_offRamps_iff] at hi
@@ -139,6 +147,7 @@ private lemma isRoutingMatrix_divergeRoutingB : IsRoutingMatrix divergeGraph div
   · intro i j
     rw [divergeRoutingB_apply]; split_ifs <;> norm_num
   · intro i j hij
+    rw [DirectedMultigraph.mem_adjacentPairs_iff] at hij
     fin_cases i <;> fin_cases j <;> simp [divergeRoutingB_apply, divergeGraph] at hij ⊢
   · intro i hi
     rw [divergeGraph_offRamps_iff] at hi
@@ -153,7 +162,7 @@ private lemma isRoutingMatrix_divergeRoutingB : IsRoutingMatrix divergeGraph div
     · exact ⟨0, ![1], rfl, by rw [divergeGraph_offRamps_iff]; decide, by simp⟩
     · exact ⟨0, ![2], rfl, by rw [divergeGraph_offRamps_iff]; decide, by simp⟩
 
-/-- The two-commodity diverge junction transportation network of Section IV (`\label{fig:ex_cong}`):
+/-- The two-commodity diverge junction transportation network of Section IV (Figure 3):
 `s_i(ξ) = max 0 (2 - ξ)`, `d_i^{(k)}(ξ) = ξ`, `R^{(a)}_{0,1} = R^{(a)}_{0,2} = 1/2`, and
 `R^{(b)}_{0,1} = 1`. -/
 noncomputable def divergeNetwork : TransportationNetwork (Fin 2) (Fin 3) (Fin 2) where
@@ -170,23 +179,25 @@ noncomputable def divergeNetwork : TransportationNetwork (Fin 2) (Fin 3) (Fin 2)
     · simpa using isRoutingMatrix_divergeRoutingA
     · simpa using isRoutingMatrix_divergeRoutingB
 
-private lemma divergeNetwork_demand (i : Fin 3) (k : Fin 2) (ξ : ℝ) :
+@[simp] theorem divergeNetwork_graph : divergeNetwork.graph = divergeGraph := by rfl
+
+theorem divergeNetwork_demand (i : Fin 3) (k : Fin 2) (ξ : ℝ) :
     divergeNetwork.demand i k ξ = ξ := by
   rw [show divergeNetwork.demand i k ξ = linearDemand 1 ξ from rfl, linearDemand_def]; ring
 
-private lemma divergeNetwork_supply (i : Fin 3) (ξ : ℝ) :
+theorem divergeNetwork_supply (i : Fin 3) (ξ : ℝ) :
     divergeNetwork.supply i ξ = max 0 (2 - ξ) := by
   rw [show divergeNetwork.supply i ξ = affineSupply 2 1 ξ from rfl, affineSupply_def]; ring_nf
 
-private lemma divergeNetwork_routing_zero : divergeNetwork.routing 0 = divergeRoutingA := rfl
+@[simp] theorem divergeNetwork_routing_zero : divergeNetwork.routing 0 = divergeRoutingA := by rfl
 
-private lemma divergeNetwork_routing_one : divergeNetwork.routing 1 = divergeRoutingB := rfl
+@[simp] theorem divergeNetwork_routing_one : divergeNetwork.routing 1 = divergeRoutingB := by rfl
 
-private lemma divergeNetwork_onRamps_iff (i : Fin 3) :
+theorem divergeNetwork_onRamps_iff (i : Fin 3) :
     i ∈ divergeNetwork.graph.onRamps ↔ i = 0 :=
   divergeGraph_onRamps_iff i
 
-private lemma divergeNetwork_offRamps_iff (i : Fin 3) :
+theorem divergeNetwork_offRamps_iff (i : Fin 3) :
     i ∈ divergeNetwork.graph.offRamps ↔ i = 1 ∨ i = 2 :=
   divergeGraph_offRamps_iff i
 
@@ -194,8 +205,13 @@ private lemma divergeNetwork_offRamps_iff (i : Fin 3) :
 def divergeInflow (lam_a lam_b : ℝ) : Fin 3 × Fin 2 → ℝ :=
   fun p ↦ if p = (0, 0) then lam_a else if p = (0, 1) then lam_b else 0
 
+theorem divergeInflow_def (lam_a lam_b : ℝ) (p : Fin 3 × Fin 2) :
+    divergeInflow lam_a lam_b p =
+      if p = (0, 0) then lam_a else if p = (0, 1) then lam_b else 0 := by rfl
+
 theorem isExogenousInflow_divergeInflow {lam_a lam_b : ℝ} (ha : 0 ≤ lam_a) (hb : 0 ≤ lam_b) :
     divergeNetwork.IsExogenousInflow (divergeInflow lam_a lam_b) := by
+  rw [TransportationNetwork.isExogenousInflow_iff]
   refine ⟨fun p ↦ ?_, fun i hi k ↦ ?_⟩
   · dsimp [divergeInflow]; split_ifs <;> linarith
   · rw [divergeNetwork_onRamps_iff] at hi
@@ -209,6 +225,15 @@ theorem isExogenousInflow_divergeInflow {lam_a lam_b : ℝ} (ha : 0 ≤ lam_a) (
 noncomputable def divergeMDFN {lam_a lam_b : ℝ} (ha : 0 ≤ lam_a) (hb : 0 ≤ lam_b) :
     DynamicalFlowNetwork divergeNetwork :=
   divergeNetwork.nonFifoNetwork (isExogenousInflow_divergeInflow ha hb)
+    fun _ _ ↦ isLocallyLipschitzOnIci_linearDemand zero_le_one
+
+@[simp] theorem divergeMDFN_inflow {lam_a lam_b : ℝ} (ha : 0 ≤ lam_a) (hb : 0 ≤ lam_b) :
+    (divergeMDFN ha hb).inflow = divergeInflow lam_a lam_b :=
+  divergeNetwork.nonFifoNetwork_inflow _ _
+
+@[simp] theorem divergeMDFN_flow {lam_a lam_b : ℝ} (ha : 0 ≤ lam_a) (hb : 0 ≤ lam_b) :
+    (divergeMDFN ha hb).flow = divergeNetwork.nonFifoFlow :=
+  divergeNetwork.nonFifoNetwork_flow _ _
 
 /-- State array `(x_1^{(a)}, x_2^{(a)}, x_3^{(a)}, x_1^{(b)}, x_2^{(b)}, x_3^{(b)})` on
 `Fin 3 × Fin 2`. -/
@@ -222,17 +247,17 @@ def divergeState (xa1 xa2 xa3 xb1 xb2 xb3 : ℝ) : Fin 3 × Fin 2 → ℝ := fun
   | 2, 1 => xb3
 
 @[simp] lemma divergeState_00 (xa1 xa2 xa3 xb1 xb2 xb3 : ℝ) :
-    divergeState xa1 xa2 xa3 xb1 xb2 xb3 (0, 0) = xa1 := rfl
+    divergeState xa1 xa2 xa3 xb1 xb2 xb3 (0, 0) = xa1 := by rfl
 @[simp] lemma divergeState_10 (xa1 xa2 xa3 xb1 xb2 xb3 : ℝ) :
-    divergeState xa1 xa2 xa3 xb1 xb2 xb3 (1, 0) = xa2 := rfl
+    divergeState xa1 xa2 xa3 xb1 xb2 xb3 (1, 0) = xa2 := by rfl
 @[simp] lemma divergeState_20 (xa1 xa2 xa3 xb1 xb2 xb3 : ℝ) :
-    divergeState xa1 xa2 xa3 xb1 xb2 xb3 (2, 0) = xa3 := rfl
+    divergeState xa1 xa2 xa3 xb1 xb2 xb3 (2, 0) = xa3 := by rfl
 @[simp] lemma divergeState_01 (xa1 xa2 xa3 xb1 xb2 xb3 : ℝ) :
-    divergeState xa1 xa2 xa3 xb1 xb2 xb3 (0, 1) = xb1 := rfl
+    divergeState xa1 xa2 xa3 xb1 xb2 xb3 (0, 1) = xb1 := by rfl
 @[simp] lemma divergeState_11 (xa1 xa2 xa3 xb1 xb2 xb3 : ℝ) :
-    divergeState xa1 xa2 xa3 xb1 xb2 xb3 (1, 1) = xb2 := rfl
+    divergeState xa1 xa2 xa3 xb1 xb2 xb3 (1, 1) = xb2 := by rfl
 @[simp] lemma divergeState_21 (xa1 xa2 xa3 xb1 xb2 xb3 : ℝ) :
-    divergeState xa1 xa2 xa3 xb1 xb2 xb3 (2, 1) = xb3 := rfl
+    divergeState xa1 xa2 xa3 xb1 xb2 xb3 (2, 1) = xb3 := by rfl
 
 lemma divergeState_mem_stateSpace_iff {xa1 xa2 xa3 xb1 xb2 xb3 : ℝ} :
     divergeState xa1 xa2 xa3 xb1 xb2 xb3 ∈ divergeNetwork.stateSpace ↔
@@ -277,7 +302,7 @@ theorem diverge_transportedFlow (lam_a lam_b : ℝ) :
       (divergeInflow lam_a lam_b) 1 _).mp hmul
     intro i; exact (congr_fun heq i).symm
 
-/-- **Stability region $\Lambda_{FF}$ (`\label{eq:stab_reg}` / Section IV)**:
+/-- **Stability region $\Lambda_{FF}$ (Eq. (9) / Section IV)**:
 `divergeInflow lam_a lam_b ∈ divergeNetwork.stabilityRegion ↔ lam_a + 2 * lam_b < 2`. -/
 theorem diverge_mem_stabilityRegion_iff {lam_a lam_b : ℝ} (ha : 0 ≤ lam_a) (hb : 0 ≤ lam_b) :
     divergeInflow lam_a lam_b ∈ divergeNetwork.stabilityRegion ↔ lam_a + 2 * lam_b < 2 := by
@@ -295,14 +320,16 @@ theorem diverge_mem_stabilityRegion_iff {lam_a lam_b : ℝ} (ha : 0 ≤ lam_a) (
   · intro hstab
     have h1_not_on : (1 : Fin 3) ∉ divergeNetwork.graph.onRamps := by
       rw [divergeNetwork_onRamps_iff]; decide
-    have hcap1 := (TransportationNetwork.mem_capacityRegion_iff.mp (hstab.2.2 1 h1_not_on)).2
+    have hcap1 := (TransportationNetwork.mem_capacityRegion_iff.mp
+      ((TransportationNetwork.mem_stabilityRegion_iff.mp hstab).2.2 1 h1_not_on)).2
     rw [Fin.sum_univ_two, Fin.sum_univ_two, hinv_eq 1 0 (htfa_nn 1),
       hinv_eq 1 1 (htfb_nn 1)] at hcap1
     simp only [htfa 1, htfb 1, divergeNetwork_supply, one_ne_zero, Fin.reduceEq,
       ↓reduceIte] at hcap1
     rcases lt_max_iff.mp hcap1 with hlt | hlt <;> linarith
   · intro hlt
-    refine ⟨isExogenousInflow_divergeInflow ha hb, fun i k ↦ ?_, fun i hi ↦ ?_⟩
+    refine TransportationNetwork.mem_stabilityRegion_iff.mpr
+      ⟨isExogenousInflow_divergeInflow ha hb, fun i k ↦ ?_, fun i hi ↦ ?_⟩
     · fin_cases k
       · exact ⟨_, htfa_nn i, divergeNetwork_demand i 0 _⟩
       · exact ⟨_, htfb_nn i, divergeNetwork_demand i 1 _⟩
@@ -364,20 +391,21 @@ lemma diverge_isEquilibrium_iff {lam_a lam_b : ℝ} (ha : 0 ≤ lam_a) (hb : 0 �
         (if i = 0 then ∑ j : Fin 3, divergeNetwork.nonFifoFlow x 0 j k else x (i, k)) := by
     intro i k
     rw [DynamicalFlowNetwork.vectorField_def]
+    simp only [N, divergeMDFN_inflow, divergeMDFN_flow]
     congr 1
     fin_cases i
     · simp only [Fin.zero_eta]
       have hoff : (0 : Fin 3) ∉ divergeNetwork.graph.offRamps := by
         rw [divergeNetwork_offRamps_iff]; decide
-      rw [N.outflow_of_notMem_offRamps x hoff]; rfl
+      rw [(divergeMDFN ha hb).outflow_of_notMem_offRamps x hoff, divergeMDFN_flow]; simp
     · simp only [Fin.mk_one]
       have hoff : (1 : Fin 3) ∈ divergeNetwork.graph.offRamps := by
         rw [divergeNetwork_offRamps_iff]; decide
-      rw [N.outflow_of_mem_offRamps x hoff, divergeNetwork_demand]; rfl
+      rw [(divergeMDFN ha hb).outflow_of_mem_offRamps x hoff, divergeNetwork_demand]; simp
     · simp only [Fin.reduceFinMk]
       have hoff : (2 : Fin 3) ∈ divergeNetwork.graph.offRamps := by
         rw [divergeNetwork_offRamps_iff]; decide
-      rw [N.outflow_of_mem_offRamps x hoff, divergeNetwork_demand]; rfl
+      rw [(divergeMDFN ha hb).outflow_of_mem_offRamps x hoff, divergeNetwork_demand]; simp
   rw [N.isEquilibrium_iff_vectorField_eq_zero]
   simp only [hx, true_and, funext_iff]
   constructor
@@ -413,7 +441,7 @@ theorem diverge_equilibrium_bounds {lam_a lam_b : ℝ} (ha : 0 ≤ lam_a) (hb : 
     {x : Fin 3 × Fin 2 → ℝ} (heq : (divergeMDFN ha hb).IsEquilibrium x) :
     x (2, 1) = 0 ∧ x (1, 1) = lam_b ∧ x (1, 0) + x (2, 0) = lam_a ∧
       lam_b ≤ 1 ∧ lam_a + lam_b ≤ 2 := by
-  have hx : x ∈ divergeNetwork.stateSpace := heq.1
+  have hx : x ∈ divergeNetwork.stateSpace := ((divergeMDFN ha hb).isEquilibrium_def x).mp heq |>.1
   obtain ⟨e00, e01, e10, e11, e20, e21⟩ := (diverge_isEquilibrium_iff ha hb hx).mp heq
   have h1_not_on : (1 : Fin 3) ∉ divergeNetwork.graph.onRamps := by
     rw [divergeNetwork_onRamps_iff]; decide
@@ -421,8 +449,8 @@ theorem diverge_equilibrium_bounds {lam_a lam_b : ℝ} (ha : 0 ≤ lam_a) (hb : 
     rw [divergeNetwork_onRamps_iff]; decide
   have hsup1 : x (1, 0) + x (1, 1) ≤ max 0 (2 - (x (1, 0) + x (1, 1))) := by
     have hsc : ∑ k : Fin 2, ∑ j : Fin 3, divergeNetwork.nonFifoFlow x j 1 k ≤
-        divergeNetwork.supply 1 (∑ k : Fin 2, x (1, k)) :=
-      (divergeMDFN ha hb).supply_constraint x hx 1 h1_not_on
+        divergeNetwork.supply 1 (∑ k : Fin 2, x (1, k)) := by
+      simpa [divergeMDFN_flow] using (divergeMDFN ha hb).supply_constraint x hx 1 h1_not_on
     rw [Fin.sum_univ_two, Fin.sum_univ_three, Fin.sum_univ_three, Fin.sum_univ_two] at hsc
     simp only [TransportationNetwork.nonFifoFlow_def, divergeNetwork_routing_zero,
       divergeNetwork_routing_one, divergeRoutingA_apply, divergeRoutingB_apply,
@@ -431,8 +459,8 @@ theorem diverge_equilibrium_bounds {lam_a lam_b : ℝ} (ha : 0 ≤ lam_a) (hb : 
     linarith
   have hsup2 : x (2, 0) + x (2, 1) ≤ max 0 (2 - (x (2, 0) + x (2, 1))) := by
     have hsc : ∑ k : Fin 2, ∑ j : Fin 3, divergeNetwork.nonFifoFlow x j 2 k ≤
-        divergeNetwork.supply 2 (∑ k : Fin 2, x (2, k)) :=
-      (divergeMDFN ha hb).supply_constraint x hx 2 h2_not_on
+        divergeNetwork.supply 2 (∑ k : Fin 2, x (2, k)) := by
+      simpa [divergeMDFN_flow] using (divergeMDFN ha hb).supply_constraint x hx 2 h2_not_on
     rw [Fin.sum_univ_two, Fin.sum_univ_three, Fin.sum_univ_three, Fin.sum_univ_two] at hsc
     simp only [TransportationNetwork.nonFifoFlow_def, divergeNetwork_routing_zero,
       divergeNetwork_routing_one, divergeRoutingA_apply, divergeRoutingB_apply,
@@ -453,11 +481,9 @@ theorem diverge_equilibrium_bounds {lam_a lam_b : ℝ} (ha : 0 ≤ lam_a) (hb : 
 in the paper's stated set `Λ_B = {λ : λ_a + λ_b ≤ 2}`), yet no equilibrium exists because
 `λ_b > 1`. -/
 theorem diverge_lambdaB_inadmissible_witness :
-    let lam_a : ℝ := 1 / 4
-    let lam_b : ℝ := 3 / 2
-    0 ≤ lam_a ∧ 0 ≤ lam_b ∧ lam_a + lam_b ≤ 2 ∧
-      ¬ ∃ x, (divergeMDFN (by norm_num : (0 : ℝ) ≤ lam_a)
-        (by norm_num : (0 : ℝ) ≤ lam_b)).IsEquilibrium x := by
+    (0 : ℝ) ≤ 1 / 4 ∧ (0 : ℝ) ≤ 3 / 2 ∧ (1 / 4 : ℝ) + 3 / 2 ≤ 2 ∧
+      ¬ ∃ x, (divergeMDFN (by norm_num : (0 : ℝ) ≤ 1 / 4)
+        (by norm_num : (0 : ℝ) ≤ 3 / 2)).IsEquilibrium x := by
   refine ⟨by norm_num, by norm_num, by norm_num, ?_⟩
   rintro ⟨x, heq⟩
   obtain ⟨_, _, _, hlb, _⟩ := diverge_equilibrium_bounds _ _ heq
@@ -470,10 +496,11 @@ theorem diverge_lambdaB_inadmissible_witness :
 is the unique free-flow equilibrium of `divergeMDFN`. -/
 theorem diverge_scenario_i_freeFlowEquilibrium {lam_a lam_b : ℝ} (ha : 0 ≤ lam_a) (hb : 0 ≤ lam_b)
     (hff : lam_a + 2 * lam_b < 2) :
-    let xStar := divergeState lam_a (lam_a / 2) (lam_a / 2) lam_b lam_b 0
-    xStar ∈ divergeNetwork.freeFlowRegion ∧
-      (divergeMDFN ha hb).IsEquilibrium xStar ∧
-      divergeNetwork.freeFlowEquilibrium (divergeInflow lam_a lam_b) = xStar := by
+    divergeState lam_a (lam_a / 2) (lam_a / 2) lam_b lam_b 0 ∈ divergeNetwork.freeFlowRegion ∧
+      (divergeMDFN ha hb).IsEquilibrium
+        (divergeState lam_a (lam_a / 2) (lam_a / 2) lam_b lam_b 0) ∧
+      divergeNetwork.freeFlowEquilibrium (divergeInflow lam_a lam_b) =
+        divergeState lam_a (lam_a / 2) (lam_a / 2) lam_b lam_b 0 := by
   let xStar := divergeState lam_a (lam_a / 2) (lam_a / 2) lam_b lam_b 0
   have hx_ss : xStar ∈ divergeNetwork.stateSpace :=
     divergeState_mem_stateSpace_iff.mpr ⟨ha, by linarith, by linarith, hb, hb, le_rfl⟩
@@ -515,22 +542,33 @@ theorem diverge_scenario_i_freeFlowEquilibrium {lam_a lam_b : ℝ} (ha : 0 ≤ l
         divergeState_20, divergeState_01, divergeState_11, divergeState_21, zero_mul,
         add_zero, one_ne_zero, Fin.reduceEq, false_and, true_and, or_true, ↓reduceIte]
       exact lt_max_of_lt_right (by linarith)
-  exact ⟨hx_ff, heq, ((divergeMDFN ha hb).eq_freeFlowEquilibrium hx_ff heq).symm⟩
+  exact ⟨hx_ff, heq, by
+    simpa only [divergeMDFN_inflow] using
+      ((divergeMDFN ha hb).eq_freeFlowEquilibrium hx_ff heq).symm⟩
 
-/-- **Scenario (ii) — Congestion only on cell 2 (`\label{eq:2_cong}`)**: for `0 ≤ lam_a`,
-`0 ≤ lam_b`, `lam_b < 1`, `2 < lam_a + 2 * lam_b`, and `lam_a + lam_b < 2`
+/-- **Scenario (ii) — Congestion only on cell 2 (`multicommodity-stability-revised.tex:684–713`)**:
+for `0 ≤ lam_a`, `0 ≤ lam_b`, `lam_b < 1`, `2 < lam_a + 2 * lam_b`, and `lam_a + lam_b < 2`
 (`λ ∈ int(Λ_B) \ Λ_{FF}`),
 `x^* = divergeState (2*(λ_a+λ_b-1)) (1-λ_b) (λ_a+λ_b-1) (λ_b*(λ_a+λ_b-1)/(1-λ_b)) λ_b 0`
-is an equilibrium with cell `2` congested (`0 < nonFifoScale x^* 1 < 1`) and cell `3` in free
-flow (`nonFifoScale x^* 2 = 1`). -/
+is the unique equilibrium of `divergeMDFN`, with cell `2` congested (`0 < nonFifoScale x^* 1 < 1`)
+and cell `3` in free flow (`nonFifoScale x^* 2 = 1`). -/
 theorem diverge_scenario_ii_equilibrium {lam_a lam_b : ℝ} (ha : 0 ≤ lam_a) (hb : 0 ≤ lam_b)
     (hlb : lam_b < 1) (hout : 2 < lam_a + 2 * lam_b) (hinB : lam_a + lam_b < 2) :
-    let s := lam_a + lam_b - 1
-    let xStar := divergeState (2 * s) (1 - lam_b) s (lam_b * s / (1 - lam_b)) lam_b 0
-    (divergeMDFN ha hb).IsEquilibrium xStar ∧
-      0 < divergeNetwork.nonFifoScale xStar 1 ∧
-      divergeNetwork.nonFifoScale xStar 1 < 1 ∧
-      divergeNetwork.nonFifoScale xStar 2 = 1 := by
+    (divergeMDFN ha hb).IsEquilibrium
+        (divergeState (2 * (lam_a + lam_b - 1)) (1 - lam_b) (lam_a + lam_b - 1)
+          (lam_b * (lam_a + lam_b - 1) / (1 - lam_b)) lam_b 0) ∧
+      0 < divergeNetwork.nonFifoScale
+        (divergeState (2 * (lam_a + lam_b - 1)) (1 - lam_b) (lam_a + lam_b - 1)
+          (lam_b * (lam_a + lam_b - 1) / (1 - lam_b)) lam_b 0) 1 ∧
+      divergeNetwork.nonFifoScale
+        (divergeState (2 * (lam_a + lam_b - 1)) (1 - lam_b) (lam_a + lam_b - 1)
+          (lam_b * (lam_a + lam_b - 1) / (1 - lam_b)) lam_b 0) 1 < 1 ∧
+      divergeNetwork.nonFifoScale
+        (divergeState (2 * (lam_a + lam_b - 1)) (1 - lam_b) (lam_a + lam_b - 1)
+          (lam_b * (lam_a + lam_b - 1) / (1 - lam_b)) lam_b 0) 2 = 1 ∧
+      ∀ y, (divergeMDFN ha hb).IsEquilibrium y →
+        y = divergeState (2 * (lam_a + lam_b - 1)) (1 - lam_b) (lam_a + lam_b - 1)
+          (lam_b * (lam_a + lam_b - 1) / (1 - lam_b)) lam_b 0 := by
   let s := lam_a + lam_b - 1
   have hs_pos : 0 < s := by dsimp [s]; linarith
   have h1mb_pos : 0 < 1 - lam_b := by linarith
@@ -572,27 +610,148 @@ theorem diverge_scenario_ii_equilibrium {lam_a lam_b : ℝ} (ha : 0 ≤ lam_a) (
     · field_simp [hs_ne]; ring
     · field_simp [h1mb_pos.ne', hs_ne]; ring
     · ring
-  refine ⟨heq, ?_, ?_, hsc2⟩
+  refine ⟨heq, ?_, ?_, hsc2, ?_⟩
   · rw [hsc1]; positivity
   · rw [hsc1, div_lt_one hs_pos]; dsimp [s]; linarith
+  · intro y hy
+    have hy_ss : y ∈ divergeNetwork.stateSpace :=
+      ((divergeMDFN ha hb).isEquilibrium_def y).mp hy |>.1
+    obtain ⟨_, e01, e10, e11, e20, _⟩ := (diverge_isEquilibrium_iff ha hb hy_ss).mp hy
+    obtain ⟨hy21, hy11, hy_sum, _, _⟩ := diverge_equilibrium_bounds ha hb hy
+    have hysc := diverge_nonFifoScale_cells y
+    have hcong1 : divergeNetwork.nonFifoScale y 1 < 1 → y (1, 0) + y (1, 1) = 1 := by
+      intro h1
+      rw [hysc.1] at h1
+      split_ifs at h1 with h0
+      · linarith
+      · have hden : 0 < (1 / 2) * y (0, 0) + y (0, 1) := lt_of_not_ge h0
+        rw [min_lt_iff] at h1
+        rcases h1 with hlt1 | hdiv
+        · linarith
+        · have hysc1_val :
+              divergeNetwork.nonFifoScale y 1 =
+                max 0 (2 - (y (1, 0) + y (1, 1))) / ((1 / 2) * y (0, 0) + y (0, 1)) := by
+            rw [hysc.1, ite_eq_right (fun h ↦ absurd h (not_le.mpr hden)), min_eq_right hdiv.le]
+          have hsum_eq :
+              y (1, 0) + y (1, 1) =
+                ((1 / 2) * y (0, 0) + y (0, 1)) * divergeNetwork.nonFifoScale y 1 := by
+            linarith
+          rw [hysc1_val, mul_div_cancel₀ _ hden.ne'] at hsum_eq
+          have hnn : 0 ≤ y (1, 0) + y (1, 1) := add_nonneg (hy_ss (1, 0)) (hy_ss (1, 1))
+          rcases le_max_iff.mp hsum_eq.le with hle0 | hle2
+          · exfalso
+            have hzero : y (1, 0) + y (1, 1) = 0 := le_antisymm hle0 hnn
+            rw [hzero] at hsum_eq
+            norm_num at hsum_eq
+          · have h2_eq : max 0 (2 - (y (1, 0) + y (1, 1))) = 2 - (y (1, 0) + y (1, 1)) :=
+              max_eq_right (by linarith)
+            linarith
+    have hcong2 : divergeNetwork.nonFifoScale y 2 < 1 → y (2, 0) = 1 := by
+      intro h2
+      rw [hysc.2] at h2
+      split_ifs at h2 with h0
+      · linarith
+      · have hden : 0 < (1 / 2) * y (0, 0) := lt_of_not_ge h0
+        rw [min_lt_iff] at h2
+        rcases h2 with hlt1 | hdiv
+        · linarith
+        · have hysc2_val :
+              divergeNetwork.nonFifoScale y 2 =
+                max 0 (2 - (y (2, 0) + y (2, 1))) / ((1 / 2) * y (0, 0)) := by
+            rw [hysc.2, ite_eq_right (fun h ↦ absurd h (not_le.mpr hden)), min_eq_right hdiv.le]
+          have hy20_eq : y (2, 0) = ((1 / 2) * y (0, 0)) * divergeNetwork.nonFifoScale y 2 := by
+            linarith
+          rw [hysc2_val, mul_div_cancel₀ _ hden.ne', hy21, add_zero] at hy20_eq
+          have hnn : 0 ≤ y (2, 0) := hy_ss (2, 0)
+          rcases le_max_iff.mp hy20_eq.le with hle0 | hle2
+          · exfalso
+            have hzero : y (2, 0) = 0 := le_antisymm hle0 hnn
+            rw [hzero] at hy20_eq
+            norm_num at hy20_eq
+          · have h2_eq : max 0 (2 - y (2, 0)) = 2 - y (2, 0) := max_eq_right (by linarith)
+            linarith
+    have hysc2 : divergeNetwork.nonFifoScale y 2 = 1 := by
+      by_contra hne2
+      have hlt2 : divergeNetwork.nonFifoScale y 2 < 1 :=
+        lt_of_le_of_ne (divergeNetwork.nonFifoScale_le_one y 2) hne2
+      have hne1 : divergeNetwork.nonFifoScale y 1 ≠ 1 := by
+        intro h1
+        have hy10_half : y (1, 0) = (1 / 2) * y (0, 0) := by rw [h1, mul_one] at e10; linarith
+        have hy20_eq1 : y (2, 0) = 1 := hcong2 hlt2
+        have hlt2' := hlt2
+        rw [hysc.2] at hlt2'
+        split_ifs at hlt2' with h0
+        · linarith
+        · have hpos : 0 < (1 / 2) * y (0, 0) := lt_of_not_ge h0
+          rw [min_lt_iff] at hlt2'
+          rcases hlt2' with hlt1 | hdiv_lt
+          · linarith
+          · rw [div_lt_one hpos, hy21, add_zero] at hdiv_lt
+            have hs3_lt : 2 - y (2, 0) < (1 / 2) * y (0, 0) :=
+              lt_of_le_of_lt (le_max_right 0 _) hdiv_lt
+            linarith
+      have hlt1 : divergeNetwork.nonFifoScale y 1 < 1 :=
+        lt_of_le_of_ne (divergeNetwork.nonFifoScale_le_one y 1) hne1
+      have h1 := hcong1 hlt1
+      have h2 := hcong2 hlt2
+      linarith
+    have hysc1_lt : divergeNetwork.nonFifoScale y 1 < 1 := by
+      by_contra hge1
+      have heq1 : divergeNetwork.nonFifoScale y 1 = 1 :=
+        le_antisymm (divergeNetwork.nonFifoScale_le_one y 1) (not_lt.mp hge1)
+      have hy10 : y (1, 0) = (1 / 2) * y (0, 0) := by rw [heq1, mul_one] at e10; linarith
+      have hy20 : y (2, 0) = (1 / 2) * y (0, 0) := by rw [hysc2, mul_one] at e20; linarith
+      have hy01 : y (0, 1) = lam_b := by rw [heq1, mul_one, hy11] at e11; linarith
+      have hy00 : (1 / 2) * y (0, 0) = lam_a / 2 := by linarith
+      rw [hysc.1] at heq1
+      split_ifs at heq1 with h0
+      · linarith
+      · have hden : 0 < (1 / 2) * y (0, 0) + y (0, 1) := lt_of_not_ge h0
+        have hle_div :
+            1 ≤ max 0 (2 - (y (1, 0) + y (1, 1))) / ((1 / 2) * y (0, 0) + y (0, 1)) := by
+          linarith [min_le_right (1 : ℝ)
+            (max 0 (2 - (y (1, 0) + y (1, 1))) / ((1 / 2) * y (0, 0) + y (0, 1)))]
+        rw [one_le_div hden, hy10, hy11, hy00, hy01] at hle_div
+        rcases le_max_iff.mp hle_div with h0' | h2'
+        · linarith
+        · linarith
+    have hy1_sum := hcong1 hysc1_lt
+    have hy10 : y (1, 0) = 1 - lam_b := by linarith
+    have hy20 : y (2, 0) = s := by dsimp [s]; linarith
+    have hy00 : y (0, 0) = 2 * s := by rw [hysc2, mul_one] at e20; linarith
+    have hysc1_eq : divergeNetwork.nonFifoScale y 1 = (1 - lam_b) / s := by
+      rw [hy00, hy10] at e10
+      exact eq_div_of_mul_eq hs_pos.ne' (by linarith)
+    have hy01 : y (0, 1) = lam_b * s / (1 - lam_b) := by
+      rw [hysc1_eq] at e01
+      have hmul : y (0, 1) * (1 - lam_b) = lam_b * s := by
+        calc y (0, 1) * (1 - lam_b)
+            = (y (0, 1) * ((1 - lam_b) / s)) * s := by field_simp [hs_pos.ne']
+          _ = lam_b * s := by rw [show y (0, 1) * ((1 - lam_b) / s) = lam_b by linarith]
+      exact eq_div_of_mul_eq h1mb_pos.ne' hmul
+    funext ⟨i, k⟩
+    dsimp only [xStar, s] at hy00 hy20 hy01 ⊢
+    fin_cases i <;> fin_cases k <;> simp [hy00, hy10, hy20, hy01, hy11, hy21]
 
 /-- **Formula witness for Scenario (ii) (Section IV)**: at Point `B = (6/5, 1/2)`, replacing
 `2 * (λ_a + λ_b - 1)` by the printed first coordinate `2 * λ_a` violates the equilibrium
 condition. -/
 theorem diverge_scenario_ii_typo_witness :
-    let lam_a : ℝ := 6 / 5
-    let lam_b : ℝ := 1 / 2
-    let xTypo := divergeState (2 * lam_a) (1 - lam_b) (lam_a + lam_b - 1)
-      (lam_b * (lam_a + lam_b - 1) / (1 - lam_b)) lam_b 0
-    ¬ (divergeMDFN (by norm_num : (0 : ℝ) ≤ lam_a)
-      (by norm_num : (0 : ℝ) ≤ lam_b)).IsEquilibrium xTypo := by
-  intro lam_a lam_b xTypo heq
-  obtain ⟨_, _, _, _, e20, _⟩ := (diverge_isEquilibrium_iff _ _ heq.1).mp heq
+    ¬ (divergeMDFN (by norm_num : (0 : ℝ) ≤ 6 / 5)
+      (by norm_num : (0 : ℝ) ≤ 1 / 2)).IsEquilibrium
+        (divergeState (2 * (6 / 5)) (1 - 1 / 2) (6 / 5 + 1 / 2 - 1)
+          ((1 / 2) * (6 / 5 + 1 / 2 - 1) / (1 - 1 / 2)) (1 / 2) 0) := by
+  let lam_a : ℝ := 6 / 5
+  let lam_b : ℝ := 1 / 2
+  let xTypo := divergeState (2 * lam_a) (1 - lam_b) (lam_a + lam_b - 1)
+    (lam_b * (lam_a + lam_b - 1) / (1 - lam_b)) lam_b 0
+  intro heq
+  obtain ⟨_, _, _, _, e20, _⟩ :=
+    (diverge_isEquilibrium_iff _ _ ((divergeMDFN _ _).isEquilibrium_def _ |>.mp heq).1).mp heq
   have hsc := diverge_nonFifoScale_cells xTypo
   have hsc2 : divergeNetwork.nonFifoScale xTypo 2 = 1 := by
     rw [hsc.2]; dsimp [xTypo, lam_a, lam_b]; norm_num
   rw [hsc2] at e20
-  dsimp [xTypo, lam_a, lam_b] at e20
   norm_num at e20
 
 /-- **Scenario (iii) — Congestion only on cell 3 never occurs**: for any non-negative inflows
@@ -602,7 +761,8 @@ theorem diverge_no_scenario_iii_equilibrium {lam_a lam_b : ℝ} (ha : 0 ≤ lam_
     {x : Fin 3 × Fin 2 → ℝ} (heq : (divergeMDFN ha hb).IsEquilibrium x) :
     ¬ (divergeNetwork.nonFifoScale x 1 = 1 ∧ divergeNetwork.nonFifoScale x 2 < 1) := by
   rintro ⟨hsc1, hsc2⟩
-  obtain ⟨_, _, e10, _, _, e21⟩ := (diverge_isEquilibrium_iff ha hb heq.1).mp heq
+  have hx := ((divergeMDFN ha hb).isEquilibrium_def x).mp heq |>.1
+  obtain ⟨_, _, e10, _, _, e21⟩ := (diverge_isEquilibrium_iff ha hb hx).mp heq
   obtain ⟨_, hx11, hx10_20, _, hsum⟩ := diverge_equilibrium_bounds ha hb heq
   have hx10 : x (1, 0) = (1 / 2) * x (0, 0) := by rw [hsc1, mul_one] at e10; linarith
   have hsc := diverge_nonFifoScale_cells x
@@ -625,12 +785,16 @@ is an equilibrium congested on both cells `2` and `3` (`0 < nonFifoScale x^*(c) 
 `0 < nonFifoScale x^*(c) 2 < 1`). -/
 theorem diverge_scenario_iv_continuum {lam_a lam_b : ℝ} (hb0 : 0 < lam_b) (hb1 : lam_b < 1)
     (hbd : lam_a + lam_b = 2) {c : ℝ} (hc : lam_b / (1 - lam_b) < c) :
-    let xStar := divergeState (c * (lam_a - 1) / ((1 / 2) * lam_b)) (lam_a - 1) 1 c lam_b 0
-    (divergeMDFN (by linarith : 0 ≤ lam_a) hb0.le).IsEquilibrium xStar ∧
-      0 < divergeNetwork.nonFifoScale xStar 1 ∧
-      divergeNetwork.nonFifoScale xStar 1 < 1 ∧
-      0 < divergeNetwork.nonFifoScale xStar 2 ∧
-      divergeNetwork.nonFifoScale xStar 2 < 1 := by
+    (divergeMDFN (by linarith : 0 ≤ lam_a) hb0.le).IsEquilibrium
+        (divergeState (c * (lam_a - 1) / ((1 / 2) * lam_b)) (lam_a - 1) 1 c lam_b 0) ∧
+      0 < divergeNetwork.nonFifoScale
+        (divergeState (c * (lam_a - 1) / ((1 / 2) * lam_b)) (lam_a - 1) 1 c lam_b 0) 1 ∧
+      divergeNetwork.nonFifoScale
+        (divergeState (c * (lam_a - 1) / ((1 / 2) * lam_b)) (lam_a - 1) 1 c lam_b 0) 1 < 1 ∧
+      0 < divergeNetwork.nonFifoScale
+        (divergeState (c * (lam_a - 1) / ((1 / 2) * lam_b)) (lam_a - 1) 1 c lam_b 0) 2 ∧
+      divergeNetwork.nonFifoScale
+        (divergeState (c * (lam_a - 1) / ((1 / 2) * lam_b)) (lam_a - 1) 1 c lam_b 0) 2 < 1 := by
   have ha_pos : 0 < lam_a := by linarith
   have h1mb_pos : 0 < 1 - lam_b := by linarith
   have hc_pos : 0 < c := lt_trans (by positivity) hc
@@ -694,19 +858,18 @@ theorem diverge_scenario_iv_continuum {lam_a lam_b : ℝ} (hb0 : 0 < lam_b) (hb1
 (`lam_b / (1 - lam_b) = 1`), choosing `c = 1/2 > 0` fails the equilibrium condition because
 `(1/2) * x_1^{(a)} = 1/2 < 1`, so cell `3` is not congested. -/
 theorem diverge_scenario_iv_c_bound_witness :
-    let lam_a : ℝ := 3 / 2
-    let lam_b : ℝ := 1 / 2
-    let c : ℝ := 1 / 2
-    let xBad := divergeState (c * (lam_a - 1) / ((1 / 2) * lam_b)) (lam_a - 1) 1 c lam_b 0
-    0 < c ∧
-      ¬ (divergeMDFN (by norm_num : (0 : ℝ) ≤ lam_a)
-        (by norm_num : (0 : ℝ) ≤ lam_b)).IsEquilibrium xBad := by
+    (0 : ℝ) < 1 / 2 ∧
+      ¬ (divergeMDFN (by norm_num : (0 : ℝ) ≤ 3 / 2)
+        (by norm_num : (0 : ℝ) ≤ 1 / 2)).IsEquilibrium
+          (divergeState ((1 / 2 : ℝ) * (3 / 2 - 1) / ((1 / 2) * (1 / 2)))
+            (3 / 2 - 1) 1 (1 / 2) (1 / 2) 0) := by
   refine ⟨by norm_num, ?_⟩
   intro heq
-  obtain ⟨_, _, _, _, e20, _⟩ := (diverge_isEquilibrium_iff _ _ heq.1).mp heq
+  obtain ⟨_, _, _, _, e20, _⟩ :=
+    (diverge_isEquilibrium_iff _ _ ((divergeMDFN _ _).isEquilibrium_def _ |>.mp heq).1).mp heq
   have hsc := diverge_nonFifoScale_cells
     (divergeState ((1 / 2 : ℝ) * (3 / 2 - 1) / ((1 / 2) * (1 / 2))) (3 / 2 - 1) 1 (1 / 2) (1 / 2) 0)
-  dsimp at e20 hsc
+  simp only [divergeState_00, divergeState_20] at e20 hsc
   have hsc2 : divergeNetwork.nonFifoScale
       (divergeState ((1 / 2) * (3 / 2 - 1) / ((1 / 2) * (1 / 2))) (3 / 2 - 1) 1 (1 / 2) (1 / 2) 0)
       2 = 1 := by
@@ -723,28 +886,29 @@ theorem diverge_exists_equilibrium_iff {lam_a lam_b : ℝ} (ha : 0 ≤ lam_a) (h
       lam_a + lam_b ≤ 2 ∧ lam_b ≤ 1 ∧ (lam_b < 1 ∨ lam_a = 0) := by
   constructor
   · rintro ⟨x, heq⟩
+    have hx := ((divergeMDFN ha hb).isEquilibrium_def x).mp heq |>.1
     obtain ⟨_, hx11, _, hlb, hsum⟩ := diverge_equilibrium_bounds ha hb heq
     refine ⟨hsum, hlb, ?_⟩
     by_cases hlb1 : lam_b < 1
     · exact Or.inl hlb1
     · right
       have hlb_eq : lam_b = 1 := le_antisymm hlb (not_lt.mp hlb1)
-      obtain ⟨e00, e01, e10, _, e20, _⟩ := (diverge_isEquilibrium_iff ha hb heq.1).mp heq
+      obtain ⟨e00, e01, e10, _, e20, _⟩ := (diverge_isEquilibrium_iff ha hb hx).mp heq
       have hsc := diverge_nonFifoScale_cells x
       have hx01_sc : x (0, 1) * divergeNetwork.nonFifoScale x 1 = 1 := by linarith
       have hsc_pos : 0 < divergeNetwork.nonFifoScale x 1 := by
         by_contra hle
         push Not at hle
-        have hx01_nn : 0 ≤ x (0, 1) := heq.1 (0, 1)
+        have hx01_nn : 0 ≤ x (0, 1) := hx (0, 1)
         nlinarith
       have hx01_pos : 0 < x (0, 1) := by
         by_contra hle
         push Not at hle
-        have hx01_eq : x (0, 1) = 0 := le_antisymm hle (heq.1 (0, 1))
+        have hx01_eq : x (0, 1) = 0 := le_antisymm hle (hx (0, 1))
         rw [hx01_eq, zero_mul] at hx01_sc
         norm_num at hx01_sc
       have hden_pos : 0 < (1 / 2) * x (0, 0) + x (0, 1) := by
-        have : 0 ≤ x (0, 0) := heq.1 (0, 0)
+        have : 0 ≤ x (0, 0) := hx (0, 0)
         linarith
       have hsc_le : divergeNetwork.nonFifoScale x 1 ≤
           max 0 (2 - (x (1, 0) + x (1, 1))) / ((1 / 2) * x (0, 0) + x (0, 1)) := by
@@ -766,10 +930,10 @@ theorem diverge_exists_equilibrium_iff {lam_a lam_b : ℝ} (ha : 0 ≤ lam_a) (h
         ring
       rw [hnum_eq, le_div_iff₀ hden_pos] at hsc_le
       have hx10_eq : x (1, 0) = 0 := by
-        have hx10_nn : 0 ≤ x (1, 0) := heq.1 (1, 0)
+        have hx10_nn : 0 ≤ x (1, 0) := hx (1, 0)
         nlinarith
       have hx00_eq : x (0, 0) = 0 := by
-        have hx00_nn : 0 ≤ x (0, 0) := heq.1 (0, 0)
+        have hx00_nn : 0 ≤ x (0, 0) := hx (0, 0)
         nlinarith
       rw [hx00_eq] at e00 e20
       linarith
@@ -814,21 +978,25 @@ theorem diverge_exists_equilibrium_iff {lam_a lam_b : ℝ} (ha : 0 ≤ lam_a) (h
 
 /-! ### 4. Benchmark points $A = (1/2, 1/2)$, $B = (6/5, 1/2)$, $C = (3/2, 1/2)$ -/
 
-/-- **Benchmark Point `A = (1/2, 1/2)` (`\label{fig:stab}`)**: lies in `Λ_{FF}`, has unique
+/-- **Benchmark Point `A = (1/2, 1/2)` (Figure 4)**: lies in `Λ_{FF}`, has unique
 free-flow equilibrium `(x_1^{(a)}, x_2^{(a)}, x_3^{(a)}, x_1^{(b)}, x_2^{(b)}, x_3^{(b)}) =
 (1/2, 1/4, 1/4, 1/2, 1/2, 0)`, and is locally asymptotically stable with a positive-radius
 `ℓ₁`-ball basin inside its region of attraction. -/
 theorem diverge_pointA_las :
-    let lam_a : ℝ := 1 / 2
-    let lam_b : ℝ := 1 / 2
-    let xA := divergeState (1 / 2) (1 / 4) (1 / 4) (1 / 2) (1 / 2) 0
-    let N := divergeMDFN (by norm_num : (0 : ℝ) ≤ lam_a) (by norm_num : (0 : ℝ) ≤ lam_b)
-    divergeInflow lam_a lam_b ∈ divergeNetwork.stabilityRegion ∧
-      divergeNetwork.freeFlowEquilibrium (divergeInflow lam_a lam_b) = xA ∧
-      0 < divergeNetwork.freeFlowRadius xA ∧
-      N.IsAsymptoticallyStable xA ∧
-      divergeNetwork.l1BallENNReal xA (divergeNetwork.freeFlowRadius xA) ⊆
-        N.regionOfAttraction xA := by
+    divergeInflow (1 / 2) (1 / 2) ∈ divergeNetwork.stabilityRegion ∧
+      divergeNetwork.freeFlowEquilibrium (divergeInflow (1 / 2) (1 / 2)) =
+        divergeState (1 / 2) (1 / 4) (1 / 4) (1 / 2) (1 / 2) 0 ∧
+      0 < divergeNetwork.freeFlowRadius
+        (divergeState (1 / 2) (1 / 4) (1 / 4) (1 / 2) (1 / 2) 0) ∧
+      (divergeMDFN (by norm_num : (0 : ℝ) ≤ 1 / 2)
+        (by norm_num : (0 : ℝ) ≤ 1 / 2)).IsAsymptoticallyStable
+          (divergeState (1 / 2) (1 / 4) (1 / 4) (1 / 2) (1 / 2) 0) ∧
+      divergeNetwork.l1BallENNReal (divergeState (1 / 2) (1 / 4) (1 / 4) (1 / 2) (1 / 2) 0)
+          (divergeNetwork.freeFlowRadius
+            (divergeState (1 / 2) (1 / 4) (1 / 4) (1 / 2) (1 / 2) 0)) ⊆
+        (divergeMDFN (by norm_num : (0 : ℝ) ≤ 1 / 2)
+          (by norm_num : (0 : ℝ) ≤ 1 / 2)).regionOfAttraction
+            (divergeState (1 / 2) (1 / 4) (1 / 4) (1 / 2) (1 / 2) 0) := by
   have ha : (0 : ℝ) ≤ 1 / 2 := by norm_num
   have hb : (0 : ℝ) ≤ 1 / 2 := by norm_num
   have hstab : divergeInflow (1 / 2) (1 / 2) ∈ divergeNetwork.stabilityRegion :=
@@ -838,54 +1006,44 @@ theorem diverge_pointA_las :
       divergeState (1 / 2 : ℝ) ((1 / 2) / 2) ((1 / 2) / 2) (1 / 2) (1 / 2) 0 =
         divergeState (1 / 2) (1 / 4) (1 / 4) (1 / 2) (1 / 2) 0 := by norm_num
   obtain ⟨_, _, hpos, has, _, hball_sub, hattr_sub⟩ :=
-    (divergeMDFN ha hb).theorem1_freeFlowStability hstab
+    (divergeMDFN ha hb).theorem1_freeFlowStability (by simpa only [divergeMDFN_inflow] using hstab)
   have hcanon : divergeNetwork.freeFlowEquilibrium (divergeInflow (1 / 2) (1 / 2)) =
       divergeState (1 / 2) (1 / 4) (1 / 4) (1 / 2) (1 / 2) 0 := hff_eq.trans hff_norm
   have hsub := hball_sub.trans hattr_sub
-  change 0 < divergeNetwork.freeFlowRadius
-      (divergeNetwork.freeFlowEquilibrium (divergeInflow (1 / 2) (1 / 2))) at hpos
-  change (divergeMDFN ha hb).IsAsymptoticallyStable
-      (divergeNetwork.freeFlowEquilibrium (divergeInflow (1 / 2) (1 / 2))) at has
-  change divergeNetwork.l1BallENNReal
-      (divergeNetwork.freeFlowEquilibrium (divergeInflow (1 / 2) (1 / 2)))
-      (divergeNetwork.freeFlowRadius
-        (divergeNetwork.freeFlowEquilibrium (divergeInflow (1 / 2) (1 / 2)))) ⊆
-      (divergeMDFN ha hb).regionOfAttraction
-        (divergeNetwork.freeFlowEquilibrium (divergeInflow (1 / 2) (1 / 2))) at hsub
-  rw [hcanon] at hpos has hsub
+  rw [divergeMDFN_inflow, hcanon] at hpos has hsub
   exact ⟨hstab, hcanon, hpos, has, hsub⟩
 
-/-- **Benchmark Point `B = (6/5, 1/2)` (`\label{fig:stab}`)**: lies in `Λ_{B \ FF}` and admits the
-congested equilibrium `(x_1^{(a)}, x_1^{(b)}, x_2^{(a)}, x_2^{(b)}, x_3^{(a)}) =
+/-- **Benchmark Point `B = (6/5, 1/2)` (Figure 4)**: lies in `Λ_{B \ FF}` and admits the
+unique congested equilibrium `(x_1^{(a)}, x_1^{(b)}, x_2^{(a)}, x_2^{(b)}, x_3^{(a)}) =
 (7/5, 7/10, 1/2, 1/2, 7/10)` (with `x_3^{(b)} = 0`). -/
 theorem diverge_pointB_equilibrium :
-    let lam_a : ℝ := 6 / 5
-    let lam_b : ℝ := 1 / 2
-    let xB := divergeState (7 / 5) (1 / 2) (7 / 10) (7 / 10) (1 / 2) 0
-    divergeInflow lam_a lam_b ∉ divergeNetwork.stabilityRegion ∧
-      (divergeMDFN (by norm_num : (0 : ℝ) ≤ lam_a)
-        (by norm_num : (0 : ℝ) ≤ lam_b)).IsEquilibrium xB := by
+    divergeInflow (6 / 5) (1 / 2) ∉ divergeNetwork.stabilityRegion ∧
+      (divergeMDFN (by norm_num : (0 : ℝ) ≤ 6 / 5)
+        (by norm_num : (0 : ℝ) ≤ 1 / 2)).IsEquilibrium
+          (divergeState (7 / 5) (1 / 2) (7 / 10) (7 / 10) (1 / 2) 0) ∧
+      ∀ y, (divergeMDFN (by norm_num : (0 : ℝ) ≤ 6 / 5)
+        (by norm_num : (0 : ℝ) ≤ 1 / 2)).IsEquilibrium y →
+          y = divergeState (7 / 5) (1 / 2) (7 / 10) (7 / 10) (1 / 2) 0 := by
   have ha : (0 : ℝ) ≤ 6 / 5 := by norm_num
   have hb : (0 : ℝ) ≤ 1 / 2 := by norm_num
   have hnot_stab : divergeInflow (6 / 5) (1 / 2) ∉ divergeNetwork.stabilityRegion := by
     rw [diverge_mem_stabilityRegion_iff ha hb]; norm_num
-  obtain ⟨heq, _⟩ := diverge_scenario_ii_equilibrium ha hb (by norm_num) (by norm_num) (by norm_num)
+  obtain ⟨heq, _, _, _, huniq⟩ :=
+    diverge_scenario_ii_equilibrium ha hb (by norm_num) (by norm_num) (by norm_num)
   have hxB_eq :
       divergeState (2 * (6 / 5 + 1 / 2 - 1 : ℝ)) (1 - 1 / 2) (6 / 5 + 1 / 2 - 1)
           ((1 / 2) * (6 / 5 + 1 / 2 - 1) / (1 - 1 / 2)) (1 / 2) 0 =
         divergeState (7 / 5) (1 / 2) (7 / 10) (7 / 10) (1 / 2) 0 := by norm_num
-  rw [hxB_eq] at heq
-  exact ⟨hnot_stab, heq⟩
+  rw [hxB_eq] at heq huniq
+  exact ⟨hnot_stab, heq, huniq⟩
 
-/-- **Benchmark Point `C = (3/2, 1/2)` (`\label{fig:stab}`)**: lies on `∂Λ_B` and admits a
+/-- **Benchmark Point `C = (3/2, 1/2)` (Figure 4)**: lies on `∂Λ_B` and admits a
 continuum of equilibria `(x_1^{(a)}, x_1^{(b)}, x_2^{(a)}, x_2^{(b)}, x_3^{(a)}) =
 (2c, c, 1/2, 1/2, 1)` (with `x_3^{(b)} = 0`) for every `c > 1`. -/
 theorem diverge_pointC_continuum {c : ℝ} (hc : 1 < c) :
-    let lam_a : ℝ := 3 / 2
-    let lam_b : ℝ := 1 / 2
-    let xC := divergeState (2 * c) (1 / 2) 1 c (1 / 2) 0
-    (divergeMDFN (by norm_num : (0 : ℝ) ≤ lam_a)
-      (by norm_num : (0 : ℝ) ≤ lam_b)).IsEquilibrium xC := by
+    (divergeMDFN (by norm_num : (0 : ℝ) ≤ 3 / 2)
+      (by norm_num : (0 : ℝ) ≤ 1 / 2)).IsEquilibrium
+        (divergeState (2 * c) (1 / 2) 1 c (1 / 2) 0) := by
   have hb0 : (0 : ℝ) < 1 / 2 := by norm_num
   have hb1 : (1 / 2 : ℝ) < 1 := by norm_num
   have hc' : (1 / 2 : ℝ) / (1 - 1 / 2) < c := by linarith

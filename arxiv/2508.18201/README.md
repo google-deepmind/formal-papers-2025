@@ -1,5 +1,7 @@
 # On Asymptotic Analysis of the Two-Stage Approach: Towards Data-Driven Parameter Estimation
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean under standard Lean axioms of the definitions, lemmas, theorems, proofs, and
 validation models from `arXiv:2508.18201v1`.
 

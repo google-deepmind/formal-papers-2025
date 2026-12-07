@@ -573,13 +573,16 @@ theorem badGOR_edgeCount (k : ℕ) (hk : 2 ≤ k) :
 /-! #### B.3: `BAD-RD` and its restricted modification (`main.tex:738-740, 890-921`) -/
 
 /-- Parameterized `BAD-RD` family on `n = 2k` vertices (`x_i = 2i`, `y_i = 2i + 1` in 0-based
-indexing) with weights `(wxy, wyx)` on `(x_i, y_i)` and `(y_i, x_{i+1})`: `(0, -2)` is original
-`BAD-RD` (`main.tex:892`), and `(-1, -1)` is the restricted version (`main.tex:739-740`). -/
-def badRDGen (k : ℕ) (wxy wyx : ℤ) : Fin (2 * k) → List (Fin (2 * k) × ℤ) :=
+indexing) with weights `(wxy, wyx)` on `(x_i, y_i)` and `(y_i, x_{i+1})` for `1 ≤ i < k`, and
+`wxyLast` on `(x_k, y_k)`: `(0, -2, 0)` is original `BAD-RD` (`main.tex:892`), and `(-1, -1, 0)`
+is the restricted version (`main.tex:738-740`). -/
+def badRDGen (k : ℕ) (wxy wyx : ℤ) (wxyLast : ℤ := wxy) :
+    Fin (2 * k) → List (Fin (2 * k) × ℤ) :=
   fun u =>
     if h1 : u.1 % 2 = 0 then
-      [(⟨u.1 + 1, by omega⟩, wxy)] ++
-        if h2 : u.1 + 2 < 2 * k then [(⟨u.1 + 2, h2⟩, -1)] else []
+      if h2 : u.1 + 2 < 2 * k then
+        [(⟨u.1 + 1, by omega⟩, wxy), (⟨u.1 + 2, h2⟩, -1)]
+      else [(⟨u.1 + 1, by omega⟩, wxyLast)]
     else
       if h2 : u.1 + 1 < 2 * k then [(⟨u.1 + 1, h2⟩, wyx)] else []
 
@@ -587,46 +590,47 @@ def badRDGen (k : ℕ) (wxy wyx : ℤ) : Fin (2 * k) → List (Fin (2 * k) × �
 @[expose] def badRD (k : ℕ) : Fin (2 * k) → List (Fin (2 * k) × ℤ) :=
   badRDGen k 0 (-2)
 
-/-- Restricted modification of `BAD-RD` (`main.tex:739-740`), changing `(0, -2)` to `(-1, -1)`. -/
+/-- Restricted modification of `BAD-RD` (`main.tex:738-740`), changing `(0, -2)` to `(-1, -1)` on
+every `(x_i, y_i, x_{i+1})` pair (`1 ≤ i < k`) while preserving `w(x_k, y_k) = 0`. -/
 @[expose] def badRDRestricted (k : ℕ) : Fin (2 * k) → List (Fin (2 * k) × ℤ) :=
-  badRDGen k (-1) (-1)
+  badRDGen k (-1) (-1) 0
 
 /-- `badRDGen` is a DAG (`main.tex:511, 891`). -/
-theorem badRDGen_acyclic (k : ℕ) (wxy wyx : ℤ) :
-    Relation.Acyclic (Edge (unweightedAdj (badRDGen k wxy wyx))) := by
+theorem badRDGen_acyclic (k : ℕ) (wxy wyx : ℤ) (wxyLast : ℤ := wxy) :
+    Relation.Acyclic (Edge (unweightedAdj (badRDGen k wxy wyx wxyLast))) := by
   refine acyclic_of_rank (fun u : Fin (2 * k) => u.1) fun u v w h => ?_
   unfold badRDGen at h
   split_ifs at h with h1 h2 h3
-  · simp only [List.mem_append, List.mem_singleton, Prod.mk.injEq] at h
+  · simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, _⟩ | ⟨rfl, _⟩ <;> dsimp only <;> omega
-  · simp only [List.append_nil, List.mem_singleton, Prod.mk.injEq] at h
+  · simp only [List.mem_singleton, Prod.mk.injEq] at h
     rcases h with ⟨rfl, _⟩; dsimp only; omega
   · simp only [List.mem_singleton, Prod.mk.injEq] at h
     rcases h with ⟨rfl, _⟩; dsimp only; omega
   · simp at h
 
-/-- The modified `BAD-RD` graph is restricted (`main.tex:739-740`). -/
+/-- The modified `BAD-RD` graph is restricted (`main.tex:738-740`). -/
 theorem badRDRestricted_isRestricted (k : ℕ) : IsRestricted (badRDRestricted k) := by
-  refine isRestricted_of_acyclic (badRDGen_acyclic k (-1) (-1)) fun u v w h => ?_
+  refine isRestricted_of_acyclic (badRDGen_acyclic k (-1) (-1) 0) fun u v w h => ?_
   unfold badRDRestricted badRDGen at h
   split_ifs at h
-  · simp only [List.mem_append, List.mem_singleton, Prod.mk.injEq] at h
+  · simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
     rcases h with ⟨_, rfl⟩ | ⟨_, rfl⟩ <;> omega
-  · simp only [List.append_nil, List.mem_singleton, Prod.mk.injEq] at h
+  · simp only [List.mem_singleton, Prod.mk.injEq] at h
     rcases h with ⟨_, rfl⟩; omega
   · simp only [List.mem_singleton, Prod.mk.injEq] at h
     rcases h with ⟨_, rfl⟩; omega
   · simp at h
 
 /-- `BAD-RD` has exactly `m = 3k - 2` edges for `k ≥ 1` (`main.tex:918`). -/
-theorem badRDGen_edgeCount (k : ℕ) (hk : 1 ≤ k) (wxy wyx : ℤ) :
-    totalEdges (badRDGen k wxy wyx) = 3 * k - 2 := by
+theorem badRDGen_edgeCount (k : ℕ) (hk : 1 ≤ k) (wxy wyx : ℤ) (wxyLast : ℤ := wxy) :
+    totalEdges (badRDGen k wxy wyx wxyLast) = 3 * k - 2 := by
   unfold totalEdges
-  have hlen : ∀ u : Fin (2 * k), (badRDGen k wxy wyx u).length =
+  have hlen : ∀ u : Fin (2 * k), (badRDGen k wxy wyx wxyLast u).length =
       (if u.1 % 2 = 0 then 1 else 0) + (if u.1 + 2 < 2 * k then 1 else 0) := by
     intro u
     unfold badRDGen
-    split_ifs <;> (try simp only [List.length_append, List.length_cons, List.length_nil]) <;> omega
+    split_ifs <;> (try simp only [List.length_cons, List.length_nil]) <;> omega
   simp_rw [hlen, Finset.sum_add_distrib]
   have s1 : (∑ u : Fin (2 * k), if u.1 % 2 = 0 then 1 else 0) = k :=
     sum_boole_fin_eq _ (fun i : Fin k => ⟨2 * i.1, by omega⟩)
@@ -646,12 +650,14 @@ theorem badRDGen_edgeCount (k : ℕ) (hk : 1 ≤ k) (wxy wyx : ℤ) :
 /-- Parameterized `BAD-RDB` family on `n = 3k + 1` vertices (`main.tex:923-925`): extends
 `BAD-RD` by connecting each `y_i` (`2i + 1`) to hub `2k` and `2k` to `2k + 1, ..., 3k` with
 weight `-1`. -/
-def badRDBGen (k : ℕ) (wxy wyx : ℤ) : Fin (3 * k + 1) → List (Fin (3 * k + 1) × ℤ) :=
+def badRDBGen (k : ℕ) (wxy wyx : ℤ) (wxyLast : ℤ := wxy) :
+    Fin (3 * k + 1) → List (Fin (3 * k + 1) × ℤ) :=
   fun u =>
     if h1 : u.1 < 2 * k then
       if h2 : u.1 % 2 = 0 then
-        [(⟨u.1 + 1, by omega⟩, wxy)] ++
-          if h3 : u.1 + 2 < 2 * k then [(⟨u.1 + 2, by omega⟩, -1)] else []
+        if h3 : u.1 + 2 < 2 * k then
+          [(⟨u.1 + 1, by omega⟩, wxy), (⟨u.1 + 2, by omega⟩, -1)]
+        else [(⟨u.1 + 1, by omega⟩, wxyLast)]
       else
         [(⟨2 * k, by omega⟩, -1)] ++
           if h3 : u.1 + 1 < 2 * k then [(⟨u.1 + 1, by omega⟩, wyx)] else []
@@ -663,19 +669,20 @@ def badRDBGen (k : ℕ) (wxy wyx : ℤ) : Fin (3 * k + 1) → List (Fin (3 * k +
 @[expose] def badRDB (k : ℕ) : Fin (3 * k + 1) → List (Fin (3 * k + 1) × ℤ) :=
   badRDBGen k 0 (-2)
 
-/-- Restricted modification of `BAD-RDB` (`main.tex:739-740`). -/
+/-- Restricted modification of `BAD-RDB` (`main.tex:738-740`), changing `(0, -2)` to `(-1, -1)`
+on every `(x_i, y_i, x_{i+1})` pair (`1 ≤ i < k`) while preserving `w(x_k, y_k) = 0`. -/
 @[expose] def badRDBRestricted (k : ℕ) : Fin (3 * k + 1) → List (Fin (3 * k + 1) × ℤ) :=
-  badRDBGen k (-1) (-1)
+  badRDBGen k (-1) (-1) 0
 
 /-- `badRDBGen` is a DAG (`main.tex:511, 924`). -/
-theorem badRDBGen_acyclic (k : ℕ) (wxy wyx : ℤ) :
-    Relation.Acyclic (Edge (unweightedAdj (badRDBGen k wxy wyx))) := by
+theorem badRDBGen_acyclic (k : ℕ) (wxy wyx : ℤ) (wxyLast : ℤ := wxy) :
+    Relation.Acyclic (Edge (unweightedAdj (badRDBGen k wxy wyx wxyLast))) := by
   refine acyclic_of_rank (fun u : Fin (3 * k + 1) => u.1) fun u v w h => ?_
   unfold badRDBGen at h
   split_ifs at h
-  · simp only [List.mem_append, List.mem_singleton, Prod.mk.injEq] at h
+  · simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, _⟩ | ⟨rfl, _⟩ <;> dsimp only <;> omega
-  · simp only [List.append_nil, List.mem_singleton, Prod.mk.injEq] at h
+  · simp only [List.mem_singleton, Prod.mk.injEq] at h
     rcases h with ⟨rfl, _⟩; dsimp only; omega
   · simp only [List.mem_append, List.mem_singleton, Prod.mk.injEq] at h
     rcases h with ⟨rfl, _⟩ | ⟨rfl, _⟩ <;> dsimp only <;> omega
@@ -685,14 +692,14 @@ theorem badRDBGen_acyclic (k : ℕ) (wxy wyx : ℤ) :
     obtain ⟨_, rfl, _⟩ := h; dsimp only; omega
   · simp at h
 
-/-- The modified `BAD-RDB` graph is restricted (`main.tex:739-740`). -/
+/-- The modified `BAD-RDB` graph is restricted (`main.tex:738-740`). -/
 theorem badRDBRestricted_isRestricted (k : ℕ) : IsRestricted (badRDBRestricted k) := by
-  refine isRestricted_of_acyclic (badRDBGen_acyclic k (-1) (-1)) fun u v w h => ?_
+  refine isRestricted_of_acyclic (badRDBGen_acyclic k (-1) (-1) 0) fun u v w h => ?_
   unfold badRDBRestricted badRDBGen at h
   split_ifs at h
-  · simp only [List.mem_append, List.mem_singleton, Prod.mk.injEq] at h
+  · simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
     rcases h with ⟨_, rfl⟩ | ⟨_, rfl⟩ <;> omega
-  · simp only [List.append_nil, List.mem_singleton, Prod.mk.injEq] at h
+  · simp only [List.mem_singleton, Prod.mk.injEq] at h
     rcases h with ⟨_, rfl⟩; omega
   · simp only [List.mem_append, List.mem_singleton, Prod.mk.injEq] at h
     rcases h with ⟨_, rfl⟩ | ⟨_, rfl⟩ <;> omega
@@ -703,10 +710,10 @@ theorem badRDBRestricted_isRestricted (k : ℕ) : IsRestricted (badRDBRestricted
   · simp at h
 
 /-- `BAD-RDB` has exactly `m = 5k - 2` edges for `k ≥ 1` (`main.tex:924`). -/
-theorem badRDBGen_edgeCount (k : ℕ) (hk : 1 ≤ k) (wxy wyx : ℤ) :
-    totalEdges (badRDBGen k wxy wyx) = 5 * k - 2 := by
+theorem badRDBGen_edgeCount (k : ℕ) (hk : 1 ≤ k) (wxy wyx : ℤ) (wxyLast : ℤ := wxy) :
+    totalEdges (badRDBGen k wxy wyx wxyLast) = 5 * k - 2 := by
   unfold totalEdges
-  have hlen : ∀ u : Fin (3 * k + 1), (badRDBGen k wxy wyx u).length =
+  have hlen : ∀ u : Fin (3 * k + 1), (badRDBGen k wxy wyx wxyLast u).length =
       (if u.1 < 2 * k then 1 else 0) +
       (if u.1 + 2 < 2 * k then 1 else 0) +
       (if u = ⟨2 * k, by omega⟩ then k else 0) := by

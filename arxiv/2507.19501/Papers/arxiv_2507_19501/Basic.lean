@@ -42,19 +42,19 @@ This module formalizes Section 2 (`Basic definitions and preliminaries`) of Dwiv
 ## Source correspondence
 
 * Section 2 (`Basic definitions and preliminaries`, `arXiv:2507.19501v1`):
-  - Eqs. (2.1)–(2.4) (`\label{2.2}`, `\label{e2.4}`): `dual_eq_inl_add_smul_eps`, `dual_fst_add`,
+  - Eqs. (2.1)–(2.4): `dual_eq_inl_add_smul_eps`, `dual_fst_add`,
     `dual_snd_add`, `dual_fst_sub`, `dual_snd_sub`, `dual_fst_mul`, `dual_snd_mul`, `dual_fst_inv`,
     `dual_snd_inv`, `dual_mul_inv`, `dual_div`, `dual_fst_div`, `dual_snd_div`,
     `mul_inv_of_fst_ne_zero`, `inv_mul_of_fst_ne_zero`, `div_mul_cancel_of_fst_ne_zero`.
   - Seminorm `|x| = |Re(x)|`: `dualAbs`, `dualAbs_def`, `dualAbs_mul`, `dualAbs_pow`.
-  - Eqs. (2.5)–(2.7) (`\label{2.4}`, `\label{2.5}`, `\label{2.6}`): `dualExp`, `rpowDual`,
+  - Eqs. (2.5)–(2.7): `dualExp`, `rpowDual`,
     `rpowDual_eq_mul_dualExp`.
-  - Eqs. (2.8)–(2.13) (`\label{2.7}`, `\label{e2.8}`, `\label{e2.9}`, `\label{e2.10}`):
+  - Eqs. (2.8)–(2.13):
     `dualLog`, `dualPowDual`, `dualPowDual_eq_dualExp`, `dualPowReal`.
   - First-order Taylor lift `f(x₁) + ε x₂ f'(x₁)`: `dualLift`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_19501
 
@@ -120,7 +120,7 @@ theorem dual_mul_inv (x y : DualNumber ℝ) : (x * y)⁻¹ = x⁻¹ * y⁻¹ := 
   rw [TrivSqZeroExt.mul_inv_rev, mul_comm]
 
 /-- Quotient of two dual real numbers `x / y = x * y⁻¹`. -/
-noncomputable def dualDiv (x y : DualNumber ℝ) : DualNumber ℝ :=
+@[expose] noncomputable def dualDiv (x y : DualNumber ℝ) : DualNumber ℝ :=
   x * y⁻¹
 
 theorem dualDiv_def (x y : DualNumber ℝ) : dualDiv x y = x * y⁻¹ :=
@@ -173,7 +173,7 @@ theorem dual_snd_pow (x : DualNumber ℝ) (n : ℕ) :
       ring
 
 /-- The dual absolute value (seminorm) `|x| = |Re(x)| = |x.fst|`. -/
-def dualAbs (x : DualNumber ℝ) : ℝ :=
+@[expose] def dualAbs (x : DualNumber ℝ) : ℝ :=
   |x.fst|
 
 theorem dualAbs_def (x : DualNumber ℝ) : dualAbs x = |x.fst| :=
@@ -357,7 +357,7 @@ theorem dualPowDual_inl (a : DualNumber ℝ) (b : ℝ) :
 
 /-- First-order Taylor lift `f_d(x₁ + ε x₂) = f(x₁) + ε x₂ f'(x₁)` of a real function
 `f : ℝ → ℝ`. -/
-noncomputable def dualLift (f : ℝ → ℝ) (x : DualNumber ℝ) : DualNumber ℝ :=
+@[expose] noncomputable def dualLift (f : ℝ → ℝ) (x : DualNumber ℝ) : DualNumber ℝ :=
   inl (f x.fst) + inr (x.snd * deriv f x.fst)
 
 /-- Unfolding lemma for `dualLift`. -/

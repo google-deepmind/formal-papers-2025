@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Harshwardhan Praveen, Jacob Brown,
    Christopher Earls, "chebgreen: Learning and Interpolating Continuous Empirical Green's
-   Functions from Data", arXiv:2501.18715 (v1), https://arxiv.org/abs/2501.18715v1. Original paper
+   Functions from Data", arXiv:2501.18715 (v5), https://arxiv.org/abs/2501.18715v5. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ This module formalizes the Hilbert-space quasimatrix framework, covariance kerne
 Biswas–Shapiro approximate distance functions, Chebyshev second-kind interpolation nodes,
 Hilbert-space Householder reflections, the bivariate singular value expansion algorithm from
 CUR/CDR approximations, and the Stiefel tangent-space orthogonal projection proof from
-`arXiv:2501.18715v1` under standard Lean axioms.
+`arXiv:2501.18715v5` under standard Lean axioms.
 
 ## Main declarations
 

@@ -52,7 +52,7 @@ counterexample.
   `Papers.arxiv_2512_11256.design_problem_implies_facet_vertex_dissipation`,
   `Papers.arxiv_2512_11256.design_problem_implies_active_vertex_dissipation`,
   `Papers.arxiv_2512_11256.design_problem_implies_active_facet_vertex_dissipation`: vertex
-  dissipation bridges from feasible points of `\label{eq::DESIGN_PROBLEM}`.
+  dissipation bridges from feasible points of Eq. (18).
 -/
 
 public section
@@ -199,7 +199,7 @@ structure IsDesignProblemFeasibleL2 {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2]
   vertex_in_stateSet : ∀ i : Fin v, T.vertex z i ∈ 𝕏
   input_in_inputSet : ∀ i : Fin v, u i ∈ 𝕌
 
-/-- Any Euclidean-norm feasible tuple of `\label{eq::DESIGN_PROBLEM}` is also feasible in the
+/-- Any Euclidean-norm feasible tuple of Eq. (18) is also feasible in the
 product $\ell_\infty$ norm because `‖(x, u)‖ ≤ ‖euclidPairEquiv (x, u)‖`. -/
 theorem IsDesignProblemFeasibleL2.to_isDesignProblemFeasible {n_x n_u f_1 f_2 v e : ℕ}
     [NeZero f_2] {f : (Fin n_x → ℝ) → (Fin n_u → ℝ) → (Fin n_x → ℝ)}
@@ -224,14 +224,14 @@ theorem IsDesignProblemFeasibleL2.to_isDesignProblemFeasible {n_x n_u f_1 f_2 v 
   input_in_inputSet := hfeas.input_in_inputSet
 
 /-- Total scalar decision-variable count $1 + \nv(n_{\mathrm{u}} + 3) + \nf$ of
-`\label{eq::DESIGN_PROBLEM}` (`CLF.tex` line 506). -/
+Eq. (18) (`CLF.tex` line 506). -/
 def designProblemVarCount (n_u f_1 f_2 v : ℕ) : ℕ := 1 + v * (n_u + 3) + (f_1 + f_2)
 
 theorem designProblemVarCount_def (n_u f_1 f_2 v : ℕ) :
     designProblemVarCount n_u f_1 f_2 v = 1 + v * (n_u + 3) + (f_1 + f_2) := by rfl
 
 /-- Total constraint count $\nv(3 + \nf + n_{\mathbb{X}} + n_{\mathbb{U}}) + \nne$ of
-`\label{eq::DESIGN_PROBLEM}` (`CLF.tex` line 506). -/
+Eq. (18) (`CLF.tex` line 506). -/
 def designProblemConstraintCount (f_1 f_2 v e n_X n_U : ℕ) : ℕ :=
   v * (3 + (f_1 + f_2) + n_X + n_U) + e
 
@@ -247,7 +247,7 @@ theorem domainObjective_def {f_1 f_2 : ℕ} (z : Fin (f_1 + f_2) → ℝ) :
     domainObjective z = ∑ i : Fin f_1, z (Fin.castAdd f_2 i) := by rfl
 
 /-- Combined scalarized objective $\rho(z, d) = d - \omega \sum_{i=1}^{\nf_1} z_i$
-(`\label{eq::DESIGN_PROBLEM}`, `CLF.tex` line 504). -/
+(Eq. (18), `CLF.tex` line 504). -/
 def combinedDesignObjective {f_1 f_2 : ℕ} (ω : ℝ) (z : Fin (f_1 + f_2) → ℝ) (d : ℝ) : ℝ :=
   d - ω * domainObjective z
 
@@ -358,7 +358,7 @@ private theorem design_problem_vertex_dissipation_core {n_x n_u f_1 f_2 v e : �
         rw [← EReal.coe_add, EReal.coe_le_coe_iff]; linarith [hdiss_ineq i])).trans_eq
     (EReal.coe_add _ _)
 
-/-- Any feasible point of `\label{eq::DESIGN_PROBLEM}` satisfies the vertex dissipation
+/-- Any feasible point of Eq. (18) satisfies the vertex dissipation
 inequalities of Theorem 1. -/
 theorem design_problem_implies_vertex_dissipation {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2]
     {f : (Fin n_x → ℝ) → (Fin n_u → ℝ) → (Fin n_x → ℝ)} {L : (Fin n_x → ℝ) → (Fin n_u → ℝ) → ℝ}
@@ -377,7 +377,7 @@ theorem design_problem_implies_vertex_dissipation {n_x n_u f_1 f_2 v e : ℕ} [N
     hfeas.config_cone hfeas.vertex_in_stateSet i
     (hfeas.gamma_starRadius_le_lam i hα_ne) (hfeas.sigma_starRadius_le_kap hβ i)
 
-/-- Any Euclidean-norm feasible point of `\label{eq::DESIGN_PROBLEM}` satisfies the Euclidean
+/-- Any Euclidean-norm feasible point of Eq. (18) satisfies the Euclidean
 star-radius vertex dissipation inequalities (`starRadiusL2`). -/
 theorem design_problem_l2_implies_vertex_dissipation {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2]
     {f : (Fin n_x → ℝ) → (Fin n_u → ℝ) → (Fin n_x → ℝ)} {L : (Fin n_x → ℝ) → (Fin n_u → ℝ) → ℝ}
@@ -412,7 +412,7 @@ private theorem scaled_facetDiameter_rpow_le {n_x n_u f_1 f_2 v e : ℕ} [NeZero
     (facetDiameter_le_two_mul_starRadius T z u k) hp) hc).trans_eq
     (by rw [Real.mul_rpow (by norm_num) hk_star]; ring)
 
-/-- Any feasible point of `\label{eq::DESIGN_PROBLEM}` with rescaled constants
+/-- Any feasible point of Eq. (18) with rescaled constants
 $2^\alpha \gamma, 2^\beta \sigma$ satisfies the facet-diameter vertex dissipation inequalities
 (`facetDiameter`). -/
 theorem design_problem_implies_facet_vertex_dissipation {n_x n_u f_1 f_2 v e : ℕ}
@@ -435,7 +435,7 @@ theorem design_problem_implies_facet_vertex_dissipation {n_x n_u f_1 f_2 v e : �
       (hfeas.sigma_starRadius_le_kap hβ i))
 
 /-- Active-neighbor star-radius vertex dissipation inequality for any feasible point of
-`\label{eq::DESIGN_PROBLEM}` with exponent $\alpha \ge 0$ (including $\alpha = 0$ even when
+Eq. (18) with exponent $\alpha \ge 0$ (including $\alpha = 0$ even when
 $\mathcal{N}_i = \emptyset$). -/
 theorem design_problem_implies_active_vertex_dissipation {n_x n_u f_1 f_2 v e : ℕ}
     [NeZero f_2] {f : (Fin n_x → ℝ) → (Fin n_u → ℝ) → (Fin n_x → ℝ)}
@@ -459,7 +459,7 @@ theorem design_problem_implies_active_vertex_dissipation {n_x n_u f_1 f_2 v e : 
       (hfeas.nonlinearity_margin_nonneg i) (hfeas.sigma_starRadius_le_kap hβ i)
 
 /-- Active-neighbor facet-diameter vertex dissipation inequality for any feasible point of
-`\label{eq::DESIGN_PROBLEM}` with rescaled constants $2^\alpha \gamma, 2^\beta \sigma$ and
+Eq. (18) with rescaled constants $2^\alpha \gamma, 2^\beta \sigma$ and
 exponent $\alpha \ge 0$ (including $\alpha = 0$ even when $\mathcal{N}_i = \emptyset$). -/
 theorem design_problem_implies_active_facet_vertex_dissipation {n_x n_u f_1 f_2 v e : ℕ}
     [NeZero f_2] {f : (Fin n_x → ℝ) → (Fin n_u → ℝ) → (Fin n_x → ℝ)}

@@ -47,8 +47,8 @@ Ciss, and Diallo (`arXiv:2508.10217`).
 ## Source correspondence
 
 * Section 2 of Diatta, Ciss, and Diallo (`arXiv:2508.10217`):
-  - `\label{eq2.3}`: repaired `(1,3)` and `(0,4)` curvature tensor formulas.
-  - `\label{eq2.4}`: `ricciTensor_dy_dy`, `ricciTensor_dx_dy`, `ricciTensor_dt_dy`, and vanishing
+  - Equation (2.3): repaired `(1,3)` and `(0,4)` curvature tensor formulas.
+  - Equation (2.4): `ricciTensor_dy_dy`, `ricciTensor_dx_dy`, `ricciTensor_dt_dy`, and vanishing
     components.
 
 ## Formalization Notes

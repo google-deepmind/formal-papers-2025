@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Preeti Kumari, P. Muthukumar, Jaydeb
-   Sarkar, "New norm estimate for composition operators", arXiv:2509.14655,
+   Sarkar, "New norm estimate for composition operators", arXiv:2509.14655 (v2),
    https://arxiv.org/abs/2509.14655. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,28 +20,31 @@ public import TauCeti.LinearAlgebra.Matrix.PosSemidef
 /-!
 # Reproducing Kernel Positivity, Composition Operator Bounds, and the New Norm Estimate
 
-Formalizes Section 2 and Section 4 of `arXiv:2509.14655v1`:
+Formalizes Section 2 and Section 4 of `arXiv:2509.14655v2`:
 1. **Positive semi-definite kernel functions (`IsPosSemidefKernel`)** on arbitrary sets $X$:
    closure under nonnegative scaling, addition, Schur (Hadamard) product and powers, pullbacks,
    rank-one outer products, conjugate rescaling, inner-product Gram kernels, and reproducing
    kernels of scalar RKHSs.
 2. **Dense operator extension on scalar RKHSs and Paulsen–Raghupathi criteria**:
    - Master dense linear extension lemma `exists_clm_apply_scalarKerFun_eq_and_norm_le_iff`;
-   - Paulsen–Raghupathi Theorem 3.11 (`\label{eqn: f in RKHS}`, `bddCO.tex:216-223`):
+   - Paulsen–Raghupathi Theorem 3.11 (Equation (2.1), `bddCO.tex:216-223`):
      `exists_rkhs_eq_and_norm_le_iff_isPosSemidefKernel`;
-   - Paulsen–Raghupathi Theorem 5.21 (`\label{eqn: mult}`,
-     `bddCO.tex:224-243`): `isMultiplier_and_norm_le_iff_isPosSemidefKernel` and
+   - Paulsen–Raghupathi Theorem 5.21 (Equations (2.2)–(2.3),
+     `bddCO.tex:224-243`): two-RKHS multipliers `IsRKHSMultiplierBetween`, `rkhsMultiplierOp`,
+     `isRKHSMultiplierBetween_and_norm_le_iff_isPosSemidefKernel`,
+     `isRKHSMultiplierBetween_iff_exists_isPosSemidefKernel`, `norm_rkhsMultiplierOp_eq_sInf`, and
+     single-RKHS specializations `isMultiplier_and_norm_le_iff_isPosSemidefKernel` and
      `norm_multiplierOp_eq_sInf`;
-   - Paulsen–Raghupathi Theorem 5.10 (`\label{eqn: gen CO norm}`, `bddCO.tex:607-615`):
+   - Paulsen–Raghupathi Theorem 5.10 (Equation (4.1), `bddCO.tex:607-615`):
      `IsRKHSCompositionBounded`, `rkhsCompositionOp`,
      `isRKHSCompositionBounded_and_norm_le_iff_isPosSemidefKernel`, and
      `norm_rkhsCompositionOp_eq_sInf`.
-3. **General RKHS composition operator bound (Section 4, Theorem 4.1 `\label{genbdd}`,
+3. **General RKHS composition operator bound (Section 4, Theorem 4.1,
    `bddCO.tex:618-654`)**:
    quotient kernel `rkhsQuotientKernel`, intermediate kernel positivity inequalities `(E2)` and
    `(E3)`, and Theorem 4.1 `rkhsCompositionOp_bounded_and_norm_le_of_quotientKernel`.
 4. **Hardy space $H^2(\mathbb{D})$ composition operator norm estimate (Section 2, Theorem 2.1
-   `\label{Bdd}` & Section 1, Theorem 1.1, `bddCO.tex:130-135, 244-361`)**:
+   & Section 1, Theorem 1.1, `bddCO.tex:130-135, 244-361`)**:
    identification of $H^\infty(\mathbb{D})$ analytic Toeplitz operators with RKHS multipliers on
    `TauCeti.HardySpace`, positivity of the de Branges–Rovnyak kernel `deBrangesRovnyakKernel`,
    intermediate kernel inequalities `(R1)` and `(R2)`, and the main norm estimates
@@ -53,16 +56,18 @@ Formalizes Section 2 and Section 4 of `arXiv:2509.14655v1`:
 - `bddCO.tex:198-214`: kernel functions `IsPosSemidefKernel` and totality of reproducing kernels.
 - `bddCO.tex:216-223`:
   `exists_rkhs_eq_and_norm_le_iff_isPosSemidefKernel`.
-- `bddCO.tex:224-243`:
+- `bddCO.tex:224-243`: `IsRKHSMultiplierBetween`, `rkhsMultiplierOp`,
+  `isRKHSMultiplierBetween_and_norm_le_iff_isPosSemidefKernel`,
+  `isRKHSMultiplierBetween_iff_exists_isPosSemidefKernel`, `norm_rkhsMultiplierOp_eq_sInf`,
   `isMultiplier_and_norm_le_iff_isPosSemidefKernel`, `norm_multiplierOp_eq_sInf`.
 - `bddCO.tex:244-259`: `isMultiplier_hardySpace_of_isBoundedHolomorphicOn`,
   `multiplierOp_hardySpace_eq_analyticToeplitz`, `norm_multiplierOp_hardySpace_eq_discSupNorm`,
   `isPosSemidefKernel_deBrangesRovnyakKernel`.
-- `bddCO.tex:264-361` (`\label{Bdd}`, Theorem 2.1 & Theorem 1.1):
+- `bddCO.tex:264-361` (Theorem 2.1 & Theorem 1.1):
   `isPosSemidefKernel_deBrangesRovnyak_eq_R1`, `isPosSemidefKernel_deBrangesRovnyak_eq_R2`,
   `norm_discCompositionOp_le_newNormEstimate`,
   `norm_discCompositionOp_le_newNormEstimate_le_classicalNormEstimate`.
-- `bddCO.tex:607-654` (`\label{eqn: gen CO norm}`,
+- `bddCO.tex:607-654` (Equation (4.1),
   Theorem 4.1): `IsRKHSCompositionBounded`, `rkhsCompositionOp`,
   `isRKHSCompositionBounded_and_norm_le_iff_isPosSemidefKernel`,
   `norm_rkhsCompositionOp_eq_sInf`, `rkhsQuotientKernel`,
@@ -92,7 +97,7 @@ theorem isPosSemidefKernel_def {X : Type*} (K : X → X → ℂ) :
   rfl
 
 /-- Characterization of `IsPosSemidefKernel`. -/
-@[simp, grind =]
+@[grind =]
 theorem isPosSemidefKernel_iff {X : Type*} {K : X → X → ℂ} :
     IsPosSemidefKernel K ↔
       ∀ (n : ℕ) (x : Fin n → X), (Matrix.of fun i j : Fin n ↦ K (x i) (x j)).PosSemidef := by
@@ -182,10 +187,11 @@ theorem isPosSemidefKernel_iff_posSemidef_matrix {X : Type*} (K : X → X → �
   · intro hK n x
     exact hK.submatrix x
 
-/-- `IsPosSemidefKernel K` is equivalent to `(RKHS.scalarKernelMatrix K).PosSemidef`. -/
+/-- `IsPosSemidefKernel K` is equivalent to `(PaperLib.RKHS.scalarKernelMatrix K).PosSemidef`. -/
 theorem isPosSemidefKernel_iff_posSemidef_scalarKernelMatrix {X : Type*} (K : X → X → ℂ) :
-    IsPosSemidefKernel K ↔ (RKHS.scalarKernelMatrix K).PosSemidef :=
-  (isPosSemidefKernel_iff_posSemidef_matrix K).trans (RKHS.posSemidef_scalarKernelMatrix_iff K).symm
+    IsPosSemidefKernel K ↔ (PaperLib.RKHS.scalarKernelMatrix K).PosSemidef :=
+  (isPosSemidefKernel_iff_posSemidef_matrix K).trans
+    (PaperLib.RKHS.posSemidef_scalarKernelMatrix_iff K).symm
 
 /-- The constant `1` kernel is positive semi-definite. -/
 theorem IsPosSemidefKernel.const_one {X : Type*} :
@@ -286,7 +292,7 @@ theorem IsPosSemidefKernel.inner {X K : Type*}
     [NormedAddCommGroup K] [InnerProductSpace ℂ K] (v : X → K) :
     IsPosSemidefKernel (fun x y : X ↦ ⟪v y, v x⟫_ℂ) :=
   (isPosSemidefKernel_iff_posSemidef_scalarKernelMatrix _).mpr
-    (RKHS.posSemidef_scalarKernelMatrix_of_inner v)
+    (PaperLib.RKHS.posSemidef_scalarKernelMatrix_of_inner v)
 
 /-- The scalar reproducing kernel `(x, y) ↦ RKHS.kernel H x y 1` of any scalar RKHS `H` is
 positive semi-definite (`bddCO.tex:206-214`). -/
@@ -429,7 +435,7 @@ theorem exists_clm_apply_scalarKerFun_eq_and_norm_le_iff
     have hsingle := LinearMap.extendOfNorm_eq hd ⟨M, hle⟩ (Finsupp.single x 1)
     simpa only [e, f, Finsupp.linearCombination_single, one_smul] using hsingle
 
-/-- **Paulsen–Raghupathi Theorem 3.11** (`\label{eqn: f in RKHS}`, `bddCO.tex:216-223`):
+/-- **Paulsen–Raghupathi Theorem 3.11** (Equation (2.1), `bddCO.tex:216-223`):
 A function `f : X → ℂ` belongs to the scalar RKHS `H` with `‖g‖ ≤ M` if and only if
 `(x, y) ↦ M^2 * k(x, y) - f(x)\overline{f(y)}` is a positive semi-definite kernel on `X`. -/
 theorem exists_rkhs_eq_and_norm_le_iff_isPosSemidefKernel
@@ -477,13 +483,13 @@ theorem IsPosSemidefKernel.diag_mul_sub_apply_mul_conj {X : Type*} {K : X → X 
     (hK : IsPosSemidefKernel K) (α : X) :
     IsPosSemidefKernel (fun x y : X ↦
       ((K α α).re : ℂ) * K x y - K x α * starRingEnd ℂ (K y α)) := by
-  let KM := RKHS.scalarKernelMatrix K
+  let KM := PaperLib.RKHS.scalarKernelMatrix K
   have : Fact KM.PosSemidef :=
     ⟨(isPosSemidefKernel_iff_posSemidef_scalarKernelMatrix K).mp hK⟩
   let g : RKHS.OfKernel KM := RKHS.scalarKerFun (RKHS.OfKernel KM) α
   have hker : ∀ x y : X, RKHS.kernel (RKHS.OfKernel KM) x y 1 = K x y := by
     intro x y
-    rw [RKHS.OfKernel.kernel_ofKernel, RKHS.scalarKernelMatrix_apply_one]
+    rw [RKHS.OfKernel.kernel_ofKernel, PaperLib.RKHS.scalarKernelMatrix_apply_one]
   have hg_eval : ∀ x : X, g x = K x α := by
     intro x
     rw [RKHS.scalarKerFun_apply, hker]
@@ -492,7 +498,227 @@ theorem IsPosSemidefKernel.diag_mul_sub_apply_mul_conj {X : Type*} {K : X → X 
   refine (isPosSemidefKernel_norm_sq_mul_kernel_sub_eval g).congr fun x y ↦ ?_
   rw [hg_norm, hker x y, hg_eval x, hg_eval y]
 
-/-- **Paulsen–Raghupathi Theorem 5.21** (`\label{eqn: mult}`, `bddCO.tex:236-239`):
+/-- A function `ψ : X → ℂ` is a multiplier from a scalar RKHS `H₁` on `X` into a scalar RKHS
+`H₂` on `X` (`ψ ∈ M(H₁, H₂)`) if `ψ · f ∈ H₂` for every `f ∈ H₁` (`bddCO.tex:224-231`). -/
+def IsRKHSMultiplierBetween
+    (H₁ : Type*) [NormedAddCommGroup H₁] [InnerProductSpace ℂ H₁]
+    (H₂ : Type*) [NormedAddCommGroup H₂] [InnerProductSpace ℂ H₂]
+    {X : Type*} [RKHS ℂ H₁ X ℂ] [RKHS ℂ H₂ X ℂ] (ψ : X → ℂ) : Prop :=
+  ∀ f : H₁, ∃ g : H₂, ∀ x : X, g x = ψ x * f x
+
+/-- Definitional equation for `IsRKHSMultiplierBetween`. -/
+theorem isRKHSMultiplierBetween_def
+    (H₁ : Type*) [NormedAddCommGroup H₁] [InnerProductSpace ℂ H₁]
+    (H₂ : Type*) [NormedAddCommGroup H₂] [InnerProductSpace ℂ H₂]
+    {X : Type*} [RKHS ℂ H₁ X ℂ] [RKHS ℂ H₂ X ℂ] (ψ : X → ℂ) :
+    IsRKHSMultiplierBetween H₁ H₂ ψ =
+      ∀ f : H₁, ∃ g : H₂, ∀ x : X, g x = ψ x * f x := by
+  rfl
+
+/-- Characterization of `IsRKHSMultiplierBetween`. -/
+@[grind =]
+theorem isRKHSMultiplierBetween_iff
+    {H₁ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace ℂ H₁]
+    {H₂ : Type*} [NormedAddCommGroup H₂] [InnerProductSpace ℂ H₂]
+    {X : Type*} [RKHS ℂ H₁ X ℂ] [RKHS ℂ H₂ X ℂ] {ψ : X → ℂ} :
+    IsRKHSMultiplierBetween H₁ H₂ ψ ↔
+      ∀ f : H₁, ∃ g : H₂, ∀ x : X, g x = ψ x * f x := by
+  rfl
+
+/-- `IsRKHSMultiplierBetween H H ψ` coincides with Mathlib's `RKHS.IsMultiplier H ψ`. -/
+theorem isRKHSMultiplierBetween_self_iff
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    {X : Type*} [RKHS ℂ H X ℂ] {ψ : X → ℂ} :
+    IsRKHSMultiplierBetween H H ψ ↔ RKHS.IsMultiplier H ψ := by
+  rw [isRKHSMultiplierBetween_iff, RKHS.isMultiplier_def]
+
+private noncomputable def rkhsMulLinearMap
+    (H₁ : Type*) [NormedAddCommGroup H₁] [InnerProductSpace ℂ H₁]
+    (H₂ : Type*) [NormedAddCommGroup H₂] [InnerProductSpace ℂ H₂]
+    {X : Type*} [RKHS ℂ H₁ X ℂ] [RKHS ℂ H₂ X ℂ]
+    {ψ : X → ℂ} (hψ : IsRKHSMultiplierBetween H₁ H₂ ψ) : H₁ →ₗ[ℂ] H₂ where
+  toFun f := (hψ f).choose
+  map_add' f₁ f₂ := RKHS.ext fun x ↦ by
+    rw [(hψ (f₁ + f₂)).choose_spec x, RKHS.coe_add, Pi.add_apply, RKHS.coe_add, Pi.add_apply,
+      (hψ f₁).choose_spec x, (hψ f₂).choose_spec x, mul_add]
+  map_smul' c f := RKHS.ext fun x ↦ by
+    rw [(hψ (c • f)).choose_spec x, RKHS.coe_smul, Pi.smul_apply, smul_eq_mul,
+      RingHom.id_apply, RKHS.coe_smul, Pi.smul_apply, smul_eq_mul, (hψ f).choose_spec x,
+      mul_left_comm]
+
+private lemma rkhsMulLinearMap_apply
+    {H₁ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace ℂ H₁]
+    {H₂ : Type*} [NormedAddCommGroup H₂] [InnerProductSpace ℂ H₂]
+    {X : Type*} [RKHS ℂ H₁ X ℂ] [RKHS ℂ H₂ X ℂ]
+    {ψ : X → ℂ} (hψ : IsRKHSMultiplierBetween H₁ H₂ ψ) (f : H₁) (x : X) :
+    rkhsMulLinearMap H₁ H₂ hψ f x = ψ x * f x :=
+  (hψ f).choose_spec x
+
+private lemma isClosed_graph_rkhsMulLinearMap
+    {H₁ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace ℂ H₁]
+    {H₂ : Type*} [NormedAddCommGroup H₂] [InnerProductSpace ℂ H₂]
+    {X : Type*} [RKHS ℂ H₁ X ℂ] [RKHS ℂ H₂ X ℂ]
+    {ψ : X → ℂ} (hψ : IsRKHSMultiplierBetween H₁ H₂ ψ) :
+    IsClosed ((rkhsMulLinearMap H₁ H₂ hψ).graph : Set (H₁ × H₂)) := by
+  have hgraph : ((rkhsMulLinearMap H₁ H₂ hψ).graph : Set (H₁ × H₂)) =
+      ⋂ x : X, {p : H₁ × H₂ | RKHS.eval H₂ x p.2 = ψ x * RKHS.eval H₁ x p.1} := by
+    ext ⟨f, g⟩
+    rw [SetLike.mem_coe, LinearMap.mem_graph_iff]
+    simp only [Set.mem_iInter, Set.mem_ofPred_eq, RKHS.eval_apply]
+    exact ⟨fun hg x ↦ by rw [hg, rkhsMulLinearMap_apply],
+      fun hg ↦ RKHS.ext fun x ↦ (hg x).trans (rkhsMulLinearMap_apply hψ f x).symm⟩
+  rw [hgraph]
+  exact isClosed_iInter fun x ↦ isClosed_eq ((RKHS.eval H₂ x).continuous.comp continuous_snd)
+    (continuous_const.mul ((RKHS.eval H₁ x).continuous.comp continuous_fst))
+
+/-- The bounded linear multiplication operator `M_ψ : H₁ →L[ℂ] H₂` associated with a multiplier
+`ψ ∈ M(H₁, H₂)` (`bddCO.tex:232-235`), constructed via the closed graph theorem. -/
+noncomputable def rkhsMultiplierOp
+    (H₁ : Type*) [NormedAddCommGroup H₁] [InnerProductSpace ℂ H₁] [CompleteSpace H₁]
+    (H₂ : Type*) [NormedAddCommGroup H₂] [InnerProductSpace ℂ H₂] [CompleteSpace H₂]
+    {X : Type*} [RKHS ℂ H₁ X ℂ] [RKHS ℂ H₂ X ℂ]
+    {ψ : X → ℂ} (hψ : IsRKHSMultiplierBetween H₁ H₂ ψ) : H₁ →L[ℂ] H₂ :=
+  ContinuousLinearMap.ofIsClosedGraph (isClosed_graph_rkhsMulLinearMap hψ)
+
+/-- Pointwise evaluation formula `(rkhsMultiplierOp H₁ H₂ hψ f) x = ψ x * f x`
+(`bddCO.tex:234`). -/
+@[simp, grind =]
+theorem rkhsMultiplierOp_apply_eval
+    {H₁ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace ℂ H₁] [CompleteSpace H₁]
+    {H₂ : Type*} [NormedAddCommGroup H₂] [InnerProductSpace ℂ H₂] [CompleteSpace H₂]
+    {X : Type*} [RKHS ℂ H₁ X ℂ] [RKHS ℂ H₂ X ℂ]
+    {ψ : X → ℂ} (hψ : IsRKHSMultiplierBetween H₁ H₂ ψ) (f : H₁) (x : X) :
+    (rkhsMultiplierOp H₁ H₂ hψ f) x = ψ x * f x :=
+  rkhsMulLinearMap_apply hψ f x
+
+/-- Uniqueness characterization of `rkhsMultiplierOp H₁ H₂ hψ`. -/
+theorem eq_rkhsMultiplierOp_iff
+    {H₁ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace ℂ H₁] [CompleteSpace H₁]
+    {H₂ : Type*} [NormedAddCommGroup H₂] [InnerProductSpace ℂ H₂] [CompleteSpace H₂]
+    {X : Type*} [RKHS ℂ H₁ X ℂ] [RKHS ℂ H₂ X ℂ]
+    {ψ : X → ℂ} (hψ : IsRKHSMultiplierBetween H₁ H₂ ψ) (T : H₁ →L[ℂ] H₂) :
+    T = rkhsMultiplierOp H₁ H₂ hψ ↔ ∀ (f : H₁) (x : X), (T f) x = ψ x * f x := by
+  constructor
+  · rintro rfl f x
+    exact rkhsMultiplierOp_apply_eval hψ f x
+  · intro hT
+    ext f : 1
+    refine RKHS.ext fun x ↦ ?_
+    rw [hT f x, rkhsMultiplierOp_apply_eval]
+
+/-- Adjoint action of `rkhsMultiplierOp H₁ H₂ hψ` on scalar reproducing kernel vectors:
+`M_ψ^* (k₂(·, x)) = \overline{ψ(x)} k₁(·, x)`. -/
+@[simp, grind =]
+theorem adjoint_rkhsMultiplierOp_scalarKerFun
+    {H₁ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace ℂ H₁] [CompleteSpace H₁]
+    {H₂ : Type*} [NormedAddCommGroup H₂] [InnerProductSpace ℂ H₂] [CompleteSpace H₂]
+    {X : Type*} [RKHS ℂ H₁ X ℂ] [RKHS ℂ H₂ X ℂ]
+    {ψ : X → ℂ} (hψ : IsRKHSMultiplierBetween H₁ H₂ ψ) (x : X) :
+    (rkhsMultiplierOp H₁ H₂ hψ).adjoint (RKHS.scalarKerFun H₂ x) =
+      starRingEnd ℂ (ψ x) • RKHS.scalarKerFun H₁ x := by
+  apply RKHS.ext
+  intro y
+  rw [← RKHS.inner_scalarKerFun_left (H := H₁), ContinuousLinearMap.adjoint_inner_right,
+    RKHS.inner_scalarKerFun_right (H := H₂), rkhsMultiplierOp_apply_eval,
+    RKHS.scalarKerFun_apply, map_mul, ← Complex.star_def,
+    (IsPosSemidefKernel.rkhs_kernel H₁).conj_symm y x, RKHS.coe_smul, Pi.smul_apply,
+    smul_eq_mul, RKHS.scalarKerFun_apply]
+
+/-- **Paulsen–Raghupathi Theorem 5.21 (Two-RKHS Norm-Bound Form)** (Equation (2.2),
+`bddCO.tex:236-239`):
+A function `ψ : X → ℂ` belongs to `M(H₁, H₂)` with `‖M_ψ‖ ≤ M` (for `0 ≤ M`) if and only if
+`(x, y) ↦ M^2 k₂(x, y) - ψ(x) k₁(x, y) \overline{ψ(y)}` is a positive semi-definite kernel. -/
+theorem isRKHSMultiplierBetween_and_norm_le_iff_isPosSemidefKernel
+    {H₁ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace ℂ H₁] [CompleteSpace H₁]
+    {H₂ : Type*} [NormedAddCommGroup H₂] [InnerProductSpace ℂ H₂] [CompleteSpace H₂]
+    {X : Type*} [RKHS ℂ H₁ X ℂ] [RKHS ℂ H₂ X ℂ] (ψ : X → ℂ) {M : ℝ} (hM : 0 ≤ M) :
+    (∃ hψ : IsRKHSMultiplierBetween H₁ H₂ ψ, ‖rkhsMultiplierOp H₁ H₂ hψ‖ ≤ M) ↔
+      IsPosSemidefKernel (fun x y : X ↦
+        (M ^ 2 : ℂ) * RKHS.kernel H₂ x y 1 -
+          ψ x * RKHS.kernel H₁ x y 1 * starRingEnd ℂ (ψ y)) := by
+  let T_ker : X → H₁ := fun x ↦ starRingEnd ℂ (ψ x) • RKHS.scalarKerFun H₁ x
+  have hinner : ∀ x y : X,
+      (M ^ 2 : ℂ) * RKHS.kernel H₂ x y 1 - ⟪T_ker x, T_ker y⟫_ℂ =
+        (M ^ 2 : ℂ) * RKHS.kernel H₂ x y 1 -
+          ψ x * RKHS.kernel H₁ x y 1 * starRingEnd ℂ (ψ y) := by
+    intro x y
+    simp only [T_ker, inner_smul_left, inner_smul_right, starRingEnd_self_apply,
+      RKHS.inner_scalarKerFun_left, RKHS.scalarKerFun_apply]
+    ring
+  rw [isPosSemidefKernel_congr fun x y ↦ (hinner x y).symm,
+    ← exists_clm_apply_scalarKerFun_eq_and_norm_le_iff T_ker hM]
+  constructor
+  · rintro ⟨hψ, hnorm⟩
+    refine ⟨(rkhsMultiplierOp H₁ H₂ hψ).adjoint, fun x ↦ ?_, ?_⟩
+    · exact adjoint_rkhsMultiplierOp_scalarKerFun hψ x
+    · rwa [ContinuousLinearMap.adjoint.norm_map]
+  · rintro ⟨A, hA, hnorm⟩
+    have hmul : ∀ (f : H₁) (x : X), (A.adjoint f) x = ψ x * f x := by
+      intro f x
+      rw [← RKHS.inner_scalarKerFun_left, ContinuousLinearMap.adjoint_inner_right, hA x]
+      simp [T_ker, inner_smul_left]
+    have hψ : IsRKHSMultiplierBetween H₁ H₂ ψ := fun f ↦ ⟨A.adjoint f, hmul f⟩
+    have hop : rkhsMultiplierOp H₁ H₂ hψ = A.adjoint :=
+      ((eq_rkhsMultiplierOp_iff hψ A.adjoint).mpr hmul).symm
+    refine ⟨hψ, ?_⟩
+    rw [hop, ContinuousLinearMap.adjoint.norm_map]
+    exact hnorm
+
+/-- **Paulsen–Raghupathi Theorem 5.21 (Two-RKHS Characterization)** (Equation (2.2),
+`bddCO.tex:236-239`):
+A function `ψ : X → ℂ` belongs to `M(H₁, H₂)` if and only if there exists `c ≥ 0` such that
+`(x, y) ↦ c^2 k₂(x, y) - ψ(x) k₁(x, y) \overline{ψ(y)}` is positive semi-definite. -/
+theorem isRKHSMultiplierBetween_iff_exists_isPosSemidefKernel
+    {H₁ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace ℂ H₁] [CompleteSpace H₁]
+    {H₂ : Type*} [NormedAddCommGroup H₂] [InnerProductSpace ℂ H₂] [CompleteSpace H₂]
+    {X : Type*} [RKHS ℂ H₁ X ℂ] [RKHS ℂ H₂ X ℂ] (ψ : X → ℂ) :
+    IsRKHSMultiplierBetween H₁ H₂ ψ ↔
+      ∃ c : ℝ, 0 ≤ c ∧ IsPosSemidefKernel (fun x y : X ↦
+        (c ^ 2 : ℂ) * RKHS.kernel H₂ x y 1 -
+          ψ x * RKHS.kernel H₁ x y 1 * starRingEnd ℂ (ψ y)) := by
+  constructor
+  · intro hψ
+    refine ⟨‖rkhsMultiplierOp H₁ H₂ hψ‖, norm_nonneg _, ?_⟩
+    exact (isRKHSMultiplierBetween_and_norm_le_iff_isPosSemidefKernel ψ (norm_nonneg _)).mp
+      ⟨hψ, le_rfl⟩
+  · rintro ⟨c, hc, hpos⟩
+    exact ((isRKHSMultiplierBetween_and_norm_le_iff_isPosSemidefKernel ψ hc).mpr hpos).1
+
+/-- **Paulsen–Raghupathi Theorem 5.21 (Two-RKHS Norm Formula)** (Equation (2.3),
+`bddCO.tex:240-243`):
+For any multiplier `ψ ∈ M(H₁, H₂)`, the operator norm `‖M_ψ‖` equals the infimum of `c ≥ 0` such
+that `(x, y) ↦ c^2 k₂(x, y) - ψ(x) k₁(x, y) \overline{ψ(y)}` is positive semi-definite. -/
+theorem norm_rkhsMultiplierOp_eq_sInf
+    {H₁ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace ℂ H₁] [CompleteSpace H₁]
+    {H₂ : Type*} [NormedAddCommGroup H₂] [InnerProductSpace ℂ H₂] [CompleteSpace H₂]
+    {X : Type*} [RKHS ℂ H₁ X ℂ] [RKHS ℂ H₂ X ℂ]
+    {ψ : X → ℂ} (hψ : IsRKHSMultiplierBetween H₁ H₂ ψ) :
+    ‖rkhsMultiplierOp H₁ H₂ hψ‖ =
+      sInf {c : ℝ | 0 ≤ c ∧ IsPosSemidefKernel (fun x y : X ↦
+        (c ^ 2 : ℂ) * RKHS.kernel H₂ x y 1 -
+          ψ x * RKHS.kernel H₁ x y 1 * starRingEnd ℂ (ψ y))} := by
+  have hset : {c : ℝ | 0 ≤ c ∧ IsPosSemidefKernel (fun x y : X ↦
+      (c ^ 2 : ℂ) * RKHS.kernel H₂ x y 1 -
+        ψ x * RKHS.kernel H₁ x y 1 * starRingEnd ℂ (ψ y))} =
+      Set.Ici ‖rkhsMultiplierOp H₁ H₂ hψ‖ := by
+    ext c
+    rw [Set.mem_Ici]
+    change (0 ≤ c ∧ _) ↔ _
+    constructor
+    · rintro ⟨hc, hpos⟩
+      obtain ⟨hψ', hle⟩ :=
+        (isRKHSMultiplierBetween_and_norm_le_iff_isPosSemidefKernel ψ hc).mpr hpos
+      have heq : rkhsMultiplierOp H₁ H₂ hψ' = rkhsMultiplierOp H₁ H₂ hψ :=
+        (eq_rkhsMultiplierOp_iff hψ _).mpr (rkhsMultiplierOp_apply_eval hψ')
+      rwa [heq] at hle
+    · intro hle
+      have hc : 0 ≤ c := (norm_nonneg _).trans hle
+      exact ⟨hc,
+        (isRKHSMultiplierBetween_and_norm_le_iff_isPosSemidefKernel ψ hc).mp ⟨hψ, hle⟩⟩
+  rw [hset, csInf_Ici]
+
+/-- **Paulsen–Raghupathi Theorem 5.21 (Single-RKHS Specialization)** (Equation (2.2),
+`bddCO.tex:236-239`):
 A function `ψ : X → ℂ` is a multiplier of a scalar RKHS `H` with operator norm
 `‖RKHS.multiplierOp H hψ‖ ≤ M` (for `0 ≤ M`) if and only if
 `(x, y) ↦ (M^2 - ψ(x)\overline{ψ(y)}) k(x, y)` is a positive semi-definite kernel. -/
@@ -532,7 +758,7 @@ theorem isMultiplier_and_norm_le_iff_isPosSemidefKernel
     rw [hop, ContinuousLinearMap.adjoint.norm_map]
     exact hnorm
 
-/-- **Paulsen–Raghupathi Theorem 5.21 Norm Formula** (`\label{eqn: norm Mphi}`,
+/-- **Paulsen–Raghupathi Theorem 5.21 Norm Formula** (Equation (2.3),
 `bddCO.tex:241-243`):
 For any multiplier `ψ` of a scalar RKHS `H`, the operator norm `‖RKHS.multiplierOp H hψ‖` is the
 infimum of `c ≥ 0` such that `(x, y) ↦ (c^2 - ψ(x)\overline{ψ(y)}) k(x, y)` is positive
@@ -580,7 +806,7 @@ theorem isRKHSCompositionBounded_def
   rfl
 
 /-- Characterization of `IsRKHSCompositionBounded`. -/
-@[simp, grind =]
+@[grind =]
 theorem isRKHSCompositionBounded_iff
     {H₁ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace ℂ H₁]
     {H₂ : Type*} [NormedAddCommGroup H₂] [InnerProductSpace ℂ H₂]
@@ -637,7 +863,7 @@ theorem adjoint_rkhsCompositionOp_scalarKerFun
   rw [ContinuousLinearMap.adjoint_inner_left, RKHS.inner_scalarKerFun_left,
     RKHS.inner_scalarKerFun_left, rkhsCompositionOp_apply_eval]
 
-/-- **Paulsen–Raghupathi Theorem 5.10** (`\label{eqn: gen CO norm}`, `bddCO.tex:611-615`):
+/-- **Paulsen–Raghupathi Theorem 5.10** (Equation (4.1), `bddCO.tex:611-615`):
 The composition operator `C_φ` from `H₁` to `H₂` is bounded with operator norm `‖C_φ‖ ≤ M`
 (for `0 ≤ M`) if and only if `(x, y) ↦ M^2 * k₂(x, y) - k₁(φ(x), φ(y))` is a positive
 semi-definite kernel on `X₂`. -/
@@ -673,7 +899,7 @@ theorem isRKHSCompositionBounded_and_norm_le_iff_isPosSemidefKernel
     rw [hop, ContinuousLinearMap.adjoint.norm_map]
     exact hnorm
 
-/-- **Paulsen–Raghupathi Theorem 5.10 Norm Formula** (`\label{eqn: gen CO norm}`,
+/-- **Paulsen–Raghupathi Theorem 5.10 Norm Formula** (Equation (4.1),
 `bddCO.tex:615`):
 For any bounded composition operator `C_φ : H₁ →L[ℂ] H₂`, its operator norm is the infimum of
 `c ≥ 0` such that `(x, y) ↦ c^2 * k₂(x, y) - k₁(φ(x), φ(y))` is positive semi-definite. -/
@@ -701,7 +927,7 @@ theorem norm_rkhsCompositionOp_eq_sInf
   rw [hset, csInf_Ici]
 
 /-- The quotient kernel `k(x, y) = k₂(x, y) / k₁(φ(x), φ(y))` of Section 4, Theorem 4.1
-(`\label{genbdd}`, `bddCO.tex:621`). -/
+(`bddCO.tex:621`). -/
 noncomputable def rkhsQuotientKernel
     (H₁ : Type*) [NormedAddCommGroup H₁] [InnerProductSpace ℂ H₁] [CompleteSpace H₁]
     (H₂ : Type*) [NormedAddCommGroup H₂] [InnerProductSpace ℂ H₂] [CompleteSpace H₂]
@@ -727,7 +953,7 @@ theorem rkhsQuotientKernel_apply
       RKHS.kernel H₂ x y 1 / RKHS.kernel H₁ (φ x) (φ y) 1 := by
   rfl
 
-/-- Equation (4.2) (`\label{E2}`, `bddCO.tex:638-640`):
+/-- Equation (4.2) (`bddCO.tex:638-640`):
 If `k = rkhsQuotientKernel H₁ H₂ φ` is a positive semi-definite kernel with `k₁(φ(x), φ(y)) ≠ 0`
 and `k(x, α) ≠ 0`, then
 `k(α, α) k₂(x, y) / (k(x, α)\overline{k(y, α)}) - k₁(φ(x), φ(y))` is a positive semi-definite
@@ -780,7 +1006,7 @@ theorem isPosSemidefKernel_quotientKernel_eq_E2
         RKHS.kernel H₁ (φ x) (φ y) 1 := by
         rw [hdiv, inv_mul_cancel₀ hkx, inv_mul_cancel₀ hky, one_mul, one_mul]
 
-/-- Equation (4.3) (`\label{E3}`, `bddCO.tex:642-644`):
+/-- Equation (4.3) (`bddCO.tex:642-644`):
 If `x ↦ (k(x, α))⁻¹` is a multiplier of `H₂`, then
 `‖M_{1/k(·, α)}‖^2 k₂(x, y) - k₂(x, y) / (k(x, α)\overline{k(y, α)})` is a positive
 semi-definite kernel. -/
@@ -798,7 +1024,7 @@ theorem isPosSemidefKernel_quotientKernel_eq_E3
   (isMultiplier_and_norm_le_iff_isPosSemidefKernel
     (fun x : X₂ ↦ (rkhsQuotientKernel H₁ H₂ φ x α)⁻¹) (norm_nonneg _)).mp ⟨hmult, le_rfl⟩
 
-/-- **Theorem 4.1** (`\label{genbdd}`, `bddCO.tex:618-654`):
+/-- **Theorem 4.1** (`bddCO.tex:618-654`):
 Let `H₁` and `H₂` be scalar RKHSs on `X₁` and `X₂` with kernels `k₁` and `k₂`, and let
 `φ : X₂ → X₁`. If the quotient kernel `k(x, y) = k₂(x, y) / k₁(φ(x), φ(y))` is positive
 semi-definite and `1 / k(·, α)` is a multiplier of `H₂` for some `α ∈ X₂` (with nonvanishing
@@ -912,7 +1138,7 @@ theorem rkhsQuotientKernel_hardySpace_eq_deBrangesRovnyakKernel
     szegoKernel_apply, szegoKernel_apply, deBrangesRovnyakKernel_apply, inv_div_inv]
   rfl
 
-/-- Equation (2.4) (`\label{R1}`, `bddCO.tex:280-282`):
+/-- Equation (2.4) (`bddCO.tex:280-282`):
 For a self-map `φ` of `𝔻`, the kernel
 `(1 - ‖φ(0)‖^2) k_φ(z, w) - k_φ(z, 0)\overline{k_φ(w, 0)}` is positive semi-definite on `𝔻`. -/
 theorem isPosSemidefKernel_deBrangesRovnyak_eq_R1 {φ : ℂ → ℂ} (hφ : IsDiscSelfMap φ) :
@@ -925,7 +1151,7 @@ theorem isPosSemidefKernel_deBrangesRovnyak_eq_R1 {φ : ℂ → ℂ} (hφ : IsDi
   refine h.congr fun z w ↦ ?_
   rw [deBrangesRovnyakKernel_zero_zero, Complex.ofReal_re]
 
-/-- Equation (2.5) (`\label{R2}`, `bddCO.tex:309-311`):
+/-- Equation (2.5) (`bddCO.tex:309-311`):
 For a self-map `φ` of `𝔻`, the kernel
 `(1 - ‖φ(0)‖^2) (1 - \overline{φ(0)}φ(z))⁻¹ \overline{(1 - \overline{φ(0)}φ(w))⁻¹} S(z, w)
   - (1 - φ(z)\overline{φ(w)})⁻¹`
@@ -1011,7 +1237,7 @@ theorem newNormEstimate_eq_sqrt_mul_discSupNorm_inv {φ : ℂ → ℂ} (hφ : Is
   exact (Monotone.map_csSup_of_continuousAt (continuous_const.mul continuous_id).continuousAt
     (monotone_id.const_mul hc) (norm_image_ball_nonempty _) hbdd).symm
 
-/-- **Theorem 2.1 (First Inequality)** (`\label{Bdd}`, `bddCO.tex:264-269, 656-659`):
+/-- **Theorem 2.1 (First Inequality)** (`bddCO.tex:264-269, 656-659`):
 For any analytic self-map `φ` of the open unit disc `𝔻`,
 `‖C_φ‖ ≤ ‖√(1 - |φ(0)|^2) / (1 - \overline{φ(0)}φ)‖_∞`. -/
 theorem norm_discCompositionOp_le_newNormEstimate {φ : ℂ → ℂ} (hφ : IsDiscSelfMap φ) :
@@ -1063,7 +1289,7 @@ theorem norm_discCompositionOp_le_newNormEstimate {φ : ℂ → ℂ} (hφ : IsDi
     Complex.ofReal_re, ← newNormEstimate_eq_sqrt_mul_discSupNorm_inv hφ] at hbound
   exact hbound
 
-/-- **Theorem 1.1 and Theorem 2.1** (`\label{Bdd}`, `bddCO.tex:130-135, 264-269`):
+/-- **Theorem 1.1 and Theorem 2.1** (`bddCO.tex:130-135, 264-269`):
 For any analytic self-map `φ` of `𝔻`,
 `‖C_φ‖ ≤ ‖√(1 - |φ(0)|^2) / (1 - \overline{φ(0)}φ)‖_∞ ≤ √((1 + |φ(0)|) / (1 - |φ(0)|))`. -/
 theorem norm_discCompositionOp_le_newNormEstimate_le_classicalNormEstimate
@@ -1071,5 +1297,69 @@ theorem norm_discCompositionOp_le_newNormEstimate_le_classicalNormEstimate
     ‖discCompositionOp φ hφ‖ ≤ newNormEstimate φ ∧
       newNormEstimate φ ≤ classicalNormEstimate φ :=
   ⟨norm_discCompositionOp_le_newNormEstimate hφ, hφ.newNormEstimate_le_classicalNormEstimate⟩
+
+/-- Concrete non-vacuity and nonzero-norm witness for `IsRKHSMultiplierBetween` and
+`rkhsMultiplierOp` using `deddensThirdMap` on `TauCeti.HardySpace`. -/
+theorem isRKHSMultiplierBetween_hardySpace_deddensThirdMap :
+    ∃ hψ : IsRKHSMultiplierBetween TauCeti.HardySpace TauCeti.HardySpace
+        (fun z : ball (0 : ℂ) 1 ↦ deddensThirdMap (z : ℂ)),
+      ‖rkhsMultiplierOp TauCeti.HardySpace TauCeti.HardySpace hψ‖ = 2 / 3 := by
+  have hle23 : ∀ z ∈ ball (0 : ℂ) 1, ‖deddensThirdMap z‖ ≤ 2 / 3 := by
+    intro z hz
+    rw [deddensThirdMap_apply, norm_mul]
+    have h3 : ‖(1 / 3 : ℂ)‖ = 1 / 3 := by norm_num
+    have hz1 : ‖z‖ < 1 := mem_ball_zero_iff.mp hz
+    have h1z : ‖(1 : ℂ) + z‖ ≤ 2 :=
+      (norm_add_le (1 : ℂ) z).trans (by rw [norm_one]; linarith)
+    rw [h3]
+    linarith
+  have hbh : Complex.IsBoundedHolomorphicOn (ball (0 : ℂ) 1) deddensThirdMap := by
+    refine ⟨?_, 2 / 3, by norm_num, hle23⟩
+    have hfun : deddensThirdMap = fun z : ℂ ↦ (1 / 3 : ℂ) * (1 + z) := by
+      ext w; exact deddensThirdMap_apply w
+    rw [hfun]
+    fun_prop
+  have hmult := isMultiplier_hardySpace_of_isBoundedHolomorphicOn hbh
+  have hψ : IsRKHSMultiplierBetween TauCeti.HardySpace TauCeti.HardySpace
+      (fun z : ball (0 : ℂ) 1 ↦ deddensThirdMap (z : ℂ)) :=
+    isRKHSMultiplierBetween_self_iff.mpr hmult
+  have hop : rkhsMultiplierOp TauCeti.HardySpace TauCeti.HardySpace hψ =
+      RKHS.multiplierOp TauCeti.HardySpace hmult := by
+    symm
+    rw [eq_rkhsMultiplierOp_iff]
+    intro f z
+    rw [RKHS.multiplierOp_apply_eval]
+  have hsup : discSupNorm deddensThirdMap = 2 / 3 := by
+    refine le_antisymm ?_ ?_
+    · rw [discSupNorm_def]
+      refine csSup_le (norm_image_ball_nonempty _) ?_
+      rintro _ ⟨z, hz, rfl⟩
+      exact hle23 z hz
+    · refine le_of_forall_pos_le_add fun ε hε ↦ ?_
+      let r : ℝ := 1 - min (ε / 2) (1 / 2)
+      have hr0 : 0 < r := by
+        have hm : min (ε / 2) (1 / 2) ≤ 1 / 2 := min_le_right _ _
+        linarith
+      have hr1 : r < 1 := by
+        have hm : 0 < min (ε / 2) (1 / 2) := lt_min (by linarith) (by norm_num)
+        linarith
+      have hz_mem : (r : ℂ) ∈ ball (0 : ℂ) 1 := by
+        rw [mem_ball_zero_iff, Complex.norm_real, Real.norm_of_nonneg hr0.le]
+        exact hr1
+      have hle_sup : ‖deddensThirdMap (r : ℂ)‖ ≤ discSupNorm deddensThirdMap := by
+        rw [discSupNorm_def]
+        exact le_csSup ⟨2 / 3, by rintro _ ⟨z, hz, rfl⟩; exact hle23 z hz⟩
+          ⟨(r : ℂ), hz_mem, rfl⟩
+      have hval : ‖deddensThirdMap (r : ℂ)‖ = (1 + r) / 3 := by
+        rw [deddensThirdMap_apply, norm_mul, show ‖(1 / 3 : ℂ)‖ = 1 / 3 by norm_num,
+          ← Complex.ofReal_one, ← Complex.ofReal_add, Complex.norm_real,
+          Real.norm_of_nonneg (by positivity)]
+        ring
+      rw [hval] at hle_sup
+      have hm_le : min (ε / 2) (1 / 2) ≤ ε / 2 := min_le_left _ _
+      dsimp only [r] at hle_sup
+      linarith
+  refine ⟨hψ, ?_⟩
+  rw [hop, norm_multiplierOp_hardySpace_eq_discSupNorm hbh, hsup]
 
 end Papers.arxiv_2509_14655

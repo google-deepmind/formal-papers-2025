@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christoph Brune, Marcello Carioni, Tristan
    van Leeuwen, Lasse Veenstra, "An invertible generative model for forward and inverse
-   problems", arXiv:2509.03910 (v1), https://arxiv.org/abs/2509.03910. Original paper copyright
+   problems", arXiv:2509.03910 (v2), https://arxiv.org/abs/2509.03910. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Probability.Kernel.Disintegration.Unique
 # Triangular Transport Maps and Conditional Sampling
 
 This module formalizes Section 2 of Brune, Carioni, van Leeuwen, and
-Veenstra (`arXiv:2509.03910v1`), establishing the disintegration framework, invertible lower- and
+Veenstra (`arXiv:2509.03910v2`), establishing the disintegration framework, invertible lower- and
 upper-triangular measurable equivalences, and conditional sampling via Knothe–Rosenblatt-type
 triangular transport maps.
 
@@ -371,13 +371,11 @@ def fstEquiv (F : LowerTriangularEquiv E_X E_Y E_U E_F) : E_X ≃ᵐ E_U where
 
 @[simp]
 theorem fstEquiv_apply (F : LowerTriangularEquiv E_X E_Y E_U E_F) (x : E_X) :
-    F.fstEquiv x = F.fst x := by
-  rfl
+    F.fstEquiv x = F.fst x := by rfl
 
 @[simp]
 theorem fstEquiv_symm_apply (F : LowerTriangularEquiv E_X E_Y E_U E_F) (u : E_U) :
-    F.fstEquiv.symm u = F.invFst u := by
-  rfl
+    F.fstEquiv.symm u = F.invFst u := by rfl
 
 /-- Fiberwise left-inverse identity $G_2(u, F_2(G_1(u), y)) = y$. -/
 @[simp]
@@ -409,14 +407,12 @@ def likelihoodEquiv (F : LowerTriangularEquiv E_X E_Y E_U E_F) (u : E_U) : E_Y �
 /-- Evaluation formula for `likelihoodEquiv`. -/
 @[simp]
 theorem likelihoodEquiv_apply (F : LowerTriangularEquiv E_X E_Y E_U E_F) (u : E_U) (y : E_Y) :
-    F.likelihoodEquiv u y = F.snd (F.invFst u) y := by
-  rfl
+    F.likelihoodEquiv u y = F.snd (F.invFst u) y := by rfl
 
 /-- Inverse evaluation formula for `likelihoodEquiv`. -/
 @[simp]
 theorem likelihoodEquiv_symm_apply (F : LowerTriangularEquiv E_X E_Y E_U E_F) (u : E_U) (f : E_F) :
-    (F.likelihoodEquiv u).symm f = F.invSnd u f := by
-  rfl
+    (F.likelihoodEquiv u).symm f = F.invSnd u f := by rfl
 
 /-- Joint measurability of $(u, y) \mapsto F_{\mathrm{like}}(y; u)$. -/
 theorem measurable_likelihoodEquiv (F : LowerTriangularEquiv E_X E_Y E_U E_F) :
@@ -637,13 +633,11 @@ def sndEquiv (F : UpperTriangularEquiv E_X E_Y E_U E_F) : E_Y ≃ᵐ E_F where
 
 @[simp]
 theorem sndEquiv_apply (F : UpperTriangularEquiv E_X E_Y E_U E_F) (y : E_Y) :
-    F.sndEquiv y = F.snd y := by
-  rfl
+    F.sndEquiv y = F.snd y := by rfl
 
 @[simp]
 theorem sndEquiv_symm_apply (F : UpperTriangularEquiv E_X E_Y E_U E_F) (f : E_F) :
-    F.sndEquiv.symm f = F.invSnd f := by
-  rfl
+    F.sndEquiv.symm f = F.invSnd f := by rfl
 
 /-- Fiberwise left-inverse identity $G_1(F_1(x, G_2(f)), f) = x$. -/
 @[simp]
@@ -675,14 +669,12 @@ def posteriorEquiv (F : UpperTriangularEquiv E_X E_Y E_U E_F) (f : E_F) : E_X �
 /-- Evaluation formula for `posteriorEquiv`. -/
 @[simp]
 theorem posteriorEquiv_apply (F : UpperTriangularEquiv E_X E_Y E_U E_F) (f : E_F) (x : E_X) :
-    F.posteriorEquiv f x = F.fst x (F.invSnd f) := by
-  rfl
+    F.posteriorEquiv f x = F.fst x (F.invSnd f) := by rfl
 
 /-- Inverse evaluation formula for `posteriorEquiv`. -/
 @[simp]
 theorem posteriorEquiv_symm_apply (F : UpperTriangularEquiv E_X E_Y E_U E_F) (f : E_F) (u : E_U) :
-    (F.posteriorEquiv f).symm u = F.invFst u f := by
-  rfl
+    (F.posteriorEquiv f).symm u = F.invFst u f := by rfl
 
 /-- Joint measurability of $(f, x) \mapsto F_{\mathrm{post}}(x; f)$. -/
 theorem measurable_posteriorEquiv (F : UpperTriangularEquiv E_X E_Y E_U E_F) :

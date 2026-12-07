@@ -26,14 +26,14 @@ condition (P2), together with the resulting interface bounds and monotonicity pr
 ## Main declarations
 
 - `Papers.arxiv_2502_05545.convectiveBoundaryTemp`: fixed-face temperature $A(h_0, A_\infty)$
-  induced by (P1) (Eq. (3.2) / (3.4)).
+  induced by (P1) (Eq. (3.2) / (3.5)).
 - `Papers.arxiv_2502_05545.dirichletToConvectiveH0`: heat transfer coefficient $h_0(A, A_\infty)$
-  induced by (P2) (Eq. (3.6)).
+  induced by (P2) (Eq. (3.4)).
 - `Papers.arxiv_2502_05545.convective_eq_dirichlet`: Theorem 3.1(a), showing
   that $A(h_0, A_\infty) > B$ holds automatically for $A_\infty > B$ and $h_0 > h_2$ and that the
   (P2) solution with temperature $A(h_0, A_\infty)$ coincides with the (P1) solution.
 - `Papers.arxiv_2502_05545.dirichlet_eq_convective`: Theorem 3.1(b), showing that when
-  $A_\infty > A > B$ and Eq. (3.5) ($h_0(A, A_\infty) > h_2$) holds, the (P1) solution with
+  $A_\infty > A > B$ and Eq. (3.3) ($h_0(A, A_\infty) > h_2$) holds, the (P1) solution with
   $h_0(A, A_\infty)$ coincides with the (P2) solution.
 - `Papers.arxiv_2502_05545.erf_mu2_lt_of_Ainf`: Corollary 3.2, upper bound on
   $\mathrm{erf}(\mu_2\sqrt{\alpha_1/\alpha_3})$ parameterized by $A_\infty > A$.
@@ -47,7 +47,7 @@ condition (P2), together with the resulting interface bounds and monotonicity pr
   Corollary 3.7.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -76,7 +76,7 @@ private theorem solutionsCoincideOn_symm_p12 {Φ₃ Φ₂ Φ₁ Φ₃' Φ₂' Φ
 /-! ### Parameter mappings between (P1) and (P2) -/
 
 /-- Fixed-face temperature $A(h_0, A_\infty) = v_3(0, t)$ induced by the convective problem (P1)
-(`BoNaSeTa`, Eqs. (3.2) and (3.4)). -/
+(`BoNaSeTa`, Eqs. (3.2) and (3.5)). -/
 def convectiveBoundaryTemp (p : StefanParams) (h₀ Ainf : ℝ) : ℝ :=
   (p.B * p.k3 / (h₀ * Real.sqrt (Real.pi * p.alpha3)) +
     Ainf * erf (xi2Conv p h₀ Ainf * Real.sqrt (p.alpha1 / p.alpha3))) /
@@ -88,10 +88,10 @@ theorem convectiveBoundaryTemp_def (p : StefanParams) (h₀ Ainf : ℝ) :
       (p.B * p.k3 / (h₀ * Real.sqrt (Real.pi * p.alpha3)) +
         Ainf * erf (xi2Conv p h₀ Ainf * Real.sqrt (p.alpha1 / p.alpha3))) /
       (p.k3 / (h₀ * Real.sqrt (Real.pi * p.alpha3)) +
-        erf (xi2Conv p h₀ Ainf * Real.sqrt (p.alpha1 / p.alpha3))) := rfl
+        erf (xi2Conv p h₀ Ainf * Real.sqrt (p.alpha1 / p.alpha3))) := by rfl
 
 /-- Convective heat transfer coefficient $h_0(A, A_\infty)$ induced by the Dirichlet problem (P2)
-for ambient temperature $A_\infty > A$ (`BoNaSeTa`, Eq. (3.6)). -/
+for ambient temperature $A_\infty > A$ (`BoNaSeTa`, Eq. (3.4)). -/
 def dirichletToConvectiveH0 (p : StefanParams) (A Ainf : ℝ) : ℝ :=
   p.k3 / Real.sqrt (p.alpha3 * Real.pi) * ((A - p.B) / (Ainf - A)) *
     (1 / erf (mu2Dir p A * Real.sqrt (p.alpha1 / p.alpha3)))
@@ -99,13 +99,13 @@ def dirichletToConvectiveH0 (p : StefanParams) (A Ainf : ℝ) : ℝ :=
 theorem dirichletToConvectiveH0_def (p : StefanParams) (A Ainf : ℝ) :
     dirichletToConvectiveH0 p A Ainf =
       p.k3 / Real.sqrt (p.alpha3 * Real.pi) * ((A - p.B) / (Ainf - A)) *
-        (1 / erf (mu2Dir p A * Real.sqrt (p.alpha1 / p.alpha3))) := rfl
+        (1 / erf (mu2Dir p A * Real.sqrt (p.alpha1 / p.alpha3))) := by rfl
 
 theorem convectiveV3_zero_eq (p : StefanParams) (h₀ Ainf t : ℝ) :
     convectiveV3 p h₀ Ainf 0 t = convectiveBoundaryTemp p h₀ Ainf := by
   rw [convectiveV3_def, convectiveBoundaryTemp_def, zero_div, erf_zero, mul_zero, sub_zero]
 
-/-- Identity Eq. (3.3): $A(h_0, A_\infty) - B$ in terms of $\xi_2$. -/
+/-- Identity Eq. (3.6): $A(h_0, A_\infty) - B$ in terms of $\xi_2$. -/
 theorem convectiveBoundaryTemp_sub_B {p : StefanParams} (hp : IsThreePhaseParams p)
     {h₀ Ainf : ℝ} (hA : p.B < Ainf) (hh : h2 p Ainf < h₀) :
     convectiveBoundaryTemp p h₀ Ainf - p.B =
@@ -162,7 +162,7 @@ theorem convectiveBoundaryTemp_mem_Ioo {p : StefanParams} (hp : IsThreePhasePara
   · rw [Ainf_sub_convectiveBoundaryTemp hp hA hh]
     positivity
 
-/-- Equivalence between Eq. (3.5) and $h_2(p, A_\infty) < h_0(A, A_\infty)$. -/
+/-- Equivalence between Eq. (3.3) and $h_2(p, A_\infty) < h_0(A, A_\infty)$. -/
 theorem h2_lt_dirichletToConvectiveH0_iff {p : StefanParams} (hp : IsThreePhaseParams p)
     {A Ainf : ℝ} :
     h2 p Ainf < dirichletToConvectiveH0 p A Ainf ↔
@@ -223,9 +223,9 @@ theorem convective_eq_dirichlet {p : StefanParams} (hp : IsThreePhaseParams p)
     (huniq (convectiveV3 p h₀ Ainf) (convectiveV2 p h₀ Ainf) (convectiveV1 p h₀ Ainf)
       (convectiveW2 p h₀ Ainf) (convectiveW1 p h₀ Ainf) ⟨hbase, hdir, hsim⟩)
 
-/-- Theorem 3.1(b) (`BoNaSeTa`): for $A_\infty > A > B$ satisfying Eq. (3.5), the unique
+/-- Theorem 3.1(b) (`BoNaSeTa`): for $A_\infty > A > B$ satisfying Eq. (3.3), the unique
 similarity solution to (P1) with $h_0 = h_0(A, A_\infty)$ given by
-Eq. (3.6) coincides with the solution to (P2) with data $A$. -/
+Eq. (3.4) coincides with the solution to (P2) with data $A$. -/
 theorem dirichlet_eq_convective {p : StefanParams} (hp : IsThreePhaseParams p)
     {A Ainf : ℝ} (hA : p.B < A) (hAinf : A < Ainf)
     (hcond : (p.B - p.C) / (Ainf - p.B) * Real.sqrt (p.k2 * p.c2 / (p.k3 * p.c3)) *
@@ -254,7 +254,9 @@ theorem dirichlet_eq_convective {p : StefanParams} (hp : IsThreePhaseParams p)
     ring
   have hconv : HasConvectiveBC p h₀ Ainf (dirichletU3 p A) := by
     intro t ht
-    rw [hu3_eq]
+    rw [hu3_eq, show (fun z ↦ phase3SimTemp p A B₃ z t) =
+      fun z ↦ A + B₃ * erf (z / (2 * Real.sqrt (p.alpha3 * t))) from
+      funext fun z ↦ phase3SimTemp_def p A B₃ z t]
     refine ⟨B₃ / Real.sqrt (Real.pi * p.alpha3 * t) *
         Real.exp (-((0 : ℝ) ^ 2 / (4 * p.alpha3 * t))),
       (hasDerivAt_erf_similarity hp.alpha3_pos ht 0).hasDerivWithinAt, ?_⟩
@@ -279,7 +281,7 @@ theorem dirichlet_eq_convective {p : StefanParams} (hp : IsThreePhaseParams p)
 /-! ### Corollaries 3.2, 3.6, 3.7 and Remarks 3.3, 3.4, 3.5 -/
 
 /-- Upper bound function on $\mathrm{erf}(\mu_2\sqrt{\alpha_1/\alpha_3})$ parameterized by
-$A_\infty > A$ (`BoNaSeTa`, Eq. (3.8)). -/
+$A_\infty > A$ (`BoNaSeTa`, Eq. (3.10)). -/
 def dirichletMu2Bound (p : StefanParams) (A Ainf : ℝ) : ℝ :=
   Real.sqrt (p.k3 * p.c3 / (p.k2 * p.c2)) * ((A - p.B) / (p.B - p.C)) *
     ((Ainf - p.B) / (Ainf - A)) * erf (z0 p * Real.sqrt (p.alpha1 / p.alpha2))
@@ -287,7 +289,7 @@ def dirichletMu2Bound (p : StefanParams) (A Ainf : ℝ) : ℝ :=
 theorem dirichletMu2Bound_def (p : StefanParams) (A Ainf : ℝ) :
     dirichletMu2Bound p A Ainf =
       Real.sqrt (p.k3 * p.c3 / (p.k2 * p.c2)) * ((A - p.B) / (p.B - p.C)) *
-        ((Ainf - p.B) / (Ainf - A)) * erf (z0 p * Real.sqrt (p.alpha1 / p.alpha2)) := rfl
+        ((Ainf - p.B) / (Ainf - A)) * erf (z0 p * Real.sqrt (p.alpha1 / p.alpha2)) := by rfl
 
 /-- Remark 3.3: the limiting bound
 $\sqrt{\frac{k_3 c_3}{k_2 c_2}} \frac{A - B}{B - C}\,\mathrm{erf}(z_0\sqrt{\alpha_1/\alpha_2})$
@@ -302,7 +304,7 @@ theorem erf_mu2_lt_limit {p : StefanParams} (hp : IsThreePhaseParams p)
   have hQ_lt : Qfun p (z0 p) < Vcomp p A (mu1Dir p A) := by
     rw [← Qfun_mu1Dir_eq_Vcomp hp hA]
     exact strictMonoOn_Qfun hp (z0_pos hp).le ((z0_pos hp).trans hz0).le hz0
-  rw [Vcomp_def, Vfun_def] at hQ_lt
+  rw [Vcomp_def, ← mu2Dir_def p A] at hQ_lt
   have hV_lt : Vfun p A (mu2Dir p A) <
       (A - p.B) / p.l2 * Real.sqrt (p.c1 * p.c3 * p.k3 / (Real.pi * p.k1)) /
         erf (mu2Dir p A * Real.sqrt (p.alpha1 / p.alpha3)) := by
@@ -384,7 +386,7 @@ theorem erf_mu2_lt_limit {p : StefanParams} (hp : IsThreePhaseParams p)
           field_simp [hBC, hr2]
   rwa [hsimp] at hQ0_lt
 
-/-- Corollary 3.2 (`BoNaSeTa`, Eq. (3.8)): upper bound on
+/-- Corollary 3.2 (`BoNaSeTa`, Eq. (3.10)): upper bound on
 $\mathrm{erf}(\mu_2\sqrt{\alpha_1/\alpha_3})$ for all $A_\infty > A > B$. -/
 theorem erf_mu2_lt_of_Ainf {p : StefanParams} (hp : IsThreePhaseParams p)
     {A Ainf : ℝ} (hA : p.B < A) (hAinf : A < Ainf) :
@@ -435,7 +437,7 @@ theorem strictAntiOn_dirichletMu2Bound {p : StefanParams} (hp : IsThreePhasePara
   have hmul := mul_lt_mul_of_pos_left hratio hpos
   linarith
 
-/-- Remark 3.3: asymptotic limit of Eq. (3.8) as $A_\infty \to +\infty$. -/
+/-- Remark 3.3: asymptotic limit of Eq. (3.10) as $A_\infty \to +\infty$. -/
 theorem tendsto_dirichletMu2Bound_atTop (p : StefanParams) (A : ℝ) :
     Tendsto (dirichletMu2Bound p A) atTop
       (𝓝 (Real.sqrt (p.k3 * p.c3 / (p.k2 * p.c2)) * ((A - p.B) / (p.B - p.C)) *
@@ -462,7 +464,7 @@ theorem tendsto_dirichletMu2Bound_atTop (p : StefanParams) (A : ℝ) :
   dsimp [C0]
   ring
 
-/-- Remark 3.4: under Eq. (3.11), the bound of Corollary 3.2 is strictly
+/-- Remark 3.4: under Eq. (3.12), the bound of Corollary 3.2 is strictly
 below $1$ and bounds $\mathrm{erf}(\mu_2\sqrt{\alpha_1/\alpha_3}) < \mathrm{bound} < 1$. -/
 theorem erf_mu2_physical_bound {p : StefanParams} (hp : IsThreePhaseParams p)
     {A Ainf : ℝ} (hA : p.B < A) (hAinf : A < Ainf) (hphys : dirichletMu2Bound p A Ainf < 1) :
@@ -483,8 +485,9 @@ theorem strictMonoOn_convectiveBoundaryTemp {p : StefanParams} (hp : IsThreePhas
   have hξ1_lt : xi1Conv p ha Ainf < xi1Conv p hb Ainf := by
     by_contra hle
     push Not at hle
-    have hξ2_le : xi2Conv p hb Ainf ≤ xi2Conv p ha Ainf :=
-      (strictMonoOn_xi2Of hp).monotoneOn hz0_b.le hz0_a.le hle
+    have hξ2_le : xi2Conv p hb Ainf ≤ xi2Conv p ha Ainf := by
+      rw [xi2Conv_def, xi2Conv_def]
+      exact (strictMonoOn_xi2Of hp).monotoneOn hz0_b.le hz0_a.le hle
     have hξ2_b_pos : 0 < xi2Conv p hb Ainf := xi2Conv_pos hp hA hb_mem
     have hξ2_a_pos : 0 < xi2Conv p ha Ainf := xi2Conv_pos hp hA ha_mem
     have hquot_lt : Real.exp (-(xi2Conv p ha Ainf) ^ 2 * p.alpha1 * (1 / p.alpha3 - 1 / p.alpha2)) /
@@ -559,8 +562,9 @@ theorem strictMonoOn_convectiveBoundaryTemp {p : StefanParams} (hp : IsThreePhas
         ((z0_pos hp).trans hz0_a).le hle
     rw [← Qfun_xi1Conv_eq_Ufun hp hA ha_mem, ← Qfun_xi1Conv_eq_Ufun hp hA hb_mem] at hU_lt
     linarith
-  have hξ2_lt : xi2Conv p ha Ainf < xi2Conv p hb Ainf :=
-    strictMonoOn_xi2Of hp hz0_a.le hz0_b.le hξ1_lt
+  have hξ2_lt : xi2Conv p ha Ainf < xi2Conv p hb Ainf := by
+    rw [xi2Conv_def, xi2Conv_def]
+    exact strictMonoOn_xi2Of hp hz0_a.le hz0_b.le hξ1_lt
   have herf_a : 0 < erf (xi2Conv p ha Ainf * Real.sqrt (p.alpha1 / p.alpha3)) :=
     erf_pos (mul_pos (xi2Conv_pos hp hA ha_mem)
       (Real.sqrt_pos.mpr (div_pos hp.alpha1_pos hp.alpha3_pos)))
@@ -629,8 +633,10 @@ theorem strictMonoOn_dirichletToConvectiveH0 {p : StefanParams} (hp : IsThreePha
   have hμ1_lt : mu1Dir p Aa < mu1Dir p Ab := by
     by_contra hle
     push Not at hle
-    have hμ2_le : mu2Dir p Ab ≤ mu2Dir p Aa :=
-      (strictMonoOn_xi2Of hp).monotoneOn (z0_lt_mu1Dir hp hAb).le (z0_lt_mu1Dir hp hAa).le hle
+    have hμ2_le : mu2Dir p Ab ≤ mu2Dir p Aa := by
+      rw [mu2Dir_def, mu2Dir_def]
+      exact (strictMonoOn_xi2Of hp).monotoneOn
+        (z0_lt_mu1Dir hp hAb).le (z0_lt_mu1Dir hp hAa).le hle
     have hV_lt : Vcomp p Aa (mu1Dir p Aa) < Vcomp p Ab (mu1Dir p Ab) := by
       rw [Vcomp_def, Vcomp_def, Vfun_def, Vfun_def]
       have hμ2_a_pos : 0 < mu2Dir p Aa := mu2Dir_pos hp hAa
@@ -712,8 +718,9 @@ theorem strictMonoOn_dirichletToConvectiveH0 {p : StefanParams} (hp : IsThreePha
         ((z0_pos hp).trans (z0_lt_mu1Dir hp hAa)).le hle
     rw [← Qfun_mu1Dir_eq_Vcomp hp hAa, ← Qfun_mu1Dir_eq_Vcomp hp hAb] at hV_lt
     linarith
-  have hμ2_lt : mu2Dir p Aa < mu2Dir p Ab :=
-    strictMonoOn_xi2Of hp (z0_lt_mu1Dir hp hAa).le (z0_lt_mu1Dir hp hAb).le hμ1_lt
+  have hμ2_lt : mu2Dir p Aa < mu2Dir p Ab := by
+    rw [mu2Dir_def, mu2Dir_def]
+    exact strictMonoOn_xi2Of hp (z0_lt_mu1Dir hp hAa).le (z0_lt_mu1Dir hp hAb).le hμ1_lt
   have hratio_expr : ∀ A : ℝ, p.B < A →
       (A - p.B) / erf (mu2Dir p A * Real.sqrt (p.alpha1 / p.alpha3)) =
       (p.l2 / Real.sqrt (p.c1 * p.c3 * p.k3 / (Real.pi * p.k1))) *
@@ -736,7 +743,7 @@ theorem strictMonoOn_dirichletToConvectiveH0 {p : StefanParams} (hp : IsThreePha
         show (mu2Dir p A) ^ 2 * (p.alpha1 / p.alpha3 - p.alpha1 / p.alpha2) +
           -(mu2Dir p A) ^ 2 * (p.alpha1 / p.alpha3 - p.alpha1 / p.alpha2) = 0 by ring,
         Real.exp_zero]
-    simp only [mu2Dir_def] at hQ ⊢
+    simp only [mu2Dir_def] at hQ hexp_inv ⊢
     calc (A - p.B) / erf (xi2Of p (mu1Dir p A) * Real.sqrt (p.alpha1 / p.alpha3))
         = (p.l2 / Real.sqrt (p.c1 * p.c3 * p.k3 / (Real.pi * p.k1))) *
             Real.exp ((xi2Of p (mu1Dir p A)) ^ 2 * (p.alpha1 / p.alpha3 - p.alpha1 / p.alpha2)) *

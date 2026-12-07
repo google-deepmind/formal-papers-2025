@@ -1,5 +1,7 @@
 # Universal Complexity Bounds for Universal Gradient Methods in Nonlinear Optimization
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yurii Nesterov, *"Universal Complexity Bounds for Universal Gradient
 Methods in Nonlinear Optimization"*, `arXiv:2509.20902v1` (September 25, 2025).
 

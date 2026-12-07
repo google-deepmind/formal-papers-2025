@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chenyi Huang, Xianchao Xiu, "Federated
-   Structured Sparse PCA for Anomaly Detection in IoT Networks", arXiv:2503.23981 (v1),
+   Structured Sparse PCA for Anomaly Detection in IoT Networks", arXiv:2503.23981 (v3),
    https://arxiv.org/abs/2503.23981. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Const
 Formalization under standard Lean axioms of Subsection 2.1 ($W_t$-subproblem on the Stiefel
 manifold, Euclidean and Riemannian gradients, and Riemannian conjugate gradient descent step) from
 Chenyi Huang and Xianchao Xiu, *"Federated Structured Sparse PCA for Anomaly Detection in IoT
-Networks"* (`arXiv:2503.23981v1`).
+Networks"* (`arXiv:2503.23981v3`).
 
 ## Main declarations
 
@@ -61,7 +61,7 @@ Networks"* (`arXiv:2503.23981v1`).
 
 ## Source correspondence
 
-Anchored to `FedSSP.tex` (`arXiv:2503.23981v1`), Subsection 2.1:
+Anchored to `FedSSP.tex` (`arXiv:2503.23981v3`), Subsection 2.1:
 
 - **Stiefel-manifold $W_t$-subproblem**: `wSubproblemRestrictedObj` and
   `wSubproblemObj_eq_restricted_of_stiefel` establish the trace equivalence on

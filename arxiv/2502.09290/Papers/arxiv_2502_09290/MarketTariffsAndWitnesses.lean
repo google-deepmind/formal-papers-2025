@@ -26,7 +26,7 @@ all eight nonempty baseline models under both TOU and TPT pricing
 (`v2x_strictly_beats_baselines_TOU_witness`, `v2x_strictly_beats_baselines_TPT_witness`) for
 Canchen Jiang, Ariel Liebman, Bo Jie, and Hao Wang, *Dynamic Rolling Horizon Optimization for
 Network-Constrained V2X Value Stacking of Electric Vehicles Under Uncertainties*
-(`arXiv:2502.09290v1`).
+(`arXiv:2502.09290v2`).
 
 ## Main declarations
 
@@ -52,7 +52,7 @@ Network-Constrained V2X Value Stacking of Electric Vehicles Under Uncertainties*
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2502.09290v1`), Section 5.1
+Corresponds to `main.tex` (`arXiv:2502.09290v2`), Section 5.1
 (lines 523–530) and Section 6 (lines 552, 572, 576, 590, 613–615, 629, 748–768, 886).
 -/
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ziyu Li, Chen Fei, Weiyin Fei, "Research on
    Optimal Control Problem Based on Reinforcement Learning under Knightian Uncertainty",
-   arXiv:2506.13207v1, https://arxiv.org/abs/2506.13207v1. Original paper copyright (c) 2026 the
+   arXiv:2506.13207v2, https://arxiv.org/abs/2506.13207v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 This module formalizes Sections V-C and V-D (Eq. `\eqref{eq:23}`, Proposition 3, Proposition 4),
 together with the Appendix B/C indoor temperature LQ control model verification and Remark 2 /
-Fig. 3 variance-sensitivity refutation of `arXiv:2506.13207v1`, under standard Lean axioms:
+Fig. 3 variance-sensitivity refutation of `arXiv:2506.13207v2`, under standard Lean axioms:
 
 1. **Exploration cost (`explorationCost`, Proposition 3)**:
    Defines the discounted exploration cost `\mathcal{C}^{u*, \theta*}(x)` of `\eqref{eq:23}` and
@@ -48,7 +48,7 @@ Fig. 3 variance-sensitivity refutation of `arXiv:2506.13207v1`, under standard L
 Formalizes Section V-C (`\label{eq:23}`, Proposition 3, `document.tex`, lines 774–825),
 Section V-D (Proposition 4, `document.tex`, lines 826–865), Remark 2 (`document.tex`, lines
 702–704), and Appendices B–C (`document.tex`, lines 1068–1294) of
-`document.tex` (`arXiv:2506.13207v1`).
+`document.tex` (`arXiv:2506.13207v2`).
 
 ## Formalization Notes
 

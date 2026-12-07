@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aristotelis Epanomeritakis, Davide Viviano,
    "Learning What to Learn: Experimental Design when Combining Experimental with Observational
-   Evidence", arXiv:2510.23434 (v1), https://arxiv.org/abs/2510.23434v1. Public domain dedication
+   Evidence", arXiv:2510.23434 (v6), https://arxiv.org/abs/2510.23434v6. Public domain dedication
    under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
    warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
    formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -23,7 +23,7 @@ import Mathlib.Algebra.Order.Star.Real
 # Proportional Regret Minimax Characterization for Linear Estimators
 
 Formalizes the proportional-regret minimax characterization for linear and weighted least-squares
-estimators combining observational and experimental evidence (`arXiv:2510.23434v1`, Section 3 and
+estimators combining observational and experimental evidence (`arXiv:2510.23434v6`, Section 3 and
 Sections 5.2–5.3).
 
 ## Main declarations
@@ -46,7 +46,7 @@ Sections 5.2–5.3).
 
 ## Source correspondence
 
-* `paper_v3.tex` (`arXiv:2510.23434v1`): Setting `\ref{setting:1}`
+* `paper_v3.tex` (`arXiv:2510.23434v6`): Setting `\ref{setting:1}`
   (`linearEstimatorWeights`–`weightedLeastSquaresObj_min`), Definitions `\ref{defn:regreta}`–
   `\ref{defn:minima}` and Theorem `\ref{thm:1}` (`oracleMinRisk`–
   `mseProportionalRegret_eq_worstCaseMSE_ratio`), Section `\ref{sec:bound_known}` and Theorem

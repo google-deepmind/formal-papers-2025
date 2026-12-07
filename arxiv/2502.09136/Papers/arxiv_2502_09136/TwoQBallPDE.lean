@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Blaschke, T. Romańczukiewicz, K.
-   Sławińska, A. Wereszczyński, "Oscillons from $Q$-balls", arXiv:2502.09136 (v1),
-   https://arxiv.org/abs/2502.09136v1. Original paper copyright (c) 2025 the author(s), licensed
+   Sławińska, A. Wereszczyński, "Oscillons from $Q$-balls", arXiv:2502.09136 (v2),
+   https://arxiv.org/abs/2502.09136v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -28,7 +28,7 @@ import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 /-!
 # Section 5 (Part 2): Integrable $\mathbb{C}$sG PDE and Modulated $\phi^3$ Oscillons
 
-Completes the formalization of Section 5 of *Oscillons from $Q$-balls* (`arXiv:2502.09136v1`,
+Completes the formalization of Section 5 of *Oscillons from $Q$-balls* (`arXiv:2502.09136v2`,
 Eqs. 907–969):
 * Global $U(1)$ phase covariance of the integrable complex sine-Gordon ($\mathbb{C}$sG) PDE
   residual (Eq. 907), degenerate single-$Q$-ball limits `\lambda_2 = 0`, `\lambda_1 = 0`, and
@@ -46,7 +46,7 @@ Eqs. 907–969):
 
 ## Source correspondence
 
-* `RG_oscillon_long_v9.tex` (`arXiv:2502.09136v1`), Section 5, Eqs. (907), (937), (954).
+* `RG_oscillon_long_v9.tex` (`arXiv:2502.09136v2`), Section 5, Eqs. (907), (937), (954).
 
 ## Formalization Notes
 

@@ -27,32 +27,32 @@ import TauCeti.Analysis.Distribution.SchwartzSpace.Basic
 
 This module formalizes the polynomial frequency weights $(1 + \|\omega\|^2)^{s/2}$ and
 $(1 + \|\omega\|^2)^s$, the weighted measures `barronMeasure` and `sobolevMeasure`, the weighted
-$L^1$ spaces $B_s(E)$ (`\label{eq1.3}`), and the spectral Barron spaces $\mathcal{B}^s(E)$
-(`\label{eq1.4}`) together with their Banach space structure, Schwartz density, uniform continuity,
-vanishing at infinity, and $C^m_0$ regularity properties (`\label{sec1}`) from Harry Yserentant,
+$L^1$ spaces $B_s(E)$ (eq. `(1.3)`), and the spectral Barron spaces $\mathcal{B}^s(E)$
+(eq. `(1.4)`) together with their Banach space structure, Schwartz density, uniform continuity,
+vanishing at infinity, and $C^m_0$ regularity properties (Section 1) from Harry Yserentant,
 *The regularity of electronic wave functions in Barron spaces* (`arXiv:2502.17950`, ESAIM: M2AN 60,
 2026, 689–699).
 
 ## Main declarations
 
-* `Papers.«arxiv-2502.17950».barronWeight`, `Papers.«arxiv-2502.17950».sobolevWeight`:
+* `Papers.arxiv_2502_17950.barronWeight`, `Papers.arxiv_2502_17950.sobolevWeight`:
   the polynomial frequency weights $(1 + \|\omega\|^2)^{s/2}$ and $(1 + \|\omega\|^2)^s$.
-* `Papers.«arxiv-2502.17950».barronMeasure`, `Papers.«arxiv-2502.17950».sobolevMeasure`:
+* `Papers.arxiv_2502_17950.barronMeasure`, `Papers.arxiv_2502_17950.sobolevMeasure`:
   Lebesgue measure weighted by `barronWeight` and `sobolevWeight`.
-* `Papers.«arxiv-2502.17950».WeightedL1`: the weighted $L^1$ space $B_s(E)$ (`\label{eq1.3}`)
+* `Papers.arxiv_2502_17950.WeightedL1`: the weighted $L^1$ space $B_s(E)$ (eq. `(1.3)`)
   with isometric identification `weightedL1EquivL1` and dense Schwartz embedding
   `schwartzToWeightedL1`.
-* `Papers.«arxiv-2502.17950».MemBarronSpace`, `Papers.«arxiv-2502.17950».BarronSpace`:
-  the spectral Barron space $\mathcal{B}^s(E)$ (`\label{eq1.4}`) for $s \ge 0$, its Banach space
+* `Papers.arxiv_2502_17950.MemBarronSpace`, `Papers.arxiv_2502_17950.BarronSpace`:
+  the spectral Barron space $\mathcal{B}^s(E)$ (eq. `(1.4)`) for $s \ge 0$, its Banach space
   structure (`barronSpaceEquivWeightedL1`), dense Schwartz embedding `schwartzToBarronSpace`,
   uniform continuity, vanishing at infinity, and $C^m_0$ regularity for $m \le s$.
 
 ## Source correspondence
 
-* `paper.tex` (`\label{sec1}`):
-  * `\label{eq1.3}`: `WeightedL1`, `weightedL1_norm_eq_integral_raw`,
+* `paper.tex` (Section 1):
+  * Eq. `(1.3)`: `WeightedL1`, `weightedL1_norm_eq_integral_raw`,
     `denseRange_schwartzToWeightedL1`.
-  * `\label{eq1.4}`: `MemBarronSpace`, `memBarronSpace_unique`, `BarronSpace`,
+  * Eq. `(1.4)`: `MemBarronSpace`, `memBarronSpace_unique`, `BarronSpace`,
     `barronSpaceEquivWeightedL1`, `denseRange_schwartzToBarronSpace`, `BarronSpace.continuous`,
     `BarronSpace.tendsto_cocompact`, `BarronSpace.uniformContinuous`,
     `BarronSpace.contDiff_of_le`, `BarronSpace.tendsto_iteratedFDeriv_cocompact`.
@@ -285,7 +285,7 @@ theorem aestronglyMeasurable_sobolevMeasure_iff {f : E → ℂ} {s : ℝ} :
 
 end WeightedMeasures
 
-/-! ### Weighted $L^1$ Space $B_s(E)$ (`\label{eq1.3}`) -/
+/-! ### Weighted $L^1$ Space $B_s(E)$ (Eq. `(1.3)`) -/
 
 /-- The weighted $L^1$ Banach space $B_s(E)$ of complex-valued measurable functions on `E`
 with finite norm $\int_E (1 + \|\omega\|^2)^{s/2} |u(\omega)|\,d\omega$. -/
@@ -617,7 +617,7 @@ theorem denseRange_schwartzToWeightedL1 (s : ℝ) :
 
 end WeightedL1API
 
-/-! ### Spectral Barron Space $\mathcal{B}^s(E)$ (`\label{eq1.4}`) -/
+/-! ### Spectral Barron Space $\mathcal{B}^s(E)$ (Eq. `(1.4)`) -/
 
 section MemBarronSpaceSection
 
@@ -899,7 +899,8 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 @[simp]
 theorem barronSpaceEquivWeightedL1_apply {s : ℝ} (hs : 0 ≤ s) (u : BarronSpace E s hs) :
     barronSpaceEquivWeightedL1 E hs u = u.hat := by
-  rw [barronSpaceEquivWeightedL1]; rfl
+  rw [barronSpaceEquivWeightedL1]
+  exact (rfl : u.hat = u.hat)
 
 /-- Pointwise evaluation of `(barronSpaceEquivWeightedL1 E hs).symm`. -/
 @[simp]

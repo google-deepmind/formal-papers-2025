@@ -12,8 +12,8 @@ module
 -/
 
 public import PaperLib.Combinatorics.SpectralGraph.NormalizedAdjacency
-public import PaperLib.LinearAlgebra.Matrix.NonnegCyclic
-public import PaperLib.Probability.Combinatorics.BinomialRandomGraph.Inhomogeneous
+import PaperLib.LinearAlgebra.Matrix.NonnegCyclic
+import PaperLib.Probability.Combinatorics.BinomialRandomGraph.Inhomogeneous
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Probability.CondVar
@@ -43,7 +43,7 @@ class-bottlenecks restrict signal-to-noise ratio* (`arXiv:2508.17822v1`):
      `eq:p_order_connectivity`).
    - `classBottleneckScore`, `selfBottleneckScore`, `totalBottleneckScore`
      (`eq:p_order_local_homophily`).
-2. **MPNNs, SGC, ReLU GCN, Jacobians, and sensitivities on `EuclideanSpace ℝ (Fin d)`**:
+2. **MPNNs, SGC, ReLU GCN, Jacobians, and sensitivities on arbitrary-width Euclidean spaces**:
    - `MPNNModel`, `mpnnStep`, `mpnnEval`, `nodewiseMap`, `sgcEval`, `reluVec`, `reluGcnStep`,
      `reluGcnMPNN` (`eq:mpnn`, `eq:sgc`).
    - `nodeMapPartial`, `nodeBlockJacobian`, `signalSensitivity`, `noiseSensitivity`,
@@ -60,16 +60,16 @@ class-bottlenecks restrict signal-to-noise ratio* (`arXiv:2508.17822v1`):
 
 ## Main declarations
 
-- `Papers.«arxiv-2508.17822».kroneckerDelta`, `edgeHomophily`, `nodeHomophily`,
+- `Papers.arxiv_2508_17822.kroneckerDelta`, `edgeHomophily`, `nodeHomophily`,
   `weightedHomophily`, `higherOrderHomophily`, `higherOrderSelfConn`, `higherOrderTotalConn`,
   `classBottleneckScore`, `selfBottleneckScore`, `totalBottleneckScore`.
-- `Papers.«arxiv-2508.17822».MPNNModel`, `mpnnStep`, `mpnnEval`, `nodewiseMap`, `sgcEval`,
+- `Papers.arxiv_2508_17822.MPNNModel`, `mpnnStep`, `mpnnEval`, `nodewiseMap`, `sgcEval`,
   `reluVec`, `reluGcnStep`, `reluGcnMPNN`, `nodeMapPartial`, `nodeBlockJacobian`,
   `signalSensitivity`, `noiseSensitivity`, `globalSensitivity`, `avgSignalSensitivity`,
   `avgNoiseSensitivity`, `avgGlobalSensitivity`.
-- `Papers.«arxiv-2508.17822».FeatureModel`, `FeatureModel.featureMat`, `linearizedNodeMap`,
+- `Papers.arxiv_2508_17822.FeatureModel`, `FeatureModel.featureMat`, `linearizedNodeMap`,
   `signalNoiseRatio`.
-- `Papers.«arxiv-2508.17822».confusionMatrix`, `sbmDegreeVec`, `sbmDegreeDiag`, `sbmPiMat`,
+- `Papers.arxiv_2508_17822.confusionMatrix`, `sbmDegreeVec`, `sbmDegreeDiag`, `sbmPiMat`,
   `sbmPiInvMat`, `sbmMeanDegree`, `normalizedBlockMatrix`, `plantedPartitionB`, `sbmEdgeProb`.
 
 ## Source correspondence
@@ -275,53 +275,61 @@ theorem totalBottleneckScore_def {V : Type*} [Fintype V] [DecidableEq V]
 
 /-! ### 2. Message Passing Neural Networks, SGC, and Sensitivities -/
 
-/-- Message passing neural network layers on a finite vertex type `V` with constant Euclidean
-feature space `EuclideanSpace ℝ (Fin d)` (using 1-based layer update/message functions
-`updateFun (r + 1)` and `msgFun (r + 1)` for `r = 0, ..., L - 1`). -/
-structure MPNNModel (V : Type*) (d : ℕ) where
+/-- Message passing neural network layers on a finite vertex type `V` with arbitrary per-layer
+feature widths `dims r` (`EuclideanSpace ℝ (Fin (dims r))`) and message widths `msgDims r`
+(`EuclideanSpace ℝ (Fin (msgDims r))`), using 1-based layer update/message functions
+`updateFun (r + 1)` and `msgFun (r + 1)` for `r = 0, ..., L - 1`. -/
+structure MPNNModel (V : Type*) (dims msgDims : ℕ → ℕ) where
   /-- Graph shift operator `Ahat : Matrix V V ℝ`. -/
   shift : Matrix V V ℝ
-  /-- Layer update transformation `U_{r+1}(h_i^{(r)}, m_i^{(r)})`. -/
+  /-- Layer update transformation `U_r(h_i^{(r-1)}, m_i^{(r)})`. -/
   updateFun :
-    ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)
-  /-- Layer message transformation `M_{r+1}(h_i^{(r)}, h_j^{(r)})`. -/
+    ∀ r : ℕ, EuclideanSpace ℝ (Fin (dims (r - 1))) → EuclideanSpace ℝ (Fin (msgDims r)) →
+      EuclideanSpace ℝ (Fin (dims r))
+  /-- Layer message transformation `M_r(h_i^{(r-1)}, h_j^{(r-1)})`. -/
   msgFun :
-    ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)
+    ∀ r : ℕ, EuclideanSpace ℝ (Fin (dims (r - 1))) → EuclideanSpace ℝ (Fin (dims (r - 1))) →
+      EuclideanSpace ℝ (Fin (msgDims r))
 
 /-- One layer of message passing: `H_i^{(r+1)} = U_{r+1}(H_i^{(r)}, ∑_j Ahat_{ij}
 M_{r+1}(H_i^{(r)}, H_j^{(r)}))`. -/
-def mpnnStep {V : Type*} [Fintype V] {d : ℕ} (M : MPNNModel V d) (r : ℕ)
-    (H : V → EuclideanSpace ℝ (Fin d)) : V → EuclideanSpace ℝ (Fin d) :=
+def mpnnStep {V : Type*} [Fintype V] {dims msgDims : ℕ → ℕ}
+    (M : MPNNModel V dims msgDims) (r : ℕ)
+    (H : V → EuclideanSpace ℝ (Fin (dims r))) : V → EuclideanSpace ℝ (Fin (dims (r + 1))) :=
   fun i ↦ M.updateFun (r + 1) (H i) (∑ j : V, M.shift i j • M.msgFun (r + 1) (H i) (H j))
 
 @[simp]
-theorem mpnnStep_apply {V : Type*} [Fintype V] {d : ℕ} (M : MPNNModel V d) (r : ℕ)
-    (H : V → EuclideanSpace ℝ (Fin d)) (i : V) :
+theorem mpnnStep_apply {V : Type*} [Fintype V] {dims msgDims : ℕ → ℕ}
+    (M : MPNNModel V dims msgDims) (r : ℕ)
+    (H : V → EuclideanSpace ℝ (Fin (dims r))) (i : V) :
     mpnnStep M r H i =
       M.updateFun (r + 1) (H i)
         (∑ j : V, M.shift i j • M.msgFun (r + 1) (H i) (H j)) := by
   unfold mpnnStep
-  rfl
+  exact (rfl :
+    M.updateFun (r + 1) (H i) (∑ j : V, M.shift i j • M.msgFun (r + 1) (H i) (H j)) = _)
 
 /-- Forward evaluation `H^{(ℓ)}` of an MPNN `M` on input node features
-`X : V → EuclideanSpace ℝ (Fin d)`. -/
-def mpnnEval {V : Type*} [Fintype V] {d : ℕ} (M : MPNNModel V d) (ℓ : ℕ)
-    (X : V → EuclideanSpace ℝ (Fin d)) : V → EuclideanSpace ℝ (Fin d) :=
-  Nat.rec X (fun r acc ↦ mpnnStep M r acc) ℓ
+`X : V → EuclideanSpace ℝ (Fin (dims 0))`. -/
+def mpnnEval {V : Type*} [Fintype V] {dims msgDims : ℕ → ℕ}
+    (M : MPNNModel V dims msgDims) (ℓ : ℕ)
+    (X : V → EuclideanSpace ℝ (Fin (dims 0))) : V → EuclideanSpace ℝ (Fin (dims ℓ)) :=
+  @Nat.rec (fun k ↦ V → EuclideanSpace ℝ (Fin (dims k))) X (fun r acc ↦ mpnnStep M r acc) ℓ
 
 @[simp]
-theorem mpnnEval_zero {V : Type*} [Fintype V] {d : ℕ} (M : MPNNModel V d)
-    (X : V → EuclideanSpace ℝ (Fin d)) :
+theorem mpnnEval_zero {V : Type*} [Fintype V] {dims msgDims : ℕ → ℕ}
+    (M : MPNNModel V dims msgDims) (X : V → EuclideanSpace ℝ (Fin (dims 0))) :
     mpnnEval M 0 X = X := by
   unfold mpnnEval
-  rfl
+  exact (rfl : @Nat.rec (fun k ↦ V → EuclideanSpace ℝ (Fin (dims k)))
+    X (fun r acc ↦ mpnnStep M r acc) 0 = X)
 
 @[simp]
-theorem mpnnEval_succ {V : Type*} [Fintype V] {d : ℕ} (M : MPNNModel V d) (ℓ : ℕ)
-    (X : V → EuclideanSpace ℝ (Fin d)) :
+theorem mpnnEval_succ {V : Type*} [Fintype V] {dims msgDims : ℕ → ℕ}
+    (M : MPNNModel V dims msgDims) (ℓ : ℕ) (X : V → EuclideanSpace ℝ (Fin (dims 0))) :
     mpnnEval M (ℓ + 1) X = mpnnStep M ℓ (mpnnEval M ℓ X) := by
   unfold mpnnEval
-  rfl
+  exact (rfl : mpnnStep M ℓ (mpnnEval M ℓ X) = _)
 
 /-- Non-relational feedforward neural network (FNN) evaluation applying a single map `f`
 node-by-node independently of graph edges. -/
@@ -363,64 +371,71 @@ theorem reluVec_apply {d : ℕ} (v : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
   rfl
 
 /-- Single-step ReLU GCN layer update `ReLU(Ahat H W + b)` with layer bias vector `b`. -/
-def reluGcnStep {V : Type*} [Fintype V] {d : ℕ}
-    (Ahat : Matrix V V ℝ) (W : Matrix (Fin d) (Fin d) ℝ) (b : EuclideanSpace ℝ (Fin d))
-    (H : V → EuclideanSpace ℝ (Fin d)) : V → EuclideanSpace ℝ (Fin d) :=
-  fun i ↦ reluVec (WithLp.toLp 2 fun p ↦ (∑ j : V, Ahat i j * ∑ q : Fin d, H j q * W q p) + b p)
+def reluGcnStep {V : Type*} [Fintype V] {dIn dOut : ℕ}
+    (Ahat : Matrix V V ℝ) (W : Matrix (Fin dIn) (Fin dOut) ℝ) (b : EuclideanSpace ℝ (Fin dOut))
+    (H : V → EuclideanSpace ℝ (Fin dIn)) : V → EuclideanSpace ℝ (Fin dOut) :=
+  fun i ↦ reluVec (WithLp.toLp 2 fun p ↦
+    (∑ j : V, Ahat i j * ∑ q : Fin dIn, H j q * W q p) + b p)
 
 @[simp]
-theorem reluGcnStep_apply {V : Type*} [Fintype V] {d : ℕ}
-    (Ahat : Matrix V V ℝ) (W : Matrix (Fin d) (Fin d) ℝ) (b : EuclideanSpace ℝ (Fin d))
-    (H : V → EuclideanSpace ℝ (Fin d)) (i : V) (p : Fin d) :
+theorem reluGcnStep_apply {V : Type*} [Fintype V] {dIn dOut : ℕ}
+    (Ahat : Matrix V V ℝ) (W : Matrix (Fin dIn) (Fin dOut) ℝ) (b : EuclideanSpace ℝ (Fin dOut))
+    (H : V → EuclideanSpace ℝ (Fin dIn)) (i : V) (p : Fin dOut) :
     reluGcnStep Ahat W b H i p =
-      max 0 ((∑ j : V, Ahat i j * ∑ q : Fin d, H j q * W q p) + b p) := by
+      max 0 ((∑ j : V, Ahat i j * ∑ q : Fin dIn, H j q * W q p) + b p) := by
   unfold reluGcnStep
   simp
 
-/-- ReLU GCN viewed as an `MPNNModel` with `U_r(h, m) = ReLU(m W_r + b_r)` and `M_r(h, h') = h'`
+/-- ReLU GCN with arbitrary layer widths `dims : ℕ → ℕ`, viewed as an `MPNNModel` with
+`U_r(h, m) = ReLU(m W_r + b_r)` and `M_r(h, h') = h'`
 (setting `b = 0` recovers the bias-free ReLU GCN). -/
-def reluGcnMPNN {V : Type*} {d : ℕ}
-    (Ahat : Matrix V V ℝ) (W : ℕ → Matrix (Fin d) (Fin d) ℝ)
-    (b : ℕ → EuclideanSpace ℝ (Fin d)) : MPNNModel V d where
+def reluGcnMPNN {V : Type*} {dims : ℕ → ℕ}
+    (Ahat : Matrix V V ℝ) (W : ∀ r : ℕ, Matrix (Fin (dims (r - 1))) (Fin (dims r)) ℝ)
+    (b : ∀ r : ℕ, EuclideanSpace ℝ (Fin (dims r))) :
+    MPNNModel V dims (fun r ↦ dims (r - 1)) where
   shift := Ahat
-  updateFun r _ m := reluVec (WithLp.toLp 2 fun p ↦ (∑ q : Fin d, m q * W r q p) + b r p)
+  updateFun r _ m := reluVec (WithLp.toLp 2 fun p ↦
+    (∑ q : Fin (dims (r - 1)), m q * W r q p) + b r p)
   msgFun _ _ h' := h'
 
 @[simp]
-theorem reluGcnMPNN_shift {V : Type*} {d : ℕ}
-    (Ahat : Matrix V V ℝ) (W : ℕ → Matrix (Fin d) (Fin d) ℝ)
-    (b : ℕ → EuclideanSpace ℝ (Fin d)) :
+theorem reluGcnMPNN_shift {V : Type*} {dims : ℕ → ℕ}
+    (Ahat : Matrix V V ℝ) (W : ∀ r : ℕ, Matrix (Fin (dims (r - 1))) (Fin (dims r)) ℝ)
+    (b : ∀ r : ℕ, EuclideanSpace ℝ (Fin (dims r))) :
     (reluGcnMPNN Ahat W b).shift = Ahat := by
   unfold reluGcnMPNN
   rfl
 
 @[simp]
-theorem reluGcnMPNN_updateFun {V : Type*} {d : ℕ}
-    (Ahat : Matrix V V ℝ) (W : ℕ → Matrix (Fin d) (Fin d) ℝ)
-    (b : ℕ → EuclideanSpace ℝ (Fin d)) (r : ℕ) (h m : EuclideanSpace ℝ (Fin d)) :
+theorem reluGcnMPNN_updateFun {V : Type*} {dims : ℕ → ℕ}
+    (Ahat : Matrix V V ℝ) (W : ∀ r : ℕ, Matrix (Fin (dims (r - 1))) (Fin (dims r)) ℝ)
+    (b : ∀ r : ℕ, EuclideanSpace ℝ (Fin (dims r))) (r : ℕ)
+    (h m : EuclideanSpace ℝ (Fin (dims (r - 1)))) :
     (reluGcnMPNN Ahat W b).updateFun r h m =
-      reluVec (WithLp.toLp 2 fun p ↦ (∑ q : Fin d, m q * W r q p) + b r p) := by
+      reluVec (WithLp.toLp 2 fun p ↦ (∑ q : Fin (dims (r - 1)), m q * W r q p) + b r p) := by
   unfold reluGcnMPNN
   rfl
 
 @[simp]
-theorem reluGcnMPNN_msgFun {V : Type*} {d : ℕ}
-    (Ahat : Matrix V V ℝ) (W : ℕ → Matrix (Fin d) (Fin d) ℝ)
-    (b : ℕ → EuclideanSpace ℝ (Fin d)) (r : ℕ) (h h' : EuclideanSpace ℝ (Fin d)) :
+theorem reluGcnMPNN_msgFun {V : Type*} {dims : ℕ → ℕ}
+    (Ahat : Matrix V V ℝ) (W : ∀ r : ℕ, Matrix (Fin (dims (r - 1))) (Fin (dims r)) ℝ)
+    (b : ∀ r : ℕ, EuclideanSpace ℝ (Fin (dims r))) (r : ℕ)
+    (h h' : EuclideanSpace ℝ (Fin (dims (r - 1)))) :
     (reluGcnMPNN Ahat W b).msgFun r h h' = h' := by
   unfold reluGcnMPNN
   rfl
 
-theorem mpnnStep_reluGcnMPNN {V : Type*} [Fintype V] {d : ℕ}
-    (Ahat : Matrix V V ℝ) (W : ℕ → Matrix (Fin d) (Fin d) ℝ)
-    (b : ℕ → EuclideanSpace ℝ (Fin d)) (r : ℕ)
-    (H : V → EuclideanSpace ℝ (Fin d)) :
+theorem mpnnStep_reluGcnMPNN {V : Type*} [Fintype V] {dims : ℕ → ℕ}
+    (Ahat : Matrix V V ℝ) (W : ∀ r : ℕ, Matrix (Fin (dims (r - 1))) (Fin (dims r)) ℝ)
+    (b : ∀ r : ℕ, EuclideanSpace ℝ (Fin (dims r))) (r : ℕ)
+    (H : V → EuclideanSpace ℝ (Fin (dims r))) :
     mpnnStep (reluGcnMPNN Ahat W b) r H = reluGcnStep Ahat (W (r + 1)) (b (r + 1)) H := by
   ext i p
   unfold mpnnStep reluGcnMPNN
   simp only [reluVec_apply, reluGcnStep_apply]
   congr 2
-  have hsum : (∑ j : V, Ahat i j • H j) = WithLp.toLp 2 fun q ↦ ∑ j : V, Ahat i j * H j q := by
+  have hsum : (∑ j : V, Ahat i j • H j) =
+      WithLp.toLp 2 fun q ↦ ∑ j : V, Ahat i j * H j q := by
     ext q
     rw [show (∑ j : V, Ahat i j • H j) q = EuclideanSpace.proj q (∑ j : V, Ahat i j • H j)
       from rfl, map_sum]
@@ -657,7 +672,7 @@ theorem FeatureModel.featureMat_apply {Ω : Type*} {mΩ : MeasurableSpace Ω} {P
     (j : V) (q : Fin dIn) :
     F.featureMat y ω j q = F.mu (y j) ω q + F.gamma ω q + F.eps j ω q := by
   unfold FeatureModel.featureMat
-  rfl
+  exact (rfl : (F.mu (y j) ω + F.gamma ω + F.eps j ω) q = _)
 
 /-- Conditional expectation of `γ · q` given `mSignal` vanishes almost surely. -/
 theorem FeatureModel.gamma_condExp_eq_zero {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}

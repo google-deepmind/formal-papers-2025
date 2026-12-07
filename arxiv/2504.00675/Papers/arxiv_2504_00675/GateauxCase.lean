@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Fischer, Jobst Ziebell, "Tikhonov
-   Well-Posedness and Differentiability on Asymmetrically Normed Spaces", arXiv:2504.00675 (v1),
-   https://arxiv.org/abs/2504.00675v1. Original paper copyright (c) 2025 the author(s), licensed
+   Well-Posedness and Differentiability on Asymmetrically Normed Spaces", arXiv:2504.00675 (v2),
+   https://arxiv.org/abs/2504.00675v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ import TauCeti.Data.EReal.Operations
 
 Formalizes Section 4 (`document.tex:599-839`) of Jan Fischer and Jobst Ziebell,
 *Tikhonov Well-Posedness and Differentiability on Asymmetrically Normed Spaces*,
-`arXiv:2504.00675v1`, establishing the duality between weak Tikhonov well-posedness in the
+`arXiv:2504.00675v2`, establishing the duality between weak Tikhonov well-posedness in the
 conjugate asymmetric norm and right Gâteaux differentiability of the Fenchel conjugate.
 
 ## Main declarations
@@ -38,7 +38,7 @@ conjugate asymmetric norm and right Gâteaux differentiability of the Fenchel co
 
 ## Source correspondence
 
-Corresponds to Section 4 (`document.tex:599-839`) of `arXiv:2504.00675v1`:
+Corresponds to Section 4 (`document.tex:599-839`) of `arXiv:2504.00675v2`:
 
 - Theorem (`document.tex:601-620`): `Papers.arxiv_2504_00675.gateauxCase` and its components
   `gateauxCase_one_imp_two`, `gateauxCase_two_imp_three`, `gateauxCase_two_imp_one`.

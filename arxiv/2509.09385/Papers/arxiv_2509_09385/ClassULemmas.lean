@@ -10,15 +10,17 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2509_09385.Defs
+public import PaperLib.Analysis.Complex.SchlichtSubclasses.Subclasses
+public import PaperLib.Analysis.UnivalentFunctions.LogarithmicHankel
 
 import Mathlib.Analysis.Complex.RemovableSingularity
+import Papers.arxiv_2509_09385.Defs
 
 /-!
 # Class $\mathcal{U}$ Coefficient Identities, Lemma 1(b), and Lemma 2 (`arXiv:2509.09385v1`)
 
-Formalizes the Taylor-coefficient formulas `\eqref{eq-3}` and Schur-type derivative coefficient
-bounds `\eqref{eq-5}` from Lemma 1 together with Lemma 2(a), Lemma 2(c), and
+Formalizes the Taylor-coefficient formulas Eq. (5) and Schur-type derivative coefficient
+bounds Eq. (6) from Lemma 1 together with Lemma 2(a), Lemma 2(c), and
 the conditional form of Lemma 2(b) for `PaperLib.Complex.IsAksentievClassU` from
 M. Obradović and N. Tuneski (`MN_2025_3_v1.tex`).
 
@@ -30,12 +32,12 @@ M. Obradović and N. Tuneski (`MN_2025_3_v1.tex`).
   `Papers.arxiv_2509_09385.taylorCoeffZero_four_eq_of_dslope_inv_eq`,
   `Papers.arxiv_2509_09385.taylorCoeffZero_five_eq_of_dslope_inv_eq`,
   `Papers.arxiv_2509_09385.taylorCoeffZero_three_four_five_eq_of_div_eq`:
-  exact `\eqref{eq-3}` expressions for $a_3, a_4, a_5$ in terms of $a_2$ and $c_1, c_2, c_3$.
+  exact Eq. (5) expressions for $a_3, a_4, a_5$ in terms of $a_2$ and $c_1, c_2, c_3$.
 - `Papers.arxiv_2509_09385.norm_taylorCoeffZero_one_le_of_norm_deriv_le`,
   `Papers.arxiv_2509_09385.norm_taylorCoeffZero_two_le_of_norm_deriv_le`,
   `Papers.arxiv_2509_09385.norm_taylorCoeffZero_three_le_of_norm_deriv_le`,
   `Papers.arxiv_2509_09385.exists_omega_coeff_bounds_of_isAksentievClassU`:
-  Schur-type bounds `\eqref{eq-5}` (via `PaperLib.Complex.schwarzPick_norm_deriv_zero_le_one_sub_sq`
+  Schur-type bounds Eq. (6) (via `PaperLib.Complex.schwarzPick_norm_deriv_zero_le_one_sub_sq`
   and `PaperLib.Complex.carlson_norm_taylorCoeffZero_two_le`) and bundled Lemma 1 representation for
   `PaperLib.Complex.IsAksentievClassU`.
 - `Papers.arxiv_2509_09385.norm_taylorHankelDet_two_two_le_of_isAksentievClassU`,
@@ -45,7 +47,7 @@ M. Obradović and N. Tuneski (`MN_2025_3_v1.tex`).
 
 ## Source correspondence
 
-- Section 1, Lemma 1 (`\label{lem-1}`, `\eqref{eq-3}`, `\eqref{eq-5}`):
+- Section 1, Lemma 1 (Eqs. (5)–(6)):
   `taylorCoeffZero_{three,four,five}_eq_of_dslope_inv_eq`,
   `taylorCoeffZero_three_four_five_eq_of_div_eq`,
   `norm_taylorCoeffZero_{one,two,three}_le_of_norm_deriv_le`,
@@ -227,7 +229,7 @@ theorem taylorCoeffZero_five_eq_of_dslope_inv_eq {f ω : ℂ → ℂ} (hf : IsNo
         taylorCoeffZero f 2 ^ 4 :=
   (taylorCoeffZero_three_four_five_of_dslope_inv_eq hf hω_diff hω0 hrep).2.2
 
-/-- Lemma 1 `\eqref{eq-3}` in punctured-disc form: formulas for `a_3, a_4, a_5` from
+/-- Lemma 1 (Eq. (5)) in punctured-disc form: formulas for `a_3, a_4, a_5` from
 `z / f z = 1 - a_2 z - z ω(z)` on `Metric.ball 0 1 \ {0}`. -/
 theorem taylorCoeffZero_three_four_five_eq_of_div_eq {f ω : ℂ → ℂ} (hf : IsNormalizedAnalytic f)
     (hω_diff : DifferentiableOn ℂ ω (Metric.ball 0 1)) (hω0 : ω 0 = 0)

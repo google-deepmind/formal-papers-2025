@@ -25,7 +25,7 @@ Formalizes shared policy-trajectory measure/measurability helpers, expected bin 
 repaired `BaSEDB` visit-concentration lemma (`lemma_clean_event_1`), and the unconditional
 `RoBIN` visit-concentration and dense-neighbor fallback bounds (`roBIN_clean_visits_prob`,
 `minCount_le_binVisitCount_bestNeighbor_of_roBINCleanVisitEvent`), corresponding to
-`Appendix D.1` of `arXiv:2511.03708v1`.
+`Appendix D.1` of `arXiv:2511.03708v2`.
 
 ## Main declarations
 
@@ -40,13 +40,13 @@ repaired `BaSEDB` visit-concentration lemma (`lemma_clean_event_1`), and the unc
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.03708v1`):
+From `main.tex` (`arXiv:2511.03708v2`):
 
 - Appendix D.1: high-probability visit-count concentration.
 
 ## Formalization Notes
 
-- In `\label{lemma:clean-event-1}` (`main.tex:3313`), `HasBoundedDensity` only constrains balls
+- In `Lemma 18` (`main.tex:3313`), `HasBoundedDensity` only constrains balls
   centered on `supp(P_X)`, so boundary-grazing bins can have `0 < m_{C,i}^\star < 2 / 3`.
   Requiring `12 * log(2 T^2) ≤ m^\star` repairs `lemma_clean_event_1`, while
   `roBIN_clean_visits_prob` holds unconditionally via `3^d`-neighbor fallback.
@@ -82,7 +82,7 @@ theorem prod_measureReal_le_of_forall {d T : ℕ} {P : ContextualBandit d}
 /-- First-coordinate marginal of `roundLaw P` equals `P.covariateLaw`. -/
 theorem roundLaw_fst_preimage {d : ℕ} (P : ContextualBandit d) {C : Set (Fin d → ℝ)}
     (hC : MeasurableSet C) : (roundLaw P) (Prod.fst ⁻¹' C) = P.covariateLaw C := by
-  rw [roundLaw_def, ← Measure.fst_apply hC, Measure.fst_compProd]
+  rw [roundLaw_def P, ← Measure.fst_apply hC, Measure.fst_compProd]
 
 /-- Real first-coordinate marginal of `roundLaw P` equals `P.covariateLaw.real`. -/
 theorem roundLaw_fst_preimage_real {d : ℕ} (P : ContextualBandit d)
@@ -276,7 +276,7 @@ theorem mStar_def {d : ℕ} (P : ContextualBandit d) (tGrid : ℕ → ℕ) (i : 
 /-- Expected bin visit count `mStar` is nonnegative. -/
 theorem mStar_nonneg {d : ℕ} (P : ContextualBandit d) (tGrid : ℕ → ℕ) (i : ℕ)
     (C : Set (Fin d → ℝ)) : 0 ≤ mStar P tGrid i C := by
-  rw [mStar_def]; exact mul_nonneg (Nat.cast_nonneg _) measureReal_nonneg
+  rw [mStar_def P]; exact mul_nonneg (Nat.cast_nonneg _) measureReal_nonneg
 
 /-- Under `paperBaSEDBPolicy`, observed covariates equal true covariates at every round. -/
 theorem paperBaSEDBPolicy_obs_fst {d M T : ℕ} {g : ℕ → ℕ} (hg : ∀ l, 1 ≤ g l)
@@ -412,7 +412,7 @@ theorem cleanVisitEvent_def {d T : ℕ} (P : ContextualBandit d) (M : ℕ) (g tG
 theorem measurableSet_cleanVisitEvent {d T : ℕ} (P : ContextualBandit d) (M : ℕ)
     (g tGrid : ℕ → ℕ) :
     MeasurableSet {obs : ObsVec d T | cleanVisitEvent P M g tGrid obs} := by
-  simp_rw [cleanVisitEvent_def, Set.ofPred_forall]
+  simp_rw [cleanVisitEvent_def P, Set.ofPred_forall]
   refine MeasurableSet.iInter fun i ↦ MeasurableSet.iInter fun _ ↦ MeasurableSet.iInter fun v ↦ ?_
   have hm := (measurable_of_countable (Nat.cast : ℕ → ℝ)).comp
     (measurable_binVisitCount (T := T) (measurableSet_binCell d g i v) (tGrid (i - 1)) (tGrid i))
@@ -513,7 +513,7 @@ private lemma clean_visits_prob_core {d M T : ℕ} (P : ContextualBandit d)
   rw [measureReal_compl hEm, measureReal_def, measure_univ, ENNReal.toReal_one] at hcompl
   linarith
 
-/-- **Repaired Lemma (`\label{lemma:clean-event-1}`, `main.tex:3313`)**:
+/-- **Repaired Lemma 18** (`main.tex:3313–3321`):
 assuming every positive-mass bin `C ∈ B_i` (`1 ≤ i ≤ M`) has expected visit count
 `m_{C, i}^\star ≥ 12 log(2 T^2)`, the clean visit event `E` holds with probability at least
 `1 - 1 / T`. -/
@@ -581,7 +581,7 @@ theorem roBINCleanVisitEvent_def {d T : ℕ} (P : ContextualBandit d) (M : ℕ) 
 theorem measurableSet_roBINCleanVisitEvent {d T : ℕ} (P : ContextualBandit d) (M : ℕ)
     (g tGrid : ℕ → ℕ) :
     MeasurableSet {obs : ObsVec d T | roBINCleanVisitEvent P M g tGrid obs} := by
-  simp_rw [roBINCleanVisitEvent_def, Set.ofPred_forall, Set.ofPred_and, Set.ofPred_forall]
+  simp_rw [roBINCleanVisitEvent_def P, Set.ofPred_forall, Set.ofPred_and, Set.ofPred_forall]
   refine MeasurableSet.iInter fun i ↦ MeasurableSet.iInter fun _ ↦
     MeasurableSet.iInter fun u ↦ MeasurableSet.inter ?_ ?_
   · exact MeasurableSet.iInter fun _ ↦ measurableSet_eq_fun (measurable_binVisitCount (T := T)

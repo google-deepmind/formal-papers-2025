@@ -14,7 +14,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Runfeng Liu and Qi Wang,
 "On the cross-correlation properties of large-size families of Costas arrays",
-arXiv:2506.12559 (v1), https://arxiv.org/abs/2506.12559.
+arXiv:2506.12559 (v2), https://arxiv.org/abs/2506.12559.
 Original paper copyright (c) 2025 Runfeng Liu and Qi Wang, licensed under Creative Commons
 Attribution 4.0 International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see Section 5 of
@@ -36,7 +36,7 @@ import Mathlib.RingTheory.RootsOfUnity.Complex
 
 This module establishes the shared number-theoretic and character-sum foundations for Sections 3
 and 4 of Runfeng Liu and Qi Wang, *On the cross-correlation properties of large-size families of
-Costas arrays* (`arXiv:2506.12559v1`, `fca-rev.tex`):
+Costas arrays* (`arXiv:2506.12559v2`, `fca-rev.tex`):
 * `IsSafePrime`, `minPrimeDivHalfPred`: safe prime predicate ($p$ and $(p - 1)/2$ both prime) and
   the least prime divisor $t$ of $(p - 1)/2$, together with divisor bounds and existence of
   coprime exponents $1 < d < p - 1$ attaining $\gcd(d - 1, p - 1) = (p - 1)/t$.
@@ -66,7 +66,7 @@ Costas arrays* (`arXiv:2506.12559v1`, `fca-rev.tex`):
 ## Source correspondence
 
 Sections `\label{sec-wp}` and `\label{sec-pwp}` of `fca-rev.tex`
-(`arXiv:2506.12559v1`):
+(`arXiv:2506.12559v2`):
 * Safe primes and $t = \min\{q \text{ prime} : q \mid (p - 1)/2\}$ (lines 326–329):
   `IsSafePrime`, `minPrimeDivHalfPred`.
 * Cross-correlation of $\mathcal{W}_p$ at $v = 0$ and $v \ne 0$ (lines 326, 697–705):

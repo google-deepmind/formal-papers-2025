@@ -485,7 +485,9 @@ theorem abs_measureProb_sub_le_sqrt_llpyQueryWeight {W : ℕ} (O₀ O₁ : Class
       measureProb ((ofOracleCodes W (classicalPhaseOracle O₀) gs).eval Φ₀) (accepting W)| ≤
       4 * Real.sqrt ((oracleQueryCount gs : ℝ) *
         ∑ v : Fin (llpyWordBits n) → Bool,
-          if llpyRelation n H v r then llpyQueryWeight W O₀ gs Φ₀ n v else 0) := by
+          @ite _ (llpyRelation n H v r) (Classical.propDecidable _)
+            (llpyQueryWeight W O₀ gs Φ₀ n v) 0) := by
+  classical
   set Vset := Finset.univ.filter fun v : Fin (llpyWordBits n) → Bool => llpyRelation n H v r
   set S := Vset.image fun v => type1Query n (List.ofFn v)
   have hS : ∀ q, O₁ q ≠ O₀ q → q ∈ S := by

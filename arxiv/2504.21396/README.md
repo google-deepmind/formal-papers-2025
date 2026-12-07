@@ -1,5 +1,7 @@
 # Square Root Operators and the Well-Posedness of Pseudodifferential Parabolic Models of Wave Phenomena (`arxiv-2504.21396`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2504.21396v1` proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external megatheorems or conditional conjecture hypotheses.
 
 ## Formalization Notes

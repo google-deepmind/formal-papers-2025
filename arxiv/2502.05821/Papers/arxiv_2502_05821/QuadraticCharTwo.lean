@@ -29,7 +29,7 @@ import Mathlib.LinearAlgebra.Quotient.Basic
 
 Formalization of Proposition 4.5 (`\label{prop:alt-3}`, ll. 742–773) and Appendix A.2
 (`\label{appendix-2}`, ll. 900–933) from Eberhard and Sabatini's *"Probabilistic construction of
-some extremal $p$-groups"* (`arXiv:2502.05821v1`) under standard Lean axioms (`propext`,
+some extremal $p$-groups"* (`arXiv:2502.05821v2`) under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Main declarations

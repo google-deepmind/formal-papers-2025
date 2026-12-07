@@ -57,14 +57,13 @@ critical-point indexing `(γ i, γ (i + 1))`.
 ## Source correspondence
 
 * `Inverse_p_SW.tex`, `arXiv:2510.03505v1`:
-  - Theorem 3.1 (`\label{subcriticaltheorem}`, `\label{condition on bottom}`,
-    `\label{donesubcretical}`, L287–384): `subcritical_discharge_lower_bound`,
+  - Theorem 3.1 (Equations (12)–(13), L287–384): `subcritical_discharge_lower_bound`,
     `hasDischargeNondegeneracy_of_subcritical`.
-  - Remark 3.1 (`\label{r2}`, L386–389): `exists_open_time_neighborhood_positive_discharge`.
-  - Remark 3.2 (`\label{r1}`, L391–393): `subcritical_discharge_lower_bound_shifted`,
+  - Remark 3.1 (L386–389): `exists_open_time_neighborhood_positive_discharge`.
+  - Remark 3.2 (L391–393): `subcritical_discharge_lower_bound_shifted`,
     `subcritical_discharge_lower_bound_shifted_variation`.
-  - Corollary 3.1 & shifted extension (`\label{transflow}`, `\label{condition on bottom modified}`,
-    `\label{donesubcreticalmod}`, L407–434): `transcritical_discharge_lower_bound_shifted`,
+  - Corollary 3.1 & shifted extension (Equations (23)–(25), L407–434):
+    `transcritical_discharge_lower_bound_shifted`,
     `transcritical_discharge_lower_bound`, `hasDischargeNondegeneracy_of_transcritical`.
 -/
 

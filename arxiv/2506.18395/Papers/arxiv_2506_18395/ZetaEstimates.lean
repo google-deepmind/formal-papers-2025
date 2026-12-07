@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Ziwei, Zheng Zhiyong, "The second
-   moment of Ramanujan sums", arXiv:2506.18395, https://arxiv.org/abs/2506.18395. Original paper
+   moment of Ramanujan sums", arXiv:2506.18395v3, https://arxiv.org/abs/2506.18395. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -65,9 +65,9 @@ polynomial bounds for `‖riemannZeta s‖⁻¹` and its removable-singularity c
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2506.18395v3`), Section 3 (Subsections 3.2–3.4,
-  `\label{discussion}`): unconditional vertical-strip bounds, the functional-equation estimate in
-  Subsection 3.2 (eq. (3.2), `main.tex:295-299`), and the conditional reciprocal estimate under
+- `main.tex` (`arXiv:2506.18395v3`), Section 3 (Subsections 3.2–3.4):
+  unconditional vertical-strip bounds, the functional-equation estimate in
+  Subsection 3.2 (Eq. (3.2), `main.tex:295-299`), and the conditional reciprocal estimate under
   `RiemannHypothesis` (replacing the sub-polynomial Titchmarsh bound with a polynomial bound
   sufficient for rapid-decay Mellin contour integrals).
 

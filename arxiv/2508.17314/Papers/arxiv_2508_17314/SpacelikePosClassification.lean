@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muhittin Evren Aydin, Rafael López,
    "Extension of a problem of Euler in Lorentz-Minkowski plane", arXiv:2508.17314
-   (arXiv:2508.17314v5), https://arxiv.org/abs/2508.17314,
+   (arXiv:2508.17314v1), https://arxiv.org/abs/2508.17314,
    DOI: https://doi.org/10.1016/j.exmath.2026.125811. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import TauCeti.Analysis.SpecialFunctions.Artanh
 Radial normal-support dichotomy, hyperbolic polar models `spacelikePosRho` and `spacelikePosModel`
 on `spacelikePosDomain`, classification up to $O(1, 1)$, positive dilations, and $C^2$
 reparametrizations, radial counterexample, and asymptotics of $\alpha$-stationary spacelike curves
-in $\mathcal{C}^+$ for `arXiv:2508.17314v5` under standard Lean axioms (Section 4, lines 432--488).
+in $\mathcal{C}^+$ for `arXiv:2508.17314v1` under standard Lean axioms (Section 4, lines 432--488).
 ## Main declarations
 
 - `Papers.arxiv_2508_17314.lorentzPlaneBilin_unitNormal_eq_zero_or_ne_zero`,
@@ -42,14 +42,14 @@ in $\mathcal{C}^+$ for `arXiv:2508.17314v5` under standard Lean axioms (Section 
 
 ## Source correspondence
 
-- `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v5`),
+- `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v1`),
   Section 4 (`\label{pr42}`, `\eqref{so122}`, lines 432--488).
 
 ## Formalization Notes
 - Radial rays in $\mathcal{C}^+$ ($t \mapsto (t, 0)$ on $(0, \infty)$) satisfy $\kappa = 0$ and
   $\langle N, \gamma\rangle = 0$, hence are $\alpha$-stationary for all $\alpha$, whereas polar
   graphs are nowhere radial (`counterexample_radial_spacelike_pos`).
-- In Theorem 4.3 (`arXiv:2508.17314v5`, lines 465, 470, 473--475): line 465 prints
+- In Theorem 4.3 (`arXiv:2508.17314v1`, lines 465, 470, 473--475): line 465 prints
   $2^{\alpha/(\alpha+1)}$ for $2^{-\alpha/(\alpha+1)}$; for $-1 < \alpha < 0$, $\gamma_2 \to \infty$
   as $s \to 0^+$ (line 470); for $\alpha < -1$, the origin limit is as $s \to 0^-$ (line 473) and
   $\gamma_1 + \gamma_2 \to 2^{1/(\alpha+1)}$ as $s \to -\infty$ (lines 474--475).

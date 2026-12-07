@@ -10,9 +10,9 @@ module
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md. -/
 
-public import Papers.arxiv_2509_10323.AsymptoticPreserving
 public import Papers.arxiv_2509_10323.FullConvergence
 public import Papers.arxiv_2509_10323.SemiDiscreteConvergence
+import Papers.arxiv_2509_10323.AsymptoticPreserving
 
 /-!
 # Fully Discrete Convergence to the Constrained Nonlocal Hamilton–Jacobi Solution
@@ -45,7 +45,7 @@ AP-plus-viscosity error estimate, and a concrete non-equilibrium joint witness.
 ## Source correspondence
 
 - `article_APNLHJ.tex`:
-  - Section 2.2 (`\label{thm:ConvVisc}`,
+  - Section 2.2 (Theorem 2.2,
     lines 450–460) and Section 5 (line 1650): `fullConvConst`,
     `abs_limitFullPhi_sub_kineticHopfLax_le`, `abs_limitFullPhi_sub_viscositySol_le`,
     `abs_limitFullPhi_sub_viscositySol_terminal_le`, `tendsto_limitFullPhi_sub_viscositySol_zero`,

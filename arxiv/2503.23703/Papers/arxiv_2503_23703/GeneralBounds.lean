@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dima Grigoriev, Cristhian Garay López,
-   "Minimal solutions of tropical linear differential systems", arXiv:2503.23703,
+   "Minimal solutions of tropical linear differential systems", arXiv:2503.23703v1,
    https://arxiv.org/abs/2503.23703. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,9 +24,9 @@ import Mathlib.Tactic.Linarith
 
 This module formalizes the Section 5 uniqueness, holonomicity, and upper-bound results of
 Grigoriev and Garay López, *Minimal solutions of tropical linear differential systems*
-(`arXiv:2503.23703`), building on `Papers.arxiv_2503_23703.SystemStructure`:
+(`arXiv:2503.23703v1`), building on `Papers.arxiv_2503_23703.SystemStructure`:
 
-- The repaired structure and uniqueness theorem (Lemma `\label{unique_extended}`) for square
+- The repaired structure and uniqueness theorem (Lemma 5.3) for square
   systems satisfying `SysIsRegular` and `SysIsStronglyGeneric`: every minimal solution has a
   unique high exponent $q_j \ge k_j$ in each coordinate, satisfies
   $|S_{u_1}| + \dots + |S_{u_n}| \le 2n$, and is uniquely determined (along with all active
@@ -37,7 +37,7 @@ Grigoriev and Garay López, *Minimal solutions of tropical linear differential s
   Section 6.
 - Holonomicity of every regular strongly-generic square system
   (`isHolonomic_of_sysIsRegular_of_sysIsStronglyGeneric`) and the binomial upper bound
-  `\eqref{60}` (`ncard_sysMinSolSet_le_bound60`) together with its sharper subset-counting
+  Eq. (63) (`ncard_sysMinSolSet_le_bound60`) together with its sharper subset-counting
   intermediates.
 
 ## Main declarations
@@ -45,30 +45,29 @@ Grigoriev and Garay López, *Minimal solutions of tropical linear differential s
 * `minSol_existsUnique_high_of_stronglyGeneric`, `minSol_forall_low_exists_activeLow`,
   `minSol_card_low_le`, `minSol_sum_card_eq_card_low_add`, `minSol_sum_card_le`:
   high-exponent uniqueness and cardinality bounds.
-* `minSol_eq_of_lowPart_eq`, `minSol_unique_extended`: repaired Lemma `\label{unique_extended}`.
+* `minSol_eq_of_lowPart_eq`, `minSol_unique_extended`: repaired Lemma 5.3.
 * `minSol_forall_eq_activeLow_of_card_low_eq`: top-stratum bijection between equations and low
   exponents.
 * `isHolonomic_of_sysIsRegular_of_sysIsStronglyGeneric`, `ncard_sysMinSolSet_le_sum_choose`,
   `ncard_sysMinSolSet_le_sum_prod_choose`, `ncard_sysMinSolSet_le_bound60`: holonomicity and
-  upper bound `\eqref{60}`.
+  upper bound Eq. (63).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2503.23703`), Section 5
-(`Lemma \label{unique_extended}` and Equation `\eqref{60}`).
+Corresponds to `main.tex` (`arXiv:2503.23703v1`), Section 5 (Lemma 5.3 and Eq. (63)).
 
 ## Formalization Notes
 
-Lemma `\label{unique_extended}` requires `SysIsStronglyGeneric` (extending condition `(62)` of
-Definition `\label{regular}` to alternating paths of length $r \ge 1$) for $n \ge 3$; for
-$n = 2$ it coincides with `SysIsGeneric` (`sysIsStronglyGeneric_iff_sysIsGeneric_two`).
+Lemma 5.3 requires `SysIsStronglyGeneric` (extending the pairwise difference condition of
+Definition 4.3 to alternating paths of length $r \ge 1$) for $n \ge 3$; for $n = 2$ it coincides
+with `SysIsGeneric` (`sysIsStronglyGeneric_iff_sysIsGeneric_two`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_23703
 
-/-! ### Acyclicity, Hall's inequality, and Lemma `\label{unique_extended}` -/
+/-! ### Acyclicity, Hall's inequality, and Lemma 5.3 -/
 
 section UniqueExtended
 
@@ -372,7 +371,7 @@ private theorem activeHigh_hall {n : ℕ} {k : Fin n → ℕ} {sys : TLDESystem 
       obtain ⟨l, hlAC, hadj⟩ := (Finset.mem_filter.mp hjB).2
       exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, l, (Finset.mem_inter.mp hlAC).1, hadj⟩
 
-/-- Part 1 of Lemma `\label{unique_extended}`: for a regular strongly-generic square system,
+/-- Part 1 of Lemma 5.3: for a regular strongly-generic square system,
 every minimal solution `S ∈ sysMinSolSet sys` has a unique high exponent `q ≥ k j` in every
 coordinate `j : Fin n`. -/
 theorem minSol_existsUnique_high_of_stronglyGeneric {n : ℕ} {k : Fin n → ℕ}
@@ -408,7 +407,7 @@ theorem minSol_forall_low_exists_activeLow {n : ℕ} {k : Fin n → ℕ} {sys : 
   obtain ⟨l, hl⟩ := minSol_exists_eq_active_of_erase_ne_bot hS hxS hne
   exact ⟨l, hl.1, hl.2⟩
 
-/-- Part 2a of Lemma `\label{unique_extended}`: a minimal solution of a regular strongly-generic
+/-- Part 2a of Lemma 5.3: a minimal solution of a regular strongly-generic
 square system has at most `n` low exponents in total. -/
 theorem minSol_card_low_le {n : ℕ} {k : Fin n → ℕ} {sys : TLDESystem n k}
     (hreg : SysIsRegular sys) (hsg : SysIsStronglyGeneric sys)
@@ -474,7 +473,7 @@ theorem minSol_sum_card_eq_card_low_add {n : ℕ} {k : Fin n → ℕ} {sys : TLD
           ∑ _j : Fin n, 1 := Finset.sum_add_distrib
     _ = (∑ j : Fin n, (Finset.univ.filter (fun α : Fin (k j) ↦ α.1 ∈ S j)).card) + n := by simp
 
-/-- Part 2b of Lemma `\label{unique_extended}`: for a regular strongly-generic square system,
+/-- Part 2b of Lemma 5.3: for a regular strongly-generic square system,
 every minimal solution satisfies `∑ j, (S j).ncard ≤ 2 * n`. -/
 theorem minSol_sum_card_le {n : ℕ} {k : Fin n → ℕ} {sys : TLDESystem n k}
     (hreg : SysIsRegular sys) (hsg : SysIsStronglyGeneric sys)
@@ -639,7 +638,7 @@ private theorem minSol_high_le_of_lowPart_eq {n : ℕ} {k : Fin n → ℕ} {sys 
         rw [Finset.card_filter, Finset.sum_product]
   omega
 
-/-- Part 3 of Lemma `\label{unique_extended}`: for a regular strongly-generic square system,
+/-- Part 3 of Lemma 5.3: for a regular strongly-generic square system,
 a minimal solution `S ∈ sysMinSolSet sys` is uniquely determined by its low part `lowPart k S`. -/
 theorem minSol_eq_of_lowPart_eq {n : ℕ} {k : Fin n → ℕ} {sys : TLDESystem n k}
     (hreg : SysIsRegular sys) (hsg : SysIsStronglyGeneric sys)
@@ -660,7 +659,7 @@ theorem minSol_eq_of_lowPart_eq {n : ℕ} {k : Fin n → ℕ} {sys : TLDESystem 
       (⟨j, ⟨α, hlt⟩⟩ : Σ j : Fin n, Fin (k j)) ∈ lowPart k S'
     rw [hlow]
 
-/-- Full statement of repaired Lemma `\label{unique_extended}`: for a regular strongly-generic
+/-- Full statement of repaired Lemma 5.3: for a regular strongly-generic
 square system `sys`, every minimal solution `S ∈ sysMinSolSet sys` has a unique high exponent
 `q j ≥ k j` per coordinate, satisfies `∑ j, (S j).ncard ≤ 2 * n`, and its full tuple `S` and
 all active slices `activeSlice sys S l j` are uniquely determined by `lowPart k S`. -/
@@ -678,7 +677,7 @@ theorem minSol_unique_extended {n : ℕ} {k : Fin n → ℕ} {sys : TLDESystem n
 
 end UniqueExtended
 
-/-! ### Holonomicity and upper bound `\eqref{60}` -/
+/-! ### Holonomicity and upper bound Eq. (63) -/
 
 section HolonomicityAndUpperBound
 
@@ -805,7 +804,7 @@ theorem ncard_sysMinSolSet_le_sum_prod_choose {n : ℕ} {k : Fin n → ℕ} {sys
     _ = T_tup.card := hT_eq_tup
     _ = ∑ d ∈ D, ∏ j : Fin n, (k j).choose (d j).1 := hcard_tup
 
-/-- Equation `\eqref{60}`: upper bound on the number of minimal solutions of a regular
+/-- Eq. (63): upper bound on the number of minimal solutions of a regular
 strongly-generic square system:
 `#μ(Sol(Σ)) ≤ ∑_{d_1 + ... + d_n ≤ n} ∏_j (k_j + d_j - 1).choose (d_j)`. -/
 theorem ncard_sysMinSolSet_le_bound60 {n : ℕ} {k : Fin n → ℕ} {sys : TLDESystem n k}

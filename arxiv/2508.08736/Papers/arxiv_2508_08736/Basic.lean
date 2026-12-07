@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hoang Ly, Emina Soljanin, "Optimum 1-Step
-   Majority-Logic Decoding of Binary Reed-Muller Codes", arXiv:2508.08736 (v1),
+   Majority-Logic Decoding of Binary Reed-Muller Codes", arXiv:2508.08736 (v3),
    https://arxiv.org/abs/2508.08736. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -53,7 +53,7 @@ majority-logic decoding, the Peterson–Weldon error bound, and the universal `d
 
 ## Source correspondence
 
-- `RM_Decoding_arxiv.tex` (`arXiv:2508.08736v1`, Section 3):
+- `RM_Decoding_arxiv.tex` (`arXiv:2508.08736v3`, Section 3):
   - Definition 1 and Equation (1): `rmSubsetMonomial`, `rmGenMatrix`, `rmEncode`,
     `isGeneratorMatrix_rmGenMatrix`, `finrank_reedMullerCode_eq_sum_choose`,
     `euclideanDual_reedMullerCode_binary`, `hammingMinDist_euclideanDual_reedMullerCode_binary`.

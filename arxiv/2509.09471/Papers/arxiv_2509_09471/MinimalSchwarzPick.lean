@@ -26,7 +26,7 @@ import TauCeti.Analysis.Complex.Conformal.Hyperbolic.Triangle
 
 This file formalizes Section 3 (`\label{sec:minimal}`, up to Lemma `\ref{lem:minimal-growth}`) of
 David Kalaj, *Boundary Schwarz lemmas for holomorphic and conformal minimal disks*,
-`arXiv:2509.09471v1`, proving the Forstnerič–Kalaj distance-decreasing theorem
+`arXiv:2509.09471v4`, proving the Forstnerič–Kalaj distance-decreasing theorem
 (`th:distance-decreasing`) and its Euclidean growth corollary (`lem:minimal-growth`)
 unconditionally under standard Lean axioms.
 

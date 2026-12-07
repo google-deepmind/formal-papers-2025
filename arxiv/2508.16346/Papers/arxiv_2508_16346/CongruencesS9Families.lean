@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. C. Ajeyakashi, H. S. Sumanth Bharadwaj,
    S. Chandankumar, "Extending Recent Congruence Results on $t$-Schur overpartitions",
-   arXiv:2508.16346, https://arxiv.org/abs/2508.16346. Original paper copyright (c) 2025 the
+   arXiv:2508.16346 (v1), https://arxiv.org/abs/2508.16346. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,39 +23,39 @@ Formalization of the six infinite prime-family congruence theorems for $\overlin
 (modulo $3$) and $\overline{S_9^r}(n)$ (modulo $8$, $16$, and $32$), together with their
 intermediate modular $q$-series reductions, from Section 3 of K. C. Ajeyakashi, H. S. Sumanth
 Bharadwaj, and S. Chandankumar, *Extending Recent Congruence Results on $t$-Schur Overpartitions*
-(`arXiv:2508.16346`), under standard Lean axioms.
+(`arXiv:2508.16346v1`), under standard Lean axioms.
 
 ## Main declarations
 
 - `Papers.arxiv_2508_16346.dissect_six_one_schurOverpartitionSeries_nine_zmod3`
-  (`\eqref{44a2}`),
+  (Eq. (3.22)),
 - `Papers.arxiv_2508_16346.schurOverpartitionCount_nine_six_p_family_mod3`
-  (Theorem `mains9`, `\eqref{44a1}`),
+  (Theorem 3.4, Eq. (3.21)),
 - `Papers.arxiv_2508_16346.dissect_six_three_schurOverpartitionSeries_nine_zmod3`
-  (`\eqref{res93p}`),
+  (Eq. (3.35)),
 - `Papers.arxiv_2508_16346.schurOverpartitionCount_nine_six_three_p_family_mod3`
-  (`\eqref{4a1}`),
+  (Eq. (3.34)),
 - `Papers.arxiv_2508_16346.dissect_twentyFour_eleven_schurOverpartitionSeries_nine_zmod32`,
   `Papers.arxiv_2508_16346.dissect_twentyFour_eleven_schurOverpartitionTupleSeries_nine_zmod32`
-  (`\eqref{res9412p}`),
+  (Eq. (3.37)),
 - `Papers.arxiv_2508_16346.schurOverpartitionTupleCount_nine_twentyFour_eleven_p_family_mod32`
-  (`\eqref{44b1}` mod $32$),
+  (Theorem 3.6, Eq. (3.36)),
 - `Papers.arxiv_2508_16346.schurOverpartitionTupleCount_nine_eighteen_three_p_family_mod16`
-  (`\eqref{44b1}` mod $16$, $18p^{2\alpha+2}n + 3(6i+p)p^{2\alpha+1}$),
+  (Theorem 3.7, Eq. (3.38)),
 - `Papers.arxiv_2508_16346.dissect_twelve_five_schurOverpartitionSeries_nine_zmod16`,
   `Papers.arxiv_2508_16346.dissect_twelve_five_schurOverpartitionTupleSeries_nine_zmod16`
-  (`\eqref{res922p}`),
+  (Eq. (3.40)),
 - `Papers.arxiv_2508_16346.schurOverpartitionTupleCount_nine_twelve_five_p_family_mod16`
-  (`\eqref{44b1}` mod $16$, $12p^{2\alpha+2}n + (12i+5p)p^{2\alpha+1}$),
+  (Theorem 3.8, Eq. (3.39)),
 - `Papers.arxiv_2508_16346.schurOverpartitionTupleCount_nine_six_one_p_family_mod8`
-  (`\eqref{4s94b1}`).
+  (Eq. (3.41)).
 
 ## Source correspondence
 
 - `t-_Schur_Overpartions.tex`: Section 3,
-  Theorem `mains9` (`\eqref{44a1}`, `\eqref{44a2}`), `\eqref{4a1}` (`\eqref{res93p}`),
-  the three `\eqref{44b1}` theorems (`\eqref{res9412p}`, `\eqref{res932}`, `\eqref{res922p}`),
-  and `\eqref{4s94b1}` (`\eqref{res921}`).
+  Theorem 3.4 (Eq. (3.21), Eq. (3.22)), Eq. (3.34) (Eq. (3.35)),
+  Theorems 3.6–3.8 (Eqs. (3.36), (3.38), (3.39)) (Eq. (3.37), Eq. (3.16), Eq. (3.40)),
+  and Eq. (3.41) (Eq. (3.13)).
 
 ## Formalization Notes
 

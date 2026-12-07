@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wei Cai, Shuixin Fang, Tao Zhou, "Deep
    random difference method for high-dimensional quasilinear parabolic partial differential
-   equations", arXiv:2506.20308 (v1), https://arxiv.org/abs/2506.20308v1. Original paper copyright
+   equations", arXiv:2506.20308 (v2), https://arxiv.org/abs/2506.20308v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.MeasurableSpace.Prod
 import TauCeti.MeasureTheory.Measure.NNReal
 
 /-!
-# Cole-Hopf Stochastic Verification and Section 4.3 SOCP (`arXiv:2506.20308v1`)
+# Cole-Hopf Stochastic Verification and Section 4.3 SOCP (`arXiv:2506.20308v2`)
 
 This module formalizes the continuous-time Cole-Hopf Itô identity Eq. (173) and stochastic
 verification theorem Eq. (174) of Appendix C, together with the Section 4.3 stochastic

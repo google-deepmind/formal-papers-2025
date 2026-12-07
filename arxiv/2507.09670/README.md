@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2507.09670`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Saak Gabriyelyan and Evgenii Reznichenko, *"Functions on products $X \times Y$ with applications to Ascoli spaces, $k_{\mathbb{R}}$-spaces and $s_{\mathbb{R}}$-spaces"* (`arXiv:2507.09670v1`).
 
 ## Scope & Verification

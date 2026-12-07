@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuchen Ding, Honghu Liu, Zi Wang, "Note on
-   a theorem of Birch--Erdős and m-ary partitions", arXiv:2503.11676v2,
+   a theorem of Birch--Erdős and m-ary partitions", arXiv:2503.11676v3,
    https://arxiv.org/abs/2503.11676. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Order.Filter.AtTopBot.Basic
 # Basic Definitions for Exponential-Type Representations and $m$-ary Partitions
 
 This module sets up the core objects and open conjectures from Ding, Liu, and Wang,
-*Note on a theorem of Birch--Erdős and $m$-ary partitions* (`arXiv:2503.11676v2`):
+*Note on a theorem of Birch--Erdős and $m$-ary partitions* (`arXiv:2503.11676v3`):
 
 * `expPairSet p q`: the set $\{p^\alpha q^\beta : \alpha, \beta \in \mathbb{N}\}$.
 * `expRepSet p q n` and `expRepCount p q n` ($f_{p,q}(n)$): the set and count of representations

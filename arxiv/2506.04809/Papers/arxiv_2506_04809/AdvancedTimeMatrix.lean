@@ -18,16 +18,18 @@ public import Mathlib.Data.Matrix.Basic
 /-!
 # Advanced-Time Propagation Matrices and Scatter-Increment Equivalence
 
-Formalizes the direct retarded-time point-source field (`\eqref{equ:advanced}`), the zero-padded
-matrices $\mathbf{W}, \dot{\mathbf{W}}, \ddot{\mathbf{W}}$ (`\eqref{equ:advanced:matrix}`,
-lines 336–338), scatter-increment operators (`\eqref{equ:advanced:increment}`), exact
+Formalizes the direct retarded-time point-source field (Eq. (3), `Manuscript.tex:268–273`), the
+zero-padded matrices $\mathbf{W}, \dot{\mathbf{W}}, \ddot{\mathbf{W}}$ (Eq. (6),
+`Manuscript.tex:329–338`), scatter-increment operators (Eq. (5), `Manuscript.tex:304–307`), exact
 polynomial reproduction for $q$, $\dot{q}$, $\ddot{q}$ at $(m - K + 1)\Delta t$, and unreversed
 $x = \delta$ reproduction at zero shift $m\Delta t$ (Section 2.1, line 309 vs. Algorithm 4).
 
 ## Formalization notes
 
-None; see `Papers/arxiv_2506_04809/README.md` (`## Formalization Notes`) for discrepancies in
-Section 2.2 and Appendix A.
+Reconciles Section 2.1's unreversed $x = \delta$ convention (`Manuscript.tex:309`) with
+Algorithm 4's reversed $x = 1 - \delta$ weights (`Manuscript.tex:1055–1056`) and uses the
+matrix dimension $N_W \times n_s$ for $\mathbf{W}\boldsymbol{\sigma}_i$ (`Manuscript.tex:333`);
+see `README.md` (`## Formalization Notes`).
 -/
 
 public section
@@ -42,7 +44,7 @@ namespace Papers.arxiv_2506_04809
 /-! ### Direct point-source field and advanced-time propagation matrices -/
 
 /-- Direct retarded-time superposition $p(\mathbf{x}, t) = \sum_k q_k(t - R_k/c)/(4\pi R_k)$
-where $R_k = \|\mathbf{x} - \mathbf{y}_k\|$ (`\eqref{equ:advanced}`). -/
+where $R_k = \|\mathbf{x} - \mathbf{y}_k\|$ (Eq. (3), `Manuscript.tex:268–273`). -/
 @[expose] def directPointSourceField {ns : ℕ} (q : Fin ns → ℝ → ℝ) (y : Fin ns → Vec3)
     (x : Vec3) (c t : ℝ) : ℝ :=
   ∑ k : Fin ns, q k (t - ‖x - y k‖ / c) / (4 * Real.pi * ‖x - y k‖)
@@ -52,7 +54,7 @@ theorem directPointSourceField_def {ns : ℕ} (q : Fin ns → ℝ → ℝ) (y : 
       ∑ k : Fin ns, q k (t - ‖x - y k‖ / c) / (4 * Real.pi * ‖x - y k‖) := rfl
 
 /-- Zero-padded advanced-time matrix $\mathbf{W}$ encoding $w_k / (4\pi R_s)$ with reversed
-weights at $x = 1 - \delta_s$ (`\eqref{equ:advanced:matrix}`). -/
+weights at $x = 1 - \delta_s$ (Eq. (6), `Manuscript.tex:329–332`). -/
 @[expose] def advancedTimeMatrix {ns nRows : ℕ} (K : ℕ) (dt c : ℝ) (R : Fin ns → ℝ)
     (nShift : Fin ns → ℕ) : Matrix (Fin nRows) (Fin ns) ℝ :=
   Matrix.of fun r s ↦ if nShift s ≤ r.1 then if h2 : r.1 - nShift s ≤ K then

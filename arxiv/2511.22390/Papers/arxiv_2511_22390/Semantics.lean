@@ -78,7 +78,7 @@ particular for all formulas in the negative fragment $\mathcal{L}^\Box_-$
 (`valid_sml_MK_of_isNegFormula`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_22390
 
@@ -93,7 +93,7 @@ structure KripkeModel (P : Type u) (A : Type u) : Type (u + 1) where
   /-- The domain of states is nonempty. -/
   nonempty : Nonempty State
   /-- The accessibility relation $R_a \subseteq S \times S$ for each agent $a \in A$. -/
-  rel : A → State → State → Prop
+  rel : A → State → Set State
   /-- The valuation $V : S \to \mathcal{P}(P)$ giving the true atoms at each state. -/
   val : State → Set P
 
@@ -102,35 +102,36 @@ namespace KripkeModel
 /-- The mutual factual ignorance (origin) model $M^\circ = (\mathcal{P}(P), R^\circ, V^\circ)$,
 whose states are all subsets of $P$, with universal accessibility $R^\circ_a = S^\circ \times
 S^\circ$ for every agent $a \in A$, and identity valuation $V^\circ(s) = s$. -/
-def originModel (P A : Type u) : KripkeModel P A where
+@[expose] def originModel (P A : Type u) : KripkeModel P A where
   State := Set P
   nonempty := ⟨∅⟩
-  rel := @fun (_ : A) _ _ ↦ True
+  rel _ _ := Set.univ
   val s := s
 
 theorem originModel_def (P A : Type u) :
-    originModel P A = ⟨Set P, ⟨∅⟩, fun (_ : A) _ _ ↦ True, fun s ↦ s⟩ := rfl
+    originModel P A = ⟨Set P, ⟨∅⟩, fun (_ : A) (_ : Set P) ↦ Set.univ, fun s ↦ s⟩ := rfl
 
 @[simp, grind =]
 theorem originModel_state (P A : Type u) : (originModel P A).State = Set P := rfl
 
 @[simp, grind =]
 theorem originModel_rel (P A : Type u) (a : A) (s t : Set P) :
-    (originModel P A).rel a s t ↔ True := Iff.rfl
+    t ∈ (originModel P A).rel a s ↔ True :=
+  ⟨fun _ ↦ trivial, fun _ ↦ Set.mem_univ t⟩
 
 @[simp, grind =]
 theorem originModel_val (P A : Type u) (s : Set P) : (originModel P A).val s = s := rfl
 
 /-- The isolated one-state model with valuation `v` and empty accessibility relations for all
 agents, serving as a maximal refinement of any pointed model with valuation `v`. -/
-def isolatedModel {P A : Type u} (v : Set P) : KripkeModel P A where
+@[expose] def isolatedModel {P A : Type u} (v : Set P) : KripkeModel P A where
   State := PUnit
   nonempty := ⟨PUnit.unit⟩
-  rel _ _ _ := False
+  rel _ _ := ∅
   val _ := v
 
 theorem isolatedModel_def {P A : Type u} (v : Set P) :
-    (isolatedModel v : KripkeModel P A) = ⟨PUnit, ⟨PUnit.unit⟩, fun _ _ _ ↦ False, fun _ ↦ v⟩ :=
+    (isolatedModel v : KripkeModel P A) = ⟨PUnit, ⟨PUnit.unit⟩, fun _ _ ↦ ∅, fun _ ↦ v⟩ :=
   rfl
 
 @[simp, grind =]
@@ -139,7 +140,8 @@ theorem isolatedModel_state {P A : Type u} (v : Set P) :
 
 @[simp, grind =]
 theorem isolatedModel_rel {P A : Type u} (v : Set P) (a : A) (s t : PUnit) :
-    (isolatedModel v : KripkeModel P A).rel a s t ↔ False := Iff.rfl
+    t ∈ (isolatedModel v : KripkeModel P A).rel a s ↔ False :=
+  ⟨fun h ↦ h, False.elim⟩
 
 @[simp, grind =]
 theorem isolatedModel_val {P A : Type u} (v : Set P) (s : PUnit) :
@@ -154,32 +156,34 @@ variable {P A : Type u}
 /-- A nonempty relation $Z \subseteq S \times S'$ is a simulation from $M$ to $M'$ if it satisfies
 **atoms** ($V(s) = V'(s')$) and **forth** (every $a$-transition from $s$ is matched by an
 $a$-transition from $s'$). -/
-def IsSimulation (M M' : KripkeModel P A) (Z : M.State → M'.State → Prop) : Prop :=
+@[expose] def IsSimulation (M M' : KripkeModel P A) (Z : M.State → M'.State → Prop) : Prop :=
   (∃ s s', Z s s') ∧
-    ∀ s s', Z s s' → M.val s = M'.val s' ∧ ∀ a t, M.rel a s t → ∃ t', M'.rel a s' t' ∧ Z t t'
+    ∀ s s', Z s s' →
+      M.val s = M'.val s' ∧ ∀ a t, t ∈ M.rel a s → ∃ t', t' ∈ M'.rel a s' ∧ Z t t'
 
 theorem isSimulation_def (M M' : KripkeModel P A) (Z : M.State → M'.State → Prop) :
     IsSimulation M M' Z =
       ((∃ s s', Z s s') ∧
         ∀ s s', Z s s' →
-          M.val s = M'.val s' ∧ ∀ a t, M.rel a s t → ∃ t', M'.rel a s' t' ∧ Z t t') := rfl
+          M.val s = M'.val s' ∧ ∀ a t, t ∈ M.rel a s → ∃ t', t' ∈ M'.rel a s' ∧ Z t t') := rfl
 
 /-- A nonempty relation $Z \subseteq S \times S'$ is a refinement from $M$ to $M'$ if it satisfies
 **atoms** ($V(s) = V'(s')$) and **back** (every $a$-transition from $s'$ is matched by an
 $a$-transition from $s$). -/
-def IsRefinement (M M' : KripkeModel P A) (Z : M.State → M'.State → Prop) : Prop :=
+@[expose] def IsRefinement (M M' : KripkeModel P A) (Z : M.State → M'.State → Prop) : Prop :=
   (∃ s s', Z s s') ∧
-    ∀ s s', Z s s' → M.val s = M'.val s' ∧ ∀ a t', M'.rel a s' t' → ∃ t, M.rel a s t ∧ Z t t'
+    ∀ s s', Z s s' →
+      M.val s = M'.val s' ∧ ∀ a t', t' ∈ M'.rel a s' → ∃ t, t ∈ M.rel a s ∧ Z t t'
 
 theorem isRefinement_def (M M' : KripkeModel P A) (Z : M.State → M'.State → Prop) :
     IsRefinement M M' Z =
       ((∃ s s', Z s s') ∧
         ∀ s s', Z s s' →
-          M.val s = M'.val s' ∧ ∀ a t', M'.rel a s' t' → ∃ t, M.rel a s t ∧ Z t t') := rfl
+          M.val s = M'.val s' ∧ ∀ a t', t' ∈ M'.rel a s' → ∃ t, t ∈ M.rel a s ∧ Z t t') := rfl
 
 /-- A relation $Z \subseteq S \times S'$ is a bisimulation between $M$ and $M'$ if it is both a
 simulation and a refinement. -/
-def IsBisimulation (M M' : KripkeModel P A) (Z : M.State → M'.State → Prop) : Prop :=
+@[expose] def IsBisimulation (M M' : KripkeModel P A) (Z : M.State → M'.State → Prop) : Prop :=
   IsSimulation M M' Z ∧ IsRefinement M M' Z
 
 theorem isBisimulation_def (M M' : KripkeModel P A) (Z : M.State → M'.State → Prop) :
@@ -187,7 +191,8 @@ theorem isBisimulation_def (M M' : KripkeModel P A) (Z : M.State → M'.State �
 
 /-- Pointed simulation relation $M_s \rightrightarrows M'_{s'}$: there is a simulation between $M$
 and $M'$ linking $s$ to $s'$. -/
-def Simulates (M : KripkeModel P A) (s : M.State) (M' : KripkeModel P A) (s' : M'.State) : Prop :=
+@[expose] def Simulates (M : KripkeModel P A) (s : M.State) (M' : KripkeModel P A) (s' : M'.State) :
+    Prop :=
   ∃ Z, IsSimulation M M' Z ∧ Z s s'
 
 theorem simulates_def (M : KripkeModel P A) (s : M.State) (M' : KripkeModel P A) (s' : M'.State) :
@@ -195,7 +200,8 @@ theorem simulates_def (M : KripkeModel P A) (s : M.State) (M' : KripkeModel P A)
 
 /-- Pointed refinement relation $M_s \leftleftarrows M'_{s'}$: there is a refinement between $M$
 and $M'$ linking $s$ to $s'$. -/
-def Refines (M : KripkeModel P A) (s : M.State) (M' : KripkeModel P A) (s' : M'.State) : Prop :=
+@[expose] def Refines (M : KripkeModel P A) (s : M.State) (M' : KripkeModel P A) (s' : M'.State) :
+    Prop :=
   ∃ Z, IsRefinement M M' Z ∧ Z s s'
 
 theorem refines_def (M : KripkeModel P A) (s : M.State) (M' : KripkeModel P A) (s' : M'.State) :
@@ -203,7 +209,8 @@ theorem refines_def (M : KripkeModel P A) (s : M.State) (M' : KripkeModel P A) (
 
 /-- Pointed bisimilarity $M_s \leftrightarrows M'_{s'}$: there is a bisimulation between $M$ and
 $M'$ linking $s$ to $s'$. -/
-def Bisimilar (M : KripkeModel P A) (s : M.State) (M' : KripkeModel P A) (s' : M'.State) : Prop :=
+@[expose] def Bisimilar (M : KripkeModel P A) (s : M.State) (M' : KripkeModel P A) (s' : M'.State) :
+    Prop :=
   ∃ Z, IsBisimulation M M' Z ∧ Z s s'
 
 theorem bisimilar_def (M : KripkeModel P A) (s : M.State) (M' : KripkeModel P A) (s' : M'.State) :
@@ -407,11 +414,11 @@ section Semantics
 variable {P A : Type u}
 
 /-- Tarskian satisfaction relation $M_s \models \varphi$ for the full language $\mathcal{L}$. -/
-def Satisfies : (M : KripkeModel P A) → M.State → Formula P A → Prop
+@[expose] def Satisfies : (M : KripkeModel P A) → M.State → Formula P A → Prop
   | M, s, .atom p => p ∈ M.val s
   | M, s, .neg φ => ¬ Satisfies M s φ
   | M, s, .and φ ψ => Satisfies M s φ ∧ Satisfies M s ψ
-  | M, s, .box a φ => ∀ t, M.rel a s t → Satisfies M t φ
+  | M, s, .box a φ => ∀ t, t ∈ M.rel a s → Satisfies M t φ
   | M, s, .rmlBox φ => ∀ (M' : KripkeModel P A) (s' : M'.State), Refines M s M' s' →
       Satisfies M' s' φ
   | M, s, .smlBox φ => ∀ (M' : KripkeModel P A) (s' : M'.State), Simulates M s M' s' →
@@ -423,23 +430,24 @@ theorem satisfies_def (M : KripkeModel P A) (s : M.State) (φ : Formula P A) :
       | .atom p => p ∈ M.val s
       | .neg ψ => ¬ Satisfies M s ψ
       | .and ψ χ => Satisfies M s ψ ∧ Satisfies M s χ
-      | .box a ψ => ∀ t, M.rel a s t → Satisfies M t ψ
+      | .box a ψ => ∀ t, t ∈ M.rel a s → Satisfies M t ψ
       | .rmlBox ψ => ∀ (M' : KripkeModel P A) (s' : M'.State), Refines M s M' s' →
           Satisfies M' s' ψ
       | .smlBox ψ => ∀ (M' : KripkeModel P A) (s' : M'.State), Simulates M s M' s' →
           Satisfies M' s' ψ
       | .originBox ψ => Satisfies (KripkeModel.originModel P A) (M.val s) ψ := by
+  let _ := M.val
   cases φ <;> rfl
 
 /-- Semantic validity $\models \varphi$: $\varphi$ holds at every state of every Kripke model. -/
-def Valid (φ : Formula P A) : Prop :=
+@[expose] def Valid (φ : Formula P A) : Prop :=
   ∀ (M : KripkeModel P A) (s : M.State), Satisfies M s φ
 
 theorem valid_def (φ : Formula P A) :
     Valid φ = (∀ (M : KripkeModel P A) (s : M.State), Satisfies M s φ) := rfl
 
 /-- Semantic satisfiability: $\varphi$ holds at some state of some Kripke model. -/
-def Satisfiable (φ : Formula P A) : Prop :=
+@[expose] def Satisfiable (φ : Formula P A) : Prop :=
   ∃ (M : KripkeModel P A) (s : M.State), Satisfies M s φ
 
 theorem satisfiable_def (φ : Formula P A) :
@@ -447,52 +455,52 @@ theorem satisfiable_def (φ : Formula P A) :
 
 @[simp, grind =]
 theorem satisfies_atom (M : KripkeModel P A) (s : M.State) (p : P) :
-    Satisfies M s (.atom p) ↔ p ∈ M.val s := Iff.rfl
+    Satisfies M s (.atom p) ↔ p ∈ M.val s := by rfl
 
 @[simp, grind =]
 theorem satisfies_neg (M : KripkeModel P A) (s : M.State) (φ : Formula P A) :
-    Satisfies M s φ.neg ↔ ¬ Satisfies M s φ := Iff.rfl
+    Satisfies M s φ.neg ↔ ¬ Satisfies M s φ := by rfl
 
 @[simp, grind =]
 theorem satisfies_and (M : KripkeModel P A) (s : M.State) (φ ψ : Formula P A) :
-    Satisfies M s (φ.and ψ) ↔ Satisfies M s φ ∧ Satisfies M s ψ := Iff.rfl
+    Satisfies M s (φ.and ψ) ↔ Satisfies M s φ ∧ Satisfies M s ψ := by rfl
 
 @[simp, grind =]
 theorem satisfies_box (M : KripkeModel P A) (s : M.State) (a : A) (φ : Formula P A) :
-    Satisfies M s (.box a φ) ↔ ∀ t, M.rel a s t → Satisfies M t φ := Iff.rfl
+    Satisfies M s (.box a φ) ↔ ∀ t, t ∈ M.rel a s → Satisfies M t φ := by rfl
 
 @[simp, grind =]
 theorem satisfies_rmlBox (M : KripkeModel P A) (s : M.State) (φ : Formula P A) :
     Satisfies M s φ.rmlBox ↔
-      ∀ (M' : KripkeModel P A) (s' : M'.State), Refines M s M' s' → Satisfies M' s' φ := Iff.rfl
+      ∀ (M' : KripkeModel P A) (s' : M'.State), Refines M s M' s' → Satisfies M' s' φ := by rfl
 
 @[simp, grind =]
 theorem satisfies_smlBox (M : KripkeModel P A) (s : M.State) (φ : Formula P A) :
     Satisfies M s φ.smlBox ↔
-      ∀ (M' : KripkeModel P A) (s' : M'.State), Simulates M s M' s' → Satisfies M' s' φ := Iff.rfl
+      ∀ (M' : KripkeModel P A) (s' : M'.State), Simulates M s M' s' → Satisfies M' s' φ := by rfl
 
 @[simp, grind =]
 theorem satisfies_originBox (M : KripkeModel P A) (s : M.State) (φ : Formula P A) :
-    Satisfies M s φ.originBox ↔ Satisfies (KripkeModel.originModel P A) (M.val s) φ := Iff.rfl
+    Satisfies M s φ.originBox ↔ Satisfies (KripkeModel.originModel P A) (M.val s) φ := by rfl
 
 @[simp, grind =]
 theorem satisfies_or (M : KripkeModel P A) (s : M.State) (φ ψ : Formula P A) :
     Satisfies M s (φ.or ψ) ↔ Satisfies M s φ ∨ Satisfies M s ψ := by
   classical
-  simp only [Formula.or_def, satisfies_neg, satisfies_and]
+  simp only [Formula.or_def, satisfies_neg M s, satisfies_and M s]
   tauto
 
 @[simp, grind =]
 theorem satisfies_imp (M : KripkeModel P A) (s : M.State) (φ ψ : Formula P A) :
     Satisfies M s (φ.imp ψ) ↔ (Satisfies M s φ → Satisfies M s ψ) := by
   classical
-  simp only [Formula.imp_def, satisfies_or, satisfies_neg]
+  simp only [Formula.imp_def, satisfies_or M s, satisfies_neg M s]
   tauto
 
 @[simp, grind =]
 theorem satisfies_iff (M : KripkeModel P A) (s : M.State) (φ ψ : Formula P A) :
     Satisfies M s (φ.iff ψ) ↔ (Satisfies M s φ ↔ Satisfies M s ψ) := by
-  simp only [Formula.iff_def, satisfies_and, satisfies_imp]
+  simp only [Formula.iff_def, satisfies_and M s, satisfies_imp M s]
   tauto
 
 @[simp, grind =]
@@ -505,67 +513,80 @@ theorem satisfies_topOf (M : KripkeModel P A) (s : M.State) (p : P) :
 @[simp, grind =]
 theorem satisfies_botOf (M : KripkeModel P A) (s : M.State) (p : P) :
     Satisfies M s (.botOf p) ↔ False := by
-  simp [Formula.botOf_def]
+  simp [Formula.botOf_def, satisfies_neg M s]
 
 @[simp, grind =]
 theorem satisfies_top [Nonempty P] (M : KripkeModel P A) (s : M.State) :
     Satisfies M s Formula.top ↔ True := by
-  simp [Formula.top_def]
+  simp [Formula.top_def, satisfies_topOf M s]
 
 @[simp, grind =]
 theorem satisfies_bot [Nonempty P] (M : KripkeModel P A) (s : M.State) :
     Satisfies M s Formula.bot ↔ False := by
-  simp [Formula.bot_def]
+  simp [Formula.bot_def, satisfies_botOf M s]
 
 @[simp, grind =]
 theorem satisfies_dia (M : KripkeModel P A) (s : M.State) (a : A) (φ : Formula P A) :
-    Satisfies M s (.dia a φ) ↔ ∃ t, M.rel a s t ∧ Satisfies M t φ := by
+    Satisfies M s (.dia a φ) ↔ ∃ t, t ∈ M.rel a s ∧ Satisfies M t φ := by
   classical
-  simp only [Formula.dia_def, satisfies_neg, satisfies_box]
+  simp only [Formula.dia_def, satisfies_neg M s, satisfies_box M s]
   push Not
-  rfl
+  constructor
+  · rintro ⟨t, ht, hneg⟩
+    exact ⟨t, ht, not_not.mp ((not_congr (satisfies_neg M t φ)).mp hneg)⟩
+  · rintro ⟨t, ht, hsat⟩
+    exact ⟨t, ht, (not_congr (satisfies_neg M t φ)).mpr (not_not.mpr hsat)⟩
 
 @[simp, grind =]
 theorem satisfies_rmlDia (M : KripkeModel P A) (s : M.State) (φ : Formula P A) :
     Satisfies M s φ.rmlDia ↔
       ∃ (M' : KripkeModel P A) (s' : M'.State), Refines M s M' s' ∧ Satisfies M' s' φ := by
   classical
-  simp only [Formula.rmlDia_def, satisfies_neg, satisfies_rmlBox]
+  simp only [Formula.rmlDia_def, satisfies_neg M s, satisfies_rmlBox M s]
   push Not
-  rfl
+  constructor
+  · rintro ⟨M', s', href, hneg⟩
+    exact ⟨M', s', href, not_not.mp ((not_congr (satisfies_neg M' s' φ)).mp hneg)⟩
+  · rintro ⟨M', s', href, hsat⟩
+    exact ⟨M', s', href, (not_congr (satisfies_neg M' s' φ)).mpr (not_not.mpr hsat)⟩
 
 @[simp, grind =]
 theorem satisfies_smlDia (M : KripkeModel P A) (s : M.State) (φ : Formula P A) :
     Satisfies M s φ.smlDia ↔
       ∃ (M' : KripkeModel P A) (s' : M'.State), Simulates M s M' s' ∧ Satisfies M' s' φ := by
   classical
-  simp only [Formula.smlDia_def, satisfies_neg, satisfies_smlBox]
+  simp only [Formula.smlDia_def, satisfies_neg M s, satisfies_smlBox M s]
   push Not
-  rfl
+  constructor
+  · rintro ⟨M', s', hsim, hneg⟩
+    exact ⟨M', s', hsim, not_not.mp ((not_congr (satisfies_neg M' s' φ)).mp hneg)⟩
+  · rintro ⟨M', s', hsim, hsat⟩
+    exact ⟨M', s', hsim, (not_congr (satisfies_neg M' s' φ)).mpr (not_not.mpr hsat)⟩
 
 @[simp, grind =]
 theorem satisfies_conjList [Nonempty P] (M : KripkeModel P A) (s : M.State)
     (l : List (Formula P A)) :
     Satisfies M s (.conjList l) ↔ ∀ φ ∈ l, Satisfies M s φ := by
   induction l with
-  | nil => simp
-  | cons φ rest ih => simp [ih]
+  | nil => simp [satisfies_top M s]
+  | cons φ rest ih => simp [satisfies_and M s, ih]
 
 @[simp, grind =]
 theorem satisfies_disjList [Nonempty P] (M : KripkeModel P A) (s : M.State)
     (l : List (Formula P A)) :
     Satisfies M s (.disjList l) ↔ ∃ φ ∈ l, Satisfies M s φ := by
   induction l with
-  | nil => simp
-  | cons φ rest ih => simp [ih]
+  | nil => simp [satisfies_bot M s]
+  | cons φ rest ih => simp [satisfies_or M s, ih]
 
 @[simp, grind =]
 theorem satisfies_cover [Nonempty P] (M : KripkeModel P A) (s : M.State) (a : A)
     (Φ : List (Formula P A)) :
     Satisfies M s (.cover a Φ) ↔
-      (∀ φ ∈ Φ, ∃ t, M.rel a s t ∧ Satisfies M t φ) ∧
-        ∀ t, M.rel a s t → ∃ φ ∈ Φ, Satisfies M t φ := by
-  simp [Formula.cover_def]
+      (∀ φ ∈ Φ, ∃ t, t ∈ M.rel a s ∧ Satisfies M t φ) ∧
+        ∀ t, t ∈ M.rel a s → ∃ φ ∈ Φ, Satisfies M t φ := by
+  simp [Formula.cover_def, satisfies_and M s, satisfies_conjList M s,
+    satisfies_box M s, satisfies_dia M s]
 
 /-- Satisfaction of a propositional formula depends only on the atomic valuation at the state. -/
 theorem satisfies_isPropFormula_iff_of_val_eq {M M' : KripkeModel P A}
@@ -790,11 +811,11 @@ along agent `a`, while keeping all existing transitions intact. -/
 private def addDeadEndModel (M : KripkeModel P A) (a : A) : KripkeModel P A where
   State := Option M.State
   nonempty := ⟨none⟩
-  rel b x y :=
+  rel b x := { y |
     match x, y with
-    | some s, some t => M.rel b s t
+    | some s, some t => t ∈ M.rel b s
     | some _, none => b = a
-    | none, _ => False
+    | none, _ => False }
   val x :=
     match x with
     | some s => M.val s
@@ -810,7 +831,7 @@ private theorem simulates_addDeadEndModel (M : KripkeModel P A) (s : M.State) (a
 private def reflexiveClosureModel (M : KripkeModel P A) : KripkeModel P A where
   State := M.State
   nonempty := M.nonempty
-  rel b x y := M.rel b x y ∨ x = y
+  rel b x := { y | y ∈ M.rel b x ∨ x = y }
   val := M.val
 
 private theorem simulates_reflexiveClosureModel (M : KripkeModel P A) (s : M.State) :
@@ -833,7 +854,7 @@ theorem not_satisfies_sml_MK_box_dia_top [Nonempty P] (a : A) (M : KripkeModel P
   intro h
   have hant : ∀ (M₁ : KripkeModel P A) (s₁ : M₁.State), Simulates M s M₁ s₁ →
       ∃ (M₂ : KripkeModel P A) (s₂ : M₂.State), Simulates M₁ s₁ M₂ s₂ ∧
-        ∀ t, M₂.rel a s₂ t → ∃ u, M₂.rel a t u := by
+        ∀ t, t ∈ M₂.rel a s₂ → ∃ u, u ∈ M₂.rel a t := by
     intro M₁ s₁ _
     refine ⟨reflexiveClosureModel M₁, s₁, simulates_reflexiveClosureModel M₁ s₁, ?_⟩
     intro t _
@@ -940,22 +961,22 @@ section TwoAgentExample
 /-- The five-state, two-agent epistemic example model from Section 2, where agents `false` ($a$)
 and `true` ($b$) both know the single atom `PUnit.unit` ($p$) at the middle state `(2 : Fin 5)`
 but are mutually uncertain whether the other knows $p$. -/
-def KripkeModel.twoAgentExampleModel : KripkeModel PUnit.{1} Bool where
+@[expose] def KripkeModel.twoAgentExampleModel : KripkeModel PUnit.{1} Bool where
   State := Fin 5
   nonempty := ⟨2⟩
-  rel a x y :=
+  rel a x := { y |
     x = y ∨
       match a with
       | false => (x = 0 ∧ y = 1) ∨ (x = 1 ∧ y = 0) ∨ (x = 2 ∧ y = 3) ∨ (x = 3 ∧ y = 2)
-      | true => (x = 1 ∧ y = 2) ∨ (x = 2 ∧ y = 1) ∨ (x = 3 ∧ y = 4) ∨ (x = 4 ∧ y = 3)
+      | true => (x = 1 ∧ y = 2) ∨ (x = 2 ∧ y = 1) ∨ (x = 3 ∧ y = 4) ∨ (x = 4 ∧ y = 3) }
   val x := if x = 0 ∨ x = 4 then ∅ else {PUnit.unit}
 
 theorem KripkeModel.twoAgentExampleModel_def :
     KripkeModel.twoAgentExampleModel =
       ⟨Fin 5, ⟨2⟩,
-        fun a x y ↦ x = y ∨ match a with
+        fun a x ↦ { y | x = y ∨ match a with
           | false => (x = 0 ∧ y = 1) ∨ (x = 1 ∧ y = 0) ∨ (x = 2 ∧ y = 3) ∨ (x = 3 ∧ y = 2)
-          | true => (x = 1 ∧ y = 2) ∨ (x = 2 ∧ y = 1) ∨ (x = 3 ∧ y = 4) ∨ (x = 4 ∧ y = 3),
+          | true => (x = 1 ∧ y = 2) ∨ (x = 2 ∧ y = 1) ∨ (x = 3 ∧ y = 4) ∨ (x = 4 ∧ y = 3) },
         fun x ↦ if x = 0 ∨ x = 4 then ∅ else {PUnit.unit}⟩ := rfl
 
 @[simp, grind =]

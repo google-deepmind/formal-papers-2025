@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marzia Mazzotta, Paola Stefanelli,
    Magdalena Wiertel, "Quasi racks, quasi bijective and quasi non-degenerate set-theoretic
-   solutions of the Yang-Baxter equation", arXiv:2512.04215 (v1),
+   solutions of the Yang-Baxter equation", arXiv:2512.04215 (v2),
    https://arxiv.org/abs/2512.04215, DOI: https://doi.org/10.1142/s0219498827501982. Original
    paper copyright (c) 2026 Marzia Mazzotta, Paola Stefanelli, Magdalena Wiertel, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -18,7 +18,7 @@ public import Papers.arxiv_2512_04215.QuasiRackDerived
 
 This module formalizes Section 2, Part 2b (lines 1125–1348) of Mazzotta, Stefanelli, and Wiertel,
 *Quasi racks, quasi bijective and quasi non-degenerate set-theoretic solutions of the Yang--Baxter
-equation* (`arXiv:2512.04215v1`).
+equation* (`arXiv:2512.04215v2`).
 
 ## Main declarations
 
@@ -47,13 +47,13 @@ equation* (`arXiv:2512.04215v1`).
 
 ## Source correspondence
 
-- `arXiv:2512.04215v1`, Section 2 (lines 1125–1348):
-  - Theorem 2.22 (`\label{teo_quasibij}`, lines 1126–1196): `QuasiRack.derivedMapInv`,
+- `arXiv:2512.04215v2`, Section 2 (lines 1125–1348):
+  - Theorem 2.22 (lines 1126–1196): `QuasiRack.derivedMapInv`,
     `QuasiRack.isRelInv_derivedMap_of_condTripleStar`,
     `QuasiRack.isYBESolution_derivedMapInv_of_condTripleStar`,
     `QuasiRack.isQuasiNondegenerate_derivedMapInv_of_condTripleStar`,
     `QuasiRack.isQuasiBijective_derivedMap_of_condTripleStar`.
-  - Lemma 2.23 (`\label{lemma_solu_meno}`, lines 1202–1210):
+  - Lemma 2.23 (lines 1202–1210):
     `QuasiRack.leftMulInv_comp_leftMulInv`, `RightInvQuasiRack`,
     `RightInvQuasiRack.instRightQuasiRack`.
   - Remark 2.24 (lines 1212–1217): `QuasiRack.derivedMapInv_eq_rightDerivedMap`.
@@ -67,11 +67,11 @@ equation* (`arXiv:2512.04215v1`).
     `exists_quasiBijective_derivedMap_not_condTripleStar`,
     `CliffordCoreQuasiQuandle.isQuasiBijective_and_quasiNondegenerate_derivedMap`.
   - Question 2.27 (lines 1313–1315): `QuasiNondegenerateImpliesQuasiBijective`.
-  - Table 1 (`\label{table: enumeration}`, lines 1328–1340, $n = 2$ row): `table1_size2_counts`.
+  - Table 1 (lines 1328–1340, $n = 2$ row): `table1_size2_counts`.
 
 ## Formalization Notes
 
-In the proof of Theorem 2.22 (`\label{teo_quasibij}`, line 1194), the source appeals to Remark
+In the proof of Theorem 2.22 (line 1194), the source appeals to Remark
 2.2 to conclude that $r_\triangleright^-$ satisfies the YBE. Because Remark 2.2 is false
 in general (see `Papers/arxiv_2512_04215/QuasiRackExamples.lean` and
 `README.md#formalization-notes`), we verify `IsYBESolution (derivedMapInv X)` directly via the
@@ -1249,7 +1249,7 @@ def size2Counts : Nat × Nat × Nat × Nat × Nat × Nat :=
   (countCanon isRackCode, countCanon isQuasiRackCode, countCanon isDerivedSolCode,
     countCanon isCondStarCode, countCanon isCondDoubleStarCode, countCanon isCondTripleStarCode)
 
-/-- Table 1 (`\label{table: enumeration}`, $n = 2$ row): up to isomorphism on a 2-element set,
+/-- Table 1 (lines 1328–1340, $n = 2$ row): up to isomorphism on a 2-element set,
 there are $r(2) = 2$ racks, $qr(2) = 5$ quasi racks, $ds(2) = 4$ quasi racks whose derived map is a
 YBE solution, $qr^{(*)}(2) = 4$ satisfying ($\ast$), $qr^{(**)}(2) = 4$ satisfying ($\ast\ast$),
 and $qr^{(***)}(2) = 3$ satisfying ($\ast\ast\ast$). -/

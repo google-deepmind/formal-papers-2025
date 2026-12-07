@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiaqi Wang, Rong Ma, "On a kind of
-   generalized multi-harmonic sums", arXiv:2511.23308v1, https://arxiv.org/abs/2511.23308.
+   generalized multi-harmonic sums", arXiv:2511.23308v2, https://arxiv.org/abs/2511.23308.
    Copyright (c) 2025 Jiaqi Wang, Rong Ma, licensed under Creative Commons Attribution 4.0
    International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 Prime-power lifting infrastructure in `ZMod (p ^ α)` (block splitting, first-order Taylor
 inverses, and reflection cancellation), the prime-power congruence for $S(m, n p^\alpha; p)$
 (`sSum_pow_modEq_bernoulli`), and boundary counterexamples at $p = 3, \alpha = 2$ from Jiaqi Wang
-and Rong Ma, *On a kind of generalized multiharmonic sums* (`arXiv:2511.23308v1`), proved under
+and Rong Ma, *On a kind of generalized multiharmonic sums* (`arXiv:2511.23308v2`), proved under
 standard Lean axioms.
 
 ## Main declarations

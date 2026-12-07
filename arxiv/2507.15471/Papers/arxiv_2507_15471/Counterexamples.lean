@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chetkar Jha, Mingyao Li, Ian Barnett,
    "Multiple Hypothesis Testing To Estimate The Number Of Communities in Stochastic Block
-   Models", arXiv:2507.15471 (v1), https://arxiv.org/abs/2507.15471. Original paper copyright
+   Models", arXiv:2507.15471 (v2), https://arxiv.org/abs/2507.15471. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ Theorem `\label{asm.power}` and Corollary `\label{hatk}`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2507.15471v1`):
+* `main.tex` (`arXiv:2507.15471v2`):
   Section 2, Assumption `\label{A1}`, Theorem `\label{asm.power}`
   (`main.tex:380-386`), and Corollary `\label{hatk}` (`main.tex:432-437`).
 -/

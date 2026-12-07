@@ -1,5 +1,7 @@
 # `arxiv-2505.02790`: *A note on the diameter of small sub-Riemannian balls*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Marco Di Marco, Gianluca Somma, and Davide Vittone, *A note on the diameter of small sub-Riemannian balls* (`arXiv:2505.02790`, *Anal. Geom. Metr. Spaces* 14 (2026), no. 1, Paper No. 20250037). All declarations are proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, inside `namespace Papers.arxiv_2505_02790`.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Marco Di Marco, Gianluca Somma, and Davide Vittone, *A n
 - **Title**: *A note on the diameter of small sub-Riemannian balls*
 - **Author(s)**: Marco Di Marco, Gianluca Somma, Davide Vittone
 - **Copyright**: Copyright © 2026 Marco Di Marco, Gianluca Somma, Davide Vittone (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.02790 (`arXiv:2505.02790`); DOI: https://doi.org/10.1515/agms-2025-0037; Anal. Geom. Metr. Spaces 14 (2026), no. 1, Paper No. 20250037, 8 pp (Rank #140)
+- **Source**: https://arxiv.org/abs/2505.02790 (`arXiv:2505.02790v2`); DOI: https://doi.org/10.1515/agms-2025-0037; Anal. Geom. Metr. Spaces 14 (2026), no. 1, Paper No. 20250037, 8 pp (Rank #140)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

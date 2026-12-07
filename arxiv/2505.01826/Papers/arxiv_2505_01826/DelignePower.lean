@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Noah Lanier, "Anomalous Actions of Groups on Tensor Categories", arXiv:2505.01826v1 (2025),
+Noah Lanier, "Anomalous Actions of Groups on Tensor Categories", arXiv:2505.01826v2 (2025),
 https://arxiv.org/abs/2505.01826. Original paper copyright (c) 2025 Noah Lanier, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -43,7 +43,7 @@ Formalizes the categorical Deligne tensor power $\mathcal{C}^{\boxtimes n}$, the
 permutation action of $S_n = \mathrm{Equiv.Perm}(\mathrm{Fin}\,n)$, diagonal lifts of monoidal
 automorphisms of the identity functor, and the universal grading character extension bridge used
 for Example 4.2 and the Section 4.2 generalization of Noah Lanier, "Anomalous Actions of Groups
-on Tensor Categories" (`arXiv:2505.01826v1`).
+on Tensor Categories" (`arXiv:2505.01826v2`).
 
 ## Main declarations
 
@@ -64,7 +64,7 @@ on Tensor Categories" (`arXiv:2505.01826v1`).
 ## Source correspondence
 
 * `Anomalous_Actions_of_Groups_on_Tensor_Categories.tex`
-  (`arXiv:2505.01826v1`): Section 4.2 (Example 4.2 and general finite-group construction).
+  (`arXiv:2505.01826v2`): Section 4.2 (Example 4.2 and general finite-group construction).
 
 ## Formalization Notes
 

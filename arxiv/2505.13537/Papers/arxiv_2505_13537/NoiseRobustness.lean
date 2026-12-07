@@ -20,27 +20,27 @@ import TauCeti.Analysis.CStarAlgebra.MatrixOrder
 /-!
 # Critical Visibilities, Monotonicity of Gaps, Asymptotic Crossings, and Noise-Tolerance
 
-Formalization of Sections IV.C, VI.B, Appendix D (`pf:noise-tol-unconvincing`), and the repaired
-analytic monotonicity and crossing theorems (`pf:strictly-inc-gap`, `thm:etastar-less-etadag`) of
-`arXiv:2505.13537v1` under standard Lean axioms.
+Formalization of Sections IV.C, VI.B, Appendix D (Lemma 3), and the repaired analytic
+monotonicity and crossing theorems (Lemma 2, Theorem VI.6) of `arXiv:2505.13537v1` under
+standard Lean axioms.
 
 ## Main declarations
 
-1. **Exact critical visibilities (`Sec. IV.C`, `VI.B`, `Fig. 6`)**: closed-form noise-tolerance
-   thresholds `etaStarCHSH = √(1 / √2)`, `etaStarTwoChsh = √(√5 - √2)`, and
+1. **Exact critical visibilities (`Sec. IV.C`, `VI.B`)**: closed-form noise-tolerance thresholds
+   `etaStarCHSH = √(1 / √2)`, `etaStarTwoChsh = √(√5 - √2)`, and
    `etaStarMSG = √((2√11 - 2) / 5)`, strict ordering `etaStarCHSH < etaStarTwoChsh < etaStarMSG`,
    compatible CPTP channel extensions onto `Fin 4 × Fin 4` (`twoChshDepolarizedChannel`,
    `msgDepolarizedChannel`), `NoiseTolerant` threshold equivalences, and explicit
    `CompareNoiseTolerance` evaluations at `η = 0.88` and `η = 0.93`.
-2. **Repaired gap-monotonicity lemma (`pf:strictly-inc-gap`)**: exact iff characterization of strict
-   monotonicity for 2-qubit depolarizing strategies (`depolarizing2Qubit_gap_strictMono_iff`),
-   general 4-qubit quartic monotonicity (`depolarizingGapPoly_strictMonoOn`,
-   `fourQubitBernsteinPoly_strictMonoOn`), and strict monotonicity of `chshGap`, `twoChshGap`, and
-   `msgGap` on `[0, 1]`.
-3. **Asymptotic limit at `η*` and repaired crossing bound (`pf:noise-tol-unconvincing`,
-   `thm:etastar-less-etadag`)**: exact `1 / 2` convergence `tendsto_convincingness_self_one_half`
-   for `p ∈ (0, 1)`, finite-`n` strict crossing bound `etaStar_lt_sigCrossing` with Lord
-   corollaries, and asymptotic guarantee `eventually_etaStar_lt_sigCrossing`.
+2. **Repaired gap-monotonicity lemma (Lemma 2, `main.tex:1201–1211`)**: exact iff
+   characterization of strict monotonicity for 2-qubit depolarizing strategies
+   (`depolarizing2Qubit_gap_strictMono_iff`), general 4-qubit quartic monotonicity
+   (`depolarizingGapPoly_strictMonoOn`, `fourQubitBernsteinPoly_strictMonoOn`), and strict
+   monotonicity of `chshGap`, `twoChshGap`, and `msgGap` on `[0, 1]`.
+3. **Asymptotic limit at `η*` and repaired crossing bound (Lemma 3, Theorem VI.6)**: exact `1 / 2`
+   convergence `tendsto_convincingness_self_one_half` for `p ∈ (0, 1)`, finite-`n` strict crossing
+   bound `etaStar_lt_sigCrossing` with Lord corollaries, and asymptotic guarantee
+   `eventually_etaStar_lt_sigCrossing`.
 4. **Concrete 4-axis game configurations (`Secs. III.B.4`, `IV.A`)**: `chshConfig`,
    `twoChshConfig`, and `msgConfig` inhabiting `GameConfiguration` on the three optimal games, with
    `withChannel` score and convincingness bridges to `chshDepolarizedScoreUnit`,
@@ -48,25 +48,23 @@ analytic monotonicity and crossing theorems (`pf:strictly-inc-gap`, `thm:etastar
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2505.13537v1`, Secs. III.B.4, IV.A, IV.C, VI.B,
-  App. D):
-  - `\label{protocol-comparingnoisygames}` (lines 532–555).
-  - `\label{sec:noise-rob-framework}` (lines 680–753) and `\label{sec:analysis-across-noise-levels}`
-    (lines 765–780).
-  - Noise-tolerance analysis and `Fig. \ref{fig:noise-tolerance}` (lines 1173–1185).
-  - `\label{thm:etastar-less-etadag}` (lines 1187–1199) and `\label{pf:strictly-inc-gap}`
-    (lines 1201–1211).
-  - `\label{app:noise-tol-unconvincing}`, `\label{pf:noise-tol-unconvincing}` (lines 1427–1437).
+- `main.tex` (`arXiv:2505.13537v1`, Secs. III.B.4, IV.A, IV.C, VI.B, App. D):
+  - Two-game comparison protocol (Definition III.35, lines 532–555).
+  - 4-axis noise-robustness framework (Sec. III.B.4, lines 680–753) and analysis across noise
+    levels (Sec. IV.A, lines 765–780).
+  - Noise-tolerance analysis (Sec. VI.B, lines 1173–1185).
+  - Crossing separation (Theorem VI.6, lines 1187–1199) and gap monotonicity (Lemma 2,
+    lines 1201–1211).
+  - Appendix D, Lemma 3 (`main.tex:1427–1437`).
 
 ## Formalization notes
 
-See `Papers/arxiv-2505.13537/Errata.lean` and `README.md#formalization-notes` for missing hypotheses
-in
-`pf:strictly-inc-gap` and `thm:etastar-less-etadag` and the `1 / 2` vs `1` limit in
-`pf:noise-tol-unconvincing`.
+See `Papers/arxiv_2505_13537/Errata.lean` and `README.md#formalization-notes` for missing hypotheses
+in Lemma 2 (`main.tex:1201–1211`) and Theorem VI.6 (`main.tex:1187–1199`) and the `1 / 2` vs. `1`
+limit in Lemma 3 (`main.tex:1429–1437`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_13537
 
@@ -94,7 +92,7 @@ noncomputable def etaStarCHSH : ℝ :=
   Real.sqrt (1 / Real.sqrt 2)
 
 /-- Definitional unfolding of `etaStarCHSH`. -/
-theorem etaStarCHSH_def : etaStarCHSH = Real.sqrt (1 / Real.sqrt 2) := rfl
+theorem etaStarCHSH_def : etaStarCHSH = Real.sqrt (1 / Real.sqrt 2) := by rfl
 
 /-- Positivity of `etaStarCHSH`. -/
 theorem etaStarCHSH_pos : 0 < etaStarCHSH :=
@@ -121,7 +119,7 @@ noncomputable def etaStarCHSHUnit : unitInterval :=
   ⟨etaStarCHSH, etaStarCHSH_pos.le, etaStarCHSH_lt_one.le⟩
 
 /-- Underlying real value of `etaStarCHSHUnit`. -/
-@[simp] theorem etaStarCHSHUnit_coe : (etaStarCHSHUnit : ℝ) = etaStarCHSH := rfl
+@[simp] theorem etaStarCHSHUnit_coe : (etaStarCHSHUnit : ℝ) = etaStarCHSH := by rfl
 
 /-- `chshGap` vanishes at `etaStarCHSH`. -/
 theorem chshGap_etaStarCHSH : chshGap etaStarCHSH = 0 := by
@@ -138,7 +136,7 @@ noncomputable def etaStarTwoChsh : ℝ :=
   Real.sqrt (Real.sqrt 5 - Real.sqrt 2)
 
 /-- Definitional unfolding of `etaStarTwoChsh`. -/
-theorem etaStarTwoChsh_def : etaStarTwoChsh = Real.sqrt (Real.sqrt 5 - Real.sqrt 2) := rfl
+theorem etaStarTwoChsh_def : etaStarTwoChsh = Real.sqrt (Real.sqrt 5 - Real.sqrt 2) := by rfl
 
 /-- Positivity of `etaStarTwoChsh`. -/
 theorem etaStarTwoChsh_pos : 0 < etaStarTwoChsh := by
@@ -165,7 +163,7 @@ noncomputable def etaStarTwoChshUnit : unitInterval :=
   ⟨etaStarTwoChsh, etaStarTwoChsh_pos.le, etaStarTwoChsh_lt_one.le⟩
 
 /-- Underlying real value of `etaStarTwoChshUnit`. -/
-@[simp] theorem etaStarTwoChshUnit_coe : (etaStarTwoChshUnit : ℝ) = etaStarTwoChsh := rfl
+@[simp] theorem etaStarTwoChshUnit_coe : (etaStarTwoChshUnit : ℝ) = etaStarTwoChsh := by rfl
 
 /-- `twoChshGap` vanishes at `etaStarTwoChsh`. -/
 theorem twoChshGap_etaStarTwoChsh : twoChshGap etaStarTwoChsh = 0 := by
@@ -184,7 +182,7 @@ noncomputable def etaStarMSG : ℝ :=
   Real.sqrt ((2 * Real.sqrt 11 - 2) / 5)
 
 /-- Definitional unfolding of `etaStarMSG`. -/
-theorem etaStarMSG_def : etaStarMSG = Real.sqrt ((2 * Real.sqrt 11 - 2) / 5) := rfl
+theorem etaStarMSG_def : etaStarMSG = Real.sqrt ((2 * Real.sqrt 11 - 2) / 5) := by rfl
 
 /-- Positivity of `etaStarMSG`. -/
 theorem etaStarMSG_pos : 0 < etaStarMSG := by
@@ -209,7 +207,7 @@ noncomputable def etaStarMSGUnit : unitInterval :=
   ⟨etaStarMSG, etaStarMSG_pos.le, etaStarMSG_lt_one.le⟩
 
 /-- Underlying real value of `etaStarMSGUnit`. -/
-@[simp] theorem etaStarMSGUnit_coe : (etaStarMSGUnit : ℝ) = etaStarMSG := rfl
+@[simp] theorem etaStarMSGUnit_coe : (etaStarMSGUnit : ℝ) = etaStarMSG := by rfl
 
 /-- `msgGap` vanishes at `etaStarMSG`. -/
 theorem msgGap_etaStarMSG : msgGap etaStarMSG = 0 := by
@@ -423,12 +421,20 @@ private lemma isVisibilityChannelExtension_conjugate {H₁ H₂ H₃ : Type*} [F
 
 /-- Composite permutation mapping EPR-pair order `((Fin 2 × Fin 2) × (Fin 2 × Fin 2))` to
 flattened Alice–Bob `Fin 4 × Fin 4` order for `twoChshGame`. -/
-def twoChshPermEquiv : (Fin 2 × Fin 2) × (Fin 2 × Fin 2) ≃ Fin 4 × Fin 4 :=
+@[expose] def twoChshPermEquiv : (Fin 2 × Fin 2) × (Fin 2 × Fin 2) ≃ Fin 4 × Fin 4 :=
   eprToAliceBobEquiv.trans toFin4ProdEquiv
 
+/-- Definitional unfolding of `twoChshPermEquiv`. -/
+theorem twoChshPermEquiv_def :
+    twoChshPermEquiv = eprToAliceBobEquiv.trans toFin4ProdEquiv := by rfl
+
 /-- Ideal two-EPR reference state for `twoChshGame` in `Fin 4 × Fin 4` coordinates. -/
-noncomputable def twoChshRefState : CStarMatrix (Fin 4 × Fin 4) (Fin 4 × Fin 4) ℂ :=
+@[expose] noncomputable def twoChshRefState : CStarMatrix (Fin 4 × Fin 4) (Fin 4 × Fin 4) ℂ :=
   reindexCStar twoChshPermEquiv (kron eprState eprState)
+
+/-- Definitional unfolding of `twoChshRefState`. -/
+theorem twoChshRefState_def :
+    twoChshRefState = reindexCStar twoChshPermEquiv (kron eprState eprState) := by rfl
 
 /-- `twoChshRefState` is a density matrix. -/
 theorem isDensityMatrix_twoChshRefState : CStarMatrix.IsDensityMatrix twoChshRefState :=
@@ -464,14 +470,24 @@ theorem compatibleNoiseChannels_depolarizing2Qubit_twoChsh :
 
 /-- Composite permutation mapping EPR-pair order `((Fin 2 × Fin 2) × (Fin 2 × Fin 2))` to
 flattened Alice–Bob `Fin 4 × Fin 4` coordinates for `msgGame`. -/
-def msgPermEquiv : (Fin 2 × Fin 2) × (Fin 2 × Fin 2) ≃ Fin 4 × Fin 4 :=
+@[expose] def msgPermEquiv : (Fin 2 × Fin 2) × (Fin 2 × Fin 2) ≃ Fin 4 × Fin 4 :=
   msgQubitPerm.trans
     (Equiv.prodCongr (finProdFinEquiv (m := 2) (n := 2)) (finProdFinEquiv (m := 2) (n := 2)))
 
+/-- Definitional unfolding of `msgPermEquiv`. -/
+theorem msgPermEquiv_def :
+    msgPermEquiv = msgQubitPerm.trans
+      (Equiv.prodCongr (finProdFinEquiv (m := 2) (n := 2)) (finProdFinEquiv (m := 2) (n := 2))) :=
+  by rfl
+
 /-- Ideal two-EPR reference state for `msgGame` in `Fin 4 × Fin 4` coordinates
 (`msgFlattenState msgOptState`). -/
-noncomputable def msgRefState : CStarMatrix (Fin 4 × Fin 4) (Fin 4 × Fin 4) ℂ :=
+@[expose] noncomputable def msgRefState : CStarMatrix (Fin 4 × Fin 4) (Fin 4 × Fin 4) ℂ :=
   reindexCStar msgPermEquiv (kron eprState eprState)
+
+/-- Definitional unfolding of `msgRefState`. -/
+theorem msgRefState_def :
+    msgRefState = reindexCStar msgPermEquiv (kron eprState eprState) := by rfl
 
 /-- `msgRefState` is a density matrix. -/
 theorem isDensityMatrix_msgRefState : CStarMatrix.IsDensityMatrix msgRefState :=
@@ -655,8 +671,9 @@ end NoiseToleranceComparison
 
 section AsymptoticCrossings
 
-private lemma floor_le_roundHalfUp {x : ℝ} : ⌊x⌋₊ ≤ roundHalfUp x :=
-  Nat.floor_mono (by linarith)
+private lemma floor_le_roundHalfUp {x : ℝ} : ⌊x⌋₊ ≤ roundHalfUp x := by
+  rw [roundHalfUp_def]
+  exact Nat.floor_mono (by linarith)
 
 private lemma roundHalfUp_le_ceil {x : ℝ} : roundHalfUp x ≤ ⌈x⌉₊ := by
   rw [roundHalfUp_def]
@@ -743,7 +760,7 @@ theorem tendsto_convincingness_self_one_half {p : unitInterval} (hp0 : 0 < (p : 
       calc Bin(n, p).real (Set.Iic ⌈x⌉₊ ∩ Set.Ici k)
           ≤ Bin(n, p).real ({k, ⌈x⌉₊} : Set ℕ) :=
             measureReal_mono iic_ceil_inter_ici_roundHalfUp_subset
-        _ = Bin(n, p).real ({k} ∪ {⌈x⌉₊}) := rfl
+        _ = Bin(n, p).real ({k} ∪ {⌈x⌉₊}) := by rfl
         _ ≤ Bin(n, p).real {k} + Bin(n, p).real {⌈x⌉₊} := measureReal_union_le _ _
     have hs1 : Bin(n, p).real {k} ≤ c / Real.sqrt ((n : ℝ) * v) :=
       binomial_real_singleton_le_of_mem_Ioo hn hp0 hp1 k
@@ -993,7 +1010,7 @@ section ConcreteGameConfigurations
 
 /-- Optimal 4-axis `GameConfiguration` for `chshGame` on `eprState` with
 `(chshOptAlice, chshOptBob)`. -/
-noncomputable def chshConfig : GameConfiguration (Fin 2) (Fin 2) (Fin 2) (Fin 2) where
+@[expose] noncomputable def chshConfig : GameConfiguration (Fin 2) (Fin 2) (Fin 2) (Fin 2) where
   game := chshGame
   dA := 2
   dB := 2
@@ -1032,7 +1049,7 @@ theorem chshConfig_withChannel_convincingness (η : unitInterval) (n : ℕ) :
 
 /-- Optimal 4-axis `GameConfiguration` for `twoChshGame` on `twoChshRefState` with
 `(twoChshOptAlice, twoChshOptBob)`. -/
-noncomputable def twoChshConfig :
+@[expose] noncomputable def twoChshConfig :
     GameConfiguration (Fin 2 × Fin 2) (Fin 2 × Fin 2) (Fin 2 × Fin 2) (Fin 2 × Fin 2) where
   game := twoChshGame
   dA := 4
@@ -1091,7 +1108,7 @@ theorem twoChshConfig_withChannel_convincingness (η : unitInterval) (n : ℕ) :
 
 /-- Optimal 4-axis `GameConfiguration` for `msgGame` on `msgRefState` with
 `(msgAlicePOVM4, msgBobPOVM4)`. -/
-noncomputable def msgConfig : GameConfiguration (Fin 6) (Fin 9) (Fin 3 → Bool) Bool where
+@[expose] noncomputable def msgConfig : GameConfiguration (Fin 6) (Fin 9) (Fin 3 → Bool) Bool where
   game := msgGame
   dA := 4
   dB := 4
@@ -1127,10 +1144,14 @@ theorem msgConfig_score : msgConfig.score = quantumBound msgGame := by
       quantumCorrelation (msgFlattenState msgOptState)
         (isDensityMatrix_msgFlattenState isDensityMatrix_msgOptState)
         msgAlicePOVM4 msgBobPOVM4 := by
-    have hs : msgRefState = msgFlattenState msgOptState := by ext i j; rfl
+    have hs : msgRefState = msgFlattenState msgOptState := by
+      ext i j
+      rw [msgOptState_def]
+      rfl
     ext x y a b; simp [hs]
   rw [hcorr, gameScore_msgGame_quantumCorrelation isDensityMatrix_msgOptState,
-    ← gameScore_msgGame_bipartiteCorrelation isDensityMatrix_msgOptState, msg_quantumBound]
+    ← gameScore_msgGame_bipartiteCorrelation isDensityMatrix_msgOptState, msg_quantumBound,
+    ← msgOptCorrelation_def]
   exact gameScore_msgOptCorrelation
 
 /-- Perturbing `msgConfig` by `msgDepolarizedChannel η` yields binomial convincingness

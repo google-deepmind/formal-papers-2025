@@ -63,22 +63,22 @@ of $\Gamma_2$.
 - `deformation-crossed-morphism.tex` (Section 4):
   - Matrix Lie algebra $\mathfrak{g}$ and Lie group $G$: `Aff2DLie`, `e1`, `e2`, `Aff2D`,
     `Aff2D.lieEquiv`.
-  - `\label{classfy}`: `Aff2DLie.classify_lieCrossedHom`, `Aff2D.classify_lieCrossedHom`,
+  - Proposition 4.1: `Aff2DLie.classify_lieCrossedHom`, `Aff2D.classify_lieCrossedHom`,
     `aff2DGamma1`, `aff2DGamma2`, `aff2DGamma3`, `aff2DGamma1Set`, `aff2DGamma2Set`,
     `aff2DGamma3Set`, `mfderiv_aff2DGamma1_one`, `mfderiv_aff2DGamma2_one`,
     `mfderiv_aff2DGamma3_one`.
-  - Conjugation action computations in `\label{def1}`, `\label{def2}`:
+  - Conjugation action computations in Theorems 4.3, 4.4, and 4.6:
     `aff2DGamma1_conjAction`, `aff2DGamma2_conjAction`, `aff2DGamma3_conjAction`.
 
 ## Formalization Notes
 
-- **Errata 1 & 2 (refuting `\label{formular}` and the claimed rigidity of $\Gamma_1$ for
+- **Errata 1 & 2 (refuting Proposition 4.2 and the claimed rigidity of $\Gamma_1$ for
   $q \neq 0$)**: The smooth family `aff2DBridge q g s` satisfies `aff2DBridge q · 0 = aff2DGamma1 q`
   ($\in \Gamma_1$), `aff2DBridge q · 1 = aff2DGamma2 (-1) q` ($\in \Gamma_2$), and
   `aff2DBridge q · s = aff2DGamma3 (s - 1) q _ _` ($\in \Gamma_3$) for all $s \notin \{0, 1\}$,
   providing an explicit smooth deformation of every element of $\Gamma_1$ (and every $\mu = -1$
   element of $\Gamma_2$) immediately leaving its stratum into $\Gamma_3$.
-- In the proof of `\label{def1}`, the middle display carries a sign typo `-b - f(s) a ln a`
+- In the proof of Theorem 4.3, the middle display carries a sign typo `-b - f(s) a ln a`
   instead of `-b + f(s) a ln a`; `aff2DGamma1_conjAction` proves the exact identity with `+`.
 -/
 

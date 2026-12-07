@@ -1,8 +1,10 @@
-# Robust Optimality of Bundling Goods Beyond Finite Variance (`arXiv:2510.04343v1`)
+# Robust Optimality of Bundling Goods Beyond Finite Variance (`arXiv:2510.04343v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All references below are to the compiled LaTeX source `Main.tex` (`arXiv:2510.04343v1`). Each note documents a mathematical discrepancy under the paper's standing assumptions, records the compiling Lean counterexample inside `namespace Papers.arxiv_2510_04343`, and gives the sharp amended statement proved in this repository.
+All references below are to the compiled LaTeX source `Main.tex` (`arXiv:2510.04343v2`). Each note documents a mathematical discrepancy under the paper's standing assumptions, records the compiling Lean counterexample inside `namespace Papers.arxiv_2510_04343`, and gives the sharp amended statement proved in this repository.
 
 ### 1. Upper-Tail Partial Expectation Supremum (`Lemma `, `Main.tex:556-563`)
 
@@ -66,17 +68,17 @@ All references below are to the compiled LaTeX source `Main.tex` (`arXiv:2510.04
 - **Title**: *Robust Optimality of Bundling Goods Beyond Finite Variance*
 - **Author(s)**: Tim S. G. van Eck, Pieter Kleer, Johan S. H. van Leeuwaarden
 - **Copyright**: Copyright © 2026 Tim S. G. van Eck, Pieter Kleer, Johan S. H. van Leeuwaarden (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.04343 (`arXiv:2510.04343v1`); arXiv cs.GT (2026)
+- **Source**: https://arxiv.org/abs/2510.04343 (`arXiv:2510.04343v2`); arXiv cs.GT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This directory formalizes the compiled mathematical results of `Main.tex` (`arXiv:2510.04343v1`) in Lean 4 inside `namespace Papers.arxiv_2510_04343`, re-exported via `Papers/arxiv_2510_04343.lean`.
+This directory formalizes the compiled mathematical results of `Main.tex` (`arXiv:2510.04343v2`) in Lean 4 inside `namespace Papers.arxiv_2510_04343`, re-exported via `Papers/arxiv_2510_04343.lean`.
 
 - **Coverage**: All 17 compiled definitions, lemmas, propositions, and theorems in `Main.tex` (Sections 2–7 and Appendices A–C) are formalized and proved faithfully. The PDF figures (`Figures/3_prices_MAD_hard_constraint.pdf` and `Figures/Scenario_1a.pdf`–`Figures/Scenario_3c.pdf`) are illustrative plots of the exact formulas and primal-dual scenarios formalized in `SingleGoodPrices.lean` and `SingleGoodRegretInner.lean`.
-- **Statement and boundary notes**: Six compiled statement/formula/boundary discrepancies in `arXiv:2510.04343v1`—each accompanied by a compiling Lean witness and the sharp amended statement—are documented in `## Formalization Notes`.
+- **Statement and boundary notes**: Six compiled statement/formula/boundary discrepancies in `arXiv:2510.04343v2`—each accompanied by a compiling Lean witness and the sharp amended statement—are documented in `## Formalization Notes`.
 
 ## Module Map
 

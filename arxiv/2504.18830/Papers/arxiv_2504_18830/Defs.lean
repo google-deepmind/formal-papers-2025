@@ -63,7 +63,9 @@ and maximum mean discrepancy identities.
 
 ## Formalization Notes
 
-None.
+* Section 2, `main.tex:172`: the empirical measure is printed as
+  $Q_n \coloneqq \sum_{i=1}^n w_n \delta_{x_i}$ (subscript typo $w_n$ for $w_i$);
+  `mmdSq_empirical_measure_eq_wceSq` uses the indexed weights `w j`.
 -/
 
 open MeasureTheory Set

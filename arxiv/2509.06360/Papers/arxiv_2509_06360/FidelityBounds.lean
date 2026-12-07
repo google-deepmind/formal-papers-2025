@@ -34,8 +34,8 @@ This module formalizes the fidelity lower-bound results of Sections 2 and 3 of `
 * `fidelity_eq_one_of_perfect_training` and `sdp_exact_at_perfect_training`: exactness of
   subspace reproduction and of the SDP relaxation when `F_α = F_β⁺ = 1` (Section 3).
 * `sdpPrimalOpt_le_stateFidelity` and `sdpPrimalOpt_objMatrixLiteral_le_stateFidelity`:
-  soundness of the QCQP and SDP relaxation (Eq. (6)–(10) and Eq. (12)–(13)), together with
-  `objMatrixLiteral_qcqp_counterexample` documenting the conjugation convention of Eq. (6)
+  soundness of the QCQP and SDP relaxation (Eq. (7)–(11) and Eq. (13)–(14)), together with
+  `objMatrixLiteral_qcqp_counterexample` documenting the conjugation convention of Eq. (7)
   (`main.tex:160`).
 -/
 
@@ -283,7 +283,7 @@ theorem hermInner_rankOne_superposConstraint {H : Type*} [NormedAddCommGroup H]
     hsumΦ, hsumΨ]
 
 /-- Exact trace identity for an additional two-state superposition constraint `C_α^{a}`
-(Eq. (12)–(13)): `Tr[(f f†) C_α^{a}] = |⟨a₀ Φ₀ + a₁ Φ_α | a₀ Ψ₀ + a₁ Ψ_α⟩|²`. -/
+(Eq. (13)–(14)): `Tr[(f f†) C_α^{a}] = |⟨a₀ Φ₀ + a₁ Φ_α | a₀ Ψ₀ + a₁ Ψ_α⟩|²`. -/
 theorem hermInner_rankOne_generalSuperposConstraint {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] {d : ℕ} (hd : 0 < d) (Φ Ψ : Fin d → H)
     {α : Fin d} (hα : α.val ≠ 0) (a₀ a₁ : ℂ) :
@@ -311,7 +311,7 @@ theorem hermInner_rankOne_generalSuperposConstraint {H : Type*} [NormedAddCommGr
   rw [generalSuperposConstraintMatrix_eq_objMatrix, hermInner_rankOne_objMatrix_eq_stateFidelity,
     hsumΦ, hsumΨ]
 
-/-- Bessel's inequality for the normalization constraint `C_γ^{Nor}` (Eq. (9)):
+/-- Bessel's inequality for the normalization constraint `C_γ^{Nor}` (Eq. (10)):
 `Tr[(f f†) C_γ^{Nor}] = ∑_i |⟨Φ_i | Ψ_γ⟩|² ≤ 1` whenever `{Φ_i}` is orthonormal and `‖Ψ_γ‖ = 1`. -/
 theorem hermInner_rankOne_normConstraint_le_one {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] {d : ℕ} {Φ Ψ : Fin d → H}
@@ -331,7 +331,7 @@ theorem hermInner_rankOne_normConstraint_le_one {H : Type*} [NormedAddCommGroup 
     _ = 1 := by rw [hΨγ, one_pow]
 
 /-- The rank-1 matrix `F = f f†` constructed from orthonormal target states `{Φ_i}` and
-approximated states `{Ψ_i}` satisfying the fidelity bounds is feasible for the SDP Eq. (10). -/
+approximated states `{Ψ_i}` satisfying the fidelity bounds is feasible for the SDP Eq. (11). -/
 theorem rankOne_isSdpFeasible {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     {d : ℕ} (hd : 0 < d) {Φ Ψ : Fin d → H}
     (hΦ : Orthonormal ℂ Φ) (hΨ : Orthonormal ℂ Ψ)
@@ -359,8 +359,8 @@ theorem rankOne_isSdpFeasible {H : Type*} [NormedAddCommGroup H] [InnerProductSp
       (norm_superposState (hΨ.1 ⟨0, hd⟩) (hΨ.1 β) (hΨ.2 hne))
   norm_upper γ := hermInner_rankOne_normConstraint_le_one hΦ (hΨ.1 γ)
 
-/-- **SDP Relaxation Lower Bound (Section 3, Eq. (10))**: The optimal value of the SDP relaxation
-Eq. (10) lower-bounds the fidelity `|⟨Φ | Ψ⟩|²` for every superposition state
+/-- **SDP Relaxation Lower Bound (Section 3, Eq. (11))**: The optimal value of the SDP relaxation
+Eq. (11) lower-bounds the fidelity `|⟨Φ | Ψ⟩|²` for every superposition state
 `|Φ⟩ = ∑ c_i |Φ_i⟩`, `|Ψ⟩ = ∑ c_i |Ψ_i⟩` in the subspace. -/
 theorem sdpPrimalOpt_le_stateFidelity {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     {d : ℕ} (hd : 0 < d) {Φ Ψ : Fin d → H}
@@ -404,7 +404,7 @@ private theorem posSemidef_transpose {n : Type*} [Finite n] {F : Matrix n n ℂ}
     exact ⟨by simpa [Complex.star_def] using hre, by simpa [Complex.star_def] using him⟩
 
 /-- Because all minimal constraint matrices `C_α`, `C_β⁺`, `C_γ^{Nor}` are real symmetric,
-`F ↦ Fᵀ` preserves feasibility in Eq. (10). -/
+`F ↦ Fᵀ` preserves feasibility in Eq. (11). -/
 theorem isSdpFeasible_transpose_iff {d : ℕ} (hd : 0 < d) (Fdiag Fsup : Fin d → ℝ)
     (F : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
     IsSdpFeasible hd Fdiag Fsup Fᵀ ↔ IsSdpFeasible hd Fdiag Fsup F := by
@@ -427,7 +427,7 @@ theorem isSdpFeasible_transpose_iff {d : ℕ} (hd : 0 < d) (Fdiag Fsup : Fin d �
     · intro β hβ; rw [htr _ (superposConstraintMatrix_transpose hd β)]; exact h.sup_upper β hβ
     · intro γ; rw [htr _ (normConstraintMatrix_transpose γ)]; exact h.norm_upper γ
 
-/-- Under the minimal SDP constraints of Eq. (10), the literal source objective matrix
+/-- Under the minimal SDP constraints of Eq. (11), the literal source objective matrix
 `objMatrixLiteral c = (objMatrix c)ᵀ` yields the exact same optimal value as `objMatrix c`. -/
 theorem sdpPrimalOpt_objMatrixLiteral_eq {d : ℕ} (hd : 0 < d) (Fdiag Fsup : Fin d → ℝ)
     (c : Fin d → ℂ) :
@@ -447,7 +447,7 @@ theorem sdpPrimalOpt_objMatrixLiteral_eq {d : ℕ} (hd : 0 < d) (Fdiag Fsup : Fi
     refine ⟨Fᵀ, (isSdpFeasible_transpose_iff hd Fdiag Fsup F).mpr hF, ?_⟩
     rw [hpair, Matrix.transpose_transpose]
 
-/-- Corollary: the literal SDP relaxation Eq. (10) with `objMatrixLiteral c` also lower-bounds
+/-- Corollary: the literal SDP relaxation Eq. (11) with `objMatrixLiteral c` also lower-bounds
 `stateFidelity` for every subspace state. -/
 theorem sdpPrimalOpt_objMatrixLiteral_le_stateFidelity {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] {d : ℕ} (hd : 0 < d) {Φ Ψ : Fin d → H}
@@ -695,7 +695,7 @@ private theorem quadForm_two_single {n : Type*} [Fintype n] [DecidableEq n]
     Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   ring
 
-/-- Exactness of the SDP relaxation Eq. (10) at perfect training `F_α = F_β⁺ = 1`: the only
+/-- Exactness of the SDP relaxation Eq. (11) at perfect training `F_α = F_β⁺ = 1`: the only
 feasible matrix is `F_{(i,j),(k,q)} = δ_{ij} δ_{kq}`, and the objective equals `1` for every
 normalized state vector `c`. -/
 theorem sdp_exact_at_perfect_training {d : ℕ} (hd : 0 < d)

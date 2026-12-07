@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muhammad Bilal, "Network-Optimised Spiking
-   Neural Network for Event-Driven Networking", arXiv:2509.23516 (v1),
-   https://arxiv.org/abs/2509.23516v1. Original paper copyright (c) 2026 the author(s), licensed
+   Neural Network for Event-Driven Networking", arXiv:2509.23516 (v4),
+   https://arxiv.org/abs/2509.23516v4. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ This module connects the node equilibrium, local Jacobian Routh--Hurwitz stabili
 block-Jacobian spectrum, per-link gated spectral attenuation, compound Poisson linearised variance,
 dimensional scaling invariance, neuromorphic quantisation robustness, and discrete-time state-box
 invariance theorems across `Papers.arxiv_2509_23516` under standard Lean axioms on a concrete
-five-node undirected star topology inside the admissible parameter region of Table 3.
+five-node undirected star topology inside the admissible parameter region of Table 4.
 
 ## Main declarations
 
@@ -33,36 +33,38 @@ five-node undirected star topology inside the admissible parameter region of Tab
   `isIrreducible_starFiveMatrix`, `perronRoot_starFiveMatrix`: canonical five-node hub-and-leaf
   star coupling matrix normalised to unit spectral radius $\rho(W) = 1$.
 - `Papers.arxiv_2509_23516.starFive_table3_end_to_end_synthesis`,
-  `starFive_table3_coupled_guarantees`, `existsUnique_starFive_table3_coupled_guarantees`:
+  `starFive_table3_coupled_guarantees`, `existsUnique_starFive_table3_coupled_guarantees`,
+  `starFive_table3_stochastic_attenuation`:
   unconditional intended-domain synthesis theorems verifying unique subthreshold equilibrium
   $(v^*, u^*) \in (0, 1] \times \mathbb{R}$, positive operational and network margins, single-node
-  and $10 \times 10$ block-Jacobian Hurwitz stability, link-gate margin enlargement, positive
-  stochastic output variance, dimensional rescaling invariance, scalar and two-sided matrix
-  quantised stability, and discrete forward-Euler box invariance.
+  and $10 \times 10$ block-Jacobian Hurwitz stability, link-gate margin enlargement,
+  positive-damping closed-form stochastic output variance, parameter-lever attenuation, and
+  near-margin blowup, dimensional rescaling invariance, scalar and two-sided matrix quantised
+  stability, and discrete forward-Euler box invariance.
 - `Papers.arxiv_2509_23516.starFive_table3_sim_network_run`,
-  `starFive_table3_sim_network_run_invariants`: single- and multi-step Algorithm 1 (`alg:NOS`)
+  `starFive_table3_sim_network_run_invariants`: single- and multi-step Algorithm 1 (`L2280`)
   state-box invariance, edge delay-buffer length invariance, and $2$-tick causal spike delivery.
 
 ## Source correspondence
 
-- `references.tex` (`arXiv:2509.23516v1`):
-  Sections `\ref{sec:nos}`, `\ref{sec:stability-local}`, `\ref{sec:net-topology}`, Table 3
-  (`\ref{tab:nos_ranges}`), Lemma `\ref{lem:monotone-saturation}`, Corollary
-  `\ref{cor:net-threshold-sat}`, Lemma `\ref{lem:nos-exist-unique}`, Corollary
-  `\ref{cor:nos-algebra}`, and Algorithm `\ref{alg:NOS}`.
+- `references.tex` (`arXiv:2509.23516v4`):
+  Sections 2, 3, and 4.1, Table 4 (`L698`--`730`), Lemma 1 (`L1538`), Corollary 1.1 (`L1608`),
+  Appendix G (`L1110`--`1129`), Lemma 2 (`L2001`), Corollary 2.1 (`L2025`), and Algorithm 1
+  (`L2280`).
 
 ## Formalization notes
 
-See `## Formalization Notes` in `Papers/arxiv_2509_23516/README.md` for statement repairs and
-counterexamples across the formalization (notably Items 1, 5, and 6 used in the Table 3
-equilibrium, rescaling, and quantised-margin synthesis here).
+See `## Formalization Notes` in `README.md` for statement repairs and counterexamples across the
+formalization (notably Items 1, 4, 5, and 6 used in the Table 4 equilibrium, stochastic response,
+rescaling, and quantised-margin synthesis here).
 -/
 
 public section
 
 namespace Papers.arxiv_2509_23516
 
-open scoped Matrix
+open Filter Topology
+open scoped Matrix Topology
 
 /-- Five-node undirected hub-and-leaf star coupling matrix $W \in M_5(\mathbb{R})$ with hub `0`
 connected to four leaves `1, 2, 3, 4` by weight $1/2$, normalised so $\rho(W) = 1$. -/
@@ -157,10 +159,10 @@ private theorem fSatDerivMax_seven_tenths_two_lt :
   rw [hrew]
   linarith
 
-/-- End-to-end admissibility and equilibrium uniqueness inside Table 3: at
+/-- End-to-end admissibility and equilibrium uniqueness inside Table 4: at
 $(\alpha, \kappa, \beta, \gamma, \lambda, \chi, a, b, \mu, I^*) =
 (7/10, 2, 1/10, 1/10, 1/5, 1/20, 1, 6/5, 1/5, 1/10)$ with $v_{\mathrm{rest}} = 0$, all parameters
-lie inside Table 3, the operational margin is strictly positive, and each node admits a unique
+lie inside Table 4, the operational margin is strictly positive, and each node admits a unique
 subthreshold equilibrium $(v^*, u^*)$ with $v^* \in [0, 1]$. -/
 theorem starFive_table3_end_to_end_synthesis :
     let α : ℝ := 7 / 10
@@ -199,7 +201,7 @@ theorem starFive_table3_end_to_end_synthesis :
     norm_num
 
 /-- Coupled spectral, stochastic, rescaled, quantised, and discrete-simulator guarantees at any
-subthreshold equilibrium $v^* \in (0, 1]$ of the Table 3 five-node star network. -/
+subthreshold equilibrium $v^* \in (0, 1]$ of the Table 4 five-node star network. -/
 theorem starFive_table3_coupled_guarantees {vStar uStar : ℝ}
     (hvStar : vStar ∈ Set.Ioc (0 : ℝ) 1)
     (hV0 : nosVDrift (7 / 10) 2 (1 / 10) (1 / 10) (1 / 5) (1 / 20) 0 (1 / 10) vStar uStar = 0)
@@ -276,7 +278,7 @@ theorem starFive_table3_coupled_guarantees {vStar uStar : ℝ}
   · exact nosSimPostV_nosEulerClampV_mem_Icc (by norm_num) ⟨by norm_num, by norm_num⟩
       (by norm_num) _ _ _ _ _ _ _ _ _ _ _ _
 
-/-- Unconditional end-to-end Table 3 synthesis on the five-node star network: without assuming an
+/-- Unconditional end-to-end Table 4 synthesis on the five-node star network: without assuming an
 equilibrium in advance, there exists a unique subthreshold equilibrium $(v^*, u^*)$ with
 $v^* \in (0, 1]$, and at that equilibrium all coupled spectral, stochastic, rescaling, scalar
 quantised, discrete forward-Euler, and two-sided matrix quantised stability guarantees (via
@@ -368,8 +370,8 @@ theorem existsUnique_starFive_table3_coupled_guarantees
     exact quantised_stability_of_repaired_nm_margin_of_abs (by norm_num) (by norm_num)
       hfAbs hgAbs hWAbs (by rw [hρ]; norm_num) hMargin
 
-/-- Coupled Algorithm 1 (`\ref{alg:NOS}`) simulation instantiation on the five-node star network
-with Table 3 parameters ($c = 1/10$, $r_{\mathrm{reset}} = 5$, $d = 1/5$, $v_{\mathrm{th}} = 3/5$,
+/-- Coupled Algorithm 1 (`L2280`) simulation instantiation on the five-node star network
+with Table 4 parameters ($c = 1/10$, $r_{\mathrm{reset}} = 5$, $d = 1/5$, $v_{\mathrm{th}} = 3/5$,
 $2$-tick edge delay buffers): one coupled network step preserves $[0, 1] \times [0, 6/5]$ and all
 $25$ buffer lengths, and multi-step execution delivers every emitted spike after $2$ ticks. -/
 theorem starFive_table3_sim_network_run
@@ -404,8 +406,8 @@ theorem starFive_table3_sim_network_run
   dsimp only at hinv
   rwa [show (1 : ℝ) + 1 / 5 = 6 / 5 by norm_num] at hinv
 
-/-- Multi-step Algorithm 1 (`\ref{alg:NOS}`) simulation invariants on the five-node star network
-with Table 3 parameters: across all ticks `t : ℕ`, every edge buffer keeps length $2$, every
+/-- Multi-step Algorithm 1 (`L2280`) simulation invariants on the five-node star network
+with Table 4 parameters: across all ticks `t : ℕ`, every edge buffer keeps length $2$, every
 post-step state lies in $[0, 1] \times [0, 6/5]$, and every emitted spike is delivered after
 $2$ ticks. -/
 theorem starFive_table3_sim_network_run_invariants
@@ -435,6 +437,97 @@ theorem starFive_table3_sim_network_run_invariants
   exact ⟨hinv.1, hinv.2, fun t j i ↦
     delayBufPop_nosSimNetworkRun_add_delay _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
       gate η ξ (by norm_num) rfl t⟩
+
+/-- Positive-damping stochastic response, closed-form $H_2$ variance, parameter-lever attenuation,
+and near-margin blowup at the unique subthreshold equilibrium $(v^*, u^*)$ of the canonical
+Table 4 five-node star network (`references.tex:1110-1129`). -/
+theorem starFive_table3_stochastic_attenuation {vStar uStar : ℝ}
+    (hvStar : vStar ∈ Set.Ioc (0 : ℝ) 1)
+    (hV0 : nosVDrift (7 / 10) 2 (1 / 10) (1 / 10) (1 / 5) (1 / 20) 0 (1 / 10) vStar uStar = 0)
+    (hU0 : nosUDrift 1 (6 / 5) (1 / 5) vStar uStar = 0)
+    {ν m2 τs : ℝ} (hν : 0 < ν) (hm2 : 0 < m2) (hτ : 0 < τs) :
+    let dBar := nosDamping (fSatDeriv (7 / 10) 2 vStar) (1 / 10) (1 / 5) (1 / 20)
+    let a₁ := -nosNodeTrace dBar 1 (1 / 5)
+    let a₂ := nosNodeDet dBar 1 (6 / 5) (1 / 5)
+    let α₀ := 1 / τs
+    let D := a₂ + a₁ * α₀ + α₀ ^ 2
+    (1 / 6 < vStar ∧ vStar < 1 / 5) ∧
+    0 < dBar ∧
+    nosLinearOutputVar dBar 1 (6 / 5) (1 / 5) ν m2 τs =
+      (ν * m2 / 2) *
+        (1 / (a₁ * D) + (1 + 1 / 5 : ℝ) ^ 2 / (α₀ * a₂ * D) +
+          (1 + 1 / 5 : ℝ) ^ 2 / (a₁ * a₂ * D)) ∧
+    (∀ {dBar₂ : ℝ}, dBar₂ < dBar →
+      nosLinearOutputVar dBar₂ 1 (6 / 5) (1 / 5) ν m2 τs <
+        nosLinearOutputVar dBar 1 (6 / 5) (1 / 5) ν m2 τs) ∧
+    (∀ {lam₂ : ℝ}, 1 / 5 < lam₂ →
+      nosLinearOutputVar (nosDamping (fSatDeriv (7 / 10) 2 vStar) (1 / 10) lam₂ (1 / 20))
+        1 (6 / 5) (1 / 5) ν m2 τs <
+        nosLinearOutputVar dBar 1 (6 / 5) (1 / 5) ν m2 τs) ∧
+    (∀ {χ₂ : ℝ}, 1 / 20 < χ₂ →
+      nosLinearOutputVar (nosDamping (fSatDeriv (7 / 10) 2 vStar) (1 / 10) (1 / 5) χ₂)
+        1 (6 / 5) (1 / 5) ν m2 τs <
+        nosLinearOutputVar dBar 1 (6 / 5) (1 / 5) ν m2 τs) ∧
+    (∀ {κ₂ : ℝ}, 2 < κ₂ →
+      nosLinearOutputVar (nosDamping (fSatDeriv (7 / 10) κ₂ vStar) (1 / 10) (1 / 5) (1 / 20))
+        1 (6 / 5) (1 / 5) ν m2 τs <
+        nosLinearOutputVar dBar 1 (6 / 5) (1 / 5) ν m2 τs) ∧
+    Tendsto (fun b' : ℝ ↦ nosLinearOutputVar dBar 1 b' (1 / 5) ν m2 τs)
+      (𝓝[>] ((1 + 1 / 5 : ℝ) * dBar / 1)) atTop := by
+  dsimp only
+  set L := nosLinSlope (1 / 10) (1 / 5) (1 / 20) 1 (6 / 5) (1 / 5)
+  set C := nosConstDrive (1 / 10) (1 / 20) 0 (1 / 10)
+  have hmap := ((nosSteadyState_iff_nosEqMap (7 / 10) 2 (1 / 10) (1 / 10) (1 / 5) (1 / 20) 0
+    (1 / 10) 1 (6 / 5) (1 / 5) vStar uStar (by norm_num)).mp ⟨hV0, hU0⟩).2
+  have hanti : StrictAntiOn (nosEqMap (7 / 10) 2 L C) Set.univ := by
+    refine strictAntiOn_nosEqMap_of_deriv_neg _ (by norm_num) convex_univ fun v _ ↦ ?_
+    have hle := fSatDeriv_le_fSatDerivMax (by norm_num : (0 : ℝ) < 7 / 10)
+      (by norm_num : (0 : ℝ) < 2) v
+    dsimp [L]
+    rw [nosLinSlope_eq]
+    linarith [fSatDerivMax_seven_tenths_two_lt]
+  have h16 : (0 : ℝ) < nosEqMap (7 / 10) 2 L C (1 / 6) := by
+    dsimp [L, C]; rw [nosEqMap_eq, fSat_eq, nosLinSlope_eq, nosConstDrive_eq]; norm_num
+  have h15 : nosEqMap (7 / 10) 2 L C (1 / 5) < 0 := by
+    dsimp [L, C]; rw [nosEqMap_eq, fSat_eq, nosLinSlope_eq, nosConstDrive_eq]; norm_num
+  have hv_lo : 1 / 6 < vStar := by
+    by_contra hle
+    push Not at hle
+    rcases lt_or_eq_of_le hle with hlt | rfl
+    · exact absurd (hanti (Set.mem_univ _) (Set.mem_univ _) hlt) (by linarith)
+    · linarith
+  have hv_hi : vStar < 1 / 5 := by
+    by_contra hle
+    push Not at hle
+    rcases lt_or_eq_of_le hle with hlt | rfl
+    · exact absurd (hanti (Set.mem_univ _) (Set.mem_univ _) hlt) (by linarith)
+    · linarith
+  have hf_gt : 3 / 20 < fSatDeriv (7 / 10) 2 vStar := by
+    rw [fSatDeriv_eq, lt_div_iff₀ (by positivity)]
+    have hsq : 1 + 2 * vStar ^ 2 < 27 / 25 := by nlinarith
+    have hsq2 : (1 + 2 * vStar ^ 2) ^ 2 < (27 / 25 : ℝ) ^ 2 := by nlinarith
+    nlinarith
+  have hdBar_pos : 0 < nosDamping (fSatDeriv (7 / 10) 2 vStar) (1 / 10) (1 / 5) (1 / 20) := by
+    rw [nosDamping_eq]; linarith
+  have hf_lt : fSatDeriv (7 / 10) 2 vStar < 7 / 20 :=
+    lt_of_le_of_lt (fSatDeriv_le_fSatDerivMax (by norm_num) (by norm_num) vStar)
+      fSatDerivMax_seven_tenths_two_lt
+  have hT_neg : nosNodeTrace (nosDamping (fSatDeriv (7 / 10) 2 vStar) (1 / 10) (1 / 5) (1 / 20))
+      1 (1 / 5) < 0 := by
+    rw [nosNodeTrace_eq, nosDamping_eq]; linarith
+  have hΔ_pos : 0 < nosNodeDet (nosDamping (fSatDeriv (7 / 10) 2 vStar) (1 / 10) (1 / 5) (1 / 20))
+      1 (6 / 5) (1 / 5) := by
+    rw [nosNodeDet_eq, nosDamping_eq]; nlinarith
+  refine ⟨⟨hv_lo, hv_hi⟩, hdBar_pos,
+    nosLinearOutputVar_eq_closedForm hT_neg hΔ_pos hτ,
+    fun {_} hd ↦ nosLinearOutputVar_lt_of_dBar_lt hd hT_neg (by norm_num) hΔ_pos hν hm2 hτ,
+    fun {_} hlam ↦ nosLinearOutputVar_nosDamping_lt_of_lam_lt hlam hT_neg (by norm_num) hΔ_pos
+      hν hm2 hτ,
+    fun {_} hχ ↦ nosLinearOutputVar_nosDamping_lt_of_chi_lt hχ hT_neg (by norm_num) hΔ_pos
+      hν hm2 hτ,
+    fun {_} hκ ↦ nosLinearOutputVar_nosDamping_lt_of_kappa_lt (by norm_num) (by norm_num) hκ
+      hvStar.1 hT_neg (by norm_num) hΔ_pos hν hm2 hτ,
+    tendsto_nosLinearOutputVar_b_atTop (by norm_num) (by norm_num) hT_neg hν hm2 hτ⟩
 
 end Papers.arxiv_2509_23516
 

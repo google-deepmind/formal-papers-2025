@@ -1,13 +1,15 @@
-# Diffusion as a Signature of Chaos (`arXiv:2507.18617v1`)
+# Diffusion as a Signature of Chaos (`arXiv:2507.18617v2`)
 
-Lean 4 formalization of the mathematical theory and analytical examples in Nachiket Karve, Nathan Rose, and David Campbell, *"Diffusion as a Signature of Chaos"* (`arXiv:2507.18617v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical theory and analytical examples in Nachiket Karve, Nathan Rose, and David Campbell, *"Diffusion as a Signature of Chaos"* (`arXiv:2507.18617v2`).
 
 ## Source & Attribution
 
 - **Title**: *Diffusion as a Signature of Chaos*
 - **Author(s)**: Nachiket Karve, Nathan Rose, David Campbell
 - **Copyright**: Copyright © 2025 Nachiket Karve, Nathan Rose, David Campbell (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.18617 (`arXiv:2507.18617v1`); arXiv nlin.CD (2025)
+- **Source**: https://arxiv.org/abs/2507.18617 (`arXiv:2507.18617v2`); arXiv nlin.CD (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -49,13 +51,13 @@ All formalized definitions, theorems, counterexamples, and repaired bounds compi
 
 ## Formalization Notes
 
-This document records minor mathematical statement discrepancies identified in the compiled LaTeX source (`main.tex`, `arXiv:2507.18617v1`) during Lean 4 formalization, together with formalized counterexamples and sharp repairs in `Papers/arxiv-2507.18617/` proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This document records minor mathematical statement discrepancies identified in the compiled LaTeX source (`main.tex`, `arXiv:2507.18617v2`) during Lean 4 formalization, together with formalized counterexamples and sharp repairs in `Papers/arxiv-2507.18617/` proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 
 ### 1. Quadratic Dependence on $C$ in Shifted Drift Squared Mean Bound (Appendix B.1, `main.tex:652`)
 
-- **Location**: `main.tex:652` (`arXiv:2507.18617v1`, Appendix B.1).
+- **Location**: `main.tex:652` (`arXiv:2507.18617v2`, Appendix B.1).
 - **Source statement**: Given $|O(f^n(x)) - O(x^*)| < C \lambda^n$ with $C > 0$ and $\lambda \in (0, 1)$, so that $|\tilde{\Delta}_n(x)| = |\Delta_n(x) - \Delta_\infty(x)| \le \frac{C \lambda^{n+1}}{1 - \lambda}$, `main.tex:652` writes
   $$\left|\frac{1}{N+1}\sum_{n=0}^N \tilde{\Delta}_n^2(x)\right| \leq \frac{C\lambda^2}{(1-\lambda)^2(1-\lambda^2)(N+1)}.$$
 - **Discrepancy**: Squaring $|\tilde{\Delta}_n(x)| \le \frac{C \lambda^{n+1}}{1 - \lambda}$ produces $C^2$, rather than $C$, in the numerator.
@@ -68,7 +70,7 @@ This document records minor mathematical statement discrepancies identified in t
 
 ### 2. Negative-Lag Pair Count in the Fluctuation-Dissipation Derivation (Appendix C, `main.tex:738`)
 
-- **Location**: `main.tex:738` (`arXiv:2507.18617v1`, Appendix C).
+- **Location**: `main.tex:738` (`arXiv:2507.18617v2`, Appendix C).
 - **Source statement**: In expanding $\langle \Delta_{N_1}(x) \Delta_{N_2}(x) \rangle = \sum_{n_1=0}^{N_1} \sum_{n_2=0}^{N_2} C_{n_1 - n_2}(O, O)$ with $r = n_1 - n_2$, the text states that the number of $C_r(O, O)$ terms is $\min(N_1 + 1 - |r|, N_2 + 1)$ for $r \ge 0$ and $\min(N_1 + 1, N_2 - |r|)$ for $r < 0$.
 - **Discrepancy**: Because both indices $n_1 \in \{0, \dots, N_1\}$ and $n_2 \in \{0, \dots, N_2\}$ are $0$-based, for $r < 0$ the constraint $n_2 = n_1 + |r| \le N_2$ yields $0 \le n_1 \le \min(N_1, N_2 - |r|)$, which contains $\min(N_1 + 1, N_2 + 1 - |r|)$ pairs rather than $\min(N_1 + 1, N_2 - |r|)$ (an off-by-one shift on $N_2$).
 - **Formal counterexample**: `Papers.arxiv_2507_18617.lagCount_neg_counterexample` (`NumericalRegression.lean`). For $N_1 = 1$, $N_2 = 1$, and $r = -1$, the pair $(n_1, n_2) = (0, 1)$ satisfies $n_1 - n_2 = -1$, so the true cardinality is $1$, whereas $\min(N_1 + 1, N_2 - |r|) = 0$.
@@ -78,7 +80,7 @@ This document records minor mathematical statement discrepancies identified in t
 
 ### 3. Oscillatory Phase and $\mathcal{O}(N^{-3})$ Remainder in Quasi-Periodic Drift Variance (Appendix C.1, `main.tex:770`)
 
-- **Location**: `main.tex:770` (`arXiv:2507.18617v1`, Appendix C.1).
+- **Location**: `main.tex:770` (`arXiv:2507.18617v2`, Appendix C.1).
 - **Source statement**: For a pure point-spectrum autocorrelation $C_r(O, O) = \sum_\omega A_\omega \cos(\omega r)$ ($\sin(\omega/2) \ne 0$), `main.tex:770` writes
   $$\langle \sigma^2_N \rangle = \sum_\omega A_\omega \left[ \frac{1}{4 \sin^2(\omega/2)} - \frac{1 - \cos(N\omega)}{8 N^2 \sin^4(\omega/2)} \right] + \mathcal{O}\!\left(\frac{1}{N^3}\right).$$
 - **Discrepancy**: Because the drift variance averages over the $N + 1$ indices $n \in \{0, \dots, N\}$, the exact fluctuation-dissipation sum evaluates to

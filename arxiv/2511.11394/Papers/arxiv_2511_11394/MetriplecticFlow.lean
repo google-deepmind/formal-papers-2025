@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bruno Mera, Tomoki Ozawa, "Relaxation
-   toward an Ideal Chern Band through Coupling to a Markovian Bath", arXiv:2511.11394 (v1),
+   toward an Ideal Chern Band through Coupling to a Markovian Bath", arXiv:2511.11394 (v2),
    https://arxiv.org/abs/2511.11394, DOI: https://doi.org/10.1103/d766-sns5. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ import Mathlib.Tactic.NoncommRing
 
 This module formalizes the analytical derivations of Paragraphs 2, 3, and 4 of Bruno Mera and
 Tomoki Ozawa, *Relaxation toward an Ideal Chern Band through Coupling to a Markovian Bath*
-(`arXiv:2511.11394v1`, lines 56–134):
+(`arXiv:2511.11394v2`, lines 56–134):
 
 1. **Grassmannian tangent projection $\Pi_P(X) = [P, [P, X]]$**: expansion in terms of $P$ and
    $Q = 1 - P$ (`eq: metriplectic`, `arxiv_v2.tex:122`), idempotence $\Pi_P^2 = \Pi_P$,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stijn Cambie, Carla Groenland, "Note on
    extremal problems about connected subgraph sums", arXiv:2507.10114,
-   https://arxiv.org/abs/2507.10114v2. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2507.10114v1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Papers.arxiv_2507_10114.SubgraphSumDistinct
 # Optimal Subgraph-Sum-Distinct Weightings for Small Paths and Cycles
 
 This module formalizes Figure 2 in Section 3 of Cambie and Groenland
-(`arXiv:2507.10114v2`), proving exact optimality of the depicted vertex weightings for $P_6$ and
+(`arXiv:2507.10114v1`), proving exact optimality of the depicted vertex weightings for $P_6$ and
 $C_4$.
 
 ## Main declarations
@@ -38,7 +38,7 @@ $C_4$.
 
 ## Source correspondence
 
-Compiled Section 3 of `arXiv:2507.10114v2`:
+Compiled Section 3 of `arXiv:2507.10114v1`:
 * Section 3, Figure 2:
   `Papers.arxiv_2507_10114.isSSD_pathGraph_six_witness`,
   `Papers.arxiv_2507_10114.minSSDTotal_pathGraph_six`,

@@ -31,11 +31,11 @@ concrete intended-domain instantiation on `[0, 1]`.
   `Papers.arxiv_2506_03661.discretizedKernel_radialKernel_eq`,
   `Papers.arxiv_2506_03661.discretizedKernel_gaussianKernel_eq`: finite-cover discretized kernel
   $\hat k(x, x') = k_W(B(\hat\varphi(x)), B(\hat\varphi(x')))$ and its tractable evaluations
-  (Corollary 9).
+  (Corollary 11).
 * `Papers.arxiv_2506_03661.norm_rkhsToContinuousMap_discretized_sub_le_taylor`,
   `Papers.arxiv_2506_03661.norm_rkhsToContinuousMap_discretized_sub_le_radial`: uniform supremum
   perturbation bounds between the exact and discretized feature-to-function operators
-  (Proposition 12).
+  (Proposition 14).
 * `Papers.arxiv_2506_03661.existsUnique_minNormApprox`,
   `Papers.arxiv_2506_03661.minNormApprox`,
   `Papers.arxiv_2506_03661.existsUnique_minNormFeatureApprox`,
@@ -47,7 +47,7 @@ concrete intended-domain instantiation on `[0, 1]`.
   `Papers.arxiv_2506_03661.isTolApproxUniversalContinuousKernel_discretizedKernel_taylor`,
   `Papers.arxiv_2506_03661.approx_univ_discretizedKernel_radial`,
   `Papers.arxiv_2506_03661.isTolApproxUniversalContinuousKernel_discretizedKernel_radial`:
-  approximate universality of the discretized kernel $\hat k$ (Theorem 13).
+  approximate universality of the discretized kernel $\hat k$ (Theorem 15).
 * `Papers.arxiv_2506_03661.truncatedKernel`,
   `Papers.arxiv_2506_03661.truncatedKernel_taylorKernel_eq`,
   `Papers.arxiv_2506_03661.truncatedKernel_radialKernel_eq`,
@@ -57,7 +57,7 @@ concrete intended-domain instantiation on `[0, 1]`.
   `Papers.arxiv_2506_03661.approx_univ_truncatedKernel_radial`,
   `Papers.arxiv_2506_03661.isTolApproxUniversalContinuousKernel_truncatedKernel_radial`:
   truncated kernel $k_t(x, y) = k_W(B_t(\varphi_t(x)), B_t(\varphi_t(y)))$, closed forms, and
-  approximate universality bounds (Theorem 15).
+  approximate universality bounds (Theorem 17).
 * `Papers.arxiv_2506_03661.unitIntervalGaussianApproxUnivWitness`: intended-domain non-vacuity
   instantiation on `[0, 1]` with `J = 2`, `η = 1 / 2`, `q = 5 / 4`, `N = 2`, and `σ = 1`.
 
@@ -87,7 +87,11 @@ concrete intended-domain instantiation on `[0, 1]`.
 
 ## Formalization Notes
 
-None.
+* In Proposition 14 and Theorems 15 and 17, the Taylor-kernel bounds assume the sharp `C¹` boundary
+  derivative summability condition `Summable fun n : ℕ ↦ (n : ℝ) * a n * (4 * diam(X)²) ^ (n - 1)`
+  (necessary for `taylorDerivBound a (diam(X))` to be finite), and the radial-kernel bounds assume
+  finite first moment `Integrable (fun s : ℝ≥0 ↦ (s : ℝ)) μ` (necessary for
+  `radialDerivBound μ (diam(X)) = ∫ s dμ(s) < ∞`). See `FeatureRegularity.lean` and `README.md`.
 -/
 
 public section
@@ -238,7 +242,7 @@ private theorem norm_sub_rkhsToContinuousMap_pullback_le
   rw [htri]
   exact (norm_add_le _ _).trans (add_le_add h1' h2)
 
-/-! ### 1. Discretized Kernels and Tractable Closed Forms (Corollary 9) -/
+/-! ### 1. Discretized Kernels and Tractable Closed Forms (Corollary 11) -/
 
 /-- Set-radius upper bound `setRadius (discretizedJointSet ...) ≤ diam(X)`. -/
 theorem setRadius_discretizedJointSet_le {X : Type*} [MetricSpace X] [CompactSpace X]
@@ -321,7 +325,7 @@ theorem continuous_discretizedKernel {X : Type*} [MetricSpace X] [CompactSpace X
     (((embedRJToEll2 hJ hq1 β hβ).continuous.comp
       (lipschitzWith_one_hatPhi y).continuous).subtype_mk _)
 
-/-- **Tractable closed-form expression for discretized Taylor kernels** (Corollary 9):
+/-- **Tractable closed-form expression for discretized Taylor kernels** (Corollary 11):
 $\hat k(x, x') = \sum_{n=0}^\infty a_n \left(\frac{1}{J}\sum_{j=1}^J
 d(x, y_j)\,d(x', y_j)\right)^n$. -/
 theorem discretizedKernel_taylorKernel_eq {X : Type*} [MetricSpace X] [CompactSpace X]
@@ -335,7 +339,7 @@ theorem discretizedKernel_taylorKernel_eq {X : Type*} [MetricSpace X] [CompactSp
       ∑' n : ℕ, a n * ((1 / (J : ℝ)) * ∑ j : Fin J, dist x (y j) * dist x' (y j)) ^ n := by
   rw [discretizedKernel_apply, taylorKernel_apply, inner_embedRJToEll2_eq, inner_hatPhi_eq hJ]
 
-/-- **Tractable closed-form expression for discretized radial kernels** (Corollary 9):
+/-- **Tractable closed-form expression for discretized radial kernels** (Corollary 11):
 $\hat k(x, x') = \int_0^\infty \exp\!\left(-\frac{s}{J}\sum_{j=1}^J
 (d(x, y_j) - d(x', y_j))^2\right)\,d\mu(s)$. -/
 theorem discretizedKernel_radialKernel_eq {X : Type*} [MetricSpace X] [CompactSpace X]
@@ -370,9 +374,9 @@ theorem discretizedKernel_gaussianKernel_eq {X : Type*} [MetricSpace X] [Compact
   rw [discretizedKernel_apply, gaussianKernel_apply, norm_embedRJToEll2_sub_eq,
     norm_hatPhi_sub_sq_eq hJ]
 
-/-! ### 2. Perturbation Bounds Between Exact and Discretized Pullback RKHSs (Proposition 12) -/
+/-! ### 2. Perturbation Bounds Between Exact and Discretized Pullback RKHSs (Proposition 14) -/
 
-/-- **Proposition 12 (Taylor kernel case)**: for any shared feature vector
+/-- **Proposition 14 (Taylor kernel case)**: for any shared feature vector
 `hW : hkW.KolmogorovSpace` of `taylorKernel W a` on `W = discretizedJointSet ...`, the supremum
 distance in `C(X, ℝ)` between its exact pullback `Ψ(hW)` and its discretized pullback `Ψ̂(hW)` is
 at most `√η * √(2 * diam(X) * taylorDerivBound a (diam(X))) * ‖hW‖`. -/
@@ -384,8 +388,8 @@ theorem norm_rkhsToContinuousMap_discretized_sub_le_taylor
     (hβ : ∀ j : Fin J,
       (∑' n : ℕ, if β n = j then 1 / q ^ (2 * n) else 0) = (1 / (J : ℝ)) * (q ^ 2 / (q ^ 2 - 1)))
     {a : ℕ → ℝ} (ha : ∀ n, 0 < a n)
-    {r : ℝ} (hr : 4 * Metric.diam (Set.univ : Set X) ^ 2 < r)
-    (hsum : Summable fun n : ℕ ↦ a n * r ^ n)
+    (hsum' : Summable fun n : ℕ ↦
+      (n : ℝ) * a n * (4 * Metric.diam (Set.univ : Set X) ^ 2) ^ (n - 1))
     (hkW : Matrix.PosSemidef (taylorKernel (discretizedJointSet hJ y xSeq hq1 β hβ) a))
     (hkc : Continuous (uncurry fun x x' : X ↦
       taylorKernel (discretizedJointSet hJ y xSeq hq1 β hβ) a
@@ -430,7 +434,7 @@ theorem norm_rkhsToContinuousMap_discretized_sub_le_taylor
                 ((1 : ℝ) / 2) :=
             norm_kolmogorovFeature_taylorKernel_sub_le
               (isCompact_discretizedJointSet hJ y xSeq hq1 β hβ) Metric.diam_nonneg
-              (setRadius_discretizedJointSet_le hJ y xSeq hq1 β hβ) ha hr hsum hkW
+              (setRadius_discretizedJointSet_le hJ y xSeq hq1 β hβ) ha hsum' hkW
               (g_exact x) (g_hat x)
       _ ≤ Real.sqrt (2 * D_X * C_K) * η ^ ((1 : ℝ) / 2) :=
             mul_le_mul_of_nonneg_left
@@ -445,7 +449,7 @@ theorem norm_rkhsToContinuousMap_discretized_sub_le_taylor
   exact (norm_rkhsToContinuousMap_pullbackFeatureToMap_sub_le_of_forall
     hkW g_exact g_hat hkc hkc_hat hW hδ0 hbound).trans_eq (mul_comm _ _)
 
-/-- **Proposition 12 (radial kernel case)**: for any shared feature vector
+/-- **Proposition 14 (radial kernel case)**: for any shared feature vector
 `hW : hkW.KolmogorovSpace` of `radialKernel W μ` on `W = discretizedJointSet ...`, the supremum
 distance in `C(X, ℝ)` between its exact pullback `Ψ(hW)` and its discretized pullback `Ψ̂(hW)` is
 at most `η * √(2 * radialDerivBound μ (diam(X))) * ‖hW‖`. -/
@@ -510,7 +514,7 @@ theorem norm_rkhsToContinuousMap_discretized_sub_le_radial
   exact (norm_rkhsToContinuousMap_pullbackFeatureToMap_sub_le_of_forall
     hkW g_exact g_hat hkc hkc_hat hW hδ0 hbound).trans_eq (mul_comm _ _)
 
-/-! ### 3. Minimum-Norm `ε`-Approximants and Approximate Universality of $\hat k$ (Theorem 13) -/
+/-! ### 3. Minimum-Norm `ε`-Approximants and Approximate Universality of $\hat k$ (Theorem 15) -/
 
 /-- **Existence and uniqueness of the minimum-norm `ε`-approximant** `h[ε, f]` in the RKHS of a
 universal continuous kernel `k` on a compact metric space `X`. -/
@@ -679,16 +683,15 @@ theorem isUniversalContinuousKernel_exactDiscretizedTaylor
     (hβ : ∀ j : Fin J,
       (∑' n : ℕ, if β n = j then 1 / q ^ (2 * n) else 0) = (1 / (J : ℝ)) * (q ^ 2 / (q ^ 2 - 1)))
     {a : ℕ → ℝ} (ha : ∀ n, 0 < a n)
-    {r : ℝ} (hr : 4 * Metric.diam (Set.univ : Set X) ^ 2 < r)
-    (hsum : Summable fun n : ℕ ↦ a n * r ^ n) :
+    (hsum : Summable fun n : ℕ ↦ a n * (Metric.diam (Set.univ : Set X) ^ 2) ^ n) :
     IsUniversalContinuousKernel (fun x x' : X ↦
       taylorKernel (discretizedJointSet hJ y xSeq hq1 β hβ) a
         ⟨ell2Embed xSeq hq1 x, ell2Embed_mem_discretizedJointSet hJ y xSeq hq1 β hβ x⟩
         ⟨ell2Embed xSeq hq1 x', ell2Embed_mem_discretizedJointSet hJ y xSeq hq1 β hβ x'⟩) := by
   let W := discretizedJointSet hJ y xSeq hq1 β hβ
   have hW : IsCompact W := isCompact_discretizedJointSet hJ y xSeq hq1 β hβ
-  have hsumW := summable_setRadius_sq_of_summable_of_four_mul_sq_lt hW
-    (setRadius_discretizedJointSet_le hJ y xSeq hq1 β hβ) (fun n ↦ (ha n).le) hr hsum
+  have hsumW := summable_setRadius_sq_of_summable_of_le hW Metric.diam_nonneg
+    (setRadius_discretizedJointSet_le hJ y xSeq hq1 β hβ) (fun n ↦ (ha n).le) hsum
   exact isUniversalContinuousKernel_pullback_ell2Embed hb hq1 hW
     (fun z hz ↦ by
       obtain ⟨x, rfl⟩ := hz; exact ell2Embed_mem_discretizedJointSet hJ y xSeq hq1 β hβ x)
@@ -715,7 +718,7 @@ theorem isUniversalContinuousKernel_exactDiscretizedRadial
       obtain ⟨x, rfl⟩ := hz; exact ell2Embed_mem_discretizedJointSet hJ y xSeq hq1 β hβ x)
     (isUniversalContinuousKernel_radialKernel_l2 hW hμ)
 
-/-- **Theorem 13 (Taylor kernel case)**: for any `ε > 0` and `f ∈ C(X, ℝ)`, there exists `h_hat` in
+/-- **Theorem 15 (Taylor kernel case)**: for any `ε > 0` and `f ∈ C(X, ℝ)`, there exists `h_hat` in
 the canonical RKHS of the discretized Taylor kernel `discretizedKernel ... (taylorKernel W a)` such
 that `‖f - rkhsToContinuousMap _ hkc_hat h_hat‖ ≤ ε + √η * √(2 * diam(X) * taylorDerivBound a
 (diam(X))) * ‖minNormApprox hk hε f‖`. -/
@@ -727,8 +730,8 @@ theorem approx_univ_discretizedKernel_taylor
     (hβ : ∀ j : Fin J,
       (∑' n : ℕ, if β n = j then 1 / q ^ (2 * n) else 0) = (1 / (J : ℝ)) * (q ^ 2 / (q ^ 2 - 1)))
     {a : ℕ → ℝ} (ha : ∀ n, 0 < a n)
-    {r : ℝ} (hr : 4 * Metric.diam (Set.univ : Set X) ^ 2 < r)
-    (hsum : Summable fun n : ℕ ↦ a n * r ^ n)
+    (hsum' : Summable fun n : ℕ ↦
+      (n : ℝ) * a n * (4 * Metric.diam (Set.univ : Set X) ^ 2) ^ (n - 1))
     (hk : IsUniversalContinuousKernel (fun x x' : X ↦
       taylorKernel (discretizedJointSet hJ y xSeq hq1 β hβ) a
         ⟨ell2Embed xSeq hq1 x, ell2Embed_mem_discretizedJointSet hJ y xSeq hq1 β hβ x⟩
@@ -740,10 +743,10 @@ theorem approx_univ_discretizedKernel_taylor
     let hkW : Matrix.PosSemidef (taylorKernel W a) :=
       (isUniversalContinuousKernel_taylorKernel_l2
         (isCompact_discretizedJointSet hJ y xSeq hq1 β hβ) ha
-        (summable_setRadius_sq_of_summable_of_four_mul_sq_lt
-          (isCompact_discretizedJointSet hJ y xSeq hq1 β hβ)
+        (summable_setRadius_sq_of_summable_deriv
+          (isCompact_discretizedJointSet hJ y xSeq hq1 β hβ) Metric.diam_nonneg
           (setRadius_discretizedJointSet_le hJ y xSeq hq1 β hβ)
-          (fun n ↦ (ha n).le) hr hsum)).posSemidef
+          (fun n ↦ (ha n).le) hsum')).posSemidef
     ∃ h_hat : (posSemidef_discretizedKernel hJ y xSeq hq1 β hβ hkW).KolmogorovSpace,
       ‖f - rkhsToContinuousMap
         (posSemidef_discretizedKernel hJ y xSeq hq1 β hβ hkW) hkc_hat h_hat‖ ≤
@@ -763,7 +766,7 @@ theorem approx_univ_discretizedKernel_taylor
   refine ⟨h_hat, ?_⟩
   have h1 := minNormFeatureApprox_norm_sub_le hk (pullbackFeatureMap hkW g_exact) hΦ_inner hε f
   have h2 := norm_rkhsToContinuousMap_discretized_sub_le_taylor
-    hJ hcov hq1 hnear hβ ha hr hsum hkW hk.continuous hkc_hat hW_star
+    hJ hcov hq1 hnear hβ ha hsum' hkW hk.continuous hkc_hat hW_star
   have hnorm_eq : ‖hW_star‖ = ‖minNormApprox hk hε f‖ :=
     norm_minNormFeatureApprox_eq_norm_minNormApprox
       hk (pullbackFeatureMap hkW g_exact) hΦ_inner hε f
@@ -771,7 +774,7 @@ theorem approx_univ_discretizedKernel_taylor
   exact norm_sub_rkhsToContinuousMap_pullback_le hkW g_exact g_hat hk.continuous hkc_hat f hW_star
     h1 h2
 
-/-- Tolerance-indexed approximate universality of the discretized Taylor kernel (Theorem 13). -/
+/-- Tolerance-indexed approximate universality of the discretized Taylor kernel (Theorem 15). -/
 theorem isTolApproxUniversalContinuousKernel_discretizedKernel_taylor
     {X : Type*} [MetricSpace X] [CompactSpace X]
     {J : ℕ} (hJ : 0 < J) {y : Fin J → X} {η : ℝ} (hcov : IsEtaCover y η)
@@ -780,8 +783,8 @@ theorem isTolApproxUniversalContinuousKernel_discretizedKernel_taylor
     (hβ : ∀ j : Fin J,
       (∑' n : ℕ, if β n = j then 1 / q ^ (2 * n) else 0) = (1 / (J : ℝ)) * (q ^ 2 / (q ^ 2 - 1)))
     {a : ℕ → ℝ} (ha : ∀ n, 0 < a n)
-    {r : ℝ} (hr : 4 * Metric.diam (Set.univ : Set X) ^ 2 < r)
-    (hsum : Summable fun n : ℕ ↦ a n * r ^ n)
+    (hsum' : Summable fun n : ℕ ↦
+      (n : ℝ) * a n * (4 * Metric.diam (Set.univ : Set X) ^ 2) ^ (n - 1))
     (hk : IsUniversalContinuousKernel (fun x x' : X ↦
       taylorKernel (discretizedJointSet hJ y xSeq hq1 β hβ) a
         ⟨ell2Embed xSeq hq1 x, ell2Embed_mem_discretizedJointSet hJ y xSeq hq1 β hβ x⟩
@@ -799,18 +802,18 @@ theorem isTolApproxUniversalContinuousKernel_discretizedKernel_taylor
   let W := discretizedJointSet hJ y xSeq hq1 β hβ
   have hW : IsCompact W := isCompact_discretizedJointSet hJ y xSeq hq1 β hβ
   have htaylorW := isUniversalContinuousKernel_taylorKernel_l2 hW ha
-    (summable_setRadius_sq_of_summable_of_four_mul_sq_lt hW
-      (setRadius_discretizedJointSet_le hJ y xSeq hq1 β hβ) (fun n ↦ (ha n).le) hr hsum)
+    (summable_setRadius_sq_of_summable_deriv hW Metric.diam_nonneg
+      (setRadius_discretizedJointSet_le hJ y xSeq hq1 β hβ) (fun n ↦ (ha n).le) hsum')
   have hkc_hat : Continuous (uncurry (discretizedKernel hJ y xSeq hq1 β hβ (taylorKernel W a))) :=
     continuous_discretizedKernel hJ y xSeq hq1 β hβ htaylorW.continuous
   rw [isTolApproxUniversalContinuousKernel_def]
   refine ⟨posSemidef_discretizedKernel hJ y xSeq hq1 β hβ htaylorW.posSemidef, hkc_hat, ?_⟩
   intro ε hε f
   obtain ⟨h_hat, hh_hat⟩ :=
-    approx_univ_discretizedKernel_taylor hJ hcov hq1 hnear hβ ha hr hsum hk hkc_hat hε f
+    approx_univ_discretizedKernel_taylor hJ hcov hq1 hnear hβ ha hsum' hk hkc_hat hε f
   exact ⟨h_hat, by rwa [dite_eq_left hε]⟩
 
-/-- **Theorem 13 (radial kernel case)**: for any `ε > 0` and `f ∈ C(X, ℝ)`, there exists `h_hat` in
+/-- **Theorem 15 (radial kernel case)**: for any `ε > 0` and `f ∈ C(X, ℝ)`, there exists `h_hat` in
 the canonical RKHS of the discretized radial kernel `discretizedKernel ... (radialKernel W μ)` such
 that `‖f - rkhsToContinuousMap _ hkc_hat h_hat‖ ≤ ε + η * √(2 * radialDerivBound μ (diam(X))) *
 ‖minNormApprox hk hε f‖`. -/
@@ -859,7 +862,7 @@ theorem approx_univ_discretizedKernel_radial
   exact norm_sub_rkhsToContinuousMap_pullback_le hkW g_exact g_hat hk.continuous hkc_hat f hW_star
     h1 h2
 
-/-- Tolerance-indexed approximate universality of the discretized radial kernel (Theorem 13). -/
+/-- Tolerance-indexed approximate universality of the discretized radial kernel (Theorem 15). -/
 theorem isTolApproxUniversalContinuousKernel_discretizedKernel_radial
     {X : Type*} [MetricSpace X] [CompactSpace X]
     {J : ℕ} (hJ : 0 < J) {y : Fin J → X} {η : ℝ} (hcov : IsEtaCover y η)
@@ -893,7 +896,7 @@ theorem isTolApproxUniversalContinuousKernel_discretizedKernel_radial
     approx_univ_discretizedKernel_radial hJ hcov hq1 hnear hβ hμ hμ_int hk hkc_hat hε f
   exact ⟨h_hat, by rwa [dite_eq_left hε]⟩
 
-/-! ### 4. Truncated Kernel $k_t$ and Approximate Universality (Theorem 15) -/
+/-! ### 4. Truncated Kernel $k_t$ and Approximate Universality (Theorem 17) -/
 
 /-- Set-radius upper bound `setRadius (truncatedJointSet ...) ≤ diam(X)`. -/
 theorem setRadius_truncatedJointSet_le {X : Type*} [MetricSpace X] [CompactSpace X]
@@ -1007,16 +1010,15 @@ theorem isUniversalContinuousKernel_exactTruncatedTaylor
     {X : Type*} [MetricSpace X] [CompactSpace X]
     {xSeq : ℕ → X} (hb : IsMetricBasis xSeq) (N : ℕ) {q : ℝ} (hq : 1 < q)
     {a : ℕ → ℝ} (ha : ∀ n, 0 < a n)
-    {r : ℝ} (hr : 4 * Metric.diam (Set.univ : Set X) ^ 2 < r)
-    (hsum : Summable fun n : ℕ ↦ a n * r ^ n) :
+    (hsum : Summable fun n : ℕ ↦ a n * (Metric.diam (Set.univ : Set X) ^ 2) ^ n) :
     IsUniversalContinuousKernel (fun x x' : X ↦
       taylorKernel (truncatedJointSet xSeq N hq) a
         ⟨ell2Embed xSeq hq x, ell2Embed_mem_truncatedJointSet xSeq N hq x⟩
         ⟨ell2Embed xSeq hq x', ell2Embed_mem_truncatedJointSet xSeq N hq x'⟩) := by
   let W := truncatedJointSet xSeq N hq
   have hW : IsCompact W := isCompact_truncatedJointSet xSeq N hq
-  have hsumW := summable_setRadius_sq_of_summable_of_four_mul_sq_lt hW
-    (setRadius_truncatedJointSet_le xSeq N hq) (fun n ↦ (ha n).le) hr hsum
+  have hsumW := summable_setRadius_sq_of_summable_of_le hW Metric.diam_nonneg
+    (setRadius_truncatedJointSet_le xSeq N hq) (fun n ↦ (ha n).le) hsum
   exact isUniversalContinuousKernel_pullback_ell2Embed hb hq hW
     (fun z hz ↦ by obtain ⟨x, rfl⟩ := hz; exact ell2Embed_mem_truncatedJointSet xSeq N hq x)
     (isUniversalContinuousKernel_taylorKernel_l2 hW ha hsumW)
@@ -1042,8 +1044,8 @@ theorem norm_rkhsToContinuousMap_truncated_sub_le_taylor
     {X : Type*} [MetricSpace X] [CompactSpace X]
     (xSeq : ℕ → X) (N : ℕ) {q : ℝ} (hq : 1 < q)
     {a : ℕ → ℝ} (ha : ∀ n, 0 < a n)
-    {r : ℝ} (hr : 4 * Metric.diam (Set.univ : Set X) ^ 2 < r)
-    (hsum : Summable fun n : ℕ ↦ a n * r ^ n)
+    (hsum' : Summable fun n : ℕ ↦
+      (n : ℝ) * a n * (4 * Metric.diam (Set.univ : Set X) ^ 2) ^ (n - 1))
     (hkW : Matrix.PosSemidef (taylorKernel (truncatedJointSet xSeq N hq) a))
     (hkc : Continuous (uncurry fun x x' : X ↦
       taylorKernel (truncatedJointSet xSeq N hq) a
@@ -1072,7 +1074,7 @@ theorem norm_rkhsToContinuousMap_truncated_sub_le_taylor
   have hq0 : 0 < q := zero_lt_one.trans hq
   let D_X := Metric.diam (Set.univ : Set X)
   let C_K := taylorDerivBound a D_X
-  have hC_nn : 0 ≤ C_K := taylorDerivBound_nonneg (fun n ↦ (ha n).le) hr hsum
+  have hC_nn : 0 ≤ C_K := taylorDerivBound_nonneg (fun n ↦ (ha n).le) hsum'
   let δ := q ^ (-(N : ℝ) / 2) * D_X * Real.sqrt (2 * C_K)
   have hδ0 : 0 ≤ δ :=
     mul_nonneg (mul_nonneg (Real.rpow_nonneg hq0.le _) Metric.diam_nonneg) (Real.sqrt_nonneg _)
@@ -1086,7 +1088,7 @@ theorem norm_rkhsToContinuousMap_truncated_sub_le_taylor
                 ((1 : ℝ) / 2) :=
             norm_kolmogorovFeature_taylorKernel_sub_le
               (isCompact_truncatedJointSet xSeq N hq) Metric.diam_nonneg
-              (setRadius_truncatedJointSet_le xSeq N hq) ha hr hsum hkW
+              (setRadius_truncatedJointSet_le xSeq N hq) ha hsum' hkW
               (g_exact x) (g_t x)
       _ ≤ Real.sqrt (2 * D_X * C_K) * (D_X / q ^ N) ^ ((1 : ℝ) / 2) :=
             mul_le_mul_of_nonneg_left
@@ -1155,7 +1157,7 @@ theorem norm_rkhsToContinuousMap_truncated_sub_le_radial
   exact (norm_rkhsToContinuousMap_pullbackFeatureToMap_sub_le_of_forall
     hkW g_exact g_t hkc hkc_t hW hδ0 hbound).trans_eq (mul_comm _ _)
 
-/-- **Theorem 15 (Taylor kernel case)**: for any `ε > 0` and `f ∈ C(X, ℝ)`, there exists `h_t` in
+/-- **Theorem 17 (Taylor kernel case)**: for any `ε > 0` and `f ∈ C(X, ℝ)`, there exists `h_t` in
 the canonical RKHS of the truncated Taylor kernel `truncatedKernel xSeq N hq (taylorKernel W a)`
 such that `‖f - rkhsToContinuousMap _ hkc_t h_t‖ ≤ ε + q ^ (-N / 2) * diam(X) *
 √(2 * taylorDerivBound a (diam(X))) * ‖minNormApprox hk hε f‖`. -/
@@ -1163,8 +1165,8 @@ theorem approx_univ_truncatedKernel_taylor
     {X : Type*} [MetricSpace X] [CompactSpace X]
     {xSeq : ℕ → X} (N : ℕ) {q : ℝ} (hq : 1 < q)
     {a : ℕ → ℝ} (ha : ∀ n, 0 < a n)
-    {r : ℝ} (hr : 4 * Metric.diam (Set.univ : Set X) ^ 2 < r)
-    (hsum : Summable fun n : ℕ ↦ a n * r ^ n)
+    (hsum' : Summable fun n : ℕ ↦
+      (n : ℝ) * a n * (4 * Metric.diam (Set.univ : Set X) ^ 2) ^ (n - 1))
     (hk : IsUniversalContinuousKernel (fun x x' : X ↦
       taylorKernel (truncatedJointSet xSeq N hq) a
         ⟨ell2Embed xSeq hq x, ell2Embed_mem_truncatedJointSet xSeq N hq x⟩
@@ -1176,10 +1178,10 @@ theorem approx_univ_truncatedKernel_taylor
     let hkW : Matrix.PosSemidef (taylorKernel W a) :=
       (isUniversalContinuousKernel_taylorKernel_l2
         (isCompact_truncatedJointSet xSeq N hq) ha
-        (summable_setRadius_sq_of_summable_of_four_mul_sq_lt
-          (isCompact_truncatedJointSet xSeq N hq)
+        (summable_setRadius_sq_of_summable_deriv
+          (isCompact_truncatedJointSet xSeq N hq) Metric.diam_nonneg
           (setRadius_truncatedJointSet_le xSeq N hq)
-          (fun n ↦ (ha n).le) hr hsum)).posSemidef
+          (fun n ↦ (ha n).le) hsum')).posSemidef
     ∃ h_t : (posSemidef_truncatedKernel xSeq N hq hkW).KolmogorovSpace,
       ‖f - rkhsToContinuousMap (posSemidef_truncatedKernel xSeq N hq hkW) hkc_t h_t‖ ≤
         ε + (q ^ (-(N : ℝ) / 2) * Metric.diam (Set.univ : Set X) *
@@ -1197,7 +1199,7 @@ theorem approx_univ_truncatedKernel_taylor
   refine ⟨h_t, ?_⟩
   have h1 := minNormFeatureApprox_norm_sub_le hk (pullbackFeatureMap hkW g_exact) hΦ_inner hε f
   have h2 := norm_rkhsToContinuousMap_truncated_sub_le_taylor
-    xSeq N hq ha hr hsum hkW hk.continuous hkc_t hW_star
+    xSeq N hq ha hsum' hkW hk.continuous hkc_t hW_star
   have hnorm_eq : ‖hW_star‖ = ‖minNormApprox hk hε f‖ :=
     norm_minNormFeatureApprox_eq_norm_minNormApprox
       hk (pullbackFeatureMap hkW g_exact) hΦ_inner hε f
@@ -1205,13 +1207,13 @@ theorem approx_univ_truncatedKernel_taylor
   exact norm_sub_rkhsToContinuousMap_pullback_le hkW g_exact g_t hk.continuous hkc_t f hW_star
     h1 h2
 
-/-- Tolerance-indexed approximate universality of the truncated Taylor kernel (Theorem 15). -/
+/-- Tolerance-indexed approximate universality of the truncated Taylor kernel (Theorem 17). -/
 theorem isTolApproxUniversalContinuousKernel_truncatedKernel_taylor
     {X : Type*} [MetricSpace X] [CompactSpace X]
     {xSeq : ℕ → X} (N : ℕ) {q : ℝ} (hq : 1 < q)
     {a : ℕ → ℝ} (ha : ∀ n, 0 < a n)
-    {r : ℝ} (hr : 4 * Metric.diam (Set.univ : Set X) ^ 2 < r)
-    (hsum : Summable fun n : ℕ ↦ a n * r ^ n)
+    (hsum' : Summable fun n : ℕ ↦
+      (n : ℝ) * a n * (4 * Metric.diam (Set.univ : Set X) ^ 2) ^ (n - 1))
     (hk : IsUniversalContinuousKernel (fun x x' : X ↦
       taylorKernel (truncatedJointSet xSeq N hq) a
         ⟨ell2Embed xSeq hq x, ell2Embed_mem_truncatedJointSet xSeq N hq x⟩
@@ -1227,17 +1229,17 @@ theorem isTolApproxUniversalContinuousKernel_truncatedKernel_taylor
   let W := truncatedJointSet xSeq N hq
   have hW : IsCompact W := isCompact_truncatedJointSet xSeq N hq
   have htaylorW := isUniversalContinuousKernel_taylorKernel_l2 hW ha
-    (summable_setRadius_sq_of_summable_of_four_mul_sq_lt hW
-      (setRadius_truncatedJointSet_le xSeq N hq) (fun n ↦ (ha n).le) hr hsum)
+    (summable_setRadius_sq_of_summable_deriv hW Metric.diam_nonneg
+      (setRadius_truncatedJointSet_le xSeq N hq) (fun n ↦ (ha n).le) hsum')
   have hkc_t : Continuous (uncurry (truncatedKernel xSeq N hq (taylorKernel W a))) :=
     continuous_truncatedKernel xSeq N hq htaylorW.continuous
   rw [isTolApproxUniversalContinuousKernel_def]
   refine ⟨posSemidef_truncatedKernel xSeq N hq htaylorW.posSemidef, hkc_t, ?_⟩
   intro ε hε f
-  obtain ⟨h_t, hh_t⟩ := approx_univ_truncatedKernel_taylor N hq ha hr hsum hk hkc_t hε f
+  obtain ⟨h_t, hh_t⟩ := approx_univ_truncatedKernel_taylor N hq ha hsum' hk hkc_t hε f
   exact ⟨h_t, by rwa [dite_eq_left hε]⟩
 
-/-- **Theorem 15 (radial kernel case)**: for any `ε > 0` and `f ∈ C(X, ℝ)`, there exists `h_t` in
+/-- **Theorem 17 (radial kernel case)**: for any `ε > 0` and `f ∈ C(X, ℝ)`, there exists `h_t` in
 the canonical RKHS of the truncated radial kernel `truncatedKernel xSeq N hq (radialKernel W μ)`
 such that `‖f - rkhsToContinuousMap _ hkc_t h_t‖ ≤ ε + q ^ (-N) * diam(X) *
 √(2 * radialDerivBound μ (diam(X))) * ‖minNormApprox hk hε f‖`. -/
@@ -1282,7 +1284,7 @@ theorem approx_univ_truncatedKernel_radial
   exact norm_sub_rkhsToContinuousMap_pullback_le hkW g_exact g_t hk.continuous hkc_t f hW_star
     h1 h2
 
-/-- Tolerance-indexed approximate universality of the truncated radial kernel (Theorem 15). -/
+/-- Tolerance-indexed approximate universality of the truncated radial kernel (Theorem 17). -/
 theorem isTolApproxUniversalContinuousKernel_truncatedKernel_radial
     {X : Type*} [MetricSpace X] [CompactSpace X]
     {xSeq : ℕ → X} (N : ℕ) {q : ℝ} (hq : 1 < q)
@@ -1312,14 +1314,14 @@ theorem isTolApproxUniversalContinuousKernel_truncatedKernel_radial
   exact ⟨h_t, by rwa [dite_eq_left hε]⟩
 
 /-- Truncation order `2 ≤ N` specialization of `approx_univ_truncatedKernel_taylor`
-(Theorem 15 with $N \ge 2$), bounding the error factor by $q^{-1} \mathrm{diam}(\mathcal{X})
+(Theorem 17 with $N \ge 2$), bounding the error factor by $q^{-1} \mathrm{diam}(\mathcal{X})
 \sqrt{2 C_{K'}}$. -/
 theorem approx_univ_truncatedKernel_taylor_of_two_le
     {X : Type*} [MetricSpace X] [CompactSpace X]
     {xSeq : ℕ → X} {N : ℕ} (hN : 2 ≤ N) {q : ℝ} (hq : 1 < q)
     {a : ℕ → ℝ} (ha : ∀ n, 0 < a n)
-    {r : ℝ} (hr : 4 * Metric.diam (Set.univ : Set X) ^ 2 < r)
-    (hsum : Summable fun n : ℕ ↦ a n * r ^ n)
+    (hsum' : Summable fun n : ℕ ↦
+      (n : ℝ) * a n * (4 * Metric.diam (Set.univ : Set X) ^ 2) ^ (n - 1))
     (hk : IsUniversalContinuousKernel (fun x x' : X ↦
       taylorKernel (truncatedJointSet xSeq N hq) a
         ⟨ell2Embed xSeq hq x, ell2Embed_mem_truncatedJointSet xSeq N hq x⟩
@@ -1331,16 +1333,16 @@ theorem approx_univ_truncatedKernel_taylor_of_two_le
     let hkW : Matrix.PosSemidef (taylorKernel W a) :=
       (isUniversalContinuousKernel_taylorKernel_l2
         (isCompact_truncatedJointSet xSeq N hq) ha
-        (summable_setRadius_sq_of_summable_of_four_mul_sq_lt
-          (isCompact_truncatedJointSet xSeq N hq)
+        (summable_setRadius_sq_of_summable_deriv
+          (isCompact_truncatedJointSet xSeq N hq) Metric.diam_nonneg
           (setRadius_truncatedJointSet_le xSeq N hq)
-          (fun n ↦ (ha n).le) hr hsum)).posSemidef
+          (fun n ↦ (ha n).le) hsum')).posSemidef
     ∃ h_t : (posSemidef_truncatedKernel xSeq N hq hkW).KolmogorovSpace,
       ‖f - rkhsToContinuousMap (posSemidef_truncatedKernel xSeq N hq hkW) hkc_t h_t‖ ≤
         ε + (q ^ (-1 : ℝ) * Metric.diam (Set.univ : Set X) *
           Real.sqrt (2 * taylorDerivBound a (Metric.diam (Set.univ : Set X)))) *
           ‖minNormApprox hk hε f‖ := by
-  obtain ⟨h_t, hh_t⟩ := approx_univ_truncatedKernel_taylor N hq ha hr hsum hk hkc_t hε f
+  obtain ⟨h_t, hh_t⟩ := approx_univ_truncatedKernel_taylor N hq ha hsum' hk hkc_t hε f
   refine ⟨h_t, hh_t.trans ?_⟩
   have hN_cast : (2 : ℝ) ≤ (N : ℝ) := Nat.ofNat_le_cast.mpr hN
   have hpow : q ^ (-(N : ℝ) / 2) ≤ q ^ (-1 : ℝ) :=
@@ -1348,7 +1350,7 @@ theorem approx_univ_truncatedKernel_taylor_of_two_le
   gcongr
 
 /-- Truncation order `2 ≤ N` specialization of `approx_univ_truncatedKernel_radial`
-(Theorem 15 with $N \ge 2$), bounding the error factor by $q^{-2} \mathrm{diam}(\mathcal{X})
+(Theorem 17 with $N \ge 2$), bounding the error factor by $q^{-2} \mathrm{diam}(\mathcal{X})
 \sqrt{2 C_{K'}}$. -/
 theorem approx_univ_truncatedKernel_radial_of_two_le
     {X : Type*} [MetricSpace X] [CompactSpace X]
@@ -1382,7 +1384,7 @@ theorem approx_univ_truncatedKernel_radial_of_two_le
 
 /-- Intended-domain instantiation on `[0, 1]` with `J = 2`, endpoint cover `y = ![0, 1]`,
 covering radius `η = 1 / 2`, decay rate `q = 5 / 4`, truncation order `N = 2`, and Gaussian
-measure `gaussianMeasure 1` (`σ = 1`), showing that all hypotheses of Theorems 13 and 15 hold
+measure `gaussianMeasure 1` (`σ = 1`), showing that all hypotheses of Theorems 15 and 17 hold
 jointly on a concrete compact metric space. -/
 theorem unitIntervalGaussianApproxUnivWitness :
     let X := Set.Icc (0 : ℝ) 1

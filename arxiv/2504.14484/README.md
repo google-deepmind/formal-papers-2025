@@ -1,5 +1,7 @@
 # Digraphs of potential barriers: properties of their tree structure and algorithm for constructing minimum spanning forests
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Digraphs of potential barriers: properties of their tree structure and algorithm for constructing minimum spanning forests*
@@ -12,7 +14,7 @@
 
 ## Overview & Scope
 
-This directory formalizes V. A. Buslov's paper *Digraphs of potential barriers: properties of their tree structure and algorithm for constructing minimum spanning forests* (`arXiv:2504.14484v2`, snapshot dated `2025-04-22`, compiled from `main.tex`) inside `namespace Papers.arxiv_2504_14484`.
+This directory formalizes V. A. Buslov's paper *Digraphs of potential barriers: properties of their tree structure and algorithm for constructing minimum spanning forests* (`arXiv:2504.14484v1`, snapshot dated `2025-04-22`, compiled from `main.tex`) inside `namespace Papers.arxiv_2504_14484`.
 
 - **Axioms & completeness**: Every compiled definition, property, claim, proposition, theorem, corollary, concrete 3-vertex and 4-vertex example/counterexample, complexity bound, road-network effective-cost decomposition, and conductance/out-forest duality statement in the paper is formalized with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms or external axiomatized theorems.
 - **Shared mathematical foundations**:

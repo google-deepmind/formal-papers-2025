@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Demianowicz, "Progress in the study
-   of the (non)existence of genuinely unextendible product bases", arXiv:2509.26135 (v1),
+   of the (non)existence of genuinely unextendible product bases", arXiv:2509.26135 (v3),
    https://arxiv.org/abs/2509.26135, DOI: https://doi.org/10.1007/s11128-026-05072-w. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -33,7 +33,7 @@ characterize 13-vertex 4-regular `FOR(3)` graphs.
 ## Source correspondence & errata
 
 * Figures 4–8, Section III.C.2–III.C.3, Eq. (5)–(6), and Lemma 3 in
-  `GUPB-forbidden-induced-arXiv-v2.tex` (`arXiv:2509.26135v1`).
+  `GUPB-forbidden-induced-arXiv-v2.tex` (`arXiv:2509.26135v3`).
 * Figure 6 caption (line 1149) writes `$K_3$` highlighted in `$M_{503}$`; the highlighted 5-vertex
   induced subgraph `{v_1, v_2, v_3, v_4, v_8}` is `$K_5$` (the kite graph).
 -/

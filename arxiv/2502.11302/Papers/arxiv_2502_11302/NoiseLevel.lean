@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Frank E. Curtis, Shima Dezfulian, Andreas
    Waechter, "An interior-point algorithm for continuous nonlinearly constrained optimization
-   with noisy function and derivative evaluations", arXiv:2502.11302,
+   with noisy function and derivative evaluations", arXiv:2502.11302 (v1),
    https://arxiv.org/abs/2502.11302, DOI: https://doi.org/10.1007/s10107-026-02433-2. Original
-   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,8 +17,8 @@ public import Papers.arxiv_2502_11302.NullspaceFinsler
 /-!
 # Jacobian Noise-Level Assumption and Stewart Oblique-Projection Bound (`arxiv-2502.11302`)
 
-Formalizes `Assumption \ref{ass.noise_level}` (`AssumptionNoiseLevel`), sufficiency for small
-`ε_J`, the Stewart oblique-projection difference bound (`\eqref{eq.Delta_P}`), the shared
+Formalizes `Assumption 4.4` (`AssumptionNoiseLevel`), sufficiency for small
+`ε_J`, the Stewart oblique-projection difference bound (`(41)`), the shared
 `l2_opNorm_inv_mul_transpose_sub_le` estimate, and positive/negative `Fin 2` witnesses.
 
 ## Main declarations
@@ -31,7 +31,7 @@ Formalizes `Assumption \ref{ass.noise_level}` (`AssumptionNoiseLevel`), sufficie
 
 ## Source correspondence
 
-* `body.tex`, `body.tex:569-610` (`ass.noise_level`, `eq.Delta_P`).
+* `body.tex`, `body.tex:569-610` (`Assumption 4.4`, `Eq. (41)`).
 
 ## Formalization notes
 
@@ -39,7 +39,7 @@ Formalizes `Assumption \ref{ass.noise_level}` (`AssumptionNoiseLevel`), sufficie
   index `k` in `(J̄_k Γ̄_k⁻¹ J̄_kᵀ)⁻¹`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set
 open scoped BigOperators InnerProductSpace Matrix.Norms.L2Operator MatrixOrder Topology
@@ -59,7 +59,7 @@ private lemma l2_opNorm_transpose_eq {m p : Type*} [Fintype m] [DecidableEq m] [
 
 end NoiseLevelHelpers
 
-/-! ### 4. Jacobian Noise-Level Assumption (`Assumption \ref{ass.noise_level}`) and Stewart Bound -/
+/-! ### 4. Jacobian Noise-Level Assumption (`Assumption 4.4`) and Stewart Bound -/
 section NoiseLevelAndStewart
 variable {n q : ℕ}
 section NoiseLevelDef
@@ -67,9 +67,9 @@ variable (P : NlpProblem n q) (O : NoisyOracle n q) (ε : NoiseBounds)
   (zSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q))
   (WSeq : ℕ → Matrix (Fin n ⊕ Fin q) (Fin n ⊕ Fin q) ℝ) (kJ : ℕ) (lam : ℝ)
 
-/-- Repaired Jacobian perturbation assumption (`Assumption \ref{ass.noise_level}`, Erratum 3)
+/-- Repaired Jacobian perturbation assumption (`Assumption 4.4`, Formalization Note 4)
 with transpose `(J̄_k Γ̄_k⁻¹ J̄_kᵀ)⁻¹` and tail index `k ≥ k_J`. -/
-def AssumptionNoiseLevel : Prop := ∀ k, kJ ≤ k →
+@[expose] def AssumptionNoiseLevel : Prop := ∀ k, kJ ≤ k →
   ‖(P.trueBarrierJac (zSeq k) * (gammaMat (WSeq k) lam (P.trueBarrierJac (zSeq k)))⁻¹ *
       (P.trueBarrierJac (zSeq k))ᵀ)⁻¹‖ * (‖P.trueBarrierJac (zSeq k)‖ *
       ‖(gammaMat (WSeq k) lam (O.barrierJac (zSeq k)))⁻¹ * (O.barrierJac (zSeq k))ᵀ -
@@ -85,9 +85,8 @@ theorem assumptionNoiseLevel_def :
       let J := O.barrierJac (zSeq k); let JBar := P.trueBarrierJac (zSeq k)
       let Γ := gammaMat (WSeq k) lam J; let ΓBar := gammaMat (WSeq k) lam JBar
       ‖(JBar * ΓBar⁻¹ * JBarᵀ)⁻¹‖ * (‖JBar‖ * ‖Γ⁻¹ * Jᵀ - ΓBar⁻¹ * JBarᵀ‖ +
-        ‖ΓBar⁻¹ * JBarᵀ‖ * ε.epsJ + ‖Γ⁻¹ * Jᵀ - ΓBar⁻¹ * JBarᵀ‖ * ε.epsJ) < 1 := Iff.rfl
-/-- Simp/grind characterization of `AssumptionNoiseLevel`. -/
-@[simp, grind =]
+        ‖ΓBar⁻¹ * JBarᵀ‖ * ε.epsJ + ‖Γ⁻¹ * Jᵀ - ΓBar⁻¹ * JBarᵀ‖ * ε.epsJ) < 1 := by rfl
+/-- Characterization of `AssumptionNoiseLevel`. -/
 theorem assumptionNoiseLevel_iff : AssumptionNoiseLevel P O ε zSeq WSeq kJ lam ↔ ∀ k, kJ ≤ k →
   ‖(P.trueBarrierJac (zSeq k) * (gammaMat (WSeq k) lam (P.trueBarrierJac (zSeq k)))⁻¹ *
       (P.trueBarrierJac (zSeq k))ᵀ)⁻¹‖ * (‖P.trueBarrierJac (zSeq k)‖ *
@@ -97,7 +96,7 @@ theorem assumptionNoiseLevel_iff : AssumptionNoiseLevel P O ε zSeq WSeq kJ lam 
       (P.trueBarrierJac (zSeq k))ᵀ‖ * ε.epsJ +
     ‖(gammaMat (WSeq k) lam (O.barrierJac (zSeq k)))⁻¹ * (O.barrierJac (zSeq k))ᵀ -
       (gammaMat (WSeq k) lam (P.trueBarrierJac (zSeq k)))⁻¹ *
-        (P.trueBarrierJac (zSeq k))ᵀ‖ * ε.epsJ) < 1 := Iff.rfl
+        (P.trueBarrierJac (zSeq k))ᵀ‖ * ε.epsJ) < 1 := by rfl
 end NoiseLevelDef
 
 /-- Perturbation bound on `Γ⁻¹ Jᵀ - Γ̄⁻¹ J̄ᵀ` for `l2_opNorm_obliqueComplProj_sub_le`. -/
@@ -192,7 +191,7 @@ theorem assumptionNoiseLevel_of_epsJ_small {P : NlpProblem n q}
         mul_lt_mul_of_pos_right (heps_lt.trans_le (min_le_right _ _)) (by positivity)
     _ = 1 := div_mul_cancel₀ _ (by positivity)
 
-/-- **Stewart's oblique projector perturbation bound (`\eqref{eq.Delta_P}`, `body.tex:605-611`)**
+/-- **Stewart's oblique projector perturbation bound (`(41)`, `body.tex:605-611`)**
 under `AssumptionNoiseLevel`. -/
 theorem l2_opNorm_obliqueComplProj_sub_le_of_assumptionNoiseLevel
     {P : NlpProblem n q} {O : NoisyOracle n q} {ε : NoiseBounds}
@@ -293,7 +292,7 @@ private lemma fin2Zero_jac_eval :
       combinedJac (0 : Matrix (Fin 2) (Fin 2) ℝ) (onesVec 2) ∧
     gammaMat (1 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ) 0
         (combinedJac (0 : Matrix (Fin 2) (Fin 2) ℝ) (onesVec 2)) = 1 :=
-  ⟨by rw [NoisyOracle.barrierJac_def]; rfl,
+  ⟨by rw [NoisyOracle.barrierJac_def, primalS_mkPrimal]; rfl,
    by rw [NlpProblem.trueBarrierJac_def, primalX_mkPrimal, primalS_mkPrimal, fin2ZeroProb_trueJacI],
    by rw [gammaMat_def, zero_smul, add_zero]⟩
 

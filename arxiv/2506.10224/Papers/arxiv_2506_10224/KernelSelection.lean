@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alejandro N Diaz, Shane A McQuarrie, John T
    Tencer, Patrick J Blonigan, "Interpretable and flexible non-intrusive reduced-order models
-   using reproducing kernel Hilbert spaces", arXiv:2506.10224 (v1),
+   using reproducing kernel Hilbert spaces", arXiv:2506.10224 (v2),
    https://arxiv.org/abs/2506.10224, DOI: https://doi.org/10.1016/j.cma.2026.118734. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ public import Papers.arxiv_2506_10224.KernelInterpolation
 # Scenario-Specific Kernel Selection and Input Normalization (Section 2.3)
 
 This module formalizes Section 2.3 of Diaz, McQuarrie, Tencer,
-and Blonigan (`arXiv:2506.10224v1`) under standard Lean axioms:
+and Blonigan (`arXiv:2506.10224v2`) under standard Lean axioms:
 
 1. **Radial basis function (RBF) kernels (`\label{eq:rbf_kernel}`, Table 1)**:
    - `rbfKernel`, `rbfEvalVec`, `rbfInterpolantEval`, and the five Table 1 generator profiles

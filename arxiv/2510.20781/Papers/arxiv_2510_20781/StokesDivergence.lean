@@ -14,7 +14,7 @@ public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 import Mathlib.Analysis.Asymptotics.Lemmas
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
@@ -68,9 +68,9 @@ $\varepsilon \ne 0$.
 
 ## Source correspondence
 
-* Appendix A (`\label{app:stokes}`, lines 735–813 of `main.tex` in `arXiv:2510.20781v1`):
-  `\label{eqn:canonical_qj_large_j_ansatz}`,
-  `\label{eqn:canonical_qj_divergent}`.
+* Appendix A (lines 735–813 of `main.tex` in `arXiv:2510.20781v1`):
+  Eq. (A.1),
+  Eq. (A.13).
 
 ## Formalization Notes
 
@@ -889,24 +889,12 @@ private theorem deriv_and_iteratedDeriv2_abs_rpow {uStar p u : ℝ} (hu : u ≠ 
     rw [hrp_split]
     field_simp [hs_ne]
 
-/-- Exact singular pole recurrence theorem (for general first non-smooth index $j' \ge 0$):
-if $q_j(u) = c_j |u - u^*|^{-(h_0 + 2(j - j'))}$ solves the constant-diffusivity outer recurrence
-$\lambda(u - u^*) q_j'(u) + \lambda h_0 q_j(u) = q_{j-1}''(u)$ for all $j > j'$ at some
-$u_1 \ne u^*$ with $c_{j'} \ne 0$, $h_0 > 0$, and $\lambda > 0$, then:
-1. $c_j \ne 0$ for all $j \ge j'$, with exact closed-form ratio
-   $c_j / c_{j-1} =
-   -\frac{2}{\lambda} \frac{(2(j - j') + h_0 - 2)(2(j - j') + h_0 - 1)}{4(j - j')}$,
-2. the difference between $c_j / c_{j-1}$ and the leading Gamma ratio
-   $-(2 / \lambda)((j - j') + h_0 - 3/2)$ is $\mathcal{O}(1 / j)$ as $j \to \infty$, and
-3. for **every** $u \ne u^*$ and **every** $\varepsilon \ne 0$,
-   $|q_j(u) \varepsilon^j| \to +\infty$ as $j \to \infty$ (unconditional factorial-over-power
-   divergence). -/
-theorem stokesPoleTerm_recurrence_and_divergence {c : ℕ → ℝ} {lam h₀ uStar u₁ : ℝ} {j' : ℕ}
-    (hc_init : c j' ≠ 0) (hh0 : 0 < h₀) (hlam : 0 < lam) (hu₁ : u₁ ≠ uStar)
-    (hrec : ∀ j > j',
-      lam * (u₁ - uStar) * deriv (stokesPoleTerm c h₀ uStar j' j) u₁ +
-        lam * h₀ * stokesPoleTerm c h₀ uStar j' j u₁ =
-        iteratedDeriv 2 (stokesPoleTerm c h₀ uStar j' (j - 1)) u₁) :
+private theorem stokes_pole_coeff_consequences {c : ℕ → ℝ} {lam h₀ uStar : ℝ} {j' : ℕ}
+    (hc_init : c j' ≠ 0) (hh0 : 0 < h₀) (hlam : 0 < lam)
+    (hstep : ∀ m : ℕ,
+      c (j' + m + 1) = (-(2 / lam) *
+        ((2 * ((m + 1 : ℕ) : ℝ) + h₀ - 2) * (2 * ((m + 1 : ℕ) : ℝ) + h₀ - 1)) /
+        (4 * ((m + 1 : ℕ) : ℝ))) * c (j' + m)) :
     (∀ j > j', c (j - 1) ≠ 0 ∧ c j ≠ 0 ∧
       c j / c (j - 1) = -(2 / lam) *
         ((2 * ((j - j' : ℕ) : ℝ) + h₀ - 2) * (2 * ((j - j' : ℕ) : ℝ) + h₀ - 1)) /
@@ -915,69 +903,7 @@ theorem stokesPoleTerm_recurrence_and_divergence {c : ℕ → ℝ} {lam h₀ uSt
       =O[atTop] (fun j : ℕ ↦ (1 : ℝ) / (j : ℝ))) ∧
     (∀ u ≠ uStar, ∀ ε ≠ 0,
       Tendsto (fun j : ℕ ↦ |stokesPoleTerm c h₀ uStar j' j u * ε ^ j|) atTop atTop) := by
-  have hs1_pos : 0 < |u₁ - uStar| := abs_pos.mpr (sub_ne_zero.mpr hu₁)
-  have hs1_ne : u₁ - uStar ≠ 0 := sub_ne_zero.mpr hu₁
   have hlam_ne : lam ≠ 0 := ne_of_gt hlam
-  have hstep : ∀ m : ℕ,
-      c (j' + m + 1) = (-(2 / lam) *
-        ((2 * ((m + 1 : ℕ) : ℝ) + h₀ - 2) * (2 * ((m + 1 : ℕ) : ℝ) + h₀ - 1)) /
-        (4 * ((m + 1 : ℕ) : ℝ))) * c (j' + m) := by
-    intro m
-    have hj_gt : j' + m + 1 > j' := by omega
-    have hode := hrec (j' + m + 1) hj_gt
-    have hsub1 : j' + m + 1 - j' = m + 1 := by omega
-    have hsub2 : j' + m + 1 - 1 = j' + m := by omega
-    have hsub3 : j' + m - j' = m := by omega
-    let p₁ : ℝ := -(h₀ + 2 * ((m + 1 : ℕ) : ℝ))
-    let p₀ : ℝ := -(h₀ + 2 * (m : ℝ))
-    have hfn1 : stokesPoleTerm c h₀ uStar j' (j' + m + 1) =
-        fun x ↦ c (j' + m + 1) * |x - uStar| ^ p₁ := by
-      ext x; simp only [stokesPoleTerm_def, hsub1, p₁]
-    have hfn0 : stokesPoleTerm c h₀ uStar j' (j' + m) =
-        fun x ↦ c (j' + m) * |x - uStar| ^ p₀ := by
-      ext x; simp only [stokesPoleTerm_def, hsub3, p₀]
-    obtain ⟨hd1, _⟩ := deriv_and_iteratedDeriv2_abs_rpow (p := p₁) hu₁
-    obtain ⟨_, hd2⟩ := deriv_and_iteratedDeriv2_abs_rpow (p := p₀) hu₁
-    rw [hsub2, hfn1, hfn0] at hode
-    have hderiv_mul : deriv (fun x ↦ c (j' + m + 1) * |x - uStar| ^ p₁) u₁ =
-        c (j' + m + 1) * (p₁ * |u₁ - uStar| ^ p₁ / (u₁ - uStar)) :=
-      (hd1.const_mul (c (j' + m + 1))).deriv
-    have hit2_mul : iteratedDeriv 2 (fun x ↦ c (j' + m) * |x - uStar| ^ p₀) u₁ =
-        c (j' + m) * (p₀ * (p₀ - 1) * |u₁ - uStar| ^ p₀ / (u₁ - uStar) ^ 2) := by
-      rw [iteratedDeriv_const_mul_field, hd2]
-    rw [hderiv_mul, hit2_mul] at hode
-    have hrpow_rel : |u₁ - uStar| ^ p₀ / (u₁ - uStar) ^ 2 = |u₁ - uStar| ^ p₁ := by
-      have hp_eq : p₀ = p₁ + (2 : ℕ) := by dsimp only [p₀, p₁]; push_cast; ring
-      rw [hp_eq, Real.rpow_add hs1_pos, Real.rpow_natCast, sq_abs]
-      field_simp [hs1_ne]
-    have hlhs_simp : lam * (u₁ - uStar) *
-        (c (j' + m + 1) * (p₁ * |u₁ - uStar| ^ p₁ / (u₁ - uStar))) +
-        lam * h₀ * (c (j' + m + 1) * |u₁ - uStar| ^ p₁) =
-        (-lam * (2 * ((m + 1 : ℕ) : ℝ))) * c (j' + m + 1) * |u₁ - uStar| ^ p₁ := by
-      dsimp only [p₁]
-      field_simp [hs1_ne]
-      ring
-    have hrhs_simp : c (j' + m) * (p₀ * (p₀ - 1) * |u₁ - uStar| ^ p₀ / (u₁ - uStar) ^ 2) =
-        c (j' + m) * (p₀ * (p₀ - 1)) * (|u₁ - uStar| ^ p₀ / (u₁ - uStar) ^ 2) := by ring
-    rw [hlhs_simp, hrhs_simp, hrpow_rel] at hode
-    have hrp1_pos : 0 < |u₁ - uStar| ^ p₁ := Real.rpow_pos_of_pos hs1_pos p₁
-    have hcancel : (-lam * (2 * ((m + 1 : ℕ) : ℝ))) * c (j' + m + 1) =
-        c (j' + m) * (p₀ * (p₀ - 1)) := mul_right_cancel₀ (ne_of_gt hrp1_pos) hode
-    have hm1_pos : (0 : ℝ) < 2 * ((m + 1 : ℕ) : ℝ) := by positivity
-    have hp0_prod : p₀ * (p₀ - 1) =
-        (2 * ((m + 1 : ℕ) : ℝ) + h₀ - 2) * (2 * ((m + 1 : ℕ) : ℝ) + h₀ - 1) := by
-      dsimp only [p₀]; push_cast; ring
-    rw [hp0_prod] at hcancel
-    have hden_ne : -lam * (2 * ((m + 1 : ℕ) : ℝ)) ≠ 0 :=
-      mul_ne_zero (neg_ne_zero.mpr hlam_ne) (ne_of_gt hm1_pos)
-    calc
-      c (j' + m + 1) = (c (j' + m) *
-          ((2 * ((m + 1 : ℕ) : ℝ) + h₀ - 2) * (2 * ((m + 1 : ℕ) : ℝ) + h₀ - 1))) /
-          (-lam * (2 * ((m + 1 : ℕ) : ℝ))) := eq_div_of_mul_eq hden_ne (by linarith)
-      _ = (-(2 / lam) *
-          ((2 * ((m + 1 : ℕ) : ℝ) + h₀ - 2) * (2 * ((m + 1 : ℕ) : ℝ) + h₀ - 1)) /
-          (4 * ((m + 1 : ℕ) : ℝ))) * c (j' + m) := by
-        field_simp [hlam_ne, ne_of_gt hm1_pos]; ring
   have hc_ne : ∀ m : ℕ, c (j' + m) ≠ 0 := by
     intro m
     induction m with
@@ -1139,5 +1065,430 @@ theorem stokesPoleTerm_recurrence_and_divergence {c : ℕ → ℝ} {lam h₀ uSt
     refine ⟨j' + m₀ + K₀, fun j hj ↦ ?_⟩
     obtain ⟨k, rfl⟩ : ∃ k : ℕ, j = j' + m₀ + k := ⟨j - (j' + m₀), by omega⟩
     exact (hK₀ k (by omega)).trans (hdouble k)
+
+/-- Exact singular pole recurrence theorem (for general first non-smooth index $j' \ge 0$):
+if $q_j(u) = c_j |u - u^*|^{-(h_0 + 2(j - j'))}$ solves the constant-diffusivity outer recurrence
+$\lambda(u - u^*) q_j'(u) + \lambda h_0 q_j(u) = q_{j-1}''(u)$ for all $j > j'$ at some
+$u_1 \ne u^*$ with $c_{j'} \ne 0$, $h_0 > 0$, and $\lambda > 0$, then:
+1. $c_j \ne 0$ for all $j \ge j'$, with exact closed-form ratio
+   $c_j / c_{j-1} =
+   -\frac{2}{\lambda} \frac{(2(j - j') + h_0 - 2)(2(j - j') + h_0 - 1)}{4(j - j')}$,
+2. the difference between $c_j / c_{j-1}$ and the leading Gamma ratio
+   $-(2 / \lambda)((j - j') + h_0 - 3/2)$ is $\mathcal{O}(1 / j)$ as $j \to \infty$, and
+3. for **every** $u \ne u^*$ and **every** $\varepsilon \ne 0$,
+   $|q_j(u) \varepsilon^j| \to +\infty$ as $j \to \infty$ (unconditional factorial-over-power
+   divergence). -/
+theorem stokesPoleTerm_recurrence_and_divergence {c : ℕ → ℝ} {lam h₀ uStar u₁ : ℝ} {j' : ℕ}
+    (hc_init : c j' ≠ 0) (hh0 : 0 < h₀) (hlam : 0 < lam) (hu₁ : u₁ ≠ uStar)
+    (hrec : ∀ j > j',
+      lam * (u₁ - uStar) * deriv (stokesPoleTerm c h₀ uStar j' j) u₁ +
+        lam * h₀ * stokesPoleTerm c h₀ uStar j' j u₁ =
+        iteratedDeriv 2 (stokesPoleTerm c h₀ uStar j' (j - 1)) u₁) :
+    (∀ j > j', c (j - 1) ≠ 0 ∧ c j ≠ 0 ∧
+      c j / c (j - 1) = -(2 / lam) *
+        ((2 * ((j - j' : ℕ) : ℝ) + h₀ - 2) * (2 * ((j - j' : ℕ) : ℝ) + h₀ - 1)) /
+        (4 * ((j - j' : ℕ) : ℝ))) ∧
+    ((fun j : ℕ ↦ c j / c (j - 1) - (-(2 / lam) * (((j - j' : ℕ) : ℝ) + h₀ - 3 / 2)))
+      =O[atTop] (fun j : ℕ ↦ (1 : ℝ) / (j : ℝ))) ∧
+    (∀ u ≠ uStar, ∀ ε ≠ 0,
+      Tendsto (fun j : ℕ ↦ |stokesPoleTerm c h₀ uStar j' j u * ε ^ j|) atTop atTop) := by
+  have hs1_pos : 0 < |u₁ - uStar| := abs_pos.mpr (sub_ne_zero.mpr hu₁)
+  have hs1_ne : u₁ - uStar ≠ 0 := sub_ne_zero.mpr hu₁
+  have hlam_ne : lam ≠ 0 := ne_of_gt hlam
+  have hstep : ∀ m : ℕ,
+      c (j' + m + 1) = (-(2 / lam) *
+        ((2 * ((m + 1 : ℕ) : ℝ) + h₀ - 2) * (2 * ((m + 1 : ℕ) : ℝ) + h₀ - 1)) /
+        (4 * ((m + 1 : ℕ) : ℝ))) * c (j' + m) := by
+    intro m
+    have hj_gt : j' + m + 1 > j' := by omega
+    have hode := hrec (j' + m + 1) hj_gt
+    have hsub1 : j' + m + 1 - j' = m + 1 := by omega
+    have hsub2 : j' + m + 1 - 1 = j' + m := by omega
+    have hsub3 : j' + m - j' = m := by omega
+    let p₁ : ℝ := -(h₀ + 2 * ((m + 1 : ℕ) : ℝ))
+    let p₀ : ℝ := -(h₀ + 2 * (m : ℝ))
+    have hfn1 : stokesPoleTerm c h₀ uStar j' (j' + m + 1) =
+        fun x ↦ c (j' + m + 1) * |x - uStar| ^ p₁ := by
+      ext x; simp only [stokesPoleTerm_def, hsub1, p₁]
+    have hfn0 : stokesPoleTerm c h₀ uStar j' (j' + m) =
+        fun x ↦ c (j' + m) * |x - uStar| ^ p₀ := by
+      ext x; simp only [stokesPoleTerm_def, hsub3, p₀]
+    obtain ⟨hd1, _⟩ := deriv_and_iteratedDeriv2_abs_rpow (p := p₁) hu₁
+    obtain ⟨_, hd2⟩ := deriv_and_iteratedDeriv2_abs_rpow (p := p₀) hu₁
+    rw [hsub2, hfn1, hfn0] at hode
+    have hderiv_mul : deriv (fun x ↦ c (j' + m + 1) * |x - uStar| ^ p₁) u₁ =
+        c (j' + m + 1) * (p₁ * |u₁ - uStar| ^ p₁ / (u₁ - uStar)) :=
+      (hd1.const_mul (c (j' + m + 1))).deriv
+    have hit2_mul : iteratedDeriv 2 (fun x ↦ c (j' + m) * |x - uStar| ^ p₀) u₁ =
+        c (j' + m) * (p₀ * (p₀ - 1) * |u₁ - uStar| ^ p₀ / (u₁ - uStar) ^ 2) := by
+      rw [iteratedDeriv_const_mul_field, hd2]
+    rw [hderiv_mul, hit2_mul] at hode
+    have hrpow_rel : |u₁ - uStar| ^ p₀ / (u₁ - uStar) ^ 2 = |u₁ - uStar| ^ p₁ := by
+      have hp_eq : p₀ = p₁ + (2 : ℕ) := by dsimp only [p₀, p₁]; push_cast; ring
+      rw [hp_eq, Real.rpow_add hs1_pos, Real.rpow_natCast, sq_abs]
+      field_simp [hs1_ne]
+    have hlhs_simp : lam * (u₁ - uStar) *
+        (c (j' + m + 1) * (p₁ * |u₁ - uStar| ^ p₁ / (u₁ - uStar))) +
+        lam * h₀ * (c (j' + m + 1) * |u₁ - uStar| ^ p₁) =
+        (-lam * (2 * ((m + 1 : ℕ) : ℝ))) * c (j' + m + 1) * |u₁ - uStar| ^ p₁ := by
+      dsimp only [p₁]
+      field_simp [hs1_ne]
+      ring
+    have hrhs_simp : c (j' + m) * (p₀ * (p₀ - 1) * |u₁ - uStar| ^ p₀ / (u₁ - uStar) ^ 2) =
+        c (j' + m) * (p₀ * (p₀ - 1)) * (|u₁ - uStar| ^ p₀ / (u₁ - uStar) ^ 2) := by ring
+    rw [hlhs_simp, hrhs_simp, hrpow_rel] at hode
+    have hrp1_pos : 0 < |u₁ - uStar| ^ p₁ := Real.rpow_pos_of_pos hs1_pos p₁
+    have hcancel : (-lam * (2 * ((m + 1 : ℕ) : ℝ))) * c (j' + m + 1) =
+        c (j' + m) * (p₀ * (p₀ - 1)) := mul_right_cancel₀ (ne_of_gt hrp1_pos) hode
+    have hm1_pos : (0 : ℝ) < 2 * ((m + 1 : ℕ) : ℝ) := by positivity
+    have hp0_prod : p₀ * (p₀ - 1) =
+        (2 * ((m + 1 : ℕ) : ℝ) + h₀ - 2) * (2 * ((m + 1 : ℕ) : ℝ) + h₀ - 1) := by
+      dsimp only [p₀]; push_cast; ring
+    rw [hp0_prod] at hcancel
+    have hden_ne : -lam * (2 * ((m + 1 : ℕ) : ℝ)) ≠ 0 :=
+      mul_ne_zero (neg_ne_zero.mpr hlam_ne) (ne_of_gt hm1_pos)
+    calc
+      c (j' + m + 1) = (c (j' + m) *
+          ((2 * ((m + 1 : ℕ) : ℝ) + h₀ - 2) * (2 * ((m + 1 : ℕ) : ℝ) + h₀ - 1))) /
+          (-lam * (2 * ((m + 1 : ℕ) : ℝ))) := eq_div_of_mul_eq hden_ne (by linarith)
+      _ = (-(2 / lam) *
+          ((2 * ((m + 1 : ℕ) : ℝ) + h₀ - 2) * (2 * ((m + 1 : ℕ) : ℝ) + h₀ - 1)) /
+          (4 * ((m + 1 : ℕ) : ℝ))) * c (j' + m) := by
+        field_simp [hlam_ne, ne_of_gt hm1_pos]; ring
+  exact stokes_pole_coeff_consequences hc_init hh0 hlam hstep
+
+/-! ### 4. Non-constant diffusivity late-term ODE consistency and divergence -/
+
+/-- Unconditional factorial-over-power divergence of the general late-term ansatz
+`stokesLateTerm` (Eq. A.13 of `main.tex`, including the non-constant homogeneous factor $q_h(u)$):
+for every $Q \ne 0$, $\lambda > 0$, $u \ne u^*$ with $q_h(u) \ne 0$, and $\varepsilon \ne 0$,
+$|q_j(u) \varepsilon^j| \to +\infty$ as $j \to \infty$. -/
+theorem stokesLateTerm_divergence {Q lam h₀ uStar : ℝ} {qh : ℝ → ℝ} {u ε : ℝ}
+    (hQ : Q ≠ 0) (hlam : 0 < lam) (hqh : qh u ≠ 0) (hu : u ≠ uStar) (hε : ε ≠ 0) :
+    Tendsto (fun j : ℕ ↦ |stokesLateTerm Q lam h₀ uStar qh j u * ε ^ j|) atTop atTop := by
+  let aTerm : ℕ → ℝ := fun j ↦ |stokesLateTerm Q lam h₀ uStar qh j u * ε ^ j|
+  let α : ℝ := 2 * |ε| / (lam * (u - uStar) ^ 2)
+  have hs_ne : u - uStar ≠ 0 := sub_ne_zero.mpr hu
+  have hα_pos : 0 < α := by positivity
+  obtain ⟨N₀, hN₀⟩ := exists_nat_gt (max 2 (max (2 - h₀) (2 / α - h₀ + 3 / 2)) + 1)
+  have hN0_ge2 : (2 : ℝ) < N₀ :=
+    lt_of_le_of_lt (le_max_left _ _) (by linarith [hN₀])
+  have ha_pos : ∀ k : ℕ, 0 < aTerm (N₀ + k) := by
+    intro k
+    have hz : 0 < ((N₀ + k : ℕ) : ℝ) + h₀ - 1 / 2 := by
+      have h1 : 2 - h₀ ≤ max (2 - h₀) (2 / α - h₀ + 3 / 2) := le_max_left _ _
+      have h2 : max (2 - h₀) (2 / α - h₀ + 3 / 2) ≤ max 2 _ := le_max_right _ _
+      push_cast; linarith [Nat.cast_nonneg (α := ℝ) k]
+    have hsp : 0 < |u - uStar| := abs_pos.mpr hs_ne
+    have hL_ne : stokesLateTerm Q lam h₀ uStar qh (N₀ + k) u ≠ 0 := by
+      rw [stokesLateTerm_def]
+      exact mul_ne_zero (div_ne_zero (mul_ne_zero (mul_ne_zero hQ (pow_ne_zero _ (by norm_num)))
+          (Real.Gamma_pos_of_pos hz).ne') (mul_ne_zero (Real.rpow_pos_of_pos hsp _).ne' hqh))
+        (pow_ne_zero _ (div_ne_zero two_ne_zero hlam.ne'))
+    exact abs_pos.mpr (mul_ne_zero hL_ne (pow_ne_zero _ hε))
+  have hdouble : ∀ k : ℕ, (2 : ℝ) ^ k * aTerm N₀ ≤ aTerm (N₀ + k) := by
+    intro k
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      have hj1 : 1 ≤ N₀ + k + 1 := by omega
+      have hzp : 0 < ((N₀ + k + 1 : ℕ) : ℝ) - 1 + h₀ - 1 / 2 := by
+        have h1 : 2 - h₀ ≤ max (2 - h₀) (2 / α - h₀ + 3 / 2) := le_max_left _ _
+        have h2 : max (2 - h₀) (2 / α - h₀ + 3 / 2) ≤ max 2 _ := le_max_right _ _
+        push_cast; linarith [Nat.cast_nonneg (α := ℝ) k]
+      have hrat := stokesLateTerm_ratio (qh := qh) hQ hlam.ne' hqh hu hzp hj1
+      have hprev_ne : stokesLateTerm Q lam h₀ uStar qh (N₀ + k) u ≠ 0 := by
+        intro hz0; have := ha_pos k; simp only [aTerm, hz0, zero_mul, abs_zero] at this
+        exact lt_irrefl 0 this
+      have hsub : N₀ + k + 1 - 1 = N₀ + k := by omega
+      rw [hsub] at hrat
+      have hL_eq : stokesLateTerm Q lam h₀ uStar qh (N₀ + k + 1) u =
+          (-(2 / lam) * ((((N₀ + k + 1 : ℕ) : ℝ) + h₀ - 3 / 2) / (u - uStar) ^ 2)) *
+            stokesLateTerm Q lam h₀ uStar qh (N₀ + k) u := (div_eq_iff hprev_ne).mp hrat
+      have hc_pos : 0 < ((N₀ + k + 1 : ℕ) : ℝ) + h₀ - 3 / 2 := by linarith
+      have hsq : 0 < (u - uStar) ^ 2 := sq_pos_of_ne_zero hs_ne
+      have hterm_eq : aTerm (N₀ + (k + 1)) =
+          (α * (((N₀ + k + 1 : ℕ) : ℝ) + h₀ - 3 / 2)) * aTerm (N₀ + k) := by
+        dsimp only [aTerm, α]
+        rw [show N₀ + (k + 1) = N₀ + k + 1 by omega, hL_eq, pow_succ ε (N₀ + k),
+          show (-(2 / lam) * ((((N₀ + k + 1 : ℕ) : ℝ) + h₀ - 3 / 2) / (u - uStar) ^ 2)) *
+              stokesLateTerm Q lam h₀ uStar qh (N₀ + k) u * (ε ^ (N₀ + k) * ε) =
+              (-(2 / lam) * ((((N₀ + k + 1 : ℕ) : ℝ) + h₀ - 3 / 2) / (u - uStar) ^ 2) * ε) *
+                (stokesLateTerm Q lam h₀ uStar qh (N₀ + k) u * ε ^ (N₀ + k)) by ring,
+          abs_mul, abs_mul, abs_mul, abs_neg, abs_div, abs_div, abs_of_pos two_pos,
+          abs_of_pos hlam, abs_of_pos hc_pos, abs_of_pos hsq]
+        field_simp [hlam.ne', hsq.ne']
+      have hge2 : 2 ≤ α * (((N₀ + k + 1 : ℕ) : ℝ) + h₀ - 3 / 2) := by
+        have h1 : 2 / α - h₀ + 3 / 2 ≤ max (2 - h₀) (2 / α - h₀ + 3 / 2) := le_max_right _ _
+        have h2 : max (2 - h₀) (2 / α - h₀ + 3 / 2) ≤ max 2 _ := le_max_right _ _
+        have h3 : 2 / α < ((N₀ + k + 1 : ℕ) : ℝ) + h₀ - 3 / 2 := by
+          push_cast; linarith [Nat.cast_nonneg (α := ℝ) k]
+        exact (div_le_iff₀' hα_pos).mp h3.le
+      rw [hterm_eq, pow_succ', mul_assoc]
+      calc
+        2 * ((2 : ℝ) ^ k * aTerm N₀) ≤ 2 * aTerm (N₀ + k) :=
+          mul_le_mul_of_nonneg_left ih zero_le_two
+        _ ≤ (α * (((N₀ + k + 1 : ℕ) : ℝ) + h₀ - 3 / 2)) * aTerm (N₀ + k) :=
+          mul_le_mul_of_nonneg_right hge2 (ha_pos k).le
+  rw [tendsto_atTop_atTop]; intro B
+  obtain ⟨K₀, hK₀⟩ := (tendsto_atTop_atTop.mp
+    ((tendsto_pow_atTop_atTop_of_one_lt one_lt_two).atTop_mul_const (ha_pos 0))) B
+  refine ⟨N₀ + K₀, fun j hj ↦ ?_⟩
+  obtain ⟨k, rfl⟩ : ∃ k : ℕ, j = N₀ + k := ⟨j - N₀, by omega⟩
+  exact (hK₀ k (by omega)).trans (hdouble k)
+
+private lemma deriv_and_iteratedDeriv2_abs_rpow_div_qh {D qh : ℝ → ℝ} {lam k uStar u p : ℝ}
+    (hlam : lam ≠ 0) (hu : u ≠ uStar) (hD_diff : DifferentiableAt ℝ D u)
+    (hqh_cd : ContDiffAt ℝ 2 qh u) (hqh_ne : qh u ≠ 0)
+    (hqh_ode : ∀ᶠ x in 𝓝 u, lam * (x - uStar) * deriv qh x + D x * k ^ 2 * qh x = 0) :
+    let F : ℝ → ℝ := fun x ↦ |x - uStar| ^ p * (qh x)⁻¹
+    HasDerivAt F (((p + stokesDiffRatio D k lam u) / (u - uStar)) * F u) u ∧
+      iteratedDeriv 2 F u =
+        (((p + stokesDiffRatio D k lam u) * (p + stokesDiffRatio D k lam u - 1) +
+            (u - uStar) * deriv (stokesDiffRatio D k lam) u) / (u - uStar) ^ 2) * F u := by
+  intro F
+  have hhd_ev : ∀ᶠ x in 𝓝 u,
+      HasDerivAt F (((p + stokesDiffRatio D k lam x) / (x - uStar)) * F x) x := by
+    filter_upwards [eventually_ne_nhds hu, hqh_cd.continuousAt.eventually_ne hqh_ne,
+      hqh_cd.eventually (by norm_num), hqh_ode] with x hx_ne hqh_x hqh_c2x hode_x
+    have hF_x := (deriv_and_iteratedDeriv2_abs_rpow (p := p) hx_ne).1.mul
+      ((hqh_c2x.differentiableAt (by norm_num)).hasDerivAt.inv hqh_x)
+    refine hF_x.congr_deriv ?_
+    have hder_q : deriv qh x = -(D x * k ^ 2 * qh x) / (lam * (x - uStar)) :=
+      eq_div_of_mul_eq (mul_ne_zero hlam (sub_ne_zero.mpr hx_ne)) (by linear_combination hode_x)
+    dsimp only [F]; simp only [Pi.inv_apply]
+    rw [hder_q, stokesDiffRatio_def]; field_simp [hlam, sub_ne_zero.mpr hx_ne, hqh_x]
+  have hd_u := hhd_ev.self_of_nhds
+  refine ⟨hd_u, ?_⟩
+  have hder_ev : deriv F =ᶠ[𝓝 u] fun x ↦ ((p + stokesDiffRatio D k lam x) / (x - uStar)) * F x :=
+    hhd_ev.mono fun x hx ↦ hx.deriv
+  have hs_ne : u - uStar ≠ 0 := sub_ne_zero.mpr hu
+  have hh_diff : DifferentiableAt ℝ (stokesDiffRatio D k lam) u := by
+    unfold stokesDiffRatio; exact (hD_diff.mul_const _).div_const _
+  have hcoeff_hd := (hh_diff.hasDerivAt.const_add p).div ((hasDerivAt_id u).sub_const uStar) hs_ne
+  conv_lhs => rw [show (2 : ℕ) = 1 + 1 from rfl, iteratedDeriv_succ, iteratedDeriv_one]
+  rw [((hcoeff_hd.mul hd_u).congr_of_eventuallyEq hder_ev).deriv]
+  simp only [Pi.div_apply, id_eq]; field_simp [hs_ne]; ring
+
+/-- Non-constant diffusivity late-term ODE consistency (Appendix A, Eqs. A.1–A.13): for **any**
+differentiable diffusivity $D$ and any $C^2$ homogeneous solution $q_h$ of
+$\lambda(x - u^*) q_h'(x) + D(x) k^2 q_h(x) = 0$ near $u \ne u^*$ with $q_h(u) \ne 0$, the
+late-term ansatz $L_j = \mathrm{stokesLateTerm}\,Q\,\lambda\,h_0\,u^*\,q_h\,j$ matches **both** the
+$\mathcal{O}(j)$ and $\mathcal{O}(1)$ parts (including the non-constant $D(u) k^2$ term) of the
+recursive outer ODE $\lambda(u - u^*) L_j'(u) + D(u) k^2 L_j(u) = L_{j-1}''(u)$, leaving an
+$\mathcal{O}(1/j)$ discrepancy relative to $L_j(u)$. -/
+theorem stokesLateTerm_nonconst_ode_isBigO {D qh : ℝ → ℝ} {Q lam k h₀ uStar u : ℝ}
+    (hQ : Q ≠ 0) (hlam : 0 < lam) (hu : u ≠ uStar) (hD_diff : DifferentiableAt ℝ D u)
+    (hqh_cd : ContDiffAt ℝ 2 qh u) (hqh_ne : qh u ≠ 0)
+    (hqh_ode : ∀ᶠ x in 𝓝 u, lam * (x - uStar) * deriv qh x + D x * k ^ 2 * qh x = 0) :
+    let L := stokesLateTerm Q lam h₀ uStar qh
+    (fun j : ℕ ↦ (lam * (u - uStar) * deriv (L j) u + D u * k ^ 2 * L j u -
+        iteratedDeriv 2 (L (j - 1)) u) / L j u) =O[atTop] (fun j : ℕ ↦ (1 : ℝ) / (j : ℝ)) := by
+  intro L
+  have hs_ne : u - uStar ≠ 0 := sub_ne_zero.mpr hu
+  let hU := stokesDiffRatio D k lam u
+  let hpU := deriv (stokesDiffRatio D k lam) u
+  let A_rem : ℝ := lam * ((1 - hU) * (2 - hU) + (u - uStar) * hpU) / 2
+  obtain ⟨N₀, hN₀⟩ := exists_nat_gt (max 2 (max (2 - h₀) (|h₀ - 3 / 2| * 2)) + 2)
+  have hN0_gt2 : (2 : ℝ) < N₀ :=
+    lt_of_le_of_lt (le_trans (le_max_left _ _) (le_add_of_nonneg_right zero_le_two)) hN₀
+  have h1N : 1 ≤ N₀ := Nat.le_of_lt (by exact_mod_cast (by linarith : (1 : ℝ) < N₀))
+  have hexact : ∀ j ≥ N₀,
+      (lam * (u - uStar) * deriv (L j) u + D u * k ^ 2 * L j u -
+          iteratedDeriv 2 (L (j - 1)) u) / L j u =
+        A_rem / ((j : ℝ) + h₀ - 3 / 2) := by
+    intro j hj
+    have hj1 : 1 ≤ j := le_trans h1N hj
+    have hzp : 0 < (j : ℝ) - 1 + h₀ - 1 / 2 := by
+      have h1 : 2 - h₀ ≤ max (2 - h₀) (|h₀ - 3 / 2| * 2) := le_max_left _ _
+      have h2 : max (2 - h₀) (|h₀ - 3 / 2| * 2) ≤ max 2 _ := le_max_right _ _
+      linarith [show (N₀ : ℝ) ≤ j from Nat.cast_le.mpr hj]
+    have hL_ne : L j u ≠ 0 := by
+      dsimp only [L, stokesLateTerm]
+      have hg := (Real.Gamma_pos_of_pos (by linarith : 0 < (j : ℝ) + h₀ - 1 / 2)).ne'
+      have hp := (Real.rpow_pos_of_pos (abs_pos.mpr hs_ne) (2 * (j : ℝ) + 2 * h₀)).ne'
+      exact mul_ne_zero (div_ne_zero (mul_ne_zero (mul_ne_zero hQ (pow_ne_zero j (by norm_num))) hg)
+        (mul_ne_zero hp hqh_ne)) (pow_ne_zero j (div_ne_zero two_ne_zero hlam.ne'))
+    have hrat := stokesLateTerm_ratio (qh := qh) hQ hlam.ne' hqh_ne hu hzp hj1
+    have hne0 : (j : ℝ) + h₀ - 3 / 2 ≠ 0 := by linarith
+    have hLprev_eq : L (j - 1) u / L j u =
+        -(lam / 2) * ((u - uStar) ^ 2 / ((j : ℝ) + h₀ - 3 / 2)) := by
+      rw [show L (j - 1) u / L j u = (L j u / L (j - 1) u)⁻¹ from (inv_div _ _).symm, hrat]
+      field_simp [hlam.ne', hs_ne, hne0]
+    let pj : ℝ := -(2 * (j : ℝ) + 2 * h₀)
+    let pm : ℝ := -(2 * ((j - 1 : ℕ) : ℝ) + 2 * h₀)
+    have hpm_eq : pm = pj + 2 := by dsimp only [pj, pm]; rw [Nat.cast_sub hj1]; push_cast; ring
+    let cj := Q * (-1 : ℝ) ^ j * Real.Gamma ((j : ℝ) + h₀ - 1 / 2) * (2 / lam) ^ j
+    let cm := Q * (-1 : ℝ) ^ (j - 1) * Real.Gamma (((j - 1 : ℕ) : ℝ) + h₀ - 1 / 2) *
+      (2 / lam) ^ (j - 1)
+    have hLj_fn : L j = fun x ↦ cj * (|x - uStar| ^ pj * (qh x)⁻¹) := by
+      ext x; dsimp only [L, stokesLateTerm, cj, pj]
+      rw [div_eq_mul_inv, mul_inv, ← Real.rpow_neg (abs_nonneg _)]; ring
+    have hLm_fn : L (j - 1) = fun x ↦ cm * (|x - uStar| ^ pm * (qh x)⁻¹) := by
+      ext x; dsimp only [L, stokesLateTerm, cm, pm]
+      rw [div_eq_mul_inv, mul_inv, ← Real.rpow_neg (abs_nonneg _)]; ring
+    obtain ⟨hd1, _⟩ := deriv_and_iteratedDeriv2_abs_rpow_div_qh hlam.ne' hu hD_diff hqh_cd hqh_ne
+      hqh_ode (p := pj)
+    obtain ⟨_, hd2⟩ := deriv_and_iteratedDeriv2_abs_rpow_div_qh hlam.ne' hu hD_diff hqh_cd hqh_ne
+      hqh_ode (p := pm)
+    have hder_Lj : deriv (L j) u = ((pj + hU) / (u - uStar)) * L j u := by
+      rw [hLj_fn, (hd1.const_mul cj).deriv]; dsimp only [hU]; ring
+    have hder2_Lm : iteratedDeriv 2 (L (j - 1)) u =
+        (((pm + hU) * (pm + hU - 1) + (u - uStar) * hpU) / (u - uStar) ^ 2) *
+          L (j - 1) u := by
+      rw [hLm_fn, iteratedDeriv_const_mul_field, hd2]; dsimp only [hU, hpU]; ring
+    rw [hder_Lj, hder2_Lm]
+    have hD_eq : D u * k ^ 2 = lam * hU := by
+      dsimp only [hU, stokesDiffRatio]; field_simp [hlam.ne']
+    have hsplit : (lam * (u - uStar) * (((pj + hU) / (u - uStar)) * L j u) +
+          D u * k ^ 2 * L j u -
+          (((pm + hU) * (pm + hU - 1) + (u - uStar) * hpU) / (u - uStar) ^ 2) * L (j - 1) u) /
+          L j u =
+        lam * (pj + 2 * hU) -
+          (((pm + hU) * (pm + hU - 1) + (u - uStar) * hpU) / (u - uStar) ^ 2) *
+            (L (j - 1) u / L j u) := by
+      rw [hD_eq]; field_simp [hL_ne, hs_ne]; ring
+    rw [hsplit, hLprev_eq, hpm_eq]
+    dsimp only [pj, A_rem]
+    set X : ℝ := (j : ℝ) + h₀ - 3 / 2
+    have hX : X ≠ 0 := hne0
+    have hpj_eq : -(2 * (j : ℝ) + 2 * h₀) = -2 * X - 3 := by dsimp only [X]; ring
+    rw [hpj_eq]
+    have hdiv_simp : ((-2 * X - 3 + 2 + hU) * (-2 * X - 3 + 2 + hU - 1) + (u - uStar) * hpU) /
+          (u - uStar) ^ 2 * (-(lam / 2) * ((u - uStar) ^ 2 / X)) =
+        -lam * (((-2 * X - 1 + hU) * (-2 * X - 2 + hU) + (u - uStar) * hpU) / (2 * X)) := by
+      field_simp [hs_ne, hX]; ring
+    rw [hdiv_simp]
+    apply mul_right_cancel₀ (mul_ne_zero two_ne_zero hX)
+    have hid : ((-2 * X - 1 + hU) * (-2 * X - 2 + hU) + (u - uStar) * hpU) / (2 * X) *
+          (2 * X) = (-2 * X - 1 + hU) * (-2 * X - 2 + hU) + (u - uStar) * hpU :=
+      div_mul_cancel₀ _ (mul_ne_zero two_ne_zero hX)
+    calc
+      (lam * (-2 * X - 3 + 2 * hU) - -lam *
+          (((-2 * X - 1 + hU) * (-2 * X - 2 + hU) + (u - uStar) * hpU) / (2 * X))) * (2 * X) =
+        lam * (-2 * X - 3 + 2 * hU) * (2 * X) +
+          lam * ((((-2 * X - 1 + hU) * (-2 * X - 2 + hU) + (u - uStar) * hpU) / (2 * X)) *
+            (2 * X)) := by ring
+      _ = lam * (-2 * X - 3 + 2 * hU) * (2 * X) +
+          lam * ((-2 * X - 1 + hU) * (-2 * X - 2 + hU) + (u - uStar) * hpU) := by rw [hid]
+      _ = lam * ((1 - hU) * (2 - hU) + (u - uStar) * hpU) := by ring
+      _ = (lam * ((1 - hU) * (2 - hU) + (u - uStar) * hpU) / 2 / X) * (2 * X) := by
+          field_simp [hX]
+  rw [Asymptotics.isBigO_iff]; refine ⟨2 * |A_rem|, ?_⟩
+  filter_upwards [eventually_ge_atTop N₀] with j hj
+  rw [hexact j hj]
+  have hj_pos : (0 : ℝ) < j := by
+    have : 2 < N₀ := by exact_mod_cast hN0_gt2
+    exact_mod_cast (by omega : 0 < j)
+  have hden_ge : (j : ℝ) / 2 ≤ (j : ℝ) + h₀ - 3 / 2 := by
+    have h1 : |h₀ - 3 / 2| * 2 ≤ max (2 - h₀) (|h₀ - 3 / 2| * 2) := le_max_right _ _
+    have h2 : max (2 - h₀) (|h₀ - 3 / 2| * 2) ≤ max 2 _ := le_max_right _ _
+    linarith [neg_abs_le (h₀ - 3 / 2), show (N₀ : ℝ) ≤ j from Nat.cast_le.mpr hj]
+  have hden_pos : 0 < (j : ℝ) + h₀ - 3 / 2 := by linarith
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_div, abs_of_pos hden_pos,
+    abs_of_pos (one_div_pos.mpr hj_pos)]
+  calc
+    |A_rem| / ((j : ℝ) + h₀ - 3 / 2) ≤ |A_rem| / ((j : ℝ) / 2) :=
+      div_le_div_of_nonneg_left (abs_nonneg _) (by positivity) hden_ge
+    _ = 2 * |A_rem| * (1 / (j : ℝ)) := by ring
+
+/-- Non-constant diffusivity outer pole recurrence and factorial-over-power divergence (Appendix A,
+Eqs. A.1–A.13): for **any** continuous (generally non-constant) diffusivity $D$ at $u^*$ with
+$h_0 = \mathcal{D}(u^*) k^2 / \lambda > 0$ and **any** sequence $q_j$ solving the non-constant-$D$
+outer ODE $\lambda(u - u^*) q_j'(u) + \mathcal{D}(u) k^2 q_j(u) = q_{j-1}''(u)$ on a deleted right
+neighborhood $(u^*, u_1)$ with leading pole coefficient
+$c_j = \lim_{u \to (u^*)^+} (u - u^*)^{h_0 + 2(j - j')} q_j(u)$ ($c_{j'} \ne 0$) and matching
+derivative asymptotics, the exact closed-form ratio, $\mathcal{O}(1/j)$ Gamma-ratio agreement, and
+unconditional factorial-over-power divergence of the singular pole term hold identically. -/
+theorem stokesNonconstODE_leadingSingularity_recurrence {D : ℝ → ℝ} {q : ℕ → ℝ → ℝ}
+    {c : ℕ → ℝ} {lam k uStar : ℝ} {j' : ℕ}
+    (hD_cont : ContinuousAt D uStar) (hlam : 0 < lam)
+    (hh0 : 0 < stokesDiffRatio D k lam uStar) (hc_init : c j' ≠ 0)
+    (hode : ∀ j > j', ∀ᶠ u in 𝓝[>] uStar,
+      lam * (u - uStar) * deriv (q j) u + D u * k ^ 2 * q j u = iteratedDeriv 2 (q (j - 1)) u)
+    (hq_lim : ∀ j ≥ j', Tendsto
+      (fun u ↦ (u - uStar) ^ (stokesDiffRatio D k lam uStar + 2 * ((j - j' : ℕ) : ℝ)) * q j u)
+      (𝓝[>] uStar) (𝓝 (c j)))
+    (hq'_lim : ∀ j > j', Tendsto
+      (fun u ↦ (u - uStar) ^ (stokesDiffRatio D k lam uStar + 2 * ((j - j' : ℕ) : ℝ) + 1) *
+        deriv (q j) u)
+      (𝓝[>] uStar)
+      (𝓝 (-(stokesDiffRatio D k lam uStar + 2 * ((j - j' : ℕ) : ℝ)) * c j)))
+    (hq''_lim : ∀ j ≥ j', Tendsto
+      (fun u ↦ (u - uStar) ^ (stokesDiffRatio D k lam uStar + 2 * ((j - j' : ℕ) : ℝ) + 2) *
+        iteratedDeriv 2 (q j) u)
+      (𝓝[>] uStar)
+      (𝓝 ((stokesDiffRatio D k lam uStar + 2 * ((j - j' : ℕ) : ℝ)) *
+        (stokesDiffRatio D k lam uStar + 2 * ((j - j' : ℕ) : ℝ) + 1) * c j))) :
+    let h₀ := stokesDiffRatio D k lam uStar
+    (∀ j > j', c (j - 1) ≠ 0 ∧ c j ≠ 0 ∧
+      c j / c (j - 1) = -(2 / lam) *
+        ((2 * ((j - j' : ℕ) : ℝ) + h₀ - 2) * (2 * ((j - j' : ℕ) : ℝ) + h₀ - 1)) /
+        (4 * ((j - j' : ℕ) : ℝ))) ∧
+    ((fun j : ℕ ↦ c j / c (j - 1) - (-(2 / lam) * (((j - j' : ℕ) : ℝ) + h₀ - 3 / 2)))
+      =O[atTop] (fun j : ℕ ↦ (1 : ℝ) / (j : ℝ))) ∧
+    (∀ u ≠ uStar, ∀ ε ≠ 0,
+      Tendsto (fun j : ℕ ↦ |stokesPoleTerm c h₀ uStar j' j u * ε ^ j|) atTop atTop) := by
+  let h₀ := stokesDiffRatio D k lam uStar
+  have hstep : ∀ m : ℕ,
+      c (j' + m + 1) = (-(2 / lam) *
+        ((2 * ((m + 1 : ℕ) : ℝ) + h₀ - 2) * (2 * ((m + 1 : ℕ) : ℝ) + h₀ - 1)) /
+        (4 * ((m + 1 : ℕ) : ℝ))) * c (j' + m) := by
+    intro m
+    let j := j' + m + 1
+    have hj_gt : j > j' := by omega
+    have hsub1 : j - j' = m + 1 := by omega
+    have hsub2 : j - 1 = j' + m := by omega
+    have hsub3 : j' + m - j' = m := by omega
+    let p₁ : ℝ := h₀ + 2 * ((m + 1 : ℕ) : ℝ)
+    let p₀ : ℝ := h₀ + 2 * (m : ℝ)
+    have hp_eq : p₁ = p₀ + 2 := by dsimp only [p₁, p₀]; push_cast; ring
+    have hL1 : Tendsto (fun u ↦ (u - uStar) ^ (p₁ + 1) * deriv (q j) u) (𝓝[>] uStar)
+        (𝓝 (-p₁ * c j)) := by simpa only [h₀, p₁, hsub1] using hq'_lim j hj_gt
+    have hL2 : Tendsto (fun u ↦ D u * k ^ 2 * ((u - uStar) ^ p₁ * q j u)) (𝓝[>] uStar)
+        (𝓝 (D uStar * k ^ 2 * c j)) :=
+      ((hD_cont.tendsto.mono_left nhdsWithin_le_nhds).mul_const (k ^ 2)).mul
+        (by simpa only [h₀, p₁, hsub1] using hq_lim j hj_gt.le)
+    have hrew : (fun u ↦ (u - uStar) ^ p₁ *
+        (lam * (u - uStar) * deriv (q j) u + D u * k ^ 2 * q j u)) =ᶠ[𝓝[>] uStar]
+        (fun u ↦ lam * ((u - uStar) ^ (p₁ + 1) * deriv (q j) u) +
+          D u * k ^ 2 * ((u - uStar) ^ p₁ * q j u)) := by
+      filter_upwards [self_mem_nhdsWithin] with u (hu : uStar < u)
+      have hp1_eq : (u - uStar) ^ (p₁ + 1) = (u - uStar) ^ p₁ * (u - uStar) := by
+        rw [Real.rpow_add (sub_pos.mpr hu), Real.rpow_one]
+      rw [hp1_eq]; ring
+    have hL_sum : Tendsto (fun u ↦ (u - uStar) ^ p₁ *
+        (lam * (u - uStar) * deriv (q j) u + D u * k ^ 2 * q j u)) (𝓝[>] uStar)
+        (𝓝 (lam * (-p₁ * c j) + (D uStar * k ^ 2) * c j)) :=
+      ((hL1.const_mul lam).add hL2).congr' hrew.symm
+    have hR : Tendsto (fun u ↦ (u - uStar) ^ p₁ * iteratedDeriv 2 (q (j - 1)) u) (𝓝[>] uStar)
+        (𝓝 (p₀ * (p₀ + 1) * c (j' + m))) := by
+      simpa only [h₀, hsub2, hsub3, p₀, ← hp_eq] using hq''_lim (j' + m) (Nat.le_add_right j' m)
+    have hode_lim : Tendsto (fun u ↦ (u - uStar) ^ p₁ * iteratedDeriv 2 (q (j - 1)) u) (𝓝[>] uStar)
+        (𝓝 (lam * (-p₁ * c j) + (D uStar * k ^ 2) * c j)) :=
+      hL_sum.congr' (by filter_upwards [hode j hj_gt] with u hu; rw [hu])
+    have heq_lim := tendsto_nhds_unique hode_lim hR
+    have hD_eq : D uStar * k ^ 2 = lam * h₀ := by
+      dsimp only [h₀, stokesDiffRatio]; field_simp [hlam.ne']
+    have hlam_eq : (-lam * (2 * ((m + 1 : ℕ) : ℝ))) * c (j' + m + 1) =
+        p₀ * (p₀ + 1) * c (j' + m) := by
+      rw [hD_eq] at heq_lim; dsimp only [p₁, j] at heq_lim; linarith
+    have hm1_pos : (0 : ℝ) < 2 * ((m + 1 : ℕ) : ℝ) := by positivity
+    have hden_ne : -lam * (2 * ((m + 1 : ℕ) : ℝ)) ≠ 0 :=
+      mul_ne_zero (neg_ne_zero.mpr hlam.ne') hm1_pos.ne'
+    have hp0_eq : p₀ * (p₀ + 1) =
+        (2 * ((m + 1 : ℕ) : ℝ) + h₀ - 2) * (2 * ((m + 1 : ℕ) : ℝ) + h₀ - 1) := by
+      dsimp only [p₀]; push_cast; ring
+    rw [hp0_eq] at hlam_eq
+    calc
+      c (j' + m + 1) =
+          (((2 * ((m + 1 : ℕ) : ℝ) + h₀ - 2) * (2 * ((m + 1 : ℕ) : ℝ) + h₀ - 1)) *
+            c (j' + m)) / (-lam * (2 * ((m + 1 : ℕ) : ℝ))) :=
+        eq_div_of_mul_eq hden_ne (by linarith)
+      _ = (-(2 / lam) *
+          ((2 * ((m + 1 : ℕ) : ℝ) + h₀ - 2) * (2 * ((m + 1 : ℕ) : ℝ) + h₀ - 1)) /
+          (4 * ((m + 1 : ℕ) : ℝ))) * c (j' + m) := by
+        field_simp [hlam.ne', hm1_pos.ne']; ring
+  exact stokes_pole_coeff_consequences hc_init hh0 hlam hstep
 
 end Papers.arxiv_2510_20781

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hassan Ou-azzou, Anna-Lena Horlemann, Nuh
    Aydin, "Bounds and Equivalence of Skew Polycyclic Codes over Finite Fields", arXiv:2507.17571
-   (v1), https://arxiv.org/abs/2507.17571. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2507.17571. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,7 +18,7 @@ This module formalizes the Hamming-metric skew trinomial code classifications, u
 representatives, and counterexamples over $\mathbb{F}_8$ and $\mathbb{F}_9$ from Section 5.1 (and
 the concrete $\mathbb{F}_9 / \mathbb{F}_3$ central-trinomial witness for Remark 4.6) of Hassan
 Ou-azzou, Anna-Lena Horlemann, and Nuh Aydin, *Bounds and Equivalence of Skew Polycyclic Codes over
-Finite Fields* (`arXiv:2507.17571v1`), instantiated directly on `GaloisField 2 3`,
+Finite Fields* (`arXiv:2507.17571v2`), instantiated directly on `GaloisField 2 3`,
 `GaloisField 3 2`, `FiniteField.frobeniusAlgHom`, `fixedSubfield`, and `hammingTrinomialSubgroup`.
 
 ## Main declarations

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eduardo Figueiredo, Steven Adams, Peyman
    Mohajerin Esfahani, Luca Laurenti, "Efficient Uncertainty Propagation with Guarantees in
-   Wasserstein Distance", arXiv:2506.08689 (v1), https://arxiv.org/abs/2506.08689. Original
+   Wasserstein Distance", arXiv:2506.08689 (v2), https://arxiv.org/abs/2506.08689. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2506_08689.Quantization
 # Ambiguity-Set Error Bounds and Conservatism Analysis
 
 This module formalizes Section 5 and Appendix A.2–A.3 of
-*Efficient Uncertainty Propagation with Guarantees in Wasserstein Distance* (`arXiv:2506.08689v1`):
+*Efficient Uncertainty Propagation with Guarantees in Wasserstein Distance* (`arXiv:2506.08689v2`):
 
 1. **Worst-case coupling relaxation and Lagrangian duality**: `worstCaseCouplingSet`
    ($S_\theta(\mathbb{T})$), the Appendix A.2 coupling-set relaxation, and Proposition A.2.

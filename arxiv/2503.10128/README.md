@@ -1,10 +1,12 @@
-# Min-max relations for tuples of operators in terms of component spaces (`arXiv:2503.10128`)
+# Min-max relations for tuples of operators in terms of component spaces (`arXiv:2503.10128v2`)
 
-Formalization in Lean 4 of Arpita Mal, *"Min-max relations for tuples of operators in terms of component spaces"* (`arXiv:2503.10128`, compiled source `Tuple-AFA-r1.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Arpita Mal, *"Min-max relations for tuples of operators in terms of component spaces"* (`arXiv:2503.10128v2`, compiled source `Tuple-AFA-r1.tex`).
 
 ## Formalization Notes
 
-The notes below record two mathematical discrepancies found while formalizing the compiled source `Tuple-AFA-r1.tex` (`arXiv:2503.10128`) by Arpita Mal, together with the verified Lean counterexamples and amended formulations.
+The notes below record the mathematical discrepancies and implicit side conditions found while formalizing the compiled source `Tuple-AFA-r1.tex` (`arXiv:2503.10128v2`) by Arpita Mal, together with the verified Lean counterexamples and amended formulations.
 
 ---
 
@@ -55,12 +57,27 @@ Because $\ell_m^d$ ($1 < m < \infty$) is smooth, $T_1 e_1 = e_1$ is a smooth poi
   In particular, the 1-based first operator $T_1$ (`n = 0`) is smooth, giving a counterexample to the claim for $n = 1$, while every $n \ge 2$ (`n ≠ 0`) is non-smooth.
 - **`Papers.arxiv_2503_10128.ex_2_8_tuple_smooth`**: for $d \ge 2$, taking the $d$-tuple $\mathcal{T}' = (T_2, \dots, T_{d+1})$ (`fun i : Fin d ↦ ex28Op 𝕜 m i.succ`) on $\ell_m^{d+1}$ yields a $d$-tuple in which **every** component $T_n$ is non-smooth, $\bigcap_{i=1}^d M_{T'_i} = \{\alpha e_1 : |\alpha| = 1\}$, and yet $\mathcal{T}' \in \mathcal{K}(\ell_m^{d+1}, \ell_p^d(\ell_m^{d+1}))$ is smooth.
 
+---
+
+### 3. Non-Degeneracy and Scoping in Remark 2.7
+
+#### Source statement
+- **Location**: `Tuple-AFA-r1.tex`, Remark 2.7 (lines 300–302).
+- **Statement**: *"In Example 2.4, if we additionally assume that $\mathcal{X}$ is strictly convex, and $\mathcal{Y}$ is smooth, then it is easy to check that $\bigcap_{j=1}^d M_{T_j} = \{\alpha x : |\alpha| = 1\}$. Therefore, each $T_j$ is smooth, and so the tuple $\mathcal{T}$ is smooth by Corollary 2.6."*
+
+#### Discrepancy and mechanism
+1. **Restriction to Example 2.4(a)**: In Example 2.4(b), taking $\Lambda_j = (1, 1, 0, \dots) \in c_0$ satisfies $\Lambda_{j,1} = 1$ and $\|\Lambda_j\|_\infty = 1$, yet both $e_1, e_2 \in M_{T_j}$, so $M_{T_j} \ne \{\alpha e_1 : |\alpha| = 1\}$ and $T_j$ is not smooth even though $\ell_m$ ($1 < m < \infty$) is strictly convex and smooth.
+2. **Implicit $A \ne 0$ condition in Example 2.4(a)**: If $A = 0$ in Example 2.4(a), then $T_j = 0$, so $M_{T_j} = S_{\mathcal{X}} \ne \{\alpha x : |\alpha| = 1\}$ whenever $\dim \mathcal{X} \ge 2$ (for instance on $\mathcal{X} = \ell_2^2(\mathbb{R})$) and $T_j = 0$ is not smooth.
+
+#### Formalized resolution
+- **`Papers.arxiv_2503_10128.rem_ex_01_smooth`** (`Papers/arxiv_2503_10128/LpGateauxSmooth.lean`): explicitly assumes `(hA : A ≠ 0)` and is formulated for Example 2.4(a) (`ex01Operator`).
+
 ## Source & Attribution
 
 - **Title**: *Min-max relations for tuples of operators in terms of component spaces*
 - **Author(s)**: Arpita Mal
 - **Copyright**: Copyright © 2025 Arpita Mal (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.10128 (`arXiv:2503.10128`); arXiv math.FA (2025)
+- **Source**: https://arxiv.org/abs/2503.10128 (`arXiv:2503.10128v2`); arXiv math.FA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -69,7 +86,7 @@ Because $\ell_m^d$ ($1 < m < \infty$) is smooth, $T_1 e_1 = e_1$ is a smooth poi
 
 All results in Section 1 (reused literature prerequisites) and Section 2 (all numbered propositions, lemmas, theorems, corollaries, examples, remarks, and display equations) of `Tuple-AFA-r1.tex` are formalized **unconditionally under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero extra axioms.
 
-Two mathematical statement discrepancies in `Tuple-AFA-r1.tex` (Theorem 2.5 missing scaling weights for $1 < p < \infty$ and Example 2.8 first-component smoothness) are documented with compiling counterexamples and amended statements in `## Formalization Notes`.
+Mathematical statement discrepancies and implicit hypotheses in `Tuple-AFA-r1.tex` (Theorem 2.5 missing scaling weights for $1 < p < \infty$, Remark 2.7 non-degeneracy $A \ne 0$ and scoping to Example 2.4(a), and Example 2.8 first-component smoothness) are documented with compiling counterexamples and amended statements in `## Formalization Notes`.
 
 ## Canonical Shared Carriers & Upstream Prerequisites
 
@@ -85,7 +102,6 @@ The formalization states every theorem directly on shared `Mathlib`, `TauCeti`, 
 
 ## Module Structure
 
-- `Papers/arxiv_2503_10128.lean`: umbrella module re-exporting all paper modules.
 - `Papers/arxiv_2503_10128/Defs.lean`: `tupleOp`, `compactTupleOp`, `scalarTuple`, `tupleSpan`, `tupleOpSpan`, `compactTupleOpSpan`, `strongDualToCompact`, `compactFunctionalTupleOp`, `compactFunctionalTupleOfOp`.
 - `Papers/arxiv_2503_10128/LpMinMax.lean`: $1 \le p < \infty$ min-max distance bounds, best approximation theorems, and concrete operator-tuple examples (`lp_sum_infDist_apply_le` through `ex_01_b`).
 - `Papers/arxiv_2503_10128/LpGateauxSmooth.lean`: $1 \le p < \infty$ directional Gâteaux derivative bounds, smoothness criteria and examples, and Birkhoff–James orthogonality equivalence (`th_07_weighted` through `ex_2_10`).
@@ -109,7 +125,7 @@ All paper declarations reside in `namespace Papers.arxiv_2503_10128`:
 | Example 2.4(b) (L259–265) | `ex_01_b` | Proved unconditionally (all $1 \le m \le \infty$) |
 | Theorem 2.5 (L274–289) | `th_07_weighted`, `th_07_unweighted_p1`, `th_07_unweighted_counterexample` | Repaired with weights $(\|T_i\|/\|\mathcal{T}\|)^{p-1}$ (`## Formalization Notes`) |
 | Corollary 2.6 (L293–298) | `cor_03` | Proved unconditionally |
-| Remark 2.7 (L300–302) | `ex01Operator`, `rem_ex_01_smooth` | Proved unconditionally |
+| Remark 2.7 (L300–302) | `ex01Operator`, `rem_ex_01_smooth` | Scoped to Example 2.4(a) with $A \ne 0$ (`## Formalization Notes`) |
 | Example 2.8 (L306–315) | `ex28Op`, `ex_2_8_component_smooth_iff`, `ex_2_8_tuple_smooth` | Discrepancy at $n = 1$ corrected (`## Formalization Notes`) |
 | Corollary 2.9 & eq. `(2.8)` | `eq_06`, `cor_01_converse`, `cor_01` | Proved unconditionally |
 | Example 2.10 (L336–352) | `ex210T₁`, `ex210T₂`, `ex210S₁`, `ex210S₂`, `ex_2_10` | Proved unconditionally |

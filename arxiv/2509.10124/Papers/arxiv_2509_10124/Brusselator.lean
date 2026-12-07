@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marie Dorchain, S. Nirmala Jenifer, Timoteo
-   Carletti, "Turing patterns on adaptive networks", arXiv:2509.10124 (v1),
-   https://arxiv.org/abs/2509.10124v1. Original paper copyright (c) 2026 the author(s), licensed
+   Carletti, "Turing patterns on adaptive networks", arXiv:2509.10124 (v2),
+   https://arxiv.org/abs/2509.10124v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 This module formalizes Sections 3 and 4 and
 Appendix A of *Turing patterns on adaptive networks*
-(`arXiv:2509.10124v1`) under standard Lean axioms:
+(`arXiv:2509.10124v2`) under standard Lean axioms:
 
 1. **Brusselator reaction kinetics and homogeneous equilibrium**:
    `brusselatorF`, `brusselatorG`, `brusselator_equilibrium`, and
@@ -42,13 +42,13 @@ Appendix A of *Turing patterns on adaptive networks*
    `brusselator_k20_unstable_at_half`, `brusselator_k20_stable_at_small_weight`,
    `brusselator_k2_stable_at_half`, `brusselator_k9_adaptation_induced`, and
    `brusselator_k52_quadratic_adaptation_induced`.
-5. **Spatially heterogeneous diffusion (`\label{sec:conclusions}`, lines 383–394)**:
+5. **Spatially heterogeneous diffusion (Section 4, lines 383–394)**:
    `effectiveLaplacian`, `effectiveLaplacian_mulVec_eq`, `effectiveLaplacian_not_symm_of_adj`,
    and `effectiveLaplacian_ne_of_adj`.
 
 ## Source correspondence
 
-- `MainDocument.tex` Section 3, Eq. `\eqref{eq:modeluvwBrus}`,
+- `MainDocument.tex` Section 3, Eq. (15),
   lines 276–372, Figures 4–8.
 - `MainDocument.tex` Section 4, lines 383–394.
 - `MainDocument.tex` Appendix A, line 424, Figure 9.
@@ -513,7 +513,7 @@ variable {V : Type*}
 
 /-- Effective species-specific Laplacian `ℒ̂^{(s)}_{ij} = D_{s,i} ℒ_{ij}` obtained by absorbing
 node-dependent diffusion coefficients `D : V → ℝ` into the weighted Laplacian
-(`\label{sec:conclusions}`, `MainDocument.tex:391–393`). -/
+(`Section 4`, `MainDocument.tex:391–393`). -/
 noncomputable def effectiveLaplacian [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     (D : V → ℝ) (w : V → V → ℝ) : Matrix V V ℝ :=
   Matrix.of fun i j ↦ D i * weightedLaplacian G w i j

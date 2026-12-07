@@ -14,9 +14,9 @@ module
 public import PaperLib.Probability.Combinatorics.BinomialRandomGraph.SparseGeodesic
 public import Papers.arxiv_2508_17822.Defs
 public import Papers.arxiv_2508_17822.PoissonAndEnsembles
-public import Papers.arxiv_2508_17822.OptimalConnectivity
+import Papers.arxiv_2508_17822.OptimalConnectivity
 public import Papers.arxiv_2508_17822.SbmHomophily
-public import Papers.arxiv_2508_17822.SbmBounds
+import Papers.arxiv_2508_17822.SbmBounds
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -38,8 +38,9 @@ ratio* (`arXiv:2508.17822v1`), proved unconditionally under standard Lean axioms
 
 1. **Degree-ratio, inverse-sqrt, and damped-diagonal monotonicity helpers**:
    - `sbm_eventually_nonneg_one_add`, `sbm_tendsto_card_mul_abs`, `sbm_degree_diag_ratio`,
-     `sbm_deg_lb_aux`, `sbm_inv_sqrt_le`, `one_sub_exp_neg_div_sq_antitone`,
-     `damped_diag_le_one_add_two_mul`, `expectedAdj_mul_damped_mul_expectedAdj_apply`,
+     `sbm_deg_lb_aux`, `sbm_inv_sqrt_le`, `one_sub_exp_neg_div_antitone`,
+     `damped_diag_le_one_add_mul`, `damped_diag_le_one_add_two_mul`,
+     `expectedAdj_mul_damped_mul_expectedAdj_apply`,
      `pow_expectedAdjMatrix_nonneg_aux`, `offdiag_sum_weighted_le_aux`.
 2. **First-order bound (`sbm_homophily_order_one_le`)**:
    - Combines `setIntegral_pow_moorePenroseSymmAdj_boundary_le` (`r = 1`) and degree comparison
@@ -145,14 +146,13 @@ private lemma sbm_inv_sqrt_le {d d' θ : ℝ} (hd : 0 < d) (hd' : 0 < d')
   rw [this, one_le_div (Real.sqrt_pos.mpr hd)]
   exact hs
 
-private lemma one_sub_exp_neg_div_sq_antitone {x y : ℝ} (hx : 0 < x) (hxy : x ≤ y) :
-    (1 - Real.exp (-y)) / y ^ 2 ≤ (1 - Real.exp (-x)) / x ^ 2 := by
-  let g : ℝ → ℝ := fun t ↦ (1 - Real.exp (-t)) / t ^ 2
+private lemma one_sub_exp_neg_div_antitone {x y : ℝ} (hx : 0 < x) (hxy : x ≤ y) :
+    (1 - Real.exp (-y)) / y ≤ (1 - Real.exp (-x)) / x := by
+  let g : ℝ → ℝ := fun t ↦ (1 - Real.exp (-t)) / t
   have hg_cont : ContinuousOn g (Set.Icc x y) := by
     refine ContinuousOn.div
       (continuous_const.sub (Real.continuous_exp.comp continuous_neg)).continuousOn
-      (continuous_pow 2).continuousOn fun t ht ↦ ?_
-    exact pow_ne_zero 2 (lt_of_lt_of_le hx ht.1).ne'
+      continuous_id.continuousOn fun t ht ↦ (lt_of_lt_of_le hx ht.1).ne'
   have hg_diff : DifferentiableOn ℝ g (interior (Set.Icc x y)) := by
     rw [interior_Icc]
     intro t ht
@@ -160,77 +160,79 @@ private lemma one_sub_exp_neg_div_sq_antitone {x y : ℝ} (hx : 0 < x) (hxy : x 
     have h1 : HasDerivAt (fun u : ℝ ↦ 1 - Real.exp (-u)) (Real.exp (-t)) t := by
       have h0 := (hasDerivAt_const t (1 : ℝ)).sub (((hasDerivAt_id' t).neg).exp)
       convert h0 using 1; simp
-    have h2 : HasDerivAt (fun u : ℝ ↦ u ^ 2) (2 * t) t := by
-      simpa using hasDerivAt_pow 2 t
-    exact ((h1.div h2 (pow_ne_zero 2 ht0)).differentiableAt).differentiableWithinAt
+    exact ((h1.div (hasDerivAt_id' t) ht0).differentiableAt).differentiableWithinAt
   have hderiv_nonpos : ∀ t ∈ Set.Ioo x y, deriv g t ≤ 0 := fun t ht ↦ by
     have ht0 : 0 < t := lt_of_lt_of_le hx ht.1.le
     have h1 : HasDerivAt (fun u : ℝ ↦ 1 - Real.exp (-u)) (Real.exp (-t)) t := by
       have h0 := (hasDerivAt_const t (1 : ℝ)).sub (((hasDerivAt_id' t).neg).exp)
       convert h0 using 1; simp
-    have h2 : HasDerivAt (fun u : ℝ ↦ u ^ 2) (2 * t) t := by
-      simpa using hasDerivAt_pow 2 t
-    have hd := h1.div h2 (pow_ne_zero 2 ht0.ne')
+    have hd := h1.div (hasDerivAt_id' t) ht0.ne'
     change HasDerivAt g _ t at hd
     rw [hd.deriv]
     refine div_nonpos_of_nonpos_of_nonneg ?_ (sq_nonneg _)
-    have hexp_ge : 1 + t + t ^ 2 / 2 ≤ Real.exp t := by
-      have h3 := Real.sum_le_exp_of_nonneg ht0.le 3
-      simpa [Finset.sum_range_succ, Nat.factorial] using h3
     have hmul : Real.exp (-t) * Real.exp t = 1 := by
       rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
-    have hnum_eq : Real.exp (-t) * t ^ 2 - (1 - Real.exp (-t)) * (2 * t) =
-        Real.exp (-t) * t * (t + 2 - 2 * Real.exp t) := by
+    have hnum_eq : Real.exp (-t) * t - (1 - Real.exp (-t)) * 1 =
+        Real.exp (-t) * (t + 1 - Real.exp t) := by
       calc
-        Real.exp (-t) * t ^ 2 - (1 - Real.exp (-t)) * (2 * t)
-            = Real.exp (-t) * t ^ 2 - 2 * t + Real.exp (-t) * (2 * t) := by ring
-        _ = Real.exp (-t) * t ^ 2 - 2 * t * (Real.exp (-t) * Real.exp t) +
-              Real.exp (-t) * (2 * t) := by rw [hmul, mul_one]
-        _ = Real.exp (-t) * t * (t + 2 - 2 * Real.exp t) := by ring
+        Real.exp (-t) * t - (1 - Real.exp (-t)) * 1
+            = Real.exp (-t) * t - 1 + Real.exp (-t) := by ring
+        _ = Real.exp (-t) * t - Real.exp (-t) * Real.exp t + Real.exp (-t) := by rw [hmul]
+        _ = Real.exp (-t) * (t + 1 - Real.exp t) := by ring
     rw [hnum_eq]
-    have hneg : t + 2 - 2 * Real.exp t ≤ 0 := by nlinarith [sq_nonneg t]
-    exact mul_nonpos_of_nonneg_of_nonpos (mul_nonneg (Real.exp_pos _).le ht0.le) hneg
+    have hneg : t + 1 - Real.exp t ≤ 0 := by linarith [Real.add_one_le_exp t]
+    exact mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le hneg
   exact antitoneOn_of_deriv_nonpos (convex_Icc x y) hg_cont hg_diff
     (fun t ht ↦ hderiv_nonpos t (by simpa [interior_Icc] using ht)) ⟨le_rfl, hxy⟩ ⟨hxy, le_rfl⟩ hxy
 
-theorem damped_diag_le_one_add_two_mul {d d' θ : ℝ} (hd : 2 ≤ d) (hθ : 0 ≤ θ)
+theorem damped_diag_le_one_add_mul {d d' θ : ℝ} (hd : 0 < d) (hd'0 : 0 < d')
+    (hd'_le : d' ≤ d) (hinv : d ≤ (1 + θ) * d') :
+    d'⁻¹ - d'⁻¹ ^ 2 * (1 - Real.exp (-d')) ≤
+      (1 + θ) * (d⁻¹ - d⁻¹ ^ 2 * (1 - Real.exp (-d))) := by
+  have h1 : (1 - Real.exp (-d)) / d ≤ (1 - Real.exp (-d')) / d' :=
+    one_sub_exp_neg_div_antitone hd'0 hd'_le
+  have hmul_mono : d' * (d'⁻¹ - d'⁻¹ ^ 2 * (1 - Real.exp (-d'))) ≤
+      d * (d⁻¹ - d⁻¹ ^ 2 * (1 - Real.exp (-d))) := by
+    have hL : d' * (d'⁻¹ - d'⁻¹ ^ 2 * (1 - Real.exp (-d'))) = 1 - (1 - Real.exp (-d')) / d' := by
+      field_simp [hd'0.ne']
+    have hR : d * (d⁻¹ - d⁻¹ ^ 2 * (1 - Real.exp (-d))) = 1 - (1 - Real.exp (-d)) / d := by
+      field_simp [hd.ne']
+    rw [hL, hR]
+    linarith
+  have hd_nonneg : 0 ≤ d⁻¹ - d⁻¹ ^ 2 * (1 - Real.exp (-d)) := by
+    have hle : 1 - Real.exp (-d) ≤ d := by linarith [Real.add_one_le_exp (-d)]
+    have hdiv : (1 - Real.exp (-d)) / d ≤ 1 := (div_le_one hd).mpr hle
+    have hsq : d⁻¹ ^ 2 * (1 - Real.exp (-d)) ≤ d⁻¹ := by
+      have hmul := mul_le_mul_of_nonneg_left hdiv (inv_nonneg.mpr hd.le)
+      have heq : d⁻¹ * ((1 - Real.exp (-d)) / d) = d⁻¹ ^ 2 * (1 - Real.exp (-d)) := by
+        rw [div_eq_mul_inv, sq]; ring
+      rwa [heq, mul_one] at hmul
+    linarith
+  have hstep : d' * (d'⁻¹ - d'⁻¹ ^ 2 * (1 - Real.exp (-d'))) ≤
+      d' * ((1 + θ) * (d⁻¹ - d⁻¹ ^ 2 * (1 - Real.exp (-d)))) := by
+    calc
+      d' * (d'⁻¹ - d'⁻¹ ^ 2 * (1 - Real.exp (-d')))
+          ≤ d * (d⁻¹ - d⁻¹ ^ 2 * (1 - Real.exp (-d))) := hmul_mono
+      _ ≤ ((1 + θ) * d') * (d⁻¹ - d⁻¹ ^ 2 * (1 - Real.exp (-d))) :=
+            mul_le_mul_of_nonneg_right hinv hd_nonneg
+      _ = d' * ((1 + θ) * (d⁻¹ - d⁻¹ ^ 2 * (1 - Real.exp (-d)))) := by ring
+  exact (mul_le_mul_iff_right₀ hd'0).mp hstep
+
+theorem damped_diag_le_one_add_two_mul {d d' θ : ℝ} (hd : 0 < d) (hθ : 0 ≤ θ)
     (hd'0 : 0 < d') (hd'_le : d' ≤ d) (hinv : d ≤ (1 + θ) * d') :
     d'⁻¹ - d'⁻¹ ^ 2 * (1 - Real.exp (-d')) ≤
       (1 + 2 * θ) * (d⁻¹ - d⁻¹ ^ 2 * (1 - Real.exp (-d))) := by
-  have hd0 : 0 < d := by linarith
-  have h1 : d'⁻¹ ≤ (1 + θ) * d⁻¹ := by
-    rw [inv_le_iff_one_le_mul₀ hd'0]
-    have : (1 + θ) * d⁻¹ * d' = (1 + θ) * d' / d := by ring
-    rw [this, one_le_div hd0]
-    exact hinv
-  have h2 : (1 - Real.exp (-d)) / d ^ 2 ≤ (1 - Real.exp (-d')) / d' ^ 2 :=
-    one_sub_exp_neg_div_sq_antitone hd'0 hd'_le
-  have h2' : d⁻¹ ^ 2 * (1 - Real.exp (-d)) ≤ d'⁻¹ ^ 2 * (1 - Real.exp (-d')) := by
-    simpa [inv_pow, div_eq_inv_mul, mul_comm] using h2
-  have hhalf : (1 - Real.exp (-d)) / d ^ 2 ≤ (1 / 2 : ℝ) * d⁻¹ := by
-    have h1m : 1 - Real.exp (-d) ≤ 1 := by linarith [Real.exp_pos (-d)]
-    calc
-      (1 - Real.exp (-d)) / d ^ 2 ≤ 1 / d ^ 2 :=
-        div_le_div_of_nonneg_right h1m (sq_nonneg _)
-      _ = d⁻¹ * d⁻¹ := by rw [one_div, sq, mul_inv]
-      _ ≤ (1 / 2 : ℝ) * d⁻¹ :=
-        mul_le_mul_of_nonneg_right
-          (by simpa [one_div] using inv_anti₀ (by norm_num : (0 : ℝ) < 2) hd)
-          (inv_nonneg.mpr hd0.le)
-  have hdam_ge : (1 - Real.exp (-d)) / d ^ 2 ≤ d⁻¹ - d⁻¹ ^ 2 * (1 - Real.exp (-d)) := by
-    have heq : d⁻¹ ^ 2 * (1 - Real.exp (-d)) = (1 - Real.exp (-d)) / d ^ 2 := by
-      rw [inv_pow, div_eq_inv_mul, mul_comm]
-    have hle : d⁻¹ ^ 2 * (1 - Real.exp (-d)) ≤ (1 / 2 : ℝ) * d⁻¹ := by rw [heq]; exact hhalf
+  have hd_nonneg : 0 ≤ d⁻¹ - d⁻¹ ^ 2 * (1 - Real.exp (-d)) := by
+    have hle : 1 - Real.exp (-d) ≤ d := by linarith [Real.add_one_le_exp (-d)]
+    have hdiv : (1 - Real.exp (-d)) / d ≤ 1 := (div_le_one hd).mpr hle
+    have hsq : d⁻¹ ^ 2 * (1 - Real.exp (-d)) ≤ d⁻¹ := by
+      have hmul := mul_le_mul_of_nonneg_left hdiv (inv_nonneg.mpr hd.le)
+      have heq : d⁻¹ * ((1 - Real.exp (-d)) / d) = d⁻¹ ^ 2 * (1 - Real.exp (-d)) := by
+        rw [div_eq_mul_inv, sq]; ring
+      rwa [heq, mul_one] at hmul
     linarith
-  have hsub : d'⁻¹ - d'⁻¹ ^ 2 * (1 - Real.exp (-d')) ≤
-      (1 + θ) * (d⁻¹ - d⁻¹ ^ 2 * (1 - Real.exp (-d))) +
-        θ * (d⁻¹ ^ 2 * (1 - Real.exp (-d))) := by
-    linarith [h1, h2']
-  have hθ_mul : θ * (d⁻¹ ^ 2 * (1 - Real.exp (-d))) ≤
-      θ * (d⁻¹ - d⁻¹ ^ 2 * (1 - Real.exp (-d))) := by
-    refine mul_le_mul_of_nonneg_left ?_ hθ
-    simpa [inv_pow, div_eq_inv_mul, mul_comm] using hdam_ge
-  linarith [hsub, hθ_mul]
+  exact (damped_diag_le_one_add_mul hd hd'0 hd'_le hinv).trans
+    (mul_le_mul_of_nonneg_right (by linarith) hd_nonneg)
 
 theorem expectedAdj_mul_damped_mul_expectedAdj_apply {V : Type*} [Fintype V] [DecidableEq V]
     (p : Sym2 V → unitInterval) (i j : V) :

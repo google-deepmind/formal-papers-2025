@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sezen Ece Kayacık, Beste Basciftci, Albert
    H. Schrotenboer, Iris F. A. Vis, Evrim Ursavas, "Hydrogen Network Expansion Planning
-   considering the Chicken-and-egg Dilemma and Market Uncertainty", arXiv:2501.03744 (v1),
+   considering the Chicken-and-egg Dilemma and Market Uncertainty", arXiv:2501.03744 (v2),
    https://arxiv.org/abs/2501.03744. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,8 +15,8 @@ public import Papers.arxiv_2501_03744.Reformulations
 /-!
 # Bounded Location-Based and Capacity-Based Reformulations (Appendices A–B, Theorems 4–5)
 
-This module formalizes Appendices A and B of `arXiv:2501.03744v1` under standard Lean axioms,
-building on `Papers.arxiv-2501.03744.Reformulations`:
+This module formalizes Appendices A and B of `arXiv:2501.03744v2` under standard Lean axioms,
+building on `Papers.arxiv_2501_03744.Reformulations`:
 
 1. **Bounded location-based moment reformulation (Appendix A, Theorem 4)**:
    - `validBoundedMomentBigM` (`validBoundedMomentBigM_pos`), `IsBoundedMinFeasible`,
@@ -35,19 +35,18 @@ building on `Papers.arxiv-2501.03744.Reformulations`:
 
 ## Source correspondence
 
-Corresponds to `arXiv:2501.03744v1`:
-- Appendix A: `\eqref{BoundedMoment}`,
-  `\eqref{Bounded:first}`–`\eqref{Bounded:last}`, and Theorem 4.
-- Appendix B: `\eqref{CapacityBasedMoment}`,
-  `\eqref{Cap:obj}`, `\eqref{Cap_McCormicks}` (`\eqref{Cap_MC1}`–`\eqref{Cap_MC4}`), and
-  Theorem 5 / `\eqref{Cap_Continuous Reformulation}`.
+Corresponds to `arXiv:2501.03744v2`:
+- Appendix A: `(26)` (`boundedLocMoment`), `(28a)`–`(28g)` (`IsBoundedMinFeasible`), and Theorem 4.
+- Appendix B: `(30)` (`unboundedCapMoment`), `(31)` (`capReformulationObj`), `(32a)`–`(32d)`
+  (`IsCapMcCormickFeasible`), and Theorem 5 / `(33)` (`capacity_based_reformulation`).
 
 ## Formalization Notes
 
-None.
+See `README.md#formalization-notes` regarding `RangeIdx`, explicit Big-M bounds, and minor
+Appendix B typographic repairs in `(32a)`–`(32d)`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set
 open scoped BigOperators Matrix
@@ -106,7 +105,7 @@ lemma isBoundedMinFeasible_def {Supply Demand : Type*} [Fintype Supply] {T : ℕ
       (∀ j t, barB j t * β₁ j t ≤ Υ₁ j t + M * (1 - a j t)) ∧
       (∀ j t, Υ₂ j t ≤ ∑ i : Supply, lamL i j * Φ₂ i j t) ∧
       (∀ j t, Υ₂ j t ≤ barB j t * β₂ j t) ∧
-      (∀ j t, 0 ≤ Υ₁ j t ∧ 0 ≤ Υ₂ j t ∧ Optimization.IsBinary (a j t))) := rfl
+      (∀ j t, 0 ≤ Υ₁ j t ∧ 0 ≤ Υ₂ j t ∧ Optimization.IsBinary (a j t))) := by rfl
 
 /-- Linearized objective function for the bounded moment reformulation in terms of auxiliary
 variables `Υ₁, Υ₂`. -/
@@ -129,7 +128,7 @@ lemma boundedReformulationObj_def {Supply Port Demand : Type*}
       firstStageCost P x y + α +
         ∑ t : Fin T, ∑ j : Demand,
           (barMu j t * β₁ j t + barMu j t * Υ₁ j t + P.meanRadius j t * β₁ j t -
-            barMu j t * β₂ j t - barMu j t * Υ₂ j t + P.meanRadius j t * β₂ j t) := rfl
+            barMu j t * β₂ j t - barMu j t * Υ₂ j t + P.meanRadius j t * β₂ j t) := by rfl
 
 private lemma momentDualObj_bounded_le_boundedReformulationObj {Supply Port Demand : Type*}
     [Fintype Supply] [Fintype Demand] {T : ℕ}
@@ -420,20 +419,24 @@ theorem bounded_moment_reformulation {Supply Port Demand : Type*}
   rw [monolithic_reformulation_bounded hP (fun x _ ↦ boundedLocMoment barMu lamL barB x) h_ne x y]
   constructor
   · rintro ⟨α, β₁, β₂, hfeas, hdual, hbd, hopt⟩
-    obtain ⟨Υ₁, Υ₂, a, hbm, hmin_eq⟩ := exists_isBoundedMinFeasible_eq lamL barB hlam hB
-      hfeas.x_isBinary (fun j t ↦ ⟨hdual.1 j t, (hbd j t).1⟩)
-      (fun j t ↦ ⟨hdual.2.1 j t, (hbd j t).2⟩)
-    have hmc := exists_isMcCormickFeasible_eq hfeas.x_isBinary hdual.1 (fun j t ↦ (hbd j t).1)
-      hdual.2.1 (fun j t ↦ (hbd j t).2)
+    rcases isMomentDualFeasible_iff.mp hdual with ⟨hdual1, hdual2, _⟩
+    obtain ⟨Υ₁, Υ₂, a, hbm, hmin_eq⟩ := exists_isBoundedMinFeasible_eq
+      (βbar₁ := validBetaBoundFn P) (βbar₂ := validBetaBoundFn P) lamL barB hlam hB
+      hfeas.x_isBinary (fun j t ↦ ⟨hdual1 j t, (validBetaBoundFn_apply P j t).symm ▸ (hbd j t).1⟩)
+      (fun j t ↦ ⟨hdual2 j t, (validBetaBoundFn_apply P j t).symm ▸ (hbd j t).2⟩)
+    have hmc := exists_isMcCormickFeasible_eq
+      (βbar₁ := validBetaBoundFn P) (βbar₂ := validBetaBoundFn P) hfeas.x_isBinary
+      hdual1 (fun j t ↦ (validBetaBoundFn_apply P j t).symm ▸ (hbd j t).1)
+      hdual2 (fun j t ↦ (validBetaBoundFn_apply P j t).symm ▸ (hbd j t).2)
     refine ⟨α, β₁, β₂, (fun i j t ↦ x i t * β₁ j t), (fun i j t ↦ x i t * β₂ j t),
-      Υ₁, Υ₂, a, hfeas, fun j t ↦ ⟨hdual.1 j t, (hbd j t).1⟩,
-      fun j t ↦ ⟨hdual.2.1 j t, (hbd j t).2⟩, hmc, hbm,
+      Υ₁, Υ₂, a, hfeas, fun j t ↦ ⟨hdual1 j t, (hbd j t).1⟩,
+      fun j t ↦ ⟨hdual2 j t, (hbd j t).2⟩, hmc, hbm,
       (kkt_cut_iff_isMomentDualFeasible hP hfeas.y_nonneg (hy_cap_of_feas hfeas)
-        hdual.1 hdual.2.1).mpr hdual,
+        hdual1 hdual2).mpr hdual,
       fun x' y' α' β₁' β₂' Φ₁' Φ₂' Υ₁' Υ₂' a' hfeas' hb1' hb2' hmc' hbm' hcut' ↦ ?_⟩
     have hdual' := (kkt_cut_iff_isMomentDualFeasible hP hfeas'.y_nonneg (hy_cap_of_feas hfeas')
       (fun j t ↦ (hb1' j t).1) (fun j t ↦ (hb2' j t).1)).mp hcut'
-    rw [hexact_obj hfeas.x_isBinary hdual.1 hdual.2.1
+    rw [hexact_obj hfeas.x_isBinary hdual1 hdual2
       (fun j t ↦ (hmin_eq j t).1) (fun j t ↦ (hmin_eq j t).2)]
     have hle1 := hopt x' y' α' β₁' β₂' hfeas' hdual'
     have hle2 := momentDualObj_bounded_le_boundedReformulationObj P barMu lamL barB hMu
@@ -448,26 +451,31 @@ theorem bounded_moment_reformulation {Supply Port Demand : Type*}
       fun x' y' α' β₁' β₂' hfeas' hdual' ↦ ?_⟩
     obtain ⟨α_b, β₁_b, β₂_b, hdual_b, hbd_b, heq_b⟩ :=
       exists_momentDualObjective_eq_worstCaseExpectedCost hP hfeas'.y_nonneg (h_ne x' y' hfeas')
+    rcases isMomentDualFeasible_iff.mp hdual_b with ⟨hdual_b1, hdual_b2, _⟩
     have hle_b : momentDualObjective P (boundedLocMoment barMu lamL barB x') α_b β₁_b β₂_b ≤
         momentDualObjective P (boundedLocMoment barMu lamL barB x') α' β₁' β₂' := by
       rw [heq_b]
       exact worstCaseExpectedCost_le_momentDualObjective hP hfeas'.y_nonneg
         (h_ne x' y' hfeas') hdual'
-    obtain ⟨Υ₁_b, Υ₂_b, a_b, hbm_b, hmin_b⟩ := exists_isBoundedMinFeasible_eq lamL barB hlam hB
-      hfeas'.x_isBinary (fun j t ↦ ⟨hdual_b.1 j t, (hbd_b j t).1⟩)
-      (fun j t ↦ ⟨hdual_b.2.1 j t, (hbd_b j t).2⟩)
-    have hmc_b := exists_isMcCormickFeasible_eq hfeas'.x_isBinary hdual_b.1
-      (fun j t ↦ (hbd_b j t).1) hdual_b.2.1 (fun j t ↦ (hbd_b j t).2)
+    obtain ⟨Υ₁_b, Υ₂_b, a_b, hbm_b, hmin_b⟩ := exists_isBoundedMinFeasible_eq
+      (βbar₁ := validBetaBoundFn P) (βbar₂ := validBetaBoundFn P) lamL barB hlam hB
+      hfeas'.x_isBinary
+      (fun j t ↦ ⟨hdual_b1 j t, (validBetaBoundFn_apply P j t).symm ▸ (hbd_b j t).1⟩)
+      (fun j t ↦ ⟨hdual_b2 j t, (validBetaBoundFn_apply P j t).symm ▸ (hbd_b j t).2⟩)
+    have hmc_b := exists_isMcCormickFeasible_eq
+      (βbar₁ := validBetaBoundFn P) (βbar₂ := validBetaBoundFn P) hfeas'.x_isBinary hdual_b1
+      (fun j t ↦ (validBetaBoundFn_apply P j t).symm ▸ (hbd_b j t).1)
+      hdual_b2 (fun j t ↦ (validBetaBoundFn_apply P j t).symm ▸ (hbd_b j t).2)
     have hcut_b := (kkt_cut_iff_isMomentDualFeasible hP hfeas'.y_nonneg (hy_cap_of_feas hfeas')
-      hdual_b.1 hdual_b.2.1).mpr hdual_b
+      hdual_b1 hdual_b2).mpr hdual_b
     have hopt' := hopt x' y' α_b β₁_b β₂_b (fun i j t ↦ x' i t * β₁_b j t)
       (fun i j t ↦ x' i t * β₂_b j t) Υ₁_b Υ₂_b a_b hfeas'
-      (fun j t ↦ ⟨hdual_b.1 j t, (hbd_b j t).1⟩) (fun j t ↦ ⟨hdual_b.2.1 j t, (hbd_b j t).2⟩)
+      (fun j t ↦ ⟨hdual_b1 j t, (hbd_b j t).1⟩) (fun j t ↦ ⟨hdual_b2 j t, (hbd_b j t).2⟩)
       hmc_b hbm_b hcut_b
     have hle_cur := momentDualObj_bounded_le_boundedReformulationObj P barMu lamL barB hMu
       (α := α) (y := y) hfeas.x_isBinary (fun j t ↦ (hb1 j t).1)
       (fun j t ↦ (hb2 j t).1) hmc hbm
-    rw [hexact_obj hfeas'.x_isBinary hdual_b.1 hdual_b.2.1
+    rw [hexact_obj hfeas'.x_isBinary hdual_b1 hdual_b2
       (fun j t ↦ (hmin_b j t).1) (fun j t ↦ (hmin_b j t).2)] at hopt'
     linarith
 
@@ -492,7 +500,7 @@ lemma isCapMcCormickFeasible_def {Supply Demand RangeIdx : Type*} {T : ℕ}
       ((∀ i j t r, 0 ≤ ζ₁ i j t r ∧ ζ₁ i j t r ≤ βbar₁ j t * e i t r ∧
         ζ₁ i j t r ≤ β₁ j t ∧ β₁ j t - βbar₁ j t * (1 - e i t r) ≤ ζ₁ i j t r) ∧
       (∀ i j t r, 0 ≤ ζ₂ i j t r ∧ ζ₂ i j t r ≤ βbar₂ j t * e i t r ∧
-        ζ₂ i j t r ≤ β₂ j t ∧ β₂ j t - βbar₂ j t * (1 - e i t r) ≤ ζ₂ i j t r)) := rfl
+        ζ₂ i j t r ≤ β₂ j t ∧ β₂ j t - βbar₂ j t * (1 - e i t r) ≤ ζ₂ i j t r)) := by rfl
 
 theorem isCapMcCormickFeasible_mul_eq {Supply Demand RangeIdx : Type*} {T : ℕ}
     {βbar₁ βbar₂ : Demand → Fin T → ℝ}
@@ -554,15 +562,8 @@ lemma capReformulationObj_eq_momentDualObjective {Supply Port Demand RangeIdx : 
     capReformulationObj P barMu lamC x y α β₁ β₂ ζ₁ ζ₂ =
       firstStageCost P x y +
         momentDualObjective P (unboundedCapMoment barMu lamC e) α β₁ β₂ := by
-  change firstStageCost P x y + α +
-      ∑ t : Fin T, ∑ j : Demand,
-        (barMu j t * β₁ j t + barMu j t * ∑ i : Supply, ∑ r : RangeIdx, lamC i j r * ζ₁ i j t r +
-            P.meanRadius j t * β₁ j t -
-          barMu j t * β₂ j t - barMu j t * ∑ i : Supply, ∑ r : RangeIdx, lamC i j r * ζ₂ i j t r +
-            P.meanRadius j t * β₂ j t) =
-      firstStageCost P x y + (α + ∑ t : Fin T, ∑ j : Demand,
-        (β₁ j t * (unboundedCapMoment barMu lamC e j t + P.meanRadius j t) -
-          β₂ j t * (unboundedCapMoment barMu lamC e j t - P.meanRadius j t)))
+  dsimp [capReformulationObj]
+  rw [momentDualObjective_def]
   have hsum : ∑ t : Fin T, ∑ j : Demand,
       (barMu j t * β₁ j t + barMu j t * ∑ i : Supply, ∑ r : RangeIdx, lamC i j r * ζ₁ i j t r +
           P.meanRadius j t * β₁ j t -
@@ -628,45 +629,63 @@ theorem capacity_based_reformulation {Supply Port Demand RangeIdx : Type*}
             capReformulationObj P barMu lamC x' y' α' β₁' β₂' ζ₁' ζ₂' := by
   have hy_cap_of_feas : ∀ {x₀ y₀ e₀}, IsCapFirstStageFeasible P l u M x₀ y₀ e₀ →
       ∀ i t, y₀ i t ≤ max 0 (P.capLimit i t) := fun hfeas i t ↦
-    (hfeas.1.y_le_capLimit hP.capLimit_nonneg i t).trans (le_max_right _ _)
+    ((isCapFirstStageFeasible_iff.mp hfeas).1.y_le_capLimit hP.capLimit_nonneg i t).trans
+      (le_max_right _ _)
+  rw [isCapRobustOptimal_iff]
   constructor
   · rintro ⟨hfeas, hopt⟩
+    have hfeas1 := (isCapFirstStageFeasible_iff.mp hfeas).1
+    have hfeas_e := (isCapacityRangeFeasible_iff.mp (isCapFirstStageFeasible_iff.mp hfeas).2).2.2
     obtain ⟨α, β₁, β₂, hdual, hbd, heq⟩ :=
-      exists_momentDualObjective_eq_worstCaseExpectedCost hP hfeas.1.y_nonneg (h_ne x y e hfeas)
-    have hmc := exists_isCapMcCormickFeasible_eq hfeas.2.2.2 hdual.1 (fun j t ↦ (hbd j t).1)
-      hdual.2.1 (fun j t ↦ (hbd j t).2)
+      exists_momentDualObjective_eq_worstCaseExpectedCost hP hfeas1.y_nonneg (h_ne x y e hfeas)
+    rcases isMomentDualFeasible_iff.mp hdual with ⟨hdual1, hdual2, _⟩
+    have hmc := exists_isCapMcCormickFeasible_eq
+      (βbar₁ := validBetaBoundFn P) (βbar₂ := validBetaBoundFn P) hfeas_e
+      hdual1 (fun j t ↦ (validBetaBoundFn_apply P j t).symm ▸ (hbd j t).1)
+      hdual2 (fun j t ↦ (validBetaBoundFn_apply P j t).symm ▸ (hbd j t).2)
     refine ⟨α, β₁, β₂, (fun i j t r ↦ e i t r * β₁ j t), (fun i j t r ↦ e i t r * β₂ j t),
-      hfeas, fun j t ↦ ⟨hdual.1 j t, (hbd j t).1⟩, fun j t ↦ ⟨hdual.2.1 j t, (hbd j t).2⟩,
-      hmc, (kkt_cut_iff_isMomentDualFeasible hP hfeas.1.y_nonneg (hy_cap_of_feas hfeas)
-        hdual.1 hdual.2.1).mpr hdual,
+      hfeas, fun j t ↦ ⟨hdual1 j t, (hbd j t).1⟩, fun j t ↦ ⟨hdual2 j t, (hbd j t).2⟩,
+      hmc, (kkt_cut_iff_isMomentDualFeasible hP hfeas1.y_nonneg (hy_cap_of_feas hfeas)
+        hdual1 hdual2).mpr hdual,
       fun x' y' e' α' β₁' β₂' ζ₁' ζ₂' hfeas' hb1' hb2' hmc' hcut' ↦ ?_⟩
-    have hdual' := (kkt_cut_iff_isMomentDualFeasible hP hfeas'.1.y_nonneg (hy_cap_of_feas hfeas')
+    have hfeas'1 := (isCapFirstStageFeasible_iff.mp hfeas').1
+    have hfeas'_e :=
+      (isCapacityRangeFeasible_iff.mp (isCapFirstStageFeasible_iff.mp hfeas').2).2.2
+    have hdual' := (kkt_cut_iff_isMomentDualFeasible hP hfeas'1.y_nonneg (hy_cap_of_feas hfeas')
       (fun j t ↦ (hb1' j t).1) (fun j t ↦ (hb2' j t).1)).mp hcut'
-    have hle' := worstCaseExpectedCost_le_momentDualObjective hP hfeas'.1.y_nonneg
+    have hle' := worstCaseExpectedCost_le_momentDualObjective hP hfeas'1.y_nonneg
       (h_ne x' y' e' hfeas') hdual'
     have hro := hopt x' y' e' hfeas'
     rw [capRobustObjective_apply, capRobustObjective_apply] at hro
-    rw [capReformulationObj_eq_momentDualObjective P barMu lamC hfeas.2.2.2 hmc,
-      capReformulationObj_eq_momentDualObjective P barMu lamC hfeas'.2.2.2 hmc']
+    rw [capReformulationObj_eq_momentDualObjective P barMu lamC hfeas_e hmc,
+      capReformulationObj_eq_momentDualObjective P barMu lamC hfeas'_e hmc']
     linarith
   · rintro ⟨α, β₁, β₂, ζ₁, ζ₂, hfeas, hb1, hb2, hmc, hcut, hopt⟩
+    have hfeas1 := (isCapFirstStageFeasible_iff.mp hfeas).1
+    have hfeas_e := (isCapacityRangeFeasible_iff.mp (isCapFirstStageFeasible_iff.mp hfeas).2).2.2
     have hdual : IsMomentDualFeasible P y α β₁ β₂ :=
-      (kkt_cut_iff_isMomentDualFeasible hP hfeas.1.y_nonneg (hy_cap_of_feas hfeas)
+      (kkt_cut_iff_isMomentDualFeasible hP hfeas1.y_nonneg (hy_cap_of_feas hfeas)
         (fun j t ↦ (hb1 j t).1) (fun j t ↦ (hb2 j t).1)).mp hcut
     refine ⟨hfeas, fun x' y' e' hfeas' ↦ ?_⟩
+    have hfeas'1 := (isCapFirstStageFeasible_iff.mp hfeas').1
+    have hfeas'_e :=
+      (isCapacityRangeFeasible_iff.mp (isCapFirstStageFeasible_iff.mp hfeas').2).2.2
     obtain ⟨α', β₁', β₂', hdual', hbd', heq'⟩ :=
-      exists_momentDualObjective_eq_worstCaseExpectedCost hP hfeas'.1.y_nonneg
+      exists_momentDualObjective_eq_worstCaseExpectedCost hP hfeas'1.y_nonneg
         (h_ne x' y' e' hfeas')
-    have hmc' := exists_isCapMcCormickFeasible_eq hfeas'.2.2.2 hdual'.1 (fun j t ↦ (hbd' j t).1)
-      hdual'.2.1 (fun j t ↦ (hbd' j t).2)
-    have hcut' := (kkt_cut_iff_isMomentDualFeasible hP hfeas'.1.y_nonneg (hy_cap_of_feas hfeas')
-      hdual'.1 hdual'.2.1).mpr hdual'
+    rcases isMomentDualFeasible_iff.mp hdual' with ⟨hdual'1, hdual'2, _⟩
+    have hmc' := exists_isCapMcCormickFeasible_eq
+      (βbar₁ := validBetaBoundFn P) (βbar₂ := validBetaBoundFn P) hfeas'_e
+      hdual'1 (fun j t ↦ (validBetaBoundFn_apply P j t).symm ▸ (hbd' j t).1)
+      hdual'2 (fun j t ↦ (validBetaBoundFn_apply P j t).symm ▸ (hbd' j t).2)
+    have hcut' := (kkt_cut_iff_isMomentDualFeasible hP hfeas'1.y_nonneg (hy_cap_of_feas hfeas')
+      hdual'1 hdual'2).mpr hdual'
     have hopt' := hopt x' y' e' α' β₁' β₂' (fun i j t r ↦ e' i t r * β₁' j t)
-      (fun i j t r ↦ e' i t r * β₂' j t) hfeas' (fun j t ↦ ⟨hdual'.1 j t, (hbd' j t).1⟩)
-      (fun j t ↦ ⟨hdual'.2.1 j t, (hbd' j t).2⟩) hmc' hcut'
-    rw [capReformulationObj_eq_momentDualObjective P barMu lamC hfeas.2.2.2 hmc,
-      capReformulationObj_eq_momentDualObjective P barMu lamC hfeas'.2.2.2 hmc', heq'] at hopt'
-    have hle := worstCaseExpectedCost_le_momentDualObjective hP hfeas.1.y_nonneg
+      (fun i j t r ↦ e' i t r * β₂' j t) hfeas' (fun j t ↦ ⟨hdual'1 j t, (hbd' j t).1⟩)
+      (fun j t ↦ ⟨hdual'2 j t, (hbd' j t).2⟩) hmc' hcut'
+    rw [capReformulationObj_eq_momentDualObjective P barMu lamC hfeas_e hmc,
+      capReformulationObj_eq_momentDualObjective P barMu lamC hfeas'_e hmc', heq'] at hopt'
+    have hle := worstCaseExpectedCost_le_momentDualObjective hP hfeas1.y_nonneg
       (h_ne x y e hfeas) hdual
     rw [capRobustObjective_apply, capRobustObjective_apply]
     linarith
@@ -784,7 +803,8 @@ theorem bounded_capacity_based_reformulation {Supply Port Demand RangeIdx : Type
       demandLow := P.demandLow, demandHigh := P.demandHigh, meanRadius := P.meanRadius }
   have hy_cap_of_feas : ∀ {x₀ y₀ e₀}, IsCapFirstStageFeasible P l u M_cap x₀ y₀ e₀ →
       ∀ i t, y₀ i t ≤ max 0 (P.capLimit i t) := fun hfeas i t ↦
-    (hfeas.1.y_le_capLimit hP.capLimit_nonneg i t).trans (le_max_right _ _)
+    ((isCapFirstStageFeasible_iff.mp hfeas).1.y_le_capLimit hP.capLimit_nonneg i t).trans
+      (le_max_right _ _)
   have hexact_obj : ∀ {x₀ y₀ e₀} (he₀ : ∀ i t r, Optimization.IsBinary (e₀ i t r))
       {α₀ : ℝ} {β₁₀ β₂₀ : Demand → Fin T → ℝ}
       (hb1₀ : ∀ j t, 0 ≤ β₁₀ j t) (hb2₀ : ∀ j t, 0 ≤ β₂₀ j t)
@@ -848,62 +868,83 @@ theorem bounded_capacity_based_reformulation {Supply Port Demand RangeIdx : Type
     rw [hf0, zero_add] at hbd
     simp_rw [hmom_eq] at hbd
     linarith
+  rw [isCapRobustOptimal_iff]
   constructor
   · rintro ⟨hfeas, hopt⟩
+    have hfeas1 := (isCapFirstStageFeasible_iff.mp hfeas).1
+    have hfeas_e := (isCapacityRangeFeasible_iff.mp (isCapFirstStageFeasible_iff.mp hfeas).2).2.2
     obtain ⟨α, β₁, β₂, hdual, hbd, heq⟩ :=
-      exists_momentDualObjective_eq_worstCaseExpectedCost hP hfeas.1.y_nonneg (h_ne x y e hfeas)
-    have hxE : ∀ p t, Optimization.IsBinary (xE e p t) := fun p t ↦ hfeas.2.2.2 p.1 t p.2
-    obtain ⟨Υ₁, Υ₂, a, hbm_e, hmin_e⟩ := exists_isBoundedMinFeasible_eq lam' barB hlam' hB
-      hxE (fun j t ↦ ⟨hdual.1 j t, (hbd j t).1⟩) (fun j t ↦ ⟨hdual.2.1 j t, (hbd j t).2⟩)
+      exists_momentDualObjective_eq_worstCaseExpectedCost hP hfeas1.y_nonneg (h_ne x y e hfeas)
+    rcases isMomentDualFeasible_iff.mp hdual with ⟨hdual1, hdual2, _⟩
+    have hxE : ∀ p t, Optimization.IsBinary (xE e p t) := fun p t ↦ hfeas_e p.1 t p.2
+    obtain ⟨Υ₁, Υ₂, a, hbm_e, hmin_e⟩ := exists_isBoundedMinFeasible_eq
+      (βbar₁ := validBetaBoundFn P) (βbar₂ := validBetaBoundFn P) lam' barB hlam' hB
+      hxE (fun j t ↦ ⟨hdual1 j t, (validBetaBoundFn_apply P j t).symm ▸ (hbd j t).1⟩)
+      (fun j t ↦ ⟨hdual2 j t, (validBetaBoundFn_apply P j t).symm ▸ (hbd j t).2⟩)
     let ζ₁ : Supply → Demand → Fin T → RangeIdx → ℝ := fun i j t r ↦ e i t r * β₁ j t
     let ζ₂ : Supply → Demand → Fin T → RangeIdx → ℝ := fun i j t r ↦ e i t r * β₂ j t
-    have hmc := exists_isCapMcCormickFeasible_eq hfeas.2.2.2 hdual.1 (fun j t ↦ (hbd j t).1)
-      hdual.2.1 (fun j t ↦ (hbd j t).2)
+    have hmc := exists_isCapMcCormickFeasible_eq
+      (βbar₁ := validBetaBoundFn P) (βbar₂ := validBetaBoundFn P) hfeas_e
+      hdual1 (fun j t ↦ (validBetaBoundFn_apply P j t).symm ▸ (hbd j t).1)
+      hdual2 (fun j t ↦ (validBetaBoundFn_apply P j t).symm ▸ (hbd j t).2)
     have hbm : IsBoundedCapMinFeasible lamC barB M e β₁ β₂ ζ₁ ζ₂ Υ₁ Υ₂ a :=
       hbm_eqv.mpr (hM_eq ▸ hbm_e)
     refine ⟨α, β₁, β₂, ζ₁, ζ₂, Υ₁, Υ₂, a, hfeas,
-      fun j t ↦ ⟨hdual.1 j t, (hbd j t).1⟩, fun j t ↦ ⟨hdual.2.1 j t, (hbd j t).2⟩,
-      hmc, hbm, (kkt_cut_iff_isMomentDualFeasible hP hfeas.1.y_nonneg (hy_cap_of_feas hfeas)
-        hdual.1 hdual.2.1).mpr hdual,
+      fun j t ↦ ⟨hdual1 j t, (hbd j t).1⟩, fun j t ↦ ⟨hdual2 j t, (hbd j t).2⟩,
+      hmc, hbm, (kkt_cut_iff_isMomentDualFeasible hP hfeas1.y_nonneg (hy_cap_of_feas hfeas)
+        hdual1 hdual2).mpr hdual,
       fun x' y' e' α' β₁' β₂' ζ₁' ζ₂' Υ₁' Υ₂' a' hfeas' hb1' hb2' hmc' hbm' hcut' ↦ ?_⟩
-    have hdual' := (kkt_cut_iff_isMomentDualFeasible hP hfeas'.1.y_nonneg (hy_cap_of_feas hfeas')
+    have hfeas'1 := (isCapFirstStageFeasible_iff.mp hfeas').1
+    have hfeas'_e :=
+      (isCapacityRangeFeasible_iff.mp (isCapFirstStageFeasible_iff.mp hfeas').2).2.2
+    have hdual' := (kkt_cut_iff_isMomentDualFeasible hP hfeas'1.y_nonneg (hy_cap_of_feas hfeas')
       (fun j t ↦ (hb1' j t).1) (fun j t ↦ (hb2' j t).1)).mp hcut'
-    have hle' := worstCaseExpectedCost_le_momentDualObjective hP hfeas'.1.y_nonneg
+    have hle' := worstCaseExpectedCost_le_momentDualObjective hP hfeas'1.y_nonneg
       (h_ne x' y' e' hfeas') hdual'
     have hro := hopt x' y' e' hfeas'
     rw [capRobustObjective_apply, capRobustObjective_apply] at hro
-    rw [hexact_obj hfeas.2.2.2 hdual.1 hdual.2.1
+    rw [hexact_obj hfeas_e hdual1 hdual2
       (fun j t ↦ (hmin_e j t).1) (fun j t ↦ (hmin_e j t).2)]
     have hbd' := hle_obj (x₀ := x') (y₀ := y') (α₀ := α') (fun j t ↦ (hb1' j t).1)
-      (fun j t ↦ (hb2' j t).1) hfeas'.2.2.2 hmc' hbm'
+      (fun j t ↦ (hb2' j t).1) hfeas'_e hmc' hbm'
     linarith
   · rintro ⟨α, β₁, β₂, ζ₁, ζ₂, Υ₁, Υ₂, a, hfeas, hb1, hb2, hmc, hbm, hcut, hopt⟩
+    have hfeas1 := (isCapFirstStageFeasible_iff.mp hfeas).1
+    have hfeas_e := (isCapacityRangeFeasible_iff.mp (isCapFirstStageFeasible_iff.mp hfeas).2).2.2
     have hdual : IsMomentDualFeasible P y α β₁ β₂ :=
-      (kkt_cut_iff_isMomentDualFeasible hP hfeas.1.y_nonneg (hy_cap_of_feas hfeas)
+      (kkt_cut_iff_isMomentDualFeasible hP hfeas1.y_nonneg (hy_cap_of_feas hfeas)
         (fun j t ↦ (hb1 j t).1) (fun j t ↦ (hb2 j t).1)).mp hcut
     refine ⟨hfeas, fun x' y' e' hfeas' ↦ ?_⟩
+    have hfeas'1 := (isCapFirstStageFeasible_iff.mp hfeas').1
+    have hfeas'_e :=
+      (isCapacityRangeFeasible_iff.mp (isCapFirstStageFeasible_iff.mp hfeas').2).2.2
     obtain ⟨α', β₁', β₂', hdual', hbd', heq'⟩ :=
-      exists_momentDualObjective_eq_worstCaseExpectedCost hP hfeas'.1.y_nonneg
+      exists_momentDualObjective_eq_worstCaseExpectedCost hP hfeas'1.y_nonneg
         (h_ne x' y' e' hfeas')
-    have hxE' : ∀ p t, Optimization.IsBinary (xE e' p t) := fun p t ↦ hfeas'.2.2.2 p.1 t p.2
-    obtain ⟨Υ₁', Υ₂', a', hbm_e', hmin_e'⟩ := exists_isBoundedMinFeasible_eq lam' barB hlam' hB
-      hxE' (fun j t ↦ ⟨hdual'.1 j t, (hbd' j t).1⟩) (fun j t ↦ ⟨hdual'.2.1 j t, (hbd' j t).2⟩)
+    rcases isMomentDualFeasible_iff.mp hdual' with ⟨hdual'1, hdual'2, _⟩
+    have hxE' : ∀ p t, Optimization.IsBinary (xE e' p t) := fun p t ↦ hfeas'_e p.1 t p.2
+    obtain ⟨Υ₁', Υ₂', a', hbm_e', hmin_e'⟩ := exists_isBoundedMinFeasible_eq
+      (βbar₁ := validBetaBoundFn P) (βbar₂ := validBetaBoundFn P) lam' barB hlam' hB
+      hxE' (fun j t ↦ ⟨hdual'1 j t, (validBetaBoundFn_apply P j t).symm ▸ (hbd' j t).1⟩)
+      (fun j t ↦ ⟨hdual'2 j t, (validBetaBoundFn_apply P j t).symm ▸ (hbd' j t).2⟩)
     let ζ₁' : Supply → Demand → Fin T → RangeIdx → ℝ := fun i j t r ↦ e' i t r * β₁' j t
     let ζ₂' : Supply → Demand → Fin T → RangeIdx → ℝ := fun i j t r ↦ e' i t r * β₂' j t
-    have hmc' := exists_isCapMcCormickFeasible_eq hfeas'.2.2.2 hdual'.1 (fun j t ↦ (hbd' j t).1)
-      hdual'.2.1 (fun j t ↦ (hbd' j t).2)
+    have hmc' := exists_isCapMcCormickFeasible_eq
+      (βbar₁ := validBetaBoundFn P) (βbar₂ := validBetaBoundFn P) hfeas'_e
+      hdual'1 (fun j t ↦ (validBetaBoundFn_apply P j t).symm ▸ (hbd' j t).1)
+      hdual'2 (fun j t ↦ (validBetaBoundFn_apply P j t).symm ▸ (hbd' j t).2)
     have hbm' : IsBoundedCapMinFeasible lamC barB M e' β₁' β₂' ζ₁' ζ₂' Υ₁' Υ₂' a' :=
       hbm_eqv.mpr (hM_eq ▸ hbm_e')
-    have hcut' := (kkt_cut_iff_isMomentDualFeasible hP hfeas'.1.y_nonneg (hy_cap_of_feas hfeas')
-      hdual'.1 hdual'.2.1).mpr hdual'
+    have hcut' := (kkt_cut_iff_isMomentDualFeasible hP hfeas'1.y_nonneg (hy_cap_of_feas hfeas')
+      hdual'1 hdual'2).mpr hdual'
     have hopt' := hopt x' y' e' α' β₁' β₂' ζ₁' ζ₂' Υ₁' Υ₂' a' hfeas'
-      (fun j t ↦ ⟨hdual'.1 j t, (hbd' j t).1⟩) (fun j t ↦ ⟨hdual'.2.1 j t, (hbd' j t).2⟩)
+      (fun j t ↦ ⟨hdual'1 j t, (hbd' j t).1⟩) (fun j t ↦ ⟨hdual'2 j t, (hbd' j t).2⟩)
       hmc' hbm' hcut'
-    rw [hexact_obj hfeas'.2.2.2 hdual'.1 hdual'.2.1
+    rw [hexact_obj hfeas'_e hdual'1 hdual'2
       (fun j t ↦ (hmin_e' j t).1) (fun j t ↦ (hmin_e' j t).2), heq'] at hopt'
     have hbd_cur := hle_obj (x₀ := x) (y₀ := y) (α₀ := α) (fun j t ↦ (hb1 j t).1)
-      (fun j t ↦ (hb2 j t).1) hfeas.2.2.2 hmc hbm
-    have hle := worstCaseExpectedCost_le_momentDualObjective hP hfeas.1.y_nonneg
+      (fun j t ↦ (hb2 j t).1) hfeas_e hmc hbm
+    have hle := worstCaseExpectedCost_le_momentDualObjective hP hfeas1.y_nonneg
       (h_ne x y e hfeas) hdual
     rw [capRobustObjective_apply, capRobustObjective_apply]
     linarith

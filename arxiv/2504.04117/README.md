@@ -1,5 +1,7 @@
 # Extreme Non-Differentiability of Typical Lipschitz Mappings
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Michael Dymond** and **Olga Maleva**, *Extreme non-differentiability of typical Lipschitz mappings*, `arXiv:2504.04117v1` (`arXiv:2504.04117`, *Forum of Mathematics, Sigma* 14 (2026) e93, DOI: `10.1017/fms.2026.10236`).
 
 ## Formalization Notes

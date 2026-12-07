@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthew S. Scott, "Bilateral facial
    reduction: qualification-free subdifferential calculus and exact duality", arXiv:2510.12244
-   (v1), https://arxiv.org/abs/2510.12244v1. Original paper copyright (c) 2026 the author(s),
+   (v5), https://arxiv.org/abs/2510.12244v5. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Convex.Intrinsic
 /-!
 # Qualification-Free Subdifferential Calculus and Exact Duality
 
-Formalization of Section 5 and the Section 1 boundary pathology resolution of `arXiv:2510.12244v1`:
+Formalization of Section 5 and the Section 1 boundary pathology resolution of `arXiv:2510.12244v5`:
 
 1. Recovery of classical qualification conditions when relative interiors intersect
    (`generatedFace_singleton_eq_self_of_mem_intrinsicInterior`,
@@ -49,7 +49,7 @@ Formalization of Section 5 and the Section 1 boundary pathology resolution of `a
 ## Source correspondence
 
 Read against `Longform_calculus_of_sub-differentials_output.tex`
-(`arXiv:2510.12244v1`):
+(`arXiv:2510.12244v5`):
 
 * Section 1 (boundary counterexample and resolution, lines 55–85):
   `negSqrtRay_nonposIndicator_localized_sum_rule`.
@@ -74,7 +74,7 @@ Read against `Longform_calculus_of_sub-differentials_output.tex`
 ## Formalization Notes
 
 * In Section 5.3 (`\label{loc:optimality_condition_for_the_exact_fr_dual.statement}`,
-  lines 616–625 of `arXiv:2510.12244v1`), the first KKT condition is printed as
+  lines 616–625 of `arXiv:2510.12244v5`), the first KKT condition is printed as
   `A x ∈ ∂(g + ι_{T_a})^*(y)` alongside `A^T y ∈ ∂(f + ι_{A^{-1}(T_a)})(x)`. Under the
   standing assumptions (`E = F = ℝ`, `A = id`, `f(x) = x^2 / 2`, `g(w) = w`), `x = -1` is the
   unique minimizer, `T_a = ℝ`, `∂(g + ι_{T_a})^*(y)` is nonempty only at `y = 1`, and
@@ -367,7 +367,7 @@ variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteD
   [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
 
 /-- **Qualification-free subdifferential sum rule**
-(`\label{loc:qualification:free_subdifferential_additivity.statement}` of `arXiv:2510.12244v1`):
+(`\label{loc:qualification:free_subdifferential_additivity.statement}` of `arXiv:2510.12244v5`):
 for proper convex functions `f, g : E → EReal` and
 `Ta := affineJointSupportingSubspace (dom f) (dom g)`,
 `∂(f + g)(x) = ∂(f + ι_{Ta})(x) + ∂(g + ι_{Ta})(x)` for every `x : E`. -/
@@ -415,7 +415,7 @@ theorem subdifferential_add_eq_localized {f g : E → EReal}
       TauCeti.subdifferential_eq_empty_of_eq_top (innerₗ E) hfTa_top, empty_add]
 
 /-- **Qualification-free normal cone of an intersection**
-(`\label{loc:normal_cone_of_the_intersection_of_convex_sets.statement}` of `arXiv:2510.12244v1`):
+(`\label{loc:normal_cone_of_the_intersection_of_convex_sets.statement}` of `arXiv:2510.12244v5`):
 for convex sets `C, D ⊆ E`, `x ∈ C ∩ D`, and `Ta := affineJointSupportingSubspace C D`,
 `N_{C ∩ D}(x) = N_{C ∩ Ta}(x) + N_{D ∩ Ta}(x)`. -/
 theorem normalCone_inter_eq_localized
@@ -482,7 +482,7 @@ theorem normalCone_inter_eq_localized
   simp only [Set.mem_add, hnorm_iff]
 
 /-- **Qualification-free subdifferential chain rule**
-(`\label{loc:generalized_subdifferential_chain_rule.statement}` of `arXiv:2510.12244v1`,
+(`\label{loc:generalized_subdifferential_chain_rule.statement}` of `arXiv:2510.12244v5`,
 linear-map form): for proper convex `g : F → EReal`, `A : E →ₗ[ℝ] F`, and
 `T := jointSupportingSubspace (dom g) (Set.range A)`,
 `∂(g ∘ A)(x) = A†(∂(g + ι_T)(A x))` for every `x : E`. -/
@@ -595,7 +595,7 @@ theorem subdifferential_comp_eq_localized {g : F → EReal}
       TauCeti.subdifferential_eq_empty_of_eq_top (innerₗ F) hrhs_top, Set.image_empty]
 
 /-- **Qualification-free subdifferential chain rule**
-(`\label{loc:generalized_subdifferential_chain_rule.statement}` of `arXiv:2510.12244v1`,
+(`\label{loc:generalized_subdifferential_chain_rule.statement}` of `arXiv:2510.12244v5`,
 matrix specialization): for proper convex `g : EuclideanSpace ℝ (Fin m) → EReal` and
 `A : Matrix (Fin m) (Fin n) ℝ`, `∂(g ∘ A)(x) = Aᵀ(∂(g + ι_T)(A x))`. -/
 theorem subdifferential_comp_matrix_eq_localized {m n : ℕ}
@@ -626,7 +626,7 @@ theorem subdifferential_comp_matrix_eq_localized {m n : ℕ}
 
 /-- **Always-attained infimal convolution in the conjugate of a sum**
 (`\label{loc:attained_infimal_convolution_in_the_conjugate_of_a_sum.statement}` of
-`arXiv:2510.12244v1`): for proper convex functions `f, g : E → EReal` and
+`arXiv:2510.12244v5`): for proper convex functions `f, g : E → EReal` and
 `Ta := affineJointSupportingSubspace (dom f) (dom g)`,
 `(f + g)⋆ = (f + ι_{Ta})⋆ □ (g + ι_{Ta})⋆`, and the infimal convolution is attained everywhere. -/
 theorem fenchelConjugate_add_eq_infimalConv_localized {f g : E → EReal}
@@ -713,7 +713,7 @@ variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteD
   [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
 
 /-- **Strong consistency of the localized program**
-(`\label{loc:strong_consistency_of_the_localized_program.statement}` of `arXiv:2510.12244v1`):
+(`\label{loc:strong_consistency_of_the_localized_program.statement}` of `arXiv:2510.12244v5`):
 for a composite convex program `P` and `Ta := affineJointSupportingSubspace (A '' dom f) (dom g)`,
 `f(x) + g(A x) = (f(x) + ι_{A⁻¹(Ta)}(x)) + (g(A x) + ι_{Ta}(A x))` for all `x : E`, and whenever the
 feasible set is nonempty, the localized program satisfies relative-interior qualification. -/
@@ -770,7 +770,7 @@ theorem strong_consistency_localized_program (P : CompositeConvexProgram E F) :
     exact intrinsicInterior_inter_affineJointSupportingSubspace_nonempty hC hD hCD
 
 /-- **Exact Fenchel–Rockafellar dual**
-(`\label{loc:exact_fenchel:rockafellar_dual.statement}` of `arXiv:2510.12244v1`):
+(`\label{loc:exact_fenchel:rockafellar_dual.statement}` of `arXiv:2510.12244v5`):
 for every composite convex program `P`, strong duality holds unconditionally with dual attainment
 at some `y : F`. -/
 theorem exact_fenchel_rockafellar_dual (P : CompositeConvexProgram E F) :
@@ -897,7 +897,7 @@ theorem exact_fenchel_rockafellar_dual (P : CompositeConvexProgram E F) :
     simp
 
 /-- **Qualification-free KKT optimality conditions**
-(`\label{loc:optimality_condition_for_the_exact_fr_dual.statement}` of `arXiv:2510.12244v1`,
+(`\label{loc:optimality_condition_for_the_exact_fr_dual.statement}` of `arXiv:2510.12244v5`,
 repaired with `-y` in the dual subdifferential): for a composite convex program `P`, a point
 `x : E` is a minimizer if and only if there exists `y : F` such that
 `P.A x ∈ ∂(g + ι_{Ta})^*(-y)` and `A† y ∈ ∂(f + ι_{A⁻¹(Ta)})(x)`. -/
@@ -995,7 +995,7 @@ theorem kkt_conditions_exact_dual (P : CompositeConvexProgram E F) (x : E) :
       EReal.add_ne_top hfx_top hgAx_top, rfl⟩
 
 /-- **Counterexample to the sign in Section 5.3**
-(`\label{loc:optimality_condition_for_the_exact_fr_dual.statement}` of `arXiv:2510.12244v1`):
+(`\label{loc:optimality_condition_for_the_exact_fr_dual.statement}` of `arXiv:2510.12244v5`):
 on `E = F = ℝ` with `A = id`, `f(x) = x^2 / 2`, and `g(w) = w`, `x = -1` is a minimizer of
 `f(x) + g(A x)`, yet no `y : ℝ` satisfies both `A x ∈ ∂(g + ι_{Ta})^*(y)` and
 `A^T y ∈ ∂(f + ι_{A⁻¹(Ta)})(x)`. -/
@@ -1116,7 +1116,7 @@ end CompositeOptimization
 
 section BoundaryResolution
 
-/-- **Resolution of the Section 1 boundary counterexample** (`arXiv:2510.12244v1`, lines 55–85):
+/-- **Resolution of the Section 1 boundary counterexample** (`arXiv:2510.12244v5`, lines 55–85):
 for `TauCeti.negSqrtRay` (`f(x) = -√x` on `[0, ∞)`) and `TauCeti.nonposIndicator` (`ι_{(-∞, 0]}`),
 their affine joint supporting subspace is `{0}`, and the localized subdifferential sum rule
 restores exact additivity at `0`:

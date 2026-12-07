@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muhittin Evren Aydin, Rafael López,
    "Extension of a problem of Euler in Lorentz-Minkowski plane", arXiv:2508.17314
-   (arXiv:2508.17314v5), https://arxiv.org/abs/2508.17314,
+   (arXiv:2508.17314v1), https://arxiv.org/abs/2508.17314,
    DOI: https://doi.org/10.1016/j.exmath.2026.125811. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 Lightlike-cone inversion $\Psi(p) = \langle p, p\rangle^{-1} p$ (`coneInversion`) and its action
 on $\alpha$-stationary curves in the Lorentz--Minkowski plane $\mathbb{L}^2$ for
-`arXiv:2508.17314v5` under standard Lean axioms:
+`arXiv:2508.17314v1` under standard Lean axioms:
 
 - Involution, causal-cone behavior (`negLorentzCone`, `posLorentzCone`, `upperNegCone`,
   `lowerNegCone`, `rightPosCone`, `leftPosCone`), and anticommutation with `coneSymmetry`;
@@ -63,7 +63,7 @@ on $\alpha$-stationary curves in the Lorentz--Minkowski plane $\mathbb{L}^2$ for
 
 ## Source correspondence
 
-- `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v5`):
+- `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v1`):
   - Section 3 (`\label{ti}`, lines 299--344): `coneInversion`,
     `isSpacelikeCurveOn_coneInversion_comp_iff`, `isTimelikeCurveOn_coneInversion_comp_iff`,
     `isAlphaStationaryOn_coneInversion_spacelike_negLorentzCone_iff`,
@@ -82,7 +82,7 @@ on $\alpha$-stationary curves in the Lorentz--Minkowski plane $\mathbb{L}^2$ for
 
 ## Formalization Notes
 
-In Section 3 (`\label{ti}`, lines 331--337 of `arXiv:2508.17314v5`), the lightlike-cone inversion
+In Section 3 (`\label{ti}`, lines 331--337 of `arXiv:2508.17314v1`), the lightlike-cone inversion
 exponent shift $\alpha \mapsto 2 - \alpha$ in $\mathcal{C}^-$ and $\alpha \mapsto -2 - \alpha$ in
 $\mathcal{C}^+$ is stated uniformly for all non-degenerate curves; similarly, line 301 states that
 $\Psi$ preserves the components of both $\mathcal{C}^+$ and $\mathcal{C}^-$, whereas lines 340 and
@@ -90,7 +90,7 @@ $\Psi$ preserves the components of both $\mathcal{C}^+$ and $\mathcal{C}^-$, whe
 Because $\Phi$ swaps $\mathcal{C}^-$ and $\mathcal{C}^+$ while $\Psi(\Phi(p)) = -\Phi(\Psi(p))$,
 for timelike curves the shift is reversed: $\alpha \mapsto -2 - \alpha$ in $\mathcal{C}^-$ and
 $\alpha \mapsto 2 - \alpha$ in $\mathcal{C}^+$. Likewise, in Example (4) (line 352 of
-`arXiv:2508.17314v5`), the image under $\Psi$ of the $0$-stationary timelike vertical line $x = 1$
+`arXiv:2508.17314v1`), the image under $\Psi$ of the $0$-stationary timelike vertical line $x = 1$
 on $|s| < 1$ ($\mathcal{C}^+$) is a $2$-stationary pseudocircle branch (`2 - 0 = 2`), whereas on
 $|s| > 1$ ($\mathcal{C}^-$) its image branches are $(-2)$-stationary (`-2 - 0 = -2`).
 -/

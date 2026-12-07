@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seung-Yeon Cho, Byung-Hoon Hwang, Myeong-Su
-   Lee, Seok-Bae Yun, "Relativistic BGK model for reactive gas mixtures", arXiv:2509.02037 (v2),
+   Lee, Seok-Bae Yun, "Relativistic BGK model for reactive gas mixtures", arXiv:2509.02037 (v1),
    https://arxiv.org/abs/2509.02037, DOI: https://doi.org/10.3934/krm.2026018. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ import TauCeti.MeasureTheory.Integral.Exp.Decay
 This module formalizes Theorem 3.4 (`\label{htheorem2}`, the relativistic H-theorem with
 equality characterization) and the Section 4 one-dimensional spatially homogeneous ODE
 conservation and entropy dissipation laws (`\eqref{simplified}`–`\eqref{H thm num}`) for
-`arXiv:2509.02037v2`, verified under standard Lean axioms.
+`arXiv:2509.02037v1`, verified under standard Lean axioms.
 
 ## Main declarations
 

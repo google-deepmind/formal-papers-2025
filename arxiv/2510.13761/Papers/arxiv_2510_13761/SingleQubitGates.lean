@@ -39,13 +39,13 @@ unitaries.
 - `Papers.arxiv_2510_13761.rotZHalfMat`, `Papers.arxiv_2510_13761.rotXHalfMat`,
   `Papers.arxiv_2510_13761.rotZHalfGate`, `Papers.arxiv_2510_13761.rotXHalfGate`:
   single-qubit `π/4` rotations `R_{Z_k}^{1/2} = exp(-i (π/4) Z_k)` and
-  `R_{X_k}^{1/2} = exp(-i (π/4) X_k)` (`eqSzSx`, `main.tex:135`).
+  `R_{X_k}^{1/2} = exp(-i (π/4) X_k)` (Eq. (7), `main.tex:135`).
 
 ## Main results
 
 - `Papers.arxiv_2510_13761.symplecticHom_hadLayerGate`: exact symplectic action of `H(J)`.
 - `Papers.arxiv_2510_13761.symplecticHom_rotZHalfGate`,
-  `Papers.arxiv_2510_13761.symplecticHom_rotXHalfGate`: exact Eq. (`eqSzSx`) (`main.tex:137-145`).
+  `Papers.arxiv_2510_13761.symplecticHom_rotXHalfGate`: exact Eq. (7) (`main.tex:137-145`).
 - `Papers.arxiv_2510_13761.hadLayerMat_eq_list_prod`,
   `Papers.arxiv_2510_13761.rotZHalfMat_eq_singleQubit`,
   `Papers.arxiv_2510_13761.rotXHalfMat_eq_singleQubit`,
@@ -771,13 +771,13 @@ theorem symplecticHom_hadLayerGate {n : ℕ} (J : Finset (Fin n)) :
       by_cases hk : k ∈ J <;> by_cases hik : i = k <;>
         simp [hk, hik, zmod2_add_self_sq]
 
-/-- Single-qubit `π/4` `Z`-rotation `R_{Z_k}^{1/2} = exp(-i (π/4) Z_k)` (`eqSzSx`,
+/-- Single-qubit `π/4` `Z`-rotation `R_{Z_k}^{1/2} = exp(-i (π/4) Z_k)` (Eq. (7),
 `main.tex:135`). -/
 noncomputable def rotZHalfMat {n : ℕ} (k : Fin n) :
     Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ :=
   NormedSpace.exp (-(Complex.I * ((Real.pi : ℂ) / 4)) • (siteZ k).toMatrix)
 
-/-- Single-qubit `π/4` `X`-rotation `R_{X_k}^{1/2} = exp(-i (π/4) X_k)` (`eqSzSx`,
+/-- Single-qubit `π/4` `X`-rotation `R_{X_k}^{1/2} = exp(-i (π/4) X_k)` (Eq. (7),
 `main.tex:135`). -/
 noncomputable def rotXHalfMat {n : ℕ} (k : Fin n) :
     Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ :=
@@ -937,7 +937,7 @@ theorem rotXHalfGate_coe {n : ℕ} (k : Fin n) :
       rotXHalfMat k :=
   (rotXHalfMat_eq_had_conj k).symm
 
-/-- **Equation (`eqSzSx`), first identity (`main.tex:137-140`)**:
+/-- **Eq. (7), first identity (`main.tex:137-140`)**:
 `symplecticHom n (rotZHalfGate k) = sympZ (Matrix.single k k 1)`. -/
 theorem symplecticHom_rotZHalfGate {n : ℕ} (k : Fin n) :
     (symplecticHom n (rotZHalfGate k) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (ZMod 2)) =
@@ -973,7 +973,7 @@ theorem symplecticHom_rotZHalfGate {n : ℕ} (k : Fin n) :
     | inr i =>
       by_cases him : i = m <;> simp [him]
 
-/-- **Equation (`eqSzSx`), second identity (`main.tex:141-145`)**:
+/-- **Eq. (7), second identity (`main.tex:141-145`)**:
 `symplecticHom n (rotXHalfGate k) = sympX (Matrix.single k k 1)`. -/
 theorem symplecticHom_rotXHalfGate {n : ℕ} (k : Fin n) :
     (symplecticHom n (rotXHalfGate k) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (ZMod 2)) =

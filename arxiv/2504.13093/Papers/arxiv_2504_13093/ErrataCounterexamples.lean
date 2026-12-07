@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Youssef Lazar, "A lattice point counting
    approach for the study of the number of self-avoiding walks on $\mathbb{Z}^{d}$",
-   arXiv:2504.13093v1, https://arxiv.org/abs/2504.13093. Original paper copyright (c) 2025 the
+   arXiv:2504.13093v2, https://arxiv.org/abs/2504.13093. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,10 +28,10 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Counterexamples for Source Discrepancies in `arXiv:2504.13093v1`
+# Counterexamples for Source Discrepancies in `arXiv:2504.13093v2`
 
 Compiling Lean 4 counterexamples on canonical carriers for six discrepancies in
-`arXiv:2504.13093v1` (Youssef Lazar, *"A lattice point counting approach for the study of the
+`arXiv:2504.13093v2` (Youssef Lazar, *"A lattice point counting approach for the study of the
 number of self-avoiding walks on $\mathbb{Z}^{d}$"*):
 
 1. **Section 3.1 (Lemma `\ref{cnsigma}`, full lower-triangular `2n × 2n` matrix)**:
@@ -80,7 +80,7 @@ number of self-avoiding walks on $\mathbb{Z}^{d}$"*):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2504.13093v1`): lines 204–236
+- `main.tex` (`arXiv:2504.13093v2`): lines 204–236
   (Theorems `\ref{main}`, `\ref{maind}`), lines 316–361 (Lemma `\ref{cnsigma}`), lines 398–406
   (Eq. (`\ref{psi}`)), lines 407–430 (Eq. (`\ref{cncovol}`)), and lines 432–458 (Proposition
   `\ref{fourierprop}`, Lemma `\ref{fourier}`).
@@ -88,7 +88,7 @@ number of self-avoiding walks on $\mathbb{Z}^{d}$"*):
 ## Formalization Notes
 
 All six items correspond to the entries in `README.md#formalization-notes` for
-`arXiv:2504.13093v1`.
+`arXiv:2504.13093v2`.
 -/
 
 @[expose] public section
@@ -101,7 +101,7 @@ open scoped ENNReal FourierTransform Real RealInnerProductSpace SchwartzMap
 /-! ### Part 1: Section 3.1 Lemma `\ref{cnsigma}` Full Lower-Triangular Matrix -/
 
 /-- Literal full lower-triangular `2n × 2n` partial-sum map `σ_i = ∑_{j ≤ i} x_j` as displayed in
-Section 3.1 (Lemma `\ref{cnsigma}`) of `arXiv:2504.13093v1`. -/
+Section 3.1 (Lemma `\ref{cnsigma}`) of `arXiv:2504.13093v2`. -/
 def fullLowerTriSum (n : ℕ) (x : Fin (2 * n) → ℤ) (i : Fin (2 * n)) : ℤ :=
   ∑ j : Fin (2 * n), if j.val ≤ i.val then x j else 0
 
@@ -159,7 +159,7 @@ theorem partialSumFun_twoEast_box :
 /-! ### Part 2: Section 3.1 Eq. (`\ref{psi}`) Omitting `l = j` from the Box Product -/
 
 /-- Literal factor $\psi_{1,2}$ at `d = 2, n = 2` when both `l = 1` and `l = 2` are omitted from
-the box product in Eq. (`\ref{psi}`) of `arXiv:2504.13093v1`, leaving an empty box product. -/
+the box product in Eq. (`\ref{psi}`) of `arXiv:2504.13093v2`, leaving an empty box product. -/
 noncomputable def literalPsi12 (σ : EuclideanLatticeConfig 2 2) : ℂ :=
   (annulusSet 2 (1 / 2) 1).indicator (fun _ ↦ (1 : ℂ)) (sigmaVec σ 2 - sigmaVec σ 1)
 
@@ -245,7 +245,7 @@ private lemma volume_annulus_two_half_one_pos :
     constructor <;> linarith
   exact (Metric.measure_ball_pos volume c (by norm_num)).trans_le (measure_mono hsub)
 
-/-- Counterexample to Eq. (`\ref{psi}`) of `arXiv:2504.13093v1`: omitting the `l = j` box factor
+/-- Counterexample to Eq. (`\ref{psi}`) of `arXiv:2504.13093v2`: omitting the `l = j` box factor
 leaves `literalPsi12` invariant in `σ_1 ∈ ℝ²`, so it is not Lebesgue integrable on `ℝ⁴`. -/
 theorem not_integrable_literalPsi12 :
     ¬ Integrable literalPsi12 volume := by
@@ -505,7 +505,7 @@ private lemma mem_unitLattice21_iff (z : IntegerLatticeConfig 2 1) :
   · change -1 ≤ z (0, 0) ∧ z (0, 0) ≤ 1; constructor <;> nlinarith [sq_nonneg (z (1, 0))]
   · change -1 ≤ z (1, 0) ∧ z (1, 0) ≤ 1; constructor <;> nlinarith [sq_nonneg (z (0, 0))]
 
-/-- Counterexample to Eq. (`\ref{cncovol}`) of `arXiv:2504.13093v1` at `δ = 0`: for every
+/-- Counterexample to Eq. (`\ref{cncovol}`) of `arXiv:2504.13093v2` at `δ = 0`: for every
 `0 < ε < 1 / 3`, the real part of the mollified Poisson sum for `psiProd 2 1 0` is at most `2`. -/
 theorem undilated_mollified_poisson_sum_le_two (ε : ℝ) (hε0 : 0 < ε) (hε1 : ε < 1 / 3) :
     (∑' v : IntegerLatticeConfig 2 1,
@@ -555,7 +555,7 @@ theorem fourierIntegral_psiFactor_two_two_one_two_zero :
   rw [← Complex.ofReal_mul]; congr 1; ring
 
 /-- Counterexample to the missing `4 = 2^2` factor in Lemma `\ref{fourier}` and Proposition
-`\ref{fourierprop}` of `arXiv:2504.13093v1`: using `j^2 = 1` instead of `(2 j)^2 = 4` evaluates
+`\ref{fourierprop}` of `arXiv:2504.13093v2`: using `j^2 = 1` instead of `(2 j)^2 = 4` evaluates
 to `3π / 4 ≠ 3π = 𝓕 (psiFactor 2 2 0 1 2) 0`. -/
 theorem fourierIntegral_psiFactor_two_two_one_two_zero_ne_paper :
     𝓕 (psiFactor 2 2 0 1 2) 0 ≠ ((3 * Real.pi / 4 : ℝ) : ℂ) := by
@@ -579,7 +579,7 @@ theorem fourierIntegral_psiFactor_two_two_zero_one_zero :
   rw [← Complex.ofReal_mul]; congr 1; ring
 
 /-- Counterexample to substituting `j = 0` into the `j^2 * sinc(...)` formula of Proposition
-`\ref{fourierprop}` of `arXiv:2504.13093v1`: `𝓕 (psiFactor 2 2 0 0 1) 0 = 12π ≠ 0`. -/
+`\ref{fourierprop}` of `arXiv:2504.13093v2`: `𝓕 (psiFactor 2 2 0 0 1) 0 = 12π ≠ 0`. -/
 theorem fourierIntegral_psiFactor_two_two_zero_one_zero_ne_zero :
     𝓕 (psiFactor 2 2 0 0 1) 0 ≠ 0 := by
   rw [fourierIntegral_psiFactor_two_two_zero_one_zero]
@@ -621,7 +621,7 @@ theorem fourierIntegral_ball_three_two_eval :
   rw [MeasureTheory.fourierIntegral_indicator_ball_eq_besselJ (by decide) (by norm_num),
     ballIndicatorFourier_three_two_eval]
 
-/-- Evaluation of the linear-in-`R` formula of Theorem `\ref{maind}` of `arXiv:2504.13093v1`
+/-- Evaluation of the linear-in-`R` formula of Theorem `\ref{maind}` of `arXiv:2504.13093v2`
 (omitting the `d / 2 = 3 / 2` exponent on `R = 2`) at `witnessFreqThree`: `256 / (√2 · π²)`. -/
 theorem linearRadiusFormula_three_two_eval :
     (2 : ℝ) * Real.besselJ (3 / 2) (2 * Real.pi * 2 * ‖witnessFreqThree‖) /
@@ -648,7 +648,7 @@ theorem linearRadiusFormula_three_two_eval :
     _ = 256 / (√2 * Real.pi ^ 2) := by field_simp [hs2, Real.pi_ne_zero]
 
 /-- Counterexample to the missing `R^(d/2)` exponent in Theorem `\ref{maind}` of
-`arXiv:2504.13093v1` at `d = 3, R = 2`: the linear-radius expression disagrees with the exact
+`arXiv:2504.13093v2` at `d = 3, R = 2`: the linear-radius expression disagrees with the exact
 value `(MeasureTheory.ballIndicatorFourier 3 2 witnessFreqThree).re`. -/
 theorem linearRadiusFormula_three_two_ne_exact :
     (2 : ℝ) * Real.besselJ (3 / 2) (2 * Real.pi * 2 * ‖witnessFreqThree‖) /
@@ -719,7 +719,7 @@ theorem psiFactor_one_two_degenerateSigma :
     simp [degenerateSigma]
   rw [Set.indicator_of_mem h00, Set.indicator_of_mem h10, mul_one]
 
-/-- Restricting the product in Theorem `\ref{main}` of `arXiv:2504.13093v1` to pairs with
+/-- Restricting the product in Theorem `\ref{main}` of `arXiv:2504.13093v2` to pairs with
 `1 ≤ j < k ≤ 2` assigns value `1` to the non-self-avoiding configuration `degenerateSigma`. -/
 theorem prod_pos_left_psiFactor_degenerateSigma :
     (∏ p : {p : OrderedPair 2 // (0 : Fin 3) < p.1.1},

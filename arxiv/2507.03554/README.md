@@ -1,5 +1,7 @@
 # On the Weak Uniform Diophantine Exponent of a Real Number (`arxiv-2507.03554`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *On the weak uniform Diophantine exponent of a real number* (Russian original: *О слабой равномерной диофантовой экспоненте вещественного числа*)

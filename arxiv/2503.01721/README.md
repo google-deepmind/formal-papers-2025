@@ -1,5 +1,7 @@
 # Diameter and Girth of Representation Graphs of Quadratic Forms (`arXiv:2503.01721v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Nico Lorenz and Marc Christian Zimmermann, *Diameter and Girth of
 Representation Graphs of Quadratic Forms* (`arXiv:2503.01721v1`, submitted 2025-03-03).
 
@@ -39,58 +41,57 @@ Conjecture 3.2 ($f \le 9$), Lemma 3.12(c)–(d) (isotropic $a \neq b$), Lemma 4.
 ($\mathrm{char}(F) = 3$), Theorem 4.2 Table 5 ($\mathbb{F}_{3^m}$ with $m \ge 2$), Lemma 4.5(b)
 ($\mathrm{char}(F) = 3$), and the concluding $4$-cycle remark on $\mathbb{H} \perp [1, 1]$ over
 $\mathbb{F}_2$—are documented under `## Formalization Notes` below, witnessed by compiling
-counterexample theorems in `Papers/arxiv-2503.01721/ErrataCounterexamples.lean`, and paired with
+counterexample theorems in `Papers/arxiv_2503_01721/ErrataCounterexamples.lean`, and paired with
 their sharp repaired statements. The open large-field branch of Conjecture 3.2 ($|F| \ge 11 \implies
 \mathrm{ediam}(\mathcal{G}_{\mathbb{H}, a}) = 3$) is recorded as the `Prop` definition
 `Papers.arxiv_2503_01721.HyperbolicPlaneDiameterConjecture` without axiomatization.
 
 ## Module Structure
 
-- **`Papers/arxiv-2503.01721.lean`**: umbrella module re-exporting all paper modules.
-- **`Papers/arxiv-2503.01721/Basic.lean`** (Section 2): binary forms `[a, b]` (`binaryQuadForm`),
+- **`Papers/arxiv_2503_01721/Basic.lean`** (Section 2): binary forms `[a, b]` (`binaryQuadForm`),
   characteristic-free hyperbolic plane `ℍ = [0, 0]` (`hyperbolicPlane₂`), polar non-degeneracy
   `IsNondegeneratePolar`, orthogonal splitting, Witt transitivity in arbitrary characteristic
   (Corollary 2.4, `exists_orthogonalGroup_apply_eq`), representation graphs `repGraph`
   (Definition 2.5), connected-component index formula (Lemma 2.6), and affine/similarity graph
   automorphisms.
-- **`Papers/arxiv-2503.01721/FiniteClassification.lean`** (Section 2.1): classification of
+- **`Papers/arxiv_2503_01721/FiniteClassification.lean`** (Section 2.1): classification of
   non-degenerate quadratic forms over finite fields in characteristics $\neq 2$ and $= 2$
   (Theorem 2.1) and Remark 2.2 (determinant / Arf-invariant classification, universality in
   dimension $\ge 2$, binary dichotomy, and roundness in even dimension).
-- **`Papers/arxiv-2503.01721/ValueSetCounts.lean`** (Section 2.1): exact representation counts
+- **`Papers/arxiv_2503_01721/ValueSetCounts.lean`** (Section 2.1): exact representation counts
   $|V_{q, 0}|$ and $|V_{q, a}|$ for finite-field quadratic forms (Proposition 2.3, Table 1) and
   the odd-dimension similarity group $\mathsf{G}(q) = F^{\ast 2}$ (Remark 2.2(4)).
-- **`Papers/arxiv-2503.01721/StructureAndHyperbolic.lean`** (Sections 3.1, 3.3–3.5): $1$-dimensional
+- **`Papers/arxiv_2503_01721/StructureAndHyperbolic.lean`** (Sections 3.1, 3.3–3.5): $1$-dimensional
   forms, hyperbolic planes over $\mathbb{F}_2, \mathbb{F}_3, \mathbb{F}_4, \mathbb{F}_5$ (including
   Figure 1), anisotropic $[1, 1]$ over $\mathbb{F}_2$, symmetry reduction (Lemma 3.4), hyperbolic
   embedding and diameter upper bound (Lemma 3.5, Corollary 3.6), orthogonal-sum and universal
   extensions (Proposition 3.7), the $a = 0$ diameter (Proposition 3.8), and hyperbolic-plane
   generation, connectedness, and diameter bounds $3 \le \mathrm{ediam}(\mathcal{G}_{\mathbb{H}, a})
   \le 4$ (Lemma 3.9, Proposition 3.10, Lemma 3.11).
-- **`Papers/arxiv-2503.01721/LengthTwoPaths.lean`** (Section 3.6): binary sum-set decomposition
+- **`Papers/arxiv_2503_01721/LengthTwoPaths.lean`** (Section 3.6): binary sum-set decomposition
   bounds, reflection characterization, Table 3–4 cardinalities under `q.Anisotropic ∨ a = b`, exact
   isotropic $a \neq b$ counts (Lemma 3.12), and length-$2$ path endpoint criteria via squares and
   the Arf invariant (Proposition 3.13).
-- **`Papers/arxiv-2503.01721/DiameterFiniteFields.lean`** (Sections 3.1–3.2, 3.7): exact diameters
+- **`Papers/arxiv_2503_01721/DiameterFiniteFields.lean`** (Sections 3.1–3.2, 3.7): exact diameters
   for dimension $1$, anisotropic binary forms (Lemmas 3.14–3.15), dimension $3$ and $\ge 4$ over
   finite fields and fields with $u$-invariant $2$ (Lemmas 3.16–3.17, Remark 3.18), complete
   diameter and connectedness classifications (Theorems 3.1 and 3.3, Table 2), Conjecture 3.2
   (`HyperbolicPlaneDiameterConjecture`), and exact hyperbolic-plane diameters over
   $\mathbb{F}_5, \mathbb{F}_7, \mathbb{F}_8, \mathbb{F}_9$.
-- **`Papers/arxiv-2503.01721/GirthAndTriangles.lean`** (Sections 4.1–4.2): triangle
+- **`Papers/arxiv_2503_01721/GirthAndTriangles.lean`** (Sections 4.1–4.2): triangle
   characterization (Lemma 4.1), complete finite-field girth classification (Theorem 4.2, Table 5),
   clique-number remark, `3`-cycle double-counting (Proposition 4.3), and isotropic `3`-cycle counts
   (Lemma 4.4).
-- **`Papers/arxiv-2503.01721/TrianglesNonzero.lean`** (Section 4.2): finite-field Witt
+- **`Papers/arxiv_2503_01721/TrianglesNonzero.lean`** (Section 4.2): finite-field Witt
   cancellation, nonzero `3`-cycle counts via $\langle a \rangle \perp q'$ and
   $[a, a^{-1}] \perp q'$ (Lemma 4.5, including the sharp characteristic-$3$ repair), and the
   complete worked computation for $q = \langle 1, 1, 1, 1 \rangle$ over $\mathbb{F}_5$ yielding
   $c_1 = 0$, $c_2 = 1200$, and $250000$ triangles (Example 4.6).
-- **`Papers/arxiv-2503.01721/CyclesLength4.lean`** (Section 4.3): diagonal perpendicularity and
+- **`Papers/arxiv_2503_01721/CyclesLength4.lean`** (Section 4.3): diagonal perpendicularity and
   classification in $4$-cycles (Proposition 4.8), complete $4$-cycle counts for $2$-dimensional
   forms over finite fields (Theorem 4.7, Table 6), and the higher-dimensional non-uniqueness
   example on $\langle 1, 1, 1 \rangle$ over $\mathbb{F}_5$.
-- **`Papers/arxiv-2503.01721/ErrataCounterexamples.lean`**: compiling counterexamples under
+- **`Papers/arxiv_2503_01721/ErrataCounterexamples.lean`**: compiling counterexamples under
   standard Lean axioms for all six compiled-source boundary cases documented under
   `## Formalization Notes` below.
 
@@ -107,7 +108,7 @@ All items below concern compiled statements in `main.tex`
 (*Diameter and Girth of Representation Graphs of Quadratic Forms*, Nico Lorenz and Marc Christian
 Zimmermann, `arXiv:2503.01721v1`, submitted 2025-03-03). Each discrepancy is witnessed under all
 standing and local hypotheses of the paper by a compiling counterexample theorem proved under
-standard Lean axioms in `Papers/arxiv-2503.01721/ErrataCounterexamples.lean`, together with the
+standard Lean axioms in `Papers/arxiv_2503_01721/ErrataCounterexamples.lean`, together with the
 corresponding sharp repaired theorem formalized across the paper modules.
 
 ### 1. Conjecture 3.2 (`main.tex:485–492`): Small-Field Range `f ≤ 9`
@@ -127,7 +128,7 @@ corresponding sharp repaired theorem formalized across the paper modules.
   - `Papers.arxiv_2503_01721.ediam_hyperbolicPlane₂_gf8`
   - `Papers.arxiv_2503_01721.counterexample_conjecture_3_2_gf8`
 - **Sharp formulation**: The small-field branch with diameter $4$ is $f \in \{5, 7, 9\}$ (all
-  proved unconditionally in `Papers/arxiv-2503.01721/DiameterFiniteFields.lean`:
+  proved unconditionally in `Papers/arxiv_2503_01721/DiameterFiniteFields.lean`:
   `ediam_repGraph_hyperbolicPlane₂_card_five`, `ediam_repGraph_hyperbolicPlane₂_card_seven`,
   `ediam_repGraph_hyperbolicPlane₂_card_nine`), while `ediam_repGraph_hyperbolicPlane₂_card_eight`
   establishes $\mathrm{ediam}(\mathcal{G}_{\mathbb{H}, a}) = 3$ for $|F| = 8$. The large-field
@@ -160,7 +161,7 @@ corresponding sharp repaired theorem formalized across the paper modules.
   - `Papers.arxiv_2503_01721.counterexample_lemma_3_12_zmod_three`
   - `Papers.arxiv_2503_01721.counterexample_lemma_3_12_zmod_five`
   - `Papers.arxiv_2503_01721.counterexample_lemma_3_12_gf4`
-- **Sharp repair**: In `Papers/arxiv-2503.01721/LengthTwoPaths.lean`, the literal Table 3–4
+- **Sharp repair**: In `Papers/arxiv_2503_01721/LengthTwoPaths.lean`, the literal Table 3–4
   formulas are proved under the sharp condition `q.Anisotropic ∨ a = b`
   (`isSquare_mul_of_mem_uniqueSumSet`, `natCard_uniqueSumSet_of_anisotropic_or_eq`,
   `natCard_add_valueSet_of_anisotropic_or_eq`), and the exact repaired formulas for the isotropic
@@ -183,7 +184,7 @@ corresponding sharp repaired theorem formalized across the paper modules.
 - **Counterexample**:
   - `Papers.arxiv_2503_01721.counterexample_lemma_4_1_zmod_three` ($q = \langle 1, 1 \rangle$
     over $\mathbb{F}_3$, $a = 1$, $W = \operatorname{span}(e_1, e_2) = \top$).
-- **Sharp repair**: In `Papers/arxiv-2503.01721/GirthAndTriangles.lean`, we prove both:
+- **Sharp repair**: In `Papers/arxiv_2503_01721/GirthAndTriangles.lean`, we prove both:
   1. `exists_spanning_triangle_iff`: a triangle whose vertices *span* $W$ exists in $W$ iff
      $q|_W \cong [a, a^{-1}]$ or ($q|_W \cong \langle a \rangle$ and $\mathrm{char}(F) = 3$); and
   2. `exists_triangle_in_span_iff`: a triangle with vertices contained in $W$ exists iff
@@ -202,7 +203,7 @@ corresponding sharp repaired theorem formalized across the paper modules.
     $\mathbb{F}_9 = \mathrm{GaloisField}\ 3\ 2$, $a = 1$, where $|F| = 9 \neq 3$ and
     $q \not\cong [1, 1]$, yet $\mathrm{egirth}(\mathcal{G}_{\mathbb{H}, 1}) = 3 \neq 4$).
 - **Sharp repair**: Replace the condition "$F = \mathbb{F}_3$" in Table 5 by
-  "$\mathrm{char}(F) = 3$", formalized in `Papers/arxiv-2503.01721/GirthAndTriangles.lean`
+  "$\mathrm{char}(F) = 3$", formalized in `Papers/arxiv_2503_01721/GirthAndTriangles.lean`
   (`egirth_repGraph_dim_two_of_finite` and `egirth_repGraph_table_of_finite`).
 
 ### 5. Lemma 4.5(b) (`main.tex:1088–1090`): Characteristic `3` Zero-Vector Term
@@ -221,7 +222,7 @@ corresponding sharp repaired theorem formalized across the paper modules.
     whereas $c_1 = 2$ and $c_2 = 0 \neq 2$).
 - **Sharp repair**: Replacing $|V_{q', 3a}|$ with $|V_{q', 3a} \setminus \{0\}|$ makes the formula
   exact for all $\mathrm{char}(F) \neq 2$ (`two_mul_cCount_two_eq_of_split_one`,
-  `cCount_two_eq_div_two_of_split_one` in `Papers/arxiv-2503.01721/TrianglesNonzero.lean`), while
+  `cCount_two_eq_div_two_of_split_one` in `Papers/arxiv_2503_01721/TrianglesNonzero.lean`), while
   recovering the literal formula verbatim whenever $\mathrm{char}(F) \neq 3$
   (`cCount_two_eq_div_two_of_split_one_of_char_ne_three`).
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Himmel, "Homogeneity",
-   arXiv:2509.25227 (v1), https://arxiv.org/abs/2509.25227. Original paper copyright (c) 2025
+   arXiv:2509.25227 (v2), https://arxiv.org/abs/2509.25227. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Papers.arxiv_2509_25227.Defs
 
 This module formalizes the unnumbered section on additive and multiplicative even-odd
 decompositions together with Sections 9, 10, and 11 of Martin Himmel, *Homogeneity*
-(`arXiv:2509.25227v1`).
+(`arXiv:2509.25227v2`).
 
 Specifically, we establish:
 1. Existence, parity, uniqueness, and arithmetic-mean representations of the additive decomposition

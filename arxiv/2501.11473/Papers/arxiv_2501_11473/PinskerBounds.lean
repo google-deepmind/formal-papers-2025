@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leonhard Grosse, Sara Saeidian, Tobias J.
    Oechtering, Mikael Skoglund, "Bounds on the privacy amplification of arbitrary channels via
-   the contraction of $f_α$-divergence", arXiv:2501.11473 (v1),
+   the contraction of $f_α$-divergence", arXiv:2501.11473 (v4),
    https://arxiv.org/abs/2501.11473. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -41,7 +41,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 Forward and reverse Pinsker inequalities for power-type $f_\alpha$-divergences ($\alpha > 1$),
 Rényi and max-divergence consequences, binary joint-range calculus and convexity, tightness,
-interior critical-point analysis, and generalized inverse bounds from `arXiv:2501.11473v1`.
+interior critical-point analysis, and generalized inverse bounds from `arXiv:2501.11473v4`.
 
 ## Main declarations
 
@@ -66,7 +66,7 @@ interior critical-point analysis, and generalized inverse bounds from `arXiv:250
 
 ## Source correspondence
 
-From `arXiv:2501.11473v1`:
+From `arXiv:2501.11473v4`:
 * `sections/pinsker.tex` (Section IV: Theorem 6, Remark 7, Theorem 8, Remark 9, Remark 10).
 * `sections/appendix.tex` (Appendix A: joint-range proof of Theorem 8).
 

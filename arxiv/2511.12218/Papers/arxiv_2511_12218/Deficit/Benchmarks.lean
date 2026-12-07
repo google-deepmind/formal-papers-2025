@@ -30,7 +30,7 @@ This module formalizes the genuine atomless counterexample at `y = 1`
 (`exists_counterexample_unedited_deficit_bound`) and the `Erlang(3, 3)`, `Exp(1)`, and
 hyperexponential benchmark evaluations (`erlang33Law`, `hyperexpDeficitLaw`,
 `deficitTail_unitMean_benchmark_bound`, `tailTruncDist_erlang33Law_expMeasure_of_two_le`,
-Example 2 `\label{Example-deficit}` and Remark 2 `\label{remark-deficit}`) in Section 3.2 of
+Example 2, and Remark 2) in Section 3.2 of
 Lazaros Kanellopoulos, *"Some continuity estimates for ruin probability and other ruin-related
 quantities"* (`arXiv:2511.12218v1`), under standard Lean axioms.
 
@@ -43,8 +43,7 @@ quantities"* (`arXiv:2511.12218v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 3.2, Theorem 2 (`\label{theorem-deficit}`), Example 2 (`\label{Example-deficit}`),
-  and Remark 2 (`\label{remark-deficit}`) (lines 360–368, 423–608):
+* Section 3.2, Theorem 2 (eq. 18), Example 2 (Table 2), and Remark 2 (lines 360–368, 423–608):
   `exists_counterexample_unedited_deficit_bound`, `erlang33Law`, `hyperexpDeficitLaw`,
   `deficitTail_unitMean_benchmark_bound`, `tailTruncDist_erlang33Law_expMeasure_of_two_le`.
 -/
@@ -54,6 +53,7 @@ public section
 noncomputable section
 
 open Filter Function MeasureTheory ProbabilityTheory Set
+open PaperLib.MeasureTheory.Measure
 open scoped ENNReal NNReal Topology
 
 namespace Papers.arxiv_2511_12218
@@ -358,10 +358,10 @@ theorem exists_counterexample_unedited_deficit_bound :
     fun u hu ↦ stepDeficitTail_eq_renewal hs2 hi2 one_pos two_pos hnet2 hu zero_le_one
   have ht₁_int : ∀ a : ℝ,
       IntegrableOn (fun s ↦ counterexampleClaimLaw1.real (Set.Ioi s)) (Set.Ioi a) :=
-    fun a ↦ counterexampleClaimLaw1.integrableOn_Ioi_measureReal_Ioi hi1 a
+    fun a ↦ integrableOn_Ioi_measureReal_Ioi hi1 a
   have ht₂_int : ∀ a : ℝ,
       IntegrableOn (fun s ↦ counterexampleClaimLaw2.real (Set.Ioi s)) (Set.Ioi a) :=
-    fun a ↦ counterexampleClaimLaw2.integrableOn_Ioi_measureReal_Ioi hi2 a
+    fun a ↦ integrableOn_Ioi_measureReal_Ioi hi2 a
   have hm_tail₁ : Measurable fun s : ℝ ↦ counterexampleClaimLaw1.real (Set.Ioi s) :=
     (Antitone.measurable (f := fun s : ℝ ↦ counterexampleClaimLaw1 (Set.Ioi s)) fun _ _ hab ↦
       measure_mono (Set.Ioi_subset_Ioi hab)).ennreal_toReal
@@ -422,7 +422,7 @@ theorem exists_counterexample_unedited_deficit_bound :
               setIntegral_mono_set (ht₂_int 0) (ae_of_all _ fun _ ↦ measureReal_nonneg)
                 (Eventually.of_forall fun _ ht ↦ Set.Ioc_subset_Ioi_self ht)
           _ = 9 / 8 := by
-              rw [Measure.setIntegral_Ioi_zero_measureReal_Ioi
+              rw [setIntegral_Ioi_zero_measureReal_Ioi
                 (measure_mono_null Set.Iio_subset_Iic_self hs2) hi2, hm2]
       rw [h_ren₂ u hu, h_ren₁ u hu]
       nlinarith
@@ -556,7 +556,7 @@ def erlang33Law : Measure ℝ :=
 theorem erlang33Law_def : erlang33Law = gammaMeasure 3 3 := (rfl)
 
 /-- `erlang33Law` is a probability measure. -/
-instance isProbabilityMeasure_erlang33Law : IsProbabilityMeasure erlang33Law :=
+scoped instance isProbabilityMeasure_erlang33Law : IsProbabilityMeasure erlang33Law :=
   isProbabilityMeasure_gammaMeasure (by norm_num) (by norm_num)
 
 /-- `erlang33Law` has zero mass on `(-∞, 0]`. -/
@@ -607,7 +607,8 @@ theorem hyperexpDeficitLaw_def :
         (ENNReal.ofReal (1 / 2 : ℝ)) • expMeasure (5 / 6 : ℝ) := (rfl)
 
 /-- `hyperexpDeficitLaw` is a probability measure. -/
-instance isProbabilityMeasure_hyperexpDeficitLaw : IsProbabilityMeasure hyperexpDeficitLaw := by
+scoped instance isProbabilityMeasure_hyperexpDeficitLaw :
+    IsProbabilityMeasure hyperexpDeficitLaw := by
   let _ : IsProbabilityMeasure (expMeasure (5 / 4 : ℝ)) :=
     isProbabilityMeasure_expMeasure (by norm_num)
   let _ : IsProbabilityMeasure (expMeasure (5 / 6 : ℝ)) :=
@@ -715,7 +716,7 @@ theorem deficitTail_unitMean_benchmark_bound {Ω₁ Ω₂ : Type*} [MeasurableSp
     |deficitTail P₁ u y c N₁ X₁ - deficitTail P₂ u y c N₂ X₂| ≤
         supDist (fun v ↦ deficitTail P₁ v y c N₁ X₁) (fun v ↦ deficitTail P₂ v y c N₂ X₂) ∧
       supDist (fun v ↦ deficitTail P₁ v y c N₁ X₁) (fun v ↦ deficitTail P₂ v y c N₂ X₂) ≤
-        (1 / θ) * (tailTruncDist 0 μ₁ μ₂ + tailTruncDist y μ₁ μ₂) := by
+        (1 / θ) * tailTruncDist 0 μ₁ μ₂ := by
   intro c
   have hc : 0 < c := mul_pos (by linarith) hlam
   have h_net₁ : claimLoadRatio lam μ₁ c < 1 := by
@@ -742,9 +743,8 @@ theorem deficitTail_unitMean_benchmark_bound {Ω₁ Ω₂ : Type*} [MeasurableSp
     hX₁_indep hX₁_law h_indep₁ hlam hT₂_meas h0₂ hΔ₂_indep hΔ₂_law hN₂ hX₂_meas hX₂_indep hX₂_law
     h_indep₂ h_supp₁ h_supp₂ h_int₁ h_int₂ hc h_net₁ h_net₂ hy
   have h_rhs_eq : (1 / (c - lam * ∫ s, s ∂μ₁)) *
-      (lam * (tailTruncDist 0 μ₁ μ₂ + tailTruncDist y μ₁ μ₂) +
-        |lam - lam| * ∫ s, s ∂μ₂) =
-      (1 / θ) * (tailTruncDist 0 μ₁ μ₂ + tailTruncDist y μ₁ μ₂) := by
+      (lam * tailTruncDist 0 μ₁ μ₂ + |lam - lam| * ∫ s, s ∂μ₂) =
+      (1 / θ) * tailTruncDist 0 μ₁ μ₂ := by
     rw [h_mean₁, sub_self, abs_zero, zero_mul, add_zero]
     dsimp [c]
     field_simp [hθ.ne', hlam.ne']
@@ -822,7 +822,7 @@ theorem tailTruncDist_erlang33Law_expMeasure_of_two_le {y : ℝ} (hy : 2 ≤ y) 
     have hi_exp1 : IntegrableOn (fun t : ℝ ↦ Real.exp (-t)) (Set.Ioi y) := by
       simpa [neg_mul] using integrableOn_exp_mul_Ioi (a := -1) (by norm_num) y
     have hi_erlang : IntegrableOn (fun t : ℝ ↦ erlang33Law.real (Set.Ioi t)) (Set.Ioi y) :=
-      erlang33Law.integrableOn_Ioi_measureReal_Ioi integrable_abs_erlang33Law y
+      integrableOn_Ioi_measureReal_Ioi integrable_abs_erlang33Law y
     have hi_erlang' : IntegrableOn
         (fun t : ℝ ↦ Real.exp (-(3 * t)) * (1 + 3 * t + (9 / 2 : ℝ) * t ^ 2)) (Set.Ioi y) :=
       hi_erlang.congr_fun (fun t (ht : y < t) ↦ by

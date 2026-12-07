@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2503.19231v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All references below are to `main.tex` (`arXiv:2503.19231v1`, submitted 2025-03-25), verified strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Each mathematical discrepancy listed in Sections 1–4 is backed by a compiling counterexample in Lean satisfying all standing hypotheses of the paper ($d \ge 2$, $c_0(n) \ne 0$, $c_d(n) \ne 0$, and $a_0 \ne 0$).

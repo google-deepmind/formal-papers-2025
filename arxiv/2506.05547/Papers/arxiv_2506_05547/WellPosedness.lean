@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: B. S. Lonardoni, F. Natali, "On the orbital
-   stability of periodic snoidal waves for the $\phi^4$-equation", arXiv:2506.05547v2,
+   stability of periodic snoidal waves for the $\phi^4$-equation", arXiv:2506.05547v4,
    https://arxiv.org/abs/2506.05547v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Li Luo, "PDESpectralRefiner: Achieving More
-   Accurate Long Rollouts with Spectral Adjustment", arXiv:2506.10711 (v1),
+   Accurate Long Rollouts with Spectral Adjustment", arXiv:2506.10711 (v2),
    https://arxiv.org/abs/2506.10711. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -19,11 +19,11 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 Provides machine-checked counterexamples and exact algebraic repairs for the three compiled
 formula discrepancies in Li Luo, *PDESpectralRefiner: Achieving More Accurate Long Rollouts with
-Spectral Adjustment* (`arXiv:2506.10711v1`, `aaai25.tex`):
+Spectral Adjustment* (`arXiv:2506.10711v2`, `aaai25.tex`):
 
 1. **Proposition 1, Equation (14) (`aaai25.tex:529-530`)**: Differentiating
    $\tau_t = \frac{\sigma_B^2}{2}\sin^4(\frac{\pi t}{2})$ yields
-   $2\pi \sigma_B^2 \sin^3(\frac{t\pi}{2})\cos(\frac{t\pi}{2})$, whereas Equation (14) prints
+   $\pi \sigma_B^2 \sin^3(\frac{t\pi}{2})\cos(\frac{t\pi}{2})$, whereas Equation (14) prints
    $\cos^3(\frac{t\pi}{2})\sin(\frac{t\pi}{2})$. Verified unequal at the intended-domain point
    $(\sigma_0, \sigma_B, \Lambda, t) = (1/2, 1, 1, 1/3)$.
 2. **Proposition 2, Equation (15) (`aaai25.tex:569`)**: Inverting Equations (12)–(13) for
@@ -61,7 +61,7 @@ Spectral Adjustment* (`arXiv:2506.10711v1`, `aaai25.tex`):
   `printedDdpmPosteriorMean`, `printedDdpmPosteriorMean_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_10711
 
@@ -69,7 +69,7 @@ open Real
 
 /-! ### Erratum 1: Proposition 1, Equation (14) (`aaai25.tex:529-530`) -/
 
-/-- Literal formula printed in Proposition 1, Equation (14) of `arXiv:2506.10711v1`
+/-- Literal formula printed in Proposition 1, Equation (14) of `arXiv:2506.10711v2`
 (`aaai25.tex:529-530`), with $\cos^3(\frac{t\pi}{2})\sin(\frac{t\pi}{2})$ in place of
 $\sin^3(\frac{t\pi}{2})\cos(\frac{t\pi}{2})$. -/
 noncomputable def printedBlurRadiusSqDerivPhi (σ₀ σB Λ t : ℝ) : ℝ :=
@@ -80,7 +80,15 @@ noncomputable def printedBlurRadiusSqDerivPhi (σ₀ σB Λ t : ℝ) : ℝ :=
     (α ^ 2 / σ ^ 2) * σB ^ 2 * Real.cos (t * Real.pi / 2) ^ 3 *
       Real.sin (t * Real.pi / 2) * (Real.pi / Real.log σ₀) * Λ * Real.exp (-2 * Λ * τ))
 
-/-- **Counterexample to Proposition 1, Equation (14) (`arXiv:2506.10711v1`)**:
+theorem printedBlurRadiusSqDerivPhi_def (σ₀ σB Λ t : ℝ) :
+    printedBlurRadiusSqDerivPhi σ₀ σB Λ t =
+      2 * expNoiseAlpha σ₀ t * expNoiseSigma σ₀ t *
+        (1 - Real.exp (-2 * Λ * blurTauSin4 σB t) +
+          (expNoiseAlpha σ₀ t ^ 2 / expNoiseSigma σ₀ t ^ 2) * σB ^ 2 *
+            Real.cos (t * Real.pi / 2) ^ 3 * Real.sin (t * Real.pi / 2) *
+            (Real.pi / Real.log σ₀) * Λ * Real.exp (-2 * Λ * blurTauSin4 σB t)) := by rfl
+
+/-- **Counterexample to Proposition 1, Equation (14) (`arXiv:2506.10711v2`)**:
 At the intended-domain parameters $\sigma_0 = 1/2 \in (0, 1)$, $\sigma_B = 1 > 0$,
 $\Lambda = 1 > 0$, and $t = 1/3 \in (0, 1)$, $\sin(\pi/6) = 1/2$ and $\cos(\pi/6) = \sqrt{3}/2$,
 so the printed formula differs from the exact derivative `blurRadiusSqDerivPhi`
@@ -125,14 +133,21 @@ theorem printedBlurRadiusSqDerivPhi_counterexample :
 /-! ### Erratum 2: Proposition 2, Equation (15) (`aaai25.tex:569`) -/
 
 /-- Literal sample-recovery formula printed in Proposition 2, Equation (15) of
-`arXiv:2506.10711v1` (`aaai25.tex:569`), with $\frac{1}{2 r_t^2}$ instead of $\frac{1}{2 r_t}$
+`arXiv:2506.10711v2` (`aaai25.tex:569`), with $\frac{1}{2 r_t^2}$ instead of $\frac{1}{2 r_t}$
 in the radial numerator coefficient. -/
 noncomputable def printedBlurSampleFromVelocity {V : Type*} [AddCommGroup V] [Module ℝ V]
     (α σ Λ τ drSqDphi : ℝ) (uz vHat : V) : V :=
   let r := ellipticRadius α σ Λ τ
   (downwardScale Λ τ)⁻¹ • ((α + (1 / (2 * r ^ 2) * drSqDphi) * σ) • uz - (r * σ) • vHat)
 
-/-- **Counterexample to Proposition 2, Equation (15) (`arXiv:2506.10711v1`)**:
+theorem printedBlurSampleFromVelocity_def {V : Type*} [AddCommGroup V] [Module ℝ V]
+    (α σ Λ τ drSqDphi : ℝ) (uz vHat : V) :
+    printedBlurSampleFromVelocity α σ Λ τ drSqDphi uz vHat =
+      (downwardScale Λ τ)⁻¹ •
+        ((α + (1 / (2 * ellipticRadius α σ Λ τ ^ 2) * drSqDphi) * σ) • uz -
+          (ellipticRadius α σ Λ τ * σ) • vHat) := by rfl
+
+/-- **Counterexample to Proposition 2, Equation (15) (`arXiv:2506.10711v2`)**:
 On the variance-preserving schedule $(\alpha, \sigma) = (3/5, 4/5)$ ($\alpha^2 + \sigma^2 = 1$),
 $\Lambda = 1$, $\tau = 1$, $\frac{\partial r_t^2}{\partial \phi_t} = 1$, and unit clean signal
 $\mathbf{u}_{\mathbf{x}} = 1 \in \mathbb{R}$ with $\mathbf{u}_{\boldsymbol{\epsilon}} = 0$,
@@ -203,13 +218,18 @@ theorem printedBlurSampleFromVelocity_counterexample :
 /-! ### Erratum 3: Inline after Equation (5) and Equation (9) (`aaai25.tex:393, 439`) -/
 
 /-- Literal reverse posterior mean formula printed inline after Equation (5) and in Equation (9) of
-`arXiv:2506.10711v1` (`aaai25.tex:393, 439`), squaring $\alpha_{t|s}$ and $\alpha_s$ in the
+`arXiv:2506.10711v2` (`aaai25.tex:393, 439`), squaring $\alpha_{t|s}$ and $\alpha_s$ in the
 linear combination weights. -/
 noncomputable def printedDdpmPosteriorMean {V : Type*} [AddCommGroup V] [Module ℝ V]
     (αts σts αs σs : ℝ) (zt x : V) : V :=
   ddpmPosteriorVar αts σts σs • ((αts ^ 2 / σts ^ 2) • zt + (αs ^ 2 / σs ^ 2) • x)
 
-/-- **Counterexample to inline after Equation (5) and Equation (9) (`arXiv:2506.10711v1`)**:
+theorem printedDdpmPosteriorMean_def {V : Type*} [AddCommGroup V] [Module ℝ V]
+    (αts σts αs σs : ℝ) (zt x : V) :
+    printedDdpmPosteriorMean αts σts αs σs zt x =
+      ddpmPosteriorVar αts σts σs • ((αts ^ 2 / σts ^ 2) • zt + (αs ^ 2 / σs ^ 2) • x) := by rfl
+
+/-- **Counterexample to inline after Equation (5) and Equation (9) (`arXiv:2506.10711v2`)**:
 For the variance-preserving transition $(\alpha_{t|s}, \sigma_{t|s}) = (1/2, \sqrt{3}/2)$ and
 $(\alpha_s, \sigma_s) = (1/2, \sqrt{3}/2)$ on $\mathbf{x} = 1 \in \mathbb{R}$ and
 $\mathbf{z}_t = \alpha_{t|s} \alpha_s \mathbf{x} = 1/4$, the exact Bayesian posterior mean

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 The Formal Papers contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Formal Papers contributors
+-/
 module
 
 /- Source paper attribution (adapted work):
@@ -12,31 +17,31 @@ module
 -/
 
 public import Papers.arxiv_2505_00834.SolutionOperator
-public import Papers.arxiv_2505_00834.DiscreteReconstruction
 public import PaperLib.Analysis.Matrix.HermitianInverse
 public import Mathlib.Analysis.InnerProductSpace.Rayleigh
 
+import Papers.arxiv_2505_00834.DiscreteReconstruction
 import Mathlib.Analysis.Matrix.Spectrum
 import TauCeti.Analysis.Matrix.EuclideanLin
 
 /-!
 # Continuous and Discrete Worst-Case Kernel Strain Uncertainty Quantification
 
-Formalizes Section 4 (`\label{sec:saint_venants_principle}`, Eqs.
-`\ref{eq:continuous_max_error}` and `\ref{eq:discrete_max_error}`) of Cocke et al.
-(`arXiv:2505.00834v1`), under standard Lean axioms:
+Formalizes Section 4 (Eqs. (13) and (14)) of Cocke et al. (`arXiv:2505.00834v1`), under standard
+Lean axioms:
 
-1. **Continuous Subdomain Strain Energy & Worst-Case Uncertainty
-   (`\ref{eq:continuous_max_error}`)**: `kernelFieldSubmodule` (`𝒯₀ ∩ ker ℒ`),
-   `subdomainStrainNormSq`, `continuousKernelStrainSet`, `continuousMaxUncertainty`, discrepancy
-   bounds, and monotonicity under subdomain inclusion and cylinder height `h`.
-2. **Discrete Strain Gramian, Orthogonal Projector, and `λ_max`
-   (`\ref{eq:discrete_max_error}`)**: `discreteStrainGramian` (`M = Tᵀ K⁻ᵀ Bᵀ B K⁻¹ T`), symmetry
-   and PSD properties, Rayleigh-quotient characterizations of `IsHermitian.maxEigenvalue`,
-   equivalence between `λ_max(Ptilde M Ptilde)` and `sup_{f ∈ ker C ∩ ker L, ‖f‖ = 1} fᵀ M f`,
-   and discrete discrepancy bounds.
-3. **Source Discrepancy Counterexamples**: witnesses for the omitted `1/2` factor in Eq. (254) (`4×`
-   Eq. (252)) and for oblique projections in Eqs. (263)–(266).
+1. **Continuous Subdomain Strain Energy & Worst-Case Uncertainty (Eq. (13))**:
+   `kernelFieldSubmodule` (`𝒯₀ ∩ ker ℒ`), `subdomainStrainNormSq`, `continuousKernelStrainSet`,
+   `continuousMaxUncertainty`, discrepancy bounds, and monotonicity under subdomain inclusion and
+   cylinder height `h`.
+2. **Discrete Strain Gramian, Orthogonal Projector, and `λ_max` (Eq. (14))**:
+   `discreteStrainGramian` (`M = Tᵀ K⁻ᵀ Bᵀ B K⁻¹ T`), symmetry and PSD properties,
+   Rayleigh-quotient characterizations of `IsHermitian.maxEigenvalue`, equivalence between
+   `λ_max(Ptilde M Ptilde)` and `sup_{f ∈ ker C ∩ ker L, ‖f‖ = 1} fᵀ M f`, and discrete
+   discrepancy bounds.
+3. **Source Discrepancy Counterexamples**: witnesses for the omitted `1/2` factor in Eq. (13)
+   (`hedm_strain_recovery.tex:254`, `4×` line 252) and for oblique projections in Eq. (14)
+   (`hedm_strain_recovery.tex:263–266`).
 
 ## Main declarations
 
@@ -65,8 +70,9 @@ section SubdomainStrainNormSq
 
 variable {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
 
-/-- Subdomain strain `L²`-norm squared `∫_{Ω ∩ S} |(1/2)(∇u + ∇uᵀ)|² dV` matching Eq. (252)
-(`\ref{eq:continuous_max_error}`). Note: Eq. (254) omits the `1/2` factor inside the norm. -/
+/-- Subdomain strain `L²`-norm squared `∫_{Ω ∩ S} |(1/2)(∇u + ∇uᵀ)|² dV` matching Section 4,
+Eq. (13) (`hedm_strain_recovery.tex:252`). Note: line 254 omits the `1/2` factor inside the
+norm. -/
 def subdomainStrainNormSq (S : Set (EuclideanSpace ℝ (Fin d))) (u : SobolevH1Vec Ω) : ℝ :=
   ∑ i : Fin d, ∑ j : Fin d,
     ∫ x in S, ((sobolevSymmStrainL u i j : EuclideanSpace ℝ (Fin d) → ℝ) x) ^ 2
@@ -202,7 +208,7 @@ variable {d Ng : ℕ} (hd : 0 < d) {Ω : Opens (EuclideanSpace ℝ (Fin d))}
   (hgrains : ∀ g : Fin Ng, MeasurableSet (grains g))
 
 /-- Subspace `𝒯₀ ∩ ker ℒ` of zero-axial-force equilibrated tractions producing zero
-grain-averaged strains (Section 4, Eq. `\ref{eq:continuous_max_error}`). -/
+grain-averaged strains (Section 4, Eq. (13)). -/
 def kernelFieldSubmodule : Submodule ℝ (TractionL2 Ω (Γt_top ∪ Γt_bot)) :=
   zeroForceTractionSubmodule hΩ Γt_top Γt_bot hTop hBot e ⊓
     LinearMap.ker (forwardStrainOp hd hΩ hconn C (Γt_top ∪ Γt_bot) grains hgrains).toLinearMap
@@ -246,7 +252,7 @@ theorem sub_mem_kernelFieldSubmodule_of_admissible {F : ℝ}
       hTop hBot e F ht₁ ht₂) hE₁ hE₂
 
 /-- Set of subdomain strain energies attained by unit-norm kernel tractions in `𝒯₀ ∩ ker ℒ`
-(Eq. `\ref{eq:continuous_max_error}`). -/
+(Eq. (13)). -/
 def continuousKernelStrainSet (S : Set (EuclideanSpace ℝ (Fin d))) : Set ℝ :=
   {r : ℝ | ∃ t ∈ kernelFieldSubmodule hd hΩ hconn C Γt_top Γt_bot hTop hBot e grains hgrains,
     ‖t‖ = 1 ∧ r = subdomainStrainNormSq S (elasticSolutionOp hd hΩ hconn C (Γt_top ∪ Γt_bot) t)}
@@ -265,7 +271,7 @@ theorem mem_continuousKernelStrainSet_iff (S : Set (EuclideanSpace ℝ (Fin d)))
           (elasticSolutionOp hd hΩ hconn C (Γt_top ∪ Γt_bot) t) := by rfl
 
 /-- Continuous worst-case kernel strain uncertainty `λ_max` on subdomain `S`
-(Eq. `\ref{eq:continuous_max_error}`). -/
+(Eq. (13)). -/
 def continuousMaxUncertainty (S : Set (EuclideanSpace ℝ (Fin d))) : ℝ :=
   sSup (continuousKernelStrainSet hd hΩ hconn C Γt_top Γt_bot hTop hBot e grains hgrains S)
 
@@ -432,7 +438,7 @@ variable {nE nN nF : ℕ} (B : Matrix (Fin nE) (Fin nN) ℝ) (K : Matrix (Fin nN
   (T : Matrix (Fin nN) (Fin nF) ℝ)
 
 /-- Discrete subdomain strain Gramian `M = Tᵀ (K⁻¹)ᵀ Bᵀ B K⁻¹ T` (Section 4,
-Eq. `\ref{eq:discrete_max_error}`, line 266). -/
+Eq. (14), `hedm_strain_recovery.tex:266`). -/
 def discreteStrainGramian : Matrix (Fin nF) (Fin nF) ℝ :=
   Tᵀ * (K⁻¹)ᵀ * Bᵀ * B * K⁻¹ * T
 
@@ -608,7 +614,7 @@ private lemma toEuclideanLin_orthProj_eq_self {nF : ℕ} {Ptilde : Matrix (Fin n
   obtain ⟨g, rfl⟩ := hP_range ▸ hf
   simp only [Matrix.toEuclideanLin, ← LinearMap.comp_apply, ← Matrix.toLpLin_mul_same, hP_idem]
 
-/-- **Discrete worst-case uncertainty identity (Eq. `\ref{eq:discrete_max_error}`)**: for PSD `M`
+/-- **Discrete worst-case uncertainty identity (Section 4, Eq. (14))**: for PSD `M`
 and any orthogonal projector `Ptilde` onto `V := ker C ∩ ker L ≠ ⊥`, the maximum eigenvalue of
 `Ptilde * M * Ptilde` equals `sup_{f ∈ ker C ∩ ker L, ‖f‖ = 1} fᵀ M f` and the unconstrained
 Rayleigh-quotient supremum, and is attained in `ker C ∩ ker L`. -/
@@ -675,9 +681,9 @@ theorem discrete_maxEigenvalue_eq_sSup_unitKernel {nG m nF : ℕ} [NeZero nF]
   have hgreat : IsGreatest unitSet hA.maxEigenvalue := ⟨hmax_mem, hle_max⟩
   exact ⟨hgreat.csSup_eq.symm, hgreat, (isHermitian_maxEigenvalue_eq_iSup_rayleighQuotient hA).1⟩
 
-/-- **Discrete relative uncertainty bound (Section 4, line 266)**: for any orthogonal projector
-`Ptilde` onto `ker C ∩ ker L` and `M = discreteStrainGramian B K T`, consistent discrete force
-solutions `f₁, f₂` satisfy `‖B K⁻¹ T (f₁ - f₂)‖² ≤ λ_max(Ptilde * M * Ptilde) ‖f₁ - f₂‖²`. -/
+/-- **Discrete relative uncertainty bound (Section 4, Eq. (14), line 266)**: for any orthogonal
+projector `Ptilde` onto `ker C ∩ ker L` and `M = discreteStrainGramian B K T`, consistent discrete
+force solutions `f₁, f₂` satisfy `‖B K⁻¹ T (f₁ - f₂)‖² ≤ λ_max(Ptilde * M * Ptilde) ‖f₁ - f₂‖²`. -/
 theorem discrete_uncertainty_discrepancy_bound {nG m nE nN nF : ℕ} [NeZero nF]
     (L : Matrix (Fin nG) (Fin nF) ℝ) (C : Matrix (Fin m) (Fin nF) ℝ)
     (B : Matrix (Fin nE) (Fin nN) ℝ) (K : Matrix (Fin nN) (Fin nN) ℝ)
@@ -730,8 +736,9 @@ end DiscreteUncertainty
 
 section SourceErrataWitnesses
 
-/-- General factor-of-4 discrepancy between Eq. (254) (`∫ |∇u + ∇uᵀ|²`, omitting `1/2`) and
-Eq. (252) (`∫ |(1/2)(∇u + ∇uᵀ)|²`). -/
+/-- General factor-of-4 discrepancy between the omitted-`1/2` formula in Section 4, Eq. (13)
+(`hedm_strain_recovery.tex:254`, `∫ |∇u + ∇uᵀ|²`) and the tensorial symmetric strain formula in
+line 252 (`∫ |(1/2)(∇u + ∇uᵀ)|²`). -/
 theorem doubledStrainNormSq_eq_four_mul_subdomainStrainNormSq {d : ℕ}
     {Ω : Opens (EuclideanSpace ℝ (Fin d))} (S : Set (EuclideanSpace ℝ (Fin d)))
     (u : SobolevH1Vec Ω) :
@@ -785,8 +792,9 @@ private def ballLinearDisp (i : Fin 2) :
       hmem.coeFn_toLp.symm).congr_ae_deriv ?_
     filter_upwards [Lp.coeFn_const 2 μ ei] with x hx; rw [hfderiv x, hx]; rfl
 
-/-- **Erratum 1 witness (Eq. (254) vs Eq. (252))**: on `Ω = B(0, 1) ⊆ ℝ²`, `u(x) = x` has
-`0 < subdomainStrainNormSq univ u`, whereas the omitted-`1/2` formula in Eq. (254) evaluates to
+/-- **Erratum 1 witness (Section 4, Eq. (13), `hedm_strain_recovery.tex:254` vs. line 252)**: on
+`Ω = B(0, 1) ⊆ ℝ²`, `u(x) = x` has `0 < subdomainStrainNormSq univ u`, whereas the omitted-`1/2`
+formula in Eq. (13) evaluates to
 `4 * subdomainStrainNormSq univ u > subdomainStrainNormSq univ u`. -/
 theorem erratum_eq254_factor_four_witness :
     let Ω : Opens (EuclideanSpace ℝ (Fin 2)) := ⟨Metric.ball 0 1, Metric.isOpen_ball⟩
@@ -834,7 +842,8 @@ theorem erratum_eq254_factor_four_witness :
   have heq4 := doubledStrainNormSq_eq_four_mul_subdomainStrainNormSq univ u
   exact ⟨hsub_pos, heq4, by rw [heq4]; linarith⟩
 
-/-- **Erratum 2 witness (oblique projection failure in Eqs. (263)–(266))**: for
+/-- **Erratum 2 witness (oblique projection failure in Section 4, Eq. (14),
+`hedm_strain_recovery.tex:263–266`)**: for
 `C = L = ![![0, 1]]`, `M = discreteStrainGramian 1 1 1 = 1`, and the oblique projector
 `Ptilde = ![![1, 3], ![0, 0]]` onto `ker C ∩ ker L = span{(1, 0)}`, `Ptilde * M * Ptilde` is not
 symmetric, its Rayleigh quotient at `(1, 1)` equals `2 > 1`, and `Ptildeᵀ * M * Ptilde` has

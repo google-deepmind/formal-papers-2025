@@ -1,5 +1,7 @@
 # Distributive Laws of Monadic Containers (`arXiv:2503.17191v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Chris Purdy and Stefania Damato, *"Distributive Laws of
 Monadic Containers"* (`arXiv:2503.17191v2`), proving all definitions, examples, lemmas,
 propositions, theorems, and appendix derivations from the compiled paper
@@ -62,7 +64,7 @@ together with counterexamples and sharp formalizations in `Papers.arxiv_2503_171
   hypotheses `[Subsingleton (C_S.B M_S.ι)]` and `[Subsingleton (C_T.B M_T.ι)]` (which hold
   automatically for every `SigmaUniverse`, list, coproduct, writer, and unit container).
 
-### 2. Distributive Law Orientation in `\label{sec:no-go}` and Swapped Unit Shapes in `mainmatter/composite-monad-cont.tex:44` (`mainmatter/composite-monad-cont.tex:44`, `mainmatter/no-go-theorems.tex:42,55,65`)
+### 2. Distributive Law Orientation in Section 7 and Swapped Unit Shapes in `mainmatter/composite-monad-cont.tex:44` (`mainmatter/composite-monad-cont.tex:44`, `mainmatter/no-go-theorems.tex:42,55,65`)
 
 - **Compiled statement**: In `mainmatter/distr-laws.tex:26`,
   `arXiv:2503.17191v2` follows Beck's convention (`mainmatter/distr-laws.tex:9`): data
@@ -70,9 +72,9 @@ together with counterexamples and sharp formalizations in `Papers.arxiv_2503_171
   $\llbracket S \triangleleft P \rrbracket \circ \llbracket T \triangleleft Q \rrbracket
   \Rightarrow \llbracket T \triangleleft Q \rrbracket \circ \llbracket S \triangleleft P \rrbracket$)
   is a monadic container distributive law of $T \triangleleft Q$ over $S \triangleleft P$.
-  Consistent with this convention, Example `\label{coprod-distr-law}`
+  Consistent with this convention, Example 4.3
   (`mainmatter/distr-laws.tex:76`) constructs a distributive law of any $S \triangleleft P$ over
-  $(\top + E) \triangleleft \mathrm{Tr}$, and Proposition `\label{distr-law-to-composite}`
+  $(\top + E) \triangleleft \mathrm{Tr}$, and Proposition 5.2
   (`mainmatter/composite-monad-cont.tex:25`) builds a compatible composite on
   $(S \triangleleft P) \circ (T \triangleleft Q)$ from a distributive law of $S \triangleleft P$
   over $T \triangleleft Q$. However:
@@ -82,8 +84,8 @@ together with counterexamples and sharp formalizations in `Papers.arxiv_2503_171
      $\iota^S$ and $\iota^T$ swapped relative to the shape type $\sum_{s:S} (P\,s \to T)$ of
      $(S \triangleleft P) \circ (T \triangleleft Q)$ (the well-typed arguments are
      $(\iota^S, \lambda\_.\,t)$ and $(f(\pi_2\,p), \lambda\_.\,\iota^T)$);
-  2. in `mainmatter/no-go-theorems.tex:42,55,65` (`\label{composite-s3}`, and
-     the list/coproduct example), the prose states "a monadic container distributive law of
+  2. in `mainmatter/no-go-theorems.tex:42,55,65` (Lemma 7.3, Theorem 7.4, and
+     Example 7.5), the prose states "a monadic container distributive law of
      $S \triangleleft P$ over $T \triangleleft Q$" (and "no monadic container distributive law of
      the list monadic container over the coproduct monadic container") while the formula
      $u_1\,s\,(\dots) = t$ (`mainmatter/no-go-theorems.tex:44`, `proofs/no-go-proofs.tex`) has type
@@ -101,7 +103,7 @@ together with counterexamples and sharp formalizations in `Papers.arxiv_2503_171
   `Papers.arxiv_2503_17191.compatibleComposite_direction_counterexample`
   ([`NoGoTheorems.lean`](Papers/arxiv_2503_17191/NoGoTheorems.lean)).
 - **Formalization**: `MonadicDistributiveLaw M_S M_T` carries the exact data
-  $u_1 : \prod_{s:S} (P\,s \to T) \to T$ of `\label{m-cont-distr-law}` (a Beck distributive law of
+  $u_1 : \prod_{s:S} (P\,s \to T) \to T$ of Definition 4.2 (a Beck distributive law of
   `M_T` over `M_S`), [`MonadicDistributiveLaw.ofCompatibleComposite`](Papers/arxiv_2503_17191/CompositeApplications.lean)
   uses the well-typed arguments $(\iota^S, \lambda\_.\,t)$ and $(f(\pi_2\,p), \lambda\_.\,\iota^T)$,
   and [`composite_s3`](Papers/arxiv_2503_17191/NoGoTheorems.lean), [`too_many_constants`](Papers/arxiv_2503_17191/NoGoTheorems.lean), and
@@ -110,8 +112,8 @@ together with counterexamples and sharp formalizations in `Papers.arxiv_2503_171
 
 ## Mathematical Scope & Architecture
 
-All declarations live in `namespace Papers.arxiv_2503_17191` and are exported through the
-top-level umbrella module [`Papers/arxiv_2503_17191.lean`](Papers/arxiv_2503_17191/). The
+All declarations live in `namespace Papers.arxiv_2503_17191` across the nine standalone modules
+under [`Papers/arxiv_2503_17191/`](Papers/arxiv_2503_17191/). The
 formalization builds directly on `Mathlib` polynomial functors (`PFunctor`, `PFunctor.comp`),
 categorical monads and comonads (`CategoryTheory.Monad`, `CategoryTheory.Comonad`,
 `CategoryTheory.MonadHom`), `Monoid`, polynomial lenses and unit container (`PFunctor.Lens`,

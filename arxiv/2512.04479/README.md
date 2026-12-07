@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2512.04479v2`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Arnav Gupta, *"Irreversibility condition and stability of
 equilibria in the inverse-deformation approach to fracture"* (`arXiv:2512.04479v2`), covering
 Sections 2–5 together with explicit counterexamples to minor display discrepancies in the preprint

@@ -45,7 +45,7 @@ Section 3 of Garrido–Lioi–Vilches (`arXiv:2501.04781`):
 ## Source correspondence
 
 - `Inexact_Catching-Up_Algorithm_for_Moreau_s_Sweeping_Processes_arxiv.tex` (`arXiv:2501.04781`):
-  - Section 3: `\eqref{piecewise_construction}`–`\eqref{approx_proj_step}`,
+  - Section 3: Eq. (7)–(8),
     step functions $\delta_n, \theta_n$, and Proposition 3.1.
 
 ## Formalization Notes
@@ -53,7 +53,7 @@ Section 3 of Garrido–Lioi–Vilches (`arXiv:2501.04781`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter intervalIntegral MeasureTheory Metric Set
 open scoped ENNReal NNReal Pointwise RealInnerProductSpace Topology
@@ -439,7 +439,7 @@ theorem exists_hypF3_of_separableSpace {F : ℝ → H → Set H} {T : ℝ} (_hT 
     (hF_ne : ∀ t ∈ Set.Icc 0 T, ∀ x : H, (F t x).Nonempty)
     (hF_cl : ∀ t ∈ Set.Icc 0 T, ∀ x : H, IsClosed (F t x))
     (hF_meas : ∀ x : H, ∀ U : Set H, IsOpen U →
-      MeasurableSet {t ∈ Set.Icc 0 T | (F t x ∩ U).Nonempty})
+      NullMeasurableSet {t ∈ Set.Icc 0 T | (F t x ∩ U).Nonempty} volume)
     {γ : ℝ} (hγ : 0 < γ) :
     ∃ f : ℝ → H → H, HypF3 F T γ f := by
   classical
@@ -451,17 +451,17 @@ theorem exists_hypF3_of_separableSpace {F : ℝ → H → Set H} {T : ℝ} (_hT 
   have hballFin_open : ∀ m idx, IsOpen (ballFin m idx) :=
     fun m idx ↦ isOpen_iInter_of_finite fun _ ↦ Metric.isOpen_ball
   have h_one_point : ∀ x : H, ∃ fx : ℝ → H,
-      Measurable fx ∧ ∀ t ∈ Set.Icc 0 T, fx t ∈ approxProj (F t x) γ 0 := by
+      NullMeasurable fx volume ∧ ∀ t ∈ Set.Icc 0 T, fx t ∈ approxProj (F t x) γ 0 := by
     intro x
     let inf0 : ℝ → ℝ := fun t ↦ if t ∈ Set.Icc 0 T then Metric.infDist 0 (F t x) else 0
     have hinf_lt_meas : ∀ a : ℝ,
-        MeasurableSet {t ∈ Set.Icc 0 T | Metric.infDist 0 (F t x) < a} := by
+        NullMeasurableSet {t ∈ Set.Icc 0 T | Metric.infDist 0 (F t x) < a} volume := by
       intro a
       by_cases ha : a ≤ 0
       · have heq : {t ∈ Set.Icc 0 T | Metric.infDist 0 (F t x) < a} = ∅ := by
           ext t; simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and, not_lt]
           exact fun _ ↦ ha.trans Metric.infDist_nonneg
-        rw [heq]; exact MeasurableSet.empty
+        rw [heq]; exact nullMeasurableSet_empty
       · push Not at ha
         have heq : {t ∈ Set.Icc 0 T | Metric.infDist 0 (F t x) < a} =
             {t ∈ Set.Icc 0 T | (F t x ∩ Metric.ball 0 a).Nonempty} := by
@@ -472,16 +472,17 @@ theorem exists_hypF3_of_separableSpace {F : ℝ → H → Set H} {T : ℝ} (_hT 
           · exact ⟨ht, (Metric.infDist_lt_iff (hF_ne t ht x)).2
               ⟨y, hyF, dist_comm y 0 ▸ Metric.mem_ball.mp hyb⟩⟩
         rw [heq]; exact hF_meas x (Metric.ball 0 a) Metric.isOpen_ball
-    have hinf0_meas : Measurable inf0 := by
+    have hinf0_meas : NullMeasurable inf0 volume := by
+      change @Measurable (NullMeasurableSpace ℝ volume) ℝ _ _ inf0
       refine measurable_of_Ioi fun a ↦ ?_
-      change MeasurableSet {t : ℝ | a < inf0 t}
+      change NullMeasurableSet {t : ℝ | a < inf0 t} volume
       by_cases ha : a < 0
       · have heq : {t : ℝ | a < inf0 t} = Set.univ := by
           ext t; simp only [Set.mem_ofPred_eq, Set.mem_univ, iff_true, inf0]
           split_ifs
           · exact lt_of_lt_of_le ha Metric.infDist_nonneg
           · exact ha
-        rw [heq]; exact MeasurableSet.univ
+        rw [heq]; exact nullMeasurableSet_univ
       · push Not at ha
         have heq : {t : ℝ | a < inf0 t} =
             Set.Icc 0 T \ ⋂ m : ℕ,
@@ -496,7 +497,8 @@ theorem exists_hypF3_of_separableSpace {F : ℝ → H → Set H} {T : ℝ} (_hT 
               have hfl : 1 / (Metric.infDist 0 (F t x) - a) <
                   (Nat.floor (1 / (Metric.infDist 0 (F t x) - a)) : ℝ) + 1 :=
                 Nat.lt_floor_add_one _
-              have hpos_m : (0 : ℝ) < (Nat.floor (1 / (Metric.infDist 0 (F t x) - a)) : ℝ) + 1 :=
+              have hpos_m :
+                  (0 : ℝ) < (Nat.floor (1 / (Metric.infDist 0 (F t x) - a)) : ℝ) + 1 :=
                 by positivity
               have hinv : 1 / ((Nat.floor (1 / (Metric.infDist 0 (F t x) - a)) : ℝ) + 1) <
                   Metric.infDist 0 (F t x) - a := by
@@ -511,13 +513,16 @@ theorem exists_hypF3_of_separableSpace {F : ℝ → H → Set H} {T : ℝ} (_hT 
               linarith
           · simp [ht, ha]
         rw [heq]
-        exact measurableSet_Icc.diff (MeasurableSet.iInter fun m ↦ hinf_lt_meas _)
+        exact measurableSet_Icc.nullMeasurableSet.diff
+          (NullMeasurableSet.iInter fun m ↦ hinf_lt_meas _)
     let r0 : ℝ → ℝ := fun t ↦ Real.sqrt (inf0 t ^ 2 + γ / 2)
     have hr0_pos : ∀ t : ℝ, 0 < r0 t := fun t ↦ Real.sqrt_pos.mpr (by positivity)
-    have hr0_meas : Measurable r0 :=
-      Real.continuous_sqrt.measurable.comp ((hinf0_meas.pow_const 2).add measurable_const)
+    have hr0_meas : NullMeasurable r0 volume :=
+      Real.continuous_sqrt.measurable.comp
+        ((hinf0_meas.measurable'.pow_const 2).add measurable_const)
     have h_inter_meas : ∀ (U : Set H), IsOpen U →
-        MeasurableSet {t ∈ Set.Icc 0 T | (F t x ∩ Metric.ball 0 (r0 t) ∩ U).Nonempty} := by
+        NullMeasurableSet {t ∈ Set.Icc 0 T | (F t x ∩ Metric.ball 0 (r0 t) ∩ U).Nonempty}
+          volume := by
       intro U hU
       have heq : {t ∈ Set.Icc 0 T | (F t x ∩ Metric.ball 0 (r0 t) ∩ U).Nonempty} =
           ⋃ q : ℚ, ({t ∈ Set.Icc 0 T | (q : ℝ) < r0 t} ∩
@@ -530,22 +535,22 @@ theorem exists_hypF3_of_separableSpace {F : ℝ → H → Set H} {T : ℝ} (_hT 
           exact ⟨q, ⟨ht, hqr⟩, ⟨ht, z, hzF, Metric.mem_ball.mpr hzq, hzU⟩⟩
         · refine ⟨ht, z, ⟨hzF, Metric.mem_ball.mpr (lt_trans (Metric.mem_ball.mp hzb) hqr)⟩, hzU⟩
       rw [heq]
-      refine MeasurableSet.iUnion fun q ↦ ?_
-      exact (measurableSet_Icc.inter (hr0_meas measurableSet_Ioi)).inter
+      refine NullMeasurableSet.iUnion fun q ↦ ?_
+      exact (measurableSet_Icc.nullMeasurableSet.inter (hr0_meas measurableSet_Ioi)).inter
         (hF_meas x (Metric.ball 0 (q : ℝ) ∩ U) (Metric.isOpen_ball.inter hU))
     have h_natFind_meas : ∀ (P : ℝ → ℕ → Prop)
-        (_hP_meas : ∀ k : ℕ, MeasurableSet {t ∈ Set.Icc 0 T | P t k})
+        (_hP_meas : ∀ k : ℕ, NullMeasurableSet {t ∈ Set.Icc 0 T | P t k} volume)
         (hP_ex : ∀ t, ∀ ht : t ∈ Set.Icc 0 T, ∃ k, P t k),
-        Measurable (fun t : ℝ ↦
+        NullMeasurable (fun t : ℝ ↦
           if ht : t ∈ Set.Icc 0 T then Nat.find (hP_ex t ht)
-          else 0) := by
+          else 0) volume := by
       intro P hP_meas hP_ex s _
       have hs_eq : (fun t : ℝ ↦ if ht : t ∈ Set.Icc 0 T then Nat.find (hP_ex t ht) else 0) ⁻¹' s =
           ⋃ n ∈ s, (fun t : ℝ ↦
             if ht : t ∈ Set.Icc 0 T then Nat.find (hP_ex t ht) else 0) ⁻¹' {n} := by
         ext t; simp
       rw [hs_eq]
-      refine MeasurableSet.biUnion (Set.to_countable s) fun n _ ↦ ?_
+      refine NullMeasurableSet.biUnion (Set.to_countable s) fun n _ ↦ ?_
       have heq : (fun t : ℝ ↦ if ht : t ∈ Set.Icc 0 T then Nat.find (hP_ex t ht) else 0) ⁻¹' {n} =
           ({t ∈ Set.Icc 0 T | P t n} \ ⋃ j < n, {t ∈ Set.Icc 0 T | P t j}) ∪
             (if n = 0 then (Set.Icc 0 T)ᶜ else ∅) := by
@@ -572,12 +577,12 @@ theorem exists_hypF3_of_separableSpace {F : ℝ → H → Set H} {T : ℝ} (_hT 
           · simp only [hn0, ↓reduceIte, Set.mem_empty_iff_false, Ne.symm hn0]
       rw [heq]
       refine ((hP_meas n).diff
-        (MeasurableSet.iUnion fun j ↦ MeasurableSet.iUnion fun _ ↦ hP_meas j)).union ?_
+        (NullMeasurableSet.iUnion fun j ↦ NullMeasurableSet.iUnion fun _ ↦ hP_meas j)).union ?_
       split_ifs
-      · exact measurableSet_Icc.compl
-      · exact MeasurableSet.empty
+      · exact measurableSet_Icc.nullMeasurableSet.compl
+      · exact nullMeasurableSet_empty
     let InvType := fun m : ℕ ↦ { idx : ℝ → Fin (m + 1) → ℕ //
-      Measurable idx ∧
+      NullMeasurable idx volume ∧
         ∀ t ∈ Set.Icc 0 T, (F t x ∩ Metric.ball 0 (r0 t) ∩ ballFin m (idx t)).Nonempty }
     let stepZero : InvType 0 := by
       let P0 : ℝ → ℕ → Prop := fun t k ↦
@@ -599,9 +604,11 @@ theorem exists_hypF3_of_separableSpace {F : ℝ → H → Set H} {T : ℝ} (_hT 
         rw [Fin.eq_zero i]
         exact hk
       let k0 : ℝ → ℕ := fun t ↦ if ht : t ∈ Set.Icc 0 T then Nat.find (hP0_ex t ht) else 0
-      have hk0_meas : Measurable k0 :=
+      have hk0_meas : NullMeasurable k0 volume :=
         h_natFind_meas P0 (fun k ↦ h_inter_meas _ (hballFin_open 0 _)) hP0_ex
-      refine ⟨fun t _ ↦ k0 t, Measurable.of_eval fun _ ↦ hk0_meas, fun t ht ↦ ?_⟩
+      refine ⟨fun t _ ↦ k0 t,
+        @Measurable.of_eval (NullMeasurableSpace ℝ volume) _ _ _ _ _ fun _ ↦ hk0_meas.measurable',
+        fun t ht ↦ ?_⟩
       have hspec := Nat.find_spec (hP0_ex t ht)
       simp only [P0, k0, ht, ↓reduceDIte] at hspec ⊢
       exact hspec
@@ -620,7 +627,7 @@ theorem exists_hypF3_of_separableSpace {F : ℝ → H → Set H} {T : ℝ} (_hT 
           exact hk
         · intro i
           simpa [Fin.snoc_castSucc] using Set.mem_iInter.mp hzball i
-      have hP_meas : ∀ k : ℕ, MeasurableSet {t ∈ Set.Icc 0 T | P t k} := by
+      have hP_meas : ∀ k : ℕ, NullMeasurableSet {t ∈ Set.Icc 0 T | P t k} volume := by
         intro k
         have heq : {t ∈ Set.Icc 0 T | P t k} =
             ⋃ c : Fin (m + 1) → ℕ, ({t ∈ Set.Icc 0 T | ih.1 t = c} ∩
@@ -631,30 +638,35 @@ theorem exists_hypF3_of_separableSpace {F : ℝ → H → Set H} {T : ℝ} (_hT 
           exact ⟨fun ⟨ht, hne⟩ ↦ ⟨ih.1 t, ⟨ht, rfl⟩, ⟨ht, hne⟩⟩,
             fun ⟨c, ⟨ht, hc⟩, _, hne⟩ ↦ ⟨ht, hc ▸ hne⟩⟩
         rw [heq]
-        refine MeasurableSet.iUnion fun (c : Fin (m + 1) → ℕ) ↦ ?_
+        refine NullMeasurableSet.iUnion fun (c : Fin (m + 1) → ℕ) ↦ ?_
         have hsing : MeasurableSet ({c} : Set (Fin (m + 1) → ℕ)) := measurableSet_singleton c
-        exact (measurableSet_Icc.inter (ih.2.1 hsing)).inter
+        exact (measurableSet_Icc.nullMeasurableSet.inter (ih.2.1 hsing)).inter
           (h_inter_meas _ (hballFin_open (m + 1) (Fin.snoc c k)))
       let knext : ℝ → ℕ := fun t ↦ if ht : t ∈ Set.Icc 0 T then Nat.find (hP_ex t ht) else 0
-      have hk_meas : Measurable knext := h_natFind_meas P hP_meas hP_ex
+      have hk_meas : NullMeasurable knext volume := h_natFind_meas P hP_meas hP_ex
       refine ⟨fun t ↦ Fin.snoc (ih.1 t) (knext t), ?_, fun t ht ↦ ?_⟩
-      · refine Measurable.of_eval fun j ↦ ?_
+      · refine @Measurable.of_eval (NullMeasurableSpace ℝ volume) _ _ _ _ _ fun j ↦ ?_
         refine Fin.lastCases ?_ ?_ j
-        · simpa using hk_meas
+        · simpa using hk_meas.measurable'
         · intro i
           simp only [Fin.snoc_castSucc]
-          exact (measurable_pi_apply i).comp ih.2.1
+          exact (measurable_pi_apply i).comp ih.2.1.measurable'
       · have hspec := Nat.find_spec (hP_ex t ht)
         simp only [P, knext, ht, ↓reduceDIte] at hspec ⊢
         exact hspec
     let hstep : ∀ m : ℕ, InvType m := Nat.rec stepZero stepSucc
     let seq : ℕ → ℝ → H := fun m t ↦
       if t ∈ Set.Icc 0 T then d ((hstep m).1 t ⟨m, Nat.lt_succ_self m⟩) else 0
-    have hseq_meas : ∀ m : ℕ, Measurable (seq m) := by
+    have hseq_meas : ∀ m : ℕ, NullMeasurable (seq m) volume := by
       intro m
-      refine Measurable.ite measurableSet_Icc ?_ measurable_const
+      have hIcc_nm : NullMeasurableSet (Set.Icc (0 : ℝ) T) volume :=
+        measurableSet_Icc.nullMeasurableSet
+      change @Measurable (NullMeasurableSpace ℝ volume) H _ _ (seq m)
+      refine Measurable.ite (m := NullMeasurableSpace.instMeasurableSpace) hIcc_nm ?_
+        measurable_const
       exact (measurable_of_countable d).comp
-        ((measurable_pi_apply (⟨m, Nat.lt_succ_self m⟩ : Fin (m + 1))).comp (hstep m).2.1)
+        ((measurable_pi_apply (⟨m, Nat.lt_succ_self m⟩ : Fin (m + 1))).comp
+          (hstep m).2.1.measurable')
     have hseq_cauchy : ∀ t : ℝ, CauchySeq (fun m ↦ seq m t) := by
       intro t
       by_cases ht : t ∈ Set.Icc 0 T
@@ -684,7 +696,9 @@ theorem exists_hypF3_of_separableSpace {F : ℝ → H → Set H} {T : ℝ} (_hT 
     let fx : ℝ → H := fun t ↦ Classical.choose (cauchySeq_tendsto_of_complete (hseq_cauchy t))
     have hfx_lim : ∀ t : ℝ, Tendsto (fun m ↦ seq m t) atTop (𝓝 (fx t)) :=
       fun t ↦ Classical.choose_spec (cauchySeq_tendsto_of_complete (hseq_cauchy t))
-    refine ⟨fx, measurable_of_tendsto_metrizable hseq_meas (tendsto_pi_nhds.mpr hfx_lim),
+    refine ⟨fx,
+      measurable_of_tendsto_metrizable (α := NullMeasurableSpace ℝ volume) (β := H)
+        (fun m ↦ (hseq_meas m).measurable') (tendsto_pi_nhds.mpr hfx_lim),
       fun t ht ↦ ?_⟩
     choose z hz using fun m ↦ (hstep m).2.2 t ht
     have hzF : ∀ m : ℕ, z m ∈ F t x := fun m ↦ (hz m).1.1
@@ -717,7 +731,11 @@ theorem exists_hypF3_of_separableSpace {F : ℝ → H → Set H} {T : ℝ} (_hT 
     simp only [inf0, ht, ↓reduceIte] at hsq
     linarith
   choose f hf_meas hf_mem using h_one_point
-  exact ⟨fun t x ↦ f x t, hγ, fun x ↦ ⟨(hf_meas x).stronglyMeasurable, hf_mem x⟩⟩
+  refine ⟨fun t x ↦ f x t, hγ, fun x ↦ ⟨?_, hf_mem x⟩⟩
+  have hsep : TopologicalSpace.IsSeparable (Set.univ : Set H) :=
+    ⟨Set.range d, Set.countable_range d, by rw [hd_dense.closure_eq]⟩
+  exact (aestronglyMeasurable_iff_nullMeasurable_separable.mpr
+    ⟨hf_meas x, Set.univ, hsep, ae_of_all _ fun _ ↦ Set.mem_univ _⟩).restrict
 
 end MeasurableSelection
 

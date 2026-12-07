@@ -1,8 +1,10 @@
-# Bayesian Despeckling of Structured Sources (`arXiv:2501.11860v1`)
+# Bayesian Despeckling of Structured Sources (`arXiv:2501.11860v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the sound mathematical definitions, lemmas, theorems, corollaries, and
 proofs of Ali Zafari and Shirin Jalali, *"Bayesian Despeckling of Structured Sources"*,
-`arXiv:2501.11860v1` (2025). Theorem 1 and Corollary 1 as literally stated for the
+`arXiv:2501.11860v2` (2025). Theorem 1 and Corollary 1 as literally stated for the
 support-constrained BD-QMAP optimizer over $\mathcal{X}^n = [x_m, x_M]^n$ are refuted under the
 paper's standing assumptions in `Papers.arxiv_2501_11860.thm1_constrained_counterexample`; both
 results are proved in full for the unconstrained Genie-Aided ML estimator analyzed in Section 4 and
@@ -14,7 +16,7 @@ discrepancies and repairs documented upfront and in `## Formalization Notes`.
 
 - **Formalized mathematical content**: All well-posed mathematical definitions, optimization
   formulations, derivations, lemmas, and theorems in Sections 1.3, 2, 3.1, 3.2, 4, 5.1, and 5.2 of
-  `arXiv:2501.11860v1` — including Remark 1 / Viterbi dynamic programming optimality for BD-QMAP$_b$,
+  `arXiv:2501.11860v2` — including Remark 1 / Viterbi dynamic programming optimality for BD-QMAP$_b$,
   closed-form symbol-by-symbol thresholding for structured memoryless sources, repaired Lemma 1
   (piecewise constant BD-QMAP segment reduction), Lemma 2 (two-sided Chernoff tail bounds for sums
   of i.i.d. `Geometric(q_0)` random variables), Robbins' Stirling bounds and `1 / 4 + O(T⁻¹)`
@@ -29,7 +31,7 @@ discrepancies and repairs documented upfront and in `## Formalization Notes`.
 ## Formalization Notes
 
 During formalization of Ali Zafari and Shirin Jalali, *"Bayesian Despeckling of Structured
-Sources"*, `arXiv:2501.11860v1`, six displayed-formula or statement-scope discrepancies required
+Sources"*, `arXiv:2501.11860v2`, six displayed-formula or statement-scope discrepancies required
 clarification, counterexamples, and repaired statements under the paper's standing assumptions:
 
 1. **Constant $\eta$ in Eq. (5) (Section 3.2)**:
@@ -145,7 +147,7 @@ clarification, counterexamples, and repaired statements under the paper's standi
 - **Title**: *Bayesian Despeckling of Structured Sources*
 - **Author(s)**: Ali Zafari, Shirin Jalali
 - **Copyright**: Copyright © 2025 Ali Zafari, Shirin Jalali (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.11860 (`arXiv:2501.11860v1`); arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2501.11860 (`arXiv:2501.11860v2`); arXiv cs.IT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

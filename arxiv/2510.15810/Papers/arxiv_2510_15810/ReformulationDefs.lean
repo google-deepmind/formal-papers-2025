@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luis F. Abanto-Leon, Setareh Maghsudi,
    "Resilient Full-Duplex ISAC in the Face of Imperfect SI Cancellation: Globally Optimal
-   Timeslot Allocation and Beam Selection", arXiv:2510.15810 (v1),
-   https://arxiv.org/abs/2510.15810v1. Original paper copyright (c) 2025 the author(s), licensed
+   Timeslot Allocation and Beam Selection", arXiv:2510.15810 (v2),
+   https://arxiv.org/abs/2510.15810v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ $\mathrm{D}_1$--$\mathrm{D}_4$, $\mathrm{E}_1$--$\mathrm{E}_3$,
 $\mathrm{F}_1$--$\mathrm{F}_4$, $\mathrm{G}_1$--$\mathrm{G}_6$, objective
 $f'(\boldsymbol{\Omega}')$, feasible set $\mathcal{X}'$, and projection
 `ReformulatedVars.toOrigSkeleton` from Section III (`sec:proposed-approach`) of
-`arXiv:2510.15810v1` (Abanto-Leon and Maghsudi, 2025).
+`arXiv:2510.15810v2` (Abanto-Leon and Maghsudi, 2025).
 
 ## Main declarations
 

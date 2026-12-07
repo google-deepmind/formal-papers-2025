@@ -23,8 +23,8 @@ import Papers.arxiv_2501_12274.ProblemBridge
 /-!
 # General-`k` Strand Asymptotic Bounds (`Theorem 3` and `Corollary 3`)
 
-Formalizes the second half of Section 4.2.3 (`\label{Theorem:ExConstrcution}`, Equation
-`\eqref{eq:boundOnT(k)}`, and Corollary 3 `\label{cor:ubfin}`) of Boruchovsky et al., "Making It
+Formalizes the second half of Section 4.2.3 (Theorem 3, `main.tex:1005-1023`,
+and Corollary 3, `main.tex:1295-1305`) of Boruchovsky et al., "Making It
 to First: The Random Access Problem in DNA Storage" (`arXiv:2501.12274v2`):
 - nonnegativity and continuity of `generalStrandBound` on the probability simplex;
 - Theorem 3 (`TAsymp_le_generalStrandBound` and `TAsymp_le_iInf_generalStrandBound`), passing to
@@ -211,7 +211,7 @@ theorem tendsto_generalStrandBound {k : ℕ} (hk : 2 ≤ k) {p P : ℝ} (hp : 0 
       (𝓝 (generalStrandBound k p P)) :=
   (continuousAt_generalStrandBound hk hp hP hsum).tendsto.comp (hp_lim.prodMk_nhds hP_lim)
 
-/-! ### Theorem 3 (`\label{Theorem:ExConstrcution}`, Eq. `\eqref{eq:boundOnT(k)}`) -/
+/-! ### Theorem 3 (`main.tex:1005-1023`) -/
 
 private lemma tendsto_max_one_floor_div {α : ℝ} (hα : 0 ≤ α) :
     Filter.Tendsto (fun M : ℕ ↦ ((max 1 (Nat.floor (α * M)) : ℕ) : ℝ) / M) Filter.atTop
@@ -243,7 +243,7 @@ private lemma tendsto_max_one_floor_div {α : ℝ} (hα : 0 ≤ α) :
     (by simpa using (tendsto_const_nhds (x := α)).sub hinv)
     (by simpa using (tendsto_const_nhds (x := α)).add hinv) hlo hhi
 
-/-- Theorem 3 (`\label{Theorem:ExConstrcution}`, Eq. `\eqref{eq:boundOnT(k)}`, `main.tex:1021`):
+/-- Theorem 3 (`main.tex:1021`):
 for every `k ≥ 2` and every `(p, P)` on the probability simplex `0 ≤ p`, `0 ≤ P`,
 `k * P + (k.choose 2) * p = 1`, the asymptotic worst-case expectation `TAsymp k` is at most
 `ENNReal.ofReal (generalStrandBound k p P)`. -/
@@ -447,7 +447,7 @@ theorem TAsymp_le_generalStrandBound {k : ℕ} (hk : 2 ≤ k) {p P : ℝ} (hp : 
   refine hT_le.trans_eq ?_
   rw [ENNReal.ofReal_add hbound_nn hε_pos.le, ENNReal.ofReal_coe_nnreal]
 
-/-- Infimum formulation of Theorem 3 (`\eqref{eq:boundOnT(k)}`, `main.tex:1021`):
+/-- Infimum formulation of Theorem 3 (`main.tex:1021`):
 `TAsymp k` is at most the infimum of `ENNReal.ofReal (generalStrandBound k p P)` over the
 simplex `0 ≤ p`, `0 ≤ P`, `k * P + (k.choose 2) * p = 1`. -/
 theorem TAsymp_le_iInf_generalStrandBound {k : ℕ} (hk : 2 ≤ k) :
@@ -495,7 +495,7 @@ theorem TAsymp_four_le_0863755 : TAsymp 4 ≤ ENNReal.ofReal (0.863755 * 4) := b
     (by norm_num [Nat.choose_two_right])
   exact hle.trans (ENNReal.ofReal_le_ofReal generalStrandBound_four_095_lt.le)
 
-/-! ### Corollary 3 (`\label{cor:ubfin}`, `main.tex:1295-1380`) -/
+/-! ### Corollary 3 (`main.tex:1295-1380`) -/
 
 /-- Symmetric substitution `p = P = 2 / (k^2 + k)` into Theorem 3 (Corollary 3,
 `main.tex:1297-1300`). -/
@@ -615,7 +615,7 @@ theorem symGeneralStrandBound_nonneg {k : ℕ} (hk : 2 ≤ k) : 0 ≤ symGeneral
   rw [← generalStrandBound_sym_eq hk]
   exact generalStrandBound_nonneg hk (by positivity) (by positivity) (sym_simplex_sum hk)
 
-/-- Corollary 3 finite-`k` upper bound (`\label{cor:ubfin}`, `main.tex:1297-1300`):
+/-- Corollary 3 finite-`k` upper bound (`main.tex:1297-1300`):
 `TAsymp k ≤ ENNReal.ofReal (symGeneralStrandBound k)` for every `k ≥ 2`. -/
 theorem TAsymp_le_symGeneralStrandBound {k : ℕ} (hk : 2 ≤ k) :
     TAsymp k ≤ ENNReal.ofReal (symGeneralStrandBound k) := by
@@ -972,7 +972,7 @@ theorem tendsto_symGeneralStrandBound_div :
   rw [symGeneralStrandBound_def]
   simp only [add_div]
 
-/-- Corollary 3 (`\label{cor:ubfin}`, `main.tex:1303`) in `ℝ`:
+/-- Corollary 3 (`main.tex:1303`) in `ℝ`:
 `Filter.liminf (fun k : ℕ ↦ (TAsymp k).toReal / (k : ℝ)) Filter.atTop ≤ Real.pi ^ 2 / 12`. -/
 theorem liminf_toReal_TAsymp_div_le :
     Filter.liminf (fun k : ℕ ↦ (TAsymp k).toReal / (k : ℝ)) Filter.atTop ≤ Real.pi ^ 2 / 12 := by
@@ -993,7 +993,7 @@ theorem liminf_toReal_TAsymp_div_le :
         Filter.liminf_le_liminf hev hbdd hcobdd
     _ = Real.pi ^ 2 / 12 := tendsto_symGeneralStrandBound_div.liminf_eq
 
-/-- Corollary 3 (`\label{cor:ubfin}`, `main.tex:1303`) in `ℝ≥0∞`:
+/-- Corollary 3 (`main.tex:1303`) in `ℝ≥0∞`:
 `Filter.liminf (fun k : ℕ ↦ TAsymp k / (k : ℝ≥0∞)) Filter.atTop ≤`
 `ENNReal.ofReal (Real.pi ^ 2 / 12)`. -/
 theorem liminf_TAsymp_div_le :

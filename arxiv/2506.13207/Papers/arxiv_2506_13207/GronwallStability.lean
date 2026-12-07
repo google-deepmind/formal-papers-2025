@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ziyu Li, Chen Fei, Weiyin Fei, "Research on
    Optimal Control Problem Based on Reinforcement Learning under Knightian Uncertainty",
-   arXiv:2506.13207v1, https://arxiv.org/abs/2506.13207v1. Original paper copyright (c) 2026 the
+   arXiv:2506.13207v2, https://arxiv.org/abs/2506.13207v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ import PaperLib.Probability.StochasticCalculus.ItoIntegral.Elementary
 /-!
 # Appendix A Grönwall Analysis and Fixed-`x` Lemma 1 Counterexample
 
-This module formalizes Appendix A (`\label{eq:A.1}`–`\label{eq:A.4}`) of `arXiv:2506.13207v1` and
+This module formalizes Appendix A (`\label{eq:A.1}`–`\label{eq:A.4}`) of `arXiv:2506.13207v2` and
 its sharp fixed-`x` refutation under standard Lean axioms:
 
 1. **Appendix A Grönwall rate (`appendixAAlpha`, `appendixA_alpha_sufficient`)**:
@@ -36,7 +36,7 @@ its sharp fixed-`x` refutation under standard Lean axioms:
 ## Source correspondence
 
 Formalizes Section V-B (`document.tex`, lines 735–767) and Appendix A (`document.tex`, lines
-892–1064) of `document.tex` (`arXiv:2506.13207v1`).
+892–1064) of `document.tex` (`arXiv:2506.13207v2`).
 
 ## Formalization Notes
 

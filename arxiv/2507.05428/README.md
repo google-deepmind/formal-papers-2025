@@ -1,5 +1,7 @@
 # An order-theoretic circuit syntax and characterisation of the concept lattice
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: Tein van der Lugt
 - **Title**: *An order-theoretic circuit syntax and characterisation of the concept lattice*
 - **e-Print**: [arXiv:2507.05428](https://arxiv.org/abs/2507.05428) (`arXiv:2507.05428v1`, primary category `quant-ph`, cross-listed `cs.LO`, `math.CO`)

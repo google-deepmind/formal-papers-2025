@@ -28,17 +28,17 @@ import Mathlib.Topology.MetricSpace.Bounded
 import TauCeti.Analysis.InnerProductSpace.SingularValues
 
 /-!
-# Source Discrepancy Counterexample: Eq. (25) `llambda` (`arXiv:2503.01060v1`)
+# Source Discrepancy Counterexample: Eq. (36) `llambda` (`arXiv:2503.01060v1`)
 
-Compiling counterexample for the omitted `κ` normal-cone Lipschitz constant in eq. (25)
-(`llambda`, `revision1.tex:959–960`) in Section 4.3 of `arXiv:2503.01060v1`
+Compiling counterexample for the omitted `κ` normal-cone Lipschitz constant in eq. (36)
+(`llambda`, `revision1.tex:958–961`) in Section 4.3 of `arXiv:2503.01060v1`
 (`revision1.tex`):
 
-- **`ceLProblem` (Erratum 4a — eq. (25) `llambda`, `revision1.tex:959–960`)**:
+- **`ceLProblem` (Erratum 4a — eq. (36) `llambda`, `revision1.tex:958–961`)**:
   Unit-circle constraint `Y = S¹ ⊆ ℝ²` (`κ = 40 > L_h = 1`) with `f = 0`, `g = 0`,
   `h(y) = -24 y₁`, `F = 0`, `G = [1, 0]`, `σ = 1/2`, `β = θ = 1`, `ρ = 250000 ≥ rhoThreshold`,
   bounded iterates `(x_k, y_k, λ_k)`, and Remark 2 (`θ ≤ 2 L_h`) satisfied, yet at `k = 1`,
-  `‖Δλ₂‖² ≥ 81` strictly exceeds both eq. (25) bounds (`8 ‖Δy₂‖² + 18 ‖Δy₁‖² < 2` and
+  `‖Δλ₂‖² ≥ 81` strictly exceeds both eq. (36) bounds (`8 ‖Δy₂‖² + 18 ‖Δy₁‖² < 2` and
   `32 (‖Δy₂‖² + ‖Δy₁‖²) < 8`).
 
 ## Main declarations
@@ -51,7 +51,7 @@ Compiling counterexample for the omitted `κ` normal-cone Lipschitz constant in 
 
 ## Source correspondence
 
-Corresponds to equation (25) (`llambda`, `revision1.tex:959–960`) of `arXiv:2503.01060v1`
+Corresponds to equation (36) (`llambda`, `revision1.tex:958–961`) of `arXiv:2503.01060v1`
 (`revision1.tex`).
 
 ## Formalization Notes
@@ -117,7 +117,7 @@ private lemma minSingularValue_row_e0_sc {p : ℕ} (G : Matrix (Fin 1) (Fin p) �
     rw [hsing, Finsupp.single_eq_same]
   rw [h0]; simpa [matrixCLM_apply] using h1
 
-/-! ### Erratum 4a: Counterexample to Eq. (25) `llambda` (`revision1.tex:959–960`) -/
+/-! ### Erratum 4a: Counterexample to Eq. (36) `llambda` (`revision1.tex:958–961`) -/
 
 section CounterexampleEq25
 
@@ -148,20 +148,22 @@ private lemma ceL_Gt_apply (lam : EuclideanSpace ℝ (Fin 1)) :
     simp [matrixCLM_apply, Matrix.toEuclideanLin, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct,
       ceLProblem]
 
+private lemma ceLProblem_hasGradientAt_h (y : EuclideanSpace ℝ (Fin 2)) :
+    HasGradientAt ceLProblem.h (WithLp.toLp 2 ![(0 : ℝ), -24]) y := by
+  rw [hasGradientAt_iff_hasFDerivAt]
+  dsimp only [ceLProblem]
+  have hproj : HasFDerivAt (fun z : EuclideanSpace ℝ (Fin 2) ↦ z 1)
+      (PiLp.proj 2 (𝕜 := ℝ) (fun _ : Fin 2 ↦ ℝ) 1) y :=
+    (PiLp.proj 2 (𝕜 := ℝ) (fun _ : Fin 2 ↦ ℝ) 1).hasFDerivAt
+  convert hproj.const_mul (-24 : ℝ) using 1
+  ext v
+  simp only [InnerProductSpace.toDual_apply_apply, eucl2_inner_sc, smul_apply, PiLp.proj_apply,
+    smul_eq_mul, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+  ring
+
 private lemma ceLProblem_grad_h (y : EuclideanSpace ℝ (Fin 2)) :
-    gradient ceLProblem.h y = WithLp.toLp 2 ![(0 : ℝ), -24] := by
-  have hg : HasGradientAt ceLProblem.h (WithLp.toLp 2 ![(0 : ℝ), -24]) y := by
-    rw [hasGradientAt_iff_hasFDerivAt]
-    dsimp only [ceLProblem]
-    have hproj : HasFDerivAt (fun z : EuclideanSpace ℝ (Fin 2) ↦ z 1)
-        (PiLp.proj 2 (𝕜 := ℝ) (fun _ : Fin 2 ↦ ℝ) 1) y :=
-      (PiLp.proj 2 (𝕜 := ℝ) (fun _ : Fin 2 ↦ ℝ) 1).hasFDerivAt
-    convert hproj.const_mul (-24 : ℝ) using 1
-    ext v
-    simp only [InnerProductSpace.toDual_apply_apply, eucl2_inner_sc, smul_apply, PiLp.proj_apply,
-      smul_eq_mul, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
-    ring
-  exact hg.gradient
+    gradient ceLProblem.h y = WithLp.toLp 2 ![(0 : ℝ), -24] :=
+  (ceLProblem_hasGradientAt_h y).gradient
 
 private noncomputable def ceLSphereMap (y : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 1) :=
@@ -445,6 +447,9 @@ theorem ceLProblem_satisfiesSmoothAssump :
   Lf_pos := one_pos
   Lh_pos := one_pos
   LF_pos := one_pos
+  diff_f := fun _ _ ↦ differentiableAt_const _
+  diff_h := fun y _ ↦ (ceLProblem_hasGradientAt_h y).differentiableAt
+  diff_F := fun _ _ ↦ differentiableAt_const _
   lip_grad_f := fun x _ x' _ ↦ by
     dsimp only [ceLProblem]
     rw [gradient_const_zero_sc x, gradient_const_zero_sc x', sub_self, norm_zero]; positivity
@@ -668,7 +673,7 @@ theorem ceL_hNBar_mem (k : ℕ) :
     rw [abs_of_nonneg hbd1]; exact hbd2
   rw [← hs, norm_smul, Real.norm_eq_abs, hy_norm, mul_one]; exact hs_abs
 
-/-- Disproof of both lines of eq. (25) (`llambda`, `revision1.tex:959–960`) on `ceLProblem`:
+/-- Disproof of both lines of eq. (36) (`llambda`, `revision1.tex:958–961`) on `ceLProblem`:
 at `k = 1`, `‖Δλ₂‖² ≥ 81`, whereas `8 ‖Δy₂‖² + 18 ‖Δy₁‖² < 81` and
 `32 (‖Δy₂‖² + ‖Δy₁‖²) < 81`. -/
 theorem counterexample_eq25_llambda :

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: J. Anglada Lloveras, M. Aguareles, E.
    Barrabés, "Analysis of travelling wave equations in sorption processes", arXiv:2507.16404
-   (v1), https://arxiv.org/abs/2507.16404. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2507.16404. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -29,7 +29,7 @@ import TauCeti.Analysis.ODE.GlobalSolution
 
 Formalization of the global uniqueness and singular-perturbation `Pe⁻¹ → 0⁺` convergence results
 for the heteroclinic travelling-wave solutions of J. Anglada Lloveras, M. Aguareles, and E.
-Barrabés, *Analysis of travelling-wave equations in sorption processes* (`arXiv:2507.16404v1`):
+Barrabés, *Analysis of travelling-wave equations in sorption processes* (`arXiv:2507.16404v3`):
 
 1. **Automatic trapping-lens confinement and global uniqueness (`Pe⁻¹ > 0`)**:
    - `mem_trappingLens_of_heteroclinic`: every heteroclinic solution `(F, G)` of `\eqref{eq:TW}`
@@ -66,7 +66,7 @@ Barrabés, *Analysis of travelling-wave equations in sorption processes* (`arXiv
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2507.16404v1`), lines 204, 298, 562, 604,
+- `main.tex` (`arXiv:2507.16404v3`), lines 204, 298, 562, 604,
   750, 752, `\eqref{eq:TW}`, `\eqref{eq:GF}`, `\eqref{eq:ODE2n}`, `\eqref{eq:BC_F}`, and
   `\eqref{eq:ePe}`.
 -/

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yvain Bruned, Yingtong Hou, "Renormalising
-   Feynman diagrams with multi-indices", arXiv:2501.08151 (v1),
-   https://arxiv.org/abs/2501.08151v1. Original paper copyright (c) 2025 the author(s), licensed
+   Feynman diagrams with multi-indices", arXiv:2501.08151 (v3),
+   https://arxiv.org/abs/2501.08151v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ Formalizes the decomposition of loopless half-edge pairings into connected Feynm
 components, the induced forest map and pairing multiplicities `N(F)` and `N(\Gamma)`, the
 Orbit-Stabilizer identity relating multi-index and diagram symmetry factors, the pairing-count
 expansion of `\mathcal{P}`, and the sunset pairing multiplicity `N(\FGIII) = 6` under standard Lean
-axioms, following Bruned and Hou (`arXiv:2501.08151v1`, Sections 2.1, 3, and 4.1).
+axioms, following Bruned and Hou (`arXiv:2501.08151v3`, Sections 2.1, 3, and 4.1).
 
 ## Main declarations
 

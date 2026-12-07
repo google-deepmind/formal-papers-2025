@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyed Mohammad Azimi-Abarghouyi, Carlo
    Fischione, "A Generalized Hierarchical Federated Learning Framework with Theoretical
-   Guarantees", arXiv:2505.08145 (v1), https://arxiv.org/abs/2505.08145v1. Public domain
+   Guarantees", arXiv:2505.08145 (v2), https://arxiv.org/abs/2505.08145v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -26,7 +26,7 @@ This module establishes Tonelli-based `L^2` (`MemLp 2`) closure and integrabilit
 layers of the QMLHFL protocol (`blockStep`, `nodeBlock`, `aggStep`, `qmlhflRound`,
 `blockGradVec`, `blockGradSq`, `blockDriftSq`, `roundGradVec`, `roundGradSq`, `roundDriftSq`),
 universe-lifting and measure-preserving transition bridges, and conditional-mean variance
-primitives for `arXiv:2505.08145v1` under standard Lean axioms.
+primitives for `arXiv:2505.08145v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ primitives for `arXiv:2505.08145v1` under standard Lean axioms.
 
 ## Source correspondence
 
-* Appendix A (`Proof of Theorem 1`, `\label{lipexpp}`–`\label{Nth}`): `L^2` and integrability
+* Appendix A (`Proof of Theorem 1`, `QMLHFL_Revised2.tex:905–982`): `L^2` and integrability
   closure enabling Fubini/Tonelli factorization across hierarchical product probability spaces.
 
 ## Formalization notes

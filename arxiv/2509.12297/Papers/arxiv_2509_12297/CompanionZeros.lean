@@ -47,7 +47,7 @@ Newton refinement for the original indicator $\mathfrak{F}(x, q)$ from Section 4
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_12297
 
@@ -419,7 +419,7 @@ theorem exists_companion_zero_bounds {q : ℝ} (hq : 1 < q) :
 
 /-- Local conjecture statement (`conj:uniqueness-companion`): for real $q > 1$, every odd
 prime $p \ge 5$ has a unique zero of $\mathfrak{F}(\cdot, q)$ in $(p - 1, p)$. -/
-def UniquenessCompanionConjecture (q : ℝ) : Prop :=
+@[expose] def UniquenessCompanionConjecture (q : ℝ) : Prop :=
   ∀ p : ℕ, p.Prime → 5 ≤ p →
     ∃! x : ℝ, x ∈ Set.Ioo ((p : ℝ) - 1) (p : ℝ) ∧ primeIndicatorReal q x = 0
 
@@ -638,7 +638,7 @@ theorem unique_left_companion_zero_100_5 :
 
 /-- Truncated curvature $K_M(q, p) = \frac{1}{2}\big(\sum_{2 \le i \le M} q^{-i}\phi_i''(p) -
 (\log q)^2 q^{-p}\big)$. -/
-noncomputable def curvatureTrunc (q : ℝ) (p M : ℕ) : ℝ :=
+@[expose] noncomputable def curvatureTrunc (q : ℝ) (p M : ℕ) : ℝ :=
   (1 / 2) * ((∑ i ∈ Finset.Icc 2 M,
     q ^ (-(i : ℝ)) * iteratedDeriv 2 (fun x ↦ phiReal x i) (p : ℝ)) -
     q ^ (-(p : ℝ)) * (Real.log q) ^ 2)
@@ -650,7 +650,7 @@ theorem curvatureTrunc_def (q : ℝ) (p M : ℕ) :
       q ^ (-(p : ℝ)) * (Real.log q) ^ 2) := rfl
 
 /-- Initial Newton displacement $\Delta_p^{(0)}(q) = \frac{\log q}{K_M(q, p)} q^{-p}$. -/
-noncomputable def dispZero (q : ℝ) (p M : ℕ) : ℝ :=
+@[expose] noncomputable def dispZero (q : ℝ) (p M : ℕ) : ℝ :=
   (Real.log q / curvatureTrunc q p M) * q ^ (-(p : ℝ))
 
 /-- Definitional unfolding of `dispZero`. -/
@@ -658,7 +658,7 @@ theorem dispZero_def (q : ℝ) (p M : ℕ) :
     dispZero q p M = (Real.log q / curvatureTrunc q p M) * q ^ (-(p : ℝ)) := rfl
 
 /-- One Newton step $x \mapsto x - \mathfrak{F}(x, q) / \mathfrak{F}'(x, q)$ (`rem:newton`). -/
-noncomputable def newtonStep (q x : ℝ) : ℝ :=
+@[expose] noncomputable def newtonStep (q x : ℝ) : ℝ :=
   x - primeIndicatorReal q x / deriv (primeIndicatorReal q) x
 
 /-- Definitional unfolding of `newtonStep`. -/

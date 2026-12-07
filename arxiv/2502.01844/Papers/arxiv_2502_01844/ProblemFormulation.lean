@@ -11,7 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Optimization.Benders.Basic
+import PaperLib.Optimization.Benders.Basic
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
@@ -55,15 +55,21 @@ LoGiudice, Parker, and Bent (`arXiv:2502.01844`, Section II-A and Section V):
   `Papers.arxiv_2502_01844.zoneIncidenceMatrix`,
   `Papers.arxiv_2502_01844.IsZoneMatrix`,
   `Papers.arxiv_2502_01844.systemZoneMatrix`,
+  `Papers.arxiv_2502_01844.PolarAcBranch`,
   `Papers.arxiv_2502_01844.PolarAcGrid`,
   `Papers.arxiv_2502_01844.polarAcRealInjection`,
   `Papers.arxiv_2502_01844.polarAcReactiveInjection`,
+  `Papers.arxiv_2502_01844.polarAcBranchFromReal`,
+  `Papers.arxiv_2502_01844.polarAcBranchFromReactive`,
+  `Papers.arxiv_2502_01844.polarAcBranchToReal`,
+  `Papers.arxiv_2502_01844.polarAcBranchToReactive`,
   `Papers.arxiv_2502_01844.polarAcTransmissionSet`,
   `Papers.arxiv_2502_01844.contDiff_polarAcRealInjection`,
   `Papers.arxiv_2502_01844.contDiff_polarAcReactiveInjection`,
   `Papers.arxiv_2502_01844.not_convex_polarAcTransmissionSet_twoBus`.
 - `Papers.arxiv_2502_01844.TscOpfProblem`,
   `Papers.arxiv_2502_01844.TscOpfProblem.IsAcOpfFeasible`,
+  `Papers.arxiv_2502_01844.TscOpfProblem.IsAcOpfOptimal`,
   `Papers.arxiv_2502_01844.TscOpfProblem.IsTscOpfFeasible`,
   `Papers.arxiv_2502_01844.TscOpfProblem.totalCost`,
   `Papers.arxiv_2502_01844.tscOpfFeasibleSet_subset_acOpfFeasibleSet`,
@@ -82,7 +88,7 @@ LoGiudice, Parker, and Bent (`arXiv:2502.01844`, Section II-A and Section V):
 - `Main.tex` (`arXiv:2502.01844`):
   - Section II-A: generator sets, polar AC transmission constraints, TSC-OPF, AC-OPF,
     and profit maximization.
-  - Section V-B and Section V-C1:
+  - Section V-B and Section V-D1:
     maximum droop reserve formula `maxDroopReserve` and proportional load scaling `scaleLoad`.
   - Section VI-B1 & VI-B3: threshold monotonicity of feasible sets and optimal dispatch cost.
 
@@ -91,7 +97,7 @@ LoGiudice, Parker, and Bent (`arXiv:2502.01844`, Section II-A and Section V):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 
@@ -136,15 +142,15 @@ theorem genFeasibleSet_def (unit : GeneratorUnit) :
         unit.gMin ≤ x.1 ∧ x.1 ≤ unit.gMax ∧
         unit.rMin ≤ x.2.1 ∧ x.2.1 ≤ unit.rMax ∧
         0 ≤ x.2.2 ∧
-        x.2.2 = min unit.hMax (unit.gMax - x.1)} := rfl
+        x.2.2 = min unit.hMax (unit.gMax - x.1)}  := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_genFeasibleSet_iff (unit : GeneratorUnit) (x : ℝ × ℝ × ℝ) :
     x ∈ unit.genFeasibleSet ↔
       unit.gMin ≤ x.1 ∧ x.1 ≤ unit.gMax ∧
       unit.rMin ≤ x.2.1 ∧ x.2.1 ≤ unit.rMax ∧
       0 ≤ x.2.2 ∧
-      x.2.2 = min unit.hMax (unit.gMax - x.1) := Iff.rfl
+      x.2.2 = min unit.hMax (unit.gMax - x.1) := by rfl
 
 /-- Convex relaxed generator feasible set obtained by replacing the reserve equality
 `h_j = min h̄_j (ḡ_j - g_j)` with the inequality `h_j ≤ min h̄_j (ḡ_j - g_j)`. -/
@@ -162,15 +168,15 @@ theorem genRelaxedSet_def (unit : GeneratorUnit) :
         unit.gMin ≤ x.1 ∧ x.1 ≤ unit.gMax ∧
         unit.rMin ≤ x.2.1 ∧ x.2.1 ≤ unit.rMax ∧
         0 ≤ x.2.2 ∧
-        x.2.2 ≤ min unit.hMax (unit.gMax - x.1)} := rfl
+        x.2.2 ≤ min unit.hMax (unit.gMax - x.1)}  := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_genRelaxedSet_iff (unit : GeneratorUnit) (x : ℝ × ℝ × ℝ) :
     x ∈ unit.genRelaxedSet ↔
       unit.gMin ≤ x.1 ∧ x.1 ≤ unit.gMax ∧
       unit.rMin ≤ x.2.1 ∧ x.2.1 ≤ unit.rMax ∧
       0 ≤ x.2.2 ∧
-      x.2.2 ≤ min unit.hMax (unit.gMax - x.1) := Iff.rfl
+      x.2.2 ≤ min unit.hMax (unit.gMax - x.1) := by rfl
 
 /-- Reserve-free generator feasible set obtained when reserve is omitted as a stability input and
 the non-smooth reserve equality constraint is removed. -/
@@ -186,14 +192,14 @@ theorem genReserveFreeSet_def (unit : GeneratorUnit) :
       {x : ℝ × ℝ × ℝ |
         unit.gMin ≤ x.1 ∧ x.1 ≤ unit.gMax ∧
         unit.rMin ≤ x.2.1 ∧ x.2.1 ≤ unit.rMax ∧
-        0 ≤ x.2.2} := rfl
+        0 ≤ x.2.2}  := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_genReserveFreeSet_iff (unit : GeneratorUnit) (x : ℝ × ℝ × ℝ) :
     x ∈ unit.genReserveFreeSet ↔
       unit.gMin ≤ x.1 ∧ x.1 ≤ unit.gMax ∧
       unit.rMin ≤ x.2.1 ∧ x.2.1 ≤ unit.rMax ∧
-      0 ≤ x.2.2 := Iff.rfl
+      0 ≤ x.2.2 := by rfl
 
 /-- Every exact generator dispatch belongs to the convex relaxed generator set. -/
 theorem genFeasibleSet_subset_genRelaxedSet (unit : GeneratorUnit) :
@@ -217,7 +223,7 @@ theorem mem_genRelaxedSet_iff_linear (unit : GeneratorUnit) (x : ℝ × ℝ × �
       unit.gMin ≤ x.1 ∧ x.1 ≤ unit.gMax ∧
       unit.rMin ≤ x.2.1 ∧ x.2.1 ≤ unit.rMax ∧
       0 ≤ x.2.2 ∧ x.2.2 ≤ unit.hMax ∧ x.2.2 ≤ unit.gMax - x.1 := by
-  simp only [mem_genRelaxedSet_iff, le_min_iff]
+  simp only [mem_genRelaxedSet_iff unit, le_min_iff]
 
 /-- Nonemptiness of `GeneratorUnit.genFeasibleSet` under consistent box limits and nonnegative
 reserve limit, witnessed at maximum real output and zero reserve. -/
@@ -306,11 +312,11 @@ noncomputable def maxDroopReserve (gMax ω₀ ωMin ν : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `maxDroopReserve`. -/
 theorem maxDroopReserve_def (gMax ω₀ ωMin ν : ℝ) :
-    maxDroopReserve gMax ω₀ ωMin ν = gMax * (ω₀ - ωMin) / (ν * ω₀) := rfl
+    maxDroopReserve gMax ω₀ ωMin ν = gMax * (ω₀ - ωMin) / (ν * ω₀)  := by rfl
 
 @[simp, grind =]
 theorem maxDroopReserve_apply (gMax ω₀ ωMin ν : ℝ) :
-    maxDroopReserve gMax ω₀ ωMin ν = gMax * (ω₀ - ωMin) / (ν * ω₀) := rfl
+    maxDroopReserve gMax ω₀ ωMin ν = gMax * (ω₀ - ωMin) / (ν * ω₀)  := by rfl
 
 /-- Nonnegativity of `maxDroopReserve` under physical parameter signs. -/
 theorem maxDroopReserve_nonneg {gMax ω₀ ωMin ν : ℝ}
@@ -356,11 +362,11 @@ def busIncidenceMatrix {n m : ℕ} (busOf : Fin m → Fin n) : Matrix (Fin n) (F
 
 /-- Definitional unfolding of `busIncidenceMatrix`. -/
 theorem busIncidenceMatrix_def {n m : ℕ} (busOf : Fin m → Fin n) :
-    busIncidenceMatrix busOf = Matrix.of fun i j ↦ if i = busOf j then 1 else 0 := rfl
+    busIncidenceMatrix busOf = Matrix.of fun i j ↦ if i = busOf j then 1 else 0  := by rfl
 
 @[simp, grind =]
 theorem busIncidenceMatrix_apply {n m : ℕ} (busOf : Fin m → Fin n) (i : Fin n) (j : Fin m) :
-    busIncidenceMatrix busOf i j = if i = busOf j then 1 else 0 := rfl
+    busIncidenceMatrix busOf i j = if i = busOf j then 1 else 0  := by rfl
 
 /-- Predicate asserting that `M ∈ ℝ^{n × m}` is the generator-to-bus incidence matrix associated
 with generator bus assignment `busOf : Fin m → Fin n`. -/
@@ -371,9 +377,9 @@ def IsGeneratorBusMatrix {n m : ℕ} (M : Matrix (Fin n) (Fin m) ℝ)
 /-- Definitional unfolding of `IsGeneratorBusMatrix`. -/
 theorem isGeneratorBusMatrix_def {n m : ℕ} (M : Matrix (Fin n) (Fin m) ℝ)
     (busOf : Fin m → Fin n) :
-    IsGeneratorBusMatrix M busOf = ∀ i j, M i j = if i = busOf j then 1 else 0 := rfl
+    IsGeneratorBusMatrix M busOf = ∀ i j, M i j = if i = busOf j then 1 else 0 := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isGeneratorBusMatrix_iff {n m : ℕ} (M : Matrix (Fin n) (Fin m) ℝ)
     (busOf : Fin m → Fin n) :
     IsGeneratorBusMatrix M busOf ↔ ∀ i j, M i j = if i = busOf j then 1 else 0 := Iff.rfl
@@ -400,12 +406,12 @@ def zoneIncidenceMatrix {z m : ℕ} (zoneOfGen : Fin m → Fin z) : Matrix (Fin 
 
 /-- Definitional unfolding of `zoneIncidenceMatrix`. -/
 theorem zoneIncidenceMatrix_def {z m : ℕ} (zoneOfGen : Fin m → Fin z) :
-    zoneIncidenceMatrix zoneOfGen = Matrix.of fun k j ↦ if k = zoneOfGen j then 1 else 0 := rfl
+    zoneIncidenceMatrix zoneOfGen = Matrix.of fun k j ↦ if k = zoneOfGen j then 1 else 0 := by rfl
 
 @[simp, grind =]
 theorem zoneIncidenceMatrix_apply {z m : ℕ} (zoneOfGen : Fin m → Fin z)
     (k : Fin z) (j : Fin m) :
-    zoneIncidenceMatrix zoneOfGen k j = if k = zoneOfGen j then 1 else 0 := rfl
+    zoneIncidenceMatrix zoneOfGen k j = if k = zoneOfGen j then 1 else 0 := by rfl
 
 /-- Predicate asserting that `Z ∈ ℝ^{z × m}` is the `0`-`1` zonal aggregation matrix associated
 with generator-to-zone assignment `zoneOfGen : Fin m → Fin z`. -/
@@ -416,9 +422,9 @@ def IsZoneMatrix {z m : ℕ} (Z : Matrix (Fin z) (Fin m) ℝ)
 /-- Definitional unfolding of `IsZoneMatrix`. -/
 theorem isZoneMatrix_def {z m : ℕ} (Z : Matrix (Fin z) (Fin m) ℝ)
     (zoneOfGen : Fin m → Fin z) :
-    IsZoneMatrix Z zoneOfGen = ∀ k j, Z k j = if k = zoneOfGen j then 1 else 0 := rfl
+    IsZoneMatrix Z zoneOfGen = ∀ k j, Z k j = if k = zoneOfGen j then 1 else 0 := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isZoneMatrix_iff {z m : ℕ} (Z : Matrix (Fin z) (Fin m) ℝ)
     (zoneOfGen : Fin m → Fin z) :
     IsZoneMatrix Z zoneOfGen ↔ ∀ k j, Z k j = if k = zoneOfGen j then 1 else 0 := Iff.rfl
@@ -462,7 +468,7 @@ def systemZoneMatrix (m : ℕ) : Matrix (Fin 1) (Fin m) ℝ :=
 
 /-- Definitional unfolding of `systemZoneMatrix`. -/
 theorem systemZoneMatrix_def (m : ℕ) :
-    systemZoneMatrix m = zoneIncidenceMatrix (fun _ : Fin m ↦ (0 : Fin 1)) := rfl
+    systemZoneMatrix m = zoneIncidenceMatrix (fun _ : Fin m ↦ (0 : Fin 1))  := by rfl
 
 @[simp, grind =]
 theorem systemZoneMatrix_apply (m : ℕ) (k : Fin 1) (j : Fin m) :
@@ -480,7 +486,207 @@ theorem systemZoneMatrix_mulVec (m : ℕ) (h : Fin m → ℝ) :
     (systemZoneMatrix m *ᵥ h) 0 = ∑ j : Fin m, h j := by
   simp [Matrix.mulVec, dotProduct]
 
-/-- Bus admittance and voltage magnitude bounds for a polar AC transmission network on `n` buses. -/
+/-- Polar AC transmission branch with pi-model/transformer admittance parameters, apparent-power
+thermal rating `sMax`, and voltage angle-difference bounds `[dThetaMin, dThetaMax]`
+(`arXiv:2502.01844`, Section II-A, citing Cain–O'Neill–Castillo 2012). -/
+@[ext]
+structure PolarAcBranch (n : ℕ) where
+  /-- Sending ("from") bus index. -/
+  fromBus : Fin n
+  /-- Receiving ("to") bus index. -/
+  toBus : Fin n
+  /-- Sending-end self conductance `g_ff`. -/
+  gFromFrom : ℝ
+  /-- Sending-end self susceptance `b_ff`. -/
+  bFromFrom : ℝ
+  /-- Sending-end mutual conductance `g_ft`. -/
+  gFromTo : ℝ
+  /-- Sending-end mutual susceptance `b_ft`. -/
+  bFromTo : ℝ
+  /-- Receiving-end mutual conductance `g_tf`. -/
+  gToFrom : ℝ
+  /-- Receiving-end mutual susceptance `b_tf`. -/
+  bToFrom : ℝ
+  /-- Receiving-end self conductance `g_tt`. -/
+  gToTo : ℝ
+  /-- Receiving-end self susceptance `b_tt`. -/
+  bToTo : ℝ
+  /-- Apparent-power thermal rating `s̄_e` (enforced via `p^2 + q^2 ≤ s̄_e^2`). -/
+  sMax : ℝ
+  /-- Minimum voltage angle difference `Δθ̲_e ≤ θ_from - θ_to`. -/
+  dThetaMin : ℝ
+  /-- Maximum voltage angle difference `θ_from - θ_to ≤ Δθ̄_e`. -/
+  dThetaMax : ℝ
+
+/-- Sending-end real-power flow `p^f_e(v, θ)` on a polar AC branch `br`. -/
+noncomputable def polarAcBranchFromReal {n : ℕ} (br : PolarAcBranch n)
+    (v θ : Fin n → ℝ) : ℝ :=
+  br.gFromFrom * v br.fromBus ^ 2 +
+    v br.fromBus * v br.toBus *
+      (br.gFromTo * Real.cos (θ br.fromBus - θ br.toBus) +
+       br.bFromTo * Real.sin (θ br.fromBus - θ br.toBus))
+
+/-- Definitional unfolding of `polarAcBranchFromReal`. -/
+theorem polarAcBranchFromReal_def {n : ℕ} (br : PolarAcBranch n) :
+    polarAcBranchFromReal br = fun v θ ↦
+      br.gFromFrom * v br.fromBus ^ 2 +
+        v br.fromBus * v br.toBus *
+          (br.gFromTo * Real.cos (θ br.fromBus - θ br.toBus) +
+           br.bFromTo * Real.sin (θ br.fromBus - θ br.toBus))  := by rfl
+
+@[simp, grind =]
+theorem polarAcBranchFromReal_apply {n : ℕ} (br : PolarAcBranch n) (v θ : Fin n → ℝ) :
+    polarAcBranchFromReal br v θ =
+      br.gFromFrom * v br.fromBus ^ 2 +
+        v br.fromBus * v br.toBus *
+          (br.gFromTo * Real.cos (θ br.fromBus - θ br.toBus) +
+           br.bFromTo * Real.sin (θ br.fromBus - θ br.toBus))  := by rfl
+
+/-- Sending-end reactive-power flow `q^f_e(v, θ)` on a polar AC branch `br`. -/
+noncomputable def polarAcBranchFromReactive {n : ℕ} (br : PolarAcBranch n)
+    (v θ : Fin n → ℝ) : ℝ :=
+  -br.bFromFrom * v br.fromBus ^ 2 +
+    v br.fromBus * v br.toBus *
+      (br.gFromTo * Real.sin (θ br.fromBus - θ br.toBus) -
+       br.bFromTo * Real.cos (θ br.fromBus - θ br.toBus))
+
+/-- Definitional unfolding of `polarAcBranchFromReactive`. -/
+theorem polarAcBranchFromReactive_def {n : ℕ} (br : PolarAcBranch n) :
+    polarAcBranchFromReactive br = fun v θ ↦
+      -br.bFromFrom * v br.fromBus ^ 2 +
+        v br.fromBus * v br.toBus *
+          (br.gFromTo * Real.sin (θ br.fromBus - θ br.toBus) -
+           br.bFromTo * Real.cos (θ br.fromBus - θ br.toBus))  := by rfl
+
+@[simp, grind =]
+theorem polarAcBranchFromReactive_apply {n : ℕ} (br : PolarAcBranch n) (v θ : Fin n → ℝ) :
+    polarAcBranchFromReactive br v θ =
+      -br.bFromFrom * v br.fromBus ^ 2 +
+        v br.fromBus * v br.toBus *
+          (br.gFromTo * Real.sin (θ br.fromBus - θ br.toBus) -
+           br.bFromTo * Real.cos (θ br.fromBus - θ br.toBus))  := by rfl
+
+/-- Receiving-end real-power flow `p^t_e(v, θ)` on a polar AC branch `br`. -/
+noncomputable def polarAcBranchToReal {n : ℕ} (br : PolarAcBranch n)
+    (v θ : Fin n → ℝ) : ℝ :=
+  br.gToTo * v br.toBus ^ 2 +
+    v br.toBus * v br.fromBus *
+      (br.gToFrom * Real.cos (θ br.toBus - θ br.fromBus) +
+       br.bToFrom * Real.sin (θ br.toBus - θ br.fromBus))
+
+/-- Definitional unfolding of `polarAcBranchToReal`. -/
+theorem polarAcBranchToReal_def {n : ℕ} (br : PolarAcBranch n) :
+    polarAcBranchToReal br = fun v θ ↦
+      br.gToTo * v br.toBus ^ 2 +
+        v br.toBus * v br.fromBus *
+          (br.gToFrom * Real.cos (θ br.toBus - θ br.fromBus) +
+           br.bToFrom * Real.sin (θ br.toBus - θ br.fromBus))  := by rfl
+
+@[simp, grind =]
+theorem polarAcBranchToReal_apply {n : ℕ} (br : PolarAcBranch n) (v θ : Fin n → ℝ) :
+    polarAcBranchToReal br v θ =
+      br.gToTo * v br.toBus ^ 2 +
+        v br.toBus * v br.fromBus *
+          (br.gToFrom * Real.cos (θ br.toBus - θ br.fromBus) +
+           br.bToFrom * Real.sin (θ br.toBus - θ br.fromBus))  := by rfl
+
+/-- Receiving-end reactive-power flow `q^t_e(v, θ)` on a polar AC branch `br`. -/
+noncomputable def polarAcBranchToReactive {n : ℕ} (br : PolarAcBranch n)
+    (v θ : Fin n → ℝ) : ℝ :=
+  -br.bToTo * v br.toBus ^ 2 +
+    v br.toBus * v br.fromBus *
+      (br.gToFrom * Real.sin (θ br.toBus - θ br.fromBus) -
+       br.bToFrom * Real.cos (θ br.toBus - θ br.fromBus))
+
+/-- Definitional unfolding of `polarAcBranchToReactive`. -/
+theorem polarAcBranchToReactive_def {n : ℕ} (br : PolarAcBranch n) :
+    polarAcBranchToReactive br = fun v θ ↦
+      -br.bToTo * v br.toBus ^ 2 +
+        v br.toBus * v br.fromBus *
+          (br.gToFrom * Real.sin (θ br.toBus - θ br.fromBus) -
+           br.bToFrom * Real.cos (θ br.toBus - θ br.fromBus))  := by rfl
+
+@[simp, grind =]
+theorem polarAcBranchToReactive_apply {n : ℕ} (br : PolarAcBranch n) (v θ : Fin n → ℝ) :
+    polarAcBranchToReactive br v θ =
+      -br.bToTo * v br.toBus ^ 2 +
+        v br.toBus * v br.fromBus *
+          (br.gToFrom * Real.sin (θ br.toBus - θ br.fromBus) -
+           br.bToFrom * Real.cos (θ br.toBus - θ br.fromBus))  := by rfl
+
+/-- Smoothness (`C^∞`) of sending-end branch real-power flow `polarAcBranchFromReal` in `(v, θ)`. -/
+theorem contDiff_polarAcBranchFromReal {n : ℕ} (br : PolarAcBranch n) :
+    ContDiff ℝ ⊤ (fun x : (Fin n → ℝ) × (Fin n → ℝ) ↦
+      polarAcBranchFromReal br x.1 x.2) := by
+  simp only [polarAcBranchFromReal_apply]
+  have hv1 : ContDiff ℝ ⊤ (fun x : (Fin n → ℝ) × (Fin n → ℝ) ↦ x.1 br.fromBus) :=
+    (contDiff_pi.1 contDiff_id br.fromBus).comp contDiff_fst
+  have hv2 : ContDiff ℝ ⊤ (fun x : (Fin n → ℝ) × (Fin n → ℝ) ↦ x.1 br.toBus) :=
+    (contDiff_pi.1 contDiff_id br.toBus).comp contDiff_fst
+  have hdiff : ContDiff ℝ ⊤ (fun x : (Fin n → ℝ) × (Fin n → ℝ) ↦
+      x.2 br.fromBus - x.2 br.toBus) :=
+    ((contDiff_pi.1 contDiff_id br.fromBus).comp contDiff_snd).sub
+      ((contDiff_pi.1 contDiff_id br.toBus).comp contDiff_snd)
+  exact (contDiff_const.mul (hv1.pow 2)).add
+    ((hv1.mul hv2).mul ((contDiff_const.mul (Real.contDiff_cos.comp hdiff)).add
+      (contDiff_const.mul (Real.contDiff_sin.comp hdiff))))
+
+/-- Smoothness (`C^∞`) of sending-end branch reactive-power flow `polarAcBranchFromReactive`
+in `(v, θ)`. -/
+theorem contDiff_polarAcBranchFromReactive {n : ℕ} (br : PolarAcBranch n) :
+    ContDiff ℝ ⊤ (fun x : (Fin n → ℝ) × (Fin n → ℝ) ↦
+      polarAcBranchFromReactive br x.1 x.2) := by
+  simp only [polarAcBranchFromReactive_apply]
+  have hv1 : ContDiff ℝ ⊤ (fun x : (Fin n → ℝ) × (Fin n → ℝ) ↦ x.1 br.fromBus) :=
+    (contDiff_pi.1 contDiff_id br.fromBus).comp contDiff_fst
+  have hv2 : ContDiff ℝ ⊤ (fun x : (Fin n → ℝ) × (Fin n → ℝ) ↦ x.1 br.toBus) :=
+    (contDiff_pi.1 contDiff_id br.toBus).comp contDiff_fst
+  have hdiff : ContDiff ℝ ⊤ (fun x : (Fin n → ℝ) × (Fin n → ℝ) ↦
+      x.2 br.fromBus - x.2 br.toBus) :=
+    ((contDiff_pi.1 contDiff_id br.fromBus).comp contDiff_snd).sub
+      ((contDiff_pi.1 contDiff_id br.toBus).comp contDiff_snd)
+  exact (contDiff_const.mul (hv1.pow 2)).add
+    ((hv1.mul hv2).mul ((contDiff_const.mul (Real.contDiff_sin.comp hdiff)).sub
+      (contDiff_const.mul (Real.contDiff_cos.comp hdiff))))
+
+/-- Smoothness (`C^∞`) of receiving-end branch real-power flow `polarAcBranchToReal`
+in `(v, θ)`. -/
+theorem contDiff_polarAcBranchToReal {n : ℕ} (br : PolarAcBranch n) :
+    ContDiff ℝ ⊤ (fun x : (Fin n → ℝ) × (Fin n → ℝ) ↦
+      polarAcBranchToReal br x.1 x.2) := by
+  simp only [polarAcBranchToReal_apply]
+  have hv1 : ContDiff ℝ ⊤ (fun x : (Fin n → ℝ) × (Fin n → ℝ) ↦ x.1 br.toBus) :=
+    (contDiff_pi.1 contDiff_id br.toBus).comp contDiff_fst
+  have hv2 : ContDiff ℝ ⊤ (fun x : (Fin n → ℝ) × (Fin n → ℝ) ↦ x.1 br.fromBus) :=
+    (contDiff_pi.1 contDiff_id br.fromBus).comp contDiff_fst
+  have hdiff : ContDiff ℝ ⊤ (fun x : (Fin n → ℝ) × (Fin n → ℝ) ↦
+      x.2 br.toBus - x.2 br.fromBus) :=
+    ((contDiff_pi.1 contDiff_id br.toBus).comp contDiff_snd).sub
+      ((contDiff_pi.1 contDiff_id br.fromBus).comp contDiff_snd)
+  exact (contDiff_const.mul (hv1.pow 2)).add
+    ((hv1.mul hv2).mul ((contDiff_const.mul (Real.contDiff_cos.comp hdiff)).add
+      (contDiff_const.mul (Real.contDiff_sin.comp hdiff))))
+
+/-- Smoothness (`C^∞`) of receiving-end branch reactive-power flow `polarAcBranchToReactive`
+in `(v, θ)`. -/
+theorem contDiff_polarAcBranchToReactive {n : ℕ} (br : PolarAcBranch n) :
+    ContDiff ℝ ⊤ (fun x : (Fin n → ℝ) × (Fin n → ℝ) ↦
+      polarAcBranchToReactive br x.1 x.2) := by
+  simp only [polarAcBranchToReactive_apply]
+  have hv1 : ContDiff ℝ ⊤ (fun x : (Fin n → ℝ) × (Fin n → ℝ) ↦ x.1 br.toBus) :=
+    (contDiff_pi.1 contDiff_id br.toBus).comp contDiff_fst
+  have hv2 : ContDiff ℝ ⊤ (fun x : (Fin n → ℝ) × (Fin n → ℝ) ↦ x.1 br.fromBus) :=
+    (contDiff_pi.1 contDiff_id br.fromBus).comp contDiff_fst
+  have hdiff : ContDiff ℝ ⊤ (fun x : (Fin n → ℝ) × (Fin n → ℝ) ↦
+      x.2 br.toBus - x.2 br.fromBus) :=
+    ((contDiff_pi.1 contDiff_id br.toBus).comp contDiff_snd).sub
+      ((contDiff_pi.1 contDiff_id br.fromBus).comp contDiff_snd)
+  exact (contDiff_const.mul (hv1.pow 2)).add
+    ((hv1.mul hv2).mul ((contDiff_const.mul (Real.contDiff_sin.comp hdiff)).sub
+      (contDiff_const.mul (Real.contDiff_cos.comp hdiff))))
+
+/-- Bus admittance, voltage magnitude bounds, and branch thermal/angle-difference limits for a
+polar AC transmission network on `n` buses (`arXiv:2502.01844`, Section II-A). -/
 @[ext]
 structure PolarAcGrid (n : ℕ) where
   /-- Nodal conductance matrix `G ∈ ℝ^{n × n}`. -/
@@ -491,6 +697,8 @@ structure PolarAcGrid (n : ℕ) where
   vMin : Fin n → ℝ
   /-- Maximum voltage magnitude limit `v̄_i` at each bus. -/
   vMax : Fin n → ℝ
+  /-- Transmission branches with pi-model admittance, thermal rating, and angle limits. -/
+  branches : List (PolarAcBranch n) := []
 
 /-- Polar AC real-power injection `p_i(v, θ)` at bus `i`. -/
 noncomputable def polarAcRealInjection {n : ℕ} (grid : PolarAcGrid n)
@@ -501,17 +709,15 @@ noncomputable def polarAcRealInjection {n : ℕ} (grid : PolarAcGrid n)
 /-- Definitional unfolding of `polarAcRealInjection`. -/
 theorem polarAcRealInjection_def {n : ℕ} (grid : PolarAcGrid n) :
     polarAcRealInjection grid = fun v θ i ↦
-      v i * ∑ k : Fin n,
-        v k * (grid.cond i k * Real.cos (θ i - θ k) + grid.susc i k * Real.sin (θ i - θ k)) :=
-  rfl
+      v i * ∑ k : Fin n, v k *
+        (grid.cond i k * Real.cos (θ i - θ k) + grid.susc i k * Real.sin (θ i - θ k)) := by rfl
 
 @[simp, grind =]
 theorem polarAcRealInjection_apply {n : ℕ} (grid : PolarAcGrid n)
     (v θ : Fin n → ℝ) (i : Fin n) :
     polarAcRealInjection grid v θ i =
-      v i * ∑ k : Fin n,
-        v k * (grid.cond i k * Real.cos (θ i - θ k) + grid.susc i k * Real.sin (θ i - θ k)) :=
-  rfl
+      v i * ∑ k : Fin n, v k *
+        (grid.cond i k * Real.cos (θ i - θ k) + grid.susc i k * Real.sin (θ i - θ k)) := by rfl
 
 /-- Polar AC reactive-power injection `q_i(v, θ)` at bus `i`. -/
 noncomputable def polarAcReactiveInjection {n : ℕ} (grid : PolarAcGrid n)
@@ -522,24 +728,31 @@ noncomputable def polarAcReactiveInjection {n : ℕ} (grid : PolarAcGrid n)
 /-- Definitional unfolding of `polarAcReactiveInjection`. -/
 theorem polarAcReactiveInjection_def {n : ℕ} (grid : PolarAcGrid n) :
     polarAcReactiveInjection grid = fun v θ i ↦
-      v i * ∑ k : Fin n,
-        v k * (grid.cond i k * Real.sin (θ i - θ k) - grid.susc i k * Real.cos (θ i - θ k)) :=
-  rfl
+      v i * ∑ k : Fin n, v k *
+        (grid.cond i k * Real.sin (θ i - θ k) - grid.susc i k * Real.cos (θ i - θ k)) := by rfl
 
 @[simp, grind =]
 theorem polarAcReactiveInjection_apply {n : ℕ} (grid : PolarAcGrid n)
     (v θ : Fin n → ℝ) (i : Fin n) :
     polarAcReactiveInjection grid v θ i =
-      v i * ∑ k : Fin n,
-        v k * (grid.cond i k * Real.sin (θ i - θ k) - grid.susc i k * Real.cos (θ i - θ k)) :=
-  rfl
+      v i * ∑ k : Fin n, v k *
+        (grid.cond i k * Real.sin (θ i - θ k) - grid.susc i k * Real.cos (θ i - θ k)) := by rfl
 
 /-- Polar AC transmission feasible set `\mathcal{T}` of net nodal real and reactive power
-injection pairs `(p, q)` induced by voltage magnitudes `v ∈ [vMin, vMax]` and angles `θ`. -/
+injection pairs `(p, q)` induced by voltage magnitudes `v ∈ [vMin, vMax]`, angles `θ`, and branch
+thermal apparent-power and angle-difference limits. -/
 def polarAcTransmissionSet {n : ℕ} (grid : PolarAcGrid n) :
     Set ((Fin n → ℝ) × (Fin n → ℝ)) :=
   {pq | ∃ v θ : Fin n → ℝ,
     (∀ i, grid.vMin i ≤ v i ∧ v i ≤ grid.vMax i) ∧
+    (∀ b : Fin grid.branches.length,
+      let br := grid.branches[b]
+      (polarAcBranchFromReal br v θ) ^ 2 + (polarAcBranchFromReactive br v θ) ^ 2 ≤
+        br.sMax ^ 2 ∧
+      (polarAcBranchToReal br v θ) ^ 2 + (polarAcBranchToReactive br v θ) ^ 2 ≤
+        br.sMax ^ 2 ∧
+      br.dThetaMin ≤ θ br.fromBus - θ br.toBus ∧
+      θ br.fromBus - θ br.toBus ≤ br.dThetaMax) ∧
     pq.1 = polarAcRealInjection grid v θ ∧
     pq.2 = polarAcReactiveInjection grid v θ}
 
@@ -548,23 +761,39 @@ theorem polarAcTransmissionSet_def {n : ℕ} (grid : PolarAcGrid n) :
     polarAcTransmissionSet grid =
       {pq | ∃ v θ : Fin n → ℝ,
         (∀ i, grid.vMin i ≤ v i ∧ v i ≤ grid.vMax i) ∧
+        (∀ b : Fin grid.branches.length,
+          let br := grid.branches[b]
+          (polarAcBranchFromReal br v θ) ^ 2 + (polarAcBranchFromReactive br v θ) ^ 2 ≤
+            br.sMax ^ 2 ∧
+          (polarAcBranchToReal br v θ) ^ 2 + (polarAcBranchToReactive br v θ) ^ 2 ≤
+            br.sMax ^ 2 ∧
+          br.dThetaMin ≤ θ br.fromBus - θ br.toBus ∧
+          θ br.fromBus - θ br.toBus ≤ br.dThetaMax) ∧
         pq.1 = polarAcRealInjection grid v θ ∧
-        pq.2 = polarAcReactiveInjection grid v θ} := rfl
+        pq.2 = polarAcReactiveInjection grid v θ}  := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_polarAcTransmissionSet_iff {n : ℕ} (grid : PolarAcGrid n)
     (pq : (Fin n → ℝ) × (Fin n → ℝ)) :
     pq ∈ polarAcTransmissionSet grid ↔
       ∃ v θ : Fin n → ℝ,
         (∀ i, grid.vMin i ≤ v i ∧ v i ≤ grid.vMax i) ∧
+        (∀ b : Fin grid.branches.length,
+          let br := grid.branches[b]
+          (polarAcBranchFromReal br v θ) ^ 2 + (polarAcBranchFromReactive br v θ) ^ 2 ≤
+            br.sMax ^ 2 ∧
+          (polarAcBranchToReal br v θ) ^ 2 + (polarAcBranchToReactive br v θ) ^ 2 ≤
+            br.sMax ^ 2 ∧
+          br.dThetaMin ≤ θ br.fromBus - θ br.toBus ∧
+          θ br.fromBus - θ br.toBus ≤ br.dThetaMax) ∧
         pq.1 = polarAcRealInjection grid v θ ∧
-        pq.2 = polarAcReactiveInjection grid v θ := Iff.rfl
+        pq.2 = polarAcReactiveInjection grid v θ := by rfl
 
 /-- Smoothness (`C^∞`) of the polar AC real-power injection map in `(v, θ)`. -/
 theorem contDiff_polarAcRealInjection {n : ℕ} (grid : PolarAcGrid n) (i : Fin n) :
     ContDiff ℝ ⊤ (fun x : (Fin n → ℝ) × (Fin n → ℝ) ↦
       polarAcRealInjection grid x.1 x.2 i) := by
-  simp only [polarAcRealInjection_apply]
+  simp only [polarAcRealInjection_apply grid]
   have hcoord1 : ∀ k : Fin n, ContDiff ℝ ⊤ (fun x : (Fin n → ℝ) × (Fin n → ℝ) ↦ x.1 k) :=
     fun k ↦ (contDiff_pi.1 contDiff_id k).comp contDiff_fst
   have hcoord2 : ∀ k : Fin n, ContDiff ℝ ⊤ (fun x : (Fin n → ℝ) × (Fin n → ℝ) ↦ x.2 k) :=
@@ -579,7 +808,7 @@ theorem contDiff_polarAcRealInjection {n : ℕ} (grid : PolarAcGrid n) (i : Fin 
 theorem contDiff_polarAcReactiveInjection {n : ℕ} (grid : PolarAcGrid n) (i : Fin n) :
     ContDiff ℝ ⊤ (fun x : (Fin n → ℝ) × (Fin n → ℝ) ↦
       polarAcReactiveInjection grid x.1 x.2 i) := by
-  simp only [polarAcReactiveInjection_apply]
+  simp only [polarAcReactiveInjection_apply grid]
   have hcoord1 : ∀ k : Fin n, ContDiff ℝ ⊤ (fun x : (Fin n → ℝ) × (Fin n → ℝ) ↦ x.1 k) :=
     fun k ↦ (contDiff_pi.1 contDiff_id k).comp contDiff_fst
   have hcoord2 : ∀ k : Fin n, ContDiff ℝ ⊤ (fun x : (Fin n → ℝ) × (Fin n → ℝ) ↦ x.2 k) :=
@@ -598,6 +827,14 @@ def twoBusLosslessGrid : PolarAcGrid 2 where
   vMin := fun _ ↦ 1
   vMax := fun _ ↦ 1
 
+/-- Definitional unfolding of `twoBusLosslessGrid`. -/
+theorem twoBusLosslessGrid_def :
+    twoBusLosslessGrid =
+      { cond := 0
+        susc := Matrix.of fun i j ↦ if i = j then 0 else 1
+        vMin := fun _ ↦ 1
+        vMax := fun _ ↦ 1 } := by rfl
+
 /-- Non-convexity of `polarAcTransmissionSet` on the two-bus lossless unit-voltage AC grid:
 the power injection image traces the unit circle `p_0^2 + q_0^2 = 1`, so `(0, -1)` and `(0, 1)`
 are AC-feasible while their midpoint `(0, 0)` is infeasible. -/
@@ -607,18 +844,18 @@ theorem not_convex_polarAcTransmissionSet_twoBus :
   let pq₁ : (Fin 2 → ℝ) × (Fin 2 → ℝ) := (0, fun _ ↦ -1)
   let pq₂ : (Fin 2 → ℝ) × (Fin 2 → ℝ) := (0, fun _ ↦ 1)
   have hpq₁ : pq₁ ∈ polarAcTransmissionSet twoBusLosslessGrid := by
-    refine ⟨fun _ ↦ 1, fun _ ↦ 0, fun _ ↦ ⟨le_rfl, le_rfl⟩, ?_, ?_⟩
+    refine ⟨fun _ ↦ 1, fun _ ↦ 0, fun _ ↦ ⟨le_rfl, le_rfl⟩, fun b ↦ Fin.elim0 b, ?_, ?_⟩
     · ext i; fin_cases i <;> simp [pq₁, twoBusLosslessGrid]
     · ext i; fin_cases i <;> simp [pq₁, twoBusLosslessGrid]
   have hpq₂ : pq₂ ∈ polarAcTransmissionSet twoBusLosslessGrid := by
     refine ⟨fun _ ↦ 1, fun i ↦ if i = 0 then Real.pi else 0,
-      fun _ ↦ ⟨le_rfl, le_rfl⟩, ?_, ?_⟩
+      fun _ ↦ ⟨le_rfl, le_rfl⟩, fun b ↦ Fin.elim0 b, ?_, ?_⟩
     · ext i; fin_cases i <;> simp [pq₂, twoBusLosslessGrid, Real.sin_pi]
     · ext i; fin_cases i <;> simp [pq₂, twoBusLosslessGrid, Real.cos_pi]
   have hmid := hconv hpq₁ hpq₂ (by norm_num : (0 : ℝ) ≤ 1 / 2)
     (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (1 / 2 : ℝ) + 1 / 2 = 1)
   rw [mem_polarAcTransmissionSet_iff] at hmid
-  obtain ⟨v, θ, hv, hp, hq⟩ := hmid
+  obtain ⟨v, θ, hv, _, hp, hq⟩ := hmid
   have hv0 : v 0 = 1 := le_antisymm (hv 0).2 (hv 0).1
   have hv1 : v 1 = 1 := le_antisymm (hv 1).2 (hv 1).1
   have hp0 := congrFun hp 0
@@ -676,11 +913,11 @@ def zoneOfGen (prob : TscOpfProblem n m z ρ) (j : Fin m) : Fin z :=
 
 /-- Definitional unfolding of `TscOpfProblem.zoneOfGen`. -/
 theorem zoneOfGen_def (prob : TscOpfProblem n m z ρ) (j : Fin m) :
-    prob.zoneOfGen j = prob.zoneOfBus (prob.busOf j) := rfl
+    prob.zoneOfGen j = prob.zoneOfBus (prob.busOf j)  := by rfl
 
 @[simp, grind =]
 theorem zoneOfGen_apply (prob : TscOpfProblem n m z ρ) (j : Fin m) :
-    prob.zoneOfGen j = prob.zoneOfBus (prob.busOf j) := rfl
+    prob.zoneOfGen j = prob.zoneOfBus (prob.busOf j)  := by rfl
 
 /-- Total generation dispatch cost `∑ j, C_j(g_j, r_j)`. -/
 def totalCost (prob : TscOpfProblem n m z ρ) (g r : Fin m → ℝ) : ℝ :=
@@ -688,11 +925,11 @@ def totalCost (prob : TscOpfProblem n m z ρ) (g r : Fin m → ℝ) : ℝ :=
 
 /-- Definitional unfolding of `TscOpfProblem.totalCost`. -/
 theorem totalCost_def (prob : TscOpfProblem n m z ρ) (g r : Fin m → ℝ) :
-    prob.totalCost g r = ∑ j : Fin m, (prob.units j).cost (g j) (r j) := rfl
+    prob.totalCost g r = ∑ j : Fin m, (prob.units j).cost (g j) (r j)  := by rfl
 
 @[simp, grind =]
 theorem totalCost_apply (prob : TscOpfProblem n m z ρ) (g r : Fin m → ℝ) :
-    prob.totalCost g r = ∑ j : Fin m, (prob.units j).cost (g j) (r j) := rfl
+    prob.totalCost g r = ∑ j : Fin m, (prob.units j).cost (g j) (r j)  := by rfl
 
 /-- AC-OPF feasibility predicate: nodal real/reactive power balance, generator private feasible
 sets `\mathcal{X}_j`, and transmission feasibility `(p, q) ∈ \mathcal{T}` (without the stability
@@ -711,16 +948,48 @@ theorem isAcOpfFeasible_def (prob : TscOpfProblem n m z ρ)
       (prob.pLoad - prob.genBusMat *ᵥ g + p = 0 ∧
        prob.qLoad - prob.genBusMat *ᵥ r + q = 0 ∧
        (∀ j : Fin m, (g j, r j, h j) ∈ (prob.units j).genFeasibleSet) ∧
-       (p, q) ∈ prob.transmissionSet) := rfl
+       (p, q) ∈ prob.transmissionSet)  := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isAcOpfFeasible_iff (prob : TscOpfProblem n m z ρ)
     (g r h : Fin m → ℝ) (p q : Fin n → ℝ) :
     prob.IsAcOpfFeasible g r h p q ↔
       prob.pLoad - prob.genBusMat *ᵥ g + p = 0 ∧
       prob.qLoad - prob.genBusMat *ᵥ r + q = 0 ∧
       (∀ j : Fin m, (g j, r j, h j) ∈ (prob.units j).genFeasibleSet) ∧
-      (p, q) ∈ prob.transmissionSet := Iff.rfl
+      (p, q) ∈ prob.transmissionSet := by rfl
+
+/-- AC-OPF global optimality predicate (Section II-A Eq. (1) without Eq. (1c)):
+AC-OPF feasibility together with global minimality of `prob.totalCost` over the AC-OPF feasible
+set. -/
+def IsAcOpfOptimal (prob : TscOpfProblem n m z ρ)
+    (g r h : Fin m → ℝ) (p q : Fin n → ℝ) : Prop :=
+  prob.IsAcOpfFeasible g r h p q ∧
+  ∀ g' r' h' p' q', prob.IsAcOpfFeasible g' r' h' p' q' →
+    prob.totalCost g r ≤ prob.totalCost g' r'
+
+/-- Definitional unfolding of `TscOpfProblem.IsAcOpfOptimal`. -/
+theorem isAcOpfOptimal_def (prob : TscOpfProblem n m z ρ)
+    (g r h : Fin m → ℝ) (p q : Fin n → ℝ) :
+    prob.IsAcOpfOptimal g r h p q =
+      (prob.IsAcOpfFeasible g r h p q ∧
+       ∀ g' r' h' p' q', prob.IsAcOpfFeasible g' r' h' p' q' →
+         prob.totalCost g r ≤ prob.totalCost g' r')  := by rfl
+
+@[grind =]
+theorem isAcOpfOptimal_iff (prob : TscOpfProblem n m z ρ)
+    (g r h : Fin m → ℝ) (p q : Fin n → ℝ) :
+    prob.IsAcOpfOptimal g r h p q ↔
+      prob.IsAcOpfFeasible g r h p q ∧
+      ∀ g' r' h' p' q', prob.IsAcOpfFeasible g' r' h' p' q' →
+        prob.totalCost g r ≤ prob.totalCost g' r' := by rfl
+
+/-- Every AC-OPF globally optimal dispatch is AC-OPF feasible. -/
+theorem IsAcOpfOptimal.isAcOpfFeasible {prob : TscOpfProblem n m z ρ}
+    {g r h : Fin m → ℝ} {p q : Fin n → ℝ}
+    (hopt : prob.IsAcOpfOptimal g r h p q) :
+    prob.IsAcOpfFeasible g r h p q :=
+  hopt.1
 
 /-- TSC-OPF feasibility predicate: AC-OPF feasibility together with the surrogate stability
 inequality `f(g, d, r, l, Z h, p) ≥ c`. -/
@@ -738,16 +1007,16 @@ theorem isTscOpfFeasible_def (prob : TscOpfProblem n m z ρ)
       (prob.IsAcOpfFeasible g r h p q ∧
        ∀ rIdx : Fin ρ,
          prob.threshold rIdx ≤
-           prob.stabilityMap g prob.pLoad r prob.qLoad (prob.zoneMat *ᵥ h) p rIdx) := rfl
+           prob.stabilityMap g prob.pLoad r prob.qLoad (prob.zoneMat *ᵥ h) p rIdx)  := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isTscOpfFeasible_iff (prob : TscOpfProblem n m z ρ)
     (g r h : Fin m → ℝ) (p q : Fin n → ℝ) :
     prob.IsTscOpfFeasible g r h p q ↔
       prob.IsAcOpfFeasible g r h p q ∧
       ∀ rIdx : Fin ρ,
         prob.threshold rIdx ≤
-          prob.stabilityMap g prob.pLoad r prob.qLoad (prob.zoneMat *ᵥ h) p rIdx := Iff.rfl
+          prob.stabilityMap g prob.pLoad r prob.qLoad (prob.zoneMat *ᵥ h) p rIdx := by rfl
 
 /-- Reserve-free TSC-OPF feasibility predicate (used when reserve is omitted as an input to `f`
 and the non-smooth reserve equality constraint is removed). -/
@@ -771,9 +1040,9 @@ theorem isReserveFreeTscOpfFeasible_def (prob : TscOpfProblem n m z ρ)
        (p, q) ∈ prob.transmissionSet ∧
        ∀ rIdx : Fin ρ,
          prob.threshold rIdx ≤
-           prob.stabilityMap g prob.pLoad r prob.qLoad (prob.zoneMat *ᵥ h) p rIdx) := rfl
+           prob.stabilityMap g prob.pLoad r prob.qLoad (prob.zoneMat *ᵥ h) p rIdx)  := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isReserveFreeTscOpfFeasible_iff (prob : TscOpfProblem n m z ρ)
     (g r h : Fin m → ℝ) (p q : Fin n → ℝ) :
     prob.IsReserveFreeTscOpfFeasible g r h p q ↔
@@ -783,7 +1052,7 @@ theorem isReserveFreeTscOpfFeasible_iff (prob : TscOpfProblem n m z ρ)
       (p, q) ∈ prob.transmissionSet ∧
       ∀ rIdx : Fin ρ,
         prob.threshold rIdx ≤
-          prob.stabilityMap g prob.pLoad r prob.qLoad (prob.zoneMat *ᵥ h) p rIdx := Iff.rfl
+          prob.stabilityMap g prob.pLoad r prob.qLoad (prob.zoneMat *ᵥ h) p rIdx := by rfl
 
 /-- Every exact TSC-OPF feasible dispatch is also reserve-free TSC-OPF feasible. -/
 theorem IsTscOpfFeasible.isReserveFreeTscOpfFeasible {prob : TscOpfProblem n m z ρ}
@@ -802,19 +1071,20 @@ def withThreshold (prob : TscOpfProblem n m z ρ) (c' : Fin ρ → ℝ) :
 
 /-- Definitional unfolding of `TscOpfProblem.withThreshold`. -/
 theorem withThreshold_def (prob : TscOpfProblem n m z ρ) (c' : Fin ρ → ℝ) :
-    prob.withThreshold c' = { prob with threshold := c' } := rfl
+    prob.withThreshold c' = { prob with threshold := c' } := by
+  exact Eq.refl { prob with threshold := c' }
 
 @[simp, grind =]
 theorem withThreshold_threshold (prob : TscOpfProblem n m z ρ) (c' : Fin ρ → ℝ) :
-    (prob.withThreshold c').threshold = c' := rfl
+    (prob.withThreshold c').threshold = c'  := by rfl
 
 @[simp, grind =]
 theorem withThreshold_totalCost (prob : TscOpfProblem n m z ρ) (c' : Fin ρ → ℝ) :
-    (prob.withThreshold c').totalCost = prob.totalCost := rfl
+    (prob.withThreshold c').totalCost = prob.totalCost  := by rfl
 
 @[simp, grind =]
 theorem withThreshold_isAcOpfFeasible (prob : TscOpfProblem n m z ρ) (c' : Fin ρ → ℝ) :
-    (prob.withThreshold c').IsAcOpfFeasible = prob.IsAcOpfFeasible := rfl
+    (prob.withThreshold c').IsAcOpfFeasible = prob.IsAcOpfFeasible  := by rfl
 
 /-- Primal variable space `(g, r, h, p, q)` for AC-OPF and TSC-OPF. -/
 abbrev OpfDispatch (n m : ℕ) : Type :=
@@ -826,12 +1096,12 @@ def dispatchCost (prob : TscOpfProblem n m z ρ) (x : OpfDispatch n m) : ℝ :=
 
 /-- Definitional unfolding of `TscOpfProblem.dispatchCost`. -/
 theorem dispatchCost_def (prob : TscOpfProblem n m z ρ) (x : OpfDispatch n m) :
-    prob.dispatchCost x = prob.totalCost x.1 x.2.1 := rfl
+    prob.dispatchCost x = prob.totalCost x.1 x.2.1  := by rfl
 
 @[simp, grind =]
 theorem dispatchCost_apply (prob : TscOpfProblem n m z ρ)
     (g r h : Fin m → ℝ) (p q : Fin n → ℝ) :
-    prob.dispatchCost (g, r, h, p, q) = prob.totalCost g r := rfl
+    prob.dispatchCost (g, r, h, p, q) = prob.totalCost g r  := by rfl
 
 /-- AC-OPF feasible set in `OpfDispatch n m`. -/
 def acOpfFeasibleSet (prob : TscOpfProblem n m z ρ) : Set (OpfDispatch n m) :=
@@ -840,12 +1110,12 @@ def acOpfFeasibleSet (prob : TscOpfProblem n m z ρ) : Set (OpfDispatch n m) :=
 /-- Definitional unfolding of `TscOpfProblem.acOpfFeasibleSet`. -/
 theorem acOpfFeasibleSet_def (prob : TscOpfProblem n m z ρ) :
     prob.acOpfFeasibleSet =
-      {x | prob.IsAcOpfFeasible x.1 x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2} := rfl
+      {x | prob.IsAcOpfFeasible x.1 x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2}  := by rfl
 
 @[simp, grind =]
 theorem mem_acOpfFeasibleSet_iff (prob : TscOpfProblem n m z ρ) (x : OpfDispatch n m) :
     x ∈ prob.acOpfFeasibleSet ↔
-      prob.IsAcOpfFeasible x.1 x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2 := Iff.rfl
+      prob.IsAcOpfFeasible x.1 x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2 := by rfl
 
 /-- TSC-OPF feasible set in `OpfDispatch n m`. -/
 def tscOpfFeasibleSet (prob : TscOpfProblem n m z ρ) : Set (OpfDispatch n m) :=
@@ -854,12 +1124,12 @@ def tscOpfFeasibleSet (prob : TscOpfProblem n m z ρ) : Set (OpfDispatch n m) :=
 /-- Definitional unfolding of `TscOpfProblem.tscOpfFeasibleSet`. -/
 theorem tscOpfFeasibleSet_def (prob : TscOpfProblem n m z ρ) :
     prob.tscOpfFeasibleSet =
-      {x | prob.IsTscOpfFeasible x.1 x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2} := rfl
+      {x | prob.IsTscOpfFeasible x.1 x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2}  := by rfl
 
 @[simp, grind =]
 theorem mem_tscOpfFeasibleSet_iff (prob : TscOpfProblem n m z ρ) (x : OpfDispatch n m) :
     x ∈ prob.tscOpfFeasibleSet ↔
-      prob.IsTscOpfFeasible x.1 x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2 := Iff.rfl
+      prob.IsTscOpfFeasible x.1 x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2 := by rfl
 
 end TscOpfProblem
 
@@ -868,8 +1138,8 @@ theorem tscOpfFeasibleSet_subset_acOpfFeasibleSet {n m z ρ : ℕ}
     (prob : TscOpfProblem n m z ρ) :
     prob.tscOpfFeasibleSet ⊆ prob.acOpfFeasibleSet := by
   intro x hx
-  rw [TscOpfProblem.mem_tscOpfFeasibleSet_iff, TscOpfProblem.isTscOpfFeasible_iff] at hx
-  rw [TscOpfProblem.mem_acOpfFeasibleSet_iff]
+  rw [TscOpfProblem.mem_tscOpfFeasibleSet_iff prob, TscOpfProblem.isTscOpfFeasible_iff prob] at hx
+  rw [TscOpfProblem.mem_acOpfFeasibleSet_iff prob]
   exact hx.1
 
 /-- Increasing the stability threshold `c₁ ≤ c₂` shrinks the TSC-OPF feasible set. -/
@@ -890,7 +1160,7 @@ theorem sInf_acOpfCost_le_tscOpfCost {n m z ρ : ℕ} (prob : TscOpfProblem n m 
     (hbdd : BddBelow (prob.dispatchCost '' prob.acOpfFeasibleSet)) :
     sInf (prob.dispatchCost '' prob.acOpfFeasibleSet) ≤
       sInf (prob.dispatchCost '' prob.tscOpfFeasibleSet) :=
-  Optimization.csInf_le_csInf_of_relaxation
+  PaperLib.Optimization.csInf_le_csInf_of_relaxation
     (tscOpfFeasibleSet_subset_acOpfFeasibleSet prob) hne hbdd
 
 /-- Increasing the stability threshold `c₁ ≤ c₂` increases (monotonically) the infimal dispatch
@@ -901,7 +1171,7 @@ theorem sInf_tscOpfCost_mono_threshold {n m z ρ : ℕ} (prob : TscOpfProblem n 
     (hbdd : BddBelow (prob.dispatchCost '' (prob.withThreshold c₁).tscOpfFeasibleSet)) :
     sInf (prob.dispatchCost '' (prob.withThreshold c₁).tscOpfFeasibleSet) ≤
       sInf (prob.dispatchCost '' (prob.withThreshold c₂).tscOpfFeasibleSet) :=
-  Optimization.csInf_le_csInf_of_relaxation
+  PaperLib.Optimization.csInf_le_csInf_of_relaxation
     (tscOpfFeasibleSet_antitone_threshold prob hc) hne hbdd
 
 /-- Infeasibility of TSC-OPF is upward-closed in the stability threshold `c`. -/
@@ -931,14 +1201,14 @@ def generatorProfit (unit : GeneratorUnit) (prices : GeneratorPrices)
 theorem generatorProfit_def (unit : GeneratorUnit) (prices : GeneratorPrices) :
     generatorProfit unit prices = fun x : ℝ × ℝ × ℝ ↦
       prices.realPrice * x.1 + prices.reactivePrice * x.2.1 +
-        prices.reservePrice * x.2.2 - unit.cost x.1 x.2.1 := rfl
+        prices.reservePrice * x.2.2 - unit.cost x.1 x.2.1  := by rfl
 
 @[simp, grind =]
 theorem generatorProfit_apply (unit : GeneratorUnit) (prices : GeneratorPrices)
     (x : ℝ × ℝ × ℝ) :
     generatorProfit unit prices x =
       prices.realPrice * x.1 + prices.reactivePrice * x.2.1 +
-        prices.reservePrice * x.2.2 - unit.cost x.1 x.2.1 := rfl
+        prices.reservePrice * x.2.2 - unit.cost x.1 x.2.1  := by rfl
 
 /-- Global optimality of `(g_j, r_j, h_j)` for generator `j`'s exact non-convex profit
 maximization problem over `\mathcal{X}_j`. -/
@@ -951,14 +1221,14 @@ theorem isProfitMaxOptimal_def (unit : GeneratorUnit) (prices : GeneratorPrices)
     (x : ℝ × ℝ × ℝ) :
     IsProfitMaxOptimal unit prices x =
       (x ∈ unit.genFeasibleSet ∧
-       IsMaxOn (generatorProfit unit prices) unit.genFeasibleSet x) := rfl
+       IsMaxOn (generatorProfit unit prices) unit.genFeasibleSet x)  := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isProfitMaxOptimal_iff (unit : GeneratorUnit) (prices : GeneratorPrices)
     (x : ℝ × ℝ × ℝ) :
     IsProfitMaxOptimal unit prices x ↔
       x ∈ unit.genFeasibleSet ∧
-      IsMaxOn (generatorProfit unit prices) unit.genFeasibleSet x := Iff.rfl
+      IsMaxOn (generatorProfit unit prices) unit.genFeasibleSet x := by rfl
 
 /-- Global optimality of `(g_j, r_j, h_j)` for the convex-relaxed generator profit maximization
 problem over `unit.genRelaxedSet`. -/
@@ -971,14 +1241,14 @@ theorem isRelaxedProfitMaxOptimal_def (unit : GeneratorUnit) (prices : Generator
     (x : ℝ × ℝ × ℝ) :
     IsRelaxedProfitMaxOptimal unit prices x =
       (x ∈ unit.genRelaxedSet ∧
-       IsMaxOn (generatorProfit unit prices) unit.genRelaxedSet x) := rfl
+       IsMaxOn (generatorProfit unit prices) unit.genRelaxedSet x)  := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isRelaxedProfitMaxOptimal_iff (unit : GeneratorUnit) (prices : GeneratorPrices)
     (x : ℝ × ℝ × ℝ) :
     IsRelaxedProfitMaxOptimal unit prices x ↔
       x ∈ unit.genRelaxedSet ∧
-      IsMaxOn (generatorProfit unit prices) unit.genRelaxedSet x := Iff.rfl
+      IsMaxOn (generatorProfit unit prices) unit.genRelaxedSet x := by rfl
 
 /-- Exactness of the convex relaxation for generator profit maximization: any point optimal for
 the relaxed problem that is feasible for the exact non-convex set `\mathcal{X}_j` is globally
@@ -1003,16 +1273,16 @@ theorem isReserveFreeProfitMaxOptimal_def (unit : GeneratorUnit) (prices : Gener
     (x : ℝ × ℝ × ℝ) :
     IsReserveFreeProfitMaxOptimal unit prices x =
       (x ∈ unit.genReserveFreeSet ∧
-       IsMaxOn (generatorProfit unit prices) unit.genReserveFreeSet x) := rfl
+       IsMaxOn (generatorProfit unit prices) unit.genReserveFreeSet x)  := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isReserveFreeProfitMaxOptimal_iff (unit : GeneratorUnit) (prices : GeneratorPrices)
     (x : ℝ × ℝ × ℝ) :
     IsReserveFreeProfitMaxOptimal unit prices x ↔
       x ∈ unit.genReserveFreeSet ∧
-      IsMaxOn (generatorProfit unit prices) unit.genReserveFreeSet x := Iff.rfl
+      IsMaxOn (generatorProfit unit prices) unit.genReserveFreeSet x := by rfl
 
-/-- Proportional two-stage load scaling (Stage 1 of Section V-C1): scales base real and reactive
+/-- Proportional two-stage load scaling (Stage 1 of Section V-D1): scales base real and reactive
 loads `(dBase, lBase)` by `totalRealLoad / (∑ i, dBase i)`. -/
 noncomputable def scaleLoad {n : ℕ} (dBase lBase : Fin n → ℝ) (totalRealLoad : ℝ) :
     (Fin n → ℝ) × (Fin n → ℝ) :=
@@ -1023,17 +1293,17 @@ noncomputable def scaleLoad {n : ℕ} (dBase lBase : Fin n → ℝ) (totalRealLo
 theorem scaleLoad_def {n : ℕ} (dBase lBase : Fin n → ℝ) (totalRealLoad : ℝ) :
     scaleLoad dBase lBase totalRealLoad =
       (fun i ↦ (totalRealLoad / ∑ j : Fin n, dBase j) * dBase i,
-       fun i ↦ (totalRealLoad / ∑ j : Fin n, dBase j) * lBase i) := rfl
+       fun i ↦ (totalRealLoad / ∑ j : Fin n, dBase j) * lBase i)  := by rfl
 
 @[simp, grind =]
 theorem scaleLoad_fst {n : ℕ} (dBase lBase : Fin n → ℝ) (totalRealLoad : ℝ) (i : Fin n) :
     (scaleLoad dBase lBase totalRealLoad).1 i =
-      (totalRealLoad / ∑ j : Fin n, dBase j) * dBase i := rfl
+      (totalRealLoad / ∑ j : Fin n, dBase j) * dBase i  := by rfl
 
 @[simp, grind =]
 theorem scaleLoad_snd {n : ℕ} (dBase lBase : Fin n → ℝ) (totalRealLoad : ℝ) (i : Fin n) :
     (scaleLoad dBase lBase totalRealLoad).2 i =
-      (totalRealLoad / ∑ j : Fin n, dBase j) * lBase i := rfl
+      (totalRealLoad / ∑ j : Fin n, dBase j) * lBase i  := by rfl
 
 /-- Total real-power load after Stage-1 scaling equals `totalRealLoad` whenever the base real-power
 sum is nonzero. -/

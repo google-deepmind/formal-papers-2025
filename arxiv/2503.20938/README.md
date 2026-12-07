@@ -1,5 +1,7 @@
 # `arxiv-2503.20938`: *ConicCurv: A curvature estimation algorithm for planar polygons*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of R. Díaz Fuentes, J. Estrada Sarlabous, and V. Hernández Mederos, *ConicCurv: A curvature estimation algorithm for planar polygons* (`arXiv:2503.20938v1`, submitted 2025-03-26).
 
 ## Source & Attribution

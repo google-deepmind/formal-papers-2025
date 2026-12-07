@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pau Colomer, Christian Deppe, Holger Boche,
    Andreas Winter, "Quantum Hypothesis Testing Lemma for Deterministic Identification over
-   Quantum Channels", arXiv:2504.20991 (v1), https://arxiv.org/abs/2504.20991v1. Original paper
+   Quantum Channels", arXiv:2504.20991 (v2), https://arxiv.org/abs/2504.20991v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2504_20991.SimultaneousAndRestricted
 # Section V: Pure-State CQ-Channel DI Capacity and Concrete Qubit Non-Vacuity Witnesses
 
 This module formalizes Section V, Theorem V.1 of
-Colomer, Deppe, Boche, and Winter (`arXiv:2504.20991v1`), proving that for any pure-state
+Colomer, Deppe, Boche, and Winter (`arXiv:2504.20991v2`), proving that for any pure-state
 classical-quantum channel $W : X \to \mathcal{S}_0(B)$ (where every output
 $W_x = |\psi_x\rangle\langle\psi_x|$ is a pure state satisfying $W_x^2 = W_x$), the slightly
 superlinear deterministic identification capacity is given exactly by
@@ -55,7 +55,7 @@ $\dot{C}_{\mathrm{DI}}(W_{\mathrm{arc}}) = 1 / 2 > 0$.
 
 The mathematical content formalized in this file is due to Pau Colomer, Christian Deppe,
 Holger Boche, and Andreas Winter, *"Quantum Hypothesis Testing Lemma for Deterministic
-Identification over Quantum Channels"*, `arXiv:2504.20991v1` (2025), licensed under CC BY 4.0.
+Identification over Quantum Channels"*, `arXiv:2504.20991v2` (2025), licensed under CC BY 4.0.
 -/
 
 @[expose] public section

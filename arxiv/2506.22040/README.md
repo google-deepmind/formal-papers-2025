@@ -1,11 +1,13 @@
 # Khinchin Inequalities for Uniforms on Spheres with a Deficit
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Khinchin inequalities for uniforms on spheres with a deficit*
 - **Author(s)**: Jacek Jakimiuk, Colin Tang, Tomasz Tkocz
 - **Copyright**: Copyright © 2026 Jacek Jakimiuk, Colin Tang, Tomasz Tkocz (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.22040 (`arXiv:2506.22040`); DOI: https://doi.org/10.1007/s00209-026-04016-5; *Mathematische Zeitschrift* (2026). *(Version note: the staged source bundle `NOTICE` identifies `arXiv:2506.22040` and DOI `10.1007/s00209-026-04016-5` for the compiled LaTeX source `khinchin-spheres-stab.tex` without an explicit arXiv `vN` version suffix and without an accompanying `arxiv_metadata.json` file.)*
+- **Source**: https://arxiv.org/abs/2506.22040 (`arXiv:2506.22040v4`); DOI: https://doi.org/10.1007/s00209-026-04016-5; *Mathematische Zeitschrift* (2026). *(Version note: the staged source bundle `NOTICE` identifies `arXiv:2506.22040` and DOI `10.1007/s00209-026-04016-5` for the compiled LaTeX source `khinchin-spheres-stab.tex` without an explicit arXiv `vN` version suffix and without an accompanying `arxiv_metadata.json` file.)*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source paper. No endorsement by or affiliation with the original authors or copyright holders is implied. The Lean 4 formalization files are distributed under the Apache 2.0 license (see repository `LICENSE`).

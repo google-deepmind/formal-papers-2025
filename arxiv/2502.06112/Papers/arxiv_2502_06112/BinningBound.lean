@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Loncaric, Niels Jeppesen, Ben
-   Zinberg, "Pcodec: Better Compression for Numerical Sequences", arXiv:2502.06112 (v1),
-   https://arxiv.org/abs/2502.06112v1. Original paper copyright (c) 2025 the author(s), licensed
+   Zinberg, "Pcodec: Better Compression for Numerical Sequences", arXiv:2502.06112 (v2),
+   https://arxiv.org/abs/2502.06112v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,26 +26,25 @@ import Mathlib.Tactic.Ring
 # Pcodec Binning Bit-Cost Convergence Bounds and Combined `IntMult` Bit Cost
 
 Formalization of Pcodec's main theoretical compression bounds (Section 3.1 and Appendix A of
-`arXiv:2502.06112v1`) together with the Appendix A erratum counterexample, the Appendix B
-`\cite{gcd_probability}` asymptotic identity, and the combined `IntMult` relative bit-cost formula
+`arXiv:2502.06112v2`) together with the Appendix A discrepancy counterexample, the Appendix B
+GCD probability asymptotic identity, and the combined `IntMult` relative bit-cost formula
 (Section 2.1.1 and Appendix B):
 
-1. **Constructive Monotonic Binning & Appendix A Erratum**
+1. **Constructive Monotonic Binning & Appendix A Discrepancy**
    (`binning_construction_paired`, `binning_construction_weight_le`,
    `lemma_binning_construction_erratum_counterexample`):
-   Repaired versions of Lemma `lemma:binning_construction` together with a compiling
-   counterexample (`T = 9`, `k = 8`, uniform distribution) showing that a partition of a
-   monotonic PMF into at most `k` bins cannot always avoid nontrivial bins of weight strictly
-   greater than `3 / (2 * (k - 1))`.
+   Repaired versions of Appendix A Lemma 1 together with a compiling counterexample (`T = 9`,
+   `k = 8`, uniform distribution) showing that a partition of a monotonic PMF into at most `k`
+   bins cannot always avoid nontrivial bins of weight strictly greater than `3 / (2 * (k - 1))`.
 2. **Monotonic PMF Redundancy Bound** (`monotonic_binning_bound`,
    `monotonic_binning_bound_of_pos`):
-   Lemma `lemma:monotonic`, proving `B.bitCostBase 2 p - pmfEntropyBase 2 p ≤
+   Appendix A Lemma 2, proving `B.bitCostBase 2 p - pmfEntropyBase 2 p ≤
    (3 * log₂(T) / (k - 1)) * (T / (T - 1))` using at most `k` bins.
 3. **Disjoint-Interval Mixture Convergence Theorem** (`mixture_binning_bound`,
    `piecewise_monotone_binning_bound`, `piecewise_monotone_binning_bound_of_le`,
    `mixture_binning_simplified_bound`, `mixture_binning_64bit_default_bound`,
    `bimodal_mixture_witness`):
-   Theorem `thm:bound` (Theorem 1), proving that any mixture of `s` disjoint monotonic integer
+   Section 3.1 / Appendix A Theorem 1, proving that any mixture of `s` disjoint monotonic integer
    distributions on `{0, ..., T - 1}` admits a binning with at most `k > 2s` bins whose expected
    binned bit cost exceeds the base-2 Shannon entropy by at most
    `(3s * log₂(T) / (k - 2s)) * (T / (T - 1))` (and hence `< 0.76` bits per latent for `T = 2^64`,
@@ -87,26 +86,36 @@ Formalization of Pcodec's main theoretical compression bounds (Section 3.1 and A
 ## Source correspondence
 
 Formalizes Section 2.1.1 (display equation for `Ĥ_{IntMult(m)} - Ĥ_Classic`), Section 3.1
-(`\label{sec:theoretical_results}`, and the 64-bit `k = 256` bound),
-Appendix A (`\label{sec:theoretical_bound}`, Theorem 1, and `\label{sec:mixtures}`), and Appendix B
-(`\label{sec:derive_int_mult_detection}` and `\cite{gcd_probability}`) of Martin Loncaric,
-Niels Jeppesen, and Ben Zinberg, *Pcodec: Better Compression for Numerical Sequences*
-(`arXiv:2502.06112v1`), under standard Lean axioms.
+("Theoretical Results", Theorem 1, and the 64-bit `k = 256` bound), Appendix A ("Derivation of
+Binning Bit Cost Bound", Lemma 1, Lemma 2, Theorem 1, and "Bound for Mixtures"), and Appendix B
+("Derivation of `IntMult` Bit Cost Approximation") of Martin Loncaric, Niels Jeppesen, and Ben
+Zinberg, *Pcodec: Better Compression for Numerical Sequences* (`arXiv:2502.06112v2`), under
+standard Lean axioms.
 
 ## Formalization Notes
 
-In Appendix A of `arXiv:2502.06112v1`, the proof claims
-that greedy binning at threshold `3 / (2 * (k - 1))` produces only nontrivial bins once heavy
-singletons `P(x) > 3 / (2 * (k - 1))` are removed. In fact, medium-mass atoms in
-`(3 / (4 * (k - 1)), 3 / (2 * (k - 1))]` can trigger singleton (trivial) bins, and no partition
-of `Fin 9` into at most `8` bins under the uniform PMF can avoid a nontrivial bin of weight at
-least `2 / 9 > 3 / (2 * (8 - 1))` (`lemma_binning_construction_erratum_counterexample`).
-Pairing consecutive medium-mass atoms (`binning_construction_paired`) or raising the greedy
-threshold to `2 / (k - 1)` (`binning_construction_weight_le`) restores the bound and preserves
-the exact constant `3` in `monotonic_binning_bound` and `mixture_binning_bound`.
+1. **Appendix A Lemma 1**: In Appendix A of `arXiv:2502.06112v2`, the proof claims that greedy
+   binning at threshold `3 / (2 * (k - 1))` produces only nontrivial bins once heavy singletons
+   `P(x) > 3 / (2 * (k - 1))` are removed. In fact, medium-mass atoms in
+   `(3 / (4 * (k - 1)), 3 / (2 * (k - 1))]` can trigger singleton (trivial) bins, and no
+   partition of `Fin 9` into at most `8` bins under the uniform PMF can avoid a nontrivial bin of
+   weight at least `2 / 9 > 3 / (2 * (8 - 1))`
+   (`lemma_binning_construction_erratum_counterexample`).
+   Pairing consecutive medium-mass atoms (`binning_construction_paired`) or raising the greedy
+   threshold to `2 / (k - 1)` (`binning_construction_weight_le`) restores the bound and preserves
+   the exact constant `3` in `monotonic_binning_bound` and `mixture_binning_bound`.
+2. **Theorem 1 Hypotheses and Simplified Bound (Section 3.1)**: Explicit non-degeneracy
+   hypotheses (`1 ≤ s`, `2 ≤ T`, `2 * s < k` implying `2 ≤ k`) exclude degenerate zero-denominator
+   cases (`T = 1` is covered for `s = 1` by `monotonic_binning_bound_of_pos`). "Mixture of `s`
+   disjoint monotonic integer distributions" is formalized via `DisjointIntervalMixture` (supports
+   partitioning `{0, ..., T - 1}` into `s` contiguous intervals, matching the bin-concatenation
+   construction in Appendix A). In `mixture_binning_simplified_bound`, replacing the informal
+   Section 3.1 approximation `T / (T - 1) ≈ 1` with the rigorous uniform bound `T / (T - 1) ≤ 2`
+   (`2 ≤ T`) yields factor `6`, while `mixture_binning_64bit_default_bound` uses the exact
+   `mixture_binning_bound` at `T = 2^64` to establish `< 0.76` bits per latent.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_06112
 
@@ -114,12 +123,11 @@ open InformationTheory PaperLib.InformationTheory
 
 /-! ### Appendix A: Constructive Monotonic Binning and Sharpness Counterexample -/
 
-/-- Repaired constructive binning for monotonic PMFs (Appendix A, Lemma
-`\label{lemma:binning_construction}`): for any `2 ≤ k` and any nondecreasing or nonincreasing
-`p : PMF (Fin T)`, there exists a contiguous interval partition `B` with `B.numBins ≤ k` such
-that every bin is either trivial (`length = 1`), has weight at most `3 / (2 * (k - 1))`, or is a
-`2`-element paired singleton whose point masses lie in `(3 / (4 * (k - 1)), 3 / (2 * (k - 1))]`.
--/
+/-- Repaired constructive binning for monotonic PMFs (Appendix A, Lemma 1): for any `2 ≤ k` and
+any nondecreasing or nonincreasing `p : PMF (Fin T)`, there exists a contiguous interval partition
+`B` with `B.numBins ≤ k` such that every bin is either trivial (`length = 1`), has weight at most
+`3 / (2 * (k - 1))`, or is a `2`-element paired singleton whose point masses lie in
+`(3 / (4 * (k - 1)), 3 / (2 * (k - 1))]`. -/
 theorem binning_construction_paired {T k : ℕ} (hk : 2 ≤ k) (p : PMF (Fin T))
     (hmono : Monotone (fun x ↦ (p x).toReal) ∨ Antitone (fun x ↦ (p x).toReal)) :
     ∃ B : IntervalPartition T, B.numBins ≤ k ∧
@@ -130,18 +138,18 @@ theorem binning_construction_paired {T k : ℕ} (hk : 2 ≤ k) (p : PMF (Fin T))
             3 / (4 * ((k : ℝ) - 1)) < (p x).toReal ∧ (p x).toReal ≤ 3 / (2 * ((k : ℝ) - 1))) :=
   exists_intervalPartition_paired hk p hmono
 
-/-- Pure-threshold variant of `binning_construction_paired` (Appendix A): every nontrivial bin has
-weight at most `2 / (k - 1)`. -/
+/-- Pure-threshold variant of `binning_construction_paired` (Appendix A, Lemma 1): every
+nontrivial bin has weight at most `2 / (k - 1)`. -/
 theorem binning_construction_weight_le {T k : ℕ} (hk : 2 ≤ k) (p : PMF (Fin T))
     (hmono : Monotone (fun x ↦ (p x).toReal) ∨ Antitone (fun x ↦ (p x).toReal)) :
     ∃ B : IntervalPartition T, B.numBins ≤ k ∧
       ∀ i : Fin B.numBins, B.IsTrivial i ∨ B.weight p i ≤ 2 / ((k : ℝ) - 1) :=
   exists_intervalPartition_weight_le hk p hmono
 
-/-- Counterexample to the literal statement of Lemma `\label{lemma:binning_construction}` in
-Appendix A of `arXiv:2502.06112v1`: for `T = 9`, `k = 8`, and the uniform distribution on `Fin 9`
-(which is both nondecreasing and nonincreasing), every partition into at most `8` bins contains a
-nontrivial bin of weight at least `2 / 9 > 3 / (2 * (8 - 1))`. -/
+/-- Counterexample to the literal statement of Appendix A Lemma 1 in `arXiv:2502.06112v2`:
+for `T = 9`, `k = 8`, and the uniform distribution on `Fin 9` (which is both nondecreasing and
+nonincreasing), every partition into at most `8` bins contains a nontrivial bin of weight at least
+`2 / 9 > 3 / (2 * (8 - 1))`. -/
 theorem lemma_binning_construction_erratum_counterexample :
     ∃ p : PMF (Fin 9),
       Monotone (fun x ↦ (p x).toReal) ∧
@@ -153,10 +161,10 @@ theorem lemma_binning_construction_erratum_counterexample :
 
 /-! ### Appendix A: Binned Bit-Cost Convergence Bound for Monotonic PMFs -/
 
-/-- Binned bit-cost convergence bound for monotonic PMFs (Appendix A, Lemma
-`\label{lemma:monotonic}`): for `2 ≤ T`, `2 ≤ k`, and any nondecreasing or nonincreasing
-`p : PMF (Fin T)`, there exists a contiguous interval partition `B` with `B.numBins ≤ k` such
-that `B.bitCostBase 2 p - pmfEntropyBase 2 p ≤ (3 * log₂(T) / (k - 1)) * (T / (T - 1))`. -/
+/-- Binned bit-cost convergence bound for monotonic PMFs (Appendix A, Lemma 2): for `2 ≤ T`,
+`2 ≤ k`, and any nondecreasing or nonincreasing `p : PMF (Fin T)`, there exists a contiguous
+interval partition `B` with `B.numBins ≤ k` such that
+`B.bitCostBase 2 p - pmfEntropyBase 2 p ≤ (3 * log₂(T) / (k - 1)) * (T / (T - 1))`. -/
 theorem monotonic_binning_bound {T k : ℕ} (hT : 2 ≤ T) (hk : 2 ≤ k) (p : PMF (Fin T))
     (hmono : Monotone (fun x ↦ (p x).toReal) ∨ Antitone (fun x ↦ (p x).toReal)) :
     ∃ B : IntervalPartition T, B.numBins ≤ k ∧
@@ -175,10 +183,10 @@ theorem monotonic_binning_bound_of_pos {T k : ℕ} (hT : 1 ≤ T) (hk : 2 ≤ k)
 
 /-! ### Section 3.1 & Appendix A: Main Binned Bit-Cost Convergence Bound for Mixtures -/
 
-/-- Main theoretical result of Pcodec (Section 3.1 Theorem `\label{thm:bound}` and Appendix A
-Theorem 1): if `p : PMF (Fin T)` (`2 ≤ T`) is a mixture of `s` (`1 ≤ s`) disjoint integer
-distributions each having a monotonic PMF, then for any `k > 2 * s`, there exists a contiguous
-interval partition `B` with `B.numBins ≤ k` such that
+/-- Main theoretical result of Pcodec (Section 3.1 and Appendix A, Theorem 1): if `p : PMF (Fin T)`
+(`2 ≤ T`) is a mixture of `s` (`1 ≤ s`) disjoint integer distributions each having a monotonic PMF,
+then for any `k > 2 * s`, there exists a contiguous interval partition `B` with `B.numBins ≤ k`
+such that
 `B.bitCostBase 2 p ≤ pmfEntropyBase 2 p +
   (3 * s * log₂(T) / (k - 2 * s)) * (T / (T - 1))`. -/
 theorem mixture_binning_bound {T s k : ℕ} (hs : 1 ≤ s) (hT : 2 ≤ T) (hk : 2 * s < k)
@@ -264,7 +272,7 @@ def gcdPairCount (m N : ℕ) : ℕ :=
 /-- Definitional unfolding of `gcdPairCount`. -/
 theorem gcdPairCount_def (m N : ℕ) :
     gcdPairCount m N =
-      ((Finset.Icc 1 N ×ˢ Finset.Icc 1 N).filter fun ab ↦ Nat.gcd ab.1 ab.2 = m).card := rfl
+      ((Finset.Icc 1 N ×ˢ Finset.Icc 1 N).filter fun ab ↦ Nat.gcd ab.1 ab.2 = m).card := by rfl
 
 /-- Number of pairs `(a, b) ∈ {1, ..., N}^2` with `m ∣ a` and `m ∣ b`
 (i.e. `0 ≡ a ≡ b (mod m)`). -/
@@ -274,7 +282,7 @@ def divPairCount (m N : ℕ) : ℕ :=
 /-- Definitional unfolding of `divPairCount`. -/
 theorem divPairCount_def (m N : ℕ) :
     divPairCount m N =
-      ((Finset.Icc 1 N ×ˢ Finset.Icc 1 N).filter fun ab ↦ m ∣ ab.1 ∧ m ∣ ab.2).card := rfl
+      ((Finset.Icc 1 N ×ˢ Finset.Icc 1 N).filter fun ab ↦ m ∣ ab.1 ∧ m ∣ ab.2).card := by rfl
 
 /-- Exact count of pairs `(a, b) ∈ {1, ..., N}^2` divisible by `m` (`1 ≤ m`): `(N / m) ^ 2`. -/
 theorem divPairCount_eq {m : ℕ} (hm : 1 ≤ m) (N : ℕ) :
@@ -561,7 +569,7 @@ theorem tendsto_divPairCount_div_sq {m : ℕ} (hm : 1 ≤ m) :
   rw [divPairCount_eq hm N, Nat.cast_pow, div_pow]
 
 /-- Asymptotic probability `lim_{N → ∞} P(gcd(a, b) = m) = 6 / (π^2 * m^2)` for `(a, b)` drawn
-uniformly from `{1, ..., N}^2` (`1 ≤ m`) (Appendix B, `\cite{gcd_probability}`). -/
+uniformly from `{1, ..., N}^2` (`1 ≤ m`) (Appendix B). -/
 theorem tendsto_gcdPairCount_div_sq {m : ℕ} (hm : 1 ≤ m) :
     Filter.Tendsto (fun N : ℕ ↦ (gcdPairCount m N : ℝ) / (N : ℝ) ^ 2) Filter.atTop
       (nhds (6 / (Real.pi ^ 2 * (m : ℝ) ^ 2))) := by
@@ -584,7 +592,7 @@ theorem tendsto_gcdPairCount_div_sq {m : ℕ} (hm : 1 ≤ m) :
   rw [gcdPairCount_eq_one hm N]
   field_simp [hNm_pos.ne']
 
-/-- Appendix B `\cite{gcd_probability}` identity: for uniform `(a, b) ∈ {1, ..., N}^2` and
+/-- Appendix B GCD probability identity: for uniform `(a, b) ∈ {1, ..., N}^2` and
 `1 ≤ m`, `ζ(2) * P(gcd(a, b) = m)` converges to `1 / m^2 = lim_{N → ∞} P(0 ≡ a ≡ b mod m)`. -/
 theorem tendsto_zeta_mul_gcdPairCount_div_sq {m : ℕ} (hm : 1 ≤ m) :
     Filter.Tendsto
@@ -608,7 +616,7 @@ noncomputable def intMultTargetCollisionProb (c_m c : ℕ) : ℝ :=
 
 /-- Definitional unfolding of `intMultTargetCollisionProb`. -/
 theorem intMultTargetCollisionProb_def (c_m c : ℕ) :
-    intMultTargetCollisionProb c_m c = min ((riemannZeta 2).re * (c_m : ℝ) / (c : ℝ)) 1 := rfl
+    intMultTargetCollisionProb c_m c = min ((riemannZeta 2).re * (c_m : ℝ) / (c : ℝ)) 1 := by rfl
 
 /-- Explicit evaluation `intMultTargetCollisionProb c_m c = min (π^2 / 6 * c_m / c, 1)` via Euler's
 identity `ζ(2) = π^2 / 6`. -/
@@ -647,7 +655,7 @@ theorem intMultRelativeBitCost_def (nInfreq m : ℕ) (hm : 2 ≤ m) (p : ℝ)
     (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     intMultRelativeBitCost nInfreq m hm p hp0 hp1 =
       intMultQuotBitCostDiff nInfreq m +
-        pmfEntropyBase 2 (repairedResidualPMF m hm p hp0 hp1) := rfl
+        pmfEntropyBase 2 (repairedResidualPMF m hm p hp0 hp1) := by rfl
 
 /-- Closed-form expression for `intMultRelativeBitCost` in base-2 logarithms:
 `-nInfreq * log₂(m) - p * log₂(p) - (1 - p) * log₂((1 - p) / (m - 1))`. -/

@@ -1,10 +1,12 @@
 # Supermartingales for One-Sided Tests: Sufficient Monotone Likelihood Ratios are Sufficient
 
-Lean 4 formalization of Peter D. Grünwald and Wouter M. Koolen, *Supermartingales for One-Sided Tests: Sufficient Monotone Likelihood Ratios are Sufficient* (`arXiv:2502.04208v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Peter D. Grünwald and Wouter M. Koolen, *Supermartingales for One-Sided Tests: Sufficient Monotone Likelihood Ratios are Sufficient* (`arXiv:2502.04208v2`).
 
 ## Formalization Notes
 
-The notes below record two mathematical discrepancies and two minor boundary/domain conventions identified in the compiled LaTeX source `arxivsubmission.tex` (`arXiv:2502.04208v1`, Peter D. Grünwald and Wouter M. Koolen, *Supermartingales for One-Sided Tests: Sufficient Monotone Likelihood Ratios are Sufficient*), together with compiling formal counterexamples and amended statements.
+The notes below record two mathematical discrepancies and two minor boundary/domain conventions identified in the compiled LaTeX source `arxivsubmission.tex` (`arXiv:2502.04208v2`, Peter D. Grünwald and Wouter M. Koolen, *Supermartingales for One-Sided Tests: Sufficient Monotone Likelihood Ratios are Sufficient*), together with compiling formal counterexamples and amended statements.
 
 ### 1. Stopping-Time GROW Property for Composite One-Sided Alternatives (Section 3, lines 355–358)
 
@@ -53,14 +55,14 @@ In Appendix C (*No Free For All*, lines 639–650), when the scale-invariant $t$
 - **Title**: *Supermartingales for One-Sided Tests: Sufficient Monotone Likelihood Ratios are Sufficient*
 - **Author(s)**: Peter D. Grünwald, Wouter M. Koolen
 - **Copyright**: Copyright © 2025 Peter D. Grünwald, Wouter M. Koolen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.04208 (`arXiv:2502.04208v1`); arXiv math.ST (2025)
+- **Source**: https://arxiv.org/abs/2502.04208 (`arXiv:2502.04208v2`); arXiv math.ST (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Verification
 
-All definitions, propositions, lemmas, theorems, examples, and counterexamples in `arxivsubmission.tex` (`arXiv:2502.04208v1`) are formalized and verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms.
+All definitions, propositions, lemmas, theorems, examples, and counterexamples in `arxivsubmission.tex` (`arXiv:2502.04208v2`) are formalized and verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms.
 
 Two statement discrepancies and two boundary/domain conventions identified in the source preprint are documented in `## Formalization Notes`, together with compiling formal counterexamples and amended statements:
 
@@ -91,7 +93,7 @@ Two statement discrepancies and two boundary/domain conventions identified in th
 
 ## Paper-to-Lean Correspondence
 
-| Paper Item (`arXiv:2502.04208v1`) | Lean Declaration(s) (`Papers.arxiv_2502_04208`) |
+| Paper Item (`arXiv:2502.04208v2`) | Lean Declaration(s) (`Papers.arxiv_2502_04208`) |
 |:--- |:--- |
 | Section 1, Eq. (1)–(2): Past-conditional e-variables and simple-null test martingale | `IsFiltrationLikelihoodRatio`, `isTestMartingale_of_filtrationLikelihoodRatio` |
 | Section 1, Definition 1: Monotone Likelihood Ratio Property | `HasMLRProperty`, `HasMLRStatistic`, `statLR` |

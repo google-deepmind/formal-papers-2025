@@ -1,20 +1,22 @@
-# Utility Maximization with Transient Price Impact (`arXiv:2511.12093v1`)
+# Utility Maximization with Transient Price Impact (`arXiv:2511.12093v2`)
 
-Lean 4 formalization of Lóránt Nagy and Miklós Rásonyi, *"On the utility problem in a market where price impact is transient"* (`arXiv:2511.12093v1`), proved unconditionally under standard Lean axioms.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Lóránt Nagy and Miklós Rásonyi, *"On the utility problem in a market where price impact is transient"* (`arXiv:2511.12093v2`), proved unconditionally under standard Lean axioms.
 
 ## Source & Attribution
 
 - **Title**: *On the utility problem in a market where price impact is transient*
 - **Author(s)**: Lóránt Nagy, Miklós Rásonyi
 - **Copyright**: Copyright © 2026 Lóránt Nagy, Miklós Rásonyi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.12093 (`arXiv:2511.12093v1`); arXiv q-fin.PM (2026)
+- **Source**: https://arxiv.org/abs/2511.12093 (`arXiv:2511.12093v2`); arXiv q-fin.PM (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This formalization covers all definitions, assumptions, lemmas, propositions, examples, and the main existence theorem of `arXiv:2511.12093v1` (`impfin.tex`) under standard Lean axioms:
+This formalization covers all definitions, assumptions, lemmas, propositions, examples, and the main existence theorem of `arXiv:2511.12093v2` (`impfin.tex`) under standard Lean axioms:
 
 - **Discrete-Time Transient Impact Model (Section 2)**: Filtered probability space $(\Omega, \mathcal{F}, (\mathcal{F}_t)_{t=0}^T, P)$ with $T \ge 2$ and $P$-trivial initial $\sigma$-algebra $\mathcal{F}_0$; predictable strategies $\mathcal{A}$ and liquidating strategies $\mathcal{A}_0$; exponential resilience decay $\rho_{j,t}$, recursive half-spread $\zeta_t^X$, cash account $\xi_t^X$, explicit double-sum representation, utility integrability assumptions, and uniform market depth lower bound $\delta_t \ge \delta > 0$.
 - **Single-Step Dynamic Programming Machinery (Sections 3–4)**: Step innovation $\kappa_{d+1}$ and quadratic upper bound $\lambda_t(\omega, h)$; Carathéodory continuous conditional expectation version $L(\omega, x, j, h)$; $-\infty$ wealth limit via reverse Fatou's lemma; action-truncation bound; pointwise continuous essential supremum version $G(\omega, x, j)$; substitution stability for $\mathcal{H}$-measurable state inputs; measurable optimal action selection $H^*$ via cell discretization and Kabanov–Stricker random subsequences; action-independent upper envelope $\bar{G}(\omega, x)$; and local cube lower bounds.

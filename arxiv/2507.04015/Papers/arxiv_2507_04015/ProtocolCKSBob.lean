@@ -14,13 +14,13 @@ module
 public import Papers.arxiv_2507_04015.ProtocolCKSAlice
 
 /-!
-# Protocol 3: Cheating Bob Security Analysis and Lemma 1.4 (Section 1.3 & Appendix B)
+# Protocol 3: Cheating Bob Security Analysis and Lemma 1.5 (Section 1.3 & Appendix B)
 
-Proves Lemma B.2 (`main.tex:780-787`) and Lemma 1.4 (`main.tex:441-443`) from Andersson, Bansal,
+Proves Lemma B.2 (`main.tex:780-787`) and Lemma 1.5 (`main.tex:441-443`) from Andersson, Bansal,
 Peat, Sikora, and Wu, *"Quantum protocols for Rabin oblivious transfer"* (`arXiv:2507.04015`):
 
 * `protocolReductionFromCKS_bobCheatingProb` (Lemma B.2): `P_B^* = 3/4`.
-* `protocolReductionFromCKS_security` (Lemma 1.4): `P_A^* = cos²(π/8)`, `P_B^* = 3/4`,
+* `protocolReductionFromCKS_security` (Lemma 1.5): `P_A^* = cos²(π/8)`, `P_B^* = 3/4`,
   `γ_A = (2 + √2)/3` (`1.138 < γ_A < 1.139`), `γ_B = 3/2`, and `γ = 3/2`.
 -/
 
@@ -795,7 +795,7 @@ theorem protocolReductionFromCKS_bobCheatingProb :
       norm_num
     exact hS ▸ rotBobSuccessProb_le_cheatingProb protocolReductionFromCKS S
 
-/-- Lemma 1.4 (`lemma:ROTWithCKS`, `main.tex:441-443`): complete security summary for Protocol 3:
+/-- Lemma 1.5 (`lemma:ROTWithCKS`, `main.tex:441-443`): complete security summary for Protocol 3:
 `P_A^* = cos²(π/8) = (2 + √2)/4`, `P_B^* = 3/4`, `γ_A = (2 + √2)/3 ∈ (1.138, 1.139)`,
 `γ_B = 3/2`, and `γ = 3/2`. -/
 theorem protocolReductionFromCKS_security :

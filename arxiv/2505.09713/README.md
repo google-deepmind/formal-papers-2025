@@ -1,5 +1,7 @@
 # Information Spreading in Random Graphs Evolving by Norros–Reittu Model (`arXiv:2505.09713`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, Markov-chain laws, probability mass functions, and cumulative distribution results from N. M. Markovich and D. V. Osipov, *Information Spreading in Random Graphs Evolving by Norros-Reittu Model* (`main__3_.tex`). All theorems are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with four statement discrepancies in the preprint documented with formal counterexamples and adjusted formulations in `## Formalization Notes`.
 
 ## Formalization Notes
@@ -44,7 +46,7 @@ Statement discrepancies observed while formalizing N. M. Markovich and D. V. Osi
 - **Title**: *Information Spreading in Random Graphs Evolving by Norros-Reittu Model*
 - **Author(s)**: N. M. Markovich, D. V. Osipov
 - **Copyright**: Copyright © 2025 N. M. Markovich, D. V. Osipov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.09713 (`arXiv:2505.09713`); arXiv math.ST (2025)
+- **Source**: https://arxiv.org/abs/2505.09713 (`arXiv:2505.09713v1`); arXiv math.ST (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

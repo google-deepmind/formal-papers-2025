@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir Fanaskov, Vladislav Trifonov,
    Alexander Rudikov, Ekaterina Muravleva, Ivan Oseledets, "Deep Learning for Subspace
-   Regression", arXiv:2509.23249 (v1), https://arxiv.org/abs/2509.23249. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Regression", arXiv:2509.23249 (v4), https://arxiv.org/abs/2509.23249. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -30,7 +30,7 @@ import Papers.arxiv_2509_23249.LossFunctions
 This module formalizes Theorem 2 (`theorem2_subspace_embedding`, `subreg.tex:140-143`,
 `475-491`) and its Appendix C sphere-curve witness (`theorem2_nonvacuity_witness`,
 `subreg.tex:524-531`) of Fanaskov–Trifonov–Rudikov–Muravleva–Oseledets (*Deep Learning for
-Subspace Regression*, `arXiv:2509.23249v1`).
+Subspace Regression*, `arXiv:2509.23249v4`).
 
 ## Main declarations
 
@@ -47,19 +47,16 @@ Subspace Regression*, `arXiv:2509.23249v1`).
 
 ## Source correspondence
 
-* Section 2.2.2 (`subreg.tex:140-143`, Theorem 2 `\label{th:embedding_technique}`) &
-  Appendix B (`subreg.tex:475-491`): `exists_orthogonal_horizontalization`,
-  `theorem2_subspace_embedding`.
-* Appendix C (`subreg.tex:524-531`, `\label{appendix:embedding_example}`):
-  `theorem2_nonvacuity_witness`.
+* Section 2.2.2 (`subreg.tex:140-143`, Theorem 2) & Appendix B (`subreg.tex:475-491`):
+  `exists_orthogonal_horizontalization`, `theorem2_subspace_embedding`.
+* Appendix C (`subreg.tex:524-531`): `theorem2_nonvacuity_witness`.
 
 ## Formalization notes
 
 See `README.md#formalization-notes` and `GeodesicEmbedding.lean` (`frobeniusSq_proj_embedding_le`)
-for the PSD
-cross-term justification of `subreg.tex:479` (where the paper applies triangle inequality to
-the squared norm), and the minimizer-point selection `s_i` making speed reduction hold
-unconditionally across all subintervals.
+for the PSD cross-term justification of `subreg.tex:479` (where the paper applies triangle
+inequality to the squared norm), and the minimizer-point selection `s_i` making speed reduction
+hold unconditionally across all subintervals.
 -/
 
 public section

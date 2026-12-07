@@ -58,7 +58,7 @@ pressureless Euler–Poisson system and its cold-ion Maxwell–Boltzmann special
 ## Source correspondence
 
 * Formalizes Section 1 of
-  `arXiv:2506.07812v2`.
+  `arXiv:2506.07812v1`.
 
 ## Formalization Notes
 

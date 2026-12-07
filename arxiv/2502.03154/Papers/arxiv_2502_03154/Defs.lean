@@ -65,16 +65,16 @@ verified under standard Lean axioms:
 ## Source correspondence
 
 - `main.tex` (`arXiv:2502.03154v1`):
-  -  and  (lines 128–144, 363–405): `algDeg`,
+  - Theorem 1 (`thm:main1`) and Lemma 15 (`lem:lower bound 1`, lines 128–144, 363–405): `algDeg`,
     `seqTower`, `seqRelDeg`, `seqAbsDeg`, `iSup_seqTower_eq_adjoin`,
     `exists_algDeg_le_of_iSup_le`, `isAlgebraic_sub_and_natDegree_minpoly_le`,
     `finrank_seqTower_eq_seqAbsDeg`, `prod_one_add_div_mem_seqTower`.
-  -  and  (lines 150–176, 856–863, 990–1045):
+  - Theorem 2 (`thm:main2`) and Lemma 18 (`lem:lower bound 2`, lines 150–176, 856–863, 990–1045):
     `diagTower`, `diagRelDeg`, `diagAbsDeg`, `diagTower_succ`, `iSup_diagTower_eq_adjoin`,
     `diagAbsDeg_eq_prod`, `prod_one_add_sum_div_mem_diagTower`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_03154
 

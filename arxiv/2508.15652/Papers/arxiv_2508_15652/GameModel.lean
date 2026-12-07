@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ardian Selmonaj, Miroslav Strupl, Oleg
    Szehr, Alessandro Antonucci, "Understanding Action Effects through Instrumental Empowerment
-   in Multi-Agent Reinforcement Learning", arXiv:2508.15652 (v1),
+   in Multi-Agent Reinforcement Learning", arXiv:2508.15652 (v2),
    https://arxiv.org/abs/2508.15652. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,17 +12,18 @@ module
 -/
 
 public import PaperLib.InformationTheory.Entropy.SourceCoding
-public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Data.Fintype.Perm
-public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 public import Mathlib.Probability.ProbabilityMassFunction.Monad
+
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Data.Fintype.Pi
 
 /-!
 # Markov Games and Sequential Value Markov Games
 
 Formalizes the multi-agent reinforcement learning game models from Sections 3.1 and 4.1 of
-Selmonaj, Štrupl, Szehr, and Antonucci (`arXiv:2508.15652v1`):
+Selmonaj, Štrupl, Szehr, and Antonucci (`arXiv:2508.15652v2`):
 - Simultaneous-move Markov Games (`MarkovGame`), joint policies via product
   PMFs, discounted state value functions, and game categories
   (`IsCooperativeGame`, `IsCompetitiveGame`, `IsMixedMotiveGame`).
@@ -40,9 +41,11 @@ Selmonaj, Štrupl, Szehr, and Antonucci (`arXiv:2508.15652v1`):
 - `Papers.arxiv_2508_15652.SequentialValueMarkovGame.IsSVMGDecomposition`: Kernel decomposition.
 
 ## Source correspondence
-- `main.tex` `\label{ass:mg}`, `\label{def:game_categories}` (Section 3.1).
-- `main.tex` `\label{def:svmg}`,
-  `\label{ass:mg_as_svmg}` (Section 4.1).
+- `main.tex` Assumption 1 (`main.tex:203-206`), Definition 1 (`main.tex:208-216`),
+  Definition 2 (`main.tex:224-232`) (Section 3.1).
+- `main.tex` Definition 5 (`main.tex:268-273`), Definition 6 (`main.tex:279-282`),
+  Eq. (2) (`main.tex:363-370`), Assumption 3 (`main.tex:372-380`), and Assumption 4 / Eq. (3)
+  (`main.tex:383-393`) (Section 4.1).
 
 ## Formalization Notes
 - In `main.tex` Eq. (3), the product over sub-steps is written up to
@@ -103,18 +106,17 @@ theorem jointPolicy_apply [Fintype ι] (π : PolicyProfile ι S A) (s : S) (a : 
 /-- One-step state transition kernel induced by policy profile $\pi$:
 $P^\pi(s' \mid s) = \sum_{\boldsymbol{a}} \boldsymbol{\pi}(\boldsymbol{a} \mid s)
 P(s' \mid s, \boldsymbol{a})$. -/
-noncomputable def policyStateKernel [Fintype ι] (G : MarkovGame ι S A)
+@[expose] noncomputable def policyStateKernel [Fintype ι] (G : MarkovGame ι S A)
     (π : PolicyProfile ι S A) (s : S) : PMF S :=
   (jointPolicy π s).bind (G.transition s)
 
 lemma policyStateKernel_def [Fintype ι] (G : MarkovGame ι S A)
     (π : PolicyProfile ι S A) (s : S) :
-    policyStateKernel G π s = (jointPolicy π s).bind (G.transition s) := by
-  unfold policyStateKernel; rfl
+    policyStateKernel G π s = (jointPolicy π s).bind (G.transition s) := rfl
 
 /-- Distribution of the Markov Game state $S_t$ at time step $t \in \mathbb{N}$ starting from
 $S_0 = s_0$ under policy profile $\pi$. -/
-noncomputable def stateDistAt [Fintype ι] (G : MarkovGame ι S A)
+@[expose] noncomputable def stateDistAt [Fintype ι] (G : MarkovGame ι S A)
     (π : PolicyProfile ι S A) (s₀ : S) : ℕ → PMF S
   | 0 => PMF.pure s₀
   | t + 1 => (stateDistAt G π s₀ t).bind (policyStateKernel G π)
@@ -122,17 +124,15 @@ noncomputable def stateDistAt [Fintype ι] (G : MarkovGame ι S A)
 @[simp]
 theorem stateDistAt_zero [Fintype ι] (G : MarkovGame ι S A)
     (π : PolicyProfile ι S A) (s₀ : S) :
-    stateDistAt G π s₀ 0 = PMF.pure s₀ := by
-  conv_lhs => unfold stateDistAt
+    stateDistAt G π s₀ 0 = PMF.pure s₀ := rfl
 
 @[simp]
 theorem stateDistAt_succ [Fintype ι] (G : MarkovGame ι S A)
     (π : PolicyProfile ι S A) (s₀ : S) (t : ℕ) :
-    stateDistAt G π s₀ (t + 1) = (stateDistAt G π s₀ t).bind (policyStateKernel G π) := by
-  conv_lhs => unfold stateDistAt
+    stateDistAt G π s₀ (t + 1) = (stateDistAt G π s₀ t).bind (policyStateKernel G π) := rfl
 
 /-- Expected single-step reward of agent $i$ at state $s$ under policy profile $\pi$. -/
-noncomputable def expectedImmediateReward [DecidableEq ι] [Fintype ι] [Fintype S]
+@[expose] noncomputable def expectedImmediateReward [DecidableEq ι] [Fintype ι] [Fintype S]
     [∀ i, Fintype (A i)] (G : MarkovGame ι S A) (π : PolicyProfile ι S A)
     (i : ι) (s : S) : ℝ :=
   ∑ a : ∀ j, A j, ∑ s' : S,
@@ -143,11 +143,10 @@ lemma expectedImmediateReward_def [DecidableEq ι] [Fintype ι] [Fintype S]
     (i : ι) (s : S) :
     expectedImmediateReward G π i s =
       ∑ a : ∀ j, A j, ∑ s' : S,
-        (jointPolicy π s a).toReal * (G.transition s a s').toReal * G.reward i s a s' := by
-  unfold expectedImmediateReward; rfl
+        (jointPolicy π s a).toReal * (G.transition s a s').toReal * G.reward i s a s' := rfl
 
 /-- Expected reward of agent $i$ at step $t$ starting from $S_0 = s_0$. -/
-noncomputable def expectedStepReward [DecidableEq ι] [Fintype ι] [Fintype S]
+@[expose] noncomputable def expectedStepReward [DecidableEq ι] [Fintype ι] [Fintype S]
     [∀ i, Fintype (A i)] (G : MarkovGame ι S A) (π : PolicyProfile ι S A)
     (i : ι) (s₀ : S) (t : ℕ) : ℝ :=
   ∑ s : S, (stateDistAt G π s₀ t s).toReal * expectedImmediateReward G π i s
@@ -156,13 +155,12 @@ lemma expectedStepReward_def [DecidableEq ι] [Fintype ι] [Fintype S]
     [∀ i, Fintype (A i)] (G : MarkovGame ι S A) (π : PolicyProfile ι S A)
     (i : ι) (s₀ : S) (t : ℕ) :
     expectedStepReward G π i s₀ t =
-      ∑ s : S, (stateDistAt G π s₀ t s).toReal * expectedImmediateReward G π i s := by
-  unfold expectedStepReward; rfl
+      ∑ s : S, (stateDistAt G π s₀ t s).toReal * expectedImmediateReward G π i s := rfl
 
 /-- Infinite-horizon discounted state value function
 $V^i(s) = \mathbb{E}[\sum_{t=0}^\infty \gamma^t R^i(s_t, \boldsymbol{a}_t, s_{t+1}) \mid s_0 = s]$
 for agent $i$. -/
-noncomputable def valueFunction [DecidableEq ι] [Fintype ι] [Fintype S]
+@[expose] noncomputable def valueFunction [DecidableEq ι] [Fintype ι] [Fintype S]
     [∀ i, Fintype (A i)] (G : MarkovGame ι S A) (π : PolicyProfile ι S A)
     (i : ι) (s : S) : ℝ :=
   ∑' t : ℕ, G.discount ^ t * expectedStepReward G π i s t
@@ -171,8 +169,7 @@ lemma valueFunction_def [DecidableEq ι] [Fintype ι] [Fintype S]
     [∀ i, Fintype (A i)] (G : MarkovGame ι S A) (π : PolicyProfile ι S A)
     (i : ι) (s : S) :
     valueFunction G π i s =
-      ∑' t : ℕ, G.discount ^ t * expectedStepReward G π i s t := by
-  unfold valueFunction; rfl
+      ∑' t : ℕ, G.discount ^ t * expectedStepReward G π i s t := rfl
 
 private theorem sum_pmf_toReal_eq_one {X : Type*} [Fintype X] (p : PMF X) :
     ∑ x : X, (p x).toReal = 1 := by
@@ -239,31 +236,30 @@ theorem summable_valueFunction_terms [DecidableEq ι] [Fintype ι] [Fintype S]
 end MarkovGame
 
 /-- A Markov Game is *cooperative* if all agents share an identical reward function. -/
-def IsCooperativeGame {ι S : Type*} {A : ι → Type*} (G : MarkovGame ι S A) : Prop :=
+@[expose] def IsCooperativeGame {ι S : Type*} {A : ι → Type*} (G : MarkovGame ι S A) : Prop :=
   ∀ (i j : ι) (s : S) (a : ∀ k, A k) (s' : S), G.reward i s a s' = G.reward j s a s'
 
 lemma isCooperativeGame_def {ι S : Type*} {A : ι → Type*} (G : MarkovGame ι S A) :
     IsCooperativeGame G =
-      ∀ (i j : ι) (s : S) (a : ∀ k, A k) (s' : S), G.reward i s a s' = G.reward j s a s' := by
-  unfold IsCooperativeGame; rfl
+      ∀ (i j : ι) (s : S) (a : ∀ k, A k) (s' : S), G.reward i s a s' = G.reward j s a s' := rfl
 
 /-- A Markov Game is *competitive* (zero-sum) if the rewards across all agents sum to zero on
 every transition. -/
-def IsCompetitiveGame {ι S : Type*} [Fintype ι] {A : ι → Type*} (G : MarkovGame ι S A) : Prop :=
+@[expose] def IsCompetitiveGame {ι S : Type*} [Fintype ι] {A : ι → Type*} (G : MarkovGame ι S A) :
+    Prop :=
   ∀ (s : S) (a : ∀ k, A k) (s' : S), ∑ i : ι, G.reward i s a s' = 0
 
 lemma isCompetitiveGame_def {ι S : Type*} [Fintype ι] {A : ι → Type*} (G : MarkovGame ι S A) :
     IsCompetitiveGame G =
-      ∀ (s : S) (a : ∀ k, A k) (s' : S), ∑ i : ι, G.reward i s a s' = 0 := by
-  unfold IsCompetitiveGame; rfl
+      ∀ (s : S) (a : ∀ k, A k) (s' : S), ∑ i : ι, G.reward i s a s' = 0 := rfl
 
 /-- A Markov Game is *mixed-motive* if it is neither purely cooperative nor strictly zero-sum. -/
-def IsMixedMotiveGame {ι S : Type*} [Fintype ι] {A : ι → Type*} (G : MarkovGame ι S A) : Prop :=
+@[expose] def IsMixedMotiveGame {ι S : Type*} [Fintype ι] {A : ι → Type*} (G : MarkovGame ι S A) :
+    Prop :=
   ¬ IsCooperativeGame G ∧ ¬ IsCompetitiveGame G
 
 lemma isMixedMotiveGame_def {ι S : Type*} [Fintype ι] {A : ι → Type*} (G : MarkovGame ι S A) :
-    IsMixedMotiveGame G = (¬ IsCooperativeGame G ∧ ¬ IsCompetitiveGame G) := by
-  unfold IsMixedMotiveGame; rfl
+    IsMixedMotiveGame G = (¬ IsCooperativeGame G ∧ ¬ IsCompetitiveGame G) := rfl
 
 /-- In a cooperative game, all agents share identical value functions under any policy
 profile. -/
@@ -368,38 +364,35 @@ noncomputable def orderedPrefixChain (G : SequentialValueMarkovGame (Fin n) S A)
 
 /-- Full $n$-step sequential transition distribution along ordering $\sigma$:
 $P^{\sigma}(s_{t+1} \mid s_t, \boldsymbol{a}_t)$. -/
-noncomputable def orderedStepChain (G : SequentialValueMarkovGame (Fin n) S A)
+@[expose] noncomputable def orderedStepChain (G : SequentialValueMarkovGame (Fin n) S A)
     (σ : Equiv.Perm (Fin n)) (s₀ : ∀ j, S j) (a : ∀ j, A j) : PMF (∀ j, S j) :=
   orderedPrefixChain G σ s₀ a n
 
 lemma orderedStepChain_def (G : SequentialValueMarkovGame (Fin n) S A)
     (σ : Equiv.Perm (Fin n)) (s₀ : ∀ j, S j) (a : ∀ j, A j) :
-    orderedStepChain G σ s₀ a = orderedPrefixChain G σ s₀ a n := by
-  unfold orderedStepChain; rfl
+    orderedStepChain G σ s₀ a = orderedPrefixChain G σ s₀ a n := rfl
 
 /-- Marginalized transition kernel $P_{\mathcal{G}_s}(s_{t+1} \mid s_t, \boldsymbol{a}_t) =
 \mathbb{E}_{\sigma \sim \mathcal{D}}[P^\sigma(s_{t+1} \mid s_t, \boldsymbol{a}_t)]$. -/
-noncomputable def inducedKernel (G : SequentialValueMarkovGame (Fin n) S A)
+@[expose] noncomputable def inducedKernel (G : SequentialValueMarkovGame (Fin n) S A)
     (s₀ : ∀ j, S j) (a : ∀ j, A j) : PMF (∀ j, S j) :=
   G.orderDist.bind fun σ ↦ orderedStepChain G σ s₀ a
 
 lemma inducedKernel_def (G : SequentialValueMarkovGame (Fin n) S A)
     (s₀ : ∀ j, S j) (a : ∀ j, A j) :
-    inducedKernel G s₀ a = G.orderDist.bind fun σ ↦ orderedStepChain G σ s₀ a := by
-  unfold inducedKernel; rfl
+    inducedKernel G s₀ a = G.orderDist.bind fun σ ↦ orderedStepChain G σ s₀ a := rfl
 
 /-- Condition that a simultaneous-move Markov Game $\mathcal{G}_m$
 on product state space $\mathcal{S} = \prod_{i=1}^n \mathcal{S}_i$ decomposes into the SVMG
 $\mathcal{G}_s$. -/
-def IsSVMGDecomposition (G_m : MarkovGame (Fin n) (∀ j, S j) A)
+@[expose] def IsSVMGDecomposition (G_m : MarkovGame (Fin n) (∀ j, S j) A)
     (G_s : SequentialValueMarkovGame (Fin n) S A) : Prop :=
   G_m.transition = G_s.inducedKernel ∧ G_m.initState = G_s.initState
 
 lemma isSVMGDecomposition_def (G_m : MarkovGame (Fin n) (∀ j, S j) A)
     (G_s : SequentialValueMarkovGame (Fin n) S A) :
     IsSVMGDecomposition G_m G_s =
-      (G_m.transition = G_s.inducedKernel ∧ G_m.initState = G_s.initState) := by
-  unfold IsSVMGDecomposition; rfl
+      (G_m.transition = G_s.inducedKernel ∧ G_m.initState = G_s.initState) := rfl
 
 private theorem exists_ne_zero_of_ennreal_tsum_ne_zero {α : Type*} {f : α → ENNReal}
     (hf : (∑' x : α, f x) ≠ 0) : ∃ x : α, f x ≠ 0 := by

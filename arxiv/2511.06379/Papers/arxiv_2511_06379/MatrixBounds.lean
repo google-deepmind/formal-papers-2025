@@ -61,7 +61,7 @@ mean-square practical exponential stability (`thm:pes-ms`) in Weber, Strachan, a
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix Matrix.Norms.L2Operator
 
@@ -80,15 +80,15 @@ def blockMatrix {m p : Type*} [DecidableEq p] (M₁₁ : Matrix m m ℝ) (M₁�
 /-- Unapplied definitional equation for `blockMatrix`. -/
 theorem blockMatrix_def {m p : Type*} [DecidableEq p] (M₁₁ : Matrix m m ℝ) (M₁₂ : Matrix m p ℝ)
     (R : Matrix p p ℝ) (lam : p → ℝ) :
-    blockMatrix M₁₁ M₁₂ R lam = Matrix.fromBlocks M₁₁ M₁₂ M₁₂ᵀ (Matrix.diagonal lam + R) :=
-  rfl
+    blockMatrix M₁₁ M₁₂ R lam = Matrix.fromBlocks M₁₁ M₁₂ M₁₂ᵀ (Matrix.diagonal lam + R) := by
+  unfold blockMatrix; rfl
 
 /-- Entrywise evaluation of `blockMatrix`. -/
 @[simp] theorem blockMatrix_apply {m p : Type*} [DecidableEq p] (M₁₁ : Matrix m m ℝ)
     (M₁₂ : Matrix m p ℝ) (R : Matrix p p ℝ) (lam : p → ℝ) (i j : m ⊕ p) :
     blockMatrix M₁₁ M₁₂ R lam i j =
-      Matrix.fromBlocks M₁₁ M₁₂ M₁₂ᵀ (Matrix.diagonal lam + R) i j :=
-  rfl
+      Matrix.fromBlocks M₁₁ M₁₂ M₁₂ᵀ (Matrix.diagonal lam + R) i j := by
+  unfold blockMatrix; rfl
 
 /-- Symmetry of `blockMatrix M₁₁ M₁₂ R lam` when `M₁₁` and `R` are real symmetric. -/
 theorem isHermitian_blockMatrix {m p : Type*} [DecidableEq p]
@@ -111,14 +111,14 @@ noncomputable def schurComplementMatrix {m p : Type*} [Fintype m] [DecidableEq m
 /-- Definitional equation for `schurComplementMatrix`. -/
 theorem schurComplementMatrix_def {m p : Type*} [Fintype m] [DecidableEq m]
     {M₁₁ : Matrix m m ℝ} (hM₁₁ : M₁₁.PosDef) (M₁₂ : Matrix m p ℝ) :
-    schurComplementMatrix hM₁₁ M₁₂ = M₁₂ᵀ * M₁₁⁻¹ * M₁₂ :=
-  rfl
+    schurComplementMatrix hM₁₁ M₁₂ = M₁₂ᵀ * M₁₁⁻¹ * M₁₂ := by
+  unfold schurComplementMatrix; rfl
 
 /-- Entrywise evaluation of `schurComplementMatrix`. -/
 @[simp] theorem schurComplementMatrix_apply {m p : Type*} [Fintype m] [DecidableEq m]
     {M₁₁ : Matrix m m ℝ} (hM₁₁ : M₁₁.PosDef) (M₁₂ : Matrix m p ℝ) (i j : p) :
-    schurComplementMatrix hM₁₁ M₁₂ i j = (M₁₂ᵀ * M₁₁⁻¹ * M₁₂) i j :=
-  rfl
+    schurComplementMatrix hM₁₁ M₁₂ i j = (M₁₂ᵀ * M₁₁⁻¹ * M₁₂) i j := by
+  unfold schurComplementMatrix; rfl
 
 /-- Symmetry of `schurComplementMatrix hM₁₁ M₁₂`. -/
 theorem isHermitian_schurComplementMatrix {m p : Type*} [Fintype m] [DecidableEq m]
@@ -143,8 +143,8 @@ theorem stabilizingRateThreshold_def {m p : Type*} [Fintype m] [DecidableEq m]
     {R : Matrix p p ℝ} (hR : R.IsHermitian) :
     stabilizingRateThreshold hM₁₁ M₁₂ hR =
       -((hR.sub (Matrix.isHermitian_conjTranspose_mul_mul (A := M₁₁⁻¹) M₁₂
-        (by let _ := hM₁₁.isUnit.invertible; exact hM₁₁.inv.isHermitian))).minEigenvalue) :=
-  rfl
+        (by let _ := hM₁₁.isUnit.invertible; exact hM₁₁.inv.isHermitian))).minEigenvalue) := by
+  unfold stabilizingRateThreshold; rfl
 
 /-- Shifted Schur complement coupling matrix `K̃_μ := M₁₂ᵀ * (M₁₁ - μ • 1)⁻¹ * M₁₂` for
 `μ < λ_min(M₁₁)`. -/
@@ -159,8 +159,8 @@ noncomputable def shiftedSchurComplementMatrix {m p : Type*} [Fintype m] [Decida
 theorem shiftedSchurComplementMatrix_def {m p : Type*} [Fintype m] [DecidableEq m]
     [Nonempty m] {M₁₁ : Matrix m m ℝ} (hM₁₁ : M₁₁.PosDef) (M₁₂ : Matrix m p ℝ)
     {μ : ℝ} (hμ : μ < hM₁₁.isHermitian.minEigenvalue) :
-    shiftedSchurComplementMatrix hM₁₁ M₁₂ hμ = M₁₂ᵀ * (M₁₁ - μ • 1)⁻¹ * M₁₂ :=
-  rfl
+    shiftedSchurComplementMatrix hM₁₁ M₁₂ hμ = M₁₂ᵀ * (M₁₁ - μ • 1)⁻¹ * M₁₂ := by
+  unfold shiftedSchurComplementMatrix; rfl
 
 /-- Desired decay rate threshold `λ_d := μ - λ_min(R - M₁₂ᵀ * (M₁₁ - μ • 1)⁻¹ * M₁₂)` from
 Part (2) of `lemma:matrix-bounds`. -/
@@ -186,8 +186,8 @@ theorem desiredRateThreshold_def {m p : Type*} [Fintype m] [DecidableEq m] [None
         (by
           let hA := hM₁₁.isHermitian.posDef_sub_smul_one hμ
           let _ := hA.isUnit.invertible
-          exact hA.inv.isHermitian))).minEigenvalue) :=
-  rfl
+          exact hA.inv.isHermitian))).minEigenvalue) := by
+  unfold desiredRateThreshold; rfl
 
 end Definitions
 

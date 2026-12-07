@@ -53,7 +53,7 @@ lines 250–354).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2502.09290v1`, Section 3.1,
+Corresponds to `main.tex` (`arXiv:2502.09290v2`, Section 3.1,
 lines 250–354); see `README.md#formalization-notes` for details on the Section 3.1 formalization
 notes:
 - EVPL partition $\mathcal{B}^1, \dots, \mathcal{B}^I$ of $\mathcal{U}$ (lines 258, 289–290,

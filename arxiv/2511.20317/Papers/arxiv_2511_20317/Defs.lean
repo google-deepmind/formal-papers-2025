@@ -24,8 +24,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the core definitions and structural foundations of
 A. I. Perminov, *"Fast Matrix Multiplication via Ternary Meta Flip Graphs"* (`arXiv:2511.20317`),
-Section 1 (notation) and Sections 3.1–3.2 (`main.tex`,
-, ).
+Section 1 (notation) and Sections 3.1–3.2 (`main.tex:89–257`).
 
 ## Main definitions
 
@@ -179,13 +178,15 @@ def IsExact [Semiring R] [Fintype m] [Fintype n] [Fintype p] (S : Scheme R m n p
 theorem satisfiesBrent_iff [Semiring R] (S : Scheme R m n p r) :
     S.SatisfiesBrent ↔
       ∀ (i₁ : m) (i₂ : n) (j₁ : n) (j₂ : p) (k₁ : p) (k₂ : m),
-        S.tensorEntry i₁ i₂ j₁ j₂ k₁ k₂ = brentDelta R i₁ i₂ j₁ j₂ k₁ k₂ :=
-  Iff.rfl
+        S.tensorEntry i₁ i₂ j₁ j₂ k₁ k₂ = brentDelta R i₁ i₂ j₁ j₂ k₁ k₂ := by
+  rcases S with ⟨U, V, W⟩
+  rfl
 
 /-- Characterization of `IsExact` by pointwise matrix multiplication equality. -/
 theorem isExact_iff [Semiring R] [Fintype m] [Fintype n] [Fintype p] (S : Scheme R m n p r) :
-    S.IsExact ↔ ∀ (A : Matrix m n R) (B : Matrix n p R), S.eval A B = A * B :=
-  Iff.rfl
+    S.IsExact ↔ ∀ (A : Matrix m n R) (B : Matrix n p R), S.eval A B = A * B := by
+  rcases S with ⟨U, V, W⟩
+  rfl
 
 /-- Two schemes with the same trilinear tensor have the same Brent-equation validity. -/
 theorem satisfiesBrent_iff_of_tensorEntry_eq [Semiring R] {r₁ r₂ : ℕ}
@@ -333,7 +334,7 @@ theorem map_W (f : R →+* R') (S : Scheme R m n p r) (l : Fin r) :
 theorem tensorEntry_map (f : R →+* R') (S : Scheme R m n p r)
     (i₁ : m) (i₂ : n) (j₁ : n) (j₂ : p) (k₁ : p) (k₂ : m) :
     (S.map f).tensorEntry i₁ i₂ j₁ j₂ k₁ k₂ = f (S.tensorEntry i₁ i₂ j₁ j₂ k₁ k₂) := by
-  simp only [tensorEntry, map, Matrix.map_apply, map_sum, map_mul]
+  simp only [tensorEntry, map_U, map_V, map_W, Matrix.map_apply, map_sum, map_mul]
 
 /-- Any ring homomorphism preserves the Brent equations (`main.tex:73, 618`). -/
 theorem satisfiesBrent_map (f : R →+* R') {S : Scheme R m n p r} (h : S.SatisfiesBrent) :
@@ -392,6 +393,7 @@ def equivBilinearMulScheme : Scheme ℤ m n p r ≃ Matrix.BilinearMulScheme m n
 theorem eval_eq_toBilinearMulScheme_eval [Fintype m] [Fintype n] [Fintype p]
     (S : Scheme ℤ m n p r) (A : Matrix m n ℤ) (B : Matrix n p ℤ) :
     S.eval A B = S.toBilinearMulScheme.eval A B := by
+  rcases S with ⟨U, V, W⟩
   ext i k
   simp [eval_apply, evalLeft, evalRight, toBilinearMulScheme,
     Matrix.BilinearMulScheme.eval_apply, Matrix.BilinearMulScheme.evalLeft_def,
@@ -553,8 +555,9 @@ theorem isTernaryMat_iff {a b : Type*} (M : Matrix a b ℤ) :
 /-- Characterization of `Scheme.IsTernary` by componentwise matrix ternarity. -/
 theorem isTernary_iff (S : Scheme ℤ m n p r) :
     S.IsTernary ↔
-      (∀ l, IsTernaryMat (S.U l)) ∧ (∀ l, IsTernaryMat (S.V l)) ∧ (∀ l, IsTernaryMat (S.W l)) :=
-  Iff.rfl
+      (∀ l, IsTernaryMat (S.U l)) ∧ (∀ l, IsTernaryMat (S.V l)) ∧ (∀ l, IsTernaryMat (S.W l)) := by
+  rcases S with ⟨U, V, W⟩
+  rfl
 
 /-- `IsTernaryVal x` is equivalent to set membership `x ∈ ({-1, 0, 1} : Set ℤ)`. -/
 theorem isTernaryVal_iff_mem (x : ℤ) : IsTernaryVal x ↔ x ∈ ({-1, 0, 1} : Set ℤ) := by
@@ -892,14 +895,17 @@ theorem cycleLeft_cycleRight (S : Scheme R m n p r) : S.cycleRight.cycleLeft = S
 
 @[simp]
 theorem swapUV_swapUV (S : Scheme R m n p r) : S.swapUV.swapUV = S := by
+  rcases S with ⟨U, V, W⟩
   ext l i j <;> rfl
 
 @[simp]
 theorem swapVW_swapVW (S : Scheme R m n p r) : S.swapVW.swapVW = S := by
+  rcases S with ⟨U, V, W⟩
   ext l i j <;> rfl
 
 @[simp]
 theorem swapUW_swapUW (S : Scheme R m n p r) : S.swapUW.swapUW = S := by
+  rcases S with ⟨U, V, W⟩
   ext l i j <;> rfl
 
 /-- Cyclic left shift preserves the symmetric Brent equations. -/

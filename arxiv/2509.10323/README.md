@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2509.10323v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All references below are to the compiled LaTeX source
@@ -7,7 +9,7 @@ All references below are to the compiled LaTeX source
 
 ### 1. Interpolation Weights (Equation (2.13)) and Commensurate Step Remark ($\Delta t\,\Delta v = \Delta x$)
 
-- **Compiled location**: Section 2.1, Equation (2.13) (lines 385–391); Section 5.2
+- **Compiled location**: Section 2.1, Equation (2.13) (lines 385–391); Section 5.3
   (line 1594); Section 6.2 (line 1738).
 - **Note**: Equation (2.13) writes
   $\overline{\varphi}_{i_j, j}^{\varepsilon, n} = \alpha_j \varphi_{i_j, j}^{\varepsilon, n} + (1 - \alpha_j) \varphi_{i_j - 1, j}^{\varepsilon, n}$
@@ -124,7 +126,7 @@ All references below are to the compiled LaTeX source
 - **Source**: https://arxiv.org/abs/2509.10323 (`arXiv:2509.10323v1`); arXiv math.NA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Module Map
 
@@ -136,13 +138,13 @@ representation theorem, error estimate, and mathematical claim from Sections 1�
 
 | Module | Source Coverage | Key Declarations |
 |:--- |:--- |:--- |
-| `Papers/arxiv_2509_10323/Schemes.lean` | §§1, 2.1–2.2, 3, 5.2, 6 | Continuous BGK/Hopf–Cole, uniform meshes, quadrature (Equation (2.12)), interpolation (Equation (2.13) and interpolation error bound), AP & limit schemes ($\mathcal{S}^\varepsilon$, $\mathcal{S}^0$), `semiTimeStep*` identities, `benchmarkInitData`, `IsKineticInitData` |
-| `Papers/arxiv_2509_10323/AsymptoticPreserving.lean` | §§2.2, 3 (Theorem 2.1, Lemmas 3.1–3.5, Corollary 3.4, Remark 1) | Equilibrium preservation, uniform bounds, monotonicity, Lipschitz stability, minimizer localization, locally uniform $\varepsilon \to 0^+$ convergence |
+| `Papers/arxiv_2509_10323/Schemes.lean` | §§1, 2.1–2.2, 3, 5.3, 6 | Continuous BGK/Hopf–Cole, uniform meshes, quadrature (Equation (2.12)), interpolation (Equation (2.13) and interpolation error bound), AP & limit schemes ($\mathcal{S}^\varepsilon$, $\mathcal{S}^0$), `semiTimeStep*` identities, `benchmarkInitData`, `IsKineticInitData` |
+| `Papers/arxiv_2509_10323/AsymptoticPreserving.lean` | §§2.2, 3 (Theorem 2.1, Lemmas 3.1–3.2, Corollary 3.3, Lemma 3.4, Remark 1; the source Maximum Principle lemma is suppressed in the compiled PDF) | Equilibrium preservation, uniform bounds, monotonicity, Lipschitz stability, minimizer localization, locally uniform $\varepsilon \to 0^+$ convergence |
 | `Papers/arxiv_2509_10323/DiscreteStability.lean` | §4.1 (Lemmas 4.1–4.6, Corollary 4.3) | Limit-scheme stability, variational link, monotone decay of $\min_j \varphi_j^n$, discrete PDE characterization |
 | `Papers/arxiv_2509_10323/KineticPaths.lean` | §§4.2, 5.1 (continuous paths and action, Proposition 5.1, velocity-bound remark) | 1D trajectory profiles, kinetic action/Hopf–Lax DPP on `PDE.KineticVelocityPath` / `PDE.kineticHopfLax`, repaired three-stage action reduction and coercivity |
 | `Papers/arxiv_2509_10323/DiscreteRepresentation.lean` | §§4.2–4.3 (discrete paths and action, Lemmas 4.13, 4.15, Proposition 4.14) | Time-discrete & time-velocity discrete paths, convention equivalence, repaired action discrepancy, one-step and multi-step semi-discrete Hopf–Lax representations |
 | `Papers/arxiv_2509_10323/SemiDiscreteConvergence.lean` | §§4.2, 5.1–5.2 (Theorem 4.9, Lemmas 5.2, 5.3) | 1D viscosity Cauchy bridge, step-surfing / non-attainment analysis, $O(\Delta t + \Delta v)$ semi-discrete convergence |
-| `Papers/arxiv_2509_10323/FullConvergence.lean` | §§2.2, 5.2, 6 (Lemma 5.4, benchmark initial datum, fundamental action kernel) | $O(\Delta x / \Delta t)$ spatial error propagation, commensurate step $\Delta t \Delta v = \Delta x$ shift, benchmark datum analysis, closed-form fundamental action kernel |
+| `Papers/arxiv_2509_10323/FullConvergence.lean` | §§2.2, 5.3, 6 (Lemma 5.4, benchmark initial datum, fundamental action kernel) | $O(\Delta x / \Delta t)$ spatial error propagation, commensurate step $\Delta t \Delta v = \Delta x$ shift, benchmark datum analysis, closed-form fundamental action kernel |
 | `Papers/arxiv_2509_10323/Convergence.lean` | §2.2 (Theorem 2.2) | Quantitative $O(\Delta t + \Delta x / \Delta t + \Delta v)$ convergence to $(\mathcal{P}^0)$ viscosity solutions on bounded velocity ranges and at arbitrary $(T, x, v)$ with $T > 0$, $(\varepsilon, \Delta)$ convergence, joint non-equilibrium witness |
 
 The companion reusable library module `PaperLib/Analysis/PDE/KineticHopfLax.lean` defines

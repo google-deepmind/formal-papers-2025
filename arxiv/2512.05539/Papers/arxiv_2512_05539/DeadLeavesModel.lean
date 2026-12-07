@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Swantje Mahncke, Malte Ott, Lars C.
    Reining, Thomas S. A. Wallis, "Ideal Observer for Segmentation of Dead Leaves Images",
-   arXiv:2512.05539 (v1), https://arxiv.org/abs/2512.05539. Original paper copyright (c) 2026
+   arXiv:2512.05539 (v3), https://arxiv.org/abs/2512.05539. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,48 +28,57 @@ import Mathlib.Probability.Independence.Integration
 /-!
 # Dead Leaves Model: Generative Process, Partitions, and Discretization
 
-Formalization of Appendix A (`\label{app:preliminaries}`) and Section 2 (`\label{sec: dlm}`) of
+Formalization of Appendix A (`appendix.tex:4-13`) and Section 2 (`dead_leaves_model.tex`) of
 Mahncke, Ott, Reining, and Wallis, *"Ideal Observer for Segmentation of Dead Leaves Images"*
-(`arXiv:2512.05539v1`).
+(`arXiv:2512.05539v3`).
 
 ## Main declarations
 
-* `IsRandomClosedSet`, `IsConnectedRandomClosedSet`: measurable random closed sets on
-  `TopologicalSpace.Closeds E` (`\label{def:random closed set}`).
+* `fellTopology`, `hitOrMissMeasurableSpace`, `fellTopology_le_hausdorff`,
+  `hitOrMissMeasurableSpace_le_borel`, `fellTopology_eq_hausdorff_on_compact_subset`,
+  `IsRandomClosedSet`, `IsConnectedRandomClosedSet`: Molchanov's Fell hit-or-miss topology and
+  σ-algebra, Hausdorff-Borel comparison, equivalence on compact-contained closed sets, and
+  measurable random closed sets on `TopologicalSpace.Closeds E` (Definition 7, `appendix.tex:8-13`).
 * `translateCloseds`, `continuous_translateCloseds`, `DeadLeavesEnvironment`: environment of i.i.d.
   random connected closed shapes translated by independent uniform planar positions on a bounded set
-  (`\label{def:environment}`), plus `iIndepFun_leaf`, `identDistrib_leaf`, and canonical
-  `Measure.infinitePi` realization `canonicalEnvironment`.
+  (Definition 1, `dead_leaves_model.tex:33-44`), plus `iIndepFun_leaf`, `identDistrib_leaf`, and
+  canonical `Measure.infinitePi` realization `canonicalEnvironment`.
 * `visiblePart`, `occludedPart`, `IsInvisible`, `disjoint_visiblePart`,
   `boundary_belongs_to_occluding`: visible and occluded leaf regions under front-to-back occlusion
-  (`\label{def:visible parts}` and boundary remark).
+  (Definition 2 and Remark 1, `dead_leaves_model.tex:163-176`).
 * `IsPartitionOf`, `IsDeadLeavesPartition`, `card_finpartition_eq_bell`, `bell_nine_eq`,
-  `ncard_nonempty_visiblePart_le`: random dead leaves partition (`\label{def:partition}`) and
-  Bell-number discretization cardinality (`Nat.bell 9 = 21147`).
+  `ncard_nonempty_visiblePart_le`: random dead leaves partition (Definition 3,
+  `dead_leaves_model.tex:181-193`) and Bell-number discretization (`Nat.bell 9 = 21147`).
 * `membershipFun`, `deadLeavesImage`, `DeadLeavesDistribution`, `HasDeadLeavesDistribution`:
-  membership map (`\label{def:membership function}`), additive color-plus-texture image
-  (`\label{def:image}`), and distribution family (`\label{def:model}`).
+  membership map (Definition 4, `dead_leaves_model.tex:222-227`), additive color-plus-texture
+  image (Definition 5, `dead_leaves_model.tex:296-304`), and distribution family (Definition 6,
+  `dead_leaves_model.tex:440-448`).
 * `powerLawDensity`, `integral_powerLawDensity_eq_one`, `boundedSquare`, `volume_boundedSquare`,
   `uniformPositionDensity`, `mem_boundedSquare_of_exists_dist_le`: power-law radius distribution
-  (`\label{eq:power law distribution}`) and padded uniform position density.
+  (Eq. (1), `dead_leaves_model.tex:482-487`) and padded uniform position density.
 * `dlmLoopStep`, `dlmLoopRun`, `dlmLoopRun_spec`: discrete simulation algorithm
-  (`\label{alg:dlm}`) loop invariant and exact agreement with `visiblePart`.
+  (Algorithm 1, `dead_leaves_model.tex:508-533`) loop invariant and exact agreement with
+  `visiblePart`.
 * `ex1Pos`, `ex1Radius`, `ex1Leaf`, `ex1PartOne`, `ex1PartTwo`, `ex1PartThree`: explicit
-  verification of the paper's three-disk running example (`\label{ex1: environment}`,
-  `\label{ex1: projection}`).
+  verification of the paper's three-disk running example (Examples 1–2,
+  `dead_leaves_model.tex:56-123, 232-277`).
 
 ## Source correspondence
 
-* Appendix A `\label{app:preliminaries}` (`appendix.tex`): `\label{def:random closed set}`.
-* Section 2 `\label{sec: dlm}` (`dead_leaves_model.tex`): `\label{def:environment}`,
-  `\label{ex1: environment}`, `\label{def:visible parts}`, `\label{def:partition}`,
-  `Discretization` remark (`Nat.bell`), `\label{def:membership function}`,
-  `\label{ex1: projection}`, `\label{def:image}`, `\label{def:model}`,
-  `\label{eq:power law distribution}`, `\label{alg:dlm}`.
+* Appendix A (`appendix.tex:4-13`): Definition 7 (random closed set).
+* Section 2 (`dead_leaves_model.tex`): Definition 1 (environment), Example 1, Definition 2
+  (visible parts), Definition 3 (partition), Discretization remark (`Nat.bell`), Definition 4
+  (membership function), Example 2, Definition 5 (dead leaves image), Definition 6 (dead leaves
+  model), Eq. (1) (power-law distribution), Algorithm 1.
 
 ## Formalization notes
 
-None.
+* `Closeds E` is equipped with the scoped Hausdorff-metric Borel σ-algebra
+  `instMeasurableSpaceCloseds` (`borel (Closeds E)`). Molchanov's Fell topology (`fellTopology E`)
+  and hit-or-miss σ-algebra (`hitOrMissMeasurableSpace E`) are explicitly formalized below, where
+  we prove `hitOrMissMeasurableSpace E ≤ borel (Closeds E)` and exact topological equivalence on
+  any compact-contained family `{C : Closeds E // (C : Set E) ⊆ K₀}` (including compact disk
+  leaves).
 -/
 
 public section
@@ -79,10 +88,10 @@ namespace Papers.arxiv_2512_05539
 open MeasureTheory ProbabilityTheory Set TopologicalSpace
 open scoped ENNReal NNReal Pointwise
 
-/-! ### Scoped Borel σ-algebra on `TopologicalSpace.Closeds` -/
+/-! ### Scoped Borel σ-algebra and Molchanov's Fell hit-or-miss structure on `Closeds` -/
 
 /-- Scoped Borel measurable space structure on `TopologicalSpace.Closeds E` from the Hausdorff
-topology (`\label{def:random closed set}`). -/
+topology (Definition 7, `appendix.tex:8-13`). -/
 scoped instance instMeasurableSpaceCloseds (E : Type*) [UniformSpace E] :
     MeasurableSpace (Closeds E) :=
   borel (Closeds E)
@@ -92,6 +101,187 @@ scoped instance instMeasurableSpaceCloseds (E : Type*) [UniformSpace E] :
 scoped instance instBorelSpaceCloseds (E : Type*) [UniformSpace E] :
     BorelSpace (Closeds E) :=
   ⟨rfl⟩
+
+/-- Molchanov's Fell hit-or-miss topology on `TopologicalSpace.Closeds E` (Definition 7,
+`appendix.tex:8`), generated by miss sets `{C | Disjoint (C : Set E) K}` for compact `K` and hit
+sets `{C | ((C : Set E) ∩ G).Nonempty}` for open `G`. -/
+@[instance_reducible]
+def fellTopology (E : Type*) [TopologicalSpace E] : TopologicalSpace (Closeds E) :=
+  TopologicalSpace.generateFrom
+    ({S : Set (Closeds E) | ∃ K : Set E, IsCompact K ∧
+        S = {C : Closeds E | Disjoint (C : Set E) K}} ∪
+     {S : Set (Closeds E) | ∃ G : Set E, IsOpen G ∧
+        S = {C : Closeds E | ((C : Set E) ∩ G).Nonempty}})
+
+/-- Molchanov's Fell hit-or-miss σ-algebra on `TopologicalSpace.Closeds E` (Definition 7,
+`appendix.tex:8`), generated by compact hitting events `{C | ((C : Set E) ∩ K).Nonempty}`. -/
+@[instance_reducible]
+def hitOrMissMeasurableSpace (E : Type*) [TopologicalSpace E] : MeasurableSpace (Closeds E) :=
+  MeasurableSpace.generateFrom
+    {S : Set (Closeds E) | ∃ K : Set E, IsCompact K ∧
+      S = {C : Closeds E | ((C : Set E) ∩ K).Nonempty}}
+
+/-- Point-hitting `{C : Closeds E | x ∈ (C : Set E)}` is measurable in `hitOrMissMeasurableSpace E`
+since `{x}` is compact (`appendix.tex:8`). -/
+lemma measurableSet_mem_hitOrMiss {E : Type*} [TopologicalSpace E] (x : E) :
+    MeasurableSet[hitOrMissMeasurableSpace E] {C : Closeds E | x ∈ (C : Set E)} := by
+  have heq : {C : Closeds E | x ∈ (C : Set E)} =
+      {C : Closeds E | ((C : Set E) ∩ ({x} : Set E)).Nonempty} := by
+    ext C; simp
+  rw [heq]
+  exact MeasurableSpace.measurableSet_generateFrom ⟨{x}, isCompact_singleton, rfl⟩
+
+/-- Every Fell hit set `{C : Closeds E | ((C : Set E) ∩ G).Nonempty}` for open `G` is open in the
+Hausdorff topology on `Closeds E`. -/
+lemma isOpen_fellHit_hausdorff {E : Type*} [EMetricSpace E] {G : Set E} (hG : IsOpen G) :
+    IsOpen {C : Closeds E | ((C : Set E) ∩ G).Nonempty} := by
+  rw [EMetric.isOpen_iff]
+  intro C hC
+  rcases hC with ⟨x, hxC, hxG⟩
+  obtain ⟨ε, hε, hball⟩ := EMetric.isOpen_iff.mp hG x hxG
+  refine ⟨ε, hε, fun C' hC' ↦ ?_⟩
+  rw [Metric.mem_eball, Closeds.edist_eq] at hC'
+  obtain ⟨y, hyC', hxy⟩ := Metric.exists_edist_lt_of_hausdorffEDist_lt hxC (by
+    rw [Metric.hausdorffEDist_comm]; exact hC')
+  exact ⟨y, hyC', hball (Metric.mem_eball.mpr (by rw [edist_comm]; exact hxy))⟩
+
+/-- Every Fell miss set `{C : Closeds E | Disjoint (C : Set E) K}` for compact `K` is open in
+the Hausdorff topology on `Closeds E`. -/
+lemma isOpen_fellMiss_hausdorff {E : Type*} [EMetricSpace E] {K : Set E} (hK : IsCompact K) :
+    IsOpen {C : Closeds E | Disjoint (C : Set E) K} := by
+  rw [EMetric.isOpen_iff]
+  intro C hdisj
+  obtain ⟨r, hr_pos, hr_lt⟩ := Metric.exists_pos_forall_lt_edist hK C.isClosed hdisj.symm
+  refine ⟨(r : ℝ≥0∞), ENNReal.coe_pos.mpr hr_pos, fun C' hC' ↦ ?_⟩
+  rw [Metric.mem_eball, Closeds.edist_eq] at hC'
+  change Disjoint (C' : Set E) K
+  rw [Set.disjoint_left]
+  intro x hxC' hxK
+  obtain ⟨y, hyC, hxy⟩ := Metric.exists_edist_lt_of_hausdorffEDist_lt hxC' hC'
+  exact absurd (hr_lt x hxK y hyC) (not_lt.mpr hxy.le)
+
+/-- Every set open in Molchanov's Fell topology is open in the Hausdorff topology on `Closeds E`. -/
+lemma fellTopology_le_hausdorff {E : Type*} [EMetricSpace E] :
+    (inferInstance : TopologicalSpace (Closeds E)) ≤ fellTopology E := by
+  refine TopologicalSpace.le_def.mpr fun U hU ↦ ?_
+  induction hU with
+  | basic S hS =>
+    rcases hS with ⟨K, hK, rfl⟩ | ⟨G, hG, rfl⟩
+    · exact isOpen_fellMiss_hausdorff hK
+    · exact isOpen_fellHit_hausdorff hG
+  | univ => exact isOpen_univ
+  | inter _ _ _ _ ih1 ih2 => exact ih1.inter ih2
+  | sUnion _ _ ih => exact isOpen_sUnion ih
+
+/-- Molchanov's Fell hit-or-miss σ-algebra is coarser than the Hausdorff Borel σ-algebra on
+`Closeds E`. -/
+lemma hitOrMissMeasurableSpace_le_borel {E : Type*} [EMetricSpace E] :
+    hitOrMissMeasurableSpace E ≤ borel (Closeds E) := by
+  refine MeasurableSpace.generateFrom_le ?_
+  rintro S ⟨K, hK, rfl⟩
+  have heq : {C : Closeds E | ((C : Set E) ∩ K).Nonempty} =
+      {C : Closeds E | Disjoint (C : Set E) K}ᶜ := by
+    ext C
+    simp [Set.not_disjoint_iff_nonempty_inter]
+  rw [heq]
+  exact (isOpen_fellMiss_hausdorff hK).measurableSet.compl
+
+/-- The Borel σ-algebra of Molchanov's Fell topology is coarser than the Hausdorff Borel
+σ-algebra on `Closeds E`. -/
+lemma borel_fellTopology_le_borel_hausdorff {E : Type*} [EMetricSpace E] :
+    @borel (Closeds E) (fellTopology E) ≤ borel (Closeds E) :=
+  MeasurableSpace.generateFrom_le fun _ hs ↦
+    (TopologicalSpace.le_def.mp fellTopology_le_hausdorff _ hs).measurableSet
+
+/-- On any compact-contained family `{C : Closeds E // (C : Set E) ⊆ K₀}` (such as compact disk
+leaves inside a bounded ball), Molchanov's Fell topology coincides with the Hausdorff metric
+topology. -/
+theorem fellTopology_eq_hausdorff_on_compact_subset {E : Type*} [EMetricSpace E]
+    {K₀ : Set E} (hK₀ : IsCompact K₀) :
+    @instTopologicalSpaceSubtype (Closeds E) (fun C ↦ (C : Set E) ⊆ K₀)
+      (fellTopology E) =
+    (inferInstance : TopologicalSpace {C : Closeds E // (C : Set E) ⊆ K₀}) := by
+  refine le_antisymm ?_ ?_
+  · rw [TopologicalSpace.le_def]
+    intro U hU
+    rw [@isOpen_induced_iff _ _ (fellTopology E)]
+    have hmem : ∀ C₀ ∈ U, ∃ V : Set (Closeds E), @IsOpen _ (fellTopology E) V ∧
+        C₀.1 ∈ V ∧ ∀ C' : {C : Closeds E // (C : Set E) ⊆ K₀}, C'.1 ∈ V → C' ∈ U := by
+      intro C₀ hC₀U
+      obtain ⟨ε, hε_pos, hε_ball⟩ := EMetric.isOpen_iff.mp hU C₀ hC₀U
+      by_cases hC₀_empty : (C₀.1 : Set E) = ∅
+      · refine ⟨{C : Closeds E | Disjoint (C : Set E) K₀}, ?_, ?_, fun C' hC'V ↦ ?_⟩
+        · exact TopologicalSpace.GenerateOpen.basic _ (Or.inl ⟨K₀, hK₀, rfl⟩)
+        · simp [hC₀_empty]
+        · have hC'_empty : (C'.1 : Set E) = ∅ :=
+            Set.eq_empty_of_forall_notMem fun x hx ↦ Set.disjoint_left.mp hC'V hx (C'.2 hx)
+          have hsub : C' = C₀ := Subtype.ext (Closeds.ext (hC'_empty.trans hC₀_empty.symm))
+          exact hsub ▸ hC₀U
+      · have hC₀_comp : IsCompact (C₀.1 : Set E) := hK₀.of_isClosed_subset C₀.1.isClosed C₀.2
+        let δ : ℝ≥0∞ := min (ε / 3) 1
+        have hδ_pos : 0 < δ := lt_min (ENNReal.div_pos hε_pos.ne' (by norm_num)) one_pos
+        have h2δ_lt : 2 * δ < ε := by
+          by_cases htop : ε = ⊤
+          · subst htop
+            have hle1 : 2 * δ ≤ 2 * (1 : ℝ≥0∞) := by gcongr; exact min_le_right _ _
+            exact hle1.trans_lt (by norm_num)
+          · have hle2 : 2 * δ ≤ 2 * (ε / 3) := by gcongr; exact min_le_left _ _
+            have h23 : 2 * (ε / 3) < ε := by
+              rw [mul_div_assoc', ENNReal.div_lt_iff (Or.inl (by norm_num)) (Or.inl (by norm_num)),
+                mul_comm 2 ε]
+              exact ENNReal.mul_lt_mul_right hε_pos.ne' htop (by norm_num)
+            exact hle2.trans_lt h23
+        have hcov : (C₀.1 : Set E) ⊆ ⋃ x ∈ (C₀.1 : Set E), Metric.eball x δ :=
+          fun x hx ↦ Set.mem_biUnion hx (Metric.mem_eball_self hδ_pos)
+        obtain ⟨t, ht_sub, ht_fin, ht_cov⟩ := hC₀_comp.elim_finite_subcover_image
+          (fun x _ ↦ Metric.isOpen_eball) hcov
+        let G : Set E := ⋃ x ∈ t, Metric.eball x δ
+        have hG_open : IsOpen G := isOpen_biUnion fun _ _ ↦ Metric.isOpen_eball
+        let K_miss : Set E := K₀ \ G
+        have hKm_comp : IsCompact K_miss := hK₀.diff hG_open
+        let V_miss : Set (Closeds E) := {C | Disjoint (C : Set E) K_miss}
+        let V_hit : Set (Closeds E) := ⋂ x ∈ t, {C | ((C : Set E) ∩ Metric.eball x δ).Nonempty}
+        refine ⟨V_miss ∩ V_hit, ?_, ⟨?_, ?_⟩, fun C' ⟨hC'm, hC'h⟩ ↦ ?_⟩
+        · exact @IsOpen.inter _ (fellTopology E) _ _
+            (TopologicalSpace.GenerateOpen.basic _ (Or.inl ⟨K_miss, hKm_comp, rfl⟩))
+            (@Set.Finite.isOpen_biInter _ _ (fellTopology E) t _ ht_fin fun x _ ↦
+              TopologicalSpace.GenerateOpen.basic _
+                (Or.inr ⟨Metric.eball x δ, Metric.isOpen_eball, rfl⟩))
+        · exact Set.disjoint_left.mpr fun _ hx ⟨_, hng⟩ ↦ hng (ht_cov hx)
+        · simp only [V_hit, Set.mem_iInter]
+          intro x hxt
+          exact ⟨x, ht_sub hxt, Metric.mem_eball_self hδ_pos⟩
+        · refine hε_ball ?_
+          change edist C'.1 C₀.1 < ε
+          rw [Closeds.edist_eq]
+          refine (Metric.hausdorffEDist_le_of_mem_edist ?_ ?_).trans_lt h2δ_lt
+          · intro y hyC'
+            have hyG : y ∈ G := by
+              by_contra hynG
+              exact Set.disjoint_left.mp hC'm hyC' ⟨C'.2 hyC', hynG⟩
+            rcases Set.mem_iUnion₂.mp hyG with ⟨x, hxt, hyx⟩
+            refine ⟨x, ht_sub hxt, ?_⟩
+            exact (Metric.mem_eball.mp hyx).le.trans (le_self_add.trans_eq (two_mul δ).symm)
+          · intro z hzC₀
+            rcases Set.mem_iUnion₂.mp (ht_cov hzC₀) with ⟨x, hxt, hzx⟩
+            rcases Set.mem_iInter₂.mp hC'h x hxt with ⟨w, hwC', hwx⟩
+            refine ⟨w, hwC', (edist_triangle z x w).trans ?_⟩
+            rw [two_mul]
+            exact add_le_add (Metric.mem_eball.mp hzx).le
+              (by rw [edist_comm]; exact (Metric.mem_eball.mp hwx).le)
+    choose V hV_open hC₀V hV_sub using hmem
+    refine ⟨⋃ C₀, ⋃ hC₀ : C₀ ∈ U, V C₀ hC₀, ?_, ?_⟩
+    · exact @isOpen_iUnion _ _ (fellTopology E) _ fun C₀ ↦
+        @isOpen_iUnion _ _ (fellTopology E) _ fun hC₀ ↦ hV_open C₀ hC₀
+    · ext C
+      simp only [Set.mem_preimage, Set.mem_iUnion]
+      exact ⟨fun ⟨C₀, hC₀U, hCV⟩ ↦ hV_sub C₀ hC₀U C hCV, fun hCU ↦ ⟨C, hCU, hC₀V C hCU⟩⟩
+  · rw [TopologicalSpace.le_def]
+    intro U hU
+    rw [@isOpen_induced_iff _ _ (fellTopology E)] at hU
+    rw [isOpen_induced_iff]
+    rcases hU with ⟨V, hV, rfl⟩
+    exact ⟨V, TopologicalSpace.le_def.mp fellTopology_le_hausdorff V hV, rfl⟩
 
 /-! ### Random closed sets and Minkowski translation -/
 
@@ -109,6 +299,17 @@ lemma isRandomClosedSet_iff {Ω E : Type*} [MeasurableSpace Ω] [TopologicalSpac
     [MeasurableSpace (Closeds E)] {P : Measure Ω} {X : Ω → Closeds E} :
     IsRandomClosedSet P X ↔ IsProbabilityMeasure P ∧ Measurable X :=
   Iff.rfl
+
+/-- Every Hausdorff-Borel random closed set is also measurable with respect to Molchanov's Fell
+hit-or-miss σ-algebra `hitOrMissMeasurableSpace E` and Fell Borel σ-algebra
+`@borel _ (fellTopology E)`. -/
+lemma isRandomClosedSet_hitOrMiss_of_isRandomClosedSet {Ω E : Type*} [MeasurableSpace Ω]
+    [EMetricSpace E] {P : Measure Ω} {X : Ω → Closeds E}
+    (hX : @IsRandomClosedSet Ω E _ _ (borel (Closeds E)) P X) :
+    @IsRandomClosedSet Ω E _ _ (hitOrMissMeasurableSpace E) P X ∧
+      @IsRandomClosedSet Ω E _ _ (@borel (Closeds E) (fellTopology E)) P X :=
+  ⟨⟨hX.1, hX.2.mono le_rfl hitOrMissMeasurableSpace_le_borel⟩,
+   ⟨hX.1, hX.2.mono le_rfl borel_fellTopology_le_borel_hausdorff⟩⟩
 
 /-- A random connected closed set is a random closed set whose values are connected sets. -/
 def IsConnectedRandomClosedSet {Ω E : Type*} [MeasurableSpace Ω] [TopologicalSpace E]
@@ -203,13 +404,13 @@ lemma measurable_translateCloseds :
 
 end RandomClosedSets
 
-/-! ### Dead leaves environment (`def:environment`) -/
+/-! ### Dead leaves environment (Definition 1) -/
 
 section Environment
 
-/-- Random dead leaves environment (`\label{def:environment}`): independent uniform positions
-`(P_i)_{i ∈ ℕ}` on a bounded planar region `B` and i.i.d. random connected closed shapes
-`(X_i)_{i ∈ ℕ}`, independent of `(P_i)`. Index `i = 0` denotes the topmost leaf. -/
+/-- Random dead leaves environment (Definition 1, `dead_leaves_model.tex:33-44`): independent
+uniform positions `(P_i)_{i ∈ ℕ}` on a bounded planar region `B` and i.i.d. random connected
+closed shapes `(X_i)_{i ∈ ℕ}`, independent of `(P_i)`. Index `i = 0` denotes the topmost leaf. -/
 structure DeadLeavesEnvironment (Ω : Type*) [MeasurableSpace Ω] where
   /-- Ambient probability measure. -/
   measure : Measure Ω
@@ -427,12 +628,12 @@ lemma canonicalEnvironment_boundSet {S : Type*} [MeasurableSpace S]
 
 end Environment
 
-/-! ### Visible parts and partitions (`def:visible parts`, `def:partition`, Bell discretization) -/
+/-! ### Visible parts and partitions (Definitions 2–3, Bell discretization) -/
 
 section VisibleParts
 
 /-- Visible part of the `i`-th leaf `L_i` inside visible domain `A` under front-to-back occlusion
-(`\label{def:visible parts}`): `V_i = (L_i \ ⋃_{j < i} L_j) ∩ A`. -/
+(Definition 2, `dead_leaves_model.tex:163-172`): `V_i = (L_i \ ⋃_{j < i} L_j) ∩ A`. -/
 def visiblePart {α : Type*} (L : ℕ → Set α) (A : Set α) (i : ℕ) : Set α :=
   (L i \ ⋃ j < i, L j) ∩ A
 
@@ -492,9 +693,9 @@ lemma iUnion_visiblePart {α : Type*} (L : ℕ → Set α) (A : Set α) :
     have hex : ∃ m : ℕ, x ∈ L m := ⟨n, hxn⟩
     exact ⟨Nat.find hex, Nat.find_spec hex, fun j hj ↦ Nat.find_min hex hj, hxA⟩
 
-/-- Boundary occlusion remark (`dead_leaves_model.tex` §2.1.2): if `L_j` (`j < i`) is a closed
-set containing a point `x` on the boundary (frontier) of a closed leaf `L_i`, then `x` belongs to
-the occluded part of `L_i` (not `visiblePart L A i`). -/
+/-- Boundary occlusion remark (Remark 1, `dead_leaves_model.tex:174-176`): if `L_j` (`j < i`) is a
+closed set containing a point `x` on the boundary (frontier) of a closed leaf `L_i`, then `x`
+belongs to the occluded part of `L_i` (not `visiblePart L A i`). -/
 lemma boundary_belongs_to_occluding {E : Type*} [TopologicalSpace E] {L : ℕ → Closeds E}
     {A : Set E} {i j : ℕ} (hij : j < i) {x : E} (hx_front : x ∈ frontier (L i : Set E))
     (hx_occ : x ∈ L j) :
@@ -516,7 +717,7 @@ lemma isPartitionOf_iff {ι α : Type*} {v : ι → Set α} {A : Set α} :
   Iff.rfl
 
 /-- The visible parts of a random environment form a random dead leaves partition of `A`
-(`\label{def:partition}`) if they cover `A` almost surely. -/
+(Definition 3, `dead_leaves_model.tex:181-193`) if they cover `A` almost surely. -/
 def IsDeadLeavesPartition {Ω : Type*} [MeasurableSpace Ω] (env : DeadLeavesEnvironment Ω)
     (A : Set (EuclideanSpace ℝ (Fin 2))) : Prop :=
   ∀ᵐ ω ∂env.measure, (⋃ i, visiblePart (fun k ↦ (env.leaf k ω : Set _)) A i) = A
@@ -530,7 +731,7 @@ lemma isDeadLeavesPartition_iff_ae_isPartitionOf {Ω : Type*} [MeasurableSpace �
   refine ⟨fun h ↦ h.mono fun ω hω ↦ ⟨fun i j hij ↦ disjoint_visiblePart _ A hij, hω⟩,
     fun h ↦ h.mono fun ω hω ↦ hω.2⟩
 
-/-- Discretization remark (`dead_leaves_model.tex` §2.1.2): a partition on a finite subset
+/-- Discretization remark (`dead_leaves_model.tex:204-218`): a partition on a finite subset
 `a : Finset α` has at most `a.card` nonempty visible parts. -/
 lemma ncard_nonempty_visiblePart_le {α : Type*} (V : ℕ → Set α) (a : Finset α)
     (hdisj : Pairwise (Function.onFun Disjoint V)) :
@@ -558,8 +759,8 @@ lemma ncard_nonempty_visiblePart_le {α : Type*} (V : ℕ → Set α) (a : Finse
   rw [← Nat.card_coe_set_eq]
   exact hle.trans_eq (Fintype.card_coe a)
 
-/-- Discretization remark: the number of partitions `Finpartition a` of a finite set `a` equals
-`Nat.bell a.card`. -/
+/-- Discretization remark (`dead_leaves_model.tex:204-218`): the number of partitions
+`Finpartition a` of a finite set `a` equals `Nat.bell a.card`. -/
 theorem card_finpartition_eq_bell {α : Type*} [DecidableEq α] (a : Finset α) :
     Fintype.card (Finpartition a) = Nat.bell a.card :=
   Finpartition.card_finpartition a
@@ -569,7 +770,7 @@ private lemma bell_succ_range (n : ℕ) :
   rw [Nat.bell_succ, ← Nat.range_succ_eq_Iic]
 
 /-- Exact Bell number calculation for the 9-pixel grid: `B_9 = 21147`
-(`\label{ex1: projection}`). -/
+(Example 2, `dead_leaves_model.tex:232-277`). -/
 theorem bell_nine_eq : Nat.bell 9 = 21147 := by
   have hb0 : Nat.bell 0 = 1 := Nat.bell_zero
   have hb1 : Nat.bell 1 = 1 := Nat.bell_one
@@ -613,8 +814,9 @@ end VisibleParts
 
 section ImageAndDistribution
 
-/-- Membership function `μ : A → I` of a partition `v` of `A` (`\label{def:membership function}`),
-mapping each point `x ∈ A` to the unique index `i` such that `x ∈ v i`. -/
+/-- Membership function `μ : A → I` of a partition `v` of `A` (Definition 4,
+`dead_leaves_model.tex:222-227`), mapping each point `x ∈ A` to the unique index `i` such that
+`x ∈ v i`. -/
 noncomputable def membershipFun {ι α : Type*} {v : ι → Set α} {A : Set α}
     (hp : IsPartitionOf v A) (x : A) : ι :=
   Classical.choose (mem_iUnion.mp (hp.2 ▸ x.2 : (x : α) ∈ ⋃ i, v i))
@@ -648,7 +850,8 @@ lemma range_membershipFun {ι α : Type*} {v : ι → Set α} {A : Set α} (hp :
   · rintro ⟨x, hxv, hxA⟩
     exact ⟨⟨x, hxA⟩, (membershipFun_eq_iff hp ⟨x, hxA⟩ i).mpr hxv⟩
 
-/-- Random dead leaves image (`\label{def:image}`): `S_x = C_{μ(x)} + T_x`. -/
+/-- Random dead leaves image (Definition 5, `dead_leaves_model.tex:296-304`):
+`S_x = C_{μ(x)} + T_x`. -/
 def deadLeavesImage {A ι Ω E : Type*} [Add E] (μ : A → ι) (C : ι → Ω → E)
     (T : A → Ω → E) (x : A) (ω : Ω) : E :=
   C (μ x) ω + T x ω
@@ -660,8 +863,8 @@ lemma deadLeavesImage_apply {A ι Ω E : Type*} [Add E] (μ : A → ι) (C : ι 
     deadLeavesImage μ C T x ω = C (μ x) ω + T x ω := by
   rfl
 
-/-- Generative dead leaves distribution family `\mathcal{M} = {U(B), X, C, T}`
-(`\label{def:model}`). -/
+/-- Generative dead leaves distribution family `ℳ = {U(B), X, C, T}`
+(Definition 6, `dead_leaves_model.tex:440-448`). -/
 structure DeadLeavesDistribution (E : Type*) [MeasurableSpace E] where
   /-- Sampling region `B ⊆ ℝ²` for uniform leaf centers. -/
   boundSet : Set (EuclideanSpace ℝ (Fin 2))
@@ -704,11 +907,11 @@ structure HasDeadLeavesDistribution {Ω E : Type*} [MeasurableSpace Ω] [Measura
 
 end ImageAndDistribution
 
-/-! ### Power-law radius density and padded position square (`eq:power law distribution`) -/
+/-! ### Power-law radius density and padded position square (Eq. (1)) -/
 
 section PowerLawAndSquare
 
-/-- Power-law radius probability density function (`\label{eq:power law distribution}`):
+/-- Power-law radius probability density function (Eq. (1), `dead_leaves_model.tex:482-487`):
 `f_X(r) = (2 / (rMin⁻² - rMax⁻²)) * r⁻³` on `[rMin, rMax]` and `0` elsewhere. -/
 noncomputable def powerLawDensity (rMin rMax r : ℝ) : ℝ :=
   if r ∈ Set.Icc rMin rMax then (2 / (rMin⁻¹ ^ 2 - rMax⁻¹ ^ 2)) * r ^ (-3 : ℤ) else 0
@@ -744,7 +947,7 @@ lemma powerLawDensity_nonneg {rMin rMax : ℝ} (h0 : 0 < rMin) (hlt : rMin < rMa
     exact mul_nonneg hcoeff.le (zpow_nonneg hrpos.le _)
   · rw [powerLawDensity_of_notMem hr]
 
-/-- Exact normalization `∫ r, f_X(r) dr = 1` (`dead_leaves_model.tex:476`). -/
+/-- Exact normalization `∫ r, f_X(r) dr = 1` (`dead_leaves_model.tex:480`). -/
 theorem integral_powerLawDensity_eq_one {rMin rMax : ℝ} (h0 : 0 < rMin) (hlt : rMin < rMax) :
     Integrable (powerLawDensity rMin rMax) ∧ ∫ r : ℝ, powerLawDensity rMin rMax r = 1 := by
   have hIcc : powerLawDensity rMin rMax =
@@ -797,7 +1000,7 @@ theorem integral_powerLawDensity_eq_one {rMin rMax : ℝ} (h0 : 0 < rMin) (hlt :
   field_simp
   ring
 
-/-- Padded sampling square `B = [-rMax, s + rMax]^2` (`dead_leaves_model.tex:488`). -/
+/-- Padded sampling square `B = [-rMax, s + rMax]^2` (`dead_leaves_model.tex:492`). -/
 def boundedSquare (s rMax : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {p | p 0 ∈ Set.Icc (-rMax) (s + rMax) ∧ p 1 ∈ Set.Icc (-rMax) (s + rMax)}
 
@@ -844,7 +1047,7 @@ theorem volume_boundedSquare {s rMax : ℝ} (hs : 0 ≤ s + 2 * rMax) :
   congr 1
   ring
 
-/-- Real-valued area `(s + 2 * rMax)^2` of `boundedSquare s rMax` (`dead_leaves_model.tex:491`). -/
+/-- Real-valued area `(s + 2 * rMax)^2` of `boundedSquare s rMax` (`dead_leaves_model.tex:495`). -/
 theorem volume_real_boundedSquare {s rMax : ℝ} (hs : 0 ≤ s + 2 * rMax) :
     MeasureTheory.volume.real (boundedSquare s rMax) = (s + 2 * rMax) ^ 2 := by
   rw [measureReal_def, volume_boundedSquare hs, ENNReal.toReal_ofReal (sq_nonneg _)]
@@ -867,7 +1070,7 @@ lemma uniformPositionDensity_eq_uniformPDF {s rMax : ℝ} (hs : 0 < s + 2 * rMax
       ENNReal.toReal_ofReal (inv_nonneg.mpr (sq_nonneg _))]
   · rw [ite_eq_right hp, ite_eq_right hp, ENNReal.toReal_zero]
 
-/-- Padding containment (`dead_leaves_model.tex:486-488`): if `0 ≤ s`, `0 ≤ rMax`, `r ≤ rMax`, and a
+/-- Padding containment (`dead_leaves_model.tex:490-492`): if `0 ≤ s`, `0 ≤ rMax`, `r ≤ rMax`, and a
 disk of radius `r` centered at `p` meets `[0, s]^2`, then `p ∈ boundedSquare s rMax`. -/
 lemma mem_boundedSquare_of_exists_dist_le {s rMax r : ℝ} (hr : r ≤ rMax)
     {p : EuclideanSpace ℝ (Fin 2)}
@@ -893,19 +1096,20 @@ lemma mem_boundedSquare_of_exists_dist_le {s rMax r : ℝ} (hr : r ≤ rMax)
 
 end PowerLawAndSquare
 
-/-! ### Discrete generation algorithm (`alg:dlm`) -/
+/-! ### Discrete generation algorithm (Algorithm 1) -/
 
 section SimulationAlgorithm
 
-/-- State of the discrete dead leaves generation loop (`\label{alg:dlm}`): pixel assignment
-(`0` denotes unassigned) together with the next available visible leaf index `nextIdx`. -/
+/-- State of the discrete dead leaves generation loop (Algorithm 1,
+`dead_leaves_model.tex:508-533`): pixel assignment (`0` denotes unassigned) together with the next
+available visible leaf index `nextIdx`. -/
 structure DlmLoopState (a : Finset (EuclideanSpace ℝ (Fin 2))) where
   /-- Current pixel-to-leaf-number map (`0` for uncovered pixels). -/
   assign : a → ℕ
   /-- Next visible leaf label to assign (starts at `1`). -/
   nextIdx : ℕ
 
-/-- One iteration of the while loop in Algorithm 1 (`\label{alg:dlm}`, lines 513–518). -/
+/-- One iteration of the while loop in Algorithm 1 (`dead_leaves_model.tex:512-523`). -/
 def dlmLoopStep {a : Finset (EuclideanSpace ℝ (Fin 2))}
     (st : DlmLoopState a) (leafSet : Set (EuclideanSpace ℝ (Fin 2)))
     [DecidablePred (· ∈ leafSet)] : DlmLoopState a :=
@@ -922,10 +1126,11 @@ def dlmLoopRun {a : Finset (EuclideanSpace ℝ (Fin 2))}
   | 0 => { assign := fun _ ↦ 0, nextIdx := 1 }
   | m + 1 => dlmLoopStep (dlmLoopRun L m) (L m)
 
-/-- Loop invariant and exact visible-part specification for `dlmLoopRun` (`\label{alg:dlm}`):
-at step `m`, a pixel `x ∈ a` is assigned a nonzero label iff `x ∈ ⋃ k < m, L k`, distinct nonzero
-labels correspond to the first leaf covering `x`, and once `(a : Set _) ⊆ ⋃ k < m, L k` all pixels
-are nonzero so the loop guard `∃ x, assign x = 0` terminates. -/
+/-- Loop invariant and exact visible-part specification for `dlmLoopRun` (Algorithm 1,
+`dead_leaves_model.tex:508-533`): at step `m`, a pixel `x ∈ a` is assigned a nonzero label iff
+`x ∈ ⋃ k < m, L k`, distinct nonzero labels correspond to the first leaf covering `x`, and once
+`(a : Set _) ⊆ ⋃ k < m, L k` all pixels are nonzero so the loop guard `∃ x, assign x = 0`
+terminates. -/
 theorem dlmLoopRun_spec {a : Finset (EuclideanSpace ℝ (Fin 2))}
     (L : ℕ → Set (EuclideanSpace ℝ (Fin 2))) [∀ k, DecidablePred (· ∈ L k)] :
     ∀ m : ℕ,
@@ -1029,59 +1234,59 @@ theorem dlmLoopRun_spec {a : Finset (EuclideanSpace ℝ (Fin 2))}
 
 end SimulationAlgorithm
 
-/-! ### Running example (`ex1: environment`, `ex1: projection`) -/
+/-! ### Running example (Examples 1–2) -/
 
 section RunningExample
 
-/-- Leaf centers for Example 1 (`\label{ex1: environment}`): `(1.7, 1.7)`, `(0.3, 0.6)`,
+/-- Leaf centers for Example 1 (`dead_leaves_model.tex:56-123`): `(1.7, 1.7)`, `(0.3, 0.6)`,
 `(2.3, 0.6)`. -/
 @[expose] noncomputable def ex1Pos : Fin 3 → EuclideanSpace ℝ (Fin 2)
   | 0 => EuclideanGeometry.planarPoint (17 / 10) (17 / 10)
   | 1 => EuclideanGeometry.planarPoint (3 / 10) (6 / 10)
   | 2 => EuclideanGeometry.planarPoint (23 / 10) (6 / 10)
 
-/-- Leaf radii for Example 1 (`\label{ex1: environment}`): `1.1`, `1.5`, `1.8`. -/
+/-- Leaf radii for Example 1 (`dead_leaves_model.tex:56-123`): `1.1`, `1.5`, `1.8`. -/
 @[expose] noncomputable def ex1Radius : Fin 3 → ℝ
   | 0 => 11 / 10
   | 1 => 3 / 2
   | 2 => 9 / 5
 
-/-- Leaf closed sets for Example 1 (`\label{ex1: environment}`), indexed `0, 1, 2`. -/
+/-- Leaf closed sets for Example 1 (`dead_leaves_model.tex:56-123`), indexed `0, 1, 2`. -/
 @[expose] noncomputable def ex1Leaf : ℕ → Set (EuclideanSpace ℝ (Fin 2))
   | 0 => Metric.closedBall (ex1Pos 0) (ex1Radius 0)
   | 1 => Metric.closedBall (ex1Pos 1) (ex1Radius 1)
   | 2 => Metric.closedBall (ex1Pos 2) (ex1Radius 2)
   | _ + 3 => ∅
 
-/-- Continuous visible square `A = [0, 2]^2` in Example 1 (`\label{ex1: projection}`). -/
+/-- Continuous visible square `A = [0, 2]^2` in Example 2 (`dead_leaves_model.tex:232-277`). -/
 @[expose] def ex1Domain : Set (EuclideanSpace ℝ (Fin 2)) :=
   {p | p 0 ∈ Set.Icc 0 2 ∧ p 1 ∈ Set.Icc 0 2}
 
-/-- Discrete 9-pixel grid `a = {0, 1, 2}^2` in Example 1 (`\label{ex1: projection}`). -/
+/-- Discrete 9-pixel grid `a = {0, 1, 2}^2` in Example 2 (`dead_leaves_model.tex:232-277`). -/
 @[expose] noncomputable def ex1Pixels : Finset (EuclideanSpace ℝ (Fin 2)) :=
   ({0, 1, 2} : Finset ℕ).biUnion fun i ↦
     ({0, 1, 2} : Finset ℕ).image fun (j : ℕ) ↦ EuclideanGeometry.planarPoint (i : ℝ) (j : ℝ)
 
-/-- Visible part `v_1 = {(1, 1), (1, 2), (2, 1), (2, 2)}` in Example 1. -/
+/-- Visible part `v_1 = {(1, 1), (1, 2), (2, 1), (2, 2)}` in Example 2. -/
 @[expose] noncomputable def ex1PartOne : Finset (EuclideanSpace ℝ (Fin 2)) :=
   { EuclideanGeometry.planarPoint 1 1,
     EuclideanGeometry.planarPoint 1 2,
     EuclideanGeometry.planarPoint 2 1,
     EuclideanGeometry.planarPoint 2 2 }
 
-/-- Visible part `v_2 = {(0, 0), (0, 1), (1, 0), (0, 2)}` in Example 1. -/
+/-- Visible part `v_2 = {(0, 0), (0, 1), (1, 0), (0, 2)}` in Example 2. -/
 @[expose] noncomputable def ex1PartTwo : Finset (EuclideanSpace ℝ (Fin 2)) :=
   { EuclideanGeometry.planarPoint 0 0,
     EuclideanGeometry.planarPoint 0 1,
     EuclideanGeometry.planarPoint 1 0,
     EuclideanGeometry.planarPoint 0 2 }
 
-/-- Visible part `v_3 = {(2, 0)}` in Example 1. -/
+/-- Visible part `v_3 = {(2, 0)}` in Example 2. -/
 @[expose] noncomputable def ex1PartThree : Finset (EuclideanSpace ℝ (Fin 2)) :=
   { EuclideanGeometry.planarPoint 2 0 }
 
 /-- All three centers in Example 1 lie in the sampling square `B = [-2.5, 4.5]^2`
-(`\label{ex1: environment}`). -/
+(`dead_leaves_model.tex:56-123`). -/
 theorem ex1Pos_mem_boundSet (i : Fin 3) :
     ex1Pos i ∈ {p : EuclideanSpace ℝ (Fin 2) |
       p 0 ∈ Set.Icc (-5 / 2 : ℝ) (9 / 2) ∧ p 1 ∈ Set.Icc (-5 / 2 : ℝ) (9 / 2)} := by
@@ -1110,8 +1315,8 @@ private lemma mem_ex1Pixels_cases {p : EuclideanSpace ℝ (Fin 2)} (hp : p ∈ e
     Finset.mem_singleton] at hp
   rcases hp with ⟨i, rfl | rfl | rfl, j, rfl | rfl | rfl, rfl⟩ <;> simp
 
-/-- Exact visible leaf verification for Example 1 (`\label{ex1: projection}`): restricting the
-visible parts of the three closed disks to `{0, 1, 2}^2` produces `v_1`, `v_2`, `v_3`. -/
+/-- Exact visible leaf verification for Example 2 (`dead_leaves_model.tex:232-277`): restricting
+the visible parts of the three closed disks to `{0, 1, 2}^2` produces `v_1`, `v_2`, `v_3`. -/
 theorem ex1_visible_parts_eq :
     (∀ p : EuclideanSpace ℝ (Fin 2),
       (p ∈ visiblePart ex1Leaf ex1Domain 0 ∧ p ∈ ex1Pixels) ↔ p ∈ ex1PartOne) ∧
@@ -1119,131 +1324,71 @@ theorem ex1_visible_parts_eq :
       (p ∈ visiblePart ex1Leaf ex1Domain 1 ∧ p ∈ ex1Pixels) ↔ p ∈ ex1PartTwo) ∧
     (∀ p : EuclideanSpace ℝ (Fin 2),
       (p ∈ visiblePart ex1Leaf ex1Domain 2 ∧ p ∈ ex1Pixels) ↔ p ∈ ex1PartThree) := by
-  have h00_0 : EuclideanGeometry.planarPoint 0 0 ∉ ex1Leaf 0 := by
+  have h0 (x y : ℝ) : EuclideanGeometry.planarPoint x y ∈ ex1Leaf 0 ↔
+      (x - 17 / 10) ^ 2 + (y - 17 / 10) ^ 2 ≤ (11 / 10) ^ 2 := by
     rw [mem_ex1Leaf_iff_sq 0 0 rfl]; norm_num [ex1Pos, ex1Radius]
-  have h01_0 : EuclideanGeometry.planarPoint 0 1 ∉ ex1Leaf 0 := by
-    rw [mem_ex1Leaf_iff_sq 0 0 rfl]; norm_num [ex1Pos, ex1Radius]
-  have h02_0 : EuclideanGeometry.planarPoint 0 2 ∉ ex1Leaf 0 := by
-    rw [mem_ex1Leaf_iff_sq 0 0 rfl]; norm_num [ex1Pos, ex1Radius]
-  have h10_0 : EuclideanGeometry.planarPoint 1 0 ∉ ex1Leaf 0 := by
-    rw [mem_ex1Leaf_iff_sq 0 0 rfl]; norm_num [ex1Pos, ex1Radius]
-  have h20_0 : EuclideanGeometry.planarPoint 2 0 ∉ ex1Leaf 0 := by
-    rw [mem_ex1Leaf_iff_sq 0 0 rfl]; norm_num [ex1Pos, ex1Radius]
-  have h11_0 : EuclideanGeometry.planarPoint 1 1 ∈ ex1Leaf 0 := by
-    rw [mem_ex1Leaf_iff_sq 0 0 rfl]; norm_num [ex1Pos, ex1Radius]
-  have h12_0 : EuclideanGeometry.planarPoint 1 2 ∈ ex1Leaf 0 := by
-    rw [mem_ex1Leaf_iff_sq 0 0 rfl]; norm_num [ex1Pos, ex1Radius]
-  have h21_0 : EuclideanGeometry.planarPoint 2 1 ∈ ex1Leaf 0 := by
-    rw [mem_ex1Leaf_iff_sq 0 0 rfl]; norm_num [ex1Pos, ex1Radius]
-  have h22_0 : EuclideanGeometry.planarPoint 2 2 ∈ ex1Leaf 0 := by
-    rw [mem_ex1Leaf_iff_sq 0 0 rfl]; norm_num [ex1Pos, ex1Radius]
-  have h00_1 : EuclideanGeometry.planarPoint 0 0 ∈ ex1Leaf 1 := by
+  have h1 (x y : ℝ) : EuclideanGeometry.planarPoint x y ∈ ex1Leaf 1 ↔
+      (x - 3 / 10) ^ 2 + (y - 6 / 10) ^ 2 ≤ (3 / 2) ^ 2 := by
     rw [mem_ex1Leaf_iff_sq 1 1 rfl]; norm_num [ex1Pos, ex1Radius]
-  have h01_1 : EuclideanGeometry.planarPoint 0 1 ∈ ex1Leaf 1 := by
-    rw [mem_ex1Leaf_iff_sq 1 1 rfl]; norm_num [ex1Pos, ex1Radius]
-  have h02_1 : EuclideanGeometry.planarPoint 0 2 ∈ ex1Leaf 1 := by
-    rw [mem_ex1Leaf_iff_sq 1 1 rfl]; norm_num [ex1Pos, ex1Radius]
-  have h10_1 : EuclideanGeometry.planarPoint 1 0 ∈ ex1Leaf 1 := by
-    rw [mem_ex1Leaf_iff_sq 1 1 rfl]; norm_num [ex1Pos, ex1Radius]
-  have h20_1 : EuclideanGeometry.planarPoint 2 0 ∉ ex1Leaf 1 := by
-    rw [mem_ex1Leaf_iff_sq 1 1 rfl]; norm_num [ex1Pos, ex1Radius]
-  have h20_2 : EuclideanGeometry.planarPoint 2 0 ∈ ex1Leaf 2 := by
+  have h2 (x y : ℝ) : EuclideanGeometry.planarPoint x y ∈ ex1Leaf 2 ↔
+      (x - 23 / 10) ^ 2 + (y - 6 / 10) ^ 2 ≤ (9 / 5) ^ 2 := by
     rw [mem_ex1Leaf_iff_sq 2 2 rfl]; norm_num [ex1Pos, ex1Radius]
   have hmem_pix : ∀ x y : ℕ, x ≤ 2 → y ≤ 2 →
-      EuclideanGeometry.planarPoint (x : ℝ) (y : ℝ) ∈ ex1Pixels := by
-    intro x y hx hy
+      EuclideanGeometry.planarPoint (x : ℝ) (y : ℝ) ∈ ex1Pixels := fun x y hx hy ↦ by
     simp only [ex1Pixels, Finset.mem_biUnion, Finset.mem_image, Finset.mem_insert,
       Finset.mem_singleton]
-    refine ⟨x, by omega, y, by omega, rfl⟩
+    exact ⟨x, by omega, y, by omega, rfl⟩
   have hmem_dom : ∀ x y : ℝ, x ∈ Set.Icc 0 2 → y ∈ Set.Icc 0 2 →
-      EuclideanGeometry.planarPoint x y ∈ ex1Domain := fun x y hx hy ↦ by
-    exact ⟨by simpa using hx, by simpa using hy⟩
+      EuclideanGeometry.planarPoint x y ∈ ex1Domain := fun _ _ hx hy ↦
+    ⟨by simpa using hx, by simpa using hy⟩
   refine ⟨?_, ?_, ?_⟩
-  · intro p
-    constructor
+  · intro p; constructor
     · rintro ⟨hpv, hpp⟩
       rw [mem_visiblePart_iff] at hpv
       rcases mem_ex1Pixels_cases hpp with
-        rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-      · exact absurd hpv.1 h00_0
-      · exact absurd hpv.1 h01_0
-      · exact absurd hpv.1 h02_0
-      · exact absurd hpv.1 h10_0
-      · simp [ex1PartOne]
-      · simp [ex1PartOne]
-      · exact absurd hpv.1 h20_0
-      · simp [ex1PartOne]
-      · simp [ex1PartOne]
+        rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+        first | (simp [ex1PartOne]; done) | exact absurd hpv.1 (by rw [h0]; norm_num)
     · intro hp1
       simp only [ex1PartOne, Finset.mem_insert, Finset.mem_singleton] at hp1
-      rcases hp1 with rfl | rfl | rfl | rfl
-      · refine ⟨mem_visiblePart_iff.mpr ⟨h11_0, (fun j hj ↦ by omega),
-          hmem_dom 1 1 (by norm_num) (by norm_num)⟩,
-          by simpa using hmem_pix 1 1 (by decide) (by decide)⟩
-      · refine ⟨mem_visiblePart_iff.mpr ⟨h12_0, (fun j hj ↦ by omega),
-          hmem_dom 1 2 (by norm_num) (by norm_num)⟩,
-          by simpa using hmem_pix 1 2 (by decide) (by decide)⟩
-      · refine ⟨mem_visiblePart_iff.mpr ⟨h21_0, (fun j hj ↦ by omega),
-          hmem_dom 2 1 (by norm_num) (by norm_num)⟩,
-          by simpa using hmem_pix 2 1 (by decide) (by decide)⟩
-      · refine ⟨mem_visiblePart_iff.mpr ⟨h22_0, (fun j hj ↦ by omega),
-          hmem_dom 2 2 (by norm_num) (by norm_num)⟩,
-          by simpa using hmem_pix 2 2 (by decide) (by decide)⟩
-  · intro p
-    constructor
+      rcases hp1 with rfl | rfl | rfl | rfl <;>
+        refine ⟨mem_visiblePart_iff.mpr ⟨by rw [h0]; norm_num, fun _ _ ↦ by omega,
+          hmem_dom _ _ (by norm_num) (by norm_num)⟩, ?_⟩
+      · simpa using hmem_pix 1 1 (by decide) (by decide)
+      · simpa using hmem_pix 1 2 (by decide) (by decide)
+      · simpa using hmem_pix 2 1 (by decide) (by decide)
+      · simpa using hmem_pix 2 2 (by decide) (by decide)
+  · intro p; constructor
     · rintro ⟨hpv, hpp⟩
       rw [mem_visiblePart_iff] at hpv
       rcases mem_ex1Pixels_cases hpp with
-        rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-      · simp [ex1PartTwo]
-      · simp [ex1PartTwo]
-      · simp [ex1PartTwo]
-      · simp [ex1PartTwo]
-      · exact absurd h11_0 (hpv.2.1 0 zero_lt_one)
-      · exact absurd h12_0 (hpv.2.1 0 zero_lt_one)
-      · exact absurd hpv.1 h20_1
-      · exact absurd h21_0 (hpv.2.1 0 zero_lt_one)
-      · exact absurd h22_0 (hpv.2.1 0 zero_lt_one)
+        rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+        first
+        | (simp [ex1PartTwo]; done)
+        | (apply absurd hpv.1; rw [h1]; norm_num; done)
+        | (apply absurd _ (hpv.2.1 0 zero_lt_one); rw [h0]; norm_num)
     · intro hp2
       simp only [ex1PartTwo, Finset.mem_insert, Finset.mem_singleton] at hp2
-      rcases hp2 with rfl | rfl | rfl | rfl
-      · refine ⟨mem_visiblePart_iff.mpr ⟨h00_1,
-          (fun j hj ↦ by rw [show j = 0 by omega]; exact h00_0),
-          hmem_dom 0 0 (by norm_num) (by norm_num)⟩,
-          by simpa using hmem_pix 0 0 (by decide) (by decide)⟩
-      · refine ⟨mem_visiblePart_iff.mpr ⟨h01_1,
-          (fun j hj ↦ by rw [show j = 0 by omega]; exact h01_0),
-          hmem_dom 0 1 (by norm_num) (by norm_num)⟩,
-          by simpa using hmem_pix 0 1 (by decide) (by decide)⟩
-      · refine ⟨mem_visiblePart_iff.mpr ⟨h10_1,
-          (fun j hj ↦ by rw [show j = 0 by omega]; exact h10_0),
-          hmem_dom 1 0 (by norm_num) (by norm_num)⟩,
-          by simpa using hmem_pix 1 0 (by decide) (by decide)⟩
-      · refine ⟨mem_visiblePart_iff.mpr ⟨h02_1,
-          (fun j hj ↦ by rw [show j = 0 by omega]; exact h02_0),
-          hmem_dom 0 2 (by norm_num) (by norm_num)⟩,
-          by simpa using hmem_pix 0 2 (by decide) (by decide)⟩
-  · intro p
-    constructor
+      rcases hp2 with rfl | rfl | rfl | rfl <;>
+        refine ⟨mem_visiblePart_iff.mpr ⟨by rw [h1]; norm_num,
+          fun j _ ↦ by rw [show j = 0 by omega, h0]; norm_num,
+          hmem_dom _ _ (by norm_num) (by norm_num)⟩, ?_⟩
+      · simpa using hmem_pix 0 0 (by decide) (by decide)
+      · simpa using hmem_pix 0 1 (by decide) (by decide)
+      · simpa using hmem_pix 1 0 (by decide) (by decide)
+      · simpa using hmem_pix 0 2 (by decide) (by decide)
+  · intro p; constructor
     · rintro ⟨hpv, hpp⟩
       rw [mem_visiblePart_iff] at hpv
       rcases mem_ex1Pixels_cases hpp with
-        rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-      · exact absurd h00_1 (hpv.2.1 1 (by decide))
-      · exact absurd h01_1 (hpv.2.1 1 (by decide))
-      · exact absurd h02_1 (hpv.2.1 1 (by decide))
-      · exact absurd h10_1 (hpv.2.1 1 (by decide))
-      · exact absurd h11_0 (hpv.2.1 0 (by decide))
-      · exact absurd h12_0 (hpv.2.1 0 (by decide))
-      · simp [ex1PartThree]
-      · exact absurd h21_0 (hpv.2.1 0 (by decide))
-      · exact absurd h22_0 (hpv.2.1 0 (by decide))
+        rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+        first
+        | (simp [ex1PartThree]; done)
+        | (apply absurd _ (hpv.2.1 1 (by decide)); rw [h1]; norm_num; done)
+        | (apply absurd _ (hpv.2.1 0 (by decide)); rw [h0]; norm_num)
     · intro hp3
-      simp only [ex1PartThree, Finset.mem_singleton] at hp3
-      subst hp3
-      refine ⟨mem_visiblePart_iff.mpr ⟨h20_2,
-        (fun j hj ↦ by
-          rcases show j = 0 ∨ j = 1 by omega with rfl | rfl <;> [exact h20_0; exact h20_1]),
+      simp only [ex1PartThree, Finset.mem_singleton] at hp3; subst hp3
+      exact ⟨mem_visiblePart_iff.mpr ⟨by rw [h2]; norm_num, fun j _ ↦ by
+        rcases show j = 0 ∨ j = 1 by omega with rfl | rfl <;> [rw [h0]; rw [h1]] <;> norm_num,
         hmem_dom 2 0 (by norm_num) (by norm_num)⟩,
         by simpa using hmem_pix 2 0 (by decide) (by decide)⟩
 
@@ -1255,26 +1400,22 @@ theorem ex1_partition_union_and_disjoint :
     Disjoint ex1PartOne ex1PartThree ∧
     Disjoint ex1PartTwo ex1PartThree := by
   have h12 : Disjoint ex1PartOne ex1PartTwo := by
-    rw [Finset.disjoint_left]
-    intro p hp1 hp2
+    rw [Finset.disjoint_left]; intro p hp1 hp2
     simp only [ex1PartOne, ex1PartTwo, Finset.mem_insert, Finset.mem_singleton] at hp1 hp2
     rcases hp1 with rfl | rfl | rfl | rfl <;> rcases hp2 with h | h | h | h <;>
       rw [EuclideanGeometry.planarPoint_inj] at h <;> norm_num at h
   have h13 : Disjoint ex1PartOne ex1PartThree := by
-    rw [Finset.disjoint_left]
-    intro p hp1 hp3
+    rw [Finset.disjoint_left]; intro p hp1 hp3
     simp only [ex1PartOne, ex1PartThree, Finset.mem_insert, Finset.mem_singleton] at hp1 hp3
     rw [hp3] at hp1
     rcases hp1 with h | h | h | h <;> rw [EuclideanGeometry.planarPoint_inj] at h <;> norm_num at h
   have h23 : Disjoint ex1PartTwo ex1PartThree := by
-    rw [Finset.disjoint_left]
-    intro p hp2 hp3
+    rw [Finset.disjoint_left]; intro p hp2 hp3
     simp only [ex1PartTwo, ex1PartThree, Finset.mem_insert, Finset.mem_singleton] at hp2 hp3
     rw [hp3] at hp2
     rcases hp2 with h | h | h | h <;> rw [EuclideanGeometry.planarPoint_inj] at h <;> norm_num at h
   refine ⟨?_, h12, h13, h23⟩
-  ext p
-  constructor
+  ext p; constructor
   · intro hp
     simp only [Finset.mem_union, ex1PartOne, ex1PartTwo, ex1PartThree, Finset.mem_insert,
       Finset.mem_singleton] at hp
@@ -1284,16 +1425,16 @@ theorem ex1_partition_union_and_disjoint :
       simp only [ex1Pixels, Finset.mem_biUnion, Finset.mem_image, Finset.mem_insert,
         Finset.mem_singleton]
       exact ⟨x, by omega, y, by omega, rfl⟩
-    rcases hp with ((rfl | rfl | rfl | rfl) | (rfl | rfl | rfl | rfl)) | rfl
-    · simpa using hmem_pix 1 1 (by decide) (by decide)
-    · simpa using hmem_pix 1 2 (by decide) (by decide)
-    · simpa using hmem_pix 2 1 (by decide) (by decide)
-    · simpa using hmem_pix 2 2 (by decide) (by decide)
-    · simpa using hmem_pix 0 0 (by decide) (by decide)
-    · simpa using hmem_pix 0 1 (by decide) (by decide)
-    · simpa using hmem_pix 1 0 (by decide) (by decide)
-    · simpa using hmem_pix 0 2 (by decide) (by decide)
-    · simpa using hmem_pix 2 0 (by decide) (by decide)
+    rcases hp with ((rfl | rfl | rfl | rfl) | (rfl | rfl | rfl | rfl)) | rfl <;>
+      [simpa using hmem_pix 1 1 (by decide) (by decide);
+       simpa using hmem_pix 1 2 (by decide) (by decide);
+       simpa using hmem_pix 2 1 (by decide) (by decide);
+       simpa using hmem_pix 2 2 (by decide) (by decide);
+       simpa using hmem_pix 0 0 (by decide) (by decide);
+       simpa using hmem_pix 0 1 (by decide) (by decide);
+       simpa using hmem_pix 1 0 (by decide) (by decide);
+       simpa using hmem_pix 0 2 (by decide) (by decide);
+       simpa using hmem_pix 2 0 (by decide) (by decide)]
   · intro hp
     rcases mem_ex1Pixels_cases hp with
       rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
@@ -1327,16 +1468,14 @@ lemma ex1PartThree_def :
 
 /-- Cardinality of `ex1PartOne` (`#v_1 = 4`). -/
 theorem ex1PartOne_card : ex1PartOne.card = 4 := by
-  rw [ex1PartOne_def]
-  rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem,
+  rw [ex1PartOne_def, Finset.card_insert_of_notMem, Finset.card_insert_of_notMem,
     Finset.card_insert_of_notMem, Finset.card_singleton] <;>
     · simp only [Finset.mem_insert, Finset.mem_singleton, EuclideanGeometry.planarPoint_inj]
       norm_num
 
 /-- Cardinality of `ex1PartTwo` (`#v_2 = 4`). -/
 theorem ex1PartTwo_card : ex1PartTwo.card = 4 := by
-  rw [ex1PartTwo_def]
-  rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem,
+  rw [ex1PartTwo_def, Finset.card_insert_of_notMem, Finset.card_insert_of_notMem,
     Finset.card_insert_of_notMem, Finset.card_singleton] <;>
     · simp only [Finset.mem_insert, Finset.mem_singleton, EuclideanGeometry.planarPoint_inj]
       norm_num
@@ -1345,7 +1484,7 @@ theorem ex1PartTwo_card : ex1PartTwo.card = 4 := by
 theorem ex1PartThree_card : ex1PartThree.card = 1 := by
   rw [ex1PartThree_def, Finset.card_singleton]
 
-/-- Cardinality of the 9-pixel grid `ex1Pixels` in Example 1 (`\label{ex1: projection}`). -/
+/-- Cardinality of the 9-pixel grid `ex1Pixels` in Example 2 (`dead_leaves_model.tex:232-277`). -/
 theorem ex1Pixels_card : ex1Pixels.card = 9 := by
   obtain ⟨hun, h12, h13, h23⟩ := ex1_partition_union_and_disjoint
   rw [← hun, Finset.card_union_of_disjoint (Finset.disjoint_union_left.mpr ⟨h13, h23⟩),

@@ -1,5 +1,7 @@
 # Formalization of *A non-sequential arithmetical theory with pairing* (`arXiv:2509.15191v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of Juvenal Murwanashyaka, *"A non-sequential arithmetical theory with pairing"* (`arXiv:2509.15191v1`, `cantor_robinson.tex`), proving under standard Lean axioms that Robinson's arithmetic $\mathsf{Q}$ extended by the injectivity axiom $\Theta$ for the quadratic pairing term $\pi(x, y) = (x + y)^2 + x$ is not a Vaught theory (and hence not sequential), and consequently that the tree theory $\mathsf{T}$ of Kristiansen and Murwanashyaka is likewise neither a Vaught theory nor sequential.
 
 All declarations live strictly inside `namespace Papers.arxiv_2509_15191` across the 13 concrete submodules under `Papers/arxiv_2509_15191/`. All proofs rely only on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`; no `sorry`s, no extra axioms or megatheorems). Two minor source discrepancies in the preprint were repaired with verified counterexample theorems and sharp hypotheses; see `## Formalization Notes`.

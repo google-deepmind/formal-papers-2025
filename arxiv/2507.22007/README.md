@@ -1,5 +1,7 @@
 # Extending Bilipschitz Mappings between Separated Nets (`arXiv:2507.22007`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Michael Dymond and Vojtěch Kaluža, *"Extending Bilipschitz Mappings between Separated Nets"*, *Annales Fennici Mathematici* **51**(1) (2026), 237–260.
 
 ## Formalization Notes
@@ -35,7 +37,7 @@ All references below are to the compiled LaTeX source `ddim_p.tex` of Michael Dy
 - **Title**: *Extending Bilipschitz Mappings between Separated Nets*
 - **Author(s)**: Michael Dymond, Vojtěch Kaluža
 - **Copyright**: Copyright © 2026 Michael Dymond, Vojtěch Kaluža (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.22007 (`arXiv:2507.22007`); DOI: https://doi.org/10.54330/afm.181562; (2026), *Annales Fennici Mathematici*, 51(1), 237–260
+- **Source**: https://arxiv.org/abs/2507.22007 (`arXiv:2507.22007v3`); DOI: https://doi.org/10.54330/afm.181562; (2026), *Annales Fennici Mathematici*, 51(1), 237–260
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source paper (`ddim_p.tex`). No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -51,13 +51,13 @@ lattices*, `arXiv:2503.02627v1`.
 ## Source correspondence
 
 - `main.tex`:
-  - `\label{sec_notations}`, `\label{eq_phi_couplage}`:
+  - Section 1.4, Eq. (10):
     `intLatticeVec`, `unitCube`, `uniformUnitCubeMeasure`, `fourierPaper`, `fourierPaperReal`,
     `perturbationCharFun`, `one_sub_norm_sq_perturbationCharFun`, `iteratedConv`.
 
 ## Formalization Notes
 
-In `main.tex` equation `\eqref{eq_phi_couplage}` (line 303), under the $2\pi$-characteristic
+In `main.tex` Eq. (10) (line 303), under the $2\pi$-characteristic
 function $\varphi(t) = \mathbb{E}[e^{2\pi i t \cdot \xi_0}]$ of Section 1.4, the identity
 $1 - \cos(2\pi \theta) = 2 \sin^2(\pi \theta)$ gives
 $1 - |\varphi(t)|^2 = 2\,\mathbb{E}[\sin^2(\pi (\xi - \xi') \cdot t)]$
@@ -565,7 +565,7 @@ theorem perturbationCharFun_congr_identDistrib {d : ℕ} {Ω Ω' : Type*}
   rw [perturbationCharFun_eq_charFun h.aemeasurable_fst,
     perturbationCharFun_eq_charFun h.aemeasurable_snd, h.map_eq]
 
-/-- Independent-copy coupling formula for $1 - |\varphi(t)|^2$ (equation `\eqref{eq_phi_couplage}`
+/-- Independent-copy coupling formula for $1 - |\varphi(t)|^2$ (Eq. (10)
 with the exact $\pi$ factor): if $\xi, \xi'$ are independent with the same law as $\xi_0$, then
 $1 - |\varphi(t)|^2 = 2\,\mathbb{E}[\sin^2(\pi \langle t, \xi - \xi'\rangle)]$. -/
 theorem one_sub_norm_sq_perturbationCharFun {d : ℕ} {Ω : Type*} [MeasurableSpace Ω]

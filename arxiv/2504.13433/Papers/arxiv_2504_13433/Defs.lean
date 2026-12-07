@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: William Cook, "A Recursive Block Pillar
-   Structure in the Kolakoski Sequence K(1,3)", arXiv:2504.13433 (v1),
+   Structure in the Kolakoski Sequence K(1,3)", arXiv:2504.13433 (v2),
    https://arxiv.org/abs/2504.13433. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the run-length generation operator `𝒢(R, s)` on the alphabet `{1, 3}`,
 the recursive block sequences `B_n` and pillar sequences `P_n`, and their basic parity and
-terminal-symbol properties for the Kolakoski sequence `K(1,3)` (`arXiv:2504.13433v1`).
+terminal-symbol properties for the Kolakoski sequence `K(1,3)` (`arXiv:2504.13433v2`).
 
 ## Main declarations
 

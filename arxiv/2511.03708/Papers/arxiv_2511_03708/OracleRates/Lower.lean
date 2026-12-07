@@ -14,18 +14,16 @@ public import Papers.arxiv_2511_03708.OracleRates.OnlineLower
 public import Papers.arxiv_2511_03708.OracleRates.FiniteLayout
 
 import Mathlib.MeasureTheory.Integral.Prod
-import all Papers.arxiv_2511_03708.ProblemSetup
-import all Papers.arxiv_2511_03708.LowerBound.HardInstances
 
 /-!
-# Finite-Margin Batched Oracle Minimax Lower Bound (`Proposition 2` / `Theorem 5`)
+# Finite-Margin Batched Oracle Minimax Lower Bound (`Proposition 2` / `Proposition 8`)
 
 Formalizes the batched finite-margin (`α ≤ d / β`) oracle minimax lower bound
 `proposition_oracle_rate_finite_lower` (`c₁ * M^{-4} * T^{h_M(α)} ≤ oracleRegret`).
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.03708v1`):
+From `main.tex` (`arXiv:2511.03708v2`):
 - Section 2.2
 - Appendix A.4
 -/
@@ -797,7 +795,7 @@ private theorem oracleCut_sub {M T : ℕ} (hM : 1 ≤ M) (hT : 1 ≤ T) {γ D : 
     (1 / 2 : ℝ) * oracleA T (hFun M γ) γ (k + 1) ≤
       ((oracleCut M T (hFun M γ) γ (k + 1) - oracleCut M T (hFun M γ) γ k : ℕ) : ℝ) := by
   have hden : 0 < 1 - γ ^ M := sub_pos.mpr (pow_lt_one₀ hγ0.le hγ1 (by omega))
-  have hh : 0 ≤ hFun M γ := (div_pos (sub_pos.mpr hγ1) hden).le
+  have hh : 0 ≤ hFun M γ := by rw [hFun_def]; exact (div_pos (sub_pos.mpr hγ1) hden).le
   have hlo := oracleCut_le_oracleA hT (hFun M γ) γ hk
   have hrat := oracleA_ratio hT hh hγ0 hγ1 hD hBig hk
   have hge1 := oracleA_ge_one hT hh hγ0.le hγ1 k
@@ -873,7 +871,7 @@ private theorem finite_lower_small {d M T M₀ : ℕ} (hd : 1 ≤ d) (hM : 2 ≤
     rw [oracleExponent_def, ite_eq_right_iff.mpr fun h0 ↦ absurd h0 hα_top]
   rw [hor_eq]
   have hdenM_pos : 0 < 1 - γ ^ M := sub_pos.mpr (pow_lt_one₀ hγ_pos.le hγ_lt1 (by omega))
-  have hh_pos : 0 < h := div_pos (sub_pos.mpr hγ_lt1) hdenM_pos
+  have hh_pos : 0 < h := by dsimp [h]; rw [hFun_def]; exact div_pos (sub_pos.mpr hγ_lt1) hdenM_pos
   have hon := oracleRegret_online_lower_bound hd (by omega : 1 ≤ M) hMT hβ0 hβ1 hL
     hcLow_pos hcLow hcHigh hδ₀ hδ₀_gap hD₀ hα_top hα_le
   have hh_sub : h - (1 - γ) = h * γ ^ M := by
@@ -944,7 +942,7 @@ private theorem finite_lower_large_bigM {d M T M₀ : ℕ} (hd : 1 ≤ d) (hM : 
   have h1γ_pos : 0 < 1 - γ := sub_pos.mpr hγ_lt1
   let h := hFun M γ
   have hdenM_pos : 0 < 1 - γ ^ M := sub_pos.mpr (pow_lt_one₀ hγ_pos.le hγ_lt1 (by omega))
-  have hh_pos : 0 < h := div_pos h1γ_pos hdenM_pos
+  have hh_pos : 0 < h := by dsimp [h]; rw [hFun_def]; exact div_pos h1γ_pos hdenM_pos
   let a := oracleA T h γ
   let cut := oracleCut M T h γ
   let base := oracleBase M D T h γ
@@ -1247,7 +1245,7 @@ private theorem finite_lower_large_smallM {d M T M₀ : ℕ} (hd : 1 ≤ d) (hM 
   have h1γ_pos : 0 < 1 - γ := sub_pos.mpr hγ_lt1
   let h := hFun M γ
   have hdenM_pos : 0 < 1 - γ ^ M := sub_pos.mpr (pow_lt_one₀ hγ_pos.le hγ_lt1 (by omega))
-  have hh_pos : 0 < h := div_pos h1γ_pos hdenM_pos
+  have hh_pos : 0 < h := by dsimp [h]; rw [hFun_def]; exact div_pos h1γ_pos hdenM_pos
   let a := oracleA T h γ
   let cut := oracleCut M T h γ
   let base := oracleBase M D T h γ

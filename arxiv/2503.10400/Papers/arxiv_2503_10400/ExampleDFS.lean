@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Akira Sone, Akram Touil, Kenji Maeda, Paola
    Cappellaro, Sebastian Deffner, "No-go theorem for environment-assisted invariance in
-   non-unitary dynamics", arXiv:2503.10400 (v1), https://arxiv.org/abs/2503.10400, DOI:
+   non-unitary dynamics", arXiv:2503.10400 (v3), https://arxiv.org/abs/2503.10400, DOI:
    https://doi.org/10.1088/1367-2630/ade46f. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ import TauCeti.Analysis.CStarAlgebra.CStarMatrix
 /-!
 # Section 5: Four-Dimensional DFS Envariance Example
 
-Formalization of Section 5 (`\label{sec:example}`) of `arXiv:2503.10400v1`, exhibiting a
+Formalization of Section 5 (`\label{sec:example}`) of `arXiv:2503.10400v3`, exhibiting a
 four-dimensional two-qubit example of non-unitary envariance operations (`\Phi_{\mathcal{S}} =
 \Phi_{\mathcal{E}}`) acting as the Pauli-`X` gate on `span {|0,0⟩, |1,1⟩}` and as amplitude
 damping on `span {|0,1⟩, |1,0⟩}` (using standard Lean axioms).
@@ -45,7 +45,7 @@ damping on `span {|0,1⟩, |1,0⟩}` (using standard Lean axioms).
 
 ## Source correspondence
 
-Corresponds to `outputFinal.tex` (`arXiv:2503.10400v1`):
+Corresponds to `outputFinal.tex` (`arXiv:2503.10400v3`):
 Section 5 (`\label{sec:example}`, lines 594–707), including `\label{app:eq:recover}`.
 -/
 

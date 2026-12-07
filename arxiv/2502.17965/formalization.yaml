@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2502.17965"
-  description: "Lean 4 formalization of \"On derivations and semiprime ideal of rings\" (arXiv:2502.17965v2)."
+  description: "Lean 4 formalization of \"On derivations and semiprime ideal of rings\" (arXiv:2502.17965v3)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -21,10 +21,10 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2025
-    url: "https://arxiv.org/abs/2502.17965v2"
+    url: "https://arxiv.org/abs/2502.17965v3"
     source_category: "arxiv"
     arxiv: "2502.17965"
-    arxiv_version: "v2"
+    arxiv_version: "v3"
     submitted_date: "2025-11-26"
     updated_date: "2025-11-27"
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xun Tang, Haoxuan Chen, Yuehaw Khoo, Lexing
    Ying, "Sketch Tomography: Hybridizing Classical Shadow and Matrix Product State",
-   arXiv:2512.03333 (v1), https://arxiv.org/abs/2512.03333. Original paper copyright (c) 2026
+   arXiv:2512.03333 (v2), https://arxiv.org/abs/2512.03333. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ Formalizes the `{L, L + 1}` Frobenius coin partition (`mergedBlockLen`, `mergedB
 (`restrictTT`, `mergeCore`, `mergedTT`, `mergedTT_eval`, `ttFrobNorm_mergedTT_eval`), and the
 multi-linear sub-chain Frobenius perturbation bound (`frobenius_norm_corePhysMat_sub_mergeCore_le`,
 `global_component_perturbation_bound`,
-`arXiv:2512.03333v1`, `sn-article.tex` §4.4 L942–1004).
+`arXiv:2512.03333v2`, `sn-article.tex` §4.4 L942–1004).
 
 ## Main declarations
 

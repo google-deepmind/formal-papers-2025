@@ -1,5 +1,7 @@
 # Uplink Rate Maximization for Pinching Antenna-Assisted Covert Backscatter Communication
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 A Lean 4 formalization of the mathematical model, detection error analysis, and alternating rate-maximization theorems from Yulei Wang, Yalin Liu, Yaru Fu, and Yuanwei Liu, *"Uplink Rate Maximization for Pinching Antenna- Assisted Covert Backscatter Communication"*, `arXiv:2512.10970v1`.
 
 ## Formalization Notes

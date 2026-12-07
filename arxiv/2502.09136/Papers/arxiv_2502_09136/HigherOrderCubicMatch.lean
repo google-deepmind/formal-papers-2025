@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Blaschke, T. Romańczukiewicz, K.
-   Sławińska, A. Wereszczyński, "Oscillons from $Q$-balls", arXiv:2502.09136 (v1),
-   https://arxiv.org/abs/2502.09136v1. Original paper copyright (c) 2025 the author(s), licensed
+   Sławińska, A. Wereszczyński, "Oscillons from $Q$-balls", arXiv:2502.09136 (v2),
+   https://arxiv.org/abs/2502.09136v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 Formalizes the cubic potential (`a_3 = 1, a_4 = a_5 = a_6 = 0`) higher-order dressed oscillon
 and its `O(\lambda^3)` expansion from Section 6 of *Oscillons from $Q$-balls*
-(`arXiv:2502.09136v1`, Eqs. 1119–1128):
+(`arXiv:2502.09136v2`, Eqs. 1119–1128):
 * `cubicDressedTruncated` and `cubicDressedTruncated_eq_hoDressed`: proves that substituting
   `deformedQBall (2 / 25) lam` into `hoDressedOscillon 1 0` yields the closed trigonometric
   expansion `2\sqrt{6/5} r \cos(\omega t) - (4/5) r^2 \cos(2\omega t) + (12/5) r^2 +`
@@ -36,7 +36,7 @@ and its `O(\lambda^3)` expansion from Section 6 of *Oscillons from $Q$-balls*
 
 ## Source correspondence
 
-* `RG_oscillon_long_v9.tex` (`arXiv:2502.09136v1`), Section 6, Eqs. (1119)–(1128).
+* `RG_oscillon_long_v9.tex` (`arXiv:2502.09136v2`), Section 6, Eqs. (1119)–(1128).
 
 ## Formalization Notes
 

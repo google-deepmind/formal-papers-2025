@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffrey Shallit, "The Tribonacci constant
-   and finite automata", arXiv:2510.10834 (v1), https://arxiv.org/abs/2510.10834v1. Original paper
+   and finite automata", arXiv:2510.10834 (v2), https://arxiv.org/abs/2510.10834v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the algebraic-irrationality and Kronecker-density half of Section 4
 ("The main theorem", lines 226–264) of Jeffrey Shallit,
-*The Tribonacci constant and finite automata* (`arXiv:2510.10834v1`), using the canonical
+*The Tribonacci constant and finite automata* (`arXiv:2510.10834v2`), using the canonical
 equidistribution theorem `Real.isEquidistributedModOne_nat_mul_add_iff` from
 `PaperLib.NumberTheory.Equidistribution.Polynomial`:
 
@@ -48,7 +48,7 @@ equidistribution theorem `Real.isEquidistributedModOne_nat_mul_add_iff` from
 
 ## Source correspondence
 
-* `trib2.tex`, Section 4 (lines 226–264, `arXiv:2510.10834v1`).
+* `trib2.tex`, Section 4 (lines 226–264, `arXiv:2510.10834v2`).
 -/
 
 public section

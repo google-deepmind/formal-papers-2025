@@ -24,13 +24,14 @@ Perfect collar realization (`HasPerfectCollarNetwork`) closed under `identityNet
 strictly positive `colRescale`, and `colDouble` (`main.tex`, Section 2, Lemma 2.7).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_19275
 
 section EdgeArcExtension
 
 /-- First-half reparametrization `s ↦ min 1 (2s)` on `[0, 1]`. -/
+@[expose]
 def halfParam1 (s : Set.Icc (0 : ℝ) 1) : Set.Icc (0 : ℝ) 1 :=
   ⟨min 1 (2 * (s : ℝ)), ⟨by have := s.2.1; positivity, min_le_left _ _⟩⟩
 
@@ -39,6 +40,7 @@ theorem halfParam1_coe (s : Set.Icc (0 : ℝ) 1) :
     ((halfParam1 s : Set.Icc (0 : ℝ) 1) : ℝ) = min 1 (2 * (s : ℝ)) := rfl
 
 /-- Second-half reparametrization `s ↦ max 0 (2s - 1)` on `[0, 1]`. -/
+@[expose]
 def halfParam2 (s : Set.Icc (0 : ℝ) 1) : ℝ := max 0 (2 * (s : ℝ) - 1)
 
 lemma halfParam2_bounds (s : Set.Icc (0 : ℝ) 1) : 0 ≤ halfParam2 s ∧ halfParam2 s ≤ 1 :=
@@ -68,6 +70,7 @@ theorem convex_combo_lt_of_endpoints_lt {x₁ y₁ x₂ y₂ τ₁ τ₂ : ℝ}
   linarith
 
 /-- Embed an unmoved edge `e` of `N` directly into `S¹ × [N.a, N.b + 1]`. -/
+@[expose]
 def liftCylinderArc (N : CylindricalNetwork) (e : N.E) :
     C(Set.Icc (0 : ℝ) 1, Circle × Set.Icc N.a (N.b + 1)) where
   toFun s :=
@@ -90,6 +93,7 @@ theorem liftCylinderArc_apply_snd (N : CylindricalNetwork) (e : N.E) (s : Set.Ic
 `(embedV (dst e)).1 = exp θ₁`)
 from `S¹ × [N.a, N.b]` onto `S¹ × [N.a, N.b + 1]` by continuing along a straight collar segment to
 `(Circle.exp θ₂, z₂)` with `N.b < z₂ ≤ N.b + 1`. -/
+@[expose]
 noncomputable def extendSinkEdgeArc (N : CylindricalNetwork) (e : N.E)
     (θ₁ θ₂ z₂ : ℝ) (_hz_dst : ((N.embedV (N.dst e)).2 : ℝ) = N.b)
     (hz₂_gt : N.b < z₂) (hz₂_le : z₂ ≤ N.b + 1) :
@@ -264,6 +268,7 @@ end EdgeArcExtension
 section PerfectCollarRealization
 
 /-- Perfect cylindrical collar realization predicate (`HasCollarNetwork` with `N.IsPerfect`). -/
+@[expose]
 def HasPerfectCollarNetwork {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ) : Prop :=
   ∃ (N : CylindricalNetwork) (srcs : Fin m ↪ N.V) (snks : Fin n ↪ N.V) (θ_src θ_snk : ℝ),
     N.IsPerfect ∧ (∀ i, N.IsSource (srcs i)) ∧ (∀ j, N.IsSink (snks j)) ∧

@@ -1,5 +1,7 @@
 # Lean 4 Formalization of Santosuosso–Klinz–Wogrin (`arXiv:2510.09357v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete, `sorry`-free Lean 4 formalization under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) of the mathematical models, guarantees, algorithms, and asymptotic/stakeholder bounds in *What Are We Clustering For? Establishing Performance Guarantees for Time Series Aggregation in Generation Expansion Planning* (`arXiv:2510.09357v1`, compiled source `elsarticle-template-num.tex`), exported via [`Papers/arxiv_2510_09357.lean`](Papers/arxiv_2510_09357/) inside `namespace Papers.arxiv_2510_09357`.
 
 ## Formalization Notes

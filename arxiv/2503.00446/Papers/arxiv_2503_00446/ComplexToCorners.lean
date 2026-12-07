@@ -27,17 +27,17 @@ import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
 /-!
 # From Complex Equivariant Diffeomorphisms to Corners (`arXiv:2503.00446`, Thm 4.1(1)–(2))
 
-Formalizes Lemma 4.4 (`\label{RPl1}`, `main.tex:589–603`) and Parts (1) and (2) of Theorem 4.1
-(`\label{RPth}`, `main.tex:506–536`) under standard Lean axioms:
+Formalizes Lemma 4.4 (`main.tex:589–603`) and Parts (1) and (2) of Theorem 4.1
+(`main.tex:506–536`) under standard Lean axioms:
 - Induced orbit-space homeomorphism `orbitHomeomorphOfComplexDiffeo : P.carrier ≃ₜ Q.carrier`,
   facet/vertex preservation, and global matching of vertex open covers `complexVertexOpen`;
-- Lemma 4.4 (`\label{RPl1}`): local `(Fin n → Circle)`-equivariant $C^\infty$ slice diffeomorphism
+- Lemma 4.4: local `(Fin n → Circle)`-equivariant $C^\infty$ slice diffeomorphism
   `vertexSliceDiffeomorph` and aligned `TorusEquivC1Diffeo n` bundle `sliceDiffeoOfComplex` (with
   full $C^\infty$ regularity `contDiffOn_sliceDiffeoOfComplex`);
-- Theorem 4.1(1) (`\label{RPth}`): global continuous real-valued phase lifts
+- Theorem 4.1(1): global continuous real-valued phase lifts
   `ψ : P.carrier → F₁ → ℝ` and global polar representation `exists_polar_form_of_complexDiffeo`
   via contractibility of `P.carrier` and Bruschlinsky's theorem;
-- Theorem 4.1(2) (`\label{RPth}`): $C^1$ diffeomorphism `quadraticCornersDiffeomorphOfComplex`
+- Theorem 4.1(2): $C^1$ diffeomorphism `quadraticCornersDiffeomorphOfComplex`
   between `P.QuadraticPolytopeCorners` and `Q.QuadraticPolytopeCorners` preserving facets and
   satisfying vanishing off-diagonal boundary partial derivatives
   `quadraticCornersDiffeomorphOfComplex_boundary_deriv`.

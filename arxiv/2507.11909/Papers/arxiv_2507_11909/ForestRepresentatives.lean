@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: V. A. Buslov, "Splitting a graph by a
    given partition of the set of vertices based on the minimum weight of the induced trees",
-   arXiv:2507.11909 (v1) (2025-09-21), https://arxiv.org/abs/2507.11909v1. Original paper
+   arXiv:2507.11909 (v2) (2025-09-21), https://arxiv.org/abs/2507.11909v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ Formalization of Subsection 2.3 (tree-divisibility of spanning entering forests,
 **Proposition 3**, representatives and principals, **Proposition 4**, **Proposition 5**, and
 **Proposition 6** `Eq. fv` / `Eq. weifa`) from V. A. Buslov, *Splitting a graph by a given
 partition of the set of vertices based on the minimum weight of the induced trees*
-(`Splitting.tex`, `arXiv:2507.11909v1`).
+(`Splitting.tex`, `arXiv:2507.11909v2`).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ partition of the set of vertices based on the minimum weight of the induced tree
 None in the sections formalized here.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function Relation Digraph
 
@@ -61,7 +61,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- A digraph `F` is a *tree-divisible entering forest* with respect to partition `P` if `F` is an
 entering forest and `F|_X` is an entering tree on `X` for every `X ∈ P.parts` (§2.3 line 505). -/
-def IsDivisibleEnteringForest (F : Digraph V)
+@[expose] def IsDivisibleEnteringForest (F : Digraph V)
     (P : Finpartition (Finset.univ : Finset V)) : Prop :=
   IsEnteringForest F ∧
     ∀ X ∈ P.parts,
@@ -366,13 +366,13 @@ theorem IsDivisibleEnteringForest.splittingDigraph_mem_kEnteringForests_and_arcC
 
 /-- A spanning forest `F' : Digraph P.parts` is a *representative* of a tree-divisible entering
 forest `F` if `F' = F|ℵ` (§2.3 line 534). -/
-def IsRepresentative (F : Digraph V) (P : Finpartition (Finset.univ : Finset V))
+@[expose] def IsRepresentative (F : Digraph V) (P : Finpartition (Finset.univ : Finset V))
     (F' : Digraph P.parts) : Prop :=
   IsDivisibleEnteringForest F P ∧ F' = splittingDigraph F P
 
 /-- `F : Digraph V` is a *principal* of `F' : Digraph P.parts` in `Ψ` if `F ≤ Ψ` and `F'` is the
 representative of `F` (§2.3 line 534). -/
-def IsPrincipal (Ψ : Digraph V) (P : Finpartition (Finset.univ : Finset V))
+@[expose] def IsPrincipal (Ψ : Digraph V) (P : Finpartition (Finset.univ : Finset V))
     (F' : Digraph P.parts) (F : Digraph V) : Prop :=
   F ≤ Ψ ∧ IsRepresentative F P F'
 

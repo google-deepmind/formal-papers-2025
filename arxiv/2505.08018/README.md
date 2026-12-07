@@ -1,46 +1,48 @@
-# The polytope of all $q$-rank functions (`arXiv:2505.08018v1`)
+# The polytope of all $q$-rank functions (`arXiv:2505.08018v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *The polytope of all $q$-rank functions*
 - **Author(s)**: Gianira N. Alfarano, Sebastian Degen
 - **Copyright**: Copyright © 2026 Gianira N. Alfarano, Sebastian Degen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.08018 (`arXiv:2505.08018v1`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2505.08018 (`arXiv:2505.08018v2`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Formalization Notes
 
-All definitions, constructions, lemmas, propositions, theorems, corollaries, remarks, and mathematical examples in Gianira N. Alfarano and Sebastian Degen, *The polytope of all $q$-rank functions* (`arXiv:2505.08018v1`), are formalized inside `namespace Papers.arxiv_2505_08018` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms.
+All definitions, constructions, lemmas, propositions, theorems, corollaries, remarks, and mathematical examples in Gianira N. Alfarano and Sebastian Degen, *The polytope of all $q$-rank functions* (`arXiv:2505.08018v2`), are formalized inside `namespace Papers.arxiv_2505_08018` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms.
 
-The following typographical and boundary-condition discrepancies in `main.tex` (`arXiv:2505.08018v1`) were identified during formalization; each is accompanied by a compiling counterexample on canonical carriers in the Lean 4 modules and a sharp repaired theorem matching the preprint's proof:
+The following typographical and boundary-condition discrepancies in `main.tex` (`arXiv:2505.08018v2`) were identified during formalization; each is accompanied by a compiling counterexample on canonical carriers in the Lean 4 modules and a sharp repaired theorem matching the preprint's proof:
 
-1. **Example 3.3 (`main.tex:343, 356`, `arXiv:2505.08018v1`)**:
+1. **Example 3.3 (`main.tex:343, 356`, `arXiv:2505.08018v2`)**:
    The $\mathcal{H}$-representation $Av \le b$ of $\mathcal{P}_2^2 \subseteq \mathbb{R}^5$ displays the $11$ inequalities from the preceding table (with $11$ explicit rows in $A$ and $11$ entries in $b$), while printing the ambient matrix and vector dimensions as $\mathbb{R}^{10 \times 5}$ and $\mathbb{R}^{10}$ instead of $\mathbb{R}^{11 \times 5}$ and $\mathbb{R}^{11}$. Formalized with $11 \times 5$ and $11$-entry types in `Papers.arxiv_2505_08018.ex33MatrixA`, `Papers.arxiv_2505_08018.ex33VectorB`, and `Papers.arxiv_2505_08018.mem_qRankPolytope_zmod2_fin2_iff_matrix_le` ([PolytopeExamples.lean](Papers/arxiv_2505_08018/PolytopeExamples.lean)).
 
-2. **Example 3.6 (`main.tex:449`, `arXiv:2505.08018v1`)**:
+2. **Example 3.6 (`main.tex:449`, `arXiv:2505.08018v2`)**:
    Under the fixed subspace order $\langle 01 \rangle \preceq \langle 10 \rangle \preceq \langle 11 \rangle \prec \mathbb{F}_2^2$ declared at line 407, the $2$-face $F_{2,2} = \bar{\mathcal{P}}_2^2 \cap \{v_1 + v_3 = 2\}$ consists of points with $v_1 = v_3 = 1$, so its single-loop $q$-matroid has loop space $\langle 10 \rangle$ (coordinates $(1, 0, 1, 1)$) rather than $\langle 01 \rangle$; symmetrically, $F_{2,3} = \bar{\mathcal{P}}_2^2 \cap \{v_2 + v_3 = 2\}$ consists of points with $v_2 = v_3 = 1$, so its single-loop $q$-matroid has loop space $\langle 01 \rangle$ (coordinates $(0, 1, 1, 1)$) rather than $\langle 10 \rangle$ (line 449 swaps the two loop spaces). Verified in `Papers.arxiv_2505_08018.reducedQRankPolytope_zmod2_fin2_face_F2_2` and `Papers.arxiv_2505_08018.reducedQRankPolytope_zmod2_fin2_face_F2_3` ([PolytopeExamples.lean](Papers/arxiv_2505_08018/PolytopeExamples.lean)).
 
-3. **Lemma 5.10(3) (`main.tex:858-861`, `arXiv:2505.08018v1`)**:
+3. **Lemma 5.10(3) (`main.tex:858-861`, `arXiv:2505.08018v2`)**:
    Lemma 5.10(3) states $\mathcal{Z}_{\mathcal{M}_{\mathcal{S}}} = \mathcal{S} \cup \{E, \langle 0 \rangle\}$ for all $1 \le k \le n - 1$ and every paving collection $\mathcal{S} \subseteq \mathcal{L}(E)_k$. When $\mathcal{S} \ne \emptyset$:
    - if $k = n - 1$, then $E \in J = \mathcal{L}(E)_{k+1} \cap \{Y \mid \exists S \in \mathcal{S},\, S \le Y\}$ is not cyclic in $\mathcal{M}_{\mathcal{S}}$;
    - if $k = 1$, then $\langle 0 \rangle \in I = \mathcal{L}(E)_{k-1} \cap \{H \mid \exists S \in \mathcal{S},\, H \le S\}$ is not a flat of $\mathcal{M}_{\mathcal{S}}$.
    On $\mathbb{F}_2^3$, `Papers.arxiv_2505_08018.lem510_counterexample_k_eq_n_sub_one` ($k = 2$, $\mathcal{S} = \{\langle e_1, e_2 \rangle\}$) proves $\top \notin \mathcal{Z}$ and `Papers.arxiv_2505_08018.lem510_counterexample_k_eq_one` ($k = 1$, $\mathcal{S} = \{\langle e_1 \rangle\}$) proves $\bot \notin \mathcal{Z}$. `Papers.arxiv_2505_08018.paving_isCyclicFlat_iff_exact` gives the exact formula for all $1 \le k \le n - 1$, while `Papers.arxiv_2505_08018.paving_isCyclicFlat_iff_of_two_le` recovers $\mathcal{S} \cup \{E, \langle 0 \rangle\}$ under $(2 \le k \land k + 2 \le n) \lor \mathcal{S} = \emptyset$ ([PavingCombination.lean](Papers/arxiv_2505_08018/PavingCombination.lean)).
 
-4. **Theorem 5.12 and Corollary 5.13 (`main.tex:898-931`, `arXiv:2505.08018v1`)**:
+4. **Theorem 5.12 and Corollary 5.13 (`main.tex:898-931`, `arXiv:2505.08018v2`)**:
    The proof of Theorem 5.12 assumes $\mathcal{M}_1$ and $\mathcal{M}_2$ have no loops because they are paving, whereas a paving $q$-matroid $\mathcal{M}_{\mathcal{S}_i}$ of rank $k = 1$ with $\mathcal{S}_i \ne \emptyset$ has each $S \in \mathcal{S}_i$ as a loop ($\rho(S) = k - 1 = 0$). For disjoint $\mathcal{S}_1, \mathcal{S}_2 \subseteq \mathcal{L}(E)_1$ with $k = 1$, no $S \in \mathcal{S}_1$ is cyclic in $\mathcal{M}$ (for $H = \langle 0 \rangle$, $\rho(S) - \rho(\langle 0 \rangle) = \rho(S)$ violates condition (2) of cyclic spaces). On $\mathbb{F}_2^3$ with $\mathcal{S}_1 = \{\langle e_1 \rangle\}$, $\mathcal{S}_2 = \{\langle e_2 \rangle\}$, and $\lambda = 1/2$, `Papers.arxiv_2505_08018.thm512_counterexample_k_eq_one` proves $\neg \mathcal{M}.\mathrm{IsCyclic}\ \langle e_1 \rangle$ and $\neg \mathcal{M}.\mathrm{IsCyclicFlat}\ \langle e_1 \rangle$. Theorem 5.12 and Corollary 5.13 are proved verbatim for $2 \le k \le n - 1$ (`Papers.arxiv_2505_08018.pavingConvComb_isCyclic_iff`, `Papers.arxiv_2505_08018.pavingConvComb_isCyclicFlat_iff`), and the exact $k = 1$ characterizations are proved in `Papers.arxiv_2505_08018.pavingConvComb_k_one_isCyclic_iff` and `Papers.arxiv_2505_08018.pavingConvComb_k_one_isCyclicFlat_iff` ([PavingCombination.lean](Papers/arxiv_2505_08018/PavingCombination.lean)).
 
-5. **Remark 7.2(a) (`main.tex:1146`, `arXiv:2505.08018v1`)**:
+5. **Remark 7.2(a) (`main.tex:1146`, `arXiv:2505.08018v2`)**:
    Remark 7.2(a) claims that for any rational $q$-polymatroid $\mathcal{M}$, the characteristic Puiseux polynomial $\chi_{\mathcal{M}}(t)$ has minimal exponent $0$ and maximal exponent $\rho(E)$. Both claims fail in general:
    - for $\mathcal{M} = \mathcal{U}_{0,2}(2)$ on $\mathbb{F}_2^2$, $\chi_{\mathcal{M}}(t) = 0$ has empty support, so neither $0$ nor $\rho(E) = 0$ belongs to the support (`Papers.arxiv_2505_08018.charPuiseux_uniform_zero_zmod2_fin2`);
    - even among loop-free rational $q$-polymatroids of positive rank, on $\mathbb{F}_2^2$ the convex combination $\mathcal{M} = \frac{1}{2}\mathcal{M}_{\{\langle 01 \rangle\}} + \frac{1}{2}\mathcal{U}_{1,2}(2)$ satisfies `M.IsFlat ⊥` (no loops) and `M.rank = 1`, yet $\chi_{\mathcal{M}}(t) = t - t^{1/2}$ has support $\{1/2, 1\}$ with $0 \notin \mathrm{supp}$ and minimal exponent $1/2 \ne 0$ (`Papers.arxiv_2505_08018.charPuiseux_loopFree_min_exp_counterexample`).
    The repaired sharp statements prove $0 \le e \le \rho(E)$ for every exponent $e$ in the support (`Papers.arxiv_2505_08018.charPuiseux_support_bounds`) and $\rho(E) \in \mathrm{supp}(\chi_{\mathcal{M}})$ whenever $\mathcal{M}$ has no loops (`Papers.arxiv_2505_08018.ratRk_top_mem_support_of_isFlat_bot`) ([PuiseuxPolynomial.lean](Papers/arxiv_2505_08018/PuiseuxPolynomial.lean)).
 
-6. **Theorem 7.4 setup (`main.tex:1195`, `arXiv:2505.08018v1`)**:
+6. **Theorem 7.4 setup (`main.tex:1195`, `arXiv:2505.08018v2`)**:
    The paragraph preceding Theorem 7.4 writes $1 \le k \le n$, whereas Proposition 5.1 (line 740) and the proof step $p_{\mathcal{M}_1, E} = p_{\mathcal{M}_2, E} = p_{\mathcal{M}, E} = k$ (line 1232) require $1 \le k \le n - 1$. At $k = n = 2$ on $\mathbb{F}_2^2$ with $\mathcal{S}_1 = \{E\}$, $\mathcal{S}_2 = \emptyset$, and $\lambda = 1/2$, Proposition 5.1's rank formula gives $\mathcal{M}_1 = \mathcal{U}_{1,2}(2)$ (rank $1 \ne 2$) and $\mathcal{M}_2 = \mathcal{U}_{2,2}(2)$, and `Papers.arxiv_2505_08018.charPuiseux_paving_convComb_ne_at_top_dim` proves that $\chi_{\mathcal{M}}(t) = t^{3/2} - 3 t^{1/2} + 2$ differs from Theorem 7.4(1)'s right-hand side $-t + 2 t^{1/2} - 1$. Both Theorem 7.4 formulas are proved in full generality for $1 \le k \le n - 1$ (`Papers.arxiv_2505_08018.charPuiseux_paving_convComb_eq_first`, `Papers.arxiv_2505_08018.charPuiseux_paving_convComb_eq_second`) ([PuiseuxPolynomial.lean](Papers/arxiv_2505_08018/PuiseuxPolynomial.lean)).
 
-7. **Proposition 8.4 (`main.tex:1314`, `arXiv:2505.08018v1`)**:
+7. **Proposition 8.4 (`main.tex:1314`, `arXiv:2505.08018v2`)**:
    When quoting Proposition 6.2 of Gorla–Jurrius–López–Ravagnani (2020), line 1314 prints $\rho_{\mathcal{M}[C]}(U) = \frac{\dim(U)}{m}$ for $\dim(U) > n - d$, whereas the true value (when $C \ne \{0\}$) is $\frac{k}{m} = \frac{\dim_{\mathbb{F}_q}(C)}{m}$. On $\mathbb{F}_2^{2 \times 2}$ with $C = \mathbb{F}_2 \cdot I_2$ ($k = 1$, $d = 2$) and $U = \mathbb{F}_2^2$ ($\dim(U) = 2 > 2 - 2$), `Papers.arxiv_2505_08018.prop84_literal_dim_div_counterexample` proves $\rho_{\mathcal{M}[C]}(U) = 1 / 2 \ne 2 / 2 = \dim(U) / m$. The corrected formula $\rho_{\mathcal{M}[C]}(U) = k / m$ is proved in `Papers.arxiv_2505_08018.qPolymatroidOfCode_rk_of_gt_sub_minRankDist` ([Representable.lean](Papers/arxiv_2505_08018/Representable.lean)).
 
 External computer-algebra explorations noted in passing (`OSCAR` vertex counts `11` for $\bar{\mathcal{P}}_3^2$ and `3483` for $\bar{\mathcal{P}}_2^3$ in Example 3.7, together with the `OSCAR` face counts in Example 3.6) and Section 9 future-work open questions are outside the formalized theorem scope; every mathematical claim in Example 3.6 (faces $F_0, F_1, F_{2,i}, F_{3,i}$ and the `6` lattice points/vertices of $\bar{\mathcal{P}}_2^2$), Example 3.7 (dimensions `5` and `15`, lattice-point counts `7` of $\bar{\mathcal{P}}_3^2$ and `32` of $\bar{\mathcal{P}}_2^3$, and `0` interior lattice points), and Example 8.10 (the non-vertex MRD code and the $[3 \times 2, 3, 1]$ extreme point of $\mathcal{P}_2^3$) is formally proved.

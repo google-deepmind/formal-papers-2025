@@ -184,7 +184,7 @@ lemma altAlgMap_def {S C : ℕ} (laws : ColumnLaws C) (eps P Q Tcond Pdot : ℝ)
         (∑ i : Fin C, laws.fvle i P (η (.temp j)) (assembledX xHat (fun m ↦ η (.xLast m)) j)) - 1
       | .xLast j => (∑ i : Fin (C - 1), xHat j i) + η (.xLast j) - 1
       | .liquid j => n ⟨j.val + 1, by omega⟩ - laws.fhold (η (.liquid j)) := by
-  ext r; cases r <;> rfl
+  funext r; exact altAlgMap.eq_def laws eps P Q Tcond Pdot n xHat η r
 
 @[simp, grind =] lemma altAlgMap_vaporRev {S C : ℕ} (laws : ColumnLaws C)
     (eps P Q Tcond Pdot : ℝ) (n : Fin S → ℝ) (xHat : Fin S → Fin (C - 1) → ℝ)

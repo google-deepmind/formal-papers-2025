@@ -1,5 +1,7 @@
 # Integral Kannappan–Sine Subtraction and Addition Law on Semigroups
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ajebbar Omar, Elqorachi Elhoucien, and Jafar Ahmed, *Integral Kannappan-Sine subtraction and addition law on semigroups* (`arXiv:2504.21057v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) strictly inside `namespace Papers.arxiv_2504_21057`.
 
 ## Source & Attribution

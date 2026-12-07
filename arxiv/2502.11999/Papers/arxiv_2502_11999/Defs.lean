@@ -395,6 +395,15 @@ theorem nonnegDist_ne_top_of_walk {adj : V → List (V × ℤ)} {u v : V}
   rw [← hp]
   exact ENat.natCast_ne_top _
 
+/-- Converse of `nonnegDist_ne_top_of_walk`: if `nonnegDist adj u v ≠ ⊤`, then `u` reaches `v`
+in `G`. -/
+theorem exists_walk_of_nonnegDist_ne_top {adj : V → List (V × ℤ)} {u v : V}
+    (hne : nonnegDist adj u v ≠ ⊤) : Nonempty (Walk adj u v) := by
+  by_contra h
+  have he : IsEmpty (Walk (nonnegGraph adj) u v) := ⟨fun p =>
+    h (exists_walk_of_reachable (unweightedAdj_nonnegGraph adj ▸ walk_toReachable p))⟩
+  exact hne (by unfold nonnegDist; exact iInf_of_empty _)
+
 /-- The radius-`r` ball `B^{dir}_{≥ 0}(v, r)` in `G^{dir}_{≥ 0}` (`main.tex:204`). -/
 def nonnegBall [DecidableEq V] (adj : V → List (V × ℤ)) (vs : List V)
     (dir : Direction) (v : V) (r : ℕ∞) : Set V :=
@@ -654,11 +663,7 @@ theorem kappa_le_iff [Finite V] {adj : V → List (V × ℤ)} {m : ℕ} :
   · intro h u v p hnd hw
     exact (negEdgeCount_le_kappa p hnd hw).trans h
   · intro h
-    by_cases hne : ({k : ℕ | ∃ (u v : V) (p : Walk adj u v),
-        p.support.Nodup ∧ walkWeight p ≤ 0 ∧ negEdgeCount p = k}).Nonempty
-    · exact csSup_le hne fun k ⟨u, v, p, hnd, hw, hk⟩ => hk ▸ h u v p hnd hw
-    · rw [kappa, Set.not_nonempty_iff_eq_empty.1 hne, csSup_empty]
-      exact Nat.zero_le m
+    exact csSup_le' fun k ⟨u, v, p, hnd, hw, hk⟩ => hk ▸ h u v p hnd hw
 
 /-- On a finite nonempty graph, there exists a simple path with non-positive weight realizing
 `κ(G)` negative edges (`main.tex:456-457`). -/

@@ -22,11 +22,11 @@ import Mathlib.Tactic.Group
 
 This module formalizes Section 4 (lines 1055–1254) of Barbieri,
 Carrasco-Vargas, and Rivera-Burgos, *"The automorphism group of a strongly irreducible subshift
-on a group"* (`arXiv:2501.14463v1`), under standard Lean axioms.
+on a group"* (`arXiv:2501.14463v2`), under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2501.14463v1`,
+* `main.tex` (`arXiv:2501.14463v2`,
   lines 1055–1254):
   * Egg markers: `IsEggMarker`,
     `IsEggMarkerRealizes`.

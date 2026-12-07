@@ -39,8 +39,11 @@ axioms.
   `Papers.arxiv_2509_04133.advObj_eq_mean_advSampleObj`,
   `Papers.arxiv_2509_04133.advComponentOp`,
   `Papers.arxiv_2509_04133.finiteSumOp_advComponentOp_eq_saddleOp`,
-  `Papers.arxiv_2509_04133.isCompositeVISol_adv_iff_isCompositeSaddlePoint`: empirical
-  adversarial ridge regression finite-sum saddle-point equivalence under curvature domination.
+  `Papers.arxiv_2509_04133.isCompositeVISol_adv_iff_isCompositeSaddlePoint`,
+  `Papers.arxiv_2509_04133.isCompositeVISol_adv_univ_iff_isCompositeSaddlePoint`,
+  `Papers.arxiv_2509_04133.adv_vi_not_saddlePoint_of_curvature_violation`: empirical
+  adversarial ridge regression finite-sum saddle-point equivalence under curvature domination and
+  sharpness counterexample when `‖wStar‖ ^ 2 > N * β`.
 * `Papers.arxiv_2509_04133.exists_nontrivial_joint_vi_shuffling_witness`: explicit 2D `n = 3`
   rotated/shifted finite-sum composite variational inequality witness on the closed unit disk.
 
@@ -48,24 +51,33 @@ axioms.
 
 Read against `brainlab.tex` (`arXiv:2509.04133`):
 
-* `\label{sec:experiments}`, `\label{problem_denoising}` (lines 334–350): `denoisingPrimalDualObj`,
+* Section 4.1, Eq. (5) (`brainlab.tex:334–350`): `denoisingPrimalDualObj`,
   `denoisingDivOp`, `denoisingDivObj`, `denoisingDivObj_eq_denoisingPrimalDualObj`,
   `denoisingSaddleOp`, `denoisingSaddleOp_monotone`, `denoisingSaddleOp_lipschitz`,
   `isCompositeVISol_denoising_iff_isCompositeSaddlePoint`, `pixelwiseDualBall`,
   `pixelwiseDualBall_nonempty_closed_convex`.
-* `\label{problem_adversarial}` (lines 415–422): `AdvPerturbSpace`, `advPerturbSet`,
+* Section 4.2, Eq. (6) (`brainlab.tex:415–422`): `AdvPerturbSpace`, `advPerturbSet`,
   `advPerturbSet_nonempty_closed_convex`, `advSampleObj`, `advObj`,
   `advObj_eq_mean_advSampleObj`, `advGradW`, `advGradR`, `advComponentOp`,
   `finiteSumOp_advComponentOp_eq_saddleOp`, `convexOn_advObj_left`, `concaveOn_advObj_right`,
-  `isCompositeVISol_adv_iff_isCompositeSaddlePoint`.
+  `isCompositeVISol_adv_iff_isCompositeSaddlePoint`,
+  `isCompositeVISol_adv_univ_iff_isCompositeSaddlePoint`,
+  `adv_vi_not_saddlePoint_of_curvature_violation`.
 * Joint intended-domain non-vacuity check: `exists_nontrivial_joint_vi_shuffling_witness`.
 
 ## Formalization Notes
 
-None.
+* In Section 4.2, Eq. (6) (`brainlab.tex:419–421`), the dual Hessian of
+  $r \mapsto \mathrm{advObj}(w, r)$ is $\frac{1}{N} (I_N \otimes w w^\top) - \beta I_{Nd}$, which is
+  negative semidefinite (making $r \mapsto \mathrm{advObj}(w, r)$ concave) if and only if
+  $\|w\|^2 \le N \beta$. Accordingly, `isCompositeVISol_adv_iff_isCompositeSaddlePoint` (and its
+  unconstrained $W = \mathbb{R}^d$ specialization
+  `isCompositeVISol_adv_univ_iff_isCompositeSaddlePoint`) assumes `‖wStar‖ ^ 2 ≤ N * β` at the
+  solution `wStar`. When `‖wStar‖ ^ 2 > N * β`, a composite VI solution on $W = \mathbb{R}^d$ need
+  not be a composite saddle point (`adv_vi_not_saddlePoint_of_curvature_violation`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -131,7 +143,7 @@ variable {X Y : Type*}
 
 /-- Primal-dual Chambolle–Pock denoising objective
 $\langle K u, p \rangle_{\mathcal{Y}} + \frac{\lambda}{2}\|u - g_0\|^2$. -/
-def denoisingPrimalDualObj (K : X →L[ℝ] Y) (lam : ℝ) (g₀ u : X) (p : Y) : ℝ :=
+@[expose] def denoisingPrimalDualObj (K : X →L[ℝ] Y) (lam : ℝ) (g₀ u : X) (p : Y) : ℝ :=
   ⟪K u, p⟫_ℝ + (lam / 2) * ‖u - g₀‖ ^ 2
 
 omit [CompleteSpace X] [CompleteSpace Y] in
@@ -144,7 +156,7 @@ def denoisingDivOp (K : X →L[ℝ] Y) : Y →L[ℝ] X := -K.adjoint
 
 /-- Divergence-form Chambolle–Pock denoising objective
 $-\langle u, \mathrm{div}\, p \rangle_{\mathcal{X}} + \frac{\lambda}{2}\|u - g_0\|^2$. -/
-def denoisingDivObj (K : X →L[ℝ] Y) (lam : ℝ) (g₀ u : X) (p : Y) : ℝ :=
+@[expose] def denoisingDivObj (K : X →L[ℝ] Y) (lam : ℝ) (g₀ u : X) (p : Y) : ℝ :=
   -⟪u, denoisingDivOp K p⟫_ℝ + (lam / 2) * ‖u - g₀‖ ^ 2
 
 /-- Defining formula for `denoisingDivObj`. -/
@@ -499,12 +511,12 @@ theorem concaveOn_advObj_right {N d : ℕ} (hn : 0 < N) (x : Fin N → Euclidean
 
 /-- Equivalence between composite variational inequality solutions of
 `finiteSumOp (advComponentOp x y lam β)` and composite saddle points of the adversarial ridge
-regression problem on any convex primal set `W` satisfying `∀ w ∈ W, ‖w‖ ^ 2 ≤ N * β`. -/
+regression problem on any convex primal set `W`, whenever `‖wStar‖ ^ 2 ≤ N * β`. -/
 theorem isCompositeVISol_adv_iff_isCompositeSaddlePoint {N d : ℕ} (hn : 0 < N)
     (x : Fin N → EuclideanSpace ℝ (Fin d)) (y : Fin N → ℝ) {lam β D : ℝ} (hlam : 0 ≤ lam)
     {W : Set (EuclideanSpace ℝ (Fin d))} (hW_conv : Convex ℝ W)
-    (hW_curv : ∀ w ∈ W, ‖w‖ ^ 2 ≤ (N : ℝ) * β)
     {wStar : EuclideanSpace ℝ (Fin d)} (hwStar : wStar ∈ W)
+    (hwStar_curv : ‖wStar‖ ^ 2 ≤ (N : ℝ) * β)
     {rStar : AdvPerturbSpace N d} (hrStar : rStar ∈ advPerturbSet N d D) :
     IsCompositeVISol (finiteSumOp (advComponentOp x y lam β))
         (saddleReg (VariationalAnalysis.charIndicator W)
@@ -580,7 +592,7 @@ theorem isCompositeVISol_adv_iff_isCompositeSaddlePoint {N d : ℕ} (hn : 0 < N)
       (-advGradR x y β wStar r) r := fun r ↦ by
     rw [hasGradientAt_iff_hasFDerivAt, map_neg]; exact (hgrad_r wStar r).hasFDerivAt.neg
   have hy_equiv := isCompositeVISol_grad_iff_forall_le
-    (concaveOn_advObj_right hn x y lam β (hW_curv wStar hwStar)).neg hy_grad hg₂_bot hg₂_conv
+    (concaveOn_advObj_right hn x y lam β hwStar_curv).neg hy_grad hg₂_bot hg₂_conv
     hrStar_top
   set zStar := WithLp.toLp 2 (wStar, rStar)
   have hzStar_top : saddleReg g₁ g₂ zStar ≠ ⊤ :=
@@ -628,6 +640,114 @@ theorem isCompositeVISol_adv_iff_isCompositeSaddlePoint {N d : ℕ} (hn : 0 < N)
   · have h := hx_min w hw; linarith
   · have h := hy_max r hr; change -advObj x y lam β wStar rStar + (g₂ rStar).toReal ≤
       -advObj x y lam β wStar r + (g₂ r).toReal; linarith
+
+/-- Specialization of `isCompositeVISol_adv_iff_isCompositeSaddlePoint` to the unconstrained
+primal domain `W = Set.univ` ($\mathbb{R}^d$) whenever `‖wStar‖ ^ 2 ≤ N * β`. -/
+theorem isCompositeVISol_adv_univ_iff_isCompositeSaddlePoint {N d : ℕ} (hn : 0 < N)
+    (x : Fin N → EuclideanSpace ℝ (Fin d)) (y : Fin N → ℝ) {lam β D : ℝ} (hlam : 0 ≤ lam)
+    {wStar : EuclideanSpace ℝ (Fin d)} (hwStar_curv : ‖wStar‖ ^ 2 ≤ (N : ℝ) * β)
+    {rStar : AdvPerturbSpace N d} (hrStar : rStar ∈ advPerturbSet N d D) :
+    IsCompositeVISol (finiteSumOp (advComponentOp x y lam β))
+        (saddleReg (VariationalAnalysis.charIndicator Set.univ)
+          (VariationalAnalysis.charIndicator (advPerturbSet N d D)))
+        (WithLp.toLp 2 (wStar, rStar)) ↔
+      IsCompositeSaddlePoint (advObj x y lam β) (VariationalAnalysis.charIndicator Set.univ)
+        (VariationalAnalysis.charIndicator (advPerturbSet N d D)) wStar rStar :=
+  isCompositeVISol_adv_iff_isCompositeSaddlePoint hn x y hlam convex_univ (Set.mem_univ wStar)
+    hwStar_curv hrStar
+
+/-- Counterexample showing necessity of `‖wStar‖ ^ 2 ≤ N * β`: on `W = Set.univ` with `N = 1`,
+`d = 1`, `lam = 1`, `β = 1`, `D = 1`, `x₀ = 3`, `y₀ = 5`, `wStar = 2`, `rStar = -1`, we have
+`‖wStar‖ ^ 2 = 4 > 1 = N * β`, and `(wStar, rStar)` is a composite VI solution that fails to be
+a composite saddle point because `advObj ... 2 (-1) = 2 < 6 = advObj ... 2 1`. -/
+theorem adv_vi_not_saddlePoint_of_curvature_violation :
+    let x : Fin 1 → EuclideanSpace ℝ (Fin 1) := fun _ ↦ WithLp.toLp 2 ![3]
+    let y : Fin 1 → ℝ := fun _ ↦ 5
+    let wStar : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![2]
+    let rStar : AdvPerturbSpace 1 1 := WithLp.toLp 2 fun _ ↦ WithLp.toLp 2 ![-1]
+    (1 : ℝ) * 1 < ‖wStar‖ ^ 2 ∧
+      rStar ∈ advPerturbSet 1 1 1 ∧
+      IsCompositeVISol (finiteSumOp (advComponentOp x y 1 1))
+        (saddleReg (VariationalAnalysis.charIndicator Set.univ)
+          (VariationalAnalysis.charIndicator (advPerturbSet 1 1 1)))
+        (WithLp.toLp 2 (wStar, rStar)) ∧
+      ¬ IsCompositeSaddlePoint (advObj x y 1 1) (VariationalAnalysis.charIndicator Set.univ)
+        (VariationalAnalysis.charIndicator (advPerturbSet 1 1 1)) wStar rStar := by
+  dsimp only
+  set x : Fin 1 → EuclideanSpace ℝ (Fin 1) := fun _ ↦ WithLp.toLp 2 ![3]
+  set y : Fin 1 → ℝ := fun _ ↦ 5
+  set wStar : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![2]
+  set rStar : AdvPerturbSpace 1 1 := WithLp.toLp 2 fun _ ↦ WithLp.toLp 2 ![-1]
+  have hw_norm_sq : ‖wStar‖ ^ 2 = 4 := by
+    rw [EuclideanSpace.norm_sq_eq]; simp [wStar]; norm_num
+  have hrStar_mem : rStar ∈ advPerturbSet 1 1 1 := fun i ↦ by
+    have hsq : ‖rStar i‖ ^ 2 = 1 ^ 2 := by
+      rw [EuclideanSpace.norm_sq_eq]; simp [rStar]
+    exact (sq_le_sq₀ (norm_nonneg _) zero_le_one).1 hsq.le
+  set g₁ := VariationalAnalysis.charIndicator (Set.univ : Set (EuclideanSpace ℝ (Fin 1)))
+  set g₂ := VariationalAnalysis.charIndicator (advPerturbSet 1 1 1)
+  have hg₁_bot : ∀ w, g₁ w ≠ ⊥ := VariationalAnalysis.charIndicator_ne_bot _
+  have hg₂_bot : ∀ r, g₂ r ≠ ⊥ := VariationalAnalysis.charIndicator_ne_bot _
+  have hvi : IsCompositeVISol (finiteSumOp (advComponentOp x y 1 1)) (saddleReg g₁ g₂)
+      (WithLp.toLp 2 (wStar, rStar)) := by
+    rw [show finiteSumOp (advComponentOp x y 1 1) =
+        saddleOp (advGradW x y 1) (advGradR x y 1) from
+        funext (finiteSumOp_advComponentOp_eq_saddleOp Nat.one_pos x y 1 1)]
+    refine ⟨saddleReg_ne_bot hg₁_bot hg₂_bot _, ?_, fun z _ hz_top ↦ ?_⟩
+    · exact (saddleReg_ne_top_iff hg₁_bot hg₂_bot _).2 ⟨by simp [g₁], by simp [g₂, hrStar_mem]⟩
+    · obtain ⟨_, hr_t⟩ := (saddleReg_ne_top_iff hg₁_bot hg₂_bot z).1 hz_top
+      have hz_mem : z.ofLp.2 ∈ advPerturbSet 1 1 1 := by
+        by_contra hnot
+        exact hr_t (VariationalAnalysis.charIndicator_of_notMem hnot)
+      have hcoord : -1 ≤ z.ofLp.2.ofLp 0 0 := by
+        have hnorm : ‖z.ofLp.2 0‖ ≤ 1 := hz_mem 0
+        have hle : |z.ofLp.2.ofLp 0 0| ≤ 1 := by
+          have h1 : ‖z.ofLp.2.ofLp 0 0‖ ≤ ‖z.ofLp.2 0‖ := PiLp.norm_apply_le (z.ofLp.2 0) 0
+          simpa [Real.norm_eq_abs] using h1.trans hnorm
+        linarith [(abs_le.1 hle).1]
+      rw [toReal_saddleReg hg₁_bot hg₂_bot (by simp [g₁]) hr_t,
+        toReal_saddleReg hg₁_bot hg₂_bot (by simp [g₁]) (by simp [g₂, hrStar_mem])]
+      simp only [g₁, g₂, VariationalAnalysis.charIndicator_of_mem (Set.mem_univ _),
+        VariationalAnalysis.charIndicator_of_mem hrStar_mem,
+        VariationalAnalysis.charIndicator_of_mem hz_mem, EReal.toReal_zero, add_zero, sub_zero,
+        saddleOp_toLp, WithLp.prod_inner_apply, WithLp.ofLp_sub, Prod.fst_sub, Prod.snd_sub,
+        inner_neg_left]
+      have hw_inner : ⟪advGradW x y 1 wStar rStar, z.ofLp.1 - wStar⟫_ℝ = 0 := by
+        simp only [advGradW, Fin.sum_univ_one, PiLp.inner_apply, PiLp.add_apply,
+          PiLp.sub_apply, Nat.cast_one, inv_one, one_smul, x, y, wStar, rStar]
+        norm_num
+      have hr_inner : ⟪advGradR x y 1 wStar rStar, z.ofLp.2 - rStar⟫_ℝ =
+          -(z.ofLp.2.ofLp 0 0 + 1) := by
+        simp only [advGradR, Fin.sum_univ_one, PiLp.inner_apply, PiLp.add_apply, PiLp.sub_apply,
+          PiLp.smul_apply, smul_eq_mul, Nat.cast_one, inv_one, one_mul, RCLike.inner_apply,
+          conj_trivial, x, y, wStar, rStar]
+        norm_num
+      rw [hw_inner, hr_inner, zero_add, neg_neg]
+      linarith
+  have hnot_sp : ¬ IsCompositeSaddlePoint (advObj x y 1 1) g₁ g₂ wStar rStar := by
+    intro hsp
+    let r₁ : AdvPerturbSpace 1 1 := WithLp.toLp 2 fun _ ↦ WithLp.toLp 2 ![1]
+    have hr₁_mem : r₁ ∈ advPerturbSet 1 1 1 := fun i ↦ by
+      have hsq : ‖r₁ i‖ ^ 2 = 1 ^ 2 := by
+        rw [EuclideanSpace.norm_sq_eq]; simp [r₁]
+      exact (sq_le_sq₀ (norm_nonneg _) zero_le_one).1 hsq.le
+    have hle := hsp.2.2.1 r₁ (by simp [g₂, hr₁_mem])
+    simp only [g₁, g₂, VariationalAnalysis.charIndicator_of_mem (Set.mem_univ _),
+      VariationalAnalysis.charIndicator_of_mem hrStar_mem,
+      VariationalAnalysis.charIndicator_of_mem hr₁_mem,
+      EReal.toReal_zero, add_zero, sub_zero] at hle
+    have hval1 : advObj x y 1 1 wStar r₁ = 6 := by
+      simp only [advObj, Fin.sum_univ_one, Nat.cast_one, mul_one, PiLp.inner_apply,
+        PiLp.add_apply, RCLike.inner_apply, conj_trivial, EuclideanSpace.norm_sq_eq,
+        PiLp.norm_sq_eq_of_L2, x, y, wStar, r₁]
+      norm_num
+    have hval0 : advObj x y 1 1 wStar rStar = 2 := by
+      simp only [advObj, Fin.sum_univ_one, Nat.cast_one, mul_one, PiLp.inner_apply,
+        PiLp.add_apply, RCLike.inner_apply, conj_trivial, EuclideanSpace.norm_sq_eq,
+        PiLp.norm_sq_eq_of_L2, x, y, wStar, rStar]
+      norm_num
+    linarith
+  exact ⟨by linarith, hrStar_mem, hvi, hnot_sp⟩
 
 end AdversarialTraining
 

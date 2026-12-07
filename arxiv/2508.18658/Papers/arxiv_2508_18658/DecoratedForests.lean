@@ -53,7 +53,7 @@ operated monoid and operated algebra recursion principles in Lean with standard 
 ## Source correspondence
 
 - `MHopfalgebra-26Aug26.tex` (`arXiv:2508.18658v1`):
-  - Section 2.1 (`\mlabel{sucsec:deco}`, lines 663–791): `DecoratedTree`, `IsInternalOmegaTree`,
+  - Section 2.1 (lines 663–791): `DecoratedTree`, `IsInternalOmegaTree`,
     `DecoratedTree.equivOrderedTree`, `DecoratedForest`, `DecoratedForest.equivFreeMonoid`,
     `leafXForest`, `leafΩForest`, `graftForest`, `DecoratedForest.breadth`, `depthFiltration`,
     `DecoratedForest.depth`, `mem_depthFiltration_iff`, `mem_depthFiltration_succ_diff_iff`,
@@ -62,12 +62,12 @@ operated monoid and operated algebra recursion principles in Lean with standard 
     `depth_graftForest_graftForest_one_mul_leafXForest`), `DecoratedForest.weight`, `MoerdijkBialg`,
     `graftOp`, `weightSubmodule`, `instDecompositionWeightSubmodule`,
     `instGradedAlgebraWeightSubmodule`, `weightSubmodule_zero_eq_range`.
-  - Section 4.1 (`\mlabel{lem:free}`, Lemma 4.2, lines 1921–1945): `evalForestMonoid`,
+  - Section 4.1, Lemma 4.2 (lines 1921–1945): `evalForestMonoid`,
     `evalForestMonoid_unique`, `evalForestAlg`, `evalForestAlg_unique`,
     `MoerdijkBialg.induction_on_operated`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_18658
 
@@ -133,7 +133,7 @@ theorem ind {P : DecoratedTree X Ω → Prop}
   | .nodeΩ ω cs => nodeΩ ω cs (indList leafX nodeΩ cs)
 
 /-- Decoration at the root of a decorated planar rooted tree, valued in `X ⊕ Ω`. -/
-def rootDecor : DecoratedTree X Ω → X ⊕ Ω
+@[expose] def rootDecor : DecoratedTree X Ω → X ⊕ Ω
   | .leafX x => .inl x
   | .nodeΩ ω _ => .inr ω
 
@@ -148,12 +148,12 @@ theorem rootDecor_def (T : DecoratedTree X Ω) :
 
 mutual
   /-- Depth of a decorated planar rooted tree (`0` on `X`-leaves, `1 + max` child depth on `Ω`). -/
-  def depth : DecoratedTree X Ω → ℕ
+  @[expose] def depth : DecoratedTree X Ω → ℕ
     | .leafX _ => 0
     | .nodeΩ _ cs => depthList cs + 1
 
   /-- Maximum depth across a list of child decorated trees. -/
-  def depthList : List (DecoratedTree X Ω) → ℕ
+  @[expose] def depthList : List (DecoratedTree X Ω) → ℕ
     | [] => 0
     | c :: cs => max c.depth (depthList cs)
 end
@@ -174,12 +174,12 @@ theorem depth_eq_zero_iff {T : DecoratedTree X Ω} : T.depth = 0 ↔ ∃ x : X, 
 
 mutual
   /-- Vertex weight $|V(T)|$ of a decorated planar rooted tree, counting all vertices. -/
-  def weight : DecoratedTree X Ω → ℕ
+  @[expose] def weight : DecoratedTree X Ω → ℕ
     | .leafX _ => 1
     | .nodeΩ _ cs => weightList cs + 1
 
   /-- Total vertex weight summed across a list of child decorated trees. -/
-  def weightList : List (DecoratedTree X Ω) → ℕ
+  @[expose] def weightList : List (DecoratedTree X Ω) → ℕ
     | [] => 0
     | c :: cs => c.weight + weightList cs
 end
@@ -199,12 +199,12 @@ theorem weight_pos (T : DecoratedTree X Ω) : 0 < T.weight := by cases T <;> sim
 
 mutual
   /-- Number $d_X(T) = |V_X(T)|$ of `X`-decorated leaves in a decorated planar rooted tree. -/
-  def numXLeaves : DecoratedTree X Ω → ℕ
+  @[expose] def numXLeaves : DecoratedTree X Ω → ℕ
     | .leafX _ => 1
     | .nodeΩ _ cs => numXLeavesList cs
 
   /-- Total number of `X`-decorated leaves summed across a list of child decorated trees. -/
-  def numXLeavesList : List (DecoratedTree X Ω) → ℕ
+  @[expose] def numXLeavesList : List (DecoratedTree X Ω) → ℕ
     | [] => 0
     | c :: cs => c.numXLeaves + numXLeavesList cs
 end
@@ -236,12 +236,12 @@ theorem numXLeaves_le_weight (T : DecoratedTree X Ω) : T.numXLeaves ≤ T.weigh
 
 mutual
   /-- Canonical embedding of `DecoratedTree X Ω` into `OrderedTree (X ⊕ Ω)`. -/
-  def toOrderedTree : DecoratedTree X Ω → OrderedTree (X ⊕ Ω)
+  @[expose] def toOrderedTree : DecoratedTree X Ω → OrderedTree (X ⊕ Ω)
     | .leafX x => OrderedTree.node (.inl x) []
     | .nodeΩ ω cs => OrderedTree.node (.inr ω) (toOrderedTreeList cs)
 
   /-- Elementwise embedding of a list of decorated trees into `OrderedTree (X ⊕ Ω)`. -/
-  def toOrderedTreeList : List (DecoratedTree X Ω) → List (OrderedTree (X ⊕ Ω))
+  @[expose] def toOrderedTreeList : List (DecoratedTree X Ω) → List (OrderedTree (X ⊕ Ω))
     | [] => []
     | c :: cs => c.toOrderedTree :: toOrderedTreeList cs
 end
@@ -334,7 +334,7 @@ private theorem toOrderedTree_ofOrderedTree (t : OrderedTree (X ⊕ Ω))
 
 /-- Equivalence between `DecoratedTree X Ω` and the subtype of `IsInternalOmegaTree` ordered
 trees. -/
-def equivOrderedTree :
+@[expose] def equivOrderedTree :
     DecoratedTree X Ω ≃ { t : OrderedTree (X ⊕ Ω) // IsInternalOmegaTree t } where
   toFun T := ⟨T.toOrderedTree, T.isInternalOmegaTree_toOrderedTree⟩
   invFun t := ofOrderedTree t.1 t.2
@@ -413,7 +413,7 @@ instance instInhabited : Inhabited (DecoratedForest X Ω) := ⟨1⟩
 
 /-- Multiplicative isomorphism identifying `DecoratedForest X Ω` with
 `FreeMonoid (DecoratedTree X Ω)`. -/
-def equivFreeMonoid : DecoratedForest X Ω ≃* FreeMonoid (DecoratedTree X Ω) where
+@[expose] def equivFreeMonoid : DecoratedForest X Ω ≃* FreeMonoid (DecoratedTree X Ω) where
   toFun F := FreeMonoid.ofList F.toList
   invFun x := ⟨x.toList⟩
   left_inv _ := rfl
@@ -426,7 +426,7 @@ def equivFreeMonoid : DecoratedForest X Ω ≃* FreeMonoid (DecoratedTree X Ω) 
     equivFreeMonoid.symm x = (⟨x.toList⟩ : DecoratedForest X Ω) := rfl
 
 /-- Single-tree forest `[T]` associated to a decorated planar rooted tree `T`. -/
-def ofTree (T : DecoratedTree X Ω) : DecoratedForest X Ω := ⟨[T]⟩
+@[expose] def ofTree (T : DecoratedTree X Ω) : DecoratedForest X Ω := ⟨[T]⟩
 
 /-- Definitional unfolding of `DecoratedForest.ofTree`. -/
 theorem ofTree_def (T : DecoratedTree X Ω) : ofTree T = ⟨[T]⟩ := rfl
@@ -454,14 +454,14 @@ theorem ofTree_injective : Function.Injective (ofTree (X := X) (Ω := Ω)) :=
 end DecoratedForest
 
 /-- Single-vertex `X`-leaf forest $\bullet_x \in \mathcal{F}(X, \Omega)$. -/
-def leafXForest {X Ω : Type*} (x : X) : DecoratedForest X Ω := .ofTree (.leafX x)
+@[expose] def leafXForest {X Ω : Type*} (x : X) : DecoratedForest X Ω := .ofTree (.leafX x)
 
 /-- Definitional unfolding of `leafXForest`. -/
 theorem leafXForest_def {X Ω : Type*} (x : X) :
     leafXForest (Ω := Ω) x = .ofTree (.leafX x) := rfl
 
 /-- Single-vertex `Ω`-leaf forest $\bullet_\omega = B_\omega^+(1) \in \mathcal{F}(X, \Omega)$. -/
-def leafΩForest {X Ω : Type*} (ω : Ω) : DecoratedForest X Ω := .ofTree (.nodeΩ ω [])
+@[expose] def leafΩForest {X Ω : Type*} (ω : Ω) : DecoratedForest X Ω := .ofTree (.nodeΩ ω [])
 
 /-- Definitional unfolding of `leafΩForest`. -/
 theorem leafΩForest_def {X Ω : Type*} (ω : Ω) :
@@ -469,7 +469,8 @@ theorem leafΩForest_def {X Ω : Type*} (ω : Ω) :
 
 /-- Combinatorial grafting operation $B_\omega^+(F)$ attaching all trees of `F` under a new root
 decorated by `ω : Ω`. -/
-def graftForest {X Ω : Type*} (ω : Ω) (F : DecoratedForest X Ω) : DecoratedForest X Ω :=
+@[expose] def graftForest {X Ω : Type*} (ω : Ω) (F : DecoratedForest X Ω) :
+    DecoratedForest X Ω :=
   .ofTree (.nodeΩ ω F.toList)
 
 /-- Definitional unfolding of `graftForest`. -/
@@ -540,7 +541,7 @@ theorem operated_induction {P : DecoratedForest X Ω → Prop}
   exact fun ⟨ts⟩ ↦ hList ts fun T _ ↦ hTree T
 
 /-- Breadth $\mathrm{bre}(F)$ of a decorated forest `F`, equal to the number of component trees. -/
-def breadth (F : DecoratedForest X Ω) : ℕ := F.toList.length
+@[expose] def breadth (F : DecoratedForest X Ω) : ℕ := F.toList.length
 
 /-- Definitional unfolding of `DecoratedForest.breadth`. -/
 theorem breadth_def (F : DecoratedForest X Ω) : F.breadth = F.toList.length := rfl
@@ -559,7 +560,8 @@ theorem breadth_def (F : DecoratedForest X Ω) : F.breadth = F.toList.length := 
   simp [breadth, DecoratedForest.ext_iff]
 
 /-- Depth $\mathrm{dep}(F)$ of a decorated forest `F`. -/
-def depth (F : DecoratedForest X Ω) : ℕ := (F.toList.map DecoratedTree.depth).foldr max 0
+@[expose] def depth (F : DecoratedForest X Ω) : ℕ :=
+  (F.toList.map DecoratedTree.depth).foldr max 0
 
 /-- Definitional unfolding of `DecoratedForest.depth`. -/
 theorem depth_def (F : DecoratedForest X Ω) :
@@ -585,7 +587,7 @@ private theorem foldr_max_append (l₁ l₂ : List ℕ) :
     (graftForest ω F).depth = F.depth + 1 := by simp [graftForest, depth]
 
 /-- Total vertex weight $|V(F)|$ of a decorated forest `F`. -/
-def weight (F : DecoratedForest X Ω) : ℕ := (F.toList.map DecoratedTree.weight).sum
+@[expose] def weight (F : DecoratedForest X Ω) : ℕ := (F.toList.map DecoratedTree.weight).sum
 
 /-- Definitional unfolding of `DecoratedForest.weight`. -/
 theorem weight_def (F : DecoratedForest X Ω) :
@@ -616,7 +618,8 @@ theorem weight_eq_zero_iff {F : DecoratedForest X Ω} : F.weight = 0 ↔ F = 1 :
     omega
 
 /-- Total number $d_X(F) = |V_X(F)|$ of `X`-decorated leaves across all trees of `F`. -/
-def numXLeaves (F : DecoratedForest X Ω) : ℕ := (F.toList.map DecoratedTree.numXLeaves).sum
+@[expose] def numXLeaves (F : DecoratedForest X Ω) : ℕ :=
+  (F.toList.map DecoratedTree.numXLeaves).sum
 
 /-- Definitional unfolding of `DecoratedForest.numXLeaves`. -/
 theorem numXLeaves_def (F : DecoratedForest X Ω) :
@@ -651,7 +654,7 @@ export DecoratedForest
   (ofTree_injective mul_eq_one_iff weight_eq_zero_iff depth_one depth_leafXForest depth_leafΩForest)
 
 /-- Ascending depth filtration $\mathcal{F}_n$ on `DecoratedForest X Ω`. -/
-def depthFiltration (X Ω : Type*) : ℕ → Submonoid (DecoratedForest X Ω)
+@[expose] def depthFiltration (X Ω : Type*) : ℕ → Submonoid (DecoratedForest X Ω)
   | 0 => Submonoid.closure (Set.range (leafXForest (Ω := Ω)))
   | n + 1 =>
     Submonoid.closure
@@ -755,12 +758,12 @@ variable {X Ω M : Type*} [Monoid M]
 
 mutual
   /-- Recursive evaluation of a decorated tree in an `Ω`-operated monoid `(M, P)`. -/
-  def evalTreeMonoid (f : X → M) (P : Ω → M → M) : DecoratedTree X Ω → M
+  @[expose] def evalTreeMonoid (f : X → M) (P : Ω → M → M) : DecoratedTree X Ω → M
     | .leafX x => f x
     | .nodeΩ ω cs => P ω (evalListMonoid f P cs)
 
   /-- Multiplicative evaluation of an ordered list of decorated trees in `M`. -/
-  def evalListMonoid (f : X → M) (P : Ω → M → M) : List (DecoratedTree X Ω) → M
+  @[expose] def evalListMonoid (f : X → M) (P : Ω → M → M) : List (DecoratedTree X Ω) → M
     | [] => 1
     | T :: ts => evalTreeMonoid f P T * evalListMonoid f P ts
 end
@@ -774,7 +777,7 @@ private theorem evalListMonoid_append (f : X → M) (P : Ω → M → M)
 
 /-- Universal monoid homomorphism `DecoratedForest X Ω →* M` extending `f : X → M` on `X`-leaves
 and intertwining `graftForest ω` with `P ω` for every `ω : Ω`. -/
-def evalForestMonoid (f : X → M) (P : Ω → M → M) : DecoratedForest X Ω →* M where
+@[expose] def evalForestMonoid (f : X → M) (P : Ω → M → M) : DecoratedForest X Ω →* M where
   toFun F := evalListMonoid f P F.toList
   map_one' := rfl
   map_mul' F₁ F₂ := by exact evalListMonoid_append f P F₁.toList F₂.toList
@@ -834,7 +837,8 @@ variable {R : Type*} {μ : R} {X Ω : Type*} [Semiring R]
     ofMonoidAlgebra x.toMonoidAlgebra = x := rfl
 
 /-- Canonical equivalence with `MonoidAlgebra R (DecoratedForest X Ω)`. -/
-def equivMonoidAlgebra : MoerdijkBialg R μ X Ω ≃ MonoidAlgebra R (DecoratedForest X Ω) where
+@[expose] def equivMonoidAlgebra :
+    MoerdijkBialg R μ X Ω ≃ MonoidAlgebra R (DecoratedForest X Ω) where
   toFun := toMonoidAlgebra
   invFun := ofMonoidAlgebra
   left_inv _ := rfl
@@ -950,14 +954,14 @@ instance instSMulCommClassSymmSelf [SMulCommClass R R R] :
     (x : MoerdijkBialg R μ X Ω) : (s • x).toMonoidAlgebra = s • x.toMonoidAlgebra := rfl
 
 /-- Ring isomorphism with `MonoidAlgebra R (DecoratedForest X Ω)`. -/
-def ringEquivMonoidAlgebra :
+@[expose] def ringEquivMonoidAlgebra :
     MoerdijkBialg R μ X Ω ≃+* MonoidAlgebra R (DecoratedForest X Ω) where
   __ := equivMonoidAlgebra
   map_mul' _ _ := rfl
   map_add' _ _ := rfl
 
 /-- `R`-linear isomorphism with `MonoidAlgebra R (DecoratedForest X Ω)`. -/
-def linearEquivMonoidAlgebra :
+@[expose] def linearEquivMonoidAlgebra :
     MoerdijkBialg R μ X Ω ≃ₗ[R] MonoidAlgebra R (DecoratedForest X Ω) where
   __ := equivMonoidAlgebra
   map_add' _ _ := rfl
@@ -1012,7 +1016,7 @@ instance instAlgebra : Algebra R (MoerdijkBialg R μ X Ω) where
       algebraMap R (MonoidAlgebra R (DecoratedForest X Ω)) r := rfl
 
 /-- Canonical `R`-algebra isomorphism with `MonoidAlgebra R (DecoratedForest X Ω)`. -/
-def algEquivMonoidAlgebra :
+@[expose] def algEquivMonoidAlgebra :
     MoerdijkBialg R μ X Ω ≃ₐ[R] MonoidAlgebra R (DecoratedForest X Ω) where
   __ := ringEquivMonoidAlgebra
   commutes' _ := rfl
@@ -1036,7 +1040,7 @@ section BasisAndGraft
 variable {X Ω : Type*}
 
 /-- Standard basis element $F \in R\mathcal{F}(X, \Omega)$ associated to a decorated forest `F`. -/
-def basisForest (R : Type*) (μ : R) [Semiring R] (F : DecoratedForest X Ω) :
+@[expose] def basisForest (R : Type*) (μ : R) [Semiring R] (F : DecoratedForest X Ω) :
     MoerdijkBialg R μ X Ω := ⟨MonoidAlgebra.single F 1⟩
 
 /-- Definitional unfolding of `basisForest`. -/
@@ -1063,7 +1067,7 @@ theorem basisForest_injective (R : Type*) (μ : R) [Semiring R] [Nontrivial R] :
     basisForest R μ F₁ = basisForest R μ F₂ ↔ F₁ = F₂ := (basisForest_injective R μ).eq_iff
 
 /-- Natural generator embedding $j_X(x) = \bullet_x \in \mathcal{H}_{\mathrm{RT}}(X, \Omega)$. -/
-def jX (R : Type*) (μ : R) [Semiring R] (x : X) : MoerdijkBialg R μ X Ω :=
+@[expose] def jX (R : Type*) (μ : R) [Semiring R] (x : X) : MoerdijkBialg R μ X Ω :=
   basisForest R μ (leafXForest x)
 
 /-- Definitional unfolding of `jX`. -/
@@ -1076,7 +1080,7 @@ theorem jX_injective (R : Type*) (μ : R) [Semiring R] [Nontrivial R] :
   (basisForest_injective R μ).comp leafXForest_injective
 
 /-- `R`-linear coordinate functional extracting the coefficient of `F` in `MoerdijkBialg`. -/
-def coeffForest (R : Type*) (μ : R) [Semiring R] (F : DecoratedForest X Ω) :
+@[expose] def coeffForest (R : Type*) (μ : R) [Semiring R] (F : DecoratedForest X Ω) :
     MoerdijkBialg R μ X Ω →ₗ[R] R where
   toFun x := x.toMonoidAlgebra.coeff F
   map_add' _ _ := rfl
@@ -1097,7 +1101,7 @@ theorem coeffForest_apply (R : Type*) (μ : R) [Semiring R] (F : DecoratedForest
   Finsupp.single_eq_of_ne' h
 
 /-- Linear grafting operator $B_\omega^+$ sending each basis forest `F` to `graftForest ω F`. -/
-def graftOp (R : Type*) (μ : R) [Semiring R] (ω : Ω) :
+@[expose] def graftOp (R : Type*) (μ : R) [Semiring R] (ω : Ω) :
     MoerdijkBialg R μ X Ω →ₗ[R] MoerdijkBialg R μ X Ω where
   toFun x := ⟨MonoidAlgebra.mapDomain (graftForest ω) x.toMonoidAlgebra⟩
   map_add' _ _ := by ext : 1; exact MonoidAlgebra.mapDomain_add _ _ _
@@ -1128,7 +1132,7 @@ section ExtAndInduction
 variable {R : Type*} {μ : R} {X Ω : Type*}
 
 /-- Canonical `R`-module basis of `MoerdijkBialg R μ X Ω` indexed by `DecoratedForest X Ω`. -/
-def basis (R : Type*) (μ : R) (X Ω : Type*) [Semiring R] :
+@[expose] def basis (R : Type*) (μ : R) (X Ω : Type*) [Semiring R] :
     Module.Basis (DecoratedForest X Ω) R (MoerdijkBialg R μ X Ω) where
   repr := (linearEquivMonoidAlgebra (R := R) (μ := μ) (X := X) (Ω := Ω)).trans
     (MonoidAlgebra.coeffLinearEquiv R)
@@ -1218,7 +1222,7 @@ variable {X Ω A : Type*}
 
 /-- Universal `R`-algebra homomorphism `MoerdijkBialg R μ X Ω →ₐ[R] A` into an `Ω`-operated
 unital `R`-algebra `(A, P)`. -/
-def evalForestAlg (R : Type*) (μ : R) [CommSemiring R] [Semiring A] [Algebra R A]
+@[expose] def evalForestAlg (R : Type*) (μ : R) [CommSemiring R] [Semiring A] [Algebra R A]
     (f : X → A) (P : Ω → A →ₗ[R] A) : MoerdijkBialg R μ X Ω →ₐ[R] A :=
   (MonoidAlgebra.lift R A (DecoratedForest X Ω)
     (evalForestMonoid f (fun ω a ↦ P ω a))).comp algEquivMonoidAlgebra.toAlgHom
@@ -1263,7 +1267,7 @@ section WeightGrading
 
 /-- Homogeneous submodule $\mathcal{H}_{\mathrm{RT}}(X, \Omega)_n$ of elements supported on
 decorated planar rooted forests of vertex weight `n`. -/
-def weightSubmodule (R : Type*) (μ : R) (X Ω : Type*) [Semiring R] (n : ℕ) :
+@[expose] def weightSubmodule (R : Type*) (μ : R) (X Ω : Type*) [Semiring R] (n : ℕ) :
     Submodule R (MoerdijkBialg R μ X Ω) where
   carrier := { x | ∀ F ∈ x.toMonoidAlgebra.coeff.support, F.weight = n }
   zero_mem' _ hF := nomatch hF

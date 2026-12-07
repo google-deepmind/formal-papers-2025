@@ -17,7 +17,7 @@ public import Papers.arxiv_2501_15331.Algorithm
 # Probabilistic Error Analysis of Median Lattice `L_2`-Approximation
 
 Probabilistic error analysis of the median rank-1 lattice `L_2`-approximation algorithm on weighted
-Korobov spaces (`arXiv:2501.15331v2`): frequencywise Fourier error tolerances `ε(h)`, single-trial
+Korobov spaces (`arXiv:2501.15331v3`): frequencywise Fourier error tolerances `ε(h)`, single-trial
 dual-lattice concentration, median-trick probability amplification, individual-function
 high-probability `L_2` error bounds in `N_*`, parameter selection criteria for `(N, R)`, and
 near-optimal `O(M^{-α + ε})` high-probability and `(ε, δ)`-approximation error bounds in `M = R N`.

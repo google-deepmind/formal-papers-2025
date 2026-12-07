@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hartosh Singh Bal, "Perfecting the Line
-   Graph", arXiv:2507.23231, https://arxiv.org/abs/2507.23231. Original paper copyright (c) 2025
+   Graph", arXiv:2507.23231v3, https://arxiv.org/abs/2507.23231v3. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Papers.arxiv_2507_23231.SpectrumAndRegular
 /-!
 # Explicit Regular Families (`K_n` and Paley Lifts) and Iterated Symmetric Lifts
 
-This module formalizes Sections 5, 6, and 7 of *Perfecting the Line Graph* (`arXiv:2507.23231`):
+This module formalizes Sections 5, 6, and 7 of *Perfecting the Line Graph* (`arXiv:2507.23231v3`):
 - **Theorem 13 (`thm:Kn-lift`)**: for every $n \ge 4$, $\mathrm{HL}'_2(K_n)$ is connected,
   $(2(n-2))$-regular, vertex-transitive, edge-transitive, has $n(n-1)$ vertices, is perfect and
   box-perfect, admits a canonical $2$-to-$1$ graph homomorphism onto the Johnson graph $J(n, 2)$,
@@ -35,7 +35,7 @@ This module formalizes Sections 5, 6, and 7 of *Perfecting the Line Graph* (`arX
   box-perfection for all $k \ge 1$, and spectral recursion for $2 \le d$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_23231
 
@@ -48,6 +48,7 @@ section CompleteGraphLifts
 
 /-- A simple graph `H` is **vertex-transitive** if its automorphism group `H ≃g H` acts transitively
 on vertices. -/
+@[expose]
 def IsVertexTransitive {W : Type*} (H : SimpleGraph W) : Prop :=
   ∀ x y : W, ∃ φ : H ≃g H, φ x = y
 
@@ -57,6 +58,7 @@ theorem isVertexTransitive_def {W : Type*} (H : SimpleGraph W) :
 
 /-- A simple graph `H` is **edge-transitive** if its automorphism group `H ≃g H` acts transitively
 on `H.edgeSet` via `Iso.lineGraph`. -/
+@[expose]
 def IsEdgeTransitive {W : Type*} (H : SimpleGraph W) : Prop :=
   ∀ e₁ e₂ : H.edgeSet, ∃ φ : H ≃g H, φ.lineGraph e₁ = e₂
 
@@ -433,7 +435,7 @@ theorem isRegularOfDegree_completeGraph_fin (n : ℕ) :
     simp [ne_comm]
   rw [hnb, Finset.card_erase_of_mem (Finset.mem_univ v), Finset.card_univ, Fintype.card_fin]
 
-/-- **Theorem 13 (`\label{thm:Kn-lift}`, Spectrum of $\mathrm{HL}'_2(K_n)$ with multiplicities)**:
+/-- **Theorem 13 (Spectrum of $\mathrm{HL}'_2(K_n)$ with multiplicities)**:
 For `4 ≤ n`, the adjacency spectrum multiset of `symmetricLift (completeGraph (Fin n))` consists of
 `2(n - 2)` (`× 1`), `n - 2` (`× (n - 1)`), `n - 4` (`× (n - 1)`), and `-2` (`× (n^2 - 3n + 1)`),
 and has `toFinset` equal to `{2(n - 2), n - 2, n - 4, -2}` of cardinality `4`. -/
@@ -520,7 +522,7 @@ theorem spectrumMultiset_symmetricLift_completeGraph {n : ℕ} (hn : 4 ≤ n) :
     simp [h12, h13, h14, h23, h24, h34]
   exact ⟨hfull, hfin, hcard4⟩
 
-/-- **Theorem 13 (`\label{thm:Kn-lift}`, Full Structural & Spectral Theorem for
+/-- **Theorem 13 (Full Structural & Spectral Theorem for
 $\mathrm{HL}'_2(K_n)$)**:
 For every `4 ≤ n`, `symmetricLift (completeGraph (Fin n))` is connected, `(2 * (n - 2))`-regular,
 vertex-transitive, edge-transitive, has `n * (n - 1)` vertices, is `IsPerfect` and `IsBoxPerfect`,
@@ -977,7 +979,7 @@ theorem spectrumMultiset_paleyGraph {p : ℕ} [Fact p.Prime] (hp4 : p % 4 = 1)
       Polynomial.roots_X_sub_C, roots_X_sub_C_pow_eq, roots_X_sub_C_pow_eq]
   exact ⟨hthree, hspec_eq⟩
 
-/-- **Theorem 14 (`\label{thm:paley-lift-spectrum}`, Spectrum of $\mathrm{HL}'_2(G_p)$)**:
+/-- **Theorem 14 (Spectrum of $\mathrm{HL}'_2(G_p)$)**:
 Let `G_p = paleyGraph p` on `p ≡ 1 (mod 4)` vertices (`p` prime), with degree `d = (p - 1) / 2`.
 Then `(symmetricLift (paleyGraph p)).spectrumMultiset` equals the multiset union of
 `{d - 2 + λ : λ ∈ Spec(G_p)}`, `{d - 2 - λ : λ ∈ Spec(G_p)}`, and `{-2}^{× p(d - 2)}`. -/
@@ -1130,6 +1132,7 @@ universe u
 
 /-- Bundled `(vertex type, graph)` tower $G_0 = G$, $G_{k+1} = \mathrm{HL}'_2(G_k)$ staying in
 `Type u` via `symmetricLiftIntrinsic` (canonically isomorphic at every step to `symmetricLift`). -/
+@[expose]
 def iteratedSymmetricLiftPair {V : Type u} (G : SimpleGraph V) :
     ℕ → Σ W : Type u, SimpleGraph W
   | 0 => ⟨V, G⟩
@@ -1138,10 +1141,12 @@ def iteratedSymmetricLiftPair {V : Type u} (G : SimpleGraph V) :
         symmetricLiftIntrinsic (iteratedSymmetricLiftPair G k).2⟩
 
 /-- Vertex carrier $V(G_k)$ of the `k`-th iterated symmetric lift. -/
+@[expose]
 def IteratedLiftVert {V : Type u} (G : SimpleGraph V) (k : ℕ) : Type u :=
   (iteratedSymmetricLiftPair G k).1
 
 /-- The `k`-th iterated symmetric lift $G_k$ (`G_0 = G`, `G_{k+1} ≃g symmetricLift G_k`). -/
+@[expose]
 def iteratedSymmetricLift {V : Type u} (G : SimpleGraph V) (k : ℕ) :
     SimpleGraph (IteratedLiftVert G k) :=
   (iteratedSymmetricLiftPair G k).2
@@ -1158,6 +1163,7 @@ def iteratedSymmetricLiftSuccIso {V : Type u} (G : SimpleGraph V) (k : ℕ) :
 
 /-- Degree sequence $d_0 = d$, $d_{k+1} = 2 d_k - 2$ of the iterated symmetric lift (`Section 7.1`).
 -/
+@[expose]
 def iteratedLiftDegree (d : ℕ) : ℕ → ℕ
   | 0 => d
   | k + 1 => 2 * iteratedLiftDegree d k - 2

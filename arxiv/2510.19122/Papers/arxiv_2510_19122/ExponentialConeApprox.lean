@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haoyue Liu, Sheng Liu, Mingyao Qi,
    "Recommend-to-Match with Random Supply Rejections: Formulation, Approximation, and Analysis",
-   arXiv:2510.19122 (v2), https://arxiv.org/abs/2510.19122v2. Original paper copyright (c) 2026
+   arXiv:2510.19122 (v3), https://arxiv.org/abs/2510.19122v3. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 This module formalizes the log-sum-exp convex relaxation, optimal smoothing-parameter existence,
 and mixed-integer exponential cone reformulation (`[A-SP]` / `[ECA-SP]`) of the recommend-to-match
-stochastic program (`[SP]`) from Liu, Liu, and Qi (`arXiv:2510.19122v2`), proved under
+stochastic program (`[SP]`) from Liu, Liu, and Qi (`arXiv:2510.19122v3`), proved under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations

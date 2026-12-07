@@ -1,5 +1,7 @@
 # Proximal Aiming in Weak KAM Theory with Nonsmooth Lagrangian (`arXiv:2506.21373v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Yurii Averboukh, *"Proximal aiming in weak KAM theory with nonsmooth Lagrangian"* (`th49_aiming_weak_KAM_en_ba.tex`, `arXiv:2506.21373v2`), verified under standard Lean axioms.
 
 ## Formalization Notes

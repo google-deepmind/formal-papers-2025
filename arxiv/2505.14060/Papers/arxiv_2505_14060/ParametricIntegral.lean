@@ -57,7 +57,7 @@ Sections 2.2 and 3 of Volpara, Lupoli, and Perracchione (`arXiv:2505.14060`).
   $\beta_1 \to \beta_2$ by dominated convergence, so Proposition 2.2 holds as stated.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_14060
 
@@ -69,7 +69,7 @@ variable {E : Type*}
 
 /-- Parametric VSK scaling function `\tilde{g}(u, β) = ∫ b in Set.Ioi β, w u b * η β b`
 representing the generalized forward transform of Section 2.2, Equation `(5)`. -/
-noncomputable def parametricScaling (w : E → ℝ → ℝ) (eta : ℝ → ℝ → ℝ)
+@[expose] noncomputable def parametricScaling (w : E → ℝ → ℝ) (eta : ℝ → ℝ → ℝ)
     (u : E) (beta : ℝ) : ℝ :=
   ∫ b in Set.Ioi beta, w u b * eta beta b
 
@@ -290,7 +290,7 @@ variable {E : Type*}
 
 /-- Photon visibility `V(u; ε) = (4π R²)⁻¹ ∫_ε^∞ w(u; e) η(ε, e) de` for source-to-instrument
 distance `R` and photon energy `ε` (Section 3, unnumbered photon-visibility integral display). -/
-noncomputable def photonVisibility (R : ℝ) (w : E → ℝ → ℝ) (eta : ℝ → ℝ → ℝ)
+@[expose] noncomputable def photonVisibility (R : ℝ) (w : E → ℝ → ℝ) (eta : ℝ → ℝ → ℝ)
     (u : E) (eps : ℝ) : ℝ :=
   (1 / (4 * Real.pi * R ^ 2)) * parametricScaling w eta u eps
 
@@ -335,7 +335,7 @@ theorem tendsto_photonVisibility_of_lipschitz
 channel-update displays): starting from an initial map `I₀` at channel `ε₀`, each subsequent map
 `Ĩ_{ε_{l+1}}` is reconstructed using the Fourier transform `ℱ(Ĩ_{ε_l})` as the VSK scaling
 function. -/
-def sequentialEnergyReconstruct {α : Type*} (I₀ : α) (fourierOp : α → α)
+@[expose] def sequentialEnergyReconstruct {α : Type*} (I₀ : α) (fourierOp : α → α)
     (reconstructStep : ℝ → α → α) (eps : ℕ → ℝ) : ℕ → α
   | 0 => I₀
   | l + 1 =>

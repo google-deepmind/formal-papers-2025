@@ -1,5 +1,7 @@
 # Formalization of *On the Strength of Linear Relaxations in Ordered Optimization*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All items below refer strictly to the compiled source of V. Blanco, D. Laborda, and M. Martínez-Antón, *On the Strength of Linear Relaxations in Ordered Optimization*, `arXiv:2510.09166v1` (`ExactLPRecovery_arxiv.tex` and `contents.tex`), under the paper's standing assumptions (`1 ≤ p < m`, distinct points `P ⊂ ℝ^n`, and non-increasing nonnegative weights `λ₁ ≥ ⋯ ≥ λ_m ≥ 0` with `λ₁ > 0`). Routine tacit bounds (`1 ≤ p < m`, nonempty center sets) are made explicit directly in the corresponding Lean signatures and are not listed here.

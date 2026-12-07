@@ -1,5 +1,7 @@
 # Spectral Method for Low-Dose Poisson and Bernoulli Phase Retrieval (`arXiv:2502.13263v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record a constant discrepancy identified in an intermediate step of the compiled source `spectral_method_for_poisson_and_bernoulli_PR.tex` (`arXiv:2502.13263v1`, *Spectral method for low-dose Poisson and Bernoulli phase retrieval*, by Sjoerd Dirksen, Felix Krahmer, Patricia Römer, and Palina Salanevich), together with its formal counterexample and amended statement in [`Papers/arxiv_2502_13263/ErrataWitness.lean`](Papers/arxiv_2502_13263/ErrataWitness.lean) and [`Papers/arxiv_2502_13263/PoissonMaxBound.lean`](Papers/arxiv_2502_13263/PoissonMaxBound.lean).

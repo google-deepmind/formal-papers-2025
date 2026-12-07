@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Waqar Ahmad, Evan Murphy, Vladimir A.
    Krylov, "Similarity-based Outlier Detection for Noisy Object Re-Identification Using Beta
-   Mixtures", arXiv:2509.08926 (v1), https://arxiv.org/abs/2509.08926v1. Original paper copyright
+   Mixtures", arXiv:2509.08926 (v3), https://arxiv.org/abs/2509.08926v3. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Analysis.Calculus.LocalExtr.Basic
 # Section III: Cosine Similarity, Beta Mixtures, and EM Outlier Detection
 
 Formalization of Section III (`\label{sec:OD}`, lines 127–263) of Ahmad, Murphy, and Krylov
-(`arXiv:2509.08926v1`) under standard Lean axioms: cosine similarity and `[0, 1]` bounds,
+(`arXiv:2509.08926v3`) under standard Lean axioms: cosine similarity and `[0, 1]` bounds,
 two-component Beta mixtures (`betaMixturePDF`, `twoBetaMixture`, `twoBetaMixtureMeasure`,
 `twoWeightSimplex` bridge to `TauCeti.Probability.finiteMixtureMeasure`, and initialized means
 `integral_id_betaMeasure_one_five` / `integral_id_betaMeasure_five_one`), EM E/M-step

@@ -64,9 +64,9 @@ verified under standard Lean axioms:
 ## Source correspondence
 
 - `main.tex` (`arXiv:2502.03846`):
-  - Section 1.2 (`\label{eq:-weak-con-def}`, lines 278–297) and
-    Section 2.1 (`\label{eq:-consistency-of-beta-posterior}`, lines 413–416).
-  - Section 2.2 (`\label{thm:-feinberg}`, lines 443–524).
+  - Section 1.2 (Eq. (1), lines 278–297) and
+    Section 2.1 (Proposition 1, Eq. (9), lines 413–416).
+  - Section 2.2 (Theorem 1, lines 443–524).
 
 ## Formalization Notes
 
@@ -123,10 +123,9 @@ theorem gibbsPosterior_eq_zero_or_isProbabilityMeasure {Θ : Type*} [MeasurableS
     have : NeZero π₀ := ⟨fun h0 ↦ by
       rw [h0, ProbabilityTheory.gibbsPartition_eq_integral, integral_zero_measure] at hZ
       exact lt_irrefl 0 hZ⟩
-    have hInt : Integrable (fun θ ↦ Real.exp (-Φ θ)) π₀ := by
-      by_contra hnot
-      rw [ProbabilityTheory.gibbsPartition_eq_integral, integral_undef hnot] at hZ
-      exact lt_irrefl 0 hZ
+    have hInt : Integrable (fun θ ↦ Real.exp (-Φ θ)) π₀ :=
+      Integrable.of_integral_ne_zero
+        (ProbabilityTheory.gibbsPartition_eq_integral π₀ Φ ▸ hZ.ne')
     exact ProbabilityTheory.isProbabilityMeasure_gibbsPosterior hInt
   · left
     have hZ_nn : 0 ≤ ProbabilityTheory.gibbsPartition π₀ Φ := by

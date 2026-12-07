@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleg I. Morozov, "Nonlocal conservation
-   laws for the two-dimensional Euler equation in vorticity form", arXiv:2507.22578v2,
+   laws for the two-dimensional Euler equation in vorticity form", arXiv:2507.22578v1,
    https://arxiv.org/abs/2507.22578, DOI: https://doi.org/10.1016/j.geomphys.2025.105722.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 This module formalizes the reduction of the canonical nonlocal conservation laws `\Omega_{q, p_0}`
 on the three-parameter differential covering of the complex-rotated 2D Euler equation
-`\mathcal{D}(u_t) = J(u, \mathcal{D}u)` (`arXiv:2507.22578v2`, lines 316–326), establishing:
+`\mathcal{D}(u_t) = J(u, \mathcal{D}u)` (`arXiv:2507.22578v1`, lines 316–326), establishing:
 
 * Explicit reduced expressions `reducedSy`, `reducedSt`, `reducedSxy`, `reducedK₁`, `reducedK₂`,
   and the reduced horizontal 2-form `reducedCL` eliminating `s_y`, `s_t`, `s_{xy}`, and `s_{tx}`

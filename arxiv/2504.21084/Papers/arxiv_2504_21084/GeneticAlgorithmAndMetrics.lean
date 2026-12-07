@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sebastián Roca-Jerat, Juan Román-Roche, "A
    genetic algorithm to generate maximally orthogonal frames in complex space", arXiv:2504.21084
-   (v1), https://arxiv.org/abs/2504.21084v1, DOI: https://doi.org/10.1088/2632-2153/adf53d.
+   (v2), https://arxiv.org/abs/2504.21084v2, DOI: https://doi.org/10.1088/2632-2153/adf53d.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Topology.Order.Compact
 
 This module formalizes Sections 4, 4.2.1, and Appendix B of Sebastián Roca-Jerat and Juan
 Román-Roche, *A genetic algorithm to generate maximally orthogonal frames in complex space*
-(`arXiv:2504.21084v1` / `main_v2.tex`):
+(`arXiv:2504.21084v2` / `main_v2.tex`):
 
 - **Gauge-fixed canonical representation & real coordinate encoding** (Section 4):
   `IsGaugeFixedFrame`, `exists_unitary_phase_gaugeFixed`, `encodeRealCoords`,
@@ -717,7 +717,7 @@ theorem meshNorm_le_one {d n : ℕ} {Φ : Fin n → ComplexSpace d} (hΦ : IsUni
       simp [hemp]
   · simp [meshNorm_def, hn]
 
-/-- **Case-1 Erratum (`eq:meshnorm`, `main_v2.tex:419`, `arXiv:2504.21084v1`)**:
+/-- **Case-1 Erratum (`eq:meshnorm`, `main_v2.tex:419`, `arXiv:2504.21084v2`)**:
 Eq. (20) in the source omits the unit-norm sphere constraint `‖ψ‖ = 1`, writing
 `min_{|ψ⟩ ∈ ℂ^d} max_k |⟨ψ | φ_k⟩|` (alongside the index range typo `k < 1 < N` for
 `1 ≤ k ≤ N`). Without `‖ψ‖ = 1`, setting `ψ = 0` gives `max_k |⟨0 | φ_k⟩| = 0`, so the infimum

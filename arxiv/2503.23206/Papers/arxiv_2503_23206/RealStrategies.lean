@@ -50,11 +50,9 @@ theorems for real quantum strategies.
 
 ## Source correspondence
 
-- Section 2.2 (`\label{subsec_quantum_strategies}`, real Hilbert spaces $\mathbb{H} \cong
-  \mathbb{R}^d$), Theorem 2, combined via
-  $\dim_{\mathbb{C}}(H_{\mathbb{C}}) = \dim_{\mathbb{R}}(H)$ with
-  `\label{thm_main_alice_general}`, and
-  `\label{thm_main_digraphs}` (`arXiv:2503.23206v1`).
+- Section 2.2 (real Hilbert spaces $\mathbb{H} \cong \mathbb{R}^d$), Theorem 2, combined via
+  $\dim_{\mathbb{C}}(H_{\mathbb{C}}) = \dim_{\mathbb{R}}(H)$ with Theorem 3, Theorem 5, and
+  Theorem 17 (`arXiv:2503.23206v1`).
 
 ## Formalization Notes
 

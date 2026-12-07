@@ -1,11 +1,13 @@
 # Formalization of `arXiv:2508.05284v1`: Simultaneous Rational Function Codes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete, `sorry`-free Lean 4 formalization of Matteo Abbondati,
 Eleonora Guerrini, and Romain Lebreton, *"Simultaneous Rational Function Codes: Improved Analysis
 Beyond Half the Minimum Distance with Multiplicities and Poles"* (`arXiv:2508.05284v1`).
 
-All paper-specific declarations live in `namespace Papers.arxiv_2508_05284` (exported by
-`Papers/arxiv_2508_05284.lean`) and are proved entirely under standard Lean axioms (`propext`,
+All paper-specific declarations live in `namespace Papers.arxiv_2508_05284` (under
+`Papers/arxiv_2508_05284/`) and are proved entirely under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), with zero custom axioms or external megatheorems. Seven locally
 repairable source discrepancies observed during formalization are documented with formally
 verified counterexamples and sharp repairs in [Formalization Notes](#formalization-notes) below.
@@ -86,16 +88,16 @@ During formalization of `arXiv:2508.05284v1`, seven locally repairable discrepan
    - *Formal verification*: `Papers.arxiv_2508_05284.rootProd_bound_counterexample` (`DivisorBounds.lean`) constructs a counterexample over `ZMod 3` with $n = 3$, $\ell = 1$, and $f(1) = 1/2$.
    - *Sharp repair*: `Papers.arxiv_2508_05284.rootProd_le_inv_one_sub` proves the bound under the exact hypothesis $n < q^{f(\ell)}$.
 
-2. **Arithmetic typo in Example 3.4 (`\label{example}`, `main.tex:1443–1453`, `arXiv:2508.05284v1`)**:
+2. **Arithmetic typo in Example 3.4 (`main.tex:1443–1452`, `arXiv:2508.05284v1`)**:
    - *Observation*: Under Eq. (9) ($t = t_i + t_u$), Example 3.4 has $t_u = 50$ and writes "the parameter $t = 134$ (thus $t_i = 74$)" (`main.tex:1448`), whereas $50 + 74 = 124 \neq 134$.
    - *Formal verification*: `Papers.arxiv_2508_05284.hybrid_example_parameters` (`HybridDecoding.lean`) verifies the example's radius calculations and confirms `50 + 74 = 124 ∧ 50 + 74 ≠ 134`.
 
-3. **Non-transitivity of raw cross-multiplication in Definition 4.3 (`\label{def:ambientspecebadprimes}`, `main.tex:1705–1724`, `arXiv:2508.05284v1`)**:
+3. **Non-transitivity of raw cross-multiplication in Definition 4.3 (`main.tex:1705–1724`, `arXiv:2508.05284v1`)**:
    - *Observation*: The raw coordinatewise cross-multiplication relation relates any two pairs to the unreduced element $(\lambda_j, \mathbf{0})$, so it fails transitivity whenever $\lambda_j \ge 1$.
    - *Formal verification*: `Papers.arxiv_2508_05284.poleEquiv_not_transitive` (`PoleAmbient.lean`) proves non-transitivity of `PoleEquiv` over any field `F`.
    - *Sharp repair*: `Papers.arxiv_2508_05284.poleRawSetoid` defines equivalence via canonical reduction `reducePoleRaw`, which agrees with `PoleEquiv` on all reduced representatives (`poleEquiv_iff_coord_of_isReducedPoleRaw`) and yields the intended quotient `PoleWord`.
 
-4. **Shifted error rewriting identity in Remark 4.9 (`\label{rem:rewriteErrVectorsbad primes}`, `main.tex:1827–1843`, `arXiv:2508.05284v1`)**:
+4. **Shifted error rewriting identity in Remark 4.9 (`main.tex:1827–1843`, `arXiv:2508.05284v1`)**:
    - *Observation*: Remark 4.9 states that multiplying $\mathbf{e}_j$ by $g / (x - \alpha_j)^{\nu_{\alpha_j}(g)}$ equals $(x - \alpha_j)^{v_j} \mathbf{f} - g \mathbf{r}_j \bmod (x - \alpha_j)^{\lambda_j}$ without restricting $v_j$, which fails when $v_j < \min(\nu_{\alpha_j}(g), \lambda_j)$.
    - *Formal verification*: `Papers.arxiv_2508_05284.poleShiftedErrorCol_eq_gStar_mul_relError_counterexample` (`PoleMinDist.lean`) constructs a counterexample over any field `F` with $\lambda_0 = 3$, $f = X + 1$, $g = X^2$, and $R = (0, 0)$ at $j = 0$.
    - *Sharp repair*: `Papers.arxiv_2508_05284.poleShiftedErrorCol_eq_gStar_mul_relError` proves the full modulo-$(x - \alpha_j)^{\lambda_j}$ equality under $\min(\nu_{\alpha_j}(g), \lambda_j) \le v_j$, while `Papers.arxiv_2508_05284.poleShiftedErrorCol_modEq_gStar_mul_relError` proves congruence modulo $(x - \alpha_j)^{v_j + \lambda_j - \min(\nu_{\alpha_j}(g), \lambda_j)}$ for $v_j < \min(\nu_{\alpha_j}(g), \lambda_j)$, and `Papers.arxiv_2508_05284.vecTruncVal_poleShiftedErrorCol_eq` confirms identical truncated valuations when $(\mathbf{f}, g)$ is reduced.
@@ -105,12 +107,12 @@ During formalization of `arXiv:2508.05284v1`, seven locally repairable discrepan
    - *Formal verification*: `Papers.arxiv_2508_05284.corollary_unrepaired_counterexample` (`PoleTightness.lean`) gives an explicit counterexample with $n = 3$, $\lambda_j = 3$, $d_f = d_g = 5$.
    - *Sharp repair*: `Papers.arxiv_2508_05284.subsetSumThresholdPoles_of_uniform` proves `SubsetSumThresholdPoles` under the sharp condition `(d_f - 1) / k + (d_g - 1) / k + 2 ≤ Fintype.card ι` when both remainders are positive.
 
-6. **Missing non-zero denominator guard in Algorithm 2 and Lemma 4.15 (`\label{algoSRFpoles}`, `main.tex:2055–2090`, `arXiv:2508.05284v1`)**:
+6. **Missing non-zero denominator guard in Algorithm 2 and Lemma 4.15 (`main.tex:2055–2090`, `arXiv:2508.05284v1`)**:
    - *Observation*: Algorithm 2 checks $\partial(\eta) \le t$, $\partial(\varphi') < d_g$, and $\partial(\boldsymbol{\psi}') < d_f$ without checking $\varphi' \neq 0$, allowing `0.degree = ⊥ < d_g` to pass with $\varphi' = 0$.
    - *Formal verification*: `Papers.arxiv_2508_05284.srfPoleDecodeRaw_counterexample` (`PoleKeyDecode.lean`) refutes the unguarded Lemma 4.15 over `ZMod 2` ($n = 1$, $\lambda = (1)$, $d_f = d_g = 1$, $t = 0$).
    - *Sharp repair*: `Papers.arxiv_2508_05284.srfPoleDecode` and `Papers.arxiv_2508_05284.srfPoleDecodeStep_spec` add the guard $\varphi' \neq 0$, restoring Lemma 4.15 and all downstream decoding results.
 
-7. **Strict valuation inequality $\nu_{\alpha_j}(g) < \mu_j$ at pole evaluation-error positions (`\label{lm:randombad primesuniform}`, `main.tex:2177, 2214–2316`, `arXiv:2508.05284v1`)**:
+7. **Strict valuation inequality $\nu_{\alpha_j}(g) < \mu_j$ at pole evaluation-error positions (Section 4.4, Lemma 4.17, Theorems 4.18–4.19, `main.tex:2177, 2214–2316`, `arXiv:2508.05284v1`)**:
    - *Observation*: At an evaluation-error position $j \in \xi_e$ where $\nu_{\alpha_j}(g) > 0$, requiring only $\nu_{\alpha_j}(g) \le \mu_j$ includes the boundary $\mu_j = \nu_{\alpha_j}(g)$, where the reduced-representative requirement $\mathbf{r}_j(\alpha_j) \neq \mathbf{0}$ removes one of the $q^\ell - 1$ leading vectors and reduces the fiber count from $(q^\ell - 1) q^{\ell(\lambda_j - \mu_j - 1)}$ to $(q^\ell - 2) q^{\ell(\lambda_j - \mu_j - 1)}$.
    - *Formal verification*: `Papers.arxiv_2508_05284.poleHybModel1_boundary_counterexample` (`PoleErrorModels.lean`) over `ZMod 3` proves that at $\mu_j = \nu_{\alpha_j}(g) = 1 > 0$ no bijection onto $\mathcal{U}(\Lambda_e, 1, \ell)$ exists.
    - *Sharp repair*: Strengthening the condition at pole positions $\nu_{\alpha_j}(g) > 0$ to $\nu_{\alpha_j}(g) < \mu_j$ (keeping $0 \le \mu_j$ at non-pole positions $\nu_{\alpha_j}(g) = 0$) restores the exact bijection (`bijOn_poleHybModel1QuotMap`), uniformity (Lemma 4.17, `map_poleHybModel1QuotMap_uniformOfFinset`), Lemma 4.22 (`srfPoleKeyEqSpace_subset_span_of_srfPoleBadSet_eq_zero`), and Theorems 4.18–4.19 (`srfPoleDecode_failProb_hybModel1_le`, `srfPoleDecode_failProb_hybModel2_le`), jointly witnessed on a code with poles in both $\Lambda_v$ and $\Lambda_e$ by `pole_hybrid_decoding_joint_nonvacuous`.

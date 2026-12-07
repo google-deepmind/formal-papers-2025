@@ -1,8 +1,10 @@
-# Formalization of Brownian motion in Lean (`arXiv:2511.20118v1`)
+# Formalization of Brownian motion in Lean (`arXiv:2511.20118v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-While formalizing *Formalization of Brownian motion in Lean* (`arXiv:2511.20118v1`) under standard Lean axioms, three minor statement discrepancies in `main.tex` were identified and repaired; machine-checked counterexamples to the unamended literal phrasings appear in `Papers/arxiv_2511_20118/ErrataCounterexamples.lean`.
+While formalizing *Formalization of Brownian motion in Lean* (`arXiv:2511.20118v2`) under standard Lean axioms, three minor statement discrepancies in `main.tex` were identified and repaired; machine-checked counterexamples to the unamended literal phrasings appear in `Papers/arxiv_2511_20118/ErrataCounterexamples.lean`.
 
 1. **Finiteness hypothesis in continuity at $\emptyset$ for inner-regular additive contents (`main.tex`, lines 494–496, Lemma 4.11, `l:stetigcompact`)**
    - *Compiled statement*: For an additive set function $\mu$ on a set ring $\mathcal{R}$ containing a compact system $\mathcal{C}$ (where Definition 4.4, `def:content`, lines 397–408 allows values in $[0, \infty]$), if $\mu$ is inner regular with respect to $\mathcal{C}$, then $\mu$ is continuous at $\emptyset$.
@@ -24,14 +26,14 @@ While formalizing *Formalization of Brownian motion in Lean* (`arXiv:2511.20118v
 - **Title**: *Formalization of Brownian motion in Lean*
 - **Author(s)**: Rémy Degenne, David Ledvinka, Etienne Marion, Peter Pfaffelhuber
 - **Copyright**: Copyright © 2025 Rémy Degenne, David Ledvinka, Etienne Marion, Peter Pfaffelhuber (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.20118 (`arXiv:2511.20118v1`); arXiv math.PR (2025)
+- **Source**: https://arxiv.org/abs/2511.20118 (`arXiv:2511.20118v2`); arXiv math.PR (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This directory formalizes the mathematical definitions, lemmas, propositions, theorems, and constructions of Rémy Degenne, David Ledvinka, Etienne Marion, and Peter Pfaffelhuber, *"Formalization of Brownian motion in Lean"* (`arXiv:2511.20118v1`) inside `namespace Papers.arxiv_2511_20118` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), stated on canonical `Mathlib` and `PaperLib` measure-theoretic, topological, and probabilistic carriers.
+This directory formalizes the mathematical definitions, lemmas, propositions, theorems, and constructions of Rémy Degenne, David Ledvinka, Etienne Marion, and Peter Pfaffelhuber, *"Formalization of Brownian motion in Lean"* (`arXiv:2511.20118v2`) inside `namespace Papers.arxiv_2511_20118` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), stated on canonical `Mathlib` and `PaperLib` measure-theoretic, topological, and probabilistic carriers.
 
 ## Module Map
 

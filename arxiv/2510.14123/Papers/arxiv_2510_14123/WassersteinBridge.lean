@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: José A. Carrillo, Young-Pil Choi, Dowan Koo,
    Oliver Tse, "Exponential and algebraic decay in Euler--alignment system with nonlocal
-   interaction forces", arXiv:2510.14123, https://arxiv.org/abs/2510.14123v1. Original paper
+   interaction forces", arXiv:2510.14123, https://arxiv.org/abs/2510.14123v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -50,7 +50,7 @@ Euler--alignment system with nonlocal interaction forces* (`arXiv:2510.14123`).
   `wassersteinEDist_top_map_dirac`, `lem_wst_dirac_essDiam`,
   `eLpNorm_top_sub_prod_eq_ofReal_diam`, `lem_wst_dirac`,
   `eLpNorm_top_vel_sub_le_diam_1D`, `eLpNorm_two_vel_sub_eq`.
-- Section 3 (Lemma 5.4, `\label{lem:rin:chr}` & `etaRef`): `measureAsympCoulomb_eq`,
+- Section 3 (Lemma 5.4, `LT_hydro_final_v2.tex:2422-2428`, & `etaRef`): `measureAsympCoulomb_eq`,
   `isProbabilityMeasure_measureAsympCoulomb`, `etaRef_mono`, `etaRef_mem_Icc`, `etaRef_sub_eq`,
   `abs_etaRef_sub_le`, `etaRef_continuous`, `etaRef_eq_neg_one_of_le`, `etaRef_eq_one_of_ge`,
   `integral_sign_sub_eq_etaRef`, `map_etaRef_eq_measureAsympCoulomb`, `lem_rin_chr`,

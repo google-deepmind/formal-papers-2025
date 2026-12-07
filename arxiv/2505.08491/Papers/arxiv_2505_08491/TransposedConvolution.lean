@@ -16,8 +16,7 @@ public import Papers.arxiv_2505_08491.ConvolutionAndUNet
 
 Per-channel affine grid convolutions and trainable stride-$s$ $d$-dimensional transposed lattice
 and grid convolutions underlying the convolutional and upsampling layers of Section 4.2
-(`\label{sec:unet}`, Fig. 3 `\label{fig:unet-arch}`, Table 1 `\label{tab:unet}`) of Dimola,
-Franco, and Zunino (`arXiv:2505.08491v1`):
+(Fig. 3, Table 1) of Dimola, Franco, and Zunino (`arXiv:2505.08491v1`):
 
 1. **Affine zero-padded grid convolutions (`convGridAffine`)**:
    multi-channel $d$-dimensional grid convolution with per-channel affine bias `b : Fin cOut → ℝ`,
@@ -45,8 +44,7 @@ Franco, and Zunino (`arXiv:2505.08491v1`):
 ## Source correspondence
 
 - `preprint.tex` (`arXiv:2505.08491v1`):
-  - Section 4.2 (`\label{sec:unet}`), lines 503–510, Fig. 3 (`\label{fig:unet-arch}`), and Table 1
-    (`\label{tab:unet}`, `Conv.` and `Trasp. conv. + Skip` stages):
+  - Section 4.2, lines 503–510, Fig. 3, and Table 1 (`Conv.` and `Trasp. conv. + Skip` stages):
     `convGridAffine`, `convTransposeLattice`, `convTransposeGrid`, `convTransposeGridCLM`,
     `convTransposeGridAffine`, `continuous_convGridAffine_uncurried`,
     `continuous_convTransposeGridAffine_uncurried`.
@@ -56,7 +54,7 @@ public section
 
 namespace Papers.arxiv_2505_08491
 
-/-! ### 1. Affine Zero-Padded Multi-Channel Grid Convolutions (`\label{sec:unet}`) -/
+/-! ### 1. Affine Zero-Padded Multi-Channel Grid Convolutions (Section 4.2) -/
 
 section AffineAndTransposedConvolution
 
@@ -118,7 +116,7 @@ theorem continuous_convGridAffine_uncurried {d cIn cOut : ℕ} (S : Finset (Fin 
     (continuous_apply i).comp (continuous_snd.comp continuous_fst)
   exact hconv.add hbias
 
-/-! ### 2. Stride-$s$ Transposed Lattice and Grid Convolutions (`\label{tab:unet}`) -/
+/-! ### 2. Stride-$s$ Transposed Lattice and Grid Convolutions (Table 1) -/
 
 /-- Multi-channel $d$-dimensional transposed discrete convolution on `Fin d → ℤ` with upsampling
 factor `stride : ℕ` and finite kernel window `S : Finset (Fin d → ℤ)`. -/

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chenyi Huang, Xianchao Xiu, "Federated
-   Structured Sparse PCA for Anomaly Detection in IoT Networks", arXiv:2503.23981 (v1),
+   Structured Sparse PCA for Anomaly Detection in IoT Networks", arXiv:2503.23981 (v3),
    https://arxiv.org/abs/2503.23981. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Basic
 # Federated Structured Sparse PCA (FedSSP): Discrepancy Counterexamples and Witnesses
 
 Compiling counterexamples on genuine carriers for the five mathematical discrepancies identified in
-the compiled source `FedSSP.tex` (`arXiv:2503.23981v1`), together
+the compiled source `FedSSP.tex` (`arXiv:2503.23981v3`), together
 with an intended-domain joint witness exercising the full FedSSP consensus, Riemannian conjugate
 gradient, nonconvex proximal alternating minimization, and anomaly detection pipeline.
 
@@ -55,7 +55,7 @@ gradient, nonconvex proximal alternating minimization, and anomaly detection pip
 
 ## Source correspondence
 
-Anchored to `FedSSP.tex` (`arXiv:2503.23981v1`):
+Anchored to `FedSSP.tex` (`arXiv:2503.23981v3`):
 
 - **Section 1 & Section 2 (consensus reformulation)**: `erratum4_consensus_scaling_counterexample`.
 - **Subsection 2.1 ($W_t$-subproblem gradient and Algorithm 2 Step 5)**:

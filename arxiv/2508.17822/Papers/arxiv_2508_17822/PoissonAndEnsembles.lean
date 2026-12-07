@@ -11,12 +11,13 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Probability.Distributions.Poisson.Basic
 public import PaperLib.Probability.Combinatorics.BinomialRandomGraph.SparseGeodesic
-public import PaperLib.Probability.Combinatorics.BinomialRandomGraph.SparseGeodesicCDF
-public import PaperLib.Probability.Combinatorics.BinomialRandomGraph.WalkExpectation
-public import PaperLib.Probability.Combinatorics.BinomialRandomGraph.WalkPatternBounds
-public import PaperLib.Probability.Distributions.PoissonInverseMoments
-public import Papers.arxiv_2508_17822.Defs
+import PaperLib.Probability.Combinatorics.BinomialRandomGraph.SparseGeodesicCDF
+import PaperLib.Probability.Combinatorics.BinomialRandomGraph.WalkExpectation
+import PaperLib.Probability.Combinatorics.BinomialRandomGraph.WalkPatternBounds
+import PaperLib.Probability.Distributions.PoissonInverseMoments
+import Papers.arxiv_2508_17822.Defs
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -29,7 +30,9 @@ import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Topology.Algebra.Order.LiminfLimsup
 import Papers.arxiv_2508_17822.BoundaryLowerBounds
+import Papers.arxiv_2508_17822.PoissonAndEnsembleHelpers
 import TauCeti.Combinatorics.SimpleGraph.Measurable
+import TauCeti.Probability.Distributions.Poisson.Basic
 
 /-!
 # Poisson Moments, Geodesic Ensembles, and SBM Higher-Order Homophily
@@ -43,12 +46,16 @@ passing for node classification: How class-bottlenecks restrict signal-to-noise 
 1. **Shifted Poisson inverse moments (`theorem:poisson_transformation`,
    `theorem:general_poisson_transformation`)**: `poisson_inv_add_one_eq`, `poisson_inv_add_two_eq`,
    `poisson_inv_sqrt_add_one_bounds`, `poisson_inv_add_one_lt`, `poisson_inv_add_two_eq_sub`,
-   `poisson_inv_add_two_nonneg`, `poisson_inv_add_one_pow_le`, and `poisson_inv_add_one_pow_isBigO`
+   `poisson_inv_add_two_nonneg`, `poisson_inv_add_one_pow_le`,
+   `poisson_inv_add_one_pow_ge_inv_add_one`, `poisson_inv_add_one_pow_ge`,
+   `poisson_inv_add_one_pow_abs_sub_le`, and `poisson_inv_add_one_pow_isBigO`
    from `PaperLib.Probability.Distributions.PoissonInverseMoments`.
 2. **Exact geodesic decomposition & sparse-ensemble asymptotics (`eq:underover`,
    `lemma:underreaching`, `lemma:oversquashing`, `theorem:underreaching_oversquashing`)**:
-   - `expect_pow_moorePenroseSymmAdj_eq_sum_edist` (`eq:underover`),
-   - `underreaching_cdf_approx` (`lemma:underreaching`), `underreaching_exact_edist_approx`,
+   - `expect_pow_moorePenroseSymmAdj_eq_sum_edist` and
+     `expect_pow_moorePenroseSymmAdj_diag_eq_sum_edist` (`eq:underover`),
+   - `underreaching_cdf_approx`, `underreaching_cdf_exp_approx` (`lemma:underreaching`),
+     `underreaching_exact_edist_approx`,
    - Unconditional restricted-integral boundary & subboundary bounds
      `setIntegral_pow_moorePenroseSymmAdj_boundary_card_inv_le`,
      `setIntegral_pow_moorePenroseSymmAdj_boundary_le`,
@@ -56,9 +63,9 @@ passing for node classification: How class-bottlenecks restrict signal-to-noise 
      `setIntegral_pow_moorePenroseSymmAdj_boundary_symm_le`, and
      `setIntegral_pow_moorePenroseSymmAdj_subboundary_le`,
    - Conditional boundary & subboundary bounds `condExp_pow_moorePenroseSymmAdj_boundary_le`
-     (`lemma:oversquashing`), `condExp_pow_moorePenroseSymmAdj_boundary_symm_approx`, and
-     `condExp_pow_moorePenroseSymmAdj_subboundary_isBigO`
-     (`theorem:underreaching_oversquashing`),
+     (`lemma:oversquashing`), `condExp_pow_moorePenroseSymmAdj_boundary_symm_approx`,
+     `condExp_pow_moorePenroseSymmAdj_subboundary_isBigO` (`theorem:underreaching_oversquashing`),
+     and `expectedAdjMatrix_pow_lb_of_no_bottlenecks`,
    - Unconditional `r = 2` diagonal bound `expect_pow_moorePenroseSymmAdj_two_diag_le`
      (`eq:expect_adj2_lambda0`).
 
@@ -132,20 +139,96 @@ theorem poisson_inv_add_two_nonneg (lam : ℝ≥0) :
     0 ≤ ∫ n : ℕ, ((n : ℝ) + 2)⁻¹ ∂poissonMeasure lam :=
   integral_nonneg fun n ↦ by positivity
 
-/-- Proposition `theorem:general_poisson_transformation` (`main.tex:2158–2163`): quantitative form
-`E[(X + 1)⁻ᵏ] ≤ λ⁻ᵏ + C λ⁻⁽ᵏ⁺¹⁾` for `lam ≥ Λ`. -/
+/-- Proposition `theorem:general_poisson_transformation` (`main.tex:2158–2163`): quantitative upper
+bound `E[(X + 1)⁻ᵏ] ≤ λ⁻ᵏ + C λ⁻⁽ᵏ⁺¹⁾` for `lam ≥ Λ`. -/
 theorem poisson_inv_add_one_pow_le (k : ℕ) (hk : 1 ≤ k) :
     ∃ C > 0, ∃ Λ > 0, ∀ lam : ℝ≥0, Λ ≤ (lam : ℝ) →
       ∫ n : ℕ, (((n : ℝ) + 1) ^ k)⁻¹ ∂poissonMeasure lam ≤
         (lam : ℝ)⁻¹ ^ k + C * (lam : ℝ)⁻¹ ^ (k + 1) :=
   ProbabilityTheory.exists_integral_inv_add_one_pow_poissonMeasure_le k hk
 
-/-- Asymptotic `O(λ^{-(k+1)})` positive-part excess bound for `E[(X + 1)⁻ᵏ]` over `λ⁻ᵏ`. -/
+/-- Jensen lower bound for shifted Poisson inverse powers: `((λ + 1)⁻¹) ^ k ≤ E[(X + 1)⁻ᵏ]`. -/
+theorem poisson_inv_add_one_pow_ge_inv_add_one (k : ℕ) (lam : ℝ≥0) :
+    ((lam : ℝ) + 1)⁻¹ ^ k ≤ ∫ n : ℕ, (((n : ℝ) + 1) ^ k)⁻¹ ∂poissonMeasure lam := by
+  have hnat_memLp : MemLp (fun n : ℕ ↦ (n : ℝ)) 2 (poissonMeasure lam) := by
+    have hmap := TauCeti.Probability.memLp_id_map_cast_poissonMeasure lam 2
+    exact (memLp_map_measure_iff (μ := poissonMeasure lam) (f := (Nat.cast : ℕ → ℝ))
+      (g := id) hmap.aestronglyMeasurable (by fun_prop)).1 hmap
+  have hsub_int : Integrable (fun n : ℕ ↦ (n : ℝ) - (lam : ℝ)) (poissonMeasure lam) :=
+    (hnat_memLp.integrable one_le_two).sub (integrable_const _)
+  let lb : ℕ → ℝ := fun n ↦
+    ((1 + (lam : ℝ)) ^ k)⁻¹ - (k : ℝ) * ((1 + (lam : ℝ)) ^ (k + 1))⁻¹ * ((n : ℝ) - lam)
+  have hlb_int : Integrable lb (poissonMeasure lam) :=
+    (integrable_const _).sub (hsub_int.const_mul _)
+  have hrb_int : Integrable (fun n : ℕ ↦ (((n : ℝ) + 1) ^ k)⁻¹) (poissonMeasure lam) :=
+    ProbabilityTheory.integrable_inv_add_one_pow_poissonMeasure lam k
+  have hpt : ∀ n : ℕ, lb n ≤ (((n : ℝ) + 1) ^ k)⁻¹ := fun n ↦ by
+    simpa [lb, add_comm] using inv_add_one_pow_ge_tangent k lam.2 (Nat.cast_nonneg n)
+  have hint := integral_mono hlb_int hrb_int hpt
+  have hmean : ∫ n : ℕ, ((n : ℝ) - (lam : ℝ)) ∂poissonMeasure lam = 0 := by
+    rw [integral_sub (hnat_memLp.integrable one_le_two) (integrable_const _),
+      integral_const, probReal_univ, smul_eq_mul, one_mul,
+      TauCeti.Probability.integral_natCast_poissonMeasure, sub_self]
+  have hlb_eq : ∫ n : ℕ, lb n ∂poissonMeasure lam = ((1 + (lam : ℝ)) ^ k)⁻¹ := by
+    dsimp [lb]
+    rw [integral_sub (integrable_const _) (hsub_int.const_mul _),
+      integral_const, probReal_univ, smul_eq_mul, one_mul,
+      integral_const_mul, hmean, mul_zero, sub_zero]
+  rw [hlb_eq, add_comm (1 : ℝ) (lam : ℝ), ← inv_pow] at hint
+  exact hint
+
+/-- Quantitative Jensen lower bound `λ⁻ᵏ - k λ⁻⁽ᵏ⁺¹⁾ ≤ E[(X + 1)⁻ᵏ]` for all `λ > 0`. -/
+theorem poisson_inv_add_one_pow_ge (k : ℕ) {lam : ℝ≥0} (hlam : 0 < lam) :
+    (lam : ℝ)⁻¹ ^ k - (k : ℝ) * (lam : ℝ)⁻¹ ^ (k + 1) ≤
+      ∫ n : ℕ, (((n : ℝ) + 1) ^ k)⁻¹ ∂poissonMeasure lam := by
+  have htan : 1 - (k : ℝ) * (lam : ℝ)⁻¹ ≤ ((1 + (lam : ℝ)⁻¹) ^ k)⁻¹ := by
+    simpa using inv_add_one_pow_ge_tangent k le_rfl (inv_nonneg.mpr lam.2)
+  have hmul := mul_le_mul_of_nonneg_left htan (pow_nonneg (inv_nonneg.mpr lam.2) k)
+  have hne : (lam : ℝ) ≠ 0 := NNReal.coe_ne_zero.mpr hlam.ne'
+  calc
+    (lam : ℝ)⁻¹ ^ k - (k : ℝ) * (lam : ℝ)⁻¹ ^ (k + 1)
+        = (lam : ℝ)⁻¹ ^ k * (1 - (k : ℝ) * (lam : ℝ)⁻¹) := by rw [pow_succ]; ring
+    _ ≤ (lam : ℝ)⁻¹ ^ k * ((1 + (lam : ℝ)⁻¹) ^ k)⁻¹ := hmul
+    _ = ((lam : ℝ) + 1)⁻¹ ^ k := by
+        rw [← inv_pow, ← mul_pow]
+        congr 1
+        field_simp [hne]
+    _ ≤ ∫ n : ℕ, (((n : ℝ) + 1) ^ k)⁻¹ ∂poissonMeasure lam :=
+        poisson_inv_add_one_pow_ge_inv_add_one k lam
+
+/-- Two-sided quantitative form of Proposition `theorem:general_poisson_transformation`
+(`main.tex:2158–2163`): `|E[(X + 1)⁻ᵏ] - λ⁻ᵏ| ≤ C λ⁻⁽ᵏ⁺¹⁾` for `lam ≥ Λ`. -/
+theorem poisson_inv_add_one_pow_abs_sub_le (k : ℕ) (hk : 1 ≤ k) :
+    ∃ C > 0, ∃ Λ > 0, ∀ lam : ℝ≥0, Λ ≤ (lam : ℝ) →
+      |∫ n : ℕ, (((n : ℝ) + 1) ^ k)⁻¹ ∂poissonMeasure lam - (lam : ℝ)⁻¹ ^ k| ≤
+        C * (lam : ℝ)⁻¹ ^ (k + 1) := by
+  obtain ⟨C₀, hC₀, Λ₀, hΛ₀, hup⟩ := poisson_inv_add_one_pow_le k hk
+  refine ⟨max C₀ k, lt_of_lt_of_le hC₀ (le_max_left _ _), Λ₀, hΛ₀, fun lam hlam ↦ ?_⟩
+  have hlam_pos : 0 < lam := NNReal.coe_pos.mp (hΛ₀.trans_le hlam)
+  have h1 := hup lam hlam
+  have h2 := poisson_inv_add_one_pow_ge k hlam_pos
+  have hk_le : (k : ℝ) * (lam : ℝ)⁻¹ ^ (k + 1) ≤ max C₀ k * (lam : ℝ)⁻¹ ^ (k + 1) :=
+    mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity)
+  have hC₀_le : C₀ * (lam : ℝ)⁻¹ ^ (k + 1) ≤ max C₀ k * (lam : ℝ)⁻¹ ^ (k + 1) :=
+    mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity)
+  rw [abs_le]
+  constructor <;> linarith
+
+/-- Proposition `theorem:general_poisson_transformation` (`main.tex:2158–2163`): two-sided
+asymptotic `E[(X + 1)⁻ᵏ] = λ⁻ᵏ + O(λ^{-(k+1)})` as `λ → ∞`. -/
 theorem poisson_inv_add_one_pow_isBigO (k : ℕ) (hk : 1 ≤ k) :
     (fun lam : ℝ ↦
-        max 0 ((∫ n : ℕ, (((n : ℝ) + 1) ^ k)⁻¹ ∂poissonMeasure lam.toNNReal) - lam⁻¹ ^ k)) =O[atTop]
-      fun lam : ℝ ↦ lam⁻¹ ^ (k + 1) :=
-  ProbabilityTheory.integral_inv_add_one_pow_poissonMeasure_isBigO k hk
+        (∫ n : ℕ, (((n : ℝ) + 1) ^ k)⁻¹ ∂poissonMeasure lam.toNNReal) - lam⁻¹ ^ k) =O[atTop]
+      fun lam : ℝ ↦ lam⁻¹ ^ (k + 1) := by
+  obtain ⟨C, _, Λ, _, hbound⟩ := poisson_inv_add_one_pow_abs_sub_le k hk
+  refine Asymptotics.IsBigO.of_bound C ?_
+  filter_upwards [eventually_ge_atTop (max Λ 0)] with lam hlam
+  have hlam0 : 0 ≤ lam := (le_max_right _ _).trans hlam
+  have hcoe : (lam.toNNReal : ℝ) = lam := Real.coe_toNNReal lam hlam0
+  have hle := hbound lam.toNNReal (by rw [hcoe]; exact (le_max_left _ _).trans hlam)
+  rw [hcoe] at hle
+  have hnn : 0 ≤ lam⁻¹ ^ (k + 1) := by positivity
+  simpa only [Real.norm_eq_abs, abs_of_nonneg hnn] using hle
 
 end PoissonMoments
 
@@ -178,23 +261,6 @@ theorem expect_pow_moorePenroseSymmAdj_diag_eq_sum_edist {V : Type*} [Fintype V]
               {G : SimpleGraph V | G.edist i i = (t : ℕ∞)}]) :=
   SimpleGraph.integral_pow_moorePenroseSymmAdj_eq_sum_edist_range p i i r
 
-private lemma abs_sub_one_sub_exp_neg_le {x : ℝ} (hx : 0 ≤ x) :
-    |1 - Real.exp (-x) - x| ≤ x ^ 2 / 2 := by
-  have h1 : 1 - x ≤ Real.exp (-x) := by linarith [Real.add_one_le_exp (-x)]
-  let g : ℝ → ℝ := fun t ↦ 1 - t + t ^ 2 / 2 - Real.exp (-t)
-  have hderiv : ∀ t : ℝ, 0 ≤ deriv g t := fun t ↦ by
-    have hd : HasDerivAt g (-1 + t + Real.exp (-t)) t := by
-      convert (((hasDerivAt_const t (1 : ℝ)).sub (hasDerivAt_id' t)).add
-        (((hasDerivAt_id' t).pow 2).div_const 2)).sub
-        (((hasDerivAt_id' t).neg).exp) using 1
-      simp only [Pi.neg_apply]; ring
-    rw [hd.deriv]; linarith [Real.add_one_le_exp (-t)]
-  have hg0 : g 0 ≤ g x := monotone_of_deriv_nonneg (by fun_prop) hderiv hx
-  have hg0_val : g 0 = 0 := by norm_num [g]
-  rw [hg0_val] at hg0
-  have h2 : Real.exp (-x) ≤ 1 - x + x ^ 2 / 2 := by dsimp [g] at hg0; linarith
-  rw [abs_le]; constructor <;> linarith [sq_nonneg x]
-
 private lemma expectedMeanDegree_nonneg {V : Type*} [Fintype V] [DecidableEq V]
     (p : Sym2 V → unitInterval) : 0 ≤ expectedMeanDegree (p) := by
   rw [expectedMeanDegree_def]
@@ -206,17 +272,6 @@ private lemma pathExpectedEdgeProd_nonneg {V : Type*} [DecidableEq V]
     0 ≤ pathExpectedEdgeProd p (i := i) (j := j) f := by
   rw [pathExpectedEdgeProd_def]
   exact Finset.prod_nonneg fun l _ ↦ expectedAdjMatrix_nonneg p _ _
-
-private lemma pow_expectedAdjMatrix_nonneg {V : Type*} [Fintype V] [DecidableEq V]
-    (p : Sym2 V → unitInterval) :
-    ∀ (t : ℕ) (u v : V), 0 ≤ (expectedAdjMatrix p ^ t) u v
-  | 0, u, v => by
-      rw [pow_zero]
-      by_cases h : u = v <;> simp [Matrix.one_apply, h]
-  | t + 1, u, v => by
-      rw [pow_succ, Matrix.mul_apply]
-      exact Finset.sum_nonneg fun w _ ↦
-        mul_nonneg (pow_expectedAdjMatrix_nonneg p t u w) (expectedAdjMatrix_nonneg p w v)
 
 /-- Diagonal damping matrix `D̄⁻¹ - D̄⁻² (I - exp(-D̄))` whose `k`-th diagonal entry equals
 `E[(D_k + 2)⁻¹]` whenever `0 < E[d_k]`. -/
@@ -904,117 +959,6 @@ theorem setIntegral_pow_moorePenroseSymmAdj_subboundary_le {V : ℕ → Type*} [
       linarith
     exact hbound (p n) hd1 hn_pos hnA hdeg_U hij
 
-private lemma pow_moorePenroseSymmAdj_le_one {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) (r : ℕ) (i j : V) :
-    (G.moorePenroseSymmAdj ^ r) i j ≤ 1 := by
-  let _ := Classical.decRel G.Adj
-  let M := G.moorePenroseSymmAdj
-  let v : V → ℝ := fun u ↦ if G.degree u = 0 then 1 else Real.sqrt (G.degree u : ℝ)
-  have hv_pos : ∀ u : V, 0 < v u := fun u ↦ by
-    dsimp [v]; split_ifs with h0
-    · exact zero_lt_one
-    · exact Real.sqrt_pos.mpr (Nat.cast_pos.mpr (Nat.pos_of_ne_zero h0))
-  have hMv : ∀ u : V, (M *ᵥ v) u ≤ v u := fun u ↦ by
-    rw [Matrix.mulVec, dotProduct]
-    by_cases hu0 : G.degree u = 0
-    · have hadj : ∀ w : V, ¬ G.Adj u w := fun w h ↦ by
-        have : 0 < G.degree u := by
-          rw [← G.card_neighborFinset_eq_degree]
-          exact Finset.card_pos.mpr ⟨w, (G.mem_neighborFinset u w).mpr h⟩
-        omega
-      have hsum0 : ∑ w : V, M u w * v w = 0 :=
-        Finset.sum_eq_zero fun w _ ↦ by simp [M, SimpleGraph.moorePenroseSymmAdj_apply, hadj w]
-      rw [hsum0]; exact (hv_pos u).le
-    · have hterm : ∀ w : V, M u w * v w =
-          if G.Adj u w then (Real.sqrt (G.degree u : ℝ))⁻¹ else 0 := fun w ↦ by
-        rw [show M u w = G.moorePenroseSymmAdj u w from rfl, SimpleGraph.moorePenroseSymmAdj_apply]
-        by_cases hadj : G.Adj u w
-        · have hw0 : G.degree w ≠ 0 := by
-            have : 0 < G.degree w := by
-              rw [← G.card_neighborFinset_eq_degree]
-              exact Finset.card_pos.mpr ⟨u, (G.mem_neighborFinset w u).mpr hadj.symm⟩
-            omega
-          simp only [hadj, ↓reduceIte, v, hw0]
-          rw [Real.sqrt_mul (Nat.cast_nonneg _), mul_inv]
-          field_simp [(Real.sqrt_pos.mpr (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hw0))).ne']
-        · simp [hadj]
-      simp_rw [hterm]
-      have hfilt : Finset.univ.filter (fun w ↦ G.Adj u w) = G.neighborFinset u := by
-        ext w; simp [G.mem_neighborFinset]
-      have hcard : (∑ w : V, if G.Adj u w then (Real.sqrt (G.degree u : ℝ))⁻¹ else 0) =
-          (G.degree u : ℝ) * (Real.sqrt (G.degree u : ℝ))⁻¹ := by
-        rw [← Finset.sum_filter, hfilt, Finset.sum_const, nsmul_eq_mul,
-          G.card_neighborFinset_eq_degree]
-      rw [hcard, show (G.degree u : ℝ) * (Real.sqrt (G.degree u : ℝ))⁻¹ =
-          Real.sqrt (G.degree u : ℝ) from by
-        field_simp [(Real.sqrt_pos.mpr (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hu0))).ne']
-        exact (Real.sq_sqrt (Nat.cast_nonneg _)).symm]
-      simp [v, hu0]
-  have hMrv : ∀ (k : ℕ) (u : V), ((M ^ k) *ᵥ v) u ≤ v u := fun k ↦ by
-    induction k with
-    | zero => intro u; simp
-    | succ k ih =>
-        intro u
-        rw [pow_succ', ← Matrix.mulVec_mulVec, Matrix.mulVec, dotProduct]
-        exact (Finset.sum_le_sum fun w _ ↦
-          mul_le_mul_of_nonneg_left (ih w) (G.moorePenroseSymmAdj_nonneg u w)).trans (hMv u)
-  have hpair : ∀ a b : V, (M ^ r) a b ≤ v a / v b := fun a b ↦
-    (le_div_iff₀ (hv_pos b)).mpr ((Finset.single_le_sum (fun w _ ↦
-      mul_nonneg (pow_moorePenroseSymmAdj_nonneg G r a w) (hv_pos w).le)
-      (Finset.mem_univ b)).trans (hMrv r a))
-  have hsymm : (M ^ r) i j = (M ^ r) j i :=
-    Matrix.IsSymm.apply (G.isSymm_moorePenroseSymmAdj.pow r) j i
-  have hsq : ((M ^ r) i j) ^ 2 ≤ 1 := by
-    have hmul := mul_le_mul (hpair i j) (hsymm ▸ hpair j i)
-      (pow_moorePenroseSymmAdj_nonneg G r i j) (by positivity)
-    rw [← sq] at hmul
-    exact hmul.trans_eq (by field_simp [(hv_pos i).ne', (hv_pos j).ne'])
-  nlinarith [pow_moorePenroseSymmAdj_nonneg G r i j]
-
-private lemma damped_diag_ge_one_third_of_le_one {x : ℝ} (hx0 : 0 < x) (hx1 : x ≤ 1) :
-    (1 / 3 : ℝ) ≤ x⁻¹ - x⁻¹ ^ 2 * (1 - Real.exp (-x)) := by
-  let g : ℝ → ℝ := fun t ↦ Real.exp (-t) - (1 - t + t ^ 2 / 2 - t ^ 3 / 6)
-  have hderiv : ∀ t : ℝ, 0 ≤ t → 0 ≤ deriv g t := fun t ht ↦ by
-    have hd : HasDerivAt g (-Real.exp (-t) + 1 - t + t ^ 2 / 2) t := by
-      have h1 : HasDerivAt (fun u : ℝ ↦ Real.exp (-u)) (-Real.exp (-t)) t := by
-        simpa using ((hasDerivAt_id' t).neg).exp
-      have h2 : HasDerivAt (fun u : ℝ ↦ 1 - u + u ^ 2 / 2 - u ^ 3 / 6)
-          (0 - 1 + 2 * t / 2 - 3 * t ^ 2 / 6) t := by
-        convert (((hasDerivAt_const t (1 : ℝ)).sub (hasDerivAt_id' t)).add
-          (((hasDerivAt_id' t).pow 2).div_const 2)).sub
-          (((hasDerivAt_id' t).pow 3).div_const 6) using 1; simp
-      convert h1.sub h2 using 1; ring
-    rw [hd.deriv]
-    have hquad := (abs_le.mp (abs_sub_one_sub_exp_neg_le ht)).1
-    linarith
-  have hmono : MonotoneOn g (Set.Ici 0) :=
-    monotoneOn_of_deriv_nonneg (convex_Ici 0) (by fun_prop) (by fun_prop)
-      fun t ht ↦ hderiv t (interior_subset ht)
-  have hg0 : g 0 ≤ g x := hmono (Set.mem_Ici.mpr le_rfl) hx0.le hx0.le
-  have hg0_val : g 0 = 0 := by norm_num [g]
-  rw [hg0_val] at hg0
-  have hexp : 1 - x + x ^ 2 / 2 - x ^ 3 / 6 ≤ Real.exp (-x) := by dsimp [g] at hg0; linarith
-  have hx3 : x ^ 3 ≤ x ^ 2 := by nlinarith
-  have hdiv : (1 / 3 : ℝ) ≤ (x - 1 + Real.exp (-x)) / x ^ 2 := by
-    rw [le_div_iff₀ (sq_pos_of_pos hx0)]; linarith
-  refine hdiv.trans_eq ?_; field_simp [hx0.ne']; ring
-
-private lemma integral_cond_le_of_setIntegral_le {V : Type*} [Finite V]
-    (μ : Measure (SimpleGraph V)) [IsProbabilityMeasure μ]
-    (S : Set (SimpleGraph V)) (f : SimpleGraph V → ℝ) (hf_nn : ∀ G, 0 ≤ f G)
-    {A B : ℝ} (hset : ∫ G in S, f G ∂μ ≤ A) (hmeas : B ≤ μ.real S) :
-    B * ∫ G, f G ∂(μ[| S]) ≤ A := by
-  by_cases h0 : μ S = 0
-  · rw [ProbabilityTheory.cond_eq_zero_of_meas_eq_zero h0]
-    simp only [integral_zero_measure, mul_zero]
-    exact (setIntegral_nonneg (Set.toFinite S).measurableSet fun G _ ↦ hf_nn G).trans hset
-  · have hm_pos : 0 < μ.real S := by
-      rw [measureReal_def]; exact ENNReal.toReal_pos h0 (measure_ne_top μ S)
-    have hmul : μ.real S * ∫ G, f G ∂(μ[| S]) = ∫ G in S, f G ∂μ := by
-      rw [ProbabilityTheory.cond, integral_smul_measure, smul_eq_mul, ENNReal.toReal_inv,
-        ← measureReal_def, ← mul_assoc, mul_inv_cancel₀ hm_pos.ne', one_mul]
-    exact (mul_le_mul_of_nonneg_right hmeas (integral_nonneg hf_nn)).trans (hmul.le.trans hset)
-
 /-- Lemma `lemma:oversquashing` (`eq:oversquashing`, `main.tex:1293–1300`): along sparse ensembles
 with `(max 1 ⟨d⟩)^{2r} = o(n)` and non-vanishing `r`-step expected adjacency, boundary
 oversquashing is bounded by the damped expected normalized-adjacency operator normalized by
@@ -1156,20 +1100,6 @@ theorem condExp_pow_moorePenroseSymmAdj_boundary_le {V : ℕ → Type*} [∀ n, 
     have hε_ge : (1 + max 0 (ε₀ n)) / (1 - δ' n) ≤ 1 + ε n := by
       dsimp [ε]; linarith [le_max_right (0 : ℝ) ((1 + max 0 (ε₀ n)) / (1 - δ' n) - 1)]
     exact hdiv.trans (mul_le_mul_of_nonneg_right hε_ge (div_nonneg hDr_nn hAr.le))
-
-private lemma condExp_symm_upper_factor {Ku x : ℝ} (hKu : 0 ≤ Ku) (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
-    (1 - (1 / 2) * x)⁻¹ * (1 + Ku * x) ≤ 1 + (2 * Ku + 1) * x := by
-  have h12 : 0 < 1 - (1 / 2) * x := by linarith
-  have hinv : (1 - (1 / 2) * x)⁻¹ ≤ 1 + x := by
-    rw [inv_le_iff_one_le_mul₀ h12]; nlinarith [mul_nonneg hx0 (sub_nonneg.mpr hx1)]
-  have hmul := mul_le_mul hinv le_rfl (by positivity : 0 ≤ 1 + Ku * x) (by positivity)
-  have hsq : x ^ 2 ≤ x := by nlinarith
-  nlinarith
-
-private lemma condExp_symm_lower_factor {Kb x : ℝ} (hKb : 0 ≤ Kb) (hx0 : 0 ≤ x) :
-    1 - (Kb + 1 / 2) * x ≤ (1 - Kb * x) / (1 + (1 / 2) * x) := by
-  rw [le_div_iff₀ (by positivity : 0 < 1 + (1 / 2) * x)]
-  nlinarith [sq_nonneg x]
 
 /-- Theorem `theorem:underreaching_oversquashing` (part 2,
 `eq:underreachingoversquashing_oversquashing`): two-sided asymptotic matching between the
@@ -1407,6 +1337,32 @@ theorem condExp_pow_moorePenroseSymmAdj_subboundary_isBigO {V : ℕ → Type*} [
       rw [Nat.sub_add_cancel ht1, measureReal_def, ENNReal.toReal_eq_zero_iff] at hp0
       rw [ProbabilityTheory.cond_eq_zero_of_meas_eq_zero (hp0.resolve_right (measure_ne_top μ S))]
       simp only [integral_zero_measure]; positivity
+
+/-- Quantitative bridge from the `lemma:underreaching` (`main.tex:1282`) non-vanishing edge and
+no-bottlenecks conditions to the uniform positive-entry lower bound `hAr_lb` used in
+`condExp_pow_moorePenroseSymmAdj_boundary_le`,
+`condExp_pow_moorePenroseSymmAdj_boundary_symm_approx`, and
+`condExp_pow_moorePenroseSymmAdj_subboundary_isBigO`. -/
+theorem expectedAdjMatrix_pow_lb_of_no_bottlenecks {V : ℕ → Type*} [∀ n, Fintype (V n)]
+    [∀ n, DecidableEq (V n)] {p : ∀ n, Sym2 (V n) → unitInterval}
+    {c_e c_nb : ℝ} (hc_e : 0 < c_e) (hc_nb : 0 < c_nb)
+    (hcard_pos : ∀ᶠ n in atTop, 0 < Fintype.card (V n))
+    (hpos_edge : ∀ᶠ n in atTop, ∀ u v : V n, 0 < expectedAdjMatrix (p n) u v →
+      c_e * expectedMeanDegree (p n) / (Fintype.card (V n) : ℝ) ≤ expectedAdjMatrix (p n) u v)
+    (hno_bn : ∀ᶠ n in atTop, ∀ u v : V n,
+      0 < (expectedAdjMatrix (p n) ^ 2) u v →
+      c_nb * (Fintype.card (V n) : ℝ) ≤
+        ((Finset.univ.filter fun k : V n ↦
+          k ≠ u ∧ k ≠ v ∧ 0 < expectedAdjMatrix (p n) u k ∧
+            0 < expectedAdjMatrix (p n) k v).card : ℝ))
+    {r : ℕ} (hr : 1 ≤ r) :
+    ∃ c₀ > 0, ∀ᶠ n in atTop, ∀ i j : V n, i ≠ j →
+      0 < (expectedAdjMatrix (p n) ^ r) i j →
+      c₀ * (expectedMeanDegree (p n)) ^ r / (Fintype.card (V n) : ℝ) ≤
+        (expectedAdjMatrix (p n) ^ r) i j := by
+  obtain ⟨c₀, hc₀, hev⟩ := expectedAdjMatrix_pow_lb_all hc_e hc_nb hcard_pos hpos_edge
+    hno_bn r hr
+  exact ⟨c₀, hc₀, hev.mono fun n hn i j _ hij ↦ hn i j hij⟩
 
 /-- Lemma `lemma:sbm_homophily` diagonal length-2 ingredient (`eq:expect_adj2_lambda0`):
 unconditionally along any sparse ensemble `IsSparseEnsemble V p`,

@@ -23,12 +23,12 @@ import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
 # Vertex Chart Transitions and Gaifullin's Smooth Corners Equivalence (`arXiv:2503.00446`, §3)
 
 Formalizes Section 3 of `arXiv:2503.00446`:
-- Example 3.2 (`\label{ex:smpind}`, `main.tex:369–381`): explicit transition formula
+- Example 3.2 (`main.tex:369–381`): explicit transition formula
   `quadraticVertexChart_transition_eq` and strict radicand positivity
   `quadraticVertexChart_transition_radicand_pos` between quadratic vertex charts on `P_v ∩ P_w`;
-- Example 3.3 (`\label{ex:smpnat}`, `main.tex:382–392`): explicit affine transition formula
+- Example 3.3 (`main.tex:382–392`): explicit affine transition formula
   `linearVertexChart_transition_eq` between linear vertex charts on `P_v ∩ P_w`;
-- Proposition 3.5 (`\label{prop:lqss}`, `main.tex:398–479`): global Gaifullin collar-rescaling
+- Proposition 3.5 (`main.tex:398–479`): global Gaifullin collar-rescaling
   bijection (`gaifullinForward`, `gaifullinInverse`) on `P.carrier`, list-invariance on valid
   collar covers, exact facet and vertex-open preservation, ambient $C^\infty$ chart extensions,
   and the stratum-preserving $C^\infty$ diffeomorphism `linearToQuadraticDiffeomorph` between
@@ -368,8 +368,8 @@ private lemma abs_slack_gaifullinMapWithList_sub_lt (G : GaifullinCollarData P)
   classical
   have hx := peelCollar_mem_faceSet G hy hnd hL
   have hnerve : L.toFinset ∈ P.geomNerve := GeomHPolytope.mem_geomNerve_iff.mpr ⟨_, hx⟩
-  rw [gaifullinMapWithList_sub_self G hρ hy hnd hL, slack_add, sub_sub_cancel_left, abs_neg,
-    dotProduct_sum]
+  rw [gaifullinMapWithList_sub_self G hρ hy hnd hL, GeomHPolytope.slack_apply, dotProduct_add,
+    ← sub_sub, ← GeomHPolytope.slack_apply, sub_sub_cancel_left, abs_neg, dotProduct_sum]
   calc |∑ f ∈ L.toFinset, P.normal g ⬝ᵥ
           ((ρ (P.slack y f) - P.slack y f) • G.e L.toFinset f (peelCollar G.ψ L y))|
       ≤ ∑ f ∈ L.toFinset, |P.normal g ⬝ᵥ

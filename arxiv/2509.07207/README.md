@@ -1,5 +1,7 @@
 # Generalized Variational Principle for an Accelerated Pressureless Gas Model (`arXiv:2509.07207`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Generalized variational principle for an accelerated pressureless gas model* by Mack Dowell Komba Moudoumou, Fulgence Eyi Obiang, and Octave Moutsinga (`arXiv:2509.07207v1`, submitted 2025-09-08, updated 2025-09-10).
 
 ## Formalization Notes

@@ -22,7 +22,7 @@ import Mathlib.Tactic.Positivity
 Formalization of the introductory near-perfect constructions and `2`-near-perfect classification
 results reviewed in Section 1 of Satvik Beri and Joshua Zelinsky,
 *"On near superperfect numbers, the Goormaghtigh conjecture, and Mertens' theorem"*
-(`arXiv:2505.08160v1`, `main.tex` lines 54–79):
+(`arXiv:2505.08160v2`, `main.tex` lines 54–79):
 
 1. Pollack and Shevelev's three infinite families of `1`-near-perfect numbers (`main.tex`
    lines 56–60), together with concrete witnesses and the sharp `0 < k` characterization for the
@@ -42,7 +42,9 @@ results reviewed in Section 1 of Satvik Beri and Joshua Zelinsky,
   `isKNearPerfectWith_pollack_shevelev_one_iff`,
   `not_isKNearPerfectWith_pollack_shevelev_one_zero_two`,
   `isKNearPerfectWith_pollack_shevelev_two`, `isKNearPerfect_pollack_shevelev_two`,
-  `isKNearPerfectWith_pollack_shevelev_three`, `isKNearPerfect_pollack_shevelev_three`.
+  `isKNearPerfectWith_pollack_shevelev_three`, `isKNearPerfect_pollack_shevelev_three`,
+  and concrete witnesses `isKNearPerfectWith_two_twenty`,
+  `isKNearPerfectWith_twelve_twenty_four`, `isKNearPerfectWith_three_eighteen`.
 - Classification of `2`-near-perfect numbers of the form `2 ^ k * p`:
   `IsTwoPowPrimeTwoNearPerfectCase`, `isTwoPowPrimeTwoNearPerfectCase_def`,
   `isTwoPowPrimeTwoNearPerfectCase_iff`, `isTwoPowPrimeTwoNearPerfectCase_iff_cleared`,
@@ -57,12 +59,10 @@ results reviewed in Section 1 of Satvik Beri and Joshua Zelinsky,
 - `main.tex` lines 56–60 (Pollack–Shevelev families):
   `isKNearPerfectWith_pollack_shevelev_one`, `isKNearPerfectWith_pollack_shevelev_two`,
   `isKNearPerfectWith_pollack_shevelev_three`.
-- Theorem 1 (`\label{classification of 2 near perfect of form power of two times a prime}`,
-  `main.tex` lines 68–75): `IsTwoPowPrimeTwoNearPerfectCase`,
+- Theorem 1 (`main.tex` lines 68–75): `IsTwoPowPrimeTwoNearPerfectCase`,
   `IsTwoNearPerfectWith.two_pow_mul_prime_cases`,
   `IsTwoNearPerfect.exists_two_pow_mul_prime_case`.
-- Theorem 2 (`\label{Second main result power of 2 times square of a prime}`, `main.tex`
-  lines 77–78): `IsTwoNearPerfectWith.two_pow_mul_prime_sq_mem`,
+- Theorem 2 (`main.tex` lines 77–78): `IsTwoNearPerfectWith.two_pow_mul_prime_sq_mem`,
   `IsTwoNearPerfect.two_pow_mul_prime_sq_mem`, `isTwoNearPerfect_two_pow_mul_prime_sq_iff`.
 
 ## Formalization notes
@@ -77,7 +77,7 @@ with `$\sigma(4) = 7 \ne 9 = 2 \cdot 4 + 2^0$`
 `$2^t - 2^k - 1 \ne 2$`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_08160
 
@@ -288,7 +288,7 @@ section TwoPowMulPrime
 /-- The four explicit rational divisor-form cases classifying `2`-near-perfect numbers of the form
 `n = 2 ^ k * p` (`p` prime, `0 < k`) with omitted divisors `d₁` and `d₂` (up to swapping `d₁` and
 `d₂`), stated over `ℚ` so subtraction and division are exact. -/
-def IsTwoPowPrimeTwoNearPerfectCase (k p d₁ d₂ : ℕ) : Prop :=
+@[expose] def IsTwoPowPrimeTwoNearPerfectCase (k p d₁ d₂ : ℕ) : Prop :=
   ((p : ℚ) = (2 : ℚ) ^ k - 1 ∧ d₁ = 1 ∧ d₂ = p) ∨
   (∃ a b : ℕ, (p : ℚ) = (2 : ℚ) ^ (k + 1) - (2 : ℚ) ^ a - (2 : ℚ) ^ b - 1 ∧
     d₁ = 2 ^ a ∧ d₂ = 2 ^ b) ∨

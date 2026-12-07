@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ling-Zhe Zai, Lei-Lei Guo, Zhi-Yong Zhang,
    "HANN: Homotopy auxiliary neural network for solving nonlinear algebraic equations",
-   arXiv:2509.26358 (v1), https://arxiv.org/abs/2509.26358. Original paper copyright (c) 2025 the
+   arXiv:2509.26358 (v2), https://arxiv.org/abs/2509.26358. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -35,7 +35,7 @@ This module formalizes and proves under standard Lean axioms the exact root-coun
 simplicity, homotopy boundary, symmetry, regularity, and periodic family characterizations for the
 one-dimensional and two-dimensional nonlinear transcendental benchmark equations studied in
 Ling-Zhe Zai, Lei-Lei Guo, and Zhi-Yong Zhang, *"HANN: Homotopy auxiliary neural network for
-solving nonlinear algebraic equations"*, arXiv:2509.26358v1.
+solving nonlinear algebraic equations"*, arXiv:2509.26358v2.
 
 ## Main declarations
 

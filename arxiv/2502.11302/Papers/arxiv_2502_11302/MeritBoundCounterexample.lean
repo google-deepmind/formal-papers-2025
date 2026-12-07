@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Frank E. Curtis, Shima Dezfulian, Andreas
    Waechter, "An interior-point algorithm for continuous nonlinearly constrained optimization
-   with noisy function and derivative evaluations", arXiv:2502.11302,
+   with noisy function and derivative evaluations", arXiv:2502.11302 (v1),
    https://arxiv.org/abs/2502.11302, DOI: https://doi.org/10.1007/s10107-026-02433-2. Original
-   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -34,7 +34,7 @@ when `τ̄_0 > 2 τ_0` (`τ_k = 4/79`, `τ̄_k = 1`); and (2) the intermediate r
 ## Source correspondence
 
 * `body.tex` (`arXiv:2502.11302v1`): `body.tex:905-914`
-  (`Corollary \ref{cor.m1_m2_bound}`) and `body.tex:1043` (reciprocal step-size bound).
+  (`Corollary 4.3`) and `body.tex:1043` (reciprocal step-size bound).
 
 ## Formalization notes
 
@@ -242,7 +242,7 @@ private lemma err6_valid :
   have hspd : ∀ q : EuclideanSpace ℝ (Fin 1 ⊕ Fin 1), q ≠ 0 → 0 < ⟪q, W1.toEuclideanLin q⟫_ℝ :=
     fun q hq ↦ by rw [ce_one_toEuclideanLin_id, real_inner_self_eq_norm_sq]; positivity
   have hBnd : AssumptionBounded err6P err6O 10 err6ZSeq err6VSeq (fun _ ↦ 0) (fun _ ↦ W1) :=
-    { block_form := fun _ ↦ ⟨1, onesVec 1, Matrix.isSymm_one, fun _ ↦ zero_lt_one,
+    { block_form := fun _ ↦ ⟨1, onesVec 1, Matrix.isSymm_one, fun _ ↦ by simp [onesVec_apply],
         ce_one_eq_hessianBlock⟩
       unique_sol_noisy := fun k ↦ (existsUnique_perturbedNewtonSol_of_spd_null
         (by rw [NoisyOracle.barrierJac_def]; exact hasFullRowRank_combinedJac_of_pos _ (hs_pos k))
@@ -255,7 +255,8 @@ private lemma err6_valid :
       bdd_norm := ⟨‖W1‖ + 1, by positivity, fun _ ↦ le_add_of_nonneg_right zero_le_one⟩ }
   have hS : AssumptionSBounded err6ZSeq := ⟨1, zero_lt_one, fun _ ↦ by
     dsimp only [err6ZSeq]; rw [primalS_mkPrimal, norm_onesVec]; norm_num⟩
-  have hjac_n : ∀ k, err6O.barrierJac (err6ZSeq k) = combinedJac 0 (onesVec 1) := fun _ ↦ rfl
+  have hjac_n : ∀ k, err6O.barrierJac (err6ZSeq k) = combinedJac 0 (onesVec 1) := fun _ ↦ by
+    rw [NoisyOracle.barrierJac_def, err6ZSeq, primalS_mkPrimal]; rfl
   have hSig : AssumptionSigmaJ err6O err6Eps err6ZSeq := by
     refine ⟨0, 1 / 2, by norm_num [err6Eps], fun k _ ↦ ?_⟩
     rw [hjac_n k]; refine le_minRowSingularValue_of_forall zero_lt_one _ fun y ↦ ?_
@@ -311,7 +312,9 @@ private lemma err6_valid :
         · subst hk; simp only [↓reduceIte, err6VSeq, err6DSeq, err6YSeq, Nat.zero_add, err6DxSeq]
           exact ce_newton_sol_mu 10 (-(1 / 2)) (1 / 2) (-1) 11 (by norm_num) (by norm_num)
         · simp only [hk, ↓reduceIte, show k + 1 ≠ 1 by omega, err6VSeq, err6DSeq, err6YSeq]
-          exact ce_newton_sol_mu 10 (-err6DxSeq k) (err6DxSeq k) 0 10 (neg_neg _).symm (by ring)
+          simpa only [show (WithLp.toLp 2 ![0] : EuclideanSpace ℝ (Fin 1)) = 0 by
+            ext i; fin_cases i; simp, mkPrimal_zero] using
+            ce_newton_sol_mu 10 (-err6DxSeq k) (err6DxSeq k) 0 10 (neg_neg _).symm (by ring)
       no_tm2 := fun k ⟨hjt, h0⟩ ↦ by
         by_cases hk : k = 0
         · exact hjt0 (hk ▸ hjt)
@@ -450,7 +453,10 @@ private lemma err6_valid :
           isNormalTRStep_zero_iff AlgoParams.standard_inRange.omega_pos, map_zero]
       newton_step_true := fun k ↦ by
         rw [(err6_true_grad_jac k).2, (err6_true_grad_jac k).1]
-        exact ce_newton_sol_mu 10 (-err6DxSeq k) (err6DxSeq k) 0 10 (neg_neg _).symm (by ring)
+        dsimp only [err6DBarSeq]
+        simpa only [show (WithLp.toLp 2 ![0] : EuclideanSpace ℝ (Fin 1)) = 0 by
+          ext i; fin_cases i; simp, mkPrimal_zero] using
+          ce_newton_sol_mu 10 (-err6DxSeq k) (err6DxSeq k) 0 10 (neg_neg _).symm (by ring)
       u_bar_eq := fun _ ↦ by rw [tangStep_def, sub_zero]
       tau_bar_step := fun k ↦ by
         rw [(err6_true_grad_jac k).1, hcon_t k, (err6_true_grad_jac k).2,

@@ -53,7 +53,7 @@ quadrilateral (`quadrilateralCell`) matching the DefElement diagrams.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_20188
 
@@ -67,7 +67,7 @@ attribute [local instance] EmbeddedPolytopeCell.entityFintype EmbeddedPolytopeCe
 section ReferenceCellSets
 
 /-- The reference unit hexahedron (cube) `[0, 1]³` in `Fin 3 → ℝ`. -/
-def refHexahedron : Set (Fin 3 → ℝ) :=
+@[expose] def refHexahedron : Set (Fin 3 → ℝ) :=
   {x | 0 ≤ x 0 ∧ x 0 ≤ 1 ∧ 0 ≤ x 1 ∧ x 1 ≤ 1 ∧ 0 ≤ x 2 ∧ x 2 ≤ 1}
 
 theorem refHexahedron_def :
@@ -78,7 +78,7 @@ theorem refHexahedron_def :
     x ∈ refHexahedron ↔ 0 ≤ x 0 ∧ x 0 ≤ 1 ∧ 0 ≤ x 1 ∧ x 1 ≤ 1 ∧ 0 ≤ x 2 ∧ x 2 ≤ 1 := Iff.rfl
 
 /-- The reference triangular prism `{x | 0 ≤ x 0, 0 ≤ x 1, x 0 + x 1 ≤ 1, 0 ≤ x 2 ≤ 1}`. -/
-def refPrism : Set (Fin 3 → ℝ) :=
+@[expose] def refPrism : Set (Fin 3 → ℝ) :=
   {x | 0 ≤ x 0 ∧ 0 ≤ x 1 ∧ x 0 + x 1 ≤ 1 ∧ 0 ≤ x 2 ∧ x 2 ≤ 1}
 
 theorem refPrism_def :
@@ -89,7 +89,7 @@ theorem refPrism_def :
 
 /-- The reference square-based pyramid
 `{x | 0 ≤ x 0, 0 ≤ x 1, 0 ≤ x 2 ≤ 1, x 0 + x 2 ≤ 1, x 1 + x 2 ≤ 1}`. -/
-def refPyramid : Set (Fin 3 → ℝ) :=
+@[expose] def refPyramid : Set (Fin 3 → ℝ) :=
   {x | 0 ≤ x 0 ∧ 0 ≤ x 1 ∧ 0 ≤ x 2 ∧ x 2 ≤ 1 ∧ x 0 + x 2 ≤ 1 ∧ x 1 + x 2 ≤ 1}
 
 theorem refPyramid_def :
@@ -103,7 +103,7 @@ theorem refPyramid_def :
 
 /-- The non-apex locus `{x ∈ refPyramid | x 2 < 1}` of the reference pyramid, on which `1 - x 2`
 is strictly positive so rationomial denominators never vanish. -/
-def refPyramidNonApex : Set (Fin 3 → ℝ) :=
+@[expose] def refPyramidNonApex : Set (Fin 3 → ℝ) :=
   {x | x ∈ refPyramid ∧ x 2 < 1}
 
 @[simp, grind =] theorem mem_refPyramidNonApex_iff {x : Fin 3 → ℝ} :
@@ -268,7 +268,7 @@ theorem CellType.topDim_pos (c : CellType) : 0 < c.topDim := by
   cases c <;> decide
 
 /-- Predicate identifying the simplex cell types (interval, triangle, and tetrahedron). -/
-def CellType.isSimplex : CellType → Prop
+@[expose] def CellType.isSimplex : CellType → Prop
   | .interval => True
   | .triangle => True
   | .tetrahedron => True
@@ -289,7 +289,7 @@ def CellType.isSimplex : CellType → Prop
 @[simp, grind =] theorem CellType.isSimplex_pyramid : CellType.pyramid.isSimplex ↔ False := Iff.rfl
 
 /-- The geometric reference cell subset of `Fin c.topDim → ℝ` associated with `c : CellType`. -/
-def CellType.refSet : (c : CellType) → Set (Fin c.topDim → ℝ)
+@[expose] def CellType.refSet : (c : CellType) → Set (Fin c.topDim → ℝ)
   | .interval => refInterval
   | .triangle => refTriangle
   | .quadrilateral => refQuadrilateral
@@ -353,25 +353,25 @@ instance instFintypeIntervalEntity : Fintype IntervalEntity where
   complete e := by cases e <;> simp
 
 /-- Geometric subset of `Fin 1 → ℝ` for each sub-entity of the reference interval. -/
-def intervalEntitySet : IntervalEntity → Set (Fin 1 → ℝ)
+@[expose] def intervalEntitySet : IntervalEntity → Set (Fin 1 → ℝ)
   | .v0 => {x | x 0 = 0}
   | .v1 => {x | x 0 = 1}
   | .cell => refInterval
 
 /-- Topological dimension of each sub-entity of the reference interval. -/
-def intervalEntityDim : IntervalEntity → ℕ
+@[expose] def intervalEntityDim : IntervalEntity → ℕ
   | .v0 => 0
   | .v1 => 0
   | .cell => 1
 
 /-- Closure sub-entity finset of each sub-entity of the reference interval. -/
-def intervalClosureSet : IntervalEntity → Finset IntervalEntity
+@[expose] def intervalClosureSet : IntervalEntity → Finset IntervalEntity
   | .v0 => {.v0}
   | .v1 => {.v1}
   | .cell => {.v0, .v1, .cell}
 
 /-- The reference interval `[0, 1]` as a `PolytopeCell 1`. -/
-def intervalCell : PolytopeCell 1 where
+@[expose] def intervalCell : PolytopeCell 1 where
   refCell := refInterval
   Entity := IntervalEntity
   entitySet := intervalEntitySet
@@ -433,7 +433,7 @@ instance instFintypeTriangleEntity : Fintype TriangleEntity where
   complete e := by cases e <;> simp
 
 /-- Geometric subset of `Fin 2 → ℝ` for each sub-entity of the reference triangle. -/
-def triangleEntitySet : TriangleEntity → Set (Fin 2 → ℝ)
+@[expose] def triangleEntitySet : TriangleEntity → Set (Fin 2 → ℝ)
   | .v0 => {x | x 0 = 0 ∧ x 1 = 0}
   | .v1 => {x | x 0 = 1 ∧ x 1 = 0}
   | .v2 => {x | x 0 = 0 ∧ x 1 = 1}
@@ -458,7 +458,7 @@ theorem mem_triangleEntitySet_f0 {x : Fin 2 → ℝ} :
     x ∈ triangleEntitySet .f0 ↔ x ∈ refTriangle := Iff.rfl
 
 /-- Topological dimension of each sub-entity of the reference triangle. -/
-def triangleEntityDim : TriangleEntity → ℕ
+@[expose] def triangleEntityDim : TriangleEntity → ℕ
   | .v0 => 0
   | .v1 => 0
   | .v2 => 0
@@ -476,7 +476,7 @@ theorem triangleEntityDim_e2 : triangleEntityDim .e2 = 1 := rfl
 theorem triangleEntityDim_f0 : triangleEntityDim .f0 = 2 := rfl
 
 /-- Closure sub-entity finset of each sub-entity of the reference triangle. -/
-def triangleClosureSet : TriangleEntity → Finset TriangleEntity
+@[expose] def triangleClosureSet : TriangleEntity → Finset TriangleEntity
   | .v0 => {.v0}
   | .v1 => {.v1}
   | .v2 => {.v2}
@@ -495,7 +495,7 @@ theorem triangleClosureSet_f0 :
     triangleClosureSet .f0 = {.v0, .v1, .v2, .e0, .e1, .e2, .f0} := rfl
 
 /-- The reference triangle `{(x, y) | 0 ≤ x, 0 ≤ y, x + y ≤ 1}` as a `PolytopeCell 2`. -/
-def triangleCell : PolytopeCell 2 where
+@[expose] def triangleCell : PolytopeCell 2 where
   refCell := refTriangle
   Entity := TriangleEntity
   entitySet := triangleEntitySet
@@ -555,7 +555,7 @@ instance instFintypeQuadrilateralEntity : Fintype QuadrilateralEntity where
   complete e := by cases e <;> simp
 
 /-- Geometric subset of `Fin 2 → ℝ` for each sub-entity of the reference quadrilateral. -/
-def quadrilateralEntitySet : QuadrilateralEntity → Set (Fin 2 → ℝ)
+@[expose] def quadrilateralEntitySet : QuadrilateralEntity → Set (Fin 2 → ℝ)
   | .v0 => {x | x 0 = 0 ∧ x 1 = 0}
   | .v1 => {x | x 0 = 1 ∧ x 1 = 0}
   | .v2 => {x | x 0 = 0 ∧ x 1 = 1}
@@ -567,13 +567,13 @@ def quadrilateralEntitySet : QuadrilateralEntity → Set (Fin 2 → ℝ)
   | .f0 => refQuadrilateral
 
 /-- Topological dimension of each sub-entity of the reference quadrilateral. -/
-def quadrilateralEntityDim : QuadrilateralEntity → ℕ
+@[expose] def quadrilateralEntityDim : QuadrilateralEntity → ℕ
   | .v0 | .v1 | .v2 | .v3 => 0
   | .e0 | .e1 | .e2 | .e3 => 1
   | .f0 => 2
 
 /-- Closure sub-entity finset of each sub-entity of the reference quadrilateral. -/
-def quadrilateralClosureSet : QuadrilateralEntity → Finset QuadrilateralEntity
+@[expose] def quadrilateralClosureSet : QuadrilateralEntity → Finset QuadrilateralEntity
   | .v0 => {.v0}
   | .v1 => {.v1}
   | .v2 => {.v2}
@@ -585,7 +585,7 @@ def quadrilateralClosureSet : QuadrilateralEntity → Finset QuadrilateralEntity
   | .f0 => {.v0, .v1, .v2, .v3, .e0, .e1, .e2, .e3, .f0}
 
 /-- The reference quadrilateral `[0, 1]²` as a `PolytopeCell 2`. -/
-def quadrilateralCell : PolytopeCell 2 where
+@[expose] def quadrilateralCell : PolytopeCell 2 where
   refCell := refQuadrilateral
   Entity := QuadrilateralEntity
   entitySet := quadrilateralEntitySet

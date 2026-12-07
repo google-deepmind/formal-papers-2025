@@ -24,24 +24,24 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2506.10951».isContraction_adhSet_iff_diagonal`,
-  `Papers.«arxiv-2506.10951».isApproachSpace_iff_adhSet_contraction`: diagonal axiom as
+- `Papers.arxiv_2506_10951.isContraction_adhSet_iff_diagonal`,
+  `Papers.arxiv_2506_10951.isApproachSpace_iff_adhSet_contraction`: diagonal axiom as
   contractivity of subset adherence.
-- `Papers.«arxiv-2506.10951».contraction_mul_const`,
-  `Papers.«arxiv-2506.10951».contraction_res_const`,
-  `Papers.«arxiv-2506.10951».contraction_sInf_mem`,
-  `Papers.«arxiv-2506.10951».contraction_sup_mem`: lattice and quantale closure operations on
+- `Papers.arxiv_2506_10951.contraction_mul_const`,
+  `Papers.arxiv_2506_10951.contraction_res_const`,
+  `Papers.arxiv_2506_10951.contraction_sInf_mem`,
+  `Papers.arxiv_2506_10951.contraction_sup_mem`: lattice and quantale closure operations on
   unit-interval contractions.
-- `Papers.«arxiv-2506.10951».instCompleteLatticeContractionUnit` and
-  `Papers.«arxiv-2506.10951».exists_isApproachSpace_not_isContraction_sSup`: complete lattice
+- `Papers.arxiv_2506_10951.instCompleteLatticeContractionUnit` and
+  `Papers.arxiv_2506_10951.exists_isApproachSpace_not_isContraction_sSup`: complete lattice
   structure on `ContractionUnit X` and cofinite-topology `ℕ` counterexample for pointwise suprema.
-- `Papers.«arxiv-2506.10951».isContraction_lowerHull`,
-  `Papers.«arxiv-2506.10951».lowerHull_eq_self`,
-  `Papers.«arxiv-2506.10951».lowerHull_mono`,
-  `Papers.«arxiv-2506.10951».lowerHull_sup_eq`,
-  `Papers.«arxiv-2506.10951».lowerHull_idem_eq`,
-  `Papers.«arxiv-2506.10951».lowerHull_mul_const_eq`,
-  `Papers.«arxiv-2506.10951».lowerHull_eq_iInf_upper`: lower-hull operator properties.
+- `Papers.arxiv_2506_10951.isContraction_lowerHull`,
+  `Papers.arxiv_2506_10951.lowerHull_eq_self`,
+  `Papers.arxiv_2506_10951.lowerHull_mono`,
+  `Papers.arxiv_2506_10951.lowerHull_sup_eq`,
+  `Papers.arxiv_2506_10951.lowerHull_idem_eq`,
+  `Papers.arxiv_2506_10951.lowerHull_mul_const_eq`,
+  `Papers.arxiv_2506_10951.lowerHull_eq_iInf_upper`: lower-hull operator properties.
 
 ## Source correspondence
 

@@ -1,5 +1,7 @@
 # Optimization under uncertainty: understanding orders and testing programs with specifications
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Patrik Jansson, Nicola Botta, and Tim Richter**, *"Optimization under
 uncertainty: understanding orders and testing programs with specifications"* (`arXiv:2503.18561`,
 2026-03-14), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
@@ -47,7 +49,7 @@ recorded in local `SOURCE_LICENSE.txt`).
 - **Title**: *Optimization under uncertainty: understanding orders and testing programs with specifications*
 - **Author(s)**: Patrik Jansson, Nicola Botta, Tim Richter
 - **Copyright**: Copyright © 2026 Patrik Jansson, Nicola Botta, Tim Richter (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.18561 (`arXiv:2503.18561`, publication date 2026-03-14; exact `vN` revision number not recorded in local `SOURCE_LICENSE.txt`); arXiv math.OC (2026)
+- **Source**: https://arxiv.org/abs/2503.18561 (`arXiv:2503.18561v4`, publication date 2026-03-14; exact `vN` revision number not recorded in local `SOURCE_LICENSE.txt`); arXiv math.OC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

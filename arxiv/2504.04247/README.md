@@ -1,15 +1,17 @@
 # Randomised Postiterations for Calibrated BayesCG
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical discrepancies identified in the compiled LaTeX source
-(`randomised_postiterations.tex`, `arXiv:2504.04247v1`) during
+(`randomised_postiterations.tex`, `arXiv:2504.04247v2`) during
 formalization in Lean 4, together with the corrected formulations and counterexamples verified
 in `Papers/arxiv-2504.04247/`.
 
 ### 1. Null Space of the Inverse-Prior BayesCG Posterior Covariance (Theorem 2.5, Section 2.1, line 187)
 
-- **Compiled statement (`arXiv:2504.04247v1`)**: Theorem 2.5 states
+- **Compiled statement (`arXiv:2504.04247v2`)**: Theorem 2.5 states
   that under the inverse prior $\Sigma_0 = A^{-1}$ and $m \le d$, the BayesCG posterior
   covariance $\Sigma_m = A^{-1} - S_m (S_m^\top A S_m)^{-1} S_m^\top$ has rank $d - m$ and
   null space $\ker(\Sigma_m) = K_m(A, r_0)$ (spanned by $s_1, \dots, s_m$).
@@ -27,7 +29,7 @@ in `Papers/arxiv-2504.04247/`.
 
 ### 2. Squaring of Diagonal Entries in $\bar{\Psi}_m$ (Theorem 2.7 & Theorem 2.11, Section 2.3, lines 279–289 & 327–334)
 
-- **Compiled statement (`arXiv:2504.04247v1`)**: Theorem 2.7 (lines
+- **Compiled statement (`arXiv:2504.04247v2`)**: Theorem 2.7 (lines
   279–289) and the proof of Theorem 2.11 (lines 327–334) write the
   posterior covariance as $\Sigma_m = \bar{V}_m \bar{\Psi}_m \bar{V}_m^\top$ with
   $\bar{\Psi}_m = \mathrm{diag}(\psi_{m+1}, \dots, \psi_d)$ using unsquared entries
@@ -50,7 +52,7 @@ in `Papers/arxiv-2504.04247/`.
 
 ### 3. Sign of the Perturbation Mean in Section 3.1.1 Prose (line 485)
 
-- **Compiled statement (`arXiv:2504.04247v1`)**: The prose at line 485 of
+- **Compiled statement (`arXiv:2504.04247v2`)**: The prose at line 485 of
   `randomised_postiterations.tex` writes $e_k \sim \mathcal{N}(-\psi_k, \psi_k^2)$ when
   relating the online update to Definition 3.1.
 - **Note**: Algorithm 2 (line 459)
@@ -75,7 +77,7 @@ in `Papers/arxiv-2504.04247/`.
 - **Title**: *Randomised Postiterations for Calibrated BayesCG*
 - **Author(s)**: Niall Vyas, Disha Hegde, Jon Cockayne
 - **Copyright**: Copyright © 2025 Niall Vyas, Disha Hegde, Jon Cockayne (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.04247 (`arXiv:2504.04247v1`); arXiv stat.ML (2025)
+- **Source**: https://arxiv.org/abs/2504.04247 (`arXiv:2504.04247v2`); arXiv stat.ML (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -83,13 +85,13 @@ in `Papers/arxiv-2504.04247/`.
 ## Overview & Scope
 
 This directory contains a formalization of the mathematical definitions, algorithms, theorems,
-propositions, and corollaries of Vyas, Hegde, and Cockayne (`arXiv:2504.04247v1`), developed in
+propositions, and corollaries of Vyas, Hegde, and Cockayne (`arXiv:2504.04247v2`), developed in
 Lean 4 (`namespace Papers.arxiv_2504_04247`) under **standard Lean axioms** (`propext`,
 `Classical.choice`, `Quot.sound`) on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
 
 - **Covered mathematical scope**: All definitions, algorithms, lemmas, propositions, theorems,
   and corollaries in Sections 2–4 (Sections 2.1, 2.2, 2.3, 3, and 4) of
-  `randomised_postiterations.tex` (`arXiv:2504.04247v1`),
+  `randomised_postiterations.tex` (`arXiv:2504.04247v2`),
   including the BayesCG Gaussian conditioning theorem, inverse-prior simplification, Krylov
   grade almost-sure full-rank theorem, Conjugate Gradient direction orthogonality and posterior
   support characterization, $\chi^2$-calibration definitions, Reid et al.'s Krylov prior
@@ -133,7 +135,7 @@ Lean 4 (`namespace Papers.arxiv_2504_04247`) under **standard Lean axioms** (`pr
 
 ## Paper-to-Lean Correspondence
 
-| Paper Reference (`arXiv:2504.04247v1`) | Lean Declaration (`Papers.arxiv_2504_04247`) | Module |
+| Paper Reference (`arXiv:2504.04247v2`) | Lean Declaration (`Papers.arxiv_2504_04247`) | Module |
 |:--- |:--- |:--- |
 | Sec. 2.1 (Eq. (1)), BayesCG posterior | `bayesPosteriorMean`, `bayesPosteriorCov`, `bayesPosterior`, `bayesPosterior_eq_condGaussian_at_obs` | `BayesCG` |
 | Sec. 2.1 (Eq. (2)), $\Sigma_0 = A^{-1}$ | `invPriorPosteriorMean`, `invPriorPosteriorCov`, `invPriorPosterior`, `bayesPosterior_inv` | `BayesCG` |

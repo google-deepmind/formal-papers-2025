@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Valentin Lafargue, Adriana Laurindo
    Monteiro, Emmanuelle Claeys, Laurent Risser, Jean-Michel Loubes, "Exposing the Illusion of
    Fairness: Auditing Vulnerabilities to Distributional Manipulation Attacks", arXiv:2507.20708
-   (v1), https://arxiv.org/abs/2507.20708. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2507.20708. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ public import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Basic
 # Monge–Kantorovich Fairwashing Projection, Counterexamples, and Gradient Formulas
 
 Formalization of the Monge–Kantorovich $W_2$ projection framework of Lafargue, Monteiro, Claeys,
-Risser, and Loubes (`arXiv:2507.20708v1`) under standard Lean axioms.
+Risser, and Loubes (`arXiv:2507.20708v3`) under standard Lean axioms.
 
 ## Source correspondence & errata
 

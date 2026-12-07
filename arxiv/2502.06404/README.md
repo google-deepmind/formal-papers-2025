@@ -1,5 +1,7 @@
 # Center of Distances and Bernstein Sets (`arXiv:2502.06404`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Mateusz Kula's *Center of distances and Bernstein sets* (`arXiv:2502.06404`, dated 2025-02-10).
 
 ## Formalization Notes
@@ -11,7 +13,7 @@ See `## Formalization Notes` (`None.`).
 - **Title**: Center of distances and Bernstein sets
 - **Author**: Mateusz Kula
 - **Copyright**: Copyright © 2025 Mateusz Kula (retained under the Creative Commons license; no separate copyright line appears in `main.tex`).
-- **Source**: <https://arxiv.org/abs/2502.06404> (`arXiv:2502.06404`, dated 2025-02-10; no DOI supplied).
+- **Source**: <https://arxiv.org/abs/2502.06404> (`arXiv:2502.06404v1`, dated 2025-02-10; no DOI supplied).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — <https://creativecommons.org/licenses/by/4.0/> (legalcode: <https://creativecommons.org/licenses/by/4.0/legalcode>).
 - **Disclaimer of Warranties**: Provided without warranties of any kind (see Section 5 of CC BY 4.0 at <https://creativecommons.org/licenses/by/4.0/legalcode>).
 - **Modifications / Adaptation Notice**: The Lean 4 formalization in `Papers/arxiv_2502_06404.lean` and `Papers/arxiv_2502_06404/`, together with `README.md`, is an AI-generated adaptation translated from the source preprint.

@@ -1,5 +1,7 @@
 # Whittaker Modules over the Loop Virasoro Algebra (`arXiv:2509.24574v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zhiqiang Li, Shaobin Tan, and Qing Wang, *Whittaker modules over the loop
 Virasoro algebra* (`arXiv:2509.24574v1`, compiled source:
 `Whittaker-mod-Li-Tan-Wang.tex`).
@@ -31,8 +33,7 @@ All definitions, proofs, repairs, and refutations are formalized strictly under 
   [Formalization Notes](#formalization-notes)).
 * **Irreparably false remark**: **Remark 5.10** (`.tex:1255–1266`, on the extended affine Kac–Moody
   algebra $\widetilde{\mathfrak{sl}_2}$) is false under both $\iff \phi \in \mathcal{E}$ and the
-  sign-flipped $\iff \phi \notin \mathcal{E}$ (see `## Refuted Key Results` below and
-  [Formalization Notes](#formalization-notes)).
+  sign-flipped $\iff \phi \notin \mathcal{E}$ (see [Formalization Notes](#formalization-notes)).
 * **Expository / open remarks**: **Remark 4.8** (`.tex:1050–1054`) poses an open exhaustion question
   without a theorem claim; **Remark 5.7** (`.tex:1214–1221`) summarizes `[LGZ]` for $Vir_{\ge N}$
   for comparison.
@@ -46,37 +47,6 @@ All definitions, proofs, repairs, and refutations are formalized strictly under 
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-* **Remark 5.10** (`Whittaker-mod-Li-Tan-Wang.tex:1255–1266`, `arXiv:2509.24574v1`): asserts that
-  for the extended affine Kac–Moody Lie algebra $\widetilde{\mathfrak{sl}_2} =
-  \widehat{\mathfrak{sl}_2} \oplus \mathbb{C}\mathbf{d}$, the universal Whittaker module
-  $W(\widetilde{\mathfrak{sl}_2}, \phi, \dot{k})$ is simple if and only if $\phi \in \mathcal{E}$.
-  Both the literal equivalence ($\iff \phi \in \mathcal{E}$) and the sign-corrected equivalence
-  ($\iff \phi \notin \mathcal{E}$) fail because the degree derivation $\mathbf{d}$ produces
-  non-scalar Whittaker vectors both at $\phi = 0 \in \mathcal{E}$ ($\mathbf{d} w_0$) and at
-  $\phi = \mathrm{expTailDual} \notin \mathcal{E}$
-  ($(2\mathbf{d} - \mathrm{h} \otimes t^{-1}) w_\phi$). Formalized under standard Lean axioms in
-  [AffineSl2Ext.lean](Papers/arxiv_2509_24574/AffineSl2Ext.lean) via
-  `Papers.arxiv_2509_24574.not_remark_affineSl2Ext_literal`,
-  `Papers.arxiv_2509_24574.not_remark_affineSl2Ext_literal_isSimpleModule`,
-  `Papers.arxiv_2509_24574.not_remark_affineSl2Ext_flipped`, and
-  `Papers.arxiv_2509_24574.not_remark_affineSl2Ext_flipped_isSimpleModule`, with standing-hypothesis
-  non-vacuity witness `Papers.arxiv_2509_24574.nonvacuity_affineSl2Ext` (see [Formalization Notes](#formalization-notes)).
-  Downstream results not formalized (depend on refuted Remark 5.10): None.
-
-### Repaired Discrepancies
-
-Additionally, one repaired statement discrepancy is documented in
-[Formalization Notes](#formalization-notes) with formal disproofs of its literal statement alongside
-the sharp repaired theorem:
-* **Proposition 5.9** (`Whittaker-mod-Li-Tan-Wang.tex:1251–1253`): literal
-  statement ($\iff \phi \in \mathcal{E}$) refuted by `Papers.arxiv_2509_24574.not_prop_sl2_literal`
-  and `Papers.arxiv_2509_24574.not_prop_sl2_literal_isSimpleModule`; sharp repaired criterion
-  ($\iff \phi \notin \mathcal{E}$) proved in
-  `Papers.arxiv_2509_24574.isIrreducible_universalWhittakerModule_affineSl2_iff` and
-  `Papers.arxiv_2509_24574.isSimpleModule_universalWhittakerModule_affineSl2_iff`.
 
 ## Module Map
 

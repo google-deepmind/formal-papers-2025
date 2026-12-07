@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Run Zheng, Nung-Sing Sze, Zejun Huang, "The
    dimension and Bose distance of some BCH codes of length $\frac{q^{m}-1}λ$", arXiv:2510.02020
-   (v1), https://arxiv.org/abs/2510.02020. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2510.02020. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ Formalizes the exact interval counts and Section 5 dimension theorem (Theorem `o
 length $n = (q^m - 1) / \lambda$ with $\lambda \mid q - 1$ and $2 \le \delta \le
 (q^{\lfloor (2m - 1)/3 \rfloor + 1} - 1) / \lambda + 1$ from Run Zheng, Nung-Sing Sze, and
 Zejun Huang, *The dimension and Bose distance of some BCH codes of length
-$\frac{q^m-1}{\lambda}$* (`arXiv:2510.02020v1`), under standard Lean axioms.
+$\frac{q^m-1}{\lambda}$* (`arXiv:2510.02020v2`), under standard Lean axioms.
 
 * **Main declarations**: `fTildeDeltaRepaired`, `fTildeDeltaRepaired_sub_fTildeDelta`,
   `fTildeDeltaRepaired_eq_fTildeDelta_of`, `card_Icc_inter_S_dvd_odd`,

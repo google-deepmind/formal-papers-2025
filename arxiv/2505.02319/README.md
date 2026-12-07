@@ -1,5 +1,7 @@
 # Efficient Krylov Methods for Linear Response in Plane-Wave Electronic Structure Calculations
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, lemmas, propositions, theorems, and
 analytical scaling results of Michael F. Herbst and Bonan Sun, *Efficient Krylov Methods for Linear
 Response in Plane-Wave Electronic Structure Calculations* (`arXiv:2505.02319`), under standard Lean
@@ -16,7 +18,7 @@ None.
 - **Title**: *Efficient Krylov Methods for Linear Response in Plane-Wave Electronic Structure Calculations*
 - **Author(s)**: Michael F. Herbst, Bonan Sun
 - **Copyright**: Copyright © 2026 Michael F. Herbst, Bonan Sun (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.02319 (`arXiv:2505.02319`); DOI: https://doi.org/10.1137/25m1759033; SIAM Journal on Scientific Computing
+- **Source**: https://arxiv.org/abs/2505.02319 (`arXiv:2505.02319v2`); DOI: https://doi.org/10.1137/25m1759033; SIAM Journal on Scientific Computing
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

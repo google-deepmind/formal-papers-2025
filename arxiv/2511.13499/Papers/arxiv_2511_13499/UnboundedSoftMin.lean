@@ -24,7 +24,7 @@ standard axioms (`propext`, `Classical.choice`, `Quot.sound`):
 1. **Core/tail tube decomposition**: `coreTube` and `tailTube` (`ECC2025.tex`, line 642),
    membership lemmas, `coreTube_union_tailTube`, and `isCompact_coreTube`.
 2. **Tail growth assumptions & exponential domination**: `UnboundedTailAssumption`
-(`ECC2025.tex`), `TailExponentialDomination` (repairing `\label{eq:tailbound}`),
+   (`ECC2025.tex`, Assumption 1), `TailExponentialDomination` (repairing Eq. (46)),
    `tailExponentialDomination_of_p_eq_zero`, and `tailExponentialDomination_of_superlog_gap`.
 3. **Unique-active-index tail condition**: `tailGap_of_unique_active` and its tail-tube
    corollary `tailGap_of_unique_active_tailTube` (Remark 5, lines 695–703).
@@ -59,7 +59,7 @@ standard axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 ## Formalization Notes
 
-1. **Tail domination repair (`\label{eq:tailbound}`, lines 739–744, `TailExponentialDomination`)**:
+1. **Tail domination repair (Eq. (46), lines 739–744, `TailExponentialDomination`)**:
    on the tail $\|x\| > R$, $(1 + \|x\|)^p \le (1 + R)^p$ reverses direction when $p > 0$, so
    `isECBF_softMin_general` includes `TailExponentialDomination A` (which holds automatically when
    $p = 0$ via `tailExponentialDomination_of_p_eq_zero`, or when $\eta(r) / \log(1 + r) \to \infty$
@@ -140,7 +140,7 @@ end CoreAndTail
 section TailAssumptions
 
 /-- Growth and radial-separation conditions on the tail region $T_\varepsilon \cap B_R^{\mathrm{c}}$
-(`ECC2025.tex`, Assumption 1 `\label{ass:unbounded}`). -/
+(`ECC2025.tex`, Assumption 1, lines 661–678). -/
 public abbrev UnboundedTailAssumption := @Dynamics.UnboundedTailAssumption
 
 section Domination
@@ -279,7 +279,7 @@ section UnboundedThresholdOpenLoop
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
-/-- **Theorem 4 (`\label{theo:unbounded}`, open-loop control system `\eqref{eq:system}`)**: on a
+/-- **Theorem 4 (`ECC2025.tex`, lines 706–710, open-loop control system Eq. (1))**: on a
 general (possibly unbounded) safe set with `C¹` constraints `h i`, an admissible feedback controller
 `k : E → U` mapping `safeSet (pointwiseMin h)` into `Uset` with `F x = f x (k x)` locally
 Lipschitz, strictly positive active Lie derivatives on `{x | pointwiseMin h x = 0}`, and

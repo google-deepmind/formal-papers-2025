@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dominik Leib, Till Heller, Raphael Kühn,
    "Computing an optimal single machine schedule with sequence dependent setup times using
-   shortest path computations", arXiv:2507.20611 (v1), https://arxiv.org/abs/2507.20611v1.
+   shortest path computations", arXiv:2507.20611 (v2), https://arxiv.org/abs/2507.20611v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 Formalization of the block decomposition (`problem_formulation.tex`),
 Lemma 3.2 (`theoretical_results.tex`), and the four-point
 block re-orientation corollary (`theoretical_results.tex`, lines 118–130) from Leib, Heller, and
-Kühn (`arXiv:2507.20611v1`).
+Kühn (`arXiv:2507.20611v2`).
 
 ## Main declarations
 

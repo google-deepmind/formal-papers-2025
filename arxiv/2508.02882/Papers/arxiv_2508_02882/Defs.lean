@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alex Massucco, Davide Murari,
    Carola-Bibiane Schönlieb, "Deep Network Trainability via Persistent Subspace Orthogonality",
-   arXiv:2508.02882 (v1), https://arxiv.org/abs/2508.02882. Original paper copyright (c) 2026
+   arXiv:2508.02882 (v2), https://arxiv.org/abs/2508.02882. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import Mathlib.Analysis.Calculus.Rademacher
 
 Shared geometric, analytic, and neural-network definitions and API lemmas for Alex Massucco,
 Davide Murari, and Carola-Bibiane Schönlieb, *Deep Network Trainability via Persistent Subspace
-Orthogonality* (`arXiv:2508.02882v1`), proved under standard Lean axioms.
+Orthogonality* (`arXiv:2508.02882v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ Orthogonality* (`arXiv:2508.02882v1`), proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `mainArxiv_new.tex` (`arXiv:2508.02882v1`): `\eqref{eq:type_A}`,
+* `mainArxiv_new.tex` (`arXiv:2508.02882v2`): `\eqref{eq:type_A}`,
   `\eqref{eq:type_B}`, `\label{se:theory}` (`\label{ass:partition}`, `\eqref{eq:focusMap}`,
   `\label{co:corollary}`, `\eqref{eq:ReLUk}`, `\eqref{eq:stair}`, `\eqref{eq:generalAbs}`,
   `\eqref{eq:pwcontinuous}`), `\label{app:limitLayers}` (`\eqref{eq:pwl}`,

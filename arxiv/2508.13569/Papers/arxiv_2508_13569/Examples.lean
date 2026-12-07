@@ -71,7 +71,7 @@ weak convexity, quasar convexity, or sharpness:
 
 ## Source correspondence
 
-- `revisit.tex` (`arXiv:2508.13569v1`), Section 2:
+- `revisit.tex` (`arXiv:2508.13569v3`), Section 2:
   - Nonconvex benchmark ($f_1(x) = |3x| + \sin |x|$): `example1Fun`, `minimizers_example1Fun`,
     `not_convexOn_example1Fun`, `hasPositiveConditionNumber_example1Fun`,
     `clarkeConditionNumber_example1Fun`.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yun Yang, "Geometric flows and
-   space-periodic solitons on the light-cone", arXiv:2502.06035,
+   space-periodic solitons on the light-cone", arXiv:2502.06035v1,
    https://arxiv.org/abs/2502.06035, DOI: https://doi.org/10.1016/j.jde.2026.114666. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -38,7 +38,7 @@ import Mathlib.Tactic.Ring
 # Curve Evolution and Killing Flows on the Light-Cone
 
 This module formalizes the general curve evolution equations and Lemma 3.1 of Yun Yang,
-*Geometric flows and space-periodic solitons on the light-cone* (`arXiv:2502.06035`), under
+*Geometric flows and space-periodic solitons on the light-cone* (`arXiv:2502.06035v1`), under
 standard Lean axioms.
 
 ## Main declarations
@@ -57,8 +57,8 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* `cfc250204.tex` (`arXiv:2502.06035`): Section 3
-  (`\label{sec-ev}`, `\eqref{light-gt}`, `\eqref{light-kt}`, and Lemma 3.1 `\label{lem-kf-c}`).
+* `cfc250204.tex` (`arXiv:2502.06035v1`): Section 3
+  (evolution equations (3.1)–(3.2) and Lemma 3.1 `lem-kf-c` at lines 684–725).
 
 ## Formalization Notes
 
@@ -534,7 +534,7 @@ theorem curveFlow_deriv_g {I J : Set ℝ} {r T Y : ℝ → ℝ → Fin 3 → ℝ
   field_simp [hgne]
   linarith
 
-/-- Logarithmic metric evolution equation `g_t / g = U + W_s` (`\eqref{light-gt}`). -/
+/-- Logarithmic metric evolution equation `g_t / g = U + W_s` (equation (3.1)). -/
 theorem curveFlow_deriv_g_div {I J : Set ℝ} {r T Y : ℝ → ℝ → Fin 3 → ℝ} {g kg U W : ℝ → ℝ → ℝ}
     (hf : IsLightConeCurveFlow I J r T Y g kg U W) {p t : ℝ}
     (hp : p ∈ interior I) (ht : t ∈ interior J) :
@@ -878,7 +878,7 @@ theorem curveFlow_deriv_arcDeriv {E : Type*} [NormedAddCommGroup E] [NormedSpace
   rw [deriv_arcDeriv_of_contDiffOn hf.contDiffOn_g hgne hf_cd hp ht,
     curveFlow_deriv_g_div hf hp ht]
 
-/-- Curvature evolution equation `(k_g)_t = U_{ss} - 2 k_g U + W (k_g)_s` (`\eqref{light-kt}`). -/
+/-- Curvature evolution equation `(k_g)_t = U_{ss} - 2 k_g U + W (k_g)_s` (equation (3.2)). -/
 theorem curveFlow_deriv_kg {I J : Set ℝ} {r T Y : ℝ → ℝ → Fin 3 → ℝ} {g kg U W : ℝ → ℝ → ℝ}
     (hf : IsLightConeCurveFlow I J r T Y g kg U W) {p t : ℝ}
     (hp : p ∈ interior I) (ht : t ∈ interior J) :

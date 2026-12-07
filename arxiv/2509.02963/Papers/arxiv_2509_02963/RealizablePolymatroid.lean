@@ -22,7 +22,7 @@ import PaperLib.AlgebraicGeometry.Variety.Constructible
 # Realizable Polymatroids, Vector-Space Partitions, Quotients, and Discriminant Remarks
 
 Formalization of Sections 6.1, 6.2, and 7 (`260213.tex`, ll. 1005–1164) of Vladislav Pokidkin,
-*Combinatorics behind discriminants of polynomial systems* (`arXiv:2509.02963v1`, `260213.tex`
+*Combinatorics behind discriminants of polynomial systems* (`arXiv:2509.02963v2`, `260213.tex`
 revision dated 2026-02-14), together with a joint intended-domain non-vacuity witness on
 `Fin 3 → ℚ`.
 

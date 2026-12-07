@@ -1,5 +1,7 @@
 # Nearly Optimal Chaotic Desynchronization of Neural Oscillators (`arXiv:2509.19531v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms of the mathematical models, variational optimality conditions, phase-response-curve (PRC) control approximations, coupled neural population dynamics, and event-triggered energy statistics in Jeff Moehlis, Michael Zimet, and Faranak Rajabi, *Nearly Optimal Chaotic Desynchronization of Neural Oscillators* (`arXiv:2509.19531v1`).
 
 ## Source & Attribution

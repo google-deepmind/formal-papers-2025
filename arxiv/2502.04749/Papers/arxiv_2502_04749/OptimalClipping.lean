@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: V. Arvind Rameshwar, Anshoo Tandon,
    "Bounding User Contributions for User-Level Differentially Private Mean Estimation",
-   arXiv:2502.04749 (v1), https://arxiv.org/abs/2502.04749v1. Original paper copyright (c) 2026
+   arXiv:2502.04749 (v5), https://arxiv.org/abs/2502.04749v5. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Topology.Order.Basic
 
 This module completes the formalization of Subsection III-B (`bounding.tex:139-244`) of
 V. Arvind Rameshwar and Anshoo Tandon, *Bounding User Contributions for User-Level Differentially
-Private Mean Estimation* (`arXiv:2502.04749v1`):
+Private Mean Estimation* (`arXiv:2502.04749v5`):
 
 1. **Optimal worst-case error formulas (`\label{eq:eopt1}`,
    `bounding.tex:216-219`)**:

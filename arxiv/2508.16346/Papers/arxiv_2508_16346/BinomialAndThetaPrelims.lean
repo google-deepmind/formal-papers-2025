@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. C. Ajeyakashi, H. S. Sumanth Bharadwaj,
    S. Chandankumar, "Extending Recent Congruence Results on $t$-Schur overpartitions",
-   arXiv:2508.16346, https://arxiv.org/abs/2508.16346. Original paper copyright (c) 2025 the
+   arXiv:2508.16346 (v1), https://arxiv.org/abs/2508.16346. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,14 +19,14 @@ import Mathlib.Tactic
 /-!
 # Binomial Congruences and Quadratic Theta Identities
 
-Formalization of the binomial congruence `\eqref{bt}` (`map_expand_pentagonalSeries_pow_eq_zmod`,
+Formalization of the binomial congruence Eq. (2.5) (`map_expand_pentagonalSeries_pow_eq_zmod`,
 `expand_pentagonalSeries_pow_modEq_zmod`, and its `ZMod` specializations), elementary `Ring.inverse`
 and `expand`/`rescale` identities, and the two-dimensional triangular/quadratic series identities
 (`ramanujanPsi_mul_expand_three_ramanujanPsi`,
 `ramanujanPsi_mul_expand_three_pentagonalSeries_cube`,
 `expand_three_ramanujanPsi_mul_pentagonalSeries_cube`) supporting the `2`- and `3`-dissections in
 Section 2 of K. C. Ajeyakashi, H. S. Sumanth Bharadwaj, and S. Chandankumar,
-*Extending Recent Congruence Results on $t$-Schur Overpartitions* (`arXiv:2508.16346`),
+*Extending Recent Congruence Results on $t$-Schur Overpartitions* (`arXiv:2508.16346v1`),
 under standard Lean axioms.
 
 ## Main declarations
@@ -62,11 +62,13 @@ under standard Lean axioms.
 ## Source correspondence
 
 - `t-_Schur_Overpartions.tex`, Section 2 (`Preliminaries`,
-  lines 182–187 `\eqref{bt}` and theta-function prerequisites for `\eqref{f12}`–`\eqref{1byf1f3}`).
+  lines 182–187 Eq. (2.5) and theta-function prerequisites for Eq. (2.6)–Eq. (2.14)).
 
 ## Formalization Notes
 
-None.
+- Section 2 proof prose (`t-_Schur_Overpartions.tex`, line 222) prints
+  $(-q; -q)_\infty = f_2^3 / (f_1 f_4^4)$ instead of $f_2^3 / (f_1 f_4)$; the true identity
+  `f_1(-X) * f_1(X) * f_4(X) = f_2(X)^3` is proved in `rescale_neg_one_pentagonalSeries_mul`.
 -/
 
 public section
@@ -191,7 +193,7 @@ theorem isUnit_expand_E_pow {R : Type*} [CommRing R] (k m : ℕ) [NeZero k] :
 
 end SeriesAlgebra
 
-/-! ### Binomial Congruence (`\eqref{bt}`, Section 2) -/
+/-! ### Binomial Congruence (Eq. (2.5), Section 2) -/
 
 section BinomialCongruence
 
@@ -276,7 +278,7 @@ private lemma zmod_prime_pow_lift {p l : ℕ} (hl : 1 ≤ l) {A B : ℤ⟦X⟧}
     rw [mul_pow, ← map_pow, map_mul, map_mul, map_mul, PowerSeries.map_C, hz, map_zero,
       zero_mul, mul_zero, zero_mul]
 
-/-- Binomial congruence `\eqref{bt}` in `(ZMod (p ^ l))⟦X⟧`: for any prime `p`, `l ≥ 1`, and
+/-- Binomial congruence Eq. (2.5) in `(ZMod (p ^ l))⟦X⟧`: for any prime `p`, `l ≥ 1`, and
 `m ≥ 1`, `E(X^{pm})^{p^{l-1}} = E(X^m)^{p^l}` modulo `p^l`. -/
 theorem map_expand_pentagonalSeries_pow_eq_zmod {p : ℕ} [Fact (Nat.Prime p)] {l m : ℕ}
     (hl : 1 ≤ l) (hm : 1 ≤ m) :
@@ -295,7 +297,7 @@ theorem map_expand_pentagonalSeries_pow_eq_zmod {p : ℕ} [Fact (Nat.Prime p)] {
     rw [← pow_mul, ← pow_succ, ← pow_mul, ← pow_succ] at hstep
     rwa [show l + 1 - 1 = l - 1 + 1 by omega]
 
-/-- Coefficient-level binomial congruence `\eqref{bt}` over `ℤ`: for any prime `p`, `l ≥ 1`,
+/-- Coefficient-level binomial congruence Eq. (2.5) over `ℤ`: for any prime `p`, `l ≥ 1`,
 `m ≥ 1`, and `n : ℕ`, `[X^n] E(X^{pm})^{p^{l-1}} ≡ [X^n] E(X^m)^{p^l} [ZMOD p^l]`. -/
 theorem expand_pentagonalSeries_pow_modEq_zmod {p : ℕ} [Fact (Nat.Prime p)] {l m : ℕ}
     (hl : 1 ≤ l) (hm : 1 ≤ m) (n : ℕ) :

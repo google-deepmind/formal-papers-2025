@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Youngjun Song, Youngsik Hwang, Jonghun Lee,
    Heechang Lee, Dong-Young Lim, "DGSAM: Domain Generalization via Individual Sharpness-Aware
-   Minimization", arXiv:2503.23430 (v1), https://arxiv.org/abs/2503.23430. Original paper
+   Minimization", arXiv:2503.23430 (v2), https://arxiv.org/abs/2503.23430. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Function.StronglyMeasurable.Basic
 # DGSAM Algorithm, Perturbation Bounds, Spectral Approximation, and Recursion Lemmas
 
 Formalization of Sections 4.2–4.3, Appendix D.2, and Appendix F of Song, Hwang, Lee, Lee, and Lim,
-*DGSAM: Domain Generalization via Individual Sharpness-Aware Minimization*, `arXiv:2503.23430v1`:
+*DGSAM: Domain Generalization via Individual Sharpness-Aware Minimization*, `arXiv:2503.23430v2`:
 normalized ascent directions, gradual domain-wise perturbations and DGSAM updates, Carathéodory
 strong measurability and moment integrability on general Hilbert spaces, second-moment and
 inner-product drift bounds, recursive minimum bounds, Hessian spectral Taylor approximations, and
@@ -50,7 +50,7 @@ per-iteration gradient computation cost comparisons.
 ## Source correspondence
 Formalizes `alg:algorithm1`, `eq:dgsam_grad`, `eq:dgsam_update` (Section 4.2),
 `Eq:approximated_perturb` (Section 4.3), `lem:1`, `lem:2`, `lem:delta-N` (Appendix D.2), and
-`app:cost_comparison_with_figure` (Appendix F) in `arXiv:2503.23430v1`.
+`app:cost_comparison_with_figure` (Appendix F) in `arXiv:2503.23430v2`.
 
 ## Formalization Notes
 None in the statements formalized here; `lemma_rec_min_bound` relaxes `1 < g` in `lem:delta-N` to

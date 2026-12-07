@@ -1,5 +1,7 @@
 # Queues with Inspection Cost: To See or Not to See? (`arXiv:2503.13232v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Jake Clarkson, Konstantin Avrachenkov, and Eitan Altman,
 *"Queues with inspection cost: To see or not to see?"*, `arXiv:2503.13232v1` (2025),
 *Queueing Systems* (`DOI: 10.1007/s11134-025-09940-7`).

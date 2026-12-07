@@ -63,10 +63,10 @@ This module complements `Papers.arxiv_2502_00084.GaussianCase` by:
 ## Source correspondence
 
 * `main.tex`:
-  * Section 2 & Section 4 (`eq:schr_eq_f`, `eq:schr_eq_g`, `eq:charact_pi_eps`, `sec:section4`):
+  * Section 2 (Eqs. (7)–(9)) & Section 4:
     `gaussianEntropicDualMatrix`, `gaussianEntropicDualPotential`,
     `gaussianEntropicPotential_isEntropicPotentialPair_and_schroedinger`.
-  * Section 2 (Assumptions `as:a1`–`as:a3`, Remarks 2.1–2.3) & Theorems 1.2–1.3 non-vacuity:
+  * Section 2 (Assumptions (A1)–(A3), Remarks 2.1–2.3) & Theorems 1.2–1.3 non-vacuity:
     `gaussian_satisfies_assumptions_A1_A2_A3`, `gaussian_nonisotropic_dim2_joint_A1_A2_A3`,
     `gaussian_instantiates_main_theorems`.
 -/
@@ -607,15 +607,26 @@ dimension `d : ℕ`, positive-definite covariance matrices `A, B ≻ 0`, and any
 theorem gaussianEntropicPotential_isEntropicPotentialPair_and_schroedinger {d : ℕ}
     {A B : Matrix (Fin d) (Fin d) ℝ} (hA : A.PosDef) (hB : B.PosDef)
     {ε : ℝ} (hε : 0 < ε) :
-    let E := EuclideanSpace ℝ (Fin d)
-    let μ : Measure E := multivariateGaussian (0 : E) A
-    let ν : Measure E := multivariateGaussian (0 : E) B
-    let φ : E → ℝ := gaussianEntropicPotential A B ε
-    let ψ : E → ℝ := gaussianEntropicDualPotential A B ε
-    ContDiff ℝ ∞ φ ∧ ContDiff ℝ ∞ ψ ∧
+    ContDiff ℝ ∞ (gaussianEntropicPotential A B ε) ∧
+      ContDiff ℝ ∞ (gaussianEntropicDualPotential A B ε) ∧
+      IsEntropicPotentialPair ε
+        (multivariateGaussian (0 : EuclideanSpace ℝ (Fin d)) A)
+        (multivariateGaussian (0 : EuclideanSpace ℝ (Fin d)) B)
+        (gaussianEntropicPotential A B ε)
+        (gaussianEntropicDualPotential A B ε) ∧
+      IsSchroedingerPotentialSystem ε
+        (multivariateGaussian (0 : EuclideanSpace ℝ (Fin d)) A)
+        (multivariateGaussian (0 : EuclideanSpace ℝ (Fin d)) B)
+        (gaussianEntropicPotential A B ε)
+        (gaussianEntropicDualPotential A B ε) := by
+  let E := EuclideanSpace ℝ (Fin d)
+  let μ : Measure E := multivariateGaussian (0 : E) A
+  let ν : Measure E := multivariateGaussian (0 : E) B
+  let φ : E → ℝ := gaussianEntropicPotential A B ε
+  let ψ : E → ℝ := gaussianEntropicDualPotential A B ε
+  change ContDiff ℝ ∞ φ ∧ ContDiff ℝ ∞ ψ ∧
       IsEntropicPotentialPair ε μ ν φ ψ ∧
-      IsSchroedingerPotentialSystem ε μ ν φ ψ := by
-  intro E μ ν φ ψ
+      IsSchroedingerPotentialSystem ε μ ν φ ψ
   set Tε : Matrix (Fin d) (Fin d) ℝ := gaussianEntropicMatrix A B ε
   set Uε : Matrix (Fin d) (Fin d) ℝ := gaussianEntropicDualMatrix A B ε
   set c₀ : ℝ := gaussianEntropicDualConst A B ε

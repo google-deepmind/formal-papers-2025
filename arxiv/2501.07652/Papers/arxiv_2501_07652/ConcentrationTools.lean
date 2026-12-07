@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yahya Sattar, Yassir Jedra, Maryam Fazel,
    Sarah Dean, "Finite Sample Identification of Partially Observed Bilinear Dynamical Systems",
-   arXiv:2501.07652 (v1), https://arxiv.org/abs/2501.07652. Original paper copyright (c) 2025
+   arXiv:2501.07652 (v2), https://arxiv.org/abs/2501.07652. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 # Concentration Tools, Spherical Hoeffding, and Net Arguments
 
 Probabilistic concentration tools and random-matrix discretization lemmas for *Finite Sample
-Identification of Partially Observed Bilinear Dynamical Systems* (`arXiv:2501.07652v1`), proved
+Identification of Partially Observed Bilinear Dynamical Systems* (`arXiv:2501.07652v2`), proved
 under standard Lean axioms:
 * Vector linear-map and block-stacking lemmas for canonical `ProbabilityTheory.IsSubgaussianVec`
   (`main.tex:1281, 2241, 2248`).

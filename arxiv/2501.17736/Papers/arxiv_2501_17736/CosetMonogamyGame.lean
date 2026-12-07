@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Schleppy, Emina Soljanin, "Winning
-   Rates of $(n,k)$ Quantum Coset Monogamy Games", arXiv:2501.17736 (v1),
-   https://arxiv.org/abs/2501.17736v1. Original paper copyright (c) 2025 the author(s), licensed
+   Rates of $(n,k)$ Quantum Coset Monogamy Games", arXiv:2501.17736 (v2),
+   https://arxiv.org/abs/2501.17736v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # The $(n, k)$ Quantum Coset Monogamy Game: Definition and Pure-State PVM Reduction
 
 This module formalizes Section 3 and the strategy-reduction machinery of Schleppy and Soljanin
-(`arXiv:2501.17736v1`, *Winning Rates of $(n,k)$ Quantum Coset Monogamy Games*):
+(`arXiv:2501.17736v2`, *Winning Rates of $(n,k)$ Quantum Coset Monogamy Games*):
 
 1. **Finite POVM and PVM Families (`FinsetPOVMAndPVM`)**:
    - Defines finset-indexed POVMs (`IsPOVMOn`, `isPOVMOn_def`) and orthogonal projector families

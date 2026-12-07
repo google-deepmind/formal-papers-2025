@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kanata Oowada, Hideaki Iiduka, "Faster
    Convergence of Riemannian Stochastic Gradient Descent with Increasing Batch Size",
-   arXiv:2501.18164 (v1), https://arxiv.org/abs/2501.18164. Original paper copyright (c) 2025
+   arXiv:2501.18164 (v6), https://arxiv.org/abs/2501.18164. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 Formalization of Sections 3.3–3.4 (Theorems 5 and 6, `main.tex:233, 241`) and
 Appendices D.4–D.5 (Theorems 8 and 9, `main.tex:904, 1101`)
 of Kanata Oowada and Hideaki Iiduka, *Faster Convergence of Riemannian Stochastic Gradient Descent
-with Increasing Batch Size*, `arXiv:2501.18164v1`, proved under standard Lean axioms:
+with Increasing Batch Size*, `arXiv:2501.18164v6`, proved under standard Lean axioms:
 
 1. **Concrete warm-up schedules (equations (7)–(8), `main.tex:222, 227`)**:
    block-ceiling identities `expGrowthLR_eq_zpow_mul_ceil_of_mem_Ico` and
@@ -69,7 +69,7 @@ with Increasing Batch Size*, `arXiv:2501.18164v1`, proved under standard Lean ax
 ## Formalization notes
 
 None for Theorems 5–6 and 8–9 themselves. Note two details in Appendix D.5
-(`arXiv:2501.18164v1`): (1) proof displays at lines 1127, 1141, 1155, 1168 write
+(`arXiv:2501.18164v6`): (1) proof displays at lines 1127, 1141, 1155, 1168 write
 `f(x_0) - f^\star` without the $T$-independent warm-up variance accumulation over `[0, T_w)`
 (relying on the informal comment at line 646 that $(\mathbb{E}[f(x_t)])$ is decreasing), so each
 `rsgd_warmup_constBS_*` theorem proves both the rigorous full-horizon bound (with the

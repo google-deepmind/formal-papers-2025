@@ -1,24 +1,26 @@
 # Sums of Laurent Series with Bounded Partial Quotients
 
-Lean 4 formalization of Dmitry Gayfulin and Erez Nesharim, *"Sums of Laurent series with bounded partial quotients"* (`arXiv:2511.11832v1`, DOI `10.2140/cnt.2026.15.9`, *Combinatorial Number Theory* 15 (2026), 9–20).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Dmitry Gayfulin and Erez Nesharim, *"Sums of Laurent series with bounded partial quotients"* (`arXiv:2511.11832v2`, DOI `10.2140/cnt.2026.15.9`, *Combinatorial Number Theory* 15 (2026), 9–20).
 
 ## Source & Attribution
 
 - **Title**: *Sums of Laurent series with bounded partial quotients*
 - **Author(s)**: Dmitry Gayfulin, Erez Nesharim
 - **Copyright**: Copyright © 2026 Dmitry Gayfulin, Erez Nesharim (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.11832 (`arXiv:2511.11832v1`); DOI: https://doi.org/10.2140/cnt.2026.15.9; Comb. Number Th. 15 (2026) 9-20
+- **Source**: https://arxiv.org/abs/2511.11832 (`arXiv:2511.11832v2`); DOI: https://doi.org/10.2140/cnt.2026.15.9; Comb. Number Th. 15 (2026) 9-20
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Source Notes
 
-All definitions, lemmas, claims, propositions, and theorems proved in `arXiv:2511.11832v1` (Sections 1–4) are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero additional axioms:
+All definitions, lemmas, claims, propositions, and theorems proved in `arXiv:2511.11832v2` (Sections 1–4) are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero additional axioms:
 
 - The Section 1 real partial-quotient sets $F(k)$, $S(k)$, $G$, and $G'$ (`realPartialQuot`, `realFSet`, `realSSet`, `realGSet`, `realGPrimeSet`) and the open problem $G' + G' = \mathbb{R}$ (`realGPrime_sumset_problem`) are formalized as definitions; `realGPrime_sumset_problem` is not assumed anywhere.
 - In Section 1 (`shulga_analogue.tex:258`), the displayed formula for $\mathcal{G}'$ contains a minor typographical slip ($\alpha \in \mathbb{R}$ where the surrounding prose and Theorem 4 specify Laurent series $\alpha \in \mathbb{K}((t^{-1}))$); `laurentGPrimeSet` follows the mathematical meaning on `LaurentSeries K`.
-- Expository real-number background results cited from earlier works in Sections 1 and 4 (Hall, Astels, Cusick, Shulga, and Gayfulin–Nesharim, including the real Shulga algorithm recall Definition 6 and Theorem 7) are background context not proved in `arXiv:2511.11832v1` and are not reproved or axiomatized here.
+- Expository real-number background results cited from earlier works in Sections 1 and 4 (Hall, Astels, Cusick, Shulga, and Gayfulin–Nesharim, including the real Shulga algorithm recall Definition 6 and Theorem 7) are background context not proved in `arXiv:2511.11832v2` and are not reproved or axiomatized here.
 
 ## Module Structure
 

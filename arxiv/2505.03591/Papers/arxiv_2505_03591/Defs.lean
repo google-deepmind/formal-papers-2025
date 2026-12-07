@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christoph Borgers, Natasa Dragovic, Arkadz
-   Kirshtein, "Candidate Voter Dynamics", arXiv:2505.03591 (v1),
-   https://arxiv.org/abs/2505.03591v1. Original paper copyright (c) 2025 the author(s), licensed
+   Kirshtein, "Candidate Voter Dynamics", arXiv:2505.03591 (v2),
+   https://arxiv.org/abs/2505.03591v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ public import TauCeti.Analysis.SpecialFunctions.Erf.Basic
 # Candidate Voter Dynamics: Definitions
 
 Core definitions for the coupled Hegselmann–Krause electorate and opportunistic candidate
-dynamics model of Borgers, Dragovic, and Kirshtein (`arXiv:2505.03591v1`).
+dynamics model of Borgers, Dragovic, and Kirshtein (`arXiv:2505.03591v2`).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ dynamics model of Borgers, Dragovic, and Kirshtein (`arXiv:2505.03591v1`).
 
 ## Source correspondence
 
-* `Candidate_voter_arxiv_version.tex` (`arXiv:2505.03591v1`):
+* `Candidate_voter_arxiv_version.tex` (`arXiv:2505.03591v2`):
   Sections 2, 3, 3.1, and 5.
 
 ## Formalization notes

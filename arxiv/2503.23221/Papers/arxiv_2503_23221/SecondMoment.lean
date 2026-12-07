@@ -44,21 +44,21 @@ Markov Processe in Capital Markets* (`arXiv:2503.23221v1`).
   `condSecondMomentVec_eq`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Function MeasureTheory ProbabilityTheory Set
 open scoped BigOperators Matrix NNReal Topology
 
 namespace Papers.arxiv_2503_23221
 
-/-! ### 1. Conditional & Unconditional Second Moments (`\label{ec: SistemaM2}`–`\label{ec: dM2}`) -/
+/-! ### 1. Conditional & Unconditional Second Moments (§3.2, Eqs. (23)–(24)) -/
 
 section ConditionalSecondMoment
 
 /-- Quadratic observable `r ↦ r^2` on `[0, 1]` for computing second moments
 `m_2(t, r, \nu) = \mathbb{E}_{(r, \nu)}[R_t^2]`. -/
-noncomputable def sqIccObs (K : Type*) : PDMPObs K :=
-  fun _ ↦ ⟨fun r ↦ r.1 ^ 2, continuous_subtype_val.pow 2⟩
+@[expose] noncomputable def sqIccObs (K : Type*) : PDMPObs K :=
+  fun _ ↦ BoundedMeasurableIcc.ofContinuous ⟨fun r ↦ r.1 ^ 2, continuous_subtype_val.pow 2⟩
 
 /-- Definitional unfolding of `Papers.arxiv_2503_23221.sqIccObs`. -/
 theorem sqIccObs_def (K : Type*) (ν : K) (r : Set.Icc (0 : ℝ) 1) :
@@ -76,14 +76,14 @@ theorem extendPDMPObs_sqIccObs_of_mem {K : Type*} {r : ℝ} (hr : r ∈ Set.Icc 
 theorem norm_sqIccObs_le_one (K : Type*) [Fintype K] : ‖sqIccObs K‖ ≤ 1 := by
   rw [pi_norm_le_iff_of_nonneg zero_le_one]
   intro ν
-  rw [ContinuousMap.norm_le _ zero_le_one]
+  rw [BoundedMeasurableIcc.norm_le _ zero_le_one]
   intro r
-  rw [sqIccObs_apply, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg r.1)]
+  rw [sqIccObs_apply, abs_of_nonneg (sq_nonneg r.1)]
   nlinarith [r.2.1, r.2.2]
 
 /-- **Conditional second moment** `m_2(t, r, \nu) = \mathbb{E}_{(r, \nu)}[R_t^2]` of the record
 process at time `t` given initial state `(R_0, \nu_0) = (r, \nu)` (Section 3.2). -/
-noncomputable def condSecondMoment {K : Type*} [Fintype K] [DecidableEq K]
+@[expose] noncomputable def condSecondMoment {K : Type*} [Fintype K] [DecidableEq K]
     [MeasurableSpace K] [MeasurableSingletonClass K]
     (lam : K → ℝ) (hlam : ∀ i, 0 < lam i)
     (Q : Matrix K K ℝ) (hQ : Q ∈ Matrix.rowStochastic ℝ K)
@@ -104,7 +104,7 @@ theorem condSecondMoment_def {K : Type*} [Fintype K] [DecidableEq K]
 /-- **Unconditional second moment**
 `m_2(t, r) = \sum_{\nu \in K} \pi_\nu m_2(t, r, \nu)` given initial record `R_0 = r` and initial
 regime law `\pi` (Section 3.2). -/
-noncomputable def uncondSecondMoment {K : Type*} [Fintype K] [DecidableEq K]
+@[expose] noncomputable def uncondSecondMoment {K : Type*} [Fintype K] [DecidableEq K]
     [MeasurableSpace K] [MeasurableSingletonClass K]
     (lam : K → ℝ) (hlam : ∀ i, 0 < lam i)
     (Q : Matrix K K ℝ) (hQ : Q ∈ Matrix.rowStochastic ℝ K)
@@ -209,8 +209,7 @@ theorem continuous_uncondSecondMoment_time {K : Type*} [Fintype K] [DecidableEq 
   continuous_finsetSum Finset.univ fun ν _ ↦
     continuous_const.mul (continuous_condSecondMoment_time lam hlam Q hQ G hG hG_supp r ν)
 
-/-- **Kolmogorov ODE for the conditional second moment** on `[0, \infty)` (Equation
-`\label{ec: SistemaM2}`):
+/-- **Kolmogorov ODE for the conditional second moment** on `[0, \infty)` (Eq. (23)):
 `\partial_t m_2(t, r, \nu) = \lambda_\nu \sum_{j \in K} q_{\nu j}
 \int_{[0, 1]} (m_2(t, r + \rho(1 - r), j) - m_2(t, r, \nu)) G_j(d\rho)`. -/
 theorem hasDerivWithinAt_condSecondMoment_nonneg {K : Type*} [Fintype K] [DecidableEq K]
@@ -254,8 +253,8 @@ private lemma setIntegral_const_add_mul_add_mul_sq {G : Measure ℝ} [IsProbabil
     integral_add (f := fun _ ↦ c) (g := fun ρ ↦ a * ρ) hint_c hint_lin,
     setIntegral_const, hreal, one_smul, integral_const_mul, integral_const_mul]
 
-/-- **Lemma 1 quadratic scaling identity for the conditional second moment** (Equation
-`\label{ec: M2a}`): for `r, \rho \in [0, 1]`,
+/-- **Lemma 1 quadratic scaling identity for the conditional second moment** (Eq. (24)):
+for `r, \rho \in [0, 1]`,
 `m_2(t, r + \rho(1 - r), j) = \rho^2 + 2 \rho (1 - \rho) m(t, r, j) +
 (1 - \rho)^2 m_2(t, r, j)`. -/
 theorem condSecondMoment_record_affine {K : Type*} [Fintype K] [DecidableEq K]
@@ -324,7 +323,7 @@ theorem condSecondMoment_record_affine {K : Type*} [Fintype K] [DecidableEq K]
 
 /-- Second moment `\mu_{2,j} = \int_{[0, 1]} \rho^2 \, G_j(d\rho)` of the relative jump fraction
 in regime `j` (Proposition 2). -/
-noncomputable def jumpSecondMoment {K : Type*} (G : K → Measure ℝ) (j : K) : ℝ :=
+@[expose] noncomputable def jumpSecondMoment {K : Type*} (G : K → Measure ℝ) (j : K) : ℝ :=
   ∫ ρ in Set.Icc (0 : ℝ) 1, ρ ^ 2 ∂(G j)
 
 /-- Definitional unfolding of `Papers.arxiv_2503_23221.jumpSecondMoment`. -/
@@ -372,7 +371,7 @@ theorem one_sub_two_mul_jumpMean_add_jumpSecondMoment_mem_Icc
   rw [hcongr, setIntegral_const_add_mul_add_mul_sq hG_supp 1 (-2) 1] at hnonneg
   linarith
 
-/-- **Linearized Kolmogorov ODE for the conditional second moment** (Equation `\label{ec: dM2}`):
+/-- **Linearized Kolmogorov ODE for the conditional second moment** (§3.2, Proof of Proposition 2):
 `\partial_t m_2(t, r, \nu) = \lambda_\nu \sum_{j \in K} q_{\nu j}
 (\mu_{2,j} + 2(\mu_j - \mu_{2,j}) m(t, r, j) +
 (1 - 2\mu_j + \mu_{2,j}) m_2(t, r, j) - m_2(t, r, \nu))`. -/
@@ -437,7 +436,7 @@ section SecondMomentMatrixODE
 
 /-- Regime-indexed conditional second-moment vector
 `\bar{m}_2(t, r) = (m_2(t, r, \nu))_{\nu \in K}` (Proposition 2). -/
-noncomputable def condSecondMomentVec {K : Type*} [Fintype K] [DecidableEq K]
+@[expose] noncomputable def condSecondMomentVec {K : Type*} [Fintype K] [DecidableEq K]
     [MeasurableSpace K] [MeasurableSingletonClass K]
     (lam : K → ℝ) (hlam : ∀ i, 0 < lam i)
     (Q : Matrix K K ℝ) (hQ : Q ∈ Matrix.rowStochastic ℝ K)
@@ -457,8 +456,8 @@ theorem condSecondMomentVec_def {K : Type*} [Fintype K] [DecidableEq K]
 
 /-- Repaired second-moment generator matrix
 `H = \Lambda Q (I - 2M + M_2) - \Lambda` governing `\partial_t \bar{m}_2(t, r)`
-(Proposition 2, Equation `\label{ec: dM2Mat}`). -/
-def secondMomentCoeffMatrix {K : Type*} [Fintype K] [DecidableEq K]
+(Proposition 2, Eq. (25)). -/
+@[expose] def secondMomentCoeffMatrix {K : Type*} [Fintype K] [DecidableEq K]
     (lam : K → ℝ) (Q : Matrix K K ℝ) (μ μ₂ : K → ℝ) : Matrix K K ℝ :=
   Matrix.diagonal lam * Q *
     (1 - (2 : ℝ) • Matrix.diagonal μ + Matrix.diagonal μ₂) - Matrix.diagonal lam
@@ -483,8 +482,8 @@ theorem secondMomentCoeffMatrix_eq_pdmpLinearMatrix {K : Type*} [Fintype K] [Dec
 
 /-- Coupling matrix `K = 2 \Lambda Q (M - M_2)` linking `\bar{m}(t, r)` into the second-moment
 ODE `\partial_t \bar{m}_2(t, r) = H \bar{m}_2(t, r) + \Lambda Q \mu_2 + K \bar{m}(t, r)`
-(Proposition 2, Equation `\label{ec: dM2Mat}`). -/
-def secondMomentCouplingMatrix {K : Type*} [Fintype K] [DecidableEq K]
+(Proposition 2, Eq. (25)). -/
+@[expose] def secondMomentCouplingMatrix {K : Type*} [Fintype K] [DecidableEq K]
     (lam : K → ℝ) (Q : Matrix K K ℝ) (μ μ₂ : K → ℝ) : Matrix K K ℝ :=
   (2 : ℝ) • (Matrix.diagonal lam * Q * (Matrix.diagonal μ - Matrix.diagonal μ₂))
 
@@ -548,7 +547,7 @@ theorem isUnit_secondMomentCoeffMatrix_of_irreducible {K : Type*} [Fintype K] [D
     (fun j ↦ @one_sub_two_mul_jumpMean_add_jumpSecondMoment_mem_Icc (G j) (hG j) (hG_supp j))
     ⟨j₀, by linarith⟩
 
-/-- **Coupled matrix ODE for the conditional second moment** (Equation `\label{ec: dM2Mat}`):
+/-- **Coupled matrix ODE for the conditional second moment** (Eq. (25)):
 `\partial_t \bar{m}_2(t, r) = H \bar{m}_2(t, r) + (\Lambda Q \mu_2 + K \bar{m}(t, r))`
 for all `t \ge 0` and `r \in [0, 1]`. -/
 theorem hasDerivWithinAt_condSecondMomentVec_nonneg {K : Type*} [Fintype K] [DecidableEq K]
@@ -645,8 +644,8 @@ theorem condSecondMomentVec_eq_integral {K : Type*} [Fintype K] [DecidableEq K]
     (fun _ hs i ↦ hasDerivAt_condSecondMomentVec lam hlam Q hQ G hG hG_supp hs hr i)
     ht ν
 
-/-- **Closed-form Duhamel solution for the conditional second-moment vector** (repaired Equation
-`\label{ec: M2sol}`): whenever `H = \Lambda Q (I - 2M + M_2) - \Lambda` is invertible,
+/-- **Closed-form Duhamel solution for the conditional second-moment vector** (repaired Eq. (27)):
+whenever `H = \Lambda Q (I - 2M + M_2) - \Lambda` is invertible,
 `\bar{m}_2(t, r) = e^{H t} r^2 + (e^{H t} - I) H^{-1} \Lambda Q \mu_2 +
 \int_0^t e^{H(t - s)} K \bar{m}(s, r) \, ds` for `t \ge 0` and `r \in [0, 1]`. -/
 theorem condSecondMomentVec_eq {K : Type*} [Fintype K] [DecidableEq K]

@@ -42,7 +42,7 @@ Mojtahedi and Borja Sierra Miranda (`arXiv:2510.06696`):
 All results use standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_06696
 
@@ -56,7 +56,7 @@ section PurelyModalPoly
 
 /-- A polymodal formula is purely modal if every propositional variable occurs in the scope of
 some modality `[i]`. -/
-def IsPurelyModalPoly {I P : Type*} : PolymodalFormula I P → Prop
+@[expose] def IsPurelyModalPoly {I P : Type*} : PolymodalFormula I P → Prop
   | .var _ => False
   | .bot => True
   | .imp φ ψ => IsPurelyModalPoly φ ∧ IsPurelyModalPoly ψ
@@ -115,7 +115,7 @@ theorem poly_ne_imp_left (φ ψ : PolymodalFormula I P) : φ ≠ φ.imp ψ := by
     intro h; injection h with h₁ _; exact ih₁ β h₁
 
 /-- Single-conclusion modus ponens rule `{φ, φ → ψ} / ψ` on polymodal formulas. -/
-def polyMPRule (φ ψ : PolymodalFormula I P) : InferenceRule (PolymodalFormula I P) where
+@[expose] def polyMPRule (φ ψ : PolymodalFormula I P) : InferenceRule (PolymodalFormula I P) where
   premises := Finset.cons φ {φ.imp ψ} (by simp [poly_ne_imp_left])
   conclusion := ψ
 lemma polyMPRule_def (φ ψ : PolymodalFormula I P) :
@@ -128,6 +128,7 @@ lemma polyMPRule_premises_eq [DecidableEq I] [DecidableEq P] (φ ψ : PolymodalF
     (polyMPRule φ ψ).premises = {φ, φ.imp ψ} := by simp [polyMPRule]
 
 /-- Single-conclusion `n`-necessitation rule `{φ} / [n]φ` on polymodal formulas. -/
+@[expose]
 def polyNecRule (n : I) (φ : PolymodalFormula I P) : InferenceRule (PolymodalFormula I P) where
   premises := {φ}
   conclusion := box n φ
@@ -139,6 +140,7 @@ lemma polyNecRule_def (n : I) (φ : PolymodalFormula I P) :
     (polyNecRule n φ).conclusion = box n φ := rfl
 
 /-- Single-conclusion `n`-Löb rule `{[n]φ → φ} / φ` on polymodal formulas. -/
+@[expose]
 def polyLoebRule (n : I) (φ : PolymodalFormula I P) : InferenceRule (PolymodalFormula I P) where
   premises := {(box n φ).imp φ}
   conclusion := φ
@@ -152,7 +154,7 @@ lemma polyLoebRule_def (n : I) (φ : PolymodalFormula I P) :
 namespace PropTheory
 
 /-- Closure of a polymodal propositional theory under modus ponens on theorems. -/
-def HasPolyMP (T : PropTheory (PolymodalFormula I P)) : Prop :=
+@[expose] def HasPolyMP (T : PropTheory (PolymodalFormula I P)) : Prop :=
   ∀ φ ψ, T.Proves (φ.imp ψ) → T.Proves φ → T.Proves ψ
 lemma hasPolyMP_def (T : PropTheory (PolymodalFormula I P)) :
     T.HasPolyMP = ∀ φ ψ, T.Proves (φ.imp ψ) → T.Proves φ → T.Proves ψ := rfl
@@ -178,7 +180,7 @@ theorem HasPolyMP.of_theoryEquiv {T₁ T₂ : PropTheory (PolymodalFormula I P)}
   fun φ ψ himp hφ ↦ heq.1 ψ (h φ ψ (heq.2 _ himp) (heq.2 _ hφ))
 
 /-- Closure of a polymodal propositional theory under `n`-necessitation on theorems. -/
-def HasPolyNec (T : PropTheory (PolymodalFormula I P)) (n : I) : Prop :=
+@[expose] def HasPolyNec (T : PropTheory (PolymodalFormula I P)) (n : I) : Prop :=
   ∀ φ, T.Proves φ → T.Proves (box n φ)
 lemma hasPolyNec_def (T : PropTheory (PolymodalFormula I P)) (n : I) :
     T.HasPolyNec n = ∀ φ, T.Proves φ → T.Proves (box n φ) := rfl
@@ -201,7 +203,7 @@ theorem HasPolyNec.of_theoryEquiv {T₁ T₂ : PropTheory (PolymodalFormula I P)
   fun φ hφ ↦ heq.1 (box n φ) (h φ (heq.2 φ hφ))
 
 /-- Closure of a polymodal propositional theory under `n`-Löb's rule on theorems. -/
-def HasPolyLoeb (T : PropTheory (PolymodalFormula I P)) (n : I) : Prop :=
+@[expose] def HasPolyLoeb (T : PropTheory (PolymodalFormula I P)) (n : I) : Prop :=
   ∀ φ, T.Proves ((box n φ).imp φ) → T.Proves φ
 lemma hasPolyLoeb_def (T : PropTheory (PolymodalFormula I P)) (n : I) :
     T.HasPolyLoeb n = ∀ φ, T.Proves ((box n φ).imp φ) → T.Proves φ := rfl
@@ -225,7 +227,7 @@ theorem HasPolyLoeb.of_theoryEquiv {T₁ T₂ : PropTheory (PolymodalFormula I P
 
 /-- A polymodal propositional theory is classical if it is closed under modus ponens and proves
 every classical propositional tautology. -/
-def IsClassicPoly (T : PropTheory (PolymodalFormula I P)) : Prop :=
+@[expose] def IsClassicPoly (T : PropTheory (PolymodalFormula I P)) : Prop :=
   T.HasPolyMP ∧ ∀ φ, IsTautology φ → T.Proves φ
 lemma isClassicPoly_def (T : PropTheory (PolymodalFormula I P)) :
     T.IsClassicPoly = (T.HasPolyMP ∧ ∀ φ, IsTautology φ → T.Proves φ) := rfl
@@ -262,8 +264,8 @@ and modality levels. -/
 structure PolyProvabilityPreModel (W : Type*) (P : Type*) where
   /-- Nonemptiness of the set of worlds. -/
   nonempty : Nonempty W
-  /-- Accessibility relation `⊑_n` for each modality level `n : ℕ`. -/
-  rel : ℕ → W → W → Prop
+  /-- Accessibility relation `⊑_n` for each modality level `n : ℕ` as ordered pairs. -/
+  relSet : ℕ → Set (W × W)
   /-- Propositional theory assigned to each world and modality level. -/
   theory : W → ℕ → PropTheory (PolymodalFormula ℕ P)
   /-- Valuation of propositional variables. -/
@@ -273,8 +275,12 @@ namespace PolyProvabilityPreModel
 
 variable {W P : Type*}
 
+/-- Accessibility relation `⊑_n` of a poly-provability pre-model `M`. -/
+@[expose] def rel (M : PolyProvabilityPreModel W P) (n : ℕ) (w u : W) : Prop :=
+  (w, u) ∈ M.relSet n
+
 /-- A world `w` is `0`-accessible (`w ∈ W^{⊏₀}`) if it has an `M.rel 0`-predecessor. -/
-def Accessible0 (M : PolyProvabilityPreModel W P) (w : W) : Prop := ∃ u, M.rel 0 u w
+@[expose] def Accessible0 (M : PolyProvabilityPreModel W P) (w : W) : Prop := ∃ u, M.rel 0 u w
 lemma accessible0_def (M : PolyProvabilityPreModel W P) (w : W) :
     M.Accessible0 w = ∃ u, M.rel 0 u w := rfl
 @[simp, grind =] lemma accessible0_iff {M : PolyProvabilityPreModel W P} {w : W} :
@@ -282,7 +288,7 @@ lemma accessible0_def (M : PolyProvabilityPreModel W P) (w : W) :
 
 /-- Satisfaction `M, w ||⊨ φ` of a polymodal formula `φ` at world `w` in a poly-provability
 pre-model `M`. -/
-def Satisfies (M : PolyProvabilityPreModel W P) : W → PolymodalFormula ℕ P → Prop
+@[expose] def Satisfies (M : PolyProvabilityPreModel W P) : W → PolymodalFormula ℕ P → Prop
   | w, .var p => w ∈ M.val p
   | _, .bot => False
   | w, .imp φ ψ => M.Satisfies w φ → M.Satisfies w ψ
@@ -291,7 +297,12 @@ def Satisfies (M : PolyProvabilityPreModel W P) : W → PolymodalFormula ℕ P �
 lemma satisfies_def (M : PolyProvabilityPreModel W P) (w : W) (φ : PolymodalFormula ℕ P) :
     M.Satisfies w φ = PolymodalFormula.casesOn φ (fun p ↦ w ∈ M.val p) False
       (fun ψ χ ↦ M.Satisfies w ψ → M.Satisfies w χ)
-      (fun n ψ ↦ ∀ u, M.rel n w u → (M.theory u n).Proves ψ) := by cases φ <;> rfl
+      (fun n ψ ↦ ∀ u, M.rel n w u → (M.theory u n).Proves ψ) := by
+  cases φ with
+  | var p => exact Eq.refl (w ∈ M.val p)
+  | bot => rfl
+  | imp _ _ => rfl
+  | box _ _ => rfl
 @[simp, grind =] lemma satisfies_var (M : PolyProvabilityPreModel W P) (w : W) (p : P) :
     M.Satisfies w (var p) ↔ w ∈ M.val p := Iff.rfl
 @[simp, grind =] lemma satisfies_bot (M : PolyProvabilityPreModel W P) (w : W) :
@@ -359,7 +370,7 @@ theorem satisfies_of_isTautology (M : PolyProvabilityPreModel W P) (w : W)
 
 /-- Persistent satisfaction `M, w ||⊨⁺_n φ`: `φ` holds at every world `u` reachable from `w` in
 zero or more `M.rel n`-steps. -/
-def SatisfiesPlus (M : PolyProvabilityPreModel W P) (n : ℕ) (w : W)
+@[expose] def SatisfiesPlus (M : PolyProvabilityPreModel W P) (n : ℕ) (w : W)
     (φ : PolymodalFormula ℕ P) : Prop :=
   ∀ u, Relation.ReflTransGen (M.rel n) w u → M.Satisfies u φ
 lemma satisfiesPlus_def (M : PolyProvabilityPreModel W P) (n : ℕ) (w : W)
@@ -380,7 +391,7 @@ theorem SatisfiesPlus.step {M : PolyProvabilityPreModel W P} {n : ℕ} {w u : W}
   h u (Relation.ReflTransGen.single hwu)
 
 /-- Validity `M ||⊨ φ` of a polymodal formula `φ` across all worlds of `M`. -/
-def Valid (M : PolyProvabilityPreModel W P) (φ : PolymodalFormula ℕ P) : Prop :=
+@[expose] def Valid (M : PolyProvabilityPreModel W P) (φ : PolymodalFormula ℕ P) : Prop :=
   ∀ w, M.Satisfies w φ
 lemma valid_def (M : PolyProvabilityPreModel W P) (φ : PolymodalFormula ℕ P) :
     M.Valid φ = ∀ w, M.Satisfies w φ := rfl
@@ -391,7 +402,7 @@ theorem Valid.satisfiesPlus {M : PolyProvabilityPreModel W P} {φ : PolymodalFor
 
 /-- A poly-provability model is a poly-provability pre-model in which every `0`-accessible world
 has classical theories at all modality levels and satisfies modal completeness at level `0`. -/
-def IsPolyProvabilityModel (M : PolyProvabilityPreModel W P) : Prop :=
+@[expose] def IsPolyProvabilityModel (M : PolyProvabilityPreModel W P) : Prop :=
   (∀ w, M.Accessible0 w → ∀ n, (M.theory w n).IsClassicPoly) ∧
     (∀ w φ, M.Accessible0 w → IsPurelyModalPoly φ → M.SatisfiesPlus 0 w φ →
       (M.theory w 0).Proves φ)
@@ -408,7 +419,7 @@ lemma isPolyProvabilityModel_iff {M : PolyProvabilityPreModel W P} :
 
 /-- Poly-necessitation: at every `0`-accessible world `w` and modality level `n`, `M.theory w n`
 is closed under `n`-necessitation. -/
-def HasPolyNec (M : PolyProvabilityPreModel W P) : Prop :=
+@[expose] def HasPolyNec (M : PolyProvabilityPreModel W P) : Prop :=
   ∀ w, M.Accessible0 w → ∀ n, (M.theory w n).HasPolyNec n
 lemma hasPolyNec_def (M : PolyProvabilityPreModel W P) :
     M.HasPolyNec = ∀ w, M.Accessible0 w → ∀ n, (M.theory w n).HasPolyNec n := rfl
@@ -417,7 +428,7 @@ lemma hasPolyNec_iff {M : PolyProvabilityPreModel W P} :
 
 /-- Poly-Löb's rule: at every `0`-accessible world `w` and modality level `n`, `M.theory w n` is
 closed under `n`-Löb's rule. -/
-def HasPolyLoeb (M : PolyProvabilityPreModel W P) : Prop :=
+@[expose] def HasPolyLoeb (M : PolyProvabilityPreModel W P) : Prop :=
   ∀ w, M.Accessible0 w → ∀ n, (M.theory w n).HasPolyLoeb n
 lemma hasPolyLoeb_def (M : PolyProvabilityPreModel W P) :
     M.HasPolyLoeb = ∀ w, M.Accessible0 w → ∀ n, (M.theory w n).HasPolyLoeb n := rfl
@@ -427,7 +438,7 @@ lemma hasPolyLoeb_iff {M : PolyProvabilityPreModel W P} :
 /-- Ascending property: accessibility relations shrink with modality level
 (`M.rel (n + 1) ⊆ M.rel n`) while world theories grow (`M.theory w n ⊆ M.theory w (n + 1)` at
 every `0`-accessible world `w`). -/
-def IsAscending (M : PolyProvabilityPreModel W P) : Prop :=
+@[expose] def IsAscending (M : PolyProvabilityPreModel W P) : Prop :=
   (∀ n w u, M.rel (n + 1) w u → M.rel n w u) ∧
     (∀ w, M.Accessible0 w → ∀ n, (M.theory w n).TheorySub (M.theory w (n + 1)))
 lemma isAscending_def (M : PolyProvabilityPreModel W P) :
@@ -464,7 +475,7 @@ theorem IsAscending.theorySub_le {M : PolyProvabilityPreModel W P} (h : M.IsAsce
 
 /-- `Π`-completeness: if `M.rel (n + 1) u w` and `M, u ||⊨ ¬[n]φ`, then
 `M.theory w (n + 1) ⊢ ¬[n]φ`. -/
-def IsPiComplete (M : PolyProvabilityPreModel W P) : Prop :=
+@[expose] def IsPiComplete (M : PolyProvabilityPreModel W P) : Prop :=
   ∀ n u w φ, M.rel (n + 1) u w → M.Satisfies u (box n φ).neg →
     (M.theory w (n + 1)).Proves (box n φ).neg
 lemma isPiComplete_def (M : PolyProvabilityPreModel W P) :
@@ -478,7 +489,7 @@ lemma isPiComplete_iff {M : PolyProvabilityPreModel W P} :
 
 /-- A poly-provability $\mathrm{GLP}$-model is a poly-provability model satisfying
 poly-necessitation, poly-Löb's rule, the ascending property, and `Π`-completeness. -/
-def IsGLPModel (M : PolyProvabilityPreModel W P) : Prop :=
+@[expose] def IsGLPModel (M : PolyProvabilityPreModel W P) : Prop :=
   M.IsPolyProvabilityModel ∧ M.HasPolyNec ∧ M.HasPolyLoeb ∧ M.IsAscending ∧ M.IsPiComplete
 lemma isGLPModel_def (M : PolyProvabilityPreModel W P) :
     M.IsGLPModel =
@@ -491,7 +502,7 @@ lemma isGLPModel_iff {M : PolyProvabilityPreModel W P} :
 
 /-- l-isomorphism of poly-provability pre-models: identical accessibility relations and valuation,
 and pointwise theory equivalence at every world and modality level. -/
-def IsPolyLIsomorphic (M₁ M₂ : PolyProvabilityPreModel W P) : Prop :=
+@[expose] def IsPolyLIsomorphic (M₁ M₂ : PolyProvabilityPreModel W P) : Prop :=
   M₁.rel = M₂.rel ∧ M₁.val = M₂.val ∧ ∀ w n, (M₁.theory w n).TheoryEquiv (M₂.theory w n)
 lemma isPolyLIsomorphic_def (M₁ M₂ : PolyProvabilityPreModel W P) :
     M₁.IsPolyLIsomorphic M₂ =
@@ -585,7 +596,7 @@ end PolyProvabilityPreModel
 
 /-- Local semantic consequence `Γ ||⊨_𝔓 φ` with respect to a class `𝔓` of poly-provability
 pre-models. -/
-def PolyLocalConsequence {W P : Type*} (𝔓 : Set (PolyProvabilityPreModel W P))
+@[expose] def PolyLocalConsequence {W P : Type*} (𝔓 : Set (PolyProvabilityPreModel W P))
     (Γ : Set (PolymodalFormula ℕ P)) (φ : PolymodalFormula ℕ P) : Prop :=
   ∀ M ∈ 𝔓, ∀ w, (∀ ψ ∈ Γ, M.Satisfies w ψ) → M.Satisfies w φ
 lemma polyLocalConsequence_def {W P : Type*} (𝔓 : Set (PolyProvabilityPreModel W P))
@@ -679,12 +690,12 @@ section GLPCompleteness
 
 /-- Rule set containing modus ponens, `n`-necessitation, and `n`-Löb's rule on polymodal
 formulas. -/
-def polyGLPRules (P : Type*) (n : ℕ) : Set (InferenceRule (PolymodalFormula ℕ P)) :=
+@[expose] def polyGLPRules (P : Type*) (n : ℕ) : Set (InferenceRule (PolymodalFormula ℕ P)) :=
   {r | (∃ φ ψ, r = polyMPRule φ ψ) ∨ (∃ φ, r = polyNecRule n φ) ∨ (∃ φ, r = polyLoebRule n φ)}
 
 /-- Canonical world for $\mathrm{GLP}$: a classically maximal consistent set containing all
 theorems of $\mathrm{GLP}$. -/
-def GLPCanonicalWorld (P : Type u) : Type u :=
+@[expose] def GLPCanonicalWorld (P : Type u) : Type u :=
   {w : Set (PolymodalFormula ℕ P) //
     (∀ ψ, DerivesGLP ∅ ψ → ψ ∈ w) ∧ IsMaximalConsistentCL w}
 
@@ -695,18 +706,18 @@ theorem canonicalGLP_nonempty (P : Type u) : Nonempty (GLPCanonicalWorld P) := b
 
 /-- Canonical poly-provability model for $\mathrm{GLP}$ whose world theories explicitly carry
 modus ponens, `n`-necessitation, and `n`-Löb's rule. -/
-def canonicalGLPModel (P : Type u) : PolyProvabilityPreModel (GLPCanonicalWorld P) P where
+@[expose] def canonicalGLPModel (P : Type u) : PolyProvabilityPreModel (GLPCanonicalWorld P) P where
   nonempty := canonicalGLP_nonempty P
-  rel n w u := ∀ φ, box n φ ∈ w.1 → φ ∈ u.1
+  relSet n := {p | ∀ φ, box n φ ∈ p.1.1 → φ ∈ p.2.1}
   theory w n := { axioms := {φ | φ.and (box n φ) ∈ w.1}, rules := polyGLPRules P n }
   val p := {w | var p ∈ w.1}
 
 /-- Empty-rule variant of the canonical poly-provability model for $\mathrm{GLP}$, whose theories
 have axioms `{φ | φ ∧ [n]φ ∈ w}` and no inference rules. -/
-def canonicalGLPModelEmptyRules (P : Type u) :
+@[expose] def canonicalGLPModelEmptyRules (P : Type u) :
     PolyProvabilityPreModel (GLPCanonicalWorld P) P where
   nonempty := canonicalGLP_nonempty P
-  rel n w u := ∀ φ, box n φ ∈ w.1 → φ ∈ u.1
+  relSet n := {p | ∀ φ, box n φ ∈ p.1.1 → φ ∈ p.2.1}
   theory w n := { axioms := {φ | φ.and (box n φ) ∈ w.1}, rules := ∅ }
   val p := {w | var p ∈ w.1}
 
@@ -914,12 +925,12 @@ section NonVacuity
 
 /-- Two-world poly-provability $\mathrm{GLP}$-model on `Fin 2` with a single level-`0` step
 `0 ⊏₀ 1` and empty higher accessibility relations, separating `[0]⊥` from `⊤`. -/
-noncomputable def fin2GLPModel {P : Type*} (V : P → Set (Fin 2)) :
+@[expose] noncomputable def fin2GLPModel {P : Type*} (V : P → Set (Fin 2)) :
     PolyProvabilityPreModel (Fin 2) P where
   nonempty := ⟨0⟩
-  rel n w u := match n with
-    | 0 => w = 0 ∧ u = 1
-    | _ + 1 => False
+  relSet n := match n with
+    | 0 => {p | p.1 = 0 ∧ p.2 = 1}
+    | _ + 1 => ∅
   theory _ n := match n with
     | 0 =>
       { axioms := {φ |
@@ -958,7 +969,7 @@ private theorem fin2GLPModel_satisfies_one_iff {P : Type*} (V : P → Set (Fin 2
     simp only [PolyProvabilityPreModel.satisfies_box, propEval_box, iff_true]
     intro u hu
     cases n with
-    | zero => exact absurd hu.1 (by decide)
+    | zero => exact absurd (show (1 : Fin 2) = 0 from hu.1) (by decide)
     | succ k => exact False.elim hu
 
 /-- `fin2GLPModel V` is a poly-provability $\mathrm{GLP}$-model. -/
@@ -1002,7 +1013,7 @@ theorem not_derivesGLP_neg_boxZero_bot (P : Type*) :
   intro hd
   have hval := glp_sound_valid (fin2GLPModel_isGLPModel (fun _ : P ↦ (∅ : Set (Fin 2)))) hd 1
   rw [PolyProvabilityPreModel.satisfies_neg] at hval
-  exact hval fun u hu ↦ absurd hu.1 (by decide)
+  exact hval fun u hu ↦ absurd (show (1 : Fin 2) = 0 from hu.1) (by decide)
 
 /-- Non-vacuity and nontriviality of the canonical poly-provability $\mathrm{GLP}$-model: it is a
 poly-provability $\mathrm{GLP}$-model (l-isomorphic to its empty-rule version), refutes `⊥` at

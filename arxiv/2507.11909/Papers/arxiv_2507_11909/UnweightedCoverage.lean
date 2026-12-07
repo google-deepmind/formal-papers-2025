@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: V. A. Buslov, "Splitting a graph by a
    given partition of the set of vertices based on the minimum weight of the induced trees",
-   arXiv:2507.11909 (v1), https://arxiv.org/abs/2507.11909v1. Original paper copyright (c) 2025
+   arXiv:2507.11909 (v2), https://arxiv.org/abs/2507.11909v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Papers.arxiv_2507_11909.UndirectedTheorems
 
 Formalization of Subsection 4.1 (`Splitting.tex` line 1005) of V. A. Buslov, *Splitting a graph by
 a given partition of the set of vertices based on the minimum weight of the induced trees*
-(`Splitting.tex`, `arXiv:2507.11909v1`):
+(`Splitting.tex`, `arXiv:2507.11909v2`):
 
 * `lightweightUndirectedGraph` (`Phi^*`): the subgraph of `Phi` retaining only those edges that
   belong to at least one `P`-divisible spanning `k`-forest `F in F^{*k}(Phi, P)`.
@@ -29,7 +29,7 @@ a given partition of the set of vertices based on the minimum weight of the indu
   necessary (`Splitting.tex` line 1005 states `k <= |aleph|`).
 -/
 
-@[expose] public section
+public section
 
 open Finset Function Relation
 
@@ -41,7 +41,7 @@ variable {V : Type*}
 
 /-- The unweighted lightweight subgraph `Φ^* ≤ Φ` retaining only those edges of `Φ` that appear
 in at least one `P`-divisible spanning `k`-forest `F ∈ F^{*k}(Φ, P)` (§4.1 line 1005). -/
-def lightweightUndirectedGraph [Fintype V] [DecidableEq V] (Φ : SimpleGraph V)
+@[expose] def lightweightUndirectedGraph [Fintype V] [DecidableEq V] (Φ : SimpleGraph V)
     (P : Finpartition (Finset.univ : Finset V)) (k : ℕ) : SimpleGraph V where
   Adj u v := ∃ F ∈ divisibleKSimpleForests Φ P k, F.Adj u v
   symm := ⟨by
@@ -603,7 +603,7 @@ theorem lightweightUndirectedGraph_eq_self [Fintype V] [DecidableEq V] {Φ : Sim
 section BoundaryCounterexample
 
 /-- Discrete 2-part partition `{{0}, {1}}` of `Fin 2`. -/
-def finTwoDiscretePartition : Finpartition (Finset.univ : Finset (Fin 2)) where
+@[expose] def finTwoDiscretePartition : Finpartition (Finset.univ : Finset (Fin 2)) where
   parts := Finset.cons ({0} : Finset (Fin 2)) {{1}} (by decide)
   supIndep := by
     rw [Finset.supIndep_iff_pairwiseDisjoint]
@@ -623,7 +623,7 @@ def finTwoDiscretePartition : Finpartition (Finset.univ : Finset (Fin 2)) where
     exact ⟨by decide, by decide⟩
 
 /-- Spanning empty subgraph of `K_2` (`Fin 2`), witnessing `F^{*2}(K_2, {{0}, {1}}) ≠ ∅`. -/
-def finTwoEmptySubgraph : (⊤ : SimpleGraph (Fin 2)).Subgraph where
+private def finTwoEmptySubgraph : (⊤ : SimpleGraph (Fin 2)).Subgraph where
   verts := Set.univ
   Adj _ _ := False
   adj_sub := False.elim

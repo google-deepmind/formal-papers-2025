@@ -19,7 +19,7 @@ public import Mathlib.Data.PFunctor.Univariate.Basic
 /-!
 # Containers, Monadic Containers, and Sigma-Universes
 
-Formalization of `\label{sec:monadic-containers}` (`mainmatter/monadic-cont.tex`) of Chris Purdy
+Formalization of Section 3 (`mainmatter/monadic-cont.tex`) of Chris Purdy
 and Stefania Damato, *"Distributive Laws of Monadic Containers"* (`arXiv:2503.17191v2`), using
 Mathlib's `PFunctor` as the canonical carrier for containers `S ◁ P`, `PFunctor.Lens` and
 `PFunctor.id` from `PaperLib.CategoryTheory.PolynomialFunctor.{FreeMonad,Dirichlet}` as the
@@ -52,16 +52,16 @@ monad interpretations.
     `ContainerHom`, `ContainerHom.equivNatTrans`.
   - Container examples (`mainmatter/monadic-cont.tex:13,23,38`): `maybeContainer`, `listContainer`,
     `tailContainerHom`.
-  - Container composition (`\label{cont-composition}`, `mainmatter/monadic-cont.tex:65`):
+  - Container composition (Definition 3.7, `mainmatter/monadic-cont.tex:65`):
     `PFunctor.comp`.
-  - Monadic container (`\label{mcont}`, `mainmatter/monadic-cont.tex:78`): `MonadicContainer`.
-  - Monad interpretation (`\label{mcont-interp}`, `mainmatter/monadic-cont.tex:116`):
+  - Monadic container (Definition 3.8, `mainmatter/monadic-cont.tex:78`): `MonadicContainer`.
+  - Monad interpretation (Definition 3.9, `mainmatter/monadic-cont.tex:116`):
     `MonadicContainer.toMonad`.
-  - `Σ`-universe (`mainmatter/monadic-cont.tex:126`): `SigmaUniverse`.
+  - `Σ`-universe (Definition 3.10, `mainmatter/monadic-cont.tex:126`): `SigmaUniverse`.
 - `mainmatter/composite-monad-cont.tex:14`: `MonadicContainerHom`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_17191
 
@@ -81,6 +81,7 @@ abbrev ContainerHom (C₁ : PFunctor.{uA₁, uB₁}) (C₂ : PFunctor.{uA₂, uB
 namespace ContainerHom
 
 /-- Action `⟦u ◁ f⟧_X : C₁.Obj X → C₂.Obj X` of a container morphism on a type `X`. -/
+@[expose]
 def app {C₁ : PFunctor.{uA₁, uB₁}} {C₂ : PFunctor.{uA₂, uB₂}}
     (φ : ContainerHom C₁ C₂) (X : Type v) (x : C₁.Obj X) : C₂.Obj X :=
   .mk (φ.fwd x.1) (x.2 ∘ φ.bwd x.1)
@@ -111,7 +112,7 @@ lemma naturality {C₁ : PFunctor.{uA₁, uB₁}} {C₂ : PFunctor.{uA₂, uB₂
 end ContainerHom
 
 /-- Interpret a container `C : PFunctor.{u, u}` as an endofunctor `Type u ⥤ Type u`. -/
-@[simps obj]
+@[expose, simps obj]
 def containerFunctor (C : PFunctor.{u, u}) : Type u ⥤ Type u where
   obj X := C.Obj X
   map f := ↾(C.map f)
@@ -127,7 +128,7 @@ namespace ContainerHom
 
 /-- Natural transformation `containerFunctor C₁ ⟶ containerFunctor C₂` induced by a container
 morphism `φ : ContainerHom C₁ C₂`. -/
-@[simps]
+@[expose, simps]
 def toNatTrans {C₁ C₂ : PFunctor.{u, u}} (φ : ContainerHom C₁ C₂) :
     containerFunctor C₁ ⟶ containerFunctor C₂ where
   app X := ↾(ContainerHom.app φ X)
@@ -146,6 +147,7 @@ lemma toNatTrans_comp {C₁ C₂ C₃ : PFunctor.{u, u}}
 
 /-- Full faithfulness of container interpretation: container morphisms `C₁ → C₂` are in natural
 bijection with natural transformations `containerFunctor C₁ ⟶ containerFunctor C₂`. -/
+@[expose]
 def equivNatTrans (C₁ C₂ : PFunctor.{u, u}) :
     ContainerHom C₁ C₂ ≃ (containerFunctor C₁ ⟶ containerFunctor C₂) where
   toFun φ := toNatTrans φ
@@ -207,8 +209,8 @@ lemma coprodContainer_B_inr (E : Type u) (e : E) :
 /-- The maybe container `(⊤ + ⊤) ◁ Tr`, obtained as `coprodContainer PUnit.{u + 1}`.
 
 Note on branch ordering: `mainmatter/monadic-cont.tex:15–19` defines `Maybe` positions with
-`.inl` empty (`⊥`) and `.inr` unit (`⊤`), whereas `\label{coprod-mcont}`
-(`mainmatter/monadic-cont.tex:168–169`) and `\label{predicate-univ}`
+`.inl` empty (`⊥`) and `.inr` unit (`⊤`), whereas Example 3.13
+(`mainmatter/monadic-cont.tex:168–169`) and Example 5.5
 (`mainmatter/composite-monad-cont.tex:65,79`) use `.inl` unit (`⊤`) and `.inr` empty (`⊥`).
 `maybeContainer` adopts the latter convention via `coprodContainer PUnit.{u + 1}`. -/
 abbrev maybeContainer : PFunctor.{u, u} :=
@@ -349,6 +351,7 @@ lemma app_snd_eq_of_heq {α : Type uA} {β : α → Type uB} {γ : Type v}
   rw [eq_of_heq hb]
 
 /-- The monad `⟦S ◁ P, ι, σ, pr⟧^mc` on `Type u` associated to a monadic container. -/
+@[expose]
 def toMonad {C : PFunctor.{u, u}} (M : MonadicContainer C) : CategoryTheory.Monad (Type u) where
   toFunctor := containerFunctor C
   η :=
@@ -435,6 +438,7 @@ structure MonadicContainerHom {C₁ : PFunctor.{uA₁, uB₁}} {C₂ : PFunctor.
 namespace MonadicContainerHom
 
 /-- Induced monad morphism `M₁.toMonad ⟶ M₂.toMonad` from a monadic container morphism. -/
+@[expose]
 def toMonadHom {C₁ C₂ : PFunctor.{u, u}}
     {M₁ : MonadicContainer C₁} {M₂ : MonadicContainer C₂}
     (φ : MonadicContainerHom M₁ M₂) : M₁.toMonad ⟶ M₂.toMonad where

@@ -1,8 +1,10 @@
 # Modified Cubic B-spline Based Differential Quadrature Methods for Time-fractional Black-Scholes Equation (`arXiv:2508.06780`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-Source checked: `maindraft.tex` (`arXiv:2508.06780v2`, submitted 9 August 2025, updated 12 August 2025).
+Source checked: `maindraft.tex` (`arXiv:2508.06780v1`, submitted 9 August 2025, updated 12 August 2025).
 
 Five mathematical discrepancies appear in the compiled discretization, B-spline, and stability statements of the preprint under its standing assumptions:
 
@@ -55,7 +57,7 @@ Five mathematical discrepancies appear in the compiled discretization, B-spline,
 
 ## Scope
 
-This formalization verifies all continuous PDE transformations, Caputo $L1$ and boundary-modified cubic B-spline DQM discretizations, operator-norm and stability theorems (Lemmas 3.1–3.2 and Theorem 3.1), discrete error norms and convergence-order identities, and the analytical test PDE verifications (Examples 4.1 and 4.2) of `arXiv:2508.06780v2` (`maindraft.tex`, submitted 9 August 2025, updated 12 August 2025) **strictly under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+This formalization verifies all continuous PDE transformations, Caputo $L1$ and boundary-modified cubic B-spline DQM discretizations, operator-norm and stability theorems (Lemmas 3.1–3.2 and Theorem 3.1), discrete error norms and convergence-order identities, and the analytical test PDE verifications (Examples 4.1 and 4.2) of `arXiv:2508.06780v1` (`maindraft.tex`, submitted 9 August 2025, updated 12 August 2025) **strictly under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 Five mathematical discrepancies in the preprint's printed discretization, B-spline, and unconditioned stability statements are documented with compiling formal counterexamples and amended statements in `## Formalization Notes`. The floating-point benchmark error tables (Tables 2–5) and surface/line plots (Figures 1–4) in Section 4 record empirical solver runs rather than mathematical theorems; the underlying error norms, order-of-convergence formulas, and manufactured PDE solutions are formalized in `NumericalExamples.lean`.
 

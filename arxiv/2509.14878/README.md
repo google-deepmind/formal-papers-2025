@@ -1,5 +1,7 @@
 # `arxiv-2509.14878` — Four Classes of LCD Codes from $(*)$-$(\mathcal{L},\mathcal{P})$-Twisted Generalized Reed–Solomon Codes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization of:
 
 > Zhonghao Liang and Qunying Liao, *Four classes of LCD codes from $(*)$-$(\mathcal{L},\mathcal{P})$-twisted generalized Reed-Solomon codes*, `arXiv:2509.14878v1` (`LCD__L,P_TGRS.tex`).

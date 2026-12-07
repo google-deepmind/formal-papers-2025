@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sudip Halder, Jaume de Haro, Supriya Pan,
    Tapan Saha, Subenoy Chakraborty, "Matter Creation Cosmologies and Accelerated Expansion",
-   arXiv:2502.03256 (v1), https://arxiv.org/abs/2502.03256v1, DOI:
+   arXiv:2502.03256 (v2), https://arxiv.org/abs/2502.03256v2, DOI:
    https://doi.org/10.1007/s10714-025-03499-7. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import PaperLib.Analysis.ODE.LyapunovComparison
 
 Reusable planar dynamical-systems tools specialized to the phase space `R = [0, 1] × [0, 1]` and
 its invariant/singular subdomains across all models of Halder, de Haro, Pan, Saha, and Chakraborty
-(*Matter Creation Cosmologies and Accelerated Expansion*, `arXiv:2502.03256v1`).
+(*Matter Creation Cosmologies and Accelerated Expansion*, `arXiv:2502.03256v2`).
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ its invariant/singular subdomains across all models of Halder, de Haro, Pan, Sah
 
 ## Source correspondence
 
-- `Main_Rev.tex` (`arXiv:2502.03256v1`), Section 3 and Appendix A.
+- `Main_Rev.tex` (`arXiv:2502.03256v2`), Section 3 and Appendix A.
 -/
 
 public section

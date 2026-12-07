@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Ziwei, Zheng Zhiyong, "The second
-   moment of Ramanujan sums", arXiv:2506.18395, https://arxiv.org/abs/2506.18395. Original paper
+   moment of Ramanujan sums", arXiv:2506.18395v3, https://arxiv.org/abs/2506.18395. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ This module proves the main results of Hong and Zheng's paper *The second moment
 (`arXiv:2506.18395v3`): Theorem 1.2 (both the `x ≤ y ≤ x²` and `x² ≤ y` regimes), the `y = x²`
 secondary main term asymptotic with error `O(x^{5/2 + ε})`, the specialization to smooth cutoff
 families `W_U` with `O(1 / U)` main-term constants, non-vacuity and non-degeneracy witnesses, and
-the unconditional refutation of eq. (3.5) at `y = x²`.
+the unconditional refutation of Eq. (3.5) at `y = x²`.
 
 ## Main declarations
 
@@ -40,33 +40,32 @@ the unconditional refutation of eq. (3.5) at `y = x²`.
   family `W_U` approximating `1_{(0, 1)}` (`O(1 / U)` main-term errors) and explicit
   non-degeneracy of the main term.
 - `Papers.arxiv_2506_18395.exists_smoothWeight_not_termC3_eq_3_5`: unconditional witness under
-  standard Lean axioms showing that eq. (3.5) fails at `y = x²` for `0 < ε < 1 / 2`.
+  standard Lean axioms showing that Eq. (3.5) fails at `y = x²` for `0 < ε < 1 / 2`.
 
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2506.18395v3`):
-- Section 1 (`Introduction`): Theorem 1.2 (`\label{y<x^2}`, `\label{y>x^2}`), the `y = x²`
+- Section 1 (`Introduction`): Theorem 1.2 (Eqs. (1.6)–(1.7)), the `y = x²`
   secondary main term asymptotic with error `x^{5/2 + ε}`, and the `W_U` cutoff family.
-- Section 3.3 (`\label{discussion}`): Case 1 secondary term, valid eq. `\eqref{eq:C_3}`
-  (eq. (3.4), `main.tex:324`), and refutation of eq. `\eqref{C3}` (eq. (3.5),
-  `main.tex:374-381`, branch `line 377`) at `y = x²`.
+- Subsection 3.3: Case 1 secondary term, valid Eq. (3.4) (`main.tex:324`), and refutation of
+  Eq. (3.5) (`main.tex:374-381`, branch `line 377`) at `y = x²`.
 - Section 4 (`Conclusion`): assembly of `termC1`–`termC4` and `termR` estimates.
 
 ## Formalization notes
 
-- In Section 3.3 of `arXiv:2506.18395v3` (Case 2 at `main.tex:354-361` and eq. `\eqref{C3}` /
-  eq. (3.5) at `main.tex:374-381`, branch `line 377`; note that eq. (3.4) in v3 is the valid
-  `\eqref{eq:C_3}` at `main.tex:324`), the paper claims
+- In Subsection 3.3 of `arXiv:2506.18395v3` (Case 2 at `main.tex:354-361` and Eq. (3.5) at
+  `main.tex:374-381`, branch `line 377`; distinct from the valid Eq. (3.4) at `main.tex:324`),
+  the paper claims
   `C₃ ≪ y^{3/2 - ε} x^{1 + ε} + y^{1/2 + ε} x^{3/2 + ε}` for `x < y ≤ x²`, miscomputing
   `x^{1 + 2ε}` as `x^{1 + ε}` and omitting the Case 1 secondary term `∼ c₀ x⁴` at `y = x²`.
   `exists_smoothWeight_not_termC3_eq_3_5` constructs an explicit normalized smooth weight
-  `W` supported in `(0, 1)` for which eq. (3.5) fails at `y = x²` for all `1 < c₁ < c₂` and
+  `W` supported in `(0, 1)` for which Eq. (3.5) fails at `y = x²` for all `1 < c₁ < c₂` and
   `0 < ε < 1 / 2`.
 - In `## Source correspondence`: `theorem_1_2_part1_of_rh` and `theorem_1_2_of_rh` prove the
-  sharper `O(y^{-1/2 + ε} x^{7/2 - ε})` error bound (from `termC4_estimate_of_rh`, matching
-  `arXiv:2506.18395v2`), which implies compiled `arXiv:2506.18395v3`'s `O(y^ε x^{3 - ε})`
-  bound (`main.tex:140`) for `1 ≤ x ≤ y` (also proved directly as `theorem_1_2_part1_v3_of_rh`
-  and `theorem_1_2_v3_of_rh` in `Theorem13.lean`).
+  sharper `O(y^{-1/2 + ε} x^{7/2 - ε})` error bound (from `termC4_estimate_of_rh`, obtained via
+  the shifted contour `c' = 7 / 4 - ε / 2`), which implies compiled `arXiv:2506.18395v3`'s
+  `O(y^ε x^{3 - ε})` bound (`main.tex:140`) for `1 ≤ x ≤ y` (also proved directly as
+  `theorem_1_2_part1_v3_of_rh` and `theorem_1_2_v3_of_rh` in `Theorem13.lean`).
 -/
 
 public section

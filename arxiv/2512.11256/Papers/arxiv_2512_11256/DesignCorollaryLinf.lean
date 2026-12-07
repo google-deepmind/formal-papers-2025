@@ -18,7 +18,7 @@ import Mathlib.Analysis.Convex.Combination
 # Unscaled Product-$\ell_\infty$ Theorem 1 / Corollary 1 in Arbitrary Dimension
 
 Formalization of the literal unscaled product-$\ell_\infty$ NLP design guarantees matching
-`\label{eq::DESIGN_PROBLEM}` and `\label{cor::DesignProblem}` (`CLF.tex:470–540` in
+Eq. (18) and Corollary 1 (`CLF.tex:470–540` in
 `arXiv:2512.11256v2`) in arbitrary state dimension $n_{\mathrm{x}}$ without $2^\alpha, 2^\beta$
 rescaling, for Lipschitz ($\alpha = \beta = 1$), $C^2$ ($\alpha = \beta = 2$), and $C^2$ with
 jointly convex stage cost ($\alpha = \beta = 2, \sigma = 0$), under standard Lean axioms (`propext`,
@@ -85,7 +85,7 @@ private theorem norm_vertex_sub_convexComb_le_starRadius {n_x n_u f_1 f_2 v e : 
     _ = starRadius T z u (idx a) := by rw [← Finset.sum_mul, hθ_sum, one_mul]
 
 /-- Core single-step epigraph feasibility and CLF dissipation from an unscaled feasible tuple of
-`\label{eq::DESIGN_PROBLEM}` at any active-facet convex combination satisfying the vertex-weighted
+Eq. (18) at any active-facet convex combination satisfying the vertex-weighted
 star-radius Jensen and stage-cost defect bounds. -/
 theorem design_problem_linf_step_core {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2]
     {f : (Fin n_x → ℝ) → (Fin n_u → ℝ) → (Fin n_x → ℝ)}
@@ -361,7 +361,7 @@ private theorem linf_clf_and_activeFacet_of_bounds {n_x n_u f_1 f_2 v e : ℕ} [
 /-! ### Unscaled Active-Facet Feedback Step Theorems -/
 
 /-- Single-step dissipation along any `IsSimplicialActiveFacetFeedback` from an unscaled
-product-$\ell_\infty$ feasible tuple of `\label{eq::DESIGN_PROBLEM}` for Lipschitz dynamics and
+product-$\ell_\infty$ feasible tuple of Eq. (18) for Lipschitz dynamics and
 stage costs ($\alpha = \beta = 1$). -/
 theorem design_problem_linf_activeFacet_step_lipschitz {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2]
     {f : (Fin n_x → ℝ) → (Fin n_u → ℝ) → (Fin n_x → ℝ)}
@@ -387,7 +387,7 @@ theorem design_problem_linf_activeFacet_step_lipschitz {n_x n_u f_1 f_2 v e : �
           hfeas.vertex_in_stateSet hθ hnbr⟩).2 hμ_facet hx hw
 
 /-- Single-step dissipation along any `IsSimplicialActiveFacetFeedback` from an unscaled
-product-$\ell_\infty$ feasible tuple of `\label{eq::DESIGN_PROBLEM}` for $C^2$ dynamics and
+product-$\ell_\infty$ feasible tuple of Eq. (18) for $C^2$ dynamics and
 stage costs ($\alpha = \beta = 2$, Lipschitz Fréchet derivatives). -/
 theorem design_problem_linf_activeFacet_step_c2 {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2]
     {f : (Fin n_x → ℝ) → (Fin n_u → ℝ) → (Fin n_x → ℝ)}
@@ -418,7 +418,7 @@ theorem design_problem_linf_activeFacet_step_c2 {n_x n_u f_1 f_2 v e : ℕ} [NeZ
           hfeas.vertex_in_stateSet hθ hnbr⟩).2 hμ_facet hx hw
 
 /-- Single-step dissipation along any `IsSimplicialActiveFacetFeedback` from an unscaled
-product-$\ell_\infty$ feasible tuple of `\label{eq::DESIGN_PROBLEM}` for $C^2$ dynamics
+product-$\ell_\infty$ feasible tuple of Eq. (18) for $C^2$ dynamics
 ($\alpha = 2$) and jointly convex stage cost ($\sigma = 0, \beta = 2$). -/
 theorem design_problem_linf_activeFacet_step_c2_convex {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2]
     {f : (Fin n_x → ℝ) → (Fin n_u → ℝ) → (Fin n_x → ℝ)}
@@ -449,7 +449,7 @@ theorem design_problem_linf_activeFacet_step_c2_convex {n_x n_u f_1 f_2 v e : �
 /-- **Corollary 1, Item 1 (product $\ell_\infty$ Lipschitz, unscaled)**: any
 product-$\ell_\infty$ feasible
 tuple with $\alpha = \beta = 1$ and literal unscaled Lipschitz constants $\gamma, \sigma$ yields
-$(M_{z^\star}, d^\star)$ satisfying `\label{eq::CLF}` in arbitrary dimension $n_{\mathrm{x}}$. -/
+$(M_{z^\star}, d^\star)$ satisfying Eq. (4) in arbitrary dimension $n_{\mathrm{x}}$. -/
 theorem design_problem_linf_satisfies_clf_lipschitz {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2]
     {f : (Fin n_x → ℝ) → (Fin n_u → ℝ) → (Fin n_x → ℝ)}
     {L : (Fin n_x → ℝ) → (Fin n_u → ℝ) → ℝ}
@@ -473,7 +473,7 @@ theorem design_problem_linf_satisfies_clf_lipschitz {n_x n_u f_1 f_2 v e : ℕ} 
 /-- **Corollary 1, Item 1 (product $\ell_\infty$ $C^2$, unscaled)**: any product-$\ell_\infty$
 feasible
 tuple with $\alpha = \beta = 2$ and literal unscaled Lipschitz-derivative constants $\gamma, \sigma$
-yields $(M_{z^\star}, d^\star)$ satisfying `\label{eq::CLF}` in arbitrary dimension
+yields $(M_{z^\star}, d^\star)$ satisfying Eq. (4) in arbitrary dimension
 $n_{\mathrm{x}}$. -/
 theorem design_problem_linf_satisfies_clf_c2 {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2]
     {f : (Fin n_x → ℝ) → (Fin n_u → ℝ) → (Fin n_x → ℝ)}
@@ -503,7 +503,7 @@ theorem design_problem_linf_satisfies_clf_c2 {n_x n_u f_1 f_2 v e : ℕ} [NeZero
 /-- **Corollary 1, Item 1 (product $\ell_\infty$ $C^2$ dynamics with convex stage cost,
 unscaled)**: any product-$\ell_\infty$ feasible
 tuple with $\alpha = \beta = 2$, $\sigma = 0$, and jointly convex stage cost $L$ yields
-$(M_{z^\star}, d^\star)$ satisfying `\label{eq::CLF}` in arbitrary dimension $n_{\mathrm{x}}$. -/
+$(M_{z^\star}, d^\star)$ satisfying Eq. (4) in arbitrary dimension $n_{\mathrm{x}}$. -/
 theorem design_problem_linf_satisfies_clf_c2_convex {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2]
     {f : (Fin n_x → ℝ) → (Fin n_u → ℝ) → (Fin n_x → ℝ)}
     {L : (Fin n_x → ℝ) → (Fin n_u → ℝ) → ℝ}
@@ -530,7 +530,7 @@ theorem design_problem_linf_satisfies_clf_c2_convex {n_x n_u f_1 f_2 v e : ℕ} 
 /-- **Corollary 1 (complete bundled form, product $\ell_\infty$ Lipschitz, unscaled)**: for
 Lipschitz
 dynamics and stage cost ($\alpha = \beta = 1$) in the product $\ell_\infty$ norm, any feasible
-tuple of `\label{eq::DESIGN_PROBLEM}` with literal unscaled constants $\gamma, \sigma$ implies all
+tuple of Eq. (18) with literal unscaled constants $\gamma, \sigma$ implies all
 five items of Corollary 1 in arbitrary state dimension $n_{\mathrm{x}}$. -/
 theorem design_problem_linf_corollary1_lipschitz {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2]
     [NeZero v] (sys : DisturbedControlSystem n_x n_u) {L : (Fin n_x → ℝ) → (Fin n_u → ℝ) → ℝ}
@@ -552,7 +552,7 @@ theorem design_problem_linf_corollary1_lipschitz {n_x n_u f_1 f_2 v e : ℕ} [Ne
 
 /-- **Corollary 1 (complete bundled form, product $\ell_\infty$ $C^2$, unscaled)**: for $C^2$
 dynamics and stage cost ($\alpha = \beta = 2$) in the product $\ell_\infty$ norm, any feasible
-tuple of `\label{eq::DESIGN_PROBLEM}` with literal unscaled Lipschitz-derivative constants
+tuple of Eq. (18) with literal unscaled Lipschitz-derivative constants
 $\gamma, \sigma$ implies all five items of Corollary 1 in arbitrary state dimension
 $n_{\mathrm{x}}$. -/
 theorem design_problem_linf_corollary1_c2 {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2] [NeZero v]
@@ -581,7 +581,7 @@ theorem design_problem_linf_corollary1_c2 {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_
 /-- **Corollary 1 (complete bundled form, product $\ell_\infty$ $C^2$ dynamics with convex stage
 cost, unscaled)**:
 for $C^2$ dynamics ($\alpha = 2$) and jointly convex stage cost ($\sigma = 0, \beta = 2$) in the
-product $\ell_\infty$ norm, any feasible tuple of `\label{eq::DESIGN_PROBLEM}` with literal
+product $\ell_\infty$ norm, any feasible tuple of Eq. (18) with literal
 unscaled constant $\gamma$ implies all five items of Corollary 1 in arbitrary state dimension
 $n_{\mathrm{x}}$. -/
 theorem design_problem_linf_corollary1_c2_convex {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2]

@@ -41,19 +41,19 @@ and Toan, "Traveling waves in nonclassical diffusion equations" (`arXiv:2510.223
 
 ## Main declarations
 
-* `Papers.«arxiv-2510.22349».B_mu`, `Papers.«arxiv-2510.22349».MemBC3_mu`,
-  `Papers.«arxiv-2510.22349».BC3_mu`, `Papers.«arxiv-2510.22349».BC3_mu.toJet`,
-  `Papers.«arxiv-2510.22349».memBCk_three_memBC3_mu`,
-  `Papers.«arxiv-2510.22349».diffOpWeighted`, `Papers.«arxiv-2510.22349».diffOpWeightedL`.
-* `Papers.«arxiv-2510.22349».spectralGap_lt_abs_re`, `Papers.«arxiv-2510.22349».spectralGap_zero`,
-  `Papers.«arxiv-2510.22349».spectralGap_of_three_roots`.
-* `Papers.«arxiv-2510.22349».diffOp_bijective_weighted`,
-  `Papers.«arxiv-2510.22349».diffOpInvWeighted`,
-  `Papers.«arxiv-2510.22349».diffOpInvWeightedL`,
-  `Papers.«arxiv-2510.22349».diffOpInvWeighted_left_inv`,
-  `Papers.«arxiv-2510.22349».diffOpInvWeighted_right_inv`,
-  `Papers.«arxiv-2510.22349».diffOpInvWeighted_bounded`,
-  `Papers.«arxiv-2510.22349».diffOpInvWeighted_eq_greenConvolution`.
+* `Papers.arxiv_2510_22349.B_mu`, `Papers.arxiv_2510_22349.MemBC3_mu`,
+  `Papers.arxiv_2510_22349.BC3_mu`, `Papers.arxiv_2510_22349.BC3_mu.toJet`,
+  `Papers.arxiv_2510_22349.memBCk_three_memBC3_mu`,
+  `Papers.arxiv_2510_22349.diffOpWeighted`, `Papers.arxiv_2510_22349.diffOpWeightedL`.
+* `Papers.arxiv_2510_22349.spectralGap_lt_abs_re`, `Papers.arxiv_2510_22349.spectralGap_zero`,
+  `Papers.arxiv_2510_22349.spectralGap_of_three_roots`.
+* `Papers.arxiv_2510_22349.diffOp_bijective_weighted`,
+  `Papers.arxiv_2510_22349.diffOpInvWeighted`,
+  `Papers.arxiv_2510_22349.diffOpInvWeightedL`,
+  `Papers.arxiv_2510_22349.diffOpInvWeighted_left_inv`,
+  `Papers.arxiv_2510_22349.diffOpInvWeighted_right_inv`,
+  `Papers.arxiv_2510_22349.diffOpInvWeighted_bounded`,
+  `Papers.arxiv_2510_22349.diffOpInvWeighted_eq_greenConvolution`.
 
 ## Source correspondence
 
@@ -66,7 +66,7 @@ and Toan, "Traveling waves in nonclassical diffusion equations" (`arXiv:2510.223
   * Green's function representation of `L⁻¹`: `diffOpInvWeighted_eq_greenConvolution`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -87,7 +87,7 @@ abbrev B_mu (μ : ℝ) : Type := Dynamics.ExpWeightedMap μ ℝ
 
 /-- Membership predicate for `BC^3_μ(ℝ)`: `ϕ` is `C^3` and `ϕ, ϕ', ϕ'', ϕ'''` all belong to
 `Dynamics.MemExpWeighted μ`. -/
-def MemBC3_mu (μ : ℝ) (ϕ : ℝ → ℝ) : Prop :=
+@[expose] def MemBC3_mu (μ : ℝ) (ϕ : ℝ → ℝ) : Prop :=
   ContDiff ℝ 3 ϕ ∧
   Dynamics.MemExpWeighted μ ϕ ∧
   Dynamics.MemExpWeighted μ (deriv ϕ) ∧
@@ -167,10 +167,10 @@ lemma memBC3_mu_smul {μ : ℝ} (a : ℝ) {ϕ : ℝ → ℝ} (hϕ : MemBC3_mu μ
 
 /-- Weighted space `BC^3_μ(ℝ)` of `C^3` functions whose derivatives up to order `3` have
 exponential growth rate at most `μ`. -/
-def BC3_mu (μ : ℝ) : Type := {ϕ : ℝ → ℝ // MemBC3_mu μ ϕ}
+@[expose] def BC3_mu (μ : ℝ) : Type := {ϕ : ℝ → ℝ // MemBC3_mu μ ϕ}
 
 /-- Construct an element of `BC3_mu μ` from a function and a `MemBC3_mu μ` proof. -/
-def BC3_mu.mk (μ : ℝ) (ϕ : ℝ → ℝ) (hϕ : MemBC3_mu μ ϕ) : BC3_mu μ := ⟨ϕ, hϕ⟩
+@[expose] def BC3_mu.mk (μ : ℝ) (ϕ : ℝ → ℝ) (hϕ : MemBC3_mu μ ϕ) : BC3_mu μ := ⟨ϕ, hϕ⟩
 
 instance (μ : ℝ) : FunLike (BC3_mu μ) ℝ ℝ where
   coe u := u.1
@@ -243,7 +243,7 @@ def BC3_mu.toB_mu {μ : ℝ} (u : BC3_mu μ) : B_mu μ :=
 
 /-- Pointwise evaluation of `BC3_mu.toB_mu`. -/
 @[simp, grind =]
-theorem BC3_mu.toB_mu_apply {μ : ℝ} (u : BC3_mu μ) (t : ℝ) : u.toB_mu t = u t := rfl
+theorem BC3_mu.toB_mu_apply {μ : ℝ} (u : BC3_mu μ) (t : ℝ) : u.toB_mu t = u t := by rfl
 
 /-- First-derivative component of `u : BC3_mu μ` in `B_mu μ`. -/
 def BC3_mu.derivBmu {μ : ℝ} (u : BC3_mu μ) : B_mu μ :=
@@ -252,7 +252,7 @@ def BC3_mu.derivBmu {μ : ℝ} (u : BC3_mu μ) : B_mu μ :=
 /-- Pointwise evaluation of `BC3_mu.derivBmu`. -/
 @[simp, grind =]
 theorem BC3_mu.derivBmu_apply {μ : ℝ} (u : BC3_mu μ) (t : ℝ) :
-    u.derivBmu t = deriv u t := rfl
+    u.derivBmu t = deriv u t := by rfl
 
 /-- Second-derivative component of `u : BC3_mu μ` in `B_mu μ`. -/
 def BC3_mu.iteratedDeriv2Bmu {μ : ℝ} (u : BC3_mu μ) : B_mu μ :=
@@ -261,7 +261,7 @@ def BC3_mu.iteratedDeriv2Bmu {μ : ℝ} (u : BC3_mu μ) : B_mu μ :=
 /-- Pointwise evaluation of `BC3_mu.iteratedDeriv2Bmu`. -/
 @[simp, grind =]
 theorem BC3_mu.iteratedDeriv2Bmu_apply {μ : ℝ} (u : BC3_mu μ) (t : ℝ) :
-    u.iteratedDeriv2Bmu t = iteratedDeriv 2 u t := rfl
+    u.iteratedDeriv2Bmu t = iteratedDeriv 2 u t := by rfl
 
 /-- Third-derivative component of `u : BC3_mu μ` in `B_mu μ`. -/
 def BC3_mu.iteratedDeriv3Bmu {μ : ℝ} (u : BC3_mu μ) : B_mu μ :=
@@ -270,7 +270,7 @@ def BC3_mu.iteratedDeriv3Bmu {μ : ℝ} (u : BC3_mu μ) : B_mu μ :=
 /-- Pointwise evaluation of `BC3_mu.iteratedDeriv3Bmu`. -/
 @[simp, grind =]
 theorem BC3_mu.iteratedDeriv3Bmu_apply {μ : ℝ} (u : BC3_mu μ) (t : ℝ) :
-    u.iteratedDeriv3Bmu t = iteratedDeriv 3 u t := rfl
+    u.iteratedDeriv3Bmu t = iteratedDeriv 3 u t := by rfl
 
 /-- Linear jet embedding `u ↦ (u, u', u'', u''')` from `BC3_mu μ` into `Fin 4 → B_mu μ`. -/
 noncomputable def BC3_mu.toJet (μ : ℝ) : BC3_mu μ →ₗ[ℝ] (Fin 4 → B_mu μ) where
@@ -395,7 +395,7 @@ noncomputable def diffOpWeighted (c D β μ : ℝ) : BC3_mu μ →ₗ[ℝ] B_mu 
 /-- Pointwise evaluation of `diffOpWeighted`. -/
 @[simp, grind =]
 theorem diffOpWeighted_apply (c D β μ : ℝ) (u : BC3_mu μ) (t : ℝ) :
-    diffOpWeighted c D β μ u t = diffOp c D β u t :=
+    diffOpWeighted c D β μ u t = diffOp c D β u t := by
   rfl
 
 /-- `diffOpWeighted` is bounded with respect to the `BC^3_μ` norm. -/
@@ -437,7 +437,7 @@ noncomputable def diffOpWeightedL (c D β μ : ℝ) : BC3_mu μ →L[ℝ] B_mu �
 /-- Evaluation of `diffOpWeightedL` agrees with `diffOpWeighted`. -/
 @[simp, grind =]
 theorem diffOpWeightedL_apply (c D β μ : ℝ) (u : BC3_mu μ) :
-    diffOpWeightedL c D β μ u = diffOpWeighted c D β μ u :=
+    diffOpWeightedL c D β μ u = diffOpWeighted c D β μ u := by
   rfl
 
 private lemma exp_mulCLM (ρ : ℂ) (t : ℝ) (w : ℂ) :
@@ -1096,7 +1096,7 @@ noncomputable def diffOpInvWeightedL (c D β μ : ℝ) (hc : 0 < c) (hD : 0 < D)
 theorem diffOpInvWeightedL_apply (c D β μ : ℝ) (hc : 0 < c) (hD : 0 < D) (hβ : 0 < β)
     (hμ₀ : 0 ≤ μ) (hμ : ∀ lam : ℂ, charPoly c D β lam = 0 → μ < |lam.re|) (h : B_mu μ) :
     diffOpInvWeightedL c D β μ hc hD hβ hμ₀ hμ h =
-      diffOpInvWeighted c D β μ hc hD hβ hμ₀ hμ h :=
+      diffOpInvWeighted c D β μ hc hD hβ hμ₀ hμ h := by
   rfl
 
 /-- Spectral gap check for three distinct real roots `λ₁ < λ₂ < 0 < λ₃` and `μ < min (-λ₂) λ₃`. -/

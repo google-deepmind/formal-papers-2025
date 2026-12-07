@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Zepeng Wang and Juan Peypouquet, "Fast convex optimization via inertial systems with
-asymptotically vanishing viscosity and Hessian-driven damping", arXiv:2506.21730v1 (2025-07-17),
+asymptotically vanishing viscosity and Hessian-driven damping", arXiv:2506.21730v2 (2025-07-17),
 https://arxiv.org/abs/2506.21730. Original paper copyright (c) 2025 Zepeng Wang and Juan
 Peypouquet, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import TauCeti.Analysis.Calculus.Gradient
 Continuous-time convergence-rate analysis on an arbitrary real Hilbert space `H` for second-order
 inertial differential equations combining asymptotically vanishing viscous damping `(α / t) • ẋ(t)`
 and geometric Hessian-driven damping `β • ∇²f(x(t)) ẋ(t)` under the Polyak–Łojasiewicz inequality
-(`arXiv:2506.21730v1`, Section 2.1).
+(`arXiv:2506.21730v2`, Section 2.1).
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ and geometric Hessian-driven damping `β • ∇²f(x(t)) ẋ(t)` under the Poly
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2506.21730v1`, Section 2.1):
+Read against `main.tex` (`arXiv:2506.21730v2`, Section 2.1):
 
 * Section 2.1, Eq. (2.2) and Theorem 2.2 (`main.tex:184-239`):
   `Papers.arxiv_2506_21730.avdh_suboptimality_le_exp_of_le`,

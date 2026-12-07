@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mattes Mollenhauer, Nicole Mücke, Dimitri
    Meunier, Arthur Gretton, "Regularized least squares learning with heavy-tailed noise is
-   minimax optimal", arXiv:2505.14214 (v1), https://arxiv.org/abs/2505.14214. Original paper
+   minimax optimal", arXiv:2505.14214 (v3), https://arxiv.org/abs/2505.14214. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import PaperLib.Probability.Concentration.HilbertPinelis
 Formalization of Section 3 (`content.tex:644–898`, `appendix.tex:36–414`) and Appendix B
 (`appendix.tex:878–980`) of Mattes Mollenhauer, Nicole Mücke, Dimitri Meunier, and Arthur Gretton,
 *"Regularized least squares learning with heavy-tailed noise is minimax optimal"*,
-`arXiv:2505.14214v1`.
+`arXiv:2505.14214v3`.
 
 Main declarations: constants and regimes (`alphaChoiceC`, `capacityFreeEta`,
 `diamondConstTilde`, `diamondConst`, `effectiveSampleSize`, `subgaussianRegime`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from: Kai
    Liang, "Solving Tiling Enumeration Problems by Tensor Network Contractions", arXiv:2503.17698
-   (v1), https://arxiv.org/abs/2503.17698. Original paper copyright (c) 2026 the author(s),
+   (v4), https://arxiv.org/abs/2503.17698. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -16,7 +16,7 @@ import Mathlib.Algebra.BigOperators.Fin
 # Restricted Tilings via Tensor Network Contractions (Example 5.1)
 
 This module formalizes partial placements and Section 5.2 Example 5.1 (lines 1943–1977) of
-`arXiv:2503.17698v1` (`TilEnumbyTNC_prepv1.tex`):
+`arXiv:2503.17698v4` (`TilEnumbyTNC_prepv1.tex`):
 1. Placement-to-monomino-tiling bijection (`partialPlacementEquivMonoTiling`,
    `partialPlacementCount_eq_card_nonMono`).
 2. Example 5.1: exact and modulo-`ν` counter tile sets (`countTileSet`, `countModTileSet`),
@@ -26,7 +26,7 @@ This module formalizes partial placements and Section 5.2 Example 5.1 (lines 194
 
 ## Source correspondence & errata
 
-* `TilEnumbyTNC_prepv1.tex` (`arXiv:2503.17698v1`): Section 5.2
+* `TilEnumbyTNC_prepv1.tex` (`arXiv:2503.17698v4`): Section 5.2
   (lines 1943–1977) and Example `ex:I2+I3` (lines 1138–1147).
 * Line 1974 prints `(\mu - 1)\alpha` in place of `(\nu - 1)\alpha` for the modulo-`ν` wrap-around
   weight in `countModTileSet`.

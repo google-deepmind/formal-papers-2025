@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jinwoo Baek, "Numerical Fragility in
    Transformers: A Layer-wise Theory for Risk Estimation and Selective Stabilization",
-   arXiv:2510.21770 (v1), https://arxiv.org/abs/2510.21770. Original paper copyright (c) 2026
+   arXiv:2510.21770 (v2), https://arxiv.org/abs/2510.21770. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -42,7 +42,7 @@ $x \mapsto x + f(x)$.
 
 ## Source correspondence
 
-- `camera_ready.tex` (`arXiv:2510.21770v1`):
+- `camera_ready.tex` (`arXiv:2510.21770v2`):
   - Section 3.1 (`\label{subsec:setup}`, lines 220–228): Frobenius norm, spectral norm, condition
     number $\kappa(T) := \|T\|_2 \|T^{-1}\|_2$ (`Matrix.l2CondNumber`), and
     $\|I + J_f\|_2 \le 1 + \rho_f$.

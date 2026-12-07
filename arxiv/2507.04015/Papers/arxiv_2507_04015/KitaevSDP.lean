@@ -759,7 +759,8 @@ theorem KitaevDualBob.obj_pos {OutA OutB : Type} [Fintype OutA] [Fintype OutB]
     (D : KitaevDualBob P E_A) (h : 0 < P.rounds) :
     D.obj = ((D.W ⟨0, h⟩ ⊗ₖ (1 : Matrix P.M P.M ℂ)) *
       pureState (applyMat (P.unitaryA ⟨0, h⟩) (prodState P.initA P.initM))).trace.re := by
-  simp only [KitaevDualBob.obj, h, ↓reduceDIte]
+  rw [D.obj_eq]
+  simp only [h, ↓reduceDIte]
 
 /-- Weak duality for cheating Alice: any Kitaev dual certificate `D` upper-bounds the marginal
 probability of Bob's effect `E_B` under every cheating Alice strategy `S`. -/

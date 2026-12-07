@@ -31,17 +31,17 @@ import Mathlib.Tactic.Ring
 /-!
 # Mixing Time of the Miura-ori Face-Flip Markov Chain
 
-Formalizes the mixing-time analysis of Section 3.3 (`\label{subsec:Miura}`) of Hull, Michelen, and
+Formalizes the mixing-time analysis of Section 3.3 of Hull, Michelen, and
 Yap (`arXiv:2502.04279v1`):
 
 - **Primitivity of 3-coloring Glauber dynamics**: for all `1 ≤ m` and `1 ≤ n`,
   `glauberGridColoringMatrix m n 3` is primitive (`isPrimitive_glauberGridColoringMatrix_three`),
   proved via an explicit integer height-function potential descent on proper 3-colorings of
   `rectGridGraph m n` together with bipartite recoloring sweeps.
-- **Glauber 3-coloring mixing lemma (`\label{lem:glauber-mix}`)**:
+- **Glauber 3-coloring mixing lemma (Lemma 22)**:
   `glauber_three_coloring_grid_mixing` (`O(m^4 n^9)` mixing of 3-coloring Glauber dynamics via
   Goldberg--Martin--Paterson).
-- **Miura-ori mixing theorem (`\label{thm:mixing-miura}`)**: `miura_faceFlip_mixing`, proving an
+- **Miura-ori mixing theorem (Theorem 23)**: `miura_faceFlip_mixing`, proving an
   `O(m^4 n^9)` upper bound on the `1 / 4`-mixing time of `faceFlipMatrix` on
   `Subtype (IsLocallyValidMiura m n)` for all `1 ≤ m`, `1 ≤ n` (handling `1 × 1`, `1 × n` /
   `m × 1` via `mixingTime_squareGrid_le`, and `2 ≤ m, 2 ≤ n` via strong Markov lumping onto
@@ -51,14 +51,14 @@ Yap (`arXiv:2502.04279v1`):
 
 ## Main declarations
 
-- `Papers.arxiv_2502_04279.glauber_three_coloring_grid_mixing` (`\label{lem:glauber-mix}`).
+- `Papers.arxiv_2502_04279.glauber_three_coloring_grid_mixing` (Lemma 22).
 - `Papers.arxiv_2502_04279.isPrimitive_glauberGridColoringMatrix_three`.
-- `Papers.arxiv_2502_04279.miura_faceFlip_mixing` (`\label{thm:mixing-miura}`).
+- `Papers.arxiv_2502_04279.miura_faceFlip_mixing` (Theorem 23).
 
 ## Source correspondence
 
-- `\label{lem:glauber-mix}`: `glauber_three_coloring_grid_mixing`
-- `\label{thm:mixing-miura}`: `miura_faceFlip_mixing`
+- Lemma 22: `glauber_three_coloring_grid_mixing`
+- Theorem 23: `miura_faceFlip_mixing`
 -/
 
 public section
@@ -68,9 +68,9 @@ namespace Papers.arxiv_2502_04279
 open Combinatorics.Grid Finset Matrix OrigamiFlatFold ProbabilityTheory
 open scoped BigOperators
 
-/-! ### 3.3.5 Glauber dynamics 3-coloring mixing lemma (`\label{lem:glauber-mix}`) -/
+/-! ### 3.3.5 Glauber dynamics 3-coloring mixing lemma (Lemma 22) -/
 
-/-- **Glauber dynamics mixing on grid 3-colorings** (`\label{lem:glauber-mix}`, Goldberg, Martin,
+/-- **Glauber dynamics mixing on grid 3-colorings** (Lemma 22, Goldberg, Martin,
 and Paterson 2004): the single-site Glauber dynamics `glauberGridColoringMatrix m n 3` on proper
 3-colorings of `rectGridGraph m n` has `1 / 4`-mixing time `O(m^4 n^9)` for all `1 ≤ m`, `1 ≤ n`. -/
 theorem glauber_three_coloring_grid_mixing :
@@ -973,7 +973,7 @@ theorem isPrimitive_glauberGridColoringMatrix_three {m n : ℕ} (hm : 1 ≤ m) (
   nlinarith
 
 /-!
-### 3.3.7 2-step total-variation contraction and Miura-ori mixing (`\label{thm:mixing-miura}`)
+### 3.3.7 2-step total-variation contraction and Miura-ori mixing (Theorem 23)
 -/
 
 private lemma tvDistVec_smul_sub {S : Type*} [Fintype S] (a : ℝ) (ha : 0 ≤ a)
@@ -1124,7 +1124,7 @@ private lemma mixingTime_miura_of_eq_stamp {m n : ℕ} (hm : 1 ≤ m) (hn : 1 �
   rw [← heq]
   exact mixingTime_squareGrid_le hm hn hmn
 
-/-- **Mixing time of the Miura-ori face-flip Markov chain** (`\label{thm:mixing-miura}`):
+/-- **Mixing time of the Miura-ori face-flip Markov chain** (Theorem 23):
 for all `m, n ≥ 1`, the `1 / 4`-mixing time of the lazy face-flip Markov chain on locally
 flat-foldable configurations of the `m × n` Miura-ori crease pattern is `O(m^4 n^9)`. -/
 theorem miura_faceFlip_mixing :

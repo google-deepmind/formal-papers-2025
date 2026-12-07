@@ -44,10 +44,10 @@ smoothness.
 - `isFrechetSmooth_of_smulian`, `isFrechetSmooth_gammaLp`: Theorem 3.2 proving that
   $\ell_\gamma^N(X)$ is Fréchet smooth whenever $X$ is Fréchet smooth and $\gamma$ is monotone
   and smooth.
-- `isFrechetSmooth_tfae`: Theorem 3.3 establishing the equivalence of Fréchet smoothness of a
-  reflexive Banach space $X$, $\tau$-$\mathscr{G}$-SACP with singleton restricted centers for
-  weak-$*$ closed convex subsets of $X^*$, and approximative compactness plus the Chebyshev
-  property for nonempty weak-$*$ closed convex subsets of $X^*$.
+- `isApproxTauCompact_and_isChebyshev_of_hasTauFSACP_dual`, `isFrechetSmooth_of_wstar_chebyshev`,
+  `isFrechetSmooth_of_hasTauFSACP_dual`, `isFrechetSmooth_tfae`: Theorem 3.3 proving `(b) → (c)`,
+  `(c) → (a)`, and `(b) → (a)` unconditionally, and the full equivalence under reflexivity of
+  $X$ (with dual norms $\gamma^\circ$ in `(b)`).
 
 ## Source correspondence
 
@@ -57,12 +57,13 @@ smoothness.
 ## Formalization notes
 
 - Theorem 3.3 (`main.tex`, lines 357–373): `isFrechetSmooth_tfae` incorporates reflexivity of $X$
-  and dual norms $\gamma^\circ$ in `(b)` (following `main.tex:372`); see
-  [`README.md#formalization-notes`](../../README.md#formalization-notes)
-  Section 1 and [`ErrataCounterexamples.lean`](ErrataCounterexamples.lean).
+  and dual norms $\gamma^\circ$ in `(b)` (following `main.tex:372`); `(b) → (c)`, `(c) → (a)`, and
+  `(b) → (a)` hold without reflexivity. See
+  [`README.md#formalization-notes`](../../README.md#formalization-notes) Section 1 and
+  [`ErrataCounterexamples.lean`](ErrataCounterexamples.lean).
 -/
 
-@[expose] public section
+public section
 
 open Bornology Filter Metric Set Topology
 open scoped BigOperators ENNReal NNReal
@@ -74,36 +75,36 @@ namespace Papers.arxiv_2501_03347
 section RnNorms
 
 /-- Norm axioms for a real-valued function $\gamma : \mathbb{R}^N \to \mathbb{R}$. -/
-def IsRnNorm {N : ℕ} (γ : (Fin N → ℝ) → ℝ) : Prop :=
+@[expose] def IsRnNorm {N : ℕ} (γ : (Fin N → ℝ) → ℝ) : Prop :=
   (∀ u : Fin N → ℝ, γ u = 0 ↔ u = 0) ∧ (∀ (c : ℝ) (u : Fin N → ℝ), γ (c • u) = |c| * γ u) ∧
   (∀ u v : Fin N → ℝ, γ (u + v) ≤ γ u + γ v)
 
 /-- Bauer--Stoer--Witzgall monotonicity of a norm on $\mathbb{R}^N$:
 $\gamma(u) \le \gamma(v)$ whenever $|u_i| \le |v_i|$ for all $i$. -/
-def IsMonotoneNorm {N : ℕ} (γ : (Fin N → ℝ) → ℝ) : Prop :=
+@[expose] def IsMonotoneNorm {N : ℕ} (γ : (Fin N → ℝ) → ℝ) : Prop :=
   ∀ u v, (∀ i, |u i| ≤ |v i|) → γ u ≤ γ v
 
 /-- Fréchet smoothness of a norm $\gamma$ on $\mathbb{R}^N$ on its unit sphere. -/
-def IsSmoothRnNorm {N : ℕ} (γ : (Fin N → ℝ) → ℝ) : Prop :=
+@[expose] def IsSmoothRnNorm {N : ℕ} (γ : (Fin N → ℝ) → ℝ) : Prop :=
   ∀ u, γ u = 1 → DifferentiableAt ℝ γ u
 
 /-- Strict convexity of a norm $\gamma$ on $\mathbb{R}^N$. -/
-def IsStrictConvexRnNorm {N : ℕ} (γ : (Fin N → ℝ) → ℝ) : Prop :=
+@[expose] def IsStrictConvexRnNorm {N : ℕ} (γ : (Fin N → ℝ) → ℝ) : Prop :=
   ∀ u v : Fin N → ℝ, γ u = 1 → γ v = 1 → u ≠ v → γ ((2 : ℝ)⁻¹ • (u + v)) < 1
 
-/-- Bundled typeclass predicate for a monotone norm on `Fin N → ℝ` (Notation 3.2(1)). -/
+/-- Bundled typeclass predicate for a monotone norm on `Fin N → ℝ` (Section 3 Notation(1)). -/
 class IsMonotoneRnNorm {N : ℕ} (γ : (Fin N → ℝ) → ℝ) : Prop where
   /-- Norm axioms on `Fin N → ℝ`. -/
   isRnNorm : IsRnNorm γ
   /-- Coordinatewise absolute-value monotonicity. -/
   isMonotoneNorm : IsMonotoneNorm γ
 
-/-- Monotone smooth norm predicate on `Fin N → ℝ` (Notation 3.2(2)). -/
-def IsMonotoneSmoothRnNorm {N : ℕ} (γ : (Fin N → ℝ) → ℝ) : Prop :=
+/-- Monotone smooth norm predicate on `Fin N → ℝ` (Section 3 Notation(2)). -/
+@[expose] def IsMonotoneSmoothRnNorm {N : ℕ} (γ : (Fin N → ℝ) → ℝ) : Prop :=
   IsRnNorm γ ∧ IsMonotoneNorm γ ∧ IsSmoothRnNorm γ
 
-/-- Monotone strictly convex norm predicate on `Fin N → ℝ` (Notation 3.2(3)). -/
-def IsMonotoneStrictConvexRnNorm {N : ℕ} (γ : (Fin N → ℝ) → ℝ) : Prop :=
+/-- Monotone strictly convex norm predicate on `Fin N → ℝ` (Section 3 Notation(3)). -/
+@[expose] def IsMonotoneStrictConvexRnNorm {N : ℕ} (γ : (Fin N → ℝ) → ℝ) : Prop :=
   IsRnNorm γ ∧ IsMonotoneNorm γ ∧ IsStrictConvexRnNorm γ
 
 theorem IsRnNorm.zero {N : ℕ} {γ : (Fin N → ℝ) → ℝ} (hγ : IsRnNorm γ) : γ 0 = 0 := (hγ.1 0).mpr rfl
@@ -190,7 +191,7 @@ theorem IsMonotoneRnNorm.isCompact_unitBall {N : ℕ} [NeZero N] {γ : (Fin N �
     _ = C := mul_one C
 /-- The dual norm $\gamma^\circ(y) = \sup \{ \sum_i y_i z_i \mid \gamma(z) \le 1 \}$ on
 $\mathbb{R}^N$. -/
-noncomputable def dualRnNorm {N : ℕ} (γ : (Fin N → ℝ) → ℝ) (y : Fin N → ℝ) : ℝ :=
+@[expose] noncomputable def dualRnNorm {N : ℕ} (γ : (Fin N → ℝ) → ℝ) (y : Fin N → ℝ) : ℝ :=
   sSup {r : ℝ | ∃ z : Fin N → ℝ, γ z ≤ 1 ∧ r = ∑ i : Fin N, y i * z i}
 theorem dualRnNorm_bddAbove {N : ℕ} [NeZero N] {γ : (Fin N → ℝ) → ℝ} [h : IsMonotoneRnNorm γ]
     (y : Fin N → ℝ) : BddAbove {r : ℝ | ∃ z : Fin N → ℝ, γ z ≤ 1 ∧ r = ∑ i : Fin N, y i * z i} := by
@@ -347,7 +348,7 @@ end RnNorms
 
 section GammaLpSpace
 
-/-- Notation 3.1(1): the product space $\ell_\gamma^N(X)$ consisting of `N`-tuples in `X` equipped
+/-- Section 3 Notation(1): the product space $\ell_\gamma^N(X)$ of `N`-tuples in `X` equipped
 with the norm $\|(x_0, \dots, x_{N-1})\|_\gamma = \gamma(\|x_0\|, \dots, \|x_{N-1}\|)$. -/
 structure GammaLp (N : ℕ) (γ : (Fin N → ℝ) → ℝ) (X : Type*) where
   /-- Construct an element of $\ell_\gamma^N(X)$ from its coordinate tuple. -/
@@ -425,12 +426,12 @@ instance [h : IsMonotoneRnNorm γ] [NormedAddCommGroup X] [NormedSpace ℝ X] :
     (c • x).toFun i = c • x.toFun i := rfl
 
 /-- The diagonal embedding $v \mapsto (v, \dots, v)$ into $\ell_\gamma^N(X)$. -/
-def diagElem (γ : (Fin N → ℝ) → ℝ) (v : X) : GammaLp N γ X := ⟨fun _ ↦ v⟩
+@[expose] def diagElem (γ : (Fin N → ℝ) → ℝ) (v : X) : GammaLp N γ X := ⟨fun _ ↦ v⟩
 @[simp] theorem diagElem_toFun (γ : (Fin N → ℝ) → ℝ) (v : X) (i : Fin N) :
     (diagElem γ v).toFun i = v := rfl
 
-/-- Notation 3.1(2): $\Delta_\gamma(V, N) = \{(v, \dots, v) \in \ell_\gamma^N(X) : v \in V\}$. -/
-def diagSet (N : ℕ) (γ : (Fin N → ℝ) → ℝ) (V : Set X) : Set (GammaLp N γ X) :=
+/-- Section 3 Notation(2): $\Delta_\gamma(V, N) = \{(v, \dots, v) : v \in V\}$. -/
+@[expose] def diagSet (N : ℕ) (γ : (Fin N → ℝ) → ℝ) (V : Set X) : Set (GammaLp N γ X) :=
   {x : GammaLp N γ X | ∃ v ∈ V, x = diagElem γ v}
 theorem diagElem_mem_diagSet_iff [NeZero N] {V : Set X} {v : X} :
     diagElem γ v ∈ diagSet N γ V ↔ v ∈ V :=
@@ -444,7 +445,7 @@ theorem norm_diagElem_sub (μ : (Fin N → ℝ) → ℝ) [hμ : IsMonotoneRnNorm
       ‖v - w‖ • (fun _ : Fin N ↦ (1 : ℝ)) by ext _; simp, hμ.isRnNorm.smul, abs_norm, mul_comm]
 
 /-- Coordinate projection $\pi_i : \ell_\gamma^N(X) \to X$ as a continuous linear map. -/
-noncomputable def coordProj [NeZero N] (γ : (Fin N → ℝ) → ℝ) [IsMonotoneRnNorm γ]
+@[expose] noncomputable def coordProj [NeZero N] (γ : (Fin N → ℝ) → ℝ) [IsMonotoneRnNorm γ]
     [NormedAddCommGroup X] [NormedSpace ℝ X] (i : Fin N) : GammaLp N γ X →L[ℝ] X :=
   LinearMap.mkContinuous
     { toFun := fun x ↦ x.toFun i, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
@@ -453,7 +454,7 @@ noncomputable def coordProj [NeZero N] (γ : (Fin N → ℝ) → ℝ) [IsMonoton
         (IsMonotoneRnNorm.exists_coord_bound (γ := γ)).choose_spec.2 (fun j ↦ ‖x.toFun j‖) i)
 
 /-- Coordinate injection $\iota_i : X \to \ell_\gamma^N(X)$ sending $u \mapsto u e_i$. -/
-def singleCoord (γ : (Fin N → ℝ) → ℝ) [h : IsMonotoneRnNorm γ]
+@[expose] def singleCoord (γ : (Fin N → ℝ) → ℝ) [h : IsMonotoneRnNorm γ]
     [NormedAddCommGroup X] [NormedSpace ℝ X] (i : Fin N) : X →L[ℝ] GammaLp N γ X :=
   LinearMap.mkContinuous
     { toFun := fun u ↦ (⟨Pi.single i u⟩ : GammaLp N γ X)
@@ -479,7 +480,7 @@ theorem sum_singleCoord_coordProj [NeZero N] (γ : (Fin N → ℝ) → ℝ) [IsM
 
 /-- Canonical dual pairing $\ell_{\gamma^\circ}^N(X^*) \to (\ell_\gamma^N(X))^*$ sending
 $(f_0, \dots, f_{N-1})$ to $x \mapsto \sum_i f_i(x_i)$. -/
-noncomputable def gammaDualLinear [NeZero N] (γ : (Fin N → ℝ) → ℝ) [IsMonotoneRnNorm γ]
+@[expose] noncomputable def gammaDualLinear [NeZero N] (γ : (Fin N → ℝ) → ℝ) [IsMonotoneRnNorm γ]
     [NormedAddCommGroup X] [NormedSpace ℝ X] :
     GammaLp N (dualRnNorm γ) (StrongDual ℝ X) →ₗ[ℝ] StrongDual ℝ (GammaLp N γ X) where
   toFun f := LinearMap.mkContinuous
@@ -569,7 +570,7 @@ theorem norm_gammaDualLinear [NeZero N] (γ : (Fin N → ℝ) → ℝ) [h : IsMo
 
 /-- Isometric isomorphism $\ell_{\gamma^\circ}^N(X^*) \simeq_{\mathrm{li}} (\ell_\gamma^N(X))^*$
 identifying the dual of $\ell_\gamma^N(X)$ with $\ell_{\gamma^\circ}^N(X^*)$. -/
-noncomputable def gammaDualPair [NeZero N] (γ : (Fin N → ℝ) → ℝ) [IsMonotoneRnNorm γ]
+@[expose] noncomputable def gammaDualPair [NeZero N] (γ : (Fin N → ℝ) → ℝ) [IsMonotoneRnNorm γ]
     [NormedAddCommGroup X] [NormedSpace ℝ X] :
     GammaLp N (dualRnNorm γ) (StrongDual ℝ X) ≃ₗᵢ[ℝ] StrongDual ℝ (GammaLp N γ X) :=
   LinearIsometryEquiv.ofSurjective { gammaDualLinear γ with norm_map' := norm_gammaDualLinear γ }
@@ -584,19 +585,17 @@ theorem gammaDualPair_apply [NeZero N] (γ : (Fin N → ℝ) → ℝ) [IsMonoton
   change gammaDualLinear γ f x = ∑ i : Fin N, f.toFun i (x.toFun i); rfl
 end GammaLp
 end GammaLpSpace
-
-/-! ### Theorem 3.3 (`\label{T2}`): $\tau$-$\mathscr{G}$-SACP and $\Delta_\gamma(V, N)$ -/
-
-section Theorem3_3
-
+/-! ### Theorem 3.1: $\tau$-$\mathscr{G}$-SACP and $\Delta_\gamma(V, N)$ -/
+section Theorem3_1
 /-- Evaluation of a norm $\gamma : \mathbb{R}^N \to \mathbb{R}$ on a tuple
 $s : \mathrm{Fin}\,N \to F$ as a function on $\ell_\infty^+(F)$. -/
-def gammaFn {α : Type*} {F : Set α} {N : ℕ} (γ : (Fin N → ℝ) → ℝ) (s : Fin N → F)
+@[expose] def gammaFn {α : Type*} {F : Set α} {N : ℕ} (γ : (Fin N → ℝ) → ℝ) (s : Fin N → F)
     (φ : BoundedNonnegFn F) : ℝ := γ (fun i : Fin N ↦ φ (s i))
 
 /-- The function family $\mathscr{G}(F)$ induced by a class $\mathscr{G}$ of monotone norms on
 $\mathbb{R}^N$ ($N \ge 1$) over nonempty finite sets $F$. -/
-def gammaFamily {X : Type*} (𝒢 : ∀ N : ℕ, ((Fin N → ℝ) → ℝ) → Prop) : FunctionFamily X :=
+@[expose] def gammaFamily {X : Type*} (𝒢 : ∀ N : ℕ, ((Fin N → ℝ) → ℝ) → Prop) :
+    FunctionFamily X :=
   fun F ↦ {f : BoundedNonnegFn F → ℝ |
     ∃ (N : ℕ) (γ : (Fin N → ℝ) → ℝ) (s : Fin N → F),
       0 < N ∧ Function.Surjective s ∧ 𝒢 N γ ∧ f = gammaFn γ s}
@@ -650,7 +649,7 @@ theorem mem_restrictedCent_gammaFn_iff {F : Set X} (hF : IsBounded F) {N : ℕ} 
   rw [mem_restrictedCent_iff, NormedSpace.mem_metricProjSet_iff, genRadius_gammaFn_eq_norm,
     restrictedRad_gammaFn_eq_infDist, dist_eq_norm, norm_sub_rev, GammaLp.diagElem_mem_diagSet_iff]
 
-/-- **Theorem 3.3 (`\label{T2}`)**: Let $V$ be a $\tau$-closed subset of $X$ and
+/-- **Theorem 3.1**: Let $V$ be a $\tau$-closed subset of $X$ and
 $\mathscr{G} \subseteq \mathscr{F}_{mn}$. Then $(X, V, \mathcal{F}(X))$ has
 $\tau$-$\mathscr{G}$-SACP if and only if $\Delta_\gamma(V, N)$ is approximatively $\tau$-compact
 in $\ell_\gamma^N(X)$ for every $N \ge 1$ and $\gamma \in \mathscr{G}(N)$; moreover, for
@@ -733,11 +732,11 @@ theorem hasTauFSACP_gammaFamily_iff (mode : TopologyMode) {V : Set X}
       intro w hw; exact congr_fun (congrArg GammaLp.toFun
         (hz_uniq _ ((mem_restrictedCent_gammaFn_iff hF_bdd e V w).mp hw))) 0
 
-end Theorem3_3
+end Theorem3_1
 
-/-! ### Theorem 3.4 (`\label{T3}`): Fréchet smoothness of $\ell_\gamma^N(X)$ -/
+/-! ### Theorem 3.2: Fréchet smoothness of $\ell_\gamma^N(X)$ -/
 
-section Theorem3_4
+section Theorem3_2
 
 private lemma tendsto_of_subseq_conv {α : Type*} [PseudoMetricSpace α] {u : ℕ → α} {b : α}
     (h : ∀ φ : ℕ → ℕ, StrictMono φ → ∃ ψ : ℕ → ℕ, StrictMono ψ ∧ Tendsto (u ∘ φ ∘ ψ) atTop (𝓝 b)) :
@@ -839,7 +838,7 @@ theorem isFrechetSmooth_of_smulian {E : Type*} [NormedAddCommGroup E] [NormedSpa
     rw [hx, map_sub, hfx]; linarith
   rw [habs_inner] at hge_m; nlinarith [hN₁ N₁ le_rfl]
 
-/-- **Theorem 3.4 (`\label{T3}`)**: If $X$ is Fréchet smooth, then for every $N \in \mathbb{N}$ and
+/-- **Theorem 3.2**: If $X$ is Fréchet smooth, then for every $N \in \mathbb{N}$ and
 every monotone smooth norm $\gamma : \mathbb{R}^N \to \mathbb{R}_{\ge 0}$, $\ell_\gamma^N(X)$ is
 Fréchet smooth. -/
 theorem isFrechetSmooth_gammaLp {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
@@ -982,11 +981,11 @@ theorem isFrechetSmooth_gammaLp {X : Type*} [NormedAddCommGroup X] [NormedSpace 
     rwa [show (⇑(GammaLp.gammaDualPair (X := X) γ) ∘ gn) = fn from
       funext fun n ↦ (GammaLp.gammaDualPair (X := X) γ).apply_symm_apply (fn n),
       (GammaLp.gammaDualPair (X := X) γ).apply_symm_apply Φ] at hfn_lim
-end Theorem3_4
+end Theorem3_2
 
-/-! ### Theorem 3.5: Fréchet smoothness and $\tau$-$\mathscr{F}$-SACP in dual spaces -/
+/-! ### Theorem 3.3: Fréchet smoothness and $\tau$-$\mathscr{F}$-SACP in dual spaces -/
 
-section Theorem3_5
+section Theorem3_3
 
 private lemma dualRnNorm_zero_dim (γ : (Fin 0 → ℝ) → ℝ) (hγ : IsRnNorm γ) :
     IsRnNorm (dualRnNorm γ) ∧ IsMonotoneNorm (dualRnNorm γ) := by
@@ -997,7 +996,6 @@ private lemma dualRnNorm_zero_dim (γ : (Fin 0 → ℝ) → ℝ) (hγ : IsRnNorm
     rw [dualRnNorm, hset, csSup_singleton]
   exact ⟨⟨fun u ↦ by simp [hval, Subsingleton.elim u 0], fun _ _ ↦ by simp [hval],
     fun _ _ ↦ by simp [hval]⟩, fun _ _ _ ↦ by simp [hval]⟩
-
 private lemma completeSpace_gammaLp {N : ℕ} [NeZero N] (γ : (Fin N → ℝ) → ℝ)
     [IsMonotoneRnNorm γ] (X : Type*) [NormedAddCommGroup X] [CompleteSpace X] :
     CompleteSpace (GammaLp N γ X) := by
@@ -1008,9 +1006,8 @@ private lemma completeSpace_gammaLp {N : ℕ} [NeZero N] (γ : (Fin N → ℝ) �
     obtain ⟨M, hM⟩ := hu (ε / C) (div_pos hε hC0); refine ⟨M, fun m hm n hn ↦ ?_⟩
     simp only [dist_eq_norm] at hM ⊢; have h1 := hC (fun j ↦ ‖(u m - u n).toFun j‖) i
     rw [abs_norm, ← GammaLp.norm_def (x := u m - u n)] at h1
-    have h2 : C * ‖u m - u n‖ < ε := by
-      have hmul := mul_lt_mul_of_pos_left (hM m hm n hn) hC0
-      rwa [mul_div_cancel₀ _ hC0.ne'] at hmul
+    have h2 : C * ‖u m - u n‖ < ε :=
+      (mul_lt_mul_of_pos_left (hM m hm n hn) hC0).trans_eq (mul_div_cancel₀ _ hC0.ne')
     exact h1.trans_lt h2
   choose x hx using fun i ↦ cauchySeq_tendsto_of_complete (hu_coord i); refine ⟨⟨x⟩, ?_⟩
   rw [tendsto_iff_norm_sub_tendsto_zero]; simp only [GammaLp.norm_def, GammaLp.sub_toFun]
@@ -1020,13 +1017,11 @@ private lemma completeSpace_gammaLp {N : ℕ} [NeZero N] (γ : (Fin N → ℝ) �
   have hcomp_lim : Tendsto (fun n ↦ γ (fun i : Fin N ↦ ‖(u n).toFun i - x i‖)) atTop (𝓝 (γ 0)) :=
     ((IsMonotoneRnNorm.isRnNorm (γ := γ)).continuous.tendsto 0).comp hvec
   rwa [(IsMonotoneRnNorm.isRnNorm (γ := γ)).zero] at hcomp_lim
-
 private lemma exists_mem_dist_lt_of_infDist_lt {α : Type*} [PseudoMetricSpace α]
     {s : Set α} (hs : s.Nonempty) {x : α} {r : ℝ} (hr : infDist x s < r) :
     ∃ y ∈ s, dist x y < r := by
   have : Nonempty s := hs.to_subtype; rw [Metric.infDist_eq_iInf] at hr
   obtain ⟨⟨y, hy⟩, hlt⟩ := exists_lt_of_ciInf_lt hr; exact ⟨y, hy, hlt⟩
-
 private lemma infDist_image_eq {α β : Type*} [PseudoMetricSpace α] [PseudoMetricSpace β]
     {s : Set α} (hs : s.Nonempty) (f : α → β) (x : α) (y : β)
     (hdist : ∀ a ∈ s, dist y (f a) = dist x a) : infDist y (f '' s) = infDist x s := by
@@ -1039,7 +1034,6 @@ private lemma infDist_image_eq {α β : Type*} [PseudoMetricSpace α] [PseudoMet
   refine le_antisymm ?_ ?_
   · refine le_ciInf fun ⟨a, ha⟩ ↦ (ciInf_le hb1 ⟨f a, ⟨a, ha, rfl⟩⟩).trans_eq (hdist a ha)
   · refine le_ciInf fun ⟨_, ⟨a, ha, rfl⟩⟩ ↦ (ciInf_le hb2 ⟨a, ha⟩).trans_eq (hdist a ha).symm
-
 private lemma isClosed_wstar_of_homeomorph {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     {V : Set (StrongDual ℝ X)} (hV : IsClosed (StrongDual.toWeakDual '' V))
     (φ : StrongDual ℝ X → StrongDual ℝ X) (T : WeakDual ℝ X ≃ₜ WeakDual ℝ X)
@@ -1050,7 +1044,6 @@ private lemma isClosed_wstar_of_homeomorph {X : Type*} [NormedAddCommGroup X] [N
     · rintro ⟨_, ⟨f, hfV, rfl⟩, rfl⟩; exact ⟨StrongDual.toWeakDual f, ⟨f, hfV, rfl⟩, (hcomm f).symm⟩
     · rintro ⟨_, ⟨f, hfV, rfl⟩, rfl⟩; exact ⟨φ f, ⟨f, hfV, rfl⟩, hcomm f⟩
   rw [himg]; exact T.isClosed_image.mpr hV
-
 private lemma isClosed_of_toWeakDual_image {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     {V : Set (StrongDual ℝ X)} (hV : IsClosed (StrongDual.toWeakDual '' V)) : IsClosed V :=
   (show V = StrongDual.toWeakDual ⁻¹' (StrongDual.toWeakDual '' V) by ext f; simp) ▸
@@ -1325,7 +1318,8 @@ private lemma diagSet_approxTauCompact_and_chebyshev {X : Type*} [NormedAddCommG
       dsimp only; rw [NormedSpace.mem_metricProjSet_iff]
       simpa only [D, ← hinf_eq z, eDual.isometry.dist_eq] using ⟨⟨p, hp.1, rfl⟩, hp.2⟩
 
-private lemma isApproxTauCompact_and_isChebyshev_of_hasTauFSACP_dual {X : Type*}
+/-- Unconditional `(b) → (c)` of **Theorem 3.3** for any nonempty `V ⊆ X^*`. -/
+theorem isApproxTauCompact_and_isChebyshev_of_hasTauFSACP_dual {X : Type*}
     [NormedAddCommGroup X] [NormedSpace ℝ X] {V : Set (StrongDual ℝ X)} (hVne : V.Nonempty)
     (hsacp : HasTauFSACP .norm V (NonemptyFiniteSets (StrongDual ℝ X))
       (gammaFamily fun _ μ ↦ ∃ γ, IsMonotoneSmoothRnNorm γ ∧ μ = dualRnNorm γ))
@@ -1381,7 +1375,8 @@ private lemma isApproxTauCompact_and_isChebyshev_of_hasTauFSACP_dual {X : Type*}
     · dsimp only; rw [NormedSpace.mem_metricProjSet_iff, ← hgen, ← hrad]; exact hv₀
     · dsimp only; rw [mem_restrictedCent_iff, hgen, hrad]; exact hv
 
-private lemma isFrechetSmooth_of_wstar_chebyshev {X : Type*} [NormedAddCommGroup X]
+/-- Unconditional `(c) → (a)` of **Theorem 3.3** (without reflexivity). -/
+theorem isFrechetSmooth_of_wstar_chebyshev {X : Type*} [NormedAddCommGroup X]
     [NormedSpace ℝ X] (h3 : ∀ V : Set (StrongDual ℝ X),
       IsClosed (StrongDual.toWeakDual '' V) → Convex ℝ V → V.Nonempty →
         IsApproxTauCompact .norm V ∧ NormedSpace.IsChebyshev V) : IsFrechetSmooth X := by
@@ -1444,16 +1439,23 @@ private lemma isFrechetSmooth_of_wstar_chebyshev {X : Type*} [NormedAddCommGroup
     rwa [heq, one_smul] at hprod
   exact (tendsto_add_atTop_iff_nat N).mp hshift
 
-/-- **Theorem 3.5**: For a reflexive real Banach space $X$, the following are equivalent:
-(a) $X$ is Fréchet smooth;
-(b) for every nonempty weak-$*$ closed convex subset $V \subseteq X^*$,
-    $(X^*, V, \mathcal{F}(X^*))$ has $\tau$-$\mathscr{G}$-SACP for the family $\mathscr{G}$ of
-    dual norms $\gamma^\circ$ of monotone smooth norms $\gamma$ on $\mathbb{R}^N$, and
-    $\mathrm{Cent}_V^{\gamma^\circ}(F)$ is a singleton for every $F \in \mathcal{F}(X^*)$ with
-    $\mathrm{card}(F) = N$ and every monotone smooth norm
-    $\gamma : \mathbb{R}^N \to \mathbb{R}_{\ge 0}$;
-(c) every nonempty weak-$*$ closed convex subset of $X^*$ is approximatively norm-compact and
-    Chebyshev in $X^*$. -/
+/-- Unconditional `(b) → (a)` of **Theorem 3.3** (without reflexivity). -/
+theorem isFrechetSmooth_of_hasTauFSACP_dual {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    (h2 : ∀ V : Set (StrongDual ℝ X), IsClosed (StrongDual.toWeakDual '' V) → Convex ℝ V →
+      V.Nonempty → HasTauFSACP .norm V (NonemptyFiniteSets (StrongDual ℝ X))
+        (gammaFamily fun _ μ ↦ ∃ γ, IsMonotoneSmoothRnNorm γ ∧ μ = dualRnNorm γ) ∧
+      ∀ (F : Set (StrongDual ℝ X)) (hF : IsBounded F) (N : ℕ) (γ : (Fin N → ℝ) → ℝ)
+        (e : Fin N ≃ F), 0 < N → IsMonotoneSmoothRnNorm γ →
+          ∃! v : StrongDual ℝ X, v ∈ restrictedCent V (gammaFn (dualRnNorm γ) e) hF) :
+    IsFrechetSmooth X :=
+  isFrechetSmooth_of_wstar_chebyshev fun V hVw hVc hVne ↦
+    let ⟨hsacp, hcent⟩ := h2 V hVw hVc hVne
+    isApproxTauCompact_and_isChebyshev_of_hasTauFSACP_dual hVne hsacp hcent
+
+/-- **Theorem 3.3**: For a reflexive real Banach space $X$, Fréchet smoothness of $X$,
+norm-$\mathscr{G}$-SACP with singleton $\gamma^\circ$-centers on weak-$*$ closed convex
+$V \subseteq X^*$ ($\gamma \in \mathscr{F}_{msn}$), and approximative norm-compactness plus
+the Chebyshev property for nonempty weak-$*$ closed convex $V \subseteq X^*$ are equivalent. -/
 theorem isFrechetSmooth_tfae (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X]
     [CompleteSpace X] (hrefl : Function.Surjective (NormedSpace.inclusionInDoubleDual ℝ X)) :
     List.TFAE
@@ -1490,5 +1492,5 @@ theorem isFrechetSmooth_tfae (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ
   tfae_have 2 → 3 := fun h2 V hVw hVc hVne ↦ let ⟨hsacp, hcent⟩ := h2 V hVw hVc hVne
     isApproxTauCompact_and_isChebyshev_of_hasTauFSACP_dual hVne hsacp hcent
   tfae_have 3 → 1 := isFrechetSmooth_of_wstar_chebyshev; tfae_finish
-end Theorem3_5
+end Theorem3_3
 end Papers.arxiv_2501_03347

@@ -23,26 +23,26 @@ electronic Schrödinger equation and regularity theorems (`CoulombOp.lean`, `Reg
 
 ## Main declarations
 
-* `Papers.«arxiv-2502.17950».isWeakElectronicEigenfunction_hydrogenGroundState`: the hydrogen $1s$
+* `Papers.arxiv_2502_17950.isWeakElectronicEigenfunction_hydrogenGroundState`: the hydrogen $1s$
   ground state satisfies the weak electronic Schrödinger equation `(1.1)` with $N = 1$, $K = 1$,
   $a_0 = 0$, $Z_0 = 1$, and $\lambda = -1/2 < 0$.
-* `Papers.«arxiv-2502.17950».isMomentumEigenfunction_hydrogenHatConf1`: the lifted momentum-space
+* `Papers.arxiv_2502_17950.isMomentumEigenfunction_hydrogenHatConf1`: the lifted momentum-space
   wave function `hydrogenHatConf1 ≠ 0` solves the momentum-space equation `(4.2)`, providing a
   genuine nonzero non-vacuity witness for the Main Theorem (`main_theorem_momentum_regularity`,
   `main_theorem_barron_regularity`).
-* `Papers.«arxiv-2502.17950».lemma4_5_counterexample_without_nonneg`: compiling counterexample
-  showing that Lemma 4.6 (`\label{lm4.6}`, `\label{eq4.11}`, `paper.tex:939–951`) is false without
+* `Papers.arxiv_2502_17950.lemma4_5_counterexample_without_nonneg`: compiling counterexample
+  showing that Lemma 4.6 (eq. `(4.11)`, `paper.tex:964–987`) is false without
   the nonnegativity hypothesis $0 \le \vartheta$ for every constant $C \in \mathbb{R}$, using the
   hydrogen ground state (`N = 1`, `K = 1`, `a = 0`, `Z = 1`, `λ = -1/2`, `Ω = 1`, `ϑ = -1`).
 
 ## Source correspondence
 
 * `paper.tex`:
-  * Section 1 (`\label{eq1.5}`–`\label{eq1.6}`) and Section 4 (`paper.tex:1035–1037`):
+  * Section 1 (eqs. `(1.5)`–`(1.6)`) and Section 4 (`paper.tex:1055–1058`):
     `isWeakElectronicEigenfunction_hydrogenGroundState`,
     `isMomentumEigenfunction_hydrogenHatConf1`,
     `main_theorem_barron_regularity_hydrogen_witness`.
-  * Section 4 (Lemma 4.6, `\label{lm4.6}`, `\label{eq4.11}`, `paper.tex:939–951`):
+  * Section 4 (Lemma 4.6, eq. `(4.11)`, `paper.tex:964–987`):
     `lemma4_5_counterexample_without_nonneg` (see also `README.md#formalization-notes`).
 -/
 

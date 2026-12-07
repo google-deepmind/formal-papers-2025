@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nobutaka Nakazono, "Solutions to an
    autonomous discrete KdV equation via Painlevé-type ordinary difference equations",
-   arXiv:2503.06013 (v1), https://arxiv.org/abs/2503.06013v1. Original paper copyright (c) 2026
+   arXiv:2503.06013 (v4), https://arxiv.org/abs/2503.06013v4. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ This module formalizes the autonomous discrete Korteweg--de Vries (dKdV) equatio
 $\varepsilon$, its reductions from the Kajiwara--Ohta non-autonomous dKdV equation and to
 Hirota's dKdV equation, its non-autonomous $\tau$-function bilinearization (Remark 1.1), and the
 $A_6^{(1)}$- and $A_5^{(1)}$-surface type discrete Painlevé transcendent systems from Sections 1
-and 2.1 of Nobutaka Nakazono's paper (`arXiv:2503.06013v1`). All results are proved
+and 2.1 of Nobutaka Nakazono's paper (`arXiv:2503.06013v4`). All results are proved
 unconditionally under standard Lean axioms.
 
 ## Main declarations

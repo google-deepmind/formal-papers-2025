@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Loncaric, Niels Jeppesen, Ben
-   Zinberg, "Pcodec: Better Compression for Numerical Sequences", arXiv:2502.06112 (v1),
-   https://arxiv.org/abs/2502.06112v1. Original paper copyright (c) 2025 the author(s), licensed
+   Zinberg, "Pcodec: Better Compression for Numerical Sequences", arXiv:2502.06112 (v2),
+   https://arxiv.org/abs/2502.06112v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -52,7 +52,7 @@ bin optimization over contiguous histogram partitions.
 ## Source correspondence
 
 Formalizes Sections 2.2, 2.3, and 2.3.1 of Martin Loncaric, Niels Jeppesen, and Ben Zinberg,
-*Pcodec: Better Compression for Numerical Sequences* (`arXiv:2502.06112v1`), under standard
+*Pcodec: Better Compression for Numerical Sequences* (`arXiv:2502.06112v2`), under standard
 Lean axioms.
 
 ## Formalization Notes
@@ -62,7 +62,7 @@ None.
 
 namespace Papers.arxiv_2502_06112
 
-@[expose] public section
+public section
 
 /-! ### Section 2.2: Delta Encodings -/
 
@@ -123,23 +123,23 @@ def consecutiveUnstep (head : ℤ) (diffs : List ℤ) : List ℤ :=
   List.scanl (· + ·) head diffs
 
 @[simp]
-theorem consecutiveStep_nil : consecutiveStep [] = none := rfl
+theorem consecutiveStep_nil : consecutiveStep List.nil = none := by rfl
 
 @[simp]
 theorem consecutiveStep_cons (x : ℤ) (rest : List ℤ) :
     consecutiveStep (x :: rest) =
-      some (x, List.zipWith (fun a b ↦ b - a) (x :: rest) rest) := rfl
+      some (x, List.zipWith (fun a b ↦ b - a) (x :: rest) rest) := by rfl
 
 @[simp]
 theorem consecutiveUnstep_def (head : ℤ) (diffs : List ℤ) :
-    consecutiveUnstep head diffs = List.scanl (· + ·) head diffs := rfl
+    consecutiveUnstep head diffs = List.scanl (· + ·) head diffs := by rfl
 
 /-- Prefix sums invert a single consecutive difference step on `ℤ`. -/
 theorem consecutiveUnstep_step {xs : List ℤ} {head : ℤ} {diffs : List ℤ}
     (h : consecutiveStep xs = some (head, diffs)) :
     consecutiveUnstep head diffs = xs := by
   cases xs with
-  | nil => simp at h
+  | nil => simp [consecutiveStep] at h
   | cons x rest => exact genericUnstep_step (xs := x :: rest) h
 
 /-- Taking consecutive differences of prefix sums recovers `(head, diffs)`. -/
@@ -168,11 +168,11 @@ def consecutiveDeltaDecode : ℕ → List ℤ → List ℤ → List ℤ
 
 @[simp]
 theorem consecutiveDeltaEncode_zero (xs : List ℤ) :
-    consecutiveDeltaEncode 0 xs = ([], xs) := rfl
+    consecutiveDeltaEncode 0 xs = ([], xs) := by rfl
 
 @[simp]
 theorem consecutiveDeltaDecode_zero (init deltas : List ℤ) :
-    consecutiveDeltaDecode 0 init deltas = deltas := rfl
+    consecutiveDeltaDecode 0 init deltas = deltas := by rfl
 
 /-- Exact roundtrip for order-`o` consecutive delta encoding and decoding over `ℤ` for all
 `o : ℕ` and all sequences `xs : List ℤ`. -/
@@ -219,16 +219,16 @@ def consecutiveBitVecUnstep {w : ℕ} (head : BitVec w) (diffs : List (BitVec w)
 
 @[simp]
 theorem consecutiveBitVecStep_nil {w : ℕ} :
-    consecutiveBitVecStep (w := w) [] = none := rfl
+    consecutiveBitVecStep (w := w) List.nil = none := by rfl
 
 @[simp]
 theorem consecutiveBitVecStep_cons {w : ℕ} (x : BitVec w) (rest : List (BitVec w)) :
     consecutiveBitVecStep (x :: rest) =
-      some (x, List.zipWith (fun a b ↦ b - a) (x :: rest) rest) := rfl
+      some (x, List.zipWith (fun a b ↦ b - a) (x :: rest) rest) := by rfl
 
 @[simp]
 theorem consecutiveBitVecUnstep_def {w : ℕ} (head : BitVec w) (diffs : List (BitVec w)) :
-    consecutiveBitVecUnstep head diffs = List.scanl (· + ·) head diffs := rfl
+    consecutiveBitVecUnstep head diffs = List.scanl (· + ·) head diffs := by rfl
 
 /-- Prefix sums invert a single consecutive difference step on `BitVec w`. -/
 theorem consecutiveBitVecUnstep_step {w : ℕ} {xs : List (BitVec w)}
@@ -236,7 +236,7 @@ theorem consecutiveBitVecUnstep_step {w : ℕ} {xs : List (BitVec w)}
     (h : consecutiveBitVecStep xs = some (head, diffs)) :
     consecutiveBitVecUnstep head diffs = xs := by
   cases xs with
-  | nil => simp at h
+  | nil => simp [consecutiveBitVecStep] at h
   | cons x rest => exact genericUnstep_step (xs := x :: rest) h
 
 /-- Taking consecutive differences of prefix sums on `BitVec w` recovers `(head, diffs)`. -/
@@ -267,11 +267,11 @@ def consecutiveBitVecDecode {w : ℕ} :
 
 @[simp]
 theorem consecutiveBitVecEncode_zero {w : ℕ} (xs : List (BitVec w)) :
-    consecutiveBitVecEncode 0 xs = ([], xs) := rfl
+    consecutiveBitVecEncode 0 xs = ([], xs) := by rfl
 
 @[simp]
 theorem consecutiveBitVecDecode_zero {w : ℕ} (init deltas : List (BitVec w)) :
-    consecutiveBitVecDecode 0 init deltas = deltas := rfl
+    consecutiveBitVecDecode 0 init deltas = deltas := by rfl
 
 /-- Exact roundtrip for `BitVec w` consecutive delta encoding and decoding for all `o : ℕ`. -/
 theorem consecutiveBitVecDecode_encode {w : ℕ} :
@@ -362,7 +362,7 @@ def lookbackEncode {n : ℕ} (xs : Fin n → ℤ) (l : Fin n → ℕ) : Fin n �
 theorem lookbackEncode_apply {n : ℕ} (xs : Fin n → ℤ) (l : Fin n → ℕ) (i : Fin n) :
     lookbackEncode xs l i =
       if i.1 = 0 then xs i
-      else xs i - xs ⟨i.1 - l i, Nat.lt_of_le_of_lt (Nat.sub_le _ _) i.2⟩ := rfl
+      else xs i - xs ⟨i.1 - l i, Nat.lt_of_le_of_lt (Nat.sub_le _ _) i.2⟩ := by rfl
 
 /-- Lookback delta decoding on `ℤ` by strong recursion on the index `i.1`. -/
 def lookbackDecode {n : ℕ} (ys : Fin n → ℤ) (l : Fin n → ℕ) : Fin n → ℤ
@@ -418,7 +418,7 @@ theorem lookbackBitVecEncode_apply {w n : ℕ} (xs : Fin n → BitVec w) (l : Fi
     (i : Fin n) :
     lookbackBitVecEncode xs l i =
       if i.1 = 0 then xs i
-      else xs i - xs ⟨i.1 - l i, Nat.lt_of_le_of_lt (Nat.sub_le _ _) i.2⟩ := rfl
+      else xs i - xs ⟨i.1 - l i, Nat.lt_of_le_of_lt (Nat.sub_le _ _) i.2⟩ := by rfl
 
 /-- Lookback delta decoding on `w`-bit modular words `BitVec w`. -/
 def lookbackBitVecDecode {w n : ℕ} (ys : Fin n → BitVec w) (l : Fin n → ℕ) :
@@ -639,7 +639,7 @@ def offsetBits (a b : ℕ) : ℕ :=
   Nat.clog 2 (b - a + 1)
 
 @[simp]
-theorem offsetBits_def (a b : ℕ) : offsetBits a b = Nat.clog 2 (b - a + 1) := rfl
+theorem offsetBits_def (a b : ℕ) : offsetBits a b = Nat.clog 2 (b - a + 1) := by rfl
 
 /-- Bit cost `M + count * (log₂(n / count) + offsetBits a b)` of an optimized bin `[a, b]`
 with `count` latents out of `n` total latents and bin metadata overhead `M` (Section 2.3.1). -/
@@ -660,20 +660,20 @@ def mergeRangeBin {k : ℕ} (bins : Fin k → HistogramBin)
 theorem mergeRangeBin_lower {k : ℕ} (bins : Fin k → HistogramBin)
     (hmono : ∀ i j, i ≤ j → (bins i).lower ≤ (bins j).upper)
     (i j : Fin k) (hij : i ≤ j) :
-    (mergeRangeBin bins hmono i j hij).lower = (bins i).lower := rfl
+    (mergeRangeBin bins hmono i j hij).lower = (bins i).lower := by rfl
 
 @[simp]
 theorem mergeRangeBin_upper {k : ℕ} (bins : Fin k → HistogramBin)
     (hmono : ∀ i j, i ≤ j → (bins i).lower ≤ (bins j).upper)
     (i j : Fin k) (hij : i ≤ j) :
-    (mergeRangeBin bins hmono i j hij).upper = (bins j).upper := rfl
+    (mergeRangeBin bins hmono i j hij).upper = (bins j).upper := by rfl
 
 @[simp]
 theorem mergeRangeBin_count {k : ℕ} (bins : Fin k → HistogramBin)
     (hmono : ∀ i j, i ≤ j → (bins i).lower ≤ (bins j).upper)
     (i j : Fin k) (hij : i ≤ j) :
     (mergeRangeBin bins hmono i j hij).count =
-      ∑ l ∈ Finset.Icc i j, (bins l).count := rfl
+      ∑ l ∈ Finset.Icc i j, (bins l).count := by rfl
 
 /-- Range cost `cost i j` for merging unoptimized bins `i` through `j` (`0 ≤ i ≤ j < k`). -/
 noncomputable def binMergeRangeCost {k : ℕ} (M : ℝ) (n : ℕ) (bins : Fin k → HistogramBin)
@@ -713,15 +713,16 @@ def partitionCost (cost : ℕ → ℕ → ℝ) : List ℕ → ℝ
   | a :: b :: rest => cost a (b - 1) + partitionCost cost (b :: rest)
 
 @[simp]
-theorem partitionCost_nil (cost : ℕ → ℕ → ℝ) : partitionCost cost [] = 0 := rfl
+theorem partitionCost_nil (cost : ℕ → ℕ → ℝ) : partitionCost cost [] = 0 := by rfl
 
 @[simp]
 theorem partitionCost_singleton (cost : ℕ → ℕ → ℝ) (a : ℕ) :
-    partitionCost cost [a] = 0 := rfl
+    partitionCost cost [a] = 0 := by rfl
 
 @[simp]
 theorem partitionCost_cons_cons (cost : ℕ → ℕ → ℝ) (a b : ℕ) (rest : List ℕ) :
-    partitionCost cost (a :: b :: rest) = cost a (b - 1) + partitionCost cost (b :: rest) := rfl
+    partitionCost cost (a :: b :: rest) = cost a (b - 1) + partitionCost cost (b :: rest) := by
+  rfl
 
 private lemma partitionCost_append_singleton (cost : ℕ → ℕ → ℝ) :
     ∀ (ps : List ℕ) {i : ℕ} (m : ℕ),

@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Frank E. Curtis, Shima Dezfulian, Andreas
    Waechter, "An interior-point algorithm for continuous nonlinearly constrained optimization
-   with noisy function and derivative evaluations", arXiv:2502.11302,
+   with noisy function and derivative evaluations", arXiv:2502.11302 (v1),
    https://arxiv.org/abs/2502.11302, DOI: https://doi.org/10.1007/s10107-026-02433-2. Original
-   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,14 +17,14 @@ public import Papers.arxiv_2502_11302.MainConvergence
 /-!
 # Asymptotic KKT Residual Link and Post-Theorem Consequences (`arXiv:2502.11302v1`)
 
-Formalizes the asymptotic KKT residual relation `\eqref{eq.aim}` (`body.tex:254-258`) and the
-three post-`Theorem \ref{thm.main1}` stationarity observations (`body.tex:1034-1044`):
+Formalizes the asymptotic KKT residual relation `(22)` (`body.tex:254-258`) and the
+three post-`Theorem 1` stationarity observations (`body.tex:1034-1044`):
 iteration-independent square-root bounds when `Δm̄_k(d̄_k, τ̄_k) ≤ max(ρ_{k,1}, ρ_{k,2})`,
 uniform norm boundedness of `{d_k}`, and uniform reciprocal step-size control on `(α_k^{max})⁻¹`.
 
 ## Main declarations
 
-- Asymptotic KKT residual link (`\eqref{eq.aim}`): `tendsto_jt_con_zero_of_delta_m`,
+- Asymptotic KKT residual link (`(22)`): `tendsto_jt_con_zero_of_delta_m`,
   `kkt_residual_sq_le_delta_m`, `tendsto_kkt_residual_zero_of_delta_m`.
 - Post-theorem consequences (`body.tex:1034-1044`): `sqrt_le_of_le_add_mul_sqrt`,
   `delta_m_sqrt_le_of_le_max_rhoOne_rhoTwo`, `exists_dSeq_norm_le`,
@@ -33,7 +33,7 @@ uniform norm boundedness of `{d_k}`, and uniform reciprocal step-size control on
 ## Source correspondence
 
 * `body.tex` (`arXiv:2502.11302v1`), `body.tex:254-258`
-  (`\eqref{eq.aim}`) and `body.tex:1034-1044` (post-`thm.main1` consequences).
+  (`(22)`) and `body.tex:1034-1044` (post-`Theorem 1` consequences).
 
 ## Formalization notes
 
@@ -42,7 +42,7 @@ uniform norm boundedness of `{d_k}`, and uniform reciprocal step-size control on
   branch when `‖d_k^s‖` is small.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set
 open scoped BigOperators InnerProductSpace Matrix.Norms.L2Operator MatrixOrder Topology
@@ -51,7 +51,7 @@ namespace Papers.arxiv_2502_11302
 
 noncomputable section
 
-/-! ### 1. Asymptotic Stationarity Link (`\eqref{eq.aim}`) -/
+/-! ### 1. Asymptotic Stationarity Link (`(22)`) -/
 
 section AimConsequences
 

@@ -1,5 +1,7 @@
 # Formalization of arXiv:2510.03580 — *Pinnacles for Complex Reflection Groups*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Statement discrepancies and formalization notes observed in `Arxiv.tex`
@@ -160,7 +162,7 @@ The following standing-assumption and proof-level notes do not affect the truth 
 - **Title**: *Pinnacles for complex reflection groups*
 - **Author(s)**: Aaron Burnham-Schmidt, Nicolle González
 - **Copyright**: Copyright © 2025–2026 Aaron Burnham-Schmidt, Nicolle González (2025 arXiv preprint; 2026 journal publication, retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.03580 (`arXiv:2510.03580`); DOI: https://doi.org/10.1016/j.disc.2026.115222; Discrete Mathematics
+- **Source**: https://arxiv.org/abs/2510.03580 (`arXiv:2510.03580v1`); DOI: https://doi.org/10.1016/j.disc.2026.115222; Discrete Mathematics
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

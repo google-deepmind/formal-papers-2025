@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sudip Halder, Jaume de Haro, Supriya Pan,
    Tapan Saha, Subenoy Chakraborty, "Matter Creation Cosmologies and Accelerated Expansion",
-   arXiv:2502.03256 (v1), https://arxiv.org/abs/2502.03256v1, DOI:
+   arXiv:2502.03256 (v2), https://arxiv.org/abs/2502.03256v2, DOI:
    https://doi.org/10.1007/s10714-025-03499-7. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import PaperLib.Analysis.ODE.LyapunovComparison
 # Appendix A: Linear Combination Models 8 (`Γ = Γ₀ + Γ₁ H`) and 9 (`Γ = Γ₀ + Γ₃ H⁻¹`)
 Appendix A (`\label{sec-appendix}`, Eqs. (`\ref{DS-8}`)–(`\ref{RG-DS-9}`)) and Table 8
 (`\label{tab:gen-2}`, `F₀`–`F₇`, `G₀`–`G₇`) of Halder, de Haro, Pan, Saha, Chakraborty
-(*Matter Creation Cosmologies and Accelerated Expansion*, `arXiv:2502.03256v1`,
+(*Matter Creation Cosmologies and Accelerated Expansion*, `arXiv:2502.03256v2`,
 `Main_Rev.tex` 1001–1038, 1118–1143). Errata: `F₀`, `F₅`, `F₆`, `G₄`, `G₇`.
 * Model 8: `model8RHS_def`, `model8Reg_def`, `model8Decel_def`, `model8RHS_eq_inv_mul_model8Reg`,
   `model8_autonomous_reduction`, `model8Reg_wellPosed`, `existsUnique_globalForward_model8Reg`,

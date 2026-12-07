@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu-Han Huang, Venugopal V. Veeravalli,
    "Sequential Change Detection for Learning in Piecewise Stationary Bandit Environments",
-   arXiv:2501.10974 (v1), https://arxiv.org/abs/2501.10974v1. Original paper copyright (c) 2025
+   arXiv:2501.10974 (v3), https://arxiv.org/abs/2501.10974v3. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ This module proves the false-alarm, detection-delay, high-probability latency, a
 latency guarantees for the Generalized Likelihood Ratio (GLR) and Generalized Shiryaev–Roberts
 (GSR) change detectors when both pre- and post-change sub-Gaussian distributions are unknown in
 Yu-Han Huang and Venugopal V. Veeravalli, *Sequential Change Detection for Learning in Piecewise
-Stationary Bandit Environments* (`arXiv:2501.10974v1`) under standard Lean axioms, together with
+Stationary Bandit Environments* (`arXiv:2501.10974v3`) under standard Lean axioms, together with
 a genuine-carrier equality-boundary counterexample on `ℕ → ℝ` and infinite- and finite-horizon
 Rademacher/Bernoulli witnesses on `ℕ → Bool`.
 
@@ -54,14 +54,14 @@ Rademacher/Bernoulli witnesses on `ℕ → Bool`.
 
 ## Source correspondence
 
-From `arxiv.tex` (`arXiv:2501.10974v1`): Section 4, Theorem 2 (`\label{thm:pre-post-unknown}`,
+From `arxiv.tex` (`arXiv:2501.10974v3`): Section 4, Theorem 2 (`\label{thm:pre-post-unknown}`,
 `\eqref{eq:m}`–`\eqref{eq:d}`), Corollary 1 (`\label{cor:m.d}`, `\eqref{eq:d_upp_glr}`), and
 Appendix B (`\label{sec:thm2}`, `\eqref{eq:Prop_2_proof}`, `\eqref{eq:glr-ld-1}`,
 `\eqref{eq:implication_delay}`, `\eqref{eq:gsr-fa-1}`, `\eqref{eq:gsr-ld-1}`).
 
 ## Formalization Notes
 
-In `arxiv.tex` (`arXiv:2501.10974v1`), Theorem 2
+In `arxiv.tex` (`arXiv:2501.10974v3`), Theorem 2
 (`\label{thm:pre-post-unknown}`, `\eqref{eq:m}`, line 281) writes
 `m ≥ (8 σ ^ 2 / Δ ^ 2) β(T, δF)`, at whose equality boundary the denominator
 `Δ ^ 2 m - 8 σ ^ 2 β(T, δF)` in `\eqref{eq:d}` (line 285) vanishes, the proof inequality

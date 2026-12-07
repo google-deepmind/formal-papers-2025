@@ -1,5 +1,7 @@
 # Upper and Lower Solution Method for Regular Discrete Second-Order Single-Variable BVPs
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the regular discrete second-order boundary value problem and upper/lower
 solution existence theorem from `arXiv:2506.16526`.
 
@@ -85,7 +87,7 @@ statements in Section 4 require minor repairs to hold under the paper's standing
 - **Author(s)**: Shalmali Bandyopadhyay, Kyle Byassee, and Curt Lynch
 - **Copyright**: Copyright © 2025 Shalmali Bandyopadhyay, Kyle Byassee, and Curt Lynch (retained
   by the authors under the CC BY 4.0 license).
-- **Source**: [arXiv:2506.16526](https://arxiv.org/abs/2506.16526)
+- **Source**: [arXiv:2506.16526v1](https://arxiv.org/abs/2506.16526)
   (`https://arxiv.org/abs/2506.16526`), published in *PUMP J. Undergrad. Res.* **9** (2026),
   198–211, DOI `10.46787/pump.v9i.6129`.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0),

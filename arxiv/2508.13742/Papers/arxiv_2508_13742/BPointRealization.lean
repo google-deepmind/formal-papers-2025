@@ -24,7 +24,7 @@ import PaperLib.Analysis.OperatorDilation.SchurAglerRealization
 
 Re-exports `BPointRealizationBase` and `BPointRealizationWeak`, and formalizes Theorem 4.7 and
 Proposition 4.8 from Section 4 of Agler--Evans--Lykova--Young,
-*Boundary behavior of functions in the Schur-Agler class of the polydisc* (`arXiv:2508.13742v1`),
+*Boundary behavior of functions in the Schur-Agler class of the polydisc* (`arXiv:2508.13742v2`),
 under standard Lean axioms:
 
 * `\label{theorem5.12cara}` (Theorem 4.7): `mem_ker_one_sub_iff_mem_ker_one_sub_adjoint`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Artavazd Maranjyan, El Mehdi Saad, Peter
    Richtárik, Francesco Orabona, "ATA: Adaptive Task Allocation for Efficient Resource
-   Management in Distributed Machine Learning", arXiv:2502.00775 (v1),
+   Management in Distributed Machine Learning", arXiv:2502.00775 (v2),
    https://arxiv.org/abs/2502.00775. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Topology.Order.Lattice
 Formalization of the action space, proxy loss, Recursive Allocation Selection (`RAS`) subroutine,
 optimality, minimal argmax cardinality, balanced allocation lemma, over-allocation threshold `k_i`,
 and Borel measurability from *ATA: Adaptive Task Allocation for Efficient Resource Management in
-Distributed Machine Learning* (`arXiv:2502.00775v1`).
+Distributed Machine Learning* (`arXiv:2502.00775v2`).
 
 ## Main declarations
 

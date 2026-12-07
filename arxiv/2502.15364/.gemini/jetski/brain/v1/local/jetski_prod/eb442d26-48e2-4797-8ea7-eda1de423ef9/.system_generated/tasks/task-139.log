@@ -1,8 +1,0 @@
-✔ [9200/9204] Built Papers.arxiv_2502_15364.MainUnconditional (9.9s)
-✔ [9202/9204] Built Papers.arxiv_2502_15364.MainConditional (15s)
-Build completed successfully (9204 jobs).
-duplicate-declarations: checked 15 local modules and 6299 dependency modules; no duplicate declarations.
-axioms: audited 837 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 0 valid PaperLib megatheorem(s).
-axioms-used: ["propext","Classical.choice","Quot.sound"]
-[«arxiv-2502-15364»/Papers_arxiv_2502_15364:default] Axiom audit: 2453 declarations checked; axioms used: [Quot.sound, Classical.choice, propext]
--- Linting passed for «arxiv-2502-15364»/Papers_arxiv_2502_15364:default.

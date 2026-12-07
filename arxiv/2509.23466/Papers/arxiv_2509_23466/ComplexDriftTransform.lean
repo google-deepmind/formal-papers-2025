@@ -23,11 +23,11 @@ This module formalizes the complex Lie group invariance and the drift-removing c
 variables from Sections 1 and 2 of Nicola Garofalo, *Dispersive equations with invariant measures*
 (`arXiv:2509.23466v1`), under standard Lean axioms:
 
-1. **Complex non-commutative group invariance (`\eqref{complexLie}`, lines 380–386)**:
+1. **Complex non-commutative group invariance (Eq. (1.9), lines 380–386)**:
    left-translation $\tau_{(x, s)}(y, t) = (y + e^{-itB} x, t + s)$ on
    $\mathbb{C}^m \times \mathbb{R}$, its non-commutative group composition law, and commutation
    $(\partial_t - i\mathscr{L})(\tau_{(x, s)} f) = \tau_{(x, s)}[(\partial_t - i\mathscr{L}) f]$.
-2. **Complex time function $U(t)$ and drift-free PDE equivalence (`\eqref{drift0}`–`\eqref{iQ}`,
+2. **Complex time function $U(t)$ and drift-free PDE equivalence (Eqs. (2.1)–(2.7),
    lines 594–652)**:
    $U(t) = \int_0^t e^{-2is} \, ds = \frac{1 - e^{-2it}}{2i} = e^{-it} \sin t$, the complex
    covariance $i Q(t) = (\sin^2 t + i \frac{\sin(2t)}{2}) I_m$, and the chain-rule equivalence
@@ -53,11 +53,10 @@ variables from Sections 1 and 2 of Nicola Garofalo, *Dispersive equations with i
 ## Source correspondence
 
 - `Schrodinger_OU.tex`, Sections 1 and 2, lines 380–386 and
-  594–652 (`\eqref{complexLie}`, `\eqref{drift0}`, `\eqref{cpGsenzadrift00}`, `\eqref{Qt0}`,
-  `\eqref{iQ}`).
+  594–652 (Eq. (1.9), Eqs. (2.1)–(2.3), Eq. (2.7)).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -72,7 +71,7 @@ namespace Papers.arxiv_2509_23466
 /-- Complex-spatial Kolmogorov–Hörmander operator
 $\mathscr{L} f(y) = \mathrm{tr}(Q \nabla^2 f(y)) + \langle B y, \nabla f(y) \rangle$ on
 $\mathbb{C}^m$. -/
-def complexKolmogorovOp {m : ℕ} (Q B : Matrix (Fin m) (Fin m) ℝ)
+@[expose] def complexKolmogorovOp {m : ℕ} (Q B : Matrix (Fin m) (Fin m) ℝ)
     (f : EuclideanSpace ℂ (Fin m) → ℂ) (y : EuclideanSpace ℂ (Fin m)) : ℂ :=
   ∑ i : Fin m, ∑ j : Fin m, (Q i j : ℂ) *
     fderiv ℂ (fderiv ℂ f) y (EuclideanSpace.single j 1) (EuclideanSpace.single i 1) +
@@ -99,7 +98,7 @@ theorem complexKolmogorovOp_apply {m : ℕ} (Q B : Matrix (Fin m) (Fin m) ℝ)
 
 /-- Complex Schrödinger evolution operator $(\partial_t - i \mathscr{L}) f(y, t)$ on
 $\mathbb{C}^m \times \mathbb{R}$. -/
-def complexSchrodingerOp {m : ℕ} (Q B : Matrix (Fin m) (Fin m) ℝ)
+@[expose] def complexSchrodingerOp {m : ℕ} (Q B : Matrix (Fin m) (Fin m) ℝ)
     (f : EuclideanSpace ℂ (Fin m) × ℝ → ℂ) (yt : EuclideanSpace ℂ (Fin m) × ℝ) : ℂ :=
   deriv (fun t ↦ f (yt.1, t)) yt.2 -
     Complex.I * complexKolmogorovOp Q B (fun y ↦ f (y, yt.2)) yt.1
@@ -124,7 +123,7 @@ theorem complexSchrodingerOp_apply {m : ℕ} (Q B : Matrix (Fin m) (Fin m) ℝ)
 /-- Complex non-commutative left-translation
 $\tau_{(x_0, s_0)}(y, t) = (x_0, s_0) \circ (y, t) = (y + e^{-itB} x_0, t + s_0)$ on
 $\mathbb{C}^m \times \mathbb{R}$. -/
-def complexSchrodingerTranslation {m : ℕ} (B : Matrix (Fin m) (Fin m) ℝ)
+@[expose] def complexSchrodingerTranslation {m : ℕ} (B : Matrix (Fin m) (Fin m) ℝ)
     (x₀ : EuclideanSpace ℂ (Fin m)) (s₀ : ℝ)
     (yt : EuclideanSpace ℂ (Fin m) × ℝ) : EuclideanSpace ℂ (Fin m) × ℝ :=
   (yt.1 +
@@ -278,7 +277,7 @@ theorem complexSchrodingerOp_comp_complexSchrodingerTranslation {m : ℕ}
 
 /-- Complex time function $U(t) = e^{-it} \sin t = \frac{1 - e^{-2it}}{2i}$ appearing in the
 complex covariance matrix $Q(t) = U(t) I_m$. -/
-def ouComplexTime (t : ℝ) : ℂ :=
+@[expose] def ouComplexTime (t : ℝ) : ℂ :=
   Complex.exp (-Complex.I * t) * Real.sin t
 
 /-- Definitional equation for `ouComplexTime`. -/
@@ -353,7 +352,7 @@ theorem I_mul_ouComplexTime_eq (t : ℝ) :
   linear_combination -(Complex.sin (t : ℂ) ^ 2) * Complex.I_sq
 
 /-- Canonical real-to-complex coordinate embedding $\mathbb{R}^m \hookrightarrow \mathbb{C}^m$. -/
-def complexifyEuclidean {m : ℕ} (x : EuclideanSpace ℝ (Fin m)) :
+@[expose] def complexifyEuclidean {m : ℕ} (x : EuclideanSpace ℝ (Fin m)) :
     EuclideanSpace ℂ (Fin m) :=
   (WithLp.equiv 2 (Fin m → ℂ)).symm fun j ↦ (x j : ℂ)
 
@@ -378,7 +377,7 @@ def ouComplexOperator {m : ℕ} (g : EuclideanSpace ℂ (Fin m) → ℂ)
 
 /-- Complex-spatial Ornstein–Uhlenbeck Schrödinger operator
 $(\partial_t - i \mathscr{L}_{\mathbb{C}}) f(z, t)$ on $\mathbb{C}^m \times \mathbb{R}$. -/
-def ouComplexSchrodingerOp {m : ℕ} (f : EuclideanSpace ℂ (Fin m) × ℝ → ℂ)
+@[expose] def ouComplexSchrodingerOp {m : ℕ} (f : EuclideanSpace ℂ (Fin m) × ℝ → ℂ)
     (zt : EuclideanSpace ℂ (Fin m) × ℝ) : ℂ :=
   deriv (fun t ↦ f (zt.1, t)) zt.2 - Complex.I * ouComplexOperator (fun z ↦ f (z, zt.2)) zt.1
 
@@ -392,7 +391,7 @@ theorem ouComplexSchrodingerOp_apply {m : ℕ} (f : EuclideanSpace ℂ (Fin m) �
 
 /-- Drift-removing change of variables $v(x, t) = f(e^{it} x, t)$ connecting
 $\partial_t f - i \mathscr{L} f = 0$ with $\partial_t v - i U'(t) \Delta v = 0$. -/
-def ouDriftTransform {m : ℕ} (f : EuclideanSpace ℂ (Fin m) × ℝ → ℂ)
+@[expose] def ouDriftTransform {m : ℕ} (f : EuclideanSpace ℂ (Fin m) × ℝ → ℂ)
     (xt : EuclideanSpace ℝ (Fin m) × ℝ) : ℂ :=
   f (Complex.exp (Complex.I * xt.2) • complexifyEuclidean xt.1, xt.2)
 
@@ -412,7 +411,7 @@ theorem ouDriftTransform_apply {m : ℕ} (f : EuclideanSpace ℂ (Fin m) × ℝ 
 
 /-- Drift-free time-rescaled Schrödinger operator
 $(\partial_t - i U'(t) \Delta_x) v(x, t)$ on $\mathbb{R}^m \times \mathbb{R}$. -/
-def ouDriftFreeSchrodingerOp {m : ℕ} (v : EuclideanSpace ℝ (Fin m) × ℝ → ℂ)
+@[expose] def ouDriftFreeSchrodingerOp {m : ℕ} (v : EuclideanSpace ℝ (Fin m) × ℝ → ℂ)
     (xt : EuclideanSpace ℝ (Fin m) × ℝ) : ℂ :=
   deriv (fun t ↦ v (xt.1, t)) xt.2 -
     Complex.I * deriv ouComplexTime xt.2 * Δ (fun y ↦ v (y, xt.2)) xt.1

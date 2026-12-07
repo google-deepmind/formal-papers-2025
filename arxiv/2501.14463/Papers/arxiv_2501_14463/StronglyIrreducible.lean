@@ -43,7 +43,7 @@ Rivera-Burgos, *"The automorphism group of a strongly irreducible subshift on a 
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2501.14463v1`, lines 348–422).
+* `main.tex` (`arXiv:2501.14463v2`, lines 348–422).
 
 ## Formalization Notes
 

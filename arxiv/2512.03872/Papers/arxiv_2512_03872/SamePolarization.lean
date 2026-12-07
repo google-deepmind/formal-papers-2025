@@ -18,7 +18,7 @@ import Mathlib.Logic.Equiv.Fin.Basic
 /-!
 # Same-Polarization Analysis for Dual-Polarized RIS and FIS
 
-This module formalizes Section III of Nerini and Clerckx (`arXiv:2512.03872v1`), analyzing SISO
+This module formalizes Section III of Nerini and Clerckx (`arXiv:2512.03872v2`), analyzing SISO
 wireless systems aided by a dual-polarized surface of `N = 2 * M` elements when the transmitter
 and receiver have the same polarization (vertical or horizontal, without loss of generality) and
 inverse cross-polar discrimination `χ ≥ 0`. All results are proved under standard Lean axioms.
@@ -46,7 +46,7 @@ inverse cross-polar discrimination `χ ≥ 0`. All results are proved under stan
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2512.03872v1`), Section III (`eq:PR-same-DRIS`,
+- `main.tex` (`arXiv:2512.03872v2`), Section III (`eq:PR-same-DRIS`,
   `eq:E-same-DRIS`, `eq:PR-BDRIS`, `eq:up-same-DFIS2`, `eq:E-same-DFIS`, `eq:f`,
   `eq:up-same-BDFIS2`, `eq:E-same-BDFIS`).
 

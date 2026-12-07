@@ -1,5 +1,7 @@
 # Lean 4 Formalization of `arXiv:2508.08562`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *A note on small probabilities for spherical random fields at a critical regime*
@@ -19,18 +21,6 @@ This package formalizes Marco Carfagnini's preprint *"A note on small probabilit
 During formalization, we found that **Assumption 2.2** (Eq. (2.11), `Final_Paper.tex:216-234`, and the $\alpha = 4$ conjecture Eq. (1.5) at `Final_Paper.tex:97-101`) is **incompatible** with the critical $\ell^{-4}$ angular power spectrum decay (Eq. (2.10)). Moreover, under the sound, non-vacuous hypotheses of an isotropic centered spherical Gaussian random field with critical $\ell^{-4}$ spectrum decay, the true critical small-ball exponent and Chung law of the iterated logarithm (LIL) degenerate to zero at the paper's proposed scales $\psi(r, \varepsilon) = r^2 / (\varepsilon^2 |\ln \varepsilon|^{-1})$ and $\phi(r) = \bigl(\frac{\ln|\ln r|}{r^2 |\ln r|}\bigr)^{1/2}$.
 
 Consequently, we formalize **all** sound definitions, background lemmas, positive results (including Proposition 3.1(i), Proposition 3.3(i), Talagrand's small-ball and diameter bounds, and all Appendix lemmas), a joint non-vacuity witness for critical isotropic spherical Gaussian fields, and **formal standard-Lean-axiom refutations** of Assumption 2.2, Proposition 3.1(ii), Proposition 3.3(ii), and Theorem 2.4.
-
----
-
-## Refuted Key Results
-
-All refutations below are proved with zero `sorry`s under the standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and under all standing hypotheses of the paper (shown jointly non-vacuous by `Papers.arxiv_2508_08562.exists_critical_isotropicSphericalGaussianField` in `Papers/arxiv_2508_08562/CriticalFieldWitness.lean`). Full mathematical derivations and line-by-line analysis appear in the Formalization Notes section below.
-
-1. **Assumption 2.2 (Eq. (2.11), `Final_Paper.tex:216-234`, `arXiv:2508.08562v1`) & `[MXL]` Conjecture (Eq. (1.5), `Final_Paper.tex:97-101`)** — refuted by `Papers.arxiv_2508_08562.not_hasCriticalStrongLocalNondeterminism_of_spectrum_le`, `Papers.arxiv_2508_08562.not_hasCriticalStrongLocalNondeterminism`, and `Papers.arxiv_2508_08562.not_criticalSphericalFieldAssumption` (`Papers/arxiv_2508_08562/SmallBall.lean`): two-point symmetric interpolation $T(x_0) - \frac{1}{2}(T(x_1) + T(x_2))$ on points $x_1, x_2$ at geodesic distance $\delta$ from $x_0$ cancels the $O(\delta^2)$ linear Legendre term and yields $\mathrm{Var}(T(x_0) \mid T(x_1), T(x_2)) \le 19 c \, \delta^2$, contradicting $\ge c_2 \delta^2 |\ln \delta|$ for small $\delta > 0$.
-2. **Proposition 3.1(ii) (Eq. (3.3), `Final_Paper.tex:301-306`, `arXiv:2508.08562v1`)** — refuted by `Papers.arxiv_2508_08562.not_prop_weak_SD_part_ii` (`Papers/arxiv_2508_08562/MainTheorem.lean`), deduced from the 2D dyadic Faber–Schauder small-ball lower bound `Papers.arxiv_2508_08562.smallBall_lower_bound_no_log` and zero small-deviation limit `Papers.arxiv_2508_08562.tendsto_small_deviation_rate_eq_zero`.
-3. **Proposition 3.3(ii) (Eq. (3.5), `Final_Paper.tex:415-419`, `arXiv:2508.08562v1`; note that in `Final_Paper.tex` both Eq. (3.4) and Eq. (3.5) share a duplicate TeX label)** — refuted by `Papers.arxiv_2508_08562.not_prop_weak_Chung_part_ii` (in `EReal` `liminf`) and `Papers.arxiv_2508_08562.not_prop_weak_Chung_part_ii_eventually` (`Papers/arxiv_2508_08562/WeakChungLIL.lean`), deduced from `Papers.arxiv_2508_08562.ae_frequently_phi_mul_ballSup_lt` and the almost-sure vanishing limit `Papers.arxiv_2508_08562.ae_liminf_phi_mul_ballSup_eq_zero`.
-4. **Theorem 2.4 (Eqs. (2.14) and (2.15), `Final_Paper.tex:267-275`, `arXiv:2508.08562v1`)** — refuted by `Papers.arxiv_2508_08562.not_thm_main_new_chung_lil` and `Papers.arxiv_2508_08562.not_thm_main_new_chung_lil_forall` (`Papers/arxiv_2508_08562/WeakChungLIL.lean`), and `Papers.arxiv_2508_08562.not_thm_main_new_small_deviations` (`Papers/arxiv_2508_08562/MainTheorem.lean`).
-   - **Downstream results depending on the refuted statements above**: None (Theorem 2.4 is the final theorem of the paper; Section 4 consists of its proof, whose key step $s_n / r_n$ boundedness at `Final_Paper.tex:651` is also formally disproved by `Papers.arxiv_2508_08562.tendsto_sec4Radius_div_chungSeqRadius_atTop` and `Papers.arxiv_2508_08562.not_bounded_sec4Radius_div_chungSeqRadius`).
 
 ---
 
@@ -96,7 +86,7 @@ All refutations below are proved with zero `sorry`s under the standard Lean axio
 
 ## Formalization Notes
 
-Below are the detailed mathematical analyses, counterexamples, refutations, and sharp repairs identified in `Final_Paper.tex` (`arXiv:2508.08562v1`).
+Below are the detailed mathematical analyses, counterexamples, negations, and sharp repairs identified in `Final_Paper.tex` (`arXiv:2508.08562v1`). All formalizations and negations below are proved with zero `sorry`s under the standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and under all standing hypotheses of the paper (shown jointly non-vacuous by `Papers.arxiv_2508_08562.exists_critical_isotropicSphericalGaussianField` in `Papers/arxiv_2508_08562/CriticalFieldWitness.lean`). No further downstream results depend on the negated statements (Theorem 2.4 is the final theorem of the paper; Section 4 consists of its proof, whose key step $s_n / r_n$ boundedness at `Final_Paper.tex:651` is also formally disproved by `Papers.arxiv_2508_08562.tendsto_sec4Radius_div_chungSeqRadius_atTop` and `Papers.arxiv_2508_08562.not_bounded_sec4Radius_div_chungSeqRadius`).
 
 ### 1. Incompatibility of Critical Power Spectrum Decay and Strong Local Nondeterminism (Assumption 2.2, `Final_Paper.tex:216-234`, and `[MXL]` Conjecture Eq. (1.5), `Final_Paper.tex:97-101`)
 
@@ -110,8 +100,8 @@ Below are the detailed mathematical analyses, counterexamples, refutations, and 
   $$\mathrm{Var}\bigl(T(x_0) \mid T(x_1), T(x_2)\bigr) \le 19 c \, \delta^2,$$
   which contradicts $c_2 \delta^2 |\ln \delta|$ once $\delta < \exp(-(20c/c_2 + 1))$. Heuristically, at $\alpha = 4$ the field is $C^1$-smooth in $L^2(\mathbb{P})$, so symmetric two-point interpolation cancels the first derivative and leaves a $C^2$-scale residual $O(\delta^2)$ rather than $\delta^2 |\ln \delta|$.
 - **Formal Lean declarations**:
-  - `Papers.arxiv_2508_08562.not_hasCriticalStrongLocalNondeterminism_of_spectrum_le` (`Papers/arxiv_2508_08562/SmallBall.lean`): refutes `HasCriticalStrongLocalNondeterminism P T` under the upper bound $C_\ell \le c\ell^{-4}$ alone.
-  - `Papers.arxiv_2508_08562.not_hasCriticalStrongLocalNondeterminism` (`Papers/arxiv_2508_08562/SmallBall.lean`): refutes `HasCriticalStrongLocalNondeterminism P T` under `IsotropicSphericalGaussianField P T C` and `HasCriticalPowerSpectrum C`.
+  - `Papers.arxiv_2508_08562.not_hasCriticalStrongLocalNondeterminism_of_spectrum_le` (`Papers/arxiv_2508_08562/SmallBall.lean`): negates `HasCriticalStrongLocalNondeterminism P T` under the upper bound $C_\ell \le c\ell^{-4}$ alone.
+  - `Papers.arxiv_2508_08562.not_hasCriticalStrongLocalNondeterminism` (`Papers/arxiv_2508_08562/SmallBall.lean`): negates `HasCriticalStrongLocalNondeterminism P T` under `IsotropicSphericalGaussianField P T C` and `HasCriticalPowerSpectrum C`.
   - `Papers.arxiv_2508_08562.not_criticalSphericalFieldAssumption` (`Papers/arxiv_2508_08562/SmallBall.lean`): proves `¬ CriticalSphericalFieldAssumption P T C` for every probability space $(\Omega, P)$, field $T$, and spectrum $C$.
   - `Papers.arxiv_2508_08562.exists_critical_isotropicSphericalGaussianField` (`Papers/arxiv_2508_08562/CriticalFieldWitness.lean`): proves that the standing hypotheses `IsotropicSphericalGaussianField P T C ∧ HasCriticalPowerSpectrum C` are non-vacuous by constructing an explicit sample-continuous Karhunen–Loève Gaussian field with $C_\ell = \ell^{-4}$ ($\ell \ge 1$).
 
@@ -133,11 +123,11 @@ Below are the detailed mathematical analyses, counterexamples, refutations, and 
        $$\liminf_{r \to 0^+} \phi(r) M_r(x) = 0 \quad \text{a.s.},$$
        directly refuting both Proposition 3.3(ii) (Eq. (3.5)) and the Chung LIL claim of Theorem 2.4 (Eq. (2.14)).
 - **Formal Lean declarations**:
-  - `Papers.arxiv_2508_08562.smallBall_lower_bound_no_log_small_radius` and `smallBall_lower_bound_no_log` (`Papers/arxiv_2508_08562/MainTheorem.lean`).
+  - `Papers.arxiv_2508_08562.smallBall_lower_bound_no_log_small_radius` and `Papers.arxiv_2508_08562.smallBall_lower_bound_no_log` (`Papers/arxiv_2508_08562/MainTheorem.lean`).
   - `Papers.arxiv_2508_08562.tendsto_small_deviation_rate_eq_zero` (`Papers/arxiv_2508_08562/MainTheorem.lean`).
-  - `Papers.arxiv_2508_08562.not_prop_weak_SD_part_ii` and `not_thm_main_new_small_deviations` (`Papers/arxiv_2508_08562/MainTheorem.lean`).
-  - `Papers.arxiv_2508_08562.ae_frequently_phi_mul_ballSup_lt` and `ae_liminf_phi_mul_ballSup_eq_zero` (`Papers/arxiv_2508_08562/WeakChungLIL.lean`).
-  - `Papers.arxiv_2508_08562.not_prop_weak_Chung_part_ii`, `not_prop_weak_Chung_part_ii_eventually`, `not_thm_main_new_chung_lil`, and `not_thm_main_new_chung_lil_forall` (`Papers/arxiv_2508_08562/WeakChungLIL.lean`).
+  - `Papers.arxiv_2508_08562.not_prop_weak_SD_part_ii` and `Papers.arxiv_2508_08562.not_thm_main_new_small_deviations` (`Papers/arxiv_2508_08562/MainTheorem.lean`).
+  - `Papers.arxiv_2508_08562.ae_frequently_phi_mul_ballSup_lt` and `Papers.arxiv_2508_08562.ae_liminf_phi_mul_ballSup_eq_zero` (`Papers/arxiv_2508_08562/WeakChungLIL.lean`).
+  - `Papers.arxiv_2508_08562.not_prop_weak_Chung_part_ii` (in `EReal` `liminf`), `Papers.arxiv_2508_08562.not_prop_weak_Chung_part_ii_eventually`, `Papers.arxiv_2508_08562.not_thm_main_new_chung_lil`, and `Papers.arxiv_2508_08562.not_thm_main_new_chung_lil_forall` (`Papers/arxiv_2508_08562/WeakChungLIL.lean`).
 
 ### 3. Unrestricted Scale $\varepsilon > 0$ in Proposition 3.1(i) (`Final_Paper.tex:295-298`) and Unrestricted Radius $r > 0$ in Theorem 2.4 (`Final_Paper.tex:267-274`)
 
@@ -160,7 +150,7 @@ Below are the detailed mathematical analyses, counterexamples, refutations, and 
 - **Source statement**: In Section 4 (`Final_Paper.tex:629-651`), with $r_n = e^{-n} \lfloor e^{n^2} \rfloor^{-1}$ and $s_n = \exp(-|\ln r_n|^{1/4})$, line 651 asserts: *"Note that as $n \to \infty$, the sequence $\frac{s_n}{r_n}$ stays bounded"*.
 - **Mathematical analysis**: Since $e^{n^2 - 1} \le \lfloor e^{n^2} \rfloor \le e^{n^2}$ for $n \ge 2$, we have $|\ln r_n| \le n + n^2 \le n^4$, so $|\ln r_n|^{1/4} \le n$ and $s_n \ge e^{-n}$, whereas $r_n \le 2 e^{-n - n^2}$. Hence
   $$\frac{s_n}{r_n} \ge \frac{1}{2} e^{n^2} \longrightarrow +\infty \quad \text{as } n \to \infty.$$
-- **Formal Lean proof**: `tendsto_sec4Radius_div_chungSeqRadius_atTop` and `not_bounded_sec4Radius_div_chungSeqRadius` in `Papers/arxiv_2508_08562/MainTheorem.lean`.
+- **Formal Lean proof**: `Papers.arxiv_2508_08562.tendsto_sec4Radius_div_chungSeqRadius_atTop` and `Papers.arxiv_2508_08562.not_bounded_sec4Radius_div_chungSeqRadius` in `Papers/arxiv_2508_08562/MainTheorem.lean`.
 
 ### 6. Leading Constant in the Small-Ball Lambert Asymptotic (`Final_Paper.tex:332` vs. Lemma 5.1, `Final_Paper.tex:693`)
 

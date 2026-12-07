@@ -56,7 +56,7 @@ integrator for the replicator ODE on the probability simplex:
 
 ## Source correspondence
 
-- Paper: `arXiv:2507.22609v2` (Section 3 and Section 3.1).
+- Paper: `arXiv:2507.22609v1` (Section 3 and Section 3.1).
 - Explicit rational scheme `\label{eq:Rational_Integrator}` and Hadamard form
   `\label{eq:Compact_Rational_Integrator}`: `Papers.arxiv_2507_22609.rationalHalfStage`,
   `Papers.arxiv_2507_22609.rationalStep`,

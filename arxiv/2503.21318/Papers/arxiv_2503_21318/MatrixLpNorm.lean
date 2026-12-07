@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fabia Bayer, Remco I. Leine, "Explicit
    error bounds and guaranteed convergence of the Koopman-Hill projection stability method for
-   linear time-periodic dynamics", arXiv:2503.21318v1, https://arxiv.org/abs/2503.21318, DOI:
+   linear time-periodic dynamics", arXiv:2503.21318v2, https://arxiv.org/abs/2503.21318, DOI:
    https://doi.org/10.1007/s00332-026-10287-3. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -41,7 +41,7 @@ over $\mathbb{C}$ under `Matrix.Norms.Operator`, together with the ordered Fouri
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2503.21318v1`): Section 2.1
+* `main.tex` (`arXiv:2503.21318v2`): Section 2.1
   (`\label{eq:background:KoopHill}`), Section 2.2 (`\label{def:intindex}`,
   `\label{eq:background:def_Jp}`), Section 3 (`\label{eq:proof:KoopHill:Q_defin}`), and Section 5.3
   (`\label{eq:proof:Q:ode}`).

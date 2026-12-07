@@ -1,33 +1,35 @@
-# The Adaptivity Barrier in Batched Nonparametric Bandits (`arXiv:2511.03708v1`)
+# The Adaptivity Barrier in Batched Nonparametric Bandits (`arXiv:2511.03708v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`, `module` system) formalization of Rong Jiang and Cong Ma, *"The Adaptivity
 Barrier in Batched Nonparametric Bandits: Sharp Characterization of the Price of Unknown Margin"*,
-`arXiv:2511.03708v1` (2025-11-10).
+`arXiv:2511.03708v2` (2025-11-10).
 
 ## Source & Attribution
 
 - **Title**: *The Adaptivity Barrier in Batched Nonparametric Bandits: Sharp Characterization of the Price of Unknown Margin*
 - **Author(s)**: Rong Jiang, Cong Ma
 - **Copyright**: Copyright © 2025 Rong Jiang, Cong Ma (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.03708 (`arXiv:2511.03708`, version `arXiv:2511.03708v1`); arXiv math.ST (2025)
+- **Source**: https://arxiv.org/abs/2511.03708 (`arXiv:2511.03708`, version `arXiv:2511.03708v2`); arXiv math.ST (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Formalization Overview
 
-- **Compiled source coverage**: Formalizes every formalizable compiled definition, distributional assumption, algorithm, proposition, lemma, theorem, and corollary in `main.tex` (`arXiv:2511.03708v1`, lines 1–3528 up to `\end{document}`), including:
+- **Compiled source coverage**: Formalizes every formalizable compiled definition, distributional assumption, algorithm, proposition, lemma, theorem, and corollary in `main.tex` (`arXiv:2511.03708v2`, lines 1–3528 up to `\end{document}`), including:
   - Problem setup, distributional classes (`HasBoundedDensity`, `IsHolderSmooth`, `HasMargin`), adaptive `M`-batch policies (`BatchedPolicy`), regret inflation `RI(Γ, π)`, and Proposition 1 (`propo_alpha`, `propo_alpha_gt`, `propo_alpha_le`).
   - Oracle minimax rates for both `α = ∞` and `α ≤ d / β` (`thm_lower_bound_extend`, `proposition_oracle_rate`).
   - Full convex/variational analysis of `ψ_{M, K}^\star` (`proposition_opt_prop`, `prop_equiv_variational`, `prop_optexp_control`, `lemma_precondition`, `lemma_delta_ratio`, `prop_monot`, and monotonicity in `d, β`).
-  - Both literal `BaSEDB` (`paperBaSEDBPolicy`) and the repaired neighbor-regularized `RoBIN` (`roBINPolicy`), clean events, tree regret decomposition (`lem_basedb_regret_finite`, `lem_basedb_regret_top`), and the upper bound `thm_c_ratio_upper`.
+  - Both literal `BaSEDB` (`paperBaSEDBPolicy`) and the repaired neighbor-regularized `RoBIN` (`roBINPolicy`, instantiated into the concrete fixed-grid policy `rbalgPolicy`), clean events, tree regret decomposition (`lem_basedb_regret_finite`, `lem_basedb_regret_top`), and the upper bound `thm_c_ratio_upper`.
   - Complete lower-bound machinery (`StripeLayout`, `hardBandit`, prefix TV and coin-model χ²/Pinsker bounds, `lemma_consecutive_family_tv`, `lemma_exist_i`, `thm_main_lower`).
   - Main regret inflation characterization (`thm_main`), doubly logarithmic batch phase transition (`corollary_log_log_T`), and general knowledge-set extensions (`thm_general_K_adaptive`, `thm_general_K_fixed`).
 - **Illustrations and draft comments**: Numerical simulation figures in Section 3.5 and Appendix B.2.4 (Figures 1–2 and the last/second-last `γ` plots) and commented-out draft TeX remarks are not theorem claims and lie outside formal proof scope. Non-asymptotic threshold conditions are made explicit alongside small-horizon complements, and four statement discrepancies found in the compiled text are accompanied by machine-checked counterexamples and repaired variants documented in [`## Formalization Notes`](#formalization-notes).
 
 ## Module Map
 
-- [`Papers/arxiv_2511_03708.lean`](Papers/arxiv_2511_03708/) — top-level module importing all submodules below.
+- [`Papers/arxiv_2511_03708/`](Papers/arxiv_2511_03708/) — standalone Lean 4 module tree (35 modules, no umbrella `.lean`).
 - [`ProblemSetup.lean`](Papers/arxiv_2511_03708/ProblemSetup.lean) — unit cube covariates, `ContextualBandit`, distributional assumptions (`envClass`), adaptive `BatchedPolicy`, `runPolicy`, `expectedRegret`, `oracleRegret`, `regretInflation`, `batchGamma`, `oracleExponent`, `propo_alpha_gt`.
 - `CoinModel/`:
   - [`Laws.lean`](Papers/arxiv_2511_03708/CoinModel/Laws.lean) — coin-model null/alternative laws (`coinNullLaw`, `coinParamLaw`, `coinAltLaw`) and multinomial coin counts.
@@ -48,7 +50,7 @@ Barrier in Batched Nonparametric Bandits: Sharp Characterization of the Price of
   - [`PaperElimEvents.lean`](Papers/arxiv_2511_03708/Algorithm/PaperElimEvents.lean) — literal `BaSEDB` elimination events, repaired `lemma_clean_event_2`, and two formalization-note counterexamples.
   - [`RoBINElimEvents.lean`](Papers/arxiv_2511_03708/Algorithm/RoBINElimEvents.lean) — unconditional `RoBIN` Hoeffding and smooth elimination guarantees.
   - [`RegretUpperBound.lean`](Papers/arxiv_2511_03708/Algorithm/RegretUpperBound.lean) — tree regret decomposition, `lem_basedb_regret_finite`, `lem_basedb_regret_top`, `refinePolicy`.
-  - [`UpperBound.lean`](Papers/arxiv_2511_03708/Algorithm/UpperBound.lean) — greedy schedule analysis, `robin_upper_bound_with_budget`, `robin_fixedGrid_upper_bound`, `thm_c_ratio_upper`.
+  - [`UpperBound.lean`](Papers/arxiv_2511_03708/Algorithm/UpperBound.lean) — greedy schedule analysis, `roBINSmallPolicy`, `roBINRefinedPolicy`, `rbalgPolicy`, `robin_upper_bound_with_budget`, `robin_fixedGrid_upper_bound`, `thm_c_ratio_upper`.
 - `LowerBound/`:
   - [`StripeGeometry.lean`](Papers/arxiv_2511_03708/LowerBound/StripeGeometry.lean) — `StripeLayout`, `equalStripeSpec`, `splitStripeSpec`, `hardCovariateLaw`, `HasBoundedDensity`.
   - [`HardInstances.lean`](Papers/arxiv_2511_03708/LowerBound/HardInstances.lean) — `bumpPhi`, `bumpConst`, `hardBandit`, smoothness/margin verification (`prop_smooth_margin`), `propo_alpha_le`, `propo_alpha`, and two formalization-note counterexamples.
@@ -81,9 +83,9 @@ Canonical reusable components were factored into the `PaperLib` library modules:
 | Proposition 3 (L561–574) | `proposition_opt_prop`, `optExp_pos_of_nontrivial` | `Variational/Structure.lean`, `Variational/Objective.lean` |
 | Proposition 4 (L588–593) | `prop_optexp_control` | `Variational/System.lean` |
 | Corollary 1 (Section 3.4) (L602–608) | `corollary_log_log_T` | `MainTheorems.lean` |
-| Algorithm 1 (`RoBIN`) (L679–702) | `paperBaSEDBPolicy`, `roBINPolicy` | `Algorithm/BaSEDB.lean` |
+| Algorithm 1 (`RoBIN`) (L679–702) | `paperBaSEDBPolicy`, `roBINPolicy`, `rbalgPolicy` | `Algorithm/BaSEDB.lean`, `Algorithm/UpperBound.lean` |
 | Algorithm 2 (Node splitting and arm elimination) (L751–779) | `seEliminate`, `paperPostBatchArms`, `roBINPostArms` | `Algorithm/BaSEDB.lean` |
-| Theorem 2 (L845–853) | `thm_c_ratio_upper` | `Algorithm/UpperBound.lean` |
+| Theorem 2 (L845–853) | `rbalgPolicy`, `thm_c_ratio_upper` | `Algorithm/UpperBound.lean` |
 | Lemma 1 (L872–877) | `lem_basedb_regret_finite`, `lem_basedb_regret_top` | `Algorithm/RegretUpperBound.lean` |
 | Proposition 5 (L921–931) | `prop_equiv_variational` | `Variational/System.lean` |
 | Proposition 6 (L1088–1090) | `prop_smooth_margin`, `prop_smooth_margin_equalStripe` | `LowerBound/HardInstances.lean` |
@@ -112,7 +114,7 @@ Canonical reusable components were factored into the `PaperLib` library modules:
 
 ## Formalization Notes
 
-The items below document mathematical statement discrepancies found in the compiled source `main.tex` (`arXiv:2511.03708v1`, 2025-11-10) together with machine-checked counterexamples and the repairs used in `Papers.arxiv_2511_03708`:
+The items below document mathematical statement discrepancies found in the compiled source `main.tex` (`arXiv:2511.03708v2`, 2025-11-10) together with machine-checked counterexamples and the repairs used in `Papers.arxiv_2511_03708`:
 
 1. **Unhalved bump constant in Eq. (17) (`main.tex:1071`, `main.tex:2155`)**:
    - **Compiled statement**: Both Section 5.2 (Eq. (17), `main.tex:1071`) and Appendix A.4.1 (`main.tex:2155`) define the bump amplitude scaling constant as `D_φ = min(4^{-β} L, 1 / 4)` and claim that the multi-cell reward difference `f^{(1)}_{S,σ,i} - 1/2` is `(β, L)`-Hölder smooth.
@@ -134,16 +136,16 @@ The items below document mathematical statement discrepancies found in the compi
      1. `lemma_clean_event_1` (`Papers/arxiv_2511_03708/Algorithm/CleanEvents.lean`) repairs the literal statement on `paperBaSEDBPolicy` under the explicit per-bin mass lower bound `12 * log(2 T^2) ≤ m_{C, i}^\star` whenever `0 < P_X(C)`.
      2. `roBIN_clean_visits_prob` (`Papers/arxiv_2511_03708/Algorithm/CleanEvents.lean`) removes any extra bin-mass condition on `envClass` by having `roBINPolicy` fall back to the densest surviving `3^d`-neighbor bin (`bestNeighbor`), which always has mass at least `(cLow / 3^d) |C|^d` (`exists_areNeighborBins_measureReal_ge`).
 
-4. **Omitted Hölder oscillation buffer in Lemma 19 (`main.tex:3372–3389`)**:
-   - **Compiled statement**: For literal `BaSEDB` (Algorithm 2), `paperUncertaintyLevel` eliminates arm `k` against the empirical best arm at threshold `paperUncertaintyLevel = 4 √(log(2 T |C|^d) / τ)` (without an `L |C|^β` bias term), and Lemma 19 (`main.tex:3384–3389`) asserts that on `E ∩ \mathcal{G}_C`, `underlineArms ⊆ I_C' ⊆ overlineArms` holds with failure probability at most `4 m_{C, i}^\star / (T |C|^d)`.
-   - **Discrepancy**: In `C`, conditional arm mean differences `|binCondMean P C k - binCondMean P C k'|` can still differ from pointwise optimality gaps `sup_{x ∈ C} (f^\star(x) - f^{(k)}(x))` by up to `2 L d^{β/2} |C|^β` (`(β, L)`-Hölder oscillation over `[0, |C|]^d`). When `τ` is large enough that `paperUncertaintyLevel < 1/4` while `f^{(true)} - f^{(false)} = 1/4` everywhere on `C` with `|C| = 1/2` (`c_0 |C|^β ≥ 1/4`), the suboptimal arm lies in `underlineArms` (`≤ c_0 |C|^β`) yet is eliminated almost surely by `paperBaSEDBPolicy`.
+4. **Omitted Hölder oscillation buffer and fixed schedule edge cases in Lemma 19 / Theorem 2 (`main.tex:817–853`, `main.tex:3372–3389`)**:
+   - **Compiled statement**: For literal `BaSEDB` (Algorithm 1–2), `paperUncertaintyLevel` eliminates arm `k` against the empirical best arm at threshold `paperUncertaintyLevel = 4 √(log(2 T |C|^d) / τ)` (without an `L |C|^β` bias term), Eq. (11)–(12) (`main.tex:818–825`) sets `g_i = ⌊T^{(u_{i+1}^\star - u_i^\star)/(2β+d)}⌋` and `t_i - t_{i-1} = ⌊l_i w_i^{-(2β+d)} log(T w_i^d)⌋`, and Lemma 19 (`main.tex:3384–3389`) asserts that on `E ∩ \mathcal{G}_C`, `underlineArms ⊆ I_C' ⊆ overlineArms` holds with failure probability at most `4 m_{C, i}^\star / (T |C|^d)`.
+   - **Discrepancy**: In `C`, conditional arm mean differences `|binCondMean P C k - binCondMean P C k'|` can still differ from pointwise optimality gaps `sup_{x ∈ C} (f^\star(x) - f^{(k)}(x))` by up to `2 L d^{β/2} |C|^β` (`(β, L)`-Hölder oscillation over `[0, |C|]^d`). When `τ` is large enough that `paperUncertaintyLevel < 1/4` while `f^{(true)} - f^{(false)} = 1/4` everywhere on `C` with `|C| = 1/2` (`c_0 |C|^β ≥ 1/4`), the suboptimal arm lies in `underlineArms` (`≤ c_0 |C|^β`) yet is eliminated almost surely by `paperBaSEDBPolicy`. In addition, literal `g_i` in Eq. (11) can collapse to `1` when `M` is large relative to `T` or when `T` is small, and the batch durations in Eq. (12) can exceed the horizon `T` at small horizons (while Lemma 19's generic bound also requires `1 ≤ 2 T w_i^d` so `log(2 T w_i^d) ≥ 0`).
    - **Compiling counterexample**: `Papers.arxiv_2511_03708.exists_holder_bias_clean_event_2_counterexample` (`Papers/arxiv_2511_03708/Algorithm/PaperElimEvents.lean`) constructs `d = 1`, `M = 2`, `T = 2^{30}`, `t_1 = 2^{15}`, `g ≡ 2`, uniform `[0, 1]` covariates, and deterministic rewards `(3/4, 1/2)`, showing that `E ∩ \mathcal{G}_C ∩ \mathcal{A}_C^c` occurs with probability at least `1 - 1/T > 4 m_{C, 1}^\star / (T w_1)`.
    - **Formalization repair**: Two complementary formalizations are provided:
      1. `lemma_clean_event_2` (`Papers/arxiv_2511_03708/Algorithm/PaperElimEvents.lean`) proves the literal failure bound under explicit uncertainty-calibration guards on `τ ∈ [m^\star / 2, 3 m^\star / 2]` (`c₀ w_i^β ≤ (7 / 4) √(log(2 T w_i^d) / τ)` and `(25 / 4) √(log(2 T w_i^d) / τ) ≤ (14 L d^{β/2} + 8) w_i^β`) together with `2 ≤ m^\star / 2` and `1 ≤ 2 T w_i^d` (jointly satisfiable for every `(d, β, L)` and `m^\star ≥ 4`, and verified at `(d, β, L) = (1, 1, 1)` for arbitrarily large `T` by `exists_lemma_clean_event_2_witness`).
-     2. `roBINPolicy` (`smoothUncertainty` + `roBIN_clean_elim` in `Papers/arxiv_2511_03708/Algorithm/RoBINElimEvents.lean`) adds the Hölder oscillation buffer to `seEliminate`, closing the full unconditional upper bounds `thm_c_ratio_upper`, `thm_main`, `thm_general_K_adaptive`, and `thm_general_K_fixed` across all of `envClass`.
+     2. `rbalgPolicy` (`thm_c_ratio_upper`, `Theorem 2`, `main.tex:845–853`) directly instantiates `roBINPolicy` (`smoothUncertainty` + `bestNeighbor` + `roBIN_clean_elim`) at `optGridStd` using an adaptive greedy split schedule `g` with `refinePolicy` padding to `M` batches (and `roBINSmallPolicy` for `T < T₀`), closing `thm_c_ratio_upper` and `thm_main` unconditionally across all of `envClass`; the general `roBINRefinedPolicy` / `roBINPolicy` construction (`robin_upper_bound_with_budget`, `robin_fixedGrid_upper_bound`) likewise closes `corollary_log_log_T`, `thm_general_K_adaptive`, and `thm_general_K_fixed`.
 
 5. **Additional formalization notes and notation clarifications**:
-   - **Standing parameter ranges**: Smoothness (Assumption 2, `main.tex:343–348`) and oracle regret formulas presuppose `1 ≤ d`, `0 < β ≤ 1`, and `2 ≤ M ≤ T`; these are explicit hypotheses throughout `Papers.arxiv_2511_03708`.
+   - **Standing parameter ranges and class-constant compatibility**: Smoothness (Assumption 2, `main.tex:343–348`) and oracle regret formulas presuppose `1 ≤ d`, `0 < β ≤ 1`, and `2 ≤ M ≤ T`. In addition, the `M, T`-independent class-constant compatibility hypotheses `cLow ≤ (1/4)^d`, `4^d ≤ cHigh`, `δ₀ < bumpConst β L * 2^(-β)`, and `3 * bumpConst β L ^ (-d/β) ≤ D₀` formalize the implicit non-degeneracy assumptions of `main.tex:328–362` (which rule out empty or degenerate classes `envClass`, and in particular cover every sufficiently small `cLow, δ₀` and large `cHigh, D₀` for fixed `(d, β, L)`).
    - **Supercritical margin on disconnected support (Proposition 1, `main.tex:372–380`)**: For `α > d / β`, `HasMargin` implies `f^{(1)}(x) = f^{(-1)}(x) ∨ δ₀' < |f^{(1)}(x) - f^{(-1)}(x)|` for all `x ∈ supp(P_X)` (`propo_alpha_gt`). On disconnected supports, both alternatives may occur on distinct connected components.
    - **Bad-batch event index `i = 1` (Eq. (15), `main.tex:984`)**: Since `t_0 = T_0 = 0`, `t_0 < T_0` is always false; the partition `A_i` is formally defined at `i = 0` (`1`-indexed `i = 1`) as `{T_1 ≤ t_1}` (`badBatchEvent` in `Papers/arxiv_2511_03708/LowerBound/PrefixTV.lean`), preserving `∑_i P(A_i) = 1`.
    - **Inverse-power vs positive-power sum typo in Appendix B.2 (`main.tex:2669`, `main.tex:2685–2690`)**: Appendix B.2 defines `S_n(a) = ∑_{k=0}^{n-1} a^{-k}`, whereas lines `2669` and `2685–2690` in the proof of Proposition 7 apply `S_n` to both positive-power sums (`geomPoly n a = ∑_{k=0}^{n-1} a^k`) and inverse-power denominators. `Papers/arxiv_2511_03708/Variational/Monotonicity.lean` uses `geomPoly` and proves `prop_monot` cleanly for all `1 ≤ M ≤ 4`.

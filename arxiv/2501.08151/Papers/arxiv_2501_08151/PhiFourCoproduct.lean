@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yvain Bruned, Yingtong Hou, "Renormalising
-   Feynman diagrams with multi-indices", arXiv:2501.08151 (v1),
-   https://arxiv.org/abs/2501.08151v1. Original paper copyright (c) 2025 the author(s), licensed
+   Feynman diagrams with multi-indices", arXiv:2501.08151 (v3),
+   https://arxiv.org/abs/2501.08151v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # Sections 5.1–5.2 (Part I): `\Phi^4_3` Multi-Indices, Coproduct, and Renormalisation Map
 
 Formalizes the combinatorial and Hopf-algebraic core of Sections 5.1 and 5.2 of Yvain Bruned and
-Yingtong Hou, *Renormalising Feynman diagrams with multi-indices* (`arXiv:2501.08151v1`,
+Yingtong Hou, *Renormalising Feynman diagrams with multi-indices* (`arXiv:2501.08151v3`,
 `multi_indices_QFT.tex`, `L3011–3140`) under standard Lean axioms:
 
 - `\Phi^4_3` insertion rule `phi43Rule = {2, 4}` (`d = 3`, `\ell = -1`) and populated multi-indices

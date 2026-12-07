@@ -18,7 +18,7 @@ public import Papers.arxiv_2506_16075.SemiAndAlphaOpen
 
 This module formalizes Definition 1.1(7)–(11) and the corresponding Remark 1.4 hierarchy
 implications of Neeraj Kumar Tomar, M. C. Sharma, and Amit Ujlayan, *H\*-Normal Spaces and Some
-Related Functions* (`arXiv:2506.16075v1`):
+Related Functions* (`arXiv:2506.16075v2`):
 
 1. **$h$-closed and $h$-open sets, $h$-closure, and $h$-interior**: `IsHClosed`, `IsHOpen`,
    `hClosure`, `hInterior`, complement duality, comparison with semi-closure and closure, and
@@ -43,10 +43,10 @@ Related Functions* (`arXiv:2506.16075v1`):
 
 ## Source correspondence
 
-- `arXiv:2506.16075v1`, Section 1, Definition 1.1(7)–(11) (`main.tex` lines 124–150):
+- `arXiv:2506.16075v2`, Section 1, Definition 1.1(7)–(11) (`main.tex` lines 124–150):
   `IsHClosed`, `IsHOpen`, `hClosure`, `hInterior`, `IsGHClosed`, `IsGHOpen`,
   `IsRegularHOpen`, `IsRegularHClosed`, `IsRGHClosed`, `IsRGHOpen`, `IsHCgClosed`, `IsHCgOpen`.
-- `arXiv:2506.16075v1`, Section 1, Remark 1.4 (`main.tex` lines 192–209):
+- `arXiv:2506.16075v2`, Section 1, Remark 1.4 (`main.tex` lines 192–209):
   `IsClosed.isHClosed`, `IsAlphaClosed.isHClosed`, `IsHClosed.isGHClosed`,
   `IsGHClosed.isRGHClosed`.
 -/

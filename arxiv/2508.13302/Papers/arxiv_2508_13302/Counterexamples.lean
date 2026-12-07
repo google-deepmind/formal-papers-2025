@@ -19,14 +19,14 @@ import Mathlib.Topology.Compactness.Compact
 # Printed Equation (34) Counterexample
 
 Formalizes a 2-dimensional strictly nonconvex counterexample on `EuclideanSpace ℝ (Fin 2)`
-refuting printed Equation (34) (`\label{ineq:convexityfk11}`, `NonconvexFISTA_Ver6.tex:866–871`)
-at `n = 2` (`Icc 3 4`) with squared momentum weights `a_1^2` and `a_3^2` (both with
-`\|y^{\ast\ast} - y_k\|^2` and with `\|y^{\ast\ast} - x_k\|^2`), while confirming that the
-repaired inequality with linear weights `a_1`, `a_3` and `\|y^{\ast\ast} - x_k\|^2` holds.
+refuting printed Equation (34) (`NonconvexFISTA_Ver6.tex:866–871`) at `n = 2` (`Icc 3 4`) with
+squared momentum weights `a_1^2` and `a_3^2` (both with `\|y^{\ast\ast} - y_k\|^2` and with
+`\|y^{\ast\ast} - x_k\|^2`), while confirming that the repaired inequality with linear weights
+`a_1`, `a_3` and `\|y^{\ast\ast} - x_k\|^2` holds.
 
 ## Main declarations
 
-* `Papers.«arxiv-2508.13302».eq34_printed_counterexample`: 2-dimensional strictly nonconvex
+* `Papers.arxiv_2508_13302.eq34_printed_counterexample`: 2-dimensional strictly nonconvex
   convergent mFISTA trajectory refuting printed Equation (34) at `n = 2` and confirming the
   repaired bound.
 -/
@@ -139,7 +139,8 @@ private lemma sub_linearization_f2 (u₁ u₂ : E2) :
   simp only [f2, PiLp.sub_apply, Fin.isValue, single_e2, ↓reduceIte, Fin.reduceEq]; ring
 
 private lemma isSmoothCompositeProblem_indicator {E : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℝ E] [CompleteSpace E] {f : E → ℝ} (hf : Differentiable ℝ f)
+    [InnerProductSpace ℝ E] [CompleteSpace E] {f : E → ℝ}
+    (hf : ∀ u ∈ Metric.closedBall (0 : E) 2, DifferentiableAt ℝ f u)
     (hlip : ∀ u₁ u₂ : E, ‖gradient f u₁ - gradient f u₂‖ ≤ 1 * ‖u₁ - u₂‖) :
     IsSmoothCompositeProblem f (Optimization.erealIndicator (Metric.closedBall (0 : E) 2))
       (Metric.closedBall (0 : E) 2) 1 2 := by
@@ -180,7 +181,7 @@ private lemma lowerCurvatureModulus_f2 :
     rw [sub_linearization_f2, norm_sq_e2]; simp only [PiLp.sub_apply]
     nlinarith [sq_nonneg (u₁ 0 - u₂ 0), sq_nonneg (u₁ 1 - u₂ 1)]
   · have hmem := lowerCurvatureModulus_mem (convex_closedBall (0 : E2) 2)
-      differentiable_f2 zero_le_one (fun u₁ _ u₂ _ ↦ norm_gradient_f2_sub u₁ u₂)
+      (fun u _ ↦ differentiable_f2 u) zero_le_one (fun u₁ _ u₂ _ ↦ norm_gradient_f2_sub u₁ u₂)
     let e₁ : E2 := EuclideanSpace.single 1 1
     have he₁_norm : ‖e₁‖ ^ 2 = 1 := by rw [norm_sq_e2]; simp [e₁]
     have he₁_mem : e₁ ∈ Metric.closedBall (0 : E2) 2 := by
@@ -209,7 +210,7 @@ private lemma hp_g1 :
     IsSmoothCompositeProblem (fun z : E1 ↦ (1 / 2 : ℝ) * ‖z‖ ^ 2)
       (Optimization.erealIndicator (Metric.closedBall (0 : E1) 2))
       (Metric.closedBall (0 : E1) 2) 1 2 :=
-  isSmoothCompositeProblem_indicator (fun y ↦ (hasFDerivAt_g1 y).differentiableAt)
+  isSmoothCompositeProblem_indicator (fun y _ ↦ (hasFDerivAt_g1 y).differentiableAt)
     (fun u₁ u₂ ↦ by rw [gradient_g1, gradient_g1, one_mul])
 
 private lemma convexOn_g1 :
@@ -629,10 +630,10 @@ private lemma eq34_repaired_sum {H : Type*} [NormedAddCommGroup H] [InnerProduct
   linarith
 
 /-- Concrete 2-dimensional counterexample on `EuclideanSpace ℝ (Fin 2)` refuting printed
-Equation (34) (`\label{ineq:convexityfk11}`, `NonconvexFISTA_Ver6.tex:866–871`) at `n = 2`
-(`Icc 3 4`) with squared momentum weights `a₁ ^ 2` and `a₃ ^ 2` (both with `‖yStarStar - y k‖ ^ 2`
-and with `‖yStarStar - x k‖ ^ 2`), while confirming that the repaired inequality with linear weights
-`a₁` and `a₃` and `‖yStarStar - x k‖ ^ 2` holds. -/
+Equation (34) (`NonconvexFISTA_Ver6.tex:866–871`) at `n = 2` (`Icc 3 4`) with squared momentum
+weights `a₁ ^ 2` and `a₃ ^ 2` (both with `‖yStarStar - y k‖ ^ 2` and with `‖yStarStar - x k‖ ^ 2`),
+while confirming that the repaired inequality with linear weights `a₁` and `a₃` and
+`‖yStarStar - x k‖ ^ 2` holds. -/
 theorem eq34_printed_counterexample :
     let E := EuclideanSpace ℝ (Fin 2)
     let Ω : Set E := Metric.closedBall 0 2
@@ -692,7 +693,7 @@ theorem eq34_printed_counterexample :
               (1 / 2 : ℝ) * ∑ k ∈ Finset.Icc 3 4,
                 Lseq k * TauCeti.nesterovWeight (k - 1) * ‖y (k - 1) - yStarStar‖ ^ 2) := by
   intro E Ω f h y₀ yStarStar
-  have hp := isSmoothCompositeProblem_indicator differentiable_f2 norm_gradient_f2_sub
+  have hp := isSmoothCompositeProblem_indicator (fun u _ ↦ differentiable_f2 u) norm_gradient_f2_sub
   have hm : lowerCurvatureModulus f Ω = 1 := lowerCurvatureModulus_f2
   have hy₀_mem : y₀ ∈ Ω := by
     rw [Metric.mem_closedBall, dist_zero_right]

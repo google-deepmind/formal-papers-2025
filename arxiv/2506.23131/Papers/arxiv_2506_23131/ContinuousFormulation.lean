@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sihong Shao, Chuan Yang, Xinyang Ye,
    "Conductance Estimation in Digraphs: Submodular Transformation, Lovász Extension, and
-   Dinkelbach Iteration", arXiv:2506.23131v2, https://arxiv.org/abs/2506.23131v2, DOI:
+   Dinkelbach Iteration", arXiv:2506.23131v1, https://arxiv.org/abs/2506.23131v1, DOI:
    https://doi.org/10.1137/25m1772393. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2506_23131.Objectives
 Exact continuous fractional optimization formulations for conductance under submodular
 transformations, directed graph conductance, single directed conductance, and undirected graph
 conductance in Sihong Shao, Chuan Yang, and Xinyang Ye, *Conductance Estimation in Digraphs:
-Submodular Transformation, Lovász Extension, and Dinkelbach Iteration* (`arXiv:2506.23131v2`,
+Submodular Transformation, Lovász Extension, and Dinkelbach Iteration* (`arXiv:2506.23131v1`,
 `article.tex`), developed in `namespace Papers.arxiv_2506_23131`
 on top of `PaperLib.Optimization.Combinatorial.LovaszFractional` and
 `Papers.arxiv_2506_23131.Objectives`.
@@ -93,7 +93,7 @@ on top of `PaperLib.Optimization.Combinatorial.LovaszFractional` and
 ## Formalization Notes
 
 - `article.tex`, Section 2.2, Lemma 2.5 (`\label{lem:min Lovasz}`,
-  lines 333–349, `arXiv:2506.23131v2`): states `F^L(x) ≤ min{G^L(x), H^L(x)}` for arbitrary
+  lines 333–349, `arXiv:2506.23131v1`): states `F^L(x) ≤ min{G^L(x), H^L(x)}` for arbitrary
   `g, h : P(V) → [0, +∞)` (`f = min{g, h}`) and all `x ∈ ℝ^n`. Because `(min_j x_j) f(V)` has a
   negative coefficient when `min_j x_j < 0`, this inequality fails on signed `x` when
   `g(V) ≠ h(V)`: for `g = outCut singleArc2` and `h = digraphVol singleArc2` at `x = ![-2, -1]`,
@@ -101,7 +101,7 @@ on top of `PaperLib.Optimization.Combinatorial.LovaszFractional` and
   holds across all `x ∈ ℝ^n` when `g Finset.univ = h Finset.univ`
   (`lovaszExtension_min_le_of_eq_univ`, covering Theorem 2.6 and directed cuts) and on nonnegative
   `x ≥ 0` without `g Finset.univ = h Finset.univ` (`lovaszExtension_min_le_of_vec_nonneg`).
-- `article.tex`, Section 2.3, line 490 (`arXiv:2506.23131v2`):
+- `article.tex`, Section 2.3, line 490 (`arXiv:2506.23131v1`):
   states `F(𝟏_S) = min{cut^+(S), cut^-(S)}` for `{0, 1}` indicators `𝟏_S` (`indVec S`). In fact,
   for nonempty `S`, `dsiNumerator W (indVec S) = minDirCut W S + ∑ i ∈ Sᶜ, ∑ j ∈ Sᶜ, W i j`
   (`dsiNumerator_indVec_of_nonempty`), separating `dsiNumerator directedPath3 (indVec {0}) = 1`

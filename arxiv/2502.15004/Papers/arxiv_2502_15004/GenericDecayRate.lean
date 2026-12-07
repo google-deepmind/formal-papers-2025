@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Getter, "Digital implementations of
-   deep feature extractors are intrinsically informative", arXiv:2502.15004 (v1),
+   deep feature extractors are intrinsically informative", arXiv:2502.15004 (v3),
    https://arxiv.org/abs/2502.15004, DOI: https://doi.org/10.1109/SampTA64769.2025.11133552.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,7 +17,7 @@ public import TauCeti.MeasureTheory.Function.Lp.GroupConvolution
 # Generic Rate for Energy Decay, Discrete Measure Spaces, and Cone-Invariance Counterexample
 This module formalizes Section II.C, Appendices A and B, and Remark III.3 of Max Getter,
 *"Digital implementations of deep feature extractors are intrinsically informative"*
-(`arXiv:2502.15004v1`):
+(`arXiv:2502.15004v3`):
 * `FeatureExtractor.pointSpectrum` ($E^{(\ell)}$), Appendix A orthogonality and Pythagorean bound
   (Eqs. (11)–(12)), `FeatureExtractor.pointSpectrumSup`, ray-normalized `decayConstant`
   ($C^{(\ell)}$), literal unit-sphere `unitDecayConstant`, Remark II.5, and Theorem II.4.
@@ -26,7 +26,7 @@ This module formalizes Section II.C, Appendices A and B, and Remark III.3 of Max
 * `minPosMeasure` ($C_{\mathcal{M}^{(\ell)}}$), Remark II.7, the $L^1 \hookrightarrow L^2$
   embedding (Appendix B, Eq. (13)), Corollary II.6, and Remark III.3.
 -/
-@[expose] public section
+public section
 open scoped ENNReal NNReal BigOperators InnerProductSpace
 open MeasureTheory
 namespace Papers.arxiv_2502_15004
@@ -43,7 +43,7 @@ def pointSpectrum (F : FeatureExtractor M μ ι) (ℓ : ℕ) : Set (ℝ × Lp �
   {p | 0 ≤ p.1 ∧ p.1 ≤ 1 ∧ (F.A ℓ).adjoint (F.A ℓ p.2) = (p.1 : ℂ) • p.2 ∧ ‖p.2‖ = 1}
 @[simp] theorem mem_pointSpectrum_iff (F : FeatureExtractor M μ ι) (ℓ : ℕ)
     (lam : ℝ) (η : Lp ℂ 2 (μ ℓ)) : (lam, η) ∈ F.pointSpectrum ℓ ↔
-      0 ≤ lam ∧ lam ≤ 1 ∧ (F.A ℓ).adjoint (F.A ℓ η) = (lam : ℂ) • η ∧ ‖η‖ = 1 := Iff.rfl
+      0 ≤ lam ∧ lam ≤ 1 ∧ (F.A ℓ).adjoint (F.A ℓ η) = (lam : ℂ) • η ∧ ‖η‖ = 1 := by rfl
 /-- For any unit vector $\eta$ satisfying $(A^{(\ell)})^* A^{(\ell)} \eta = \lambda \eta$,
 $\|A^{(\ell)} \eta\|^2 = \lambda$ (Appendix A, line 418). -/
 theorem norm_A_sq_of_adjoint_A_eq (F : FeatureExtractor M μ ι) (ℓ : ℕ) {lam : ℝ}
@@ -121,48 +121,78 @@ theorem pointSpectrumSup_le_norm_A_sq (F : FeatureExtractor M μ ι) (ℓ : ℕ)
   · refine csSup_le (hne.image _) ?_
     rintro _ ⟨⟨lam, η⟩, hp, rfl⟩; exact F.norm_A_sq_ge_norm_inner_sq_mul_of_mem_pointSpectrum ℓ hp g
   · rw [Set.not_nonempty_iff_eq_empty.mp hne, Set.image_empty, Real.sSup_empty]; exact sq_nonneg _
-/-- **Equation (6)**: The layer-$\ell$ spectral decay constant
+/-- **Equation (6)**: The layer-$\ell$ spectral decay constant:
+$C^{(\ell)} := 1$ if $\mathcal{R}^{(\ell)} = \{0\} \subseteq \mathcal{H}^{(\ell)}$ and else
 $C^{(\ell)} := \inf_{g \in \mathcal{R}^{(\ell)} \setminus \{0\}}
 \sup_{(\lambda, \eta) \in E^{(\ell)}} |\langle g / \|g\|, \eta \rangle|^2 \lambda$. -/
 def decayConstant (F : FeatureExtractor M μ ι) (ℓ : ℕ) : ℝ :=
-  sInf (F.pointSpectrumSup ℓ '' F.normalizedLayerRange ℓ)
-/-- The literal unit-sphere version of Eq. (6), taking the infimum over
-$\{g \in \mathcal{R}^{(\ell)} : \|g\| = 1\}$. -/
+  if F.layerRange ℓ = {0} then 1
+  else sInf (F.pointSpectrumSup ℓ '' F.normalizedLayerRange ℓ)
+/-- The literal unit-sphere version of Eq. (6), taking $1$ if $\mathcal{R}^{(\ell)} = \{0\}$
+and otherwise the infimum over $\{g \in \mathcal{R}^{(\ell)} : \|g\| = 1\}$. -/
 def unitDecayConstant (F : FeatureExtractor M μ ι) (ℓ : ℕ) : ℝ :=
-  sInf (F.pointSpectrumSup ℓ '' F.unitLayerRange ℓ)
+  if F.layerRange ℓ = {0} then 1
+  else sInf (F.pointSpectrumSup ℓ '' F.unitLayerRange ℓ)
 /-- When $\mathcal{R}^{(\ell)}$ is cone-invariant, `decayConstant` equals `unitDecayConstant`. -/
 theorem decayConstant_eq_unitDecayConstant_of_coneInvariant (F : FeatureExtractor M μ ι) (ℓ : ℕ)
     (hcone : ∀ g ∈ F.layerRange ℓ, ∀ c : ℝ, 0 < c → (c : ℂ) • g ∈ F.layerRange ℓ) :
     F.decayConstant ℓ = F.unitDecayConstant ℓ := by
-  rw [decayConstant, unitDecayConstant,
-    F.normalizedLayerRange_eq_unitLayerRange_of_coneInvariant ℓ hcone]
+  by_cases hR : F.layerRange ℓ = {0}
+  · simp [decayConstant, unitDecayConstant, hR]
+  · simp [decayConstant, unitDecayConstant, hR,
+      F.normalizedLayerRange_eq_unitLayerRange_of_coneInvariant ℓ hcone]
 /-- **Remark II.5**: $C^{(\ell)} \ge 0$. -/
 theorem decayConstant_nonneg (F : FeatureExtractor M μ ι) (ℓ : ℕ) : 0 ≤ F.decayConstant ℓ := by
-  rw [decayConstant]; refine Real.sInf_nonneg ?_
-  rintro _ ⟨u, _, rfl⟩; exact F.pointSpectrumSup_nonneg ℓ u
+  by_cases hR : F.layerRange ℓ = {0}
+  · simp [decayConstant, hR]
+  · simp only [decayConstant, hR, ↓reduceIte]
+    refine Real.sInf_nonneg ?_
+    rintro _ ⟨u, _, rfl⟩; exact F.pointSpectrumSup_nonneg ℓ u
 theorem unitDecayConstant_nonneg (F : FeatureExtractor M μ ι) (ℓ : ℕ) :
     0 ≤ F.unitDecayConstant ℓ := by
-  rw [unitDecayConstant]; refine Real.sInf_nonneg ?_
-  rintro _ ⟨u, _, rfl⟩; exact F.pointSpectrumSup_nonneg ℓ u
-/-- When $E^{(\ell)} = \emptyset$, $C^{(\ell)} = 0$ (Section II.C, line 244 & Appendix A). -/
+  by_cases hR : F.layerRange ℓ = {0}
+  · simp [unitDecayConstant, hR]
+  · simp only [unitDecayConstant, hR, ↓reduceIte]
+    refine Real.sInf_nonneg ?_
+    rintro _ ⟨u, _, rfl⟩; exact F.pointSpectrumSup_nonneg ℓ u
+/-- When $\mathcal{R}^{(\ell)} = \{0\}$, $C^{(\ell)} = 1$ (Theorem 2.4 & Corollary 2.6). -/
+theorem decayConstant_eq_one_of_layerRange_eq_singleton_zero
+    (F : FeatureExtractor M μ ι) (ℓ : ℕ) (hR : F.layerRange ℓ = {0}) :
+    F.decayConstant ℓ = 1 := by
+  rw [show F.decayConstant ℓ = if F.layerRange ℓ = {0} then 1 else
+    sInf ((F.pointSpectrumSup ℓ) '' F.normalizedLayerRange ℓ) from rfl]
+  simp [hR]
+/-- When $E^{(\ell)} = \emptyset$ and $\mathcal{R}^{(\ell)} \ne \{0\}$, $C^{(\ell)} = 0$
+(Section 2.3 & Appendix A). -/
 theorem decayConstant_eq_zero_of_pointSpectrum_eq_empty
-    (F : FeatureExtractor M μ ι) (ℓ : ℕ) (hE : F.pointSpectrum ℓ = ∅) : F.decayConstant ℓ = 0 := by
+    (F : FeatureExtractor M μ ι) (ℓ : ℕ) (hE : F.pointSpectrum ℓ = ∅)
+    (hR : F.layerRange ℓ ≠ {0}) : F.decayConstant ℓ = 0 := by
   have hsup : ∀ u, F.pointSpectrumSup ℓ u = 0 := fun u ↦ by simp [pointSpectrumSup, hE]
-  rw [decayConstant]
+  simp only [decayConstant, hR, ↓reduceIte]
   by_cases hne : (F.normalizedLayerRange ℓ).Nonempty
   · rcases hne with ⟨u, hu⟩
-    refine le_antisymm (le_trans (csInf_le ⟨0, ?_⟩ ⟨u, hu, rfl⟩) (by rw [hsup]))
-      (F.decayConstant_nonneg ℓ)
-    rintro _ ⟨v, _, rfl⟩; exact F.pointSpectrumSup_nonneg ℓ v
+    refine le_antisymm (le_trans (csInf_le ⟨0, ?_⟩ ⟨u, hu, rfl⟩) (by rw [hsup])) ?_
+    · rintro _ ⟨v, _, rfl⟩; exact F.pointSpectrumSup_nonneg ℓ v
+    · refine Real.sInf_nonneg ?_; rintro _ ⟨v, _, rfl⟩; exact F.pointSpectrumSup_nonneg ℓ v
   · rw [Set.not_nonempty_iff_eq_empty.mp hne, Set.image_empty, Real.sInf_empty]
-/-- When $\mathcal{R}^{(\ell)} \setminus \{0\} = \emptyset$, $C^{(\ell)} = 0$. -/
+/-- When $\mathcal{R}^{(\ell)} = \emptyset$, $C^{(\ell)} = 0$. -/
+theorem decayConstant_eq_zero_of_layerRange_eq_empty
+    (F : FeatureExtractor M μ ι) (ℓ : ℕ) (hR : F.layerRange ℓ = ∅) :
+    F.decayConstant ℓ = 0 := by
+  simp [decayConstant, normalizedLayerRange_def, hR, Set.empty_ne_singleton]
+/-- When $\mathcal{R}^{(\ell)} \setminus \{0\} = \emptyset$ and $\mathcal{R}^{(\ell)} \ne \{0\}$,
+$C^{(\ell)} = 0$. -/
 theorem decayConstant_eq_zero_of_layerRange_sdiff_zero_eq_empty
-    (F : FeatureExtractor M μ ι) (ℓ : ℕ) (hR : F.layerRange ℓ \ {0} = ∅) :
-    F.decayConstant ℓ = 0 := by simp [decayConstant, normalizedLayerRange_def, hR]
-/-- **Appendix A, core inequality**: $C^{(\ell)} \le \iota_\ell$ for every $\ell \in \mathbb{N}$. -/
-theorem decayConstant_le_iotaRatio (F : FeatureExtractor M μ ι) (ℓ : ℕ) :
+    (F : FeatureExtractor M μ ι) (ℓ : ℕ) (hR : F.layerRange ℓ \ {0} = ∅)
+    (hR_ne : F.layerRange ℓ ≠ {0}) :
+    F.decayConstant ℓ = 0 := by simp [decayConstant, normalizedLayerRange_def, hR, hR_ne]
+/-- **Appendix A, core inequality**: $C^{(\ell)} \le \iota_\ell$ whenever
+$\mathcal{R}^{(\ell)} \ne \{0\}$. -/
+theorem decayConstant_le_iotaRatio (F : FeatureExtractor M μ ι) (ℓ : ℕ)
+    (hR : F.layerRange ℓ ≠ {0}) :
     F.decayConstant ℓ ≤ F.iotaRatio ℓ := by
-  rw [decayConstant, F.iotaRatio_eq_sInf_normalizedLayerRange ℓ]
+  simp only [decayConstant, hR, ↓reduceIte]
+  rw [F.iotaRatio_eq_sInf_normalizedLayerRange ℓ]
   by_cases hne : (F.normalizedLayerRange ℓ).Nonempty
   · refine le_csInf (hne.image _) ?_
     rintro _ ⟨u, hu, rfl⟩
@@ -171,7 +201,10 @@ theorem decayConstant_le_iotaRatio (F : FeatureExtractor M μ ι) (ℓ : ℕ) :
   · simp [Set.not_nonempty_iff_eq_empty.mp hne]
 /-- **Remark II.5**: Under Assumption II.1, $C^{(\ell)} \le 1$. -/
 theorem decayConstant_le_one {F : FeatureExtractor M μ ι} (hF : F.IsEnergyConserving) (ℓ : ℕ) :
-    F.decayConstant ℓ ≤ 1 := le_trans (F.decayConstant_le_iotaRatio ℓ) (F.iotaRatio_le_one hF ℓ)
+    F.decayConstant ℓ ≤ 1 := by
+  by_cases hR : F.layerRange ℓ = {0}
+  · simp [decayConstant, hR]
+  · exact le_trans (F.decayConstant_le_iotaRatio ℓ hR) (F.iotaRatio_le_one hF ℓ)
 /-- **Remark II.5**: Under Assumption II.1, $C^{(\ell)} \in [0, 1]$. -/
 theorem decayConstant_mem_Icc {F : FeatureExtractor M μ ι} (hF : F.IsEnergyConserving) (ℓ : ℕ) :
     F.decayConstant ℓ ∈ Set.Icc 0 1 := ⟨F.decayConstant_nonneg ℓ, F.decayConstant_le_one hF ℓ⟩
@@ -182,15 +215,42 @@ theorem layerEnergy_le_sub_norm_A_zero_mul_prod_one_sub_decayConstant
     {F : FeatureExtractor M μ ι} (hF : F.IsEnergyConserving) {N : ℕ} (hN : 1 ≤ N)
     (f : Lp ℂ 2 (μ 0)) : F.layerEnergy N f ≤
       (‖f‖ ^ 2 - ‖F.A 0 f‖ ^ 2) * ∏ ℓ ∈ Finset.Ico 1 N, (1 - F.decayConstant ℓ) := by
-  refine le_trans (F.layerEnergy_le_sub_norm_A_zero_mul_prod_one_sub_iotaRatio hF hN f) ?_
-  refine mul_le_mul_of_nonneg_left ?_ (sub_nonneg.mpr (hF.norm_A_sq_le 0 f))
-  induction N, hN using Nat.le_induction with
-  | base => simp
-  | succ k hk ih =>
-    rw [Finset.prod_Ico_succ_top hk, Finset.prod_Ico_succ_top hk]
-    exact mul_le_mul ih (by linarith [F.decayConstant_le_iotaRatio k])
-      (sub_nonneg.mpr (F.iotaRatio_le_one hF k))
-      (Finset.prod_nonneg fun ℓ _ ↦ sub_nonneg.mpr (F.decayConstant_le_one hF ℓ))
+  by_cases hzero : ∃ ℓ ∈ Finset.Ico 1 N, F.layerRange ℓ = {0}
+  · rcases hzero with ⟨ℓ, hℓ, hRℓ⟩
+    have hℓ_le : ℓ ≤ N := (Finset.mem_Ico.mp hℓ).2.le
+    have hp0 : ∀ p : Path ι ℓ, F.propagate p f = 0 := fun p ↦ by
+      have hp_mem : F.propagate p f ∈ ({0} : Set (Lp ℂ 2 (μ ℓ))) :=
+        hRℓ ▸ F.propagate_mem_layerRange p f
+      exact Set.mem_singleton_iff.mp hp_mem
+    have hWℓ : F.layerEnergy ℓ f = 0 := by simp [layerEnergy_def, hp0]
+    have hWN_le : ∀ m, ℓ ≤ m → F.layerEnergy m f ≤ F.layerEnergy ℓ f := by
+      intro m hm
+      induction m, hm using Nat.le_induction with
+      | base => rfl
+      | succ k _ ih => exact le_trans (F.layerEnergy_succ_le hF k f) ih
+    have hWN : F.layerEnergy N f = 0 :=
+      le_antisymm (hWℓ ▸ hWN_le N hℓ_le) (F.layerEnergy_nonneg N f)
+    rw [hWN]
+    exact mul_nonneg (sub_nonneg.mpr (hF.norm_A_sq_le 0 f))
+      (Finset.prod_nonneg fun k _ ↦ sub_nonneg.mpr (F.decayConstant_le_one hF k))
+  · have hne_R : ∀ k ∈ Finset.Ico 1 N, F.layerRange k ≠ {0} :=
+      fun k hk hRk ↦ hzero ⟨k, hk, hRk⟩
+    refine le_trans (F.layerEnergy_le_sub_norm_A_zero_mul_prod_one_sub_iotaRatio hF hN f) ?_
+    refine mul_le_mul_of_nonneg_left ?_ (sub_nonneg.mpr (hF.norm_A_sq_le 0 f))
+    have hprod : ∀ M, 1 ≤ M → M ≤ N →
+        ∏ ℓ ∈ Finset.Ico 1 M, (1 - F.iotaRatio ℓ) ≤
+          ∏ ℓ ∈ Finset.Ico 1 M, (1 - F.decayConstant ℓ) := by
+      intro M hM hMN
+      induction M, hM using Nat.le_induction with
+      | base => simp
+      | succ k hk ih =>
+        have hkN : k ∈ Finset.Ico 1 N := Finset.mem_Ico.mpr ⟨hk, Nat.lt_of_succ_le hMN⟩
+        rw [Finset.prod_Ico_succ_top hk, Finset.prod_Ico_succ_top hk]
+        exact mul_le_mul (ih (Nat.le_of_succ_le hMN))
+          (by linarith [F.decayConstant_le_iotaRatio k (hne_R k hkN)])
+          (sub_nonneg.mpr (F.iotaRatio_le_one hF k))
+          (Finset.prod_nonneg fun ℓ _ ↦ sub_nonneg.mpr (F.decayConstant_le_one hF ℓ))
+    exact hprod N hN le_rfl
 /-- **Theorem II.4 (cone-invariant form)**: When $\mathcal{R}^{(\ell)}$ is cone-invariant for each
 $1 \le \ell < N$, Theorem II.4 holds with the literal unit-sphere constant `unitDecayConstant`. -/
 theorem layerEnergy_le_sub_norm_A_zero_mul_prod_one_sub_unitDecayConstant_of_coneInvariant
@@ -427,33 +487,62 @@ theorem minPosMeasure_mul_norm_sq_le_norm_inner_sq_mul
       rw [← Real.rpow_natCast, ← Real.rpow_mul hE.1]; norm_num
     rw [mul_pow, mul_pow, hCA_sq, hlam_sq] at hpow; linarith
   nlinarith [minPosMeasure_mul_norm_sq_le_integral_norm_sq hCM g]
+private lemma minPosMeasure_mul_le_one
+    (F : FeatureExtractor M μ ι) (ℓ : ℕ) {lam C_A : ℝ} {η : Lp ℂ 2 (μ ℓ)}
+    (hCM : 0 < minPosMeasure (μ ℓ)) (hE : (lam, η) ∈ F.pointSpectrum ℓ) (hCA : 0 < C_A)
+    (hη : ∀ᵐ x ∂(μ ℓ), C_A ^ (1 / 2 : ℝ) ≤ lam ^ (1 / 2 : ℝ) * (η x).re) :
+    minPosMeasure (μ ℓ) * C_A ≤ 1 := by
+  have huniv := F.measure_univ_lt_top_of_eigenfunction_lower_bound ℓ hE hCA hη
+  have hpos : 0 < (μ ℓ) Set.univ := by
+    by_contra h0
+    have he : (μ ℓ) Set.univ = 0 := nonpos_iff_eq_zero.mp (le_of_not_gt h0)
+    have hmin0 : minPosMeasure (μ ℓ) = 0 := by
+      unfold minPosMeasure; convert Real.sInf_empty; ext x
+      simp only [Set.mem_image, Set.mem_empty_iff_false, iff_false, not_exists]
+      rintro m ⟨⟨_, hmpos, _⟩, _⟩
+      exact hmpos.ne' (nonpos_iff_eq_zero.mp (he ▸ measure_mono (Set.subset_univ m)))
+    exact hCM.ne' hmin0
+  have hCM_le := minPosMeasure_le_toReal MeasurableSet.univ hpos huniv.1
+  exact le_trans (mul_le_mul_of_nonneg_right hCM_le hCA.le) (le_trans huniv.2.1 hE.2.1)
 /-- **Corollary II.6, part 1**:
 Under the hypotheses of Corollary II.6 at layer $\ell + 1$ with
-$\mathcal{R}^{(\ell + 1)} \setminus \{0\} \ne \emptyset$,
-$C^{(\ell + 1)} \ge C_{\mathcal{M}^{(\ell + 1)}} C_{A^{(\ell + 1)}} > 0$. -/
+$\mathcal{R}^{(\ell + 1)} \ne \emptyset$,
+$C^{(\ell + 1)} = 1$ if $\mathcal{R}^{(\ell + 1)} = \{0\}$ and otherwise
+$C^{(\ell + 1)} \ge C_{\mathcal{M}^{(\ell + 1)}} C_{A^{(\ell + 1)}} > 0$
+(so $C^{(\ell + 1)} \ge C_{\mathcal{M}^{(\ell + 1)}} C_{A^{(\ell + 1)}} > 0$ whenever
+$\mathcal{R}^{(\ell + 1)} \ne \emptyset$). -/
 theorem decayConstant_ge_minPosMeasure_mul
     (F : FeatureExtractor M μ ι) (ℓ : ℕ) {lam C_A : ℝ} {η : Lp ℂ 2 (μ (ℓ + 1))}
     (hCM : 0 < minPosMeasure (μ (ℓ + 1))) (hσ : ∀ h : Lp ℂ 2 (μ (ℓ + 1)),
       ∀ᵐ x ∂(μ (ℓ + 1)), 0 ≤ (F.σ ℓ h x).re ∧ (F.σ ℓ h x).im = 0)
     (hE : (lam, η) ∈ F.pointSpectrum (ℓ + 1)) (hCA : 0 < C_A)
     (hη : ∀ᵐ x ∂(μ (ℓ + 1)), C_A ^ (1 / 2 : ℝ) ≤ lam ^ (1 / 2 : ℝ) * (η x).re)
-    (hne : (F.layerRange (ℓ + 1) \ {0}).Nonempty) :
+    (hne : (F.layerRange (ℓ + 1)).Nonempty) :
     minPosMeasure (μ (ℓ + 1)) * C_A ≤ F.decayConstant (ℓ + 1) := by
-  rw [decayConstant]; refine le_csInf ((hne.image _).image _) ?_
-  rintro _ ⟨u, ⟨g, ⟨hg, hg0⟩, rfl⟩, rfl⟩
-  have hgnorm : 0 < ‖g‖ := norm_pos_iff.mpr (Set.mem_singleton_iff.not.mp hg0)
-  have hg_ae : ∀ᵐ x ∂(μ (ℓ + 1)), 0 ≤ (g x).re ∧ (g x).im = 0 := by
-    rcases (F.mem_layerRange_iff (ℓ + 1) g).mp hg with ⟨_ | ⟨q, i⟩, f, rfl⟩
-    exact hσ (F.L ℓ i (F.propagate q f))
-  have hu_ae : ∀ᵐ x ∂(μ (ℓ + 1)),
-      0 ≤ (((‖g‖⁻¹ : ℂ) • g) x).re ∧ (((‖g‖⁻¹ : ℂ) • g) x).im = 0 := by
-    filter_upwards [Lp.coeFn_smul (‖g‖⁻¹ : ℂ) g, hg_ae] with x hsmul ⟨hre, him⟩
-    rw [hsmul, Pi.smul_apply]; simp [him, mul_nonneg (inv_nonneg.mpr hgnorm.le) hre]
-  have hunorm : ‖(‖g‖⁻¹ : ℂ) • g‖ = 1 :=
-    F.norm_eq_one_of_mem_normalizedLayerRange (ℓ + 1) ⟨g, ⟨hg, hg0⟩, rfl⟩
-  have hlow := F.minPosMeasure_mul_norm_sq_le_norm_inner_sq_mul (ℓ + 1) hCM hE hCA hη hu_ae
-  rw [hunorm, one_pow, mul_one] at hlow
-  exact le_trans hlow (F.le_pointSpectrumSup_of_mem_pointSpectrum (ℓ + 1) hE _)
+  by_cases hR : F.layerRange (ℓ + 1) = {0}
+  · rw [F.decayConstant_eq_one_of_layerRange_eq_singleton_zero (ℓ + 1) hR]
+    exact F.minPosMeasure_mul_le_one (ℓ + 1) hCM hE hCA hη
+  · have hne_sdiff : (F.layerRange (ℓ + 1) \ {0}).Nonempty := by
+      by_contra h_empty
+      rw [Set.not_nonempty_iff_eq_empty, Set.sdiff_eq_empty] at h_empty
+      rcases hne with ⟨g0, hg0⟩
+      exact hR (le_antisymm h_empty (Set.singleton_subset_iff.mpr (h_empty hg0 ▸ hg0)))
+    simp only [decayConstant, hR, ↓reduceIte]
+    refine le_csInf ((hne_sdiff.image _).image _) ?_
+    rintro _ ⟨u, ⟨g, ⟨hg, hg0⟩, rfl⟩, rfl⟩
+    have hgnorm : 0 < ‖g‖ := norm_pos_iff.mpr (Set.mem_singleton_iff.not.mp hg0)
+    have hg_ae : ∀ᵐ x ∂(μ (ℓ + 1)), 0 ≤ (g x).re ∧ (g x).im = 0 := by
+      rcases (F.mem_layerRange_iff (ℓ + 1) g).mp hg with ⟨_ | ⟨q, i⟩, f, rfl⟩
+      exact hσ (F.L ℓ i (F.propagate q f))
+    have hu_ae : ∀ᵐ x ∂(μ (ℓ + 1)),
+        0 ≤ (((‖g‖⁻¹ : ℂ) • g) x).re ∧ (((‖g‖⁻¹ : ℂ) • g) x).im = 0 := by
+      filter_upwards [Lp.coeFn_smul (‖g‖⁻¹ : ℂ) g, hg_ae] with x hsmul ⟨hre, him⟩
+      rw [hsmul, Pi.smul_apply]; simp [him, mul_nonneg (inv_nonneg.mpr hgnorm.le) hre]
+    have hunorm : ‖(‖g‖⁻¹ : ℂ) • g‖ = 1 :=
+      F.norm_eq_one_of_mem_normalizedLayerRange (ℓ + 1) ⟨g, ⟨hg, hg0⟩, rfl⟩
+    have hlow := F.minPosMeasure_mul_norm_sq_le_norm_inner_sq_mul (ℓ + 1) hCM hE hCA hη hu_ae
+    rw [hunorm, one_pow, mul_one] at hlow
+    exact le_trans hlow (F.le_pointSpectrumSup_of_mem_pointSpectrum (ℓ + 1) hE _)
 /-- **Corollary II.6, part 2**:
 Under Assumption II.1 and the hypotheses of Corollary II.6 on layers $\ell = 1, \ldots, N - 1$,
 $W_N(f) \le (\|f\|^2 - \|A^{(0)} f\|^2) \cdot \prod_{\ell=1}^{N-1}
@@ -470,20 +559,7 @@ theorem layerEnergy_le_of_discrete_measure_assumptions
       ∏ ℓ ∈ Finset.Ico 1 N, (1 - minPosMeasure (μ ℓ) * C_A ℓ) := by
   have hfactor_nonneg : ∀ ℓ ∈ Finset.Ico 1 N, 0 ≤ 1 - minPosMeasure (μ ℓ) * C_A ℓ := by
     intro ℓ hℓ; rcases hE ℓ hℓ with ⟨lam, η, hEℓ, hηℓ⟩
-    have huniv := F.measure_univ_lt_top_of_eigenfunction_lower_bound ℓ hEℓ (hCA ℓ hℓ) hηℓ
-    have : IsFiniteMeasure (μ ℓ) := ⟨huniv.1⟩
-    have hpos : 0 < (μ ℓ) Set.univ := by
-      by_contra h0
-      have he : (μ ℓ) Set.univ = 0 := nonpos_iff_eq_zero.mp (le_of_not_gt h0)
-      have hmin0 : minPosMeasure (μ ℓ) = 0 := by
-        unfold minPosMeasure; convert Real.sInf_empty; ext x
-        simp only [Set.mem_image, Set.mem_empty_iff_false, iff_false, not_exists]
-        rintro m ⟨⟨_, hmpos, _⟩, _⟩
-        exact hmpos.ne' (nonpos_iff_eq_zero.mp (he ▸ measure_mono (Set.subset_univ m)))
-      exact (hCM ℓ hℓ).ne' hmin0
-    have hCM_le := minPosMeasure_le_toReal MeasurableSet.univ hpos huniv.1
-    linarith [le_trans (mul_le_mul_of_nonneg_right hCM_le (hCA ℓ hℓ).le)
-      (le_trans huniv.2.1 hEℓ.2.1)]
+    linarith [F.minPosMeasure_mul_le_one ℓ (hCM ℓ hℓ) hEℓ (hCA ℓ hℓ) hηℓ]
   have hstep : ∀ k, 1 ≤ k → k ≤ N → F.layerEnergy k f ≤
       F.layerEnergy 1 f * ∏ ℓ ∈ Finset.Ico 1 k, (1 - minPosMeasure (μ ℓ) * C_A ℓ) := by
     intro k hk1 hkN
@@ -497,9 +573,13 @@ theorem layerEnergy_le_of_discrete_measure_assumptions
         by_cases hne : (F.layerRange m \ {0}).Nonempty
         · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' hm1
           rcases hE (j + 1) hmN with ⟨lam, η, hEm, hηm⟩
+          have hR_ne : F.layerRange (j + 1) ≠ {0} := by
+            rcases hne with ⟨g, hg, hg0⟩
+            intro heq; rw [heq] at hg; exact hg0 hg
           have hC := F.decayConstant_ge_minPosMeasure_mul j (hCM (j + 1) hmN)
-            (hσ j (Finset.mem_Ico.mp hmN).2) hEm (hCA (j + 1) hmN) hηm hne
-          have hiota := le_trans hC (F.decayConstant_le_iotaRatio (j + 1))
+            (hσ j (Finset.mem_Ico.mp hmN).2) hEm (hCA (j + 1) hmN) hηm
+            (hne.mono Set.sdiff_subset)
+          have hiota := le_trans hC (F.decayConstant_le_iotaRatio (j + 1) hR_ne)
           refine le_trans (F.layerEnergy_succ_le_one_sub_iotaRatio_mul hF (j + 1) f) ?_
           exact mul_le_mul_of_nonneg_left (by linarith) (F.layerEnergy_nonneg (j + 1) f)
         · have hWm : F.layerEnergy m f = 0 := by
@@ -529,8 +609,7 @@ theorem norm_constEigenfunction {G : Type u} [MeasurableSpace G] (μG : Measure 
     Real.norm_of_nonneg (Real.rpow_nonneg (inv_nonneg.mpr htoReal.le) _)]
   rw [Measure.real_def, Real.inv_rpow htoReal.le,
     inv_mul_cancel₀ (Real.rpow_pos_of_pos htoReal _).ne']
-/-- **Remark III.3** (`\label{rm: exp decay for nonabelian finite group scattering}`,
-lines 348–355):
+/-- **Remark III.3** (Section III.B):
 For a feature extractor over a finite group/set $G$ with uniform finite positive measure $\mu_G$
 where $(1, \mu_G(G)^{-1/2} \mathds{1}_G) \in E^{(\ell)}$ and $\sigma^{(\ell)} \ge 0$ a.e.,
 $W_N(f) \le (1 - 1 / \#G)^{N-1} \cdot (\|f\|^2 - \|A^{(0)} f\|^2)$. -/
@@ -686,9 +765,9 @@ def e1 : H2 := indicatorConstLp 2 (MeasurableSet.singleton (1 : Fin 2)) (by simp
 theorem inner_e0_self : ⟪e0, e0⟫_ℂ = 1 := by rw [inner_self_eq_norm_sq_to_K, norm_e0]; simp
 theorem inner_e1_self : ⟪e1, e1⟫_ℂ = 1 := by rw [inner_self_eq_norm_sq_to_K, norm_e1]; simp
 /-- Orthogonal projection onto $\mathbb{C} e_0$. -/
-def proj0 : H2 →L[ℂ] H2 := (innerSL ℂ e0).smulRight e0
+@[expose] def proj0 : H2 →L[ℂ] H2 := (innerSL ℂ e0).smulRight e0
 /-- Orthogonal projection onto $\mathbb{C} e_1$. -/
-def proj1 : H2 →L[ℂ] H2 := (innerSL ℂ e1).smulRight e1
+@[expose] def proj1 : H2 →L[ℂ] H2 := (innerSL ℂ e1).smulRight e1
 @[simp] theorem proj0_apply (h : H2) : proj0 h = ⟪e0, h⟫_ℂ • e0 := rfl
 @[simp] theorem proj1_apply (h : H2) : proj1 h = ⟪e1, h⟫_ℂ • e1 := rfl
 theorem norm_linComb_sq (a b : ℝ) : ‖(a : ℂ) • e0 + (b : ℂ) • e1‖ ^ 2 = a ^ 2 + b ^ 2 := by
@@ -818,9 +897,11 @@ theorem three_quarters_le_sInf_unitLayerRange_one :
   rintro _ ⟨g, hg, rfl⟩; exact (three_quarters_le_of_mem_unitLayerRange_one hg).1
 theorem three_quarters_le_unitDecayConstant_one :
     (3 / 4 : ℝ) ≤ counterexampleExtractor.unitDecayConstant 1 := by
-  rw [FeatureExtractor.unitDecayConstant]
-  refine le_csInf ⟨_, e1, mem_unitLayerRange_one_e1, rfl⟩ ?_
-  rintro _ ⟨g, hg, rfl⟩; exact (three_quarters_le_of_mem_unitLayerRange_one hg).2
+  by_cases hR : counterexampleExtractor.layerRange 1 = {0}
+  · simp [FeatureExtractor.unitDecayConstant, hR]; norm_num
+  · simp only [FeatureExtractor.unitDecayConstant, hR, ↓reduceIte]
+    refine le_csInf ⟨_, e1, mem_unitLayerRange_one_e1, rfl⟩ ?_
+    rintro _ ⟨g, hg, rfl⟩; exact (three_quarters_le_of_mem_unitLayerRange_one hg).2
 /-- Input signal $f = \frac{1}{2} e_0 \in \mathbb{C}^2$ witnessing the failure of the unnormalized
 unit-sphere formula when $\mathcal{R}^{(1)}$ is not cone-invariant. -/
 def witnessInput : H2 := ((1 / 2 : ℝ) : ℂ) • e0
@@ -829,7 +910,7 @@ def witnessInput : H2 := ((1 / 2 : ℝ) : ℂ) • e0
 @[simp] theorem inner_e1_witnessInput : ⟪e1, witnessInput⟫_ℂ = 0 := by
   rw [witnessInput, inner_smul_right, inner_e1_e0, mul_zero]
 theorem propagate_one_witnessInput :
-    counterexampleExtractor.propagate (Path.snoc Path.nil PUnit.unit) witnessInput =
+    counterexampleExtractor.propagate (Path.snoc Path.nil default) witnessInput =
       witnessInput := by
   change clampSigma witnessInput = witnessInput
   rw [clampSigma, inner_e0_witnessInput, inner_e1_witnessInput]; simp [witnessInput]
@@ -837,7 +918,7 @@ theorem iotaRatio_one_eq_zero : counterexampleExtractor.iotaRatio 1 = 0 := by
   refine le_antisymm ?_ (counterexampleExtractor.iotaRatio_nonneg 1)
   have hmem : witnessInput ∈ counterexampleExtractor.layerRange 1 \ {0} := by
     refine ⟨propagate_one_witnessInput ▸ counterexampleExtractor.propagate_mem_layerRange
-      (Path.snoc Path.nil PUnit.unit) witnessInput, ?_⟩
+      (Path.snoc Path.nil default) witnessInput, ?_⟩
     simp only [Set.mem_singleton_iff]; intro h0
     have hn : ‖witnessInput‖ = 1 / 2 := by simp [witnessInput, norm_smul, norm_e0]
     rw [h0, norm_zero] at hn; norm_num at hn
@@ -922,10 +1003,10 @@ theorem eigenfunction_emptyLayerExtractor :
           (hμs := measure_ne_top _ _) (c := (1 : ℂ)))
     filter_upwards [hcoe] with x hx
     rw [hx, Set.indicator_univ]; norm_num
-/-- **Counterexample to Corollary II.6, part 1 without $\mathcal{R}^{(\ell)} \setminus \{0\} \ne
-\emptyset$**: Under the paper's empty-infimum-is-zero convention (Section II.C, line 244 &
-Appendix A, line 408), `emptyLayerExtractor` satisfies Assumption II.1 and all hypotheses of
-Corollary II.6 with $C_{\mathcal{M}^{(1)}} = 1$ and $C_{A^{(1)}} = 1$, yet
+/-- **Counterexample to Corollary II.6, part 1 without $\mathcal{R}^{(\ell)} \ne \emptyset$**:
+Under the paper's empty-infimum-is-zero convention (Section 2.3), `emptyLayerExtractor` satisfies
+Assumption 2.1 and all hypotheses of Corollary 2.6 with $C_{\mathcal{M}^{(1)}} = 1$ and
+$C_{A^{(1)}} = 1$, yet
 $C^{(1)} = C^{(1)}_{\mathrm{unit}} = 0 < 1 = C_{\mathcal{M}^{(1)}} C_{A^{(1)}}$. -/
 theorem decayConstant_lt_minPosMeasure_mul_one :
     emptyLayerExtractor.decayConstant 1 = 0 ∧
@@ -936,11 +1017,27 @@ theorem decayConstant_lt_minPosMeasure_mul_one :
     ext g; simp only [FeatureExtractor.mem_layerRange_iff, Set.mem_empty_iff_false, iff_false]
     rintro ⟨p, _, _⟩; exact IsEmpty.false p
   have hdecay : emptyLayerExtractor.decayConstant 1 = 0 := by
-    simp [FeatureExtractor.decayConstant, FeatureExtractor.normalizedLayerRange_def, hR]
+    simp [FeatureExtractor.decayConstant, FeatureExtractor.normalizedLayerRange_def, hR,
+      Set.empty_ne_singleton]
   have hunit : emptyLayerExtractor.unitDecayConstant 1 = 0 := by
-    simp [FeatureExtractor.unitDecayConstant, FeatureExtractor.unitLayerRange_def, hR]
+    simp [FeatureExtractor.unitDecayConstant, FeatureExtractor.unitLayerRange_def, hR,
+      Set.empty_ne_singleton]
   refine ⟨hdecay, hunit, ?_⟩
   rw [hdecay, minPosMeasure_count]; norm_num
+
+private example :
+    let F : FeatureExtractor (fun _ ↦ Fin 1) (fun _ ↦ Measure.count) (fun _ ↦ PUnit.{1}) :=
+      FeatureExtractor.feedforward (W := fun _ ↦ ContinuousLinearMap.id ℂ H1)
+        (σ := fun _ _ ↦ 0) (lipschitz_σ := fun _ ↦ LipschitzWith.const 0 |>.weaken zero_le_one)
+        (map_zero_σ := fun _ ↦ rfl) (A := fun _ ↦ ContinuousLinearMap.id ℂ H1)
+    F.layerRange 1 = {0} ∧ F.decayConstant 1 = 1 := by
+  intro F
+  have hR : F.layerRange 1 = {0} := by
+    ext g; simp only [FeatureExtractor.mem_layerRange_iff, Set.mem_singleton_iff]
+    constructor
+    · rintro ⟨_ | ⟨q, i⟩, f, rfl⟩; rfl
+    · rintro rfl; exact ⟨Path.snoc Path.nil PUnit.unit, 0, rfl⟩
+  exact ⟨hR, F.decayConstant_eq_one_of_layerRange_eq_singleton_zero 1 hR⟩
 end EmptyLayerRangeCounterexample
 end
 end Papers.arxiv_2502_15004

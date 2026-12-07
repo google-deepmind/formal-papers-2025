@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Onrina Chandra, Min-ge Xie, "Finite-Sample
    Valid Rank Confidence Sets for a Broad Class of Statistical and Machine Learning Models",
-   arXiv:2512.00316 (v1), https://arxiv.org/abs/2512.00316. Original paper copyright (c) 2025
+   arXiv:2512.00316 (v2), https://arxiv.org/abs/2512.00316. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -31,25 +31,25 @@ import Mathlib.Tactic.Ring
 # Case Studies: Finite-Sample Valid Rank Confidence Sets
 
 Formalization of the four statistical ranking models and finite-sample rank coverage arguments
-from Chandra and Xie (`arXiv:2512.00316v1`, Example 2.1 and Section 3) under standard Lean axioms.
+from Chandra and Xie (`arXiv:2512.00316v2`, Example 2.1 and Section 3) under standard Lean axioms.
 
 ## Source correspondence
 
-- `\label{subsec:Example 2.1}` (`arXiv:2512.00316v1`): `gaussianSampleMean`, `gaussianScoreH`,
+- `\label{subsec:Example 2.1}` (`arXiv:2512.00316v2`): `gaussianSampleMean`, `gaussianScoreH`,
   `gaussianPivotDiff`, `gaussianPivotT`, `gaussianBorelSet`, `gaussianLowerSet`,
   `gaussianUpperSet`, `gaussian_brackets_valid`, `coverage_gaussianRankConfidenceSet`,
   `coverage_gaussianObservableBrackets`, `gaussianCandidateRankSet`.
-- `\label{quanteg}` (`arXiv:2512.00316v1`, Section 3.1): `quantileBelowCount`,
+- `\label{quanteg}` (`arXiv:2512.00316v2`, Section 3.1): `quantileBelowCount`,
   `quantileOrderBracketLower`, `quantileOrderBracketUpper`, `quantile_oracle_bracket`,
   `quantileLowerNeighborSet`, `quantileUpperNeighborSet`, `quantile_brackets_valid`,
   `quantileBorelSet`, `quantileRankConfidenceSet`, `binomialIntervalMass`,
   `coverage_quantileRankConfidenceSet`, `coverage_quantileRankConfidenceSet_of_binomial`,
   `quantileEmpiricalCDF`, `quantileSampleEstimate`, `quantileSampleEstimate_eq_sInf`.
-- `\label{football}` (`arXiv:2512.00316v1`, Section 3.2): `regressionScoreH`,
+- `\label{football}` (`arXiv:2512.00316v2`, Section 3.2): `regressionScoreH`,
   `ols_oracle_identity`, `regressionLowerNeighborSet`, `regressionUpperNeighborSet`,
   `regression_brackets_valid`, `regressionBorelSet`, `regressionRankConfidenceSet`,
   `coverage_regressionRankConfidenceSet`, `coverage_regressionRankConfidenceSet_fixedScale`.
-- `\label{PL}` (`arXiv:2512.00316v1`, Section 3.3): `plSubsetSum`, `plPrefixSum`,
+- `\label{PL}` (`arXiv:2512.00316v2`, Section 3.3): `plSubsetSum`, `plPrefixSum`,
   `plChoiceInterval`, `pl_topChoice_uniformMeasure_prob`, `plConstraintRowLower`,
   `plConstraintRowUpper`, `pl_constraint_matrix_iff`, `PlTripleRealization`,
   `pl_ratio_j1_j2_lower`, `pl_ratio_j1_j2_upper`, `pl_ratio_j1_j3_lower`, `pl_ratio_j1_j3_upper`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Atsushi Miki, Toshiyasu Matsushima,
    "Necessary and Sufficient Conditions for Capacity-Achieving Private Information Retrieval
-   with Adversarial Servers", arXiv:2511.06003 (v1), https://arxiv.org/abs/2511.06003. Original
+   with Adversarial Servers", arXiv:2511.06003 (v4), https://arxiv.org/abs/2511.06003. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,17 +19,16 @@ import Mathlib.Tactic
 /-!
 # Necessary and Sufficient Conditions for Robust, Byzantine, and Colluding PIR Privacy
 
-Formalizes Section 3 (information-theoretic correctness and privacy definitions, Eqs.
-`\label{correctness}`),
-Section 5.2 (Lemmas 1–3 and Theorem 2: conditions for robust and Byzantine privacy), and
+Formalizes Section 3 (information-theoretic correctness and privacy definitions, Eqs. (4)–(5),
+(8)–(9)), Section 5.2 (Lemmas 1–3 and Theorem 2: conditions for robust and Byzantine privacy), and
 Section 5.4 (Lemmas 5–6 and Theorem 4: conditions for colluding privacy) of Miki–Matsushima
-(`arXiv:2511.06003v1`).
+(`arXiv:2511.06003v4`).
 
 ## Main declarations
 
 - `Papers.arxiv_2511_06003.condEntropyRVReal_message_eq_zero_of_isCorrectDecoder`:
   information-theoretic correctness $H(\mathcal{W}_m \mid \mathcal{X}_{1:S}^{(m)},
-  \mathcal{Q}_{1:S}^{(m)}) = 0$ (Eq. `\label{correctness}`) from linear decoding (Theorem 1).
+  \mathcal{Q}_{1:S}^{(m)}) = 0$ (Eq. (4)) from linear decoding (Theorem 1).
 - `Papers.arxiv_2511_06003.singleQuery`, `Papers.arxiv_2511_06003.subsetQuery`,
   `Papers.arxiv_2511_06003.feasibleFactorsSingle`, `Papers.arxiv_2511_06003.feasibleFactors`:
   query projections $\mathcal{Q}_j^{(m)}$, $\mathcal{Q}_{\mathcal{T}}^{(m)}$ and feasible
@@ -64,11 +63,11 @@ Section 5.4 (Lemmas 5–6 and Theorem 4: conditions for colluding privacy) of Mi
 ## Source correspondence
 
 - Section 3:
-  - Eq. `\label{correctness}`: `condEntropyRVReal_message_eq_zero_of_isCorrectDecoder`.
-  - Eq. `\label{privacy}`: `IsColludingPrivate`, `mutualInfoRV_subsetQuery_eq_zero_iff`.
-  - Eq. `\label{robustprivacy}` & `\label{byzantineprivacy}`: `IsSingleServerPrivate`,
+  - Eq. (4) (`arxiv.tex:152`): `condEntropyRVReal_message_eq_zero_of_isCorrectDecoder`.
+  - Eq. (5) (`arxiv.tex:168`): `IsColludingPrivate`, `mutualInfoRV_subsetQuery_eq_zero_iff`.
+  - Eqs. (8)–(9) (`arxiv.tex:184–187`): `IsSingleServerPrivate`,
     `mutualInfoRV_singleQuery_eq_zero_iff`.
-- Section 5.2 (lines 486–599):
+- Section 5.2 (`arxiv.tex:486–599`):
   - Lemma 1:
     `mutualInfoRV_singleQuery_eq_zero_of_singleQueryProb_eq`.
   - Lemma 2: `condEntropyRVReal_theta_fullQuery_eq_zero`.
@@ -78,7 +77,7 @@ Section 5.4 (Lemmas 5–6 and Theorem 4: conditions for colluding privacy) of Mi
     `singleQueryProb_eq_iff_card_feasibleFactorsSingle_eq`,
     `measureReal_singleQuery_eq_iff_card_feasibleFactorsSingle_eq`,
     `posteriorThetaEntropy_eq_log_iff_forall_card_feasibleFactors_eq`.
-- Section 5.4 (lines 736–812):
+- Section 5.4 (`arxiv.tex:738–815`):
   - Lemma 5:
     `mutualInfoRV_subsetQuery_eq_zero_of_subsetQueryProb_eq`.
   - Lemma 6: `fiberEntropy_fullQuery_given_subsetQuery_eq`,
@@ -91,7 +90,7 @@ Section 5.4 (Lemmas 5–6 and Theorem 4: conditions for colluding privacy) of Mi
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -108,7 +107,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {S M Lw : ℕ} {ℓ : Fin S → ℕ} 
   [CommSemiring R] [Fintype R] [MeasurableSpace R] [MeasurableSingletonClass R]
   {F : Type*} [Fintype F] [MeasurableSpace F] [MeasurableSingletonClass F]
 
-/-- **Information-theoretic correctness (Eq. `\label{correctness}`) from Theorem 1**:
+/-- **Information-theoretic correctness (Eq. (4), `arxiv.tex:152`) from Theorem 1**:
 If for every query realization $f \in F$, the linear PIR query $Q(f)$ admits a decoding matrix
 $D_m(f)$ satisfying $D_m(f) Q_{1:S}^{(m)}(f) = \mathrm{targetBlockMatrix}\ m$, then the desired
 message $\mathcal{W}_m$ has zero conditional Shannon entropy given the server responses
@@ -140,7 +139,7 @@ theorem condEntropyRVReal_message_eq_zero_of_isCorrectDecoder
   exact condEntropyRVReal_comp_self Measurable.of_discrete hXF
 
 omit [Fintype F] in
-/-- **Information-theoretic correctness (Eq. `\label{correctness}`) conditioned directly on
+/-- **Information-theoretic correctness (Eq. (4), `arxiv.tex:152`) conditioned directly on
 $(\mathcal{X}_{1:S}^{(m)}, Q_{1:S}^{(m)})$**:
 If the decoding matrix depends on the realized stacked query matrix $Q_{1:S}^{(m)}$ and recovers
 $W_m$ for every realization $f \in F$, then
@@ -179,7 +178,7 @@ theorem condEntropyRVReal_message_eq_zero_of_isCorrectDecoder_query
   rw [hg_eq]
   exact condEntropyRVReal_comp_self Measurable.of_discrete hXQ
 
-/-- **Equivalence between information-theoretic correctness (Eq. `\label{correctness}`) and
+/-- **Equivalence between information-theoretic correctness (Eq. (4), `arxiv.tex:152`) and
 Theorem 1**:
 Over a finite field $K$, under the uniform product distribution on $(F, \mathcal{W}_{1:M})$,
 $H(\mathcal{W}_m \mid \mathcal{X}_{1:S}^{(m)}, Q_{1:S}^{(m)}) = 0$ holds if and only if every
@@ -325,7 +324,7 @@ variable {M N : ℕ} {F Q : Type*}
 
 /-- Full query tuple $\mathcal{Q}_{1:N}^{(m)}(f) = \psi(m, f)$ sent to all $N$ servers when the
 desired message index is $m$ and the random query factor is $f \in F$ (Section 5.2, line 488). -/
-def fullQuery (ψ : Fin M × F → (Fin N → Q)) (m : Fin M) (f : F) : Fin N → Q :=
+@[expose] def fullQuery (ψ : Fin M × F → (Fin N → Q)) (m : Fin M) (f : F) : Fin N → Q :=
   ψ (m, f)
 
 @[simp]
@@ -334,7 +333,7 @@ theorem fullQuery_apply (ψ : Fin M × F → (Fin N → Q)) (m : Fin M) (f : F) 
 
 /-- Single-server query $\mathcal{Q}_j^{(m)}(f) = \psi(m, f)_j$ sent to server $j \in [1:N]$
 (Section 5.2, line 491). -/
-def singleQuery (ψ : Fin M × F → (Fin N → Q)) (m : Fin M) (j : Fin N) (f : F) : Q :=
+@[expose] def singleQuery (ψ : Fin M × F → (Fin N → Q)) (m : Fin M) (j : Fin N) (f : F) : Q :=
   ψ (m, f) j
 
 @[simp]
@@ -344,7 +343,7 @@ theorem singleQuery_apply (ψ : Fin M × F → (Fin N → Q)) (m : Fin M) (j : F
 /-- Colluding server-subset query $\mathcal{Q}_{\mathcal{T}}^{(m)}(f) =
 (\psi(m, f)_j)_{j \in \mathcal{T}}$ sent to a subset of servers $\mathcal{T} \subseteq [1:N]$
 (Section 5.4, line 737). -/
-def subsetQuery (ψ : Fin M × F → (Fin N → Q)) (m : Fin M) (T : Finset (Fin N)) (f : F) :
+@[expose] def subsetQuery (ψ : Fin M × F → (Fin N → Q)) (m : Fin M) (T : Finset (Fin N)) (f : F) :
     T → Q :=
   fun j ↦ ψ (m, f) j.1
 
@@ -354,7 +353,7 @@ theorem subsetQuery_apply (ψ : Fin M × F → (Fin N → Q)) (m : Fin M) (T : F
 
 /-- Restricts a full query tuple $q : \mathrm{Fin}\ N \to Q$ to a server subset
 $\mathcal{T} \subseteq [1:N]$. -/
-def restrictQuery (T : Finset (Fin N)) (q : Fin N → Q) : T → Q :=
+@[expose] def restrictQuery (T : Finset (Fin N)) (q : Fin N → Q) : T → Q :=
   fun j ↦ q j.1
 
 @[simp]
@@ -370,8 +369,8 @@ variable [Fintype F] [DecidableEq Q]
 
 /-- The feasible random-factor set $\{F \mid \mathcal{Q}_j^{(m)} = q_j\}$ producing single-server
 query realization $q_j$ at server $j$ for desired message $m$
-(Section 5.2, Theorem 2, Eq. `\label{theoremrobust}`). -/
-def feasibleFactorsSingle (ψ : Fin M × F → (Fin N → Q)) (m : Fin M) (j : Fin N) (qj : Q) :
+(Section 5.2, Theorem 2, Eq. (43), `arxiv.tex:568`). -/
+@[expose] def feasibleFactorsSingle (ψ : Fin M × F → (Fin N → Q)) (m : Fin M) (j : Fin N) (qj : Q) :
     Finset F :=
   Finset.univ.filter fun f : F ↦ singleQuery ψ m j f = qj
 
@@ -383,8 +382,8 @@ theorem mem_feasibleFactorsSingle_iff {ψ : Fin M × F → (Fin N → Q)} {m : F
 
 /-- The feasible random-factor set $\{F \mid \mathcal{Q}_{\mathcal{T}}^{(m)} = q_{\mathcal{T}}\}$
 producing subset query realization $q_{\mathcal{T}}$ on colluding servers $\mathcal{T}$ for desired
-message $m$ (Section 5.4, Theorem 4, Eq. `\label{theorem1}`). -/
-def feasibleFactors (ψ : Fin M × F → (Fin N → Q)) (m : Fin M) (T : Finset (Fin N))
+message $m$ (Section 5.4, Theorem 4, Eq. (94), `arxiv.tex:786`). -/
+@[expose] def feasibleFactors (ψ : Fin M × F → (Fin N → Q)) (m : Fin M) (T : Finset (Fin N))
     (qT : T → Q) : Finset F :=
   Finset.univ.filter fun f : F ↦ subsetQuery ψ m T f = qT
 
@@ -396,8 +395,8 @@ theorem mem_feasibleFactors_iff {ψ : Fin M × F → (Fin N → Q)} {m : Fin M}
 
 /-- The probability $\mathrm{Pr}\{\mathcal{Q}_j^{(m)} = q_j\} =
 \frac{|\{F \mid \mathcal{Q}_j^{(m)} = q_j\}|}{|\mathcal{F}|}$ under uniform $F \in \mathcal{F}$
-(Section 5.2, Lemma 1 & Theorem 2, Eqs. `\label{sufficient1}`). -/
-def singleQueryProb (ψ : Fin M × F → (Fin N → Q)) (m : Fin M) (j : Fin N) (qj : Q) : ℝ :=
+(Section 5.2, Lemma 1 & Theorem 2, Eq. (32), `arxiv.tex:499`). -/
+@[expose] def singleQueryProb (ψ : Fin M × F → (Fin N → Q)) (m : Fin M) (j : Fin N) (qj : Q) : ℝ :=
   ((feasibleFactorsSingle ψ m j qj).card : ℝ) / (Fintype.card F : ℝ)
 
 theorem singleQueryProb_def (ψ : Fin M × F → (Fin N → Q)) (m : Fin M) (j : Fin N) (qj : Q) :
@@ -406,8 +405,8 @@ theorem singleQueryProb_def (ψ : Fin M × F → (Fin N → Q)) (m : Fin M) (j :
 
 /-- The probability $\mathrm{Pr}\{\mathcal{Q}_{\mathcal{T}}^{(m)} = q_{\mathcal{T}}\} =
 \frac{|\{F \mid \mathcal{Q}_{\mathcal{T}}^{(m)} = q_{\mathcal{T}}\}|}{|\mathcal{F}|}$ under uniform
-$F \in \mathcal{F}$ (Section 5.4, Lemma 5 & Theorem 4, Eq. `\label{colludingsufficient}`). -/
-def subsetQueryProb (ψ : Fin M × F → (Fin N → Q)) (m : Fin M) (T : Finset (Fin N))
+$F \in \mathcal{F}$ (Section 5.4, Lemma 5 & Theorem 4, Eq. (87), `arxiv.tex:747`). -/
+@[expose] def subsetQueryProb (ψ : Fin M × F → (Fin N → Q)) (m : Fin M) (T : Finset (Fin N))
     (qT : T → Q) : ℝ :=
   ((feasibleFactors ψ m T qT).card : ℝ) / (Fintype.card F : ℝ)
 
@@ -516,8 +515,7 @@ def feasibleFullQueries (ψ : Fin M × F → (Fin N → Q)) (m : Fin M) (T : Fin
 /-- Bijectivity of $\psi$ implies
 $|\{\psi(m, F) \mid \mathcal{Q}_{\mathcal{T}}^{(m)} = q_{\mathcal{T}}\}| =
 |\{F \mid \mathcal{Q}_{\mathcal{T}}^{(m)} = q_{\mathcal{T}}\}|$
-(Section 5.2, lines 584–585, Eq. `\label{conc1}` & Section 5.4, lines 803–804,
-Eq. `\label{key}`). -/
+(Section 5.2, Eq. (55), `arxiv.tex:585–586` & Section 5.4, Eq. (106), `arxiv.tex:806–807`). -/
 theorem card_feasibleFullQueries_eq_card_feasibleFactors
     {ψ : Fin M × F → (Fin N → Q)} (hψ : Function.Injective ψ)
     (m : Fin M) (T : Finset (Fin N)) (qT : T → Q) :
@@ -527,8 +525,7 @@ theorem card_feasibleFullQueries_eq_card_feasibleFactors
 
 /-- Set of all full query realizations $\{\mathcal{Q}_{1:N}^{(\theta)} \mid
 \mathcal{Q}_{\mathcal{T}}^{(\theta)} = q_{\mathcal{T}}\}$ across all $\theta \in [1:M]$
-(Section 5.2, line 582, Eq. `\label{pri1}` & Section 5.4, line 801,
-Eq. `\label{pri}`). -/
+(Section 5.2, Eq. (52), `arxiv.tex:583` & Section 5.4, Eq. (103), `arxiv.tex:804`). -/
 def totalFeasibleFullQueries (ψ : Fin M × F → (Fin N → Q)) (T : Finset (Fin N))
     (qT : T → Q) : Finset (Fin N → Q) :=
   (Finset.univ.filter fun mf : Fin M × F ↦ subsetQuery ψ mf.1 T mf.2 = qT).image ψ
@@ -544,12 +541,12 @@ theorem card_totalFeasibleFullQueries_eq_sum
   simp only [feasibleFactors, Finset.card_filter]
   rw [Fintype.sum_prod_type]
 
-/-- Equivalence between Eq. `\label{pri1}` / `\label{pri}`
+/-- Equivalence between Eq. (52) / Eq. (103)
 ($\forall m, |\{\mathcal{Q}_{1:N}^{(\theta)} \mid
 \mathcal{Q}_{\mathcal{T}}^{(\theta)} = q_{\mathcal{T}}\}| =
 M |\{\mathcal{Q}_{1:N}^{(m)} \mid \mathcal{Q}_{\mathcal{T}}^{(m)} = q_{\mathcal{T}}\}|$) and
 equal feasible random-factor counts across $m, m' \in [1:M]$
-(Section 5.2, lines 582–585 & Section 5.4, lines 801–804). -/
+(Section 5.2, `arxiv.tex:583–586` & Section 5.4, `arxiv.tex:804–807`). -/
 theorem forall_card_totalFeasibleFullQueries_eq_mul_iff
     {ψ : Fin M × F → (Fin N → Q)} (hψ : Function.Injective ψ)
     (T : Finset (Fin N)) (qT : T → Q) :
@@ -626,7 +623,7 @@ variable {M N : ℕ} {F Q : Type*} [Fintype F] [Nonempty F] [DecidableEq Q]
 /-- The posterior probability mass function $\mathrm{Pr}\{\theta = m \mid
 \mathcal{Q}_{\mathcal{T}}^{(\theta)} = q_{\mathcal{T}}\}$ of the desired message index $\theta$
 given a received colluding-server query realization $q_{\mathcal{T}}$
-(Section 5.2, lines 574–576, Eq. `\label{p2}` & Section 5.4, lines 791–793, Eq. `\label{p1}`). -/
+(Section 5.2, Eq. (48), `arxiv.tex:575–577` & Section 5.4, Eq. (98), `arxiv.tex:794–796`). -/
 def posteriorThetaPMF [NeZero M] (ψ : Fin M × F → (Fin N → Q)) (T : Finset (Fin N))
     (qT : T → Q)
     (hqT : (PMF.uniformFintype (Fin M × F)).map (fun mf ↦ subsetQuery ψ mf.1 T mf.2) qT ≠ 0) :
@@ -634,7 +631,7 @@ def posteriorThetaPMF [NeZero M] (ψ : Fin M × F → (Fin N → Q)) (T : Finset
   ((PMF.uniformFintype (Fin M × F)).fiberCond
     (fun mf ↦ subsetQuery ψ mf.1 T mf.2) qT hqT).map Prod.fst
 
-/-- **Posterior entropy equivalence in Theorems 2 and 4 (Eqs. `\label{p1}`)**:
+/-- **Posterior entropy equivalence in Theorems 2 and 4 (Eqs. (48), (98))**:
 For any received query realization $q_{\mathcal{T}}$ in the support, the posterior Shannon entropy
 $H(\theta \mid \mathcal{Q}_{\mathcal{T}}^{(\theta)} = q_{\mathcal{T}})$ equals $\log M$ if and only
 if the posterior distribution is uniform ($\forall m, \mathrm{Pr}\{\theta = m \mid
@@ -942,7 +939,7 @@ abbrev PIRProbSpace (M : ℕ) (F W : Type*) : Type _ :=
 
 /-- Canonical joint probability measure on `PIRProbSpace M F W` with uniform $(\theta, F)$
 independent of $\mu_W$. -/
-def pirJointMeasure (μW : Measure W) : Measure (PIRProbSpace M F W) :=
+@[expose] def pirJointMeasure (μW : Measure W) : Measure (PIRProbSpace M F W) :=
   ((PMF.uniformFintype (Fin M × F)).toMeasure).prod μW
 
 instance instIsProbabilityMeasurePirJointMeasure (μW : Measure W) [IsProbabilityMeasure μW] :
@@ -950,40 +947,41 @@ instance instIsProbabilityMeasurePirJointMeasure (μW : Measure W) [IsProbabilit
   Measure.prod.instIsProbabilityMeasure _ _
 
 /-- The desired message index random variable $\theta : \Omega \to \mathrm{Fin}\ M$. -/
-def thetaRV : PIRProbSpace M F W → Fin M :=
+@[expose] def thetaRV : PIRProbSpace M F W → Fin M :=
   fun ω ↦ ω.1.1
 
 /-- The query random factor random variable $F_{\mathrm{rv}} : \Omega \to F$. -/
-def factorRV : PIRProbSpace M F W → F :=
+@[expose] def factorRV : PIRProbSpace M F W → F :=
   fun ω ↦ ω.1.2
 
 /-- The message tuple random variable $\mathcal{W}_{1:M} : \Omega \to W$. -/
-def messagesRV : PIRProbSpace M F W → W :=
+@[expose] def messagesRV : PIRProbSpace M F W → W :=
   fun ω ↦ ω.2
 
 /-- The single-server query random variable $\mathcal{Q}_j^{(\theta)} : \Omega \to Q$ received by
 server $j$. -/
-def singleQueryRV (ψ : Fin M × F → (Fin N → Q)) (j : Fin N) : PIRProbSpace M F W → Q :=
+@[expose] def singleQueryRV (ψ : Fin M × F → (Fin N → Q)) (j : Fin N) : PIRProbSpace M F W → Q :=
   fun ω ↦ singleQuery ψ ω.1.1 j ω.1.2
 
 /-- The colluding-subset query random variable
 $\mathcal{Q}_{\mathcal{T}}^{(\theta)} : \Omega \to (\mathcal{T} \to Q)$ received by servers in
 $\mathcal{T}$. -/
-def subsetQueryRV (ψ : Fin M × F → (Fin N → Q)) (T : Finset (Fin N)) :
+@[expose] def subsetQueryRV (ψ : Fin M × F → (Fin N → Q)) (T : Finset (Fin N)) :
     PIRProbSpace M F W → (T → Q) :=
   fun ω ↦ subsetQuery ψ ω.1.1 T ω.1.2
 
-/-- Information-theoretic colluding privacy predicate (Section 3, Eq. `\label{privacy}`):
+/-- Information-theoretic colluding privacy predicate (Section 3, Eq. (5), `arxiv.tex:168`):
 $I(\theta; \mathcal{Q}_{\mathcal{T}}^{(\theta)}, \mathcal{W}_{1:M}) = 0$. -/
-def IsColludingPrivate (ψ : Fin M × F → (Fin N → Q)) (T : Finset (Fin N))
+@[expose] def IsColludingPrivate (ψ : Fin M × F → (Fin N → Q)) (T : Finset (Fin N))
     [MeasurableSpace (T → Q)] (μW : Measure W) : Prop :=
   mutualInfoRV thetaRV (fun ω ↦ (subsetQueryRV ψ T ω, messagesRV ω))
     (pirJointMeasure (M := M) (F := F) μW) = 0
 
-/-- Information-theoretic single-server privacy predicate for robust PIR ($N = S + U$, Eq.
-`\label{robustprivacy}`) and Byzantine PIR ($N = S + 2B$, Eq. `\label{byzantineprivacy}`):
+/-- Information-theoretic single-server privacy predicate for robust PIR ($N = S + U$, Eq. (8),
+`arxiv.tex:184`) and Byzantine PIR ($N = S + 2B$, Eq. (9), `arxiv.tex:187`):
 $I(\theta; \mathcal{Q}_j^{(\theta)}, \mathcal{W}_{1:M}) = 0$. -/
-def IsSingleServerPrivate (ψ : Fin M × F → (Fin N → Q)) (j : Fin N) (μW : Measure W) : Prop :=
+@[expose] def IsSingleServerPrivate (ψ : Fin M × F → (Fin N → Q))
+    (j : Fin N) (μW : Measure W) : Prop :=
   mutualInfoRV thetaRV (fun ω ↦ (singleQueryRV ψ j ω, messagesRV ω))
     (pirJointMeasure (M := M) (F := F) μW) = 0
 
@@ -1118,7 +1116,7 @@ theorem mutualInfoRV_subsetQuery_eq_zero_of_subsetQueryProb_eq
 
 omit [MeasurableSpace Q] [MeasurableSingletonClass Q] in
 /-- **Necessary and sufficient characterization of Colluding Privacy (Section 5.4, Lemma 5 &
-Theorem 4, Eqs. `\label{privacy}`)**:
+Theorem 4, Eq. (5), `arxiv.tex:168`)**:
 $I(\theta; \mathcal{Q}_{\mathcal{T}}^{(\theta)}, \mathcal{W}_{1:M}) = 0$ holds if and only if
 $|\{F \mid \mathcal{Q}_{\mathcal{T}}^{(m)} = q_{\mathcal{T}}\}| =
 |\{F \mid \mathcal{Q}_{\mathcal{T}}^{(m')} = q_{\mathcal{T}}\}|$ for all $m, m' \in [1:M]$ and
@@ -1211,7 +1209,7 @@ theorem mutualInfoRV_singleQuery_eq_zero_of_singleQueryProb_eq
   exact hindep.comp measurable_id e.measurable
 
 /-- **Necessary and sufficient characterization of Robust and Byzantine Single-Server Privacy
-(Section 5.2, Lemma 1 & Theorem 2, Eqs. `\label{robustprivacy}`)**:
+(Section 5.2, Lemma 1 & Theorem 2, Eqs. (8)–(9), `arxiv.tex:184–187`)**:
 $I(\theta; \mathcal{Q}_j^{(\theta)}, \mathcal{W}_{1:M}) = 0$ holds if and only if
 $|\{F \mid \mathcal{Q}_j^{(m)} = q_j\}| = |\{F \mid \mathcal{Q}_j^{(m')} = q_j\}|$ for all
 $m, m' \in [1:M]$ and $q_j \in Q$. -/

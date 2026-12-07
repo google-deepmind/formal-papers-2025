@@ -23,7 +23,7 @@ public import Papers.arxiv_2508_05284.PoleErrorModels
 public import PaperLib.InformationTheory.Coding.RationalFunction.PolynomialQuotient
 public import PaperLib.InformationTheory.Coding.RationalFunction.SplitPolynomial
 public import PaperLib.InformationTheory.Coding.RationalFunction.CoprimeTupleCount
-public import TauCeti.Probability.Distributions.Uniform.Finite
+public import Mathlib.Probability.Distributions.Uniform
 public import Mathlib.Algebra.Field.ZMod
 
 /-!
@@ -57,7 +57,7 @@ lines 2265–2520) under standard Lean axioms:
 * `arXiv:2508.05284v1` (`main.tex`, lines 2265–2520):
   - Equation `def:Dmaxpoles` (lines 2270–2274) and Constraint 4.21 (`cst: Param polesVers`,
     lines 2340–2343): `poleHybTmax`, `srfParamB_add_lt_zero_of_le_poleHybTmax`.
-  - Section 4.6 (`\label{lm:SE_bad primes}`, lines 2328–2416): `poleUnitCrtPoly`, `srfPoleBadSet`,
+  - Section 4.6 (Lemma 4.22, lines 2328–2416): `poleUnitCrtPoly`, `srfPoleBadSet`,
     `srfPoleKeyEqSpace_subset_span_of_srfPoleBadSet_eq_zero`, `srfPoleBadSet_eq_zero_of_unicity`.
   - Theorems 4.18 (`thm:main1poles`) and 4.19 (`thm:main2poles`, lines 2275–2316, 2418–2520):
     `srfPoleDecode_failProb_hybModel1_le`, `srfPoleDecode_failProb_hybModel2_le` and `_sharp_le`.
@@ -242,7 +242,7 @@ theorem poleHybTmax_eq_srfHybTmax (L d_f d_g t_v ℓ : ℕ) :
     poleHybTmax L d_f d_g t_v ℓ = srfHybTmax L d_f d_g t_v ℓ := by
   rw [poleHybTmax_def, srfHybTmax_def]
 
-/-- **Constraint 4.21** (`\label{cst: Param polesVers}`, `main.tex:2340-2343`): whenever `0 < ℓ`
+/-- **Constraint 4.21** (`main.tex:2340-2343`): whenever `0 < ℓ`
 and `(t_e : ℝ) ≤ poleHybTmax L d_f d_g t_v ℓ`, we have `srfParamB L d_f d_g (t_v + t_e) + t_v < 0`.
 -/
 theorem srfParamB_add_lt_zero_of_le_poleHybTmax {L d_f d_g t_v t_e ℓ : ℕ} (hℓ : 0 < ℓ)
@@ -357,7 +357,7 @@ section PoleBaseLemmaAndUnicity
 
 variable {F ι : Type*} [Field F]
 
-/-- **Lemma 4.22** (`\label{lm:SE_bad primes}`, `main.tex:2345-2405`): under Constraint 4.21
+/-- **Lemma 4.22** (`main.tex:2345-2405`): under Constraint 4.21
 (`B + t_v < 0` and `Λ_v.natDegree ≤ t_v`), if the denominator valuations match `truncVal g`
 outside `Λ_v` and `S_E^∞ = {0}`, then every solution `(φ, ψ) ∈ srfPoleKeyEqSpace` is a
 polynomial multiple of `(Λ * g, Λ * f)`. -/
@@ -788,7 +788,7 @@ theorem srfPoleDecode_failProb_hybModel1_sharp_le
     _ = _ := by
         rw [div_mul_eq_mul_div, rpow_hybParamB_mul_rpow_eq hq_pos, poleHybTmax_eq_srfHybTmax]
 
-/-- **Theorem 4.18** (`\label{thm:main1poles}`, `main.tex:2275-2294, 2418-2474`): decoding failure
+/-- **Theorem 4.18** (`main.tex:2275-2294, 2418-2474`): decoding failure
 probability upper bound for `srfPoleDecode` under Pole Hybrid Error Model 1. -/
 theorem srfPoleDecode_failProb_hybModel1_le
     {F ι : Type*} [Field F] [Fintype F] [DecidableEq F] [Fintype ι]
@@ -983,7 +983,7 @@ theorem srfPoleDecode_failProb_hybModel2_sharp_le
     _ = _ := by
         rw [div_mul_eq_mul_div, rpow_hybParamB_mul_rpow_eq hq_pos, poleHybTmax_eq_srfHybTmax]
 
-/-- **Theorem 4.19** (`\label{thm:main2poles}`, `main.tex:2295-2316, 2479-2520`): decoding failure
+/-- **Theorem 4.19** (`main.tex:2295-2316, 2479-2520`): decoding failure
 probability upper bound for `srfPoleDecode` under Pole Hybrid Error Model 2. -/
 theorem srfPoleDecode_failProb_hybModel2_le
     {F ι : Type*} [Field F] [Fintype F] [DecidableEq F] [Fintype ι]

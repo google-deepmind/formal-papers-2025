@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 Formalization of Theorem 4.1 (`MainResult`), the two-block network ansatz error splitting
 (Eqs. (4.14)–(4.15)), and the singular `α`-Hölder benchmark (Eq. (4.13))
 from Section 4 of *Explicit Construction of Approximate Kolmogorov Superpositions with C2
-Smoothness* (`arXiv:2508.04392v1`) under standard Lean axioms.
+Smoothness* (`arXiv:2508.04392v2`) under standard Lean axioms.
 
 ## Main declarations
 

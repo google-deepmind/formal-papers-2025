@@ -75,15 +75,25 @@ theorem lemma_A {f : X → Y} (hf : IsBoundedHolomorphic f) {z : X} (hz : z ∈ 
   exact Complex.norm_le_add_norm_zero_div_one_add_mul hdiff hmaps hz
 
 /-- Sharpness of **Lemma A** (line 641): for nontrivial complex normed spaces `X, Y`, every
-`a ∈ [0, 1)`, and every `z ∈ B_X`, equality is attained by a holomorphic map `B_X → B_Y`. -/
-theorem lemma_A_sharp [Nontrivial X] [Nontrivial Y] {a : ℝ} (ha0 : 0 ≤ a) (ha1 : a < 1)
+`a ∈ [0, 1]`, and every `z ∈ B_X`, equality is attained by a holomorphic map
+`B_X → closedBall 0 1`. -/
+theorem lemma_A_sharp [Nontrivial X] [Nontrivial Y] {a : ℝ} (ha0 : 0 ≤ a) (ha1 : a ≤ 1)
     {z : X} (hz : z ∈ ball 0 1) :
     ∃ f : X → Y, IsBoundedHolomorphic f ∧ ‖f 0‖ = a ∧
       ‖f z‖ = (a + ‖z‖) / (1 + a * ‖z‖) := by
-  obtain ⟨f, hdiff, hmaps, h0, hz_eq⟩ :=
-    Complex.exists_mapsTo_ball_norm_zero_eq_and_norm_eq (E := X) (F := Y) ha0 ha1 hz
-  exact ⟨f, isBoundedHolomorphic_iff.mpr ⟨hdiff, hmaps.mono_right ball_subset_closedBall⟩,
-    h0, hz_eq⟩
+  rcases ha1.lt_or_eq with ha1_lt | rfl
+  · obtain ⟨f, hdiff, hmaps, h0, hz_eq⟩ :=
+      Complex.exists_mapsTo_ball_norm_zero_eq_and_norm_eq (E := X) (F := Y) ha0 ha1_lt hz
+    exact ⟨f, isBoundedHolomorphic_iff.mpr ⟨hdiff, hmaps.mono_right ball_subset_closedBall⟩,
+      h0, hz_eq⟩
+  · obtain ⟨y₀, hy₀⟩ := exists_ne (0 : Y)
+    let u : Y := ‖y₀‖⁻¹ • y₀
+    have hu : ‖u‖ = 1 := by
+      rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (norm_ne_zero_iff.mpr hy₀)]
+    refine ⟨fun _ ↦ u, isBoundedHolomorphic_iff.mpr ⟨differentiableOn_const u, fun _ _ ↦ ?_⟩,
+      hu, ?_⟩
+    · rw [mem_closedBall_zero_iff, hu]
+    · rw [hu, one_mul, div_self (by positivity)]
 
 /-- Concavity inequality `u ^ p ≤ 1 - p * (1 - u)` for `p ∈ (0, 1]` and `u ≥ 0`. -/
 theorem rpow_le_one_sub_mul {p u : ℝ} (hp0 : 0 < p) (hp1 : p ≤ 1) (hu0 : 0 ≤ u) :

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jozsef Solymosi, "On the Turán number of the $G_{3\times 3}$ in linear hypergraphs",
-arXiv:2504.16973v1, https://arxiv.org/abs/2504.16973. Original paper copyright (c) 2025 Jozsef
+arXiv:2504.16973v3, https://arxiv.org/abs/2504.16973. Original paper copyright (c) 2025 Jozsef
 Solymosi, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ Formalization of the finite-field quadratic-character calculations and repaired 
 `tangentSecantCount F` ($N_{\mathrm{one}}(F)$), `twoPointSecantCount F` ($N_{\mathrm{two}}(F)$),
 and `intersectingSecantCount F` ($N(F)$) from the Appendix (`main.tex`, lines 341--398) of
 József Solymosi, *On the Turán number of the $G_{3\times 3}$ in linear hypergraphs*
-(`arXiv:2504.16973v1`):
+(`arXiv:2504.16973v3`):
 
 1. **Square-abscissa subset size and secant count (`main.tex`, line 193 & Section 5)**:
    `card_squareFinset_mul_two`, `card_squareParabola` (`2 * |S| = |F| + 1`), and

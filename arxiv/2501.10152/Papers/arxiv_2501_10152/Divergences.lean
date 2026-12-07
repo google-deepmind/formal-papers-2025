@@ -22,7 +22,7 @@ import TauCeti.LinearAlgebra.Matrix.PosSemidef
 Definitions and properties of quantum and classical Chernoff information and relative entropy,
 diagonal embeddings, privacy-induced upper bounds under Loewner or likelihood-ratio domination, and
 classical data-processing inequalities under row-stochastic post-processing, corresponding to
-Section II.C of Nam, Park, Lee, and Bae (`arXiv:2501.10152v1`).
+Section II.C of Nam, Park, Lee, and Bae (`arXiv:2501.10152v4`).
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ Section II.C of Nam, Park, Lee, and Bae (`arXiv:2501.10152v1`).
 ## Source correspondence
 
 - `draft.tex`, Section `\label{sec:preliminaries}`, Subsection
-  `Hypothesis testing` (`arXiv:2501.10152v1`).
+  `Hypothesis testing` (`arXiv:2501.10152v4`).
 
 ## Formalization Notes
 

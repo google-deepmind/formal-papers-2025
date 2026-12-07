@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nurbek Tastan, Stefanos Laskaridis, Martin
    Takac, Karthik Nandakumar, Samuel Horvath, "LoFT: Low-Rank Adaptation That Behaves Like Full
-   Fine-Tuning", arXiv:2505.21289 (v1), https://arxiv.org/abs/2505.21289. Original paper
+   Fine-Tuning", arXiv:2505.21289 (v2), https://arxiv.org/abs/2505.21289. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.NormNum
 # Theoretical Properties of LoFT for Matrix Factorization (Appendix B)
 
 Formalizes Appendix B (*Theoretical Properties of LoFT for Matrix Factorization*) of *"LoFT:
-Low-Rank Adaptation That Behaves Like Full Fine-Tuning"* (`arXiv:2505.21289v1`,
+Low-Rank Adaptation That Behaves Like Full Fine-Tuning"* (`arXiv:2505.21289v2`,
 `iclr2026_conference.tex:557-629`) under standard Lean axioms:
 
 1. **Matrix factorization objective and Frobenius gradients** (`eq:matrix_factorization`, lines

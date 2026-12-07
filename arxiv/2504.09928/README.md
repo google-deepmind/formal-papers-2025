@@ -1,5 +1,7 @@
 # On the Difference of the Two Initial Logarithmic Coefficients for Bazilevič Class of Univalent Functions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of M. Obradović and N. Tuneski, *On the difference of the two initial logarithmic coefficients for Bazilevič class of univalent functions* (`arXiv:2504.09928v1`, `arXiv:2504.09928v1`, `main.tex`).
 
 ## Formalization Notes

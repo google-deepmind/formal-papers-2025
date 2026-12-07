@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Valery V. Ryzhikov,
 "Slow convergence of ergodic averages for actions of amenable groups",
-arXiv:2505.16987 (v1), https://arxiv.org/abs/2505.16987. Original paper copyright (c) 2025
+arXiv:2505.16987 (v2), https://arxiv.org/abs/2505.16987. Original paper copyright (c) 2025
 Valery V. Ryzhikov, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ import Mathlib.Topology.Instances.AddCircle.DenseSubgroup
 
 This module formalizes the introductory discrete rate analysis and the continuous-time weighted
 flow section of Valery V. Ryzhikov, *Slow convergence of ergodic averages for actions of amenable
-groups* (`arXiv:2505.16987v1`), under standard Lean axioms:
+groups* (`arXiv:2505.16987v2`), under standard Lean axioms:
 
 1. **Shifted Birkhoff averages and non-$o(1/N)$ lower bound**: $L^1$ mean ergodic convergence,
    $\frac{N}{N+1} P_N f - P_{N+1} f = -\frac{f \circ T^{N+1}}{N+1}$, the sharp non-$o(1/N)$ bound
@@ -65,7 +65,7 @@ groups* (`arXiv:2505.16987v1`), under standard Lean axioms:
 
 ## Source correspondence
 
-Corresponds to `arXiv:2505.16987v1` (`main.tex`):
+Corresponds to `arXiv:2505.16987v2` (`main.tex`):
 - Discrete averages (`main.tex` lines 30--33 / 120--123): `shiftedBirkhoffAverage`
   (`_def`, `_apply`, `_zero`, `_eq_birkhoffAverage_comp`, `_mul_div_sub_succ`),
   `Ergodic.tendsto_l1_shiftedBirkhoffAverage_sub_integral`,

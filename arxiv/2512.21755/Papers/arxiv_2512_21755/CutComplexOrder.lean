@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Himanshu Chandrakar, "On Shellability of
-   3-Cut Complexes of Hexagonal Grid Graphs", arXiv:2512.21755 (v1),
+   3-Cut Complexes of Hexagonal Grid Graphs", arXiv:2512.21755 (v2),
    https://arxiv.org/abs/2512.21755. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # The $3$-Cut Complex $\Delta_3(H_{1 \times m \times n})$, Reverse-Lex Order, and $T_i$
 
 This module defines the general $k$-cut complex $\Delta_k(G)$, constructs
-$\Delta_3(H_{1 \times m \times n})$ (`arXiv:2512.21755v1`) as an `AbstractSimplicialComplex` for
+$\Delta_3(H_{1 \times m \times n})$ (`arXiv:2512.21755v2`) as an `AbstractSimplicialComplex` for
 $m, n \ge 1$ under standard Lean axioms, and formalizes the reverse-lexicographic facet order
 (`finsetLexLT` on complements) together with the relocated neighborhood facets
 $T_1, \dots, T_{\beta_{m,n}}$.
@@ -52,7 +52,7 @@ $T_1, \dots, T_{\beta_{m,n}}$.
 
 ## Formalization Notes
 
-* In Observation 3.4 (`arXiv:2512.21755v1`, Section 3.2), the concluding display prints
+* In Observation 3.4 (`arXiv:2512.21755v2`, Section 3.2), the concluding display prints
   $T_i = \{x_1, x_2, x_2 + 1\}$ in place of $T_i^c = \{x_1, x_2, x_2 + 1\}$;
   `consecutive_upper_of_isRelocatedCompl` states the identity on the $3$-element complement
   $T_i^c$.

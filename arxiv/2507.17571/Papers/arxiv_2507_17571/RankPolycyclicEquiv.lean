@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hassan Ou-azzou, Anna-Lena Horlemann, Nuh
    Aydin, "Bounds and Equivalence of Skew Polycyclic Codes over Finite Fields", arXiv:2507.17571
-   (v1), https://arxiv.org/abs/2507.17571. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2507.17571. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ This module formalizes rank $(n, \sigma, F_0)$-equivalence of general skew polyc
 subfields $F_0 \subseteq F$ (including the fixed subfield $F^\sigma$), iterated right greatest
 common divisor characterizations, orbit counting, and sharp $(m, n')$-coset representative bounds
 from the rank-metric portion of Section 4.3 of Hassan Ou-azzou, Anna-Lena Horlemann, and Nuh Aydin,
-*Bounds and Equivalence of Skew Polycyclic Codes over Finite Fields* (`arXiv:2507.17571v1`).
+*Bounds and Equivalence of Skew Polycyclic Codes over Finite Fields* (`arXiv:2507.17571v2`).
 
 ## Main declarations
 

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vasily Buslov, "Algorithm for Constructing
-   Related Spanning Directed Forests of Minimum Weight", arXiv:2502.05946 (v1),
-   https://arxiv.org/abs/2502.05946v1. Original paper copyright (c) 2025 the author(s), licensed
+   Related Spanning Directed Forests of Minimum Weight", arXiv:2502.05946 (v2),
+   https://arxiv.org/abs/2502.05946v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Linarith
 This module formalizes the foundational definitions, structural properties, weight calculus, arc
 replacement operation, and tree-like versus forest-like subset minima for Vasily Buslov's paper
 *Algorithm for Constructing Related Spanning Directed Forests of Minimum Weight*
-(`arXiv:2502.05946v1`), proved under standard Lean axioms:
+(`arXiv:2502.05946v2`), proved under standard Lean axioms:
 
 1. **Entering (incoming) forests, roots, trees, and component decomposition**:
    `IsInForest` (acyclic digraphs in which at most one arc leaves each vertex, dual via

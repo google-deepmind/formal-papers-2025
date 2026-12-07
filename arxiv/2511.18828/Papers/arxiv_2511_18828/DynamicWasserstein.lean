@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Edgar Dobriban, "Solving a Research Problem
-   in Mathematical Statistics with AI Assistance", arXiv:2511.18828v1,
-   https://arxiv.org/abs/2511.18828v1. Original paper copyright (c) 2025 the author(s), licensed
+   in Mathematical Statistics with AI Assistance", arXiv:2511.18828v3,
+   https://arxiv.org/abs/2511.18828v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -28,20 +28,20 @@ applied to the linear density interpolation `ρ_t = G + t s g` and velocity fiel
 
 ## Main results
 
-* `Papers.«arxiv-2511.18828».local_wassersteinEDist_rpow_le_of_div`: general Benamou–Brenier local
+* `Papers.arxiv_2511_18828.local_wassersteinEDist_rpow_le_of_div`: general Benamou–Brenier local
   `W_r^r` bound on any finite-dimensional real normed space `E` for a measurable flux field `U`
   satisfying `div U = g` distributionally.
-* `Papers.«arxiv-2511.18828».local_wassersteinEDist_rpow_le_box`: multivariate `W_{q,r}^r` bound on
-  a bounded coordinate box in `LpVec q p` (`lem:local-Wr-d2`, `GPT.tex:509-542`) for a `C¹`
+* `Papers.arxiv_2511_18828.local_wassersteinEDist_rpow_le_box`: multivariate `W_{q,r}^r` bound on
+  a bounded coordinate box in `LpVec q p` (`GPT.tex:509-542`, Lemma 3.2) for a `C¹`
   vector field `U` supported in the box.
-* `Papers.«arxiv-2511.18828».local_wassersteinTwo_sq_le_oneDim`: one-dimensional `W_2^2` bound on an
-  interval `[a, b]` (`GPT.tex:469-496`, Lemma 1) using the primitive `G(x) = ∫_a^x g(t) dt`, with
+* `Papers.arxiv_2511_18828.local_wassersteinTwo_sq_le_oneDim`: one-dimensional `W_2^2` bound on an
+  interval `[a, b]` (`GPT.tex:469-496`, Lemma 3.1) using the primitive `G(x) = ∫_a^x g(t) dt`, with
   leading factor `2 / c_I = 2^(2 - 1) / c_I^(2 - 1)`.
 
 ## Source correspondence
 
-* Section 3, Lemma 1 (`GPT.tex:469-496`): refined 1D local `W_2` upper bound.
-* Section 3, Lemma 2 (`GPT.tex:509-542`, `\label{lem:local-Wr-d2}`): multivariate local `W_{q,r}`
+* Section 3, Lemma 3.1 (`GPT.tex:469-496`): refined 1D local `W_2` upper bound.
+* Section 3, Lemma 3.2 (`GPT.tex:509-542`): multivariate local `W_{q,r}`
   upper bound on `ℝ^p` via the Benamou–Brenier dynamic formulation.
 
 ## Formalization Notes
@@ -856,7 +856,7 @@ private lemma integral_fderiv_piSingle_eq_zero_of_box {p : ℕ} {a b : Fin p →
         exact ((hF_diff (j.insertNth t y)).hasFDerivAt.comp_hasDerivAt t (hins_deriv t)).unique hd0
       simp [hzero_all]
 
-/-- **Multivariate local `W_{q,r}` bound on a box (`lem:local-Wr-d2`, `GPT.tex:509-542`).**
+/-- **Multivariate local `W_{q,r}` bound on a box (`GPT.tex:509-542`, Lemma 3.2).**
 Let `G` be a probability density on `LpVec q p` (`ℝ^p` with the `ℓ_q` norm, `1 ≤ q ≤ ∞`) bounded
 below by `c_I > 0` on the coordinate box `I = {x | ∀ j, x j ∈ [a_j, b_j]}`, and let `g ∈ L¹` be
 supported on `I` with `∫ g = 0` and `|g| ≤ c_I / 2`. For `r ≥ 1`, `s ∈ {1, -1}`, and any `C¹`
@@ -1160,15 +1160,15 @@ end MultivariateBox
 
 section OneDim
 
-/-- **Refined 1D local `W_2` bound via the dynamic formulation (`GPT.tex:469-496`, Lemma 1).**
+/-- **Refined 1D local `W_2` bound via the dynamic formulation (`GPT.tex:469-496`, Lemma 3.1).**
 Let `q` be a probability density on `ℝ` bounded below by `c_I > 0` on a finite interval `[a, b]`,
 and let `g ∈ L¹(ℝ)` satisfy `supp(g) ⊆ [a, b]`, `∫ g = 0`, and `|g| ≤ c_I / 2`. Writing
 `G(x) = ∫_a^x g(t) dt` for the cumulative primitive of `g`, for either sign `s ∈ {1, -1}` the
 perturbed function `q + s • g` is a probability density and satisfies
 `W_2^2(q + s g, q) ≤ (2 / c_I) * ∫ G(x)^2 dx`.
 
-The prefactor `2 / c_I` matches `2^(2 - 1) / c_I^(2 - 1)` from Lemma 2 (`lem:local-Wr-d2`,
-`GPT.tex:519`) at `r = 2` (correcting the factor `2 c_I` printed in `GPT.tex:472-474`). -/
+The prefactor `2 / c_I` matches `2^(2 - 1) / c_I^(2 - 1)` from Lemma 3.2
+(`GPT.tex:519`) at `r = 2` (correcting the factor `2 c_I` printed in `GPT.tex:472-474`). -/
 theorem local_wassersteinTwo_sq_le_oneDim
     {a b : ℝ} (hab : a ≤ b) {q g : ℝ → ℝ} {c_I s : ℝ}
     (hc_I : 0 < c_I)

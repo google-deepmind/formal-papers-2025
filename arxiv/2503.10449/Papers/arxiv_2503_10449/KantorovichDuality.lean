@@ -44,7 +44,7 @@ domains $\Omega_{C^\circ}$ and $\Omega_C$ under standard Lean axioms.
 
 ## Source correspondence
 
-Rolf Schneider, *Measure transport via pseudo-cones*, `arXiv:2503.10449v1`, Section 3 (Part I):
+Rolf Schneider, *Measure transport via pseudo-cones*, `arXiv:2503.10449v2`, Section 3 (Part I):
 - Equation `(10)`: `logInnerCost`, `ennLogInnerCost`, `logInnerCost_nonneg`,
   `continuous_logInnerCost`.
 - Lines 272–278: `isCoupling_iff_measure_cylinders`, `primalSup`, `IsDualAdmissible`, `dualInf`.

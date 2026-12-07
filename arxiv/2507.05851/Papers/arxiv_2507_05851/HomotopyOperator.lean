@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir Gol'dshtein, Yaroslav Kopylov,
    Roman Panenko, "Some Poincaré--Sobolev inequalities for differential forms",
-   arXiv:2507.05851v1, https://arxiv.org/abs/2507.05851. Original paper copyright (c) 2025 the
+   arXiv:2507.05851v2, https://arxiv.org/abs/2507.05851. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -32,7 +32,7 @@ import TauCeti.MeasureTheory.Integral.NormRpow
 # Radial Homotopy Operator on Balls and Intervals
 
 Formalization of Section 2 (`GKP2025.tex`, L409–651) of Gol'dshtein, Kopylov, and Panenko, *Some
-Poincaré--Sobolev inequalities for differential forms* (`arXiv:2507.05851v1`): pointwise radial
+Poincaré--Sobolev inequalities for differential forms* (`arXiv:2507.05851v2`): pointwise radial
 homotopy `S`, Theorem 2.1 (`GKP2025.tex:427`) with repaired scaling and counterexamples,
 Theorem 2.2 (`GKP2025.tex:489`), and Remark 1 (`GKP2025.tex:626`) with counterexamples, repaired
 `n < p < ∞` operator + right-inverse property, and exact `n = 1` bound.

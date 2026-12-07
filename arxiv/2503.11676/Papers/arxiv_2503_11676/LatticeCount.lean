@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuchen Ding, Honghu Liu, Zi Wang, "Note on
-   a theorem of Birch--Erdős and m-ary partitions", arXiv:2503.11676v2,
+   a theorem of Birch--Erdős and m-ary partitions", arXiv:2503.11676v3,
    https://arxiv.org/abs/2503.11676. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 
 This module establishes the Section 2 lattice-triangle counts and subset-sum remainder bounds from
 Ding, Liu, and Wang, *Note on a theorem of Birch--Erdős and $m$-ary partitions*
-(`arXiv:2503.11676v2`):
+(`arXiv:2503.11676v3`):
 
 * Exact floor-sum formula for $|\mathscr{E}| = |\{(\alpha, \beta) \in \mathbb{N}^2 :
   p^\alpha q^\beta \le B\}|$ (`card_expPairBoundFinset_eq_sum`).

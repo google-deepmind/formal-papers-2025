@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marzia Mazzotta, Paola Stefanelli,
    Magdalena Wiertel, "Quasi racks, quasi bijective and quasi non-degenerate set-theoretic
-   solutions of the Yang-Baxter equation", arXiv:2512.04215 (v1),
+   solutions of the Yang-Baxter equation", arXiv:2512.04215 (v2),
    https://arxiv.org/abs/2512.04215, DOI: https://doi.org/10.1142/s0219498827501982. Original
    paper copyright (c) 2026 Marzia Mazzotta, Paola Stefanelli, Magdalena Wiertel, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Group
 /-!
 # Quasi Solutions, Examples of Quasi Racks, Cocycle Construction, and Operator Identities
 
-Section 2, Part 1 (lines 543–820) of Mazzotta, Stefanelli, and Wiertel (`arXiv:2512.04215v1`):
+Section 2, Part 1 (lines 543–820) of Mazzotta, Stefanelli, and Wiertel (`arXiv:2512.04215v2`):
 Remark 2.2, Remark 2.4, Lemma 2.5, Example 2.6, Example 2.7, Remark 2.9, Example 2.10, Examples
 2.11, Example 2.12, and Lemma 2.13. See
 `README.md#formalization-notes` for Remark 2.2 and Example 2.12.

@@ -12,23 +12,26 @@ module
 -/
 
 public import Papers.arxiv_2503_19605.Defs
+import Papers.arxiv_2503_19605.Symmetrization
 import TauCeti.Probability.McDiarmid.Basic
 
 /-!
 # McDiarmid Concentration and Separable Generalization Bounds
 
 Formalizes the bounded-differences property of the uniform deviation functional, McDiarmid's
-concentration inequality on finite i.i.d. product spaces, the high-probability Rademacher
-generalization bound for countable function families, the countable dense reduction for separable
-first-countable parameter spaces (including dominated continuity of expectations), and companion
-PAC $\delta$-form generalization bounds, all proved under standard Lean axioms.
+concentration inequality for independent (not necessarily identically distributed) random variables,
+the high-probability Rademacher generalization bound for countable function families, the countable
+dense reduction for separable first-countable parameter spaces (including dominated continuity of
+expectations), and companion PAC $\delta$-form generalization bounds, all proved under standard
+Lean axioms.
 
 ## Main declarations
 
 - `Papers.«arxiv-2503.19605».uniformDeviation_bounded_difference`: replacing one sample entry
   changes `uniformDeviation n f μ X S` by at most `(n : ℝ)⁻¹ * 2 * b`.
-- `Papers.«arxiv-2503.19605».mcdiarmid_inequality`: McDiarmid's bounded-differences tail bound on
-  finite product probability spaces `Measure.pi (fun _ : Fin n ↦ μ)`.
+- `Papers.«arxiv-2503.19605».mcdiarmid_inequality`: McDiarmid's bounded-differences tail bound for
+  independent (not necessarily identically distributed) random variables `X : Fin n → Ω → α` with
+  per-coordinate oscillation bounds `c : Fin n → ℝ`.
 - `Papers.«arxiv-2503.19605».uniformDeviation_sub_expectation_tail_bound`: concentration of
   `uniformDeviation n f μ X (X ∘ ω)` around its mean via `mcdiarmid_inequality`.
 - `Papers.«arxiv-2503.19605».uniform_deviation_tail_bound_countable_of_pos`: Rademacher tail
@@ -191,43 +194,90 @@ theorem uniformDeviation_bounded_difference
 
 /-! ### 2. McDiarmid's Inequality and Countable Rademacher Tail Bound -/
 
-/-- **McDiarmid's bounded-differences inequality** on a finite i.i.d. product space
-`Measure.pi (fun _ : Fin n ↦ μ)`: if `g` is measurable and changing coordinate `i` alters `g`
-by at most `c ≥ 0`, then `ℙ(g(ω) - 𝔼[g] ≥ ε) ≤ exp(-2 ε² / (n c²))` for all `ε ≥ 0`. -/
+/-- **McDiarmid's bounded-differences inequality** for independent (not necessarily identically
+distributed) random variables `X : Fin n → Ω → α` on a probability space `(Ω, μ)`: if `g` is
+measurable and changing coordinate `i` alters `g` by at most `c i ≥ 0`, then
+`ℙ(g(X₁, ..., Xₙ) - 𝔼[g(X₁, ..., Xₙ)] ≥ ε) ≤ exp(-2 ε² / ∑ i, (c i)²)` for all `ε ≥ 0`. -/
 theorem mcdiarmid_inequality
-    {n : ℕ} {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
-    (g : (Fin n → Ω) → ℝ) (hg : Measurable g)
-    {c : ℝ} (hc : 0 ≤ c)
-    (hosc : ∀ (ω : Fin n → Ω) (i : Fin n) (x' : Ω), |g (Function.update ω i x') - g ω| ≤ c)
+    {n : ℕ} {Ω α : Type*} [MeasurableSpace Ω] [MeasurableSpace α]
+    (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (X : Fin n → Ω → α) (hX : ∀ i, Measurable (X i)) (hind : ProbabilityTheory.iIndepFun X μ)
+    (g : (Fin n → α) → ℝ) (hg : Measurable g)
+    (c : Fin n → ℝ) (hc : ∀ i, 0 ≤ c i)
+    (hosc : ∀ (x : Fin n → α) (i : Fin n) (x' : α), |g (Function.update x i x') - g x| ≤ c i)
     {ε : ℝ} (hε : 0 ≤ ε) :
-    ((Measure.pi fun _ : Fin n ↦ μ)
-      {ω | ε ≤ g ω - ∫ y, g y ∂Measure.pi (fun _ : Fin n ↦ μ)}).toReal ≤
-      Real.exp (-2 * ε ^ 2 / ((n : ℝ) * c ^ 2)) := by
+    (μ {ω | ε ≤ g (fun i ↦ X i ω) - ∫ ω', g (fun i ↦ X i ω') ∂μ}).toReal ≤
+      Real.exp (-2 * ε ^ 2 / ∑ i : Fin n, c i ^ 2) := by
+  classical
+  let φ : Ω → Fin n → α := fun ω i ↦ X i ω
+  have hφ : Measurable φ := measurable_pi_iff.mpr hX
+  have hmap : μ.map φ = Measure.pi (fun i ↦ μ.map (X i)) :=
+    (ProbabilityTheory.iIndepFun_iff_map_fun_eq_pi_map
+      (fun i ↦ (hX i).aemeasurable)).mp hind
+  have hint : ∫ ω', g (φ ω') ∂μ = ∫ y, g y ∂Measure.pi (fun i ↦ μ.map (X i)) := by
+    rw [← hmap]
+    exact (integral_map hφ.aemeasurable hg.aestronglyMeasurable).symm
+  have hbd : ∀ (i : Fin n) (x x' : Fin n → α),
+      (∀ l, l ≠ i → x l = x' l) → |g x - g x'| ≤ c i := by
+    intro i x x' hagree
+    have hx' : x' = Function.update x i (x' i) := by
+      ext l
+      by_cases hl : l = i
+      · simp [hl]
+      · simp [hl, hagree l hl]
+    rw [hx', abs_sub_comm]
+    exact hosc x i (x' i)
   have hsub :=
-    (TauCeti.Probability.hasSubgaussianMGF_of_bounded_differences_fin
-      (fun _ : Fin n ↦ μ) g hg c hosc).measure_ge_le hε
+    (TauCeti.Probability.hasSubgaussianMGF_of_bounded_differences
+      (fun i ↦ μ.map (X i)) g hg c hbd).measure_ge_le hε
   rw [Measure.real_def] at hsub
+  have hS_meas : MeasurableSet
+      {y : Fin n → α | ε ≤ g y - ∫ ω', g (φ ω') ∂μ} :=
+    measurableSet_le measurable_const (hg.sub_const _)
+  have hmeas_eq :
+      μ {ω | ε ≤ g (φ ω) - ∫ ω', g (φ ω') ∂μ} =
+        (Measure.pi fun i ↦ μ.map (X i))
+          {y | ε ≤ g y - ∫ y', g y' ∂Measure.pi (fun i ↦ μ.map (X i))} := by
+    have h1 : μ {ω | ε ≤ g (φ ω) - ∫ ω', g (φ ω') ∂μ} =
+        (μ.map φ) {y | ε ≤ g y - ∫ ω', g (φ ω') ∂μ} :=
+      (Measure.map_apply hφ hS_meas).symm
+    rw [h1, hmap, hint]
+  change (μ {ω | ε ≤ g (φ ω) - ∫ ω', g (φ ω') ∂μ}).toReal ≤
+    Real.exp (-2 * ε ^ 2 / ∑ i : Fin n, c i ^ 2)
+  rw [hmeas_eq]
   refine hsub.trans_eq ?_
   congr 1
   have hvar :
-      2 * (((n : ℝ≥0) * (c.toNNReal / 2) ^ 2 : ℝ≥0) : ℝ) = (n : ℝ) * c ^ 2 / 2 := by
-    simp only [NNReal.coe_mul, NNReal.coe_pow, NNReal.coe_div, Real.coe_toNNReal c hc,
-      NNReal.coe_natCast, NNReal.coe_ofNat]
+      2 * (((∑ i : Fin n, (c i).toNNReal ^ 2 / 4 : ℝ≥0) : ℝ)) =
+        (1 / 2 : ℝ) * ∑ i : Fin n, c i ^ 2 := by
+    rw [TauCeti.Probability.coe_sum_toNNReal_sq_div_four hc]
+    simp only [div_pow]
+    rw [← Finset.sum_div]
     ring
-  rw [hvar, div_div_eq_mul_div]
+  rw [hvar]
   ring
+
+/-- Measurability of `S ↦ uniformDeviation n f μ X S` on `Fin n → α` for countable `ι`. -/
+private lemma measurable_uniformDeviation
+    {ι α Ω : Type*} [MeasurableSpace α] [MeasurableSpace Ω] [Countable ι]
+    {μ : Measure Ω} {n : ℕ} (f : ι → α → ℝ) (hf : ∀ i, Measurable (f i))
+    (X : Ω → α) :
+    Measurable (uniformDeviation n f μ X) := by
+  change Measurable (fun S : Fin n → α ↦
+    ⨆ i, |(n : ℝ)⁻¹ * ∑ k : Fin n, f i (S k) - ∫ ω', f i (X ω') ∂μ|)
+  refine Measurable.iSup fun i ↦ ?_
+  have hterm : ∀ k : Fin n, Measurable (fun S : Fin n → α ↦ f i (S k)) := fun k ↦
+    (hf i).comp (measurable_pi_apply k)
+  fun_prop
 
 /-- Measurability of `ω ↦ uniformDeviation n f μ X (X ∘ ω)` for countable `ι`. -/
 private lemma measurable_uniformDeviation_comp
     {ι α Ω : Type*} [MeasurableSpace α] [MeasurableSpace Ω] [Countable ι]
     {μ : Measure Ω} {n : ℕ} (f : ι → α → ℝ) (hf : ∀ i, Measurable (f i))
     (X : Ω → α) (hX : Measurable X) :
-    Measurable (fun ω : Fin n → Ω ↦ uniformDeviation n f μ X (X ∘ ω)) := by
-  simp_rw [uniformDeviation_def]
-  refine Measurable.iSup fun i ↦ ?_
-  have hterm : ∀ k : Fin n, Measurable (fun ω : Fin n → Ω ↦ f i (X (ω k))) := fun k ↦
-    (hf i).comp (hX.comp (measurable_pi_apply k))
-  fun_prop
+    Measurable (fun ω : Fin n → Ω ↦ uniformDeviation n f μ X (X ∘ ω)) :=
+  (measurable_uniformDeviation f hf X).comp (measurable_pi_iff.mpr fun k ↦
+    hX.comp (measurable_pi_apply k))
 
 /-- Concentration of `uniformDeviation n f μ X (X ∘ ω)` around its expectation via
 `mcdiarmid_inequality` and `uniformDeviation_bounded_difference`. -/
@@ -244,20 +294,21 @@ theorem uniformDeviation_sub_expectation_tail_bound
       Real.exp (- ε ^ 2 * (n : ℝ) / (2 * b ^ 2)) := by
   classical
   have hc : 0 ≤ (n : ℝ)⁻¹ * 2 * b := by positivity
-  have hosc : ∀ (ω : Fin n → Ω) (i : Fin n) (x' : Ω),
-      |uniformDeviation n f μ X (X ∘ Function.update ω i x') -
-        uniformDeviation n f μ X (X ∘ ω)| ≤ (n : ℝ)⁻¹ * 2 * b := by
-    intro ω i x'
-    have hcomp : X ∘ Function.update ω i x' = Function.update (X ∘ ω) i (X x') := by
-      funext k
-      by_cases hk : k = i <;> simp [hk]
-    rw [hcomp, abs_sub_comm]
-    exact uniformDeviation_bounded_difference f X hn hb.le hf' i (X ∘ ω) (X x')
-  refine (mcdiarmid_inequality μ (fun ω ↦ uniformDeviation n f μ X (X ∘ ω))
-    (measurable_uniformDeviation_comp f hf X hX) hc hosc hε).trans_eq ?_
+  have hind : ProbabilityTheory.iIndepFun (fun k (ω : Fin n → Ω) ↦ X (ω k))
+      (Measure.pi fun _ : Fin n ↦ μ) :=
+    iIndepFun_eval_comp_pi μ hX n
+  have hX' : ∀ k : Fin n, Measurable (fun ω : Fin n → Ω ↦ X (ω k)) := fun k ↦
+    hX.comp (measurable_pi_apply k)
+  refine (mcdiarmid_inequality (Measure.pi fun _ : Fin n ↦ μ)
+    (fun k ω ↦ X (ω k)) hX' hind (uniformDeviation n f μ X)
+    (measurable_uniformDeviation f hf X) (fun _ ↦ (n : ℝ)⁻¹ * 2 * b) (fun _ ↦ hc)
+    (fun S i x' ↦ by
+      rw [abs_sub_comm]
+      exact uniformDeviation_bounded_difference f X hn hb.le hf' i S x') hε).trans_eq ?_
   congr 1
   have hn_ne : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
   have hb_ne : b ≠ 0 := hb.ne'
+  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   field_simp
 
 /-- Symmetrization expectation bound `𝔼[UDₙ] ≤ 2 ℜₙ` for countable bounded families. -/

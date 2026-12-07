@@ -23,7 +23,7 @@ import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 Formalization of the multivariate monomial feature map, feature-dimension combinatorics, ordinary
 least squares (OLS) polynomial propagator estimator, multi-step autoregressive forecast, Euclidean
 least-squares optimality, and exact recovery of bounded-degree polynomial propagators for
-`arXiv:2507.09652v1` (*"Machine-Precision Prediction of Low-Dimensional Chaotic Systems from
+`arXiv:2507.09652v2` (*"Machine-Precision Prediction of Low-Dimensional Chaotic Systems from
 Noise-Free Data"* by Christof Schötz and Niklas Boers), proved under standard Lean axioms.
 
 ## Main declarations
@@ -76,7 +76,7 @@ Noise-Free Data"* by Christof Schötz and Niklas Boers), proved under standard L
 
 ## Source correspondence
 
-- `arXiv:2507.09652v1` (`sec_setup.tex`):
+- `arXiv:2507.09652v2` (`sec_setup.tex`):
   - Multivariate monomial feature map $\xi_p : \mathbb{R}^d \to \mathbb{R}^D$, quadratic example
     $\xi_2(s_1, s_2, s_3)$, and combinatorial feature counts $D = \binom{d+p}{d} =
     \frac{(d+p)!}{d!\,p!}$ ($D = 165$ for $d = 3, p = 8$; $D = 969$ for $d = 3, p = 16$):
@@ -92,7 +92,7 @@ Noise-Free Data"* by Christof Schötz and Niklas Boers), proved under standard L
     `estimatedPropagator`, `propagatorForecast`, `isLeastSquaresSol_olsCoefficients`,
     `evalPolyMap_eq_estimatedPropagator`, `olsCoefficients_eq_coeff`,
     `propagatorForecast_olsCoefficients_eq`.
-- `arXiv:2507.09652v1` (`sec_intro.tex`):
+- `arXiv:2507.09652v2` (`sec_intro.tex`):
   - Parameter count $\frac{1}{2}(p+1)(p+2)(p+3)$ for degree-$p$ polynomials $\mathbb{R}^3 \to
     \mathbb{R}^3$, bounded strictly below $3 \cdot 10^3$ for $p \le 16$:
     `two_mul_three_mul_card_monomialIdx_three`, `three_mul_card_monomialIdx_three_eq_div_two`,

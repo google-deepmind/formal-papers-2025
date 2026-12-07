@@ -1,12 +1,14 @@
-# On the Cross-Correlation Properties of Large-Size Families of Costas Arrays (`arXiv:2506.12559v1`)
+# On the Cross-Correlation Properties of Large-Size Families of Costas Arrays (`arXiv:2506.12559v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the paper *On the cross-correlation properties of large-size families of
-Costas arrays* by Runfeng Liu and Qi Wang (`arXiv:2506.12559v1`).
+Costas arrays* by Runfeng Liu and Qi Wang (`arXiv:2506.12559v2`).
 
 ## Formalization Notes
 
 The notes below record minor statement and proof-step discrepancies identified in the compiled source
-`fca-rev.tex` (`arXiv:2506.12559v1`, Runfeng Liu and Qi Wang,
+`fca-rev.tex` (`arXiv:2506.12559v2`, Runfeng Liu and Qi Wang,
 *On the cross-correlation properties of large-size families of Costas arrays*), together with
 their compiling Lean 4 counterexamples and amended statements.
 
@@ -14,7 +16,7 @@ their compiling Lean 4 counterexamples and amended statements.
 
 ### 1. Scalar factor / algebraic-closure power hypothesis in Lemma 2
 
-* **Source location**: `fca-rev.tex`, Section 2, Lemma 2 (lines 241–247), `arXiv:2506.12559v1`.
+* **Source location**: `fca-rev.tex`, Section 2, Lemma 2 (lines 241–247), `arXiv:2506.12559v2`.
 * **Source statement**:
   > Let $\mathbb{F}_p$ be a finite field with $p$ elements and let $\psi$ be a multiplicative
   > character of $\mathbb{F}_p$ of order $m > 1$. Suppose that $f \in \mathbb{F}_p[x]$ has
@@ -56,7 +58,7 @@ their compiling Lean 4 counterexamples and amended statements.
 - **Title**: *On the cross-correlation properties of large-size families of Costas arrays*
 - **Author(s)**: Runfeng Liu, Qi Wang
 - **Copyright**: Copyright © 2025 Runfeng Liu, Qi Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.12559 (`arXiv:2506.12559v1`); arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2506.12559 (`arXiv:2506.12559v2`); arXiv cs.IT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -64,7 +66,7 @@ their compiling Lean 4 counterexamples and amended statements.
 ## Scope
 
 Every definition, construction, example, lemma, theorem, and remark of the compiled source
-`fca-rev.tex` (`arXiv:2506.12559v1`) is formalized inside
+`fca-rev.tex` (`arXiv:2506.12559v2`) is formalized inside
 `namespace Papers.arxiv_2506_12559` and re-exported through `Papers/arxiv-2506.12559.lean`
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 

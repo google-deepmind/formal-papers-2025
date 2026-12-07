@@ -15,13 +15,13 @@ public import Papers.arxiv_2501_17054.ScoreMatchingAndVoronoi.NoisePredictionAnd
 public import Papers.arxiv_2501_17054.ScoreMatchingAndVoronoi.EmpiricalKernelAndVoronoi
 
 /-!
-# Score-Matching Losses, Noise Prediction, Erratum 1 Counterexamples, and Voronoi Asymptotics
+# Score-Matching Losses, Noise Prediction, and Voronoi Asymptotics
 
 Formalization in Lean 4 under standard Lean axioms of Sections 4.4--4.5 of
 `reverse_diff.tex`:
 
 * `Papers.arxiv_2501_17054.ScoreMatchingAndVoronoi.LossesAndOptimality`: score-matching ansatz
-  `\eqref{eq:ansatz_s}`, loss equivalence `\eqref{eq:loss}` = `\eqref{eq:loss2}`
+  Eq. (4.27), loss equivalence Eq. (4.26) = Eq. (4.28)
   (`pointwiseScoreLoss_scoreAnsatz`, `intervalScoreLoss_scoreAnsatz`), conditional bias--variance
   decomposition (`pointwiseOriginLoss_eq_pointwiseTotalLoss_sub`,
   `intervalOriginLoss_eq_intervalTotalLoss_sub`), and MSE optimality and uniqueness of
@@ -30,16 +30,16 @@ Formalization in Lean 4 under standard Lean axioms of Sections 4.4--4.5 of
   `intervalTotalLoss_eq_ouExpectedOrigin_iff`).
 * `Papers.arxiv_2501_17054.ScoreMatchingAndVoronoi.NoisePredictionAndErratum`: counterexamples
   (`erratum1_interval_loss_counterexample`, `erratum1_pointwise_stdGaussian_counterexample`)
-  refuting the unconditional-variance form of `\eqref{eq:loss3}` (`reverse_diff.tex:1024, 1032`),
-  noise-prediction ansatz `\eqref{eq:X_t_explicit}`--`\eqref{eq:loss_score_matching}`
+  refuting the unconditional-variance form of Eq. (4.29) (`reverse_diff.tex`, lines 1024 and 1032),
+  noise-prediction ansatz Eq. (4.31)--Eq. (4.34)
   (`pointwiseTotalLoss_originFromNoiseAnsatz_eq`, `discreteNoiseLoss_ouExpectedNoise_le`,
   `discreteNoiseLoss_eq_ouExpectedNoise_iff`), and three-step score reconstruction
   (`threeStepScoreReconstruction_eq`).
 * `Papers.arxiv_2501_17054.ScoreMatchingAndVoronoi.EmpiricalKernelAndVoronoi`: empirical
-  uniform sample measure `\eqref{eq:rho_0_exp}`, kernel weights `\eqref{eq:alpha_i}`,
-  Proposition `\ref{ppo:kernel_formulation}` (`ouExpectedOrigin_empiricalMeasureOfFintype`),
-  `Finset.softmax` representation `\eqref{eq:softmax_representation}`, large-$t$ uniform weight
-  and barycenter limits `\eqref{eq:weight_t_large}`, and small-$t$ Voronoi interior convergence
-  `\eqref{eq:voronoi}`--`\eqref{eq:x0_voronoi}`
+  uniform sample measure Eq. (4.35), kernel weights Eq. (4.37),
+  Proposition 4.4 (`ouExpectedOrigin_empiricalMeasureOfFintype`),
+  `Finset.softmax` representation Eq. (4.39), large-$t$ uniform weight
+  and barycenter limits Eq. (4.40), and small-$t$ Voronoi interior convergence
+  Eq. (4.42)--Eq. (4.43)
   (`tendsto_ouExpectedOrigin_empiricalMeasureOfFintype_nhdsWithin_zero`).
 -/

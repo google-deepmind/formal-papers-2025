@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Mirko Stappert, Bernhard Lutz, Janis Brammer, and Dirk Neumann, "Solving the Paint Shop Problem
 with Flexible Management of Multi-Lane Buffers Using Reinforcement Learning and Action Masking",
-arXiv:2504.02644 (v1), https://arxiv.org/abs/2504.02644v1 (DOI: 10.1016/j.ejor.2025.12.017).
+arXiv:2504.02644 (v2), https://arxiv.org/abs/2504.02644v2 (DOI: 10.1016/j.ejor.2025.12.017).
 Original paper copyright (c) 2026 Mirko Stappert, Bernhard Lutz, Janis Brammer, and Dirk Neumann,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ Formalization of the relative percentage deviation (RPD), average relative perce
 (ARPD), and mean color-change evaluation metrics (Section 5.4), maximum interior exclusive storage
 and retrieval sequence lengths (Section 6.5, Figure 5), and exponentially and linearly decaying
 out-of-distribution color probability distributions together with the recurrence sign counterexample
-(Section 6.4) of Stappert, Lutz, Brammer, and Neumann (`arXiv:2504.02644v1`).
+(Section 6.4) of Stappert, Lutz, Brammer, and Neumann (`arXiv:2504.02644v2`).
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ out-of-distribution color probability distributions together with the recurrence
 
 ## Source correspondence
 
-Corresponds to `ps_ejor_arxiv_2.tex` (`arXiv:2504.02644v1`):
+Corresponds to `ps_ejor_arxiv_2.tex` (`arXiv:2504.02644v2`):
 - Section 5.4 (`Performance metrics`, lines 1040--1058, Equations (40)--(42));
 - Section 6.4 (`Out-of-distribution instances`, lines 1581--1583);
 - Section 6.5 (`Longest sequences of exclusive storage or retrieval operations`, Figure 5,

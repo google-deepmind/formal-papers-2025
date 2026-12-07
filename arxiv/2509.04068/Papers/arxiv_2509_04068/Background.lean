@@ -19,6 +19,7 @@ public import PaperLib.Combinatorics.AssociationScheme.Rainbow
 public import PaperLib.Combinatorics.AssociationScheme.RainbowFusion
 public import PaperLib.Combinatorics.AssociationScheme.RelCoherentConfig
 
+import Mathlib.Algebra.CharP.Basic
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Rat.Init
 import Mathlib.Tactic.FinCases
@@ -214,14 +215,203 @@ theorem prop_L169_reg_of_isRegular {X F : Type*} [Fintype X] [DecidableEq X] [Fi
     (rainbowAlgebra F hS).IsRegular :=
   isRegular_rainbowAlgebra_of_isRegular hS hreg
 
-/-- **Proposition (L169(c), sharp characteristic repair)**: When $|X| < \mathrm{char}(F)$ or
+/-- **Proposition (L169(c), sharp characteristic repair)**: When $|X| \le \mathrm{char}(F) + 1$ or
 $\mathrm{char}(F) = 0$, a rainbow algebra is regular if and only if all basic relations of the
-rainbow are regular. Over `ZMod 3` on `Fin 5` this equivalence fails; see `ErrataWitnesses`. -/
+rainbow are regular. Over `ZMod 3` on `Fin 5` (where $|X| = \mathrm{char}(F) + 2$), this
+equivalence fails; see `ErrataWitnesses`. -/
 theorem prop_L169_reg_of_char {X F : Type*} [Fintype X] [DecidableEq X] [Field F]
-    (hchar : Fintype.card X < ringChar F ∨ ringChar F = 0)
+    (hchar : Fintype.card X ≤ ringChar F + 1 ∨ ringChar F = 0)
     {S : Set (Set (X × X))} (hS : IsRelRainbow S) :
-    (rainbowAlgebra F hS).IsRegular ↔ IsRegularRelRainbow S :=
-  isRegular_rainbowAlgebra_iff_of_char hchar hS
+    (rainbowAlgebra F hS).IsRegular ↔ IsRegularRelRainbow S := by
+  by_cases hlt : Fintype.card X < ringChar F ∨ ringChar F = 0
+  · exact isRegular_rainbowAlgebra_iff_of_char hlt hS
+  refine ⟨fun hreg s hs ↦ ?_, isRegular_rainbowAlgebra_of_isRegular hS⟩
+  by_cases hne : Nonempty X
+  · classical
+    have hp_ne : ringChar F ≠ 0 := fun hz ↦ hlt (Or.inr hz)
+    have hcard_ge : ringChar F ≤ Fintype.card X := by
+      by_contra! hlt'
+      exact hlt (Or.inl hlt')
+    have hcard_le : Fintype.card X ≤ ringChar F + 1 := hchar.resolve_right hp_ne
+    have hp_prime : Nat.Prime (ringChar F) :=
+      (CharP.char_is_prime_or_zero F (ringChar F)).resolve_right hp_ne
+    have hp_ge2 : 2 ≤ ringChar F := hp_prime.two_le
+    have hmod_lt : ∀ {a b : ℕ}, a < ringChar F → b < ringChar F → (a : F) = (b : F) → a = b := by
+      intro a b ha hb heq
+      rcases le_total a b with hab | hba
+      · have hdvd := ringChar.dvd (by rw [Nat.cast_sub hab, heq, sub_self] :
+            ((b - a : ℕ) : F) = 0)
+        rcases Nat.eq_zero_or_pos (b - a) with h0 | hpos
+        · omega
+        · exact False.elim ((Nat.le_of_dvd hpos hdvd).not_gt (by omega))
+      · have hdvd := ringChar.dvd (by rw [Nat.cast_sub hba, heq, sub_self] :
+            ((a - b : ℕ) : F) = 0)
+        rcases Nat.eq_zero_or_pos (a - b) with h0 | hpos
+        · omega
+        · exact False.elim ((Nat.le_of_dvd hpos hdvd).not_gt (by omega))
+    obtain ⟨c, hc⟩ := (RainbowAlgebra.isRegular_iff_const_row_sum.mp hreg)
+      (relAdjMatrix F s) (relAdjMatrix_mem_rainbowAlgebra F hS hs)
+    obtain ⟨d, hd⟩ := (RainbowAlgebra.isRegular_iff_const_col_sum.mp hreg)
+      (relAdjMatrix F s) (relAdjMatrix_mem_rainbowAlgebra F hS hs)
+    let k : X → ℕ := fun x ↦ (Finset.univ.filter fun y ↦ (x, y) ∈ s).card
+    let l : X → ℕ := fun y ↦ (Finset.univ.filter fun x ↦ (x, y) ∈ s).card
+    have hk_cast : ∀ x : X, (k x : F) = c := fun x ↦ by
+      have hterm : ∀ y : X, relAdjMatrix F s x y = if (x, y) ∈ s then (1 : F) else 0 :=
+        fun y ↦ by by_cases hy : (x, y) ∈ s <;> simp [hy]
+      simpa [k, hterm, Finset.sum_boole] using hc x
+    have hl_cast : ∀ y : X, (l y : F) = d := fun y ↦ by
+      have hterm : ∀ x : X, relAdjMatrix F s x y = if (x, y) ∈ s then (1 : F) else 0 :=
+        fun x ↦ by by_cases hx : (x, y) ∈ s <;> simp [hx]
+      simpa [l, hterm, Finset.sum_boole] using hd y
+    rw [isRegularRel_iff_finset_card]
+    rcases hS.diag_subset_or_disjoint hs with hsub_diag | hdisj_diag
+    · obtain ⟨x₀⟩ := hne
+      refine ⟨k x₀, fun x ↦ ?_⟩
+      have hk_le : ∀ u : X, k u ≤ 1 := fun u ↦ by
+        have hsub : (Finset.univ.filter fun y ↦ (u, y) ∈ s) ⊆ ({u} : Finset X) := fun y hy ↦ by
+          rw [Finset.mem_filter] at hy
+          exact Finset.mem_singleton.mpr (mem_fullDiagRel_iff.mp (hsub_diag hy.2)).symm
+        exact (Finset.card_le_card hsub).trans (by simp)
+      exact hmod_lt ((hk_le x).trans_lt hp_ge2) ((hk_le x₀).trans_lt hp_ge2)
+        ((hk_cast x).trans (hk_cast x₀).symm)
+    · have hdiag_notMem : ∀ u : X, (u, u) ∉ s := fun u hu ↦
+        Set.disjoint_left.mp hdisj_diag hu (mem_fullDiagRel_iff.mpr rfl)
+      have hk_le : ∀ u : X, k u ≤ Fintype.card X - 1 := fun u ↦ by
+        have hsub : (Finset.univ.filter fun y ↦ (u, y) ∈ s) ⊆ Finset.univ.erase u := by
+          intro y hy
+          rw [Finset.mem_filter] at hy
+          exact Finset.mem_erase.mpr ⟨fun h ↦ hdiag_notMem u (h ▸ hy.2), Finset.mem_univ y⟩
+        simpa [Finset.card_erase_of_mem (Finset.mem_univ u)] using Finset.card_le_card hsub
+      have hl_le : ∀ v : X, l v ≤ Fintype.card X - 1 := fun v ↦ by
+        have hsub : (Finset.univ.filter fun x ↦ (x, v) ∈ s) ⊆ Finset.univ.erase v := by
+          intro x hx
+          rw [Finset.mem_filter] at hx
+          exact Finset.mem_erase.mpr ⟨fun h ↦ hdiag_notMem v (h ▸ hx.2), Finset.mem_univ x⟩
+        simpa [Finset.card_erase_of_mem (Finset.mem_univ v)] using Finset.card_le_card hsub
+      rcases Nat.eq_or_lt_of_le hcard_ge with hcard_eq | hcard_gt
+      · obtain ⟨x₀⟩ := hne
+        refine ⟨k x₀, fun x ↦ ?_⟩
+        exact hmod_lt ((hk_le x).trans_lt (by omega)) ((hk_le x₀).trans_lt (by omega))
+          ((hk_cast x).trans (hk_cast x₀).symm)
+      · have hcard_succ : Fintype.card X = ringChar F + 1 := by omega
+        have hp_cast : (ringChar F : F) = 0 := (ringChar.spec F (ringChar F)).mpr dvd_rfl
+        by_cases hc0 : c = 0
+        · refine ⟨ringChar F, fun x₀ ↦ ?_⟩
+          have hk_cases : ∀ u : X, k u = 0 ∨ k u = ringChar F := fun u ↦ by
+            have hdvd := ringChar.dvd ((hk_cast u).trans hc0)
+            rcases Nat.eq_zero_or_pos (k u) with h0 | hpos
+            · exact Or.inl h0
+            · have hle : k u ≤ ringChar F := (hk_le u).trans (by omega)
+              exact Or.inr (le_antisymm hle (Nat.le_of_dvd hpos hdvd))
+          have hsum_nat : ∑ x : X, k x = ∑ y : X, l y := by
+            simp only [k, l, Finset.card_filter]
+            exact Finset.sum_comm
+          have hd0 : d = 0 := by
+            have hsum_F : (∑ x : X, (k x : F)) = ∑ y : X, (l y : F) := by
+              have hcast := congrArg (Nat.cast (R := F)) hsum_nat
+              simpa [Nat.cast_sum] using hcast
+            have hleft : (∑ x : X, (k x : F)) = 0 := by
+              simp [hk_cast, hc0]
+            have hright : (∑ y : X, (l y : F)) = d := by
+              simp only [hl_cast, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, hcard_succ,
+                Nat.cast_add, Nat.cast_one, hp_cast, zero_add, one_mul]
+            exact hright.symm.trans (hsum_F.symm.trans hleft)
+          have hl_cases : ∀ v : X, l v = 0 ∨ l v = ringChar F := fun v ↦ by
+            have hdvd := ringChar.dvd ((hl_cast v).trans hd0)
+            rcases Nat.eq_zero_or_pos (l v) with h0 | hpos
+            · exact Or.inl h0
+            · have hle : l v ≤ ringChar F := (hl_le v).trans (by omega)
+              exact Or.inr (le_antisymm hle (Nat.le_of_dvd hpos hdvd))
+          by_contra hx₀_ne
+          have hx₀_zero : k x₀ = 0 := (hk_cases x₀).resolve_right hx₀_ne
+          obtain ⟨⟨x₁, y₁⟩, hx₁y₁⟩ := hS.nonempty hs
+          have hx₁_pos : 0 < k x₁ := Finset.card_pos.mpr
+            ⟨y₁, Finset.mem_filter.mpr ⟨Finset.mem_univ y₁, hx₁y₁⟩⟩
+          have hx₁_full : k x₁ = ringChar F := (hk_cases x₁).resolve_left hx₁_pos.ne'
+          have hx₀₁ : x₀ ≠ x₁ := fun h ↦ by subst h; omega
+          have hx₁_all : ∀ y : X, y ≠ x₁ → (x₁, y) ∈ s := by
+            have hsub : (Finset.univ.filter fun y ↦ (x₁, y) ∈ s) ⊆ Finset.univ.erase x₁ := by
+              intro y hy
+              rw [Finset.mem_filter] at hy
+              exact Finset.mem_erase.mpr ⟨fun h ↦ hdiag_notMem x₁ (h ▸ hy.2), Finset.mem_univ y⟩
+            have heq := Finset.eq_of_subset_of_card_le hsub (by
+              rw [Finset.card_erase_of_mem (Finset.mem_univ x₁), Finset.card_univ, hcard_succ]
+              exact hx₁_full.symm.le)
+            intro y hy
+            have hy' : y ∈ Finset.univ.filter fun y ↦ (x₁, y) ∈ s :=
+              heq ▸ Finset.mem_erase.mpr ⟨hy, Finset.mem_univ y⟩
+            exact (Finset.mem_filter.mp hy').2
+          have hlx₀_pos : 0 < l x₀ := Finset.card_pos.mpr
+            ⟨x₁, Finset.mem_filter.mpr ⟨Finset.mem_univ x₁, hx₁_all x₀ hx₀₁⟩⟩
+          have hlx₀_full : l x₀ = ringChar F := (hl_cases x₀).resolve_left hlx₀_pos.ne'
+          have hlx₀_all : ∀ x : X, x ≠ x₀ → (x, x₀) ∈ s := by
+            have hsub : (Finset.univ.filter fun x ↦ (x, x₀) ∈ s) ⊆ Finset.univ.erase x₀ := by
+              intro x hx
+              rw [Finset.mem_filter] at hx
+              exact Finset.mem_erase.mpr ⟨fun h ↦ hdiag_notMem x₀ (h ▸ hx.2), Finset.mem_univ x⟩
+            have heq := Finset.eq_of_subset_of_card_le hsub (by
+              rw [Finset.card_erase_of_mem (Finset.mem_univ x₀), Finset.card_univ, hcard_succ]
+              exact hlx₀_full.symm.le)
+            intro x hx
+            have hx' : x ∈ Finset.univ.filter fun x ↦ (x, x₀) ∈ s :=
+              heq ▸ Finset.mem_erase.mpr ⟨hx, Finset.mem_univ x⟩
+            exact (Finset.mem_filter.mp hx').2
+          have hx₀_notMem : ∀ y : X, (x₀, y) ∉ s := fun y hy ↦ by
+            have hpos : 0 < k x₀ := Finset.card_pos.mpr
+              ⟨y, Finset.mem_filter.mpr ⟨Finset.mem_univ y, hy⟩⟩
+            omega
+          have hlx₁_le : l x₁ ≤ ringChar F - 1 := by
+            have hsub : (Finset.univ.filter fun x ↦ (x, x₁) ∈ s) ⊆
+                (Finset.univ.erase x₁).erase x₀ := by
+              intro x hx
+              rw [Finset.mem_filter] at hx
+              exact Finset.mem_erase.mpr ⟨fun h ↦ hx₀_notMem x₁ (h ▸ hx.2),
+                Finset.mem_erase.mpr ⟨fun h ↦ hdiag_notMem x₁ (h ▸ hx.2), Finset.mem_univ x⟩⟩
+            have hcard_er : ((Finset.univ.erase x₁).erase x₀).card = ringChar F - 1 := by
+              rw [Finset.card_erase_of_mem (Finset.mem_erase.mpr ⟨hx₀₁, Finset.mem_univ x₀⟩),
+                Finset.card_erase_of_mem (Finset.mem_univ x₁), Finset.card_univ, hcard_succ]
+              omega
+            exact hcard_er ▸ Finset.card_le_card hsub
+          have hlx₁_zero : l x₁ = 0 := (hl_cases x₁).resolve_right (by omega)
+          have hlx₁_notMem : ∀ x : X, (x, x₁) ∉ s := fun x hx ↦ by
+            have hpos : 0 < l x₁ := Finset.card_pos.mpr
+              ⟨x, Finset.mem_filter.mpr ⟨Finset.mem_univ x, hx⟩⟩
+            omega
+          have hcard_z : 0 < ((Finset.univ.erase x₁).erase x₀).card := by
+            rw [Finset.card_erase_of_mem (Finset.mem_erase.mpr ⟨hx₀₁, Finset.mem_univ x₀⟩),
+              Finset.card_erase_of_mem (Finset.mem_univ x₁), Finset.card_univ, hcard_succ]
+            omega
+          obtain ⟨z, hz⟩ := Finset.card_pos.mp hcard_z
+          have hzx₀ : z ≠ x₀ := (Finset.mem_erase.mp hz).1
+          have hzx₁ : z ≠ x₁ := (Finset.mem_erase.mp (Finset.mem_erase.mp hz).2).1
+          have hkz_le : k z ≤ ringChar F - 1 := by
+            have hsub : (Finset.univ.filter fun y ↦ (z, y) ∈ s) ⊆
+                (Finset.univ.erase z).erase x₁ := by
+              intro y hy
+              rw [Finset.mem_filter] at hy
+              exact Finset.mem_erase.mpr ⟨fun h ↦ hlx₁_notMem z (h ▸ hy.2),
+                Finset.mem_erase.mpr ⟨fun h ↦ hdiag_notMem z (h ▸ hy.2), Finset.mem_univ y⟩⟩
+            have hcard_er : ((Finset.univ.erase z).erase x₁).card = ringChar F - 1 := by
+              rw [Finset.card_erase_of_mem (Finset.mem_erase.mpr ⟨hzx₁.symm, Finset.mem_univ x₁⟩),
+                Finset.card_erase_of_mem (Finset.mem_univ z), Finset.card_univ, hcard_succ]
+              omega
+            exact hcard_er ▸ Finset.card_le_card hsub
+          have hkz_zero : k z = 0 := (hk_cases z).resolve_right (by omega)
+          have hpos_z : 0 < k z := Finset.card_pos.mpr
+            ⟨x₀, Finset.mem_filter.mpr ⟨Finset.mem_univ x₀, hlx₀_all z hzx₀⟩⟩
+          omega
+        · obtain ⟨x₀⟩ := hne
+          refine ⟨k x₀, fun x ↦ ?_⟩
+          have hk_lt : ∀ u : X, k u < ringChar F := fun u ↦ by
+            have hle : k u ≤ ringChar F := (hk_le u).trans (by omega)
+            have hne_p : k u ≠ ringChar F := fun h ↦ by
+              apply hc0
+              calc c = (k u : F) := (hk_cast u).symm
+                _ = (ringChar F : F) := by rw [h]
+                _ = 0 := hp_cast
+            omega
+          exact hmod_lt (hk_lt x) (hk_lt x₀) ((hk_cast x).trans (hk_cast x₀).symm)
+  · exact ⟨0, fun x ↦ False.elim (hne ⟨x⟩)⟩
 
 /-- **Proposition (L169(c), characteristic-zero form)**: Over any field of characteristic $0$,
 a rainbow algebra is regular if and only if all basic relations of the rainbow are regular. -/
@@ -303,7 +493,7 @@ theorem algTotalAutGroup_eq_algJAutGroup_of_isCommutative {X : Type*} [Finite X]
 $\mathsf{AAut}(\mathfrak{C})$ has index $2$ in $\mathsf{TAut}(\mathfrak{C})$ and $\tau \notin
 \mathsf{AAut}(\mathfrak{C})$, giving a direct-product splitting
 $\mathsf{TAut}(\mathfrak{C}) \simeq^* \mathsf{AAut}(\mathfrak{C}) \times \mathbb{Z}_2$. -/
-noncomputable def algTotalAutGroup_mulEquiv_prod_zmod2 {X : Type*} [Finite X]
+noncomputable def algTotalAutGroupMulEquivProdZMod2 {X : Type*} [Finite X]
     {S : Set (Set (X × X))} (hC : IsRelCoherentConfig S) (hnc : ¬ hC.IsCommutative) :
     algAutGroup hC × Multiplicative (ZMod 2) ≃* algTotalAutGroup hC :=
   let _ := Classical.decPred (· ∈ algAutGroup hC)

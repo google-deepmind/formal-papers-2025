@@ -1,5 +1,7 @@
 # Norms and Non-Equivalence in Infinite-Dimensional Banach Spaces
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Norms and Non-Equivalence in Infinite-Dimensional Banach Spaces* (`arXiv:2508.15686v1`).
 
 ## Source & Attribution
@@ -14,14 +16,14 @@ Lean 4 formalization of *Norms and Non-Equivalence in Infinite-Dimensional Banac
 
 ## Scope
 
-All compiled definitions, lemmas, propositions, theorems, corollaries, examples, and remarks in `Ren-Jos-Luc__2025_.tex` are formalized unconditionally in Lean 4 over an arbitrary scalar field `𝕜` with `[RCLike 𝕜]` (covering both `ℝ` and `ℂ`), strictly inside `namespace Papers.arxiv_2508_15686`. The paper-independent Halbeisen–Hungerbühler Banach-space Hamel-basis cardinality theorem and `ℓ^∞` cardinality/non-separability facts are factored into `PaperLib/Analysis/Normed/BanachBasisCardinality.lean`. Three Section 3 statements whose compiled source text omitted infinite-dimensionality hypotheses are formalized with the necessary guards alongside genuine-carrier counterexamples; see `## Formalization Notes` below.
+All compiled definitions, lemmas, propositions, theorems, corollaries, examples, and remarks in `Ren-Jos-Luc__2025_.tex` are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) over an arbitrary scalar field `𝕜` with `[RCLike 𝕜]` (covering both `ℝ` and `ℂ`), strictly inside `namespace Papers.arxiv_2508_15686`. The paper-independent Halbeisen–Hungerbühler Banach-space Hamel-basis cardinality theorem and `ℓ^∞` cardinality/non-separability facts are factored into `PaperLib/Analysis/Normed/BanachBasisCardinality.lean`. Three Section 3 statements whose compiled source text omitted infinite-dimensionality hypotheses are formalized with the necessary guards alongside genuine-carrier counterexamples; see `## Formalization Notes` below.
 
 ## Module Map
 
 | Module | Contents |
 | :--- | :--- |
 | [`Defs.lean`](Papers/arxiv_2508_15686/Defs.lean) | `VectorNorm` (bridged to `PaperLib.Analysis.NormedSpace.DefiniteSeminorm`), `NormsEquivalent`, `VectorNorm.induced`, `C1ZeroLeft`, `NormedCarrier`, `PreservedUnderEquivNorms`, `PreservedUnderLinearIsometries`, `PreservedUnderIsometries`, `IsReflexiveNorm` |
-| [`NormEquivalenceCore.lean`](Papers/arxiv_2508_15686/NormEquivalenceCore.lean) | Boundedness/continuity equivalence, Open Mapping norm comparison (`normsEquivalent_of_le`), induced norms (Lemma 2.1, `lemma3_1_a`–`lemma3_1_g`), Theorem 1.2 |
+| [`NormEquivalenceCore.lean`](Papers/arxiv_2508_15686/NormEquivalenceCore.lean) | Boundedness/continuity equivalence, Open Mapping norm comparison (`normsEquivalent_of_le`), induced norms (Lemma 2.1, `lemma3_1_a`, `inducedInnerProductSpace`, `lemma3_1_c`–`lemma3_1_g`), Theorem 1.2 |
 | [`NormEquivalence.lean`](Papers/arxiv_2508_15686/NormEquivalence.lean) | Topological equivalence (`normsEquivalent_topologicalSpace_eq`), `C([0, 1], ℝ)` supremum vs. `L¹` norm example, Example 2.2, Corollary 2.3 (`normsEquivalent_iff_cauchySeq`) |
 | [`NonEquivalentNorms.lean`](Papers/arxiv_2508_15686/NonEquivalentNorms.lean) | Discontinuous linear involutions (Remark 3.1), non-equivalent Banach norms (Theorem 1.3), Corollaries 3.2–3.4 (`corollary3_1`–`corollary3_3`) |
 | [`SeparabilityAndInvariants.lean`](Papers/arxiv_2508_15686/SeparabilityAndInvariants.lean) | Recalls of Banach-space Hamel basis cardinality, Section 1 remark on discontinuous isometric embeddings, non-separable norms (Theorem 1.4), Remark 3.5, Corollary 3.6 (Hilbert non-inner-product non-separable norm), Corollary 3.7 (unit-sphere separability), invariant-property transfer (Theorem 1.5) |
@@ -29,7 +31,6 @@ All compiled definitions, lemmas, propositions, theorems, corollaries, examples,
 | [`HamelBasisPNormCore.lean`](Papers/arxiv_2508_15686/HamelBasisPNormCore.lean) | Hamel-basis `p`-norms (`finsuppPNorm`, `hamelPNorm`), Lemma 4.1 (`lemma4_1_a`, `lemma4_1_b`) |
 | [`HamelBasisPNorm.lean`](Papers/arxiv_2508_15686/HamelBasisPNorm.lean) | Inner-product structure for `p = 2`, Corollary 4.2 (separability iff countable basis), coordinate-functional continuity (Remark 4.4), completeness characterization (Theorem 4.3), incompleteness in infinite dimensions (Theorem 1.1), Example 4.5 (polynomial max-coefficient counterexample) |
 | [`ErrataCounterexamples.lean`](Papers/arxiv_2508_15686/ErrataCounterexamples.lean) | Counterexamples on `ℝ` and `ℓ²(ℕ, ℝ)` for the three unguarded Section 3 statements, plus the unconditional joint non-vacuity witness `nonvacuous_banach_invariants_lp2` |
-| [`Papers/arxiv_2508_15686.lean`](Papers/arxiv_2508_15686/) | Root export umbrella |
 
 Reusable prerequisites in `PaperLib/`:
 
@@ -39,8 +40,8 @@ Reusable prerequisites in `PaperLib/`:
 
 - **Section 1 & Section 2**:
   - Equivalence of norms, topologies, and Cauchy sequences: `NormsEquivalent`, `normsEquivalent_refl`, `normsEquivalent_symm`, `normsEquivalent_trans`, `normsEquivalent_iff_continuous_id`, `normsEquivalent_topologicalSpace_eq`, `normsEquivalent_of_le`
-  - Section 1 `C([0, 1], ℝ)` example (supremum vs. `L¹` norm): `C01_L1Norm`, `C01_L1Norm_le_supNorm`, `C01_supNorm_not_equiv_L1`, `C01_L1Norm_not_complete`
-  - Lemma 2.1: `VectorNorm.induced`, `lemma3_1_a`–`lemma3_1_g`
+  - Section 1 `C([0, 1], ℝ)` example (supremum vs. `L¹` norm): `c01L1Norm`, `C01_L1Norm_le_supNorm`, `C01_supNorm_not_equiv_L1`, `C01_L1Norm_not_complete`
+  - Lemma 2.1: `VectorNorm.induced`, `lemma3_1_a`, `inducedInnerProductSpace`, `lemma3_1_c`–`lemma3_1_g`
   - Theorem 1.2: `theorem1_2`
   - Example 2.2: `C1ZeroLeft`, `example2_2`
   - Corollary 2.3: `normsEquivalent_iff_cauchySeq`
@@ -58,7 +59,7 @@ Reusable prerequisites in `PaperLib/`:
   - Corollary 3.8 (non-reflexive norm on reflexive Banach space of cardinality `𝔠`, guarded by `¬ FiniteDimensional 𝕜 E`): `reflexive_continuum_nonReflexive_norm`
   - Section 3 concluding remark (`ℝ²` Euclidean vs. sum norm uniform convexity): `euclidFin2Norm`, `sumFin2Norm`, `euclidFin2Norm_equiv_sumFin2Norm`, `euclidFin2Norm_uniformConvex`, `sumFin2Norm_not_uniformConvex`
 - **Section 4**:
-  - Hamel basis `p`-norm (Equations (1.1)–(1.2)): `finsuppPNorm`, `hamelPNorm`, `hamelPNorm_two_innerProductSpace`
+  - Hamel basis `p`-norm (Equations (1.1)–(1.2)): `finsuppPNorm`, `hamelPNorm`, `hamelPNormTwoInnerProductSpace`
   - Lemma 4.1: `lemma4_1_a`, `lemma4_1_b`
   - Corollary 4.2 (separability of `(E, ‖·‖_p)` iff countable basis): `hamelPNorm_separable_iff_countable`
   - Remark 4.4 (continuity of coordinate functionals): `coord_continuous_iff_bound`
@@ -68,17 +69,17 @@ Reusable prerequisites in `PaperLib/`:
 
 ## Formalization Notes
 
-Three statements in Section 3 of `Ren-Jos-Luc__2025_.tex` (`arXiv:2508.15686v1`) omit explicit infinite-dimensionality hypotheses that are needed for the conclusions to hold as stated. Each is formalized below with its exact infinite-dimensionality guard together with a genuine-carrier counterexample to the unguarded reading:
+Three statements in Section 3 of `Ren-Jos-Luc__2025_.tex` (`arXiv:2508.15686v1`) omit explicit infinite-dimensionality hypotheses that are needed for the conclusions to hold as stated (indeed, every norm on a finite-dimensional real or complex vector space is equivalent to the standard norm, hence both separable and reflexive, with separable unit sphere). Each is formalized below with its exact infinite-dimensionality guard together with a genuine-carrier counterexample to the unguarded literal statement:
 
-1. **Corollary 3.7 (Unit Spheres, `arXiv:2508.15686v1`)**: The compiled statement assumes only that `(E, ‖·‖₁)` is a separable Banach space, while its proof applies Theorem 1.4, which assumes `dim E = ∞`. On `E = ℝ` with the standard norm, every norm `‖·‖₂` satisfies `‖x‖₂ = |x| ‖1‖₂`, so its unit sphere has cardinality `2` and is separable.
+1. **Corollary 3.7 (`Ren-Jos-Luc__2025_.tex:444-446`, proof at `Ren-Jos-Luc__2025_.tex:447-465`, `arXiv:2508.15686v1`)**: The compiled statement assumes only that `(E, ‖·‖₁)` is a separable Banach space, while its proof applies Theorem 1.4 (`Ren-Jos-Luc__2025_.tex:188-190`), which assumes `dim E = ∞`. On `E = ℝ` with the standard norm, every norm `‖·‖₂` satisfies `‖x‖₂ = |x| ‖1‖₂`, so its unit sphere has cardinality at most `2` and is separable.
    - Counterexample: `Papers.arxiv_2508_15686.erratum_unitSphere_counterexample` (`ErrataCounterexamples.lean`).
    - Repaired theorem: `Papers.arxiv_2508_15686.unitSphere_separable_and_nonSeparable` (`SeparabilityAndInvariants.lean`), adding `¬ FiniteDimensional 𝕜 E`.
 
-2. **Theorem 1.5 (`arXiv:2508.15686v1`)**: The proof invokes Halbeisen–Hungerbühler to deduce from `|E| = |F|` that Hamel bases of `E` and `F` have the same cardinality. Over `𝕜 ∈ {ℝ, ℂ}`, `|B| = |E|` holds only for infinite-dimensional Banach spaces (whereas `|ℝ| = 𝔠` with 1-dimensional Hamel basis), so both `E` and `F` must be infinite-dimensional:
+2. **Theorem 1.5 (`Ren-Jos-Luc__2025_.tex:196-198`, proof at `Ren-Jos-Luc__2025_.tex:487-493`, `arXiv:2508.15686v1`)**: The proof invokes Halbeisen–Hungerbühler to deduce from `|E| = |F|` that Hamel bases of `E` and `F` have the same cardinality. Over `𝕜 ∈ {ℝ, ℂ}`, `|B| = |E|` holds only for infinite-dimensional Banach spaces (whereas `|ℝ| = 𝔠` with 1-dimensional Hamel basis), so both `E` and `F` must be infinite-dimensional:
    - Finite-dimensional `E`: `E = ℝ`, `F = ℓ^∞(ℕ, ℝ)`, and `P = IsReflexiveNorm ℝ` satisfy all unguarded hypotheses (including equivalent-norm, linear-isometry, and metric-isometry invariance), yet every norm on `ℝ` is equivalent to `|·|` and reflexive (`Papers.arxiv_2508_15686.erratum_theorem1_5_finiteDimE_counterexample`).
-   - Finite-dimensional `F`: `E = ℓ²(ℕ, ℝ)`, `F = ℝ`, and `P X ν := ¬ ProperSpace (X, ν)` satisfy all unguarded hypotheses (including both equivalent-norm and metric-isometry invariance), yet every norm on `ℓ²(ℕ, ℝ)` fails `ProperSpace` (`Papers.arxiv_2508_15686.erratum_theorem1_5_finiteDimF_counterexample`).
+   - Finite-dimensional `F`: `E = ℓ²(ℕ, ℝ)`, `F = ℝ`, and `P X ν := ¬ ProperSpace (X, ν)` satisfy all unguarded hypotheses (including equivalent-norm, metric-isometry, and hence via `PreservedUnderIsometries.toLinear` linear-isometry invariance), yet every norm on `ℓ²(ℕ, ℝ)` fails `ProperSpace` (`Papers.arxiv_2508_15686.erratum_theorem1_5_finiteDimF_counterexample`).
    - Repaired theorems: `Papers.arxiv_2508_15686.theorem1_5` and `Papers.arxiv_2508_15686.theorem1_5_of_isometries` (`SeparabilityAndInvariants.lean`), adding `¬ FiniteDimensional 𝕜 E` and `¬ FiniteDimensional 𝕜 F`.
 
-3. **Corollary 3.8 (Non-Reflexive Norms, `arXiv:2508.15686v1`)**: Deduced from Theorem 1.5 with `F = ℓ^∞`, this statement inherits the requirement `dim E = ∞`. On `E = ℝ`, `(ℝ, |·|)` is a reflexive real Banach space of cardinality `𝔠`, yet every norm on `ℝ` is equivalent to `|·|` and reflexive.
+3. **Corollary 3.8 (`Ren-Jos-Luc__2025_.tex:495-497`, proof at `Ren-Jos-Luc__2025_.tex:498-500`, `arXiv:2508.15686v1`)**: Deduced from Theorem 1.5 with `F = ℓ^∞`, this statement inherits the requirement `dim E = ∞`. On `E = ℝ`, `(ℝ, |·|)` is a reflexive real Banach space of cardinality `𝔠`, yet every norm on `ℝ` is equivalent to `|·|` and reflexive.
    - Counterexample: `Papers.arxiv_2508_15686.erratum_corollary3_counterexample` (`ErrataCounterexamples.lean`).
    - Repaired theorem: `Papers.arxiv_2508_15686.reflexive_continuum_nonReflexive_norm` (`ReflexivityInvariants.lean`), adding `¬ FiniteDimensional 𝕜 E`.

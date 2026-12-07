@@ -1,5 +1,7 @@
 # Simple Proof of Robustness for Bayesian Heavy-Tailed Linear Regression Models
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Philippe Gagnon, *"Simple proof of robustness for Bayesian heavy-tailed linear regression models"* (`arXiv:2501.06349`, dated `2025-12-09`).
 
 ## Formalization Notes
@@ -13,7 +15,7 @@ Lean 4 formalization of Philippe Gagnon, *"Simple proof of robustness for Bayesi
 - **Title**: *Simple proof of robustness for Bayesian heavy-tailed linear regression models*
 - **Author**: Philippe Gagnon (Department of Mathematics and Statistics, Université de Montréal)
 - **Copyright**: Copyright © 2025 Philippe Gagnon (retained under the Creative Commons license below)
-- **Source**: https://arxiv.org/abs/2501.06349 (`arXiv:2501.06349`, revision dated `2025-12-09`, `math.ST`)
+- **Source**: https://arxiv.org/abs/2501.06349 (`arXiv:2501.06349v3`, revision dated `2025-12-09`, `math.ST`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — https://creativecommons.org/licenses/by/4.0/ (legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original paper is provided "as-is" and without warranties of any kind, as set forth in Section 5 of `CC BY 4.0` (https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv-2501.06349.lean` and `Papers/arxiv-2501.06349/*.lean`) together with `README.md` constitute an AI-generated formalization adapted from the source preprint, translating its definitions, assumptions, propositions, lemmas, and theorems into machine-checked Lean 4 proofs. No endorsement by, or affiliation with, the original author is implied.

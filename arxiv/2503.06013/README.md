@@ -1,20 +1,22 @@
-# Formalization of `arXiv:2503.06013v1`
+# Formalization of `arXiv:2503.06013v4`
 
-Lean 4 formalization of Nobutaka Nakazono, *"Solutions to an autonomous discrete KdV equation via Painlevé-type ordinary difference equations"*, `arXiv:2503.06013v1`.
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Nobutaka Nakazono, *"Solutions to an autonomous discrete KdV equation via Painlevé-type ordinary difference equations"*, `arXiv:2503.06013v4`.
 
 ## Source & Attribution
 
 - **Title**: *Solutions to an autonomous discrete KdV equation via Painlevé-type ordinary difference equations*
 - **Author(s)**: Nobutaka Nakazono
 - **Copyright**: Copyright © 2026 Nobutaka Nakazono (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.06013 (`arXiv:2503.06013v1`); arXiv nlin.SI (2026)
+- **Source**: https://arxiv.org/abs/2503.06013 (`arXiv:2503.06013v4`); arXiv nlin.SI (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All mathematical definitions, lemmas, propositions, theorems, and substantive remarks (Remark 1.1, Remarks 2.4–2.5, Remark 3.1, and Remark A.2) in `arXiv:2503.06013v1` (Sections 1–3 and Appendix A) are formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Remarks A.1 and A.3 are purely bibliographic literature pointers without mathematical claims.
+All mathematical definitions, lemmas, propositions, theorems, and substantive remarks (Remark 1.1, Remarks 2.4–2.5, Remark 3.1, and Remark A.2) in `arXiv:2503.06013v4` (Sections 1–3 and Appendix A) are formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Remarks A.1 and A.3 are purely bibliographic literature pointers without mathematical claims.
 
 ## Module Map
 

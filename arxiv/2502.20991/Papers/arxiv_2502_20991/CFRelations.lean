@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dieter Spreen, "Domains, Information
-   Frames, Rough Sets: An Equivalence of Categories", arXiv:2502.20991 (v1),
-   https://arxiv.org/abs/2502.20991v1. Original paper copyright (c) 2025 the author(s), licensed
+   Frames, Rough Sets: An Equivalence of Categories", arXiv:2502.20991 (v2),
+   https://arxiv.org/abs/2502.20991v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import Papers.arxiv_2502_20991.ApproximableMaps
 
 This module formalizes the first half of Section 6 (`\label{sect-CFapp}`, lines 958--1130) of
 Dieter Spreen, *Domains, Information Frames, Rough Sets: An Equivalence of Categories*
-(`arXiv:2502.20991v1`), under standard Lean axioms.
+(`arXiv:2502.20991v2`), under standard Lean axioms.
 
 ## Main declarations
 

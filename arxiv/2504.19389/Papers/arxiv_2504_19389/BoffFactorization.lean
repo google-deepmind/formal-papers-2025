@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Owen Lynch, Markus Lohmayer, "Directories:
    A Convenient and Well-Behaved Formalism for Hierarchical Organization in Categorical Systems
-   Theory", arXiv:2504.19389, https://arxiv.org/abs/2504.19389v1. Original paper copyright (c)
+   Theory", arXiv:2504.19389, https://arxiv.org/abs/2504.19389v2. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ Formalization of Proposition 1490 (Section 3.3) and Appendix C (Lemma `lemma:uni
 Definition 2324 / Proposition 2360 erratum and orthogonal repair, Propositions 2366, 2399, 2405,
 and Lemma `lemma:monad_factorization`) from Owen Lynch and Markus Lohmayer, *Directories: A
 Convenient and Well-Behaved Formalism for Hierarchical Organization in Categorical Systems Theory*
-(`arXiv:2504.19389v1`, `directories.tex`).
+(`arXiv:2504.19389v2`, `directories.tex`).
 
 - **Lemma `lemma:unicity`** (`StrictTwoNatTrans`, `CatTwoMonad`,
   `natTrans_twoNatural_of_strictPseudofunctor`, `catTwoMonadOfMonad`): automatic 2-naturality of
@@ -325,7 +325,7 @@ end CatTwoMonadUnicity
 
 section NaiveFactorizationErratum
 
-/-- Literal translation of Appendix C Definition 2324 (`arXiv:2504.19389v1`): factorization
+/-- Literal translation of Appendix C Definition 2324 (`arXiv:2504.19389v2`): factorization
 existence, isomorphism containment, and multiplicativity, without orthogonality. -/
 def NaiveFactorizationSystem {C : Type*} [Category* C] (L R : MorphismProperty C) : Prop :=
   L.HasFactorization R ∧ MorphismProperty.isomorphisms C ≤ L ∧

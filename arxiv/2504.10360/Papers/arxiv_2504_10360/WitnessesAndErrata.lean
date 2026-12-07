@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sanjay Chandrasekaran, Catalin Arghir,
    Pieder Joerg, Florian Doerfler, Silvia Mastellone, "Reactive power flow optimization in AC
-   drive systems", arXiv:2504.10360 (v1), https://arxiv.org/abs/2504.10360. Original paper
+   drive systems", arXiv:2504.10360 (v2), https://arxiv.org/abs/2504.10360. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ This module provides:
    `corollary1_ofo_asymptotic_bound_of_step_bound` along a nontrivial, non-constant converging
    trajectory (`m = 2`, `Q_g^\star(0) = 2 \neq 1 = \bar{Q}_g^\star(0)`).
 2. Explicit, totalization-free counterexamples on canonical `EuclideanSpace ℝ (Fin 2)` carriers
-   for all compiled discrepancies in `arXiv:2504.10360v1` documented in
+   for all compiled discrepancies in `arXiv:2504.10360v2` documented in
    `README.md#formalization-notes`.
 
 ## Source correspondence

@@ -11,8 +11,8 @@ module
 -/
 
 public import Papers.arxiv_2510_08307.Defs
-public import TauCeti.Geometry.Manifold.Algebra.VanishingIdeal.Basic
 
+import TauCeti.Geometry.Manifold.Algebra.VanishingIdeal.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Localized
 import TauCeti.LinearAlgebra.ExteriorPower.Basic
 

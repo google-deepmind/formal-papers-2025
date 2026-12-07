@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muhittin Evren Aydin, Rafael López,
    "Extension of a problem of Euler in Lorentz-Minkowski plane", arXiv:2508.17314
-   (arXiv:2508.17314v5), https://arxiv.org/abs/2508.17314,
+   (arXiv:2508.17314v1), https://arxiv.org/abs/2508.17314,
    DOI: https://doi.org/10.1016/j.exmath.2026.125811. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 Constant-curvature model curves in $\mathbb{L}^2$ — affine straight lines, hyperbolic circles
 $\mathbb{H}^1(p_0; r)$, and pseudocircles $\mathbb{S}^1_1(p_0; r)$ — together with their moving
 frames, curvatures, origin-centered examples, and complete bidirectional classification of
-$\alpha$-stationary constant-curvature curves for `arXiv:2508.17314v5` under standard Lean axioms.
+$\alpha$-stationary constant-curvature curves for `arXiv:2508.17314v1` under standard Lean axioms.
 
 ## Main declarations
 
@@ -39,13 +39,13 @@ $\alpha$-stationary constant-curvature curves for `arXiv:2508.17314v5` under sta
 
 ## Source correspondence
 
-- `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v5`):
+- `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v1`):
   Section 2 (lines 158--169), Example 2.2 (lines 171--177), and Proposition 2.3 (`\label{pr1}`,
   lines 184--232).
 
 ## Formalization Notes
 
-In Proposition 2.3(1) (lines 186 and 201 of `arXiv:2508.17314v5`), the converse asserting that
+In Proposition 2.3(1) (lines 186 and 201 of `arXiv:2508.17314v1`), the converse asserting that
 every $\alpha$-stationary non-degenerate straight line crosses $(0, 0)$ requires $\alpha \ne 0$:
 for $\alpha = 0$, Eq. `(eq1)` reduces to $\kappa = 0$ (`isAlphaStationaryOn_zero_affineLineParam`
 and `counterexample_affineLineParam_alpha_zero`). The sharp characterization for $\alpha \ne 0$ is

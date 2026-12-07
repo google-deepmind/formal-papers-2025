@@ -1,5 +1,7 @@
 # arXiv:2507.04573v1 — A New Characterization of Weakly Laskerian (FSF) Modules
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete formalization in Lean 4 of Ali Fathi, *A new characterization of the weakly Laskerian
 (FSF) modules* (`arXiv:2507.04573v1`), proved unconditionally under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no additional axioms or

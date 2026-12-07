@@ -1,16 +1,18 @@
-# HeavyWater and SimplexWater: Distortion-Free LLM Watermarks for Low-Entropy Next-Token Predictions (`arXiv:2506.06409v1`)
+# HeavyWater and SimplexWater: Distortion-Free LLM Watermarks for Low-Entropy Next-Token Predictions (`arXiv:2506.06409v2`)
 
-Lean 4 formalization of the mathematical definitions, claims, propositions, theorems, and remarks in Tsur, Long, Mayrink Verdun, Hsu, Chen, Permuter, Vithana, and Calmon, *"HeavyWater and SimplexWater: Distortion-Free LLM Watermarks for Low-Entropy Next-Token Predictions"* (`arXiv:2506.06409v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, claims, propositions, theorems, and remarks in Tsur, Long, Mayrink Verdun, Hsu, Chen, Permuter, Vithana, and Calmon, *"HeavyWater and SimplexWater: Distortion-Free LLM Watermarks for Low-Entropy Next-Token Predictions"* (`arXiv:2506.06409v2`).
 
 ## Formalization Notes
 
-All items below refer strictly to the compiled LaTeX source of **Dor Tsur, Carol Xuan Long, Claudio Mayrink Verdun, Hsiang Hsu, Chen-Fu Chen, Haim Permuter, Sajani Vithana, and Flavio P. Calmon**, *"HeavyWater and SimplexWater: Distortion-Free LLM Watermarks for Low-Entropy Next-Token Predictions"*, **`arXiv:2506.06409v1`** (`{neurips_2025.tex,appendix.tex}`). Each discrepancy is accompanied by a compiling Lean counterexample on canonical carriers in `Papers/arxiv_2506_06409/ErrataCounterexamples.lean` and a proved sharp amended statement in `BinaryWater.lean`, `SimplexWater.lean`, or `HeavyWater.lean`.
+All items below refer strictly to the compiled LaTeX source of **Dor Tsur, Carol Xuan Long, Claudio Mayrink Verdun, Hsiang Hsu, Chen-Fu Chen, Haim Permuter, Sajani Vithana, and Flavio P. Calmon**, *"HeavyWater and SimplexWater: Distortion-Free LLM Watermarks for Low-Entropy Next-Token Predictions"*, **`arXiv:2506.06409v2`** (`{neurips_2025.tex,appendix.tex}`). Each discrepancy is accompanied by a compiling Lean counterexample on canonical carriers in `Papers/arxiv_2506_06409/ErrataCounterexamples.lean` and a proved sharp amended statement in `BinaryWater.lean`, `SimplexWater.lean`, or `HeavyWater.lean`.
 
 ---
 
 ### 1. Proposition 1 (`prop:simplified_HD`, `neurips_2025.tex:950-957`; Appendix B.1, `appendix.tex:280-322`)
 
-- **Compiled source statement (`arXiv:2506.06409v1`)**: For $\lambda \in [1/2, 1)$, Proposition 1 asserts
+- **Compiled source statement (`arXiv:2506.06409v2`)**: For $\lambda \in [1/2, 1)$, Proposition 1 asserts
   $$D_{\mathrm{gap}}(m, k, \lambda, \mathcal{F}_{\mathsf{bin}}) = \max_{f \in \mathcal{F}_{\mathsf{bin}}} \min_{i \neq j} \frac{(1 - \lambda)\, d_H(f_i, f_j)}{k}.$$
 - **Note**: For a binary score $f \in \mathcal{F}_{\mathsf{bin}}$ and ordered distinct tokens $(i, j)$ with directed disagreement counts $m_+^{i,j} = |\{s : f(i, s) = 1, f(j, s) = 0\}|$ and $m_-^{i,j} = |\{s : f(i, s) = 0, f(j, s) = 1\}|$ (so $m_+^{i,j} + m_-^{i,j} = d_H(f_i, f_j)$), the exact two-token optimal-transport detection gap is
   $$\Psi_f(p^\lambda_{i,j}) = \min\!\left(\frac{(1-\lambda)m_+^{i,j} + \lambda m_-^{i,j}}{k},\; \lambda\left(1 - \frac{m_+^{i,j} - m_-^{i,j}}{k}\right),\; (1-\lambda)\left(1 + \frac{m_+^{i,j} - m_-^{i,j}}{k}\right)\right).$$
@@ -28,7 +30,7 @@ All items below refer strictly to the compiled LaTeX source of **Dor Tsur, Carol
 
 ### 2. Theorem 1 (`thm:converse_upperbound_binary`, `neurips_2025.tex:976-981`; Appendix B.2, `appendix.tex:364-378`)
 
-- **Compiled source statement (`arXiv:2506.06409v1`)**: For any $\lambda \in [1/2, 1)$,
+- **Compiled source statement (`arXiv:2506.06409v2`)**: For any $\lambda \in [1/2, 1)$,
   $$D_{\mathrm{gap}}(m, k, \lambda, \mathcal{F}_{\mathsf{bin}}) \le \frac{m(1 - \lambda)}{2(m - 1)}.$$
 - **Note**: At $\lambda = 1/2$, the bound evaluates to $\frac{m}{4(m - 1)}$ and holds unconditionally. For $\lambda \in (1/2, 1)$, however, the factor $(1 - \lambda)$ in the verbatim bound can be strictly smaller than the true minimax binary detection gap because the proof inherits Proposition 1's factor $(1 - \lambda) d_H / k$ instead of $\min(d_H / (2k), 1 - \lambda)$. Specifically, for $(m, k, \lambda) = (3, 3, 3/4)$ with the $3 \times 3$ identity score `idScore3`, every distinct pair satisfies $m_+^{i,j} = m_-^{i,j} = 1$, yielding detection gap $1/4$, while $\frac{3(1 - 3/4)}{2(3 - 1)} = 3/16 < 1/4$.
 - **Lean counterexample**: `Papers.arxiv_2506_06409.thm1_and_prop1_counterexample_gt` (`ErrataCounterexamples.lean`).
@@ -41,7 +43,7 @@ All items below refer strictly to the compiled LaTeX source of **Dor Tsur, Carol
 
 ### 3. Theorem 2 (`ach`, `neurips_2025.tex:1010-1020`; Appendix B.3, `appendix.tex:380-398`)
 
-- **Compiled source statement (`arXiv:2506.06409v1`)**: For every $\lambda \in [1/2, 1)$, `SimplexWater` (using the binary Simplex code $f_{\mathsf{sim}} : [0 : m - 1] \times [1 : m - 1] \to \{0, 1\}$ of Definition 2, with $m = 2^r$ and $k = 2^r - 1$) attains the upper bound $\frac{m(1 - \lambda)}{2(m - 1)}$.
+- **Compiled source statement (`arXiv:2506.06409v2`)**: For every $\lambda \in [1/2, 1)$, `SimplexWater` (using the binary Simplex code $f_{\mathsf{sim}} : [0 : m - 1] \times [1 : m - 1] \to \{0, 1\}$ of Definition 2, with $m = 2^r$ and $k = 2^r - 1$) attains the upper bound $\frac{m(1 - \lambda)}{2(m - 1)}$.
 - **Note**: While the binary Simplex code achieves the Plotkin Hamming distance $d_H = 2^{r-1}$ between every pair of distinct codewords, the all-zeros codeword $x = 0$ produces unbalanced disagreement counts $(m_+^{0, y}, m_-^{0, y}) = (0, 2^{r-1})$ against every $y \neq 0$. Because $2^{r-1} > (2^r - 1)(1 - \lambda)$ for every $r \ge 1$ and $\lambda \in [1/2, 1)$, the boundary branch $E_3$ of `binaryPairGap` is active at $p^\lambda_{0, y}$, giving the exact worst-case gap
   $$D_{\mathrm{gap}}^{[f_{\mathsf{sim}}]}(2^r, 2^r - 1, \lambda) = (1 - \lambda)\frac{2^r - 2}{2(2^r - 1)} < (1 - \lambda)\frac{2^r}{2(2^r - 1)} \le \min\!\left(\frac{2^r}{4(2^r - 1)},\; 1 - \lambda\right).$$
   For example, at $r = 2$ ($m = 4, k = 3$) and $\lambda = 1/2$, raw `SimplexWater` attains $1/6$ rather than the optimal $1/3$.
@@ -56,7 +58,7 @@ All items below refer strictly to the compiled LaTeX source of **Dor Tsur, Carol
 
 ### 4. Appendix B.1.1 Edge Cases 1 and 2 (`edge_case`, `appendix.tex:328-358`)
 
-- **Compiled source statement (`arXiv:2506.06409v1`)**: Appendix B.1.1 concludes that the detection gap collapses to $0$ both in Case 1 ($m_+^{i,j} > k \lambda$, `appendix.tex:328-343`) and in Case 2 ($m_+^{i,j} \le k \lambda$ with $m_+^{i,j} + m_-^{i,j} = k$, `appendix.tex:345-358`).
+- **Compiled source statement (`arXiv:2506.06409v2`)**: Appendix B.1.1 concludes that the detection gap collapses to $0$ both in Case 1 ($m_+^{i,j} > k \lambda$, `appendix.tex:328-343`) and in Case 2 ($m_+^{i,j} \le k \lambda$ with $m_+^{i,j} + m_-^{i,j} = k$, `appendix.tex:345-358`).
 - **Note**: As in Item 1, replacing $m_-^{i,j} - m_+^{i,j}$ by $(2\beta - 1)d_{ij}$ and minimizing over $\beta \in [0, 1]$ treats a fixed score property as a free variable. In reality, for $(m, k, \lambda) = (2, 3, 1/2)$ with $f_0 = (1, 1, 0)$ and $f_1 = (0, 0, 1)$:
   1. For the ordered pair $(0, 1)$, $m_+^{0,1} = 2 > 3/2 = k \lambda$ (Case 1) and $m_-^{0,1} = 1$, yet $\Psi_f(p^{1/2}_{0,1}) = 1/3 \neq 0$.
   2. For the reversed ordered pair $(1, 0)$, $m_+^{1,0} = 1 \le 3/2 = k \lambda$ and $m_+^{1,0} + m_-^{1,0} = 3 = k$ (Case 2), yet $\Psi_f(p^{1/2}_{1,0}) = 1/3 \neq 0$.
@@ -69,7 +71,7 @@ All items below refer strictly to the compiled LaTeX source of **Dor Tsur, Carol
 
 ### 5. Survival-Function Ordering Sign in Appendix B.5 (`appendix.tex:893-905`)
 
-- **Compiled source statement (`arXiv:2506.06409v1`)**: Appendix B.5 defines $F_2$ to be right-heavier-tailed than $F_1$ via
+- **Compiled source statement (`arXiv:2506.06409v2`)**: Appendix B.5 defines $F_2$ to be right-heavier-tailed than $F_1$ via
   $$1 - F_2(x) \le 1 - F_1(x) \quad \text{for all large } x,$$
   and states that this is equivalent to $Q_2(u) \ge Q_1(u)$ for $u$ near $1$.
 - **Note**: The inequality sign in $1 - F_2(x) \le 1 - F_1(x)$ is reversed relative to right-tail dominance and quantile domination: $Q_2(u) \ge Q_1(u)$ corresponds to a *larger* survival probability $1 - F_2(x) \ge 1 - F_1(x)$ (equivalently $F_2(x) \le F_1(x)$). For instance, $F_1 = \delta_0$ and $F_2 = \delta_1$ satisfy $Q_1(u) \le Q_2(u)$ for all $u \in (0, 1)$ while $1 - F_2(1/2) = 1 > 0 = 1 - F_1(1/2)$; similarly, $F_1 = \delta_0$ and the geometric-tail law $F_2 = \sum_{n=0}^{\infty} 2^{-(n+1)} \delta_{n+1}$ satisfy $Q_1(u) \le Q_2(u)$ for all $u \in (0, 1)$ while $1 - F_2(x) > 0 = 1 - F_1(x)$ for every $x \ge 0$.
@@ -80,12 +82,22 @@ All items below refer strictly to the compiled LaTeX source of **Dor Tsur, Carol
   - `Papers.arxiv_2506_06409.tail_order_iff_quantile_order` (`ErrataCounterexamples.lean`): $(\forall x,\, 1 - F_1(x) \le 1 - F_2(x)) \iff (\forall u \in (0, 1),\, Q_1(u) \le Q_2(u))$.
   - `Papers.arxiv_2506_06409.quantileTailIntegral_mono_of_tail_le` and `quantileTailIntegral_mono_of_upper_tail` (`HeavyWater.lean`): monotonicity of $\int_{1-\lambda}^1 Q(u)\,du$ under the corrected right-tail ordering $1 - F_1(x) \le 1 - F_2(x)$.
 
+---
+
+### 6. Explicit Domain and Convention Guards
+
+To avoid Mathlib totalization artifacts and match the intended mathematical hypotheses of `arXiv:2506.06409v2`, three implicit assumptions/conventions are stated explicitly:
+
+1. **$Q$-ary Simplex code projective blocklength** (`SimplexWater.lean`, `appendix.tex:1464-1483`): `qarySimplexScore` is realized on canonical projective space `Projectivization (ZMod q) (Fin r → ZMod q)` of blocklength $(q^r - 1)/(q - 1)$ matching Roth (2006) (`appendix.tex:1467`) and `TauCeti.simplexCode`, rather than the $(q - 1)$-fold un-quotiented dot-product table on `[1 : n - 1]` written in `appendix.tex:1470-1474`.
+2. **Full-support token distribution** (`DualConvergence.lean`, `GumbelOT.lean`, `neurips_2025.tex:569, 1249-1257`, `appendix.tex:416, 438, 534-615`): `tendsto_primalOTValue_ae`, `tendsto_minimizer_of_unique_ae`, `thm_gumbel_as_ot`, and `gumbel_as_ot_coupling_tendsto_ae` assume `∀ i : ι, 0 < (p i).toReal`, matching finite softmax logits and ensuring finite `Real.log (p i).toReal` and dual coercivity (`min` attainment in `appendix.tex:537`).
+3. **Quantile-domain positivity guard** (`HeavyWaterNonAsymptotic.lean`, `appendix.tex:919-953`): `nonasymptotic_twoToken_detectionGap_bound`, `nonasymptotic_twoToken_detectionGap_bound_sharp`, and `nonasymptotic_worstCaseDetectionGap_bound` require `0 < 1 - lam - dkwRadius k δ_ks` so that every quantile evaluation $Q(1 - t/k - \eta_k(\delta_{\mathrm{ks}}))$ and $Q(1 - \lambda - \eta_k(\delta_{\mathrm{ks}}))$ lies strictly inside $(0, 1)$.
+
 ## Source & Attribution
 
 - **Title**: *HeavyWater and SimplexWater: Distortion-Free LLM Watermarks for Low-Entropy Next-Token Predictions*
 - **Author(s)**: Dor Tsur, Carol Xuan Long, Claudio Mayrink Verdun, Hsiang Hsu, Chen-Fu Chen, Haim Permuter, Sajani Vithana, Flavio P. Calmon
 - **Copyright**: Copyright © 2025 Dor Tsur, Carol Xuan Long, Claudio Mayrink Verdun, Hsiang Hsu, Chen-Fu Chen, Haim Permuter, Sajani Vithana, Flavio P. Calmon (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.06409 (`arXiv:2506.06409v1`); arXiv cs.CR (2025)
+- **Source**: https://arxiv.org/abs/2506.06409 (`arXiv:2506.06409v2`); arXiv cs.CR (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -96,7 +108,7 @@ All Lean declarations reside inside `namespace Papers.arxiv_2506_06409` and are 
 
 ### Scope Notes
 
-1. **Statement discrepancies in `arXiv:2506.06409v1`**: Five discrepancies between verbatim compiled statements/steps in `arXiv:2506.06409v1` and their exact mathematical truth values (Proposition 1, Theorem 1 for $\lambda > 1/2$, Theorem 2 for raw `SimplexWater`, Appendix B.1.1 Cases 1 and 2, and the survival-tail inequality sign in Appendix B.5) are documented in `## Formalization Notes`, accompanied by compiling counterexamples in `ErrataCounterexamples.lean` and proved sharp amended versions in `BinaryWater.lean`, `SimplexWater.lean`, and `HeavyWater.lean`.
+1. **Statement discrepancies in `arXiv:2506.06409v2`**: Five discrepancies between verbatim compiled statements/steps in `arXiv:2506.06409v2` and their exact mathematical truth values (Proposition 1, Theorem 1 for $\lambda > 1/2$, Theorem 2 for raw `SimplexWater`, Appendix B.1.1 Cases 1 and 2, and the survival-tail inequality sign in Appendix B.5) are documented in `## Formalization Notes`, accompanied by compiling counterexamples in `ErrataCounterexamples.lean` and proved sharp amended versions in `BinaryWater.lean`, `SimplexWater.lean`, and `HeavyWater.lean`.
 2. **Empirical sections**: Numerical LLM experiments, Sinkhorn algorithm implementation benchmarks, empirical tail-integral plots/tables, and empirical $q$-ary comparisons (Section 5 and Appendices A, C.1–C.2, C.4–C.5, D) are empirical rather than theorem-proving content and are not formalized.
 
 ## Module Layout
@@ -113,11 +125,10 @@ All Lean declarations reside inside `namespace Papers.arxiv_2506_06409` and are 
 | `Papers/arxiv_2506_06409/HeavyWater.lean` | Two-token optimal sequential coupling, Rockafellar–Uryasev finite and population CVaR duality, Theorem 4 (`thm:detection-lb-informal` / `thm:detection_gap_asymptotic`), and heavier-tail quantile monotonicity |
 | `Papers/arxiv_2506_06409/HeavyWaterSubexponential.lean` | Deterministic KS/order-statistic bounds, exact sub-exponential Bernstein/Chernoff radii (`subexpMeanRadius`, `subexpTailRadius`), and symmetry/second-moment quantile bounds |
 | `Papers/arxiv_2506_06409/HeavyWaterDKWAnalysis.lean` | Mean-value DKW radius shift estimates, shifted-index telescoping reduction, and boundary-regime inequalities |
-| `Papers/arxiv_2506_06409/HeavyWaterNonAsymptotic.lean` | Unconditional finite-$k$ two-token and worst-case detection-gap lower bounds with Massart's tight DKW radius (Remark 1 / `thm:detection-lb`) |
-| `Papers/arxiv_2506_06409/ErrataCounterexamples.lean` | Compiling counterexamples on canonical carriers for all five documented discrepancies in `arXiv:2506.06409v1` |
-| `Papers/arxiv_2506_06409.lean` | Top-level entrypoint re-exporting all modules above |
+| `Papers/arxiv_2506_06409/HeavyWaterNonAsymptotic.lean` | Unconditional finite-$k$ two-token and worst-case detection-gap lower bounds with Massart's tight DKW radius (`thm:detection-lb`) |
+| `Papers/arxiv_2506_06409/ErrataCounterexamples.lean` | Compiling counterexamples on canonical carriers for all five documented discrepancies in `arXiv:2506.06409v2` |
 
-## Source-to-Lean Correspondence (`arXiv:2506.06409v1`)
+## Source-to-Lean Correspondence (`arXiv:2506.06409v2`)
 
 | Source item (`neurips_2025.tex` / `appendix.tex`) | Primary Lean declaration(s) | Status |
 |:--- |:--- |:--- |
@@ -130,11 +141,11 @@ All Lean declarations reside inside `namespace Papers.arxiv_2506_06409` and are 
 | Definition 2: Simplex code (`neurips_2025.tex:993-1004`, `simplex`) | `simplexCodeScore`, `simplexScoreFin`, `hammingDist_simplexCodeScore`, `hammingDist_simplexCodeScore_div_card` | Formalized |
 | Theorem 2: SimplexWater optimality (`neurips_2025.tex:1010-1020`, `ach`) | `worstCaseDetectionGap_simplexCodeScore`, `balancedSimplexScore`, `worstCaseDetectionGap_balancedSimplexScore`, `maxBinaryDetectionGap_balancedSimplex_eq`, `thm2_simplexWater_strictly_suboptimal` | Repaired via balanced doubling (see `## Formalization Notes`) |
 | Binary tilting (`neurips_2025.tex:1026-1028`, `eq:tilt_binary`) | `binaryTilt`, `normalizedBinaryTilt`, `binaryTilt_expectation_ge` | Formalized |
-| $Q$-ary Simplex code (`appendix.tex:1464-1483`, `apdx:qary`) | `qarySimplexScore`, `qarySimplexScore_mem_simplexCode`, `hammingDist_qarySimplexScore` | Formalized |
+| $Q$-ary Simplex code (`appendix.tex:1464-1483`, `apdx:qary`) | `qarySimplexScore`, `qarySimplexScore_mem_simplexCode`, `hammingDist_qarySimplexScore` | Formalized (see `## Formalization Notes`) |
 | Kantorovich duality & Salinetti–Wets epi-convergence (`appendix.tex:447-530`, `lemma:epi-convergence`) | `kantorovich_duality_compact`, `exists_primal_dual_optimal`, `argmax_support_of_optimal_primal_dual`, `tendstoGamma_of_tendsto_of_isEquiLowerSemicontinuous` | Formalized |
-| Dual minimizer convergence (`appendix.tex:534-615`, `thm:minimizer_convergence`) | `equicoercive_empiricalDualObj`, `tendsto_primalOTValue_ae`, `tendsto_minimizer_of_unique_ae` | Formalized |
-| Theorem 3: Gumbel watermark as OT (`neurips_2025.tex:1249-1257`, `thm:gumbel_as_ot`) | `hasLaw_max_sub_gumbel`, `gumbel_unique_minimizer`, `gumbelMax_prob_eq_softmax`, `thm_gumbel_as_ot`, `gumbel_as_ot_coupling_tendsto_ae` | Formalized |
+| Dual minimizer convergence (`appendix.tex:534-615`, `thm:minimizer_convergence`) | `equicoercive_empiricalDualObj`, `tendsto_primalOTValue_ae`, `tendsto_minimizer_of_unique_ae` | Formalized (see `## Formalization Notes`) |
+| Theorem 3: Gumbel watermark as OT (`neurips_2025.tex:1249-1257`, `thm:gumbel_as_ot`) | `hasLaw_max_sub_gumbel`, `gumbel_unique_minimizer`, `gumbelMax_prob_eq_softmax`, `thm_gumbel_as_ot`, `gumbel_as_ot_coupling_tendsto_ae` | Formalized (see `## Formalization Notes`) |
 | Two-token optimal coupling lemma (`appendix.tex:739-789`) | `twoTokenOptCoupling`, `detectionGapAt_spike_eq_sorted_sum`, `detectionGapAt_spike_eq_iInf_cvar` | Formalized |
 | Theorem 4: HeavyWater asymptotic detection gap (`neurips_2025.tex:1271-1277`, `thm:detection-lb-informal`, `thm:detection_gap_asymptotic`) | `iInf_cvar_eq_quantile_tail_integral`, `tendsto_twoToken_detectionGap_ae`, `tendsto_worstCaseDetectionGap_ae`, `tendsto_worstCaseDetectionGap_ae_of_iid` | Formalized |
 | Heavier-tail monotonicity (`appendix.tex:893-914`) | `quantileTailIntegral_mono_of_tail_le`, `tail_order_iff_quantile_order`, `appendix_tail_order_sign_counterexample`, `appendix_tail_order_sign_eventually_counterexample` | Amended sign (see `## Formalization Notes`) |
-| Remark 1: non-asymptotic finite-$k$ detection gap (`appendix.tex:919-953`, `thm:detection-lb`) | `detectionGapAt_spike_ge_quantile_sum_of_ks_bound`, `measureReal_mean_diff_ge_le`, `nonasymptotic_twoToken_detectionGap_bound`, `nonasymptotic_twoToken_detectionGap_bound_sharp`, `nonasymptotic_worstCaseDetectionGap_bound` | Formalized |
+| Appendix B.5 Remark 2 / Theorem 5: non-asymptotic finite-$k$ detection gap (`appendix.tex:919-953`, `thm:detection-lb`) | `detectionGapAt_spike_ge_quantile_sum_of_ks_bound`, `measureReal_mean_diff_ge_le`, `nonasymptotic_twoToken_detectionGap_bound`, `nonasymptotic_twoToken_detectionGap_bound_sharp`, `nonasymptotic_worstCaseDetectionGap_bound` | Formalized (see `## Formalization Notes`) |

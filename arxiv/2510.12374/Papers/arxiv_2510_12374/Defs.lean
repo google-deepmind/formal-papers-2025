@@ -62,17 +62,17 @@ condition number, and the relative KKT termination residuals for the polyhedral 
 
 ## Source correspondence
 
-Formalizes Section 1, Section 2.2–2.3, and Section 3.2 of `arXiv:2510.12374v1`:
-- `\label{eq:Psdp}`, `\label{eq:Dsdp}`: `sdpConstraintOp`, `sdpSlack`, `IsPrimalFeasible`,
-  `IsDualFeasible`, `IsPrimalOptimal`, `IsDualOptimal`, `conditionNumber`.
-- `\label{kkt}`, `\label{as:2}`: `SatisfiesKKT`, `HasPrimalSlater`,
-  `HasDualSlater`, `exists_kkt_of_slater`.
-- Section 1.4 (Notation): `inner_eq_dotProduct_svec`.
-- `\label{eq:penalty}`, `\label{eq:sub1}`: `maxEig`, `minEig`, `maxEigPos`,
+Formalizes Section 1, Sections 2.2–2.3, and Section 3.2 of `arXiv:2510.12374v1`:
+- Equations (1.1)–(1.2) (`jcm_template.tex:60,64`): `sdpConstraintOp`, `sdpSlack`,
+  `IsPrimalFeasible`, `IsDualFeasible`, `IsPrimalOptimal`, `IsDualOptimal`, `conditionNumber`.
+- Equation (1.3), Assumptions 1.1–1.2 (`jcm_template.tex:73,77–88`): `SatisfiesKKT`,
+  `HasPrimalSlater`, `HasDualSlater`, `exists_kkt_of_slater`.
+- Section 1.4 (Notation, `jcm_template.tex:141–143`): `inner_eq_dotProduct_svec`.
+- Equations (2.7)–(2.8) (`jcm_template.tex:204,229`): `maxEig`, `minEig`, `maxEigPos`,
   `maxEigPos_eq_sSup_trace_le_one`, `rho_mul_maxEigPos_eq_sSup_trace_le`, `dualPenalty`,
   `dualPenalty_eq_neg_inner_add_sSup`, `convexOn_dualPenalty`,
   `dualPenalty_eq_neg_inner_of_isDualFeasible`.
-- `\label{subsec:Termination}`, `\label{Termination}`: `residualDelta1`, `residualDelta2`,
+- Section 3.2, Equation (3.6) (`jcm_template.tex:399–421`): `residualDelta1`, `residualDelta2`,
   `residualDelta3`, `residualDelta4`, `residualDelta5`, `residualDelta6`,
   `delta2_eq_zero_of_posSemidef`, `delta3_eq_zero_of_sdpSlack`, `kkt_iff_residuals_zero`.
 
@@ -81,7 +81,7 @@ Formalizes Section 1, Section 2.2–2.3, and Section 3.2 of `arXiv:2510.12374v1`
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix InnerProductSpace RealInnerProductSpace
 
@@ -109,13 +109,13 @@ noncomputable def sdpConstraintOp (A : Fin m → Matrix.SymmFrobenius (Fin n)) :
 /-- Definitional formula for `Papers.arxiv_2510_12374.sdpConstraintOp`. -/
 lemma sdpConstraintOp_def (A : Fin m → Matrix.SymmFrobenius (Fin n))
     (X : Matrix.SymmFrobenius (Fin n)) :
-    sdpConstraintOp A X = WithLp.toLp 2 fun i ↦ ⟪A i, X⟫_ℝ := rfl
+    sdpConstraintOp A X = WithLp.toLp 2 fun i ↦ ⟪A i, X⟫_ℝ := by rfl
 
 /-- Coordinate evaluation of `Papers.arxiv_2510_12374.sdpConstraintOp`:
 `(sdpConstraintOp A X).ofLp i = ⟪A i, X⟫_ℝ`. -/
 @[simp, grind =] lemma sdpConstraintOp_apply (A : Fin m → Matrix.SymmFrobenius (Fin n))
     (X : Matrix.SymmFrobenius (Fin n)) (i : Fin m) :
-    (sdpConstraintOp A X).ofLp i = ⟪A i, X⟫_ℝ := rfl
+    (sdpConstraintOp A X).ofLp i = ⟪A i, X⟫_ℝ := by rfl
 
 /-- Adjoint formula for `Papers.arxiv_2510_12374.sdpConstraintOp`:
 $\mathcal{A}^T y = \sum_{i=1}^m y_i A_i$. -/
@@ -183,13 +183,13 @@ noncomputable def sdpSlack
 lemma sdpSlack_def
     (A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m))
     (C : Matrix.SymmFrobenius (Fin n)) (y : EuclideanSpace ℝ (Fin m)) :
-    sdpSlack A C y = C - A.adjoint y := rfl
+    sdpSlack A C y = C - A.adjoint y := by rfl
 
 @[simp, grind =] lemma sdpSlack_add_adjoint
     (A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m))
     (C : Matrix.SymmFrobenius (Fin n)) (y : EuclideanSpace ℝ (Fin m)) :
     sdpSlack A C y + A.adjoint y = C :=
-  sub_add_cancel C (A.adjoint y)
+  by rw [sdpSlack_def]; exact sub_add_cancel C (A.adjoint y)
 
 @[simp, grind =] lemma sdpSlack_zero
     (A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m))
@@ -198,7 +198,7 @@ lemma sdpSlack_def
   simp [sdpSlack_def]
 
 /-- Primal feasibility for the standard SDP: $\mathcal{A} X = b$ and $X \succeq 0$. -/
-def IsPrimalFeasible
+@[expose] def IsPrimalFeasible
     (A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m))
     (b : EuclideanSpace ℝ (Fin m)) (X : Matrix.SymmFrobenius (Fin n)) : Prop :=
   A X = b ∧ X.toMatrix.PosSemidef
@@ -207,13 +207,13 @@ def IsPrimalFeasible
 lemma isPrimalFeasible_def
     (A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m))
     (b : EuclideanSpace ℝ (Fin m)) (X : Matrix.SymmFrobenius (Fin n)) :
-    IsPrimalFeasible A b X = (A X = b ∧ X.toMatrix.PosSemidef) := rfl
+    IsPrimalFeasible A b X = (A X = b ∧ X.toMatrix.PosSemidef) := by rfl
 
 /-- Characterization of `Papers.arxiv_2510_12374.IsPrimalFeasible`. -/
 @[simp, grind =] lemma isPrimalFeasible_iff
     {A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m)}
     {b : EuclideanSpace ℝ (Fin m)} {X : Matrix.SymmFrobenius (Fin n)} :
-    IsPrimalFeasible A b X ↔ A X = b ∧ X.toMatrix.PosSemidef := .rfl
+    IsPrimalFeasible A b X ↔ A X = b ∧ X.toMatrix.PosSemidef := by rfl
 
 /-- Equivalence between `Papers.arxiv_2510_12374.IsPrimalFeasible` and conic feasibility on
 `ProperCone.psdCone (Fin n)`. -/
@@ -225,7 +225,7 @@ theorem isPrimalFeasible_iff_mem_psdCone_primalFeasible
     and_comm]
 
 /-- Dual feasibility for the standard SDP: $S = C - \mathcal{A}^T y$ and $S \succeq 0$. -/
-def IsDualFeasible
+@[expose] def IsDualFeasible
     (A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m))
     (C : Matrix.SymmFrobenius (Fin n))
     (y : EuclideanSpace ℝ (Fin m)) (S : Matrix.SymmFrobenius (Fin n)) : Prop :=
@@ -236,14 +236,14 @@ lemma isDualFeasible_def
     (A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m))
     (C : Matrix.SymmFrobenius (Fin n))
     (y : EuclideanSpace ℝ (Fin m)) (S : Matrix.SymmFrobenius (Fin n)) :
-    IsDualFeasible A C y S = (S = sdpSlack A C y ∧ S.toMatrix.PosSemidef) := rfl
+    IsDualFeasible A C y S = (S = sdpSlack A C y ∧ S.toMatrix.PosSemidef) := by rfl
 
 /-- Characterization of `Papers.arxiv_2510_12374.IsDualFeasible`. -/
 @[simp, grind =] lemma isDualFeasible_iff
     {A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m)}
     {C : Matrix.SymmFrobenius (Fin n)}
     {y : EuclideanSpace ℝ (Fin m)} {S : Matrix.SymmFrobenius (Fin n)} :
-    IsDualFeasible A C y S ↔ S = sdpSlack A C y ∧ S.toMatrix.PosSemidef := .rfl
+    IsDualFeasible A C y S ↔ S = sdpSlack A C y ∧ S.toMatrix.PosSemidef := by rfl
 
 /-- Equivalence between `Papers.arxiv_2510_12374.IsDualFeasible` and conic dual feasibility on
 `ProperCone.psdCone (Fin n)`. -/
@@ -258,7 +258,7 @@ theorem isDualFeasible_iff_mem_psdCone_dualFeasible
 
 /-- Primal optimality for the standard SDP: `X` is primal feasible and minimizes `⟪C, X⟫_ℝ` over
 all primal feasible matrices. -/
-def IsPrimalOptimal
+@[expose] def IsPrimalOptimal
     (A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m))
     (b : EuclideanSpace ℝ (Fin m)) (C X : Matrix.SymmFrobenius (Fin n)) : Prop :=
   IsPrimalFeasible A b X ∧ ∀ X', IsPrimalFeasible A b X' → ⟪C, X⟫_ℝ ≤ ⟪C, X'⟫_ℝ
@@ -268,14 +268,14 @@ lemma isPrimalOptimal_def
     (A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m))
     (b : EuclideanSpace ℝ (Fin m)) (C X : Matrix.SymmFrobenius (Fin n)) :
     IsPrimalOptimal A b C X =
-      (IsPrimalFeasible A b X ∧ ∀ X', IsPrimalFeasible A b X' → ⟪C, X⟫_ℝ ≤ ⟪C, X'⟫_ℝ) := rfl
+      (IsPrimalFeasible A b X ∧ ∀ X', IsPrimalFeasible A b X' → ⟪C, X⟫_ℝ ≤ ⟪C, X'⟫_ℝ) := by rfl
 
 /-- Characterization of `Papers.arxiv_2510_12374.IsPrimalOptimal`. -/
 @[simp, grind =] lemma isPrimalOptimal_iff
     {A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m)}
     {b : EuclideanSpace ℝ (Fin m)} {C X : Matrix.SymmFrobenius (Fin n)} :
     IsPrimalOptimal A b C X ↔
-      IsPrimalFeasible A b X ∧ ∀ X', IsPrimalFeasible A b X' → ⟪C, X⟫_ℝ ≤ ⟪C, X'⟫_ℝ := .rfl
+      IsPrimalFeasible A b X ∧ ∀ X', IsPrimalFeasible A b X' → ⟪C, X⟫_ℝ ≤ ⟪C, X'⟫_ℝ := by rfl
 
 /-- Equivalence between `Papers.arxiv_2510_12374.IsPrimalOptimal` and
 `ProperCone.IsPrimalOptimal` on `ProperCone.psdCone (Fin n)`. -/
@@ -289,7 +289,7 @@ theorem isPrimalOptimal_iff_psdCone
 /-- Dual optimality for the standard SDP (written in minimization form `-⟪b, y⟫_ℝ`): `(y, S)` is
 dual feasible and minimizes `-⟪b, y⟫_ℝ` (equivalently, maximizes `⟪b, y⟫_ℝ`) over all dual
 feasible pairs. -/
-def IsDualOptimal
+@[expose] def IsDualOptimal
     (A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m))
     (b : EuclideanSpace ℝ (Fin m)) (C : Matrix.SymmFrobenius (Fin n))
     (y : EuclideanSpace ℝ (Fin m)) (S : Matrix.SymmFrobenius (Fin n)) : Prop :=
@@ -302,7 +302,7 @@ lemma isDualOptimal_def
     (y : EuclideanSpace ℝ (Fin m)) (S : Matrix.SymmFrobenius (Fin n)) :
     IsDualOptimal A b C y S =
       (IsDualFeasible A C y S ∧
-        ∀ y' S', IsDualFeasible A C y' S' → -⟪b, y⟫_ℝ ≤ -⟪b, y'⟫_ℝ) := rfl
+        ∀ y' S', IsDualFeasible A C y' S' → -⟪b, y⟫_ℝ ≤ -⟪b, y'⟫_ℝ) := by rfl
 
 /-- Characterization of `Papers.arxiv_2510_12374.IsDualOptimal`. -/
 @[simp, grind =] lemma isDualOptimal_iff
@@ -310,7 +310,7 @@ lemma isDualOptimal_def
     {b : EuclideanSpace ℝ (Fin m)} {C : Matrix.SymmFrobenius (Fin n)}
     {y : EuclideanSpace ℝ (Fin m)} {S : Matrix.SymmFrobenius (Fin n)} :
     IsDualOptimal A b C y S ↔
-      IsDualFeasible A C y S ∧ ∀ y' S', IsDualFeasible A C y' S' → -⟪b, y⟫_ℝ ≤ -⟪b, y'⟫_ℝ := .rfl
+      IsDualFeasible A C y S ∧ ∀ y' S', IsDualFeasible A C y' S' → -⟪b, y⟫_ℝ ≤ -⟪b, y'⟫_ℝ := by rfl
 
 /-- Equivalence between `Papers.arxiv_2510_12374.IsDualOptimal` and `ProperCone.IsDualOptimal` on
 `ProperCone.psdCone (Fin n)`. -/
@@ -335,7 +335,7 @@ theorem isDualOptimal_iff_psdCone
 /-- KKT optimality conditions for the primal–dual SDP pair:
 $\mathcal{A} X - b = 0$, $\mathcal{A}^T y + S - C = 0$, $\langle X, S \rangle = 0$,
 $X \succeq 0$, $S \succeq 0$. -/
-def SatisfiesKKT
+@[expose] def SatisfiesKKT
     (A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m))
     (b : EuclideanSpace ℝ (Fin m)) (C X : Matrix.SymmFrobenius (Fin n))
     (y : EuclideanSpace ℝ (Fin m)) (S : Matrix.SymmFrobenius (Fin n)) : Prop :=
@@ -347,7 +347,7 @@ lemma satisfiesKKT_def
     (b : EuclideanSpace ℝ (Fin m)) (C X : Matrix.SymmFrobenius (Fin n))
     (y : EuclideanSpace ℝ (Fin m)) (S : Matrix.SymmFrobenius (Fin n)) :
     SatisfiesKKT A b C X y S =
-      (IsPrimalFeasible A b X ∧ IsDualFeasible A C y S ∧ ⟪X, S⟫_ℝ = 0) := rfl
+      (IsPrimalFeasible A b X ∧ IsDualFeasible A C y S ∧ ⟪X, S⟫_ℝ = 0) := by rfl
 
 /-- Characterization of `Papers.arxiv_2510_12374.SatisfiesKKT`. -/
 @[simp, grind =] lemma satisfiesKKT_iff
@@ -355,11 +355,11 @@ lemma satisfiesKKT_def
     {b : EuclideanSpace ℝ (Fin m)} {C X : Matrix.SymmFrobenius (Fin n)}
     {y : EuclideanSpace ℝ (Fin m)} {S : Matrix.SymmFrobenius (Fin n)} :
     SatisfiesKKT A b C X y S ↔
-      IsPrimalFeasible A b X ∧ IsDualFeasible A C y S ∧ ⟪X, S⟫_ℝ = 0 := .rfl
+      IsPrimalFeasible A b X ∧ IsDualFeasible A C y S ∧ ⟪X, S⟫_ℝ = 0 := by rfl
 
 /-- Primal Slater condition: there exists a strictly positive definite $X_0 \succ 0$ with
 $\mathcal{A} X_0 = b$. -/
-def HasPrimalSlater
+@[expose] def HasPrimalSlater
     (A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m))
     (b : EuclideanSpace ℝ (Fin m)) : Prop :=
   ∃ X₀ : Matrix.SymmFrobenius (Fin n), A X₀ = b ∧ X₀.toMatrix.PosDef
@@ -369,14 +369,14 @@ lemma hasPrimalSlater_def
     (A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m))
     (b : EuclideanSpace ℝ (Fin m)) :
     HasPrimalSlater A b =
-      (∃ X₀ : Matrix.SymmFrobenius (Fin n), A X₀ = b ∧ X₀.toMatrix.PosDef) := rfl
+      (∃ X₀ : Matrix.SymmFrobenius (Fin n), A X₀ = b ∧ X₀.toMatrix.PosDef) := by rfl
 
 /-- Characterization of `Papers.arxiv_2510_12374.HasPrimalSlater`. -/
 @[simp, grind =] lemma hasPrimalSlater_iff
     {A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m)}
     {b : EuclideanSpace ℝ (Fin m)} :
     HasPrimalSlater A b ↔
-      ∃ X₀ : Matrix.SymmFrobenius (Fin n), A X₀ = b ∧ X₀.toMatrix.PosDef := .rfl
+      ∃ X₀ : Matrix.SymmFrobenius (Fin n), A X₀ = b ∧ X₀.toMatrix.PosDef := by rfl
 
 /-- Equivalence between `Papers.arxiv_2510_12374.HasPrimalSlater` and
 `ProperCone.HasPrimalSlater` on `ProperCone.psdCone (Fin n)`. -/
@@ -389,7 +389,7 @@ theorem hasPrimalSlater_iff_psdCone
 
 /-- Dual Slater condition: there exists $(y_0, S_0)$ with $S_0 = C - \mathcal{A}^T y_0$ and
 $S_0 \succ 0$. -/
-def HasDualSlater
+@[expose] def HasDualSlater
     (A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m))
     (C : Matrix.SymmFrobenius (Fin n)) : Prop :=
   ∃ (y₀ : EuclideanSpace ℝ (Fin m)) (S₀ : Matrix.SymmFrobenius (Fin n)),
@@ -401,7 +401,7 @@ lemma hasDualSlater_def
     (C : Matrix.SymmFrobenius (Fin n)) :
     HasDualSlater A C =
       (∃ (y₀ : EuclideanSpace ℝ (Fin m)) (S₀ : Matrix.SymmFrobenius (Fin n)),
-        S₀ = sdpSlack A C y₀ ∧ S₀.toMatrix.PosDef) := rfl
+        S₀ = sdpSlack A C y₀ ∧ S₀.toMatrix.PosDef) := by rfl
 
 /-- Characterization of `Papers.arxiv_2510_12374.HasDualSlater`. -/
 @[simp, grind =] lemma hasDualSlater_iff
@@ -409,7 +409,7 @@ lemma hasDualSlater_def
     {C : Matrix.SymmFrobenius (Fin n)} :
     HasDualSlater A C ↔
       ∃ (y₀ : EuclideanSpace ℝ (Fin m)) (S₀ : Matrix.SymmFrobenius (Fin n)),
-        S₀ = sdpSlack A C y₀ ∧ S₀.toMatrix.PosDef := .rfl
+        S₀ = sdpSlack A C y₀ ∧ S₀.toMatrix.PosDef := by rfl
 
 /-- Equivalence between `Papers.arxiv_2510_12374.HasDualSlater` and
 `ProperCone.HasDualSlater` on `ProperCone.psdCone (Fin n)`. -/
@@ -491,7 +491,7 @@ noncomputable def maxEig [NeZero n] (M : Matrix.SymmFrobenius (Fin n)) : ℝ :=
 
 /-- Definitional formula for `Papers.arxiv_2510_12374.maxEig`. -/
 lemma maxEig_def [NeZero n] (M : Matrix.SymmFrobenius (Fin n)) :
-    maxEig M = M.isHermitian_toMatrix.eigenvalues₀ ⟨0, by simp [NeZero.pos n]⟩ := rfl
+    maxEig M = M.isHermitian_toMatrix.eigenvalues₀ ⟨0, by simp [NeZero.pos n]⟩ := by rfl
 
 /-- Smallest eigenvalue $\lambda_{\min}(M)$ of a symmetric matrix `M : Matrix.SymmFrobenius (Fin n)`
 for `n ≠ 0`, defined as the last entry of the antitone eigenvalue vector `eigenvalues₀`. -/
@@ -503,15 +503,15 @@ noncomputable def minEig [NeZero n] (M : Matrix.SymmFrobenius (Fin n)) : ℝ :=
 lemma minEig_def [NeZero n] (M : Matrix.SymmFrobenius (Fin n)) :
     minEig M =
       M.isHermitian_toMatrix.eigenvalues₀
-        ⟨n - 1, by simp [Nat.sub_lt (NeZero.pos n) zero_lt_one]⟩ := rfl
+        ⟨n - 1, by simp [Nat.sub_lt (NeZero.pos n) zero_lt_one]⟩ := by rfl
 
 /-- Positive part of the largest eigenvalue $\max\{\lambda_{\max}(M), 0\}$. -/
-noncomputable def maxEigPos [NeZero n] (M : Matrix.SymmFrobenius (Fin n)) : ℝ :=
+@[expose] noncomputable def maxEigPos [NeZero n] (M : Matrix.SymmFrobenius (Fin n)) : ℝ :=
   max (maxEig M) 0
 
 /-- Definitional formula for `Papers.arxiv_2510_12374.maxEigPos`. -/
 lemma maxEigPos_def [NeZero n] (M : Matrix.SymmFrobenius (Fin n)) :
-    maxEigPos M = max (maxEig M) 0 := rfl
+    maxEigPos M = max (maxEig M) 0 := by rfl
 
 private lemma eigenvalues_le_maxEig [NeZero n] (M : Matrix.SymmFrobenius (Fin n)) (i : Fin n) :
     M.isHermitian_toMatrix.eigenvalues i ≤ maxEig M := by
@@ -861,7 +861,7 @@ lemma dualPenalty_def {m : ℕ}
     (A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m))
     (b : EuclideanSpace ℝ (Fin m)) (C : Matrix.SymmFrobenius (Fin n)) (ρ : ℝ) [NeZero n]
     (y : EuclideanSpace ℝ (Fin m)) :
-    dualPenalty A b C ρ y = -⟪b, y⟫_ℝ + ρ * maxEigPos (A.adjoint y - C) := rfl
+    dualPenalty A b C ρ y = -⟪b, y⟫_ℝ + ρ * maxEigPos (A.adjoint y - C) := by rfl
 
 /-- Variational reformulation of the dual penalty function for $\rho \ge 0$:
 `dualPenalty A b C ρ y = -⟪b, y⟫_ℝ + sSup {⟪X, A.adjoint y - C⟫_ℝ | X ⪰ 0, tr(X) ≤ ρ}`. -/
@@ -959,7 +959,7 @@ noncomputable def minPosEig (S : Matrix.SymmFrobenius (Fin n)) : ℝ :=
 /-- Definitional formula for `Papers.arxiv_2510_12374.minPosEig`. -/
 lemma minPosEig_def (S : Matrix.SymmFrobenius (Fin n)) :
     minPosEig S = sInf {r : ℝ | ∃ i : Fin n, S.isHermitian_toMatrix.eigenvalues i = r ∧ 0 < r} :=
-  rfl
+  by rfl
 
 /-- Effective condition number $\bar{\kappa}(S) = \lambda_{\max}(S) / \lambda_{\min > 0}(S)$ of a
 symmetric matrix `S` for `n ≠ 0` (intended for nonzero positive semidefinite matrices `S ≠ 0`,
@@ -969,7 +969,7 @@ noncomputable def conditionNumber [NeZero n] (S : Matrix.SymmFrobenius (Fin n)) 
 
 /-- Definitional formula for `Papers.arxiv_2510_12374.conditionNumber`. -/
 lemma conditionNumber_def [NeZero n] (S : Matrix.SymmFrobenius (Fin n)) :
-    conditionNumber S = maxEig S / minPosEig S := rfl
+    conditionNumber S = maxEig S / minPosEig S := by rfl
 
 /-- For any nonzero positive semidefinite matrix `S`, `minPosEig S` is strictly positive and
 satisfies `minPosEig S ≤ maxEig S`, hence `1 ≤ conditionNumber S`. -/
@@ -1015,7 +1015,7 @@ noncomputable def residualDelta1
 lemma residualDelta1_def
     (A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m))
     (b : EuclideanSpace ℝ (Fin m)) (X : Matrix.SymmFrobenius (Fin n)) :
-    residualDelta1 A b X = ‖A X - b‖ / (1 + ‖b‖) := rfl
+    residualDelta1 A b X = ‖A X - b‖ / (1 + ‖b‖) := by rfl
 
 /-- Primal semidefiniteness residual $\delta_2 = \min\{\lambda_{\min}(X), 0\}$. -/
 noncomputable def residualDelta2 [NeZero n] (X : Matrix.SymmFrobenius (Fin n)) : ℝ :=
@@ -1023,7 +1023,7 @@ noncomputable def residualDelta2 [NeZero n] (X : Matrix.SymmFrobenius (Fin n)) :
 
 /-- Definitional formula for `Papers.arxiv_2510_12374.residualDelta2`. -/
 lemma residualDelta2_def [NeZero n] (X : Matrix.SymmFrobenius (Fin n)) :
-    residualDelta2 X = min (minEig X) 0 := rfl
+    residualDelta2 X = min (minEig X) 0 := by rfl
 
 /-- Relative dual equality residual
 $\delta_3 = \|\mathcal{A}^T y - C + S\|_F / (1 + \|C\|_F)$. -/
@@ -1038,7 +1038,7 @@ lemma residualDelta3_def
     (A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m))
     (C : Matrix.SymmFrobenius (Fin n))
     (y : EuclideanSpace ℝ (Fin m)) (S : Matrix.SymmFrobenius (Fin n)) :
-    residualDelta3 A C y S = ‖A.adjoint y - C + S‖ / (1 + ‖C‖) := rfl
+    residualDelta3 A C y S = ‖A.adjoint y - C + S‖ / (1 + ‖C‖) := by rfl
 
 /-- Dual semidefiniteness residual $\delta_4 = \max\{-\lambda_{\min}(S), 0\}$. -/
 noncomputable def residualDelta4 [NeZero n] (S : Matrix.SymmFrobenius (Fin n)) : ℝ :=
@@ -1046,7 +1046,7 @@ noncomputable def residualDelta4 [NeZero n] (S : Matrix.SymmFrobenius (Fin n)) :
 
 /-- Definitional formula for `Papers.arxiv_2510_12374.residualDelta4`. -/
 lemma residualDelta4_def [NeZero n] (S : Matrix.SymmFrobenius (Fin n)) :
-    residualDelta4 S = max (-minEig S) 0 := rfl
+    residualDelta4 S = max (-minEig S) 0 := by rfl
 
 /-- Relative duality gap residual
 $\delta_5 = |\langle C, X \rangle - b^T y| / (1 + |\langle C, X \rangle| + |b^T y|)$. -/
@@ -1059,7 +1059,7 @@ noncomputable def residualDelta5
 lemma residualDelta5_def
     (b : EuclideanSpace ℝ (Fin m)) (C X : Matrix.SymmFrobenius (Fin n))
     (y : EuclideanSpace ℝ (Fin m)) :
-    residualDelta5 b C X y = |⟪C, X⟫_ℝ - ⟪b, y⟫_ℝ| / (1 + |⟪C, X⟫_ℝ| + |⟪b, y⟫_ℝ|) := rfl
+    residualDelta5 b C X y = |⟪C, X⟫_ℝ - ⟪b, y⟫_ℝ| / (1 + |⟪C, X⟫_ℝ| + |⟪b, y⟫_ℝ|) := by rfl
 
 /-- Relative lower-model approximation residual
 $\delta_6 = |F(y_k) - F_k(z_{k+1})| / (1 + |F(y_k)|)$. -/
@@ -1068,7 +1068,7 @@ noncomputable def residualDelta6 (Fy Fkz : ℝ) : ℝ :=
 
 /-- Definitional formula for `Papers.arxiv_2510_12374.residualDelta6`. -/
 lemma residualDelta6_def (Fy Fkz : ℝ) :
-    residualDelta6 Fy Fkz = |Fy - Fkz| / (1 + |Fy|) := rfl
+    residualDelta6 Fy Fkz = |Fy - Fkz| / (1 + |Fy|) := by rfl
 
 /-- Whenever `X ⪰ 0`, the primal semidefiniteness residual `residualDelta2 X` vanishes. -/
 theorem delta2_eq_zero_of_posSemidef [NeZero n] {X : Matrix.SymmFrobenius (Fin n)}

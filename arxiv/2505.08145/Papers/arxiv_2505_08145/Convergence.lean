@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyed Mohammad Azimi-Abarghouyi, Carlo
    Fischione, "A Generalized Hierarchical Federated Learning Framework with Theoretical
-   Guarantees", arXiv:2505.08145 (v1), https://arxiv.org/abs/2505.08145v1. Public domain
+   Guarantees", arXiv:2505.08145 (v2), https://arxiv.org/abs/2505.08145v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Convergence Guarantees, Special Cases, Structural Remarks, and Joint Non-Vacuity
 
 This module establishes the multi-round convergence rate guarantees for `N`-layer QMLHFL
-(`arXiv:2505.08145v1`, Section IV) under standard Lean axioms, together with:
+(`arXiv:2505.08145v2`, Section IV) under standard Lean axioms, together with:
 
 1. **Repaired Theorem 1** (`qmlhfl_convergence_repaired`, `qmlhfl_convergence_exp_free`):
    multi-round telescoping of `one_round_expected_descent` using `repairedRoundDriftSigmaCoeff_le`
@@ -65,8 +65,9 @@ This module establishes the multi-round convergence rate guarantees for `N`-laye
 
 * Replaces the literal Theorem 1 `A_n` index slip (`paperLiteralA_eq` vs. `appendixRepairedA_eq`)
   and the invalid multi-step variance splitting in Appendix A Steps `(a)`–`(c)` and
-  `\label{minus_bound}` (`wPot_minus_bound_counterexample`) with `repairedStepSizeCondition` and
-  the Young-split drift factor `2 * (1 + 2 * N) * L ^ 2 * μ ^ 2 * rateErrorBracket H q τ * σ ^ 2`
+  `QMLHFL_Revised2.tex:1053–1069` (`wPot_minus_bound_counterexample`) with
+  `repairedStepSizeCondition` and the Young-split drift factor
+  `2 * (1 + 2 * N) * L ^ 2 * μ ^ 2 * rateErrorBracket H q τ * σ ^ 2`
   plus `noiseFactor`-weighted quantization variance term (bounded uniformly by `2` via
   `noiseFactor_le_two` and equal to `1` when `∀ n, τ n = 1`).
 -/
@@ -182,8 +183,8 @@ theorem round_t_expected_descent
   rw [hpull_diff, hpull_g] at hdesc
   exact hdesc
 
-/-- Multi-round telescoping descent bound over `T` global rounds (Appendix A `\label{finnal_sttep}`,
-repaired). -/
+/-- Multi-round telescoping descent bound over `T` global rounds
+(Appendix A `QMLHFL_Revised2.tex:1076`, repaired). -/
 theorem qmlhfl_telescoping_bound
     (hg_unbiased : ∀ i w, ∫ r, g_loc i w r ∂μ_g = gradF w) (hq : ∀ n, 0 ≤ q n) (hN : 0 < N)
     (hstep : repairedStepSizeCondition H q τ L μ hN)
@@ -269,7 +270,7 @@ theorem qmlhfl_telescoping_bound
   rw [htele] at hsum
   linarith [hsum]
 
-/-- **Repaired Theorem 1** (`arXiv:2505.08145v1`, Section IV):
+/-- **Repaired Theorem 1** (`arXiv:2505.08145v2`, Section IV):
 time-averaged expected squared gradient norm bound for `N`-layer QMLHFL after `T > 0` global rounds
 under Assumptions 1–3, `repairedStepSizeCondition`, and global lower bound `∀ w, FStar ≤ F w`. -/
 theorem qmlhfl_convergence_repaired
@@ -387,7 +388,7 @@ end WithCompressor
 
 /-! ### Corollaries 1 & 2 and Unit-Schedule Specialization -/
 
-/-- **Repaired Corollary 1** (`arXiv:2505.08145v1`, Section IV, zero quantization `q ≡ 0`):
+/-- **Repaired Corollary 1** (`arXiv:2505.08145v2`, Section IV, zero quantization `q ≡ 0`):
 perfect transmission (`Q n = fun _ x ↦ x`) removes all quantization factors `quantProd q k = 1`. -/
 theorem corollary1_no_quantization
     (hg_unbiased : ∀ i w, ∫ r, g_loc i w r ∂μ_g = gradF w) (hN : 0 < N)
@@ -459,7 +460,7 @@ section TwoLayerCorollary
 
 noncomputable section
 
-/-- **Repaired Corollary 2** (`arXiv:2505.08145v1`, Section IV, two-layer hierarchical FL `N = 2`):
+/-- **Repaired Corollary 2** (`arXiv:2505.08145v2`, Section IV, two-layer hierarchical FL `N = 2`):
 explicit two-layer rate expression separating `(τ 0 - 1)` and
 `(C_1 / N_tot) * (τ 1 - 1) * (1 + q 0) * τ 0` and quantization variance `(1 + q 0) * (1 + q 1)`. -/
 theorem corollary2_two_layer
@@ -531,7 +532,7 @@ and `errorBracket` (Section V, real schedule `fun n ↦ (τ n : ℝ)`) whenever 
 theorem rateErrorBracket_eq_errorBracket (H : Hierarchy.{u} N) (q : Fin N → ℝ)
     {τ : Fin N → ℕ} (hτ : ∀ n, 0 < τ n) :
     rateErrorBracket H q τ = errorBracket H q (fun n ↦ (τ n : ℝ)) := by
-  rw [rateErrorBracket_def, errorBracket_def]
+  rw [rateErrorBracket_def H, errorBracket_def H]
   refine Finset.sum_congr rfl fun n _ ↦ ?_
   have hsub : ((τ n - 1 : ℕ) : ℝ) = (τ n : ℝ) - 1 := by rw [Nat.cast_sub (hτ n), Nat.cast_one]
   have hfilt : Finset.univ.filter (fun m : Fin N ↦ m.val < n.val) =

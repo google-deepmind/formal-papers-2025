@@ -34,7 +34,7 @@ Formalizes Section 2 of Cohen, Lavretsky, and Ames (`arXiv:2509.04220v1`):
    closed-loop dynamics `closedLoopField`.
 2. **Control Barrier Functions (Definition 1)**: `IsCBF` and its equivalence
    (`isCBF_iff_controlCol_zero`) with vanishing control-Lie-derivative implication.
-3. **Exponential Control Barrier Functions (Definition 2, `\label{eq:ECBF}`
+3. **Exponential Control Barrier Functions (Definition 2, Eq. (6),
    and Theorem 1)**: Hurwitz real-root gain polynomial `ecbfGainPoly`,
    `HasHurwitzRealRoots`, `IsECBF`, recursive barrier cascade `ecbfPsi`,
    sublevel sets `ecbfLevelSet`, safe intersection `ecbfSafeSet`, Vieta
@@ -43,38 +43,39 @@ Formalizes Section 2 of Cohen, Lavretsky, and Ames (`arXiv:2509.04220v1`):
 4. **Vector relative degree (Definition 3)**: `decouplingMatrix`,
    `decouplingRow`, and `HasVectorRelativeDegreeOn`.
 5. **Compatibility of affine input constraints (Definition 4 and Lemma 1)**:
-`AreAffineConstraintsCompatible`
+   `AreAffineConstraintsCompatible`
    and Farkas-type dual characterization `areAffineConstraintsCompatible_iff`.
 
 ## Source correspondence
 
-- `main.tex` (`\label{sec:prelim}`, lines 50–169):
-  - Eq. `\eqref{eq:control-affine-system}`–`\eqref{eq:fcl}`: `ControlAffineSystem`, `vectorField`,
+- `main.tex` (Section 2, lines 50–169):
+  - Eqs. (1)–(3): `ControlAffineSystem`, `vectorField`,
     `closedLoopField`.
-  - Definition 1 (`\label{eq:cbf}`, lines 68–77): `IsCBF`, `isCBF_iff_controlCol_zero`.
-  - Definition 2 (`\label{eq:ECBF-poly}`, lines 80–101): `ecbfGainPoly`,
+  - Definition 1 (Eq. (4), lines 68–77): `IsCBF`, `isCBF_iff_controlCol_zero`.
+  - Definition 2 (Eqs. (5)–(6), lines 80–101): `ecbfGainPoly`,
     `HasHurwitzRealRoots`, `IsECBF`, `ecbfPsi`, `ecbfLevelSet`, `ecbfSafeSet`.
-  - Theorem 1 (`\label{thm:ECBF}`, lines 103–109):
+  - Theorem 1 (lines 103–109):
     `isForwardInvariantOn_ecbfSafeSet`.
-  - Definition 3 (`\label{eq:decoupling-matrix}`, lines 124–149): `decouplingMatrix`,
+  - Definition 3 (Eq. (11), lines 124–149): `decouplingMatrix`,
     `decouplingRow`, `HasVectorRelativeDegreeOn`.
-  - Definition 4 & Lemma 1 (`\label{lemma:compatible}`, lines 153–168):
+  - Definition 4 & Lemma 1 (Eq. (13), lines 153–168):
     `AreAffineConstraintsCompatible`, `areAffineConstraintsCompatible_iff`.
 
 ## Formalization Notes
 
-- In Eq. `\eqref{eq:ECBF-poly}` (`main.tex:83`), the product is typeset as
+- In Eq. (5) (`main.tex:83`), the product is typeset as
   `\prod_{i=1}^r (s_i - \nu_i)` with subscripted indeterminate `s_i`; `ecbfGainPoly` uses the
   single polynomial indeterminate `X`.
-- In Eqs. `\eqref{eq:-psi-i}`, `\eqref{eq:C=i}`, and Theorem 1 (`\label{thm:ECBF}`,
-  `main.tex:95-108`), the index range is written `i \in \{0, \dots, r\}` rather than
-  `i \in \{0, \dots, r-1\}`; for `i = r` the set `\mathcal{C}_r = \{\psi_r \ge 0\}` is not
-  invariant in general (see `README.md` `## Formalization Notes`). `ecbfSafeSet` intersects over
-  `i : Fin r` (`0 ≤ i < r`), ensuring `ecbfSafeSet ⊆ {x | 0 ≤ h x}` and genuine forward
-  invariance.
+- In Eqs. (7), (8), and Theorem 1 (`main.tex:95-109`), the index range is written
+  `i \in \{0, \dots, r\}` rather than `i \in \{0, \dots, r-1\}` and the relative-degree vanishing
+  condition `L_{g_l} L_f^j h(x) = 0` for `j < r - 1` is omitted; both literal omissions fail in
+  general (`errata_ecbf_Cr_not_invariant`, `errata_thmECBF_requires_relDeg` in
+  `ErrataWitnesses.lean`). `ecbfSafeSet` intersects over `i : Fin r` (`0 ≤ i < r`) and
+  `isForwardInvariantOn_ecbfSafeSet` includes the relative-degree hypothesis, ensuring genuine
+  forward invariance.
 -/
 
-@[expose] public section
+public section
 
 open Dynamics Filter Matrix ODE Polynomial Set Topology
 open scoped RealInnerProductSpace
@@ -88,7 +89,7 @@ section ControlAffine
 variable {n m : ℕ}
 
 /-- A nonlinear control-affine system $\dot{x} = f(x) + g(x) u$ with state
-$x \in \mathbb{R}^n$ and input $u \in \mathbb{R}^m$ (`\eqref{eq:control-affine-system}`). -/
+$x \in \mathbb{R}^n$ and input $u \in \mathbb{R}^m$ (Eq. (1)). -/
 structure ControlAffineSystem (n m : ℕ) where
   /-- Drift vector field $f : \mathbb{R}^n \to \mathbb{R}^n$. -/
   f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)
@@ -98,7 +99,7 @@ structure ControlAffineSystem (n m : ℕ) where
 namespace ControlAffineSystem
 
 /-- The `j`-th column vector field $g_j(x) \in \mathbb{R}^n$ of the input matrix $g(x)$. -/
-noncomputable def controlCol (sys : ControlAffineSystem n m) (j : Fin m)
+@[expose] noncomputable def controlCol (sys : ControlAffineSystem n m) (j : Fin m)
     (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun i : Fin n ↦ sys.g x i j)
 
@@ -108,7 +109,7 @@ theorem controlCol_apply (sys : ControlAffineSystem n m) (j : Fin m)
     (sys.controlCol j x).ofLp i = sys.g x i j := rfl
 
 /-- The open-loop control-affine vector field $f(x) + g(x) u$ at state `x` and input `u`. -/
-noncomputable def vectorField (sys : ControlAffineSystem n m)
+@[expose] noncomputable def vectorField (sys : ControlAffineSystem n m)
     (x : EuclideanSpace ℝ (Fin n)) (u : EuclideanSpace ℝ (Fin m)) :
     EuclideanSpace ℝ (Fin n) :=
   sys.f x + WithLp.toLp 2 (sys.g x *ᵥ u.ofLp)
@@ -121,6 +122,7 @@ theorem vectorField_def (sys : ControlAffineSystem n m)
 theorem vectorField_eq_add_sum (sys : ControlAffineSystem n m)
     (x : EuclideanSpace ℝ (Fin n)) (u : EuclideanSpace ℝ (Fin m)) :
     sys.vectorField x u = sys.f x + ∑ j : Fin m, (u.ofLp j) • sys.controlCol j x := by
+  rcases sys with ⟨f, g⟩
   ext i
   simp [vectorField, controlCol, Matrix.mulVec, dotProduct, mul_comm]
 
@@ -132,8 +134,8 @@ theorem vectorField_eq_controlAffineField (sys : ControlAffineSystem n m)
   rw [ODE.controlAffineField_def]
   exact sys.vectorField_eq_add_sum x u
 
-/-- The closed-loop vector field $f_{\mathrm{cl}}(x) := f(x) + g(x) k(x)$ (`\eqref{eq:fcl}`). -/
-noncomputable def closedLoopField (sys : ControlAffineSystem n m)
+/-- The closed-loop vector field $f_{\mathrm{cl}}(x) := f(x) + g(x) k(x)$ (Eq. (3)). -/
+@[expose] noncomputable def closedLoopField (sys : ControlAffineSystem n m)
     (k : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   sys.vectorField x (k x)
@@ -169,11 +171,11 @@ section CBF
 
 variable {n m : ℕ}
 
-/-- **Control Barrier Function (CBF)** (`\cite{AmesTAC17}`, Definition 1, `\eqref{eq:cbf}`):
+/-- **Control Barrier Function (CBF)** (`[AmesTAC17]`, Definition 1, Eq. (4)):
 a $C^1$ function $h : \mathbb{R}^n \to \mathbb{R}$ for which there exists $\alpha > 0$ such that
 for all $x \in \mathbb{R}^n$ there is an input $u \in \mathbb{R}^m$ with
 $L_f h(x) + L_g h(x) u \ge -\alpha h(x)$. -/
-def IsCBF (sys : ControlAffineSystem n m) (h : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
+@[expose] def IsCBF (sys : ControlAffineSystem n m) (h : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
   ContDiff ℝ 1 h ∧ ∃ α : ℝ, 0 < α ∧
     ∀ x : EuclideanSpace ℝ (Fin n),
       ∃ u : EuclideanSpace ℝ (Fin m),
@@ -227,7 +229,7 @@ theorem isCBF_iff_controlCol_zero (sys : ControlAffineSystem n m)
       change lieDeriv sys.f h x + ∑ j : Fin m, (c * b j) * b j ≥ -α * h x
       linarith
 
-/-- Literal extended-real supremum equivalence for Definition 1 (`\eqref{eq:cbf}`):
+/-- Literal extended-real supremum equivalence for Definition 1 (Eq. (4)):
 `IsCBF sys h` holds iff $\sup_{u \in \mathbb{R}^m} (L_f h(x) + L_g h(x) u) \ge -\alpha h(x)$
 in `EReal` for all $x \in \mathbb{R}^n$. -/
 theorem isCBF_iff_iSup_ereal (sys : ControlAffineSystem n m)
@@ -265,13 +267,13 @@ section ECBF
 
 variable {n m : ℕ}
 
-/-- Monic gain polynomial $s^r + \alpha_r s^{r-1} + \dots + \alpha_1$ (`\eqref{eq:ECBF-poly}`). -/
-noncomputable def ecbfGainPoly (r : ℕ) (α : Fin r → ℝ) : Polynomial ℝ :=
+/-- Monic gain polynomial $s^r + \alpha_r s^{r-1} + \dots + \alpha_1$ (Eq. (5)). -/
+@[expose] noncomputable def ecbfGainPoly (r : ℕ) (α : Fin r → ℝ) : Polynomial ℝ :=
   Polynomial.X ^ r + ∑ i : Fin r, Polynomial.C (α i) * Polynomial.X ^ i.1
 
 /-- Predicate stating that `ecbfGainPoly r α` factors into linear terms $(s - \nu_i)$ with
-strictly negative real roots $\nu_i < 0$ (`\eqref{eq:ECBF-poly}`). -/
-def HasHurwitzRealRoots (r : ℕ) (α : Fin r → ℝ) : Prop :=
+strictly negative real roots $\nu_i < 0$ (Eq. (5)). -/
+@[expose] def HasHurwitzRealRoots (r : ℕ) (α : Fin r → ℝ) : Prop :=
   ∃ ν : Fin r → ℝ, (∀ i : Fin r, ν i < 0) ∧
     ecbfGainPoly r α = ∏ i : Fin r, (Polynomial.X - Polynomial.C (ν i))
 
@@ -290,9 +292,9 @@ theorem ecbfRegressors_apply (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace 
     (i : Fin r) :
     ecbfRegressors f r h x i = iteratedLieDeriv f i.1 h x := rfl
 
-/-- **Exponential Control Barrier Function (ECBF)** of order `r` (`\cite{SreenathACC16}`,
-Definition 2, `\eqref{eq:ECBF-poly}`–`\eqref{eq:ECBF}`). -/
-def IsECBF (sys : ControlAffineSystem n m) (r : ℕ)
+/-- **Exponential Control Barrier Function (ECBF)** of order `r` (`[SreenathACC16]`,
+Definition 2, Eqs. (5)–(6)). -/
+@[expose] def IsECBF (sys : ControlAffineSystem n m) (r : ℕ)
     (h : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
   0 < r ∧ ContDiff ℝ (r + 1) h ∧ ContDiff ℝ r sys.f ∧
     ∃ α : Fin r → ℝ, HasHurwitzRealRoots r α ∧
@@ -316,7 +318,7 @@ theorem isECBF_def (sys : ControlAffineSystem n m) (r : ℕ)
                     u.ofLp j * lieDeriv (sys.controlCol j) (iteratedLieDeriv sys.f (r - 1) h) x) :=
   rfl
 
-/-- Literal extended-real supremum equivalence for Definition 2 (`\eqref{eq:ECBF}`):
+/-- Literal extended-real supremum equivalence for Definition 2 (Eq. (6)):
 `IsECBF sys r h` holds iff $\sup_{u \in \mathbb{R}^m} (L_f^r h(x) + L_g L_f^{r-1} h(x) u) \ge
 -\bm{\alpha}^\top \mathbf{H}(x)$ in `EReal` for all $x \in \mathbb{R}^n$. -/
 theorem isECBF_iff_iSup_ereal (sys : ControlAffineSystem n m) (r : ℕ)
@@ -381,8 +383,8 @@ theorem isECBF_iff_iSup_ereal (sys : ControlAffineSystem n m) (r : ℕ)
       linarith
 
 /-- Recursive ECBF cascade functions $\psi_0, \dots, \psi_r$ defined by $\psi_0(x) = h(x)$ and
-$\psi_i(x) = L_f \psi_{i-1}(x) - \nu_i \psi_{i-1}(x)$ (`\eqref{eq:-psi-i}`). -/
-noncomputable def ecbfPsi {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+$\psi_i(x) = L_f \psi_{i-1}(x) - \nu_i \psi_{i-1}(x)$ (Eq. (7)). -/
+@[expose] noncomputable def ecbfPsi {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : E → E) (r : ℕ) (ν : Fin r → ℝ) (h : E → ℝ) : ℕ → E → ℝ
   | 0 => h
   | i + 1 =>
@@ -402,13 +404,13 @@ theorem ecbfPsi_succ_of_lt {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E
       lieDeriv f (ecbfPsi f r ν h i) x - ν ⟨i, hi⟩ * ecbfPsi f r ν h i x := by
   simp [ecbfPsi, hi]
 
-/-- The `i`-th ECBF superlevel set $\mathcal{C}_i = \{x : \psi_i(x) \ge 0\}$ (`\eqref{eq:C=i}`). -/
-def ecbfLevelSet {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+/-- The `i`-th ECBF superlevel set $\mathcal{C}_i = \{x : \psi_i(x) \ge 0\}$ (Eq. (8)). -/
+@[expose] def ecbfLevelSet {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : E → E) (r : ℕ) (ν : Fin r → ℝ) (h : E → ℝ) (i : ℕ) : Set E :=
   {x : E | 0 ≤ ecbfPsi f r ν h i x}
 
 /-- The ECBF safe intersection $\mathcal{S} = \bigcap_{i=0}^{r-1} \mathcal{C}_i$. -/
-def ecbfSafeSet {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+@[expose] def ecbfSafeSet {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : E → E) (r : ℕ) (ν : Fin r → ℝ) (h : E → ℝ) : Set E :=
   ⋂ i : Fin r, ecbfLevelSet f r ν h i.1
 
@@ -735,7 +737,7 @@ theorem mem_ecbfSafeSet_of_isLocalForwardODESol (sys : ControlAffineSystem n m)
   intro i
   exact h_downward (r - 1 - i.1) i rfl t ht
 
-/-- **Theorem 1 (`\label{thm:ECBF}`, `\cite{SreenathACC16}`)**:
+/-- **Theorem 1 (`[SreenathACC16]`)**:
 If `h` is an ECBF of order `r` on an open set `E_set` (with relative degree `r` on `E_set`), then
 any feedback controller $k : \mathbb{R}^n \to \mathbb{R}^m$ satisfying
 $L_f^r h(x) + L_g L_f^{r-1} h(x) k(x) \ge -\bm{\alpha}^\top \mathbf{H}(x)$ for all
@@ -760,7 +762,7 @@ theorem isForwardInvariantOn_ecbfSafeSet (sys : ControlAffineSystem n m)
     mem_ecbfSafeSet_of_isLocalForwardODESol sys hr hE hpoly hf hh hrel hk hx₀
       (hx.restrict_Icc ht) ⟨ht, le_rfl⟩
 
-/-- **Theorem 1 (`\label{thm:ECBF}`, global $\mathbb{R}^n$ form, `\cite{SreenathACC16}`)**:
+/-- **Theorem 1 (global $\mathbb{R}^n$ form, `[SreenathACC16]`)**:
 When `h` has relative degree `r` on $\mathbb{R}^n$ and `ecbfGainPoly r α` has real roots `ν`,
 any feedback controller $k : \mathbb{R}^n \to \mathbb{R}^m$ satisfying
 $L_f^r h(x) + L_g L_f^{r-1} h(x) k(x) \ge -\bm{\alpha}^\top \mathbf{H}(x)$ on $\mathbb{R}^n$
@@ -799,7 +801,7 @@ section VectorRelativeDegree
 variable {n m : ℕ}
 
 /-- The $m \times m$ decoupling matrix $B(x)$ with $(i, j)$-entry
-$L_{g_j} L_f^{r_i - 1} y_i(x)$ (`\eqref{eq:decoupling-matrix}`), defined as the canonical
+$L_{g_j} L_f^{r_i - 1} y_i(x)$ (Eq. (11)), defined as the canonical
 `Dynamics.decouplingMatrix`. -/
 noncomputable abbrev decouplingMatrix (sys : ControlAffineSystem n m)
     (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
@@ -815,8 +817,8 @@ theorem decouplingMatrix_apply (sys : ControlAffineSystem n m)
   rfl
 
 /-- The $i$-th row of the decoupling matrix $B(x)$ viewed as a column vector
-$b_i(x) \in \mathbb{R}^m$ (`\eqref{eq:decoupling-matrix}`). -/
-noncomputable def decouplingRow (sys : ControlAffineSystem n m)
+$b_i(x) \in \mathbb{R}^m$ (Eq. (11)). -/
+@[expose] noncomputable def decouplingRow (sys : ControlAffineSystem n m)
     (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (r : Fin m → ℕ) (x : EuclideanSpace ℝ (Fin n)) (i : Fin m) : EuclideanSpace ℝ (Fin m) :=
   WithLp.toLp 2 (decouplingMatrix sys y r x i)
@@ -837,18 +839,17 @@ theorem inner_decouplingRow (sys : ControlAffineSystem n m)
     ⟪decouplingRow sys y r x i, u⟫ = (decouplingMatrix sys y r x *ᵥ u.ofLp) i := by
   simp [PiLp.inner_apply, decouplingRow, Matrix.mulVec, dotProduct, mul_comm]
 
-/-- **Vector Relative Degree on a domain** (`\cite{Isidori}`, Definition 3,
-`\eqref{eq:decoupling-matrix}`): transparent specialization of the canonical
-`Dynamics.HasVectorRelativeDegreeOn`. -/
+/-- **Vector Relative Degree on a domain** (`[Isidori]`, Definition 3, Eq. (11)):
+transparent specialization of the canonical `Dynamics.HasVectorRelativeDegreeOn`. -/
 abbrev HasVectorRelativeDegreeOn (sys : ControlAffineSystem n m)
     (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (r : Fin m → ℕ) (E_set : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
   Dynamics.HasVectorRelativeDegreeOn sys.f sys.controlCol (fun i z ↦ (y z).ofLp i) E_set r
 
-/-- **Vector Relative Degree at a point** (`\label{def:vec-rel-deg}`, Definition 3):
+/-- **Vector Relative Degree at a point** (Definition 3):
 $y : \mathbb{R}^n \to \mathbb{R}^m$ has vector relative degree $r = (r_1, \dots, r_m)$ at $x_0$ if
 there is an open neighborhood $U$ of $x_0$ on which $y$ has vector relative degree $r$. -/
-def HasVectorRelativeDegreeAt (sys : ControlAffineSystem n m)
+@[expose] def HasVectorRelativeDegreeAt (sys : ControlAffineSystem n m)
     (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (r : Fin m → ℕ) (x₀ : EuclideanSpace ℝ (Fin n)) : Prop :=
   ∃ U : Set (EuclideanSpace ℝ (Fin n)), IsOpen U ∧ x₀ ∈ U ∧ HasVectorRelativeDegreeOn sys y r U
@@ -892,7 +893,7 @@ variable {m : ℕ}
 /-- **Compatibility of affine inequality constraints** (Definition 4, `main.tex:153-158`):
 a collection $c_i + \langle d_i, u \rangle \ge 0$ ($i \in \iota$) is compatible if there exists
 $u \in \mathbb{R}^m$ satisfying every inequality simultaneously. -/
-def AreAffineConstraintsCompatible {ι : Type*} (c : ι → ℝ)
+@[expose] def AreAffineConstraintsCompatible {ι : Type*} (c : ι → ℝ)
     (d : ι → EuclideanSpace ℝ (Fin m)) : Prop :=
   ∃ u : EuclideanSpace ℝ (Fin m), ∀ i : ι, 0 ≤ c i + ⟪d i, u⟫
 

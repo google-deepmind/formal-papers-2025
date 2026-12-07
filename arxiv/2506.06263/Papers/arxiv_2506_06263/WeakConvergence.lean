@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
 # Weak Convergence of Rotationally Invariant Derivative Root Sets (Theorem 4.1 Part 1)
 
 Formalization under standard Lean axioms of Theorem 4.1 Part 1 from
-`Dynamicsofrootsets.tex` (`arXiv:2506.06263v1`, lines 436–457 and
+`Dynamicsofrootsets.tex` (`arXiv:2506.06263v2`, lines 436–457 and
 proof lines 850–986): for a compactly supported radial probability measure $\nu_0$ on
 $\mathbb{R}_+$, positive ordered root tuples $(r_j^{(n)})_{1 \le j \le n}$ whose empirical
 measures converge weakly to $\nu_0$, an angular multiplicity sequence $(m_n)$ with
@@ -39,7 +39,7 @@ $(1 - t / V_t) q_{\nu_0}(V_t)$ for $V_t \sim \mathrm{Unif}([t, 1])$.
 
 ## Source correspondence
 
-- `Dynamicsofrootsets.tex` (`arXiv:2506.06263v1`, Theorem
+- `Dynamicsofrootsets.tex` (`arXiv:2506.06263v2`, Theorem
   4.1 Part 1, lines 436–457, proof lines 850–898).
 -/
 

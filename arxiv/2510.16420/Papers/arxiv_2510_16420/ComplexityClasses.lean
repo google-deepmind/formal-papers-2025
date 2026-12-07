@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adam Husted Kjelstrøm, Andreas
    Pavlogiannis, Jaco van de Pol, "Exact Quantum Circuit Optimization is co-NQP-hard",
-   arXiv:2510.16420, https://arxiv.org/abs/2510.16420. Original paper copyright (c) 2026 the
+   arXiv:2510.16420v1, https://arxiv.org/abs/2510.16420. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -77,7 +77,7 @@ abbrev PH {α : Type} (enc : α ↪ List Bool) : Set (Set α) :=
 
 /-- **`NQP`**: the class of decision problems decided with nonzero acceptance probability by a
 polynomial-time uniform family of quantum circuits over Hadamard, NOT, CNOT, and Toffoli
-(`sections_definitions.tex:12-16`). -/
+(`sections_definitions.tex:94-96`). -/
 @[expose] def NQP {α : Type} (enc : α ↪ List Bool) : Set (Set α) :=
   {A | ∃ F : UniformCircuitFamily, ∀ a, a ∈ A ↔ 0 < F.acceptProb (enc a)}
 
@@ -180,7 +180,7 @@ theorem CoNQPHard.mono {β : Type} {encB : β ↪ List Bool} {Y Y' : PromiseProb
 
 /-! ### Balanced CNF and Wagner's `C=P`-completeness theorem -/
 
-/-- **Balanced CNF** (`sections_lower_bounds.tex:12-16`): CNF formulas satisfied by exactly half of
+/-- **Balanced CNF** (`sections_definitions.tex:111-113`): CNF formulas satisfied by exactly half of
 all truth assignments to their occurring variables (`2 * SharpSAT φ = 2 ^ |vars φ|`). -/
 @[expose] def IsBalancedCNF : Set (CNF ℕ) :=
   {φ | 2 * SharpSAT φ = 2 ^ φ.vars.toFinset.card}

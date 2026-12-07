@@ -70,13 +70,13 @@ from `PaperLib.Optimization.Control.ConverseControlBarrier`:
 
 ## Source correspondence
 
-- Source file: `ECC2025.tex` (`arXiv:2511.13499v2`), Section
-  `\label{sec:background}` (lines 180–270) and `\label{def:safety}` (lines 381–388).
+- Source file: `ECC2025.tex` (`arXiv:2511.13499v2`), Section II (lines 180–270) and Definition 3
+  (lines 381–388).
 - Notation (`RegularValue`, `lieDeriv`, `IsClassKK`): Section II.A (lines 184–195).
 - Definitions (`IsCBF`, `IsECBF`), direct safety sufficiency and safety filter (lines 234–252,
-  Eq. (5) `\label{eq:safetyfilter}` lines 244–252), and converse safety (`converse_compact`,
-  `converse_general`): `\label{eq:Sc}`, `\label{theo:converse}`.
-- Strict safety (`IsStrictlySafe`): `\label{def:safety}` (lines 381–388).
+  Eq. (5) lines 244–252), and converse safety (`converse_compact`, `converse_general`):
+  Eq. (2) (lines 206–211), Theorem 1 (lines 254–257), and Theorem 2 (lines 259–263).
+- Strict safety (`IsStrictlySafe`): Definition 3 (lines 381–388).
 
 ## Formalization Notes
 

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 The Formal Papers contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Formal Papers contributors
+-/
 module
 
 /- Source paper attribution (adapted work):

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyed Mohammad Azimi-Abarghouyi, Carlo
    Fischione, "A Generalized Hierarchical Federated Learning Framework with Theoretical
-   Guarantees", arXiv:2505.08145 (v1), https://arxiv.org/abs/2505.08145v1. Public domain
+   Guarantees", arXiv:2505.08145 (v2), https://arxiv.org/abs/2505.08145v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -18,7 +18,7 @@ public import Papers.arxiv_2505_08145.Hierarchy
 
 This module formalizes the distributed empirical risk minimization objective, recursive multi-layer
 aggregated losses, dataset-size-weighted loss formulation, and concrete benchmark hierarchies for
-`arXiv:2505.08145v1` under standard Lean axioms.
+`arXiv:2505.08145v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ aggregated losses, dataset-size-weighted loss formulation, and concrete benchmar
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_08145
 
@@ -68,6 +68,7 @@ variable {N d : ℕ}
 
 /-- Empirical local loss at a device over a finite local dataset `D_loc`, averaging sample-wise
 loss values `ℓ s w` at model parameter vector `w ∈ ℝ^d`. -/
+@[expose]
 noncomputable def localEmpiricalLoss {Sample : Type*}
     (ℓ : Sample → EuclideanSpace ℝ (Fin d) → ℝ)
     (D_loc : Finset Sample) (w : EuclideanSpace ℝ (Fin d)) : ℝ :=
@@ -90,6 +91,7 @@ namespace Hierarchy
 
 /-- Global empirical loss $F(\mathbf{w}) = \frac{1}{N_{\mathrm{tot}}} \sum_i F_i(\mathbf{w})$
 across all devices in `H`. -/
+@[expose]
 noncomputable def globalLoss (H : Hierarchy N)
     (F_loc : H.Node 0 → EuclideanSpace ℝ (Fin d) → ℝ)
     (w : EuclideanSpace ℝ (Fin d)) : ℝ :=
@@ -118,8 +120,8 @@ noncomputable def aggregatedLoss (H : Hierarchy N)
 theorem aggregatedLoss_zero (H : Hierarchy N)
     (F_loc : H.Node 0 → EuclideanSpace ℝ (Fin d) → ℝ)
     (i : H.Node 0) (w : EuclideanSpace ℝ (Fin d)) :
-    H.aggregatedLoss F_loc i w = F_loc i w := by
-  simp [aggregatedLoss]
+    H.aggregatedLoss F_loc i w = F_loc i w :=
+  (by simp [aggregatedLoss] : H.aggregatedLoss F_loc i w = F_loc i w)
 
 @[simp, grind =]
 theorem aggregatedLoss_succ (H : Hierarchy N)
@@ -127,8 +129,11 @@ theorem aggregatedLoss_succ (H : Hierarchy N)
     (k : Fin N) (u : H.Node k.succ) (w : EuclideanSpace ℝ (Fin d)) :
     H.aggregatedLoss F_loc u w =
       ∑ v ∈ H.children k u,
-        ((H.deviceCount v : ℝ) / (H.deviceCount u : ℝ)) * H.aggregatedLoss F_loc v w := by
-  simp [aggregatedLoss]
+        ((H.deviceCount v : ℝ) / (H.deviceCount u : ℝ)) * H.aggregatedLoss F_loc v w :=
+  (by simp [aggregatedLoss] :
+    H.aggregatedLoss F_loc u w =
+      ∑ v ∈ H.children k u,
+        ((H.deviceCount v : ℝ) / (H.deviceCount u : ℝ)) * H.aggregatedLoss F_loc v w)
 
 /-- At every layer `n`, the recursively aggregated loss at node `u` equals the uniform average of
 device losses across `H.subtreeDevices u`. -/
@@ -200,6 +205,7 @@ theorem topLayer_weighted_sum_aggregatedLoss_eq_globalLoss (H : Hierarchy N) (hN
 
 /-- Global optimality predicate $\mathbf{w}^* \in \arg\min_{\mathbf{w} \in \mathbb{R}^d}
 F(\mathbf{w})$ for the federated learning objective. -/
+@[expose]
 def IsGlobalMinimizer (H : Hierarchy N)
     (F_loc : H.Node 0 → EuclideanSpace ℝ (Fin d) → ℝ)
     (wStar : EuclideanSpace ℝ (Fin d)) : Prop :=
@@ -215,13 +221,14 @@ theorem isGlobalMinimizer_def (H : Hierarchy N)
 theorem isGlobalMinimizer_iff (H : Hierarchy N)
     (F_loc : H.Node 0 → EuclideanSpace ℝ (Fin d) → ℝ)
     (wStar : EuclideanSpace ℝ (Fin d)) :
-    H.IsGlobalMinimizer F_loc wStar ↔ ∀ w, H.globalLoss F_loc wStar ≤ H.globalLoss F_loc w :=
-  isMinOn_univ_iff
+    H.IsGlobalMinimizer F_loc wStar ↔ ∀ w, H.globalLoss F_loc wStar ≤ H.globalLoss F_loc w := by
+  rw [H.isGlobalMinimizer_def, isMinOn_univ_iff]
 
 /-! ### Dataset-Size-Weighted Formulation -/
 
 /-- Total number of local training samples $D_n^u = \sum_{i \in \mathcal{S}(u)} D_i$ across all
 devices in the subtree under node `u` at layer `n`. -/
+@[expose]
 def subtreeSamples (H : Hierarchy N) (sampleSize : H.Node 0 → ℕ)
     {n : Fin (N + 1)} (u : H.Node n) : ℕ :=
   ∑ i ∈ H.subtreeDevices u, sampleSize i
@@ -232,6 +239,7 @@ theorem subtreeSamples_def (H : Hierarchy N) (sampleSize : H.Node 0 → ℕ)
   rfl
 
 /-- Total number of training samples $\sum_{i=1}^{N_{\mathrm{tot}}} D_i$ across all devices. -/
+@[expose]
 def totalSamples (H : Hierarchy N) (sampleSize : H.Node 0 → ℕ) : ℕ :=
   ∑ i : H.Node 0, sampleSize i
 
@@ -242,12 +250,13 @@ theorem totalSamples_def (H : Hierarchy N) (sampleSize : H.Node 0 → ℕ) :
 @[simp, grind =]
 theorem subtreeSamples_zero (H : Hierarchy N) (sampleSize : H.Node 0 → ℕ) (i : H.Node 0) :
     H.subtreeSamples sampleSize i = sampleSize i := by
-  simp [subtreeSamples]
+  rw [H.subtreeSamples_def]
+  simp
 
 @[simp, grind =]
 theorem subtreeSamples_cloud (H : Hierarchy N) (sampleSize : H.Node 0 → ℕ) :
     H.subtreeSamples sampleSize H.cloud = H.totalSamples sampleSize := by
-  simp [subtreeSamples, totalSamples]
+  simp [subtreeSamples, totalSamples, H.subtreeDevices_cloud]
 
 /-- Recursive child-sum identity for subtree sample counts
 $D_{n+1}^u = \sum_{v \in \mathcal{C}_{n+1}^u} D_n^v$. -/
@@ -292,6 +301,7 @@ theorem totalSamples_const (H : Hierarchy N) (D : ℕ) :
 
 /-- Dataset-size-weighted global empirical loss
 $F_{\mathrm{wt}}(\mathbf{w}) = (\sum_i D_i)^{-1} \sum_i D_i F_i(\mathbf{w})$. -/
+@[expose]
 noncomputable def weightedGlobalLoss (H : Hierarchy N) (sampleSize : H.Node 0 → ℕ)
     (F_loc : H.Node 0 → EuclideanSpace ℝ (Fin d) → ℝ)
     (w : EuclideanSpace ℝ (Fin d)) : ℝ :=
@@ -321,8 +331,9 @@ noncomputable def weightedAggregatedLoss (H : Hierarchy N) (sampleSize : H.Node 
 theorem weightedAggregatedLoss_zero (H : Hierarchy N) (sampleSize : H.Node 0 → ℕ)
     (F_loc : H.Node 0 → EuclideanSpace ℝ (Fin d) → ℝ)
     (i : H.Node 0) (w : EuclideanSpace ℝ (Fin d)) :
-    H.weightedAggregatedLoss sampleSize F_loc i w = F_loc i w := by
-  simp [weightedAggregatedLoss]
+    H.weightedAggregatedLoss sampleSize F_loc i w = F_loc i w :=
+  (by simp [weightedAggregatedLoss] :
+    H.weightedAggregatedLoss sampleSize F_loc i w = F_loc i w)
 
 @[simp, grind =]
 theorem weightedAggregatedLoss_succ (H : Hierarchy N) (sampleSize : H.Node 0 → ℕ)
@@ -331,8 +342,12 @@ theorem weightedAggregatedLoss_succ (H : Hierarchy N) (sampleSize : H.Node 0 →
     H.weightedAggregatedLoss sampleSize F_loc u w =
       ∑ v ∈ H.children k u,
         ((H.subtreeSamples sampleSize v : ℝ) / (H.subtreeSamples sampleSize u : ℝ)) *
-          H.weightedAggregatedLoss sampleSize F_loc v w := by
-  simp [weightedAggregatedLoss]
+          H.weightedAggregatedLoss sampleSize F_loc v w :=
+  (by simp [weightedAggregatedLoss] :
+    H.weightedAggregatedLoss sampleSize F_loc u w =
+      ∑ v ∈ H.children k u,
+        ((H.subtreeSamples sampleSize v : ℝ) / (H.subtreeSamples sampleSize u : ℝ)) *
+          H.weightedAggregatedLoss sampleSize F_loc v w)
 
 /-- Closed-form subtree sample-weighted average formula for `weightedAggregatedLoss` when all
 device sample sizes are positive. -/
@@ -443,7 +458,7 @@ theorem weightedGlobalLoss_localEmpiricalLoss_eq_pooled {Sample : Type*} (H : Hi
       (fun i ↦ localEmpiricalLoss ℓ (D_loc i)) w =
       (∑ i : H.Node 0, ((D_loc i).card : ℝ))⁻¹ *
         ∑ i : H.Node 0, ∑ s ∈ D_loc i, ℓ s w := by
-  rw [weightedGlobalLoss_def, totalSamples_def, Nat.cast_sum]
+  rw [weightedGlobalLoss_def H, totalSamples_def, Nat.cast_sum]
   congr 1
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   have hne : ((D_loc i).card : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (hNonempty i).card_pos.ne'
@@ -471,6 +486,7 @@ abbrev fig1LayerCount (n : Fin 4) : ℕ :=
 - Layer `0 → 1`: `{0, 1, 2} ↦ 0`, `{3} ↦ 1`, `{4, 5} ↦ 2`, `{6, 7, 8, 9, 10} ↦ 3`;
 - Layer `1 → 2`: `{0, 1} ↦ 0`, `{2, 3} ↦ 1`;
 - Layer `2 → 3`: `{0, 1} ↦ 0`. -/
+@[expose]
 def fig1ParentIdx (n i : ℕ) : ℕ :=
   if n = 0 then
     if i < 3 then 0 else if i = 3 then 1 else if i < 6 then 2 else 3
@@ -492,6 +508,7 @@ private theorem fig1ParentIdx_lt (m i : ℕ) (hm : m < 3) :
   · omega
 
 /-- Typed parent assignments between adjacent layers of `fig1Hierarchy`. -/
+@[expose]
 def fig1Parent (n : Fin 3) (v : Fin (fig1LayerCount n.castSucc)) :
     Fin (fig1LayerCount n.succ) :=
   ⟨fig1ParentIdx n.val v.val, by exact fig1ParentIdx_lt n.val v.val n.isLt⟩
@@ -499,12 +516,13 @@ def fig1Parent (n : Fin 3) (v : Fin (fig1LayerCount n.castSucc)) :
 /-- Concrete 3-layer hierarchical network with `11` devices, `4` layer-1 edge servers, `2` layer-2
 edge servers, and `1` cloud server, exhibiting heterogeneous subtree sizes `3, 1, 2, 5` at layer 1
 and `4, 7` at layer 2. -/
+@[expose]
 def fig1Hierarchy : Hierarchy 3 where
   Node n := Fin (fig1LayerCount n)
   instFintype _ := inferInstance
   instDecidableEq _ := inferInstance
   nonempty_devices := ⟨0⟩
-  unique_cloud :=
+  uniqueCloud :=
     { default := ⟨0, by decide⟩
       uniq := by
         intro u
@@ -547,6 +565,7 @@ theorem fig1Hierarchy_layer2_deviceCounts :
 
 /-- Recursive suffix product of branching factors computing the node count at layer `k` of a
 uniform-branching hierarchy. -/
+@[expose]
 def uniformLayerCountAux : (N : ℕ) → (Fin N → ℕ) → ℕ → ℕ
   | 0, _, _ => 1
   | M + 1, b, 0 => b 0 * uniformLayerCountAux M (fun i ↦ b i.succ) 0
@@ -554,6 +573,7 @@ def uniformLayerCountAux : (N : ℕ) → (Fin N → ℕ) → ℕ → ℕ
 
 /-- Node count at layer `k` of an `N`-layer uniform-branching hierarchy with per-layer child-to-
 parent branching factors `branching : Fin N → ℕ` and a single cloud server at layer `N`. -/
+@[expose]
 def uniformLayerCount {N : ℕ} (branching : Fin N → ℕ) (k : Fin (N + 1)) : ℕ :=
   uniformLayerCountAux N branching k.val
 
@@ -601,13 +621,14 @@ theorem uniformLayerCount_pos {N : ℕ} {branching : Fin N → ℕ}
 /-- General `N`-layer uniform-branching hierarchy where each node `v` at layer `n` connects to
 parent `v / branching n` at layer `n + 1`, grouping consecutive blocks of `branching n` nodes
 under each server. -/
+@[expose]
 def uniformBranchingHierarchy {N : ℕ} (branching : Fin N → ℕ)
     (hPos : ∀ n, 0 < branching n) : Hierarchy N where
   Node k := Fin (uniformLayerCount branching k)
   instFintype _ := inferInstance
   instDecidableEq _ := inferInstance
   nonempty_devices := ⟨⟨0, uniformLayerCount_pos hPos 0⟩⟩
-  unique_cloud :=
+  uniqueCloud :=
     { default := ⟨0, uniformLayerCount_pos hPos (Fin.last N)⟩
       uniq := by
         intro u
@@ -675,6 +696,7 @@ theorem uniformBranchingHierarchy_card_children {N : ℕ} (branching : Fin N →
 
 /-- Prefix product of branching factors giving the uniform subtree device count at layer `k` in
 `uniformBranchingHierarchy branching hPos`. -/
+@[expose]
 def uniformDeviceCount {N : ℕ} (branching : Fin N → ℕ) (k : Fin (N + 1)) : ℕ :=
   Fin.induction 1 (fun n prev ↦ branching n * prev) k
 

@@ -33,7 +33,7 @@ import Mathlib.Probability.Independence.Integration
 
 This module formalizes the Brownian motion application on the real line for Jongwook Kim,
 *Random Processes with Stationary Increments and Intrinsic Random Functions on the Real Line*
-(`arXiv:2501.15680v1`, `arXiv:2501.15680`), under standard Lean axioms:
+(`arXiv:2501.15680v2`, `arXiv:2501.15680`), under standard Lean axioms:
 
 1. **Scaled two-sided Brownian motion and unconditional existence**: the predicate
    `IsScaledTwoSidedBrownian P C X` scaling a canonical two-sided Brownian motion

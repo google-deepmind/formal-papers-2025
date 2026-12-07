@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandra Kowalska, "Sárközy's theorem
-   in $\mathbf{F}_2[x]$", arXiv:2510.27573, https://arxiv.org/abs/2510.27573. Original paper
-   copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   in $\mathbf{F}_2[x]$", arXiv:2510.27573v1, https://arxiv.org/abs/2510.27573v1. Original paper
+   copyright (c) 2025 Aleksandra Kowalska, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -28,33 +28,33 @@ import Mathlib.Tactic.Ring
 /-!
 # Appendix A Arithmetic, Dirichlet Approximation, and Irreducible Counts over $\mathbf{F}_q[x]$
 
-This module formalizes Appendix A (`\label{section_appendix}`) over arbitrary finite fields
+This module formalizes Appendix A over arbitrary finite fields
 `F` (`[Field F] [Finite F]`, cardinality $q = |F|$) and the $\mathbf{F}_2[x]$ irreducible degree
-bound used in Section 5 (`\label{original_4_2}`) of Aleksandra Kowalska,
-*"Sárközy's theorem in $\mathbf{F}_2[x]$"* (`arXiv:2510.27573`):
+bound used in Section 5 (Lemma 5.1) of Aleksandra Kowalska,
+*"Sárközy's theorem in $\mathbf{F}_2[x]$"* (`arXiv:2510.27573v1`):
 
-1. **Dirichlet approximation in $\mathbf{F}_q((x^{-1}))$ (`\label{dirichlet}`)**:
+1. **Dirichlet approximation in $\mathbf{F}_q((x^{-1}))$ (Lemma A.1)**:
    - `exists_dirichlet_approx` and `exists_dirichlet_approx_neg`: for any finite field $F$,
      $n \ge 1$, and $\theta \in F((x^{-1}))$, existence of coprime $u, s \in F[x]$ with
      $s \neq 0$, $\deg s < n$, and $|\theta - u/s|_\infty \le q^{-n - \deg s}$.
-2. **Pointwise divisor bound (`\label{divisor_bound}`)**:
+2. **Pointwise divisor bound (Lemma A.2)**:
    - `exists_polyDivisorCount_le_rpow`: for any finite field $F$ and $\varepsilon > 0$,
      $\tau(f) \ll_{\varepsilon, F} q^{\varepsilon \deg f}$ for all nonzero $f \in F[x]$.
-3. **Divisor-function moment bound on $G_N(F)$ (`\label{original_A_1}`)**:
+3. **Divisor-function moment bound on $G_N(F)$ (Lemma A.3)**:
    - `polyDivisorCount_mul_le` and `exists_sum_polyDivisorCount_pow_le`: for any finite field $F$,
      $B \in \mathbb{N}$, and $N \ge 1$, $\sum_{0 \neq f \in G_N(F)} \tau(f)^B \le C_{B,F} q^N N^k$.
-4. **Polynomial Ramanujan sums (`\label{ramanujamsums}`)**:
+4. **Polynomial Ramanujan sums (Lemma A.4)**:
    - `ramanujanSum`, `ramanujanSum_eq_sum_units`, `ramanujanSum_eq_sum_monicDivisors_moebius`,
      `ramanujanSum_eq_moebius_of_isCoprime`, and `norm_ramanujanSum_le`:
      $\bigl\|\sum_{a \in (F[x]/(h))^\times} e(ac/h)\bigr\| \le q^{\deg \gcd(c, h)}$ for $h \neq 0$,
      alongside real-valued specialization `ramanujanSumReal` and `abs_ramanujanSumReal_le` on
      $\mathbf{F}_2[x]$.
-5. **Irreducible polynomial degree-slice count bound (`\label{original_4_2}`)**:
+5. **Irreducible polynomial degree-slice count bound (Lemma 5.1)**:
    - `card_irreducible_natDegree_le` and `card_irreducible_natDegree_le_div`:
      $n \cdot I_n \le 2^n$ for all $n \ge 1$ in $\mathbf{F}_2[x]$.
 -/
 
-@[expose] public section
+public section
 
 open scoped LaurentSeries Polynomial
 
@@ -127,6 +127,7 @@ private theorem isCoprime_div_gcd_monic {F : Type*} [Field F] [DecidableEq F] {a
 section FiniteFieldHelpers
 
 /-- Degree slice $G_N(F) = \{f \in F[x] : \deg f < N\}$ over any finite field $F$. -/
+@[expose]
 noncomputable def polyDegreeLtOf (F : Type*) [Field F] [Finite F] (N : ℕ) : Finset F[X] := by
   classical
   let _ := Fintype.ofFinite F
@@ -185,6 +186,7 @@ private theorem one_lt_natCard_real (F : Type*) [Field F] [Finite F] : (1 : ℝ)
   exact_mod_cast (two_le_natCard F : 2 ≤ Nat.card F)
 
 /-- Canonical ring embedding $F[x] \hookrightarrow F((x^{-1}))$ at infinity. -/
+@[expose]
 noncomputable def polyToLaurentInfOf (F : Type*) [Field F] : F[X] →+* LaurentSeries F :=
   (RatFunc.toLaurentInf F).toRingHom.comp (algebraMap F[X] (RatFunc F))
 
@@ -201,6 +203,7 @@ theorem infNorm_polyToLaurentInfOf {F : Type*} [Field F] {q : ℝ} {f : F[X]} (h
   LaurentSeries.infNorm_toLaurentInf_poly q hf
 
 /-- Embedding of a polynomial fraction $u / s$ into $F((x^{-1}))$. -/
+@[expose]
 noncomputable def fracToLaurentInfOf (F : Type*) [Field F] (u s : F[X]) : LaurentSeries F :=
   polyToLaurentInfOf F u / polyToLaurentInfOf F s
 
@@ -225,6 +228,7 @@ theorem fracToLaurentInfOf_zmod2 (u s : (ZMod 2)[X]) :
 
 /-- Complex additive character $e_F(\alpha) = \psi_F(\alpha_{-1})$ on $F((x^{-1}))$, where
 $\psi_F$ is the canonical trace character `AddChar.FiniteField.stdAddChar F`. -/
+@[expose]
 noncomputable def addCharInfOf (F : Type*) [Field F] [Finite F]
     (α : LaurentSeries F) : ℂ :=
   AddChar.FiniteField.stdAddChar F (α.coeff 1)
@@ -283,11 +287,11 @@ theorem addCharInfOf_zmod2 (α : LaurentSeries (ZMod 2)) :
 
 end FiniteFieldHelpers
 
-/-! ### 1. Dirichlet approximation in $F((x^{-1}))$ (`\label{dirichlet}`) -/
+/-! ### 1. Dirichlet approximation in $F((x^{-1}))$ (Lemma A.1) -/
 
 section DirichletApprox
 
-/-- Lemma `\label{dirichlet}`: for any finite field $F$ of cardinality $q$, any $n \ge 1$, and
+/-- Lemma A.1: for any finite field $F$ of cardinality $q$, any $n \ge 1$, and
 any $\theta \in F((x^{-1}))$, there exist coprime $u, s \in F[x]$ with $s \neq 0$,
 $\deg s < n$, and $|\theta - u/s|_\infty \le q^{-n - \deg s}$. -/
 theorem exists_dirichlet_approx {F : Type*} [Field F] [Finite F] {n : ℕ} (hn : 1 ≤ n)
@@ -353,7 +357,7 @@ theorem exists_dirichlet_approx {F : Type*} [Field F] [Finite F] {n : ℕ} (hn :
   rw [← fracToLaurentInfOf_mul_cancel hg_m.ne_zero, hu, hs]
   exact hbound₀.trans (zpow_le_zpow_right₀ (by linarith) (by omega))
 
-/-- Negative-sign variant of Lemma `\label{dirichlet}` over any finite field $F$:
+/-- Negative-sign variant of Lemma A.1 over any finite field $F$:
 $\theta = -u/s + \eta$ for coprime $u, s \in F[x]$ with $s \neq 0$, $\deg s < n$, and
 $|\eta|_\infty \le q^{-n - \deg s}$. -/
 theorem exists_dirichlet_approx_neg {F : Type*} [Field F] [Finite F] {n : ℕ} (hn : 1 ≤ n)
@@ -372,7 +376,7 @@ theorem exists_dirichlet_approx_neg {F : Type*} [Field F] [Finite F] {n : ℕ} (
 end DirichletApprox
 
 /-! ### 2. Pointwise divisor bound $\tau(f) \ll_{\varepsilon, F} q^{\varepsilon \deg f}$
-(`\label{divisor_bound}`) -/
+(Lemma A.2) -/
 
 section DivisorBound
 
@@ -417,7 +421,7 @@ private theorem nat_add_one_le_mul_rpow {q : ℝ} (hq2 : 2 ≤ q) {δ : ℝ} (h�
         mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hq1 hexp)
           (Nat.cast_nonneg K)
 
-/-- Lemma `\label{divisor_bound}`: for any finite field $F$ of cardinality $q$ and every
+/-- Lemma A.2: for any finite field $F$ of cardinality $q$ and every
 $\varepsilon > 0$, there exists $C > 0$ such that
 $\tau(f) \le C \cdot q^{\varepsilon \deg f}$ for all nonzero $f \in F[x]$. -/
 theorem exists_polyDivisorCount_le_rpow (F : Type*) [Field F] [Finite F]
@@ -549,7 +553,7 @@ theorem exists_polyDivisorCount_le_rpow (F : Type*) [Field F] [Finite F]
 
 end DivisorBound
 
-/-! ### 3. Moment bound for $\tau(f)^B$ on $G_N(F)$ (`\label{original_A_1}`) -/
+/-! ### 3. Moment bound for $\tau(f)^B$ on $G_N(F)$ (Lemma A.3) -/
 
 section DivisorMoments
 
@@ -583,7 +587,7 @@ theorem polyDivisorCount_mul_le {F : Type*} [Field F] (a b : F[X]) :
     Polynomial.polyDivisorCount_def, ← Finset.card_product]
   exact (Finset.card_le_card hsub).trans Finset.card_image_le
 
-/-- Lemma `\label{original_A_1}`: for any finite field $F$ of cardinality $q$ and any
+/-- Lemma A.3: for any finite field $F$ of cardinality $q$ and any
 $B \in \mathbb{N}$, there exist $C > 0$ and $k \in \mathbb{N}$ such that
 $\sum_{0 \neq f \in G_N(F)} \tau(f)^B \le C \cdot q^N \cdot N^k$ for all $N \ge 1$. -/
 theorem exists_sum_polyDivisorCount_pow_le (F : Type*) [Field F] [Finite F] [DecidableEq F]
@@ -725,12 +729,13 @@ theorem exists_sum_polyDivisorCount_pow_le (F : Type*) [Field F] [Finite F] [Dec
 
 end DivisorMoments
 
-/-! ### 4. Polynomial Ramanujan sums (`\label{ramanujamsums}`) -/
+/-! ### 4. Polynomial Ramanujan sums (Lemma A.4) -/
 
 section RamanujanSums
 
 /-- The polynomial Ramanujan sum
 $c_h(c) = \sum_{a \in (F[x]/(h))^\times} e_F(a c / h)$ over any finite field $F$. -/
+@[expose]
 noncomputable def ramanujanSum {F : Type*} [Field F] [Finite F] (h c : F[X]) : ℂ := by
   classical
   exact ∑ a ∈ (polyDegreeLtOf F h.natDegree).filter (IsCoprime h),
@@ -808,6 +813,7 @@ private noncomputable def polyDegreeLtOfEquivQuotient {F : Type*} [Field F] [Fin
         _ = m * -(f /ₘ m) := by rw [hdiv]; ring⟩
 
 /-- Additive character $x \mapsto e_F(x / h)$ descended to $F[x] / (h)$. -/
+@[expose]
 noncomputable def addCharModOf (F : Type*) [Field F] [Finite F]
     (h : F[X]) (x : F[X] ⧸ Ideal.span {h}) : ℂ :=
   Quotient.liftOn' x (fun f ↦ addCharInfOf F (fracToLaurentInfOf F f h)) fun _ _ hab ↦
@@ -1191,7 +1197,7 @@ private theorem card_units_quotient_fiber_le {F : Type*} [Field F] [Finite F]
     _ ≤ ∑ _r ∈ polyDegreeLtOf F g₀.natDegree, 1 := Finset.sum_le_sum hsingleton_le
     _ = Nat.card F ^ g₀.natDegree := by simp [card_polyDegreeLtOf]
 
-/-- Lemma `\label{ramanujamsums}`: for any finite field $F$ of cardinality $q$ and any
+/-- Lemma A.4: for any finite field $F$ of cardinality $q$ and any
 nonzero $h, c \in F[x]$ with $h \neq 0$,
 $\|c_h(c)\| \le q^{\deg \gcd(c, h)}$. -/
 theorem norm_ramanujanSum_le {F : Type*} [Field F] [Finite F] [DecidableEq F]
@@ -1315,6 +1321,7 @@ private theorem ofReal_sum {ι : Type*} (s : Finset ι) (f : ι → ℝ) :
 
 /-- Real-valued Ramanujan sum on $\mathbf{F}_2[x]$:
 $c_h(c) = \sum_{a \in (\mathbf{F}_2[x]/(h))^\times} e(a c / h) \in \mathbb{R}$. -/
+@[expose]
 noncomputable def ramanujanSumReal (h c : (ZMod 2)[X]) : ℝ := by
   classical
   exact ∑ a ∈ (polyDegreeLt h.natDegree).filter (IsCoprime h),
@@ -1388,7 +1395,7 @@ theorem abs_ramanujanSumReal_le (h c : (ZMod 2)[X]) :
 
 end RamanujanSums
 
-/-! ### 5. Irreducible polynomial degree-slice count bound (`\label{original_4_2}`) -/
+/-! ### 5. Irreducible polynomial degree-slice count bound (Lemma 5.1) -/
 
 section IrreducibleCount
 

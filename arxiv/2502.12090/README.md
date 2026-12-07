@@ -1,12 +1,14 @@
-# On Cyclotomic Nearly-Doubly-Regular Tournaments (`arXiv:2502.12090v1`)
+# On Cyclotomic Nearly-Doubly-Regular Tournaments (`arXiv:2502.12090v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of **Shohei Satake**, *"On cyclotomic nearly-doubly-regular tournaments"*,
-[`arXiv:2502.12090v1`](https://arxiv.org/abs/2502.12090).
+[`arXiv:2502.12090v2`](https://arxiv.org/abs/2502.12090).
 
 ## Scope
 
 Every numbered definition, lemma, theorem, conjecture implication, and concrete example of
-`arXiv:2502.12090v1` is formalized in `namespace Papers.arxiv_2502_12090` on canonical
+`arXiv:2502.12090v2` is formalized in `namespace Papers.arxiv_2502_12090` on canonical
 `Mathlib`, `TauCeti`, and `PaperLib` carriers (`Digraph V`, `Digraph.IsTournament`,
 `Digraph.adjMatrix`, `Finset.addDiffCount`, `AddChar`, `MulChar`, `gaussSum`, `jacobiSum`) under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero
@@ -89,7 +91,7 @@ megatheorem axioms:
 
 * **Title**: On cyclotomic nearly-doubly-regular tournaments
 * **Author / Creator**: Shohei Satake
-* **Source**: [https://arxiv.org/abs/2502.12090](https://arxiv.org/abs/2502.12090) (`arXiv:2502.12090v1`)
+* **Source**: [https://arxiv.org/abs/2502.12090](https://arxiv.org/abs/2502.12090) (`arXiv:2502.12090v2`)
 * **Copyright**: Copyright © 2025 Shohei Satake (retained by the original author(s)).
 * **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) —
   canonical summary: [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/),
@@ -99,7 +101,7 @@ megatheorem axioms:
   International Public License ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 * **Adaptation / Modification Notice**: This directory and `Papers/arxiv_2502_12090.lean` constitute
   an adapted work (AI-generated Lean 4 formalization and accompanying documentation) derived from
-  the `arXiv:2502.12090v1` preprint by translating and formalizing its mathematical definitions,
+  the `arXiv:2502.12090v2` preprint by translating and formalizing its mathematical definitions,
   statements, and proofs into Lean 4.
 * **Non-Endorsement**: Nothing in this formalization constitutes or implies endorsement by the
   original author(s) of this adaptation or its use.

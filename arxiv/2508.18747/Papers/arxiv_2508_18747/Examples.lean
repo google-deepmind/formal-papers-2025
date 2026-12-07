@@ -50,7 +50,7 @@ cancellation for convex bodies, and the non-additive monotone-norm $(\lambda, \v
   `not_isIsotropicLSpace_nonnegMaxSpace`, `nonemptyCompacts_isLSpace`,
   `convexHullConvexifyingOperator`, `convexBody_dist_add_right`, `convexBody_isIsotropicLSpace`,
   `TwistedComplex`, `not_continuousSMul_twistedComplex`.
-* Section 2.5 (`\label{nonIntegralLambda}`, Example 2): `monotoneNormMap`, `monotoneNormOp`,
+* Section 2.5 (equation (11), `output.tex:378-383`, Example 2): `monotoneNormMap`, `monotoneNormOp`,
   `isLambdaPhiOperator_monotoneNormOp`, `not_additive_monotoneNormOp`, `supSeminorm`,
   `isLambdaPhiOperator_supSeminorm_real`, `not_additive_supSeminorm_Icc`.
 
@@ -153,7 +153,8 @@ theorem not_isIsotropicLSpace_nonnegMaxSpace : ¬ IsIsotropicLSpace NonnegMaxSpa
 @[simp, grind =] theorem isConvexElem_nonnegMaxSpace_iff {x : NonnegMaxSpace} :
     IsConvexElem x ↔ x = 0 := by
   refine ⟨fun hx ↦ ?_, fun h ↦ h ▸ isConvexElem_zero⟩
-  have hcoe := congrArg (fun a : NonnegMaxSpace ↦ (a.toNNReal : ℝ)) (hx zero_le_one zero_le_one)
+  have hcoe := congrArg (fun a : NonnegMaxSpace ↦ (a.toNNReal : ℝ))
+    (isConvexElem_iff.mp hx zero_le_one zero_le_one)
   simp only [NonnegMaxSpace.toNNReal_smul, NonnegMaxSpace.toNNReal_add, NNReal.coe_mul,
     coe_nnNorm, Real.norm_eq_abs, max_self, one_add_one_eq_two,
     abs_of_pos (zero_lt_two' ℝ), abs_one, one_mul] at hcoe
@@ -163,7 +164,8 @@ theorem not_isIsotropicLSpace_nonnegMaxSpace : ¬ IsIsotropicLSpace NonnegMaxSpa
 /-- In `NonnegMaxSpace`, the invertible elements are precisely `0`. -/
 @[simp, grind =] theorem isInvertibleElem_nonnegMaxSpace_iff {x : NonnegMaxSpace} :
     IsInvertibleElem x ↔ x = 0 := by
-  refine ⟨fun ⟨y, hy⟩ ↦ ?_, fun h ↦ h ▸ isInvertibleElem_zero⟩
+  refine ⟨fun hx ↦ ?_, fun h ↦ h ▸ isInvertibleElem_zero⟩
+  rcases isInvertibleElem_iff.mp hx with ⟨y, hy⟩
   have hcoe := congrArg NonnegMaxSpace.toNNReal hy
   rw [NonnegMaxSpace.toNNReal_add, NonnegMaxSpace.toNNReal_zero] at hcoe
   exact NonnegMaxSpace.ext (le_antisymm (le_trans (le_max_left _ _) hcoe.le) bot_le)
@@ -350,6 +352,7 @@ theorem isConvexElem_nonemptyCompacts_iff_convex (K : NonemptyCompacts E) :
     @IsConvexElem (NonemptyCompacts E) (minkowskiAddCommMonoid E)
       (minkowskiDistribMulAction E).toSMul K ↔ Convex ℝ (K : Set E) := by
   let _ := minkowskiAddCommMonoid E; let _ := minkowskiDistribMulAction E
+  rw [isConvexElem_iff]
   refine ⟨fun hK x hx y hy a b ha hb hab ↦ ?_, fun hK α β hα hβ ↦ NonemptyCompacts.ext ?_⟩
   · have heq := congrArg (fun A : NonemptyCompacts E ↦ (A : Set E)) (hK ha hb)
     simp only [minkowski_smul_eq, minkowski_add_eq, coe_minkowskiSMul, coe_minkowskiAdd] at heq
@@ -369,7 +372,9 @@ omit [NormedSpace ℝ E] in
 theorem isInvertibleElem_singleton_nonemptyCompacts (x : E) :
     @IsInvertibleElem (NonemptyCompacts E) (minkowskiAddCommMonoid E)
       ({x} : NonemptyCompacts E) :=
-  ⟨{-x}, NonemptyCompacts.ext (by simp [minkowski_add_eq, minkowski_zero_eq])⟩
+  let _ := minkowskiAddCommMonoid E
+  isInvertibleElem_iff.mpr
+    ⟨{-x}, NonemptyCompacts.ext (by simp [minkowski_add_eq, minkowski_zero_eq])⟩
 
 /-- In finite dimensions, convex hull defines a `ConvexifyingOperator` on `NonemptyCompacts E`. -/
 def convexHullConvexifyingOperator [FiniteDimensional ℝ E] :
@@ -377,7 +382,7 @@ def convexHullConvexifyingOperator [FiniteDimensional ℝ E] :
       (minkowskiDistribMulAction E) :=
   let _ := minkowskiAddCommMonoid E; let _ := minkowskiDistribMulAction E
   { toFun := fun A ↦ A.convexHullBody.toNonemptyCompacts
-    nonexpansive' := fun A B ↦ by
+    nonexpansive' := isNonexpansiveMap_iff.mpr fun A B ↦ by
       rw [ConvexBody.dist_toNonemptyCompacts]; exact A.dist_convexHullBody_le B
     isConvexElem_map' := fun A ↦
       (isConvexElem_nonemptyCompacts_iff_convex _).mpr A.convexHullBody.convex
@@ -527,7 +532,7 @@ theorem convexBody_isIsotropicLSpace [CompleteSpace E] [SeparableSpace E] :
 
 /-- Every convex body is a convex element of `ConvexBody E`. -/
 theorem isConvexElem_convexBody (K : ConvexBody E) : IsConvexElem K :=
-  fun _ _ hα hβ ↦ ConvexBody.ext (Convex.add_smul K.convex hα hβ)
+  isConvexElem_iff.mpr fun _ _ hα hβ ↦ ConvexBody.ext (Convex.add_smul K.convex hα hβ)
 
 /-- Every singleton convex body `{x}` is convex. -/
 theorem isConvexElem_convexBody_singleton (x : E) :
@@ -536,12 +541,12 @@ theorem isConvexElem_convexBody_singleton (x : E) :
 /-- Every singleton convex body `{x}` is invertible. -/
 theorem isInvertibleElem_convexBody_singleton (x : E) :
     IsInvertibleElem (ConvexBody.singleton x) :=
-  ⟨ConvexBody.singleton (-x), ConvexBody.ext (by
+  isInvertibleElem_iff.mpr ⟨ConvexBody.singleton (-x), ConvexBody.ext (by
     rw [ConvexBody.coe_add, ConvexBody.coe_singleton, ConvexBody.coe_singleton,
       ConvexBody.coe_zero, Set.singleton_add_singleton, add_neg_cancel]; rfl)⟩
 end ConvexBodyLSpace
 
-/-! ### 4. Erratum 4: Continuity of Scaling Is Independent of Definition 3 -/
+/-! ### 4. Continuity of Scalar Multiplication Is Independent of Definition 3 -/
 
 /-- Complex numbers equipped with a twisted non-continuous real scalar action. -/
 structure TwistedComplex where
@@ -756,11 +761,13 @@ theorem isLambdaPhiOperator_monotoneNormOp {T X Y : Type*} [MeasurableSpace T]
     (hN : ∀ ⦃u v : BoundedMeasurableFun T ℝ⦄, (∀ t, 0 ≤ u t) → (∀ t, u t ≤ v t) → N u ≤ N v) :
     IsLambdaPhiOperator (monotoneNormMap y) (fun u ↦ N u) (monotoneNormOp (X := X) N y) := by
   have hlam : IsHomogeneousLipschitz (monotoneNormMap (X := X) y) :=
-    ⟨fun α hα x ↦ by
+    isHomogeneousLipschitz_iff.mpr ⟨isPosHomogeneous_iff.mpr fun α hα x ↦ by
       simp only [monotoneNormMap_apply, dist_smul_zero_of_isLSpace, abs_of_nonneg hα, mul_smul],
-     fun x₁ x₂ ↦ (dist_smul_of_isConvexElem_le hyc dist_nonneg dist_nonneg).trans <|
-      (mul_le_of_le_one_right (abs_nonneg _) hy1).trans (abs_dist_sub_le x₁ x₂ 0)⟩
-  refine ⟨hlam, fun u v hu huv ↦ hN hu huv, fun f g ↦ ?_, fun u hu x ↦ ?_⟩
+     isNonexpansiveMap_iff.mpr fun x₁ x₂ ↦
+      (dist_smul_of_isConvexElem_le hyc dist_nonneg dist_nonneg).trans <|
+        (mul_le_of_le_one_right (abs_nonneg _) hy1).trans (abs_dist_sub_le x₁ x₂ 0)⟩
+  refine ⟨hlam, isMonotoneFunctional_iff.mpr fun u v hu huv ↦ hN hu huv, fun f g ↦ ?_,
+      fun u hu x ↦ ?_⟩
   · have hdist_comp : BoundedMeasurableFun.distFun
           (f.compNonexpansive (monotoneNormMap y) hlam.isNonexpansiveMap)
           (g.compNonexpansive (monotoneNormMap y) hlam.isNonexpansiveMap) =
@@ -776,7 +783,9 @@ theorem isLambdaPhiOperator_monotoneNormOp {T X Y : Type*} [MeasurableSpace T]
             (BoundedMeasurableFun.distFun f 0) (BoundedMeasurableFun.distFun g 0)) *
             dist y 0 := by
           gcongr
-          exact seminorm_abs_sub_le_of_mono N hN (fun _ ↦ dist_nonneg) (fun _ ↦ dist_nonneg)
+          exact seminorm_abs_sub_le_of_mono N hN
+            (fun _ ↦ by rw [BoundedMeasurableFun.distFun_apply]; exact dist_nonneg)
+            (fun _ ↦ by rw [BoundedMeasurableFun.distFun_apply]; exact dist_nonneg)
       _ = N (BoundedMeasurableFun.distFun
             (f.compNonexpansive (monotoneNormMap y) hlam.isNonexpansiveMap)
             (g.compNonexpansive (monotoneNormMap y) hlam.isNonexpansiveMap)) := by
@@ -804,7 +813,7 @@ theorem not_additive_monotoneNormOp {T X Y : Type*} [MeasurableSpace T]
   let g : BoundedMeasurableFun T X := v.smulConst x
   have hfg_le : N (BoundedMeasurableFun.distFun (f + g) 0) ≤ dist x 0 * N (u + v) := by
     have hle : N (BoundedMeasurableFun.distFun (f + g) 0) ≤ N (dist x 0 • (u + v)) :=
-      hN (fun _ ↦ dist_nonneg) fun t ↦ by
+      hN (fun _ ↦ by rw [BoundedMeasurableFun.distFun_apply]; exact dist_nonneg) fun t ↦ by
         simpa [f, g, dist_smul_zero_of_isLSpace, abs_of_nonneg (hu t), abs_of_nonneg (hv t),
           mul_comm, mul_add] using dist_add_add_le (u t • x) 0 (v t • x) 0
     rwa [map_smul_eq_mul, Real.norm_of_nonneg dist_nonneg] at hle
@@ -814,7 +823,7 @@ theorem not_additive_monotoneNormOp {T X Y : Type*} [MeasurableSpace T]
       ext t; simp [dist_smul_zero_of_isLSpace, abs_of_nonneg (hw t), mul_comm]
     rw [monotoneNormOp_apply, hw_dist, map_smul_eq_mul, Real.norm_of_nonneg dist_nonneg]
   have heq := hadd f g
-  rw [hmap u hu, hmap v hv, ← hyc (mul_nonneg dist_nonneg (apply_nonneg N u))
+  rw [hmap u hu, hmap v hv, ← isConvexElem_iff.mp hyc (mul_nonneg dist_nonneg (apply_nonneg N u))
     (mul_nonneg dist_nonneg (apply_nonneg N v)), ← mul_add, monotoneNormOp_apply] at heq
   have hdist : dist (N (BoundedMeasurableFun.distFun (f + g) 0) • y)
       ((dist x 0 * (N u + N v)) • y) = 0 := by rw [heq, dist_self]
@@ -855,7 +864,9 @@ theorem supSeminorm_mono {T : Type*} [MeasurableSpace T]
   rw [supSeminorm_apply, supSeminorm_apply, BoundedMeasurableFun.dist_le_iff dist_nonneg]; intro t
   have hvt : dist (u t) 0 ≤ dist (v t) 0 := by
     simpa [Real.dist_eq, abs_of_nonneg (hu t), abs_of_nonneg ((hu t).trans (huv t))] using huv t
-  exact hvt.trans (by simpa using BoundedMeasurableFun.dist_apply_le_dist v 0 t)
+  rw [BoundedMeasurableFun.zero_apply]
+  exact hvt.trans (by simpa only [BoundedMeasurableFun.zero_apply] using
+    BoundedMeasurableFun.dist_apply_le_dist v 0 t)
 
 /-- Concrete `(monotoneNormMap 1, supSeminorm T)`-operator on real-valued functions. -/
 theorem isLambdaPhiOperator_supSeminorm_real (T : Type*) [MeasurableSpace T] :

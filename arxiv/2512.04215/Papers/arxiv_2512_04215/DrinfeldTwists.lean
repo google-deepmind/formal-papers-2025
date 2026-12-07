@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marzia Mazzotta, Paola Stefanelli,
    Magdalena Wiertel, "Quasi racks, quasi bijective and quasi non-degenerate set-theoretic
-   solutions of the Yang-Baxter equation", arXiv:2512.04215 (v1),
+   solutions of the Yang-Baxter equation", arXiv:2512.04215 (v2),
    https://arxiv.org/abs/2512.04215, DOI: https://doi.org/10.1142/s0219498827501982. Original
    paper copyright (c) 2026 Marzia Mazzotta, Paola Stefanelli, Magdalena Wiertel, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -16,9 +16,9 @@ public import Papers.arxiv_2512_04215.Defs
 /-!
 # Preliminaries on Shelves, Racks, Quandles, Drinfel'd Twists, and Left Non-Degenerate Solutions
 
-This module formalizes Section 1.2 (`\label{sec:preliminaries}`, *Basics on shelves*) of Mazzotta,
+This module formalizes Section 1.2 (*Basics on shelves*, lines 454–538) of Mazzotta,
 Stefanelli, and Wiertel, *Quasi racks, quasi bijective and quasi non-degenerate set-theoretic
-solutions of the Yang--Baxter equation* (`arXiv:2512.04215v1`).
+solutions of the Yang--Baxter equation* (`arXiv:2512.04215v2`).
 
 ## Main declarations
 
@@ -54,18 +54,18 @@ solutions of the Yang--Baxter equation* (`arXiv:2512.04215v1`).
 
 ## Source correspondence
 
-- `arXiv:2512.04215v1`, Section 1.2 (`Basics on shelves`, lines 454–538):
+- `arXiv:2512.04215v2`, Section 1.2 (`Basics on shelves`, lines 454–538):
   - Line 475: `leftMulHom`, `exists_shelf_iff_forall_leftMul_map`.
   - Definition 1.6 (line 478): `rackOfBijectiveLeftMul`, `exists_rack_iff_bijective_leftMul`,
     `quandleOfBijectiveLeftMul`, `exists_quandle_iff_bijective_leftMul_and_fix`.
-  - Proposition 1.7 (`\label{YBE_and_shelf}`, lines 489–504): `shelfDerivedSol`,
+  - Proposition 1.7 (lines 489–504): `shelfDerivedSol`,
     `isYBESolution_shelfDerivedSol`, `isLeftNondegenerate_shelfDerivedSol`,
     `derivedShelfOp_self_distrib_of_isLeftNondegenerate`, `LndDerivedShelf`,
     `shelfOfLeftNondegenerate`, `leftDerivedSol`,
     `isYBESolution_and_isLeftNondegenerate_leftDerivedSol`.
-  - Theorem 1.8 (`\label{th-lns}`, lines 514–528): `twistMap`, `IsTwist`,
+  - Theorem 1.8 (lines 514–528): `twistMap`, `IsTwist`,
     `isYBESolution_twistMap_iff`, `leftPerm`, `isTwist_leftPerm`, `eq_twistMap_leftPerm`.
-  - Proposition 1.9 (`\label{bijective=rack}`, lines 532–536):
+  - Proposition 1.9 (lines 532–536):
     `bijective_iff_bijective_derivedShelfOp`, `bijective_iff_exists_rack_derivedShelf`,
     `isRightNondegenerate_and_bijective_iff_of_finite`,
     `isRightNondegenerate_and_bijective_iff_exists_rack_of_finite`.
@@ -89,7 +89,7 @@ section LeftMulAndRack
 variable {X : Type*}
 
 /-- Bundled left-multiplication shelf endomorphism $L_x : X \to_{\triangleright} X$,
-$y \mapsto x \triangleright y$, of a shelf $X$ (`arXiv:2512.04215v1`, line 475). -/
+$y \mapsto x \triangleright y$, of a shelf $X$ (`arXiv:2512.04215v2`, line 475). -/
 def leftMulHom [Shelf X] (x : X) : X →◃ X :=
   { toFun := Shelf.leftMul x, map_act' := Shelf.self_distrib }
 
@@ -100,14 +100,14 @@ lemma leftMulHom_def [Shelf X] (x : X) :
 @[simp] theorem coe_leftMulHom [Shelf X] (x : X) : ⇑(leftMulHom x) = Shelf.leftMul x := by rfl
 
 /-- A binary operation `op : X → X → X` defines a `Shelf` structure on $X$ iff every left
-translation `op x` preserves `op` (`arXiv:2512.04215v1`, line 475). -/
+translation `op x` preserves `op` (`arXiv:2512.04215v2`, line 475). -/
 theorem exists_shelf_iff_forall_leftMul_map (op : X → X → X) :
     (∃ s : Shelf X, s.act = op) ↔ ∀ x y z : X, op x (op y z) = op (op x y) (op x z) :=
   ⟨fun ⟨s, hs⟩ x y z ↦ hs ▸ @Shelf.self_distrib X s x y z,
     fun h ↦ ⟨{ act := op, self_distrib := fun {x y z} ↦ h x y z }, rfl⟩⟩
 
 /-- Upgrade a `Shelf X` whose left translations `Shelf.leftMul x` are all bijective to a `Rack X`
-with the same underlying `Shelf` (`arXiv:2512.04215v1`, Definition 1.6, line 478). -/
+with the same underlying `Shelf` (`arXiv:2512.04215v2`, Definition 1.6, line 478). -/
 @[instance_reducible] noncomputable def rackOfBijectiveLeftMul [Shelf X]
     (hbij : ∀ x : X, Function.Bijective (Shelf.leftMul x)) : Rack X where
   toShelf := ‹Shelf X›
@@ -120,7 +120,7 @@ with the same underlying `Shelf` (`arXiv:2512.04215v1`, Definition 1.6, line 478
     (rackOfBijectiveLeftMul hbij).toShelf = ‹Shelf X› := by rfl
 
 /-- A shelf $X$ extends to a `Rack` structure with the same `toShelf` iff every left translation
-`Shelf.leftMul x` is bijective (`arXiv:2512.04215v1`, Definition 1.6, line 478). -/
+`Shelf.leftMul x` is bijective (`arXiv:2512.04215v2`, Definition 1.6, line 478). -/
 theorem exists_rack_iff_bijective_leftMul [Shelf X] :
     (∃ r : Rack X, r.toShelf = ‹Shelf X›) ↔ ∀ x : X, Function.Bijective (Shelf.leftMul x) := by
   refine ⟨fun ⟨r, hr⟩ x ↦ ?_, fun hbij ↦ ⟨rackOfBijectiveLeftMul hbij, rfl⟩⟩
@@ -128,14 +128,14 @@ theorem exists_rack_iff_bijective_leftMul [Shelf X] :
   rw [hact]; exact ⟨(r.left_inv x).injective, (r.right_inv x).surjective⟩
 
 /-- Upgrade a `Shelf X` with bijective left translations and $x \triangleright x = x$ to a
-`Quandle X` with the same underlying `Shelf` (`arXiv:2512.04215v1`, Definition 1.6, line 478). -/
+`Quandle X` with the same underlying `Shelf` (`arXiv:2512.04215v2`, Definition 1.6, line 478). -/
 @[instance_reducible] noncomputable def quandleOfBijectiveLeftMul [Shelf X]
     (hbij : ∀ x : X, Function.Bijective (Shelf.leftMul x))
     (hfix : ∀ x : X, Shelf.leftMul x x = x) : Quandle X :=
   { rackOfBijectiveLeftMul hbij with fix := fun {x} ↦ hfix x }
 
 /-- A shelf $X$ extends to a `Quandle` structure with the same `toShelf` iff every left translation
-`Shelf.leftMul x` is bijective and fixes $x$ (`arXiv:2512.04215v1`, Definition 1.6, line 478). -/
+`Shelf.leftMul x` is bijective and fixes $x$ (`arXiv:2512.04215v2`, Definition 1.6, line 478). -/
 theorem exists_quandle_iff_bijective_leftMul_and_fix [Shelf X] :
     (∃ q : Quandle X, q.toShelf = ‹Shelf X›) ↔
       (∀ x : X, Function.Bijective (Shelf.leftMul x)) ∧ (∀ x : X, Shelf.leftMul x x = x) := by
@@ -150,7 +150,7 @@ variable {X : Type*} [Shelf X]
 
 variable (X) in
 /-- The set-theoretic solution $r_\triangleright(x, y) = (y, y \triangleright x)$ associated to a
-left shelf $(X, \triangleright)$ (`\label{YBE_and_shelf}`, line 492). -/
+left shelf $(X, \triangleright)$ (Proposition 1.7, line 492). -/
 def shelfDerivedSol (p : X × X) : X × X := (p.2, p.2 ◃ p.1)
 
 variable (X) in
@@ -272,7 +272,7 @@ private lemma relInv_derivedShelfOp_of_lnd
   rw [(e x).apply_symm_apply, lndPerm_apply, ybeLeft_derivedShelfOp_of_lnd hsol hlnd, ha, hb]
 
 /-- For any left non-degenerate Yang--Baxter solution $r$, `derivedShelfOp r` is left
-self-distributive (`\label{YBE_and_shelf}`, line 501):
+self-distributive (Proposition 1.7, line 501):
 $x \triangleright_r (y \triangleright_r z) =
 (x \triangleright_r y) \triangleright_r (x \triangleright_r z)$. -/
 theorem derivedShelfOp_self_distrib_of_isLeftNondegenerate
@@ -338,7 +338,7 @@ theorem derivedShelfOp_self_distrib_of_isLeftNondegenerate
   rw [h_lhs, h_rhs, h_uz_uy, h_vz_yx, h_hy3]
 
 /-- Type wrapper equipping $X$ with the derived shelf structure of a left non-degenerate YBE
-solution $(X, r)$ (`\label{YBE_and_shelf}`, line 501). -/
+solution $(X, r)$ (Proposition 1.7, line 501). -/
 @[ext] structure LndDerivedShelf {X : Type*} (r : X × X → X × X) where
   /-- Wraps an element of `X` into `LndDerivedShelf r`. -/
   ofVal ::
@@ -368,7 +368,7 @@ instance instFinite [Finite X] : Finite (LndDerivedShelf r) :=
 end LndDerivedShelf
 
 /-- Bundled `Shelf` structure on `LndDerivedShelf r` for any left non-degenerate Yang--Baxter
-solution $r$ (`\label{YBE_and_shelf}`, line 501). -/
+solution $r$ (Proposition 1.7, line 501). -/
 @[instance_reducible] noncomputable def shelfOfLeftNondegenerate
     (hsol : IsYBESolution r) (hlnd : IsLeftNondegenerate r) : Shelf (LndDerivedShelf r) where
   act x y := LndDerivedShelf.ofVal (derivedShelfOp r x.val y.val)
@@ -382,7 +382,7 @@ solution $r$ (`\label{YBE_and_shelf}`, line 501). -/
       LndDerivedShelf.ofVal (derivedShelfOp r x.val y.val) := by rfl
 
 /-- The (left) derived map $r_{\triangleright_r}(x, y) = (y, y \triangleright_r x)$ associated to a
-map $r : X \times X \to X \times X$ (`arXiv:2512.04215v1`, line 504). -/
+map $r : X \times X \to X \times X$ (`arXiv:2512.04215v2`, line 504). -/
 noncomputable def leftDerivedSol (r : X × X → X × X) (p : X × X) : X × X :=
   (p.2, derivedShelfOp r p.2 p.1)
 
@@ -393,7 +393,7 @@ lemma leftDerivedSol_def (r : X × X → X × X) (p : X × X) :
     leftDerivedSol r (x, y) = (y, derivedShelfOp r y x) := by rfl
 
 /-- For any left non-degenerate Yang--Baxter solution $r$, its left derived map `leftDerivedSol r`
-is a left non-degenerate Yang--Baxter solution (`\label{YBE_and_shelf}`, line 504). -/
+is a left non-degenerate Yang--Baxter solution (Proposition 1.7, line 504). -/
 theorem isYBESolution_and_isLeftNondegenerate_leftDerivedSol
     (hsol : IsYBESolution r) (hlnd : IsLeftNondegenerate r) :
     IsYBESolution (leftDerivedSol r) ∧ IsLeftNondegenerate (leftDerivedSol r) :=
@@ -412,7 +412,7 @@ variable {X : Type*} [Shelf X]
 /-- The map $r_\varphi(x, y) =
 (\varphi_x(y), \varphi_{\varphi_x(y)}^{-1}(\varphi_x(y) \triangleright x))$ on $X \times X$
 associated with a shelf $(X, \triangleright)$ and a family of permutations
-$\varphi : X \to \mathrm{Perm}(X)$ (`\label{th-lns}`, line 518). -/
+$\varphi : X \to \mathrm{Perm}(X)$ (Theorem 1.8, line 518). -/
 def twistMap (φ : X → Equiv.Perm X) (p : X × X) : X × X :=
   (φ p.1 p.2, (φ (φ p.1 p.2)).symm (φ p.1 p.2 ◃ p.1))
 
@@ -446,7 +446,7 @@ theorem derivedShelfOp_twistMap (φ : X → Equiv.Perm X) (x y : X) :
 /-- A family of permutations $\varphi : X \to \mathrm{Perm}(X)$ on a shelf $(X, \triangleright)$ is
 a *Drinfel'd twist* if every $\varphi_x$ is a shelf automorphism and
 $\varphi_x \varphi_y = \varphi_{\varphi_x(y)} \varphi_{\varphi_{\varphi_x(y)}^{-1}(\varphi_x(y)
-\triangleright x)}$ for all $x, y \in X$ (`\label{th-lns}`, line 522). -/
+\triangleright x)}$ for all $x, y \in X$ (Theorem 1.8, line 522). -/
 def IsTwist (φ : X → Equiv.Perm X) : Prop :=
   (∀ x y z : X, φ x (y ◃ z) = φ x y ◃ φ x z) ∧
     (∀ x y : X, φ x * φ y = φ (φ x y) * φ ((φ (φ x y)).symm (φ x y ◃ x)))
@@ -531,7 +531,7 @@ section TwistRealization
 variable {X : Type*} {r : X × X → X × X}
 
 /-- Permutation $\varphi_x \in \mathrm{Perm}(\mathrm{LndDerivedShelf}\ r)$ induced by $\lambda_x$
-of a left non-degenerate map $r$ (`\label{th-lns}`, line 527). -/
+of a left non-degenerate map $r$ (Theorem 1.8, line 527). -/
 noncomputable def leftPerm (hlnd : IsLeftNondegenerate r) (x : LndDerivedShelf r) :
     Equiv.Perm (LndDerivedShelf r) :=
   (LndDerivedShelf.equiv r).trans
@@ -553,7 +553,7 @@ lemma leftPerm_def (hlnd : IsLeftNondegenerate r) (x : LndDerivedShelf r) :
 
 /-- Every left non-degenerate Yang--Baxter solution $(X, r)$ is recovered from its derived shelf
 `shelfOfLeftNondegenerate hsol hlnd` via `twistMap` applied to `leftPerm hlnd`
-(`\label{th-lns}`, line 527). -/
+(Theorem 1.8, line 527). -/
 theorem eq_twistMap_leftPerm (hsol : IsYBESolution r) (hlnd : IsLeftNondegenerate r) (x y : X) :
     r (x, y) =
       ((@twistMap _ (shelfOfLeftNondegenerate hsol hlnd)
@@ -571,7 +571,7 @@ theorem eq_twistMap_leftPerm (hsol : IsYBESolution r) (hlnd : IsLeftNondegenerat
   exact ybeRight_eq_relInv_derivedShelfOp_of_lnd hlnd x y
 
 /-- For any left non-degenerate Yang--Baxter solution $(X, r)$, the family `leftPerm hlnd` is a
-Drinfel'd twist on `shelfOfLeftNondegenerate hsol hlnd` (`\label{th-lns}`, line 527). -/
+Drinfel'd twist on `shelfOfLeftNondegenerate hsol hlnd` (Theorem 1.8, line 527). -/
 theorem isTwist_leftPerm (hsol : IsYBESolution r) (hlnd : IsLeftNondegenerate r) :
     @IsTwist _ (shelfOfLeftNondegenerate hsol hlnd) (leftPerm hlnd) := by
   let s := shelfOfLeftNondegenerate hsol hlnd
@@ -598,7 +598,7 @@ section BijectiveIffRack
 variable {X : Type*} {r : X × X → X × X}
 
 /-- A left non-degenerate map $(X, r)$ is bijective iff every left translation of
-`derivedShelfOp r` is bijective (`\label{bijective=rack}`, line 532). -/
+`derivedShelfOp r` is bijective (Proposition 1.9, line 532). -/
 theorem bijective_iff_bijective_derivedShelfOp
     (hlnd : IsLeftNondegenerate r) :
     Function.Bijective r ↔ ∀ x : X, Function.Bijective (derivedShelfOp r x) := by
@@ -642,7 +642,7 @@ theorem bijective_iff_exists_rack_derivedShelf
 
 /-- On a finite set $X$, a left non-degenerate Yang--Baxter solution $(X, r)$ is both right
 non-degenerate and bijective iff every left translation of `derivedShelfOp r` is bijective
-(`arXiv:2512.04215v1`, line 536). -/
+(`arXiv:2512.04215v2`, line 536). -/
 theorem isRightNondegenerate_and_bijective_iff_of_finite [Finite X]
     (hsol : IsYBESolution r) (hlnd : IsLeftNondegenerate r) :
     (IsRightNondegenerate r ∧ Function.Bijective r) ↔
@@ -697,7 +697,7 @@ theorem isRightNondegenerate_and_bijective_iff_of_finite [Finite X]
 
 /-- Bundled rack form on finite sets: for `[Finite X]`, a left non-degenerate Yang--Baxter
 solution $(X, r)$ is right non-degenerate and bijective iff its derived shelf
-`shelfOfLeftNondegenerate hsol hlnd` extends to a `Rack` (`arXiv:2512.04215v1`, line 536). -/
+`shelfOfLeftNondegenerate hsol hlnd` extends to a `Rack` (`arXiv:2512.04215v2`, line 536). -/
 theorem isRightNondegenerate_and_bijective_iff_exists_rack_of_finite [Finite X]
     (hsol : IsYBESolution r) (hlnd : IsLeftNondegenerate r) :
     (IsRightNondegenerate r ∧ Function.Bijective r) ↔

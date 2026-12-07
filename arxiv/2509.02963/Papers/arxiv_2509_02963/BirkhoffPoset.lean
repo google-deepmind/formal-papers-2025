@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 
 Formalization of Remark 1.16 (`260213.tex`, ll. 409–413) and Section 5.1 (`260213.tex`,
 ll. 907–938) of Vladislav Pokidkin, *Combinatorics behind discriminants of polynomial systems*
-(`arXiv:2509.02963v1`, `260213.tex` revision dated 2026-02-14).
+(`arXiv:2509.02963v2`, `260213.tex` revision dated 2026-02-14).
 
 ## Main declarations
 

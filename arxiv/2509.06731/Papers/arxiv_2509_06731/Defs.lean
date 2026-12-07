@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sutanoya Chakraborty and Arijit Ghosh,
    "No Infinite (p,q)-Theorem for Piercing Compact Convex Sets in R^3 with Lines",
-   arXiv:2509.06731 (v1), https://arxiv.org/abs/2509.06731v1. Original paper copyright (c) 2025
+   arXiv:2509.06731 (v2), https://arxiv.org/abs/2509.06731v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ Core definitions, characterizations, and foundational API for piercing families 
 Euclidean $d$-space $\mathbb{R}^d$ (`EuclideanSpace ℝ (Fin d)`) by $k$-dimensional affine subspaces
 (`AffineSubspace ℝ (EuclideanSpace ℝ (Fin d))`), adapted from Sections 1–2 of Sutanoya Chakraborty
 and Arijit Ghosh, *No Infinite $(p,q)$-Theorem for Piercing Compact Convex Sets in $\mathbb{R}^3$
-with Lines* (`arXiv:2509.06731v1`).
+with Lines* (`arXiv:2509.06731v2`).
 
 ## Main declarations
 
@@ -71,7 +71,7 @@ with Lines* (`arXiv:2509.06731v1`).
 
 ## Formalization Notes
 
-* In `intro.tex` (line 47, `arXiv:2509.06731v1`), the background
+* In `intro.tex` (line 47, `arXiv:2509.06731v2`), the background
   definition of near-balls prints a typographical inequality reversal $0 < r_B \ge R_B$ in place of
   $0 < r_B \le R_B$ (as printed in the parallel $\rho$-fat set definition on line 66).
   `Papers.arxiv_2509_06731.IsNearBall` uses the intended inequality $r \le R$; the closed-ball

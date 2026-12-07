@@ -33,10 +33,10 @@ logistic regression potential `logisticPotential` (`d + 1 = 3`), all under stand
 ## Formalization notes
 
 * `thm:W2_convergence` (line 142) omits the small-step constraint `h <= h₀` (`quicsortMaxStep`),
-  omits `c > 0` in the existential quantifier (though used in the bound), and relies on
-  `X₀ ∈ L_2(μ₀)` and `V₀ ~ N(0, u I_d)` independent of `(X₀, W)` to define the synchronous
-  coupling with stationarity. See `ErrataGlobalDivergence.lean` and
-  `README.md#formalization-notes`.
+  the Theorem 7 / Theorem 39 friction hypothesis `γ ≥ 2 √(u M₁)`, and `c > 0` in the existential
+  quantifier (though used in the bound), and relies on `X₀ ∈ L_2(μ₀)` and `V₀ ~ N(0, u I_d)`
+  independent of `(X₀, W)` to define the synchronous coupling with stationarity. See
+  `ErrataGlobalDivergence.lean` and `README.md#formalization-notes`.
 -/
 
 public section

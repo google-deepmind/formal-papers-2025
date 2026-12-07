@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christopher D. Sinclair, Jonathan M. Wells,
    "Hyperpfaffian Correlations for Beta-Ensembles: Beta an Even Square Integer",
-   arXiv:2509.05487 (v1), https://arxiv.org/abs/2509.05487. Original paper copyright (c) 2026
+   arXiv:2509.05487 (v2), https://arxiv.org/abs/2509.05487. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,11 +20,11 @@ import PaperLib.Analysis.SpecialFunctions.LogCosine
 import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
-# Source Discrepancy Counterexamples for `arXiv:2509.05487v1`
+# Source Discrepancy Counterexamples for `arXiv:2509.05487v2`
 
 Formalizes compiling genuine-carrier counterexamples (under all standing paper assumptions)
 documenting all 7 mathematical errata in Christopher D. Sinclair and Jonathan M. Wells,
-*Hyperpfaffian Correlations for Beta-Ensembles: Beta an Even Square Integer* (`arXiv:2509.05487v1`).
+*Hyperpfaffian Correlations for Beta-Ensembles: Beta an Even Square Integer* (`arXiv:2509.05487v2`).
 
 ## Main declarations
 

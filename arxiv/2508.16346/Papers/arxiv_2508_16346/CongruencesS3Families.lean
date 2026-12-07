@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. C. Ajeyakashi, H. S. Sumanth Bharadwaj,
    S. Chandankumar, "Extending Recent Congruence Results on $t$-Schur overpartitions",
-   arXiv:2508.16346, https://arxiv.org/abs/2508.16346. Original paper copyright (c) 2025 the
+   arXiv:2508.16346 (v1), https://arxiv.org/abs/2508.16346. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,42 +24,41 @@ import Mathlib.Tactic
 Formalization of all eight infinite prime-family congruence theorems for $\overline{S_3}(n)$
 (modulo $12$, $24$, and $32$) and $\overline{S_3^r}(n)$ (modulo $8$, $16$, and $32$), together
 with their intermediate modular $q$-series reductions and the counterexample and sharp repair for
-Theorem `reff` (`\eqref{d41}`), from Section 4 (lines 960–1264) of K. C. Ajeyakashi, H. S. Sumanth
+Theorem 4.4 (Eq. (4.79)), from Section 4 (lines 960–1264) of K. C. Ajeyakashi, H. S. Sumanth
 Bharadwaj, and S. Chandankumar, *Extending Recent Congruence Results on $t$-Schur Overpartitions*
-(`arXiv:2508.16346`), under standard Lean axioms.
+(`arXiv:2508.16346v1`), under standard Lean axioms.
 
 ## Main declarations
 
-- Repaired Theorem `reff` (`\eqref{d41}`) and counterexamples:
+- Repaired Theorem 4.4 (Eq. (4.79)) and counterexamples:
   `Papers.arxiv_2508_16346.dissect_twelve_eleven_schurOverpartitionSeries_three_zmod32`
-  (repaired `\eqref{s55}`), `Papers.arxiv_2508_16346.s55_literal_false`,
+  (repaired Eq. (4.80)), `Papers.arxiv_2508_16346.s55_literal_false`,
   `Papers.arxiv_2508_16346.dissect_twentyFour_eleven_schurOverpartitionSeries_three_zmod32`
-  (repaired `\eqref{d42}`), `Papers.arxiv_2508_16346.d42_literal_false`,
+  (repaired Eq. (4.81)), `Papers.arxiv_2508_16346.d42_literal_false`,
   `Papers.arxiv_2508_16346.schurOverpartitionTupleCount_three_twentyFour_eleven_p_family_mod32`,
   `Papers.arxiv_2508_16346.d41_literal_false`.
-- Theorems `\eqref{d141p1}` and `\eqref{d141p}`:
+- Theorem 4.5 (Eqs. (4.92), (4.93), series Eqs. (4.94)–(4.96)):
   `Papers.arxiv_2508_16346.dissect_twelve_seven_schurOverpartitionSeries_three_zmod32`
-  (`\eqref{s1551}`),
+  (Eq. (4.94)),
   `Papers.arxiv_2508_16346.dissect_twentyFour_seven_schurOverpartitionSeries_three_zmod32`
-  (`\eqref{s155a}`),
+  (Eq. (4.95)),
   `Papers.arxiv_2508_16346.dissect_twentyFour_nineteen_schurOverpartitionSeries_three_zmod32`
-  (`\eqref{s155}`),
+  (Eq. (4.96)),
   `Papers.arxiv_2508_16346.schurOverpartitionCount_three_twentyFour_seven_p_family_mod32`,
   `Papers.arxiv_2508_16346.schurOverpartitionTupleCount_three_twentyFour_nineteen_p_family_mod32`.
-- Theorem `\eqref{c4121}`:
+- Theorem 4.6 (Eq. (4.97)):
   `Papers.arxiv_2508_16346.schurOverpartitionCount_three_fortyEight_ten_p_family_mod24`.
-- Theorem at lines 1058–1071 (`\eqref{s39n30x16}`):
+- Theorem 4.7 (Eq. (4.98), series Eq. (4.99)):
   `Papers.arxiv_2508_16346.dissect_fortyEight_twentyTwo_schurOverpartitionSeries_three_zmod16`,
-`Papers.arxiv_2508_16346.schurOverpartitionTupleCount_three_fortyEight_twentyTwo_p_family_mod16`
-  (unlabeled theorem).
-- Theorem `\eqref{c412}`:
+  `Papers.arxiv_2508_16346.schurOverpartitionTupleCount_three_fortyEight_twentyTwo_p_family_mod16`.
+- Theorem 4.8 (Eq. (4.100)):
   `Papers.arxiv_2508_16346.schurOverpartitionCount_three_thirtySix_six_p_family_mod12`.
-- Theorem `\eqref{c4121a}` (`\eqref{s39n30x1}`):
+- Theorem 4.9 (Eq. (4.101), series Eq. (4.102)):
   `Papers.arxiv_2508_16346.dissect_fortyEight_six_schurOverpartitionSeries_three_zmod12`,
   `Papers.arxiv_2508_16346.schurOverpartitionCount_three_fortyEight_six_p_family_mod12`.
-- Theorem `\eqref{a41}`:
+- Theorem 4.10 (Eq. (4.103)):
   `Papers.arxiv_2508_16346.schurOverpartitionTupleCount_three_six_one_p_family_mod8`.
-- Theorem at lines 1254–1263 (`\eqref{s37n2}`):
+- Theorem 4.11 (Eq. (4.104)):
   `Papers.arxiv_2508_16346.schurOverpartitionTupleCount_three_twentyFour_six_p_family_mod8`.
 
 ## Source correspondence
@@ -68,11 +67,11 @@ Bharadwaj, and S. Chandankumar, *Extending Recent Congruence Results on $t$-Schu
 
 ## Formalization Notes
 
-- In the proof of Theorem `reff` (`\eqref{d41}`, lines 960–1021), `\eqref{s55}` (line 970) drops
-  a factor of $f_8$ when reducing `\eqref{eq3}` modulo $32$ (`s55_literal_false` witnesses the
-  mismatch at $n = 8$, difference $16$), causing `\eqref{d42}` (line 974) to display
+- In the proof of Theorem 4.4 (Eq. (4.79), lines 960–1021), Eq. (4.80) (line 970) drops
+  a factor of $f_8$ when reducing Eq. (1.5) modulo $32$ (`s55_literal_false` witnesses the
+  mismatch at $n = 8$, difference $16$), causing Eq. (4.81) (line 974) to display
   $16 \psi(q) f_4$ instead of $16 \psi(q) f_8$ (`d42_literal_false` at $n = 4$) and the theorem
-  statement `\eqref{d41}` to assert vanishing on $24 p^{2\alpha+2} n + (24i + 7p) p^{2\alpha+1} + 4$
+  statement Eq. (4.79) to assert vanishing on $24 p^{2\alpha+2} n + (24i + 7p) p^{2\alpha+1} + 4$
   with $p \equiv 5 \pmod{6}$ rather than $24 p^{2\alpha+2} n + (24i + 11p) p^{2\alpha+1}$ with
   $\left(\frac{-6}{p}\right) = -1$. `d41_literal_false` refutes the printed formula at
   $p = 5, m = 0, \alpha = 0, n = 0, i = 2$ (argument $419$, where
@@ -269,12 +268,12 @@ private lemma idx_mul_add_div {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (A D q r 
   zify at hDq
   linear_combination (r : ℤ) * (c : ℤ) * hDq - (r : ℤ) * hc + (r : ℤ) * hpow
 
-/-! ### Theorem `reff` (`\eqref{d41}`) — Repaired Series, Sharp Family, and Counterexamples -/
+/-! ### Theorem 4.4 (Eq. (4.79)) — Repaired Series, Sharp Family, and Counterexamples -/
 
 section TheoremReff
 
-/-- Repaired `\eqref{s55}` in `(ZMod 32)⟦X⟧`:
-`dissect 12 11 (S_3) = 16 f_2^3 f_3^3 f_8 f_1^{-1}` (source `\eqref{s55}` omits `f_8`). -/
+/-- Repaired Eq. (4.80) in `(ZMod 32)⟦X⟧`:
+`dissect 12 11 (S_3) = 16 f_2^3 f_3^3 f_8 f_1^{-1}` (source Eq. (4.80) omits `f_8`). -/
 theorem dissect_twelve_eleven_schurOverpartitionSeries_three_zmod32 :
     dissect 12 11 (schurOverpartitionSeries 3 (ZMod 32)) =
       16 * (expand 2 (NeZero.ne 2) (pentagonalSeries (ZMod 32)) ^ 3 *
@@ -298,7 +297,7 @@ theorem dissect_twelve_eleven_schurOverpartitionSeries_three_zmod32 :
           pentagonalSeries (ZMod 2) ^ 9 := by
           rw [← pser_sq_zmod2 2, ← E1_sq_zmod2]; ring
 
-/-- Counterexample showing literal `\eqref{s55}` (source line 970, omitting `f_8`) fails modulo
+/-- Counterexample showing literal Eq. (4.80) (source line 970, omitting `f_8`) fails modulo
 `32` at `n = 8` (difference `16`). -/
 theorem s55_literal_false :
     ∃ n : ℕ,
@@ -345,8 +344,8 @@ theorem s55_literal_false :
     · rw [zero_sub, hE8_lt (8 - i) (by omega) (by omega), neg_zero, mul_zero]
   · intro h0; exfalso; exact h0 (Finset.mem_range.mpr (by decide))
 
-/-- Repaired `\eqref{d42}` in `(ZMod 32)⟦X⟧`:
-`dissect 24 11 (S_3) = 16 ψ(q) f_8` (source `\eqref{d42}` prints `16 ψ(q) f_4`). -/
+/-- Repaired Eq. (4.81) in `(ZMod 32)⟦X⟧`:
+`dissect 24 11 (S_3) = 16 ψ(q) f_8` (source Eq. (4.81) prints `16 ψ(q) f_4`). -/
 theorem dissect_twentyFour_eleven_schurOverpartitionSeries_three_zmod32 :
     dissect 24 11 (schurOverpartitionSeries 3 (ZMod 32)) =
       16 * (ramanujanPsi (ZMod 32) * expand 8 (NeZero.ne 8) (pentagonalSeries (ZMod 32))) := by
@@ -404,7 +403,7 @@ theorem dissect_twentyFour_eleven_schurOverpartitionSeries_three_zmod32 :
             pser_sq_zmod2 2, show pser (ZMod 2) 4 * pser (ZMod 2) 4 = pser (ZMod 2) 4 ^ 2 by ring,
             pser_sq_zmod2 4]
 
-/-- Counterexample showing literal `\eqref{d42}` (source line 974, claiming
+/-- Counterexample showing literal Eq. (4.81) (source line 974, claiming
 `dissect 24 11 (S_3) ≡ 16 ψ(q) f_4 (mod 32)`) fails at `n = 4` (where LHS is `0` and RHS is
 `16` in `ZMod 32`). -/
 theorem d42_literal_false :
@@ -462,7 +461,7 @@ theorem d42_literal_false :
   rw [hL, hR]
   decide
 
-/-- Sharp repair of Theorem `reff` (`\eqref{d41}`): for prime `p ≥ 5` with `legendreSym p (-6) = -1`
+/-- Sharp repair of Theorem 4.4 (Eq. (4.79)): for prime `p ≥ 5` with `legendreSym p (-6) = -1`
 and `1 ≤ i < p`,
 `\overline{S_3^{16m + 1}}(24 p^{2α+2} n + (24i + 11p) p^{2α+1}) ≡ 0 [MOD 32]`. -/
 theorem schurOverpartitionTupleCount_three_twentyFour_eleven_p_family_mod32
@@ -494,7 +493,7 @@ theorem schurOverpartitionTupleCount_three_twentyFour_eleven_p_family_mod32
     hvan, map_zero, mul_zero, ZMod.natCast_eq_zero_iff] at hc
   exact Nat.modEq_zero_iff_dvd.mpr hc
 
-/-- Counterexample refuting the literal printed Theorem `reff` (`\eqref{d41}`, source line 963):
+/-- Counterexample refuting the literal printed Theorem 4.4 (Eq. (4.79), source line 963):
 at `p = 5`, `m = 0`, `α = 0`, `n = 0`, `i = 2`, the argument is `419` and
 `\overline{S_3}(419) ≡ 16 ≢ 0 [MOD 32]`. -/
 theorem d41_literal_false :
@@ -553,11 +552,11 @@ theorem d41_literal_false :
 
 end TheoremReff
 
-/-! ### Theorems `\eqref{d141p1}` and `\eqref{d141p}` (Lines 1023–1048) -/
+/-! ### Theorems Eq. (4.92) and Eq. (4.93) (Lines 1023–1048) -/
 
 section TheoremsD141
 
-/-- Congruence `\eqref{s1551}` in `(ZMod 32)⟦X⟧`:
+/-- Congruence Eq. (4.94) in `(ZMod 32)⟦X⟧`:
 `dissect 12 7 (S_3) = 8 f_8^2 f_1^{-2}`. -/
 theorem dissect_twelve_seven_schurOverpartitionSeries_three_zmod32 :
     dissect 12 7 (schurOverpartitionSeries 3 (ZMod 32)) =
@@ -578,7 +577,7 @@ theorem dissect_twelve_seven_schurOverpartitionSeries_three_zmod32 :
             ← E1_pow4_zmod4, pser_pow4_zmod4 3]
           ring
 
-/-- Congruence `\eqref{s155a}` in `(ZMod 32)⟦X⟧`:
+/-- Congruence Eq. (4.95) in `(ZMod 32)⟦X⟧`:
 `dissect 24 7 (S_3) = 8 ψ(q) f_4`. -/
 theorem dissect_twentyFour_seven_schurOverpartitionSeries_three_zmod32 :
     dissect 24 7 (schurOverpartitionSeries 3 (ZMod 32)) =
@@ -619,7 +618,7 @@ theorem dissect_twentyFour_seven_schurOverpartitionSeries_three_zmod32 :
           nth_rw 1 [← hpsi]; rw [← E1_pow4_zmod4]
     _ = _ := by ring
 
-/-- Congruence `\eqref{s155}` in `(ZMod 32)⟦X⟧`:
+/-- Congruence Eq. (4.96) in `(ZMod 32)⟦X⟧`:
 `dissect 24 19 (S_3) = 16 ψ(q) f_{16}`. -/
 theorem dissect_twentyFour_nineteen_schurOverpartitionSeries_three_zmod32 :
     dissect 24 19 (schurOverpartitionSeries 3 (ZMod 32)) =
@@ -663,7 +662,7 @@ theorem dissect_twentyFour_nineteen_schurOverpartitionSeries_three_zmod32 :
             _ = _ := by rw [← hpsi]; ring
     _ = _ := by ring
 
-/-- Infinite prime family `\eqref{d141p1}` modulo `32` for `\overline{S_3}`:
+/-- Infinite prime family Eq. (4.92) modulo `32` for `\overline{S_3}`:
 for prime `p ≡ 5 [MOD 6]` and `1 ≤ i < p`,
 `\overline{S_3}(24 p^{2α+2} n + (24i + 7p) p^{2α+1}) ≡ 0 [MOD 32]`. -/
 theorem schurOverpartitionCount_three_twentyFour_seven_p_family_mod32 {p : ℕ} [Fact p.Prime]
@@ -687,7 +686,7 @@ theorem schurOverpartitionCount_three_twentyFour_seven_p_family_mod32 {p : ℕ} 
     hvan, map_zero, mul_zero, ZMod.natCast_eq_zero_iff] at hc
   exact Nat.modEq_zero_iff_dvd.mpr hc
 
-/-- Infinite prime family `\eqref{d141p}` modulo `32` for `\overline{S_3^{16m + 1}}`:
+/-- Infinite prime family Eq. (4.93) modulo `32` for `\overline{S_3^{16m + 1}}`:
 for prime `p ≡ 5 [MOD 6]` and `1 ≤ i < p`,
 `\overline{S_3^{16m + 1}}(24 p^{2α+2} n + (24i + 19p) p^{2α+1}) ≡ 0 [MOD 32]`. -/
 theorem schurOverpartitionTupleCount_three_twentyFour_nineteen_p_family_mod32
@@ -725,7 +724,7 @@ end TheoremsD141
 
 section RemainingFamilies
 
-/-- Infinite prime family `\eqref{c4121}` modulo `24` for `\overline{S_3}`:
+/-- Infinite prime family Eq. (4.97) modulo `24` for `\overline{S_3}`:
 for prime `p ≥ 5` with `legendreSym p (-6) = -1` and `1 ≤ i < p`,
 `\overline{S_3}(48 p^{2α+2} n + 2(24i + 5p) p^{2α+1}) ≡ 0 [MOD 24]`. -/
 theorem schurOverpartitionCount_three_fortyEight_ten_p_family_mod24 {p : ℕ} [Fact p.Prime]
@@ -749,7 +748,7 @@ theorem schurOverpartitionCount_three_fortyEight_ten_p_family_mod24 {p : ℕ} [F
     hvan, map_zero, mul_zero, ZMod.natCast_eq_zero_iff] at hc
   exact Nat.modEq_zero_iff_dvd.mpr hc
 
-/-- Congruence `\eqref{s39n30x16}` in `(ZMod 16)⟦X⟧`:
+/-- Congruence Eq. (4.99) in `(ZMod 16)⟦X⟧`:
 `dissect 48 22 (S_3) = 8 f_2 f_3^3`. -/
 theorem dissect_fortyEight_twentyTwo_schurOverpartitionSeries_three_zmod16 :
     dissect 48 22 (schurOverpartitionSeries 3 (ZMod 16)) =
@@ -770,8 +769,8 @@ theorem dissect_fortyEight_twentyTwo_schurOverpartitionSeries_three_zmod16 :
   rw [dissect_dissect, PowerSeries.dissect_expand_zero] at h
   simpa using h
 
-/-- Infinite prime family (lines 1058–1071) modulo `16` for `\overline{S_3^{8m + 1}}`:
-for prime `p ≥ 5` with `legendreSym p (-18) = -1` and `1 ≤ i < p`,
+/-- Infinite prime family Theorem 4.7 (Eq. (4.98), lines 1058–1071) modulo `16` for
+`\overline{S_3^{8m + 1}}`: for prime `p ≥ 5` with `legendreSym p (-18) = -1` and `1 ≤ i < p`,
 `\overline{S_3^{8m + 1}}(48 p^{2α+2} n + 2(24i + 11p) p^{2α+1}) ≡ 0 [MOD 16]`. -/
 theorem schurOverpartitionTupleCount_three_fortyEight_twentyTwo_p_family_mod16
     {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) (hleg : legendreSym p (-18) = -1)
@@ -817,10 +816,10 @@ theorem schurOverpartitionTupleCount_three_fortyEight_twentyTwo_p_family_mod16
     ZMod.natCast_eq_zero_iff] at hc
   exact Nat.modEq_zero_iff_dvd.mpr hc
 
-/-- Infinite prime family `\eqref{c412}` modulo `12` for `\overline{S_3}`:
+/-- Infinite prime family Eq. (4.100) modulo `12` for `\overline{S_3}`:
 for prime `p ≡ 5 [MOD 6]` and `1 ≤ i < p`,
 `\overline{S_3}(36 p^{2α+2} n + 6(6i + p) p^{2α+1}) ≡ 0 [MOD 12]`.
-(`p % 6 = 5` implies `legendreSym p (-3) = -1`, subsuming the condition in `\eqref{c412}`.) -/
+(`p % 6 = 5` implies `legendreSym p (-3) = -1`, subsuming the condition in Eq. (4.100).) -/
 theorem schurOverpartitionCount_three_thirtySix_six_p_family_mod12 {p : ℕ} [Fact p.Prime]
     (hp6 : p % 6 = 5) (α n i : ℕ) (hi1 : 1 ≤ i) (hip : i < p) :
     schurOverpartitionCount 3
@@ -843,7 +842,7 @@ theorem schurOverpartitionCount_three_thirtySix_six_p_family_mod12 {p : ℕ} [Fa
     hvan, map_zero, mul_zero, ZMod.natCast_eq_zero_iff] at hc
   exact Nat.modEq_zero_iff_dvd.mpr hc
 
-/-- Congruence `\eqref{s39n30x1}` in `(ZMod 12)⟦X⟧`:
+/-- Congruence Eq. (4.102) in `(ZMod 12)⟦X⟧`:
 `dissect 48 6 (S_3) = 6 f_1^3`. -/
 theorem dissect_fortyEight_six_schurOverpartitionSeries_three_zmod12 :
     dissect 48 6 (schurOverpartitionSeries 3 (ZMod 12)) = 6 * pentagonalSeries (ZMod 12) ^ 3 := by
@@ -855,10 +854,10 @@ theorem dissect_fortyEight_six_schurOverpartitionSeries_three_zmod12 :
     PowerSeries.dissect_expand_zero] at h
   simpa using h
 
-/-- Infinite prime family `\eqref{c4121a}` modulo `12` for `\overline{S_3}`:
+/-- Infinite prime family Eq. (4.101) modulo `12` for `\overline{S_3}`:
 for any prime `p ≥ 5` and `1 ≤ i < p`,
 `\overline{S_3}(48 p^{2α+2} n + 6(8i + p) p^{2α+1}) ≡ 0 [MOD 12]`.
-(Strictly generalizes `\eqref{c4121a}` by dropping the unnecessary `legendreSym p (-1) = -1`.) -/
+(Strictly generalizes Eq. (4.101) by dropping the unnecessary `legendreSym p (-1) = -1`.) -/
 theorem schurOverpartitionCount_three_fortyEight_six_p_family_mod12 {p : ℕ} (hp : p.Prime)
     (hp5 : 5 ≤ p) (α n i : ℕ) (hi1 : 1 ≤ i) (hip : i < p) :
     schurOverpartitionCount 3
@@ -878,7 +877,7 @@ theorem schurOverpartitionCount_three_fortyEight_six_p_family_mod12 {p : ℕ} (h
     hvan, map_zero, mul_zero, ZMod.natCast_eq_zero_iff] at hc
   exact Nat.modEq_zero_iff_dvd.mpr hc
 
-/-- Infinite prime family `\eqref{a41}` modulo `8` for `\overline{S_3^{4m + 1}}`:
+/-- Infinite prime family Eq. (4.103) modulo `8` for `\overline{S_3^{4m + 1}}`:
 for prime `p ≡ 5 [MOD 6]` and `1 ≤ i < p`,
 `\overline{S_3^{4m + 1}}(6 p^{2α+2} n + (6i + p) p^{2α+1}) ≡ 0 [MOD 8]`. -/
 theorem schurOverpartitionTupleCount_three_six_one_p_family_mod8 {p : ℕ} [Fact p.Prime]
@@ -908,8 +907,8 @@ theorem schurOverpartitionTupleCount_three_six_one_p_family_mod8 {p : ℕ} [Fact
     hvan, map_zero, mul_zero, ZMod.natCast_eq_zero_iff] at hc
   exact Nat.modEq_zero_iff_dvd.mpr hc
 
-/-- Infinite prime family (lines 1254–1263) modulo `8` for `\overline{S_3^{4m + 1}}`:
-for prime `p ≥ 5` with `legendreSym p (-1) = -1` and `1 ≤ i < p`,
+/-- Infinite prime family Theorem 4.11 (Eq. (4.104), lines 1254–1263) modulo `8` for
+`\overline{S_3^{4m + 1}}`: for prime `p ≥ 5` with `legendreSym p (-1) = -1` and `1 ≤ i < p`,
 `\overline{S_3^{4m + 1}}(24 p^{2α+2} n + 6(4i + p) p^{2α+1}) ≡ 0 [MOD 8]`. -/
 theorem schurOverpartitionTupleCount_three_twentyFour_six_p_family_mod8 {p : ℕ} [Fact p.Prime]
     (hp5 : 5 ≤ p) (hleg : legendreSym p (-1) = -1) (α n m i : ℕ) (hi1 : 1 ≤ i) (hip : i < p) :

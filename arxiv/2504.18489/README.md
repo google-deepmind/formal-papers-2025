@@ -1,5 +1,7 @@
 # Formalization of arXiv:2504.18489 — *Tight Lower Bound for Multicolor Discrepancy*
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Pasin Manurangsi and Raghu Meka, *Tight Lower Bound for Multicolor Discrepancy* ([arXiv:2504.18489](https://arxiv.org/abs/2504.18489))
 - **Source**: `main.tex` and `content.tex`
 - **Root umbrella**: `Papers/arxiv_2504_18489.lean` (`Papers.arxiv_2504_18489`)
@@ -33,7 +35,7 @@ whereas `\label{thm:odisc-ub}` on line 274 explicitly states $n_1 \ge \dots \ge 
 - **Title**: *Tight Lower Bound for Multicolor Discrepancy*
 - **Author(s)**: Pasin Manurangsi, Raghu Meka
 - **Copyright**: Copyright © 2026 Pasin Manurangsi, Raghu Meka (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.18489 (`arXiv:2504.18489`); DOI: https://doi.org/10.46298/theoretics.26.18; TheoretiCS, Volume 5 (2026), Article 18, 1-13
+- **Source**: https://arxiv.org/abs/2504.18489 (`arXiv:2504.18489v4`); DOI: https://doi.org/10.46298/theoretics.26.18; TheoretiCS, Volume 5 (2026), Article 18, 1-13
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -45,7 +45,7 @@ Abdullah Aydın, Mehmet Küçükaslan, and Mokhwetha Mabula, *Rough convergence 
 ## Source correspondence
 
 - `AKM_Manuscript.tex` (`arXiv:2508.11320v1`):
-  - Section 2, Example `\label{piece wise polynomial}` (lines 135–140): `IsPiecewisePoly`,
+  - Section 2, Example 2.5 (lines 135–140): `IsPiecewisePoly`,
     `PiecewisePoly`, `pwC1SupNorm`, `pwC1Convergence`
 -/
 
@@ -220,7 +220,7 @@ instance instFunLikePiecewisePoly : DFunLike PiecewisePoly (Set.Icc (0 : ℝ) 1)
 @[simp]
 lemma PiecewisePoly.coe_toContinuousMap (f : PiecewisePoly) :
     (f.toContinuousMap : Set.Icc (0 : ℝ) 1 → ℝ) = f :=
-  rfl.trans rfl
+  rfl
 
 /-- Injectivity of the forgetful map `PiecewisePoly → C([0, 1], ℝ)`. -/
 lemma PiecewisePoly.toContinuousMap_injective :
@@ -295,7 +295,7 @@ instance instLatticePiecewisePoly : Lattice PiecewisePoly where
 
 @[simp]
 lemma PiecewisePoly.zero_apply (t : Set.Icc (0 : ℝ) 1) : (0 : PiecewisePoly) t = 0 :=
-  rfl.trans rfl
+  rfl
 
 @[simp]
 lemma PiecewisePoly.add_apply (f g : PiecewisePoly) (t : Set.Icc (0 : ℝ) 1) :
@@ -305,7 +305,7 @@ lemma PiecewisePoly.add_apply (f g : PiecewisePoly) (t : Set.Icc (0 : ℝ) 1) :
 @[simp]
 lemma PiecewisePoly.neg_apply (f : PiecewisePoly) (t : Set.Icc (0 : ℝ) 1) :
     (-f) t = -f t :=
-  rfl.trans rfl
+  rfl
 
 @[simp]
 lemma PiecewisePoly.sub_apply (f g : PiecewisePoly) (t : Set.Icc (0 : ℝ) 1) :
@@ -315,7 +315,7 @@ lemma PiecewisePoly.sub_apply (f g : PiecewisePoly) (t : Set.Icc (0 : ℝ) 1) :
 @[simp]
 lemma PiecewisePoly.smul_apply (c : ℝ) (f : PiecewisePoly) (t : Set.Icc (0 : ℝ) 1) :
     (c • f) t = c * f t :=
-  rfl.trans rfl
+  rfl
 
 @[simp]
 lemma PiecewisePoly.sup_apply (f g : PiecewisePoly) (t : Set.Icc (0 : ℝ) 1) :
@@ -330,7 +330,9 @@ lemma PiecewisePoly.inf_apply (f g : PiecewisePoly) (t : Set.Icc (0 : ℝ) 1) :
 @[simp]
 lemma PiecewisePoly.abs_apply (f : PiecewisePoly) (t : Set.Icc (0 : ℝ) 1) :
     |f| t = |f t| := by
-  simp only [abs, PiecewisePoly.sup_apply, PiecewisePoly.neg_apply]
+  change (f ⊔ -f).toContinuousMap t = |f.toContinuousMap t|
+  simp only [PiecewisePoly.coe_toContinuousMap, PiecewisePoly.sup_apply,
+    PiecewisePoly.neg_apply, abs]
 
 lemma PiecewisePoly.le_iff {f g : PiecewisePoly} :
     f ≤ g ↔ ∀ t : Set.Icc (0 : ℝ) 1, f t ≤ g t :=
@@ -384,7 +386,8 @@ noncomputable def PiecewisePoly.extendIcc (g : PiecewisePoly) (t : ℝ) : ℝ :=
 @[simp]
 lemma PiecewisePoly.extendIcc_of_mem (g : PiecewisePoly) {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) :
     g.extendIcc t = g ⟨t, ht⟩ := by
-  simp [PiecewisePoly.extendIcc, Set.projIcc_of_mem zero_le_one ht]
+  change g.toContinuousMap (Set.projIcc (0 : ℝ) 1 zero_le_one t) = g.toContinuousMap ⟨t, ht⟩
+  rw [Set.projIcc_of_mem zero_le_one ht]
 
 /-- Piecewise-`C^1` supremum norm `‖g‖ = ‖g‖_∞ + sup { |g'(t)| : t ∈ [0, 1], g'(t) exists }` on
 `PiecewisePoly`, taking derivatives within `[0, 1]`. -/
@@ -399,8 +402,8 @@ lemma pwC1SupNorm_def (g : PiecewisePoly) :
       sSup ((fun t : Set.Icc (0 : ℝ) 1 ↦ |g t|) '' Set.univ) +
         sSup ((fun t : ℝ ↦ |derivWithin g.extendIcc (Set.Icc (0 : ℝ) 1) t|) ''
           {t ∈ Set.Icc (0 : ℝ) 1 |
-            DifferentiableWithinAt ℝ g.extendIcc (Set.Icc (0 : ℝ) 1) t}) :=
-  rfl.trans rfl
+            DifferentiableWithinAt ℝ g.extendIcc (Set.Icc (0 : ℝ) 1) t}) := by
+  exact (rfl : pwC1SupNorm g = _)
 
 /-- The value-modulus image `{ |g(t)| : t ∈ [0, 1] }` in `pwC1SupNorm` is bounded above. -/
 lemma pwC1_valImage_bddAbove (g : PiecewisePoly) :
@@ -534,11 +537,12 @@ lemma abs_apply_le_pwC1SupNorm (g : PiecewisePoly) (t : Set.Icc (0 : ℝ) 1) :
 
 /-- Net convergence structure on `PiecewisePoly` induced by `pwC1SupNorm (x α - a) → 0`. -/
 noncomputable def pwC1Convergence : NetConvergence.{u} PiecewisePoly where
-  Converges x a := Tendsto (fun α ↦ pwC1SupNorm (x α - a)) atTop (𝓝 0)
+  limits x := {a | Tendsto (fun α ↦ pwC1SupNorm (x α - a)) atTop (𝓝 0)}
   converges_const a := by
-    simp_rw [sub_self, pwC1SupNorm_zero]
+    simp only [Set.mem_ofPred_eq, sub_self, pwC1SupNorm_zero]
     exact tendsto_const_nhds
   converges_subnet {A B _ _ _ _ _ _ x y φ a} hx hφ := by
+    simp only [Set.mem_ofPred_eq] at hx ⊢
     rcases isSubnet_iff.mp hφ with ⟨hφ₁, hφ₂⟩
     have hfun : (fun β : B ↦ pwC1SupNorm (y β - a)) =
         (fun α : A ↦ pwC1SupNorm (x α - a)) ∘ φ := by
@@ -549,6 +553,7 @@ noncomputable def pwC1Convergence : NetConvergence.{u} PiecewisePoly where
     obtain ⟨β₀, hβ₀⟩ := hφ₂ α
     exact Filter.eventually_atTop.mpr ⟨β₀, fun β hβ ↦ hβ₀ β hβ⟩
   converges_of_tail α₀ htail := by
+    simp only [Set.mem_ofPred_eq] at htail ⊢
     rw [Filter.tendsto_def] at htail ⊢
     intro U hU
     obtain ⟨⟨ξ₀, hα₀ξ₀⟩, hξ₀⟩ := Filter.eventually_atTop.mp (htail U hU)

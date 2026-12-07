@@ -1,5 +1,7 @@
 # Optimal Breakaways in Cycling: Balancing Energy Expenditure and Crash Risk (`arXiv:2507.02992v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of J. Chico-Vázquez and I. M. Griffiths, *A mathematical model for optimal breakaways in cycling: balancing energy expenditure and crash risk* (`arXiv:2507.02992v1`).
 
 ## Formalization Notes

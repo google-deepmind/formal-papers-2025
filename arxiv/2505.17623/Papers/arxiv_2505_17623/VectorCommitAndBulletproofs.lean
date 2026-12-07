@@ -26,8 +26,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Vector Commitments, Inner-Product Argument, Polynomial Commitment, and Range Proofs
 
-Formalizes the cryptographic building blocks from Section 2.2 (Algorithm 3 `\label{Innerproduct}`),
-Section 2.3 (Algorithm 2 `\label{Polycommit}`), and Section 2.5 (Algorithm 6 `\label{rangeproof}`)
+Formalizes the cryptographic building blocks from Section 2.2 (Algorithm 3),
+Section 2.3 (Algorithm 2), and Section 2.5 (Algorithm 6)
 of `arXiv:2505.17623`.
 
 Group operations in the prime-order group `G` are written additively as an `F`-module
@@ -89,6 +89,25 @@ open scoped ENNReal
 @[expose] def vecInner {ι F : Type*} [Fintype ι] [Semiring F] (a b : ι → F) : F :=
   ∑ i : ι, a i * b i
 
+/-- Definitional unfolding lemma for `vectorCommit`. -/
+theorem vectorCommit_def {ι F G : Type*} [Fintype ι] [Semiring F] [AddCommMonoid G]
+    [Module F G] (g : ι → G) (a : ι → F) :
+    vectorCommit g a = ∑ i : ι, a i • g i := rfl
+
+/-- Commitment to the zero vector vanishes. -/
+theorem vectorCommit_zero {ι F G : Type*} [Fintype ι] [Semiring F] [AddCommMonoid G]
+    [Module F G] (g : ι → G) : vectorCommit g (0 : ι → F) = 0 := by
+  simp [vectorCommit]
+
+/-- Definitional unfolding lemma for `pedersenVecCommit`. -/
+theorem pedersenVecCommit_def {ι F G : Type*} [Fintype ι] [Semiring F] [AddCommMonoid G]
+    [Module F G] (g h : ι → G) (a b : ι → F) :
+    pedersenVecCommit g h a b = vectorCommit g a + vectorCommit h b := rfl
+
+/-- Definitional unfolding lemma for `vecInner`. -/
+theorem vecInner_def {ι F : Type*} [Fintype ι] [Semiring F] (a b : ι → F) :
+    vecInner a b = ∑ i : ι, a i * b i := rfl
+
 /-- Vector commitments are additive in the committed vector. -/
 theorem vectorCommit_add {ι F G : Type*} [Fintype ι] [Semiring F] [AddCommMonoid G]
     [Module F G] (g : ι → G) (a b : ι → F) :
@@ -129,6 +148,9 @@ theorem vecInner_equiv {ι κ F : Type*} [Fintype ι] [Fintype κ] [Semiring F]
 @[expose] def rightHalf {k : ℕ} (i : Fin (2 ^ k)) : Fin (2 ^ (k + 1)) :=
   ⟨2 ^ k + i.val, by have := i.isLt; rw [pow_succ]; omega⟩
 
+/-- Index value of `rightHalf i`. -/
+theorem rightHalf_val {k : ℕ} (i : Fin (2 ^ k)) : (rightHalf i).val = 2 ^ k + i.val := rfl
+
 /-- Splitting a sum over `Fin (2^(k+1))` into its left and right halves of length `2^k`. -/
 theorem sum_pow_two_succ {M : Type*} [AddCommMonoid M] {k : ℕ}
     (f : Fin (2 ^ (k + 1)) → M) :
@@ -143,9 +165,17 @@ theorem sum_pow_two_succ {M : Type*} [AddCommMonoid M] {k : ℕ}
 @[expose] def ipaLeft {α : Type*} {k : ℕ} (v : Fin (2 ^ (k + 1)) → α) : Fin (2 ^ k) → α :=
   fun i => v (leftHalf i)
 
+/-- Entrywise projection for `ipaLeft`. -/
+theorem ipaLeft_apply {α : Type*} {k : ℕ} (v : Fin (2 ^ (k + 1)) → α) (i : Fin (2 ^ k)) :
+    ipaLeft v i = v (leftHalf i) := rfl
+
 /-- Right half `v[n':]` of a length-`2^(k+1)` vector. -/
 @[expose] def ipaRight {α : Type*} {k : ℕ} (v : Fin (2 ^ (k + 1)) → α) : Fin (2 ^ k) → α :=
   fun i => v (rightHalf i)
+
+/-- Entrywise projection for `ipaRight`. -/
+theorem ipaRight_apply {α : Type*} {k : ℕ} (v : Fin (2 ^ (k + 1)) → α) (i : Fin (2 ^ k)) :
+    ipaRight v i = v (rightHalf i) := rfl
 
 /-- Cross inner product `c_L = ⟨a[:n'], b[n':]⟩` (Algorithm 3 line 598). -/
 @[expose] def ipaCrossL {F : Type*} [Semiring F] {k : ℕ}
@@ -172,10 +202,20 @@ theorem sum_pow_two_succ {M : Type*} [AddCommMonoid M] {k : ℕ}
     (g : Fin (2 ^ (k + 1)) → G) (x : F) : Fin (2 ^ k) → G :=
   fun i => x⁻¹ • ipaLeft g i + x • ipaRight g i
 
+/-- Entrywise projection for `ipaFoldG`. -/
+theorem ipaFoldG_apply {F G : Type*} [Field F] [AddCommGroup G] [Module F G] {k : ℕ}
+    (g : Fin (2 ^ (k + 1)) → G) (x : F) (i : Fin (2 ^ k)) :
+    ipaFoldG g x i = x⁻¹ • ipaLeft g i + x • ipaRight g i := rfl
+
 /-- Folded generator vector `h' = h[:n']^x ∘ h[n':]^{x⁻¹}` (Algorithm 3 line 604). -/
 @[expose] def ipaFoldH {F G : Type*} [Field F] [AddCommGroup G] [Module F G] {k : ℕ}
     (h : Fin (2 ^ (k + 1)) → G) (x : F) : Fin (2 ^ k) → G :=
   fun i => x • ipaLeft h i + x⁻¹ • ipaRight h i
+
+/-- Entrywise projection for `ipaFoldH`. -/
+theorem ipaFoldH_apply {F G : Type*} [Field F] [AddCommGroup G] [Module F G] {k : ℕ}
+    (h : Fin (2 ^ (k + 1)) → G) (x : F) (i : Fin (2 ^ k)) :
+    ipaFoldH h x i = x • ipaLeft h i + x⁻¹ • ipaRight h i := rfl
 
 /-- Folded witness vector `a' = x a[:n'] + x⁻¹ a[n':]` (Algorithm 3 line 605). -/
 @[expose] def ipaFoldA {F : Type*} [Field F] {k : ℕ}
@@ -192,7 +232,11 @@ theorem sum_pow_two_succ {M : Type*} [AddCommMonoid M] {k : ℕ}
     (P L R : G) (x : F) : G :=
   x ^ 2 • L + P + x⁻¹ ^ 2 • R
 
-/-- **Folding invariant of Algorithm 3 (`\label{Innerproduct}`, `main.tex:597-606`)**: for any
+/-- Definitional unfolding lemma for `ipaFoldP`. -/
+theorem ipaFoldP_def {F G : Type*} [Field F] [AddCommGroup G] [Module F G]
+    (P L R : G) (x : F) : ipaFoldP P L R x = x ^ 2 • L + P + x⁻¹ ^ 2 • R := rfl
+
+/-- **Folding invariant of Algorithm 3 (`main.tex:597-606`)**: for any
 nonzero verifier challenge `x`, folding preserves the combined Pedersen–inner-product relation
 `P = g^a h^b u^{⟨a, b⟩}`. -/
 theorem ipa_fold_invariant {F G : Type*} [Field F] [AddCommGroup G] [Module F G] {k : ℕ}
@@ -313,6 +357,20 @@ theorem ipaTranscriptGroupElems_eq {G F : Type*} {k : ℕ} (tr : IpaTranscript G
     let x := xs 0
     ipaVerify (ipaFoldG g x) (ipaFoldH h x) u (ipaFoldP P L R x) (Fin.tail xs) rest
 
+/-- Base case of `ipaVerify`. -/
+theorem ipaVerify_base {F G : Type*} [Field F] [AddCommGroup G] [Module F G]
+    (g h : Fin (2 ^ 0) → G) (u P : G) (xs : Fin 0 → F) (a b : F) :
+    ipaVerify g h u P xs (.base a b) ↔
+      P = a • g ⟨0, by decide⟩ + b • h ⟨0, by decide⟩ + (a * b) • u := Iff.rfl
+
+/-- Recursive step of `ipaVerify`. -/
+theorem ipaVerify_step {F G : Type*} [Field F] [AddCommGroup G] [Module F G] {k : ℕ}
+    (g h : Fin (2 ^ (k + 1)) → G) (u P : G) (xs : Fin (k + 1) → F)
+    (L R : G) (rest : IpaTranscript G F k) :
+    ipaVerify g h u P xs (.step L R rest) ↔
+      ipaVerify (ipaFoldG g (xs 0)) (ipaFoldH h (xs 0)) u (ipaFoldP P L R (xs 0))
+        (Fin.tail xs) rest := Iff.rfl
+
 private theorem sum_fin_pow_zero {M : Type*} [AddCommMonoid M] (f : Fin (2 ^ 0) → M) :
     ∑ i : Fin (2 ^ 0), f i = f ⟨0, by decide⟩ :=
   Finset.sum_eq_single ⟨0, by decide⟩
@@ -338,7 +396,7 @@ theorem ipaVerify_honest {F G : Type*} [Field F] [AddCommGroup G] [Module F G] :
       (fun i => hxs i.succ)
       (ipa_fold_invariant g h u P a b (hxs 0) hP)
 
-/-- **Completeness of Algorithm 3 (`\label{Innerproduct}`, `main.tex:576-612`)**: if
+/-- **Completeness of Algorithm 3 (`main.tex:576-612`)**: if
 `P = g^a h^b` and `c = ⟨a, b⟩`, then after scaling `u_new = x₀ • u` and `P_new = P + c • u_new`,
 the honest prover convinces the verifier for any nonzero challenges. -/
 theorem ipa_protocol_complete {F G : Type*} [Field F] [AddCommGroup G] [Module F G] {k : ℕ}
@@ -362,6 +420,11 @@ theorem ipa_protocol_complete {F G : Type*} [Field F] [AddCommGroup G] [Module F
     [Module F G] (P₁ : G) (h : ι → G) (b : ι → F) : G :=
   P₁ + vectorCommit h b
 
+/-- Definitional unfolding lemma for `polyCommitOpenP`. -/
+theorem polyCommitOpenP_def {ι F G : Type*} [Fintype ι] [Semiring F] [AddCommMonoid G]
+    [Module F G] (P₁ : G) (h : ι → G) (b : ι → F) :
+    polyCommitOpenP P₁ h b = P₁ + vectorCommit h b := rfl
+
 /-- Evaluating a multilinear extension `mle a` at `z` equals the inner product `⟨a, b⟩` where
 `b_i = χ_i(z)` (`main.tex:274-282`). -/
 theorem polyCommit_eval_eq_inner {v : ℕ} {F : Type*} [CommRing F]
@@ -369,7 +432,7 @@ theorem polyCommit_eval_eq_inner {v : ℕ} {F : Type*} [CommRing F]
     MvPolynomial.eval z (mle a) = vecInner a (mleBasisVec z) :=
   eval_mle_eq_equation a z
 
-/-- **Completeness of Algorithm 2 (`\label{Polycommit}`, `main.tex:615-629`)**: given an honest
+/-- **Completeness of Algorithm 2 (`main.tex:615-629`)**: given an honest
 commitment `P₁ = g^a` to the evaluation table of a `v`-variate multilinear polynomial `mle a`
 (ordered along any bijection `e : (Fin v → Bool) ≃ Fin (2^v)`), forming `P = P₁ + h^b` with
 `b = (χ_i(z))` and running Algorithm 3 on `(g, h, u, P, mle a (z), a, b)` succeeds. -/
@@ -447,6 +510,10 @@ theorem sum_natBitVec_mul_pow_two {F : Type*} [Semiring F] :
 @[expose] def yPowVec {m n : ℕ} {F : Type*} [Semiring F] (y : F) : Fin m × Fin n → F :=
   fun k => y ^ (finProdFinEquiv k).val
 
+/-- Entrywise projection lemma for `yPowVec`. -/
+theorem yPowVec_apply {m n : ℕ} {F : Type*} [Semiring F] (y : F) (k : Fin m × Fin n) :
+    yPowVec y k = y ^ (finProdFinEquiv k).val := rfl
+
 /-- Powers of `z`, `z^m = (1, z, ..., z^{m-1})`. -/
 @[expose] def zPowVec {m : ℕ} {F : Type*} [Semiring F] (z : F) : Fin m → F :=
   fun j => z ^ j.val
@@ -462,25 +529,49 @@ theorem sum_natBitVec_mul_pow_two {F : Type*} [Semiring F] :
     (aL : Fin m × Fin n → F) (z : F) : Fin m × Fin n → F :=
   fun k => aL k - z
 
+/-- Entrywise projection lemma for `rangeL`. -/
+theorem rangeL_apply {m n : ℕ} {F : Type*} [Ring F]
+    (aL : Fin m × Fin n → F) (z : F) (k : Fin m × Fin n) :
+    rangeL aL z k = aL k - z := rfl
+
 /-- Right masked vector `r = y^{mn} ∘ (a_R + z · 1^{mn}) + ∑_{j=1}^m z^{1+j} (0 || 2^n || 0)`
 (Algorithm 6 line 735). -/
 @[expose] def rangeR {m n : ℕ} {F : Type*} [Ring F]
     (aR : Fin m × Fin n → F) (y z : F) : Fin m × Fin n → F :=
   fun k => yPowVec y k * (aR k + z) + z ^ (k.1.val + 2) * (2 : F) ^ k.2.val
 
+/-- Entrywise projection lemma for `rangeR`. -/
+theorem rangeR_apply {m n : ℕ} {F : Type*} [Ring F]
+    (aR : Fin m × Fin n → F) (y z : F) (k : Fin m × Fin n) :
+    rangeR aR y z k = yPowVec y k * (aR k + z) + z ^ (k.1.val + 2) * (2 : F) ^ k.2.val := rfl
+
 /-- Claimed inner product `q(z) = ⟨z^m, v⟩` (Algorithm 6 line 736). -/
 @[expose] def rangeQ {m : ℕ} {F : Type*} [Semiring F] (z : F) (v : Fin m → F) : F :=
   vecInner (zPowVec z) v
+
+/-- Definitional unfolding lemma for `rangeQ`. -/
+theorem rangeQ_def {m : ℕ} {F : Type*} [Semiring F] (z : F) (v : Fin m → F) :
+    rangeQ z v = vecInner (zPowVec z) v := rfl
 
 /-- Claimed inner product `t = δ(y, z) + z^2 · q(z)` (Algorithm 6 line 740). -/
 @[expose] def rangeT {m : ℕ} (n : ℕ) {F : Type*} [Ring F]
     (y z : F) (v : Fin m → F) : F :=
   rangeDelta m n y z + z ^ 2 * rangeQ z v
 
+/-- Definitional unfolding lemma for `rangeT`. -/
+theorem rangeT_def {m : ℕ} (n : ℕ) {F : Type*} [Ring F]
+    (y z : F) (v : Fin m → F) :
+    rangeT n y z v = rangeDelta m n y z + z ^ 2 * rangeQ z v := rfl
+
 /-- Rescaled generator vector `h'_k = (y⁻¹)^k • h_k` (Algorithm 6 line 739). -/
 @[expose] def rangeHPrime {m n : ℕ} {F G : Type*} [Field F] [AddCommGroup G] [Module F G]
     (h : Fin m × Fin n → G) (y : F) : Fin m × Fin n → G :=
   fun k => (y⁻¹) ^ (finProdFinEquiv k).val • h k
+
+/-- Entrywise projection lemma for `rangeHPrime`. -/
+theorem rangeHPrime_apply {m n : ℕ} {F G : Type*} [Field F] [AddCommGroup G] [Module F G]
+    (h : Fin m × Fin n → G) (y : F) (k : Fin m × Fin n) :
+    rangeHPrime h y k = (y⁻¹) ^ (finProdFinEquiv k).val • h k := rfl
 
 /-- Verifier's derived commitment `P''` for `(ℓ, r)` in Step 11 of Algorithm 6 (`main.tex:741`). -/
 @[expose] def rangePPrime {m n : ℕ} {F G : Type*} [Field F] [AddCommGroup G] [Module F G]
@@ -623,6 +714,20 @@ discrepancy `⟨ℓ(Z), r(Y, Z)⟩ - (δ(Y, Z) + Z^2 ⟨Z^m, v⟩)`. -/
     ∑ j : Fin m,
       monomial (Finsupp.single (1 : Fin 2) (j.val + 2))
         ((∑ b : Fin n, aL (j, b) * (2 : F) ^ b.val) - v j)
+
+/-- Definitional unfolding lemma for `rangeErrorPoly`. -/
+theorem rangeErrorPoly_def {m n : ℕ} {F : Type*} [CommRing F]
+    (aL aR : Fin m × Fin n → F) (v : Fin m → F) :
+    rangeErrorPoly aL aR v =
+      (∑ k : Fin m × Fin n,
+          monomial (Finsupp.single (0 : Fin 2) (finProdFinEquiv k).val) (aL k * aR k)) +
+        (∑ k : Fin m × Fin n,
+          monomial
+            (Finsupp.single (0 : Fin 2) (finProdFinEquiv k).val + Finsupp.single (1 : Fin 2) 1)
+            (aL k - aR k - 1)) +
+        ∑ j : Fin m,
+          monomial (Finsupp.single (1 : Fin 2) (j.val + 2))
+            ((∑ b : Fin n, aL (j, b) * (2 : F) ^ b.val) - v j) := rfl
 
 /-- Evaluating `rangeErrorPoly aL aR v` at `![y, z]` recovers `⟨ℓ, r⟩ - t`. -/
 theorem eval_rangeErrorPoly {m n : ℕ} {F : Type*} [CommRing F]
@@ -908,3 +1013,4 @@ theorem rangeProof_soundness_bound {m n : ℕ} {F : Type*} [Field F] [Fintype F]
   exact_mod_cast hcount
 
 end Papers.arxiv_2505_17623
+

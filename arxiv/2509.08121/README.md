@@ -1,5 +1,7 @@
 # An Algorithmic Upper Bound for Permanents via a Permanental Schur Inequality (`arXiv:2509.08121v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *An Algorithmic Upper Bound for Permanents via a Permanental Schur Inequality* by Aditi Laddha and Madhusudhan Reddy Pittu (`arXiv:2509.08121v1`). All declarations reside in `namespace Papers.arxiv_2509_08121` and are exported via `Papers/arxiv-2509.08121.lean`.
 
 ## Formalization Notes

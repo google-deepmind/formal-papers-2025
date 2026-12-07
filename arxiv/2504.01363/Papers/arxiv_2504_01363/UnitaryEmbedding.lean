@@ -21,7 +21,7 @@ public import Papers.arxiv_2504_01363.LeavittPathAlgebra
 # Unitary elements of `L_R(G, r)` and orthogonal integer matrices
 
 This module formalizes Lemmas 3 and 5 from Section 4 of Roman Gorazd, *Embedding
-Higman-Thompson groups of unfolding trees into the Leavitt path algebras* (`arXiv:2504.01363v1`):
+Higman-Thompson groups of unfolding trees into the Leavitt path algebras* (`arXiv:2504.01363v3`):
 
 1. **Lemma 3 (`ch4-lem3`)**: Every Higman-Thompson representative `φ : S(B) → S(B')` defines a
    unitary element `∑ b ∈ B, φ(b) b* ∈ U(L_R(G, r))`, invariant under passing to equivalent
@@ -43,7 +43,7 @@ The group embedding `i : HT(T(G, r)) ↪* U(L_R(G, r))` (`ch4-lem6`) and diagona
 
 ## Source correspondence
 
-* Section 4 (`arXiv:2504.01363v1`, lines 330–468): Lemmas 3 and 5.
+* Section 4 (`arXiv:2504.01363v3`, lines 330–468): Lemmas 3 and 5.
 
 ## Formalization notes
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wei Cai, Shuixin Fang, Tao Zhou, "Deep
    random difference method for high-dimensional quasilinear parabolic partial differential
-   equations", arXiv:2506.20308 (v1), https://arxiv.org/abs/2506.20308v1. Original paper copyright
+   equations", arXiv:2506.20308 (v2), https://arxiv.org/abs/2506.20308v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,9 +16,9 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import Mathlib.Probability.Independence.Integration
 
 /-!
-# Random Difference Approximations for Gradient and Quadratic Gradient (`arXiv:2506.20308v1`)
+# Random Difference Approximations for Gradient and Quadratic Gradient (`arXiv:2506.20308v2`)
 
-This module formalizes Appendix E of `arXiv:2506.20308v1` under standard Lean axioms: the
+This module formalizes Appendix E of `arXiv:2506.20308v2` under standard Lean axioms: the
 third-order pointwise Taylor expansion along `√h u`, the `O(h)` random difference gradient
 approximation for `∂_x v(t, x)`, and the debiased `O(h)` quadratic-gradient approximation for
 `‖∂_x v(t, x)‖^2` using two independent noise copies `ξ` and `ξBar`.

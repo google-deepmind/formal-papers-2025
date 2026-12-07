@@ -68,7 +68,7 @@ This module formalizes the remaining general compact-Lie-group results in Sectio
 
 ## Formalization notes
 
-* In `main.tex` (arXiv:2505.16958v1, lines 760–774 and 856–863),
+* In `main.tex` (arXiv:2505.16958v3, lines 760–774 and 856–863),
   Theorem 3.8 states block diagonal dominance `\label{block_dominant}` in the entrywise maximum
   norm `‖·‖_{\max}`, which fails to control the smallest singular value (see
   `hadamardBlockCounterexample_minSingularValue_lt_sqrt_margins` in `MatrixSingularBounds.lean`).

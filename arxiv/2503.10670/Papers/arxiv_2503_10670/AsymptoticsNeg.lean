@@ -12,8 +12,8 @@ module
 -/
 
 public import Papers.arxiv_2503_10670.Model
-public import Papers.arxiv_2503_10670.GlobalExistence
 
+import Papers.arxiv_2503_10670.GlobalExistence
 import PaperLib.Analysis.ODE.AutonomousFlow
 import PaperLib.Analysis.ODE.NonautonomousFlow
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -25,7 +25,7 @@ import Mathlib.Topology.Connected.Basic
 /-!
 # Phase-Plane Asymptotics for `λ₁ < 0`
 
-Formalization of Theorem 2 (`\label{T2}`, `arxiv.tex:175-229`) under standard Lean axioms:
+Formalization of Theorem 2 (`arxiv.tex:175-229`) under standard Lean axioms:
 
 - Phase-plane regions `Q₁`–`Q₄` (`b > λ₂`) and `\tilde{Q}_1`–`\tilde{Q}_3` (`b ≤ λ₂`).
 - Unconditional asymptotic dichotomy (`V(t) → 0` or `(V(t), K(t)) → (+∞, +∞)`) for `b ≤ λ₂`.
@@ -42,7 +42,7 @@ Formalization of Theorem 2 (`\label{T2}`, `arxiv.tex:175-229`) under standard Le
 
 ## Source correspondence
 
-* `arxiv.tex`: Theorem 2 (`\label{T2}`, lines 175–229),
+* `arxiv.tex`: Theorem 2 (lines 175–229),
   and phase-plane sectors (`192`–`195`, `210`–`212`).
 
 ## Formalization Notes
@@ -66,7 +66,6 @@ namespace Papers.arxiv_2503_10670
 def sectorQ1 (lam2 b d : ℝ) : Set (ℝ × ℝ) :=
   {p | 0 < p.1 ∧ 0 < p.2 ∧ max p.1 (vasculatureNullcline lam2 b d p.1) < p.2}
 
-@[simp]
 theorem mem_sectorQ1_iff (lam2 b d : ℝ) (p : ℝ × ℝ) :
     p ∈ sectorQ1 lam2 b d ↔
       0 < p.1 ∧ 0 < p.2 ∧ max p.1 (vasculatureNullcline lam2 b d p.1) < p.2 := Iff.rfl
@@ -75,7 +74,6 @@ theorem mem_sectorQ1_iff (lam2 b d : ℝ) (p : ℝ × ℝ) :
 def sectorQ2 (lam2 b d : ℝ) : Set (ℝ × ℝ) :=
   {p | 0 < p.1 ∧ 0 < p.2 ∧ p.1 < p.2 ∧ p.2 < vasculatureNullcline lam2 b d p.1}
 
-@[simp]
 theorem mem_sectorQ2_iff (lam2 b d : ℝ) (p : ℝ × ℝ) :
     p ∈ sectorQ2 lam2 b d ↔
       0 < p.1 ∧ 0 < p.2 ∧ p.1 < p.2 ∧ p.2 < vasculatureNullcline lam2 b d p.1 := Iff.rfl
@@ -84,7 +82,6 @@ theorem mem_sectorQ2_iff (lam2 b d : ℝ) (p : ℝ × ℝ) :
 def sectorQ3 (lam2 b d : ℝ) : Set (ℝ × ℝ) :=
   {p | 0 < p.1 ∧ 0 < p.2 ∧ vasculatureNullcline lam2 b d p.1 < p.2 ∧ p.2 < p.1}
 
-@[simp]
 theorem mem_sectorQ3_iff (lam2 b d : ℝ) (p : ℝ × ℝ) :
     p ∈ sectorQ3 lam2 b d ↔
       0 < p.1 ∧ 0 < p.2 ∧ vasculatureNullcline lam2 b d p.1 < p.2 ∧ p.2 < p.1 := Iff.rfl
@@ -93,7 +90,6 @@ theorem mem_sectorQ3_iff (lam2 b d : ℝ) (p : ℝ × ℝ) :
 def sectorQ4 (lam2 b d : ℝ) : Set (ℝ × ℝ) :=
   {p | 0 < p.1 ∧ 0 < p.2 ∧ p.2 < min p.1 (vasculatureNullcline lam2 b d p.1)}
 
-@[simp]
 theorem mem_sectorQ4_iff (lam2 b d : ℝ) (p : ℝ × ℝ) :
     p ∈ sectorQ4 lam2 b d ↔
       0 < p.1 ∧ 0 < p.2 ∧ p.2 < min p.1 (vasculatureNullcline lam2 b d p.1) := Iff.rfl
@@ -102,7 +98,6 @@ theorem mem_sectorQ4_iff (lam2 b d : ℝ) (p : ℝ × ℝ) :
 def sectorQ1Tilde : Set (ℝ × ℝ) :=
   {p | 0 < p.1 ∧ 0 < p.2 ∧ p.1 < p.2}
 
-@[simp]
 theorem mem_sectorQ1Tilde_iff (p : ℝ × ℝ) :
     p ∈ sectorQ1Tilde ↔ 0 < p.1 ∧ 0 < p.2 ∧ p.1 < p.2 := Iff.rfl
 
@@ -110,7 +105,6 @@ theorem mem_sectorQ1Tilde_iff (p : ℝ × ℝ) :
 def sectorQ2Tilde (lam2 b d : ℝ) : Set (ℝ × ℝ) :=
   {p | 0 < p.1 ∧ 0 < p.2 ∧ vasculatureNullcline lam2 b d p.1 < p.2 ∧ p.2 < p.1}
 
-@[simp]
 theorem mem_sectorQ2Tilde_iff (lam2 b d : ℝ) (p : ℝ × ℝ) :
     p ∈ sectorQ2Tilde lam2 b d ↔
       0 < p.1 ∧ 0 < p.2 ∧ vasculatureNullcline lam2 b d p.1 < p.2 ∧ p.2 < p.1 := Iff.rfl
@@ -119,7 +113,6 @@ theorem mem_sectorQ2Tilde_iff (lam2 b d : ℝ) (p : ℝ × ℝ) :
 def sectorQ3Tilde (lam2 b d : ℝ) : Set (ℝ × ℝ) :=
   {p | 0 < p.1 ∧ 0 < p.2 ∧ p.2 < vasculatureNullcline lam2 b d p.1}
 
-@[simp]
 theorem mem_sectorQ3Tilde_iff (lam2 b d : ℝ) (p : ℝ × ℝ) :
     p ∈ sectorQ3Tilde lam2 b d ↔
       0 < p.1 ∧ 0 < p.2 ∧ p.2 < vasculatureNullcline lam2 b d p.1 := Iff.rfl
@@ -128,7 +121,6 @@ theorem mem_sectorQ3Tilde_iff (lam2 b d : ℝ) (p : ℝ × ℝ) :
 def escapeSet (lam2 b d : ℝ) : Set (ℝ × ℝ) :=
   {p | 0 < p.1 ∧ 0 < p.2 ∧ p.2 < p.1 ∧ (b ≤ lam2 ∨ criticalVolume lam2 b d ≤ p.1)}
 
-@[simp]
 theorem mem_escapeSet_iff (lam2 b d : ℝ) (p : ℝ × ℝ) :
     p ∈ escapeSet lam2 b d ↔
       0 < p.1 ∧ 0 < p.2 ∧ p.2 < p.1 ∧ (b ≤ lam2 ∨ criticalVolume lam2 b d ≤ p.1) := Iff.rfl
@@ -958,9 +950,10 @@ private lemma tendsto_zero_of_diag_lt_criticalVolume {lam1 lam2 b d t₀ : ℝ} 
         (hV_le_t₁ t ht).trans hV_le_t₀)
     linarith
 
-/-- **Theorem 2 (`b ≤ λ₂`)** (`\label{T2}`, `arxiv.tex:175-184`): when `λ₁ < 0`, `λ₂ ≥ 0`,
-`b, d > 0`, and `b ≤ λ₂`, every global forward solution `(V, K)` of (`\eqref{EVK}`) in `(0, ∞)²`
-satisfies the strict asymptotic dichotomy `V(t) → 0` or `(V(t), K(t)) → (+∞, +∞)` as `t → +∞`. -/
+/-- **Theorem 2 (`b ≤ λ₂`)** (`arxiv.tex:175-184`): when `λ₁ < 0`, `λ₂ ≥ 0`,
+`b, d > 0`, and `b ≤ λ₂`, every global forward solution `(V, K)` of Eq. (9) in `(0, ∞)²`
+satisfies the strict asymptotic dichotomy `V(t) → 0` or `(V(t), K(t)) → (+∞, +∞)`
+as `t → +∞`. -/
 theorem theorem2_untreated_neg_lam1_le {lam1 lam2 b d : ℝ}
     (hlam1 : lam1 < 0) (hlam2 : 0 ≤ lam2) (hb : 0 < b) (hd : 0 < d) (hbl : b ≤ lam2)
     {V K : ℝ → ℝ} (hsol : IsUntreatedSolOn lam1 lam2 b d (Ici 0) V K) :
@@ -981,11 +974,12 @@ theorem theorem2_untreated_neg_lam1_le {lam1 lam2 b d : ℝ}
     · exact Or.inl h0
     · linarith
 
-/-- **Theorem 2 (`b > λ₂`, sharp trichotomy)** (`\label{T2}`, `arxiv.tex:175-184`): when `λ₁ < 0`,
-`λ₂ ≥ 0`, `b, d > 0`, and `b > λ₂`, every global forward solution `(V, K)` of (`\eqref{EVK}`) in
-`(0, ∞)²` satisfies `V(t) → 0`, `(V(t), K(t)) → (+∞, +∞)`, or `(V(t), K(t)) → (V_c, V_c)` as
-`t → +∞`. See `README.md#formalization-notes` for why the third branch (convergence to the
-hyperbolic saddle `(V_c, V_c)` along its stable separatrix) is required. -/
+/-- **Theorem 2 (`b > λ₂`, sharp trichotomy)** (`arxiv.tex:175-184`): when `λ₁ < 0`,
+`λ₂ ≥ 0`, `b, d > 0`, and `b > λ₂`, every global forward solution `(V, K)` of Eq. (9) in
+`(0, ∞)²` satisfies `V(t) → 0`, `(V(t), K(t)) → (+∞, +∞)`, or
+`(V(t), K(t)) → (V_c, V_c)` as `t → +∞`. See `README.md#formalization-notes` for why the third
+branch (convergence to the hyperbolic saddle `(V_c, V_c)` along its stable separatrix) is
+required. -/
 theorem theorem2_untreated_neg_lam1_gt_trichotomy {lam1 lam2 b d : ℝ}
     (hlam1 : lam1 < 0) (hlam2 : 0 ≤ lam2) (hb : 0 < b) (hd : 0 < d) (hbl : lam2 < b)
     {V K : ℝ → ℝ} (hsol : IsUntreatedSolOn lam1 lam2 b d (Ici 0) V K) :

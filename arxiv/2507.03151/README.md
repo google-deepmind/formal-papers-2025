@@ -1,18 +1,20 @@
-# Complexity of Learning Matchings and Half Graphs via Edge Queries (`arXiv:2507.03151v1`)
+# Complexity of Learning Matchings and Half Graphs via Edge Queries (`arXiv:2507.03151v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Complexity of learning matchings and half graphs via edge queries*
 - **Author(s)**: Nikhil S. Mande, Swagato Sanyal, Viktor Zamaraev
 - **Copyright**: Copyright © 2026 Nikhil S. Mande, Swagato Sanyal, Viktor Zamaraev (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.03151 (`arXiv:2507.03151v1`); arXiv cs.CC (2026)
+- **Source**: https://arxiv.org/abs/2507.03151 (`arXiv:2507.03151v2`); arXiv cs.CC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Formalization Scope
 
-This formalization covers all definitions, constructions, intermediate lemmas, algorithms, main theorems, and appendices in the compiled source `main-journal.tex` (`arXiv:2507.03151v1`), built on canonical graph, matrix, classical decision-tree, and quantum query complexity foundations from `Mathlib` and `PaperLib`. All paper-specific declarations live inside `namespace Papers.arxiv_2507_03151`, exported together via [`Papers/arxiv-2507.03151.lean`](Papers/arxiv_2507_03151/).
+This formalization covers all definitions, constructions, intermediate lemmas, algorithms, main theorems, and appendices in the compiled source `main-journal.tex` (`arXiv:2507.03151v2`), built on canonical graph, matrix, classical decision-tree, and quantum query complexity foundations from `Mathlib` and `PaperLib`. All paper-specific declarations live inside `namespace Papers.arxiv_2507_03151`, exported together via [`Papers/arxiv-2507.03151.lean`](Papers/arxiv_2507_03151/).
 
 ## Module Map
 

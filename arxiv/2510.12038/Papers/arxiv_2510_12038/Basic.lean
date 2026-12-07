@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-Pierre Fouque, Tomoyuki Ichiba, Ka Lok
-   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v1),
+   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v2),
    https://arxiv.org/abs/2510.12038. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -47,7 +47,7 @@ amplitudes for the balanced coin `θ = π / 4`.
 
 ## Source correspondence
 
-Formalizes Section 2.1–2.2 and coin carriers from Section 5.1 / 5.3 of `arXiv:2510.12038v1`:
+Formalizes Section 2.1–2.2 and coin carriers from Section 5.1 / 5.3 of `arXiv:2510.12038v2`:
 * Section 2.1 (`Section2.tex`, lines 8–33): `StateSpace`, `basisVec`, `pauliX`, `rotationCoin`,
   `rotationCoin_eq_exp`.
 * Section 2.2, Definition (`\label{eq: def2.1}`, lines 38–44): `coinOp`, `shiftOp`, `walkOp`,

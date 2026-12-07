@@ -22,10 +22,10 @@ import TauCeti.Analysis.Normed.Module.CoveringNumber
 # Preliminaries for Two-Scale Frostman Measures (`arXiv:2511.04302`)
 
 This module formalizes the preliminary results from Sections 1, 2, and 3 of Nicolás Angelini and
-Úrsula Molter, *Two-Scale Frostman Measures* (`arXiv:2511.04302v1`), inside
+Úrsula Molter, *Two-Scale Frostman Measures* (`arXiv:2511.04302v2`), inside
 `namespace Papers.arxiv_2511_04302`:
 
-1. **Radon Measure Bridge & Classical Frostman's Lemma** (Section 1, equation `\eqref{Hausdorff}`,
+1. **Radon Measure Bridge & Classical Frostman's Lemma** (Section 1, Eq. (1),
    lines 79–84):
    - `isRadonBorelMeasure_of_isFiniteMeasure`: every finite Borel measure on
      `EuclideanSpace ℝ (Fin d)` is a Radon Borel measure.
@@ -36,9 +36,10 @@ This module formalizes the preliminary results from Sections 1, 2, and 3 of Nico
    - `closedAxisCube`, `isCompact_closedAxisCube`, `isBounded_closedAxisCube`,
      `diam_closedAxisCube_le`, `diam_closedAxisCube`, and `dyadicCubeSet_subset_closedAxisCube`.
    - `upperIntermediateDimSet_subset_lowerIntermediateDimSet`, `zero_le_lowerIntermediateDim`,
-     `lowerIntermediateDim_le_upperIntermediateDim`, `upperIntermediateDim_le_of_isBounded`,
-     `dimH_le_lowerIntermediateDim`, `upperIntermediateDim_le_upperBoxDim`,
-     `lowerIntermediateDim_le_lowerBoxDim`, `dimension_chain_of_isCompact`, and
+     `zero_le_upperIntermediateDim`, `lowerIntermediateDim_le_upperIntermediateDim`,
+     `upperIntermediateDim_le_of_isBounded`, `dimH_le_lowerIntermediateDim`,
+     `upperIntermediateDim_le_upperBoxDim`, `lowerIntermediateDim_le_lowerBoxDim`,
+     `dimension_chain_of_isCompact`, `intermediateDims_zero_eq_zero_of_countable`, and
      `lowerDim_eq_zero_of_hasIsolatedPoint`.
 3. **Section 3 Dyadic Dimension vs. Lower Dimension** (Section 3, lines 397–402):
    - `dyadicDim_le_lowerDim`: `\mathcal{D}(E) \le \dim_L E` for every compact set
@@ -147,8 +148,8 @@ theorem hausdorffMeasure_pos_of_classical_frostman {d : ℕ} {s c : ℝ} (hs : 0
     exact zero_lt_one.not_ge huniv
   exact pos_iff_ne_zero.mpr (hfrost.hausdorffMeasure_ne_zero hμE_ne_zero)
 
-/-- **Classical Frostman's Lemma (equivalence for closed sets)** (Section 1, equation
-`\eqref{Hausdorff}`, lines 79–84): for a closed set `E ⊆ ℝ^d` and `s ≥ 0`, `\mathcal{H}^s(E) > 0`
+/-- **Classical Frostman's Lemma (equivalence for closed sets)** (Section 1, Eq. (1),
+lines 79–84): for a closed set `E ⊆ ℝ^d` and `s ≥ 0`, `\mathcal{H}^s(E) > 0`
 if and only if there exist `c > 0` and a classical Frostman measure `μ` on `E`. -/
 theorem classical_frostman_closed_iff {d : ℕ} {s : ℝ} (hs : 0 ≤ s)
     {E : Set (EuclideanSpace ℝ (Fin d))} (hE : IsClosed E) :
@@ -331,7 +332,7 @@ private lemma exists_intermediateCover_of_coveringNumber_le {d : ℕ} (hd : 0 < 
       (Real.rpow_one δ)
   have hU_cov : IsIntermediateCover F θ δ U := by
     rw [isIntermediateCover_iff]
-    refine ⟨fun x hxF ↦ ?_, fun i ↦ ⟨isBounded_closedAxisCube _ _, ?_, ?_⟩⟩
+    refine ⟨inferInstance, fun x hxF ↦ ?_, fun i ↦ ⟨isBounded_closedAxisCube _ _, ?_, ?_⟩⟩
     · rw [Metric.isCover_iff_subset_iUnion_closedBall] at hS_cov
       rcases mem_iUnion₂.mp (hS_cov hxF) with ⟨y, hyS, hxy⟩
       let idx : Fin k := e.symm ⟨y, hS_fin.mem_toFinset.mpr hyS⟩
@@ -358,7 +359,7 @@ private lemma exists_intermediateCover_of_coveringNumber_le {d : ℕ} (hd : 0 < 
         Real.inv_rpow hδ0.le, Real.rpow_neg hδ0.le]
     rw [hrinv, ← mul_assoc] at hk_enn; exact hk_enn
   refine ⟨k, U, hU_cov, fun t ↦ ?_⟩
-  have hsum : coverDiamSum t U = (k : ℝ) * δ ^ t := by rw [coverDiamSum_def]; simp [hdiam]
+  have hsum : coverDiamSum t U = (k : ℝ) * δ ^ t := by rw [coverDiamSum_fintype]; simp [hdiam]
   rw [hsum]
   calc
     (k : ℝ) * δ ^ t ≤ ((C : ℝ) * (2 * Real.sqrt d) ^ (s : ℝ) * δ ^ (-(s : ℝ))) * δ ^ t :=
@@ -393,7 +394,7 @@ private lemma mem_upperIntermediateDimSet_of_hasBoxScaling {d : ℕ} (hd : 0 < d
     linarith
   obtain ⟨k, U, hU_cov, hsum⟩ :=
     exists_intermediateCover_of_coveringNumber_le hd hθ0 hθ1 hδ0 hδ1 (hF.2 hr_nn_pos hr_nn_le1)
-  refine ⟨k, U, hU_cov, (hsum t).trans ?_⟩
+  refine ⟨Fin k, U, hU_cov, Summable.of_finite, (hsum t).trans ?_⟩
   have hδ_pow : δ ^ (t - (s : ℝ)) ≤ ε / A := by
     calc
       δ ^ (t - (s : ℝ)) ≤ ((ε / A) ^ (1 / (t - (s : ℝ)))) ^ (t - (s : ℝ)) :=
@@ -436,7 +437,7 @@ private lemma mem_lowerIntermediateDimSet_of_hasLowerBoxScaling {d : ℕ} (hd : 
     dsimp only [δ]; rw [mul_div_cancel_left₀ _ (by positivity), Real.toNNReal_coe]
   obtain ⟨k, U, hU_cov, hsum⟩ :=
     exists_intermediateCover_of_coveringNumber_le hd hθ0 hθ1 hδ_pos hδ1 (hr_eq.symm ▸ hcov_le)
-  refine ⟨δ, hδ_pos, hδ_le_δ₀, k, U, hU_cov, (hsum t).trans ?_⟩
+  refine ⟨δ, hδ_pos, hδ_le_δ₀, Fin k, U, hU_cov, Summable.of_finite, (hsum t).trans ?_⟩
   have hδ_pow : δ ^ (t - (s : ℝ)) ≤ ε / A := by
     calc
       δ ^ (t - (s : ℝ)) ≤ ((ε / A) ^ (1 / (t - (s : ℝ)))) ^ (t - (s : ℝ)) :=
@@ -496,9 +497,11 @@ private lemma intermediateDims_eq_zero_of_dim_zero {θ : ℝ} (hθ0 : 0 < θ)
   rcases F.eq_empty_or_nonempty with rfl | hne
   · have h0_up : (0 : ℝ) ∈ upperIntermediateDimSet θ (∅ : Set (EuclideanSpace ℝ (Fin 0))) := by
       rw [mem_upperIntermediateDimSet_iff]
-      refine ⟨le_rfl, fun ε hε ↦ ⟨1, zero_lt_one, fun δ _ _ ↦ ⟨0, Fin.elim0, ?_, ?_⟩⟩⟩
-      · rw [isIntermediateCover_iff]; exact ⟨empty_subset _, fun i ↦ Fin.elim0 i⟩
-      · rw [coverDiamSum_def]; simp [hε.le]
+      refine ⟨le_rfl, fun ε hε ↦
+        ⟨1, zero_lt_one, fun δ _ _ ↦ ⟨Empty, Empty.elim, ?_, Summable.of_finite, ?_⟩⟩⟩
+      · rw [isIntermediateCover_iff]
+        exact ⟨inferInstance, empty_subset _, fun i ↦ Empty.elim i⟩
+      · rw [coverDiamSum_fintype]; simp [hε.le]
     have h0_lo : (0 : ℝ) ∈ lowerIntermediateDimSet θ (∅ : Set (EuclideanSpace ℝ (Fin 0))) :=
       upperIntermediateDimSet_subset_lowerIntermediateDimSet θ _ h0_up
     refine ⟨le_antisymm ?_ (zero_le_lowerIntermediateDim θ _),
@@ -511,29 +514,18 @@ private lemma intermediateDims_eq_zero_of_dim_zero {θ : ℝ} (hθ0 : 0 < θ)
       ext s
       simp only [mem_lowerIntermediateDimSet_iff, mem_empty_iff_false, iff_false, not_and]
       intro _ h
-      obtain ⟨δ, hδ0, _, k, U, hU, _⟩ := h 1 zero_lt_one 1 zero_lt_one
+      obtain ⟨δ, hδ0, _, I, U, hU, _, _⟩ := h 1 zero_lt_one 1 zero_lt_one
       rw [isIntermediateCover_iff] at hU
       obtain ⟨x, hx⟩ := hne
-      rcases mem_iUnion.mp (hU.1 hx) with ⟨i, _⟩
+      rcases mem_iUnion.mp (hU.2.1 hx) with ⟨i, _⟩
       have hdiam_zero : Metric.diam (U i) = 0 :=
         Metric.diam_subsingleton fun a _ b _ ↦ Subsingleton.elim a b
       have hlow_pos : 0 < lowerDiamBound δ θ := by
         rw [lowerDiamBound_of_pos hθ0]; exact Real.rpow_pos_of_pos hδ0 _
-      linarith [(hU.2 i).2.1]
+      linarith [(hU.2.2 i).2.1]
     have hup_empty : upperIntermediateDimSet θ F = ∅ :=
       eq_empty_of_subset (upperIntermediateDimSet_subset_lowerIntermediateDimSet θ F) hlo_empty
     simp [lowerIntermediateDim_def, upperIntermediateDim_def, hlo_empty, hup_empty]
-
-/-- For `0 < θ ≤ 1` and any bounded set `F ⊆ ℝ^d`, `\overline{\dim}_\theta F \le d`. -/
-theorem upperIntermediateDim_le_of_isBounded {d : ℕ} {θ : ℝ} (hθ0 : 0 < θ) (hθ1 : θ ≤ 1)
-    {F : Set (EuclideanSpace ℝ (Fin d))} (hF : Bornology.IsBounded F) :
-    upperIntermediateDim θ F ≤ d := by
-  rcases Nat.eq_zero_or_pos d with rfl | hd
-  · simp [(intermediateDims_eq_zero_of_dim_zero hθ0 F).2]
-  · rw [upperIntermediateDim_def]
-    refine le_of_forall_pos_le_add fun ε hε ↦ ?_
-    exact csInf_le ⟨0, fun _ hs ↦ (mem_upperIntermediateDimSet_iff.mp hs).1⟩
-      (mem_upperIntermediateDimSet_of_gt_dim hd hθ0 hθ1 hF (t := (d : ℝ) + ε) (by linarith))
 
 /-- For `0 < θ ≤ 1` and any subset `F ⊆ ℝ^d`,
 `\overline{\dim}_\theta F \le \overline{\dim}_{\mathrm{B}} F` (Section 2, line 170). -/
@@ -576,12 +568,13 @@ private lemma dimH_le_of_mem_lowerIntermediateDimSet {d : ℕ} {θ : ℝ}
   rw [mem_lowerIntermediateDimSet_iff] at hs
   have hs0 : 0 ≤ s := hs.1
   let s_nn : ℝ≥0 := ⟨s, hs0⟩
-  choose δ hδ0 hδ_le k U hU_cov hU_sum using
+  choose δ hδ0 hδ_le I U hU_cov hU_summ hU_sum using
     fun n : ℕ ↦ hs.2 1 zero_lt_one (1 / ((n : ℝ) + 1)) (by positivity)
-  have hU_cov' : ∀ n : ℕ, F ⊆ ⋃ i : Fin (k n), U n i ∧
-      ∀ i : Fin (k n), Bornology.IsBounded (U n i) ∧
+  have hU_cov' : ∀ n : ℕ, Countable (I n) ∧ F ⊆ ⋃ i : I n, U n i ∧
+      ∀ i : I n, Bornology.IsBounded (U n i) ∧
         lowerDiamBound (δ n) θ ≤ Metric.diam (U n i) ∧ Metric.diam (U n i) ≤ δ n :=
     fun n ↦ isIntermediateCover_iff.mp (hU_cov n)
+  have : ∀ n : ℕ, Countable (I n) := fun n ↦ (hU_cov' n).1
   let r : ℕ → ℝ≥0∞ := fun n ↦ ENNReal.ofReal (δ n)
   have hδ_tendsto : Tendsto δ atTop (𝓝 0) :=
     squeeze_zero (fun n ↦ (hδ0 n).le) hδ_le
@@ -589,28 +582,30 @@ private lemma dimH_le_of_mem_lowerIntermediateDimSet {d : ℕ} {θ : ℝ}
   have hr_tendsto : Tendsto r atTop (𝓝 0) := by
     simpa only [r, Function.comp_def, ENNReal.ofReal_zero] using
       (ENNReal.continuous_ofReal.tendsto 0).comp hδ_tendsto
-  have hediam_le_diam : ∀ n : ℕ, ∀ i : Fin (k n),
+  have hediam_le_diam : ∀ n : ℕ, ∀ i : I n,
       Metric.ediam (U n i) ≤ ENNReal.ofReal (Metric.diam (U n i)) := fun n i ↦
     Metric.ediam_le_of_forall_dist_le fun x hx y hy ↦
-      Metric.dist_le_diam_of_mem ((hU_cov' n).2 i).1 hx hy
-  have hediam_le : ∀ n : ℕ, ∀ i : Fin (k n), Metric.ediam (U n i) ≤ r n := fun n i ↦
-    (hediam_le_diam n i).trans (ENNReal.ofReal_le_ofReal ((hU_cov' n).2 i).2.2)
-  have hmeas_le : μH[s] F ≤ liminf (fun n ↦ ∑ i : Fin (k n), Metric.ediam (U n i) ^ s) atTop :=
-    Measure.hausdorffMeasure_le_liminf_sum s F r hr_tendsto U
+      Metric.dist_le_diam_of_mem ((hU_cov' n).2.2 i).1 hx hy
+  have hediam_le : ∀ n : ℕ, ∀ i : I n, Metric.ediam (U n i) ≤ r n := fun n i ↦
+    (hediam_le_diam n i).trans (ENNReal.ofReal_le_ofReal ((hU_cov' n).2.2 i).2.2)
+  have hmeas_le : μH[s] F ≤ liminf (fun n ↦ ∑' i : I n, Metric.ediam (U n i) ^ s) atTop :=
+    Measure.hausdorffMeasure_le_liminf_tsum s F r hr_tendsto U
       (Filter.Eventually.of_forall hediam_le)
-      (Filter.Eventually.of_forall fun n ↦ (hU_cov' n).1)
-  have hsum_le : ∀ n : ℕ, (∑ i : Fin (k n), Metric.ediam (U n i) ^ s) ≤ 1 := fun n ↦ by
+      (Filter.Eventually.of_forall fun n ↦ (hU_cov' n).2.1)
+  have hsum_le : ∀ n : ℕ, (∑' i : I n, Metric.ediam (U n i) ^ s) ≤ 1 := fun n ↦ by
+    have hle_i : ∀ i : I n,
+        Metric.ediam (U n i) ^ s ≤ ENNReal.ofReal (Metric.diam (U n i) ^ s) := fun i ↦ by
+      rw [← ENNReal.ofReal_rpow_of_nonneg Metric.diam_nonneg hs0]
+      exact ENNReal.rpow_le_rpow (hediam_le_diam n i) hs0
     calc
-      (∑ i : Fin (k n), Metric.ediam (U n i) ^ s)
-        ≤ ∑ i : Fin (k n), ENNReal.ofReal (Metric.diam (U n i) ^ s) :=
-        Finset.sum_le_sum fun i _ ↦ by
-          rw [← ENNReal.ofReal_rpow_of_nonneg Metric.diam_nonneg hs0]
-          exact ENNReal.rpow_le_rpow (hediam_le_diam n i) hs0
-      _ = ENNReal.ofReal (coverDiamSum s (U n)) := by
-        rw [coverDiamSum_def, ENNReal.ofReal_sum_of_nonneg (fun i _ ↦ by positivity)]
+      (∑' i : I n, Metric.ediam (U n i) ^ s)
+        ≤ ∑' i : I n, ENNReal.ofReal (Metric.diam (U n i) ^ s) := tsum_le_tsum hle_i
+      _ = ENNReal.ofReal (∑' i : I n, Metric.diam (U n i) ^ s) :=
+          (ENNReal.ofReal_tsum_of_nonneg (fun i ↦ by positivity) (hU_summ n)).symm
+      _ = ENNReal.ofReal (coverDiamSum s (U n)) := by rw [coverDiamSum_def]
       _ ≤ 1 := ENNReal.ofReal_one ▸ ENNReal.ofReal_le_ofReal (hU_sum n)
   have hH_le1 : μH[s] F ≤ 1 := hmeas_le.trans <| by
-    have hlim : liminf (fun n ↦ ∑ i : Fin (k n), Metric.ediam (U n i) ^ s) atTop ≤
+    have hlim : liminf (fun n ↦ ∑' i : I n, Metric.ediam (U n i) ^ s) atTop ≤
         liminf (fun _ : ℕ ↦ (1 : ℝ≥0∞)) atTop :=
       liminf_le_liminf (Filter.Eventually.of_forall hsum_le)
     simpa [liminf_const] using hlim
@@ -639,24 +634,160 @@ theorem dimH_le_lowerIntermediateDim {d : ℕ} {θ : ℝ} (hθ0 : 0 < θ) (hθ1 
     rw [← ENNReal.ofReal_toReal hdim_top] at hle
     exact (ENNReal.ofReal_le_ofReal_iff (mem_lowerIntermediateDimSet_iff.mp hs).1).mp hle
 
+/-- For `0 < θ ≤ 1` and any bounded set `F ⊆ ℝ^d`, the countable-cover lower intermediate
+dimension `lowerIntermediateDim θ F` coincides with `Metric.lowerIntermediateDim θ F`. -/
+theorem lowerIntermediateDim_eq_metric {d : ℕ} {θ : ℝ} (hθ0 : 0 < θ) (hθ1 : θ ≤ 1)
+    {F : Set (EuclideanSpace ℝ (Fin d))} (hF : Bornology.IsBounded F) :
+    ENNReal.ofReal (lowerIntermediateDim θ F) = Metric.lowerIntermediateDim θ F := by
+  rcases Nat.eq_zero_or_pos d with rfl | hd
+  · have hsub : F.Subsingleton := fun x _ y _ ↦ Subsingleton.elim x y
+    simp [(intermediateDims_eq_zero_of_dim_zero hθ0 F).1, hsub.finite.lowerIntermediateDim_eq_zero]
+  · refine le_antisymm ?_ ?_
+    · rw [Metric.lowerIntermediateDim_euclidean_eq_iInf_finset_diam hd hF ⟨hθ0, hθ1⟩]
+      refine le_iInf₂ fun s hs ↦ ?_
+      have hle : lowerIntermediateDim θ F ≤ (s : ℝ) := by
+        rw [lowerIntermediateDim_def]
+        refine csInf_le ⟨0, fun _ h ↦ (mem_lowerIntermediateDimSet_iff.mp h).1⟩ ?_
+        rw [mem_lowerIntermediateDimSet_iff]
+        refine ⟨s.coe_nonneg, fun ε hε δ₀ hδ₀ ↦ ?_⟩
+        obtain ⟨δ, hδ_pos, hδ_le, U, hFU, hdiam, hsum⟩ := hs hε hδ₀
+        refine ⟨δ, hδ_pos, hδ_le, {u : Set (EuclideanSpace ℝ (Fin d)) // u ∈ U},
+          fun i ↦ i.1, ?_, Summable.of_finite, ?_⟩
+        · rw [isIntermediateCover_iff]
+          refine ⟨inferInstance, fun x hx ↦ ?_, fun i ↦ ⟨?_, ?_, (hdiam i.1 i.2).2⟩⟩
+          · obtain ⟨u, huU, hxu⟩ := mem_iUnion₂.mp (hFU hx)
+            exact mem_iUnion.mpr ⟨⟨u, huU⟩, hxu⟩
+          · have hdiam_pos : 0 < Metric.diam i.1 :=
+              (Real.rpow_pos_of_pos hδ_pos _).trans_le (hdiam i.1 i.2).1
+            exact Metric.isBounded_iff_ediam_ne_top.mpr
+              (fun htop ↦ hdiam_pos.ne' (by simp [Metric.diam, htop]))
+          · rw [lowerDiamBound_of_pos hθ0]
+            exact (hdiam i.1 i.2).1
+        · rw [coverDiamSum_fintype]
+          exact (Finset.sum_coe_sort U (fun u ↦ Metric.diam u ^ (s : ℝ))).le.trans hsum
+      exact (ENNReal.ofReal_le_ofReal hle).trans_eq ENNReal.ofReal_coe_nnreal
+    · have hne : (lowerIntermediateDimSet θ F).Nonempty :=
+        (upperIntermediateDimSet_nonempty_of_isBounded hd hθ0 hθ1 hF).mono
+          (upperIntermediateDimSet_subset_lowerIntermediateDimSet θ F)
+      have hmetric_le : ∀ s ∈ lowerIntermediateDimSet θ F,
+          Metric.lowerIntermediateDim θ F ≤ ENNReal.ofReal s := by
+        intro s hs
+        rw [mem_lowerIntermediateDimSet_iff] at hs
+        let s_nn : ℝ≥0 := ⟨s, hs.1⟩
+        have hs_coe : (s_nn : ℝ) = s := rfl
+        have hmetric : Metric.lowerIntermediateDim θ F ≤ (s_nn : ℝ≥0∞) := by
+          rw [Metric.lowerIntermediateDim_euclidean_eq_iInf_indexed_diam hd hF ⟨hθ0, hθ1⟩]
+          refine iInf₂_le s_nn fun ε δ₀ hε hδ₀ ↦ ?_
+          obtain ⟨δ, hδ_pos, hδ_le, I, U, hU_cov, hU_summ, hU_sum⟩ := hs.2 ε hε δ₀ hδ₀
+          rw [isIntermediateCover_iff] at hU_cov
+          refine ⟨δ, hδ_pos, hδ_le, I, U, hU_cov.2.1, fun i ↦ ?_, ?_, ?_⟩
+          · have hi := (hU_cov.2.2 i).2
+            rwa [lowerDiamBound_of_pos hθ0] at hi
+          · simpa [hs_coe] using hU_summ
+          · simpa [coverDiamSum_def, hs_coe] using hU_sum
+        rw [ENNReal.ofReal_eq_coe_nnreal hs.1]
+        exact hmetric
+      have hne_top : Metric.lowerIntermediateDim θ F ≠ ⊤ :=
+        ne_top_of_le_ne_top ENNReal.ofReal_ne_top (hmetric_le hne.some hne.some_mem)
+      rw [← ENNReal.ofReal_toReal hne_top, lowerIntermediateDim_def]
+      refine ENNReal.ofReal_le_ofReal (le_csInf hne fun s hs ↦ ?_)
+      exact ENNReal.toReal_le_of_le_ofReal (mem_lowerIntermediateDimSet_iff.mp hs).1
+        (hmetric_le s hs)
+
+/-- For `0 < θ ≤ 1` and any bounded set `F ⊆ ℝ^d`, the countable-cover upper intermediate
+dimension `upperIntermediateDim θ F` coincides with `Metric.upperIntermediateDim θ F`. -/
+theorem upperIntermediateDim_eq_metric {d : ℕ} {θ : ℝ} (hθ0 : 0 < θ) (hθ1 : θ ≤ 1)
+    {F : Set (EuclideanSpace ℝ (Fin d))} (hF : Bornology.IsBounded F) :
+    ENNReal.ofReal (upperIntermediateDim θ F) = Metric.upperIntermediateDim θ F := by
+  rcases Nat.eq_zero_or_pos d with rfl | hd
+  · have hsub : F.Subsingleton := fun x _ y _ ↦ Subsingleton.elim x y
+    simp [(intermediateDims_eq_zero_of_dim_zero hθ0 F).2, hsub.finite.upperIntermediateDim_eq_zero]
+  · refine le_antisymm ?_ ?_
+    · rw [Metric.upperIntermediateDim_euclidean_eq_iInf_finset_diam hd hF ⟨hθ0, hθ1⟩]
+      refine le_iInf₂ fun s hs ↦ ?_
+      have hle : upperIntermediateDim θ F ≤ (s : ℝ) := by
+        rw [upperIntermediateDim_def]
+        refine csInf_le ⟨0, fun _ h ↦ (mem_upperIntermediateDimSet_iff.mp h).1⟩ ?_
+        rw [mem_upperIntermediateDimSet_iff]
+        refine ⟨s.coe_nonneg, fun ε hε ↦ ?_⟩
+        obtain ⟨δ₀, hδ₀, hcov⟩ := hs hε
+        refine ⟨δ₀, hδ₀, fun δ hδ_pos hδ_le ↦ ?_⟩
+        obtain ⟨U, hFU, hdiam, hsum⟩ := hcov hδ_pos hδ_le
+        refine ⟨{u : Set (EuclideanSpace ℝ (Fin d)) // u ∈ U},
+          fun i ↦ i.1, ?_, Summable.of_finite, ?_⟩
+        · rw [isIntermediateCover_iff]
+          refine ⟨inferInstance, fun x hx ↦ ?_, fun i ↦ ⟨?_, ?_, (hdiam i.1 i.2).2⟩⟩
+          · obtain ⟨u, huU, hxu⟩ := mem_iUnion₂.mp (hFU hx)
+            exact mem_iUnion.mpr ⟨⟨u, huU⟩, hxu⟩
+          · have hdiam_pos : 0 < Metric.diam i.1 :=
+              (Real.rpow_pos_of_pos hδ_pos _).trans_le (hdiam i.1 i.2).1
+            exact Metric.isBounded_iff_ediam_ne_top.mpr
+              (fun htop ↦ hdiam_pos.ne' (by simp [Metric.diam, htop]))
+          · rw [lowerDiamBound_of_pos hθ0]
+            exact (hdiam i.1 i.2).1
+        · rw [coverDiamSum_fintype]
+          exact (Finset.sum_coe_sort U (fun u ↦ Metric.diam u ^ (s : ℝ))).le.trans hsum
+      exact (ENNReal.ofReal_le_ofReal hle).trans_eq ENNReal.ofReal_coe_nnreal
+    · have hne : (upperIntermediateDimSet θ F).Nonempty :=
+        upperIntermediateDimSet_nonempty_of_isBounded hd hθ0 hθ1 hF
+      have hmetric_le : ∀ s ∈ upperIntermediateDimSet θ F,
+          Metric.upperIntermediateDim θ F ≤ ENNReal.ofReal s := by
+        intro s hs
+        rw [mem_upperIntermediateDimSet_iff] at hs
+        let s_nn : ℝ≥0 := ⟨s, hs.1⟩
+        have hs_coe : (s_nn : ℝ) = s := rfl
+        have hmetric : Metric.upperIntermediateDim θ F ≤ (s_nn : ℝ≥0∞) := by
+          rw [Metric.upperIntermediateDim_euclidean_eq_iInf_indexed_diam hd hF ⟨hθ0, hθ1⟩]
+          refine iInf₂_le s_nn fun ε hε ↦ ?_
+          obtain ⟨δ₀, hδ₀, hcov⟩ := hs.2 ε hε
+          refine ⟨δ₀, hδ₀, fun δ hδ_pos hδ_le ↦ ?_⟩
+          obtain ⟨I, U, hU_cov, hU_summ, hU_sum⟩ := hcov δ hδ_pos hδ_le
+          rw [isIntermediateCover_iff] at hU_cov
+          refine ⟨I, U, hU_cov.2.1, fun i ↦ ?_, ?_, ?_⟩
+          · have hi := (hU_cov.2.2 i).2
+            rwa [lowerDiamBound_of_pos hθ0] at hi
+          · simpa [hs_coe] using hU_summ
+          · simpa [coverDiamSum_def, hs_coe] using hU_sum
+        rw [ENNReal.ofReal_eq_coe_nnreal hs.1]
+        exact hmetric
+      have hne_top : Metric.upperIntermediateDim θ F ≠ ⊤ :=
+        ne_top_of_le_ne_top ENNReal.ofReal_ne_top (hmetric_le hne.some hne.some_mem)
+      rw [← ENNReal.ofReal_toReal hne_top, upperIntermediateDim_def]
+      refine ENNReal.ofReal_le_ofReal (le_csInf hne fun s hs ↦ ?_)
+      exact ENNReal.toReal_le_of_le_ofReal (mem_upperIntermediateDimSet_iff.mp hs).1
+        (hmetric_le s hs)
+
+/-- For `θ ≤ 1` and any bounded set `F ⊆ ℝ^d`, `\overline{\dim}_\theta F \le d`. -/
+theorem upperIntermediateDim_le_of_isBounded {d : ℕ} {θ : ℝ} (hθ1 : θ ≤ 1)
+    {F : Set (EuclideanSpace ℝ (Fin d))} (hF : Bornology.IsBounded F) :
+    Metric.upperIntermediateDim θ F ≤ (d : ℝ≥0∞) := by
+  obtain ⟨C, hC⟩ := exists_hasBoxScaling_dim_of_isBounded hF
+  exact (Metric.upperIntermediateDim_le_upperBoxDim hθ1 F).trans
+    (by simpa using Metric.upperBoxDim_le_of_hasBoxScaling hC)
+
 /-- **Section 2 Dimension Chain for Compact Sets** (Section 2, line 185): for any compact subset
-`F ⊆ ℝ^d` and `0 < θ ≤ 1`,
+`F ⊆ ℝ^d` and `θ ≤ 1`,
 `0 ≤ \dim_L F ≤ \dim_H F ≤ \underline{\dim}_\theta F ≤ \overline{\dim}_\theta F ≤ d`. -/
-theorem dimension_chain_of_isCompact {d : ℕ} {θ : ℝ} (hθ0 : 0 < θ) (hθ1 : θ ≤ 1)
+theorem dimension_chain_of_isCompact {d : ℕ} {θ : ℝ} (hθ1 : θ ≤ 1)
     {F : Set (EuclideanSpace ℝ (Fin d))} (hF : IsCompact F) :
     0 ≤ Metric.lowerDim F ∧
       Metric.lowerDim F ≤ dimH F ∧
-      dimH F ≤ ENNReal.ofReal (lowerIntermediateDim θ F) ∧
-      lowerIntermediateDim θ F ≤ upperIntermediateDim θ F ∧
-      upperIntermediateDim θ F ≤ d := by
-  refine ⟨zero_le, ?_, dimH_le_lowerIntermediateDim hθ0 hθ1 hF.isBounded, ?_,
-    upperIntermediateDim_le_of_isBounded hθ0 hθ1 hF.isBounded⟩
-  · simpa only [Set.univ_inter] using
-      (EuclideanSchmidtGame.isWinningOn_univ (K := F)).lowerDim_le_dimH_inter hF.isClosed
-  · rcases Nat.eq_zero_or_pos d with rfl | hd
-    · obtain ⟨h1, h2⟩ := intermediateDims_eq_zero_of_dim_zero hθ0 F; linarith
-    · exact lowerIntermediateDim_le_upperIntermediateDim
-        (upperIntermediateDimSet_nonempty_of_isBounded hd hθ0 hθ1 hF.isBounded)
+      dimH F ≤ Metric.lowerIntermediateDim θ F ∧
+      Metric.lowerIntermediateDim θ F ≤ Metric.upperIntermediateDim θ F ∧
+      Metric.upperIntermediateDim θ F ≤ (d : ℝ≥0∞) := by
+  refine ⟨zero_le, ?_, Metric.dimH_le_lowerIntermediateDim θ F,
+    Metric.lowerIntermediateDim_le_upperIntermediateDim θ F,
+    upperIntermediateDim_le_of_isBounded hθ1 hF.isBounded⟩
+  simpa only [Set.univ_inter] using
+    (EuclideanSchmidtGame.isWinningOn_univ (K := F)).lowerDim_le_dimH_inter hF.isClosed
+
+/-- At `θ = 0`, every countable set `F ⊆ ℝ^d` (including bounded countable non-compact sets such
+as `ℚ ∩ [0, 1]`) has zero lower and upper `0`-intermediate dimensions. -/
+theorem intermediateDims_zero_eq_zero_of_countable {d : ℕ}
+    {F : Set (EuclideanSpace ℝ (Fin d))} (hcnt : F.Countable) :
+    Metric.lowerIntermediateDim 0 F = 0 ∧ Metric.upperIntermediateDim 0 F = 0 := by
+  rw [Metric.lowerIntermediateDim_zero, Metric.upperIntermediateDim_zero]
+  exact ⟨hcnt.dimH_zero, hcnt.dimH_zero⟩
 
 /-- **Sensitivity of Lower Dimension to Isolated Points** (Section 2, line 187): if `F ⊆ ℝ^d` has
 an isolated point `x ∈ F` (i.e., `B(x, r₀) ∩ F = {x}` for some `r₀ > 0`), then `\dim_L F = 0`. -/

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyed Mohammad Azimi-Abarghouyi, Carlo
    Fischione, "A Generalized Hierarchical Federated Learning Framework with Theoretical
-   Guarantees", arXiv:2505.08145 (v1), https://arxiv.org/abs/2505.08145v1. Public domain
+   Guarantees", arXiv:2505.08145 (v2), https://arxiv.org/abs/2505.08145v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 This module establishes the single-step quantized aggregation variance bound and the inductive
 multi-layer conditional variance bound for `blockStep` across all layers `k < N` for
-`arXiv:2505.08145v1` under standard Lean axioms.
+`arXiv:2505.08145v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -31,7 +31,7 @@ multi-layer conditional variance bound for `blockStep` across all layers `k < N`
 
 ## Source correspondence
 
-* Appendix A (`Proof of Theorem 1`, `\label{3th}`–`\label{Nth}`):
+* Appendix A (`Proof of Theorem 1`, `QMLHFL_Revised2.tex:946–982`):
   `integral_prod_aggStep_sub_driftAgg_sq_le`, `integral_prod_norm_blockStep_sub_mean_sq_le`.
 
 ## Formalization notes

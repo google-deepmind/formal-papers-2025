@@ -1,9 +1,11 @@
 # Formalization of `arxiv-2507.10114`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Title**: Note on extremal problems about connected subgraph sums  
 **Authors**: Stijn Cambie, Carla Groenland  
 **Venue**: *Graphs and Combinatorics* (2026), DOI `10.1007/s00373-026-03026-8`  
-**Source Version**: `arXiv:2507.10114v2` (`main.tex`)  
+**Source Version**: `arXiv:2507.10114v1` (`main.tex`)  
 **Umbrella Module**: [`Papers/arxiv_2507_10114.lean`](Papers/arxiv_2507_10114/) (`Papers.arxiv_2507_10114`)
 
 ## Source & Attribution
@@ -11,7 +13,7 @@
 - **Title**: *Note on extremal problems about connected subgraph sums*
 - **Author(s)**: Stijn Cambie, Carla Groenland
 - **Copyright**: Copyright © 2025 Stijn Cambie, Carla Groenland (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.10114 (`arXiv:2507.10114v2`)
+- **Source**: https://arxiv.org/abs/2507.10114 (`arXiv:2507.10114v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -22,7 +24,7 @@ Every formalizable definition, equation, lemma, proposition, theorem, figure, co
 
 ### Prefix-Sum Sidon Count in Proposition 3.2
 
-- **Source location (`main.tex`, `arXiv:2507.10114v2`, Section 3, lines 256–262)**:
+- **Source location (`main.tex`, `arXiv:2507.10114v1`, Section 3, lines 256–262)**:
   Proposition 3.2 states literally that "$M(P_n)$ is the smallest integer $N$ such that there is a Sidon set $S \subseteq \{1, \dots, N\}$ of size $n$," arguing via prefix sums $s_k = \sum_{i=1}^k c(v_i)$ and their differences $s_k - s_j$.
 - **Mathematical observation**:
   - The prefix sums $s_k = \sum_{i=1}^k c(v_i)$ for $k \in \{1, \dots, n\}$ omit the empty prefix $s_0 = 0$. Initial subpath sums $\sum_{i=1}^k c(v_i) = s_k - 0$ are positive differences against $s_0 = 0$, whereas interior subpath sums have the form $s_k - s_j$ with $1 \le j < k \le n$.

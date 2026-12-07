@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. J. E. M. Janssen, "Analysis of
    quantities determining the critical inverse temperature in the annealed Potts model with
-   Pareto vertex weights", arXiv:2508.21409 (v1), https://arxiv.org/abs/2508.21409. Original
+   Pareto vertex weights", arXiv:2508.21409 (v3), https://arxiv.org/abs/2508.21409. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 Formalization of Section 6 (`\ref{e29}`, `\ref{e79}`–`\ref{e109}`) and Appendix B
 (`\ref{e85+1}`, `\ref{b1}`–`\ref{b25}`) of A. J. E. M. Janssen, *Analysis of quantities
 determining the critical inverse temperature in the annealed Potts model with Pareto vertex
-weights* (`arXiv:2508.21409v1`), together with the upper bound
+weights* (`arXiv:2508.21409v3`), together with the upper bound
 $t_c < 2\frac{\tau - 2}{\tau - 1}\ln(q - 1)$ (`\ref{e22}`, `\ref{e60}`–`\ref{e65}`).
 
 ## Main declarations

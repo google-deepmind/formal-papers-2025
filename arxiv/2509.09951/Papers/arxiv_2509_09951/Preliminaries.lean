@@ -10,8 +10,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2509_09951.Defs
 public import PaperLib.Data.Nat.PowGcd
+public import PaperLib.NumberTheory.Cyclotomic.Coset
+public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.FieldTheory.Finite.Extension
 public import Mathlib.FieldTheory.Finite.GaloisField

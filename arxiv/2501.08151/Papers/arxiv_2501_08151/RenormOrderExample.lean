@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yvain Bruned, Yingtong Hou, "Renormalising
-   Feynman diagrams with multi-indices", arXiv:2501.08151 (v1),
-   https://arxiv.org/abs/2501.08151v1. Original paper copyright (c) 2025 the author(s), licensed
+   Feynman diagrams with multi-indices", arXiv:2501.08151 (v3),
+   https://arxiv.org/abs/2501.08151v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 Constructs the concrete `Φ^4_3` (`d = 3, \ell = -1`) 3-vertex 7-edge Feynman diagram
 `erratum5Diagram` with edge multiplicities `(3, 2, 2)` (`erratum5MultiIndex` = `z_5^2 z_4`) and
 refutes the literal forward composition order `M_f \circ M_g = M_{f \star^- g}` displayed at
-`multi_indices_QFT.tex:2975` (`arXiv:2501.08151v1`) for both `DiagramChar 3 (-1)`
+`multi_indices_QFT.tex:2975` (`arXiv:2501.08151v3`) for both `DiagramChar 3 (-1)`
 (`renormMapF_comp_ne_mul`, `exists_renormMapF_comp_ne_mul`) and `MultiIndexChar 3 (-1)`
 (`renormMapM_comp_ne_mul`, `exists_renormMapM_comp_ne_mul`), complementing the true left-comodule
 anti-homomorphism law `M_g \circ M_f = M_{f \star^- g}` (`renormMapF_mul`, `renormMapM_mul`).

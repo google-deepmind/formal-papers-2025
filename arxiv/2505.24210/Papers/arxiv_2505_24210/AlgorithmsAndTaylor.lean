@@ -20,33 +20,39 @@ import Mathlib.Analysis.Calculus.ContDiff.Deriv
 /-!
 # STORK Algorithms, Taylor/Divided-Difference Operators, Start-Up Phase, and Errata 4–5
 
-Formalization of second- and third-order Taylor velocity operators, uniform and variable-step
-Newton divided differences, the start-up phase (`startUpHalfStep`, `startUpStep1`, `ab2VarStep`),
-Taylor-virtual-NFE steps (`ButcherTableau.taylorStepNonauto`, `ButcherTableau.dmNoiseStepNonauto`),
-STORK-2 / STORK-4 / noise-DM STORK-4 rollouts, and disproofs for `arXiv:2505.24210v2`
-(`iclr2026_conference.tex`, plus `v1`-only noise-DM/start-up pseudocode).
+Formalization of first-, second-, and third-order Taylor velocity operators, uniform and
+variable-step Newton divided differences, the `v2` single-Euler + AB2 start-up phase
+(`startUpEulerStep`, `startUpEulerTraj`) and initial `v1` half-step start-up (`startUpHalfStep`,
+`startUpStep1`, `ab2VarStep`), Taylor-virtual-NFE steps (`ButcherTableau.taylorStepNonauto`,
+`ButcherTableau.dmNoiseStepNonauto`), STORK-2 / STORK-4 / noise-DM STORK-4 rollouts, and disproofs
+for `arXiv:2505.24210v2` (`iclr2026_conference.tex`, plus initial `v1`-only noise-DM/start-up
+pseudocode).
 
 ## Main declarations
-* `taylorVelocity2`, `taylorVelocity3`, `fd3Deriv1`, `fd3Deriv2`, `fd4Deriv1`–`fd4Deriv3`.
-* `dd2`, `ddDeriv1`, `ddDeriv2`, `dd3`, `ddDeriv1FourPt`–`ddDeriv3FourPt`,
+* `taylorVelocity1`, `taylorVelocity2`, `taylorVelocity3`, `fd2Deriv1`, `fd3Deriv1`, `fd3Deriv2`,
+  `fd4Deriv1`–`fd4Deriv3`.
+* `dd1`, `dd2`, `ddDeriv1`, `ddDeriv2`, `dd3`, `ddDeriv1FourPt`–`ddDeriv3FourPt`,
   `norm_taylorVelocity2_dd_sub_le`, `norm_taylorVelocity3_dd_sub_le`.
-* `startUpHalfStep`, `startUpStep1`, `ab2VarStep`, `startUpTraj`, `norm_startUpTraj_sub_sol_le`.
+* `startUpEulerStep`, `startUpEulerTraj`, `startUpHalfStep`, `startUpStep1`, `ab2VarStep`,
+  `startUpTraj`, `norm_startUpTraj_sub_sol_le`.
 * `not_threePoint_third_deriv`, `fd3Deriv1_nonuniform_err`, `not_literalAlg1HalfStep_consistent`,
   `not_literalLoop_covers_M_sub_n`, `not_literalAlg5Stage1_eq_repaired`,
   `euler_linear_perturbation_order_one_global`.
-* `ButcherTableau.taylorStepNonauto`, `ButcherTableau.dmNoiseStepNonauto`, `rkg2Step_taylor_eq`,
-  `rock4Step_taylor_eq`, `storkExactRollout`, `storkTaylorRollout`, `storkNoise4Rollout`.
+* `TaylorOrder`, `ButcherTableau.taylorStepNonauto`, `ButcherTableau.dmNoiseStepNonauto`,
+  `rkg2Step_taylor_eq`, `rock4Step_taylor_eq`, `storkExactRollout`, `storkTaylorRollout`,
+  `storkNoise4Rollout`.
 
 ## Source correspondence (`arXiv:2505.24210v2`, `iclr2026_conference.tex`)
-* Section 3.2 (`subsec:taylor_srk`) and Appendix E (`app:alg`): `taylorVelocity2`,
-  `taylorVelocity3`, `fd3Deriv1`, `fd3Deriv2`, `not_threePoint_third_deriv` (relevant to Appendix F
-  `app:proof`).
-* Appendix E (`alg:SRK_sampling_2` Algorithm 1, `alg:SRK_sampling_4` Algorithm 2):
-  `not_literalLoop_covers_M_sub_n`, `ButcherTableau.taylorStepNonauto`, `rkg2Step_taylor_eq`,
-  `rock4Step_taylor_eq`, `storkExactRollout`, `storkTaylorRollout`.
+* Section 3.2 (`subsec:taylor_srk`) and Appendix E (`app:alg`): `taylorVelocity1`,
+  `taylorVelocity2`, `taylorVelocity3`, `fd3Deriv1`, `fd3Deriv2`, `not_threePoint_third_deriv`
+  (relevant to Appendix F `app:proof`).
+* Appendix E (`alg:SRK_sampling_2` Algorithm 1, `alg:SRK_sampling_4` Algorithm 2): `TaylorOrder`,
+  `startUpEulerStep`, `startUpEulerTraj`, `not_literalLoop_covers_M_sub_n`,
+  `ButcherTableau.taylorStepNonauto`, `rkg2Step_taylor_eq`, `rock4Step_taylor_eq`,
+  `storkExactRollout`, `storkTaylorRollout`.
 * Appendix F (`app:proof`) and Section 3.2 (`thm:STORK_convergence`):
   `fd3Deriv1_nonuniform_err`, `euler_linear_perturbation_order_one_global`.
-* `arXiv:2505.24210v1`-only pseudocode (condensed to prose in `v2` Appendix E):
+* Initial `v1`-only pseudocode (condensed to prose in `v2` Appendix E):
   `alg:preprocessing` (`literalAlg1HalfStep`, `not_literalAlg1HalfStep_consistent`,
   `startUpHalfStep`, `startUpStep1`, `ab2VarStep`, `startUpTraj`), `alg:STORK_noise_main`
   (`fd4Deriv1`–`fd4Deriv3`, `storkNoise4Rollout`), and `alg:stork_4_noise_step`
@@ -62,7 +68,19 @@ open NumericalAnalysis
 /-! ### Taylor Polynomials and Uniform Forward Finite Differences -/
 section AlgebraicOps
 variable {E : Type*} [AddCommGroup E] [Module ℝ E]
-/-- Second-order Taylor velocity polynomial `v₀ + dt • v₁ + (dt ^ 2 / 2) • v₂` (`main.tex:454`). -/
+/-- First-order Taylor velocity polynomial `v₀ + dt • v₁` (`iclr2026_conference.tex:1037`). -/
+noncomputable def taylorVelocity1 (v₀ v₁ : E) (dt : ℝ) : E := v₀ + dt • v₁
+/-- Definitional unfolding of `taylorVelocity1`. -/
+lemma taylorVelocity1_def (v₀ v₁ : E) (dt : ℝ) :
+    taylorVelocity1 v₀ v₁ dt = v₀ + dt • v₁ := by rfl
+/-- Evaluation formula for `taylorVelocity1`. -/
+@[grind =] lemma taylorVelocity1_apply (v₀ v₁ : E) (dt : ℝ) :
+    taylorVelocity1 v₀ v₁ dt = v₀ + dt • v₁ := by rfl
+/-- Evaluation of `taylorVelocity1` at `dt = 0`. -/
+@[simp, grind =] lemma taylorVelocity1_zero (v₀ v₁ : E) :
+    taylorVelocity1 v₀ v₁ 0 = v₀ := by simp [taylorVelocity1_apply]
+/-- Second-order Taylor velocity `v₀ + dt • v₁ + (dt ^ 2 / 2) • v₂`
+(`iclr2026_conference.tex:1038`). -/
 noncomputable def taylorVelocity2 (v₀ v₁ v₂ : E) (dt : ℝ) : E := v₀ + dt • v₁ + (dt ^ 2 / 2) • v₂
 /-- Definitional unfolding of `taylorVelocity2`. -/
 lemma taylorVelocity2_def (v₀ v₁ v₂ : E) (dt : ℝ) :
@@ -74,7 +92,7 @@ lemma taylorVelocity2_def (v₀ v₁ v₂ : E) (dt : ℝ) :
 @[simp, grind =] lemma taylorVelocity2_zero (v₀ v₁ v₂ : E) :
     taylorVelocity2 v₀ v₁ v₂ 0 = v₀ := by simp [taylorVelocity2_apply]
 /-- Third-order Taylor velocity polynomial
-`v₀ + dt • v₁ + (dt ^ 2 / 2) • v₂ + (dt ^ 3 / 6) • v₃` (`main.tex:455-457`). -/
+`v₀ + dt • v₁ + (dt ^ 2 / 2) • v₂ + (dt ^ 3 / 6) • v₃` (`iclr2026_conference.tex:1039-1041`). -/
 noncomputable def taylorVelocity3 (v₀ v₁ v₂ v₃ : E) (dt : ℝ) : E :=
   v₀ + dt • v₁ + (dt ^ 2 / 2) • v₂ + (dt ^ 3 / 6) • v₃
 /-- Definitional unfolding of `taylorVelocity3`. -/
@@ -86,30 +104,35 @@ lemma taylorVelocity3_def (v₀ v₁ v₂ v₃ : E) (dt : ℝ) : taylorVelocity3
 /-- Evaluation of `taylorVelocity3` at `dt = 0`. -/
 @[simp, grind =] lemma taylorVelocity3_zero (v₀ v₁ v₂ v₃ : E) :
     taylorVelocity3 v₀ v₁ v₂ v₃ 0 = v₀ := by simp [taylorVelocity3_apply]
-/-- Three-point uniform forward finite-difference first derivative (`appendix.tex:132`). -/
+/-- Two-point uniform forward finite-difference first derivative (`fig:stork_pipeline`). -/
+noncomputable def fd2Deriv1 (v₀ v₁ : E) (dt : ℝ) : E := dt⁻¹ • (v₁ - v₀)
+/-- Evaluation formula for `fd2Deriv1`. -/
+@[simp, grind =] lemma fd2Deriv1_apply (v₀ v₁ : E) (dt : ℝ) :
+    fd2Deriv1 v₀ v₁ dt = dt⁻¹ • (v₁ - v₀) := by rfl
+/-- 3-point uniform forward finite-difference 1st derivative (`v1` `alg:STORK_noise_main`). -/
 noncomputable def fd3Deriv1 (v₀ v₁ v₂ : E) (dt : ℝ) : E :=
   (2 * dt)⁻¹ • ((-3 : ℝ) • v₀ + (4 : ℝ) • v₁ - v₂)
 /-- Evaluation formula for `fd3Deriv1`. -/
 @[simp, grind =] lemma fd3Deriv1_apply (v₀ v₁ v₂ : E) (dt : ℝ) :
     fd3Deriv1 v₀ v₁ v₂ dt = (2 * dt)⁻¹ • ((-3 : ℝ) • v₀ + (4 : ℝ) • v₁ - v₂) := by rfl
-/-- Three-point uniform forward finite-difference second derivative (`appendix.tex:133`). -/
+/-- 3-point uniform forward finite-difference 2nd derivative (`v1` `alg:STORK_noise_main`). -/
 noncomputable def fd3Deriv2 (v₀ v₁ v₂ : E) (dt : ℝ) : E := (dt ^ 2)⁻¹ • (v₀ - (2 : ℝ) • v₁ + v₂)
 /-- Evaluation formula for `fd3Deriv2`. -/
 @[simp, grind =] lemma fd3Deriv2_apply (v₀ v₁ v₂ : E) (dt : ℝ) :
     fd3Deriv2 v₀ v₁ v₂ dt = (dt ^ 2)⁻¹ • (v₀ - (2 : ℝ) • v₁ + v₂) := by rfl
-/-- Four-point uniform forward finite-difference first derivative (`appendix.tex:136`). -/
+/-- 4-point uniform forward finite-difference 1st derivative (`v1` `alg:STORK_noise_main`). -/
 noncomputable def fd4Deriv1 (v₀ v₁ v₂ v₃ : E) (h : ℝ) : E :=
   (6 * h)⁻¹ • ((-11 : ℝ) • v₀ + (18 : ℝ) • v₁ - (9 : ℝ) • v₂ + (2 : ℝ) • v₃)
 /-- Evaluation formula for `fd4Deriv1`. -/
 @[simp, grind =] lemma fd4Deriv1_apply (v₀ v₁ v₂ v₃ : E) (h : ℝ) : fd4Deriv1 v₀ v₁ v₂ v₃ h =
     (6 * h)⁻¹ • ((-11 : ℝ) • v₀ + (18 : ℝ) • v₁ - (9 : ℝ) • v₂ + (2 : ℝ) • v₃) := by rfl
-/-- Four-point uniform forward finite-difference second derivative (`appendix.tex:137`). -/
+/-- 4-point uniform forward finite-difference 2nd derivative (`v1` `alg:STORK_noise_main`). -/
 noncomputable def fd4Deriv2 (v₀ v₁ v₂ v₃ : E) (h : ℝ) : E :=
   (h ^ 2)⁻¹ • ((2 : ℝ) • v₀ - (5 : ℝ) • v₁ + (4 : ℝ) • v₂ - v₃)
 /-- Evaluation formula for `fd4Deriv2`. -/
 @[simp, grind =] lemma fd4Deriv2_apply (v₀ v₁ v₂ v₃ : E) (h : ℝ) : fd4Deriv2 v₀ v₁ v₂ v₃ h =
     (h ^ 2)⁻¹ • ((2 : ℝ) • v₀ - (5 : ℝ) • v₁ + (4 : ℝ) • v₂ - v₃) := by rfl
-/-- Four-point uniform forward finite-difference third derivative (`appendix.tex:138`). -/
+/-- 4-point uniform forward finite-difference 3rd derivative (`v1` `alg:STORK_noise_main`). -/
 noncomputable def fd4Deriv3 (v₀ v₁ v₂ v₃ : E) (h : ℝ) : E :=
   (h ^ 3)⁻¹ • (-v₀ + (3 : ℝ) • v₁ - (3 : ℝ) • v₂ + v₃)
 /-- Evaluation formula for `fd4Deriv3`. -/
@@ -117,7 +140,7 @@ noncomputable def fd4Deriv3 (v₀ v₁ v₂ v₃ : E) (h : ℝ) : E :=
     fd4Deriv3 v₀ v₁ v₂ v₃ h = (h ^ 3)⁻¹ • (-v₀ + (3 : ℝ) • v₁ - (3 : ℝ) • v₂ + v₃) := by rfl
 end AlgebraicOps
 
-/-- **Erratum 4c Disproof (`main.tex:460`)**: no three-point finite-difference formula at nodes
+/-- **Erratum 4c Disproof (`iclr2026_conference.tex:1056`)**: no 3-point FD formula at nodes
 `0, 1, 2` can be exact for the third derivative of all polynomials of degree at most `3`,
 witnessed by `X * (X - 1) * (X - 2)`. -/
 theorem not_threePoint_third_deriv : ¬ ∃ α₀ α₁ α₂ : ℝ, ∀ p : Polynomial ℝ, p.natDegree ≤ 3 →
@@ -133,9 +156,9 @@ theorem not_threePoint_third_deriv : ¬ ∃ α₀ α₁ α₂ : ℝ, ∀ p : Pol
   simp only [p, Polynomial.eval_mul, Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_one,
     Polynomial.eval_ofNat, sub_self, mul_zero, zero_mul, add_zero, hd3] at hev; norm_num at hev
 
-/-- **Erratum 5b Disproof (`main.tex:545`, `appendix.tex:132-138`)**: applying `fd3Deriv1` with
-spacing `h₁` to `t ↦ t` on `0, h₁, 3 * h₁` (`h₁ ≠ 0`) gives `1 / 2`, producing a persistent
-`O(1)` error `1 / 2` relative to `deriv id 0 = 1`. -/
+/-- **Erratum 5b Disproof (`iclr2026_conference.tex:1056`, `v1` `alg:STORK_noise_main`)**:
+applying `fd3Deriv1` with spacing `h₁` to `t ↦ t` on `0, h₁, 3 * h₁` (`h₁ ≠ 0`) gives `1 / 2`,
+producing a persistent `O(1)` error `1 / 2` relative to `deriv id 0 = 1`. -/
 theorem fd3Deriv1_nonuniform_err {h₁ : ℝ} (hh₁ : h₁ ≠ 0) :
     fd3Deriv1 (0 : ℝ) h₁ (3 * h₁) h₁ = 1 / 2 ∧
       |fd3Deriv1 (0 : ℝ) h₁ (3 * h₁) h₁ - deriv id (0 : ℝ)| = 1 / 2 := by
@@ -143,10 +166,19 @@ theorem fd3Deriv1_nonuniform_err {h₁ : ℝ} (hh₁ : h₁ ≠ 0) :
     rw [fd3Deriv1_apply, smul_eq_mul]; field_simp [hh₁]; ring
   exact ⟨hval, by rw [hval, deriv_id]; norm_num⟩
 
-/-! ### Newton Divided Differences (3-Point and 4-Point) and Polynomial Exactness -/
+/-! ### Newton Divided Differences (2-, 3-, and 4-Point) and Polynomial Exactness -/
 section DividedDifferences
 variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 
+/-- First-order Newton divided difference `g[s₀, s₁]`. -/
+noncomputable def dd1 (s₀ s₁ : ℝ) (g₀ g₁ : E) : E := (s₁ - s₀)⁻¹ • (g₁ - g₀)
+/-- Evaluation formula for `dd1`. -/
+@[simp, grind =] lemma dd1_apply (s₀ s₁ : ℝ) (g₀ g₁ : E) :
+    dd1 s₀ s₁ g₀ g₁ = (s₁ - s₀)⁻¹ • (g₁ - g₀) := by rfl
+/-- On `s₁ = s₀ + dt`, `dd1 = fd2Deriv1`. -/
+theorem dd1_uniform (s₀ dt : ℝ) (g₀ g₁ : E) :
+    dd1 s₀ (s₀ + dt) g₀ g₁ = fd2Deriv1 g₀ g₁ dt := by
+  rw [dd1_apply, fd2Deriv1_apply, add_sub_cancel_left]
 /-- Second-order Newton divided difference `g[s₀, s₁, s₂]`. -/
 noncomputable def dd2 (s₀ s₁ s₂ : ℝ) (g₀ g₁ g₂ : E) : E :=
   (s₂ - s₀)⁻¹ • ((s₂ - s₁)⁻¹ • (g₂ - g₁) - (s₁ - s₀)⁻¹ • (g₁ - g₀))
@@ -251,6 +283,15 @@ private lemma dd2_taylorVelocity3 {a b c : ℝ} (hba : b - a ≠ 0) (hcb : c - b
       (taylorVelocity3 v₀ v₁ v₂ v₃ (c - s₀)) =
       (1 / 2 : ℝ) • v₂ + (((a - s₀) + (b - s₀) + (c - s₀)) / 6) • v₃ := by
   rw [dd2_apply, dd1_taylorVelocity3 hcb, dd1_taylorVelocity3 hba, inv_smul_eq_iff₀ hca]; module
+
+/-- Polynomial exactness of 2-point divided difference on linear functions `taylorVelocity1`. -/
+theorem taylorVelocity1_dd_exact {s₀ s₁ : ℝ} (h10 : s₁ - s₀ ≠ 0) (v₀ v₁ : E) (dt : ℝ) :
+    let p : ℝ → E := fun t ↦ taylorVelocity1 v₀ v₁ (t - s₀)
+    taylorVelocity1 (p s₀) (dd1 s₀ s₁ (p s₀) (p s₁)) dt = p (s₀ + dt) := by
+  intro p; have h1 : dd1 s₀ s₁ (p s₀) (p s₁) = v₁ := by
+    simp only [p, dd1_apply, taylorVelocity1_apply, sub_self, zero_smul, add_zero,
+      add_sub_cancel_left]; exact inv_smul_smul₀ h10 v₁
+  rw [h1]; simp [p, taylorVelocity1_apply]
 
 /-- Polynomial exactness of 3-point divided differences on quadratics `taylorVelocity2`. -/
 theorem taylorVelocity2_dd_exact {s₀ s₁ s₂ : ℝ} (h10 : s₁ - s₀ ≠ 0) (h21 : s₂ - s₁ ≠ 0)
@@ -510,6 +551,56 @@ private lemma norm_taylorVelocity2_dd_zero_le (k : ℕ) {s₀ s₁ s₂ dt r h D
     exact (mul_le_mul hfac (norm_dd2_zero_le k hr hh h10 h21 h20 hC he₁ he₂) (norm_nonneg _)
       (by positivity)).trans_eq (by rw [show h ^ (k + 2) = h ^ 2 * h ^ k by ring]; ring)
   exact (norm_add_le _ _).trans (by linarith)
+/-- Sharp `C^2` perturbation and truncation bound for `taylorVelocity1` on quasi-uniform meshes. -/
+theorem norm_taylorVelocity1_dd_sub_le {g : ℝ → E} {a b s₀ s₁ dt r h δ M₂ : ℝ} {g₀' g₁' : E}
+    (hr : 0 < r) (hh : 0 < h) (ha : a ≤ s₀) (hb : s₁ ≤ b)
+    (h10 : r * h ≤ s₁ - s₀) (h10_le : s₁ - s₀ ≤ h)
+    (hdt_mem : s₀ + dt ∈ Set.Icc a b) (hdt : |dt| ≤ h)
+    (hg0 : ‖g₀' - g s₀‖ ≤ δ) (hg1 : ‖g₁' - g s₁‖ ≤ δ)
+    (hg : ContDiffOn ℝ 2 g (Set.Icc a b))
+    (hM₂ : ∀ t ∈ Set.Icc a b, ‖iteratedDerivWithin 2 g (Set.Icc a b) t‖ ≤ M₂) :
+    ‖taylorVelocity1 g₀' (dd1 s₀ s₁ g₀' g₁') dt - g (s₀ + dt)‖ ≤
+      (1 + 2 / r) * δ + (1 + 1 / r) * M₂ * h ^ 2 := by
+  have hdp := mul_pos hr hh; have h10p := lt_of_lt_of_le hdp h10
+  have hs₀ : s₀ ∈ Set.Icc a b := ⟨ha, by linarith⟩
+  have hM₂_nn : 0 ≤ M₂ := (norm_nonneg _).trans (hM₂ s₀ hs₀)
+  let T₁ : ℝ → E := fun t ↦ taylorVelocity1 (g s₀) (derivWithin g (Set.Icc a b) s₀) (t - s₀)
+  have hT_ex : taylorVelocity1 (T₁ s₀) (dd1 s₀ s₁ (T₁ s₀) (T₁ s₁)) dt = T₁ (s₀ + dt) := by
+    simpa [T₁] using taylorVelocity1_dd_exact h10p.ne' _ _ dt
+  have hT1 : ‖g s₁ - T₁ s₁‖ ≤ M₂ * h ^ 2 := by
+    have hr1 := norm_sub_taylorSum_one_le hg hs₀ (dt := s₁ - s₀)
+      (by simpa using ⟨by linarith, hb⟩) hM₂
+    rw [abs_of_pos h10p, add_sub_cancel] at hr1
+    exact hr1.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ h10p.le h10_le 2) hM₂_nn)
+  have hTdt : ‖T₁ (s₀ + dt) - g (s₀ + dt)‖ ≤ M₂ * h ^ 2 := by
+    have hr1 := norm_sub_taylorSum_one_le hg hs₀ hdt_mem hM₂; rw [norm_sub_rev] at hr1
+    simpa [T₁, taylorVelocity1_apply] using
+      hr1.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (abs_nonneg _) hdt 2) hM₂_nn)
+  have hfac : |dt * (s₁ - s₀)⁻¹| ≤ 1 / r := by
+    rw [abs_mul, abs_inv, abs_of_pos h10p]
+    exact (mul_le_mul hdt ((inv_le_inv₀ h10p hdp).mpr h10) (by positivity) hh.le).trans_eq
+      (by field_simp [hr.ne', hh.ne'])
+  have hpert : ‖taylorVelocity1 (g₀' - g s₀) (dd1 s₀ s₁ (g₀' - g s₀) (g₁' - g s₁)) dt‖ ≤
+      (1 + 2 / r) * δ := by
+    rw [taylorVelocity1_apply, dd1_apply, smul_smul]
+    refine (norm_add_le _ _).trans ?_; rw [norm_smul, Real.norm_eq_abs]
+    have h2δ : ‖g₁' - g s₁ - (g₀' - g s₀)‖ ≤ 2 * δ :=
+      (norm_sub_le _ _).trans (by linarith)
+    have hmul := (mul_le_mul hfac h2δ (norm_nonneg _) (by positivity)).trans_eq
+      (show (1 / r) * (2 * δ) = (2 / r) * δ by ring)
+    exact (add_le_add hg0 hmul).trans_eq (by ring)
+  have htrunc : ‖taylorVelocity1 (0 : E) (dd1 s₀ s₁ 0 (g s₁ - T₁ s₁)) dt‖ ≤
+      (1 / r) * M₂ * h ^ 2 := by
+    rw [taylorVelocity1_apply, dd1_apply, zero_add, sub_zero, smul_smul, norm_smul,
+      Real.norm_eq_abs]
+    exact (mul_le_mul hfac hT1 (norm_nonneg _) (by positivity)).trans_eq (by ring)
+  rw [show taylorVelocity1 g₀' (dd1 s₀ s₁ g₀' g₁') dt - g (s₀ + dt) =
+      taylorVelocity1 (g₀' - g s₀) (dd1 s₀ s₁ (g₀' - g s₀) (g₁' - g s₁)) dt +
+      taylorVelocity1 (0 : E) (dd1 s₀ s₁ 0 (g s₁ - T₁ s₁)) dt + (T₁ (s₀ + dt) - g (s₀ + dt)) by
+    rw [← hT_ex, ← (by simp [T₁] : g s₀ - T₁ s₀ = 0)]
+    simp only [taylorVelocity1_apply, dd1_apply]; module]
+  refine ((norm_add_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)).trans ?_
+  linarith
 /-- Sharp `C^3` perturbation and truncation bound for `taylorVelocity2` on quasi-uniform meshes. -/
 theorem norm_taylorVelocity2_dd_sub_le {g : ℝ → E} {a b s₀ s₁ s₂ dt r h δ M₃ : ℝ} {g₀' g₁' g₂' : E}
     (hr : 0 < r) (hh : 0 < h) (ha : a ≤ s₀) (hb : s₂ ≤ b)
@@ -642,13 +733,13 @@ end DDBounds
 section StartUpAlg
 variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 
-/-- Literal Algorithm 1 half-step expression (`main.tex:471`), referencing `xHalf` on the RHS. -/
+/-- Literal `v1` start-up half-step (`v1` `alg:preprocessing`), referencing `xHalf` on the RHS. -/
 noncomputable def literalAlg1HalfStep (v : ℝ → E → E) (tM hM : ℝ) (xM xHalf : E) : E :=
   xHalf - ((1 / 2 : ℝ) * hM) • v tM xM
 /-- Definitional unfolding of `literalAlg1HalfStep`. -/
 lemma literalAlg1HalfStep_def (v : ℝ → E → E) (tM hM : ℝ) (xM xHalf : E) :
     literalAlg1HalfStep v tM hM xM xHalf = xHalf - ((1 / 2 : ℝ) * hM) • v tM xM := by rfl
-/-- **Erratum 4a Disproof (`main.tex:471`)**: for `hM ≠ 0` and `v tM xM ≠ 0`,
+/-- **Erratum 4a Disproof (`v1` `alg:preprocessing`)**: for `hM ≠ 0` and `v tM xM ≠ 0`,
 `xHalf = literalAlg1HalfStep v tM hM xM xHalf` admits no solution. -/
 theorem not_literalAlg1HalfStep_consistent (v : ℝ → E → E) {tM hM : ℝ} {xM : E}
     (hh : hM ≠ 0) (hv : v tM xM ≠ 0) :
@@ -656,13 +747,13 @@ theorem not_literalAlg1HalfStep_consistent (v : ℝ → E → E) {tM hM : ℝ} {
   rintro ⟨xHalf, hx⟩
   rw [literalAlg1HalfStep_def, eq_sub_iff_add_eq, add_eq_left, smul_eq_zero] at hx
   exact hx.elim (mul_ne_zero (by norm_num) hh) hv
-/-- Repaired Algorithm 1 half-step Euler approximation `x_{M - 1/2}` (`main.tex:471`). -/
+/-- Repaired `v1` half-step Euler approximation `x_{M - 1/2}` (`v1` `alg:preprocessing`). -/
 noncomputable def startUpHalfStep (v : ℝ → E → E) (tM hM : ℝ) (xM : E) : E :=
   xM - ((1 / 2 : ℝ) * hM) • v tM xM
 /-- Evaluation formula for `startUpHalfStep`. -/
 @[simp, grind =] lemma startUpHalfStep_apply (v : ℝ → E → E) (tM hM : ℝ) (xM : E) :
     startUpHalfStep v tM hM xM = xM - ((1 / 2 : ℝ) * hM) • v tM xM := by rfl
-/-- Repaired Algorithm 1 first full step `x_{M - 1}` (`main.tex:472`). -/
+/-- Repaired `v1` first full step `x_{M - 1}` (`v1` `alg:preprocessing`). -/
 noncomputable def startUpStep1 (v : ℝ → E → E) (tM hM : ℝ) (xM : E) : E :=
   let xHalf := startUpHalfStep v tM hM xM
   xHalf - ((3 / 4 : ℝ) * hM) • v (tM - (1 / 2 : ℝ) * hM) xHalf + ((1 / 4 : ℝ) * hM) • v tM xM
@@ -671,7 +762,7 @@ noncomputable def startUpStep1 (v : ℝ → E → E) (tM hM : ℝ) (xM : E) : E 
     startUpStep1 v tM hM xM = startUpHalfStep v tM hM xM -
       ((3 / 4 : ℝ) * hM) • v (tM - (1 / 2 : ℝ) * hM) (startUpHalfStep v tM hM xM) +
       ((1 / 4 : ℝ) * hM) • v tM xM := by rfl
-/-- Variable-step two-step Adams--Bashforth backward update (`main.tex:473, 475`). -/
+/-- Variable-step two-step Adams--Bashforth backward update (`iclr2026_conference.tex:986`). -/
 noncomputable def ab2VarStep (v : ℝ → E → E) (t_prev t_curr h_prev h_curr : ℝ)
     (x_prev x_curr : E) : E :=
   x_curr - (h_curr ^ 2 / (2 * h_prev) + h_curr) • v t_curr x_curr +
@@ -688,7 +779,7 @@ lemma startUpStep1_eq_ab2VarStep (v : ℝ → E → E) (tM : ℝ) {hM : ℝ} (hh
   rw [startUpStep1_apply, ab2VarStep_apply, show ((1 / 2 : ℝ) * hM) ^ 2 / (2 * ((1 / 2 : ℝ) * hM)) =
       (1 / 4 : ℝ) * hM by field_simp [hh]; ring,
     show (1 / 4 : ℝ) * hM + (1 / 2 : ℝ) * hM = (3 / 4 : ℝ) * hM by ring]
-/-- Repaired Algorithm 1 start-up trajectory (`main.tex:465-478`). -/
+/-- Repaired `v1` half-step start-up trajectory (`v1` `alg:preprocessing`). -/
 noncomputable def startUpTraj (v : ℝ → E → E) (grid : ℕ → ℝ) (M : ℕ) (xM : E) (i : ℕ) : E :=
   if M ≤ i then xM
   else if i = M - 1 then startUpStep1 v (grid M) (grid M - grid (M - 1)) xM
@@ -709,6 +800,32 @@ lemma startUpTraj_step (v : ℝ → E → E) (grid : ℕ → ℝ) {M i : ℕ} (h
       (grid (i + 2) - grid (i + 1)) (grid (i + 1) - grid i)
       (startUpTraj v grid M xM (i + 2)) (startUpTraj v grid M xM (i + 1)) := by
   conv_lhs => unfold startUpTraj; rw [ite_eq_right (by omega), ite_eq_right (by omega)]
+/-- Single full backward Euler start-up step `xM - hM • v tM xM` (`v2` Algorithms 1–2). -/
+noncomputable def startUpEulerStep (v : ℝ → E → E) (tM hM : ℝ) (xM : E) : E :=
+  xM - hM • v tM xM
+@[simp, grind =] lemma startUpEulerStep_apply (v : ℝ → E → E) (tM hM : ℝ) (xM : E) :
+    startUpEulerStep v tM hM xM = xM - hM • v tM xM := by rfl
+/-- `v2` Algorithms 1–2 start-up trajectory: one full Euler step at `M - 1`, then `ab2VarStep`. -/
+noncomputable def startUpEulerTraj (v : ℝ → E → E) (grid : ℕ → ℝ) (M : ℕ) (xM : E) (i : ℕ) : E :=
+  if M ≤ i then xM
+  else if i = M - 1 then startUpEulerStep v (grid M) (grid M - grid (M - 1)) xM
+  else ab2VarStep v (grid (i + 2)) (grid (i + 1)) (grid (i + 2) - grid (i + 1))
+    (grid (i + 1) - grid i) (startUpEulerTraj v grid M xM (i + 2))
+    (startUpEulerTraj v grid M xM (i + 1))
+termination_by M - i
+decreasing_by all_goals omega
+@[simp, grind =] lemma startUpEulerTraj_of_le (v : ℝ → E → E) (grid : ℕ → ℝ) (M : ℕ) (xM : E)
+    {i : ℕ} (hi : M ≤ i) : startUpEulerTraj v grid M xM i = xM := by
+  unfold startUpEulerTraj; simp [hi]
+lemma startUpEulerTraj_M_sub_one (v : ℝ → E → E) (grid : ℕ → ℝ) {M : ℕ} (hM : 1 ≤ M) (xM : E) :
+    startUpEulerTraj v grid M xM (M - 1) =
+      startUpEulerStep v (grid M) (grid M - grid (M - 1)) xM := by
+  conv_lhs => unfold startUpEulerTraj; rw [ite_eq_right (by omega), ite_eq_left rfl]
+lemma startUpEulerTraj_step (v : ℝ → E → E) (grid : ℕ → ℝ) {M i : ℕ} (hi : i + 2 ≤ M) (xM : E) :
+    startUpEulerTraj v grid M xM i = ab2VarStep v (grid (i + 2)) (grid (i + 1))
+      (grid (i + 2) - grid (i + 1)) (grid (i + 1) - grid i)
+      (startUpEulerTraj v grid M xM (i + 2)) (startUpEulerTraj v grid M xM (i + 1)) := by
+  conv_lhs => unfold startUpEulerTraj; rw [ite_eq_right (by omega), ite_eq_right (by omega)]
 end StartUpAlg
 
 section StartUpBounds
@@ -870,19 +987,19 @@ theorem norm_startUpTraj_sub_sol_le {v : ℝ → E → E} {x : ℝ → E} {grid 
     exact hab2_step (j := M - 3) (d₁ := c₂) (d₂ := c₁) (by omega) (hc₁_nn.trans hc₁₂) hc₁_nn h1' h2'
 end StartUpBounds
 
-/-- **Erratum 4b Disproof (`main.tex:506, 525`)**: `Icc 0 (M - n - 1)` omits `M - n` and hits `0`
-when `n < M`, whereas `Icc 1 (M - n)` includes `M - n` and excludes `0`. -/
+/-- **Erratum 4b Disproof (`iclr2026_conference.tex:989,1014`)**: `Icc 0 (M - n - 1)` omits `M - n`
+and hits `0` when `n < M`, whereas `Icc 1 (M - n)` includes `M - n` and excludes `0`. -/
 theorem not_literalLoop_covers_M_sub_n {M n : ℕ} (hn : n < M) :
     (M - n) ∉ Finset.Icc 0 (M - n - 1) ∧ 0 ∈ Finset.Icc 0 (M - n - 1) ∧
       (M - n) ∈ Finset.Icc 1 (M - n) ∧ 0 ∉ Finset.Icc 1 (M - n) := by
   simp only [Finset.mem_Icc]; omega
-/-- Literal Algorithm 5 stage 1 (`appendix.tex:155`), omitting the drift/scaling map `F`. -/
+/-- Literal `v1` Alg 5 stage 1 (`v1` `alg:stork_4_noise_step`), omitting the drift/scaling `F`. -/
 noncomputable def literalAlg5Stage1 {E : Type*} [AddCommGroup E] [Module ℝ E]
     (μ₁ h : ℝ) (eps₀ y₀ : E) : E := y₀ - (h * μ₁) • eps₀
 /-- Definitional unfolding of `literalAlg5Stage1`. -/
 lemma literalAlg5Stage1_def {E : Type*} [AddCommGroup E] [Module ℝ E]
     (μ₁ h : ℝ) (eps₀ y₀ : E) : literalAlg5Stage1 μ₁ h eps₀ y₀ = y₀ - (h * μ₁) • eps₀ := by rfl
-/-- **Erratum 4d Disproof (`appendix.tex:155`)**: for `μ₁ ≠ 0`, `h ≠ 0`, and
+/-- **Erratum 4d Disproof (`v1` `alg:stork_4_noise_step`)**: for `μ₁ ≠ 0`, `h ≠ 0`, and
 `dmRhs f g σ eps₀ y₀ t₀ ≠ eps₀`, `literalAlg5Stage1` differs from the repaired `F`-stage. -/
 theorem not_literalAlg5Stage1_eq_repaired {E : Type*} [AddCommGroup E] [Module ℝ E]
     (f g σ : ℝ → ℝ) (μ₁ h t₀ : ℝ) (eps₀ y₀ : E) (hμ : μ₁ ≠ 0) (hh : h ≠ 0)
@@ -890,8 +1007,8 @@ theorem not_literalAlg5Stage1_eq_repaired {E : Type*} [AddCommGroup E] [Module �
     literalAlg5Stage1 μ₁ h eps₀ y₀ ≠ y₀ - (h * μ₁) • dmRhs f g σ eps₀ y₀ t₀ := by
   rw [literalAlg5Stage1_def]
   exact fun heq ↦ hne ((smul_right_inj (mul_ne_zero hh hμ)).mp (sub_right_inj.mp heq)).symm
-/-- **Erratum 5a Disproof (`appendix.tex:212-214`)**: `O(h)` Euler stage perturbations give global
-error `M * h^2 = 1 / M` on `[0, 1]`, refuting `O(h^2)` global convergence. -/
+/-- **Erratum 5a Disproof (`iclr2026_conference.tex:1054-1058`)**: `O(h)` Euler stage perturbations
+give global error `M * h^2 = 1 / M` on `[0, 1]`, refuting `O(h^2)` global convergence. -/
 theorem euler_linear_perturbation_order_one_global :
     (∀ (M : ℕ) (h : ℝ), (fun x : ℝ ↦ x + h * (0 + h))^[M] 0 = (M : ℝ) * h ^ 2) ∧
     ¬ ∃ C : ℝ, 0 ≤ C ∧ ∀ M : ℕ, 1 ≤ M → let h := (1 : ℝ) / (M : ℝ)
@@ -933,8 +1050,8 @@ private lemma explicit_stage_zero_eq {T : ButcherTableau s} (hExp : T.IsExplicit
   refine ⟨?_, by rw [ButcherTableau.explicitStagesNonauto_apply]; simp [hj]⟩
   rw [(ButcherTableau.isNodeConsistent_iff.mp hnc) j]; exact Finset.sum_eq_zero fun k _ ↦
     (ButcherTableau.isExplicit_iff.mp hExp) j k (Fin.le_def.mpr (by omega))
-/-- Explicit noise-DM Runge–Kutta stage recursion (`appendix.tex:152-167`): uses `ε y₀ t₀` at
-stage `0` and `epsApprox j` at stages `j ≥ 1`, evaluating exact stage states inside `dmRhs`. -/
+/-- Explicit noise-DM Runge–Kutta stage recursion (`iclr2026_conference.tex:1044`): uses `ε y₀ t₀`
+at stage `0` and `epsApprox j` at stages `j ≥ 1`, evaluating exact stage states inside `dmRhs`. -/
 noncomputable def ButcherTableau.dmNoiseStagesNonauto (T : ButcherTableau s) (f g σ : ℝ → ℝ)
     (ε : E → ℝ → E) (epsApprox : Fin s → E) (t₀ h : ℝ) (y₀ : E) : Fin s → E
   | i => y₀ + h • ∑ j : Fin s, if j.1 < i.1 then T.matrix i j •
@@ -955,7 +1072,7 @@ termination_by i => i.1
     (f g σ : ℝ → ℝ) (ε : E → ℝ → E) (epsApprox : Fin s → E) (t₀ h : ℝ) (y₀ : E) :
     ButcherTableau.dmNoiseStagesNonauto T f g σ ε epsApprox t₀ h y₀ 0 = y₀ := by
   rw [ButcherTableau.dmNoiseStagesNonauto_apply]; simp
-/-- Explicit noise-DM Runge–Kutta one-step update (`appendix.tex:152-167`), pairing `epsApprox`
+/-- Explicit noise-DM Runge–Kutta step (`iclr2026_conference.tex:1044`), pairing `epsApprox`
 on stages `j ≥ 1` with `ButcherTableau.dmNoiseStagesNonauto` inside `dmRhs`. -/
 noncomputable def ButcherTableau.dmNoiseStepNonauto (T : ButcherTableau s) (f g σ : ℝ → ℝ)
     (ε : E → ℝ → E) (epsApprox : Fin s → E) (t₀ h : ℝ) (y₀ : E) : E :=
@@ -1079,8 +1196,8 @@ end TaylorStepBounds
 /-! ### Stage-by-Stage Equivalence for STORK-2 and Repaired STORK-4 -/
 section TaylorStageEquiv
 variable {E : Type*} [AddCommGroup E] [Module ℝ E]
-/-- Three-term RKG2 stage recursion (`main.tex:509-513`, Algorithm 2) using `v t₀ y₀` at stage `0`
-and virtual/Taylor evaluations `vApprox` at stages `j ≥ 1`. -/
+/-- Three-term RKG2 stage recursion (`iclr2026_conference.tex:990-994`, Alg. 1) using `v t₀ y₀`
+at stage `0` and virtual/Taylor evaluations `vApprox` at stages `j ≥ 1`. -/
 noncomputable def rkg2TaylorStages (s : ℕ) (v : ℝ → E → E) (vApprox : Fin s → E)
     (t₀ h : ℝ) (y₀ : E) : ℕ → E
   | 0 => y₀
@@ -1167,8 +1284,8 @@ theorem rkg2Step_taylor_eq (s : ℕ) (v : ℝ → E → E) (vApprox : Fin s → 
         rkg2Tableau_explicitStepNonauto_eq_rkg2Step, rkg2Step_def, rkg2TaylorStep_def, hst s le_rfl]
 private def stageEval (s : ℕ) (v : ℝ → E → E) (vApprox : Fin s → E) (t₀ : ℝ) (y₀ : E)
     (k : ℕ) : E := if k = 0 then v t₀ y₀ else if hk : k < s then vApprox ⟨k, hk⟩ else 0
-/-- Repaired Chebyshev three-term stage recursion (`main.tex:529-535`, `κ_j = -1 - ν_j`) using
-`v t₀ y₀` at stage `0` and virtual/Taylor evaluations `vApprox` at stages `j ≥ 1`. -/
+/-- Repaired Chebyshev 3-term recursion (`iclr2026_conference.tex:1018-1022`, `κ_j = -1 - ν_j`)
+using `v t₀ y₀` at stage `0` and virtual/Taylor evaluations `vApprox` at stages `j ≥ 1`. -/
 noncomputable def rock4ChebTaylorStages (s : ℕ) (μ ν : ℕ → ℝ) (v : ℝ → E → E)
     (vApprox : Fin s → E) (t₀ h : ℝ) (y₀ : E) : ℕ → E
   | 0 => y₀
@@ -1191,8 +1308,8 @@ lemma rock4ChebTaylorStages_add_two (s : ℕ) (μ ν : ℕ → ℝ) (v : ℝ →
       (h * μ (j + 2)) • (if hj : j + 1 < s then vApprox ⟨j + 1, hj⟩ else 0) -
         ν (j + 2) • rock4ChebTaylorStages s μ ν v vApprox t₀ h y₀ (j + 1) -
         (-1 - ν (j + 2)) • rock4ChebTaylorStages s μ ν v vApprox t₀ h y₀ j := by rfl
-/-- Repaired `s`-stage ROCK4 Taylor-virtual-NFE step (`main.tex:520-540`, `appendix.tex:102-109`):
-advances `s - 4` Chebyshev stages and finishes with `bFin`, or falls back to `rkg2TaylorStep`. -/
+/-- Repaired `s`-stage ROCK4 Taylor step (`iclr2026_conference.tex:571-578,940-945`): advances
+`s - 4` Chebyshev stages and finishes with `bFin`, or falls back to `rkg2TaylorStep`. -/
 noncomputable def rock4TaylorStep (s : ℕ) (μ ν : ℕ → ℝ) (bFin : Fin 4 → ℝ) (v : ℝ → E → E)
     (vApprox : Fin s → E) (t₀ h : ℝ) (y₀ : E) : E :=
   if _hs : s < 5 then rkg2TaylorStep s v vApprox t₀ h y₀
@@ -1265,9 +1382,26 @@ theorem rock4Step_taylor_eq (s : ℕ) (μ ν : ℕ → ℝ) (aFin : Fin 4 → Fi
         show ¬(s - 4 + l.1 < s - 4) by omega, ↓reduceIte, show s - 4 + l.1 ≠ 0 by omega, hfin]
 end TaylorStageEquiv
 
-/-! ### Backward STORK Rollouts (`Alg 2–5`) -/
+/-- Taylor expansion order `n ∈ {1, 2, 3}` (`v2` Algorithms 1–2, `iclr2026_conference.tex:980`). -/
+inductive TaylorOrder : Type | one | two | three deriving DecidableEq, Repr
+/-- Numeric Taylor expansion order (`1`, `2`, or `3`). -/
+def TaylorOrder.toNat : TaylorOrder → ℕ | .one => 1 | .two => 2 | .three => 3
+/-- Minimum `ContDiff` order required on the ODE vector field for `O(h^2)` STORK convergence. -/
+def TaylorOrder.minContDiff : TaylorOrder → ℕ | .one => 3 | .two => 3 | .three => 4
+@[simp] lemma TaylorOrder.toNat_one : TaylorOrder.one.toNat = 1 := by rfl
+@[simp] lemma TaylorOrder.toNat_two : TaylorOrder.two.toNat = 2 := by rfl
+@[simp] lemma TaylorOrder.toNat_three : TaylorOrder.three.toNat = 3 := by rfl
+@[simp] lemma TaylorOrder.minContDiff_three : TaylorOrder.three.minContDiff = 4 := by rfl
+lemma TaylorOrder.three_le_minContDiff (o : TaylorOrder) : 3 ≤ o.minContDiff := by
+  cases o <;> decide
+lemma TaylorOrder.minContDiff_le_five (o : TaylorOrder) : o.minContDiff ≤ 5 := by
+  cases o <;> decide
+
+/-! ### Backward STORK Rollouts (`Alg 1–5`) -/
 section StorkRollouts
 variable {E : Type*} [AddCommGroup E] [Module ℝ E]
+private noncomputable def dd1TaylorAt (g₁ g₂ : E) (s₁ s₂ dt : ℝ) : E :=
+  taylorVelocity1 g₁ (dd1 s₁ s₂ g₁ g₂) dt
 private noncomputable def dd2TaylorAt (g₁ g₂ g₃ : E) (s₁ s₂ s₃ dt : ℝ) : E :=
   taylorVelocity2 g₁ (ddDeriv1 s₁ s₂ s₃ g₁ g₂ g₃) (ddDeriv2 s₁ s₂ s₃ g₁ g₂ g₃) dt
 private noncomputable def dd3TaylorAt (g₁ g₂ g₃ g₄ : E) (s₁ s₂ s₃ s₄ dt : ℝ) : E :=
@@ -1291,156 +1425,73 @@ lemma storkExactRollout_step {s : ℕ} (T : ButcherTableau s) (v : ℝ → E →
     storkExactRollout T v grid M xM i = T.explicitStepNonauto v (grid (i + 1))
       (grid i - grid (i + 1)) (storkExactRollout T v grid M xM (i + 1)) := by
   conv_lhs => unfold storkExactRollout; rw [ite_eq_right (by omega)]
-/-- Repaired backward STORK-2 / STORK-4 Taylor-virtual-NFE rollout (`main.tex:500-540`): uses
-`startUpTraj` on the initial two (`useFourPt = false`) or three (`useFourPt = true`) steps, then
-`ButcherTableau.taylorStepNonauto` with 3- or 4-point divided-difference Taylor polynomials. -/
-noncomputable def storkTaylorRollout {s : ℕ} (T : ButcherTableau s) (useFourPt : Bool)
-    (v : ℝ → E → E) (grid : ℕ → ℝ) (M : ℕ) (xM : E) (i : ℕ) : E := if M ≤ i then xM
-  else if useFourPt then if i + 4 ≤ M then
-      let y1 := storkTaylorRollout T useFourPt v grid M xM (i + 1); let g1 := v (grid (i + 1)) y1
-      let g2 := v (grid (i + 2)) (storkTaylorRollout T useFourPt v grid M xM (i + 2))
-      let g3 := v (grid (i + 3)) (storkTaylorRollout T useFourPt v grid M xM (i + 3))
-      let g4 := v (grid (i + 4)) (storkTaylorRollout T useFourPt v grid M xM (i + 4))
-      ButcherTableau.taylorStepNonauto T v (fun j ↦ dd3TaylorAt g1 g2 g3 g4 (grid (i + 1))
-        (grid (i + 2)) (grid (i + 3)) (grid (i + 4)) ((grid i - grid (i + 1)) * T.nodes j))
-        (grid (i + 1)) (grid i - grid (i + 1)) y1 else startUpTraj v grid M xM i
-  else if i + 3 ≤ M then
-    let y1 := storkTaylorRollout T useFourPt v grid M xM (i + 1); let g1 := v (grid (i + 1)) y1
-    let g2 := v (grid (i + 2)) (storkTaylorRollout T useFourPt v grid M xM (i + 2))
-    let g3 := v (grid (i + 3)) (storkTaylorRollout T useFourPt v grid M xM (i + 3))
-    ButcherTableau.taylorStepNonauto T v (fun j ↦ dd2TaylorAt g1 g2 g3 (grid (i + 1))
-      (grid (i + 2)) (grid (i + 3)) ((grid i - grid (i + 1)) * T.nodes j))
-      (grid (i + 1)) (grid i - grid (i + 1)) y1 else startUpTraj v grid M xM i
+/-- Repaired backward STORK-2 / STORK-4 Taylor rollout (`v2` Algorithms 1–2, `n ∈ {1, 2, 3}`):
+uses `startUpEulerTraj` (Euler + AB2) for `M < i + (order.toNat + 1)`, then `taylorStepNonauto`. -/
+noncomputable def storkTaylorRollout {s : ℕ} (T : ButcherTableau s) (order : TaylorOrder)
+    (v : ℝ → E → E) (grid : ℕ → ℝ) (M : ℕ) (xM : E) (i : ℕ) : E :=
+  if M ≤ i then xM
+  else if i + (order.toNat + 1) ≤ M then
+    let y1 := storkTaylorRollout T order v grid M xM (i + 1); let g1 := v (grid (i + 1)) y1
+    let g2 := v (grid (i + 2)) (storkTaylorRollout T order v grid M xM (i + 2))
+    let dt := fun j : Fin s ↦ (grid i - grid (i + 1)) * T.nodes j
+    let vApprox : Fin s → E := match order with
+      | .one => fun j ↦ dd1TaylorAt g1 g2 (grid (i + 1)) (grid (i + 2)) (dt j)
+      | .two => let g3 := v (grid (i + 3)) (storkTaylorRollout T order v grid M xM (i + 3))
+        fun j ↦ dd2TaylorAt g1 g2 g3 (grid (i + 1)) (grid (i + 2)) (grid (i + 3)) (dt j)
+      | .three => let g3 := v (grid (i + 3)) (storkTaylorRollout T order v grid M xM (i + 3))
+        let g4 := v (grid (i + 4)) (storkTaylorRollout T order v grid M xM (i + 4))
+        fun j ↦ dd3TaylorAt g1 g2 g3 g4 (grid (i + 1)) (grid (i + 2)) (grid (i + 3))
+          (grid (i + 4)) (dt j)
+    ButcherTableau.taylorStepNonauto T v vApprox (grid (i + 1)) (grid i - grid (i + 1)) y1
+  else startUpEulerTraj v grid M xM i
 termination_by M - i
 decreasing_by all_goals omega
-/-- Unfolding `storkTaylorRollout` for `M ≤ i`. -/
-@[simp, grind =] lemma storkTaylorRollout_of_le {s : ℕ} (T : ButcherTableau s) (useFourPt : Bool)
+@[simp, grind =] lemma storkTaylorRollout_of_le {s : ℕ} (T : ButcherTableau s) (order : TaylorOrder)
     (v : ℝ → E → E) (grid : ℕ → ℝ) (M : ℕ) (xM : E) {i : ℕ} (hi : M ≤ i) :
-    storkTaylorRollout T useFourPt v grid M xM i = xM := by unfold storkTaylorRollout; simp [hi]
-/-- Start-up equality `storkTaylorRollout T false = startUpTraj` when `M < i + 3`. -/
-lemma storkTaylorRollout_startUp_two {s : ℕ} (T : ButcherTableau s) (v : ℝ → E → E)
-    (grid : ℕ → ℝ) {M i : ℕ} (hi : M < i + 3) (xM : E) :
-    storkTaylorRollout T false v grid M xM i = startUpTraj v grid M xM i := by
+    storkTaylorRollout T order v grid M xM i = xM := by unfold storkTaylorRollout; simp [hi]
+/-- Start-up equality `storkTaylorRollout T order = startUpEulerTraj` when
+`M < i + (order.toNat + 1)`. -/
+lemma storkTaylorRollout_startUp {s : ℕ} (T : ButcherTableau s) (order : TaylorOrder)
+    (v : ℝ → E → E) (grid : ℕ → ℝ) {M i : ℕ} (hi : M < i + (order.toNat + 1)) (xM : E) :
+    storkTaylorRollout T order v grid M xM i = startUpEulerTraj v grid M xM i := by
   by_cases hM : M ≤ i; · simp [hM]
-  · conv_lhs => unfold storkTaylorRollout; rw [ite_eq_right hM,
-      ite_eq_right Bool.false_ne_true, ite_eq_right (by omega)]
-/-- Start-up equality `storkTaylorRollout T true = startUpTraj` when `M < i + 4`. -/
-lemma storkTaylorRollout_startUp_three {s : ℕ} (T : ButcherTableau s) (v : ℝ → E → E)
-    (grid : ℕ → ℝ) {M i : ℕ} (hi : M < i + 4) (xM : E) :
-    storkTaylorRollout T true v grid M xM i = startUpTraj v grid M xM i := by
-  by_cases hM : M ≤ i; · simp [hM]
-  · conv_lhs => unfold storkTaylorRollout; rw [ite_eq_right hM,
-      ite_eq_left rfl, ite_eq_right (by omega)]
-/-- Recursive 3-point main-phase step `i + 3 ≤ M` of `storkTaylorRollout T false`. -/
+  · conv_lhs => unfold storkTaylorRollout; rw [ite_eq_right hM, ite_eq_right (by omega)]
+lemma storkTaylorRollout_step_one {s : ℕ} (T : ButcherTableau s) (v : ℝ → E → E) (grid : ℕ → ℝ)
+    {M i : ℕ} (hi : i + 2 ≤ M) (xM : E) :
+    storkTaylorRollout T .one v grid M xM i =
+      let y1 := storkTaylorRollout T .one v grid M xM (i + 1); let g1 := v (grid (i + 1)) y1
+      let g2 := v (grid (i + 2)) (storkTaylorRollout T .one v grid M xM (i + 2))
+      ButcherTableau.taylorStepNonauto T v (fun j ↦ taylorVelocity1 g1
+        (dd1 (grid (i + 1)) (grid (i + 2)) g1 g2) ((grid i - grid (i + 1)) * T.nodes j))
+        (grid (i + 1)) (grid i - grid (i + 1)) y1 := by
+  conv_lhs => unfold storkTaylorRollout; rw [ite_eq_right (by omega)]
+  rw [ite_eq_left (by simpa [TaylorOrder.toNat] using hi)]; simp only [dd1TaylorAt]
 lemma storkTaylorRollout_step_two {s : ℕ} (T : ButcherTableau s) (v : ℝ → E → E) (grid : ℕ → ℝ)
     {M i : ℕ} (hi : i + 3 ≤ M) (xM : E) :
-    storkTaylorRollout T false v grid M xM i =
-      let y1 := storkTaylorRollout T false v grid M xM (i + 1); let g1 := v (grid (i + 1)) y1
-      let g2 := v (grid (i + 2)) (storkTaylorRollout T false v grid M xM (i + 2))
-      let g3 := v (grid (i + 3)) (storkTaylorRollout T false v grid M xM (i + 3))
+    storkTaylorRollout T .two v grid M xM i =
+      let y1 := storkTaylorRollout T .two v grid M xM (i + 1); let g1 := v (grid (i + 1)) y1
+      let g2 := v (grid (i + 2)) (storkTaylorRollout T .two v grid M xM (i + 2))
+      let g3 := v (grid (i + 3)) (storkTaylorRollout T .two v grid M xM (i + 3))
       ButcherTableau.taylorStepNonauto T v (fun j ↦ taylorVelocity2 g1
         (ddDeriv1 (grid (i + 1)) (grid (i + 2)) (grid (i + 3)) g1 g2 g3)
         (ddDeriv2 (grid (i + 1)) (grid (i + 2)) (grid (i + 3)) g1 g2 g3)
         ((grid i - grid (i + 1)) * T.nodes j)) (grid (i + 1)) (grid i - grid (i + 1)) y1 := by
-  (conv_lhs => unfold storkTaylorRollout; rw [ite_eq_right (by omega),
-    ite_eq_right Bool.false_ne_true, ite_eq_left hi]); simp only [dd2TaylorAt]
-/-- Recursive 4-point main-phase step `i + 4 ≤ M` of `storkTaylorRollout T true`. -/
+  conv_lhs => unfold storkTaylorRollout; rw [ite_eq_right (by omega)]
+  rw [ite_eq_left (by simpa [TaylorOrder.toNat] using hi)]; simp only [dd2TaylorAt]
 lemma storkTaylorRollout_step_three {s : ℕ} (T : ButcherTableau s) (v : ℝ → E → E) (grid : ℕ → ℝ)
     {M i : ℕ} (hi : i + 4 ≤ M) (xM : E) :
-    storkTaylorRollout T true v grid M xM i =
-      let y1 := storkTaylorRollout T true v grid M xM (i + 1); let g1 := v (grid (i + 1)) y1
-      let g2 := v (grid (i + 2)) (storkTaylorRollout T true v grid M xM (i + 2))
-      let g3 := v (grid (i + 3)) (storkTaylorRollout T true v grid M xM (i + 3))
-      let g4 := v (grid (i + 4)) (storkTaylorRollout T true v grid M xM (i + 4))
+    storkTaylorRollout T .three v grid M xM i =
+      let y1 := storkTaylorRollout T .three v grid M xM (i + 1); let g1 := v (grid (i + 1)) y1
+      let g2 := v (grid (i + 2)) (storkTaylorRollout T .three v grid M xM (i + 2))
+      let g3 := v (grid (i + 3)) (storkTaylorRollout T .three v grid M xM (i + 3))
+      let g4 := v (grid (i + 4)) (storkTaylorRollout T .three v grid M xM (i + 4))
       ButcherTableau.taylorStepNonauto T v (fun j ↦ taylorVelocity3 g1
         (ddDeriv1FourPt (grid (i + 1)) (grid (i + 2)) (grid (i + 3)) (grid (i + 4)) g1 g2 g3 g4)
         (ddDeriv2FourPt (grid (i + 1)) (grid (i + 2)) (grid (i + 3)) (grid (i + 4)) g1 g2 g3 g4)
         (ddDeriv3FourPt (grid (i + 1)) (grid (i + 2)) (grid (i + 3)) (grid (i + 4)) g1 g2 g3 g4)
         ((grid i - grid (i + 1)) * T.nodes j)) (grid (i + 1)) (grid i - grid (i + 1)) y1 := by
-  (conv_lhs => unfold storkTaylorRollout; rw [ite_eq_right (by omega), ite_eq_left rfl,
-    ite_eq_left hi]); simp only [dd3TaylorAt]
-/-- Repaired backward noise-DM STORK-4 rollout (`appendix.tex:113-167`): uses `startUpStep1` and
-two `ab2VarStep` steps on `M - 1, M - 2, M - 3` along `dmRhs`, then
-`ButcherTableau.dmNoiseStepNonauto` with 4-point Newton divided-difference `taylorVelocity3`
-approximations of `ε` in the main phase (`i + 4 ≤ M`). -/
-noncomputable def storkNoise4Rollout {s : ℕ} (T : ButcherTableau s) (f g σ : ℝ → ℝ)
-    (ε : E → ℝ → E) (grid : ℕ → ℝ) (M : ℕ) (xM : E) (i : ℕ) : E :=
-  let v : ℝ → E → E := fun t x ↦ dmRhs f g σ (ε x t) x t; if M ≤ i then xM
-  else if i + 1 = M then startUpStep1 v (grid M) (grid M - grid (M - 1)) xM
-  else if M < i + 4 then ab2VarStep v (grid (i + 2)) (grid (i + 1))
-      (grid (i + 2) - grid (i + 1)) (grid (i + 1) - grid i)
-      (storkNoise4Rollout T f g σ ε grid M xM (i + 2))
-      (storkNoise4Rollout T f g σ ε grid M xM (i + 1)) else
-    let y1 := storkNoise4Rollout T f g σ ε grid M xM (i + 1); let e1 := ε y1 (grid (i + 1))
-    let e2 := ε (storkNoise4Rollout T f g σ ε grid M xM (i + 2)) (grid (i + 2))
-    let e3 := ε (storkNoise4Rollout T f g σ ε grid M xM (i + 3)) (grid (i + 3))
-    let e4 := ε (storkNoise4Rollout T f g σ ε grid M xM (i + 4)) (grid (i + 4))
-    ButcherTableau.dmNoiseStepNonauto T f g σ ε (fun j ↦ dd3TaylorAt e1 e2 e3 e4 (grid (i + 1))
-      (grid (i + 2)) (grid (i + 3)) (grid (i + 4)) ((grid i - grid (i + 1)) * T.nodes j))
-      (grid (i + 1)) (grid i - grid (i + 1)) y1
-termination_by M - i
-decreasing_by all_goals omega
-/-- Unfolding `storkNoise4Rollout` for `M ≤ i`. -/
-@[simp, grind =] lemma storkNoise4Rollout_of_le {s : ℕ} (T : ButcherTableau s) (f g σ : ℝ → ℝ)
-    (ε : E → ℝ → E) (grid : ℕ → ℝ) (M : ℕ) (xM : E) {i : ℕ} (hi : M ≤ i) :
-    storkNoise4Rollout T f g σ ε grid M xM i = xM := by unfold storkNoise4Rollout; simp [hi]
-/-- First start-up step `i + 1 = M` of `storkNoise4Rollout`. -/
-lemma storkNoise4Rollout_step_one {s : ℕ} (T : ButcherTableau s) (f g σ : ℝ → ℝ) (ε : E → ℝ → E)
-    (grid : ℕ → ℝ) {M i : ℕ} (hi : i + 1 = M) (xM : E) :
-    storkNoise4Rollout T f g σ ε grid M xM i =
-      startUpStep1 (fun t x ↦ dmRhs f g σ (ε x t) x t) (grid M) (grid M - grid (M - 1)) xM := by
-  conv_lhs => unfold storkNoise4Rollout; rw [ite_eq_right (by omega), ite_eq_left hi]
-/-- Second start-up step `i + 2 = M` of `storkNoise4Rollout`. -/
-lemma storkNoise4Rollout_step_two {s : ℕ} (T : ButcherTableau s) (f g σ : ℝ → ℝ) (ε : E → ℝ → E)
-    (grid : ℕ → ℝ) {M i : ℕ} (hi : i + 2 = M) (xM : E) :
-    storkNoise4Rollout T f g σ ε grid M xM i =
-      ab2VarStep (fun t x ↦ dmRhs f g σ (ε x t) x t) (grid (i + 2)) (grid (i + 1))
-        (grid (i + 2) - grid (i + 1)) (grid (i + 1) - grid i)
-        (storkNoise4Rollout T f g σ ε grid M xM (i + 2))
-        (storkNoise4Rollout T f g σ ε grid M xM (i + 1)) := by
-  conv_lhs => unfold storkNoise4Rollout; rw [ite_eq_right (by omega), ite_eq_right (by omega),
-    ite_eq_left (by omega)]
-/-- Third start-up step `i + 3 = M` of `storkNoise4Rollout`. -/
-lemma storkNoise4Rollout_step_three {s : ℕ} (T : ButcherTableau s) (f g σ : ℝ → ℝ)
-    (ε : E → ℝ → E) (grid : ℕ → ℝ) {M i : ℕ} (hi : i + 3 = M) (xM : E) :
-    storkNoise4Rollout T f g σ ε grid M xM i =
-      ab2VarStep (fun t x ↦ dmRhs f g σ (ε x t) x t) (grid (i + 2)) (grid (i + 1))
-        (grid (i + 2) - grid (i + 1)) (grid (i + 1) - grid i)
-        (storkNoise4Rollout T f g σ ε grid M xM (i + 2))
-        (storkNoise4Rollout T f g σ ε grid M xM (i + 1)) := by
-  conv_lhs => unfold storkNoise4Rollout; rw [ite_eq_right (by omega), ite_eq_right (by omega),
-    ite_eq_left (by omega)]
-/-- Recursive 4-point main-phase step `i + 4 ≤ M` of `storkNoise4Rollout`. -/
-lemma storkNoise4Rollout_step {s : ℕ} (T : ButcherTableau s) (f g σ : ℝ → ℝ) (ε : E → ℝ → E)
-    (grid : ℕ → ℝ) {M i : ℕ} (hi : i + 4 ≤ M) (xM : E) :
-    storkNoise4Rollout T f g σ ε grid M xM i =
-      let y1 := storkNoise4Rollout T f g σ ε grid M xM (i + 1); let e1 := ε y1 (grid (i + 1))
-      let e2 := ε (storkNoise4Rollout T f g σ ε grid M xM (i + 2)) (grid (i + 2))
-      let e3 := ε (storkNoise4Rollout T f g σ ε grid M xM (i + 3)) (grid (i + 3))
-      let e4 := ε (storkNoise4Rollout T f g σ ε grid M xM (i + 4)) (grid (i + 4))
-      ButcherTableau.dmNoiseStepNonauto T f g σ ε (fun j ↦ taylorVelocity3 e1
-        (ddDeriv1FourPt (grid (i + 1)) (grid (i + 2)) (grid (i + 3)) (grid (i + 4)) e1 e2 e3 e4)
-        (ddDeriv2FourPt (grid (i + 1)) (grid (i + 2)) (grid (i + 3)) (grid (i + 4)) e1 e2 e3 e4)
-        (ddDeriv3FourPt (grid (i + 1)) (grid (i + 2)) (grid (i + 3)) (grid (i + 4)) e1 e2 e3 e4)
-        ((grid i - grid (i + 1)) * T.nodes j)) (grid (i + 1)) (grid i - grid (i + 1)) y1 := by
-  (conv_lhs => unfold storkNoise4Rollout; rw [ite_eq_right (by omega), ite_eq_right (by omega),
-    ite_eq_right (by omega)]); simp only [dd3TaylorAt]
-/-- Agreement `storkNoise4Rollout = startUpTraj` throughout the 3-step start-up (`M < i + 4`). -/
-lemma storkNoise4Rollout_startUp {s : ℕ} (T : ButcherTableau s) (f g σ : ℝ → ℝ) (ε : E → ℝ → E)
-    (grid : ℕ → ℝ) {M i : ℕ} (hi : M < i + 4) (xM : E) :
-    storkNoise4Rollout T f g σ ε grid M xM i =
-      startUpTraj (fun t x ↦ dmRhs f g σ (ε x t) x t) grid M xM i := by
-  obtain ⟨k, hk⟩ : ∃ k, M - i = k := ⟨_, rfl⟩
-  induction k using Nat.strong_induction_on generalizing i with
-  | ind k ih =>
-    rcases (by omega : M ≤ i ∨ i + 1 = M ∨ i + 2 = M ∨ i + 3 = M) with h | h | h | h
-    · simp [h]
-    · rw [storkNoise4Rollout_step_one _ _ _ _ _ _ h, show i = M - 1 by omega,
-        startUpTraj_M_sub_one _ _ (by omega)]
-    · rw [storkNoise4Rollout_step_two _ _ _ _ _ _ h, startUpTraj_step _ _ (by omega),
-        ih (M - (i + 2)) (by omega) (by omega) rfl, ih (M - (i + 1)) (by omega) (by omega) rfl]
-    · rw [storkNoise4Rollout_step_three _ _ _ _ _ _ h, startUpTraj_step _ _ (by omega),
-        ih (M - (i + 2)) (by omega) (by omega) rfl, ih (M - (i + 1)) (by omega) (by omega) rfl]
+  conv_lhs => unfold storkTaylorRollout; rw [ite_eq_right (by omega)]
+  rw [ite_eq_left (by simpa [TaylorOrder.toNat] using hi)]; simp only [dd3TaylorAt]
 end StorkRollouts
 
 end Papers.arxiv_2505_24210

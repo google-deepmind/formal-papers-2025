@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dima Grigoriev, Cristhian Garay López,
-   "Minimal solutions of tropical linear differential systems", arXiv:2503.23703,
+   "Minimal solutions of tropical linear differential systems", arXiv:2503.23703v1,
    https://arxiv.org/abs/2503.23703. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,19 +19,17 @@ import Mathlib.Tactic.Linarith
 # Exact Upper Bound on Minimal Solutions of $2 \times 2$ Generic Regular Systems
 
 This module formalizes Section 4.1 of Grigoriev and Garay López, *Minimal solutions of
-tropical linear differential systems* (`arXiv:2503.23703`), establishing under standard Lean axioms
-that every generic regular $2 \times 2$ TLDE system of differential order $(k_u, k_v)$ has at most
-$(k_u + k_v)(k_u + k_v + 1) / 2$ minimal solutions (Section 4.2, including Remark
-`\label{increase}`, Theorem `\label{construction}`, and Corollary `\label{gap}`, is formalized in
-`Papers.arxiv_2503_23703.TwoByTwoConstruction`):
+tropical linear differential systems* (`arXiv:2503.23703v1`), establishing under standard Lean
+axioms that every generic regular $2 \times 2$ TLDE system of differential order $(k_u, k_v)$ has
+at most $(k_u + k_v)(k_u + k_v + 1) / 2$ minimal solutions (Section 4.2, including Remark 4.9,
+Theorem 4.10, and Corollary 4.11, is formalized in `Papers.arxiv_2503_23703.TwoByTwoConstruction`):
 
 - The determinant invariant `twoByTwoDet`, parameter invariants `twoByTwoParamU` and
   `twoByTwoParamV`, and equation/variable swap symmetries `swapEqsSys` and `swapVarsSys`.
 - Classification and uniqueness of minimal solutions into five disjoint types
-  `IsTypeUV`, `IsTypeUU`, `IsTypeVV`, `IsTypeU`, `IsTypeV` (Lemma `\label{unique}`).
-- Sign and active-slice rigidity across single-low and double-low minimal solutions
-  (Lemma `\label{rigidity}`).
-- The sharp upper bound `(k 0 + k 1) * (k 0 + k 1 + 1) / 2` (Theorem `\label{upper}`).
+  `IsTypeUV`, `IsTypeUU`, `IsTypeVV`, `IsTypeU`, `IsTypeV` (Lemma 4.6).
+- Sign and active-slice rigidity across single-low and double-low minimal solutions (Lemma 4.7).
+- The sharp upper bound `(k 0 + k 1) * (k 0 + k 1 + 1) / 2` (Theorem 4.8).
 
 ## Main declarations
 
@@ -39,14 +37,14 @@ $(k_u + k_v)(k_u + k_v + 1) / 2$ minimal solutions (Section 4.2, including Remar
   `twoByTwoParamU_ne_zero`, `twoByTwoParamU_add_det_ne_zero`, `swapEqsSys`, `swapVarsSys`,
   `swapVarsTuple`: invariants and coordinate/equation swap symmetries.
 * `IsTypeUV`, `IsTypeUU`, `IsTypeVV`, `IsTypeU`, `IsTypeV`, `minSol_twoByTwo_card_low_pos`,
-  `minSol_twoByTwo_unique`: Lemma `\label{unique}`.
+  `minSol_twoByTwo_unique`: Lemma 4.6.
 * `rigidity_typeU`, `rigidity_typeUV_or_UU`, `rigidity_match_slice`, `rigidity_match_slice_v`:
-  Lemma `\label{rigidity}`.
-* `ncard_sysMinSolSet_twoByTwo_le`: Theorem `\label{upper}`.
+  Lemma 4.7.
+* `ncard_sysMinSolSet_twoByTwo_le`: Theorem 4.8.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2503.23703`), Section 4.1.
+Corresponds to `main.tex` (`arXiv:2503.23703v1`), Section 4.1.
 -/
 
 public section
@@ -434,7 +432,7 @@ theorem sysIsGeneric_swapVarsSys {k : Fin 2 → ℕ} (sys : TLDESystem 2 k) :
 
 end InvariantsAndSymmetries
 
-/-! ### Classification and uniqueness for $2 \times 2$ systems (Lemma `\label{unique}`) -/
+/-! ### Classification and uniqueness for $2 \times 2$ systems (Lemma 4.6) -/
 
 section UniqueTwoByTwo
 
@@ -557,7 +555,7 @@ theorem isTypeV_def {k : Fin 2 → ℕ} (sys : TLDESystem 2 k) (S : Fin 2 → Se
       lowPart k S = {⟨1, p⟩} ∧ (p.1 ∈ activeSlice sys S 0 1 ↔ p.1 ∉ activeSlice sys S 1 1) :=
   Iff.rfl
 
-/-- Lemma `\label{unique}`: every minimal solution of a regular generic $2 \times 2$ system has a
+/-- Lemma 4.6: every minimal solution of a regular generic $2 \times 2$ system has a
 unique high exponent in each coordinate, belongs to one of the five configuration types, and is
 uniquely determined (together with all four active slices) by its low exponents. -/
 theorem minSol_twoByTwo_unique {k : Fin 2 → ℕ} {sys : TLDESystem 2 k}
@@ -613,7 +611,7 @@ theorem minSol_twoByTwo_unique {k : Fin 2 → ℕ} {sys : TLDESystem 2 k}
 
 end UniqueTwoByTwo
 
-/-! ### Sign and active-slice rigidity (Lemma `\label{rigidity}`) -/
+/-! ### Sign and active-slice rigidity (Lemma 4.7) -/
 
 section Rigidity
 
@@ -703,7 +701,7 @@ private lemma typeU_coords {k : Fin 2 → ℕ} {sys : TLDESystem 2 k}
 
 /-- Active-slice exhaustion for type $i)_u$: every minimal solution of type `IsTypeU sys S i` with
 high exponents `qu, qv` falls into exactly one of the four active-slice configurations
-`\eqref{43}`–`\eqref{46}`. -/
+Eqs. (42)–(45). -/
 private lemma typeU_activeSlice_cases {k : Fin 2 → ℕ} {sys : TLDESystem 2 k}
     (hreg : SysIsRegular sys) (hgen : SysIsGeneric sys)
     {S : Fin 2 → Set ℕ} (hS : S ∈ sysMinSolSet sys) {i : Fin (k 0)} (hU : IsTypeU sys S i)
@@ -815,7 +813,7 @@ private lemma typeU_activeSlice_cases {k : Fin 2 → ℕ} {sys : TLDESystem 2 k}
     · exact Or.inr (Or.inr (Or.inl ⟨h00, h01, h10, h11⟩))
     · exact Or.inr (Or.inr (Or.inr ⟨h00, h01, h10, h11⟩))
 
-/-- Lemma `\label{rigidity}` (Part 1): sign inequalities `\eqref{43}`–`\eqref{46}` for a minimal
+/-- Lemma 4.7 (Part 1): sign inequalities Eqs. (42)–(45) for a minimal
 solution `S` of type $i)_u$ with high exponents `qu ≥ k 0` and `qv ≥ k 1`. -/
 theorem rigidity_typeU {k : Fin 2 → ℕ} {sys : TLDESystem 2 k}
     (hreg : SysIsRegular sys) (hgen : SysIsGeneric sys)
@@ -1027,7 +1025,7 @@ private lemma typeUV_or_UU_active_signs {k : Fin 2 → ℕ} (sys : TLDESystem 2 
     have h4 := evalA_le_of_activeSlice hi1 hqv.2
     rw [twoByTwoDet_def, twoByTwoParamU_def]; omega
 
-/-- Lemma `\label{rigidity}` (Part 2): sign inequalities `\eqref{47}`–`\eqref{50}` for a minimal
+/-- Lemma 4.7 (Part 2): sign inequalities Eqs. (46)–(49) for a minimal
 solution `S'` of type $i)_{uv}$ or $i)_{uu}$ containing `(0, i)`. -/
 theorem rigidity_typeUV_or_UU {k : Fin 2 → ℕ} {sys : TLDESystem 2 k}
     (hreg : SysIsRegular sys) (hgen : SysIsGeneric sys)
@@ -1121,7 +1119,7 @@ private lemma activeSlice_of_activeLow_activeHigh {k : Fin 2 → ℕ} {sys : TLD
     · have : α = qv := hqv_eq α ⟨hαk, hα.1⟩; subst this; exact hnqv_l hα
     · exact absurd (hlow_uniq 1 α (lt_of_not_ge hαk) hα).1 (by decide)
 
-/-- Lemma `\label{rigidity}` (Part 3, for variable $u$): if `S` is a minimal solution of type
+/-- Lemma 4.7 (Part 3, for variable $u$): if `S` is a minimal solution of type
 $i)_u$ and `S'` is a minimal solution of type $i)_{uv}$ or $i)_{uu}$ containing `(0, i)`, then
 whenever `i` is active in equation `l` for `S`, both active slices of `S'` in equation `l` coincide
 with those of `S`. -/
@@ -1283,7 +1281,7 @@ private lemma isTypeUU_swapVarsSys_of_isTypeVV {k : Fin 2 → ℕ} {sys : TLDESy
     rw [lowPart_swapVarsTuple, hbody.1, Set.image_singleton]
     exact ⟨rfl, by simpa only [activeSlice_swapVarsSys, Matrix.cons_val_zero] using hbody.2⟩
 
-/-- Lemma `\label{rigidity}` (Part 3, for variable $v$): symmetric counterpart of
+/-- Lemma 4.7 (Part 3, for variable $v$): symmetric counterpart of
 `rigidity_match_slice` obtained via `swapVarsSys` and `swapVarsTuple`. -/
 theorem rigidity_match_slice_v {k : Fin 2 → ℕ} {sys : TLDESystem 2 k}
     (hreg : SysIsRegular sys) (hgen : SysIsGeneric sys)
@@ -1313,11 +1311,11 @@ theorem rigidity_match_slice_v {k : Fin 2 → ℕ} {sys : TLDESystem 2 k}
 
 end Rigidity
 
-/-! ### Sharp upper bound for $2 \times 2$ generic regular systems (Theorem `\label{upper}`) -/
+/-! ### Sharp upper bound for $2 \times 2$ generic regular systems (Theorem 4.8) -/
 
 section UpperBound
 
-/-- Theorem `\label{upper}`: every generic regular $2 \times 2$ TLDE system of differential order
+/-- Theorem 4.8: every generic regular $2 \times 2$ TLDE system of differential order
 $(k_0, k_1)$ has at most $(k_0 + k_1)(k_0 + k_1 + 1) / 2$ minimal solutions. -/
 theorem ncard_sysMinSolSet_twoByTwo_le {k : Fin 2 → ℕ} {sys : TLDESystem 2 k}
     (hreg : SysIsRegular sys) (hgen : SysIsGeneric sys) :

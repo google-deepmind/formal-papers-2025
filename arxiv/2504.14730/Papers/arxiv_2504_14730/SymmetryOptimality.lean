@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Atefeh Gilani, Juan Felipe Gomez, Shahab
    Asoodeh, Flavio P. Calmon, Oliver Kosut, Lalitha Sankar, "Optimizing Noise Distributions for
-   Differential Privacy", arXiv:2504.14730 (v1), https://arxiv.org/abs/2504.14730. Original
+   Differential Privacy", arXiv:2504.14730 (v2), https://arxiv.org/abs/2504.14730. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2504_14730.Preliminaries
 # Symmetry and Convexity Optimality for Minimax Rényi DP Noise
 
 This module formalizes Section 3 (Eqs. (11)–(13)) and Theorem 3.1 (`prop:sym-optimality`, with
-complete proof from Appendix A) of Gilani et al. (`arXiv:2504.14730v1`).
+complete proof from Appendix A) of Gilani et al. (`arXiv:2504.14730v2`).
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ complete proof from Appendix A) of Gilani et al. (`arXiv:2504.14730v1`).
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2504.14730v1`), Section 3 & Appendix A:
+From `main.tex` (`arXiv:2504.14730v2`), Section 3 & Appendix A:
 
 - Minimax setup (`main.tex:343-361`, Eqs. (11)–(13)):
   `contShiftSet`, `discShiftSet`, `gPointwise`, `gMax`, `gMaxReal`, `rdpMax`, `IsFeasibleNoise`.

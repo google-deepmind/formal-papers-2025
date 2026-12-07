@@ -12,18 +12,19 @@ module
 -/
 
 public import Papers.arxiv_2509_04220.ExamplesAndWitnesses
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # Counterexamples Documenting Formalization Notes in `arXiv:2509.04220v1`
 
 Formalizes compiling Lean 4 counterexamples corresponding to the source discrepancies documented
-in `Papers/arxiv_2509_04220/README.md` (`## Formalization Notes`):
+in `README.md` (`## Formalization Notes`):
 
 1. `errata_ecbf_Cr_not_invariant` (`main.tex:95–108`): shows that including the
    top index $i = r$ in $\mathcal{S} = \bigcap_{i=0}^r \mathcal{C}_i$ fails forward invariance
    even for a linear scalar system $\dot{x} = -2x + u$ with $h(x) = x$ ($r = 1$) and an affine
-   controller $k(x) = x + 1$ satisfying `\eqref{eq:ECBF-control}` globally.
+   controller $k(x) = x + 1$ satisfying Eq. (9) globally.
 2. `errata_thmECBF_requires_relDeg` (`main.tex:103–109`): shows that Theorem 1 cannot hold
 without the relative-degree hypothesis $L_g L_f^j h(x) = 0$
    for $j < r - 1$, via an explicit $r = 2$ scalar counterexample $\dot{x} = -3x + u$, $h(x) = x$.
@@ -39,7 +40,7 @@ without the relative-degree hypothesis $L_g L_f^j h(x) = 0$
    succeeds.
 -/
 
-@[expose] public section
+public section
 
 open Dynamics Filter Matrix ODE Polynomial Set
 open scoped RealInnerProductSpace

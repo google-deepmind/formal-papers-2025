@@ -1,16 +1,18 @@
 # Complex Tridiagonal Quantum Hamiltonians and Matrix Continued Fractions
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-Paper: Miloslav Znojil, *Complex tridiagonal quantum Hamiltonians and matrix continued fractions*, *Physics Letters A* **551** (2025), 130604 (`arXiv:2504.16424v1`, DOI `10.1016/j.physleta.2025.130604`, staged source `main.tex`).
+Paper: Miloslav Znojil, *Complex tridiagonal quantum Hamiltonians and matrix continued fractions*, *Physics Letters A* **551** (2025), 130604 (`arXiv:2504.16424v2`, DOI `10.1016/j.physleta.2025.130604`, staged source `main.tex`).
 
-All core lemmas, factorizations, spectral equivalences, polynomial eliminations, root formulas, and numerical table entries in `arXiv:2504.16424v1` hold as stated. Two minor algebraic coefficient/rescaling discrepancies in illustrative formulas are recorded below with compiling Lean counterexamples and sharp amended statements.
+All core lemmas, factorizations, spectral equivalences, polynomial eliminations, root formulas, and numerical table entries in `arXiv:2504.16424v2` hold as stated. Two minor algebraic coefficient/rescaling discrepancies in illustrative formulas are recorded below with compiling Lean counterexamples and sharp amended statements.
 
 ---
 
 ### 1. Linear $|\delta|$ Coefficient in the Near-Threshold Expansion (`Subsection 3.3, lines 734–735`)
 
-* **Compiled source location (`arXiv:2504.16424v1`)**: `main.tex`, Subsection 3.3, lines 734–735:
+* **Compiled source location (`arXiv:2504.16424v2`)**: `main.tex`, Subsection 3.3, lines 734–735:
   > *"Indeed, we may set $\beta = \sqrt{2}(1 + \delta^2)$ and get $[f_{FP}^{(\pm)}]^2 / 2 = 1 \pm \sqrt{2}|\delta| + \mathcal{O}(\delta^2)$."*
 * **Note**: Substituting $\beta(\delta) = \sqrt{2}(1 + \delta^2)$ ($\delta \in \mathbb{R}$, satisfying $\beta(\delta) \ge \sqrt{2}$) into $f_{FP}^{(\pm)} = \beta \pm \sqrt{\beta^2 - 2}$ (Eq. (10), line 706) gives
   $$\beta(\delta)^2 - 2 = 2(1 + 2\delta^2 + \delta^4) - 2 = 4\delta^2\left(1 + \frac{\delta^2}{2}\right), \qquad \sqrt{\beta(\delta)^2 - 2} = 2|\delta|\sqrt{1 + \frac{\delta^2}{2}},$$
@@ -28,7 +30,7 @@ All core lemmas, factorizations, spectral equivalences, polynomial eliminations,
 
 ### 2. Sign and Denominator-Clearing Factor on $P(u)$ at $(\sigma, \gamma, \beta) = (1, 1/2, 2)$ (`Subsection 4.3, lines 1258–1260`)
 
-* **Compiled source location (`arXiv:2504.16424v1`)**: `main.tex`, Subsection 4.3, beneath Eq. (26) ($\sigma = 1$, $\gamma = 1/2$, $\beta = 2$), lines 1257–1260:
+* **Compiled source location (`arXiv:2504.16424v2`)**: `main.tex`, Subsection 4.3, beneath Eq. (26) ($\sigma = 1$, $\gamma = 1/2$, $\beta = 2$), lines 1257–1260:
   > *"In such a case we will have to deal with another quartic fixed-point-determining polynomial $P(u) = 4 + 12 u^4 + 24 u^3 + 15 u^2 + 3 u$ which is strictly positive."*
 * **Note**: Substituting $(\sigma, \gamma, \beta) = (1, 1/2, 2)$ into the quartic polynomial $P(u)$ defined in Lemma 2 (`main.tex` lines 1065–1075) gives
   $$P(u) = -3 u^4 - 6 u^3 - \frac{15}{4} u^2 - \frac{3}{4} u - 1 = -\frac{1}{4}\bigl(4 + 12 u^4 + 24 u^3 + 15 u^2 + 3 u\bigr).$$
@@ -46,7 +48,7 @@ All core lemmas, factorizations, spectral equivalences, polynomial eliminations,
 - **Title**: *Complex tridiagonal quantum Hamiltonians and matrix continued fractions*
 - **Author(s)**: Miloslav Znojil
 - **Copyright**: Copyright © 2025 Miloslav Znojil (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.16424 (`arXiv:2504.16424v1`); DOI: https://doi.org/10.1016/j.physleta.2025.130604; *Physics Letters A* **551** (2025), 130604
+- **Source**: https://arxiv.org/abs/2504.16424 (`arXiv:2504.16424v2`); DOI: https://doi.org/10.1016/j.physleta.2025.130604; *Physics Letters A* **551** (2025), 130604
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -55,7 +57,7 @@ All core lemmas, factorizations, spectral equivalences, polynomial eliminations,
 
 Every theorem in this directory is proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero additional axioms, and zero open-conjecture hypotheses.
 
-* **Formalized content**: All mathematical definitions, operator and matrix factorizations, spectral equivalences (at both finite Hilbert-space dimension $N \in \mathbb{N}$ and infinite dimension $N = \infty$ on $\ell^2(\mathbb{N}; \mathbb{C})$ without boundedness restrictions), scalar and $2 \times 2$ matrix-continued-fraction (MCF) recurrences, Gröbner-basis quartic fixed-point eliminations, closed-form radical roots, numerical enclosures, and convergence/divergence analyses in Sections 1–5 of `arXiv:2504.16424v1`.
+* **Formalized content**: All mathematical definitions, operator and matrix factorizations, spectral equivalences (at both finite Hilbert-space dimension $N \in \mathbb{N}$ and infinite dimension $N = \infty$ on $\ell^2(\mathbb{N}; \mathbb{C})$ without boundedness restrictions), scalar and $2 \times 2$ matrix-continued-fraction (MCF) recurrences, Gröbner-basis quartic fixed-point eliminations, closed-form radical roots, numerical enclosures, and convergence/divergence analyses in Sections 1–5 of `arXiv:2504.16424v2`.
 * **Narrative physical context**: Heuristic continuous Schrödinger-operator motivation ($H = -d^2/dr^2 + V(r)$ in Subsection 3.2) and historical remarks on sextic/quartic anharmonic oscillators (Subsections 3.1 and 5) provide informal physical motivation in the paper; all discrete tridiagonal, block-tridiagonal, secular-determinant, and continued-fraction statements they introduce are formalized directly.
 * **Formalization notes**: Two minor algebraic coefficient/rescaling slips in illustrative formulas (lines 734–735 and lines 1258–1260 of `main.tex`, neither altering the paper's qualitative conclusions) are documented with compiling counterexamples and amended statements in `## Formalization Notes`.
 

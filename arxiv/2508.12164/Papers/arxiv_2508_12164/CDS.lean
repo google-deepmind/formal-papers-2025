@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matteo Bergamaschi, Sara Venturini,
    Francesco Tudisco, Francesco Rinaldi, "An Efficient Network-aware Direct Search Method for
-   Influence Maximization", arXiv:2508.12164 (v1), https://arxiv.org/abs/2508.12164. Original
+   Influence Maximization", arXiv:2508.12164 (v2), https://arxiv.org/abs/2508.12164. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic
 
 Formalization of Section 3.3 and Algorithm 2 of
 Bergamaschi, Venturini, Tudisco, and Rinaldi, *An Efficient Network-aware Direct Search Method for
-Influence Maximization* (arXiv:2508.12164v1), using standard Lean axioms (`propext`,
+Influence Maximization* (arXiv:2508.12164v2), using standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -50,7 +50,7 @@ Influence Maximization* (arXiv:2508.12164v1), using standard Lean axioms (`prope
 
 ## Source correspondence
 
-* Source: `main_arxiv.tex` (arXiv:2508.12164v1), Section 3.3
+* Source: `main_arxiv.tex` (arXiv:2508.12164v2), Section 3.3
   (`\label{section:cds}`, lines 257–282) and Algorithm 2 (`\label{cds}`, lines 273–282).
 * Line 276 (Initialization): `katzCentrality`, `isSchurStable_smul_of_rowSum_lt_one`,
   `katzCentrality_fixedPoint`, `katzCentrality_hasSum`, `katzCentrality_nonneg`, `IsKatzTopB`,

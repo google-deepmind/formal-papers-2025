@@ -1,17 +1,19 @@
-# Enhancing Fault-Tolerant Surface Code Decoding with Iterative Lattice Reweighting (`arXiv:2509.06756v1`)
+# Enhancing Fault-Tolerant Surface Code Decoding with Iterative Lattice Reweighting (`arXiv:2509.06756v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, noise correlation tables, iterative lattice reweighting algorithm, planar surface code distance theory, and decoding radius guarantees from:
 
 > Yi Tian, Y. Zheng, Xiaoting Wang, and Ching-Yi Lai,
 > *Enhancing Fault-Tolerant Surface Code Decoding with Iterative Lattice Reweighting*,
-> `arXiv:2509.06756v1` (2025).
+> `arXiv:2509.06756v2` (2025).
 
 ## Source & Attribution
 
 - **Title**: *Enhancing Fault-Tolerant Surface Code Decoding with Iterative Lattice Reweighting*
 - **Author(s)**: Yi Tian, Y. Zheng, Xiaoting Wang, Ching-Yi Lai
 - **Copyright**: Copyright © 2025 Yi Tian, Y. Zheng, Xiaoting Wang, Ching-Yi Lai (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.06756 (`arXiv:2509.06756v1`); arXiv quant-ph (2025)
+- **Source**: https://arxiv.org/abs/2509.06756 (`arXiv:2509.06756v2`); arXiv quant-ph (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -30,19 +32,19 @@ Lean 4 formalization of the mathematical definitions, noise correlation tables, 
 
 ## Formalization Notes
 
-1. **Raw Pauli Weight vs. Reweighted Matching Weight in Lemma 1 (`main_v1.4.tex:947–952`, `arXiv:2509.06756v1`)**:
+1. **Raw Pauli Weight vs. Reweighted Matching Weight in Lemma 1 (`main_v1.4.tex:947–952`, `arXiv:2509.06756v2`)**:
    - Lemma 1 is stated under the circuit-level noise model for the raw Pauli correction weight $\mathrm{wt}(\hat{E}^{(j)}) \ge \mathrm{wt}(\hat{E}^{(j+0.5)}) \ge \mathrm{wt}(\hat{E}^{(j+1)})$, whereas its proof (`main_v1.4.tex:956–982`) establishes monotonic non-increase of the real-valued reweighted matching weight $W_j \ge W_{j+0.5} \ge W_{j+1}$. Under circuit-level noise, edges carry non-uniform log-likelihood weights $-\ln P(e)$ and $-\ln P(e \mid e')$, so replacing a single high-weight edge by two low-weight correlated edges can strictly decrease $W_j$ while increasing the edge/Pauli weight.
    - **Counterexamples**: `Papers.arxiv_2509_06756.erratum1_circuit_level_pauli_weight_increase` (weight inequality at $p = 1/1000$ comparing one unconditioned type-`a` edge against two conditioned `(c, e1)` edges) and `Papers.arxiv_2509_06756.erratum1_orbit_pauli_weight_increase` (an explicit `SymmetricReweightingSystem` and `IRMWPMOrbit` on the $[[13, 1, 3]]$ planar surface code `surfaceCSSCode 3` with a fixed edge-additive Pauli fault map and the exact Table III weights at $p = 1/1000$, where every admissible matching matches the exact syndrome of $E = X_{q_0} Z_{q_3}$, both $\hat{E}^{(0)}$ and $\hat{E}^{(1)}$ share the same syndrome and correct $E$, and $W_1 < W_0$ yet $\mathrm{wt}(\hat{E}^{(0)}) = 2 < 3 = \mathrm{wt}(\hat{E}^{(1)})$).
    - **Repaired statements**: `Papers.arxiv_2509_06756.irmwpm_weight_chain` proves $W_j \ge W_{j+0.5} \ge W_{j+1}$ on any symmetric dual-lattice reweighting system, and `Papers.arxiv_2509_06756.codeCapacity_pauliWeight_nonincreasing` proves $\mathrm{wt}(\hat{E}^{(j)}) \ge \mathrm{wt}(\hat{E}^{(j+0.5)}) \ge \mathrm{wt}(\hat{E}^{(j+1)})$ in the 2D unit-weight code-capacity model where $W(\mathcal{M}_X, \mathcal{M}_Z) = \mathrm{wt}(\hat{E}_X \hat{E}_Z)$.
 
-2. **Initial MWPM Weight Bound in the Proof of Theorem 3 (`main_v1.4.tex:1006–1017`, `arXiv:2509.06756v1`)**:
+2. **Initial MWPM Weight Bound in the Proof of Theorem 3 (`main_v1.4.tex:1006–1017`, `arXiv:2509.06756v2`)**:
    - In the proof of Theorem 3 (the formal proof-section counterpart of the main-text decoding-radius claim in Theorem 2 at `main_v1.4.tex:371`), the text asserts that for an error $E$ with $\mathrm{wt}(E) \le \lfloor (d - 1)/2 \rfloor$ within MWPM's decoding radius, independent $X$- and $Z$-lattice MWPM optimality implies $\mathrm{wt}(\hat{E}^{(0)}) \le \mathrm{wt}(E)$. Because $X$- and $Z$-lattices are decoded separately and minimum-weight matchings need not be unique, $\hat{E}_X^{(0)}$ and $\hat{E}_Z^{(0)}$ can be supported on disjoint qubit sets even when $E_X$ and $E_Z$ overlap (e.g., $Y$-type errors), giving $\mathrm{wt}(\hat{E}^{(0)}) = \mathrm{wt}(\hat{E}_X^{(0)}) + \mathrm{wt}(\hat{E}_Z^{(0)}) > \mathrm{wt}(E)$.
    - **Counterexample**: `Papers.arxiv_2509_06756.erratum2_surfaceCode5_tie_broken_mwpm_weight` exhibits on the $[[41, 1, 5]]$ planar surface code (`surfaceCSSCode 5`, distance $d = 5$, $\lfloor (d - 1)/2 \rfloor = 2$) the error $E = Y_{q_1} Y_{q_2}$ of weight `2 ≤ 2` on an interior $Z$-plaquette `(1, 1)` together with the tie-broken independent MWPM correction $\hat{E}^{(0)} = X_{q_1} X_{q_2} Z_{q_3} Z_{q_4}$ which has optimal component weights `2` and recovers the exact logical state (`(surfaceCSSCode 5).Corrects hatE₀ E`), yet has joint Pauli weight $\mathrm{wt}(\hat{E}^{(0)}) = 4 > 2 = \mathrm{wt}(E)$.
    - **Repaired statements**: `Papers.arxiv_2509_06756.irmwpm_preserves_mwpm_correctability`, `Papers.arxiv_2509_06756.surfaceCode_irmwpm_decoding_radius`, and `Papers.arxiv_2509_06756.surfaceCode_codeCapacity_irmwpm_corrects` assume explicitly that the initial MWPM correction satisfies $\mathrm{wt}(\hat{E}^{(0)}) \le \lfloor (d - 1)/2 \rfloor$ (which always holds when tie-breaking selects $\hat{E}_X^{(0)} = E_X$ and $\hat{E}_Z^{(0)} = E_Z$ for $\mathrm{wt}(E) \le \lfloor (d - 1)/2 \rfloor$) and that $\mathrm{wt}(\hat{E}^{(k)}) \le \mathrm{wt}(\hat{E}^{(0)})$, concluding that $\mathrm{wt}(\hat{E}^{(0)} \hat{E}^{(k)}) < d$ and every iterate recovers the exact logical state.
 
 ## Module Overview
 
-| Module | Source Correspondence (`main_v1.4.tex`, `arXiv:2509.06756v1`) | Key Declarations (`Papers.arxiv_2509_06756`) |
+| Module | Source Correspondence (`main_v1.4.tex`, `arXiv:2509.06756v2`) | Key Declarations (`Papers.arxiv_2509_06756`) |
 | :--- | :--- | :--- |
 | `Papers/arxiv_2509_06756.lean` | Full formalization export | Re-exports all seven leaf modules below |
 | `Papers/arxiv_2509_06756/PauliStabilizer.lean` | Section IV.A.1 (Pauli group & CSS stabilizer formalism) | `mkPauli`, `pauliWeight`, `pauliWeight_mul_le`, `commute_mkPauli_iff`, `CSSCode`, `CSSCode.IsCodeDistance`, `CSSCode.Corrects` |

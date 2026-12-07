@@ -26,7 +26,7 @@ import Mathlib.LinearAlgebra.FreeModule.Finite.Basic
 # Alperin's Isotropy Theorem, Exclusion of Order $p^7$, and Higman's Rank Bound
 
 This module formalizes three structural results from Sections 2.1 and 3 of Eberhard and Sabatini's
-*"Probabilistic construction of some extremal $p$-groups"* (`arXiv:2502.05821v1`) under standard
+*"Probabilistic construction of some extremal $p$-groups"* (`arXiv:2502.05821v2`) under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Alperin's Theorem 3 (`exists_three_dim_totally_isotropic_of_finrank_five`)**: over any field

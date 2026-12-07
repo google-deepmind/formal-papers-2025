@@ -15,7 +15,7 @@ public import Papers.arxiv_2511_13298.ProjectivePrelims
 /-!
 # Synthetic Proof 1 of the Eight-Point Conic Theorem
 
-Formalization of the first synthetic geometric proof of Theorem 2.4 from
+Formalization of the first synthetic geometric proof of Theorem 2.5 from
 Section 2.2 of `arXiv:2511.13298v1`:
 
 1. **Reflection across the perpendicular bisector of $BC$** (`reflectPerpBisector`): involution,
@@ -305,12 +305,6 @@ private lemma baryToProj_proof_irrel {X Y Z : P2}
   have hsum := sum_baryToProj_three h₁ P
   have hb := baryToProj_baryPoint h₂ (hsum ▸ one_ne_zero)
   rw [← hP] at hb
-
-private lemma isogonalConjugate_proof_irrel {X Y Z : P2}
-    (h₁ h₂ : AffineIndependent ℝ ![X, Y, Z]) (P : P2) :
-    isogonalConjugate h₁ P = isogonalConjugate h₂ P := by
-  simp only [isogonalConjugate_def, paramIsogonalPoint_def, ← baryToProj_apply,
-    baryToProj_proof_irrel h₁ h₂ P]
 
 private lemma exists_unitCircle_coords_of_isCyclicQuad {A B C D O : P2} {R : ℝ}
     (h : IsCyclicQuad A B C D O R) :
@@ -1181,7 +1175,7 @@ private lemma projIsogonal_sum_eq_zero_of_dist_eq {X Y Z O W : P2} {R : ℝ}
 (`isogonalConjugate_mem_line_or_circumconic`), the collinearity of $T$, $T_3$, and $\infty_D$
 implies that $A, B, C, D, T_1, T_2$ lie on a single nonsingular circumconic of $\triangle ABC$,
 and hence $A, B, C, D, Q_A, Q_D$ lie on a single conic (under the generic non-degeneracy of
-Remark 2.5 that $A \ne D'$, the lines $TT_3\infty_D$, $k$, and $\ell$ avoid the vertices of their
+Remark 2.6 that $A \ne D'$, the lines $TT_3\infty_D$, $k$, and $\ell$ avoid the vertices of their
 reference triangles, and $T_1, T_2 \notin \{A, B, C, D\}$). -/
 theorem synthetic1_conic_through_six_points {A B C D O P_A P_D T : P2} {R : ℝ}
     (h : IsCyclicQuad A B C D O R) (hAD' : A ≠ reflectPerpBisector B C D)

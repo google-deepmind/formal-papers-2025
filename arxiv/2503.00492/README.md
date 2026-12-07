@@ -1,18 +1,20 @@
-# Formalization of Geoga–Beckman (`arXiv:2503.00492v1`)
+# Formalization of Geoga–Beckman (`arXiv:2503.00492v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-This document records mathematical refutations and statement/proof discrepancies found while formalizing Christopher J. Geoga and Paul G. Beckman, *Fast nonparametric spectral density estimation from irregularly sampled data* (`arXiv:2503.00492v1`, `main.tex`). All counterexamples, disproofs, and amended theorems below are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.arxiv_2503_00492`.
+This document records mathematical refutations and statement/proof discrepancies found while formalizing Christopher J. Geoga and Paul G. Beckman, *Fast nonparametric spectral density estimation from irregularly sampled data* (`arXiv:2503.00492v3`, `main.tex`). All counterexamples, disproofs, and amended theorems below are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.arxiv_2503_00492`.
 
 ### Refuted Claims
 
-### 1. Literal assumption `(A3)` (`main.tex:1412-1414`, `arXiv:2503.00492v1`)
+### 1. Literal assumption `(A3)` (`main.tex:1412-1414`, `arXiv:2503.00492v3`)
 
 - **Compiled text**: Assumption `(A3)` treats $H_\alpha(\omega) = \sum_{j=1}^n \alpha_j e^{-2\pi i \omega x_j}$ as equal to $G(\omega) = \int_a^b e^{-2\pi i \omega x} g(x)\,dx$ for $|\omega| < \Omega$.
 - **Note**: Both $H_\alpha$ and $G$ extend to entire functions on $\mathbb{C}$. By the identity theorem, agreement on $(-\Omega, \Omega)$ with $\Omega > 0$ implies $H_\alpha(\omega) = G(\omega)$ for all $\omega \in \mathbb{R}$. Since $G(\omega) \to 0$ as $|\omega| \to \infty$ by the Riemann–Lebesgue lemma whereas a finite exponential sum $H_\alpha$ has Cesàro limit $\sum_c |w_c|^2$ for $|H_\alpha(t)|^2$, equality on $(-\Omega, \Omega)$ forces $G \equiv 0$.
 - **Lean 4 counterexample and formalization**: `Papers.arxiv_2503_00492.exact_A3_refuted` and `Papers.arxiv_2503_00492.exact_A3_impossible` (`Papers/arxiv_2503_00492/Aliasing.lean`).
 
-### 2. Theorem 2 (`\label{thm:aliasing}`, `main.tex:1466-1483`, `arXiv:2503.00492v1`)
+### 2. Theorem 2 (`\label{thm:aliasing}`, `main.tex:1466-1483`, `arXiv:2503.00492v3`)
 
 - **Compiled statement**: Under assumptions `(A1)`–`(A5)`, for a valid spectral density $S$, i.i.d. sampling locations $x_1, \dots, x_n \sim p$, and weights $\bm{\alpha} \in \mathbb{R}^n$,
   $$P\{\varepsilon(\xi) \ge \beta S(\xi)\} \le 2 \exp\!\left(-\frac{\beta S(\xi)}{2 \|\bm{\alpha}\|_2^2 \int_{E_{\Omega,\xi}} S(\omega)\,d\omega}\right).$$
@@ -69,23 +71,16 @@ This document records mathematical refutations and statement/proof discrepancies
 - **Title**: *Fast nonparametric spectral density estimation from irregularly sampled data*
 - **Author(s)**: Christopher J. Geoga, Paul G. Beckman
 - **Copyright**: Copyright © 2025 Christopher J. Geoga, Paul G. Beckman (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.00492 (`arXiv:2503.00492v1`); arXiv stat.ME (2025)
+- **Source**: https://arxiv.org/abs/2503.00492 (`arXiv:2503.00492v3`); arXiv stat.ME (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This Lean 4 formalization covers the mathematical definitions, window-recovery analysis, Kaiser and GPSS kernel properties, aliasing-bias decompositions, distributional asymptotics, and statement counterexamples/repairs in `main.tex` (`arXiv:2503.00492v1`), proved strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2503_00492`.
+This Lean 4 formalization covers the mathematical definitions, window-recovery analysis, Kaiser and GPSS kernel properties, aliasing-bias decompositions, distributional asymptotics, and statement counterexamples/repairs in `main.tex` (`arXiv:2503.00492v3`), proved strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2503_00492`.
 
 Two central theoretical claims in the source paper—the exact equality form of assumption `(A3)` and the finite-sample exponential aliasing concentration bound (`thm:aliasing`)—do not hold as stated under all stated standing and local hypotheses and are formally disproved rather than assumed or wrapped; the remaining discrepancies in `thm:recovery`, `cor:recovery`, `eq:kaiser`, the `eq:GPSS-optimization` text, `cor:rate`, and `lemma:dist` / `eq:H_mgf` are documented via explicit counterexamples and proved in amended form (see `## Formalization Notes`). Sections 2.4 (complexity discussion and Table 1), Section 3 (numerical runtime and accuracy experiments and figures), Section 4 (discussion), and Appendix 3 (additional numerical experiments) describe empirical computations and software (`IrregularSpectra.jl`) rather than formal mathematical theorems.
-
-## Refuted Key Results
-
-- **Assumption `(A3)`** (`main.tex:1412-1414`, `arXiv:2503.00492v1`): Exact equality $H_\alpha(\omega) = G(\omega)$ on $(-\Omega, \Omega)$ with $\Omega > 0$ forces $G \equiv 0$ everywhere by analytic continuation and the Riemann–Lebesgue lemma. Disproved by `Papers.arxiv_2503_00492.exact_A3_refuted` and `Papers.arxiv_2503_00492.exact_A3_impossible`; logged in `## Formalization Notes`.
-- **Theorem 2 (`thm:aliasing`)** (`main.tex:1466-1483`, `arXiv:2503.00492v1`): The claimed finite-sample exponential tail bound $P\{\varepsilon(\xi) \ge \beta S(\xi)\} \le 2 \exp\bigl(-\beta S(\xi) / (2 \|\bm{\alpha}\|_2^2 \int_{E_{\Omega,\xi}} S(\omega)\,d\omega)\bigr)$ is false under all standing and local hypotheses `(A1)`–`(A5)`. Disproved at $n = 4$ by `Papers.arxiv_2503_00492.thm_aliasing_refuted` and extended to all $n \ge 4$ with $\|\alpha_n\|_2^2 = 1/n \to 0$ and $\mathbb{E}[\|H_{\alpha_n} - G\|_{L^2([-\Omega,\Omega])}^2] \le 1/(2n) \to 0$ by `Papers.arxiv_2503_00492.thm_aliasing_refuted_for_all_ge_four`, paired with the joint standing-hypothesis non-vacuity witness `Papers.arxiv_2503_00492.standing_hypotheses_aliasing_nonempty`; logged in `## Formalization Notes`.
-
-Downstream results not formalized (depend on refuted `thm:aliasing`): none. Note that Corollary 2 (`cor:rate`, `main.tex:1683-1694`) mentions a variant of `thm:aliasing` in its informal proof (`main.tex:2768-2805`), but after repairing its negative-frequency condition it follows unconditionally from the $\ell^1$ expectation bound (`Papers.arxiv_2503_00492.expectation_aliasingBias_le_norm_one_sq`) and is formalized in `Papers.arxiv_2503_00492.cor_rate_repaired` and `Papers.arxiv_2503_00492.cor_rate_repaired_nonneg`.
 
 ## Module Map
 

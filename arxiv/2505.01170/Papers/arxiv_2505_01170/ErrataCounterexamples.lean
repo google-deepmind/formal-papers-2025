@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Meng Hua, Chenghong Bian, Haotian Wu, Deniz
    Gündüz, "Realizing Fully-Connected Layers Over the Air via Reconfigurable Intelligent
-   Surfaces", arXiv:2505.01170 (v1), https://arxiv.org/abs/2505.01170. Original paper copyright
+   Surfaces", arXiv:2505.01170 (v2), https://arxiv.org/abs/2505.01170. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 
 Formalization in Lean under standard Lean axioms of concrete, non-degenerate counterexamples on
 `MultiRISSystem` and complex matrix carriers documenting four mathematical statement discrepancies
-in `arXiv:2505.01170v1`:
+in `arXiv:2505.01170v2`:
 
 1. **Single-RIS rank-one LoS disjoint element support (`erratum_singleRIS_los_disjoint_support`)**:
    Rank-one outer-product channels $H_1 = b v^H$ and $H_2 = u a^H$ in $\mathbb{C}^{2 \times 2}$
@@ -68,7 +68,7 @@ in `arXiv:2505.01170v1`:
 
 ## Source correspondence
 
-- `AirFC_Conference.tex` (`arXiv:2505.01170v1`):
+- `AirFC_Conference.tex` (`arXiv:2505.01170v2`):
   - Section II.B, Eq. (2): `erratum_singleRIS_los_disjoint_support`.
   - Section II.B, Eqs. (4)–(5): `erratum_multiRIS_sum_rank_lt_effective_rank`.
   - Section III.2, Eq. (18):
@@ -79,7 +79,7 @@ in `arXiv:2505.01170v1`:
 ## Formalization Notes
 
 - Provides self-contained counterexamples corresponding to the repaired statements in
-  `ChannelModel` and `CombinerAndRIS` (`arXiv:2505.01170v1`).
+  `ChannelModel` and `CombinerAndRIS` (`arXiv:2505.01170v2`).
 -/
 
 public section

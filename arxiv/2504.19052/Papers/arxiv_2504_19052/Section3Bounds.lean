@@ -55,17 +55,15 @@ whenever $\mathcal{P}(P_n^{(k)}) > 2$.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2504.19052v1`), Section 3 (`\label{Sec3p}`,
-lines 289–566):
-- Section 3.1 (`\label{subsec3.1p}`, `\label{lem3.1p}`, `\eqref{eq3.2p}`, `\eqref{eq3.5p}`,
-  `\eqref{ps0}`): `exists_prime_factorization_of_maxPrimeFacConv_le`,
+From `main.tex` (`arXiv:2504.19052v1`), Section 3 (lines 289–566):
+- Section 3.1 (Lemma 3.1, equations (3.2), (3.4), (3.5)):
+  `exists_prime_factorization_of_maxPrimeFacConv_le`,
   `absLogHeight₁_kPellRoot_eq`, `absLogHeight₁_kPellRoot_le`, `kPell_gamma1_ne_zero`,
   `abs_kPell_gamma1_lt`, `n_lt_matveev_kPell_of_bound`, `n_lt_matveev_kPell_of_factorization`,
   `lemma_3_1`, `nth_prime_gt_log_div_37_of_le`.
-- Section 3.2 (`\eqref{eq3.7p}`, `\eqref{ps1}`):
+- Section 3.2 (equations (3.7), (3.8)):
   `k_lt_and_log_k_lt_of_goldenRatio_rpow_le`, `nth_prime_gt_log_div_104_of_goldenRatio_rpow_le`.
-- Section 3.3 (`\label{subsec3.3p}`, `\eqref{eq3.9p}`, `\eqref{eq3.10p}`, `\eqref{eq3.14p}`,
-  `\eqref{min}`, `\eqref{eq3.16p}`, `\eqref{ps2}`, `\eqref{ps3}`):
+- Section 3.3 (equations (3.9), (3.10), (3.13), (3.15), (3.16), (3.17), (3.18)):
   `abs_kPellRoot_pow_sub_goldenRatio_pow_lt`, `abs_kPellBinetCoeff_sub_golden_lt`,
   `kPell_gamma2_ne_zero`, `abs_kPell_gamma2_lt`, `abs_kPell_gamma2_lt_sharp`,
   `min_two_n_k_div_two_lt`, `k_lt_of_min_eq_k_div_two`, `nth_prime_gt_log_log_div_35_of_case_I`,
@@ -1200,7 +1198,7 @@ theorem abs_kPell_gamma2_lt_sharp {k n s : ℕ} (hk : 100 ≤ k) (hn : 4 ≤ n)
     show (n : ℝ) / φ ^ (k - 2) + 4 * (k : ℝ) / φ ^ (k - 2) + (k : ℝ) / φ ^ (k - 2) =
       ((n : ℝ) + 5 * (k : ℝ)) / φ ^ (k - 2) by ring]
 
-/-- In Subsection 3.3 ($n < \varphi^{k/2}$), Eq. (\ref{min}):
+/-- In Subsection 3.3 ($n < \varphi^{k/2}$), equation (3.15):
 $\min(2n, k/2) < 2.3 \cdot 10^{11} s^{4.5} \log n \cdot (120 \log s)^s$. -/
 theorem min_two_n_k_div_two_lt {k n s : ℕ} (hk : 2 ≤ k) (hn : 4 ≤ n) (hs : 2 ≤ s)
     (hn_lt : (n : ℝ) < Real.goldenRatio ^ ((k : ℝ) / 2)) {β : Fin s → ℕ}
@@ -1325,7 +1323,7 @@ theorem k_lt_of_min_eq_k_div_two {k n s : ℕ} (hk : 2 ≤ k) (hn : 4 ≤ n) (hs
     (by positivity : 0 < (s : ℝ) ^ (6.5 : ℝ) * (120 * Real.log (s : ℝ)) ^ s * Real.log (s : ℝ))
   linarith only [hstep, htail]
 
-/-- Case I of Subsection 3.3 ($\min(2n, k/2) = k/2$), Eq. (\ref{ps2}):
+/-- Case I of Subsection 3.3 ($\min(2n, k/2) = k/2$), equation (3.17):
 $p_{s-1} > \frac{1}{35} \log \log n$. -/
 theorem nth_prime_gt_log_log_div_35_of_case_I {k n s : ℕ}
     (hk : 2 ≤ k) (hn : 4 ≤ n) (hs : 2 ≤ s) (hsk : s < k)
@@ -1379,7 +1377,7 @@ theorem nth_prime_gt_log_log_div_35_of_case_I {k n s : ℕ}
       linarith only [hlogk_exp, hub]
   linarith only [hll_lt_logk, hlogk_lt_35, mul_log_lt_nth_prime_sub_one hs]
 
-/-- Case II of Subsection 3.3 ($\min(2n, k/2) = 2n$), Eq. (\ref{ps3}):
+/-- Case II of Subsection 3.3 ($\min(2n, k/2) = 2n$), equation (3.18):
 $p_{s-1} > \frac{1}{31} \log n$. -/
 theorem nth_prime_gt_log_div_31_of_case_II {k n s : ℕ}
     (hk : 2 ≤ k) (hn : 4 ≤ n) (hs : 2 ≤ s) (hsk : s < k)

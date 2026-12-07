@@ -1,5 +1,7 @@
 # Mixed-Integer Optimization for Loopless Flux Distributions in Metabolic Networks (`arXiv:2502.00807`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All notes below refer to the compiled LaTeX source
@@ -111,7 +113,7 @@ All notes below refer to the compiled LaTeX source
 - **Title**: *Mixed-Integer Optimization for Loopless Flux Distributions in Metabolic Networks*
 - **Author(s)**: Hannah Troppens, Mathieu Besançon, St. Elmo Wilken, and Sebastian Pokutta
 - **Copyright**: Copyright © 2025 Hannah Troppens, Mathieu Besançon, St. Elmo Wilken, and Sebastian Pokutta (`\Copyright{Hannah Troppens, and Mathieu Besançon, and St.~Elmo Wilken, and Sebastian Pokutta}`, retained under CC BY 4.0)
-- **Source**: [https://arxiv.org/abs/2502.00807](https://arxiv.org/abs/2502.00807) (`arXiv:2502.00807`, `2025-05-12` staged source `loopless_fluxes_with_mixed_integer_optimization.tex`; SEA 2025, LIPIcs Vol. 338, Art. 7; arXiv `math.OC`, 2025)
+- **Source**: [https://arxiv.org/abs/2502.00807](https://arxiv.org/abs/2502.00807) (`arXiv:2502.00807v2`, `2025-05-12` staged source `loopless_fluxes_with_mixed_integer_optimization.tex`; SEA 2025, LIPIcs Vol. 338, Art. 7; arXiv `math.OC`, 2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: Pursuant to Section 5 of `CC BY 4.0` ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)), the original work is provided "as-is" and "as-available", without warranties or conditions of any kind.
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2502_00807.lean` and `Papers/arxiv_2502_00807/*.lean`) and companion documentation (`README.md`) are an AI-generated mathematical formalization adapted from `arXiv:2502.00807`. No endorsement by, or affiliation with, the original authors or copyright holders is implied.

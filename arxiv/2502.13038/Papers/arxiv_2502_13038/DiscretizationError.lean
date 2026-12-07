@@ -29,7 +29,7 @@ $\mathbf{H}_0(\mathrm{curl}, \Omega)$ spaces, building on
 
 ## Main declarations
 
-* **Lemma 5.4 (`\label{lemma:errorhpfem}`, eqs. 34, 35a–b)**:
+* **Lemma 5.4 (Eqs. (65), (66a)–(66b))**:
   - `Papers.arxiv_2502_13038.abs_mptI_full_sub_le`,
     `Papers.arxiv_2502_13038.lemma_5_4_mptN0_rate_le`,
     `Papers.arxiv_2502_13038.lemma_5_4_mptR_rate_le`,
@@ -41,13 +41,13 @@ $\mathbf{H}_0(\mathrm{curl}, \Omega)$ spaces, building on
     `Papers.arxiv_2502_13038.lemma_5_4_mptI_hp_le`,
     `Papers.arxiv_2502_13038.lemma_5_4_mptN0_alg_le`: discretization tensor error bounds for
     general convergence rates, exponential $hp$-refinement, and algebraic $h$-refinement.
-* **Theorem 5.5 (`\label{thm:errohpfemwithregtocont}`, eqs. 36a–c & erratum counterexample)**:
-  - `Papers.arxiv_2502_13038.thm_5_5_mptN0_full_error_le` (repaired eq. 36a without spurious
-    $\nu$ factors), `Papers.arxiv_2502_13038.thm_5_5_mptR_full_error_le` (eq. 36b),
-    `Papers.arxiv_2502_13038.thm_5_5_mptI_full_error_le` (eq. 36c).
+* **Theorem 5.5 (Eqs. (68a), (69a)–(69b) & erratum counterexample)**:
+  - `Papers.arxiv_2502_13038.thm_5_5_mptN0_full_error_le` (repaired Eq. (68a) without spurious
+    $\nu$ factors), `Papers.arxiv_2502_13038.thm_5_5_mptR_full_error_le` (Eq. (69a)),
+    `Papers.arxiv_2502_13038.thm_5_5_mptI_full_error_le` (Eq. (69b)).
   - `Papers.arxiv_2502_13038.thm_5_5_eq_36a_spurious_nu_counterexample`: genuine 3D Sobolev
     counterexample with $\tilde{\boldsymbol{\theta}}^{(0)} \in X$ showing the printed $\nu$
-    factors in eq. (36a) fail for small $\nu > 0$.
+    factors in Eq. (68a) fail for small $\nu > 0$.
 * **Discrete commutator error estimates (lines 1132–1140)**:
   - `Papers.arxiv_2502_13038.mptCommZ_full_error_le`,
     `Papers.arxiv_2502_13038.mptCommZ0_full_error_le`,
@@ -57,12 +57,12 @@ $\mathbf{H}_0(\mathrm{curl}, \Omega)$ spaces, building on
 ## Source correspondence
 
 Corresponds to `arXiv:2502.13038v1` (`mptnumanalpaperv8.tex`),
-Section 5.3 (lines 1043–1142): Lemma 5.4 (`\label{lemma:errorhpfem}`, eqs. 34, 35a–b), Theorem 5.5
-(`\label{thm:errohpfemwithregtocont}`, eqs. 36a–c), and discrete commutator bounds.
+Section 5.3 (lines 1043–1142): Lemma 5.4 (Eqs. (65), (66a)–(66b)), Theorem 5.5
+(Eqs. (68a), (69a)–(69b)), and discrete commutator bounds.
 
 ## Formalization Notes
 
-* Theorem 5.5 eq. (36a) (`\label{errorreghpfulln0}`, line 1098) prints spurious factors of $\nu$
+* Theorem 5.5 Eq. (68a) (line 1098) prints spurious factors of $\nu$
   in the regularization term $C_1 \varepsilon \nu \alpha^3 (\varepsilon \nu + \cdots)$, which
   fails as $\nu \to 0^+$ since $\mathcal{N}^{(0)}$ and $\mathcal{N}^{(0),hp}$ are independent of
   $\nu$ (`thm_5_5_eq_36a_spurious_nu_counterexample`).
@@ -125,11 +125,15 @@ theorem abs_mptI_full_sub_le {B Ω : Set Euclid3} (hsub : B ⊆ Ω)
     (hθ1ε k).1.mono_measure (Measure.restrict_mono hsub le_rfl)
   have h1hpB (k : Fin 3) : MemLp (θ1hp k) 2 (volume.restrict B) :=
     (hθ1hp k).1.mono_measure (Measure.restrict_mono hsub le_rfl)
-  have h0εB (k : Fin 3) : MemLp (theta0Total θ0Tildeε k) 2 (volume.restrict B) :=
-    ((hθ0ε k).1.mono_measure (Measure.restrict_mono hsub le_rfl)).add
+  have h0εB (k : Fin 3) : MemLp (theta0Total θ0Tildeε k) 2 (volume.restrict B) := by
+    rw [show theta0Total θ0Tildeε k = θ0Tildeε k + coordCrossField k from
+      funext (theta0Total_apply θ0Tildeε k)]
+    exact ((hθ0ε k).1.mono_measure (Measure.restrict_mono hsub le_rfl)).add
       (memLp_two_of_continuous_on_bounded hbddB (contDiff_coordCrossField k).continuous)
-  have h0hpB (k : Fin 3) : MemLp (theta0Total θ0Tildehp k) 2 (volume.restrict B) :=
-    ((hθ0hp k).1.mono_measure (Measure.restrict_mono hsub le_rfl)).add
+  have h0hpB (k : Fin 3) : MemLp (theta0Total θ0Tildehp k) 2 (volume.restrict B) := by
+    rw [show theta0Total θ0Tildehp k = θ0Tildehp k + coordCrossField k from
+      funext (theta0Total_apply θ0Tildehp k)]
+    exact ((hθ0hp k).1.mono_measure (Measure.restrict_mono hsub le_rfl)).add
       (memLp_two_of_continuous_on_bounded hbddB (contDiff_coordCrossField k).continuous)
   have huεB (k : Fin 3) : MemLp (uε k) 2 (volume.restrict B) := (h1εB k).add (h0εB k)
   have huhpB (k : Fin 3) : MemLp (uhp k) 2 (volume.restrict B) := (h1hpB k).add (h0hpB k)
@@ -223,8 +227,8 @@ theorem abs_mptI_full_sub_le {B Ω : Set Euclid3} (hsub : B ⊆ Ω)
         mul_le_mul_of_nonneg_left (add_le_add (add_le_add hp1 hp2) hp3) (by positivity)
 
 /-- General convergence-rate bound for $\mathcal{N}^{(0),\varepsilon} - \mathcal{N}^{(0),hp}$
-parameterized by an arbitrary scalar rate $r \ge 0$, unifying algebraic $h$-refinement (eq. 32)
-and exponential $hp$-refinement (eq. 33). -/
+parameterized by an arbitrary scalar rate $r \ge 0$, unifying algebraic $h$-refinement (`lines
+1031–1033`) and exponential $hp$-refinement (`Eq. (64)`). -/
 theorem lemma_5_4_mptN0_rate_le {B Ω : Set Euclid3} (hB : MeasurableSet B)
     {α μr k₀ r : ℝ} (hα : 0 < α) (hμr : 0 < μr) (hk₀ : 0 ≤ k₀) (hr : 0 ≤ r)
     {θ0Tildeε curlθ0Tildeε θ0Tildehp curlθ0Tildehp : Fin 3 → Euclid3 → Vec3C}
@@ -445,7 +449,7 @@ theorem lemma_5_4_mptI_rate_le {B Ω : Set Euclid3} (hsub : B ⊆ Ω)
     linarith [hq, h_bg1, h_bg2, h_bgtot]
   exact (mul_le_mul_of_nonneg_left hinner (by positivity)).trans_eq (by dsimp [K, k, M₀]; ring)
 
-/-- **Lemma 5.4, eq. (34)** (`mptnumanalpaperv8.tex`):
+/-- **Lemma 5.4, Eq. (65)** (`mptnumanalpaperv8.tex`):
 exponential $hp$-refinement discretization bound for
 $\mathcal{N}^{(0),\varepsilon} - \mathcal{N}^{(0),hp}$ with constant independent of $\nu$. -/
 theorem lemma_5_4_mptN0_hp_le {B Ω : Set Euclid3} (hB : MeasurableSet B)
@@ -462,7 +466,7 @@ theorem lemma_5_4_mptN0_hp_le {B Ω : Set Euclid3} (hB : MeasurableSet B)
   lemma_5_4_mptN0_rate_le hB hα hμr hk₀ (Real.exp_pos _).le hθ0ε hθ0hp
     (fun k ↦ (herr₀ k).trans_eq (expHpRate_def k₀ a ϑ Ndof)) i j
 
-/-- **Lemma 5.4, eq. (35a)** (`mptnumanalpaperv8.tex`):
+/-- **Lemma 5.4, Eq. (66a)** (`mptnumanalpaperv8.tex`):
 exponential $hp$-refinement discretization bound for
 $\mathcal{R}^\varepsilon - \mathcal{R}^{hp}$. -/
 theorem lemma_5_4_mptR_hp_le {B Ω : Set Euclid3} (hB : MeasurableSet B)
@@ -479,7 +483,7 @@ theorem lemma_5_4_mptR_hp_le {B Ω : Set Euclid3} (hB : MeasurableSet B)
   lemma_5_4_mptR_rate_le hB hα hμr hk₁ (Real.exp_pos _).le hθ1ε hθ1hp
     (fun k ↦ (herr₁ k).trans_eq (expHpRate_def k₁ a ϑ Ndof)) i j
 
-/-- **Lemma 5.4, eq. (35b)** for shared background $\tilde{\boldsymbol{\theta}}^{(0),\varepsilon}$
+/-- **Lemma 5.4, Eq. (66b)** for shared background $\tilde{\boldsymbol{\theta}}^{(0),\varepsilon}$
 (`mptnumanalpaperv8.tex`, lines 1077–1088). -/
 theorem lemma_5_4_mptI_shared_hp_le {B Ω : Set Euclid3} (hsub : B ⊆ Ω)
     (hbddB : Bornology.IsBounded B) {α ν k₁ a ϑ : ℝ} (hα : 0 < α) (hν : 0 < ν)
@@ -498,7 +502,7 @@ theorem lemma_5_4_mptI_shared_hp_le {B Ω : Set Euclid3} (hsub : B ⊆ Ω)
   lemma_5_4_mptI_shared_rate_le hsub hbddB hα hν hk₁ (Real.exp_pos _).le hθ0ε hθ1ε hθ1hp
     (fun k ↦ (herr₁ k).trans_eq (expHpRate_def k₁ a ϑ Ndof)) i j
 
-/-- **Lemma 5.4, eq. (35b)** for full coupled discretization
+/-- **Lemma 5.4, Eq. (66b)** for full coupled discretization
 $\mathcal{I}^\varepsilon(\tilde{\boldsymbol{\theta}}^{(0),\varepsilon},
 \boldsymbol{\theta}^{(1),\varepsilon}) -
 \mathcal{I}^{hp}(\tilde{\boldsymbol{\theta}}^{(0),hp}, \boldsymbol{\theta}^{(1),hp})$
@@ -526,7 +530,7 @@ theorem lemma_5_4_mptI_hp_le {B Ω : Set Euclid3} (hsub : B ⊆ Ω)
     (fun k ↦ (herr₀ k).trans_eq (expHpRate_def k₀ a ϑ Ndof))
     (fun k ↦ (herr₁ k).trans_eq (expHpRate_def k₁ a ϑ Ndof)) i j
 
-/-- Algebraic $h$-refinement corollary of `lemma_5_4_mptN0_rate_le` (`algHpRate`, eq. 32). -/
+/-- Algebraic $h$-refinement corollary of `lemma_5_4_mptN0_rate_le` (`algHpRate`, Eq. (63)). -/
 theorem lemma_5_4_mptN0_alg_le {B Ω : Set Euclid3} (hB : MeasurableSet B)
     {α μr k₀ : ℝ} (hα : 0 < α) (hμr : 0 < μr) (hk₀ : 0 ≤ k₀) (p Ndof : ℕ)
     {θ0Tildeε curlθ0Tildeε θ0Tildehp curlθ0Tildehp : Fin 3 → Euclid3 → Vec3C}
@@ -541,11 +545,11 @@ theorem lemma_5_4_mptN0_alg_le {B Ω : Set Euclid3} (hB : MeasurableSet B)
   lemma_5_4_mptN0_rate_le hB hα hμr hk₀ (Real.rpow_nonneg (Nat.cast_nonneg Ndof) _)
     hθ0ε hθ0hp (fun k ↦ (herr₀ k).trans_eq (algHpRate_def k₀ p Ndof)) i j
 
-/-! ### Theorem 5.5: Combined Regularization + Discretization Bounds & Eq. (36a) Erratum -/
+/-! ### Theorem 5.5: Combined Regularization + Discretization Bounds & Eq. (68a) Erratum -/
 
-/-- **Theorem 5.5, repaired eq. (36a)** (`mptnumanalpaperv8.tex`):
+/-- **Theorem 5.5, repaired Eq. (68a)** (`mptnumanalpaperv8.tex`):
 combined continuous-to-discrete error bound for $\mathcal{N}^{(0)} - \mathcal{N}^{(0),hp}$ via
-Lemma 5.3 eq. (28a) and Lemma 5.4 eq. (34), with NO spurious $\nu$ factors. -/
+Lemma 5.3 Eq. (56a) and Lemma 5.4 Eq. (65), with NO spurious $\nu$ factors. -/
 theorem thm_5_5_mptN0_full_error_le {B Ω : Set Euclid3} (hB : MeasurableSet B)
     {α μr ε C₀ k₀ a ϑ : ℝ} (hα : 0 < α) (hμr : 0 < μr) (hε : 0 ≤ ε)
     (hC₀ : 0 ≤ C₀) (hk₀ : 0 ≤ k₀) (Ndof : ℕ)
@@ -572,7 +576,7 @@ theorem thm_5_5_mptN0_full_error_le {B Ω : Set Euclid3} (hB : MeasurableSet B)
     (lemma_5_3_mptN0_rate_le hB hα hμr hε hC₀ hθ0 hθ0ε hreg₀ i j)
     (lemma_5_4_mptN0_hp_le hB hα hμr hk₀ Ndof hθ0ε hθ0hp herr₀ i j))
 
-/-- **Theorem 5.5, eq. (36b)** (`mptnumanalpaperv8.tex`):
+/-- **Theorem 5.5, Eq. (69a)** (`mptnumanalpaperv8.tex`):
 combined regularization + discretization error bound for $\mathcal{R} - \mathcal{R}^{hp}$. -/
 theorem thm_5_5_mptR_full_error_le {B Ω : Set Euclid3} (hB : MeasurableSet B)
     {α μr ε ν C₁ k₁ a ϑ : ℝ} (hα : 0 < α) (hμr : 0 < μr) (hε : 0 ≤ ε) (hν : 0 ≤ ν)
@@ -599,7 +603,7 @@ theorem thm_5_5_mptR_full_error_le {B Ω : Set Euclid3} (hB : MeasurableSet B)
     (lemma_5_3_mptR_rate_le hB hα hμr hε hν hC₁ hθ1 hθ1ε hreg₁ i j)
     (lemma_5_4_mptR_hp_le hB hα hμr hk₁ Ndof hθ1ε hθ1hp herr₁ i j))
 
-/-- **Theorem 5.5, eq. (36c)** (`mptnumanalpaperv8.tex`):
+/-- **Theorem 5.5, Eq. (69b)** (`mptnumanalpaperv8.tex`):
 combined regularization + discretization error bound for $\mathcal{I} - \mathcal{I}^{hp}$,
 accounting for both continuous regularization and discrete background/eddy errors. -/
 theorem thm_5_5_mptI_full_error_le {B Ω : Set Euclid3} (hsub : B ⊆ Ω)
@@ -639,8 +643,8 @@ theorem thm_5_5_mptI_full_error_le {B Ω : Set Euclid3} (hsub : B ⊆ Ω)
     (lemma_5_3_mptI_reg_rate_le hsub hbddB hα hε hν hC₀ hC₁ hθ0 hθ0ε hθ1 hθ1ε hreg₀ hreg₁ i j)
     (lemma_5_4_mptI_hp_le hsub hbddB hα hν hk₀ hk₁ Ndof hθ0ε hθ0hp hθ1ε hθ1hp herr₀ herr₁ i j))
 
-/-- **Erratum counterexample for Theorem 5.5 eq. (36a)** (`mptnumanalpaperv8.tex`, line 1098):
-printed eq. (36a) writes $C_1 \varepsilon \nu \alpha^3 (\varepsilon \nu + \|\nabla \times
+/-- **Erratum counterexample for Theorem 5.5 Eq. (68a)** (`mptnumanalpaperv8.tex`, line 1098):
+printed Eq. (68a) writes $C_1 \varepsilon \nu \alpha^3 (\varepsilon \nu + \|\nabla \times
 \tilde{\boldsymbol{\theta}}_i^{(0),\varepsilon}\|_{L^2(\Omega)} + \|\nabla \times
 \tilde{\boldsymbol{\theta}}_j^{(0),\varepsilon}\|_{L^2(\Omega)}) +
 C_2 \exp(-a N_{\mathrm{dof}}^\vartheta) (\dots)$ with $C_1$ independent of $\nu$ and $C_2, a$
@@ -651,7 +655,7 @@ $\boldsymbol{\varphi}$ supported inside $B$ satisfies $\tilde{\boldsymbol{\theta
 $\tilde{\boldsymbol{\theta}}^{(0),\varepsilon} = \tilde{\boldsymbol{\theta}}^{(0),hp} =
 \frac{1}{2}\boldsymbol{\varphi} \in X^{hp} \cap X^\varepsilon$ gives
 $|(\mathcal{N}^{(0)} - \mathcal{N}^{(0),hp})_{00}| > 0$ independent of $\nu$ with zero
-discretization error, falsifying printed eq. (36a) for every $C_1 \ge 0$ once $\nu > 0$ is small. -/
+discretization error, falsifying printed Eq. (68a) for every $C_1 \ge 0$ once $\nu > 0$ is small. -/
 theorem thm_5_5_eq_36a_spurious_nu_counterexample :
     ∃ (B Ω : Set Euclid3) (α μr ε : ℝ)
       (Xhp : Submodule ℂ ((Euclid3 → Vec3C) × (Euclid3 → Vec3C)))
@@ -823,9 +827,9 @@ theorem thm_5_5_eq_36a_spurious_nu_counterexample :
       have hzc : curlθ0Tildeε k - curlθ0Tilde k = 0 := by
         ext ξ; simp [curlθ0Tildeε, curlθ0Tilde, hk]
       rw [hz, hzc]
-      simp only [hcurlNormOn_def, Pi.zero_apply, norm_zero, ne_eq, OfNat.ofNat_ne_zero,
-        not_false_eq_true, zero_pow, integral_zero, add_zero, Real.sqrt_zero, ge_iff_le]
-      exact add_nonneg zero_le_one (hcurlNormOn_nonneg Ω φ w)
+      have hz_norm : hcurlNormOn Ω (0 : Euclid3 → Vec3C) 0 = 0 := by simp [hcurlNormOn_def]
+      rw [hz_norm]
+      linarith [hcurlNormOn_nonneg Ω φ w]
   · intro C₁ C₂ a ϑ hC₁ ha hϑ
     let S := l2NormOn Ω (curlθ0Tildeε 0)
     let gap := |(mptN0Matrix B Ω 1 1 curlθ0Tilde - mptN0Matrix B Ω 1 1 curlθ0Tildeε) 0 0|

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anup Kushwaha, Om Prakash, "Hulls of Free
-   Linear Codes over a Non-Unital Ring", arXiv:2512.12335 (v1),
+   Linear Codes over a Non-Unital Ring", arXiv:2512.12335 (v2),
    https://arxiv.org/abs/2512.12335. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,10 +13,10 @@ module
 public import PaperLib.InformationTheory.Coding.NonUnitalCode.Duality
 
 /-!
-# Section 2: Hulls over the Non-Unital Ring $E$ (`arXiv:2512.12335v1`)
+# Section 2: Hulls over the Non-Unital Ring $E$ (`arXiv:2512.12335v2`)
 
 This module formalizes Section 2 (`L111–L466`) of Anup Kushwaha and Om Prakash, *Hulls of Free
-Linear Codes over a Non-Unital Ring* (`arXiv:2512.12335v1`), developing left, right, and two-sided
+Linear Codes over a Non-Unital Ring* (`arXiv:2512.12335v2`), developing left, right, and two-sided
 hulls of left linear codes over Fine's non-unital ring $E$ of order $4$
 (`InformationTheory.Coding.FineRingE`) on top of the general theory in
 `PaperLib.InformationTheory.Coding.NonUnitalCode.Duality`.

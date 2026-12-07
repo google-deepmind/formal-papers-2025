@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Meiyu Zhong, Noel Teku, Ravi Tandon,
    "Speeding up Speculative Decoding via Sequential Approximate Verification", arXiv:2502.04557
-   (v1), https://arxiv.org/abs/2502.04557v1. Original paper copyright (c) 2025 the author(s),
+   (v3), https://arxiv.org/abs/2502.04557v3. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -44,7 +44,7 @@ Speculative Decoding (*SD*) on arbitrary token vocabularies `X` with target and 
 
 ## Source correspondence
 
-In `EsFoMo_version.tex` (`arXiv:2502.04557v1`):
+In `EsFoMo_version.tex` (`arXiv:2502.04557v3`):
 - Section 2 (`\label{sec:prelims}`, lines 183–188): `speculativePMF_eq`.
 - Section 3.1, Theorem 3.1 (`\label{the:SPRINTER}`, lines 280–287) and
   Remark (lines 291–293): `sprinterPMF_apply`, `toReal_sprinterPMF_apply`, `sprinterPMF_eq_mix`,

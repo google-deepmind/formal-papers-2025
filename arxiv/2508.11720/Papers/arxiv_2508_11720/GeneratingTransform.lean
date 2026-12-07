@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lahcen Oussi, "New type degenerate Simsek
-   numbers and related aspects", arXiv:2508.11720 (v1), https://arxiv.org/abs/2508.11720v1.
+   numbers and related aspects", arXiv:2508.11720 (v2), https://arxiv.org/abs/2508.11720v2.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -46,7 +46,7 @@ import Mathlib.Tactic.Ring
 This module continues `Papers.arxiv_2508_11720.Generating` and formalizes the integral
 formulas, higher-order derivative formulas, Boyadzhiev transformations, source discrepancy repairs,
 and counterexamples in Section 2 of Lahcen Oussi, *"New type degenerate Simsek numbers and
-related aspects"* (`arXiv:2508.11720v1`), under standard Lean axioms.
+related aspects"* (`arXiv:2508.11720v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -67,7 +67,7 @@ related aspects"* (`arXiv:2508.11720v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2508.11720v1`, Section 2:
+- `arXiv:2508.11720v2`, Section 2:
   - Integral formula (repaired statement and counterexample):
     `integral_realDegSimsekPolyFun_linear_relation`, `integral_realDegSimsekPolyFun`,
     `integral_tsum_degSimsek_mul_pow_real`, `not_forall_integral_tsum_degSimsek_unrepaired`.
@@ -82,7 +82,7 @@ related aspects"* (`arXiv:2508.11720v1`), under standard Lean axioms.
 
 ## Formalization Notes
 
-- In `arXiv:2508.11720v1` (Section 2, integral formula for $\phi_n^*$), integrating
+- In `arXiv:2508.11720v2` (Section 2, integral formula for $\phi_n^*$), integrating
   $e_\alpha^{\lambda e^t + 1}(y) = (1 + \alpha y)^{(\lambda e^t + 1)/\alpha}$ with respect to $y$
   increases the exponent by $1$, yielding
   $\frac{1}{\lambda e^t + 1 + \alpha}\bigl((1 + \alpha x)e_\alpha^{\lambda e^t + 1}(x) - 1\bigr)$
@@ -94,7 +94,7 @@ related aspects"* (`arXiv:2508.11720v1`), under standard Lean axioms.
   un-repaired identity at $(n, \alpha, \lambda, x) = (1, 1, 1, 1/2)$, while
   `integral_realDegSimsekPolyFun` and `integral_tsum_degSimsek_mul_pow_real` establish the repaired
   identity for all $n \in \mathbb{N}$.
-- In `arXiv:2508.11720v1` (Section 2, proof of the Boyadzhiev transformation), the intermediate
+- In `arXiv:2508.11720v2` (Section 2, proof of the Boyadzhiev transformation), the intermediate
   higher-derivative formula writes $(1 + \alpha x)_{k, \alpha}$ in the denominator of
   $\left(\frac{d}{dx}\right)^k e_\alpha^{\lambda e^t + 1}(x)$ instead of $(1 + \alpha x)^k$
   (whereas the subsequent display and theorem statement use $(1 + \alpha x)^k$).

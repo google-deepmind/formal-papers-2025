@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mikhail S. Arbatskiy, Maksim V. Kukushkin,
    Dmitriy E. Balandin, Alexey V. Churov, "Natural methods of unsupervised topological
-   alignment", arXiv:2510.26631v1, https://arxiv.org/abs/2510.26631v1. Original paper copyright (c)
+   alignment", arXiv:2510.26631v2, https://arxiv.org/abs/2510.26631v2. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ import PaperLib.Analysis.PositiveDefinite.AnalyticClosure
 # Kernel-Based Manifold Alignment and the MMD-MA Objective
 
 This module formalizes Subsection 3.2.2 (Kernel based mapping) of *Natural methods of unsupervised
-topological alignment* (`arXiv:2510.26631v1`) under standard Lean axioms: finite-sample kernel Gram
+topological alignment* (`arXiv:2510.26631v2`) under standard Lean axioms: finite-sample kernel Gram
 matrices, RKHS coordinate functionals and latent-space embeddings, Gram product and Frobenius
 orthonormality-penalty identities (together with a counterexample to the swapped inner-product slot
 order in complex weight matrices), Gaussian RBF cross-similarity matrices, the MMD-like alignment
@@ -79,7 +79,7 @@ its global minimizers, and the induced four-dataset coupling over complex input 
 ## Formalization Notes
 
 - Equations `(14y)` (lines 1021–1025), `(15y)` (line 1028), and the display on line 1065 of
-  `Aligh-arXive.tex` (`arXiv:2510.26631v1`) write
+  `Aligh-arXive.tex` (`arXiv:2510.26631v2`) write
   `(A K A^*)_{qj} = (z_j, z_q)_{\mathfrak{H}}` and
   `(I_p - A^{(s)} K^{(s)} A^{(s)*})_{qj} = \delta_{qj} - (z^{(s)}_j, z^{(s)}_q)_{\mathfrak{H}_s}`
   under the convention `(f, g)_{\mathfrak{H}}` linear in the first slot and conjugate-linear in

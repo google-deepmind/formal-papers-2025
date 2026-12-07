@@ -58,7 +58,7 @@ Corresponds to `main.tex` (`arXiv:2508.21684v1`):
 
 See `Papers/arxiv_2508_21684/README.md` (`## Formalization Notes`) and
 `Papers/arxiv_2508_21684/Counterexamples.lean` regarding the sign omission in Algorithm 2
-(`\label{alg:ubar}`, `main.tex:775`).
+(Algorithm 2, `main.tex:775`).
 -/
 
 public section
@@ -288,7 +288,7 @@ theorem l2EnergyOnInterval_discretizedControlInput {L : ℝ} (hL : 0 < L) {m : �
 /-- For a spatially discretized PDE `z' + F(z) = B (ū(z) + u_d(t, z) + d(t, z))` with matched
 input disturbance (`pde.toMatchedControlAffine d`), the robustifying term `u_d` aligned with
 `Bᵀ ∇V(z)` guarantees dissipation without requiring full row rank on `B`
-(`\label{eq:discrete-pde}`, Remark 1, Remark 4). -/
+(Eq. (8), `main.tex:481`, Remark 1, Remark 4). -/
 theorem matched_control_disturbance_dissipation {p m : Type*} [Fintype p] [Fintype m]
     (pde : DiscretizedPDEModel p m) (ubar : (p → ℝ) → (m → ℝ))
     (gradV : (p → ℝ) → (p → ℝ)) (lam : ℝ → (p → ℝ) → ℝ)

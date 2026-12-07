@@ -60,7 +60,7 @@ Anchored to `SimTARK.tex` (arXiv:2511.22390):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_22390
 
@@ -92,11 +92,11 @@ private def rootedUnionModel {P A Idx : Type u} (v₀ : Set P) (ms : Idx → Kri
     (edge : A → (i : Idx) → (ms i).State → Prop) : KripkeModel P A where
   State := Option (Σ i : Idx, (ms i).State)
   nonempty := ⟨none⟩
-  rel b x y :=
+  rel b x := { y |
     match x, y with
     | none, some ⟨i, u⟩ => edge b i u
-    | some ⟨i, u⟩, some ⟨j, v⟩ => ∃ h : i = j, (ms i).rel b u (h ▸ v)
-    | _, _ => False
+    | some ⟨i, u⟩, some ⟨j, v⟩ => ∃ h : i = j, (h ▸ v) ∈ (ms i).rel b u
+    | _, _ => False }
   val x :=
     match x with
     | none => v₀
@@ -202,7 +202,7 @@ theorem valid_rq4 [Nonempty P] [Fintype A] (Φ : A → List (Formula P A)) :
     let Idx := Σ a : A, {ψ : Formula P A // ψ ∈ Φ a}
     have hspec : ∀ i : Idx, ∃ (t : M.State) (M' : KripkeModel P A) (s' : M'.State)
         (Z : M.State → M'.State → Prop),
-        M.rel i.1 s₀ t ∧ IsRefinement M M' Z ∧ Z t s' ∧ Satisfies M' s' i.2.1 := by
+        t ∈ M.rel i.1 s₀ ∧ IsRefinement M M' Z ∧ Z t s' ∧ Satisfies M' s' i.2.1 := by
       intro ⟨a, ⟨φ, hφ⟩⟩
       obtain ⟨t, hrel, hsatDia⟩ :=
         (satisfies_dia M s₀ a φ.rmlDia).mp (h a (Formula.dia a φ.rmlDia) ⟨φ, hφ, rfl⟩)
@@ -455,7 +455,7 @@ theorem valid_sq4_of_satisfiable [Nonempty P] [Fintype A] (Φ : A → List (Form
       (conjAgents (fun a ↦ Formula.box a (Formula.disjList ((Φ a).map Formula.smlDia))))) := by
   intro M s₀
   refine (satisfies_iff M s₀ _ _).mpr ⟨satisfies_sq4_mp Φ M s₀, fun hbox ↦ ?_⟩
-  have hbox' : ∀ a : A, ∀ t : M.State, M.rel a s₀ t →
+  have hbox' : ∀ a : A, ∀ t : M.State, t ∈ M.rel a s₀ →
       ∃ φ ∈ Φ a, ∃ (M' : KripkeModel P A) (s' : M'.State) (Z : M.State → M'.State → Prop),
         IsSimulation M M' Z ∧ Z t s' ∧ Satisfies M' s' φ := by
     intro a t hrel
@@ -464,7 +464,7 @@ theorem valid_sq4_of_satisfiable [Nonempty P] [Fintype A] (Φ : A → List (Form
     obtain ⟨φ, hφ, rfl⟩ := List.mem_map.mp hmem
     obtain ⟨M', s', ⟨Z, hZ, hts'⟩, hsat'⟩ := (satisfies_smlDia M t φ).mp hsat
     exact ⟨φ, hφ, M', s', Z, hZ, hts', hsat'⟩
-  let IdxL := Σ a : A, {t : M.State // M.rel a s₀ t}
+  let IdxL := Σ a : A, {t : M.State // t ∈ M.rel a s₀}
   let IdxR := Σ a : A, {φ : Formula P A // φ ∈ Φ a}
   let Idx := IdxL ⊕ IdxR
   let φL (p : IdxL) : Formula P A := Classical.choose (hbox' p.1 p.2.1 p.2.2)

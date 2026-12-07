@@ -13,20 +13,19 @@ Adaptation notice: AI-generated Lean 4 formalization adapted from the source pre
 Non-endorsement: The original authors do not endorse this adapted work.
 See README.md. -/
 
-public import PaperLib.Analysis.ODE.LyapunovComparison
-public import Papers.arxiv_2503_17529.DiseaseFreeStability
 public import Papers.arxiv_2503_17529.Equilibria
-public import Papers.arxiv_2503_17529.GreenIdentity
 
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import PaperLib.Analysis.ODE.LyapunovComparison
+import Papers.arxiv_2503_17529.GreenIdentity
 
 /-!
 # Endemic Equilibrium Global Asymptotic Stability ($\eta = 0$, $\mathcal{R}_0 > 1$)
 
-This module formalizes Theorem 3.2(b) (`\label{thm}`(b)) of Barman and Mishra
+This module formalizes Theorem 2.2(b) (`main.tex:339-344`) of Barman and Mishra
 (`arXiv:2503.17529v1`) together with its connected-graph single-source seeding extension and
-concrete parameter-regime verification for Section 4 (Figures 5 and 6):
+concrete parameter-regime verification for Section 3 (Figures 6 and 7, `main.tex:560-585`):
 
 1. **Goh–Volterra scalar function and $C^1$ global coercivity**: defines
    `Papers.arxiv_2503_17529.gohVolterraTerm` $\Phi(u, u_*) = u - u_* - u_* \ln(u / u_*)$,
@@ -34,19 +33,18 @@ concrete parameter-regime verification for Section 4 (Figures 5 and 6):
    constructs a globally $C^1$ extension `smoothGohVolterraTerm` on $\mathbb{R}$ matching $\Phi$ on
    sublevel sets.
 2. **Endemic Lyapunov functional $L_*(t)$ and AM–GM dissipation**: formalizes $L_*(t)$ from
-   eq. (3.12), the time-derivative identity, the three-case decomposition
+   Eq. (2.9) (`main.tex:451`), the time-derivative identity, the three-case decomposition
    (`p S_* = ξ V_*`, `p S_* > ξ V_*`, `p S_* < ξ V_*`) of $g(S, V)$ via two-term and three-term
    AM–GM inequalities, and exact characterization of the zero-dissipation locus
    $\{g(S, V) = 0\} = \{(S_*, V_*)\}$.
-3. **Theorem 3.2(b) (`\label{thm}`(b))**: proves Lyapunov stability and global attractivity of the
-   unique endemic equilibrium $\mathbf{E} = (S_*, V_*, I_*, R_*)$ when $\eta = 0$ and
-   $\mathcal{R}_0 > 1$
+3. **Theorem 2.2(b)**: proves Lyapunov stability and global attractivity of the unique endemic
+   equilibrium $\mathbf{E} = (S_*, V_*, I_*, R_*)$ when $\eta = 0$ and $\mathcal{R}_0 > 1$
    (`Papers.arxiv_2503_17529.endemic_globallyAsymptoticallyStable_of_eta_zero`) via
    `ODE.tendsto_of_lasalle`, as well as global convergence on connected graphs from any nonnegative
    initial state with at least one infected node
    (`Papers.arxiv_2503_17529.endemic_tendsto_of_connected_of_exists_I_pos`).
-4. **Section 4 numerical parameter regimes**: verifies the exact Figure 5 ($\mathcal{R}_0 < 1$,
-   $\beta N < \mu + \gamma$) and Figure 6 ($\eta = 0$, $\mathcal{R}_0 > 1$) parameter sets
+4. **Section 3 numerical parameter regimes**: verifies the exact Figure 6 ($\mathcal{R}_0 < 1$,
+   $\beta N < \mu + \gamma$) and Figure 7 ($\eta = 0$, $\mathcal{R}_0 > 1$) parameter sets
    (`Papers.arxiv_2503_17529.fig5Params`, `Papers.arxiv_2503_17529.fig6Params`).
 
 ## Main declarations
@@ -64,14 +62,16 @@ concrete parameter-regime verification for Section 4 (Figures 5 and 6):
 
 ## Source correspondence
 
-- `main.tex` (Section 3 `\label{thm}`(b), and Section 4 Figures 5–6).
+- `main.tex` (Section 2, Theorem 2.2(b) and Eqs. (2.9)–(2.12), `main.tex:438-511`; and Section 3
+  Figures 6–7, `main.tex:560-585`).
 
 ## Formalization Notes
 
-None for Theorem `\label{thm}`(b).
+See `README.md#formalization-notes` for the implicit `0 < μ` standing assumption used in the
+endemic stability theorems; no further adjustments are needed for Theorem 2.2(b).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology WeightedGraph
 
@@ -82,7 +82,7 @@ namespace Papers.arxiv_2503_17529
 section GohVolterraScalar
 
 /-- Scalar Goh–Volterra function `Φ(u, ustar) = u - ustar - ustar * log (u / ustar)`. -/
-noncomputable def gohVolterraTerm (u ustar : ℝ) : ℝ :=
+@[expose] noncomputable def gohVolterraTerm (u ustar : ℝ) : ℝ :=
   u - ustar - ustar * Real.log (u / ustar)
 
 lemma gohVolterraTerm_def (u ustar : ℝ) :
@@ -257,13 +257,13 @@ theorem exists_gohVolterraTerm_sublevel_bounds {ustar C : ℝ} (hustar : 0 < ust
     linarith
 
 /-- Globally $C^1$ quadratic-glued extension of `gohVolterraTerm · ustar` across `u = δ₀ > 0`. -/
-noncomputable def smoothGohVolterraTerm (ustar δ₀ u : ℝ) : ℝ :=
+@[expose] noncomputable def smoothGohVolterraTerm (ustar δ₀ u : ℝ) : ℝ :=
   if δ₀ ≤ u then gohVolterraTerm u ustar
   else gohVolterraTerm δ₀ ustar + (1 - ustar / δ₀) * (u - δ₀) +
     (ustar / (2 * δ₀ ^ 2)) * (u - δ₀) ^ 2
 
 /-- Derivative of `smoothGohVolterraTerm ustar δ₀`. -/
-noncomputable def smoothGohVolterraDeriv (ustar δ₀ u : ℝ) : ℝ :=
+@[expose] noncomputable def smoothGohVolterraDeriv (ustar δ₀ u : ℝ) : ℝ :=
   if δ₀ ≤ u then 1 - ustar / u
   else 1 - ustar / δ₀ + (ustar / δ₀ ^ 2) * (u - δ₀)
 
@@ -404,9 +404,9 @@ private lemma am_gm_three_pos {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < 
     exact ⟨ha1, hb1, hc1⟩
   · rintro ⟨rfl, rfl, rfl⟩; norm_num
 
-/-- Endemic Goh–Volterra Lyapunov functional `L_*(S, V, I)` from eq. (3.12) of
+/-- Endemic Goh–Volterra Lyapunov functional `L_*(S, V, I)` from Eq. (2.9) (`main.tex:451`) of
 `arXiv:2503.17529v1`. -/
-noncomputable def endemicLyapunov {V : Type*} [Fintype V]
+@[expose] noncomputable def endemicLyapunov {V : Type*} [Fintype V]
     (Sstar Vstar Istar : ℝ) (S V_ I : V → ℝ) : ℝ :=
   ∑ x : V, (gohVolterraTerm (S x) Sstar + gohVolterraTerm (V_ x) Vstar +
     gohVolterraTerm (I x) Istar)
@@ -419,14 +419,14 @@ lemma endemicLyapunov_def {V : Type*} [Fintype V]
 
 /-- Globally continuous `C¹` extension of `endemicLyapunov` onto `(V → ℝ) × (V → ℝ) × (V → ℝ)`
 for use with LaSalle's invariance principle. -/
-noncomputable def smoothEndemicLyapunov {V : Type*} [Fintype V]
+@[expose] noncomputable def smoothEndemicLyapunov {V : Type*} [Fintype V]
     (Sstar Vstar Istar δS δV δI : ℝ) (y : (V → ℝ) × (V → ℝ) × (V → ℝ)) : ℝ :=
   ∑ x : V, (smoothGohVolterraTerm Sstar δS (y.1 x) +
     smoothGohVolterraTerm Vstar δV (y.2.1 x) +
     smoothGohVolterraTerm Istar δI (y.2.2 x))
 
-/-- Local reaction dissipation `-g(s, v)` from `\label{g_fun}` of `arXiv:2503.17529v1`. -/
-noncomputable def endemicReactionDissip (P : Params) (Sstar Vstar s v : ℝ) : ℝ :=
+/-- Local reaction dissipation `-g(s, v)` from Eq. (2.12) (`main.tex:478-485`). -/
+@[expose] noncomputable def endemicReactionDissip (P : Params) (Sstar Vstar s v : ℝ) : ℝ :=
   P.μ * (1 - P.r) * P.N * (Sstar / s + s / Sstar - 2) +
   P.μ * P.r * P.N * (Vstar / v + v / Vstar - 2) -
   P.ξ * Vstar * (v / Vstar - s / Sstar) * (1 - Sstar / s) -
@@ -439,7 +439,7 @@ lemma endemicReactionDissip_def (P : Params) (Sstar Vstar s v : ℝ) :
       P.ξ * Vstar * (v / Vstar - s / Sstar) * (1 - Sstar / s) -
       P.p * Sstar * (s / Sstar - v / Vstar) * (1 - Vstar / v) := rfl
 
-/-- Algebraic reaction identity `\label{Lder1}` when `\eta = 0`. -/
+/-- Algebraic reaction identity Eq. (2.11) (`main.tex:460-464`) when `\eta = 0`. -/
 theorem endemic_node_reaction_eq {P : Params} (hη : P.η = 0)
     {Sstar Vstar Istar Rstar s v i : ℝ}
     (hE : IsUniformEndemicEq P Sstar Vstar Istar Rstar)
@@ -634,7 +634,7 @@ theorem endemicReactionDissip_eq_zero_iff {P : Params} (hμ : 0 < P.μ) (hη : P
   (endemicReactionDissip_nonneg_and_eq_zero_iff hμ hη hE hs hv).2
 
 /-- Time derivative of `endemicLyapunov` along a strictly positive reduced solution when
-`\eta = 0` (`\label{Lder}`–`\label{Lder1}`). -/
+`\eta = 0` (Eqs. (2.10)–(2.11), `main.tex:454-464`). -/
 theorem endemicLyapunov_hasDerivAt {V : Type*} [Fintype V] {P : Params} (hη : P.η = 0)
     {w : V → V → ℝ} {Sstar Vstar Istar Rstar : ℝ}
     (hE : IsUniformEndemicEq P Sstar Vstar Istar Rstar)
@@ -688,13 +688,13 @@ theorem endemicLyapunov_deriv_le_neg_dissip {V : Type*} [Fintype V] {P : Params}
 
 end EndemicLyapunov
 
-/-! ### 3. Theorem 3.2(b): Global Asymptotic Stability of the Endemic Equilibrium -/
+/-! ### 3. Theorem 2.2(b): Global Asymptotic Stability of the Endemic Equilibrium -/
 
 section EndemicStability
 
 variable {V : Type*} [Fintype V]
 
-/-- **Theorem 3.2(b) (`\label{thm}`(b))**: when `\mu > 0`, `\eta = 0`, and
+/-- **Theorem 2.2(b)** (`main.tex:342`): when `\mu > 0`, `\eta = 0`, and
 `\mathbf{E} = (S_*, V_*, I_*, R_*)` is a uniform endemic equilibrium (which exists uniquely
 whenever `\mathcal{R}_0 > 1`), `\mathbf{E}` is both Lyapunov stable in the positive feasible
 region and globally attractive: every solution `(S, V, I, R)` with `S(x, 0), V(x, 0), I(x, 0) > 0`,
@@ -1165,7 +1165,7 @@ theorem endemic_globallyAsymptoticallyStable_of_eta_zero {P : Params} (hμ : 0 <
       exact hlim.congr' (hev.mono fun _ h ↦ h.symm)
     exact ⟨hS_lim, hV_lim, hI_lim, hR_lim⟩
 
-/-- **Connected-graph single-source seeding extension of Theorem 3.2(b)**: on a connected finite
+/-- **Connected-graph single-source seeding extension of Theorem 2.2(b)**: on a connected finite
 weighted graph (`(supportGraph w hw).Connected`), any nonnegative initial state summing to `N`
 with at least one initially infected vertex (`∃ x₀, 0 < I x₀ 0`) becomes strictly positive in
 `(S, V, I)` for all `t > 0` and converges globally to the unique endemic equilibrium
@@ -1364,7 +1364,7 @@ theorem endemic_tendsto_of_connected_of_exists_I_pos {P : Params} (hμ : 0 < P.�
       | @cons a b c hadj _ ih =>
           exact fun ha ↦ ih (hI_adj_step hadj ha)
     exact hwalk p hI_x₀_pos 1 zero_lt_one
-  -- Time-shift by `1` to apply Theorem 3.2(b) on strictly positive feasible initial data.
+  -- Time-shift by `1` to apply Theorem 2.2(b) on strictly positive feasible initial data.
   let S₁ : V → ℝ → ℝ := fun x s ↦ S x (s + 1)
   let V₁ : V → ℝ → ℝ := fun x s ↦ V_ x (s + 1)
   let I₁ : V → ℝ → ℝ := fun x s ↦ I x (s + 1)
@@ -1401,14 +1401,14 @@ theorem endemic_tendsto_of_connected_of_exists_I_pos {P : Params} (hμ : 0 < P.�
 
 end EndemicStability
 
-/-! ### 4. Section 4 Numerical Parameter Regime Verification (Figures 5 and 6) -/
+/-! ### 4. Section 3 Numerical Parameter Regime Verification (Figures 6 and 7) -/
 
 section NumericalRegimes
 
-/-- Parameter set from Section 4, Figure 5:
+/-- Parameter set from Section 3, Figure 6 (`main.tex:560-572`, named `fig5Params`):
 `N = 10000`, `r = 0.01`, `μ = 0.001`, `p = 0.002`, `β = 0.095 / N`, `ξ = 0.02`, `η = 0.03`,
 `σ = 0.01`, `γ = 0.11`, `ε = 0.05`. -/
-noncomputable def fig5Params : Params where
+@[expose] noncomputable def fig5Params : Params where
   N := 10000
   r := 1 / 100
   μ := 1 / 1000
@@ -1434,9 +1434,9 @@ noncomputable def fig5Params : Params where
   ε_pos := by norm_num
   ε_le_one := by norm_num
 
-/-- Figure 5 parameters satisfy `0 < μ`, `\mathcal{R}_0 < 1`, and `\beta N < \mu + \gamma`,
-placing Figure 5 in the globally asymptotically stable disease-free regime even with
-`\eta = 0.03 > 0`. -/
+/-- Figure 6 parameters (`fig5Params`) satisfy `0 < μ`, `\mathcal{R}_0 < 1`, and
+`\beta N < \mu + \gamma`, placing Figure 6 in the globally asymptotically stable disease-free
+regime even with `\eta = 0.03 > 0`. -/
 theorem fig5Params_beta_N_lt :
     0 < fig5Params.μ ∧ basicReproNum fig5Params < 1 ∧
       fig5Params.β * fig5Params.N < fig5Params.μ + fig5Params.γ := by
@@ -1444,10 +1444,10 @@ theorem fig5Params_beta_N_lt :
   · rw [basicReproNum_eq]; dsimp [fig5Params]; norm_num
   · dsimp [fig5Params]; norm_num
 
-/-- Parameter set from Section 4, Figure 6:
+/-- Parameter set from Section 3, Figure 7 (`main.tex:573-585`, named `fig6Params`):
 `N = 10000`, `r = 0.01`, `μ = 0.001`, `p = 0.002`, `β = 0.65 / N`, `ξ = 0.02`, `η = 0`,
 `σ = 0.01`, `γ = 0.11`, `ε = 0.05`. -/
-noncomputable def fig6Params : Params where
+@[expose] noncomputable def fig6Params : Params where
   N := 10000
   r := 1 / 100
   μ := 1 / 1000
@@ -1473,8 +1473,8 @@ noncomputable def fig6Params : Params where
   ε_pos := by norm_num
   ε_le_one := by norm_num
 
-/-- Figure 6 parameters satisfy `0 < μ`, `\eta = 0`, and `5 < \mathcal{R}_0 < 6` (`≈ 5.35`),
-placing Figure 6 in the globally asymptotically stable endemic regime of Theorem 3.2(b). -/
+/-- Figure 7 (`fig6Params`) has `0 < μ`, `\eta = 0`, and `5 < \mathcal{R}_0 < 6` (`≈ 5.35`),
+placing it in the globally asymptotically stable endemic regime of Theorem 2.2(b). -/
 theorem fig6Params_R0_gt_one :
     0 < fig6Params.μ ∧ fig6Params.η = 0 ∧
       1 < basicReproNum fig6Params ∧ 5 < basicReproNum fig6Params ∧

@@ -1,5 +1,7 @@
 # Favorite sites of one-dimensional asymmetric simple random walk (`arXiv:2511.02316v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source paper: Guangshuo Zhou, Zechun Hu, and Renming Song, *Favorite sites of one-dimensional asymmetric simple random walk* (`arXiv:2511.02316v1`, 2025-11-04; `Hu-Song-Zhou-11-4.tex`).

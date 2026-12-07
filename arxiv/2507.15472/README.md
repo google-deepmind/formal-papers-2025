@@ -1,5 +1,7 @@
 # Formalization of `arxiv-2507.15472`: *Trees with extremal Laplacian eigenvalue multiplicity*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Vinayak Gupta, Gargi Lather, and R. Balaji, *Trees with extremal Laplacian eigenvalue multiplicity* (`arXiv:2507.15472v1`, *Discrete Mathematics*, 2026), constructed from the compiled paper source `journal_submission.tex` (lines 1–1130 up to `\end{document}`, plus the inspected figures `p-1final.pdf` and `diag.png`; non-included source fragments `name.tex` and `p-2.tex` and post-`\end{document}` text are excluded). All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `megatheorem` axioms and zero open-conjecture assumptions; all three boundary/typographical statement discrepancies discovered during formalization are documented with compiling counterexamples and adjusted formulations in `## Formalization Notes`.
 
 ## Formalization Notes

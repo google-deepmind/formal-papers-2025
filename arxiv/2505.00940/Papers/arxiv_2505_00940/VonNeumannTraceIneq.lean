@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhenyu Wang, Molei Liu, Jing Lei, Francis
    Bach, Zijian Guo, "StablePCA: Distributionally Robust Learning of Shared Representations from
-   Multi-Source Data", arXiv:2505.00940 (v1), https://arxiv.org/abs/2505.00940. Original paper
+   Multi-Source Data", arXiv:2505.00940 (v3), https://arxiv.org/abs/2505.00940. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2505_00940.Fantope
 
 This module formalizes the real symmetric von Neumann trace inequality
 (`\label{lemma: trace inequality}`, Appendix B.1) from Wang, Liu, Lei, Bach, and Guo
-(`arXiv:2505.00940v1`):
+(`arXiv:2505.00940v3`):
 
 1. **Symmetric von Neumann trace bounds**: `trace_mul_le_sum_mul_eigenvalues`,
    `traceInner_le_sum_mul_eigenvalues`, and `sum_mul_rev_eigenvalues_le_trace_mul` via doubly
@@ -44,7 +44,7 @@ This module formalizes the real symmetric von Neumann trace inequality
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2505.00940v1`):
+- `main.tex` (`arXiv:2505.00940v3`):
   - Appendix B.1 (`\label{lemma: trace inequality}`, lines 1878–1890): all declarations in this
     module.
 

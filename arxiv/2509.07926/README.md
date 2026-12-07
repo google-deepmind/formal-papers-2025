@@ -1,5 +1,7 @@
 # On the Independence Numbers of the Cyclic Van der Waerden Hypergraphs (`arXiv:2509.07926v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Benjamin Liber, *"On the Independence Numbers of the Cyclic Van der Waerden Hypergraphs"* (`arXiv:2509.07926v2`: `On_the_Independence_numbers_of_the_Cyclic_Van_der_Waerden_Numbers_v2.tex`), inside `namespace Papers.arxiv_2509_07926` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

@@ -1,5 +1,7 @@
 # Global Multiplicity Results in a Moore–Nehari Type Problem with a Spectral Parameter (`arxiv-2505.00431`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Julián López-Gómez, Eduardo Muñoz-Hernández, and Fabio Zanolin, *Global multiplicity results in a Moore–Nehari type problem with a spectral parameter*, proving existence, uniqueness, blow-up, metasolution perturbation, and global asymmetric multiplicity for positive solutions of the indefinite superlinear boundary value problem
 
 $$

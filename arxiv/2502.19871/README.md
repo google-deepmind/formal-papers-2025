@@ -1,5 +1,7 @@
 # Postponing the Choice: Advantage of Deferred Measurements in Quantum Information Processing
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of C. Carmeli, T. Heinosaari, and A. Toigo, *Postponing the Choice: Advantage of deferred measurements in quantum information processing* (`arXiv:2502.19871v1`, DOI `10.1088/1367-2630/adf87c`, *New J. Phys.* (2025) 27, 094501).
 
 ## Formalization Notes

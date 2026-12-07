@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. Bardyla, L. Elliott, J. D. Mitchell, Y.
-   Péresse, "A note on intrinsic topologies of groups", arXiv:2506.11500,
+   Péresse, "A note on intrinsic topologies of groups", arXiv:2506.11500v2,
    https://arxiv.org/abs/2506.11500. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,8 @@ public import PaperLib.Topology.Algebra.IntrinsicTopology.Zariski
 
 This module formalizes the intrinsic Markov topologies introduced in Section 1 of S. Bardyla,
 L. Elliott, J. D. Mitchell, and Y. Péresse, *A note on intrinsic topologies of groups*
-(`arXiv:2506.11500`), together with their basic lattice comparisons against the Zariski topologies:
+(`arXiv:2506.11500v2`), together with their basic lattice comparisons against the Zariski
+topologies:
 
 1. **Group Hausdorff–Markov topology**: the intersection of all Hausdorff group topologies on a
    group $G$ (realized as `sSup` in Mathlib's `TopologicalSpace G` lattice).
@@ -53,7 +54,7 @@ L. Elliott, J. D. Mitchell, and Y. Péresse, *A note on intrinsic topologies of 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Set Topology
 
@@ -65,7 +66,7 @@ variable (G : Type*) [Group G]
 
 /-- The group Hausdorff–Markov topology on a group `G`, defined as the intersection of all
 Hausdorff group topologies on `G` (`sSup` in Mathlib's `TopologicalSpace` lattice). -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def groupHausdorffMarkovTopology : TopologicalSpace G :=
   sSup {τ : TopologicalSpace G | @IsTopologicalGroup G τ _ ∧ @T2Space G τ}
 
@@ -108,7 +109,7 @@ variable (S : Type*) [Semigroup S]
 
 /-- The semigroup Hausdorff–Markov topology $\mathcal{HM}(S)$ on a semigroup `S`, defined as the
 intersection of all Hausdorff semigroup topologies on `S`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def semigroupHausdorffMarkovTopology : TopologicalSpace S :=
   sSup {τ : TopologicalSpace S | @ContinuousMul S τ _ ∧ @T2Space S τ}
 
@@ -120,7 +121,7 @@ theorem semigroupHausdorffMarkovTopology_def :
 
 /-- The semigroup Fréchet–Markov topology $\mathcal{FM}(S)$ on a semigroup `S`, defined as the
 intersection of all $T_1$ semigroup topologies on `S`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def semigroupFrechetMarkovTopology : TopologicalSpace S :=
   sSup {τ : TopologicalSpace S | @ContinuousMul S τ _ ∧ @T1Space S τ}
 

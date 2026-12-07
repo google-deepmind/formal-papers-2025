@@ -1,13 +1,15 @@
-# From Bit to Block: Decoding on Erasure Channels (`arXiv:2501.05748v1`)
+# From Bit to Block: Decoding on Erasure Channels (`arXiv:2501.05748v2`)
 
-Lean 4 formalization of Henry D. Pfister, Oscar Sprumont, and Gilles Zémor, *From Bit to Block: Decoding on Erasure Channels* (`arXiv:2501.05748v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Henry D. Pfister, Oscar Sprumont, and Gilles Zémor, *From Bit to Block: Decoding on Erasure Channels* (`arXiv:2501.05748v2`).
 
 ## Source & Attribution
 
 - **Title**: *From Bit to Block: Decoding on Erasure Channels*
 - **Author(s)**: Henry D. Pfister, Oscar Sprumont, Gilles Zémor
 - **Copyright**: Copyright © 2025 Henry D. Pfister, Oscar Sprumont, Gilles Zémor (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.05748 (`arXiv:2501.05748v1`); arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2501.05748 (`arXiv:2501.05748v2`); arXiv cs.IT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ Lean 4 formalization of Henry D. Pfister, Oscar Sprumont, and Gilles Zémor, *Fr
 
 This formalization compiles **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external megatheorems. All four cited preliminary theorems (the Kudekar–Kumar–Mondelli–Pfister–Şaşoğlu–Urbanke 2-transitive bit-erasure decay bound, Wei's generalized Hamming weight theorem for binary Reed–Muller codes, the Margulis–Russo downward-boundary derivative formula, and Tillich–Zémor's boundary-weight bound) are proved from first principles in `PaperLib` under standard Lean axioms.
 
-Every compiled definition, lemma, theorem, corollary, and quantitative remark in `main.tex` (`arXiv:2501.05748v1`) is formalized. As detailed in [Formalization Notes](#formalization-notes), the compiled source defines the half-threshold $p^*$ intrinsically via $\Pr_{x \sim p^*}[i \in \mathrm{supp}(S_C(x))] = 1/2$ (and writes $1 \in S_C(x)$ in Theorem 8), under which the literal statements of Theorem 2, Theorem 8, and Theorem 11 fail for high-rate doubly transitive codes (`not_bitcapacity_intrinsic`, `not_thm2transitive_intrinsic`, `not_rmcapacity_intrinsic`). Replacing the intrinsic threshold with the intended **extrinsic** bit-erasure half-threshold `IsExtrinsicBitHalfThreshold` repairs all three results (`bitcapacity_extrinsic`, `thm2transitive_extrinsic`, `rmcapacity_extrinsic`), and all downstream theorems are proved in full.
+Every compiled definition, lemma, theorem, corollary, and quantitative remark in `main.tex` (`arXiv:2501.05748v2`) is formalized. As detailed in [Formalization Notes](#formalization-notes), the compiled source defines the half-threshold $p^*$ intrinsically via $\Pr_{x \sim p^*}[i \in \mathrm{supp}(S_C(x))] = 1/2$ (and writes $1 \in S_C(x)$ in Theorem 8), under which the literal statements of Theorem 2, Theorem 8, and Theorem 11 fail for high-rate doubly transitive codes (`not_bitcapacity_intrinsic`, `not_thm2transitive_intrinsic`, `not_rmcapacity_intrinsic`). Replacing the intrinsic threshold with the intended **extrinsic** bit-erasure half-threshold `IsExtrinsicBitHalfThreshold` repairs all three results (`bitcapacity_extrinsic`, `thm2transitive_extrinsic`, `rmcapacity_extrinsic`), and all downstream theorems are proved in full.
 
 ## Module Architecture
 
@@ -61,11 +63,11 @@ Every compiled definition, lemma, theorem, corollary, and quantitative remark in
 - **Clamped erasure parameters and domain guards**: `shiftUnitInterval p hs` defines `max 0 (p - s)` inside `unitInterval` (where `prob_blockErasureEvent_zero` shows the block-erasure probability vanishes at `0`). In `margulis_russo_lemma` (Lemma 4), the identity `(p : ℝ) * deriv ... = ∫ h_g dℙ_p` holds for all `p ∈ [0, 1]` and `deriv ... = (1 / p) * ∫ h_g dℙ_p` carries the explicit `0 < (p : ℝ)` guard. In `rmbounds` (Lemma 9), `1 ≤ n` guards division by `n`; in `ratiorm` (Corollary 10), `1 ≤ r ≤ dim RM(n, d)` restricts `r` to the positive-weight generalized Hamming weight range.
 - **Logarithm convention**: Matching `main.tex:213`, `log X` denotes base-2 logarithm `Real.logb 2 X` and `ln X` denotes natural logarithm `Real.log X`.
 
-This section records statement discrepancies identified in Henry D. Pfister, Oscar Sprumont, and Gilles Zémor, *From Bit to Block: Decoding on Erasure Channels* (`arXiv:2501.05748v1`, `main.tex`), together with Lean 4 counterexample theorems and repaired statements verified strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This section records statement discrepancies identified in Henry D. Pfister, Oscar Sprumont, and Gilles Zémor, *From Bit to Block: Decoding on Erasure Channels* (`arXiv:2501.05748v2`, `main.tex`), together with Lean 4 counterexample theorems and repaired statements verified strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Intrinsic vs. Extrinsic Bit-Erasure Half-Threshold `p^*`
 
-- **Affected source locations (`arXiv:2501.05748v1`)**:
+- **Affected source locations (`arXiv:2501.05748v2`)**:
   - Theorem 2 (`main.tex:273-279`)
   - Theorem 8 (`main.tex:464-473`, which also writes `1 \in S_C(x)` instead of `1 \in \mathrm{supp}(S_C(x))` at `main.tex:465`)
   - Theorem 11 (`main.tex:570-576`)

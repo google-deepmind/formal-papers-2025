@@ -11,27 +11,30 @@ module
 -/
 
 public import Papers.arxiv_2511_03708.OracleRates
-public import Papers.arxiv_2511_03708.Variational.Structure
+public import Papers.arxiv_2511_03708.Variational.System
 
 /-!
 # Regret Inflation Upper Bound via Greedy `RoBIN`
 
-Formalizes the fixed-grid upper bound for `RoBIN` over arbitrary compact margin knowledge sets
-`K ⊆ marginKnowledgeSet d β` with explicit batch budget `2 ≤ M₁ ≤ M`, and deduces the optimal
-regret inflation upper bounds `robin_fixedGrid_upper_bound` and
-`thm_c_ratio_upper`.
+Formalizes the concrete fixed-grid `RoBIN` policy (`rbalgPolicy`, constructed from `roBINPolicy` and
+the optimal variational grid `optGridStd`), the budgeted upper bound `robin_upper_bound_with_budget`
+over arbitrary compact margin knowledge sets `K ⊆ marginKnowledgeSet d β`, the general-`K`
+fixed-grid upper bound `robin_fixedGrid_upper_bound`, and Theorem 2 (`thm_c_ratio_upper`).
 
 ## Main declarations
 
+- `Papers.arxiv_2511_03708.rbalgPolicy`
+- `Papers.arxiv_2511_03708.rbalgPolicy_isFixedGrid`
 - `Papers.arxiv_2511_03708.robin_upper_bound_with_budget`
 - `Papers.arxiv_2511_03708.robin_fixedGrid_upper_bound`
 - `Papers.arxiv_2511_03708.thm_c_ratio_upper`
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.03708v1`):
-- Section 4.2–4.3: greedy `RoBIN` schedule and regret inflation upper bound.
-- Section 6.2: fixed-grid upper bound for general compact `K`.
+From `main.tex` (`arXiv:2511.03708v2`):
+- Section 4.2–4.3 (`Theorem 2`, lines 845–853): greedy `RoBIN` schedule and regret inflation
+  upper bound.
+- Section 6.2 (`Theorem 4`, lines 1923–1934): fixed-grid upper bound for general compact `K`.
 -/
 
 public section
@@ -236,14 +239,29 @@ end GreedyHelpers
 
 section GreedyChain
 
-private noncomputable def greedyList (M₁ : ℕ) (X : ℕ → ℝ) : ℕ → ℕ → ℝ → List ℕ
+/-- Greedy index chain selecting indices where `X` grows by at least a factor of `4`. -/
+noncomputable def greedyList (M₁ : ℕ) (X : ℕ → ℝ) : ℕ → ℕ → ℝ → List ℕ
   | 0, k, _ => [k]
   | fuel + 1, k, target =>
     let S := (Finset.Icc (k + 1) (M₁ - 1)).filter fun j ↦ 4 * target ≤ X j
     if hS : S.Nonempty then k :: greedyList M₁ X fuel (S.min' hS) (X (S.min' hS)) else [k]
 
-private noncomputable def greedyVal (X : ℕ → ℝ) (L : List ℕ) (t₀ : ℝ) (s : ℕ) : ℝ :=
+theorem greedyList_def (M₁ : ℕ) (X : ℕ → ℝ) (fuel k : ℕ) (target : ℝ) :
+    greedyList M₁ X fuel k target =
+      match fuel with
+      | 0 => [k]
+      | fuel' + 1 =>
+        let S := (Finset.Icc (k + 1) (M₁ - 1)).filter fun j ↦ 4 * target ≤ X j
+        if hS : S.Nonempty then k :: greedyList M₁ X fuel' (S.min' hS) (X (S.min' hS))
+        else [k] := by
+  cases fuel <;> rfl
+
+/-- Threshold sequence extracted along a greedy index chain `L`. -/
+noncomputable def greedyVal (X : ℕ → ℝ) (L : List ℕ) (t₀ : ℝ) (s : ℕ) : ℝ :=
   if s = 0 then t₀ else X (L.getD s 1)
+
+theorem greedyVal_def (X : ℕ → ℝ) (L : List ℕ) (t₀ : ℝ) (s : ℕ) :
+    greedyVal X L t₀ s = if s = 0 then t₀ else X (L.getD s 1) := by rfl
 
 private theorem greedyList_spec (M₁ : ℕ) (X : ℕ → ℝ) (hM₁ : 2 ≤ M₁) (hX_nn : ∀ j, 0 ≤ X j) :
     ∀ (fuel k : ℕ) (target : ℝ), 1 ≤ k → k ≤ M₁ - 1 → M₁ - 1 - k ≤ fuel → X k ≤ target →
@@ -313,11 +331,21 @@ private theorem greedyList_spec (M₁ : ℕ) (X : ℕ → ℝ) (hM₁ : 2 ≤ M�
         · by_contra hgt; push Not at hgt
           exact hS ⟨M₁ - 1, Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨by omega, le_rfl⟩, hgt.le⟩⟩
 
-private noncomputable def adaptiveRecN (r : ℕ) (Y : ℕ → ℝ) : ℕ → ℕ
+/-- Adaptive grid side-count recursion driven by greedy threshold sequence `Y`. -/
+noncomputable def adaptiveRecN (r : ℕ) (Y : ℕ → ℝ) : ℕ → ℕ
   | 0 => 1
   | s + 1 =>
       if s < r then adaptiveRecN r Y s * Nat.floor (Y s / (adaptiveRecN r Y s : ℝ))
       else adaptiveRecN r Y s
+
+theorem adaptiveRecN_def (r : ℕ) (Y : ℕ → ℝ) (s : ℕ) :
+    adaptiveRecN r Y s =
+      match s with
+      | 0 => 1
+      | s' + 1 =>
+        if s' < r then adaptiveRecN r Y s' * Nat.floor (Y s' / (adaptiveRecN r Y s' : ℝ))
+        else adaptiveRecN r Y s' := by
+  cases s <;> rfl
 
 private theorem adaptiveRecN_spec {r G₀ : ℕ} {Y : ℕ → ℝ} (hr : 1 ≤ r) (hG₀_ge4 : 4 ≤ G₀)
     (hG₀ : 2 * (G₀ : ℝ) ≤ Y 0) (hY_step : ∀ s, s + 1 < r → 4 * Y s ≤ Y (s + 1)) :
@@ -571,6 +599,108 @@ private theorem batch_regret_term_le {U T D Clen_coef C_len γ u_hi u_lo Y_prev 
     _ ≤ k_coef * (Clen_coef * Real.log T) * 8 ^ D * (T : ℝ) ^ E := by gcongr
     _ = _ := by ring
 
+/-- Valid `M`-batch `RoBIN` schedule on the trivial split grid (`g ≡ 1`, `t_k = k` for `k < M`),
+used in the finite small-horizon regime `T < T₀`. -/
+noncomputable def roBINSmallPolicy (β L : ℝ) (d M T : ℕ) : BatchedPolicy d M T :=
+  roBINPolicy β L d M T (fun _ ↦ 1) (fun _ ↦ le_rfl) (fun k ↦ if k < M then k else T)
+    (fun _ ↦ 0)
+
+theorem roBINSmallPolicy_def (β L : ℝ) (d M T : ℕ) :
+    roBINSmallPolicy β L d M T =
+      roBINPolicy β L d M T (fun _ ↦ 1) (fun _ ↦ le_rfl) (fun k ↦ if k < M then k else T)
+        (fun _ ↦ 0) := by rfl
+
+theorem isFixedGrid_roBINSmallPolicy (β L : ℝ) (d M T : ℕ) :
+    (roBINSmallPolicy β L d M T).IsFixedGrid :=
+  isFixedGrid_roBINPolicy _ _ _ _ _ _ _ _ _
+
+/-- Concrete fixed-grid `RoBIN` policy constructed from an interior variational grid
+`u ∈ uGridInterior M₁`, greedy split factors `g`, and refined `M`-batch grid `tGrid₂`
+(falling back to a valid `M`-batch `RoBIN` schedule when `T < T₀`). -/
+noncomputable def roBINRefinedPolicy (d M₁ M T : ℕ) (β L cLow δ₀ : ℝ)
+    (u : EuclideanSpace ℝ (Fin (M₁ - 1))) : BatchedPolicy d M T :=
+  let D : ℝ := 2 * β + (d : ℝ)
+  let Klog : ℝ := 192 * ((3 : ℝ) ^ d / cLow)
+  let G₀ : ℕ := max 4 (Nat.ceil ((roBINBufferConst β L d / δ₀) ^ (1 / β)))
+  let T₀ : ℕ := max 2 (Nat.ceil ((4 * Klog * (2 * (G₀ : ℝ)) ^ D) ^ 2))
+  if T < T₀ then roBINSmallPolicy β L d M T
+  else
+    let C_len : ℝ := 24 * Real.log (4 * (T : ℝ) ^ 3) * ((3 : ℝ) ^ d / cLow)
+    let U : ℝ := (T : ℝ) / (4 * C_len)
+    let X : ℕ → ℝ := fun j ↦ U ^ (uExt M₁ u j / D)
+    let Y₀ : ℝ := max (2 * (G₀ : ℝ)) (X 1)
+    let ks := greedyList M₁ X M₁ 1 Y₀
+    let r := ks.length
+    let M_act := r + 1
+    let Y := greedyVal X ks Y₀
+    let recN := adaptiveRecN r Y
+    let g : ℕ → ℕ := fun l ↦ max 1 (if l < r then Nat.floor (Y l / (recN l : ℝ)) else 1)
+    let hg1 : ∀ l, 1 ≤ g l := fun _ ↦ le_max_left _ _
+    let Δ : ℕ → ℕ := fun i ↦ Nat.ceil (C_len * (binWidth g i) ^ (-D))
+    let tGrid₁ : ℕ → ℕ :=
+      fun k ↦ if k = 0 then 0 else if k < M_act then ∑ i ∈ Finset.Icc 1 k, Δ i else T
+    let tGrid₂ : ℕ → ℕ :=
+      @dite (ℕ → ℕ) (1 ≤ M_act ∧ M_act ≤ M ∧ M ≤ T ∧ IsValidBatchGrid M_act T tGrid₁)
+        (Classical.propDecidable _)
+        (fun h ↦ Classical.choose (exists_validBatchGrid_refinement h.1 h.2.1 h.2.2.1 h.2.2.2))
+        (fun _ k ↦ if k < M then k else T)
+    refinePolicy (M₂ := M) (roBINPolicy β L d M_act T g hg1 tGrid₁ (roBINMinCount β T g))
+      tGrid₁ tGrid₂
+
+theorem roBINRefinedPolicy_def (d M₁ M T : ℕ) (β L cLow δ₀ : ℝ)
+    (u : EuclideanSpace ℝ (Fin (M₁ - 1))) :
+    roBINRefinedPolicy d M₁ M T β L cLow δ₀ u =
+      let D : ℝ := 2 * β + (d : ℝ)
+      let Klog : ℝ := 192 * ((3 : ℝ) ^ d / cLow)
+      let G₀ : ℕ := max 4 (Nat.ceil ((roBINBufferConst β L d / δ₀) ^ (1 / β)))
+      let T₀ : ℕ := max 2 (Nat.ceil ((4 * Klog * (2 * (G₀ : ℝ)) ^ D) ^ 2))
+      if T < T₀ then roBINSmallPolicy β L d M T
+      else
+        let C_len : ℝ := 24 * Real.log (4 * (T : ℝ) ^ 3) * ((3 : ℝ) ^ d / cLow)
+        let U : ℝ := (T : ℝ) / (4 * C_len)
+        let X : ℕ → ℝ := fun j ↦ U ^ (uExt M₁ u j / D)
+        let Y₀ : ℝ := max (2 * (G₀ : ℝ)) (X 1)
+        let ks := greedyList M₁ X M₁ 1 Y₀
+        let r := ks.length
+        let M_act := r + 1
+        let Y := greedyVal X ks Y₀
+        let recN := adaptiveRecN r Y
+        let g : ℕ → ℕ := fun l ↦ max 1 (if l < r then Nat.floor (Y l / (recN l : ℝ)) else 1)
+        let hg1 : ∀ l, 1 ≤ g l := fun _ ↦ le_max_left _ _
+        let Δ : ℕ → ℕ := fun i ↦ Nat.ceil (C_len * (binWidth g i) ^ (-D))
+        let tGrid₁ : ℕ → ℕ :=
+          fun k ↦ if k = 0 then 0 else if k < M_act then ∑ i ∈ Finset.Icc 1 k, Δ i else T
+        let tGrid₂ : ℕ → ℕ :=
+          @dite (ℕ → ℕ) (1 ≤ M_act ∧ M_act ≤ M ∧ M ≤ T ∧ IsValidBatchGrid M_act T tGrid₁)
+            (Classical.propDecidable _)
+            (fun h ↦
+              Classical.choose (exists_validBatchGrid_refinement h.1 h.2.1 h.2.2.1 h.2.2.2))
+            (fun _ k ↦ if k < M then k else T)
+        refinePolicy (M₂ := M) (roBINPolicy β L d M_act T g hg1 tGrid₁ (roBINMinCount β T g))
+          tGrid₁ tGrid₂ := by rfl
+
+theorem isFixedGrid_roBINRefinedPolicy (d M₁ M T : ℕ) (β L cLow δ₀ : ℝ)
+    (u : EuclideanSpace ℝ (Fin (M₁ - 1))) :
+    (roBINRefinedPolicy d M₁ M T β L cLow δ₀ u).IsFixedGrid := by
+  dsimp only [roBINRefinedPolicy]
+  split_ifs
+  · exact isFixedGrid_roBINSmallPolicy β L d M T
+  all_goals exact isFixedGrid_refinePolicy _ _ _
+
+/-- Concrete fixed-grid `RoBIN` policy (`Theorem 2`, `main.tex:845–853`) over the full
+margin knowledge set `[0, d / β] ∪ {∞}`, instantiated at the unique variational minimizer
+`optGridStd d M β`. -/
+noncomputable def rbalgPolicy (d M T : ℕ) (β L cLow δ₀ : ℝ) : BatchedPolicy d M T :=
+  roBINRefinedPolicy d M M T β L cLow δ₀ (optGridStd d M β)
+
+theorem rbalgPolicy_def (d M T : ℕ) (β L cLow δ₀ : ℝ) :
+    rbalgPolicy d M T β L cLow δ₀ =
+      roBINRefinedPolicy d M M T β L cLow δ₀ (optGridStd d M β) := by rfl
+
+theorem rbalgPolicy_isFixedGrid (d M T : ℕ) (β L cLow δ₀ : ℝ) :
+    (rbalgPolicy d M T β L cLow δ₀).IsFixedGrid :=
+  isFixedGrid_roBINRefinedPolicy d M M T β L cLow δ₀ (optGridStd d M β)
+
 private theorem greedy_robin_regret_bound {d M₁ M T : ℕ} (hd : 1 ≤ d) (hM₁ : 2 ≤ M₁)
     (hM₁M : M₁ ≤ M) (hMT : M ≤ T) (hT2 : 2 ≤ T)
     {β L cLow cHigh δ₀ D₀ : ℝ} (hβ0 : 0 < β) (hL : 0 < L)
@@ -587,8 +717,8 @@ private theorem greedy_robin_regret_bound {d M₁ M T : ℕ} (hd : 1 ≤ d) (hM�
     let Clen_coef := 120 * ((3 : ℝ) ^ d / cLow)
     let G₀ := max 4 (Nat.ceil ((roBINBufferConst β L d / δ₀) ^ (1 / β)))
     let c_greedy := 4 * Clen_coef * (2 * (G₀ : ℝ)) ^ D + Cbuf * (6 * Clen_coef * 8 ^ D)
-    ∃ pol : BatchedPolicy d M T, pol.IsFixedGrid ∧
-      ∀ α ∈ K, ∀ P ∈ envClass d β L cLow cHigh δ₀ D₀ α, expectedRegret P pol ≤
+    ∀ α ∈ K, ∀ P ∈ envClass d β L cLow cHigh δ₀ D₀ α,
+      expectedRegret P (roBINRefinedPolicy d M₁ M T β L cLow δ₀ u) ≤
         c_greedy * (M₁ : ℝ) * Real.log T *
           (T : ℝ) ^ (oracleExponent d M₁ β α + optExp d M₁ β K) := by
   intro D Cbuf Clen_coef G₀ c_greedy
@@ -641,9 +771,18 @@ private theorem greedy_robin_regret_bound {d M₁ M T : ℕ} (hd : 1 ≤ d) (hM�
       rw [show r - 2 + 1 = r - 1 by omega]
       exact hX_ub _ (by have := (hks_mem (r - 1) (by omega)).2; omega)
   set recN := adaptiveRecN r Y
-  obtain ⟨hrec_eq, hrec_inv, hg_zero, hg_ge4, hg1⟩ :=
+  obtain ⟨hrec_eq_raw, hrec_inv_raw, hg_zero_raw, hg_ge4_raw, hg1_raw⟩ :=
     adaptiveRecN_spec hr_pos hG₀_ge4 (show 2 * (G₀ : ℝ) ≤ Y 0 from hY₀_ge) hks_grow
-  let g : ℕ → ℕ := fun l ↦ if l < r then Nat.floor (Y l / (recN l : ℝ)) else 1
+  let g_raw : ℕ → ℕ := fun l ↦ if l < r then Nat.floor (Y l / (recN l : ℝ)) else 1
+  let g : ℕ → ℕ := fun l ↦ max 1 (g_raw l)
+  have hg_eq : g = g_raw := funext fun l ↦ max_eq_right (hg1_raw l)
+  have hg1 : ∀ l, 1 ≤ g l := fun _ ↦ le_max_left _ _
+  have hrec_eq : ∀ i, gridSideCount g i = recN i := fun i ↦ by rw [hg_eq]; exact hrec_eq_raw i
+  have hrec_inv : ∀ i ≤ r, 1 ≤ recN i ∧ 4 ^ i ≤ recN i ∧
+      (1 ≤ i → (1 / 2 : ℝ) * Y (i - 1) ≤ (recN i : ℝ) ∧ (recN i : ℝ) ≤ Y (i - 1)) :=
+    hrec_inv_raw
+  have hg_zero : G₀ ≤ g 0 := by rw [hg_eq]; exact hg_zero_raw
+  have hg_ge4 : ∀ l < r, 4 ≤ g l := fun l hl ↦ by rw [hg_eq]; exact hg_ge4_raw l hl
   let Δ : ℕ → ℕ := fun i ↦ Nat.ceil (C_len * (binWidth g i) ^ (-D))
   have hΔ_sum_lt : ∑ i ∈ Finset.Icc 1 (M_act - 1), Δ i < T := by
     rw [show M_act - 1 = r by omega]
@@ -654,11 +793,25 @@ private theorem greedy_robin_regret_bound {d M₁ M T : ℕ} (hd : 1 ≤ d) (hM�
   obtain ⟨hv₁, ht1_raw, htM_raw, htGrid₁_sub⟩ := isValidBatchGrid_of_deltas (by omega) Δ
     (fun i ↦ Nat.ceil_pos.mpr (mul_pos hC_len_pos (Real.rpow_pos_of_pos (binWidth_pos hg1 i) _)))
     hΔ_sum_lt
-  obtain ⟨tGrid₂, hv₂, hsub⟩ :=
-    exists_validBatchGrid_refinement (by omega : 1 ≤ M_act) (by omega : M_act ≤ M) hMT hv₁
+  have hcond_ref : 1 ≤ M_act ∧ M_act ≤ M ∧ M ≤ T ∧ IsValidBatchGrid M_act T tGrid₁ :=
+    ⟨by omega, by omega, hMT, hv₁⟩
+  let tGrid₂ : ℕ → ℕ :=
+    Classical.choose (exists_validBatchGrid_refinement hcond_ref.1 hcond_ref.2.1
+      hcond_ref.2.2.1 hcond_ref.2.2.2)
+  have htGrid₂_spec : IsValidBatchGrid M T tGrid₂ ∧
+      ∀ j ≤ M_act, ∃ k ≤ M, tGrid₂ k = tGrid₁ j :=
+    Classical.choose_spec (exists_validBatchGrid_refinement hcond_ref.1 hcond_ref.2.1
+      hcond_ref.2.2.1 hcond_ref.2.2.2)
+  obtain ⟨hv₂, hsub⟩ := htGrid₂_spec
   let pol₁ := roBINPolicy β L d M_act T g hg1 tGrid₁ (roBINMinCount β T g)
   let pol := refinePolicy (M₂ := M) pol₁ tGrid₁ tGrid₂
-  refine ⟨pol, isFixedGrid_refinePolicy pol₁ tGrid₁ tGrid₂, fun α hα P hP ↦ ?_⟩
+  have hpol_eq : roBINRefinedPolicy d M₁ M T β L cLow δ₀ u = pol := by
+    dsimp only [roBINRefinedPolicy]
+    split_ifs with hT
+    · exact absurd hT (Nat.not_lt.mpr hT_ge)
+    · rfl
+  intro α hα P hP
+  rw [hpol_eq]
   have href := expectedRegret_refinePolicy P pol₁
     (roBINPolicy_nextEnd β L d M_act T g hg1 tGrid₁ (roBINMinCount β T g)) hv₁ hv₂ hsub
   have hg2 : ∀ l, l < M_act - 1 → 2 ≤ g l := fun l hl ↦ le_trans (by norm_num) (hg_ge4 l (by omega))
@@ -847,12 +1000,13 @@ theorem robin_upper_bound_with_budget {d : ℕ} (hd : 1 ≤ d)
   have hopt_nn : 0 ≤ optExp d M₁ β K := optExp_nonneg hd hM₁ hβ0 hK_ne hK_comp hK_sub
   by_cases hfin : ∃ α₀ ∈ K, α₀ ≠ ⊤
   · by_cases hT_small : T < T₀
-    · refine ⟨constFalsePolicy d M T, constFalsePolicy_isFixedGrid d M T, fun α hα P _ ↦ ?_⟩
+    · refine ⟨roBINSmallPolicy β L d M T, isFixedGrid_roBINSmallPolicy β L d M T,
+        fun α hα P _ ↦ ?_⟩
       have hT_lt : (T : ℝ) ≤ T₀ := by exact_mod_cast hT_small.le
       have hTh_ge1 : 1 ≤ (T : ℝ) ^ (oracleExponent d M₁ β α + optExp d M₁ β K) :=
         Real.one_le_rpow hT_ge1 (add_nonneg (oracleExponent_nonneg hd hβ0 (hK_sub hα)) hopt_nn)
       have hcT_le : (T₀ : ℝ) / (2 * Real.log 2) ≤ c₂ := (le_max_left _ _).trans (le_max_right _ _)
-      calc expectedRegret P (constFalsePolicy d M T)
+      calc expectedRegret P (roBINSmallPolicy β L d M T)
           ≤ T := (expectedRegret_mem_Icc P _).2
         _ ≤ T₀ := hT_lt
         _ = ((T₀ : ℝ) / (2 * Real.log 2)) * 2 * Real.log 2 * 1 := by field_simp [hlog2_pos.ne']
@@ -860,9 +1014,10 @@ theorem robin_upper_bound_with_budget {d : ℕ} (hd : 1 ≤ d)
               (T : ℝ) ^ (oracleExponent d M₁ β α + optExp d M₁ β K) := by gcongr
     · push Not at hT_small
       obtain ⟨u, hu, hu_opt⟩ := exists_uGridInterior_le_optExp hd hM₁ hβ0 hK_ne hK_comp hK_sub hfin
-      obtain ⟨pol, hfix, hreg⟩ := greedy_robin_regret_bound hd hM₁ hM₁M hMT hT2 hβ0 hL
+      have hreg := greedy_robin_regret_bound (cHigh := cHigh) hd hM₁ hM₁M hMT hT2 hβ0 hL
         hcLow_pos hcLow hδ₀ hD₀ hK_sub hu hu_opt hopt_nn hT_small
-      refine ⟨pol, hfix, fun α hα P hP ↦ ?_⟩
+      refine ⟨roBINRefinedPolicy d M₁ M T β L cLow δ₀ u,
+        isFixedGrid_roBINRefinedPolicy d M₁ M T β L cLow δ₀ u, fun α hα P hP ↦ ?_⟩
       have hc_le : c_greedy ≤ c₂ := (le_max_right _ _).trans (le_max_right _ _)
       exact (hreg α hα P hP).trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
         (mul_le_mul_of_nonneg_right hc_le (Nat.cast_nonneg M₁)) hlogT_nn)
@@ -925,8 +1080,9 @@ theorem robin_fixedGrid_upper_bound {d : ℕ} (hd : 1 ≤ d)
   have hT_pow_ne : (T : ℝ) ^ oracleExponent d M β α ≠ 0 := (Real.rpow_pos_of_pos hT_pos _).ne'
   rw [hT_split, hM_pow]; field_simp [hc1_or.ne', hM_pos.ne', hT_pow_ne]
 
-/-- **Theorem 4**: fixed-grid `RoBIN` achieves regret inflation at
-most `c₂ * M^5 * log T * T^{\psi_M^\star}` over `marginKnowledgeSet d β = [0, d / β] ∪ {∞}`. -/
+/-- **Theorem 2** (`main.tex:845–853`): the concrete fixed-grid `RoBIN` policy `rbalgPolicy`
+achieves regret inflation at most `c₂ * M^5 * log T * T^{\psi_M^\star}` over
+`marginKnowledgeSet d β = [0, d / β] ∪ {∞}`. -/
 theorem thm_c_ratio_upper {d : ℕ} (hd : 1 ≤ d)
     {β L cLow cHigh δ₀ D₀ : ℝ} (hβ0 : 0 < β) (hβ1 : β ≤ 1) (hL : 0 < L)
     (hcLow_pos : 0 < cLow) (hcLow : cLow ≤ (1 / 4 : ℝ) ^ d) (hcHigh : (4 : ℝ) ^ d ≤ cHigh)
@@ -934,14 +1090,97 @@ theorem thm_c_ratio_upper {d : ℕ} (hd : 1 ≤ d)
     (hD₀ : (3 : ℝ) * bumpConst β L ^ (-(d : ℝ) / β) ≤ D₀) :
     ∃ c₂ : ℝ, 0 < c₂ ∧
       ∀ (M T : ℕ), 2 ≤ M → M ≤ T → 2 ≤ T →
-        ∃ pol : BatchedPolicy d M T, pol.IsFixedGrid ∧
-          regretInflation d M T β L cLow cHigh δ₀ D₀ (marginKnowledgeSet d β) pol ≤
+        (rbalgPolicy d M T β L cLow δ₀).IsFixedGrid ∧
+          regretInflation d M T β L cLow cHigh δ₀ D₀ (marginKnowledgeSet d β)
+            (rbalgPolicy d M T β L cLow δ₀) ≤
             c₂ * (M : ℝ) ^ (5 : ℕ) * Real.log T * (T : ℝ) ^ optExpStd d M β := by
-  obtain ⟨c₂, hc2, hreg⟩ := robin_fixedGrid_upper_bound hd hβ0 hβ1 hL hcLow_pos hcLow hcHigh
-    hδ₀ hδ₀_gap hD₀
-  refine ⟨c₂, hc2, fun M T hM hMT hT2 ↦ ?_⟩
-  simpa [optExpStd_def] using hreg M T (marginKnowledgeSet d β) hM hMT hT2
+  have hD₀_pos : 0 < D₀ := lt_of_lt_of_le
+    (mul_pos (by norm_num) (Real.rpow_pos_of_pos (bumpConst_pos β hL) _)) hD₀
+  obtain ⟨c₁_or, _, hc1_or, _, hor⟩ := proposition_oracle_rate hd hβ0 hβ1 hL hcLow_pos hcLow
+    hcHigh hδ₀ hδ₀_gap hD₀
+  let D : ℝ := 2 * β + (d : ℝ)
+  let Cbuf : ℝ := max D₀ (δ₀ ^ (-(d : ℝ) / β)) * (roBINBufferConst β L d) ^ (1 + (d : ℝ) / β)
+  let Klog : ℝ := 192 * ((3 : ℝ) ^ d / cLow)
+  let Clen_coef : ℝ := 120 * ((3 : ℝ) ^ d / cLow)
+  let G₀ : ℕ := max 4 (Nat.ceil ((roBINBufferConst β L d / δ₀) ^ (1 / β)))
+  let T₀ : ℕ := max 2 (Nat.ceil ((4 * Klog * (2 * (G₀ : ℝ)) ^ D) ^ 2))
+  let c_greedy : ℝ := 4 * Clen_coef * (2 * (G₀ : ℝ)) ^ D + Cbuf * (6 * Clen_coef * 8 ^ D)
+  let c₂_ub : ℝ := max ((T₀ : ℝ) / (2 * Real.log 2)) c_greedy
+  have hlog2_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hc2_ub : 0 < c₂_ub := lt_of_lt_of_le (div_pos (Nat.cast_pos.mpr (by omega : 0 < T₀))
+    (mul_pos (by norm_num) hlog2_pos)) (le_max_left _ _)
+  refine ⟨c₂_ub / c₁_or, div_pos hc2_ub hc1_or, fun M T hM hMT hT2 ↦ ?_⟩
+  refine ⟨rbalgPolicy_isFixedGrid d M T β L cLow δ₀, ?_⟩
+  have hT_pos : (0 : ℝ) < T := Nat.cast_pos.mpr (by omega)
+  have hT_ge1 : (1 : ℝ) ≤ T := by exact_mod_cast (by omega : 1 ≤ T)
+  have hM_pos : (0 : ℝ) < M := Nat.cast_pos.mpr (by omega)
+  have hM_ge2 : (2 : ℝ) ≤ (M : ℝ) := by exact_mod_cast hM
+  have hlogT_ge : Real.log 2 ≤ Real.log T := Real.log_le_log (by norm_num) (by exact_mod_cast hT2)
+  have hlog_nn : 0 ≤ Real.log T := Real.log_nonneg hT_ge1
+  have hopt_nn : 0 ≤ optExp d M β (marginKnowledgeSet d β) := optExp_nonneg hd hM hβ0
     (nonempty_marginKnowledgeSet d β) (isCompact_marginKnowledgeSet d β) Subset.rfl
+  have hreg_all : ∀ α ∈ marginKnowledgeSet d β,
+      ∀ P ∈ envClass d β L cLow cHigh δ₀ D₀ α,
+        expectedRegret P (rbalgPolicy d M T β L cLow δ₀) ≤
+          c₂_ub * (M : ℝ) * Real.log T *
+            (T : ℝ) ^ (oracleExponent d M β α + optExpStd d M β) := by
+    by_cases hT_small : T < T₀
+    · intro α hα P _
+      have hpol_small : rbalgPolicy d M T β L cLow δ₀ = roBINSmallPolicy β L d M T := by
+        dsimp only [rbalgPolicy, roBINRefinedPolicy]
+        split_ifs with h
+        · rfl
+        · exact absurd hT_small h
+      rw [hpol_small]
+      have hT_lt : (T : ℝ) ≤ T₀ := by exact_mod_cast hT_small.le
+      have hTh_ge1 : 1 ≤ (T : ℝ) ^ (oracleExponent d M β α + optExpStd d M β) :=
+        Real.one_le_rpow hT_ge1 (add_nonneg (oracleExponent_nonneg hd hβ0 hα)
+          (by simpa [optExpStd_def] using hopt_nn))
+      have hcT_le : (T₀ : ℝ) / (2 * Real.log 2) ≤ c₂_ub := le_max_left _ _
+      calc expectedRegret P (roBINSmallPolicy β L d M T)
+          ≤ T := (expectedRegret_mem_Icc P _).2
+        _ ≤ T₀ := hT_lt
+        _ = ((T₀ : ℝ) / (2 * Real.log 2)) * 2 * Real.log 2 * 1 := by field_simp [hlog2_pos.ne']
+        _ ≤ c₂_ub * (M : ℝ) * Real.log T *
+              (T : ℝ) ^ (oracleExponent d M β α + optExpStd d M β) := by gcongr
+    · push Not at hT_small
+      have hu_int : optGridStd d M β ∈ uGridInterior M := optGridStd_mem_uGridInterior hd hM hβ0
+      have hu_opt : ∀ α ∈ marginKnowledgeSet d β,
+          payoff d M β (optGridStd d M β) α ≤ optExp d M β (marginKnowledgeSet d β) := by
+        intro α hα
+        have hpay := payoff_le_psiObj hd hM hβ0 Subset.rfl
+          (uGridInterior_subset_uGrid M hu_int) hα
+        have hpsi : psiObj d M β (marginKnowledgeSet d β) (optGridStd d M β) =
+            optExp d M β (marginKnowledgeSet d β) := by
+          simpa [psiStd_def, optExpStd_def] using psiStd_optGridStd hd hM hβ0
+        exact hpay.trans_eq hpsi
+      have hreg := greedy_robin_regret_bound (cHigh := cHigh) hd hM le_rfl hMT hT2 hβ0 hL
+        hcLow_pos hcLow hδ₀ hD₀_pos Subset.rfl hu_int hu_opt hopt_nn hT_small
+      intro α hα P hP
+      have hc_le : c_greedy ≤ c₂_ub := le_max_right _ _
+      simpa [rbalgPolicy, optExpStd_def] using (hreg α hα P hP).trans
+        (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_right hc_le (Nat.cast_nonneg M)) hlog_nn)
+          (Real.rpow_nonneg hT_pos.le _))
+  rw [regretInflation_def]
+  refine csSup_le ((nonempty_marginKnowledgeSet d β).image _) ?_
+  rintro _ ⟨α, hα, rfl⟩; dsimp only
+  have hsup_le : sSup ((fun P ↦ expectedRegret P (rbalgPolicy d M T β L cLow δ₀)) ''
+        envClass d β L cLow cHigh δ₀ D₀ α) ≤
+      c₂_ub * (M : ℝ) * Real.log T * (T : ℝ) ^ (oracleExponent d M β α + optExpStd d M β) := by
+    by_cases hne : ((fun P ↦ expectedRegret P (rbalgPolicy d M T β L cLow δ₀)) ''
+        envClass d β L cLow cHigh δ₀ D₀ α).Nonempty
+    · exact csSup_le hne fun _ ⟨P, hP, hEq⟩ ↦ hEq ▸ hreg_all α hα P hP
+    · rw [Set.not_nonempty_iff_eq_empty.mp hne, Real.sSup_empty]; positivity
+  have hor_lo := (hor M T α hM hMT hT2 hα).1
+  have hor_pos : 0 < c₁_or * (M : ℝ) ^ (-4 : ℝ) * (T : ℝ) ^ oracleExponent d M β α := by positivity
+  refine (div_le_div₀ (by positivity) hsup_le hor_pos hor_lo).trans_eq ?_
+  have hT_split : (T : ℝ) ^ (oracleExponent d M β α + optExpStd d M β) =
+      (T : ℝ) ^ oracleExponent d M β α * (T : ℝ) ^ optExpStd d M β := Real.rpow_add hT_pos _ _
+  have hM_pow : (M : ℝ) ^ (-4 : ℝ) = ((M : ℝ) ^ (4 : ℕ))⁻¹ := by
+    rw [show (-4 : ℝ) = -((4 : ℕ) : ℝ) by norm_num, Real.rpow_neg hM_pos.le, Real.rpow_natCast]
+  have hT_pow_ne : (T : ℝ) ^ oracleExponent d M β α ≠ 0 := (Real.rpow_pos_of_pos hT_pos _).ne'
+  rw [hT_split, hM_pow]; field_simp [hc1_or.ne', hM_pos.ne', hT_pow_ne]
 
 end MainUpperBounds
 

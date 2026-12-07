@@ -1,5 +1,7 @@
 # Automorphisms and Quotients of 2-Colored Quasi Best Match Graphs
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Lean Namespace**: `Papers.arxiv_2502_18944`
 - **Formalized Version**: `arXiv:2502.18944v1` (`main_arxiv.tex`)
 - **Axiom Profile**: Standard Lean axioms only (`propext`, `Classical.choice`, `Quot.sound`).
@@ -84,10 +86,11 @@ The notes below record mathematical discrepancies identified during the formaliz
 - **Source location**: Section 6, `Theorem 6.2` (`th06112024`, `main_arxiv.tex:608–611`, proof `main_arxiv.tex:612–617`), `arXiv:2502.18944v1`.
 - **Note**: For a 2-qBMG `D` with color classes `U, W` and its `UW`-orientation `O` (retaining `u → w` with `u ∈ U, w ∈ W` from each symmetric edge `u ↔ w`), `Theorem 6.2 (th06112024)` asserts `Aut_I(D) = Aut_I(O)`. While `Aut_I(D) ≤ Aut_I(O)` always holds, the reverse inclusion fails when `D` has both a symmetric edge between `U` and `W` and an asymmetric arc from `U` to `W`, because `O` loses the distinction between directed arcs and symmetric edges. Specifically, on `Fin 4` with `U = {0, 2}` and `W = {1, 3}`, the 2-qBMG `0 ↔ 1 ⊔ 2 → 3` has `|Aut_I(D)| = 1`, whereas its `UW`-orientation `0 → 1 ⊔ 2 → 3` has `|Aut_I(O)| = 2` (via `(0 2)(1 3)`).
 - **Lean counterexample**:
-  - `exists_twoQBMG_uwOrientation_aut_strict_lt` in [`Orientations.lean`](Papers/arxiv_2502_18944/Orientations.lean).
+  - `Papers.arxiv_2502_18944.exists_twoQBMG_uwOrientation_aut_strict_lt` in [`Orientations.lean`](Papers/arxiv_2502_18944/Orientations.lean).
 - **Amended formalization**:
   - `colorPreservingAutUWEmbedding` in [`Orientations.lean`](Papers/arxiv_2502_18944/Orientations.lean) constructs the canonical injective homomorphism `D.colorPreservingAut U →* (uwOrientation D U).colorPreservingAut U`.
   - `colorPreservingAutUWEquivOfIsSymmetric` and `colorPreservingAutUWEquivOfIsOriented` in [`Orientations.lean`](Papers/arxiv_2502_18944/Orientations.lean) establish the full isomorphism when `D.IsSymmetric` or `D.IsOriented`.
+- **Downstream results**: None (`Theorem 6.2` is the final theorem of `arXiv:2502.18944v1`; all definitions and results in Sections 1–6 are formalized).
 
 ## Source & Attribution
 
@@ -101,13 +104,7 @@ The notes below record mathematical discrepancies identified during the formaliz
 
 ## Scope
 
-This formalization covers all definitions, propositions, lemmas, theorems, corollaries, and concrete examples (including Figures 1–8) in Sections 1–6 of `arXiv:2502.18944v1` on canonical digraph carriers (`Digraph`, `Digraph.Iso`, `Digraph.IsBipartiteWith`, `Digraph.colorPreservingAut`, `Digraph.orbitQuotient`, `Digraph.twinQuotient`, `Digraph.twinAutSubgroup`). Where a compiled statement or figure caption in `arXiv:2502.18944v1` requires additional hypotheses or correction, both the sharp amended theorem/witness and a formal counterexample on genuine 2-qBMGs are proved and documented in `## Formalization Notes`; in particular, `Theorem 6.2 (th06112024)` at `main_arxiv.tex:608–611` has a counterexample formalized in full generality by `Papers.arxiv_2502_18944.exists_twoQBMG_uwOrientation_aut_strict_lt` (see `## Refuted Key Results` below and `## Formalization Notes` §7), while its unconditional embedding and sharp symmetric/oriented isomorphisms are proved in [`Orientations.lean`](Papers/arxiv_2502_18944/Orientations.lean).
-
-## Refuted Key Results
-
-- **`Theorem 6.2 (th06112024)` (`main_arxiv.tex:608–611`, `arXiv:2502.18944v1`)**: `Papers.arxiv_2502_18944.exists_twoQBMG_uwOrientation_aut_strict_lt` in [`Orientations.lean`](Papers/arxiv_2502_18944/Orientations.lean) constructs a genuine 4-vertex 2-qBMG whose `UW`-orientation has strictly larger color-preserving automorphism group (`|Aut_I(D)| = 1 < 2 = |Aut_I(O)|`), showing that `Aut_I(D) = Aut_I(O)` fails whenever `D` mixes symmetric edges and directed arcs between `U` and `W` (see `## Formalization Notes` §7 for the full analysis and sharp symmetric/oriented isomorphisms `colorPreservingAutUWEquivOfIsSymmetric` and `colorPreservingAutUWEquivOfIsOriented`).
-
-Downstream results not formalized (depend on refuted `Theorem 6.2`): none (`Theorem 6.2` is the final theorem of `arXiv:2502.18944v1`; all definitions and results in Sections 1–6 are formalized).
+This formalization covers all definitions, propositions, lemmas, theorems, corollaries, and concrete examples (including Figures 1–8) in Sections 1–6 of `arXiv:2502.18944v1` on canonical digraph carriers (`Digraph`, `Digraph.Iso`, `Digraph.IsBipartiteWith`, `Digraph.colorPreservingAut`, `Digraph.orbitQuotient`, `Digraph.twinQuotient`, `Digraph.twinAutSubgroup`). Where a compiled statement or figure caption in `arXiv:2502.18944v1` requires additional hypotheses or correction, both the sharp amended theorem/witness and a formal counterexample on genuine 2-qBMGs are proved and documented in `## Formalization Notes`; in particular, `Theorem 6.2 (th06112024)` at `main_arxiv.tex:608–611` has a counterexample formalized in full generality by `Papers.arxiv_2502_18944.exists_twoQBMG_uwOrientation_aut_strict_lt` (see `## Formalization Notes` §7), while its unconditional embedding and sharp symmetric/oriented isomorphisms are proved in [`Orientations.lean`](Papers/arxiv_2502_18944/Orientations.lean).
 
 ## Module Overview
 

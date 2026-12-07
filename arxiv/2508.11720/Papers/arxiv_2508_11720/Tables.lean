@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lahcen Oussi, "New type degenerate Simsek
-   numbers and related aspects", arXiv:2508.11720 (v1), https://arxiv.org/abs/2508.11720v1.
+   numbers and related aspects", arXiv:2508.11720 (v2), https://arxiv.org/abs/2508.11720v2.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # New Type Degenerate Simsek Numbers: Explicit Tables, Parameter Curves, and Sign Discrepancy
 
 This module formalizes Subsection 2.1 (Tables 1--3 and Figures 1--2) of Lahcen Oussi,
-*"New type degenerate Simsek numbers and related aspects"* (`arXiv:2508.11720v1`), over
+*"New type degenerate Simsek numbers and related aspects"* (`arXiv:2508.11720v2`), over
 arbitrary commutative $\mathbb{Q}$-algebras $R$, $\mathbb{Q}$, and $\mathbb{Q}[X]$.
 
 ## Main declarations
@@ -57,7 +57,7 @@ arbitrary commutative $\mathbb{Q}$-algebras $R$, $\mathbb{Q}$, and $\mathbb{Q}[X
 
 ## Source correspondence
 
-- `arXiv:2508.11720v1`, Subsection 2.1:
+- `arXiv:2508.11720v2`, Subsection 2.1:
   - Table 1 (`\label{tab:alphafree_lambda1}`, $y_{1, \alpha}^*(n, k; 1)$ for $0 \le n, k \le 4$):
     `reportedTable1`, `repairedTable1`, `reportedTable1_eq_degSimsek_neg`,
     `degSimsek_table1_entry`, `not_forall_reportedTable1_eq_degSimsek`.
@@ -79,7 +79,7 @@ arbitrary commutative $\mathbb{Q}$-algebras $R$, $\mathbb{Q}$, and $\mathbb{Q}[X
 
 ## Formalization Notes
 
-- In `arXiv:2508.11720v1` (Subsection 2.1, Tables 1--3 and Figures 1--2), the numerical tables
+- In `arXiv:2508.11720v2` (Subsection 2.1, Tables 1--3 and Figures 1--2), the numerical tables
   and plots evaluate the unsigned-Stirling sum `unsignedDegSimsek` (using $|s(k, l)|$ in place
   of the signed Stirling numbers of the first kind $s(k, l) = (-1)^{k - l} |s(k, l)|$), which
   agrees with `degSimsek n k (-α) lam` rather than `degSimsek n k α lam`

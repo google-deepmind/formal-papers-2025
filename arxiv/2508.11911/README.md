@@ -1,11 +1,13 @@
 # Formalization of `arXiv:2508.11911` — *Reduced-Order Modeling of Hamiltonian Dynamics Based on Symplectic Neural Networks*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record statement discrepancies and formalization notes encountered while formalizing
 the source `ex_article.tex` of Yongsheng Chen, Wei Guo,
 Qi Tang, and Xinghui Zhong, *Reduced-Order Modeling of Hamiltonian Dynamics Based on Symplectic
-Neural Networks* (`arXiv:2508.11911v1`, DOI `https://doi.org/10.1137/25m1791238`, *SIAM Journal on
+Neural Networks* (`arXiv:2508.11911v2`, DOI `https://doi.org/10.1137/25m1791238`, *SIAM Journal on
 Scientific Computing*). Every item below cites the exact compiled source location, explains the
 mathematical discrepancy, provides a compiling Lean 4 counterexample on canonical carriers, and
 records the corresponding amended theorem proved under standard Lean axioms (`propext`,
@@ -16,7 +18,7 @@ records the corresponding amended theorem proved under standard Lean axioms (`pr
 ### 1. Single-Step Reversible Hénon Anti-Symplecticity (`Section 3.1`)
 
 1. **Source location**: `ex_article.tex`, lines 661–672
-   (Definition 3.1, `arXiv:2508.11911v1`).
+   (Definition 3.1, `arXiv:2508.11911v2`).
 2. **Discrepancy & counterexample**: Lines 661–672 introduce the reversible Hénon mapping
    \[
      H(V, \eta)\begin{pmatrix} x \\ y \end{pmatrix}
@@ -49,7 +51,7 @@ records the corresponding amended theorem proved under standard Lean axioms (`pr
 ### 2. Omitted Display Formula and One-Sidedness of the Nonlinear Symplectic Pseudo-Inverse (`Section 3.2`)
 
 1. **Source location**: `ex_article.tex`, lines 764–782
-   (Definition 3.6, `arXiv:2508.11911v1`).
+   (Definition 3.6, `arXiv:2508.11911v2`).
 2. **Discrepancy & counterexample**: The compiled `definition` environment (Definition 3.6) at
    lines 764–771 reads *"The one-sided symplectic pseudo-inverse of the symplectic embedding is
    defined by"* with no compiled display equation inside the environment, while lines 772–782
@@ -83,7 +85,7 @@ records the corresponding amended theorem proved under standard Lean axioms (`pr
 ### 3. Symplectic Pseudo-Inverse Uniqueness, Transpose Placement, and Universal Approximation Hypotheses (`Section 3.4`)
 
 1. **Source location**: `ex_article.tex`, line 983 and lines
-   987–1022 (Theorem 3.9, `arXiv:2508.11911v1`).
+   987–1022 (Theorem 3.9, `arXiv:2508.11911v2`).
 2. **Discrepancies & counterexamples**:
    - **(3a) Left-inverse non-uniqueness**: Line 983 states *"The symplectic pseudo-inverse $\iota^+$
      is uniquely defined by the condition $\iota^+ \iota = I_{2k}$."* For every $0 < k < n$ (e.g.
@@ -126,25 +128,40 @@ records the corresponding amended theorem proved under standard Lean axioms (`pr
      (uniqueness under left inversion plus vanishing on the symplectic orthogonal complement of
      $\mathrm{range}(\iota)$).
    - **3b**: `Papers.arxiv_2508_11911.symplecticPseudoInv_inclusion_mul_poissonMatrix_mul_transpose`
-     ($\iota^+ J_{2n} (\iota^+)^\top = J_{2k}$).
-   - **3c**: `Papers.arxiv_2508_11911.universal_approx_compositeSymplecticEmbedding`,
-     `Papers.arxiv_2508_11911.universal_approx_compositeSymplecticEmbedding_sSup`, and
-     `Papers.arxiv_2508_11911.universal_approx_compositeSymplecticEmbedding_tanh`
-     (`CompositeUniversal.lean`), verified jointly non-vacuous on the nonlinear cubic rectangular
-     embedding `Papers.arxiv_2508_11911.cubicRectangularSymplecticEmbedding` ($k = 1, n = 2$) in
-     `Papers.arxiv_2508_11911.nonvacuous_universal_approx_compositeSymplecticEmbedding`.
+     ($\iota^+ J_{2n} (\iota^+)^\top = J_{2k}$), together with the general-$\iota$ inverse Jacobian
+     identities `Papers.arxiv_2508_11911.euclidJacobian_compositeSymplecticInverseOf_comp_self` and
+     `Papers.arxiv_2508_11911.euclidJacobian_compositeSymplecticInverseOf_mul_poissonMatrix`.
+   - **3c**: General-$\iota \in \mathrm{SpSt}(2k, 2n)$ composite architecture
+     (`Papers.arxiv_2508_11911.compositeSymplecticEmbeddingOf`,
+     `Papers.arxiv_2508_11911.compositeSymplecticInverseOf`) and universal approximation theorems for
+     globally defined $C^\infty$ injective symplectic embeddings under smooth non-polynomial
+     activations (`Papers.arxiv_2508_11911.universal_approx_compositeSymplecticEmbeddingOf`,
+     `Papers.arxiv_2508_11911.universal_approx_compositeSymplecticEmbeddingOf_sSup`,
+     `Papers.arxiv_2508_11911.universal_approx_compositeSymplecticEmbeddingOf_tanh`) as well as
+     bounded non-constant $C^2$ activations
+     (`Papers.arxiv_2508_11911.universal_approx_compositeSymplecticEmbeddingOf_of_bounded_nonconstant`,
+     `Papers.arxiv_2508_11911.universal_approx_compositeSymplecticEmbedding_of_bounded_nonconstant`),
+     alongside the canonical-inclusion specializations
+     (`Papers.arxiv_2508_11911.universal_approx_compositeSymplecticEmbedding`,
+     `Papers.arxiv_2508_11911.universal_approx_compositeSymplecticEmbedding_sSup`,
+     `Papers.arxiv_2508_11911.universal_approx_compositeSymplecticEmbedding_tanh`), verified jointly
+     non-vacuous on `Papers.arxiv_2508_11911.cubicRectangularSymplecticEmbedding` ($k = 1, n = 2$) in
+     `Papers.arxiv_2508_11911.nonvacuous_universal_approx_compositeSymplecticEmbedding` (note that the
+     ELU activation used in Section 5 is neither bounded nor $C^2$ at $0$:
+     `Papers.arxiv_2508_11911.not_contDiffAt_two_eluActivation_one`).
 
 ---
 
 ### 4. Multi-Step Unrolling Summation Limit (`Section 4.3`) and Semi-Discrete Wave / NLS Hamiltonians (`Section 5`)
 
-1. **Compiled source locations** (`arXiv:2508.11911v1`):
+1. **Compiled source locations** (`arXiv:2508.11911v2`):
    - **(4a) Multi-step unrolling upper summation limit**: `ex_article.tex`, lines 1386, 1398, and
      1426 (multi-step ROM and Hamiltonian losses in Section 4.3).
    - **(4b) Traveling-wave boundary reflection & semi-discrete wave Hamiltonian**: `ex_article.tex`,
      lines 1481, 1498–1501, 1517–1529, and 1699–1711 (Examples 5.1 and 5.2).
    - **(4c) Semi-discrete periodic nonlinear Schrödinger Hamiltonian**: `ex_article.tex`, lines
-     1842–1865 (Example 5.3, discrete NLS Hamiltonian).
+     1824, 1837, and 1842–1865 (Example 5.3, initial profile, continuous and discrete NLS
+     Hamiltonians, and `g(z)`).
 2. **Discrepancies & counterexamples**:
    - **(4a)**: For snapshots $x_0, \dots, x_T$ and rollout horizon $M \ge 1$, valid $M$-step windows
      satisfy $i + (M - 1) + 1 \le T$, i.e. $0 \le i \le T - M$. The printed upper limit
@@ -156,13 +173,25 @@ records the corresponding amended theorem proved under standard Lean axioms (`pr
      but gives $u(1, 5) = 1 \ne 0$ at $a_0 = 8, x_0 = 0, \omega = 0.1, t = 5$. Second, the block
      matrix $L = \mathrm{diag}(I_N, \kappa D_{xx})$ gives $J_{2N} L (q, p) = (\kappa D_{xx} p, -q)$
      rather than $(p, \kappa D_{xx} q)$, while the printed discrete sum $H(z)$ halves the boundary
-     stiffness weights ($3/2 \ne 2$ at $N = 2$).
-   - **(4c)**: The printed discrete NLS Hamiltonian in Example 5.3 writes
+     stiffness weights ($3/2 \ne 2$ at $N = 2, \kappa = 1, \Delta x = 1$) and carries an outer
+     $\Delta x$ scaling factor relative to $L z$ when $\Delta x \ne 1$.
+   - **(4c)**: First, the printed initial condition at line 1824 writes
+     $u_0(x) = \frac{\sqrt{2}}{\cosh(x - x_0)} \exp\bigl(i \frac{c(x - x_0)}{x}\bigr)$, which is
+     singular at $x = 0$ when $c \ne 0$ and $x_0 \ne 0$; accordingly `norm_schrodingerInitProfile`
+     requires `x ≠ 0`. Second, the continuous integral $H_{\mathrm{cont}}$ at line 1837 writes
+     $\int_0^L \bigl((q_x^2 + p_x^2) + \frac{\epsilon}{2}(q^2 + p^2)^2\bigr)\,dx$, which omits the
+     overall $1/2$ factor and gives the kinetic gradient term a $+$ sign instead of the canonical
+     focusing NLS Hamiltonian
+     $H_{\mathrm{can}}(q, p) = \int_0^L \bigl(-\frac{1}{2}(q_x^2 + p_x^2) + \frac{\epsilon}{4}(q^2 + p^2)^2\bigr)\,dx$;
+     even nonzero scalar multiples of $H_{\mathrm{cont}}$ fail to be conserved along periodic
+     solutions of `(5.21)`. Third, the printed discrete NLS Hamiltonian in Example 5.3 writes
      $\Delta x \sum_{i=1}^N \bigl(\frac{(q_{i-1} q_i - q_i^2)^2 + (p_{i-1} p_i - p_i^2)^2}{\Delta x^2}
      + \frac{\epsilon}{4}(p_i^2 + q_i^2)\bigr)$, which has quartic differences
      $(q_{i-1} q_i - q_i^2)^2$ in place of $-\frac{1}{2}(q_i - q_{i-1})^2$, quadratic rather than
      quartic $\frac{\epsilon}{4}(p_i^2 + q_i^2)^2$, and an extra factor $\Delta x$, so
-     $J_{2N} \nabla H(z)$ does not match $J_{2N} L z + J_{2N} g(z)$ at lines 1842–1860.
+     $J_{2N} \nabla H(z)$ does not match $J_{2N} L z + J_{2N} g(z)$ at lines 1842–1860; in
+     addition, the displayed vector $g(z)$ at lines 1852–1860 omits the coupling parameter $\epsilon$
+     present in the canonical PDE and Jacobian identity.
 3. **Compiling Lean counterexamples**:
    - **4a**: `Papers.arxiv_2508_11911.not_printedRomMultiStepLoss_one_eq_romOneStepLoss`
      (`UnifiedTraining.lean`).
@@ -171,7 +200,8 @@ records the corresponding amended theorem proved under standard Lean axioms (`pr
      `Papers.arxiv_2508_11911.not_forall_poissonMatrix_mul_printedWaveMatrixL`, and
      `Papers.arxiv_2508_11911.gradient_printedWaveDiscreteHamiltonian_two_ne`
      (`LinearWaveBenchmarks.lean`).
-   - **4c**: `Papers.arxiv_2508_11911.not_printedSchrodingerDiscreteHamiltonian_generates_ode`
+   - **4c**: `Papers.arxiv_2508_11911.not_const_schrodingerContinuousHamiltonian_focusing` and
+     `Papers.arxiv_2508_11911.not_printedSchrodingerDiscreteHamiltonian_generates_ode`
      (`NonlinearSchrodinger.lean`).
 4. **Amended statements**:
    - **4a**: Complete-horizon `Papers.arxiv_2508_11911.romMultiStepLoss` and
@@ -190,20 +220,23 @@ records the corresponding amended theorem proved under standard Lean axioms (`pr
      `Papers.arxiv_2508_11911.gradient_repairedWaveDiscreteHamiltonian`, and
      `Papers.arxiv_2508_11911.poissonMatrix_gradient_repairedWaveDiscreteHamiltonian`
      (`LinearWaveBenchmarks.lean`).
-   - **4c**: Repaired periodic discrete NLS Hamiltonian
-     `Papers.arxiv_2508_11911.repairedSchrodingerDiscreteHamiltonian` satisfying
-     `Papers.arxiv_2508_11911.repairedSchrodingerDiscreteHamiltonian_quadratic_eq`,
+   - **4c**: Guarded initial-profile modulus `Papers.arxiv_2508_11911.norm_schrodingerInitProfile`
+     (`hx : x ≠ 0`), repaired continuous focusing NLS Hamiltonian
+     `Papers.arxiv_2508_11911.repairedSchrodingerContinuousHamiltonian` with conservation
+     `Papers.arxiv_2508_11911.repairedSchrodingerContinuousHamiltonian_conserved`, repaired
+     periodic discrete NLS Hamiltonian `Papers.arxiv_2508_11911.repairedSchrodingerDiscreteHamiltonian`
+     satisfying `Papers.arxiv_2508_11911.repairedSchrodingerDiscreteHamiltonian_quadratic_eq`,
      `Papers.arxiv_2508_11911.gradient_repairedSchrodingerDiscreteHamiltonian`,
      `Papers.arxiv_2508_11911.poissonMatrix_gradient_repairedSchrodingerDiscreteHamiltonian`, and
-     discrete $L^2$-mass conservation
-     `Papers.arxiv_2508_11911.discreteSchrodingerMass_conserved` (`NonlinearSchrodinger.lean`).
+     discrete $L^2$-mass conservation `Papers.arxiv_2508_11911.discreteSchrodingerMass_conserved`
+     (`NonlinearSchrodinger.lean`).
 
 ## Source & Attribution
 
 - **Title**: *Reduced-Order Modeling of Hamiltonian Dynamics Based on Symplectic Neural Networks*
 - **Author(s)**: Yongsheng Chen, Wei Guo, Qi Tang, Xinghui Zhong
 - **Copyright**: Copyright © 2025 Yongsheng Chen, Wei Guo, Qi Tang, Xinghui Zhong (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.11911 (`arXiv:2508.11911v1`, August 2025 preprint source in `ex_article.tex` with shared macros in `ex_shared.tex`); DOI: https://doi.org/10.1137/25m1791238; *SIAM Journal on Scientific Computing*
+- **Source**: https://arxiv.org/abs/2508.11911 (`arXiv:2508.11911v2`, August 2025 preprint source in `ex_article.tex` with shared macros in `ex_shared.tex`); DOI: https://doi.org/10.1137/25m1791238; *SIAM Journal on Scientific Computing*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -251,16 +284,16 @@ records the corresponding amended theorem proved under standard Lean axioms (`pr
 
 ## Section-to-Module Map (`Papers/arxiv_2508_11911/`)
 
-All declarations in `Papers/arxiv_2508_11911/` are isolated inside `namespace Papers.arxiv_2508_11911` and re-exported by `Papers/arxiv_2508_11911.lean`:
+All declarations in `Papers/arxiv_2508_11911/` are isolated inside `namespace Papers.arxiv_2508_11911`; import the individual leaf modules directly:
 
 - `SymplecticPhaseSpace.lean`: Section 2 (lines 125–179) — canonical basis `(2.2)`, wedge/matrix symplectic forms `(2.3)`–`(2.4)`, and $\mathrm{Sp}(2n, \mathbb{R})$ / $\mathrm{SpSt}(2k, 2n)$ subspace bases.
 - `HamiltonianGoverning.lean`: Section 2 (lines 180–296) — Hamilton's equations `(2.10)`–`(2.11)`, autonomous flow conservation of $H$, $\Omega$, and Liouville volume, implicit Störmer–Verlet symplecticity `(2.12)`, and linear/nonlinear symplectic lifts & symplectic inverse `(2.17)`–`(2.18)`.
 - `HenonNetArchitecture.lean`: Section 3.1 (lines 657–720) — single-step anti-symplecticity vs. signed Hénon step (Definition 3.1), four-fold Hénon layer `(3.2)`, feedforward HénonNet (Definition 3.2), analytical inverse (Proposition 3.3), and HénonNet universal approximation.
-- `NonlinearEmbedding.lean`: Section 3.2 (lines 725–809) — nonlinear symplectic lift (Definition 3.4, `(3.6)`), Stiefel equivalence $(Dg)^\top J_{2n} Dg = J_{2k} \iff P \in \mathrm{St}(k, n)$ (Theorem 3.5), one-sided pseudo-inverse $g^+$ (Definition 3.6), and direct embedding `HénonNet ∘ ι` (`(3.11)`–`(3.12)`).
+- `NonlinearEmbedding.lean`: Section 3.2 (lines 725–809) — nonlinear symplectic lift (Definition 3.4, `(3.6)`), Stiefel equivalence $(Dg)^\top J_{2n} Dg = J_{2k} \iff P \in \mathrm{St}(k, n)$ (Theorem 3.5), one-sided pseudo-inverse $g^+$ (Definition 3.6), and direct embedding `HénonNet ∘ ι` (`(3.14)`–`(3.15)`).
 - `LinearReflectors.lean`: Section 3.3 (lines 893–956) — $G$-reflector calculus, analytical inverse, unit-normalized Euclidean operator-norm bound $\|G\|_2 \le 1 + |\beta|$, $\le 4n$ reflector generation of $\mathrm{Sp}(2n, \mathbb{R})$, surjectivity of $S \mapsto S\iota$ onto $\mathrm{SpSt}(2k, 2n)$, and quotient fiber structure.
-- `CompositeUniversal.lean`: Section 3.4 (lines 959–1028) — composite symplectic embedding & analytical left inverse (Definitions 3.7–3.8), line 983 pseudo-inverse & punctured-domain analyses, **Universal Approximation Theorem (Theorem 3.9)**, and joint intended-domain non-vacuity witness on a nonlinear cubic rectangular embedding ($k = 1, n = 2$).
+- `CompositeUniversal.lean`: Section 3.4 (lines 959–1028) — composite symplectic embedding & analytical left inverse for arbitrary $\iota \in \mathrm{SpSt}(2k, 2n)$ (`compositeSymplecticEmbeddingOf`) and canonical inclusion (`compositeSymplecticEmbedding`) (Definitions 3.7–3.8), line 983 pseudo-inverse & punctured-domain analyses, **Universal Approximation Theorem (Theorem 3.9)** for smooth non-polynomial and bounded non-constant $C^2$ activations, and joint intended-domain non-vacuity witness on a nonlinear cubic rectangular embedding ($k = 1, n = 2$).
 - `SymplecticAutoencoder.lean`: Sections 4.1–4.2 (lines 1253–1316) — coordinate truncation $\tau = \iota^+$, `G`-reflector stack Lipschitz bounds (`gReflectorMatrix`, `gReflectorProd`), symplectic encoder/decoder round-trip $f_{\mathrm{enc}} \circ f_{\mathrm{dec}} = \mathrm{id}$, neural `HenonNet` specializations (`neuralSymplecticEncoder`, `neuralSymplecticDecoder`, `neuralSymplecticLatentFlow`) and Section 3.4 composite inverse bridge, reconstruction loss $\mathcal{L}_r$, latent HénonNet flow $\mathcal{L}_f$, and rollout conjugacy.
 - `UnifiedTraining.lean`: Section 4.3 (lines 1317–1428) — one-step and multi-step autoregressive ROM and Hamiltonian losses, printed vs. complete-horizon unrolling windows, Lipschitz noise-injection perturbation bounds, and joint nonlinear ROM non-vacuity witness.
 - `LinearWaveBenchmarks.lean`: Section 5 (lines 1439–1810) — snapshot MSE, ELU regularity ($C^1$ at $\alpha = 1$, not $C^2$ at $0$), Example 5.1 1D linear wave and discrete Laplacian $D_{xx}$, Example 5.2 parametric wave, and repaired discrete wave Hamiltonians.
-- `NonlinearSchrodinger.lean`: Section 5 (lines 1813–1968) — Example 5.3 periodic focusing cubic nonlinear Schrödinger equation, canonical formulation, repaired discrete NLS Hamiltonian, and discrete $L^2$-mass conservation.
+- `NonlinearSchrodinger.lean`: Section 5 (lines 1813–1968) — Example 5.3 periodic focusing cubic nonlinear Schrödinger equation, canonical formulation, repaired continuous and discrete NLS Hamiltonians, and discrete $L^2$-mass conservation.
 - `## Formalization Notes`: Statement discrepancies and formalization notes with compiling counterexamples and amended statements.

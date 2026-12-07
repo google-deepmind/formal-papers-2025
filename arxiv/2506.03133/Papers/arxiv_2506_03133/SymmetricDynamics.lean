@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kai Lion, Liang Zhang, Bingcong Li, Niao
-   He, "PoLAR: Polar-Decomposed Low-Rank Adapter Representation", arXiv:2506.03133 (v1),
-   https://arxiv.org/abs/2506.03133v1. Original paper copyright (c) 2025 the author(s), licensed
+   He, "PoLAR: Polar-Decomposed Low-Rank Adapter Representation", arXiv:2506.03133 (v2),
+   https://arxiv.org/abs/2506.03133v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Matrix.Sqrt
 Formalization of Appendix C.1–C.2.3 (`alg.rgd-sym`, `eq.apdx.ub-GG-sym`, `eq.phiphi-sym`,
 `eq.apdx.discrete-psl-goal-sym`, `eq.apdx.discrete-psl-goal-var-sym`,
 `lemma.alignment-ascent-sym`, `lemma.residual-sym`) of Kai Lion, Liang Zhang, Bingcong Li, and
-Niao He, *PoLAR: Polar-Decomposed Low-Rank Adapter Representation* (`arXiv:2506.03133v1`), inside
+Niao He, *PoLAR: Polar-Decomposed Low-Rank Adapter Representation* (`arXiv:2506.03133v2`), inside
 `namespace Papers.arxiv_2506_03133` under standard Lean axioms.
 
 ## Source correspondence

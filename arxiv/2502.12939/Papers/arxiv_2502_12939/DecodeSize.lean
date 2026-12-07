@@ -1016,6 +1016,23 @@ theorem encLength_eq_zero_of_numRels_zero (τ : RelVocab) (h0 : τ.numRels = 0) 
   rw [encLength_eq_sum]
   exact Finset.sum_eq_zero fun R _ => Fin.elim0 (h0 ▸ R)
 
+/-- When `τ` is empty (`τ.numRels = 0`), no `BSS_K` machine can recover `m` from
+`[(|enc(π)| : K)]`, because `encLength τ 1 = 0 = encLength τ 2`. -/
+theorem not_exists_bss_decode_size_of_numRels_zero {K : Type u} [Semiring K] [Nontrivial K]
+    (bo : BranchOrder K) (τ : RelVocab) (h0 : τ.numRels = 0) (hne12 : (1 : K) ≠ (2 : K)) :
+    ¬ ∃ M : BSSMachine K bo, ∀ m : ℕ, ∃ t : ℕ,
+      M.HaltsWith [((encLength τ m : ℕ) : K)] [(m : K)] t := by
+  rintro ⟨M, hM⟩
+  obtain ⟨t₁, ht₁⟩ := hM 1
+  obtain ⟨t₂, ht₂⟩ := hM 2
+  rw [encLength_eq_zero_of_numRels_zero τ h0 1] at ht₁
+  rw [encLength_eq_zero_of_numRels_zero τ h0 2] at ht₂
+  have ht₁' := M.haltsWith_iff.mp (ht₁.mono (le_max_left t₁ t₂))
+  have ht₂' := M.haltsWith_iff.mp (ht₂.mono (le_max_right t₁ t₂))
+  have heq : ([((1 : ℕ) : K)] : List K) = [((2 : ℕ) : K)] := ht₁'.2.symm.trans ht₂'.2
+  simp only [Nat.cast_one, Nat.cast_two] at heq
+  exact hne12 (List.cons.inj heq).1
+
 /-- For any nonempty vocabulary `τ`, `encLength τ 0 = 0`. -/
 theorem encLength_zero (τ : RelVocab) : encLength τ 0 = 0 := by
   rw [encLength_eq_sum]

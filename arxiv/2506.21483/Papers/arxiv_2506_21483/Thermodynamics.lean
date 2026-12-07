@@ -96,11 +96,12 @@ lemma psat_def (p : AntoineParams) (T : ℝ) : psat p T =
     Real.exp (p.A + p.B / (p.C + T) + p.D * T + p.E * Real.log T + p.F * T ^ p.G) := rfl
 
 /-- Saturation vapor pressure `psat p T` is strictly positive for all `T`. -/
-theorem psat_pos (p : AntoineParams) (T : ℝ) : 0 < psat p T := Real.exp_pos _
+theorem psat_pos (p : AntoineParams) (T : ℝ) : 0 < psat p T :=
+  Real.exp_pos (p.A + p.B / (p.C + T) + p.D * T + p.E * Real.log T + p.F * T ^ p.G)
 
 @[simp] lemma log_psat (p : AntoineParams) (T : ℝ) : Real.log (psat p T) =
     p.A + p.B / (p.C + T) + p.D * T + p.E * Real.log T + p.F * T ^ p.G := by
-  rw [psat_def, Real.log_exp]
+  rw [psat_def p T, Real.log_exp]
 
 /-- `psat p` is smooth of any order `n` on `{T : ℝ | 0 < T ∧ p.C + T ≠ 0}`. -/
 theorem contDiffOn_psat {n : WithTop ℕ∞} (p : AntoineParams) :

@@ -38,18 +38,18 @@ single-valuedness criteria for proximal mappings of `g(x) = λ₀ ‖B x‖₀ +
 
 ## Source correspondence
 
-- Fused zero-norm proximal subproblem `\eqref{fusedl0-prox}`, `\eqref{Hfun}`, `\eqref{Ps-fun}`
+- Fused zero-norm proximal subproblem `Eq. (34)`, `Eq. (35)`, `Eq. (36)`
   (`Final_version.tex:1146-1162`).
-- Lemma A.1 `\label{prop-transform}` (`Final_version.tex:1164-1194`).
-- Proposition A.1 `\label{prop-Ps}` (`Final_version.tex:1203-1249`).
-- Proposition A.2 and Algorithm 2 `\label{pruning}` (`Final_version.tex:1252-1288`).
+- Lemma A.1 (`Final_version.tex:1164-1194`).
+- Proposition A.1 (`Final_version.tex:1203-1249`).
+- Proposition A.2 and Algorithm 2 (`Final_version.tex:1252-1288`).
 
 ## Source clarifications
 
-- In `\eqref{Ps-fun}` (`Final_version.tex:1161`), the summand is written `\omega_j(y_j)` instead of
+- In `Eq. (36)` (`Final_version.tex:1161`), the summand is written `\omega_j(y_j)` instead of
   `\omega_j(\alpha)` (used consistently as `\omega_j(\alpha)` in
   `Final_version.tex:1178,1190,1228`).
-- In Proposition A.1(ii) (`\label{prop-Ps}`, `Final_version.tex:1213,1243`), the forward
+- In Proposition A.1(ii) (`Final_version.tex:1213,1243`), the forward
   implication `P_s*(α) = P_s(i, α) → α ∈ ℛ_s^i` subtracts `(1/2)(α - z_s)^2 + ω_s(α)` on both
   sides, which requires `α ∈ [l_s, u_s]` (`ω_s(α) ≠ ⊤`); outside `[l_s, u_s]` both sides equal `⊤`
   while `α ∉ ℛ_s^i` (`counterexample_prop_Ps_outside_box`). The backward implication holds for all

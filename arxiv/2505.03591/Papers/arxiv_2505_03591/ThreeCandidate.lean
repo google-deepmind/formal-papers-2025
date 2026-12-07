@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christoph Borgers, Natasa Dragovic, Arkadz
-   Kirshtein, "Candidate Voter Dynamics", arXiv:2505.03591 (v1),
-   https://arxiv.org/abs/2505.03591v1. Original paper copyright (c) 2025 the author(s), licensed
+   Kirshtein, "Candidate Voter Dynamics", arXiv:2505.03591 (v2),
+   https://arxiv.org/abs/2505.03591v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 # Candidate Voter Dynamics: Three-Candidate Model
 
 Formalization of Section 5 (`Candidate_voter_arxiv_version.tex:507-595`) of Borgers, Dragovic,
-and Kirshtein (`arXiv:2505.03591v1`), proving closed-form Gaussian–error-function formulas for
+and Kirshtein (`arXiv:2505.03591v2`), proving closed-form Gaussian–error-function formulas for
 the three-candidate vote shares `S_L`, `S_M`, `S_R` and their partial derivatives with respect
 to candidate positions, together with a concrete symmetric counterexample establishing the sign
 discrepancy in printed Equation (28).
@@ -46,7 +46,7 @@ discrepancy in printed Equation (28).
 
 ## Source correspondence
 
-* `Candidate_voter_arxiv_version.tex` (`arXiv:2505.03591v1`):
+* `Candidate_voter_arxiv_version.tex` (`arXiv:2505.03591v2`):
   Section 5.1 (`\label{eq:3C-S_L_evaluated}` through `\label{eq:3C-dS_R_evaluated}`,
   lines 510–580).
 -/

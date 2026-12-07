@@ -1,5 +1,7 @@
 # `arxiv-2507.18659` — Equi-bounded on Order Intervals Families of Semi-norms
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete formalization in Lean 4 (`v4.36.0`, `module` system) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of:
 
 > Eduard Emelyanov, *Equi-bounded on order intervals families of semi-norms*, `arXiv:2507.18659v1` (23 July 2025), source `EBFSN-arXiv-23-07-2025.tex`.

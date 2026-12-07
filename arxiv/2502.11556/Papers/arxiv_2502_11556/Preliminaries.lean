@@ -26,7 +26,7 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 This module formalizes the matrix-analytic, Lyapunov stability, and infinite-horizon
 linear-quadratic regulation (LQR) foundations from Section 1 and Section 2 of Avinash Kumar,
 *Lyapunov-like Stability Inequality with an Asymmetric Matrix and Application to Suboptimal LQ
-Control Design* (`arXiv:2502.11556v5`), under standard Lean axioms:
+Control Design* (`arXiv:2502.11556v7`), under standard Lean axioms:
 
 1. **Block Schur complement, spectral positivity, and trace quadratic bounds**:
    - `Papers.arxiv_2502_11556.posDef_fromBlocks₂₂`: strict positive definiteness of a `2 × 2`

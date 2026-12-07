@@ -1,20 +1,22 @@
-# Feynman Formula for Discrete-time Quantum Walks (`arXiv:2510.12038v1`)
+# Feynman Formula for Discrete-time Quantum Walks (`arXiv:2510.12038v2`)
 
-Lean 4 formalization of Jean-Pierre Fouque, Tomoyuki Ichiba, and Ka Lok Lam, *"Feynman Formula for Discrete-time Quantum Walks"* (`arXiv:2510.12038v1`). All mathematical definitions, lemmas, propositions, theorems, and corollaries across Sections 2–5 and Appendix A are formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero extra axioms, zero external pillars, and zero open-conjecture hypotheses.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Jean-Pierre Fouque, Tomoyuki Ichiba, and Ka Lok Lam, *"Feynman Formula for Discrete-time Quantum Walks"* (`arXiv:2510.12038v2`). All mathematical definitions, lemmas, propositions, theorems, and corollaries across Sections 2–5 and Appendix A are formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero extra axioms, zero external pillars, and zero open-conjecture hypotheses.
 
 ## Source & Attribution
 
 - **Title**: *Feynman Formula for Discrete-time Quantum Walks*
 - **Author(s)**: Jean-Pierre Fouque, Tomoyuki Ichiba, Ka Lok Lam
 - **Copyright**: Copyright © 2025 Jean-Pierre Fouque, Tomoyuki Ichiba, Ka Lok Lam (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.12038 (`arXiv:2510.12038v1`); arXiv math.PR (2025)
+- **Source**: https://arxiv.org/abs/2510.12038 (`arXiv:2510.12038v2`); arXiv math.PR (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Version**: `arXiv:2510.12038v1` (compiled LaTeX source in `MAIN_AMS.tex` and included sections `Section1.tex`–`Section5.tex`, `Conclusion.tex`, and `Appendix1.tex`).
+- **Version**: `arXiv:2510.12038v2` (compiled LaTeX source in `MAIN_AMS.tex` and included sections `Section1.tex`–`Section5.tex`, `Conclusion.tex`, and `Appendix1.tex`).
 - **Axioms**: Every theorem in `Papers.arxiv_2510_12038` depends solely on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Mathematical scope**:
   - **Section 2**: Hilbert-space quantum walk operators on $\ell^2(\mathbb{Z} \times \{\pm 1\}, \mathbb{C})$, concrete two-step example (`ex: QWex2` and `fig: quantum_walk_exmple`), Feynman-path series expansion (`lemma: Poisson-like_coefficients`), 4-state Markov additive model $(S_n, Z_n, X_n)$ (`defn: MA Model`), and Feynman formula (`thm: Feynman_Formula`) with canonical `Measure.infinitePi` realization.
@@ -26,7 +28,7 @@ Lean 4 formalization of Jean-Pierre Fouque, Tomoyuki Ichiba, and Ka Lok Lam, *"F
     - **5.3 Time-dependent coins**: Time-dependent general coins (reversed-index Feynman formula and canonical realization), scaling limit to time-reversed inhomogeneous càdlàg Poisson processes, and time- and site-dependent coins (reversed-index conditional Poisson Feynman formula and realization).
     - **5.4 Discrete and continuous Molchanov formulae**: Discrete-time split-step Feynman formula (`MolchanovDiscrete`) with non-commutativity analysis, and continuous-time Molchanov representation solving $i \partial_t \psi = -(\lambda M + V)\psi$ via $O(h^2)$ step conditioning and Grönwall uniqueness (`Molchanov`).
 - **Non-theorem content**: Empirical Monte Carlo numerical experiment discussions in Section 2.4 (`sec: MonteCarloSimulations`), Remark 4.6 (`eq: MonteCalro2`, `fig: Telegrapher`), and Figure 2 (`fig:density`, `img/QW-N=100.png`, `img/density.png`) plots, together with qualitative outlook remarks in Section 6 (`Conclusion.tex`), are numerical/commentary prose rather than mathematical theorems; the analytical exponential profile $f(y, \pm 1) = e^{-|y|/2}/2$ of Remark 4.6 is verified in `telegraphExampleC0` (`ScalingLimit.lean`), and all numerical/erratum counterexamples are proved symbolically.
-- **Errata**: Verified mathematical discrepancies in `arXiv:2510.12038v1` together with compiling counterexamples and proved repairs are documented in [Formalization Notes](#formalization-notes).
+- **Errata**: Verified mathematical discrepancies in `arXiv:2510.12038v2` together with compiling counterexamples and proved repairs are documented in [Formalization Notes](#formalization-notes).
 
 ## Module Map
 
@@ -69,7 +71,7 @@ Top-level umbrella module: [`Papers/arxiv-2510.12038.lean`](Papers/arxiv_2510_12
 
 ## Formalization Notes
 
-This document records verified mathematical discrepancies in Jean-Pierre Fouque, Tomoyuki Ichiba, and Ka Lok Lam, *"Feynman Formula for Discrete-time Quantum Walks"* (`arXiv:2510.12038v1`), together with compiling counterexamples and repaired formal statements in `Papers.arxiv_2510_12038`.
+This document records verified mathematical discrepancies in Jean-Pierre Fouque, Tomoyuki Ichiba, and Ka Lok Lam, *"Feynman Formula for Discrete-time Quantum Walks"* (`arXiv:2510.12038v2`), together with compiling counterexamples and repaired formal statements in `Papers.arxiv_2510_12038`.
 
 1. **Absolute values and non-degeneracy in Konno's ballistic density (`Section3.tex`, line 20, `(3.2)`; lines 297–303, Theorem 3.7)**
    - **Discrepancy**: Equation `(3.2)` defines $f_K(y; \theta) := \frac{1}{\pi} \frac{\sin \theta}{(1 - y^2)\sqrt{\cos^2 \theta - y^2}} \mathbf{1}_{|y| \le \cos \theta}$, omitting absolute values on $\sin \theta$ and $\cos \theta$. Under the standing assumption $\theta \in (0, 2\pi)$ (`Section2.tex`, line 262), $f_K$ becomes strictly negative when $\sin \theta < 0$ (e.g., $\theta = 7\pi/4$) and vanishes identically when $\cos \theta < 0$ (e.g., $\theta = 3\pi/4$). Furthermore, Theorem 3.7 (and Corollary 5.2) implicitly exclude $\cos \theta = 0$ and $\sin \theta = 0$: at $\theta = \pi/2$, $f_K(\cdot; \pi/2) \equiv 0$, while at $\theta = \pi$, the walk translates deterministically and $\Xi_n / n$ concentrates at $1$ rather than the identically zero limiting measure.

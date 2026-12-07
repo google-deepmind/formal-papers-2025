@@ -28,7 +28,7 @@ feature discarding).
 ## Source correspondence
 
 `MainArXive.tex` (`arXiv:2509.07806v1`, Subsec. 3.2, lines 427–443):
-* Remark 3.2 (`\label{remark_noise}`, lines 434–440):
+* Remark 3.2 (lines 434–440):
   `smoothedData_twoLayeredKernel_eq_mulVec_ridgeCoeffs`,
   `ridgeMatrix_twoLayeredKernel_mulVec_eq_iff_smoothedData`,
   `nodalInterpolant_twoLayeredKernel_smoothedData_eq`,
@@ -40,7 +40,7 @@ feature discarding).
 
 ## Formalization Notes
 
-In `arXiv:2509.07806v1`, Remark 3.2 (`\label{remark_noise}`, line 439) writes the smoothed data
+In `arXiv:2509.07806v1`, Remark 3.2 (line 439) writes the smoothed data
 vector for $(\mathsf{K}_{\mathsf{\Sigma}} + \lambda \mathsf{I}) \boldsymbol{c}^{\mathsf{\Sigma}} =
 \boldsymbol{f}$ with an unsubscripted factor $\mathsf{K}$ as $\hat{\boldsymbol{f}} =
 (\mathsf{K}_{\mathsf{\Sigma}} + \lambda \mathsf{I})^{-1} \mathsf{K} \boldsymbol{f}$ rather than

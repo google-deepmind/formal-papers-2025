@@ -71,7 +71,7 @@ and Appendices A.6.2–A.6.3 (re-exporting the deterministic gapped distribution
 ## Source correspondence
 
 Formalizes Nadezhda Gribkova, Mengqi Wang, and Ričardas Zitikis, *Fundamentals of non-parametric
-statistical inference for integrated quantiles*, `arXiv:2501.17722v1`
+statistical inference for integrated quantiles*, `arXiv:2501.17722v3`
 (`IntegratedQ-21.tex`):
 * `\label{sect-upper-sim}`, `\label{simul-b}`: `uniformZeroTwoCdf`, `uniformZeroTwoCdf_eq`,
   `genInvCdf_uniformZeroTwoCdf_of_mem_Ioc`, `genInvCdf_uniformZeroTwoCdf_zero`,

@@ -959,14 +959,14 @@ theorem runOnlineOps_append (s : OnlineState α) (ops₁ ops₂ : List (OnlineOp
 
 /-- Base characterization of `AdmissibleTrace` on the empty operation list. -/
 theorem admissibleTrace_nil (s : OnlineState α) :
-    AdmissibleTrace s [] ↔ s.tree.pattern.length ≤ s.text.length := Iff.rfl
+    AdmissibleTrace s [] ↔ s.tree.pattern.length ≤ s.text.length := by rfl
 
 /-- Step characterization of `AdmissibleTrace` on a nonempty operation list. -/
 theorem admissibleTrace_cons (s : OnlineState α) (op : OnlineOp α) (ops : List (OnlineOp α)) :
     AdmissibleTrace s (op :: ops) ↔
       s.tree.pattern.length ≤ s.text.length ∧
         op.Valid (s.text, s.tree.pattern) ∧
-        AdmissibleTrace (stepOnline s op).state ops := Iff.rfl
+        AdmissibleTrace (stepOnline s op).state ops := by rfl
 
 /-- Concatenation law for `AdmissibleTrace`. -/
 theorem admissibleTrace_append {s : OnlineState α} {ops₁ ops₂ : List (OnlineOp α)}
@@ -992,11 +992,45 @@ def OnlineOp.IsNonCopy : OnlineOp α → Prop
   | .pattern (.copySub _ _ _) => False
   | _ => True
 
+/-- `extendTextLeft` satisfies `IsNonCopy`. -/
+@[simp] theorem OnlineOp.isNonCopy_extendTextLeft (c : α) :
+    (OnlineOp.extendTextLeft c).IsNonCopy := by trivial
+/-- `search` satisfies `IsNonCopy`. -/
+@[simp] theorem OnlineOp.isNonCopy_pattern_search (P' : List α) :
+    (OnlineOp.pattern (.search P')).IsNonCopy := by trivial
+/-- `insertChar` satisfies `IsNonCopy`. -/
+@[simp] theorem OnlineOp.isNonCopy_pattern_insertChar (i : ℕ) (c : α) :
+    (OnlineOp.pattern (.insertChar i c)).IsNonCopy := by trivial
+/-- `deleteChar` satisfies `IsNonCopy`. -/
+@[simp] theorem OnlineOp.isNonCopy_pattern_deleteChar (i : ℕ) :
+    (@OnlineOp.pattern α (.deleteChar i)).IsNonCopy := by trivial
+/-- `deleteSub` satisfies `IsNonCopy`. -/
+@[simp] theorem OnlineOp.isNonCopy_pattern_deleteSub (i j : ℕ) :
+    (@OnlineOp.pattern α (.deleteSub i j)).IsNonCopy := by trivial
+/-- `transposeSub` satisfies `IsNonCopy`. -/
+@[simp] theorem OnlineOp.isNonCopy_pattern_transposeSub (i j t : ℕ) :
+    (@OnlineOp.pattern α (.transposeSub i j t)).IsNonCopy := by trivial
+/-- `copySub` does not satisfy `IsNonCopy`. -/
+@[simp] theorem OnlineOp.not_isNonCopy_pattern_copySub (i j t : ℕ) :
+    ¬ (@OnlineOp.pattern α (.copySub i j t)).IsNonCopy := by intro h; exact h
+
+/-- Characterization of `OnlineOp.IsNonCopy` for arbitrary `op : OnlineOp α`. -/
+theorem OnlineOp.isNonCopy_iff (op : OnlineOp α) :
+    op.IsNonCopy ↔ ∀ i j t, op ≠ .pattern (.copySub i j t) := by
+  cases op with
+  | extendTextLeft c => simp
+  | pattern pop => cases pop <;> simp
+
 /-- The potential function of Section 7 (`main.tex:609`):
 `Φ(D) = 20 * E(D) * Real.logb 2 (|T| + 4)`, where `E(D) = D.tree.numPieces` is the number of
 elements in the weak occurrence partition. -/
 noncomputable def onlinePotential (s : OnlineState α) : ℝ :=
   20 * (s.tree.numPieces : ℝ) * Real.logb 2 ((s.text.length : ℝ) + 4)
+
+/-- Expansion lemma for `onlinePotential`. -/
+theorem onlinePotential_eq (s : OnlineState α) :
+    onlinePotential s =
+      20 * (s.tree.numPieces : ℝ) * Real.logb 2 ((s.text.length : ℝ) + 4) := by rfl
 
 /-- `2 ≤ Real.logb 2 (n + 4)` for every `n : ℕ`. -/
 private theorem two_le_logb_add_four (n : ℕ) : (2 : ℝ) ≤ Real.logb 2 ((n : ℝ) + 4) := by
@@ -1072,6 +1106,53 @@ private theorem text_extension_potential_drift {E n : ℕ} (hEn : E ≤ n) :
   have hlog5 : (2 : ℝ) ≤ Real.logb 2 (((n + 1 : ℕ) : ℝ) + 4) := two_le_logb_add_four (n + 1)
   nlinarith
 
+/-- Amortized upper bound per step for non-copy Problem 2 operations (`th:online` repaired). -/
+noncomputable def onlineAmortizedBound (T T' : List α) : OnlineOp α → ℝ
+  | .pattern (.search P') =>
+    3 * (P'.length : ℝ) + 36 * (minPartitionSize T P' : ℝ) * Real.logb 2 ((T.length : ℝ) + 4)
+  | _ => 200 * Real.logb 2 ((T'.length : ℝ) + 4)
+
+/-- Amortized bound equation for `extendTextLeft`. -/
+@[simp] theorem onlineAmortizedBound_extendTextLeft (T T' : List α) (c : α) :
+    onlineAmortizedBound T T' (.extendTextLeft c) = 200 * Real.logb 2 ((T'.length : ℝ) + 4) := by
+  rfl
+/-- Amortized bound equation for `search`. -/
+@[simp] theorem onlineAmortizedBound_pattern_search (T T' P' : List α) :
+    onlineAmortizedBound T T' (.pattern (.search P')) =
+      3 * (P'.length : ℝ) +
+        36 * (minPartitionSize T P' : ℝ) * Real.logb 2 ((T.length : ℝ) + 4) := by rfl
+/-- Amortized bound equation for `insertChar`. -/
+@[simp] theorem onlineAmortizedBound_pattern_insertChar (T T' : List α) (i : ℕ) (c : α) :
+    onlineAmortizedBound T T' (.pattern (.insertChar i c)) =
+      200 * Real.logb 2 ((T'.length : ℝ) + 4) := by rfl
+/-- Amortized bound equation for `deleteChar`. -/
+@[simp] theorem onlineAmortizedBound_pattern_deleteChar (T T' : List α) (i : ℕ) :
+    onlineAmortizedBound T T' (.pattern (.deleteChar i)) =
+      200 * Real.logb 2 ((T'.length : ℝ) + 4) := by rfl
+/-- Amortized bound equation for `deleteSub`. -/
+@[simp] theorem onlineAmortizedBound_pattern_deleteSub (T T' : List α) (i j : ℕ) :
+    onlineAmortizedBound T T' (.pattern (.deleteSub i j)) =
+      200 * Real.logb 2 ((T'.length : ℝ) + 4) := by rfl
+/-- Amortized bound equation for `transposeSub`. -/
+@[simp] theorem onlineAmortizedBound_pattern_transposeSub (T T' : List α) (i j t : ℕ) :
+    onlineAmortizedBound T T' (.pattern (.transposeSub i j t)) =
+      200 * Real.logb 2 ((T'.length : ℝ) + 4) := by rfl
+/-- Amortized bound equation for `copySub`. -/
+@[simp] theorem onlineAmortizedBound_pattern_copySub (T T' : List α) (i j t : ℕ) :
+    onlineAmortizedBound T T' (.pattern (.copySub i j t)) =
+      200 * Real.logb 2 ((T'.length : ℝ) + 4) := by rfl
+
+/-- Amortized bound for any non-search `OnlineOp`. -/
+theorem onlineAmortizedBound_of_ne_search {T T' : List α} {op : OnlineOp α}
+    (h : ∀ P', op ≠ .pattern (.search P')) :
+    onlineAmortizedBound T T' op = 200 * Real.logb 2 ((T'.length : ℝ) + 4) := by
+  cases op with
+  | extendTextLeft c => rfl
+  | pattern pop =>
+    cases pop with
+    | search P' => exact absurd rfl (h P')
+    | _ => rfl
+
 section LinearOrderAmortized
 
 variable [LinearOrder α]
@@ -1145,12 +1226,6 @@ private theorem amortized_weak_edit_plus_frontMerge {T P P' : List α} {t tRaw :
   have hpos := logb_add_four_pos T.length
   have hfm_nn : (0 : ℝ) ≤ (fm.2.2 : ℝ) := Nat.cast_nonneg _
   nlinarith
-
-/-- Amortized upper bound per step for non-copy Problem 2 operations (`th:online` repaired). -/
-noncomputable def onlineAmortizedBound (T T' : List α) : OnlineOp α → ℝ
-  | .pattern (.search P') =>
-    3 * (P'.length : ℝ) + 36 * (minPartitionSize T P' : ℝ) * Real.logb 2 ((T.length : ℝ) + 4)
-  | _ => 200 * Real.logb 2 ((T'.length : ℝ) + 4)
 
 /-- **Sharp Repaired Theorem 4 (single-step potential inequality)** (`th:online`,
 `main.tex:603-621`):
@@ -1287,6 +1362,17 @@ noncomputable def totalAmortizedBound (s : OnlineState α) : List (OnlineOp α) 
   | op :: ops =>
     let r := stepOnline s op
     onlineAmortizedBound s.text r.state.text op + totalAmortizedBound r.state ops
+
+/-- Base equation for `totalAmortizedBound` on the empty operation list. -/
+@[simp] theorem totalAmortizedBound_nil (s : OnlineState α) :
+    totalAmortizedBound s [] = 0 := by rfl
+
+/-- Step equation for `totalAmortizedBound` on a nonempty operation list. -/
+@[simp] theorem totalAmortizedBound_cons (s : OnlineState α) (op : OnlineOp α)
+    (ops : List (OnlineOp α)) :
+    totalAmortizedBound s (op :: ops) =
+      onlineAmortizedBound s.text (stepOnline s op).state.text op +
+        totalAmortizedBound (stepOnline s op).state ops := by rfl
 
 /-- Telescoping helper: actual cost + final potential ≤ initial potential + total amortized
 bound. -/

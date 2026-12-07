@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: François Arnault, Philippe Gaborit, Nicolas
    Saussay, "(2,2)-GB Codes: Classification and Comparison With Weight-4 Surface Codes",
-   arXiv:2507.21237, https://arxiv.org/abs/2507.21237v2, DOI:
+   arXiv:2507.21237, https://arxiv.org/abs/2507.21237v1, DOI:
    https://doi.org/10.1109/tit.2026.3691161. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 # Optimal Families of `(2,2)`-Generalized Bicycle Codes
 
 This module formalizes Section 4 (`L862–1085`) of *"(2,2)-GB Codes: Classification and Comparison
-With Weight-4 Surface Codes"* (`arXiv:2507.21237v2`), establishing exact code parameters for three
+With Weight-4 Surface Codes"* (`arXiv:2507.21237v1`), establishing exact code parameters for three
 explicit infinite families of `(2,2)`-Generalized Bicycle codes matching the optimal 2D weight-4
 toric surface codes:
 

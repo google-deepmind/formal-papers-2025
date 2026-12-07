@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hartosh Singh Bal, "Perfecting the Line
-   Graph", arXiv:2507.23231, https://arxiv.org/abs/2507.23231. Original paper copyright (c) 2025
+   Graph", arXiv:2507.23231v3, https://arxiv.org/abs/2507.23231v3. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,7 +16,7 @@ public import Papers.arxiv_2507_23231.Defs
 # Connectivity, Regularity, and Quotient Structure of Edge-Stage Lifts
 
 This module formalizes the structural theorems of Sections 2.1, 2.2, and 3 (opening) of
-*Perfecting the Line Graph* (`arXiv:2507.23231`):
+*Perfecting the Line Graph* (`arXiv:2507.23231v3`):
 - **Theorem 1 (`thm:linegraph-connectivity`)**: $L(H)$ is connected iff $H^\ast$ (obtained by
   deleting isolated vertices) is connected.
 - **Corollary 1 (`cor:HL2-connectivity`)**: $\mathrm{HL}_2(G, \phi)$ is connected iff
@@ -30,7 +30,7 @@ This module formalizes the structural theorems of Sections 2.1, 2.2, and 3 (open
   involution $\iota(u, v) = (v, u)$ is isomorphic to the ordinary line graph $L(G)$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_23231
 
@@ -121,7 +121,7 @@ private lemma lineGraph_reachable_of_deleteIsolated_walk {H : SimpleGraph V}
     exact (lineGraph_reachable_of_share_vertex (e₂ := g) h₁ (Sym2.mem_mk_left a.1 b.1)).trans
       (ih (e₁ := g) (Sym2.mem_mk_right a.1 b.1) h₂)
 
-/-- **Theorem 1 (`\label{thm:linegraph-connectivity}`, Line-graph connectivity)**:
+/-- **Theorem 1 (Line-graph connectivity)**:
 For any simple graph `H`, its line graph `H.lineGraph` is connected if and only if the graph
 `deleteIsolated H` ($H^\ast$, obtained by deleting all isolated vertices) is connected. -/
 theorem lineGraph_connected_iff_deleteIsolated_connected (H : SimpleGraph V) :
@@ -155,7 +155,7 @@ theorem lineGraph_connected_iff_deleteIsolated_connected (H : SimpleGraph V) :
         exact lineGraph_reachable_of_deleteIsolated_walk p
           (Sym2.mem_mk_left u₁ v₁) (Sym2.mem_mk_left u₂ v₂)
 
-/-- **Corollary 1 (`\label{cor:HL2-connectivity}`, Connectivity criterion for the ordered lift)**:
+/-- **Corollary 1 (Connectivity criterion for the ordered lift)**:
 For any graph `G` and labeling `φ : V → ℕ`, the ordered lift `orderedLift G φ = L(B_HL(G, φ))` is
 connected if and only if `deleteIsolated (orderedBipartiteCover G φ)` is connected. -/
 theorem orderedLift_connected_iff (G : SimpleGraph V) (φ : V → ℕ) :
@@ -243,7 +243,7 @@ private def deleteIsolatedIsoOfNoIsolated {W : Type*} (H : SimpleGraph W)
       right_inv := fun _ ↦ rfl }
   map_rel_iff' := Iff.rfl
 
-/-- **Theorem 2(1) (`\label{thm:symmetric-connectedness}`, non-bipartite case)**:
+/-- **Theorem 2(1) (non-bipartite case)**:
 If `G` is connected, has at least one edge, and is not bipartite, then the symmetric lift
 `symmetricLift G` ($\mathrm{HL}'_2(G)$) is connected. -/
 theorem symmetricLift_connected_of_not_isBipartite {G : SimpleGraph V}
@@ -323,7 +323,7 @@ private lemma coloring_fin_two_walk_parity {G : SimpleGraph V} (c : G.Coloring (
     · rw [h2, ih.1, Walk.length_cons, Nat.odd_iff, Nat.even_iff]
       omega
 
-/-- **Theorem 2(2) (`\label{thm:symmetric-connectedness}`, bipartite case)**:
+/-- **Theorem 2(2) (bipartite case)**:
 If `G` is connected, has at least one edge, and is bipartite, then the symmetric lift
 `symmetricLift G` ($\mathrm{HL}'_2(G)$) has exactly two connected components. -/
 theorem natCard_connectedComponent_symmetricLift_of_isBipartite {G : SimpleGraph V}
@@ -399,7 +399,7 @@ theorem natCard_connectedComponent_symmetricLift_of_isBipartite {G : SimpleGraph
     (nonempty_neighborSet_bipartiteDoubleCover hconn hne)
   exact (Nat.card_congr (lineEq.symm.trans hcomp_equiv)).trans (by simp)
 
-/-- **Theorem 2 (`\label{thm:symmetric-connectedness}`, combined statement)**:
+/-- **Theorem 2 (combined statement)**:
 Let `G` be a connected simple graph with at least one edge. Then:
 1. if `G` is not bipartite, `symmetricLift G` is connected;
 2. if `G` is bipartite, `symmetricLift G` has exactly two connected components. -/
@@ -504,6 +504,7 @@ section QuotientIsLineGraph
 variable {V : Type*}
 
 /-- Canonical order-`2` graph automorphism $\iota(u, v) = (v, u)$ on `symmetricLiftIntrinsic G`. -/
+@[expose]
 def liftInvolutionIntrinsic (G : SimpleGraph V) :
     symmetricLiftIntrinsic G ≃g symmetricLiftIntrinsic G where
   toEquiv :=

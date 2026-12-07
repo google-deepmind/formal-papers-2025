@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Serban Cristian Tudosie, Alexander Denker,
    Zeljko Kereta, Simon Arridge, "Learning Binary Sampling Patterns for Single-Pixel Imaging
-   using Bilevel Optimisation", arXiv:2508.19068 (v1), https://arxiv.org/abs/2508.19068v1.
+   using Bilevel Optimisation", arXiv:2508.19068 (v2), https://arxiv.org/abs/2508.19068v2.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ import TauCeti.Analysis.Calculus.Gradient
 This module formalizes the Fréchet calculus, fixed-point implicit differentiation, Neumann series
 expansion, and Jacobian-Free Backpropagation (JFB) error analysis of Section II (Eqs. 8–10 and
 Algorithm 1) of Tudosie, Denker, Kereta, and Arridge, *"Learning Binary Sampling Patterns for
-Single-Pixel Imaging using Bilevel Optimisation"* (`arXiv:2508.19068v1`):
+Single-Pixel Imaging using Bilevel Optimisation"* (`arXiv:2508.19068v2`):
 
 1. **Bilevel Chain Rule and Adjoint Representation** (Section II, Eq. 8): Fréchet chain rule for
    single-sample bilevel composition `θ ↦ L (xHat θ)`, Hilbert-space gradient rule

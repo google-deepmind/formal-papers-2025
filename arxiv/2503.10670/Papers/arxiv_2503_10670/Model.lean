@@ -31,12 +31,12 @@ Gompertz-Hahnfeldt-Norton-Simon tumor-vasculature ODE system studied in `arXiv:2
 
 ## Main declarations
 
-- `Papers.arxiv_2503_10670.untreatedTumorRHS`: untreated Gompertz growth rate (`\eqref{EV1}`).
-- `Papers.arxiv_2503_10670.untreatedVasculatureRHS`: Hahnfeldt vascular kinetics (`\eqref{EK1}`).
-- `Papers.arxiv_2503_10670.untreatedField`: coupled untreated vector field (`\eqref{EVK}`).
-- `Papers.arxiv_2503_10670.treatedTumorRHS`: Norton-Simon cytotoxic rate (`\eqref{EV3}`).
-- `Papers.arxiv_2503_10670.treatedVasculatureRHS`: inhibited vascular kinetics (`\eqref{EK3}`).
-- `Papers.arxiv_2503_10670.treatedField`: coupled therapy vector field (`\eqref{EVKwT}`).
+- `Papers.arxiv_2503_10670.untreatedTumorRHS`: untreated Gompertz growth rate (Eq. (1)).
+- `Papers.arxiv_2503_10670.untreatedVasculatureRHS`: Hahnfeldt vascular kinetics (Eq. (2)).
+- `Papers.arxiv_2503_10670.untreatedField`: coupled untreated vector field (Eq. (9)).
+- `Papers.arxiv_2503_10670.treatedTumorRHS`: Norton-Simon cytotoxic rate (Eq. (4)).
+- `Papers.arxiv_2503_10670.treatedVasculatureRHS`: inhibited vascular kinetics (Eq. (6)).
+- `Papers.arxiv_2503_10670.treatedField`: coupled therapy vector field (Eq. (10)).
 - `Papers.arxiv_2503_10670.criticalVolume`: equilibrium volume `V_c = ((b - λ₂) / d)^(3/2)`.
 - `Papers.arxiv_2503_10670.vasculatureNullcline`: nullcline `γ(V) = b V / (λ₂ + d V^(2/3))`.
 - `Papers.arxiv_2503_10670.untreatedField_eq_zero_iff`: characterization of positive equilibria.
@@ -44,9 +44,7 @@ Gompertz-Hahnfeldt-Norton-Simon tumor-vasculature ODE system studied in `arXiv:2
 
 ## Source correspondence
 
-* `arxiv.tex`: `\eqref{EV1}`, `\eqref{EK1}`, `\eqref{EV2}`,
-  `\eqref{EV3}`, `\eqref{EK2}`, `\eqref{EK3}`, `\eqref{EEC}`, `\eqref{EECA}`, `\eqref{EVK}`,
-  `\eqref{EVKwT}`, critical point `(V_c, V_c)`, and nullcline `γ(V)`.
+* `arxiv.tex`: Eqs. (1)–(10) (lines 62–137), critical point `(V_c, V_c)`, and nullcline `γ(V)`.
 
 ## Formalization Notes
 
@@ -62,21 +60,21 @@ open scoped NNReal Topology
 
 namespace Papers.arxiv_2503_10670
 
-/-- Untreated Gompertz tumor growth rate `-λ₁ V log(V / K)` (`\eqref{EV1}`). -/
+/-- Untreated Gompertz tumor growth rate `-λ₁ V log(V / K)` (Eq. (1)). -/
 @[expose] def untreatedTumorRHS (lam1 V K : ℝ) : ℝ :=
   -lam1 * V * Real.log (V / K)
 
 theorem untreatedTumorRHS_def (lam1 V K : ℝ) :
     untreatedTumorRHS lam1 V K = -lam1 * V * Real.log (V / K) := rfl
 
-/-- Untreated Hahnfeldt vascular support rate `-λ₂ K + b V - d K V^(2/3)` (`\eqref{EK1}`). -/
+/-- Untreated Hahnfeldt vascular support rate `-λ₂ K + b V - d K V^(2/3)` (Eq. (2)). -/
 @[expose] def untreatedVasculatureRHS (lam2 b d V K : ℝ) : ℝ :=
   -lam2 * K + b * V - d * K * V ^ ((2 : ℝ) / 3)
 
 theorem untreatedVasculatureRHS_def (lam2 b d V K : ℝ) :
     untreatedVasculatureRHS lam2 b d V K = -lam2 * K + b * V - d * K * V ^ ((2 : ℝ) / 3) := rfl
 
-/-- Coupled vector field of the untreated tumor-vasculature ODE system (`\eqref{EVK}`). -/
+/-- Coupled vector field of the untreated tumor-vasculature ODE system (Eq. (9)). -/
 @[expose] def untreatedField (lam1 lam2 b d : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
   (untreatedTumorRHS lam1 p.1 p.2, untreatedVasculatureRHS lam2 b d p.1 p.2)
 
@@ -92,21 +90,21 @@ theorem untreatedField_fst (lam1 lam2 b d : ℝ) (p : ℝ × ℝ) :
 theorem untreatedField_snd (lam1 lam2 b d : ℝ) (p : ℝ × ℝ) :
     (untreatedField lam1 lam2 b d p).2 = untreatedVasculatureRHS lam2 b d p.1 p.2 := rfl
 
-/-- Log-kill cytotoxic tumor growth rate `-λ₁ V log(V / K) - E_c V` (`\eqref{EV2}`). -/
+/-- Log-kill cytotoxic tumor growth rate `-λ₁ V log(V / K) - E_c V` (Eq. (3)). -/
 @[expose] def logKillTumorRHS (lam1 Ec V K : ℝ) : ℝ :=
   -lam1 * V * Real.log (V / K) - Ec * V
 
 theorem logKillTumorRHS_def (lam1 Ec V K : ℝ) :
     logKillTumorRHS lam1 Ec V K = -lam1 * V * Real.log (V / K) - Ec * V := rfl
 
-/-- Norton-Simon cytotoxic tumor growth rate `-λ₁ V log(V / K) (1 - E_c)` (`\eqref{EV3}`). -/
+/-- Norton-Simon cytotoxic tumor growth rate `-λ₁ V log(V / K) (1 - E_c)` (Eq. (4)). -/
 @[expose] def treatedTumorRHS (lam1 Ec V K : ℝ) : ℝ :=
   -lam1 * V * Real.log (V / K) * (1 - Ec)
 
 theorem treatedTumorRHS_def (lam1 Ec V K : ℝ) :
     treatedTumorRHS lam1 Ec V K = -lam1 * V * Real.log (V / K) * (1 - Ec) := rfl
 
-/-- Vessel-pruning antiangiogenic kinetics `-λ₂ K + b V - d K V^(2/3) - E_a K` (`\eqref{EK2}`). -/
+/-- Vessel-pruning antiangiogenic kinetics `-λ₂ K + b V - d K V^(2/3) - E_a K` (Eq. (5)). -/
 @[expose] def vesselPruningVasculatureRHS (lam2 b d Ea V K : ℝ) : ℝ :=
   -lam2 * K + b * V - d * K * V ^ ((2 : ℝ) / 3) - Ea * K
 
@@ -115,7 +113,7 @@ theorem vesselPruningVasculatureRHS_def (lam2 b d Ea V K : ℝ) :
       -lam2 * K + b * V - d * K * V ^ ((2 : ℝ) / 3) - Ea * K := rfl
 
 /-- Stimulation-inhibiting antiangiogenic kinetics `-λ₂ K + b V / (1 + E_a) - d K V^(2/3)`
-(`\eqref{EK3}`). -/
+(Eq. (6)). -/
 @[expose] def treatedVasculatureRHS (lam2 b d Ea V K : ℝ) : ℝ :=
   -lam2 * K + b * V / (1 + Ea) - d * K * V ^ ((2 : ℝ) / 3)
 
@@ -123,7 +121,7 @@ theorem treatedVasculatureRHS_def (lam2 b d Ea V K : ℝ) :
     treatedVasculatureRHS lam2 b d Ea V K =
       -lam2 * K + b * V / (1 + Ea) - d * K * V ^ ((2 : ℝ) / 3) := rfl
 
-/-- Coupled non-autonomous vector field of the treated system (`\eqref{EVKwT}`). -/
+/-- Coupled non-autonomous vector field of the treated system (Eq. (10)). -/
 @[expose] def treatedField (lam1 lam2 b d : ℝ) (Ec Ea : ℝ → ℝ) (t : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
   (treatedTumorRHS lam1 (Ec t) p.1 p.2, treatedVasculatureRHS lam2 b d (Ea t) p.1 p.2)
 
@@ -139,14 +137,14 @@ theorem treatedField_fst (lam1 lam2 b d : ℝ) (Ec Ea : ℝ → ℝ) (t : ℝ) (
 theorem treatedField_snd (lam1 lam2 b d : ℝ) (Ec Ea : ℝ → ℝ) (t : ℝ) (p : ℝ × ℝ) :
     (treatedField lam1 lam2 b d Ec Ea t p).2 = treatedVasculatureRHS lam2 b d (Ea t) p.1 p.2 := rfl
 
-/-- Emax cytotoxic drug effect `E_c(c) = k₁ c / (k₂ + c)` (`\eqref{EEC}`). -/
+/-- Emax cytotoxic drug effect `E_c(c) = k₁ c / (k₂ + c)` (Eq. (7)). -/
 @[expose] def emaxCytotoxicEffect (k1 k2 c : ℝ) : ℝ :=
   k1 * c / (k2 + c)
 
 theorem emaxCytotoxicEffect_def (k1 k2 c : ℝ) :
     emaxCytotoxicEffect k1 k2 c = k1 * c / (k2 + c) := rfl
 
-/-- Linear antiangiogenic drug effect `E_a(c) = e_a c` (`\eqref{EECA}`). -/
+/-- Linear antiangiogenic drug effect `E_a(c) = e_a c` (Eq. (8)). -/
 @[expose] def linearAntiangiogenicEffect (ea c : ℝ) : ℝ :=
   ea * c
 
@@ -171,18 +169,17 @@ theorem vasculatureNullcline_def (lam2 b d V : ℝ) :
 @[expose] def IsPositiveState (p : ℝ × ℝ) : Prop :=
   0 < p.1 ∧ 0 < p.2
 
-@[simp]
 theorem isPositiveState_iff (p : ℝ × ℝ) :
     IsPositiveState p ↔ 0 < p.1 ∧ 0 < p.2 := Iff.rfl
 
-/-- Solution predicate for the untreated system (`\eqref{EVK}`) on a time set `s ⊆ ℝ`. -/
+/-- Solution predicate for the untreated system Eq. (9) on a time set `s ⊆ ℝ`. -/
 @[expose] def IsUntreatedSolOn (lam1 lam2 b d : ℝ) (s : Set ℝ) (V K : ℝ → ℝ) : Prop :=
   ∀ t ∈ s, 0 < V t ∧ 0 < K t ∧
     HasDerivWithinAt V (untreatedTumorRHS lam1 (V t) (K t)) s t ∧
     HasDerivWithinAt K (untreatedVasculatureRHS lam2 b d (V t) (K t)) s t
 
 /-- Solution predicate in `(W^{1,∞}[0, T])²` (Lipschitz continuous on `[0, T]`, solving
-(`\eqref{EVKwT}`) off the finite jump set `D`) for piecewise continuous drug effects. -/
+Eq. (10) off the finite jump set `D`) for piecewise continuous drug effects. -/
 @[expose] def IsPiecewiseTreatedSol (lam1 lam2 b d : ℝ) (Ec Ea : ℝ → ℝ) (T : ℝ) (D : Finset ℝ)
     (V K : ℝ → ℝ) : Prop :=
   ContinuousOn V (Icc (0 : ℝ) T) ∧ ContinuousOn K (Icc (0 : ℝ) T) ∧

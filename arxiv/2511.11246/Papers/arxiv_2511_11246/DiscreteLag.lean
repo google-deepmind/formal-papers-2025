@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tin Nwe Aye and Linus Carlsson,
    "Analyzing Smoothness and Dynamics in an SEIR^{T}R^{P}D Endemic Model with Distributed Delays",
-   arXiv:2511.11246, https://arxiv.org/abs/2511.11246v1. Original paper copyright (c) 2025 the
+   arXiv:2511.11246, https://arxiv.org/abs/2511.11246v2. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Discrete-Lag Approximations, Simulation Kernels, and Window Stepping
 
 Formalization of Section 4 of Tin Nwe Aye and Linus Carlsson
-(`arXiv:2511.11246v1`):
+(`arXiv:2511.11246v2`):
 
 * Subsection 4.1: the discrete $(N_\tau, N_\rho)$ lag endemic system (`\eqref{system:Discrete}`),
   its population conservation laws, method-of-steps global existence and a concrete $(3, 3)$
@@ -90,7 +90,7 @@ Formalization of Section 4 of Tin Nwe Aye and Linus Carlsson
 
 ## Formalization Notes
 
-* **Integration limits in `\eqref{eqn:Integral_g}` (`arXiv:2511.11246v1`, line 1095)**: The second
+* **Integration limits in `\eqref{eqn:Integral_g}` (`arXiv:2511.11246v2`, line 1095)**: The second
   integral in `\eqref{eqn:Integral_g}` prints limits $\int_{200}^{225} I(t-\rho)(250-\rho)\,
   \mathrm{d}\rho$ instead of $\int_{225}^{250} I(t-\rho)(250-\rho)\,\mathrm{d}\rho$.
   `Papers.arxiv_2511_11246.simG_ne_printed_split` refutes the printed split on $I \equiv 1$,
@@ -404,7 +404,7 @@ theorem simG_eq_split {I : ℝ → ℝ} (hI : Continuous I) (t : ℝ) :
     intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
 
 /-- Counterexample to the printed integration limits in `\eqref{eqn:Integral_g}`
-(`arXiv:2511.11246v1`, line 1095): for the constant positive function $I \equiv 1$ and every
+(`arXiv:2511.11246v2`, line 1095): for the constant positive function $I \equiv 1$ and every
 $t \in \mathbb{R}$, `simG (fun _ ↦ 1) t = 1`, whereas the printed split with both integrals over
 $[200, 225]$ evaluates to $2$. -/
 theorem simG_ne_printed_split (t : ℝ) :

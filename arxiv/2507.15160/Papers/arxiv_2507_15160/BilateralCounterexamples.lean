@@ -190,12 +190,12 @@ private lemma qPochhammerInf_ofReal (c : ℝ) {q : ℝ} (hq : ‖q‖ < 1) :
 
 /-! ### Section 7.1–7.2 counterexamples for Theorems 5–7 and Lemma 2 -/
 
-/-- Counterexample to Theorem 5 (`\label{theo_BGL}`, `main.tex:684–690`) at
+/-- Counterexample to Theorem 5 (`main.tex:684–690`) at
 $a_n = \mathbf{1}_{n = -1}$, $f(u) = u^{-1}$, $x = 1$, $y = 3/4$, $z = 1$, $q = 1/2$:
 the bilateral generalized Lambert series reduces to a single convergent term while the dilated
 right-hand series diverges as $q^k x z \to 0$. -/
 theorem discrepancy_bilateral_gls :
-    let a : ℤ → ℂ := fun n ↦ if n = -1 then 1 else 0
+    (let a : ℤ → ℂ := fun n ↦ if n = -1 then 1 else 0
     let f : ℂ → ℂ := fun u ↦ u⁻¹
     let x : ℂ := 1
     let y : ℂ := 3 / 4
@@ -204,7 +204,7 @@ theorem discrepancy_bilateral_gls :
     (∀ u : ℂ, u ≠ 0 → HasSum (fun n : ℤ ↦ a n * u ^ n) (f u)) ∧
       q ≠ 0 ∧ ‖q‖ < 1 ∧ x ≠ y ∧ ‖y‖ < ‖x‖ ∧ (∀ k : ℕ, q ^ k * x * z ≠ 0) ∧
       Summable (fun n : ℤ ↦ a n * (x ^ (n + 1) / (x - q ^ n * y)) * z ^ n) ∧
-      ¬ Summable (fun k : ℕ ↦ (y / x) ^ k * f (q ^ k * x * z)) := by
+      ¬ Summable (fun k : ℕ ↦ (y / x) ^ k * f (q ^ k * x * z))) := by
   intro a f x y z q
   refine ⟨fun u _ ↦ hasSum_inv_single u, by norm_num [q], by norm_num [q], by norm_num [x, y],
     by norm_num [x, y], fun k ↦ by simp [q, x, z],
@@ -214,11 +214,11 @@ theorem discrepancy_bilateral_gls :
     simp only [x, y, z, q, f, div_one, mul_one]; rw [← inv_pow, ← mul_pow]; norm_num, norm_pow]
   exact one_le_pow₀ (by norm_num)
 
-/-- Counterexample to Lemma 2 (`\label{lemma2}`, `main.tex:697–712`) at
+/-- Counterexample to Lemma 2 (`main.tex:697–712`) at
 $n = 1$, $q = 1/4$, $x = 1/3$, $a = 4/5$, $b = 1/10$:
 applying $\mathbf{M}_q$ produces prefactor $q / b = 5/2$ rather than $q x = 1/12$. -/
 theorem discrepancy_lemma2 :
-    let q : ℂ := 1 / 4
+    (let q : ℂ := 1 / 4
     let x : ℂ := 1 / 3
     let a : ℂ := 4 / 5
     let b : ℂ := 1 / 10
@@ -230,7 +230,7 @@ theorem discrepancy_lemma2 :
       q ^ 1 * x ^ 1 *
         (TauCeti.qPochhammer x q 1 / TauCeti.qPochhammer (q * a * x / b) q 1) *
         (TauCeti.qPochhammerInf (a * x) q * TauCeti.qPochhammerInf (q / (a * x)) q /
-          (TauCeti.qPochhammerInf x q * TauCeti.qPochhammerInf (b / (a * x)) q)) := by
+          (TauCeti.qPochhammerInf x q * TauCeti.qPochhammerInf (b / (a * x)) q))) := by
   intro q x a b
   have ⟨hq0, hq1, hx0, ha0⟩ : q ≠ 0 ∧ ‖q‖ < 1 ∧ x ≠ 0 ∧ a ≠ 0 := by norm_num [q, x, a]
   refine ⟨hx0, ha0, by norm_num [b], hq0, hq1, by norm_num [x, a, b], ?_⟩
@@ -272,12 +272,12 @@ theorem discrepancy_lemma2 :
     (by rw [TauCeti.qPochhammer_one, TauCeti.qPochhammer_one]; norm_num [x, q, a, b]) hpref
   norm_num [q, b, x] at hqb
 
-/-- Counterexample to Theorem 6 (`\label{bimehler}`, `main.tex:780–785`) at
+/-- Counterexample to Theorem 6 (`main.tex:780–785`) at
 $a_n = \mathbf{1}_{n = -1}$, $f(u) = u^{-1}$, $q = 1/2$, $x = z = t = 1$, $y = w = 3/4$:
 the bilateral Lambert–Mehler series reduces to a single convergent term while even the $l = 0$
 row of the dilated right-hand series diverges. -/
 theorem discrepancy_bilateral_mehler :
-    let a : ℤ → ℂ := fun n ↦ if n = -1 then 1 else 0
+    (let a : ℤ → ℂ := fun n ↦ if n = -1 then 1 else 0
     let f : ℂ → ℂ := fun u ↦ u⁻¹
     let q : ℂ := 1 / 2
     let x : ℂ := 1
@@ -289,7 +289,7 @@ theorem discrepancy_bilateral_mehler :
       q ≠ 0 ∧ ‖q‖ < 1 ∧ x ≠ y ∧ z ≠ w ∧ ‖y‖ < ‖x‖ ∧ ‖w‖ < ‖z‖ ∧
       Summable (fun n : ℤ ↦
         a n * (x ^ (n + 1) / (x - q ^ n * y)) * (z ^ (n + 1) / (z - q ^ n * w)) * t ^ n) ∧
-      ¬ Summable (fun k : ℕ ↦ (w / z) ^ k * (y / x) ^ 0 * f (q ^ (k + 0) * t * x * z)) := by
+      ¬ Summable (fun k : ℕ ↦ (w / z) ^ k * (y / x) ^ 0 * f (q ^ (k + 0) * t * x * z))) := by
   intro a f q x z y w t
   refine ⟨fun u _ ↦ hasSum_inv_single u, by norm_num [q], by norm_num [q], by norm_num [x, y],
     by norm_num [z, w], by norm_num [x, y], by norm_num [z, w],
@@ -300,12 +300,12 @@ theorem discrepancy_bilateral_mehler :
     rw [← inv_pow, ← mul_pow]; norm_num, norm_pow]
   exact one_le_pow₀ (by norm_num)
 
-/-- Counterexample to Theorem 7 (`\label{birogers}`, `main.tex:831–836`) at
+/-- Counterexample to Theorem 7 (`main.tex:831–836`) at
 $a_n = b_n = \mathbf{1}_{n = -1}$, $f(u) = g(u) = u^{-1}$, $q = 1/2$, $x = t = s = 1$, $y = 3/4$:
 the bilateral Lambert–Rogers double series converges (having only the $(-1, -1)$ term nonzero)
 while the dilated right-hand series diverges with $k$-th term $3^k$. -/
 theorem discrepancy_bilateral_rogers :
-    let a : ℤ → ℂ := fun n ↦ if n = -1 then 1 else 0
+    (let a : ℤ → ℂ := fun n ↦ if n = -1 then 1 else 0
     let b : ℤ → ℂ := fun n ↦ if n = -1 then 1 else 0
     let f : ℂ → ℂ := fun u ↦ u⁻¹
     let g : ℂ → ℂ := fun u ↦ u⁻¹
@@ -324,7 +324,7 @@ theorem discrepancy_bilateral_rogers :
         a n * b m * (x ^ (n + m + 1) / (x - q ^ (n + m) * y)) * t ^ n * s ^ m) ∧
       Summable (fun n : ℤ ↦ ∑' m : ℤ,
         a n * b m * (x ^ (n + m + 1) / (x - q ^ (n + m) * y)) * t ^ n * s ^ m) ∧
-      ¬ Summable (fun k : ℕ ↦ (y / x) ^ k * f (q ^ k * t * x) * g (q ^ k * s * x)) := by
+      ¬ Summable (fun k : ℕ ↦ (y / x) ^ k * f (q ^ k * t * x) * g (q ^ k * s * x))) := by
   intro a b f g q x y t s
   refine ⟨fun u _ ↦ hasSum_inv_single u, fun u _ ↦ hasSum_inv_single u, by norm_num [q],
     by norm_num [q], by norm_num [x, y], by norm_num [x, y],
@@ -656,12 +656,12 @@ private lemma one_le_tsum_basicHypergeomTerm {r s : ℕ} (hrs : r = s + 1) {a : 
     tsum_nat_ge_sum_range_of_nonneg 1 hs fun k ↦
       basicHypergeomTerm_nonneg_of_eq_succ hrs ha1 hb1 hq0 hq1 hz0 k
 
-/-- Counterexample to Corollary 4 (`\label{coro_R-L}`, `main.tex:717–727`) at
+/-- Counterexample to Corollary 4 (`main.tex:717–727`) at
 $q = 1/4, a = 2/3, b = 1/3, x = 1, z = 3/4, y = 1/8$:
 all convergence and nonvanishing hypotheses hold, yet the bilateral series evaluates strictly below
 $3.05$ while the right-hand product exceeds $3.07$. -/
 theorem discrepancy_coro_RL :
-    let q : ℂ := 1 / 4
+    (let q : ℂ := 1 / 4
     let a : ℂ := 2 / 3
     let b : ℂ := 1 / 3
     let x : ℂ := 1
@@ -674,7 +674,7 @@ theorem discrepancy_coro_RL :
       Summable (QCalculus.basicHypergeomTerm ![x * z, q] ![q * a * z * x / b] q (q * y)) ∧
       bilateralGenLambert (QCalculus.psi11Ratio a b q) x y z q ≠
         QCalculus.psi11 a b q (z * x) *
-          QCalculus.phi21 (x * z) q (q * a * z * x / b) q (q * y) := by
+          QCalculus.phi21 (x * z) q (q * a * z * x / b) q (q * y)) := by
   intro q a b x z y
   have hq1 : ‖q‖ < 1 := by norm_num [q]
   let gReal : ℤ → ℝ := fun n ↦ uReal n * (1 / (1 - (1 / 4 : ℝ) ^ n * (1 / 8)))
@@ -736,12 +736,12 @@ theorem discrepancy_coro_RL :
     show b = 1 / 3 from rfl, show q = 1 / 4 from rfl, show z * x = 3 / 4 by norm_num [z, x],
     psi11_three_quarters_eq_real, ← Complex.ofReal_mul, ne_eq, Complex.ofReal_inj]; linarith
 
-/-- Counterexample to Remark 3 (`\label{rem:productSpecialization}`, `main.tex:749–758`) at
+/-- Counterexample to Remark 3 (`main.tex:749–758`) at
 $q = 1/4, a = 2/3, b = 1/3, x = 10, z = 3/40$ ($y = a / (q b) = 8$):
 all convergence hypotheses hold, yet the bilateral series is strictly greater than $3$ while the
 right-hand side is strictly less than $2$. -/
 theorem discrepancy_remark3_product_spec :
-    let q : ℂ := 1 / 4
+    (let q : ℂ := 1 / 4
     let a : ℂ := 2 / 3
     let b : ℂ := 1 / 3
     let x : ℂ := 10
@@ -755,7 +755,7 @@ theorem discrepancy_remark3_product_spec :
         QCalculus.psi11Ratio a b q n * (b * x ^ (n + 1) / (b * x - q ^ (n - 1) * a)) * z ^ n) ∧
       (∑' n : ℤ,
         QCalculus.psi11Ratio a b q n * (b * x ^ (n + 1) / (b * x - q ^ (n - 1) * a)) * z ^ n) ≠
-        QCalculus.psi11 a b q (x * z) * ((b - a * z * x) / (b - a)) := by
+        QCalculus.psi11 a b q (x * z) * ((b - a * z * x) / (b - a))) := by
   intro q a b x z y
   have hq1 : ‖q‖ < 1 := by norm_num [q]
   have hden_pos (m : ℕ) : (2 : ℝ) ≤ 10 - (1 / 4 : ℝ) ^ (m : ℤ) * 8 := by
@@ -841,12 +841,12 @@ theorem discrepancy_remark3_product_spec :
     show (b - a * z * x) / (b - a) = ((1 / 2 : ℝ) : ℂ) by norm_num [a, b, x, z],
     psi11_three_quarters_eq_real, ← Complex.ofReal_mul, ne_eq, Complex.ofReal_inj]; linarith
 
-/-- Counterexample to Corollary 5 (`\label{coroBLM}`, `main.tex:787–799`) at
+/-- Counterexample to Corollary 5 (`main.tex:787–799`) at
 $q = 1/4, a = 2/3, b = 1/3, x = z = 1, t = 3/4, y = w = 1/8$:
 all convergence hypotheses hold, yet the bilateral Lambert–Mehler sum exceeds $3.55$ while the
 right-hand product is bounded above by $3.46$. -/
 theorem discrepancy_coro_BLM :
-    let q : ℂ := 1 / 4
+    (let q : ℂ := 1 / 4
     let a : ℂ := 2 / 3
     let b : ℂ := 1 / 3
     let x : ℂ := 1
@@ -875,7 +875,7 @@ theorem discrepancy_coro_BLM :
             (TauCeti.qPochhammer (t * x * z) q k /
               TauCeti.qPochhammer (q * a * t * x * z / b) q k) *
             QCalculus.phi21 (q ^ k * t * x * z) q (q ^ (k + 1) * a * t * x * z / b) q
-              (q * t * y * z) := by
+              (q * t * y * z)) := by
   intro q a b x z t y w
   have hq1 : ‖q‖ < 1 := by norm_num [q]
   have hinf {u : ℂ} (hu : ‖u‖ < 1) := TauCeti.qPochhammerInf_ne_zero_of_norm_lt_one hq1 hu
@@ -1110,12 +1110,12 @@ private lemma blrReal_tsum_le : ∑' n : ℤ, ∑' m : ℤ, blrReal n m ≤ 931 
     exact blrReal_Qpn_le
   linarith [blrReal_Qpp_le, blrReal_Qpn_le]
 
-/-- Counterexample to Corollary 6 (`\label{coroBLR}`, `main.tex:838–850`) at
+/-- Counterexample to Corollary 6 (`main.tex:838–850`) at
 $q = 1/4, a = c = 2/3, b = d = 1/3, x = 1, t = s = 3/4, y = 1/8$:
 all convergence hypotheses hold, yet the bilateral Lambert–Rogers double series is bounded above
 by $9.31$ while the right-hand product exceeds $9.48$. -/
 theorem discrepancy_coro_BLR :
-    let q : ℂ := 1 / 4
+    (let q : ℂ := 1 / 4
     let a : ℂ := 2 / 3
     let b : ℂ := 1 / 3
     let c : ℂ := 2 / 3
@@ -1146,7 +1146,7 @@ theorem discrepancy_coro_BLR :
           x y t s q ≠
         QCalculus.psi11 a b q (t * x) * QCalculus.psi11 c d q (s * x) *
           QCalculus.phi32 (t * x) (s * x) q (q * a * t * x / b) (q * c * s * x / d) q
-            (q ^ 2 * t * s * x * y) := by
+            (q ^ 2 * t * s * x * y)) := by
   intro q a b c d x t s y
   have hq1 : ‖q‖ < 1 := by norm_num [q]
   have hinf {u : ℂ} (hu : ‖u‖ < 1) := TauCeti.qPochhammerInf_ne_zero_of_norm_lt_one hq1 hu

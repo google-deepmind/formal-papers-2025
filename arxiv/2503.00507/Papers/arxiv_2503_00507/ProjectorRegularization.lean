@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhuo Ouyang, Kaiwen Hu, Qi Zhang, Yifei
    Wang, Yisen Wang, "Projection Head is Secretly an Information Bottleneck", arXiv:2503.00507
-   (v1), https://arxiv.org/abs/2503.00507v1. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2503.00507v2. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ import Papers.arxiv_2503_00507.InformationBounds
 # Training Regularization, Structural Projector Regularizations, and Discretized Projector Bounds
 
 Formalizes the training and structural projector regularizations and the theoretical lower bound
-for discretized projectors from `arXiv:2503.00507v1` (Section 4, Appendix B.2, and Appendix C)
+for discretized projectors from `arXiv:2503.00507v2` (Section 4, Appendix B.2, and Appendix C)
 under standard Lean axioms.
 
 ## Main declarations
@@ -58,7 +58,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-`camera_ready.tex` (`arXiv:2503.00507v1`):
+`camera_ready.tex` (`arXiv:2503.00507v2`):
 - Section 4.1 (`\mathcal{L}_{total}`, lines 308–317) and Appendix B.2 (`\mathcal{L}_{simclr}`,
   `\mathcal{L}_{BT}`, `\mathcal{C}_{ij}`, lines 720–731): `rowNormalize`,
   `hasUnitRows_rowNormalize`, `infoNCESampleLoss`, `infoNCESampleLoss_pos`, `simclrBatchLoss`,

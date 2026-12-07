@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oliver Schnetz, "Graphical functions with
-   spin", arXiv:2504.05850 (v1), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
+   spin", arXiv:2504.05850 (v2), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Data.Finset.Powerset
 # Pair Partitions for One-, Two-, and Three-Point Spin Structures
 
 We formalize the pair-partition index sets $\Pi_0^\alpha$, $\Pi_1^\alpha$, and $\Pi_2^\alpha$
-introduced in Sections 4, 5, and 6 of `arXiv:2504.05850v1` (`gft2.tex`) via a unified
+introduced in Sections 4, 5, and 6 of `arXiv:2504.05850v2` (`gft2.tex`) via a unified
 colored-singleton pair-partition carrier `ColoredPairPartition I C`:
 
 * `PairPartition0 I` ($\Pi_0^\alpha$, $C = \mathrm{Empty}$): partitions of the spin index set $I$
@@ -43,7 +43,7 @@ colored-singleton pair-partition carrier `ColoredPairPartition I C`:
 
 ## Source correspondence
 
-Corresponds to `gft2.tex` (`arXiv:2504.05850v1`), Section 4
+Corresponds to `gft2.tex` (`arXiv:2504.05850v2`), Section 4
 (lines 471--474), Section 5 (lines 568--574), and Section 6 (lines 713--718).
 
 ## Formalization notes

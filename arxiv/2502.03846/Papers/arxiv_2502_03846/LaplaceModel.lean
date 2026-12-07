@@ -11,9 +11,9 @@ module
 -/
 
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-public import Mathlib.Probability.CDF
 public import Mathlib.Probability.ProductMeasure
 public import Papers.arxiv_2502_03846.CriteriaLimits
+public import Papers.arxiv_2502_03846.Median
 public import TauCeti.Probability.Distributions.Laplace.Basic
 
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
@@ -34,13 +34,14 @@ some Bayesian model evaluation statistics*) under standard Lean axioms:
   `laplaceDensityPrior m s π` (`π` continuous and strictly positive on `laplaceParamSet m s`),
   multiplicative partition/posterior sandwich bounds between `π_min` and `π_max`, and the explicit
   finite-sample representations of `dicStat`, `bpicStat`, and `wbicStat`.
-- **Sharp strict-median uniqueness and `L¹` location minimization**: `IsStrictMedian ν μ₀`, its
-  characterization via `cdf ν μ₀ = 1 / 2` and unique `1 / 2`-level crossing (and equivalence to
-  unique statistical median when `cdf ν` is continuous), and strict minimization
-  `lt_integral_abs_sub_of_isStrictMedian` of `μ ↦ E|X₀ - μ|` at `μ₀`.
+- **Sharp unique-median characterization and `L¹` location minimization**:
+  `Papers.arxiv_2502_03846.Median` defines `IsUniqueMedian ν μ₀` (and the continuous-CDF
+  specialization `IsStrictMedian ν μ₀`), proving `IsUniqueMedian` is both necessary and
+  sufficient for `μ ↦ E|X₀ - μ|` to be strictly minimized at `μ₀`.
 - **Verification of `AssumesA1`–`AssumesA7` and almost-sure limits**: full verification of all
-  regularity conditions and almost-sure convergence of `dicStat`, `bpicStat`, and `wbicStat` to
-  `2 * Real.log (2 * γ₀) + 2`, together with a concrete non-vacuity specialization on
+  regularity conditions under `IsUniqueMedian` and almost-sure convergence of `dicStat`,
+  `bpicStat`, and `wbicStat` to `2 * Real.log (2 * γ₀) + 2`, together with a concrete non-vacuity
+  specialization on
   `Measure.infinitePi (fun _ : ℕ ↦ TauCeti.Probability.laplaceMeasure μ_true γ_true)`.
 
 ## Main declarations
@@ -56,10 +57,6 @@ some Bayesian model evaluation statistics*) under standard Lean axioms:
 - `Papers.arxiv_2502_03846.dicStat_laplaceLik_eq`,
   `Papers.arxiv_2502_03846.bpicStat_laplaceLik_eq`,
   `Papers.arxiv_2502_03846.wbicStat_laplaceLik_eq`
-- `Papers.arxiv_2502_03846.IsStrictMedian`,
-  `Papers.arxiv_2502_03846.isStrictMedian_iff_cdf_eq_half_and_unique`,
-  `Papers.arxiv_2502_03846.isStrictMedian_iff_unique_median_of_continuous_cdf`,
-  `Papers.arxiv_2502_03846.lt_integral_abs_sub_of_isStrictMedian`
 - `Papers.arxiv_2502_03846.assumesA1_laplaceLik`,
   `Papers.arxiv_2502_03846.assumesA2a_laplaceLik`,
   `Papers.arxiv_2502_03846.assumesA2b_laplaceLik`,
@@ -76,25 +73,28 @@ some Bayesian model evaluation statistics*) under standard Lean axioms:
   `Papers.arxiv_2502_03846.tendsto_bpicStat_laplace`,
   `Papers.arxiv_2502_03846.tendsto_wbicStat_laplace`,
   `Papers.arxiv_2502_03846.laplace_criteria_limits_of_densityPrior`,
+  `Papers.arxiv_2502_03846.isStrictMedian_laplaceMeasure`,
+  `Papers.arxiv_2502_03846.isUniqueMedian_laplaceMeasure`,
   `Papers.arxiv_2502_03846.laplace_infinitePi_criteria_limits`
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2502.03846`):
-  - Section 3.3 (`\label{sec:-laplace-model-limits}`, L671–705): `laplaceParamSet`, `laplaceLik`,
+  - Section 3.3 (lines 671–705): `laplaceParamSet`, `laplaceLik`,
     `dicStat_laplaceLik_eq`, `bpicStat_laplaceLik_eq`, `wbicStat_laplaceLik_eq`,
     `tendsto_dicStat_laplace`, `tendsto_bpicStat_laplace`, `tendsto_wbicStat_laplace`.
-  - Appendix B.3 (L2013–2123): `laplaceDensityPrior`, `laplace_partition_sandwich`,
-    `laplace_powerPosterior_sandwich`, `IsStrictMedian`, `lt_integral_abs_sub_of_isStrictMedian`,
-    `assumesA1_laplaceLik`–`assumesA7_laplacePrior`, `laplace_criteria_limits_of_densityPrior`.
+  - Appendix B.3 (lines 2013–2123): `laplaceDensityPrior`, `laplace_partition_sandwich`,
+    `laplace_powerPosterior_sandwich`, `assumesA1_laplaceLik`–`assumesA7_laplacePrior`,
+    `laplace_criteria_limits_of_densityPrior`.
 
 ## Formalization Notes
 
-- In Appendix B.3 (L2068–2070), continuity of the cumulative distribution function of `X` alone
-  does not imply uniqueness of the median or unique minimization of `μ ↦ E|X - μ|` (see
-  `Papers/arxiv_2502_03846/Errata.lean`). Replacing mere CDF continuity by `IsStrictMedian`
-  supplies the exact sharp condition needed for unique minimization of `μ ↦ E|X - μ|` and
-  `AssumesA3`.
+- In Appendix B.3 (lines 2068–2070), continuity of the cumulative distribution function of `X`
+  alone does not imply uniqueness of the median or unique minimization of `μ ↦ E|X - μ|` (see
+  `Papers/arxiv_2502_03846/Errata.lean`). Replacing mere CDF continuity by `IsUniqueMedian`
+  (matching `μ₀ = Med(X)` in Section 3.3, line 683, and equivalent to `IsStrictMedian` when the
+  CDF is continuous) supplies the exact necessary and sufficient condition for unique minimization
+  of `μ ↦ E|X - μ|` and `AssumesA3`.
 -/
 
 public section
@@ -759,191 +759,7 @@ theorem dicStat_laplaceLik_eq {Ω : Type*} {m s : ℝ} (hs : 1 < s)
     funext fun θ ↦ avgLogLik_laplaceLik_of_mem_laplaceParamSet hs X hne ω θ.2
   rw [hcongr, integral_neg]; ring
 
-/-! ### 2. Strict-median uniqueness (`IsStrictMedian`) and `L¹` location minimization -/
-
-/-- Sharp strict-median condition for a Borel measure `ν` on `ℝ`: `cdf ν μ₀ = 1 / 2`,
-`cdf ν x < 1 / 2` for every `x < μ₀`, and `1 / 2 < cdf ν x` for every `x > μ₀`. -/
-def IsStrictMedian (ν : Measure ℝ) (μ₀ : ℝ) : Prop :=
-  ProbabilityTheory.cdf ν μ₀ = 1 / 2 ∧
-    (∀ x < μ₀, ProbabilityTheory.cdf ν x < 1 / 2) ∧
-    (∀ x > μ₀, 1 / 2 < ProbabilityTheory.cdf ν x)
-
-lemma isStrictMedian_def (ν : Measure ℝ) (μ₀ : ℝ) :
-    IsStrictMedian ν μ₀ =
-      (ProbabilityTheory.cdf ν μ₀ = 1 / 2 ∧
-        (∀ x < μ₀, ProbabilityTheory.cdf ν x < 1 / 2) ∧
-        (∀ x > μ₀, 1 / 2 < ProbabilityTheory.cdf ν x)) := by rfl
-
-@[simp]
-lemma isStrictMedian_iff (ν : Measure ℝ) (μ₀ : ℝ) :
-    IsStrictMedian ν μ₀ ↔
-      ProbabilityTheory.cdf ν μ₀ = 1 / 2 ∧
-        (∀ x < μ₀, ProbabilityTheory.cdf ν x < 1 / 2) ∧
-        (∀ x > μ₀, 1 / 2 < ProbabilityTheory.cdf ν x) := by rfl
-
-/-- By monotonicity of `cdf ν`, `IsStrictMedian ν μ₀` is equivalent to `cdf ν μ₀ = 1 / 2`
-together with uniqueness of the `1 / 2`-level crossing (`∀ x, cdf ν x = 1 / 2 → x = μ₀`). -/
-theorem isStrictMedian_iff_cdf_eq_half_and_unique {ν : Measure ℝ} {μ₀ : ℝ} :
-    IsStrictMedian ν μ₀ ↔
-      ProbabilityTheory.cdf ν μ₀ = 1 / 2 ∧
-        ∀ x : ℝ, ProbabilityTheory.cdf ν x = 1 / 2 → x = μ₀ := by
-  rw [isStrictMedian_iff]
-  refine ⟨fun ⟨h0, hlt, hgt⟩ ↦ ⟨h0, fun x hx ↦ ?_⟩, fun ⟨h0, huniq⟩ ↦ ⟨h0, fun x hx ↦ ?_,
-    fun x hx ↦ ?_⟩⟩
-  · rcases lt_trichotomy x μ₀ with h | rfl | h
-    · exact absurd hx (hlt x h).ne
-    · rfl
-    · exact absurd hx (hgt x h).ne'
-  · exact lt_of_le_of_ne (h0 ▸ ProbabilityTheory.monotone_cdf ν hx.le)
-      fun heq ↦ hx.ne (huniq x heq)
-  · exact lt_of_le_of_ne (h0 ▸ ProbabilityTheory.monotone_cdf ν hx.le)
-      fun heq ↦ hx.ne' (huniq x heq.symm)
-
-/-- When `cdf ν` is continuous for a probability measure `ν`, `IsStrictMedian ν μ₀` is equivalent
-to `μ₀` being the unique statistical median (`1 / 2 ≤ ν(Iic x)` and `1 / 2 ≤ ν(Ici x)`). -/
-theorem isStrictMedian_iff_unique_median_of_continuous_cdf {ν : Measure ℝ}
-    [IsProbabilityMeasure ν] (hcont : Continuous (ProbabilityTheory.cdf ν)) {μ₀ : ℝ} :
-    IsStrictMedian ν μ₀ ↔
-      (1 / 2 ≤ ν.real (Iic μ₀) ∧ 1 / 2 ≤ ν.real (Ici μ₀)) ∧
-        ∀ x : ℝ, 1 / 2 ≤ ν.real (Iic x) ∧ 1 / 2 ≤ ν.real (Ici x) → x = μ₀ := by
-  have hmed_iff : ∀ x : ℝ,
-      (1 / 2 ≤ ν.real (Iic x) ∧ 1 / 2 ≤ ν.real (Ici x)) ↔ ProbabilityTheory.cdf ν x = 1 / 2 := by
-    intro x
-    have hx_zero : ν {x} = 0 :=
-      (MeasureTheory.Measure.continuousAt_cdf_iff ν x).mp hcont.continuousAt
-    have hunion : Ici x = {x} ∪ Ioi x := by ext y; simp [le_iff_eq_or_lt]
-    have hIci : ν.real (Ici x) = 1 - ProbabilityTheory.cdf ν x := by
-      rw [hunion, measureReal_union (disjoint_singleton_left.mpr (lt_irrefl x)) measurableSet_Ioi,
-        Measure.real_def, hx_zero, ENNReal.toReal_zero, zero_add,
-        MeasureTheory.Measure.measureReal_Ioi_eq_one_sub_cdf ν x]
-    rw [← ProbabilityTheory.cdf_eq_real ν x, hIci]
-    exact ⟨fun h ↦ by linarith, fun h ↦ ⟨by linarith, by linarith⟩⟩
-  rw [isStrictMedian_iff_cdf_eq_half_and_unique]
-  simp_rw [hmed_iff]
-
-private lemma indicator_step_le_abs_sub_left {μ μ₀ : ℝ} (h_lt : μ < μ₀) (x : ℝ) :
-    let m' := (μ + μ₀) / 2
-    (μ₀ - μ) * ((Ioi μ₀).indicator (1 : ℝ → ℝ) x - (Iic m').indicator (1 : ℝ → ℝ) x) ≤
-      |x - μ| - |x - μ₀| := by
-  intro m'
-  have hm'_lt : m' < μ₀ := by dsimp [m']; linarith
-  have hμ_lt_m' : μ < m' := by dsimp [m']; linarith
-  by_cases hx1 : x ≤ m'
-  · rw [indicator_of_notMem (show x ∉ Ioi μ₀ from not_lt.mpr (hx1.trans hm'_lt.le)),
-      indicator_of_mem (mem_Iic.mpr hx1), Pi.one_apply]
-    linarith [abs_sub_abs_le_abs_sub (x - μ₀) (x - μ),
-      show |(x - μ₀) - (x - μ)| = μ₀ - μ from by
-        rw [show (x - μ₀) - (x - μ) = -(μ₀ - μ) by ring, abs_neg, abs_of_pos (sub_pos.mpr h_lt)]]
-  · push Not at hx1
-    by_cases hx2 : x ≤ μ₀
-    · rw [indicator_of_notMem (show x ∉ Ioi μ₀ from not_lt.mpr hx2),
-        indicator_of_notMem (show x ∉ Iic m' from not_le.mpr hx1), sub_self, mul_zero]
-      have h1 : |x - μ| = x - μ := abs_of_pos (sub_pos.mpr (hμ_lt_m'.trans hx1))
-      have h2 : |x - μ₀| = -(x - μ₀) := abs_of_nonpos (sub_nonpos.mpr hx2)
-      dsimp [m'] at hx1; linarith
-    · push Not at hx2
-      rw [indicator_of_mem (mem_Ioi.mpr hx2),
-        indicator_of_notMem (show x ∉ Iic m' from not_le.mpr (hm'_lt.trans hx2)), Pi.one_apply]
-      have h1 : |x - μ| = x - μ := abs_of_pos (sub_pos.mpr (h_lt.trans hx2))
-      have h2 : |x - μ₀| = x - μ₀ := abs_of_pos (sub_pos.mpr hx2)
-      linarith
-
-private lemma indicator_step_le_abs_sub_right {μ₀ μ : ℝ} (h_gt : μ₀ < μ) (x : ℝ) :
-    let m' := (μ₀ + μ) / 2
-    (μ - μ₀) * ((Iic μ₀).indicator (1 : ℝ → ℝ) x - (Ioi m').indicator (1 : ℝ → ℝ) x) ≤
-      |x - μ| - |x - μ₀| := by
-  intro m'
-  have hμ₀_lt_m' : μ₀ < m' := by dsimp [m']; linarith
-  have hm'_lt_μ : m' < μ := by dsimp [m']; linarith
-  by_cases hx1 : x ≤ μ₀
-  · rw [indicator_of_mem (mem_Iic.mpr hx1),
-      indicator_of_notMem (show x ∉ Ioi m' from not_lt.mpr (hx1.trans hμ₀_lt_m'.le)),
-      Pi.one_apply]
-    have h1 : |x - μ| = -(x - μ) := abs_of_neg (sub_neg.mpr (hx1.trans_lt h_gt))
-    have h2 : |x - μ₀| = -(x - μ₀) := abs_of_nonpos (sub_nonpos.mpr hx1)
-    linarith
-  · push Not at hx1
-    by_cases hx2 : x ≤ m'
-    · rw [indicator_of_notMem (show x ∉ Iic μ₀ from not_le.mpr hx1),
-        indicator_of_notMem (show x ∉ Ioi m' from not_lt.mpr hx2), sub_self, mul_zero]
-      have h1 : |x - μ| = -(x - μ) := abs_of_neg (sub_neg.mpr (hx2.trans_lt hm'_lt_μ))
-      have h2 : |x - μ₀| = x - μ₀ := abs_of_pos (sub_pos.mpr hx1)
-      dsimp [m'] at hx2; linarith
-    · push Not at hx2
-      rw [indicator_of_notMem (show x ∉ Iic μ₀ from not_le.mpr (hμ₀_lt_m'.trans hx2)),
-        indicator_of_mem (mem_Ioi.mpr hx2), Pi.one_apply]
-      linarith [abs_sub_abs_le_abs_sub (x - μ₀) (x - μ),
-        show |(x - μ₀) - (x - μ)| = μ - μ₀ from by
-          rw [show (x - μ₀) - (x - μ) = μ - μ₀ by ring, abs_of_pos (sub_pos.mpr h_gt)]]
-
-/-- Measure-level strict `L¹` location minimization: if `ν` is an integrable probability measure
-on `ℝ` with strict median `μ₀`, then `∫ x, |x - μ₀| ∂ν < ∫ x, |x - μ| ∂ν` for every `μ ≠ μ₀`. -/
-theorem lt_integral_abs_sub_of_isStrictMedian_measure {ν : Measure ℝ} [IsProbabilityMeasure ν]
-    (h_int : Integrable id ν) {μ₀ : ℝ} (hmed : IsStrictMedian ν μ₀) {μ : ℝ} (hμ : μ ≠ μ₀) :
-    ∫ x, |x - μ₀| ∂ν < ∫ x, |x - μ| ∂ν := by
-  obtain ⟨hcdf₀, hlt_med, hgt_med⟩ := (isStrictMedian_iff ν μ₀).mp hmed
-  have hint_sub : ∀ c : ℝ, Integrable (fun x : ℝ ↦ |x - c|) ν :=
-    fun c ↦ (h_int.sub (integrable_const c)).norm
-  rw [← sub_pos, ← integral_sub (hint_sub μ) (hint_sub μ₀)]
-  have hc1 : Integrable (1 : ℝ → ℝ) ν := integrable_const (1 : ℝ)
-  rcases lt_or_gt_of_ne hμ with h_lt | h_gt
-  · set m' : ℝ := (μ + μ₀) / 2
-    have hi1 := (hc1.integrableOn (s := Ioi μ₀)).integrable_indicator measurableSet_Ioi
-    have hi2 := (hc1.integrableOn (s := Iic m')).integrable_indicator measurableSet_Iic
-    have hval : ∫ x, (μ₀ - μ) * ((Ioi μ₀).indicator (1 : ℝ → ℝ) x -
-        (Iic m').indicator (1 : ℝ → ℝ) x) ∂ν =
-        (μ₀ - μ) * (1 / 2 - ProbabilityTheory.cdf ν m') := by
-      rw [integral_const_mul, integral_sub hi1 hi2, integral_indicator_one measurableSet_Ioi,
-        integral_indicator_one measurableSet_Iic,
-        MeasureTheory.Measure.measureReal_Ioi_eq_one_sub_cdf ν μ₀,
-        ← ProbabilityTheory.cdf_eq_real ν m', hcdf₀]
-      ring
-    have hpos : 0 < (μ₀ - μ) * (1 / 2 - ProbabilityTheory.cdf ν m') :=
-      mul_pos (sub_pos.mpr h_lt) (sub_pos.mpr (hlt_med m' (by dsimp [m']; linarith)))
-    exact (hval ▸ hpos).trans_le (integral_mono ((hi1.sub hi2).const_mul (μ₀ - μ))
-      ((hint_sub μ).sub (hint_sub μ₀)) (indicator_step_le_abs_sub_left h_lt))
-  · set m' : ℝ := (μ₀ + μ) / 2
-    have hi1 := (hc1.integrableOn (s := Iic μ₀)).integrable_indicator measurableSet_Iic
-    have hi2 := (hc1.integrableOn (s := Ioi m')).integrable_indicator measurableSet_Ioi
-    have hval : ∫ x, (μ - μ₀) * ((Iic μ₀).indicator (1 : ℝ → ℝ) x -
-        (Ioi m').indicator (1 : ℝ → ℝ) x) ∂ν =
-        (μ - μ₀) * (ProbabilityTheory.cdf ν m' - 1 / 2) := by
-      rw [integral_const_mul, integral_sub hi1 hi2, integral_indicator_one measurableSet_Iic,
-        integral_indicator_one measurableSet_Ioi, ← ProbabilityTheory.cdf_eq_real ν μ₀,
-        MeasureTheory.Measure.measureReal_Ioi_eq_one_sub_cdf ν m', hcdf₀]
-      ring
-    have hpos : 0 < (μ - μ₀) * (ProbabilityTheory.cdf ν m' - 1 / 2) :=
-      mul_pos (sub_pos.mpr h_gt) (sub_pos.mpr (hgt_med m' (by dsimp [m']; linarith)))
-    exact (hval ▸ hpos).trans_le (integral_mono ((hi1.sub hi2).const_mul (μ - μ₀))
-      ((hint_sub μ).sub (hint_sub μ₀)) (indicator_step_le_abs_sub_right h_gt))
-
-/-- Random-variable strict `L¹` location minimization: if `X₀ : Ω → ℝ` is `P`-integrable and
-`P.map X₀` has strict median `μ₀`, then `∫ ω, |X₀ ω - μ₀| ∂P < ∫ ω, |X₀ ω - μ| ∂P` for
-`μ ≠ μ₀`. -/
-theorem lt_integral_abs_sub_of_isStrictMedian {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {X₀ : Ω → ℝ} (hX₀ : Integrable X₀ P)
-    {μ₀ : ℝ} (hmed : IsStrictMedian (P.map X₀) μ₀) {μ : ℝ} (hμ : μ ≠ μ₀) :
-    ∫ ω, |X₀ ω - μ₀| ∂P < ∫ ω, |X₀ ω - μ| ∂P := by
-  have _ : IsProbabilityMeasure (P.map X₀) :=
-    (Measure.isProbabilityMeasure_map_iff hX₀.aemeasurable).mpr inferInstance
-  have hid_int : Integrable id (P.map X₀) :=
-    (integrable_map_measure aestronglyMeasurable_id hX₀.aemeasurable).mpr hX₀
-  have hmap : ∀ c : ℝ, ∫ ω, |X₀ ω - c| ∂P = ∫ x, |x - c| ∂(P.map X₀) := fun c ↦
-    (integral_map hX₀.aemeasurable
-      (continuous_id.sub continuous_const).abs.aestronglyMeasurable).symm
-  rw [hmap μ₀, hmap μ]
-  exact lt_integral_abs_sub_of_isStrictMedian_measure hid_int hmed hμ
-
-/-- Under `IsStrictMedian (P.map X₀) μ₀`, `∫ ω, |X₀ ω - μ₀| ∂P ≤ ∫ ω, |X₀ ω - μ| ∂P` for all `μ`.
--/
-theorem le_integral_abs_sub_of_isStrictMedian {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {X₀ : Ω → ℝ} (hX₀ : Integrable X₀ P)
-    {μ₀ : ℝ} (hmed : IsStrictMedian (P.map X₀) μ₀) (μ : ℝ) :
-    ∫ ω, |X₀ ω - μ₀| ∂P ≤ ∫ ω, |X₀ ω - μ| ∂P :=
-  (eq_or_ne μ μ₀).elim (fun h ↦ h ▸ le_rfl)
-    fun hne ↦ (lt_integral_abs_sub_of_isStrictMedian hX₀ hmed hne).le
-
-/-! ### 3. Verification of `AssumesA2`–`AssumesA7` and large-sample limits -/
+/-! ### 2. Verification of `AssumesA2`–`AssumesA7` and large-sample limits -/
 
 private lemma abs_log_laplaceLik_le {m s : ℝ} (hs : 1 < s) (x : ℝ)
     {θ : EuclideanSpace ℝ (Fin 2)} (hθ : θ ∈ laplaceParamSet m s) :
@@ -1026,9 +842,9 @@ theorem popLogLik_laplaceLik_trueParam [IsProbabilityMeasure P] {X₀ : Ω → �
   rw [popLogLik_laplaceLik_of_mem_laplaceParamSet hX₀ hs hθ₀, laplaceTrueParam_zero,
     laplaceTrueParam_one, inv_mul_cancel₀ hγ₀_pos.ne']
 
-/-- Assumption **A3** holds for `laplaceLik` at `θ₀ = (μ₀, E|X₀ - μ₀|)` under `IsStrictMedian`. -/
+/-- Assumption **A3** holds for `laplaceLik` at `θ₀ = (μ₀, E|X₀ - μ₀|)` under `IsUniqueMedian`. -/
 theorem assumesA3_laplaceLik [IsProbabilityMeasure P] {X₀ : Ω → ℝ} (hX₀ : Integrable X₀ P)
-    {m s μ₀ : ℝ} (hs : 1 < s) (hmed : IsStrictMedian (P.map X₀) μ₀)
+    {m s μ₀ : ℝ} (hs : 1 < s) (hmed : IsUniqueMedian (P.map X₀) μ₀)
     (hμ₀ : μ₀ ∈ Icc (-m) m) (hγ₀ : (∫ ω, |X₀ ω - μ₀| ∂P) ∈ Icc s⁻¹ s) :
     AssumesA3 P (laplaceParamSet m s) laplaceLik X₀
       (laplaceTrueParam μ₀ (∫ ω, |X₀ ω - μ₀| ∂P)) := by
@@ -1047,7 +863,7 @@ theorem assumesA3_laplaceLik [IsProbabilityMeasure P] {X₀ : Ω → ℝ} (hX₀
   have hlog_le : Real.log (γ₀ / θ 1) ≤ γ₀ / θ 1 - 1 :=
     Real.log_le_sub_one_of_pos (div_pos hγ₀_pos hγ_pos)
   have hE_le : γ₀ ≤ ∫ ω, |X₀ ω - θ 0| ∂P :=
-    le_integral_abs_sub_of_isStrictMedian hX₀ hmed (θ 0)
+    le_integral_abs_sub_of_isUniqueMedian hX₀ hmed (θ 0)
   by_cases hμ_eq : θ 0 = μ₀
   · have hγ_ne : θ 1 ≠ γ₀ := fun h1 ↦ hne (ext_euc2 hμ_eq h1)
     have hlog_lt : Real.log (γ₀ / θ 1) < γ₀ / θ 1 - 1 :=
@@ -1057,7 +873,7 @@ theorem assumesA3_laplaceLik [IsProbabilityMeasure P] {X₀ : Ω → ℝ} (hX₀
       mul_le_mul_of_nonneg_left hE_le (inv_nonneg.mpr hγ_pos.le)
     linarith [show γ₀ / θ 1 = (θ 1)⁻¹ * γ₀ by ring]
   · have hmul_lt : (θ 1)⁻¹ * γ₀ < (θ 1)⁻¹ * ∫ ω, |X₀ ω - θ 0| ∂P :=
-      mul_lt_mul_of_pos_left (lt_integral_abs_sub_of_isStrictMedian hX₀ hmed hμ_eq)
+      mul_lt_mul_of_pos_left (lt_integral_abs_sub_of_isUniqueMedian hX₀ hmed hμ_eq)
         (inv_pos.mpr hγ_pos)
     linarith [show γ₀ / θ 1 = (θ 1)⁻¹ * γ₀ by ring]
 
@@ -1066,7 +882,7 @@ theorem assumesA4_laplaceLik [IsProbabilityMeasure P] {m s : ℝ} (hm : 0 < m) (
     {X : ℕ → Ω → ℝ} (hX₀ : Integrable (X 0) P)
     (hindep : Pairwise (fun i j ↦ X i ⟂ᵢ[P] X j))
     (hident : ∀ i, IdentDistrib (X i) (X 0) P P)
-    {μ₀ : ℝ} (hmed : IsStrictMedian (P.map (X 0)) μ₀)
+    {μ₀ : ℝ} (hmed : IsUniqueMedian (P.map (X 0)) μ₀)
     (hμ₀ : μ₀ ∈ Icc (-m) m) (hγ₀ : (∫ ω, |X 0 ω - μ₀| ∂P) ∈ Icc s⁻¹ s) :
     AssumesA4 P (laplaceParamSet m s) laplaceLik X
       (laplaceTrueParam μ₀ (∫ ω, |X 0 ω - μ₀| ∂P)) := by
@@ -1093,7 +909,7 @@ theorem assumesA6_laplacePrior [IsProbabilityMeasure P] {m s : ℝ} (hm : 0 < m)
     {X : ℕ → Ω → ℝ} (hX₀ : Integrable (X 0) P)
     (hindep : Pairwise (fun i j ↦ X i ⟂ᵢ[P] X j))
     (hident : ∀ i, IdentDistrib (X i) (X 0) P P)
-    {μ₀ : ℝ} (hmed : IsStrictMedian (P.map (X 0)) μ₀)
+    {μ₀ : ℝ} (hmed : IsUniqueMedian (P.map (X 0)) μ₀)
     (hμ₀ : μ₀ ∈ Icc (-m) m) (hγ₀ : (∫ ω, |X 0 ω - μ₀| ∂P) ∈ Icc s⁻¹ s)
     (hπ₀ : ∀ ρ > 0, π₀ (ball
       ⟨laplaceTrueParam μ₀ (∫ ω, |X 0 ω - μ₀| ∂P),
@@ -1171,7 +987,7 @@ theorem tendsto_integral_avgLogLik_laplace [IsProbabilityMeasure P] {m s : ℝ}
     {X : ℕ → Ω → ℝ} (hX₀ : Integrable (X 0) P)
     (hindep : Pairwise (fun i j ↦ X i ⟂ᵢ[P] X j))
     (hident : ∀ i, IdentDistrib (X i) (X 0) P P)
-    {μ₀ : ℝ} (hmed : IsStrictMedian (P.map (X 0)) μ₀)
+    {μ₀ : ℝ} (hmed : IsUniqueMedian (P.map (X 0)) μ₀)
     (hμ₀ : μ₀ ∈ Icc (-m) m) (hγ₀ : (∫ ω, |X 0 ω - μ₀| ∂P) ∈ Icc s⁻¹ s)
     (hπ₀ : ∀ ρ > 0, π₀ (ball
       ⟨laplaceTrueParam μ₀ (∫ ω, |X 0 ω - μ₀| ∂P),
@@ -1193,7 +1009,7 @@ theorem tendsto_posteriorMean_laplace [IsProbabilityMeasure P] {m s : ℝ}
     {X : ℕ → Ω → ℝ} (hX₀ : Integrable (X 0) P)
     (hindep : Pairwise (fun i j ↦ X i ⟂ᵢ[P] X j))
     (hident : ∀ i, IdentDistrib (X i) (X 0) P P)
-    {μ₀ : ℝ} (hmed : IsStrictMedian (P.map (X 0)) μ₀)
+    {μ₀ : ℝ} (hmed : IsUniqueMedian (P.map (X 0)) μ₀)
     (hμ₀ : μ₀ ∈ Icc (-m) m) (hγ₀ : (∫ ω, |X 0 ω - μ₀| ∂P) ∈ Icc s⁻¹ s)
     (hπ₀ : ∀ ρ > 0, π₀ (ball
       ⟨laplaceTrueParam μ₀ (∫ ω, |X 0 ω - μ₀| ∂P),
@@ -1218,7 +1034,7 @@ theorem tendsto_avgLogLik_posteriorMean_laplace [IsProbabilityMeasure P] {m s : 
     {X : ℕ → Ω → ℝ} (hX₀ : Integrable (X 0) P)
     (hindep : Pairwise (fun i j ↦ X i ⟂ᵢ[P] X j))
     (hident : ∀ i, IdentDistrib (X i) (X 0) P P)
-    {μ₀ : ℝ} (hmed : IsStrictMedian (P.map (X 0)) μ₀)
+    {μ₀ : ℝ} (hmed : IsUniqueMedian (P.map (X 0)) μ₀)
     (hμ₀ : μ₀ ∈ Icc (-m) m) (hγ₀ : (∫ ω, |X 0 ω - μ₀| ∂P) ∈ Icc s⁻¹ s)
     (hπ₀ : ∀ ρ > 0, π₀ (ball
       ⟨laplaceTrueParam μ₀ (∫ ω, |X 0 ω - μ₀| ∂P),
@@ -1250,7 +1066,7 @@ theorem tendsto_bpicStat_laplace [IsProbabilityMeasure P] {m s : ℝ}
     {X : ℕ → Ω → ℝ} (hX₀ : Integrable (X 0) P)
     (hindep : Pairwise (fun i j ↦ X i ⟂ᵢ[P] X j))
     (hident : ∀ i, IdentDistrib (X i) (X 0) P P)
-    {μ₀ : ℝ} (hmed : IsStrictMedian (P.map (X 0)) μ₀)
+    {μ₀ : ℝ} (hmed : IsUniqueMedian (P.map (X 0)) μ₀)
     (hμ₀ : μ₀ ∈ Icc (-m) m) (hγ₀ : (∫ ω, |X 0 ω - μ₀| ∂P) ∈ Icc s⁻¹ s)
     (hπ₀ : ∀ ρ > 0, π₀ (ball
       ⟨laplaceTrueParam μ₀ (∫ ω, |X 0 ω - μ₀| ∂P),
@@ -1274,7 +1090,7 @@ theorem tendsto_wbicStat_laplace [IsProbabilityMeasure P] {m s : ℝ}
     {X : ℕ → Ω → ℝ} (hX₀ : Integrable (X 0) P)
     (hindep : Pairwise (fun i j ↦ X i ⟂ᵢ[P] X j))
     (hident : ∀ i, IdentDistrib (X i) (X 0) P P)
-    {μ₀ : ℝ} (hmed : IsStrictMedian (P.map (X 0)) μ₀)
+    {μ₀ : ℝ} (hmed : IsUniqueMedian (P.map (X 0)) μ₀)
     (hμ₀ : μ₀ ∈ Icc (-m) m) (hγ₀ : (∫ ω, |X 0 ω - μ₀| ∂P) ∈ Icc s⁻¹ s)
     (hπ₀ : ∀ ρ > 0, π₀ (ball
       ⟨laplaceTrueParam μ₀ (∫ ω, |X 0 ω - μ₀| ∂P),
@@ -1298,7 +1114,7 @@ theorem tendsto_dicStat_laplace [IsProbabilityMeasure P] {m s : ℝ}
     {X : ℕ → Ω → ℝ} (hX₀ : Integrable (X 0) P)
     (hindep : Pairwise (fun i j ↦ X i ⟂ᵢ[P] X j))
     (hident : ∀ i, IdentDistrib (X i) (X 0) P P)
-    {μ₀ : ℝ} (hmed : IsStrictMedian (P.map (X 0)) μ₀)
+    {μ₀ : ℝ} (hmed : IsUniqueMedian (P.map (X 0)) μ₀)
     (hμ₀ : μ₀ ∈ Icc (-m) m) (hγ₀ : (∫ ω, |X 0 ω - μ₀| ∂P) ∈ Icc s⁻¹ s)
     (hπ₀ : ∀ ρ > 0, π₀ (ball
       ⟨laplaceTrueParam μ₀ (∫ ω, |X 0 ω - μ₀| ∂P),
@@ -1326,7 +1142,7 @@ theorem laplace_criteria_limits_of_densityPrior [IsProbabilityMeasure P] {m s : 
     {X : ℕ → Ω → ℝ} (hX₀ : Integrable (X 0) P)
     (hindep : Pairwise (fun i j ↦ X i ⟂ᵢ[P] X j))
     (hident : ∀ i, IdentDistrib (X i) (X 0) P P)
-    {μ₀ : ℝ} (hmed : IsStrictMedian (P.map (X 0)) μ₀)
+    {μ₀ : ℝ} (hmed : IsUniqueMedian (P.map (X 0)) μ₀)
     (hμ₀ : μ₀ ∈ Icc (-m) m) (hγ₀ : (∫ ω, |X 0 ω - μ₀| ∂P) ∈ Icc s⁻¹ s)
     {β : ℕ → ℝ} (hβ : Tendsto (fun n : ℕ ↦ (n : ℝ) * β n) atTop atTop) :
     let π₀ := laplaceDensityPrior m s π
@@ -1346,7 +1162,7 @@ theorem laplace_criteria_limits_of_densityPrior [IsProbabilityMeasure P] {m s : 
 
 end LaplaceAssumptionsAndLimits
 
-/-! ### 4. Concrete non-vacuity specialization on `Measure.infinitePi` of `laplaceMeasure` -/
+/-! ### 3. Concrete non-vacuity specialization on `Measure.infinitePi` of `laplaceMeasure` -/
 
 /-- Every canonical Laplace distribution `TauCeti.Probability.laplaceMeasure μ_true γ_true`
 (`0 < γ_true`) satisfies `IsStrictMedian` at `μ_true`. -/
@@ -1366,6 +1182,14 @@ theorem isStrictMedian_laplaceMeasure (μ_true : ℝ) {γ_true : ℝ} (hγ : 0 <
     have hexp_lt : Real.exp (-(x - μ_true) / γ_true) < 1 :=
       Real.exp_lt_one_iff.mpr (div_neg_of_neg_of_pos (neg_neg_of_pos (sub_pos.mpr hx)) hγ)
     linarith
+
+/-- Every canonical Laplace distribution `TauCeti.Probability.laplaceMeasure μ_true γ_true`
+(`0 < γ_true`) has unique statistical median `μ_true`. -/
+theorem isUniqueMedian_laplaceMeasure (μ_true : ℝ) {γ_true : ℝ} (hγ : 0 < γ_true) :
+    IsUniqueMedian (TauCeti.Probability.laplaceMeasure μ_true γ_true) μ_true := by
+  have _ : IsProbabilityMeasure (TauCeti.Probability.laplaceMeasure μ_true γ_true) :=
+    TauCeti.Probability.isProbabilityMeasure_laplaceMeasure hγ μ_true
+  exact (isStrictMedian_laplaceMeasure μ_true hγ).isUniqueMedian
 
 /-- First absolute centered moment of `TauCeti.Probability.laplaceMeasure μ_true γ_true`
 (`0 < γ_true`): `∫ x, |x - μ_true| ∂(laplaceMeasure μ_true γ_true) = γ_true`. -/
@@ -1416,9 +1240,9 @@ theorem laplace_infinitePi_criteria_limits {m s μ_true γ_true : ℝ}
   have hX₀_int : Integrable (X 0) P :=
     (heval 0).integrable_comp_of_integrable
       (TauCeti.Probability.integrable_id_laplaceMeasure μ_true)
-  have hmed : IsStrictMedian (P.map (X 0)) μ_true := by
+  have hmed : IsUniqueMedian (P.map (X 0)) μ_true := by
     rw [(heval 0).map_eq]
-    exact isStrictMedian_laplaceMeasure μ_true hγ_pos
+    exact isUniqueMedian_laplaceMeasure μ_true hγ_pos
   have hγ_eq : ∫ ω, |X 0 ω - μ_true| ∂P = γ_true := by
     calc ∫ ω, |X 0 ω - μ_true| ∂P
         = ∫ x, |x - μ_true| ∂(P.map (X 0)) :=

@@ -67,13 +67,13 @@ Feasibility Assessment of Infinitely Many Iso-Impulse Three-Dimensional Trajecto
 
 ## Source correspondence
 
-From `arXiv:2501.01583v1`: `Methods.tex` Sec. I.B Fig. `\ref{fig:alpha_param}` (Fig. 2),
-Eqs. (4)–(6), line 79 ($\Delta v \le \Delta v_{\max}$), Sec. III.A Eqs. (10)–(11) & lines 226–227,
+From `arXiv:2501.01583v1`: `Methods.tex` Sec. II.B Fig. 2,
+Eqs. (4)–(6), line 79 ($\Delta v \le \Delta v_{\max}$), Sec. IV.A Eqs. (10)–(11) & lines 226–227,
 and `Introduction.tex` lines 41 & 46.
 
 ## Formalization notes
 
-In `arXiv:2501.01583v1`, `Methods.tex` Sec. I.B (lines 60–65) and Sec. III.B (line 255) treat
+In `arXiv:2501.01583v1`, `Methods.tex` Sec. II.B (lines 60–65) and Sec. IV.B (line 255) treat
 endpoint periods as bounding intermediate phasing periods. For 3D inclination changes with
 $\langle \bm{v}_{\mathrm{in}}, \Delta \bm{v}\rangle < 0 <
 \langle \bm{v}_{\mathrm{out}}, \Delta \bm{v}\rangle$, $T(\alpha)$ attains an interior minimum
@@ -91,7 +91,7 @@ def IsValidAlphaChain {n_p : ℕ} (α : Fin n_p → ℝ) : Prop :=
   StrictMono α ∧ ∀ k : Fin n_p, α k ∈ Set.Ioo (0 : ℝ) 1
 lemma isValidAlphaChain_def {n_p : ℕ} (α : Fin n_p → ℝ) :
     IsValidAlphaChain α = (StrictMono α ∧ ∀ k : Fin n_p, α k ∈ Set.Ioo (0 : ℝ) 1) := by rfl
-@[simp, grind =] lemma isValidAlphaChain_iff {n_p : ℕ} {α : Fin n_p → ℝ} :
+@[grind =] lemma isValidAlphaChain_iff {n_p : ℕ} {α : Fin n_p → ℝ} :
     IsValidAlphaChain α ↔ StrictMono α ∧ ∀ k : Fin n_p, α k ∈ Set.Ioo (0 : ℝ) 1 := by rfl
 
 /-- The empty impulse-ratio chain on `Fin 0` is vacuously valid. -/
@@ -265,7 +265,7 @@ def IsProgradeAnchor {n_i : ℕ} (chain : BaseAnchorChain n_i) (i : Fin n_i) : P
 lemma isProgradeAnchor_def {n_i : ℕ} (chain : BaseAnchorChain n_i) (i : Fin n_i) :
     IsProgradeAnchor chain i =
       (chain.anchorDeltaV i ≠ 0 ∧ 0 ≤ ⟪chain.velIn i, chain.anchorDeltaV i⟫_ℝ) := by rfl
-@[simp, grind =] lemma isProgradeAnchor_iff {n_i : ℕ} {chain : BaseAnchorChain n_i} {i : Fin n_i} :
+@[grind =] lemma isProgradeAnchor_iff {n_i : ℕ} {chain : BaseAnchorChain n_i} {i : Fin n_i} :
     IsProgradeAnchor chain i ↔
       chain.anchorDeltaV i ≠ 0 ∧ 0 ≤ ⟪chain.velIn i, chain.anchorDeltaV i⟫_ℝ := by rfl
 
@@ -276,7 +276,7 @@ def IsRetrogradeAnchor {n_i : ℕ} (chain : BaseAnchorChain n_i) (i : Fin n_i) :
 lemma isRetrogradeAnchor_def {n_i : ℕ} (chain : BaseAnchorChain n_i) (i : Fin n_i) :
     IsRetrogradeAnchor chain i =
       (chain.anchorDeltaV i ≠ 0 ∧ ⟪chain.velOut i, chain.anchorDeltaV i⟫_ℝ ≤ 0) := by rfl
-@[simp, grind =] lemma isRetrogradeAnchor_iff {n_i : ℕ} {chain : BaseAnchorChain n_i}
+@[grind =] lemma isRetrogradeAnchor_iff {n_i : ℕ} {chain : BaseAnchorChain n_i}
     {i : Fin n_i} : IsRetrogradeAnchor chain i ↔
       chain.anchorDeltaV i ≠ 0 ∧ ⟪chain.velOut i, chain.anchorDeltaV i⟫_ℝ ≤ 0 := by rfl
 

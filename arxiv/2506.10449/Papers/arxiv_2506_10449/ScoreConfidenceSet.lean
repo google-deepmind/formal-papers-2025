@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ezequiel Smucler, Ludovico Lanni, David
    Masip, "A note on the properties of the confidence set for the local average treatment effect
-   obtained by inverting the score test", arXiv:2506.10449, https://arxiv.org/abs/2506.10449.
+   obtained by inverting the score test", arXiv:2506.10449v1, https://arxiv.org/abs/2506.10449v1.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -53,22 +53,22 @@ average treatment effect obtained by inverting the score test"* (`arXiv:2506.104
   * Lines 120–124 (`C_n` and `S_n(\theta)`): `scoreStat`, `scoreConfSet`.
   * Lines 133–142 (`a\theta^2 + b\theta + c ≤ 0`, `\Delta`, `r_1`, `r_2`): `quadA`, `quadB`,
     `quadC`, `quadDisc`, `quadRoot1`, `quadRoot2`, `mem_scoreConfSet_iff_quad_le`.
-  * Proposition 1 (`\label{prop:five_forms}`, lines 143–154): `scoreConfSet_seven_forms`,
+  * Proposition 1 (lines 143–154): `scoreConfSet_seven_forms`,
     the seven case theorems `scoreConfSet_eq_*`, and `prop1_case6_counterexample`.
   * Lines 155–158 (`D_n(\theta)` and infinite-diameter criterion): `firstStageStat`,
     `not_isBounded_scoreConfSet_iff_quadA_le_zero`, `quadA_le_zero_iff_firstStageStat_le`.
 
 ## Formalization notes
 
-In Proposition 1, item 6 (`\label{prop:five_forms}`, `scoreconfidence.tex`, line 151), the printed
-statement writes that `\Delta = 0` and `a \neq 0` implies `C_n = \{-b / (2a)\}`. That conclusion
-holds when `a > 0` (`scoreConfSet_eq_singleton_of_disc_eq_zero_a_pos`), whereas when `\Delta = 0`
-and `a < 0` the quadratic is everywhere nonpositive and `C_n = \mathbb{R}`
+In Proposition 1, item 6 (`scoreconfidence.tex`, line 151), the printed statement writes that
+`\Delta = 0` and `a \neq 0` implies `C_n = \{-b / (2a)\}`. That conclusion holds when
+`a > 0` (`scoreConfSet_eq_singleton_of_disc_eq_zero_a_pos`), whereas when `\Delta = 0` and `a < 0`
+the quadratic is everywhere nonpositive and `C_n = \mathbb{R}`
 (`scoreConfSet_eq_univ_of_disc_eq_zero_a_neg`), witnessed explicitly by
 `prop1_case6_counterexample`. See `Papers/arxiv_2506_10449/README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped BigOperators ENNReal
@@ -85,7 +85,7 @@ noncomputable def empiricalMean {α : Type*} (n : ℕ) (O : Fin n → α) (f : �
 
 /-- Definitional equality for `empiricalMean`. -/
 theorem empiricalMean_def {α : Type*} (n : ℕ) (O : Fin n → α) (f : α → ℝ) :
-    empiricalMean n O f = (n : ℝ)⁻¹ * ∑ i : Fin n, f (O i) := rfl
+    empiricalMean n O f = (n : ℝ)⁻¹ * ∑ i : Fin n, f (O i) := by rfl
 
 variable {𝒳 : Type*}
 
@@ -102,7 +102,7 @@ noncomputable def scoreStat (n : ℕ) (O : Fin n → Obs 𝒳) (m r g : Bool →
 theorem scoreStat_def (n : ℕ) (O : Fin n → Obs 𝒳) (m r g : Bool → 𝒳 → ℝ) (θ : ℝ) :
     scoreStat n O m r g θ =
       Real.sqrt n * empiricalMean n O (fun o ↦ psiB m g o - θ * psiA m r o) /
-        Real.sqrt (empiricalMean n O (fun o ↦ (psiB m g o - θ * psiA m r o) ^ 2)) := rfl
+        Real.sqrt (empiricalMean n O (fun o ↦ (psiB m g o - θ * psiA m r o) ^ 2)) := by rfl
 
 /-- Score confidence set $C_n = \{\theta \in \mathbb{R} : |S_n(\theta)| \le z\}$ (line 120). -/
 noncomputable def scoreConfSet (n : ℕ) (O : Fin n → Obs 𝒳) (m r g : Bool → 𝒳 → ℝ)
@@ -111,13 +111,13 @@ noncomputable def scoreConfSet (n : ℕ) (O : Fin n → Obs 𝒳) (m r g : Bool 
 
 /-- Definitional equality for `scoreConfSet`. -/
 theorem scoreConfSet_def (n : ℕ) (O : Fin n → Obs 𝒳) (m r g : Bool → 𝒳 → ℝ) (z : ℝ) :
-    scoreConfSet n O m r g z = {θ : ℝ | |scoreStat n O m r g θ| ≤ z} := rfl
+    scoreConfSet n O m r g z = {θ : ℝ | |scoreStat n O m r g θ| ≤ z} := by rfl
 
 /-- Membership characterization for `scoreConfSet`. -/
 @[simp, grind =]
 theorem mem_scoreConfSet_iff {n : ℕ} {O : Fin n → Obs 𝒳} {m r g : Bool → 𝒳 → ℝ}
     {z θ : ℝ} :
-    θ ∈ scoreConfSet n O m r g z ↔ |scoreStat n O m r g θ| ≤ z := Iff.rfl
+    θ ∈ scoreConfSet n O m r g z ↔ |scoreStat n O m r g θ| ≤ z := by exact Iff.rfl
 
 /-- Leading quadratic coefficient
 $a = n[\mathbb{P}_n \psi_{a,\widehat{\eta}}]^2 - z^2 \mathbb{P}_n[\psi_{a,\widehat{\eta}}]^2$
@@ -130,7 +130,7 @@ noncomputable def quadA (n : ℕ) (O : Fin n → Obs 𝒳) (m r : Bool → 𝒳 
 theorem quadA_def (n : ℕ) (O : Fin n → Obs 𝒳) (m r : Bool → 𝒳 → ℝ) (z : ℝ) :
     quadA n O m r z =
       (n : ℝ) * (empiricalMean n O (psiA m r)) ^ 2 -
-        z ^ 2 * empiricalMean n O (fun o ↦ (psiA m r o) ^ 2) := rfl
+        z ^ 2 * empiricalMean n O (fun o ↦ (psiA m r o) ^ 2) := by rfl
 
 /-- Linear quadratic coefficient
 $b = -2n\mathbb{P}_n\psi_{a,\widehat{\eta}}\mathbb{P}_n\psi_{b,\widehat{\eta}} +
@@ -144,7 +144,7 @@ noncomputable def quadB (n : ℕ) (O : Fin n → Obs 𝒳) (m r g : Bool → �
 theorem quadB_def (n : ℕ) (O : Fin n → Obs 𝒳) (m r g : Bool → 𝒳 → ℝ) (z : ℝ) :
     quadB n O m r g z =
       -2 * (n : ℝ) * empiricalMean n O (psiA m r) * empiricalMean n O (psiB m g) +
-        2 * z ^ 2 * empiricalMean n O (fun o ↦ psiA m r o * psiB m g o) := rfl
+        2 * z ^ 2 * empiricalMean n O (fun o ↦ psiA m r o * psiB m g o) := by rfl
 
 /-- Constant quadratic coefficient
 $c = n[\mathbb{P}_n \psi_{b,\widehat{\eta}}]^2 - z^2 \mathbb{P}_n[\psi_{b,\widehat{\eta}}]^2$
@@ -157,27 +157,27 @@ noncomputable def quadC (n : ℕ) (O : Fin n → Obs 𝒳) (m g : Bool → 𝒳 
 theorem quadC_def (n : ℕ) (O : Fin n → Obs 𝒳) (m g : Bool → 𝒳 → ℝ) (z : ℝ) :
     quadC n O m g z =
       (n : ℝ) * (empiricalMean n O (psiB m g)) ^ 2 -
-        z ^ 2 * empiricalMean n O (fun o ↦ (psiB m g o) ^ 2) := rfl
+        z ^ 2 * empiricalMean n O (fun o ↦ (psiB m g o) ^ 2) := by rfl
 
 /-- Quadratic discriminant $\Delta = b^2 - 4ac$ (line 142). -/
 def quadDisc (a b c : ℝ) : ℝ := b ^ 2 - 4 * a * c
 
 /-- Definitional equality for `quadDisc`. -/
-theorem quadDisc_def (a b c : ℝ) : quadDisc a b c = b ^ 2 - 4 * a * c := rfl
+theorem quadDisc_def (a b c : ℝ) : quadDisc a b c = b ^ 2 - 4 * a * c := by rfl
 
 /-- First quadratic root $r_1 = (-b - \sqrt{\Delta}) / (2a)$ (line 142). -/
 noncomputable def quadRoot1 (a b c : ℝ) : ℝ := (-b - Real.sqrt (quadDisc a b c)) / (2 * a)
 
 /-- Definitional equality for `quadRoot1`. -/
 theorem quadRoot1_def (a b c : ℝ) :
-    quadRoot1 a b c = (-b - Real.sqrt (quadDisc a b c)) / (2 * a) := rfl
+    quadRoot1 a b c = (-b - Real.sqrt (quadDisc a b c)) / (2 * a) := by rfl
 
 /-- Second quadratic root $r_2 = (-b + \sqrt{\Delta}) / (2a)$ (line 142). -/
 noncomputable def quadRoot2 (a b c : ℝ) : ℝ := (-b + Real.sqrt (quadDisc a b c)) / (2 * a)
 
 /-- Definitional equality for `quadRoot2`. -/
 theorem quadRoot2_def (a b c : ℝ) :
-    quadRoot2 a b c = (-b + Real.sqrt (quadDisc a b c)) / (2 * a) := rfl
+    quadRoot2 a b c = (-b + Real.sqrt (quadDisc a b c)) / (2 * a) := by rfl
 
 /-- First-stage test statistic
 $D_n(\theta) = \frac{n[\mathbb{P}_n \psi_{a,\widehat{\eta}} - \theta]^2}
@@ -192,7 +192,7 @@ noncomputable def firstStageStat (n : ℕ) (O : Fin n → Obs 𝒳) (m r : Bool 
 theorem firstStageStat_def (n : ℕ) (O : Fin n → Obs 𝒳) (m r : Bool → 𝒳 → ℝ) (θ : ℝ) :
     firstStageStat n O m r θ =
       (n : ℝ) * (empiricalMean n O (psiA m r) - θ) ^ 2 /
-        empiricalMean n O (fun o ↦ (psiA m r o - θ) ^ 2) := rfl
+        empiricalMean n O (fun o ↦ (psiA m r o - θ) ^ 2) := by rfl
 
 end ScoreConfidenceDefs
 
@@ -600,6 +600,7 @@ private lemma isTrueNuisance_fourPointUnit (P : Measure (Obs Unit)) [IsProbabili
     IsTrueNuisance P (fun _ _ ↦ 1 / 2) (fun _ _ ↦ 1 / 2) (fun _ _ ↦ 0) := by
   classical
   have hint (f : Obs Unit → ℝ) : Integrable f P := hP ▸ integrable_fourPointUnit _ _ _ _ f
+  rw [isTrueNuisance_iff]
   refine ⟨fun _ ↦ measurable_const, fun _ ↦ measurable_const, fun _ ↦ measurable_const,
     fun _ ↦ by norm_num, ?_, ?_, ?_⟩
   · refine (ae_eq_condExp_of_forall_setIntegral_eq covarSigma_le (hint _)

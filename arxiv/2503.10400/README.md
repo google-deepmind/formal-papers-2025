@@ -1,16 +1,18 @@
 # No-go theorem for environment-assisted invariance in non-unitary dynamics
 
-Formalization in Lean 4 (`v4.36.0`) of Akira Sone, Akram Touil, Kenji Maeda, Paola Cappellaro, and Sebastian Deffner, *"No-go theorem for environment-assisted invariance in non-unitary dynamics"* (`arXiv:2503.10400v1`, DOI: `10.1088/1367-2630/ade46f`, New J. Phys. 27 064509 (2025)), inside `namespace Papers.arxiv_2503_10400` using standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) only and no external axioms.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 (`v4.36.0`) of Akira Sone, Akram Touil, Kenji Maeda, Paola Cappellaro, and Sebastian Deffner, *"No-go theorem for environment-assisted invariance in non-unitary dynamics"* (`arXiv:2503.10400v3`, DOI: `10.1088/1367-2630/ade46f`, New J. Phys. 27 064509 (2025)), inside `namespace Papers.arxiv_2503_10400` using standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) only and no external axioms.
 
 ## Formalization Notes
 
-The notes below record statement discrepancies encountered while formalizing `arXiv:2503.10400v1` (*"No-go theorem for environment-assisted invariance in non-unitary dynamics"*, `outputFinal.tex`), together with the corresponding formally verified counterexamples and repairs in `Papers.arxiv_2503_10400` (under standard Lean axioms `propext`, `Classical.choice`, and `Quot.sound` only).
+The notes below record statement discrepancies encountered while formalizing `arXiv:2503.10400v3` (*"No-go theorem for environment-assisted invariance in non-unitary dynamics"*, `outputFinal.tex`), together with the corresponding formally verified counterexamples and repairs in `Papers.arxiv_2503_10400` (under standard Lean axioms `propext`, `Classical.choice`, and `Quot.sound` only).
 
 ---
 
 ### 1. Strict-Subspace Relaxation in Theorem 1 (`outputFinal.tex:409, 905`)
 
-- **Source location**: `outputFinal.tex:407–425` and `outputFinal.tex:904–911` (`arXiv:2503.10400v1`).
+- **Source location**: `outputFinal.tex:407–425` and `outputFinal.tex:904–911` (`arXiv:2503.10400v3`).
 - **Note**: Theorem 1 (`outputFinal.tex:420`) and the direct-sum DFS equation (`outputFinal.tex:409, 905`) state that whenever $d \le \min\{\dim(\mathcal{S}), \dim(\mathcal{E})\}$, every bipartite envariance operation $\Phi_{\mathcal{S}}$ on $\mathcal{S}$ admits Kraus operators in block direct-sum DFS form $\Gamma_\mu = (\sqrt{p_\mu}\, U_{\mathcal{S}_d}) \oplus \gamma_\mu$ with $p_\mu \in (0, 1]$ and $\sum_\mu \gamma_\mu^\dagger \gamma_\mu = I_{\overline{\mathcal{S}}_d}$. When $d < \min\{\dim(\mathcal{S}), \dim(\mathcal{E})\}$, pure-state envariance forces each Kraus operator to vanish in the lower-left block $Q \Gamma_\mu P = 0$ and act as $\sqrt{p_\mu}\, U_{\mathcal{S}_d}$ on $\mathcal{S}_d$, while still permitting nonzero off-diagonal relaxation blocks $P \Gamma_\mu Q$ mapping $\overline{\mathcal{S}}_d$ into $\mathcal{S}_d$ (provided $\sum_\mu (Q \Gamma_\mu^\dagger P \Gamma_\mu Q + Q \Gamma_\mu^\dagger Q \Gamma_\mu Q) = Q$).
 - **Formal counterexample**:
   - `Papers.arxiv_2503_10400.counterexample_literal_theorem1_witness` and `Papers.arxiv_2503_10400.counterexample_literal_theorem1` (`Papers/arxiv-2503.10400/BipartiteNoGo.lean`).
@@ -26,7 +28,7 @@ The notes below record statement discrepancies encountered while formalizing `ar
 
 ### 2. Strict-Subspace Relaxation in Corollary 1 (`outputFinal.tex:475–479`)
 
-- **Source location**: `outputFinal.tex:435–443` and `outputFinal.tex:475–479` (`arXiv:2503.10400v1`).
+- **Source location**: `outputFinal.tex:435–443` and `outputFinal.tex:475–479` (`arXiv:2503.10400v3`).
 - **Note**: Corollary 1 extends Theorem 1 directly to $n \ge 3$ environments coupled to $\mathcal{S}$ ($n + 1 \ge 4$ total subsystems, `4 ≤ Fintype.card ι`) and inherits the same strict-subspace direct-sum gap when $d < \min\{\dim(\mathcal{S}), \dim(\mathcal{E}^{(1)}), \dots, \dim(\mathcal{E}^{(n)})\}$.
 - **Formal counterexample**:
   - `Papers.arxiv_2503_10400.counterexample_literal_corollary_witness` and `Papers.arxiv_2503_10400.counterexample_literal_corollary` (`Papers/arxiv-2503.10400/MultipartiteNoGo.lean`).
@@ -37,7 +39,7 @@ The notes below record statement discrepancies encountered while formalizing `ar
 
 ### 3. Intermediate Appendix C Kraus Rank and Orthogonality Equations (`outputFinal.tex:880–901`)
 
-- **Source location**: `outputFinal.tex:880–901` (`arXiv:2503.10400v1`).
+- **Source location**: `outputFinal.tex:880–901` (`arXiv:2503.10400v3`).
 - **Note**: From the Kraus expansion of the purity identity on $\mathcal{S}_d$, Appendix C concludes $\mathrm{Tr}[\rho_{\mathcal{S}} \Gamma_\mu^\dagger \Gamma_\nu] = \delta_{\mu\nu}$ (`outputFinal.tex:881`), $\mathrm{Tr}[\rho_{\mathcal{S}} \Gamma_\mu^\dagger \Gamma_\mu] = 1$ (`outputFinal.tex:889`), and minimal ambient Kraus rank $M = 1$ (`outputFinal.tex:899`), whereas `outputFinal.tex:902` clarifies that $1$ is the Kraus rank of the *effective channel restricted to $\mathcal{S}_d$*. For the ambient channel $\Phi_{\mathcal{S}}$ acting on $\mathcal{S}$, the paper's own Section 5 DFS channel at $p = 1/2$ has minimal Kraus rank $M = 2$ and $\mathrm{Tr}[\rho_{\mathcal{S}} \Gamma_0^\dagger \Gamma_0] = \mathrm{Tr}[\rho_{\mathcal{S}} \Gamma_0^\dagger \Gamma_1] = 1/2$.
 - **Formal counterexample**: `Papers.arxiv_2503_10400.counterexample_app_c_kroneckerDelta_and_krausRank` (`Papers/arxiv-2503.10400/BipartiteNoGo.lean`) provides a formal counterexample to the literal equations at `outputFinal.tex:881, 889, 899` using Section 5's `dfsChannel (1/2)`.
 - **Amended proof**: `BipartiteNoGo.lean` derives `isBlockUpperTriangularKraus_of_isEnvariancePair` and `theorem1_repaired_subspace_unitary` directly from pure-state Kraus extremality (`pureState_eq_sum_pureState_iff`) on the $d$-dimensional support $\mathcal{S}_d$, yielding Kraus operators satisfying $V^\dagger \Gamma_\mu V = c_\mu U_{\mathcal{S}_d}$ with $\sum_\mu |c_\mu|^2 = 1$ instead of $\delta_{\mu\nu}$.
@@ -46,7 +48,7 @@ The notes below record statement discrepancies encountered while formalizing `ar
 
 ### 4. Extraneous Outer Summation in Section 4.1 (`outputFinal.tex:532`)
 
-- **Source location**: `outputFinal.tex:532` (`arXiv:2503.10400v1`).
+- **Source location**: `outputFinal.tex:532` (`arXiv:2503.10400v3`).
 - **Note**: The equation at `outputFinal.tex:532` writes
   $$(U_{\mathcal{E}}(t))_{m,n} = \sum_{m,n} e^{-i\theta_m(t)} \langle s_n(0) | U_{\mathcal{S}}^\dagger(t) | s_m(t) \rangle,$$
   including a redundant outer sum $\sum_{m,n}$ on the right-hand side of the $(m, n)$ matrix-entry formula. With $\sum_{m,n}$ retained, every entry equals the same constant scalar, giving a rank-$\le 1$ non-unitary matrix whenever $d \ge 2$.
@@ -57,7 +59,7 @@ The notes below record statement discrepancies encountered while formalizing `ar
 
 ### 5. Missing Partial Trace in Appendix A Post-Measurement State (`outputFinal.tex:773`)
 
-- **Source location**: `outputFinal.tex:773` (`arXiv:2503.10400v1`).
+- **Source location**: `outputFinal.tex:773` (`arXiv:2503.10400v3`).
 - **Note**: The equation at `outputFinal.tex:773` defines the conditional state on $\mathcal{E}$ after measuring $A_a$ on $\mathcal{S}$ as $\rho_{\mathcal{E}|A_a} \equiv (A_a \otimes I_{\mathcal{E}})\rho(A_a^\dagger \otimes I_{\mathcal{E}}) / p_a$, omitting the partial trace $\mathrm{Tr}_{\mathcal{S}}$ over $\mathcal{S}$ required for $\rho_{\mathcal{E}|A_a}$ to act on $\mathcal{E}$ in the conditional entropy $\sum_a p_a S(\rho_{\mathcal{E}|A_a})$ at `outputFinal.tex:765`.
 - **Formal counterexample**:
   - `Papers.arxiv_2503_10400.eq773LiteralPostState` and `Papers.arxiv_2503_10400.counterexample_eq773_missing_partialTrace` (`Papers/arxiv-2503.10400/CorrelationInvariance.lean`).
@@ -69,14 +71,14 @@ The notes below record statement discrepancies encountered while formalizing `ar
 - **Title**: *No-go theorem for environment-assisted invariance in non-unitary dynamics*
 - **Author(s)**: Akira Sone, Akram Touil, Kenji Maeda, Paola Cappellaro, Sebastian Deffner
 - **Copyright**: Copyright © 2025 Akira Sone, Akram Touil, Kenji Maeda, Paola Cappellaro, Sebastian Deffner (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.10400 (`arXiv:2503.10400v1`); DOI: https://doi.org/10.1088/1367-2630/ade46f; New J. Phys. 27 064509 (2025)
+- **Source**: https://arxiv.org/abs/2503.10400 (`arXiv:2503.10400v3`); DOI: https://doi.org/10.1088/1367-2630/ade46f; New J. Phys. 27 064509 (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Summary
 
-Every compiled definition, intermediate lemma, theorem, corollary, application, and worked example of `outputFinal.tex` (`arXiv:2503.10400v1`) is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), built on shared quantum channel, C\*-matrix, singular value, and quantum entropy carriers from `Mathlib`, `TauCeti`, and `PaperLib`.
+Every compiled definition, intermediate lemma, theorem, corollary, application, and worked example of `outputFinal.tex` (`arXiv:2503.10400v3`) is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), built on shared quantum channel, C\*-matrix, singular value, and quantum entropy carriers from `Mathlib`, `TauCeti`, and `PaperLib`.
 
 Several source statements require local mathematical repairs documented in `## Formalization Notes`:
 - The direct-sum decoherence-free subspace (DFS) Kraus characterization in Theorem 1 (`outputFinal.tex:409, 420`) and Corollary 1 (`outputFinal.tex:475–479`) admits relaxation from the orthogonal complement into the Schmidt support when $d < \min(\dim \mathcal{S}, \dim \mathcal{E})$. The sharp characterizations (`theorem1_repaired_subspace_unitary`, `isEnvariancePair_pure_iff_subspace_unitary`, `isLiteralDFSOperation_iff_channel_invariant_comp`, `corollary_repaired_subspace_unitary`) prove subspace unitarity and block upper-triangular Kraus structure in general, literal direct-sum DFS structure when the orthogonal complement is channel-invariant, and global unitarity at full Schmidt rank $d = \dim \mathcal{S} = \dim \mathcal{E}$, accompanied by formal counterexamples (`Fin 3` local spaces for Theorem 1; `Fin 4` parties, i.e. $1$ system + $n = 3$ environments, for Corollary 1) refuting the literal direct-sum claims.

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yusuf Fayziev, Shakhnoza Jumaeva, "On the
-   Cauchy problem for the Langevin-type fractional equation", arXiv:2505.08252v2,
-   https://arxiv.org/abs/2505.08252v2, DOI: https://doi.org/10.29229/uzmj.2025-2-10. Original
+   Cauchy problem for the Langevin-type fractional equation", arXiv:2505.08252v1,
+   https://arxiv.org/abs/2505.08252v1, DOI: https://doi.org/10.29229/uzmj.2025-2-10. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,14 +14,17 @@ module
 public import Papers.arxiv_2505_08252.HilbertLangevinRegularized
 
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+import Papers.arxiv_2505_08252.HilbertOperatorCalculus
+import Papers.arxiv_2505_08252.MittagLefflerEstimates
+import Papers.arxiv_2505_08252.SpectralSeriesEstimates
 import TauCeti.MeasureTheory.Function.MetricDerivative.Basic
 
 /-!
 # Literal Bochner Caputo Well-Posedness and Sturm–Liouville Non-Vacuity for the Hilbert-Space
 # Fractional Langevin Cauchy Problem
 
-Formalizes Definition 1.1 (`\label{defsol}`), Problem (1.1) (`\label{eq2.1}`), and Theorem 1.2
-(`\label{theorem1}`) in the literal Bochner Caputo derivative setting on a complex Hilbert space
+Formalizes Definition 1.1, Problem (1.1), and Theorem 1.2 in the literal Bochner Caputo
+derivative setting on a complex Hilbert space
 $H$ equipped with an unbounded positive self-adjoint operator $A : D(A) \to H$ having a complete
 orthonormal eigenbasis $\{v_k\}_{k \in \mathbb{N}}$ with positive eigenvalues $\lambda_k > 0$:
 $$D_t^\beta(D_t^\alpha u(t)) + D_t^\beta(A u(t)) = f(t), \quad 0 < t \le T, \qquad
@@ -29,32 +32,32 @@ $$D_t^\beta(D_t^\alpha u(t)) + D_t^\beta(A u(t)) = f(t), \quad 0 < t \le T, \qqu
 
 ## Main declarations
 
-* `Papers.«arxiv-2505.08252».IsStrictHilbertLangevinSol`: literal Definition 1.1
-  (`\label{defsol}`) and Problem (1.1) (`\label{eq2.1}`) solution predicate in terms of
+* `Papers.arxiv_2505_08252.IsStrictHilbertLangevinSol`: literal Definition 1.1 and
+  Problem (1.1) solution predicate in terms of
   `AbsolutelyContinuousOnInterval` and Bochner `MeasureTheory.caputoDeriv`.
-* `Papers.«arxiv-2505.08252».IsStrictHilbertLangevinSol.tendsto_right_zero`,
-  `Papers.«arxiv-2505.08252».IsStrictHilbertLangevinSol.tendsto_caputoDeriv_right_zero`:
+* `Papers.arxiv_2505_08252.IsStrictHilbertLangevinSol.tendsto_right_zero`,
+  `Papers.arxiv_2505_08252.IsStrictHilbertLangevinSol.tendsto_caputoDeriv_right_zero`:
   right-hand limit initial conditions $u(+0) = \varphi$ and $D_t^\alpha u(+0) = \psi$.
-* `Papers.«arxiv-2505.08252».IsStrictHilbertLangevinSol.toRegularized`: every literal Bochner
+* `Papers.arxiv_2505_08252.IsStrictHilbertLangevinSol.toRegularized`: every literal Bochner
   Caputo solution is a regularized Caputo solution `IsRegularizedHilbertLangevinSol`.
-* `Papers.«arxiv-2505.08252».eq_hilbertLangevinSol_of_isStrictHilbertLangevinSol`: unconditional
-  uniqueness in Theorem 1.2 (`\label{theorem1}`) for literal Bochner Caputo solutions.
-* `Papers.«arxiv-2505.08252».hilbertLangevinSol_isStrictHilbertLangevinSol_zero`: literal Bochner
-  Caputo existence in Theorem 1.2 (`\label{theorem1}`) for homogeneous forcing $f = 0$ and
+* `Papers.arxiv_2505_08252.eq_hilbertLangevinSol_of_isStrictHilbertLangevinSol`: unconditional
+  uniqueness in Theorem 1.2 for literal Bochner Caputo solutions.
+* `Papers.arxiv_2505_08252.hilbertLangevinSol_isStrictHilbertLangevinSol_zero`: literal Bochner
+  Caputo existence in Theorem 1.2 for homogeneous forcing $f = 0$ and
   $\varphi, \psi \in D(A)$.
-* `Papers.«arxiv-2505.08252».sturmLiouvilleOp`,
-  `Papers.«arxiv-2505.08252».sturmLiouville_wellPosed_witness`: concrete infinite-dimensional
+* `Papers.arxiv_2505_08252.sturmLiouvilleOp`,
+  `Papers.arxiv_2505_08252.sturmLiouville_wellPosed_witness`: concrete infinite-dimensional
   unbounded positive self-adjoint Sturm–Liouville operator on $\ell^2(\mathbb{N}; \mathbb{C})$ with
   eigenvalues $\lambda_k = (k + 1)^2$, witnessing joint non-vacuity of all hypotheses of
   Theorem 1.2.
 
 ## Source correspondence
 
-* `main.tex`: Section 1 (`\label{eq2.1}`, `\label{defsol}`,
-  `\label{theorem1}`, `\label{sol1}`) and Section 3 (uniqueness and existence of solutions).
+* `main.tex`: Section 1 (Eq. (1.1), Definition 1.1,
+  Theorem 1.2, Eq. (1.2)) and Section 3 (uniqueness and existence of solutions).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_08252
 
@@ -63,16 +66,16 @@ noncomputable section
 open Filter _root_.MeasureTheory Set Topology
 open scoped ENNReal InnerProductSpace Interval _root_.LinearPMap NNReal _root_.Real lp
 
-/-! ### Literal Definition 1.1 (`\label{defsol}`) and Problem (1.1) (`\label{eq2.1}`) -/
+/-! ### Literal Definition 1.1 and Problem (1.1) -/
 
 section StrictDefinition
 
-/-- **Literal Bochner Caputo solution predicate** (`\label{defsol}`, `\label{eq2.1}`):
+/-- **Literal Bochner Caputo solution predicate** (Definition 1.1, Eq. (1.1)):
 $u \in AC([0, T]; H)$ with $u(+0) = \varphi$, $u(t) \in D(A)$ on $[0, T]$, $A u \in AC([0, T]; H)$,
 $g(t) := \text{if } t = 0 \text{ then } \psi \text{ else } D_t^\alpha u(t)$ in $AC([0, T]; H)$,
 $D_t^\beta(A u), D_t^\beta(D_t^\alpha u) \in C((0, T]; H)$, and
 $D_t^\beta(D_t^\alpha u(t)) + D_t^\beta(A u(t)) = f(t)$ for $0 < t \le T$. -/
-def IsStrictHilbertLangevinSol {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+@[expose] def IsStrictHilbertLangevinSol {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (A : H →ₗ.[ℂ] H) (α β T : ℝ) (φ ψ : H) (f u : ℝ → H) : Prop :=
   let g : ℝ → H := fun t ↦ if t = 0 then ψ else caputoDeriv α 0 u t
   AbsolutelyContinuousOnInterval u 0 T ∧ u 0 = φ ∧
@@ -87,7 +90,7 @@ def IsStrictHilbertLangevinSol {H : Type*} [NormedAddCommGroup H] [InnerProductS
         ContinuousOn (caputoDeriv β 0 g) (Ioc 0 T) ∧
         ∀ t ∈ Ioc 0 T, caputoDeriv β 0 g t + caputoDeriv β 0 Au t = f t
 
-/-- Right-hand initial limit $u(+0) = \varphi$ (`\label{eq2.1}`) for any
+/-- Right-hand initial limit $u(+0) = \varphi$ (Eq. (1.1)) for any
 `IsStrictHilbertLangevinSol` when $T > 0$. -/
 theorem IsStrictHilbertLangevinSol.tendsto_right_zero {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] {A : H →ₗ.[ℂ] H} {α β T : ℝ} (hT : 0 < T)
@@ -100,7 +103,7 @@ theorem IsStrictHilbertLangevinSol.tendsto_right_zero {H : Type*} [NormedAddComm
     (nhdsWithin_le_iff.mpr (mem_nhdsWithin.mpr
       ⟨Iio T, isOpen_Iio, hT, fun _ hx ↦ ⟨hx.2.le, hx.1.le⟩⟩))
 
-/-- Right-hand initial limit $D_t^\alpha u(+0) = \psi$ (`\label{eq2.1}`) for any
+/-- Right-hand initial limit $D_t^\alpha u(+0) = \psi$ (Eq. (1.1)) for any
 `IsStrictHilbertLangevinSol` when $T > 0$. -/
 theorem IsStrictHilbertLangevinSol.tendsto_caputoDeriv_right_zero {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] {A : H →ₗ.[ℂ] H}
@@ -374,14 +377,16 @@ theorem IsStrictHilbertLangevinSol.toRegularized {ι H : Type*} [Countable ι]
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] (v : HilbertBasis ι ℂ H)
     {A : H →ₗ.[ℂ] H} {α β T : ℝ}
     (hα : α ∈ Ioo 0 1) (hβ : β ∈ Ioo 0 1) (hT : 0 < T) {φ ψ : H} {f u : ℝ → H}
-    (hf_cont : ContinuousOn f (Icc 0 T)) (hu : IsStrictHilbertLangevinSol A α β T φ ψ f u) :
+    (_hf_cont : ContinuousOn f (Icc 0 T)) (hu : IsStrictHilbertLangevinSol A α β T φ ψ f u) :
     IsRegularizedHilbertLangevinSol A α β T φ ψ f u := by
   let g : ℝ → H := fun t ↦ if t = 0 then ψ else caputoDeriv α 0 u t
-  obtain ⟨hu_ac, hu0, _, hg_ac, _, hu_dom, hAu_ac, hAu_RL, _, _, heq⟩ := hu
+  obtain ⟨hu_ac, hu0, _, hg_ac, _, hu_dom, hAu_ac, hAu_RL, hAu_cap_cont, hg_cap_cont, heq⟩ := hu
   let Au : ℝ → H := fun t ↦ if ht : t ∈ Icc 0 T then A ⟨u t, hu_dom t ht⟩ else 0
   change AbsolutelyContinuousOnInterval g 0 T at hg_ac
   change AbsolutelyContinuousOnInterval Au 0 T at hAu_ac
   change ∀ s ∈ Ioc 0 T, RiemannLiouvilleIntegrable (1 - β) 0 (deriv Au) s at hAu_RL
+  change ContinuousOn (caputoDeriv β 0 Au) (Ioc 0 T) at hAu_cap_cont
+  change ContinuousOn (caputoDeriv β 0 g) (Ioc 0 T) at hg_cap_cont
   change ∀ t ∈ Ioc 0 T, caputoDeriv β 0 g t + caputoDeriv β 0 Au t = f t at heq
   have hu_ftc := MeasureTheory.hilbert_ae_differentiableAt_of_ac hT.le hu_ac v
   have hg_ftc := MeasureTheory.hilbert_ae_differentiableAt_of_ac hT.le hg_ac v
@@ -405,7 +410,8 @@ theorem IsStrictHilbertLangevinSol.toRegularized {ι H : Type*} [Countable ι]
       exact (ContinuousOn.congr ((hAu_cont.sub continuousOn_const).mono
         (Icc_subset_Icc_right hs.2)) hcongr).riemannLiouvilleIntegrable (sub_pos.mpr hβ.2)
   refine isRegularizedHilbertLangevinSol_iff.2 ⟨hu_cont, hu0, hφ_dom, hu_dom,
-    hAu_cont.mono Ioc_subset_Icc_self, hAu_sub_RL, ⟨g, hg_cont, by simp [g], ?_, ?_⟩⟩
+    hAu_cont.mono Ioc_subset_Icc_self, hAu_sub_RL, g, hg_cont, by simp [g], ?_,
+    caputoDeriv β 0 g, caputoDeriv β 0 Au, hg_cap_cont, hAu_cap_cont, ?_, ?_, heq⟩
   · intro t ht
     have hev : riemannLiouvilleIntegral (1 - α) 0 (fun s ↦ u s - φ) =ᶠ[𝓝 t]
         riemannLiouvilleIntegral 1 0 g := by
@@ -420,49 +426,30 @@ theorem IsStrictHilbertLangevinSol.toRegularized {ι H : Type*} [Countable ι]
       simp [g, hr.1.ne']
     exact (hasDerivAt_riemannLiouvilleIntegral_one_hilbert hg_cont ht).congr_of_eventuallyEq hev
   · intro t ht
-    have hev : (fun s ↦ riemannLiouvilleIntegral (1 - β) 0 (fun r ↦ g r - ψ) s +
-          riemannLiouvilleIntegral (1 - β) 0
-            (fun r ↦ if hr : r ∈ Icc 0 T then A ⟨u r, hu_dom r hr⟩ - A ⟨φ, hφ_dom⟩ else 0) s)
-          =ᶠ[𝓝 t] riemannLiouvilleIntegral 1 0 f := by
+    have hg0 : g 0 = ψ := by simp [g]
+    simpa only [hg0] using
+      Complex.hasDerivAt_riemannLiouvilleIntegral_of_ac_continuousOn hβ hT hg_ftc.2.1
+        hg_ftc.2.2 hg_cap_cont ht
+  · intro t ht
+    have hcongr : riemannLiouvilleIntegral (1 - β) 0
+        (fun r ↦ if hr : r ∈ Icc 0 T then A ⟨u r, hu_dom r hr⟩ - A ⟨φ, hφ_dom⟩ else 0) =ᶠ[𝓝 t]
+        riemannLiouvilleIntegral (1 - β) 0 (fun r ↦ Au r - Au 0) := by
       filter_upwards [Ioo_mem_nhds ht.1 ht.2] with s hs
-      have h1 := riemannLiouvilleIntegral_of_deriv_eq_hilbert (sub_pos.mpr hβ.2) hT.le
-        hg_ftc.2.1 hg_ftc.2.2 (Ioo_subset_Icc_self hs)
-      have h2 := riemannLiouvilleIntegral_of_deriv_eq_hilbert (sub_pos.mpr hβ.2) hT.le
-        hAu_ftc.2.1 hAu_ftc.2.2 (Ioo_subset_Icc_self hs)
-      rw [show g 0 = ψ by (simp [g])] at h1
-      rw [hAu0] at h2
-      have hcongr2 : riemannLiouvilleIntegral (1 - β) 0
-          (fun r ↦ if hr : r ∈ Icc 0 T then A ⟨u r, hu_dom r hr⟩ - A ⟨φ, hφ_dom⟩ else 0) s =
-          riemannLiouvilleIntegral (1 - β) 0 (fun r ↦ Au r - A ⟨φ, hφ_dom⟩) s :=
-        riemannLiouvilleIntegral_congr fun r hr ↦ by
-          have hrT : r ∈ Icc 0 T := ⟨hr.1.le, hr.2.le.trans hs.2.le⟩
-          dsimp only [Au]; rw [dite_eq_left hrT, dite_eq_left hrT]
-      have hg_rl_int : IntervalIntegrable (riemannLiouvilleIntegral (1 - β) 0 (deriv g))
-          volume 0 s :=
-        (intervalIntegrable_iff_integrableOn_Ioo_of_le hs.1.le).2
-          ((integrableOn_riemannLiouvilleIntegral_hilbert (sub_pos.mpr hβ.2) hT.le
-            hg_ftc.2.1).mono_set (Ioo_subset_Ioo_right hs.2.le))
-      have hAu_rl_int : IntervalIntegrable (riemannLiouvilleIntegral (1 - β) 0 (deriv Au))
-          volume 0 s :=
-        (intervalIntegrable_iff_integrableOn_Ioo_of_le hs.1.le).2
-          ((integrableOn_riemannLiouvilleIntegral_hilbert (sub_pos.mpr hβ.2) hT.le
-            hAu_ftc.2.1).mono_set (Ioo_subset_Ioo_right hs.2.le))
-      rw [hcongr2, h1, h2, ← intervalIntegral.integral_add hg_rl_int hAu_rl_int,
-        riemannLiouvilleIntegral_one_eq_intervalIntegral_hilbert hs.1.le]
-      refine intervalIntegral.integral_congr_ae (Eventually.of_forall fun r hr ↦ ?_)
-      rw [uIoc_of_le hs.1.le] at hr
-      rw [← caputoDeriv_def, ← caputoDeriv_def]
-      exact heq r ⟨hr.1, hr.2.trans hs.2.le⟩
-    exact (hasDerivAt_riemannLiouvilleIntegral_one_hilbert hf_cont ht).congr_of_eventuallyEq hev
+      exact riemannLiouvilleIntegral_congr fun r hr ↦ by
+        have hrT : r ∈ Icc 0 T := ⟨hr.1.le, hr.2.le.trans hs.2.le⟩
+        have hAu_r : Au r = A ⟨u r, hu_dom r hrT⟩ := by dsimp only [Au]; rw [dite_eq_left hrT]
+        rw [dite_eq_left hrT, hAu_r, hAu0]
+    exact (Complex.hasDerivAt_riemannLiouvilleIntegral_of_ac_continuousOn hβ hT hAu_ftc.2.1
+      hAu_ftc.2.2 hAu_cap_cont ht).congr_of_eventuallyEq hcongr
 
 end StrictDefinition
 
-/-! ### Uniqueness and Homogeneous Existence for Theorem 1.2 (`\label{theorem1}`) -/
+/-! ### Uniqueness and Homogeneous Existence for Theorem 1.2 -/
 
 section StrictWellPosedness
 
 /-- **Uniqueness for literal Bochner Caputo Hilbert-space Langevin solutions**
-(`\label{theorem1}`): any `IsStrictHilbertLangevinSol` equals `hilbertLangevinSol v lam α β φ ψ f`
+(Theorem 1.2): any `IsStrictHilbertLangevinSol` equals `hilbertLangevinSol v lam α β φ ψ f`
 on `[0, T]`. -/
 theorem eq_hilbertLangevinSol_of_isStrictHilbertLangevinSol {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] {A : H →ₗ.[ℂ] H}
@@ -735,7 +722,7 @@ private lemma scalarHomog_ac_and_deriv {α β lam T : ℝ} (hα : α ∈ Ioo 0 1
   rw [hcap_g_β t ht, hcap_y_β t ht]
   ring
 
-/-- **Literal Bochner Caputo existence in Theorem 1.2 (`\label{theorem1}`)** for homogeneous
+/-- **Literal Bochner Caputo existence in Theorem 1.2** for homogeneous
 forcing $f = 0$ and $\varphi, \psi \in D(A)$: `hilbertLangevinSol v lam α β φ ψ 0` satisfies
 `IsStrictHilbertLangevinSol A α β T φ ψ 0`. -/
 theorem hilbertLangevinSol_isStrictHilbertLangevinSol_zero {H : Type*} [NormedAddCommGroup H]
@@ -1214,20 +1201,20 @@ section SturmLiouvilleWitness
 /-- Eigenvalue sequence $\lambda_k = (k + 1)^2$ of the Dirichlet Sturm–Liouville operator
 $-\frac{\mathrm{d}^2}{\mathrm{d}x^2}$ on $(0, \pi)$ in spectral coordinates
 $\ell^2(\mathbb{N}; \mathbb{C})$. -/
-def sturmLiouvilleEigenvalue (k : ℕ) : ℝ := ((k + 1 : ℕ) : ℝ) ^ 2
+@[expose] def sturmLiouvilleEigenvalue (k : ℕ) : ℝ := ((k + 1 : ℕ) : ℝ) ^ 2
 
 theorem sturmLiouvilleEigenvalue_pos (k : ℕ) : 0 < sturmLiouvilleEigenvalue k := by
   dsimp only [sturmLiouvilleEigenvalue]; positivity
 
 /-- Coordinate multiplication sequence $((k + 1)^2 x_k)_{k \in \mathbb{N}}$ of
 `sturmLiouvilleOp`. -/
-def sturmLiouvilleSeq (x : lp (fun _ : ℕ ↦ ℂ) 2) : ℕ → ℂ :=
+@[expose] def sturmLiouvilleSeq (x : lp (fun _ : ℕ ↦ ℂ) 2) : ℕ → ℂ :=
   fun k : ℕ ↦ (sturmLiouvilleEigenvalue k : ℂ) * x k
 
 /-- Domain submodule $\{x \in \ell^2(\mathbb{N}; \mathbb{C}) :
 \sum_{k=0}^\infty (k+1)^4 |x_k|^2 < \infty\}$ of the unbounded Sturm–Liouville operator on
 $\ell^2(\mathbb{N}; \mathbb{C})$. -/
-def sturmLiouvilleDomain : Submodule ℂ (lp (fun _ : ℕ ↦ ℂ) 2) where
+@[expose] def sturmLiouvilleDomain : Submodule ℂ (lp (fun _ : ℕ ↦ ℂ) 2) where
   carrier := {x : lp (fun _ : ℕ ↦ ℂ) 2 | Memℓp (sturmLiouvilleSeq x) 2}
   zero_mem' := by
     change Memℓp (sturmLiouvilleSeq 0) 2
@@ -1248,7 +1235,7 @@ def sturmLiouvilleDomain : Submodule ℂ (lp (fun _ : ℕ ↦ ℂ) 2) where
 
 /-- Unbounded positive self-adjoint Sturm–Liouville operator
 $(A x)_k = (k + 1)^2 x_k$ on $\ell^2(\mathbb{N}; \mathbb{C})$. -/
-def sturmLiouvilleOp : lp (fun _ : ℕ ↦ ℂ) 2 →ₗ.[ℂ] lp (fun _ : ℕ ↦ ℂ) 2 where
+@[expose] def sturmLiouvilleOp : lp (fun _ : ℕ ↦ ℂ) 2 →ₗ.[ℂ] lp (fun _ : ℕ ↦ ℂ) 2 where
   domain := sturmLiouvilleDomain
   toFun :=
     { toFun := fun x ↦ (⟨sturmLiouvilleSeq x.1, x.2⟩ : lp (fun _ : ℕ ↦ ℂ) 2)
@@ -1269,7 +1256,7 @@ theorem isFormalAdjoint_sturmLiouvilleOp : sturmLiouvilleOp.IsFormalAdjoint stur
 
 /-- Canonical Hilbert basis of $\ell^2(\mathbb{N}; \mathbb{C})$ diagonalizing
 `sturmLiouvilleOp`. -/
-def sturmLiouvilleBasis : HilbertBasis ℕ ℂ (lp (fun _ : ℕ ↦ ℂ) 2) :=
+@[expose] def sturmLiouvilleBasis : HilbertBasis ℕ ℂ (lp (fun _ : ℕ ↦ ℂ) 2) :=
   HilbertBasis.ofRepr (LinearIsometryEquiv.refl ℂ (lp (fun _ : ℕ ↦ ℂ) 2))
 
 private lemma sturmLiouvilleBasis_apply (k : ℕ) :
@@ -1354,7 +1341,7 @@ theorem isNonnegative_sturmLiouvilleOp : sturmLiouvilleOp.IsNonnegative := by
   simp_rw [hre_term]
   exact tsum_nonneg fun k ↦ mul_nonneg (sturmLiouvilleEigenvalue_pos k).le (sq_nonneg _)
 
-/-- **Joint non-vacuity witness for Theorem 1.2 (`\label{theorem1}`)**: on the infinite-dimensional
+/-- **Joint non-vacuity witness for Theorem 1.2**: on the infinite-dimensional
 Hilbert space $\ell^2(\mathbb{N}; \mathbb{C})$ with the unbounded positive self-adjoint
 Sturm–Liouville operator `sturmLiouvilleOp` ($\lambda_k = (k + 1)^2$), for $\alpha = 1/2$,
 $\beta = 1/3$, $T = 1$, $\varphi = v_0 \in D(A)$, $\psi = v_1 \in D(A)$, and $f = 0$, the explicit

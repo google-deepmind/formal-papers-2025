@@ -30,6 +30,7 @@ sources:
     url: "https://arxiv.org/abs/2503.06628"
     source_category: "arxiv"
     arxiv: "2503.06628"
+    arxiv_version: "v3"
     venue: "arXiv math.OC (2025)"
 
 related_formalizations:

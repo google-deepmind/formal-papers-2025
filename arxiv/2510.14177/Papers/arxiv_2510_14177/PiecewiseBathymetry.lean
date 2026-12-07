@@ -82,7 +82,7 @@ joining a finite sloping nearshore region (`0 ≤ x ≤ L`) to a flat-bottom off
 
 ## Formalization notes
 
-* In `arXiv:2510.14177v1`, Section 3.1, Eq. (29) (`\label{eq:boussinesq}`, `main.tex:556`), the
+* In `arXiv:2510.14177v2`, Section 3.1, Eq. (29) (`\label{eq:boussinesq}`, `main.tex:556`), the
   nonlinear term of the dimensionless classical Boussinesq equation is displayed as `6 ∂_x(η²)`
   rather than `6 ∂_x²(η²)`. Both Hirota's classical Boussinesq equation (`hirota73`) and the
   dimensional rescaling (`main.tex:560`) require `6 ∂_x²(η²)`; we prove the two-soliton PDE and

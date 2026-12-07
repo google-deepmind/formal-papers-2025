@@ -20,8 +20,8 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 /-!
 # Shift Matrices (Algorithms 5--6), Scatter, Complexity Bounds, and Test Cases
 
-Formalizes Algorithms 5--6 (`\label{alg:shifts}`,
-`\eqref{equ:implementation:matrix}`), Alg. 5's missing $w_i^{(\psi)}$ on $(C, S)$, multi-step
+Formalizes Algorithms 5--6 (`Manuscript.tex:1091-1146`, Eqs. (19)-(20),
+`Manuscript.tex:691-699`), Alg. 5's missing $w_i^{(\psi)}$ on $(C, S)$, multi-step
 scatter polynomial exactness, Alg. 1--6 octahedral verification, omitted surface-prefactor
 counterexamples, and Sec. 2.5--3 bounds/cases.
 -/
@@ -111,7 +111,7 @@ theorem errata_alg5_missing_wPsi_counterexample {nW NQ : ℕ}
   rcases mul_eq_zero.mp hdiff with h | h <;> [exact hw (sub_eq_zero.mp h).symm; exact hcs h]
 
 /-- Single time-step increment $\mathbf{S}\boldsymbol{\sigma} +
-\mathbf{S}_N\boldsymbol{\sigma}^{(n)}$ (`\eqref{equ:implementation:matrix}`, Algorithm 6). -/
+\mathbf{S}_N\boldsymbol{\sigma}^{(n)}$ (Eqs. (19)-(20), `Manuscript.tex:691-699`, Algorithm 6). -/
 @[expose] def alg6StepIncrement {nW NQ : ℕ} (S SN : Matrix (Fin nW) (Fin NQ) ℝ)
     (σ σN : Fin NQ → ℝ) : Fin nW → ℝ := S.mulVec σ + SN.mulVec σN
 theorem alg6StepIncrement_def {nW NQ : ℕ} (S SN : Matrix (Fin nW) (Fin NQ) ℝ)
@@ -280,7 +280,7 @@ private theorem alg4_scatter_poly_linear {K nW nt nOut NQ : ℕ} {dt c R : ℝ}
   field_simp [hdt]
 
 /-- End-to-end polynomial quadrature exactness for `alg6PressureScatter` (Algorithms 4--6)
-matching `\eqref{equ:kirchhoff:spherical}` at `τ = ((m - K + 1) * dt) - R / c`. -/
+matching Eq. (14) (`Manuscript.tex:479-499`) at `τ = ((m - K + 1) * dt) - R / c`. -/
 theorem alg6PressureScatter_eq_poly_quadrature {nPsi nW NQ nt nOut : ℕ}
     (K : ℕ) {dt c a ρ : ℝ} (hdt : dt ≠ 0) (hc : c ≠ 0) (ψ : Fin nPsi → ℝ)
     (nShift : Fin nPsi → ℕ) (wPsi : Fin nPsi → ℝ) (q0 : Fin nPsi → Fin NQ → ℝ) (nMin : ℕ)
@@ -313,7 +313,8 @@ theorem alg6PressureScatter_eq_poly_quadrature {nPsi nW NQ nt nOut : ℕ}
     (q0 s) Q hQ]; dsimp only [f₀, R]; ring
 
 /-- End-to-end polynomial quadrature exactness for `alg6NormalScatter` (repaired Algorithms 4--6)
-matching all seven terms of `\eqref{equ:kirchhoff:normal:1}` at `τ = ((m - K + 1) * dt) - R / c`. -/
+matching all seven terms of Eq. (15) (`Manuscript.tex:501-563`) at
+`τ = ((m - K + 1) * dt) - R / c`. -/
 theorem alg6NormalScatter_eq_poly_quadrature {nPsi nW NQ nt nOut : ℕ}
     (K : ℕ) {dt c a ρ nx ny nz : ℝ} (hdt : dt ≠ 0) (hc : c ≠ 0) (ψ : Fin nPsi → ℝ)
     (nShift : Fin nPsi → ℕ) (wPsi : Fin nPsi → ℝ) (q0 qC qS : Fin nPsi → Fin NQ → ℝ) (nMin : ℕ)
@@ -592,7 +593,7 @@ theorem alg6PressureScatter_multiNode_exterior_witness :
     norm_num
   exact ⟨hval, by rw [hval]; norm_num⟩
 
-/-- Counterexample showing omitted factors relative to `\eqref{equ:kirchhoff:spherical}` at
+/-- Counterexample showing omitted factors relative to Eq. (14) (`Manuscript.tex:479-499`) at
 `a = 1, ρ = 0, c = 1, dt = 2`: (1) unscaled `alg6PressureScatter` returns `-4π ≠ -1`;
 (2) unweighted `gaussLegendrePsiWeight` returns `-π/2 ≠ -1` even with `1/(4π)`. -/
 theorem errata_alg4_alg5_missing_surface_prefactor_counterexample :
@@ -718,7 +719,7 @@ theorem norm_testCase1SourcePos : ‖testCase1SourcePos‖ = 7 / 10 := by
 theorem norm_testCase1SourcePos_lt_one : ‖testCase1SourcePos‖ < 1 := by
   rw [norm_testCase1SourcePos]; norm_num
 
-/-- Test case 1 Gaussian-modulated cosine pulse `\eqref{equ:results:source}`. -/
+/-- Test case 1 Gaussian-modulated cosine pulse (Eq. (21), `Manuscript.tex:780-783`). -/
 @[expose] def testCase1SourceStrength (α t₀ Ω τ : ℝ) : ℝ :=
   Real.exp (-α * (τ - t₀) ^ 2) * Real.cos (Ω * τ)
 theorem testCase1SourceStrength_def (α t₀ Ω τ : ℝ) :
@@ -758,7 +759,7 @@ theorem testCase2SourcePos_ne_field {y x : E3} (hy : ‖y‖ ≤ 7 / 10)
   ⟨h, dispDist_pos_of_ne h⟩
 
 /-- Relative time-record error $\epsilon = \max_m |p_d(m) - p_c(m)| / \max_m |p_d(m)|$
-(`\eqref{equ:results:error}`). -/
+(Eq. (22), `Manuscript.tex:792-797`). -/
 @[expose] def relativeRecordError {nt : ℕ} (pd pc : Fin (nt + 1) → ℝ) : ℝ :=
   (Finset.univ.sup' Finset.univ_nonempty fun m ↦ |pd m - pc m|) /
     (Finset.univ.sup' Finset.univ_nonempty fun m ↦ |pd m|)

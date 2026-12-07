@@ -27,14 +27,14 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 /-!
 # Example 2: Nonlinear System and 6-Piece PWL Approximation
 
-Formalizes Example 2 of Section 8 of `arXiv:2501.00820` (`ms.tex`, lines 941–1011) in Lean with
-standard axioms: `f(y) = 0.5 y + ln(1 + y^2)` derivative and Lipschitz bounds, compiled-source
+Formalizes Example 2 of Section 8 of `arXiv:2501.00820` (`ms.tex`, lines 1023–1155) under
+standard Lean axioms: `f(y) = 0.5 y + ln(1 + y^2)` derivative and Lipschitz bounds, compiled-source
 erratum witness (`f(y) → -∞` as `y → -∞`), 6-simplex PWL interpolation on `[-3, 3]`, rounded
 6-piece approximation `ex2Lin6`, and total error bound (`≤ 64 / 250`).
 
 ## Source correspondence
 
-- `ms.tex`, Section 8 (`ms.tex` lines 941–1011):
+- `ms.tex`, Section 8 (`ms.tex` lines 1023–1155):
   - `ex2Nonlin`, `abs_deriv_ex2Nonlin_le`, `abs_deriv_deriv_ex2Nonlin_le`,
     `tendsto_ex2Nonlin_atBot`, `not_tendsto_ex2Nonlin_cocompact_atTop`,
     `tendsto_abs_ex2Nonlin_cocompact`, `ex2Simplex`, `ex2SimplexInterp`,
@@ -42,14 +42,14 @@ erratum witness (`f(y) → -∞` as `y → -∞`), 6-simplex PWL interpolation o
 
 ## Formalization Notes
 
-- `ms.tex` line 952 (`arXiv:2501.00820`) states that `f(y) = 0.5 y + ln(1 + y^2)` satisfies
+- `ms.tex` line 1040 (`arXiv:2501.00820v2`) states that `f(y) = 0.5 y + ln(1 + y^2)` satisfies
   `f(y) → ∞` as `|y| → ∞`. While `f(y) → +∞` as `y → +∞` and `|f(y)| → +∞` as `|y| → ∞`, along
   `y → -∞` the linear term `-0.5 |y|` dominates `ln(1 + y^2)` so `f(y) → -∞`
   (`tendsto_ex2Nonlin_atBot`, `not_tendsto_ex2Nonlin_cocompact_atTop`,
   `tendsto_abs_ex2Nonlin_cocompact`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -132,7 +132,7 @@ theorem ex2Nonlin1D_companion_lipschitz :
       rw [EuclideanSpace.norm_eq, Fin.sum_univ_one]; simp [Real.sqrt_sq_eq_abs]
     simpa [ex2Nonlin1D, Real.dist_eq, hn] using h
 
-/-- Compiled-source erratum witness (`ms.tex` line 952): `ex2Nonlin y → -∞` as `y → -∞`, so
+/-- Compiled-source erratum witness (`ms.tex` line 1040): `ex2Nonlin y → -∞` as `y → -∞`, so
 `ex2Nonlin` does NOT tend to `+∞` along `cocompact ℝ`; instead `|ex2Nonlin y| → +∞`. -/
 theorem tendsto_ex2Nonlin_atBot : Tendsto ex2Nonlin atBot atBot := by
   have hbound : ∀ y : ℝ, y ≤ -1 → ex2Nonlin y ≤ y / 4 + (12 + Real.log 2) := fun y hy ↦ by

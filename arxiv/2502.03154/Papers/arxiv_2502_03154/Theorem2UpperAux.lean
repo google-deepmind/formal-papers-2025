@@ -10,9 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2502_03154.Defs
-public import Papers.arxiv_2502_03154.SeriesAux
-public import Papers.arxiv_2502_03154.DoubleLogAux
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+
+import Papers.arxiv_2502_03154.Defs
+import Papers.arxiv_2502_03154.DoubleLogAux
+import Papers.arxiv_2502_03154.SeriesAux
 
 /-!
 # Auxiliary Estimates for the Theorem 2 Upper Bound
@@ -34,11 +36,11 @@ Løkkegaard Laursen (`arXiv:2502.03154v1`), verified under standard Lean axioms.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2502.03154v1`, Section 4):
-  -  (lines 1097–1210): `thm2Z`, `gamma_add_one_le_mul_factorial`,
+  - Lemma 19 (`lem:upper bound 2`, lines 1097–1210): `thm2Z`, `gamma_add_one_le_mul_factorial`,
     `upper_bound_2_sqrt_split`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_03154
 

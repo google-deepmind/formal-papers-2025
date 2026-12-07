@@ -17,7 +17,7 @@ public import Papers.arxiv_2511_04302.DyadicConstruction
 # Main Results for Two-Scale Frostman Measures (`arXiv:2511.04302`)
 
 This module formalizes the main theorems of Nicolás Angelini and Úrsula Molter,
-*Two-Scale Frostman Measures* (`arXiv:2511.04302v1`), inside
+*Two-Scale Frostman Measures* (`arXiv:2511.04302v2`), inside
 `namespace Papers.arxiv_2511_04302`:
 
 1. **Positivity and Scale Extraction Bridges**:
@@ -27,11 +27,11 @@ This module formalizes the main theorems of Nicolás Angelini and Úrsula Molter
    - `exists_branching_threshold_of_lt_dyadicDim`,
      `exists_eps_cover_lower_bound_of_lt_upperIntermediateDim`, and
      `exists_eps_delta_cover_lower_bound_of_lt_lowerIntermediateDim`.
-2. **Proposition 1.1 (`\label{FrostmanI}`, equation `\eqref{FrostmanIneq}`, lines 93–107)**:
+2. **Proposition 1.1 (Section 1, Eq. (2), lines 93–107)**:
    - `proposition_1_1_lower`, `proposition_1_1_upper`, and `proposition_1_1`: single-scale
      intermediate Frostman measures on `[δ^{1/θ}, δ]` for compact subsets of `ℝ^d`.
-3. **Theorem 3.2 (`\label{frostam modificado}`, equation `\eqref{aclarar3}`, lines 208–214) and
-   the Unnumbered Introduction Theorem (`\label{aaclarar3}`, lines 113–126)**:
+3. **Theorem 3.2 (Section 3, Eq. (4), lines 208–214) and
+   the Unnumbered Introduction Theorem (Section 1, Eq. (3), lines 113–126)**:
    - `twoScaleFrostmanMeasure_of_classicalFrostmanMeasure`: the `s = t` reduction to classical
      Frostman measures (line 219).
    - `theorem_3_2_upper`, `theorem_3_2_lower`, `theorem_3_2`, and `intro_main_theorem`: existence
@@ -81,54 +81,41 @@ theorem nonempty_and_dim_pos_of_dyadicDim_pos {d : ℕ}
     omega
   simp [dyadicDim_def, h1, liminf_const] at hpos
 
-/-- If a bounded set `E ⊆ ℝ^d` has positive upper `θ`-intermediate dimension
-`0 < \overline{\dim}_\theta E` (`0 < θ ≤ 1`), then `E` is nonempty and `0 < d`. -/
+/-- If a set `E ⊆ ℝ^d` has positive upper `θ`-intermediate dimension
+`0 < \overline{\dim}_\theta E`, then `E` is nonempty and `0 < d`. -/
 theorem nonempty_and_dim_pos_of_upperIntermediateDim_pos {d : ℕ} {θ : ℝ}
-    (hθ0 : 0 < θ) (hθ1 : θ ≤ 1) {E : Set (EuclideanSpace ℝ (Fin d))}
-    (hE : Bornology.IsBounded E) (hpos : 0 < upperIntermediateDim θ E) :
+    {E : Set (EuclideanSpace ℝ (Fin d))}
+    (hpos : 0 < Metric.upperIntermediateDim θ E) :
     E.Nonempty ∧ 0 < d := by
-  have hd_real : (0 : ℝ) < (d : ℝ) :=
-    hpos.trans_le (upperIntermediateDim_le_of_isBounded hθ0 hθ1 hE)
-  have hd : 0 < d := Nat.cast_pos.mp hd_real
-  refine ⟨?_, hd⟩
-  by_contra hem
-  rw [not_nonempty_iff_eq_empty] at hem
-  subst hem
-  have h0_mem : (0 : ℝ) ∈ upperIntermediateDimSet θ (∅ : Set (EuclideanSpace ℝ (Fin d))) := by
-    rw [mem_upperIntermediateDimSet_iff]
-    refine ⟨le_rfl, fun ε hε ↦ ⟨1, zero_lt_one, fun δ _ _ ↦ ⟨0, Fin.elim0, ?_, ?_⟩⟩⟩
-    · rw [isIntermediateCover_iff]
-      exact ⟨empty_subset _, fun i ↦ Fin.elim0 i⟩
-    · rw [coverDiamSum_def]
-      simp [hε.le]
-  have hle0 : upperIntermediateDim θ (∅ : Set (EuclideanSpace ℝ (Fin d))) ≤ 0 := by
-    rw [upperIntermediateDim_def]
-    exact csInf_le ⟨0, fun _ hs ↦ (mem_upperIntermediateDimSet_iff.mp hs).1⟩ h0_mem
-  linarith
-
-/-- If a bounded set `E ⊆ ℝ^d` has positive lower `θ`-intermediate dimension
-`0 < \underline{\dim}_\theta E` (`0 < θ ≤ 1`), then `E` is nonempty and `0 < d`. -/
-theorem nonempty_and_dim_pos_of_lowerIntermediateDim_pos {d : ℕ} {θ : ℝ}
-    (hθ0 : 0 < θ) (hθ1 : θ ≤ 1) {E : Set (EuclideanSpace ℝ (Fin d))}
-    (hE : Bornology.IsBounded E) (hpos : 0 < lowerIntermediateDim θ E) :
-    E.Nonempty ∧ 0 < d := by
-  have hbox : ENNReal.ofReal (lowerIntermediateDim θ E) ≤ Metric.lowerBoxDim E :=
-    lowerIntermediateDim_le_lowerBoxDim hθ0 hθ1 E
-  have hpos_enn : 0 < ENNReal.ofReal (lowerIntermediateDim θ E) := ENNReal.ofReal_pos.mpr hpos
-  have hne : E.Nonempty := by
-    by_contra hem
+  refine ⟨?_, ?_⟩
+  · by_contra hem
     rw [not_nonempty_iff_eq_empty] at hem
     subst hem
-    rw [Metric.lowerBoxDim_empty] at hbox
-    exact not_le_of_gt hpos_enn hbox
-  refine ⟨hne, ?_⟩
-  by_contra hd0
-  have hd_eq : d = 0 := Nat.eq_zero_of_not_pos hd0
-  subst hd_eq
-  obtain ⟨R, hR⟩ := hE.subset_closedBall 0
-  have hfin : E.Finite := (Set.toFinite (Metric.closedBall 0 R)).subset hR
-  rw [hfin.lowerBoxDim_eq_zero] at hbox
-  exact not_le_of_gt hpos_enn hbox
+    simp at hpos
+  · by_contra hd0
+    have hd : d = 0 := Nat.eq_zero_of_not_pos hd0
+    subst hd
+    have hsub : E.Subsingleton := fun x _ y _ ↦ Subsingleton.elim x y
+    rw [hsub.finite.upperIntermediateDim_eq_zero] at hpos
+    exact lt_irrefl 0 hpos
+
+/-- If a set `E ⊆ ℝ^d` has positive lower `θ`-intermediate dimension
+`0 < \underline{\dim}_\theta E`, then `E` is nonempty and `0 < d`. -/
+theorem nonempty_and_dim_pos_of_lowerIntermediateDim_pos {d : ℕ} {θ : ℝ}
+    {E : Set (EuclideanSpace ℝ (Fin d))}
+    (hpos : 0 < Metric.lowerIntermediateDim θ E) :
+    E.Nonempty ∧ 0 < d := by
+  refine ⟨?_, ?_⟩
+  · by_contra hem
+    rw [not_nonempty_iff_eq_empty] at hem
+    subst hem
+    simp at hpos
+  · by_contra hd0
+    have hd : d = 0 := Nat.eq_zero_of_not_pos hd0
+    subst hd
+    have hsub : E.Subsingleton := fun x _ y _ ↦ Subsingleton.elim x y
+    rw [hsub.finite.lowerIntermediateDim_eq_zero] at hpos
+    exact lt_irrefl 0 hpos
 
 /-- If `E ⊆ ℝ^d` is bounded and `0 < s < \mathcal{D}(E)`, then there exists a threshold `N : ℕ`
 such that `2^s \le \mathcal{N}_n(E)` for all `n ≥ N` (Section 3, line 220). -/
@@ -151,64 +138,94 @@ theorem exists_branching_threshold_of_lt_dyadicDim {d : ℕ}
   rw [Real.rpow_def_of_pos zero_lt_two, mul_comm]
   exact (Real.exp_lt_exp.mpr hlt).le.trans_eq (Real.exp_log (by exact_mod_cast hpos_n))
 
-/-- If `0 ≤ t < \overline{\dim}_\theta E`, then there exists `ε > 0` such that for every `δ₀ > 0`
-there is a scale `δ ∈ (0, δ₀)` at which every admissible `(δ, θ)`-intermediate cover `U` of `E`
-satisfies `ε < \sum_i |U_i|^t` (Section 3, equation `\eqref{mu2}`, lines 229–233). -/
+/-- If `0 < θ ≤ 1`, `E ⊆ ℝ^d` is bounded, and `0 ≤ t < \overline{\dim}_\theta E`, then there
+exists `ε > 0` such that for every `δ₀ > 0` there is a scale `δ ∈ (0, δ₀)` at which every
+admissible `(δ, θ)`-intermediate cover `U` of `E` with summable `t`-diameter series satisfies
+`ε < \sum_i |U_i|^t` (Section 3, Eq. (5), lines 229–233). -/
 theorem exists_eps_cover_lower_bound_of_lt_upperIntermediateDim {d : ℕ} {θ t : ℝ}
-    (ht0 : 0 ≤ t) {E : Set (EuclideanSpace ℝ (Fin d))}
-    (ht : t < upperIntermediateDim θ E) :
+    (hθ0 : 0 < θ) (hθ1 : θ ≤ 1) (ht0 : 0 ≤ t) {E : Set (EuclideanSpace ℝ (Fin d))}
+    (hE : Bornology.IsBounded E) (ht : ENNReal.ofReal t < Metric.upperIntermediateDim θ E) :
     ∃ ε > 0, ∀ δ₀ > 0, ∃ δ ∈ Ioo (0 : ℝ) δ₀,
-      ∀ (k : ℕ) (U : Fin k → Set (EuclideanSpace ℝ (Fin d))),
-        IsIntermediateCover E θ δ U → ε < coverDiamSum t U := by
-  have hnot : t ∉ upperIntermediateDimSet θ E := fun hmem ↦ by
-    have hle : upperIntermediateDim θ E ≤ t := by
-      rw [upperIntermediateDim_def]
-      exact csInf_le ⟨0, fun _ hs ↦ (mem_upperIntermediateDimSet_iff.mp hs).1⟩ hmem
-    linarith
-  rw [mem_upperIntermediateDimSet_iff, not_and] at hnot
-  have hnot' := hnot ht0
-  push Not at hnot'
-  rcases hnot' with ⟨ε, hε, hδ_ex⟩
+      ∀ (I : Type) (U : I → Set (EuclideanSpace ℝ (Fin d))),
+        IsIntermediateCover E θ δ U →
+        Summable (fun i : I ↦ Metric.diam (U i) ^ t) →
+        ε < coverDiamSum t U := by
+  have hd : 1 ≤ d :=
+    (nonempty_and_dim_pos_of_upperIntermediateDim_pos (zero_le.trans_lt ht)).2
+  let t_nn : ℝ≥0 := ⟨t, ht0⟩
+  have ht_nn : (t_nn : ℝ≥0∞) < Metric.upperIntermediateDim θ E :=
+    (ENNReal.ofReal_eq_coe_nnreal ht0) ▸ ht
+  rw [Metric.upperIntermediateDim_euclidean_eq_iInf_indexed_diam hd hE ⟨hθ0, hθ1⟩] at ht_nn
+  have hnot :
+      ¬ (∀ ⦃ε : ℝ⦄, 0 < ε → ∃ δ₀ : ℝ, 0 < δ₀ ∧
+        ∀ ⦃δ : ℝ⦄, 0 < δ → δ ≤ δ₀ → ∃ (I : Type) (U : I → Set (EuclideanSpace ℝ (Fin d))),
+          E ⊆ ⋃ i, U i ∧ (∀ i, δ ^ (1 / θ) ≤ Metric.diam (U i) ∧ Metric.diam (U i) ≤ δ) ∧
+          Summable (fun i ↦ Metric.diam (U i) ^ (t_nn : ℝ)) ∧
+          (∑' i, Metric.diam (U i) ^ (t_nn : ℝ)) ≤ ε) := by
+    intro h
+    exact not_le_of_gt ht_nn (iInf₂_le t_nn h)
+  push Not at hnot
+  rcases hnot with ⟨ε, hε, hδ_ex⟩
   refine ⟨ε, hε, fun δ₀ hδ₀ ↦ ?_⟩
   obtain ⟨δ, hδ_pos, hδ_le, hcov⟩ := hδ_ex (δ₀ / 2) (half_pos hδ₀)
-  refine ⟨δ, ⟨hδ_pos, hδ_le.trans_lt (half_lt_self hδ₀)⟩, hcov⟩
+  refine ⟨δ, ⟨hδ_pos, hδ_le.trans_lt (half_lt_self hδ₀)⟩, fun I U hU hU_summ ↦ ?_⟩
+  rw [isIntermediateCover_iff] at hU
+  rw [coverDiamSum_def]
+  exact hcov I U hU.2.1 (fun i ↦ by
+    have hi := (hU.2.2 i).2
+    rwa [lowerDiamBound_of_pos hθ0] at hi) hU_summ
 
-/-- If `0 ≤ t < \underline{\dim}_\theta E`, then there exist `ε > 0` and `δ₀ > 0` such that for
-every scale `δ ∈ (0, δ₀]`, every admissible `(δ, θ)`-intermediate cover `U` of `E` satisfies
+/-- If `0 < θ ≤ 1`, `E ⊆ ℝ^d` is bounded, and `0 ≤ t < \underline{\dim}_\theta E`, then there
+exist `ε > 0` and `δ₀ > 0` such that for every scale `δ ∈ (0, δ₀]`, every admissible
+`(δ, θ)`-intermediate cover `U` of `E` with summable `t`-diameter series satisfies
 `ε < \sum_i |U_i|^t` (Section 3, lines 229–233 and 392). -/
 theorem exists_eps_delta_cover_lower_bound_of_lt_lowerIntermediateDim {d : ℕ} {θ t : ℝ}
-    (ht0 : 0 ≤ t) {E : Set (EuclideanSpace ℝ (Fin d))}
-    (ht : t < lowerIntermediateDim θ E) :
+    (hθ0 : 0 < θ) (hθ1 : θ ≤ 1) (ht0 : 0 ≤ t) {E : Set (EuclideanSpace ℝ (Fin d))}
+    (hE : Bornology.IsBounded E) (ht : ENNReal.ofReal t < Metric.lowerIntermediateDim θ E) :
     ∃ ε > 0, ∃ δ₀ > 0, ∀ δ ∈ Ioc (0 : ℝ) δ₀,
-      ∀ (k : ℕ) (U : Fin k → Set (EuclideanSpace ℝ (Fin d))),
-        IsIntermediateCover E θ δ U → ε < coverDiamSum t U := by
-  have hnot : t ∉ lowerIntermediateDimSet θ E := fun hmem ↦ by
-    have hle : lowerIntermediateDim θ E ≤ t := by
-      rw [lowerIntermediateDim_def]
-      exact csInf_le ⟨0, fun _ hs ↦ (mem_lowerIntermediateDimSet_iff.mp hs).1⟩ hmem
-    linarith
-  rw [mem_lowerIntermediateDimSet_iff, not_and] at hnot
-  have hnot' := hnot ht0
-  push Not at hnot'
-  rcases hnot' with ⟨ε, hε, δ₀, hδ₀, hcov⟩
-  exact ⟨ε, hε, δ₀, hδ₀, fun δ hδ ↦ hcov δ hδ.1 hδ.2⟩
+      ∀ (I : Type) (U : I → Set (EuclideanSpace ℝ (Fin d))),
+        IsIntermediateCover E θ δ U →
+        Summable (fun i : I ↦ Metric.diam (U i) ^ t) →
+        ε < coverDiamSum t U := by
+  have hd : 1 ≤ d :=
+    (nonempty_and_dim_pos_of_lowerIntermediateDim_pos (zero_le.trans_lt ht)).2
+  let t_nn : ℝ≥0 := ⟨t, ht0⟩
+  have ht_nn : (t_nn : ℝ≥0∞) < Metric.lowerIntermediateDim θ E :=
+    (ENNReal.ofReal_eq_coe_nnreal ht0) ▸ ht
+  rw [Metric.lowerIntermediateDim_euclidean_eq_iInf_indexed_diam hd hE ⟨hθ0, hθ1⟩] at ht_nn
+  have hnot :
+      ¬ (∀ ⦃ε δ₀ : ℝ⦄, 0 < ε → 0 < δ₀ →
+        ∃ δ : ℝ, 0 < δ ∧ δ ≤ δ₀ ∧ ∃ (I : Type) (U : I → Set (EuclideanSpace ℝ (Fin d))),
+          E ⊆ ⋃ i, U i ∧ (∀ i, δ ^ (1 / θ) ≤ Metric.diam (U i) ∧ Metric.diam (U i) ≤ δ) ∧
+          Summable (fun i ↦ Metric.diam (U i) ^ (t_nn : ℝ)) ∧
+          (∑' i, Metric.diam (U i) ^ (t_nn : ℝ)) ≤ ε) := by
+    intro h
+    exact not_le_of_gt ht_nn (iInf₂_le t_nn h)
+  push Not at hnot
+  rcases hnot with ⟨ε, δ₀, hε, hδ₀, hcov⟩
+  refine ⟨ε, hε, δ₀, hδ₀, fun δ hδ I U hU hU_summ ↦ ?_⟩
+  rw [isIntermediateCover_iff] at hU
+  rw [coverDiamSum_def]
+  exact hcov δ hδ.1 hδ.2 I U hU.2.1 (fun i ↦ by
+    have hi := (hU.2.2 i).2
+    rwa [lowerDiamBound_of_pos hθ0] at hi) hU_summ
 
 /-! ### Section 2: Proposition 1.1 (Intermediate Frostman Measures) -/
 
-/-- **Proposition 1.1, Part 1 (Lower intermediate Frostman measures)** (`\label{FrostmanI}`,
-lines 96–100): if `E ⊆ ℝ^d` is compact, `θ ∈ (0, 1]`, and `0 < \underline{\dim}_\theta E`, then
+/-- **Proposition 1.1, Part 1 (Lower intermediate Frostman measures)** (Section 1, lines 96–100):
+if `E ⊆ ℝ^d` is compact, `θ ∈ (0, 1]`, and `0 < \underline{\dim}_\theta E`, then
 for every `s ∈ (0, \underline{\dim}_\theta E)` there exists `c > 0` such that for every
 `δ ∈ (0, 1)` there is a Radon Borel probability measure `μ_δ` supported on `E` satisfying
 `μ_δ(B(x, r)) ≤ c r^s` for all `x ∈ E` and `δ^{1/θ} ≤ r ≤ δ`. -/
 theorem proposition_1_1_lower {d : ℕ} {E : Set (EuclideanSpace ℝ (Fin d))}
     (hE : IsCompact E) {θ : ℝ} (hθ0 : 0 < θ) (hθ1 : θ ≤ 1)
-    (hdim : 0 < lowerIntermediateDim θ E)
-    {s : ℝ} (hs0 : 0 < s) (hs : s < lowerIntermediateDim θ E) :
+    (hdim : 0 < Metric.lowerIntermediateDim θ E)
+    {s : ℝ} (hs0 : 0 < s) (hs : ENNReal.ofReal s < Metric.lowerIntermediateDim θ E) :
     ∃ c > 0, ∀ δ ∈ Ioo (0 : ℝ) 1,
       ∃ μ : Measure (EuclideanSpace ℝ (Fin d)), IsIntermediateFrostmanMeasure E θ δ s c μ := by
-  obtain ⟨_, hd⟩ := nonempty_and_dim_pos_of_lowerIntermediateDim_pos hθ0 hθ1 hE.isBounded hdim
+  obtain ⟨_, hd⟩ := nonempty_and_dim_pos_of_lowerIntermediateDim_pos hdim
   obtain ⟨ε, hε, δ₀, hδ₀, hcov⟩ :=
-    exists_eps_delta_cover_lower_bound_of_lt_lowerIntermediateDim hs0.le hs
+    exists_eps_delta_cover_lower_bound_of_lt_lowerIntermediateDim hθ0 hθ1 hs0.le hE.isBounded hs
   let δ₁ : ℝ := min δ₀ (1 / 2)
   have hδ₁_pos : 0 < δ₁ := lt_min hδ₀ (by norm_num)
   have hδ₁_le_δ₀ : δ₁ ≤ δ₀ := min_le_left _ _
@@ -251,20 +268,20 @@ theorem proposition_1_1_lower {d : ℕ} {E : Set (EuclideanSpace ℝ (Fin d))}
       _ = ENNReal.ofReal 1 := by simp [measure_univ]
       _ ≤ ENNReal.ofReal (c * r ^ s) := ENNReal.ofReal_le_ofReal h1_le
 
-/-- **Proposition 1.1, Part 2 (Upper intermediate Frostman measures)** (`\label{FrostmanI}`,
-equation `\eqref{FrostmanIneq}`, lines 101–106): if `E ⊆ ℝ^d` is compact, `θ ∈ (0, 1]`, and
-`0 < \overline{\dim}_\theta E`, then for every `s ∈ (0, \overline{\dim}_\theta E)` there exists
-`c > 0` such that for every `δ₀ > 0` there exist `δ ∈ (0, δ₀)` and a Radon Borel probability
-measure `μ_δ` supported on `E` satisfying `μ_δ(B(x, r)) ≤ c r^s` for all `x ∈ E` and
-`δ^{1/θ} ≤ r ≤ δ`. -/
+/-- **Proposition 1.1, Part 2 (Upper intermediate Frostman measures)** (Section 1, Eq. (2),
+lines 101–106): if `E ⊆ ℝ^d` is compact, `θ ∈ (0, 1]`, and `0 < \overline{\dim}_\theta E`,
+then for every `s ∈ (0, \overline{\dim}_\theta E)` there exists `c > 0` such that for every
+`δ₀ > 0` there exist `δ ∈ (0, δ₀)` and a Radon Borel probability measure `μ_δ` supported on `E`
+satisfying `μ_δ(B(x, r)) ≤ c r^s` for all `x ∈ E` and `δ^{1/θ} ≤ r ≤ δ`. -/
 theorem proposition_1_1_upper {d : ℕ} {E : Set (EuclideanSpace ℝ (Fin d))}
     (hE : IsCompact E) {θ : ℝ} (hθ0 : 0 < θ) (hθ1 : θ ≤ 1)
-    (hdim : 0 < upperIntermediateDim θ E)
-    {s : ℝ} (hs0 : 0 < s) (hs : s < upperIntermediateDim θ E) :
+    (hdim : 0 < Metric.upperIntermediateDim θ E)
+    {s : ℝ} (hs0 : 0 < s) (hs : ENNReal.ofReal s < Metric.upperIntermediateDim θ E) :
     ∃ c > 0, ∀ δ₀ > 0, ∃ δ ∈ Ioo (0 : ℝ) δ₀,
       ∃ μ : Measure (EuclideanSpace ℝ (Fin d)), IsIntermediateFrostmanMeasure E θ δ s c μ := by
-  obtain ⟨_, hd⟩ := nonempty_and_dim_pos_of_upperIntermediateDim_pos hθ0 hθ1 hE.isBounded hdim
-  obtain ⟨ε, hε, hcov⟩ := exists_eps_cover_lower_bound_of_lt_upperIntermediateDim hs0.le hs
+  obtain ⟨_, hd⟩ := nonempty_and_dim_pos_of_upperIntermediateDim_pos hdim
+  obtain ⟨ε, hε, hcov⟩ :=
+    exists_eps_cover_lower_bound_of_lt_upperIntermediateDim hθ0 hθ1 hs0.le hE.isBounded hs
   let c : ℝ := (5 : ℝ) ^ d * (d + 1 : ℝ) ^ d * (2 : ℝ) ^ (2 * s) / ε
   have hc_pos : 0 < c := by dsimp only [c]; positivity
   refine ⟨c, hc_pos, fun δ₀ hδ₀ ↦ ?_⟩
@@ -276,21 +293,21 @@ theorem proposition_1_1_upper {d : ℕ} {E : Set (EuclideanSpace ℝ (Fin d))}
   exact ⟨δ, ⟨hδ.1, hδ_lt_δ₀⟩, μ, hμ⟩
 
 /-- **Proposition 1.1 (Combined lower and upper intermediate Frostman theorem)**
-(`\label{FrostmanI}`, lines 93–107). -/
+(Section 1, lines 93–107). -/
 theorem proposition_1_1 {d : ℕ} {E : Set (EuclideanSpace ℝ (Fin d))}
     (hE : IsCompact E) {θ : ℝ} (hθ0 : 0 < θ) (hθ1 : θ ≤ 1) :
-    (0 < lowerIntermediateDim θ E →
-      ∀ s ∈ Ioo (0 : ℝ) (lowerIntermediateDim θ E),
+    (0 < Metric.lowerIntermediateDim θ E →
+      ∀ s : ℝ, 0 < s → ENNReal.ofReal s < Metric.lowerIntermediateDim θ E →
         ∃ c > 0, ∀ δ ∈ Ioo (0 : ℝ) 1,
           ∃ μ : Measure (EuclideanSpace ℝ (Fin d)),
             IsIntermediateFrostmanMeasure E θ δ s c μ) ∧
-    (0 < upperIntermediateDim θ E →
-      ∀ s ∈ Ioo (0 : ℝ) (upperIntermediateDim θ E),
+    (0 < Metric.upperIntermediateDim θ E →
+      ∀ s : ℝ, 0 < s → ENNReal.ofReal s < Metric.upperIntermediateDim θ E →
         ∃ c > 0, ∀ δ₀ > 0, ∃ δ ∈ Ioo (0 : ℝ) δ₀,
           ∃ μ : Measure (EuclideanSpace ℝ (Fin d)),
             IsIntermediateFrostmanMeasure E θ δ s c μ) :=
-  ⟨fun hdim _ hs ↦ proposition_1_1_lower hE hθ0 hθ1 hdim hs.1 hs.2,
-   fun hdim _ hs ↦ proposition_1_1_upper hE hθ0 hθ1 hdim hs.1 hs.2⟩
+  ⟨fun hdim _ hs0 hs ↦ proposition_1_1_lower hE hθ0 hθ1 hdim hs0 hs,
+   fun hdim _ hs0 hs ↦ proposition_1_1_upper hE hθ0 hθ1 hdim hs0 hs⟩
 
 /-! ### Section 3: Theorem 3.2 and the Unnumbered Introduction Theorem -/
 
@@ -311,21 +328,21 @@ theorem twoScaleFrostmanMeasure_of_classicalFrostmanMeasure {d : ℕ}
     · exact hμ.2.2.2.2 x r hr0
     · simp [Metric.ball_eq_empty.mpr (not_lt.mp hr0)]
 
-/-- **Theorem 3.2 (Upper intermediate dimension regime)** (`\label{frostam modificado}`, equation
-`\eqref{aclarar3}`, lines 208–211): if `0 < θ ≤ 1`, `E ⊆ ℝ^d` is compact with
-`0 < \mathcal{D}(E)`, `0 < t < \overline{\dim}_\theta E`, and `0 < s < \mathcal{D}(E)` with
-`s ≤ t`, then there exists `c > 0` such that for all `δ₀ > 0` there exist `δ ∈ (0, δ₀)` and a
-Radon Borel probability measure `μ_δ` supported on `E` satisfying
-`IsTwoScaleFrostmanMeasure E θ δ s t c μ_δ`. -/
+/-- **Theorem 3.2 (Upper intermediate dimension regime)** (Section 3, Eq. (4), lines 208–211):
+if `0 < θ ≤ 1`, `E ⊆ ℝ^d` is compact with `0 < \mathcal{D}(E)`,
+`0 < t < \overline{\dim}_\theta E`, and `0 < s < \mathcal{D}(E)` with `s ≤ t`, then there exists
+`c > 0` such that for all `δ₀ > 0` there exist `δ ∈ (0, δ₀)` and a Radon Borel probability
+measure `μ_δ` supported on `E` satisfying `IsTwoScaleFrostmanMeasure E θ δ s t c μ_δ`. -/
 theorem theorem_3_2_upper {d : ℕ} {θ : ℝ} (hθ0 : 0 < θ) (hθ1 : θ ≤ 1)
     {E : Set (EuclideanSpace ℝ (Fin d))} (hE : IsCompact E) (hD : 0 < dyadicDim E)
-    {t s : ℝ} (ht0 : 0 < t) (ht : t < upperIntermediateDim θ E)
+    {t s : ℝ} (ht0 : 0 < t) (ht : ENNReal.ofReal t < Metric.upperIntermediateDim θ E)
     (hs0 : 0 < s) (hs : s < dyadicDim E) (hst : s ≤ t) :
     ∃ c > 0, ∀ δ₀ > 0, ∃ δ ∈ Ioo (0 : ℝ) δ₀,
       ∃ μ : Measure (EuclideanSpace ℝ (Fin d)), IsTwoScaleFrostmanMeasure E θ δ s t c μ := by
   obtain ⟨_, hd⟩ := nonempty_and_dim_pos_of_dyadicDim_pos hE.isBounded hD
   obtain ⟨N, hN⟩ := exists_branching_threshold_of_lt_dyadicDim hE.isBounded hs0 hs
-  obtain ⟨ε, hε, hcov⟩ := exists_eps_cover_lower_bound_of_lt_upperIntermediateDim ht0.le ht
+  obtain ⟨ε, hε, hcov⟩ :=
+    exists_eps_cover_lower_bound_of_lt_upperIntermediateDim hθ0 hθ1 ht0.le hE.isBounded ht
   let c : ℝ := (5 : ℝ) ^ d * (d + 1 : ℝ) ^ d * (4 : ℝ) ^ t / ε
   have hc_pos : 0 < c := by dsimp only [c]; positivity
   refine ⟨c, hc_pos, fun δ₀ hδ₀ ↦ ?_⟩
@@ -345,21 +362,21 @@ theorem theorem_3_2_upper {d : ℕ} {θ : ℝ} (hθ0 : 0 < θ) (hθ1 : θ ≤ 1)
     hs0 hst hε hN hδ.1 hδ_le_one hδN hδ_cov
   exact ⟨δ, ⟨hδ.1, hδ_lt_δ₀⟩, μ, hμ⟩
 
-/-- **Theorem 3.2 (Lower intermediate dimension regime)** (`\label{frostam modificado}`, equation
-`\eqref{aclarar3}`, line 213): if `0 < θ ≤ 1`, `E ⊆ ℝ^d` is compact with `0 < \mathcal{D}(E)`,
-`0 < t < \underline{\dim}_\theta E`, and `0 < s < \mathcal{D}(E)` with `s ≤ t`, then there exist
-`c > 0` and `δ₀ > 0` such that for all `δ ∈ (0, δ₀]` there exists a Radon Borel probability
-measure `μ_δ` supported on `E` satisfying `IsTwoScaleFrostmanMeasure E θ δ s t c μ_δ`. -/
+/-- **Theorem 3.2 (Lower intermediate dimension regime)** (Section 3, Eq. (4), line 213):
+if `0 < θ ≤ 1`, `E ⊆ ℝ^d` is compact with `0 < \mathcal{D}(E)`, `0 < t < \underline{\dim}_\theta E`,
+and `0 < s < \mathcal{D}(E)` with `s ≤ t`, then there exist `c > 0` and `δ₀ > 0` such that for
+all `δ ∈ (0, δ₀]` there exists a Radon Borel probability measure `μ_δ` supported on `E`
+satisfying `IsTwoScaleFrostmanMeasure E θ δ s t c μ_δ`. -/
 theorem theorem_3_2_lower {d : ℕ} {θ : ℝ} (hθ0 : 0 < θ) (hθ1 : θ ≤ 1)
     {E : Set (EuclideanSpace ℝ (Fin d))} (hE : IsCompact E) (hD : 0 < dyadicDim E)
-    {t s : ℝ} (ht0 : 0 < t) (ht : t < lowerIntermediateDim θ E)
+    {t s : ℝ} (ht0 : 0 < t) (ht : ENNReal.ofReal t < Metric.lowerIntermediateDim θ E)
     (hs0 : 0 < s) (hs : s < dyadicDim E) (hst : s ≤ t) :
     ∃ c > 0, ∃ δ₀ > 0, ∀ δ ∈ Ioc (0 : ℝ) δ₀,
       ∃ μ : Measure (EuclideanSpace ℝ (Fin d)), IsTwoScaleFrostmanMeasure E θ δ s t c μ := by
   obtain ⟨_, hd⟩ := nonempty_and_dim_pos_of_dyadicDim_pos hE.isBounded hD
   obtain ⟨N, hN⟩ := exists_branching_threshold_of_lt_dyadicDim hE.isBounded hs0 hs
   obtain ⟨ε, hε, δ₁, hδ₁, hcov⟩ :=
-    exists_eps_delta_cover_lower_bound_of_lt_lowerIntermediateDim ht0.le ht
+    exists_eps_delta_cover_lower_bound_of_lt_lowerIntermediateDim hθ0 hθ1 ht0.le hE.isBounded ht
   let c : ℝ := (5 : ℝ) ^ d * (d + 1 : ℝ) ^ d * (4 : ℝ) ^ t / ε
   have hc_pos : 0 < c := by dsimp only [c]; positivity
   let δ_N : ℝ := ((2 : ℝ) ^ (-(N : ℤ))) ^ θ
@@ -379,14 +396,16 @@ theorem theorem_3_2_lower {d : ℕ} {θ : ℝ} (hθ0 : 0 < θ) (hθ1 : θ ≤ 1)
   exact exists_twoScaleFrostmanMeasure_of_cover_lower_bound hd hE hθ0 hθ1
     hs0 hst hε hN hδ.1 hδ_le_one hδN (hcov δ ⟨hδ.1, hδ_le_δ₁⟩)
 
-/-- **Theorem 3.2 (Combined Two-Scale Frostman Theorem)** (`\label{frostam modificado}`, equation
-`\eqref{aclarar3}`, lines 208–214). -/
+/-- **Theorem 3.2 (Combined Two-Scale Frostman Theorem)** (Section 3, Eq. (4),
+lines 208–214). -/
 theorem theorem_3_2 {d : ℕ} {θ : ℝ} (hθ0 : 0 < θ) (hθ1 : θ ≤ 1)
     {E : Set (EuclideanSpace ℝ (Fin d))} (hE : IsCompact E) (hD : 0 < dyadicDim E) :
-    (∀ s t : ℝ, 0 < t → t < upperIntermediateDim θ E → 0 < s → s < dyadicDim E → s ≤ t →
+    (∀ s t : ℝ, 0 < t → ENNReal.ofReal t < Metric.upperIntermediateDim θ E →
+      0 < s → s < dyadicDim E → s ≤ t →
       ∃ c > 0, ∀ δ₀ > 0, ∃ δ ∈ Ioo (0 : ℝ) δ₀,
         ∃ μ : Measure (EuclideanSpace ℝ (Fin d)), IsTwoScaleFrostmanMeasure E θ δ s t c μ) ∧
-    (∀ s t : ℝ, 0 < t → t < lowerIntermediateDim θ E → 0 < s → s < dyadicDim E → s ≤ t →
+    (∀ s t : ℝ, 0 < t → ENNReal.ofReal t < Metric.lowerIntermediateDim θ E →
+      0 < s → s < dyadicDim E → s ≤ t →
       ∃ c > 0, ∃ δ₀ > 0, ∀ δ ∈ Ioc (0 : ℝ) δ₀,
         ∃ μ : Measure (EuclideanSpace ℝ (Fin d)), IsTwoScaleFrostmanMeasure E θ δ s t c μ) :=
   ⟨fun _ _ ht0 ht hs0 hs hst ↦ theorem_3_2_upper hθ0 hθ1 hE hD ht0 ht hs0 hs hst,
@@ -396,10 +415,12 @@ theorem theorem_3_2 {d : ℕ} {θ : ℝ} (hθ0 : 0 < θ) (hθ1 : θ ≤ 1)
 restatement of Theorem 3.2 in the introduction. -/
 theorem intro_main_theorem {d : ℕ} {θ : ℝ} (hθ0 : 0 < θ) (hθ1 : θ ≤ 1)
     {E : Set (EuclideanSpace ℝ (Fin d))} (hE : IsCompact E) (hD : 0 < dyadicDim E) :
-    (∀ s t : ℝ, 0 < t → t < upperIntermediateDim θ E → 0 < s → s < dyadicDim E → s ≤ t →
+    (∀ s t : ℝ, 0 < t → ENNReal.ofReal t < Metric.upperIntermediateDim θ E →
+      0 < s → s < dyadicDim E → s ≤ t →
       ∃ c > 0, ∀ δ₀ > 0, ∃ δ ∈ Ioo (0 : ℝ) δ₀,
         ∃ μ : Measure (EuclideanSpace ℝ (Fin d)), IsTwoScaleFrostmanMeasure E θ δ s t c μ) ∧
-    (∀ s t : ℝ, 0 < t → t < lowerIntermediateDim θ E → 0 < s → s < dyadicDim E → s ≤ t →
+    (∀ s t : ℝ, 0 < t → ENNReal.ofReal t < Metric.lowerIntermediateDim θ E →
+      0 < s → s < dyadicDim E → s ≤ t →
       ∃ c > 0, ∃ δ₀ > 0, ∀ δ ∈ Ioc (0 : ℝ) δ₀,
         ∃ μ : Measure (EuclideanSpace ℝ (Fin d)), IsTwoScaleFrostmanMeasure E θ δ s t c μ) :=
   theorem_3_2 hθ0 hθ1 hE hD
@@ -416,7 +437,7 @@ theorem twoScaleLowerDimQuestion_of_twoScaleHausdorffDimQuestion (d : ℕ)
   rw [twoScaleLowerDimQuestion_def]
   rw [twoScaleHausdorffDimQuestion_def] at h
   intro θ hθ0 hθ1 E hE hL_pos
-  have hle : Metric.lowerDim E ≤ dimH E := (dimension_chain_of_isCompact hθ0 hθ1 hE).2.1
+  have hle : Metric.lowerDim E ≤ dimH E := (dimension_chain_of_isCompact hθ1 hE).2.1
   obtain ⟨hup, hlo⟩ := h θ hθ0 hθ1 E hE (hL_pos.trans_le hle)
   refine ⟨fun s t hs0 hsL ht0 ht hst ↦ hup s t hs0 (hsL.trans_le hle) ht0 ht hst,
     fun s t hs0 hsL ht0 ht hst ↦ hlo s t hs0 (hsL.trans_le hle) ht0 ht hst⟩
@@ -697,19 +718,14 @@ theorem dyadicDim_alternatingDyadicCantorSet :
       div_self (Real.log_pos one_lt_two).ne']
   rw [hconst, liminf_const]
 
-/-- For every `θ ∈ (0, 1]`, the lower `θ`-intermediate dimension of `alternatingDyadicCantorSet`
+/-- For every `θ ≤ 1`, the lower `θ`-intermediate dimension of `alternatingDyadicCantorSet`
 is at least `1` (`1 ≤ \underline{\dim}_\theta(\text{alternatingDyadicCantorSet})`). -/
-theorem one_le_lowerIntermediateDim_alternatingDyadicCantorSet {θ : ℝ}
-    (hθ0 : 0 < θ) (hθ1 : θ ≤ 1) :
-    1 ≤ lowerIntermediateDim θ alternatingDyadicCantorSet := by
-  have hchain := dimension_chain_of_isCompact hθ0 hθ1 isCompact_alternatingDyadicCantorSet
+theorem one_le_lowerIntermediateDim_alternatingDyadicCantorSet {θ : ℝ} (hθ1 : θ ≤ 1) :
+    (1 : ℝ≥0∞) ≤ Metric.lowerIntermediateDim θ alternatingDyadicCantorSet := by
+  have hchain := dimension_chain_of_isCompact hθ1 isCompact_alternatingDyadicCantorSet
   have hD_le := dyadicDim_le_lowerDim isCompact_alternatingDyadicCantorSet
-  rw [dyadicDim_alternatingDyadicCantorSet] at hD_le
-  have hle_enn : ENNReal.ofReal 1 ≤
-      ENNReal.ofReal (lowerIntermediateDim θ alternatingDyadicCantorSet) :=
-    hD_le.trans (hchain.2.1.trans hchain.2.2.1)
-  exact (ENNReal.ofReal_le_ofReal_iff
-    (zero_le_lowerIntermediateDim θ alternatingDyadicCantorSet)).mp hle_enn
+  rw [dyadicDim_alternatingDyadicCantorSet, ENNReal.ofReal_one] at hD_le
+  exact hD_le.trans (hchain.2.1.trans hchain.2.2.1)
 
 /-- **Joint Non-Vacuity of Theorem 3.2 on `alternatingDyadicCantorSet`**:
 `alternatingDyadicCantorSet ⊆ EuclideanSpace ℝ (Fin 2)` jointly satisfies all hypotheses of
@@ -719,8 +735,8 @@ scales `δ ∈ (0, δ₀]`. -/
 theorem theorem_3_2_nonvacuous_on_alternatingDyadicCantorSet :
     IsCompact alternatingDyadicCantorSet ∧
       0 < dyadicDim alternatingDyadicCantorSet ∧
-      (1 / 2 : ℝ) < lowerIntermediateDim (1 / 2) alternatingDyadicCantorSet ∧
-      (1 / 2 : ℝ) < upperIntermediateDim (1 / 2) alternatingDyadicCantorSet ∧
+      ENNReal.ofReal (1 / 2) < Metric.lowerIntermediateDim (1 / 2) alternatingDyadicCantorSet ∧
+      ENNReal.ofReal (1 / 2) < Metric.upperIntermediateDim (1 / 2) alternatingDyadicCantorSet ∧
       (1 / 3 : ℝ) < dyadicDim alternatingDyadicCantorSet ∧
       (∃ c > 0, ∃ δ₀ > 0, ∀ δ ∈ Ioc (0 : ℝ) δ₀,
         ∃ μ : Measure (EuclideanSpace ℝ (Fin 2)),
@@ -734,15 +750,18 @@ theorem theorem_3_2_nonvacuous_on_alternatingDyadicCantorSet :
     rw [dyadicDim_alternatingDyadicCantorSet]; norm_num
   have hs : (1 / 3 : ℝ) < dyadicDim alternatingDyadicCantorSet := by
     rw [dyadicDim_alternatingDyadicCantorSet]; norm_num
-  have hlo_ge1 : 1 ≤ lowerIntermediateDim (1 / 2) alternatingDyadicCantorSet :=
-    one_le_lowerIntermediateDim_alternatingDyadicCantorSet hθ0 hθ1
-  have ht_lo : (1 / 2 : ℝ) < lowerIntermediateDim (1 / 2) alternatingDyadicCantorSet :=
-    lt_of_lt_of_le (by norm_num) hlo_ge1
+  have hlo_ge1 : (1 : ℝ≥0∞) ≤ Metric.lowerIntermediateDim (1 / 2) alternatingDyadicCantorSet :=
+    one_le_lowerIntermediateDim_alternatingDyadicCantorSet hθ1
+  have ht_lo :
+      ENNReal.ofReal (1 / 2) < Metric.lowerIntermediateDim (1 / 2) alternatingDyadicCantorSet := by
+    have hlt : ENNReal.ofReal (1 / 2) < (1 : ℝ≥0∞) := by simp
+    exact hlt.trans_le hlo_ge1
   have hlo_le_up :
-      lowerIntermediateDim (1 / 2) alternatingDyadicCantorSet ≤
-        upperIntermediateDim (1 / 2) alternatingDyadicCantorSet :=
-    (dimension_chain_of_isCompact hθ0 hθ1 isCompact_alternatingDyadicCantorSet).2.2.2.1
-  have ht_up : (1 / 2 : ℝ) < upperIntermediateDim (1 / 2) alternatingDyadicCantorSet :=
+      Metric.lowerIntermediateDim (1 / 2) alternatingDyadicCantorSet ≤
+        Metric.upperIntermediateDim (1 / 2) alternatingDyadicCantorSet :=
+    (dimension_chain_of_isCompact hθ1 isCompact_alternatingDyadicCantorSet).2.2.2.1
+  have ht_up :
+      ENNReal.ofReal (1 / 2) < Metric.upperIntermediateDim (1 / 2) alternatingDyadicCantorSet :=
     ht_lo.trans_le hlo_le_up
   refine ⟨isCompact_alternatingDyadicCantorSet, hD, ht_lo, ht_up, hs,
     theorem_3_2_lower hθ0 hθ1 isCompact_alternatingDyadicCantorSet hD

@@ -1,9 +1,11 @@
-# Parametric Hierarchical Matrix Approximations to Kernel Matrices (`arXiv:2511.03109v1`)
+# Parametric Hierarchical Matrix Approximations to Kernel Matrices (`arXiv:2511.03109v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, hierarchical matrix and tensor-train
 constructions, exact offline/online and matrix-vector multiplication algorithms, lemmas, and
 computational/storage complexity bounds of Abraham Khan, Chao Chen, Vishwas Rao, and Arvind K.
-Saibaba, *Parametric Hierarchical Matrix Approximations to Kernel Matrices* (`arXiv:2511.03109v1`).
+Saibaba, *Parametric Hierarchical Matrix Approximations to Kernel Matrices* (`arXiv:2511.03109v2`).
 
 All declarations in this formalization are verified under **standard Lean axioms** (`propext`,
 `Classical.choice`, and `Quot.sound`), with no external `megatheorem` axioms and no unproved
@@ -12,7 +14,7 @@ conjecture or preprint hypotheses.
 ## Formalization Notes
 
 Source: Abraham Khan, Chao Chen, Vishwas Rao, and Arvind K. Saibaba,
-*Parametric Hierarchical Matrix Approximations to Kernel Matrices*, `arXiv:2511.03109v1`
+*Parametric Hierarchical Matrix Approximations to Kernel Matrices*, `arXiv:2511.03109v2`
 (`main_draft.tex`, submitted 2025-11-06).
 
 During the Lean 4 formalization, three minor index/transpose and intermediate-bound discrepancies
@@ -125,7 +127,7 @@ statement.
 - **Title**: *Parametric Hierarchical Matrix Approximations to Kernel Matrices*
 - **Author(s)**: Abraham Khan, Chao Chen, Vishwas Rao, Arvind K. Saibaba
 - **Copyright**: Copyright © 2025 Abraham Khan, Chao Chen, Vishwas Rao, Arvind K. Saibaba (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.03109 (`arXiv:2511.03109v1`, submitted 2025-11-06); arXiv math.NA (2025)
+- **Source**: https://arxiv.org/abs/2511.03109 (`arXiv:2511.03109v2`, submitted 2025-11-06); arXiv math.NA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -133,7 +135,7 @@ statement.
 ## Mathematical Scope
 
 This directory formalizes the mathematical content of Sections 1–5 and Appendices A.1–A.7 of
-`arXiv:2511.03109v1` inside `namespace Papers.arxiv_2511_03109` under standard Lean axioms:
+`arXiv:2511.03109v2` inside `namespace Papers.arxiv_2511_03109` under standard Lean axioms:
 
 1. **Parametric kernels, Chebyshev-Lagrange interpolation, and tensor algebra (Sections 1–2)**:
    parametric kernel matrices $\mathbf{K}(X, X; \boldsymbol{\theta})$, isotropic and

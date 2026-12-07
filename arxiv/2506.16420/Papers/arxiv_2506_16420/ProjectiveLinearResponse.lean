@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Laura Grazioli, Yukuan Hu, Eric Cancès,
    "Critical point search and linear response theory for computing electronic excitation
    energies of molecular systems. Part I: General framework, application to Hartree-Fock and
-   DFT", arXiv:2506.16420 (v1), https://arxiv.org/abs/2506.16420, DOI:
+   DFT", arXiv:2506.16420 (v2), https://arxiv.org/abs/2506.16420, DOI:
    https://doi.org/10.1063/5.0302841. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 Formalization under standard Lean axioms of the FCI steady-state characterization, absence of
 spurious local minima on complex projective space, ground-state nondegeneracy (`E₀ < E₁`),
 linearized FCI dynamics `dΨ/dt = -i (H|_{ψ_⋆^⊥} - E₀) Ψ`, and exact equality of CP-FCI and
-LR-FCI excitation energies `ω_k^{CP-FCI} = ω_k^{LR-FCI} = E_k - E₀` (`arXiv:2506.16420v1`,
+LR-FCI excitation energies `ω_k^{CP-FCI} = ω_k^{LR-FCI} = E_k - E₀` (`arXiv:2506.16420v2`,
 Section 3.3, lines 579–602).
 
 ## Main declarations
@@ -37,7 +37,7 @@ Section 3.3, lines 579–602).
 
 ## Source correspondence
 
-* `LR_Kahler_v2.tex` (`arXiv:2506.16420v1`), Section 3.3
+* `LR_Kahler_v2.tex` (`arXiv:2506.16420v2`), Section 3.3
   (`\label{subsec:linear_functionals}`, lines 579–602).
 
 ## Formalization Notes

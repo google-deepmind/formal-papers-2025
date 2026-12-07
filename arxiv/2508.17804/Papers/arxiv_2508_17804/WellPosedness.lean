@@ -23,7 +23,7 @@ import TauCeti.Analysis.ODE.ScalarComparison
 # Global Forward Well-Posedness, Semiflow, and Stability Definitions
 
 Global forward existence and uniqueness on `[0, ∞)` for multi-commodity dynamical flow networks
-(`\label{lemma:well-posedness}`), semiflow properties, and `ℓ₁`-stability / attraction
+(Lemma 1), semiflow properties, and `ℓ₁`-stability / attraction
 definitions.
 
 ## Main declarations
@@ -54,7 +54,7 @@ Corresponds to `multicommodity-stability-revised.tex`
   `DynamicalFlowNetwork.IsGloballyAsymptoticallyStable`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Metric Set Topology
 open scoped Matrix NNReal ENNReal Topology
@@ -96,7 +96,7 @@ private lemma hasDerivAt_sq_min_zero_local (r : ℝ) :
     rw [min_eq_right hr.le, mul_zero]
     exact (hasDerivAt_const r (0 : ℝ)).congr_of_eventuallyEq h_ev
 
-/-- **Bounded-interval well-posedness (`\label{lemma:well-posedness}`)**: for every
+/-- **Bounded-interval well-posedness (Lemma 1)**: for every
 `x₀ ∈ M.stateSpace` and `T ≥ 0`, there exists a unique continuous curve `x : ℝ → E × K → ℝ` on
 `Icc 0 T` with `x 0 = x₀`, `x t ∈ M.stateSpace` for `t ∈ Icc 0 T`, and
 `HasDerivAt x (N.vectorField (x t)) t` for `t ∈ Ioo 0 T`. -/
@@ -339,7 +339,7 @@ theorem existsUnique_sol_on_Icc (N : DynamicalFlowNetwork M) [DecidableEq V]
       rw [← dist_eq_norm, ← dist_eq_norm, add_zero]
       exact hL'.dist_le_mul (y t) hy_box (x t) hx_box
 
-/-- Global forward semiflow `φ : ℝ → (E × K → ℝ) → (E × K → ℝ)` (`\label{lemma:well-posedness}`):
+/-- Global forward semiflow `φ : ℝ → (E × K → ℝ) → (E × K → ℝ)` (Lemma 1):
 for `t ≥ 0` and `x₀ ∈ M.stateSpace`, `N.semiflow t x₀` is the unique forward solution at time `t`
 starting at `x₀`. -/
 noncomputable def semiflow (N : DynamicalFlowNetwork M) [DecidableEq V]
@@ -353,7 +353,7 @@ theorem semiflow_def (N : DynamicalFlowNetwork M) [DecidableEq V]
     N.semiflow t x₀ =
       if h : 0 ≤ t ∧ ∀ p, 0 ≤ x₀ p then
         (N.existsUnique_sol_on_Icc h.2 h.1).choose t
-      else x₀ := rfl
+      else x₀ := by rfl
 
 /-- On any interval `Icc 0 T`, `t ↦ N.semiflow t x₀` coincides with the unique solution from
 `existsUnique_sol_on_Icc`. -/
@@ -496,7 +496,7 @@ theorem eq_semiflow_of_hasDerivWithinAt (N : DynamicalFlowNetwork M) [DecidableE
   have heq := hspec.2.2.2.2 x hcont hx0 (fun s hs ↦ hx_mem s hs.1) hder ⟨ht, le_rfl⟩
   exact heq.trans (N.semiflow_eq_choose_on_Icc hx₀ ht ⟨ht, le_rfl⟩).symm
 
-/-- **Semiflow property (`\label{lemma:well-posedness}`)**: `N.semiflow (s + t) x₀ =
+/-- **Semiflow property (Lemma 1)**: `N.semiflow (s + t) x₀ =
 N.semiflow t (N.semiflow s x₀)` for all `s, t ≥ 0` and `x₀ ∈ M.stateSpace`. -/
 theorem semiflow_add (N : DynamicalFlowNetwork M) [DecidableEq V]
     {x₀ : E × K → ℝ} (hx₀ : x₀ ∈ M.stateSpace) {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) :
@@ -617,7 +617,7 @@ theorem continuousOn_semiflow (N : DynamicalFlowNetwork M) [DecidableEq V]
 def IsEquilibrium (N : DynamicalFlowNetwork M) [DecidableEq V] (xStar : E × K → ℝ) : Prop :=
   xStar ∈ M.stateSpace ∧ ∀ t ≥ 0, N.semiflow t xStar = xStar
 theorem isEquilibrium_def (N : DynamicalFlowNetwork M) [DecidableEq V] (xStar : E × K → ℝ) :
-    N.IsEquilibrium xStar ↔ xStar ∈ M.stateSpace ∧ ∀ t ≥ 0, N.semiflow t xStar = xStar := Iff.rfl
+    N.IsEquilibrium xStar ↔ xStar ∈ M.stateSpace ∧ ∀ t ≥ 0, N.semiflow t xStar = xStar := by rfl
 
 /-- Characterization of equilibria via `N.vectorField xStar = 0`. -/
 theorem isEquilibrium_iff_vectorField_eq_zero (N : DynamicalFlowNetwork M) [DecidableEq V]
@@ -651,8 +651,8 @@ def TransportationNetwork.l1Ball (M : TransportationNetwork V E K) (xStar : E ×
   {x ∈ M.stateSpace | l1Norm (x - xStar) < δ}
 theorem TransportationNetwork.l1Ball_def (M : TransportationNetwork V E K)
     (xStar : E × K → ℝ) (δ : ℝ) :
-    M.l1Ball xStar δ = {x ∈ M.stateSpace | l1Norm (x - xStar) < δ} := rfl
-@[simp, grind =] theorem TransportationNetwork.mem_l1Ball_iff {M : TransportationNetwork V E K}
+    M.l1Ball xStar δ = {x ∈ M.stateSpace | l1Norm (x - xStar) < δ} := by rfl
+@[grind =] theorem TransportationNetwork.mem_l1Ball_iff {M : TransportationNetwork V E K}
     {xStar x : E × K → ℝ} {δ : ℝ} :
     x ∈ M.l1Ball xStar δ ↔ x ∈ M.stateSpace ∧ l1Norm (x - xStar) < δ := Iff.rfl
 theorem TransportationNetwork.convex_l1Ball (M : TransportationNetwork V E K)
@@ -684,7 +684,7 @@ def IsStable (N : DynamicalFlowNetwork M) [DecidableEq V] (xStar : E × K → �
     N.semiflow t x ∈ M.l1Ball xStar ε
 theorem isStable_def (N : DynamicalFlowNetwork M) [DecidableEq V] (xStar : E × K → ℝ) :
     N.IsStable xStar ↔ N.IsEquilibrium xStar ∧ ∀ ε > 0, ∃ δ > 0, ∀ x ∈ M.l1Ball xStar δ, ∀ t ≥ 0,
-      N.semiflow t x ∈ M.l1Ball xStar ε := Iff.rfl
+      N.semiflow t x ∈ M.l1Ball xStar ε := by rfl
 
 /-- Region of attraction `𝒜(x^*) = {x ∈ M.stateSpace | Tendsto (fun t ↦ N.semiflow t x) atTop
 (𝓝 x^*)}`. -/
@@ -693,8 +693,8 @@ def regionOfAttraction (N : DynamicalFlowNetwork M) [DecidableEq V] (xStar : E �
   {x ∈ M.stateSpace | Tendsto (fun t ↦ N.semiflow t x) atTop (𝓝 xStar)}
 theorem regionOfAttraction_def (N : DynamicalFlowNetwork M) [DecidableEq V] (xStar : E × K → ℝ) :
     N.regionOfAttraction xStar =
-      {x ∈ M.stateSpace | Tendsto (fun t ↦ N.semiflow t x) atTop (𝓝 xStar)} := rfl
-@[simp, grind =] theorem mem_regionOfAttraction_iff {N : DynamicalFlowNetwork M} [DecidableEq V]
+      {x ∈ M.stateSpace | Tendsto (fun t ↦ N.semiflow t x) atTop (𝓝 xStar)} := by rfl
+@[grind =] theorem mem_regionOfAttraction_iff {N : DynamicalFlowNetwork M} [DecidableEq V]
     {xStar x : E × K → ℝ} :
     x ∈ N.regionOfAttraction xStar ↔
       x ∈ M.stateSpace ∧ Tendsto (fun t ↦ N.semiflow t x) atTop (𝓝 xStar) := Iff.rfl
@@ -706,7 +706,7 @@ def IsAsymptoticallyStable (N : DynamicalFlowNetwork M) [DecidableEq V]
 theorem isAsymptoticallyStable_def (N : DynamicalFlowNetwork M) [DecidableEq V]
     (xStar : E × K → ℝ) :
     N.IsAsymptoticallyStable xStar ↔
-      N.IsStable xStar ∧ ∃ δ > 0, M.l1Ball xStar δ ⊆ N.regionOfAttraction xStar := Iff.rfl
+      N.IsStable xStar ∧ ∃ δ > 0, M.l1Ball xStar δ ⊆ N.regionOfAttraction xStar := by rfl
 
 /-- Global asymptotic stability of an equilibrium `xStar` on `M.stateSpace`. -/
 def IsGloballyAsymptoticallyStable (N : DynamicalFlowNetwork M) [DecidableEq V]
@@ -715,7 +715,7 @@ def IsGloballyAsymptoticallyStable (N : DynamicalFlowNetwork M) [DecidableEq V]
 theorem isGloballyAsymptoticallyStable_def (N : DynamicalFlowNetwork M) [DecidableEq V]
     (xStar : E × K → ℝ) :
     N.IsGloballyAsymptoticallyStable xStar ↔
-      N.IsStable xStar ∧ N.regionOfAttraction xStar = M.stateSpace := Iff.rfl
+      N.IsStable xStar ∧ N.regionOfAttraction xStar = M.stateSpace := by rfl
 
 end DynamicalFlowNetwork
 

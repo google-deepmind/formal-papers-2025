@@ -28,7 +28,7 @@ import TauCeti.LinearAlgebra.Matrix.Charpoly.Roots
 
 This module formalizes Section 5.1 (Theorem B / Theorem 5.4 and Lemma 5.6, lines 1377–1438)
 of Barbieri, Carrasco-Vargas, and Rivera-Burgos, *"The automorphism group of a strongly irreducible
-subshift on a group"* (`arXiv:2501.14463v1`), under standard Lean axioms (proving Lind's
+subshift on a group"* (`arXiv:2501.14463v2`), under standard Lean axioms (proving Lind's
 root-of-shift lemma directly via periodic-point trace identities on the interleaved SFT transition
 matrix over `ℂ`, with zero external axioms).
 

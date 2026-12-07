@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chihiro Oguri, Mao Shinoda, "On the
    stability of the penalty function for the $\mathbb{Z}^2$-hard square shift", arXiv:2503.06958
-   (v1), https://arxiv.org/abs/2503.06958v1. Original paper copyright (c) 2025 the author(s),
+   (v3), https://arxiv.org/abs/2503.06958v3. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,7 +17,7 @@ public import Papers.arxiv_2503_06958.Penalty
 This module formalizes the canonical examples from Section 2 and the preparatory lemmas from
 Section 3 of Chihiro Oguri and Mao Shinoda, *On the stability of the penalty function for a
 nearest-neighbor $\mathbb{Z}^2$ subshift of finite type with the single-site fillability*
-(`arXiv:2503.06958v1`):
+(`arXiv:2503.06958v3`):
 
 * **Example 2.2 (Hard square shift)**: the $\mathbb{Z}^2$ nearest-neighbor SFT on
   $\mathcal{A} = \{0, 1\}$ (`Bool`) forbidding adjacent `true` symbols (`hardSquareForbidden`,
@@ -340,7 +340,7 @@ theorem abs_sub_le_of_eq_on_of_lipNorm_sub_lt {X : Type*} [MetricSpace X] [Compa
   · exact (abs_sub_lt_of_eq_on_of_lipNorm_sub_lt hf hg hfJ hfg hx hy hxy).le
 
 /-- Counterexample to the literal strict inequality of Lemma 3.1 (`\label{lemma:Lip_bound}`,
-`2507_DS_stability.tex:338-346`, `arXiv:2503.06958v1`) at $x = y \in J$: on the compact metric
+`2507_DS_stability.tex:338-346`, `arXiv:2503.06958v3`) at $x = y \in J$: on the compact metric
 space $\mathrm{Bool}^{\mathbb{Z}^2}$ with $J = \mathrm{goodSet}\ \mathrm{hardSquareForbidden}$,
 $f = g = \mathrm{penaltyFn}\ \mathrm{hardSquareForbidden}$ ($f|_J = 0$), and $\varepsilon = 1 > 0$,
 we have $\|f - g\|_{\mathrm{Lip}} = 0 < 1$, yet for $x = y = \mathrm{const}\ \mathrm{false} \in J$
@@ -741,7 +741,7 @@ theorem penaltyFn_shift_ssfReplaceFinset_eq_zero_of_eq_zero (hSSF : IsSingleSite
 end SSFReplacement
 
 /-- Counterexample to the literal statement of Lemma 3.2 (`\label{lem:replace}`, horizontal form,
-`2507_DS_stability.tex:455-461`, `arXiv:2503.06958v1`) without local admissibility of $z$ on
+`2507_DS_stability.tex:455-461`, `arXiv:2503.06958v3`) without local admissibility of $z$ on
 $\partial([\alpha, \beta] \times \{i\})$: on `hardSquareForbidden` (which satisfies
 `IsSingleSiteFillableFor hardSquareForbidden`), with $i = 0$, $[\alpha, \beta] = [0, 1]$, and
 $z \equiv \mathrm{true}$, both $(0, 1)$ and $(1, 1)$ lie in $\partial([0, 1] \times \{0\})$ and
@@ -782,7 +782,7 @@ theorem not_literal_lemma_3_2_horiz :
     exact ⟨hw (0, 1) h01, hw (1, 1) h11⟩
 
 /-- Counterexample to the literal statement of Lemma 3.2 (`\label{lem:replace}`, vertical form,
-`2507_DS_stability.tex:455-461`, `arXiv:2503.06958v1`) without local admissibility of $z$ on
+`2507_DS_stability.tex:455-461`, `arXiv:2503.06958v3`) without local admissibility of $z$ on
 $\partial(\{i\} \times [\alpha, \beta])$: on `hardSquareForbidden` with $i = 0$,
 $[\alpha, \beta] = [0, 1]$, and $z \equiv \mathrm{true}$, both $(1, 0)$ and $(1, 1)$ lie in
 $\partial(\{0\} \times [0, 1])$ and form a forbidden vertical pair, so no configuration $w$

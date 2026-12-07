@@ -22,7 +22,7 @@ public import TauCeti.Dynamics.Flow.OfLipschitz
 Formalization of the general dynamical systems setup, equispaced observation grid, asymptotic and
 empirical trajectory mean and standard deviation, Valid Prediction Time
 ($\mathsf{VPT}_\varepsilon$), translation and scale invariance, Lyapunov time conversion, and
-exponential error-growth threshold scaling for `arXiv:2507.09652v1` (*"Machine-Precision Prediction
+exponential error-growth threshold scaling for `arXiv:2507.09652v2` (*"Machine-Precision Prediction
 of Low-Dimensional Chaotic Systems from Noise-Free Data"* by Christof Schötz and Niklas Boers),
 proved under standard Lean axioms.
 
@@ -86,7 +86,7 @@ proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2507.09652v1` (`sec_setup.tex`):
+- `arXiv:2507.09652v2` (`sec_setup.tex`):
   - Autonomous ODE $\dot u(t) = f(u(t))$ on $\mathbb{R}^d$, shift invariance, existence and
     uniqueness for globally Lipschitz vector fields, and memoryless propagator property
     $u(t + \Delta t) = \Phi_{\Delta t}(u(t))$: `IsOdeSolution`,
@@ -111,10 +111,10 @@ proved under standard Lean axioms.
     $\mathsf{VPT}_{\varepsilon_2} =
       \mathsf{VPT}_{\varepsilon_1} + \log(\varepsilon_2 / \varepsilon_1)$:
     `continuousVPT_threshold_shift`.
-- `arXiv:2507.09652v1` (`sec_app_lyapunov.tex`):
+- `arXiv:2507.09652v2` (`sec_app_lyapunov.tex`):
   - Conversion of system time to Lyapunov time via multiplication by the largest Lyapunov exponent:
     `toLyapunovTime`.
-- `arXiv:2507.09652v1` (`sec_app_vpt.tex`, `\label{app:sec:vptref}` and `sec_intro.tex`):
+- `arXiv:2507.09652v2` (`sec_app_vpt.tex`, `\label{app:sec:vptref}` and `sec_intro.tex`):
   - Analytical VPT estimate $\mathsf{VPT}_\varepsilon = \log(\varepsilon \sigma / \varepsilon_0)$
     and $\log(10)$ gain from tenfold error reduction: `continuousVPT`,
     `exp_error_le_iff_le_continuousVPT`, `exp_error_le_iff_le_continuousVPT_div`,

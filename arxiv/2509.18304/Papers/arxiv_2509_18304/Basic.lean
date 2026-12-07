@@ -30,7 +30,7 @@ import Mathlib.Topology.Instances.EReal.Lemmas
 
 Core definitions and elementary properties for simple convex bilevel optimization problems
 $$\min_{x \in X_g} f(x), \quad \text{where } X_g := \arg\min_{z \in X} g(z),$$
-on a finite-dimensional Euclidean space `E`, following `arXiv:2509.18304v1` (`main.tex`).
+on a finite-dimensional Euclidean space `E`, following `arXiv:2509.18304v2` (`main.tex`).
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ on a finite-dimensional Euclidean space `E`, following `arXiv:2509.18304v1` (`ma
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2509.18304v1`):
+Anchored to `main.tex` (`arXiv:2509.18304v2`):
 
 - `\label{eq:convex-problem}`, `\label{eq:convex-bilevel}`: `lowerOptVal`, `lowerOptSet`,
   `bilevelOptVal`, `bilevelOptSet`.

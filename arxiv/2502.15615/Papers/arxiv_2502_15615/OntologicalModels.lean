@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alisson Tezzin, Bárbara Amaral, Jonte R.
    Hance, "Sufficiency of the counterfactual account of Lüders' rule to rule out ontological
-   models of quantum mechanics", arXiv:2502.15615 (v1), https://arxiv.org/abs/2502.15615v1, DOI:
+   models of quantum mechanics", arXiv:2502.15615 (v3), https://arxiv.org/abs/2502.15615v3, DOI:
    https://doi.org/10.1103/65zd-1lys. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Probability.ConditionalProbability
 
 Formalization of Section 5 (`sec:omf`), Section 6.1 (`sec:analyzingModels`), Section 7.2
 (`sec:contrastingPictures`), and Appendix B (Proofs of Lemma 2, Corollary 1, and Lemma 4) of
-Tezzin, Amaral, and Hance (*Phys. Rev. A* 112, 052208, `arXiv:2502.15615v1`).
+Tezzin, Amaral, and Hance (*Phys. Rev. A* 112, 052208, `arXiv:2502.15615v3`).
 
 ## Main declarations
 
@@ -67,7 +67,7 @@ Tezzin, Amaral, and Hance (*Phys. Rev. A* 112, 052208, `arXiv:2502.15615v1`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2502.15615v1`):
+- `main.tex` (`arXiv:2502.15615v3`):
   - Section 5 (`sec:omf`, `def:ontologicalModel`, Eqs. (45)–(47), `ll. 388–406`):
     `kernelCondMeasure`, `StateUpdatingOntologicalModel`.
   - Section 5.2 (`sec:detModels`, `def:detOntologicalModel`, Eqs. (54)–(55), `ll. 445–461`):

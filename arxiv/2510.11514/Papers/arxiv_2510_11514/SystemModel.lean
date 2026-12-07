@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Yinchao Yang, Yahao Ding, Zhaohui Yang,
    Chongwen Huang, Zhaoyang Zhang, Dusit Niyato, Mohammad Shikh-Bahaei, "Toward Efficient and
    Privacy-Aware eHealth Systems: An Integrated Sensing, Computing, and Semantic Communication
-   Approach", arXiv:2510.11514 (v1), https://arxiv.org/abs/2510.11514. Original paper copyright
+   Approach", arXiv:2510.11514 (v2), https://arxiv.org/abs/2510.11514. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,11 +25,11 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import Mathlib.Probability.Distributions.Gaussian.Fernique
 
 /-!
-# System, Signal, Communication, and Sensing Models (`arXiv:2510.11514v1`, Section II)
+# System, Signal, Communication, and Sensing Models (`arXiv:2510.11514v2`, Section II)
 
 This module formalizes Section II of Yang et al., *"Toward Efficient and Privacy-Aware eHealth
 Systems: An Integrated Sensing, Computing, and Semantic Communication Approach"*
-(`arXiv:2510.11514v1`):
+(`arXiv:2510.11514v2`):
 
 - Transmit signal model (`\eqref{signal model}`, `\eqref{eq9}`): dual-functional beamforming
   matrices `W`, `R`, uncorrelated zero-mean unit-covariance symbols `c`, `z`, rank-one

@@ -16,7 +16,7 @@ public import Papers.arxiv_2510_08307.SchoutenBracket
 # Bilinearity and Cofactor-Unshuffle Expansion for the Schouten–Nijenhuis Bracket
 
 Bilinearity of `SmoothMultivector.schoutenBracket` and determinant cofactor/unshuffle identities
-supporting the decomposable wedge expansion formula (`\label{E2}`, `main.tex:207-212`) in
+supporting the decomposable wedge expansion formula (Section 2, `main.tex:207-212`) in
 C. Sardón and X. Zhao, *(Quasi) Hamiltonian Systems and Non-Decomposable Poisson Geometry*
 (`arXiv:2510.08307v1`).
 
@@ -35,7 +35,7 @@ C. Sardón and X. Zhao, *(Quasi) Hamiltonian Systems and Non-Decomposable Poisso
 - `main.tex` (`arXiv:2510.08307v1`, Section 2, `main.tex:184-213`).
 -/
 
-@[expose] public section
+public section
 
 open Bundle Filter Manifold Matrix Module Set VectorField TauCeti
 open scoped ContDiff Manifold Topology
@@ -508,6 +508,7 @@ lemma vectorFieldDerivation_det_apply
   rw [Finset.sum_comm]
 
 /-- Complement of a `q`-subset inside `Fin (p + q)`, viewed as a `p`-subset. -/
+@[expose]
 def complCard {p q : ℕ} (s : Set.powersetCard (Fin (p + q)) q) :
     Set.powersetCard (Fin (p + q)) p :=
   ⟨Finset.univ \ s.val, by

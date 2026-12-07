@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qifeng Hu, Shamsulhaq Basir, Inanc Senocak,
    "Conditionally adaptive augmented Lagrangian method for physics-informed learning of forward
-   and inverse problems", arXiv:2508.15695 (v1), https://arxiv.org/abs/2508.15695v1. Original
+   and inverse problems", arXiv:2508.15695 (v2), https://arxiv.org/abs/2508.15695v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,9 +13,9 @@ module
 
 public import PaperLib.NumericalAnalysis.Approximation.RelativeL2Error
 public import PaperLib.Optimization.GameTheory.ZeroSum
-public import PaperLib.Optimization.Minimax.SionMinimax
 public import PaperLib.Optimization.NonlinearProgramming.KarushKuhnTucker
 
+import PaperLib.Optimization.Minimax.SionMinimax
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Tactic.FieldSimp
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 Formalization of the constrained optimization formulation, heterogeneous augmented Lagrangian,
 minimax weak duality, coordinate dual derivative, proximal-regularization derivation of ALM,
 exact point-wise vs. constraint-aggregation variance identity, and intended-domain witness from
-`arXiv:2508.15695v1` (Sections 2–3 and Appendix C.0–C.1).
+`arXiv:2508.15695v2` (Sections 2–3 and Appendix C.0–C.1).
 
 ## Main declarations
 
@@ -51,19 +51,19 @@ exact point-wise vs. constraint-aggregation variance identity, and intended-doma
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2508.15695v1`):
-- `\label{eq:constrained_problem}`, Section 2 minimax:
+Anchored to `main.tex` (`arXiv:2508.15695v2`):
+- Eq. (1) (`main.tex:185`), Section 2 minimax:
   `eqConstrainedProgram`, `scalarAugLagrangian`, `augLagrangian_maximin_le_minimax`,
   `augLagrangian_completeLattice_weak_duality`, `augLagrangian_maximin_le_feasible`.
-- `\label{eq:proposed_max_min}` and dual gradient (`main.tex:309`): `heteroAugLagrangian`,
+- Eq. (5) (`main.tex:297`) and dual gradient (`main.tex:309`): `heteroAugLagrangian`,
   `hasDerivAt_heteroAugLagrangian_lam`.
-- `\label{eq:unconstrained_lagrange_multiplier_method}`,
-  `\label{eq:dual_optimal_cond2}`: `classicalLagrangian`, `bddAbove_classicalLagrangian_iff`,
+- Appendix C Eqs. (45), (48) (`main.tex:1625-1651`): `classicalLagrangian`,
+  `bddAbove_classicalLagrangian_iff`,
   `proxLagrangian`, `proxLagrangian_eq_heteroAugLagrangian_sub`,
   `proxLagrangian_le_heteroAugLagrangian`, `proxLagrangian_eq_heteroAugLagrangian_iff`,
   `hasDerivAt_proxLagrangian_coord`, `deriv_proxLagrangian_coord_eq_zero_iff`,
   `isMaxOn_proxLagrangian_update`, `augLagrangian_intended_domain_witness`.
-- `\label{sec:appendixc_comp}`, `\label{eq:lambda_mu_avg_from_pntw}`: `pointwiseAugLoss`,
+- Appendix C.1, Eq. (54) (`main.tex:1666-1715`): `pointwiseAugLoss`,
   `aggregatedAugLoss`, `mean_sq_eq_sampleMean_sq_add_sampleVariance`,
   `pointwiseAugLoss_eq_card_mul_aggregatedAugLoss_add_var`,
   `card_mul_aggregatedAugLoss_le_pointwiseAugLoss`,
@@ -74,7 +74,7 @@ Anchored to `main.tex` (`arXiv:2508.15695v1`):
 None in the sections formalized in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_15695
 
@@ -96,17 +96,17 @@ def eqConstrainedProgram (J : E → ℝ) (C : ι → E → ℝ) :
 
 /-- Definitional unfolding of `eqConstrainedProgram`. -/
 theorem eqConstrainedProgram_def (J : E → ℝ) (C : ι → E → ℝ) :
-    eqConstrainedProgram J C = ⟨J, C, Empty.elim⟩ := rfl
+    eqConstrainedProgram J C = ⟨J, C, Empty.elim⟩ := by rfl
 
 /-- Objective field of `eqConstrainedProgram J C` equals `J`. -/
 @[simp, grind =]
 theorem eqConstrainedProgram_obj (J : E → ℝ) (C : ι → E → ℝ) :
-    (eqConstrainedProgram J C).obj = J := rfl
+    (eqConstrainedProgram J C).obj = J := by rfl
 
 /-- Equality-constraint field of `eqConstrainedProgram J C` equals `C`. -/
 @[simp, grind =]
 theorem eqConstrainedProgram_eqCon (J : E → ℝ) (C : ι → E → ℝ) :
-    (eqConstrainedProgram J C).eqCon = C := rfl
+    (eqConstrainedProgram J C).eqCon = C := by rfl
 
 /-- Feasibility characterization for `eqConstrainedProgram`: since there are no inequality
 constraints, feasibility reduces to `∀ i, C i θ = 0`. -/
@@ -122,13 +122,13 @@ variable [Fintype ι]
 
 /-- Classical (unregularized) Lagrangian
 $\mathcal{L}_{\mathrm{cl}}(\theta, \bar{\lambda}) = J(\theta) + \sum_i \bar{\lambda}_i C_i(\theta)$
-from `\eqref{eq:unconstrained_lagrange_multiplier_method}`. -/
+from Appendix C, Eq. (45) (`main.tex:1625`). -/
 def classicalLagrangian (J : E → ℝ) (C : ι → E → ℝ) (θ : E) (barLam : ι → ℝ) : ℝ :=
   J θ + ∑ i : ι, barLam i * C i θ
 
 /-- Definitional unfolding of `classicalLagrangian`. -/
 theorem classicalLagrangian_def (J : E → ℝ) (C : ι → E → ℝ) (θ : E) (barLam : ι → ℝ) :
-    classicalLagrangian J C θ barLam = J θ + ∑ i : ι, barLam i * C i θ := rfl
+    classicalLagrangian J C θ barLam = J θ + ∑ i : ι, barLam i * C i θ := by rfl
 
 /-- Unboundedness of the classical inner maximization unless feasibility holds (Appendix C.0):
 `barLam ↦ classicalLagrangian J C θ barLam` is bounded above if and only if
@@ -168,7 +168,7 @@ noncomputable def heteroAugLagrangian (J : E → ℝ) (C : ι → E → ℝ) (θ
 /-- Definitional unfolding of `heteroAugLagrangian`. -/
 theorem heteroAugLagrangian_def (J : E → ℝ) (C : ι → E → ℝ) (θ : E) (lam μ : ι → ℝ) :
     heteroAugLagrangian J C θ lam μ =
-      J θ + ∑ i : ι, lam i * C i θ + (1 / 2 : ℝ) * ∑ i : ι, μ i * C i θ ^ 2 := rfl
+      J θ + ∑ i : ι, lam i * C i θ + (1 / 2 : ℝ) * ∑ i : ι, μ i * C i θ ^ 2 := by rfl
 
 /-- Scalar-penalty augmented Lagrangian
 $\mathcal{L}(\theta; \lambda, \mu) = J(\theta) + \sum_i \lambda_i C_i(\theta) +
@@ -180,13 +180,13 @@ noncomputable def scalarAugLagrangian (J : E → ℝ) (C : ι → E → ℝ) (θ
 /-- Definitional unfolding of `scalarAugLagrangian`. -/
 theorem scalarAugLagrangian_def (J : E → ℝ) (C : ι → E → ℝ) (θ : E) (lam : ι → ℝ) (μ : ℝ) :
     scalarAugLagrangian J C θ lam μ =
-      J θ + ∑ i : ι, lam i * C i θ + (1 / 2 : ℝ) * ∑ i : ι, μ * C i θ ^ 2 := rfl
+      J θ + ∑ i : ι, lam i * C i θ + (1 / 2 : ℝ) * ∑ i : ι, μ * C i θ ^ 2 := by rfl
 
 /-- When all constraint-specific penalties equal a constant $\mu$, `heteroAugLagrangian`
 reduces to `scalarAugLagrangian`. -/
 theorem heteroAugLagrangian_const_eq_scalar (J : E → ℝ) (C : ι → E → ℝ) (θ : E)
     (lam : ι → ℝ) (μ : ℝ) :
-    heteroAugLagrangian J C θ lam (fun _ ↦ μ) = scalarAugLagrangian J C θ lam μ := rfl
+    heteroAugLagrangian J C θ lam (fun _ ↦ μ) = scalarAugLagrangian J C θ lam μ := by rfl
 
 /-- Expanding `scalarAugLagrangian` with the scalar penalty factored out of the sum. -/
 theorem scalarAugLagrangian_eq (J : E → ℝ) (C : ι → E → ℝ) (θ : E) (lam : ι → ℝ) (μ : ℝ) :
@@ -203,7 +203,7 @@ theorem heteroAugLagrangian_eq_of_isFeasible {J : E → ℝ} {C : ι → E → �
   simp [heteroAugLagrangian_def, hc]
 
 /-- Coordinate derivative of `heteroAugLagrangian` with respect to $\lambda_i$ (`main.tex`,
-`\eqref{eq:proposed_max_min}`):
+Section 3, Eq. (5)):
 $\frac{\partial \mathcal{L}(\theta, \lambda; \mu)}{\partial \lambda_i} = C_i(\theta)$,
 showing that the dual update $\lambda \leftarrow \lambda + \mu \odot C(\theta)$ moves along
 the exact coordinate-gradient direction of $\mathcal{L}$ with respect to $\lambda$. -/
@@ -306,7 +306,7 @@ noncomputable def proxLagrangian (J : E → ℝ) (C : ι → E → ℝ) (θ : E)
 theorem proxLagrangian_def (J : E → ℝ) (C : ι → E → ℝ) (θ : E) (barLam lam μ : ι → ℝ) :
     proxLagrangian J C θ barLam lam μ =
       J θ + ∑ i : ι, barLam i * C i θ -
-        ∑ i : ι, (1 / (2 * μ i)) * (barLam i - lam i) ^ 2 := rfl
+        ∑ i : ι, (1 / (2 * μ i)) * (barLam i - lam i) ^ 2 := by rfl
 
 /-- Exact completion-of-squares identity expressing the proximal-regularized Lagrangian as
 `heteroAugLagrangian` minus a nonnegative quadratic proximal penalty around `lam + μ * C θ`. -/
@@ -375,7 +375,7 @@ theorem isMaxOn_proxLagrangian_update (J : E → ℝ) (C : ι → E → ℝ) (θ
   exact proxLagrangian_le_heteroAugLagrangian J C θ barLam lam hμ
 
 /-- Coordinate derivative of `proxLagrangian` with respect to $\bar{\lambda}_i$
-(`\eqref{eq:dual_optimal_cond}`):
+(Appendix C, Eq. (47)):
 $\frac{\partial \mathcal{L}_{\mathrm{prox}}}{\partial \bar{\lambda}_i} =
 C_i(\theta) - \frac{1}{\mu_i}(\bar{\lambda}_i - \lambda_i)$ for $\mu_i \neq 0$. -/
 theorem hasDerivAt_proxLagrangian_coord [DecidableEq ι] (J : E → ℝ) (C : ι → E → ℝ) (θ : E)
@@ -531,7 +531,7 @@ noncomputable def pointwiseAugLoss (JF : ιF → ℝ) (CB lam μ : ιB → ℝ) 
 /-- Definitional unfolding of `pointwiseAugLoss`. -/
 theorem pointwiseAugLoss_def (JF : ιF → ℝ) (CB lam μ : ιB → ℝ) :
     pointwiseAugLoss JF CB lam μ =
-      (∑ i : ιF, JF i) + (∑ j : ιB, lam j * CB j) + (1 / 2 : ℝ) * ∑ j : ιB, μ j * CB j ^ 2 :=
+      (∑ i : ιF, JF i) + (∑ j : ιB, lam j * CB j) + (1 / 2 : ℝ) * ∑ j : ιB, μ j * CB j ^ 2 := by
   rfl
 
 /-- Constraint-aggregation augmented Lagrangian loss
@@ -546,7 +546,7 @@ noncomputable def aggregatedAugLoss (JF : ιF → ℝ) (CB : ιB → ℝ) (lamB 
 theorem aggregatedAugLoss_def (JF : ιF → ℝ) (CB : ιB → ℝ) (lamB μB : ℝ) :
     aggregatedAugLoss JF CB lamB μB =
       ProbabilityTheory.sampleMean JF + lamB * ProbabilityTheory.sampleMean CB +
-        (1 / 2 : ℝ) * μB * ProbabilityTheory.sampleMean CB ^ 2 := rfl
+        (1 / 2 : ℝ) * μB * ProbabilityTheory.sampleMean CB ^ 2 := by rfl
 
 /-- Mean-of-squares variance identity:
 $\frac{1}{N_B} \sum_j (C_B^{(j)})^2 = \bar{C}_B^2 + \mathrm{sampleVariance}(C_B)$,

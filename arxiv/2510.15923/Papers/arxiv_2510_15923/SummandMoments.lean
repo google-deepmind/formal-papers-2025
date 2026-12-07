@@ -54,7 +54,7 @@ generalized Binet expansion of `SpectralBinet` under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to the mean and variance parts of Theorem 1.23 (`\label{thm: number_of_summands}`) of
+Corresponds to the mean and variance parts of Theorem 1.23 of
 `main.tex`, derived via the exact generating-function expressions of
 Theorem 3.12.
 

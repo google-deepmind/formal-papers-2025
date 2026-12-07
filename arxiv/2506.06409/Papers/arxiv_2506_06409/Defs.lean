@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Dor Tsur, Carol Xuan Long, Claudio Mayrink
    Verdun, Hsiang Hsu, Chen-Fu Chen, Haim Permuter, Sajani Vithana, Flavio P. Calmon,
    "HeavyWater and SimplexWater: Distortion-Free LLM Watermarks for Low-Entropy Next-Token
-   Predictions", arXiv:2506.06409 (v1), https://arxiv.org/abs/2506.06409v1. Original paper
+   Predictions", arXiv:2506.06409 (v2), https://arxiv.org/abs/2506.06409v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ public import TauCeti.MeasureTheory.OptimalTransport.Finite.TransportMatrix
 This module defines the foundational objects of the optimal-transport watermarking framework of
 Tsur, Long, Mayrink Verdun, Hsu, Chen, Permuter, Vithana, and Calmon,
 *"HeavyWater and SimplexWater: Distortion-Free LLM Watermarks for Low-Entropy Next-Token
-Predictions"*, `arXiv:2506.06409v1`, using canonical `Mathlib`, `TauCeti`, and `PaperLib`
+Predictions"*, `arXiv:2506.06409v2`, using canonical `Mathlib`, `TauCeti`, and `PaperLib`
 carriers (`PMF`, `PMF.uniformFintype`, `TauCeti.TransportMatrix`,
 `InformationTheory.pmfMinEntropy`, `InformationTheory.IsKSource`, and `hammingDist`).
 
@@ -56,10 +56,11 @@ carriers (`PMF`, `PMF.uniformFintype`, `TauCeti.TransportMatrix`,
 
 ## Formalization Notes
 
-None in this module (see `README.md#formalization-notes` for errata in downstream sections).
+None in this module (see `README.md#formalization-notes` for statement refinements in downstream
+sections).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_06409
 
@@ -77,7 +78,7 @@ noncomputable def maxProb (p : PMF ι) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (fun x ↦ (p x).toReal)
 
 lemma maxProb_def (p : PMF ι) :
-    maxProb p = Finset.univ.sup' Finset.univ_nonempty (fun x ↦ (p x).toReal) := rfl
+    maxProb p = Finset.univ.sup' Finset.univ_nonempty (fun x ↦ (p x).toReal) := (rfl)
 
 lemma toReal_le_maxProb (p : PMF ι) (x : ι) : (p x).toReal ≤ maxProb p :=
   Finset.le_sup' (f := fun y ↦ (p y).toReal) (Finset.mem_univ x)
@@ -108,7 +109,7 @@ corresponding to Definition 1 (`def:low-entropy distributions`). -/
 noncomputable def minEntropyBits (p : PMF ι) : ℝ :=
   -Real.logb 2 (maxProb p)
 
-lemma minEntropyBits_def (p : PMF ι) : minEntropyBits p = -Real.logb 2 (maxProb p) := rfl
+lemma minEntropyBits_def (p : PMF ι) : minEntropyBits p = -Real.logb 2 (maxProb p) := (rfl)
 
 lemma minEntropyBits_nonneg (p : PMF ι) : 0 ≤ minEntropyBits p := by
   rw [minEntropyBits_def, neg_nonneg]
@@ -141,7 +142,7 @@ theorem minEntropyBits_eq_pmfMinEntropy_div_log_two (p : PMF ι) :
 def IsLowEntropy (p : PMF ι) : Prop :=
   minEntropyBits p ≤ 1
 
-lemma isLowEntropy_def (p : PMF ι) : IsLowEntropy p = (minEntropyBits p ≤ 1) := rfl
+lemma isLowEntropy_def (p : PMF ι) : IsLowEntropy p = (minEntropyBits p ≤ 1) := (rfl)
 
 /-- A distribution is low-entropy iff at least one token has probability at least $1/2$. -/
 theorem isLowEntropy_iff_exists_half_le (p : PMF ι) :
@@ -282,10 +283,17 @@ def spikeSet (ι : Type*) [Fintype ι] (lam : ℝ) : Set (PMF ι) :=
   {p : PMF ι | ∃ (i j : ι) (hij : i ≠ j) (h0 : 0 ≤ lam) (h1 : lam ≤ 1),
     p = spikeDist i j hij lam h0 h1}
 
+lemma mem_spikeSet_iff {ι : Type*} [Fintype ι] {lam : ℝ} {p : PMF ι} :
+    p ∈ spikeSet ι lam ↔
+      ∃ (i j : ι) (hij : i ≠ j) (h0 : 0 ≤ lam) (h1 : lam ≤ 1),
+        p = spikeDist i j hij lam h0 h1 := by rfl
+
 lemma spikeSet_subset_lowEntropySet {ι : Type*} [Fintype ι] {lam : ℝ}
     (hlo : (1 / 2 : ℝ) ≤ lam) (hhi : lam ≤ 1) :
     spikeSet ι lam ⊆ lowEntropySet ι lam := by
-  rintro p ⟨i, j, hij, h0, h1, rfl⟩
+  rintro p hp
+  rw [mem_spikeSet_iff] at hp
+  rcases hp with ⟨i, j, hij, h0, h1, rfl⟩
   exact spikeDist_mem_lowEntropySet i j hij hlo hhi
 
 lemma spikeSet_nonempty {ι : Type*} [Fintype ι] [Nontrivial ι] {lam : ℝ}
@@ -327,11 +335,11 @@ def boolScore (f : ι → κ → Bool) (x : ι) (s : κ) : ℝ :=
   if f x s then 1 else 0
 
 lemma boolScore_def (f : ι → κ → Bool) :
-    boolScore f = fun x s ↦ if f x s then (1 : ℝ) else 0 := rfl
+    boolScore f = fun x s ↦ if f x s then (1 : ℝ) else 0 := (rfl)
 
 @[simp]
 lemma boolScore_apply (f : ι → κ → Bool) (x : ι) (s : κ) :
-    boolScore f x s = if f x s then 1 else 0 := rfl
+    boolScore f x s = if f x s then 1 else 0 := (rfl)
 
 /-- Predicate characterizing real-valued binary score functions
 $\mathcal{F}_{\mathsf{bin}} = \{f : \mathcal{X} \times \mathcal{S} \to \{0, 1\}\}$
@@ -340,7 +348,7 @@ def IsBinaryScore (f : ι → κ → ℝ) : Prop :=
   ∀ x s, f x s = 0 ∨ f x s = 1
 
 lemma isBinaryScore_def (f : ι → κ → ℝ) :
-    IsBinaryScore f = ∀ x s, f x s = 0 ∨ f x s = 1 := rfl
+    IsBinaryScore f = ∀ x s, f x s = 0 ∨ f x s = 1 := (rfl)
 
 lemma isBinaryScore_boolScore (f : ι → κ → Bool) : IsBinaryScore (boolScore f) := by
   intro x s
@@ -361,11 +369,11 @@ def binaryTilt (p : ι → ℝ) (f : ι → κ → Bool) (s : κ) (δ : ℝ) (x 
   p x * (1 + δ * if f x s then 1 else -1)
 
 lemma binaryTilt_def (p : ι → ℝ) (f : ι → κ → Bool) (s : κ) (δ : ℝ) :
-    binaryTilt p f s δ = fun x ↦ p x * (1 + δ * if f x s then 1 else -1) := rfl
+    binaryTilt p f s δ = fun x ↦ p x * (1 + δ * if f x s then 1 else -1) := (rfl)
 
 @[simp]
 lemma binaryTilt_apply (p : ι → ℝ) (f : ι → κ → Bool) (s : κ) (δ : ℝ) (x : ι) :
-    binaryTilt p f s δ x = p x * (1 + δ * if f x s then 1 else -1) := rfl
+    binaryTilt p f s δ x = p x * (1 + δ * if f x s then 1 else -1) := (rfl)
 
 /-- Unnormalized HeavyWater tilting operation (`neurips_2025.tex:1307`):
 $p(x) (1 + \delta \cdot \mathrm{sign}(f(x,s)))$. -/
@@ -373,11 +381,11 @@ noncomputable def heavyWaterTilt (p : ι → ℝ) (f : ι → κ → ℝ) (s : �
   p x * (1 + δ * SignType.sign (f x s))
 
 lemma heavyWaterTilt_def (p : ι → ℝ) (f : ι → κ → ℝ) (s : κ) (δ : ℝ) :
-    heavyWaterTilt p f s δ = fun x ↦ p x * (1 + δ * SignType.sign (f x s)) := rfl
+    heavyWaterTilt p f s δ = fun x ↦ p x * (1 + δ * SignType.sign (f x s)) := (rfl)
 
 @[simp]
 lemma heavyWaterTilt_apply (p : ι → ℝ) (f : ι → κ → ℝ) (s : κ) (δ : ℝ) (x : ι) :
-    heavyWaterTilt p f s δ x = p x * (1 + δ * SignType.sign (f x s)) := rfl
+    heavyWaterTilt p f s δ x = p x * (1 + δ * SignType.sign (f x s)) := (rfl)
 
 /-- Average score test statistic $\frac{1}{n}\sum_{t=1}^n f(x_t, s_t)$ used by the threshold
 detector (`neurips_2025.tex:596, 773`, Algorithm 2 `fig:detection_algo`). -/
@@ -385,7 +393,7 @@ noncomputable def avgScore {n : ℕ} (f : ι → κ → ℝ) (xs : Fin n → ι 
   (n : ℝ)⁻¹ * ∑ t : Fin n, f (xs t).1 (xs t).2
 
 lemma avgScore_def {n : ℕ} (f : ι → κ → ℝ) (xs : Fin n → ι × κ) :
-    avgScore f xs = (n : ℝ)⁻¹ * ∑ t : Fin n, f (xs t).1 (xs t).2 := rfl
+    avgScore f xs = (n : ℝ)⁻¹ * ∑ t : Fin n, f (xs t).1 (xs t).2 := (rfl)
 
 end ScoresAndTilt
 
@@ -401,7 +409,7 @@ noncomputable def scoreExp (f : ι → κ → ℝ) {p : PMF ι} {q : PMF κ}
   A.cost (fun z ↦ f z.1 z.2)
 
 lemma scoreExp_def (f : ι → κ → ℝ) {p : PMF ι} {q : PMF κ} (A : TransportMatrix p q) :
-    scoreExp f A = A.cost (fun z ↦ f z.1 z.2) := rfl
+    scoreExp f A = A.cost (fun z ↦ f z.1 z.2) := (rfl)
 
 lemma scoreExp_eq_sum (f : ι → κ → ℝ) {p : PMF ι} {q : PMF κ} (A : TransportMatrix p q) :
     scoreExp f A = ∑ x : ι, ∑ s : κ, f x s * A.toRealFun (x, s) := by
@@ -412,7 +420,7 @@ noncomputable def indepScoreExp (f : ι → κ → ℝ) (p : PMF ι) (q : PMF κ
   scoreExp f (TransportMatrix.independent p q)
 
 lemma indepScoreExp_def (f : ι → κ → ℝ) (p : PMF ι) (q : PMF κ) :
-    indepScoreExp f p q = scoreExp f (TransportMatrix.independent p q) := rfl
+    indepScoreExp f p q = scoreExp f (TransportMatrix.independent p q) := (rfl)
 
 lemma indepScoreExp_eq_sum (f : ι → κ → ℝ) (p : PMF ι) (q : PMF κ) :
     indepScoreExp f p q = ∑ x : ι, ∑ s : κ, f x s * ((p x).toReal * (q s).toReal) := by
@@ -436,7 +444,7 @@ noncomputable def couplingGap (f : ι → κ → ℝ) {p : PMF ι} {q : PMF κ}
   scoreExp f A - indepScoreExp f p q
 
 lemma couplingGap_def (f : ι → κ → ℝ) {p : PMF ι} {q : PMF κ} (A : TransportMatrix p q) :
-    couplingGap f A = scoreExp f A - indepScoreExp f p q := rfl
+    couplingGap f A = scoreExp f A - indepScoreExp f p q := (rfl)
 
 lemma couplingGap_independent (f : ι → κ → ℝ) (p : PMF ι) (q : PMF κ) :
     couplingGap f (TransportMatrix.independent p q) = 0 :=
@@ -464,7 +472,7 @@ noncomputable def detectionGapAt (f : ι → κ → ℝ) (p : PMF ι) : ℝ :=
 
 lemma detectionGapAt_def (f : ι → κ → ℝ) (p : PMF ι) :
     detectionGapAt f p =
-      sSup (Set.range fun A : TransportMatrix p (PMF.uniformFintype κ) ↦ couplingGap f A) := rfl
+      sSup (Set.range fun A : TransportMatrix p (PMF.uniformFintype κ) ↦ couplingGap f A) := (rfl)
 
 /-- Attainment of the supremum in `detectionGapAt`. -/
 theorem exists_couplingGap_eq_detectionGapAt (f : ι → κ → ℝ) (p : PMF ι) :
@@ -510,7 +518,7 @@ noncomputable def worstCaseDetectionGap (f : ι → κ → ℝ) (lam : ℝ) : �
   sInf (detectionGapAt f '' lowEntropySet ι lam)
 
 lemma worstCaseDetectionGap_def (f : ι → κ → ℝ) (lam : ℝ) :
-    worstCaseDetectionGap f lam = sInf (detectionGapAt f '' lowEntropySet ι lam) := rfl
+    worstCaseDetectionGap f lam = sInf (detectionGapAt f '' lowEntropySet ι lam) := (rfl)
 
 lemma worstCaseDetectionGap_nonneg [Nontrivial ι] (f : ι → κ → ℝ) {lam : ℝ}
     (hlo : (1 / 2 : ℝ) ≤ lam) (hhi : lam ≤ 1) :
@@ -540,7 +548,7 @@ noncomputable def maxBinaryDetectionGap (ι κ : Type*) [Fintype ι] [Fintype κ
 
 lemma maxBinaryDetectionGap_def (ι κ : Type*) [Fintype ι] [Fintype κ] [Nonempty κ] (lam : ℝ) :
     maxBinaryDetectionGap ι κ lam =
-      sSup (Set.range fun f : ι → κ → Bool ↦ worstCaseDetectionGap (boolScore f) lam) := rfl
+      sSup (Set.range fun f : ι → κ → Bool ↦ worstCaseDetectionGap (boolScore f) lam) := (rfl)
 
 /-- Attainment of `maxBinaryDetectionGap` by a binary score function (since `ι → κ → Bool` is
 finite and nonempty). -/
@@ -596,5 +604,23 @@ lemma maxBinaryDetectionGap_eq_sSup_isBinaryScore (lam : ℝ) :
     exact ⟨g, rfl⟩
 
 end MaxBinaryDetectionGap
+
+/-- Nonzero evaluation witness for `minEntropyBits`: `H_min(Unif(Fin 2)) = 1`. -/
+theorem minEntropyBits_uniform_fin2 :
+    minEntropyBits (PMF.uniformFintype (Fin 2)) = 1 := by
+  obtain ⟨x, hx⟩ := exists_toReal_eq_maxProb (PMF.uniformFintype (Fin 2))
+  have hmax : maxProb (PMF.uniformFintype (Fin 2)) = 1 / 2 := by
+    rw [← hx, PMF.uniformFintype_apply, ENNReal.toReal_inv, ENNReal.toReal_natCast,
+      Fintype.card_fin]
+    norm_num
+  rw [minEntropyBits_def, hmax, show (1 / 2 : ℝ) = (2 : ℝ)⁻¹ by norm_num, Real.logb_inv,
+    Real.logb_self_eq_one (by norm_num), neg_neg]
+
+/-- Nonzero evaluation witness for `avgScore` on a two-token binary indicator score. -/
+theorem avgScore_fin2_eval :
+    avgScore (fun x s : Fin 2 ↦ if x = s then (1 : ℝ) else 0)
+      (fun t : Fin 2 ↦ if t = 0 then (0, 0) else (1, 0)) = 1 / 2 := by
+  rw [avgScore_def, Fin.sum_univ_two]
+  norm_num
 
 end Papers.arxiv_2506_06409

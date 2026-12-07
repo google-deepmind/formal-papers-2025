@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gil Goldshlager, Jiang Hu, Lin Lin, "A
    Sketch-and-Project Analysis of Subsampled Natural Gradient Algorithms", arXiv:2508.21022
-   (v1), https://arxiv.org/abs/2508.21022v1. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2508.21022v3. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
 # Linear Least-Quadratics Convergence of SVS-SNG, Deterministic NGD, and Second-Moment Bounds
 
 This module formalizes the small-sample convergence theory for linear least-quadratics (LLQ) from
-Section 5 and Appendix E of `arXiv:2508.21022v1` under standard Lean axioms, together with all
+Section 5 and Appendix E of `arXiv:2508.21022v3` under standard Lean axioms, together with all
 four preliminary characterizations of the second-moment constant `γ = secondMomentGamma` and a
 concrete non-scalar `Fin 2` non-vacuity witness.
 
@@ -42,11 +42,11 @@ concrete non-scalar `Fin 2` non-vacuity witness.
 
 ## Source correspondence
 
-- `arXiv:2508.21022v1`, Section 5, Theorem 5.1 and Appendix E: `svs_sng_llq_convergence`,
+- `arXiv:2508.21022v3`, Section 5, Theorem 5.1 and Appendix E: `svs_sng_llq_convergence`,
   `svs_sng_llq_convergence_of_le_div`.
-- `arXiv:2508.21022v1`, Section 5, Corollary 5.2 and Appendix E:
+- `arXiv:2508.21022v3`, Section 5, Corollary 5.2 and Appendix E:
   `ngdLinearIter`, `ngd_llq_convergence`, `sngLinearIterPMF_fullBatch_zero_llq_convergence`.
-- `arXiv:2508.21022v1`, Section 5, Proposition 5.3 and Appendix E:
+- `arXiv:2508.21022v3`, Section 5, Proposition 5.3 and Appendix E:
   `svsPMF_eq_unifBatchPMF_and_secondMomentGamma_of_mul_transpose_eq_one`,
   `secondMomentGamma_svsPMF_one_le_one`, `secondMomentGamma_svsPMF_one_zero_eq_one`,
   `secondMomentGamma_fullBatch_le_one`, `secondMomentGamma_unifBatchPMF_le`.

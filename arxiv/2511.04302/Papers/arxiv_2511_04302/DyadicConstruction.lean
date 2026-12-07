@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Measure.Prokhorov
 This module formalizes the dyadic tree branching product, inductive top-down mass capping,
 maximal saturated dyadic cover partition, total mass lower bound, and weak-* Radon probability
 measure extraction from the proof of Theorem 3.2 (Section 3, lines 217–393) of Nicolás Angelini
-and Úrsula Molter, *Two-Scale Frostman Measures* (`arXiv:2511.04302v1`).
+and Úrsula Molter, *Two-Scale Frostman Measures* (`arXiv:2511.04302v2`).
 
 ## Main declarations
 
@@ -28,7 +28,7 @@ and Úrsula Molter, *Two-Scale Frostman Measures* (`arXiv:2511.04302v1`).
   `Papers.arxiv_2511_04302.sum_inv_dyadicBranchingProd_activeChildren`,
   `Papers.arxiv_2511_04302.rpow_le_dyadicBranchingProd`: cumulative active branching product
   `\Phi_{m+1}(Q)`, projective mass preservation (line 251), and fine-scale lower bound
-  `2^{s(n-m)} \le \Phi_{m+1}(Q)` (`\eqref{muineqineq}`, line 367).
+  `2^{s(n-m)} \le \Phi_{m+1}(Q)` (Eq. (10), line 367).
 - `Papers.arxiv_2511_04302.activeDescendantsAtBase`,
   `Papers.arxiv_2511_04302.dyadicInitWeight`, `Papers.arxiv_2511_04302.rescaleDyadicWeight`,
   `Papers.arxiv_2511_04302.dyadicCappedWeight`, `Papers.arxiv_2511_04302.dyadicLevelMass`:
@@ -37,7 +37,7 @@ and Úrsula Molter, *Two-Scale Frostman Measures* (`arXiv:2511.04302v1`).
   `Papers.arxiv_2511_04302.dyadicCappedWeight_anti`,
   `Papers.arxiv_2511_04302.dyadicLevelMass_anti`,
   `Papers.arxiv_2511_04302.exists_saturated_dyadicAncestor`: coarse-scale upper bound
-  `\eqref{mu}`, step monotonicity `\eqref{ineqmu}`, and saturated ancestor existence.
+  Eq. (7), step monotonicity Eq. (8), and saturated ancestor existence.
 - `Papers.arxiv_2511_04302.line311_literal_formula_violates_monotonicity`: concrete compact-set
   counterexample on `EuclideanSpace ℝ (Fin 1)` to the literal unscaled formula on line 311.
 - `Papers.arxiv_2511_04302.maxSaturatedStep`,
@@ -163,8 +163,7 @@ theorem sum_inv_dyadicBranchingProd_activeChildren {d : ℕ}
   rw [← mul_assoc, mul_comm (activeChildCount E n q : ℝ), mul_inv_cancel_right₀ hcnt_ne]
 
 /-- Lower bound `2^{s(n-m)} \le \Phi_{m+1}(Q)` on the cumulative branching product when every
-level `k ≥ m` satisfies `2^s \le \mathcal{N}_k(E)` (Section 3, equation `\eqref{muineqineq}`,
-line 367). -/
+level `k ≥ m` satisfies `2^s \le \mathcal{N}_k(E)` (Section 3, Eq. (10), line 367). -/
 theorem rpow_le_dyadicBranchingProd {d : ℕ} {E : Set (EuclideanSpace ℝ (Fin d))}
     (hE : Bornology.IsBounded E) {s : ℝ} {m : ℕ}
     (hs : ∀ k ≥ m, (2 : ℝ) ^ s ≤ (dyadicMinBranching E k : ℝ))
@@ -200,7 +199,6 @@ theorem activeDescendantsAtBase_def {d : ℕ} (E : Set (EuclideanSpace ℝ (Fin 
       (activeDyadicCubes E m).filter fun q ↦ dyadicAncestor i q = p := by rfl
 
 /-- Membership characterization for `activeDescendantsAtBase`. -/
-@[simp]
 theorem mem_activeDescendantsAtBase_iff {d : ℕ} {E : Set (EuclideanSpace ℝ (Fin d))}
     {m i : ℕ} {p q : Fin d → ℤ} :
     q ∈ activeDescendantsAtBase E m i p ↔
@@ -376,8 +374,8 @@ theorem dyadicLevelMass_self {d : ℕ} (E : Set (EuclideanSpace ℝ (Fin d)))
   · simp
   · exact (dyadicCappedWeight_eq_zero_of_notMem E t m k hq).symm
 
-/-- Single-step monotonicity `\mu_{m-(k+1)}(Q) \le \mu_{m-k}(Q)` (Section 3, equation
-`\eqref{ineqmu}`, line 326). -/
+/-- Single-step monotonicity `\mu_{m-(k+1)}(Q) \le \mu_{m-k}(Q)` (Section 3, Eq. (8),
+line 326). -/
 theorem dyadicCappedWeight_succ_le {d : ℕ} (E : Set (EuclideanSpace ℝ (Fin d)))
     (t : ℝ) (m k : ℕ) (q : Fin d → ℤ) :
     dyadicCappedWeight E t m (k + 1) q ≤ dyadicCappedWeight E t m k q := by
@@ -387,7 +385,7 @@ theorem dyadicCappedWeight_succ_le {d : ℕ} (E : Set (EuclideanSpace ℝ (Fin d
   · exact le_rfl
 
 /-- Monotonicity of `dyadicCappedWeight` across capping steps: for `k₁ ≤ k₂`,
-`\mu_{m-k₂}(Q) \le \mu_{m-k₁}(Q)` (Section 3, equation `\eqref{ineqmu}`, line 326). -/
+`\mu_{m-k₂}(Q) \le \mu_{m-k₁}(Q)` (Section 3, Eq. (8), line 326). -/
 theorem dyadicCappedWeight_anti {d : ℕ} (E : Set (EuclideanSpace ℝ (Fin d)))
     (t : ℝ) (m : ℕ) {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂) (q : Fin d → ℤ) :
     dyadicCappedWeight E t m k₂ q ≤ dyadicCappedWeight E t m k₁ q := by
@@ -411,7 +409,7 @@ theorem dyadicLevelMass_eq_zero_of_notMem {d : ℕ} (E : Set (EuclideanSpace ℝ
   simp [dyadicLevelMass_def, hq]
 
 /-- Monotonicity of `dyadicLevelMass` across capping steps for all `n`: for `k₁ ≤ k₂`,
-`\mu_{m-k₂}(Q) \le \mu_{m-k₁}(Q)` (Section 3, equation `\eqref{ineqmu}`, line 326). -/
+`\mu_{m-k₂}(Q) \le \mu_{m-k₁}(Q)` (Section 3, Eq. (8), line 326). -/
 theorem dyadicLevelMass_anti {d : ℕ} (E : Set (EuclideanSpace ℝ (Fin d)))
     (t : ℝ) (m : ℕ) {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂) (n : ℕ) (q : Fin d → ℤ) :
     dyadicLevelMass E t m k₂ n q ≤ dyadicLevelMass E t m k₁ n q := by
@@ -422,7 +420,7 @@ theorem dyadicLevelMass_anti {d : ℕ} (E : Set (EuclideanSpace ℝ (Fin d)))
   · exact le_rfl
 
 /-- Coarse-scale upper bound `\mu_{m-k}(P) \le 2^{-(m-i)t}` for any level-`(m - i)` cube `p` and
-`i ≤ k ≤ m` (Section 3, equation `\eqref{mu}`, line 321). -/
+`i ≤ k ≤ m` (Section 3, Eq. (7), line 321). -/
 theorem sum_dyadicCappedWeight_le {d : ℕ} (E : Set (EuclideanSpace ℝ (Fin d)))
     (t : ℝ) {m i k : ℕ} (hik : i ≤ k) (hkm : k ≤ m) (p : Fin d → ℤ) :
     ∑ q ∈ activeDescendantsAtBase E m i p, dyadicCappedWeight E t m k q ≤
@@ -455,7 +453,7 @@ theorem sum_dyadicCappedWeight_le {d : ℕ} (E : Set (EuclideanSpace ℝ (Fin d)
 
 /-- Saturated ancestor existence (Section 3, lines 330–333): for any `k ≤ m` and active base-level
 cube `q ∈ activeDyadicCubes E m`, there exists `i ≤ k` such that the ancestor `dyadicAncestor i q`
-at level `m - i` achieves equality `\mu_{m-k}(Q^{*_i}) = 2^{-(m-i)t}` in `\eqref{mu}`. -/
+at level `m - i` achieves equality `\mu_{m-k}(Q^{*_i}) = 2^{-(m-i)t}` in Eq. (7). -/
 theorem exists_saturated_dyadicAncestor {d : ℕ} (E : Set (EuclideanSpace ℝ (Fin d)))
     (t : ℝ) {m k : ℕ} (hkm : k ≤ m) {q : Fin d → ℤ} (hq : q ∈ activeDyadicCubes E m) :
     ∃ i ≤ k,
@@ -528,7 +526,7 @@ formula `2^{-(m-k-1)t} / \Phi_{m-k}(Q)` on line 311 at `m = 2`, `k = 1`: for
 `E = {0, 1/4, 1/2}` and `t = \log(3/2) / \log 2` (so `2^{-t} = 2/3`), the active level-`2` cube
 `q₂ = (2)` (`[1/2, 3/4)`) has `\mu_1(q₂) = 4/9` and `\Phi_1(q₂) = 2`, so the literal formula for
 `\mu_0(q₂)` evaluates to `2^0 / \Phi_1(q₂) = 1/2 > 4/9 = \mu_1(q₂)`, violating the monotonicity
-`\mu_0(q₂) \le \mu_1(q₂)` of equation `\eqref{ineqmu}` (line 326), whereas proportional capping
+`\mu_0(q₂) \le \mu_1(q₂)` of Eq. (8) (line 326), whereas proportional capping
 yields `\mu_0(q₂) = 2/5 \le \mu_1(q₂)`. -/
 theorem line311_literal_formula_violates_monotonicity :
     let E := line311CounterexampleSet
@@ -651,7 +649,6 @@ theorem saturatedStepsFinset_def {d : ℕ} (E : Set (EuclideanSpace ℝ (Fin d))
           dyadicCappedWeight E t m ℓ q' = (2 : ℝ) ^ (-((m - i : ℕ) : ℝ) * t) := by rfl
 
 /-- Membership characterization for `saturatedStepsFinset`. -/
-@[simp]
 theorem mem_saturatedStepsFinset_iff {d : ℕ} {E : Set (EuclideanSpace ℝ (Fin d))}
     {t : ℝ} {m ℓ : ℕ} {q : Fin d → ℤ} {i : ℕ} :
     i ∈ saturatedStepsFinset E t m ℓ q ↔
@@ -662,7 +659,7 @@ theorem mem_saturatedStepsFinset_iff {d : ℕ} {E : Set (EuclideanSpace ℝ (Fin
 
 /-- The maximal saturated ancestor step `i ≤ ℓ` of a level-`m` dyadic cube `q`, corresponding to
 the largest dyadic ancestor cube `Q^{*_i} ∈ \mathcal{D}_{m-i}` containing `Q` that achieves
-equality in `\eqref{mu}` (Section 3, line 334). -/
+equality in Eq. (7) (Section 3, line 334). -/
 noncomputable def maxSaturatedStep {d : ℕ} (E : Set (EuclideanSpace ℝ (Fin d)))
     (t : ℝ) (m ℓ : ℕ) (q : Fin d → ℤ) : ℕ :=
   (saturatedStepsFinset E t m ℓ q).sup id
@@ -701,7 +698,7 @@ theorem maxSaturatedStep_mem_saturatedStepsFinset {d : ℕ}
   exact Finset.max'_mem _ hne
 
 /-- For `ℓ ≤ m` and `q ∈ activeDyadicCubes E m`, the ancestor of `q` at step
-`i = maxSaturatedStep E t m ℓ q` achieves equality in `\eqref{mu}`. -/
+`i = maxSaturatedStep E t m ℓ q` achieves equality in Eq. (7). -/
 theorem sum_dyadicCappedWeight_maxSaturatedStep {d : ℕ}
     (E : Set (EuclideanSpace ℝ (Fin d))) (t : ℝ) {m ℓ : ℕ} (hℓm : ℓ ≤ m)
     {q : Fin d → ℤ} (hq : q ∈ activeDyadicCubes E m) :
@@ -907,8 +904,9 @@ theorem div_lt_sum_dyadicCappedWeight_of_cover_lower_bound {d : ℕ} (hd : 0 < d
     {θ δ t ε : ℝ} (hθ : 0 < θ) (ht : 0 ≤ t) {m ℓ : ℕ} (hℓm : ℓ ≤ m)
     (hδ_le : δ ^ (1 / θ) ≤ δ) (hlo : δ ^ (1 / θ) ≤ 2 * (2 : ℝ) ^ (-(m : ℤ)))
     (hhi : (2 : ℝ) ^ (-((m - ℓ : ℕ) : ℤ)) ≤ δ)
-    (hcov : ∀ (k : ℕ) (U : Fin k → Set (EuclideanSpace ℝ (Fin d))),
-      IsIntermediateCover E θ δ U → ε < coverDiamSum t U) :
+    (hcov : ∀ (I : Type) (U : I → Set (EuclideanSpace ℝ (Fin d))),
+      IsIntermediateCover E θ δ U →
+        Summable (fun i : I ↦ Metric.diam (U i) ^ t) → ε < coverDiamSum t U) :
     ε / ((d + 1 : ℝ) ^ d * (2 : ℝ) ^ t) <
       ∑ q ∈ activeDyadicCubes E m, dyadicCappedWeight E t m ℓ q := by
   classical
@@ -934,7 +932,7 @@ theorem div_lt_sum_dyadicCappedWeight_of_cover_lower_bound {d : ℕ} (hd : 0 < d
     exact ⟨hpow_hi.trans hhi, hlo.trans (mul_le_mul_of_nonneg_left hpow_lo zero_le_two)⟩
   have hU_cov : IsIntermediateCover E θ δ U := by
     rw [isIntermediateCover_iff]
-    refine ⟨?_, fun j ↦ ?_⟩
+    refine ⟨inferInstance, ?_, fun j ↦ ?_⟩
     · intro x hx
       obtain ⟨c, hc, hxc⟩ := mem_iUnion₂.mp (subset_biUnion_maxSaturatedCubesFinset hE t hℓm hx)
       obtain ⟨v, hxv⟩ := mem_iUnion.mp
@@ -948,7 +946,7 @@ theorem div_lt_sum_dyadicCappedWeight_of_cover_lower_bound {d : ℕ} (hd : 0 < d
       coverDiamSum t U ≤
         ((d + 1 : ℝ) ^ d * (2 : ℝ) ^ t) *
           ∑ q ∈ activeDyadicCubes E m, dyadicCappedWeight E t m ℓ q := by
-    rw [coverDiamSum_def]
+    rw [coverDiamSum_fintype]
     have hbij :
         ∑ j : Fin k, Metric.diam (U j) ^ t =
           ∑ x ∈ ℐ, Metric.diam (dyadicSubBox δ θ (m - x.1.1) x.1.2 x.2) ^ t := by
@@ -974,7 +972,7 @@ theorem div_lt_sum_dyadicCappedWeight_of_cover_lower_bound {d : ℕ} (hd : 0 < d
       _ = ((d + 1 : ℝ) ^ d * (2 : ℝ) ^ t) *
             ∑ q ∈ activeDyadicCubes E m, dyadicCappedWeight E t m ℓ q := by
           rw [sum_maxSaturatedCubesFinset_eq E t hℓm]
-  have hlt := (hcov k U hU_cov).trans_le hsum_le
+  have hlt := (hcov (Fin k) U hU_cov Summable.of_finite).trans_le hsum_le
   exact (div_lt_iff₀ (by positivity)).mpr (by linarith)
 
 /-! ### Section 3.4: Level-`n` Atomic Probability Measures and Radon Measure Extraction -/
@@ -1350,8 +1348,9 @@ theorem exists_intermediateFrostmanMeasure_of_cover_lower_bound {d : ℕ} (hd : 
     {E : Set (EuclideanSpace ℝ (Fin d))} (hE : IsCompact E)
     {θ δ s ε : ℝ} (hθ0 : 0 < θ) (hθ1 : θ ≤ 1) (hs : 0 < s) (hε : 0 < ε)
     (hδ0 : 0 < δ) (hδ1 : δ ≤ 1)
-    (hcov : ∀ (k : ℕ) (U : Fin k → Set (EuclideanSpace ℝ (Fin d))),
-      IsIntermediateCover E θ δ U → ε < coverDiamSum s U) :
+    (hcov : ∀ (I : Type) (U : I → Set (EuclideanSpace ℝ (Fin d))),
+      IsIntermediateCover E θ δ U →
+        Summable (fun i : I ↦ Metric.diam (U i) ^ s) → ε < coverDiamSum s U) :
     ∃ μ : Measure (EuclideanSpace ℝ (Fin d)),
       IsIntermediateFrostmanMeasure E θ δ s
         ((5 : ℝ) ^ d * (d + 1 : ℝ) ^ d * (2 : ℝ) ^ (2 * s) / ε) μ := by
@@ -1393,8 +1392,9 @@ theorem exists_twoScaleFrostmanMeasure_of_cover_lower_bound {d : ℕ} (hd : 0 < 
     {θ δ s t ε : ℝ} (hθ0 : 0 < θ) (hθ1 : θ ≤ 1) (hs : 0 < s) (hst : s ≤ t) (hε : 0 < ε)
     {N : ℕ} (hN : ∀ n ≥ N, (2 : ℝ) ^ s ≤ (dyadicMinBranching E n : ℝ))
     (hδ0 : 0 < δ) (hδ1 : δ ≤ 1) (hδN : δ ^ (1 / θ) ≤ (2 : ℝ) ^ (-(N : ℤ)))
-    (hcov : ∀ (k : ℕ) (U : Fin k → Set (EuclideanSpace ℝ (Fin d))),
-      IsIntermediateCover E θ δ U → ε < coverDiamSum t U) :
+    (hcov : ∀ (I : Type) (U : I → Set (EuclideanSpace ℝ (Fin d))),
+      IsIntermediateCover E θ δ U →
+        Summable (fun i : I ↦ Metric.diam (U i) ^ t) → ε < coverDiamSum t U) :
     ∃ μ : Measure (EuclideanSpace ℝ (Fin d)),
       IsTwoScaleFrostmanMeasure E θ δ s t
         ((5 : ℝ) ^ d * (d + 1 : ℝ) ^ d * (4 : ℝ) ^ t / ε) μ := by

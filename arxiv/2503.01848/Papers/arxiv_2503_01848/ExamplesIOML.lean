@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lavinia Corina Ciungu,
-   "Implicative-ortholattices as orthogonality spaces", arXiv:2503.01848 (v1),
+   "Implicative-ortholattices as orthogonality spaces", arXiv:2503.01848 (v5),
    https://arxiv.org/abs/2503.01848. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -17,7 +17,7 @@ public import Papers.arxiv_2503_01848.SasakiSets
 # Concrete Implicative Orthomodular Lattice Examples
 
 This module formalizes the four concrete implicative orthomodular lattice examples in Lavinia
-Corina Ciungu, *Implicative-ortholattices as orthogonality spaces* (`arXiv:2503.01848v1`),
+Corina Ciungu, *Implicative-ortholattices as orthogonality spaces* (`arXiv:2503.01848v5`),
 together with the counterexample refuting the literal symmetry characterization of implicative
 Boolean algebras on a six-element non-Boolean implicative orthomodular lattice. All proofs use
 only standard Lean axioms.
@@ -49,7 +49,7 @@ Corresponds to the implicative orthomodular lattice examples in
 
 ## Formalization Notes
 
-In `arXiv:2503.01848v1`, Theorem 5.6(e)–(f)
+In `arXiv:2503.01848v5`, Theorem 5.6(e)–(f)
 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1329-1330`) and Corollary 5.13
 (`:1423-1426`) state $x \mathrel{\mathcal{C}} y = y \mathrel{\mathcal{C}} x$ and
 $x \mathrel{\mathcal{D}} y = y \mathrel{\mathcal{D}} x$ as conditions equivalent to an

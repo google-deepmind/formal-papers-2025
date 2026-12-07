@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yanhao Zhang, Zhihan Zhu, Yong Xia,
    "SPP-SBL: Space-Power Prior Sparse Bayesian Learning for Block Sparse Recovery",
-   arXiv:2505.08518 (v1), https://arxiv.org/abs/2505.08518, DOI:
+   arXiv:2505.08518 (v2), https://arxiv.org/abs/2505.08518, DOI:
    https://doi.org/10.1109/TSP.2026.3671631. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -54,7 +54,7 @@ discrete counterexamples to the intermediate conditional-factorization claim in 
   `\eqref{Q1}`.
 
 ## Source correspondence
-* `SPP_SBL.tex` (`arXiv:2505.08518v1`):
+* `SPP_SBL.tex` (`arXiv:2505.08518v2`):
   Section IV (L475–495, eq. `\eqref{Q1}` and EM monotonicity).
 
 ## Formalization notes

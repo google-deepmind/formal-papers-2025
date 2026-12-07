@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dylan Wyrzykowski, "Cycling along Euler
-   road", arXiv:2509.10460v1, https://arxiv.org/abs/2509.10460, DOI:
+   road", arXiv:2509.10460v2, https://arxiv.org/abs/2509.10460, DOI:
    https://doi.org/10.1007/s00022-025-00782-5. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Basic
 
 This module formalizes the geometric specializations of Theorem 2.2 and related remarks and
 formalization notes in Sections 1 and 2 of Dylan Wyrzykowski, *"Cycling along Euler road"*
-(`arXiv:2509.10460v1`):
+(`arXiv:2509.10460v2`):
 
 1. **Cyclic quadrilaterals ($d = 2, n = 4$)**: the Poncelet/Euler point $E = P_{1/2}^4$, the
    nine-point circles of the four sub-triangles (for $\lambda = 1/2$, passing through $E$), the
@@ -113,7 +113,7 @@ theorem subTriangle_ninePointCircle_center_eq {A : Fin 4 → EuclideanSpace ℝ 
   exact (pLambdaPoint_half_eq_triangle_ninePointCenter (subTriangle hA hS i)
     (hS.subPolygon i)).symm
 
-/-- Section 2 (`(\lambda, n, d) = (1/2, 4, 2)`, Footnote 4 & Figure 2 of `arXiv:2509.10460v1`):
+/-- Section 2 (`(\lambda, n, d) = (1/2, 4, 2)`, Footnote 4 & Figure 2 of `arXiv:2509.10460v2`):
 for a cyclic quadrilateral $A_0 A_1 A_2 A_3$ on the unit circle, the nine-point centers $N_i$ of
 the four sub-triangles lie on the circle of radius $1/2$ centered at the Poncelet/Euler point
 $E = P_{1/2}^4$, the nine-point circles of all four sub-triangles pass through $E$, the homothety
@@ -161,7 +161,7 @@ theorem subTriangle_centroid_eq {A : Fin 4 → EuclideanSpace ℝ (Fin 2)}
   norm_num
   rfl
 
-/-- Section 2 (`(\lambda, n, d) = (1/3, 4, 2)` of `arXiv:2509.10460v1`): for a cyclic
+/-- Section 2 (`(\lambda, n, d) = (1/3, 4, 2)` of `arXiv:2509.10460v2`): for a cyclic
 quadrilateral $A_0 A_1 A_2 A_3$ on the unit circle, the centroids $G_i$ of the four sub-triangles
 lie on the circle of radius $1/3$ centered at $P_{1/3}^4$, each circle $\mathbb{S}^1(G_i, 1/3)$
 passes through $P_{1/3}^4$, the homothety $\Phi_G^{-1/3}$ centered at the quadrilateral's
@@ -195,7 +195,7 @@ theorem cyclicQuad_centroids_on_circle {A : Fin 4 → EuclideanSpace ℝ (Fin 2)
     rw [subTriangle_centroid_eq hA hS i, hG]
     exact (lines_concur_on_eulerLine A hne).2 i
 
-/-- Section 1 (Eq. 1.2) and Section 2 (`(\lambda, n, d) = (1, 4, 2)` of `arXiv:2509.10460v1`):
+/-- Section 1 (Eq. 1.2) and Section 2 (`(\lambda, n, d) = (1, 4, 2)` of `arXiv:2509.10460v2`):
 for a cyclic quadrilateral $A_0 A_1 A_2 A_3$ on the unit circle, the orthocenters $H_i$ of the
 four sub-triangles lie on the circle of radius $1$ centered at $H = P_1^4$, the reflection
 (homothety of ratio $-1$) centered at the Euler point $E = P_{1/2}^4$ maps $A_i$ to $H_i$, and
@@ -300,7 +300,7 @@ theorem eulerLine_equatorialEmbed {d₁ d₂ n : ℕ} (hd : d₁ ≤ d₂)
     exact ⟨lam, rfl⟩
 
 /-- Counterexample configuration for Theorem 2.2 (`CyclingAlongEulerRoad_ArXiv.tex:158-166`,
-`arXiv:2509.10460v1`) parts 3 and 4 at $\lambda = -1$: three vertices $A_0 = (1, 0)$,
+`arXiv:2509.10460v2`) parts 3 and 4 at $\lambda = -1$: three vertices $A_0 = (1, 0)$,
 $A_1 = (0, 1)$, $A_2 = (-1, 0)$ on the unit circle $\mathbb{S}^1(O, 1) \subset \mathbb{R}^2$
 ($n = 3 > 2, d = 2 > 1$). -/
 noncomputable def cexVertices : Fin 3 → EuclideanSpace ℝ (Fin 2)
@@ -366,7 +366,7 @@ theorem cexVertices_lines_disjoint_neg_one :
   linarith
 
 /-- Discrepancy counterexample bundling the direct negations of Theorem 2.2
-(`CyclingAlongEulerRoad_ArXiv.tex:158-166`, `arXiv:2509.10460v1`) parts 3 and 4 at
+(`CyclingAlongEulerRoad_ArXiv.tex:158-166`, `arXiv:2509.10460v2`) parts 3 and 4 at
 $\lambda = -1$ for `cexVertices`. -/
 theorem cexVertices_not_theorem_2_2_parts_3_4 :
     ¬ (∃ T : EuclideanSpace ℝ (Fin 2),
@@ -383,7 +383,7 @@ theorem cexVertices_not_theorem_2_2_parts_3_4 :
     exact Set.disjoint_left.mp cexVertices_lines_disjoint_neg_one (hT 0) (hT 2)
 
 /-- Discrepancy counterexample for Section 2 (`CyclingAlongEulerRoad_ArXiv.tex:95`, Footnote 2
-of `arXiv:2509.10460v1`): vertices of an orthocentric tetrahedron ($d = 3$) inscribed in
+of `arXiv:2509.10460v2`): vertices of an orthocentric tetrahedron ($d = 3$) inscribed in
 $\mathbb{S}^2(O, 1)$, whose four altitudes concur at the Monge point/orthocenter
 $M = (0, 0, 1/2) = P_{1/2}$, whereas $P_1 = (0, 0, 1) \neq M$. -/
 noncomputable def orthocentricTetrahedronPoints : Fin 4 → EuclideanSpace ℝ (Fin 3)
@@ -478,7 +478,7 @@ theorem orthocentricTetrahedron_mongePoint_mem_altitude (i : Fin 4) :
   | add x y _ _ hx hy => rw [inner_add_right, hx, hy, add_zero]
   | smul a x _ hx => rw [inner_smul_right, hx, mul_zero]
 
-/-- Footnote-2 discrepancy counterexample (`arXiv:2509.10460v1`, Section 2,
+/-- Footnote-2 discrepancy counterexample (`arXiv:2509.10460v2`, Section 2,
 `CyclingAlongEulerRoad_ArXiv.tex:95`, Footnote 2): for the orthocentric tetrahedron
 `orthocentricTetrahedron` in $\mathbb{R}^3$, its Monge point/orthocenter equals $P_{1/2}$ rather
 than $P_1$. -/

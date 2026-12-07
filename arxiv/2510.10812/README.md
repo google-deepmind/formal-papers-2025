@@ -1,9 +1,11 @@
-# Small Area Estimation of General Indicators in Off-Census Years (`arXiv:2510.10812v1`)
+# Small Area Estimation of General Indicators in Off-Census Years (`arXiv:2510.10812v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 Source formalized: William Acero, Isabel Molina, and J. Miguel Marín, *"Small Area Estimation of
-General Indicators in Off-Census Years"*, `arXiv:2510.10812v1` (`Survey_Methodology.tex`).
+General Indicators in Off-Census Years"*, `arXiv:2510.10812v2` (`Survey_Methodology.tex`).
 
 All numbered propositions (Propositions 1, 2, and 3) and their proofs in Appendix A hold as stated.
 Two display equations in Sections 4 and 5 contain minor algebraic omissions that are documented
@@ -12,7 +14,7 @@ sampling carriers.
 
 ### 1. Finite-Population Correction Denominator in Equation (4.5)
 
-- **Source location (`arXiv:2510.10812v1`)**: Section 4, `Survey_Methodology.tex`, lines 358–361,
+- **Source location (`arXiv:2510.10812v2`)**: Section 4, `Survey_Methodology.tex`, lines 358–361,
   Eq. (4.5) (and plug-in estimator on line 365).
 - **Statement in source**: Under simple random sampling without replacement (SRS) of size $n_d'$
   from an area of size $N_d$ and assuming normality for $\hat\delta_d^{SEB}$, the minimum sample
@@ -45,7 +47,7 @@ sampling carriers.
 
 ### 2. Off-Diagonal Second Moment under the NER Model in Section 5
 
-- **Source location (`arXiv:2510.10812v1`)**: Section 5, `Survey_Methodology.tex`, lines 473–476.
+- **Source location (`arXiv:2510.10812v2`)**: Section 5, `Survey_Methodology.tex`, lines 473–476.
 - **Statement in source**: Evaluating $E_{\mathbf{y}}[\hat V_{s'}(\bar Y_d' \mid \mathbf{y})]$
   under the Nested Error Regression model (Eq. (2.2)), line 475 writes
   $$E_{\mathbf{y}}[y_{di} y_{dj}]
@@ -75,7 +77,7 @@ sampling carriers.
 - **Title**: *Small Area Estimation of General Indicators in Off-Census Years*
 - **Author(s)**: William Acero, Isabel Molina, J. Miguel Marín
 - **Copyright**: Copyright © 2025 William Acero, Isabel Molina, J. Miguel Marín (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.10812 (`arXiv:2510.10812v1`); arXiv stat.ME (2025)
+- **Source**: https://arxiv.org/abs/2510.10812 (`arXiv:2510.10812v2`); arXiv stat.ME (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -84,7 +86,7 @@ sampling carriers.
 
 This directory formalizes the mathematical definitions, predictor constructions, propositions,
 uncertainty decompositions, sample-size adequacy criteria, parametric bootstrap estimators, and
-evaluation metrics of `arXiv:2510.10812v1` in Lean 4 under standard Lean axioms (`propext`,
+evaluation metrics of `arXiv:2510.10812v2` in Lean 4 under standard Lean axioms (`propext`,
 `Classical.choice`, and `Quot.sound`), with no external megatheorems or unproved conjecture
 hypotheses.
 

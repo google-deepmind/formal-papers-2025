@@ -40,13 +40,13 @@ standard Lean axioms.
 ## Source correspondence
 
 Corresponds to `contact-hybrid-arXiv.tex` (`arXiv:2501.16882v1`):
-* Section 2.2 (`\label{eq:gamma}`--`\label{eq:S-nitsche}`, lines 202--301):
+* Section 2.2 (eqs. (22)--(25), lines 202--301):
   `ProductDisp`, `discreteProductSubmodule`, `nitschePenalty`, `nitscheNormalStress`,
   `nitscheStressOp`, `augmentedLagrangian`.
-* Section 2.3 (`\label{eq:fem}`, `\label{eq:form-A}`--`\label{eq:form-c}`, lines 306--348):
+* Section 2.3 (eqs. (33), (34)--(42), lines 306--348):
   `HybridCase`, `activeFormA`, `formL`, `formBi`, `formB`, `formCi`, `formC`,
   `nitscheStressDeriv`, `formA`, `hasDerivAt_augmentedLagrangian_line`.
-* Section 3.1 (`\label{eq:a-energynorm}`, lines 352--377):
+* Section 3.1 (eq. (45), lines 352--377):
   `activeEnergyNormSq`, `activeEnergyNorm`, `abs_activeFormA_le`.
 
 ## Formalization notes
@@ -62,7 +62,7 @@ In `arXiv:2501.16882v1` Section 2.2:
   parenthesis; the mathematical formula is unaffected.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -88,6 +88,7 @@ abbrev ProductDisp (V₀ : Type*) (V : Fin 2 → Type*) : Type _ :=
 
 /-- Constructor for elements of `ProductDisp V₀ V` from a hybrid component `v₀ : V₀` and body
 components `vBody : ∀ i : Fin 2, V i`. -/
+@[expose]
 def mkProductDisp {V₀ : Type*} {V : Fin 2 → Type*} (v₀ : V₀) (vBody : ∀ i : Fin 2, V i) :
     ProductDisp V₀ V :=
   WithLp.toLp 2 (v₀, WithLp.toLp 2 vBody)
@@ -116,6 +117,7 @@ theorem productDisp_ext {V₀ : Type*} {V : Fin 2 → Type*} {v w : ProductDisp 
 
 /-- Product finite element submodule `W_h = V_{h,0} ⊕ V_{h,1} ⊕ V_{h,2}` inside
 `ProductDisp V₀ V`. -/
+@[expose]
 def discreteProductSubmodule {V₀ : Type*} {V : Fin 2 → Type*}
     [NormedAddCommGroup V₀] [NormedSpace ℝ V₀]
     [∀ i, NormedAddCommGroup (V i)] [∀ i, NormedSpace ℝ (V i)]
@@ -147,6 +149,7 @@ theorem mkProductDisp_mem_discreteProductSubmodule {V₀ : Type*} {V : Fin 2 →
 
 /-- Linear equivalence between `discreteProductSubmodule Vh₀ Vh` and the product
 `Vh₀ × (∀ i : Fin 2, Vh i)`. -/
+@[expose]
 def discreteProductLinearEquiv {V₀ : Type*} {V : Fin 2 → Type*}
     [NormedAddCommGroup V₀] [NormedSpace ℝ V₀]
     [∀ i, NormedAddCommGroup (V i)] [∀ i, NormedSpace ℝ (V i)]
@@ -170,6 +173,7 @@ scoped instance instFiniteDimensionalDiscreteProductSubmodule {V₀ : Type*} {V 
   (discreteProductLinearEquiv Vh₀ Vh).symm.finiteDimensional
 
 /-- Mesh-scaled Nitsche penalty parameter `γ_i = γ₀ * h_i⁻¹`. -/
+@[expose]
 def nitschePenalty (γ₀ hᵢ : ℝ) : ℝ := γ₀ * hᵢ⁻¹
 
 /-- Definitional unfolding of `nitschePenalty`. -/
@@ -184,6 +188,7 @@ variable {V₀ : Type*} {V : Fin 2 → Type*}
   {α : Fin 2 → Type*} [∀ i, MeasurableSpace (α i)] (μC : ∀ i, Measure (α i))
 
 /-- Boundary stress bilinear form `c_i(v, w) = γ₀⁻¹ * h_i * ⟪σ_n(v_i), σ_n(w_i)⟫_ℝ`. -/
+@[expose]
 def formCi (σn : ∀ i : Fin 2, V i →ₗ[ℝ] Lp ℝ 2 (μC i))
     (γ₀ : ℝ) (h : Fin 2 → ℝ) (i : Fin 2) (v w : ProductDisp V₀ V) : ℝ :=
   γ₀⁻¹ * meshBoundaryInner (h i) (-(1 / 2)) (σn i (v.snd i)) (σn i (w.snd i))
@@ -195,6 +200,7 @@ theorem formCi_def (σn : ∀ i : Fin 2, V i →ₗ[ℝ] Lp ℝ 2 (μC i))
   rw [formCi, meshBoundaryInner_neg_half, mul_assoc]
 
 /-- Total boundary stress bilinear form `c(v, w) = ∑_{i=1}^2 c_i(v, w)`. -/
+@[expose]
 def formC (σn : ∀ i : Fin 2, V i →ₗ[ℝ] Lp ℝ 2 (μC i))
     (γ₀ : ℝ) (h : Fin 2 → ℝ) (v w : ProductDisp V₀ V) : ℝ :=
   ∑ i : Fin 2, formCi μC σn γ₀ h i v w
@@ -211,6 +217,7 @@ theorem formC_symm (σn : ∀ i : Fin 2, V i →ₗ[ℝ] Lp ℝ 2 (μC i))
   simp only [formC, formCi_def, real_inner_comm]
 
 /-- Squared boundary stress seminorm `‖v‖_c^2 = c(v, v)`. -/
+@[expose]
 def stressSeminormSq (σn : ∀ i : Fin 2, V i →ₗ[ℝ] Lp ℝ 2 (μC i))
     (γ₀ : ℝ) (h : Fin 2 → ℝ) (v : ProductDisp V₀ V) : ℝ :=
   formC μC σn γ₀ h v v
@@ -229,6 +236,7 @@ theorem stressSeminormSq_eq_formC (σn : ∀ i : Fin 2, V i →ₗ[ℝ] Lp ℝ 2
     stressSeminormSq μC σn γ₀ h v = formC μC σn γ₀ h v v := rfl
 
 /-- Boundary stress seminorm `‖v‖_c = √(c(v, v))`. -/
+@[expose]
 def stressSeminorm (σn : ∀ i : Fin 2, V i →ₗ[ℝ] Lp ℝ 2 (μC i))
     (γ₀ : ℝ) (h : Fin 2 → ℝ) (v : ProductDisp V₀ V) : ℝ :=
   Real.sqrt (stressSeminormSq μC σn γ₀ h v)
@@ -338,6 +346,7 @@ theorem formC_smul_right (σn : ∀ i : Fin 2, V i →ₗ[ℝ] Lp ℝ 2 (μC i))
 
 /-- Normal displacement jump `[v_n]_i = jumpHybrid i v.fst - jumpBody i (v.snd i)` in `L²(μC i)`.
 -/
+@[expose]
 def jumpDisp (jumpHybrid : ∀ i : Fin 2, V₀ →L[ℝ] Lp ℝ 2 (μC i))
     (jumpBody : ∀ i : Fin 2, V i →L[ℝ] Lp ℝ 2 (μC i))
     (i : Fin 2) (v : ProductDisp V₀ V) : Lp ℝ 2 (μC i) :=
@@ -380,6 +389,7 @@ theorem jumpDisp_smul (jumpHybrid : ∀ i : Fin 2, V₀ →L[ℝ] Lp ℝ 2 (μC 
   simp only [jumpDisp, WithLp.smul_fst, WithLp.smul_snd, PiLp.smul_apply, map_smul, smul_sub]
 
 /-- `jumpDisp` packaged as a continuous linear map `ProductDisp V₀ V →L[ℝ] Lp ℝ 2 (μC i)`. -/
+@[expose]
 def jumpDispCLM (jumpHybrid : ∀ i : Fin 2, V₀ →L[ℝ] Lp ℝ 2 (μC i))
     (jumpBody : ∀ i : Fin 2, V i →L[ℝ] Lp ℝ 2 (μC i)) (i : Fin 2) :
     ProductDisp V₀ V →L[ℝ] Lp ℝ 2 (μC i) where
@@ -403,6 +413,7 @@ theorem jumpDispCLM_apply (jumpHybrid : ∀ i : Fin 2, V₀ →L[ℝ] Lp ℝ 2 (
 /-- Linearized Nitsche normal stress derivative
 `DS_i(w) = σ_n(w_i) - γ₀ * h_i⁻¹ * [w_n]_i` as a linear map
 `ProductDisp V₀ V →ₗ[ℝ] Lp ℝ 2 (μC i)`. -/
+@[expose]
 def nitscheStressDeriv (σn : ∀ i : Fin 2, V i →ₗ[ℝ] Lp ℝ 2 (μC i))
     (jumpHybrid : ∀ i : Fin 2, V₀ →L[ℝ] Lp ℝ 2 (μC i))
     (jumpBody : ∀ i : Fin 2, V i →L[ℝ] Lp ℝ 2 (μC i))
@@ -427,6 +438,7 @@ theorem nitscheStressDeriv_def (σn : ∀ i : Fin 2, V i →ₗ[ℝ] Lp ℝ 2 (�
 
 /-- Nitsche normal stress `Σ_{n,i}(v) = σ_n(v_i) - γ₀ * h_i⁻¹ * ([v_n]_i - ρ_{i,0})` in
 `Lp ℝ 2 (μC i)`. -/
+@[expose]
 def nitscheNormalStress (σn : ∀ i : Fin 2, V i →ₗ[ℝ] Lp ℝ 2 (μC i))
     (jumpHybrid : ∀ i : Fin 2, V₀ →L[ℝ] Lp ℝ 2 (μC i))
     (jumpBody : ∀ i : Fin 2, V i →L[ℝ] Lp ℝ 2 (μC i))
@@ -473,6 +485,7 @@ theorem nitscheNormalStress_add_smul (σn : ∀ i : Fin 2, V i →ₗ[ℝ] Lp �
   exact eq_add_of_sub_eq' h1
 
 /-- Unified Nitsche boundary stress operator `S_i(v) = lpConstraintOp (mode i) (Σ_{n,i}(v))`. -/
+@[expose]
 def nitscheStressOp (σn : ∀ i : Fin 2, V i →ₗ[ℝ] Lp ℝ 2 (μC i))
     (jumpHybrid : ∀ i : Fin 2, V₀ →L[ℝ] Lp ℝ 2 (μC i))
     (jumpBody : ∀ i : Fin 2, V i →L[ℝ] Lp ℝ 2 (μC i))
@@ -505,6 +518,7 @@ theorem nitscheStressOp_equality_eq_add (σn : ∀ i : Fin 2, V i →ₗ[ℝ] Lp
   exact eq_add_of_sub_eq' hsub
 
 /-- Active elastic bilinear form `a(v, w) = ∑_{i ∈ I_a} a_i(v_i, w_i)`. -/
+@[expose]
 def activeFormA (hc : HybridCase) (a₀ : V₀ →L[ℝ] V₀ →L[ℝ] ℝ)
     (aBody : ∀ i : Fin 2, V i →L[ℝ] V i →L[ℝ] ℝ) (v w : ProductDisp V₀ V) : ℝ :=
   match hc with
@@ -616,6 +630,7 @@ theorem activeFormA_symm (hc : HybridCase) (a₀ : V₀ →L[ℝ] V₀ →L[ℝ]
   · simp [ha₀_symm rfl, haBody_symm]
 
 /-- Squared active energy seminorm `‖v‖_a^2 = a(v, v)`. -/
+@[expose]
 def activeEnergyNormSq (hc : HybridCase) (a₀ : V₀ →L[ℝ] V₀ →L[ℝ] ℝ)
     (aBody : ∀ i : Fin 2, V i →L[ℝ] V i →L[ℝ] ℝ) (v : ProductDisp V₀ V) : ℝ :=
   activeFormA hc a₀ aBody v v
@@ -626,6 +641,7 @@ theorem activeEnergyNormSq_def (hc : HybridCase) (a₀ : V₀ →L[ℝ] V₀ →
     activeEnergyNormSq hc a₀ aBody v = activeFormA hc a₀ aBody v v := rfl
 
 /-- Active energy seminorm `‖v‖_a = √(a(v, v))`. -/
+@[expose]
 def activeEnergyNorm (hc : HybridCase) (a₀ : V₀ →L[ℝ] V₀ →L[ℝ] ℝ)
     (aBody : ∀ i : Fin 2, V i →L[ℝ] V i →L[ℝ] ℝ) (v : ProductDisp V₀ V) : ℝ :=
   Real.sqrt (activeEnergyNormSq hc a₀ aBody v)
@@ -766,6 +782,7 @@ theorem activeEnergyNormSq_neg (hc : HybridCase) (a₀ : V₀ →L[ℝ] V₀ →
   cases hc <;> simp [activeEnergyNormSq]
 
 /-- External forcing linear functional `l(v) = l₀(v₀) + ∑_{i=1}^2 l_i(v_i)`. -/
+@[expose]
 def formL (l₀ : StrongDual ℝ V₀) (lBody : ∀ i : Fin 2, StrongDual ℝ (V i))
     (v : ProductDisp V₀ V) : ℝ :=
   l₀ v.fst + ∑ i : Fin 2, lBody i (v.snd i)
@@ -798,6 +815,7 @@ theorem formL_smul (l₀ : StrongDual ℝ V₀) (lBody : ∀ i : Fin 2, StrongDu
   ring
 
 /-- Squared active dual norm `∑_{i ∈ I_a} ‖l_i‖^2`. -/
+@[expose]
 def activeDualNormSq (hc : HybridCase) (l₀ : StrongDual ℝ V₀)
     (lBody : ∀ i : Fin 2, StrongDual ℝ (V i)) : ℝ :=
   match hc with
@@ -918,6 +936,7 @@ theorem abs_formL_le_activeDualNorm_mul_activeEnergyNorm (hc : HybridCase)
 
 /-- Interface Nitsche form on boundary `i`:
 `b_i(v, w) = γ₀⁻¹ * h_i * ⟪S_i(v), DS_i(w)⟫_ℝ`. -/
+@[expose]
 def formBi (σn : ∀ i : Fin 2, V i →ₗ[ℝ] Lp ℝ 2 (μC i))
     (jumpHybrid : ∀ i : Fin 2, V₀ →L[ℝ] Lp ℝ 2 (μC i))
     (jumpBody : ∀ i : Fin 2, V i →L[ℝ] Lp ℝ 2 (μC i))
@@ -982,6 +1001,7 @@ theorem formBi_smul_right (σn : ∀ i : Fin 2, V i →ₗ[ℝ] Lp ℝ 2 (μC i)
   simp only [formBi_def, map_smul, real_inner_smul_right]; ring
 
 /-- Total interface Nitsche form `b(v, w) = ∑_{i=1}^2 b_i(v, w)`. -/
+@[expose]
 def formB (σn : ∀ i : Fin 2, V i →ₗ[ℝ] Lp ℝ 2 (μC i))
     (jumpHybrid : ∀ i : Fin 2, V₀ →L[ℝ] Lp ℝ 2 (μC i))
     (jumpBody : ∀ i : Fin 2, V i →L[ℝ] Lp ℝ 2 (μC i))
@@ -1031,6 +1051,7 @@ theorem formB_smul_right (σn : ∀ i : Fin 2, V i →ₗ[ℝ] Lp ℝ 2 (μC i))
   simp only [formB, formBi_smul_right, Finset.mul_sum]
 
 /-- Total hybrid Nitsche optimality form `A(v, w) = a(v, w) + b(v, w) - c(v, w)`. -/
+@[expose]
 def formA (hc : HybridCase) (a₀ : V₀ →L[ℝ] V₀ →L[ℝ] ℝ)
     (aBody : ∀ i : Fin 2, V i →L[ℝ] V i →L[ℝ] ℝ)
     (σn : ∀ i : Fin 2, V i →ₗ[ℝ] Lp ℝ 2 (μC i))
@@ -1099,6 +1120,7 @@ theorem formA_smul_right (hc : HybridCase) (a₀ : V₀ →L[ℝ] V₀ →L[ℝ]
 /-- Hybrid augmented Lagrangian energy functional:
 `L_A(v) = (1 / 2) * a(v, v) - l(v) + ∑ i, (1 / 2) * γ₀⁻¹ * ‖S_i(v)‖_{H_h^{-1/2}}^2
   - (1 / 2) * ‖v‖_c^2`. -/
+@[expose]
 def augmentedLagrangian (hc : HybridCase) (a₀ : V₀ →L[ℝ] V₀ →L[ℝ] ℝ)
     (aBody : ∀ i : Fin 2, V i →L[ℝ] V i →L[ℝ] ℝ)
     (l₀ : StrongDual ℝ V₀) (lBody : ∀ i : Fin 2, StrongDual ℝ (V i))

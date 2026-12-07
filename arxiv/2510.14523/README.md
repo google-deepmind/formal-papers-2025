@@ -1,5 +1,7 @@
 # Prior Predictive Moment Matching for Tensor Rank Identifiability (`arXiv:2510.14523v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *On the Identifiability of Tensor Ranks via Prior Predictive Matching*
 (`arXiv:2510.14523v2`) by Eliezer da Silva, Arto Klami, Diego Mesquita, and Iñigo Urteaga, carried
 out strictly inside `namespace Papers.arxiv_2510_14523` under standard Lean axioms (`propext`,
@@ -24,13 +26,16 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 
-### Part I — Refuted Key Results in the Tucker Analysis
+### Part I — Tucker Analysis
 
 The Tucker model analysis in Section 3 (`sec:tucker_analysis`) and Appendix A.2 (`app:tucker`)
 contains moment formulas and identifiability conclusions that are not valid as stated under the
 standing hypotheses of Section 2 and Section 3 (jointly inhabited on a genuine `StandardBorelSpace`
-probability space by `Papers.arxiv_2510_14523.tucker_standing_hypotheses_nonvacuous`). Conditional
-wrappers deriving `thm:tucker:complete` or `thm:tucker-appendix` from those identities are omitted.
+probability space by `Papers.arxiv_2510_14523.tucker_standing_hypotheses_nonvacuous`).
+Downstream conditional deductions claiming Tucker non-identifiability from the inaccurate moment
+monomials or log-identity (`thm:tucker:complete` and `thm:tucker-appendix` in Section 3 /
+Appendix A.2) are omitted rather than wrapped conditionally; their literal claims are disproved
+unconditionally under the standing hypotheses in `TuckerRefutations.lean`.
 
 1. **`lemma:tucker_moments` (Section 3, `main_aistats2026_cameraready.tex:398`) and
    `lem:tucker-monomials-appendix` / `eq:tuck-vG`, `eq:tuck-vp`, `eq:tuck-vGp` (Appendix A.2,
@@ -182,39 +187,6 @@ wrappers deriving `thm:tucker:complete` or `thm:tucker-appendix` from those iden
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-All four compiled key claims of the Tucker analysis (Section 3 and Appendix A.2) are false under
-the paper's standing hypotheses (whose joint consistency on a genuine `StandardBorelSpace`
-probability space is proved in `Papers.arxiv_2510_14523.tucker_standing_hypotheses_nonvacuous`),
-and are formally refuted under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
-
-- **`lemma:tucker_moments` (Section 3, `main_aistats2026_cameraready.tex:398`) &
-  `lem:tucker-monomials-appendix` (Appendix A.2, `main_aistats2026_cameraready.tex:977`, `arXiv:2510.14523v2`)**:
-  Refuted by `Papers.arxiv_2510_14523.disprove_lemma_tucker_moments` (core variance collapses all
-  rank sums to $\prod_q r_q$ rather than $\prod_q r_q^2$, and $C_\emptyset = v_{\{G\}} \neq 0$).
-  See `## Formalization Notes`.
-- **`lem:tucker_identity` / `eq:tucker_id` (Section 3, `main_aistats2026_cameraready.tex:415`) &
-  `eq:tucker-identity` (Appendix A.2, `main_aistats2026_cameraready.tex:1020`, `arXiv:2510.14523v2`)**:
-  Refuted by `Papers.arxiv_2510_14523.disprove_lem_tucker_identity` (true gap equals
-  $\log r_p \neq 0$ for $r_p \ge 2$; proved in `tuckerBookkeeping_log_identity_gap`).
-  See `## Formalization Notes`.
-- **`thm:tucker-appendix` (Appendix A.2, `main_aistats2026_cameraready.tex:1024`, `arXiv:2510.14523v2`)**:
-  Refuted by `Papers.arxiv_2510_14523.disprove_thm_tucker_appendix` (true log-linear system
-  reduces to the invertible identity matrix $\mathbf{A}_{\text{red}} = I_M$, not $0$).
-  See `## Formalization Notes`.
-- **`thm:tucker:complete` (Section 3, `main_aistats2026_cameraready.tex:433`, `arXiv:2510.14523v2`)**:
-  Refuted by `Papers.arxiv_2510_14523.disprove_thm_tucker_complete` (for $M \ge 3$, observable
-  second moments uniquely identify all Tucker ranks via rank-1 triangulation in
-  `tucker_identifiable_of_M_ge_3` and `tucker_ranks_unique_of_obsCov_eq`).
-  See `## Formalization Notes`.
-
-Downstream results not formalized (depend on refuted `lemma:tucker_moments` /
-`lem:tucker_identity`): conditional deductions claiming Tucker non-identifiability from the
-inaccurate moment monomials or log-identity (`thm:tucker:complete` and `thm:tucker-appendix` in
-Section 3 / Appendix A.2) are omitted rather than wrapped conditionally; their literal claims are
-disproved unconditionally under the paper's standing hypotheses in `TuckerRefutations.lean`.
 
 ## Module Map
 

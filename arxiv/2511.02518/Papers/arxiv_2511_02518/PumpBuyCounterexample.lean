@@ -3,7 +3,7 @@ module
 /-
 Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paulin Aubert, Etienne Chevalier, Vathana
-   Ly Vath, "Option market making with hedging-induced market impact", arXiv:2511.02518 (v1),
+   Ly Vath, "Option market making with hedging-induced market impact", arXiv:2511.02518 (v2),
    https://arxiv.org/abs/2511.02518, DOI: https://doi.org/10.1080/1350486X.2026.2671725.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -36,7 +36,7 @@ Used in `Papers/arxiv-2511.02518/WellPosednessCounterexample.lean` to prove
 ## Source correspondence
 
 - `\label{DEF:admissible_strategies}`, `\label{PROP:market_making_upper_bound_value_function}`,
-  `\label{TH:market_making_well_posedness_single}` (`main.tex`, `arXiv:2511.02518v1`, lines
+  `\label{TH:market_making_well_posedness_single}` (`main.tex`, `arXiv:2511.02518v2`, lines
   398–415, 754–764, 1839–1919).
 
 ## Formalization notes

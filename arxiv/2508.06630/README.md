@@ -1,5 +1,7 @@
 # Generating Voronoi Cells with a Given Size Distribution (`arXiv:2508.06630v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, probability density and moment formulas,
 continuous and discrete nonlinear log-least-squares optimization problems, numerical collocation
 configurations, and planar Euclidean Voronoi and subdomain mixing constructions from Georg Stadler

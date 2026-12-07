@@ -1,5 +1,7 @@
 # Formalization of arXiv:2506.07292v2 — *A functional inequality between Hessians in spaces with non-zero curvature*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Tomasz Cieślak, Michał Gaczkowski, and Wojciech Kryński, *A functional inequality
   between Hessians in spaces with non-zero curvature*
   ([arXiv:2506.07292v2](https://arxiv.org/abs/2506.07292), `arXiv:2506.07292v2`)

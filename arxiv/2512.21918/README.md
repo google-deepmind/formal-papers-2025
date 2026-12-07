@@ -1,5 +1,7 @@
 # On Sufficient Conditions in the Classical Problem of the Calculus of Variations (`arXiv:2512.21918v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Misir J. Mardanov, Telman K. Melikov, and Samin T. Malik, *"On sufficient conditions in the classical problem of the calculus of variations"* (`arXiv:2512.21918v1`), covering the classical variational setup, necessary conditions, invariant sets of integrands with total-derivative and quadratic boundary-limit shifts, integrated Taylor–Weierstrass functional increment formulas, Riccati-type sufficient conditions for absolute, strong local, and weak local minima, and worked examples. All declarations are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

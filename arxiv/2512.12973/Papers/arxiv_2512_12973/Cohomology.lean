@@ -24,18 +24,20 @@ This module formalizes Section 2 of Jun Jiang, *Deformations of crossed homomorp
 groups* (`arXiv:2512.12973v1`), inside `namespace Papers.arxiv_2512_12973` on top of the canonical
 shared carriers in `PaperLib.Geometry.Lie.Cohomology`:
 
-- **Subsection 2.1**: crossed homomorphisms on Lie groups (`deficro`), the inversion example
-  (`Ex1`), inversion of smooth relative Rota–Baxter operators (both in the smooth diffeomorphism
-  setting and for arbitrary smooth bijections on equal-dimensional Lindelöf Lie groups, noted in
-  `README.md#formalization-notes`), the induced representation
+- **Subsection 2.1**: crossed homomorphisms on Lie groups (Definition 2.1, Equation (3)), the
+  inversion example (Example 2.2), inversion of smooth relative Rota–Baxter operators (both in the
+  smooth diffeomorphism setting and for arbitrary smooth bijections on equal-dimensional Lindelöf
+  Lie groups, noted in `README.md#formalization-notes`), the induced representation
   $\Theta_D \colon G \to \mathrm{GL}(\mathfrak{h})$
-  (`reptd`), the smooth cochain complex $(C^*(D), \mathrm{d}^D)$ and cohomology $\mathcal{H}^k(D)$,
-  and Remark 2.6 identifying $\Theta_D$ for conjugation crossed homomorphisms $D \colon G \to G$.
+  (Proposition 2.4), the smooth cochain complex $(C^*(D), \mathrm{d}^D)$ and cohomology
+  $\mathcal{H}^k(D)$, and Remark 2.6 identifying $\Theta_D$ for conjugation crossed homomorphisms
+  $D \colon G \to G$.
 - **Subsection 2.2**: crossed homomorphisms on Lie algebras, differentiation and integration of
   crossed homomorphisms on connected simply connected Lie groups, Chevalley–Eilenberg cohomology
   $\mathcal{H}^k(\mathfrak{d})$, the differential $d(\Theta_D)_{e_G} = \theta_{\mathfrak{d}}$
-  (`thetadandT`), the Van Est cochain map $\mathsf{VE} \colon C^k(D) \to C^k(\mathfrak{d})$, and
-  the Van Est isomorphism theorem $\mathcal{H}^k(D) \cong \mathcal{H}^k(\mathfrak{d})$ (`vanE`).
+  (Proposition 2.10), the Van Est cochain map $\mathsf{VE} \colon C^k(D) \to C^k(\mathfrak{d})$,
+  and the Van Est isomorphism theorem $\mathcal{H}^k(D) \cong \mathcal{H}^k(\mathfrak{d})$
+  (Theorem 2.12).
 
 ## Main declarations
 
@@ -51,12 +53,12 @@ shared carriers in `PaperLib.Geometry.Lie.Cohomology`:
 ## Source correspondence
 
 - `deformation-crossed-morphism.tex` (Section 2):
-  - Definition 2.1 (`\label{deficro}`, lines 413–423): `IsSmoothCrossedHom`, `SmoothCrossedHom`,
+  - Definition 2.1 (Equation (3), lines 413–423): `IsSmoothCrossedHom`, `SmoothCrossedHom`,
     `SmoothAutHom.conj`.
-  - Example 2.2 (`\label{Ex1}`, lines 426–428): `inv_isSmoothCrossedHom`.
+  - Example 2.2 (lines 426–428): `inv_isSmoothCrossedHom`.
   - Example 2.3 (lines 430–435): `crossedHom_of_relRotaBaxter_diffeomorph`,
     `crossedHom_of_bijective_relRotaBaxter`.
-  - Proposition 2.4 (`\label{reptd}`, lines 455–466): `twistedRep_isRepresentation`.
+  - Proposition 2.4 (lines 455–466): `twistedRep_isRepresentation`.
   - Definition 2.5 (lines 479–482): `crossedHomCohomology_coboundary_sq_eq_zero`,
     `SmoothCrossedHom.cochainComplex`, `SmoothCrossedHom.cohomology`.
   - Remark 2.6 (lines 483–485): `twistedRep_conj_eq_ad_comp`.
@@ -65,9 +67,9 @@ shared carriers in `PaperLib.Geometry.Lie.Cohomology`:
     `existsUnique_smoothCrossedHom_of_lieCrossedHom`.
   - Definition 2.9 (lines 516–518): `LieCrossedHom.TwistedModule`,
     `TauCeti.LieModule.Cohomology.cohomology`.
-  - Proposition 2.10 (`\label{thetadandT}`, lines 525–536): `twistedRep_tangent_eq_lieTwistedRep`.
+  - Proposition 2.10 (lines 525–536): `twistedRep_tangent_eq_lieTwistedRep`.
   - Proposition 2.11 (lines 543–560): `vanEst_commutes_with_coboundary`, `vanEstCochainMap`.
-  - Theorem 2.12 (`\label{vanE}`, lines 564–572): `vanEstCohomologyIso`.
+  - Theorem 2.12 (lines 564–572): `vanEstCohomologyIso`.
 -/
 
 public section

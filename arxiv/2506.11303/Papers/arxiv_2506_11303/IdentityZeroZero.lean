@@ -1,5 +1,14 @@
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Yoav Segev, "Two axes in non-associative
+   algebras with a Frobenius form", arXiv:2506.11303v6, https://arxiv.org/abs/2506.11303v6.
+   Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
+   provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import Papers.arxiv_2506_11303.MixedIdentities
 
 /-!
@@ -9,22 +18,22 @@ Proof that for two primitive axes `a` and `b` of Jordan type $1/2$ in a commutat
 algebra equipped with a Frobenius bilinear form over a field of characteristic $\ne 2$, the
 Peirce $1/2$-component $b_{1/2}$ acts as a derivation on $A_0(a) \times A_0(a)$ whenever
 $B(a, b) \ne 4^{-1}$, proved under standard Lean axioms. This module formalizes Section 5
-(`\label{0012}`) and the corresponding introductory theorem (`\label{I0012}`) of Yoav Segev,
-*Two axes in non-associative algebras with a Frobenius form* (`arXiv:2506.11303`,
-`Yoav261final.tex`, https://arxiv.org/abs/2506.11303).
+(Theorem 5.1) and the corresponding introductory theorem Theorem 1.3 of Yoav Segev,
+*Two axes in non-associative algebras with a Frobenius form* (`arXiv:2506.11303v6`,
+`Yoav261final.tex`, https://arxiv.org/abs/2506.11303v6).
 
 ## Main declarations
 
-- Equation `\eqref{eq0012a}`: `eq0012a`
+- Equation (5.1): `eq0012a`
 - Unconditional scaled identity: `thm0012_scaled`
-- Theorem 5.1 (`\label{0012}`) and Intro Theorem (`\label{I0012}`): `thm_0012`, `thm_0012_symm`
+- Theorem 5.1 and Theorem 1.3: `thm_0012`, `thm_0012_symm`
 
 ## Source correspondence
 
 - `Yoav261final.tex`:
-  - Section 5, Equation `\eqref{eq0012a}` (lines 4483–4538) — `eq0012a`
-  - Section 5, Theorem 5.1 (`\label{0012}`, lines 4476–4564) — `thm0012_scaled`, `thm_0012`
-  - Section 1, Theorem `\label{I0012}` (lines 358–362) — `thm_0012_symm`
+  - Section 5, Equation (5.1) (lines 4483–4538) — `eq0012a`
+  - Section 5, Theorem 5.1 (lines 4476–4564) — `thm0012_scaled`, `thm_0012`
+  - Section 1, Theorem 1.3 (lines 358–362) — `thm_0012_symm`
 
 ## Formalization notes
 

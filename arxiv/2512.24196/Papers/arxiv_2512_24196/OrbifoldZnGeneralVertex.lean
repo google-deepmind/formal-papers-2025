@@ -16,11 +16,11 @@ public import Papers.arxiv_2512_24196.OrbifoldZnChainBounds
 import TauCeti.Algebra.BigOperators.ZPow
 
 /-!
-# General Three-Leg $\mathbb{Z}_n$-Vertex Formula (`arXiv:2512.24196v1`, Section 2.3)
+# General Three-Leg $\mathbb{Z}_n$-Vertex Formula (`arXiv:2512.24196v2`, Section 2.3)
 
 Completion of the general three-leg Bryan–Cadman–Young $\mathbb{Z}_n$-vertex formula (Theorem
 2.21, lines 557–568) of Yijie Lin, *"On the 1-leg Donaldson-Thomas
-$\mathbb{Z}_2\times\mathbb{Z}_2$-vertex"* (`arXiv:2512.24196v1`), proved under standard Lean
+$\mathbb{Z}_2\times\mathbb{Z}_2$-vertex"* (`arXiv:2512.24196v2`), proved under standard Lean
 axioms:
 
 - **General $\mathbb{Z}_n$-vertex formula** (`dtZnVertex_general` and its $n = 4$ specialization
@@ -31,12 +31,12 @@ axioms:
       \overline{s_{\lambda'/\eta}(\tilde{\mathbf{q}}_{\bullet - \nu})} \cdot
       s_{\mu/\eta}(\tilde{\mathbf{q}}_{\bullet - \nu'}).$$
 - **Line-560 transcription counterexample** (`theorem2_21_line560_counterexample`): disproof of the
-  literal line-560 display in `arXiv:2512.24196v1` with $(\nu', \nu)$ swapped inside the two skew
+  literal line-560 display in `arXiv:2512.24196v2` with $(\nu', \nu)$ swapped inside the two skew
   Schur factors, witnessed at $n = 2$, $\lambda = (1)$, $\mu = \emptyset$, $\nu = (2)$.
 
 ## Formalization Notes
 
-- **Theorem 2.21 (`On_the_one_leg_Donaldson-Thomas_Z2Z2_vertex.tex:560`, `arXiv:2512.24196v1`)**:
+- **Theorem 2.21 (`On_the_one_leg_Donaldson-Thomas_Z2Z2_vertex.tex:560`, `arXiv:2512.24196v2`)**:
   the displayed formula swaps the subscripts $\nu$ and $\nu'$ in the skew Schur arguments, writing
   $\overline{s_{\lambda'/\eta}(\tilde{\mathbf{q}}_{\bullet - \nu'})} \cdot
   s_{\mu/\eta}(\tilde{\mathbf{q}}_{\bullet - \nu})$ instead of

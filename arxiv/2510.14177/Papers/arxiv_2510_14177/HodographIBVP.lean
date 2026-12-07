@@ -28,7 +28,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 This module establishes joint $C^2$ two-variable regularity of $(\varphi, \psi)$ and completes
 the classical solution verification for the forward Carrier–Greenspan hodograph wave
 initial-boundary value problem on $(0, \sigma_L) \times \mathbb{R}$ for
-`arXiv:2510.14177v1` under standard Lean axioms.
+`arXiv:2510.14177v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ initial-boundary value problem on $(0, \sigma_L) \times \mathbb{R}$ for
 
 ## Source correspondence
 
-* `arXiv:2510.14177v1`, Section 2 (`\label{linearsys}`, `main.tex:195-267`).
+* `arXiv:2510.14177v2`, Section 2 (`\label{linearsys}`, `main.tex:195-267`).
 -/
 
 public section
@@ -1452,7 +1452,7 @@ theorem deriv_hodographPsi_snd_zero {σ_L : ℝ} (hσL : 0 < σ_L) (σ : ℝ)
   (hasDerivAt_hodographPsi_snd_zero hσL σ hψ hdψ0).deriv
 
 /-- Complete forward Carrier–Greenspan hodograph wave initial-boundary value problem verification
-(`arXiv:2510.14177v1`): for $\sigma_L > 0$ and
+(`arXiv:2510.14177v2`): for $\sigma_L > 0$ and
 $\psi_{\mathrm{b}} \in C^4(\mathbb{R})$ satisfying the corner compatibility conditions
 $\psi_{\mathrm{b}}(0) = \psi_{\mathrm{b}}'(0) = \psi_{\mathrm{b}}''(0) = 0$, the
 Fourier–Bessel potential `hodographPsi σ_L ψ_b` solves

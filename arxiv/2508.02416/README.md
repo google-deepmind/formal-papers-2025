@@ -1,11 +1,13 @@
 # On the surjectivity of the conditional expectation given a real random variable
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *On the surjectivity of the conditional expectation given a real random variable*
 - **Author(s)**: Julien Guyon, Thibault Jeannin, Benjamin Jourdain
 - **Copyright**: Copyright © 2025 Julien Guyon, Thibault Jeannin, Benjamin Jourdain (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.02416 (`arXiv:2508.02416v1`); arXiv math.PR (2025)
+- **Source**: https://arxiv.org/abs/2508.02416 (`arXiv:2508.02416v2`); arXiv math.PR (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -13,7 +15,7 @@
 ## Overview & Scope
 
 This directory contains a Lean 4 formalization of every compiled definition, lemma, proposition,
-theorem, corollary, example, and mathematical remark in `arXiv:2508.02416v1` (Sections 1–3),
+theorem, corollary, example, and mathematical remark in `arXiv:2508.02416v2` (Sections 1–3),
 proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no
 extra axioms or external postulates.
 
@@ -25,7 +27,7 @@ form $f(x) = \int_{\mathcal{Y}} g(y)\,\pi_{X=x}(dy)$ $\mu$-a.e. for a non-negati
 $g \in L^1(\nu)$ — and the sign-unconstrained surjectivity property $(\mathcal{R})$ of the
 conditional expectation operator $T : L^1(\nu) \to L^1(\mu)$.
 
-Three minor statement/formula discrepancies in `arXiv:2508.02416v1` (an omitted integrability
+Three minor statement/formula discrepancies in `arXiv:2508.02416v2` (an omitted integrability
 hypothesis in Lemma `final`, a normalization factor and endpoint index in equation
 `eq:pi-conditional`, and a factor-of-2 weight normalization in the proof of Corollary `cor2`(ii))
 are documented with compiling counterexamples and repaired statements in
@@ -52,13 +54,13 @@ All declarations live inside `namespace Papers.arxiv_2508_02416` and are exporte
 ## Formalization Notes
 
 The following notes record three minor statement or formula discrepancies encountered in the
-compiled source of `arXiv:2508.02416v1` (*On the surjectivity of the conditional expectation given
+compiled source of `arXiv:2508.02416v2` (*On the surjectivity of the conditional expectation given
 a real random variable*, Julien Guyon, Thibault Jeannin, Benjamin Jourdain), together with their
 formal counterexamples and repaired formulations. All main theorems of the paper remain valid.
 
 ### 1. Omitted integrability hypothesis in Lemma `final` (Section 2.4, lines 724–737)
 
-**Printed statement (`arXiv:2508.02416v1`, `main6__6_.tex`, lines 724–737).**
+**Printed statement (`arXiv:2508.02416v2`, `main6__6_.tex`, lines 724–737).**
 Lemma `final` assumes that $\eta$ is a diffuse probability measure on $\mathbb{R}$, that
 $(f_y)_{y \in \mathcal{Y}}$ is a family of non-negative measurable functions $\mathbb{R} \to \mathbb{R}$
 with $(x, y) \mapsto f_y(x)$ measurable and $\int_{\mathbb{R}} f_y(x)\,\eta(dx) > 0$
@@ -87,7 +89,7 @@ so the strict inequality fails on a set of $\nu$-measure at least $\eta(A) > 0$.
 
 ### 2. Missing normalization factor and interval endpoints in equation `eq:pi-conditional` (Section 2.6, lines 989–995)
 
-**Printed formula (`arXiv:2508.02416v1`, `main6__6_.tex`, lines 989–995).**
+**Printed formula (`arXiv:2508.02416v2`, `main6__6_.tex`, lines 989–995).**
 For the counterexample law $\pi$ of Theorem `conter` with
 $\nu(dy) = 15\,\mathbf{1}_{\bigcup_{m \in \mathbb{N}^*} J_m}(y)\,dy$ and
 $\pi_{Y=y} = \frac{1}{2}\delta_{a(y)} + \frac{1}{2}\delta_{b(y)}$, equation `eq:pi-conditional`
@@ -121,7 +123,7 @@ downstream arguments in Lemma `soussolution`, Lemma `mainlemma`, and Theorem `co
 
 ### 3. Weight normalization in the proof of Corollary `cor2`(ii) (Section 3, line 1592)
 
-**Printed formula (`arXiv:2508.02416v1`, `main6__6_.tex`, line 1592).**
+**Printed formula (`arXiv:2508.02416v2`, `main6__6_.tex`, line 1592).**
 To construct a discrete probability measure $\nu$ on $\mathbb{R}_+$ charging every positive-length
 interval, the proof sets $\nu = \sum_{m \in \mathbb{N}} 2^{-m}\,\delta_{q_m}$ for an enumeration
 $(q_m)_{m \in \mathbb{N}}$ of $\mathbb{Q}_+$.

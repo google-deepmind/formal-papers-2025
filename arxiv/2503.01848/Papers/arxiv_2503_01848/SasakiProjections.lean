@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lavinia Corina Ciungu,
-   "Implicative-ortholattices as orthogonality spaces", arXiv:2503.01848 (v1),
+   "Implicative-ortholattices as orthogonality spaces", arXiv:2503.01848 (v5),
    https://arxiv.org/abs/2503.01848. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -19,7 +19,7 @@ import Mathlib.Tactic.TFAE
 # Sasaki Projections and Commutativity on Implicative Ortholattices
 
 This module formalizes Section 4 of Lavinia Corina Ciungu,
-*Implicative-ortholattices as orthogonality spaces* (`arXiv:2503.01848v1`), introducing Sasaki
+*Implicative-ortholattices as orthogonality spaces* (`arXiv:2503.01848v5`), introducing Sasaki
 projections $\varphi_a(x) = x \Cap a$, dual Sasaki projections $\bar{\varphi}_a(x) =
 (\varphi_a(x^*))^*$, and the commutativity relation $x \mathrel{\mathcal{C}} y$ on implicative
 ortholattices, together with characterizations of implicative orthomodular lattices and of

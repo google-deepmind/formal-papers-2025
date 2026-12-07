@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "Papers.arxiv-2507.23231"
-  description: "Lean 4 formalization of \"Perfecting the Line Graph\" (arxiv:2507.23231)."
+  description: "Lean 4 formalization of \"Perfecting the Line Graph\" (arXiv:2507.23231v3)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -19,10 +19,12 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2026
-    url: "https://arxiv.org/abs/2507.23231"
+    url: "https://arxiv.org/abs/2507.23231v3"
     source_category: "arxiv"
     arxiv: "2507.23231"
-    submitted_date: "2026-04-17"
+    arxiv_version: "v3"
+    submitted_date: "2025-07-31"
+    updated_date: "2026-04-17"
 
 classification:
   arxiv:

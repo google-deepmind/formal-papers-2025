@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2508.02327"
-  description: "Lean 4 formalization of \"Some inequalities for the beta function and its ratios\" (arXiv:2508.02327v1)."
+  description: "Lean 4 formalization of \"Some inequalities for the beta function and its ratios\" (arXiv:2508.02327v3)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -21,10 +21,10 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2025
-    url: "https://arxiv.org/abs/2508.02327v1"
+    url: "https://arxiv.org/abs/2508.02327v3"
     source_category: "arxiv"
     arxiv: "2508.02327"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     submitted_date: "2026-04-23"
     updated_date: "2026-04-27"
     venue: "arXiv math.CA (2026)"

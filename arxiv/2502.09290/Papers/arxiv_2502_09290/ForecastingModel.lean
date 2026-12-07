@@ -26,7 +26,7 @@ import Mathlib.Tactic.FinCases
 Lean 4 formalization of Section 4.2 ("Transformer-based Forecasting Model", `GRU-EN-TFD` and `LSTM`
 baseline, lines 441–470 & line 570) of Canchen Jiang, Ariel Liebman, Bo Jie, and Hao Wang,
 *Dynamic Rolling Horizon Optimization for Network-Constrained V2X Value Stacking of Electric
-Vehicles Under Uncertainties* (`main.tex`, `arXiv:2502.09290v1`).
+Vehicles Under Uncertainties* (`main.tex`, `arXiv:2502.09290v2`).
 
 ## Main declarations
 
@@ -71,7 +71,7 @@ Vehicles Under Uncertainties* (`main.tex`, `arXiv:2502.09290v1`).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2502.09290v1`, lines 441–470, 570,
+Corresponds to `main.tex` (`arXiv:2502.09290v2`, lines 441–470, 570,
 788–819, `\label{Transformer}`, `\label{fig: GRU-EN-TFD}`, `\label{Tab: 1}`).
 -/
 

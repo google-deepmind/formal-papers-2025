@@ -1,5 +1,7 @@
 # Bivariate Polynomial Histopolation Techniques on Padua, Fekete and Leja Triangles (`arXiv:2506.03025v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, algorithms, propositions, corollaries, and
 proofs of *"Bivariate polynomial histopolation techniques on Padua, Fekete and Leja triangles"*
 by Ludovico Bruni Bruno, Francesco Dell'Accio, Wolfgang Erb, and Federico Nudo (`arXiv:2506.03025v1`),

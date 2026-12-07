@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Si Zhang, Paul Mingzheng Tang, Hoong Chuin
    Lau, "A Nurse Staffing and Scheduling Problem with Bounded Flexibility and Demand
-   Uncertainty", arXiv:2505.22124, https://arxiv.org/abs/2505.22124v1. Original paper copyright
+   Uncertainty", arXiv:2505.22124, https://arxiv.org/abs/2505.22124v2. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import Mathlib.Tactic.Ring
 This module formalizes Section 3.1, Appendix B, Appendix C (Model 1: Deterministic Model), and
 Appendix D (Model 2: Linearization of the Deterministic Model) of Si Zhang, Paul Mingzheng Tang,
 and Hoong Chuin Lau, *A Nurse Staffing and Scheduling Problem with Bounded Flexibility and Demand
-Uncertainty* (`arXiv:2505.22124v1`).
+Uncertainty* (`arXiv:2505.22124v2`).
 
 ## Main definitions
 * `TimeSlot` and `WorkPolicy`: discrete time slots (`AM`, `PM`, `N`) and contractual work policies

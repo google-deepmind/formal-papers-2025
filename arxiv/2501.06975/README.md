@@ -1,11 +1,13 @@
-# Monotone Curve Estimation via Convex Duality (`arXiv:2501.06975v1`)
+# Monotone Curve Estimation via Convex Duality (`arXiv:2501.06975v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Monotone Curve Estimation via Convex Duality*
 - **Author(s)**: Tongseok Lim, Kyeongsik Nam, Jinwon Sohn
 - **Copyright**: Copyright © 2025 Tongseok Lim, Kyeongsik Nam, Jinwon Sohn (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.06975 (`arXiv:2501.06975v1`); arXiv stat.ME (2025)
+- **Source**: https://arxiv.org/abs/2501.06975 (`arXiv:2501.06975v2`); arXiv stat.ME (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -14,7 +16,7 @@
 
 ## Overview
 
-This directory contains a complete Lean 4 formalization of **Tongseok Lim, Kyeongsik Nam, and Jinwon Sohn**, *"Monotone Curve Estimation via Convex Duality"* (`arXiv:2501.06975v1`, `MonotoneCurve.tex` and `supp_monotone.tex`).
+This directory contains a complete Lean 4 formalization of **Tongseok Lim, Kyeongsik Nam, and Jinwon Sohn**, *"Monotone Curve Estimation via Convex Duality"* (`arXiv:2501.06975v2`, `MonotoneCurve.tex` and `supp_monotone.tex`).
 
 Every compiled definition, lemma, proposition, theorem, mathematical remark, and optimization objective in the paper is formalized on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers inside `namespace Papers.arxiv_2501_06975`, exported via `Papers/arxiv_2501_06975.lean`, and verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero external megatheorems and zero `sorry`s.
 
@@ -41,7 +43,7 @@ Two repairable statement discrepancies in Section 2 (`Proposition \ref{classicco
 
 ## Formalization Notes
 
-All references below refer to the compiled LaTeX source of `arXiv:2501.06975v1` (`MonotoneCurve.tex` and `supp_monotone.tex`). Both items are repairable Case-1 statement refinements: we formalize explicit counterexamples to the unconditioned statements as written, prove sharp repaired versions under the exact additional hypotheses, and verify all downstream existence and statistical error theorems without modification.
+All references below refer to the compiled LaTeX source of `arXiv:2501.06975v2` (`MonotoneCurve.tex` and `supp_monotone.tex`). Both items are repairable Case-1 statement refinements: we formalize explicit counterexamples to the unconditioned statements as written, prove sharp repaired versions under the exact additional hypotheses, and verify all downstream existence and statistical error theorems without modification.
 
 ### 1. Exposure of Arbitrary Monotone Sets in Hilbert Spaces (`MonotoneCurve.tex:515-516`)
 

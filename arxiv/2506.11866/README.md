@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2506.11866v1`: *Antidirected paths in oriented graphs*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical discrepancies found between the compiled LaTeX source (`new_main.tex`, `arXiv:2506.11866v1`, submitted 2025-06-13, announced/updated 2025-06-16) and its Lean 4 formalization.

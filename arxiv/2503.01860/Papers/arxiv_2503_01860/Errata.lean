@@ -11,18 +11,21 @@ module
 -/
 
 public import Papers.arxiv_2503_01860.Defs
+public import Papers.arxiv_2503_01860.LeakyReLU
 
+import Papers.arxiv_2503_01860.SmoothActivation
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # Explicit Counterexamples to Source Discrepancies
 
 Formal counterexamples on canonical Euclidean carriers (`EuclideanSpace ℝ (Fin d)` and
-`Optimization.IsInfStationaryAt`) demonstrating the four mathematical discrepancies in Peiris and
+`Optimization.IsInfStationaryAt`) demonstrating the mathematical discrepancies in Peiris and
 Sukhorukova (`arXiv:2503.01860`):
 
 1. `counterexample_thm_smooth_zero_deviation` (`main.tex:274, 305-311`): When
@@ -32,13 +35,22 @@ Sukhorukova (`arXiv:2503.01860`):
 2. `counterexample_thm_smooth_nonmonotone` (`main.tex:303-326`): When `σ` is smooth (`C¹`) but
    non-monotone, `W` can be inf-stationary with strictly positive maximal deviation while the
    active positive-branch and negative-branch gradient convex hulls remain disjoint.
-3. `counterexample_thm_leakyReLU_distinct_weights` (`main.tex:380-385`): Without the strict
+3. `counterexample_thm_smooth_strictMono_scaled_grad` (`main.tex:305-312`): Even when `σ` is `C¹`
+   and strictly increasing (`0 < deriv σ z` everywhere) and `0 < maxDeviation σ T f W`, the
+   paper's literal scaled-gradient convex hulls in Theorem 5.1 can still be disjoint at an
+   inf-stationary point whenever `deriv σ` takes distinct values on active points.
+4. `counterexample_thm_leakyReLU_distinct_weights` (`main.tex:380-385`): Without the strict
    positivity hypothesis `0 < α` on the Leaky ReLU leakage slope (e.g., at `α = 0`, standard ReLU),
    two distinct target functions `f₁ ≠ f₂` and parameter vectors `W₁, W₂` can share identical
    maximal deviation and active index sets while `W₂` is inf-stationary and `W₁` is not.
-4. `counterexample_cor_stepbystep_eps_not_stationary` (`main.tex:387-391`): For every `ε > 0`, a
+5. `counterexample_cor_stepbystep_eps_not_stationary` (`main.tex:387-391`): For every `ε > 0`, a
    point `W` whose objective value `maxDeviation (leakyRelu (1 / 2)) T f W` lies strictly within `ε`
    of the global minimum `0` need not be inf-stationary.
+6. `counterexample_bisection_bounded_sigmoid_out_of_range` (`main.tex:205, 455-458`): For a bounded
+   strictly increasing smooth sigmoid `σ(x) = (1 + exp (-x))⁻¹` with `Set.range σ ⊆ (0, 1)`, a
+   feasible bisection level `L` can have shifted targets `f j - L` and `f j + L` outside
+   `Set.range σ`, so `σ⁻¹(f j ± L)` has no real preimage while
+   `bisectionFeasible_iff_linear_bounds_of_strictMono_continuous` still holds.
 
 All results in this module are proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
@@ -633,5 +645,197 @@ theorem counterexample_cor_stepbystep_eps_not_stationary {ε : ℝ} (hε : 0 < �
   intro h0
   have hcoord : (0 : EuclideanSpace ℝ (Fin (0 + 1))) 0 = u 0 := congrArg (fun v ↦ v 0) h0
   simp [u] at hcoord
+
+/-! ### Counterexample 5: Strictly Increasing Smooth Scaled-Gradient Failure (`Theorem 5.1`) -/
+
+/-- Counterexample showing that even for a `C¹` strictly increasing activation function `σ` with
+`0 < deriv σ z` everywhere (here `σ(z) = z ^ 3 + z`), an inf-stationary point `W` with
+`0 < maxDeviation σ T f W` can have disjoint convex hulls for the active positive-branch and
+negative-branch scaled gradients `deriv σ ⟪W, augFeature (T j)⟫ • augFeature (T j)`. -/
+theorem counterexample_thm_smooth_strictMono_scaled_grad :
+    ∃ (σ : ℝ → ℝ) (T : Fin 3 → EuclideanSpace ℝ (Fin 1)) (f : Fin 3 → ℝ)
+      (W : EuclideanSpace ℝ (Fin (1 + 1))),
+      ContDiff ℝ 1 σ ∧ StrictMono σ ∧ (∀ z : ℝ, 0 < deriv σ z) ∧
+      0 < maxDeviation σ T f W ∧
+      Optimization.IsInfStationaryAt Set.univ (maxDeviation σ T f) W ∧
+      Disjoint
+        (convexHull ℝ ((fun j ↦ deriv σ ⟪W, augFeature (T j)⟫ • augFeature (T j)) ''
+          (posActiveSet σ T f W : Set (Fin 3))))
+        (convexHull ℝ ((fun j ↦ deriv σ ⟪W, augFeature (T j)⟫ • augFeature (T j)) ''
+          (negActiveSet σ T f W : Set (Fin 3)))) := by
+  let σ : ℝ → ℝ := fun z ↦ z ^ 3 + z
+  let T : Fin 3 → EuclideanSpace ℝ (Fin 1) :=
+    ![WithLp.toLp 2 ![-1], WithLp.toLp 2 ![0], WithLp.toLp 2 ![1]]
+  let f : Fin 3 → ℝ := ![-3, 1, 1]
+  let W : EuclideanSpace ℝ (Fin (1 + 1)) := WithLp.toLp 2 ![0, 1]
+  have hσ_cd : ContDiff ℝ 1 σ :=
+    (contDiff_id.pow 3).add contDiff_id
+  have hhasDeriv : ∀ z : ℝ, HasDerivAt σ (3 * z ^ 2 + 1) z := fun z ↦ by
+    simpa [σ, Pi.add_def] using (hasDerivAt_pow 3 z).add (hasDerivAt_id z)
+  have hderiv : ∀ z : ℝ, deriv σ z = 3 * z ^ 2 + 1 := fun z ↦ (hhasDeriv z).deriv
+  have hderiv_pos : ∀ z : ℝ, 0 < deriv σ z := fun z ↦ by
+    rw [hderiv z]; positivity
+  have hσ_mono : StrictMono σ := fun a b hab ↦ by
+    have hdiff : σ b - σ a = (b - a) * ((a + b / 2) ^ 2 + 3 / 4 * b ^ 2 + 1) := by
+      dsimp only [σ]; ring
+    have hquad : 0 < (a + b / 2) ^ 2 + 3 / 4 * b ^ 2 + 1 := by positivity
+    linarith [mul_pos (sub_pos.2 hab) hquad]
+  have hinner0 : ⟪W, augFeature (T 0)⟫ = -1 := by
+    rw [inner_augFeature]; simp [W, T]
+  have hinner1 : ⟪W, augFeature (T 1)⟫ = 0 := by
+    rw [inner_augFeature]; simp [W, T]
+  have hinner2 : ⟪W, augFeature (T 2)⟫ = 1 := by
+    rw [inner_augFeature]; simp [W, T]
+  have hdev0 : deviation σ T f W 0 = 1 := by
+    rw [deviation_apply, hinner0]; norm_num [σ, f]
+  have hdev1 : deviation σ T f W 1 = -1 := by
+    rw [deviation_apply, hinner1]; norm_num [σ, f]
+  have hdev2 : deviation σ T f W 2 = 1 := by
+    rw [deviation_apply, hinner2]; norm_num [σ, f]
+  have hmax : maxDeviation σ T f W = 1 := by
+    rw [maxDeviation_eq_sup' (by norm_num : 0 < 3)]
+    refine le_antisymm ?_ ?_
+    · refine Finset.sup'_le _ _ fun j _ ↦ ?_
+      fin_cases j
+      · change |deviation σ T f W 0| ≤ 1; rw [hdev0]; norm_num
+      · change |deviation σ T f W 1| ≤ 1; rw [hdev1]; norm_num
+      · change |deviation σ T f W 2| ≤ 1; rw [hdev2]; norm_num
+    · have hle := Finset.le_sup' (fun j : Fin 3 ↦ |deviation σ T f W j|) (Finset.mem_univ 0)
+      rw [hdev0, abs_one] at hle
+      exact hle
+  have hpos_set : posActiveSet σ T f W = {0, 2} := by
+    ext j
+    rw [mem_posActiveSet_iff, hmax]
+    fin_cases j
+    · change deviation σ T f W 0 = 1 ↔ (0 : Fin 3) ∈ ({0, 2} : Finset (Fin 3))
+      rw [hdev0]; simp
+    · change deviation σ T f W 1 = 1 ↔ (1 : Fin 3) ∈ ({0, 2} : Finset (Fin 3))
+      rw [hdev1]; simp; norm_num
+    · change deviation σ T f W 2 = 1 ↔ (2 : Fin 3) ∈ ({0, 2} : Finset (Fin 3))
+      rw [hdev2]; simp
+  have hneg_set : negActiveSet σ T f W = {1} := by
+    ext j
+    rw [mem_negActiveSet_iff, hmax]
+    fin_cases j
+    · change -deviation σ T f W 0 = 1 ↔ (0 : Fin 3) ∈ ({1} : Finset (Fin 3))
+      rw [hdev0]; simp; norm_num
+    · change -deviation σ T f W 1 = 1 ↔ (1 : Fin 3) ∈ ({1} : Finset (Fin 3))
+      rw [hdev1]; simp
+    · change -deviation σ T f W 2 = 1 ↔ (2 : Fin 3) ∈ ({1} : Finset (Fin 3))
+      rw [hdev2]; simp; norm_num
+  have hstat : Optimization.IsInfStationaryAt Set.univ (maxDeviation σ T f) W := by
+    rw [thm_smooth (by norm_num : 0 < 3) hσ_cd T f W (fun j _ ↦ hderiv_pos _),
+      Set.not_disjoint_iff]
+    refine ⟨augFeature (T 1), ?_, ?_⟩
+    · have havg : augFeature (T 1) =
+          (1 / 2 : ℝ) • augFeature (T 0) + (1 / 2 : ℝ) • augFeature (T 2) := by
+        ext i
+        fin_cases i
+        · simp [augFeature_zero]; norm_num
+        · change augFeature (T 1) (0 : Fin 1).succ =
+            ((1 / 2 : ℝ) • augFeature (T 0) + (1 / 2 : ℝ) • augFeature (T 2)) (0 : Fin 1).succ
+          simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, augFeature_succ]
+          simp [T]
+      rw [havg]
+      exact (convex_convexHull ℝ
+        ((fun i ↦ augFeature (T i)) '' (posActiveSet σ T f W : Set (Fin 3))))
+        (subset_convexHull ℝ _ ⟨0, by simp [hpos_set], rfl⟩)
+        (subset_convexHull ℝ _ ⟨2, by simp [hpos_set], rfl⟩)
+        (by norm_num) (by norm_num) (by norm_num)
+    · exact subset_convexHull ℝ _ ⟨1, by simp [hneg_set], rfl⟩
+  have hdisj : Disjoint
+      (convexHull ℝ ((fun j ↦ deriv σ ⟪W, augFeature (T j)⟫ • augFeature (T j)) ''
+        (posActiveSet σ T f W : Set (Fin 3))))
+      (convexHull ℝ ((fun j ↦ deriv σ ⟪W, augFeature (T j)⟫ • augFeature (T j)) ''
+        (negActiveSet σ T f W : Set (Fin 3)))) := by
+    let Hpos : Set (EuclideanSpace ℝ (Fin (1 + 1))) := {v | v 0 = 4}
+    let Hneg : Set (EuclideanSpace ℝ (Fin (1 + 1))) := {v | v 0 = 1}
+    have hHpos_conv : Convex ℝ Hpos := by
+      intro x hx y hy a b _ _ hab
+      change (a • x + b • y) 0 = 4
+      change x 0 = 4 at hx; change y 0 = 4 at hy
+      simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, hx, hy]
+      linarith
+    have hHneg_conv : Convex ℝ Hneg := by
+      intro x hx y hy a b _ _ hab
+      change (a • x + b • y) 0 = 1
+      change x 0 = 1 at hx; change y 0 = 1 at hy
+      simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, hx, hy]
+      linarith
+    have hsub_pos :
+        ((fun j ↦ deriv σ ⟪W, augFeature (T j)⟫ • augFeature (T j)) ''
+          (posActiveSet σ T f W : Set (Fin 3))) ⊆ Hpos := by
+      rintro _ ⟨j, hj, rfl⟩
+      rw [hpos_set, Finset.coe_insert, Finset.coe_singleton] at hj
+      change (deriv σ ⟪W, augFeature (T j)⟫ • augFeature (T j)) 0 = 4
+      rw [PiLp.smul_apply, smul_eq_mul, augFeature_zero, mul_one]
+      rcases hj with rfl | rfl
+      · rw [hinner0, hderiv]; norm_num
+      · rw [hinner2, hderiv]; norm_num
+    have hsub_neg :
+        ((fun j ↦ deriv σ ⟪W, augFeature (T j)⟫ • augFeature (T j)) ''
+          (negActiveSet σ T f W : Set (Fin 3))) ⊆ Hneg := by
+      rintro _ ⟨j, hj, rfl⟩
+      rw [hneg_set, Finset.coe_singleton, Set.mem_singleton_iff] at hj
+      subst hj
+      change (deriv σ ⟪W, augFeature (T 1)⟫ • augFeature (T 1)) 0 = 1
+      rw [PiLp.smul_apply, smul_eq_mul, augFeature_zero, mul_one, hinner1, hderiv]
+      norm_num
+    rw [Set.disjoint_left]
+    intro v hv_pos hv_neg
+    have hv4 : v 0 = 4 := convexHull_min hsub_pos hHpos_conv hv_pos
+    have hv1 : v 0 = 1 := convexHull_min hsub_neg hHneg_conv hv_neg
+    linarith
+  exact ⟨σ, T, f, W, hσ_cd, hσ_mono, hderiv_pos, by rw [hmax]; norm_num, hstat, hdisj⟩
+
+/-! ### Counterexample 6: Bounded Sigmoid Out-of-Range Bisection Bounds (`Appendix`) -/
+
+/-- Counterexample showing that for a bounded strictly increasing smooth sigmoid
+`σ(x) = (1 + Real.exp (-x))⁻¹` (`main.tex:205`), `bisectionFeasible σ T f L` can hold at a
+level `L ≥ 0` even when `f j - L ∉ Set.range σ` and `f j + L ∉ Set.range σ`, so the literal
+`σ⁻¹(f j ± L)` bounds (`main.tex:455-458`) have no real preimages while
+`bisectionFeasible_iff_linear_bounds_of_strictMono_continuous` applies unconditionally. -/
+theorem counterexample_bisection_bounded_sigmoid_out_of_range :
+    let σ : ℝ → ℝ := fun x ↦ (1 + Real.exp (-x))⁻¹
+    let T : Fin 2 → EuclideanSpace ℝ (Fin 0) := fun _ ↦ 0
+    let f : Fin 2 → ℝ := ![0, 1]
+    let L : ℝ := 1 / 2
+    ContDiff ℝ 1 σ ∧ StrictMono σ ∧ (∀ x : ℝ, 0 < σ x ∧ σ x < 1) ∧
+      bisectionFeasible σ T f L ∧
+      f 0 - L ∉ Set.range σ ∧ f 1 + L ∉ Set.range σ := by
+  intro σ T f L
+  have hden_pos : ∀ x : ℝ, 0 < 1 + Real.exp (-x) := fun x ↦ by
+    linarith [Real.exp_pos (-x)]
+  have hσ_cd : ContDiff ℝ 1 σ := by
+    have hden : ContDiff ℝ 1 (fun x : ℝ ↦ 1 + Real.exp (-x)) :=
+      contDiff_const.add (Real.contDiff_exp.comp contDiff_neg)
+    exact hden.inv (fun x ↦ (hden_pos x).ne')
+  have hσ_mono : StrictMono σ := by
+    intro a b hab
+    have hle : 1 + Real.exp (-b) < 1 + Real.exp (-a) := by
+      linarith [Real.exp_lt_exp.2 (neg_lt_neg hab)]
+    exact inv_strictAnti₀ (hden_pos b) hle
+  have hσ_bounds : ∀ x : ℝ, 0 < σ x ∧ σ x < 1 := fun x ↦ by
+    refine ⟨inv_pos.2 (hden_pos x), ?_⟩
+    have hgt1 : 1 < 1 + Real.exp (-x) := by linarith [Real.exp_pos (-x)]
+    exact inv_lt_one_of_one_lt₀ hgt1
+  have hfeas : bisectionFeasible σ T f L := by
+    refine bisectionFeasible_iff.2 ⟨0, (maxDeviation_le_iff σ T f 0 (by norm_num [L])).2 fun j ↦ ?_⟩
+    have hσ0 : σ 0 = 1 / 2 := by norm_num [σ]
+    rw [deviation_apply, inner_zero_left, hσ0]
+    fin_cases j
+    · simp [f, L]
+    · simp [f, L]; norm_num
+  have h0_out : f 0 - L ∉ Set.range σ := by
+    rintro ⟨x, hx⟩
+    have hx_pos := (hσ_bounds x).1
+    simp [f, L] at hx
+    linarith
+  have h1_out : f 1 + L ∉ Set.range σ := by
+    rintro ⟨x, hx⟩
+    have hx_lt := (hσ_bounds x).2
+    simp [f, L] at hx
+    linarith
+  exact ⟨hσ_cd, hσ_mono, hσ_bounds, hfeas, h0_out, h1_out⟩
 
 end Papers.arxiv_2503_01860

@@ -1,51 +1,13 @@
 # Brualdi–Goldwasser–Michael Problem for Maximum Permanents of `(0,1)`-Matrices (`arXiv:2502.12787`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This Lean 4 formalization of Tingzeng Wu, Xiangshuai Dong, and Huazhong Lü's preprint
 `arXiv:2502.12787` proves all sound main results — Lemma 2.1, Theorem 1.8, the Brégman–Minc bound
 and equality characterization (Conjecture 1.2), Ryser's conjecture (Conjecture 1.1), and Case
 `(I)(i)` of Theorem 1.9 — and provides a formal counterexample to the not valid as stated compiled
-claims in Theorem 1.9, Table 1, and Claim 1, all under standard Lean axioms (`propext`,
+claims in Theorem 1.9, Table 1, and Claim 1 (see [Formalization Notes](#formalization-notes)), all under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) with zero `sorry`s.
-
-## Refuted Key Results
-
-- **Theorem 1.9, opening formula (`main.tex:172-173`, `arXiv:2502.12787`)**:
-  refuted by `Papers.arxiv_2502_12787.refute_theorem1_9_formula` (using the enclosure
-  $96 \le \mu(8, 40) \le 106$ in `Papers.arxiv_2502_12787.maxPerm_8_40_bounds`, with
-  standing-hypothesis non-vacuity `Papers.arxiv_2502_12787.theorem1_9_standing_nonvacuity`;
-  see [Formalization Notes](#formalization-notes)). Downstream results not formalized (depend on refuted Theorem 1.9):
-  Theorem 1.9 Cases `(II)(i)` (`main.tex:220-227`), `(II)(ii)` (`main.tex:229-248`), and
-  `(III)(ii)` (`main.tex:260-270`), whose Section 3 proof relies on mutual induction with the
-  refuted cases, Table 1, and Claim 1 (Section 4 Discussion contains no numbered theorems; the
-  sound subcase Case `(I)(i)` is proved directly from Theorem 1.8 in
-  `Papers.arxiv_2502_12787.theorem1_9_I_i`).
-- **Theorem 1.9, Case `(III)(i)` (`main.tex:250-256`, `arXiv:2502.12787`)**:
-  refuted by `Papers.arxiv_2502_12787.refute_theorem1_9_III_i` and
-  `Papers.arxiv_2502_12787.matrixM_not_mem_classU_three_mul` (standing-hypothesis non-vacuity
-  `Papers.arxiv_2502_12787.theorem1_9_standing_nonvacuity`; see [Formalization Notes](#formalization-notes)).
-  Downstream results not formalized (depend on refuted Theorem 1.9 Case `(III)(i)`): Theorem 1.9
-  Cases `(II)(i)`, `(II)(ii)`, and `(III)(ii)` via the Section 3 mutual induction.
-- **Theorem 1.9, Case `(I)(ii)` (`main.tex:182-218`, `arXiv:2502.12787`)**:
-  refuted by `Papers.arxiv_2502_12787.refute_theorem1_9_I_ii` (standing-hypothesis non-vacuity
-  `Papers.arxiv_2502_12787.theorem1_9_I_ii_nonvacuity`; see [Formalization Notes](#formalization-notes)).
-  Downstream results not formalized (depend on refuted Theorem 1.9 Case `(I)(ii)`): Theorem 1.9
-  Cases `(II)(i)`, `(II)(ii)`, and `(III)(ii)` via the Section 3 mutual induction.
-- **Table 1 (`main.tex:386-404`, `arXiv:2502.12787`)**: rows $\sigma = 24$
-  (`main.tex:400`) and $\sigma = 18$ (`main.tex:394`) refuted by
-  `Papers.arxiv_2502_12787.refute_table1_row_24` and
-  `Papers.arxiv_2502_12787.refute_table1_row_18` (see [Formalization Notes](#formalization-notes)). Downstream
-  results not formalized (depend on refuted Table 1): the base-case $n = 8$ step of the Section 3
-  induction proof of Theorem 1.9 (`main.tex:385-404`), including Cases `(II)(i)`, `(II)(ii)`, and
-  `(III)(ii)`.
-- **Claim 1 (`main.tex:599-611`, `arXiv:2502.12787`)**: parts `(i)–(v)` refuted
-  by `Papers.arxiv_2502_12787.refute_claim1_i`, `Papers.arxiv_2502_12787.refute_claim1_ii`,
-  `Papers.arxiv_2502_12787.refute_claim1_iii`, `Papers.arxiv_2502_12787.refute_claim1_iv`,
-  `Papers.arxiv_2502_12787.refute_claim1_v`, and uniformly over all
-  $k_2 \in \{1, \tfrac{3}{2}, 2, 3, 4\}$ by `Papers.arxiv_2502_12787.refute_claim1_all_k2`
-  (standing-hypothesis non-vacuity `Papers.arxiv_2502_12787.claim1_standing_nonvacuity`; see
-  [Formalization Notes](#formalization-notes)). Downstream results not formalized (depend on refuted Claim 1): the
-  Case 1 / Case 2 / Case 3 induction proof of Theorem 1.9 (`main.tex:408-883`), including Cases
-  `(II)(i)`, `(II)(ii)`, and `(III)(ii)`.
 
 ## Formalized Results
 
@@ -185,19 +147,19 @@ Theorem 1.9 and Claim 1 cannot be repaired by a routine side
 condition while preserving the stated formula and extremal classification. The remaining subcases
 of Theorem 1.9 — Cases `(II)(i)` (`main.tex:220-227`), `(II)(ii)` (`main.tex:229-248`), and
 `(III)(ii)` (`main.tex:260-270`) — are proved in Section 3 strictly via mutual induction with the
-refuted Cases `(I)(ii)` and `(III)(i)` using the refuted base-case Table 1 (`main.tex:386-404`)
-and Claim 1 (`main.tex:599-611`), and are therefore omitted rather than wrapped conditionally. No
-other compiled numbered downstream theorems in `main.tex` depend on
-Theorem 1.9 or Claim 1 (Section 4, Discussion, contains prose commentary only). The sound subcase
-Case `(I)(i)` of Theorem 1.9 is an immediate $k = 2$ specialization of Theorem 1.8 and is proved
-unconditionally in `Papers.arxiv_2502_12787.theorem1_9_I_i`.
+negated Cases `(I)(ii)` and `(III)(i)` using the base-case Table 1 (`main.tex:385-404`)
+and the Case 1 / Case 2 / Case 3 induction proof via Claim 1 (`main.tex:408-883`), and are
+therefore omitted rather than wrapped conditionally. No other compiled numbered downstream theorems
+in `main.tex` depend on Theorem 1.9 or Claim 1 (Section 4, Discussion, contains prose commentary
+only). The sound subcase Case `(I)(i)` of Theorem 1.9 is an immediate $k = 2$ specialization of
+Theorem 1.8 and is proved unconditionally in `Papers.arxiv_2502_12787.theorem1_9_I_i`.
 
 ## Source & Attribution
 
 - **Title**: *Brualdi-Goldwasser-Michael problem for maximum permanents of (0,1)-matrices*
 - **Author(s)**: Tingzeng Wu, Xiangshuai Dong, Huazhong Lü
 - **Copyright**: Copyright © 2025 Tingzeng Wu, Xiangshuai Dong, Huazhong Lü (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.12787 (`arXiv:2502.12787`); arXiv math.CO (2025)
+- **Source**: https://arxiv.org/abs/2502.12787 (`arXiv:2502.12787v1`); arXiv math.CO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

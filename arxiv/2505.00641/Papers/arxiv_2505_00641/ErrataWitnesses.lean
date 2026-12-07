@@ -18,7 +18,7 @@ module
 public import Papers.arxiv_2505_00641.BoundedGrids
 
 /-!
-# Explicit Counterexample Witnesses for Errata in `arXiv:2505.00641v1`
+# Explicit Counterexample Witnesses for Errata in `arXiv:2505.00641v2`
 
 This module provides machine-checked counterexample witnesses documenting the four mathematical
 discrepancies recorded in `README.md#formalization-notes`:

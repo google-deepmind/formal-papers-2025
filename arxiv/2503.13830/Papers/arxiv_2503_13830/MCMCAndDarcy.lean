@@ -11,12 +11,16 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.LinearAlgebra.Matrix.SchurComplement
-public import Papers.arxiv_2503_13830.Basic
+public import PaperLib.Probability.MonteCarlo.DelayedAcceptance
+public import PaperLib.Probability.MonteCarlo.PreconditionedCrankNicolson
+public import Papers.arxiv_2503_13830.MultilevelDecomp
 public import TauCeti.Probability.Distributions.Gaussian.Density
 
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
+import Papers.arxiv_2503_13830.Basic
+import TauCeti.Probability.Distributions.Gaussian.Affine
 
 /-!
 # Multilevel Delayed Acceptance MCMC and Mixed Finite Element Darcy Flow
@@ -24,44 +28,51 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 This module formalizes Sections 4 and 5 of Sohail Reddy's paper (`bayes.tex`, lines 1–78;
 `problem.tex`, lines 1–47; `results.tex`, line 9):
 
-* Multilevel Monte Carlo (MLMC) telescoping decomposition (`Eq:ML:Expectation`), level-difference
-  estimators (`Eq:ML:Y`), integrated autocorrelation time (`Eq:IACT`, `Eq:NormAutoCorr`), effective
-  level cost (`Eq:EffecCost`), and Cauchy–Schwarz optimal sample allocation
-  (`Eq:EffectiveSampleSize`),
-* Preconditioned Crank–Nicolson (pCN) proposals, prior invariance, and Remark 1 establishing exact
-  detailed balance $\nu(\xi^C) q(\xi^P \mid \xi^C) = \nu(\xi^P) q(\xi^C \mid \xi^P)$,
-* Algorithm 1 (Multi-Level Delayed Acceptance, `Alg:HMCMC`), two-stage posterior detailed balance,
-  and Remark 2 reducing level $\ell = 0$ to standard single-level Metropolis–Hastings,
-* Mixed finite element saddle-point system for Darcy's equations (`Eq:GovEq:Saddle`),
-  non-singularity via the Schur complement $B_h M_h(k)^{-1} B_h^T$, and exact discrete mass
-  conservation $B_h u_h = 0$, together with a concrete 2-level non-vacuity witness.
+* Multilevel Monte Carlo (MLMC) telescoping decomposition (Eq. (26)), level-difference
+  estimators (Eq. (27)), integrated autocorrelation time (Eqs. (30)–(31)), effective level cost
+  (Eq. (29)), and Cauchy–Schwarz optimal sample allocation (Eq. (28)),
+* Preconditioned Crank–Nicolson (pCN) proposals, prior invariance, Remark 1 pointwise detailed
+  balance $\nu(\xi^C) q(\xi^P \mid \xi^C) = \nu(\xi^P) q(\xi^C \mid \xi^P)$, and
+  measure-theoretic Markov-kernel reversibility/invariance (`pcnProposalKernelEuclidean`,
+  `pcnMHKernelEuclidean`),
+* Algorithm 1 (Multi-Level Delayed Acceptance, `bayes.tex`, lines 55–71), Remark 2 reducing level
+  $\ell = 0$ to single-level Metropolis–Hastings (`bayes.tex`, lines 73–77), pointwise two-stage
+  detailed balance (`mlda_two_stage_detailed_balance`), and measure-theoretic Markov-kernel
+  reversibility and invariance for both recursive multilevel MLDA (`mldaRecursiveKernel`) and the
+  coupled product-space multilevel transition (`mldaCoupledKernel`),
+* Mixed finite element saddle-point system for Darcy's equations (Eq. (34)), non-singularity via
+  the Schur complement $B_h M_h(k)^{-1} B_h^T$, and exact discrete mass conservation $B_h u_h = 0$,
+  together with concrete 2-level non-vacuity witnesses.
 
 ## Main declarations
 
-* `Papers.arxiv_2503_13830.mlmcTelescopingExpectation_eq`: telescoping decomposition
-  `Eq:ML:Expectation`.
+* `Papers.arxiv_2503_13830.mlmcTelescopingExpectation_eq`: telescoping decomposition (Eq. (26)).
 * `Papers.arxiv_2503_13830.mlmcTotalCost_ge_optimal`: Cauchy–Schwarz optimality of the MLMC
-  sample allocation `Eq:EffectiveSampleSize`.
-* `Papers.arxiv_2503_13830.pcn_detailed_balance`: Remark 1 detailed balance of the pCN kernel.
-* `Papers.arxiv_2503_13830.mlda_two_stage_detailed_balance` and
-  `Papers.arxiv_2503_13830.mldaAcceptanceRatio_level_zero`: Algorithm 1 and Remark 2.
+  sample allocation (Eq. (28)).
+* `Papers.arxiv_2503_13830.pcn_detailed_balance`,
+  `Papers.arxiv_2503_13830.isReversible_pcnProposalKernelEuclidean`, and
+  `Papers.arxiv_2503_13830.invariant_pcnMHKernelEuclidean`: Remark 1 density and Markov-kernel
+  reversibility/invariance of pCN.
+* `Papers.arxiv_2503_13830.mlda_two_stage_detailed_balance`,
+  `Papers.arxiv_2503_13830.mldaAcceptanceRatio_level_zero`,
+  `Papers.arxiv_2503_13830.isReversible_mldaRecursiveKernel`,
+  `Papers.arxiv_2503_13830.invariant_mldaRecursiveKernel`,
+  `Papers.arxiv_2503_13830.isReversible_mldaCoupledKernel`, and
+  `Papers.arxiv_2503_13830.invariant_mldaCoupledKernel`: Algorithm 1 and Remark 2.
 * `Papers.arxiv_2503_13830.darcySaddleMatrix_isUnit` and
   `Papers.arxiv_2503_13830.darcySaddle_solve`: invertibility and Schur-complement solution of
-  the mixed finite element Darcy saddle-point system `Eq:GovEq:Saddle`.
+  the mixed finite element Darcy saddle-point system (Eq. (34)).
 
 ## Source correspondence
 
-* `bayes.tex`, Section 4 (`sec:MCMC`, lines 17–77): Eqs. `Eq:ML:Expectation`, `Eq:ML:Y`,
-  `Eq:EffectiveSampleSize`, `Eq:EffecCost`, `Eq:IACT`, `Eq:NormAutoCorr`, Remark 1, Algorithm 1
-  (`Alg:HMCMC`), Remark 2.
-* `problem.tex`, Section 5 (`sec:Darcy`, lines 6–46): Eqs. `Eq:GovEq`, `Eq:GovEq:Mixed`,
-  `Eq:GovEq:Saddle`, `Eq:MassFlux`.
-* `results.tex`, Section 6.1 (`subsec:problem`, line 9): Gaussian observation likelihood
+* `bayes.tex`, Section 4 (lines 17–77): Eqs. (26)–(31), Remark 1, Algorithm 1, Remark 2.
+* `problem.tex`, Section 5 (lines 6–46): Eqs. (32)–(35), Problem 2.
+* `results.tex`, Section 6.1 (line 9): Gaussian observation likelihood
   $\mathcal{L}(y_{\mathrm{obs}} \mid \xi) = \exp(-\|\mathcal{F}(\xi) - y_{\mathrm{obs}}\|^2 /
   (2\sigma_\eta^2))$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -74,11 +85,11 @@ section MLMCAllocation
 
 /-- Multilevel telescoping decomposition
 $\mathbb{E}_{\pi_0}[Q_0] + \sum_{\ell=1}^L (\mathbb{E}_{\pi_\ell}[Q_\ell] -
-\mathbb{E}_{\pi_{\ell-1}}[Q_{\ell-1}])$ (`Eq:ML:Expectation`). -/
+\mathbb{E}_{\pi_{\ell-1}}[Q_{\ell-1}])$ (Eq. (26), `bayes.tex`, lines 17–19). -/
 def mlmcTelescopingExpectation (E : ℕ → ℝ) (L : ℕ) : ℝ :=
   E 0 + ∑ ℓ ∈ Finset.Icc 1 L, (E ℓ - E (ℓ - 1))
 
-/-- Exact telescoping identity `Eq:ML:Expectation`:
+/-- Exact telescoping identity (Eq. (26), `bayes.tex`, lines 17–19):
 $\mathbb{E}_{\pi_0}[Q_0] + \sum_{\ell=1}^L (\mathbb{E}_{\pi_\ell}[Q_\ell] -
 \mathbb{E}_{\pi_{\ell-1}}[Q_{\ell-1}]) = \mathbb{E}_{\pi_L}[Q_L]$. -/
 theorem mlmcTelescopingExpectation_eq (E : ℕ → ℝ) (L : ℕ) :
@@ -96,28 +107,31 @@ theorem mlmcTelescopingExpectation_eq (E : ℕ → ℝ) (L : ℕ) :
     linarith
 
 /-- Monte Carlo level-difference estimator
-$\widehat{Y}_\ell^{N_\ell} = \frac{1}{N_\ell}\sum_{i=1}^{N_\ell} Y_\ell^{(i)}$ (`Eq:ML:Y`). -/
+$\widehat{Y}_\ell^{N_\ell} = \frac{1}{N_\ell}\sum_{i=1}^{N_\ell} Y_\ell^{(i)}$
+(Eq. (27), `bayes.tex`, lines 21–23). -/
 def mlmcLevelDiffEstimator (Y : ℕ → ℝ) (N : ℕ) : ℝ :=
   (1 / (N : ℝ)) * ∑ i ∈ Finset.range N, Y i
 
-/-- Normalized autocorrelation estimate $\rho_Q(\chi)$ at lag $\chi$ (`Eq:NormAutoCorr`). -/
+/-- Normalized autocorrelation estimate $\rho_Q(\chi)$ at lag $\chi$
+(Eq. (31), `bayes.tex`, line 40). -/
 def normAutoCorrEstimate (N M : ℕ) (Q : ℕ → ℝ) (μQ σQ : ℝ) (χ : ℕ) : ℝ :=
   (1 / ((N : ℝ) - (χ : ℝ))) *
     ∑ i ∈ Finset.Icc 1 M, ((Q i - μQ) * (Q (i + χ) - μQ)) / (σQ ^ 2)
 
-/-- Integrated autocorrelation time $\tau = 1 + 2 \sum_{\chi=1}^M \rho_Q(\chi)$ (`Eq:IACT`). -/
+/-- Integrated autocorrelation time $\tau = 1 + 2 \sum_{\chi=1}^M \rho_Q(\chi)$
+(Eq. (30), `bayes.tex`, line 36). -/
 def iactEstimate (M : ℕ) (ρ : ℕ → ℝ) : ℝ :=
   1 + 2 * ∑ χ ∈ Finset.Icc 1 M, ρ χ
 
 /-- Effective computational cost per independent sample of $Y_\ell$:
 $C_\ell^{\mathrm{eff}} = \lceil\tau_\ell\rceil (C_\ell + \lceil\tau_{\ell-1}\rceil C_{\ell-1})$
-for $\ell \ge 1$ and $\lceil\tau_0\rceil C_0$ at $\ell = 0$ (`Eq:EffecCost`). -/
+for $\ell \ge 1$ and $\lceil\tau_0\rceil C_0$ at $\ell = 0$ (Eq. (29), `bayes.tex`, line 32). -/
 def effectiveLevelCost (τ C : ℕ → ℝ) (ℓ : ℕ) : ℝ :=
   (Nat.ceil (τ ℓ) : ℝ) *
     (C ℓ + if ℓ = 0 then 0 else (Nat.ceil (τ (ℓ - 1)) : ℝ) * C (ℓ - 1))
 
 /-- Optimal multilevel sample allocation $N_\ell$ for MSE tolerance $\varepsilon^2$
-(`Eq:EffectiveSampleSize`). -/
+(Eq. (28), `bayes.tex`, line 28). -/
 def optimalSampleSize (ε : ℝ) (V C_eff : ℕ → ℝ) (L ℓ : ℕ) : ℝ :=
   (2 / ε ^ 2) * (∑ k ∈ Finset.range (L + 1), Real.sqrt (V k * C_eff k)) *
     Real.sqrt (V ℓ / C_eff ℓ)
@@ -130,8 +144,8 @@ def mlmcTotalVariance (V N : ℕ → ℝ) (L : ℕ) : ℝ :=
 def mlmcTotalCost (N C_eff : ℕ → ℝ) (L : ℕ) : ℝ :=
   ∑ ℓ ∈ Finset.range (L + 1), N ℓ * C_eff ℓ
 
-/-- At the optimal sample allocation `Eq:EffectiveSampleSize`, the multilevel estimator variance
-equals $\varepsilon^2 / 2$. -/
+/-- At the optimal sample allocation (Eq. (28), `bayes.tex`, line 28), the multilevel estimator
+variance equals $\varepsilon^2 / 2$. -/
 theorem mlmcTotalVariance_optimal {ε : ℝ} (hε : ε ≠ 0) {V C_eff : ℕ → ℝ} {L : ℕ}
     (hV : ∀ ℓ ∈ Finset.range (L + 1), 0 < V ℓ)
     (hC : ∀ ℓ ∈ Finset.range (L + 1), 0 < C_eff ℓ) :
@@ -163,13 +177,14 @@ theorem mlmcTotalVariance_optimal {ε : ℝ} (hε : ε ≠ 0) {V C_eff : ℕ →
   have hneS : S ≠ 0 := hSpos.ne'
   field_simp [hneS]
 
-/-- At the optimal sample allocation `Eq:EffectiveSampleSize`, the total computational cost equals
-$\frac{2}{\varepsilon^2} \left(\sum_{k=0}^L \sqrt{V_k C_k^{\mathrm{eff}}}\right)^2$. -/
-theorem mlmcTotalCost_optimal (ε : ℝ) {V C_eff : ℕ → ℝ} {L : ℕ}
+/-- At the optimal sample allocation (Eq. (28), `bayes.tex`, line 28), the total computational
+cost equals $\frac{2}{\varepsilon^2} \left(\sum_{k=0}^L \sqrt{V_k C_k^{\mathrm{eff}}}\right)^2$. -/
+theorem mlmcTotalCost_optimal (ε : ℝ) (hε : ε ≠ 0) {V C_eff : ℕ → ℝ} {L : ℕ}
     (hV : ∀ ℓ ∈ Finset.range (L + 1), 0 ≤ V ℓ)
     (hC : ∀ ℓ ∈ Finset.range (L + 1), 0 < C_eff ℓ) :
     mlmcTotalCost (optimalSampleSize ε V C_eff L) C_eff L =
       (2 / ε ^ 2) * (∑ k ∈ Finset.range (L + 1), Real.sqrt (V k * C_eff k)) ^ 2 := by
+  let _ := hε
   unfold mlmcTotalCost optimalSampleSize
   set S : ℝ := ∑ k ∈ Finset.range (L + 1), Real.sqrt (V k * C_eff k)
   have hterm : ∀ ℓ ∈ Finset.range (L + 1),
@@ -372,7 +387,7 @@ theorem pcn_detailed_balance {C : Matrix ι ι ℝ} (hC : C.PosDef)
           rw [Real.exp_add]
           ring
 
-/-- Multilevel Delayed Acceptance (MLDA) acceptance ratio (`Alg:HMCMC`, line 63):
+/-- Multilevel Delayed Acceptance (MLDA) acceptance ratio (Algorithm 1, `bayes.tex`, line 63):
 $\alpha = \min\left\{1, \frac{\mathcal{L}_L(y_{\mathrm{obs}} \mid \widetilde{\xi}_L^P)
 \mathcal{L}_\ell(y_{\mathrm{obs}} \mid \xi_\ell^C)}{\mathcal{L}_L(y_{\mathrm{obs}} \mid \xi_L^C)
 \mathcal{L}_\ell(y_{\mathrm{obs}} \mid \xi_\ell^\star)}\right\}$. -/
@@ -397,8 +412,8 @@ theorem mldaAcceptanceRatio_level_zero (L_0_prop L_0_curr : ℝ) :
     mldaAcceptanceRatio L_0_prop L_0_curr 1 1 = min 1 (L_0_prop / L_0_curr) := by
   simp [mldaAcceptanceRatio]
 
-/-- Two-stage delayed acceptance detailed balance (`Alg:HMCMC`): when the proposal kernel
-$q(y \mid x)$ is reversible with respect to the prior $\nu_L(x)$
+/-- Two-stage delayed acceptance detailed balance (Algorithm 1, `bayes.tex`, lines 55–71): when
+the proposal kernel $q(y \mid x)$ is reversible with respect to the prior $\nu_L(x)$
 ($\nu_L(x) q(y \mid x) = \nu_L(y) q(x \mid y)$) and the coarse and fine likelihoods are
 strictly positive, the two-stage delayed acceptance flux satisfies detailed balance with respect
 to the unnormalized posterior $\widetilde{\pi}_L(x) = \mathcal{L}_L(x) \nu_L(x)$. -/
@@ -443,6 +458,285 @@ theorem mlda_two_stage_detailed_balance {ν_x ν_y q_xy q_yx Lc_x Lc_y Lf_x Lf_y
 
 end PCNAndMLDA
 
+section MLDAKernels
+
+open scoped ENNReal ProbabilityTheory
+
+section EuclideanPCNKernels
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- Measure-theoretic preconditioned Crank–Nicolson (pCN) proposal Markov kernel on
+`EuclideanSpace ℝ ι` centered at the Gaussian prior `multivariateGaussian 0 C` (`bayes.tex`,
+lines 46–52). -/
+def pcnProposalKernelEuclidean (C : Matrix ι ι ℝ) (β : ℝ) :
+    Kernel (EuclideanSpace ℝ ι) (EuclideanSpace ℝ ι) :=
+  pcnProposalKernel (multivariateGaussian 0 C) β 0
+
+/-- `pcnProposalKernelEuclidean` is a Markov kernel. -/
+theorem isMarkovKernel_pcnProposalKernelEuclidean (C : Matrix ι ι ℝ) (β : ℝ) :
+    IsMarkovKernel (pcnProposalKernelEuclidean C β) := by
+  unfold pcnProposalKernelEuclidean
+  infer_instance
+
+/-- Measure-theoretic Remark 1 (`bayes.tex`, lines 50–52): for $|\beta| \le 1$, the centered pCN
+proposal kernel `pcnProposalKernelEuclidean C β` is reversible with respect to the Gaussian prior
+`multivariateGaussian 0 C`. -/
+theorem isReversible_pcnProposalKernelEuclidean (C : Matrix ι ι ℝ) {β : ℝ} (hβ : |β| ≤ 1) :
+    (pcnProposalKernelEuclidean C β).IsReversible (multivariateGaussian 0 C) :=
+  isReversible_pcnProposalKernel_zero integral_id_multivariateGaussian hβ
+
+/-- Measure-theoretic pCN Metropolis–Hastings Markov kernel targeting the Gibbs posterior
+induced by prior `multivariateGaussian 0 C` and misfit potential `Φ`. -/
+def pcnMHKernelEuclidean (C : Matrix ι ι ℝ) (β : ℝ) (Φ : EuclideanSpace ℝ ι → ℝ) :
+    Kernel (EuclideanSpace ℝ ι) (EuclideanSpace ℝ ι) :=
+  pcnKernel (multivariateGaussian 0 C) β 0 Φ
+
+/-- `pcnMHKernelEuclidean` is a Markov kernel for any measurable potential `Φ`. -/
+theorem isMarkovKernel_pcnMHKernelEuclidean (C : Matrix ι ι ℝ) (β : ℝ)
+    {Φ : EuclideanSpace ℝ ι → ℝ} (hΦ : Measurable Φ) :
+    IsMarkovKernel (pcnMHKernelEuclidean C β Φ) :=
+  isMarkovKernel_pcnKernel (multivariateGaussian 0 C) β 0 hΦ
+
+/-- Measure-theoretic detailed balance of `pcnMHKernelEuclidean` with respect to
+`gibbsPosterior (multivariateGaussian 0 C) Φ` when $|\beta| \le 1$. -/
+theorem isReversible_pcnMHKernelEuclidean (C : Matrix ι ι ℝ) {β : ℝ} (hβ : |β| ≤ 1)
+    {Φ : EuclideanSpace ℝ ι → ℝ} (hΦ : Measurable Φ) :
+    (pcnMHKernelEuclidean C β Φ).IsReversible (gibbsPosterior (multivariateGaussian 0 C) Φ) :=
+  isReversible_pcnKernel_zero_gibbsPosterior integral_id_multivariateGaussian hβ hΦ
+
+/-- Measure-theoretic stationarity (`Kernel.Invariant`) of
+`gibbsPosterior (multivariateGaussian 0 C) Φ` under `pcnMHKernelEuclidean` when $|\beta| \le 1$. -/
+theorem invariant_pcnMHKernelEuclidean (C : Matrix ι ι ℝ) {β : ℝ} (hβ : |β| ≤ 1)
+    {Φ : EuclideanSpace ℝ ι → ℝ} (hΦ : Measurable Φ) :
+    (pcnMHKernelEuclidean C β Φ).Invariant (gibbsPosterior (multivariateGaussian 0 C) Φ) :=
+  invariant_pcnKernel_zero_gibbsPosterior integral_id_multivariateGaussian hβ hΦ
+
+end EuclideanPCNKernels
+
+section RecursiveMLDA
+
+variable {Θ : Type*} [MeasurableSpace Θ]
+
+/-- Recursive Multilevel Delayed Acceptance (MLDA) Markov transition kernel across levels
+`0, 1, ..., ℓ` (Algorithm 1 & Remark 2, `bayes.tex`, lines 55–77): level `0` runs single-level
+Metropolis–Hastings with base proposal `P₀` and coarsest likelihood `L 0`, and each level
+`ℓ + 1` applies `delayedAcceptanceKernel` using the level-`ℓ` chain as Stage-1 proposal. -/
+def mldaRecursiveKernel (P₀ : Kernel Θ Θ) (L : ℕ → Θ → ℝ≥0∞) : ℕ → Kernel Θ Θ
+  | 0 => acceptRejectKernel P₀ (targetRatioAcceptProb (L 0))
+  | ℓ + 1 => delayedAcceptanceKernel (mldaRecursiveKernel P₀ L ℓ) (L ℓ) (L (ℓ + 1))
+
+/-- Remark 2 (`bayes.tex`, lines 73–77): level `0` of `mldaRecursiveKernel` reduces to the
+single-level Metropolis–Hastings kernel `acceptRejectKernel P₀ (targetRatioAcceptProb (L 0))`. -/
+theorem mldaRecursiveKernel_zero (P₀ : Kernel Θ Θ) (L : ℕ → Θ → ℝ≥0∞) :
+    mldaRecursiveKernel P₀ L 0 = acceptRejectKernel P₀ (targetRatioAcceptProb (L 0)) := by
+  rw [mldaRecursiveKernel]
+
+/-- Recursive step of `mldaRecursiveKernel`: level `ℓ + 1` is two-stage delayed acceptance with
+Stage-1 kernel `mldaRecursiveKernel P₀ L ℓ`, surrogate `L ℓ`, and target `L (ℓ + 1)`. -/
+theorem mldaRecursiveKernel_succ (P₀ : Kernel Θ Θ) (L : ℕ → Θ → ℝ≥0∞) (ℓ : ℕ) :
+    mldaRecursiveKernel P₀ L (ℓ + 1) =
+      delayedAcceptanceKernel (mldaRecursiveKernel P₀ L ℓ) (L ℓ) (L (ℓ + 1)) := by
+  rw [mldaRecursiveKernel]
+
+/-- For any Markov base proposal `P₀` and measurable level likelihoods `L k` ($k \le \ell$),
+`mldaRecursiveKernel P₀ L ℓ` is a Markov kernel. -/
+theorem isMarkovKernel_mldaRecursiveKernel (P₀ : Kernel Θ Θ) [IsMarkovKernel P₀]
+    (L : ℕ → Θ → ℝ≥0∞) (ℓ : ℕ) (hL : ∀ k, k ≤ ℓ → Measurable (L k)) :
+    IsMarkovKernel (mldaRecursiveKernel P₀ L ℓ) := by
+  induction ℓ with
+  | zero =>
+    exact isMarkovKernel_acceptRejectKernel P₀
+      (measurable_uncurry_targetRatioAcceptProb (hL 0 le_rfl)) (targetRatioAcceptProb_le_one _)
+  | succ k ih =>
+    have hk : ∀ j, j ≤ k → Measurable (L j) := fun j hj ↦ hL j (Nat.le_succ_of_le hj)
+    have : IsMarkovKernel (mldaRecursiveKernel P₀ L k) := ih hk
+    exact isMarkovKernel_delayedAcceptanceKernel (mldaRecursiveKernel P₀ L k)
+      (hL k (Nat.le_succ k)) (hL (k + 1) le_rfl)
+
+/-- Measure-theoretic detailed balance of the recursive MLDA hierarchy (Algorithm 1 & Remark 2):
+if `P₀` is a Markov kernel reversible with respect to a $\sigma$-finite prior `ν`, each level
+likelihood `L k` ($k \le \ell$) is measurable and finite everywhere, and support domination
+`L k θ = 0 → L (k + 1) θ = 0` holds $\nu$-a.e. for $k < \ell$, then
+`mldaRecursiveKernel P₀ L ℓ` is reversible with respect to `ν.withDensity (L ℓ)`. -/
+theorem isReversible_mldaRecursiveKernel {ν : Measure Θ} [SigmaFinite ν]
+    (P₀ : Kernel Θ Θ) [IsMarkovKernel P₀] (hP₀ : P₀.IsReversible ν)
+    (L : ℕ → Θ → ℝ≥0∞) (ℓ : ℕ)
+    (hL_meas : ∀ k, k ≤ ℓ → Measurable (L k))
+    (hL_top : ∀ k, k ≤ ℓ → ∀ θ, L k θ ≠ ⊤)
+    (hdom : ∀ k, k < ℓ → ∀ᵐ θ ∂ν, L k θ = 0 → L (k + 1) θ = 0) :
+    (mldaRecursiveKernel P₀ L ℓ).IsReversible (ν.withDensity (L ℓ)) := by
+  induction ℓ with
+  | zero =>
+    exact isReversible_acceptRejectKernel_withDensity hP₀ (hL_meas 0 le_rfl) (hL_top 0 le_rfl)
+  | succ k ih =>
+    have hk_meas : ∀ j, j ≤ k → Measurable (L j) := fun j hj ↦
+      hL_meas j (Nat.le_succ_of_le hj)
+    have hk_top : ∀ j, j ≤ k → ∀ θ, L j θ ≠ ⊤ := fun j hj ↦
+      hL_top j (Nat.le_succ_of_le hj)
+    have hk_dom : ∀ j, j < k → ∀ᵐ θ ∂ν, L j θ = 0 → L (j + 1) θ = 0 := fun j hj ↦
+      hdom j (Nat.lt_succ_of_lt hj)
+    have : IsMarkovKernel (mldaRecursiveKernel P₀ L k) :=
+      isMarkovKernel_mldaRecursiveKernel P₀ L k hk_meas
+    exact isReversible_delayedAcceptanceKernel ν (mldaRecursiveKernel P₀ L k)
+      (hL_meas k (Nat.le_succ k)) (hL_meas (k + 1) le_rfl)
+      (hL_top k (Nat.le_succ k)) (hL_top (k + 1) le_rfl)
+      (ih hk_meas hk_top hk_dom) (hdom k (Nat.lt_succ_self k))
+
+/-- Stationarity (`Kernel.Invariant`) of the level-`ℓ` unnormalized Bayesian posterior
+`ν.withDensity (L ℓ)` under `mldaRecursiveKernel P₀ L ℓ`. -/
+theorem invariant_mldaRecursiveKernel {ν : Measure Θ} [SigmaFinite ν]
+    (P₀ : Kernel Θ Θ) [IsMarkovKernel P₀] (hP₀ : P₀.IsReversible ν)
+    (L : ℕ → Θ → ℝ≥0∞) (ℓ : ℕ)
+    (hL_meas : ∀ k, k ≤ ℓ → Measurable (L k))
+    (hL_top : ∀ k, k ≤ ℓ → ∀ θ, L k θ ≠ ⊤)
+    (hdom : ∀ k, k < ℓ → ∀ᵐ θ ∂ν, L k θ = 0 → L (k + 1) θ = 0) :
+    (mldaRecursiveKernel P₀ L ℓ).Invariant (ν.withDensity (L ℓ)) := by
+  have : IsMarkovKernel (mldaRecursiveKernel P₀ L ℓ) :=
+    isMarkovKernel_mldaRecursiveKernel P₀ L ℓ hL_meas
+  exact (isReversible_mldaRecursiveKernel P₀ hP₀ L ℓ hL_meas hL_top hdom).invariant
+
+end RecursiveMLDA
+
+section CoupledMLDA
+
+/-- Coupled two-level MLDA transition kernel on the product space `Θ_c × Θ_f` (Algorithm 1,
+`bayes.tex`, lines 55–71): Stage 1 runs the joint product proposal `jointProductProposal K_c q_f`
+(proposing a coarse-chain state from `K_c` and an independent fine-level white-noise state from
+`q_f`), and Stage 2 accepts or rejects the hierarchical reconstruction `Φ x_c x_f` against the
+surrogate `L_c x_c` via `delayedAcceptanceKernel`. -/
+def mldaCoupledKernel {Θ_c Θ_f Θ_t : Type*} [MeasurableSpace Θ_c] [MeasurableSpace Θ_f]
+    (K_c : Kernel Θ_c Θ_c) (q_f : Kernel Θ_f Θ_f)
+    (L_c : Θ_c → ℝ≥0∞) (L_f : Θ_t → ℝ≥0∞) (Φ : Θ_c → Θ_f → Θ_t) :
+    Kernel (Θ_c × Θ_f) (Θ_c × Θ_f) :=
+  delayedAcceptanceKernel (jointProductProposal K_c q_f)
+    (fun p ↦ L_c p.1) (fun p ↦ L_f (Φ p.1 p.2))
+
+/-- For strictly positive finite denominators, the Stage-2 acceptance probability inside
+`mldaCoupledKernel` coincides pointwise with `mldaAcceptanceRatio` (Algorithm 1, `bayes.tex`,
+line 63). -/
+theorem mldaCoupledKernel_acceptProb_eq {Θ_c Θ_f Θ_t : Type*}
+    (L_c : Θ_c → ℝ) (L_f : Θ_t → ℝ) (Φ : Θ_c → Θ_f → Θ_t) (p p' : Θ_c × Θ_f)
+    (hLfp' : 0 ≤ L_f (Φ p'.1 p'.2)) (hLfp : 0 < L_f (Φ p.1 p.2))
+    (hLcp : 0 ≤ L_c p.1) (hLcp' : 0 < L_c p'.1) :
+    (delayedAcceptanceProb (fun q ↦ ENNReal.ofReal (L_c q.1))
+      (fun q ↦ ENNReal.ofReal (L_f (Φ q.1 q.2))) p p').toReal =
+      mldaAcceptanceRatio (L_f (Φ p'.1 p'.2)) (L_f (Φ p.1 p.2)) (L_c p.1) (L_c p'.1) := by
+  have hden_pos : 0 < L_f (Φ p.1 p.2) * L_c p'.1 := mul_pos hLfp hLcp'
+  have hden_ne0 : ENNReal.ofReal (L_f (Φ p.1 p.2) * L_c p'.1) ≠ 0 :=
+    ENNReal.ofReal_ne_zero_iff.mpr hden_pos
+  simp only [delayedAcceptanceProb_def,
+    ← ENNReal.ofReal_mul hLfp', ← ENNReal.ofReal_mul hLfp.le,
+    ← ENNReal.ofReal_div_of_pos hden_pos, hden_ne0, ↓reduceIte]
+  unfold mldaAcceptanceRatio
+  set r : ℝ := (L_f (Φ p'.1 p'.2) * L_c p.1) / (L_f (Φ p.1 p.2) * L_c p'.1)
+  rcases le_total 1 r with h | h
+  · have hr : (1 : ℝ≥0∞) ≤ ENNReal.ofReal r := by simpa using ENNReal.ofReal_le_ofReal h
+    rw [min_eq_left hr, min_eq_left h]
+    simp
+  · have hr : ENNReal.ofReal r ≤ 1 := ENNReal.ofReal_le_one.mpr h
+    rw [min_eq_right hr, min_eq_right h,
+      ENNReal.toReal_ofReal (div_nonneg (mul_nonneg hLfp' hLcp) hden_pos.le)]
+
+/-- For Markov kernels `K_c` and `q_f` and measurable likelihood maps, `mldaCoupledKernel` is
+a Markov kernel. -/
+theorem isMarkovKernel_mldaCoupledKernel {Θ_c Θ_f Θ_t : Type*}
+    [MeasurableSpace Θ_c] [MeasurableSpace Θ_f]
+    (K_c : Kernel Θ_c Θ_c) (q_f : Kernel Θ_f Θ_f)
+    [IsMarkovKernel K_c] [IsMarkovKernel q_f]
+    {L_c : Θ_c → ℝ≥0∞} {L_f : Θ_t → ℝ≥0∞} {Φ : Θ_c → Θ_f → Θ_t}
+    (hLc : Measurable L_c) (hLfΦ : Measurable (fun p : Θ_c × Θ_f ↦ L_f (Φ p.1 p.2))) :
+    IsMarkovKernel (mldaCoupledKernel K_c q_f L_c L_f Φ) :=
+  isMarkovKernel_delayedAcceptanceKernel (jointProductProposal K_c q_f)
+    (hLc.comp measurable_fst) hLfΦ
+
+/-- Measure-theoretic detailed balance of `mldaCoupledKernel` on `Θ_c × Θ_f` (Algorithm 1):
+when `K_c` is reversible with respect to the coarse posterior `ν_c.withDensity L_c`, `q_f` is
+reversible with respect to `ν_f`, and the support domination `L_c p.1 = 0 → L_f (Φ p.1 p.2) = 0`
+holds `(ν_c.prod ν_f)`-a.e., `mldaCoupledKernel` is reversible with respect to the joint
+posterior `(ν_c.prod ν_f).withDensity (fun p ↦ L_f (Φ p.1 p.2))`. -/
+theorem isReversible_mldaCoupledKernel {Θ_c Θ_f Θ_t : Type*}
+    [MeasurableSpace Θ_c] [MeasurableSpace Θ_f]
+    {ν_c : Measure Θ_c} {ν_f : Measure Θ_f} [SigmaFinite ν_c] [SigmaFinite ν_f]
+    (K_c : Kernel Θ_c Θ_c) (q_f : Kernel Θ_f Θ_f)
+    [IsFiniteKernel K_c] [IsFiniteKernel q_f]
+    {L_c : Θ_c → ℝ≥0∞} {L_f : Θ_t → ℝ≥0∞} {Φ : Θ_c → Θ_f → Θ_t}
+    (hLc : Measurable L_c) (hLfΦ : Measurable (fun p : Θ_c × Θ_f ↦ L_f (Φ p.1 p.2)))
+    (hLc_top : ∀ x, L_c x ≠ ⊤) (hLf_top : ∀ t, L_f t ≠ ⊤)
+    (hKc_rev : K_c.IsReversible (ν_c.withDensity L_c))
+    (hqf_rev : q_f.IsReversible ν_f)
+    (hdom : ∀ᵐ p ∂(ν_c.prod ν_f), L_c p.1 = 0 → L_f (Φ p.1 p.2) = 0) :
+    (mldaCoupledKernel K_c q_f L_c L_f Φ).IsReversible
+      ((ν_c.prod ν_f).withDensity (fun p ↦ L_f (Φ p.1 p.2))) := by
+  have : SigmaFinite (ν_c.withDensity L_c) := SigmaFinite.withDensity_of_ne_top' hLc_top
+  have hstage1 :
+      (jointProductProposal K_c q_f).IsReversible
+        ((ν_c.prod ν_f).withDensity (fun p ↦ L_c p.1)) := by
+    rw [← prod_withDensity_left hLc]
+    exact isReversible_jointProductProposal hKc_rev hqf_rev
+  exact isReversible_delayedAcceptanceKernel (ν_c.prod ν_f) (jointProductProposal K_c q_f)
+    (hLc.comp measurable_fst) hLfΦ (fun p ↦ hLc_top p.1) (fun p ↦ hLf_top (Φ p.1 p.2))
+    hstage1 hdom
+
+/-- Stationarity (`Kernel.Invariant`) of `(ν_c.prod ν_f).withDensity (fun p ↦ L_f (Φ p.1 p.2))`
+under `mldaCoupledKernel`. -/
+theorem invariant_mldaCoupledKernel {Θ_c Θ_f Θ_t : Type*}
+    [MeasurableSpace Θ_c] [MeasurableSpace Θ_f]
+    {ν_c : Measure Θ_c} {ν_f : Measure Θ_f} [SigmaFinite ν_c] [SigmaFinite ν_f]
+    (K_c : Kernel Θ_c Θ_c) (q_f : Kernel Θ_f Θ_f)
+    [IsMarkovKernel K_c] [IsMarkovKernel q_f]
+    {L_c : Θ_c → ℝ≥0∞} {L_f : Θ_t → ℝ≥0∞} {Φ : Θ_c → Θ_f → Θ_t}
+    (hLc : Measurable L_c) (hLfΦ : Measurable (fun p : Θ_c × Θ_f ↦ L_f (Φ p.1 p.2)))
+    (hLc_top : ∀ x, L_c x ≠ ⊤) (hLf_top : ∀ t, L_f t ≠ ⊤)
+    (hKc_rev : K_c.IsReversible (ν_c.withDensity L_c))
+    (hqf_rev : q_f.IsReversible ν_f)
+    (hdom : ∀ᵐ p ∂(ν_c.prod ν_f), L_c p.1 = 0 → L_f (Φ p.1 p.2) = 0) :
+    (mldaCoupledKernel K_c q_f L_c L_f Φ).Invariant
+      ((ν_c.prod ν_f).withDensity (fun p ↦ L_f (Φ p.1 p.2))) := by
+  have : IsMarkovKernel (mldaCoupledKernel K_c q_f L_c L_f Φ) :=
+    isMarkovKernel_mldaCoupledKernel K_c q_f hLc hLfΦ
+  exact (isReversible_mldaCoupledKernel K_c q_f hLc hLfΦ hLc_top hLf_top
+    hKc_rev hqf_rev hdom).invariant
+
+private lemma map_withDensity_comp_eq {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
+    {μ : Measure α} {ν : Measure β} {f : α → β} (hf : Measurable f)
+    (hmap : μ.map f = ν) {g : β → ℝ≥0∞} (hg : Measurable g) :
+    (μ.withDensity (g ∘ f)).map f = ν.withDensity g := by
+  ext s hs
+  rw [Measure.map_apply hf hs, withDensity_apply _ (hf hs), withDensity_apply _ hs,
+    ← hmap, setLIntegral_map hs hg hf]
+  rfl
+
+/-- Target posterior pushforward invariance for `mldaCoupledKernel`: when the multilevel
+coupling `Function.uncurry Φ` maps `ν_c.prod ν_f` to `ν_t` (as in Theorem 1 /
+`hasLaw_multigridWhiteNoise`), one Markov transition step of `mldaCoupledKernel` starting from
+its stationary joint posterior pushes forward along `Function.uncurry Φ` to the exact
+fine-level unnormalized posterior `ν_t.withDensity L_f`. -/
+theorem map_invariant_mldaCoupledKernel {Θ_c Θ_f Θ_t : Type*}
+    [MeasurableSpace Θ_c] [MeasurableSpace Θ_f] [MeasurableSpace Θ_t]
+    {ν_c : Measure Θ_c} {ν_f : Measure Θ_f} {ν_t : Measure Θ_t}
+    [SigmaFinite ν_c] [SigmaFinite ν_f]
+    (K_c : Kernel Θ_c Θ_c) (q_f : Kernel Θ_f Θ_f)
+    [IsMarkovKernel K_c] [IsMarkovKernel q_f]
+    {L_c : Θ_c → ℝ≥0∞} {L_f : Θ_t → ℝ≥0∞} {Φ : Θ_c → Θ_f → Θ_t}
+    (hΦ : Measurable (Function.uncurry Φ)) (hLc : Measurable L_c) (hLf : Measurable L_f)
+    (hLc_top : ∀ x, L_c x ≠ ⊤) (hLf_top : ∀ t, L_f t ≠ ⊤)
+    (hKc_rev : K_c.IsReversible (ν_c.withDensity L_c))
+    (hqf_rev : q_f.IsReversible ν_f)
+    (hdom : ∀ᵐ p ∂(ν_c.prod ν_f), L_c p.1 = 0 → L_f (Φ p.1 p.2) = 0)
+    (hmap : (ν_c.prod ν_f).map (Function.uncurry Φ) = ν_t) :
+    (((ν_c.prod ν_f).withDensity (fun p ↦ L_f (Φ p.1 p.2))).bind
+        (mldaCoupledKernel K_c q_f L_c L_f Φ)).map (Function.uncurry Φ) =
+      ν_t.withDensity L_f := by
+  have hLfΦ : Measurable (fun p : Θ_c × Θ_f ↦ L_f (Φ p.1 p.2)) := hLf.comp hΦ
+  rw [(invariant_mldaCoupledKernel K_c q_f hLc hLfΦ hLc_top hLf_top
+    hKc_rev hqf_rev hdom).def]
+  exact map_withDensity_comp_eq hΦ hmap hLf
+
+end CoupledMLDA
+
+end MLDAKernels
+
 section DarcySaddlePoint
 
 /-- Log-normal permeability field $k(x) = \exp(\theta(x))$ (`problem.tex`, line 22). -/
@@ -470,13 +764,13 @@ section MixedFEM
 variable {ι_u ι_p : Type*} [Fintype ι_u] [DecidableEq ι_u] [Fintype ι_p] [DecidableEq ι_p]
 
 /-- Mixed finite element Darcy saddle-point block matrix
-$\begin{bmatrix} M_h(k) & B_h^T \\ B_h & 0 \end{bmatrix}$ (`Eq:GovEq:Saddle`). -/
+$\begin{bmatrix} M_h(k) & B_h^T \\ B_h & 0 \end{bmatrix}$ (Eq. (34), `problem.tex`, line 41). -/
 def darcySaddleMatrix (M_k : Matrix ι_u ι_u ℝ) (B : Matrix ι_p ι_u ℝ) :
     Matrix (ι_u ⊕ ι_p) (ι_u ⊕ ι_p) ℝ :=
   Matrix.fromBlocks M_k Bᵀ B 0
 
 /-- Mixed finite element Darcy right-hand side vector $\begin{bmatrix} f_h \\ 0 \end{bmatrix}$
-(`Eq:GovEq:Saddle`). -/
+(Eq. (34), `problem.tex`, line 41). -/
 def darcySaddleRHS (f_h : ι_u → ℝ) : ι_u ⊕ ι_p → ℝ :=
   Sum.elim f_h 0
 
@@ -497,9 +791,9 @@ def darcyVelocitySol (M_k : Matrix ι_u ι_u ℝ) (B : Matrix ι_p ι_u ℝ) (f_
     ι_u → ℝ :=
   M_k⁻¹ *ᵥ (f_h - Bᵀ *ᵥ darcyPressureSol M_k B f_h)
 
-/-- Invertibility of the mixed finite element Darcy saddle-point matrix `Eq:GovEq:Saddle` whenever
-the velocity mass matrix $M_h(k)$ and the Schur complement $B_h M_h(k)^{-1} B_h^T$ are
-invertible (via `Matrix.isUnit_fromBlocks_iff_of_invertible₁₁`). -/
+/-- Invertibility of the mixed finite element Darcy saddle-point matrix (Eq. (34),
+`problem.tex`, line 41) whenever the velocity mass matrix $M_h(k)$ and the Schur complement
+$B_h M_h(k)^{-1} B_h^T$ are invertible (via `Matrix.isUnit_fromBlocks_iff_of_invertible₁₁`). -/
 theorem darcySaddleMatrix_isUnit {M_k : Matrix ι_u ι_u ℝ} {B : Matrix ι_p ι_u ℝ}
     (hM : IsUnit M_k) (hS : IsUnit (darcySchurComplement M_k B)) :
     IsUnit (darcySaddleMatrix M_k B) := by
@@ -511,9 +805,9 @@ theorem darcySaddleMatrix_isUnit {M_k : Matrix ι_u ι_u ℝ} {B : Matrix ι_p �
   rw [hneg]
   exact hS.neg
 
-/-- Exact solution and discrete mass conservation (`Eq:GovEq:Mixed` and `Eq:GovEq:Saddle`):
-when $M_h(k)$ and $B_h M_h(k)^{-1} B_h^T$ are invertible, $(u_h, p_h)$ solves the saddle-point
-system and satisfies $B_h u_h = 0$. -/
+/-- Exact solution and discrete mass conservation (Eqs. (33) and (34), `problem.tex`,
+lines 36–46): when $M_h(k)$ and $B_h M_h(k)^{-1} B_h^T$ are invertible, $(u_h, p_h)$ solves the
+saddle-point system and satisfies $B_h u_h = 0$. -/
 theorem darcySaddle_solve {M_k : Matrix ι_u ι_u ℝ} {B : Matrix ι_p ι_u ℝ}
     (hM : IsUnit M_k) (hS : IsUnit (darcySchurComplement M_k B)) (f_h : ι_u → ℝ) :
     darcySaddleMatrix M_k B *ᵥ Sum.elim (darcyVelocitySol M_k B f_h) (darcyPressureSol M_k B f_h) =
@@ -608,5 +902,126 @@ theorem twoLevel_concrete_nonvacuity :
 end NonVacuityWitness
 
 end DarcySaddlePoint
+
+section MLDAKernelWitness
+
+open scoped ENNReal ProbabilityTheory
+
+/-- Non-vacuity witness instantiating the measure-theoretic pCN, recursive MLDA, and coupled
+product-space MLDA Markov kernels together with `multigridWhiteNoise` on
+`EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 2)` using Gaussian priors and strictly positive
+Gaussian observation likelihoods. -/
+theorem mldaKernel_concrete_nonvacuity :
+    let P : Matrix (Fin 2) (Fin 1) ℝ := Matrix.of fun _ _ ↦ 1
+    let M_c : Matrix (Fin 1) (Fin 1) ℝ := Matrix.of fun _ _ ↦ 2
+    let M_f : Matrix (Fin 2) (Fin 2) ℝ := 1
+    let ν_c : Measure (EuclideanSpace ℝ (Fin 1)) := multivariateGaussian 0 1
+    let ν_f : Measure (EuclideanSpace ℝ (Fin 2)) := multivariateGaussian 0 1
+    let Φ : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
+      multigridWhiteNoise P M_c M_f
+    let L_c : EuclideanSpace ℝ (Fin 1) → ℝ≥0∞ :=
+      fun x ↦ ENNReal.ofReal (gaussianLikelihood 1 x 0)
+    let L_f : EuclideanSpace ℝ (Fin 2) → ℝ≥0∞ :=
+      fun y ↦ ENNReal.ofReal (gaussianLikelihood 1 y 0)
+    let K_c := acceptRejectKernel (pcnProposalKernelEuclidean 1 (1 / 2)) (targetRatioAcceptProb L_c)
+    let q_f := pcnProposalKernelEuclidean (1 : Matrix (Fin 2) (Fin 2) ℝ) (1 / 2)
+    let K_mlda := mldaCoupledKernel K_c q_f L_c L_f Φ
+    let K_rec := mldaRecursiveKernel q_f
+      (fun ℓ y ↦ if ℓ = 0 then ENNReal.ofReal (gaussianLikelihood 2 y 0) else L_f y) 1
+    IsMarkovKernel K_mlda ∧
+    K_mlda.Invariant ((ν_c.prod ν_f).withDensity (fun p ↦ L_f (Φ p.1 p.2))) ∧
+    (((ν_c.prod ν_f).withDensity (fun p ↦ L_f (Φ p.1 p.2))).bind K_mlda).map
+        (Function.uncurry Φ) = ν_f.withDensity L_f ∧
+    IsMarkovKernel K_rec ∧
+    K_rec.Invariant (ν_f.withDensity L_f) := by
+  intro P M_c M_f ν_c ν_f Φ L_c L_f K_c q_f K_mlda K_rec
+  have hGal : Pᵀ * M_f * P = M_c := by
+    ext i j
+    fin_cases i
+    fin_cases j
+    simp [P, M_f, M_c, Matrix.mul_apply]
+  have hMc : M_c.PosDef := by
+    have hsymm : M_c.IsHermitian := by
+      ext i j
+      fin_cases i
+      fin_cases j
+      simp [M_c]
+    refine Matrix.PosDef.of_dotProduct_mulVec_pos hsymm fun x hx ↦ ?_
+    have hx0 : x 0 ≠ 0 := fun h0 ↦ hx (by ext i; fin_cases i; exact h0)
+    have hquad : star x ⬝ᵥ M_c *ᵥ x = 2 * (x 0) ^ 2 := by
+      simp [M_c, dotProduct, Matrix.mulVec]
+      ring
+    rw [hquad]
+    exact mul_pos two_pos (sq_pos_of_ne_zero hx0)
+  have hMf : M_f.PosDef := Matrix.PosDef.one
+  have hΦ : Measurable (Function.uncurry Φ) :=
+    (continuous_multigridWhiteNoise P M_c M_f).measurable
+  have hLc : Measurable L_c := by
+    refine ENNReal.measurable_ofReal.comp ?_
+    unfold gaussianLikelihood
+    fun_prop
+  have hLf : Measurable L_f := by
+    refine ENNReal.measurable_ofReal.comp ?_
+    unfold gaussianLikelihood
+    fun_prop
+  have hLf_rec : ∀ k, k ≤ 1 →
+      Measurable (fun y ↦ if k = 0 then ENNReal.ofReal (gaussianLikelihood 2 y 0) else L_f y) := by
+    intro k _
+    by_cases hk : k = 0
+    · simp only [hk, ↓reduceIte]
+      refine ENNReal.measurable_ofReal.comp ?_
+      unfold gaussianLikelihood
+      fun_prop
+    · simp only [hk, ↓reduceIte]
+      exact hLf
+  have hmap : (ν_c.prod ν_f).map (Function.uncurry Φ) = ν_f := by
+    have hfst : HasLaw Prod.fst (multivariateGaussian 0 1) (ν_c.prod ν_f) :=
+      { aemeasurable := measurable_fst.aemeasurable
+        map_eq := by simp [ν_c, ν_f, Measure.map_fst_prod] }
+    have hsnd : HasLaw Prod.snd (multivariateGaussian 0 1) (ν_c.prod ν_f) :=
+      { aemeasurable := measurable_snd.aemeasurable
+        map_eq := by simp [ν_c, ν_f, Measure.map_snd_prod] }
+    have hindep : IndepFun Prod.fst Prod.snd (ν_c.prod ν_f) :=
+      indepFun_prod measurable_id measurable_id
+    have hlaw := hasLaw_multigridWhiteNoise hMc hMf hfst hsnd hindep hGal
+    change (ν_c.prod ν_f).map (fun ω ↦ Φ ω.1 ω.2) = ν_f
+    simpa [M_f, ν_f, Φ] using hlaw.map_eq
+  have : IsMarkovKernel (pcnProposalKernelEuclidean (1 : Matrix (Fin 1) (Fin 1) ℝ) (1 / 2)) :=
+    isMarkovKernel_pcnProposalKernelEuclidean 1 (1 / 2)
+  have : IsMarkovKernel K_c := isMarkovKernel_acceptRejectKernel _
+    (measurable_uncurry_targetRatioAcceptProb hLc) (targetRatioAcceptProb_le_one _)
+  have : IsMarkovKernel q_f := isMarkovKernel_pcnProposalKernelEuclidean 1 (1 / 2)
+  have hPc_rev : (pcnProposalKernelEuclidean (1 : Matrix (Fin 1) (Fin 1) ℝ) (1 / 2)).IsReversible
+      ν_c := isReversible_pcnProposalKernelEuclidean 1 (by norm_num)
+  have hqf_rev : q_f.IsReversible ν_f := isReversible_pcnProposalKernelEuclidean 1 (by norm_num)
+  have hKc_rev : K_c.IsReversible (ν_c.withDensity L_c) :=
+    isReversible_acceptRejectKernel_withDensity hPc_rev hLc (fun _ ↦ ENNReal.ofReal_ne_top)
+  have hdom_c : ∀ᵐ p ∂(ν_c.prod ν_f), L_c p.1 = 0 → L_f (Φ p.1 p.2) = 0 := by
+    refine ae_of_all _ fun p h0 ↦ False.elim ?_
+    have hpos : 0 < gaussianLikelihood 1 p.1 0 := gaussianLikelihood_pos 1 p.1 0
+    exact (ENNReal.ofReal_pos.mpr hpos).ne' h0
+  have hdom_rec : ∀ k, k < 1 → ∀ᵐ y ∂ν_f,
+      (if k = 0 then ENNReal.ofReal (gaussianLikelihood 2 y 0) else L_f y) = 0 →
+        (if k + 1 = 0 then ENNReal.ofReal (gaussianLikelihood 2 y 0) else L_f y) = 0 := by
+    intro k hk
+    have hk0 : k = 0 := Nat.lt_one_iff.mp hk
+    subst hk0
+    refine ae_of_all _ fun y h0 ↦ False.elim ?_
+    have hpos : 0 < gaussianLikelihood 2 y 0 := gaussianLikelihood_pos 2 y 0
+    exact (ENNReal.ofReal_pos.mpr hpos).ne' (by simpa using h0)
+  have hinv_rec : K_rec.Invariant (ν_f.withDensity L_f) := by
+    simpa [K_rec] using invariant_mldaRecursiveKernel q_f hqf_rev
+      (fun ℓ y ↦ if ℓ = 0 then ENNReal.ofReal (gaussianLikelihood 2 y 0) else L_f y) 1
+      hLf_rec (fun k _ y ↦ by split_ifs <;> exact ENNReal.ofReal_ne_top) hdom_rec
+  exact ⟨isMarkovKernel_mldaCoupledKernel K_c q_f hLc (hLf.comp hΦ),
+    invariant_mldaCoupledKernel K_c q_f hLc (hLf.comp hΦ)
+      (fun _ ↦ ENNReal.ofReal_ne_top) (fun _ ↦ ENNReal.ofReal_ne_top) hKc_rev hqf_rev hdom_c,
+    map_invariant_mldaCoupledKernel K_c q_f hΦ hLc hLf
+      (fun _ ↦ ENNReal.ofReal_ne_top) (fun _ ↦ ENNReal.ofReal_ne_top)
+      hKc_rev hqf_rev hdom_c hmap,
+    isMarkovKernel_mldaRecursiveKernel q_f _ 1 hLf_rec,
+    hinv_rec⟩
+
+end MLDAKernelWitness
 
 end Papers.arxiv_2503_13830

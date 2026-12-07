@@ -1,14 +1,16 @@
 # Learning Binary Sampling Patterns for Single-Pixel Imaging using Bilevel Optimisation
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the mathematical content of:
 
 - **Authors**: Serban Cristian Tudosie, Alexander Denker, Željko Kereta, Simon Arridge
 - **Title**: *Learning Binary Sampling Patterns for Single-Pixel Imaging using Bilevel Optimisation*
-- **arXiv**: `arXiv:2508.19068v1` (https://arxiv.org/abs/2508.19068)
+- **arXiv**: `arXiv:2508.19068v2` (https://arxiv.org/abs/2508.19068)
 
 ## Scope & Verification
 
-All formalizable mathematical definitions, constructions, propositions, and lemmas in `arXiv:2508.19068v1` (Sections I, II, III, IV.B, IV.D, and IV.G) are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). At the two corner points $|z| = a$ of Lemma 1, the piecewise-linear uniform-noise smoothed sign $\tilde{h}(z)$ has one-sided derivatives $1/a$ (from inside $[-a, a]$) and $0$ (from outside) and is not two-sided differentiable; Lemma 1 is formalized pointwise for $|z| \ne a$, as the within-interval derivative on $[-a, a]$, almost everywhere on $\mathbb{R}$, and in the exact weak/integral sense $\int_0^z g^{\mathrm{clipped}}_a(u)\,du = \tilde{h}(z)$, alongside explicit proofs of non-differentiability at $z = \pm a$. The empirical evaluations in Section IV (PSNR/SSIM benchmarks on the CytoImageNet dataset using pre-trained neural regularizers TDV and WCRR) are experimental studies; the mathematical models in Section IV — exact penalty equivalence of Relax-and-Penalise (Section IV.B), additive noise corruption $P_\xi(\mathbf{y}) = \mathbf{y} + \boldsymbol{\xi}$ (Section IV.D), and the reduced single-image noiseless bilevel optimization problem with canonical Moore–Penrose pseudoinverse reconstruction $\hat{\mathbf{x}}(\mathbf{A}; \mathbf{y}) = \mathbf{A}^\dagger \mathbf{y}$ and exhaustive global minimizer existence over all $2^{MN}$ binary patterns (Section IV.G, Eq. 21) — are formalized in full.
+All formalizable mathematical definitions, constructions, propositions, and lemmas in `arXiv:2508.19068v2` (Sections I, II, III, IV.B, IV.D, and IV.G) are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). At the two corner points $|z| = a$ of Lemma 1, the piecewise-linear uniform-noise smoothed sign $\tilde{h}(z)$ has one-sided derivatives $1/a$ (from inside $[-a, a]$) and $0$ (from outside) and is not two-sided differentiable; Lemma 1 is formalized pointwise for $|z| \ne a$, as the within-interval derivative on $[-a, a]$, almost everywhere on $\mathbb{R}$, and in the exact weak/integral sense $\int_0^z g^{\mathrm{clipped}}_a(u)\,du = \tilde{h}(z)$, alongside explicit proofs of non-differentiability at $z = \pm a$. The empirical evaluations in Section IV (PSNR/SSIM benchmarks on the CytoImageNet dataset using pre-trained neural regularizers TDV and WCRR) are experimental studies; the mathematical models in Section IV — exact penalty equivalence of Relax-and-Penalise (Section IV.B), additive noise corruption $P_\xi(\mathbf{y}) = \mathbf{y} + \boldsymbol{\xi}$ (Section IV.D), and the reduced single-image noiseless bilevel optimization problem with canonical Moore–Penrose pseudoinverse reconstruction $\hat{\mathbf{x}}(\mathbf{A}; \mathbf{y}) = \mathbf{A}^\dagger \mathbf{y}$ and exhaustive global minimizer existence over all $2^{MN}$ binary patterns (Section IV.G, Eq. 21) — are formalized in full.
 
 ## Section-to-Module Mapping
 
@@ -26,7 +28,7 @@ All formalizable mathematical definitions, constructions, propositions, and lemm
 - **Title**: *Learning Binary Sampling Patterns for Single-Pixel Imaging using Bilevel Optimisation*
 - **Author(s)**: Serban Cristian Tudosie, Alexander Denker, Željko Kereta, Simon Arridge
 - **Copyright**: Copyright © 2026 Serban Cristian Tudosie, Alexander Denker, Željko Kereta, Simon Arridge (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.19068 (`arXiv:2508.19068v1`); arXiv cs.CV (2026)
+- **Source**: https://arxiv.org/abs/2508.19068 (`arXiv:2508.19068v2`); arXiv cs.CV (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

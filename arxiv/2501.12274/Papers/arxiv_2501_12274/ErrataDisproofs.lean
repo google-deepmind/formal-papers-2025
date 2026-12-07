@@ -13,39 +13,50 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Papers.arxiv_2501_12274.Defs
+public import Papers.arxiv_2501_12274.GeneralTreeBound
 public import Papers.arxiv_2501_12274.GkConstruction
 public import Papers.arxiv_2501_12274.ThreeStrands
 public import Papers.arxiv_2501_12274.TwoStrands
 
 import Mathlib.Data.ZMod.Basic
 import Mathlib.FieldTheory.Finite.GaloisField
+import Papers.arxiv_2501_12274.GeneralStrands
 import Papers.arxiv_2501_12274.TwoStrandsOpt
 
 /-!
 # Concrete Disproofs and Repairs for Literal Statement Discrepancies
 
 Formalizes concrete, non-vacuous disproofs (with companion repaired identities and witnesses) for
-four literal discrepancies in `main.tex` (`arXiv:2501.12274v2`):
+five literal discrepancies in `main.tex` (`arXiv:2501.12274v2`):
 
 1. **Literal Lemma 4** (`main.tex:673`): at `k = 2, x = 2`, `⌈log₂(x * C(k, 2) - 1)⌉ = 0`, giving
-   `q = 2^(0 * 2) = 1` (no field `F_q`); `max 1 ⌈log₂(...)⌉` gives `t = 1`.
+   `q = 2^(0 * 2) = 1` (no field `F_q`), and at `k = 2, x = 1`, `x * C(k, 2) - 1 = 0` (`log₂(0)`
+   is undefined as a real logarithm); `max 1 ⌈log₂(...)⌉` gives `t = 1`, and for all
+   `3 ≤ x * C(k, 2)` the literal `t = ⌈log₂(x * C(k, 2) - 1)⌉ = Nat.clog 2 (x * C(k, 2) - 1)`
+   already satisfies `1 ≤ t`.
 2. **Literal Corollary 2** (`main.tex:784`): without `lim_{x → ∞}`,
    `T_max(G_3(x, 0.834 x)) ≤ 2.645` fails at `x = 500, y = 417` (`T_max > 2.645`).
 3. **Literal Lemma 3 proof display** (`main.tex:375`): the stated equality omits the positive
    denominator `(x - a_i)(x - a_j)(2x - a_i - a_j)`, refuted algebraically and over `ZMod 3`.
-4. **Literal Appendix A limit display** (`main.tex:1708`): `1 + α^2` replaces `(1 + α)^2`.
+4. **Literal Theorem 3 `k = 4, α = 0.95` evaluation** (`main.tex:1071`): substituting
+   `k = 4, α = 0.95` into Theorem 3 yields `≈ 0.86375429 * 4 > 0.86375 * 4` (`0.863755 * 4` is a
+   valid upper bound).
+5. **Literal Appendix A limit display** (`main.tex:1708`): `1 + α^2` replaces `(1 + α)^2`.
 
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 
-* Lemma 4 disproof & witness: `disproof_literal_lemma4_ceil_eq_zero`,
-  `disproof_literal_lemma4_no_field`, `exists_recoveryComplete_g2Rep_2_1`
+* Lemma 4 disproofs, bridge & witness: `disproof_literal_lemma4_ceil_eq_zero`,
+  `disproof_literal_lemma4_no_field`, `disproof_literal_lemma4_k2_x1`,
+  `natClog_two_eq_ceil_logb`, `exists_gkMatrix_isRecoveryComplete_ceil_logb`,
+  `exists_recoveryComplete_g2Rep_2_1`
 * Corollary 2 counterexample: `disproof_literal_corollary2_toReal`,
   `disproof_literal_corollary2`, `exists_recoveryComplete_g3Rep_500_417`
 * Lemma 3 display disproof & `ZMod 3` counterexample: `lemma3_diff_identity_repaired`,
   `disproof_literal_lemma3_proof_algebra`, `disproof_literal_lemma3_proof_algebra_nat`,
   `lemma3CounterexampleG`, `lemma3CounterexampleG'`, `disproof_literal_lemma3_proof_matrix`
+* Theorem 3 `k = 4, α = 0.95` evaluation check: `disproof_literal_theorem3_k4_alpha095`
 * Appendix A typo disproof: `disproof_literal_appendixA_limit_typo`,
   `disproof_literal_appendixA_vs_blllrs`
 -/
@@ -56,7 +67,7 @@ namespace Papers.arxiv_2501_12274
 
 open scoped ENNReal
 
-/-! ### Unguarded exponent evaluation (`k = 2`, `x = 2`) and repaired binary-field witness -/
+/-! ### Unguarded exponent evaluation (`k = 2`, `x ≤ 2`), `ceil(log₂)` bridge, and witness -/
 
 /-- At `k = 2` and `x = 2`, the unguarded ceiling expression `⌈log₂(2 * C(2, 2) - 1)⌉` evaluates
 to `0`. -/
@@ -76,6 +87,63 @@ theorem disproof_literal_lemma4_no_field :
   rw [show 2 ^ (t * 2) = 1 by rw [ht]; norm_num]
   exact ⟨not_isPrimePow_one, fun F _ _ hcard ↦ by
     have := Fintype.one_lt_card (α := F); omega⟩
+
+/-- At `k = 2` and `x = 1`, `x * C(k, 2) - 1 = 0` (the argument of `log₂` vanishes), so
+Mathlib's totalized `⌈log₂(0)⌉` evaluates to `0`, again yielding `2 ^ (t * 2) = 1` (neither a
+prime power nor a field cardinality). -/
+theorem disproof_literal_lemma4_k2_x1 :
+    let arg : ℝ := ((1 * Nat.choose 2 2 : ℕ) : ℝ) - 1
+    let t := Nat.ceil (Real.logb 2 arg)
+    arg = 0 ∧ t = 0 ∧ ¬ IsPrimePow (2 ^ (t * 2)) ∧
+      ∀ (F : Type*) [Field F] [Fintype F], Fintype.card F = 2 ^ (t * 2) → False := by
+  intro arg t
+  have harg : arg = 0 := by dsimp only [arg]; norm_num [Nat.choose_self]
+  have ht : t = 0 := by dsimp only [t]; rw [harg, Real.logb_zero, Nat.ceil_zero]
+  refine ⟨harg, ht, ?_⟩
+  rw [show 2 ^ (t * 2) = 1 by rw [ht]; norm_num]
+  exact ⟨not_isPrimePow_one, fun F _ _ hcard ↦ by
+    have := Fintype.one_lt_card (α := F); omega⟩
+
+/-- For every `1 ≤ m`, `Nat.clog 2 m` equals the real ceiling `⌈log₂ m⌉`. -/
+theorem natClog_two_eq_ceil_logb {m : ℕ} (hm : 1 ≤ m) :
+    Nat.clog 2 m = Nat.ceil (Real.logb 2 (m : ℝ)) := by
+  symm
+  rcases Nat.eq_zero_or_pos (Nat.clog 2 m) with h0 | hpos
+  · have hm1 : m = 1 := by
+      have : m ≤ 2 ^ 0 := h0 ▸ Nat.le_pow_clog (by norm_num) m
+      omega
+    subst hm1
+    rw [h0]
+    norm_num [Real.logb_one]
+  · rw [Nat.ceil_eq_iff hpos.ne']
+    have hm_pos : (0 : ℝ) < m := by exact_mod_cast hm
+    have hle : (m : ℝ) ≤ (2 : ℝ) ^ Nat.clog 2 m := by
+      exact_mod_cast Nat.le_pow_clog (by norm_num) m
+    have hupper : Real.logb 2 (m : ℝ) ≤ Nat.clog 2 m :=
+      (Real.logb_le_iff_le_rpow (by norm_num) hm_pos).mpr (by simpa using hle)
+    have hlt_nat : 2 ^ (Nat.clog 2 m - 1) < m :=
+      (Nat.lt_clog_iff_pow_lt (by norm_num)).mp (Nat.sub_lt hpos zero_lt_one)
+    have hlt : (2 : ℝ) ^ (Nat.clog 2 m - 1 : ℕ) < (m : ℝ) := by exact_mod_cast hlt_nat
+    have hlower : ((Nat.clog 2 m - 1 : ℕ) : ℝ) < Real.logb 2 (m : ℝ) := by
+      rw [Real.lt_logb_iff_rpow_lt (by norm_num) hm_pos, Real.rpow_natCast]
+      exact hlt
+    exact ⟨hlower, hupper⟩
+
+/-- Unmodified literal-exponent Lemma 4 (`main.tex:673`) using `t = ⌈log₂(x * C(k, 2) - 1)⌉` for
+all `2 ≤ k` and `3 ≤ x * C(k, 2)` (covering every parameter pair outside `k = 2, x ≤ 2` and
+`x = 0`). -/
+theorem exists_gkMatrix_isRecoveryComplete_ceil_logb {k x : ℕ}
+    (hk : 2 ≤ k) (hx : 3 ≤ x * k.choose 2) :
+    let t := Nat.ceil (Real.logb 2 (((x * k.choose 2 : ℕ) : ℝ) - 1))
+    1 ≤ t ∧ ∃ (β : (GaloisField 2 (t * k))ˣ) (exps : PairIdx k × Fin x → ℕ),
+      IsRecoveryComplete (gkMatrix (β : GaloisField 2 (t * k)) exps) := by
+  intro t
+  have hcast : (((x * k.choose 2 : ℕ) : ℝ) - 1) = ((x * k.choose 2 - 1 : ℕ) : ℝ) := by
+    rw [Nat.cast_sub (by omega), Nat.cast_one]
+  have ht_eq : t = Nat.clog 2 (x * k.choose 2 - 1) := by
+    dsimp only [t]; rw [hcast, ← natClog_two_eq_ceil_logb (by omega)]
+  rw [ht_eq]
+  exact exists_gkMatrix_isRecoveryComplete_literal hk hx
 
 /-- Non-vacuity witness for the guarded exponent `t = max 1 (Nat.clog 2 (x * k.choose 2 - 1))`
 at `k = 2`, `x = 2`, and `y = 1`: we obtain `t = 1`, `IsPrimePow (2 ^ (t * 2))`, and a
@@ -345,5 +413,19 @@ theorem disproof_literal_appendixA_vs_blllrs :
       threeStrandBLLLRS 1 := by
   rw [threeStrandBLLLRS_def]
   norm_num
+
+/-! ### Truncated evaluation `0.86375 * 4` at `k = 4`, `α = 0.95` (`main.tex:1071`) -/
+
+/-- Disproof and sharp repair for the prose evaluation of Theorem 3 at `k = 4, α = 0.95`
+(`main.tex:1071`): `generalStrandBound 4 (1 / (4 * 0.95 + 6)) (0.95 / (4 * 0.95 + 6))` strictly
+exceeds `0.86375 * 4` (`≈ 0.86375429 * 4`), while remaining strictly below `0.863755 * 4`, yielding
+`TAsymp 4 ≤ ENNReal.ofReal (0.863755 * 4)`. -/
+theorem disproof_literal_theorem3_k4_alpha095 :
+    0.86375 * 4 < generalStrandBound 4 (1 / (4 * 0.95 + 6)) (0.95 / (4 * 0.95 + 6)) ∧
+      generalStrandBound 4 (1 / (4 * 0.95 + 6)) (0.95 / (4 * 0.95 + 6)) < 0.863755 * 4 ∧
+      TAsymp 4 ≤ ENNReal.ofReal (0.863755 * 4) :=
+  ⟨four_mul_086375_lt_generalStrandBound_four_095,
+    generalStrandBound_four_095_lt,
+    TAsymp_four_le_0863755⟩
 
 end Papers.arxiv_2501_12274

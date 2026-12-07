@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleksandr Mokliachuk, "Modelling with given
    reliability and accuracy in the space $L_p(T)$ of stochastic processes from $Sub_\varphi(\Omega)$
-   decomposable in series with independent elements", arXiv:2505.02302,
+   decomposable in series with independent elements", arXiv:2505.02302v1,
    https://arxiv.org/abs/2505.02302. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Measure.WithDensity
 Formalizes Theorems 1 and 2 from:
 Oleksandr Mokliachuk, *Modelling with given reliability and accuracy in the space $L_p(T)$ of
 stochastic processes from $\mathrm{Sub}_\varphi(\Omega)$ decomposable in series with independent
-elements* (`arXiv:2505.02302`, Section 1, `\label{thm1}` and `\label{thm2}`).
+elements* (`arXiv:2505.02302v1`, Section 1, Theorems 1–2).
 
 All proofs are established under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) using interval Jensen's inequality, Tonelli's theorem, and Young–Fenchel duality.
@@ -1046,90 +1046,6 @@ end Theorem1
 
 section Theorem2
 
-/-- **Theorem 2** (`Mokliachuk_Appl_Stat-ArXiv-2025.tex`, lines 131–157):
-for `X, X_N ⊂ Sub_φ(Ω)` on `(𝕋, μ)` with `c_N = ∫_𝕋 (τ_φ(X(t) - X_N(t)))^p dμ > 0`, if
-`ln(2 / α) ≤ φ^*((δ / c_N)^{1/p})` and `c_N (f(c_N^{1/p} p / δ^{1/p}))^p < δ`, then `X_N`
-approximates `X` with reliability `1 - α` and accuracy `δ^{1/p}` in `L_p(𝕋, μ)`.
-Established under standard Lean axioms. -/
-theorem theorem_2_general_lp_approx {𝕋 Ω : Type*} [MeasurableSpace 𝕋]
-    {μ : Measure 𝕋} [SigmaFinite μ] [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
-    {p α δ cN : ℝ} (hp : 1 ≤ p) (hα : 0 < α) (hδ : 0 < δ) (hcN_pos : 0 < cN)
-    {φ f : ℝ → ℝ} (hφ : IsNOrliczFunction φ) (hf : HasOrliczDensity φ f)
-    {X XN : 𝕋 → Ω → ℝ}
-    (hX_meas : AEStronglyMeasurable (Function.uncurry X) (μ.prod P))
-    (hXN_meas : AEStronglyMeasurable (Function.uncurry XN) (μ.prod P))
-    (hX_sub : ∀ t : 𝕋, MemSubPhi φ (X t) P)
-    (hXN_sub : ∀ t : 𝕋, MemSubPhi φ (XN t) P)
-    (hcN_int : Integrable (fun t : 𝕋 ↦ (tauPhi φ (fun ω ↦ X t ω - XN t ω) P) ^ p) μ)
-    (hcN_eq : cN = ∫ t : 𝕋, (tauPhi φ (fun ω ↦ X t ω - XN t ω) P) ^ p ∂μ)
-    (hleg : Real.log (2 / α) ≤ youngFenchel φ ((δ / cN) ^ (1 / p)))
-    (hcond : cN * (f (cN ^ (1 / p) * p / δ ^ (1 / p))) ^ p < δ) :
-    ApproxInLpMeasure μ X XN p α (δ ^ (1 / p)) P := by
-  have hp0 : 0 < p := zero_lt_one.trans_le hp
-  have hdiff_meas : AEStronglyMeasurable
-      (Function.uncurry (fun t ω ↦ X t ω - XN t ω)) (μ.prod P) :=
-    hX_meas.sub hXN_meas
-  have hdiff_sub : ∀ t : 𝕋, MemSubPhi φ (fun ω ↦ X t ω - XN t ω) P :=
-    fun t ↦ memSubPhi_sub hφ (hX_sub t) (hXN_sub t)
-  have hthm1 := (theorem_1_kozachenko_kamenshchikova hp hφ hf hdiff_meas hdiff_sub
-    hcN_int hcN_eq hcN_pos hδ hcond).2
-  have hset_eq : {ω : Ω | δ ^ (1 / p) < (∫ t : 𝕋, |X t ω - XN t ω| ^ p ∂μ) ^ (1 / p)} =
-      {ω : Ω | δ < ∫ t : 𝕋, |X t ω - XN t ω| ^ p ∂μ} := by
-    ext ω
-    simp only [Set.mem_ofPred_eq]
-    have hI_nn : 0 ≤ ∫ t : 𝕋, |X t ω - XN t ω| ^ p ∂μ :=
-      integral_nonneg fun t ↦ Real.rpow_nonneg (abs_nonneg _) p
-    refine ⟨fun hlt ↦ ?_, fun hlt ↦ Real.rpow_lt_rpow hδ.le hlt (one_div_pos.mpr hp0)⟩
-    have hr := Real.rpow_lt_rpow (Real.rpow_nonneg hδ.le _) hlt hp0
-    rwa [← Real.rpow_mul hδ.le, ← Real.rpow_mul hI_nn, one_div_mul_cancel hp0.ne',
-      Real.rpow_one, Real.rpow_one] at hr
-  rw [approxInLpMeasure_def, hset_eq]
-  refine hthm1.trans ?_
-  have hexp_le : Real.exp (-youngFenchel φ ((δ / cN) ^ (1 / p))) ≤
-      Real.exp (-Real.log (2 / α)) :=
-    Real.exp_le_exp.mpr (neg_le_neg hleg)
-  have h2α_pos : 0 < 2 / α := div_pos zero_lt_two hα
-  calc 2 * Real.exp (-youngFenchel φ ((δ / cN) ^ (1 / p)))
-      ≤ 2 * Real.exp (-Real.log (2 / α)) := mul_le_mul_of_nonneg_left hexp_le zero_le_two
-    _ = 2 * (2 / α)⁻¹ := by rw [Real.exp_neg, Real.exp_log h2α_pos]
-    _ = α := by field_simp [hα.ne']
-
-/-- **Theorem 2 (inverse Young–Fenchel form, equation `(1)`)**
-(`Mokliachuk_Appl_Stat-ArXiv-2025.tex`, lines 136–142, `\eqref{eq1}`):
-when `0 < u_α` satisfies `φ^*(u_α) = ln(2 / α)`, the bound `c_N ≤ δ / u_α^p` together with
-`c_N (f(c_N^{1/p} p / δ^{1/p}))^p < δ` implies `ApproxInLpMeasure μ X XN p α (δ^{1/p}) P`.
-Established under standard Lean axioms. -/
-theorem theorem_2_general_lp_approx_of_le_div_rpow {𝕋 Ω : Type*} [MeasurableSpace 𝕋]
-    {μ : Measure 𝕋} [SigmaFinite μ] [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
-    {p α δ cN uα : ℝ} (hp : 1 ≤ p) (hα : 0 < α) (hδ : 0 < δ) (hcN_pos : 0 < cN)
-    (huα : 0 < uα)
-    {φ f : ℝ → ℝ} (hφ : IsNOrliczFunction φ) (hf : HasOrliczDensity φ f)
-    {X XN : 𝕋 → Ω → ℝ}
-    (hX_meas : AEStronglyMeasurable (Function.uncurry X) (μ.prod P))
-    (hXN_meas : AEStronglyMeasurable (Function.uncurry XN) (μ.prod P))
-    (hX_sub : ∀ t : 𝕋, MemSubPhi φ (X t) P)
-    (hXN_sub : ∀ t : 𝕋, MemSubPhi φ (XN t) P)
-    (hcN_int : Integrable (fun t : 𝕋 ↦ (tauPhi φ (fun ω ↦ X t ω - XN t ω) P) ^ p) μ)
-    (hcN_eq : cN = ∫ t : 𝕋, (tauPhi φ (fun ω ↦ X t ω - XN t ω) P) ^ p ∂μ)
-    (huα_eq : youngFenchel φ uα = Real.log (2 / α))
-    (hcN_le : cN ≤ δ / uα ^ p)
-    (hcond : cN * (f (cN ^ (1 / p) * p / δ ^ (1 / p))) ^ p < δ) :
-    ApproxInLpMeasure μ X XN p α (δ ^ (1 / p)) P := by
-  have hp0 : 0 < p := zero_lt_one.trans_le hp
-  have huα_pow_pos : 0 < uα ^ p := Real.rpow_pos_of_pos huα p
-  have huα_le : uα ≤ (δ / cN) ^ (1 / p) := by
-    have h1 : uα ^ p ≤ δ / cN := by
-      rw [le_div_iff₀ hcN_pos]
-      have h2 := (le_div_iff₀ huα_pow_pos).mp hcN_le
-      linarith
-    have h2 := Real.rpow_le_rpow huα_pow_pos.le h1 (one_div_nonneg.mpr hp0.le)
-    rwa [← Real.rpow_mul huα.le, mul_one_div_cancel hp0.ne', Real.rpow_one] at h2
-  have hleg : Real.log (2 / α) ≤ youngFenchel φ ((δ / cN) ^ (1 / p)) := by
-    rw [← huα_eq]
-    exact youngFenchel_mono_nonneg hφ huα.le huα_le
-  exact theorem_2_general_lp_approx hp hα hδ hcN_pos hφ hf hX_meas hXN_meas hX_sub hXN_sub
-    hcN_int hcN_eq hleg hcond
-
 /-- **Theorem 2 (degenerate `c_N = 0` case)**
 (`Mokliachuk_Appl_Stat-ArXiv-2025.tex`): when `c_N = 0` and `0 ≤ α`,
 `ApproxInLpMeasure μ X XN p α (δ^{1/p}) P` holds unconditionally for all `δ > 0`.
@@ -1165,13 +1081,109 @@ theorem theorem_2_general_lp_approx_zero {𝕋 Ω : Type*} [MeasurableSpace 𝕋
   rw [approxInLpMeasure_def, hset_eq, hthm1]
   exact hα
 
+/-- **Theorem 2** (`Mokliachuk_Appl_Stat-ArXiv-2025.tex`, lines 131–157):
+for `X, X_N ⊂ Sub_φ(Ω)` on `(𝕋, μ)` with `c_N = ∫_𝕋 (τ_φ(X(t) - X_N(t)))^p dμ`, if
+`ln(2 / α) ≤ φ^*((δ / c_N)^{1/p})` and `c_N (f(c_N^{1/p} p / δ^{1/p}))^p < δ` (or `c_N = 0`), then
+`X_N` approximates `X` with reliability `1 - α` and accuracy `δ^{1/p}` in `L_p(𝕋, μ)`.
+Established under standard Lean axioms. -/
+theorem theorem_2_general_lp_approx {𝕋 Ω : Type*} [MeasurableSpace 𝕋]
+    {μ : Measure 𝕋} [SigmaFinite μ] [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {p α δ cN : ℝ} (hp : 1 ≤ p) (hα : 0 < α) (hδ : 0 < δ)
+    {φ f : ℝ → ℝ} (hφ : IsNOrliczFunction φ) (hf : HasOrliczDensity φ f)
+    {X XN : 𝕋 → Ω → ℝ}
+    (hX_meas : AEStronglyMeasurable (Function.uncurry X) (μ.prod P))
+    (hXN_meas : AEStronglyMeasurable (Function.uncurry XN) (μ.prod P))
+    (hX_sub : ∀ t : 𝕋, MemSubPhi φ (X t) P)
+    (hXN_sub : ∀ t : 𝕋, MemSubPhi φ (XN t) P)
+    (hcN_int : Integrable (fun t : 𝕋 ↦ (tauPhi φ (fun ω ↦ X t ω - XN t ω) P) ^ p) μ)
+    (hcN_eq : cN = ∫ t : 𝕋, (tauPhi φ (fun ω ↦ X t ω - XN t ω) P) ^ p ∂μ)
+    (hleg : Real.log (2 / α) ≤ youngFenchel φ ((δ / cN) ^ (1 / p)))
+    (hcond : cN * (f (cN ^ (1 / p) * p / δ ^ (1 / p))) ^ p < δ) :
+    ApproxInLpMeasure μ X XN p α (δ ^ (1 / p)) P := by
+  have hcN_nn : 0 ≤ cN := by
+    rw [hcN_eq]
+    exact integral_nonneg fun t ↦ Real.rpow_nonneg (tauPhi_nonneg _ _ _) p
+  rcases eq_or_lt_of_le hcN_nn with hcN0 | hcN_pos
+  · exact theorem_2_general_lp_approx_zero hp hα.le hδ hφ hX_meas hXN_meas hX_sub hXN_sub
+      hcN_int (hcN_eq.symm.trans hcN0.symm)
+  · have hp0 : 0 < p := zero_lt_one.trans_le hp
+    have hdiff_meas : AEStronglyMeasurable
+        (Function.uncurry (fun t ω ↦ X t ω - XN t ω)) (μ.prod P) :=
+      hX_meas.sub hXN_meas
+    have hdiff_sub : ∀ t : 𝕋, MemSubPhi φ (fun ω ↦ X t ω - XN t ω) P :=
+      fun t ↦ memSubPhi_sub hφ (hX_sub t) (hXN_sub t)
+    have hthm1 := (theorem_1_kozachenko_kamenshchikova hp hφ hf hdiff_meas hdiff_sub
+      hcN_int hcN_eq hcN_pos hδ hcond).2
+    have hset_eq : {ω : Ω | δ ^ (1 / p) < (∫ t : 𝕋, |X t ω - XN t ω| ^ p ∂μ) ^ (1 / p)} =
+        {ω : Ω | δ < ∫ t : 𝕋, |X t ω - XN t ω| ^ p ∂μ} := by
+      ext ω
+      simp only [Set.mem_ofPred_eq]
+      have hI_nn : 0 ≤ ∫ t : 𝕋, |X t ω - XN t ω| ^ p ∂μ :=
+        integral_nonneg fun t ↦ Real.rpow_nonneg (abs_nonneg _) p
+      refine ⟨fun hlt ↦ ?_, fun hlt ↦ Real.rpow_lt_rpow hδ.le hlt (one_div_pos.mpr hp0)⟩
+      have hr := Real.rpow_lt_rpow (Real.rpow_nonneg hδ.le _) hlt hp0
+      rwa [← Real.rpow_mul hδ.le, ← Real.rpow_mul hI_nn, one_div_mul_cancel hp0.ne',
+        Real.rpow_one, Real.rpow_one] at hr
+    rw [approxInLpMeasure_def, hset_eq]
+    refine hthm1.trans ?_
+    have hexp_le : Real.exp (-youngFenchel φ ((δ / cN) ^ (1 / p))) ≤
+        Real.exp (-Real.log (2 / α)) :=
+      Real.exp_le_exp.mpr (neg_le_neg hleg)
+    have h2α_pos : 0 < 2 / α := div_pos zero_lt_two hα
+    calc 2 * Real.exp (-youngFenchel φ ((δ / cN) ^ (1 / p)))
+        ≤ 2 * Real.exp (-Real.log (2 / α)) := mul_le_mul_of_nonneg_left hexp_le zero_le_two
+      _ = 2 * (2 / α)⁻¹ := by rw [Real.exp_neg, Real.exp_log h2α_pos]
+      _ = α := by field_simp [hα.ne']
+
+/-- **Theorem 2 (inverse Young–Fenchel form, equation `(1)`)**
+(`Mokliachuk_Appl_Stat-ArXiv-2025.tex`, lines 136–142):
+when `0 < u_α` satisfies `φ^*(u_α) = ln(2 / α)`, the bound `c_N ≤ δ / u_α^p` together with
+`c_N (f(c_N^{1/p} p / δ^{1/p}))^p < δ` implies `ApproxInLpMeasure μ X XN p α (δ^{1/p}) P`.
+Established under standard Lean axioms. -/
+theorem theorem_2_general_lp_approx_of_le_div_rpow {𝕋 Ω : Type*} [MeasurableSpace 𝕋]
+    {μ : Measure 𝕋} [SigmaFinite μ] [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {p α δ cN uα : ℝ} (hp : 1 ≤ p) (hα : 0 < α) (hδ : 0 < δ)
+    (huα : 0 < uα)
+    {φ f : ℝ → ℝ} (hφ : IsNOrliczFunction φ) (hf : HasOrliczDensity φ f)
+    {X XN : 𝕋 → Ω → ℝ}
+    (hX_meas : AEStronglyMeasurable (Function.uncurry X) (μ.prod P))
+    (hXN_meas : AEStronglyMeasurable (Function.uncurry XN) (μ.prod P))
+    (hX_sub : ∀ t : 𝕋, MemSubPhi φ (X t) P)
+    (hXN_sub : ∀ t : 𝕋, MemSubPhi φ (XN t) P)
+    (hcN_int : Integrable (fun t : 𝕋 ↦ (tauPhi φ (fun ω ↦ X t ω - XN t ω) P) ^ p) μ)
+    (hcN_eq : cN = ∫ t : 𝕋, (tauPhi φ (fun ω ↦ X t ω - XN t ω) P) ^ p ∂μ)
+    (huα_eq : youngFenchel φ uα = Real.log (2 / α))
+    (hcN_le : cN ≤ δ / uα ^ p)
+    (hcond : cN * (f (cN ^ (1 / p) * p / δ ^ (1 / p))) ^ p < δ) :
+    ApproxInLpMeasure μ X XN p α (δ ^ (1 / p)) P := by
+  have hcN_nn : 0 ≤ cN := by
+    rw [hcN_eq]
+    exact integral_nonneg fun t ↦ Real.rpow_nonneg (tauPhi_nonneg _ _ _) p
+  rcases eq_or_lt_of_le hcN_nn with hcN0 | hcN_pos
+  · exact theorem_2_general_lp_approx_zero hp hα.le hδ hφ hX_meas hXN_meas hX_sub hXN_sub
+      hcN_int (hcN_eq.symm.trans hcN0.symm)
+  · have hp0 : 0 < p := zero_lt_one.trans_le hp
+    have huα_pow_pos : 0 < uα ^ p := Real.rpow_pos_of_pos huα p
+    have huα_le : uα ≤ (δ / cN) ^ (1 / p) := by
+      have h1 : uα ^ p ≤ δ / cN := by
+        rw [le_div_iff₀ hcN_pos]
+        have h2 := (le_div_iff₀ huα_pow_pos).mp hcN_le
+        linarith
+      have h2 := Real.rpow_le_rpow huα_pow_pos.le h1 (one_div_nonneg.mpr hp0.le)
+      rwa [← Real.rpow_mul huα.le, mul_one_div_cancel hp0.ne', Real.rpow_one] at h2
+    have hleg : Real.log (2 / α) ≤ youngFenchel φ ((δ / cN) ^ (1 / p)) := by
+      rw [← huα_eq]
+      exact youngFenchel_mono_nonneg hφ huα.le huα_le
+    exact theorem_2_general_lp_approx hp hα hδ hφ hf hX_meas hXN_meas hX_sub hXN_sub
+      hcN_int hcN_eq hleg hcond
+
 /-- **Theorem 2 on `[0, T]`**
 (`Mokliachuk_Appl_Stat-ArXiv-2025.tex`, lines 131–144):
 specialization of Theorem 2 to `L_p(0, T)` (`ApproxInLp T X XN p α (δ^{1/p}) P`) for `0 < T`.
 Established under standard Lean axioms. -/
 theorem theorem_2_general_lp_approx_interval {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P]
-    {T p α δ cN : ℝ} (hT : 0 < T) (hp : 1 ≤ p) (hα : 0 < α) (hδ : 0 < δ) (hcN_pos : 0 < cN)
+    {T p α δ cN : ℝ} (hT : 0 < T) (hp : 1 ≤ p) (hα : 0 < α) (hδ : 0 < δ)
     {φ f : ℝ → ℝ} (hφ : IsNOrliczFunction φ) (hf : HasOrliczDensity φ f)
     {X XN : ℝ → Ω → ℝ}
     (hX_meas : AEStronglyMeasurable (Function.uncurry X)
@@ -1189,7 +1201,7 @@ theorem theorem_2_general_lp_approx_interval {Ω : Type*} [MeasurableSpace Ω]
   have hcN_eq' : cN = ∫ t : ℝ, (tauPhi φ (fun ω ↦ X t ω - XN t ω) P) ^ p ∂
       (volume.restrict (Set.Ioc (0 : ℝ) T)) := by
     rw [hcN_eq, intervalIntegral.integral_of_le hT.le]
-  have hres := theorem_2_general_lp_approx hp hα hδ hcN_pos hφ hf hX_meas hXN_meas hX_sub hXN_sub
+  have hres := theorem_2_general_lp_approx hp hα hδ hφ hf hX_meas hXN_meas hX_sub hXN_sub
     hcN_int hcN_eq' hleg hcond
   rw [approxInLpMeasure_def] at hres
   rw [approxInLp_def]

@@ -18,14 +18,15 @@ public import Papers.arxiv_2505_24210.AlgorithmsAndTaylor
 # Noise-DM STORK-4 Rollout (`v1` Algorithm 4 / `v2` Appendix E)
 
 Formalization of the noise-predicting DM STORK-4 rollout (`alg:STORK_noise_main` in
-`arXiv:2505.24210v1`, summarized in prose in `v2` `iclr2026_conference.tex` Appendix E), which pairs
-predictor points `(x_{M - 1/2}, x̃_{M - 1})` with second-order `dmNoiseStepNonauto` Taylor updates
-on steps `i = M, M - 1, M - 2` before switching to third-order 4-point Taylor updates in the main
-phase (`i + 4 ≤ M`).
+the initial `v1` preprint, summarized in prose in `v2` `iclr2026_conference.tex` Appendix E),
+which pairs predictor points `(x_{M - 1/2}, x̃_{M - 1})` with second-order `dmNoiseStepNonauto`
+Taylor updates on steps `i = M, M - 1, M - 2` before switching to third-order 4-point Taylor
+updates in the main phase (`i + 4 ≤ M`), plus `storkNoise4Rollout`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2505.24210».storkNoise4Alg4Rollout`,
+* `Papers.«arxiv-2505.24210».storkNoise4Rollout`,
+  `Papers.«arxiv-2505.24210».storkNoise4Alg4Rollout`,
   `Papers.«arxiv-2505.24210».storkNoise4Alg4Rollout_of_le`,
   `Papers.«arxiv-2505.24210».storkNoise4Alg4Rollout_step_one`,
   `Papers.«arxiv-2505.24210».storkNoise4Alg4Rollout_step_two`,
@@ -39,12 +40,12 @@ phase (`i + 4 ≤ M`).
   `Papers.«arxiv-2505.24210».storkNoise4Alg4Rollout_uniform_startUp_three`,
   `Papers.«arxiv-2505.24210».storkNoise4Alg4Rollout_uniform_main`:
   exact algebraic recovery of the literal uniform-grid finite-difference formulas
-  (`appendix.tex:123-124`, `132-133`, `136-138`) at every start-up and main-phase step.
+  (initial `v1` `alg:STORK_noise_main`) at every start-up and main-phase step.
 
 ## Source correspondence
 
 * `arXiv:2505.24210v2` (`iclr2026_conference.tex`), Appendix E (`app:alg`, prose reference to
-  noise-based DM algorithms), instantiating the `arXiv:2505.24210v1`-only pseudocode
+  noise-based DM algorithms), instantiating the initial `v1`-only pseudocode
   `alg:STORK_noise_main` (`storkNoise4Alg4Rollout`) with variable-mesh divided differences.
 -/
 
@@ -54,7 +55,7 @@ namespace Papers.arxiv_2505_24210
 
 open NumericalAnalysis
 
-/-! ### Algorithm 4 Noise-DM Rollout (`appendix.tex:113-144`) -/
+/-! ### Algorithm 4 Noise-DM Rollout (`v1` `alg:STORK_noise_main`) -/
 
 section Alg4Def
 
@@ -67,8 +68,92 @@ private noncomputable def dd3TaylorAtAlg4 (g₀ g₁ g₂ g₃ : E) (s₀ s₁ s
   taylorVelocity3 g₀ (ddDeriv1FourPt s₀ s₁ s₂ s₃ g₀ g₁ g₂ g₃)
     (ddDeriv2FourPt s₀ s₁ s₂ s₃ g₀ g₁ g₂ g₃) (ddDeriv3FourPt s₀ s₁ s₂ s₃ g₀ g₁ g₂ g₃) dt
 
-/-- Backward noise-DM STORK-4 rollout matching Algorithm 4 (`appendix.tex:113-144`), generalized to
-variable meshes with local steps `grid (i + 1) - grid i` and Newton divided differences:
+/-- Repaired backward noise-DM STORK-4 rollout (`v1` `alg:STORK_noise_main`): uses `startUpStep1`
+and two `ab2VarStep` steps on `M - 1, M - 2, M - 3` along `dmRhs`, then
+`ButcherTableau.dmNoiseStepNonauto` with 4-point Newton divided-difference `taylorVelocity3`
+approximations of `ε` in the main phase (`i + 4 ≤ M`). -/
+noncomputable def storkNoise4Rollout {s : ℕ} (T : ButcherTableau s) (f g σ : ℝ → ℝ)
+    (ε : E → ℝ → E) (grid : ℕ → ℝ) (M : ℕ) (xM : E) (i : ℕ) : E :=
+  let v : ℝ → E → E := fun t x ↦ dmRhs f g σ (ε x t) x t; if M ≤ i then xM
+  else if i + 1 = M then startUpStep1 v (grid M) (grid M - grid (M - 1)) xM
+  else if M < i + 4 then ab2VarStep v (grid (i + 2)) (grid (i + 1))
+      (grid (i + 2) - grid (i + 1)) (grid (i + 1) - grid i)
+      (storkNoise4Rollout T f g σ ε grid M xM (i + 2))
+      (storkNoise4Rollout T f g σ ε grid M xM (i + 1)) else
+    let y1 := storkNoise4Rollout T f g σ ε grid M xM (i + 1); let e1 := ε y1 (grid (i + 1))
+    let e2 := ε (storkNoise4Rollout T f g σ ε grid M xM (i + 2)) (grid (i + 2))
+    let e3 := ε (storkNoise4Rollout T f g σ ε grid M xM (i + 3)) (grid (i + 3))
+    let e4 := ε (storkNoise4Rollout T f g σ ε grid M xM (i + 4)) (grid (i + 4))
+    ButcherTableau.dmNoiseStepNonauto T f g σ ε (fun j ↦ dd3TaylorAtAlg4 e1 e2 e3 e4 (grid (i + 1))
+      (grid (i + 2)) (grid (i + 3)) (grid (i + 4)) ((grid i - grid (i + 1)) * T.nodes j))
+      (grid (i + 1)) (grid i - grid (i + 1)) y1
+termination_by M - i
+decreasing_by all_goals omega
+/-- Unfolding `storkNoise4Rollout` for `M ≤ i`. -/
+@[simp, grind =] lemma storkNoise4Rollout_of_le {s : ℕ} (T : ButcherTableau s) (f g σ : ℝ → ℝ)
+    (ε : E → ℝ → E) (grid : ℕ → ℝ) (M : ℕ) (xM : E) {i : ℕ} (hi : M ≤ i) :
+    storkNoise4Rollout T f g σ ε grid M xM i = xM := by unfold storkNoise4Rollout; simp [hi]
+/-- First start-up step `i + 1 = M` of `storkNoise4Rollout`. -/
+lemma storkNoise4Rollout_step_one {s : ℕ} (T : ButcherTableau s) (f g σ : ℝ → ℝ) (ε : E → ℝ → E)
+    (grid : ℕ → ℝ) {M i : ℕ} (hi : i + 1 = M) (xM : E) :
+    storkNoise4Rollout T f g σ ε grid M xM i =
+      startUpStep1 (fun t x ↦ dmRhs f g σ (ε x t) x t) (grid M) (grid M - grid (M - 1)) xM := by
+  conv_lhs => unfold storkNoise4Rollout; rw [ite_eq_right (by omega), ite_eq_left hi]
+/-- Second start-up step `i + 2 = M` of `storkNoise4Rollout`. -/
+lemma storkNoise4Rollout_step_two {s : ℕ} (T : ButcherTableau s) (f g σ : ℝ → ℝ) (ε : E → ℝ → E)
+    (grid : ℕ → ℝ) {M i : ℕ} (hi : i + 2 = M) (xM : E) :
+    storkNoise4Rollout T f g σ ε grid M xM i =
+      ab2VarStep (fun t x ↦ dmRhs f g σ (ε x t) x t) (grid (i + 2)) (grid (i + 1))
+        (grid (i + 2) - grid (i + 1)) (grid (i + 1) - grid i)
+        (storkNoise4Rollout T f g σ ε grid M xM (i + 2))
+        (storkNoise4Rollout T f g σ ε grid M xM (i + 1)) := by
+  conv_lhs => unfold storkNoise4Rollout; rw [ite_eq_right (by omega), ite_eq_right (by omega),
+    ite_eq_left (by omega)]
+/-- Third start-up step `i + 3 = M` of `storkNoise4Rollout`. -/
+lemma storkNoise4Rollout_step_three {s : ℕ} (T : ButcherTableau s) (f g σ : ℝ → ℝ)
+    (ε : E → ℝ → E) (grid : ℕ → ℝ) {M i : ℕ} (hi : i + 3 = M) (xM : E) :
+    storkNoise4Rollout T f g σ ε grid M xM i =
+      ab2VarStep (fun t x ↦ dmRhs f g σ (ε x t) x t) (grid (i + 2)) (grid (i + 1))
+        (grid (i + 2) - grid (i + 1)) (grid (i + 1) - grid i)
+        (storkNoise4Rollout T f g σ ε grid M xM (i + 2))
+        (storkNoise4Rollout T f g σ ε grid M xM (i + 1)) := by
+  conv_lhs => unfold storkNoise4Rollout; rw [ite_eq_right (by omega), ite_eq_right (by omega),
+    ite_eq_left (by omega)]
+/-- Recursive 4-point main-phase step `i + 4 ≤ M` of `storkNoise4Rollout`. -/
+lemma storkNoise4Rollout_step {s : ℕ} (T : ButcherTableau s) (f g σ : ℝ → ℝ) (ε : E → ℝ → E)
+    (grid : ℕ → ℝ) {M i : ℕ} (hi : i + 4 ≤ M) (xM : E) :
+    storkNoise4Rollout T f g σ ε grid M xM i =
+      let y1 := storkNoise4Rollout T f g σ ε grid M xM (i + 1); let e1 := ε y1 (grid (i + 1))
+      let e2 := ε (storkNoise4Rollout T f g σ ε grid M xM (i + 2)) (grid (i + 2))
+      let e3 := ε (storkNoise4Rollout T f g σ ε grid M xM (i + 3)) (grid (i + 3))
+      let e4 := ε (storkNoise4Rollout T f g σ ε grid M xM (i + 4)) (grid (i + 4))
+      ButcherTableau.dmNoiseStepNonauto T f g σ ε (fun j ↦ taylorVelocity3 e1
+        (ddDeriv1FourPt (grid (i + 1)) (grid (i + 2)) (grid (i + 3)) (grid (i + 4)) e1 e2 e3 e4)
+        (ddDeriv2FourPt (grid (i + 1)) (grid (i + 2)) (grid (i + 3)) (grid (i + 4)) e1 e2 e3 e4)
+        (ddDeriv3FourPt (grid (i + 1)) (grid (i + 2)) (grid (i + 3)) (grid (i + 4)) e1 e2 e3 e4)
+        ((grid i - grid (i + 1)) * T.nodes j)) (grid (i + 1)) (grid i - grid (i + 1)) y1 := by
+  (conv_lhs => unfold storkNoise4Rollout; rw [ite_eq_right (by omega), ite_eq_right (by omega),
+    ite_eq_right (by omega)]); simp only [dd3TaylorAtAlg4]
+/-- Agreement `storkNoise4Rollout = startUpTraj` throughout the 3-step start-up (`M < i + 4`). -/
+lemma storkNoise4Rollout_startUp {s : ℕ} (T : ButcherTableau s) (f g σ : ℝ → ℝ) (ε : E → ℝ → E)
+    (grid : ℕ → ℝ) {M i : ℕ} (hi : M < i + 4) (xM : E) :
+    storkNoise4Rollout T f g σ ε grid M xM i =
+      startUpTraj (fun t x ↦ dmRhs f g σ (ε x t) x t) grid M xM i := by
+  obtain ⟨k, hk⟩ : ∃ k, M - i = k := ⟨_, rfl⟩
+  induction k using Nat.strong_induction_on generalizing i with
+  | ind k ih =>
+    rcases (by omega : M ≤ i ∨ i + 1 = M ∨ i + 2 = M ∨ i + 3 = M) with h | h | h | h
+    · simp [h]
+    · rw [storkNoise4Rollout_step_one _ _ _ _ _ _ h, show i = M - 1 by omega,
+        startUpTraj_M_sub_one _ _ (by omega)]
+    · rw [storkNoise4Rollout_step_two _ _ _ _ _ _ h, startUpTraj_step _ _ (by omega),
+        ih (M - (i + 2)) (by omega) (by omega) rfl, ih (M - (i + 1)) (by omega) (by omega) rfl]
+    · rw [storkNoise4Rollout_step_three _ _ _ _ _ _ h, startUpTraj_step _ _ (by omega),
+        ih (M - (i + 2)) (by omega) (by omega) rfl, ih (M - (i + 1)) (by omega) (by omega) rfl]
+
+/-- Backward noise-DM STORK-4 rollout matching Algorithm 4 (`v1` `alg:STORK_noise_main`),
+generalized to variable meshes with local steps `grid (i + 1) - grid i` and Newton divided
+differences:
 * start-up predictors `x_{M - 1/2} = startUpHalfStep` and `x̃_{M - 1} = startUpStep1`;
 * `i = M - 1` (paper loop `i = M`): `dmNoiseStepNonauto` with 3-point 2nd-order Taylor at
   `(grid M, tHalf, grid (M - 1))`;
@@ -133,7 +218,7 @@ lemma storkNoise4Alg4Rollout_of_le {s : ℕ} (T : ButcherTableau s) (f g σ : �
   unfold storkNoise4Alg4Rollout
   simp [hi]
 
-/-- Step `i + 1 = M` (`appendix.tex:120-125`) of `storkNoise4Alg4Rollout`. -/
+/-- Step `i + 1 = M` (`v1` `alg:STORK_noise_main`) of `storkNoise4Alg4Rollout`. -/
 lemma storkNoise4Alg4Rollout_step_one {s : ℕ} (T : ButcherTableau s) (f g σ : ℝ → ℝ)
     (ε : E → ℝ → E) (grid : ℕ → ℝ) {M i : ℕ} (hi : i + 1 = M) (xM : E) :
     storkNoise4Alg4Rollout T f g σ ε grid M xM i =
@@ -154,7 +239,7 @@ lemma storkNoise4Alg4Rollout_step_one {s : ℕ} (T : ButcherTableau s) (f g σ :
     rw [ite_eq_right (by omega), ite_eq_left hi]
   rfl
 
-/-- Step `i + 2 = M` (`appendix.tex:126-134`, `i = M - 1`) of `storkNoise4Alg4Rollout`. -/
+/-- Step `i + 2 = M` (`v1` `alg:STORK_noise_main`, `i = M - 1`) of `storkNoise4Alg4Rollout`. -/
 lemma storkNoise4Alg4Rollout_step_two {s : ℕ} (T : ButcherTableau s) (f g σ : ℝ → ℝ)
     (ε : E → ℝ → E) (grid : ℕ → ℝ) {M i : ℕ} (hi : i + 2 = M) (xM : E) :
     storkNoise4Alg4Rollout T f g σ ε grid M xM i =
@@ -176,7 +261,7 @@ lemma storkNoise4Alg4Rollout_step_two {s : ℕ} (T : ButcherTableau s) (f g σ :
     rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left hi]
   rfl
 
-/-- Step `i + 3 = M` (`appendix.tex:126-134`, `i = M - 2`) of `storkNoise4Alg4Rollout`. -/
+/-- Step `i + 3 = M` (`v1` `alg:STORK_noise_main`, `i = M - 2`) of `storkNoise4Alg4Rollout`. -/
 lemma storkNoise4Alg4Rollout_step_three {s : ℕ} (T : ButcherTableau s) (f g σ : ℝ → ℝ)
     (ε : E → ℝ → E) (grid : ℕ → ℝ) {M i : ℕ} (hi : i + 3 = M) (xM : E) :
     storkNoise4Alg4Rollout T f g σ ε grid M xM i =
@@ -195,7 +280,7 @@ lemma storkNoise4Alg4Rollout_step_three {s : ℕ} (T : ButcherTableau s) (f g σ
     rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left hi]
   rfl
 
-/-- Main-phase step `i + 4 ≤ M` (`appendix.tex:135-140`) of `storkNoise4Alg4Rollout`. -/
+/-- Main-phase step `i + 4 ≤ M` (`v1` `alg:STORK_noise_main`) of `storkNoise4Alg4Rollout`. -/
 lemma storkNoise4Alg4Rollout_step {s : ℕ} (T : ButcherTableau s) (f g σ : ℝ → ℝ)
     (ε : E → ℝ → E) (grid : ℕ → ℝ) {M i : ℕ} (hi : i + 4 ≤ M) (xM : E) :
     storkNoise4Alg4Rollout T f g σ ε grid M xM i =
@@ -221,7 +306,7 @@ lemma storkNoise4Alg4Rollout_step {s : ℕ} (T : ButcherTableau s) (f g σ : ℝ
 
 /-- On a uniform first step `grid M - grid (M - 1) = h` (`h ≠ 0`), the divided-difference
 first/second derivatives at `(grid M, tHalf, grid (M - 1))` recover the literal formulas
-`(3 e₀ - 4 e₁ + e₂) / h` and `(e₀ - 2 e₁ + e₂) / (0.25 h^2)` (`appendix.tex:123-124`). -/
+`(3 e₀ - 4 e₁ + e₂) / h` and `(e₀ - 2 e₁ + e₂) / (0.25 h^2)` (`v1` `alg:STORK_noise_main`). -/
 theorem storkNoise4Alg4Rollout_uniform_startUp_one {tM h : ℝ} (hh : h ≠ 0) (e0 e1 e2 : E) :
     ddDeriv1 tM (tM - (1 / 2 : ℝ) * h) (tM - h) e0 e1 e2 =
       h⁻¹ • ((3 : ℝ) • e0 - (4 : ℝ) • e1 + e2) ∧
@@ -241,7 +326,7 @@ theorem storkNoise4Alg4Rollout_uniform_startUp_one {tM h : ℝ} (hh : h ≠ 0) (
 
 /-- On `grid M - grid (M - 1) = h` (`h ≠ 0`), the divided differences at
 `(grid (M - 1), tHalf, grid M)` recover `fd3Deriv1`/`fd3Deriv2` at `dt = h / 2`
-(`appendix.tex:128, 132-133`). -/
+(`v1` `alg:STORK_noise_main`). -/
 theorem storkNoise4Alg4Rollout_uniform_startUp_two {tM h : ℝ} (hh : h ≠ 0) (e0 e1 e2 : E) :
     ddDeriv1 (tM - h) (tM - (1 / 2 : ℝ) * h) tM e0 e1 e2 = fd3Deriv1 e0 e1 e2 (h / 2) ∧
     ddDeriv2 (tM - h) (tM - (1 / 2 : ℝ) * h) tM e0 e1 e2 = fd3Deriv2 e0 e1 e2 (h / 2) := by
@@ -254,7 +339,7 @@ theorem storkNoise4Alg4Rollout_uniform_startUp_two {tM h : ℝ} (hh : h ≠ 0) (
 
 /-- On uniform steps `grid M - grid (M - 1) = grid (M - 1) - grid (M - 2) = h` (`h ≠ 0`),
 the divided differences at `(grid (M - 2), grid (M - 1), grid M)` recover `fd3Deriv1`/`fd3Deriv2`
-at `dt = h` (`appendix.tex:130, 132-133`). -/
+at `dt = h` (`v1` `alg:STORK_noise_main`). -/
 theorem storkNoise4Alg4Rollout_uniform_startUp_three {tM h : ℝ} (hh : h ≠ 0) (e0 e1 e2 : E) :
     ddDeriv1 (tM - 2 * h) (tM - h) tM e0 e1 e2 = fd3Deriv1 e0 e1 e2 h ∧
     ddDeriv2 (tM - 2 * h) (tM - h) tM e0 e1 e2 = fd3Deriv2 e0 e1 e2 h := by
@@ -265,7 +350,7 @@ theorem storkNoise4Alg4Rollout_uniform_startUp_three {tM h : ℝ} (hh : h ≠ 0)
   exact ⟨h1, h2⟩
 
 /-- On uniform main-phase steps `s₀, s₀ + h, s₀ + 2h, s₀ + 3h` (`h ≠ 0`), the 4-point divided
-differences recover `fd4Deriv1`, `fd4Deriv2`, and `fd4Deriv3` (`appendix.tex:136-138`). -/
+differences recover `fd4Deriv1`, `fd4Deriv2`, and `fd4Deriv3` (`v1` `alg:STORK_noise_main`). -/
 theorem storkNoise4Alg4Rollout_uniform_main {s₀ h : ℝ} (hh : h ≠ 0) (e0 e1 e2 e3 : E) :
     ddDeriv1FourPt s₀ (s₀ + h) (s₀ + 2 * h) (s₀ + 3 * h) e0 e1 e2 e3 =
       fd4Deriv1 e0 e1 e2 e3 h ∧

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muhammad Maaz, Timothy C. Y. Chan, "Formal
-   Verification of Markov Processes with Learned Parameters", arXiv:2501.15767 (v1),
-   https://arxiv.org/abs/2501.15767v1. Original paper copyright (c) 2025 the author(s), licensed
+   Verification of Markov Processes with Learned Parameters", arXiv:2501.15767 (v2),
+   https://arxiv.org/abs/2501.15767v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original

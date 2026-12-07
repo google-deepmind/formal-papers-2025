@@ -16,7 +16,7 @@ public import Papers.arxiv_2503_05181.LC1Optimality
 /-!
 # Errata Counterexample for `Theorem 1` Eq. `(23)` with Nonlinear Constraints
 
-Compiling counterexample on `EuclideanSpace ℝ (Fin 2)` demonstrating that in `arXiv:2503.05181v1`,
+Compiling counterexample on `EuclideanSpace ℝ (Fin 2)` demonstrating that in `arXiv:2503.05181v2`,
 `Theorem 1` (`root.tex`, eq. `(23)`) and `Appendix A` (`root.tex`, eqs. `(43)`–`(48)`) require the
 constraint curvature term `∑ j, γ^*_j D^2(h_j(x^*); d, d)` to vanish (for example, when `h` is
 affine).

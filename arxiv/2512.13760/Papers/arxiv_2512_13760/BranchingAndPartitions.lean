@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chunlei Liu, "Counting the Collatz
-   numbers", arXiv:2512.13760 (v1), https://arxiv.org/abs/2512.13760. Public domain dedication
+   numbers", arXiv:2512.13760 (v2), https://arxiv.org/abs/2512.13760. Public domain dedication
    under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
    warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
    formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -20,7 +20,7 @@ import Mathlib.Tactic.IntervalCases
 # Congruence Branching, Ordered Partitions, and the Repaired Partition Bound
 
 This module formalizes Section 3 and the partition-bound results of Section 4 of Chunlei Liu,
-*Counting the Collatz numbers* (`arXiv:2512.13760v1`):
+*Counting the Collatz numbers* (`arXiv:2512.13760v2`):
 
 1. **Section 3 (Lemma 3.1) refutation and repair**: explicit counterexamples
    `lemma_3_1_nonunique_counterexample` and `lemma_3_1_not_unique` refuting the uniqueness claim
@@ -54,7 +54,7 @@ All results in this module are proved unconditionally under standard Lean axioms
 
 ## Source correspondence
 
-- `collaz.tex` (`arXiv:2512.13760v1`):
+- `collaz.tex` (`arXiv:2512.13760v2`):
   - Section 3 Lemma 3.1 and proof: `lemma_3_1_nonunique_counterexample`,
     `lemma_3_1_proof_mod_three_erratum`, `exists_primaryCongruenceSol_paperInterval`, `branchSol`.
   - Section 4 definition $\omega(y, l)$ (Definition 4.3) and Lemma 4.4 (Partition Bound):

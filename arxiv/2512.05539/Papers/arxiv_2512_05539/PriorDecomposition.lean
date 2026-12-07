@@ -28,8 +28,8 @@ Mahncke, Ott, Reining, and Wallis, *"Ideal Observer for Segmentation of Dead Lea
 ## Main declarations
 
 * `bayes_cond_eq`, `bayes_cond_toReal_eq`, `bayes_cond_toReal_of_pos`, `map_iff`, `map_toReal_iff`,
-  `map_rv_toReal_iff`, `map_log_iff`, `exists_map_of_finite`: Bayes' theorem (`\label{eq:Bayes}`)
-  and MAP equivalence (`\label{eq:MAP}`).
+  `map_rv_toReal_iff`, `map_log_iff`, `exists_map_of_finite`: Bayes' theorem (Eq. (4))
+  and MAP equivalence (Eq. (5)).
 * `IsOrderedFinpartition`, `IsOrderedFinpartition.toFinpartition`, `isOrderedFinpartition_tail`,
   `isOrderedFinpartition_of_finpartition`, `remainingPixels`: ordered partitions, part-0
   restriction, forgetful map to `Finpartition a`, and permutation correspondence (`n!` orderings).
@@ -37,12 +37,12 @@ Mahncke, Ott, Reining, and Wallis, *"Ideal Observer for Segmentation of Dead Lea
   `orderedLeafRealization`, `orderedLeafEvent`, `unorderedLeafRealization`, `unorderedLeafEvent`:
   Borel measurability on `TopologicalSpace.Closeds` and leaf realization events.
 * `indepFun_leaf_zero_shift`, `map_shift_leaf_eq`, `top_leaf_prob`, `top_leaf_prob_reduced`:
-  shift-invariance of `(L_i)_{i ∈ ℕ}`, three-case conditioning (`\label{eq:top leaf prob}`), and
-  recursive reduction (`\label{eq:top leaf prop reduced}`).
+  shift-invariance of `(L_i)_{i ∈ ℕ}`, three-case conditioning (Eq. (8)), and
+  recursive reduction (Eq. (10)).
 * `orderedPrior_eq_prod`, `unorderedPrior_eq_sum_perm_prod`, `inclusionProb`,
   `orderedPrior_eq_prod_inclusionProb`, `leafHitNonempty_eq_sum`,
   `inclusionProb_ratio_invariant_of_subset`, `orderedPrior_invariant_of_subset`,
-  `unorderedPrior_invariant_of_subset`: prior decomposition (`\label{thm:prior decomposition}`),
+  `unorderedPrior_invariant_of_subset`: prior decomposition (Theorem 1),
   inclusion probabilities `Q_{a,i}`, non-empty leaf sum/complement remark, and `B`-invariance.
 
 ## Formalization notes
@@ -61,13 +61,13 @@ open scoped ENNReal NNReal Papers.arxiv_2512_05539
 
 section BayesAndMAP
 
-/-- Event Bayes' theorem (`\label{eq:Bayes}`) in `ℝ≥0∞`. -/
+/-- Event Bayes' theorem (Eq. (4)) in `ℝ≥0∞`. -/
 theorem bayes_cond_eq {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsFiniteMeasure P]
     {A B : Set Ω} (hA : MeasurableSet A) (hB : MeasurableSet B) :
     P[A | B] = (P[B | A] * P A) / P B := by
   rw [cond_eq_inv_mul_cond_mul hB hA P, mul_assoc, ENNReal.div_eq_inv_mul, mul_comm]
 
-/-- Event Bayes' theorem (`\label{eq:Bayes}`) in real probability ratios when `P B ≠ 0`. -/
+/-- Event Bayes' theorem (Eq. (4)) in real probability ratios when `P B ≠ 0`. -/
 theorem bayes_cond_toReal_eq {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     [IsProbabilityMeasure P] {A B : Set Ω} (hA : MeasurableSet A) (hB : MeasurableSet B)
     (hPB : P B ≠ 0) :
@@ -86,7 +86,7 @@ theorem bayes_cond_toReal_of_pos {Ω : Type*} [MeasurableSpace Ω] (P : Measure 
   ⟨cond_isProbabilityMeasure hPA, cond_isProbabilityMeasure hPB,
     bayes_cond_toReal_eq P hA hB hPB⟩
 
-/-- MAP equivalence (`\label{eq:MAP}`) for an indexed event family in `ℝ≥0∞`. -/
+/-- MAP equivalence (Eq. (5)) for an indexed event family in `ℝ≥0∞`. -/
 theorem map_iff {Ω 𝓜 : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsFiniteMeasure P]
     {E : 𝓜 → Set Ω} (hE : ∀ m, MeasurableSet (E m)) {obs : Set Ω} (hobs : MeasurableSet obs)
     (hobs_pos : 0 < P obs) (mStar : 𝓜) :
@@ -98,7 +98,7 @@ theorem map_iff {Ω 𝓜 : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsFinit
   rw [bayes_cond_eq P (hE m) hobs, bayes_cond_eq P (hE mStar) hobs,
     ENNReal.div_eq_inv_mul, ENNReal.div_eq_inv_mul, ENNReal.mul_le_mul_iff_right hinv0 hinv_top]
 
-/-- Real-valued MAP equivalence (`\label{eq:MAP}`) for an indexed event family. -/
+/-- Real-valued MAP equivalence (Eq. (5)) for an indexed event family. -/
 theorem map_toReal_iff {Ω 𝓜 : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     [IsProbabilityMeasure P] {E : 𝓜 → Set Ω} (hE : ∀ m, MeasurableSet (E m)) {obs : Set Ω}
     (hobs : MeasurableSet obs) (hobs_pos : 0 < P obs) (mStar : 𝓜) :
@@ -112,7 +112,7 @@ theorem map_toReal_iff {Ω 𝓜 : Type*} [MeasurableSpace Ω] (P : Measure Ω)
   refine (map_iff P hE hobs hobs_pos mStar).trans (forall_congr' fun m ↦ ?_)
   rw [← ENNReal.toReal_mul, ← ENNReal.toReal_mul, ENNReal.toReal_le_toReal (h2 m) (h2 mStar)]
 
-/-- Random-variable MAP equivalence (`\label{eq:MAP}`) for `M : Ω → 𝓜` and `S : Ω → 𝓢`. -/
+/-- Random-variable MAP equivalence (Eq. (5)) for `M : Ω → 𝓜` and `S : Ω → 𝓢`. -/
 theorem map_rv_toReal_iff {Ω 𝓜 𝓢 : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝓜]
     [MeasurableSingletonClass 𝓜] [MeasurableSpace 𝓢] [MeasurableSingletonClass 𝓢]
     (P : Measure Ω) [IsProbabilityMeasure P] {M : Ω → 𝓜} {S : Ω → 𝓢}
@@ -124,7 +124,7 @@ theorem map_rv_toReal_iff {Ω 𝓜 𝓢 : Type*} [MeasurableSpace Ω] [Measurabl
   map_toReal_iff P (fun m ↦ hM (MeasurableSet.singleton m))
     (hS (MeasurableSet.singleton s)) hs_pos mStar
 
-/-- Log-space MAP equivalence (`\label{eq:MAP}` and Algorithm 2) for strictly positive joints. -/
+/-- Log-space MAP equivalence (Eq. (5) and Algorithm 3) for strictly positive joints. -/
 theorem map_log_iff {Ω 𝓜 : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     [IsProbabilityMeasure P] {E : 𝓜 → Set Ω} (hE : ∀ m, MeasurableSet (E m)) {obs : Set Ω}
     (hobs : MeasurableSet obs) (hobs_pos : 0 < P obs) (hpos : ∀ m, 0 < P (E m ∩ obs))
@@ -283,7 +283,7 @@ lemma card_perm_toFinpartition {α : Type*} [DecidableEq α] {n : ℕ} {a : Fins
     Fintype.card (Equiv.Perm (Fin n)) = h.toFinpartition.parts.card.factorial := by
   rw [h.toFinpartition_parts_card, Fintype.card_perm, Fintype.card_fin]
 
-/-- Remaining uncovered pixels `a_{\ i}` after removing parts `v 0, ..., v (i - 1)`. -/
+/-- Remaining uncovered pixels `a_{∖ i}` after removing parts `v 0, ..., v (i - 1)`. -/
 @[expose] def remainingPixels {α : Type*} [DecidableEq α] {n : ℕ} (a : Finset α)
     (v : Fin n → Finset α) (i : Fin n) : Finset α :=
   a \ (Finset.univ.filter (· < i)).biUnion v
@@ -916,7 +916,7 @@ lemma three_case_partition_leafHit {Ω E : Type*} [TopologicalSpace E] [Decidabl
       (real_inter_other_eq_empty hv)
     simpa [orderedLeafEvent, leafHitEq] using h
 
-/-- First-hit decomposition (`\label{eq:top leaf prob}`, `prior.tex:41-44`) in `ℝ≥0∞`. -/
+/-- First-hit decomposition (Eq. (8), `prior.tex:41-44`) in `ℝ≥0∞`. -/
 theorem top_leaf_prob {Ω : Type*} [MeasurableSpace Ω] (env : DeadLeavesEnvironment Ω)
     {a : Finset (EuclideanSpace ℝ (Fin 2))} {m : ℕ}
     {v : Fin (m + 1) → Finset (EuclideanSpace ℝ (Fin 2))} (hv : IsOrderedFinpartition a v) :
@@ -1061,7 +1061,7 @@ private lemma top_leaf_prob_reduced_of_pos {Ω : Type*} [MeasurableSpace Ω]
     ENNReal.div_eq_inv_mul]
   ac_rfl
 
-/-- Recursive reduction formula (`\label{eq:top leaf prop reduced}`, `prior.tex:61-66`) in
+/-- Recursive reduction formula (Eq. (10), `prior.tex:61-66`) in
 `ℝ≥0∞`. -/
 theorem top_leaf_prob_reduced {Ω : Type*} [MeasurableSpace Ω] (env : DeadLeavesEnvironment Ω)
     {A : Set (EuclideanSpace ℝ (Fin 2))} (hpart : IsDeadLeavesPartition env A)
@@ -1075,7 +1075,7 @@ theorem top_leaf_prob_reduced {Ω : Type*} [MeasurableSpace Ω] (env : DeadLeave
   top_leaf_prob_reduced_of_pos env hv (leafHitNonempty_pos_of_isDeadLeavesPartition env hpart haA
     (by rcases hv.1 0 with ⟨x, hx⟩; exact ⟨x, hv.subset 0 hx⟩))
 
-/-- Real-valued recursive reduction (`\label{eq:top leaf prop reduced}`, `prior.tex:61-66`). -/
+/-- Real-valued recursive reduction (Eq. (10), `prior.tex:61-66`). -/
 theorem top_leaf_prob_reduced_toReal {Ω : Type*} [MeasurableSpace Ω]
     (env : DeadLeavesEnvironment Ω) {A : Set (EuclideanSpace ℝ (Fin 2))}
     (hpart : IsDeadLeavesPartition env A) {a : Finset (EuclideanSpace ℝ (Fin 2))}
@@ -1129,7 +1129,7 @@ private lemma orderedPrior_eq_prod_of_pos {Ω : Type*} [MeasurableSpace Ω]
         ← measure_leafHitNonempty_eq env i.succ.1]
       rfl
 
-/-- Theorem 1 (`\label{thm:prior decomposition}`, ordered case, `prior.tex:15`). -/
+/-- Theorem 1 (ordered case, `prior.tex:15`). -/
 theorem orderedPrior_eq_prod {Ω : Type*} [MeasurableSpace Ω] (env : DeadLeavesEnvironment Ω)
     {A : Set (EuclideanSpace ℝ (Fin 2))} (hpart : IsDeadLeavesPartition env A)
     {a : Finset (EuclideanSpace ℝ (Fin 2))} (haA : (a : Set (EuclideanSpace ℝ (Fin 2))) ⊆ A)
@@ -1158,7 +1158,7 @@ theorem orderedPrior_eq_prod_toReal {Ω : Type*} [MeasurableSpace Ω]
   rw [orderedPrior_eq_prod env hpart haA hv, ENNReal.toReal_prod]
   exact Finset.prod_congr rfl fun i _ ↦ ENNReal.toReal_div _ _
 
-/-- Theorem 1 (`\label{thm:prior decomposition}`, unordered case, `prior.tex:20`). -/
+/-- Theorem 1 (unordered case, `prior.tex:20`). -/
 theorem unorderedPrior_eq_sum_perm_prod {Ω : Type*} [MeasurableSpace Ω]
     (env : DeadLeavesEnvironment Ω) {A : Set (EuclideanSpace ℝ (Fin 2))}
     (hpart : IsDeadLeavesPartition env A) {a : Finset (EuclideanSpace ℝ (Fin 2))}

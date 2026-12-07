@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Si Zhang, Paul Mingzheng Tang, Hoong Chuin
    Lau, "A Nurse Staffing and Scheduling Problem with Bounded Flexibility and Demand
-   Uncertainty", arXiv:2505.22124, https://arxiv.org/abs/2505.22124v1. Original paper copyright
+   Uncertainty", arXiv:2505.22124, https://arxiv.org/abs/2505.22124v2. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ Formalizes Section 4.1 (Structural property: Theorem 1 / Proposition 1
 with Recourse), Appendix I (`app-proof-block-sep`), Appendix J (`app-proof-remark-1`), and
 Section 5.6 (`Section-VSS`: `eq-VSS-EVP`, `eq-EEV`, `eq-VSS-final`, and two-stage TP comparison)
 of Si Zhang, Paul Mingzheng Tang, and Hoong Chuin Lau, *A Nurse Staffing and Scheduling Problem
-with Bounded Flexibility and Demand Uncertainty* (`arXiv:2505.22124v1`).
+with Bounded Flexibility and Demand Uncertainty* (`arXiv:2505.22124v2`).
 
 Also documents and proves the Case-1 index counterexample and repair for Equation
 `eq-proof-blockb`(b) (`07_appendix.tex:332`), and treats both the literal scenario-adaptive

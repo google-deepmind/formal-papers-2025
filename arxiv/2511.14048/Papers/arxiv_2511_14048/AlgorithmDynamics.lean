@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.Pi
 This module formalizes Algorithm 1 and the canonical infinite-horizon product probability space in
 Section 3.2 of Zifan Wang, Georgios Pantazis, Sergio Grammatico, Michael M. Zavlanos, and Karl H.
 Johansson, *Wasserstein Distributionally Robust Nash Equilibrium Seeking with Heterogeneous Data: A
-Lagrangian Approach* (`arXiv:2511.14048v1`), in Lean with standard axioms (followed by
+Lagrangian Approach* (`arXiv:2511.14048v2`), in Lean with standard axioms (followed by
 `Papers.arxiv_2511_14048.StochasticConvergence`):
 
 1. **Inexact inner-maximization oracle and suboptimality bridge**: measurable

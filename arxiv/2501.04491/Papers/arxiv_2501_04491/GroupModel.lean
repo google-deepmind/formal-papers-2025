@@ -60,12 +60,12 @@ non-overlapping group sparse least-squares optimization (`FITS³`):
 Anchored to `FITS3-group.tex` (`arXiv:2501.04491v1`, submitted
 2025-01-08):
 
-* Section `\label{sect2_nota}` (group partition `𝒢`, support sets `𝒮(x)`, `s(x_{g_i})`, and
-  `ℓ_{p, q}` quasi-norm power): `GroupPartition`, `groupLpNorm`, `lpqQuasiNormRpow`,
-  `groupSupport`, `coordSupport`.
-* `\label{lemma_inequa}`, `\label{eq_ineq1}`: `lpNorm_le_of_le`.
-* `\label{lemma_ineq2}`, `\label{eq_ineq3}`: `normSuccConst`, `lpNorm_le_normSuccConst_mul`,
-  `lpNorm_le_const_mul_succ`, `lpNorm_one_le_sqrt_mul_lpNorm_two`.
+* Section 2 (`FITS3-group.tex`, lines 269–299; group partition `𝒢`, support sets `𝒮(x)`,
+  `s(x_{g_i})`, and `ℓ_{p, q}` quasi-norm power): `GroupPartition`, `groupLpNorm`,
+  `lpqQuasiNormRpow`, `groupSupport`, `coordSupport`.
+* Lemma 1 (`FITS3-group.tex`, lines 416–421; Eq. (5)): `lpNorm_le_of_le`.
+* Lemma 2 (`FITS3-group.tex`, lines 423–429; Eq. (6)): `normSuccConst`,
+  `lpNorm_le_normSuccConst_mul`, `lpNorm_le_const_mul_succ`, `lpNorm_one_le_sqrt_mul_lpNorm_two`.
 
 ## Formalization Notes
 
@@ -307,20 +307,23 @@ theorem restrictGroup_apply (G : GroupPartition n r) (i : Fin r) (x : EuclideanS
 
 @[simp]
 theorem restrictGroup_zero (G : GroupPartition n r) (i : Fin r) : G.restrictGroup i 0 = 0 := by
-  ext j; simp
+  ext j; simp only [G.restrictGroup_apply, PiLp.zero_apply]
 
 @[simp]
 theorem restrictGroup_add (G : GroupPartition n r) (i : Fin r) (x y : EuclideanSpace ℝ (Fin n)) :
-    G.restrictGroup i (x + y) = G.restrictGroup i x + G.restrictGroup i y := by ext j; simp
+    G.restrictGroup i (x + y) = G.restrictGroup i x + G.restrictGroup i y := by
+  ext j; simp only [G.restrictGroup_apply, PiLp.add_apply]
 
 @[simp]
 theorem restrictGroup_sub (G : GroupPartition n r) (i : Fin r) (x y : EuclideanSpace ℝ (Fin n)) :
-    G.restrictGroup i (x - y) = G.restrictGroup i x - G.restrictGroup i y := by ext j; simp
+    G.restrictGroup i (x - y) = G.restrictGroup i x - G.restrictGroup i y := by
+  ext j; simp only [G.restrictGroup_apply, PiLp.sub_apply]
 
 @[simp]
 theorem restrictGroup_smul (G : GroupPartition n r) (i : Fin r) (c : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) :
-    G.restrictGroup i (c • x) = c • G.restrictGroup i x := by ext j; simp
+    G.restrictGroup i (c • x) = c • G.restrictGroup i x := by
+  ext j; simp only [G.restrictGroup_apply, PiLp.smul_apply]
 
 /-- Squared Euclidean norm decomposition across groups: `‖x‖ ^ 2 = ∑ i, ‖x_{g_i}‖ ^ 2`. -/
 theorem norm_sq_eq_sum_group (G : GroupPartition n r) (x : EuclideanSpace ℝ (Fin n)) :
@@ -390,22 +393,23 @@ theorem zeroOutside_apply (G : GroupPartition n r) (S : Finset (Fin r))
 
 @[simp]
 theorem zeroOutside_zero (G : GroupPartition n r) (S : Finset (Fin r)) :
-    G.zeroOutside S 0 = 0 := by ext j; simp
+    G.zeroOutside S 0 = 0 := by
+  ext j; simp only [G.zeroOutside_apply, PiLp.zero_apply, ite_self]
 
 theorem zeroOutside_add (G : GroupPartition n r) (S : Finset (Fin r))
     (x y : EuclideanSpace ℝ (Fin n)) :
     G.zeroOutside S (x + y) = G.zeroOutside S x + G.zeroOutside S y := by
-  ext j; simp only [zeroOutside_apply, PiLp.add_apply]; split_ifs <;> simp
+  ext j; simp only [G.zeroOutside_apply, PiLp.add_apply]; split_ifs <;> simp
 
 theorem zeroOutside_sub (G : GroupPartition n r) (S : Finset (Fin r))
     (x y : EuclideanSpace ℝ (Fin n)) :
     G.zeroOutside S (x - y) = G.zeroOutside S x - G.zeroOutside S y := by
-  ext j; simp only [zeroOutside_apply, PiLp.sub_apply]; split_ifs <;> simp
+  ext j; simp only [G.zeroOutside_apply, PiLp.sub_apply]; split_ifs <;> simp
 
 theorem zeroOutside_smul (G : GroupPartition n r) (S : Finset (Fin r)) (c : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) :
     G.zeroOutside S (c • x) = c • G.zeroOutside S x := by
-  ext j; simp only [zeroOutside_apply, PiLp.smul_apply, smul_eq_mul]; split_ifs <;> ring
+  ext j; simp only [G.zeroOutside_apply, PiLp.smul_apply, smul_eq_mul]; split_ifs <;> ring
 
 /-- Restriction of `G.zeroOutside S x` to a retained group `i ∈ S`. -/
 theorem restrictGroup_zeroOutside_of_mem (G : GroupPartition n r) {S : Finset (Fin r)}
@@ -429,7 +433,7 @@ theorem norm_zeroOutside_le (G : GroupPartition n r) (S : Finset (Fin r))
   rw [← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _), EuclideanSpace.real_norm_sq_eq,
     EuclideanSpace.real_norm_sq_eq]
   refine Finset.sum_le_sum fun j _ ↦ ?_
-  simp only [zeroOutside_apply]; split_ifs
+  simp only [G.zeroOutside_apply]; split_ifs
   · exact le_rfl
   · simp [sq_nonneg]
 
@@ -704,11 +708,13 @@ theorem norm_le_l1 {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) :
 /-- Continuity of `x ↦ groupLpNorm G p x i` on `EuclideanSpace ℝ (Fin n)` for `p > 0`. -/
 theorem continuous_groupLpNorm {n r : ℕ} (G : GroupPartition n r) {p : ℝ} (hp : 0 < p) (i : Fin r) :
     Continuous (fun x : EuclideanSpace ℝ (Fin n) ↦ groupLpNorm G p x i) :=
-  (continuous_lpNorm hp).comp (continuous_pi fun j ↦ PiLp.continuous_apply 2 (fun _ ↦ ℝ) j.1)
+  (continuous_lpNorm hp).comp
+    (continuous_pi fun j : G.group i ↦ PiLp.continuous_apply 2 (fun _ ↦ ℝ) j.1)
 
 /-- Nonnegativity of `groupLpNorm G p x i`. -/
 theorem groupLpNorm_nonneg {n r : ℕ} (G : GroupPartition n r) (p : ℝ)
-    (x : EuclideanSpace ℝ (Fin n)) (i : Fin r) : 0 ≤ groupLpNorm G p x i := lpNorm_nonneg p _
+    (x : EuclideanSpace ℝ (Fin n)) (i : Fin r) : 0 ≤ groupLpNorm G p x i := by
+  rw [groupLpNorm_def G]; exact lpNorm_nonneg p _
 
 /-- Power identity `groupLpNorm G p x i ^ p = ∑ j ∈ G.group i, |x j| ^ p` for `p > 0`. -/
 theorem groupLpNorm_rpow {n r : ℕ} (G : GroupPartition n r) {p : ℝ} (hp : 0 < p)
@@ -719,7 +725,8 @@ theorem groupLpNorm_rpow {n r : ℕ} (G : GroupPartition n r) {p : ℝ} (hp : 0 
 /-- `groupLpNorm G p 0 i = 0` for `p > 0`. -/
 @[simp]
 theorem groupLpNorm_zero {n r : ℕ} (G : GroupPartition n r) {p : ℝ} (hp : 0 < p) (i : Fin r) :
-    groupLpNorm G p 0 i = 0 := lpNorm_zero hp
+    groupLpNorm G p 0 i = 0 := by
+  rw [groupLpNorm_def G]; exact lpNorm_zero hp
 
 /-- For `p > 0`, `groupLpNorm G p x i = 0` if and only if `G.restrictGroup i x = 0`. -/
 theorem groupLpNorm_eq_zero_iff {n r : ℕ} (G : GroupPartition n r) {p : ℝ} (hp : 0 < p)
@@ -801,7 +808,10 @@ theorem mem_groupSupport_iff_groupLpNorm_ne_zero {n r : ℕ} (G : GroupPartition
 @[simp, grind =]
 theorem mem_coordSupport_iff {n r : ℕ} (G : GroupPartition n r)
     {x : EuclideanSpace ℝ (Fin n)} {i : Fin r} {j : Fin n} :
-    j ∈ coordSupport G x i ↔ j ∈ G.group i ∧ x j ≠ 0 := by classical simp [coordSupport]
+    j ∈ coordSupport G x i ↔ j ∈ G.group i ∧ x j ≠ 0 := by
+  classical
+  change j ∈ (G.group i).filter (fun k ↦ x k ≠ 0) ↔ j ∈ G.group i ∧ x j ≠ 0
+  simp
 
 /-- Every coordinate in `coordSupport G x i` belongs to `G.group i`. -/
 theorem coordSupport_subset_group {n r : ℕ} (G : GroupPartition n r)

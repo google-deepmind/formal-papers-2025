@@ -1,5 +1,7 @@
 # Co-simulation errors due to step size changes (`arXiv:2512.13845v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical models, ODE step-integration recurrences, Taylor series
 expansions, Abel summation-by-parts identities, and asymptotic error bounds from Lars T.
 Kyllingstad, *"Co-simulation errors due to step size changes"* (`arXiv:2512.13845v1`).

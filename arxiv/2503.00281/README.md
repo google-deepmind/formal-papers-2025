@@ -1,5 +1,7 @@
 # An FPT Constant-Factor Approximation Algorithm for Correlation Clustering (`arXiv:2503.00281`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Jianqi Zhou, Zhongyi Zhang, and Jiong Guo, *An FPT Constant-Factor Approximation Algorithm for Correlation Clustering* (`arXiv:2503.00281`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with explicit fixed-parameter tractable running-time bounds in `Cslib.Algorithms.Lean.TimeM`.
 
 ## Source & Attribution

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alejandro N Diaz, Shane A McQuarrie, John T
    Tencer, Patrick J Blonigan, "Interpretable and flexible non-intrusive reduced-order models
-   using reproducing kernel Hilbert spaces", arXiv:2506.10224 (v1),
+   using reproducing kernel Hilbert spaces", arXiv:2506.10224 (v2),
    https://arxiv.org/abs/2506.10224, DOI: https://doi.org/10.1016/j.cma.2026.118734. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 # A Posteriori Error Estimates and Stability Bounds for Kernel and Intrusive ROMs
 
 This module formalizes Section 5.2 and Appendices B and C of Diaz, McQuarrie, Tencer, and Blonigan
-(`arXiv:2506.10224v1`) under standard Lean axioms, building on `Defs`, `KernelInterpolation`,
+(`arXiv:2506.10224v2`) under standard Lean axioms, building on `Defs`, `KernelInterpolation`,
 `ModelReduction`, and `ErrorPrelims`:
 
 1. **A Posteriori Error Bounds (Section 5.2)**: reconstruction error $e(t) = q(t) - g(\hat{q}(t))$
@@ -79,7 +79,7 @@ This module formalizes Section 5.2 and Appendices B and C of Diaz, McQuarrie, Te
 ## Formalization Notes
 
 - In Proposition C.1 (`\label{prop:non-intrusive_vs_intrusive_error}`, Equation (C.2), line 1913
-  of `arXiv:2506.10224v1`), the displayed upper bound prints
+  of `arXiv:2506.10224v2`), the displayed upper bound prints
   $\Lambda_{\hat{M}}[\hat{f}](\hat{q}(\tau))$ in the exponential factor (along with two LaTeX
   typos on the same line: $\tilde{Q}$ for $\hat{Q}$ and `\int_s\trp` for $\int_s^t$), whereas the
   proof on lines 1929–1946 bounds

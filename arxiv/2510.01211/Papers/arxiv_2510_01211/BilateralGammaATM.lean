@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaetano Agazzotti, Jean-Philippe Aguilar,
    "Fast and explicit European option pricing under tempered stable processes", arXiv:2510.01211
-   (v1), https://arxiv.org/abs/2510.01211. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2510.01211. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Normed.Group.Tannery
 
 Formalization of Appendix C (`sections/10_appendix.tex`, lines 343–399) and compiled source
 counterexample / joint-domain witnesses for Section 5.3 (`sections/6_particular_cases.tex`) of
-Agazzotti and Aguilar (`arXiv:2510.01211v1`) under standard Lean axioms:
+Agazzotti and Aguilar (`arXiv:2510.01211v2`) under standard Lean axioms:
 
 - **Appendix C**: Gamma reciprocal-ratio identity
   `Gamma_neg_div_Gamma_one_sub_eq_neg_inv`, Küchler–Tappe ATM connection identity
@@ -342,7 +342,7 @@ private lemma bg_half_nr :
 
 /-- Counterexample refuting the omitted $T$ in $x_2^{-n - 2\underline{\alpha}}$ of
 `\eqref{eq:bg-series-coefficients}` (line 185 of `sections/6_particular_cases.tex`,
-`arXiv:2510.01211v1`) at $\alpha_+ = \alpha_- = 1/2$, $\lambda_+ = 2$, $\lambda_- = 1$, $T = 1/2$,
+`arXiv:2510.01211v2`) at $\alpha_+ = \alpha_- = 1/2$, $\lambda_+ = 2$, $\lambda_- = 1$, $T = 1/2$,
 $S_0 = 1/10$, $K = 1$, $r = q = 0$. -/
 theorem bgCNPrice_ne_source_omitted_T_coeff :
     let k := logForwardMoneyness (1 / 10) 1 0 0 (bgCompensator (1 / 2) 2 (1 / 2) 1) (1 / 2)
@@ -439,7 +439,7 @@ theorem bgCNPrice_ne_source_omitted_T_coeff :
   exact mul_ne_zero hfac_ne hS1_pos.ne' (by linarith)
 
 /-- Counterexample refuting the omitted $T$ in $e^{-\zeta_{\mathrm{BG}}}$ of Remark 8,
-`\eqref{eq:atm-bg}` (line 369 of `sections/6_particular_cases.tex`, `arXiv:2510.01211v1`) at ATM
+`\eqref{eq:atm-bg}` (line 369 of `sections/6_particular_cases.tex`, `arXiv:2510.01211v2`) at ATM
 moneyness $k = 0$ with $\alpha_+ = \alpha_- = 1/2$, $\lambda_+ = 3$, $\lambda_- = 1$,
 $T = 1/2$, $K = 1$, $r = q = 0$, $S_0 = e^{-\zeta_{\mathrm{BG}} T}$. -/
 theorem bgEURPrice_atm_ne_source_omitted_T_zeta :
@@ -547,7 +547,7 @@ theorem bgCNPrice_resonant_two_alpha_under_T_eq_one :
   simp_rw [h0, mul_zero, tsum_zero, mul_zero, sub_zero] at heq; linarith
 
 /-- Counterexample refuting the printed identity $\Gamma(-\alpha_+) / \Gamma(1 - \alpha_+) =
--\alpha_+$ on line 385 of `sections/10_appendix.tex` (`arXiv:2510.01211v1`) at $\alpha_+ = 1/2$
+-\alpha_+$ on line 385 of `sections/10_appendix.tex` (`arXiv:2510.01211v2`) at $\alpha_+ = 1/2$
 ($-2 \ne -1/2$). -/
 theorem Gamma_neg_div_Gamma_one_sub_ne_neg :
     Real.Gamma (-(1 / 2 : ℝ)) / Real.Gamma (1 - (1 / 2 : ℝ)) ≠ -(1 / 2 : ℝ) := by

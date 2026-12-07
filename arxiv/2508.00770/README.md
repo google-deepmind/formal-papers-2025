@@ -1,5 +1,7 @@
 # Formalization of *On admissibility in post-hoc hypothesis testing* (`arXiv:2508.00770`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 This file records factual discrepancies found in the compiled LaTeX source of Ben Chugg, Tyron Lardy, Aaditya Ramdas, and Peter Grünwald, *On admissibility in post-hoc hypothesis testing* (`arXiv:2508.00770`, January 2026), together with compiling Lean 4 counterexamples (proved under standard Lean axioms in `Papers/arxiv_2508_00770/Counterexamples.lean`) and the corresponding sharp amended theorems.
@@ -47,8 +49,8 @@ This file records factual discrepancies found in the compiled LaTeX source of Be
 ### 6. Proposition 5.6 (`body.tex:753-776`): binary Rao–Blackwellization
 
 - **Source statement**: Given a sufficient statistic $T$ for $P$ vs $Q$ and any e-variable $E$ for $P$, $S_T = \mathbb{E}_P[E \mid \sigma(T)]$ yields a test family $\delta_{S_T}$ weakly preferable to $\delta_E$ relative to $\sigma(T)$-measurable adversaries, and "The same statement holds for the binary test families $\varphi_{S_T}$ and $\varphi_E$." The proof (`body.tex:775`) asserts that $e \mapsto L_B(1,0)\mathbf{1}\{e \ge L_B(0,1)\}$ is concave in $e$.
-- **Note**: The step function $e \mapsto \mathbf{1}\{e \ge c\}$ is not concave on $[0, \infty)$ for $c > 0$. Conditioning $E$ on $\sigma(T)$ can collapse an e-variable taking values in $\{0, 2\}$ to the constant $S_T \equiv 1$, dropping binary rejection power at $L(0,1) = 2$ from $1/2$ to $0$.
-- **Counterexample**: `Papers.arxiv_2508_00770.counterexample_rao_blackwell_binary` (continuous product model on $[0, 1]^2$ with $P = \mathrm{Unif}([0,1]^2)$, $\mathrm{d}Q/\mathrm{d}P(x, y) = 2x$, sufficient statistic $T(x, y) = x$, $L(0,1) = 2$, and $E(x, y) = 2\mathbf{1}\{y \ge 1/2\}$).
+- **Note**: The step function $e \mapsto \mathbf{1}\{e \ge c\}$ is not concave on $[0, \infty)$ for $c > 0$. Conditioning $E$ on $\sigma(T)$ can collapse an e-variable taking values in $\{0, 2\}$ to the constant $S_T \equiv 1$, dropping binary rejection power at $L(0,1) = 2$ from $1/2$ to $0$. No downstream lemma, proposition, theorem, or corollary in the paper relies on the binary claim of Proposition 5.6.
+- **Counterexample**: `Papers.arxiv_2508_00770.counterexample_rao_blackwell_binary` (proved under standard Lean axioms on a continuous product model on $[0, 1]^2$ with $P = \mathrm{Unif}([0,1]^2)$, $\mathrm{d}Q/\mathrm{d}P(x, y) = 2x$, sufficient statistic $T(x, y) = x$, $L(0,1) = 2$, and $E(x, y) = 2\mathbf{1}\{y \ge 1/2\}$, satisfying all standing hypotheses, including atomlessness of $P$ and $Q$, atomless likelihood ratio, sufficiency of $T$, and compatibility of $E$).
 - **Valid randomized result**: The randomized claim of Proposition 5.6 is true and proved in `Papers.arxiv_2508_00770.isWeaklyPreferable_raoBlackwell_randomized` (`UniversalAdmissibility.lean`).
 
 ### 7. Lemma 5.7 (`body.tex:827-830`): discrete likelihood-ratio tie-sets
@@ -70,7 +72,7 @@ This file records factual discrepancies found in the compiled LaTeX source of Be
 - **Title**: *On admissibility in post-hoc hypothesis testing*
 - **Author(s)**: Ben Chugg, Tyron Lardy, Aaditya Ramdas, Peter Grünwald
 - **Copyright**: Copyright © 2026 Ben Chugg, Tyron Lardy, Aaditya Ramdas, Peter Grünwald (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.00770 (`arXiv:2508.00770`, January 2026); arXiv math.ST (2026), accepted to the *International Journal of Approximate Reasoning*.
+- **Source**: https://arxiv.org/abs/2508.00770 (`arXiv:2508.00770v3`, January 2026); arXiv math.ST (2026), accepted to the *International Journal of Approximate Reasoning*.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -78,12 +80,6 @@ This file records factual discrepancies found in the compiled LaTeX source of Be
 ## Overview
 
 This formalization covers all valid mathematical definitions, observations, lemmas, propositions, theorems, and corollaries in `{main,abstract,body,appendix}.tex` (`arXiv:2508.00770`)—while formally disproving the false binary claim of Proposition 5.6 and sharply repairing seven boundary or regularity discrepancies—proved entirely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero external axioms and zero `sorry`s. All declarations reside inside `namespace Papers.arxiv_2508_00770` and are built on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`ProbabilityTheory.IsRandomizedTest`, `ProbabilityTheory.IsEVariable`, `MeasureTheory.IsAtomless`, `MeasureTheory.Measure.rnDeriv`, `MeasureTheory.Measure.quantile`, `ProbabilityTheory.cdf`, `MeasureTheory.AnalyticSet.exists_measurable_ae_uniformization`, and `MeasureTheory.condExp`).
-
-## Refuted Key Results
-
-- **Proposition 5.6, binary claim (`body.tex:753-776`, `arXiv:2508.00770`)**: Refuted by `Papers.arxiv_2508_00770.counterexample_rao_blackwell_binary` (proved under standard Lean axioms on a continuous product model on $[0, 1]^2$ satisfying all standing hypotheses, including atomlessness of $P$ and $Q$, atomless likelihood ratio, sufficiency of $T$, and compatibility of $E$). See `## Formalization Notes` (Entry 6) for full mathematical details. The randomized claim of Proposition 5.6 is valid and proved in `Papers.arxiv_2508_00770.isWeaklyPreferable_raoBlackwell_randomized`.
-
-Downstream results not formalized (depend on refuted Proposition 5.6 binary claim): None (no downstream lemma, proposition, theorem, or corollary in the paper relies on the binary claim of Proposition 5.6).
 
 ## Module Map
 

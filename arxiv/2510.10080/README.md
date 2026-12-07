@@ -1,5 +1,7 @@
 # Metric Topologies on Multiset Spaces as Topological Monoids and Their Group Completion
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record three mathematical discrepancies identified in the compiled LaTeX source (`main.tex`) of Donghan Kim, *Metric Topologies on Multiset Spaces as Topological Monoids and Their Group Completion* (`arXiv:2510.10080v1`), together with explicit counterexamples and adjusted formulations formalized in Lean 4 under standard Lean axioms.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christoph Brune, Marcello Carioni, Tristan
    van Leeuwen, Lasse Veenstra, "An invertible generative model for forward and inverse
-   problems", arXiv:2509.03910 (v1), https://arxiv.org/abs/2509.03910. Original paper copyright
+   problems", arXiv:2509.03910 (v2), https://arxiv.org/abs/2509.03910. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,13 +15,14 @@ public import Papers.arxiv_2509_03910.ReversibleSimulator
 public import TauCeti.Probability.Distributions.Gaussian.Cdf
 public import TauCeti.Probability.Quantile
 
+import Mathlib.Basic.Real.Sign
 import TauCeti.Probability.Distributions.Gaussian.Basic
 
 /-!
 # Nonlinear Two-Dimensional Reversible Simulator Example
 
-This module formalizes Section 4.2 (`\label{nonlinearexample}`, lines 820–857) of Brune,
-Carioni, van Leeuwen, and Veenstra (`arXiv:2509.03910v1`) under standard Lean axioms. For fixed
+This module formalizes Section 4.2 (lines 820–857) of Brune,
+Carioni, van Leeuwen, and Veenstra (`arXiv:2509.03910v2`) under standard Lean axioms. For fixed
 parameters $a, b > 0$ and standard bivariate normal reference $\mu_{X,Y} = \mathcal{N}(0, I_2)$,
 the lower-triangular Knothe–Rosenblatt map $\widecheck{F}(x, y) = (a x, \mathrm{sign}(x) + b y)$
 pushes $\mu_{X,Y}$ forward to a bimodal joint target $\mu_{U,F} = \widecheck{F}_\# \mu_{X,Y}$.
@@ -60,21 +61,26 @@ $S = U \circ L$, instantiated at the benchmark parameters $a = 1$, $b = 1/3$.
 
 ## Source correspondence
 
-* Section 4.2 (`\label{nonlinearexample}`, lines 822–826): `nonlinearLowerKR`,
+* Section 4.2 (lines 822–826): `nonlinearLowerKR`,
   `nonlinearTargetMeasure`.
 * Section 4.2 (lines 826–835): `logisticWeight`, `nonlinearMarginalCDF`,
   `cdf_nonlinearTargetMeasure_snd`, `nonlinearUpperKR`, `map_nonlinearUpperKR`.
 * Section 4.2 (lines 837–847): `nonlinearPostCDF`, `nonlinearRS`, `nonlinearRS_eq_trans`,
   `isReversibleSimulator_nonlinearRS`.
-* Section 4.2 (line 849, Figure 1): `exists_nonlinearRS_benchmark_witness`.
+* Section 4.2 (line 849, Figure 3): `exists_nonlinearRS_benchmark_witness`.
 
 ## Formalization Notes
 
-* On line 823 of `reversible_simulator.tex` (`arXiv:2509.03910v1`), after introducing "the lower
+* On line 823 of `reversible_simulator.tex` (`arXiv:2509.03910v2`), after introducing "the lower
   triangular map $\widecheck{F}: \mathbb{R}^2 \rightarrow \mathbb{R}^2$", the displayed formula
   prints $\widehat{F}(x, y) = (ax, \mathrm{sign}(x) + by)$ with a widehat instead of a widecheck
   (whereas $\widehat{F}$ denotes the upper-triangular map on line 826). `nonlinearLowerKR`
   formalizes $\widecheck{F}$.
+* `nonlinSign` sets `nonlinSign 0 = 1` (binary sign $\{-1, 1\}$), whereas Mathlib's `Real.sign`
+  satisfies `Real.sign 0 = 0`. Since $\mathcal{N}(0, 1)(\{0\}) = 0$, the two agree almost
+  everywhere; `nonlinearTargetMeasure_eq_map_realSign` and
+  `isReversibleSimulator_nonlinearRS_realSign` verify that `Real.sign` induces the exact same
+  target measure $\mu_{U,F}$ and Reversible Simulator property.
 -/
 
 public section
@@ -109,29 +115,34 @@ noncomputable def stdNormalQuantile (p : ℝ) : ℝ := stdNormal.quantile p
 /-- Definitional equation for `stdNormalQuantile`. -/
 theorem stdNormalQuantile_def : stdNormalQuantile = stdNormal.quantile := by rfl
 
+section
+open TauCeti.Probability
+
 theorem strictMono_stdNormalCDF : StrictMono stdNormalCDF :=
-  TauCeti.Probability.strictMono_cdf_gaussianReal 0 one_ne_zero
+  strictMono_cdf_gaussianReal 0 one_ne_zero
 
 theorem continuous_stdNormalCDF : Continuous stdNormalCDF :=
   continuous_iff_continuousAt.mpr fun x ↦
-    (TauCeti.Probability.hasDerivAt_cdf_gaussianReal 0 one_ne_zero x).continuousAt
+    (hasDerivAt_cdf_gaussianReal 0 one_ne_zero x).continuousAt
 
 theorem measurable_stdNormalCDF : Measurable stdNormalCDF := continuous_stdNormalCDF.measurable
 
 theorem measurable_stdNormalQuantile : Measurable stdNormalQuantile := stdNormal.measurable_quantile
 
 theorem stdNormalCDF_pos (x : ℝ) : 0 < stdNormalCDF x :=
-  TauCeti.Probability.cdf_gaussianReal_pos 0 one_ne_zero x
+  cdf_gaussianReal_pos 0 one_ne_zero x
 
 theorem stdNormalCDF_lt_one (x : ℝ) : stdNormalCDF x < 1 :=
-  TauCeti.Probability.cdf_gaussianReal_lt_one 0 one_ne_zero x
+  cdf_gaussianReal_lt_one 0 one_ne_zero x
 
 @[simp]
 theorem stdNormalCDF_zero : stdNormalCDF 0 = 1 / 2 :=
-  TauCeti.Probability.cdf_gaussianReal_self 0 one_ne_zero
+  cdf_gaussianReal_self 0 one_ne_zero
 
 theorem stdNormalCDF_neg (x : ℝ) : stdNormalCDF (-x) = 1 - stdNormalCDF x :=
-  TauCeti.Probability.cdf_gaussianReal_zero_one_neg x
+  cdf_gaussianReal_zero_one_neg x
+
+end
 
 theorem stdNormalQuantile_stdNormalCDF (x : ℝ) : stdNormalQuantile (stdNormalCDF x) = x :=
   stdNormal.quantile_cdf (strictMono_stdNormalCDF.strictMonoOn _)
@@ -1195,7 +1206,7 @@ theorem isReversibleSimulator_nonlinearRS (a b : ℝ) (ha : 0 < a) (hb : 0 < b) 
     rfl (map_nonlinearUpperKR a b ha hb)
 
 /-- Concrete non-vacuity witness at the benchmark parameters $a = 1$, $b = 1/3$
-(Section 4.2, line 849, Figure 1). -/
+(Section 4.2, line 849, Figure 3). -/
 theorem exists_nonlinearRS_benchmark_witness :
     let ha : (0 : ℝ) < 1 := zero_lt_one
     let hb : (0 : ℝ) < 1 / 3 := by norm_num
@@ -1207,6 +1218,81 @@ theorem exists_nonlinearRS_benchmark_witness :
   exact ⟨nonlinearRS 1 (1 / 3) ha hb,
     isReversibleSimulator_nonlinearRS 1 (1 / 3) ha hb,
     nonlinearRS_eq_trans 1 (1 / 3) ha hb⟩
+
+private theorem realSign_mul_pos {a : ℝ} (ha : 0 < a) (x : ℝ) :
+    Real.sign (a * x) = Real.sign x := by
+  rcases lt_trichotomy x 0 with hx | rfl | hx
+  · rw [Real.sign_of_neg hx, Real.sign_of_neg (mul_neg_of_pos_of_neg ha hx)]
+  · simp
+  · rw [Real.sign_of_pos hx, Real.sign_of_pos (mul_pos ha hx)]
+
+private theorem realSign_div_pos {a : ℝ} (ha : 0 < a) (u : ℝ) :
+    Real.sign (u / a) = Real.sign u := by
+  rw [div_eq_inv_mul]; exact realSign_mul_pos (inv_pos.mpr ha) u
+
+private theorem measurable_realSign : Measurable Real.sign := by
+  change Measurable (fun x : ℝ ↦ if x < 0 then (-1 : ℝ) else if 0 < x then 1 else 0)
+  exact Measurable.ite measurableSet_Iio measurable_const
+    (Measurable.ite measurableSet_Ioi measurable_const measurable_const)
+
+/-- Lower-triangular Knothe–Rosenblatt equivalence using Mathlib's `Real.sign` (`Real.sign 0 = 0`)
+instead of `nonlinSign`. -/
+noncomputable def nonlinearLowerKRRealSign (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
+    LowerTriangularEquiv ℝ ℝ ℝ ℝ :=
+  LowerTriangularEquiv.mkOfComponents
+    (fun x ↦ a * x) (fun x y ↦ Real.sign x + b * y)
+    (fun u ↦ u / a) (fun u f ↦ (f - Real.sign u) / b)
+    (measurable_const.mul measurable_id)
+    ((measurable_realSign.comp measurable_fst).add (measurable_const.mul measurable_snd))
+    (measurable_id.div_const a)
+    ((measurable_snd.sub (measurable_realSign.comp measurable_fst)).div_const b)
+    (fun x ↦ mul_div_cancel_left₀ x ha.ne') (fun u ↦ mul_div_cancel₀ u ha.ne')
+    (fun u y ↦ by rw [realSign_div_pos ha u]; field_simp [hb.ne']; ring)
+    (fun x f ↦ by rw [realSign_mul_pos ha x]; field_simp [hb.ne']; ring)
+
+private theorem nonlinearLowerKRRealSign_fst (a b : ℝ) (ha : 0 < a) (hb : 0 < b) (x : ℝ) :
+    (nonlinearLowerKRRealSign a b ha hb).fst x = a * x :=
+  congrFun (LowerTriangularEquiv.mkOfComponents_fst _ _ _ _ _ _ _ _ _ _ _ _) x
+
+private theorem nonlinearLowerKRRealSign_snd (a b : ℝ) (ha : 0 < a) (hb : 0 < b) (x y : ℝ) :
+    (nonlinearLowerKRRealSign a b ha hb).snd x y = Real.sign x + b * y :=
+  congrFun (congrFun (LowerTriangularEquiv.mkOfComponents_snd _ _ _ _ _ _ _ _ _ _ _ _) x) y
+
+/-- Pushing $\mathcal{N}(0, 1) \otimes \mathcal{N}(0, 1)$ forward through `nonlinearLowerKRRealSign`
+yields the exact same joint target measure `nonlinearTargetMeasure a b ha hb` (since
+$\mathcal{N}(0, 1)(\{0\}) = 0$). -/
+theorem nonlinearTargetMeasure_eq_map_realSign (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
+    (stdNormal.prod stdNormal).map (nonlinearLowerKRRealSign a b ha hb).toEquiv =
+      nonlinearTargetMeasure a b ha hb := by
+  refine Measure.map_congr ?_
+  have h0 : stdNormal {0} = 0 :=
+    (stdNormal.continuousAt_cdf_iff 0).mp continuous_stdNormalCDF.continuousAt
+  have hprod0 : (stdNormal.prod stdNormal) ({(0 : ℝ)} ×ˢ univ) = 0 := by
+    rw [Measure.prod_prod, h0, zero_mul]
+  rw [Filter.EventuallyEq, ae_iff]
+  refine measure_mono_null (fun ⟨x, y⟩ hp ↦ ?_) hprod0
+  simp only [mem_ofPred_eq, mem_prod, mem_singleton_iff, mem_univ, and_true] at hp ⊢
+  by_contra hx0
+  apply hp
+  have hs : Real.sign x = nonlinSign x := by
+    rcases lt_or_gt_of_ne hx0 with hx | hx
+    · rw [Real.sign_of_neg hx, nonlinSign_of_neg hx]
+    · rw [Real.sign_of_pos hx, nonlinSign_of_nonneg hx.le]
+  rw [(nonlinearLowerKRRealSign a b ha hb).toEquiv_apply (x, y),
+    (nonlinearLowerKR a b ha hb).toEquiv_apply (x, y),
+    nonlinearLowerKRRealSign_fst, nonlinearLowerKRRealSign_snd,
+    nonlinearLowerKR_fst, nonlinearLowerKR_snd, hs]
+
+/-- Using `Real.sign` (`Real.sign 0 = 0`) in the lower-triangular factor still yields a valid
+Reversible Simulator for `stdNormal`, `stdNormal`, and `nonlinearTargetMeasure a b ha hb`. -/
+theorem isReversibleSimulator_nonlinearRS_realSign (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
+    IsReversibleSimulator
+      (reversibleSimulatorOfTriangular (nonlinearLowerKRRealSign a b ha hb)
+        (nonlinearUpperKR a b ha hb))
+      stdNormal stdNormal (nonlinearTargetMeasure a b ha hb) :=
+  isReversibleSimulator_of_triangular
+    (nonlinearLowerKRRealSign a b ha hb) (nonlinearUpperKR a b ha hb)
+    (nonlinearTargetMeasure_eq_map_realSign a b ha hb) (map_nonlinearUpperKR a b ha hb)
 
 end ReversibleSimulatorInstance
 

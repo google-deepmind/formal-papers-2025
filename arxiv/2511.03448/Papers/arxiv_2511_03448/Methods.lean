@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dhaval Pujara, Ankur Sinha, "A Review of
    Bilevel Optimization: Methods, Emerging Applications, and Recent Advancements",
-   arXiv:2511.03448 (v1), https://arxiv.org/abs/2511.03448v1. Original paper copyright (c) 2026
+   arXiv:2511.03448 (v2), https://arxiv.org/abs/2511.03448v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -31,11 +31,11 @@ import Mathlib.Tactic.Ring
 import Mathlib.Topology.Order.Compact
 
 /-!
-# Bilevel Problem Solving Methods (`arXiv:2511.03448v1`, Section 3)
+# Bilevel Problem Solving Methods (`arXiv:2511.03448v2`, Section 3)
 
 Formalizes Section 3 ("Bilevel Problem Solving Methods") of Dhaval Pujara and Ankur Sinha,
 *"A Review of Bilevel Optimization: Methods, Emerging Applications, and Recent Advancements"*
-(`arXiv:2511.03448v1`), under standard Lean axioms on canonical `Optimization.Bilevel` carriers:
+(`arXiv:2511.03448v2`), under standard Lean axioms on canonical `Optimization.Bilevel` carriers:
 
 - **KKT single-level reduction**: coordinate partial-derivative stationarity of the lower
   Lagrangian, `kktReducedSet`, `IsKKTReducedOptimum`, and KKT single-level reduction under
@@ -71,7 +71,7 @@ Formalizes Section 3 ("Bilevel Problem Solving Methods") of Dhaval Pujara and An
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2511.03448v1`):
+Anchored to `main.tex` (`arXiv:2511.03448v2`):
 - Section 3.1 (`main.tex:313-328`, Eqs. (16)–(21)):
   `lowerLagrangian_fderiv_eq_zero_iff_coord_deriv`, `kktReducedSet`, `IsKKTReducedOptimum`,
   `kkt_single_level_reduction_iff`, `kkt_single_level_reduction_iff_of_slater`.

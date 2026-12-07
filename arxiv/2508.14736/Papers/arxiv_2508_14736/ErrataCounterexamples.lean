@@ -32,7 +32,7 @@ import TauCeti.Analysis.Sobolev.W1p.Extension
 This module constructs the scaled tent-potential family of `C¹` local energy minimizers on
 `B_1(0) ⊂ ℝ^{n + 1}` and proves machine-checked counterexample theorems under standard Lean axioms
 for the compiled-source discrepancies in *Borderline regularity in singular free boundary
-problems* (`arXiv:2508.14736v2`, `ASTU4-FINAL.tex`).
+problems* (`arXiv:2508.14736v1`, `ASTU4-FINAL.tex`).
 
 ## Main declarations (in `namespace Papers.«arxiv-2508.14736»`)
 
@@ -584,7 +584,7 @@ private lemma ae_preimage_affine_ball {α : Type*}
       (a • ·) ⁻¹' ((x₀ + ·) ⁻¹' {y | ¬ (y ∈ Metric.ball x₀ a → f y = g y)}) := rfl
   rw [h1, Measure.addHaar_preimage_smul volume ha.ne', measure_preimage_add, hnull, mul_zero]
 
-/-- **Erratum 1 (Lemma 2.1, `ASTU4-FINAL.tex:246`, `arXiv:2508.14736v2`)**:
+/-- **Erratum 1 (Lemma 2.1, `ASTU4-FINAL.tex:246`, `arXiv:2508.14736v1`)**:
 With `x₀ = (1 / 2) • e₀ ∈ B_1(0)`, `a = 1 / 2`, `b = 1`, `ℓ(y) = 2 ⟪e₀, y⟫_ℝ`,
 `σ(t) = min 1 ((t - 1)²)` (bounded, continuous, `0 ≤ σ ≤ 1`), and `u = 1` on `B_{1/2}(x₀)`:
 `u` is a local energy minimizer for `σ`, yet `v(x) = (u - ℓ)(x₀ + a x) / b` is **not** a local
@@ -913,7 +913,7 @@ theorem not_lemma21_literal_unshifted_affine (n : ℕ) :
     mul_neg_of_pos_of_neg hε_pos (sub_neg.2 hε_small)
   linarith
 
-/-- **Erratum 2 (Proposition 3.1, `ASTU4-FINAL.tex:314`, `arXiv:2508.14736v2`)**:
+/-- **Erratum 2 (Proposition 3.1, `ASTU4-FINAL.tex:314`, `arXiv:2508.14736v1`)**:
 Without the potential term `√‖σ‖_∞` on the right-hand side, the homogeneous interior Hölder
 estimate `[u]_{C^{0,α}(B_{1/2})} ≤ C ‖u‖_{L²(B_1)}` fails for every `α ∈ (0, 1)` and every
 constant `C : ℝ`. -/
@@ -993,7 +993,7 @@ theorem not_prop31_homogeneous_holder_without_potential_term (n : ℕ) {α : ℝ
     have hpos : 0 < r ^ 2 / 4 := by positivity
     nlinarith
 
-/-- **Erratum 3 (Proposition 3.2, `ASTU4-FINAL.tex:420`, `arXiv:2508.14736v2`)**:
+/-- **Erratum 3 (Proposition 3.2, `ASTU4-FINAL.tex:420`, `arXiv:2508.14736v1`)**:
 Without the potential term `√‖σ‖_∞` on the right-hand side, the homogeneous interior
 Log-Lipschitz estimate `|u(x) - u(y)| ≤ C ‖u‖_{L²(B_1)} ‖x - y‖ log(‖x - y‖⁻¹)` fails for
 every constant `C : ℝ`. -/
@@ -1097,7 +1097,7 @@ theorem not_prop32_homogeneous_logLipschitz_without_potential_term (n : ℕ) :
     have hpos : 0 < r ^ 2 / 4 := by positivity
     nlinarith
 
-/-- **Erratum 4 (Proposition 3.3, `ASTU4-FINAL.tex:474`, `arXiv:2508.14736v2`)**:
+/-- **Erratum 4 (Proposition 3.3, `ASTU4-FINAL.tex:474`, `arXiv:2508.14736v1`)**:
 Without the potential term `‖σ‖_{C^{0,γ}}` on the right-hand side, the homogeneous interior
 `C^{1,α}` estimate `‖u‖_{C^{1,α}(B_{1/2})} ≤ C ‖u‖_{L^∞(B_1)}` fails for every `γ ∈ (0, 1)` and
 every constant `C : ℝ` (already at the gradient level `‖∇u‖_{L^∞(B_{1/2})}`). -/
@@ -1189,7 +1189,7 @@ theorem not_prop33_homogeneous_c1alpha_without_potential_term (n : ℕ) {γ : �
       linarith
     nlinarith
 
-/-- **Erratum 5 (Proofs of Theorems 4.1 & 5.1, `ASTU4-FINAL.tex:556, 606`, `arXiv:2508.14736v2`)**:
+/-- **Erratum 5 (Proofs of Theorems 4.1 & 5.1, `ASTU4-FINAL.tex:556, 606`, `arXiv:2508.14736v1`)**:
 For `x₀ ∈ B_{1/2}(0)` and `x ∈ B_1(0)`, the rescaled point `x₀ + (1 / 2) x` need not lie in
 `B_{3/4}(0)` (it can reach radius `< 1`, requiring the full ambient ball `B_1(0)`). -/
 theorem exists_rescaling_point_exits_ball_three_quarters (n : ℕ) :

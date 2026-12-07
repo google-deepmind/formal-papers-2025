@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaetano Agazzotti, Jean-Philippe Aguilar,
    "Fast and explicit European option pricing under tempered stable processes", arXiv:2510.01211
-   (v1), https://arxiv.org/abs/2510.01211. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2510.01211. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,7 +24,7 @@ import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 # Variance Gamma Option Pricing, Hypergeometric Identities, and Aguilar Series
 
 Formalization of Section 5.4 (`sections/6_particular_cases.tex`, lines 377–459) of Agazzotti and
-Aguilar (`arXiv:2510.01211v1`) under standard Lean axioms:
+Aguilar (`arXiv:2510.01211v2`) under standard Lean axioms:
 
 - **`\eqref{VG_notations}` (`sections/6_particular_cases.tex:381`) VG parameterization**
   (`vgSigmaSq`, `vgTheta`, `vgNu`, inverse VG-to-BG conversion `vgAlpha`, `vgLamPos`, `vgLamNeg`,
@@ -840,7 +840,7 @@ theorem svgEURPrice_atm_eq_tsum {S₀ K r q σ ν T : ℝ} (hS₀ : 0 < S₀) (h
   exact hs.symm
 
 /-- Concrete counterexample refuting the argument $x / \lambda$ (instead of $x / (2\lambda)$) in
-line 396 of `sections/6_particular_cases.tex` (`arXiv:2510.01211v1`) at
+line 396 of `sections/6_particular_cases.tex` (`arXiv:2510.01211v2`) at
 $\nu = 1$, $\lambda = 2$, $T = 1$, $x = 1$. -/
 theorem bgHyperH_svg_ne_source_typo :
     bgHyperH (1 / 1) 2 (1 / 1) 2 1 1 ≠
@@ -870,7 +870,7 @@ theorem bgHyperH_svg_ne_source_typo :
   norm_num
 
 /-- Concrete counterexample refuting the printed `\eqref{eq:navas2}`
-(`sections/6_particular_cases.tex:450–457`, `arXiv:2510.01211v1`), which sums from $n = 0$ with
+(`sections/6_particular_cases.tex:450–457`, `arXiv:2510.01211v2`), which sums from $n = 0$ with
 $\Gamma((n + 1)/2 + T / \nu)$, at $K = 1$, $r = q = 0$, $\sigma = 1/4$, $\nu = 1$, $T = 1$,
 and ATM spot $S_0 = (1 - \sigma^2 \nu / 2)^{-1}$. -/
 theorem svgEURPrice_atm_ne_source_eq_6_20 :

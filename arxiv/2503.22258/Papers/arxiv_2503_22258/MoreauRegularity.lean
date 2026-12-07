@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andreas Habring, Alexander Falk, Martin
    Zach, Thomas Pock, "Diffusion at Absolute Zero: Langevin Sampling using Successive Moreau
-   Envelopes [journal paper]", arXiv:2503.22258, https://arxiv.org/abs/2503.22258. Original
+   Envelopes [journal paper]", arXiv:2503.22258v3, https://arxiv.org/abs/2503.22258. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -73,14 +73,13 @@ Moreau Envelopes*, `arXiv:2503.22258`):
 
 ## Source correspondence
 
-* `main.tex:359-385` (`\label{lemma:non-convexity}` and following Remark)
-* `main.tex:411-446` (`\label{remark:ass}`, `\label{rmk_ass_proper}`)
-* `main.tex:481-495`, `1601-1668` (`\label{lemma:prox_time_cont}`,
-  `\label{lemma:Moreau_diffble_small_t}`, `\label{lemma:moreau_nabla_lipschitz}`)
-* `main.tex:1814-1841` (`\label{lemma:U_linear_growth}`)
+* `main.tex:359-385` (Lemma 4.1 and Remark 4.2)
+* `main.tex:411-446` (Remark 4.4)
+* `main.tex:481-495`, `1601-1668` (Lemma 4.6, Lemma 4.7, Corollary 4.8)
+* `main.tex:1814-1841` (Lemma A.1)
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kelvin Kan, Xingjian Li, Benjamin J. Zhang,
    Tuhin Sahai, Stanley Osher, Krishna Kumar, Markos A. Katsoulakis, "Stability of Transformers
-   under Layer Normalization", arXiv:2510.09904 (v1), https://arxiv.org/abs/2510.09904. Original
+   under Layer Normalization", arXiv:2510.09904 (v2), https://arxiv.org/abs/2510.09904. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Probability.McDiarmid.Basic
 This module formalizes the high-probability empirical `1`-Wasserstein concentration inequalities,
 non-asymptotic distributionally robust optimization (DRO) generalization guarantees for Peri-LN
 Transformers, and the compact-domain sample-complexity counterexample from Appendix I and Section 5
-of Kelvin Kan et al., *Stability of Transformers under Layer Normalization* (`arXiv:2510.09904v1`):
+of Kelvin Kan et al., *Stability of Transformers under Layer Normalization* (`arXiv:2510.09904v2`):
 
 1. **Bounded-differences McDiarmid concentration of `W_1(μ, μ̂_N)`
    (`wassersteinEDist_one_empiricalMeasure_update_le`,

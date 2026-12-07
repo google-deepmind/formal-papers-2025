@@ -1,5 +1,7 @@
 # Primal-Dual Bundle Methods for Linear Equality-Constrained Problems (`arXiv:2511.14069v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zhuoqing Zheng, Tao Liu, and Xuyang Wu, *Primal-Dual Bundle Methods for
 Linear Equality-Constrained Problems* (`arXiv:2511.14069v1`), in namespace
 `Papers.arxiv_2511_14069`, verified under standard Lean axioms (`propext`, `Classical.choice`,

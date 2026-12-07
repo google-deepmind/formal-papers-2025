@@ -1,5 +1,7 @@
 # Non-Unitary Enhanced Transfer Efficiency in Quantum Walk Search on Complex Networks
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical framework, dynamical equations, symmetries, asymptotic
 convergence theorems, entropy and coherence properties, and analytical graph-topology metrics of
 `arXiv:2503.01762`.
@@ -9,7 +11,7 @@ convergence theorems, entropy and coherence properties, and analytical graph-top
 - **Title**: *Non-unitary enhanced transfer efficiency in quantum walk search on complex networks*
 - **Author(s)**: Ugo Nzongani, Andrea Simonetto, Giuseppe Di Molfetta
 - **Copyright**: Copyright © 2025 Ugo Nzongani, Andrea Simonetto, Giuseppe Di Molfetta (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.01762 (`arXiv:2503.01762`)
+- **Source**: https://arxiv.org/abs/2503.01762 (`arXiv:2503.01762v3`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

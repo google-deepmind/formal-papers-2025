@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert Dougherty-Bliss, Natalya Ter-Saakov,
-   Doron Zeilberger, "Cutting 4 by $n$ grids into two congruent pieces", arXiv:2510.16153,
+   Doron Zeilberger, "Cutting 4 by $n$ grids into two congruent pieces", arXiv:2510.16153 (v2),
    https://arxiv.org/abs/2510.16153. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,11 +30,11 @@ $4 \times n$ Graham matrices (`exists_validWalk_matrixOfWalk_eq`), and the exact
   `stipulatedGrahamCount n = fsmWalkCount n` for all $n \in \mathbb{N}$.
 
 ## Source correspondence
-- `decoupage.tex`: Subsection "How did we find this beautiful
-  generating function?" (lines 275–319) and Section "The grammar" (lines 321–502).
+- `decoupage.tex` (`arXiv:2510.16153v2`): Subsection "How did we find this beautiful
+  generating function?" (lines 284–327) and Section "The grammar" (lines 331–511).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_16153
 

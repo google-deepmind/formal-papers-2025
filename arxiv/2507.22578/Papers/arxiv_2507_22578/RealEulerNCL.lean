@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleg I. Morozov, "Nonlocal conservation
-   laws for the two-dimensional Euler equation in vorticity form", arXiv:2507.22578v2,
+   laws for the two-dimensional Euler equation in vorticity form", arXiv:2507.22578v1,
    https://arxiv.org/abs/2507.22578, DOI: https://doi.org/10.1016/j.geomphys.2025.105722.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ public import Papers.arxiv_2507_22578.SpacetimeCalculus
 This module formalizes the real-variable canonical conservation law, nonlocal cosymmetry,
 Frobenius covering compatibility, jet reduction (`s_{xx}`-independence), and statement-discrepancy
 counterexamples from the closing real-variable section of Oleg I. Morozov, *Nonlocal conservation
-laws for the two-dimensional Euler equation in vorticity form* (`arXiv:2507.22578v2`,
+laws for the two-dimensional Euler equation in vorticity form* (`arXiv:2507.22578v1`,
 lines 568–600).
 
 ## Main declarations
@@ -80,13 +80,13 @@ lines 568–600).
 
 ## Formalization Notes
 
-* In `arXiv:2507.22578v2`, line 580 prints `+\Delta q_y p` in place of `+\Delta u\, q_y p` in
+* In `arXiv:2507.22578v1`, line 580 prints `+\Delta q_y p` in place of `+\Delta u\, q_y p` in
   `N_1`, and line 590 prints `-q p_y` in place of `-q p_{yy}` inside the `u_x(\dots)` group of
   `N_2`; `Papers.arxiv_2507_22578.EulerVorticity.printedRealCanonicalCL_not_closed_on_whitneySum`
   exhibits smooth radial
   solutions `(u, q, p)` on all of `\mathbb{R}^3` for which the verbatim printed 2-form is not
   closed.
-* In `arXiv:2507.22578v2`, line 597 prints
+* In `arXiv:2507.22578v1`, line 597 prints
   `p_0 = s - (\mu + 2\varepsilon) t u - \frac{1}{4}\lambda (x^2 + y^2)`, omitting the factor `t`
   on the last term;
   `Papers.arxiv_2507_22578.EulerVorticity.printedRealNonlocalCosym_not_cotangent` exhibits a

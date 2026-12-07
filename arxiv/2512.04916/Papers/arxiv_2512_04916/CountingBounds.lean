@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roger Lidón, Darío Martínez, Patrick
    Morris, Miquel Ortega, "Monochromatic products in random integer sets",
-   arXiv:2512.04916 (v1), https://arxiv.org/abs/2512.04916v1. Original paper copyright (c) 2026
+   arXiv:2512.04916 (v2), https://arxiv.org/abs/2512.04916v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Data.Nat.Log
 This module formalizes the multiplicative tuple-counting lemma, the repetition-count
 macro union bound, and the perfect-power cardinality bounds used across the
 case analysis of Section 2 in *Monochromatic products in random integer sets*
-(`arXiv:2512.04916v1`), proved under standard Lean axioms.
+(`arXiv:2512.04916v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ case analysis of Section 2 in *Monochromatic products in random integer sets*
 
 Formalizes Lemma `\label{ei}` (`main.tex:572--581`), Corollary `\label{macro}`
 (`main.tex:596--613`), and the auxiliary perfect-power cardinality bounds from
-`main.tex` (`arXiv:2512.04916v1`) under standard Lean axioms. Note
+`main.tex` (`arXiv:2512.04916v2`) under standard Lean axioms. Note
 that in Corollary `\label{macro}` (`main.tex:606--610`), the stated intermediate tuple bound
 `n^{1 - r/9} D(n)^{r_2}` omits the constant partition multiplicity over `{x, y, z, u, v, w}` and
 the `D(n)^2` factor for choosing `(d, e, f)` given `c`; both are absorbed by

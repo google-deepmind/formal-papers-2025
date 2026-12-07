@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gil Goldshlager, Jiang Hu, Lin Lin, "Worth
    Their Weight: Randomized and Regularized Block Kaczmarz Algorithms without Preprocessing",
-   arXiv:2502.00882 (v1), https://arxiv.org/abs/2502.00882v1. Original paper copyright (c) 2025
+   arXiv:2502.00882 (v3), https://arxiv.org/abs/2502.00882v3. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -37,7 +37,7 @@ import all Papers.arxiv_2502_00882.GaussianRBKSpectral
 # Randomized Block Kaczmarz for Gaussian Data (`sec:gauss_data`, `thm:rbk_gaussian`, `coro:gauss`)
 
 Formalizes Sections 4 and Appendix B of Goldshlager, Hu, and Lin
-(`arXiv:2502.00882v1`) building on `GaussianRBKStat`: expected projection upper bound
+(`arXiv:2502.00882v3`) building on `GaussianRBKStat`: expected projection upper bound
 `expectedGaussianProj_le_one`, step variance `gaussianRBKStepVariance`, Theorem 4.1
 (`rbk_gaussian_theorem`), Corollary 4.2 (`polyDecayRateConst`, `rbk_gaussian_polyDecay_rate_ge`,
 `msgd_spectral_rate_le`, `coro_gauss`), and the concrete `n = 12, k = 6, β = 2` non-vacuity

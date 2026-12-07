@@ -21,7 +21,7 @@ import Mathlib.Data.Fintype.Option
 
 Characterization of structural and cut-free validity via `stBase` and `hsBase`, arbitrary-context
 lifting of semantic entailment, admissibility of weakening and contraction, and soundness of the
-multiplicative classical sequent calculus $\mathrm{CLp}$ (`arXiv:2505.18589v1`, Sections 2.2, 3, 5).
+multiplicative classical sequent calculus $\mathrm{CLp}$ (`arXiv:2505.18589v2`, Sections 2.2, 3, 5).
 
 ## Main declarations
 

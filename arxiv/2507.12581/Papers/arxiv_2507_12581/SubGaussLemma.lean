@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juraj Bodik, Yaxuan Huang, Bin Yu,
    "Cross-World Assumption and Refining Prediction Intervals for Individual Treatment Effects",
-   arXiv:2507.12581 (v1), https://arxiv.org/abs/2507.12581. Original paper copyright (c) 2026
+   arXiv:2507.12581 (v2), https://arxiv.org/abs/2507.12581. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,26 +15,25 @@ public import Papers.arxiv_2507_12581.GaussianOptimality
 /-!
 # Bivariate Gaussian Sum Quantile Bounds (`lemma_subGauss`)
 
-Formalization of Lemma~\ref{lemma_subGauss} (`\label{eq43576}`,
-`sections/Theorem_general_rho.tex:85-160`) in all valid regimes ($r = 0$, $r \ge 0$ with ordered
-quantiles, and swapped weight under reversed quantile ordering), together with the bivariate
-correlated Gaussian pair construction `corrGaussianPair` used both here and in
-`Papers.«arxiv-2507.12581».GaussianCounterexamples`.
+Formalization of Lemma `lemma_subGauss` (`eq43576`, `sections/Theorem_general_rho.tex:85-160`) in
+all valid regimes ($r = 0$, $r \ge 0$ with ordered quantiles, and swapped weight under reversed
+quantile ordering), together with the bivariate correlated Gaussian pair construction
+`corrGaussianPair` used both here and in `Papers.arxiv_2507_12581.GaussianCounterexamples`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2507.12581».lemma_subGauss_zero_corr`,
-  `Papers.«arxiv-2507.12581».lemma_subGauss_nonneg_ordered`,
-  `Papers.«arxiv-2507.12581».lemma_subGauss_nonneg_swapped`: valid regimes of the bivariate
+* `Papers.arxiv_2507_12581.lemma_subGauss_zero_corr`,
+  `Papers.arxiv_2507_12581.lemma_subGauss_nonneg_ordered`,
+  `Papers.arxiv_2507_12581.lemma_subGauss_nonneg_swapped`: valid regimes of the bivariate
   Gaussian sum quantile inequality.
-* `Papers.«arxiv-2507.12581».corrGaussianPair`,
-  `Papers.«arxiv-2507.12581».isGaussian_corrGaussianPair`,
-  `Papers.«arxiv-2507.12581».corrGaussianPair_moments`: parameterized centered bivariate Gaussian
+* `Papers.arxiv_2507_12581.corrGaussianPair`,
+  `Papers.arxiv_2507_12581.isGaussian_corrGaussianPair`,
+  `Papers.arxiv_2507_12581.corrGaussianPair_moments`: parameterized centered bivariate Gaussian
   distribution with prescribed marginal standard deviations and Pearson correlation.
 
 ## Source correspondence
 
-* `\label{lemma_subGauss}`, `\label{eq43576}` (`sections/Theorem_general_rho.tex:85-160`):
+* `lemma_subGauss`, `eq43576` (`sections/Theorem_general_rho.tex:85-160`):
   `lemma_subGauss_zero_corr`, `lemma_subGauss_nonneg_ordered`, `lemma_subGauss_nonneg_swapped`.
 -/
 

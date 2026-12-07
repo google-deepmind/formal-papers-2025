@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roger Casals, Kenton Ke, "Boundedness
-   criteria for real quivers of rank 3", arXiv:2505.16955 (v1),
+   criteria for real quivers of rank 3", arXiv:2505.16955 (v3),
    https://arxiv.org/abs/2505.16955, DOI: https://doi.org/10.5802/alco.481. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ public import Papers.arxiv_2505_16955.MarkovConstant
 Formalizes the mutation-cyclic hyperbolic point realization ($\pi$-rotations on
 `TauCeti.hyperboloid E`) and the spherical ($S^2$, $C < 4$) and Euclidean ($\mathbb{E}^2$, $C = 4$)
 unit-normal reflection models from Section 3 (`main.tex` lines 649--679, Figure 3) of
-`arXiv:2505.16955v1`.
+`arXiv:2505.16955v3`.
 
 ## Main declarations
 

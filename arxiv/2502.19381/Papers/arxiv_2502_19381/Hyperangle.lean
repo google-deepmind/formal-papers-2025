@@ -63,7 +63,7 @@ simplicial cones spanned by $n$ linearly independent extreme rays in an $n$-dime
 
 ## Source correspondence
 
-* Section 2 (`cone.tex`, `arXiv:2502.19381v1`): Propositions 1–3,
+* Section 2 (`cone.tex`, `arXiv:2502.19381v2`): Propositions 1–3,
   Euler-line identities, Remarks (i)–(ii), barycentric and duality criteria.
 -/
 

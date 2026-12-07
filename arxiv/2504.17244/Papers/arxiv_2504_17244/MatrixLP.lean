@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hoang Ly, Emina Soljanin, "Service Rate
    Regions of MDS Codes & Fractional Matchings in Quasi-uniform Hypergraphs", arXiv:2504.17244
-   (v1), https://arxiv.org/abs/2504.17244. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2504.17244. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ This module formalizes the binary incidence-matrix and edge-label-matrix linear 
 formulation of Section 2.4 (`\label{rm:feasibility_check}`,
 Proposition 2 `\label{prop:sum_bound}`) and Appendix A of Ly and
 Soljanin (*Service Rate Regions of MDS Codes & Fractional Matchings in Quasi-uniform Hypergraphs*,
-`arXiv:2504.17244v1`) under standard Lean axioms.
+`arXiv:2504.17244v2`) under standard Lean axioms.
 
 ## Main declarations
 

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adwait Datar, Nihat Ay, "Convergence
-   Properties of Natural Gradient Descent for Minimizing KL Divergence", arXiv:2504.19259 (v1),
+   Properties of Natural Gradient Descent for Minimizing KL Divergence", arXiv:2504.19259 (v2),
    https://arxiv.org/abs/2504.19259. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
 # Discrete-Time Natural and Euclidean Gradient Descent, Quadratic Rates, and Hessian Conditioning
 
 Discrete-time nonlinear, empirical, stochastic, and linearized gradient dynamics for minimizing KL
-divergence on `openSimplex n` from `arXiv:2504.19259v1` under standard Lean axioms
+divergence on `openSimplex n` from `arXiv:2504.19259v2` under standard Lean axioms
 (`Discrete-time_analsyis.tex`, `tmlr.tex`, `proofs.tex`): nonlinear/empirical/SGD updates
 (`etaGDTraj`, `thetaGDTraj`, `natGradTrajEta`), linearized quadratic dynamics and `θ`-coordinate
 linearization (`quadGDTraj`, `hasFDerivAt_natGradLqTheta_phiE`, `affine_map_quadGDTraj_one`),
@@ -28,7 +28,7 @@ spectral rates (`thm_nesterov_convex_quadratics`, `convergesDiscreteRate_natGrad
 `PosDef.l2CondNumber_eq_div`, `PosDef.one_le_l2CondNumber`), and
 Hessian conditioning (`etaSorted`, `kappaQ`, `lemma6_counterexample`, `lem_hessian_cond_number`).
 
-Source discrepancies (`arXiv:2504.19259v1`, Lemma 6, `Discrete-time_analsyis.tex:54–60` &
+Source discrepancies (`arXiv:2504.19259v2`, Lemma 6, `Discrete-time_analsyis.tex:54–60` &
 `proofs.tex:207`): since
 `t ↦ 1 / t` reverses order on `(0, 1)`, Weyl's rank-one bound on `∇²φ(η_q)` gives
 `λ_min(∇²φ(η_q)) ≤ 1 / etaSecondMax` rather than `1 / etaSecondMin` (`lemma6_counterexample` at

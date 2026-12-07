@@ -19,7 +19,8 @@ This module formalizes the two-dimensional Hilbert-space examples from Sections 
 Damian Kołaczek and Vladimir Müller, *Real linear operators and numerical ranges*
 (`arXiv:2508.04347v1`):
 * **Example 6.13** (`example613Operator`): `Φ(α e₁ + β e₂) = α e₁ + (conj β / 2) e₂` has
-  `W(Φ) = ⋃_{0 ≤ t ≤ 1} {z ∈ ℂ : |z - t| ≤ (1 - t) / 2} = conv({z ∈ ℂ : |z| ≤ 1/2} ∪ {1})`.
+  `W(Φ) = ⋃_{0 ≤ t ≤ 1} {z ∈ ℂ : |z - t| ≤ (1 - t) / 2} = conv({z ∈ ℂ : |z| ≤ 1/2} ∪ {1})`,
+  which is not an elliptical disc (`not_ellipticalDisc_hilbertNumericalRange_example613Operator`).
 * **Example 6.14** (`example614Operator`): `Φ(x₁, x₂) = (λ₁ x₁ + η₁ conj x₁, λ₂ x₂ + η₂ conj x₂)`
   has `W(Φ) = conv((λ₁ + closedBall 0 ‖η₁‖) ∪ (λ₂ + closedBall 0 ‖η₂‖))`.
 * **Section 7 (inner convex-hull sampling bound)**:
@@ -28,10 +29,11 @@ Damian Kołaczek and Vladimir Müller, *Real linear operators and numerical rang
 * **Example 7.1** (`example71Operator`): `Φ₁(x₁, x₂) = (x₁ + conj x₁, -x₂ + conj x₁)` with
   `2, -1 ∈ W(Φ₁)`.
 * **Example 7.2** (`example72Operator`): `Φ₂(x₁, x₂) = (x₂, -x₁ + x₂ + conj x₂)` satisfies
-  `W(Φ₂) ⊆ {z ∈ ℂ : Re z ≥ 0}` and `[-i, i] ⊆ ∂W(Φ₂)`.
+  `min(Re W(Φ₂)) = 0`, `{Im ⟨Φ₂ x, x⟩ : ‖x‖ = 1, Re ⟨Φ₂ x, x⟩ = 0} = [-1, 1]`, and
+  `[-i, i] ⊆ ∂W(Φ₂)`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_04347
 
@@ -236,6 +238,138 @@ theorem hilbertNumericalRange_example613Operator_eq_convexHull :
       rw [hz_one, hilbertNumericalRange_example613Operator_eq_iUnion, Set.mem_iUnion₂]
       refine ⟨1, ⟨zero_le_one, le_rfl⟩, ?_⟩
       simp
+
+private lemma mem_hilbertNumericalRange_example613Operator_iff (z : ℂ) :
+    z ∈ hilbertNumericalRange example613Operator ↔
+      ∃ t ∈ Set.Icc (0 : ℝ) 1, ‖z - ((t : ℝ) : ℂ)‖ ≤ (1 - t) / 2 := by
+  rw [hilbertNumericalRange_example613Operator_eq_iUnion, Set.mem_iUnion₂]
+  simp only [Metric.mem_closedBall, dist_eq_norm, exists_prop]
+
+/-- **Example 6.13 (non-symmetry)** (`main.tex:1422`): `W(Φ)` has no center of central symmetry. -/
+theorem not_centrally_symmetric_hilbertNumericalRange_example613Operator :
+    ¬ ∃ c : ℂ, ∀ z ∈ hilbertNumericalRange example613Operator,
+      2 * c - z ∈ hilbertNumericalRange example613Operator := by
+  rintro ⟨c, hc⟩
+  have hre_bounds : ∀ z ∈ hilbertNumericalRange example613Operator,
+      -(1 / 2 : ℝ) ≤ z.re ∧ z.re ≤ 1 := by
+    intro z hz
+    obtain ⟨t, ht, hdist⟩ := (mem_hilbertNumericalRange_example613Operator_iff z).mp hz
+    have hre : |z.re - t| ≤ (1 - t) / 2 := by
+      calc |z.re - t| = |(z - ((t : ℝ) : ℂ)).re| := by simp
+        _ ≤ ‖z - ((t : ℝ) : ℂ)‖ := Complex.abs_re_le_norm _
+        _ ≤ (1 - t) / 2 := hdist
+    obtain ⟨hlo, hhi⟩ := abs_le.mp hre
+    exact ⟨by linarith [ht.1], by linarith [ht.2]⟩
+  have hmin_eq : ∀ z ∈ hilbertNumericalRange example613Operator,
+      z.re = -(1 / 2 : ℝ) → z = (-(1 / 2 : ℝ) : ℂ) := by
+    intro z hz hre_eq
+    obtain ⟨t, ht, hdist⟩ := (mem_hilbertNumericalRange_example613Operator_iff z).mp hz
+    have hre : -(1 - t) / 2 ≤ z.re - t := by
+      have h1 : |z.re - t| ≤ (1 - t) / 2 := by
+        calc |z.re - t| = |(z - ((t : ℝ) : ℂ)).re| := by simp
+          _ ≤ ‖z - ((t : ℝ) : ℂ)‖ := Complex.abs_re_le_norm _
+          _ ≤ (1 - t) / 2 := hdist
+      linarith [(abs_le.mp h1).1]
+    have ht0 : t = 0 := by linarith [ht.1]
+    subst ht0
+    rw [sub_zero, Complex.ofReal_zero, sub_zero] at hdist
+    have hnorm_sq : z.re ^ 2 + z.im ^ 2 ≤ (1 / 2 : ℝ) ^ 2 := by
+      have hsq_le : ‖z‖ ^ 2 ≤ (1 / 2 : ℝ) ^ 2 := by nlinarith [norm_nonneg z]
+      rw [Complex.sq_norm, Complex.normSq_apply, ← sq, ← sq] at hsq_le
+      exact hsq_le
+    have him0 : z.im = 0 := by
+      rw [hre_eq] at hnorm_sq
+      nlinarith
+    apply Complex.ext
+    · simpa using hre_eq
+    · simpa using him0
+  have h1_mem : (1 : ℂ) ∈ hilbertNumericalRange example613Operator := by
+    rw [mem_hilbertNumericalRange_example613Operator_iff]
+    exact ⟨1, ⟨zero_le_one, le_rfl⟩, by simp⟩
+  have hneg_half_mem : (-(1 / 2 : ℝ) : ℂ) ∈ hilbertNumericalRange example613Operator := by
+    rw [mem_hilbertNumericalRange_example613Operator_iff]
+    exact ⟨0, ⟨le_rfl, zero_le_one⟩, by norm_num⟩
+  have hI_half_mem : ((1 / 2 : ℝ) : ℂ) * Complex.I ∈
+      hilbertNumericalRange example613Operator := by
+    rw [mem_hilbertNumericalRange_example613Operator_iff]
+    refine ⟨0, ⟨le_rfl, zero_le_one⟩, ?_⟩
+    simp
+  have h_low := (hre_bounds _ (hc 1 h1_mem)).1
+  have h_high := (hre_bounds _ (hc (-(1 / 2 : ℝ) : ℂ) hneg_half_mem)).2
+  have hcre : c.re = 1 / 4 := by
+    simp only [Complex.sub_re, Complex.mul_re, Complex.re_ofNat, Complex.im_ofNat, zero_mul,
+      sub_zero, Complex.one_re, Complex.ofReal_re, Complex.neg_re] at h_low h_high
+    linarith
+  have h2c_sub_1_re : (2 * c - 1).re = -(1 / 2 : ℝ) := by
+    simp only [Complex.sub_re, Complex.mul_re, Complex.re_ofNat, Complex.im_ofNat, zero_mul,
+      sub_zero, Complex.one_re, hcre]
+    norm_num
+  have hc_eq : c = (1 / 4 : ℂ) := by
+    have h2c1 := hmin_eq (2 * c - 1) (hc 1 h1_mem) h2c_sub_1_re
+    have hc2 : 2 * c = (1 / 2 : ℂ) := by
+      calc 2 * c = (2 * c - 1) + 1 := by ring
+        _ = (-(1 / 2 : ℝ) : ℂ) + 1 := by rw [h2c1]
+        _ = (1 / 2 : ℂ) := by push_cast; norm_num
+    linear_combination hc2 / 2
+  have hz0_mem := hc (((1 / 2 : ℝ) : ℂ) * Complex.I) hI_half_mem
+  rw [hc_eq, mem_hilbertNumericalRange_example613Operator_iff] at hz0_mem
+  obtain ⟨t, ht, hdist⟩ := hz0_mem
+  have him : |((2 * (1 / 4 : ℂ) - ((1 / 2 : ℝ) : ℂ) * Complex.I) - ((t : ℝ) : ℂ)).im| ≤
+      (1 - t) / 2 := by
+    calc |((2 * (1 / 4 : ℂ) - ((1 / 2 : ℝ) : ℂ) * Complex.I) - ((t : ℝ) : ℂ)).im|
+        ≤ ‖(2 * (1 / 4 : ℂ) - ((1 / 2 : ℝ) : ℂ) * Complex.I) - ((t : ℝ) : ℂ)‖ :=
+          Complex.abs_im_le_norm _
+      _ ≤ (1 - t) / 2 := hdist
+  have him_val : ((2 * (1 / 4 : ℂ) - ((1 / 2 : ℝ) : ℂ) * Complex.I) - ((t : ℝ) : ℂ)).im =
+      -(1 / 2 : ℝ) := by
+    simp
+  rw [him_val, abs_neg, abs_of_nonneg (by norm_num)] at him
+  have ht0 : t = 0 := by linarith [ht.1]
+  subst ht0
+  have hsq : ‖(2 * (1 / 4 : ℂ) - ((1 / 2 : ℝ) : ℂ) * Complex.I) - ((0 : ℝ) : ℂ)‖ ^ 2 ≤
+      (1 / 2 : ℝ) ^ 2 := by
+    have h1 : ‖(2 * (1 / 4 : ℂ) - ((1 / 2 : ℝ) : ℂ) * Complex.I) - ((0 : ℝ) : ℂ)‖ ≤ 1 / 2 := by
+      simpa using hdist
+    nlinarith [norm_nonneg
+      ((2 * (1 / 4 : ℂ) - ((1 / 2 : ℝ) : ℂ) * Complex.I) - ((0 : ℝ) : ℂ))]
+  have hnorm_sq_eq :
+      ‖(2 * (1 / 4 : ℂ) - ((1 / 2 : ℝ) : ℂ) * Complex.I) - ((0 : ℝ) : ℂ)‖ ^ 2 =
+        1 / 2 := by
+    rw [Complex.sq_norm, Complex.normSq_apply]
+    simp
+    norm_num
+  linarith
+
+/-- **Example 6.13 (not an elliptical disc)** (`main.tex:1422`): `W(Φ)` is neither a foci-sum
+elliptical disc `{z ∈ ℂ | ‖z - f₁‖ + ‖z - f₂‖ ≤ r}` nor an affine image
+`{c + L u | ‖u‖ ≤ 1}` (covering possibly degenerate elliptical discs, line segments, and points). -/
+theorem not_ellipticalDisc_hilbertNumericalRange_example613Operator :
+    (¬ ∃ f₁ f₂ : ℂ, ∃ r : ℝ,
+        hilbertNumericalRange example613Operator =
+          {z : ℂ | ‖z - f₁‖ + ‖z - f₂‖ ≤ r}) ∧
+      (¬ ∃ (c : ℂ) (L : ℂ →ₗ[ℝ] ℂ),
+        hilbertNumericalRange example613Operator =
+          (fun u ↦ c + L u) '' Metric.closedBall (0 : ℂ) 1) := by
+  constructor
+  · rintro ⟨f₁, f₂, r, heq⟩
+    apply not_centrally_symmetric_hilbertNumericalRange_example613Operator
+    refine ⟨(f₁ + f₂) / 2, fun z hz ↦ ?_⟩
+    rw [heq] at hz ⊢
+    change ‖2 * ((f₁ + f₂) / 2) - z - f₁‖ + ‖2 * ((f₁ + f₂) / 2) - z - f₂‖ ≤ r
+    have h1 : 2 * ((f₁ + f₂) / 2) - z - f₁ = -(z - f₂) := by ring
+    have h2 : 2 * ((f₁ + f₂) / 2) - z - f₂ = -(z - f₁) := by ring
+    rw [h1, h2, norm_neg, norm_neg, add_comm]
+    exact hz
+  · rintro ⟨c, L, heq⟩
+    apply not_centrally_symmetric_hilbertNumericalRange_example613Operator
+    refine ⟨c, fun z hz ↦ ?_⟩
+    rw [heq] at hz ⊢
+    rcases hz with ⟨u, hu, rfl⟩
+    refine ⟨-u, ?_, ?_⟩
+    · simpa [Metric.mem_closedBall, dist_zero_right] using hu
+    · dsimp only
+      rw [map_neg]
+      ring
 
 /-- **Example 6.14** operator `Φ : ℂ² → ℂ²` defined by
 `Φ(x₁, x₂) = (λ₁ x₁ + η₁ conj x₁, λ₂ x₂ + η₂ conj x₂)`. -/
@@ -471,12 +605,8 @@ theorem hilbertNumericalRange_example72Operator_re_nonneg :
   rw [inner_example72Operator_re]
   positivity
 
-/-- **Example 7.2 (imaginary boundary segment containment)**:
-`{i t : t ∈ [-1, 1]} ⊆ W(Φ₂)`. -/
-theorem imag_segment_subset_hilbertNumericalRange_example72Operator :
-    ∀ y ∈ Set.Icc (-1 : ℝ) 1,
-      ((y : ℝ) : ℂ) * Complex.I ∈ hilbertNumericalRange example72Operator := by
-  intro y hy
+private lemma exists_unit_inner_example72Operator_eq_mul_I {y : ℝ} (hy : y ∈ Set.Icc (-1 : ℝ) 1) :
+    ∃ x : Hilb2, ‖x‖ = 1 ∧ inner ℂ x (example72Operator x) = ((y : ℝ) : ℂ) * Complex.I := by
   have hcont : Continuous fun θ : ℝ ↦ Real.sin (2 * θ) := by fun_prop
   have h_iv := intermediate_value_Icc
     (a := -Real.pi / 4) (b := Real.pi / 4) (by linarith [Real.pi_pos]) hcont.continuousOn
@@ -513,6 +643,62 @@ theorem imag_segment_subset_hilbertNumericalRange_example72Operator :
         mul_one, mul_zero, add_zero, zero_add, zero_mul, neg_zero]
       have hsin2 : 2 * Real.sin θ * Real.cos θ = Real.sin (2 * θ) := (Real.sin_two_mul θ).symm
       linarith
+
+/-- **Example 7.2 (imaginary boundary segment containment)**:
+`{i t : t ∈ [-1, 1]} ⊆ W(Φ₂)`. -/
+theorem imag_segment_subset_hilbertNumericalRange_example72Operator :
+    ∀ y ∈ Set.Icc (-1 : ℝ) 1,
+      ((y : ℝ) : ℂ) * Complex.I ∈ hilbertNumericalRange example72Operator := by
+  intro y hy
+  obtain ⟨x, hx_norm, hx_inner⟩ := exists_unit_inner_example72Operator_eq_mul_I hy
+  exact ⟨x, hx_norm, hx_inner⟩
+
+/-- **Example 7.2 (minimum real part)** (`main.tex:1570`): `min (Re W(Φ₂)) = 0`. -/
+theorem isLeast_re_hilbertNumericalRange_example72Operator :
+    IsLeast (Complex.re '' hilbertNumericalRange example72Operator) 0 := by
+  have h0 : (0 : ℂ) ∈ hilbertNumericalRange example72Operator := by
+    simpa using imag_segment_subset_hilbertNumericalRange_example72Operator 0 (by norm_num)
+  refine ⟨⟨0, h0, by simp⟩, ?_⟩
+  rintro _ ⟨z, hz, rfl⟩
+  exact hilbertNumericalRange_example72Operator_re_nonneg z hz
+
+/-- **Example 7.2 (imaginary slice equality)** (`main.tex:1572-1575`):
+`{Im ⟨Φ₂ x, x⟩ : ‖x‖ = 1, Re ⟨Φ₂ x, x⟩ = 0} = [-1, 1]`. -/
+theorem im_inner_example72Operator_eq_Icc :
+    {y : ℝ | ∃ x : Hilb2, ‖x‖ = 1 ∧ (inner ℂ x (example72Operator x)).re = 0 ∧
+      (inner ℂ x (example72Operator x)).im = y} = Set.Icc (-1 : ℝ) 1 := by
+  ext y
+  constructor
+  · rintro ⟨x, hx_norm, hre, rfl⟩
+    have hre_sq : 2 * (x 1).re ^ 2 = 0 := by
+      rw [← inner_example72Operator_re, hre]
+    have hx1_re : (x 1).re = 0 := by nlinarith
+    have hnorm_sq : ‖x 0‖ ^ 2 + ‖x 1‖ ^ 2 = 1 := by
+      rw [← hilb2_norm_sq, hx_norm, one_pow]
+    have him_eq : (inner ℂ x (example72Operator x)).im = 2 * (x 0).re * (x 1).im := by
+      rw [hilb2_inner]
+      have h0 : example72Operator x 0 = x 1 := by
+        simp [example72Operator, mkRealLin2, cMulReal]
+      have h1 : example72Operator x 1 = -x 0 + x 1 + star (x 1) := by
+        simp [example72Operator, mkRealLin2, cMulReal, cConjMulReal]
+        ring
+      rw [h0, h1]
+      simp only [Complex.star_def, Complex.add_re, Complex.add_im, Complex.mul_im,
+        Complex.conj_re, Complex.conj_im, Complex.neg_re, Complex.neg_im, hx1_re]
+      ring
+    have hx0_sq : (x 0).re ^ 2 ≤ ‖x 0‖ ^ 2 := by
+      rw [Complex.sq_norm, Complex.normSq_apply, ← sq, ← sq]
+      linarith [sq_nonneg (x 0).im]
+    have hx1_sq : (x 1).im ^ 2 = ‖x 1‖ ^ 2 := by
+      rw [Complex.sq_norm, Complex.normSq_apply, hx1_re]
+      simp [sq]
+    rw [him_eq]
+    refine ⟨?_, ?_⟩
+    · nlinarith [sq_nonneg ((x 0).re + (x 1).im)]
+    · nlinarith [sq_nonneg ((x 0).re - (x 1).im)]
+  · intro hy
+    obtain ⟨x, hx_norm, hx_inner⟩ := exists_unit_inner_example72Operator_eq_mul_I hy
+    refine ⟨x, hx_norm, ?_, ?_⟩ <;> simp [hx_inner]
 
 /-- **Example 7.2 (boundary line segment)**:
 `{i t : t ∈ [-1, 1]} ⊆ ∂W(Φ₂)`. -/

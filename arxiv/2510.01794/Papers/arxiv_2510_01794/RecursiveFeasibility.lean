@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2510_01794.PontryaginPolyhedra
 public import Papers.arxiv_2510_01794.DRMPCFormulation
 
 /-!
@@ -17,7 +18,7 @@ public import Papers.arxiv_2510_01794.DRMPCFormulation
 
 This module formalizes Section 4.3, Theorem 14 and the robust
 positive invariance (RPI) of the DRMPC feasible set $\mathcal{X}_N$ in Georg Schildbach,
-*Robust MPC for Large-scale Linear Systems* (`arXiv:2510.01794v1`):
+*Robust MPC for Large-scale Linear Systems* (`arXiv:2510.01794v2`):
 
 1. **Shifted and deadbeat-compensated candidate sequence (`shiftedDRMPCInput`)**:
    given a feasible nominal input sequence $u_{0|0}, \dots, u_{N-1|0}$ at $x_0$ and realized
@@ -56,29 +57,33 @@ positive invariance (RPI) of the DRMPC feasible set $\mathcal{X}_N$ in Georg Sch
   `Papers.arxiv_2510_01794.isFeedbackRPISet_drmpcFeasibleSet`,
   `Papers.arxiv_2510_01794.isRobustPositiveInvariantSet_drmpcFeasibleSet`,
   `Papers.arxiv_2510_01794.drmpc_recursive_feasibility`.
-- `Papers.arxiv_2510_01794.exists_not_recursive_feasible_of_zero_not_mem_tightenedInputSet`.
+- `Papers.arxiv_2510_01794.exists_not_recursive_feasible_of_zero_not_mem_tightenedInputSet`,
+  `Papers.arxiv_2510_01794.exists_not_isFeedbackRPISet_of_zero_not_mem_tightenedInputSet`.
 - `Papers.arxiv_2510_01794.drmpcObjective_shiftedDRMPCInput_add`.
 
 ## Source correspondence
 
-In `RMPCforLSLinear_vs.tex` (`arXiv:2510.01794v1`):
-- Section 4.3, Theorem 14:
+In `RMPCforLSLinear_vs.tex` (`arXiv:2510.01794v2`):
+- Section 4.3, Theorem 14 (`RMPCforLSLinear_vs.tex:524`):
   `shiftedDRMPCInput`, `controlTrajectory_shiftedDRMPCInput_eq`, `IsDRMPCFeasible.step`,
   `dtStep_mem_drmpcFeasibleSet`, `closedLoopState`, `drmpc_recursive_feasibility`,
-  `exists_not_recursive_feasible_of_zero_not_mem_tightenedInputSet`.
-- Section 4.3, RPI characterization of $\mathcal{X}_N$ (Definition 7 `\label{Def:PosInvSet}`):
+  `exists_not_recursive_feasible_of_zero_not_mem_tightenedInputSet`,
+  `exists_not_isFeedbackRPISet_of_zero_not_mem_tightenedInputSet`.
+- Section 4.3, RPI characterization of $\mathcal{X}_N$ (Definition 7, `RMPCforLSLinear_vs.tex:325`):
   `isFeedbackRPISet_drmpcFeasibleSet`, `isRobustPositiveInvariantSet_drmpcFeasibleSet`.
 
 ## Formalization notes
 
-- Theorem 14 (`\label{The:RecFeasibility}`, `RMPCforLSLinear_vs.tex:524`) omits the assumption
-  $0 \in \mathbb{U}_M$; `IsDRMPCFeasible.step`, `isFeedbackRPISet_drmpcFeasibleSet`, and
+- Theorem 14 (`RMPCforLSLinear_vs.tex:524`) omits the assumption $0 \in \mathbb{U}_M$ (also
+  inherited by Theorem 17, `RMPCforLSLinear_vs.tex:553`, via the Definition 15 RPI requirement on
+  $\mathcal{X}_N$); `IsDRMPCFeasible.step`, `isFeedbackRPISet_drmpcFeasibleSet`, and
   `drmpc_recursive_feasibility` formalize the repaired statement under $0 \in \mathbb{U}_M$, while
-  `exists_not_recursive_feasible_of_zero_not_mem_tightenedInputSet` constructs a counterexample
+  `exists_not_recursive_feasible_of_zero_not_mem_tightenedInputSet` and
+  `exists_not_isFeedbackRPISet_of_zero_not_mem_tightenedInputSet` construct a counterexample
   satisfying all standing assumptions of the paper when $0 \notin \mathbb{U}_M$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_01794
 
@@ -91,6 +96,7 @@ section ShiftedCandidate
 /-- Candidate nominal input sequence $\tilde{u}_{0|1}, \dots, \tilde{u}_{N-1|1}$ at step $1$
 formed by shifting $u_{1|0}, \dots, u_{N-1|0}$ (padded with $u_{N|0} = 0$) and adding the
 deadbeat disturbance feedback correction $K_j d_0$ for $j < M$. -/
+@[expose]
 def shiftedDRMPCInput {n m : Type*} [Fintype n] {M N : ℕ}
     (K : Fin M → Matrix m n ℝ) (u : Fin N → m → ℝ) (d₀ : n → ℝ) (j : Fin N) : m → ℝ :=
   extendInputZero u (j.1 + 1) +
@@ -357,6 +363,7 @@ section ClosedLoopRecursiveFeasibility
 /-- Closed-loop state trajectory $x_{k+1} = A x_k + B \kappa(x_k) + d_k$ starting from $x_0$
 under a static state-feedback law $\kappa : \mathbb{R}^n \to \mathbb{R}^m$ and disturbance
 sequence $d : \mathbb{N} \to \mathbb{R}^n$. -/
+@[expose]
 def closedLoopState {n m : Type*} [Fintype n] [Fintype m]
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (κ : (n → ℝ) → (m → ℝ))
     (x₀ : n → ℝ) (d : ℕ → n → ℝ) : ℕ → n → ℝ
@@ -430,7 +437,7 @@ theorem isRobustPositiveInvariantSet_drmpcFeasibleSet {n m : Type*} [Fintype n] 
   ((isFeedbackRPISet_iff_isRobustPositiveInvariantSet A B κ 𝕏 𝕌 𝔻 _).mp
     (isFeedbackRPISet_drmpcFeasibleSet hK hM1 hMN h0D h0U hκ)).2
 
-/-- **Theorem 14 (`\label{The:RecFeasibility}`, recursive feasibility)**: if the DRMPC problem is
+/-- **Theorem 14 (`RMPCforLSLinear_vs.tex:524`, recursive feasibility)**: if the DRMPC problem is
 feasible at $k = 0$ for $x_0 \in \mathcal{X}_N$, then under any DRMPC feedback law $\kappa_N$ and
 any admissible disturbance sequence $d_k \in \mathbb{D}$ ($k \in \mathbb{N}$), the DRMPC problem
 remains feasible for all future closed-loop states $x_k \in \mathcal{X}_N \subseteq \mathbb{X}$
@@ -762,6 +769,37 @@ theorem exists_not_recursive_feasible_of_zero_not_mem_tightenedInputSet :
   simp only [dtStep_def, A, B, Matrix.one_mulVec, hκx₀, Matrix.mulVec_zero, add_zero,
     Pi.add_apply, Pi.zero_apply, x₀, d₀] at hw_term0
   linarith
+
+/-- **Sharpness of $0 \in \mathbb{U}_M$ for RPI invariance (Theorem 14 and Theorem 17)**:
+under the counterexample `exists_not_recursive_feasible_of_zero_not_mem_tightenedInputSet`,
+$\mathcal{X}_2$ fails to be a feedback RPI set under every DRMPC feedback law $\kappa$, showing that
+$0 \in \mathbb{U}_M$ is also strictly necessary for Theorem 17 (`RMPCforLSLinear_vs.tex:553`). -/
+theorem exists_not_isFeedbackRPISet_of_zero_not_mem_tightenedInputSet :
+    ∃ (A B : Matrix (Fin 1) (Fin 1) ℝ) (hctrl : Matrix.IsControllable A B)
+      (K : Fin 1 → Matrix (Fin 1) (Fin 1) ℝ)
+      (𝕏 𝕌 𝔻 : Set (Fin 1 → ℝ)) (ℓ : (Fin 1 → ℝ) → (Fin 1 → ℝ) → ℝ),
+      deadbeatHorizon A B hctrl = 1 ∧
+        IsDeadbeatGainSeq A B 1 K ∧
+        Convex.IsPolytope 𝕏 ∧ Convex.IsPolytope 𝕌 ∧ Convex.IsPolytope 𝔻 ∧
+        (0 : Fin 1 → ℝ) ∈ interior 𝕏 ∧
+        (0 : Fin 1 → ℝ) ∈ interior 𝕌 ∧
+        (0 : Fin 1 → ℝ) ∈ interior 𝔻 ∧
+        (0 : Fin 1 → ℝ) ∈ interior (tightenedStateSet 𝕏 𝔻 A B K 1) ∧
+        (tightenedInputSet 𝕌 𝔻 K 1).Nonempty ∧
+        (0 : Fin 1 → ℝ) ∉ tightenedInputSet 𝕌 𝔻 K 1 ∧
+        (∀ x ∈ 𝕏, ∀ u ∈ 𝕌, ‖x‖ ^ 2 ≤ ℓ x u ∧ ℓ x u ≤ 2 * ‖x‖ ^ 2) ∧
+        Continuous (Function.uncurry ℓ) ∧
+        (∃ κ : (Fin 1 → ℝ) → (Fin 1 → ℝ), IsDRMPCFeedbackLaw A B 𝕏 𝕌 𝔻 K 2 ℓ κ) ∧
+        ∀ κ : (Fin 1 → ℝ) → (Fin 1 → ℝ),
+          IsDRMPCFeedbackLaw A B 𝕏 𝕌 𝔻 K 2 ℓ κ →
+          ¬ IsFeedbackRPISet A B κ 𝕏 𝕌 𝔻 (drmpcFeasibleSet A B 𝕏 𝕌 𝔻 K 2) := by
+  obtain ⟨A, B, hctrl, K, 𝕏, 𝕌, 𝔻, ℓ, x₀, d₀, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11,
+    h12, h13, h14, hx₀, hd₀, hnot⟩ :=
+    exists_not_recursive_feasible_of_zero_not_mem_tightenedInputSet
+  refine ⟨A, B, hctrl, K, 𝕏, 𝕌, 𝔻, ℓ, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13,
+    h14, fun κ hκ hrpi ↦ ?_⟩
+  have hmem := (hrpi.2 x₀ hx₀).2 d₀ hd₀
+  exact hnot κ hκ hmem
 
 end SharpnessCounterexample
 

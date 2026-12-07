@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Edgar Dobriban, "Solving a Research Problem
-   in Mathematical Statistics with AI Assistance", arXiv:2511.18828v1,
-   https://arxiv.org/abs/2511.18828v1. Original paper copyright (c) 2025 the author(s), licensed
+   in Mathematical Statistics with AI Assistance", arXiv:2511.18828v3,
+   https://arxiv.org/abs/2511.18828v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,57 +19,57 @@ import Papers.arxiv_2511_18828.DynamicWasserstein
 
 Assembles the dynamic Benamou–Brenier local Wasserstein perturbation bound (`DynamicWasserstein`),
 the multivariate kernel density estimator upper bounds (`UpperBound`), and the two-hypothesis
-minimax lower bounds (`LowerBound`) into the main minimax theorems of `arXiv:2511.18828`
-(`GPT.tex:234-260`, `\label{thm: pointwise density bounds}`, and `GPT.tex:309-311`).
+minimax lower bounds (`LowerBound`) into the main minimax theorems of `arXiv:2511.18828v3`
+(`GPT.tex:234-260`, Theorem 2.1, and `GPT.tex:309-311`).
 
 ## Main theorems
 
-* `Papers.«arxiv-2511.18828».contam_wassersteinEDist_le` and
-  `Papers.«arxiv-2511.18828».genContam_wassersteinEDist_le`: discharge the `W_{q,r} ≤ ε`
+* `Papers.arxiv_2511_18828.contam_wassersteinEDist_le` and
+  `Papers.arxiv_2511_18828.genContam_wassersteinEDist_le`: discharge the `W_{q,r} ≤ ε`
   constraint for the localized divergence perturbations `contamAltDensity` and
   `genContamAltDensity` (for any spatial dilation `h₀ ≥ 1`) on `x₀ + [-1, 1]^p` via
-  `local_wassersteinEDist_rpow_le_box_lpDensityMeasure` (`lem:local-Wr-d2`).
-* `Papers.«arxiv-2511.18828».eminimaxRisk_lower_bound` and
-  `Papers.«arxiv-2511.18828».minimaxRisk_lower_bound`: unconditional `ℝ≥0∞` and real-valued
+  `local_wassersteinEDist_rpow_le_box_lpDensityMeasure` (`GPT.tex:509-542`, Lemma 3.2).
+* `Papers.arxiv_2511_18828.eminimaxRisk_lower_bound` and
+  `Papers.arxiv_2511_18828.minimaxRisk_lower_bound`: unconditional `ℝ≥0∞` and real-valued
   minimax squared-risk lower bounds `c * max(n ^ (-2s / (2s + p)), ε ^ (2s / (s + 1 + p/r)))`
   over all measurable estimators `{g // Measurable g}` for all `p ≥ 1`, `n ≥ 1`, `s > 0`, `L > 0`,
   `M > 0`, `q ∈ [1, ∞]`, `r ∈ [1, ∞)`, and `ε ∈ (0, 1]` under standard Lean axioms.
-* `Papers.«arxiv-2511.18828».pointwise_density_estimation_euclidean_quadratic`: unconditional
+* `Papers.arxiv_2511_18828.pointwise_density_estimation_euclidean_quadratic`: unconditional
   two-sided minimax rate theorem for `(q, r) = (2, 2)` and every `M > 0`, achieved by kernel
   density estimation at bandwidth `h⋆ = max(n ^ (-1 / (2s + p)), ε ^ (1 / (s + 1 + p/2)))` under
   standard Lean axioms.
-* `Papers.«arxiv-2511.18828».pointwise_density_estimation_wassersteinOne`: unconditional two-sided
+* `Papers.arxiv_2511_18828.pointwise_density_estimation_wassersteinOne`: unconditional two-sided
   minimax rate theorem for `r = 1`, all `q ∈ [1, ∞]`, and every `M > 0` under standard Lean axioms.
-* `Papers.«arxiv-2511.18828».pointwise_density_estimation_classical`: unconditional two-sided
+* `Papers.arxiv_2511_18828.pointwise_density_estimation_classical`: unconditional two-sided
   classical (`ε = 0`) minimax rate theorem for all `q ∈ [1, ∞]`, `r ∈ [1, ∞)`, and `M > 0` under
   standard Lean axioms.
-* `Papers.«arxiv-2511.18828».pointwise_density_estimation_general_lp`: general `ℓ_q^r` Theorem 1
-  (`thm: pointwise density bounds`) for all `p ≥ 1`, `s > 0`, `L > 0`, `M > 0`, `q ∈ [1, ∞]`, and
-  `r ∈ [1, ∞)` (using `PaperLib.MeasureTheory.gangboMcCann_powerCost_displacement_density_le` for
-  `r > 1`).
-* `Papers.«arxiv-2511.18828».pointwise_density_estimation_classical_regime` and
-  `Papers.«arxiv-2511.18828».pointwise_density_estimation_contamination_regime`: regime corollaries
+* `Papers.arxiv_2511_18828.pointwise_density_estimation_general_lp`: general `ℓ_q^r` Theorem 2.1
+  (`GPT.tex:234-247`) for all `p ≥ 1`, `s > 0`, `L > 0`, `M > 0`, `q ∈ [1, ∞]`, and `r ∈ [1, ∞)`
+  (using `PaperLib.MeasureTheory.gangboMcCann_powerCost_displacement_density_le` for `r > 1`,
+  proved under standard Lean axioms).
+* `Papers.arxiv_2511_18828.pointwise_density_estimation_classical_regime` and
+  `Papers.arxiv_2511_18828.pointwise_density_estimation_contamination_regime`: regime corollaries
   for `0 ≤ ε ≤ n ^ (-((s + 1 + p / r) / (2 * s + p)))` and
   `n ^ (-((s + 1 + p / r) / (2 * s + p))) ≤ ε ≤ 1` (`GPT.tex:255-260`).
-* `Papers.«arxiv-2511.18828».v1_suboptimal_bounds_p_one`: initial `p = 1`, `(q, r) = (2, 2)`
+* `Papers.arxiv_2511_18828.v1_suboptimal_bounds_p_one`: initial `p = 1`, `(q, r) = (2, 2)`
   suboptimal lower/upper rate bounds `n ^ (-2s/(2s+1)) ∨ ε ^ (4s/(2s+1)) ≲ M ≲
   n ^ (-2s/(2s+1)) ∨ ε ^ (2s/(s+2))` (`GPT.tex:309-311`), proved under standard Lean axioms.
-* `Papers.«arxiv-2511.18828».joint_nonvacuity_witness` and
-  `Papers.«arxiv-2511.18828».joint_minimax_nonvacuity_witness`: explicit non-degenerate
+* `Papers.arxiv_2511_18828.joint_nonvacuity_witness` and
+  `Papers.arxiv_2511_18828.joint_minimax_nonvacuity_witness`: explicit non-degenerate
   intended-domain witnesses for every `M > 0` establishing joint satisfiability, `f x₀ ≠ f̃ x₀`,
   order-kernel existence, and strictly positive minimax risk.
-* `Papers.«arxiv-2511.18828».holderMinimaxRisk_lower_bound`,
-  `Papers.«arxiv-2511.18828».pointwise_density_estimation_holder_general_lp`,
-  `Papers.«arxiv-2511.18828».pointwise_density_estimation_holder_euclidean_quadratic`,
-  `Papers.«arxiv-2511.18828».pointwise_density_estimation_holder_wassersteinOne`,
-  `Papers.«arxiv-2511.18828».pointwise_density_estimation_holder_classical`, and
-  `Papers.«arxiv-2511.18828».joint_holder_nonvacuity_witness`: minimax lower bound, two-sided
+* `Papers.arxiv_2511_18828.holderMinimaxRisk_lower_bound`,
+  `Papers.arxiv_2511_18828.pointwise_density_estimation_holder_general_lp`,
+  `Papers.arxiv_2511_18828.pointwise_density_estimation_holder_euclidean_quadratic`,
+  `Papers.arxiv_2511_18828.pointwise_density_estimation_holder_wassersteinOne`,
+  `Papers.arxiv_2511_18828.pointwise_density_estimation_holder_classical`, and
+  `Papers.arxiv_2511_18828.joint_holder_nonvacuity_witness`: minimax lower bound, two-sided
   minimax rate theorems, and joint non-vacuity witness for the `(s', L')`-Hölder contamination
   class (`0 < s' ≤ s`, `0 < L'`).
 
 ## Source correspondence
 
-* Section 2.2 (`GPT.tex:234-260`, `\label{thm: pointwise density bounds}`): optimal minimax rate
+* Section 2.2 (`GPT.tex:234-260`, Theorem 2.1): optimal minimax rate
   `max(n ^ (-2s / (2s + p)), ε ^ (2s / (s + 1 + p/r)))`, optimal KDE bandwidth scaling, and
   classical vs. contamination-dominated regimes.
 * Section 3.1 (`GPT.tex:309-311`): initial `p = 1`, `(q, r) = (2, 2)` suboptimal rate bounds.
@@ -78,9 +78,8 @@ minimax lower bounds (`LowerBound`) into the main minimax theorems of `arXiv:251
 
 ## Formalization Notes
 
-See `Papers/arxiv-2511.18828/README.md` for axiom scope and notes on the 1D dynamic `W_2`
-prefactor (`GPT.tex:472, 474, 493`) and contaminated density regularity (`GPT.tex:211`,
-Footnote 2).
+See `README.md` for axiom scope and notes on the 1D dynamic `W_2` prefactor (`GPT.tex:472, 474,
+493`) and contaminated density regularity (`GPT.tex:211`, Footnote 4).
 -/
 
 public section
@@ -232,7 +231,7 @@ private lemma dilated_wassersteinEDist_le {p : ℕ} (hp : 1 ≤ p) {s c₀ τ h 
         rw [← Real.rpow_mul hε0.le, mul_inv_cancel₀ hr_pos.ne', Real.rpow_one]
 
 /-- **Unconditional `W_{q,r} ≤ ε` transport bound for the lower-bound perturbation.**
-Applies `local_wassersteinEDist_rpow_le_box_lpDensityMeasure` (`lem:local-Wr-d2`) and
+Applies `local_wassersteinEDist_rpow_le_box_lpDensityMeasure` (`GPT.tex:509-542`, Lemma 3.2) and
 `contam_box_transport_cost_le` on the unit cube `x₀ + [-1, 1]^p` to verify that
 `W_{q,r}(lowerBaseDensity, contamAltDensity) ≤ ε`. -/
 theorem contam_wassersteinEDist_le {p : ℕ} (hp : 1 ≤ p) {s L : ℝ} (hs : 0 < s) (hL : 0 < L)
@@ -338,7 +337,7 @@ private lemma minimaxRate_eq_contamination_of_ge {p n : ℕ} (hn : 1 ≤ n) {s r
     _ = ε ^ (1 / (s + 1 + (p : ℝ) / r) * (2 * s)) := (Real.rpow_mul hε0.le _ _).symm
     _ = ε ^ (2 * s / (s + 1 + (p : ℝ) / r)) := by congr 1; ring
 
-/-- **Unconditional `ℝ≥0∞` minimax lower bound (`arXiv:2511.18828`, Theorem 1 lower bound).**
+/-- **Unconditional `ℝ≥0∞` minimax lower bound (`arXiv:2511.18828v3`, Theorem 2.1 lower bound).**
 For all `p ≥ 1`, `s > 0`, `L > 0`, `q ∈ [1, ∞]`, `r ∈ [1, ∞)`, and `M > 0`, there exists an
 `(n, ε)`-independent constant `c > 0` such that for every `n ≥ 1` and `ε ∈ (0, 1]`, the `ℝ≥0∞`
 minimax pointwise squared risk over all measurable estimators `{g // Measurable g}` at `x₀` is
@@ -361,7 +360,7 @@ theorem eminimaxRisk_lower_bound {p : ℕ} (hp : 1 ≤ p)
     genContam_eminimaxRisk_lower_bound_of_pos (q := q) hp hn hs hL hr hε0 hε1 hM x₀ hW
   exact ofReal_min_mul_minimaxRate_le hε0 hstat hcontam
 
-/-- **Unconditional minimax lower bound (`arXiv:2511.18828`, Theorem 1 lower bound).**
+/-- **Unconditional minimax lower bound (`arXiv:2511.18828v3`, Theorem 2.1 lower bound).**
 For all `p ≥ 1`, `s > 0`, `L > 0`, `q ∈ [1, ∞]`, `r ∈ [1, ∞)`, and `M > 0`, there exists an
 `(n, ε)`-independent constant `c > 0` such that for every `n ≥ 1` and `ε ∈ (0, 1]`, `minimaxRisk`
 at `x₀` is bounded below by `c * max(n ^ (-2s / (2s + p)), ε ^ (2s / (s + 1 + p/r)))`. -/
@@ -377,7 +376,7 @@ theorem minimaxRisk_lower_bound {p : ℕ} (hp : 1 ≤ p)
   rw [minimaxRisk_def, ← ENNReal.toReal_ofReal hnn]
   exact ENNReal.toReal_mono (eminimaxRisk_ne_top hs hL q r ε x₀) (hlow n hn ε hε0 hε1)
 
-/-- **Theorem 1 (`thm: pointwise density bounds`, Euclidean quadratic `(q, r) = (2, 2)`).**
+/-- **Theorem 2.1 (`GPT.tex:234-247`, Euclidean quadratic `(q, r) = (2, 2)`).**
 For every `p ≥ 1`, `s > 0`, `L > 0`, `M > 0`, and `x₀ ∈ ℝ^p`, there exist `(n, ε)`-independent
 constants `c > 0`, `C > 0`, and an order-`⌈s⌉ - 1` kernel `K` such that for all `n ≥ 1` and
 `ε ∈ (0, 1]`, the minimax pointwise squared risk lies between `c * minimaxRate p n s 2 ε` and
@@ -402,7 +401,7 @@ theorem pointwise_density_estimation_euclidean_quadratic {p : ℕ} (hp : 1 ≤ p
   exact ⟨c, hc, C, hC, K, hK, fun n hn ε hε0 hε1 ↦
     ⟨hlow n hn ε hε0 hε1, (hup n hn ε hε0.le).1, (hup n hn ε hε0.le).2⟩⟩
 
-/-- **Theorem 1 (`thm: pointwise density bounds`, `r = 1`, all `q ∈ [1, ∞]`).**
+/-- **Theorem 2.1 (`GPT.tex:234-247`, `r = 1`, all `q ∈ [1, ∞]`).**
 Unconditional two-sided minimax rate theorem for `1`-Wasserstein contaminations under `ℓ_q`
 ground metrics (`q ∈ [1, ∞]`) and every `M > 0`, proved strictly under standard Lean axioms. -/
 theorem pointwise_density_estimation_wassersteinOne {p : ℕ} (hp : 1 ≤ p)
@@ -423,7 +422,7 @@ theorem pointwise_density_estimation_wassersteinOne {p : ℕ} (hp : 1 ≤ p)
   exact ⟨c, hc, C, hC, K, hK, fun n hn ε hε0 hε1 ↦
     ⟨hlow n hn ε hε0 hε1, (hup n hn ε hε0.le).1, (hup n hn ε hε0.le).2⟩⟩
 
-/-- **Unconditional classical (`ε = 0`) two-sided minimax rate theorem (`arXiv:2511.18828`).**
+/-- **Unconditional classical (`ε = 0`) two-sided minimax rate theorem (`arXiv:2511.18828v3`).**
 For all `p ≥ 1`, `s > 0`, `L > 0`, `q ∈ [1, ∞]`, `r ∈ [1, ∞)`, and `M > 0`, establishes
 `minimaxRisk ≍ n ^ (-2s / (2s + p))` at `ε = 0` with KDE achievability at bandwidth
 `n ^ (-1 / (2s + p))` under standard Lean axioms. -/
@@ -446,11 +445,12 @@ theorem pointwise_density_estimation_classical {p : ℕ} (hp : 1 ≤ p)
     (eminimaxRisk_ne_top hs hL q r 0 x₀)
   exact ⟨hlow, (hup n hn).1, (hup n hn).2⟩
 
-/-- **Theorem 1 (`thm: pointwise density bounds`, general `q ∈ [1, ∞]`, `r ∈ [1, ∞)`).**
+/-- **Theorem 2.1 (`GPT.tex:234-247`, general `q ∈ [1, ∞]`, `r ∈ [1, ∞)`).**
 For all `p ≥ 1`, `s > 0`, `L > 0`, `r ≥ 1`, `M > 0`, `q ∈ [1, ∞]`, and `x₀ ∈ ℝ^p`, establishes the
 unconditional two-sided minimax rate
 `minimaxRate p n s r ε = max(n ^ (-2s / (2s + p)), ε ^ (2s / (s + 1 + p/r)))` achieved by
-kernel density estimation at bandwidth `optimalBandwidth p n s r ε`. -/
+kernel density estimation at bandwidth `optimalBandwidth p n s r ε`, proved strictly under
+standard Lean axioms. -/
 theorem pointwise_density_estimation_general_lp {p : ℕ} (hp : 1 ≤ p)
     {s L M r : ℝ} (hs : 0 < s) (hL : 0 < L) (hr : 1 ≤ r) (hM : 0 < M)
     {q : ℝ≥0∞} [Fact (1 ≤ q)] (x₀ : EuclideanSpace ℝ (Fin p)) :

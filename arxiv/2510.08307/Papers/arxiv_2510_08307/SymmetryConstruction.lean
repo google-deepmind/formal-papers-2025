@@ -13,8 +13,8 @@ module
 public import Papers.arxiv_2510_08307.OddOrderCriteria
 public import Papers.arxiv_2510_08307.SchoutenGradedIdentities
 public import Papers.arxiv_2510_08307.CoordinateSpace
-public import PaperLib.LinearAlgebra.ExteriorPower.WeitzenbockDecomposability
 
+import PaperLib.LinearAlgebra.ExteriorPower.WeitzenbockDecomposability
 import TauCeti.Geometry.Manifold.ContMDiffMap.ExtChartAt
 import TauCeti.Geometry.Manifold.VectorField.CoordinateFrame
 import TauCeti.LinearAlgebra.ExteriorPower.Basic
@@ -23,8 +23,8 @@ import TauCeti.LinearAlgebra.ExteriorPower.Basic
 # Higher-Order Non-Decomposable Generalized Poisson Structures from Symmetries
 
 Formalization of the symmetry multivector construction, non-decomposability, Lie-derivative
-invariance, and generalized `(s - 1)`-Poisson criteria in Theorem 3.1 (`\label{T1}`,
-`main.tex:351-482`), Remark 3.1 (`main.tex:485-495`), and Remark 3.4 (`main.tex:633-635`) from
+invariance, and generalized `(s - 1)`-Poisson criteria in Theorem 3.1
+(`main.tex:351-482`), Remark 3.1 (`main.tex:485-495`), and Remark 3.4 (`main.tex:633-635`) from
 Section 3 of C. Sardón and X. Zhao, *(Quasi) Hamiltonian Systems and Non-Decomposable Poisson
 Geometry* (`arXiv:2510.08307v1`), proved under standard Lean axioms. See `SymmetryHamiltonian`,
 `SymmetryMultiConstruction`, and `SymmetryCounterexamples` for quasi-Hamiltonian / rescaled
@@ -43,9 +43,8 @@ dynamics, Theorem 3.3, and boundary counterexamples.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2510.08307v1`, Section 3, Theorem 3.1
-  `\label{T1}` `main.tex:351-461`, Remark 3.1 `main.tex:485-495`, and Remark 3.4
-  `main.tex:633-635`).
+- `main.tex` (`arXiv:2510.08307v1`, Section 3, Theorem 3.1 `main.tex:351-461`,
+  Remark 3.1 `main.tex:485-495`, and Remark 3.4 `main.tex:633-635`).
 
 ## Formalization notes
 
@@ -179,7 +178,7 @@ private lemma isPointwiseDecomposableAt_of_isNambuPoisson {r : ℕ} (hr : 2 ≤ 
 end ManifoldHelpers
 end Helpers
 
-/-! ### Construction of `𝒩` and multiplier `h̃` (`\label{T1}`) -/
+/-! ### Construction of `𝒩` and multiplier `h̃` (Theorem 3.1, `main.tex:351-371`) -/
 
 section SymmetryConstruction
 
@@ -272,7 +271,7 @@ theorem symmetryReducedMultivector_apply {k : ℕ}
             Fin ((k + 1) + 2) → _) j x) := by rfl
 
 /-- The `(s - 1)`-multivector field `𝒩` (`s = k + 5`, order `k + 4`) constructed in Theorem 3.1
-(`\label{T1}`, `main.tex:366`):
+(`main.tex:366`):
 `𝒩 = Γ ∧ X₁ ∧ ⋯ ∧ X_{s-4} ∧ X_{s-3} ∧ X_{s-2} + Γ ∧ X₁ ∧ ⋯ ∧ X_{s-4} ∧ X_{s-1} ∧ X_s`. -/
 def symmetryMultivector {k : ℕ}
     (Γ : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯)
@@ -409,7 +408,7 @@ theorem not_isPointwiseDecomposableAt_symmetryMultivector {k : ℕ}
   rintro ⟨w, hw⟩; apply hnot; refine ⟨w, ?_⟩
   rw [← hA, ← hB]; dsimp only [symPair]; rw [← symmetryMultivector_apply Γ X x₀]; exact hw
 
-/-- **Theorem 3.1, non-decomposability (`\label{T1}`, `main.tex:368, 401`)**: if
+/-- **Theorem 3.1, non-decomposability (`main.tex:368, 401`)**: if
 `Γ ∧ X₁ ∧ ⋯ ∧ X_s ≢ 0`, then `symmetryMultivector Γ X` is non-decomposable. -/
 theorem not_isDecomposable_symmetryMultivector {k : ℕ}
     {Γ : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯}
@@ -751,6 +750,9 @@ theorem satisfiesCoordLieDerivCondition_symmetryMultivector {k : ℕ} (hk : 1 �
       | succ i =>
         rw [show Fin.castAdd 2 i.succ = (Fin.castAdd 2 i).succ from Fin.ext rfl, Fin.cons_succ,
           Fin.cons_succ, symPair_castAdd, symPair_castAdd]
+    change (((symmetryMultivector Γ X).interiorFunction (coord u)).wedge
+        (SmoothMultivector.lieDeriv (Vsec u) (symmetryMultivector Γ X))) x₀ = 0
+    rw [SmoothMultivector.wedge_apply, symmetryMultivector_def]
     change (exteriorPower.wedge ℝ (TangentSpace I x₀) (k + 3) (k + 4))
         ((SmoothMultivector.wedgeVectorFields (Fin.cons Γ (symPair X 0 1)) +
           SmoothMultivector.wedgeVectorFields (Fin.cons Γ (symPair X 2 3))).interiorFunction
@@ -763,7 +765,7 @@ theorem satisfiesCoordLieDerivCondition_symmetryMultivector {k : ℕ} (hk : 1 �
     rw [hpair_zero _ _ (fun _ ↦ rfl), hpair_zero _ _ hpreAB,
       hpair_zero _ _ (fun c ↦ (hpreAB c).symm), hpair_zero _ _ (fun _ ↦ rfl)]; simp
 
-/-- **Theorem 3.1 & Remark 3.1, generalized Poisson property (`\label{T1}`, `main.tex:368, 485`)**:
+/-- **Theorem 3.1 & Remark 3.1, generalized Poisson property (`main.tex:368, 485`)**:
 for every `k : ℕ` (`s = k + 5 ≥ 5`, both odd and even `s`), if `IsRelaxedSymmetryFamily Γ X` holds,
 then `symmetryMultivector Γ X` defines a generalized `(k + 4)`-Poisson structure on `M`. -/
 theorem isGeneralizedPoisson_symmetryMultivector {k : ℕ}

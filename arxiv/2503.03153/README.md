@@ -1,5 +1,7 @@
 # Substructural Parametricity (`arXiv:2503.03153`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 A complete Lean 4 formalization of *Substructural Parametricity* by C. B. Aberlé, Chris Martens, and Frank Pfenning (`arXiv:2503.03153`), covering Sections 2–9 of `main.tex`: the minimalist ordered calculus, mixed ordered/unrestricted calculus, extended calculus with unit, sums, twist, and purely positive equirecursive types, the unary and binary monoid-indexed algebraic logical predicates, Fundamental Theorems for ordered and linear calculi, pair classifications, ordered list and fold free theorems, binary tree traversal free theorems, and linear list permutation free theorems.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ A complete Lean 4 formalization of *Substructural Parametricity* by C. B. Aberl�
 - **Title**: *Substructural Parametricity*
 - **Author(s)**: C. B. Aberlé, Chris Martens, Frank Pfenning
 - **Copyright**: Copyright © 2025 C. B. Aberlé, Chris Martens, and Frank Pfenning
-- **Source**: https://arxiv.org/abs/2503.03153 (`arXiv:2503.03153`)
+- **Source**: https://arxiv.org/abs/2503.03153 (`arXiv:2503.03153v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -86,7 +86,7 @@ pushforwards along reference-cell affine isomorphisms.
   `literalEvalColMatrix` / `literalCheckSameSpan` matching lines 1979–1994.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_20188
 
@@ -99,7 +99,7 @@ attribute [local instance] EmbeddedPolytopeCell.entityFintype EmbeddedPolytopeCe
 section RowSpanRank
 
 /-- The row-span submodule of a matrix `M : Matrix (Fin m) ι ℝ` in `ι → ℝ`. -/
-def rowSpanSubmodule {m : ℕ} {ι : Type*} (M : Matrix (Fin m) ι ℝ) : Submodule ℝ (ι → ℝ) :=
+@[expose] def rowSpanSubmodule {m : ℕ} {ι : Type*} (M : Matrix (Fin m) ι ℝ) : Submodule ℝ (ι → ℝ) :=
   Submodule.span ℝ (Set.range M)
 
 theorem rowSpanSubmodule_def {m : ℕ} {ι : Type*} (M : Matrix (Fin m) ι ℝ) :
@@ -164,7 +164,7 @@ section SpanVerification
 
 /-- Row-wise evaluation matrix of a family `A : Fin n → (Fin d → ℝ) → (Fin s → ℝ)` at sample points
 `P : Fin np → (Fin d → ℝ)`, placing the evaluated components of function `A k` in row `k`. -/
-def evalRowMatrix {n np s d : ℕ} (P : Fin np → (Fin d → ℝ))
+@[expose] def evalRowMatrix {n np s d : ℕ} (P : Fin np → (Fin d → ℝ))
     (A : Fin n → (Fin d → ℝ) → (Fin s → ℝ)) : Matrix (Fin n) (Fin np × Fin s) ℝ :=
   Matrix.of fun k ij ↦ A k (P ij.1) ij.2
 
@@ -179,7 +179,7 @@ theorem evalRowMatrix_def {n np s d : ℕ} (P : Fin np → (Fin d → ℝ))
 /-- Same-shape span-verification predicate for two families of functions with value size `s`:
 checks that `evalRowMatrix P A` and `evalRowMatrix P B` have the same rank and that vertical
 stacking does not increase the rank. -/
-def checkSameSpan {na nb np s d : ℕ} (P : Fin np → (Fin d → ℝ))
+@[expose] def checkSameSpan {na nb np s d : ℕ} (P : Fin np → (Fin d → ℝ))
     (A : Fin na → (Fin d → ℝ) → (Fin s → ℝ))
     (B : Fin nb → (Fin d → ℝ) → (Fin s → ℝ)) : Prop :=
   (evalRowMatrix P A).rank = (evalRowMatrix P B).rank ∧
@@ -209,7 +209,7 @@ theorem checkSameSpan_refl {n np s d : ℕ} (P : Fin np → (Fin d → ℝ))
 
 /-- General-shape span-verification predicate, first requiring equal value sizes `sa = sb` before
 performing the rank check `checkSameSpan`. -/
-def checkSameSpanShape {na nb np sa sb d : ℕ} (P : Fin np → (Fin d → ℝ))
+@[expose] def checkSameSpanShape {na nb np sa sb d : ℕ} (P : Fin np → (Fin d → ℝ))
     (A : Fin na → (Fin d → ℝ) → (Fin sa → ℝ))
     (B : Fin nb → (Fin d → ℝ) → (Fin sb → ℝ)) : Prop :=
   ∃ hs : sa = sb, checkSameSpan P A (hs ▸ B)
@@ -236,7 +236,7 @@ theorem not_checkSameSpanShape_of_ne {na nb np sa sb d : ℕ} (hne : sa ≠ sb)
 /-- A finite point set `P` on an entity `E ⊆ ℝ^d` is **distinguishing** for a function space `U`
 if every sample point lies in `E` and any function `f ∈ U` vanishing at all `P i` vanishes
 identically on `E`. -/
-def IsDistinguishingPointSet {np s d : ℕ} (E : Set (Fin d → ℝ))
+@[expose] def IsDistinguishingPointSet {np s d : ℕ} (E : Set (Fin d → ℝ))
     (P : Fin np → (Fin d → ℝ))
     (U : Submodule ℝ ((Fin d → ℝ) → (Fin s → ℝ))) : Prop :=
   (∀ i, P i ∈ E) ∧ ∀ f ∈ U, (∀ i, f (P i) = 0) → Set.EqOn f 0 E
@@ -323,7 +323,7 @@ section LiteralAlgorithm
 
 /-- Column-wise evaluation matrix `M_A ∈ ℝ^{n_P × (n · s)}` with sample points indexing rows and
 `(function, component)` pairs indexing columns (`M_{i, (k, j)} = A k (P i) j`). -/
-def literalEvalColMatrix {n np s d : ℕ} (P : Fin np → (Fin d → ℝ))
+@[expose] def literalEvalColMatrix {n np s d : ℕ} (P : Fin np → (Fin d → ℝ))
     (A : Fin n → (Fin d → ℝ) → (Fin s → ℝ)) : Matrix (Fin np) (Fin n × Fin s) ℝ :=
   Matrix.of fun i kj ↦ A kj.1 (P i) kj.2
 
@@ -337,7 +337,7 @@ theorem literalEvalColMatrix_def {n np s d : ℕ} (P : Fin np → (Fin d → ℝ
 
 /-- Vertical-stacking rank check applied to two equal-sized families (`na = nb = n`) using the
 column-wise evaluation matrix `literalEvalColMatrix`. -/
-def literalCheckSameSpan {n np s d : ℕ} (P : Fin np → (Fin d → ℝ))
+@[expose] def literalCheckSameSpan {n np s d : ℕ} (P : Fin np → (Fin d → ℝ))
     (A B : Fin n → (Fin d → ℝ) → (Fin s → ℝ)) : Prop :=
   (literalEvalColMatrix P A).rank = (literalEvalColMatrix P B).rank ∧
     (literalEvalColMatrix P A).rank =
@@ -361,7 +361,7 @@ variable {d s np : ℕ} {W : Type*} [AddCommGroup W] [Module ℝ W]
 /-- Same-cell verification conditions comparing two Ciarlet finite elements `E₀` and `E₁`:
 equality of reference cells, equality of local function spaces, equal per-entity DOF counts, and
 equality of the restricted spans of basis functions outside `closureSet e` on every sub-entity. -/
-def verifySameCellVariant (E₀ E₁ : CiarletElement d W) : Prop :=
+@[expose] def verifySameCellVariant (E₀ E₁ : CiarletElement d W) : Prop :=
   ∃ hc : E₀.cell = E₁.cell, E₀.space = E₁.space ∧
     (∀ e : E₁.cell.Entity,
       ((hc ▸ E₀.dual : CiarletDualBasis E₁.cell E₀.space).entityDofIndices e).card =
@@ -419,7 +419,7 @@ theorem verifySameCellVariant_of_closureDofSpan_eq {E₀ E₁ : CiarletElement d
 
 /-- Flatten `W`-valued functions on `ℝ^d` into `(Fin s → ℝ)`-valued functions via
 `reprW : W ≃ₗ[ℝ] (Fin s → ℝ)`. -/
-def flattenValueEquiv (reprW : W ≃ₗ[ℝ] (Fin s → ℝ)) :
+@[expose] def flattenValueEquiv (reprW : W ≃ₗ[ℝ] (Fin s → ℝ)) :
     ((Fin d → ℝ) → W) ≃ₗ[ℝ] ((Fin d → ℝ) → (Fin s → ℝ)) :=
   { toFun := fun f x ↦ reprW (f x), invFun := fun g x ↦ reprW.symm (g x),
     left_inv := fun f ↦ funext fun x ↦ reprW.symm_apply_apply (f x),
@@ -448,13 +448,13 @@ private lemma submodule_eq_of_map_equiv {M N : Type*} [AddCommGroup M] [Module �
     rwa [← e.injective hyx]
 
 /-- The `reprW`-flattened nodal basis family `Fin L.dim → (Fin d → ℝ) → (Fin s → ℝ)` of `L`. -/
-noncomputable def flatBasisFamily {cell : PolytopeCell d}
+@[expose] noncomputable def flatBasisFamily {cell : PolytopeCell d}
     {space : Submodule ℝ ((Fin d → ℝ) → W)} (reprW : W ≃ₗ[ℝ] (Fin s → ℝ))
     (L : CiarletDualBasis cell space) : Fin L.dim → (Fin d → ℝ) → (Fin s → ℝ) :=
   fun k ↦ flattenValueEquiv reprW (L.basisFun k).1
 
 /-- The finite set of DOF indices of `L` not associated with `closure(e)`. -/
-def CiarletDualBasis.nonClosureDofIndices {cell : PolytopeCell d}
+@[expose] def CiarletDualBasis.nonClosureDofIndices {cell : PolytopeCell d}
     {space : Submodule ℝ ((Fin d → ℝ) → W)} (L : CiarletDualBasis cell space)
     (e : cell.Entity) : Finset (Fin L.dim) :=
   Finset.univ.filter fun i ↦ i ∉ L.closureDofIndices e
@@ -465,13 +465,13 @@ def CiarletDualBasis.nonClosureDofIndices {cell : PolytopeCell d}
     i ∈ L.nonClosureDofIndices e ↔ i ∉ L.closureDofIndices e := by simp [nonClosureDofIndices]
 
 /-- Enumeration equivalence `Fin (L.nonClosureDofIndices e).card ≃ ↥(L.nonClosureDofIndices e)`. -/
-noncomputable def CiarletDualBasis.nonClosureDofEquiv {cell : PolytopeCell d}
+@[expose] noncomputable def CiarletDualBasis.nonClosureDofEquiv {cell : PolytopeCell d}
     {space : Submodule ℝ ((Fin d → ℝ) → W)} (L : CiarletDualBasis cell space) (e : cell.Entity) :
     Fin (L.nonClosureDofIndices e).card ≃ L.nonClosureDofIndices e :=
   Fintype.equivOfCardEq (by rw [Fintype.card_fin, Fintype.card_coe])
 
 /-- The `reprW`-flattened family of nodal basis functions of `L` outside `closure(e)`. -/
-noncomputable def flatNonClosureBasisFamily {cell : PolytopeCell d}
+@[expose] noncomputable def flatNonClosureBasisFamily {cell : PolytopeCell d}
     {space : Submodule ℝ ((Fin d → ℝ) → W)} (reprW : W ≃ₗ[ℝ] (Fin s → ℝ))
     (L : CiarletDualBasis cell space) (e : cell.Entity) :
     Fin (L.nonClosureDofIndices e).card → (Fin d → ℝ) → (Fin s → ℝ) :=
@@ -504,7 +504,7 @@ private lemma span_restrict_flatNonClosureBasisFamily {cell : PolytopeCell d}
 cells, equal space dimensions, `checkSameSpan` on `Pcell` for the `reprW`-flattened nodal bases,
 equal per-entity DOF counts, and `checkSameSpan` on `Pe e` for the `reprW`-flattened non-closure
 basis functions on every sub-entity `e`. -/
-def verifySameCellBySpan (reprW : W ≃ₗ[ℝ] (Fin s → ℝ)) (E₀ E₁ : CiarletElement d W)
+@[expose] def verifySameCellBySpan (reprW : W ≃ₗ[ℝ] (Fin s → ℝ)) (E₀ E₁ : CiarletElement d W)
     (Pcell : Fin np → (Fin d → ℝ)) {npe : E₁.cell.Entity → ℕ}
     (Pe : ∀ e : E₁.cell.Entity, Fin (npe e) → (Fin d → ℝ)) : Prop :=
   ∃ hc : E₀.cell = E₁.cell,
@@ -642,7 +642,7 @@ structure PolytopeCellIso (cell₀ cell₁ : PolytopeCell d) where
     e' ∈ cell₀.closureSet e ↔ entityEquiv e' ∈ cell₁.closureSet (entityEquiv e)
 
 /-- Identity `PolytopeCellIso` on a reference polytope cell `cell`. -/
-def PolytopeCellIso.refl (cell : PolytopeCell d) : PolytopeCellIso cell cell where
+@[expose] def PolytopeCellIso.refl (cell : PolytopeCell d) : PolytopeCellIso cell cell where
   map := AffineEquiv.refl ℝ (Fin d → ℝ); map_refCell := by simp
   entityEquiv := Equiv.refl cell.Entity; map_entitySet _ := by simp
   entityDim_eq _ := rfl; closureSet_eq _ _ := Iff.rfl
@@ -656,7 +656,7 @@ abbrev IsEntityLocalPushforward {cell₀ cell₁ : PolytopeCell d} (iso : Polyto
 
 /-- Linear isomorphism between a subspace `space` and its image `space.map push.toLinearMap`
 under an ambient linear equivalence `push`. -/
-def pushSpaceEquiv (space : Submodule ℝ ((Fin d → ℝ) → W))
+@[expose] def pushSpaceEquiv (space : Submodule ℝ ((Fin d → ℝ) → W))
     (push : ((Fin d → ℝ) → W) ≃ₗ[ℝ] ((Fin d → ℝ) → W)) :
     space ≃ₗ[ℝ] space.map push.toLinearMap :=
   { toFun := fun p ↦ ⟨push p.1, Submodule.mem_map_of_mem p.2⟩,
@@ -670,7 +670,7 @@ def pushSpaceEquiv (space : Submodule ℝ ((Fin d → ℝ) → W))
 /-- Push forward a Ciarlet finite element `E₀` onto another reference cell `cell₁` along a cell
 isomorphism `iso : PolytopeCellIso E₀.cell cell₁` and a sub-entity-local linear function-space
 isomorphism `push`. -/
-def CiarletElement.pushforward {cell₁ : PolytopeCell d} (E₀ : CiarletElement d W)
+@[expose] def CiarletElement.pushforward {cell₁ : PolytopeCell d} (E₀ : CiarletElement d W)
     (iso : PolytopeCellIso E₀.cell cell₁) (push : ((Fin d → ℝ) → W) ≃ₗ[ℝ] ((Fin d → ℝ) → W))
     (hloc : IsEntityLocalPushforward iso push) : CiarletElement d W where
   cell := cell₁
@@ -719,7 +719,7 @@ basis functions of `E₀`. -/
 
 /-- Scalar / identity pushforward `FiniteElement.idPushforward` along `Φ : X ≃ Y` as a
 `LinearEquiv`. -/
-def idPushforwardEquiv {X Y : Type*} (Φ : X ≃ Y) : (X → W) ≃ₗ[ℝ] (Y → W) :=
+@[expose] def idPushforwardEquiv {X Y : Type*} (Φ : X ≃ Y) : (X → W) ≃ₗ[ℝ] (Y → W) :=
   LinearEquiv.ofLinearMap
     (FiniteElement.idPushforward (R := ℝ) Φ)
     (FiniteElement.idPushforward (R := ℝ) Φ.symm)
@@ -741,6 +741,7 @@ theorem CiarletElement.pushforward_idPushforward_locality {cell₀ cell₁ : Pol
 
 /-- Cross-cell verification condition comparing `E₀` (pushed forward to `E₁.cell` along `iso` and
 `push`) against `E₁`. -/
+@[expose]
 def verifyCrossCellVariant (E₀ E₁ : CiarletElement d W) (iso : PolytopeCellIso E₀.cell E₁.cell)
     (push : ((Fin d → ℝ) → W) ≃ₗ[ℝ] ((Fin d → ℝ) → W))
     (hloc : IsEntityLocalPushforward iso push) : Prop :=

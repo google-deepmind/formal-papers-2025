@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Steffen Schotthöfer, H. Lexie Yang, Stefan
    Schnake, "Dynamical Low-Rank Compression of Neural Networks with Robustness under Adversarial
-   Attacks", arXiv:2505.08022 (v1), https://arxiv.org/abs/2505.08022. Original paper copyright
+   Attacks", arXiv:2505.08022 (v3), https://arxiv.org/abs/2505.08022. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 # Spectral Robustness Regularizer and Singular-Value Variance Identity
 
 This module formalizes the spectral robustness regularizer $\mathcal{R}$ introduced in Section 4
-of Schotthöfer, Yang, and Schnake (`arXiv:2505.08022v1`), together with its Frobenius trace
+of Schotthöfer, Yang, and Schnake (`arXiv:2505.08022v3`), together with its Frobenius trace
 expansion, squared singular-value variance formula, orthogonal invariance, and dimensional shift
 under rectangular orthonormal-column embeddings.
 
@@ -52,7 +52,7 @@ $$\mathcal{R}(S) = \|S^\top S - \alpha_S^2 I_r\|_F, \qquad \alpha_S^2 = \frac{1}
 
 ## Source correspondence
 
-- `output.tex` (`arXiv:2505.08022v1`):
+- `output.tex` (`arXiv:2505.08022v3`):
   - Section 4, Equation (2) (`\label{eqn:regularizer}`, lines 246–252): `alphaSq`,
     `residualMatrix`, `robustnessRegularizer`.
   - Section 4, Equation (3) (`\label{eqn:regularizer_std}`, lines 255–259) and Appendix C

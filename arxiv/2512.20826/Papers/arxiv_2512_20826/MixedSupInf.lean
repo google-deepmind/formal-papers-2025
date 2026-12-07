@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simon Foucart, "Optimal Algorithms for
-   Nonlinear Estimation with Convex Models", arXiv:2512.20826 (v3),
+   Nonlinear Estimation with Convex Models", arXiv:2512.20826 (v1),
    https://arxiv.org/abs/2512.20826.
    Original paper copyright (c) 2025 Simon Foucart (retained under CC BY 4.0), licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
@@ -18,11 +18,11 @@ public import Mathlib.Data.Fin.Tuple.Sort
 /-!
 # Mixed Supremum-Infimum Optimal Estimation (`arxiv-2512.20826`)
 
-Formalization of Section 2.2 (the mixed sup-inf-affine optimality theorem `\label{ThmExt}`,
+Formalization of Section 2.2 (the mixed sup-inf-affine optimality theorem Theorem 3,
 the `\ell`-th largest value of linear functionals `\gamma^\downarrow_\ell`, and the difference of
 suprema of linear functionals) and Section 2.3 (extension of optimal sup-inf-affine estimation to
-inaccurate observations) of `arXiv:2512.20826v3`. (The finite-codimensional Hahn--Banach infimum
-extension `\label{LemHB}` and its counterexamples live in
+inaccurate observations) of `arXiv:2512.20826v1`. (The finite-codimensional Hahn--Banach infimum
+extension Lemma 2 and its counterexamples live in
 `Papers.«arxiv-2512.20826».HahnBanachInfimum`.)
 
 ## Main declarations
@@ -30,8 +30,8 @@ extension `\label{LemHB}` and its counterexamples live in
 * `Papers.«arxiv-2512.20826».exists_keyInfSup_bound`,
   `Papers.«arxiv-2512.20826».optimal_supInfAffine_of_supInf_infSup_linear`,
   `Papers.«arxiv-2512.20826».optimal_supInfAffine_of_supInf_infSup`: separation bound
-  (`\eqref{KEYInfSup}`) and existence of genuinely optimal sup-inf-affine estimation functionals
-  (`\label{ThmExt}`).
+  (Eq. (5)) and existence of genuinely optimal sup-inf-affine estimation functionals
+  (Theorem 3).
 * `Papers.«arxiv-2512.20826».kthLargest`, `Papers.«arxiv-2512.20826».kthLargest_def`,
   `Papers.«arxiv-2512.20826».kthLargest_antitone`,
   `Papers.«arxiv-2512.20826».kthLargest_eq_sup_inf`,
@@ -53,9 +53,9 @@ extension `\label{LemHB}` and its counterexamples live in
 
 ## Source correspondence
 
-Read against `OR_NonlinearQ_v3.tex` (`arXiv:2512.20826v3`):
+Read against `OR_NonlinearQ_v3.tex` (`arXiv:2512.20826v1`):
 
-* Section 2.2 (`\eqref{KEYInfSup}`, `\label{ThmExt}`, lines 654--799):
+* Section 2.2 (Eq. (5), Theorem 3, lines 654--799):
   `Papers.«arxiv-2512.20826».exists_keyInfSup_bound`,
   `Papers.«arxiv-2512.20826».optimal_supInfAffine_of_supInf_infSup_linear`,
   `Papers.«arxiv-2512.20826».optimal_supInfAffine_of_supInf_infSup`.
@@ -71,10 +71,10 @@ Read against `OR_NonlinearQ_v3.tex` (`arXiv:2512.20826v3`):
 
 ## Formalization Notes
 
-The main mixed sup-inf-affine theorem (`\label{ThmExt}`) is proved here directly on convex sets
+The main mixed sup-inf-affine theorem (Theorem 3) is proved here directly on convex sets
 `K` containing `0` (or merely nonempty) via finite-dimensional separation
 (`Papers.«arxiv-2512.20826».exists_linear_sep_of_concave_convex`), without requiring `K` to be
-absorbing or invoking the unbounded-below infinite-index version of `\label{LemHB}`.
+absorbing or invoking the unbounded-below infinite-index version of Lemma 2.
 -/
 
 public section
@@ -120,9 +120,9 @@ private lemma sub_le_two_mul_intrinsicError {F α : Type*} {K : Set F} {Λ : F �
   have hle : (γ f' - γ f'') / 2 ≤
       sSup ((fun p : F × F ↦ (γ p.1 - γ p.2) / 2) '' sameObsPairs K Λ) :=
     le_csSup (bddAbove_intrinsicError_iff_sub.mp hbdd) ⟨(f', f''), hmem, rfl⟩
-  rw [← intrinsicError_eq_sSup_sub K Λ γ] at hle; linarith
+  rw [← intrinsicError_eq_sSup_sub K Λ γ hbdd] at hle; linarith
 
-/-- Key separation inequality (`\eqref{KEYInfSup}`) for mixed sup-inf / inf-sup linear
+/-- Key separation inequality (Eq. (5)) for mixed sup-inf / inf-sup linear
 functionals: for each `(aStar, bStar) : A × B`, there exists `c : Fin m → ℝ` separating
 `(⨅ i : I_ aStar, γᵢ i.1 f') - ∑ k, c k * Λ f' k` from
 `(⨆ j : J_ bStar, γᵢ j.1 f'') - ∑ k, c k * Λ f'' k` within `2 * intrinsicError K Λ γ`
@@ -161,7 +161,7 @@ theorem exists_keyInfSup_bound {F : Type*} [AddCommGroup F] [Module ℝ F] {m : 
     rw [← Finset.sum_sub_distrib]; exact Finset.sum_congr rfl fun k _ ↦ by ring
   linarith
 
-/-- Linear-space version of the mixed sup-inf-affine optimality theorem (`\label{ThmExt}`):
+/-- Linear-space version of the mixed sup-inf-affine optimality theorem (Theorem 3):
 on any nonempty convex set `K` in a real vector space `F`, if `γ` admits both a sup-inf and an
 inf-sup linear representation over `K` with nonempty bounded inner sets and bounded outer
 representations, and `intrinsicError K Λ γ` is finite, then there exists a sup-inf-affine
@@ -240,7 +240,7 @@ theorem optimal_supInfAffine_of_supInf_infSup_linear {F : Type*} [AddCommGroup F
   exact ⟨c₀, c, fun f hf ↦ ⟨fun a ↦ hbdd_B a f hf, hbdd_A f hf⟩,
     (bddAbove_and_worstCaseError_le_iff hK_ne).mpr hpt⟩
 
-/-- Mixed sup-inf-affine optimality theorem (`\label{ThmExt}`): on any convex set `K`
+/-- Mixed sup-inf-affine optimality theorem (Theorem 3): on any convex set `K`
 containing `0` in a normed space `F`, if `γ` admits both a sup-inf and an inf-sup representation
 in terms of bounded linear functionals `γᵢ : ι → StrongDual ℝ F` over `K` with nonempty bounded
 inner sets and bounded outer representations, and `intrinsicError K Λ γ` is finite, then there

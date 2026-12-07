@@ -24,13 +24,13 @@ import TauCeti.Algebra.BigOperators.ZPow
 
 Formalization of Sections 6.2 and 6.3 of Lupoian (`arXiv:2502.04084v1`):
 
-* **Theorem `\ref{basis3}`** (`unitIQModConstBasis`, `basis3`, `basis3_fn`): $\{I_1, \ldots, I_n\}$
+* **Theorem 3** (`unitIQModConstBasis`, `basis3`, `basis3_fn`): $\{I_1, \ldots, I_n\}$
   is a $\mathbb{Z}$-basis of $\mathcal{F}^\mathbb{Q}(p) / \mathbb{C}^\times$.
 * **Corollary (`main.tex:1050-1061`)** (`C_1_infty_equiv_C_1_Q`): the canonical inclusion
   $\mathcal{C}_1^\infty(p) \hookrightarrow \mathcal{C}_1^\mathbb{Q}(p)$ is an isomorphism.
 * Galois action `galActC1` on `C_1 d`, the rational cuspidal subgroup `C_1_rat d`, explicit
   Hilbert-90 / cyclic norm-kernel identity `norm_ker_eq_sub_sigma_principalDiv_c`, and
-  **Proposition `\ref{c1inf}`** (`C_1_Q_equiv_C_1_rat`, `C_1_infty_equiv_C_1_rat`,
+  **Proposition 19** (`C_1_Q_equiv_C_1_rat`, `C_1_infty_equiv_C_1_rat`,
   `c1inf_subgroups_eq`, `main.tex:1063-1083`).
 -/
 
@@ -45,7 +45,7 @@ namespace Papers.arxiv_2502_04084
 
 namespace PrimeData
 
-/-! ### 1. Proof of Theorem `\ref{basis3}` and `C_1^∞(p) ≃+ C_1^ℚ(p)` (§6.2, §6.3) -/
+/-! ### 1. Proof of Theorem 3 and `C_1^∞(p) ≃+ C_1^ℚ(p)` (§6.2, §6.3) -/
 
 private lemma unitIn_repr (d : PrimeData) :
     ∃ e : Fin d.n → ℤ, d.X1Congruences e 0 ∧ (∑ j : Fin d.n, e j = 12) ∧
@@ -220,19 +220,19 @@ theorem bijective_unitIQModConstMap (d : PrimeData) :
     exact (d.mkQModConst_eq_zero_iff _).mpr hdiff
 
 /-- `ℤ`-linear equivalence `(Fin (d.n - 1) ⊕ Unit → ℤ) ≃ₗ[ℤ] F_Q_mod_const d`
-(`Theorem \ref{basis3}`, using `CongruenceSubgroup.takagi_cuspidalClassNumber_Gamma1_prime`). -/
+(Theorem 3, using `CongruenceSubgroup.takagi_cuspidalClassNumber_Gamma1_prime`). -/
 noncomputable def unitIQModConstEquiv (d : PrimeData) :
     (Fin (d.n - 1) ⊕ Unit → ℤ) ≃ₗ[ℤ] F_Q_mod_const d :=
   LinearEquiv.ofBijective d.unitIQModConstMap d.bijective_unitIQModConstMap
 
-/-- **Theorem `\ref{basis3}`** (`main.tex:431-446, 1004-1038`): `(I_1, ..., I_{n-1}, I_n)` forms a
+/-- **Theorem 3** (`main.tex:431-446, 1004-1038`): `(I_1, ..., I_{n-1}, I_n)` forms a
 `ℤ`-basis of `F^ℚ(p) / ℂˣ` (using
 `CongruenceSubgroup.takagi_cuspidalClassNumber_Gamma1_prime`). -/
 noncomputable def unitIQModConstBasis (d : PrimeData) :
     Module.Basis (Fin (d.n - 1) ⊕ Unit) ℤ (F_Q_mod_const d) :=
   (Pi.basisFun ℤ (Fin (d.n - 1) ⊕ Unit)).map d.unitIQModConstEquiv
 
-/-- **Theorem `\ref{basis3}` (unique multiplicative decomposition in `F_Q d`)** (`main.tex:1031`,
+/-- **Theorem 3 (unique multiplicative decomposition in `F_Q d`)** (`main.tex:1031`,
 using `CongruenceSubgroup.takagi_cuspidalClassNumber_Gamma1_prime`). -/
 theorem basis3 (d : PrimeData) (u : F_Q d) :
     ∃! p : ℂˣ × (Fin (d.n - 1) → ℤ) × ℤ,
@@ -287,7 +287,7 @@ theorem basis3 (d : PrimeData) (u : F_Q d) :
     exact mul_right_cancel hcvq'
   exact Prod.ext (d.constantUnit_injective hc_eq) rfl
 
-/-- **Theorem `\ref{basis3}` (pointwise form on `ℍ`)** (`main.tex:431-446`, using
+/-- **Theorem 3 (pointwise form on `ℍ`)** (`main.tex:431-446`, using
 `CongruenceSubgroup.takagi_cuspidalClassNumber_Gamma1_prime`). -/
 theorem basis3_fn (d : PrimeData) {g : ℍ → ℂ}
     (hg : ModularForm.IsModularUnit (CongruenceSubgroup.Gamma1 d.p) g)
@@ -347,7 +347,7 @@ isomorphism `C_1^∞(p) ≃+ C_1^ℚ(p)`. -/
 noncomputable def C_1_infty_equiv_C_1_Q (d : PrimeData) : C_1_infty d ≃+ C_1_Q d :=
   AddEquiv.ofBijective d.C_1_infty_to_C_1_Q d.bijective_C_1_infty_to_C_1_Q
 
-/-! ### 2. Galois Action on `C_1(p)` and Proposition `\ref{c1inf}` (`main.tex:1063-1083`) -/
+/-! ### 2. Galois Action on `C_1(p)` and Proposition 19 (`main.tex:1063-1083`) -/
 
 /-- Canonical generator `σ_α = galToZMod.symm d.uα` of `Gal(ℚ(ζ_p) / ℚ)` (`main.tex:1077`). -/
 noncomputable def galGen (d : PrimeData) : CyclotomicField d.p ℚ ≃ₐ[ℚ] CyclotomicField d.p ℚ :=
@@ -804,7 +804,7 @@ theorem bijective_C_1_Q_to_C_1_rat (d : PrimeData) :
     rw [d.C_1_Q_to_C_1_mk, QuotientAddGroup.eq]
     simp [sub_eq_add_neg, add_assoc]
 
-/-- **Proposition `\ref{c1inf}` (`main.tex:1063-1083`)**: the canonical inclusion
+/-- **Proposition 19 (`main.tex:1063-1083`)**: the canonical inclusion
 `C_1^ℚ(p) →+ C_1(p)(ℚ)` is an isomorphism (using
 `CongruenceSubgroup.takagi_cuspidalClassNumber_Gamma1_prime`). -/
 noncomputable def C_1_Q_equiv_C_1_rat (d : PrimeData) : C_1_Q d ≃+ d.C_1_rat :=

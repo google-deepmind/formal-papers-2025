@@ -1,22 +1,24 @@
 # Formalization of `arXiv:2502.06520`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Cancellation of a critical pair in discrete Morse theory and its effect on (co)boundary operators*
 - **Author(s)**: Anupam Mondal, Sajal Mukherjee, Pritam Chandra Pramanik
 - **Copyright**: Copyright © 2025–2026 Anupam Mondal, Sajal Mukherjee, Pritam Chandra Pramanik (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.06520 (`arXiv:2502.06520v1`, February 2025 preprint); subsequently published in *Advances in Applied Mathematics*, Volume 178, July 2026, 103094, DOI: https://doi.org/10.1016/j.aam.2026.103094
+- **Source**: https://arxiv.org/abs/2502.06520 (`arXiv:2502.06520v2`, February 2025 preprint); subsequently published in *Advances in Applied Mathematics*, Volume 178, July 2026, 103094, DOI: https://doi.org/10.1016/j.aam.2026.103094
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This package formalizes all definitions, observations, lemmas, propositions, theorems, remarks, and Appendix A computations of Mondal, Mukherjee, and Pramanik (`arXiv:2502.06520v1`, `boundary.tex`) over arbitrary unital rings `R` (and `ℤ` for integer homology and the matching complex `M(K_7)`), inside `namespace Papers.arxiv_2502_06520`, using standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) only. Two minor typographical discrepancies in the source paper documented below under `## Formalization Notes` are proved via explicit counterexamples and sharp repairs, and all downstream results are proved in full.
+This package formalizes all definitions, observations, lemmas, propositions, theorems, remarks, and Appendix A computations of Mondal, Mukherjee, and Pramanik (`arXiv:2502.06520v2`, `boundary.tex`) over arbitrary unital rings `R` (and `ℤ` for integer homology and the matching complex `M(K_7)`), inside `namespace Papers.arxiv_2502_06520`, using standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) only. Two minor typographical discrepancies in the source paper documented below under `## Formalization Notes` are proved via explicit counterexamples and sharp repairs, and all downstream results are proved in full.
 
 ## Formalization Notes
 
-During formalization of `boundary.tex` (`arXiv:2502.06520v1`), two minor typographical discrepancies in the source paper were identified and resolved with explicit counterexamples and sharp repairs:
+During formalization of `boundary.tex` (`arXiv:2502.06520v2`), two minor typographical discrepancies in the source paper were identified and resolved with explicit counterexamples and sharp repairs:
 
 1. **Endpoint Typo in the Middle Factor of Lemma 3.4 (`boundary.tex:918-919`):**
    - **Source statement (Lemma 3.4):** The second factor in the subtracted product sums $w(P)$ over $\mathcal{V}$-trajectories $P$ from $\sigma_j$ to $\sigma_0$.

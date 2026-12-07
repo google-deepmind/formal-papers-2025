@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2503.05355"
     source_category: "arxiv"
     arxiv: "2503.05355"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     language: "en"
     note: "arXiv open-access under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/); first author is listed as \"Alexader V. Gheorghiu\" in arXiv metadata and typeset as \"Alexander V. Gheorghiu\" in main.tex."
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tamara Broderick, Ali Jadbabaie, Vanessa
    Lin, Manuel Quintero, Arnab Sarker, Sean R. Sinclair, "Network and Risk Analysis of Surety
-   Bonds", arXiv:2511.05691 (v1), https://arxiv.org/abs/2511.05691. Original paper copyright (c)
+   Bonds", arXiv:2511.05691 (v2), https://arxiv.org/abs/2511.05691. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 # Stochastic Failure Propagation Dynamics and Canonical Markov Chain Law
 
 This module formalizes the discrete-time stochastic failure propagation process `(X^t)_{t ∈ ℕ}` on
-the binary state space `V → Bool` for a surety `ContractorNetwork` (`arXiv:2511.05691v1`, §2):
+the binary state space `V → Bool` for a surety `ContractorNetwork` (`arXiv:2511.05691v2`, §2):
 
 1. **Failure indicators and Bernoulli product laws**: `failInd`, `bernoulliMass`, probability-mass
    normalization `isProbDist_prod_bernoulliMass`, and marginal expectation

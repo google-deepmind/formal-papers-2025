@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Omer Luxembourg, Haim Permuter, Eliya
    Nachmani, "Plan for Speed: Dilated Scheduling for Masked Diffusion Language Models",
-   arXiv:2506.19037 (v1), https://arxiv.org/abs/2506.19037v1. Original paper copyright (c) 2026
+   arXiv:2506.19037 (v5), https://arxiv.org/abs/2506.19037v5. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import Mathlib.Data.List.Sort
 
 Formalizes Lemma `lemma:joint_entropy_bound` (`eq:joint_entropy_bound`, Appendix
 `app:joint_entropy_restate_proof`) from Luxembourg, Permuter, and Nachmani
-(`arXiv:2506.19037v1`), together with the end-to-end entropy gap bound along the DUS schedule
+(`arXiv:2506.19037v5`), together with the end-to-end entropy gap bound along the DUS schedule
 for fast-mixing VLMCs.
 
 ## Main declarations
@@ -40,22 +40,33 @@ for fast-mixing VLMCs.
 - `jointEntropy_sub_marginals_eps_of_fastMixing_sep`,
   `jointEntropy_sub_marginals_eps_of_fastMixing_past`: the `∀ ε > 0, ∃ D_ε` threshold form of
   `lemma:joint_entropy_bound` (`eq:joint_entropy_bound`).
-- `dus_round_entropyGap_le`, `dus_round_entropyGap_two_pow_le`,
-  `dus_round_surrogate_excess_le`: end-to-end DUS + fast-mixing VLMC bounds on `entropyGap` and
-  `parallelMarginalsLoss - idealJointLoss`.
+- `dus_batch_entropyGap_le`, `dus_round_entropyGap_le`, `dus_round_entropyGap_clamped_le`,
+  `dus_round_one_entropyGap_clamped_le`, `dus_round_entropyGap_pow_le`,
+  `dus_round_entropyGap_two_pow_le`, `dus_round_surrogate_excess_le`,
+  `dus_round_surrogate_excess_pow_le`: end-to-end DUS + fast-mixing VLMC bounds on `entropyGap`
+  and `parallelMarginalsLoss - idealJointLoss` for general schedules, clamped schedules, arbitrary
+  power-of-`a` blocks (`B = a ^ R`, `2 ≤ a`), and binary-power blocks (`B = 2 ^ R`).
 
 ## Source correspondence
 
 - `lemma:joint_entropy_bound` (`eq:joint_entropy_bound`), Appendix `app:joint_entropy_restate_proof`
-  (`arXiv:2506.19037v1`, lines 458–468, 863–915), combined with `sec:dus` (`eq:dus_settings`,
+  (`arXiv:2506.19037v5`, lines 458–468, 863–915), combined with `sec:dus` (`eq:dus_settings`,
   `eq:dus_process`) and `cor:gap_minimization_principle`.
 
 ## Formalization Notes
 
-- As printed, `lemma:joint_entropy_bound` leaves the conditioning state `S_t` unconstrained and
-  asserts a bound across arbitrary realizations of `S_t` (line 876); both are false in general
-  (witnessed in `ErrataWitnesses.lean`). Conditioning on `S_t = X_U` for a separated or past
-  context set `U` repairs the statement with sharp constant `(|I| - 1) * C * ρ ^ d`.
+- Under the standing §3.1/§3.3 definition `S_t = M_t = X_U` (the already-unmasked positions `U`
+  disjoint from `I_t`), `lemma:joint_entropy_bound` (`main_rebuttal.tex:458–468`) places no
+  separation or ordering condition between `U` and `I_t`, and Appendix
+  `app:joint_entropy_restate_proof` (`main_rebuttal.tex:876`) likewise asserts realization-wise MI
+  decay without separating `U` from `I_t`; both fail in general for revealed within-block context
+  sets `U` (witnessed in `ErrataWitnesses.lean`). Conditioning on `S_t = X_U` for a `d`-separated
+  or strictly past context set `U` repairs the statement with sharp constant
+  `(|I| - 1) * C * ρ ^ d`.
+- For general DUS schedules `s`, `dusBatchBy B s t` has pairwise spacing `s t`; when `s t ∣ s r`
+  for all `1 ≤ r < t` (automatic for any power-of-`a` block `B = a ^ R` with `2 ≤ a`), the
+  previously revealed DUS set `dusUnmaskedBy B s (t - 1)` remains `(s t)`-separated from
+  `dusBatchBy B s t`.
 -/
 
 public section
@@ -282,51 +293,67 @@ theorem jointEntropy_sub_marginals_eps_of_fastMixing_past {Ω V : Type*} [Measur
 
 /-! ### 3. End-to-End DUS + Fast-Mixing VLMC Entropy Gap Bounds -/
 
+/-- **General DUS batch entropy gap bound**: for any block size `B`, any schedule `s` with
+`1 ≤ s t`, and any context `U` that is either `(s t)`-separated from or strictly past
+`I = dusBatchBy B s t`, revealing `I` given `X_U` incurs entropy gap at most
+`((|I| - 1 : ℕ) : ℝ) * C * ρ ^ (s t)`. -/
+theorem dus_batch_entropyGap_le {Ω V : Type*} [MeasurableSpace Ω]
+    [Fintype V] [DecidableEq V] [Nonempty V] [MeasurableSpace V] [MeasurableSingletonClass V]
+    {X : ℤ → Ω → V} {P : Measure Ω} [IsProbabilityMeasure P] {L : ℕ}
+    (hX : ∀ t, Measurable (X t)) (hVLMC : IsFastMixingVLMC X P L) :
+    ∃ C ≥ 0, ∃ ρ ∈ Set.Ioo (0 : ℝ) 1,
+      ∀ (B : ℕ) (s : ℕ → ℕ) (t : ℕ) (U : Finset ℤ), 1 ≤ t → 1 ≤ s t →
+        ((∀ u ∈ U, ∀ i ∈ (dusBatchBy B s t).image (Nat.cast : ℕ → ℤ),
+            s t ≤ Int.natAbs (u - i)) ∨
+          (∀ u ∈ U, ∀ i ∈ (dusBatchBy B s t).image (Nat.cast : ℕ → ℤ), u < i)) →
+        entropyGap X P ((dusBatchBy B s t).image (Nat.cast : ℕ → ℤ))
+          (coordBlock (fun i ↦ X i) U) ≤
+          (((dusBatchBy B s t).card - 1 : ℕ) : ℝ) * C * ρ ^ (s t) := by
+  obtain ⟨C, hC, ρ, hρ, hblock⟩ := hVLMC.exists_block_mi_bound hX
+  refine ⟨C, hC, ρ, hρ, fun B s t U ht hst hU ↦ ?_⟩
+  let I : Finset ℤ := (dusBatchBy B s t).image (Nat.cast : ℕ → ℤ)
+  have hI_card : I.card = (dusBatchBy B s t).card :=
+    Finset.card_image_of_injective _ Nat.cast_injective
+  have hI_sep : ∀ i₁ ∈ I, ∀ i₂ ∈ I,
+      i₁ ≠ i₂ → s t ≤ Int.natAbs (i₁ - i₂) := by
+    intro i₁ hi₁ i₂ hi₂ hne
+    obtain ⟨x₁, hx₁, rfl⟩ := Finset.mem_image.mp hi₁
+    obtain ⟨x₂, hx₂, rfl⟩ := Finset.mem_image.mp hi₂
+    exact dusBatchBy_pairwise_spacing ht hx₁ hx₂ (fun h ↦ hne (congrArg Nat.cast h))
+  have hgap := entropyGap_le_of_cond_sep hX hblock hst hI_sep hU
+  simpa only [hI_card] using hgap
+
 /-- **End-to-end DUS + fast-mixing VLMC entropy gap bound**: under `IsFastMixingVLMC X P L`,
-for any binary-power block size `B = 2 ^ R`, round `1 ≤ t ≤ R`, and arbitrary past prefix/prompt
-context `U₀ ⊆ {p | p < 1}`, revealing the DUS batch `I = dusBatch (2 ^ R) 2 t` given
-`U = U₀ ∪ dusUnmasked (2 ^ R) 2 (t - 1)` incurs entropy gap at most
-`((|I| - 1 : ℕ) : ℝ) * C * ρ ^ (2 ^ (R - t))`. -/
+for any block size `1 ≤ B`, schedule `s`, round `1 ≤ t` with `1 ≤ s t` and `s t ∣ s r` for
+all earlier rounds `1 ≤ r < t`, and arbitrary past prefix/prompt context `U₀ ⊆ {p | p < 1}`,
+revealing the DUS batch `I = dusBatchBy B s t` given `U = U₀ ∪ dusUnmaskedBy B s (t - 1)`
+incurs entropy gap at most `((|I| - 1 : ℕ) : ℝ) * C * ρ ^ (s t)`. -/
 theorem dus_round_entropyGap_le {Ω V : Type*} [MeasurableSpace Ω]
     [Fintype V] [DecidableEq V] [Nonempty V] [MeasurableSpace V] [MeasurableSingletonClass V]
     {X : ℤ → Ω → V} {P : Measure Ω} [IsProbabilityMeasure P] {L : ℕ}
     (hX : ∀ t, Measurable (X t)) (hVLMC : IsFastMixingVLMC X P L) :
     ∃ C ≥ 0, ∃ ρ ∈ Set.Ioo (0 : ℝ) 1,
-      ∀ (R t : ℕ) (U₀ : Finset ℤ), 1 ≤ t → t ≤ R → (∀ p ∈ U₀, p < 1) →
-        entropyGap X P ((dusBatch (2 ^ R) 2 t).image (Nat.cast : ℕ → ℤ))
+      ∀ (B : ℕ) (s : ℕ → ℕ) (t : ℕ) (U₀ : Finset ℤ),
+        1 ≤ B → 1 ≤ t → 1 ≤ s t → (∀ r, 1 ≤ r → r < t → s t ∣ s r) →
+        (∀ p ∈ U₀, p < 1) →
+        entropyGap X P ((dusBatchBy B s t).image (Nat.cast : ℕ → ℤ))
           (coordBlock (fun i ↦ X i)
-            (U₀ ∪ (dusUnmasked (2 ^ R) 2 (t - 1)).image (Nat.cast : ℕ → ℤ))) ≤
-          (((dusBatch (2 ^ R) 2 t).card - 1 : ℕ) : ℝ) * C * ρ ^ (2 ^ (R - t)) := by
-  obtain ⟨C, hC, ρ, hρ, hblock⟩ := hVLMC.exists_block_mi_bound hX
-  refine ⟨C, hC, ρ, hρ, fun R t U₀ ht htR hU₀ ↦ ?_⟩
-  let I : Finset ℤ := (dusBatch (2 ^ R) 2 t).image (Nat.cast : ℕ → ℤ)
-  let U : Finset ℤ := U₀ ∪ (dusUnmasked (2 ^ R) 2 (t - 1)).image (Nat.cast : ℕ → ℤ)
-  let d : ℕ := 2 ^ (R - t)
-  have hd1 : 1 ≤ d := Nat.one_le_pow _ _ (by decide)
-  have hstep : dusStepSize (2 ^ R) 2 t = d := by
-    simpa [d] using dusStepSize_pow_eq (a := 2) (R := R) (t := t) (by decide) htR
-  have hI_card : I.card = (dusBatch (2 ^ R) 2 t).card :=
-    Finset.card_image_of_injective _ Nat.cast_injective
-  have hI_sep : ∀ i₁ ∈ I, ∀ i₂ ∈ I, i₁ ≠ i₂ → d ≤ Int.natAbs (i₁ - i₂) := by
-    intro i₁ hi₁ i₂ hi₂ hne
-    obtain ⟨x₁, hx₁, rfl⟩ := Finset.mem_image.mp hi₁
-    obtain ⟨x₂, hx₂, rfl⟩ := Finset.mem_image.mp hi₂
-    have hx_ne : x₁ ≠ x₂ := fun h ↦ hne (congrArg Nat.cast h)
-    rw [dusBatch_def] at hx₁ hx₂
-    have hsp := dusBatchBy_pairwise_spacing (B := 2 ^ R) (s := dusStepSize (2 ^ R) 2)
-      ht hx₁ hx₂ hx_ne
-    change dusStepSize (2 ^ R) 2 t ≤ Int.natAbs ((x₁ : ℤ) - x₂) at hsp
-    rwa [hstep] at hsp
-  have hU_cond : (∀ u ∈ U, ∀ i ∈ I, d ≤ Int.natAbs (u - i)) ∨ (∀ u ∈ U, ∀ i ∈ I, u < i) := by
+            (U₀ ∪ (dusUnmaskedBy B s (t - 1)).image (Nat.cast : ℕ → ℤ))) ≤
+          (((dusBatchBy B s t).card - 1 : ℕ) : ℝ) * C * ρ ^ (s t) := by
+  obtain ⟨C, hC, ρ, hρ, hbatch⟩ := dus_batch_entropyGap_le hX hVLMC
+  refine ⟨C, hC, ρ, hρ, fun B s t U₀ hB ht hst hdvd hU₀ ↦ ?_⟩
+  let I : Finset ℤ := (dusBatchBy B s t).image (Nat.cast : ℕ → ℤ)
+  let U : Finset ℤ := U₀ ∪ (dusUnmaskedBy B s (t - 1)).image (Nat.cast : ℕ → ℤ)
+  have hU_cond :
+      (∀ u ∈ U, ∀ i ∈ I, s t ≤ Int.natAbs (u - i)) ∨
+        (∀ u ∈ U, ∀ i ∈ I, u < i) := by
     by_cases ht1 : t = 1
     · right
       intro u hu i hi
-      have hU_empty : dusUnmasked (2 ^ R) 2 (t - 1) = ∅ := by
-        rw [ht1, Nat.sub_self, dusUnmasked_def, dusUnmaskedBy_zero]
-      have hu0 : u ∈ U₀ := by
-        simpa [U, hU_empty] using hu
+      have hU_empty : dusUnmaskedBy B s (t - 1) = ∅ := by
+        rw [ht1, Nat.sub_self, dusUnmaskedBy_zero]
+      have hu0 : u ∈ U₀ := by simpa [U, hU_empty] using hu
       obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hi
-      rw [dusBatch_def] at hx
       have hx1 : 1 ≤ x := (Finset.mem_Icc.mp (dusBatchBy_subset_Icc _ _ _ hx)).1
       have := hU₀ u hu0
       omega
@@ -335,16 +362,82 @@ theorem dus_round_entropyGap_le {Ω V : Type*} [MeasurableSpace Ω]
       intro u hu i hi
       obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hi
       rcases Finset.mem_union.mp hu with hu0 | hu_unm
-      · have hp := hU₀ u hu0
-        have hsp := dusBatch_two_pow_sep_past_of_two_le ht2 htR hx hp
-        rw [hstep] at hsp
+      · have hsp := dusBatchBy_sep_past_of_two_le hB ht2 hx (hU₀ u hu0)
         omega
       · obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hu_unm
-        have hsp := dusBatch_two_pow_sep_unmasked ht htR hx hy
-        rw [hstep] at hsp
+        have hsp := dusBatchBy_sep_unmasked ht hdvd hx hy
         omega
-  have hgap := entropyGap_le_of_cond_sep hX hblock hd1 hI_sep hU_cond
-  simpa only [hI_card] using hgap
+  exact hbatch B s t U ht hst hU_cond
+
+/-- Clamped DUS round entropy gap bound for arbitrary block size `1 ≤ B` and base `a : ℝ`. -/
+theorem dus_round_entropyGap_clamped_le {Ω V : Type*} [MeasurableSpace Ω]
+    [Fintype V] [DecidableEq V] [Nonempty V] [MeasurableSpace V] [MeasurableSingletonClass V]
+    {X : ℤ → Ω → V} {P : Measure Ω} [IsProbabilityMeasure P] {L : ℕ}
+    (hX : ∀ t, Measurable (X t)) (hVLMC : IsFastMixingVLMC X P L) :
+    ∃ C ≥ 0, ∃ ρ ∈ Set.Ioo (0 : ℝ) 1,
+      ∀ (B : ℕ) (a : ℝ) (t : ℕ) (U₀ : Finset ℤ),
+        1 ≤ B → 1 ≤ t →
+        (∀ r, 1 ≤ r → r < t → dusStepSizeClamped B a t ∣ dusStepSizeClamped B a r) →
+        (∀ p ∈ U₀, p < 1) →
+        entropyGap X P ((dusBatchClamped B a t).image (Nat.cast : ℕ → ℤ))
+          (coordBlock (fun i ↦ X i)
+            (U₀ ∪ (dusUnmaskedClamped B a (t - 1)).image (Nat.cast : ℕ → ℤ))) ≤
+          (((dusBatchClamped B a t).card - 1 : ℕ) : ℝ) * C *
+            ρ ^ (dusStepSizeClamped B a t) := by
+  obtain ⟨C, hC, ρ, hρ, hround⟩ := dus_round_entropyGap_le hX hVLMC
+  refine ⟨C, hC, ρ, hρ, fun B a t U₀ hB ht hdvd hU₀ ↦ ?_⟩
+  have h := hround B (dusStepSizeClamped B a) t U₀ hB ht (one_le_dusStepSizeClamped B a t)
+    hdvd hU₀
+  rw [← dusBatchClamped_def, ← dusUnmaskedClamped_def] at h
+  exact h
+
+/-- Unconditional round-`1` clamped DUS entropy gap bound for arbitrary block size `1 ≤ B` and
+base `a : ℝ`, conditioned on any past prefix context `U₀ ⊆ {p | p < 1}`. -/
+theorem dus_round_one_entropyGap_clamped_le {Ω V : Type*} [MeasurableSpace Ω]
+    [Fintype V] [DecidableEq V] [Nonempty V] [MeasurableSpace V] [MeasurableSingletonClass V]
+    {X : ℤ → Ω → V} {P : Measure Ω} [IsProbabilityMeasure P] {L : ℕ}
+    (hX : ∀ t, Measurable (X t)) (hVLMC : IsFastMixingVLMC X P L) :
+    ∃ C ≥ 0, ∃ ρ ∈ Set.Ioo (0 : ℝ) 1,
+      ∀ (B : ℕ) (a : ℝ) (U₀ : Finset ℤ), 1 ≤ B → (∀ p ∈ U₀, p < 1) →
+        entropyGap X P ((dusBatchClamped B a 1).image (Nat.cast : ℕ → ℤ))
+          (coordBlock (fun i ↦ X i) U₀) ≤
+          (((dusBatchClamped B a 1).card - 1 : ℕ) : ℝ) * C *
+            ρ ^ (dusStepSizeClamped B a 1) := by
+  obtain ⟨C, hC, ρ, hρ, hround⟩ := dus_round_entropyGap_clamped_le hX hVLMC
+  refine ⟨C, hC, ρ, hρ, fun B a U₀ hB hU₀ ↦ ?_⟩
+  have h := hround B a 1 U₀ hB le_rfl (fun r hr hlt ↦ by omega) hU₀
+  rw [Nat.sub_self, dusUnmaskedClamped_def, dusUnmaskedBy_zero, Finset.image_empty,
+    Finset.union_empty] at h
+  exact h
+
+/-- **Power-of-`a` DUS + fast-mixing VLMC entropy gap bound**: under `IsFastMixingVLMC X P L`,
+for any integer base `a ≥ 2`, block size `B = a ^ R`, round `1 ≤ t ≤ R`, and past prefix
+context `U₀ ⊆ {p | p < 1}`, revealing `I = dusBatch (a ^ R) (a : ℝ) t` given
+`U = U₀ ∪ dusUnmasked (a ^ R) (a : ℝ) (t - 1)` incurs entropy gap at most
+`((|I| - 1 : ℕ) : ℝ) * C * ρ ^ (a ^ (R - t))`. -/
+theorem dus_round_entropyGap_pow_le {Ω V : Type*} [MeasurableSpace Ω]
+    [Fintype V] [DecidableEq V] [Nonempty V] [MeasurableSpace V] [MeasurableSingletonClass V]
+    {X : ℤ → Ω → V} {P : Measure Ω} [IsProbabilityMeasure P] {L : ℕ}
+    (hX : ∀ t, Measurable (X t)) (hVLMC : IsFastMixingVLMC X P L) :
+    ∃ C ≥ 0, ∃ ρ ∈ Set.Ioo (0 : ℝ) 1,
+      ∀ (a R t : ℕ) (U₀ : Finset ℤ),
+        2 ≤ a → 1 ≤ t → t ≤ R → (∀ p ∈ U₀, p < 1) →
+        entropyGap X P ((dusBatch (a ^ R) (a : ℝ) t).image (Nat.cast : ℕ → ℤ))
+          (coordBlock (fun i ↦ X i)
+            (U₀ ∪ (dusUnmasked (a ^ R) (a : ℝ) (t - 1)).image (Nat.cast : ℕ → ℤ))) ≤
+          (((dusBatch (a ^ R) (a : ℝ) t).card - 1 : ℕ) : ℝ) * C * ρ ^ (a ^ (R - t)) := by
+  obtain ⟨C, hC, ρ, hρ, hround⟩ := dus_round_entropyGap_le hX hVLMC
+  refine ⟨C, hC, ρ, hρ, fun a R t U₀ ha ht htR hU₀ ↦ ?_⟩
+  have hstep : dusStepSize (a ^ R) (a : ℝ) t = a ^ (R - t) := dusStepSize_pow_eq ha htR
+  have hdvd : ∀ r, 1 ≤ r → r < t →
+      dusStepSize (a ^ R) (a : ℝ) t ∣ dusStepSize (a ^ R) (a : ℝ) r := by
+    intro r _ hrt
+    rw [hstep, dusStepSize_pow_eq ha (by omega)]
+    exact Nat.pow_dvd_pow a (by omega)
+  have h := hround (a ^ R) (dusStepSize (a ^ R) (a : ℝ)) t U₀
+    (Nat.one_le_pow R a (by omega)) ht (one_le_dusStepSize_pow ha htR) hdvd hU₀
+  rw [← dusBatch_def, ← dusUnmasked_def, hstep] at h
+  exact h
 
 /-- Explicit binary-power DUS entropy gap bound substituting the exact batch cardinality
 (`2` at `t = 1` and `2 ^ (t - 1)` for `2 ≤ t ≤ R`). -/
@@ -358,35 +451,66 @@ theorem dus_round_entropyGap_two_pow_le {Ω V : Type*} [MeasurableSpace Ω]
           (coordBlock (fun i ↦ X i)
             (U₀ ∪ (dusUnmasked (2 ^ R) 2 (t - 1)).image (Nat.cast : ℕ → ℤ))) ≤
           ((if t = 1 then 1 else 2 ^ (t - 1) - 1 : ℕ) : ℝ) * C * ρ ^ (2 ^ (R - t)) := by
-  obtain ⟨C, hC, ρ, hρ, hround⟩ := dus_round_entropyGap_le hX hVLMC
+  obtain ⟨C, hC, ρ, hρ, hround⟩ := dus_round_entropyGap_pow_le hX hVLMC
   refine ⟨C, hC, ρ, hρ, fun R t U₀ ht htR hU₀ ↦ ?_⟩
-  have h := hround R t U₀ ht htR hU₀
+  have h := hround 2 R t U₀ (by decide) ht htR hU₀
+  have h2 : ((2 : ℕ) : ℝ) = 2 := by norm_num
+  rw [h2] at h
   by_cases ht1 : t = 1
   · subst ht1
-    simpa only [ite_true, card_dusBatch_two_pow_one htR] using h
+    simp only [↓reduceIte]
+    rw [card_dusBatch_two_pow_one htR] at h
+    exact h
   · have ht2 : 2 ≤ t := by omega
-    simpa only [ht1, ite_false, card_dusBatch_two_pow ht2 htR] using h
+    simp only [ht1, ↓reduceIte]
+    rw [card_dusBatch_two_pow ht2 htR] at h
+    exact h
 
-/-- End-to-end bound on the planner surrogate excess
-`parallelMarginalsLoss - idealJointLoss` along DUS round `t` (`1 ≤ t ≤ R`). -/
+/-- End-to-end bound on the planner surrogate excess `parallelMarginalsLoss - idealJointLoss`
+along DUS round `t` for general block sizes `1 ≤ B` and schedules `s`. -/
 theorem dus_round_surrogate_excess_le {Ω V : Type*} [MeasurableSpace Ω]
     [Fintype V] [DecidableEq V] [Nonempty V] [MeasurableSpace V] [MeasurableSingletonClass V]
     {X : ℤ → Ω → V} {P : Measure Ω} [IsProbabilityMeasure P] {L : ℕ}
     (hX : ∀ t, Measurable (X t)) (hVLMC : IsFastMixingVLMC X P L) :
     ∃ C ≥ 0, ∃ ρ ∈ Set.Ioo (0 : ℝ) 1,
-      ∀ (R t : ℕ) (U₀ : Finset ℤ), 1 ≤ t → t ≤ R → (∀ p ∈ U₀, p < 1) →
+      ∀ (B : ℕ) (s : ℕ → ℕ) (t : ℕ) (U₀ : Finset ℤ),
+        1 ≤ B → 1 ≤ t → 1 ≤ s t → (∀ r, 1 ≤ r → r < t → s t ∣ s r) →
+        (∀ p ∈ U₀, p < 1) →
         parallelMarginalsLoss X P (fun i ↦ (hX i).aemeasurable)
             (aemeasurable_coordBlock (fun i ↦ (hX i).aemeasurable)
-              (U₀ ∪ (dusUnmasked (2 ^ R) 2 (t - 1)).image (Nat.cast : ℕ → ℤ)))
-            ((dusBatch (2 ^ R) 2 t).image (Nat.cast : ℕ → ℤ)) -
-          idealJointLoss X P ((dusBatch (2 ^ R) 2 t).image (Nat.cast : ℕ → ℤ))
+              (U₀ ∪ (dusUnmaskedBy B s (t - 1)).image (Nat.cast : ℕ → ℤ)))
+            ((dusBatchBy B s t).image (Nat.cast : ℕ → ℤ)) -
+          idealJointLoss X P ((dusBatchBy B s t).image (Nat.cast : ℕ → ℤ))
             (coordBlock (fun i ↦ X i)
-              (U₀ ∪ (dusUnmasked (2 ^ R) 2 (t - 1)).image (Nat.cast : ℕ → ℤ))) ≤
-          (((dusBatch (2 ^ R) 2 t).card - 1 : ℕ) : ℝ) * C * ρ ^ (2 ^ (R - t)) := by
+              (U₀ ∪ (dusUnmaskedBy B s (t - 1)).image (Nat.cast : ℕ → ℤ))) ≤
+          (((dusBatchBy B s t).card - 1 : ℕ) : ℝ) * C * ρ ^ (s t) := by
   obtain ⟨C, hC, ρ, hρ, hround⟩ := dus_round_entropyGap_le hX hVLMC
-  refine ⟨C, hC, ρ, hρ, fun R t U₀ ht htR hU₀ ↦ ?_⟩
+  refine ⟨C, hC, ρ, hρ, fun B s t U₀ hB ht hst hdvd hU₀ ↦ ?_⟩
   rw [← entropyGap_eq_parallelMarginalsLoss_sub_idealJointLoss X P
     (fun i ↦ (hX i).aemeasurable) (aemeasurable_coordBlock (fun i ↦ (hX i).aemeasurable) _) _]
-  exact hround R t U₀ ht htR hU₀
+  exact hround B s t U₀ hB ht hst hdvd hU₀
+
+/-- Power-of-`a` (`2 ≤ a`, `B = a ^ R`) end-to-end bound on the planner surrogate excess
+`parallelMarginalsLoss - idealJointLoss` along DUS round `t` (`1 ≤ t ≤ R`). -/
+theorem dus_round_surrogate_excess_pow_le {Ω V : Type*} [MeasurableSpace Ω]
+    [Fintype V] [DecidableEq V] [Nonempty V] [MeasurableSpace V] [MeasurableSingletonClass V]
+    {X : ℤ → Ω → V} {P : Measure Ω} [IsProbabilityMeasure P] {L : ℕ}
+    (hX : ∀ t, Measurable (X t)) (hVLMC : IsFastMixingVLMC X P L) :
+    ∃ C ≥ 0, ∃ ρ ∈ Set.Ioo (0 : ℝ) 1,
+      ∀ (a R t : ℕ) (U₀ : Finset ℤ),
+        2 ≤ a → 1 ≤ t → t ≤ R → (∀ p ∈ U₀, p < 1) →
+        parallelMarginalsLoss X P (fun i ↦ (hX i).aemeasurable)
+            (aemeasurable_coordBlock (fun i ↦ (hX i).aemeasurable)
+              (U₀ ∪ (dusUnmasked (a ^ R) (a : ℝ) (t - 1)).image (Nat.cast : ℕ → ℤ)))
+            ((dusBatch (a ^ R) (a : ℝ) t).image (Nat.cast : ℕ → ℤ)) -
+          idealJointLoss X P ((dusBatch (a ^ R) (a : ℝ) t).image (Nat.cast : ℕ → ℤ))
+            (coordBlock (fun i ↦ X i)
+              (U₀ ∪ (dusUnmasked (a ^ R) (a : ℝ) (t - 1)).image (Nat.cast : ℕ → ℤ))) ≤
+          (((dusBatch (a ^ R) (a : ℝ) t).card - 1 : ℕ) : ℝ) * C * ρ ^ (a ^ (R - t)) := by
+  obtain ⟨C, hC, ρ, hρ, hround⟩ := dus_round_entropyGap_pow_le hX hVLMC
+  refine ⟨C, hC, ρ, hρ, fun a R t U₀ ha ht htR hU₀ ↦ ?_⟩
+  rw [← entropyGap_eq_parallelMarginalsLoss_sub_idealJointLoss X P
+    (fun i ↦ (hX i).aemeasurable) (aemeasurable_coordBlock (fun i ↦ (hX i).aemeasurable) _) _]
+  exact hround a R t U₀ ha ht htR hU₀
 
 end Papers.arxiv_2506_19037

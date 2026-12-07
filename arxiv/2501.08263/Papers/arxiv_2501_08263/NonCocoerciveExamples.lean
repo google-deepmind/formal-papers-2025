@@ -19,7 +19,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 # Non-Cocoercive Separation Examples (Appendix D.2)
 
 Formalizes the two-player and cyclic `n`-player (`n ≥ 3`) non-cocoercive, non-monotone,
-non-Lipschitz counterexamples from Appendix D.2 of Yoon–Choudhury–Loizou (`arXiv:2501.08263v1`,
+non-Lipschitz counterexamples from Appendix D.2 of Yoon–Choudhury–Loizou (`arXiv:2501.08263v2`,
 `1_arxiv.tex:1546-1612`), proving that they nonetheless satisfy all standing assumptions `(CVX)`,
 `(SM)`, `(QSM)`, and `(SCO)` of Theorems 1–3.
 -/

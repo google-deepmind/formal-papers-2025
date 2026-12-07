@@ -13,9 +13,10 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2501_04781.ApproxProjStability
-public import Papers.arxiv_2501_04781.WeakDerivCompact
+public import Papers.arxiv_2501_04781.Defs
 
+import Papers.arxiv_2501_04781.ApproxProjStability
+import Papers.arxiv_2501_04781.WeakDerivCompact
 import Mathlib.Analysis.Convex.Combination
 import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.Analysis.LocallyConvex.WeakSpace
@@ -46,7 +47,7 @@ used across Sections 4, 5, and 6 of Garrido–Lioi–Vilches (`arXiv:2501.04781`
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set
 open scoped ENNReal NNReal Pointwise RealInnerProductSpace Topology

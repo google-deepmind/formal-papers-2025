@@ -56,7 +56,7 @@ This module formalizes Section 3 (`The calculus of dual valued functions`) of Dw
   - Elementary dual derivatives: `dualDeriv_dualExp`, `dualDeriv_dualLift_sin`,
     `dualDeriv_dualLift_cos`, `dualDeriv_dualLift_tan`, `dualDeriv_dualLift_cot`,
     `dualDeriv_dualLift_sec`, `dualDeriv_dualLift_csc`, `dualDeriv_dualLog`.
-  - Theorem 3.1 (`\label{3.3}`): `dualDeriv_linear_add`, `dualDeriv_linear_sub`,
+  - Theorem 3.1 (Eq. (3.3)): `dualDeriv_linear_add`, `dualDeriv_linear_sub`,
     `dualDeriv_mul`, `dualDeriv_div`, `dualDeriv_comp_dualLift`, `dualDeriv_dualLift_comp`.
   - Dual antiderivatives: `IsDualAntiderivOn`, `isDualAntiderivOn_pow`,
     `isDualAntiderivOn_dualExp`, `isDualAntiderivOn_sin`, `isDualAntiderivOn_cos`,
@@ -65,7 +65,7 @@ This module formalizes Section 3 (`The calculus of dual valued functions`) of Dw
     `isDualAntiderivOn_mul_by_parts`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_19501
 
@@ -77,7 +77,7 @@ open scoped DualNumber Topology
 /-- Dual derivative
 `\frac{d}{d\widehat{x}} F(\widehat{x}) = \frac{\partial}{\partial x_1} F(x_1 + \varepsilon x_2)`
 of a dual-valued function `F : DualNumber ℝ → DualNumber ℝ` at `x = inl x.fst + inr x.snd`. -/
-noncomputable def dualDeriv (F : DualNumber ℝ → DualNumber ℝ) (x : DualNumber ℝ) :
+@[expose] noncomputable def dualDeriv (F : DualNumber ℝ → DualNumber ℝ) (x : DualNumber ℝ) :
     DualNumber ℝ :=
   inl (deriv (fun t ↦ (F (inl t + inr x.snd)).fst) x.fst) +
     inr (deriv (fun t ↦ (F (inl t + inr x.snd)).snd) x.fst)
@@ -122,7 +122,7 @@ theorem dualDeriv_congr {F G : DualNumber ℝ → DualNumber ℝ} (h : ∀ y, F 
 /-- Dual-differentiability of `F : DualNumber ℝ → DualNumber ℝ` at `x`: locally near `x.fst` along
 `t ↦ inl t + inr x.snd`, `F` admits a Taylor expansion `inl (u t) + inr (v t + x.snd * deriv u t)`
 with `u` twice differentiable at `x.fst` and `v` differentiable at `x.fst`. -/
-def IsDualDiffAt (F : DualNumber ℝ → DualNumber ℝ) (x : DualNumber ℝ) : Prop :=
+@[expose] def IsDualDiffAt (F : DualNumber ℝ → DualNumber ℝ) (x : DualNumber ℝ) : Prop :=
   ∃ u v : ℝ → ℝ,
     (∀ᶠ t in 𝓝 x.fst, DifferentiableAt ℝ u t) ∧
     DifferentiableAt ℝ (deriv u) x.fst ∧
@@ -205,7 +205,7 @@ theorem dualDeriv_id (x : DualNumber ℝ) : dualDeriv id x = 1 := by
   ext <;> simp [dualDeriv]
 
 /-- The `r`-th iterated dual derivative `\frac{d^r}{d\widehat{x}^r} F(\widehat{x})`. -/
-noncomputable def iteratedDualDeriv :
+@[expose] noncomputable def iteratedDualDeriv :
     ℕ → (DualNumber ℝ → DualNumber ℝ) → DualNumber ℝ → DualNumber ℝ
   | 0, F, x => F x
   | r + 1, F, x => dualDeriv (iteratedDualDeriv r F) x
@@ -226,7 +226,7 @@ theorem iteratedDualDeriv_one (F : DualNumber ℝ → DualNumber ℝ) (x : DualN
 
 /-- Dual Euler differential operator
 `\widehat{\theta} F(\widehat{x}) = \widehat{x} \frac{d}{d\widehat{x}} F(\widehat{x})`. -/
-noncomputable def dualThetaOp (F : DualNumber ℝ → DualNumber ℝ) (x : DualNumber ℝ) :
+@[expose] noncomputable def dualThetaOp (F : DualNumber ℝ → DualNumber ℝ) (x : DualNumber ℝ) :
     DualNumber ℝ :=
   x * dualDeriv F x
 
@@ -891,7 +891,8 @@ theorem dualDeriv_dualLift_comp {f g : ℝ → ℝ} {x : DualNumber ℝ}
 
 /-- `f` is a dual antiderivative of `F` on `U ⊆ DualNumber ℝ` if
 `\frac{d}{d\widehat{x}} f(\widehat{x}) = F(\widehat{x})` for all `\widehat{x} \in U`. -/
-def IsDualAntiderivOn (F f : DualNumber ℝ → DualNumber ℝ) (U : Set (DualNumber ℝ)) : Prop :=
+@[expose] def IsDualAntiderivOn (F f : DualNumber ℝ → DualNumber ℝ) (U : Set (DualNumber ℝ)) :
+    Prop :=
   ∀ x ∈ U, dualDeriv f x = F x
 
 theorem isDualAntiderivOn_iff (F f : DualNumber ℝ → DualNumber ℝ) (U : Set (DualNumber ℝ)) :

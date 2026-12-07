@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dang Tuan Hiep, Khai-Hoan Nguyen-Dang,
-   "Supersymmetric Schur polynomials have saturated Newton polytopes", arXiv:2507.22528v1,
+   "Supersymmetric Schur polynomials have saturated Newton polytopes", arXiv:2507.22528v2,
    https://arxiv.org/abs/2507.22528. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Data.Fin.Tuple.Sort
 /-!
 # Saturated Newton Polytopes for Supersymmetric and Classical Schur Polynomials
 
-This module proves the main theorem of `arXiv:2507.22528v1` (*Supersymmetric Schur polynomials
+This module proves the main theorem of `arXiv:2507.22528v2` (*Supersymmetric Schur polynomials
 have saturated Newton polytopes*, Dang Tuan Hiep and Khai-Hoan Nguyen-Dang) via polymatroid base
 polyhedra (`PaperLib.Optimization.Combinatorial.PolymatroidIntegrality`), together with the
 repaired linear-programming attainment property (`Remark 2.1`), Rado's permutahedron theorem for
@@ -53,7 +53,7 @@ see `Papers/arxiv_2507_22528/README.md` (`## Formalization Notes`) and
 
 ## Source correspondence
 
-Formalization of `SuperSchur.tex` (`arXiv:2507.22528v1`), using
+Formalization of `SuperSchur.tex` (`arXiv:2507.22528v2`), using
 standard Lean axioms:
 
 * Eqs. (L99–101) and `\eqref{eq:snp_schur}` (L104–108): `paperPermutahedron`, `permOrbit`,

@@ -16,7 +16,7 @@ public import Papers.arxiv_2505_16958.TorusSystems
 
 This module establishes the distributional Sobolev loss-of-derivatives global hypoellipticity
 formalism of Kowacs–Kirilov (`arXiv:2503.17466`, `\cite{kkfinite}`), proves Example 3.2 of
-`arXiv:2505.16958v1` (`main.tex:923–925`), and constructs non-diagonal $2 \times 2$ globally
+`arXiv:2505.16958v3` (`main.tex:923–925`), and constructs non-diagonal $2 \times 2$ globally
 hypoelliptic witnesses on $\mathbb{T}^2$:
 
 1. **Essential order and Sobolev loss-of-derivatives**: defines `HasTorusEssentialOrder`

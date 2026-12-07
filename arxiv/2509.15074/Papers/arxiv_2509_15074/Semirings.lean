@@ -1054,7 +1054,7 @@ theorem behavior_eq_natInfSum [DecidableEq Q] (A : WeightedAutomaton S S' Q) :
     A.behavior =
       OmegaContinuousSemiring.natInfSum fun n =>
         ∑ q : Q, ∑ r : Q, A.init q * (A.trans ^ n) q r * A.final r := by
-  rw [behavior_eq_sum]
+  rw [behavior_eq_sum A]
   unfold matStar OmegaContinuousSemiring.natInfSum
   simp_rw [OmegaContinuousSemiring.mul_infSum, OmegaContinuousSemiring.infSum_mul,
     OmegaContinuousSemiring.finset_sum_infSum]

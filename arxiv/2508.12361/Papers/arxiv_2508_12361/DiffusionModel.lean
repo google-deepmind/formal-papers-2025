@@ -82,7 +82,7 @@ finite-dimensional real inner product space `E`, under standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -94,7 +94,7 @@ open scoped ENNReal Gradient RealInnerProductSpace
 section CumulativeSchedule
 
 /-- Cumulative noise schedule $\bar{\alpha}(t) = \prod_{j=1}^t (1 - \beta_j)$. -/
-def alphaBar (β : ℕ → ℝ) (t : ℕ) : ℝ :=
+@[expose] def alphaBar (β : ℕ → ℝ) (t : ℕ) : ℝ :=
   ∏ j ∈ Finset.Icc 1 t, (1 - β j)
 
 /-- Defining product formula for `alphaBar`. -/
@@ -162,7 +162,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 /-- Single-step DDPM forward Gaussian Markov kernel sending `x` to the pushforward of
 `stdGaussian E` along `z ↦ √(1 - β) • x + √β • z`. -/
-def ddpmForwardKernel (β : ℝ) : Kernel E E :=
+@[expose] def ddpmForwardKernel (β : ℝ) : Kernel E E :=
   (Kernel.id ×ₖ Kernel.const E (stdGaussian E)).map
     (fun p : E × E ↦ √(1 - β) • p.1 + √β • p.2)
 
@@ -226,7 +226,7 @@ theorem ddpmForwardKernel_comp (Q : Measure E) (β : ℝ) :
   rfl
 
 /-- Marginal distribution of the `t`-step DDPM forward chain starting from `P`. -/
-def ddpmMarginal (P : Measure E) (β : ℕ → ℝ) : ℕ → Measure E
+@[expose] def ddpmMarginal (P : Measure E) (β : ℕ → ℝ) : ℕ → Measure E
   | 0 => P
   | t + 1 => ddpmForwardKernel (β (t + 1)) ∘ₘ ddpmMarginal P β t
 
@@ -411,7 +411,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 /-- Score-based reverse DDPM transition kernel at timestep `t`. When `x ↦ s x t` is measurable,
 it maps `x` to the Gaussian law `(stdGaussian E).map (fun z ↦ x + σ t • s x t + σ t • z)`;
 otherwise it defaults to `Kernel.id`. -/
-def ddpmReverseKernel (s : E → ℕ → E) (σ : ℕ → ℝ) (t : ℕ) : Kernel E E :=
+@[expose] def ddpmReverseKernel (s : E → ℕ → E) (σ : ℕ → ℝ) (t : ℕ) : Kernel E E :=
   @ite (Kernel E E) (Measurable (fun x ↦ s x t)) (Classical.propDecidable _)
     ((Kernel.id ×ₖ Kernel.const E (stdGaussian E)).map
       (fun p : E × E ↦ p.1 + σ t • s p.1 t + σ t • p.2))
@@ -510,7 +510,7 @@ theorem ddpmReverseKernel_eq_id_of_sigma_eq_zero (s : E → ℕ → E) {σ : ℕ
 
 /-- Single-step Markov kernel family indexed by forward simulation time `k ↦ T - k` for
 constructing the finite-horizon reverse diffusion trajectory via `partialTraj`. -/
-def ddpmReverseStepKernel (s : E → ℕ → E) (σ : ℕ → ℝ) (T k : ℕ) :
+@[expose] def ddpmReverseStepKernel (s : E → ℕ → E) (σ : ℕ → ℝ) (T k : ℕ) :
     Kernel (Π _ : Finset.Iic k, E) E :=
   (ddpmReverseKernel s σ (T - k)).comap
     (fun x ↦ x ⟨k, Finset.mem_Iic.2 le_rfl⟩) (measurable_pi_apply _)
@@ -540,7 +540,7 @@ instance isMarkovKernel_ddpmReverseStepKernel (s : E → ℕ → E) (σ : ℕ �
 /-- Reverse trajectory Markov kernel mapping initial sample `x_T` to the full reverse-time
 trajectory on `Π i : Set.Iic T, E` (with coordinate `0` representing `x_T` and coordinate `T`
 representing `x_0`). -/
-def ddpmReverseTrajKernel (s : E → ℕ → E) (σ : ℕ → ℝ) (T : ℕ) :
+@[expose] def ddpmReverseTrajKernel (s : E → ℕ → E) (σ : ℕ → ℝ) (T : ℕ) :
     Kernel E (Π _ : Set.Iic T, E) :=
   ((Kernel.partialTraj (X := fun _ : ℕ ↦ E) (ddpmReverseStepKernel s σ T) 0 T).comap
       (MeasurableEquiv.piUnique (fun _ : Finset.Iic 0 ↦ E)).symm
@@ -564,7 +564,7 @@ instance isMarkovKernel_ddpmReverseTrajKernel (s : E → ℕ → E) (σ : ℕ �
 
 /-- Joint trajectory law of the `T`-step reverse DDPM chain starting from `pT` on
 `Π i : Set.Iic T, E`. -/
-def ddpmReverseTrajLaw (pT : Measure E) (s : E → ℕ → E) (σ : ℕ → ℝ) (T : ℕ) :
+@[expose] def ddpmReverseTrajLaw (pT : Measure E) (s : E → ℕ → E) (σ : ℕ → ℝ) (T : ℕ) :
     Measure (Π _ : Set.Iic T, E) :=
   ddpmReverseTrajKernel s σ T ∘ₘ pT
 
@@ -582,7 +582,8 @@ instance isProbabilityMeasure_ddpmReverseTrajLaw (pT : Measure E) [IsProbability
 
 /-- Terminal marginal likelihood `p(x_0)` obtained by integrating out intermediate states along
 the `T`-step reverse diffusion chain. -/
-def ddpmMarginalLikelihood (pT : Measure E) (s : E → ℕ → E) (σ : ℕ → ℝ) (T : ℕ) : Measure E :=
+@[expose] def ddpmMarginalLikelihood (pT : Measure E) (s : E → ℕ → E) (σ : ℕ → ℝ) (T : ℕ) :
+    Measure E :=
   (ddpmReverseTrajLaw pT s σ T).map (fun x ↦ x ⟨T, Set.mem_Iic.2 le_rfl⟩)
 
 omit [BorelSpace E] in
@@ -734,7 +735,7 @@ theorem ddpmMarginalLikelihood_succ_last (pT : Measure E) (s : E → ℕ → E) 
   rfl
 
 /-- Single deterministic SDE sampling step `x_{t-1} = x_t + σ_t s(x_t, t) + σ_t z`. -/
-def ddpmSamplingStep (s : E → ℕ → E) (σ : ℕ → ℝ) (t : ℕ) (x z : E) : E :=
+@[expose] def ddpmSamplingStep (s : E → ℕ → E) (σ : ℕ → ℝ) (t : ℕ) (x z : E) : E :=
   x + σ t • s x t + σ t • z
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
@@ -744,6 +745,7 @@ theorem ddpmSamplingStep_def (s : E → ℕ → E) (σ : ℕ → ℝ) (t : ℕ) 
 
 /-- Deterministic SDE generation map sending an initial sample and noise sequence
 `(x_T, (ε_T, ..., ε_1))` to the generated sample `x_0`. -/
+@[expose]
 def ddpmSamplingMap (s : E → ℕ → E) (σ : ℕ → ℝ) : (T : ℕ) → E × (Fin T → E) → E
   | 0, p => p.1
   | T + 1, p =>
@@ -858,6 +860,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- Tweedie denoising estimate $\vec{x}_{0|t} = \frac{1}{\sqrt{\bar{\alpha}(t)}}
 \bigl(\vec{x}_t + (1 - \bar{\alpha}(t))\, s(\vec{x}_t, t)\bigr)$. -/
+@[expose]
 def tweedieEstimate (s : E → ℕ → E) (β : ℕ → ℝ) (t : ℕ) (x : E) : E :=
   (√(alphaBar β t))⁻¹ • (x + (1 - alphaBar β t) • s x t)
 

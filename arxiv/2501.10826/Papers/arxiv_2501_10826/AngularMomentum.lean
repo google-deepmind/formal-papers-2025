@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giovanni Lodone, "Phase variation and
-   angular momentum of the Riemann, and, Dirichlet Xi functions", arXiv:2501.10826 (v1),
+   angular momentum of the Riemann, and, Dirichlet Xi functions", arXiv:2501.10826 (v2),
    https://arxiv.org/abs/2501.10826. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,9 +21,9 @@ import Mathlib.Topology.Algebra.InfiniteSum.Order
 /-!
 # Phase Variation and Angular Momentum of Completed Zeta and Dirichlet L-Functions
 
-Formalizes Section 2 (`\label{VarPhase}`, `\label{AngMomDef}`, `\label{Lemma1AngMom}`,
-`\label{Lemma2AngMom}`) of Giovanni Lodone, *"Phase variation and angular momentum of the
-Riemann, and, Dirichlet Xi functions"* (`arXiv:2501.10826v1`).
+Formalizes Section 2 (Sections 2.1–2.3, Eqs. `(2.1)–(2.7)`) of Giovanni Lodone, *"Phase
+variation and angular momentum of the Riemann, and, Dirichlet Xi functions"*
+(`arXiv:2501.10826v2`).
 
 ## Main declarations
 
@@ -51,14 +51,14 @@ Riemann, and, Dirichlet Xi functions"* (`arXiv:2501.10826v1`).
 ## Source correspondence
 
 - `AngMomPaper18Gen25-v1.tex`:
-  - Eq. `(1.2)`: `stripPoint`.
-  - Eq. `(2.1)` (`\label{VarPhase}`): `hasDerivAt_arctan_im_div_re`,
+  - Section 1, Eq. `(1.1)`: `stripPoint`.
+  - Section 2.1, Eq. `(2.1)`: `hasDerivAt_arctan_im_div_re`,
     `im_logDeriv_stripPoint_eq_div_normSq`.
-  - Eq. `(2.2)` (`\label{AngMomDef}`): `angularMomentum`, `angularMomentum_eq_det`,
+  - Section 2.1, Eq. `(2.2)`: `angularMomentum`, `angularMomentum_eq_det`,
     `angularMomentum_riemannXi_zero`.
-  - Subsection `\label{Lemma1AngMom}`, Eq. `(2.3)` (`\label{lemma1}`):
+  - Section 2.2 (First Lemma on angular momentum), Eq. `(2.3)`:
     `angularMomentum_const_mul`, `angularMomentum_completedXi_zero`.
-  - Subsection `\label{Lemma2AngMom}`, Eq. `(2.4)` (`\label{lemma2}`), Eqs. `(2.6)–(2.8)`:
+  - Section 2.3 (Second Lemma on angular momentum), Eqs. `(2.4)–(2.7)`:
     `angularMomentum_mul`, `angularMomentum_cexp_linear`, `hadamardExpTrunc`,
     `angularMomentum_hadamardExpTrunc`.
 -/
@@ -164,7 +164,7 @@ theorem angularMomentum_eq_normSq_mul_re_logDeriv {f : ℂ → ℂ} {t ε : ℝ}
     rw [Complex.conj_mul', mul_assoc, inv_mul_cancel₀ hne, mul_one, Complex.ofReal_pow]
   rw [hconj, mul_assoc, ← div_eq_inv_mul, Complex.re_ofReal_mul]
 
-/-- Phase-derivative identity (`\label{VarPhase}`, Eq. `(2.1)`): wherever $\mathrm{Re}\,f(s) \ne 0$,
+/-- Phase-derivative identity (Section 2.1, Eq. `(2.1)`): wherever $\mathrm{Re}\,f(s) \ne 0$,
 $$\frac{\partial}{\partial t}\arctan\!\left(\frac{\mathrm{Im}\,f(s)}{\mathrm{Re}\,f(s)}\right)
 = \frac{\mathcal{L}[f](t, \varepsilon)}{\|f(s)\|^2}.$$ -/
 theorem hasDerivAt_arctan_im_div_re {f : ℂ → ℂ} {t ε : ℝ}
@@ -209,9 +209,9 @@ theorem angularMomentum_riemannXi_zero (t : ℝ) :
   simp_rw [him0]
   simp
 
-/-! ### First Lemma on angular momentum (`\label{Lemma1AngMom}`) -/
+/-! ### First Lemma on angular momentum (Section 2.2) -/
 
-/-- **First Lemma on angular momentum** (`\label{Lemma1AngMom}`, Eq. `(2.3)`): for any complex
+/-- **First Lemma on angular momentum** (Section 2.2, Eq. `(2.3)`): for any complex
 constant $F \in \mathbb{C}$, $\mathcal{L}[F \cdot A](t, \varepsilon) = \|F\|^2\,\mathcal{L}[A](t,
 \varepsilon)$. -/
 theorem angularMomentum_const_mul (F : ℂ) (A : ℂ → ℂ) (t ε : ℝ) :
@@ -295,9 +295,9 @@ theorem angularMomentum_completedXi_zero {q : ℕ} [NeZero q] {χ : DirichletCha
     simp_rw [him0]
     simp
 
-/-! ### Second Lemma on angular momentum (`\label{Lemma2AngMom}`) -/
+/-! ### Second Lemma on angular momentum (Section 2.3) -/
 
-/-- **Second Lemma on angular momentum** (`\label{Lemma2AngMom}`, Eq. `(2.4)`): product rule
+/-- **Second Lemma on angular momentum** (Section 2.3, Eq. `(2.4)`): product rule
 $$\mathcal{L}[F \cdot A](t, \varepsilon) = \|F(s)\|^2\,\mathcal{L}[A](t, \varepsilon)
 + \|A(s)\|^2\,\mathcal{L}[F](t, \varepsilon).$$ -/
 theorem angularMomentum_mul {F A : ℂ → ℂ} {t ε : ℝ}
@@ -326,7 +326,7 @@ theorem angularMomentum_mul {F A : ℂ → ℂ} {t ε : ℝ}
   rw [hsplit, Complex.add_im, Complex.im_ofReal_mul, Complex.im_ofReal_mul]
 
 /-- Angular momentum of a complex exponential $E(s) = \exp(A + c s)$ equals
-$\|E(s)\|^2\,\mathrm{Re}(c)$ (Eqs. `(2.7)–(2.8)`). -/
+$\|E(s)\|^2\,\mathrm{Re}(c)$ (Section 2.3, Eqs. `(2.6)–(2.7)`). -/
 theorem angularMomentum_cexp_linear (A c : ℂ) (t ε : ℝ) :
     angularMomentum (fun s ↦ Complex.exp (A + c * s)) t ε =
       ‖Complex.exp (A + c * stripPoint t ε)‖ ^ 2 * c.re := by
@@ -346,7 +346,7 @@ theorem angularMomentum_cexp_linear (A c : ℂ) (t ε : ℝ) :
   rw [hmul, Complex.re_ofReal_mul]
 
 /-- Truncated Hadamard exponential factor $E^T(s) = \exp\!\left(A + \left(B + \sum_{\rho \in S}
-\frac{1}{\rho}\right) s\right)$ over a finite zero set $S$ (Eq. `(2.6)`). -/
+\frac{1}{\rho}\right) s\right)$ over a finite zero set $S$ (Section 2.3, Eq. `(2.5)`). -/
 @[expose] noncomputable def hadamardExpTrunc (A B : ℂ) (S : Finset ℂ) (s : ℂ) : ℂ :=
   Complex.exp (A + (B + ∑ ρ ∈ S, ρ⁻¹) * s)
 

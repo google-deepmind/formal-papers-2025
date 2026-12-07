@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Partohaghighi, Roummel Marcia,
    YangQuan Chen, "Effective Dimension Aware Fractional-Order Stochastic Gradient Descent for
-   Convex Optimization Problems", arXiv:2503.13764 (v1), https://arxiv.org/abs/2503.13764.
+   Convex Optimization Problems", arXiv:2503.13764 (v2), https://arxiv.org/abs/2503.13764.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,22 +20,24 @@ import Mathlib.Tactic.Positivity
 /-!
 # Convergence Analysis of 2SEDFOSGD in the Convex and Polyak–Łojasiewicz Settings
 
-Formalization of Section 3.3 (`thm:main_conv`, `lines 508–593`) of `arXiv:2503.13764v1`:
+Formalization of Section 4.3 (`root.tex:508–593`) of `arXiv:2503.13764v2`:
 
 - **Telescoped Weighted Gradient-Norm Bound (`weighted_grad_norm_sq_sum_bound`)**: Summing the
   one-step descent inequality (Lemma 2) from $t = 1$ to $T$ yields
   $C_1 \sum_{t=1}^T \mathbb{E}[\sum_j \eta_t^j \|\nabla^j f(\theta^t)\|^2] \le
   \mathbb{E}[f(\theta^1) - f_\star] + C_2 L (C_\Delta / c_\Gamma)^2 \mu_0^2 (1 + \log T)$.
-- **Repaired Theorem 3 (`\label{thm:main_conv}`) — Stationarity Rate
-  (`min_expected_grad_norm_sq_bound`)**: Combining the weighted sum with
-  $\eta_t^j \ge \mu_t (c_\Delta / C_\Gamma)$ and $\sum_{t=1}^T \mu_t \ge 2\mu_0(\sqrt{T} - 1)$
-  proves $\min_{1 \le s \le T} \mathbb{E}[\|\nabla f(\theta^s)\|^2] =
+- **Repaired Theorem 3 (`root.tex:510–593`) — Stationarity Rate
+  (`min_expected_grad_norm_sq_bound`, `min_expected_grad_norm_sq_bound_of_smooth`)**: Combining
+  the weighted sum with $\eta_t^j \ge \mu_t (c_\Delta / C_\Gamma)$ and
+  $\sum_{t=1}^T \mu_t \ge 2\mu_0(\sqrt{T} - 1)$ proves
+  $\min_{1 \le s \le T} \mathbb{E}[\|\nabla f(\theta^s)\|^2] =
   \mathcal{O}((1 + \log T) / \sqrt{T})$.
-- **Repaired Theorem 3 (`\label{thm:main_conv}`) — Function-Value Gap Under Polyak–Łojasiewicz /
-  Strong Convexity (`min_expected_suboptimality_pl`)**: Under the error bound
+- **Repaired Theorem 3 (`root.tex:510–593`) — Function-Value Gap Under Polyak–Łojasiewicz /
+  Strong Convexity (`min_expected_suboptimality_pl`, `min_expected_suboptimality_pl_of_smooth`)**:
+  Under the error bound
   $\frac{1}{2}\|\nabla f(\theta)\|^2 \ge \mu_{\mathrm{PL}}(f(\theta) - f_\star)$,
   $\min_{1 \le s \le T} \mathbb{E}[f(\theta^s) - f_\star] = \mathcal{O}((1 + \log T) / \sqrt{T})$.
-- **Repaired Theorem 3 (`\label{thm:main_conv}`) — General Convex Function-Value Gap Under Uniform
+- **Repaired Theorem 3 (`root.tex:510–593`) — General Convex Function-Value Gap Under Uniform
   Layer Steps (`min_expected_suboptimality_uniform_lyapunov`)**: For general convex $f$ with uniform
   layer step sizes $\eta_t^j = \eta_t$ and bounded initial distance
   $\mathbb{E}[\|\theta^1 - \theta_\star\|^2]$, Lyapunov telescoping around $\theta_\star$ gives
@@ -45,18 +47,20 @@ Formalization of Section 3.3 (`thm:main_conv`, `lines 508–593`) of `arXiv:2503
 
 ## Main declarations
 
-- `Papers.«arxiv-2503.13764».weighted_grad_norm_sq_sum_bound`
-- `Papers.«arxiv-2503.13764».min_expected_grad_norm_sq_bound`
-- `Papers.«arxiv-2503.13764».min_expected_suboptimality_pl`
-- `Papers.«arxiv-2503.13764».min_expected_suboptimality_uniform_lyapunov`
-- `Papers.«arxiv-2503.13764».tendsto_const_add_log_div_sqrt_sub_one_zero`
+- `Papers.arxiv_2503_13764.weighted_grad_norm_sq_sum_bound`
+- `Papers.arxiv_2503_13764.min_expected_grad_norm_sq_bound`
+- `Papers.arxiv_2503_13764.min_expected_grad_norm_sq_bound_of_smooth`
+- `Papers.arxiv_2503_13764.min_expected_suboptimality_pl`
+- `Papers.arxiv_2503_13764.min_expected_suboptimality_pl_of_smooth`
+- `Papers.arxiv_2503_13764.min_expected_suboptimality_uniform_lyapunov`
+- `Papers.arxiv_2503_13764.tendsto_const_add_log_div_sqrt_sub_one_zero`
 
 ## Source correspondence
 
-- `root.tex`, Theorem 3 (`\label{thm:main_conv}`, `lines 510–593`).
+- `root.tex`, Section 4.3, Theorem 3 (`lines 510–593`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory BigOperators Finset
 open scoped ENNReal NNReal Topology RealInnerProductSpace
@@ -178,7 +182,7 @@ theorem weighted_grad_norm_sq_sum_bound {L : ℕ} {d : Fin L → ℕ} {Ω : Type
   rw [← Finset.mul_sum] at htel
   linarith
 
-/-- **Repaired Theorem 3 — Stationarity Rate (`\label{thm:main_conv}`)**: Under the lower step-size
+/-- **Repaired Theorem 3 — Stationarity Rate (`root.tex:510–593`)**: Under the lower step-size
 bracket `baseStepSize μ₀ t * (c_Δ / C_Γ) ≤ η t j ω`, for every `T ≥ 2`:
 $\min_{1 \le s \le T} \mathbb{E}[\|\nabla f(\theta^s)\|^2] \le
 \frac{\mathbb{E}[f(\theta^1) - f_\star] + C_2 L (C_\Delta / c_\Gamma)^2 \mu_0^2 (1 + \log T)}
@@ -288,8 +292,82 @@ theorem min_expected_grad_norm_sq_bound {L : ℕ} {d : Fin L → ℕ} {Ω : Type
   rw [le_div_iff₀ hdenom_pos]
   linarith
 
+private lemma integrable_finset_sum_conv {α Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    (s : Finset α) (φ : α → Ω → ℝ) (hφ : ∀ a ∈ s, Integrable (φ a) P) :
+    Integrable (fun ω ↦ ∑ a ∈ s, φ a ω) P := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih =>
+    simp only [Finset.sum_insert ha]
+    exact (hφ a (Finset.mem_insert_self a s)).add
+      (ih fun b hb ↦ hφ b (Finset.mem_insert_of_mem hb))
+
+/-- **Repaired Theorem 3 — End-to-End Stationarity Rate (`root.tex:510–593`)**: Combines
+`expected_descent_lemma_sharp` directly with `min_expected_grad_norm_sq_bound` (no `hcoeff1` or
+`hcoeff2` side conditions required):
+$\min_{1 \le s \le T} \mathbb{E}[\|\nabla f(\theta^s)\|^2] \le
+\frac{\mathbb{E}[f(\theta^1) - f_\star] +
+\frac{L_{\mathrm{sm}}}{2}(G^2 + \sigma^2) L (C_\Delta / c_\Gamma)^2 \mu_0^2 (1 + \log T)}
+{2 \mu_0 (c_\Delta / C_\Gamma) (\sqrt{T} - 1)}$. -/
+theorem min_expected_grad_norm_sq_bound_of_smooth {L : ℕ} {d : Fin L → ℕ}
+    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {L_sm : ℝ} {f : LayerParamSpace d → ℝ} {grad_f : LayerParamSpace d → LayerParamSpace d}
+    (hsmooth : TauCeti.HasLipschitzGrad L_sm f grad_f)
+    (θ g_seq : ℕ → Ω → LayerParamSpace d) (η : ℕ → Fin L → Ω → ℝ)
+    {f_star G σ μ₀ c_Γ C_Γ c_Δ C_Δ : ℝ} {T : ℕ} (hT : 2 ≤ T)
+    (hμ₀ : 0 < μ₀) (hcΓ : 0 < c_Γ) (hCΓ : 0 < C_Γ) (hcΔ : 0 < c_Δ) (hCΔ : 0 < C_Δ)
+    (hf_min : ∀ x, f_star ≤ f x)
+    (hstep : ∀ t ∈ Finset.Icc 1 T, ∀ ω, ∀ j : Fin L,
+      (θ (t + 1) ω).ofLp j = (θ t ω).ofLp j - η t j ω • (g_seq t ω).ofLp j)
+    (hη_lo : ∀ t ∈ Finset.Icc 1 T, ∀ j : Fin L, ∀ ω,
+      baseStepSize μ₀ t * (c_Δ / C_Γ) ≤ η t j ω)
+    (hη_hi : ∀ t ∈ Finset.Icc 1 T, ∀ j : Fin L, ∀ ω,
+      η t j ω ≤ baseStepSize μ₀ t * (C_Δ / c_Γ))
+    (hunbiased : ∀ t ∈ Finset.Icc 1 T, ∀ j : Fin L,
+      ∫ ω, η t j ω * inner ℝ ((grad_f (θ t ω)).ofLp j) ((g_seq t ω).ofLp j) ∂P =
+        ∫ ω, η t j ω * ‖(grad_f (θ t ω)).ofLp j‖ ^ 2 ∂P)
+    (hmoment : ∀ t ∈ Finset.Icc 1 T, ∀ j : Fin L,
+      ∫ ω, (η t j ω) ^ 2 * ‖(g_seq t ω).ofLp j‖ ^ 2 ∂P ≤
+        ∫ ω, (η t j ω) ^ 2 * (G ^ 2 + σ ^ 2) ∂P)
+    (hint_f : ∀ t ∈ Finset.Icc 1 (T + 1), Integrable (fun ω ↦ f (θ t ω)) P)
+    (hint_grad_norm : ∀ t ∈ Finset.Icc 1 T, Integrable (fun ω ↦ ‖grad_f (θ t ω)‖ ^ 2) P)
+    (hint_cross : ∀ t ∈ Finset.Icc 1 T, ∀ j : Fin L, Integrable (fun ω ↦ η t j ω *
+      inner ℝ ((grad_f (θ t ω)).ofLp j) ((g_seq t ω).ofLp j)) P)
+    (hint_g2 : ∀ t ∈ Finset.Icc 1 T, ∀ j : Fin L,
+      Integrable (fun ω ↦ (η t j ω) ^ 2 * ‖(g_seq t ω).ofLp j‖ ^ 2) P)
+    (hint_grad_j : ∀ t ∈ Finset.Icc 1 T, ∀ j : Fin L,
+      Integrable (fun ω ↦ η t j ω * ‖(grad_f (θ t ω)).ofLp j‖ ^ 2) P)
+    (hint_eta2_j : ∀ t ∈ Finset.Icc 1 T, ∀ j : Fin L, Integrable (fun ω ↦ (η t j ω) ^ 2) P) :
+    (Finset.Icc 1 T).inf' ⟨1, Finset.mem_Icc.mpr ⟨le_rfl, by omega⟩⟩
+        (fun s ↦ ∫ ω, ‖grad_f (θ s ω)‖ ^ 2 ∂P) ≤
+      (∫ ω, (f (θ 1 ω) - f_star) ∂P +
+        ((L_sm / 2) * (G ^ 2 + σ ^ 2)) * (L : ℝ) * (C_Δ / c_Γ) ^ 2 * μ₀ ^ 2 *
+          (1 + Real.log (T : ℝ))) /
+        (2 * μ₀ * (c_Δ / C_Γ) * (Real.sqrt (T : ℝ) - 1)) := by
+  have hC₂ : 0 ≤ (L_sm / 2) * (G ^ 2 + σ ^ 2) :=
+    mul_nonneg (div_nonneg hsmooth.nonneg (by norm_num)) (by positivity)
+  have hbound := min_expected_grad_norm_sq_bound θ η hT zero_lt_one hC₂ hμ₀ hcΓ hCΓ hcΔ hCΔ
+    hf_min hη_lo hη_hi hint_f hint_grad_norm
+    (fun t ht ↦ integrable_finset_sum_conv Finset.univ
+      (fun j ω ↦ η t j ω * ‖(grad_f (θ t ω)).ofLp j‖ ^ 2) fun j _ ↦ hint_grad_j t ht j)
+    (fun t ht ↦ integrable_finset_sum_conv Finset.univ
+      (fun j ω ↦ (η t j ω) ^ 2 * ((L_sm / 2) * (G ^ 2 + σ ^ 2))) fun j _ ↦ by
+        simpa [mul_assoc] using (hint_eta2_j t ht j).mul_const ((L_sm / 2) * (G ^ 2 + σ ^ 2)))
+    (fun t ht ↦ by
+      have ht1 : t ∈ Finset.Icc 1 (T + 1) :=
+        Finset.mem_Icc.mpr
+          ⟨(Finset.mem_Icc.mp ht).1, (Finset.mem_Icc.mp ht).2.trans (Nat.le_succ T)⟩
+      have ht2 : t + 1 ∈ Finset.Icc 1 (T + 1) :=
+        Finset.mem_Icc.mpr ⟨by omega, Nat.add_le_add_right (Finset.mem_Icc.mp ht).2 1⟩
+      have hd := expected_descent_lemma_sharp hsmooth (θ t) (θ (t + 1)) (g_seq t) (η t)
+        (hstep t ht) (hunbiased t ht) (hmoment t ht) (hint_f t ht1) (hint_f (t + 1) ht2)
+        (hint_cross t ht) (hint_g2 t ht) (hint_grad_j t ht) (hint_eta2_j t ht)
+      simpa [mul_one, mul_assoc] using hd)
+  simpa [mul_one] using hbound
+
 /-- **Repaired Theorem 3 — Polyak–Łojasiewicz / Strong-Convexity Function-Value Gap Rate
-(`\label{thm:main_conv}`)**: Under the Polyak–Łojasiewicz error bound
+(`root.tex:510–593`)**: Under the Polyak–Łojasiewicz error bound
 `2 * μ_pl * (f x - f_star) ≤ ‖grad_f x‖ ^ 2` (`0 < μ_pl`, implied by strong convexity),
 for every `T ≥ 2`:
 $\min_{1 \le s \le T} \mathbb{E}[f(\theta^s) - f_\star] \le
@@ -360,7 +438,83 @@ theorem min_expected_suboptimality_pl {L : ℕ} {d : Fin L → ℕ} {Ω : Type*}
   rw [le_div_iff₀ hd1] at hstat
   nlinarith
 
-/-! ### Repaired Theorem 3 (`\label{thm:main_conv}`) — General convex Lyapunov bound under
+/-- **Repaired Theorem 3 — End-to-End Polyak–Łojasiewicz Rate (`root.tex:510–593`)**: Combines
+`expected_descent_lemma_sharp` directly with `min_expected_suboptimality_pl` (without `hcoeff1`
+or `hcoeff2` side conditions). -/
+theorem min_expected_suboptimality_pl_of_smooth {L : ℕ} {d : Fin L → ℕ}
+    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {L_sm : ℝ} {f : LayerParamSpace d → ℝ} {grad_f : LayerParamSpace d → LayerParamSpace d}
+    (hsmooth : TauCeti.HasLipschitzGrad L_sm f grad_f)
+    (θ g_seq : ℕ → Ω → LayerParamSpace d) (η : ℕ → Fin L → Ω → ℝ)
+    {f_star μ_pl G σ μ₀ c_Γ C_Γ c_Δ C_Δ : ℝ} {T : ℕ} (hT : 2 ≤ T)
+    (hpl : 0 < μ_pl) (hμ₀ : 0 < μ₀)
+    (hcΓ : 0 < c_Γ) (hCΓ : 0 < C_Γ) (hcΔ : 0 < c_Δ) (hCΔ : 0 < C_Δ)
+    (hf_min : ∀ x, f_star ≤ f x)
+    (hpl_ineq : ∀ x, 2 * μ_pl * (f x - f_star) ≤ ‖grad_f x‖ ^ 2)
+    (hstep : ∀ t ∈ Finset.Icc 1 T, ∀ ω, ∀ j : Fin L,
+      (θ (t + 1) ω).ofLp j = (θ t ω).ofLp j - η t j ω • (g_seq t ω).ofLp j)
+    (hη_lo : ∀ t ∈ Finset.Icc 1 T, ∀ j : Fin L, ∀ ω,
+      baseStepSize μ₀ t * (c_Δ / C_Γ) ≤ η t j ω)
+    (hη_hi : ∀ t ∈ Finset.Icc 1 T, ∀ j : Fin L, ∀ ω,
+      η t j ω ≤ baseStepSize μ₀ t * (C_Δ / c_Γ))
+    (hunbiased : ∀ t ∈ Finset.Icc 1 T, ∀ j : Fin L,
+      ∫ ω, η t j ω * inner ℝ ((grad_f (θ t ω)).ofLp j) ((g_seq t ω).ofLp j) ∂P =
+        ∫ ω, η t j ω * ‖(grad_f (θ t ω)).ofLp j‖ ^ 2 ∂P)
+    (hmoment : ∀ t ∈ Finset.Icc 1 T, ∀ j : Fin L,
+      ∫ ω, (η t j ω) ^ 2 * ‖(g_seq t ω).ofLp j‖ ^ 2 ∂P ≤
+        ∫ ω, (η t j ω) ^ 2 * (G ^ 2 + σ ^ 2) ∂P)
+    (hint_f : ∀ t ∈ Finset.Icc 1 (T + 1), Integrable (fun ω ↦ f (θ t ω)) P)
+    (hint_grad_norm : ∀ t ∈ Finset.Icc 1 T, Integrable (fun ω ↦ ‖grad_f (θ t ω)‖ ^ 2) P)
+    (hint_cross : ∀ t ∈ Finset.Icc 1 T, ∀ j : Fin L, Integrable (fun ω ↦ η t j ω *
+      inner ℝ ((grad_f (θ t ω)).ofLp j) ((g_seq t ω).ofLp j)) P)
+    (hint_g2 : ∀ t ∈ Finset.Icc 1 T, ∀ j : Fin L,
+      Integrable (fun ω ↦ (η t j ω) ^ 2 * ‖(g_seq t ω).ofLp j‖ ^ 2) P)
+    (hint_grad_j : ∀ t ∈ Finset.Icc 1 T, ∀ j : Fin L,
+      Integrable (fun ω ↦ η t j ω * ‖(grad_f (θ t ω)).ofLp j‖ ^ 2) P)
+    (hint_eta2_j : ∀ t ∈ Finset.Icc 1 T, ∀ j : Fin L, Integrable (fun ω ↦ (η t j ω) ^ 2) P) :
+    (Finset.Icc 1 T).inf' ⟨1, Finset.mem_Icc.mpr ⟨le_rfl, by omega⟩⟩
+        (fun s ↦ ∫ ω, (f (θ s ω) - f_star) ∂P) ≤
+      (∫ ω, (f (θ 1 ω) - f_star) ∂P +
+        ((L_sm / 2) * (G ^ 2 + σ ^ 2)) * (L : ℝ) * (C_Δ / c_Γ) ^ 2 * μ₀ ^ 2 *
+          (1 + Real.log (T : ℝ))) /
+        (4 * μ_pl * μ₀ * (c_Δ / C_Γ) * (Real.sqrt (T : ℝ) - 1)) := by
+  have hT1 : 1 ≤ T := by omega
+  have hstat := min_expected_grad_norm_sq_bound_of_smooth hsmooth θ g_seq η hT hμ₀ hcΓ hCΓ hcΔ hCΔ
+    hf_min hstep hη_lo hη_hi hunbiased hmoment hint_f hint_grad_norm hint_cross hint_g2
+    hint_grad_j hint_eta2_j
+  have hinf_le : 2 * μ_pl *
+      (Finset.Icc 1 T).inf' ⟨1, Finset.mem_Icc.mpr ⟨le_rfl, hT1⟩⟩
+        (fun s ↦ ∫ ω, (f (θ s ω) - f_star) ∂P) ≤
+      (Finset.Icc 1 T).inf' ⟨1, Finset.mem_Icc.mpr ⟨le_rfl, hT1⟩⟩
+        (fun s ↦ ∫ ω, ‖grad_f (θ s ω)‖ ^ 2 ∂P) := by
+    refine Finset.le_inf' _ _ fun s hs ↦ ?_
+    have hs1 : s ∈ Finset.Icc 1 (T + 1) :=
+      Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp hs).1, (Finset.mem_Icc.mp hs).2.trans (Nat.le_succ T)⟩
+    have h1 : 2 * μ_pl *
+        (Finset.Icc 1 T).inf' ⟨1, Finset.mem_Icc.mpr ⟨le_rfl, hT1⟩⟩
+          (fun r ↦ ∫ ω, (f (θ r ω) - f_star) ∂P) ≤
+        2 * μ_pl * ∫ ω, (f (θ s ω) - f_star) ∂P :=
+      mul_le_mul_of_nonneg_left (Finset.inf'_le _ hs) (by positivity)
+    have h2 : 2 * μ_pl * ∫ ω, (f (θ s ω) - f_star) ∂P ≤ ∫ ω, ‖grad_f (θ s ω)‖ ^ 2 ∂P := by
+      rw [← integral_const_mul]
+      exact integral_mono ((hint_f s hs1).sub (integrable_const f_star) |>.const_mul _)
+        (hint_grad_norm s hs) (fun ω ↦ hpl_ineq (θ s ω))
+    exact h1.trans h2
+  have hsqrt_gt1 : 1 < Real.sqrt (T : ℝ) := by
+    rw [Real.lt_sqrt (by norm_num)]
+    have : (2 : ℝ) ≤ (T : ℝ) := by exact_mod_cast hT
+    linarith
+  have hd1 : 0 < 2 * μ₀ * (c_Δ / C_Γ) * (Real.sqrt (T : ℝ) - 1) := by
+    have : 0 < Real.sqrt (T : ℝ) - 1 := by linarith
+    positivity
+  have hd2 : 0 < 4 * μ_pl * μ₀ * (c_Δ / C_Γ) * (Real.sqrt (T : ℝ) - 1) := by
+    have : 0 < Real.sqrt (T : ℝ) - 1 := by linarith
+    positivity
+  rw [le_div_iff₀ hd2]
+  rw [le_div_iff₀ hd1] at hstat
+  nlinarith
+
+/-! ### Repaired Theorem 3 (`root.tex:510–593`) — General convex Lyapunov bound under
 uniform step sizes -/
 
 /-- One-step Euclidean Lyapunov identity for a convex differentiable objective
@@ -409,7 +563,7 @@ theorem one_step_convex_lyapunov_bound {L : ℕ} {d : Fin L → ℕ}
   nlinarith
 
 /-- **Repaired Theorem 3 — General Convex Function-Value Gap Under Uniform Layer Steps
-(`\label{thm:main_conv}`)**: For any convex differentiable objective `f` with global minimizer
+(`root.tex:510–593`)**: For any convex differentiable objective `f` with global minimizer
 `θ_star`,
 uniform layer step sizes `η t j ω = η_u t ω ∈ [μ_t c_Δ / C_Γ, μ_t C_Δ / c_Γ]`, unbiased
 stochastic gradients, and second-moment bound `𝔼[η_u(t)^2 ‖g_t‖^2] ≤ L (G^2 + σ^2) 𝔼[η_u(t)^2]`,

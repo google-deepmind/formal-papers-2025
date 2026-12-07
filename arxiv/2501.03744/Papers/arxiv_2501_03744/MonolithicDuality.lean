@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sezen Ece Kayacık, Beste Basciftci, Albert
    H. Schrotenboer, Iris F. A. Vis, Evrim Ursavas, "Hydrogen Network Expansion Planning
-   considering the Chicken-and-egg Dilemma and Market Uncertainty", arXiv:2501.03744 (v1),
+   considering the Chicken-and-egg Dilemma and Market Uncertainty", arXiv:2501.03744 (v2),
    https://arxiv.org/abs/2501.03744. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Measure.Dirac.Def
 
 This module proves unconditional strong duality for the inner distributionally robust expectation
 problem and establishes **Theorem 1** (monolithic reformulation), building on
-`Papers.arxiv-2501.03744.Ambiguity` and `PaperLib.Optimization.MomentDuality.Basic`:
+`Papers.arxiv_2501_03744.Ambiguity` and `PaperLib.Optimization.MomentDuality.Basic`:
 
 1. **Dual inner model and explicit multiplier bounds**: `IsMomentDualFeasible`,
    `momentDualObjective`, `validBetaBound`, and the box-Lipschitz clamping bound showing dual
@@ -47,17 +47,17 @@ problem and establishes **Theorem 1** (monolithic reformulation), building on
 
 ## Source correspondence
 
-Corresponds to `arXiv:2501.03744v1`:
-- Section 2.1: `(5)` `\eqref{DualInnerModel}`
-  (`IsMomentDualFeasible`, `momentDualObjective`), Theorem 1 / `(6)`
-  `\eqref{EquivalentRobustModel}` (`monolithic_reformulation`).
+Corresponds to `arXiv:2501.03744v2`:
+- Section 2.1: `(5)` (`IsMomentDualFeasible`, `momentDualObjective`), Theorem 1 / `(6)`
+  (`monolithic_reformulation`).
 
 ## Formalization Notes
 
-None.
+See `README.md#formalization-notes` regarding the `(5b)` index typo `\xi_{it}` for `\xi_{jt}` and
+explicit dual bound `validBetaBound`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set
 open scoped BigOperators
@@ -83,7 +83,7 @@ lemma isMomentDualFeasible_def {Supply Port Demand : Type*}
     IsMomentDualFeasible P y α β₁ β₂ =
       ((∀ j t, 0 ≤ β₁ j t) ∧ (∀ j t, 0 ≤ β₂ j t) ∧
         ∀ ξ ∈ demandSupport P,
-          recourseValue P y ξ ≤ α + ∑ t : Fin T, ∑ j : Demand, (β₁ j t - β₂ j t) * ξ j t) := rfl
+          recourseValue P y ξ ≤ α + ∑ t : Fin T, ∑ j : Demand, (β₁ j t - β₂ j t) * ξ j t) := by rfl
 
 @[simp, grind =]
 lemma isMomentDualFeasible_iff {Supply Port Demand : Type*}
@@ -106,13 +106,13 @@ lemma momentDualObjective_def {Supply Port Demand : Type*} [Fintype Demand] {T :
     (P : HydrogenExpansionProgram Supply Port Demand T) (m : Demand → Fin T → ℝ)
     (α : ℝ) (β₁ β₂ : Demand → Fin T → ℝ) :
     momentDualObjective P m α β₁ β₂ = α + ∑ t : Fin T, ∑ j : Demand,
-      (β₁ j t * (m j t + P.meanRadius j t) - β₂ j t * (m j t - P.meanRadius j t)) := rfl
+      (β₁ j t * (m j t + P.meanRadius j t) - β₂ j t * (m j t - P.meanRadius j t)) := by rfl
 
 @[simp] lemma momentDualObjective_apply {Supply Port Demand : Type*} [Fintype Demand] {T : ℕ}
     (P : HydrogenExpansionProgram Supply Port Demand T) (m : Demand → Fin T → ℝ)
     (α : ℝ) (β₁ β₂ : Demand → Fin T → ℝ) :
     momentDualObjective P m α β₁ β₂ = α + ∑ t : Fin T, ∑ j : Demand,
-      (β₁ j t * (m j t + P.meanRadius j t) - β₂ j t * (m j t - P.meanRadius j t)) := rfl
+      (β₁ j t * (m j t + P.meanRadius j t) - β₂ j t * (m j t - P.meanRadius j t)) := by rfl
 
 /-- Explicit global upper bound on optimal dual multipliers `β¹, β²` derived from the
 single-period `ℓ₁`-Lipschitz constant `periodLipConst P t`. -/
@@ -124,7 +124,7 @@ def validBetaBound {Supply Port Demand : Type*}
 lemma validBetaBound_def {Supply Port Demand : Type*}
     [Fintype Supply] [Fintype Port] [Fintype Demand] {T : ℕ}
     (P : HydrogenExpansionProgram Supply Port Demand T) (t : Fin T) :
-    validBetaBound P t = periodLipConst P t + 1 := rfl
+    validBetaBound P t = periodLipConst P t + 1 := by rfl
 
 /-- Strict positivity of the explicit dual multiplier bound `validBetaBound P t`. -/
 theorem validBetaBound_pos {Supply Port Demand : Type*}
@@ -143,7 +143,7 @@ theorem expectedRecourseValue_le_momentDualObjective {Supply Port Demand : Type*
     ∫ ξ, recourseValue P y ξ ∂μ ≤ momentDualObjective P m α β₁ β₂ := by
   have hint_f : Integrable (recourseValue P y) μ :=
     integrable_recourseValue_of_mem_ambiguitySet hP hy hμ
-  obtain ⟨hprob, hsupp, hbds⟩ := hμ
+  obtain ⟨hprob, hsupp, hbds⟩ := mem_ambiguitySet_iff.mp hμ
   obtain ⟨hβ₁, hβ₂, hα⟩ := hdual
   have hint_c : ∀ t : Fin T, ∀ j : Demand,
       Integrable (fun ξ : Demand → Fin T → ℝ ↦ (β₁ j t - β₂ j t) * ξ j t) μ := fun t j ↦
@@ -185,8 +185,9 @@ theorem worstCaseExpectedCost_le_momentDualObjective {Supply Port Demand : Type*
     {y : Supply → Fin T → ℝ} (hy : ∀ i t, 0 ≤ y i t) {m : Demand → Fin T → ℝ}
     (hne : (ambiguitySet P m).Nonempty)
     {α : ℝ} {β₁ β₂ : Demand → Fin T → ℝ} (hdual : IsMomentDualFeasible P y α β₁ β₂) :
-    worstCaseExpectedCost P m y ≤ momentDualObjective P m α β₁ β₂ :=
-  csSup_le (hne.image _) fun _ ⟨_, hμ, heq⟩ ↦
+    worstCaseExpectedCost P m y ≤ momentDualObjective P m α β₁ β₂ := by
+  rw [worstCaseExpectedCost_def]
+  exact csSup_le (hne.image _) fun _ ⟨_, hμ, heq⟩ ↦
     heq ▸ expectedRecourseValue_le_momentDualObjective hP hy hμ hdual
 
 private lemma continuous_eval_demand {Demand : Type*} {T : ℕ} (j : Demand) (t : Fin T) :
@@ -220,7 +221,7 @@ private lemma dual_clamp_step {Supply Port Demand : Type*}
       (if (j = j₀ ∧ t = t₀) then γ' else (β₁ j t - β₂ j t)) * ξ j t
   have hcont_g : ContinuousOn g (demandSupport P) := by
     have hsub : demandSupport P ⊆ {ξ : Demand → Fin T → ℝ | ∀ j t, 0 ≤ ξ j t} :=
-      fun ξ hξ j t ↦ (hP.demandLow_nonneg j t).trans (hξ j t).1
+      fun ξ hξ j t ↦ (hP.demandLow_nonneg j t).trans (mem_demandSupport_iff.mp hξ j t).1
     refine ((continuousOn_recourseValue_xi P hy).mono hsub).sub ?_
     refine continuousOn_finsetSum _ fun t _ ↦ continuousOn_finsetSum _ fun j _ ↦ ?_
     exact (continuous_const.mul (continuous_eval_demand j t)).continuousOn
@@ -266,15 +267,17 @@ private lemma dual_clamp_step {Supply Port Demand : Type*}
       (∀ j t, (j ≠ j₀ ∨ t ≠ t₀) → ξa j t = ξb j t) →
       |recourseValue P y ξa - recourseValue P y ξb| ≤ L * |ξa j₀ t₀ - ξb j₀ t₀| := by
     intro ξa ξb hξa hξb heq_other
-    have hξa_nn : ∀ j, 0 ≤ ξa j t₀ := fun j ↦ (hP.demandLow_nonneg j t₀).trans (hξa j t₀).1
-    have hξb_nn : ∀ j, 0 ≤ ξb j t₀ := fun j ↦ (hP.demandLow_nonneg j t₀).trans (hξb j t₀).1
+    have hξa_nn : ∀ j, 0 ≤ ξa j t₀ :=
+      fun j ↦ (hP.demandLow_nonneg j t₀).trans (mem_demandSupport_iff.mp hξa j t₀).1
+    have hξb_nn : ∀ j, 0 ≤ ξb j t₀ :=
+      fun j ↦ (hP.demandLow_nonneg j t₀).trans (mem_demandSupport_iff.mp hξb j t₀).1
     have h_sep_eq : recourseValue P y ξa - recourseValue P y ξb =
         periodRecourseValue P y (fun j ↦ ξa j t₀) t₀ -
         periodRecourseValue P y (fun j ↦ ξb j t₀) t₀ := by
       rw [recourseValue_eq_sum_periodRecourseValue P hy
-          (fun j t ↦ (hP.demandLow_nonneg j t).trans (hξa j t).1),
+          (fun j t ↦ (hP.demandLow_nonneg j t).trans (mem_demandSupport_iff.mp hξa j t).1),
         recourseValue_eq_sum_periodRecourseValue P hy
-          (fun j t ↦ (hP.demandLow_nonneg j t).trans (hξb j t).1),
+          (fun j t ↦ (hP.demandLow_nonneg j t).trans (mem_demandSupport_iff.mp hξb j t).1),
         ← Finset.sum_sub_distrib]
       refine Finset.sum_eq_single t₀ (fun t _ ht ↦ ?_) (fun h ↦ absurd (Finset.mem_univ t₀) h)
       have hfun : (fun j ↦ ξa j t) = (fun j ↦ ξb j t) :=
@@ -358,11 +361,12 @@ private lemma dual_clamp_step {Supply Port Demand : Type*}
       let ξ_up : Demand → Fin T → ℝ := Function.update ξ_max j₀
         (Function.update (ξ_max j₀) t₀ (P.demandHigh j₀ t₀))
       have hξ_up_mem : ξ_up ∈ demandSupport P := by
-        intro j t; dsimp [ξ_up]; by_cases hj : j = j₀
+        refine mem_demandSupport_iff.mpr fun j t ↦ ?_
+        dsimp [ξ_up]; by_cases hj : j = j₀
         · subst hj; by_cases ht : t = t₀
           · subst ht; simp [hP.demandLow_le_demandHigh]
-          · simp [ht, hξ_max_mem j t]
-        · simp [hj, hξ_max_mem j t]
+          · simp [ht, mem_demandSupport_iff.mp hξ_max_mem j t]
+        · simp [hj, mem_demandSupport_iff.mp hξ_max_mem j t]
       have h_eq_other : ∀ j t, (j ≠ j₀ ∨ t ≠ t₀) → ξ_up j t = ξ_max j t := by
         intro j t hne; dsimp [ξ_up]; rcases hne with hj | ht
         · simp [hj]
@@ -370,7 +374,8 @@ private lemma dual_clamp_step {Supply Port Demand : Type*}
       have hLip_up := hLip_coord ξ_up ξ_max hξ_up_mem hξ_max_mem h_eq_other
       have h_diff_le : recourseValue P y ξ_max - recourseValue P y ξ_up ≤
           L * (P.demandHigh j₀ t₀ - ξ_max j₀ t₀) := by
-        have hpos : 0 ≤ P.demandHigh j₀ t₀ - ξ_max j₀ t₀ := sub_nonneg.mpr (hξ_max_mem j₀ t₀).2
+        have hpos : 0 ≤ P.demandHigh j₀ t₀ - ξ_max j₀ t₀ :=
+          sub_nonneg.mpr (mem_demandSupport_iff.mp hξ_max_mem j₀ t₀).2
         have hξ_eq : ξ_up j₀ t₀ = P.demandHigh j₀ t₀ := by dsimp [ξ_up]; simp
         rw [hξ_eq, abs_of_nonneg hpos] at hLip_up
         linarith [(abs_le.mp hLip_up).1]
@@ -439,11 +444,12 @@ private lemma dual_clamp_step {Supply Port Demand : Type*}
       let ξ_lo : Demand → Fin T → ℝ := Function.update ξ_max j₀
         (Function.update (ξ_max j₀) t₀ (P.demandLow j₀ t₀))
       have hξ_lo_mem : ξ_lo ∈ demandSupport P := by
-        intro j t; dsimp [ξ_lo]; by_cases hj : j = j₀
+        refine mem_demandSupport_iff.mpr fun j t ↦ ?_
+        dsimp [ξ_lo]; by_cases hj : j = j₀
         · subst hj; by_cases ht : t = t₀
           · subst ht; simp [hP.demandLow_le_demandHigh]
-          · simp [ht, hξ_max_mem j t]
-        · simp [hj, hξ_max_mem j t]
+          · simp [ht, mem_demandSupport_iff.mp hξ_max_mem j t]
+        · simp [hj, mem_demandSupport_iff.mp hξ_max_mem j t]
       have h_eq_other : ∀ j t, (j ≠ j₀ ∨ t ≠ t₀) → ξ_lo j t = ξ_max j t := by
         intro j t hne; dsimp [ξ_lo]; rcases hne with hj | ht
         · simp [hj]
@@ -451,7 +457,8 @@ private lemma dual_clamp_step {Supply Port Demand : Type*}
       have hLip_lo := hLip_coord ξ_lo ξ_max hξ_lo_mem hξ_max_mem h_eq_other
       have h_diff_le : recourseValue P y ξ_max - recourseValue P y ξ_lo ≤
           L * (ξ_max j₀ t₀ - P.demandLow j₀ t₀) := by
-        have hpos : 0 ≤ ξ_max j₀ t₀ - P.demandLow j₀ t₀ := sub_nonneg.mpr (hξ_max_mem j₀ t₀).1
+        have hpos : 0 ≤ ξ_max j₀ t₀ - P.demandLow j₀ t₀ :=
+          sub_nonneg.mpr (mem_demandSupport_iff.mp hξ_max_mem j₀ t₀).1
         have hξ_eq : ξ_lo j₀ t₀ = P.demandLow j₀ t₀ := by dsimp [ξ_lo]; simp
         rw [hξ_eq, abs_sub_comm (P.demandLow j₀ t₀) (ξ_max j₀ t₀), abs_of_nonneg hpos] at hLip_lo
         linarith [(abs_le.mp hLip_lo).1]
@@ -655,8 +662,34 @@ private def perturbedProgram {Supply Port Demand : Type*} {T : ℕ}
 private lemma isWellPosedProgram_perturbedProgram {Supply Port Demand : Type*} {T : ℕ}
     {P : HydrogenExpansionProgram Supply Port Demand T} (hP : IsWellPosedProgram P)
     {δ : ℝ} (hδ : 0 ≤ δ) : IsWellPosedProgram (perturbedProgram P δ) :=
-  ⟨hP.capLimit_nonneg, hP.demandLow_nonneg, hP.demandLow_le_demandHigh,
+  isWellPosedProgram_iff.mpr ⟨hP.capLimit_nonneg, hP.demandLow_nonneg, hP.demandLow_le_demandHigh,
     fun j t ↦ add_nonneg (hP.meanRadius_nonneg j t) hδ⟩
+
+private lemma demandSupport_perturbedProgram {Supply Port Demand : Type*} {T : ℕ}
+    (P : HydrogenExpansionProgram Supply Port Demand T) (δ : ℝ) :
+    demandSupport (perturbedProgram P δ) = demandSupport P := by
+  ext ξ; simp [demandSupport_def, perturbedProgram]
+
+private lemma recourseValue_perturbedProgram {Supply Port Demand : Type*}
+    [Fintype Supply] [Fintype Port] [Fintype Demand] {T : ℕ}
+    (P : HydrogenExpansionProgram Supply Port Demand T) (δ : ℝ) (y : Supply → Fin T → ℝ) :
+    recourseValue (perturbedProgram P δ) y = recourseValue P y := by
+  ext ξ
+  simp [recourseValue_def, subproblemObj_def, perturbedProgram]
+
+private lemma validBetaBound_perturbedProgram {Supply Port Demand : Type*}
+    [Fintype Supply] [Fintype Port] [Fintype Demand] {T : ℕ}
+    (P : HydrogenExpansionProgram Supply Port Demand T) (δ : ℝ) (t : Fin T) :
+    validBetaBound (perturbedProgram P δ) t = validBetaBound P t := by
+  simp [validBetaBound_def, periodLipConst_def, perturbedProgram]
+
+private lemma isMomentDualFeasible_perturbedProgram {Supply Port Demand : Type*}
+    [Fintype Supply] [Fintype Port] [Fintype Demand] {T : ℕ}
+    (P : HydrogenExpansionProgram Supply Port Demand T) (δ : ℝ)
+    (y : Supply → Fin T → ℝ) (α : ℝ) (β₁ β₂ : Demand → Fin T → ℝ) :
+    IsMomentDualFeasible (perturbedProgram P δ) y α β₁ β₂ ↔
+      IsMomentDualFeasible P y α β₁ β₂ := by
+  simp [isMomentDualFeasible_iff, demandSupport_perturbedProgram, recourseValue_perturbedProgram]
 
 private lemma momentDual_perturbed_step {Supply Port Demand : Type*}
     [Fintype Supply] [Fintype Port] [Fintype Demand] [Nonempty Port] {T : ℕ}
@@ -673,7 +706,7 @@ private lemma momentDual_perturbed_step {Supply Port Demand : Type*}
   classical
   let ξ_mid : Demand → Fin T → ℝ :=
     fun j t ↦ max (P.demandLow j t) (min (P.demandHigh j t) (m j t))
-  have hξ_mid_supp : ξ_mid ∈ demandSupport P := fun j t ↦
+  have hξ_mid_supp : ξ_mid ∈ demandSupport P := mem_demandSupport_iff.mpr fun j t ↦
     ⟨le_max_left _ _, max_le (hP.demandLow_le_demandHigh j t) (min_le_left _ _)⟩
   have hξ_mid_bds : ∀ j t, m j t - P.meanRadius j t ≤ ξ_mid j t ∧
       ξ_mid j t ≤ m j t + P.meanRadius j t := fun j t ↦ by
@@ -686,7 +719,8 @@ private lemma momentDual_perturbed_step {Supply Port Demand : Type*}
   have hQ := isWellPosedProgram_perturbedProgram hP hδ.le
   have hSlater : Optimization.IsMomentSlaterPoint (demandSupport Q) momentConstraintFn
       (momentConstraintRHS Q m) (Measure.dirac ξ_mid) := by
-    have hsupp_q : ξ_mid ∈ demandSupport Q := hξ_mid_supp
+    have hsupp_q : ξ_mid ∈ demandSupport Q := by
+      simpa [Q, demandSupport_perturbedProgram] using hξ_mid_supp
     refine ⟨inferInstance, ?_, ?_, ?_⟩
     · rw [Measure.dirac_apply, Set.indicator_of_notMem (Set.notMem_compl_iff.mpr hsupp_q)]
     · intro k; exact integrable_dirac (by simp)
@@ -720,17 +754,25 @@ private lemma momentDual_perturbed_step {Supply Port Demand : Type*}
     simp only [momentConstraintFn_inl, momentConstraintFn_inr, β₁₀, β₂₀]; ring
   have hfeas₀ : IsMomentDualFeasible P y α₀ β₁₀ β₂₀ := by
     refine ⟨fun j t ↦ hψ0 (Sum.inl (j, t)), fun j t ↦ hψ0 (Sum.inr (j, t)), fun ξ hξ ↦ ?_⟩
+    have hξ_q : ξ ∈ demandSupport Q := by
+      simpa [Q, demandSupport_perturbedProgram] using hξ
     have hle : recourseValue Q y ξ -
         ∑ k : (Demand × Fin T) ⊕ (Demand × Fin T), ψ k * momentConstraintFn k ξ ≤ α₀ :=
-      le_csSup hψbdd ⟨ξ, hξ, rfl⟩
-    have hrec_eq : recourseValue Q y ξ = recourseValue P y ξ := rfl
+      le_csSup hψbdd ⟨ξ, hξ_q, rfl⟩
+    have hrec_eq : recourseValue Q y ξ = recourseValue P y ξ := by
+      simp [Q, recourseValue_perturbedProgram]
     rw [hrec_eq, hsum_rew] at hle; linarith
   have hm_compat_q : ∀ j t, Q.demandLow j t ≤ m j t + Q.meanRadius j t ∧
       m j t - Q.meanRadius j t ≤ Q.demandHigh j t := fun j t ↦ by
     dsimp [Q, perturbedProgram]
     exact ⟨by linarith [(hm_compat j t).1], by linarith [(hm_compat j t).2]⟩
-  obtain ⟨α', β₁', β₂', hbd', hfeas', hobj'⟩ := dual_clamp_all hQ hy hm_compat_q hfeas₀
-  have hfeas'_P : IsMomentDualFeasible P y α' β₁' β₂' := hfeas'
+  have hfeas₀_Q : IsMomentDualFeasible Q y α₀ β₁₀ β₂₀ :=
+    (isMomentDualFeasible_perturbedProgram P δ y α₀ β₁₀ β₂₀).mpr hfeas₀
+  obtain ⟨α', β₁', β₂', hbd', hfeas', hobj'⟩ := dual_clamp_all hQ hy hm_compat_q hfeas₀_Q
+  have hfeas'_P : IsMomentDualFeasible P y α' β₁' β₂' :=
+    (isMomentDualFeasible_perturbedProgram P δ y α' β₁' β₂').mp hfeas'
+  have hbd'_P : ∀ j t, β₁' j t ≤ validBetaBound P t ∧ β₂' j t ≤ validBetaBound P t := by
+    simpa [Q, validBetaBound_perturbedProgram] using hbd'
   have hobj₀ : Optimization.momentDualObj (demandSupport Q) momentConstraintFn
       (momentConstraintRHS Q m) (recourseValue Q y) ψ =
       momentDualObjective Q m α₀ β₁₀ β₂₀ := by
@@ -748,14 +790,16 @@ private lemma momentDual_perturbed_step {Supply Port Demand : Type*}
           momentConstraintFn (momentConstraintRHS Q m)) := by
     rw [worstCaseExpectedCost_def, ambiguitySet_eq_momentAmbiguitySet]
   have hne_q : (ambiguitySet Q m).Nonempty := by
-    refine ⟨Measure.dirac ξ_mid, dirac_mem_ambiguitySet_iff.mpr ⟨hξ_mid_supp, fun j t ↦ ?_⟩⟩
+    have hsupp_q : ξ_mid ∈ demandSupport Q := by
+      simpa [Q, demandSupport_perturbedProgram] using hξ_mid_supp
+    refine ⟨Measure.dirac ξ_mid, dirac_mem_ambiguitySet_iff.mpr ⟨hsupp_q, fun j t ↦ ?_⟩⟩
     dsimp [Q, perturbedProgram]
     exact ⟨by linarith [(hξ_mid_bds j t).1], by linarith [(hξ_mid_bds j t).2]⟩
   have hge : worstCaseExpectedCost Q m y ≤ momentDualObjective Q m α' β₁' β₂' :=
-    worstCaseExpectedCost_le_momentDualObjective hQ hy hne_q hfeas'_P
+    worstCaseExpectedCost_le_momentDualObjective hQ hy hne_q hfeas'
   have hle : momentDualObjective Q m α' β₁' β₂' ≤ worstCaseExpectedCost Q m y :=
     hobj'.trans (hobj₀.symm.trans (hψeq.trans hprimal_eq.symm)).le
-  exact ⟨α', β₁', β₂', hfeas'_P, hbd', le_antisymm hle hge⟩
+  exact ⟨α', β₁', β₂', hfeas'_P, hbd'_P, le_antisymm hle hge⟩
 
 private lemma worstCaseExpectedCost_perturbed_le {Supply Port Demand : Type*}
     [Fintype Supply] [Fintype Port] [Fintype Demand] [Nonempty Port] {T : ℕ}
@@ -777,7 +821,7 @@ private lemma worstCaseExpectedCost_perturbed_le {Supply Port Demand : Type*}
   have hQ := isWellPosedProgram_perturbedProgram hP hδ.le
   let ξ_mid : Demand → Fin T → ℝ :=
     fun j t ↦ max (P.demandLow j t) (min (P.demandHigh j t) (m j t))
-  have hξ_mid_supp : ξ_mid ∈ demandSupport P := fun j t ↦
+  have hξ_mid_supp : ξ_mid ∈ demandSupport P := mem_demandSupport_iff.mpr fun j t ↦
     ⟨le_max_left _ _, max_le (hP.demandLow_le_demandHigh j t) (min_le_left _ _)⟩
   have hξ_mid_bds : ∀ j t, m j t - P.meanRadius j t ≤ ξ_mid j t ∧
       ξ_mid j t ≤ m j t + P.meanRadius j t := fun j t ↦ by
@@ -787,12 +831,15 @@ private lemma worstCaseExpectedCost_perturbed_le {Supply Port Demand : Type*}
     exact ⟨le_trans (le_min hc2 (by linarith)) (le_max_right _ _),
       max_le hc1 ((min_le_right _ _).trans (by linarith))⟩
   have hne_q : (ambiguitySet Q m).Nonempty := by
-    refine ⟨Measure.dirac ξ_mid, dirac_mem_ambiguitySet_iff.mpr ⟨hξ_mid_supp, fun j t ↦ ?_⟩⟩
+    have hsupp_q : ξ_mid ∈ demandSupport Q := by
+      simpa [Q, demandSupport_perturbedProgram] using hξ_mid_supp
+    refine ⟨Measure.dirac ξ_mid, dirac_mem_ambiguitySet_iff.mpr ⟨hsupp_q, fun j t ↦ ?_⟩⟩
     dsimp [Q, perturbedProgram]
     exact ⟨by linarith [(hξ_mid_bds j t).1], by linarith [(hξ_mid_bds j t).2]⟩
+  rw [worstCaseExpectedCost_def]
   refine csSup_le (hne_q.image _) ?_
   rintro _ ⟨μ, hμ, rfl⟩
-  obtain ⟨hprob, hsupp, hbds⟩ := hμ
+  obtain ⟨hprob, hsupp, hbds⟩ := mem_ambiguitySet_iff.mp hμ
   let a : Demand → Fin T → ℝ := fun j t ↦ ∫ ξ, ξ j t ∂μ
   have ha_supp : ∀ j t, P.demandLow j t ≤ a j t ∧ a j t ≤ P.demandHigh j t := fun j t ↦ by
     have hint := integrable_eval_of_support Q hsupp j t
@@ -804,10 +851,10 @@ private lemma worstCaseExpectedCost_perturbed_le {Supply Port Demand : Type*}
         one_mul]
     refine ⟨?_, ?_⟩
     · have h1 := integral_mono_ae (integrable_const (P.demandLow j t)) hint
-        ((ae_iff.mpr hsupp).mono fun ξ hξ ↦ (hξ j t).1)
+        ((ae_iff.mpr hsupp).mono fun ξ hξ ↦ (mem_demandSupport_iff.mp hξ j t).1)
       rwa [hconst] at h1
     · have h2 := integral_mono_ae hint (integrable_const (P.demandHigh j t))
-        ((ae_iff.mpr hsupp).mono fun ξ hξ ↦ (hξ j t).2)
+        ((ae_iff.mpr hsupp).mono fun ξ hξ ↦ (mem_demandSupport_iff.mp hξ j t).2)
       rwa [hconstH] at h2
   let a' : Demand → Fin T → ℝ := fun j t ↦
     max (m j t - P.meanRadius j t) (min (m j t + P.meanRadius j t) (a j t))
@@ -844,18 +891,21 @@ private lemma worstCaseExpectedCost_perturbed_le {Supply Port Demand : Type*}
   have hΦ_cont : Continuous Φ := continuous_pi fun j ↦ continuous_pi fun t ↦
     (continuous_coordMap_aux (P.demandLow j t) (P.demandHigh j t) (a j t) (a' j t)).comp
       (continuous_eval_demand j t)
-  have hΦ_supp : ∀ ξ ∈ demandSupport P, Φ ξ ∈ demandSupport P := fun ξ hξ j t ↦
-    (coord_pushforward_bound (P.demandLow j t) (P.demandHigh j t) (a j t) (a' j t)
-      (ξ j t) (hξ j t).1 (hξ j t).2 (ha_supp j t).1 (ha_supp j t).2
-      (ha'_supp j t).1 (ha'_supp j t).2).1
+  have hΦ_supp : ∀ ξ ∈ demandSupport P, Φ ξ ∈ demandSupport P := fun ξ hξ ↦
+    mem_demandSupport_iff.mpr fun j t ↦
+      (coord_pushforward_bound (P.demandLow j t) (P.demandHigh j t) (a j t) (a' j t)
+        (ξ j t) (mem_demandSupport_iff.mp hξ j t).1 (mem_demandSupport_iff.mp hξ j t).2
+        (ha_supp j t).1 (ha_supp j t).2 (ha'_supp j t).1 (ha'_supp j t).2).1
   let μ' : Measure (Demand → Fin T → ℝ) := μ.map Φ
   have hμ'_prob : IsProbabilityMeasure μ' := ⟨by
     rw [Measure.map_apply hΦ_cont.measurable MeasurableSet.univ, Set.preimage_univ,
       hprob.measure_univ]⟩
   have hμ'_supp : μ' (demandSupport P)ᶜ = 0 := by
     rw [Measure.map_apply hΦ_cont.measurable (measurableSet_demandSupport P).compl]
-    have hsub : Φ ⁻¹' (demandSupport P)ᶜ ⊆ (demandSupport Q)ᶜ := fun ξ hξ hmem ↦
-      hξ (hΦ_supp ξ hmem)
+    have hsub : Φ ⁻¹' (demandSupport P)ᶜ ⊆ (demandSupport Q)ᶜ := fun ξ hξ hmem ↦ by
+      have hmem' : ξ ∈ demandSupport P := by
+        simpa [Q, demandSupport_perturbedProgram] using hmem
+      exact hξ (hΦ_supp ξ hmem')
     exact measure_mono_null hsub hsupp
   have hμ'_bds : ∀ j t, m j t - P.meanRadius j t ≤ (∫ ξ, ξ j t ∂μ') ∧
       (∫ ξ, ξ j t ∂μ') ≤ m j t + P.meanRadius j t := by
@@ -905,9 +955,10 @@ private lemma worstCaseExpectedCost_perturbed_le {Supply Port Demand : Type*}
             P.demandHigh j t - c * (P.demandHigh j t - a j t) := by ring
         rw [hcalc]; dsimp [c]; rw [div_mul_cancel₀ _ hpos]; ring
     rw [heval_eq]; exact ha'_mem j t
-  have hμ'_mem : μ' ∈ ambiguitySet P m := ⟨hμ'_prob, hμ'_supp, hμ'_bds⟩
-  have hint_rec_μ : Integrable (recourseValue P y) μ :=
-    integrable_recourseValue_of_mem_ambiguitySet hQ hy ⟨hprob, hsupp, hbds⟩
+  have hμ'_mem : μ' ∈ ambiguitySet P m := mem_ambiguitySet_iff.mpr ⟨hμ'_prob, hμ'_supp, hμ'_bds⟩
+  have hint_rec_μ : Integrable (recourseValue P y) μ := by
+    simpa [Q, recourseValue_perturbedProgram] using
+      integrable_recourseValue_of_mem_ambiguitySet hQ hy hμ
   have hint_rec_μ' : Integrable (recourseValue P y) μ' :=
     integrable_recourseValue_of_mem_ambiguitySet hP hy hμ'_mem
   have haesm : AEStronglyMeasurable (recourseValue P y) μ' := hint_rec_μ'.aestronglyMeasurable
@@ -932,9 +983,11 @@ private lemma worstCaseExpectedCost_perturbed_le {Supply Port Demand : Type*}
           else (1 - (P.demandHigh j t - a' j t) / (P.demandHigh j t - a j t)) *
             (P.demandHigh j t - ξ j t) := by
       refine (ae_iff.mpr hsupp).mono fun ξ hξ ↦ ?_
+      have hξ' : ξ ∈ demandSupport P := by
+        simpa [Q, demandSupport_perturbedProgram] using hξ
       have hcb := coord_pushforward_bound (P.demandLow j t) (P.demandHigh j t) (a j t) (a' j t)
-        (ξ j t) (hξ j t).1 (hξ j t).2 (ha_supp j t).1 (ha_supp j t).2
-        (ha'_supp j t).1 (ha'_supp j t).2
+        (ξ j t) (mem_demandSupport_iff.mp hξ' j t).1 (mem_demandSupport_iff.mp hξ' j t).2
+        (ha_supp j t).1 (ha_supp j t).2 (ha'_supp j t).1 (ha'_supp j t).2
       split_ifs with h1 h2 h3
       · have h1' : a' j t ≤ P.demandLow j t := h2 ▸ h1
         have hcm : coordMap j t (ξ j t) = ξ j t := by
@@ -974,9 +1027,12 @@ private lemma worstCaseExpectedCost_perturbed_le {Supply Port Demand : Type*}
   have hbound_ae : ∀ᵐ ξ ∂μ, recourseValue P y ξ - recourseValue P y (Φ ξ) ≤
       L * ∑ j : Demand, ∑ t : Fin T, |ξ j t - Φ ξ j t| := by
     refine (ae_iff.mpr hsupp).mono fun ξ hξ ↦ ?_
-    have hξ_nn : ∀ j t, 0 ≤ ξ j t := fun j t ↦ (hP.demandLow_nonneg j t).trans (hξ j t).1
+    have hξ' : ξ ∈ demandSupport P := by
+      simpa [Q, demandSupport_perturbedProgram] using hξ
+    have hξ_nn : ∀ j t, 0 ≤ ξ j t :=
+      fun j t ↦ (hP.demandLow_nonneg j t).trans (mem_demandSupport_iff.mp hξ' j t).1
     have hΦ_nn : ∀ j t, 0 ≤ Φ ξ j t :=
-      fun j t ↦ (hP.demandLow_nonneg j t).trans (hΦ_supp ξ hξ j t).1
+      fun j t ↦ (hP.demandLow_nonneg j t).trans (mem_demandSupport_iff.mp (hΦ_supp ξ hξ') j t).1
     have hL := hLip hy hy hξ_nn hΦ_nn
     have hy_zero : (∑ i : Supply, ∑ t : Fin T, |y i t - y i t|) = 0 := by simp
     rw [hy_zero, zero_add] at hL
@@ -1008,7 +1064,7 @@ private lemma worstCaseExpectedCost_perturbed_le {Supply Port Demand : Type*}
       _ = L * ((Fintype.card Demand : ℝ) * (T : ℝ)) * δ := by ring
   have hle_sup : ∫ ξ, recourseValue P y ξ ∂μ' ≤ worstCaseExpectedCost P m y :=
     integral_recourseValue_le_worstCaseExpectedCost hP hy hμ'_mem
-  have hrec_q : recourseValue Q y = recourseValue P y := rfl
+  have hrec_q : recourseValue Q y = recourseValue P y := recourseValue_perturbedProgram P δ y
   rw [hrec_q]; linarith
 
 private lemma continuous_dualSupAlpha {Supply Port Demand : Type*}
@@ -1033,8 +1089,8 @@ private lemma continuous_dualSupAlpha {Supply Port Demand : Type*}
       (N - 1) * dist (b₁, b₂) (a₁, a₂) := by
     intro ξ hξ
     have hξ_bound : ∀ j t, |ξ j t| ≤ M := fun j t ↦ by
-      rw [abs_of_nonneg ((hP.demandLow_nonneg j t).trans (hξ j t).1)]
-      refine (hξ j t).2.trans ?_
+      rw [abs_of_nonneg ((hP.demandLow_nonneg j t).trans (mem_demandSupport_iff.mp hξ j t).1)]
+      refine (mem_demandSupport_iff.mp hξ j t).2.trans ?_
       have h1 : P.demandHigh j t ≤ ∑ j' : Demand, P.demandHigh j' t :=
         Finset.single_le_sum (fun j' _ ↦
           (hP.demandLow_nonneg j' t).trans (hP.demandLow_le_demandHigh j' t)) (Finset.mem_univ j)
@@ -1082,7 +1138,7 @@ private lemma continuous_dualSupAlpha {Supply Port Demand : Type*}
       ∑ t : Fin T, ∑ j : Demand, (p₁ j t - p₂ j t) * ξ j t) '' demandSupport P) := by
     intro p₁ p₂
     have hsub : demandSupport P ⊆ {ξ : Demand → Fin T → ℝ | ∀ j t, 0 ≤ ξ j t} :=
-      fun ξ hξ j t ↦ (hP.demandLow_nonneg j t).trans (hξ j t).1
+      fun ξ hξ j t ↦ (hP.demandLow_nonneg j t).trans (mem_demandSupport_iff.mp hξ j t).1
     have hlin_cont : Continuous (fun ξ : Demand → Fin T → ℝ ↦
         ∑ t : Fin T, ∑ j : Demand, (p₁ j t - p₂ j t) * ξ j t) :=
       continuous_finsetSum Finset.univ fun t _ ↦ continuous_finsetSum Finset.univ fun j _ ↦
@@ -1163,7 +1219,7 @@ theorem exists_momentDualObjective_eq_worstCaseExpectedCost {Supply Port Demand 
     have hbdd_set : BddAbove ((fun ξ ↦ recourseValue P y ξ -
         ∑ t : Fin T, ∑ j : Demand, (β₁_star j t - β₂_star j t) * ξ j t) '' demandSupport P) := by
       have hsub : demandSupport P ⊆ {ξ : Demand → Fin T → ℝ | ∀ j t, 0 ≤ ξ j t} :=
-        fun ξ hξ j t ↦ (hP.demandLow_nonneg j t).trans (hξ j t).1
+        fun ξ hξ j t ↦ (hP.demandLow_nonneg j t).trans (mem_demandSupport_iff.mp hξ j t).1
       have hlin_cont : Continuous (fun ξ : Demand → Fin T → ℝ ↦
           ∑ t : Fin T, ∑ j : Demand, (β₁_star j t - β₂_star j t) * ξ j t) :=
         continuous_finsetSum Finset.univ fun t _ ↦ continuous_finsetSum Finset.univ fun j _ ↦
@@ -1303,7 +1359,8 @@ theorem monolithic_reformulation_bounded {Supply Port Demand : Type*}
           firstStageCost P x y + momentDualObjective P (μ x y) α β₁ β₂ ≤
             firstStageCost P x' y' + momentDualObjective P (μ x' y') α' β₁' β₂' := by
   constructor
-  · rintro ⟨hfeas, hopt⟩
+  · intro hrob
+    rcases isRobustOptimal_iff.mp hrob with ⟨hfeas, hopt⟩
     obtain ⟨α, β₁, β₂, hdual, hbd, heq⟩ :=
       exists_momentDualObjective_eq_worstCaseExpectedCost hP hfeas.y_nonneg (h_ne x y hfeas)
     refine ⟨α, β₁, β₂, hfeas, hdual, hbd, fun x' y' α' β₁' β₂' hfeas' hdual' ↦ ?_⟩
@@ -1313,7 +1370,7 @@ theorem monolithic_reformulation_bounded {Supply Port Demand : Type*}
     rw [robustObjective_apply, robustObjective_apply] at hro
     linarith
   · rintro ⟨α, β₁, β₂, hfeas, hdual, _, hopt⟩
-    refine ⟨hfeas, fun x' y' hfeas' ↦ ?_⟩
+    refine isRobustOptimal_iff.mpr ⟨hfeas, fun x' y' hfeas' ↦ ?_⟩
     obtain ⟨α', β₁', β₂', hdual', _, heq'⟩ :=
       exists_momentDualObjective_eq_worstCaseExpectedCost hP hfeas'.y_nonneg (h_ne x' y' hfeas')
     have hle := worstCaseExpectedCost_le_momentDualObjective hP hfeas.y_nonneg
@@ -1345,7 +1402,7 @@ theorem monolithic_reformulation {Supply Port Demand : Type*}
       (monolithic_reformulation_bounded hP μ h_ne x y).mp hopt
     exact ⟨α, β₁, β₂, hfeas, hdual, hmin⟩
   · rintro ⟨α, β₁, β₂, hfeas, hdual, hopt⟩
-    refine ⟨hfeas, fun x' y' hfeas' ↦ ?_⟩
+    refine isRobustOptimal_iff.mpr ⟨hfeas, fun x' y' hfeas' ↦ ?_⟩
     obtain ⟨α', β₁', β₂', hdual', _, heq'⟩ :=
       exists_momentDualObjective_eq_worstCaseExpectedCost hP hfeas'.y_nonneg (h_ne x' y' hfeas')
     have hle := worstCaseExpectedCost_le_momentDualObjective hP hfeas.y_nonneg

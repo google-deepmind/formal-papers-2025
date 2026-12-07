@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Mirko Stappert, Bernhard Lutz, Janis Brammer, and Dirk Neumann, "Solving the Paint Shop Problem
 with Flexible Management of Multi-Lane Buffers Using Reinforcement Learning and Action Masking",
-arXiv:2504.02644 (v1), https://arxiv.org/abs/2504.02644v1 (DOI: 10.1016/j.ejor.2025.12.017).
+arXiv:2504.02644 (v2), https://arxiv.org/abs/2504.02644v2 (DOI: 10.1016/j.ejor.2025.12.017).
 Original paper copyright (c) 2026 Mirko Stappert, Bernhard Lutz, Janis Brammer, and Dirk Neumann,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Linarith
 # Paint Shop Optimality: Greedy Retrieval and Fast-Track Actions
 
 Formalization of Section 4.6 optimality results (Theorem 2 `\label{thm:greedy}` and Corollary 1
-`\label{thm:fast-track}`) from Stappert, Lutz, Brammer, and Neumann (`arXiv:2504.02644v1`).
+`\label{thm:fast-track}`) from Stappert, Lutz, Brammer, and Neumann (`arXiv:2504.02644v2`).
 
 ## Main declarations
 
@@ -33,7 +33,7 @@ Formalization of Section 4.6 optimality results (Theorem 2 `\label{thm:greedy}` 
 
 ## Source correspondence
 
-Corresponds to `ps_ejor_arxiv_2.tex` (`arXiv:2504.02644v1`):
+Corresponds to `ps_ejor_arxiv_2.tex` (`arXiv:2504.02644v2`):
 - Section 4.6 (Figure 2c, Theorem 2 `\label{thm:greedy}`, Corollary 1 `\label{thm:fast-track}`).
 
 ## Formalization Notes

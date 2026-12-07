@@ -1,5 +1,7 @@
 # Bell Coloring Graphs: Realizability and Reconstruction (`arXiv:2512.10177v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Bell coloring graphs: realizability and reconstruction*
 (`bell-graph.tex`, `arXiv:2512.10177v1`) by Shamil Asgarli,
 Sara Krehbiel, and Simon MacLean.
@@ -45,7 +47,6 @@ counterexamples and formalized under their sharp repaired hypotheses (see [Forma
 
 ## Module Map
 
-- `Papers/arxiv_2512_10177.lean`: root exporter importing all 19 leaf modules.
 - `Papers/arxiv_2512_10177/Defs.lean`: `StablePartition`, `AdjAt`, `bellGraph`, `bellMultigraph`,
   `IsBellRealizable`, `IsBellRealizableFinite`, universal-vertex reductions, `UniversalCoreIso`.
 - `Papers/arxiv_2512_10177/DoubleEdgesAndExamples.lean`: doubly realized edge characterization

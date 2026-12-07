@@ -33,14 +33,21 @@ groups"*, `arXiv:2506.04730v2`, under standard Lean axioms (`propext`, `Classica
 
 - `Papers.«arxiv-2506.04730».isJClass_weightedTranslation_necessity`: Theorem 2.1,
   necessary weight-product exhaustion condition along compact sets $\Delta$ of positive measure
-  when $T_{a,\omega}$ is $J$-class and $a$ passes through compact subsets.
+  when $T_{a,\omega}$ is $J$-class (`PaperLib.Dynamics.IsJClass`, admitting a nonzero $J$-vector)
+  and $a$ passes through compact subsets.
+- `Papers.«arxiv-2506.04730».isJVector_weightedTranslation_necessity` and
+  `Papers.«arxiv-2506.04730».exists_isJVector_weightedTranslation_necessity`: Theorem 2.1 for any
+  $J$-vector (including $f = 0$, covering the literal Section 1 definition $\exists f, J_T(f) =
+  L^p(G)$).
 - `Papers.«arxiv-2506.04730».forwardWeightProd_essSup_tendsto_zero_of_isJVector`: Remark 2.2,
   vanishing essential supremum of forward weight products $\omega_n$ on large subsets of level sets
   $\{x : |f(x)| \ge 1/(m+1)\}$ of a nonzero $J$-vector $f$.
 
 ## Source correspondence
 
-- `isJClass_weightedTranslation_necessity`: Section 2, Theorem 2.1 (`jvectoronLCG-77-arxiv.tex`).
+- `isJClass_weightedTranslation_necessity`, `isJVector_weightedTranslation_necessity`, and
+  `exists_isJVector_weightedTranslation_necessity`: Section 1 and Section 2, Theorem 2.1
+  (`jvectoronLCG-77-arxiv.tex`).
 - `forwardWeightProd_essSup_tendsto_zero_of_isJVector`: Section 2, Remark 2.2
   (`jvectoronLCG-77-arxiv.tex`).
 -/
@@ -60,15 +67,17 @@ section Helpers
 theorem measurable_forwardWeightProd {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G] (a : G) {ω : G → ℝ}
     (hω_meas : Measurable ω) (m : ℕ) :
-    Measurable (forwardWeightProd a ω m) :=
-  Finset.measurable_prod _ fun _ _ ↦ hω_meas.comp (measurable_mul_const _)
+    Measurable (forwardWeightProd a ω m) := by
+  rw [forwardWeightProd_def]
+  exact Finset.measurable_prod _ fun _ _ ↦ hω_meas.comp (measurable_mul_const _)
 
 /-- Measurability of the inverse backward weight product $\tilde{\omega}_m$. -/
 theorem measurable_invBackwardWeightProd {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G] (a : G) {ω : G → ℝ}
     (hω_meas : Measurable ω) (m : ℕ) :
-    Measurable (invBackwardWeightProd a ω m) :=
-  (Finset.measurable_prod _ fun _ _ ↦ hω_meas.comp (measurable_mul_const _)).inv
+    Measurable (invBackwardWeightProd a ω m) := by
+  rw [invBackwardWeightProd_def]
+  exact (Finset.measurable_prod _ fun _ _ ↦ hω_meas.comp (measurable_mul_const _)).inv
 
 /-- Measurability of the deviation set $\{x \in K : \delta \le \|\tilde{\omega}_m(x)^{-1}
 g(x a^{-m}) - c_0\|\}$. -/
@@ -161,8 +170,8 @@ g(x a^{-m}) - c_0\|\}$ from $\|T_{a,\omega}^m g - c_0 \chi_K\|_{L^p} < r \delta$
 theorem measure_backward_dev_lt {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G] (μ : Measure G)
     [μ.IsMulRightInvariant] {p : ℝ≥0∞} [hp : Fact (1 ≤ p)] (hp_top : p ≠ ∞) (a : G)
-    (ω : G → ℝ) (hω_meas : Measurable ω) (hω_pos : ∀ x, 0 < ω x)
-    (hω_bdd : BddAbove (Set.range ω)) {K : Set G} (hK_meas : MeasurableSet K)
+    (ω : G → ℝ) (hω_meas : Measurable ω) (hω_pos : ∀ x, 0 < ω x) (hω_bdd : MemLp ω ∞ μ)
+    {K : Set G} (hK_meas : MeasurableSet K)
     (hK_fin : μ K ≠ ∞) (c₀ : ℂ) (m : ℕ) (g : Lp ℂ p μ) {r δ : ℝ} (hr : 0 < r) (hδ : 0 < δ)
     (hTg : ‖(weightedTranslation μ (p := p) a ω hω_meas hω_pos hω_bdd ^ m) g -
       MeasureTheory.indicatorConstLp p hK_meas hK_fin c₀‖ < r * δ) :
@@ -417,7 +426,7 @@ theorem step_of_isJVector_zero {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [T2Space G] [MeasurableSpace G] [BorelSpace G] (μ : Measure G)
     [μ.IsMulRightInvariant] [IsFiniteMeasureOnCompacts μ] {p : ℝ≥0∞} [hp : Fact (1 ≤ p)]
     (hp_top : p ≠ ∞) (a : G) (ω : G → ℝ)
-    (hω_meas : Measurable ω) (hω_pos : ∀ x, 0 < ω x) (hω_bdd : BddAbove (Set.range ω))
+    (hω_meas : Measurable ω) (hω_pos : ∀ x, 0 < ω x) (hω_bdd : MemLp ω ∞ μ)
     (h0 : Dynamics.IsJVector (weightedTranslation μ (p := p) a ω hω_meas hω_pos hω_bdd) 0)
     {Δ : Set G} (hΔ : IsCompact Δ) (N : ℕ) {ε : ℝ} (hε : 0 < ε) :
     ∃ (m : ℕ) (E : Set G), N < m ∧ E ⊆ Δ ∧ MeasurableSet E ∧
@@ -523,7 +532,7 @@ private lemma step_of_isJVector_ne_zero {G : Type*} [Group G] [TopologicalSpace 
     [μ.IsMulRightInvariant] [IsFiniteMeasureOnCompacts μ] [μ.InnerRegularCompactLTTop]
     {p : ℝ≥0∞} [hp : Fact (1 ≤ p)] (hp_top : p ≠ ∞) (a : G) (ha : PassesThroughCompacts a)
     (ω : G → ℝ) (hω_meas : Measurable ω) (hω_pos : ∀ x, 0 < ω x)
-    (hω_bdd : BddAbove (Set.range ω)) {f : Lp ℂ p μ}
+    (hω_bdd : MemLp ω ∞ μ) {f : Lp ℂ p μ}
     (hf : Dynamics.IsJVector (weightedTranslation μ (p := p) a ω hω_meas hω_pos hω_bdd) f)
     {η₀ : ℝ} (hη₀_pos : 0 < η₀)
     {Δ : Set G} (hΔ : IsCompact Δ) (N : ℕ) {ε : ℝ} (hε : 0 < ε) :
@@ -695,7 +704,7 @@ theorem isJClass_weightedTranslation_necessity {G : Type*} [Group G] [Topologica
     [μ.IsMulRightInvariant] [IsFiniteMeasureOnCompacts μ] [μ.InnerRegularCompactLTTop]
     {p : ℝ≥0∞} [hp : Fact (1 ≤ p)] (hp_top : p ≠ ∞) (a : G) (ha : PassesThroughCompacts a)
     (ω : G → ℝ) (hω_meas : Measurable ω) (hω_pos : ∀ x, 0 < ω x)
-    (hω_bdd : BddAbove (Set.range ω))
+    (hω_bdd : MemLp ω ∞ μ)
     (hT : Dynamics.IsJClass (weightedTranslation μ (p := p) a ω hω_meas hω_pos hω_bdd))
     {Δ : Set G} (hΔ : IsCompact Δ) (_hΔ_pos : 0 < μ Δ) :
     ∃ (E : ℕ → Set G) (n : ℕ → ℕ),
@@ -710,6 +719,60 @@ theorem isJClass_weightedTranslation_necessity {G : Type*} [Group G] [Topologica
   obtain ⟨η₀, hη₀_pos, _⟩ := exists_pos_measure_norm_gt f hf_ne
   exact exists_seq_of_step μ a ω hΔ_fin
     (step_of_isJVector_ne_zero μ hp_top a ha ω hω_meas hω_pos hω_bdd hf hη₀_pos hΔ)
+
+/-- **Theorem 2.1 (general $J$-vector version)** (`jvectoronLCG-77-arxiv.tex`, Sections 1–2):
+If $a \in G$ passes through compact subsets and $f \in L^p(G, \mu)$ ($1 \le p < \infty$) is any
+$J$-vector for $T_{a,\omega}$ (whether $f = 0$ or $f \ne 0$), then for every compact subset
+$\Delta \subseteq G$ with $0 < \mu(\Delta)$, there exist a sequence of measurable subsets
+$(E_k)_{k \in \mathbb{N}}$ of $\Delta$ and a strictly increasing sequence $(n_k)_{k \in \mathbb{N}}$
+such that $\mu(E_k) \to \mu(\Delta)$ and
+$\mathrm{ess\,sup}_{x \in E_k} \tilde{\omega}_{n_k}(x) \to 0$. -/
+theorem isJVector_weightedTranslation_necessity {G : Type*} [Group G] [TopologicalSpace G]
+    [IsTopologicalGroup G] [T2Space G] [MeasurableSpace G] [BorelSpace G] (μ : Measure G)
+    [μ.IsMulRightInvariant] [IsFiniteMeasureOnCompacts μ] [μ.InnerRegularCompactLTTop]
+    {p : ℝ≥0∞} [hp : Fact (1 ≤ p)] (hp_top : p ≠ ∞) (a : G) (ha : PassesThroughCompacts a)
+    (ω : G → ℝ) (hω_meas : Measurable ω) (hω_pos : ∀ x, 0 < ω x)
+    (hω_bdd : MemLp ω ∞ μ) {f : Lp ℂ p μ}
+    (hf : Dynamics.IsJVector (weightedTranslation μ (p := p) a ω hω_meas hω_pos hω_bdd) f)
+    {Δ : Set G} (hΔ : IsCompact Δ) (_hΔ_pos : 0 < μ Δ) :
+    ∃ (E : ℕ → Set G) (n : ℕ → ℕ),
+      StrictMono n ∧ (∀ k, E k ⊆ Δ) ∧ (∀ k, MeasurableSet (E k)) ∧
+      Filter.Tendsto (fun k ↦ μ (E k)) Filter.atTop (nhds (μ Δ)) ∧
+      Filter.Tendsto
+        (fun k ↦ essSup (fun x ↦ ENNReal.ofReal (invBackwardWeightProd a ω (n k) x))
+          (μ.restrict (E k)))
+        Filter.atTop (nhds 0) := by
+  have hΔ_fin : μ Δ ≠ ∞ := (IsCompact.measure_lt_top hΔ).ne
+  by_cases hf0 : f = 0
+  · subst hf0
+    exact exists_seq_of_step μ a ω hΔ_fin
+      (step_of_isJVector_zero μ hp_top a ω hω_meas hω_pos hω_bdd hf hΔ)
+  · obtain ⟨η₀, hη₀_pos, _⟩ := exists_pos_measure_norm_gt f hf0
+    exact exists_seq_of_step μ a ω hΔ_fin
+      (step_of_isJVector_ne_zero μ hp_top a ha ω hω_meas hω_pos hω_bdd hf hη₀_pos hΔ)
+
+/-- **Theorem 2.1 (existential $J$-vector version)** (`jvectoronLCG-77-arxiv.tex`, Sections 1–2):
+Under the literal Section 1 definition admitting any $J$-vector $f \in L^p(G, \mu)$ (including
+$f = 0$), $\exists f, J_{T_{a,\omega}}(f) = L^p(G)$ implies the same exhaustion condition. -/
+theorem exists_isJVector_weightedTranslation_necessity {G : Type*} [Group G] [TopologicalSpace G]
+    [IsTopologicalGroup G] [T2Space G] [MeasurableSpace G] [BorelSpace G] (μ : Measure G)
+    [μ.IsMulRightInvariant] [IsFiniteMeasureOnCompacts μ] [μ.InnerRegularCompactLTTop]
+    {p : ℝ≥0∞} [hp : Fact (1 ≤ p)] (hp_top : p ≠ ∞) (a : G) (ha : PassesThroughCompacts a)
+    (ω : G → ℝ) (hω_meas : Measurable ω) (hω_pos : ∀ x, 0 < ω x)
+    (hω_bdd : MemLp ω ∞ μ)
+    (hT : ∃ f : Lp ℂ p μ,
+      Dynamics.IsJVector (weightedTranslation μ (p := p) a ω hω_meas hω_pos hω_bdd) f)
+    {Δ : Set G} (hΔ : IsCompact Δ) (hΔ_pos : 0 < μ Δ) :
+    ∃ (E : ℕ → Set G) (n : ℕ → ℕ),
+      StrictMono n ∧ (∀ k, E k ⊆ Δ) ∧ (∀ k, MeasurableSet (E k)) ∧
+      Filter.Tendsto (fun k ↦ μ (E k)) Filter.atTop (nhds (μ Δ)) ∧
+      Filter.Tendsto
+        (fun k ↦ essSup (fun x ↦ ENNReal.ofReal (invBackwardWeightProd a ω (n k) x))
+          (μ.restrict (E k)))
+        Filter.atTop (nhds 0) := by
+  obtain ⟨_, hf⟩ := hT
+  exact isJVector_weightedTranslation_necessity μ hp_top a ha ω hω_meas hω_pos hω_bdd hf hΔ
+    hΔ_pos
 
 end Theorem21
 
@@ -727,7 +790,7 @@ theorem forwardWeightProd_essSup_tendsto_zero_of_isJVector {G : Type*} [Group G]
     [TopologicalSpace G] [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G]
     (μ : Measure G) [μ.IsMulRightInvariant] {p : ℝ≥0∞} [hp : Fact (1 ≤ p)] (hp_top : p ≠ ∞)
     (a : G) (ω : G → ℝ) (hω_meas : Measurable ω) (hω_pos : ∀ x, 0 < ω x)
-    (hω_bdd : BddAbove (Set.range ω)) {f : Lp ℂ p μ}
+    (hω_bdd : MemLp ω ∞ μ) {f : Lp ℂ p μ}
     (hf : Dynamics.IsJVector (weightedTranslation μ (p := p) a ω hω_meas hω_pos hω_bdd) f)
     (_hf_ne : f ≠ 0) (m : ℕ)
     (_hm : 0 < μ {x | (1 / (m + 1 : ℝ)) ≤ ‖f x‖}) {ε δ : ℝ} (hε : 0 < ε) (hδ : 0 < δ) :
@@ -793,23 +856,9 @@ theorem forwardWeightProd_essSup_tendsto_zero_of_isJVector {G : Type*} [Group G]
     exact (measure_mono_ae hsub).trans_lt
       (measure_ge_lt_of_norm_Lp_lt hp_top (f - g) hη_pos hfg_norm)
   have hfw_memLp : MemLp (fun x : G ↦ (forwardWeightProd a ω n x : ℂ) * g x) p μ := by
-    let B₀ : ℝ := max (Classical.choose hω_bdd) 0
-    refine (Lp.memLp g).of_le_mul (c := B₀ ^ n)
-      (hfw_meas.aestronglyMeasurable.mul (Lp.aestronglyMeasurable g))
-      (Filter.Eventually.of_forall fun x ↦ ?_)
-    rw [norm_mul, Complex.norm_real,
-      Real.norm_of_nonneg (forwardWeightProd_pos a hω_pos n x).le]
-    refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
-    rw [forwardWeightProd_apply]
-    suffices ∀ m : ℕ, ∏ i ∈ Finset.range m, ω (x * a ^ (i + 1)) ≤ B₀ ^ m from this n
-    intro m
-    induction m with
-    | zero => simp
-    | succ k ih =>
-      rw [Finset.prod_range_succ, pow_succ B₀]
-      have hk_le : ω (x * a ^ (k + 1)) ≤ B₀ :=
-        (Classical.choose_spec hω_bdd ⟨_, rfl⟩).trans (le_max_left _ _)
-      exact mul_le_mul ih hk_le (hω_pos _).le (pow_nonneg (le_max_right _ _) _)
+    change eLpNorm _ p μ < ∞
+    rw [← eLpNorm_weightedTranslation_pow μ a ω hω_meas hω_pos hω_bdd n g]
+    exact Lp.eLpNorm_lt_top _
   let h_lp : Lp ℂ p μ := hfw_memLp.toLp _
   have hh_norm : ‖h_lp‖ < η ^ 2 := by
     rw [Lp.norm_toLp, ← eLpNorm_weightedTranslation_pow μ (p := p) a ω hω_meas hω_pos hω_bdd n g,

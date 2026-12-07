@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Helmut Linde, "An improved bound for the
-   ground state of a Schrödinger operator on a loop", arXiv:2504.20229 (v1),
+   ground state of a Schrödinger operator on a loop", arXiv:2504.20229 (v2),
    https://arxiv.org/abs/2504.20229. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 
 This module defines the fundamental mathematical objects appearing throughout
 Helmut Linde's paper *An improved bound for the ground state energy of a Schrödinger operator
-on a loop* (`arXiv:2504.20229v1`):
+on a loop* (`arXiv:2504.20229v2`):
 
 1. **Auxiliary elementary functions** `G`, `B1`, `B2` and the variational infimum
    `mainLowerBound` on `[0, 1] × (0, π / 2)` from Section 2 (`eq:def_G`, `eq:def_B1`,
@@ -59,7 +59,7 @@ on a loop* (`arXiv:2504.20229v1`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2504.20229v1`):
+* `main.tex` (`arXiv:2504.20229v2`):
   * Section 1 (`eq:HGamma`): `energyFunctional`, `groundStateEnergy`, `IsPeriodicEigenfunction`.
   * Section 2 (`eq:def_G`, `eq:def_B1`, `eq:def_B2`, `eq:main_result`): `G`, `B1`, `B2`,
     `mainLowerBound`.

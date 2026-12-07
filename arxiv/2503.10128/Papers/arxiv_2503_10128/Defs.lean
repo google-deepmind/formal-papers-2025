@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arpita Mal, "Min-max relations for tuples
-   of operators in terms of component spaces", arXiv:2503.10128,
+   of operators in terms of component spaces", arXiv:2503.10128v2,
    https://arxiv.org/abs/2503.10128. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Normed.Operator.Compact.Finite.Rank
 
 This file defines the canonical operator-tuple carriers and $d$-dimensional parameter subspaces
 used throughout the formalization of Arpita Mal, *"Min-max relations for tuples of operators in
-terms of component spaces"* (`arXiv:2503.10128`):
+terms of component spaces"* (`arXiv:2503.10128v2`):
 
 * `tupleOp`: associates to a finite family `T : ∀ i : ι, X →L[𝕜] Y i` the bounded linear
   operator `x ↦ WithLp.toLp p (fun i ↦ T i x)` into `PiLp p Y` (`1 ≤ p ≤ ∞`).

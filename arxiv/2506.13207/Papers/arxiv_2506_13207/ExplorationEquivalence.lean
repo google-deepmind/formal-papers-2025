@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ziyu Li, Chen Fei, Weiyin Fei, "Research on
    Optimal Control Problem Based on Reinforcement Learning under Knightian Uncertainty",
-   arXiv:2506.13207v1, https://arxiv.org/abs/2506.13207v1. Original paper copyright (c) 2026 the
+   arXiv:2506.13207v2, https://arxiv.org/abs/2506.13207v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ import PaperLib.Probability.HypoellipticDiffusion.TimeIntegralBounds
 # Solvability Equivalence Between Exploratory and Non-Exploratory LQ Problems (Proposition 2)
 
 This module formalizes Section V-B (Proposition 2, `document.tex`, lines 735–753) of
-`arXiv:2506.13207v1` under standard Lean axioms, establishing the global-over-`x : ℝ` solvability
+`arXiv:2506.13207v2` under standard Lean axioms, establishing the global-over-`x : ℝ` solvability
 equivalence between the entropy-regularized exploratory LQ problem and the non-exploratory LQ
 problem under Knightian volatility uncertainty:
 
@@ -39,7 +39,7 @@ problem under Knightian volatility uncertainty:
 ## Source correspondence
 
 Formalizes Section V-B (Proposition 2, `document.tex`, lines 735–753 and 755–773) of
-`document.tex` (`arXiv:2506.13207v1`).
+`document.tex` (`arXiv:2506.13207v2`).
 
 ## Formalization Notes
 

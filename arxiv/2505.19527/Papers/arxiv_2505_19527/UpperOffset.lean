@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammed Djameleddine Belgoumri, Mohamed
    Reda Bouadjenek, Hakim Hacid, Imran Razzak, Sunil Aryal, "Rolling Ball Optimizer: Learning by
-   ironing out loss landscape wrinkles", arXiv:2505.19527 (v1),
+   ironing out loss landscape wrinkles", arXiv:2505.19527 (v3),
    https://arxiv.org/abs/2505.19527. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2505_19527.Basic
 
 This module defines the upper offset function `φ_ρ(θ)` of a landscape `φ : ℝ^d → ℝ` and establishes
 its hemisphere-supremum representations, boundedness criteria, upper/lower bounds, and additive
-constant equivariance for `arXiv:2505.19527v1` under standard Lean axioms.
+constant equivariance for `arXiv:2505.19527v3` under standard Lean axioms.
 
 ## Main declarations
 

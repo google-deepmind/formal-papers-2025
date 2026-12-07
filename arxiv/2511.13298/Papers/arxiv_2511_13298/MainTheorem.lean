@@ -10,13 +10,10 @@ proofs translated and formalized in Lean 4; no endorsement by the original autho
 See README.md. -/
 
 public import Papers.arxiv_2511_13298.Defs
-public import Papers.arxiv_2511_13298.BarycentricTools
 public import Papers.arxiv_2511_13298.ProjectivePrelims
-public import Papers.arxiv_2511_13298.RectangularHyperbola
-public import Papers.arxiv_2511_13298.PencilProjectivity
-public import Papers.arxiv_2511_13298.DiagramProof
-public import Papers.arxiv_2511_13298.SyntheticProof1
-public import Papers.arxiv_2511_13298.SyntheticProof2
+import Papers.arxiv_2511_13298.BarycentricTools
+import Papers.arxiv_2511_13298.PencilProjectivity
+import Papers.arxiv_2511_13298.DiagramProof
 
 /-!
 # Eight-Point Conics Associated with a Cyclic Quadrilateral: Main Theorems & ETC Connections
@@ -24,7 +21,7 @@ public import Papers.arxiv_2511_13298.SyntheticProof2
 Complete formalization of the main results of `arXiv:2511.13298v1`
 (`A_Family_of_Eight-Point_Conics_arXiv.tex`):
 
-1. **Theorem 2.4**: For any cyclic quadrilateral $ABCD$ and
+1. **Theorem 2.5**: For any cyclic quadrilateral $ABCD$ and
    points $P_A, P_B, P_C, P_D$ on the Euler lines of $\triangle BCD, \triangle ACD, \triangle ABD,
    \triangle ABC$ sharing the common ratio $P_X H_X : P_X O$ (away from the circumcircle), the
    four vertices $A, B, C, D$ and the four isogonal conjugates $Q_A, Q_B, Q_C, Q_D$ all lie on a
@@ -35,7 +32,7 @@ Complete formalization of the main results of `arXiv:2511.13298v1`
 
 ## Source correspondence
 * `A_Family_of_Eight-Point_Conics_arXiv.tex` (`arXiv:2511.13298v1`):
-  - Section 2, Theorem 2.4: `eight_point_conic_of_eulerLineParam`,
+  - Section 2, Theorem 2.5: `eight_point_conic_of_eulerLineParam`,
     `eight_point_conic_of_sub_orthocenter_ratio`.
 
 ## Formalization Notes
@@ -485,12 +482,12 @@ private lemma phiA_pencil_isAffineOnConic_isogonal_sub {A B C D O : P2} {R : ℝ
     (hU : dist U O = R) (hV : dist V O = R) (hW : dist W O = R)
     (hgen : ∃ S : Finset ℝ, ∀ lam ∉ S,
       dist (eulerLinePoint O (Affine.Triangle.orthocenter ⟨![U, V, W], hUVW⟩) lam) O ≠ R →
-      IsAffineOnConic (phiA_pencil h 1 lam)
+      IsAffineOnConic (phiAPencil h 1 lam)
         (isogonalConjugate hUVW
           (eulerLinePoint O (Affine.Triangle.orthocenter ⟨![U, V, W], hUVW⟩) lam)))
     (lam : ℝ)
     (hP : dist (eulerLinePoint O (Affine.Triangle.orthocenter ⟨![U, V, W], hUVW⟩) lam) O ≠ R) :
-    IsAffineOnConic (phiA_pencil h 1 lam)
+    IsAffineOnConic (phiAPencil h 1 lam)
       (isogonalConjugate hUVW
         (eulerLinePoint O (Affine.Triangle.orthocenter ⟨![U, V, W], hUVW⟩) lam)) := by
   obtain ⟨S, hS⟩ := hgen
@@ -505,15 +502,15 @@ private lemma phiA_pencil_isAffineOnConic_isogonal_sub {A B C D O : P2} {R : ℝ
   let w1 : ℝ → ℝ := fun t ↦ b₂ * z t * x t
   let w2 : ℝ → ℝ := fun t ↦ c₂ * x t * y t
   let B := baryToAffineMatrix U V W
-  let M₀ := phiA_pencil h 1 0
-  let M₁ := phiA_pencil h 0 1
+  let M₀ := phiAPencil h 1 0
+  let M₁ := phiAPencil h 0 1
   let F : ℝ → ℝ := fun t ↦
     dotProduct (B.mulVec ![w0 t, w1 t, w2 t]) ((M₀ + t • M₁).mulVec (B.mulVec ![w0 t, w1 t, w2 t]))
   have hF_eq : ∀ t : ℝ, dist (eulerLinePoint O H t) O ≠ R →
       let s := w0 t + w1 t + w2 t
       s ≠ 0 ∧ F t = s ^ 2 *
         dotProduct (affineToProj (isogonalConjugate hUVW (eulerLinePoint O H t)))
-          ((phiA_pencil h 1 t).mulVec
+          ((phiAPencil h 1 t).mulVec
             (affineToProj (isogonalConjugate hUVW (eulerLinePoint O H t)))) := by
     intro t ht
     have hsumP := sum_baryToProj_three hUVW (eulerLinePoint O H t)
@@ -553,7 +550,7 @@ private lemma phiA_pencil_isAffineOnConic_isogonal_sub {A B C D O : P2} {R : ℝ
             baryWeights_zero, baryWeights_one, baryWeights_two,
             smul_eq_mul, mul_inv_cancel_left₀ hs_ne]; rfl)
       rw [← Matrix.mulVec_smul, hvec_eq, ← hQ_eq] at hsc; exact hsc
-    have hM_eq : phiA_pencil h 1 t = M₀ + t • M₁ := by
+    have hM_eq : phiAPencil h 1 t = M₀ + t • M₁ := by
       dsimp only [M₀, M₁]; rw [phiA_pencil_linear h 1 t, one_smul]
     refine ⟨hs_ne, ?_⟩
     dsimp only [F]; rw [hvec, ← hM_eq, Matrix.mulVec_smul, dotProduct_smul, smul_dotProduct,
@@ -610,7 +607,7 @@ private lemma phiA_pencil_isAffineOnConic_isogonal_sub {A B C D O : P2} {R : ℝ
   obtain ⟨hs_lam, hFeq_lam⟩ := hF_eq lam hP
   rw [hFlam] at hFeq_lam
   have hdot0 : dotProduct (affineToProj (isogonalConjugate hUVW (eulerLinePoint O H lam)))
-      ((phiA_pencil h 1 lam).mulVec
+      ((phiAPencil h 1 lam).mulVec
         (affineToProj (isogonalConjugate hUVW (eulerLinePoint O H lam)))) = 0 :=
     (mul_eq_zero.mp hFeq_lam.symm).resolve_left (pow_ne_zero 2 hs_lam)
   exact isAffineOnConic_iff.mpr (isOnConic_iff.mpr hdot0)
@@ -645,7 +642,7 @@ private lemma baryPoint_cycle_CAB (X Y Z : P2) (a b c : ℝ) :
 private lemma phiA_pencil_isAffineOnConic_QB {A B C D O : P2} {R : ℝ}
     (h : IsCyclicQuad A B C D O R) (lam : ℝ)
     (hPB : dist (eulerLinePoint O h.subTriangleB.orthocenter lam) O ≠ R) :
-    IsAffineOnConic (phiA_pencil h 1 lam) (isogonalConjugate h.affineIndependent_ACD
+    IsAffineOnConic (phiAPencil h 1 lam) (isogonalConjugate h.affineIndependent_ACD
       (eulerLinePoint O h.subTriangleB.orthocenter lam)) := by
   rcases isCyclicQuad_iff.mp h with ⟨hR, hA, hB, hC, hD, hAB, hAC, hAD, hBC, hBD, hCD⟩
   have hB_quad : IsCyclicQuad B A C D O R :=
@@ -776,7 +773,7 @@ private lemma phiA_pencil_isAffineOnConic_QB {A B C D O : P2} {R : ℝ}
 private lemma phiA_pencil_isAffineOnConic_QC {A B C D O : P2} {R : ℝ}
     (h : IsCyclicQuad A B C D O R) (lam : ℝ)
     (hPC : dist (eulerLinePoint O h.subTriangleC.orthocenter lam) O ≠ R) :
-    IsAffineOnConic (phiA_pencil h 1 lam) (isogonalConjugate h.affineIndependent_ABD
+    IsAffineOnConic (phiAPencil h 1 lam) (isogonalConjugate h.affineIndependent_ABD
       (eulerLinePoint O h.subTriangleC.orthocenter lam)) := by
   rcases isCyclicQuad_iff.mp h with ⟨hR, hA, hB, hC, hD, hAB, hAC, hAD, hBC, hBD, hCD⟩
   have hC_quad : IsCyclicQuad C A B D O R :=
@@ -905,7 +902,7 @@ private lemma phiA_pencil_isAffineOnConic_QC {A B C D O : P2} {R : ℝ}
     hcD, hhD_eq, isOnConic_smul_matrix_iff hS2D, ← isAffineOnConic_iff]
   exact euclideanLemksMap_isAffineOnConic_isogonalConjugate hABC D _ (by rw [hcD, hrD]; exact hPD_t)
 
-/-- **Main Theorem (Theorem 2.4)**: For any cyclic quadrilateral
+/-- **Main Theorem (Theorem 2.5)**: For any cyclic quadrilateral
 `IsCyclicQuad A B C D O R` and points $P_A, P_B, P_C, P_D$ on the Euler lines of $\triangle BCD$,
 $\triangle ACD$, $\triangle ABD$, and $\triangle ABC$ sharing a common Euler-line parameter
 $\lambda$ (`HasEulerLineParam O H_X P_X lam`, away from the circumcircle), all four vertices
@@ -961,7 +958,7 @@ theorem eight_point_conic_of_eulerLineParam
     (orthocenter_of_dist_eq (isCyclicQuad_iff.mp h).2.1
       (isCyclicQuad_iff.mp h).2.2.1 (isCyclicQuad_iff.mp h).2.2.2.1
       h.affineIndependent_ABC).trans h.subTriangleD_centers.2.2.symm
-  refine ⟨phiA_pencil h 1 lam, h4.1, phiA_pencil_ne_zero h lam,
+  refine ⟨phiAPencil h 1 lam, h4.1, phiA_pencil_ne_zero h lam,
     h4.2.1, h4.2.2.1, h4.2.2.2.1, h4.2.2.2.2,
     ?_, phiA_pencil_isAffineOnConic_QB h lam hPB_circ,
     phiA_pencil_isAffineOnConic_QC h lam hPC_circ, ?_⟩
@@ -974,7 +971,7 @@ theorem eight_point_conic_of_eulerLineParam
     exact euclideanLemksMap_isAffineOnConic_isogonalConjugate h.affineIndependent_ABC D _
       (by rw [hcD, hrD]; exact hPD_circ)
 
-/-- **Theorem 2.4** in the paper's ratio form
+/-- **Theorem 2.5** in the paper's ratio form
 $P_X - H_X = \mu (P_X - O)$ ($\mu \ne 1$): all four vertices $A, B, C, D$ and all four
 isogonal conjugates $Q_A, Q_B, Q_C, Q_D$ lie on a single conic. -/
 theorem eight_point_conic_of_sub_orthocenter_ratio

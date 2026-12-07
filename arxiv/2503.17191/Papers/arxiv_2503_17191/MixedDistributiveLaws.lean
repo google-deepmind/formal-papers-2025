@@ -15,8 +15,8 @@ public import Papers.arxiv_2503_17191.DistributiveLaws
 /-!
 # Mixed Distributive Laws of Monadic and Directed Containers
 
-Formalization of directed containers (`\label{dcont}`, `mainmatter/monadic-cont.tex:195`) and
-`\label{sec:mixed-laws}` (`mainmatter/mixed-distr-laws.tex`) of Chris Purdy and Stefania Damato,
+Formalization of directed containers (Definition 3.15, `mainmatter/monadic-cont.tex:195`) and
+Section 6 (`mainmatter/mixed-distr-laws.tex`) of Chris Purdy and Stefania Damato,
 *"Distributive Laws of Monadic Containers"* (`arXiv:2503.17191v2`), characterizing
 monadic-directed and directed-monadic container distributive laws, proving uniqueness of the
 writer-reader mixed law, and establishing the 2×2 correspondence table between writer/reader
@@ -26,14 +26,14 @@ distributive laws and matching pairs of monoid actions versus functional monoid 
 
 - `Papers.arxiv_2503_17191.DirectedContainer`,
   `Papers.arxiv_2503_17191.DirectedContainer.toComonad`: Ahman–Chapman–Uustalu directed
-  containers `(S ◁ P, o, ↓, ⊕)` (`\label{dcont}`, `mainmatter/monadic-cont.tex:195`) and their
+  containers `(S ◁ P, o, ↓, ⊕)` (Definition 3.15, `mainmatter/monadic-cont.tex:195`) and their
   comonad interpretation on `Type u`.
 - `Papers.arxiv_2503_17191.writerDirectedContainer`,
   `Papers.arxiv_2503_17191.readerDirectedContainer`,
   `Papers.arxiv_2503_17191.directedContainerReaderEquivMonoid`: writer and reader directed
   containers and the bijection with monoids.
 - `Papers.arxiv_2503_17191.MonadicDirectedDistributiveLaw`: distributive laws of a monadic
-  container over a directed container (`\label{mc-cont-distr-law}`,
+  container over a directed container (Definition 6.1,
   `mainmatter/mixed-distr-laws.tex:5`).
 - `Papers.arxiv_2503_17191.writerReaderMixedLaw`,
   `Papers.arxiv_2503_17191.unique_writerReaderMixedLaw`: unique monadic-directed distributive
@@ -44,7 +44,7 @@ distributive laws and matching pairs of monoid actions versus functional monoid 
   `writerMonadicContainer B` over `readerDirectedContainer A`.
 - `Papers.arxiv_2503_17191.DirectedMonadicDistributiveLaw`,
   `Papers.arxiv_2503_17191.matchedPairEquivDirectedMonadicDistrLaw`: directed-monadic container
-  distributive laws (`\label{cm-cont-distr-law}`, `mainmatter/mixed-distr-laws.tex:39`) and
+  distributive laws (Definition 6.2, `mainmatter/mixed-distr-laws.tex:39`) and
   their bijection with matching pairs of monoid actions for `writerMonadicContainer B` and
   `readerDirectedContainer A`.
 
@@ -53,11 +53,11 @@ distributive laws and matching pairs of monoid actions versus functional monoid 
 - `mainmatter/monadic-cont.tex:195`: `DirectedContainer`,
   `DirectedContainer.toComonad`.
 - `mainmatter/mixed-distr-laws.tex`:
-  - Monadic-directed distributive law (`\label{mc-cont-distr-law}`,
+  - Monadic-directed distributive law (Definition 6.1,
     `mainmatter/mixed-distr-laws.tex:5`): `MonadicDirectedDistributiveLaw`.
-  - Directed-monadic distributive law (`\label{cm-cont-distr-law}`,
+  - Directed-monadic distributive law (Definition 6.2,
     `mainmatter/mixed-distr-laws.tex:39`): `DirectedMonadicDistributiveLaw`.
-  - Writer-reader mixed distributive law & uniqueness (`\label{writer-reader-mixed-law}`,
+  - Writer-reader mixed distributive law & uniqueness (Example 6.3 & Lemma 6.4,
     `mainmatter/mixed-distr-laws.tex:72,80`):
     `writerReaderMixedLaw`, `unique_writerReaderMixedLaw`.
   - Functional monoid actions (`mainmatter/mixed-distr-laws.tex:89–98`):
@@ -66,7 +66,7 @@ distributive laws and matching pairs of monoid actions versus functional monoid 
     `matchedPairEquivDirectedMonadicDistrLaw`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_17191
 
@@ -126,6 +126,7 @@ lemma ext {C : PFunctor.{uA, uB}} {D₁ D₂ : DirectedContainer C}
   rfl
 
 /-- The comonad on `Type u` associated to a directed container `(C, D)`. -/
+@[expose]
 def toComonad {C : PFunctor.{u, u}} (D : DirectedContainer C) :
     CategoryTheory.Comonad (Type u) where
   toFunctor := containerFunctor C
@@ -169,6 +170,7 @@ end DirectedContainer
 
 /-- The writer directed container on `A ◁ (λ_. ⊤)` for any type `A`
 (`mainmatter/mixed-distr-laws.tex:73`). -/
+@[expose]
 def writerDirectedContainer (A : Type u) : DirectedContainer (constPUnitContainer A) where
   o := .unit
   subshape a _ := a
@@ -181,6 +183,7 @@ def writerDirectedContainer (A : Type u) : DirectedContainer (constPUnitContaine
 
 /-- The reader directed container on `⊤ ◁ (λ_. A)` induced by a monoid `(A, *, 1)`
 (`mainmatter/mixed-distr-laws.tex:89`). -/
+@[expose]
 def readerDirectedContainer (A : Type u) [Monoid A] : DirectedContainer (readerContainer A) where
   o := 1
   subshape _ _ := .unit
@@ -192,6 +195,7 @@ def readerDirectedContainer (A : Type u) [Monoid A] : DirectedContainer (readerC
   compPos_assoc a₁ a₂ a₃ := (mul_assoc a₁ a₂ a₃).symm
 
 /-- Bijection between directed containers on `⊤ ◁ (λ_. A)` and `Monoid A` structures. -/
+@[expose]
 def directedContainerReaderEquivMonoid (A : Type u) :
     DirectedContainer (readerContainer A) ≃ Monoid A where
   toFun D :=
@@ -402,6 +406,7 @@ end MonadicDirectedDistributiveLaw
 /-- Canonical monadic-directed distributive law of the reader monadic container `⊤ ◁ (λ_. B)`
 over the writer directed container `A ◁ (λ_. ⊤)` (`writer-reader-mixed-law`,
 `mainmatter/mixed-distr-laws.tex:72`). -/
+@[expose]
 def writerReaderMixedLaw (A B : Type u) :
     MonadicDirectedDistributiveLaw (readerMonadicContainer B) (writerDirectedContainer A) where
   u₁ _ _ := .unit
@@ -447,7 +452,7 @@ theorem unique_writerReaderMixedLaw (A B : Type u)
 /-! ### 3. Functional monoid actions -/
 
 /-- A functional monoid action `α : (A → B) → A → A` of the function monoid `A → B` on a monoid
-`A` (`\label{sec:mixed-laws}`, `mainmatter/mixed-distr-laws.tex:89–98`). -/
+`A` (Section 6, `mainmatter/mixed-distr-laws.tex:89–98`). -/
 @[ext]
 structure FunctionalMonoidAction (A B : Type u) [Monoid A] [Monoid B] where
   /-- Action map `α : (A → B) → A → A`. -/
@@ -465,7 +470,8 @@ structure FunctionalMonoidAction (A B : Type u) [Monoid A] [Monoid B] where
 
 /-- Bijection between functional monoid actions `(A → B) → A → A` and monadic-directed
 distributive laws of `writerMonadicContainer B` over `readerDirectedContainer A`
-(`\label{sec:mixed-laws}`, `mainmatter/mixed-distr-laws.tex:89–98`). -/
+(Section 6, `mainmatter/mixed-distr-laws.tex:89–98`). -/
+@[expose]
 def functionalMonoidActionEquivMonadicDirectedDistrLaw (A B : Type u) [Monoid A] [Monoid B] :
     FunctionalMonoidAction A B ≃
       MonadicDirectedDistributiveLaw (writerMonadicContainer B) (readerDirectedContainer A) where
@@ -771,7 +777,8 @@ end DirectedMonadicDistributiveLaw
 
 /-- Bijection between matching pairs of monoid actions for `(A, Bᵐᵒᵖ)` and directed-monadic
 distributive laws of `readerDirectedContainer A` over `writerMonadicContainer B`
-(`\label{sec:mixed-laws}`, `mainmatter/mixed-distr-laws.tex:100–113`). -/
+(Section 6, `mainmatter/mixed-distr-laws.tex:100–113`). -/
+@[expose]
 def matchedPairEquivDirectedMonadicDistrLaw (A B : Type u) [Monoid A] [Monoid B] :
     MatchedPairMonoidActions A Bᵐᵒᵖ ≃
       DirectedMonadicDistributiveLaw (writerMonadicContainer B) (readerDirectedContainer A) where

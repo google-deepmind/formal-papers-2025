@@ -85,7 +85,7 @@ submatrix truncations $R_m(f, g)$, $\mathcal{R}_m'(Z)$, and $\mathcal{L}_m'(Z)$ 
   `finiteUnitDiagSubgroup`.
 * Section 2, Definition 4 ($\mathcal{L}'(Z)$ and $\mathcal{L}_m'(Z)$): `unitLagrangeSubgroup`,
   `finiteUnitLagrangeSubgroup`.
-* Section 2, Remark and Equation `\label{eq.ass}` ($\omega \mapsto R(1, \omega)$ and
+* Section 2, Remark and Equation (1) ($\omega \mapsto R(1, \omega)$ and
   $\omega \mapsto R(1, \omega)^{-1}$): `lagrangeStrict`, `lagrangeStrict_mul`,
   `unitLagrangeMulEquiv`.
 * Section 2, Theorem 1 proof (row-`0`/column-`0` deletion shift and finite principal submatrix

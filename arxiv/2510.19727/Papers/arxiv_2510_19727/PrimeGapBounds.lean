@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Stijn Cambie and Wouter van Doorn,
 "Resolution of two conjectures by Erdős and Hall concerning separable numbers",
-arXiv:2510.19727 (v1), https://arxiv.org/abs/2510.19727.
+arXiv:2510.19727 (v2), https://arxiv.org/abs/2510.19727.
 Original paper copyright (c) 2025-2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -23,7 +23,7 @@ import Mathlib.Tactic.NormNum.Prime
 # Short-Interval Prime Gaps and Prime-Factor Tower Bounds
 
 This module formalizes Lemma 3, Claim 7, and Claim 8 of Section 2 of Cambie and van Doorn
-(`arXiv:2510.19727v1`, lines 123–125 and 176–200), together with the prime-factor tower
+(`arXiv:2510.19727v2`, lines 123–125 and 176–200), together with the prime-factor tower
 sequences $(e_i, n_i, p_i)$ attached to $k = 2^t k'$ for $k' \in S$.
 
 ## Main declarations
@@ -46,13 +46,13 @@ sequences $(e_i, n_i, p_i)$ attached to $k = 2^t k'$ for $k' \in S$.
 
 ## Source correspondence
 
-* Section 2, Lemma 3 (`\label{lem:bhp}`, lines 123–125):
+* Section 2, Lemma 3 (lines 123–125):
   `exists_prime_Ioc_dusart_and_dudek` (via
   `PaperLib.Nat.dusart_exists_prime_Ioc_of_two_pow_thirty_two_le` and
   `PaperLib.Nat.cullyHugill_dudek_exists_prime_Ioc_of_two_pow_two_pow_fifty_le`).
-* Section 2, Claim 7 (`\label{claim:est_ej}`, lines 176–182):
+* Section 2, Claim 7 (lines 176–182):
   `primeFactorPred_le_rpow_quarter`, `primeFactorPred_le_rpow_quarter_of_mem_separableBaseSet`.
-* Section 2, Claim 8 (`\label{claim:pi_lower_bound}`, lines 186–200):
+* Section 2, Claim 8 (lines 186–200):
   `nextPrime_div_pow_lt_exp`, `nextPrime_div_pow_lt_exp_of_mem_separableBaseSet`.
 
 ## Formalization notes

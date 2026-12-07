@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Mirko Stappert, Bernhard Lutz, Janis Brammer, and Dirk Neumann, "Solving the Paint Shop Problem
 with Flexible Management of Multi-Lane Buffers Using Reinforcement Learning and Action Masking",
-arXiv:2504.02644 (v1), https://arxiv.org/abs/2504.02644v1 (DOI: 10.1016/j.ejor.2025.12.017).
+arXiv:2504.02644 (v2), https://arxiv.org/abs/2504.02644v2 (DOI: 10.1016/j.ejor.2025.12.017).
 Original paper copyright (c) 2026 Mirko Stappert, Bernhard Lutz, Janis Brammer, and Dirk Neumann,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ Formalization of the proximal policy optimization (PPO) policy-learning objectiv
 grid separation, the deterministic phase-alternating greedy heuristic, multiple sequence alignment
 (MSA) run-collapsing invariants and time-complexity bound, and simulated annealing geometric cooling
 and phase-segment permutation feasibility from Sections 4.7, 5.2, and 6.2 of Stappert, Lutz,
-Brammer, and Neumann (`arXiv:2504.02644v1`).
+Brammer, and Neumann (`arXiv:2504.02644v2`).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ Brammer, and Neumann (`arXiv:2504.02644v1`).
 
 ## Source correspondence
 
-Corresponds to `ps_ejor_arxiv_2.tex` (`arXiv:2504.02644v1`):
+Corresponds to `ps_ejor_arxiv_2.tex` (`arXiv:2504.02644v2`):
 - Section 4.7 (`Policy learning`, lines 910--937, Equations (37)--(39));
 - Section 5.2 (`Baselines`, lines 1000--1033);
 - Section 6.2 (`Benchmarks with ten hours time limit`, line 1452).

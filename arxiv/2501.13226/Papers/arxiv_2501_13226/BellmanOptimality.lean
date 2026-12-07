@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Saad Kriouile, Mohamad Assaad, and Touraj Soleymani, "Semantics of Instability in Networked
-Control", arXiv:2501.13226 (v1), https://arxiv.org/abs/2501.13226. Original paper copyright (c)
+Control", arXiv:2501.13226 (v2), https://arxiv.org/abs/2501.13226. Original paper copyright (c)
 2025 Saad Kriouile, Mohamad Assaad, and Touraj Soleymani, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -15,7 +15,7 @@ public import Papers.arxiv_2501_13226.TrajectoryObjective
 # Bellman Equation, Monotonicity, and Multi-Threshold Optimality
 
 This module formalizes Section III.A (Eq. (2)), Lemma 1 (Appendix A), and Theorem 1 (Appendix B)
-of Kriouile, Assaad, and Soleymani (`arXiv:2501.13226v1`).
+of Kriouile, Assaad, and Soleymani (`arXiv:2501.13226v2`).
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ of Kriouile, Assaad, and Soleymani (`arXiv:2501.13226v1`).
 
 ## Source correspondence
 
-`arXiv:2501.13226v1` (`main_appendix_conf.tex`):
+`arXiv:2501.13226v2` (`main_appendix_conf.tex`):
 
 * Section III.A (Eq. (2)): `bellmanActionVal`, `bellmanActionVal_eq`, `bellmanOp`,
   `IsBellmanSolution`.

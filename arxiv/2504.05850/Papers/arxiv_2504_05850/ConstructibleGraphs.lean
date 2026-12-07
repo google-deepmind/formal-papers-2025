@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oliver Schnetz, "Graphical functions with
-   spin", arXiv:2504.05850 (v1), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
+   spin", arXiv:2504.05850 (v2), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,7 +13,7 @@ public import Papers.arxiv_2504_05850.StringAndIntegrateZ
 /-!
 # Constructible Graphs with Spin and the Cat-Eye Reduction Sequence
 
-Formalizes Section 10 of `arXiv:2504.05850v1` (`gft2.tex:1574--1940`):
+Formalizes Section 10 of `arXiv:2504.05850v2` (`gft2.tex:1574--1940`):
 
 * **Graph isomorphism & logarithmic divergence** (`gft2.tex:1386--1387, 1908--1933`):
   - `SpinGraphIso`: isomorphism of spin Feynman graphs preserving all edge attributes AND spin
@@ -45,7 +45,7 @@ Formalizes Section 10 of `arXiv:2504.05850v1` (`gft2.tex:1574--1940`):
 
 ## Source correspondence
 
-Corresponds to `gft2.tex` (`arXiv:2504.05850v1`), Section 10
+Corresponds to `gft2.tex` (`arXiv:2504.05850v2`), Section 10
 (`\label{construct}`, `\label{fig:GFreduction}`, `\label{defconstructible}`, lines 1574--1940).
 -/
 

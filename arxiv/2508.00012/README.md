@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2508.00012`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Molla Basir Ahamed and Taimur Rahman, *"Bohr inequality and Bohr-Rogosinski inequality for $K$-Quasiconformal harmonic mappings"*, `arXiv:2508.00012` (submitted `2025-07-21`; compiled source `Aha-Rah-P3-21-07-2025.tex`, 1,006 lines, 0 figures).
 
 ## Formalization Notes
@@ -70,7 +72,7 @@ The notes below record statement discrepancies encountered while formalizing Mol
 - **Title**: *Bohr inequality and Bohr-Rogosinski inequality for $K$-Quasiconformal harmonic mappings*
 - **Author(s)**: Molla Basir Ahamed, Taimur Rahman
 - **Copyright**: Copyright © 2025 Molla Basir Ahamed, Taimur Rahman (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.00012 (`arXiv:2508.00012`); arXiv math.CV (2025)
+- **Source**: https://arxiv.org/abs/2508.00012 (`arXiv:2508.00012v1`); arXiv math.CV (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

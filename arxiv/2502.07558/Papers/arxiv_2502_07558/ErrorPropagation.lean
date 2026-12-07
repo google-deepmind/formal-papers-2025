@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Savostianov, Michael T. Schaub,
    Nicola Guglielmi, Francesco Tudisco, "Efficient Sparsification of Simplicial Complexes via
-   Local Densities of States", arXiv:2502.07558 (v1), https://arxiv.org/abs/2502.07558. Original
+   Local Densities of States", arXiv:2502.07558 (v2), https://arxiv.org/abs/2502.07558. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Probability.Independence.Integration
 /-!
 # KID Error Propagation, Repaired Theorem 4.5, and Simplicial Shadow Complexity
 
-Formalization of Section 4.4 (`ex_article.tex`, lines 515–576) of `arXiv:2502.07558v1`
+Formalization of Section 4.4 (`ex_article.tex`, lines 515–576) of `arXiv:2502.07558v2`
 (Savostianov, Schaub, Guglielmi, Tudisco, *Efficient Sparsification of Simplicial Complexes via
 Local Densities of States*) under standard Lean axioms: Rademacher Hutchinson variance & Eq.
 `(4.16)` (`expected_abs_sub_kidHistogramEst_le`, `expected_abs_sub_kidHistogramEst_monotone_le`,

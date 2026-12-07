@@ -15,23 +15,23 @@ public import Papers.arxiv_2502_00768.Antecedent
 /-!
 # Composite Passage Matrices, Integrality of $\mathcal{M}\mathcal{F}(K)$, and Minor Congruences
 
-Formalization of Section 4.1 (proof of Theorem 3.1(i): $\mathcal{M}\mathcal{F}(K) \subseteq
-1 + z \mathcal{O}_K⟦z⟧$) and Section 5.1 through Lemma 5.2 (`lemm_h_m` and `lemm_congruences`)
+Formalization of Section 5.2 (proof of Theorem 3.1(i): $\mathcal{M}\mathcal{F}(K) \subseteq
+1 + z \mathcal{O}_K⟦z⟧$) and Section 6.1 through Lemma 6.2
 of Daniel Vargas-Montoya, *On the Algebraic Independence of $E$- and $G$-Functions, I: A $p$-adic
 Criterion* (`arXiv:2502.00768v3`).
 
 ## Main declarations
 
 - `psModNormLe`, `invOneAddZ`, `exists_E0K_of_forall_coeff_sub_le_pow`: congruence & Cauchy helpers.
-- `compPassageE0K`, `iterFrobAntecedent_props` (**Corollary 1**, `prop_ant`): iterated antecedents.
-- `inOneAddZInt_of_memMF` (**Theorem 5(i)**): integrality $f \in 1 + z \mathcal{O}_K⟦z⟧$.
-- `levelGaugeE0K`, `exists_cartier_uniformPart_gauge` (**Lemma 3**, `lemm_h_m`): unit gauges.
-- `minorProdE0K`, `minorProdE0K_props` (**Lemma 4**, `lemm_congruences`): $2 \times 2$ minors.
+- `compPassageE0K`, `iterFrobAntecedent_props` (**Corollary 5.5**): iterated antecedents.
+- `inOneAddZInt_of_memMF` (**Theorem 3.1(i)**): integrality $f \in 1 + z \mathcal{O}_K⟦z⟧$.
+- `levelGaugeE0K`, `exists_cartier_uniformPart_gauge` (**Lemma 6.1**): unit gauges.
+- `minorProdE0K`, `minorProdE0K_props` (**Lemma 6.2**): $2 \times 2$ minors.
 
 ## Source correspondence
 
-`arXiv:2502.00768v3`, Section 5.1 (`prop_ant`), Section 5.2 (`inOneAddZInt_of_memMF`),
-and Section 6.1 (Lemmas 3–4).
+`arXiv:2502.00768v3`, Section 5.1 (Corollary 5.5), Section 5.2 (`inOneAddZInt_of_memMF`,
+Theorem 3.1(i)), and Section 6.1 (Lemmas 6.1–6.2).
 
 ## Formalization notes
 
@@ -743,7 +743,7 @@ theorem compPassageE0K_props (p : ℕ) [Fact p.Prime]
   rw [hsmul_exp, ← mul_assoc, ← map_mul, ← mul_pow,
     inv_mul_cancel₀ (pow_ne_zero m hpK_ne), one_pow, map_one, one_mul]
 
-/-- **Corollary 1** (`prop_ant`, `arXiv:2502.00768v3`, lines 994–1016):
+/-- **Corollary 5.5** (`arXiv:2502.00768v3`, lines 994–1016):
 for every $m \ge 1$ and every MOM tuple $a \in (E_{0, K})^n$ ($n > 0$) with
 $A = \mathrm{eulerCompanion}(a) \in \mathcal{M}_K$, the $m$-th iterated Frobenius antecedent
 $a_m = (\mathrm{frobAntecedentE0K}\, p)^{[m]}(a)$ and composite passage matrix
@@ -987,7 +987,7 @@ theorem memMK_eulerCompanion_of_strongFrobeniusIdPeriod (p : ℕ) [Fact p.Prime]
   rw [heval]
   exact matEvalZero_eulerCompanion_pow_eq_zero ha_mom
 
-/-- **Theorem 3.1(i)** (`theo_analytic_element`(i)): every formal power series
+/-- **Theorem 3.1(i)**: every formal power series
 $f \in \mathcal{M}\mathcal{F}(K)$ belongs to $1 + z \mathcal{O}_K⟦z⟧$. -/
 theorem inOneAddZInt_of_memMF (p : ℕ) [Fact p.Prime]
     (K : IntermediateField ℚ_[p] ℂ_[p]) [CompleteSpace K] {f : K⟦X⟧} (hf : MemMF p K f) :
@@ -997,7 +997,7 @@ theorem inOneAddZInt_of_memMF (p : ℕ) [Fact p.Prime]
     (memMK_eulerCompanion_of_strongFrobeniusIdPeriod p K hh ha_mom hstrong) hf0 hf_sol
 end CompositePassageAndIntegrality
 
-/-! ### 3. Lemma 5.1 (`lemm_h_m`) and Lemma 5.2 (`lemm_congruences`) -/
+/-! ### 3. Lemma 6.1 and Lemma 6.2 -/
 section LevelGaugesAndMinorCongruences
 private lemma norm_eulerCompanion_le_one_of_memMK_cg (p : ℕ) [Fact p.Prime]
     (K : IntermediateField ℚ_[p] ℂ_[p]) [CompleteSpace K] {n : ℕ} [NeZero n]
@@ -1088,7 +1088,7 @@ private lemma levelGaugeE0K_unpack (p : ℕ) [Fact p.Prime]
       (matCartier p (uniformPart X)).map (PowerSeries.expand p hp_ne) * (uniformPart X)⁻¹)
       hcomp_am))
 
-/-- Properties of `levelGaugeE0K p a m` for every $m \ge 0$ (covering **Lemma 5.1**, `lemm_h_m`,
+/-- Properties of `levelGaugeE0K p a m` for every $m \ge 0$ (covering **Lemma 6.1**
 for $m > 0$ and the base case $m = 0$). -/
 theorem levelGaugeE0K_props (p : ℕ) [Fact p.Prime]
     (K : IntermediateField ℚ_[p] ℂ_[p]) [CompleteSpace K] {n : ℕ} [NeZero n]
@@ -1174,7 +1174,7 @@ theorem levelGaugeE0K_props (p : ℕ) [Fact p.Prime]
     _ = Dpm * ((Dpminv * matCartier (p ^ m) Y * Dpm) * (Dpminv * M1⁻¹ * Dpm)) * Dpminv := by
           simp only [mul_assoc]
 
-/-- **Lemma 3** (`lemm_h_m`, `arXiv:2502.00768v3`, lines 1127–1143): existential formulation of
+/-- **Lemma 6.1** (`arXiv:2502.00768v3`, lines 1127–1133): existential formulation of
 `levelGaugeE0K_props` for integers $m > 0$. -/
 theorem exists_cartier_uniformPart_gauge (p : ℕ) [Fact p.Prime]
     (K : IntermediateField ℚ_[p] ℂ_[p]) [CompleteSpace K] {n : ℕ} [NeZero n]
@@ -1196,7 +1196,7 @@ theorem exists_cartier_uniformPart_gauge (p : ℕ) [Fact p.Prime]
           (powDiag (((p : K) ^ m)⁻¹) n).map PowerSeries.C :=
   ⟨levelGaugeE0K p a m, levelGaugeE0K_props p K ha_mom hA m⟩
 
-/-- Ordered product $\prod_{l=1}^{m-1} [H_l(z^{p^l}) D_p] \in M_n(E_{0, K})$ from Lemma 5.2. -/
+/-- Ordered product $\prod_{l=1}^{m-1} [H_l(z^{p^l}) D_p] \in M_n(E_{0, K})$ from Lemma 6.2. -/
 noncomputable def minorProdE0K (p : ℕ) [Fact p.Prime]
     {K : IntermediateField ℚ_[p] ℂ_[p]} [CompleteSpace K] {n : ℕ} [NeZero n]
     (a : Fin n → E0K p K) (m : ℕ) : Matrix (Fin n) (Fin n) (E0K p K) :=
@@ -1454,7 +1454,7 @@ private lemma minorProd_e0k_end_props (p : ℕ) [Fact p.Prime]
     ← map_mul, ← map_sub, hQ, map_mul, map_pow, map_natCast, PowerSeries.smul_eq_C_mul,
     map_pow, map_natCast]
 
-/-- **Lemma 4** (`lemm_congruences`, `arXiv:2502.00768v3`, lines 1145–1225): for every $m \ge 1$
+/-- **Lemma 6.2** (`arXiv:2502.00768v3`, lines 1145–1159): for every $m \ge 1$
 (and $m \ge 2$ in part (ii)), the product $S = \mathrm{minorProdE0K}(p, a, m) =
 \prod_{l=1}^{m-1}[H_l(z^{p^l}) D_p] \in M_n(E_{0, K})$ satisfies:
 (i) $\lVert S_{0, 0} \rVert = 1$, $S_{0, 0}(0) = 1$, $S_{0, 0}^{-1} \in E_{0, K}$, every entry

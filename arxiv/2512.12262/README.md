@@ -1,26 +1,28 @@
 # On a Roll Again: Analysis of a Dice Removal Game
 
-Lean 4 formalization of the paper *On a Roll Again: Analysis of a Dice Removal Game* (`arXiv:2512.12262v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the paper *On a Roll Again: Analysis of a Dice Removal Game* (`arXiv:2512.12262v3`).
 
 ## Formalization Notes
 
-# Statement Discrepancies and Formalization Notes (`arXiv:2512.12262v1`)
+# Statement Discrepancies and Formalization Notes (`arXiv:2512.12262v3`)
 
-This document records boundary and domain discrepancies identified while formalizing Camellini, Ghantous, Lanocita, Mangiapanello, Miller, Tresch, and Yildirim, *On a Roll Again: Analysis of a Dice Removal Game* (`arXiv:2512.12262v1`, `onARollAgain-LongVersion.tex`).
+This document records boundary and domain discrepancies identified while formalizing Camellini, Ghantous, Lanocita, Mangiapanello, Miller, Tresch, and Yildirim, *On a Roll Again: Analysis of a Dice Removal Game* (`arXiv:2512.12262v3`, `onARollAgain-LongVersion.tex`).
 
 ## Source & Attribution
 
 - **Title**: *On a Roll Again: Analysis of a Dice Removal Game*
 - **Author(s)**: Francesco Camellini, Wissam Ghantous, Andrea M. Lanocita, Layna E. Mangiapanello, Steven J. Miller, Garrett Tresch, Elif Z. Yildirim
 - **Copyright**: Copyright © 2026 Francesco Camellini, Wissam Ghantous, Andrea M. Lanocita, Layna E. Mangiapanello, Steven J. Miller, Garrett Tresch, Elif Z. Yildirim (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2512.12262 (`arXiv:2512.12262v1`); arXiv math.PR (2026)
+- **Source**: https://arxiv.org/abs/2512.12262 (`arXiv:2512.12262v3`); arXiv math.PR (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Formalization Notes
 
-- **Source file**: `onARollAgain-LongVersion.tex` (`arXiv:2512.12262v1`, compiled body lines 1–991 up to `\end{document}`).
+- **Source file**: `onARollAgain-LongVersion.tex` (`arXiv:2512.12262v3`, compiled body lines 1–991 up to `\end{document}`).
 - **Completeness**: All definitions, examples, lemmas, propositions, theorems, and analytical figure comparisons across Sections 1–5 and Appendices A–C are formalized. Discrepancies in the preprint are documented with compiling counterexamples and adjusted formulations in `## Formalization Notes`:
   1. In Proposition 3.1 (Equation (3.1)), the factored probability mass formula contains $1 / q^k - 1$ where $q = 1 - 1/s$, which divides by zero at the boundary case $s = n = 1$ (`prop_nonRecDistrib_boundary_s_eq_one`); we formalize both the exact factored formula for $1 < s$ (`measureReal_maxThrow_eq`) and the unfactored polynomial formula valid for all $s \ge n > 0$ (`measureReal_maxThrow_eq_unfactored`).
   2. In Appendix B, Lemma B.2 (Cauchy–Hadamard), uniform convergence of an entire real power series is stated globally on $\mathbb{R}$ rather than on compact intervals $[-R, R] \subset \mathbb{R}$; we prove that global uniform convergence on $\mathbb{R}$ holds only for polynomials (`eventually_eq_zero_of_tendstoUniformly_powerSeries`) and formalize the compact-interval uniform convergence (`tendstoUniformlyOn_powerSeries_Icc_of_root_tendsto_zero`) and global continuity (`continuous_tsum_powerSeries_of_root_tendsto_zero`) used in Theorems B.3 and B.4.

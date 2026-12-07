@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peng Chen, Deliang Wei, Jiale Yao, Fang Li,
    "Tensor Completion via Monotone Inclusion: Generalized Low-Rank Priors Meet Deep Denoisers",
-   arXiv:2510.12425 (v1), https://arxiv.org/abs/2510.12425v1. Original paper copyright (c) 2025
+   arXiv:2510.12425 (v2), https://arxiv.org/abs/2510.12425v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Mathlib.Data.EReal.Basic
 /-!
 # Tensor Spaces, Projections, Unfolding, and Mode Gradients
 
-Core tensor space carriers and linear operators for `arXiv:2510.12425v1`: order-$N$ ($N \ge 3$)
+Core tensor space carriers and linear operators for `arXiv:2510.12425v2`: order-$N$ ($N \ge 3$)
 real and complex Euclidean tensor spaces, face slices, face-wise matrix products, mode unfolding
 and folding, circular difference matrices, mode-wise discrete gradients, observation mask
 projections, and the data-consistency indicator function.
@@ -40,11 +40,11 @@ projections, and the data-consistency indicator function.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2510.12425v1`):
-* Section `\label{introduction}` (L88–94): `maskProj`, `maskProjCompl`.
-* Table `\label{table:notations}` (L138–210): `TensorSpace`, `ComplexTensorSpace`, `faceSlice`,
+Corresponds to `main.tex` (`arXiv:2510.12425v2`):
+* Section 1 (`main.tex` L88–94): `maskProj`, `maskProjCompl`.
+* Table 1 (`main.tex` L138–210): `TensorSpace`, `ComplexTensorSpace`, `faceSlice`,
   `facewiseProd`, `unfoldMode`, `foldMode`, `diffMatrix`, `modeGrad`.
-* Section `\label{sec:tc_mip}` (L314–321): `dataIndicator`.
+* Section 3 (`main.tex` L314–321): `dataIndicator`.
 
 ## Formalization Notes
 

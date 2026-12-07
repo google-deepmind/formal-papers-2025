@@ -1,20 +1,22 @@
 # Rolling Ball Optimizer: Learning by Ironing Out Loss Landscape Wrinkles
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, optimization dynamics, geometric smoothing
 ("ironing") theorems, strong-ironing conjecture predicate, and unreachability results of
-`arXiv:2505.19527v1`.
+`arXiv:2505.19527v3`.
 
 ## Formalization Notes
 
 The notes below record compiled mathematical discrepancies observed while formalizing
-`arXiv:2505.19527v1` (*Rolling Ball Optimizer: Learning by ironing out loss landscape wrinkles* by
+`arXiv:2505.19527v3` (*Rolling Ball Optimizer: Learning by ironing out loss landscape wrinkles* by
 Mohammed Djameleddine Belgoumri, Mohamed Reda Bouadjenek, Hakim Hacid, Imran Razzak, and Sunil
 Aryal), together with their compiling Lean 4 counterexamples and amended theorems under standard
 Lean axioms.
 
 ### 1. Proposition 2 (`prop:linear-ironing`) — Constant Offset Shift and Typographical Notes
 
-- **Compiled source location (`arXiv:2505.19527v1`)**: `analysis.tex`, lines 152–171
+- **Compiled source location (`arXiv:2505.19527v3`)**: `analysis.tex`, lines 152–171
   (`prop:linear-ironing`), and `proofs.tex`, lines 49–68 and 104–128.
 - **Statement in source**: For an affine function $f(\theta) = \langle a, \theta \rangle + b$ (with
   $a, b \in \mathbb{R}^d$ in the text), a bounded continuous function
@@ -57,7 +59,7 @@ Lean axioms.
 
 ### 2. Appendix Proof of Lemma 5 (`lemma:open-unreachables`) — Epigraph Restriction on Spheres
 
-- **Compiled source location (`arXiv:2505.19527v1`)**: `proofs.tex`, lines 219–220 (proof of
+- **Compiled source location (`arXiv:2505.19527v3`)**: `proofs.tex`, lines 219–220 (proof of
   Lemma 5 `lemma:open-unreachables` stated at `analysis.tex`, lines 245–250, and restated
   unlabelled as Lemma 6 at `proofs.tex`, lines 211–216, using Definition 1 at `analysis.tex`,
   lines 224–229).
@@ -84,7 +86,7 @@ Lean axioms.
 
 ### 3. Appendix Proof of Lemma 1 (`lemma:weak-ironing`) — Quantifier Order
 
-- **Compiled source location (`arXiv:2505.19527v1`)**: `proofs.tex` (proof of Lemma 1
+- **Compiled source location (`arXiv:2505.19527v3`)**: `proofs.tex` (proof of Lemma 1
   `lemma:weak-ironing`).
 - **Mathematical note**: The appendix proof fixes $\theta \in \mathbb{R}^d$ before choosing
   $\theta'$, and later introduces a compact set $K \subset \mathbb{R}^d$ using the same
@@ -99,14 +101,14 @@ Lean axioms.
 - **Title**: *Rolling Ball Optimizer: Learning by ironing out loss landscape wrinkles*
 - **Author(s)**: Mohammed Djameleddine Belgoumri, Mohamed Reda Bouadjenek, Hakim Hacid, Imran Razzak, Sunil Aryal
 - **Copyright**: Copyright © 2025 Mohammed Djameleddine Belgoumri, Mohamed Reda Bouadjenek, Hakim Hacid, Imran Razzak, Sunil Aryal (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.19527 (`arXiv:2505.19527v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2505.19527 (`arXiv:2505.19527v3`); arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Foundations
 
-- **Formalized version**: `arXiv:2505.19527v1` (latest version).
+- **Formalized version**: `arXiv:2505.19527v3` (latest version).
 - **Axioms**: Every theorem and lemma in `Papers/arxiv_2505_19527/` is proved under standard Lean
   axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems and zero
   conditional conjecture assumptions.
@@ -130,7 +132,7 @@ Lean axioms.
 All declarations reside in `namespace Papers.arxiv_2505_19527` and are re-exported by
 `Papers/arxiv_2505_19527.lean`.
 
-| Compiled Source (`arXiv:2505.19527v1`) | Lean Module | Key Declarations |
+| Compiled Source (`arXiv:2505.19527v3`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
 | Section 2 (`sec:rbo`) & Section 3.1 (`sub:notation`): Euclidean ambient space $\mathbb{R}^{d+1}$, graphs $\Gamma$, epigraphs $\mathrm{epi}(f)$, tubular neighborhoods $B(X, \rho)$, Hausdorff distance $d_H$ | `Papers/arxiv_2505_19527/Basic.lean` | `euclidProdEquiv`, `graphPt`, `paramProj`, `heightProj`, `graph`, `epigraph`, `graphHomeomorph`, `hausdorffDist_le_iff_subset_thickening`, `hausdorffEDist_graph_lt_top_iff` |
 | Section 2 (`eq:distance-invariant`, `eq:descent-step`, `eq:projection-step`, `algo:rolling-ball`, `eq:projection-loop`): RBO step, distance invariant, $\rho \to 0$ GD limit, inner projection GD loop | `Papers/arxiv_2505_19527/Algorithm.lean` | `HasDistanceInvariant`, `upwardUnitNormal`, `steepestAscentVec`, `rboProject`, `rboCandidate`, `rboStep`, `rboIterate`, `rboOutput`, `tendsto_rboCandidate_zero`, `dist_paramProj_rboStep_gd_le`, `halfDistSqToGraph`, `hasGradientAt_halfDistSqToGraph`, `projLoopStep`, `projLoopIterate`, `quadLoss_hasDistanceInvariant`, `quadLoss_witness_twoD` |

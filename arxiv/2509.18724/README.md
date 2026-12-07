@@ -1,5 +1,7 @@
 # Algebraic Zero-Sum Invariants of Commutative Semigroup Rings (`arXiv:2509.18724v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Guoqing Wang, *"Semigroup rings and algebraically independent sequences with respect to idempotents in commutative semigroups"* (`arXiv:2509.18724v1`, `arXiv:2509.18724v1`).
 
 All proved theorems, propositions, corollaries, lemmas, examples, and counterexamples are formalized strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). The two open conjectures proposed in the paper are defined as `Prop` predicates: `Papers.arxiv_2509_18724.ConjectureOne` (`FinitenessExamples.lean`) is assumed only as an explicit `(hConj : ConjectureOne.{u, v})` hypothesis on `enatAlgZeroSumConst_lt_top_iff_of_conjectureOne`, and `Papers.arxiv_2509_18724.ConjectureTwo` (`Concluding.lean`) is characterized unconditionally in $\mathbb{N}$ by `conjectureTwo_iff_algZeroSumConst` (`ConjectureTwo.{u, v} ↔ ...`), not assumed as a hypothesis on any theorem.

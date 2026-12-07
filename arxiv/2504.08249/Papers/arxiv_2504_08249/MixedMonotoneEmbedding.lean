@@ -41,12 +41,11 @@ Safe Controllers* (`arXiv:2504.08249v1`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2504.08249v1`), Section 3.1
-  (`\label{sec:reachability}`, lines 236–257):
-  - Repaired mixed-monotone embedding systems for Eq. (7) (`\label{eq:embeding}`):
+- `main.tex` (`arXiv:2504.08249v1`), Section 3.1 (lines 236–257):
+  - Repaired mixed-monotone embedding systems for Eq. (7):
     `intervalMatVecLo`, `intervalMatVecHi`, `repairedEmbeddingLo`, `repairedEmbeddingHi`,
     `constMatrixEmbeddingLo`, `constMatrixEmbeddingHi`.
-  - Hyper-rectangular reachable-set enclosure Eq. (8) (`\label{eq:interval-over}`):
+  - Hyper-rectangular reachable-set enclosure Eq. (8):
     `mixedMonotone_order_preserving`, `mixedMonotone_trajectory_enclosure`,
     `nnReachSet_subset_repairedEmbedding`, `nnReachSet_subset_constMatrixEmbedding`.
 -/
@@ -76,7 +75,7 @@ theorem isMixedMonotoneEmbeddingOn_def {n : ℕ} (F : (Fin n → ℝ) → (Fin n
       ∀ x ∈ Set.Icc u v, ∀ i : Fin n,
         (x i = u i → E_lo u v i ≤ F x i) ∧ (x i = v i → F x i ≤ E_hi u v i)) := by rfl
 
-@[simp, grind =] theorem isMixedMonotoneEmbeddingOn_iff {n : ℕ}
+@[grind =] theorem isMixedMonotoneEmbeddingOn_iff {n : ℕ}
     {F : (Fin n → ℝ) → (Fin n → ℝ)} {E_lo E_hi : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ)}
     {D : Set (Fin n → ℝ)} :
     IsMixedMonotoneEmbeddingOn F E_lo E_hi D ↔ ∀ u v, u ∈ D → v ∈ D → u ≤ v →
@@ -92,7 +91,7 @@ theorem isCoordLatticeClosed_def {n : ℕ} (D : Set (Fin n → ℝ)) : IsCoordLa
     ((∀ u ∈ D, ∀ v ∈ D, (fun i ↦ min (u i) (v i)) ∈ D) ∧
       (∀ u ∈ D, ∀ v ∈ D, (fun i ↦ max (u i) (v i)) ∈ D)) := by rfl
 
-@[simp, grind =] theorem isCoordLatticeClosed_iff {n : ℕ} {D : Set (Fin n → ℝ)} :
+@[grind =] theorem isCoordLatticeClosed_iff {n : ℕ} {D : Set (Fin n → ℝ)} :
     IsCoordLatticeClosed D ↔
       (∀ u ∈ D, ∀ v ∈ D, (fun i ↦ min (u i) (v i)) ∈ D) ∧
         (∀ u ∈ D, ∀ v ∈ D, (fun i ↦ max (u i) (v i)) ∈ D) := Iff.rfl

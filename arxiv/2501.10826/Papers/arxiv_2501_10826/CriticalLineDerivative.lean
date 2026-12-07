@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giovanni Lodone, "Phase variation and
-   angular momentum of the Riemann, and, Dirichlet Xi functions", arXiv:2501.10826 (v1),
+   angular momentum of the Riemann, and, Dirichlet Xi functions", arXiv:2501.10826 (v2),
    https://arxiv.org/abs/2501.10826. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,14 +20,14 @@ import TauCeti.Analysis.Calculus.DerivativeTest
 /-!
 # Critical-Line Rotation and Angular Momentum Derivative
 
-Formalizes Section 3.4 (`\label{DerAngMom}`, Eqs. `(3.9)–(3.11)`) of Giovanni Lodone, *"Phase
-variation and angular momentum of the Riemann, and, Dirichlet Xi functions"* (`arXiv:2501.10826v1`).
+Formalizes Section 3.4 (Eqs. `(3.12)–(3.14)`) of Giovanni Lodone, *"Phase
+variation and angular momentum of the Riemann, and, Dirichlet Xi functions"* (`arXiv:2501.10826v2`).
 
 ## Main declarations
 
 - `Papers.arxiv_2501_10826.criticalLineEta`, `Papers.arxiv_2501_10826.criticalLineEtaReal`:
   critical-line real rotation $\eta(s, \chi) = \varepsilon(\chi)^{-1/2}\,\xi(s, \chi)$
-  (Eq. `(3.9)`).
+  (Eq. `(3.12)`).
 - `Papers.arxiv_2501_10826.im_criticalLineEta_stripPoint_zero`,
   `Papers.arxiv_2501_10826.criticalLineEta_stripPoint_zero_eq`,
   `Papers.arxiv_2501_10826.angularMomentum_criticalLineEta`,
@@ -40,10 +40,10 @@ variation and angular momentum of the Riemann, and, Dirichlet Xi functions"* (`a
   `Papers.arxiv_2501_10826.hasDerivAt_angularMomentum_criticalLineEta_zero_eq_det`:
   the $2 \times 2$ determinant identity for
   $\left.\partial_\varepsilon \mathcal{L}[g](t, \varepsilon)\right|_{\varepsilon = 0}$
-  (Eq. `(3.10)`).
+  (Eq. `(3.13)`).
 - `Papers.arxiv_2501_10826.critical_point_sign_of_deriv_angularMomentum_zero_pos`,
   `Papers.arxiv_2501_10826.localMax_pos_and_localMin_neg_of_critical_point_sign`:
-  critical-point sign criterion $u(t)(-u''(t)) > 0$ (Eq. `(3.11)`) and strict positivity at
+  critical-point sign criterion $u(t)(-u''(t)) > 0$ (Eq. `(3.14)`) and strict positivity at
   local maxima / strict negativity at local minima.
 - `Papers.arxiv_2501_10826.deriv_angularMomentum_zero_nonneg_of_pos`: forward implication
   $\mathcal{L}[g](t, \varepsilon) > 0$ ($\varepsilon > 0$) $\implies$
@@ -52,15 +52,15 @@ variation and angular momentum of the Riemann, and, Dirichlet Xi functions"* (`a
 ## Source correspondence
 
 - `AngMomPaper18Gen25-v1.tex`:
-  - Subsection `\label{DerAngMom}`, Eq. `(3.9)` (`\label{EpsZero}`): `criticalLineEta`,
+  - Section 3.4, Eq. `(3.12)`: `criticalLineEta`,
     `criticalLineEtaReal`, `im_criticalLineEta_stripPoint_zero`,
     `criticalLineEta_stripPoint_zero_eq`, `angularMomentum_criticalLineEta`,
     `differentiable_criticalLineEta`.
-  - Eq. `(3.10)` (`\label{AngMomDerivSuEps}`): `criticalLineDerivativeMatrix`,
+  - Section 3.4, Eq. `(3.13)`: `criticalLineDerivativeMatrix`,
     `hasDerivAt_angularMomentum_zero_eq_det`, `hasDerivAt_angularMomentum_zero`,
     `hasDerivAt_angularMomentum_riemannXi_zero_eq_det`,
     `hasDerivAt_angularMomentum_criticalLineEta_zero_eq_det`.
-  - Eq. `(3.11)` (`\label{maxminrel}`) and surrounding text:
+  - Section 3.4, Eq. `(3.14)` and surrounding text:
     `critical_point_sign_of_deriv_angularMomentum_zero_pos`,
     `localMax_pos_and_localMin_neg_of_critical_point_sign`,
     `localMax_pos_and_localMin_neg_riemannXi_of_deriv_angularMomentum_zero_pos`,
@@ -77,9 +77,9 @@ open scoped ComplexConjugate
 
 namespace Papers.arxiv_2501_10826
 
-/-! ### Critical-line real rotation $\eta(s, \chi)$ (Eq. `(3.9)`) -/
+/-! ### Critical-line real rotation $\eta(s, \chi)$ (Eq. `(3.12)`) -/
 
-/-- Critical-line real rotation of the completed Dirichlet $L$-function (Eq. `(3.9)`):
+/-- Critical-line real rotation of the completed Dirichlet $L$-function (Eq. `(3.12)`):
 $$\eta(s, \chi) = \varepsilon(\chi)^{-1/2}\,\xi(s, \chi),$$
 chosen so that $\eta(\tfrac{1}{2} + i t, \chi) \in \mathbb{R}$ for every primitive character
 $\chi$. -/
@@ -99,7 +99,7 @@ theorem criticalLineEtaReal_def {q : ℕ} [NeZero q] (χ : DirichletCharacter �
     criticalLineEtaReal χ t = (criticalLineEta χ (stripPoint t 0)).re := rfl
 
 /-- For every primitive Dirichlet character $\chi$, $\eta(\tfrac{1}{2} + i t, \chi)$ has
-vanishing imaginary part on the critical line $\varepsilon = 0$ (Eq. `(3.9)`). -/
+vanishing imaginary part on the critical line $\varepsilon = 0$ (Eq. `(3.12)`). -/
 theorem im_criticalLineEta_stripPoint_zero {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
     (hχ : χ.IsPrimitive) (t : ℝ) :
     (criticalLineEta χ (stripPoint t 0)).im = 0 := by
@@ -193,7 +193,7 @@ theorem differentiable_criticalLineEta {q : ℕ} [NeZero q] {χ : DirichletChara
     Differentiable ℂ (criticalLineEta χ) :=
   (DirichletCharacter.differentiable_completedXi hne).const_mul _
 
-/-! ### Derivative of angular momentum at $\varepsilon = 0$ (Eq. `(3.10)`) -/
+/-! ### Derivative of angular momentum at $\varepsilon = 0$ (Eq. `(3.13)`) -/
 
 private lemma hasDerivAt_comp_stripPoint_fst' {g : ℂ → ℂ} {t ε : ℝ}
     (hg : DifferentiableAt ℂ g (stripPoint t ε)) :
@@ -288,7 +288,7 @@ theorem deriv_deriv_stripPoint_zero_eq_neg {g : ℂ → ℂ} (hg : Differentiabl
     _ = ((deriv (deriv u) t : ℝ) : ℂ) * (Complex.I * Complex.I) := by ring
     _ = -((deriv (deriv u) t : ℝ) : ℂ) := by rw [Complex.I_mul_I]; ring
 
-/-- The $2 \times 2$ derivative matrix appearing in Eq. `(3.10)`:
+/-- The $2 \times 2$ derivative matrix appearing in Eq. `(3.13)`:
 $$\begin{pmatrix} u(t) & -u'(t) \\ u'(t) & -u''(t) \end{pmatrix}.$$ -/
 @[expose] noncomputable def criticalLineDerivativeMatrix (u : ℝ → ℝ) (t : ℝ) :
     Matrix (Fin 2) (Fin 2) ℝ :=
@@ -313,7 +313,7 @@ theorem det_criticalLineDerivativeMatrix_eq_iteratedDeriv (u : ℝ → ℝ) (t :
       (deriv u t) ^ 2 - u t * iteratedDeriv 2 u t := by
   rw [det_criticalLineDerivativeMatrix, iteratedDeriv_succ, iteratedDeriv_one]
 
-/-- **Derivative of angular momentum at $\varepsilon = 0$** (Eq. `(3.10)`): for any entire
+/-- **Derivative of angular momentum at $\varepsilon = 0$** (Eq. `(3.13)`): for any entire
 function $g$ that is real-valued on the critical line with $u(t) = \mathrm{Re}\,g(\tfrac{1}{2} +
 i t)$,
 $$\left.\frac{\partial \mathcal{L}[g](t, \varepsilon)}{\partial \varepsilon}
@@ -373,7 +373,7 @@ theorem hasDerivAt_angularMomentum_zero {g : ℂ → ℂ} (hg : Differentiable �
   rw [halg]
   simp [sq]
 
-/-- **Determinant form of Eq. `(3.10)`**:
+/-- **Determinant form of Eq. `(3.13)`**:
 $$\left.\frac{\partial \mathcal{L}[g](t, \varepsilon)}{\partial \varepsilon}
 \right|_{\varepsilon = 0}
 = \det\begin{pmatrix} u(t) & -u'(t) \\ u'(t) & -u''(t) \end{pmatrix}.$$ -/
@@ -408,7 +408,7 @@ theorem deriv_angularMomentum_zero_eq_det {g : ℂ → ℂ} (hg : Differentiable
             -deriv (deriv (fun τ : ℝ ↦ (g (stripPoint τ 0)).re)) t]] :=
   (hasDerivAt_angularMomentum_zero_eq_det hg hreal t).deriv
 
-/-- Eq. `(3.10)` specialized to the Riemann $\xi$ function (Section 3.4, final sentence). -/
+/-- Eq. `(3.13)` specialized to the Riemann $\xi$ function (Section 3.4, final sentence). -/
 theorem hasDerivAt_angularMomentum_riemannXi_zero_eq_det (t : ℝ) :
     HasDerivAt (fun ε : ℝ ↦ angularMomentum riemannXi t ε)
       (Matrix.det
@@ -420,7 +420,7 @@ theorem hasDerivAt_angularMomentum_riemannXi_zero_eq_det (t : ℝ) :
     (fun τ ↦ by simpa [stripPoint_zero, riemannBigXi_def] using riemannBigXi_ofReal_im_eq_zero τ)
     t
 
-/-- Expanded Eq. `(3.10)` specialized to `riemannXi`. -/
+/-- Expanded Eq. `(3.13)` specialized to `riemannXi`. -/
 theorem hasDerivAt_angularMomentum_riemannXi_zero (t : ℝ) :
     HasDerivAt (fun ε : ℝ ↦ angularMomentum riemannXi t ε)
       ((deriv (fun τ : ℝ ↦ (riemannXi (stripPoint τ 0)).re) t) ^ 2 -
@@ -430,7 +430,7 @@ theorem hasDerivAt_angularMomentum_riemannXi_zero (t : ℝ) :
     (fun τ ↦ by simpa [stripPoint_zero, riemannBigXi_def] using riemannBigXi_ofReal_im_eq_zero τ)
     t
 
-/-- Eq. `(3.10)` specialized to the critical-line rotation $\eta(s, \chi)$ of a primitive
+/-- Eq. `(3.13)` specialized to the critical-line rotation $\eta(s, \chi)$ of a primitive
 nonprincipal Dirichlet character $\chi \ne 1$. -/
 theorem hasDerivAt_angularMomentum_criticalLineEta_zero_eq_det {q : ℕ} [NeZero q]
     {χ : DirichletCharacter ℂ q} (hχ : χ.IsPrimitive) (hne : χ ≠ 1) (t : ℝ) :
@@ -441,7 +441,7 @@ theorem hasDerivAt_angularMomentum_criticalLineEta_zero_eq_det {q : ℕ} [NeZero
   hasDerivAt_angularMomentum_zero_eq_det (differentiable_criticalLineEta hne)
     (im_criticalLineEta_stripPoint_zero hχ) t
 
-/-- Expanded Eq. `(3.10)` specialized to `criticalLineEta χ`. -/
+/-- Expanded Eq. `(3.13)` specialized to `criticalLineEta χ`. -/
 theorem hasDerivAt_angularMomentum_criticalLineEta_zero {q : ℕ} [NeZero q]
     {χ : DirichletCharacter ℂ q} (hχ : χ.IsPrimitive) (hne : χ ≠ 1) (t : ℝ) :
     HasDerivAt (fun ε : ℝ ↦ angularMomentum (criticalLineEta χ) t ε)
@@ -450,9 +450,9 @@ theorem hasDerivAt_angularMomentum_criticalLineEta_zero {q : ℕ} [NeZero q]
   hasDerivAt_angularMomentum_zero (differentiable_criticalLineEta hne)
     (im_criticalLineEta_stripPoint_zero hχ) t
 
-/-! ### Critical-point sign criterion (Eq. `(3.11)`) and local-extrema characterization -/
+/-! ### Critical-point sign criterion (Eq. `(3.14)`) and local-extrema characterization -/
 
-/-- **Critical-point sign criterion** (Eq. `(3.11)`): at any critical point $u'(t) = 0$,
+/-- **Critical-point sign criterion** (Eq. `(3.14)`): at any critical point $u'(t) = 0$,
 positivity of $(u'(t))^2 - u(t)\,u''(t)$ reduces to
 $$u(t)\,(-u''(t)) > 0.$$ -/
 theorem critical_point_sign_of_deriv_angularMomentum_zero_pos {u : ℝ → ℝ} {t : ℝ}
@@ -518,7 +518,7 @@ theorem neg_and_deriv_deriv_pos_of_isLocalMin_of_critical_point_sign {u : ℝ �
   have hprod' : 0 < (-u t₀) * deriv (deriv u) t₀ := by linarith
   exact ⟨neg_pos.mp (pos_of_mul_pos_left hprod' hpos.le), hpos⟩
 
-/-- **Local-extrema sign characterization from Eq. `(3.11)`**: if a continuous function
+/-- **Local-extrema sign characterization from Eq. `(3.14)`**: if a continuous function
 $u : \mathbb{R} \to \mathbb{R}$ satisfies $u'(t) = 0 \implies u(t)\,(-u''(t)) > 0$, then:
 (a) every critical point is non-degenerate ($u(t) \ne 0$ and $u''(t) \ne 0$),
 (b) every local maximum $t_0$ has $u(t_0) > 0$ and $u''(t_0) < 0$, and

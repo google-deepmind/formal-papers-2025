@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Mirko Stappert, Bernhard Lutz, Janis Brammer, and Dirk Neumann, "Solving the Paint Shop Problem
 with Flexible Management of Multi-Lane Buffers Using Reinforcement Learning and Action Masking",
-arXiv:2504.02644 (v1), https://arxiv.org/abs/2504.02644v1 (DOI: 10.1016/j.ejor.2025.12.017).
+arXiv:2504.02644 (v2), https://arxiv.org/abs/2504.02644v2 (DOI: 10.1016/j.ejor.2025.12.017).
 Original paper copyright (c) 2026 Mirko Stappert, Bernhard Lutz, Janis Brammer, and Dirk Neumann,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ Formalization of the Plastria normal-form linearization of logical implication c
 (Section 3.1, Equations (21)--(24)) and non-degenerate multi-lane counterexamples documenting
 literal discrepancies in the printed ILP constraints (Equations (13), (14), (18)--(20)) and
 upstream storage pseudocode (Algorithm 1) of Stappert, Lutz, Brammer, and Neumann
-(`arXiv:2504.02644v1`).
+(`arXiv:2504.02644v2`).
 
 ## Main declarations
 
@@ -35,7 +35,7 @@ upstream storage pseudocode (Algorithm 1) of Stappert, Lutz, Brammer, and Neuman
 
 ## Source correspondence
 
-Corresponds to `ps_ejor_arxiv_2.tex` (`arXiv:2504.02644v1`):
+Corresponds to `ps_ejor_arxiv_2.tex` (`arXiv:2504.02644v2`):
 - Section 3.1 (Equations (21)--(24) Plastria normal-form linearization, and literal Equations
   (1)--(20));
 - Section 4.3 (Algorithm 1 `alg:transition_storage`, lines 573--576).

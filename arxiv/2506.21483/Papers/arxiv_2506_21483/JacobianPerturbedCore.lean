@@ -196,7 +196,7 @@ lemma pertAlgMap_def {S C : ℕ} (laws : ColumnLaws C) (eps P : ℝ)
         H j - n j * laws.fhl (η (.temp j)) (assembledX xHat (fun m ↦ η (.xLast m)) j)
       | .xLast j => (∑ i : Fin (C - 1), xHat j i) + η (.xLast j) - 1
       | .liquid j => n ⟨j.val + 1, by omega⟩ - laws.fhold (η (.liquid j)) := by
-  ext r; cases r <;> rfl
+  funext r; exact pertAlgMap.eq_def laws eps P δ n xHat H η r
 
 @[simp, grind =] lemma pertAlgMap_vaporRev {S C : ℕ} (laws : ColumnLaws C) (eps P : ℝ)
     (δ : Fin S → Fin C → ℝ) (n : Fin S → ℝ) (xHat : Fin S → Fin (C - 1) → ℝ)

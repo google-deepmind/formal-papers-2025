@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Disha Shetty, Supriyo Dutta, Palak Chawla,
    Akshaya Jayashankar, Jordi Riu, Jan Nogué, K. Sugisaki, V. S. Prasannaa, "Do quantum linear
    solvers offer advantage for networks-based system of linear equations?", arXiv:2509.00913
-   (v1), https://arxiv.org/abs/2509.00913. Original paper copyright (c) 2026 the author(s),
+   (v4), https://arxiv.org/abs/2509.00913. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ public import Papers.arxiv_2509_00913.SurveyAdvantage
 This module formalizes the exact 4-coordinate commuting projector decomposition of the Sudoku
 graph Laplacian `sudokuGraph n` from Supplemental Material Section S.5.A.1 (3) and Table II of
 Shetty et al., *"Do quantum linear solvers offer advantage for networks-based system of linear
-equations?"* (`arXiv:2509.00913v1`), under standard Lean axioms.
+equations?"* (`arXiv:2509.00913v4`), under standard Lean axioms.
 
 ## Main declarations
 

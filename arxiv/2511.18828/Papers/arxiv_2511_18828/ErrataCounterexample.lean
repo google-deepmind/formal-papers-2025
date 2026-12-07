@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Edgar Dobriban, "Solving a Research Problem
-   in Mathematical Statistics with AI Assistance", arXiv:2511.18828v1,
-   https://arxiv.org/abs/2511.18828v1. Original paper copyright (c) 2025 the author(s), licensed
+   in Mathematical Statistics with AI Assistance", arXiv:2511.18828v3,
+   https://arxiv.org/abs/2511.18828v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,14 +29,14 @@ Provides compiling Lean disproofs under standard Lean axioms for:
 1. The printed prefactor `2 c_I` in the boxed one-dimensional transcript extract
    (`GPT.tex:472, 474, 493`), together with a direct verification that the same counterexample
    densities satisfy the sharp repaired prefactor `2 / c_I`
-   (`Papers.«arxiv-2511.18828».local_wassersteinTwo_sq_le_oneDim`, matching Lemma 2
-   (`\label{lem:local-Wr-d2}`) at `GPT.tex:519`).
+   (`Papers.arxiv_2511_18828.local_wassersteinTwo_sq_le_oneDim`, matching Lemma 3.2
+   at `GPT.tex:519`).
 2. The unrestricted `s' > s` minimax rate lower bound for `holderMinimaxRisk` (`GPT.tex:211`,
-   Footnote 2, and `GPT.tex:234-247`), proving that omitting `hs' : s' ≤ s` from
+   Footnote 4, and `GPT.tex:234-247`), proving that omitting `hs' : s' ≤ s` from
    `holderMinimaxRisk_lower_bound` yields a strictly faster `O(n ^ (-4 / 5))` minimax risk for
    `(p, s, s', q, r) = (1, 1, 2, 2, 2)` when `0 ≤ ε ≤ n⁻¹ ^ 3`.
 
-See `Papers/arxiv-2511.18828/README.md` (`## Formalization Notes`).
+See `README.md` (`## Formalization Notes`).
 -/
 
 public section
@@ -956,7 +956,7 @@ theorem not_forall_oneDim_two_mul_cI_bound_smooth :
     not_oneDim_two_mul_cI_bound_smooth
   exact hlt.not_ge (h a b c_I q g hab hc hqs hgs_cd hgs hqn hqi hqo hqI hgi hgs0 hgz hgb)
 
-/-! ### Counterexample to Unrestricted `s' > s` Lower Bound (`GPT.tex:211`, fn. 2) -/
+/-! ### Counterexample to Unrestricted `s' > s` Lower Bound (`GPT.tex:211`, fn. 4) -/
 
 private lemma holderOrder_one_eq : holderOrder 1 = 0 := by
   rw [holderOrder_def, show (1 : ℝ) = ((1 : ℕ) : ℝ) by norm_num, Nat.ceil_natCast]
@@ -1135,7 +1135,7 @@ private lemma sq_density_sub_one_two_le {n : ℕ} (hn : 1 ≤ n) {ε : ℝ}
         mul_le_mul_of_nonneg_left hδ_sq (sq_nonneg _)
 
 /-- **Upper bound `O(n ^ (-4 / 5))` on `holderMinimaxRisk` when `s' = 2 > 1 = s` and
-`0 ≤ ε ≤ n⁻¹ ^ 3` (`GPT.tex:211`, fn. 2).** Proved strictly under standard Lean axioms. -/
+`0 ≤ ε ≤ n⁻¹ ^ 3` (`GPT.tex:211`, fn. 4).** Proved strictly under standard Lean axioms. -/
 theorem holderMinimaxRisk_one_two_le (x₀ : EuclideanSpace ℝ (Fin 1)) :
     ∃ C > 0, ∀ (n : ℕ), 1 ≤ n → ∀ (ε : ℝ), 0 ≤ ε → ε ≤ (n : ℝ)⁻¹ ^ 3 →
       holderMinimaxRisk 1 n 1 1 2 1 2 2 ε x₀ ≤ C * (n : ℝ) ^ (-(4 / 5 : ℝ)) := by
@@ -1233,7 +1233,7 @@ private lemma not_rate_two_thirds_le_four_fifths {c C : ℝ} (hc : 0 < c) (hC : 
       _ = c * (n : ℝ) ^ (-(2 / 3 : ℝ)) := mul_comm _ _
   linarith
 
-/-- **Disproof of the `s = 1` classical lower bound when `s' = 2 > s` (`GPT.tex:211`, fn. 2).**
+/-- **Disproof of the `s = 1` classical lower bound when `s' = 2 > s` (`GPT.tex:211`, fn. 4).**
 In the uncontaminated (`ε = 0`) case with `s' = 2 > 1 = s`, `holderMinimaxRisk` is `O(n ^ (-4 / 5))`
 and cannot satisfy a `c * n ^ (-2 / 3)` lower bound for any `c > 0`. -/
 theorem not_holderMinimaxRisk_lower_bound_of_lt_zero (x₀ : EuclideanSpace ℝ (Fin 1)) :
@@ -1245,7 +1245,7 @@ theorem not_holderMinimaxRisk_lower_bound_of_lt_zero (x₀ : EuclideanSpace ℝ 
     (hlow n hn).trans (hup n hn 0 le_rfl (by positivity))
 
 /-- **Disproof of the unrestricted `s' > s` lower bound for `holderMinimaxRisk` (`GPT.tex:211`,
-fn. 2, and `GPT.tex:234-247`).** Omitting `hs' : s' ≤ s` from `holderMinimaxRisk_lower_bound` is
+fn. 4, and `GPT.tex:234-247`).** Omitting `hs' : s' ≤ s` from `holderMinimaxRisk_lower_bound` is
 false: for `(p, s, L, s', L', q, r) = (1, 1, 1, 2, 1, 2, 2)` and `ε = n⁻¹ ^ 3 ∈ (0, 1]`,
 `minimaxRate 1 n 1 2 ε ≥ n ^ (-2 / 3)` while `holderMinimaxRisk ≤ C * n ^ (-4 / 5)`. -/
 theorem not_holderMinimaxRisk_lower_bound_of_lt (x₀ : EuclideanSpace ℝ (Fin 1)) :

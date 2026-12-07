@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Harshwardhan Praveen, Jacob Brown,
    Christopher Earls, "chebgreen: Learning and Interpolating Continuous Empirical Green's
-   Functions from Data", arXiv:2501.18715 (v1), https://arxiv.org/abs/2501.18715v1. Original paper
+   Functions from Data", arXiv:2501.18715 (v5), https://arxiv.org/abs/2501.18715v5. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Function.LpSpace.Indicator
 /-!
 # Theoretical Error Analysis for Stiefel Tangent-Space Interpolation
 
-This module formalizes Section 3 and Appendix B of `arXiv:2501.18715v1` on the Hilbert–Stiefel
+This module formalizes Section 3 and Appendix B of `arXiv:2501.18715v5` on the Hilbert–Stiefel
 manifold $S_K(L^2(\Omega))$ for $H = (L^2(\Omega))^K$, under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`). For general frame rank $K \ge 1$, Lemma 1 and Proposition 1
 explicitly take `HilbertStiefel.FiniteDimStiefelInjectivityRadiusHypothesis K` as a hypothesis;

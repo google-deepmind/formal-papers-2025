@@ -1,5 +1,7 @@
 # Aging-Aware Battery Control via Convex Optimization (`arXiv:2505.09030`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical statement discrepancies observed in the compiled TeX source `manuscript.tex` of Obidike Nnorom Jr., Giray Ogut, Stephen Boyd, and Philip Levis, *"Aging-Aware Battery Control via Convex Optimization"* (`arXiv:2505.09030`, submitted `2025-05-13`). Each entry cites the exact compiled source location, describes the discrepancy and its correction, and links the formal Lean counterexample and amended theorem(s).
@@ -41,7 +43,7 @@ The notes below record mathematical statement discrepancies observed in the comp
 - **Title**: *Aging-Aware Battery Control via Convex Optimization*
 - **Author(s)**: Obidike Nnorom Jr., Giray Ogut, Stephen Boyd, Philip Levis
 - **Copyright**: Copyright © 2025 Obidike Nnorom Jr., Giray Ogut, Stephen Boyd, Philip Levis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.09030 (`arXiv:2505.09030`, submitted `2025-05-13`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2505.09030 (`arXiv:2505.09030v1`, submitted `2025-05-13`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

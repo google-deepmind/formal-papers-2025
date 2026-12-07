@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alessandro Guazzini, Enrico Caricchio, "A
    Note on the Solution of Circulant Real Linear Systems and its Sensitivity Analysis",
-   arXiv:2508.00863 (v1), https://arxiv.org/abs/2508.00863v1. Original paper copyright (c) 2025
+   arXiv:2508.00863 (v4), https://arxiv.org/abs/2508.00863v4. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 This module formalizes Section 2 of Alessandro Guazzini and Enrico Caricchio,
 *A Note on the Solution of Circulant Real Linear Systems and its Sensitivity Analysis*
-(`arXiv:2508.00863v1`), using the canonical row-circulant and unitary DFT operators
+(`arXiv:2508.00863v4`), using the canonical row-circulant and unitary DFT operators
 `Matrix.rowCirculant`, `Matrix.dftMatrix`, and `Matrix.dftCirculantEigenvalue`.
 
 ## Main declarations
@@ -47,7 +47,7 @@ This module formalizes Section 2 of Alessandro Guazzini and Enrico Caricchio,
 
 ## Source correspondence
 
-- Compiled TeX source (`arXiv:2508.00863v1`, Section 2):
+- Compiled TeX source (`arXiv:2508.00863v4`, Section 2):
   - `\label{def.mat}`: `circulantRealMatrix`, `IsCirculantLinearSystem`, `circulantSol`.
   - `\label{prop.gray}`: `fftMatrix`, `circulantEigenvalue`,
     `circulantRealMatrix_map_ofReal_eq_fft_mul_diagonal`,

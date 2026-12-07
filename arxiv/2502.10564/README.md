@@ -1,5 +1,7 @@
 # Efficient Stabilization of Hybrid Coulomb Spacecraft Formations using Control Lyapunov Functions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Adam M. Tahir, *Efficient Stabilization of Hybrid Coulomb Spacecraft Formations using Control Lyapunov Functions* (`arXiv:2502.10564v1`, `math.OC`, 2025-02-14).
 
 ## Scope

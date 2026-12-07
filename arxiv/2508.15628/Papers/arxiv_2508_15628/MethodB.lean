@@ -48,16 +48,18 @@ algebra: a survey* (`arXiv:2508.15628`), all proved under standard Lean axioms:
   `Papers.arxiv_2508_15628.orderedGenProd_mul_grassmannGen_eq_basis`: algebraic identities for
   initial ordered generator products $e_1 \cdots e_m$.
 - `Papers.arxiv_2508_15628.methodBPrefix`, `Papers.arxiv_2508_15628.methodBGenMap`,
-  `Papers.arxiv_2508_15628.methodB_antiComm`, `Papers.arxiv_2508_15628.methodB_involutive`,
+  `Papers.arxiv_2508_15628.methodB_antiComm`, `Papers.arxiv_2508_15628.methodB_antiComm_iff`,
+  `Papers.arxiv_2508_15628.methodB_involutive`,
   `Papers.arxiv_2508_15628.methodBAut`, `Papers.arxiv_2508_15628.methodBAut_involutive`,
   `Papers.arxiv_2508_15628.methodBAut_isType3`,
   `Papers.arxiv_2508_15628.methodBAut_components`,
   `Papers.arxiv_2508_15628.methodBAut_components_two`,
+  `Papers.arxiv_2508_15628.erratum_methodB_odd_span_generator`,
   `Papers.arxiv_2508_15628.not_isCanonicalType_methodBAut_of_even`,
   `Papers.arxiv_2508_15628.isCanonicalType_methodBAut_of_odd`,
   `Papers.arxiv_2508_15628.erratum_methodB_even_k_nonconstant_lam`: Method B type-3
   automorphisms, homogeneous subspaces, canonical-type parity criterion, and source discrepancy
-  witness.
+  witnesses.
 
 ## Source correspondence
 
@@ -66,9 +68,10 @@ Cites `Automorphism_and_gradings_-_a_survey.tex`
 
 - Section 3.3 (lines 571–620): Method B construction of type-3 automorphisms, involutivity,
   homogeneous components, and non-canonical type when $k$ is even — `methodBPrefix`,
-  `methodBGenMap`, `methodB_antiComm`, `methodB_involutive`, `methodBAut`, `methodBAut_isType3`,
-  `methodBAut_components`, `methodBAut_components_two`,
-  `not_isCanonicalType_methodBAut_of_even`, `isCanonicalType_methodBAut_of_odd`.
+  `methodBGenMap`, `methodB_antiComm`, `methodB_antiComm_iff`, `methodB_involutive`,
+  `methodBAut`, `methodBAut_isType3`, `methodBAut_components`, `methodBAut_components_two`,
+  `erratum_methodB_odd_span_generator`, `not_isCanonicalType_methodBAut_of_even`,
+  `isCanonicalType_methodBAut_of_odd`.
 
 ## Formalization Notes
 
@@ -78,10 +81,20 @@ Cites `Automorphism_and_gradings_-_a_survey.tex`
   $\varphi(e_i)\varphi(e_j) + \varphi(e_j)\varphi(e_i) =
   (1 - (-1)^{k+t})(\lambda_j - \lambda_i) e_1 \cdots e_{k+t} e_i e_j$, which vanishes for all
   $i, j > k+t$ if and only if either $k$ is odd (so $k+t$ is even) or $\lambda$ is constant on
-  $\{n \mid n > k+t\}$ (as in line 615 and Example `\label{prop_minus}`, where $\lambda_n = 2$).
-  `methodBGenMap_mul_add_of_gt` proves the exact identity and
-  `erratum_methodB_even_k_nonconstant_lam` exhibits the non-anticommuting witness on
-  `ExteriorAlgebra ℚ (ℕ+ →₀ ℚ)` for $k = 0$, $t = 1$, $\lambda_2 = 1$, $\lambda_3 = 2$.
+  $\{n \mid n > k+t\}$ (as in line 615 and Example 10, where $\lambda_n = 2$).
+  `methodBGenMap_mul_add_of_gt` proves the exact identity, `methodB_antiComm_iff` proves this
+  disjunction is both necessary and sufficient, and `erratum_methodB_even_k_nonconstant_lam`
+  exhibits the non-anticommuting witness on `ExteriorAlgebra ℚ (ℕ+ →₀ ℚ)` for $k = 0$, $t = 1$,
+  $\lambda_2 = 1$, $\lambda_3 = 2$.
+- Section 3.3, line 615 (`arXiv:2508.15628`): the text writes
+  `$E_{1,\varphi} \supset \mathrm{span}_F\{e_{k+1}, \ldots, e_{k+t}, e_n - e_1 \cdots e_k e_{k+1}
+  \cdots e_{k+t} e_n \mid n > k+t\}$`, omitting the scalar factor $\frac{1}{2}\lambda_n$ in the
+  tail terms. Since $\varphi(e_n) = -e_n + \lambda_n e_1 \cdots e_{k+t} e_n$ and
+  $\varphi(e_1 \cdots e_{k+t} e_n) = e_1 \cdots e_{k+t} e_n$, the true $-1$-eigenvectors are
+  $e_n - \frac{1}{2}\lambda_n e_1 \cdots e_{k+t} e_n$ (`methodBAut_components`), matching line 615
+  when $\lambda_n = 2$ (`methodBAut_components_two`). `erratum_methodB_odd_span_generator` exhibits
+  the witness on `ExteriorAlgebra ℚ (ℕ+ →₀ ℚ)` with $k = 0$, $t = 1$, and $\lambda_n = 1$, where
+  $e_2 - e_1 e_2 \notin E_{1,\varphi}$.
 -/
 
 public section
@@ -378,6 +391,78 @@ theorem methodB_antiComm (b : Module.Basis ℕ+ F L) {k t : ℕ} (ht : Odd t) (l
           · have hev : Even (k + t) := hk.add_odd ht
             rw [hev.neg_one_pow, sub_self, zero_smul]
           · rw [hc i j (not_le.mp hi2) (not_le.mp hj2), sub_self, zero_smul, smul_zero]
+
+private lemma monomialBasis_mul_grassmannGen_of_lt (b : Module.Basis ℕ+ F L) {s : Finset ℕ+}
+    {k : ℕ+} (hk : ∀ i ∈ s, i < k) :
+    monomialBasis b s * grassmannGen b k = monomialBasis b (insert k s) := by
+  have hk_notMem : k ∉ s := fun h ↦ lt_irrefl k (hk k h)
+  have hperm : List.Perm ((insert k s).sort (· ≤ ·)) (s.sort (· ≤ ·) ++ [k]) := by
+    refine List.Perm.trans ?_ (List.perm_append_singleton k _).symm
+    rw [← Multiset.coe_eq_coe, Finset.sort_eq, ← Multiset.cons_coe, Finset.sort_eq,
+      Finset.insert_val_of_notMem hk_notMem]
+  have hpair : (s.sort (· ≤ ·) ++ [k]).Pairwise (· ≤ ·) := by
+    rw [List.pairwise_append]
+    refine ⟨Finset.pairwise_sort s (· ≤ ·), List.pairwise_singleton _ _, fun x hx y hy ↦ ?_⟩
+    rw [List.mem_singleton] at hy
+    subst hy
+    rw [Finset.mem_sort] at hx
+    exact le_of_lt (hk x hx)
+  have hsort : (insert k s).sort (· ≤ ·) = s.sort (· ≤ ·) ++ [k] :=
+    hperm.eq_of_pairwise' (Finset.pairwise_sort (insert k s) (· ≤ ·)) hpair
+  rw [monomialBasis_eq_prod_sort, monomialBasis_eq_prod_sort, hsort, List.map_append,
+    List.prod_append, List.map_singleton, List.prod_singleton]
+
+private lemma methodBPrefix_mul_two_ne_zero (b : Module.Basis ℕ+ F L) {m : ℕ} {i j : ℕ+}
+    (hi : m < (i : ℕ)) (hj : m < (j : ℕ)) (hij : i ≠ j) :
+    orderedGenProd b m * grassmannGen b i * grassmannGen b j ≠ 0 := by
+  rcases lt_trichotomy i j with hlt | rfl | hgt
+  · rw [orderedGenProd_mul_grassmannGen_eq_basis b hi, monomialBasis_mul_grassmannGen_of_lt b]
+    · exact b.ExteriorAlgebra.ne_zero _
+    · intro x hx
+      rcases Finset.mem_insert.mp hx with rfl | hxm
+      · exact hlt
+      · rw [mem_orderedGenFinset_iff] at hxm
+        change (x : ℕ) < (j : ℕ)
+        exact lt_of_le_of_lt hxm hj
+  · exact absurd rfl hij
+  · rw [mul_assoc, grassmannGen_mul_eq_neg_mul b i j, mul_neg, ← mul_assoc, neg_ne_zero,
+      orderedGenProd_mul_grassmannGen_eq_basis b hj, monomialBasis_mul_grassmannGen_of_lt b]
+    · exact b.ExteriorAlgebra.ne_zero _
+    · intro x hx
+      rcases Finset.mem_insert.mp hx with rfl | hxm
+      · exact hgt
+      · rw [mem_orderedGenFinset_iff] at hxm
+        change (x : ℕ) < (i : ℕ)
+        exact lt_of_le_of_lt hxm hi
+
+/-- Sharpness of `methodB_antiComm`: over a field `F` with `ringChar F ≠ 2` and odd `t`, the
+Method B generator assignment `methodBGenMap b k t lam` pairwise anticommutes if and only if
+either `k` is odd or `lam` is constant on `{n | k + t < (n : ℕ)}`. -/
+theorem methodB_antiComm_iff (hchar : ringChar F ≠ 2) (b : Module.Basis ℕ+ F L) {k t : ℕ}
+    (ht : Odd t) (lam : ℕ+ → F) :
+    (∀ i j : ℕ+,
+      methodBGenMap b k t lam i * methodBGenMap b k t lam j +
+        methodBGenMap b k t lam j * methodBGenMap b k t lam i = 0) ↔
+      Odd k ∨ ∀ i j : ℕ+, k + t < (i : ℕ) → k + t < (j : ℕ) → lam i = lam j := by
+  refine ⟨fun hanti ↦ ?_, fun hconst ↦ methodB_antiComm b ht lam hconst⟩
+  by_cases hk : Odd k
+  · exact Or.inl hk
+  · refine Or.inr fun i j hi hj ↦ ?_
+    by_cases hij : i = j
+    · rw [hij]
+    · have hform := methodBGenMap_mul_add_of_gt b ht lam hi hj
+      rw [hanti i j, smul_smul] at hform
+      have hprod_ne : methodBPrefix b k t * grassmannGen b i * grassmannGen b j ≠ 0 := by
+        rw [methodBPrefix_def]
+        exact methodBPrefix_mul_two_ne_zero b hi hj hij
+      have hcoeff : (1 - (-1 : F) ^ (k + t)) * (lam j - lam i) = 0 :=
+        (smul_eq_zero.mp hform.symm).resolve_right hprod_ne
+      have hkt_odd : Odd (k + t) := (Nat.not_odd_iff_even.mp hk).add_odd ht
+      have htwo : (2 : F) ≠ 0 := ringChar_ne_two_iff_two_ne_zero.mp hchar
+      have hfac : 1 - (-1 : F) ^ (k + t) ≠ 0 := by
+        rw [hkt_odd.neg_one_pow, sub_neg_eq_add, one_add_one_eq_two]
+        exact htwo
+      exact (sub_eq_zero.mp ((mul_eq_zero.mp hcoeff).resolve_left hfac)).symm
 
 /-- The algebra endomorphism of `ExteriorAlgebra F L` induced by `methodBGenMap`. -/
 @[expose] noncomputable def methodBEnd (hchar : ringChar F ≠ 2) (b : Module.Basis ℕ+ F L) {k t : ℕ}
@@ -788,6 +873,51 @@ theorem methodBAut_components_two (hchar : ringChar F ≠ 2) {k t : ℕ} (ht : O
     ext x
     simp [inv_mul_cancel₀ htwo]
   rwa [hset] at hcomp
+
+/-- **Erratum witness for Section 3.3, line 615 (`arXiv:2508.15628`)**: on
+`ExteriorAlgebra ℚ (ℕ+ →₀ ℚ)` with `b = Finsupp.basisSingleOne`, $k = 0$, $t = 1$ (odd), and
+nonzero constant scalar $\lambda_n = 1$ ($n > 1$), `methodBAut` is a valid order-`2` automorphism
+$\varphi$, yet the literal element $e_2 - e_1 e_2$ from line 615 satisfies
+$\varphi(e_2 - e_1 e_2) = -e_2 \neq -(e_2 - e_1 e_2)$ and therefore does not belong to
+$E_{1,\varphi}$. -/
+theorem erratum_methodB_odd_span_generator :
+    let b : Module.Basis ℕ+ ℚ (ℕ+ →₀ ℚ) := Finsupp.basisSingleOne
+    let hchar : ringChar ℚ ≠ 2 := by norm_num
+    let hconst : Odd 0 ∨ ∀ i j : ℕ+, 0 + 1 < (i : ℕ) → 0 + 1 < (j : ℕ) → (1 : ℚ) = 1 :=
+      Or.inr fun _ _ _ _ ↦ rfl
+    let φ := methodBAut hchar b odd_one (fun _ ↦ 1) hconst
+    let w₂ := methodBPrefix b 0 1 * grassmannGen b 2
+    φ (grassmannGen b 2 - w₂) = -grassmannGen b 2 ∧
+      φ (grassmannGen b 2 - w₂) ≠ -(grassmannGen b 2 - w₂) ∧
+      grassmannGen b 2 - w₂ ∉ inducedZ2Grading φ 1 := by
+  intro b hchar hconst φ w₂
+  have hφ_pref : φ (methodBPrefix b 0 1) = -methodBPrefix b 0 1 :=
+    methodBEnd_methodBPrefix hchar b odd_one (fun _ ↦ 1) hconst
+  have hφ_gen2 : φ (grassmannGen b 2) = -grassmannGen b 2 + w₂ := by
+    rw [methodBAut_grassmannGen,
+      methodBGenMap_of_gt b 0 1 (fun _ ↦ 1) (n := 2) (by decide), one_smul]
+  have hw_sq : methodBPrefix b 0 1 * methodBPrefix b 0 1 = 0 :=
+    orderedGenProd_mul_self b (by decide)
+  have hφ_w2 : φ w₂ = w₂ := by
+    dsimp only [w₂]
+    rw [map_mul, hφ_pref, hφ_gen2, neg_mul, mul_add, mul_neg, ← mul_assoc, hw_sq, zero_mul,
+      add_zero, neg_neg]
+  have hval : φ (grassmannGen b 2 - w₂) = -grassmannGen b 2 := by
+    rw [map_sub, hφ_gen2, hφ_w2]
+    abel
+  have hw2_ne : w₂ ≠ 0 := by
+    dsimp only [w₂]
+    rw [methodBPrefix_def, zero_add,
+      orderedGenProd_mul_grassmannGen_eq_basis b (by decide : 1 < (2 : ℕ))]
+    exact b.ExteriorAlgebra.ne_zero _
+  have hne : φ (grassmannGen b 2 - w₂) ≠ -(grassmannGen b 2 - w₂) := by
+    rw [hval, neg_sub]
+    intro heq
+    apply hw2_ne
+    have hadd : -grassmannGen b 2 + grassmannGen b 2 = (w₂ - grassmannGen b 2) + grassmannGen b 2 :=
+      congrArg (· + grassmannGen b 2) heq
+    simpa [sub_add_cancel] using hadd.symm
+  exact ⟨hval, hne, fun hmem ↦ hne (mem_inducedZ2Grading_one_iff.mp hmem)⟩
 
 /-- When `k` is even, `methodBAut` is not of canonical type (`arXiv:2508.15628`, Section 3.3,
 line 619). -/

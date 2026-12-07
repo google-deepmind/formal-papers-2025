@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hartosh Singh Bal, "Perfecting the Line
-   Graph", arXiv:2507.23231, https://arxiv.org/abs/2507.23231. Original paper copyright (c) 2025
+   Graph", arXiv:2507.23231v3, https://arxiv.org/abs/2507.23231v3. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,11 +20,11 @@ public import Papers.arxiv_2507_23231.PerfectionAndBox
 # Antisymmetric Sector, Switching Equivalence, Gram Factorization, and Whitney Refinement
 
 This module formalizes the antisymmetric signed-graph theory of Sections 3 and 4 of
-*Perfecting the Line Graph* (`arXiv:2507.23231`):
+*Perfecting the Line Graph* (`arXiv:2507.23231v3`):
 - **Lemma 3 (`lem:switching-welldefined`)**: switching well-definedness of the antisymmetric signed
   overlap graph $\mathcal{A}(G)$ and diagonal $\pm 1$ matrix conjugation $M' = D M D$ under
   reorienting any subset of edges.
-- **Section 4.2 Gram factorization & Theorem 12 (`thm:Whitney-refined`)**:
+- **Section 4.1 Gram factorization & Theorem 12 (`thm:Whitney-refined`)**:
   $M + 2I = D^\top D \succeq 0$ (all eigenvalues $\ge -2$), separation of Whitney's exceptional pair
   $\{K_3, K_{1,3}\}$, and the Whitney refinement ($L(G) \cong L(H)$ and
   $[\mathcal{A}(G)] = [\mathcal{A}(H)]$ imply $G \cong H$ for finite connected simple graphs).
@@ -34,7 +34,7 @@ This module formalizes the antisymmetric signed-graph theory of Sections 3 and 4
   the symmetric/antisymmetric basis actions used by Theorem 8 in `SpectrumAndRegular.lean`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_23231
 
@@ -58,10 +58,12 @@ structure EdgeOrientation (G : SimpleGraph V) where
 namespace EdgeOrientation
 
 /-- Tail vertex `u` of the oriented edge `ω.toSymLiftVert e = (u, v)`. -/
+@[expose]
 def tail {G : SimpleGraph V} (ω : EdgeOrientation G) (e : G.edgeSet) : V :=
   (ω.toSymLiftVert e).1.1
 
 /-- Head vertex `v` of the oriented edge `ω.toSymLiftVert e = (u, v)`. -/
+@[expose]
 def head {G : SimpleGraph V} (ω : EdgeOrientation G) (e : G.edgeSet) : V :=
   (ω.toSymLiftVert e).1.2
 
@@ -249,6 +251,7 @@ theorem lineGraph_adj_iff_overlap {G : SimpleGraph V} (ω : EdgeOrientation G) (
 /-- The antisymmetric signed overlap graph $\mathcal{A}(G, \omega)$ on `G.edgeSet` with ground graph
 `G.lineGraph`, edge sign `+1` on same-end overlaps (tail–tail or head–head), and `-1` on crossed
 overlaps (tail–head or head–tail). -/
+@[expose]
 noncomputable def antisymSignedGraph (G : SimpleGraph V) (ω : EdgeOrientation G) :
     SignedGraph G.edgeSet where
   ground := G.lineGraph
@@ -306,7 +309,7 @@ theorem toSymLiftVert_eq_or_involution_of_orientation {G : SimpleGraph V}
   · exact Or.inl (Subtype.ext (Prod.ext h1 h2))
   · exact Or.inr (Subtype.ext (Prod.ext h1 h2))
 
-/-- **Lemma 3 (`\label{lem:switching-welldefined}`, potential switching identity)**:
+/-- **Lemma 3 (potential switching identity)**:
 Changing edge orientation from `ω₁` to `ω₂` switches `antisymSignedGraph G ω₁` by
 `orientationSwitchSign ω₁ ω₂ : G.edgeSet → ℤˣ`. -/
 theorem antisymSignedGraph_eq_switchBy {G : SimpleGraph V} (ω₁ ω₂ : EdgeOrientation G) :
@@ -374,7 +377,7 @@ theorem antisymSignedGraph_eq_switchBy {G : SimpleGraph V} (ω₁ ω₂ : EdgeOr
     · have hs₁' : ¬ (ω₁.head e = ω₁.head f ∨ ω₁.tail e = ω₁.tail f) := fun h ↦ hs₁ (hcomm.mp h)
       simp [hs₁, hs₁']
 
-/-- **Lemma 3 (`\label{lem:switching-welldefined}`, switching equivalence)**:
+/-- **Lemma 3 (switching equivalence)**:
 For any two edge orientations `ω₁, ω₂` of a finite graph `G` (in particular when `ω₂ = ω₁.flipSet S`
 reorients an arbitrary subset `S ⊆ E(G)`), `antisymSignedGraph G ω₁` and `antisymSignedGraph G ω₂`
 are switching-equivalent. -/
@@ -385,7 +388,7 @@ theorem isSwitchingEquiv_antisymSignedGraph [Finite V] {G : SimpleGraph V}
   rw [antisymSignedGraph_eq_switchBy ω₁ ω₂]
   exact SignedGraph.isSwitchingEquiv_of_switchBy _ _
 
-/-- **Lemma 3 (`\label{lem:switching-welldefined}`, diagonal matrix conjugation $M' = D M D$)**:
+/-- **Lemma 3 (diagonal matrix conjugation $M' = D M D$)**:
 On a finite simple graph `G`, changing orientation from `ω₁` to `ω₂` conjugates the signed
 adjacency matrix by a diagonal matrix `D = diag(s)` with `s(e) ∈ {1, -1}` (`M' = D * M * D`). -/
 theorem adjMatrix_antisymSignedGraph_conj_diagonal
@@ -409,6 +412,7 @@ section GramAndWhitneyRefined
 /-- Oriented vertex–edge incidence matrix $D = T - H \in \mathbb{R}^{V \times E(G)}$ associated to
 an edge orientation `ω`, with `D v e = +1` at `v = ω.tail e`, `-1` at `v = ω.head e`, and `0`
 otherwise. -/
+@[expose]
 def orientedIncMatrix {V : Type*} [DecidableEq V] (G : SimpleGraph V) (ω : EdgeOrientation G) :
     Matrix V G.edgeSet ℝ :=
   Matrix.of fun v e ↦ (if v = ω.tail e then 1 else 0) - (if v = ω.head e then 1 else 0)
@@ -420,7 +424,7 @@ theorem orientedIncMatrix_apply {V : Type*} [DecidableEq V] (G : SimpleGraph V)
       (if v = ω.tail e then 1 else 0) - (if v = ω.head e then 1 else 0) :=
   rfl
 
-/-- **Section 4.2 Gram factorization (`perfect_anew__18_.tex:L1026-L1031`)**:
+/-- **Section 4.1 Gram factorization (`perfect_anew__18_.tex:L1026-L1031`)**:
 $D^\top D = M(\mathcal{A}(G, \omega)) + 2 I$. -/
 theorem transpose_mul_orientedIncMatrix {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) (ω : EdgeOrientation G) :
@@ -514,7 +518,7 @@ theorem transpose_mul_orientedIncMatrix {V : Type*} [Fintype V] [DecidableEq V]
           ite_eq_right hsame, ite_eq_right hcross]
         norm_num
 
-/-- **Section 4.2 PSD property (`perfect_anew__18_.tex:L1030-L1032`)**:
+/-- **Section 4.1 PSD property (`perfect_anew__18_.tex:L1030-L1032`)**:
 $M(\mathcal{A}(G, \omega)) + 2 I$ is positive semidefinite. -/
 theorem posSemidef_antisymAdjMatrix_add_two {V : Type*} [Finite V] [DecidableEq V]
     (G : SimpleGraph V) (ω : EdgeOrientation G) :
@@ -657,7 +661,7 @@ theorem not_isSwitchingIso_antisym_completeGraph_three_starGraph_four
   have hEq := hdeg_eq e01
   omega
 
-/-- **Theorem 12 (`\label{thm:Whitney-refined}`, Whitney refinement via the antisymmetric
+/-- **Theorem 12 (Whitney refinement via the antisymmetric
 sector)**:
 Let `G` and `H` be finite connected simple graphs. If `L(G) ≃g L(H)` and `[𝒜(G)] = [𝒜(H)]`
 (`SignedGraph.IsSwitchingIso`), then `G ≃g H`. -/
@@ -1009,6 +1013,7 @@ theorem adjMatrix_symmetricLiftIntrinsic_mulVec_antisymBasisVec [Fintype V] [Dec
 
 /-- The antisymmetric subspace
 $\mathcal{A} = \{f : V(\mathrm{HL}'_2(G)) \to \mathbb{R} \mid f(\iota(p)) = -f(p)\}$. -/
+@[expose]
 def antisymSubspace (G : SimpleGraph V) : Submodule ℝ (SymLiftVert G → ℝ) where
   carrier := {f | ∀ p : SymLiftVert G, f (liftInvolutionIntrinsic G p) = -f p}
   add_mem' {f g} hf hg p := by simp [hf p, hg p]; ring
@@ -1094,6 +1099,7 @@ theorem antisymSubspaceBasis_coe_apply (G : SimpleGraph V)
   simp [antisymSubspaceBasis, Module.Basis.ofEquivFun]
 
 /-- Adjacency operator of `symmetricLiftIntrinsic G` restricted to `antisymSubspace G`. -/
+@[expose]
 noncomputable def antisymAdjEndo [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] : Module.End ℝ (antisymSubspace G) where
   toFun f :=

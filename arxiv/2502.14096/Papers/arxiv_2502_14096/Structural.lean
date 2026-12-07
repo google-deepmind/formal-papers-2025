@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yonathan Efroni, Ben Kretzu, Daniel Jiang,
    Jalaj Bhandari, Zheqing, Zhu, Karen Ullrich, "Aligned Multi Objective Optimization",
-   arXiv:2502.14096 (v1), https://arxiv.org/abs/2502.14096v1. Original paper copyright (c) 2025
+   arXiv:2502.14096 (v2), https://arxiv.org/abs/2502.14096v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,13 +19,13 @@ import PaperLib.Optimization.FirstOrder.SimplexMixture.Basic
 import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!
-# Preliminaries, Curvature Continuity, and Structural Propositions (`arXiv:2502.14096v1`)
+# Preliminaries, Curvature Continuity, and Structural Propositions (`arXiv:2502.14096v2`)
 
 Weighted objective calculus, smooth and self-concordant preliminary inequalities, restricted
 simplex Hessian eigenvalue perturbation bounds, continuity and attainment of optimal curvature
 weights, uniqueness of aligned minimizers, and diagonal/general Hessian approximation stability
 from Yonathan Efroni, Ben Kretzu, Daniel Jiang, Jalaj Bhandari, Zheqing (Bill) Zhu, and
-Karen Ullrich, *"Aligned Multi Objective Optimization"* (`arXiv:2502.14096v1`).
+Karen Ullrich, *"Aligned Multi Objective Optimization"* (`arXiv:2502.14096v2`).
 
 ## Main declarations
 
@@ -59,7 +59,7 @@ Karen Ullrich, *"Aligned Multi Objective Optimization"* (`arXiv:2502.14096v1`).
 ## Source correspondence
 
 Read against `main_paper.tex` and `appendix.tex`
-(`arXiv:2502.14096v1`):
+(`arXiv:2502.14096v2`):
 
 * `\label{ass:smooth}`: `smooth_quadratic_upper`.
 * `\label{lemma:smooth-gradient-norm}`: `smooth_gradient_norm_le`, `smooth_gradient_norm_le_of_le`.

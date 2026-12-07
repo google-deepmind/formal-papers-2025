@@ -1,5 +1,7 @@
 # When Are Standard Graph Products Isomorphic? (`arXiv:2508.04137v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of *When Are Standard Graph Products Isomorphic?* by Priti
 Prasanna Mondal, M. Rajesh Kannan, and Fouzul Atik (`arXiv:2508.04137v1`). Every preliminary result,
 isomorphism characterization, spectral formula, distance-regularity analysis, and boundary witness

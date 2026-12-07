@@ -1,18 +1,20 @@
 # Solving Tiling Enumeration Problems by Tensor Network Contractions
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Kai Liang, *Solving Tiling Enumeration Problems by Tensor Network
-Contractions* (`arXiv:2503.17698v1`, `TilEnumbyTNC_prepv1.tex`).
+Contractions* (`arXiv:2503.17698v4`, `TilEnumbyTNC_prepv1.tex`).
 
 ## Formalization Notes
 
 The notes below record statement discrepancies encountered while formalizing Kai Liang, *Solving
-Tiling Enumeration Problems by Tensor Network Contractions* (`arXiv:2503.17698v1`,
+Tiling Enumeration Problems by Tensor Network Contractions* (`arXiv:2503.17698v4`,
 `TilEnumbyTNC_prepv1.tex`, *The Electronic Journal of Combinatorics*, 2026,
 DOI: https://doi.org/10.37236/14510). Every item below is local and repairable: in each case, both a
 counterexample to the literal printed phrasing and the sharp amended theorem (together with all
 downstream consequences) are proved under standard Lean axioms in `namespace Papers.arxiv_2503_17698`.
 
-### 1. Incremental CRT Halting Condition (`TilEnumbyTNC_prepv1.tex:650-653`, `arXiv:2503.17698v1`)
+### 1. Incremental CRT Halting Condition (`TilEnumbyTNC_prepv1.tex:650-653`, `arXiv:2503.17698v4`)
 
 - **Printed phrasing**: Subsection 3.1 states that during incremental Chinese Remainder Theorem
   accumulation (`R` modulo `M` updated with residue `r ≡ N (mod p)`), the accumulator `R` remains
@@ -28,7 +30,7 @@ downstream consequences) are proved under standard Lean axioms in `namespace Pap
     `Papers.arxiv_2503_17698.crtStep_eq_self_iff_dvd_target_sub`,
     `Papers.arxiv_2503_17698.prod_le_abs_sub_of_halting_misjudgment`.
 
-### 2. Signed 32-Bit Modular Dot-Product Bound (`TilEnumbyTNC_prepv1.tex:701,710`, `arXiv:2503.17698v1`)
+### 2. Signed 32-Bit Modular Dot-Product Bound (`TilEnumbyTNC_prepv1.tex:701,710`, `arXiv:2503.17698v4`)
 
 - **Printed phrasing**: Subsection 3.1 defines the negative-weight column-sum quantity via
   `\max_{j} \sum_{i : B_{i,j} < 0} B_{i,j}` and takes `\max` with the positive-weight column sum in
@@ -43,7 +45,7 @@ downstream consequences) are proved under standard Lean axioms in `namespace Pap
   - Amended bound: `Papers.arxiv_2503_17698.signedPrimeBound`,
     `Papers.arxiv_2503_17698.signed_dot_mem_i32`.
 
-### 3. Toroidal State-Tensor Size and Transpose Threshold (`TilEnumbyTNC_prepv1.tex:963,967`, `arXiv:2503.17698v1`)
+### 3. Toroidal State-Tensor Size and Transpose Threshold (`TilEnumbyTNC_prepv1.tex:963,967`, `arXiv:2503.17698v4`)
 
 - **Printed phrasing**: In Subsection 3.3, Example 3.3 (toroidal `l × h` chessboard), line 963
   writes `\theta^2 \sigma^{2h}` for the state-tensor size, and line 967 writes
@@ -58,7 +60,7 @@ downstream consequences) are proved under standard Lean axioms in `namespace Pap
   - Amended formulas: `Papers.arxiv_2503_17698.card_torusSeamFrontier`,
     `Papers.arxiv_2503_17698.torus_transpose_lt_iff`.
 
-### 4. Unbounded I-Polyomino Tile Set (`TilEnumbyTNC_prepv1.tex:1007-1008`, `arXiv:2503.17698v1`)
+### 4. Unbounded I-Polyomino Tile Set (`TilEnumbyTNC_prepv1.tex:1007-1008`, `arXiv:2503.17698v4`)
 
 - **Printed phrasing**: Subsection 4.1, Example 4.1 lists 5 Wang tiles over `\{\sharp, 1\}` for
   tiling by all I-shaped polyominoes `\{I_1, I_2, I_3, \ldots\}`.
@@ -72,7 +74,7 @@ downstream consequences) are proved under standard Lean axioms in `namespace Pap
     `Papers.arxiv_2503_17698.regionWangSum_iOminoPrinted5_1x3_ne_polyominoTilingCount`.
   - Repaired 7-tile decomposition: `Papers.arxiv_2503_17698.isWangDecomposition_iOminoAllTiles`.
 
-### 5. Square-Tetromino `O_4` Closure Hypothesis (`TilEnumbyTNC_prepv1.tex:1324-1338`, `arXiv:2503.17698v1`)
+### 5. Square-Tetromino `O_4` Closure Hypothesis (`TilEnumbyTNC_prepv1.tex:1324-1338`, `arXiv:2503.17698v4`)
 
 - **Printed phrasing**: Proposition 4.3 states that if `T` is a Wang decomposition of
   `M` containing `\langle \sharp, 1, \sharp, \sharp\rangle` with `2, 2' \notin \Theta`, then
@@ -91,7 +93,7 @@ downstream consequences) are proved under standard Lean axioms in `namespace Pap
   - Repaired closures: `Papers.arxiv_2503_17698.isWangDecomposition_insert_squareO4`,
     `Papers.arxiv_2503_17698.isWeightedWangDecomposition_insert_squareO4`.
 
-### 6. Merged Horizontal Label Remark for `{I_2, L_3, O_4}` (`TilEnumbyTNC_prepv1.tex:1391-1402`, `arXiv:2503.17698v1`)
+### 6. Merged Horizontal Label Remark for `{I_2, L_3, O_4}` (`TilEnumbyTNC_prepv1.tex:1391-1402`, `arXiv:2503.17698v4`)
 
 - **Printed phrasing**: Following Example 4.7, a remark suggests that merging the horizontal
   labels `{}_{\triangleleft}1` and `1_{\triangleright}` in the `{I_2, L_3}` tile set (together with
@@ -107,7 +109,7 @@ downstream consequences) are proved under standard Lean axioms in `namespace Pap
   - Unmerged decomposition: `Papers.arxiv_2503_17698.isWangDecomposition_i2l3Tiles`,
     `Papers.arxiv_2503_17698.exists_wangDecomp_of_mem_smallFiveSubsets`.
 
-### 7. Tetromino Signed `ℤ`-Wang Tile List (`TilEnumbyTNC_prepv1.tex:1548-1559`, `arXiv:2503.17698v1`)
+### 7. Tetromino Signed `ℤ`-Wang Tile List (`TilEnumbyTNC_prepv1.tex:1548-1559`, `arXiv:2503.17698v4`)
 
 - **Printed phrasing**: Subsection 4.3 displays a 20-tile signed `ℤ`-Wang tile sum for all 7
   one-sided tetrominoes.
@@ -128,7 +130,7 @@ downstream consequences) are proved under standard Lean axioms in `namespace Pap
   - Repaired decomposition: `Papers.arxiv_2503_17698.tetWangSet_isWeightedWangDecomposition`,
     `Papers.arxiv_2503_17698.regionWangSum_tetWangSet`.
 
-### 8. Pentomino Signed `ℤ`-Wang Tile List (`TilEnumbyTNC_prepv1.tex:1712-1721`, `arXiv:2503.17698v1`)
+### 8. Pentomino Signed `ℤ`-Wang Tile List (`TilEnumbyTNC_prepv1.tex:1712-1721`, `arXiv:2503.17698v4`)
 
 - **Printed phrasing**: Subsection 4.4 displays a 50-tile signed `ℤ`-Wang tile sum for all 18
   one-sided pentominoes.
@@ -147,7 +149,7 @@ downstream consequences) are proved under standard Lean axioms in `namespace Pap
   - Repaired decomposition: `Papers.arxiv_2503_17698.pentWangSet_isWeightedWangDecomposition`,
     `Papers.arxiv_2503_17698.regionWangSum_pentWangSet`.
 
-### 9. Even-Width Symmetry-Axis Folded Tile Sum (`TilEnumbyTNC_prepv1.tex:2044`, `arXiv:2503.17698v1`)
+### 9. Even-Width Symmetry-Axis Folded Tile Sum (`TilEnumbyTNC_prepv1.tex:2044`, `arXiv:2503.17698v4`)
 
 - **Printed phrasing**: In Subsection 5.2, Example 5.2 (left-right symmetric placements of
   `\{I_2, I_3\}`), applying the rightmost-column substitution of lines 2036–2040 (`\beta = \alpha'`)
@@ -173,7 +175,7 @@ downstream consequences) are proved under standard Lean axioms in `namespace Pap
 - **Title**: *Solving Tiling Enumeration Problems by Tensor Network Contractions*
 - **Author(s)**: Kai Liang
 - **Copyright**: Copyright © 2026 Kai Liang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.17698 (`arXiv:2503.17698v1`), published in *The Electronic Journal of Combinatorics* (2026), DOI: https://doi.org/10.37236/14510
+- **Source**: https://arxiv.org/abs/2503.17698 (`arXiv:2503.17698v4`), published in *The Electronic Journal of Combinatorics* (2026), DOI: https://doi.org/10.37236/14510
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -209,7 +211,7 @@ amended statements across Sections 1–5 are proved under standard Lean axioms (
 
 Empirical single-core CPU timing tables in Subsection 4.5 and large-width numerical entries in
 Tables 1 and 3 are benchmark reports, while Problems 5.1–5.5 in Subsection 5.3 are open research
-problems posed by the author. Nine local statement discrepancies in `arXiv:2503.17698v1` are
+problems posed by the author. Nine local statement discrepancies in `arXiv:2503.17698v4` are
 documented alongside both counterexamples and adjusted formulations in `## Formalization Notes`.
 
 ## Module Map

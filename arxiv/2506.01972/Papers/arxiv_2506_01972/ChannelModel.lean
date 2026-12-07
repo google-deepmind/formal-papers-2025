@@ -47,9 +47,9 @@ Formalization of Sections III-A and III-B of `arXiv:2506.01972v1`:
 ## Source correspondence
 
 - `final.tex`, Section III:
-  - `\label{subsection-1}`, `\label{c10}`: `guUavDist`, `uavHapDist`, `IsBinaryMatrix`,
+  - Section III-A, Eqs. (1)–(6), (24g): `guUavDist`, `uavHapDist`, `IsBinaryMatrix`,
     `IsSingleUavAssigned`, `IsFlowConserved`, `IsHapCapacityFeasible`.
-  - `\label{subsection-2}`, `\label{(11)}`: `idealG2UGain`, `actualG2UGain`,
+  - Section III-B, Eqs. (7)–(14): `idealG2UGain`, `actualG2UGain`,
     `momentAmbiguitySet`, `g2uRate`, `g2uDelay`, `freeSpaceLoss`, `u2hRate`, `u2hDelay`,
     `u2hEnergy`.
 

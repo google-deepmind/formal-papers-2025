@@ -37,7 +37,7 @@ This module completes Section 2.1 of Nico Lorenz and Marc Christian Zimmermann,
     in `Fˣ / (Fˣ)²` else `f^(2m) - f^m`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_01721
 

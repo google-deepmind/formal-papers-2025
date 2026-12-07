@@ -1,5 +1,7 @@
 # Propagation of Love Waves in Linear Elastic Isotropic Cosserat Materials
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All notes below refer strictly to the compiled text of `Revised-Nou-Love_waves-CosseratMilkeMethod.tex` (`arXiv:2505.11103v2`, lines 1–1518 preceding `\end{document}`). Every mathematical discrepancy (Items 1, 3, 4, 5, and 6.1, 6.3–6.5) is accompanied by a compiling Lean counterexample constructed on valid Cosserat material parameters satisfying all standing hypotheses of the paper, together with the verified sharp statement; Item 2, Item 6.2, and Item 7 record convention, parameter-normalization, and notation reconciliations.

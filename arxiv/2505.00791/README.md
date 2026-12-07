@@ -1,5 +1,7 @@
 # Mutual Compatibility/Incompatibility of Quasi-Hermitian Quantum Observables
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Miloslav Znojil, *Mutual compatibility/incompatibility of quasi-Hermitian quantum observables*, `arXiv:2505.00791v1` (`Symmetry` 17 (2025) 708), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

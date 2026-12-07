@@ -21,9 +21,9 @@ import Mathlib.Topology.Order.Compact
 /-!
 # Operator Preconditioning and Unsupervised Learning for Parametrized Linear Systems
 
-Formalization of Section 3 (`\label{Sec: OpLearning}`, `preprint.tex`, lines 309–422) of Dimola,
+Formalization of Section 3 (`preprint.tex`, lines 309–422) of Dimola,
 Franco, and Zunino (`arXiv:2505.08491v1`), under standard Lean axioms:
-1. **Parametrized systems & bridges** (`eq:problema-astratto`, `\label{remark:continuous-discrete}`,
+1. **Parametrized systems & bridges** (Eq. (12), Remark 3,
    lines 320–334): `paramSolution`, `existsUnique_paramSolution`,
    `mem_generalLinearSet_of_isCoercive`, `mem_generalLinearSet_dualizedMatrix_iff`, and
    `mem_generalLinearSet_dualizedMatrix`.
@@ -31,16 +31,16 @@ Franco, and Zunino (`arXiv:2505.08491v1`), under standard Lean axioms:
    `opCondNumber_eq_conditionNumber`, `one_le_opCondNumber`, `opCondNumber_id`,
    `opCondNumber_comp_le`, `rightPreconditioned_eq_paramSolution_iff`, and
    `opCondNumber_optimal_rightPreconditioner`.
-3. **Ideal preconditioner** (Lemma 1 `\label{lemma:nonlinear}`, lines 350–364):
+3. **Ideal preconditioner** (Lemma 1, lines 350–364):
    `idealPreconditioner`, `continuous_idealPreconditioner`, `exists_continuous_idealPreconditioner`,
    `exists_continuous_idealPreconditioner_of_existsUnique`, `not_exists_linear_idealPreconditioner`,
    and `exists_nonlinear_idealPreconditioner_Icc`.
-4. **Dugundji implicit preconditioner** (Remark 4 `\label{remark:nonlinear}`, lines 370–374):
+4. **Dugundji implicit preconditioner** (Remark 4, lines 370–374):
    `exists_continuous_leftInverse_of_injective_rhs`, `not_exists_continuous_leftInverse_twoPoint`,
    `implicitPreconditioner`, `exists_dugundji_implicitPreconditioner`,
    `exists_dugundji_implicitPreconditioner_of_convex`, and
    `exists_implicitPreconditioner_nonlinear_and_ne`.
-5. **Unsupervised learning & ERM** (Section 3.2 `\label{subsec:learning}`, lines 377–422):
+5. **Unsupervised learning & ERM** (Section 3.2, lines 377–422):
    `precond_eq_paramSolution_iff_residual_eq_zero`, `norm_sub_idealPreconditioner_bounds`,
    `exists_supervised_ne_unsupervised_minimizer_fin_two`, `singleRhsPopulationRisk`,
    `populationRisk`, `populationRisk_dirac_eq_singleRhsPopulationRisk`, `empiricalParamMeasure`,
@@ -48,7 +48,10 @@ Franco, and Zunino (`arXiv:2505.08491v1`), under standard Lean axioms:
    `empiricalRhsMeasure_eq_empiricalFiniteMeasure`, `empiricalRisk`,
    `populationRisk_empiricalParamMeasure_eq_empiricalRisk`,
    `populationRisk_empiricalKernel_eq_empiricalRisk`,
-   `exists_populationRisk_empiricalKernel_ne_empiricalRisk`, and `exists_isLeast_empiricalRisk`.
+   `exists_populationRisk_empiricalKernel_ne_empiricalRisk`, `exists_isLeast_empiricalRisk`,
+   `exists_isLeast_empiricalRisk_closedBall`, `exists_isLeast_univ_of_continuous_coercive`,
+   `exists_isLeast_empiricalRisk_univ_of_tendsto`, `exists_isLeast_regularizedEmpiricalRisk_univ`,
+   and `exists_not_attained_empiricalRisk_univ`.
 -/
 
 public section
@@ -625,6 +628,160 @@ theorem exists_isLeast_empiricalRisk {Θ : Type*} [TopologicalSpace Θ] {Θ_set 
     (hΘ_compact.image (continuous_empiricalRisk A μs vs arch harch)).exists_isLeast
       (hΘ_ne.image _)
   exact ⟨θ_star, hθ_mem, ⟨mem_image_of_mem _ hθ_mem, hle⟩⟩
+
+/-- Existence of an empirical risk minimizer on any nonempty closed Euclidean ball
+`Metric.closedBall (0 : EuclideanSpace ℝ (Fin t)) R` (`0 ≤ R`) in the finite-dimensional
+parameter space $\mathbb{R}^t$. -/
+theorem exists_isLeast_empiricalRisk_closedBall {t : ℕ} {R : ℝ} (hR : 0 ≤ R)
+    (A : P → V →L[ℝ] StrongDual ℝ V) (μs : Fin N_P → P)
+    (vs : ∀ j : Fin N_P, Fin (N_K j) → StrongDual ℝ V)
+    (arch : EuclideanSpace ℝ (Fin t) → StrongDual ℝ V × P → V)
+    (harch : ∀ (j : Fin N_P) (i : Fin (N_K j)),
+      Continuous (fun θ : EuclideanSpace ℝ (Fin t) ↦ arch θ (vs j i, μs j))) :
+    ∃ θ_star ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin t)) R,
+      IsLeast
+        ((fun θ : EuclideanSpace ℝ (Fin t) ↦ empiricalRisk A μs vs (arch θ)) ''
+          Metric.closedBall (0 : EuclideanSpace ℝ (Fin t)) R)
+        (empiricalRisk A μs vs (arch θ_star)) :=
+  exists_isLeast_empiricalRisk (isCompact_closedBall (0 : EuclideanSpace ℝ (Fin t)) R)
+    ⟨0, Metric.mem_closedBall_self hR⟩ A μs vs arch harch
+
+/-- Any continuous coercive functional `f : EuclideanSpace ℝ (Fin t) → ℝ`
+(`Tendsto f cocompact atTop`) attains its global minimum over unconstrained $\mathbb{R}^t$. -/
+theorem exists_isLeast_univ_of_continuous_coercive {t : ℕ}
+    {f : EuclideanSpace ℝ (Fin t) → ℝ} (hf : Continuous f)
+    (hcoer : Filter.Tendsto f (Filter.cocompact (EuclideanSpace ℝ (Fin t))) Filter.atTop) :
+    ∃ θ_star : EuclideanSpace ℝ (Fin t), IsLeast (Set.range f) (f θ_star) := by
+  have hmem : {θ : EuclideanSpace ℝ (Fin t) | f 0 ≤ f θ} ∈
+      Filter.cocompact (EuclideanSpace ℝ (Fin t)) := hcoer.eventually_ge_atTop (f 0)
+  rw [← Metric.cobounded_eq_cocompact,
+    (Metric.hasBasis_cobounded_compl_closedBall (0 : EuclideanSpace ℝ (Fin t))).mem_iff] at hmem
+  rcases hmem with ⟨R, -, hR_sub⟩
+  let R' := max R 0
+  have hR' : 0 ≤ R' := le_max_right R 0
+  have hball_c : IsCompact (Metric.closedBall (0 : EuclideanSpace ℝ (Fin t)) R') :=
+    isCompact_closedBall 0 R'
+  have hball_ne : (Metric.closedBall (0 : EuclideanSpace ℝ (Fin t)) R').Nonempty :=
+    ⟨0, Metric.mem_closedBall_self hR'⟩
+  obtain ⟨_, ⟨θ_star, hθ_ball, rfl⟩, hle⟩ :=
+    (hball_c.image hf).exists_isLeast (hball_ne.image f)
+  refine ⟨θ_star, ⟨θ_star, rfl⟩, ?_⟩
+  rintro _ ⟨θ, rfl⟩
+  by_cases hθ : θ ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin t)) R'
+  · exact hle ⟨θ, hθ, rfl⟩
+  · have hle0 : f θ_star ≤ f 0 := hle ⟨0, Metric.mem_closedBall_self hR', rfl⟩
+    have hgt : R < dist θ 0 := by
+      rw [Metric.mem_closedBall, not_le] at hθ
+      exact lt_of_le_of_lt (le_max_left R 0) hθ
+    have hθ_mem : θ ∈ (Metric.closedBall (0 : EuclideanSpace ℝ (Fin t)) R)ᶜ := by
+      simpa [Metric.mem_closedBall, not_le] using hgt
+    exact hle0.trans (hR_sub hθ_mem)
+
+/-- Unconstrained global empirical risk minimizer over all of $\mathbb{R}^t$ whenever the risk
+functional `θ ↦ empiricalRisk A μs vs (arch θ)` is coercive at infinity. -/
+theorem exists_isLeast_empiricalRisk_univ_of_tendsto {t : ℕ}
+    (A : P → V →L[ℝ] StrongDual ℝ V) (μs : Fin N_P → P)
+    (vs : ∀ j : Fin N_P, Fin (N_K j) → StrongDual ℝ V)
+    (arch : EuclideanSpace ℝ (Fin t) → StrongDual ℝ V × P → V)
+    (harch : ∀ (j : Fin N_P) (i : Fin (N_K j)),
+      Continuous (fun θ : EuclideanSpace ℝ (Fin t) ↦ arch θ (vs j i, μs j)))
+    (hcoer : Filter.Tendsto (fun θ : EuclideanSpace ℝ (Fin t) ↦ empiricalRisk A μs vs (arch θ))
+      (Filter.cocompact (EuclideanSpace ℝ (Fin t))) Filter.atTop) :
+    ∃ θ_star : EuclideanSpace ℝ (Fin t),
+      IsLeast (Set.range fun θ : EuclideanSpace ℝ (Fin t) ↦ empiricalRisk A μs vs (arch θ))
+        (empiricalRisk A μs vs (arch θ_star)) :=
+  exists_isLeast_univ_of_continuous_coercive (continuous_empiricalRisk A μs vs arch harch) hcoer
+
+/-- Unconstrained global minimizer over all of $\mathbb{R}^t$ for the $\ell^2$-regularized
+empirical risk `empiricalRisk A μs vs (arch θ) + lam * ‖θ‖ ^ 2` (`0 < lam`). -/
+theorem exists_isLeast_regularizedEmpiricalRisk_univ {t : ℕ}
+    (A : P → V →L[ℝ] StrongDual ℝ V) (μs : Fin N_P → P)
+    (vs : ∀ j : Fin N_P, Fin (N_K j) → StrongDual ℝ V)
+    (arch : EuclideanSpace ℝ (Fin t) → StrongDual ℝ V × P → V)
+    (harch : ∀ (j : Fin N_P) (i : Fin (N_K j)),
+      Continuous (fun θ : EuclideanSpace ℝ (Fin t) ↦ arch θ (vs j i, μs j)))
+    {lam : ℝ} (hlam : 0 < lam) :
+    ∃ θ_star : EuclideanSpace ℝ (Fin t),
+      IsLeast
+        (Set.range fun θ : EuclideanSpace ℝ (Fin t) ↦
+          empiricalRisk A μs vs (arch θ) + lam * ‖θ‖ ^ 2)
+        (empiricalRisk A μs vs (arch θ_star) + lam * ‖θ_star‖ ^ 2) := by
+  have hcont : Continuous (fun θ : EuclideanSpace ℝ (Fin t) ↦
+      empiricalRisk A μs vs (arch θ) + lam * ‖θ‖ ^ 2) :=
+    (continuous_empiricalRisk A μs vs arch harch).add
+      (continuous_const.mul (continuous_norm.pow 2))
+  refine exists_isLeast_univ_of_continuous_coercive hcont ?_
+  rw [Filter.tendsto_atTop]
+  intro b
+  rw [← Metric.cobounded_eq_cocompact,
+    (Metric.hasBasis_cobounded_compl_closedBall (0 : EuclideanSpace ℝ (Fin t))).eventually_iff]
+  let R := Real.sqrt (max b 0 / lam) + 1
+  refine ⟨R, trivial, fun θ hθ ↦ ?_⟩
+  simp only [Set.mem_compl_iff, Metric.mem_closedBall, dist_zero_right, not_le] at hθ
+  have hR_pos : 0 < R := by positivity
+  have hsq : max b 0 / lam ≤ ‖θ‖ ^ 2 := by
+    have h1 : Real.sqrt (max b 0 / lam) ≤ ‖θ‖ := by linarith
+    have h2 : 0 ≤ max b 0 / lam := by positivity
+    rw [← Real.sq_sqrt h2]
+    exact pow_le_pow_left₀ (Real.sqrt_nonneg _) h1 2
+  have hlam_sq : b ≤ lam * ‖θ‖ ^ 2 := by
+    calc b ≤ max b 0 := le_max_left b 0
+      _ = lam * (max b 0 / lam) := by field_simp
+      _ ≤ lam * ‖θ‖ ^ 2 := mul_le_mul_of_nonneg_left hsq hlam.le
+  have hr_nn : 0 ≤ empiricalRisk A μs vs (arch θ) := empiricalRisk_nonneg A μs vs (arch θ)
+  change b ≤ empiricalRisk A μs vs (arch θ) + lam * ‖θ‖ ^ 2
+  linarith
+
+/-- Counterexample showing that without compactness or coercivity, an unconstrained empirical risk
+minimizer over $\mathbb{R}^t$ (`t = 1`) need not exist even for invertible `A` and smooth
+continuous parameterization `arch`. -/
+theorem exists_not_attained_empiricalRisk_univ :
+    ∃ (A : Unit → ℝ →L[ℝ] StrongDual ℝ ℝ) (μs : Fin 1 → Unit)
+      (vs : Fin 1 → Fin 1 → StrongDual ℝ ℝ)
+      (arch : EuclideanSpace ℝ (Fin 1) → StrongDual ℝ ℝ × Unit → ℝ),
+      (∀ μ, A μ ∈ generalLinearSet ℝ (StrongDual ℝ ℝ)) ∧
+      (∀ j i, Continuous (fun θ : EuclideanSpace ℝ (Fin 1) ↦ arch θ (vs j i, μs j))) ∧
+      ¬ ∃ θ_star : EuclideanSpace ℝ (Fin 1),
+        IsLeast (Set.range fun θ : EuclideanSpace ℝ (Fin 1) ↦ empiricalRisk A μs vs (arch θ))
+          (empiricalRisk A μs vs (arch θ_star)) := by
+  let A : Unit → ℝ →L[ℝ] StrongDual ℝ ℝ := fun _ ↦ realScalarDualOp 1
+  let μs : Fin 1 → Unit := fun _ ↦ ()
+  let vs : Fin 1 → Fin 1 → StrongDual ℝ ℝ := fun _ _ ↦ (2 : ℝ) • ContinuousLinearMap.id ℝ ℝ
+  let arch : EuclideanSpace ℝ (Fin 1) → StrongDual ℝ ℝ × Unit → ℝ :=
+    fun θ _ ↦ 1 - 1 / (1 + (θ 0) ^ 2)
+  refine ⟨A, μs, vs, arch, fun _ ↦ (realScalarDualOp_mem_generalLinearSet one_ne_zero).1,
+    fun _ _ ↦ continuous_const.sub (continuous_const.div
+      (continuous_const.add ((EuclideanSpace.proj 0).continuous.pow 2))
+      (fun θ ↦ by positivity)), ?_⟩
+  rintro ⟨θ_star, _, hle⟩
+  let θ_next : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 (fun _ ↦ |θ_star 0| + 1)
+  have hval : ∀ θ : EuclideanSpace ℝ (Fin 1),
+      empiricalRisk A μs vs (arch θ) = 1 + 1 / (1 + (θ 0) ^ 2) := by
+    intro θ
+    have hpos : 0 < 1 + 1 / (1 + (θ 0) ^ 2) := by positivity
+    have hnorm : ‖vs 0 0 - A () (arch θ (vs 0 0, ()))‖ = 1 + 1 / (1 + (θ 0) ^ 2) := by
+      have hmap : vs 0 0 - A () (arch θ (vs 0 0, ())) =
+          (1 + 1 / (1 + (θ 0) ^ 2)) • ContinuousLinearMap.id ℝ ℝ := by
+        ext
+        simp only [vs, A, realScalarDualOp, arch, sub_apply, smul_apply, id_apply, smul_eq_mul,
+          one_mul, smulRight_apply]
+        ring
+      rw [hmap, norm_smul, norm_id, Real.norm_eq_abs, abs_of_pos hpos, mul_one]
+    simpa [empiricalRisk_def] using hnorm
+  have hle_step : empiricalRisk A μs vs (arch θ_star) ≤ empiricalRisk A μs vs (arch θ_next) :=
+    hle ⟨θ_next, rfl⟩
+  rw [hval θ_star, hval θ_next] at hle_step
+  have hden_lt : 1 + (θ_star 0) ^ 2 < 1 + (θ_next 0) ^ 2 := by
+    have hsq : (θ_star 0) ^ 2 < (θ_next 0) ^ 2 := by
+      have h0 : 0 ≤ |θ_star 0| := abs_nonneg (θ_star 0)
+      have h1 : (θ_star 0) ^ 2 = |θ_star 0| ^ 2 := (sq_abs (θ_star 0)).symm
+      have h2 : θ_next 0 = |θ_star 0| + 1 := rfl
+      nlinarith
+    linarith
+  have hdiv_lt : 1 / (1 + (θ_next 0) ^ 2) < 1 / (1 + (θ_star 0) ^ 2) :=
+    one_div_lt_one_div_of_lt (by positivity) hden_lt
+  linarith
+
 end RiskFunctional
 
 section MeasureRisk

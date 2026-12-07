@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhongxuan Yang, "Variational principles for
    BS dimension under amenable group actions", arXiv:2507.00703,
-   https://arxiv.org/abs/2507.00703v1. Public domain dedication under CC0 1.0
+   https://arxiv.org/abs/2507.00703v2. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLogExp
 Formalizes Section 5.1 (`Proposition \ref{prop 2.10}`, `Theorem \ref{billing-2}`,
 `Proposition \ref{prop 2.13}`) and Section 6 (`Theorem \ref{inverse-packing}`, `= \ref{m4}`) of
 Zhongxuan Yang, *Variational principles for BS dimension under amenable group actions*
-(`1.tex`, `arXiv:2507.00703v1`) under standard Lean axioms:
+(`1.tex`, `arXiv:2507.00703v2`) under standard Lean axioms:
 - equivalence of measure BS packing dimension and Katok BS packing dimension
   (`katokBSPackingScaleDim_le_measureBSPackingScaleDim`,
   `katokBSPackingScaleDim_eq_measureBSPackingScaleDim`, `measureBSPackingDim_eq_katokBSPackingDim`);

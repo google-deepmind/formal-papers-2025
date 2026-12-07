@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Millen Kanabar, Michael Gastpar, "Model
    Non-Collapse: Minimax Bounds for Recursive Discrete Distribution Estimation",
-   arXiv:2501.19273, https://arxiv.org/abs/2501.19273, DOI:
+   arXiv:2501.19273v4, https://arxiv.org/abs/2501.19273v4, DOI:
    https://doi.org/10.1109/tit.2025.3649611. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,11 +22,11 @@ import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 Canonical simplex primitives, $\ell_2^2$ and $\ell_1$ losses, finite-horizon self-consuming sample
 histories and sequential Markov laws, minimax risk functionals, and cumulative tail-error bounds for
 recursive discrete distribution estimation
-(`self-consumption_arxiv.tex`).
+(`self-consumption_final_arxiv.tex`, `arXiv:2501.19273v4`).
 
 ## Main declarations
 
-All declarations reside in `namespace Papers.«arxiv-2501.19273»`:
+All declarations reside in `namespace Papers.arxiv_2501_19273`:
 
 * `uniformStdSimplex`, `coe_weights_uniformStdSimplex`: the uniform distribution $p_u$ on `Fin k`
   (`[NeZero k]`) with weights $1 / k$.
@@ -59,22 +59,22 @@ All declarations reside in `namespace Papers.«arxiv-2501.19273»`:
 
 ## Source correspondence
 
-Anchored to `self-consumption_arxiv.tex`:
+Anchored to `self-consumption_final_arxiv.tex` (`arXiv:2501.19273v4`):
 
-* Section I-C & Section II notation (lines 123–140): `uniformStdSimplex`, `mixStdSimplex`,
+* Section I-E & Section II notation (lines 156–172): `uniformStdSimplex`, `mixStdSimplex`,
   `batchEmpiricalStdSimplex`, `l2SqLoss`, `l1Loss`.
-* Definition `\label{def:self-consuming-seq}` (lines 133–140) and KL chain rule in Theorem
-  `\label{thm:lower-bound}` (lines 401–405): `SampleHistory`, `StageEstimator`,
-  `selfConsumingStepKernel`, `selfConsumingMeasure`, `klDiv_pi_categoricalMeasure`,
-  `klDiv_selfConsumingMeasure_zero`, `klDiv_selfConsumingMeasure_succ`.
-* Definition `\label{def:minimax-loss}` (lines 145–151): `worstCaseRisk`, `minimaxRisk`,
+* Definition 1 (lines 165–172) and KL chain rule in Theorem 1 (Appendix A, lines 466–470):
+  `SampleHistory`, `StageEstimator`, `selfConsumingStepKernel`, `selfConsumingMeasure`,
+  `klDiv_pi_categoricalMeasure`, `klDiv_selfConsumingMeasure_zero`,
+  `klDiv_selfConsumingMeasure_succ`.
+* Definition 2 (lines 177–183): `worstCaseRisk`, `minimaxRisk`,
   `worstCaseL2SqRisk`, `worstCaseL1Risk`, `minimaxL2SqRisk`, `minimaxL1Risk`.
-* Definition 3 (lines 160–166) and Chebyshev/Markov step (lines 248–255, 354–356, 588–590):
+* Definition 3 (lines 203–209) and Chebyshev/Markov step (lines 304–313, 412–416, 631–636):
   `stageErrorProb`, `cumulErrorTerm`, `stageErrorProb_le_worstCaseL2SqRisk_div_sq`,
   `stageErrorProb_one_div_four_mul_le`.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal NNReal
 
@@ -85,7 +85,8 @@ open ProbabilityTheory
 /-! ### 1. Simplex Primitives on `Convexity.StdSimplex ℝ≥0 (Fin k)` -/
 
 /-- The uniform probability distribution $p_u$ on `Fin k` (`k ≠ 0`) with weights `1 / k`. -/
-noncomputable def uniformStdSimplex (k : ℕ) [NeZero k] : Convexity.StdSimplex ℝ≥0 (Fin k) where
+@[expose] noncomputable def uniformStdSimplex (k : ℕ) [NeZero k] :
+    Convexity.StdSimplex ℝ≥0 (Fin k) where
   weights := Finsupp.equivFunOnFinite.symm fun _ ↦ 1 / (k : ℝ≥0)
   nonneg := fun _ ↦ bot_le
   total := by
@@ -104,8 +105,8 @@ theorem coe_weights_uniformStdSimplex (k : ℕ) [NeZero k] (j : Fin k) :
 
 /-- Convex mixture $\tilde{P}(p_1, p_2, \alpha) := \alpha p_1 + (1 - \alpha) p_2$ on
 `Convexity.StdSimplex ℝ≥0 (Fin k)` for `α ∈ [0, 1]`. -/
-noncomputable def mixStdSimplex {k : ℕ} (p₁ p₂ : Convexity.StdSimplex ℝ≥0 (Fin k)) (α : ℝ)
-    (hα : α ∈ Set.Icc (0 : ℝ) 1) : Convexity.StdSimplex ℝ≥0 (Fin k) where
+@[expose] noncomputable def mixStdSimplex {k : ℕ} (p₁ p₂ : Convexity.StdSimplex ℝ≥0 (Fin k))
+    (α : ℝ) (hα : α ∈ Set.Icc (0 : ℝ) 1) : Convexity.StdSimplex ℝ≥0 (Fin k) where
   weights := Finsupp.equivFunOnFinite.symm fun j ↦
     Real.toNNReal α * p₁.weights j + Real.toNNReal (1 - α) * p₂.weights j
   nonneg := fun _ ↦ bot_le
@@ -185,7 +186,7 @@ theorem measurable_mixStdSimplex_left {k : ℕ} (p₂ : Convexity.StdSimplex ℝ
 
 /-- Empirical distribution $\hat{p}_{\mathrm{emp}}(X^n)$ of a batch `x : Fin n → Fin k`, equal to
 empirical frequencies for `0 < n` and `uniformStdSimplex k` for `n = 0`. -/
-noncomputable def batchEmpiricalStdSimplex {k n : ℕ} [NeZero k] (x : Fin n → Fin k) :
+@[expose] noncomputable def batchEmpiricalStdSimplex {k n : ℕ} [NeZero k] (x : Fin n → Fin k) :
     Convexity.StdSimplex ℝ≥0 (Fin k) :=
   if hn : n = 0 then uniformStdSimplex k
   else
@@ -340,7 +341,7 @@ theorem integral_sub_sq_batchEmpiricalStdSimplex {k n : ℕ} [NeZero k] (hn : 0 
 /-! ### 2. Squared $\ell_2$ and $\ell_1$ Losses on `Convexity.StdSimplex ℝ≥0 (Fin k)` -/
 
 /-- Squared Euclidean ($\ell_2^2$) loss $\sum_{j=1}^k (p[j] - q[j])^2$ on the $k$-simplex. -/
-noncomputable def l2SqLoss {k : ℕ} (p q : Convexity.StdSimplex ℝ≥0 (Fin k)) : ℝ :=
+@[expose] noncomputable def l2SqLoss {k : ℕ} (p q : Convexity.StdSimplex ℝ≥0 (Fin k)) : ℝ :=
   ∑ j : Fin k, ((p.weights j : ℝ) - (q.weights j : ℝ)) ^ 2
 
 /-- Explicit coordinate-sum formula for `l2SqLoss`. -/
@@ -348,7 +349,7 @@ theorem l2SqLoss_def {k : ℕ} (p q : Convexity.StdSimplex ℝ≥0 (Fin k)) :
     l2SqLoss p q = ∑ j : Fin k, ((p.weights j : ℝ) - (q.weights j : ℝ)) ^ 2 := rfl
 
 /-- Total-variation ($\ell_1$) loss $\sum_{j=1}^k |p[j] - q[j]|$ on the $k$-simplex. -/
-noncomputable def l1Loss {k : ℕ} (p q : Convexity.StdSimplex ℝ≥0 (Fin k)) : ℝ :=
+@[expose] noncomputable def l1Loss {k : ℕ} (p q : Convexity.StdSimplex ℝ≥0 (Fin k)) : ℝ :=
   ∑ j : Fin k, |(p.weights j : ℝ) - (q.weights j : ℝ)|
 
 /-- Explicit coordinate-sum formula for `l1Loss`. -/
@@ -465,7 +466,7 @@ section HistoryProjections
 variable {n : ℕ → ℕ} {k : ℕ}
 
 /-- Prefix of the first `t + 1` batches extracted from a stage-`(t + 1)` sample history. -/
-def historyInit {t : ℕ} (x : SampleHistory n k (t + 1)) : SampleHistory n k t :=
+@[expose] def historyInit {t : ℕ} (x : SampleHistory n k (t + 1)) : SampleHistory n k t :=
   fun i ↦ x i.castSucc
 
 /-- Explicit formula for `historyInit`. -/
@@ -482,7 +483,8 @@ theorem measurable_historyInit {t : ℕ} : Measurable (historyInit (n := n) (k :
   measurable_of_finite _
 
 /-- Final batch $X_t^{n_t}$ of a stage-`t` sample history. -/
-def historyLast {t : ℕ} (x : SampleHistory n k t) : Fin (n t) → Fin k := x (Fin.last t)
+@[expose] def historyLast {t : ℕ} (x : SampleHistory n k t) : Fin (n t) → Fin k :=
+  x (Fin.last t)
 
 /-- Explicit formula for `historyLast`. -/
 theorem historyLast_def {t : ℕ} (x : SampleHistory n k t) : historyLast x = x (Fin.last t) := rfl
@@ -497,7 +499,8 @@ theorem measurable_historyLast {t : ℕ} : Measurable (historyLast (n := n) (k :
   measurable_of_finite _
 
 /-- Restriction of a stage-`t` sample history to its stage-`i` prefix for `i ≤ t`. -/
-def historyPrefix {i t : ℕ} (hi : i ≤ t) (x : SampleHistory n k t) : SampleHistory n k i :=
+@[expose] def historyPrefix {i t : ℕ} (hi : i ≤ t) (x : SampleHistory n k t) :
+    SampleHistory n k i :=
   fun j ↦ x (Fin.castLE (Nat.add_le_add_right hi 1) j)
 
 /-- Explicit formula for `historyPrefix`. -/
@@ -522,7 +525,7 @@ theorem measurable_historyPrefix {i t : ℕ} (hi : i ≤ t) :
     Measurable (historyPrefix (n := n) (k := k) hi) := measurable_of_finite _
 
 /-- Measurable equivalence identifying `SampleHistory n k 0` with `Fin (n 0) → Fin k`. -/
-def historyZeroMeasurableEquiv : SampleHistory n k 0 ≃ᵐ (Fin (n 0) → Fin k) where
+@[expose] def historyZeroMeasurableEquiv : SampleHistory n k 0 ≃ᵐ (Fin (n 0) → Fin k) where
   toFun x := x 0
   invFun x₀ i := Fin.cases x₀ (fun j ↦ Fin.elim0 j) i
   left_inv _ := funext fun i ↦ Fin.cases rfl (fun j ↦ Fin.elim0 j) i
@@ -540,7 +543,7 @@ theorem historyZeroMeasurableEquiv_symm_apply (x₀ : Fin (n 0) → Fin k) :
 
 /-- Measurable equivalence splitting `SampleHistory n k (t + 1)` into `(historyInit, historyLast)`.
 -/
-def historySplitMeasurableEquiv {t : ℕ} :
+@[expose] def historySplitMeasurableEquiv {t : ℕ} :
     SampleHistory n k (t + 1) ≃ᵐ SampleHistory n k t × (Fin (n (t + 1)) → Fin k) where
   toFun x := (historyInit x, historyLast x)
   invFun p := Fin.snoc (α := fun i : Fin (t + 2) ↦ Fin (n i.1) → Fin k) p.1 p.2
@@ -583,7 +586,7 @@ end HistoryProjections
 
 /-- Markov transition kernel generating batch $X_{t+1}^{n_{t+1}} \sim \tilde{P}(p, \hat{P}_t,
 \alpha_{t+1})^{n_{t+1}}$ given the stage-`t` history. -/
-noncomputable def selfConsumingStepKernel {k t : ℕ} (n : ℕ → ℕ) (α_next : ℝ)
+@[expose] noncomputable def selfConsumingStepKernel {k t : ℕ} (n : ℕ → ℕ) (α_next : ℝ)
     (hα : α_next ∈ Set.Icc (0 : ℝ) 1) (est : StageEstimator n k t)
     (p : Convexity.StdSimplex ℝ≥0 (Fin k)) :
     Kernel (SampleHistory n k t) (Fin (n (t + 1)) → Fin k) :=
@@ -617,7 +620,7 @@ instance instIsMarkovKernelSelfConsumingStepKernel {k t : ℕ} (n : ℕ → ℕ)
 
 /-- Recursive joint distribution $\bar{\mathbf{P}}_{t, (p)}$ of the self-consuming sample sequence
 $(X_0^{n_0}, \dots, X_t^{n_t})$ under true distribution `p`. -/
-noncomputable def selfConsumingMeasure {k : ℕ} (n : ℕ → ℕ) (α : ℕ → ℝ) :
+@[expose] noncomputable def selfConsumingMeasure {k : ℕ} (n : ℕ → ℕ) (α : ℕ → ℝ) :
     (t : ℕ) → (hα : ∀ i, 1 ≤ i → i ≤ t → α i ∈ Set.Icc (0 : ℝ) 1) →
       (pHat : ∀ i : Fin t, StageEstimator n k i.1) → (p : Convexity.StdSimplex ℝ≥0 (Fin k)) →
       MeasureTheory.Measure (SampleHistory n k t)
@@ -840,7 +843,7 @@ theorem klDiv_selfConsumingMeasure_succ {k t : ℕ} (n : ℕ → ℕ) (α : ℕ 
 
 /-- Worst-case expected loss $\sup_{p \in \Delta_k} \mathbb{E}_{\bar{\mathbf{P}}_{t, (p)}}
 [\ell(\hat{p}_t(X_0^{n_0}, \dots, X_t^{n_t}), p)]$ of a stage-`t` estimator `est`. -/
-noncomputable def worstCaseRisk {k : ℕ}
+@[expose] noncomputable def worstCaseRisk {k : ℕ}
     (loss : Convexity.StdSimplex ℝ≥0 (Fin k) → Convexity.StdSimplex ℝ≥0 (Fin k) → ℝ)
     (n : ℕ → ℕ) (α : ℕ → ℝ) (t : ℕ) (hα : ∀ i, 1 ≤ i → i ≤ t → α i ∈ Set.Icc (0 : ℝ) 1)
     (pHat : ∀ i : Fin t, StageEstimator n k i.1) (est : StageEstimator n k t) : ℝ :=
@@ -858,7 +861,7 @@ theorem worstCaseRisk_def {k : ℕ}
 
 /-- Stage-`t` minimax risk $r^\ell_{t, k} = \inf_{\hat{p}_t} \sup_{p \in \Delta_k}
 \mathbb{E}_{\bar{\mathbf{P}}_{t, (p)}}[\ell(\hat{p}_t(X_0^{n_0}, \dots, X_t^{n_t}), p)]$. -/
-noncomputable def minimaxRisk {k : ℕ}
+@[expose] noncomputable def minimaxRisk {k : ℕ}
     (loss : Convexity.StdSimplex ℝ≥0 (Fin k) → Convexity.StdSimplex ℝ≥0 (Fin k) → ℝ)
     (n : ℕ → ℕ) (α : ℕ → ℝ) (t : ℕ) (hα : ∀ i, 1 ≤ i → i ≤ t → α i ∈ Set.Icc (0 : ℝ) 1)
     (pHat : ∀ i : Fin t, StageEstimator n k i.1) : ℝ :=
@@ -909,7 +912,7 @@ variable {k : ℕ} (n : ℕ → ℕ) (α : ℕ → ℝ) (t : ℕ)
   (pHat : ∀ i : Fin t, StageEstimator n k i.1)
 
 /-- Worst-case expected $\ell_2^2$ risk of a stage-`t` estimator `est`. -/
-noncomputable def worstCaseL2SqRisk (est : StageEstimator n k t) : ℝ :=
+@[expose] noncomputable def worstCaseL2SqRisk (est : StageEstimator n k t) : ℝ :=
   worstCaseRisk l2SqLoss n α t hα pHat est
 
 /-- Explicit definition of `worstCaseL2SqRisk`. -/
@@ -917,7 +920,7 @@ theorem worstCaseL2SqRisk_def (est : StageEstimator n k t) :
     worstCaseL2SqRisk n α t hα pHat est = worstCaseRisk l2SqLoss n α t hα pHat est := rfl
 
 /-- Worst-case expected $\ell_1$ risk of a stage-`t` estimator `est`. -/
-noncomputable def worstCaseL1Risk (est : StageEstimator n k t) : ℝ :=
+@[expose] noncomputable def worstCaseL1Risk (est : StageEstimator n k t) : ℝ :=
   worstCaseRisk l1Loss n α t hα pHat est
 
 /-- Explicit definition of `worstCaseL1Risk`. -/
@@ -925,14 +928,14 @@ theorem worstCaseL1Risk_def (est : StageEstimator n k t) :
     worstCaseL1Risk n α t hα pHat est = worstCaseRisk l1Loss n α t hα pHat est := rfl
 
 /-- Stage-`t` minimax $\ell_2^2$ risk $r^{\ell_2^2}_{t, k}$. -/
-noncomputable def minimaxL2SqRisk : ℝ := minimaxRisk l2SqLoss n α t hα pHat
+@[expose] noncomputable def minimaxL2SqRisk : ℝ := minimaxRisk l2SqLoss n α t hα pHat
 
 /-- Explicit definition of `minimaxL2SqRisk`. -/
 theorem minimaxL2SqRisk_def :
     minimaxL2SqRisk n α t hα pHat = minimaxRisk l2SqLoss n α t hα pHat := rfl
 
 /-- Stage-`t` minimax $\ell_1$ risk $r^{\ell_1}_{t, k}$. -/
-noncomputable def minimaxL1Risk : ℝ := minimaxRisk l1Loss n α t hα pHat
+@[expose] noncomputable def minimaxL1Risk : ℝ := minimaxRisk l1Loss n α t hα pHat
 
 /-- Explicit definition of `minimaxL1Risk`. -/
 theorem minimaxL1Risk_def :
@@ -1138,7 +1141,7 @@ variable {k : ℕ} (n : ℕ → ℕ) (α : ℕ → ℝ) (t : ℕ)
 /-- Stage-`i` worst-case component under-estimation probability $g_i(\epsilon)$: equals `0` for
 `i = 0` or `t < i`, and for `1 ≤ i ≤ t` equals $\sup_{p \in \Delta_k} \max_{j \in \mathrm{Fin}\,k}
 \bar{\mathbf{P}}_{i-1, (p)}\{\hat{P}_{i-1}[j] < p[j] - \epsilon\}$. -/
-noncomputable def stageErrorProb (i : ℕ) (ε : ℝ) : ℝ :=
+@[expose] noncomputable def stageErrorProb (i : ℕ) (ε : ℝ) : ℝ :=
   if hi : 1 ≤ i ∧ i ≤ t then
     ⨆ p : Convexity.StdSimplex ℝ≥0 (Fin k),
       ⨆ j : Fin k,
@@ -1178,7 +1181,7 @@ theorem stageErrorProb_of_gt {i : ℕ} (hi : t < i) (ε : ℝ) :
   rw [stageErrorProb_def, dite_eq_right (by omega)]
 
 /-- Cumulative tail-error term $h_t(\epsilon) := \sum_{i=0}^t n_i \alpha_i g_i(\epsilon)$. -/
-noncomputable def cumulErrorTerm (ε : ℝ) : ℝ :=
+@[expose] noncomputable def cumulErrorTerm (ε : ℝ) : ℝ :=
   ∑ i ∈ Finset.range (t + 1), (n i : ℝ) * α i * stageErrorProb n α t hα pHat i ε
 
 /-- Explicit formula for `cumulErrorTerm`. -/

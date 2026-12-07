@@ -26,13 +26,13 @@ import TauCeti.Analysis.Convex.Sequence.Vertex
 import TauCeti.NumberTheory.NewtonPolygon.Mul
 
 /-!
-# Newton–Dumas Irreducibility and Factorization Criteria for `arXiv:2501.05375v4`
+# Newton–Dumas Irreducibility and Factorization Criteria for `arXiv:2501.05375v2`
 
 Formalization of Hoffmann's product theorem (`th:E`), the power-series Dumas irreducibility
 criterion (`th:6`) and its ceiling remark, the localization descent lemma (`L:1`), and the
 resulting irreducibility and multi-factorization criteria (`th:3`, `th:4`, `c:2`, `th:8`, `th:7`,
 `th:9`) from Section 2 of *Some factorization results for formal power series*
-(`arXiv:2501.05375v4`, Rishu Garg and Jitender Singh), proved under standard Lean axioms.
+(`arXiv:2501.05375v2`, Rishu Garg and Jitender Singh), proved under standard Lean axioms.
 
 ## Main declarations
 

@@ -1,5 +1,7 @@
 # High Order Weighted Extrapolation for Boundary Conditions for Finite Difference Methods on Complex Domains with Cartesian Meshes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Antonio Baeza, Pep Mulet, and David Zorío, *High Order Weighted Extrapolation for Boundary Conditions for Finite Difference Methods on Complex Domains with Cartesian Meshes* (`arXiv:2501.17106v1`, author-accepted manuscript; *Journal of Scientific Computing* **69**, 2016, DOI `10.1007/s10915-016-0188-7`).
 
 ## Formalization Notes

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yvain Bruned, Yingtong Hou, "Renormalising
-   Feynman diagrams with multi-indices", arXiv:2501.08151 (v1),
-   https://arxiv.org/abs/2501.08151v1. Original paper copyright (c) 2025 the author(s), licensed
+   Feynman diagrams with multi-indices", arXiv:2501.08151 (v3),
+   https://arxiv.org/abs/2501.08151v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ Formalizes the structural symmetry-factor ratios, rule-projection algebra homomo
 negative-degree multi-index/forest finsets, and formal counterterm and shifted-coupling power
 series `\gamma_k(T)` and `\Upsilon^{\alpha + \gamma}` used in Theorem `prop:exponential` of
 Yvain Bruned and Yingtong Hou, *Renormalising Feynman diagrams with multi-indices*
-(`arXiv:2501.08151v1`, `multi_indices_QFT.tex`, `L2845–2939`) under standard Lean axioms.
+(`arXiv:2501.08151v3`, `multi_indices_QFT.tex`, `L2845–2939`) under standard Lean axioms.
 
 ## Source correspondence
 

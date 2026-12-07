@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Helmut Linde, "An improved bound for the
-   ground state of a Schrödinger operator on a loop", arXiv:2504.20229 (v1),
+   ground state of a Schrödinger operator on a loop", arXiv:2504.20229 (v2),
    https://arxiv.org/abs/2504.20229. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,7 +39,7 @@ $C^2$ $2\pi$-periodic ground state eigenfunction $\psi > 0$ for the periodic one
 Schrödinger operator $H_V = -d^2/ds^2 + V(s)$ on $[0, 2\pi)$ with a continuous, nonnegative,
 $2\pi$-periodic potential $V : \mathbb{R} \to \mathbb{R}$, as used in Section 1 and Section 3.1
 of Helmut Linde's paper *An improved bound for the ground state energy of a Schrödinger operator
-on a loop* (`arXiv:2504.20229v1`).
+on a loop* (`arXiv:2504.20229v2`).
 
 The proof proceeds under standard Lean axioms by:
 1. Direct minimization of the periodic $H^1(0, 2\pi)$ Rayleigh energy using reflexive weak
@@ -66,7 +66,7 @@ The proof proceeds under standard Lean axioms by:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2504.20229v1`):
+* `main.tex` (`arXiv:2504.20229v2`):
   * Section 1 (`eq:HGamma`) and Section 3.1: variational characterization of $\lambda_V$ and
     existence of a strictly positive $C^2$ $2\pi$-periodic ground state eigenfunction $\psi > 0$.
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhongxuan Yang, "Variational principles for
    BS dimension under amenable group actions", arXiv:2507.00703,
-   https://arxiv.org/abs/2507.00703v1. Public domain dedication under CC0 1.0
+   https://arxiv.org/abs/2507.00703v2. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See

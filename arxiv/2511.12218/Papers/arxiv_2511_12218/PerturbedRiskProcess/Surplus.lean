@@ -30,10 +30,9 @@ import TauCeti.Probability.Independence.InfinitePi
 
 This module formalizes the diffusion-perturbed collective risk surplus process, strict ruin time,
 oscillation and claim ruin probabilities, zero-reserve oscillation ruin, maximal-aggregate-loss
-characterization, infinite-reserve decay, and distributional invariance in Section 4
-(`\label{section-diffusion}`, `\label{surplus-diffusion}`) of Lazaros Kanellopoulos, *Some
-continuity estimates for ruin probability and other ruin-related quantities* (`arXiv:2511.12218`),
-under standard Lean axioms.
+characterization, infinite-reserve decay, and distributional invariance in Section 4 (eq. 22)
+of Lazaros Kanellopoulos, *Some continuity estimates for ruin probability and other ruin-related
+quantities* (`arXiv:2511.12218v1`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -56,14 +55,14 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- `\label{section-diffusion}`, `\label{surplus-diffusion}`: `perturbedSurplus`, `perturbedRuinTime`,
+- Section 4, eq. (22) (lines 610–624): `perturbedSurplus`, `perturbedRuinTime`,
   `perturbedRuinProb`, `oscillationRuinProb`, `claimRuinProb`, `perturbedMaxAggregateLoss`,
   `perturbedRuinProb_eq_add`, `oscillationRuinProb_zero`, `claimRuinProb_zero`,
   `perturbedRuinProb_zero`, `perturbedRuinProb_eq_prob_maxAggregateLoss` (note that for
   `0 < σ`, `claimRuinProb_zero` proves `\psi_s(0) = 0`; see `README.md` for details).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -77,7 +76,7 @@ namespace Papers.arxiv_2511_12218
 section PerturbedSurplusDefs
 
 /-- Diffusion-perturbed classical risk surplus `u + c * t - ∑_{i < N(t)} X_i + σ * B(t)`. -/
-def perturbedSurplus {Ω : Type*} (u c σ : ℝ) (N : ℝ → Ω → ℕ) (X : ℕ → Ω → ℝ)
+@[expose] def perturbedSurplus {Ω : Type*} (u c σ : ℝ) (N : ℝ → Ω → ℕ) (X : ℕ → Ω → ℝ)
     (B : ℝ≥0 → Ω → ℝ) (t : ℝ) (ω : Ω) : ℝ :=
   u + c * t - (∑ i ∈ Finset.range (N t ω), X i ω) + σ * B t.toNNReal ω
 
@@ -90,7 +89,7 @@ theorem perturbedSurplus_def {Ω : Type*} (u c σ : ℝ) (N : ℝ → Ω → ℕ
       u + c * t - (∑ i ∈ Finset.range (N t ω), X i ω) + σ * B t.toNNReal ω := rfl
 
 /-- Time of strict ruin `inf {t ≥ 0 | perturbedSurplus u c σ N X B t ω < 0}` in `ℝ≥0∞`. -/
-def perturbedRuinTime {Ω : Type*} (u c σ : ℝ) (N : ℝ → Ω → ℕ) (X : ℕ → Ω → ℝ)
+@[expose] def perturbedRuinTime {Ω : Type*} (u c σ : ℝ) (N : ℝ → Ω → ℕ) (X : ℕ → Ω → ℝ)
     (B : ℝ≥0 → Ω → ℝ) (ω : Ω) : ℝ≥0∞ :=
   firstDownCrossing (fun t ↦ perturbedSurplus u c σ N X B t ω) 0
 
@@ -103,7 +102,7 @@ theorem perturbedRuinTime_def {Ω : Type*} (u c σ : ℝ) (N : ℝ → Ω → �
       firstDownCrossing (fun t ↦ perturbedSurplus u c σ N X B t ω) 0 := rfl
 
 /-- Total ultimate ruin probability `P(τ_u < ∞)` for the diffusion-perturbed risk model. -/
-def perturbedRuinProb {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (u c σ : ℝ)
+@[expose] def perturbedRuinProb {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (u c σ : ℝ)
     (N : ℝ → Ω → ℕ) (X : ℕ → Ω → ℝ) (B : ℝ≥0 → Ω → ℝ) : ℝ :=
   P.real {ω | perturbedRuinTime u c σ N X B ω < ⊤}
 
@@ -116,7 +115,7 @@ theorem perturbedRuinProb_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     perturbedRuinProb P u c σ N X B = P.real {ω | perturbedRuinTime u c σ N X B ω < ⊤} := rfl
 
 /-- Probability of ruin caused by oscillation `P(τ_u < ∞ ∧ U(τ_u) = 0)`. -/
-def oscillationRuinProb {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (u c σ : ℝ)
+@[expose] def oscillationRuinProb {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (u c σ : ℝ)
     (N : ℝ → Ω → ℕ) (X : ℕ → Ω → ℝ) (B : ℝ≥0 → Ω → ℝ) : ℝ :=
   P.real {ω | perturbedRuinTime u c σ N X B ω < ⊤ ∧
     perturbedSurplus u c σ N X B (perturbedRuinTime u c σ N X B ω).toReal ω = 0}
@@ -132,7 +131,7 @@ theorem oscillationRuinProb_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure �
       perturbedSurplus u c σ N X B (perturbedRuinTime u c σ N X B ω).toReal ω = 0} := rfl
 
 /-- Probability of ruin caused by a claim `P(τ_u < ∞ ∧ U(τ_u) < 0)`. -/
-def claimRuinProb {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (u c σ : ℝ)
+@[expose] def claimRuinProb {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (u c σ : ℝ)
     (N : ℝ → Ω → ℕ) (X : ℕ → Ω → ℝ) (B : ℝ≥0 → Ω → ℝ) : ℝ :=
   P.real {ω | perturbedRuinTime u c σ N X B ω < ⊤ ∧
     perturbedSurplus u c σ N X B (perturbedRuinTime u c σ N X B ω).toReal ω < 0}
@@ -148,7 +147,7 @@ theorem claimRuinProb_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (u 
       perturbedSurplus u c σ N X B (perturbedRuinTime u c σ N X B ω).toReal ω < 0} := rfl
 
 /-- Maximal aggregate loss `sup_{t ≥ 0} (∑_{i < N(t)} X_i - c * t - σ * B(t))`. -/
-def perturbedMaxAggregateLoss {Ω : Type*} (c σ : ℝ) (N : ℝ → Ω → ℕ) (X : ℕ → Ω → ℝ)
+@[expose] def perturbedMaxAggregateLoss {Ω : Type*} (c σ : ℝ) (N : ℝ → Ω → ℕ) (X : ℕ → Ω → ℝ)
     (B : ℝ≥0 → Ω → ℝ) (ω : Ω) : ℝ :=
   sSup ((fun t : ℝ ↦ (∑ i ∈ Finset.range (N t ω), X i ω) - c * t - σ * B t.toNNReal ω) '' Ici 0)
 

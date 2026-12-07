@@ -1,16 +1,18 @@
 # Flow Primitives and Infinitesimal Generators of Perron–Frobenius and Koopman Operators
 
-Lean 4 (`v4.36.0`, `module` system) formalization of Phanindra Tallapragada, *"Flow primitives and infinitesimal generators of Perron-Frobenius and Koopman operators"* (`arXiv:2511.07832v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`, `module` system) formalization of Phanindra Tallapragada, *"Flow primitives and infinitesimal generators of Perron-Frobenius and Koopman operators"* (`arXiv:2511.07832v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The notes below record three localized formula discrepancies identified while formalizing Phanindra Tallapragada, *"Flow primitives and infinitesimal generators of Perron-Frobenius and Koopman operators"* (`arXiv:2511.07832v1`, `PFK_tallapragada_srep.tex`). Each item below cites the exact compiled source location in `arXiv:2511.07832v1`, states the mathematical discrepancy, gives a compiling Lean 4 counterexample on smooth functions and operators satisfying all standing assumptions of the paper, and provides the sharp amended statement proved in the formalization.
+The notes below record three localized formula discrepancies identified while formalizing Phanindra Tallapragada, *"Flow primitives and infinitesimal generators of Perron-Frobenius and Koopman operators"* (`arXiv:2511.07832v2`, `PFK_tallapragada_srep.tex`). Each item below cites the exact compiled source location in `arXiv:2511.07832v2`, states the mathematical discrepancy, gives a compiling Lean 4 counterexample on smooth functions and operators satisfying all standing assumptions of the paper, and provides the sharp amended statement proved in the formalization.
 
 ---
 
 ### 1. Missing Divergence-Gradient Term in $\mathcal{A}^2 \rho$ (Section 3, Line 232)
 
-- **Source location**: `PFK_tallapragada_srep.tex` (`arXiv:2511.07832v1`), Section 3, unnumbered display on lines 229–234 (specifically line 232).
+- **Source location**: `PFK_tallapragada_srep.tex` (`arXiv:2511.07832v2`), Section 3, unnumbered display on lines 229–234 (specifically line 232).
 - **Note**: For a vector field $f : \mathbb{R}^n \to \mathbb{R}^n$ with Perron–Frobenius generator $\mathcal{A}\rho = -\nabla \cdot (\rho f) = -(\nabla \cdot f)\rho - f \cdot \nabla\rho$, the source writes
   $$\mathcal{A}^2 = (\nabla \cdot f)^2 + 2(\nabla \cdot f)\sum_{i=1}^n f_i \frac{\partial}{\partial x_i} + \sum_{i=1}^n \sum_{j=1}^n \left(f_i f_j \frac{\partial^2}{\partial x_i \partial x_j} + f_i \frac{\partial f_j}{\partial x_i} \frac{\partial}{\partial x_j}\right).$$
   Applying $\mathcal{A}$ to $\mathcal{A}\rho = -(\nabla \cdot f)\rho - \sum_{j=1}^n f_j \frac{\partial \rho}{\partial x_j}$ also differentiates the scalar coefficient $\nabla \cdot f$ along $f$, producing an additional zeroth-order term $(f \cdot \nabla(\nabla \cdot f))\rho$:
@@ -24,7 +26,7 @@ The notes below record three localized formula discrepancies identified while fo
 
 ### 2. Missing Divergence Term in $[\mathcal{A}_1, \mathcal{A}_2]\rho$ (Section 3.1, Lemma 2, Line 297)
 
-- **Source location**: `PFK_tallapragada_srep.tex` (`arXiv:2511.07832v1`), Section 3.1 ("Sum of vector fields", line 248), Lemma 2 (line 297) and its proof (lines 302–307).
+- **Source location**: `PFK_tallapragada_srep.tex` (`arXiv:2511.07832v2`), Section 3.1 ("Sum of vector fields", line 248), Lemma 2 (line 297) and its proof (lines 302–307).
 - **Note**: For vector fields $g, h : \mathbb{R}^n \to \mathbb{R}^n$ with Perron–Frobenius generators $\mathcal{A}_1 \rho = -\nabla \cdot (\rho g)$ and $\mathcal{A}_2 \rho = -\nabla \cdot (\rho h)$, Lemma 2 states $[\mathcal{A}_1, \mathcal{A}_2] = [g, h] \cdot \nabla$ (canceling the zeroth-order terms $(\nabla \cdot g)(\nabla \cdot h)$ on lines 302–304 while omitting $g \cdot \nabla(\nabla \cdot h) - h \cdot \nabla(\nabla \cdot g)$). Using the divergence identity $\nabla \cdot [g, h] = g \cdot \nabla(\nabla \cdot h) - h \cdot \nabla(\nabla \cdot g)$, the exact commutator is
   $$[\mathcal{A}_1, \mathcal{A}_2]\rho = (\nabla \cdot [g, h])\rho + [g, h] \cdot \nabla\rho = -\mathcal{A}_{[g, h]}\rho.$$
   The stated formula $[g, h] \cdot \nabla\rho$ holds when $\nabla \cdot [g, h] = 0$ (in particular, when $g$ and $h$ are divergence-free, in which case $[\mathcal{A}_1, \mathcal{A}_2]\rho = [g, h] \cdot \nabla\rho = -\mathcal{A}_{[g, h]}\rho$ because $\mathcal{A}_{[g, h]}\rho = -[g, h] \cdot \nabla\rho$), but differs when $\nabla \cdot [g, h] \neq 0$. Note that Corollary 1 (`lieBracket_eq_zero_iff_pfDensity_comm` and `lieBracket_eq_zero_iff_pfGeneratorCommutator_eq_zero`) remains valid as stated because $[g, h] = 0$ implies $\nabla \cdot [g, h] = 0$.
@@ -36,7 +38,7 @@ The notes below record three localized formula discrepancies identified while fo
 
 ### 3. Nested PF Commutator Formula and Cubic BCH Coefficient (Section 3.2, Lines 379, 387, and 395)
 
-- **Source location**: `PFK_tallapragada_srep.tex` (`arXiv:2511.07832v1`), Section 3.2, unnumbered display on lines 377–379 (line 379), Eq. (27) on line 387, and unnumbered display on lines 393–396 (line 395).
+- **Source location**: `PFK_tallapragada_srep.tex` (`arXiv:2511.07832v2`), Section 3.2, unnumbered display on lines 377–379 (line 379), Eq. (27) on line 387, and unnumbered display on lines 393–396 (line 395).
 - **Note**:
   1. **Nested Perron–Frobenius commutator (Eq. (27), line 387)**: The source writes
      $$[\mathcal{A}_1, [\mathcal{A}_1, \mathcal{A}_2]] = [g \cdot \nabla, [g, h] \cdot \nabla] = [g, [g, h]] \cdot \nabla.$$
@@ -62,14 +64,14 @@ The notes below record three localized formula discrepancies identified while fo
 - **Title**: *Flow primitives and infinitesimal generators of Perron-Frobenius and Koopman operators*
 - **Author(s)**: Phanindra Tallapragada
 - **Copyright**: Copyright © 2026 Phanindra Tallapragada (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.07832 (`arXiv:2511.07832v1`); arXiv nlin.CD (2026)
+- **Source**: https://arxiv.org/abs/2511.07832 (`arXiv:2511.07832v2`); arXiv nlin.CD (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Mathematical Summary
 
-This formalization covers all analytical definitions, operator identities, commutator theorems, Baker–Campbell–Hausdorff (BCH) cubic expansions, symmetric $O(t^3)$ splitting error bounds, parameter-perturbation estimates, extended dynamic mode decomposition (EDMD) characterizations, and smooth benchmark dynamical systems in Sections 2–4.2 of `PFK_tallapragada_srep.tex` (`arXiv:2511.07832v1`), with zero `sorry`s under standard Lean axioms:
+This formalization covers all analytical definitions, operator identities, commutator theorems, Baker–Campbell–Hausdorff (BCH) cubic expansions, symmetric $O(t^3)$ splitting error bounds, parameter-perturbation estimates, extended dynamic mode decomposition (EDMD) characterizations, and smooth benchmark dynamical systems in Sections 2–4.2 of `PFK_tallapragada_srep.tex` (`arXiv:2511.07832v2`), with zero `sorry`s under standard Lean axioms:
 
 - **Formalized mathematical content**:
   - Pushforward Perron–Frobenius density $\mathcal{P}^t \rho(x) = \rho(\Phi_{-t}(x)) \lvert \det D\Phi_{-t}(x) \rvert$ and Koopman composition operator $\mathcal{K}^t \theta(x) = \theta(\Phi_t(x))$ along global flows of Lipschitz vector fields on $\mathbb{R}^n$, Liouville's Jacobian determinant formula, the continuity and Koopman transport PDEs, $L^1$–$L^\infty$ duality, and second-iterate formulas $\mathcal{A}^2 \rho$ and $\mathcal{C}^2 \theta$ (Sections 2 and 3).
@@ -78,12 +80,12 @@ This formalization covers all analytical definitions, operator identities, commu
   - Time-rescaling homogeneity $\mathcal{P}_{\epsilon f}^t = \mathcal{P}_f^{\epsilon t}$ and $\mathcal{K}_{\epsilon f}^t = \mathcal{K}_f^{\epsilon t}$, first-order parameter sensitivity fields, divergence-free preservation, Grönwall flow and operator linearization bounds, and $O(|t|^3 + \epsilon^2 |t| e^{L |t|})$ parameter-perturbation symmetric splitting estimates (Section 3.3).
   - Variational Frobenius least-squares characterization of minimum-norm EDMD Koopman and Perron–Frobenius matrices via the Moore–Penrose pseudoinverse (`Matrix.pinv`), Gram-matrix adjoint compatibility, and the $L^2$ Hilbert-space adjoint relation (Section 4).
   - Smoothness, divergence-freeness, global Lipschitz continuity, non-commutativity, and $O(t^3)$ / parameter-splitting bounds for the regularized two-rotlet flow, perturbed simple pendulum, and Duffing oscillator (Sections 4.1–4.2).
-- **Source formula discrepancies**: Three localized formula discrepancies in the compiled source text (`PFK_tallapragada_srep.tex`, `arXiv:2511.07832v1`)—the missing $(f \cdot \nabla(\nabla \cdot f))\rho$ term in $\mathcal{A}^2 \rho$ (Section 3, line 232), the missing $(\nabla \cdot [g, h])\rho$ term in $[\mathcal{A}_1, \mathcal{A}_2]\rho$ (Section 3.1, Lemma 2, line 297), and the nested PF commutator sign/divergence term (Section 3.2, Eq. (27), line 387) together with the $\frac{1}{48}$ vs. $\frac{1}{12}$ cubic BCH nested-commutator coefficient (Section 3.2, lines 379 and 395)—are documented in `## Formalization Notes`, proved not holding as written via compiling smooth counterexamples, and repaired with sharp identities.
+- **Source formula discrepancies**: Three localized formula discrepancies in the compiled source text (`PFK_tallapragada_srep.tex`, `arXiv:2511.07832v2`)—the missing $(f \cdot \nabla(\nabla \cdot f))\rho$ term in $\mathcal{A}^2 \rho$ (Section 3, line 232), the missing $(\nabla \cdot [g, h])\rho$ term in $[\mathcal{A}_1, \mathcal{A}_2]\rho$ (Section 3.1, Lemma 2, line 297), and the nested PF commutator sign/divergence term (Section 3.2, Eq. (27), line 387) together with the $\frac{1}{48}$ vs. $\frac{1}{12}$ cubic BCH nested-commutator coefficient (Section 3.2, lines 379 and 395)—are documented in `## Formalization Notes`, proved not holding as written via compiling smooth counterexamples, and repaired with sharp identities.
 - **Unformalized empirical numerical experiments**: The MATLAB numerical simulations in Section 4 (161×161-grid and 225-radial-basis-function EDMD discretizations, direct numerical integration of 1,450–1,600 Gaussian-sampled particle trajectories, and `expm` scaling-and-squaring comparisons in Figures 1–4) are empirical computational illustrations rather than formal mathematical propositions and are outside the scope of this formalization.
 
 ## Module & Source Mapping
 
-| Source Section (`PFK_tallapragada_srep.tex`, `arXiv:2511.07832v1`) | Lean Module | Key Declarations |
+| Source Section (`PFK_tallapragada_srep.tex`, `arXiv:2511.07832v2`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
 | Umbrella export (Sections 2–4.2) | [`Papers/arxiv-2511.07832.lean`](Papers/arxiv_2511_07832/) | Re-exports all 7 modules under `Papers.arxiv_2511_07832` |
 | Section 2: PF & Koopman operators, Liouville's formula, generators, PDEs, duality | [`Operators.lean`](Papers/arxiv_2511_07832/Operators.lean) | `coordDeriv`, `vecDiv`, `IsDivFree`, `pfDensity`, `koopmanDensity`, `pfGenerator`, `koopmanGenerator`, `hasDerivAt_det_fderiv_flowOfLipschitz`, `hasDerivAt_pfDensity`, `hasDerivAt_koopmanOp`, `integral_koopmanOp_mul_eq_integral_mul_pfDensity` |

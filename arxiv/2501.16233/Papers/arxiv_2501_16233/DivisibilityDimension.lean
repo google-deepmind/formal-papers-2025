@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. Sunil Chandran, Jinia Ghosh,
-   "Boxicity and Cubicity of Divisor Graphs and Power Graphs", arXiv:2501.16233 (v1),
+   "Boxicity and Cubicity of Divisor Graphs and Power Graphs", arXiv:2501.16233 (v2),
    https://arxiv.org/abs/2501.16233. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Papers.arxiv_2501_16233.UpperBound
 
 Formalization of Section 1.6 of L. Sunil Chandran and Jinia Ghosh,
 *"Boxicity and Cubicity of Divisor Graphs and Power Graphs"*
-([arXiv:2501.16233v1](https://arxiv.org/abs/2501.16233)):
+([arXiv:2501.16233v2](https://arxiv.org/abs/2501.16233)):
 
 1. Explicit prime-valuation bucket linear extensions $L_i$ on `DivisorPoset n` ordering buckets
    $S_{i,0} < S_{i,1} < \dots < S_{i,a_i}$ and breaking ties within each bucket $S_{i,j}$ by

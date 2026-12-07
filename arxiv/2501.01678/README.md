@@ -1,10 +1,12 @@
-# Combinatorial Calabi Flow for Ideal Circle Pattern (`arXiv:2501.01678v1`)
+# Combinatorial Calabi Flow for Ideal Circle Pattern (`arXiv:2501.01678v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Complete Lean 4 (`v4.36.0`) formalization of Shengyu Li and Zhigang Wang, *Combinatorial Calabi flow for ideal circle pattern*, Journal of Geometric Analysis (2025), covering every definition, lemma, and theorem in the paper with `0 sorry` and `0` megatheorems under standard Lean axioms.
 
 ## Formalization Notes
 
-During the Lean 4 formalization of Shengyu Li and Zhigang Wang, *Combinatorial Calabi flow for ideal circle pattern* (`arXiv:2501.01678v1`, *Journal of Geometric Analysis* **35** (2025), Article 135), two domain/boundary subtleties were identified in auxiliary convexity lemmas in Sections 3 and 4. Neither issue affects the main theorems of the paper (Theorem A, Theorem 1, Theorem 2, Theorem 3, or Theorem 4), all of which hold unconditionally as stated and are proved in full under standard Lean axioms.
+During the Lean 4 formalization of Shengyu Li and Zhigang Wang, *Combinatorial Calabi flow for ideal circle pattern* (`arXiv:2501.01678v2`, *Journal of Geometric Analysis* **35** (2025), Article 135), two domain/boundary subtleties were identified in auxiliary convexity lemmas in Sections 3 and 4. Neither issue affects the main theorems of the paper (Theorem A, Theorem 1, Theorem 2, Theorem 3, or Theorem 4), all of which hold unconditionally as stated and are proved in full under standard Lean axioms.
 
 ---
 
@@ -63,7 +65,7 @@ In [EuclideanCalabiFlow.lean](Papers/arxiv_2501_01678/EuclideanCalabiFlow.lean) 
 
 - **Original Paper**: Shengyu Li and Zhigang Wang, *Combinatorial Calabi flow for ideal circle pattern*, *Journal of Geometric Analysis* **35** (2025), Article 135.
 - **Copyright**: Copyright (c) 2025 Shengyu Li and Zhigang Wang.
-- **Preprint / DOI**: `arXiv:2501.01678v1` ([https://arxiv.org/abs/2501.01678](https://arxiv.org/abs/2501.01678)) | [https://doi.org/10.1007/s12220-025-01993-7](https://doi.org/10.1007/s12220-025-01993-7)
+- **Preprint / DOI**: `arXiv:2501.01678v2` ([https://arxiv.org/abs/2501.01678](https://arxiv.org/abs/2501.01678)) | [https://doi.org/10.1007/s12220-025-01993-7](https://doi.org/10.1007/s12220-025-01993-7)
 - **Source License**: Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); legal code at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)), provided without warranties.
 - **Formalization Adaptation**: Adapted (AI-generated Lean 4 translation and formalization of mathematical statements and proofs) released under Apache 2.0 as part of Formal Papers. No endorsement by the original authors is implied.
 

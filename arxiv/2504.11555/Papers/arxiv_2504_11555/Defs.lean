@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yahya Sattar, Sunmook Choi, Yassir Jedra,
    Maryam Fazel, Sarah Dean, "Sub-optimality of the Separation Principle for Quadratic Control
-   from Bilinear Observations", arXiv:2504.11555, https://arxiv.org/abs/2504.11555. Original
+   from Bilinear Observations", arXiv:2504.11555v2, https://arxiv.org/abs/2504.11555. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -41,40 +41,40 @@ built directly on canonical `Matrix`, `Matrix.riccatiStep`, `Matrix.lqrGain`,
 
 ## Main declarations
 
-- `Papers.«arxiv-2504.11555».bilinearObsMatrix`,
-  `Papers.«arxiv-2504.11555».InfoHistory`, `Papers.«arxiv-2504.11555».AdmissiblePolicy`,
-  `Papers.«arxiv-2504.11555».IsMeasurableAdmissiblePolicy`,
-  `Papers.«arxiv-2504.11555».ldsboStep`, `Papers.«arxiv-2504.11555».ldsboState`,
-  `Papers.«arxiv-2504.11555».ldsboOutput`, `Papers.«arxiv-2504.11555».ldsboControl`,
-  `Papers.«arxiv-2504.11555».ldsboHistory`, `Papers.«arxiv-2504.11555».finiteHorizonQuadraticCost`,
-  `Papers.«arxiv-2504.11555».expectedFiniteHorizonCost`,
-  `Papers.«arxiv-2504.11555».IsFiniteCostPolicy`,
-  `Papers.«arxiv-2504.11555».IsOptimalAdmissiblePolicy`.
-- `Papers.«arxiv-2504.11555».IsWellPosedCostMatrices`,
-  `Papers.«arxiv-2504.11555».IsWellPosedNoiseCov`.
-- `Papers.«arxiv-2504.11555».bilinearKalmanGain`,
-  `Papers.«arxiv-2504.11555».bilinearKalmanCovStep`,
-  `Papers.«arxiv-2504.11555».bilinearKalmanCovStep_eq_add_gain`,
-  `Papers.«arxiv-2504.11555».bilinearKalmanStateStep`,
-  `Papers.«arxiv-2504.11555».bilinearKalmanCov`, `Papers.«arxiv-2504.11555».bilinearKalmanState`,
-  `Papers.«arxiv-2504.11555».posSemidef_bilinearKalmanCov`.
-- `Papers.«arxiv-2504.11555».lqgRiccatiK`, `Papers.«arxiv-2504.11555».lqgRiccatiP`,
-  `Papers.«arxiv-2504.11555».lqgGain`, `Papers.«arxiv-2504.11555».lqgPolicyInput`,
-  `Papers.«arxiv-2504.11555».lqgAdmissiblePolicy`.
+- `Papers.arxiv_2504_11555.bilinearObsMatrix`,
+  `Papers.arxiv_2504_11555.InfoHistory`, `Papers.arxiv_2504_11555.AdmissiblePolicy`,
+  `Papers.arxiv_2504_11555.IsMeasurableAdmissiblePolicy`,
+  `Papers.arxiv_2504_11555.ldsboStep`, `Papers.arxiv_2504_11555.ldsboState`,
+  `Papers.arxiv_2504_11555.ldsboOutput`, `Papers.arxiv_2504_11555.ldsboControl`,
+  `Papers.arxiv_2504_11555.ldsboHistory`, `Papers.arxiv_2504_11555.finiteHorizonQuadraticCost`,
+  `Papers.arxiv_2504_11555.expectedFiniteHorizonCost`,
+  `Papers.arxiv_2504_11555.IsFiniteCostPolicy`,
+  `Papers.arxiv_2504_11555.IsOptimalAdmissiblePolicy`.
+- `Papers.arxiv_2504_11555.IsWellPosedCostMatrices`,
+  `Papers.arxiv_2504_11555.IsWellPosedNoiseCov`.
+- `Papers.arxiv_2504_11555.bilinearKalmanGain`,
+  `Papers.arxiv_2504_11555.bilinearKalmanCovStep`,
+  `Papers.arxiv_2504_11555.bilinearKalmanCovStep_eq_add_gain`,
+  `Papers.arxiv_2504_11555.bilinearKalmanStateStep`,
+  `Papers.arxiv_2504_11555.bilinearKalmanCov`, `Papers.arxiv_2504_11555.bilinearKalmanState`,
+  `Papers.arxiv_2504_11555.posSemidef_bilinearKalmanCov`.
+- `Papers.arxiv_2504_11555.lqgRiccatiK`, `Papers.arxiv_2504_11555.lqgRiccatiP`,
+  `Papers.arxiv_2504_11555.lqgGain`, `Papers.arxiv_2504_11555.lqgPolicyInput`,
+  `Papers.arxiv_2504_11555.lqgAdmissiblePolicy`.
 
 ## Source correspondence
 
-Formalized from `newfile.tex` (`arXiv:2504.11555`):
-- `\label{eqn: dynamics update}`: `bilinearObsMatrix`, `ldsboState`, `ldsboOutput`.
-- `\label{eqn:bilinear LQG}`: `finiteHorizonQuadraticCost`, `expectedFiniteHorizonCost`,
+Formalized from `newfile.tex` (`arXiv:2504.11555v2`):
+- Eq. `(2.1)` (`newfile.tex:1247-1251`): `bilinearObsMatrix`, `ldsboState`, `ldsboOutput`.
+- Eq. `(2.2)` (`newfile.tex:1254-1259`): `finiteHorizonQuadraticCost`, `expectedFiniteHorizonCost`,
   `IsOptimalAdmissiblePolicy`.
-- `\label{assump noise, initial, cost}`: `IsWellPosedCostMatrices`, `IsWellPosedNoiseCov`.
-- `\label{def:admissible policy}`: `InfoHistory`, `AdmissiblePolicy`,
+- Assumption 1 (`newfile.tex:1261-1262`): `IsWellPosedCostMatrices`, `IsWellPosedNoiseCov`.
+- Definition 1 (`newfile.tex:1265-1267`): `InfoHistory`, `AdmissiblePolicy`,
   `IsMeasurableAdmissiblePolicy`, `ldsboHistory`.
-- `\label{def:Kalman Filtering}`: `bilinearKalmanGain`, `bilinearKalmanCovStep`,
-  `bilinearKalmanCovStep_eq_add_gain`, `bilinearKalmanStateStep`, `bilinearKalmanCov`,
-  `bilinearKalmanState`.
-- `\label{def:Separation principle}`, `\label{eqn:LQG Policy}`, `\label{eqn:LQG Riccati}`:
+- Definition 2 / Sec. 2.2 (`newfile.tex:1272-1291`): `bilinearKalmanGain`,
+  `bilinearKalmanCovStep`, `bilinearKalmanCovStep_eq_add_gain`, `bilinearKalmanStateStep`,
+  `bilinearKalmanCov`, `bilinearKalmanState`.
+- Definition 2 (`newfile.tex:1303-1305`), Eq. `(3.1)`–`(3.2)` (`newfile.tex:1307-1317`):
   `lqgRiccatiK`, `lqgRiccatiP`, `lqgGain`, `lqgPolicyInput`, `lqgAdmissiblePolicy`.
 -/
 
@@ -133,7 +133,7 @@ def IsMeasurableAdmissiblePolicy (μ : AdmissiblePolicy p m) : Prop :=
   ∀ t : ℕ, Measurable (μ t)
 
 /-- Characterization of `IsMeasurableAdmissiblePolicy`. -/
-@[simp, grind =]
+@[grind =]
 lemma isMeasurableAdmissiblePolicy_iff (μ : AdmissiblePolicy p m) :
     IsMeasurableAdmissiblePolicy μ ↔ ∀ t : ℕ, Measurable (μ t) := Iff.rfl
 
@@ -361,7 +361,7 @@ def IsFiniteCostPolicy {Ω : Type*} [Fintype n] [Fintype p]
       (ldsboControl A B C₀ C (x₀ ω) (fun k ↦ w k ω) (fun k ↦ z k ω) μ)) P
 
 /-- Characterization of `IsFiniteCostPolicy`. -/
-@[simp, grind =]
+@[grind =]
 lemma isFiniteCostPolicy_iff {Ω : Type*} [Fintype n] [Fintype p]
     [MeasurableSpace Ω] (A : Matrix n n ℝ) (B : Matrix n p ℝ)
     (C₀ : Matrix m n ℝ) (C : p → Matrix m n ℝ)
@@ -388,7 +388,7 @@ def IsOptimalAdmissiblePolicy {Ω : Type*} [Fintype n] [Fintype p]
         expectedFiniteHorizonCost A B C₀ C Q Q_T R T P x₀ w z μ
 
 /-- Characterization of `IsOptimalAdmissiblePolicy`. -/
-@[simp, grind =]
+@[grind =]
 lemma isOptimalAdmissiblePolicy_iff {Ω : Type*} [Fintype n] [Fintype p]
     [MeasurableSpace Ω] (A : Matrix n n ℝ) (B : Matrix n p ℝ)
     (C₀ : Matrix m n ℝ) (C : p → Matrix m n ℝ)
@@ -415,7 +415,7 @@ def IsWellPosedCostMatrices (Q Q_T : Matrix n n ℝ) (R : Matrix p p ℝ) : Prop
   Q_T.PosDef ∧ Q.PosDef ∧ R.PosDef
 
 /-- Characterization of `IsWellPosedCostMatrices`. -/
-@[simp, grind =]
+@[grind =]
 lemma isWellPosedCostMatrices_iff {Q Q_T : Matrix n n ℝ} {R : Matrix p p ℝ} :
     IsWellPosedCostMatrices Q Q_T R ↔ Q_T.PosDef ∧ Q.PosDef ∧ R.PosDef := Iff.rfl
 
@@ -425,7 +425,7 @@ def IsWellPosedNoiseCov (cov₀ covW : Matrix n n ℝ) (covZ : Matrix m m ℝ) :
   cov₀.PosSemidef ∧ covW.PosSemidef ∧ covZ.PosDef
 
 /-- Characterization of `IsWellPosedNoiseCov`. -/
-@[simp, grind =]
+@[grind =]
 lemma isWellPosedNoiseCov_iff {cov₀ covW : Matrix n n ℝ} {covZ : Matrix m m ℝ} :
     IsWellPosedNoiseCov cov₀ covW covZ ↔
       cov₀.PosSemidef ∧ covW.PosSemidef ∧ covZ.PosDef := Iff.rfl

@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2510.26631"
-  description: "Lean 4 formalization of \"Natural methods of unsupervised topological alignment\" (arXiv:2510.26631v1)."
+  description: "Lean 4 formalization of \"Natural methods of unsupervised topological alignment\" (arXiv:2510.26631v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2510.26631"
     source_category: "arxiv"
     arxiv: "2510.26631"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2026-09-21"
     updated_date: "2026-09-22"
     venue: "arXiv math.FA (2026)"

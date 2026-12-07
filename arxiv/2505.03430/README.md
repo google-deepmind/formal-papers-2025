@@ -1,5 +1,7 @@
 # Formalization of *Exact solutions of fluid equations on a sphere* (`arXiv:2505.03430v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical discrepancies identified in the compiled LaTeX source (`main.tex`) of Sun-Chul Kim and Habin Yim, *Exact solutions of fluid equations on a sphere* (`arXiv:2505.03430v1`), together with their formal counterexamples and sharp corrected statements in `Papers/arxiv_2505_03430/`.

@@ -1,6 +1,8 @@
-# Boundedness and norm of certain $p$-adic Hardy--Littlewood--Pólya-type operators (`arXiv:2505.09335v2`)
+# Boundedness and norm of certain $p$-adic Hardy--Littlewood--Pólya-type operators (`arXiv:2505.09335v7`)
 
-Lean 4 formalization of Jianjun Jin and Huabing Li's preprint *"Boundedness and norm of certain $p$-adic Hardy-Littlewood-Pólya-type operators"* (`arXiv:2505.09335v2`, source `HLP-p-adic.tex`, 2025-11-21), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v7 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Jianjun Jin and Huabing Li's preprint *"Boundedness and norm of certain $p$-adic Hardy-Littlewood-Pólya-type operators"* (`arXiv:2505.09335v7`, source `HLP-p-adic.tex`, 2025-11-21), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
@@ -14,7 +16,7 @@ Lean 4 formalization of Jianjun Jin and Huabing Li's preprint *"Boundedness and 
   - Section 7 (`HLP-p-adic.tex` lines 929 and 939): $\mathcal{I}_1(x)$ and $\mathcal{I}_2(y)$ drop the Haar factor $(1 - p^{-1})$ from Lemma 2.5 (`hlp_unbounded_L1_of_one_lt`, `hlp_unbounded_Linf_left`, and `hlp_unbounded_Linf_to_L1` retain the exact constant).
   - Section 7 (`HLP-p-adic.tex` lines 941–943): for $1 < r < q = \infty$, the preprint invokes an adjoint reduction analogous to Remark 7.1; in `hlp_unbounded_Linf_left`, unboundedness is proved directly across all $1 \le r < \infty$ by testing the nonzero constant function `fun _ ↦ 1` $\in L^\infty$ (and verifying both a.e. divergence when the kernel slice fails to converge and failure of $L^r_\beta$ membership of $|y|_p^{\mu+\nu+1-\lambda}$ via `not_memLp_norm_rpow`).
 
-Source checked: Jianjun Jin and Huabing Li, *"Boundedness and norm of certain $p$-adic Hardy-Littlewood-Pólya-type operators"*, `HLP-p-adic.tex` (`arXiv:2505.09335v2`, version dated 2025-11-21).
+Source checked: Jianjun Jin and Huabing Li, *"Boundedness and norm of certain $p$-adic Hardy-Littlewood-Pólya-type operators"*, `HLP-p-adic.tex` (`arXiv:2505.09335v7`, version dated 2025-11-21).
 
 ### 1. Theorem 1.8 ($L^\infty \to L^\infty$ Boundedness and Operator Norm)
 
@@ -41,7 +43,7 @@ Source checked: Jianjun Jin and Huabing Li, *"Boundedness and norm of certain $p
 - **Title**: *Boundedness and norm of certain p-adic Hardy-Littlewood-Pólya-type operators*
 - **Author(s)**: Jianjun Jin, Huabing Li
 - **Copyright**: Copyright © 2025 Jianjun Jin, Huabing Li (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.09335 (`arXiv:2505.09335v2`); arXiv math.FA (2025)
+- **Source**: https://arxiv.org/abs/2505.09335 (`arXiv:2505.09335v7`); arXiv math.FA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

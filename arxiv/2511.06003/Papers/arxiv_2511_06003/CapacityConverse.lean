@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Atsushi Miki, Toshiyasu Matsushima,
    "Necessary and Sufficient Conditions for Capacity-Achieving Private Information Retrieval
-   with Adversarial Servers", arXiv:2511.06003 (v1), https://arxiv.org/abs/2511.06003. Original
+   with Adversarial Servers", arXiv:2511.06003 (v4), https://arxiv.org/abs/2511.06003. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,28 +14,35 @@ module
 public import Papers.arxiv_2511_06003.Capacity
 
 import Mathlib.Tactic
+import Papers.arxiv_2511_06003.RankHan
 
 /-!
 # Sun–Jafar Linear PIR Converse and Repaired Capacity Rank Theorems (Sections 5.3 & 5.5)
 
 Formalizes the information-theoretic linear PIR converse and repaired necessary and sufficient
 rank conditions for capacity-achieving basic, robust, Byzantine, and colluding PIR schemes in
-Miki–Matsushima (`arXiv:2511.06003v1`):
+Miki–Matsushima (`arXiv:2511.06003v4`), with `B`-Byzantine error-correctability equivalence and
+non-uniform row-height generalizations in `Papers.arxiv_2511_06003.CapacityExtensions`:
 
 * **Sun–Jafar Linear PIR Converse** (`expectedStackedRank_ge_geomSum`,
   `downloadRate_le_colludingCapacity`).
-* **Repaired Theorem 5 (Colluding PIR)** (`forall_downloadRate_eq_colludingCapacity_iff`).
+* **Repaired Theorem 5 (Colluding PIR)** (`forall_downloadRate_eq_colludingCapacity_iff`,
+  `satisfiesColludingCapacityRankCondition_of_forall_downloadRate_eq`).
 * **Repaired Lemma 4 (Basic PIR)** (`downloadRate_le_robustCapacity`,
-  `forall_downloadRate_eq_robustCapacity_iff`).
+  `forall_downloadRate_eq_robustCapacity_iff`,
+  `satisfiesBasicCapacityRankCondition_of_forall_downloadRate_eq`).
 * **Repaired Theorem 3 (Robust and Byzantine PIR)**
   (`forall_subsetSubmatrix_compl_rank_eq_iff_stackedSubmatrix`,
   `robust_subset_downloadRate_le_robustCapacity`,
+  `robust_full_downloadRate_le_robustCapacity`,
   `forall_robust_subset_downloadRate_eq_robustCapacity_iff`,
+  `satisfiesRobustCapacityRankCondition_of_forall_downloadRate_eq`,
   `byzantine_downloadRate_le_byzantineCapacity`,
-  `forall_byzantine_downloadRate_eq_byzantineCapacity_iff`).
+  `forall_byzantine_downloadRate_eq_byzantineCapacity_iff`,
+  `satisfiesByzantineCapacityRankCondition_of_forall_downloadRate_eq`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_06003
 
@@ -890,5 +897,363 @@ theorem forall_byzantine_downloadRate_eq_byzantineCapacity_iff
   exact forall_robust_subset_downloadRate_eq_robustCapacity_iff hS hM hLw Q hcorr hpriv
 
 end RepairedTheorem3
+
+/-! ## Literal Necessity Corollaries (Lemma 4, Theorem 3, and Theorem 5) -/
+
+section LiteralNecessity
+
+/-- **Necessity of literal Theorem 5**: achieving colluding PIR capacity
+$\mathcal{C}_{\mathrm{Col}}(S, T, M)$ across all messages implies
+`SatisfiesColludingCapacityRankCondition` for every $(m, f)$. -/
+theorem satisfiesColludingCapacityRankCondition_of_forall_downloadRate_eq
+    {S T M Lw Lq : ℕ} {F K : Type*}
+    [Field K] [DecidableEq K] [Fintype F] [Nonempty F]
+    (hM : 1 ≤ M) (hT : 1 ≤ T) (hTS : T < S) (hLw : 0 < Lw)
+    (Q : Fin M → F → LinearPIRQuery S M Lw (fun _ ↦ Lq) K)
+    (hcorr : ∀ m f, (Q m f).SatisfiesCorrectnessCondition m)
+    (hpriv : ∀ T_set : Finset (Fin S), T_set.card = T →
+      ∀ (m m' : Fin M) (qT : T_set → (Fin M → Matrix (Fin Lq) (Fin Lw) K)),
+        (feasibleFactors (linearQueryConstructor Q) m T_set qT).card =
+          (feasibleFactors (linearQueryConstructor Q) m' T_set qT).card)
+    (hrate : ∀ m : Fin M,
+      downloadRate (Lw : ℝ) (expectedServerDownloadRank Q m) = colludingCapacity S T M)
+    (m : Fin M) (f : F) :
+    (Q m f).SatisfiesColludingCapacityRankCondition T m :=
+  ((forall_downloadRate_eq_colludingCapacity_iff hM hT hTS hLw Q hcorr hpriv).mp
+    hrate m f).to_literal hTS.le
+
+/-- **Necessity of literal Lemma 4**: achieving basic PIR capacity
+$\mathcal{C}_{\mathrm{Rob}}(S, M)$ across all messages implies
+`SatisfiesBasicCapacityRankCondition` for every $(m, f)$. -/
+theorem satisfiesBasicCapacityRankCondition_of_forall_downloadRate_eq
+    {S M Lw Lq : ℕ} {F K : Type*}
+    [Field K] [DecidableEq K] [Fintype F] [Nonempty F]
+    (hS : 1 < S) (hM : 1 ≤ M) (hLw : 0 < Lw)
+    (Q : Fin M → F → LinearPIRQuery S M Lw (fun _ ↦ Lq) K)
+    (hcorr : ∀ m f, (Q m f).SatisfiesCorrectnessCondition m)
+    (hpriv : ∀ (j : Fin S) (m m' : Fin M) (qj : Fin M → Matrix (Fin Lq) (Fin Lw) K),
+      (feasibleFactorsSingle (linearQueryConstructor Q) m j qj).card =
+        (feasibleFactorsSingle (linearQueryConstructor Q) m' j qj).card)
+    (hrate : ∀ m : Fin M,
+      downloadRate (Lw : ℝ) (expectedServerDownloadRank Q m) = robustCapacity S M)
+    (m : Fin M) (f : F) :
+    (Q m f).SatisfiesBasicCapacityRankCondition m :=
+  ((forall_downloadRate_eq_robustCapacity_iff hS hM hLw Q hcorr hpriv).mp hrate m f).to_literal
+
+/-- **Necessity of literal Theorem 3 (Robust PIR)**: achieving robust PIR capacity
+$\mathcal{C}_{\mathrm{Rob}}(S, M)$ on every $S$-server subset implies
+`SatisfiesRobustCapacityRankCondition` for every $(m, f)$. -/
+theorem satisfiesRobustCapacityRankCondition_of_forall_downloadRate_eq
+    {S U M Lw Lq : ℕ} {F K : Type*} [Field K] [DecidableEq K] [Fintype F] [Nonempty F]
+    (hS : 2 ≤ S) (hM : 1 ≤ M) (hLw : 0 < Lw)
+    (Q : Fin M → F → LinearPIRQuery (S + U) M Lw (fun _ ↦ Lq) K)
+    (hcorr : ∀ (m : Fin M) (f : F) (κ : Finset (Fin (S + U))) (e : Fin S ≃ κ),
+      ((Q m f).restrictServers e).SatisfiesCorrectnessCondition m)
+    (hpriv : ∀ (j : Fin (S + U)) (m m' : Fin M) (qj : Fin M → Matrix (Fin Lq) (Fin Lw) K),
+      (feasibleFactorsSingle (linearQueryConstructor Q) m j qj).card =
+        (feasibleFactorsSingle (linearQueryConstructor Q) m' j qj).card)
+    (hrate : ∀ (κ : Finset (Fin (S + U))) (e : Fin S ≃ κ) (m : Fin M),
+      downloadRate (Lw : ℝ)
+        (expectedServerDownloadRank (fun m' f ↦ (Q m' f).restrictServers e) m) =
+          robustCapacity S M)
+    (m : Fin M) (f : F) :
+    (Q m f).SatisfiesRobustCapacityRankCondition m :=
+  ((forall_robust_subset_downloadRate_eq_robustCapacity_iff hS hM hLw Q hcorr hpriv).mp
+    hrate m f).to_literal
+
+/-- **Necessity of literal Theorem 3 (Byzantine PIR)**: achieving Byzantine PIR capacity
+$\mathcal{C}_{\mathrm{Byz}}(S, B, M)$ across all messages implies
+`SatisfiesByzantineCapacityRankCondition` for every $(m, f)$. -/
+theorem satisfiesByzantineCapacityRankCondition_of_forall_downloadRate_eq
+    {S B M Lw Lq : ℕ} {F K : Type*} [Field K] [DecidableEq K] [Fintype F] [Nonempty F]
+    (hS : 2 ≤ S) (hM : 1 ≤ M) (hLw : 0 < Lw)
+    (Q : Fin M → F → LinearPIRQuery (S + 2 * B) M Lw (fun _ ↦ Lq) K)
+    (hcorr : ∀ (m : Fin M) (f : F) (κ : Finset (Fin (S + 2 * B))) (e : Fin S ≃ κ),
+      ((Q m f).restrictServers e).SatisfiesCorrectnessCondition m)
+    (hpriv : ∀ (j : Fin (S + 2 * B)) (m m' : Fin M) (qj : Fin M → Matrix (Fin Lq) (Fin Lw) K),
+      (feasibleFactorsSingle (linearQueryConstructor Q) m j qj).card =
+        (feasibleFactorsSingle (linearQueryConstructor Q) m' j qj).card)
+    (hrate : ∀ m : Fin M,
+      downloadRate (Lw : ℝ) (expectedServerDownloadRank Q m) = byzantineCapacity S B M)
+    (m : Fin M) (f : F) :
+    (Q m f).SatisfiesByzantineCapacityRankCondition m :=
+  ((forall_byzantine_downloadRate_eq_byzantineCapacity_iff hS hM hLw Q hcorr hpriv).mp
+    hrate m f).to_literal
+
+/-- **Robust PIR Full `(S + U)`-Server Download Rate Upper Bound** (corresponding to the
+corrected full-denominator form of Eqs. (77)–(79), `arxiv.tex:695–697`): the full `(S + U)`-server
+download rate is at most any `S`-subset download rate and hence at most
+$\mathcal{C}_{\mathrm{Rob}}(S, M)$. -/
+theorem robust_full_downloadRate_le_robustCapacity
+    {S U M Lw Lq : ℕ} {F K : Type*} [Field K] [DecidableEq K] [Fintype F] [Nonempty F]
+    (hS : 2 ≤ S) (hM : 1 ≤ M) (hLw : 0 < Lw)
+    (Q : Fin M → F → LinearPIRQuery (S + U) M Lw (fun _ ↦ Lq) K)
+    (hcorr : ∀ (m : Fin M) (f : F) (κ : Finset (Fin (S + U))) (e : Fin S ≃ κ),
+      ((Q m f).restrictServers e).SatisfiesCorrectnessCondition m)
+    (hpriv : ∀ (j : Fin (S + U)) (m m' : Fin M) (qj : Fin M → Matrix (Fin Lq) (Fin Lw) K),
+      (feasibleFactorsSingle (linearQueryConstructor Q) m j qj).card =
+        (feasibleFactorsSingle (linearQueryConstructor Q) m' j qj).card)
+    (m : Fin M) :
+    downloadRate (Lw : ℝ) (expectedServerDownloadRank Q m) ≤ robustCapacity S M := by
+  obtain ⟨κ, _, hκ⟩ := Finset.exists_subset_card_eq
+    (s := (Finset.univ : Finset (Fin (S + U)))) (n := S) (by simp)
+  let e : Fin S ≃ κ := (Fintype.equivOfCardEq (by rw [Fintype.card_coe, hκ, Fintype.card_fin])).symm
+  have hcap_pos : 0 < robustCapacity S M := by
+    rw [← colludingCapacity_one S M]; exact colludingCapacity_pos (by omega : 1 < S) hM
+  have hsub_ge : (Lw : ℝ) / robustCapacity S M ≤ ∑ j ∈ κ, expectedServerDownloadRank Q m j :=
+    subset_sum_expectedServerDownloadRank_ge hS hM hLw Q hcorr hpriv m hκ
+  have hκ_pos : 0 < ∑ j ∈ κ, expectedServerDownloadRank Q m j :=
+    (div_pos (Nat.cast_pos.mpr hLw) hcap_pos).trans_le hsub_ge
+  have hrate_κ : (Lw : ℝ) / (∑ j ∈ κ, expectedServerDownloadRank Q m j) ≤ robustCapacity S M := by
+    simpa [downloadRate_def, sum_expectedServerDownloadRank_restrictServers] using
+      robust_subset_downloadRate_le_robustCapacity hS hM hLw Q hcorr hpriv κ e m
+  exact (robustRate_le_of_subset_sum_le (expectedServerDownloadRank_nonneg Q m) hκ_pos hrate_κ).2
+
+end LiteralNecessity
+
+/-! ## Literal Theorem 3 Characterization under $U > 0$ and $B > 0$ (`1 ≤ S < N`) -/
+
+section LiteralTheorem3
+
+private lemma rank_restrictServersDep_stackedSubmatrix {N S M Lw : ℕ} {ℓ : Fin N → ℕ}
+    {R : Type*} [CommSemiring R] (Q : LinearPIRQuery N M Lw ℓ R)
+    {κ : Finset (Fin N)} (e : Fin S ≃ κ) (I : Finset (Fin M)) :
+    ((Q.restrictServersDep e).stackedSubmatrix I).rank = (Q.subsetSubmatrix κ I).rank := by
+  let rowE : LinearPIRQuery.StackedRow S (fun j ↦ ℓ (e j).1) ≃
+      LinearPIRQuery.SubsetRow ℓ κ :=
+    { toFun := fun ⟨j, r⟩ ↦ ⟨e j, r⟩
+      invFun := fun ⟨j, r⟩ ↦ ⟨e.symm j, Fin.cast (by simp) r⟩
+      left_inv := fun ⟨j, r⟩ ↦ by
+        refine Sigma.ext (e.symm_apply_apply j) ?_
+        exact (Fin.heq_ext_iff (by simp [e.symm_apply_apply j])).mpr rfl
+      right_inv := fun ⟨j, r⟩ ↦ by
+        refine Sigma.ext (e.apply_symm_apply j) ?_
+        exact (Fin.heq_ext_iff (by simp [e.apply_symm_apply j])).mpr rfl }
+  have hmat : (Q.restrictServersDep e).stackedSubmatrix I =
+      (Q.subsetSubmatrix κ I).submatrix rowE (Equiv.refl _) := by
+    ext ⟨j, r⟩ ⟨k, c⟩; rfl
+  rw [hmat, Matrix.rank_submatrix]
+
+private lemma rank_subsetSubmatrix_insert_eq_add_of_corr {N S M Lw : ℕ} {ℓ : Fin N → ℕ}
+    {K : Type*} [Field K] (Q : LinearPIRQuery N M Lw ℓ K) {m : Fin M}
+    (hcorr : ∀ (κ : Finset (Fin N)) (e : Fin S ≃ κ),
+      (Q.restrictServersDep e).SatisfiesCorrectnessCondition m)
+    {κ : Finset (Fin N)} (hκ : κ.card = S) {J : Finset (Fin M)} (hmJ : m ∉ J) :
+    (Q.subsetSubmatrix κ (insert m J)).rank = Lw + (Q.subsetSubmatrix κ J).rank := by
+  let e : Fin S ≃ κ := (Fintype.equivOfCardEq (by rw [Fintype.card_coe, hκ, Fintype.card_fin])).symm
+  have hins := (Q.restrictServersDep e).rank_stackedSubmatrix_insert_eq_add (hcorr κ e) hmJ
+  rwa [rank_restrictServersDep_stackedSubmatrix, rank_restrictServersDep_stackedSubmatrix] at hins
+
+private lemma forall_eq_of_forall_subset_sum_eq {N S : ℕ} (hS1 : 1 ≤ S) (hSN : S < N)
+    (g : Fin N → ℕ) (C : ℕ)
+    (hsum : ∀ κ : Finset (Fin N), κ.card = S → ∑ j ∈ κ, g j = C) :
+    ∀ j : Fin N, g j = C / S := by
+  have heq : ∀ j₁ j₂ : Fin N, g j₁ = g j₂ := by
+    intro j₁ j₂
+    by_cases hj : j₁ = j₂
+    · subst hj; rfl
+    · obtain ⟨κ', hκ'_sub, hκ'_card⟩ := Finset.exists_subset_card_eq (by
+        rw [Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ,
+          Fintype.card_fin, Finset.card_pair hj]; omega :
+        S - 1 ≤ (Finset.univ \ ({j₁, j₂} : Finset (Fin N))).card)
+      have hj₁ : j₁ ∉ κ' := fun h ↦
+        (Finset.mem_sdiff.mp (hκ'_sub h)).2 (Finset.mem_insert_self j₁ {j₂})
+      have hj₂ : j₂ ∉ κ' := fun h ↦ (Finset.mem_sdiff.mp (hκ'_sub h)).2
+        (Finset.mem_insert_of_mem (Finset.mem_singleton_self j₂))
+      have h1 := hsum (insert j₁ κ') (by rw [Finset.card_insert_of_notMem hj₁, hκ'_card]; omega)
+      have h2 := hsum (insert j₂ κ') (by rw [Finset.card_insert_of_notMem hj₂, hκ'_card]; omega)
+      rw [Finset.sum_insert hj₁] at h1
+      rw [Finset.sum_insert hj₂] at h2
+      omega
+  obtain ⟨κ, _, hκ⟩ := Finset.exists_subset_card_eq
+    (s := (Finset.univ : Finset (Fin N))) (n := S) (by simp; omega)
+  intro j
+  have hκ_sum := hsum κ hκ
+  have hconst : ∑ i ∈ κ, g i = S * g j := by
+    rw [Finset.sum_congr rfl fun i _ ↦ heq i j, Finset.sum_const, hκ, smul_eq_mul]
+  rw [hconst] at hκ_sum
+  rw [← hκ_sum, Nat.mul_div_right _ hS1]
+
+private lemma serverSubmatrix_rank_const_of_single_priv {N M Lw : ℕ} {ℓ : Fin N → ℕ}
+    {F K : Type*} [Field K] [DecidableEq K] [Fintype F]
+    (Q : Fin M → F → LinearPIRQuery N M Lw ℓ K)
+    (hpriv : ∀ (j : Fin N) (m m' : Fin M) (qj : Fin M → Matrix (Fin (ℓ j)) (Fin Lw) K),
+      (Finset.univ.filter fun f : F ↦ (Q m f).block j = qj).card =
+        (Finset.univ.filter fun f : F ↦ (Q m' f).block j = qj).card)
+    {m₀ : Fin M} {J : Finset (Fin M)} {c : ℕ}
+    (hm₀ : ∀ (f : F) (j : Fin N), ((Q m₀ f).serverSubmatrix j J).rank = c)
+    (m : Fin M) (f : F) (j : Fin N) :
+    ((Q m f).serverSubmatrix j J).rank = c := by
+  let qj := (Q m f).block j
+  have hpos : 0 < (Finset.univ.filter fun f' : F ↦ (Q m f').block j = qj).card :=
+    Finset.card_pos.mpr ⟨f, Finset.mem_filter.mpr ⟨Finset.mem_univ f, rfl⟩⟩
+  rw [hpriv j m m₀ qj] at hpos
+  obtain ⟨f₀, hf₀⟩ := Finset.card_pos.mp hpos
+  have hblk : (Q m₀ f₀).block j = (Q m f).block j := (Finset.mem_filter.mp hf₀).2
+  have hmat : (Q m f).serverSubmatrix j J = (Q m₀ f₀).serverSubmatrix j J := by
+    ext r kc; simp [LinearPIRQuery.serverSubmatrix_apply, hblk]
+  rw [hmat]
+  exact hm₀ f₀ j
+
+/-- **Literal Theorem 3 Implies Repaired Theorem 3 (`1 ≤ S < N`, Arbitrary `ℓ : Fin N → ℕ`)**:
+Under the standing domain hypotheses $U > 0$ (robust PIR, $N = S + U$) or $B > 0$ (Byzantine PIR,
+$N = S + 2B$) — i.e., $1 \le S < N$ — literal `SatisfiesAdversarialCapacityRankCondition S m`
+together with $S$-subset correctness and single-server privacy automatically forces every server to
+achieve the full stacked interference rank, implying
+`SatisfiesRepairedAdversarialCapacityRankCondition S m`. -/
+theorem literal_theorem3_implies_repaired_nonuniform
+    {N S M Lw : ℕ} {ℓ : Fin N → ℕ} {F K : Type*}
+    [Field K] [DecidableEq K] [Fintype F]
+    (hS1 : 1 ≤ S) (hSN : S < N)
+    (Q : Fin M → F → LinearPIRQuery N M Lw ℓ K)
+    (hcorr : ∀ (m : Fin M) (f : F) (κ : Finset (Fin N)) (e : Fin S ≃ κ),
+      ((Q m f).restrictServersDep e).SatisfiesCorrectnessCondition m)
+    (hpriv : ∀ (j : Fin N) (m m' : Fin M) (qj : Fin M → Matrix (Fin (ℓ j)) (Fin Lw) K),
+      (Finset.univ.filter fun f : F ↦ (Q m f).block j = qj).card =
+        (Finset.univ.filter fun f : F ↦ (Q m' f).block j = qj).card)
+    (hlit : ∀ (m : Fin M) (f : F), (Q m f).SatisfiesAdversarialCapacityRankCondition S m)
+    (m : Fin M) (f : F) :
+    (Q m f).SatisfiesRepairedAdversarialCapacityRankCondition S m := by
+  classical
+  have hN_pos : 0 < N := by omega
+  have hind : ∀ k : ℕ, ∀ J : Finset (Fin M), 1 ≤ J.card → J.card = k →
+      ∃ c : ℕ, ∀ (m' : Fin M) (f' : F) (j : Fin N), ((Q m' f').serverSubmatrix j J).rank = c := by
+    intro k
+    induction k with
+    | zero => intro J hJ1 hJ0; omega
+    | succ k ih =>
+      intro J _ hJcard
+      obtain ⟨m₀, hm₀⟩ := Finset.card_pos.mp (by omega : 0 < J.card)
+      let J' := J.erase m₀
+      have hm₀J' : m₀ ∉ J' := Finset.notMem_erase m₀ J
+      have hins : insert m₀ J' = J := Finset.insert_erase hm₀
+      have hJ'card : J'.card = k := by rw [Finset.card_erase_of_mem hm₀, hJcard]; omega
+      have hJ'_sub : J' ⊆ ({m₀}ᶜ : Finset (Fin M)) := fun x hx ↦
+        Finset.mem_compl.mpr fun hEq ↦ hm₀J' (Finset.mem_singleton.mp hEq ▸ hx)
+      have hsub_const : ∃ c_prev : ℕ, ∀ (f' : F) (κ : Finset (Fin N)), κ.card = S →
+          ((Q m₀ f').subsetSubmatrix κ J').rank = c_prev := by
+        by_cases hk0 : k = 0
+        · refine ⟨0, fun f' κ _ ↦ ?_⟩
+          have hJ'empty : J' = ∅ := Finset.card_eq_zero.mp (hJ'card.trans hk0)
+          rw [hJ'empty]
+          have := ((Q m₀ f').subsetSubmatrix κ ∅).rank_le_card_width
+          have : Fintype.card (LinearPIRQuery.SubsetCol (∅ : Finset (Fin M)) Lw) = 0 :=
+            Fintype.card_eq_zero
+          omega
+        · obtain ⟨c_prev, hc_prev⟩ := ih J' (by omega) hJ'card
+          refine ⟨c_prev, fun f' κ hκ ↦ ?_⟩
+          have hmax : (Finset.univ : Finset (Fin N)).Nonempty := ⟨⟨0, hN_pos⟩, Finset.mem_univ _⟩
+          obtain ⟨j_star, _, hj_star⟩ := Finset.exists_mem_eq_sup (Finset.univ : Finset (Fin N))
+            hmax (fun j : Fin N ↦ ((Q m₀ f').serverSubmatrix j ({m₀}ᶜ)).rank)
+          have hstacked_eq : ((Q m₀ f').stackedSubmatrix ({m₀}ᶜ)).rank =
+              ((Q m₀ f').subsetSubmatrix {j_star} ({m₀}ᶜ)).rank := by
+            rw [(hlit m₀ f').1, hj_star,
+              LinearPIRQuery.rank_subsetSubmatrix_singleton_eq_server]
+          have hstacked_J' : ((Q m₀ f').stackedSubmatrix J').rank = c_prev := by
+            rw [(Q m₀ f').rank_subsetSubmatrix_eq_of_subset_cols {j_star} hJ'_sub hstacked_eq,
+              LinearPIRQuery.rank_subsetSubmatrix_singleton_eq_server, hc_prev m₀ f' j_star]
+          obtain ⟨j₀, hj₀⟩ := Finset.card_pos.mp (by rw [hκ]; exact hS1)
+          exact le_antisymm
+            (((Q m₀ f').rank_subsetSubmatrix_le_rank_stackedSubmatrix κ J').trans_eq hstacked_J')
+            ((hc_prev m₀ f' j₀).symm.trans_le
+              ((Q m₀ f').rank_serverSubmatrix_le_rank_subsetSubmatrix hj₀ J'))
+      rcases hsub_const with ⟨c_prev, hc_prev⟩
+      refine ⟨(Lw + c_prev) / S, fun m' f' j ↦ ?_⟩
+      refine serverSubmatrix_rank_const_of_single_priv Q hpriv (m₀ := m₀) (J := J)
+        (fun f₀ j₀ ↦ ?_) m' f' j
+      refine forall_eq_of_forall_subset_sum_eq hS1 hSN
+        (fun i ↦ ((Q m₀ f₀).serverSubmatrix i J).rank) (Lw + c_prev) (fun κ hκ ↦ ?_) j₀
+      have hJc_sub : Jᶜ ⊆ ({m₀}ᶜ : Finset (Fin M)) := by
+        rw [Finset.compl_subset_compl, Finset.singleton_subset_iff]
+        exact hm₀
+      have hadd := (hlit m₀ f₀).2 κ hκ (Jᶜ) hJc_sub
+      rw [compl_compl] at hadd
+      rw [← hadd, ← hins,
+        rank_subsetSubmatrix_insert_eq_add_of_corr (Q m₀ f₀) (hcorr m₀ f₀) hκ hm₀J',
+        hc_prev f₀ κ hκ]
+  refine ⟨fun j ↦ ?_, (hlit m f).2⟩
+  by_cases hM1 : M = 1
+  · have hcompl_empty : ({m}ᶜ : Finset (Fin M)) = ∅ := by
+      rw [← Finset.card_eq_zero, Finset.card_compl, Fintype.card_fin, Finset.card_singleton, hM1]
+    rw [hcompl_empty]
+    have h0 : ∀ {A : Type} [Fintype A]
+        (M₀ : Matrix A (LinearPIRQuery.SubsetCol (∅ : Finset (Fin M)) Lw) K), M₀.rank = 0 :=
+      fun M₀ ↦ by
+        have := M₀.rank_le_card_width
+        have : Fintype.card (LinearPIRQuery.SubsetCol (∅ : Finset (Fin M)) Lw) = 0 :=
+          Fintype.card_eq_zero
+        omega
+    exact (h0 ((Q m f).stackedSubmatrix ∅)).trans (h0 ((Q m f).serverSubmatrix j ∅)).symm
+  · have hM_pos : 1 ≤ M := Fin.pos m
+    have hcompl_card : 1 ≤ ({m}ᶜ : Finset (Fin M)).card := by
+      rw [Finset.card_compl, Fintype.card_fin, Finset.card_singleton]; omega
+    obtain ⟨c, hc⟩ := hind ({m}ᶜ : Finset (Fin M)).card ({m}ᶜ) hcompl_card rfl
+    rw [(hlit m f).1]
+    have hsup_eq :
+        (Finset.univ.sup fun j' : Fin N ↦ ((Q m f).serverSubmatrix j' ({m}ᶜ)).rank) = c := by
+      rw [Finset.sup_congr rfl fun j' _ ↦ hc m f j']
+      exact Finset.sup_const ⟨⟨0, hN_pos⟩, Finset.mem_univ _⟩ c
+    rw [hsup_eq, hc m f j]
+
+/-- **Literal Theorem 3 Implies Repaired Theorem 3 (`1 ≤ S < N`, Uniform Row Height `Lq`)**. -/
+theorem literal_theorem3_implies_repaired
+    {N S M Lw Lq : ℕ} {F K : Type*}
+    [Field K] [DecidableEq K] [Fintype F]
+    (hS1 : 1 ≤ S) (hSN : S < N)
+    (Q : Fin M → F → LinearPIRQuery N M Lw (fun _ ↦ Lq) K)
+    (hcorr : ∀ (m : Fin M) (f : F) (κ : Finset (Fin N)) (e : Fin S ≃ κ),
+      ((Q m f).restrictServers e).SatisfiesCorrectnessCondition m)
+    (hpriv : ∀ (j : Fin N) (m m' : Fin M) (qj : Fin M → Matrix (Fin Lq) (Fin Lw) K),
+      (feasibleFactorsSingle (linearQueryConstructor Q) m j qj).card =
+        (feasibleFactorsSingle (linearQueryConstructor Q) m' j qj).card)
+    (hlit : ∀ (m : Fin M) (f : F), (Q m f).SatisfiesAdversarialCapacityRankCondition S m)
+    (m : Fin M) (f : F) :
+    (Q m f).SatisfiesRepairedAdversarialCapacityRankCondition S m :=
+  literal_theorem3_implies_repaired_nonuniform hS1 hSN Q hcorr hpriv hlit m f
+
+/-- **Literal Theorem 3 — Necessary and Sufficient Conditions for Robust PIR Capacity (`0 < U`)**:
+Under the paper's standing hypothesis $U > 0$ (`arxiv.tex:179`), literal
+`SatisfiesRobustCapacityRankCondition` (Eqs. (80)–(81), `arxiv.tex:708–712`) is both necessary
+and sufficient (`↔`) for achieving $\mathcal{C}_{\mathrm{Rob}}(S, M)$ on every $S$-server subset. -/
+theorem forall_robust_subset_downloadRate_eq_robustCapacity_iff_literal
+    {S U M Lw Lq : ℕ} {F K : Type*} [Field K] [DecidableEq K] [Fintype F] [Nonempty F]
+    (hS : 2 ≤ S) (hU : 0 < U) (hM : 1 ≤ M) (hLw : 0 < Lw)
+    (Q : Fin M → F → LinearPIRQuery (S + U) M Lw (fun _ ↦ Lq) K)
+    (hcorr : ∀ (m : Fin M) (f : F) (κ : Finset (Fin (S + U))) (e : Fin S ≃ κ),
+      ((Q m f).restrictServers e).SatisfiesCorrectnessCondition m)
+    (hpriv : ∀ (j : Fin (S + U)) (m m' : Fin M) (qj : Fin M → Matrix (Fin Lq) (Fin Lw) K),
+      (feasibleFactorsSingle (linearQueryConstructor Q) m j qj).card =
+        (feasibleFactorsSingle (linearQueryConstructor Q) m' j qj).card) :
+    (∀ (κ : Finset (Fin (S + U))) (e : Fin S ≃ κ) (m : Fin M),
+      downloadRate (Lw : ℝ)
+        (expectedServerDownloadRank (fun m' f ↦ (Q m' f).restrictServers e) m) =
+          robustCapacity S M) ↔
+      ∀ (m : Fin M) (f : F), (Q m f).SatisfiesRobustCapacityRankCondition m := by
+  rw [forall_robust_subset_downloadRate_eq_robustCapacity_iff hS hM hLw Q hcorr hpriv]
+  exact ⟨fun h m f ↦ (h m f).to_literal,
+    literal_theorem3_implies_repaired (by omega : 1 ≤ S) (by omega : S < S + U) Q hcorr hpriv⟩
+
+/-- **Literal Theorem 3 — Necessary and Sufficient Conditions for Byzantine PIR Capacity
+(`0 < B`)**:
+Under the paper's standing hypothesis $B > 0$ (`arxiv.tex:180`), literal
+`SatisfiesByzantineCapacityRankCondition` (Eqs. (85)–(86), `arxiv.tex:729–733`) is both necessary
+and sufficient (`↔`) for achieving $\mathcal{C}_{\mathrm{Byz}}(S, B, M)$. -/
+theorem forall_byzantine_downloadRate_eq_byzantineCapacity_iff_literal
+    {S B M Lw Lq : ℕ} {F K : Type*} [Field K] [DecidableEq K] [Fintype F] [Nonempty F]
+    (hS : 2 ≤ S) (hB : 0 < B) (hM : 1 ≤ M) (hLw : 0 < Lw)
+    (Q : Fin M → F → LinearPIRQuery (S + 2 * B) M Lw (fun _ ↦ Lq) K)
+    (hcorr : ∀ (m : Fin M) (f : F) (κ : Finset (Fin (S + 2 * B))) (e : Fin S ≃ κ),
+      ((Q m f).restrictServers e).SatisfiesCorrectnessCondition m)
+    (hpriv : ∀ (j : Fin (S + 2 * B)) (m m' : Fin M) (qj : Fin M → Matrix (Fin Lq) (Fin Lw) K),
+      (feasibleFactorsSingle (linearQueryConstructor Q) m j qj).card =
+        (feasibleFactorsSingle (linearQueryConstructor Q) m' j qj).card) :
+    (∀ m : Fin M,
+      downloadRate (Lw : ℝ) (expectedServerDownloadRank Q m) = byzantineCapacity S B M) ↔
+      ∀ (m : Fin M) (f : F), (Q m f).SatisfiesByzantineCapacityRankCondition m := by
+  rw [forall_byzantine_downloadRate_eq_byzantineCapacity_iff hS hM hLw Q hcorr hpriv]
+  exact ⟨fun h m f ↦ (h m f).to_literal,
+    literal_theorem3_implies_repaired (by omega : 1 ≤ S) (by omega : S < S + 2 * B) Q hcorr hpriv⟩
+
+end LiteralTheorem3
 
 end Papers.arxiv_2511_06003

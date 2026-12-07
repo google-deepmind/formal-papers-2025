@@ -52,20 +52,19 @@ $L2$-$1_\sigma$-sESAV scheme on the two-dimensional periodic grid `ZMod M × ZMo
 ## Source correspondence
 
 - `tFAC_sESAV_MBP.tex` (`arXiv:2508.19965`):
-  - Section 2.1 (`\label{subsec:af}`, L358–451): `gridSupNorm`, `cutOffExtrap`,
+  - Section 2.1 (L358–451): `gridSupNorm`, `cutOffExtrap`,
     `discretePotentialEnergy`, `esavRatio`, `IsL1PredSolution`, `IsL1Step1`, `IsL1StepN`,
     `IsL1SESAVScheme`.
-  - Section 2.1 Remark 2 (`\label{rem:iter}`, `\eqref{sch:L1_non_2}`, L465–473):
+  - Section 2.1 Remark 2 (Eq. (2.15), L465–473):
     `l1PredIterMap`, `IsL1PredIterSeq`.
-  - Section 2.2 (`\label{lem:MBP_left}`, L595–597): `lem_MBP_left` (backed by
+  - Section 2.2 Lemma 2.3 (L595–597): `lem_MBP_left` (backed by
     `Matrix.abs_inv_mulVec_scalar_sub_smul_periodicLaplacian2DMatrix_le`).
-  - Section 2.2 (`\label{lem:MBP_right}`, L599–601): `lem_MBP_right`,
+  - Section 2.2 Lemma 2.4 (L599–601): `lem_MBP_right`,
     `lem_MBP_right_lipschitz`.
-  - Section 2.2 (`\eqref{sch:L1_3}`–`\eqref{sch:L1_4}`, L663–675): `IsL1UniformForm`.
+  - Section 2.2 (Eqs. (2.22)–(2.23), L663–675): `IsL1UniformForm`.
   - Section 2.3 (L693–697): `discreteEnergy`.
-  - Section 4 (`\label{Sec:L21}`, L1368–1375): `l21WeightGrid`.
-  - Section 4.1–4.3 (`\eqref{sch:L21_non_3}`–`\eqref{sch:L21_n_2}`, `\eqref{sch:L21_non_2}`,
-    `\eqref{sch:L21_3}`–`\eqref{sch:L21_4}`, `\eqref{sch:L21_un_1_1}`–`\eqref{sch:L21_un_n_2}`,
+  - Section 4 (L1368–1375): `l21WeightGrid`.
+  - Section 4.1–4.3 (Eqs. (4.3)–(4.8), Eqs. (4.11)–(4.12), Eqs. (4.25)–(4.28),
     L1437–1505, L1682–1732): `IsL21PredSolution`, `l21PredIterMap`, `IsL21PredIterSeq`,
     `IsL21Step1`, `IsL21StepN`, `IsL21SESAVScheme`, `IsL21UniformForm`,
     `IsUnbalancedL21Step1`, `IsUnbalancedL21StepN`, `IsUnbalancedL21SESAVScheme`,
@@ -73,7 +72,7 @@ $L2$-$1_\sigma$-sESAV scheme on the two-dimensional periodic grid `ZMod M × ZMo
 
 ## Formalization Notes
 
-None (discrepancies in Theorem `\ref{thm:cover_L1_iter}` and Lemma `\ref{lem:L21_DC}` are
+None (discrepancies in Theorem 2.5 and Lemma 4.1 are
 formalized in `L1Scheme.lean`, `L21Scheme.lean`, and `ErrataAndWitnesses.lean`).
 -/
 
@@ -190,7 +189,7 @@ theorem gridSupNorm_convex_combo_le (M : ℕ) [NeZero M] {θ : ℝ} (hθ0 : 0 �
     (mul_le_mul_of_nonneg_left ((abs_le_gridSupNorm M v p).trans hv) hθ0)
   linarith
 
-/-- Cut-off two-level nonuniform linear extrapolation predictor `\eqref{sch:L1_0}`:
+/-- Cut-off two-level nonuniform linear extrapolation predictor (Eq. (2.12)):
 $\hat{\phi}^n = \min\{\max\{(1 + r_n)\phi^{n-1} - r_n \phi^{n-2}, -\beta\}, \beta\}$. -/
 noncomputable def cutOffExtrap {M : ℕ} (r β : ℝ) (u v : ZMod M × ZMod M → ℝ) :
     ZMod M × ZMod M → ℝ :=
@@ -300,7 +299,7 @@ end DiscreteOperators
 
 section L1SchemeSpecs
 
-/-- Nonlinear first-step predictor equation `\eqref{sch:L1_non_1}`:
+/-- Nonlinear first-step predictor equation (Eq. (2.9)):
 $A_0^{(1)} (\hat{\phi}^1 - \phi^0) = m (\varepsilon^2 \Delta_h \hat{\phi}^1 + f(\hat{\phi}^1))$. -/
 def IsL1PredSolution (M : ℕ) [NeZero M] (α h m ε : ℝ) (t : ℕ → ℝ) (f : ℝ → ℝ)
     (φ₀ ψ : ZMod M × ZMod M → ℝ) : Prop :=
@@ -315,8 +314,8 @@ def IsL1PredSolution (M : ℕ) [NeZero M] (α h m ε : ℝ) (t : ℕ → ℝ) (f
         m • ((ε ^ 2) • (periodicLaplacian2DMatrix M h *ᵥ ψ) + fun p ↦ f (ψ p)) :=
   Iff.rfl
 
-/-- Stabilized linear iteration operator $\mathcal{T}$ for `\eqref{sch:L1_non_2}` /
-`\eqref{Cover:L1_1}`: given $v \in \mathbb{V}_h$, $w = \mathcal{T}[v]$ solves
+/-- Stabilized linear iteration operator $\mathcal{T}$ for Eq. (2.15) / Eq. (2.20):
+given $v \in \mathbb{V}_h$, $w = \mathcal{T}[v]$ solves
 $((A_0^{(1)} + \kappa m) I - m \varepsilon^2 \Delta_h) w
 = A_0^{(1)} \phi^0 + m (\kappa v + f(v))$. -/
 noncomputable def l1PredIterMap (M : ℕ) [NeZero M] (α h m ε κ : ℝ) (t : ℕ → ℝ)
@@ -351,7 +350,7 @@ theorem scalar_sub_smul_mulVec_l1PredIterMap (M : ℕ) [NeZero M] {α h m ε κ 
   change A *ᵥ (A⁻¹ *ᵥ (l1Kernel α t 1 1 • φ₀ + m • (κ • v + fun p ↦ f (v p)))) = _
   rw [mulVec_mulVec, Matrix.mul_nonsing_inv A hdet, one_mulVec]
 
-/-- Iterative sequence predicate `\eqref{sch:L1_non_2}`:
+/-- Iterative sequence predicate (Eq. (2.15)):
 $\hat{\phi}^1_{(0)} = \phi^0$ and
 $A_0^{(1)} (\hat{\phi}^1_{(s+1)} - \phi^0) =
 m (\varepsilon^2 \Delta_h \hat{\phi}^1_{(s+1)} + f(\hat{\phi}^1_{(s)})
@@ -374,7 +373,7 @@ def IsL1PredIterSeq (M : ℕ) [NeZero M] (α h m ε κ : ℝ) (t : ℕ → ℝ) 
             (fun p ↦ f (ψseq s p)) - κ • (ψseq (s + 1) - ψseq s)) :=
   Iff.rfl
 
-/-- Step 1 of the $L1$-sESAV scheme (`\eqref{sch:L1_1_1}`–`\eqref{sch:L1_1_2}`): predictor
+/-- Step 1 of the $L1$-sESAV scheme (Eqs. (2.10)–(2.11)): predictor
 $\hat{\phi}^1$ and corrected pair $(\phi^1, R^1)$ with $V^1 = V(g_h(\hat{\phi}^1, R^0))$. -/
 def IsL1Step1 (M : ℕ) [NeZero M] (α h m ε κ : ℝ) (t : ℕ → ℝ) (F f V : ℝ → ℝ)
     (φ φhat : ℕ → ZMod M × ZMod M → ℝ) (R : ℕ → ℝ) : Prop :=
@@ -401,7 +400,7 @@ def IsL1Step1 (M : ℕ) [NeZero M] (α h m ε κ : ℝ) (t : ℕ → ℝ) (F f V
               (fun p ↦ (φ 1 p - φ 0 p) / gridStep t 1) :=
   Iff.rfl
 
-/-- Step 2 (`n ≥ 2`) of the $L1$-sESAV scheme (`\eqref{sch:L1_0}`–`\eqref{sch:L1_n_2}`). -/
+/-- Step 2 (`n ≥ 2`) of the $L1$-sESAV scheme (Eqs. (2.12)–(2.14)). -/
 def IsL1StepN (M : ℕ) [NeZero M] (α h m ε κ β : ℝ) (t : ℕ → ℝ) (F f V : ℝ → ℝ)
     (φ φhat : ℕ → ZMod M × ZMod M → ℝ) (R : ℕ → ℝ) (n : ℕ) : Prop :=
   let Vn := V (esavRatio M h F (φhat n) (R (n - 1)))
@@ -429,7 +428,7 @@ def IsL1StepN (M : ℕ) [NeZero M] (α h m ε κ β : ℝ) (t : ℕ → ℝ) (F 
               (fun p ↦ (φ n p - φ (n - 1) p) / gridStep t n) :=
   Iff.rfl
 
-/-- Full $L1$-sESAV trajectory predicate covering `\eqref{sch:L1_non_1}`–`\eqref{sch:L1_n_2}`
+/-- Full $L1$-sESAV trajectory predicate covering Eqs. (2.9)–(2.14)
 for all time levels `n ≥ 1`. -/
 def IsL1SESAVScheme (M : ℕ) [NeZero M] (α h m ε κ β : ℝ) (t : ℕ → ℝ) (F f V : ℝ → ℝ)
     (φ φhat : ℕ → ZMod M × ZMod M → ℝ) (R : ℕ → ℝ) : Prop :=
@@ -448,7 +447,7 @@ def IsL1SESAVScheme (M : ℕ) [NeZero M] (α h m ε κ β : ℝ) (t : ℕ → �
         ∀ n : ℕ, 2 ≤ n → IsL1StepN M α h m ε κ β t F f V φ φhat R n :=
   Iff.rfl
 
-/-- Uniform matrix-vector reformulation `\eqref{sch:L1_3}`–`\eqref{sch:L1_4}` of the $L1$-sESAV
+/-- Uniform matrix-vector reformulation (Eqs. (2.22)–(2.23)) of the $L1$-sESAV
 step at level `n ≥ 1`. -/
 def IsL1UniformForm (M : ℕ) [NeZero M] (α h m ε κ : ℝ) (t : ℕ → ℝ) (F f V : ℝ → ℝ)
     (φ φhat : ℕ → ZMod M × ZMod M → ℝ) (R : ℕ → ℝ) (n : ℕ) : Prop :=
@@ -484,7 +483,7 @@ end L1SchemeSpecs
 
 section L21SchemeSpecs
 
-/-- Nonlinear first-step predictor equation `\eqref{sch:L21_non_3}` for the $L2$-$1_\sigma$
+/-- Nonlinear first-step predictor equation (Eq. (4.3)) for the $L2$-$1_\sigma$
 schemes:
 $B_0^{(1)} (\hat{\phi}^1 - \phi^0) = m (\varepsilon^2 \Delta_h \hat{\phi}^{1-\varsigma} +
 f(\hat{\phi}^{1-\varsigma}))$ where $\hat{\phi}^{1-\varsigma} = (1 - \varsigma)\hat{\phi}^1 +
@@ -506,7 +505,7 @@ def IsL21PredSolution (M : ℕ) [NeZero M] (α h m ε : ℝ) (t : ℕ → ℝ) (
           fun p ↦ f (((1 - l21Sigma α) • ψ + l21Sigma α • φ₀) p)) :=
   Iff.rfl
 
-/-- Linear fixed-point operator for `\eqref{Cover:L21_1}` (Theorem `\ref{lem:L21_iter}`):
+/-- Linear fixed-point operator for Theorem 4.3 (Appendix B):
 given $v \in \mathbb{V}_h$, $w = \mathcal{T}_{L21}[v]$ solves
 $\bigl((B_0^{(1)}/(1-\varsigma) + \kappa m) I - m \varepsilon^2 \Delta_h\bigr) w
 = \frac{B_0^{(1)}}{1 - \varsigma} \phi^0 + m(\kappa v + f(v))$, representing the shifted
@@ -547,7 +546,7 @@ theorem scalar_sub_smul_mulVec_l21PredIterMap (M : ℕ) [NeZero M] {α h m ε κ
       m • (κ • v + fun p ↦ f (v p)))) = _
   rw [mulVec_mulVec, Matrix.mul_nonsing_inv A hdet, one_mulVec]
 
-/-- Iterative sequence predicate `\eqref{sch:L21_non_2}`:
+/-- Iterative sequence predicate (Eq. (4.8)):
 $\hat{\phi}^1_{(0)} = \phi^0$ and
 $B_0^{(1)}(\hat{\phi}^1_{(s+1)} - \phi^0) =
 m(\varepsilon^2 \Delta_h \hat{\phi}^{1-\varsigma}_{(s+1)} + f(\hat{\phi}^{1-\varsigma}_{(s)})
@@ -576,7 +575,7 @@ def IsL21PredIterSeq (M : ℕ) [NeZero M] (α h m ε κ : ℝ) (t : ℕ → ℝ)
   Iff.rfl
 
 /-- Step 1 of the balanced $L2$-$1_\sigma$-sESAV scheme
-(`\eqref{sch:L21_1_1}`–`\eqref{sch:L21_1_2}`): uses
+(Eqs. (4.4)–(4.5)): uses
 $\hat{\phi}^{1-\varsigma} = (1 - \varsigma)\hat{\phi}^1 + \varsigma \phi^0$ and
 $V^{1-\varsigma} = V(g_h(\hat{\phi}^{1-\varsigma}, R^0))$. -/
 def IsL21Step1 (M : ℕ) [NeZero M] (α h m ε κ : ℝ) (t : ℕ → ℝ) (F f V : ℝ → ℝ)
@@ -607,7 +606,7 @@ def IsL21Step1 (M : ℕ) [NeZero M] (α h m ε κ : ℝ) (t : ℕ → ℝ) (F f 
   Iff.rfl
 
 /-- Step 2 (`n ≥ 2`) of the balanced $L2$-$1_\sigma$-sESAV scheme
-(`\eqref{sch:L1_0}`, `\eqref{sch:L21_n_1}`–`\eqref{sch:L21_n_2}`). -/
+(Eq. (2.12), Eqs. (4.6)–(4.7)). -/
 def IsL21StepN (M : ℕ) [NeZero M] (α h m ε κ β : ℝ) (t : ℕ → ℝ) (F f V : ℝ → ℝ)
     (φ φhat : ℕ → ZMod M × ZMod M → ℝ) (R : ℕ → ℝ) (n : ℕ) : Prop :=
   let φhatnσ := (1 - l21Sigma α) • φhat n + l21Sigma α • φ (n - 1)
@@ -638,7 +637,7 @@ def IsL21StepN (M : ℕ) [NeZero M] (α h m ε κ β : ℝ) (t : ℕ → ℝ) (F
   Iff.rfl
 
 /-- Full balanced $L2$-$1_\sigma$-sESAV trajectory predicate
-(`\eqref{sch:L21_non_3}`–`\eqref{sch:L21_n_2}`). -/
+(Eqs. (4.3)–(4.7)). -/
 def IsL21SESAVScheme (M : ℕ) [NeZero M] (α h m ε κ β : ℝ) (t : ℕ → ℝ) (F f V : ℝ → ℝ)
     (φ φhat : ℕ → ZMod M × ZMod M → ℝ) (R : ℕ → ℝ) : Prop :=
   φhat 0 = φ 0 ∧
@@ -656,7 +655,7 @@ def IsL21SESAVScheme (M : ℕ) [NeZero M] (α h m ε κ β : ℝ) (t : ℕ → �
         ∀ n : ℕ, 2 ≤ n → IsL21StepN M α h m ε κ β t F f V φ φhat R n :=
   Iff.rfl
 
-/-- Uniform matrix-vector reformulation `\eqref{sch:L21_3}`–`\eqref{sch:L21_4}` of the balanced
+/-- Uniform matrix-vector reformulation (Eqs. (4.11)–(4.12)) of the balanced
 $L2$-$1_\sigma$-sESAV step at level `n ≥ 1` (with the exact sign on the history term). -/
 def IsL21UniformForm (M : ℕ) [NeZero M] (α h m ε κ : ℝ) (t : ℕ → ℝ) (F f V : ℝ → ℝ)
     (φ φhat : ℕ → ZMod M × ZMod M → ℝ) (R : ℕ → ℝ) (n : ℕ) : Prop :=
@@ -696,7 +695,7 @@ def IsL21UniformForm (M : ℕ) [NeZero M] (α h m ε κ : ℝ) (t : ℕ → ℝ)
   Iff.rfl
 
 /-- Step 1 of the novel unbalanced $L2$-$1_\sigma$-sESAV scheme
-(`\eqref{sch:L21_un_1_1}`–`\eqref{sch:L21_un_1_2}`), replacing `κ V^{1-ς} (φ^{1-ς} - φhat^{1-ς})`
+(Eqs. (4.25)–(4.26)), replacing `κ V^{1-ς} (φ^{1-ς} - φhat^{1-ς})`
 by `κ (φ^{1-ς} - V^{1-ς} φhat^{1-ς})`. -/
 def IsUnbalancedL21Step1 (M : ℕ) [NeZero M] (α h m ε κ : ℝ) (t : ℕ → ℝ) (F f V : ℝ → ℝ)
     (φ φhat : ℕ → ZMod M × ZMod M → ℝ) (R : ℕ → ℝ) : Prop :=
@@ -730,7 +729,7 @@ def IsUnbalancedL21Step1 (M : ℕ) [NeZero M] (α h m ε κ : ℝ) (t : ℕ → 
   Iff.rfl
 
 /-- Step 2 (`n ≥ 2`) of the novel unbalanced $L2$-$1_\sigma$-sESAV scheme
-(`\eqref{sch:L1_0}`, `\eqref{sch:L21_un_n_1}`–`\eqref{sch:L21_un_n_2}`). -/
+(Eq. (2.12), Eqs. (4.27)–(4.28)). -/
 def IsUnbalancedL21StepN (M : ℕ) [NeZero M] (α h m ε κ β : ℝ) (t : ℕ → ℝ) (F f V : ℝ → ℝ)
     (φ φhat : ℕ → ZMod M × ZMod M → ℝ) (R : ℕ → ℝ) (n : ℕ) : Prop :=
   let φhatnσ := (1 - l21Sigma α) • φhat n + l21Sigma α • φ (n - 1)
@@ -766,7 +765,7 @@ def IsUnbalancedL21StepN (M : ℕ) [NeZero M] (α h m ε κ β : ℝ) (t : ℕ �
   Iff.rfl
 
 /-- Full unbalanced $L2$-$1_\sigma$-sESAV trajectory predicate
-(`\eqref{sch:L21_non_3}`, `\eqref{sch:L21_un_1_1}`–`\eqref{sch:L21_un_n_2}`). -/
+(Eq. (4.3), Eqs. (4.25)–(4.28)). -/
 def IsUnbalancedL21SESAVScheme (M : ℕ) [NeZero M] (α h m ε κ β : ℝ) (t : ℕ → ℝ)
     (F f V : ℝ → ℝ) (φ φhat : ℕ → ZMod M × ZMod M → ℝ) (R : ℕ → ℝ) : Prop :=
   φhat 0 = φ 0 ∧
@@ -805,7 +804,7 @@ end L21SchemeSpecs
 
 section CoreMBPLemmas
 
-/-- **Lemma 2.2 (`lem:MBP_left`, Tang–Yang 2016)**: for any $\lambda > 0$ and $c \ge 0$ with
+/-- **Lemma 2.3 (`lem:MBP_left`, Tang–Yang 2016)**: for any $\lambda > 0$ and $c \ge 0$ with
 $h \neq 0$, the implicit periodic resolvent satisfies
 $\|(\lambda I - c \Delta_h)^{-1} g\|_\infty \le \lambda^{-1} \|g\|_\infty$. -/
 theorem lem_MBP_left (M : ℕ) [NeZero M] {lam c h : ℝ} (hlam : 0 < lam) (hc : 0 ≤ c)
@@ -817,7 +816,7 @@ theorem lem_MBP_left (M : ℕ) [NeZero M] {lam c h : ℝ} (hlam : 0 < lam) (hc :
   simpa only [one_div, gridSupNorm_def] using
     abs_inv_mulVec_scalar_sub_smul_periodicLaplacian2DMatrix_le M hlam hc hh g p
 
-/-- Coercive variant of **Lemma 2.2** without matrix inversion: for `0 ≤ lam`, `0 ≤ c`, and
+/-- Coercive variant of **Lemma 2.3** without matrix inversion: for `0 ≤ lam`, `0 ≤ c`, and
 `h ≠ 0`, `lam * ‖u‖_∞ ≤ ‖(lam I - c Δ_h) u‖_∞`. -/
 theorem mul_gridSupNorm_le_gridSupNorm_sub_smul (M : ℕ) [NeZero M] {lam c h : ℝ}
     (hlam : 0 ≤ lam) (hc : 0 ≤ c) (hh : h ≠ 0) (u : ZMod M × ZMod M → ℝ) :
@@ -833,7 +832,7 @@ theorem mul_gridSupNorm_le_gridSupNorm_sub_smul (M : ℕ) [NeZero M] {lam c h : 
   simpa only [gridSupNorm_def] using
     mul_abs_le_sup_norm_scalar_sub_smul_periodicLaplacian2DMatrix M hlam hc hh u p
 
-/-- **Lemma 2.3 (`lem:MBP_right`, Du–Ju–Li–Qiao 2021)**: if $f$ is differentiable on
+/-- **Lemma 2.4 (`lem:MBP_right`, Du–Ju–Li–Qiao 2021)**: if $f$ is differentiable on
 $[-\beta, \beta]$, $|f'(\xi)| \le \kappa$ on $[-\beta, \beta]$, $f(\beta) \le 0$, and
 $0 \le f(-\beta)$, then $|f(\xi) + \kappa \xi| \le \kappa \beta$ for every
 $\xi \in [-\beta, \beta]$. -/
@@ -870,7 +869,7 @@ theorem lem_MBP_right {f : ℝ → ℝ} {κ β : ℝ}
     linarith
   exact abs_le.mpr ⟨by linarith, hhigh⟩
 
-/-- Lipschitz companion bound for Lemma 2.3 (used inside contraction estimates of Theorems 2.4
+/-- Lipschitz companion bound for Lemma 2.4 (used inside contraction estimates of Theorems 2.5
 and 4.3): if $|f'(\xi)| \le \kappa$ for all $\xi \in [-\beta, \beta]$ and $f$ is differentiable on
 $[-\beta, \beta]$, then $|f(\xi_1) - f(\xi_2)| \le \kappa |\xi_1 - \xi_2|$ for all
 $\xi_1, \xi_2 \in [-\beta, \beta]$. -/

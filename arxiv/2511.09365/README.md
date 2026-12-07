@@ -1,7 +1,9 @@
-# Bounds for Monochromatic Solutions to $\{x+y,xy\}$ (`arXiv:2511.09365v1`)
+# Bounds for Monochromatic Solutions to $\{x+y,xy\}$ (`arXiv:2511.09365v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Ben Green and Mehtaab Sawhney, *"Bounds for monochromatic solutions to
-$\{x+y,xy\}$"* (`arXiv:2511.09365v1`, 2025-11-19), proving the double-exponential Ramsey bound
+$\{x+y,xy\}$"* (`arXiv:2511.09365v2`, 2025-11-19), proving the double-exponential Ramsey bound
 Theorem 1.1 (`thm_main`), its infinitary corollary (`infinite_monochromatic_sum_mul`), and the
 matching single-exponential lower-bound construction (`exists_colouring_avoiding_sum_mul`) strictly
 inside `namespace Papers.arxiv_2511_09365` and **under standard Lean axioms** (`propext`,
@@ -10,7 +12,7 @@ inside `namespace Papers.arxiv_2511_09365` and **under standard Lean axioms** (`
 ## Formalization Notes
 
 The notes below record three statement discrepancies identified during formalization of Ben Green and
-Mehtaab Sawhney, *"Bounds for monochromatic solutions to $\{x+y,xy\}$"* (`arXiv:2511.09365v1`,
+Mehtaab Sawhney, *"Bounds for monochromatic solutions to $\{x+y,xy\}$"* (`arXiv:2511.09365v2`,
 2025-11-19, `sums-products-main.tex`).
 In all three cases, the paper's internal proofs and downstream applications already establish and
 consume the corrected versions, and the main Ramsey theorem (`thm_main`) holds without change.
@@ -20,7 +22,7 @@ the formalized theorem proving the corrected statement used in the paper.
 ### 1. Iterated Concatenation Exponent Direction
 
 - **Source location**: `sums-products-main.tex:375–380` (`Lemma \ref{lem:input-concat-2-iter}`,
-  `arXiv:2511.09365v1`).
+  `arXiv:2511.09365v2`).
 - **Printed statement vs. proof**: The lemma states the upper-bound hypotheses as
   $T_i D_i \le (L'/\delta)^{C L^2} X$ and $H_i \le (L'/\delta)^{C L^2} T_i D_i$ (with $L'/\delta > 1$).
   However, the preceding single-step lemma (`Lemma \ref{lem:input-concat-2}`, line 365) requires
@@ -42,7 +44,7 @@ the formalized theorem proving the corrected statement used in the paper.
 ### 2. Missing Squares or Square Root in Local $U^1_{\log}$ Comparison
 
 - **Source location**: `sums-products-main.tex:1053–1056` (`Lemma \ref{gp-compar}`, Appendix A,
-  `arXiv:2511.09365v1`).
+  `arXiv:2511.09365v2`).
 - **Printed statement vs. proof**: The lemma states
   $$\|f\|_{U^1_{\log}[N; q, H]} \le \|f\|_{U^1_{\log}[N; \tilde q, \tilde H]} + O\Big(\frac{\log |H q|}{\log N} + \frac{\tilde H \tilde q}{H q}\Big),$$
   whereas its proof (`sums-products-main.tex:1058–1065`) bounds the *squared* norm:
@@ -61,7 +63,7 @@ the formalized theorem proving the corrected statement used in the paper.
 
 ### 3. Sign of the $\varepsilon$-Exponent in the Log-Free Weyl Bound
 
-- **Source location**: `sums-products-main.tex:1072–1077` (`Lemma \ref{log-free-weyl}`, Appendix B, `arXiv:2511.09365v1`).
+- **Source location**: `sums-products-main.tex:1072–1077` (`Lemma \ref{log-free-weyl}`, Appendix B, `arXiv:2511.09365v2`).
 - **Printed statement vs. proof**: Equation `\label{log-free-0}` prints the rational-approximation
   bound as $\|\theta q\|_{\mathbb{R}/\mathbb{Z}} \le \varepsilon^{O_m(1)} X^{-m}$, omitting the
   minus sign in the exponent of $\varepsilon$ (compare `\label{with-logs}` on line 1082, which
@@ -82,7 +84,7 @@ the formalized theorem proving the corrected statement used in the paper.
 - **Title**: *Bounds for monochromatic solutions to $\{x+y,xy\}$*
 - **Author(s)**: Ben Green, Mehtaab Sawhney
 - **Copyright**: Copyright © 2025 Ben Green, Mehtaab Sawhney (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.09365 (`arXiv:2511.09365v1`, formalized version `arXiv:2511.09365v1`); arXiv math.NT (2025)
+- **Source**: https://arxiv.org/abs/2511.09365 (`arXiv:2511.09365v2`, formalized version `arXiv:2511.09365v2`); arXiv math.NT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -90,7 +92,7 @@ the formalized theorem proving the corrected statement used in the paper.
 ## Scope & Dependencies
 
 - **Formalized scope**: Covers all 29 formalizable compiled definitions, lemmas, propositions, and
-  theorems in `sums-products-main.tex` (`arXiv:2511.09365v1`),
+  theorems in `sums-products-main.tex` (`arXiv:2511.09365v2`),
   including the sharp single-exponential lower-bound colouring on $[(3^r + 7)/2]$, the Fourier
   decomposition of a Selberg prime majorant, bilinear and almost-prime Diophantine estimates,
   Diophantine concatenation, the inverse theorem for bilinear-product correlations, local
@@ -100,7 +102,7 @@ the formalized theorem proving the corrected statement used in the paper.
   inequality, Ramanujan sums, divisor/totient bounds, and Meissel–Mertens estimates) are consumed
   from upstream `Mathlib`, `TauCeti`, and `PaperLib` modules.
 - **Statement notes and discrepancies**:
-  - Three printed statements in `arXiv:2511.09365v1` require minor statement repairs
+  - Three printed statements in `arXiv:2511.09365v2` require minor statement repairs
     (`\label{lem:input-concat-2-iter}`, and `\label{log-free-weyl}`).
     Explicit Lean counterexamples to the literal printed statements and proofs of the repaired
     formulations are included and documented in `## Formalization Notes`.

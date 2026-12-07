@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Ziwei, Zheng Zhiyong, "The second
-   moment of Ramanujan sums", arXiv:2506.18395, https://arxiv.org/abs/2506.18395. Original paper
+   moment of Ramanujan sums", arXiv:2506.18395v3, https://arxiv.org/abs/2506.18395. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,8 +12,8 @@ module
 
 public import Mathlib.MeasureTheory.Measure.Prod
 public import Papers.arxiv_2506_18395.IntegralRepresentation
-public import Papers.arxiv_2506_18395.ZetaEstimates
 
+import Papers.arxiv_2506_18395.ZetaEstimates
 import PaperLib.NumberTheory.ClassFieldHecke.HeckeAnalytic.ContourShift
 import Mathlib.Analysis.Complex.RemovableSingularity
 import Mathlib.MeasureTheory.Integral.Prod

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: N. T. Dung, H. T. P. Thao, "Total variation
-   bounds in the Lindeberg central limit theorem", arXiv:2511.02391,
+   bounds in the Lindeberg central limit theorem", arXiv:2511.02391v2,
    https://arxiv.org/abs/2511.02391. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -10,14 +10,15 @@ module
    README.md.
 -/
 
-public import PaperLib.Probability.CentralLimitTheorem.FellerConverse
 public import Papers.arxiv_2511_02391.TotalVariationBound
+
+import PaperLib.Probability.CentralLimitTheorem.FellerConverse
 
 /-!
 # Lindeberg Total Variation Equivalence (Corollary 1.1)
 
 Formalization of Corollary 1.1 from *Total variation bounds in the Lindeberg central limit theorem*
-(`arXiv:2511.02391` by N. T. Dung and H. T. P. Thao) under standard Lean axioms: under uniformly
+(`arXiv:2511.02391v2` by N. T. Dung and H. T. P. Thao) under standard Lean axioms: under uniformly
 bounded standardized Fisher information `sup_k J(X_k) < ∞`, Lindeberg's condition is equivalent to
 `d_TV(S_n, N) → 0` together with the Feller–Lévy variance-ratio decay condition.
 
@@ -167,8 +168,10 @@ theorem lindeberg_iff_tendsto_totalVariationDist_and_feller
   have hX_aem : ∀ i, AEMeasurable (X i) P := fun i ↦ (hmem i).aestronglyMeasurable.aemeasurable
   constructor
   · intro h_lind
-    have h_arr : ProbabilityTheory.IsLindebergArray Y (fun n ↦ n) (fun _ ↦ P) :=
-      (ProbabilityTheory.isLindebergArray_div_iff hmem hpos).mpr h_lind
+    have h_arr : ProbabilityTheory.IsLindebergArray Y (fun n ↦ n) (fun _ ↦ P) := by
+      simpa only [Y, b, partialNormStd_eq] using
+        (ProbabilityTheory.isLindebergArray_div_iff hmem hpos).mpr
+          (by simpa only [b, partialNormStd_eq] using h_lind)
     have hfeller_Y :
         Tendsto (fun n ↦ (Finset.range n).fold max (0 : ℝ) (fun k ↦ ∫ ω, Y n k ω ^ 2 ∂P))
           atTop (𝓝 0) :=
@@ -262,9 +265,22 @@ theorem lindeberg_iff_tendsto_totalVariationDist_and_feller
       rw [inv_mul_fold_max_eq (Finset.range n) _ (inv_nonneg.mpr (sq_nonneg _))]
       refine Finset.fold_congr fun k _ ↦ ?_
       rw [div_eq_inv_mul]
-    have h_arr : ProbabilityTheory.IsLindebergArray Y (fun n ↦ n) (fun _ ↦ P) :=
-      ProbabilityTheory.isLindebergArray_div_of_tendstoInDistribution_of_feller
-        hmem hindep hmean hpos hZ hfeller' h_dist
-    exact (ProbabilityTheory.isLindebergArray_div_iff hmem hpos).mp h_arr
+    have h_dist' :
+        TendstoInDistribution
+          (fun n ω ↦ (∑ k ∈ Finset.range n, X k ω) / √(∑ k ∈ Finset.range n, ∫ ω, X k ω ^ 2 ∂P))
+          atTop id (fun _ ↦ P) (gaussianReal 0 1) := by
+      have heq : partialNormSum P X =
+          fun n ω ↦ (∑ k ∈ Finset.range n, X k ω) / √(∑ k ∈ Finset.range n, ∫ ω, X k ω ^ 2 ∂P) := by
+        ext n ω
+        rw [partialNormSum_eq, partialNormStd_eq]
+      exact heq ▸ h_dist
+    have h_arr : ProbabilityTheory.IsLindebergArray Y (fun n ↦ n) (fun _ ↦ P) := by
+      simpa only [Y, b, partialNormStd_eq] using
+        ProbabilityTheory.isLindebergArray_div_of_tendstoInDistribution_of_feller
+          hmem hindep hmean hpos hZ
+          (by simpa only [b, partialNormStd_eq] using hfeller') h_dist'
+    simpa only [b, partialNormStd_eq] using
+      (ProbabilityTheory.isLindebergArray_div_iff hmem hpos).mp
+        (by simpa only [Y, b, partialNormStd_eq] using h_arr)
 
 end Papers.arxiv_2511_02391

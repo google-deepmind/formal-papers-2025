@@ -1,12 +1,12 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Kuehn, Pascal Sedlmeier,
-   "Stability of N-front and N-back solutions in the Barkley model", arXiv:2502.08349,
-   https://arxiv.org/abs/2502.08349. Original paper copyright (c) 2025 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   "Stability of N-front and N-back solutions in the Barkley model", arXiv:2502.08349v1,
+   https://arxiv.org/abs/2502.08349v1. Original paper copyright (c) 2025 Christian Kuehn,
+   Pascal Sedlmeier, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4;
+   no endorsement by the original authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2502_08349.HeteroclinicLoop
@@ -16,7 +16,7 @@ public import Papers.arxiv_2502_08349.HeteroclinicLoop
 
 This module formalizes the two headline theorems (Sections 3.9 and 3.11) of Christian Kuehn and
 Pascal Sedlmeier, *"Stability of $N$-front and $N$-back solutions in the Barkley model"*,
-`arXiv:2502.08349`, together with a concrete joint non-vacuity witness at $r = 7/10$,
+`arXiv:2502.08349v1`, together with a concrete joint non-vacuity witness at $r = 7/10$,
 $\zeta = 1/10$, $N = 2$:
 
 1. **Existence, local uniqueness, and return-time asymptotics (Section 3.9, Theorem 3.13)**:
@@ -32,7 +32,7 @@ $\zeta = 1/10$, $N = 2$:
    `barkley_melnikov_evans_negative` (Hypothesis $H_7$, $M_f(\varepsilon) < 0$ and
    $M_b(\varepsilon) < 0$) with Sandstede's Evans-function spectral stability theorem to obtain an
    $N$-independent spectral radius $\delta_* > 0$ such that for every $N \ge 1$ the generalized
-   eigenvalue problem `\eqref{eq251}` has $2N + 1$ bounded $C^1$ eigenpairs in $U_{\delta_*}(0)$:
+   eigenvalue problem Eq. (176) has $2N + 1$ bounded $C^1$ eigenpairs in $U_{\delta_*}(0)$:
    a simple translational zero mode $\lambda_{2N} = 0$ and $2N$ interaction eigenvalues in the open
    left half-plane $\mathrm{Re}\,\lambda < 0$ with exact algebraic leading asymptotics.
 3. **Joint non-vacuity witness**: `barkley_seven_tenths_admissible` and
@@ -54,12 +54,11 @@ $\zeta = 1/10$, $N = 2$:
 
 ## Source correspondence
 
-* Section 3.9 (`\label{PS}`), Theorem 3.13 (`\label{thm:Sandexist}`, `\label{First Theorem}`),
-  Eqs. `\eqref{Fallunt}`, `\eqref{beta2eps}`, and layer-time ratio $\sigma_{2k+1}$:
+* Section 3.9, Theorem 3.13, Eqs. (169)–(170), and layer-time ratio $\sigma_{2k+1}$:
   `not_isHeteroclinicConnectionOn_barkley_eps_zero`,
   `barkley_nFront_existence_and_return_asymptotics`,
   `barkley_nBack_existence_and_return_asymptotics`, `barkley_nFront_return_ratio_tendsto`.
-* Section 3.11, Theorem 3.15 (`\eqref{eq251}`):
+* Section 3.11, Theorem 3.15 (Eq. (176)):
   `barkley_nFront_spectral_stability`, `barkley_nBack_spectral_stability`.
 
 ## Formalization notes
@@ -138,7 +137,7 @@ $\omega^*(\varepsilon) \to (D_0(r), \mu_0(r))$ such that for every $\varepsilon 
 (`PaperLib.Dynamics.IsTransverseLoopSections`) and, for every integer $N \ge 1$ (in particular
 $N > 1$), a locally unique $C^1$ parameter branch $\tilde{\omega} \colon (0, \rho_0) \to W_N
 \subseteq W$ in $(D, \mu)$-space carrying $N$-front solutions of the Barkley traveling-wave ODE
-`\eqref{eqdiff}` with Sandstede's exact even and odd logarithmic return-time asymptotics. -/
+Eq. (7) with Sandstede's exact even and odd logarithmic return-time asymptotics. -/
 theorem barkley_nFront_existence_and_return_asymptotics
     {r ζ : ℝ} (hr : r ∈ Ioo (2 / 3) (253 / 350))
     (hζ : -(barkleyMu0 r + ζ) < barkleyUb r) :
@@ -284,8 +283,8 @@ $r \in (2/3, 253/350)$ and $\zeta \in \mathbb{R}$ with $-(\mu_0(r) + \zeta) < u_
 exists $\varepsilon_1 > 0$ such that for every $\varepsilon \in (0, \varepsilon_1)$ there exists an
 $N$-independent spectral radius $\delta_* > 0$ with the following property: for every integer
 $N \ge 1$ (in particular $N > 1$) and sufficiently small $\rho_0 > 0$, along the bifurcating
-$N$-front branch $\gamma_{\mathrm{multi}}(\rho)$ of `\eqref{eqdiff}` there exist $2N + 1$
-bounded $C^1$ generalized eigenpairs $(\lambda_i(\rho), Y_i(\rho))$ of `\eqref{eq251}` inside
+$N$-front branch $\gamma_{\mathrm{multi}}(\rho)$ of Eq. (7) there exist $2N + 1$
+bounded $C^1$ generalized eigenpairs $(\lambda_i(\rho), Y_i(\rho))$ of Eq. (176) inside
 $U_{\delta_*}(0)$ with:
 * $\lambda_{2N}(\rho) = 0$ the geometrically simple translational mode;
 * $\lambda_{2k}(\rho) / \rho \to a_{\mathrm{odd}}(k) < 0$ and

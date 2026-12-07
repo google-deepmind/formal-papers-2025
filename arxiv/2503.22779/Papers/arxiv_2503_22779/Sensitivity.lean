@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Junkai Hu, Li Xia, "Policy Optimization and
    Multi-agent Reinforcement Learning for Mean-variance Team Stochastic Games", arXiv:2503.22779
-   (v1), https://arxiv.org/abs/2503.22779v1. Original paper copyright (c) 2025 the author(s),
+   (v3), https://arxiv.org/abs/2503.22779v3. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -27,7 +27,7 @@ import Mathlib.Topology.MetricSpace.Pseudo.Pi
 This module builds on `Papers.arxiv_2503_22779.SensitivityDiff` to formalize the equilibrium,
 determinism, first-order stationarity, saddle-point escaping, and strict local optimality theory in
 Sections 3.2–3.3 (Definitions 1–2, Theorems 1, 3, 5, and Corollary 1) of
-`main.tex` (`arXiv:2503.22779v1`) under standard Lean axioms.
+`main.tex` (`arXiv:2503.22779v3`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ Sections 3.2–3.3 (Definitions 1–2, Theorems 1, 3, 5, and Corollary 1) of
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2503.22779v1`):
+`main.tex` (`arXiv:2503.22779v3`):
 * Definition `\label{def:local_NE}`: `IsNashEquilibrium`, `IsLocalNE`, `IsStrictLocalNE`.
 * Theorem `\label{threm:deterministic NE}`: `exists_det_isOptimal_and_isNE`.
 * Definition `\label{def:statationary policy}`: `IsFirstOrderStationary`,

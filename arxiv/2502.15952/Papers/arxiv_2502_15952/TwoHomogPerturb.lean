@@ -19,7 +19,7 @@ import PaperLib.Analysis.ODE.LyapunovComparison
 
 Formalization of Lemma `\label{init_dl3_2hm}` and the convex-smoothness loss upper bound
 (`\label{loss_ub_2hm}` / `\label{loss_ub_Lhm}`) from Section 3 and Appendix B of Kumar & Haupt,
-`arXiv:2502.15952v1`.
+`arXiv:2502.15952v3`.
 
 ## Main declarations
 

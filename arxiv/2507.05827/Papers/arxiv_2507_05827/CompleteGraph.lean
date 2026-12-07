@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Title: Judicious Partitions in Edge-Weighted Graphs with Bounded Maximum Weighted Degree
    Authors: Gregory Gutin, Mads Anker Nielsen, Anders Yeo, Yacong Zhou
-   Source: https://arxiv.org/abs/2507.05827v10 (arXiv:2507.05827v10)
+   Source: https://arxiv.org/abs/2507.05827v1 (arXiv:2507.05827v1)
    Copyright: Copyright © 2025 Gregory Gutin, Mads Anker Nielsen, Anders Yeo, Yacong Zhou
    License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/ ;
      https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -46,7 +46,7 @@ graphs.
 ## Source correspondence
 
 Corresponds to the complete-graph calculations on $K_n$ with uniform edge weights in
-`wjud_v10.tex` (`arXiv:2507.05827v10`, Sections 1 and 5).
+`wjud_v10.tex` (`arXiv:2507.05827v1`, Sections 1 and 5).
 
 ## Formalization Notes
 

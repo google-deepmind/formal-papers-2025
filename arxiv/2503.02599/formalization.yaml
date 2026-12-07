@@ -14,16 +14,17 @@ sources:
       - "Shiri Artstein-Avidan"
       - "Arnon Chor"
       - "Dan Florentin"
-    id: "https://arxiv.org/abs/2503.02599v1"
+    id: "https://arxiv.org/abs/2503.02599v2"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2025
-    url: "https://arxiv.org/abs/2503.02599v1"
+    url: "https://arxiv.org/abs/2503.02599v2"
     source_category: "arxiv"
-    arxiv: "2503.02599v1"
+    arxiv: "2503.02599"
+    arxiv_version: "v2"
     venue: "arXiv math.MG (2025)"
 
 related_formalizations:

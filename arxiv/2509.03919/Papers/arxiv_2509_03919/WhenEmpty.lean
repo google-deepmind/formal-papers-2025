@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sudip Bera, Peter J. Cameron, "On the
    difference of the intersection power graph and the power graph of a finite group",
-   arXiv:2509.03919, https://arxiv.org/abs/2509.03919, DOI:
-   https://doi.org/10.1016/j.disc.2026.115387. Original paper copyright (c) 2026 the author(s),
+   arXiv:2509.03919v2, https://arxiv.org/abs/2509.03919v2, DOI:
+   https://doi.org/10.1016/j.disc.2026.115387. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ public import Papers.arxiv_2509_03919.Defs
 # Emptiness Criteria and Cograph Implications for the Difference Graph
 
 This module formalizes Section 2 of S. Bera and P. J. Cameron, *"On the difference of the
-intersection power graph and the power graph of a finite group"* (`arXiv:2509.03919`), under
+intersection power graph and the power graph of a finite group"* (`arXiv:2509.03919v2`), under
 standard Lean axioms on canonical `Mathlib` and `PaperLib` carriers:
 
 1. **Subgroup heredity** (Proposition 2.1):
@@ -47,21 +47,21 @@ standard Lean axioms on canonical `Mathlib` and `PaperLib` carriers:
 
 ## Source correspondence
 
-- `Diff-R2_DM_-Unmarked.tex` (`arXiv:2509.03919`):
-  - Lines 208–212 (Proposition): `subgroupUndeletedDiffGraphEmbedding`,
+- `Diff-R2_DM_-Unmarked.tex` (`arXiv:2509.03919v2`):
+  - Lines 208–212 (Proposition 2.1): `subgroupUndeletedDiffGraphEmbedding`,
     `subgroup_undeletedDiffGraph_adj_iff`.
-  - Lines 221–234: `isEmpty_diffGraphVertex_iff_forall_proper_subgroup`.
-  - Lines 238–264 (`\label{p-elts}` and Remark):
+  - Lines 221–234 (Theorem 2.2): `isEmpty_diffGraphVertex_iff_forall_proper_subgroup`.
+  - Lines 238–264 (Proposition 2.3 and Remark 2.4):
     `isIsolated_undeletedDiffGraph_of_prime_orderOf`,
     `isEmpty_diffGraphVertex_of_forall_prime_orderOf`,
     `isEmpty_diffGraphVertex_alternatingGroup_fin_five`.
-  - Lines 270–291 (`\label{p:nulld_implies_cograph}` and Remark):
+  - Lines 270–291 (Proposition 2.5 and Remark 2.6):
     `isCograph_powerGraph_of_isEmpty_diffGraphVertex`,
     `isCograph_powerGraph_and_nonempty_diffGraphVertex_zmod4_prod_zmod2`.
 
 ## Formalization Notes
 
-None. (In `\label{p-elts}`(b), "every element of $G$ has prime order" follows the standard
+None. (In Proposition 2.3(b), "every element of $G$ has prime order" follows the standard
 group-theoretic convention quantifying over non-identity elements $a \in G \setminus \{1\}$, as in
 the source proof and its Remark on $A_5$.)
 -/

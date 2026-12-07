@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Atsushi Miki, Toshiyasu Matsushima,
    "Necessary and Sufficient Conditions for Capacity-Achieving Private Information Retrieval
-   with Adversarial Servers", arXiv:2511.06003 (v1), https://arxiv.org/abs/2511.06003. Original
+   with Adversarial Servers", arXiv:2511.06003 (v4), https://arxiv.org/abs/2511.06003. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,12 +11,12 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.LinearAlgebra.Vandermonde
 public import Papers.arxiv_2511_06003.Capacity
 public import Papers.arxiv_2511_06003.Defs
 public import Papers.arxiv_2511_06003.Privacy
 
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Tactic
 
 /-!
@@ -24,71 +24,80 @@ import Mathlib.Tactic
 
 This module formalizes **Section 4 (Related Work / Representative Adversarial PIR Schemes)** and
 **Section 6 (Confirmation)** of Miki and Matsushima, *"Necessary and Sufficient Conditions for
-Capacity-Achieving Private Information Retrieval with Adversarial Servers"* (`arXiv:2511.06003v1`):
+Capacity-Achieving Private Information Retrieval with Adversarial Servers"* (`arXiv:2511.06003v4`):
 
 * **Sections 4.1–4.3 & Section 6.1 — Sun's Colluding/Robust PIR and Banawan's Byzantine PIR**:
   - `sunBlockRowCount` and `sum_sunBlockRowCount_mul_sub_eq`: the combinatorial query block row
-    counts $\binom{M}{j} T^{M-j} (S-T)^{j-1}$ of Eq. `\label{sun}` sum to $\frac{S^M - T^M}{S - T}$.
+    counts $\binom{M}{j} T^{M-j} (S-T)^{j-1}$ of Eq. (12) (`arxiv.tex:209–210`) sum to
+    $\frac{S^M - T^M}{S - T}$.
   - `sunColludingDownloadRate_eq_colludingCapacity`, `sunRobustDownloadRate_eq_robustCapacity`,
     and `banawanByzantineDownloadRate_eq_byzantineCapacity`: Sun's colluding/robust PIR and
     Banawan's Byzantine PIR achieve $\mathcal{C}_{\mathrm{Col}}(S, T, M)$,
     $\mathcal{C}_{\mathrm{Rob}}(S, M)$, and $\mathcal{C}_{\mathrm{Byz}}(S, B, M)$.
-  - `sunEncodedQuery`: block-diagonal right-encoding construction Eq. `\label{sunsquery}`
+  - `sunEncodedQuery`: block-diagonal right-encoding construction Eq. (14) (`arxiv.tex:225–236`)
     $Q_i^{(m)}[k] = \mathcal{M}_i^{(m)}[k] \mathbf{e}_k$.
   - `sunEncodedQuery_satisfiesCorrectnessCondition`: confirmation of Theorem 1 correctness
-    (Eq. `\label{sundecode}`, Section 6.1 lines 1004, 1016–1017) when $\mathbf{e}_m$ is full-rank.
+    (Eq. (15), `arxiv.tex:240–246`; Section 6.1, `arxiv.tex:1008, 1022–1023`) when
+    $\mathbf{e}_m$ is full-rank.
   - `rank_sunEncodedQuery_serverSubmatrix_singleton_eq`,
     `rank_sunEncodedQuery_subsetSubmatrix_singleton_eq`,
     `rank_sunEncodedQuery_stackedSubmatrix_singleton_eq`, and
     `sunEncodedQuery_singleton_rank_additivity_iff`: confirmation that full-rank $\mathbf{e}_m$
     preserves single-server, $S$-subset, and stacked query ranks on $\{m\}$ (Section 6.1,
-    lines 1009–1010, 1020–1021).
+    `arxiv.tex:1015–1016, 1026–1027`).
   - `rank_stackedSubmatrix_eq_rank_subsetSubmatrix_of_mds_reconstruction`,
     `satisfiesUniformColludingInterferenceRankCondition_of_mds_reconstruction`,
     `sunMDS_exists_reconstruction_of_leftInverse`, `sunMDS_exists_reconstruction_of_isUnit_det`,
     and `sunMDS_subset_satisfiesCorrectnessCondition`: confirmation that MDS encoding with an
     invertible $T$-subset submatrix yields explicit linear reconstruction
-    $Q_{1:N}[\bar{m}] = A Q_{\mathcal{T}}[\bar{m}]$, rank equality Eq. `\label{theorem2-2}`, and
-    $S$-subset erasure-correction correctness (Section 6.1, lines 1011–1024).
+    $Q_{1:N}[\bar{m}] = A Q_{\mathcal{T}}[\bar{m}]$, rank equality `arxiv.tex:868, 1019`, and
+    $S$-subset erasure-correction correctness (Section 6.1, `arxiv.tex:1017–1030`).
 
 * **Sections 4.4–4.5 & Section 6.2 — Wang's Colluding, Robust, and Byzantine PIR**:
   - `wangQuery` and `wangQueryRestrict`: concrete Vandermonde linear PIR query scheme
-    Eq. `\label{wangquery}` (Section 4.4, lines 307–328; Section 4.5, Eq. (28)) and its
+    Eq. (23) (Section 4.4, `arxiv.tex:307–328`; Section 4.5, `arxiv.tex:416–438`) and its
     restriction to any $(T + L_w)$-server subset.
-  - `wangQuery_stackedResponse_eq_vandermonde_mulVec`: response transformation Eq. `\label{ss}`
-    (Section 4.4, lines 360–384) expressing $X_{1:S}^{(m)} = V(z) (\beta^\top, W_m^\top)^\top$.
+  - `wangQuery_stackedResponse_eq_vandermonde_mulVec`: response transformation Eq. (26)
+    (Section 4.4, `arxiv.tex:360–384`) expressing
+    $X_{1:S}^{(m)} = V(z) (\beta^\top, W_m^\top)^\top$.
   - `wangQuery_satisfiesCorrectnessCondition` and `wangQuery_subset_satisfiesCorrectnessCondition`:
-    confirmation of Theorem 1 correctness via Vandermonde inversion Eq. `\label{wangdecode}` on
-    both $S = T + L_w$ servers and any $(T + L_w)$-server subset $\kappa$ of $N = S + \mu$
-    servers (Section 4.4, lines 388–410; Section 4.5, Eq. (28); Section 6.2, lines 1028, 1053).
+    confirmation of Theorem 1 correctness via Vandermonde inversion Eq. (27) on both
+    $S = T + L_w$ servers and any $(T + L_w)$-server subset $\kappa$ of $N = S + \mu$ servers
+    (Section 4.4, `arxiv.tex:388–410`; Section 4.5, `arxiv.tex:416–438`; Section 6.2,
+    `arxiv.tex:1034, 1060`).
   - `card_feasibleFactors_wangQuery_eq_one`, `card_feasibleFactors_wangQuery_eq`,
     `card_feasibleFactorsSingle_wangQuery_eq_pow`, `card_feasibleFactorsSingle_wangQuery_eq`, and
     `singleQueryProb_wangQuery_eq_inv_pow`: confirmation of Theorem 4 Colluding Privacy and
     Theorem 2 Robust/Byzantine Privacy, plus exact uniform per-server marginal probability
-    $\mathrm{Pr}\{\mathcal{Q}_j^{(m)} = q_j\} = |K|^{-M L_w}$ (Section 6.2, lines 1029–1054).
+    $\mathrm{Pr}\{\mathcal{Q}_j^{(m)} = q_j\} = |K|^{-M L_w}$ (Section 6.2,
+    `arxiv.tex:1035–1061`).
   - `not_satisfiesColludingCapacityRankCondition_wangQuery_zero` and
     `not_satisfiesAdversarialCapacityRankCondition_wangQuery_zero`: confirmation that Wang's
-    colluding and robust/Byzantine schemes fail capacity rank conditions Eq. `\label{theorem2-1}`
-    and Theorem 3 subset rank additivity (`arxiv.tex:684–687`) on $\mathcal{I} = \{m\}$ at $r = 0$
-    (Section 6.2, lines 1037–1041, 1053–1054).
-  - **Simultaneous $T$-Row Cancellation & Sharp Repaired Bound** (Section 6.2, lines 1038–1040):
+    colluding and robust/Byzantine schemes fail Theorem 5 / Theorem 3 capacity rank conditions
+    (`arxiv.tex:684–687, 867`) on $\mathcal{I} = \{m\}$ at $r = 0$ (Section 6.2,
+    `arxiv.tex:1044–1048, 1060–1061`).
+  - **Simultaneous $T$-Row Cancellation, Disproof of `≥ S - 1` Nonzero Rows, & Sharp Bound**
+    (Section 6.2, `arxiv.tex:1045–1047`):
     `wangQuery_serverSubmatrix_eq_zero_on_subset_of_cancelRandom` proves that for any $T$-server
     subset $\mathcal{T}$ (even when $z_j \ne 0$ for all $j \in \mathcal{T}$), the valid random
     realization $\mathbf{r}^*[m] = -(V_{\mathcal{T}}[1:T])^{-1} V_{\mathcal{T}}[T+1:S]$ makes
-    $Q_j^{(m)}[m] = 0$ for all $j \in \mathcal{T}$ simultaneously, showing that up to $T$ rows can
-    vanish simultaneously rather than at most $1$; meanwhile
+    $Q_j^{(m)}[m] = 0$ for all $j \in \mathcal{T}$ simultaneously;
+    `disproof_wang_sum_rank_ge_sub_one` disproves Section 6.2's universal claim that
+    $\sum_{j=1}^S \mathrm{rank}\ Q_j^{(m)}[m] \ge S - 1$ for every $T \ge 2$ and $S > T$; while
     `le_sum_rank_wangQuery_serverSubmatrix_singleton` proves the sharp realization-uniform bound
     $\sum_{j=1}^S \mathrm{rank}\ Q_j^{(m)}[\{m\}] \ge S - T$.
   - `wangDownloadRate`, `wangDownloadRate_eq_div`, `wangDownloadRate_lt_colludingCapacity`,
-    `wangExactDownloadRate`, `wangExactDownloadRate_eq_div`, `wangExactDownloadRate_two_one`, and
-    `wangExactDownloadRate_lt_colludingCapacity`: formalization of Wang's download rate equation
-    (`arxiv.tex:1049–1051`) and the exact expected download rate obtained by linearity of
-    expectation from the uniform per-server zero-query probability $S^{-M(S-T)}$
-    (Section 6.2, lines 1043–1052), showing equality with $\mathcal{C}_{\mathrm{Rob}}(2, M)$ at
-    $(S, T) = (2, 1)$ and strict sub-optimality whenever $T \ge 2$ or $S - T \ge 2$.
+    `wangExactDownloadRate`, `wangExactDownloadRate_eq_div`, `wangExactDownloadRate_two_one`,
+    `wangExactDownloadRate_lt_colludingCapacity`, and `wangDownloadRate_lt_wangExactDownloadRate`:
+    formalization of Wang's stated download rate equation (`arxiv.tex:1057`) and the exact
+    expected download rate obtained by linearity of expectation from the uniform per-server
+    zero-query probability $S^{-M(S-T)}$ (Section 6.2, `arxiv.tex:1050–1059`), proving strict
+    discrepancy (`wangDownloadRate < wangExactDownloadRate`) whenever $T \ge 1, S > T, M \ge 1$,
+    equality with $\mathcal{C}_{\mathrm{Rob}}(2, M)$ at $(S, T) = (2, 1)$, and strict
+    sub-optimality whenever $T \ge 2$ or $S - T \ge 2$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_06003
 
@@ -101,7 +110,8 @@ section SunAndBanawanPIR
 
 /-- Number of query row vectors $\binom{M}{j} T^{M-j} (S-T)^{j-1}$ in block
 $\mathcal{M}_{i, j}^{(m)}[k]$ of Sun's colluding PIR scheme for level $j \in [1:M]$
-(Section 4.1, lines 209–211, Eq. `\label{sun}`). -/
+(Section 4.1, lines 209–211, Eq. (12)). -/
+@[expose]
 def sunBlockRowCount (S T M j : ℕ) : ℕ :=
   Nat.choose M j * T ^ (M - j) * (S - T) ^ (j - 1)
 
@@ -139,14 +149,15 @@ theorem sum_sunBlockRowCount_mul_sub_eq
   rw [hbinom, Nat.add_sub_cancel_left]
 
 /-- Per-server query row count $\frac{S^M - T^M}{S - T}$ in Sun's colluding PIR scheme for $n = 1$
-(Section 4.1, line 202, where the paper's typographical $\frac{S^M - T}{S - T}$ corresponds to the
-geometric series sum $\sum_{j=1}^M \binom{M}{j} T^{M-j}(S-T)^{j-1} = \frac{S^M - T^M}{S - T}$). -/
+(Section 4.1, `arxiv.tex:202`, where the paper's typographical $\frac{S^M - T}{S - T}$ corresponds
+to $\sum_{j=1}^M \binom{M}{j} T^{M-j}(S-T)^{j-1} = \frac{S^M - T^M}{S - T}$). -/
+@[expose]
 noncomputable def sunPerServerRowCount (S T M : ℕ) : ℝ :=
   ((S : ℝ) ^ M - (T : ℝ) ^ M) / ((S : ℝ) - (T : ℝ))
 
 /-- Sun's colluding PIR download rate equals the colluding PIR capacity
 $\mathcal{C}_{\mathrm{Col}}(S, T, M) = \frac{1 - T/S}{1 - (T/S)^M}$
-(Section 4.1, lines 200–203 & Section 6.1, line 1003). -/
+(Section 4.1, `arxiv.tex:200–203` & Section 6.1, `arxiv.tex:1007`). -/
 theorem sunColludingDownloadRate_eq_colludingCapacity
     {S T M : ℕ} (hTS : T < S) (hM : 1 ≤ M) :
     downloadRate ((S : ℝ) ^ M) (fun _ : Fin S ↦ sunPerServerRowCount S T M) =
@@ -163,7 +174,7 @@ theorem sunColludingDownloadRate_eq_colludingCapacity
 
 /-- Sun's non-colluding robust PIR download rate ($T = 1$, $S$ responsive servers used for
 decoding) equals the robust PIR capacity $\mathcal{C}_{\mathrm{Rob}}(S, M)$
-(Section 4.2, lines 277–280 & Section 6.1, line 1015). -/
+(Section 4.2, `arxiv.tex:277–280` & Section 6.1, `arxiv.tex:1021`). -/
 theorem sunRobustDownloadRate_eq_robustCapacity
     {S M : ℕ} (hS : 1 < S) (hM : 1 ≤ M) :
     downloadRate ((S : ℝ) ^ M) (fun _ : Fin S ↦ sunPerServerRowCount S 1 M) =
@@ -173,7 +184,7 @@ theorem sunRobustDownloadRate_eq_robustCapacity
 /-- Banawan's non-colluding Byzantine PIR download rate ($T = 1$ across $S + 2B$ servers, each
 returning $\frac{S^M - 1}{S - 1}$ symbols) equals the Byzantine PIR capacity
 $\mathcal{C}_{\mathrm{Byz}}(S, B, M) = \frac{S}{S + 2B} \frac{1 - 1/S}{1 - (1/S)^M}$
-(Section 4.3, lines 282–294). -/
+(Section 4.3, `arxiv.tex:282–294`). -/
 theorem banawanByzantineDownloadRate_eq_byzantineCapacity
     {S B M : ℕ} (hS : 1 < S) (hM : 1 ≤ M) :
     downloadRate ((S : ℝ) ^ M) (fun _ : Fin (S + 2 * B) ↦ sunPerServerRowCount S 1 M) =
@@ -190,11 +201,12 @@ theorem banawanByzantineDownloadRate_eq_byzantineCapacity
 
 variable {N M Lw : ℕ} {ℓ : Fin N → ℕ} {K : Type*} [CommRing K]
 
-/-- **Sun's Block-Diagonal Right-Encoded Query Construction (Section 4.1, Eq. `\label{sunsquery}`,
-lines 225–237)**:
+/-- **Sun's Block-Diagonal Right-Encoded Query Construction (Section 4.1, Eq. (14),
+`arxiv.tex:225–237`)**:
 Given base query blocks $\mathcal{M}_1^{(m)}, \dots, \mathcal{M}_N^{(m)}$ and $L_w \times L_w$
 per-message encoding matrices $\mathbf{e}_1, \dots, \mathbf{e}_M$, the encoded query sends
 $Q_j^{(m)}[k] = \mathcal{M}_j^{(m)}[k] \mathbf{e}_k$ to server $j$ for message $k$. -/
+@[expose]
 def sunEncodedQuery
     (𝓜 : LinearPIRQuery N M Lw ℓ K)
     (e : Fin M → Matrix (Fin Lw) (Fin Lw) K) :
@@ -225,8 +237,8 @@ theorem sunEncodedQuery_subsetBlock
   ext ⟨j, r⟩ c
   simp [LinearPIRQuery.subsetBlock_apply, Matrix.mul_apply]
 
-/-- **Sun's Correctness Confirmation (Section 4.1, Eq. `\label{sundecode}` & Section 6.1,
-lines 1004, 1016–1017)**:
+/-- **Sun's Correctness Confirmation (Section 4.1, Eq. (15), `arxiv.tex:240–246` & Section 6.1,
+`arxiv.tex:1008, 1022–1023`)**:
 If the base query $\mathcal{M}$ satisfies the Theorem 1 correctness condition for message $m$ and
 the desired-message encoding matrix $\mathbf{e}_m$ is invertible (`IsUnit (e m).det`), then
 `sunEncodedQuery 𝓜 e` satisfies the Theorem 1 correctness condition for message $m$. -/
@@ -269,8 +281,8 @@ theorem subsetSubmatrix_singleton_eq_submatrix
   subst hk
   rfl
 
-/-- **Sun's Full-Rank Encoding Preserves Single-Server Rank (Section 6.1, lines 1009–1010,
-1020–1021)**:
+/-- **Sun's Full-Rank Encoding Preserves Single-Server Rank (Section 6.1, `arxiv.tex:1015–1016,
+1026–1027`)**:
 When $\mathbf{e}_k$ is invertible (`IsUnit (e k).det`), right-multiplying by $\mathbf{e}_k$
 preserves the rank of $Q_j[\{k\}]$. -/
 theorem rank_sunEncodedQuery_serverSubmatrix_singleton_eq
@@ -283,7 +295,7 @@ theorem rank_sunEncodedQuery_serverSubmatrix_singleton_eq
     Matrix.rank_submatrix, Matrix.rank_submatrix, sunEncodedQuery_block,
     Matrix.rank_mul_eq_left_of_isUnit_det (e k) (𝓜.block j k) hek]
 
-/-- **Sun's Full-Rank Encoding Preserves Subset Rank (Section 6.1, lines 1020–1021)**:
+/-- **Sun's Full-Rank Encoding Preserves Subset Rank (Section 6.1, `arxiv.tex:1026–1027`)**:
 When $\mathbf{e}_k$ is invertible (`IsUnit (e k).det`), right-multiplying by $\mathbf{e}_k$
 preserves the rank of $Q_{\kappa}[\{k\}]$. -/
 theorem rank_sunEncodedQuery_subsetSubmatrix_singleton_eq
@@ -296,7 +308,7 @@ theorem rank_sunEncodedQuery_subsetSubmatrix_singleton_eq
     Matrix.rank_submatrix, Matrix.rank_submatrix, sunEncodedQuery_subsetBlock,
     Matrix.rank_mul_eq_left_of_isUnit_det (e k) (𝓜.subsetBlock κ k) hek]
 
-/-- **Sun's Full-Rank Encoding Preserves Stacked Rank (Section 6.1, lines 1009–1010)**:
+/-- **Sun's Full-Rank Encoding Preserves Stacked Rank (Section 6.1, `arxiv.tex:1015–1016`)**:
 When $\mathbf{e}_k$ is invertible (`IsUnit (e k).det`), right-multiplying by $\mathbf{e}_k$
 preserves the rank of $Q_{1:N}[\{k\}]$. -/
 theorem rank_sunEncodedQuery_stackedSubmatrix_singleton_eq
@@ -312,7 +324,8 @@ theorem rank_sunEncodedQuery_stackedSubmatrix_singleton_eq
 
 /-- Consequently, when $\mathbf{e}_m$ is full-rank (`IsUnit (e m).det`), rank additivity on
 $\mathcal{I} = \{m\}$ across any server subset $\kappa$ holds for `sunEncodedQuery 𝓜 e` if and
-only if it holds for the base query $\mathcal{M}$ (Section 6.1, lines 1009–1010, 1020–1021). -/
+only if it holds for the base query $\mathcal{M}$ (Section 6.1, `arxiv.tex:1015–1016,
+1026–1027`). -/
 theorem sunEncodedQuery_singleton_rank_additivity_iff
     (𝓜 : LinearPIRQuery N M Lw ℓ K)
     (e : Fin M → Matrix (Fin Lw) (Fin Lw) K) (κ : Finset (Fin N)) (m : Fin M)
@@ -324,8 +337,8 @@ theorem sunEncodedQuery_singleton_rank_additivity_iff
   rw [rank_sunEncodedQuery_subsetSubmatrix_singleton_eq 𝓜 e κ m hem]
   simp_rw [rank_sunEncodedQuery_serverSubmatrix_singleton_eq 𝓜 e _ m hem]
 
-/-- **Sun's MDS Interference Reconstruction Implies Rank Equality (Section 6.1, lines 1011–1014 &
-1022–1024)**:
+/-- **Sun's MDS Interference Reconstruction Implies Rank Equality (Section 6.1,
+`arxiv.tex:1017–1020, 1028–1030`)**:
 In Sun's scheme, for $k \in [1:M] \setminus \{m\}$, $\mathbf{e}_k$ is MDS-encoded by
 $\mathcal{G}(S^M, T S^{M-1})$ (or $\mathcal{G}((S+U)S^{M-1}, S^{M-1})$ in robust PIR), so
 "$Q_{\mathcal{T}}[\bar{m}]$ can represent $Q_{1:N}[\bar{m}]$" via a linear reconstruction matrix
@@ -348,9 +361,9 @@ theorem rank_stackedSubmatrix_eq_rank_subsetSubmatrix_of_mds_reconstruction
 
 /-- When MDS reconstruction $Q_{1:N}[\bar{m}] = A \cdot Q_{\mathcal{T}}[\bar{m}]$ holds for every
 $T$-server subset $\mathcal{T} \subseteq [1:N]$, the query satisfies
-`SatisfiesUniformColludingInterferenceRankCondition` (Section 6.1, lines 1012–1014; see
-`rank_stackedSubmatrix_eq_sup_of_mds_reconstruction` for the `max` condition
-Eq. `\label{theorem2-2}`). -/
+`SatisfiesUniformColludingInterferenceRankCondition` (Section 6.1, `arxiv.tex:1018–1020`; see
+`rank_stackedSubmatrix_eq_sup_of_mds_reconstruction` for the `max` condition, Theorem 5,
+`arxiv.tex:868`). -/
 theorem satisfiesUniformColludingInterferenceRankCondition_of_mds_reconstruction
     [StrongRankCondition K]
     {T : ℕ} (Q : LinearPIRQuery N M Lw ℓ K) (m : Fin M)
@@ -364,7 +377,7 @@ theorem satisfiesUniformColludingInterferenceRankCondition_of_mds_reconstruction
     Q T_set ({m}ᶜ) (hrec T_set hT)
 
 /-- **Sun's MDS Matrix Reconstruction via Left Inverse (Sections 4.1–4.3 & Section 6.1,
-lines 218–223, 272–278, 1011–1024)**:
+`arxiv.tex:218–223, 272–278, 1017–1030`)**:
 If $Q_{1:N}[\mathcal{I}] = G C$ factors through an MDS encoding matrix $G$ whose restriction
 $G_{\mathcal{T}}$ to server subset $\mathcal{T}$ admits a left inverse $L$ ($L G_{\mathcal{T}} =
 I$), then $A = G L$ reconstructs $Q_{1:N}[\mathcal{I}] = A Q_{\mathcal{T}}[\mathcal{I}]$ and hence
@@ -395,7 +408,7 @@ theorem sunMDS_exists_reconstruction_of_leftInverse
     rank_stackedSubmatrix_eq_rank_subsetSubmatrix_of_mds_reconstruction Q T_set I hrec⟩
 
 /-- **Sun's MDS Matrix Reconstruction via Invertible Square Submatrix (Sections 4.1–4.3 &
-Section 6.1, lines 218–223, 272–278, 1011–1024)**:
+Section 6.1, `arxiv.tex:218–223, 272–278, 1017–1030`)**:
 When $Q_{1:N}[\mathcal{I}] = G C$ and the square restricted MDS submatrix $G_{\mathcal{T}}$
 (indexed via $e : \alpha \simeq \mathrm{SubsetRow}\ \ell\ \mathcal{T}$) has unit determinant
 `IsUnit G_T.det`, the inverse $G_{\mathcal{T}}^{-1}$ yields an explicit linear reconstruction
@@ -421,8 +434,8 @@ theorem sunMDS_exists_reconstruction_of_isUnit_det
   have hmul := congr_fun (congr_fun (Matrix.nonsing_inv_mul Gsq hdet) a) b
   simpa [L, Gsq, Matrix.mul_apply, Matrix.submatrix_apply, ← e.sum_comp] using hmul
 
-/-- **Sun's Robust/Byzantine Subset Correctness Confirmation (Sections 4.2–4.3, lines 272–293 &
-Section 6.1, lines 1016–1021)**:
+/-- **Sun's Robust/Byzantine Subset Correctness Confirmation (Sections 4.2–4.3,
+`arxiv.tex:272–293` & Section 6.1, `arxiv.tex:1022–1027`)**:
 For any $S$-server subset $\kappa \subseteq [1:N]$ indexed by $e : \mathrm{Fin}\ S \simeq \kappa$,
 if the restricted query $Q_{\kappa}$ factors as `sunEncodedQuery 𝓜_κ e_enc` with correct base
 query $\mathcal{M}_{\kappa}$ and invertible $\mathbf{e}_m$, then $Q_{\kappa}$ satisfies Theorem 1
@@ -443,8 +456,8 @@ end SunAndBanawanPIR
 
 /-! ## Sections 4.4–4.5 & Section 6.2: Wang's Colluding, Robust, and Byzantine PIR Schemes
 
-In Wang's scheme (Section 4.4, lines 296–410, `\label{wangquery}`–`\label{wangdecode}`;
-Section 4.5, lines 411–441), let $T$ be the collusion threshold and $L_w = S - T$ be the message
+In Wang's scheme (Section 4.4, `arxiv.tex:296–410`, Eqs. (23)–(27); Section 4.5,
+`arxiv.tex:411–441`), let $T$ be the collusion threshold and $L_w = S - T$ be the message
 sub-packetization length (so the decoding threshold is $S = T + L_w$, and queries are sent to $N$
 servers where $N = S$ for colluding PIR, $N = S + U$ for robust PIR, and $N = S + 2B$ for
 Byzantine PIR).
@@ -463,22 +476,25 @@ section WangPIR
 variable {N T Lw M : ℕ} {K : Type*} [CommRing K]
 
 /-- The $N \times T$ lower-power Vandermonde matrix $V[1:T]_{j, t} = z_j^t$
-(Section 4.4, Eq. `\label{wangquery}`). -/
+(Section 4.4, Eq. (23), `arxiv.tex:321–326`). -/
+@[expose]
 def wangTopVandermonde (z : Fin N → K) (T : ℕ) : Matrix (Fin N) (Fin T) K :=
   Matrix.of fun j t ↦ (z j) ^ (t : ℕ)
 
 /-- The $N \times L_w$ upper-power Vandermonde matrix $V[T+1:T+L_w]_{j, w} = z_j^{T+w}$
 corresponding to the identity block $\mathbf{E}_{S-T}$ in $\mathcal{M}[m]$
-(Section 4.4, lines 306–327). -/
+(Section 4.4, `arxiv.tex:306–327`). -/
+@[expose]
 def wangBottomVandermonde (z : Fin N → K) (T Lw : ℕ) : Matrix (Fin N) (Fin Lw) K :=
   Matrix.of fun j w ↦ (z j) ^ (T + (w : ℕ))
 
-/-- **Wang's Linear PIR Query Scheme (`wangQuery`, Section 4.4, lines 306–327;
-Section 4.5, lines 411–438)**:
+/-- **Wang's Linear PIR Query Scheme (`wangQuery`, Section 4.4, `arxiv.tex:306–327`;
+Section 4.5, `arxiv.tex:411–438`)**:
 For $N$ servers ($N = T + L_w$ for colluding PIR, $N = T + L_w + \mu$ for robust/Byzantine PIR),
 evaluation points $z : \mathrm{Fin}\ N \to K$, desired message index $m \in \mathrm{Fin}\ M$, and
 random factor $r : \mathrm{Fin}\ M \to \mathrm{Matrix}\ (\mathrm{Fin}\ T)\ (\mathrm{Fin}\ L_w)\ K$,
 each server $j$ receives a $1 \times L_w$ query block per message $k$. -/
+@[expose]
 def wangQuery
     (z : Fin N → K) (m : Fin M)
     (r : Fin M → Matrix (Fin T) (Fin Lw) K) :
@@ -498,20 +514,22 @@ theorem wangQuery_block_apply
 
 /-- The random interference vector
 $\beta = (\beta_1, \dots, \beta_T)^\top = \sum_{k \in [1:M]} \mathbf{r}[k] W_k$
-in Wang's response transformation (Section 4.4, line 360). -/
+in Wang's response transformation (Section 4.4, `arxiv.tex:360`). -/
+@[expose]
 def wangBeta
     (r : Fin M → Matrix (Fin T) (Fin Lw) K) (W : Fin M → Fin Lw → K) :
     Fin T → K :=
   ∑ k : Fin M, (r k *ᵥ W k)
 
 /-- Combined vector $(\beta_1, \dots, \beta_T, w_{m, 1}, \dots, w_{m, S-T})^\top \in K^{T + L_w}$
-in Eq. `\label{ss}` and Eq. `\label{wangdecode}` (Section 4.4, lines 376–383 and 393–400). -/
+in Eq. (26) and Eq. (27) (Section 4.4, `arxiv.tex:376–383, 393–400`). -/
+@[expose]
 def wangCombinedVector
     (m : Fin M) (r : Fin M → Matrix (Fin T) (Fin Lw) K) (W : Fin M → Fin Lw → K) :
     Fin (T + Lw) → K :=
   Fin.addCases (wangBeta r W) (W m)
 
-/-- **Wang's Response Transformation (Section 4.4, Eq. `\label{ss}`, lines 360–384)**:
+/-- **Wang's Response Transformation (Section 4.4, Eq. (26), `arxiv.tex:360–384`)**:
 For every server $j \in \mathrm{Fin}\ N$, server $j$'s response $X_j^{(m)}$ equals the $j$-th row
 of the Vandermonde matrix multiplied by
 $(\beta_1, \dots, \beta_T, w_{m, 1}, \dots, w_{m, L_w})^\top$:
@@ -544,7 +562,7 @@ theorem wangQuery_serverResponse_eq
     · intro hm
       exact (hm (Finset.mem_univ m)).elim
 
-/-- Matrix form of **Eq. `\label{ss}` (Section 4.4, lines 362–384)** when $N = T + L_w$:
+/-- Matrix form of **Eq. (26) (Section 4.4, `arxiv.tex:362–384`)** when $N = T + L_w$:
 the $S$-server response vector $(X_1^{(m)}, \dots, X_S^{(m)})^\top$ equals
 $\mathrm{vandermonde}(z) \cdot (\beta^\top, W_m^\top)^\top$. -/
 theorem wangQuery_stackedResponse_eq_vandermonde_mulVec
@@ -563,6 +581,7 @@ theorem wangQuery_stackedResponse_eq_vandermonde_mulVec
     rw [Fin.addCases_right, Fin.val_natAdd]
 
 /-- Equivalence between `StackedRow (T + Lw) (fun _ ↦ 1)` and `Fin (T + Lw)`. -/
+@[expose]
 def wangStackedRowEquiv (N : ℕ) :
     LinearPIRQuery.StackedRow N (fun _ ↦ 1) ≃ Fin N where
   toFun jr := jr.1
@@ -603,7 +622,7 @@ theorem wangQuery_stackedBlock_eq_vandermonde_mul
         exact (hw (Finset.mem_univ w)).elim
     · simp [hkm]
 
-/-- Decoding matrix $D_m$ for Wang's scheme (Section 4.4, Eq. `\label{wangdecode}`, lines 388–410):
+/-- Decoding matrix $D_m$ for Wang's scheme (Section 4.4, Eq. (27), `arxiv.tex:388–410`):
 extracts the last $L_w = S - T$ rows of $(\mathrm{vandermonde}(z))^{-1}$. -/
 noncomputable def wangDecoder
     (z : Fin (T + Lw) → K) :
@@ -613,6 +632,7 @@ noncomputable def wangDecoder
 
 /-- Query constructor $\psi_{\mathrm{Wang}}$ for Wang's scheme with parameters $(T, L_w, M)$ and
 evaluation points $z : \mathrm{Fin}\ N \to K$. -/
+@[expose]
 def wangQueryConstructor (T Lw M : ℕ) (z : Fin N → K) :
     Fin M × (Fin M → Matrix (Fin T) (Fin Lw) K) →
       (Fin N → (Fin M → Matrix (Fin 1) (Fin Lw) K)) :=
@@ -626,6 +646,7 @@ theorem wangQueryConstructor_apply (T Lw M : ℕ) (z : Fin N → K)
 
 /-- The $T \times T$ Vandermonde submatrix $V_{\mathcal{T}}[1:T]$ on a $T$-element server subset
 $\mathcal{T} \subseteq \mathrm{Fin}\ N$, indexed via $e : \mathrm{Fin}\ T \simeq \mathcal{T}$. -/
+@[expose]
 def wangSubsetTopVandermonde
     (z : Fin N → K) {T_set : Finset (Fin N)} (e : Fin T ≃ T_set) :
     Matrix (Fin T) (Fin T) K :=
@@ -634,6 +655,7 @@ def wangSubsetTopVandermonde
 /-- The $T \times L_w$ upper-power Vandermonde submatrix $V_{\mathcal{T}}[T+1:T+L_w]$ on a
 $T$-element server subset $\mathcal{T} \subseteq \mathrm{Fin}\ N$, indexed via
 $e : \mathrm{Fin}\ T \simeq \mathcal{T}$. -/
+@[expose]
 def wangSubsetBottomVandermonde
     (z : Fin N → K) (Lw : ℕ) {T_set : Finset (Fin N)} (e : Fin T ≃ T_set) :
     Matrix (Fin T) (Fin Lw) K :=
@@ -643,15 +665,17 @@ def wangSubsetBottomVandermonde
 $q_{\mathcal{T}} : \mathcal{T} \to
 (\mathrm{Fin}\ M \to \mathrm{Matrix}\ (\mathrm{Fin}\ 1)\ (\mathrm{Fin}\ L_w)\ K)$
 along $e : \mathrm{Fin}\ T \simeq \mathcal{T}$ into an $M$-tuple of $T \times L_w$ matrices. -/
+@[expose]
 def wangReindexQueryRealization
     {T_set : Finset (Fin N)} (e : Fin T ≃ T_set)
     (qT : T_set → (Fin M → Matrix (Fin 1) (Fin Lw) K)) (k : Fin M) :
     Matrix (Fin T) (Fin Lw) K :=
   Matrix.of fun (i : Fin T) (w : Fin Lw) ↦ qT (e i) k 0 w
 
-/-- Restriction of Wang's $N$-server query (`N = T + Lw + μ`, Section 4.5, Eq. (28)) to any
-$(T + L_w)$-server subset $\kappa \subseteq \mathrm{Fin}\ N$ indexed by
+/-- Restriction of Wang's $N$-server query (`N = T + Lw + μ`, Section 4.5, `arxiv.tex:416–438`)
+to any $(T + L_w)$-server subset $\kappa \subseteq \mathrm{Fin}\ N$ indexed by
 $e : \mathrm{Fin}\ (T + L_w) \simeq \kappa$. -/
+@[expose]
 def wangQueryRestrict
     (z : Fin N → K) (m : Fin M) (r : Fin M → Matrix (Fin T) (Fin Lw) K)
     {κ : Finset (Fin N)} (e : Fin (T + Lw) ≃ κ) :
@@ -675,8 +699,8 @@ section WangPIRField
 
 variable {N T Lw M : ℕ}
 
-/-- **Wang's Correctness Confirmation (Section 4.4, Eq. `\label{wangdecode}`, lines 388–410;
-Section 6.2, line 1028)**:
+/-- **Wang's Correctness Confirmation (Section 4.4, Eq. (27), `arxiv.tex:388–410`;
+Section 6.2, `arxiv.tex:1034`)**:
 Whenever the evaluation points $z : \mathrm{Fin}\ (T + L_w) \to K$ over an integral domain / field
 $K$ are distinct (`Function.Injective z`), the Vandermonde matrix is invertible and `wangDecoder z`
 satisfies $D_m Q_{1:S}^{(m)} = E_m$, so `wangQuery z m r` satisfies the Theorem 1 correctness
@@ -832,8 +856,8 @@ theorem card_feasibleFactors_wangQuery_eq_one
     rw [mem_feasibleFactors_iff, Finset.mem_singleton, subsetQuery_wangQuery_eq_iff hz m e r qT]
   rw [hEq, Finset.card_singleton]
 
-/-- **Wang's Colluding Privacy Confirmation (Section 6.2, lines 1035–1036,
-Eq. `\label{theorem1}`)**:
+/-- **Wang's Colluding Privacy Confirmation (Section 6.2, `arxiv.tex:1042–1043`,
+Theorem 4, `arxiv.tex:786`)**:
 For any $T$-element server subset $\mathcal{T} \subseteq \mathrm{Fin}\ N$, any desired message
 indices $m, m' \in \mathrm{Fin}\ M$, and any query realization $q_{\mathcal{T}}$,
 $$|\{r \mid \mathcal{Q}_{\mathcal{T}}^{(m)} = q_{\mathcal{T}}\}| =
@@ -850,29 +874,23 @@ theorem card_feasibleFactors_wangQuery_eq
 
 /-! ### Wang's Capacity Condition Failure & Simultaneous $T$-Row Cancellation (Section 6.2)
 
-In Section 6.2, lines 1037–1041:
+In Section 6.2 (`arxiv.tex:1044–1048`):
 - Since $Q_{1:S}^{(m)}[m]$ has size $S \times (S - T)$ and satisfies Correctness, its rank is
   $\mathrm{rank}\ Q_{1:S}^{(m)}[\{m\}] = L_w = S - T$ for every realization $r$
   (`rank_wangQuery_stackedSubmatrix_singleton_eq`).
-- For a single server $j$ whose $1 \times L_w$ query row $Q_j^{(m)}[m]$ is nonzero,
-  $\mathrm{rank}\ Q_j^{(m)}[\{m\}] = 1$ (`rank_matrix_fin_one_eq_ite`).
-- At the zero random realization $r = 0$, $Q_j^{(m)}[m] = (z_j^T, \dots, z_j^{T+L_w-1})$ is nonzero
-  for every server $j$ with $z_j \ne 0$ (hence at least $S - 1$ servers since $z$ is injective),
-  so $\sum_{j=1}^S \mathrm{rank}\ Q_j^{(m)}[\{m\}] \ge S - 1 > S - T$ whenever $T \ge 2$,
-  confirming that Wang's scheme fails the Theorem 5 capacity rank condition Eq. `\label{theorem2-1}`
-  on $\mathcal{I} = \{m\}$.
-- **Simultaneous $T$-Row Cancellation Counterexample (Formalization Note 2)**: For general
-  realizations of $\mathbf{r}[m]$, lines 1038–1040 claim
-  that at most one row of $Q_{1:S}^{(m)}[m]$ can be zero (and only when $z_i = 0$ and the first row
-  of $\mathcal{M}[m]$ is zero). We prove that for **any** $T$-element subset
-  $\mathcal{T} \subseteq \mathrm{Fin}\ N$ (even when $z_j \ne 0$ for all $j \in \mathcal{T}$), the
-  valid realization $\mathbf{r}^*[m] = -(V_{\mathcal{T}}[1:T])^{-1} V_{\mathcal{T}}[T+1:T+L_w]$
-  makes $Q_j^{(m)}[m] = 0$ for **all $T$ servers $j \in \mathcal{T}$ simultaneously**
-  (`wangQuery_serverSubmatrix_eq_zero_on_subset_of_cancelRandom`), leaving only $S - T$ nonzero
-  rows (`sum_rank_wangQuery_serverSubmatrix_singleton_le_of_cancelRandom`). -/
+- At the zero realization $r = 0$, $Q_j^{(m)}[m]$ is nonzero for every $j$ with $z_j \ne 0$
+  (at least $S - 1$ servers), so $\sum_{j=1}^S \mathrm{rank}\ Q_j^{(m)}[\{m\}] \ge S - 1 > S - T$
+  whenever $T \ge 2$, confirming that Wang's scheme fails Theorem 5 (`arxiv.tex:867`).
+- **Simultaneous $T$-Row Cancellation & Refutation of `≥ S - 1` Nonzero Rows**: For general
+  $\mathbf{r}[m]$, `arxiv.tex:1045–1047` claims at least $S - 1$ rows of $Q_{1:S}^{(m)}[m]$ are
+  nonzero and $\sum_{j=1}^S \mathrm{rank}\ Q_j^{(m)}[m] \ge S - 1$. We prove that for **any**
+  $T$-element subset $\mathcal{T}$ (even when $z_j \ne 0$ for all $j \in \mathcal{T}$),
+  `wangCancelRandomFactor` makes $Q_j^{(m)}[m] = 0$ for all $T$ servers in $\mathcal{T}$
+  simultaneously, refuting `∑ rank ≥ S - 1` (`disproof_wang_sum_rank_ge_sub_one`) while proving
+  the sharp bound $\sum_{j=1}^S \mathrm{rank}\ Q_j^{(m)}[\{m\}] \ge S - T$. -/
 
 /-- For every random realization $r$ and injective $z : \mathrm{Fin}\ (T + L_w) \to K$,
-$\mathrm{rank}\ Q_{1:S}^{(m)}[\{m\}] = L_w$ (Section 6.2, line 1037). -/
+$\mathrm{rank}\ Q_{1:S}^{(m)}[\{m\}] = L_w$ (Section 6.2, `arxiv.tex:1044`). -/
 theorem rank_wangQuery_stackedSubmatrix_singleton_eq
     {K : Type*} [Field K] {z : Fin (T + Lw) → K} (hz : Function.Injective z)
     (m : Fin M) (r : Fin M → Matrix (Fin T) (Fin Lw) K) :
@@ -893,15 +911,11 @@ theorem rank_matrix_fin_one_eq_ite
     · have hex : ∃ c : n, A 0 c ≠ 0 := by
         by_contra hall
         push Not at hall
-        apply h0
-        ext i c
-        fin_cases i
-        exact hall c
+        exact h0 (by ext i c; fin_cases i; exact hall c)
       rcases hex with ⟨c₀, hc₀⟩
       have hsub := Matrix.rank_submatrix_le A id (fun _ : Fin 1 ↦ c₀)
       have hunit : IsUnit (A.submatrix id (fun _ : Fin 1 ↦ c₀)).det := by
-        rw [Matrix.det_fin_one, isUnit_iff_ne_zero]
-        exact hc₀
+        rw [Matrix.det_fin_one, isUnit_iff_ne_zero]; exact hc₀
       rw [Matrix.rank_of_isUnit _ (Matrix.isUnit_iff_isUnit_det _ |>.mpr hunit),
         Fintype.card_fin] at hsub
       exact hsub
@@ -925,7 +939,8 @@ theorem wangQuery_zero_serverSubmatrix_singleton_ne_zero
 
 /-- At the zero random realization $r = 0$ with $L_w \ge 1$ and injective
 $z : \mathrm{Fin}\ N \to K$, at least $N - 1$ servers have $\mathrm{rank}\ Q_j^{(m)}[\{m\}] = 1$,
-so $\sum_{j=1}^N \mathrm{rank}\ Q_j^{(m)}[\{m\}] \ge N - 1$ (Section 6.2, lines 1038–1040). -/
+so $\sum_{j=1}^N \mathrm{rank}\ Q_j^{(m)}[\{m\}] \ge N - 1$ (Section 6.2, `arxiv.tex:1045–1047`).
+-/
 theorem sub_one_le_sum_rank_wangQuery_zero_serverSubmatrix_singleton
     {K : Type*} [Field K] (hLw : 0 < Lw)
     {z : Fin N → K} (hz : Function.Injective z) (m : Fin M) :
@@ -943,9 +958,7 @@ theorem sub_one_le_sum_rank_wangQuery_zero_serverSubmatrix_singleton
   have hcard_part := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin N)))
     (p := fun j : Fin N ↦ z j = 0)
   rw [Finset.card_univ, Fintype.card_fin] at hcard_part
-  have hcard_nz : N - 1 ≤ S_nz.card := by
-    dsimp [S_nz]
-    omega
+  have hcard_nz : N - 1 ≤ S_nz.card := by dsimp [S_nz]; omega
   calc N - 1
       ≤ S_nz.card := hcard_nz
     _ = ∑ _j ∈ S_nz, 1 := by simp
@@ -953,17 +966,16 @@ theorem sub_one_le_sum_rank_wangQuery_zero_serverSubmatrix_singleton
           ((wangQuery z m (0 : Fin M → Matrix (Fin T) (Fin Lw) K)).serverSubmatrix
             j ({m} : Finset (Fin M))).rank := by
         refine Finset.sum_le_sum fun j hj ↦ ?_
-        have hzj : z j ≠ 0 := (Finset.mem_filter.mp hj).2
-        have hne := wangQuery_zero_serverSubmatrix_singleton_ne_zero (T := T) hLw z m hzj
-        rw [rank_matrix_fin_one_eq_ite]
-        simp [hne]
+        have hne := wangQuery_zero_serverSubmatrix_singleton_ne_zero (T := T) hLw z m
+          (Finset.mem_filter.mp hj).2
+        rw [rank_matrix_fin_one_eq_ite]; simp [hne]
     _ ≤ ∑ j : Fin N,
           ((wangQuery z m (0 : Fin M → Matrix (Fin T) (Fin Lw) K)).serverSubmatrix
             j ({m} : Finset (Fin M))).rank :=
         Finset.sum_le_univ_sum_of_nonneg fun _ ↦ Nat.zero_le _
 
 /-- **Wang's Scheme Fails the Theorem 5 Colluding Capacity Rank Condition (Section 6.2,
-lines 1037–1041)**:
+`arxiv.tex:1044–1048`)**:
 When $T \ge 2$ and $L_w \ge 1$ ($S = T + L_w$), at the zero random realization $r = 0$,
 $\mathrm{rank}\ Q_{1:S}^{(m)}[\{m\}] = L_w = S - T < S - 1 \le
 \sum_{j=1}^S \mathrm{rank}\ Q_j^{(m)}[\{m\}]$, so `SatisfiesColludingCapacityRankCondition` does
@@ -975,14 +987,13 @@ theorem not_satisfiesColludingCapacityRankCondition_wangQuery_zero
     ¬(wangQuery z m (0 : Fin M → Matrix (Fin T) (Fin Lw) K)).SatisfiesColludingCapacityRankCondition
       T m := by
   rintro ⟨hadd, _⟩
-  have hsub : ({m}ᶜ : Finset (Fin M)) ⊆ ({m}ᶜ : Finset (Fin M)) := Finset.Subset.refl _
-  have h1 := hadd ({m}ᶜ) hsub
+  have h1 := hadd ({m}ᶜ) (Finset.Subset.refl _)
   rw [compl_compl, rank_wangQuery_stackedSubmatrix_singleton_eq hz m 0] at h1
   have h2 := sub_one_le_sum_rank_wangQuery_zero_serverSubmatrix_singleton (T := T) hLw hz m
   omega
 
 /-- **Simultaneous $T$-Row Cancellation Realization (`wangCancelRandomFactor`, Section 6.2,
-lines 1038–1040)**:
+`arxiv.tex:1045–1047`)**:
 For any $T$-element server subset $\mathcal{T} \subseteq \mathrm{Fin}\ N$ indexed by
 $e : \mathrm{Fin}\ T \simeq \mathcal{T}$, define the random realization $r^*$ with
 $$\mathbf{r}^*[m] = -(V_{\mathcal{T}}[1:T])^{-1} V_{\mathcal{T}}[T+1:T+L_w]$$
@@ -993,7 +1004,8 @@ noncomputable def wangCancelRandomFactor
     Matrix (Fin T) (Fin Lw) K :=
   if k = m then -((wangSubsetTopVandermonde z e)⁻¹ * wangSubsetBottomVandermonde z Lw e) else 0
 
-/-- **Simultaneous $T$-Row Cancellation Counterexample Theorem (Section 6.2, lines 1038–1040)**:
+/-- **Simultaneous $T$-Row Cancellation Counterexample Theorem (Section 6.2,
+`arxiv.tex:1045–1047`)**:
 Under the valid random realization `wangCancelRandomFactor Lw z m e`, for **every** server
 $j \in \mathcal{T}$ (all $T$ servers in $\mathcal{T}$ simultaneously, even when $z_j \ne 0$ for all
 $j \in \mathcal{T}$), the $j$-th server's query matrix $Q_j^{(m)}[\{m\}]$ is the zero matrix
@@ -1017,8 +1029,7 @@ theorem wangQuery_serverSubmatrix_eq_zero_on_subset_of_cancelRandom
   have hkm : k = m := Finset.mem_singleton.mp hk
   subst hkm
   let i₀ : Fin T := e.symm ⟨j, hj⟩
-  have hi₀ : (e i₀).1 = j := by
-    simp [i₀]
+  have hi₀ : (e i₀).1 = j := by simp [i₀]
   have hval := congr_fun (congr_fun hprod i₀) w
   simpa [LinearPIRQuery.serverSubmatrix_apply, wangQuery, wangSubsetTopVandermonde,
     wangSubsetBottomVandermonde, Matrix.mul_apply, Matrix.add_apply, hi₀] using hval
@@ -1046,7 +1057,6 @@ theorem sum_rank_wangQuery_serverSubmatrix_singleton_le_of_cancelRandom
       (fun j : Fin (T + Lw) ↦
         ((wangQuery z m (wangCancelRandomFactor Lw z m e)).serverSubmatrix
           j ({m} : Finset (Fin M))).rank)).symm
-    rw [hsplit]
     have hzero :
         (∑ j ∈ T_set,
           ((wangQuery z m (wangCancelRandomFactor Lw z m e)).serverSubmatrix
@@ -1054,17 +1064,36 @@ theorem sum_rank_wangQuery_serverSubmatrix_singleton_le_of_cancelRandom
       refine Finset.sum_eq_zero fun j hj ↦ ?_
       rw [wangQuery_serverSubmatrix_eq_zero_on_subset_of_cancelRandom Lw hz m e hj,
         Matrix.rank_zero]
-    rw [hzero, zero_add]
+    rw [hsplit, hzero, zero_add]
     calc (∑ j ∈ T_setᶜ,
           ((wangQuery z m (wangCancelRandomFactor Lw z m e)).serverSubmatrix
             j ({m} : Finset (Fin M))).rank)
         ≤ ∑ _j ∈ T_setᶜ, 1 := by
           refine Finset.sum_le_sum fun j _ ↦ ?_
-          rw [rank_matrix_fin_one_eq_ite]
-          split_ifs <;> omega
+          rw [rank_matrix_fin_one_eq_ite]; split_ifs <;> omega
       _ = (T_setᶜ).card := by simp
-      _ = Lw := by
-          rw [Finset.card_compl, Fintype.card_fin, hT, Nat.add_sub_cancel_left]
+      _ = Lw := by rw [Finset.card_compl, Fintype.card_fin, hT, Nat.add_sub_cancel_left]
+
+/-- **Refutation of Section 6.2's Universal `≥ S - 1` Nonzero-Row Claim (`arxiv.tex:1045–1047`)**:
+Section 6.2 asserts that at least $S - 1$ rows of $Q_{1:S}^{(m)}[m]$ are nonzero and hence
+$\sum_{j=1}^S \mathrm{rank}\ Q_j^{(m)}[m] \ge S - 1$. Whenever $T \ge 2$, choosing any $T$-subset
+$\mathcal{T}$ and `wangCancelRandomFactor` makes $T$ rows vanish simultaneously, yielding
+$\sum_{j=1}^S \mathrm{rank}\ Q_j^{(m)}[\{m\}] \le S - T < S - 1$. -/
+theorem disproof_wang_sum_rank_ge_sub_one
+    {K : Type*} [Field K]
+    (hT : 2 ≤ T) {z : Fin (T + Lw) → K} (hz : Function.Injective z) (m : Fin M) :
+    ¬ (∀ r : Fin M → Matrix (Fin T) (Fin Lw) K,
+        (T + Lw) - 1 ≤
+          ∑ j : Fin (T + Lw),
+            ((wangQuery z m r).serverSubmatrix j ({m} : Finset (Fin M))).rank) := by
+  intro h
+  obtain ⟨T_set, _, hT_card⟩ :=
+    Finset.exists_subset_card_eq (s := (Finset.univ : Finset (Fin (T + Lw))))
+      (n := T) (by simp)
+  obtain ⟨r, _, hsum⟩ :=
+    sum_rank_wangQuery_serverSubmatrix_singleton_le_of_cancelRandom hz m hT_card
+  have hge := h r
+  omega
 
 /-- **Sharp Realization-Uniform Lower Bound on $\sum_{j=1}^S \mathrm{rank}\ Q_j^{(m)}[\{m\}]$**:
 For **every** random realization $r$, because $\mathrm{rank}\ Q_{1:S}^{(m)}[\{m\}] = L_w = S - T$
@@ -1088,28 +1117,17 @@ theorem le_sum_rank_wangQuery_serverSubmatrix_singleton
     fin_cases i
     simp only [Function.mem_support, ne_eq] at hjr
     simp only [S_nz, Finset.coe_filter, Finset.mem_univ, true_and]
-    intro h0
-    apply hjr
-    ext kw
-    exact congr_fun (congr_fun h0 0) kw
+    intro h0; apply hjr; ext kw; exact congr_fun (congr_fun h0 0) kw
   have hrank_le : A.rank ≤ S_nz.card := A.rank_le_card_of_support_subset S_nz hsupp
   rw [rank_wangQuery_stackedSubmatrix_singleton_eq hz m r] at hrank_le
   let S_j : Finset (Fin (T + Lw)) :=
     Finset.univ.filter fun j : Fin (T + Lw) ↦
       (wangQuery z m r).serverSubmatrix j ({m} : Finset (Fin M)) ≠ 0
   have hbij : S_nz.card = S_j.card := by
-    refine Finset.card_bij (fun jr _ ↦ jr.1) ?_ ?_ ?_
-    · intro ⟨j, i⟩ hjr
-      simp only [S_nz, S_j, Finset.mem_filter, Finset.mem_univ, true_and] at hjr ⊢
-      exact hjr
-    · intro ⟨j₁, i₁⟩ _ ⟨j₂, i₂⟩ _ hEq
-      fin_cases i₁
-      fin_cases i₂
-      simpa using hEq
-    · intro j hj
-      simp only [S_j, Finset.mem_filter, Finset.mem_univ, true_and] at hj
-      refine ⟨⟨j, 0⟩, ?_, rfl⟩
-      simp [S_nz, hj]
+    refine Finset.card_bij (fun jr _ ↦ jr.1)
+      (fun ⟨j, i⟩ hjr ↦ by simpa [S_nz, S_j] using hjr)
+      (fun ⟨j₁, i₁⟩ _ ⟨j₂, i₂⟩ _ hEq ↦ by fin_cases i₁; fin_cases i₂; simpa using hEq)
+      (fun j hj ↦ ⟨⟨j, 0⟩, by simpa [S_nz, S_j] using hj, rfl⟩)
   have hsum_eq :
       S_j.card =
         ∑ j : Fin (T + Lw),
@@ -1119,10 +1137,7 @@ theorem le_sum_rank_wangQuery_serverSubmatrix_singleton
       _ = ∑ j ∈ S_j,
             ((wangQuery z m r).serverSubmatrix j ({m} : Finset (Fin M))).rank := by
           refine Finset.sum_congr rfl fun j hj ↦ ?_
-          have hne : (wangQuery z m r).serverSubmatrix j ({m} : Finset (Fin M)) ≠ 0 :=
-            (Finset.mem_filter.mp hj).2
-          rw [rank_matrix_fin_one_eq_ite]
-          simp [hne]
+          rw [rank_matrix_fin_one_eq_ite]; simp [(Finset.mem_filter.mp hj).2]
       _ = ∑ j : Fin (T + Lw),
             ((wangQuery z m r).serverSubmatrix j ({m} : Finset (Fin M))).rank := by
           refine Finset.sum_subset (Finset.subset_univ S_j) fun j _ hj ↦ ?_
@@ -1131,17 +1146,18 @@ theorem le_sum_rank_wangQuery_serverSubmatrix_singleton
           rw [h0, Matrix.rank_zero]
   exact hrank_le.trans_eq (hbij.trans hsum_eq)
 
-/-! ### Wang's Download Rate (`arxiv.tex:1049–1051`) and Strict Sub-optimality (Section 6.2) -/
+/-! ### Wang's Download Rate (`arxiv.tex:1056–1058`) and Strict Sub-optimality (Section 6.2) -/
 
-/-- Wang's expected download rate accounting for the probability $S^{-M(S-T)}$ that the server
-with $z_i = 0$ receives a zero query vector (Section 6.2, `arxiv.tex:1049–1051`):
+/-- Wang's expected download rate as stated in Section 6.2 (`arxiv.tex:1050–1058`), which accounts
+for the probability $S^{-M(S-T)}$ only on a single server with $z_i = 0$:
 $$\mathcal{R}_{\mathrm{Wang}}(S, T, M) =
   \frac{S - T}{S - 1 + \left(1 - \frac{1}{S^{M(S - T)}}\right)}.$$ -/
+@[expose]
 noncomputable def wangDownloadRate (S T M : ℕ) : ℝ :=
   ((S : ℝ) - (T : ℝ)) /
     ((S : ℝ) - 1 + (1 - 1 / (S : ℝ) ^ (M * (S - T))))
 
-/-- **Algebraic Equivalence in Wang's Download Rate Equation (Section 6.2, `arxiv.tex:1050`)**:
+/-- **Algebraic Equivalence in Wang's Download Rate Equation (Section 6.2, `arxiv.tex:1057`)**:
 $$\frac{S - T}{S - 1 + \left(1 - \frac{1}{S^{M(S-T)}}\right)} =
   \frac{1 - \frac{T}{S}}{1 - \frac{1}{S^{M(S-T)+1}}}$$
 for $S \ne 0$. -/
@@ -1156,8 +1172,8 @@ theorem wangDownloadRate_eq_div
   field_simp
   ring
 
-/-- **Strict Sub-optimality of Wang's Download Rate (Section 6.2, `arxiv.tex:1050–1052`)**:
-For any $1 \le T < S$ and $M \ge 1$, Wang's download rate (`arxiv.tex:1050`) is strictly smaller
+/-- **Strict Sub-optimality of Wang's Download Rate (Section 6.2, `arxiv.tex:1056–1059`)**:
+For any $1 \le T < S$ and $M \ge 1$, Wang's download rate (`arxiv.tex:1057`) is strictly smaller
 than the colluding PIR capacity:
 $$\mathcal{R}_{\mathrm{Wang}}(S, T, M) < \mathcal{C}_{\mathrm{Col}}(S, T, M).$$ -/
 theorem wangDownloadRate_lt_colludingCapacity
@@ -1169,37 +1185,27 @@ theorem wangDownloadRate_lt_colludingCapacity
   have hS_gt_one : (1 : ℝ) < (S : ℝ) := by exact_mod_cast (by omega : 1 < S)
   have hinv_pos : (0 : ℝ) < 1 / (S : ℝ) := div_pos one_pos hS_pos
   have hinv_lt_one : 1 / (S : ℝ) < 1 := (div_lt_one hS_pos).mpr hS_gt_one
-  have hinv_le_q : 1 / (S : ℝ) ≤ (T : ℝ) / (S : ℝ) := by
-    refine div_le_div_of_nonneg_right ?_ hS_pos.le
-    exact_mod_cast hT
-  have hq_lt_one : (T : ℝ) / (S : ℝ) < 1 :=
-    (div_lt_one hS_pos).mpr (by exact_mod_cast hTS)
+  have hinv_le_q : 1 / (S : ℝ) ≤ (T : ℝ) / (S : ℝ) :=
+    div_le_div_of_nonneg_right (by exact_mod_cast hT) hS_pos.le
+  have hq_lt_one : (T : ℝ) / (S : ℝ) < 1 := (div_lt_one hS_pos).mpr (by exact_mod_cast hTS)
   have hexp_lt : M < M * (S - T) + 1 := by
-    have hST : 1 ≤ S - T := by omega
-    have hM_le : M ≤ M * (S - T) := Nat.le_mul_of_pos_right M hST
+    have hM_le : M ≤ M * (S - T) := Nat.le_mul_of_pos_right M (by omega)
     omega
-  have hpow1 : (1 / (S : ℝ)) ^ (M * (S - T) + 1) < (1 / (S : ℝ)) ^ M :=
-    pow_lt_pow_right_of_lt_one₀ hinv_pos hinv_lt_one hexp_lt
-  have hpow2 : (1 / (S : ℝ)) ^ M ≤ ((T : ℝ) / (S : ℝ)) ^ M :=
-    pow_le_pow_left₀ hinv_pos.le hinv_le_q M
   have hpow_lt : (1 / (S : ℝ)) ^ (M * (S - T) + 1) < ((T : ℝ) / (S : ℝ)) ^ M :=
-    hpow1.trans_le hpow2
+    (pow_lt_pow_right_of_lt_one₀ hinv_pos hinv_lt_one hexp_lt).trans_le
+      (pow_le_pow_left₀ hinv_pos.le hinv_le_q M)
   have hrew : 1 / (S : ℝ) ^ (M * (S - T) + 1) = (1 / (S : ℝ)) ^ (M * (S - T) + 1) := by
     rw [_root_.one_div_pow]
   rw [hrew]
   have hnum_pos : 0 < 1 - (T : ℝ) / (S : ℝ) := sub_pos.mpr hq_lt_one
-  have hdenom_cap_pos : 0 < 1 - ((T : ℝ) / (S : ℝ)) ^ M := by
-    have hq_nonneg : 0 ≤ (T : ℝ) / (S : ℝ) := div_nonneg (Nat.cast_nonneg T) hS_pos.le
-    exact sub_pos.mpr (pow_lt_one₀ hq_nonneg hq_lt_one (by omega))
-  have hdenom_lt :
-      1 - ((T : ℝ) / (S : ℝ)) ^ M < 1 - (1 / (S : ℝ)) ^ (M * (S - T) + 1) :=
-    sub_lt_sub_left hpow_lt 1
-  exact div_lt_div_of_pos_left hnum_pos hdenom_cap_pos hdenom_lt
+  have hdenom_cap_pos : 0 < 1 - ((T : ℝ) / (S : ℝ)) ^ M :=
+    sub_pos.mpr (pow_lt_one₀ (div_nonneg (Nat.cast_nonneg T) hS_pos.le) hq_lt_one (by omega))
+  exact div_lt_div_of_pos_left hnum_pos hdenom_cap_pos (sub_lt_sub_left hpow_lt 1)
 
 /-! ### Wang's Robust & Byzantine PIR Confirmation and Exact Expected Download Rate -/
 
-/-- **Wang's Robust/Byzantine Erasure-Correction Confirmation (Section 4.5, lines 411–441 &
-Section 6.2, lines 1053–1054)**:
+/-- **Wang's Robust/Byzantine Erasure-Correction Confirmation (Section 4.5, `arxiv.tex:411–441` &
+Section 6.2, `arxiv.tex:1060–1061`)**:
 For any $(T + L_w)$-server subset $\kappa \subseteq \mathrm{Fin}\ N$ indexed by
 $e : \mathrm{Fin}\ (T + L_w) \simeq \kappa$, the restricted query `wangQueryRestrict z m r e`
 (`= wangQuery (fun i ↦ z (e i).1) m r`) satisfies Theorem 1 correctness for message $m$. -/
@@ -1213,7 +1219,7 @@ theorem wangQuery_subset_satisfiesCorrectnessCondition
   exact wangQuery_satisfiesCorrectnessCondition hz' m r
 
 /-- **Wang's Robust/Byzantine Scheme Fails the Theorem 3 Adversarial Capacity Rank Condition
-(Section 4.5 & Section 6.2, lines 1053–1054)**:
+(Section 4.5 & Section 6.2, `arxiv.tex:1060–1061`)**:
 For $N \ge T + L_w$ servers with $T \ge 2$, $L_w \ge 1$, and injective $z : \mathrm{Fin}\ N \to K$,
 at the zero random realization $r = 0$, any $(T + L_w)$-server subset $\kappa$ has
 $\mathrm{rank}\ Q_{\kappa}^{(m)}[\{m\}] = L_w < T + L_w - 1 \le
@@ -1244,10 +1250,8 @@ theorem not_satisfiesAdversarialCapacityRankCondition_wangQuery_zero
             (0 : Fin M → Matrix (Fin T) (Fin Lw) K)).stackedSubmatrix {m}).submatrix
           rowE (Equiv.refl _) := by
     ext ⟨j, r⟩ ⟨⟨k, hk⟩, w⟩
-    have hkm : k = m := Finset.mem_singleton.mp hk
-    subst hkm
-    simp [rowE, LinearPIRQuery.subsetSubmatrix_apply, wangQuery_block_apply]
-    rfl
+    have hkm : k = m := Finset.mem_singleton.mp hk; subst hkm
+    simp [rowE, LinearPIRQuery.subsetSubmatrix_apply, wangQuery_block_apply]; rfl
   have hrank :
       ((wangQuery z m (0 : Fin M → Matrix (Fin T) (Fin Lw) K)).subsetSubmatrix κ {m}).rank =
         Lw := by
@@ -1258,13 +1262,13 @@ theorem not_satisfiesAdversarialCapacityRankCondition_wangQuery_zero
         ∑ i : Fin (T + Lw),
           ((wangQuery (fun i ↦ z (e i).1) m
             (0 : Fin M → Matrix (Fin T) (Fin Lw) K)).serverSubmatrix i {m}).rank := by
-    rw [← Finset.sum_coe_sort κ]
-    exact (Fintype.sum_equiv e _ _ fun _ ↦ rfl).symm
+    rw [← Finset.sum_coe_sort κ]; exact (Fintype.sum_equiv e _ _ fun _ ↦ rfl).symm
   rw [hrank, hsum] at h1
   have h2 := sub_one_le_sum_rank_wangQuery_zero_serverSubmatrix_singleton (T := T) hLw hz' m
   omega
 
-/-- **Exact Single-Server Fiber Cardinality for Wang's Scheme (Section 6.2, lines 1043–1052)**:
+/-- **Exact Single-Server Fiber Cardinality for Wang's Scheme (Section 6.2,
+`arxiv.tex:1050–1059`)**:
 For every $T \ge 1$, server $j \in \mathrm{Fin}\ N$, desired index $m \in \mathrm{Fin}\ M$, and
 query realization $q_j$, fixing rows $t \in \{1, \dots, T-1\}$ of $\mathbf{r}[k]$ uniquely
 determines row $t = 0$, giving $|\{r \mid \mathcal{Q}_j^{(m)} = q_j\}| = |K|^{M (T - 1) L_w}$. -/
@@ -1329,8 +1333,8 @@ theorem card_feasibleFactorsSingle_wangQuery_eq_pow
   change Fintype.card (Fin M → Fin (T - 1) → Fin Lw → K) = _
   simp only [Fintype.card_fun, Fintype.card_fin, ← pow_mul]; congr 1; ring
 
-/-- **Wang's Non-Colluding Robust/Byzantine Privacy Confirmation (Section 4.5, line 440 &
-Section 6.2, lines 1053–1054)**:
+/-- **Wang's Non-Colluding Robust/Byzantine Privacy Confirmation (Section 4.5, `arxiv.tex:440` &
+Section 6.2, `arxiv.tex:1060–1061`)**:
 At $T = 1$, for every server $j \in \mathrm{Fin}\ N$, desired indices $m, m' \in \mathrm{Fin}\ M$,
 and single-server query realization $q_j$,
 $|\{r \mid \mathcal{Q}_j^{(m)} = q_j\}| = |\{r \mid \mathcal{Q}_j^{(m')} = q_j\}|$, confirming
@@ -1345,7 +1349,7 @@ theorem card_feasibleFactorsSingle_wangQuery_eq
     card_feasibleFactorsSingle_wangQuery_eq_pow le_rfl z m' j qj]
 
 /-- **Exact Uniform Per-Server Marginal Query Probability for Wang's Scheme (Section 6.2,
-lines 1043–1052)**:
+`arxiv.tex:1050–1059`)**:
 For every $T \ge 1$, server $j \in \mathrm{Fin}\ N$, desired index $m \in \mathrm{Fin}\ M$, and
 query realization $q_j$ (in particular $q_j = 0$),
 $\mathrm{Pr}\{\mathcal{Q}_j^{(m)} = q_j\} = 1 / |K|^{M L_w}$. -/
@@ -1370,10 +1374,11 @@ theorem singleQueryProb_wangQuery_eq_inv_pow
 
 /-- Exact expected download rate of Wang's scheme obtained by linearity of expectation from the
 uniform per-server marginal zero-query probability $|K|^{-M L_w} = S^{-M(S - T)}$
-(Section 6.2, lines 1043–1052; linked to `wangQuery` in
+(Section 6.2, `arxiv.tex:1050–1059`; linked to `wangQuery` in
 `downloadRate_wangQuery_eq_wangExactDownloadRate`):
 $\mathcal{R}_{\mathrm{Wang}}^{\mathrm{exact}}(S, T, M) =
 \frac{S - T}{S (1 - 1 / S^{M(S - T)})}$. -/
+@[expose]
 noncomputable def wangExactDownloadRate (S T M : ℕ) : ℝ :=
   ((S : ℝ) - (T : ℝ)) / ((S : ℝ) * (1 - 1 / (S : ℝ) ^ (M * (S - T))))
 
@@ -1433,6 +1438,34 @@ theorem wangExactDownloadRate_lt_colludingCapacity
       rw [hexp_eq, pow_add, mul_div_mul_right _ _ (pow_ne_zero _ hS_pos.ne'), div_pow]
     rwa [hRHS] at hdiv
   exact div_lt_div_of_pos_left hnum_pos hdenom_cap_pos (sub_lt_sub_left hpow_lt 1)
+
+/-- **Strict Discrepancy Between Section 6.2's Stated Rate and the Exact Expected Download Rate**:
+For all $1 \le T < S$ and $M \ge 1$, Section 6.2's formula (`wangDownloadRate`, `arxiv.tex:1057`)
+is strictly smaller than Wang's exact expected download rate `wangExactDownloadRate`, because
+every server (not only a unique server with $z_i = 0$) receives a zero query with probability
+$S^{-M(S - T)}$. -/
+theorem wangDownloadRate_lt_wangExactDownloadRate
+    {S T M : ℕ} (hT : 1 ≤ T) (hTS : T < S) (hM : 1 ≤ M) :
+    wangDownloadRate S T M < wangExactDownloadRate S T M := by
+  have hS_ne : S ≠ 0 := by omega
+  rw [wangDownloadRate_eq_div hS_ne, wangExactDownloadRate_eq_div hS_ne]
+  have hS_pos : (0 : ℝ) < (S : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hS_gt_one : (1 : ℝ) < (S : ℝ) := by exact_mod_cast (by omega : 1 < S)
+  have hinv_pos : (0 : ℝ) < 1 / (S : ℝ) := div_pos one_pos hS_pos
+  have hinv_lt_one : 1 / (S : ℝ) < 1 := (div_lt_one hS_pos).mpr hS_gt_one
+  have hnum_pos : 0 < 1 - (T : ℝ) / (S : ℝ) :=
+    sub_pos.mpr ((div_lt_one hS_pos).mpr (by exact_mod_cast hTS))
+  have hpow_lt :
+      (1 / (S : ℝ)) ^ (M * (S - T) + 1) < (1 / (S : ℝ)) ^ (M * (S - T)) :=
+    pow_lt_pow_right_of_lt_one₀ hinv_pos hinv_lt_one (Nat.lt_succ_self _)
+  have hdenom_pos : 0 < 1 - (1 / (S : ℝ)) ^ (M * (S - T)) := by
+    have hST : 1 ≤ M * (S - T) := Nat.mul_pos hM (Nat.sub_pos_of_lt hTS)
+    exact sub_pos.mpr (pow_lt_one₀ hinv_pos.le hinv_lt_one (Nat.ne_of_gt hST))
+  rw [show 1 / (S : ℝ) ^ (M * (S - T) + 1) = (1 / (S : ℝ)) ^ (M * (S - T) + 1) from
+        (_root_.one_div_pow _ _).symm,
+      show 1 / (S : ℝ) ^ (M * (S - T)) = (1 / (S : ℝ)) ^ (M * (S - T)) from
+        (_root_.one_div_pow _ _).symm]
+  exact div_lt_div_of_pos_left hnum_pos hdenom_pos (sub_lt_sub_left hpow_lt 1)
 
 end WangPIRField
 

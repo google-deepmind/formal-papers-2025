@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Helmut Linde, "An improved bound for the
-   ground state of a Schrödinger operator on a loop", arXiv:2504.20229 (v1),
+   ground state of a Schrödinger operator on a loop", arXiv:2504.20229 (v2),
    https://arxiv.org/abs/2504.20229. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.Analysis.Sobolev.W1p.Interval.Representative
 # Total Variation Lower Bound and Dual Use Corollary
 
 This module formalizes Section 3.3 and Section 6 of Helmut Linde's paper *An improved bound for
-the ground state energy of a Schrödinger operator on a loop* (`arXiv:2504.20229v1`):
+the ground state energy of a Schrödinger operator on a loop* (`arXiv:2504.20229v2`):
 
 1. **Lemma 3.2** (`lower_bound_variation_f` and its Sobolev $W^{1,1}$ wrapper
    `lower_bound_variation_w1p`): sharp lower bound on the total variation `totalVariation f` of an
@@ -59,7 +59,7 @@ the ground state energy of a Schrödinger operator on a loop* (`arXiv:2504.20229
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2504.20229v1`):
+* `main.tex` (`arXiv:2504.20229v2`):
   * Lemma 3.2 (`lem:lower_bounb_variation_f`, Section 3.3 & Section 6): `lower_bound_variation_f`,
     `lower_bound_variation_w1p`.
   * Corollary 3.1 (`cor:relaxed_bound_variation_f`): `sin_half_add_sub_sin_half_sub`,
@@ -68,7 +68,7 @@ the ground state energy of a Schrödinger operator on a loop* (`arXiv:2504.20229
 
 ## Formalization Notes
 
-In `arXiv:2504.20229v1` (`main.tex:213-214`), Lemma 3.2 simultaneously requires $\hat f(\tau_2) = 0$
+In `arXiv:2504.20229v2` (`main.tex:213-214`), Lemma 3.2 simultaneously requires $\hat f(\tau_2) = 0$
 and $\hat f(t) > 0$ on $[\tau_2, \pi/2)$ (closed left endpoint), which is mutually inconsistent
 (`erratum_lower_bound_closed_interval_unsatisfiable`); the proof at `main.tex:899` uses the open
 left endpoint $(\tau_2, \pi/2)$, as formalized in `lower_bound_variation_f` and witnessed in

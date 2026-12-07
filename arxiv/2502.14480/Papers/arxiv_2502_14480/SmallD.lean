@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maria Loukaki, "Groups with 5 nontrivial
-   conjugacy classes of non self-normalizing subgroups are solvable", arXiv:2502.14480,
-   https://arxiv.org/abs/2502.14480, DOI: https://doi.org/10.1007/s00025-025-02560-w. Original
-   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   conjugacy classes of non self-normalizing subgroups are solvable", arXiv:2502.14480v2,
+   https://arxiv.org/abs/2502.14480v2, DOI: https://doi.org/10.1007/s00025-025-02560-w. Original
+   paper copyright (c) 2025 Maria Loukaki, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -40,12 +40,12 @@ import TauCeti.RepresentationTheory.CharacterTable.Solvable
 /-!
 # Classification of Groups in $\mathcal{D}_0$ through $\mathcal{D}_4$
 
-This module completes the formalization of Proposition `Prop:D_{0-4}` from Maria Loukaki's paper
+This module completes the formalization of Proposition 1 from Maria Loukaki's paper
 *"Groups with 5 nontrivial conjugacy classes of non self-normalizing subgroups are solvable"*.
 It proves that the alternating group $A_5$ is, up to isomorphism, the unique finite non-solvable
-group with $|\mathcal{D}(G)| = 4$, and combines all four bullets of `Prop:D_{0-4}`, proved under
-standard Lean axioms together with the allowlisted Odd Order Theorem and Classification of Finite
-Simple Groups in `PaperLib`.
+group with $|\mathcal{D}(G)| = 4$, and combines all four bullets of Proposition 1, proved under
+standard Lean axioms together with the registered `PaperLib` Classification of Finite Simple
+Groups megatheorem (from which the Odd Order Theorem is derived in `PaperLib`).
 
 ## Main declarations
 
@@ -54,17 +54,17 @@ Simple Groups in `PaperLib`.
 - `prop_D_eq_four_not_isSolvable_iff_equiv_alternating_five`: characterization of
   `Group.nonSelfNormalizingClassCount G = 4 ∧ ¬ Group.IsSolvable G` as
   `Nonempty (G ≃* alternatingGroup (Fin 5))`.
-- `prop_D_0_4`: full four-bullet statement of `Prop:D_{0-4}` (`main.tex`, lines 122–130).
+- `prop_D_0_4`: full four-bullet statement of Proposition 1 (`main.tex`, lines 122–130).
 
 ## Source correspondence
 
 - `main.tex` (lines 122–130):
-  `Prop:D_{0-4}` (collecting Propositions 3.1, 3.3 and Theorems 8.2, 8.3 of Bianchi et al.).
+  Proposition 1 (collecting Propositions 3.1, 3.3 and Theorems 8.2, 8.3 of Bianchi et al.).
 
 ## Formalization Notes
 
 See `README.md#formalization-notes` for the `[Nontrivial G]` guard in bullet 1 of
-`Prop:D_{0-4}` (`prop_D_0_4`).
+Proposition 1 (`prop_D_0_4`).
 -/
 
 public section
@@ -194,7 +194,7 @@ private lemma primeFactors_card_eq_three_of_D_eq_four_isNonabelianSimple
   have hcard_er := Finset.card_erase_of_mem h2mem
   omega
 
-/-! ### 2. Classification of Non-Solvable Groups in $\mathcal{D}_4$ and `Prop:D_{0-4}` -/
+/-! ### 2. Classification of Non-Solvable Groups in $\mathcal{D}_4$ and Proposition 1 -/
 
 /-- The alternating group `alternatingGroup (Fin 5)` is, up to isomorphism, the unique finite
 non-solvable group with `Group.nonSelfNormalizingClassCount G = 4`. -/
@@ -259,7 +259,7 @@ theorem prop_D_eq_four_not_isSolvable_iff_equiv_alternating_five
       have : Group.IsNonabelianSimple G := Group.IsNonabelianSimple.of_mulEquiv e.symm
       exact Group.IsNonabelianSimple.not_isSolvable (T := G) hsolv
 
-/-- Full summary of `Prop:D_{0-4}` for a finite group `G`:
+/-- Full summary of Proposition 1 for a finite group `G`:
 characterization of $\mathcal{D}_0$ (on nontrivial groups), solvability and derived length $\le 2$
 for $\mathcal{D}_{\le 3}$, uniqueness of $A_5$ among non-solvable groups in $\mathcal{D}_4$, and
 the $\mathrm{SL}_2(\mathbb{F}_3)$ dichotomy for solvable groups in $\mathcal{D}_4$. -/

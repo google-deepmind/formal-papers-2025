@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Geivison Ribeiro, "Operator Ranges and
-   Spaceability: Extending a Result of Kitson and Timoney", arXiv:2510.11332 (v1),
-   https://arxiv.org/abs/2510.11332v1. Original paper copyright (c) 2025 the author(s), licensed
+   Spaceability: Extending a Result of Kitson and Timoney", arXiv:2510.11332 (v2),
+   https://arxiv.org/abs/2510.11332v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ import TauCeti.Analysis.Normed.Module.Dual.ClosedRangeCounterexample
 # Spaceability of Complements of Operator Ranges in Fréchet Spaces
 
 This module formalizes the main theorems of Geivison Ribeiro, *Operator Ranges and Spaceability:
-Extending a Result of Kitson and Timoney* (`arXiv:2510.11332v1`), under standard Lean axioms:
+Extending a Result of Kitson and Timoney* (`arXiv:2510.11332v2`), under standard Lean axioms:
 
 1. Countable families of continuous linear operators between Fréchet spaces (`Section 3`):
    `isSpaceable_compl_span_iUnion_range_nat` and `isSpaceable_compl_span_iUnion_range_of_countable`.
@@ -89,7 +89,7 @@ Extending a Result of Kitson and Timoney* (`arXiv:2510.11332v1`), under standard
 
 ## Formalization notes
 
-In `arXiv:2510.11332v1`, Section 4, Remark 4.1 (`Kitson_open_problem.tex:335-394`), the proof
+In `arXiv:2510.11332v2`, Section 4, Remark 4.1 (`Kitson_open_problem.tex:335-394`), the proof
 constructs a countable subset $I_0 \subset I$ from a single sequence $(y_j) \subset Y$ converging
 to $x_* \in \overline{Y} \setminus Y$, sets $Y_0 := \mathrm{span}(\bigcup_{i \in I_0} T_i(Z_i))$,
 and passes to $\widetilde{X} := \overline{\mathrm{span}}\{x_*, y_1, y_2, \dots\}$ and

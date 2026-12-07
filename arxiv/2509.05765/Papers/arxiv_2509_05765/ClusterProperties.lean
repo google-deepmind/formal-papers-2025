@@ -30,19 +30,19 @@ Problems* (`arXiv:2509.05765v1`), under standard Lean axioms.
 - `seqClusterSet_nonempty_of_isBounded`, `isCompact_seqClusterSet_of_isBounded`: nonemptiness and
   compactness of `ω(x⁰)` when `{x^k}` is bounded.
 - `mem_seqClusterSet_stationary`, `seqClusterSet_subset_isLStationaryPoint`: every cluster point
-  `x* ∈ ω(x⁰)` satisfies `0 ∈ ℛ_γ(x*)` for some `γ ∈ [1 / (L + α), γ̄]` (`\label{prop-supp}`(i)).
+  `x* ∈ ω(x⁰)` satisfies `0 ∈ ℛ_γ(x*)` for some `γ ∈ [1 / (L + α), γ̄]` (Proposition 4.1(i)).
 - `exists_ball_locallySingleValued_lipschitz_pgResidualStar_of_mem_seqClusterSet`,
   `eventually_m_eq_zero_and_gammaTilde_eq_inv_lTilde`,
   `toReal_compositeObj_eq_and_tendsto_fbeStar_of_mem_seqClusterSet`: local Lipschitzness of
-  `ℛ_*`, eventual stabilization `γ̃_k = L̃⁻¹`, and common limit
-  `F(x*) = F̄ = F_*(x*) = lim F_*(x^k)` under `IsClusterProxModulusBounded`
-  (`\label{prop-supp}`(ii)–(iv)).
+  `ℛ_*` and eventual stabilization `γ̃_k = L̃⁻¹` under `IsClusterProxModulusBounded`
+  (Proposition 4.1(ii)–(iii)), and unconditional common limit
+  `F(x*) = F̄ = F_*(x*) = lim F_*(x^k)` (Proposition 4.1(iv)).
 - `counterexample_prop_supp_modulus_ge_lTilde`: genuine `ℝ¹` `PGSSN` counterexample (chordal
   interpolant of `60 z²` minus `50 z²`) showing Proposition 4.1(ii)–(iii) fail without `r < L̃`.
 
 ## Source correspondence
 
-- Proposition 4.1 `\label{prop-supp}` (`Final_version.tex:617-645`).
+- Proposition 4.1 (`Final_version.tex:617-645`).
 
 ## Source clarifications
 
@@ -561,14 +561,13 @@ theorem eventually_m_eq_zero_and_gammaTilde_eq_inv_lTilde
     rw [(run_step hrun k).2.2.2.2.1, hm0, pow_zero, mul_one]
   exact ⟨hm0, hγ_eq, hloc, hc1, hfd, hsub⟩
 
-/-- Proposition 4.1(iv): under `IsClusterProxModulusBounded`, for every
-`x* ∈ ω(x⁰)` it holds that `F(x*) = F̄ = F_*(x*) = lim_{k → ∞} F_*(x^k)`. -/
+/-- Proposition 4.1(iv): for every `x* ∈ ω(x⁰)`, it holds that
+`F(x*) = F̄ = F_*(x*) = lim_{k → ∞} F_*(x^k)`. -/
 theorem toReal_compositeObj_eq_and_tendsto_fbeStar_of_mem_seqClusterSet
     (hreg : IsCompositeRegular O f g L L₂) (hprox : IsProxRegularObjective g L)
     (hrun : IsPGSSNRun O f g β α γBar L lTilde τ ϱ ςLow ςHigh σLow σHigh
       x y d γ γTilde σ ς H m l)
-    (hbdd : Bornology.IsBounded (Set.range x))
-    (hmod : IsClusterProxModulusBounded f g lTilde x) :
+    (hbdd : Bornology.IsBounded (Set.range x)) :
     let FBar : ℝ := ⨅ k, (compositeObj f g (x k)).toReal
     (∀ xStar ∈ seqClusterSet x,
       (compositeObj f g xStar).toReal = FBar ∧ (fbeStar f g lTilde xStar).toReal = FBar) ∧
@@ -583,38 +582,31 @@ theorem toReal_compositeObj_eq_and_tendsto_fbeStar_of_mem_seqClusterSet
   have hinv_pos : 0 < lTilde⁻¹ := inv_pos.2 hlTilde_pos
   have hinv_lt_L : lTilde⁻¹ < 1 / L := by
     rw [one_div]; exact inv_strictAnti₀ hL (by linarith)
+  have hinv_le : lTilde⁻¹ ≤ 1 / (L + α) := by
+    rw [one_div]; exact inv_anti₀ (by linarith) (by linarith)
   have hinv_thresh : ENNReal.ofReal lTilde⁻¹ < highOrderProxThreshold g 2 :=
     ((ENNReal.ofReal_lt_ofReal_iff (one_div_pos.2 hL)).2 hinv_lt_L).trans_le hprox.2
   have hlim_F : Tendsto (fun k ↦ (compositeObj f g (x k)).toReal) atTop (𝓝 FBar) :=
     tendsto_toReal_compositeObj hreg_copy hprox_copy hrun
-  obtain ⟨kBar, hkBar⟩ := eventually_m_eq_zero_and_gammaTilde_eq_inv_lTilde
-    hreg_copy hprox_copy hrun hbdd hmod
-  obtain ⟨c₁Bar, hc₁, hdesc⟩ := exists_descent_const_pgSSNRun hreg_copy hprox_copy hrun hbdd
-  have hfbe_le_F_step : ∀ k > kBar,
-      (compositeObj f g (x (k + 1))).toReal ≤ (fbeStar f g lTilde (x k)).toReal := by
-    intro k hk
-    have hγ_eq := (hkBar k hk).2.1
+  have hfbe_le_F_step : ∀ k : ℕ,
+      (compositeObj f g (x (k + 1))).toReal ≤ (fbeStar f g lTilde (y (k + 1))).toReal := by
+    intro k
     have h1 : (compositeObj f g (x (k + 1))).toReal ≤
         (forwardBackwardEnvelope f g (γ (k + 1)) (y (k + 1))).toReal := by
       have hnn : 0 ≤ (α / 2) * ‖x (k + 1) - y (k + 1)‖ ^ 2 := by positivity
       linarith [(run_step hrun (k + 1)).2.2.2.1]
-    have hγ_pos : 0 < γTilde k := pgSSNRun_gammaTilde_pos hreg_copy hrun k
-    have hγ_succ_pos : 0 < γ (k + 1) :=
-      hγ_pos.trans (pgSSNRun_gammaTilde_lt_gamma_succ hreg_copy hrun k)
+    have hlTilde_le_γ : lTilde⁻¹ ≤ γ (k + 1) := hinv_le.trans (run_step hrun (k + 1)).2.1.1
+    have hγ_succ_pos : 0 < γ (k + 1) := hinv_pos.trans_le hlTilde_le_γ
     have hfin : forwardBackwardEnvelope f g (γ (k + 1)) (y (k + 1)) ≠ ⊥ := by
       rw [forwardBackwardEnvelope_eq_add_highOrderMoreauEnv f g hγ_succ_pos.ne' (y (k + 1))]
       exact EReal.add_ne_bot_iff.2 ⟨EReal.coe_ne_bot _,
         highOrderMoreauEnv_ne_bot_of_mem_highOrderProxOp
           (mem_pgMap_iff.1 (run_step hrun (k + 1)).2.2.1)⟩
     have h2 : (forwardBackwardEnvelope f g (γ (k + 1)) (y (k + 1))).toReal ≤
-        (forwardBackwardEnvelope f g (γTilde k) (y (k + 1))).toReal :=
-      toReal_forwardBackwardEnvelope_antitone_gamma f g hγ_pos
-        (pgSSNRun_gammaTilde_lt_gamma_succ hreg_copy hrun k).le hfin
-        (forwardBackwardEnvelope_ne_top f hg_prop hγ_pos (y (k + 1)))
-    have h3 : (forwardBackwardEnvelope f g (γTilde k) (y (k + 1))).toReal ≤
-        (forwardBackwardEnvelope f g (γTilde k) (x k)).toReal :=
-      toReal_fbe_gammaTilde_y_succ_le_x hreg_copy hrun k
-    rw [fbeStar_apply, ← hγ_eq]
+        (forwardBackwardEnvelope f g lTilde⁻¹ (y (k + 1))).toReal :=
+      toReal_forwardBackwardEnvelope_antitone_gamma f g hinv_pos hlTilde_le_γ hfin
+        (forwardBackwardEnvelope_ne_top f hg_prop hinv_pos (y (k + 1)))
+    rw [fbeStar_apply]
     linarith
   have hcluster : ∀ xStar ∈ seqClusterSet x,
       (compositeObj f g xStar).toReal = FBar ∧ (fbeStar f g lTilde xStar).toReal = FBar := by
@@ -653,61 +645,54 @@ theorem toReal_compositeObj_eq_and_tendsto_fbeStar_of_mem_seqClusterSet
     have hfbe_cont : ContinuousAt (fun w ↦ (fbeStar f g lTilde w).toReal) xStar := by
       simpa [fbeStar_def] using
         continuousAt_toReal_forwardBackwardEnvelope hreg_copy hinv_pos hinv_thresh hxStar_O
-    have hfbe_p : Tendsto (fun j ↦ (fbeStar f g lTilde (x (p j))).toReal)
-        atTop (𝓝 (fbeStar f g lTilde xStar).toReal) := hfbe_cont.tendsto.comp hp_lim
+    have hxy_lim : Tendsto (fun j ↦ x (p j + 1) - y (p j + 1)) atTop (𝓝 0) :=
+      tendsto_zero_iff_norm_tendsto_zero.2
+        ((tendsto_norm_x_sub_y_zero hreg_copy hprox_copy hrun).comp
+          (tendsto_atTop_mono (fun j ↦ Nat.le_succ (p j)) hp_mono.tendsto_atTop))
+    have hxx_lim : Tendsto (fun j ↦ x (p j + 1) - x (p j)) atTop (𝓝 0) :=
+      tendsto_zero_iff_norm_tendsto_zero.2
+        ((tendsto_norm_x_succ_sub_x_zero hreg_copy hprox_copy hrun hbdd).comp hp_mono.tendsto_atTop)
+    have hy_succ_lim : Tendsto (fun j ↦ y (p j + 1)) atTop (𝓝 xStar) := by
+      have h_eq : (fun j ↦ y (p j + 1)) =
+          fun j ↦ x (p j) + (x (p j + 1) - x (p j)) - (x (p j + 1) - y (p j + 1)) :=
+        funext fun j ↦ by abel
+      rw [h_eq]
+      simpa using (hp_lim.add hxx_lim).sub hxy_lim
+    have hfbe_yp : Tendsto (fun j ↦ (fbeStar f g lTilde (y (p j + 1))).toReal)
+        atTop (𝓝 (fbeStar f g lTilde xStar).toReal) := hfbe_cont.tendsto.comp hy_succ_lim
     have hF_p1 : Tendsto (fun j ↦ (compositeObj f g (x (p j + 1))).toReal) atTop (𝓝 FBar) :=
       hlim_F.comp (tendsto_atTop_mono (fun j ↦ Nat.le_succ (p j)) hp_mono.tendsto_atTop)
-    have hFBar_le_fbe : FBar ≤ (fbeStar f g lTilde xStar).toReal := by
-      refine le_of_tendsto_of_tendsto hF_p1 hfbe_p ?_
-      refine eventually_atTop.2 ⟨kBar + 1, fun j hj ↦ ?_⟩
-      have hpj : j ≤ p j := hp_mono.id_le j
-      exact hfbe_le_F_step (p j) (by omega)
+    have hFBar_le_fbe : FBar ≤ (fbeStar f g lTilde xStar).toReal :=
+      le_of_tendsto_of_tendsto hF_p1 hfbe_yp (Eventually.of_forall fun j ↦ hfbe_le_F_step (p j))
     exact ⟨le_antisymm hF_le_FBar (hFBar_le_fbe.trans hfbe_le_F),
       le_antisymm (hfbe_le_F.trans hF_le_FBar) hFBar_le_fbe⟩
   refine ⟨hcluster, ?_⟩
-  obtain ⟨xStar, hxStar⟩ := seqClusterSet_nonempty_of_isBounded hbdd
-  have hxStar_O : xStar ∈ O :=
-    hdom (seqClusterSet_subset_effDom hreg_copy hprox_copy hrun hbdd hxStar)
-  have hfbe_star_eq : (fbeStar f g lTilde xStar).toReal = FBar := (hcluster xStar hxStar).2
-  obtain ⟨p, hp_mono, hp_lim⟩ := exists_strictMono_tendsto_of_mem_seqClusterSet hxStar
-  have hfbe_cont : ContinuousAt (fun w ↦ (fbeStar f g lTilde w).toReal) xStar := by
-    simpa [fbeStar_def] using
-      continuousAt_toReal_forwardBackwardEnvelope hreg_copy hinv_pos hinv_thresh hxStar_O
-  have hfbe_p : Tendsto (fun j ↦ (fbeStar f g lTilde (x (p j))).toReal) atTop (𝓝 FBar) :=
-    hfbe_star_eq ▸ hfbe_cont.tendsto.comp hp_lim
-  have hanti_tail : Antitone (fun j ↦ (fbeStar f g lTilde (x (kBar + 1 + j))).toReal) := by
-    refine antitone_nat_of_succ_le fun j ↦ ?_
-    have hk1 : kBar < kBar + 1 + j := by omega
-    have hk2 : kBar < kBar + 1 + (j + 1) := by omega
-    have hd := (le_max_right _ _).trans (hdesc (kBar + 1 + j))
-    have hγ1 := (hkBar (kBar + 1 + j) hk1).2.1
-    have hγ2 := (hkBar (kBar + 1 + (j + 1)) hk2).2.1
-    rw [show kBar + 1 + j + 1 = kBar + 1 + (j + 1) by omega, hγ1, hγ2] at hd
-    have hnn : 0 ≤ c₁Bar * ‖pgResidual f g lTilde⁻¹ (x (kBar + 1 + j))‖ ^ 2 := by positivity
-    rw [fbeStar_apply, fbeStar_apply]
-    linarith
-  have hFBar_le_tail : ∀ j : ℕ, FBar ≤ (fbeStar f g lTilde (x (kBar + 1 + j))).toReal := fun j ↦
-    (ciInf_le (bddBelow_toReal_compositeObj hreg_copy hrun) (kBar + 1 + j + 1)).trans
-      (hfbe_le_F_step (kBar + 1 + j) (by omega))
-  rw [← tendsto_add_atTop_iff_nat (kBar + 1)]
   rw [Metric.tendsto_nhds]
   intro ε hε
-  obtain ⟨j₀, hj₀⟩ := ((Metric.tendsto_nhds.1 hfbe_p ε hε).and
-    (eventually_atTop.2 ⟨kBar + 1, fun j hj ↦ hj⟩)).exists
-  refine eventually_atTop.2 ⟨p j₀, fun m hm ↦ ?_⟩
-  have hpj : kBar + 1 ≤ p j₀ := le_trans hj₀.2 (hp_mono.id_le j₀)
-  have hanti_m : (fbeStar f g lTilde (x (kBar + 1 + m))).toReal ≤
-      (fbeStar f g lTilde (x (p j₀))).toReal := by
-    have hp_eq : p j₀ = kBar + 1 + (p j₀ - (kBar + 1)) := by omega
-    have hm_ge : p j₀ - (kBar + 1) ≤ m := by omega
-    have ha := hanti_tail hm_ge
-    dsimp only at ha
-    rwa [← hp_eq] at ha
-  have hlo : FBar ≤ (fbeStar f g lTilde (x (kBar + 1 + m))).toReal := hFBar_le_tail m
-  have hhi : (fbeStar f g lTilde (x (p j₀))).toReal < FBar + ε := by
-    rw [Real.dist_eq, abs_lt] at hj₀; linarith
-  rw [show m + (kBar + 1) = kBar + 1 + m by omega, Real.dist_eq, abs_lt]
-  exact ⟨by linarith, by linarith⟩
+  have hhi : ∀ᶠ k in atTop, (fbeStar f g lTilde (x k)).toReal < FBar + ε :=
+    (Metric.tendsto_nhds.1 hlim_F ε hε).mono fun k hk ↦ by
+      have hle : (fbeStar f g lTilde (x k)).toReal ≤ (compositeObj f g (x k)).toReal := by
+        rw [fbeStar_apply]
+        exact toReal_forwardBackwardEnvelope_le_compositeObj f hg_prop hinv_pos hinv_thresh
+          (pgSSNRun_x_mem_effDom hrun k)
+      rw [Real.dist_eq, abs_lt] at hk
+      linarith
+  let U : Set (EuclideanSpace ℝ (Fin n)) :=
+    O ∩ (fun w ↦ (fbeStar f g lTilde w).toReal) ⁻¹' Set.Ioi (FBar - ε)
+  have hU_open : IsOpen U := isOpen_iff_mem_nhds.2 fun w hw ↦ by
+    have hcont : ContinuousAt (fun z ↦ (fbeStar f g lTilde z).toReal) w := by
+      simpa [fbeStar_def] using
+        continuousAt_toReal_forwardBackwardEnvelope hreg_copy hinv_pos hinv_thresh hw.1
+    exact Filter.inter_mem (hO.mem_nhds hw.1) (hcont.preimage_mem_nhds (isOpen_Ioi.mem_nhds hw.2))
+  have hU_sub : seqClusterSet x ⊆ U := fun xStar hxStar ↦
+    ⟨hdom (seqClusterSet_subset_effDom hreg_copy hprox_copy hrun hbdd hxStar), by
+      simp only [Set.mem_preimage, Set.mem_Ioi, (hcluster xStar hxStar).2]
+      linarith⟩
+  have hlo : ∀ᶠ k in atTop, FBar - ε < (fbeStar f g lTilde (x k)).toReal :=
+    (eventually_mem_open_of_seqClusterSet_subset hbdd hU_open hU_sub).mono fun k hk ↦ hk.2
+  exact (hlo.and hhi).mono fun k ⟨hk1, hk2⟩ ↦ by
+    rw [Real.dist_eq, abs_lt]
+    exact ⟨by linarith, by linarith⟩
 
 end PropSupp
 

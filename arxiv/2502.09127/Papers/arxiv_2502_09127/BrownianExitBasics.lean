@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Suvam Pal, Leonardo Dagdug, Dibakar Ghosh,
    Denis Boyer, Arnab Pal, "Universal criterion for selective outcomes under stochastic
-   resetting", arXiv:2502.09127 (v1), https://arxiv.org/abs/2502.09127, DOI:
+   resetting", arXiv:2502.09127 (v2), https://arxiv.org/abs/2502.09127, DOI:
    https://doi.org/10.1103/p3yc-kmt1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -40,7 +40,7 @@ import TauCeti.Probability.Process.StoppingApproximation
 
 Definitions, measurability, stopping-time properties, pathwise interval bounds, and almost-sure
 finiteness (`prob_intervalExitTime_lt_top`) for one-dimensional Brownian diffusion
-`X_t = x₀ + √(2 D) W_t` in an absorbing interval `[0, l]` (`arXiv:2502.09127v1`, Appendix C).
+`X_t = x₀ + √(2 D) W_t` in an absorbing interval `[0, l]` (`arXiv:2502.09127v2`, Appendix C).
 
 All proofs use standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/

@@ -11,9 +11,9 @@ module
 
 public import PaperLib.NumberTheory.DiophantineApproximation.Inhomogeneous.UniformRotation
 public import Papers.arxiv_2504_02583.KurzweilFibers
-public import Papers.arxiv_2504_02583.SuperexponentialCover
-public import Papers.arxiv_2504_02583.SuperexponentialUniform
 
+import Papers.arxiv_2504_02583.SuperexponentialCover
+import Papers.arxiv_2504_02583.SuperexponentialUniform
 import PaperLib.Algebra.ContinuedFractions.Evaluation
 import PaperLib.NumberTheory.DiophantineApproximation.BestApproximation.Lagrange
 import Mathlib.Analysis.PSeries
@@ -88,7 +88,7 @@ that the full two-sided nonzero integer orbit $q \in \mathbb{Z} \setminus \{0\}$
 `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Measure Metric Set
 open scoped ENNReal NNReal Topology DiophantineApproximation Matrix.Norms.Elementwise

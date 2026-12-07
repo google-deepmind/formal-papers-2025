@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Youngjun Song, Youngsik Hwang, Jonghun Lee,
    Heechang Lee, Dong-Young Lim, "DGSAM: Domain Generalization via Individual Sharpness-Aware
-   Minimization", arXiv:2503.23430 (v1), https://arxiv.org/abs/2503.23430. Original paper
+   Minimization", arXiv:2503.23430 (v2), https://arxiv.org/abs/2503.23430. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.MeasureTheory.Measure.TotalVariation.Countable
 # Distribution Shift Bounds, Individual Sharpness, and Global Sharpness Failure
 
 Section 3.2 and Appendix B.2 of Song, Hwang, Lee, Lee, and Lim, *DGSAM: Domain Generalization via
-Individual Sharpness-Aware Minimization*, `arXiv:2503.23430v1`: KL/TV/`W₁` shift bounds,
+Individual Sharpness-Aware Minimization*, `arXiv:2503.23430v2`: KL/TV/`W₁` shift bounds,
 `indivSharpness` bound, unconditional/repaired worst-case risk bounds, and `Bool`/`tanh` witnesses.
 
 ## Main declarations
@@ -46,7 +46,7 @@ Individual Sharpness-Aware Minimization*, `arXiv:2503.23430v1`: KL/TV/`W₁` shi
 ## Source correspondence
 Section 3.2 (`\label{subsec:worst-case}`, Theorem `\ref{thm:worst-case}`) and Appendix B.2
 (`\label{app:proof_worst_case}`, Assumption `\ref{ass:ell}`, Lemma `\ref{lem:shift-perturb}`,
-Eq. `\eqref{eq:rho-delta}`) of `arXiv:2503.23430v1`, under standard Lean axioms.
+Eq. `\eqref{eq:rho-delta}`) of `arXiv:2503.23430v2`, under standard Lean axioms.
 
 ## Formalization Notes
 1. Signed `|ℓ| ≤ M` under `KL ≤ δ` gives `klShiftBound` (`M * √(2 * δ)`); `klNonnegShiftBound`

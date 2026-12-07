@@ -19,7 +19,7 @@ public import Papers.arxiv_2508_05284.PoleMinDist
 public import PaperLib.InformationTheory.Coding.RationalFunction.PolynomialQuotient
 public import PaperLib.InformationTheory.Coding.RationalFunction.SplitPolynomial
 public import PaperLib.InformationTheory.Coding.RationalFunction.CoprimeTupleCount
-public import TauCeti.Probability.Distributions.Uniform.Finite
+public import Mathlib.Probability.Distributions.Uniform
 public import Mathlib.Algebra.Field.ZMod
 
 /-!
@@ -33,8 +33,8 @@ cardinality and disjoint partition into Model 1 level sets.
 
 ## Formalization notes
 
-* Section 4.4 / Lemma 4.17 (`\label{lm:randombad primesuniform}`, `main.tex` lines 2177,
-  2214–2238): at evaluation-error positions with `ν_{α_j}(g) > 0`, the boundary case
+* Section 4.4 / Lemma 4.17 (`main.tex` lines 2177, 2214–2238): at evaluation-error positions with
+  `ν_{α_j}(g) > 0`, the boundary case
   `μ_j = ν_{α_j}(g)` omits one leading vector due to reducedness, breaking the bijection onto
   `coprimeTupleSet Λ_e 1 ℓ` (`poleHybModel1_boundary_counterexample`); requiring strict
   `ν_{α_j}(g) < μ_j` when `0 < ν_{α_j}(g)` restores the bijection and uniformity.
@@ -520,14 +520,9 @@ theorem map_poleHybModel1QuotMap_uniformOfFinset [DecidableEq F]
         (poleHybModel1QuotMap hα lam f g Λ_v Λ_e)
         (@MeasureTheory.Measure.uniformOfFinset _ ⊤ hfin₁.toFinset) =
       @MeasureTheory.Measure.uniformOfFinset _ ⊤ hfin_cop.toFinset := by
-  let _ : MeasurableSpace (PoleWord F α lam ℓ) := ⊤
-  let _ : MeasurableSpace (Fin ℓ → F[X] ⧸ Ideal.span {Λ_e}) := ⊤
-  have _ : MeasurableSingletonClass (PoleWord F α lam ℓ) := ⟨fun _ ↦ trivial⟩
-  have _ : MeasurableSingletonClass (Fin ℓ → F[X] ⧸ Ideal.span {Λ_e}) := ⟨fun _ ↦ trivial⟩
-  rw [← Finset.uniformOn_coe_finset_eq_uniformOfFinset hfin₁.toFinset,
-    ← Finset.uniformOn_coe_finset_eq_uniformOfFinset hfin_cop.toFinset,
-    Set.Finite.coe_toFinset, Set.Finite.coe_toFinset]
-  exact (bijOn_poleHybModel1QuotMap hℓ hα lam hred hcop_ve hΛvm hΛem hΛd hwv hμe).map_uniformOn
+  refine bijOn_map_uniformOfFinset ?_
+  simpa only [Set.Finite.coe_toFinset] using
+    bijOn_poleHybModel1QuotMap hℓ hα lam hred hcop_ve hΛvm hΛem hΛd hwv hμe
 end Model1Bijection
 
 /-- Boundary counterexample at `μ_j = ν_{α_j}(g) > 0`: over `ZMod 3` with `n = 1`, `ℓ = 1`,

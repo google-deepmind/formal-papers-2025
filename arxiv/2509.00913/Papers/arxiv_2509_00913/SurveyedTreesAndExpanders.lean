@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Disha Shetty, Supriyo Dutta, Palak Chawla,
    Akshaya Jayashankar, Jordi Riu, Jan Nogué, K. Sugisaki, V. S. Prasannaa, "Do quantum linear
    solvers offer advantage for networks-based system of linear equations?", arXiv:2509.00913
-   (v1), https://arxiv.org/abs/2509.00913. Original paper copyright (c) 2026 the author(s),
+   (v4), https://arxiv.org/abs/2509.00913. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -27,7 +27,7 @@ public import Papers.arxiv_2509_00913.NetworkLinearSystems
 /-!
 # Surveyed Turán, Harary, Tree, Spectral Expander, and Random Graph Families (Section S.5.A)
 
-Formalizes Sections S.5.A.1 (8–10, 14–15) and S.5.A.2 of Shetty et al. (`arXiv:2509.00913v1`)
+Formalizes Sections S.5.A.1 (8–10, 14–15) and S.5.A.2 of Shetty et al. (`arXiv:2509.00913v4`)
 under standard Lean axioms: Turán $T(N, 2)$, Harary $H_{3, n}$ and $H_{n+1, n}$, balanced and
 binomial trees, Ramanujan / spectral expanders, and random / geometric graph models.
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Markus Faulhuber, "Operator-isomorphism
-   pairs and Zak transform methods for the study of Gabor systems", arXiv:2502.08358 (v1),
+   pairs and Zak transform methods for the study of Gabor systems", arXiv:2502.08358 (v2),
    https://arxiv.org/abs/2502.08358. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.MeasureTheory.Function.Lp.Multiplication
 # The Zak Transform and Multi-Window Gabor Frame Characterization
 
 Formalization of Sections 4 and 5 of Markus Faulhuber, *Operator-isomorphism pairs and Zak
-transform methods for the study of Gabor systems* (`arXiv:2502.08358v1`): the pointwise Zak
+transform methods for the study of Gabor systems* (`arXiv:2502.08358v2`): the pointwise Zak
 transform $\mathcal{Z}f(x,\omega) = \sum_{k \in \mathbb{Z}} f(k-x) e^{2\pi i \omega k}$, the
 lattice Zak transform $\mathcal{Z}_a$, the continuous Wiener space $W_0(\mathbb{R})$, joint
 continuity, quasi-periodicity, time-frequency shift covariance, parity zeros for even and odd
@@ -52,7 +52,7 @@ frame criteria.
 
 ## Source correspondence
 
-From `Zak_SampTA_Faulhuber.tex` (`arXiv:2502.08358v1`, Sections 4–5):
+From `Zak_SampTA_Faulhuber.tex` (`arXiv:2502.08358v2`, Sections 4–5):
 - `eq:Zak` (line 214): `zak`, `zak_eq_gaborZakTransform_neg`, `zak_eq_gaborZakTransform_of_even`.
 - Equations (218), (220), and (224) (lines 218–224): `zakLp`, `zakLp_frameOp_z2_ae`,
   `zakTransformLp_frameOp_z2_ae`, `isHilbertFrame_multiZ2_iff_zak`,
@@ -71,7 +71,7 @@ From `Zak_SampTA_Faulhuber.tex` (`arXiv:2502.08358v1`, Sections 4–5):
 ## Formalization Notes
 
 Two sign conventions in `Zak_SampTA_Faulhuber.tex`
-(`arXiv:2502.08358v1`) are corrected to match the defining formula `eq:Zak`
+(`arXiv:2502.08358v2`) are corrected to match the defining formula `eq:Zak`
 ($\mathcal{Z}f(x,\omega) = \sum_{k \in \mathbb{Z}} f(k-x) e^{2\pi i \omega k}$):
 1. Equation (242) writes $\mathcal{Z}f(x+1,\omega) = e^{-2\pi i \omega}\mathcal{Z}f(x,\omega)$.
    Substituting $k - (x+1) = (k-1) - x$ in `eq:Zak` produces the positive phase factor

@@ -11,18 +11,18 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.InnerProductSpace.Dual
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 public import Mathlib.Geometry.Manifold.Instances.Sphere
-public import Mathlib.Topology.VectorBundle.FiniteDimensional
 public import Papers.arxiv_2507_13836.DualConnections
 public import TauCeti.Geometry.Manifold.Riemannian.Gradient.Basic
 public import TauCeti.Geometry.Manifold.Riemannian.Sphere.Basic
 
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.InnerProductSpace.Dual
 import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Mathlib.Topology.VectorBundle.FiniteDimensional
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.VectorBundle.CurveInTotalSpace
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
@@ -70,7 +70,7 @@ to Variational Problems"* (`arXiv:2507.13836v1`).
 ## Source correspondence
 
 Anchored to `contentMain.tex` (`arXiv:2507.13836v1`):
-- Section 3.5 (`\label{alg:Newton}`, lines 278–327): smooth and semismooth Algorithm 1 and
+- Section 3.5 (Algorithm 1, lines 278–327): smooth and semismooth Algorithm 1 and
   equivalence of cotangent minimization and Riemannian-gradient Newton steps.
 - Section 5 remark (lines 491–498): tangential Levi-Civita connection
   `Q_{ν(x)} ∘ ν'(x) δx = P(x) (ι_H ν)'(x) δx` instantiated on `S² ⊂ ℝ³`.
@@ -80,7 +80,7 @@ Anchored to `contentMain.tex` (`arXiv:2507.13836v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -154,7 +154,7 @@ theorem dualNewtonStep_def (R : TangentBundle IX X → X)
       TangentSpace (IY.prod 𝓘(ℝ, F_E →L[ℝ] ℝ)) l →L[ℝ] E l.proj →L[ℝ] ℝ)
     (F : X → DualBundle F_E E) (x : X)
     (hbij : Function.Bijective (dualNewtonOperator (IX := IX) (IY := IY) Qstar F x)) :
-    dualNewtonStep R Qstar F x hbij = R ⟨x, dualNewtonDir Qstar F x hbij⟩ := rfl
+    dualNewtonStep R Qstar F x hbij = R ⟨x, dualNewtonDir Qstar F x hbij⟩ := by rfl
 
 /-- Any variational solution `x` is a fixed point of `dualNewtonStep` under a retraction `R`. -/
 theorem dualNewtonStep_eq_self_of_isVariationalSolution [IsManifold IX 1 X]
@@ -181,7 +181,7 @@ def dualNewtonIterates (R : TangentBundle IX X → X)
       TangentSpace (IY.prod 𝓘(ℝ, F_E →L[ℝ] ℝ)) l →L[ℝ] E l.proj →L[ℝ] ℝ)
     (F : X → DualBundle F_E E)
     (hbij : ∀ x : X, Function.Bijective (dualNewtonOperator (IX := IX) (IY := IY) Qstar F x))
-    (x₀ : X) : dualNewtonIterates R Qstar F hbij x₀ 0 = x₀ := rfl
+    (x₀ : X) : dualNewtonIterates R Qstar F hbij x₀ 0 = x₀ := by rfl
 
 /-- Successor step `x_{k+1}` of `dualNewtonIterates`. -/
 @[simp] theorem dualNewtonIterates_succ (R : TangentBundle IX X → X)
@@ -192,7 +192,7 @@ def dualNewtonIterates (R : TangentBundle IX X → X)
     (x₀ : X) (k : ℕ) :
     dualNewtonIterates R Qstar F hbij x₀ (k + 1) =
       dualNewtonStep R Qstar F (dualNewtonIterates R Qstar F hbij x₀ k)
-        (hbij (dualNewtonIterates R Qstar F hbij x₀ k)) := rfl
+        (hbij (dualNewtonIterates R Qstar F hbij x₀ k)) := by rfl
 
 /-- Starting from a variational solution `x₀`, `dualNewtonIterates` remains stationary at `x₀`. -/
 theorem dualNewtonIterates_eq_of_isVariationalSolution [IsManifold IX 1 X]
@@ -269,7 +269,7 @@ theorem dualNewtonStepWrt_def (R : TangentBundle IX X → X)
     (F : X → DualBundle F_E E)
     (F' : ∀ x : X, TangentSpace IX x →L[ℝ] TangentSpace (IY.prod 𝓘(ℝ, F_E →L[ℝ] ℝ)) (F x))
     (x : X) (hbij : Function.Bijective (dualNewtonOperatorWrt Qstar F F' x)) :
-    dualNewtonStepWrt R Qstar F F' x hbij = R ⟨x, dualNewtonDirWrt Qstar F F' x hbij⟩ := rfl
+    dualNewtonStepWrt R Qstar F F' x hbij = R ⟨x, dualNewtonDirWrt Qstar F F' x hbij⟩ := by rfl
 
 /-- Any variational solution `x` is a fixed point of `dualNewtonStepWrt` under a retraction `R`. -/
 theorem dualNewtonStepWrt_eq_self_of_isVariationalSolution [IsManifold IX 1 X]
@@ -300,7 +300,7 @@ def dualNewtonIteratesWrt (R : TangentBundle IX X → X)
     (F : X → DualBundle F_E E)
     (F' : ∀ x : X, TangentSpace IX x →L[ℝ] TangentSpace (IY.prod 𝓘(ℝ, F_E →L[ℝ] ℝ)) (F x))
     (hbij : ∀ x : X, Function.Bijective (dualNewtonOperatorWrt Qstar F F' x))
-    (x₀ : X) : dualNewtonIteratesWrt R Qstar F F' hbij x₀ 0 = x₀ := rfl
+    (x₀ : X) : dualNewtonIteratesWrt R Qstar F F' hbij x₀ 0 = x₀ := by rfl
 
 /-- Successor step `x_{k+1}` of `dualNewtonIteratesWrt`. -/
 @[simp] theorem dualNewtonIteratesWrt_succ (R : TangentBundle IX X → X)
@@ -312,7 +312,7 @@ def dualNewtonIteratesWrt (R : TangentBundle IX X → X)
     (x₀ : X) (k : ℕ) :
     dualNewtonIteratesWrt R Qstar F F' hbij x₀ (k + 1) =
       dualNewtonStepWrt R Qstar F F' (dualNewtonIteratesWrt R Qstar F F' hbij x₀ k)
-        (hbij (dualNewtonIteratesWrt R Qstar F F' hbij x₀ k)) := rfl
+        (hbij (dualNewtonIteratesWrt R Qstar F F' hbij x₀ k)) := by rfl
 
 /-- Starting from a variational solution `x₀`, `dualNewtonIteratesWrt` remains stationary at
 `x₀`. -/
@@ -347,7 +347,7 @@ def rieszGrad (riesz : (x : X) → TangentSpace IX x ≃L[ℝ] (TangentSpace IX 
 
 /-- Definitional unfolding of `rieszGrad`. -/
 theorem rieszGrad_def (riesz : (x : X) → TangentSpace IX x ≃L[ℝ] (TangentSpace IX x →L[ℝ] ℝ))
-    (f : X → ℝ) (x : X) : rieszGrad riesz f x = (riesz x).symm (mvfderiv IX f x) := rfl
+    (f : X → ℝ) (x : X) : rieszGrad riesz f x = (riesz x).symm (mvfderiv IX f x) := by rfl
 
 /-- Applying the Riesz map to `rieszGrad` recovers `mvfderiv IX f x`. -/
 @[simp] theorem riesz_rieszGrad
@@ -377,7 +377,7 @@ theorem isCotangentMinNewtonDir_def
       TangentSpace (IX.prod 𝓘(ℝ, EX →L[ℝ] ℝ)) l →L[ℝ] TangentSpace IX l.proj →L[ℝ] ℝ)
     (f : X → ℝ) (x : X) (δx : TangentSpace IX x) :
     IsCotangentMinNewtonDir Qstar f x δx =
-      IsDualNewtonDir (IX := IX) (IY := IX) Qstar (cotangentDiff IX f) x δx := rfl
+      IsDualNewtonDir (IX := IX) (IY := IX) Qstar (cotangentDiff IX f) x δx := by rfl
 
 /-- Riemannian Hessian `∇ grad f(x) := Q_{grad f(x)} ∘ (grad f)'(x) : T_x X →L[ℝ] T_x X`. -/
 def riemannianHessian
@@ -394,7 +394,8 @@ theorem riemannianHessian_def
     (f : X → ℝ) (x : X) :
     riemannianHessian Q riesz f x =
       (Q ⟨x, rieszGrad riesz f x⟩).comp
-        (mfderiv IX IX.tangent (fun z ↦ (⟨z, rieszGrad riesz f z⟩ : TangentBundle IX X)) x) := rfl
+        (mfderiv IX IX.tangent (fun z ↦ (⟨z, rieszGrad riesz f z⟩ : TangentBundle IX X)) x) := by
+  rfl
 
 /-- Evaluation of `riemannianHessian` equals `covariantDerivOfConnection` of `rieszGrad`. -/
 @[simp] theorem riemannianHessian_apply
@@ -403,7 +404,8 @@ theorem riemannianHessian_def
     (f : X → ℝ) (x : X) (δx : TangentSpace IX x) :
     riemannianHessian Q riesz f x δx =
       covariantDerivOfConnection (IY := IX) (F := EX) (E := TangentSpace IX)
-        Q (rieszGrad riesz f) x δx := rfl
+        Q (rieszGrad riesz f) x δx := by
+  rw [covariantDerivOfConnection_def]; rfl
 
 /-- Riemannian gradient Newton equation `∇ grad f(x) δx + grad f(x) = 0_x` on `T_x X`. -/
 def IsRiemannianGradNewtonDir
@@ -418,7 +420,7 @@ theorem isRiemannianGradNewtonDir_def
     (riesz : (x : X) → TangentSpace IX x ≃L[ℝ] (TangentSpace IX x →L[ℝ] ℝ))
     (f : X → ℝ) (x : X) (δx : TangentSpace IX x) :
     IsRiemannianGradNewtonDir Q riesz f x δx =
-      (riemannianHessian Q riesz f x δx + rieszGrad riesz f x = 0) := rfl
+      (riemannianHessian Q riesz f x δx + rieszGrad riesz f x = 0) := by rfl
 
 /-- Metric compatibility of a tangent-bundle connection `Q` with a Riesz isomorphism `riesz`:
 `d(z ↦ ⟨u z, v z⟩_z)(x) δx = ⟨∇_{δx} u(x), v(x)⟩_x + ⟨u(x), ∇_{δx} v(x)⟩_x`. -/
@@ -467,7 +469,10 @@ theorem dualNewtonOperator_cotangentDiff_eq_riesz_riemannianHessian
       mvfderiv IX f x (covariantDerivOfConnection Q v x δx) := by
     simpa only [riesz_rieszGrad] using h2
   have hval := add_right_cancel hcancel
-  rw [hv_x] at hval; exact hval
+  rw [hv_x] at hval
+  rw [dualNewtonOperator_apply, riemannianHessian_apply]
+  rw [covariantDerivOfConnection_def] at hval
+  exact hval
 
 /-- **Equivalence of cotangent and Riemannian-gradient Newton directions:** when `Qstar` is dual
 to a Riesz-compatible connection `Q`, the cotangent and Riemannian gradient Newton equations
@@ -521,12 +526,17 @@ section ConcreteDualWitness
 
 local notation "E2" => EuclideanSpace ℝ (Fin 2)
 
-private theorem witnessRot_eval (v : E2) : witnessRot v = WithLp.toLp 2 ![-v 1, v 0] := rfl
+private theorem witnessRot_eval (v : E2) : witnessRot v = WithLp.toLp 2 ![-v 1, v 0] :=
+  witnessRot_apply v
 
 /-- Dual connection map on `DualBundle E2 (Bundle.Trivial E2 E2)` induced by `witnessQ`. -/
 def witnessQstar : ∀ l : DualBundle E2 (Bundle.Trivial E2 E2),
     TangentSpace (𝓘(ℝ, E2).prod 𝓘(ℝ, E2 →L[ℝ] ℝ)) l →L[ℝ] (Bundle.Trivial E2 E2 l.proj →L[ℝ] ℝ) :=
   dualConnectionMap witnessQ_isContinuousLinearConnectionMap
+
+/-- Definitional unfolding of `witnessQstar`. -/
+theorem witnessQstar_def :
+    witnessQstar = dualConnectionMap witnessQ_isContinuousLinearConnectionMap := by rfl
 
 /-- `witnessQstar` is a continuous linear connection map. -/
 theorem witnessQstar_isContinuousLinearConnectionMap :
@@ -585,9 +595,17 @@ theorem witnessDualConnector_nonconst :
 def witnessDualF (x : E2) : DualBundle E2 (Bundle.Trivial E2 E2) :=
   ⟨x, innerSL ℝ (x - WithLp.toLp 2 ![-1, 2])⟩
 
+/-- Basepoint evaluation of `witnessDualF`. -/
+@[simp] theorem witnessDualF_proj (x : E2) : (witnessDualF x).1 = x := by rfl
+
+/-- Fibre evaluation of `witnessDualF`. -/
+@[simp] theorem witnessDualF_snd (x v : E2) :
+    (witnessDualF x).2 v = ⟪x - WithLp.toLp 2 ![-1, 2], v⟫ := by rfl
+
 /-- `x_* = !₂[-1, 2]` solves the variational problem `IsVariationalSolution witnessDualF`. -/
 theorem witnessDualF_isVariationalSolution_root :
-    IsVariationalSolution witnessDualF (WithLp.toLp 2 ![-1, 2]) := fun e ↦ by simp [witnessDualF]
+    IsVariationalSolution witnessDualF (WithLp.toLp 2 ![-1, 2]) := by
+  rw [isVariationalSolution_iff]; intro e; simp [witnessDualF]
 
 /-- Derivative of `witnessDualF` at any `x : E2`. -/
 theorem hasMFDerivAt_witnessDualF (x : E2) :
@@ -712,7 +730,7 @@ local notation "S2" => Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1
 
 private theorem norm_tangentSpace_sphere_eval (x : S2) (v : TangentSpace (𝓡 2) x) :
     mvfderiv (𝓡 2) (Subtype.val : S2 → E3) x v =
-      mfderiv (𝓡 2) 𝓘(ℝ, E3) (Subtype.val : S2 → E3) x v := rfl
+      mfderiv (𝓡 2) 𝓘(ℝ, E3) (Subtype.val : S2 → E3) x v := by rfl
 
 /-- Ambient Euclidean embedding `e ↦ dι_{e.proj}(e.2) ∈ ℝ³` of `T S²`. -/
 def sphereTangentEmbed (e : TangentBundle (𝓡 2) S2) : E3 :=
@@ -720,11 +738,11 @@ def sphereTangentEmbed (e : TangentBundle (𝓡 2) S2) : E3 :=
 
 /-- Definitional unfolding of `sphereTangentEmbed`. -/
 theorem sphereTangentEmbed_def (e : TangentBundle (𝓡 2) S2) :
-    sphereTangentEmbed e = mvfderiv (𝓡 2) (Subtype.val : S2 → E3) e.proj e.2 := rfl
+    sphereTangentEmbed e = mvfderiv (𝓡 2) (Subtype.val : S2 → E3) e.proj e.2 := by rfl
 
 /-- Evaluation of `sphereTangentEmbed` on `⟨x, v⟩`. -/
 @[simp] theorem sphereTangentEmbed_apply (x : S2) (v : TangentSpace (𝓡 2) x) :
-    sphereTangentEmbed ⟨x, v⟩ = mvfderiv (𝓡 2) (Subtype.val : S2 → E3) x v := rfl
+    sphereTangentEmbed ⟨x, v⟩ = mvfderiv (𝓡 2) (Subtype.val : S2 → E3) x v := by rfl
 
 /-- `sphereTangentEmbed : T S² → ℝ³` is `C^∞`. -/
 theorem contMDiff_sphereTangentEmbed :
@@ -760,12 +778,12 @@ def sphereTangentProj (x : S2) : E3 →L[ℝ] TangentSpace (𝓡 2) x :=
 theorem sphereTangentProj_def (x : S2) :
     sphereTangentProj x =
       (TauCeti.sphereTangentEquiv x).symm.toContinuousLinearEquiv.toContinuousLinearMap.comp
-        ((ℝ ∙ (x : E3))ᗮ).orthogonalProjectionOnto := rfl
+        ((ℝ ∙ (x : E3))ᗮ).orthogonalProjectionOnto := by rfl
 
 /-- Evaluation of `sphereTangentProj`. -/
 theorem sphereTangentProj_apply (x : S2) (w : E3) :
     sphereTangentProj x w =
-      (TauCeti.sphereTangentEquiv x).symm (((ℝ ∙ (x : E3))ᗮ).orthogonalProjectionOnto w) := rfl
+      (TauCeti.sphereTangentEquiv x).symm (((ℝ ∙ (x : E3))ᗮ).orthogonalProjectionOnto w) := by rfl
 
 /-- `sphereTangentProj x` is a left inverse to the tangent embedding `dι_x`. -/
 theorem sphereTangentProj_embed (x : S2) (v : TangentSpace (𝓡 2) x) :
@@ -807,13 +825,13 @@ def sphereTangentialConnection (e : TangentBundle (𝓡 2) S2) :
 /-- Definitional unfolding of `sphereTangentialConnection`. -/
 theorem sphereTangentialConnection_def (e : TangentBundle (𝓡 2) S2) :
     sphereTangentialConnection e =
-      (sphereTangentProj e.proj).comp (mvfderiv ((𝓡 2).tangent) sphereTangentEmbed e) := rfl
+      (sphereTangentProj e.proj).comp (mvfderiv ((𝓡 2).tangent) sphereTangentEmbed e) := by rfl
 
 /-- Evaluation of `sphereTangentialConnection`. -/
 @[simp] theorem sphereTangentialConnection_apply (e : TangentBundle (𝓡 2) S2)
     (δe : TangentSpace ((𝓡 2).tangent) e) :
     sphereTangentialConnection e δe =
-      sphereTangentProj e.proj (mvfderiv ((𝓡 2).tangent) sphereTangentEmbed e δe) := rfl
+      sphereTangentProj e.proj (mvfderiv ((𝓡 2).tangent) sphereTangentEmbed e δe) := by rfl
 
 /-- `sphereTangentialConnection` satisfies the connection-map condition on `T S²`. -/
 theorem sphereTangentialConnection_isConnectionMap :
@@ -868,6 +886,7 @@ theorem sphereTangentialConnection_isConnectionMap :
 theorem sphereTangentialConnection_isHomogeneousConnectionMap :
     IsHomogeneousConnectionMap (IY := 𝓡 2) (F := EuclideanSpace ℝ (Fin 2))
       (E := TangentSpace (𝓡 2)) sphereTangentialConnection := by
+  rw [isHomogeneousConnectionMap_def]
   intro s e δe
   rw [sphereTangentialConnection_apply, fiberScale_proj]
   have hEmb_diff : MDifferentiableAt ((𝓡 2).tangent) 𝓘(ℝ, E3) sphereTangentEmbed
@@ -958,18 +977,11 @@ theorem sphereTangentialConnection_isLinearConnectionMap :
     rfl
   apply ContinuousLinearMap.ext
   intro δy
-  have harg : mvfderiv ((𝓡 2).tangent) sphereTangentEmbed (σ e_τ)
-      (ContinuousLinearMap.inl ℝ (EuclideanSpace ℝ (Fin 2)) (EuclideanSpace ℝ (Fin 2)) δy) =
-      fderiv ℝ g_chart (extChartAt (𝓡 2) y y, e_τ)
-        (ContinuousLinearMap.inl ℝ (EuclideanSpace ℝ (Fin 2)) (EuclideanSpace ℝ (Fin 2)) δy) :=
-    hmf_apply _
-  change -((τ.continuousLinearMapAt ℝ y) (sphereTangentProj y
-      (mvfderiv ((𝓡 2).tangent) sphereTangentEmbed (σ e_τ)
-        (ContinuousLinearMap.inl ℝ (EuclideanSpace ℝ (Fin 2)) (EuclideanSpace ℝ (Fin 2)) δy)))) =
-    -((τ.continuousLinearMapAt ℝ y) (sphereTangentProj y
-      (fderiv ℝ g_chart (extChartAt (𝓡 2) y y, e_τ)
-        (ContinuousLinearMap.inl ℝ (EuclideanSpace ℝ (Fin 2)) (EuclideanSpace ℝ (Fin 2)) δy))))
-  rw [harg]
+  rw [connectorAt_apply]
+  dsimp only [sphereTangentialConnection, L₁, L₂, neg_apply, ContinuousLinearMap.postcomp_apply,
+    ContinuousLinearMap.precomp_apply, ContinuousLinearMap.comp_apply]
+  have heq := hmf_apply ((δy, 0) : TangentSpace ((𝓡 2).tangent) (σ e_τ))
+  exact congrArg (fun u ↦ -((τ.continuousLinearMapAt ℝ y) (sphereTangentProj y u))) heq
 
 /-- `sphereTangentialConnection` is a continuous linear connection map on `T S²`. -/
 theorem sphereTangentialConnection_isContinuousLinearConnectionMap :
@@ -1089,7 +1101,7 @@ theorem isRieszCompatibleConnection_sphereTangentialConnection :
 def sphereHeightObjective (z : S2) : ℝ := (z : E3) 2
 
 /-- Definitional unfolding of `sphereHeightObjective`. -/
-theorem sphereHeightObjective_def (z : S2) : sphereHeightObjective z = (z : E3) 2 := rfl
+theorem sphereHeightObjective_def (z : S2) : sphereHeightObjective z = (z : E3) 2 := by rfl
 
 /-- `sphereHeightObjective` is `C^∞` on `S²`. -/
 theorem contMDiff_sphereHeightObjective :

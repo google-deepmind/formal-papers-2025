@@ -51,7 +51,7 @@ source paper's stated 98th convergent `p₉₈ / q₉₈` (`line 633`), the trip
 
 ## Formalization Notes
 
-* In Section 3.3 (`line 633`), applying Lemma `\label{DP}` at `p₉₈ / q₉₈` with `M = 10⁵¹` gives
+* In Section 3.3 (`line 633`), applying Lemma 2 at `p₉₈ / q₉₈` with `M = 10⁵¹` gives
   `M ‖κ q₉₈‖ > 0.033`, which exceeds `‖μ₂(d₁, d₂, ℓ) q₉₈‖` on `364` triples (e.g.
   `(d₁, d₂, ℓ) = (9, 8, 56)`, where `‖μ₂ q₉₈‖ < 0.002`; proved in `step2_q98_counterexample`).
   Advancing to the 107th convergent `p₁₀₇ / q₁₀₇` yields `ε > 1.57 × 10⁻⁴` uniformly over all

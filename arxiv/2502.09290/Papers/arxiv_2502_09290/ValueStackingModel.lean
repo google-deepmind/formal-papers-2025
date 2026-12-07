@@ -21,7 +21,7 @@ public import Papers.arxiv_2502_09290.DistFlowNetwork
 Lean 4 formalization of Section 4.1 ("Value-Stacking Model", lines 379–439) of Canchen Jiang,
 Ariel Liebman, Bo Jie, and Hao Wang, *Dynamic Rolling Horizon Optimization for Network-Constrained
 V2X Value Stacking of Electric Vehicles Under Uncertainties*
-(`main.tex`, `arXiv:2502.09290v1`).
+(`main.tex`, `arXiv:2502.09290v2`).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ V2X Value Stacking of Electric Vehicles Under Uncertainties*
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2502.09290v1`); see `README.md#formalization-notes` for details
+Corresponds to `main.tex` (`arXiv:2502.09290v2`); see `README.md#formalization-notes` for details
 on the Section 4.1 formalization notes:
 - Value stream of V2B (Section 4.1.1, lines 384–390, `eq9`):
   `Papers.arxiv_2502_09290.v2bPriorityTarget`, `Papers.arxiv_2502_09290.IsV2BPriorityCoupled`,

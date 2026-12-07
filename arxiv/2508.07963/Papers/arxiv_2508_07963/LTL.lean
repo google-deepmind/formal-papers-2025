@@ -156,12 +156,49 @@ def wordLanguage (φ : LTLFormula AP) : ωLanguage (Set AP) :=
 @[simp] theorem mem_wordLanguage (φ : LTLFormula AP) (w : ωSequence (Set AP)) :
     w ∈ φ.wordLanguage ↔ φ.SatWord w := by rfl
 
+/-- Coerce an ω-word over finite subsets `Finset AP` to an ω-word over `Set AP`. -/
+@[expose] def finWordToSetWord (w : ωSequence (Finset AP)) : ωSequence (Set AP) :=
+  ⟨fun i => (w i : Set AP)⟩
+
+@[simp] theorem finWordToSetWord_apply (w : ωSequence (Finset AP)) (i : ℕ) :
+    finWordToSetWord w i = (w i : Set AP) := rfl
+
+theorem finWordToSetWord_drop (w : ωSequence (Finset AP)) (k : ℕ) :
+    (finWordToSetWord w).drop k = finWordToSetWord (w.drop k) := rfl
+
+/-- Satisfaction of an LTL formula on an infinite word over the finite alphabet `Finset AP`. -/
+@[expose] def SatFinWord (φ : LTLFormula AP) (w : ωSequence (Finset AP)) : Prop :=
+  φ.SatWord (finWordToSetWord w)
+
+/-- Characterization of `SatFinWord` via `finWordToSetWord`. -/
+theorem satFinWord_iff (φ : LTLFormula AP) (w : ωSequence (Finset AP)) :
+    φ.SatFinWord w ↔ φ.SatWord (finWordToSetWord w) := Iff.rfl
+
+/-- The ω-language over the finite alphabet `2^AP` (`Finset AP`) recognized by `φ`. -/
+def wordFinLanguage (φ : LTLFormula AP) : ωLanguage (Finset AP) :=
+  ⟨{ w | φ.SatFinWord w }⟩
+
+@[simp] theorem mem_wordFinLanguage (φ : LTLFormula AP) (w : ωSequence (Finset AP)) :
+    w ∈ φ.wordFinLanguage ↔ φ.SatFinWord w := Iff.rfl
+
 /-- The set of atomic propositions holding at state `s` under interpretation `interp`. -/
 def labelOf (interp : AP → Set S) (s : S) : Set AP :=
   { p | s ∈ interp p }
 
 @[simp] theorem mem_labelOf (interp : AP → Set S) (s : S) (p : AP) :
     p ∈ labelOf interp s ↔ s ∈ interp p := by rfl
+
+/-- Finite set of atomic propositions holding at state `s` under `interp` (`main.tex:394`). -/
+noncomputable def labelOfFin [Fintype AP] (interp : AP → Set S) (s : S) :
+    Finset AP := by
+  classical
+  exact Finset.univ.filter fun p => s ∈ interp p
+
+theorem coe_labelOfFin [Fintype AP] (interp : AP → Set S) (s : S) :
+    (labelOfFin interp s : Set AP) = labelOf interp s := by
+  classical
+  ext p
+  simp [labelOfFin, labelOf]
 
 /-- Map an infinite trace `ρ : ℕ → S` to its ω-word of atomic-proposition labels
 (`main.tex:394`). -/
@@ -173,6 +210,17 @@ def traceWord (interp : AP → Set S) (ρ : ℕ → S) : ωSequence (Set AP) :=
 
 theorem traceWord_drop (interp : AP → Set S) (ρ : ℕ → S) (k : ℕ) :
     (traceWord interp ρ).drop k = traceWord interp (fun i => ρ (i + k)) := by rfl
+
+/-- Map an infinite trace `ρ : ℕ → S` to its ω-word over finite alphabet `Finset AP`. -/
+noncomputable def traceWordFin [Fintype AP]
+    (interp : AP → Set S) (ρ : ℕ → S) : ωSequence (Finset AP) :=
+  ⟨fun i => labelOfFin interp (ρ i)⟩
+
+theorem finWordToSetWord_traceWordFin [Fintype AP]
+    (interp : AP → Set S) (ρ : ℕ → S) :
+    finWordToSetWord (traceWordFin interp ρ) = traceWord interp ρ := by
+  ext i p
+  simp [finWordToSetWord, traceWordFin, coe_labelOfFin]
 
 /-- Satisfaction of an LTL formula on an infinite state trace `ρ : ℕ → S` (`main.tex:378-386`). -/
 def Sat (interp : AP → Set S) (φ : LTLFormula AP) (ρ : ℕ → S) : Prop :=
@@ -350,6 +398,38 @@ theorem traceLanguage_eq_of_language_eq {A : DRA Q (Set AP)} {φ : LTLFormula AP
   have hmem : LTLFormula.traceWord interp ρ ∈ ωAcceptor.language A ↔
       LTLFormula.traceWord interp ρ ∈ φ.wordLanguage := by
     rw [h]
+  exact hmem
+
+/-- Acceptance of an infinite state trace `ρ : ℕ → S` by a DRA over finite alphabet `Finset AP`
+(`main.tex:394`). -/
+def AcceptsTraceFin [Fintype AP]
+    (A : DRA Q (Finset AP)) (interp : AP → Set S) (ρ : ℕ → S) : Prop :=
+  ωAcceptor.Accepts A (LTLFormula.traceWordFin interp ρ)
+
+/-- The language `L(A) ⊆ S^ω` of infinite state traces accepted by a DRA over `Finset AP`
+(`main.tex:394`). -/
+def traceLanguageFin [Fintype AP]
+    (A : DRA Q (Finset AP)) (interp : AP → Set S) : Set (ℕ → S) :=
+  { ρ | A.AcceptsTraceFin interp ρ }
+
+@[simp] theorem mem_traceLanguageFin [Fintype AP]
+    (A : DRA Q (Finset AP)) (interp : AP → Set S) (ρ : ℕ → S) :
+    ρ ∈ A.traceLanguageFin interp ↔ A.AcceptsTraceFin interp ρ := Iff.rfl
+
+/-- If `A` over `Finset AP` recognizes `φ.wordFinLanguage`, then
+`A.traceLanguageFin interp = φ.language interp` for every `interp : AP → Set S`. -/
+theorem traceLanguageFin_eq_of_language_eq [Fintype AP]
+    {A : DRA Q (Finset AP)} {φ : LTLFormula AP}
+    (h : ωAcceptor.language A = φ.wordFinLanguage) (interp : AP → Set S) :
+    A.traceLanguageFin interp = φ.language interp := by
+  ext ρ
+  have hmem : LTLFormula.traceWordFin interp ρ ∈ ωAcceptor.language A ↔
+      LTLFormula.traceWordFin interp ρ ∈ φ.wordFinLanguage := by
+    rw [h]
+  change A.AcceptsTraceFin interp ρ ↔ φ.Sat interp ρ
+  change ωAcceptor.Accepts A (LTLFormula.traceWordFin interp ρ) ↔
+    φ.SatFinWord (LTLFormula.traceWordFin interp ρ) at hmem
+  rw [LTLFormula.SatFinWord, LTLFormula.finWordToSetWord_traceWordFin] at hmem
   exact hmem
 
 /-- A state `q` of `A` is *empty* if `L(q) = ∅` (`main.tex:756`). -/

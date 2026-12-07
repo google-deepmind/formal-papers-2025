@@ -59,7 +59,7 @@ criteria in Section 3.3) from `section2.tex` and
 Corresponds to `section2.tex` (Section 2.1.2) and
 `section3.tex` (Section 3.3, Algorithms 1–5 and equation for
 `score`) of `arXiv:2510.01525v1`. In `section3.tex` line 121, the prose writes $i > k$ for
-two-variable inequalities, whereas Theorem 3 and Algorithm 4 both use $i < k$; we follow $i < k$
+two-variable inequalities, whereas Theorem 6 and Algorithm 4 both use $i < k$; we follow $i < k$
 (symmetry holds via `isTwoVarIneq_comm`).
 
 ## Formalization Notes
@@ -68,7 +68,7 @@ None in the sections formalized in this module (see `README.md#formalization-not
 the two discrepancies in `section2.tex` and `appendix.tex`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_01525
 
@@ -81,6 +81,7 @@ section LinearInputConstraints
 
 /-- Auxiliary-variable linear formulation of the $\ell_1$ input perturbation constraint
 `‖x₀ - xbar‖₁ ≤ ε`: `|x₀ j - xbar j| ≤ u j` and `∑ j, u j ≤ ε`. -/
+@[expose]
 def IsL1LinearFeasible {n : ℕ} (x₀ xbar : Fin n → ℝ) (ε : ℝ) (u : Fin n → ℝ) : Prop :=
   (∀ j, x₀ j - xbar j ≤ u j ∧ -(x₀ j - xbar j) ≤ u j) ∧ ∑ j, u j ≤ ε
 
@@ -110,6 +111,7 @@ theorem lpNorm_one_le_iff_exists_isL1LinearFeasible {n : ℕ} (x₀ xbar : Fin n
 
 /-- Direct linear inequality formulation of the $\ell_\infty$ input perturbation constraint
 `‖x₀ - xbar‖_∞ ≤ ε`. -/
+@[expose]
 def IsLinftyLinearFeasible {n : ℕ} (x₀ xbar : Fin n → ℝ) (ε : ℝ) : Prop :=
   0 ≤ ε ∧ ∀ j, x₀ j - xbar j ≤ ε ∧ -(x₀ j - xbar j) ≤ ε
 
@@ -183,6 +185,7 @@ theorem isEpsVerified_zero_of_isPredictedClass {L : ℕ} (net : BinarizedNetwork
     {tbar : Fin (net.width (Fin.last (L + 1)))}
     (hpred : net.IsPredictedClass xbar tbar) :
     net.IsEpsVerified q p xbar tbar 0 := by
+  rw [net.isEpsVerified_iff q p xbar tbar 0]
   intro x hx t _
   have hnorm : lpNorm p (x - xbar) = 0 := le_antisymm hx.2 (lpNorm_nonneg p (x - xbar))
   have hxeq : x = xbar := sub_eq_zero.mp ((lpNorm_eq_zero_iff hp (x - xbar)).mp hnorm)
@@ -198,6 +201,7 @@ end LinearInputConstraints
 section CutSetsAndOuter
 
 /-- Sign multiplier in `{-1, 1}` encoded by `Bool` (`true ↦ 1`, `false ↦ -1`). -/
+@[expose]
 def signVal (b : Bool) : ℝ :=
   if b then 1 else -1
 
@@ -213,6 +217,7 @@ theorem one_sub_signVal_div_two (b : Bool) : (1 - signVal b) / 2 = if !b then 1 
   cases b <;> norm_num
 
 /-- Binary hypercube restricted by a finite set `F` of variable fixings `(i, v)`. -/
+@[expose]
 def fixedSet (n : ℕ) (F : Finset (Fin n × Bool)) : Set (Fin n → ℝ) :=
   {x | (∀ j, Optimization.IsBinary (x j)) ∧ ∀ p ∈ F, x p.1 = if p.2 then 1 else 0}
 
@@ -245,6 +250,7 @@ theorem fixedSet_insert (n : ℕ) (i : Fin n) (b : Bool) (F : Finset (Fin n × B
   tauto
 
 /-- A variable-fixing set `F` is functional when no neuron is fixed to both `0` and `1`. -/
+@[expose]
 def IsFunctionalFixing {n : ℕ} (F : Finset (Fin n × Bool)) : Prop :=
   ∀ i v₁ v₂, (i, v₁) ∈ F → (i, v₂) ∈ F → v₁ = v₂
 
@@ -308,6 +314,7 @@ theorem varFixOpt_fixedSet_eq_of_functional {n : ℕ} (w : Fin n → SignType) {
   exact Optimization.isBinary_ite _
 
 /-- Set of vectors satisfying a finite collection `C` of two-variable inequalities. -/
+@[expose]
 def twoVarCutSet (n : ℕ) (C : Finset (Fin n × Bool × Fin n × Bool)) : Set (Fin n → ℝ) :=
   {x | ∀ cut ∈ C, IsTwoVarIneq x cut.1 cut.2.2.1 (signVal cut.2.1) (signVal cut.2.2.2)}
 
@@ -330,6 +337,7 @@ theorem twoVarCutSet_mono (n : ℕ) {C₁ C₂ : Finset (Fin n × Bool × Fin n 
 
 /-- Hidden-layer outer approximation $X_{\mathrm{out}}^\ell$ defined by variable fixings `F`
 and two-variable valid inequalities `C`. -/
+@[expose]
 def hiddenOuterApprox (n : ℕ) (F : Finset (Fin n × Bool))
     (C : Finset (Fin n × Bool × Fin n × Bool)) : Set (Fin n → ℝ) :=
   fixedSet n F ∩ twoVarCutSet n C
@@ -389,6 +397,7 @@ theorem hiddenOuterApprox_insert_twoVar (n : ℕ) (i : Fin n) (bi : Bool) (k : F
 
 /-- Step-soundness of a layerwise family of outer approximations `Xout`: for every layer `k`,
 the binary step image of `Xout k.castSucc` is contained in `Xout k.succ`. -/
+@[expose]
 def StepSoundOuter {L : ℕ} (net : BinarizedNetwork L)
     (Xout : (ℓ : Fin (L + 1)) → Set (Fin (net.width ℓ.castSucc) → ℝ)) : Prop :=
   ∀ (k : Fin L) (x : Fin (net.width k.castSucc.castSucc) → ℝ),
@@ -408,7 +417,7 @@ lemma stepSoundOuter_iff {L : ℕ} (net : BinarizedNetwork L)
     StepSoundOuter net Xout ↔
       ∀ (k : Fin L) (x : Fin (net.width k.castSucc.castSucc) → ℝ),
         x ∈ Xout k.castSucc → (fun i ↦ binaryStep (net.layerAffine k.castSucc x i)) ∈ Xout k.succ :=
-  Iff.rfl
+  by rfl
 
 namespace BinarizedNetwork
 
@@ -445,6 +454,7 @@ theorem stepSoundOuter_update {L : ℕ} (net : BinarizedNetwork L)
     (hvalid : ∀ x ∈ Xout k₀.castSucc,
       (fun i ↦ binaryStep (net.layerAffine k₀.castSucc x i)) ∈ S_new) :
     StepSoundOuter net (Function.update Xout k₀.succ S_new) := by
+  rw [stepSoundOuter_iff net]
   intro k x hx
   have hx_old : x ∈ Xout k.castSucc := by
     by_cases hkc : k.castSucc = k₀.succ
@@ -472,6 +482,7 @@ abbrev InApprox {L : ℕ} (net : BinarizedNetwork L) :=
   (ℓ : Fin (L + 1)) → Finset (Fin (net.width ℓ.castSucc) → ℝ)
 
 /-- Empty initial inner approximation `(∅, ..., ∅)` across all layers. -/
+@[expose]
 def emptyInApprox {L : ℕ} (net : BinarizedNetwork L) : InApprox net :=
   fun _ ↦ ∅
 
@@ -481,6 +492,7 @@ lemma emptyInApprox_apply {L : ℕ} (net : BinarizedNetwork L) (ℓ : Fin (L + 1
   rfl
 
 /-- Forward propagation of a finite set `S` through layer `k`. -/
+@[expose]
 noncomputable def stepLayerFinset {L : ℕ} (net : BinarizedNetwork L) (k : Fin L)
     (S : Finset (Fin (net.width k.castSucc.castSucc) → ℝ)) :
     Finset (Fin (net.width k.succ.castSucc) → ℝ) :=
@@ -495,6 +507,7 @@ lemma stepLayerFinset_def {L : ℕ} (net : BinarizedNetwork L) (k : Fin L)
   rfl
 
 /-- Forward propagation of `Xf` starting at layer `ℓ₀` through layers `ℓ ≥ ℓ₀`. -/
+@[expose]
 noncomputable def propagateFrom {L : ℕ} (net : BinarizedNetwork L) (ℓ₀ : Fin (L + 1))
     (Xf : Finset (Fin (net.width ℓ₀.castSucc) → ℝ)) : InApprox net :=
   Fin.induction
@@ -540,6 +553,7 @@ lemma propagateFrom_succ_of_ne {L : ℕ} (net : BinarizedNetwork L) (ℓ₀ : Fi
 
 /-- Updates the layerwise inner approximation `Xin` by inserting `Xf` at layer `ℓ₀` and
 propagating forward through all subsequent layers. -/
+@[expose]
 noncomputable def updateInApprox {L : ℕ} (net : BinarizedNetwork L) (ℓ₀ : Fin (L + 1))
     (Xin : InApprox net) (Xf : Finset (Fin (net.width ℓ₀.castSucc) → ℝ)) : InApprox net :=
   fun ℓ ↦ Xin ℓ ∪ propagateFrom net ℓ₀ Xf ℓ
@@ -552,13 +566,14 @@ lemma updateInApprox_def {L : ℕ} (net : BinarizedNetwork L) (ℓ₀ : Fin (L +
 lemma subset_updateInApprox {L : ℕ} (net : BinarizedNetwork L) (ℓ₀ : Fin (L + 1))
     (Xin : InApprox net) (Xf : Finset (Fin (net.width ℓ₀.castSucc) → ℝ)) (ℓ : Fin (L + 1)) :
     Xin ℓ ⊆ updateInApprox net ℓ₀ Xin Xf ℓ :=
-  Finset.subset_union_left
+  show Xin ℓ ⊆ updateInApprox net ℓ₀ Xin Xf ℓ from Finset.subset_union_left
 
 @[simp]
 lemma updateInApprox_self {L : ℕ} (net : BinarizedNetwork L) (ℓ₀ : Fin (L + 1))
     (Xin : InApprox net) (Xf : Finset (Fin (net.width ℓ₀.castSucc) → ℝ)) :
     updateInApprox net ℓ₀ Xin Xf ℓ₀ = Xin ℓ₀ ∪ Xf := by
-  simp [updateInApprox]
+  rw [updateInApprox_def net]
+  simp
 
 lemma updateInApprox_of_lt {L : ℕ} (net : BinarizedNetwork L) {ℓ₀ ℓ : Fin (L + 1)}
     (hlt : ℓ.val < ℓ₀.val) (Xin : InApprox net)
@@ -607,6 +622,7 @@ theorem updateInApprox_subset_reachableLayer {L : ℕ} (net : BinarizedNetwork L
   updateInApprox_subset_outer net (net.reachableLayer_stepSoundOuter q p xbar ε) hXin hXf
 
 /-- Candidate score $\mathrm{score}(i, c_i, k, c_k)$ on a finite inner approximation `S`. -/
+@[expose]
 noncomputable def candidateScore {n : ℕ} (S : Finset (Fin n → ℝ))
     (i : Fin n) (ci : ℝ) (k : Fin n) (ck : ℝ) : ℝ :=
   let := Classical.propDecidable
@@ -685,6 +701,7 @@ end InnerApproxAndScore
 section VerificationAlgorithms
 
 /-- Phase 1 variable-fixing cuts at layer 1 (`ℓ = 0`) over `perturbedInputs q p xbar ε`. -/
+@[expose]
 noncomputable def phaseOneInputCuts {L : ℕ} (net : BinarizedNetwork (L + 1)) (q : ℕ)
     (p : ENNReal) (xbar : Fin (net.width 0) → ℝ) (ε : ℝ) :
     Finset (Fin (net.width (0 : Fin (L + 2)).succ) × Bool) :=
@@ -703,6 +720,7 @@ lemma phaseOneInputCuts_def {L : ℕ} (net : BinarizedNetwork (L + 1)) (q : ℕ)
   rfl
 
 /-- Phase 1 variable-fixing cuts at hidden layer `k + 2` (`k : Fin L`) over `fixedSet _ Fprev`. -/
+@[expose]
 noncomputable def phaseOneHiddenCuts {L : ℕ} (net : BinarizedNetwork (L + 1)) (k : Fin L)
     (Fprev : Finset (Fin (net.width k.succ.castSucc.castSucc) × Bool)) :
     Finset (Fin (net.width k.succ.succ.castSucc) × Bool) :=
@@ -723,6 +741,7 @@ lemma phaseOneHiddenCuts_def {L : ℕ} (net : BinarizedNetwork (L + 1)) (k : Fin
   rfl
 
 /-- Recursive Phase 1 variable-fixing sets across all hidden layers `ℓ : Fin (L + 1)`. -/
+@[expose]
 noncomputable def phaseOneFixedCuts {L : ℕ} (net : BinarizedNetwork (L + 1)) (q : ℕ)
     (p : ENNReal) (xbar : Fin (net.width 0) → ℝ) (ε : ℝ) :
     (ℓ : Fin (L + 1)) → Finset (Fin (net.width ℓ.succ.castSucc) × Bool) :=
@@ -742,17 +761,21 @@ lemma phaseOneFixedCuts_def {L : ℕ} (net : BinarizedNetwork (L + 1)) (q : ℕ)
 lemma phaseOneFixedCuts_zero {L : ℕ} (net : BinarizedNetwork (L + 1)) (q : ℕ)
     (p : ENNReal) (xbar : Fin (net.width 0) → ℝ) (ε : ℝ) :
     phaseOneFixedCuts net q p xbar ε 0 = phaseOneInputCuts net q p xbar ε :=
-  Fin.induction_zero ..
+  show phaseOneFixedCuts net q p xbar ε 0 = phaseOneInputCuts net q p xbar ε from
+    Fin.induction_zero ..
 
 @[simp]
 lemma phaseOneFixedCuts_succ {L : ℕ} (net : BinarizedNetwork (L + 1)) (q : ℕ)
     (p : ENNReal) (xbar : Fin (net.width 0) → ℝ) (ε : ℝ) (k : Fin L) :
     phaseOneFixedCuts net q p xbar ε k.succ =
       phaseOneHiddenCuts net k (phaseOneFixedCuts net q p xbar ε k.castSucc) :=
-  Fin.induction_succ ..
+  show phaseOneFixedCuts net q p xbar ε k.succ =
+      phaseOneHiddenCuts net k (phaseOneFixedCuts net q p xbar ε k.castSucc) from
+    Fin.induction_succ ..
 
 /-- Phase 1 outer approximation family `(X^0, X_out^1, ..., X_out^L)` across all layers
 `0 ≤ ℓ ≤ L + 1`. -/
+@[expose]
 noncomputable def phaseOneOuter {L : ℕ} (net : BinarizedNetwork (L + 1)) (q : ℕ)
     (p : ENNReal) (xbar : Fin (net.width 0) → ℝ) (ε : ℝ) :
     (ℓ : Fin (L + 2)) → Set (Fin (net.width ℓ.castSucc) → ℝ) :=
@@ -770,14 +793,16 @@ lemma phaseOneOuter_def {L : ℕ} (net : BinarizedNetwork (L + 1)) (q : ℕ)
 lemma phaseOneOuter_zero {L : ℕ} (net : BinarizedNetwork (L + 1)) (q : ℕ)
     (p : ENNReal) (xbar : Fin (net.width 0) → ℝ) (ε : ℝ) :
     phaseOneOuter net q p xbar ε 0 = net.perturbedInputs q p xbar ε :=
-  Fin.cases_zero ..
+  show phaseOneOuter net q p xbar ε 0 = net.perturbedInputs q p xbar ε from Fin.cases_zero ..
 
 @[simp]
 lemma phaseOneOuter_succ {L : ℕ} (net : BinarizedNetwork (L + 1)) (q : ℕ)
     (p : ENNReal) (xbar : Fin (net.width 0) → ℝ) (ε : ℝ) (ℓ : Fin (L + 1)) :
     phaseOneOuter net q p xbar ε ℓ.succ =
       fixedSet _ (phaseOneFixedCuts net q p xbar ε ℓ) :=
-  Fin.cases_succ ..
+  show phaseOneOuter net q p xbar ε ℓ.succ =
+      fixedSet _ (phaseOneFixedCuts net q p xbar ε ℓ) from
+    Fin.cases_succ ..
 
 /-- Phase 1 outer approximations satisfy `StepSoundOuter` unconditionally when `0 < q`. -/
 theorem phaseOneOuter_stepSound {L : ℕ} (net : BinarizedNetwork (L + 1)) {q : ℕ} (hq : 0 < q)
@@ -836,6 +861,7 @@ theorem phaseOneFixedCuts_functional {L : ℕ} (net : BinarizedNetwork (L + 1)) 
     (reachableLayer_subset_phaseOneOuter net hq p xbar ε ℓ.succ)
 
 /-- Inner-approximation pruning test for candidate variable fixings. -/
+@[expose]
 def isVarFixPrunedByInApprox {n : ℕ} (Xin_ℓ : Finset (Fin n → ℝ)) (i : Fin n) (c : ℝ) : Prop :=
   ∃ x ∈ Xin_ℓ, (c - 1) / 2 < c * x i
 
@@ -859,6 +885,7 @@ theorem not_varFix_of_isVarFixPrunedByInApprox {n : ℕ} {Xin_ℓ : Finset (Fin 
   linarith
 
 /-- Inner-approximation pruning test for candidate two-variable inequalities. -/
+@[expose]
 def isTwoVarPrunedByInApprox {n : ℕ} (Xin_ℓ : Finset (Fin n → ℝ))
     (i : Fin n) (ci : ℝ) (k : Fin n) (ck : ℝ) : Prop :=
   ∃ x ∈ Xin_ℓ, (ci + ck) / 2 < ci * x i + ck * x k
@@ -889,6 +916,7 @@ theorem not_twoVarIneq_of_isTwoVarPrunedByInApprox {n : ℕ} {Xin_ℓ : Finset (
 
 /-- Select an optimal witness `{x*} ⊆ S` achieving `varFixOpt w c S` when `S` is finite and
 nonempty (and `∅` when `S` is empty). -/
+@[expose]
 noncomputable def chooseOptWitness {n : ℕ} (w : Fin n → SignType) (c : ℝ)
     {S : Set (Fin n → ℝ)} (hfin : S.Finite) : Finset (Fin n → ℝ) :=
   let := Classical.propDecidable
@@ -925,6 +953,7 @@ theorem chooseOptWitness_subset {n : ℕ} (w : Fin n → SignType) (c : ℝ)
   · simp
 
 /-- Unfixed neurons `N^ℓ \ F^ℓ` not yet constrained by `F`. -/
+@[expose]
 noncomputable def unfixedNeurons {n : ℕ} (F : Finset (Fin n × Bool)) : Finset (Fin n) :=
   let := Classical.propDecidable
   Finset.univ.filter fun i ↦ ∀ v : Bool, (i, v) ∉ F
@@ -936,6 +965,7 @@ lemma unfixedNeurons_def {n : ℕ} (F : Finset (Fin n × Bool)) :
   rfl
 
 /-- Candidate variable fixings `(i, b)` for unfixed neurons `i ∈ N^ℓ \ F^ℓ`. -/
+@[expose]
 noncomputable def phaseTwoVarCandidates {n : ℕ} (F : Finset (Fin n × Bool)) :
     List (Fin n × Bool) :=
   let := Classical.propDecidable
@@ -948,6 +978,7 @@ lemma phaseTwoVarCandidates_def {n : ℕ} (F : Finset (Fin n × Bool)) :
   rfl
 
 /-- Candidate two-variable inequalities `P^ℓ = {(i, c_i, k, c_k) : i, k ∈ N^ℓ \ F^ℓ, i < k}`. -/
+@[expose]
 noncomputable def twoVarCandidates {n : ℕ} (F : Finset (Fin n × Bool)) :
     Finset (Fin n × Bool × Fin n × Bool) :=
   let := Classical.propDecidable
@@ -962,6 +993,7 @@ lemma twoVarCandidates_def {n : ℕ} (F : Finset (Fin n × Bool)) :
   rfl
 
 /-- Candidate two-variable inequalities sorted in descending order of `candidateScore`. -/
+@[expose]
 noncomputable def sortedTwoVarCandidates {n : ℕ} (Xin_ℓ : Finset (Fin n → ℝ))
     (F : Finset (Fin n × Bool)) : List (Fin n × Bool × Fin n × Bool) :=
   let := Classical.propDecidable
@@ -979,6 +1011,7 @@ lemma sortedTwoVarCandidates_def {n : ℕ} (Xin_ℓ : Finset (Fin n → ℝ))
   rfl
 
 /-- Single candidate step of Phase 2 variable fixing with inner-approximation pruning. -/
+@[expose]
 noncomputable def phaseTwoFixVarStep {L : ℕ} (net : BinarizedNetwork (L + 1)) (q : ℕ)
     (ℓ : Fin (L + 1)) {Xprev : Set (Fin (net.width ℓ.castSucc.castSucc) → ℝ)}
     (hfin : Xprev.Finite)
@@ -1015,6 +1048,7 @@ lemma phaseTwoFixVarStep_def {L : ℕ} (net : BinarizedNetwork (L + 1)) (q : ℕ
   rfl
 
 /-- Phase 2 variable-fixing pass over all unfixed candidate neurons at layer `ℓ`. -/
+@[expose]
 noncomputable def phaseTwoFixVar {L : ℕ} (net : BinarizedNetwork (L + 1)) (q : ℕ)
     (ℓ : Fin (L + 1)) {Xprev : Set (Fin (net.width ℓ.castSucc.castSucc) → ℝ)}
     (hfin : Xprev.Finite)
@@ -1032,6 +1066,7 @@ lemma phaseTwoFixVar_def {L : ℕ} (net : BinarizedNetwork (L + 1)) (q : ℕ)
 
 /-- Single candidate step of two-variable cut generation with consecutive-failure bound
 `maxFail`. -/
+@[expose]
 noncomputable def genTwoVarIneqStep {L : ℕ} (net : BinarizedNetwork (L + 1)) (q : ℕ)
     (ℓ : Fin (L + 1)) {Xprev : Set (Fin (net.width ℓ.castSucc.castSucc) → ℝ)}
     (hfin : Xprev.Finite) (maxFail : ℕ)
@@ -1054,9 +1089,10 @@ noncomputable def genTwoVarIneqStep {L : ℕ} (net : BinarizedNetwork (L + 1)) (
      let hFfin : Fset.Finite := hfin.subset (twoVarIneqFeasSet_subset _ _ _ Xprev)
      let Xf := chooseOptWitness (net.weight ℓ.castSucc i) (signVal bi) hFfin
      let Xin' := updateInApprox net ℓ.succ Xin (stepLayerFinset net ℓ Xf)
-     @ite _ (twoVarIneqOpt (net.weight ℓ.castSucc i) (net.weight ℓ.castSucc k)
-         (net.layerRefThreshold q ℓ.castSucc k) (signVal bi) (signVal bk) Xprev ≤
-         signVal bi * net.layerRefThreshold q ℓ.castSucc i / 2)
+     @ite _ (Fset = ∅ ∨
+         twoVarIneqOpt (net.weight ℓ.castSucc i) (net.weight ℓ.castSucc k)
+             (net.layerRefThreshold q ℓ.castSucc k) (signVal bi) (signVal bk) Xprev ≤
+           signVal bi * net.layerRefThreshold q ℓ.castSucc i / 2)
        (Classical.propDecidable _)
        (Xin', insert (i, bi, k, bk) C, 0)
        (Xin', C, failCount + 1))
@@ -1081,15 +1117,17 @@ lemma genTwoVarIneqStep_def {L : ℕ} (net : BinarizedNetwork (L + 1)) (q : ℕ)
           let hFfin : Fset.Finite := hfin.subset (twoVarIneqFeasSet_subset _ _ _ Xprev)
           let Xf := chooseOptWitness (net.weight ℓ.castSucc i) (signVal bi) hFfin
           let Xin' := updateInApprox net ℓ.succ Xin (stepLayerFinset net ℓ Xf)
-          @ite _ (twoVarIneqOpt (net.weight ℓ.castSucc i) (net.weight ℓ.castSucc k)
-              (net.layerRefThreshold q ℓ.castSucc k) (signVal bi) (signVal bk) Xprev ≤
-              signVal bi * net.layerRefThreshold q ℓ.castSucc i / 2)
+          @ite _ (Fset = ∅ ∨
+              twoVarIneqOpt (net.weight ℓ.castSucc i) (net.weight ℓ.castSucc k)
+                  (net.layerRefThreshold q ℓ.castSucc k) (signVal bi) (signVal bk) Xprev ≤
+                signVal bi * net.layerRefThreshold q ℓ.castSucc i / 2)
             (Classical.propDecidable _)
             (Xin', insert (i, bi, k, bk) C, 0)
             (Xin', C, failCount + 1))) :=
   rfl
 
 /-- Phase 2 two-variable inequality generation pass over sorted candidates at layer `ℓ`. -/
+@[expose]
 noncomputable def genTwoVarIneq {L : ℕ} (net : BinarizedNetwork (L + 1)) (q : ℕ)
     (ℓ : Fin (L + 1)) {Xprev : Set (Fin (net.width ℓ.castSucc.castSucc) → ℝ)}
     (hfin : Xprev.Finite) (maxFail : ℕ) (Xin : InApprox net)
@@ -1199,9 +1237,11 @@ private theorem twoVar_cut_valid_at_layer {L : ℕ} (net : BinarizedNetwork (L +
       (ℓ = 0 → ∀ j, ∃ k : ℕ, (k : ℝ) = (q : ℝ) * x j) ∧
       (ℓ ≠ 0 → ∀ j, Optimization.IsBinary (x j)))
     (i k : Fin (net.width ℓ.succ.castSucc)) (bi bk : Bool)
-    (hopt : twoVarIneqOpt (net.weight ℓ.castSucc i) (net.weight ℓ.castSucc k)
-      (net.layerRefThreshold q ℓ.castSucc k) (signVal bi) (signVal bk) Xprev ≤
-      signVal bi * net.layerRefThreshold q ℓ.castSucc i / 2) :
+    (hopt : twoVarIneqFeasSet (net.weight ℓ.castSucc k)
+          (net.layerRefThreshold q ℓ.castSucc k) (signVal bk) Xprev = ∅ ∨
+        twoVarIneqOpt (net.weight ℓ.castSucc i) (net.weight ℓ.castSucc k)
+            (net.layerRefThreshold q ℓ.castSucc k) (signVal bi) (signVal bk) Xprev ≤
+          signVal bi * net.layerRefThreshold q ℓ.castSucc i / 2) :
     ∀ x ∈ Xprev,
       (fun t ↦ binaryStep (net.layerAffine ℓ.castSucc x t)) ∈
         {y | (∀ j, Optimization.IsBinary (y j)) ∧
@@ -1236,12 +1276,15 @@ private theorem twoVar_cut_valid_at_layer {L : ℕ} (net : BinarizedNetwork (L +
         simp only [BinarizedNetwork.layerRefThreshold_def, Fin.val_castSucc, Fin.val_zero,
           ↓reduceIte]
         exact hgt_k.le
-      have hle := (varFixOpt_le_iff _ _ ⟨x, hx_feas⟩ hbdd _).mp hopt x hx_feas
-      simp only [BinarizedNetwork.layerRefThreshold_def, Fin.val_castSucc, Fin.val_zero,
-        ↓reduceIte] at hle
-      have hfix_i := (net.input_propEqui hq i (signVal_eq_neg_one_or_one bi) hx_q).mp hle
-      exact isTwoVarIneq_of_isVarFixed_left (binaryStep_isBinary _)
-        (signVal_eq_neg_one_or_one bi) (signVal_eq_neg_one_or_one bk) hfix_i
+      rcases hopt with hFempty | hopt_le
+      · rw [hFempty] at hx_feas
+        exact hx_feas.elim
+      · have hle := (varFixOpt_le_iff _ _ ⟨x, hx_feas⟩ hbdd _).mp hopt_le x hx_feas
+        simp only [BinarizedNetwork.layerRefThreshold_def, Fin.val_castSucc, Fin.val_zero,
+          ↓reduceIte] at hle
+        have hfix_i := (net.input_propEqui hq i (signVal_eq_neg_one_or_one bi) hx_q).mp hle
+        exact isTwoVarIneq_of_isVarFixed_left (binaryStep_isBinary _)
+          (signVal_eq_neg_one_or_one bi) (signVal_eq_neg_one_or_one bk) hfix_i
     | succ m =>
       have hx_b := (hXprev_dom x hx).2 (Fin.succ_ne_zero m)
       have hgt_k : signVal bk * (refThresholdHidden (net.weight m.succ.castSucc k)
@@ -1255,13 +1298,16 @@ private theorem twoVar_cut_valid_at_layer {L : ℕ} (net : BinarizedNetwork (L +
         simp only [BinarizedNetwork.layerRefThreshold_def, Fin.val_castSucc, Fin.val_succ,
           Nat.succ_ne_zero, ↓reduceIte]
         exact hgt_k.le
-      have hle := (varFixOpt_le_iff _ _ ⟨x, hx_feas⟩ hbdd _).mp hopt x hx_feas
-      simp only [BinarizedNetwork.layerRefThreshold_def, Fin.val_castSucc, Fin.val_succ,
-        Nat.succ_ne_zero, ↓reduceIte] at hle
-      have hfix_i := (net.hidden_propEqui m.succ.castSucc i
-        (signVal_eq_neg_one_or_one bi) hx_b).mp hle
-      exact isTwoVarIneq_of_isVarFixed_left (binaryStep_isBinary _)
-        (signVal_eq_neg_one_or_one bi) (signVal_eq_neg_one_or_one bk) hfix_i
+      rcases hopt with hFempty | hopt_le
+      · rw [hFempty] at hx_feas
+        exact hx_feas.elim
+      · have hle := (varFixOpt_le_iff _ _ ⟨x, hx_feas⟩ hbdd _).mp hopt_le x hx_feas
+        simp only [BinarizedNetwork.layerRefThreshold_def, Fin.val_castSucc, Fin.val_succ,
+          Nat.succ_ne_zero, ↓reduceIte] at hle
+        have hfix_i := (net.hidden_propEqui m.succ.castSucc i
+          (signVal_eq_neg_one_or_one bi) hx_b).mp hle
+        exact isTwoVarIneq_of_isVarFixed_left (binaryStep_isBinary _)
+          (signVal_eq_neg_one_or_one bi) (signVal_eq_neg_one_or_one bk) hfix_i
 
 /-- `phaseTwoFixVar` shrinks `hiddenOuterApprox` validly while preserving `StepSoundOuter`
 and the inner-approximation invariant `X_in^ℓ ⊆ X_out^ℓ`. -/

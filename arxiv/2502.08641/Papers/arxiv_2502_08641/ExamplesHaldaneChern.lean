@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hanwen Zhang, "Constructing optimal Wannier
    functions via potential theory: isolated single band for matrix models", arXiv:2502.08641
-   (v1), https://arxiv.org/abs/2502.08641v1. Original paper copyright (c) 2025 the author(s),
+   (v3), https://arxiv.org/abs/2502.08641v3. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Positivity
 
 This file completes the formalization of Example 3 (`sec:ntrivial`, `main.tex:2860-2869`) of
 Hanwen Zhang, *"Constructing optimal Wannier functions via potential theory: isolated single band
-for matrix models"* (`arXiv:2502.08641v1`):
+for matrix models"* (`arXiv:2502.08641v3`):
 
 * `example3_chern_eq`: proves via Green's theorem on the two reciprocal strips `[-1/2, 0]` and
   `[0, 1/2]` covered by `ex3UMinusFrame` and `ex3UPlusFrame` and the transition winding on

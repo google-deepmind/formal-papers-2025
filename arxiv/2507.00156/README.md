@@ -1,5 +1,7 @@
 # Localized Evaluation and Fast Summation in Extrapolated Regularization for Stokes Flow
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Joseph Siebor and Svetlana Tlupova, *"Localized evaluation and fast summation in the extrapolated regularization method for integrals in Stokes flow"* (`arXiv:2507.00156v1`).
 
 ## Formalization Notes

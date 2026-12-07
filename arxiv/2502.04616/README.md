@@ -1,5 +1,7 @@
 # Energy Dissipation Law and Maximum Bound Principle-Preserving Linear BDF2 Schemes with Variable Steps for the Allen–Cahn Equation
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Bingyin Zhang, Hongfei Fu, Rihui Lan, and Shusen Xie, *Energy dissipation law and maximum bound principle-preserving linear BDF2 schemes with variable steps for the Allen-Cahn equation*, `arXiv:2502.04616` (DOI `10.1007/s10915-025-03077-8`, *J. Sci. Comput.*, 101:51, 2025).
 
 All declarations reside in `namespace Papers.arxiv_2502_04616` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -9,7 +11,7 @@ All declarations reside in `namespace Papers.arxiv_2502_04616` and are proved un
 - **Title**: *Energy dissipation law and maximum bound principle-preserving linear BDF2 schemes with variable steps for the Allen-Cahn equation*
 - **Author(s)**: Bingyin Zhang, Hongfei Fu, Rihui Lan, Shusen Xie
 - **Copyright**: Copyright © 2025 Bingyin Zhang, Hongfei Fu, Rihui Lan, Shusen Xie (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.04616 (`arXiv:2502.04616`); DOI: https://doi.org/10.1007/s10915-025-03077-8; J. Sci. Comput., 101:51, 2025
+- **Source**: https://arxiv.org/abs/2502.04616 (`arXiv:2502.04616v2`); DOI: https://doi.org/10.1007/s10915-025-03077-8; J. Sci. Comput., 101:51, 2025
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

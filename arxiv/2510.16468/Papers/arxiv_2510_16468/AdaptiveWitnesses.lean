@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. A. Vyguzov, F. S. Stonyakin,
-   "Frank-Wolfe Algorithms for (L0, L1)-smooth functions", arXiv:2510.16468,
+   "Frank-Wolfe Algorithms for (L0, L1)-smooth functions", arXiv:2510.16468 (v5),
    https://arxiv.org/abs/2510.16468, DOI: https://doi.org/10.23952/jnva.10.2026.3.05. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -13,12 +13,12 @@ module
 
 public import PaperLib.Optimization.FirstOrder.ProximalGradient
 public import Papers.arxiv_2510_16468.Adaptive
-public import Papers.arxiv_2510_16468.AdaptiveComplexity
 public import Papers.arxiv_2510_16468.AdaptiveConvergence
 public import Papers.arxiv_2510_16468.AdaptiveSteps
 public import Papers.arxiv_2510_16468.Smoothness
 public import Papers.arxiv_2510_16468.StronglyConvexSet
 
+import Papers.arxiv_2510_16468.AdaptiveComplexity
 import Mathlib.Analysis.Complex.ExponentialBounds
 import TauCeti.Analysis.Calculus.Gradient
 
@@ -29,38 +29,38 @@ Formalization of concrete 2D counterexamples showing that `min {1 / 2, ...}` ada
 convergence bounds fail (confirming the necessity of `max {1 / 2, ...}` as in Section 4
 Corollaries 1–2 of `FW_L0,L1.tex`, `arXiv:2510.16468v5`) and a joint concrete witness on
 `EuclideanSpace ℝ (Fin 2)` realizing all hypotheses and repaired conclusions of
-`Papers.«arxiv-2510.16468».IsAdaptL0L1FWTraj`,
-`Papers.«arxiv-2510.16468».IsAdaptL0L1FWTraj.sum_checks_le`,
-`Papers.«arxiv-2510.16468».IsAdaptL0L1FWTraj.descent_le`,
-`Papers.«arxiv-2510.16468».IsAdaptL0L1FWTraj.linear_rate_of_isStronglyConvexSet`, and
-`Papers.«arxiv-2510.16468».IsAdaptL0L1FWTraj.linear_rate_of_isPolyakLojasiewicz` from
+`Papers.arxiv_2510_16468.IsAdaptL0L1FWTraj`,
+`Papers.arxiv_2510_16468.IsAdaptL0L1FWTraj.sum_checks_le`,
+`Papers.arxiv_2510_16468.IsAdaptL0L1FWTraj.descent_le`,
+`Papers.arxiv_2510_16468.IsAdaptL0L1FWTraj.linear_rate_of_isStronglyConvexSet`, and
+`Papers.arxiv_2510_16468.IsAdaptL0L1FWTraj.linear_rate_of_isPolyakLojasiewicz` from
 A. A. Vyguzov and F. S. Stonyakin, *Frank-Wolfe Algorithms for $(L_0, L_1)$-smooth functions*
 (`arXiv:2510.16468v5`).
 
 ## Main declarations
 
 - **Counterexamples to `min {1 / 2, ...}` adaptive linear convergence bounds**:
-  `Papers.«arxiv-2510.16468».exists_adapt_not_claimed_corollary1`,
-  `Papers.«arxiv-2510.16468».exists_adapt_not_claimed_corollary2`.
+  `Papers.arxiv_2510_16468.exists_adapt_not_claimed_corollary1`,
+  `Papers.arxiv_2510_16468.exists_adapt_not_claimed_corollary2`.
 - **Joint 2D non-tautology witness**:
-  `Papers.«arxiv-2510.16468».exists_adaptive_witness_fin2`.
+  `Papers.arxiv_2510_16468.exists_adaptive_witness_fin2`.
 
 ## Source correspondence
 
 Read against `FW_L0,L1.tex` (`arXiv:2510.16468v5`):
 
-- Section 4, Corollary 1:
-  `Papers.«arxiv-2510.16468».exists_adapt_not_claimed_corollary1` (verifies `min {1 / 2, ...}`
+- Section 4, Corollary 1 (`FW_L0,L1.tex`, lines 640–648):
+  `Papers.arxiv_2510_16468.exists_adapt_not_claimed_corollary1` (verifies `min {1 / 2, ...}`
   fails at `n = 1` on `EuclideanSpace ℝ (Fin 2)`).
-- Section 4, Corollary 2:
-  `Papers.«arxiv-2510.16468».exists_adapt_not_claimed_corollary2` (verifies `min {1 / 2, ...}`
+- Section 4, Corollary 2 (`FW_L0,L1.tex`, lines 651–660):
+  `Papers.arxiv_2510_16468.exists_adapt_not_claimed_corollary2` (verifies `min {1 / 2, ...}`
   fails at `n = 1` on `EuclideanSpace ℝ (Fin 2)`).
-- Section 4, `\label{alg:fw_l0l1_adapt}` and Corollaries 1–2:
-  `Papers.«arxiv-2510.16468».exists_adaptive_witness_fin2` (simultaneously realizes all
+- Section 4, Algorithm 2 (`FW_L0,L1.tex`, lines 537–574) and Corollaries 1–2:
+  `Papers.arxiv_2510_16468.exists_adaptive_witness_fin2` (simultaneously realizes all
   hypotheses and repaired conclusions `sum_checks_le`, `descent_le`,
   `linear_rate_of_isStronglyConvexSet`, and `linear_rate_of_isPolyakLojasiewicz` on
   `Q = Metric.closedBall 0 1`, `f x = (1 / 2) * ‖x‖ ^ 2`, `x₀ = (1 / 2) • e₀`, `rho = 3`,
-  `L₀₀ = L₁₀ = L₀Max = L₁Max = 10`).
+  `L₀₀ = L₁₀ = 10`).
 -/
 
 public section
@@ -70,7 +70,7 @@ namespace Papers.arxiv_2510_16468
 open Optimization Filter Metric Set
 open scoped BigOperators InnerProductSpace RealInnerProductSpace
 
-/-! ### Erratum 5 counterexamples and joint 2D non-tautology witness -/
+/-! ### Counterexamples to `min` rates and joint 2D non-tautology witness -/
 
 section CounterexamplesAndWitnesses
 
@@ -102,7 +102,7 @@ private lemma fin2_quad_witness :
       Metric.ball (0 : E2) (1 / 2) ⊆ Q ∧ ConvexOn ℝ Q f ∧ IsLocalL0L1Smooth 1 1 f ∧
       IsL0L1Smooth 1 1 f ∧ (∀ z : E2, DifferentiableAt ℝ f z) ∧
       IsMinOn f Q 0 ∧ TauCeti.IsPolyakLojasiewicz 1 (f 0) f (gradient f) ∧
-      IsAdaptL0L1FWTraj Q f 3 10 10 10 10 x s L₀In L₁In L₀Out L₁Out nChecks togIn ∧
+      IsAdaptL0L1FWTraj Q f 3 10 10 x s L₀In L₁In L₀Out L₁Out nChecks togIn ∧
       (1 / 2 : ℝ) ≤ ‖gradient f (x 0)‖ ∧ f (x 0) - f 0 = 1 / 8 ∧
       (1 / 16 : ℝ) < f (x 1) - f 0 := by
   intro E2 Q f e₀
@@ -113,9 +113,7 @@ private lemma fin2_quad_witness :
     exists_isAdaptL0L1FWTraj_of_isCompact (convex_closedBall 0 1) (isCompact_closedBall 0 1)
       (by rw [Metric.mem_closedBall, dist_zero_right, show ‖x₀‖ = 1 / 2 by
             simp [x₀, he₀, norm_smul]]; norm_num)
-      hf_loc (by norm_num : (1 : ℝ) ≤ 10) (by norm_num : (1 : ℝ) ≤ 10)
-      (by norm_num : (2 : ℝ) < 3) (by norm_num : (0 : ℝ) < 10) le_rfl (by norm_num : (0 : ℝ) < 10)
-      le_rfl
+      hf_loc (by norm_num : (2 : ℝ) < 3) (by norm_num : (0 : ℝ) < 10) (by norm_num : (0 : ℝ) < 10)
   have hsc : IsStronglyConvexSet Q (8 : ℝ)⁻¹ := by
     simpa [Q] using isStronglyConvexSet_closedBall (E := E2) 0 (R := 1) one_pos
   have hgrad0 : gradient f (x 0) = (1 / 2 : ℝ) • e₀ := by rw [hx0, (hgrad x₀).gradient, one_smul]
@@ -154,9 +152,9 @@ private lemma fin2_quad_witness :
     rw [adaptStepSize_def, hinner0, hnorm_d, ha0]
     exact (min_le_right _ _).trans ((div_le_div_iff₀ (by positivity [Real.exp_pos 1])
       (by norm_num)).2 (by linarith [Real.exp_one_gt_d9]))
-  have hα_nn := adaptStepSize_nonneg_of_isLMO (htraj.pos_L₀Out (by norm_num) (by norm_num) le_rfl
-    (by norm_num) le_rfl 0).le (htraj.pos_L₁Out (by norm_num) (by norm_num) le_rfl (by norm_num)
-    le_rfl 0).le htraj.x0_mem (htraj.isLMO 0)
+  have hα_nn := adaptStepSize_nonneg_of_isLMO
+    (htraj.pos_L₀Out (by norm_num) (by norm_num) (by norm_num) 0).le
+    (htraj.pos_L₁Out (by norm_num) (by norm_num) (by norm_num) 0).le htraj.x0_mem (htraj.isLMO 0)
   have hfx1 : (1 / 16 : ℝ) < f (x 1) - f 0 := by
     set α := adaptStepSize f (L₀Out 0) (L₁Out 0) (x 0) (s 0)
     have hn1 : ‖x 1‖ = |(1 / 2 : ℝ) - (3 / 2 : ℝ) * α| := by
@@ -183,20 +181,20 @@ private lemma min_half_prod_le {a b : ℝ} {f : EuclideanSpace ℝ (Fin 2) → �
   by_cases h : L₀Out 0 ≤ L₁Out 0 * ‖gradient f (x 0)‖ <;> [simp [h, not_lt.2 h];
     simp [h, lt_of_not_ge h]]
 
-/-- **Counterexample to the claimed adaptive strongly-convex-set rate (`min` vs `max`):**
+/-- **Counterexample to the adaptive strongly-convex-set rate with `min (1 / 2) (...)`:**
 on `EuclideanSpace ℝ (Fin 2)` with `Q = closedBall 0 1` (`lam = 1 / 8`), `f x = (1 / 2) * ‖x‖ ^ 2`,
-`x₀ = (1 / 2) • e₀`, `c = 1 / 2`, `rho = 3`, `L₀₀ = L₁₀ = L₀Max = L₁Max = 10`, all hypotheses hold
-at `n = 1` yet `f (x 1) - f 0` strictly exceeds the claimed bound with `min (1 / 2) (...)`. -/
+`x₀ = (1 / 2) • e₀`, `c = 1 / 2`, `rho = 3`, `L₀₀ = L₁₀ = 10`, all hypotheses hold at `n = 1`
+yet `f (x 1) - f 0` strictly exceeds the bound with `min (1 / 2) (...)`. -/
 theorem exists_adapt_not_claimed_corollary1 :
     ∃ (Q : Set (EuclideanSpace ℝ (Fin 2))) (f : EuclideanSpace ℝ (Fin 2) → ℝ)
-      (L₀ L₁ rho L₀Max L₁Max L₀₀ L₁₀ lam c : ℝ) (xStar : EuclideanSpace ℝ (Fin 2))
+      (L₀ L₁ rho L₀₀ L₁₀ lam c : ℝ) (xStar : EuclideanSpace ℝ (Fin 2))
       (x s : ℕ → EuclideanSpace ℝ (Fin 2)) (L₀In L₁In L₀Out L₁Out : ℕ → ℝ)
       (nChecks : ℕ → ℕ) (togIn : ℕ → Bool),
       Convex ℝ Q ∧ IsCompact Q ∧ IsStronglyConvexSet Q lam ∧ ConvexOn ℝ Q f ∧
         IsLocalL0L1Smooth L₀ L₁ f ∧ IsL0L1Smooth L₀ L₁ f ∧ (∀ z, DifferentiableAt ℝ f z) ∧
         xStar ∈ Q ∧ IsMinOn f Q xStar ∧ 0 < c ∧ (∀ i < 1, c ≤ ‖gradient f (x i)‖) ∧
-        2 < rho ∧ 0 < L₀₀ ∧ L₀₀ ≤ L₀Max ∧ 0 < L₁₀ ∧ L₁₀ ≤ L₁Max ∧ L₀ ≤ L₀Max ∧ L₁ ≤ L₁Max ∧
-        IsAdaptL0L1FWTraj Q f rho L₀Max L₁Max L₀₀ L₁₀ x s L₀In L₁In L₀Out L₁Out nChecks togIn ∧
+        2 < rho ∧ 0 < L₀₀ ∧ 0 < L₁₀ ∧
+        IsAdaptL0L1FWTraj Q f rho L₀₀ L₁₀ x s L₀In L₁In L₀Out L₁Out nChecks togIn ∧
         (f (x 0) - f xStar) *
           (min (1 / 2) (1 - lam / (2 * Real.exp 1 * L₁RunMax L₁Out 1))) ^
             adaptLargeGradCount f x L₀Out L₁Out 1 *
@@ -204,30 +202,29 @@ theorem exists_adapt_not_claimed_corollary1 :
             adaptSmallGradCount f x L₀Out L₁Out 1 < f (x 1) - f xStar := by
   obtain ⟨x, s, L₀In, L₁In, L₀Out, L₁Out, nChecks, togIn, _, hQ, hcomp, hsc, _, hf_conv, hf_loc,
     hf_sm, hf_diff, hmin, _, htraj, hgrad_lb, hfx0, hfx1⟩ := fin2_quad_witness
-  refine ⟨_, _, 1, 1, 3, 10, 10, 10, 10, (8 : ℝ)⁻¹, 1 / 2, 0, x, s, L₀In, L₁In, L₀Out, L₁Out,
+  refine ⟨_, _, 1, 1, 3, 10, 10, (8 : ℝ)⁻¹, 1 / 2, 0, x, s, L₀In, L₁In, L₀Out, L₁Out,
     nChecks, togIn, hQ, hcomp, hsc, hf_conv, hf_loc, hf_sm, hf_diff,
     Metric.mem_closedBall_self zero_le_one, hmin, by norm_num,
-    fun i hi ↦ (by omega : i = 0) ▸ hgrad_lb, by norm_num, by norm_num, le_rfl, by norm_num,
-    le_rfl, by norm_num, by norm_num, htraj, ?_⟩
+    fun i hi ↦ (by omega : i = 0) ▸ hgrad_lb, by norm_num, by norm_num, by norm_num, htraj, ?_⟩
   rw [hfx0, mul_assoc]; linarith [min_half_prod_le (f := fun z : EuclideanSpace ℝ (Fin 2) ↦
     (1 / 2) * ‖z‖ ^ 2) (x := x) (L₀Out := L₀Out) (L₁Out := L₁Out)
     (a := 1 - (8 : ℝ)⁻¹ / (2 * Real.exp 1 * L₁RunMax L₁Out 1))
     (b := 1 - (8 : ℝ)⁻¹ * (1 / 2) / (2 * Real.exp 1 * L₀RunMax L₀Out 1))]
 
-/-- **Counterexample to the claimed adaptive Polyak–Łojasiewicz rate (`min` vs `max`):**
+/-- **Counterexample to the adaptive Polyak–Łojasiewicz rate with `min (1 / 2) (...)`:**
 on `EuclideanSpace ℝ (Fin 2)` with `Q = closedBall 0 1`, `ball 0 (1 / 2) ⊆ Q`,
-`f x = (1 / 2) * ‖x‖ ^ 2` (`μ = 1`), `rho = 3`, `L₀₀ = L₁₀ = L₀Max = L₁Max = 10`, `f (x 1) - f 0`
-strictly exceeds the claimed bound with `min (1 / 2) (...)`. -/
+`f x = (1 / 2) * ‖x‖ ^ 2` (`μ = 1`), `rho = 3`, `L₀₀ = L₁₀ = 10`, `f (x 1) - f 0`
+strictly exceeds the bound with `min (1 / 2) (...)`. -/
 theorem exists_adapt_not_claimed_corollary2 :
     ∃ (Q : Set (EuclideanSpace ℝ (Fin 2))) (f : EuclideanSpace ℝ (Fin 2) → ℝ)
-      (L₀ L₁ rho L₀Max L₁Max L₀₀ L₁₀ r μ : ℝ) (xStar : EuclideanSpace ℝ (Fin 2))
+      (L₀ L₁ rho L₀₀ L₁₀ r μ : ℝ) (xStar : EuclideanSpace ℝ (Fin 2))
       (x s : ℕ → EuclideanSpace ℝ (Fin 2)) (L₀In L₁In L₀Out L₁Out : ℕ → ℝ)
       (nChecks : ℕ → ℕ) (togIn : ℕ → Bool),
       Convex ℝ Q ∧ IsCompact Q ∧ 0 < r ∧ Metric.ball xStar r ⊆ Q ∧ ConvexOn ℝ Q f ∧
         IsLocalL0L1Smooth L₀ L₁ f ∧ IsL0L1Smooth L₀ L₁ f ∧ (∀ z, DifferentiableAt ℝ f z) ∧
         TauCeti.IsPolyakLojasiewicz μ (f xStar) f (gradient f) ∧
-        2 < rho ∧ 0 < L₀₀ ∧ L₀₀ ≤ L₀Max ∧ 0 < L₁₀ ∧ L₁₀ ≤ L₁Max ∧ L₀ ≤ L₀Max ∧ L₁ ≤ L₁Max ∧
-        IsAdaptL0L1FWTraj Q f rho L₀Max L₁Max L₀₀ L₁₀ x s L₀In L₁In L₀Out L₁Out nChecks togIn ∧
+        2 < rho ∧ 0 < L₀₀ ∧ 0 < L₁₀ ∧
+        IsAdaptL0L1FWTraj Q f rho L₀₀ L₁₀ x s L₀In L₁In L₀Out L₁Out nChecks togIn ∧
         (f (x 0) - f xStar) *
           (min (1 / 2) (1 - r / (4 * Real.exp 1 * L₁RunMax L₁Out 1 * Metric.diam Q ^ 2))) ^
             adaptLargeGradCount f x L₀Out L₁Out 1 *
@@ -235,9 +232,9 @@ theorem exists_adapt_not_claimed_corollary2 :
             adaptSmallGradCount f x L₀Out L₁Out 1 < f (x 1) - f xStar := by
   obtain ⟨x, s, L₀In, L₁In, L₀Out, L₁Out, nChecks, togIn, _, hQ, hcomp, _, hball, hf_conv, hf_loc,
     hf_sm, hf_diff, _, hpl, htraj, _, hfx0, hfx1⟩ := fin2_quad_witness
-  refine ⟨_, _, 1, 1, 3, 10, 10, 10, 10, 1 / 2, 1, 0, x, s, L₀In, L₁In, L₀Out, L₁Out, nChecks,
+  refine ⟨_, _, 1, 1, 3, 10, 10, 1 / 2, 1, 0, x, s, L₀In, L₁In, L₀Out, L₁Out, nChecks,
     togIn, hQ, hcomp, by norm_num, hball, hf_conv, hf_loc, hf_sm, hf_diff, hpl, by norm_num,
-    by norm_num, le_rfl, by norm_num, le_rfl, by norm_num, by norm_num, htraj, ?_⟩
+    by norm_num, by norm_num, htraj, ?_⟩
   rw [hfx0, mul_assoc]; linarith [min_half_prod_le (f := fun z : EuclideanSpace ℝ (Fin 2) ↦
     (1 / 2) * ‖z‖ ^ 2) (x := x) (L₀Out := L₀Out) (L₁Out := L₁Out)
     (a := 1 - (1 / 2 : ℝ) / (4 * Real.exp 1 * L₁RunMax L₁Out 1 *
@@ -251,18 +248,19 @@ repaired conclusions of `IsAdaptL0L1FWTraj`, `sum_checks_le`, `descent_le`,
 `EuclideanSpace ℝ (Fin 2)`. -/
 theorem exists_adaptive_witness_fin2 :
     ∃ (Q : Set (EuclideanSpace ℝ (Fin 2))) (f : EuclideanSpace ℝ (Fin 2) → ℝ)
-      (L₀ L₁ rho L₀Max L₁Max L₀₀ L₁₀ lam c r μ : ℝ) (xStar : EuclideanSpace ℝ (Fin 2))
+      (L₀ L₁ rho L₀₀ L₁₀ lam c r μ : ℝ) (xStar : EuclideanSpace ℝ (Fin 2))
       (x s : ℕ → EuclideanSpace ℝ (Fin 2)) (L₀In L₁In L₀Out L₁Out : ℕ → ℝ)
       (nChecks : ℕ → ℕ) (togIn : ℕ → Bool),
       Convex ℝ Q ∧ IsCompact Q ∧ IsStronglyConvexSet Q lam ∧ 0 < r ∧ Metric.ball xStar r ⊆ Q ∧
         ConvexOn ℝ Q f ∧ IsLocalL0L1Smooth L₀ L₁ f ∧ IsL0L1Smooth L₀ L₁ f ∧
         xStar ∈ Q ∧ IsMinOn f Q xStar ∧ 0 < c ∧ (∀ i < 1, c ≤ ‖gradient f (x i)‖) ∧
         TauCeti.IsPolyakLojasiewicz μ (f xStar) f (gradient f) ∧
-        2 < rho ∧ 0 < L₀₀ ∧ L₀₀ ≤ L₀Max ∧ 0 < L₁₀ ∧ L₁₀ ≤ L₁Max ∧ L₀ ≤ L₀Max ∧ L₁ ≤ L₁Max ∧
-        IsAdaptL0L1FWTraj Q f rho L₀Max L₁Max L₀₀ L₁₀ x s L₀In L₁In L₀Out L₁Out nChecks togIn ∧
+        2 < rho ∧ 0 < L₀₀ ∧ 0 < L₁₀ ∧
+        IsAdaptL0L1FWTraj Q f rho L₀₀ L₁₀ x s L₀In L₁In L₀Out L₁Out nChecks togIn ∧
         (∑ i ∈ Finset.range 1, (nChecks i : ℝ) ≤
-          (1 : ℕ) * (3 + 4 * Real.log (rho + 1) / Real.log (rho - 1)) +
-            2 / Real.log (rho - 1) * Real.log ((L₀Max * L₁Max) / (L₀₀ * L₁₀))) ∧
+          (1 : ℕ) * (1 + 2 * Real.log (rho + 1) / Real.log (rho - 1)) + 1 +
+            2 / Real.log (rho - 1) *
+              Real.log (max 1 (max (rho * L₀ / L₀₀) (rho * L₁ / L₁₀)))) ∧
         (f (x 1) - f (x 0) ≤
           (⟪gradient f (x 0), s 0 - x 0⟫_ℝ / 2) *
             adaptStepSize f (L₀Out 0) (L₁Out 0) (x 0) (s 0)) ∧
@@ -281,20 +279,17 @@ theorem exists_adaptive_witness_fin2 :
               adaptSmallGradCount f x L₀Out L₁Out 1) := by
   obtain ⟨x, s, L₀In, L₁In, L₀Out, L₁Out, nChecks, togIn, _, hQ, hcomp, hsc, hball, hf_conv,
     hf_loc, hf_sm, hf_diff, hmin, hpl, htraj, hgrad_lb, _, _⟩ := fin2_quad_witness
-  exact ⟨_, _, 1, 1, 3, 10, 10, 10, 10, (8 : ℝ)⁻¹, 1 / 2, 1 / 2, 1, 0, x, s, L₀In, L₁In, L₀Out,
+  exact ⟨_, _, 1, 1, 3, 10, 10, (8 : ℝ)⁻¹, 1 / 2, 1 / 2, 1, 0, x, s, L₀In, L₁In, L₀Out,
     L₁Out, nChecks, togIn, hQ, hcomp, hsc, by norm_num, hball, hf_conv, hf_loc, hf_sm,
     Metric.mem_closedBall_self zero_le_one, hmin, by norm_num,
-    fun i hi ↦ (by omega : i = 0) ▸ hgrad_lb, hpl, by norm_num, by norm_num, le_rfl, by norm_num,
-    le_rfl, by norm_num, by norm_num, htraj,
-    htraj.sum_checks_le hQ hf_loc (by norm_num) (by norm_num) (by norm_num) (by norm_num) le_rfl
-      (by norm_num) le_rfl 1,
-    htraj.descent_le hQ (by norm_num) (by norm_num) le_rfl (by norm_num) le_rfl 0,
+    fun i hi ↦ (by omega : i = 0) ▸ hgrad_lb, hpl, by norm_num, by norm_num, by norm_num, htraj,
+    htraj.sum_checks_le hQ hf_loc (by norm_num) (by norm_num) (by norm_num) 1,
+    htraj.descent_le hQ (by norm_num) (by norm_num) (by norm_num) 0,
     htraj.linear_rate_of_isStronglyConvexSet hQ hsc hf_conv (fun i _ ↦ hf_diff (x i))
       (Metric.mem_closedBall_self zero_le_one) hmin (by norm_num)
-      (fun i hi ↦ (by omega : i = 0) ▸ hgrad_lb) (by norm_num) (by norm_num) le_rfl
-      (by norm_num) le_rfl,
+      (fun i hi ↦ (by omega : i = 0) ▸ hgrad_lb) (by norm_num) (by norm_num) (by norm_num),
     htraj.linear_rate_of_isPolyakLojasiewicz hQ hcomp.isBounded (by norm_num) hball hf_conv
-      (fun i _ ↦ hf_diff (x i)) hpl (by norm_num) (by norm_num) le_rfl (by norm_num) le_rfl⟩
+      (fun i _ ↦ hf_diff (x i)) hpl (by norm_num) (by norm_num) (by norm_num)⟩
 
 end CounterexamplesAndWitnesses
 

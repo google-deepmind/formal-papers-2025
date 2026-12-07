@@ -1,17 +1,19 @@
 # Large-Time Behavior of Pressureless Euler–Poisson Equations with Background States
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 - **Authors**: Young-Pil Choi, Dong-ha Kim, Dowan Koo, and Eitan Tadmor
 - **Title**: *Large-time behavior of pressureless Euler--Poisson equations with background states*
-- **Source**: `arXiv:2506.07812v2` (`CKKT_EP_Large-Time_v2.tex`)
+- **Source**: `arXiv:2506.07812v1` (`CKKT_EP_Large-Time_v2.tex`)
 
 ## Source & Attribution
 
 - **Title**: *Large-time behavior of pressureless Euler--Poisson equations with background states*
 - **Author(s)**: Young-Pil Choi, Dong-ha Kim, Dowan Koo, Eitan Tadmor
 - **Copyright**: Copyright © 2025 Young-Pil Choi, Dong-ha Kim, Dowan Koo, Eitan Tadmor (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.07812 (`arXiv:2506.07812v2`); DOI: https://doi.org/10.1016/j.physd.2025.134979; Physica D: Nonlinear Phenomena 483 (2025)
+- **Source**: https://arxiv.org/abs/2506.07812 (`arXiv:2506.07812v1`); DOI: https://doi.org/10.1016/j.physd.2025.134979; Physica D: Nonlinear Phenomena 483 (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -19,7 +21,7 @@ Lean 4 formalization of:
 ## Mathematical Scope
 
 This formalization covers all definitions, lemmas, propositions, and main theorems of
-`arXiv:2506.07812v2` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+`arXiv:2506.07812v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 No custom axioms, imported megatheorems, or open-conjecture hypotheses are used, and no sections of
 the compiled paper are omitted.
 
@@ -61,5 +63,5 @@ every initial potential amplitude $A = \sqrt{2\mathcal{E}(0)} \ge 0$
 
 ## Formalization Notes
 
-- **Mean-velocity absolute value in the $L^2(\mathbb{T})$ velocity bound (`CKKT_EP_Large-Time_v2.tex:705`, `arXiv:2506.07812v2`)**: In the proof of Theorem 1.1, setting $m(t) := \int_{\mathbb{T}} u(t, x)\,\mathrm{d}x$, the intermediate decomposition writes $\|u\|_{L^2(\mathbb{T})} \le \|u - m(t)\|_{L^2(\mathbb{T})} + m(t)$ without absolute values around $m(t)$. Because $\|m(t)\|_{L^2(\mathbb{T})} = \lvert m(t)\rvert$ on $\mathbb{T}$, whenever the initial mean velocity $m(0) = \int_{\mathbb{T}} u_0(x)\,\mathrm{d}x$ is negative, $m(t) = m(0)e^{-\nu t} < 0$ for all $t \ge 0$; for instance, on the global classical solution $\rho(t, x) = 1$, $u(t, x) = -e^{-t}$, $\phi(t, x) = 0$, $c(t, x) = 1$ with $\nu = k = 1$, $\|u(t)\|_{L^2(\mathbb{T})} = e^{-t} > 0$ while $\|u(t) - m(t)\|_{L^2(\mathbb{T})} + m(t) = -e^{-t} < 0$ for every $t \ge 0$. The formalization refutes the un-absoluted inequality on this global classical solution and proves the repaired estimate $\|u\|_{L^2(\mathbb{T})} \le \|u - m(t)\|_{L^2(\mathbb{T})} + \lvert m(t)\rvert$ in `Papers.arxiv_2506_07812.erratum_line705_counterexample`, using $\lvert m(t)\rvert \le \|u_0\|_{L^1(\mathbb{T})} e^{-\nu t}$ (`Papers.arxiv_2506_07812.IsClassicalEulerPoisson.abs_mean_velocity_le` and `Papers.arxiv_2506_07812.torusLInfNorm_u_le`) to establish Theorem 1.1 (`Papers.arxiv_2506_07812.general_asymptotic_convergence` and `Papers.arxiv_2506_07812.general_exponential_convergence`) without modification.
+- **Mean-velocity absolute value in the $L^2(\mathbb{T})$ velocity bound (`CKKT_EP_Large-Time_v2.tex:705`, `arXiv:2506.07812v1`)**: In the proof of Theorem 1.1, setting $m(t) := \int_{\mathbb{T}} u(t, x)\,\mathrm{d}x$, the intermediate decomposition writes $\|u\|_{L^2(\mathbb{T})} \le \|u - m(t)\|_{L^2(\mathbb{T})} + m(t)$ without absolute values around $m(t)$. Because $\|m(t)\|_{L^2(\mathbb{T})} = \lvert m(t)\rvert$ on $\mathbb{T}$, whenever the initial mean velocity $m(0) = \int_{\mathbb{T}} u_0(x)\,\mathrm{d}x$ is negative, $m(t) = m(0)e^{-\nu t} < 0$ for all $t \ge 0$; for instance, on the global classical solution $\rho(t, x) = 1$, $u(t, x) = -e^{-t}$, $\phi(t, x) = 0$, $c(t, x) = 1$ with $\nu = k = 1$, $\|u(t)\|_{L^2(\mathbb{T})} = e^{-t} > 0$ while $\|u(t) - m(t)\|_{L^2(\mathbb{T})} + m(t) = -e^{-t} < 0$ for every $t \ge 0$. The formalization refutes the un-absoluted inequality on this global classical solution and proves the repaired estimate $\|u\|_{L^2(\mathbb{T})} \le \|u - m(t)\|_{L^2(\mathbb{T})} + \lvert m(t)\rvert$ in `Papers.arxiv_2506_07812.erratum_line705_counterexample`, using $\lvert m(t)\rvert \le \|u_0\|_{L^1(\mathbb{T})} e^{-\nu t}$ (`Papers.arxiv_2506_07812.IsClassicalEulerPoisson.abs_mean_velocity_le` and `Papers.arxiv_2506_07812.torusLInfNorm_u_le`) to establish Theorem 1.1 (`Papers.arxiv_2506_07812.general_asymptotic_convergence` and `Papers.arxiv_2506_07812.general_exponential_convergence`) without modification.
 - **Cold-ion free-energy dissipation coefficient $\kappa$ in Proposition 3.1 (`EnergyEstimate.lean`)**: In the proof of Proposition 3.1, the three dissipation coefficients for the kinetic, electric, and entropy terms in $\frac{\mathrm{d}}{\mathrm{d}t}(\mathcal{E}(t) + \lambda\mathcal{C}(t))$ are $2\nu - \Lambda\lambda \ge \nu$, $\lambda / 2$, and $\lambda e^{-3A}$ (with $A = \sqrt{2\mathcal{E}(0)}$). The manuscript sets $\kappa := \min\{\nu, \lambda e^{-3A}\} = \lambda e^{-3A}$, which exceeds the electric-energy coefficient $\lambda / 2$ whenever $A < (\ln 2) / 3$. To close the Gronwall bound uniformly for all initial free energies $\mathcal{E}(0) \ge 0$, the formalization defines `Papers.arxiv_2506_07812.coldIonKappa` as $\kappa = (\lambda / 2) e^{-3A}$ and verifies $\kappa \le \min(\nu, \lambda / 2, \lambda e^{-3A})$ in `Papers.arxiv_2506_07812.coldIonKappa_le_min_coeffs`, establishing Proposition 3.1 (`Papers.arxiv_2506_07812.coldIon_energy_exponential_decay_explicit` and `Papers.arxiv_2506_07812.coldIon_energy_exponential_decay`) without altering its statement.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kanata Oowada, Hideaki Iiduka, "Faster
    Convergence of Riemannian Stochastic Gradient Descent with Increasing Batch Size",
-   arXiv:2501.18164 (v1), https://arxiv.org/abs/2501.18164. Original paper copyright (c) 2025
+   arXiv:2501.18164 (v6), https://arxiv.org/abs/2501.18164. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ Formalization of the RSGD update rule (Section 2, `main.tex:121`), the one-step 
 (Appendix D, Lemma 2, `main.tex:592`), and the underlying convergence analysis (Section 3,
 Lemma 1, `main.tex:127`, and Appendix D.1, `main.tex:630`) of Kanata Oowada and Hideaki Iiduka,
 *Faster Convergence of Riemannian Stochastic Gradient Descent with Increasing Batch Size*,
-`arXiv:2501.18164v1`, proved under standard Lean axioms:
+`arXiv:2501.18164v6`, proved under standard Lean axioms:
 
 1. **RSGD sample history and trajectory**: `RSGDHistory`, `histWeight`, `rsgdIter`, `rsgdExpect`,
    `expectedGradNormSq`, `minExpectedGradNormSqFrom`, `minExpectedGradNormSq`, and discrete

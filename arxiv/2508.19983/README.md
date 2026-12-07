@@ -1,10 +1,12 @@
-# Critical Lack of Equilibrium in Stochastic Kinetic Proofreading (`arXiv:2508.19983v2`)
+# Critical Lack of Equilibrium in Stochastic Kinetic Proofreading (`arXiv:2508.19983v1`)
 
-Lean 4 formalization of E. Franco and J. J. L. Velázquez, *Critical lack of equilibrium in stochastic kinetic proofreading* (`arXiv:2508.19983v2`, staged source bundle version `2` per `00README.json`; compiled source `main.tex`).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of E. Franco and J. J. L. Velázquez, *Critical lack of equilibrium in stochastic kinetic proofreading* (`arXiv:2508.19983v1`, staged source bundle version `2` per `00README.json`; compiled source `main.tex`).
 
 ## Scope
 
-- **Refuted Claims (Upfront Disclosure)**: Three half-line asymptotic statements in Section 5 of `main.tex` (Theorem 5.9 Item 2, Eq. (5.27) at lines 1499–1502; and Theorem 5.10 Items 1–2, Eqs. (5.32)–(5.33) at lines 1647–1654) are mathematically false as written under the paper's standing hypotheses. We commit public, `0-sorry`, standard-Lean-axioms disproof theorems (`Papers.arxiv_2508_19983.halfLine_supercrit_item2_refuted`, `Papers.arxiv_2508_19983.halfLine_crit_item1_refuted`, and `Papers.arxiv_2508_19983.halfLine_crit_item2_refuted`) together with standing-hypothesis non-vacuity witnesses (`Papers.arxiv_2508_19983.halfLine_crit_item1_hypotheses_nonvacuous` and `Papers.arxiv_2508_19983.halfLine_standing_hypotheses_nonvacuous`), omit conditional proofs of the verbatim refuted claims, prove the repaired half-line asymptotics directly, and formalize all sound Sections 2–8 results unconditionally (the Section 6–8 results do not depend on those three Section 5 claims). See [`## Refuted Key Results`](#refuted-key-results) and [Formalization Notes](#formalization-notes) for exact citations and local repairs.
+- **Refuted Claims (Upfront Disclosure)**: Three half-line asymptotic statements in Section 5 of `main.tex` (Theorem 5.9 Item 2, Eq. (5.27) at lines 1499–1502; and Theorem 5.10 Items 1–2, Eqs. (5.32)–(5.33) at lines 1647–1654) are mathematically false as written under the paper's standing hypotheses. We commit public, `0-sorry`, standard-Lean-axioms disproof theorems (`Papers.arxiv_2508_19983.halfLine_supercrit_item2_refuted`, `Papers.arxiv_2508_19983.halfLine_crit_item1_refuted`, and `Papers.arxiv_2508_19983.halfLine_crit_item2_refuted`) together with standing-hypothesis non-vacuity witnesses (`Papers.arxiv_2508_19983.halfLine_crit_item1_hypotheses_nonvacuous` and `Papers.arxiv_2508_19983.halfLine_standing_hypotheses_nonvacuous`), omit conditional proofs of the verbatim refuted claims, prove the repaired half-line asymptotics directly, and formalize all sound Sections 2–8 results unconditionally (the Section 6–8 results do not depend on those three Section 5 claims). See [Formalization Notes](#formalization-notes) for exact citations and local repairs.
 - **Figures & Non-Deductive Heuristic Sections**: Figures 1–2 (`delta_c.pdf`, `Example_FL_20.pdf` in `main.tex:414-420, 457-464`) are illustrative numerical plots containing no definitions or theorem statements; their Figure 2 parameter regimes are proved as concrete witnesses (`subcritical_witness_fig2`, `supercritical_witness_fig2`). Section 4 develops formal matched asymptotic expansions (reproducing `C₁`, `C₂`, and `HasStrongDiscrimination` for the formal response probability), Section 7 derives continuum renewal PDEs and scaling limits (including the steady-state analysis and mass-balance laws), Section 8.1 formalizes exact discrete steady states for the $\Delta$-dependent detachment model (replacing the heuristic WKB sketch with rigorous truncation limits and asymptotics), and Section 9 (*Conclusions and open problems*, `main.tex:2180-2233`) contains only prose discussion.
 
 ## Source & Attribution
@@ -12,20 +14,10 @@ Lean 4 formalization of E. Franco and J. J. L. Velázquez, *Critical lack of equ
 - **Title**: *Critical lack of equilibrium in stochastic kinetic proofreading*
 - **Author(s)**: E. Franco, J. J. L. Velázquez
 - **Copyright**: Copyright © 2025 E. Franco, J. J. L. Velázquez (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.19983 (`arXiv:2508.19983v2`); arXiv math.PR
+- **Source**: https://arxiv.org/abs/2508.19983 (`arXiv:2508.19983v1`); arXiv math.PR
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-Under all standing parameter assumptions ($\alpha > 0$, $E > 0$, $\sigma \in \mathbb{R}$) and local theorem hypotheses, the following three compiled results in Section 5 (`arXiv:2508.19983v2`) are refuted strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with standing-hypothesis non-vacuity verified directly alongside them (details in [Formalization Notes](#formalization-notes)):
-
-- Theorem 5.9, Item 2 (Eq. (5.27), `main.tex:1499-1502`, `arXiv:2508.19983v2`): refuted by `Papers.arxiv_2508_19983.halfLine_supercrit_item2_refuted` (`HalfLineSubSuperAsymptotics.lean:1103`; standing non-vacuity `Papers.arxiv_2508_19983.halfLine_standing_hypotheses_nonvacuous`). For all $\alpha, E > 0$, $\sigma \in \mathbb{R}$, and $\Delta > \Delta_c$, there exists $\theta > 0$ with $w_\theta > w_S$ (specifically $w_\theta > w_A$) such that under all three readings of $\varphi(\sqrt{1+\theta^2})$, $n_{\lfloor\theta\tau\rfloor}(t) / \exp(k(\log\varphi_{\text{reading}} - E)) \to +\infty$ and fails to converge to $0$. Repaired supercritical asymptotics (`tendsto_halfC_supercrit_small`, `tendsto_halfC_supercrit_mid`, `tendsto_halfC_supercrit_large`) are proved directly; see [Formalization Notes](#formalization-notes).
-- Theorem 5.10, Item 1 (Eq. (5.32), `main.tex:1647-1650`, `arXiv:2508.19983v2`): refuted by `Papers.arxiv_2508_19983.halfLine_crit_item1_refuted` (`HalfLineCriticalAsymptotics.lean:573`; standing non-vacuity `Papers.arxiv_2508_19983.halfLine_crit_item1_hypotheses_nonvacuous`). At $\Delta = \Delta_c$, $z = z_A = 0$ is a double pole of $\hat{n}_k(z)$, giving linear $k$-growth rather than a finite constant limit: for all $\alpha, E > 0$, $\sigma \in \mathbb{R}$, $\Delta = \Delta_c$, and $\theta > 0$ with $w_\theta < w_S$, $n_k(t) / e^{-k E} \to +\infty$ and fails to converge to $\overline{n}_S(1 - \frac{1}{2\alpha e^E})$. Repaired critical asymptotics (`tendsto_halfC_crit_small` and `tendsto_halfC_crit_zero`) are proved directly; see [Formalization Notes](#formalization-notes).
-- Theorem 5.10, Item 2 (Eq. (5.33), `main.tex:1651-1654`, `arXiv:2508.19983v2`): refuted by `Papers.arxiv_2508_19983.halfLine_crit_item2_refuted` (`HalfLineCriticalAsymptotics.lean:678`; standing non-vacuity `Papers.arxiv_2508_19983.halfLine_standing_hypotheses_nonvacuous`). For all $\alpha, E > 0$, $\sigma \in \mathbb{R}$, and $\Delta = \Delta_c$, choosing $\theta > 0$ large enough gives $w_\theta > w_0$ (hence $w_\theta > w_S$), where the double pole at $z = 0$ in $\ell_k(t)$ yields $n_k(t) \sim \overline{n}_S t e^{-k E}$, while every natural reading of $\varphi(w_\theta)$ lies in $(0, 1)$, causing the written ratio to diverge to $+\infty$. The repaired fast-speed critical asymptotic (`tendsto_halfC_crit_large`) is proved directly; see [Formalization Notes](#formalization-notes).
-
-Downstream results depending on the three refuted Section 5 claims (Theorem 5.9 Item 2 and Theorem 5.10 Items 1–2): none — every downstream result in Sections 6–8 is formalized unconditionally, as Section 6 proves its finite-$N$ Laplace asymptotics independently, and each of the three refuted Section 5 items above is paired with a direct proof of its repaired asymptotic theorem.
 
 ## Module Map & Architecture
 
@@ -88,11 +80,11 @@ lake exe axioms --module Papers.arxiv_2508_19983
 
 ## Formalization Notes
 
-This document records verified statement discrepancies between the compiled source text (`main.tex`, `arXiv:2508.19983v2`, staged version `2` per `00README.json`) of E. Franco and J. J. L. Velázquez, *Critical lack of equilibrium in stochastic kinetic proofreading*, and the exact mathematical behavior proved in Lean 4 inside `namespace Papers.arxiv_2508_19983` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This document records verified statement discrepancies between the compiled source text (`main.tex`, `arXiv:2508.19983v1`, staged version `2` per `00README.json`) of E. Franco and J. J. L. Velázquez, *Critical lack of equilibrium in stochastic kinetic proofreading*, and the exact mathematical behavior proved in Lean 4 inside `namespace Papers.arxiv_2508_19983` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 
-### I. Refuted Key Results (Standard Lean Axioms)
+### I. Section 5 Half-Line Asymptotics (Standard Lean Axioms)
 
 Three verbatim asymptotic statements in Section 5 of `main.tex` are false as written under the paper's standing parameter assumptions ($\alpha > 0$, $E > 0$, $\sigma \in \mathbb{R}$) and local hypotheses. In each case, a public zero-`sorry` standard-Lean-axioms disproof theorem and standing-hypothesis non-vacuity witness are proved, the verbatim false statement is omitted, and the repaired asymptotic is proved directly.
 
@@ -100,7 +92,7 @@ Three verbatim asymptotic statements in Section 5 of `main.tex` are false as wri
    - **Written claim**: For $\Delta > \Delta_c$ and $\theta$ with $w_\theta > w_S$, $\lim_{t\to\infty} n_k(t) / \exp(k(\log \varphi(\sqrt{1+\theta^2}) - E)) = 0$ (where $k = \lfloor \theta\tau \rfloor$).
    - **Discrepancy**: For all $\alpha, E > 0$, $\sigma \in \mathbb{R}$, and $\Delta > \Delta_c$, when $\theta > 0$ is sufficiently large so that $w_\theta > w_A$ (and in particular $w_\theta > w_S$), the positive pole $z_A > 0$ dominates, giving $n_k(t) \sim \frac{z_A + e^\sigma}{z_A(z_A - z_S)} e^{z_A t - k E}$, while every natural reading of $\varphi(\sqrt{1 + \theta^2})$ stays in $(0, 1)$, so the ratio diverges to $+\infty$. Moreover, the boundary separating the leading-order regimes is $w_\theta \lessgtr w_0$ rather than $w_S$ (and $w_0 < w_A$ when $\Delta > \Delta_c$).
    - **Lean disproof & non-vacuity**: `Papers.arxiv_2508_19983.halfLine_supercrit_item2_refuted` (`HalfLineSubSuperAsymptotics.lean:1103`) and `Papers.arxiv_2508_19983.halfLine_standing_hypotheses_nonvacuous` (`HalfLineCriticalAsymptotics.lean:769`).
-   - **Repaired declarations**: `Papers.arxiv_2508_19983.tendsto_halfC_supercrit_mid` ($w_0 < w_\theta$, normalized by $\exp(k(\log\varphi(\sigma) - E))$) and `Papers.arxiv_2508_19983.tendsto_halfC_supercrit_large` ($w_A < w_\theta$, normalized by $e^{z_A t - k E}$).
+   - **Repaired declarations**: `Papers.arxiv_2508_19983.tendsto_halfC_supercrit_small`, `Papers.arxiv_2508_19983.tendsto_halfC_supercrit_mid` ($w_0 < w_\theta$, normalized by $\exp(k(\log\varphi(\sigma) - E))$), and `Papers.arxiv_2508_19983.tendsto_halfC_supercrit_large` ($w_A < w_\theta$, normalized by $e^{z_A t - k E}$).
 
 2. **Theorem 5.10, Item 1 (Eq. (5.32), `main.tex:1647-1650`)**
    - **Written claim**: For $\Delta = \Delta_c$ and $w_\theta < w_S$, $\lim_{t\to\infty} n_k(t) / e^{-k E} = \overline{n}_S (1 - \frac{1}{2\alpha e^E})$.
@@ -114,7 +106,7 @@ Three verbatim asymptotic statements in Section 5 of `main.tex` are false as wri
    - **Lean disproof & non-vacuity**: `Papers.arxiv_2508_19983.halfLine_crit_item2_refuted` (`HalfLineCriticalAsymptotics.lean:678`) and `Papers.arxiv_2508_19983.halfLine_standing_hypotheses_nonvacuous` (`HalfLineCriticalAsymptotics.lean:769`).
    - **Repaired declaration**: `Papers.arxiv_2508_19983.tendsto_halfC_crit_large` ($\lim_{t\to\infty} n_k(t) / (t e^{-k E}) = \overline{n}_S$ for $0 \le \theta$ and $w_0 < w_\theta$).
 
-- **Downstream status**: No downstream claims in Sections 6–8 depend on the three refuted half-line statements above.
+- **Downstream status**: No downstream claims in Sections 6–8 depend on the three Section 5 half-line statements above; every downstream result in Sections 6–8 is formalized unconditionally, as Section 6 proves its finite-$N$ Laplace asymptotics independently.
 
 ---
 

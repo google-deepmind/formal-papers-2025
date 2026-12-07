@@ -35,7 +35,7 @@ Evaluates `∫ s, greenKernel c lam₁ lam₂ lam₃ (t - s) * diffOp c D β ϕ 
 functions with a first-derivative jump at `0`, establishing the `+D G(t)` jump coefficient.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -660,7 +660,7 @@ private lemma contDiff_exp_comb (a r b q : ℝ) (n : WithTop ℕ∞) :
     ContDiff ℝ n (fun x : ℝ ↦ a * Real.exp (r * x) + b * Real.exp (q * x)) := by
   fun_prop
 
-/-- Concrete witness for Lemma `\label{lemma:third_order_cphi3}` (lines 1444–1546): for
+/-- Concrete witness for Lemma 3.14 (lines 1444–1546): for
 `(c, D, β) = (10, 17, 8)` with roots `-2 < -1/2 < 0 < 4/5` and piecewise-`C^3` `ϕ` having a
 first-derivative jump at `0`, `∫ s, G(t - s) L(ϕ)(s) ds = ϕ(t) + (c G'(t) + D G(t)) (ϕ'(0^-) -
 ϕ'(0^+))` (at `t = 0` equaling `307 / 364 ≠ -227 / 364`, the printed sign-flipped formula). -/

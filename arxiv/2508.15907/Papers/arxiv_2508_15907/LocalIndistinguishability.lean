@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arka Adhikari, Joscha Henheik, Marius Lemm,
    Tom Wessel, "Uniform-in-temperature locality estimates for weakly interacting quantum
-   systems", arXiv:2508.15907 (v1), https://arxiv.org/abs/2508.15907v1. Original paper copyright
+   systems", arXiv:2508.15907 (v2), https://arxiv.org/abs/2508.15907v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Analysis.Normed.Algebra.MatrixExponential
 Local indistinguishability (LI) for weakly interacting gapped quantum spin systems on `ℤ^D`,
 uniformly in the inverse temperature `β ≥ 0` and finite volumes `Λ' ⊆ Λ`, matching Theorem
 `thm:LI` (`eq:thm-LI`) and Section 3.6 (`sec:proof-LI`, including `thm:LI_swap`) of
-`arXiv:2508.15907v1`.
+`arXiv:2508.15907v2`.
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ uniformly in the inverse temperature `β ≥ 0` and finite volumes `Λ' ⊆ Λ`,
 
 ## Source correspondence
 
-Formalizes `arXiv:2508.15907v1`:
+Formalizes `arXiv:2508.15907v2`:
 * Section 2.2 (`thm:LI`, `eq:thm-LI`);
 * Section 3.6 (`sec:proof-LI`, `thm:LI_swap`).
 
@@ -289,7 +289,7 @@ private lemma thm_LI_swap_of_event (R : ℕ) (h : Lattice D → Matrix (Fin q) (
     hI'_split, hJ'_split, hcongrI, hcongrJ]
   ring
 
-/-- **Theorem `thm:LI_swap`** (`arXiv:2508.15907v1`, Section 3.6): for any two interactions
+/-- **Theorem `thm:LI_swap`** (`arXiv:2508.15907v2`, Section 3.6): for any two interactions
 `v₁, v₂` agreeing on `regionInterior R Λ'`, restricting the product of cluster expansions to
 configurations whose supercluster containing `Y` lies inside `(Λ')°` (`E(Y, (Λ')°)`) is
 invariant under swapping `v₁` and `v₂`. -/
@@ -940,7 +940,7 @@ theorem thm_LI_explicit (D q R : ℕ) [NeZero q]
     rw [mul_comm (liC2 D q R) (#Y : ℝ), Real.exp_nat_mul, liC2_def, Real.exp_log (by positivity)]
   simpa only [hp_eq, ← liC1_def, ← liXi_def, hexpY] using hbound
 
-/-- **Theorem `thm:LI` (`eq:thm-LI`)** (`arXiv:2508.15907v1`, Section 2.2): local
+/-- **Theorem `thm:LI` (`eq:thm-LI`)** (`arXiv:2508.15907v2`, Section 2.2): local
 indistinguishability of finite-volume Gibbs states uniformly in inverse temperature `β ≥ 0` and
 regions `Λ' ⊆ Λ`. -/
 theorem thm_LI (D q R : ℕ) [NeZero q] :

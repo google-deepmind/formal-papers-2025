@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Gaigall, Stefan Weber, "Jointly
    Exchangeable Collective Risk Models: Interaction, Structure, and Limit Theorems",
-   arXiv:2504.06287 (v1), https://arxiv.org/abs/2504.06287. Original paper copyright (c) 2026
+   arXiv:2504.06287 (v2), https://arxiv.org/abs/2504.06287. Original paper copyright (c) 2026
    Daniel Gaigall, Stefan Weber (retained under CC BY 4.0:
    https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,8 +22,8 @@ import Mathlib.Probability.Independence.Integration
 import TauCeti.Probability.Distributions.Gaussian.Cdf
 import TauCeti.Probability.Distributions.Poisson.Basic
 
-/-! # Long-Horizon CLTs (Theorems 11–12, Remark 13, `\label{thm4}`, `\label{thm4b}`,
-`\label{rmk3b}`, `arXiv:2504.06287v1`, standard Lean axioms) -/
+/-! # Long-Horizon CLTs (Theorems 11–12, Remark 13, Section 3.4, `arXiv:2504.06287v2`,
+standard Lean axioms) -/
 
 public section
 
@@ -129,7 +129,7 @@ private lemma indepFun_counting_fixed {N' : ℝ≥0 → Ω → ℕ} {n : ℕ}
   funext (fixedCountTotalLoss_eq_sum_eventLoss Gₖ n m) ▸
     (h_ind t).comp measurable_id (Finset.measurable_sum _ fun k _ ↦ measurable_pi_apply k)
 
-/-- **Theorem 11(a)** (`\label{thm4}`): Standardized fixed-count total loss converges to `N(0,
+/-- **Theorem 11(a)** (Section 3.4): Standardized fixed-count total loss converges to `N(0,
 1)`. -/
 theorem thm4_a [IsProbabilityMeasure P] (h1 : Assumption1 P G) (_h2 : Assumption2 P G)
     (_h3 : Assumption3 P N) (h4 : Assumption4 P N I Z G Iₖ Zₖ Gₖ) {n : ℕ}
@@ -171,7 +171,7 @@ theorem thm4_a [IsProbabilityMeasure P] (h1 : Assumption1 P G) (_h2 : Assumption
       simp [c, show m ≠ 0 by omega, inv_pow, Real.sq_sqrt (Nat.cast_nonneg m)]⟩)
     hc_max (HasLaw.id (μ := gaussianReal 0 1))
 
-/-- **Theorem 11(b)** (`\label{thm4}`): Standardized random-count dynamic total loss converges
+/-- **Theorem 11(b)** (Section 3.4): Standardized random-count dynamic total loss converges
 to `N(0, 1)`. -/
 theorem thm4_b [IsProbabilityMeasure P] (h1 : Assumption1 P G) (_h2 : Assumption2 P G)
     (h3 : Assumption3 P N) (h4 : Assumption4 P N I Z G Iₖ Zₖ Gₖ) {n : ℕ}
@@ -435,7 +435,7 @@ private lemma rmk3b_a_aux [IsProbabilityMeasure P]
   rw [TauCeti.Probability.cdf_gaussianReal_eq_cdf_zero_one m hvn x]
   rfl
 
-/-- **Theorem 12(a)** (`\label{thm4b}`): Homogeneous Poisson total loss normalized by `r t`
+/-- **Theorem 12(a)** (Section 3.4): Homogeneous Poisson total loss normalized by `r t`
 converges to `N(0, 1)`. -/
 theorem thm4b_a [IsProbabilityMeasure P] (h1 : Assumption1 P G) (_h2 : Assumption2 P G)
     (h3 : Assumption3 P N) (h4 : Assumption4 P N I Z G Iₖ Zₖ Gₖ) {r : ℝ≥0} (hr : 0 < r)
@@ -443,14 +443,14 @@ theorem thm4b_a [IsProbabilityMeasure P] (h1 : Assumption1 P G) (_h2 : Assumptio
     (hσS : ∀ᶠ t in atTop, 0 < sigmaSSq P Gₖ N n t) : TendstoInDistribution
       (fun t : ℝ≥0 ↦ fun ω ↦ (totalLoss Gₖ N n t ω - (r : ℝ) * (t : ℝ) * muL P G n) /
         Real.sqrt ((r : ℝ) * (t : ℝ) * (muL P G n ^ 2 + sigmaLSq P G n)))
-      atTop (id : ℝ → ℝ) (fun _ ↦ P) (gaussianReal 0 1) :=
-  TendstoInDistribution.of_tendsto_charFun_filter (fun t ↦ (((measurable_totalLoss
+      atTop (id : ℝ → ℝ) (fun _ ↦ P) (gaussianReal 0 1) := by
+  exact TendstoInDistribution.of_tendsto_charFun_filter (fun t ↦ (((measurable_totalLoss
     h4.measurable_copy (hN.isCountingProcess.measurable t) n).sub_const _).div_const
       _).aemeasurable) aemeasurable_id fun u ↦ by
     rw [Measure.map_id]; exact tendsto_charFun_normalized_totalLoss_poisson h1 h4 hr hN
       (h4.indepFun_counting_eventLoss n) (muL_sq_add_sigmaLSq_pos h1 h3 h4 hσS) u
 
-/-- **Remark 13(a)** (`\label{rmk3b}`): Uniform Gaussian CDF approximation for homogeneous
+/-- **Remark 13(a)** (Section 3.4): Uniform Gaussian CDF approximation for homogeneous
 Poisson total loss. -/
 theorem rmk3b_a (h1 : Assumption1 P G) (_h2 : Assumption2 P G) (h3 : Assumption3 P N)
     (h4 : Assumption4 P N I Z G Iₖ Zₖ Gₖ) {r : ℝ≥0} (hr : 0 < r)
@@ -679,7 +679,7 @@ private lemma cox_fubini_and_measurable [IsProbabilityMeasure P]
   exact (norm_sub_le_norm_sub_add_norm_sub _ (∫ ω, Ψ_k k (T t ω, (f₀ ω, f₂ ω)) ∂P) _).trans
     (by linarith)
 
-/-- **Theorem 12(b)** (`\label{thm4b}`): Normalized time-changed Cox loss `S(n, t)` converges to
+/-- **Theorem 12(b)** (Section 3.4): Normalized time-changed Cox loss `S(n, t)` converges to
 `N(0, 1)`. -/
 theorem thm4b_b [IsProbabilityMeasure P] (h1 : Assumption1 P G) (_h2 : Assumption2 P G)
     (h3 : Assumption3 P N) (h4 : Assumption4 P N I Z G Iₖ Zₖ Gₖ) {r : ℝ≥0} (hr : 0 < r)
@@ -729,7 +729,7 @@ theorem thm4b_b [IsProbabilityMeasure P] (h1 : Assumption1 P G) (_h2 : Assumptio
     (integrable_const (1 : ℝ)) (by filter_upwards [hT_top] with ω hω; exact hg_lim.comp hω)
   rwa [integral_const, probReal_univ, one_smul] at hlim
 
-/-- **Remark 13(b)** (`\label{rmk3b}`): Uniform Gaussian-mixture CDF approximation for
+/-- **Remark 13(b)** (Section 3.4): Uniform Gaussian-mixture CDF approximation for
 time-changed Cox loss. -/
 theorem rmk3b_b (h1 : Assumption1 P G) (_h2 : Assumption2 P G) (h3 : Assumption3 P N)
     (h4 : Assumption4 P N I Z G Iₖ Zₖ Gₖ) {r : ℝ≥0} (hr : 0 < r) {Ntilde : ℝ≥0 → Ω → ℕ}

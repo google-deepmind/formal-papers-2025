@@ -23,7 +23,7 @@ import TauCeti.Analysis.Calculus.Gradient
 
 Formalization of Section 2 (`sec_ps`), Euler properties (`euler_thm`, `second_kkt`), loss
 regularity (`ass_loss`), and origin criticality (`0_crit_lemma`) from Kumar & Haupt,
-`arXiv:2502.15952v1`.
+`arXiv:2502.15952v3`.
 
 ## Main declarations
 

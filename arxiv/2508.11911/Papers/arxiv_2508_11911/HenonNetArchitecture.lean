@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yongsheng Chen, Wei Guo, Qi Tang, Xinghui
    Zhong, "Reduced-Order Modeling of Hamiltonian Dynamics Based on Symplectic Neural Networks",
-   arXiv:2508.11911, https://arxiv.org/abs/2508.11911, DOI: https://doi.org/10.1137/25m1791238.
+   arXiv:2508.11911v2, https://arxiv.org/abs/2508.11911, DOI: https://doi.org/10.1137/25m1791238.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -117,9 +117,9 @@ private lemma toEuclideanLin_mul_apply {α β γ : Type*} [Fintype α] [Fintype 
     Matrix.toEuclideanLin A (Matrix.toEuclideanLin B x) = Matrix.toEuclideanLin (A * B) x := by
   change (Matrix.toEuclideanLin A ∘ₗ Matrix.toEuclideanLin B) x = _; rw [← Matrix.toLpLin_mul]
 
-/-! ### Section 3.1: Reversible Hénon steps, Erratum 1, and signed Hénon steps -/
+/-! ### Section 3.1: Reversible Hénon steps, anti-symplecticity, and signed Hénon steps -/
 
-section SingleStepAndErratumOne
+section SingleAndSignedHenonSteps
 
 variable {n : ℕ}
 
@@ -272,7 +272,7 @@ theorem isSymplecticMap_signedHenonStepInv {V : EuclideanSpace ℝ (Fin n) → �
         rw [Matrix.transpose_mul]; simp only [Matrix.mul_assoc]
     _ = poissonMatrix n := by simp [hmul]
 
-end SingleStepAndErratumOne
+end SingleAndSignedHenonSteps
 
 /-! ### Section 3.1: Feedforward HénonNets, analytical inverse, and universal approximation -/
 

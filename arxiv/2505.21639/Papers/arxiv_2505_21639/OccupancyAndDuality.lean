@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mauricio Junca, Esteban Leiva,
    "Apprenticeship learning with prior beliefs using inverse optimization", arXiv:2505.21639
-   (v1), https://arxiv.org/abs/2505.21639, DOI: https://doi.org/10.1007/s10994-026-07019-9.
+   (v2), https://arxiv.org/abs/2505.21639, DOI: https://doi.org/10.1007/s10994-026-07019-9.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2505_21639.Defs
 This module formalizes Proposition 1 (`prop:puterman`), the primal-dual MDP linear programs
 (`eq:MDP-P`, `eq:MDP-D`), Proposition 2 (`prop:complementaryslackness`), strict-positivity dual
 uniqueness, and policy-evaluation slack orthogonality for Mauricio Junca and Esteban Leiva,
-*"Apprenticeship learning with prior beliefs using inverse optimization"* (`arXiv:2505.21639v1`).
+*"Apprenticeship learning with prior beliefs using inverse optimization"* (`arXiv:2505.21639v2`).
 
 ## Main declarations
 

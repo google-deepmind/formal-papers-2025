@@ -13,16 +13,17 @@ sources:
     authors:
       - "Christine Cho"
       - "James Oxley"
-    id: "https://arxiv.org/abs/2501.15606v1"
+    id: "https://arxiv.org/abs/2501.15606v3"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2025
-    url: "https://arxiv.org/abs/2501.15606v1"
+    url: "https://arxiv.org/abs/2501.15606v3"
     source_category: "arxiv"
-    arxiv: "2501.15606v1"
+    arxiv: "2501.15606"
+    arxiv_version: "v3"
     doi: "10.1016/j.aam.2025.102933"
 
 related_formalizations:

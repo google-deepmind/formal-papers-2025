@@ -1,8 +1,10 @@
 # Formalization of *On harmonic approximation of Lipschitz functions on compacts in $\mathbb{R}^d$*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-The following statement discrepancies appear in the compiled source `AP_RD.tex` (`arXiv:2508.02798v1`, Nikolai A. Shirokov and Andrei V. Vasin, *"On harmonic approximation of Lipschitz functions on compacts in $\mathbb{R}^d$"*) under the paper's standing assumptions. Both are accompanied by compiling counterexamples in `Papers/arxiv_2508_02798/ErrataCounterexamples.lean` and repaired in the formalization.
+The following statement discrepancies appear in the compiled source `AP_RD.tex` (`arXiv:2508.02798v2`, Nikolai A. Shirokov and Andrei V. Vasin, *"On harmonic approximation of Lipschitz functions on compacts in $\mathbb{R}^d$"*) under the paper's standing assumptions. Both are accompanied by compiling counterexamples in `Papers/arxiv_2508_02798/ErrataCounterexamples.lean` and repaired in the formalization.
 
 1. **Section 2.1, items (1)–(3) (`AP_RD.tex`, lines 189–192) — Compact support versus seminorm bound for nonzero constants**:
    - *Source statement*: For any compact $K \subset \mathbb{R}^d$, continuity modulus $\omega$, and $f \in \mathrm{Lip}_\omega(K)$, the paper states that the Whitney extension $\widetilde{f}$ satisfies simultaneously (1) $\widetilde{f} = f$ on $K$, (2) $\mathrm{supp}\,\widetilde{f} \subset R_0$ (compact support), and (3) $\|\widetilde{f}\|_\omega \le C \|f\|_\omega$ with $C > 0$ depending only on $K$.
@@ -21,14 +23,14 @@ The following statement discrepancies appear in the compiled source `AP_RD.tex` 
 - **Title**: *On harmonic approximation of Lipschitz functions on compacts in $\mathbb{R}^d$*
 - **Author(s)**: Nikolai A. Shirokov, Andrei V. Vasin
 - **Copyright**: Copyright © 2025 Nikolai A. Shirokov, Andrei V. Vasin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.02798 (`arXiv:2508.02798v1`); arXiv math.FA (2025)
+- **Source**: https://arxiv.org/abs/2508.02798 (`arXiv:2508.02798v2`); arXiv math.FA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This formalization covers all definitions, remarks, lemmas, propositions, and theorems of Shirokov and Vasin (`arXiv:2508.02798v1`, `AP_RD.tex`) in Euclidean space $\mathbb{R}^d$ (`EuclideanSpace ℝ (Fin d)`) for $d \ge 3$, proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Two minor statement discrepancies in the source preprint (Section 2.1's constant-function compact-support norm bound and the $\alpha = 0$ case of `\eqref{efe}` in Lemma `\ref{ldif}`) are documented with explicit counterexamples in `## Formalization Notes` and `Papers/arxiv_2508_02798/ErrataCounterexamples.lean`, and repaired cleanly in the proofs of Theorem 2 and Proposition 1.
+This formalization covers all definitions, remarks, lemmas, propositions, and theorems of Shirokov and Vasin (`arXiv:2508.02798v2`, `AP_RD.tex`) in Euclidean space $\mathbb{R}^d$ (`EuclideanSpace ℝ (Fin d)`) for $d \ge 3$, proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Two minor statement discrepancies in the source preprint (Section 2.1's constant-function compact-support norm bound and the $\alpha = 0$ case of `\eqref{efe}` in Lemma `\ref{ldif}`) are documented with explicit counterexamples in `## Formalization Notes` and `Papers/arxiv_2508_02798/ErrataCounterexamples.lean`, and repaired cleanly in the proofs of Theorem 2 and Proposition 1.
 
 ### Main Results
 
@@ -70,7 +72,7 @@ This formalization covers all definitions, remarks, lemmas, propositions, and th
 
 ## Source Correspondence
 
-| Source (`AP_RD.tex`, `arXiv:2508.02798v1`) | Lean Declaration |
+| Source (`AP_RD.tex`, `arXiv:2508.02798v2`) | Lean Declaration |
 |:--- |:--- |
 | Definition (Porous set, lines 118–121) | `Papers.arxiv_2508_02798.IsPorousCompact`, `Metric.IsVolumePorous` |
 | Remark 1 (Ahlfors–David regular sets, lines 122–130) | `Papers.arxiv_2508_02798.ahlforsDavidRegular_isPorousCompact` |

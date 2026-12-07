@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vasily Buslov, "When a forest, narrowed to
    an atom of subset algebra, turns out to be a tree", arXiv:2501.19068,
-   https://arxiv.org/abs/2501.19068v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2501.19068v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ public import Papers.arxiv_2501_19068.TreePartition
 
 This module formalizes the two concrete finite weighted digraph examples from Vasily Buslov,
 *"When a forest, narrowed to an atom of subset algebra, turns out to be a tree"*
-(`arXiv:2501.19068v1`), under standard Lean axioms:
+(`arXiv:2501.19068v3`), under standard Lean axioms:
 
 1. **Six-vertex digraph with a two-vertex unlabeled atom**:
    `Ex1Vert`, `ex1WeightedDigraph`, `ex1ForestF`, `ex1ForestF'`, `ex1Forest3`, atoms `ex1AtomL`,
@@ -36,7 +36,7 @@ This module formalizes the two concrete finite weighted digraph examples from Va
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2501.19068v1`):
+- `main.tex` (`arXiv:2501.19068v3`):
   - Lines 1281--1392 (Figure 9 `\label{woody}`, Example 1): `Ex1Vert`, `ex1WeightedDigraph`,
     `ex1ForestF`, `ex1ForestF'`, `ex1Forest3`, `ex1AtomL`, `ex1AtomU`, `ex1AtomM`, `ex1SetA`,
     `ex1SetA'`, and the minimal-forest, atom, labeled/unlabeled, and tree-partition theorems.
@@ -46,7 +46,7 @@ This module formalizes the two concrete finite weighted digraph examples from Va
 
 ## Formalization Notes
 
-- `main.tex:1424, 1507` (`arXiv:2501.19068v1`, Example 2) asserts
+- `main.tex:1424, 1507` (`arXiv:2501.19068v3`, Example 2) asserts
   `{F_k} = F^k = \tilde{F}^k` for `k ∈ {1, 2, 3, 4}` and `F_1|_{a,b,c} ∉ F^2|_{a,b,c}` (missing
   the minimal-weight tilde on `F^2` and `F^3`). Both `ex2Graph.kInForests 2` (`5` forests) and
   `ex2Graph.kInForests 3` (`4` forests) contain heavier non-minimal forests; in particular,

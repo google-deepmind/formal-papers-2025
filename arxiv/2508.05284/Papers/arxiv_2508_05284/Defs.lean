@@ -56,15 +56,15 @@ function codes over a field `F` under standard Lean axioms:
 ## Source correspondence
 
 * `arXiv:2508.05284v1` (`main.tex`):
-  - Section 1.1 (`\label{sec:NotationDefinitions}`, lines 367–400): `nodalModulus`,
+  - Section 1.1 (lines 367–400): `nodalModulus`,
     `IsReducedTuple`, `isReducedTuple_iff_gcd`.
-  - Definition 1.1 (`\label{def:PolyDistance}`, lines 415–426): `SrfWord`, `srfErrorSupport`,
+  - Definition 1.1 (lines 415–426): `SrfWord`, `srfErrorSupport`,
     `srfErrorVal`, `srfErrorLocator`, `srfTruthLocator`, `srfDist`.
-  - Problem 1.2 (`\label{SRFRwE_Problem}`, lines 430–441): `IsSrfrweSolution`.
-  - Definition 2.1 (`\label{def:SRF}`, lines 501–523): `srfEval`, `srfCode`,
+  - Problem 1.2 (lines 430–441): `IsSrfrweSolution`.
+  - Definition 2.1 (lines 501–523): `srfEval`, `srfCode`,
     `ratFunc_eq_of_srfEval_eq`, `unit_smul_of_srfEval_eq`.
   - Remark 2.2 (lines 534–538): `isSrfrweSolution_iff_mem_srfCode_and_dist_le`.
-  - Lemma 2.4 (`\label{lm:minDistSRFcode}`, lines 609–622): `lt_srfDist_of_mem_srfCode`,
+  - Lemma 2.4 (lines 609–622): `lt_srfDist_of_mem_srfCode`,
     `le_srfDist_add_of_mem_srfCode`.
 -/
 

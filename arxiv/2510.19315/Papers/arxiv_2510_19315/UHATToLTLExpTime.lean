@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pascal Bergsträßer, Ryan Cotterell, Anthony
-   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v1),
+   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v3),
    https://arxiv.org/abs/2510.19315. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ This module proves that the encoding-length caps in `uhatToLTLPad` never trigger
 
 * `exists_computableInO_uhatToLTL`: `uhatToLTL` is computable in exponential time and space
   `O(2 ^ ((uhatSize T + 1) ^ k))`.
-* `uhat_to_ltl_expTime`: **Proposition 12 (`prop:UHAT-LTL`)** of `arXiv:2510.19315v1`.
+* `uhat_to_ltl_expTime`: **Proposition 12 (`prop:UHAT-LTL`)** of `arXiv:2510.19315v3`.
 -/
 
 public section

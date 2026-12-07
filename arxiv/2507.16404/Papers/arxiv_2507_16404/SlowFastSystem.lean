@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: J. Anglada Lloveras, M. Aguareles, E.
    Barrabés, "Analysis of travelling wave equations in sorption processes", arXiv:2507.16404
-   (v1), https://arxiv.org/abs/2507.16404. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2507.16404. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 Formalization of the slow-fast decomposition in Subsection 3.2 (`\label{sec:TWComp}`, lines 492–560,
 including Figure `Slow-fast-dynamics2.png`, `\label{fig:slow-fast-layers}`) of J. Anglada Lloveras,
 M. Aguareles, and E. Barrabés, *Analysis of travelling-wave equations in sorption processes*
-(`arXiv:2507.16404v1`):
+(`arXiv:2507.16404v3`):
 
 1. **Slow-time system (`\eqref{eq:slow-fast1}`)**: equivalence between the second-order ODE
    `\eqref{eq:ODE2n}` and the first-order slow-time system `y' = z`,
@@ -54,7 +54,7 @@ M. Aguareles, and E. Barrabés, *Analysis of travelling-wave equations in sorpti
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2507.16404v1`), `\label{sec:TWComp}`,
+- `main.tex` (`arXiv:2507.16404v3`), `\label{sec:TWComp}`,
   `\label{eq:slow-fast1}`, `\label{eq:slowset}`, `\label{eq:slow-fast2}`, `\label{eq:slow-fast3}`,
   and Figure `Slow-fast-dynamics2.png` (`\label{fig:slow-fast-layers}`).
 -/

@@ -56,24 +56,24 @@ This module formalizes Section 2 (*Preliminaries and Notation*) of Barker, Dong,
 
 ## Main declarations
 
-* `Papers.«arxiv-2510.22349».StrictPointwiseLt`,
-  `Papers.«arxiv-2510.22349».monotone_iff_map_nonneg`,
-  `Papers.«arxiv-2510.22349».hatConst`.
-* `Papers.«arxiv-2510.22349».MemBCk`, `Papers.«arxiv-2510.22349».BCk`,
-  `Papers.«arxiv-2510.22349».memBCk_three_iff_memW3InftyReal`.
-* `Papers.«arxiv-2510.22349».SobolevW1p`, `Papers.«arxiv-2510.22349».SobolevW2Infty`,
-  `Papers.«arxiv-2510.22349».SobolevW3Infty`,
-  `Papers.«arxiv-2510.22349».exists_continuousRepresentative_w1p`,
-  `Papers.«arxiv-2510.22349».sobolevW1pToBCL`,
-  `Papers.«arxiv-2510.22349».sobolevW1pToLpTopL`,
-  `Papers.«arxiv-2510.22349».sobolevW1p_embedding_linfty`,
-  `Papers.«arxiv-2510.22349».sobolevW2InftyEquiv`,
-  `Papers.«arxiv-2510.22349».sobolevW3InftyEquiv`,
-  `Papers.«arxiv-2510.22349».MemBCk.exists_wkp_value_ae_eq`,
-  `Papers.«arxiv-2510.22349».hasDerivAt_sobolevW1pToBCL_of_continuous`,
-  `Papers.«arxiv-2510.22349».exists_bck_one_w2Infty`,
-  `Papers.«arxiv-2510.22349».exists_bck_two_w3Infty`.
-* `Papers.«arxiv-2510.22349».rouche_theorem`.
+* `Papers.arxiv_2510_22349.StrictPointwiseLt`,
+  `Papers.arxiv_2510_22349.monotone_iff_map_nonneg`,
+  `Papers.arxiv_2510_22349.hatConst`.
+* `Papers.arxiv_2510_22349.MemBCk`, `Papers.arxiv_2510_22349.BCk`,
+  `Papers.arxiv_2510_22349.memBCk_three_iff_memW3InftyReal`.
+* `Papers.arxiv_2510_22349.SobolevW1p`, `Papers.arxiv_2510_22349.SobolevW2Infty`,
+  `Papers.arxiv_2510_22349.SobolevW3Infty`,
+  `Papers.arxiv_2510_22349.exists_continuousRepresentative_w1p`,
+  `Papers.arxiv_2510_22349.sobolevW1pToBCL`,
+  `Papers.arxiv_2510_22349.sobolevW1pToLpTopL`,
+  `Papers.arxiv_2510_22349.sobolevW1p_embedding_linfty`,
+  `Papers.arxiv_2510_22349.sobolevW2InftyEquiv`,
+  `Papers.arxiv_2510_22349.sobolevW3InftyEquiv`,
+  `Papers.arxiv_2510_22349.MemBCk.exists_wkp_value_ae_eq`,
+  `Papers.arxiv_2510_22349.hasDerivAt_sobolevW1pToBCL_of_continuous`,
+  `Papers.arxiv_2510_22349.exists_bck_one_w2Infty`,
+  `Papers.arxiv_2510_22349.exists_bck_two_w3Infty`.
+* `Papers.arxiv_2510_22349.rouche_theorem`.
 
 ## Source correspondence
 
@@ -86,7 +86,7 @@ This module formalizes Section 2 (*Preliminaries and Notation*) of Barker, Dong,
     `SobolevW1p`, `exists_continuousRepresentative_w1p`, `sobolevW1p_embedding_linfty`.
   * Inductive characterizations of `W^{2,∞}(ℝ, ℝ)` and `W^{3,∞}(ℝ, ℝ)` (lines 424–462):
     `SobolevW2Infty`, `SobolevW3Infty`, `sobolevW2InftyEquiv`, `sobolevW3InftyEquiv`.
-  * Theorem `\label{Rouche}` (lines 473–484): `rouche_theorem`.
+  * Theorem 2.5 (lines 473–484): `rouche_theorem`.
 -/
 
 public section
@@ -1067,7 +1067,7 @@ private lemma exists_isolatedZero_open_nhds {A : Set ℂ} (hA_open : IsOpen A)
   by_contra hwz
   exact hrne hw.1 hwz hhw
 
-/-- **Rouché's theorem on simply connected planar domains** (Section 2.2, Theorem `\label{Rouche}`):
+/-- **Rouché's theorem on simply connected planar domains** (Section 2.2, Theorem 2.5):
 if `A ⊆ ℂ` is an open simply-connected domain, `f` and `g` are analytic on `A`, `γ : [a, b] → ℂ`
 is a piecewise-`C¹` circuit (`a < b`, `γ a = γ b`) in `A \ {z ∈ A | f z = 0}`, and
 `‖g (γ t)‖ < ‖f (γ t)‖` for all `t ∈ [a, b]`, then:

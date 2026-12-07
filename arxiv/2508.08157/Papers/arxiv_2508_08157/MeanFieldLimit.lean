@@ -25,7 +25,7 @@ public import Papers.arxiv_2508_08157.WassersteinStability
 
 Quantitative `W_∞` / `ℓ^∞` Lipschitz continuity of opinion support diameters, the empirical-leader
 bridge from `\eqref{pde1}` to `\eqref{pde2}`, and the quantitative mean-field limit theorems on
-`EuclideanSpace ℝ (Fin d)` (`arXiv:2508.08157v2`, Section 4.2, Lemma `\ref{4.3}`,
+`EuclideanSpace ℝ (Fin d)` (`arXiv:2508.08157v1`, Section 4.2, Lemma `\ref{4.3}`,
 Lemma `\ref{stab}`).
 
 ## Main declarations

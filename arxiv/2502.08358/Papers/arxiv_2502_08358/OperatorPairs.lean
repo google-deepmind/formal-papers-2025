@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Markus Faulhuber, "Operator-isomorphism
-   pairs and Zak transform methods for the study of Gabor systems", arXiv:2502.08358 (v1),
+   pairs and Zak transform methods for the study of Gabor systems", arXiv:2502.08358 (v2),
    https://arxiv.org/abs/2502.08358. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import PaperLib.Analysis.SeipSamplingInterpolation.HilbertFrame
 # Operator-Isomorphism Pairs and Intertwining of Time-Frequency Shifts
 
 Formalization of Sections 1–3 of Markus Faulhuber, *"Operator-isomorphism pairs and Zak
-transform methods for the study of Gabor systems"*, `arXiv:2502.08358v1` (2025).
+transform methods for the study of Gabor systems"*, `arXiv:2502.08358v2` (2025).
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ transform methods for the study of Gabor systems"*, `arXiv:2502.08358v1` (2025).
 
 ## Source correspondence
 
-From `Zak_SampTA_Faulhuber.tex` (`arXiv:2502.08358v1`):
+From `Zak_SampTA_Faulhuber.tex` (`arXiv:2502.08358v2`):
 - Section 1 (`lines 64–76`): `L2R`, `translateOp`, `modulateOp`, `tfShift`,
   `translateOp_modulateOp_comm` (`eq:CR`), `gaborFamily`.
 - Section 2 (`lines 97–123`): `multiGaborFamily`, `IsGaborSystemFrame`, `IsSingleGaborFrame`,

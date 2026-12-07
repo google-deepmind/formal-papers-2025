@@ -21,7 +21,7 @@ import TauCeti.Analysis.Calculus.Gradient
 # Feed-Forward Sparsity Joint Non-Vacuity Example (`bal_r1_kkt`, `main_thm_sp`)
 
 Concrete intended-domain joint non-vacuity example for Lemma `\label{bal_r1_kkt}` and Theorem
-`\label{main_thm_sp}` from Kumar & Haupt, `arXiv:2502.15952v1`.
+`\label{main_thm_sp}` from Kumar & Haupt, `arXiv:2502.15952v3`.
 
 Constructs a 2-layer homogeneous feed-forward network (`M = 2`, widths `![1, 2, 1]`, cubic ReLU
 activation `σ(t) = max(t, 0)^3` with `p = 3`, `α = 0`, total homogeneity degree `L = 4`), a

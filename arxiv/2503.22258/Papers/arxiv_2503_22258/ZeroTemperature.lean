@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andreas Habring, Alexander Falk, Martin
    Zach, Thomas Pock, "Diffusion at Absolute Zero: Langevin Sampling using Successive Moreau
-   Envelopes [journal paper]", arXiv:2503.22258, https://arxiv.org/abs/2503.22258. Original
+   Envelopes [journal paper]", arXiv:2503.22258v3, https://arxiv.org/abs/2503.22258. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,12 +27,12 @@ import TauCeti.MeasureTheory.Integral.Exp.Decay
 import TauCeti.MeasureTheory.Measure.TotalVariation.Basic
 
 /-!
-# Zero-Temperature Limit and Relation to Diffusion Models (`arXiv:2503.22258`, §4.4)
+# Zero-Temperature Limit and Relation to Diffusion Models (`arXiv:2503.22258v3`, §4.3)
 
-Formalizes Section 4.4 of Habring, Falk, Zach, and Pock (*Diffusion at Absolute Zero: Langevin
-Sampling using Successive Moreau Envelopes*, `arXiv:2503.22258`), connecting the Boltzmann-annealed
-diffusion potential $G_T^t$ (`diffusionPotential`) to the Moreau envelope $M_G^t$ (`moreauEnv`) in
-the zero-temperature limit $T \to 0^+$.
+Formalizes Section 4.3 of Habring, Falk, Zach, and Pock (*Diffusion at Absolute Zero: Langevin
+Sampling using Successive Moreau Envelopes*, `arXiv:2503.22258v3`), connecting the
+Boltzmann-annealed diffusion potential $G_T^t$ (`diffusionPotential`) to the Moreau envelope $M_G^t$
+(`moreauEnv`) in the zero-temperature limit $T \to 0^+$.
 
 ## Main declarations
 
@@ -57,12 +57,12 @@ the zero-temperature limit $T \to 0^+$.
 
 ## Source correspondence
 
-* `main.tex:957-1072` (`\label{eq:diff_pot}`, `\label{prop:diffusion_potential}`)
-* `main.tex:1074-1129` (`\label{prop:zero_temp_TV}`)
-* `main.tex:1132-1178` (`\label{prop:diffusion_gradient}`)
+* `main.tex:957-1072` (Eq. (4.24), Proposition 4.24)
+* `main.tex:1074-1129` (Proposition 4.25)
+* `main.tex:1132-1178` (Proposition 4.26)
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

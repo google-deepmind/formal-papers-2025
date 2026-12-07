@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lilith Orion Hafner, Adriano Meligrana,
    "Exact and Efficient Sampling from Dynamic Discrete Distributions with Finite-Precision
-   Weights", arXiv:2506.14062 (v1), https://arxiv.org/abs/2506.14062. Original paper copyright
+   Weights", arXiv:2506.14062 (v2), https://arxiv.org/abs/2506.14062. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ This module integrates the two-stage exact rejection sampler and coupled executi
 of `CombinedSampler` with the stateful dynamic bucket structure, lazy pre-sample shift
 restoration, and amortized update/space guarantees of `DynamicUpdates` to establish the complete
 end-to-end correctness and performance guarantees of Exact BUcket Sampling (EBUS) for Hafner and
-Meligrana (`arXiv:2506.14062v1`) in Lean with standard Lean axioms.
+Meligrana (`arXiv:2506.14062v2`) in Lean with standard Lean axioms.
 
 ## Main declarations
 
@@ -69,7 +69,7 @@ Meligrana (`arXiv:2506.14062v1`) in Lean with standard Lean axioms.
 ## Formalization notes
 
 See `Papers/arxiv-2506.14062/README.md` (`## Formalization Notes`) for two proof-step notes in
-`arXiv:2506.14062v1` (`lem:boundary-refinement` minimal-`D` stopping in Appendix A, witnessed by
+`arXiv:2506.14062v2` (`lem:boundary-refinement` minimal-`D` stopping in Appendix A, witnessed by
 `exists_min_terminating_digit_s_neg`; and `thm:max-updated-levels` post-insertion `max G G'`
 safety in Section 3.3, witnessed by `exists_eagerDecrease_old_shift_post_insertion_unsafe`).
 -/

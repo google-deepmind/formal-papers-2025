@@ -46,25 +46,24 @@ the variational-analysis carriers from `PaperLib.Optimization.VariationalAnalysi
 
 ## Source correspondence
 
-- Composite model `\eqref{model}` and Assumption 1 `\label{ass-g}` (`Final_version.tex:95-110`).
-- Residual `\eqref{eq-Rx}` and Definition 2.1 `\label{def-Lspoint}` (`Final_version.tex:120-180`).
-- Forward-backward envelope `\eqref{def-fbe}` (`Final_version.tex:313-318`).
-- Generalized Hessian `\eqref{GJac-Fgam}`, Assumption 2 `\label{ass-prox-regular}`, Algorithm 1
-  `\label{hybrid}`, and Assumption 3 `\label{ass-bounded}` (`Final_version.tex:453-559`).
-- Asymptotic notation `\eqref{Fstar}` (`Final_version.tex:648-651`).
-- Assumption 4 `\label{ass-local}` and conditions `(C1)`–`(C3)` (`Final_version.tex:736-789`).
+- Composite model `Eq. (1)` and Assumption 1 (`Final_version.tex:95-110`).
+- Residual `Eq. (2)` and Definition 2.1 (`Final_version.tex:120-180`).
+- Forward-backward envelope `Eq. (11)` (`Final_version.tex:313-318`).
+- Generalized Hessian `Eq. (14)`, Assumption 2, Algorithm 1, and Assumption 3
+  (`Final_version.tex:453-559`).
+- Asymptotic notation `Eq. (17)` (`Final_version.tex:648-651`).
+- Assumption 4 and conditions `(C1)`–`(C3)` (`Final_version.tex:736-789`).
 
 ## Source clarifications
 
-- Assumption 1(i) (`\label{ass-g}`, `Final_version.tex:101-103`) states only that `O ⊃ dom g` is
-  open; Lemma 2.2(ii) requires `Convex ℝ O` so line segments in `O`
-  remain inside `O` (counterexample in `Preliminaries.lean`; see `README.md`).
-- Proposition 4.1(ii) (`\label{prop-supp}`, `Final_version.tex:622-624`) invokes
-  [Themelis–Stella–Patrinos 2018, Theorem 4.7] at cluster points without stating its modulus
-  requirement `r < L̃`; `IsClusterProxModulusBounded` records this condition explicitly (with
-  counterexample in `ClusterProperties.lean` and unconditional verification for the paper's `ℓ_q`
-  and fused-`ℓ_0` regularizers in `LqExamples.lean`, `FusedZeroProxRegular.lean`, and
-  `FusedZeroExamples.lean`).
+- Assumption 1(i) (`Final_version.tex:101-103`) states only that `O ⊃ dom g` is open;
+  Lemma 2.2(ii) requires `Convex ℝ O` so line segments in `O` remain inside `O` (counterexample
+  in `Preliminaries.lean`; see `README.md`).
+- Proposition 4.1(ii) (`Final_version.tex:622-624`) invokes [Themelis–Stella–Patrinos 2018,
+  Theorem 4.7] at cluster points without stating its modulus requirement `r < L̃`;
+  `IsClusterProxModulusBounded` records this condition explicitly (with counterexample in
+  `ClusterProperties.lean` and unconditional verification for the paper's `ℓ_q` and fused-`ℓ_0`
+  regularizers in `LqExamples.lean`, `FusedZeroProxRegular.lean`, and `FusedZeroExamples.lean`).
 -/
 
 public section
@@ -88,7 +87,7 @@ theorem effDom_def (h : E → EReal) : effDom h = {x : E | h x ≠ ⊤} := by rf
 @[simp, grind =]
 theorem mem_effDom_iff {h : E → EReal} {x : E} : x ∈ effDom h ↔ h x ≠ ⊤ := by rfl
 
-/-- Composite objective `F(x) := f(x) + g(x)` of problem `\eqref{model}`. -/
+/-- Composite objective `F(x) := f(x) + g(x)` of problem `Eq. (1)`. -/
 noncomputable def compositeObj (f : E → ℝ) (g : E → EReal) (x : E) : EReal := (f x : EReal) + g x
 
 theorem compositeObj_def (f : E → ℝ) (g : E → EReal) :
@@ -148,7 +147,7 @@ noncomputable def minSupportAbs (x : EuclideanSpace ℝ (Fin n)) : EReal :=
 theorem minSupportAbs_def (x : EuclideanSpace ℝ (Fin n)) :
     minSupportAbs x = ⨅ i ∈ vecSupport x, ((|x i| : ℝ) : EReal) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem coe_le_minSupportAbs_iff {x : EuclideanSpace ℝ (Fin n)} {ν : ℝ} :
     (ν : EReal) ≤ minSupportAbs x ↔ ∀ i : Fin n, x i ≠ 0 → ν ≤ |x i| := by
   simp [minSupportAbs]
@@ -193,7 +192,7 @@ section HilbertOperators
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
-/-- Proximal-gradient mapping `𝒯_γ(x) := 𝒫_γ g(x - γ ∇f(x))` from `\eqref{eq-Rx}`. -/
+/-- Proximal-gradient mapping `𝒯_γ(x) := 𝒫_γ g(x - γ ∇f(x))` from `Eq. (2)`. -/
 noncomputable def pgMap (f : H → ℝ) (g : H → EReal) (γ : ℝ) (x : H) : Set H :=
   highOrderProxOp g 2 γ (x - γ • gradient f x)
 
@@ -204,15 +203,14 @@ theorem pgMap_def (f : H → ℝ) (g : H → EReal) (γ : ℝ) :
 theorem mem_pgMap_iff {f : H → ℝ} {g : H → EReal} {γ : ℝ} {x z : H} :
     z ∈ pgMap f g γ x ↔ z ∈ highOrderProxOp g 2 γ (x - γ • gradient f x) := by rfl
 
-/-- Set-valued proximal-gradient residual `ℛ_γ(x) := {γ⁻¹ (x - z) | z ∈ 𝒯_γ(x)}` (`\eqref{eq-Rx}`).
--/
+/-- Set-valued proximal-gradient residual `ℛ_γ(x) := {γ⁻¹ (x - z) | z ∈ 𝒯_γ(x)}` (`Eq. (2)`). -/
 noncomputable def pgResidualSet (f : H → ℝ) (g : H → EReal) (γ : ℝ) (x : H) : Set H :=
   (fun z : H ↦ γ⁻¹ • (x - z)) '' pgMap f g γ x
 
 theorem pgResidualSet_def (f : H → ℝ) (g : H → EReal) (γ : ℝ) (x : H) :
     pgResidualSet f g γ x = (fun z : H ↦ γ⁻¹ • (x - z)) '' pgMap f g γ x := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_pgResidualSet_iff {f : H → ℝ} {g : H → EReal} {γ : ℝ} {x r : H} :
     r ∈ pgResidualSet f g γ x ↔ ∃ z ∈ pgMap f g γ x, γ⁻¹ • (x - z) = r := by rfl
 
@@ -235,7 +233,7 @@ def IsLStationaryPoint (f : H → ℝ) (g : H → EReal) (x : H) : Prop :=
 theorem isLStationaryPoint_def (f : H → ℝ) (g : H → EReal) (x : H) :
     IsLStationaryPoint f g x = (∃ γ > (0 : ℝ), (0 : H) ∈ pgResidualSet f g γ x) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isLStationaryPoint_iff {f : H → ℝ} {g : H → EReal} {x : H} :
     IsLStationaryPoint f g x ↔ ∃ γ > (0 : ℝ), (0 : H) ∈ pgResidualSet f g γ x := by rfl
 
@@ -276,7 +274,7 @@ theorem hessianShift_apply (f : H → ℝ) (γ : ℝ) (x v : H) :
     hessianShift f γ x v = v - γ • fderiv ℝ (gradient f) x v := by rfl
 
 /-- Generalized Hessian `∂² F_γ(x) := {γ⁻¹ Q_γ(x)(I - W Q_γ(x)) | W ∈ ∂_C 𝒫_γ g(x - γ ∇f(x))}`
-from `\eqref{GJac-Fgam}` (`Final_version.tex:458-460`). -/
+from `Eq. (14)` (`Final_version.tex:458-460`). -/
 def fbeGenHessian (f : H → ℝ) (g : H → EReal) (γ : ℝ) (x : H) : Set (H →L[ℝ] H) :=
   {M : H →L[ℝ] H |
     ∃ W ∈ clarkeJacobian (proxSelection g γ) (x - γ • gradient f x),
@@ -290,7 +288,7 @@ theorem fbeGenHessian_def (f : H → ℝ) (g : H → EReal) (γ : ℝ) (x : H) :
           M = γ⁻¹ • (hessianShift f γ x).comp
             (ContinuousLinearMap.id ℝ H - W.comp (hessianShift f γ x))} := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_fbeGenHessian_iff {f : H → ℝ} {g : H → EReal} {γ : ℝ} {x : H} {M : H →L[ℝ] H} :
     M ∈ fbeGenHessian f g γ x ↔
       ∃ W ∈ clarkeJacobian (proxSelection g γ) (x - γ • gradient f x),
@@ -315,7 +313,7 @@ theorem isLocallySingleValuedLipschitzAt_def {E F : Type*} [PseudoMetricSpace E]
       (∃ U ∈ 𝓝 x, ∃ K : ℝ≥0, ∃ t : E → F, (∀ z ∈ U, T z = {t z}) ∧ LipschitzOnWith K t U) := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isLocallySingleValuedLipschitzAt_iff {E F : Type*} [PseudoMetricSpace E]
     [PseudoMetricSpace F] {T : E → Set F} {x : E} :
     IsLocallySingleValuedLipschitzAt T x ↔
@@ -347,7 +345,7 @@ theorem isSuperlinearDirectionSeq_def {E : Type*} [SeminormedAddCommGroup E]
       (∃ c : ℕ → ℝ, Tendsto c atTop (𝓝 0) ∧
         ∀ᶠ k in atTop, Metric.infDist (x k + d k) S ≤ c k * Metric.infDist (x k) S) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isSuperlinearDirectionSeq_iff {E : Type*} [SeminormedAddCommGroup E]
     {x d : ℕ → E} {S : Set E} :
     IsSuperlinearDirectionSeq x d S ↔
@@ -361,11 +359,11 @@ def metricProjSet {E : Type*} [PseudoMetricSpace E] (S : Set E) (x : E) : Set E 
 theorem metricProjSet_def {E : Type*} [PseudoMetricSpace E] (S : Set E) (x : E) :
     metricProjSet S x = {z ∈ S | dist x z = Metric.infDist x S} := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_metricProjSet_iff {E : Type*} [PseudoMetricSpace E] {S : Set E} {x z : E} :
     z ∈ metricProjSet S x ↔ z ∈ S ∧ dist x z = Metric.infDist x S := by rfl
 
-/-- Admissible algorithmic constants for Algorithm 1 (`\label{hybrid}`, `Final_version.tex:466`). -/
+/-- Admissible algorithmic constants for Algorithm 1 (`Final_version.tex:466`). -/
 def IsPGSSNConstants (β α γBar L lTilde τ ϱ ςLow ςHigh σLow σHigh : ℝ) : Prop :=
   0 < β ∧ β < 1 ∧ 0 < α ∧ 1 / (L + α) ≤ γBar ∧ lTilde = L + 2 * α ∧
     0 < τ ∧ τ < 1 ∧ 0 < ϱ ∧ ϱ < 1 - τ ∧
@@ -377,7 +375,7 @@ theorem isPGSSNConstants_def (β α γBar L lTilde τ ϱ ςLow ςHigh σLow σHi
         0 < τ ∧ τ < 1 ∧ 0 < ϱ ∧ ϱ < 1 - τ ∧
         0 < ςLow ∧ ςLow < ςHigh ∧ 0 < σLow ∧ σLow < σHigh) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isPGSSNConstants_iff {β α γBar L lTilde τ ϱ ςLow ςHigh σLow σHigh : ℝ} :
     IsPGSSNConstants β α γBar L lTilde τ ϱ ςLow ςHigh σLow σHigh ↔
       0 < β ∧ β < 1 ∧ 0 < α ∧ 1 / (L + α) ≤ γBar ∧ lTilde = L + 2 * α ∧
@@ -411,7 +409,7 @@ theorem isCompositeRegular_def (O : Set (EuclideanSpace ℝ (Fin n)))
         IsProperPotential g ∧ LowerSemicontinuous g ∧
         ∃ fLow : ℝ, ∀ x : EuclideanSpace ℝ (Fin n), (fLow : EReal) ≤ compositeObj f g x) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isCompositeRegular_iff {O : Set (EuclideanSpace ℝ (Fin n))}
     {f : EuclideanSpace ℝ (Fin n) → ℝ} {g : EuclideanSpace ℝ (Fin n) → EReal} {L L₂ : ℝ} :
     IsCompositeRegular O f g L L₂ ↔
@@ -420,6 +418,14 @@ theorem isCompositeRegular_iff {O : Set (EuclideanSpace ℝ (Fin n))}
         (∀ x ∈ O, ∀ y ∈ O, ‖fderiv ℝ (gradient f) x - fderiv ℝ (gradient f) y‖ ≤ L₂ * ‖x - y‖) ∧
         IsProperPotential g ∧ LowerSemicontinuous g ∧
         ∃ fLow : ℝ, ∀ x : EuclideanSpace ℝ (Fin n), (fLow : EReal) ≤ compositeObj f g x := by rfl
+
+theorem IsCompositeRegular.isOpen {O : Set (EuclideanSpace ℝ (Fin n))}
+    {f : EuclideanSpace ℝ (Fin n) → ℝ} {g : EuclideanSpace ℝ (Fin n) → EReal} {L L₂ : ℝ}
+    (h : IsCompositeRegular O f g L L₂) : IsOpen O := h.1
+
+theorem IsCompositeRegular.contDiffOn {O : Set (EuclideanSpace ℝ (Fin n))}
+    {f : EuclideanSpace ℝ (Fin n) → ℝ} {g : EuclideanSpace ℝ (Fin n) → EReal} {L L₂ : ℝ}
+    (h : IsCompositeRegular O f g L L₂) : ContDiffOn ℝ 2 f O := h.2.2.2.2.2.1
 
 /-- Prox-regularity and prox-boundedness assumption (`Assumption 2`). -/
 def IsProxRegularObjective (g : EuclideanSpace ℝ (Fin n) → EReal) (L : ℝ) : Prop :=
@@ -430,7 +436,7 @@ theorem isProxRegularObjective_def (g : EuclideanSpace ℝ (Fin n) → EReal) (L
       ((∀ x ∈ effDom g, IsProxRegularAt g x) ∧
         ENNReal.ofReal (1 / L) ≤ highOrderProxThreshold g 2) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isProxRegularObjective_iff {g : EuclideanSpace ℝ (Fin n) → EReal} {L : ℝ} :
     IsProxRegularObjective g L ↔
       (∀ x ∈ effDom g, IsProxRegularAt g x) ∧
@@ -499,7 +505,7 @@ theorem isSSNLineSearchAccepted_def (O : Set (EuclideanSpace ℝ (Fin n)))
           (forwardBackwardEnvelope f g γTilde x).toReal -
             ((γTilde - γTilde ^ 2 * L) / 4) * ‖pgResidual f g γTilde x‖ ^ 2) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isSSNLineSearchAccepted_iff {O : Set (EuclideanSpace ℝ (Fin n))}
     {f : EuclideanSpace ℝ (Fin n) → ℝ} {g : EuclideanSpace ℝ (Fin n) → EReal}
     {β L γTilde : ℝ} {x d : EuclideanSpace ℝ (Fin n)} {l : ℕ} :
@@ -545,7 +551,7 @@ theorem isPGSSNStep_def (O : Set (EuclideanSpace ℝ (Fin n)))
         IsLeast {j : ℕ | IsSSNLineSearchAccepted O f g β L γTilde x d j} l ∧
         yNext = ssnTrialPoint f g β γTilde x d l) := by rfl
 
-/-- Infinite sequence generated by Algorithm 1 (`\label{hybrid}`, `Final_version.tex:532`). -/
+/-- Infinite sequence generated by Algorithm 1 (`Final_version.tex:532`). -/
 def IsPGSSNRun (O : Set (EuclideanSpace ℝ (Fin n)))
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (g : EuclideanSpace ℝ (Fin n) → EReal)
     (β α γBar L lTilde τ ϱ ςLow ςHigh σLow σHigh : ℝ)
@@ -565,7 +571,7 @@ theorem isPGSSNRun_def (O : Set (EuclideanSpace ℝ (Fin n)))
         ∀ k : ℕ, IsPGSSNStep O f g β α γBar L lTilde τ ϱ ςLow ςHigh σLow σHigh
           (y k) (x k) (y (k + 1)) (d k) (γ k) (γTilde k) (σ k) (ς k) (H k) (m k) (l k)) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isPGSSNRun_iff {O : Set (EuclideanSpace ℝ (Fin n))}
     {f : EuclideanSpace ℝ (Fin n) → ℝ} {g : EuclideanSpace ℝ (Fin n) → EReal}
     {β α γBar L lTilde τ ϱ ςLow ςHigh σLow σHigh : ℝ}
@@ -578,7 +584,7 @@ theorem isPGSSNRun_iff {O : Set (EuclideanSpace ℝ (Fin n))}
 
 /-! ### Asymptotic Envelope `F_*`, Stationary Set `𝒳*`, and Local Regime -/
 
-/-- Asymptotic forward-backward envelope `F_* := F_{L̃⁻¹}` (`\eqref{Fstar}`). -/
+/-- Asymptotic forward-backward envelope `F_* := F_{L̃⁻¹}` (`Eq. (17)`). -/
 noncomputable def fbeStar (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (g : EuclideanSpace ℝ (Fin n) → EReal) (lTilde : ℝ) (x : EuclideanSpace ℝ (Fin n)) : EReal :=
   forwardBackwardEnvelope f g lTilde⁻¹ x
@@ -592,7 +598,7 @@ theorem fbeStar_apply (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (g : EuclideanSpace ℝ (Fin n) → EReal) (lTilde : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     fbeStar f g lTilde x = forwardBackwardEnvelope f g lTilde⁻¹ x := by rfl
 
-/-- Asymptotic PG mapping `𝒯_* := 𝒯_{L̃⁻¹}` (`\eqref{Fstar}`). -/
+/-- Asymptotic PG mapping `𝒯_* := 𝒯_{L̃⁻¹}` (`Eq. (17)`). -/
 noncomputable def pgMapStar (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (g : EuclideanSpace ℝ (Fin n) → EReal) (lTilde : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : Set (EuclideanSpace ℝ (Fin n)) :=
@@ -607,7 +613,7 @@ theorem pgMapStar_apply (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (g : EuclideanSpace ℝ (Fin n) → EReal) (lTilde : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     pgMapStar f g lTilde x = pgMap f g lTilde⁻¹ x := by rfl
 
-/-- Asymptotic PG selection `pgSelection f g L̃⁻¹` (`\eqref{Fstar}`). -/
+/-- Asymptotic PG selection `pgSelection f g L̃⁻¹` (`Eq. (17)`). -/
 noncomputable def pgSelectionStar (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (g : EuclideanSpace ℝ (Fin n) → EReal) (lTilde : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
@@ -622,7 +628,7 @@ theorem pgSelectionStar_apply (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (g : EuclideanSpace ℝ (Fin n) → EReal) (lTilde : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     pgSelectionStar f g lTilde x = pgSelection f g lTilde⁻¹ x := by rfl
 
-/-- Set-valued asymptotic residual `ℛ_* := ℛ_{L̃⁻¹}` (`\eqref{Fstar}`). -/
+/-- Set-valued asymptotic residual `ℛ_* := ℛ_{L̃⁻¹}` (`Eq. (17)`). -/
 noncomputable def pgResidualSetStar (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (g : EuclideanSpace ℝ (Fin n) → EReal) (lTilde : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : Set (EuclideanSpace ℝ (Fin n)) :=
@@ -637,7 +643,7 @@ theorem pgResidualSetStar_apply (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (g : EuclideanSpace ℝ (Fin n) → EReal) (lTilde : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     pgResidualSetStar f g lTilde x = pgResidualSet f g lTilde⁻¹ x := by rfl
 
-/-- Single-valued asymptotic residual `pgResidual f g L̃⁻¹` (`\eqref{Fstar}`). -/
+/-- Single-valued asymptotic residual `pgResidual f g L̃⁻¹` (`Eq. (17)`). -/
 noncomputable def pgResidualStar (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (g : EuclideanSpace ℝ (Fin n) → EReal) (lTilde : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
@@ -652,7 +658,7 @@ theorem pgResidualStar_apply (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (g : EuclideanSpace ℝ (Fin n) → EReal) (lTilde : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     pgResidualStar f g lTilde x = pgResidual f g lTilde⁻¹ x := by rfl
 
-/-- Asymptotic stationary set `𝒳* := {x ∈ ℝⁿ | 0 ∈ ℛ_*(x)}` (`\eqref{Fstar}`). -/
+/-- Asymptotic stationary set `𝒳* := {x ∈ ℝⁿ | 0 ∈ ℛ_*(x)}` (`Eq. (17)`). -/
 def stationarySetStar (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (g : EuclideanSpace ℝ (Fin n) → EReal) (lTilde : ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x : EuclideanSpace ℝ (Fin n) | (0 : EuclideanSpace ℝ (Fin n)) ∈ pgResidualSetStar f g lTilde x}
@@ -688,7 +694,7 @@ theorem hasProxModulusLtAt_def (f : EuclideanSpace ℝ (Fin n) → ℝ)
             ∀ v ∈ innerLimitingSubdiff g z ∩ Metric.closedBall (-gradient f xStar) ε,
               (((g z).toReal + ⟪v, z' - z⟫ - (r / 2) * ‖z' - z‖ ^ 2 : ℝ) : EReal) ≤ g z') := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem hasProxModulusLtAt_iff {f : EuclideanSpace ℝ (Fin n) → ℝ}
     {g : EuclideanSpace ℝ (Fin n) → EReal} {lTilde : ℝ} {xStar : EuclideanSpace ℝ (Fin n)} :
     HasProxModulusLtAt f g lTilde xStar ↔
@@ -710,7 +716,7 @@ theorem isClusterProxModulusBounded_def (f : EuclideanSpace ℝ (Fin n) → ℝ)
     IsClusterProxModulusBounded f g lTilde x =
       (∀ xStar ∈ seqClusterSet x, HasProxModulusLtAt f g lTilde xStar) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isClusterProxModulusBounded_iff {f : EuclideanSpace ℝ (Fin n) → ℝ}
     {g : EuclideanSpace ℝ (Fin n) → EReal} {lTilde : ℝ} {x : ℕ → EuclideanSpace ℝ (Fin n)} :
     IsClusterProxModulusBounded f g lTilde x ↔
@@ -744,7 +750,7 @@ theorem isLocalConvergenceRegime_def (O : Set (EuclideanSpace ℝ (Fin n)))
             ∀ z ∈ Metric.closedBall xStar εBar ∩ stationarySetStar f g lTilde,
               fbeStar f g lTilde z = fbeStar f g lTilde xStar)) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isLocalConvergenceRegime_iff {O : Set (EuclideanSpace ℝ (Fin n))}
     {f : EuclideanSpace ℝ (Fin n) → ℝ} {g : EuclideanSpace ℝ (Fin n) → EReal} {lTilde : ℝ}
     {x : ℕ → EuclideanSpace ℝ (Fin n)} {xStar : EuclideanSpace ℝ (Fin n)} :
@@ -781,7 +787,7 @@ theorem hasCalmGenHessian_def (O : Set (EuclideanSpace ℝ (Fin n)))
               ∃ HBar ∈ fbeGenHessian f g lTilde⁻¹ xBar, ‖H - HBar‖ ≤ κ₁ * ‖x - xBar‖ ^ ρ₁) := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem hasCalmGenHessian_iff {O : Set (EuclideanSpace ℝ (Fin n))}
     {f : EuclideanSpace ℝ (Fin n) → ℝ} {g : EuclideanSpace ℝ (Fin n) → EReal}
     {lTilde τ : ℝ} {xStar : EuclideanSpace ℝ (Fin n)} :
@@ -811,7 +817,7 @@ theorem hasPosSemidefGenHessian_def (f : EuclideanSpace ℝ (Fin n) → ℝ)
           ∀ H ∈ fbeGenHessian f g lTilde⁻¹ x, ∀ d : EuclideanSpace ℝ (Fin n), 0 ≤ ⟪d, H d⟫) := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem hasPosSemidefGenHessian_iff {f : EuclideanSpace ℝ (Fin n) → ℝ}
     {g : EuclideanSpace ℝ (Fin n) → EReal} {lTilde : ℝ} {xStar : EuclideanSpace ℝ (Fin n)} :
     HasPosSemidefGenHessian f g lTilde xStar ↔
@@ -841,7 +847,7 @@ theorem hasOrderSemismoothResidual_def (O : Set (EuclideanSpace ℝ (Fin n)))
             ‖pgResidualStar f g lTilde y - pgResidualStar f g lTilde x - Jx (y - x)‖ ≤
               κ₂ * ‖y - x‖ ^ (1 + ρ₂)) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem hasOrderSemismoothResidual_iff {O : Set (EuclideanSpace ℝ (Fin n))}
     {f : EuclideanSpace ℝ (Fin n) → ℝ} {g : EuclideanSpace ℝ (Fin n) → EReal}
     {lTilde τ : ℝ} {xStar : EuclideanSpace ℝ (Fin n)} :

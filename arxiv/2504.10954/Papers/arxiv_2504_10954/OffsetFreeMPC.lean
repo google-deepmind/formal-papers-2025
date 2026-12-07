@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Irene Schimperna, Lea Bold, Karl Worthmann,
-   "Offset-free Nonlinear MPC with Koopman-based Surrogate Models", arXiv:2504.10954 (v1),
+   "Offset-free Nonlinear MPC with Koopman-based Surrogate Models", arXiv:2504.10954 (v2),
    https://arxiv.org/abs/2504.10954. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic
 This module formalizes the finite-horizon offset-free MPC problem, the reference calculator,
 Algorithm 1, and Theorem 1 part 2 (Section 4.1–4.2) of Irene Schimperna, Lea Bold, and Karl
 Worthmann, *"Offset-free Nonlinear MPC with Koopman-based Surrogate Models"*
-(`arXiv:2504.10954v1`), proved under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2504.10954v2`), proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 ## Main declarations
@@ -621,7 +621,7 @@ theorem counterexample_isReferenceFeasible_iff
     simp [counterexampleSystem]
 
 /-- **Case-2 Refutation of Theorem 1 Part 2 for Every Prediction Horizon $N \ge 1$**:
-Against Theorem 1 (`arxiv_version.tex:367-373`, `arXiv:2504.10954v1`): for **every** prediction
+Against Theorem 1 (`arxiv_version.tex:367-373`, `arXiv:2504.10954v2`): for **every** prediction
 horizon $N \ge 1$, the smooth control-affine polynomial plant
 $F(x, u) = \widehat{F}(x, u) = x + x^2 u$ on $\mathbb{R}^1$ with compact convex input constraint
 set $\mathbb{U} = [-2, 2]$, strictly positive-definite quadratic stage and steady-state costs

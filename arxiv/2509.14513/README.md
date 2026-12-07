@@ -1,5 +1,7 @@
 # Formalization of *An elementary approach to integral inequalities involving higher order derivatives* (`arXiv:2509.14513v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of the definitions, lemmas, main theorem, corollary, Sturm–Liouville theory, and all first- and second-order integral inequality examples from Bart Rosenzweig and Jonathan Stanfill, *An elementary approach to integral inequalities involving higher order derivatives* (`RS-Factorizations1D.tex`, `arXiv:2509.14513v1`).
 
 ## Formalization Notes

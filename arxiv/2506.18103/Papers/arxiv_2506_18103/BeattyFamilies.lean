@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benoit Cloitre, "A study of a family of
-   self-referential sequences", arXiv:2506.18103 (v1), https://arxiv.org/abs/2506.18103.
+   self-referential sequences", arXiv:2506.18103 (v2), https://arxiv.org/abs/2506.18103.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2506_18103.BeattySlope
 # Beatty Sequence Representations for $S(x, Z+1, Z)$ and $S(x, Z, Z+1)$
 
 Formalizes Section 3 (`sec:beatty`) of Benoit Cloitre, *A study of a family of self-referential
-sequences* (`arXiv:2506.18103v1`), covering:
+sequences* (`arXiv:2506.18103v2`), covering:
 - Proposition 3.1 (`prop:beatty-a`): Closed-form non-homogeneous Beatty formulas for Family A
   $S(x, Z+1, Z)$ across starting values $0 \le x \le Z + 2$ and $Z \ge 2$,
 - Theorem 3.2 (`thm:beatty-a-special`): The quasi-homogeneous special case

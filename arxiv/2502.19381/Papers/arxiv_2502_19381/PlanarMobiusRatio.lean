@@ -40,7 +40,7 @@ root existence/localization across the interior cone, gap, and boundary regimes.
 ## Source correspondence
 
 * Section 2, Proposition 4 (`\label{geom4}`, `cone.tex`, lines
-  265–287, `arXiv:2502.19381v1`).
+  265–287, `arXiv:2502.19381v2`).
 
 ## Formalization notes
 

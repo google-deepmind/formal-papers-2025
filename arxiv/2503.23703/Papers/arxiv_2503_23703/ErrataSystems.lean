@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dima Grigoriev, Cristhian Garay López,
-   "Minimal solutions of tropical linear differential systems", arXiv:2503.23703,
+   "Minimal solutions of tropical linear differential systems", arXiv:2503.23703v1,
    https://arxiv.org/abs/2503.23703. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,22 +26,22 @@ import Mathlib.Tactic.Linarith
 # Additional System Counterexamples for Source Discrepancies
 
 This module provides compiling genuine-carrier counterexamples, proved under standard Lean axioms,
-for the remaining Section 5–6 errata documented in `README.md#formalization-notes`:
+for Section 5–6 discrepancies (Notes 7–8 in `README.md`, `arXiv:2503.23703v1`):
 
-1. `counterexample_thm_lower_generic`: Theorem `\label{lower}` fails under `SysIsRegular`,
+1. `counterexample_thm_lower_generic`: Theorem 5.1 fails under `SysIsRegular`,
    `SysIsGeneric`, and `SysSatisfiesLowerIneqs` alone (without `SysIsStronglyGeneric`): at
    $n = 3$ and $\mathbf{k} = (1, 1, 1)$, there is a regular generic system satisfying all
-   inequalities (51)–(54) that has no minimal solution of configuration
+   Eqs. (58)–(61) that has no minimal solution of configuration
    $(\{0, q_0\}, \{q_1\}, \{0, q_2\})$ with $q_0, q_1, q_2 \ge 1$.
-2. `counterexample_rem_lower_bound_card`: Remark `\label{lower_bound}`'s literal cardinality
+2. `counterexample_rem_lower_bound_card`: Remark 5.2's literal cardinality
    identity $\sum_{j=1}^n |S_{u_j}| = 2n$ fails when $i_{j1} = i_{j2}$ (witnessed at $n = 3$,
    $\mathbf{k} = (1, 1, 1)$ by a regular strongly-generic lower-bound system where
    $\sum_j |S_j| = 5 \ne 6$).
 3. `counterexample_upper_bounds_unbounded`, `counterexample_bound60_generic`, and
    `counterexample_upper_improved_generic`: under `SysIsRegular` and `SysIsGeneric` alone,
    $|\mu(\mathrm{Sol}(\Sigma))|$ is unbounded over regular generic $4 \times 4$ systems of order
-   $(1, 1, 1, 1)$, directly refuting both the combinatorial upper bound `(60)` and
-   Theorem `\label{upper_improved}` without `SysIsStronglyGeneric`.
+   $(1, 1, 1, 1)$, directly refuting both the combinatorial upper bound Eq. (63) and
+   Theorem 6.5 without `SysIsStronglyGeneric`.
 -/
 
 public section
@@ -244,7 +244,7 @@ private theorem mem_of_unique_tie' {n : ℕ} {k : Fin n → ℕ} {P : TLDE k}
 
 end Helpers
 
-/-! ### Erratum 8: Theorem `\label{lower}` under `SysIsGeneric` alone -/
+/-! ### Discrepancy 7b: Theorem 5.1 under `SysIsGeneric` alone -/
 
 section ErratumThmLower
 
@@ -410,7 +410,7 @@ private theorem sysLower3_subSol_isSysSol :
       rcases hmemT j α hα with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
         simp only [h1, h2, h0] <;> omega
 
-/-- Counterexample to Theorem `\label{lower}` under `SysIsRegular`, `SysIsGeneric`, and
+/-- Counterexample to Theorem 5.1 under `SysIsRegular`, `SysIsGeneric`, and
 `SysSatisfiesLowerIneqs` alone (without `SysIsStronglyGeneric`): for $n = 3$, $\mathbf{k} =
 (1, 1, 1)$, and $P = \{2\}$, no tuple of the form $(\{0, q_0\}, \{q_1\}, \{0, q_2\})$ with
 $q_0, q_1, q_2 \ge 1$ is a minimal solution, because equations 2 and 1 force $q_2 = 31$ and
@@ -495,13 +495,13 @@ theorem counterexample_thm_lower_generic :
 
 end ErratumThmLower
 
-/-! ### Erratum 9: Remark `\label{lower_bound}` cardinality identity when `i₁ = i₂` -/
+/-! ### Discrepancy 8: Remark 5.2 cardinality identity when `i₁ = i₂` -/
 
 section ErratumRemLowerBoundCard
 
 /-- Counterexample to the literal cardinality identity $\sum_{j=1}^n |S_{u_j}| = 2n$ in
-Remark `\label{lower_bound}` when $i_{j1} = i_{j2}$: for $n = 3$, $\mathbf{k} = (1, 1, 1)$,
-and $P = \{0\}$, the minimal solution constructed by Theorem `\label{lower}` has
+Remark 5.2 when $i_{j1} = i_{j2}$: for $n = 3$, $\mathbf{k} = (1, 1, 1)$,
+and $P = \{0\}$, the minimal solution constructed by Theorem 5.1 has
 $\sum_{j=0}^2 |S_j| = 2 + 2 + 1 = 5 \ne 6$. -/
 theorem counterexample_rem_lower_bound_card :
     let k : Fin 3 → ℕ := fun _ ↦ 1
@@ -558,7 +558,7 @@ theorem counterexample_rem_lower_bound_card :
 
 end ErratumRemLowerBoundCard
 
-/-! ### Erratum 10: Unboundedness of `|μ(Sol(Σ))|` at `n = 4` under `SysIsGeneric` alone -/
+/-! ### Discrepancy 7c: Unboundedness of `|μ(Sol(Σ))|` at `n = 4` under `SysIsGeneric` alone -/
 
 section ErratumUpperBoundsUnbounded
 
@@ -818,8 +818,7 @@ private theorem sol4Shift_minimal {M t : ℕ} (ht4 : 4 ≤ t) (htM : t ≤ M) :
 /-- Unboundedness of `|μ(Sol(Σ))|` for regular generic $4 \times 4$ systems of fixed order
 $\mathbf{k} = (1, 1, 1, 1)$ without `SysIsStronglyGeneric`: for every $N \in \mathbb{N}$, there
 exists a regular generic system $\Sigma$ with $N \le |\mu(\mathrm{Sol}(\Sigma))|$. This directly
-refutes both the combinatorial upper bound `(60)` and Theorem `\label{upper_improved}` under
-`SysIsGeneric` alone. -/
+refutes both the combinatorial upper bound Eq. (63) and Theorem 6.5 under `SysIsGeneric` alone. -/
 theorem counterexample_upper_bounds_unbounded :
     ∀ N : ℕ, ∃ sys : TLDESystem 4 (fun _ : Fin 4 ↦ 1),
       SysIsRegular sys ∧ SysIsGeneric sys ∧ N ≤ (sysMinSolSet sys).ncard := by
@@ -846,16 +845,16 @@ theorem counterexample_upper_bounds_unbounded :
     rw [Set.ncard_range_of_injective hf_inj, Nat.card_fin]
   exact ⟨sys, hreg, hgen, hcard.le.trans (Set.ncard_le_ncard hf_sub hfin)⟩
 
-/-- Direct refutation of equation `(60)` at $n = 4$, $\mathbf{k} = (1, 1, 1, 1)$ under
-`SysIsRegular` and `SysIsGeneric` alone (the value of `(60)` is $\binom{8}{4} = 70$). -/
+/-- Direct refutation of Eq. (63) at $n = 4$, $\mathbf{k} = (1, 1, 1, 1)$ under `SysIsRegular` and
+`SysIsGeneric` alone (the value of Eq. (63) is $\binom{8}{4} = 70$). -/
 theorem counterexample_bound60_generic :
     ∃ sys : TLDESystem 4 (fun _ : Fin 4 ↦ 1),
       SysIsRegular sys ∧ SysIsGeneric sys ∧ 70 < (sysMinSolSet sys).ncard := by
   obtain ⟨sys, hreg, hgen, hcard⟩ := counterexample_upper_bounds_unbounded 71
   exact ⟨sys, hreg, hgen, by omega⟩
 
-/-- Direct refutation of Theorem `\label{upper_improved}` under `SysIsRegular` and `SysIsGeneric`
-alone: no constant $C \in \mathbb{R}$ bounds $|\mu(\mathrm{Sol}(\Sigma))|$ over regular generic
+/-- Direct refutation of Theorem 6.5 under `SysIsRegular` and `SysIsGeneric` alone:
+no constant $C \in \mathbb{R}$ bounds $|\mu(\mathrm{Sol}(\Sigma))|$ over regular generic
 $4 \times 4$ systems of order $(1, 1, 1, 1)$. -/
 theorem counterexample_upper_improved_generic :
     ∀ C : ℝ, ∃ sys : TLDESystem 4 (fun _ : Fin 4 ↦ 1),

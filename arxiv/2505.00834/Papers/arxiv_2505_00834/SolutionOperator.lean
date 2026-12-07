@@ -24,20 +24,19 @@ import TauCeti.MeasureTheory.Function.Lp.LocallyCompact
 /-!
 # Equilibrated Traction Spaces, Neumann Solution Operator, and Forward Operator
 
-Completes Section 2 (`\label{sec:problem_formulation}`, Equations `\ref{eq:elas}`–`\ref{eq:comp}`)
-of Cocke et al. (`arXiv:2505.00834v1`):
+Completes Section 2 (Eqs. (1a)–(1d), (2)–(7)) of Cocke et al. (`arXiv:2505.00834v1`):
 
-1. **Equilibrated and Admissible Traction Spaces (`\ref{eq:t}`, `\ref{eq:admissible_tractions}`)**:
+1. **Equilibrated and Admissible Traction Spaces (Eqs. (2) and (4))**:
    defines `TractionL2`, the force-and-moment-free Hilbert space `equilibratedTractionSubmodule`,
    the zero-axial-force subspace `zeroForceTractionSubmodule`, and the affine admissible traction
    set `admissibleTractionSet` matching prescribed axial force `F` in direction `e`.
 2. **Neumann Solution Operator `𝒮`, Injectivity, and Forward Operator `ℒ = 𝒢 ∘ 𝒮`**: constructs
-   `elasticSolutionOp` (`\ref{eq:solution_operator}`) via Lax–Milgram, proves equivalence with
-   the full weak Neumann elasticity equations (`\ref{eq:elas}`) on `equilibratedTractionSubmodule`
+   `elasticSolutionOp` (Section 2, proof of Theorem 1) via Lax–Milgram, proves equivalence with
+   the full weak Neumann elasticity equations (Eqs. (1a)–(1d)) on `equilibratedTractionSubmodule`
    (`elasticSolutionOp_weak_full`), proves injectivity of `elasticSolutionOp` via
    Stone–Weierstrass polynomial trace density (`injective_elasticSolutionOp`), and defines the
-   grain-averaging operator `grainAvgOp` (`\ref{eq:ave}`) and composed forward operator
-   `forwardStrainOp` (`\ref{eq:comp}`).
+   grain-averaging operator `grainAvgOp` (Eq. (3)) and composed forward operator
+   `forwardStrainOp` (Eq. (7)).
 
 ## Main declarations
 
@@ -58,13 +57,13 @@ of Cocke et al. (`arXiv:2505.00834v1`):
 
 ## Source correspondence
 
-* `\label{eq:elas}` (`hedm_strain_recovery.tex:74-81`): `elasticSolutionOp_weak_full`.
-* `\label{eq:admissible_tractions}` (`hedm_strain_recovery.tex:83-85`): `admissibleTractionSet`.
-* `\label{eq:ave}` (`hedm_strain_recovery.tex:87-89`): `grainAvgOp`.
-* `\label{eq:t}` (`hedm_strain_recovery.tex:91-93`): `equilibratedTractionSubmodule`.
-* `\label{eq:solution_operator}` (`hedm_strain_recovery.tex:104-106`): `elasticSolutionOp`,
+* Section 2, Eqs. (1a)–(1d) (`hedm_strain_recovery.tex:74-81`): `elasticSolutionOp_weak_full`.
+* Section 2, Eq. (2) (`hedm_strain_recovery.tex:83-85`): `admissibleTractionSet`.
+* Section 2, Eq. (3) (`hedm_strain_recovery.tex:87-89`): `grainAvgOp`.
+* Section 2, Eq. (4) (`hedm_strain_recovery.tex:91-93`): `equilibratedTractionSubmodule`.
+* Section 2, proof of Theorem 1 (`hedm_strain_recovery.tex:104-106`): `elasticSolutionOp`,
   `injective_elasticSolutionOp`.
-* `\label{eq:comp}` (`hedm_strain_recovery.tex:112-114`): `forwardStrainOp`.
+* Section 2, Eq. (7) (`hedm_strain_recovery.tex:112-114`): `forwardStrainOp`.
 
 ## Formalization Notes
 
@@ -246,7 +245,7 @@ theorem tractionMomentFunctionalL_apply {d : ℕ}
 
 /-- Closed subspace `𝒯 ⊆ L^2(∂_t Ω; ℝ^d)` of equilibrated surface tractions with zero net force
 and zero net moment (`∫_{∂_t Ω} t dS = 0` and `∫_{∂_t Ω} (x_i t_j - x_j t_i) dS = 0`,
-Eq. `\ref{eq:t}`). -/
+Eq. (4)). -/
 def equilibratedTractionSubmodule {d : ℕ}
     {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin d))))
@@ -256,7 +255,7 @@ def equilibratedTractionSubmodule {d : ℕ}
     (⨅ p : {p : Fin d × Fin d // p.1 < p.2},
       LinearMap.ker (tractionMomentFunctionalL hΩ Γt p.1.1 p.1.2).toLinearMap)
 
-/-- Hilbert space `𝒯` of equilibrated surface tractions (`\ref{eq:t}`). -/
+/-- Hilbert space `𝒯` of equilibrated surface tractions (Eq. (4)). -/
 abbrev EquilibratedTraction {d : ℕ}
     {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin d))))
@@ -357,7 +356,7 @@ theorem axialForceFunctionalL_apply {d : ℕ}
   rw [integral_congr_ae hae, setIntegral_indicator hΓ, Set.inter_comm]
 
 /-- Subspace `𝒯_0 ⊆ 𝒯` of equilibrated tractions with zero net axial force on `Γt_top` and
-`Γt_bot` (Eq. `\ref{eq:admissible_tractions}` with `F = 0`). -/
+`Γt_bot` (Eq. (2) with `F = 0`). -/
 def zeroForceTractionSubmodule {d : ℕ}
     {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin d))))
@@ -371,7 +370,7 @@ def zeroForceTractionSubmodule {d : ℕ}
 
 /-- Affine set `𝒯_F` of equilibrated surface tractions on `∂_t Ω = Γt_top ∪ Γt_bot` carrying
 prescribed axial force `F` in direction `e` (`∫_{Γt_top} e·t dS = -∫_{Γt_bot} e·t dS = F`,
-Eq. `\ref{eq:admissible_tractions}`). -/
+Eq. (2)). -/
 def admissibleTractionSet {d : ℕ}
     {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin d))))
@@ -734,7 +733,7 @@ private noncomputable def elasticSolutionSubOp {d : ℕ} (hd : 0 < d)
   let hCoercive := isCoercive_rigidElasticBilin hd hΩ hconn C
   hCoercive.solutionOfFunctional.comp (tractionDualCLM hd hΩ Γt)
 
-/-- **Linear Elasticity Neumann Solution Operator `𝒮` (`\ref{eq:solution_operator}`)**: maps each
+/-- **Linear Elasticity Neumann Solution Operator `𝒮` (Section 2, proof of Theorem 1)**: maps each
 surface traction `t ∈ L^2(∂_t Ω; ℝ^d)` to the unique rigid-body-free displacement
 `u = 𝒮(t) ∈ RigidBodyFreeH1Vec` satisfying `a(u, w) = ∫_{∂_t Ω} t · w dS` for all
 `w ∈ RigidBodyFreeH1Vec`. -/
@@ -779,7 +778,7 @@ private lemma elasticSolutionOp_apply_rig {d : ℕ} (hd : 0 < d)
         (elasticSolutionOp_apply_coe hd hΩ hconn C Γt t).symm)
   exact hB.symm.trans hL
 
-/-- `elasticSolutionOp` always lies in `rigidBodyFreeSubmodule` (`\ref{eq:elas_constraint}`). -/
+/-- `elasticSolutionOp` always lies in `rigidBodyFreeSubmodule` (Eq. (1d)). -/
 theorem elasticSolutionOp_mem_rigidBodyFreeSubmodule {d : ℕ} (hd : 0 < d)
     {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin d))))
@@ -807,7 +806,7 @@ private lemma elasticSolutionOp_apply_rigMotion_zero {d : ℕ} (hd : 0 < d)
       (isBounded_of_isBoundedLipschitzDomain hΩ) a hB_skew)
     (elasticSolutionOp hd hΩ hconn C Γt t)
 
-/-- **Full weak Neumann elasticity formulation (`\ref{eq:elas}`)**: for every equilibrated
+/-- **Full weak Neumann elasticity formulation (Eqs. (1a)–(1d))**: for every equilibrated
 traction `t ∈ 𝒯`, `u = 𝒮(t)` satisfies the weak equilibrium and traction boundary conditions
 `∫_Ω ℂ ε(u) : ε(v) dV = ∫_{∂_t Ω} t · v dS` against **all** test displacements
 `v ∈ H^1(Ω; ℝ^d)` (not merely rigid-body-free test functions). -/
@@ -858,7 +857,7 @@ private lemma continuous_memLp_of_isCompact {d : ℕ} {E : Type*} [NormedAddComm
     filter_upwards [hs] with x hx
     exact False.elim (hK_ne ⟨x, hx⟩)
 
-/-- **Injectivity of `𝒮` on equilibrated tractions (`\ref{eq:solution_operator}`)**: if
+/-- **Injectivity of `𝒮` on equilibrated tractions (Section 2, proof of Theorem 1)**: if
 `t ∈ 𝒯` induces `𝒮(t) = 0`, then `t = 0` in `L^2(∂_t Ω; ℝ^d)`. -/
 theorem injective_elasticSolutionOp {d : ℕ} (hd : 0 < d)
     {Ω : Opens (EuclideanSpace ℝ (Fin d))}
@@ -1109,7 +1108,7 @@ theorem injective_elasticSolutionOp {d : ℕ} (hd : 0 < d)
   rw [hself, PiLp.zero_apply]
 
 /-- Single component `(𝒢 u)_g (i, j) = ∫_{Ω_g} ε_{ij}(u) dV` of the continuous grain-averaging
-operator (`\ref{eq:ave}`) for a measurable grain subdomain `Ω_g`. Note: the paper writes
+operator (Eq. (3)) for a measurable grain subdomain `Ω_g`. Note: the paper writes
 `(1/2) ∫_{Ω_g} (∇u + ∇uᵀ) dV` without dividing by `|Ω_g|` (`hedm_strain_recovery.tex:88`). -/
 def grainAvgEntryL {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     (hb : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
@@ -1158,7 +1157,7 @@ theorem grainAvgEntryL_apply {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
         (sobolevSymmStrainL u i j : EuclideanSpace ℝ (Fin d) → ℝ) x⟫_ℝ = _
   rw [integral_congr_ae hae, setIntegral_indicator hΩg, Set.inter_comm]
 
-/-- **Continuous Grain-Averaging Operator `𝒢` (`\ref{eq:ave}`)**: maps `u ∈ H^1(Ω; ℝ^d)` to the
+/-- **Continuous Grain-Averaging Operator `𝒢` (Eq. (3))**: maps `u ∈ H^1(Ω; ℝ^d)` to the
 finite-dimensional grain-averaged strain array `(Fin Ng → Matrix (Fin d) (Fin d) ℝ)`. -/
 def grainAvgOp {d Ng : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     (hb : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
@@ -1180,7 +1179,7 @@ theorem grainAvgOp_apply {d Ng : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
   dsimp only [grainAvgOp]
   rfl
 
-/-- **Composed Continuous Forward Operator `ℒ = 𝒢 ∘ 𝒮` (`\ref{eq:comp}`)**: maps surface
+/-- **Composed Continuous Forward Operator `ℒ = 𝒢 ∘ 𝒮` (Eq. (7))**: maps surface
 tractions `t ∈ L^2(∂_t Ω; ℝ^d)` to grain-averaged elastic strains. -/
 def forwardStrainOp {d Ng : ℕ} (hd : 0 < d)
     {Ω : Opens (EuclideanSpace ℝ (Fin d))}
@@ -1194,7 +1193,7 @@ def forwardStrainOp {d Ng : ℕ} (hd : 0 < d)
   (grainAvgOp (isBounded_of_isBoundedLipschitzDomain hΩ) grains hgrains).comp
     (elasticSolutionOp hd hΩ hconn C Γt)
 
-/-- Evaluation of `forwardStrainOp`: `ℒ t = 𝒢 (𝒮 t)` (`\ref{eq:comp}`). -/
+/-- Evaluation of `forwardStrainOp`: `ℒ t = 𝒢 (𝒮 t)` (Eq. (7)). -/
 theorem forwardStrainOp_apply {d Ng : ℕ} (hd : 0 < d)
     {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin d))))

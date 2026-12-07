@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Noah Amsel, Pratyush Avi, Tyler Chen, Feyza
    Duman Keles, Chinmay Hegde, Cameron Musco, Christopher Musco, David Persson, "Query Efficient
-   Structured Matrix Learning", arXiv:2507.19290 (v1), https://arxiv.org/abs/2507.19290.
+   Structured Matrix Learning", arXiv:2507.19290 (v2), https://arxiv.org/abs/2507.19290.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Matrix.MeasurableSpace
 
 Formalizes the on-the-fly orthonormalization reduction for arbitrary measurable one-sided
 `AdaptiveMatvecAlg` acting on `rankOneFirstRow g = e₀ gᵀ` (`g ~ 𝒩(0, I_n)`) from Appendix A.2
-(`\label{sec:lower_onesided}`, L1065–1067 and L1117–1128) of `arXiv:2507.19290v1`:
+(`\label{sec:lower_onesided}`, L1065–1067 and L1117–1128) of `arXiv:2507.19290v2`:
 
 - `one_sided_matvec_hidden_gaussian`: inductively tracks the adaptive transcript via normalized
   orthonormal projections `QMap, VMap` and scalar normal history `y : Ω' → Fin m → ℝ` determining
@@ -35,7 +35,7 @@ Formalizes the on-the-fly orthonormalization reduction for arbitrary measurable 
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2507.19290v1`):
+- `main.tex` (`arXiv:2507.19290v2`):
   - On-the-fly orthogonalization note (L1065–1067): `one_sided_matvec_hidden_gaussian`.
   - Lower-bound error anti-concentration step (L1117–1128):
     `prob_rankOneFirstRow_norm_sub_le_of_isOneSided`.

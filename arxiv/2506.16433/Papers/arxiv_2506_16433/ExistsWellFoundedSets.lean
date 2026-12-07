@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iosif Petrakis, "Coinductive
-   well-foundedness", arXiv:2506.16433 (v1), https://arxiv.org/abs/2506.16433v1. Original paper
+   well-foundedness", arXiv:2506.16433 (v2), https://arxiv.org/abs/2506.16433v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Data.Fin.Basic
 # Existentially Well-Founded Sets and Categorical Constructions
 
 This module formalizes Section 6 Part 1 (`\label{sec: wfs}`, `Constructive_LNP2.tex:1620-1737`) of
-Iosif Petrakis, *Coinductive well-foundedness* (`arXiv:2506.16433v1`), under standard Lean axioms:
+Iosif Petrakis, *Coinductive well-foundedness* (`arXiv:2506.16433v2`), under standard Lean axioms:
 `(\mathbf{SetExtIneqRel}, \mathbf{StrExtFunRel})`, its full subcategory
 `(\exists\mathbf{WFSet}, \mathbf{StrExtFunRel})`, minimal-logic irreflexivity and strong emptiness
 of subsets without minimal elements and of descending sequence ranges, pullback along

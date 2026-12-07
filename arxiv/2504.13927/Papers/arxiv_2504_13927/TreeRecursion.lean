@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Herrera, U. A. Rozikov, M. V. Velasco,
    "Ising Models with Hidden Markov Structure: Applications to Probabilistic Inference in
-   Machine Learning", arXiv:2504.13927 (v1), https://arxiv.org/abs/2504.13927. Original paper
+   Machine Learning", arXiv:2504.13927 (v2), https://arxiv.org/abs/2504.13927. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 This module formalizes Theorem 1 (`\label{ep}`, `\label{p***}`–`\label{zt}`) and the construction
 of translation-invariant splitting Gibbs measures on the Cayley tree $\Gamma^k$ from Sections 3–4
 of F. Herrera, U. A. Rozikov, and M. V. Velasco, *Ising Models with Hidden Markov Structure:
-Applications to Probabilistic Inference in Machine Learning* (`arXiv:2504.13927v1`):
+Applications to Probabilistic Inference in Machine Learning* (`arXiv:2504.13927v2`):
 
 1. **Tree recursion characterization (`channelParamA`, `channelParamB`, `channelParamC`,
    `boundaryRatio`, `SatisfiesCompatibilityEqAt`, `areMeasuresCompatibleAt_iff`,
@@ -51,7 +51,7 @@ Applications to Probabilistic Inference in Machine Learning* (`arXiv:2504.13927v
 
 ## Source correspondence
 
-Compiled source `HRV-GibbsML-revised.tex` (`arXiv:2504.13927v1`,
+Compiled source `HRV-GibbsML-revised.tex` (`arXiv:2504.13927v2`,
 Section 3 and Section 4 setup):
 * Theorem 1 (`\label{ep}`, lines 254–326):
   `SatisfiesCompatibilityEqAt`, `areMeasuresCompatibleAt_iff`, `areMeasuresCompatible_iff`,

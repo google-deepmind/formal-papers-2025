@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dandan Chen, Tianjian Xu, "On Bilateral
-   Multiple Sums and Rogers-Ramanujan Type Identities", arXiv:2510.17209 (v1),
-   https://arxiv.org/abs/2510.17209v1, SIGMA 22 (2026), 038, DOI:
+   Multiple Sums and Rogers-Ramanujan Type Identities", arXiv:2510.17209 (v5),
+   https://arxiv.org/abs/2510.17209v5, SIGMA 22 (2026), 038, DOI:
    https://doi.org/10.3842/SIGMA.2026.038 (10.3842/SIGMA.2026.038). Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -36,7 +36,7 @@ import TauCeti.Data.Int.GCD
 This module formalizes the paper-specific Dedekind eta specializations, level-$N$ generalized
 eta-products, Robins's cusp-order formula (Theorem 2.3), and the generator transformation laws under
 $T$ and $L_N = \begin{pmatrix} 1 & 0 \\ N & 1 \end{pmatrix}$ from Section 2.2 of Chen and Xu
-(*On Bilateral Multiple Sums and Rogers--Ramanujan Type Identities*, `arXiv:2510.17209v1`, SIGMA 22
+(*On Bilateral Multiple Sums and Rogers--Ramanujan Type Identities*, `arXiv:2510.17209v5`, SIGMA 22
 (2026), 038):
 
 1. **Scaled Dedekind eta $\eta_m$ and generalized eta-products**:
@@ -75,7 +75,7 @@ $T$ and $L_N = \begin{pmatrix} 1 & 0 \\ N & 1 \end{pmatrix}$ from Section 2.2 of
 ## Source correspondence
 
 Corresponds to Section 2.2 (`\subsection{Modular functions}`) of
-`sigma26-038.tex` (`arXiv:2510.17209v1`, SIGMA 22 (2026), 038):
+`sigma26-038.tex` (`arXiv:2510.17209v5`, SIGMA 22 (2026), 038):
 
 * Equation (2.4) and equation (2.5):
   `etaM`, `ModularForm.generalizedEta` (with `Rat.periodicBernoulli 2`),

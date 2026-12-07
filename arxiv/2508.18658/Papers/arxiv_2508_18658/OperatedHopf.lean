@@ -54,7 +54,7 @@ operated-algebraic framework of Foissy, Peng, Xie, and Zhang (`arXiv:2508.18658v
 
 ## Source correspondence
 
-- Section 2.2 (`arXiv:2508.18658v1`, lines 811–829, Eq. `eq:scocycle`):
+- Section 2.2 (`arXiv:2508.18658v1`, lines 811–829):
   `IsCartierQuillenOneCocycle`, `IsSymmetricOneCocycle`, `symmetricTensorOp`,
   `isSymmetricOneCocycle_iff_cartierQuillen`, `isSymmetricOneCocycle_iff_comul_eq`.
 - Section 2.2, Remark 2.5(a) (`arXiv:2508.18658v1`, lines 830–844):
@@ -64,22 +64,21 @@ operated-algebraic framework of Foissy, Peng, Xie, and Zhang (`arXiv:2508.18658v
 - Section 2.2, Remark 2.5(b) (`arXiv:2508.18658v1`, lines 845–851): expository literature context
   discussing Moerdijk's Hopf operads $\mathbb{P}$ and $\mathbb{P}[t]$-algebras on $H \otimes H$
   (left unformalized as those concepts are not defined in the source paper).
-- Section 3.2, Definition 3.5 and Lemma 3.6 (`arXiv:2508.18658v1`, lines 1894–1903, Eq. `eq:rbog`,
-  `\label{lemm:cH}`): `goncharovContract`, `IsHopfRotaBaxterOp`, `isHopfRotaBaxterOp_iff_repr`,
+- Section 3.2, Definition 3.5 and Lemma 3.6 (`arXiv:2508.18658v1`, lines 1894–1903):
+  `goncharovContract`, `IsHopfRotaBaxterOp`, `isHopfRotaBaxterOp_iff_repr`,
   `isHopfRotaBaxterOp_antipode`.
 - Section 4.1, Definition 4.1 (`arXiv:2508.18658v1`, lines 1923–1929): `OperatedMonoid`,
   `OperatedMonoidHom`, `OperatedAlgebra`, `OperatedAlgHom`.
-- Section 4.2, Definition 4.3 (`arXiv:2508.18658v1`, lines 1952–1958, `\mlabel{it:def1}`):
+- Section 4.2, Definition 4.3 (`arXiv:2508.18658v1`, lines 1952–1958):
   `OperatedBialgHom`, `OperatedBialgHom.map_antipode`, `OperatedBialgEquiv`.
-- Section 4.2, Definition 4.4(a) and Proposition 4.5 (`arXiv:2508.18658v1`, lines 1995–2048,
-  Eq. `eq:eqiterated`, `\mlabel{defn:xcobi}`, `\mlabel{lem:coidealv}`): `IsCocycleBialgebra`,
-  `IsCocycleHopfAlgebra`, `counit_op_eq_zero`, `isCoideal_range_op`, `IsSingleOperatedCoideal`,
-  `IsOmegaOperatedCoideal`, `isSingleOperatedCoideal_range_op`,
+- Section 4.2, Definition 4.4(a) and Proposition 4.5 (`arXiv:2508.18658v1`, lines 1995–2048):
+  `IsCocycleBialgebra`, `IsCocycleHopfAlgebra`, `counit_op_eq_zero`, `isCoideal_range_op`,
+  `IsSingleOperatedCoideal`, `IsOmegaOperatedCoideal`, `isSingleOperatedCoideal_range_op`,
   `isOmegaOperatedCoideal_iSup_range_op`, `isOmegaOperatedCoideal_range_op_of_subsingleton`.
 
 ## Formalization notes
 
-- Proposition 4.5 (`arXiv:2508.18658v1`, `\mlabel{lem:coidealv}`, lines 2014–2048) states that
+- Proposition 4.5 (`arXiv:2508.18658v1`, lines 2014–2048) states that
   $P_\omega(H)$ is an operated coideal of any $\Omega$-cocycle bialgebra $H$ (without defining
   operated coideals in the compiled text; its proof verifies only `Submodule.IsCoideal`). Each
   $P_\omega(H)$ satisfies `IsSingleOperatedCoideal` (`isSingleOperatedCoideal_range_op`), while
@@ -89,7 +88,7 @@ operated-algebraic framework of Foissy, Peng, Xie, and Zhang (`arXiv:2508.18658v
   `counterexample_range_op_not_omegaOperatedCoideal` in `CocycleBialgebra.lean`).
 -/
 
-@[expose] public section
+public section
 open scoped TensorProduct
 
 namespace Papers.arxiv_2508_18658
@@ -103,7 +102,7 @@ variable {R B C : Type*} [CommSemiring R] [AddCommMonoid B] [Module R B]
 
 /-- Symmetric tensor-square extension `L ⊗ \mathrm{id}_C + \mathrm{id}_C ⊗ L` of an `R`-linear
 endomorphism `L : C →ₗ[R] C`. -/
-noncomputable def symmetricTensorOp (L : C →ₗ[R] C) : C ⊗[R] C →ₗ[R] C ⊗[R] C :=
+@[expose] noncomputable def symmetricTensorOp (L : C →ₗ[R] C) : C ⊗[R] C →ₗ[R] C ⊗[R] C :=
   TensorProduct.map L LinearMap.id + TensorProduct.map LinearMap.id L
 /-- Definitional unfolding of `symmetricTensorOp`. -/
 theorem symmetricTensorOp_def (L : C →ₗ[R] C) :
@@ -245,7 +244,7 @@ variable {A : Type*} [Semiring A]
 variable (R A) in
 /-- Right unit coaction `x ↦ x ⊗ₜ[R] 1` underlying the Connes-Kreimer 1-cocycle condition on an
 `R`-algebra `A`. -/
-noncomputable def connesKreimerRightCoaction [Algebra R A] : A →ₗ[R] A ⊗[R] A :=
+@[expose] noncomputable def connesKreimerRightCoaction [Algebra R A] : A →ₗ[R] A ⊗[R] A :=
   (TensorProduct.mk R A A).flip 1
 /-- Evaluation of `connesKreimerRightCoaction R A` at `x : A`. -/
 @[simp, grind =] theorem connesKreimerRightCoaction_apply [Algebra R A] (x : A) :
@@ -293,7 +292,7 @@ variable {R H : Type*} [CommSemiring R] [Semiring H] [HopfAlgebra R H]
 
 /-- Ternary Sweedler contraction `H ⊗[R] (H ⊗[R] H) →ₗ[R] H` associated to `B : H →ₗ[R] H` and
 `b : H`, sending `a₁ ⊗ₜ (a₂ ⊗ₜ a₃) ↦ a₁ * B a₂ * b * S(B a₃)`. -/
-noncomputable def goncharovContract (B : H →ₗ[R] H) (b : H) : H ⊗[R] (H ⊗[R] H) →ₗ[R] H :=
+@[expose] noncomputable def goncharovContract (B : H →ₗ[R] H) (b : H) : H ⊗[R] (H ⊗[R] H) →ₗ[R] H :=
   TensorProduct.lift
     { toFun a₁ := TensorProduct.lift
         { toFun a₂ :=
@@ -445,7 +444,7 @@ instance instFunLike : FunLike (OperatedMonoidHom Ω M N) M N where
   coe f := f.toFun
   coe_injective f g h := by cases f; cases g; congr; exact DFunLike.coe_injective h
 /-- `MonoidHomClass` instance on `OperatedMonoidHom Ω M N`. -/
-instance instMonoidHomClass : MonoidHomClass (OperatedMonoidHom Ω M N) M N where
+@[expose] instance instMonoidHomClass : MonoidHomClass (OperatedMonoidHom Ω M N) M N where
   map_mul f := f.map_mul'
   map_one f := f.map_one'
 /-- Coercing `f.toMonoidHom` agrees with coercing `f`. -/
@@ -462,11 +461,12 @@ instance instMonoidHomClass : MonoidHomClass (OperatedMonoidHom Ω M N) M N wher
 
 variable (Ω M) in
 /-- Identity morphism of an `Ω`-operated monoid. -/
-protected def id : OperatedMonoidHom Ω M M := ⟨MonoidHom.id M, fun _ _ ↦ rfl⟩
+@[expose] protected def id : OperatedMonoidHom Ω M M := ⟨MonoidHom.id M, fun _ _ ↦ rfl⟩
 /-- Evaluation of `OperatedMonoidHom.id`. -/
 @[simp] theorem id_apply (m : M) : OperatedMonoidHom.id Ω M m = m := rfl
 /-- Composition of `Ω`-operated monoid homomorphisms. -/
-def comp (g : OperatedMonoidHom Ω N P) (f : OperatedMonoidHom Ω M N) : OperatedMonoidHom Ω M P where
+@[expose] def comp (g : OperatedMonoidHom Ω N P) (f : OperatedMonoidHom Ω M N) :
+    OperatedMonoidHom Ω M P where
   toMonoidHom := g.toMonoidHom.comp f.toMonoidHom
   map_op' ω m := by
     change g (f (OperatedMonoid.op ω m)) = OperatedMonoid.op ω (g (f m))
@@ -495,7 +495,7 @@ class OperatedAlgebra (R Ω A : Type*) [CommSemiring R] [Semiring A] [Algebra R 
 /-- Underlying `Ω`-operated multiplicative monoid structure of an `Ω`-operated `R`-algebra `A`
 (kept as an explicit `@[instance_reducible] def` because `R` does not appear in
 `OperatedMonoid Ω A`). -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def OperatedAlgebra.toOperatedMonoid (R : Type*) {Ω A : Type*} [CommSemiring R] [Semiring A]
     [Algebra R A] [OperatedAlgebra R Ω A] : OperatedMonoid Ω A where
   op ω a := OperatedAlgebra.op (R := R) ω a
@@ -526,7 +526,7 @@ instance instFunLike : FunLike (OperatedAlgHom R Ω A B) A B where
   coe f := f.toFun
   coe_injective f g h := by cases f; cases g; congr; exact DFunLike.coe_injective h
 /-- `AlgHomClass` instance on `OperatedAlgHom R Ω A B`. -/
-instance instAlgHomClass : AlgHomClass (OperatedAlgHom R Ω A B) R A B where
+@[expose] instance instAlgHomClass : AlgHomClass (OperatedAlgHom R Ω A B) R A B where
   map_mul f := f.map_mul'
   map_one f := f.map_one'
   map_add f := f.map_add'
@@ -546,11 +546,12 @@ instance instAlgHomClass : AlgHomClass (OperatedAlgHom R Ω A B) R A B where
 
 variable (R Ω A) in
 /-- Identity morphism of an `Ω`-operated `R`-algebra. -/
-protected def id : OperatedAlgHom R Ω A A := ⟨AlgHom.id R A, fun _ _ ↦ rfl⟩
+@[expose] protected def id : OperatedAlgHom R Ω A A := ⟨AlgHom.id R A, fun _ _ ↦ rfl⟩
 /-- Evaluation of `OperatedAlgHom.id`. -/
 @[simp] theorem id_apply (a : A) : OperatedAlgHom.id R Ω A a = a := rfl
 /-- Composition of `Ω`-operated `R`-algebra homomorphisms. -/
-def comp (g : OperatedAlgHom R Ω B C) (f : OperatedAlgHom R Ω A B) : OperatedAlgHom R Ω A C where
+@[expose] def comp (g : OperatedAlgHom R Ω B C) (f : OperatedAlgHom R Ω A B) :
+    OperatedAlgHom R Ω A C where
   toAlgHom := g.toAlgHom.comp f.toAlgHom
   map_op' ω a := by
     change g (f (OperatedAlgebra.op (R := R) ω a)) = OperatedAlgebra.op (R := R) ω (g (f a))
@@ -594,7 +595,7 @@ instance instFunLike : FunLike (OperatedBialgHom R Ω H H') H H' where
   coe f := f.toFun
   coe_injective f g h := by cases f; cases g; congr; exact DFunLike.coe_injective h
 /-- `BialgHomClass` instance on `OperatedBialgHom R Ω H H'`. -/
-instance instBialgHomClass : BialgHomClass (OperatedBialgHom R Ω H H') R H H' where
+@[expose] instance instBialgHomClass : BialgHomClass (OperatedBialgHom R Ω H H') R H H' where
   map_add f := f.map_add'
   map_smulₛₗ f := f.map_smul'
   counit_comp f := f.counit_comp
@@ -607,7 +608,7 @@ instance instBialgHomClass : BialgHomClass (OperatedBialgHom R Ω H H') R H H' w
 @[simp] theorem mk_apply (f : H →ₐc[R] H') (hf) (h : H) :
     (⟨f, hf⟩ : OperatedBialgHom R Ω H H') h = f h := rfl
 /-- Underlying `Ω`-operated `R`-algebra homomorphism of an `OperatedBialgHom`. -/
-def toOperatedAlgHom (f : OperatedBialgHom R Ω H H') : OperatedAlgHom R Ω H H' :=
+@[expose] def toOperatedAlgHom (f : OperatedBialgHom R Ω H H') : OperatedAlgHom R Ω H H' :=
   ⟨f.toBialgHom.toAlgHom, f.map_op'⟩
 /-- Coercing `f.toOperatedAlgHom` agrees with coercing `f`. -/
 @[simp] theorem coe_toOperatedAlgHom (f : OperatedBialgHom R Ω H H') :
@@ -631,11 +632,11 @@ theorem map_antipode {K K' : Type*} [Semiring K] [HopfAlgebra R K] [OperatedAlge
 
 variable (R Ω H) in
 /-- Identity morphism of an `Ω`-operated `R`-bialgebra. -/
-protected def id : OperatedBialgHom R Ω H H := ⟨BialgHom.id R H, fun _ _ ↦ rfl⟩
+@[expose] protected def id : OperatedBialgHom R Ω H H := ⟨BialgHom.id R H, fun _ _ ↦ rfl⟩
 /-- Evaluation of `OperatedBialgHom.id`. -/
 @[simp] theorem id_apply (h : H) : OperatedBialgHom.id R Ω H h = h := rfl
 /-- Composition of `Ω`-operated `R`-bialgebra homomorphisms. -/
-def comp (g : OperatedBialgHom R Ω H' H'') (f : OperatedBialgHom R Ω H H') :
+@[expose] def comp (g : OperatedBialgHom R Ω H' H'') (f : OperatedBialgHom R Ω H H') :
     OperatedBialgHom R Ω H H'' where
   toBialgHom := g.toBialgHom.comp f.toBialgHom
   map_op' ω h := by
@@ -677,14 +678,14 @@ instance instEquivLike : EquivLike (OperatedBialgEquiv R Ω H H') H H' where
   right_inv e := e.right_inv
   coe_injective' e₁ e₂ h _ := by cases e₁; cases e₂; congr; exact DFunLike.coe_injective h
 /-- `BialgEquivClass` instance on `OperatedBialgEquiv R Ω H H'`. -/
-instance instBialgEquivClass : BialgEquivClass (OperatedBialgEquiv R Ω H H') R H H' where
+@[expose] instance instBialgEquivClass : BialgEquivClass (OperatedBialgEquiv R Ω H H') R H H' where
   map_add e := e.map_add'
   map_smulₛₗ e := e.map_smul'
   counit_comp e := e.counit_comp
   map_comp_comul e := e.map_comp_comul
   map_mul e := e.map_mul'
 /-- Underlying `OperatedBialgHom` of an `OperatedBialgEquiv`. -/
-def toOperatedBialgHom (e : OperatedBialgEquiv R Ω H H') : OperatedBialgHom R Ω H H' :=
+@[expose] def toOperatedBialgHom (e : OperatedBialgEquiv R Ω H H') : OperatedBialgHom R Ω H H' :=
   ⟨e.toBialgEquiv.toBialgHom, e.map_op'⟩
 /-- Coercing `e.toOperatedBialgHom` agrees with coercing `e`. -/
 @[simp] theorem coe_toOperatedBialgHom (e : OperatedBialgEquiv R Ω H H') :
@@ -703,11 +704,11 @@ theorem toOperatedBialgHom_apply (e : OperatedBialgEquiv R Ω H H') (h : H) :
 
 variable (R Ω H) in
 /-- Identity isomorphism of an `Ω`-operated `R`-bialgebra. -/
-@[refl] def refl : OperatedBialgEquiv R Ω H H := ⟨BialgEquiv.refl R H, fun _ _ ↦ rfl⟩
+@[expose, refl] def refl : OperatedBialgEquiv R Ω H H := ⟨BialgEquiv.refl R H, fun _ _ ↦ rfl⟩
 /-- Evaluation of `OperatedBialgEquiv.refl`. -/
 @[simp] theorem refl_apply (h : H) : refl R Ω H h = h := rfl
 /-- Inverse of an `Ω`-operated `R`-bialgebra equivalence. -/
-@[symm] def symm (e : OperatedBialgEquiv R Ω H H') : OperatedBialgEquiv R Ω H' H where
+@[expose, symm] def symm (e : OperatedBialgEquiv R Ω H H') : OperatedBialgEquiv R Ω H' H where
   toBialgEquiv := e.toBialgEquiv.symm
   map_op' ω y := e.toBialgEquiv.injective <| by
     change e.toBialgEquiv (e.toBialgEquiv.symm (OperatedAlgebra.op (R := R) ω y)) =
@@ -722,7 +723,8 @@ variable (R Ω H) in
 /-- Double inverse of an `OperatedBialgEquiv`. -/
 @[simp] theorem symm_symm (e : OperatedBialgEquiv R Ω H H') : e.symm.symm = e := ext fun _ ↦ rfl
 /-- Composition of `Ω`-operated `R`-bialgebra equivalences. -/
-@[trans] def trans (e₁ : OperatedBialgEquiv R Ω H H') (e₂ : OperatedBialgEquiv R Ω H' H'') :
+@[expose, trans] def trans (e₁ : OperatedBialgEquiv R Ω H H')
+    (e₂ : OperatedBialgEquiv R Ω H' H'') :
     OperatedBialgEquiv R Ω H H'' where
   toBialgEquiv := e₁.toBialgEquiv.trans e₂.toBialgEquiv
   map_op' ω h := by
@@ -732,7 +734,7 @@ variable (R Ω H) in
 @[simp] theorem trans_apply (e₁ : OperatedBialgEquiv R Ω H H') (e₂ : OperatedBialgEquiv R Ω H' H'')
     (h : H) : e₁.trans e₂ h = e₂ (e₁ h) := rfl
 /-- Construct an `OperatedBialgEquiv` from mutually inverse `OperatedBialgHom`s. -/
-def ofOperatedBialgHom (f : OperatedBialgHom R Ω H H') (g : OperatedBialgHom R Ω H' H)
+@[expose] def ofOperatedBialgHom (f : OperatedBialgHom R Ω H H') (g : OperatedBialgHom R Ω H' H)
     (hfg : f.comp g = OperatedBialgHom.id R Ω H')
     (hgf : g.comp f = OperatedBialgHom.id R Ω H) : OperatedBialgEquiv R Ω H H' where
   toBialgEquiv := BialgEquiv.ofBialgHom f.toBialgHom g.toBialgHom

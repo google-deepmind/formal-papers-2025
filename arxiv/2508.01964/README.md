@@ -1,5 +1,7 @@
 # Optimal $K$-Dual Frames and Pairs in the Presence of Erasures (`arXiv:2508.01964v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Shankhadeep Mondal, Deguang Han, and R. N. Mohapatra**, *"Optimal $K-$dual frames and pairs in the presence of erasures"*, `arXiv:2508.01964v1` (`math.FA`, submitted 2025-08-04).
 
 All definitions, lemmas, propositions, theorems, corollaries, remarks, and worked examples from the compiled paper are formalized and verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms or external megatheorems.

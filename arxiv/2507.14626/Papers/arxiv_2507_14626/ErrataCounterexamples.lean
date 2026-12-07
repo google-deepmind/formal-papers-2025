@@ -82,7 +82,7 @@ Formalizes explicit counterexamples on genuine carriers for the statement discre
 
 ## Formalization notes
 
-Documents statement discrepancies in `arXiv:2507.14626v1`.
+Documents statement discrepancies in `arXiv:2507.14626v2`.
 -/
 
 public section

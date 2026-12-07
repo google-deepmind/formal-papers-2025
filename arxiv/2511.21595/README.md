@@ -1,20 +1,22 @@
 # Degrees of Freedom in Penalized Regression: Model Selection with Adaptive Penalties
 
-Lean 4 (`v4.36.0`) formalization of Mauro Bernardi, Antonio Canale, and Marco Stefanucci, *"Degrees of Freedom in Penalized Regression: Model Selection with Adaptive Penalties"* (`arXiv:2511.21595v1`), inside `namespace Papers.arxiv_2511_21595` and proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`) formalization of Mauro Bernardi, Antonio Canale, and Marco Stefanucci, *"Degrees of Freedom in Penalized Regression: Model Selection with Adaptive Penalties"* (`arXiv:2511.21595v3`), inside `namespace Papers.arxiv_2511_21595` and proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Degrees of Freedom in Penalized Regression: Model Selection with Adaptive Penalties*
 - **Author(s)**: Mauro Bernardi, Antonio Canale, Marco Stefanucci
 - **Copyright**: Copyright © 2026 Mauro Bernardi, Antonio Canale, Marco Stefanucci (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.21595 (`arXiv:2511.21595v1`); arXiv stat.ME (2026)
+- **Source**: https://arxiv.org/abs/2511.21595 (`arXiv:2511.21595v3`); arXiv stat.ME (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized scope**: All 26 compiled theoretical statements (6 Theorems, 15 Corollaries — main Corollaries 1–8 and Supplementary Corollaries S.1–S.7 — and 5 Lemmas) together with the Section 1 AIC/BIC model-selection complexity identities (Eq. (3), `eq:BIC`) across the main manuscript (`0_main.tex`: `secs/1_intro.tex`, `secs/2_theory.tex`, `secs/5_appendix_A.tex`) and Supplementary Materials (`0_main_suppl_mats.tex`: `secs/6_appendix_B.tex`, `secs/7_appendix_C.tex`). Nine statement/proof discrepancies identified in `arXiv:2511.21595v1` are analyzed, witnessed by compiling full-rank counterexamples on genuine carriers, and proved in sharpened/corrected form; see [Formalization Notes](#formalization-notes).
+- **Formalized scope**: All 26 compiled theoretical statements (6 Theorems, 15 Corollaries — main Corollaries 1–8 and Supplementary Corollaries S.1–S.7 — and 5 Lemmas) together with the Section 1 AIC/BIC model-selection complexity identities (Eq. (3), `eq:BIC`) across the main manuscript (`0_main.tex`: `secs/1_intro.tex`, `secs/2_theory.tex`, `secs/5_appendix_A.tex`) and Supplementary Materials (`0_main_suppl_mats.tex`: `secs/6_appendix_B.tex`, `secs/7_appendix_C.tex`). Nine statement/proof discrepancies identified in `arXiv:2511.21595v3` are analyzed, witnessed by compiling full-rank counterexamples on genuine carriers, and proved in sharpened/corrected form; see [Formalization Notes](#formalization-notes).
 - **Empirical sections excluded**: Section 3 (`secs/3_experiments.tex`: synthetic Monte Carlo experiment, Figures 1–3, Table 1, and Diabetes dataset analysis) and Appendix D (`secs/8_appendix_D.tex`: high-dimensional $n < p$ ridge-weight simulation, Figure S.1) consist exclusively of numerical simulations, data illustrations, and empirical plots with no mathematical theorems or proofs to formalize.
 - **Canonical shared carriers**: Built directly on `Mathlib`, `TauCeti`, and the domain carriers in [`PaperLib/Statistics/LinearModel/MultipleOLS.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Statistics/LinearModel/MultipleOLS.lean), [`PaperLib/Statistics/LinearModel/DegreesOfFreedom.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Statistics/LinearModel/DegreesOfFreedom.lean) (`steinDivergence`, `effectiveDegreesOfFreedom`, `gaussianLinearAIC`, `gaussianLinearBIC`), and [`PaperLib/Probability/SteinMethod/MultivariateNormal.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Probability/SteinMethod/MultivariateNormal.lean).
 
@@ -53,7 +55,7 @@ lake exe axioms --module 'Papers.arxiv_2511_21595'
 
 ## Formalization Notes
 
-This document records mathematical and notational discrepancies observed when formalizing the compiled LaTeX source of Mauro Bernardi, Antonio Canale, and Marco Stefanucci, *"Degrees of Freedom in Penalized Regression: Model Selection with Adaptive Penalties"* (`arXiv:2511.21595v1`), under all standing paper assumptions (`X` full column rank with $n > p$, orthonormal design $\boldsymbol{X}^\top\boldsymbol{X} = \boldsymbol{I}_p$ where specified, and non-transition regularization parameters $\gamma > 0$). Each discrepancy is accompanied by a compiling Lean counterexample on genuine domain objects and the sharpened or repaired theorem proved in this formalization under standard Lean axioms.
+This document records mathematical and notational discrepancies observed when formalizing the compiled LaTeX source of Mauro Bernardi, Antonio Canale, and Marco Stefanucci, *"Degrees of Freedom in Penalized Regression: Model Selection with Adaptive Penalties"* (`arXiv:2511.21595v3`), under all standing paper assumptions (`X` full column rank with $n > p$, orthonormal design $\boldsymbol{X}^\top\boldsymbol{X} = \boldsymbol{I}_p$ where specified, and non-transition regularization parameters $\gamma > 0$). Each discrepancy is accompanied by a compiling Lean counterexample on genuine domain objects and the sharpened or repaired theorem proved in this formalization under standard Lean axioms.
 
 ---
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gil Goldshlager, Jiang Hu, Lin Lin, "Worth
    Their Weight: Randomized and Regularized Block Kaczmarz Algorithms without Preprocessing",
-   arXiv:2502.00882 (v1), https://arxiv.org/abs/2502.00882v1. Original paper copyright (c) 2025
+   arXiv:2502.00882 (v3), https://arxiv.org/abs/2502.00882v3. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 # Randomized Block Kaczmarz without Preprocessing (`lemma:rbk` and `thm:rbk`)
 
 This module formalizes Section 3 and Appendix B (`lemma:rbk` and `thm:rbk`) of Goldshlager, Hu,
-and Lin (`arXiv:2502.00882v1`) for the Randomized Block Kaczmarz algorithm with uniform row-subset
+and Lin (`arXiv:2502.00882v3`) for the Randomized Block Kaczmarz algorithm with uniform row-subset
 sampling (`RBK-U`, i.e., `alg:gen` with `M(X) = (X * Xᵀ)⁺` and `ρ = U(m, k)`):
 
 1. **RBK step mass and projection operators** (`rbkMassMatrix`, `rbkStepVariance`): measurability
@@ -55,7 +55,7 @@ sampling (`RBK-U`, i.e., `alg:gen` with `M(X) = (X * Xᵀ)⁺` and `ρ = U(m, k)
 ## Source correspondence
 
 * `reblock_article.tex`: Section 3 and Appendix B,
-  `arXiv:2502.00882v1`.
+  `arXiv:2502.00882v3`.
 
 ## Formalization Notes
 

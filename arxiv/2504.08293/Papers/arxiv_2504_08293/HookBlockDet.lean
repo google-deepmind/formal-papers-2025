@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kazuya Aokage, Eriko Shinkawa, Hiro-Fumi
-   Yamada, "Skew Plücker Relations", arXiv:2504.08293 (v1), https://arxiv.org/abs/2504.08293,
+   Yamada, "Skew Plücker Relations", arXiv:2504.08293 (v2), https://arxiv.org/abs/2504.08293,
    DOI: https://doi.org/10.3842/SIGMA.2025.080. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -53,7 +53,7 @@ module develops:
 
 ## Source correspondence
 
-* Section 2 and Section 3 (`sigma25-080.tex`, `arXiv:2504.08293v1`):
+* Section 2 and Section 3 (`sigma25-080.tex`, `arXiv:2504.08293v2`):
   - Alternating property and left-padding invariance of Schur functions (`line 128–131`) ->
     `padSeq`, `seqSkewDet`, `seqSkewDet_comp_perm_left`, `seqSkewDet_pad`, `schurSeq_example_13`.
   - Young diagram beta-number correspondence (`line 128`) ->

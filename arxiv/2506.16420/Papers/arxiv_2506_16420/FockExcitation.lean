@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Laura Grazioli, Yukuan Hu, Eric Cancès,
    "Critical point search and linear response theory for computing electronic excitation
    energies of molecular systems. Part I: General framework, application to Hartree-Fock and
-   DFT", arXiv:2506.16420 (v1), https://arxiv.org/abs/2506.16420, DOI:
+   DFT", arXiv:2506.16420 (v2), https://arxiv.org/abs/2506.16420, DOI:
    https://doi.org/10.1063/5.0302841. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,12 +24,12 @@ Formalizes the real-analytic ground (`\Psi_0`), singlet (`\Psi_S`), and triplet 
 FCI excitation branches of `\widehat{H}_\eta`, their first-order perturbative expansions
 (Eq. `eqn:FCI_excitation_energy`), lifting to general one-body matrices `h` via `O(N_b)`
 orbital transformations, and the rectangular H4 FCI dimension / overlap identities
-(`arXiv:2506.16420v1`, Section 4.1 lines 720–736, Section 5.2 lines 936 & 982, Appendix A.1
+(`arXiv:2506.16420v2`, Section 4.1 lines 720–736, Section 5.2 lines 936 & 982, Appendix A.1
 lines 1022–1053) under standard Lean axioms.
 
 ## Source correspondence
 
-* `LR_Kahler_v2.tex` (`arXiv:2506.16420v1`), Section 4.1
+* `LR_Kahler_v2.tex` (`arXiv:2506.16420v2`), Section 4.1
   (lines 720–736), Section 5.2 (lines 936, 982), and Appendix A.1 (lines 1022–1053).
 
 ## Formalization Notes

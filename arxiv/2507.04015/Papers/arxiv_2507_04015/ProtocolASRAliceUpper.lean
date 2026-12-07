@@ -174,7 +174,7 @@ theorem trace_mul_posSemidef_re_nonneg {ι : Type*} [Fintype ι]
 `M false false + M false true = H` and `M true false + M true true = H`,
 the average guessing score over uniform `(p, c)` is at most
 `((2 + √2)/4) * 2 * ∑ c, ⟨Ψ_c, H Ψ_c⟩`. -/
-private theorem single_copy_alice_dual_bound
+theorem single_copy_alice_dual_bound
     (M : Bool → Bool → Matrix QubitPair QubitPair ℂ)
     (H : Matrix QubitPair QubitPair ℂ)
     (hM_psd : ∀ p g, (M p g).PosSemidef)

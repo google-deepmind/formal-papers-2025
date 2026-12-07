@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tanmoy Bera, E. Malavika, "Metric
-   Poissonian pair correlation and additive energy", arXiv:2506.15274,
+   Poissonian pair correlation and additive energy", arXiv:2506.15274 (v2),
    https://arxiv.org/abs/2506.15274. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
 
 This module formalizes the elementary analytic bounds and finite partial-product estimates from
 Sections 2–3 of Bera–Malavika (*Metric Poissonian pair correlation and additive energy*,
-`arXiv:2506.15274`) on `ℕ → Circle` with `TauCeti.haarProb (ℕ → Circle)`:
+`arXiv:2506.15274v2`) on `ℕ → Circle` with `TauCeti.haarProb (ℕ → Circle)`:
 
 1. **Exponential-cosine and Bessel bounds**: `pointwise_exp_cos_ge_inv`,
    `integral_inv_one_add_sq_sub_two_cos_rpow_le`, `integral_inv_one_add_sq_sub_two_cos_pow_le`,
@@ -43,30 +43,30 @@ Sections 2–3 of Bera–Malavika (*Metric Poissonian pair correlation and addit
 
 ## Main declarations
 
-- `Papers.«arxiv-2506.15274».pointwise_exp_cos_ge_inv`,
-  `Papers.«arxiv-2506.15274».integral_inv_one_add_sq_sub_two_cos_rpow_le`,
-  `Papers.«arxiv-2506.15274».integral_inv_one_add_sq_sub_two_cos_pow_le`.
-- `Papers.«arxiv-2506.15274».besselI_zero_le_exp`, `Papers.«arxiv-2506.15274».log_besselI_zero_le`.
-- `Papers.«arxiv-2506.15274».log_inv_one_sub_two_rpow_le`,
-  `Papers.«arxiv-2506.15274».riemannZeta_two_mul_le`.
-- `Papers.«arxiv-2506.15274».randomDirichlet`, `Papers.«arxiv-2506.15274».randomDirichlet_def`,
-  `Papers.«arxiv-2506.15274».randomDirichlet_eq_sum`,
-  `Papers.«arxiv-2506.15274».integral_norm_sq_randomDirichlet`,
-  `Papers.«arxiv-2506.15274».integral_norm_sq_randomDirichlet_le`,
-  `Papers.«arxiv-2506.15274».integral_norm_four_randomDirichlet`.
-- `Papers.«arxiv-2506.15274».zetaXPartial`, `Papers.«arxiv-2506.15274».zetaXPartial_def`,
-  `Papers.«arxiv-2506.15274».integral_norm_zetaXPartial_rpow_le`,
-  `Papers.«arxiv-2506.15274».log_integral_norm_zetaXPartial_rpow_le`.
+- `Papers.arxiv_2506_15274.pointwise_exp_cos_ge_inv`,
+  `Papers.arxiv_2506_15274.integral_inv_one_add_sq_sub_two_cos_rpow_le`,
+  `Papers.arxiv_2506_15274.integral_inv_one_add_sq_sub_two_cos_pow_le`.
+- `Papers.arxiv_2506_15274.besselI_zero_le_exp`, `Papers.arxiv_2506_15274.log_besselI_zero_le`.
+- `Papers.arxiv_2506_15274.log_inv_one_sub_two_rpow_le`,
+  `Papers.arxiv_2506_15274.riemannZeta_two_mul_le`.
+- `Papers.arxiv_2506_15274.randomDirichlet`, `Papers.arxiv_2506_15274.randomDirichlet_def`,
+  `Papers.arxiv_2506_15274.randomDirichlet_eq_sum`,
+  `Papers.arxiv_2506_15274.integral_norm_sq_randomDirichlet`,
+  `Papers.arxiv_2506_15274.integral_norm_sq_randomDirichlet_le`,
+  `Papers.arxiv_2506_15274.integral_norm_four_randomDirichlet`.
+- `Papers.arxiv_2506_15274.zetaXPartial`, `Papers.arxiv_2506_15274.zetaXPartial_def`,
+  `Papers.arxiv_2506_15274.integral_norm_zetaXPartial_rpow_le`,
+  `Papers.arxiv_2506_15274.log_integral_norm_zetaXPartial_rpow_le`.
 
 ## Source correspondence
 
-- Section 2 (`MPPC_and_additive_energy.tex`, lines 150–257):
-  - `\label{main lemma}`: `pointwise_exp_cos_ge_inv`,
+- Section 2 (`MPPC_and_additive_energy.tex`, lines 165–276):
+  - Lemma 2.2 (lines 190–195): `pointwise_exp_cos_ge_inv`,
     `integral_inv_one_add_sq_sub_two_cos_rpow_le`, `integral_inv_one_add_sq_sub_two_cos_pow_le`.
-  - `\label{2lemma}`: `log_inv_one_sub_two_rpow_le`.
-  - `\label{moment lemma}` (partial Euler products): `integral_norm_zetaXPartial_rpow_le`,
+  - Lemma 2.3 (lines 224–227): `log_inv_one_sub_two_rpow_le`.
+  - Lemma 2.1 (lines 184–187, partial Euler products): `integral_norm_zetaXPartial_rpow_le`,
     `log_integral_norm_zetaXPartial_rpow_le`.
-- Section 3 (`MPPC_and_additive_energy.tex`, lines 274–285): `randomDirichlet`,
+- Section 3 (`MPPC_and_additive_energy.tex`, lines 278–358): `randomDirichlet`,
   `integral_norm_sq_randomDirichlet`, `integral_norm_four_randomDirichlet`.
 -/
 

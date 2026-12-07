@@ -37,7 +37,7 @@ Robust Control of Nonlinear Systems: An Application to Partial Differential Equa
   consistency of the known-`b` and unknown-`b` branches of nonlinear Algorithm 1.
 - `grad_lyapunov_ne_zero_of_assumptions`, `nonlinear_lyapunov_redesign_dissipation`,
   `nonlinear_lyapunov_redesign_local_asymptotic_stability`,
-  `nonlinear_lyapunov_redesign_asymptotic_stability` (`\label{assn:b}`, Proposition 2):
+  `nonlinear_lyapunov_redesign_asymptotic_stability` (Assumption 4, Proposition 2):
   nonvanishing gradient, strict instantaneous Lyapunov dissipation, local asymptotic stability
   without radial unboundedness, and global asymptotic stability under radial unboundedness.
 
@@ -151,7 +151,7 @@ theorem nonlinearOptimalControl_eq_minimizer_iff [Fintype n] [Fintype m] [Decida
     subst heq
     rfl
 
-/-- Finite-horizon nonlinear HJB verification theorem (`\label{eq:nLQR}`, `main.tex:384-396`):
+/-- Finite-horizon nonlinear HJB verification theorem (Eq. (5), `main.tex:384-396`):
 along any differentiable trajectory `x'(t) = a(x(t)) + b(x(t)) u(t)` on `[s, T]`, a classical
 HJB value function `φ` satisfies
 `J(s, x, u) = φ(s, x(s)) + (1/2) ∫_s^T (u(t) - ū(t, x(t)))ᵀ R (u(t) - ū(t, x(t))) dt`,
@@ -343,7 +343,7 @@ private lemma nonlinear_lyapunov_redesign_deriv_strong [Fintype n] [Fintype m]
     {V : (n → ℝ) → ℝ} {gradV : (n → ℝ) → (n → ℝ)} {lam : ℝ → (n → ℝ) → ℝ}
     (hAssn : IsNonlinearRobustAssumptions sys ubar V gradV lam)
     {x : ℝ → (n → ℝ)}
-    (htraj : IsControlAffineTrajectory sys (nonlinearRobustControl sys.b ubar gradV lam) x)
+    (htraj : IsSlidingControlAffineTrajectory sys (nonlinearRobustControl sys.b ubar gradV lam) x)
     {t : ℝ} (ht : 0 ≤ t) (hxt : x t ≠ 0) :
     ∃ dv : ℝ, HasDerivAt (fun τ ↦ V (x τ)) dv t ∧
       dv ≤ gradV (x t) ⬝ᵥ (sys.a (x t) + sys.b (x t) *ᵥ ubar (x t)) +
@@ -353,7 +353,7 @@ private lemma nonlinear_lyapunov_redesign_deriv_strong [Fintype n] [Fintype m]
       sys.d τ (x τ)
   refine ⟨gradV (x t) ⬝ᵥ dx t,
     hasDerivAt_of_hasGradientAt hAssn.hasGradientAt_V
-      ((isControlAffineTrajectory_iff.mp htraj) t ht), ?_⟩
+      ((isSlidingControlAffineTrajectory_iff.mp htraj).2 t ht hxt), ?_⟩
   have hg : gradV (x t) ≠ 0 := grad_lyapunov_ne_zero_of_assumptions hAssn hxt
   have hgnorm_ne : euclidNorm (gradV (x t)) ≠ 0 := (euclidNorm_eq_zero_iff _).not.mpr hg
   have hbud :
@@ -381,14 +381,15 @@ private lemma nonlinear_lyapunov_redesign_deriv_strong [Fintype n] [Fintype m]
   rw [hexp, hcancel]
   linarith
 
-/-- Strict Lyapunov dissipation along closed-loop trajectories of the nonlinear Lyapunov-redesign
-controller `u(t, x) = ū(x) + u_d(t, x)` (Proposition 2, `main.tex:439-456`). -/
+/-- Strict Lyapunov dissipation along closed-loop sliding-mode or classical trajectories of the
+nonlinear Lyapunov-redesign controller `u(t, x) = ū(x) + u_d(t, x)`
+(Proposition 2, `main.tex:439-456`). -/
 theorem nonlinear_lyapunov_redesign_dissipation [Fintype n] [Fintype m]
     {sys : ControlAffineSystem n m} {ubar : (n → ℝ) → (m → ℝ)}
     {V : (n → ℝ) → ℝ} {gradV : (n → ℝ) → (n → ℝ)} {lam : ℝ → (n → ℝ) → ℝ}
     (hAssn : IsNonlinearRobustAssumptions sys ubar V gradV lam)
     {x : ℝ → (n → ℝ)}
-    (htraj : IsControlAffineTrajectory sys (nonlinearRobustControl sys.b ubar gradV lam) x)
+    (htraj : IsSlidingControlAffineTrajectory sys (nonlinearRobustControl sys.b ubar gradV lam) x)
     {t : ℝ} (ht : 0 ≤ t) (hxt : x t ≠ 0) :
     ∃ dv : ℝ, HasDerivAt (fun τ ↦ V (x τ)) dv t ∧
       dv ≤ (euclidNorm (sys.d t (x t)) - lam t (x t)) * euclidNorm (gradV (x t)) ∧
@@ -423,15 +424,14 @@ private lemma isCompact_sep_euclidNorm_le [Fintype n] {P : (n → ℝ) → Prop}
 
 private lemma exists_mem_annulus_of_not_lt [Fintype n] [Fintype m]
     {sys : ControlAffineSystem n m} {u : ℝ → (n → ℝ) → (m → ℝ)}
-    {x : ℝ → (n → ℝ)} (htraj : IsControlAffineTrajectory sys u x)
+    {x : ℝ → (n → ℝ)} (htraj : IsSlidingControlAffineTrajectory sys u x)
     {ε R_0 : ℝ} (hεR : ε ≤ R_0) (hx0 : euclidNorm (x 0) < ε)
     {t : ℝ} (ht : 0 ≤ t) (hnot : ¬ euclidNorm (x t) < ε) :
     ∃ s ∈ Icc (0 : ℝ) t, x s ∈ {z : n → ℝ | ε ≤ euclidNorm z ∧ euclidNorm z ≤ R_0} := by
   push Not at hnot
   have hnorm_cont : ContinuousOn (fun τ ↦ euclidNorm (x τ)) (Icc 0 t) :=
     continuous_euclidNorm.continuousOn.comp
-      (fun τ hτ ↦ (((isControlAffineTrajectory_iff.mp htraj) τ
-        hτ.1).continuousAt.continuousWithinAt))
+      ((isSlidingControlAffineTrajectory_iff.mp htraj).1.mono fun _ h ↦ h.1)
       (fun _ _ ↦ Set.mem_univ _)
   obtain ⟨s, hsIcc, hs_norm⟩ := intermediate_value_Icc ht hnorm_cont ⟨hx0.le, hnot⟩
   exact ⟨s, hsIcc, hs_norm.ge, hs_norm.le.trans hεR⟩
@@ -441,33 +441,19 @@ private lemma nonlinear_lyapunov_nonincreasing [Fintype n] [Fintype m]
     {V : (n → ℝ) → ℝ} {gradV : (n → ℝ) → (n → ℝ)} {lam : ℝ → (n → ℝ) → ℝ}
     (hAssn : IsNonlinearRobustAssumptions sys ubar V gradV lam)
     {x : ℝ → (n → ℝ)}
-    (htraj : IsControlAffineTrajectory sys (nonlinearRobustControl sys.b ubar gradV lam) x) :
+    (htraj : IsSlidingControlAffineTrajectory sys (nonlinearRobustControl sys.b ubar gradV lam) x) :
     AntitoneOn (fun t ↦ V (x t)) (Ici 0) := by
-  let f : ℝ → ℝ := fun t ↦ V (x t)
-  let dx : ℝ → (n → ℝ) := fun τ ↦
-    sys.a (x τ) + sys.b (x τ) *ᵥ nonlinearRobustControl sys.b ubar gradV lam τ (x τ) +
-      sys.d τ (x τ)
-  have hf_deriv : ∀ t : ℝ, 0 ≤ t → HasDerivAt f (gradV (x t) ⬝ᵥ dx t) t :=
-    fun t ht ↦ hasDerivAt_of_hasGradientAt hAssn.hasGradientAt_V
-      ((isControlAffineTrajectory_iff.mp htraj) t ht)
-  have hf_deriv_nonpos : ∀ t ∈ Ici (0 : ℝ), gradV (x t) ⬝ᵥ dx t ≤ 0 := by
-    intro t ht
-    by_cases hxt : x t = 0
-    · have hmin : IsLocalMin f t := Filter.Eventually.of_forall fun τ ↦ by
-        dsimp [f]
-        rw [hxt, hAssn.posDef_V.1]
-        exact nonneg_of_assn hAssn (x τ)
-      exact le_of_eq (hmin.hasDerivAt_eq_zero (hf_deriv t ht))
-    · obtain ⟨dv, hdv, _, _⟩ :=
-        nonlinear_lyapunov_redesign_dissipation hAssn htraj ht hxt
-      have heq : gradV (x t) ⬝ᵥ dx t = dv := (hf_deriv t ht).unique hdv
-      linarith
-  exact antitoneOn_of_deriv_nonpos (convex_Ici 0)
-    (fun t ht ↦ (hf_deriv t ht).continuousAt.continuousWithinAt)
-    (fun t ht ↦ (hf_deriv t (interior_subset ht)).differentiableAt.differentiableWithinAt)
-    (fun t ht ↦ by
-      rw [(hf_deriv t (interior_subset ht)).deriv]
-      exact hf_deriv_nonpos t (interior_subset ht))
+  have hV_cont : Continuous V := continuous_of_hasGradientAt hAssn.hasGradientAt_V
+  refine (antitoneOn_and_absorb_of_pos_hasDerivAt_neg
+    (fun t ↦ nonneg_of_assn hAssn (x t))
+    (hV_cont.comp_continuousOn (isSlidingControlAffineTrajectory_iff.mp htraj).1)
+    fun t ht hvt ↦ ?_).2
+  have hxt : x t ≠ 0 := by
+    intro hzero
+    rw [hzero, hAssn.posDef_V.1] at hvt
+    exact lt_irrefl 0 hvt
+  obtain ⟨dv, hdv, hdv_le, hdv_neg⟩ := nonlinear_lyapunov_redesign_dissipation hAssn htraj ht hxt
+  exact ⟨dv, hdv, hdv_le.trans_lt hdv_neg⟩
 
 private lemma nonlinear_lyapunov_stability [Fintype n] [Fintype m]
     {sys : ControlAffineSystem n m} {ubar : (n → ℝ) → (m → ℝ)}
@@ -475,7 +461,7 @@ private lemma nonlinear_lyapunov_stability [Fintype n] [Fintype m]
     (hAssn : IsNonlinearRobustAssumptions sys ubar V gradV lam) :
     ∀ ε > 0, ∃ η > 0,
       ∀ x : ℝ → (n → ℝ),
-        IsControlAffineTrajectory sys (nonlinearRobustControl sys.b ubar gradV lam) x →
+        IsSlidingControlAffineTrajectory sys (nonlinearRobustControl sys.b ubar gradV lam) x →
         euclidNorm (x 0) < η → ∀ t : ℝ, 0 ≤ t → euclidNorm (x t) < ε := by
   have hV_cont : Continuous V := continuous_of_hasGradientAt hAssn.hasGradientAt_V
   intro ε hε
@@ -520,7 +506,7 @@ private lemma tendsto_zero_of_bdd [Fintype n] [Fintype m]
     (hAssn : IsNonlinearRobustAssumptions sys ubar V gradV lam)
     (hW_cont : Continuous (fun z ↦ gradV z ⬝ᵥ (sys.a z + sys.b z *ᵥ ubar z)))
     {x : ℝ → (n → ℝ)}
-    (htraj : IsControlAffineTrajectory sys (nonlinearRobustControl sys.b ubar gradV lam) x)
+    (htraj : IsSlidingControlAffineTrajectory sys (nonlinearRobustControl sys.b ubar gradV lam) x)
     {R_ball : ℝ} (hbdd : ∀ t : ℝ, 0 ≤ t → euclidNorm (x t) ≤ R_ball) :
     Tendsto (fun t ↦ V (x t)) atTop (𝓝 0) ∧ Tendsto x atTop (𝓝 0) := by
   have hV_cont : Continuous V := continuous_of_hasGradientAt hAssn.hasGradientAt_V
@@ -529,9 +515,8 @@ private lemma tendsto_zero_of_bdd [Fintype n] [Fintype m]
   let dx : ℝ → (n → ℝ) := fun τ ↦
     sys.a (x τ) + sys.b (x τ) *ᵥ nonlinearRobustControl sys.b ubar gradV lam τ (x τ) +
       sys.d τ (x τ)
-  have hf_deriv : ∀ t : ℝ, 0 ≤ t → HasDerivAt f (gradV (x t) ⬝ᵥ dx t) t :=
-    fun t ht ↦ hasDerivAt_of_hasGradientAt hAssn.hasGradientAt_V
-      ((isControlAffineTrajectory_iff.mp htraj) t ht)
+  have hf_cont : ContinuousOn f (Ici 0) :=
+    hV_cont.comp_continuousOn (isSlidingControlAffineTrajectory_iff.mp htraj).1
   have hf_anti : AntitoneOn f (Ici 0) := nonlinear_lyapunov_nonincreasing hAssn htraj
   have hf_tendsto : Tendsto f atTop (𝓝 0) := by
     rw [Metric.tendsto_atTop]
@@ -555,26 +540,30 @@ private lemma tendsto_zero_of_bdd [Fintype n] [Fintype m]
       push Not at hnot
       have h_all : ∀ s ∈ Icc (0 : ℝ) t, ε ≤ f s := fun s hs ↦
         le_trans hnot (hf_anti hs.1 (le_trans hs.1 hs.2) hs.2)
+      have hxs_ne_all : ∀ s ∈ Icc (0 : ℝ) t, x s ≠ 0 := fun s hs hzero ↦ by
+        have hfs0 : f s = 0 := by dsimp [f]; rw [hzero, hAssn.posDef_V.1]
+        linarith [h_all s hs]
+      have hf_deriv_Icc : ∀ s ∈ Icc (0 : ℝ) t, HasDerivAt f (gradV (x s) ⬝ᵥ dx s) s :=
+        fun s hs ↦ hasDerivAt_of_hasGradientAt hAssn.hasGradientAt_V
+          ((isSlidingControlAffineTrajectory_iff.mp htraj).2 s hs.1 (hxs_ne_all s hs))
       let g : ℝ → ℝ := fun s ↦ f s + m₀ * s
+      have hg_cont : ContinuousOn g (Icc (0 : ℝ) t) :=
+        (hf_cont.mono (show Icc (0 : ℝ) t ⊆ Ici 0 from fun _ hs ↦ hs.1)).add
+          (continuousOn_const.mul continuousOn_id)
       have hg_anti : AntitoneOn g (Icc (0 : ℝ) t) := by
-        refine antitoneOn_of_deriv_nonpos (convex_Icc 0 t)
-          (fun s hs ↦ ((hf_deriv s hs.1).fun_add
-            ((hasDerivAt_id s).const_mul m₀)).continuousAt.continuousWithinAt)
-          (fun s hs ↦ ((hf_deriv s (interior_subset hs).1).fun_add
+        refine antitoneOn_of_deriv_nonpos (convex_Icc 0 t) hg_cont
+          (fun s hs ↦ ((hf_deriv_Icc s (interior_subset hs)).fun_add
             ((hasDerivAt_id s).const_mul m₀)).differentiableAt.differentiableWithinAt)
           (fun s hs ↦ ?_)
         have hsIcc : s ∈ Icc (0 : ℝ) t := interior_subset hs
         have hderiv_g : HasDerivAt g (gradV (x s) ⬝ᵥ dx s + m₀) s := by
           simpa [g, mul_one] using
-            (hf_deriv s hsIcc.1).fun_add ((hasDerivAt_id s).const_mul m₀)
+            (hf_deriv_Icc s hsIcc).fun_add ((hasDerivAt_id s).const_mul m₀)
         rw [hderiv_g.deriv]
-        have hxs_ne : x s ≠ 0 := by
-          intro hzero
-          have hfs0 : f s = 0 := by dsimp [f]; rw [hzero, hAssn.posDef_V.1]
-          linarith [h_all s hsIcc]
+        have hxs_ne : x s ≠ 0 := hxs_ne_all s hsIcc
         obtain ⟨dv, hdv, hstrong⟩ :=
           nonlinear_lyapunov_redesign_deriv_strong hAssn htraj hsIcc.1 hxs_ne
-        have heq : gradV (x s) ⬝ᵥ dx s = dv := (hf_deriv s hsIcc.1).unique hdv
+        have heq : gradV (x s) ⬝ᵥ dx s = dv := (hf_deriv_Icc s hsIcc).unique hdv
         have hrob_neg :
             (euclidNorm (sys.d s (x s)) - lam s (x s)) * euclidNorm (gradV (x s)) < 0 :=
           mul_neg_of_neg_of_pos
@@ -628,7 +617,8 @@ private lemma tendsto_zero_of_bdd [Fintype n] [Fintype m]
 
 /-- **Proposition 2 (Local Lyapunov and Asymptotic Stability, `main.tex:439-456`)**:
 Under Assumption 4 and continuity of the undisturbed Lyapunov derivative
-`W(z) = ∇V(z) ⬝ᵥ (a(z) + b(z) ū(z))` (without requiring radial unboundedness of `V`):
+`W(z) = ∇V(z) ⬝ᵥ (a(z) + b(z) ū(z))` (without requiring radial unboundedness of `V`), across all
+sliding-mode and classical trajectories `IsSlidingControlAffineTrajectory`:
 1. Lyapunov stability: for every `ε > 0`, there exists `η > 0` such that `euclidNorm (x 0) < η`
    implies `euclidNorm (x t) < ε` for all `t ≥ 0`.
 2. Local asymptotic stability: there exists `r₀ > 0` such that `euclidNorm (x 0) < r₀` implies
@@ -640,11 +630,11 @@ theorem nonlinear_lyapunov_redesign_local_asymptotic_stability [Fintype n] [Fint
     (hW_cont : Continuous (fun z ↦ gradV z ⬝ᵥ (sys.a z + sys.b z *ᵥ ubar z))) :
     (∀ ε > 0, ∃ η > 0,
       ∀ x : ℝ → (n → ℝ),
-        IsControlAffineTrajectory sys (nonlinearRobustControl sys.b ubar gradV lam) x →
+        IsSlidingControlAffineTrajectory sys (nonlinearRobustControl sys.b ubar gradV lam) x →
         euclidNorm (x 0) < η → ∀ t : ℝ, 0 ≤ t → euclidNorm (x t) < ε) ∧
     (∃ r₀ > 0,
       ∀ x : ℝ → (n → ℝ),
-        IsControlAffineTrajectory sys (nonlinearRobustControl sys.b ubar gradV lam) x →
+        IsSlidingControlAffineTrajectory sys (nonlinearRobustControl sys.b ubar gradV lam) x →
         euclidNorm (x 0) < r₀ →
         Tendsto (fun t ↦ V (x t)) atTop (𝓝 0) ∧ Tendsto x atTop (𝓝 0)) := by
   have hstab := nonlinear_lyapunov_stability hAssn
@@ -654,7 +644,8 @@ theorem nonlinear_lyapunov_redesign_local_asymptotic_stability [Fintype n] [Fint
 
 /-- **Proposition 2 (Global Lyapunov and Asymptotic Stability, `main.tex:439-456`)**:
 Under Assumption 4, continuity of the undisturbed Lyapunov derivative
-`W(z) = ∇V(z) ⬝ᵥ (a(z) + b(z) ū(z))`, and radial unboundedness of `V`:
+`W(z) = ∇V(z) ⬝ᵥ (a(z) + b(z) ū(z))`, and radial unboundedness of `V`, across all sliding-mode
+and classical trajectories `IsSlidingControlAffineTrajectory`:
 1. Lyapunov stability: for every `ε > 0`, there exists `η > 0` such that `euclidNorm (x 0) < η`
    implies `euclidNorm (x t) < ε` for all `t ≥ 0`.
 2. Global asymptotic stability: `Tendsto (fun t ↦ V (x t)) atTop (𝓝 0) ∧ Tendsto x atTop (𝓝 0)`
@@ -667,10 +658,10 @@ theorem nonlinear_lyapunov_redesign_asymptotic_stability [Fintype n] [Fintype m]
     (hRadUnbdd : ∀ M : ℝ, ∃ R_ball : ℝ, ∀ z : n → ℝ, V z ≤ M → euclidNorm z ≤ R_ball) :
     (∀ ε > 0, ∃ η > 0,
       ∀ x : ℝ → (n → ℝ),
-        IsControlAffineTrajectory sys (nonlinearRobustControl sys.b ubar gradV lam) x →
+        IsSlidingControlAffineTrajectory sys (nonlinearRobustControl sys.b ubar gradV lam) x →
         euclidNorm (x 0) < η → ∀ t : ℝ, 0 ≤ t → euclidNorm (x t) < ε) ∧
     (∀ x : ℝ → (n → ℝ),
-      IsControlAffineTrajectory sys (nonlinearRobustControl sys.b ubar gradV lam) x →
+      IsSlidingControlAffineTrajectory sys (nonlinearRobustControl sys.b ubar gradV lam) x →
       Tendsto (fun t ↦ V (x t)) atTop (𝓝 0) ∧ Tendsto x atTop (𝓝 0)) := by
   refine ⟨nonlinear_lyapunov_stability hAssn, fun x htraj ↦ ?_⟩
   obtain ⟨R_ball, hR_ball⟩ := hRadUnbdd (V (x 0))

@@ -1,5 +1,7 @@
 # Group-Theoretical Origin of the Sectoral-Tesseral-Zonal Trichotomy in Spherical Harmonics
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Group-Theoretical Origin of the Sectoral-Tesseral-Zonal Trichotomy in Spherical Harmonics*
@@ -49,11 +51,6 @@ proved.
 | `Papers/arxiv-2512.20119/ClassificationAndCavities.lean` | Sections 5–7 | `theorem_group_theoretical_classification` (`thm:classification`), forbidden region $\nu < \lvert m \rvert$, Casimir–Legendre equivalence (`eq:legendre`), `radial_helmholtz_sphericalBesselReal_zero`, `null_field_at_zero_zero`, `tm_wedge_azimuthal_quantisation` / `te_wedge_azimuthal_quantisation` (`eq:m_quantisation`), `table_one_wedge_configurations` (`tab:configurations`), `tmRadialBC_iff_dimensionless`, `cavityResonantFreq`, `te_zonal_modes_survive_arbitrary_wedge` |
 | `Papers/arxiv-2512.20119/Counterexamples.lean` | Sections 4.1, 5 | Machine-checked counterexamples and explicit refutations `remark_perspectives_sin_nu_pi_criterion_refuted`, `errata_sin_nu_pi_counterexample`, `theorem_classification_no_continuous_tesseral_refuted`, `errata_continuous_tesseral_family_counterexample` |
 
-## Refuted Key Results
-
-- **Remark 4.1 (`main_geomtric__2_.tex:202`, `rem:perspectives`; also Section 4.1, `main_geomtric__2_.tex:180`, and Remark 5.1, `main_geomtric__2_.tex:323`)**: The prose claims that any north-pole-regular associated Legendre solution with $\nu \ne m$ acquires a south-pole singular component proportional to $\sin(\nu\pi)$ vanishing iff $\nu \in \mathbb{Z}$; refuted on the shared project carriers by `Papers.arxiv_2512_20119.remark_perspectives_sin_nu_pi_criterion_refuted` and `Papers.arxiv_2512_20119.errata_sin_nu_pi_counterexample` ($\nu = 5/3$, $m = 2/3$, $\Theta(\theta) = \cos\theta(\sin\theta)^{2/3}$, $\sin(5\pi/3) = -\sqrt{3}/2 \ne 0$), with the sharp necessary and sufficient condition $\nu - |m| \in \mathbb{N}$ proved in `Papers.arxiv_2512_20119.proposition_singularity_dichotomy` and `Papers.arxiv_2512_20119.isRegularAtSouthPole_iff_general`.
-- **Theorem 5.1 (`main_geomtric__2_.tex:219`, `thm:classification`)**: The literal sentence *"No continuous family of tesseral harmonics exists"* fails when $m > 0$ varies continuously on wedge domains along $\nu(m) = m + k$ ($k \in \mathbb{Z}_{\ge 1}$); refuted on the shared project carriers by `Papers.arxiv_2512_20119.theorem_classification_no_continuous_tesseral_refuted` and `Papers.arxiv_2512_20119.errata_continuous_tesseral_family_counterexample` (witnessed at $k = 1$ by $\Theta_m(\theta) = -2(m+1)\cos\theta(\sin\theta)^m$, jointly continuous on $(0, \infty) \times [0, \pi]$), with the sharp classification (discrete $\nu = |m| + k$ for fixed $m$, integer lattice under $2\pi$-periodicity) proved in `Papers.arxiv_2512_20119.theorem_group_theoretical_classification`.
-
 ## Formalization Notes
 
 ### Canonical Shared Carriers
@@ -68,18 +65,20 @@ functions `Real.besselJ`.
 
 ### South-Pole Connection Factor in Section 4.1 and Remark 4.1
 
-In `main_geomtric__2_.tex` (`subsec:singularity`, lines 180 and 198; Remark 4.1, line 202; and
-Remark 5.1, line 323), the prose states that a north-pole-regular solution of the associated
-Legendre equation with $\nu \ne m$ acquires a singular component at $\theta = \pi$ with coefficient
-proportional to $\sin(\nu\pi)$, vanishing iff $\nu \in \mathbb{Z}$. For non-integer azimuthal index
-$m$, the connection coefficient at $\theta = \pi$ is governed by $1 / \Gamma(|m| - \nu)$ (vanishing
-for $\nu \ge 0$ iff $\nu - |m| \in \mathbb{N}$), whereas $\sin(\nu\pi) = 0$ applies only when
-$m \in \mathbb{Z}$ (such as zonal modes $m = 0$). In particular, at the $90^\circ$-wedge tesseral
-mode $\nu = 5/3$, $m = 2/3$ from Table II, $\Theta(\theta) = \cos\theta(\sin\theta)^{2/3}$ is smooth
-on $(0, \pi)$ and vanishes at both poles even though $\sin(5\pi/3) = -\sqrt{3}/2 \ne 0$. Both the
-counterexample (`errata_sin_nu_pi_counterexample`, `remark_perspectives_sin_nu_pi_criterion_refuted`)
-and the exact hypergeometric termination equivalence (`proposition_singularity_dichotomy`,
-`isRegularAtSouthPole_iff_general`) are proved in full.
+In `main_geomtric__2_.tex` (`subsec:singularity`, lines 180 and 198; Remark 4.1, line 202,
+`rem:perspectives`; and Remark 5.1, line 323), the prose states that a north-pole-regular solution
+of the associated Legendre equation with $\nu \ne m$ acquires a singular component at $\theta = \pi$
+with coefficient proportional to $\sin(\nu\pi)$, vanishing iff $\nu \in \mathbb{Z}$. For non-integer
+azimuthal index $m$, the connection coefficient at $\theta = \pi$ is governed by $1 / \Gamma(|m| - \nu)$
+(vanishing for $\nu \ge 0$ iff $\nu - |m| \in \mathbb{N}$), whereas $\sin(\nu\pi) = 0$ applies only
+when $m \in \mathbb{Z}$ (such as zonal modes $m = 0$). In particular, at the $90^\circ$-wedge
+tesseral mode $\nu = 5/3$, $m = 2/3$ from Table II, $\Theta(\theta) = \cos\theta(\sin\theta)^{2/3}$
+is smooth on $(0, \pi)$ and vanishes at both poles even though $\sin(5\pi/3) = -\sqrt{3}/2 \ne 0$.
+Both the counterexample (`Papers.arxiv_2512_20119.errata_sin_nu_pi_counterexample`,
+`Papers.arxiv_2512_20119.remark_perspectives_sin_nu_pi_criterion_refuted`) and the sharp necessary
+and sufficient hypergeometric termination equivalence (`Papers.arxiv_2512_20119.proposition_singularity_dichotomy`,
+`Papers.arxiv_2512_20119.isRegularAtSouthPole_iff_general`) are proved in full on the shared
+project carriers.
 
 ### Continuous Diagonal Tesseral Families in Theorem 5.1
 
@@ -88,9 +87,11 @@ the text states *"No continuous family of tesseral harmonics exists."* For fixed
 $m$, the admissible tesseral degrees $\nu = |m| + k$ ($k \in \mathbb{Z}_{\ge 1}$) are indeed
 discrete, and on the full sphere $2\pi$-periodicity restricts $m$ to $\mathbb{Z}$ (`full_sphere_mode_spectrum_iff`).
 However, when $m > 0$ varies continuously across conducting-wedge domains, every positive-integer
-diagonal $\nu(m) = m + k$ carries a continuous one-parameter family of nontrivial both-pole-regular
-tesseral eigenfunctions—depicted by the dashed diagonals in Figure 1 and validated in Table II. We
-formalize both the explicit jointly continuous counterexample family at $k = 1$
-(`theorem_classification_no_continuous_tesseral_refuted`,
-`errata_continuous_tesseral_family_counterexample`) and the sharp four-locus parameter-space
-partition and fixed-$m$ discreteness (`theorem_group_theoretical_classification`).
+diagonal $\nu(m) = m + k$ ($k \in \mathbb{Z}_{\ge 1}$) carries a continuous one-parameter family of
+nontrivial both-pole-regular tesseral eigenfunctions—depicted by the dashed diagonals in Figure 1
+and validated in Table II. We formalize both the explicit counterexample family at $k = 1$,
+witnessed by $\Theta_m(\theta) = -2(m+1)\cos\theta(\sin\theta)^m$ (jointly continuous on
+$(0, \infty) \times [0, \pi]$), in `Papers.arxiv_2512_20119.theorem_classification_no_continuous_tesseral_refuted`
+and `Papers.arxiv_2512_20119.errata_continuous_tesseral_family_counterexample`, and the sharp
+four-locus parameter-space partition and fixed-$m$ discreteness in
+`Papers.arxiv_2512_20119.theorem_group_theoretical_classification`.

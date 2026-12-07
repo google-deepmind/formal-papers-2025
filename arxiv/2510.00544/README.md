@@ -1,5 +1,7 @@
 # Extension of a problem of Euler in $\mathbb{H}^2$ and in $\mathbb{S}^2$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, propositions, theorems, corollaries, and
 remarks in Muhittin Evren Aydin, Antonio Bueno, and Rafael López, *"Extension of a problem of Euler
 in $\mathbb{H}^2$ and in $\mathbb{S}^2$"* (`arXiv:2510.00544v1`).

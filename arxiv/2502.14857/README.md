@@ -1,14 +1,16 @@
-# A Correlation Inequality on Three Functions (`arXiv:2502.14857v1`)
+# A Correlation Inequality on Three Functions (`arXiv:2502.14857v2`)
 
-Lean 4 formalization of Kada K Williams, *"A Correlation Inequality on Three Functions"*, `arXiv:2502.14857v1`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Kada K Williams, *"A Correlation Inequality on Three Functions"*, `arXiv:2502.14857v2`.
 
 ## Formalization Notes
 
-The notes below record a minor typographical discrepancy noted during the Lean 4 formalization of Kada K Williams, *"A Correlation Inequality on Three Functions"*, `arXiv:2502.14857v1` (`main.tex`). All mathematical theorems, bounds, and counterexample constructions in the paper hold as intended.
+The notes below record a minor typographical discrepancy noted during the Lean 4 formalization of Kada K Williams, *"A Correlation Inequality on Three Functions"*, `arXiv:2502.14857v2` (`main.tex`). All mathematical theorems, bounds, and counterexample constructions in the paper hold as intended.
 
-### 1. Section 2 concluding comparison (`main.tex`, line 79, `arXiv:2502.14857v1`)
+### 1. Section 2 concluding comparison (`main.tex`, line 79, `arXiv:2502.14857v2`)
 
-- **Source location**: `main.tex`, Section 2 (*Proof that Conjecture 2 is false*), line 79 (`arXiv:2502.14857v1`).
+- **Source location**: `main.tex`, Section 2 (*Proof that Conjecture 2 is false*), line 79 (`arXiv:2502.14857v2`).
 - **Source text**: For the explicit upward-closed set systems $X, Y, Z \subseteq Q_5$ of common density $\rho = \frac{1}{2}$, the final sentence of Section 2 states:
   > "Thus, $|S_1|=5+5+3=13$, which is larger than $\frac49\cdot 2^5=12$."
 - **Note**: On $Q_5$, $\frac{4}{9} \cdot 2^5 = \frac{128}{9} = 14.\overline{2}$, so $\frac{4}{9} \cdot 2^5 \neq 12$ and $|S_1| = 13 < \frac{4}{9} \cdot 2^5$. Here $\frac{4}{9}$ (the constant from Kahn's Conjecture 4, achieved by $3\rho(1-\rho)^2$ at $\rho = \frac{1}{3}$) is a typographical slip for $\frac{3}{8}$, which is the value of Conjecture 2's density bound $3\rho(1-\rho)^2$ at $\rho = \frac{1}{2}$:
@@ -24,14 +26,14 @@ The notes below record a minor typographical discrepancy noted during the Lean 4
 - **Title**: *A Correlation Inequality on Three Functions*
 - **Author(s)**: Kada K Williams (Kada Williams)
 - **Copyright**: Copyright © 2025 Kada Williams (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.14857 (`arXiv:2502.14857v1`); arXiv math.CO (2025)
+- **Source**: https://arxiv.org/abs/2502.14857 (`arXiv:2502.14857v2`); arXiv math.CO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-All definitions, theorems, counterexample constructions, and proofs in `arXiv:2502.14857v1` are formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), using zero external megatheorems and zero open-conjecture assumptions:
+All definitions, theorems, counterexample constructions, and proofs in `arXiv:2502.14857v2` are formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), using zero external megatheorems and zero open-conjecture assumptions:
 
 1. **Harris–Kleitman and Two-System Independence (`Section 1`)**: For upward-closed set systems $X, Y \subseteq Q_n = \mathcal{P}([n])$ of densities $\alpha$ and $\beta$, $|X \cap Y| \ge \alpha \beta 2^n$, $|X^c \cap Y^c| \ge (1-\alpha)(1-\beta) 2^n$, and $|X \cap Y^c| + |X^c \cap Y| \le (\alpha + \beta - 2\alpha\beta) 2^n$, with equality if and only if $|X \cap Y| = \alpha \beta 2^n$.
 2. **Independent Product Systems and $S_1$ (`Section 1`)**: For three upward-closed systems $X, Y, Z \subseteq Q_n$, $S_1$ denotes the set of subsets lying in exactly one of $X, Y, Z$. On $Q_{a+b+c} \cong Q_a \times Q_b \times Q_c$, independent coordinate pullbacks of common density $\rho$ satisfy $|S_1|/2^n = 3\rho(1-\rho)^2 \le \frac{4}{9}$ (attaining $\frac{4}{9}$ iff $\rho = \frac{1}{3}$).

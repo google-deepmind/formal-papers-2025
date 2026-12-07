@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2506.18911"
     source_category: "arxiv"
     arxiv: "2506.18911"
-    arxiv_version: "v2"
+    arxiv_version: "v3"
     submitted_date: "2025-08-24"
     updated_date: "2025-08-24"
     doi: "10.54546/NaturalSciRev.100501"

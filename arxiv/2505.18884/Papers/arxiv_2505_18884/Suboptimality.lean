@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Borna Khodabandeh, Amirabbas Afzali,
    Amirhossein Afsharrad, Seyed Shahabeddin Mousavi, Sanjay Lall, Sajjad Amini, Seyed-Mohsen
    Moosavi-Dezfooli, "LORE: Lagrangian-Optimized Robust Embeddings for Visual Encoders",
-   arXiv:2505.18884 (v1), https://arxiv.org/abs/2505.18884v1. Original paper copyright (c) 2025
+   arXiv:2505.18884 (v2), https://arxiv.org/abs/2505.18884v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ public import Papers.arxiv_2505_18884.Basic
 
 This module formalizes the suboptimality gap bound and its monotonicity
 in the fidelity tolerance $\rho$ for LORE
-("Lagrangian-Optimized Robust Embeddings for Visual Encoders", `arXiv:2505.18884v1`):
+("Lagrangian-Optimized Robust Embeddings for Visual Encoders", `arXiv:2505.18884v2`):
 
 1. **Geometry and uniform first-argument Lipschitzness**: $\ell_2$-norm bound on `lInfBall`
    (`norm_le_sqrt_mul_of_mem_lInfBall`), uniform first-argument Lipschitz predicate
@@ -60,7 +60,7 @@ in the fidelity tolerance $\rho$ for LORE
 
 ## Formalization Notes
 
-In `arXiv:2505.18884v1`, Theorem 6.2 (`sec/experiment.tex:171-187`) omits the first-argument
+In `arXiv:2505.18884v2`, Theorem 6.2 (`sec/experiment.tex:171-187`) omits the first-argument
 Lipschitz constant $L_d$ of the dissimilarity function $d(\cdot, \phi_0(x))$ from the upper bound on
 $R_\rho - R$ (setting $L_d = 1$ "for brevity" in Appendix A, `sec/appendix.tex:54`, even though
 Assumption 6.1 allows arbitrary $L_d$). The theorem `not_suboptimality_without_Ld` gives a concrete

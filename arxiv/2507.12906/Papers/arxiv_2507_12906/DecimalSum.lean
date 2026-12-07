@@ -88,13 +88,11 @@ bounds and finite-range enumeration engine (`DecimalElementary`), we obtain:
 ## Source correspondence
 
 - `main.tex` (Subsection 3.1, lines 768–898):
-  - Step-1 linear form $\Gamma_1$ and gap bound $m - l \le 39$ (`\label{eq:Gamma1_defn}`,
-    `\label{eq:jdba_reduction}`, lines 773–805):
+  - Step-1 linear form $\Gamma_1$ and gap bound $m - l \le 39$ (Eqs. (53), (55), lines 773–805):
     `Papers.arxiv_2507_12906.not_isSumException_of_decimal_b37911`,
     `Papers.arxiv_2507_12906.decimal_sum_b_bounds`,
     `Papers.arxiv_2507_12906.decimal_sum_gap_le_39`.
-  - Step-2 reduction for $b \in \{3, 7, 9, 11\}$ (`\label{eq:jdba_reduction_2}`,
-    lines 835–856):
+  - Step-2 reduction for $b \in \{3, 7, 9, 11\}$ (Eq. (56), lines 835–856):
     `Papers.arxiv_2507_12906.decimal_sum_b3_n_le`,
     `Papers.arxiv_2507_12906.decimal_sum_b7_n_le`,
     `Papers.arxiv_2507_12906.decimal_sum_b9_n_le`,

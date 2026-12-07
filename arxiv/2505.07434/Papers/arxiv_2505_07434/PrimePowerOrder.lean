@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giovanni Viglietta, Yasuyuki Kachi,
    "Efficient Lifting of Discrete Logarithms Modulo Prime Powers", arXiv:2505.07434,
-   https://arxiv.org/abs/2505.07434v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2505.07434v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -13,8 +13,8 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Giovanni Viglietta and Yasuyuki Kachi,
-"Efficient Lifting of Discrete Logarithms Modulo Prime Powers", arXiv:2505.07434 (v1),
-https://arxiv.org/abs/2505.07434v1. Original paper copyright (c) 2025 the author(s), licensed
+"Efficient Lifting of Discrete Logarithms Modulo Prime Powers", arXiv:2505.07434 (v2),
+https://arxiv.org/abs/2505.07434v2. Original paper copyright (c) 2025 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements, algorithms, and proofs translated and formalized in Lean 4; no
@@ -33,7 +33,7 @@ import Mathlib.RingTheory.ZMod.UnitsCyclic
 
 Number-theoretic foundations for lifting discrete logarithms modulo prime powers, adapted from
 Giovanni Viglietta and Yasuyuki Kachi, *Efficient Lifting of Discrete Logarithms Modulo Prime
-Powers* (`arXiv:2505.07434v1`), formalized in Lean under standard Lean axioms.
+Powers* (`arXiv:2505.07434v2`), formalized in Lean under standard Lean axioms.
 
 This module establishes the bridges between integer congruences modulo $m$, multiplicative orders
 in `ZMod m`, and extended $p$-adic valuations `emultiplicity (p : ℤ) · : ℕ∞`, together with the

@@ -59,7 +59,7 @@ finite-dimensional complex Hilbert space $H$:
 
 ## Source correspondence
 
-- Section 2.2, Theorem 2 (`\label{thm_quantum_csp_is_csp}` — repaired arbitrary-state extension):
+- Section 2.2, Theorem 2 (repaired arbitrary-state extension):
   combined with Theorem 3, Theorem 5, and Theorem 17.
 -/
 

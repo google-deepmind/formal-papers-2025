@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Ali Zafari, Shirin Jalali,
-"Bayesian Despeckling of Structured Sources", arXiv:2501.11860 (v1),
+"Bayesian Despeckling of Structured Sources", arXiv:2501.11860 (v2),
 https://arxiv.org/abs/2501.11860. Original paper copyright (c) 2025 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.Gaussian.ChiSquared
 
 This module formalizes the chi-radius expectation identity and Robbins' non-asymptotic Stirling
 bounds used in Section 4 (Eq. (18)–Eq. (22) and lines 410–418)
-of *Bayesian Despeckling of Structured Sources* (`arXiv:2501.11860v1`).
+of *Bayesian Despeckling of Structured Sources* (`arXiv:2501.11860v2`).
 
 ## Main declarations
 

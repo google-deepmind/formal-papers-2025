@@ -53,10 +53,12 @@ five-term decomposition of $\hat{R}(t) - R_\delta(t)$) of Xi Wang and Victor Sol
 ## Main declarations
 
 - `Papers.arxiv_2504_12650.taspStepSize`, `Papers.arxiv_2504_12650.taspGridTime`,
-  `Papers.arxiv_2504_12650.taspGridIndex`: uniform grid discretization on $[0, T]$.
+  `Papers.arxiv_2504_12650.taspGridIndex`,
+  `Papers.arxiv_2504_12650.taspGridIndexAlg1`: uniform grid discretization on $[0, T]$.
 - `Papers.arxiv_2504_12650.taspTangentIncrement`,
   `Papers.arxiv_2504_12650.taspIterate`,
   `Papers.arxiv_2504_12650.taspTraj`,
+  `Papers.arxiv_2504_12650.taspTrajAlg1`,
   `Papers.arxiv_2504_12650.frobenius_norm_specialOrthogonalGroup`:
   S-TaSP algorithm and unconditional $\mathrm{SO}(n)$ geometry preservation.
 - `Papers.arxiv_2504_12650.IsFrobeniusLipschitzCoeff`,
@@ -75,7 +77,7 @@ five-term decomposition of $\hat{R}(t) - R_\delta(t)$) of Xi Wang and Victor Sol
   Appendix B Lemma 1.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -90,7 +92,8 @@ section GridAndAlgorithm
 def taspStepSize (T : ℝ) (M : ℕ) : ℝ := T / (M : ℝ)
 
 /-- Definitional expansion of `taspStepSize`. -/
-theorem taspStepSize_def (T : ℝ) (M : ℕ) : taspStepSize T M = T / (M : ℝ) := rfl
+theorem taspStepSize_def (T : ℝ) (M : ℕ) : taspStepSize T M = T / (M : ℝ) := by
+  unfold taspStepSize; rfl
 
 /-- Positivity of `taspStepSize T M` when `0 < T` and `1 ≤ M`. -/
 theorem taspStepSize_pos {T : ℝ} {M : ℕ} (hT : 0 < T) (hM : 1 ≤ M) :
@@ -100,7 +103,7 @@ theorem taspStepSize_pos {T : ℝ} {M : ℕ} (hT : 0 < T) (hM : 1 ≤ M) :
   exact div_pos hT hM_pos
 
 /-- Grid timestamp $t_m = m \delta \in \mathbb{R}_{\ge 0}$. -/
-def taspGridTime (T : ℝ) (M m : ℕ) : ℝ≥0 :=
+@[expose] def taspGridTime (T : ℝ) (M m : ℕ) : ℝ≥0 :=
   Real.toNNReal ((m : ℝ) * taspStepSize T M)
 
 /-- Real coercion of `taspGridTime T M m` for `0 ≤ T`. -/
@@ -192,6 +195,65 @@ theorem taspGridIndex_mem_Icc {T : ℝ} (hT : 0 < T) {M : ℕ} (hM : 1 ≤ M)
     · rw [Nat.cast_add, Nat.cast_one]
       exact ((div_lt_iff₀ hδ).mp (Nat.lt_floor_add_one (t / taspStepSize T M))).le
 
+/-- Left-continuous (`Algorithm 1`, line 219) grid index `min ⌈t / δ⌉₊ M` assigning index `0` at
+`t ≤ 0` and index `m` on `((m - 1)δ, mδ]` for `1 ≤ m ≤ M`. -/
+def taspGridIndexAlg1 (T : ℝ) (M : ℕ) (t : ℝ) : ℕ :=
+  min ⌈t / taspStepSize T M⌉₊ M
+
+/-- At `t = 0`, `taspGridIndexAlg1 T M 0 = 0`. -/
+@[simp, grind =]
+theorem taspGridIndexAlg1_zero (T : ℝ) (M : ℕ) : taspGridIndexAlg1 T M 0 = 0 := by
+  simp [taspGridIndexAlg1]
+
+/-- For `m < M` and `t ∈ (mδ, (m+1)δ]`, `taspGridIndexAlg1 T M t = m + 1`. -/
+theorem taspGridIndexAlg1_eq_of_mem_Ioc {T : ℝ} (hT : 0 < T) {M m : ℕ} (hm : m < M)
+    {t : ℝ} (ht_lo : (m : ℝ) * taspStepSize T M < t)
+    (ht_hi : t ≤ ((m + 1 : ℕ) : ℝ) * taspStepSize T M) :
+    taspGridIndexAlg1 T M t = m + 1 := by
+  have hδ : 0 < taspStepSize T M := taspStepSize_pos hT (by omega)
+  have hdiv_lo : (m : ℝ) < t / taspStepSize T M := (lt_div_iff₀ hδ).mpr ht_lo
+  have hdiv_hi : t / taspStepSize T M ≤ (m : ℝ) + 1 := by
+    have h1 := (div_le_iff₀ hδ).mpr ht_hi
+    rwa [Nat.cast_add, Nat.cast_one] at h1
+  have hceil : ⌈t / taspStepSize T M⌉₊ = m + 1 :=
+    le_antisymm
+      (Nat.ceil_le.mpr (by simpa [Nat.cast_add, Nat.cast_one] using hdiv_hi))
+      (Nat.lt_ceil.mpr (by simpa using hdiv_lo))
+  rw [taspGridIndexAlg1, hceil, min_eq_left hm]
+
+/-- On `[0, T]`, `taspGridIndexAlg1` either equals `taspGridIndex` or `taspGridIndex + 1` (with
+`taspGridIndex < M`). -/
+theorem taspGridIndexAlg1_eq_taspGridIndex_or_succ {T : ℝ} (hT : 0 < T) {M : ℕ} (hM : 1 ≤ M)
+    {t : ℝ} (ht0 : 0 ≤ t) (htT : t ≤ T) :
+    taspGridIndexAlg1 T M t = taspGridIndex T M t ∨
+      (taspGridIndex T M t < M ∧ taspGridIndexAlg1 T M t = taspGridIndex T M t + 1) := by
+  have hδ : 0 < taspStepSize T M := taspStepSize_pos hT (by omega)
+  rcases eq_or_lt_of_le htT with ht_eq | ht_lt
+  · left
+    have hdiv : T / taspStepSize T M = (M : ℝ) := by
+      rw [taspStepSize_def, div_div_eq_mul_div, mul_div_cancel_left₀ _ hT.ne']
+    rw [ht_eq, taspGridIndexAlg1, taspGridIndex_self hT M, hdiv, Nat.ceil_natCast, min_self]
+  · have hdiv_nn : 0 ≤ t / taspStepSize T M := div_nonneg ht0 hδ.le
+    have hdiv_lt : t / taspStepSize T M < (M : ℝ) := by
+      rw [div_lt_iff₀ hδ, taspStepSize_def, mul_div_cancel₀ T (Nat.cast_ne_zero.mpr (by omega))]
+      exact ht_lt
+    have hfloor_lt : ⌊t / taspStepSize T M⌋₊ < M := (Nat.floor_lt hdiv_nn).mpr hdiv_lt
+    have hidx : taspGridIndex T M t = ⌊t / taspStepSize T M⌋₊ := by
+      rw [taspGridIndex, min_eq_left hfloor_lt.le]
+    have hfl_le : (⌊t / taspStepSize T M⌋₊ : ℝ) ≤ t / taspStepSize T M := Nat.floor_le hdiv_nn
+    have hfl_lt : t / taspStepSize T M < (⌊t / taspStepSize T M⌋₊ : ℝ) + 1 :=
+      Nat.lt_floor_add_one _
+    rcases eq_or_lt_of_le hfl_le with hfl_eq | hfl_gt
+    · left
+      rw [taspGridIndexAlg1, ← hfl_eq, Nat.ceil_natCast, hidx, min_eq_left hfloor_lt.le]
+    · right
+      refine ⟨hidx ▸ hfloor_lt, ?_⟩
+      have hceil : ⌈t / taspStepSize T M⌉₊ = ⌊t / taspStepSize T M⌋₊ + 1 :=
+        le_antisymm
+          (Nat.ceil_le.mpr (by simpa [Nat.cast_add, Nat.cast_one] using hfl_lt.le))
+          (Nat.lt_ceil.mpr (by simpa using hfl_gt))
+      rw [taspGridIndexAlg1, hceil, hidx, min_eq_left hfloor_lt]
+
 /-- Tangent increment $Z_m = B_e(R) \delta + \sum_{j=1}^d B_j(R) \Delta W_j$ in Step 4 of
 `Algorithm 1` (`line 210`). -/
 def taspTangentIncrement {n d : ℕ}
@@ -206,7 +268,8 @@ theorem taspTangentIncrement_def {n d : ℕ}
     (B : Fin d → Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ)
     (R : Matrix (Fin n) (Fin n) ℝ) (δ : ℝ) (dW : Fin d → ℝ) :
     taspTangentIncrement BoI B R δ dW =
-      δ • effectiveTangentDrift BoI B R + ∑ j : Fin d, dW j • B j R := rfl
+      δ • effectiveTangentDrift BoI B R + ∑ j : Fin d, dW j • B j R := by
+  unfold taspTangentIncrement; rfl
 
 /-- When $B_e(R)$ and each $B_j(R)$ lie in $\mathfrak{so}(n)$, `taspTangentIncrement` lies in
 $\mathfrak{so}(n)$. -/
@@ -239,7 +302,7 @@ theorem taspIterate_zero {n d : ℕ} {Ω : Type*}
     (B : Fin d → Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ)
     (R₀ : Matrix.specialOrthogonalGroup (Fin n) ℝ) (T : ℝ) (M : ℕ)
     (W : Fin d → ℝ≥0 → Ω → ℝ) (ω : Ω) :
-    taspIterate BoI B R₀ T M W 0 ω = R₀ := rfl
+    taspIterate BoI B R₀ T M W 0 ω = R₀ := by unfold taspIterate; rfl
 
 /-- One-step recurrence for `taspIterate`. -/
 @[simp, grind =]
@@ -252,10 +315,12 @@ theorem taspIterate_succ {n d : ℕ} {Ω : Type*}
       taspStep (taspIterate BoI B R₀ T M W m ω)
         (taspTangentIncrement BoI B (taspIterate BoI B R₀ T M W m ω : Matrix (Fin n) (Fin n) ℝ)
           (taspStepSize T M) fun j ↦
-            W j (taspGridTime T M (m + 1)) ω - W j (taspGridTime T M m) ω) := rfl
+            W j (taspGridTime T M (m + 1)) ω - W j (taspGridTime T M m) ω) := by
+  unfold taspIterate; rfl
 
-/-- Piecewise-constant continuous-time S-TaSP trajectory $\hat{R}(t) \in \mathrm{SO}(n)$
-(`Algorithm 1`, line 219). -/
+/-- Adapted càdlàg piecewise-constant continuous-time S-TaSP trajectory
+$\hat{R}(t) \in \mathrm{SO}(n)$ on `[mδ, (m+1)δ)` matching `Appendix B` (`lines 487–492`) and
+adaptedness in $R_\delta(t)$ (`lines 241–242`). -/
 def taspTraj {n d : ℕ} {Ω : Type*}
     (BoI : Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ)
     (B : Fin d → Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ)
@@ -270,7 +335,7 @@ theorem taspTraj_def {n d : ℕ} {Ω : Type*}
     (R₀ : Matrix.specialOrthogonalGroup (Fin n) ℝ) (T : ℝ) (M : ℕ)
     (W : Fin d → ℝ≥0 → Ω → ℝ) (t : ℝ) (ω : Ω) :
     taspTraj BoI B R₀ T M W t ω =
-      taspIterate BoI B R₀ T M W (taspGridIndex T M t) ω := rfl
+      taspIterate BoI B R₀ T M W (taspGridIndex T M t) ω := by unfold taspTraj; rfl
 
 /-- On `[mδ, (m+1)δ)` for `m < M`, `taspTraj` equals `taspIterate ... m`. -/
 theorem taspTraj_eq_of_mem_Ico {n d : ℕ} {Ω : Type*}
@@ -281,6 +346,55 @@ theorem taspTraj_eq_of_mem_Ico {n d : ℕ} {Ω : Type*}
     (ht_hi : t < ((m + 1 : ℕ) : ℝ) * taspStepSize T M) (ω : Ω) :
     taspTraj BoI B R₀ T M W t ω = taspIterate BoI B R₀ T M W m ω := by
   rw [taspTraj, taspGridIndex_eq_of_mem_Ico hT hm ht_lo ht_hi]
+
+/-- Left-continuous (`Algorithm 1`, line 219) S-TaSP trajectory
+$\hat{R}_{\mathrm{alg}}(t) \in \mathrm{SO}(n)$ equal to `R₀` at `t = 0` and `R_m` on
+`((m - 1)δ, mδ]` for `1 ≤ m ≤ M`. -/
+def taspTrajAlg1 {n d : ℕ} {Ω : Type*}
+    (BoI : Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ)
+    (B : Fin d → Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ)
+    (R₀ : Matrix.specialOrthogonalGroup (Fin n) ℝ) (T : ℝ) (M : ℕ)
+    (W : Fin d → ℝ≥0 → Ω → ℝ) (t : ℝ) (ω : Ω) : Matrix.specialOrthogonalGroup (Fin n) ℝ :=
+  taspIterate BoI B R₀ T M W (taspGridIndexAlg1 T M t) ω
+
+/-- Definitional expansion of `taspTrajAlg1`. -/
+theorem taspTrajAlg1_def {n d : ℕ} {Ω : Type*}
+    (BoI : Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ)
+    (B : Fin d → Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ)
+    (R₀ : Matrix.specialOrthogonalGroup (Fin n) ℝ) (T : ℝ) (M : ℕ)
+    (W : Fin d → ℝ≥0 → Ω → ℝ) (t : ℝ) (ω : Ω) :
+    taspTrajAlg1 BoI B R₀ T M W t ω =
+      taspIterate BoI B R₀ T M W (taspGridIndexAlg1 T M t) ω := by unfold taspTrajAlg1; rfl
+
+/-- At `t = 0`, `taspTrajAlg1` equals `R₀`. -/
+@[simp, grind =]
+theorem taspTrajAlg1_zero {n d : ℕ} {Ω : Type*}
+    (BoI : Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ)
+    (B : Fin d → Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ)
+    (R₀ : Matrix.specialOrthogonalGroup (Fin n) ℝ) (T : ℝ) (M : ℕ)
+    (W : Fin d → ℝ≥0 → Ω → ℝ) (ω : Ω) :
+    taspTrajAlg1 BoI B R₀ T M W 0 ω = R₀ := by
+  simp [taspTrajAlg1]
+
+/-- On `(mδ, (m+1)δ]` for `m < M`, `taspTrajAlg1` equals `taspIterate ... (m + 1)`. -/
+theorem taspTrajAlg1_eq_of_mem_Ioc {n d : ℕ} {Ω : Type*}
+    (BoI : Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ)
+    (B : Fin d → Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ)
+    (R₀ : Matrix.specialOrthogonalGroup (Fin n) ℝ) {T : ℝ} (hT : 0 < T) {M m : ℕ} (hm : m < M)
+    (W : Fin d → ℝ≥0 → Ω → ℝ) {t : ℝ} (ht_lo : (m : ℝ) * taspStepSize T M < t)
+    (ht_hi : t ≤ ((m + 1 : ℕ) : ℝ) * taspStepSize T M) (ω : Ω) :
+    taspTrajAlg1 BoI B R₀ T M W t ω = taspIterate BoI B R₀ T M W (m + 1) ω := by
+  rw [taspTrajAlg1, taspGridIndexAlg1_eq_of_mem_Ioc hT hm ht_lo ht_hi]
+
+/-- Every point of `taspTrajAlg1` lies in $\mathrm{SO}(n)$. -/
+theorem taspTrajAlg1_coe_mem_specialOrthogonalGroup {n d : ℕ} {Ω : Type*}
+    (BoI : Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ)
+    (B : Fin d → Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ)
+    (R₀ : Matrix.specialOrthogonalGroup (Fin n) ℝ) (T : ℝ) (M : ℕ)
+    (W : Fin d → ℝ≥0 → Ω → ℝ) (t : ℝ) (ω : Ω) :
+    (taspTrajAlg1 BoI B R₀ T M W t ω : Matrix (Fin n) (Fin n) ℝ) ∈
+      Matrix.specialOrthogonalGroup (Fin n) ℝ :=
+  (taspTrajAlg1 BoI B R₀ T M W t ω).2
 
 /-- Every element $R \in \mathrm{SO}(n)$ has Frobenius norm $\sqrt{n}$. -/
 theorem frobenius_norm_specialOrthogonalGroup {n : ℕ}
@@ -365,7 +479,7 @@ section Assumptions
 
 /-- **Assumption 1 (`asm:Lip`, lines 226–234)**: $B_{o,I}$ and all $B_j$ are $L$-Lipschitz on
 $\mathrm{SO}(n)$ in the Frobenius norm. -/
-def IsFrobeniusLipschitzCoeff {n d : ℕ}
+@[expose] def IsFrobeniusLipschitzCoeff {n d : ℕ}
     (BoI : Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ)
     (B : Fin d → Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ) (L : ℝ) : Prop :=
   0 ≤ L ∧
@@ -376,7 +490,7 @@ def IsFrobeniusLipschitzCoeff {n d : ℕ}
 
 /-- **Assumption 2 (`asm:bound`, lines 235–237)**: $B_{o,I}$ and all $B_j$ are uniformly bounded
 by $C$ on $\mathrm{SO}(n)$ in the Frobenius norm. -/
-def IsFrobeniusBoundedCoeff {n d : ℕ}
+@[expose] def IsFrobeniusBoundedCoeff {n d : ℕ}
     (BoI : Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ)
     (B : Fin d → Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ) (C : ℝ) : Prop :=
   0 ≤ C ∧
@@ -385,7 +499,7 @@ def IsFrobeniusBoundedCoeff {n d : ℕ}
 
 /-- Skew-symmetry condition ensuring $B_j(R), B_e(R) \in \mathfrak{so}(n)$ along
 $\mathrm{SO}(n)$. -/
-def IsSkewTangentCoeff {n d : ℕ}
+@[expose] def IsSkewTangentCoeff {n d : ℕ}
     (BoI : Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ)
     (B : Fin d → Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ) : Prop :=
   ∀ R : Matrix.specialOrthogonalGroup (Fin n) ℝ,
@@ -497,7 +611,8 @@ theorem eulerItoGridProcess_def {n d : ℕ} {Ω : Type*}
             (W j (taspGridTime T M (k + 1)) ω - W j (taspGridTime T M k) ω) • B j (Rhat k)) +
         (t - (m : ℝ) * δ) • (Rhat m * BoI (Rhat m)) +
         Rhat m * ∑ j : Fin d,
-          (W j (Real.toNNReal t) ω - W j (taspGridTime T M m) ω) • B j (Rhat m) := rfl
+          (W j (Real.toNNReal t) ω - W j (taspGridTime T M m) ω) • B j (Rhat m) := by
+  unfold eulerItoGridProcess; rfl
 
 /-- Value of `eulerItoGridProcess` at grid point $t = m\delta$ ($m < M$). -/
 theorem eulerItoGridProcess_grid_of_lt {n d : ℕ} {Ω : Type*}
@@ -550,7 +665,7 @@ theorem errorQuadDiag_def {n d : ℕ} {Ω : Type*}
       let Rk := (taspIterate BoI B R₀ T M W k ω : Matrix (Fin n) (Fin n) ℝ)
       (1 / 2 : ℝ) • (Rk * ∑ j : Fin d,
         ((W j (taspGridTime T M (k + 1)) ω - W j (taspGridTime T M k) ω) ^ 2 - δ) •
-          (B j Rk ^ 2)) := rfl
+          (B j Rk ^ 2)) := by unfold errorQuadDiag; rfl
 
 /-- Off-diagonal Brownian cross-term and higher-order $\delta^{3/2}, \delta^2$ increment
 $E^\delta_k$ (`lines 484–485`). -/
@@ -582,7 +697,7 @@ theorem errorCrossAndHigher_def {n d : ℕ} {Ω : Type*}
       (1 / 2 : ℝ) • (Rk *
         ((∑ j : Fin d, ∑ j' ∈ Finset.univ.erase j, (dW j * dW j') • (B j Rk * B j' Rk)) +
           δ • (∑ j : Fin d, dW j • (Bek * B j Rk + B j Rk * Bek)) +
-          (δ ^ 2) • (Bek ^ 2))) := rfl
+          (δ ^ 2) • (Bek ^ 2))) := by unfold errorCrossAndHigher; rfl
 
 /-- Fourth-order S-TaSP correction remainder $\hat{R}_k E_k = \hat{R}_{k+1} - \hat{R}_k(I + Z_k +
 \frac{1}{2} Z_k^2)$ (`line 472`). -/
@@ -610,7 +725,7 @@ theorem errorCorrectionRem_def {n d : ℕ} {Ω : Type*}
       let Rk1 := (taspIterate BoI B R₀ T M W (k + 1) ω : Matrix (Fin n) (Fin n) ℝ)
       let Zk := taspTangentIncrement BoI B Rk δ fun j ↦
         W j (taspGridTime T M (k + 1)) ω - W j (taspGridTime T M k) ω
-      Rk1 - Rk * (1 + Zk + (1 / 2 : ℝ) • (Zk ^ 2)) := rfl
+      Rk1 - Rk * (1 + Zk + (1 / 2 : ℝ) • (Zk ^ 2)) := by unfold errorCorrectionRem; rfl
 
 private lemma taspTangentIncrement_sq_expand {n d : ℕ} (Be : Matrix (Fin n) (Fin n) ℝ)
     (B : Fin d → Matrix (Fin n) (Fin n) ℝ) (δ : ℝ) (dW : Fin d → ℝ) :

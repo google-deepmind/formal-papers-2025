@@ -1,4 +1,6 @@
-# Continuity of Solutions to the Anisotropic $N$-Laplacian with $L^1$ Lower Order Term (`arXiv:2505.03381v2`)
+# Continuity of Solutions to the Anisotropic $N$-Laplacian with $L^1$ Lower Order Term (`arXiv:2505.03381v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`) formalization of Mariia O. Savchenko, Igor I. Skrypnik, and Yevgeniia A.
 Yevgenieva, *On the continuity of solutions to the anisotropic $N$-Laplacian with $L^1$ lower order
@@ -8,7 +10,7 @@ term* (`main.tex`).
 
 All statement and scaling discrepancies identified in `main.tex`
 (Mariia O. Savchenko, Igor I. Skrypnik, and Yevgeniia A. Yevgenieva, *On the continuity of
-solutions to the anisotropic $N$-Laplacian with $L^1$ lower order term*, `arXiv:2505.03381v2`,
+solutions to the anisotropic $N$-Laplacian with $L^1$ lower order term*, `arXiv:2505.03381v1`,
 DOI `10.1007/s10231-026-01742-9`) are documented below with mathematical explanations, compiling
 genuine-carrier counterexamples, and amended statements in
 [`Errata.lean`](Papers/arxiv_2505_03381/Errata.lean).
@@ -129,7 +131,7 @@ For completeness, the formalization records three minor proof-level clarificatio
 - **Title**: *On the continuity of solutions to the anisotropic N-Laplacian with $L^1$ lower order term*
 - **Author(s)**: Mariia O. Savchenko, Igor I. Skrypnik, Yevgeniia A. Yevgenieva
 - **Copyright**: Copyright © 2026 Mariia O. Savchenko, Igor I. Skrypnik, Yevgeniia A. Yevgenieva (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.03381v2 (`arXiv:2505.03381v2`); DOI: https://doi.org/10.1007/s10231-026-01742-9; Annali di Matematica Pura ed Applicata
+- **Source**: https://arxiv.org/abs/2505.03381v1 (`arXiv:2505.03381v1`); DOI: https://doi.org/10.1007/s10231-026-01742-9; Annali di Matematica Pura ed Applicata
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

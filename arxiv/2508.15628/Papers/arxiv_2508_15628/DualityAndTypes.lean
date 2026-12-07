@@ -121,7 +121,7 @@ Cites `Automorphism_and_gradings_-_a_survey.tex`
 - Section 2.2, Definition (lines 291–297): automorphisms of canonical type and equivalence with
   $a_i \in E_{(1)}$ for all $i$ — `IsCanonicalType`, `isCanonicalType_iff_forall_basis`,
   `isCanonicalType_iff_generatorEvenPart_mem`.
-- Section 2.2 (lines 299–324) and `\label{v=0}` (lines 328–336): eigenspace intersections
+- Section 2.2 (lines 299–324) and Lemma 6 (lines 328–336): eigenspace intersections
   $L(t) = L \cap E(t)$, adapted bases, eigenvector index set $I_\beta$, classification into Types
   1–4, and characterization of Type 4 via vanishing of $\pm 1$-eigenvectors in $L$ —
   `posEigenspaceL`, `negEigenspaceL`, `eigenspaceL`, `disjoint_posEigenspaceL_negEigenspaceL`,
@@ -130,7 +130,7 @@ Cites `Automorphism_and_gradings_-_a_survey.tex`
   `isType1_iff_exists_basis`, `isType1_iff_of_adapted`, `isType2_iff_of_adapted`,
   `isType3_iff_of_adapted`, `isType4_iff_of_adapted`, `isType_exhaustive`,
   `isType4_iff_forall_basis`, `lemma_v_eq_zero`.
-- Section 3, `\label{linear trans for end}`
+- Section 3, Lemma 7
   (lines 343–410): sorted linear extension along $B_E$, anticommutation criterion for algebra
   endomorphisms, and involutive anticommuting construction of order-$\le 2$ automorphisms —
   `linearExtendOnGrassmann`, `lemma_linear_trans_for_end`, `endomorphismOfAntiComm`,
@@ -150,7 +150,7 @@ Cites `Automorphism_and_gradings_-_a_survey.tex`
   and $\varphi(a_{\mathrm{lit}}) = a_{\mathrm{lit}}$.
 -/
 
-@[expose] public section
+public section
 
 open scoped GradedAlgebra
 
@@ -165,7 +165,7 @@ variable {F A : Type*} [Field F] [Ring A] [Algebra F A]
 /-- The $\mathbb{Z}_2$-grading $A_\varphi = A_{0,\varphi} \oplus A_{1,\varphi}$ on an `F`-algebra
 `A` associated to an `F`-algebra automorphism `φ : A ≃ₐ[F] A`, whose degree-`0` and degree-`1`
 subspaces are the `+1`- and `-1`-eigenspaces of `φ`. -/
-def inducedZ2Grading (φ : A ≃ₐ[F] A) : ZMod 2 → Submodule F A :=
+@[expose] def inducedZ2Grading (φ : A ≃ₐ[F] A) : ZMod 2 → Submodule F A :=
   Superalgebra.involutionGrading φ.toLinearMap
 
 /-- Definitional unfolding of `inducedZ2Grading`. -/
@@ -198,7 +198,7 @@ theorem exists_mem_inducedZ2Grading_iff {φ : A ≃ₐ[F] A} {x : A} :
 
 /-- Over a field `F` with `ringChar F ≠ 2`, any involutive `F`-algebra automorphism `φ : A ≃ₐ[F] A`
 (`∀ x, φ (φ x) = x`) equips `A` with an internal `GradedAlgebra (inducedZ2Grading φ)` structure. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def gradedAlgebraInducedZ2Grading (hchar : ringChar F ≠ 2) {φ : A ≃ₐ[F] A}
     (hφ : ∀ x, φ (φ x) = x) : GradedAlgebra (inducedZ2Grading φ) :=
   let _ : Invertible (2 : F) := invertibleTwoOfCharNeTwo hchar
@@ -241,7 +241,7 @@ variable {F A B : Type*} [Field F] [Ring A] [Algebra F A] [Ring B] [Algebra F B]
 /-- Over a field `F` with `ringChar F ≠ 2`, an `F`-algebra equivalence `e : A ≃ₐ[F] B` intertwining
 two involutive `F`-algebra automorphisms `φA` and `φB` lifts to a graded `F`-algebra equivalence
 between `inducedZ2Grading φA` and `inducedZ2Grading φB`. -/
-def gradedAlgEquivOfConj (hchar : ringChar F ≠ 2)
+@[expose] def gradedAlgEquivOfConj (hchar : ringChar F ≠ 2)
     {φA : A ≃ₐ[F] A} (hφA : ∀ x, φA (φA x) = x)
     {φB : B ≃ₐ[F] B} (hφB : ∀ y, φB (φB y) = y)
     (e : A ≃ₐ[F] B) (hconj : ∀ x, φB (e x) = e (φA x)) :
@@ -373,7 +373,7 @@ variable {F L : Type*} [Field F] [AddCommGroup L] [Module F L]
 
 /-- The even projection $a_i = \frac{1}{2}(e_i + \varphi(e_i))$ of the `i`-th Grassmann generator
 `grassmannGen b i` under an `F`-algebra endomorphism `φ` of `ExteriorAlgebra F L`. -/
-noncomputable def generatorEvenPart
+@[expose] noncomputable def generatorEvenPart
     (φ : ExteriorAlgebra F L →ₐ[F] ExteriorAlgebra F L)
     (b : Module.Basis ℕ+ F L) (i : ℕ+) : ExteriorAlgebra F L :=
   (2 : F)⁻¹ • (grassmannGen b i + φ (grassmannGen b i))
@@ -513,7 +513,7 @@ variable {F L : Type*} [Field F] [AddCommGroup L] [Module F L]
 /-- An `F`-algebra endomorphism `φ` of `ExteriorAlgebra F L` is of **canonical type** if it maps
 every linear generator `ExteriorAlgebra.ι F v` ($v \in L$) into the odd canonical component
 `canonicalGrassmannGrading F L 1` ($E_{(1)}$). -/
-def IsCanonicalType (φ : ExteriorAlgebra F L →ₐ[F] ExteriorAlgebra F L) : Prop :=
+@[expose] def IsCanonicalType (φ : ExteriorAlgebra F L →ₐ[F] ExteriorAlgebra F L) : Prop :=
   ∀ v : L, φ (ExteriorAlgebra.ι F v) ∈ canonicalGrassmannGrading F L 1
 
 /-- Definitional unfolding of `IsCanonicalType`. -/
@@ -574,7 +574,7 @@ variable {F L : Type*} [Field F] [AddCommGroup L] [Module F L]
 
 /-- The `+1`-eigenspace intersection $L(1) = \{v \in L \mid \varphi(\iota(v)) = \iota(v)\}$ of an
 automorphism `φ` of `ExteriorAlgebra F L` with `L`. -/
-def posEigenspaceL (φ : ExteriorAlgebra F L ≃ₐ[F] ExteriorAlgebra F L) : Submodule F L :=
+@[expose] def posEigenspaceL (φ : ExteriorAlgebra F L ≃ₐ[F] ExteriorAlgebra F L) : Submodule F L :=
   (inducedZ2Grading φ 0).comap (ExteriorAlgebra.ι F)
 
 /-- Definitional unfolding of `posEigenspaceL`. -/
@@ -588,7 +588,7 @@ theorem mem_posEigenspaceL_iff {φ : ExteriorAlgebra F L ≃ₐ[F] ExteriorAlgeb
 
 /-- The `-1`-eigenspace intersection $L(-1) = \{v \in L \mid \varphi(\iota(v)) = -\iota(v)\}$ of an
 automorphism `φ` of `ExteriorAlgebra F L` with `L`. -/
-def negEigenspaceL (φ : ExteriorAlgebra F L ≃ₐ[F] ExteriorAlgebra F L) : Submodule F L :=
+@[expose] def negEigenspaceL (φ : ExteriorAlgebra F L ≃ₐ[F] ExteriorAlgebra F L) : Submodule F L :=
   (inducedZ2Grading φ 1).comap (ExteriorAlgebra.ι F)
 
 /-- Definitional unfolding of `negEigenspaceL`. -/
@@ -601,7 +601,7 @@ theorem mem_negEigenspaceL_iff {φ : ExteriorAlgebra F L ≃ₐ[F] ExteriorAlgeb
   rw [negEigenspaceL_def, Submodule.mem_comap, mem_inducedZ2Grading_one_iff]
 
 /-- The sum $L(1) + L(-1)$ of the `+1`- and `-1`-eigenspace intersections of `φ` on `L`. -/
-def eigenspaceL (φ : ExteriorAlgebra F L ≃ₐ[F] ExteriorAlgebra F L) : Submodule F L :=
+@[expose] def eigenspaceL (φ : ExteriorAlgebra F L ≃ₐ[F] ExteriorAlgebra F L) : Submodule F L :=
   posEigenspaceL φ ⊔ negEigenspaceL φ
 
 /-- Definitional unfolding of `eigenspaceL`. -/
@@ -625,7 +625,7 @@ theorem disjoint_posEigenspaceL_negEigenspaceL (hchar : ringChar F ≠ 2)
 
 /-- The index set $I_\beta = \{n \in \mathbb{N}_+ \mid \varphi(e_n) = \pm e_n\}$ of basis vectors in
 `b : Module.Basis ℕ+ F L` that are $\pm 1$-eigenvectors of `φ`. -/
-def eigenvectorIndexSet (φ : ExteriorAlgebra F L ≃ₐ[F] ExteriorAlgebra F L)
+@[expose] def eigenvectorIndexSet (φ : ExteriorAlgebra F L ≃ₐ[F] ExteriorAlgebra F L)
     (b : Module.Basis ℕ+ F L) : Set ℕ+ :=
   {n : ℕ+ | φ (grassmannGen b n) = grassmannGen b n ∨ φ (grassmannGen b n) = -grassmannGen b n}
 
@@ -670,7 +670,7 @@ theorem basis_mem_eigenspaceL_of_mem_eigenvectorIndexSet
 
 /-- A basis `b : Module.Basis ℕ+ F L` is **adapted** to `φ` if `b ∩ L(1)` spans `L(1)` and
 `b ∩ L(-1)` spans `L(-1)`. -/
-def IsAdaptedBasis (φ : ExteriorAlgebra F L ≃ₐ[F] ExteriorAlgebra F L)
+@[expose] def IsAdaptedBasis (φ : ExteriorAlgebra F L ≃ₐ[F] ExteriorAlgebra F L)
     (b : Module.Basis ℕ+ F L) : Prop :=
   Submodule.span F (b '' {n : ℕ+ | b n ∈ posEigenspaceL φ}) = posEigenspaceL φ ∧
     Submodule.span F (b '' {n : ℕ+ | b n ∈ negEigenspaceL φ}) = negEigenspaceL φ
@@ -908,7 +908,7 @@ theorem isAdaptedBasis_of_eigenvectorIndexSet_eq_univ
 
 /-- An automorphism `φ` of `ExteriorAlgebra F L` is of **type 1** if $I_\beta = \mathbb{N}_+$ for
 some adapted `ℕ+`-indexed basis `b` of `L`. -/
-def IsType1 (φ : ExteriorAlgebra F L ≃ₐ[F] ExteriorAlgebra F L) : Prop :=
+@[expose] def IsType1 (φ : ExteriorAlgebra F L ≃ₐ[F] ExteriorAlgebra F L) : Prop :=
   ∃ b : Module.Basis ℕ+ F L, IsAdaptedBasis φ b ∧ eigenvectorIndexSet φ b = Set.univ
 
 /-- Definitional unfolding of `IsType1`. -/
@@ -925,7 +925,7 @@ theorem isType1_iff_exists_basis {φ : ExteriorAlgebra F L ≃ₐ[F] ExteriorAlg
 
 /-- An automorphism `φ` of `ExteriorAlgebra F L` is of **type 2** if $I_\beta \neq \mathbb{N}_+$ is
 infinite for some adapted `ℕ+`-indexed basis `b` of `L`. -/
-def IsType2 (φ : ExteriorAlgebra F L ≃ₐ[F] ExteriorAlgebra F L) : Prop :=
+@[expose] def IsType2 (φ : ExteriorAlgebra F L ≃ₐ[F] ExteriorAlgebra F L) : Prop :=
   ∃ b : Module.Basis ℕ+ F L,
     IsAdaptedBasis φ b ∧ eigenvectorIndexSet φ b ≠ Set.univ ∧ (eigenvectorIndexSet φ b).Infinite
 
@@ -937,7 +937,7 @@ theorem isType2_def (φ : ExteriorAlgebra F L ≃ₐ[F] ExteriorAlgebra F L) :
 
 /-- An automorphism `φ` of `ExteriorAlgebra F L` is of **type 3** if $I_\beta$ is finite and
 nonempty for some adapted `ℕ+`-indexed basis `b` of `L`. -/
-def IsType3 (φ : ExteriorAlgebra F L ≃ₐ[F] ExteriorAlgebra F L) : Prop :=
+@[expose] def IsType3 (φ : ExteriorAlgebra F L ≃ₐ[F] ExteriorAlgebra F L) : Prop :=
   ∃ b : Module.Basis ℕ+ F L,
     IsAdaptedBasis φ b ∧ (eigenvectorIndexSet φ b).Finite ∧ (eigenvectorIndexSet φ b).Nonempty
 
@@ -949,7 +949,7 @@ theorem isType3_def (φ : ExteriorAlgebra F L ≃ₐ[F] ExteriorAlgebra F L) :
 
 /-- An automorphism `φ` of `ExteriorAlgebra F L` is of **type 4** if $I_\gamma = \emptyset$ for
 every `ℕ+`-indexed linear basis `γ` of `L`. -/
-def IsType4 (φ : ExteriorAlgebra F L ≃ₐ[F] ExteriorAlgebra F L) : Prop :=
+@[expose] def IsType4 (φ : ExteriorAlgebra F L ≃ₐ[F] ExteriorAlgebra F L) : Prop :=
   ∀ γ : Module.Basis ℕ+ F L, eigenvectorIndexSet φ γ = ∅
 
 /-- Definitional unfolding of `IsType4`. -/
@@ -1131,6 +1131,7 @@ variable {F L : Type*} [Field F] [AddCommGroup L] [Module F L]
 `f : ℕ+ → ExteriorAlgebra F L` along the sorted monomial basis $B_E$ by
 $\varphi(e_{i_1} \cdots e_{i_n}) = f(i_1) \cdots f(i_n)$ for $i_1 < \cdots < i_n$ and
 $\varphi(1) = 1$, realized via `ExteriorAlgebra.linearExtendOfBasis`. -/
+@[expose]
 noncomputable def linearExtendOnGrassmann (b : Module.Basis ℕ+ F L)
     (f : ℕ+ → ExteriorAlgebra F L) :
     ExteriorAlgebra F L →ₗ[F] ExteriorAlgebra F L :=
@@ -1187,6 +1188,7 @@ theorem mul_linearExtendOnGrassmann_iff (hchar : ringChar F ≠ 2) (b : Module.B
 `f : ℕ+ → ExteriorAlgebra F L` (`∀ i j, f i * f j + f j * f i = 0`) lifts uniquely to an
 `F`-algebra endomorphism `ExteriorAlgebra F L →ₐ[F] ExteriorAlgebra F L` sending `grassmannGen b i`
 to `f i`. -/
+@[expose]
 noncomputable def endomorphismOfAntiComm (hchar : ringChar F ≠ 2) (b : Module.Basis ℕ+ F L)
     (f : ℕ+ → ExteriorAlgebra F L) (hanti : ∀ i j, f i * f j + f j * f i = 0) :
     ExteriorAlgebra F L →ₐ[F] ExteriorAlgebra F L :=
@@ -1228,6 +1230,7 @@ theorem endomorphismOfAntiComm_toLinearMap (hchar : ringChar F ≠ 2) (b : Modul
 `f : ℕ+ → ExteriorAlgebra F L` whose induced endomorphism maps `f i` back to `grassmannGen b i`
 for every `i : ℕ+` defines an `F`-algebra automorphism of `ExteriorAlgebra F L` of order at most
 `2`. -/
+@[expose]
 noncomputable def automorphismOfAntiCommInvolutive (hchar : ringChar F ≠ 2)
     (b : Module.Basis ℕ+ F L) (f : ℕ+ → ExteriorAlgebra F L)
     (hanti : ∀ i j, f i * f j + f j * f i = 0)

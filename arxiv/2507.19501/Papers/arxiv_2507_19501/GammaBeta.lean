@@ -65,23 +65,23 @@ special cases* (`arXiv:2507.19501v1`).
 ## Source correspondence
 
 * Section 4 (`Dual valued gamma function`, `arXiv:2507.19501v1`):
-  - Eqs. (4.1)–(4.4) (`\label{3.1}`, `\label{3.2}`, `\label{e3.6}`): `dualGamma`,
+  - Eqs. (4.1)–(4.5): `dualGamma`,
     `dualGamma_fst_eq_integral`, `dualGamma_snd_eq_integral`, `dualGamma_eq_integral`.
   - Positive-integer evaluations: `dualGamma_nat_add_one`, `dualGamma_nat_add_one_harmonic`,
     `dualGamma_one_add`, `dualGamma_two_add`, `dualGamma_three_add`.
-  - Eqs. (4.5)–(4.9) (`\label{e4.6}`, `\label{2.8}`, `\label{a2.8}`, `\label{2.9}`, `\label{2.10}`):
+  - Eqs. (4.6)–(4.11):
     `dualGamma_add_one`, `dualGamma_add_nat`, `dualGamma_add_nat_mul_inv`,
     `dualAscPochhammer_fst`, `dualAscPochhammer_snd`, `dualAscPochhammer_add_comm`, and items 1–6.
-  - Eqs. (4.10)–(4.15) (`\label{2.12}`, `\label{2.13}`) & Theorem 4.1 (eq. (4.16)):
+  - Eqs. (4.12)–(4.15) & Theorem 4.1 (Eq. (4.16)):
     `integral_one_sub_pow_mul_rpowDual`, `tendsto_dualGammaSeq_dualGamma`.
 * Section 5 (`Dual valued beta function`, `arXiv:2507.19501v1`):
-  - Eqs. (5.1)–(5.4) (`\label{e3.4}`): `dualBeta`, `dualBeta_eq_partial_deriv`,
+  - Eqs. (5.1)–(5.4): `dualBeta`, `dualBeta_eq_partial_deriv`,
     `dualBeta_eq_integral`.
   - Theorem 5.1 (items 1–3): `dualBeta_add_one_right`, `dualBeta_mul_dualBeta_assoc`,
     `dualBeta_mul_three`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_19501
 
@@ -92,7 +92,7 @@ open scoped DualNumber Nat Topology
 
 /-- The dual-valued Gamma function `Γ_d(a₁ + ε a₂) = Γ(a₁) + ε a₂ Γ'(a₁)` for
 `a₁ ∉ {0, -1, -2, …}`. -/
-noncomputable def dualGamma (a : DualNumber ℝ) : DualNumber ℝ :=
+@[expose] noncomputable def dualGamma (a : DualNumber ℝ) : DualNumber ℝ :=
   inl (Real.Gamma a.fst) + inr (a.snd * deriv Real.Gamma a.fst)
 
 theorem dualGamma_eq_dualLift (a : DualNumber ℝ) : dualGamma a = dualLift Real.Gamma a := rfl
@@ -526,7 +526,7 @@ private lemma beta_eval_nat_add_one_right {x : ℝ} (hx : 0 < x) (k : ℕ) :
   rw [Real.Gamma_nat_eq_factorial k]
   field_simp [hΓ, hP]
 
-/-- Beta polynomial integral (eq. `\label{2.12}`): for `0 < a.fst`,
+/-- Beta polynomial integral (Eq. (4.12)): for `0 < a.fst`,
 `∫₀¹ (1 - u)^k u^{a - 1} du = k! * ((a)_{k + 1})⁻¹`. -/
 theorem integral_one_sub_pow_mul_rpowDual {a : DualNumber ℝ} (ha : 0 < a.fst) (k : ℕ) :
     inl (∫ u in Set.Ioo (0 : ℝ) 1, ((1 - u) ^ k • rpowDual u (a - 1)).fst) +
@@ -935,7 +935,7 @@ theorem tendsto_dualGammaSeq_dualGamma {a : DualNumber ℝ} (ha : ∀ j : ℕ, a
 /-! ### 5. Dual-Valued Beta Function and Functional Relations (Section 5) -/
 
 /-- The dual-valued Beta function `β_d(a, c) = Γ_d(a) * Γ_d(c) / Γ_d(a + c)`. -/
-noncomputable def dualBeta (a c : DualNumber ℝ) : DualNumber ℝ :=
+@[expose] noncomputable def dualBeta (a c : DualNumber ℝ) : DualNumber ℝ :=
   dualDiv (dualGamma a * dualGamma c) (dualGamma (a + c))
 
 @[simp]

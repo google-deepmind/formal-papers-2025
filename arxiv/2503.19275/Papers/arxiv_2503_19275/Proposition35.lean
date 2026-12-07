@@ -13,13 +13,15 @@ public import Papers.arxiv_2503_19275.AxialDecomposition
 
 import Mathlib.Data.Finset.Sort
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
 
 /-!
-# Isolated-Vertex Pruning and Full `Proposition 3.5` (`\label{prop:construct_network}`)
+# Isolated-Vertex Pruning and Full `Proposition 3.5`
 
-This module completes the full bidirectional `Proposition 3.5` (`\label{prop:construct_network}`,
-`main.tex`, lines 399–407) of David Whiting, *Boundary measurements of positive networks on a
-cylinder of maximal rank 2 and 3* (`arXiv:2503.19275`), extending
+This module completes the full bidirectional `Proposition 3.5` (`main.tex`, lines 399–407) of
+David Whiting, *Boundary measurements of positive networks on a cylinder of maximal rank 2 and 3*
+(`arXiv:2503.19275`), extending
 `isPosConstructibleFrom_one_of_nonIsolated` to arbitrary cylindrical networks (allowing isolated
 sources and isolated sinks via `Re-scale` by `a = 0`):
 
@@ -29,7 +31,7 @@ sources and isolated sinks via `Re-scale` by `a = 0`):
   IsConstructibleFrom M I_m` (`0 < m`, `0 < n`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_19275
 
@@ -160,7 +162,7 @@ private theorem isConstructibleFrom_of_zero_compl {m₀ k : ℕ} (hk : 0 < k) :
         rw [hsub_eq] at hih
         exact hins.trans hih
 
-/-- **Proposition 3.5 (forward direction, `\label{prop:construct_network}`)**: Every `m × n`
+/-- **Proposition 3.5 (forward direction)**: Every `m × n`
 boundary measurement matrix `M` (`0 < m`, `0 < n`) of a cylindrical network is constructible from
 `I_m` via Join, Double, Cyclic Shift, and Re-scale (`0 ≤ a`). -/
 theorem isConstructibleFrom_one_of_isBoundaryMeasurementMatrix {m n : ℕ}
@@ -445,7 +447,7 @@ theorem isConstructibleFrom_one_of_isBoundaryMeasurementMatrix {m n : ℕ}
       ext r j; simp [srcs_r, snks_r, CylindricalNetwork.boundaryMatrix_apply]
     rwa [heq] at hback
 
-/-- **Proposition 3.5 (`\label{prop:construct_network}`)**: For `0 < m` and `0 < n`, an `m × n`
+/-- **Proposition 3.5**: For `0 < m` and `0 < n`, an `m × n`
 matrix `M` is a boundary measurement matrix for a cylindrical network if and only if `M` can be
 constructed from the `m × m` identity matrix `I_m` using Join, Double, Cyclic Shift, and Re-scale
 (`0 ≤ a`). -/
@@ -455,6 +457,142 @@ theorem prop_construct_network {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
       IsConstructibleFrom M (1 : Matrix (Fin m) (Fin m) ℝ) :=
   ⟨isConstructibleFrom_one_of_isBoundaryMeasurementMatrix hm hn,
    isBoundaryMeasurementMatrix_of_isConstructibleFrom_one⟩
+
+/-- **Proposition 3.5 (`0 × 0` degenerate case)**: for `m = n = 0`, the unique `0 × 0` matrix
+equals `I₀` and satisfies both `IsBoundaryMeasurementMatrix` and `IsConstructibleFrom _ I₀`. -/
+theorem prop_construct_network_zero_zero (M : Matrix (Fin 0) (Fin 0) ℝ) :
+    IsBoundaryMeasurementMatrix M ↔
+      IsConstructibleFrom M (1 : Matrix (Fin 0) (Fin 0) ℝ) := by
+  have hM1 : M = (1 : Matrix (Fin 0) (Fin 0) ℝ) := Subsingleton.elim _ _
+  rw [hM1]
+  exact ⟨fun _ ↦ IsConstructibleFrom.refl _, fun _ ↦ isBoundaryMeasurementMatrix_one 0⟩
+
+private noncomputable def isolatedBoundaryEmptyNetwork (k : ℕ) (z : Set.Icc (0 : ℝ) 1)
+    (hz : (z : ℝ) = 0 ∨ (z : ℝ) = 1) : CylindricalNetwork where
+  V := Fin k
+  E := Empty
+  src := Empty.elim
+  dst := Empty.elim
+  weight := Empty.elim
+  a := 0
+  b := 1
+  hab := zero_lt_one
+  embedV :=
+    ⟨fun r ↦ (Circle.exp ((r : ℝ) / ((k : ℝ) + 1)), z), by
+      intro u v huv
+      have hc := congrArg Prod.fst huv
+      dsimp only at hc
+      have hk_pos : (0 : ℝ) < (k : ℝ) + 1 := by positivity
+      have hu : (u : ℝ) < (k : ℝ) + 1 := by
+        have : (u : ℝ) < (k : ℝ) := Nat.cast_lt.mpr u.isLt; linarith
+      have hv : (v : ℝ) < (k : ℝ) + 1 := by
+        have : (v : ℝ) < (k : ℝ) := Nat.cast_lt.mpr v.isLt; linarith
+      have hpi : (1 : ℝ) - 0 ≤ 2 * Real.pi := by linarith [Real.two_le_pi]
+      have heq := Circle.exp_injOn_Ico hpi
+        ⟨div_nonneg (Nat.cast_nonneg _) hk_pos.le, (div_lt_one hk_pos).mpr hu⟩
+        ⟨div_nonneg (Nat.cast_nonneg _) hk_pos.le, (div_lt_one hk_pos).mpr hv⟩ hc
+      exact Fin.ext (Nat.cast_injective ((div_left_inj₀ hk_pos.ne').mp heq))⟩
+  embedE := Empty.elim
+  embedE_zero := fun e ↦ e.elim
+  embedE_one := fun e ↦ e.elim
+  embedE_interior := fun e ↦ e.elim
+  embedE_disjoint := fun {e₁} ↦ e₁.elim
+  embedE_strictMono := fun e ↦ e.elim
+  boundary_in := fun _ _ e ↦ e.elim
+  boundary_out := fun _ _ e ↦ e.elim
+  interior_in := fun _ hva hvb ↦ by
+    rcases hz with h0 | h1 <;> change _ < (z : ℝ) at hva <;> change (z : ℝ) < _ at hvb <;> linarith
+  interior_out := fun _ hva hvb ↦ by
+    rcases hz with h0 | h1 <;> change _ < (z : ℝ) at hva <;> change (z : ℝ) < _ at hvb <;> linarith
+  acyclic := fun _ p ↦ match p with | .nil => rfl | .cons e _ => e.elim
+
+private theorem colOpStep_width_pos_iff {m n₁ n₂ : ℕ}
+    {M₁ : Matrix (Fin m) (Fin n₁) ℝ} {M₂ : Matrix (Fin m) (Fin n₂) ℝ}
+    (hstep : ColOpStep M₁ M₂) : 0 < n₁ ↔ 0 < n₂ := by
+  cases hstep with
+  | join => exact ⟨fun _ ↦ Nat.zero_lt_succ _, fun _ ↦ Nat.zero_lt_succ _⟩
+  | double _ i => exact ⟨fun _ ↦ Nat.zero_lt_succ _, fun _ ↦ i.pos⟩
+  | shift => exact Iff.rfl
+  | rescale => exact Iff.rfl
+
+private theorem isConstructibleFrom_width_pos_iff {m n₁ n₂ : ℕ}
+    {M₂ : Matrix (Fin m) (Fin n₂) ℝ} {M₁ : Matrix (Fin m) (Fin n₁) ℝ}
+    (h : IsConstructibleFrom M₂ M₁) : 0 < n₁ ↔ 0 < n₂ := by
+  induction h with
+  | refl => exact Iff.rfl
+  | step h₁₂ _ ih => exact (colOpStep_width_pos_iff h₁₂).trans ih
+
+/-- Sharpness of `hn : 0 < n` in `prop_construct_network`: for `0 < m` and `n = 0`, the unique
+`m × 0` matrix is a boundary measurement matrix (realized by `m` isolated sources and `0` edges),
+yet cannot be constructed from `I_m` (`m > 0` columns) because no elementary column operation
+reduces a positive column count to `0`. -/
+theorem exists_fin0_col_boundary_not_constructibleFrom {m : ℕ} (hm : 0 < m) :
+    IsBoundaryMeasurementMatrix (0 : Matrix (Fin m) (Fin 0) ℝ) ∧
+      ¬ IsConstructibleFrom (0 : Matrix (Fin m) (Fin 0) ℝ) (1 : Matrix (Fin m) (Fin m) ℝ) := by
+  let N := isolatedBoundaryEmptyNetwork m ⟨0, le_rfl, zero_le_one⟩ (Or.inl rfl)
+  let srcs : Fin m ↪ N.V := Function.Embedding.refl _
+  let snks : Fin 0 ↪ N.V := ⟨Fin.elim0, fun a ↦ a.elim0⟩
+  have hbm : IsBoundaryMeasurementMatrix (0 : Matrix (Fin m) (Fin 0) ℝ) := by
+    refine ⟨N, srcs, snks, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    · intro i; rfl
+    · intro j; exact j.elim0
+    · intro v _; exact ⟨v, rfl⟩
+    · intro v hv; change (0 : ℝ) = 1 at hv; norm_num at hv
+    · refine ⟨0, 0, Or.inl ⟨fun i₁ i₂ hlt ↦ ?_, fun j₁ ↦ j₁.elim0⟩⟩
+      simp only [neg_zero, Circle.exp_zero, one_mul]
+      have hm_pos : (0 : ℝ) < (m : ℝ) + 1 := by positivity
+      have hpi : (1 : ℝ) ≤ Real.pi := by linarith [Real.two_le_pi]
+      have harg : ∀ r : Fin m,
+          Complex.arg (((N.embedV (srcs r)).1 : Circle) : ℂ) = (r : ℝ) / ((m : ℝ) + 1) := by
+        intro r
+        have hr : (r : ℝ) < (m : ℝ) + 1 := by
+          have : (r : ℝ) < (m : ℝ) := Nat.cast_lt.mpr r.isLt; linarith
+        change Complex.arg ((Circle.exp ((r : ℝ) / ((m : ℝ) + 1)) : Circle) : ℂ) =
+          (r : ℝ) / ((m : ℝ) + 1)
+        exact Circle.arg_exp (by linarith [div_nonneg (Nat.cast_nonneg r.val) hm_pos.le])
+          (by linarith [(div_lt_one hm_pos).mpr hr])
+      rw [harg i₁, harg i₂]
+      exact div_lt_div_of_pos_right (Nat.cast_lt.mpr hlt) hm_pos
+    · ext i j; exact j.elim0
+  refine ⟨hbm, fun hcons ↦ ?_⟩
+  have hpos := (isConstructibleFrom_width_pos_iff hcons).mp hm
+  omega
+
+/-- Sharpness of `hm : 0 < m` in `prop_construct_network`: for `m = 0` and `0 < n`, the unique
+`0 × n` matrix is a boundary measurement matrix (realized by `n` isolated sinks and `0` edges), yet
+cannot be constructed from `I₀` (`0` columns) because no elementary column operation creates
+columns from `0` columns. -/
+theorem exists_fin0_row_boundary_not_constructibleFrom {n : ℕ} (hn : 0 < n) :
+    IsBoundaryMeasurementMatrix (0 : Matrix (Fin 0) (Fin n) ℝ) ∧
+      ¬ IsConstructibleFrom (0 : Matrix (Fin 0) (Fin n) ℝ) (1 : Matrix (Fin 0) (Fin 0) ℝ) := by
+  let N := isolatedBoundaryEmptyNetwork n ⟨1, zero_le_one, le_rfl⟩ (Or.inr rfl)
+  let srcs : Fin 0 ↪ N.V := ⟨Fin.elim0, fun a ↦ a.elim0⟩
+  let snks : Fin n ↪ N.V := Function.Embedding.refl _
+  have hbm : IsBoundaryMeasurementMatrix (0 : Matrix (Fin 0) (Fin n) ℝ) := by
+    refine ⟨N, srcs, snks, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    · intro i; exact i.elim0
+    · intro j; rfl
+    · intro v hv; change (1 : ℝ) = 0 at hv; norm_num at hv
+    · intro v _; exact ⟨v, rfl⟩
+    · refine ⟨0, 0, Or.inl ⟨fun i₁ ↦ i₁.elim0, fun j₁ j₂ hlt ↦ ?_⟩⟩
+      simp only [neg_zero, Circle.exp_zero, one_mul]
+      have hn_pos : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+      have hpi : (1 : ℝ) ≤ Real.pi := by linarith [Real.two_le_pi]
+      have harg : ∀ r : Fin n,
+          Complex.arg (((N.embedV (snks r)).1 : Circle) : ℂ) = (r : ℝ) / ((n : ℝ) + 1) := by
+        intro r
+        have hr : (r : ℝ) < (n : ℝ) + 1 := by
+          have : (r : ℝ) < (n : ℝ) := Nat.cast_lt.mpr r.isLt; linarith
+        change Complex.arg ((Circle.exp ((r : ℝ) / ((n : ℝ) + 1)) : Circle) : ℂ) =
+          (r : ℝ) / ((n : ℝ) + 1)
+        exact Circle.arg_exp (by linarith [div_nonneg (Nat.cast_nonneg r.val) hn_pos.le])
+          (by linarith [(div_lt_one hn_pos).mpr hr])
+      rw [harg j₁, harg j₂]
+      exact div_lt_div_of_pos_right (Nat.cast_lt.mpr hlt) hn_pos
+    · ext i j; exact i.elim0
+  refine ⟨hbm, fun hcons ↦ ?_⟩
+  have hpos := (isConstructibleFrom_width_pos_iff hcons).mpr hn
+  omega
 
 end FullProposition35
 

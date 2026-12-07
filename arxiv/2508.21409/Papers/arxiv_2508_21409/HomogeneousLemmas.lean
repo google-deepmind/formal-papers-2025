@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. J. E. M. Janssen, "Analysis of
    quantities determining the critical inverse temperature in the annealed Potts model with
-   Pareto vertex weights", arXiv:2508.21409 (v1), https://arxiv.org/abs/2508.21409. Original
+   Pareto vertex weights", arXiv:2508.21409 (v3), https://arxiv.org/abs/2508.21409. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ Lemmas 9.1–9.3 and auxiliary functions $V(x, \alpha)$, $p(y)$, and $x(\alpha)$
 (`\ref{e28}`), the Section 6 $\gamma_c$ asymptotic bound (`\ref{e90}`–`\ref{e91}`), and the
 Appendix B criteria (`\ref{b16}`–`\ref{b19}`) from A. J. E. M. Janssen, *Analysis of quantities
 determining the critical inverse temperature in the annealed Potts model with Pareto vertex
-weights* (`arXiv:2508.21409v1`).
+weights* (`arXiv:2508.21409v3`).
 -/
 
 public section

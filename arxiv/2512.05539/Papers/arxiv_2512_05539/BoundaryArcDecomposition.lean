@@ -17,7 +17,7 @@ public import Papers.arxiv_2512_05539.AreaBoundaryIntegral
 
 Formalization of the horizontal-slice circular boundary integral representations for
 `possiblePos a v r` and `nonEmptyPos a r`, the symmetric angular antiderivative `A_k(t; r)`,
-endpoint orientation signs `c_v(x_{ij±})`, closed-form `A(x_{ij±}; r)` (`prior.tex:1385-1418`),
+endpoint orientation signs `c_v(x_{ij±})`, closed-form `A(x_{ij±}; r)` (`prior.tex:988-1003`),
 and open-interval constant `2π` branch-wrap / full-circle counts on `(r_l, r_{l+1})`.
 
 ## Main declarations
@@ -36,11 +36,11 @@ and open-interval constant `2π` branch-wrap / full-circle counts on `(r_l, r_{l
 
 ## Source correspondence
 
-* Section 3.1.2 (`prior.tex`): `\label{thm:leaf prob}`, `\label{prop:constructive computation}`
-  (`prior.tex:1363-1419`, `1528-1534`, `1615-1620`).
+* Section 3.1.2 (`prior.tex`): Theorem 2 (`prior.tex:818-835`) and Proposition 1
+  (`prior.tex:947-1003`, `1053-1056`, `1142`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_05539
 
@@ -143,6 +143,7 @@ private lemma possiblePos_hlocal_sphere {a v : Finset (EuclideanSpace ℝ (Fin 2
       refine ⟨δ, hδ, Or.inr (Set.disjoint_left.mpr fun q hqb hqp ↦ ?_)⟩
       exact not_lt.mpr (Metric.mem_ball.mp (hball hqb)).le ((mem_possiblePos_iff.mp hqp).2 z hzav)
   · intro hrel
+    rw [isRelevantPoint_iff] at hrel
     let U : Set (EuclideanSpace ℝ (Fin 2)) :=
       (⋂ z ∈ v.erase x, Metric.ball z r) ∩ (⋂ z ∈ (a \ v).erase x, (Metric.closedBall z r)ᶜ)
     have hU_open : IsOpen U :=
@@ -222,6 +223,7 @@ private lemma nonEmptyPos_hlocal_sphere (a : Finset (EuclideanSpace ℝ (Fin 2))
     exact ⟨δ, hδ, Or.inl (hball.trans fun q hq ↦
       mem_nonEmptyPos_iff.mpr ⟨z, hza, (Metric.mem_ball.mp hq).le⟩)⟩
   · intro hrel
+    rw [isNonEmptyRelevantPoint_iff] at hrel
     let U : Set (EuclideanSpace ℝ (Fin 2)) := ⋂ z ∈ a.erase x, (Metric.closedBall z r)ᶜ
     have hU_open : IsOpen U :=
       (a.erase x).finite_toSet.isOpen_biInter fun _ _ ↦ Metric.isClosed_closedBall.isOpen_compl
@@ -283,13 +285,13 @@ end SphereBoundaryHypotheses
 section ElementaryArcAntiderivatives
 
 /-- Symmetric angular antiderivative `(r ^ 2 / 2) * t + (r / 2) * (x₀ sin t - x₁ cos t)` of
-`arcAreaIntegrand 1 x r` (`prior.tex:1385`). -/
+`arcAreaIntegrand 1 x r` (`prior.tex:969`). -/
 noncomputable def arcSymmetricAntideriv (x : EuclideanSpace ℝ (Fin 2)) (r t : ℝ) : ℝ :=
   (r ^ 2 / 2) * t + (r / 2) * (x 0 * Real.sin t - x 1 * Real.cos t)
 
 lemma arcSymmetricAntideriv_def (x : EuclideanSpace ℝ (Fin 2)) (r t : ℝ) :
     arcSymmetricAntideriv x r t =
-      (r ^ 2 / 2) * t + (r / 2) * (x 0 * Real.sin t - x 1 * Real.cos t) := rfl
+      (r ^ 2 / 2) * t + (r / 2) * (x 0 * Real.sin t - x 1 * Real.cos t) := by rfl
 
 lemma hasDerivAt_arcSymmetricAntideriv (x : EuclideanSpace ℝ (Fin 2)) (r t : ℝ) :
     HasDerivAt (arcSymmetricAntideriv x r) (arcAreaIntegrand 1 x r t) t := by
@@ -326,7 +328,7 @@ lemma arcSymmetricAntideriv_add_two_pi_mul_int (x : EuclideanSpace ℝ (Fin 2)) 
   ring
 
 /-- Boundary orientation sign `c_v(x_{ij±}) = (± 1) * c_v(x_i) * c_v(x_j)`
-(`prior.tex:1330, 1530-1533`). -/
+(`prior.tex:910, 1053-1056`). -/
 noncomputable def boundaryOrientSign (v : Finset (EuclideanSpace ℝ (Fin 2)))
     (x y : EuclideanSpace ℝ (Fin 2)) (isPos : Bool) : ℝ :=
   (if isPos then 1 else -1) * outwardNormalSign v x * outwardNormalSign v y
@@ -334,15 +336,15 @@ noncomputable def boundaryOrientSign (v : Finset (EuclideanSpace ℝ (Fin 2)))
 lemma boundaryOrientSign_def (v : Finset (EuclideanSpace ℝ (Fin 2)))
     (x y : EuclideanSpace ℝ (Fin 2)) (isPos : Bool) :
     boundaryOrientSign v x y isPos =
-      (if isPos then 1 else -1) * outwardNormalSign v x * outwardNormalSign v y := rfl
+      (if isPos then 1 else -1) * outwardNormalSign v x * outwardNormalSign v y := by rfl
 
 /-- Boundary orientation sign for `nonEmptyPos a r`: `c_∅(x_{ij±}) = ∓ 1`
-(`prior.tex:1347, 1619`). -/
+(`prior.tex:931, 1142`). -/
 noncomputable def nonEmptyBoundaryOrientSign (isPos : Bool) : ℝ :=
   if isPos then -1 else 1
 
 lemma nonEmptyBoundaryOrientSign_def (isPos : Bool) :
-    nonEmptyBoundaryOrientSign isPos = if isPos then -1 else 1 := rfl
+    nonEmptyBoundaryOrientSign isPos = if isPos then -1 else 1 := by rfl
 
 lemma boundaryOrientSign_empty (x y : EuclideanSpace ℝ (Fin 2)) (isPos : Bool) :
     boundaryOrientSign ∅ x y isPos = -nonEmptyBoundaryOrientSign isPos := by
@@ -353,7 +355,7 @@ lemma boundaryOrientSign_swap (v : Finset (EuclideanSpace ℝ (Fin 2)))
     boundaryOrientSign v x y isPos + boundaryOrientSign v y x (!isPos) = 0 := by
   cases isPos <;> simp [boundaryOrientSign] <;> ring
 
-/-- Closed-form boundary antiderivative `A(x_{ij±}; r)` (`prior.tex:1416-1418`). -/
+/-- Closed-form boundary antiderivative `A(x_{ij±}; r)` (`prior.tex:1000-1003`). -/
 noncomputable def arcAreaAntideriv (x y : EuclideanSpace ℝ (Fin 2)) (isPos : Bool)
     (r : ℝ) : ℝ :=
   let α := paperAngle x y
@@ -371,7 +373,7 @@ lemma arcAreaAntideriv_def (x y : EuclideanSpace ℝ (Fin 2)) (isPos : Bool) (r 
         (dist x y / 4) * ⟪x, EuclideanGeometry.unitDir (paperAngle x y - Real.pi / 2)⟫_ℝ +
         (if isPos then 1 else -1) *
           ((r / 2) * Real.sqrt (1 - (dist x y / (2 * r)) ^ 2) *
-            ⟪x, EuclideanGeometry.unitDir (paperAngle x y)⟫_ℝ) := rfl
+            ⟪x, EuclideanGeometry.unitDir (paperAngle x y)⟫_ℝ) := by rfl
 
 theorem arcSymmetricAntideriv_interAngle_eq_arcAreaAntideriv
     {x y : EuclideanSpace ℝ (Fin 2)} {r : ℝ} (hr : 0 < r) (hle : dist x y ≤ 2 * r)
@@ -386,9 +388,13 @@ theorem arcSymmetricAntideriv_interAngle_eq_arcAreaAntideriv
     ring
   have hcos_β : Real.cos β = dist x y / (2 * r) := by
     have hnn : 0 ≤ dist x y / (2 * r) := div_nonneg dist_nonneg (by positivity)
+    dsimp only [β]
+    rw [halfChordAngle_def]
     exact Real.cos_arccos (by linarith) ((div_le_one (by linarith)).mpr hle)
-  have hsin_β : Real.sin β = Real.sqrt (1 - (dist x y / (2 * r)) ^ 2) :=
-    Real.sin_arccos _
+  have hsin_β : Real.sin β = Real.sqrt (1 - (dist x y / (2 * r)) ^ 2) := by
+    dsimp only [β]
+    rw [halfChordAngle_def]
+    exact Real.sin_arccos _
   have hcos_sgn : Real.cos (sgn * β) = Real.cos β := by
     cases isPos <;> simp [sgn]
   have hsin_sgn : Real.sin (sgn * β) = sgn * Real.sin β := by
@@ -429,7 +435,7 @@ lemma arcEndWrapShift_def (x : EuclideanSpace ℝ (Fin 2))
     arcEndWrapShift x l₀ L r k =
       if hk1 : k + 1 < L.length then
         -⌊(interAngle x (L[k + 1]'hk1) r - interAngle x l₀ r) / (2 * Real.pi)⌋
-      else 1 := rfl
+      else 1 := by rfl
 
 /-- Integer `2π` branch-wrap shift at the lower endpoint of the `k`-th elementary arc in `L`. -/
 noncomputable def arcStartWrapShift (x : EuclideanSpace ℝ (Fin 2))
@@ -445,10 +451,10 @@ lemma arcStartWrapShift_def (x : EuclideanSpace ℝ (Fin 2))
     arcStartWrapShift x l₀ L r k =
       if hk : k < L.length then
         -⌊(interAngle x (L[k]'hk) r - interAngle x l₀ r) / (2 * Real.pi)⌋
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- Exact integer count of `2π` angular branch-wraps and isolated full circles for `possiblePos a v
-r` (`\label{prop:constructive computation}` branch-wrap correction). -/
+r` (Proposition 1 branch-wrap correction). -/
 noncomputable def possiblePosWrapCount (a v : Finset (EuclideanSpace ℝ (Fin 2))) (r : ℝ) : ℤ := by
   classical
   exact ∑ x ∈ a,
@@ -470,15 +476,15 @@ lemma possiblePosWrapCount_def (a v : Finset (EuclideanSpace ℝ (Fin 2))) (r : 
           let L := orderedInterLabels a x l₀ r
           sgn * ∑ k ∈ activeElementaryArcIndices a v x l₀ r,
             (arcEndWrapShift x l₀ L r k - arcStartWrapShift x l₀ L r k)
-        else if IsRelevantPoint a v r (arcPoint x r 0) then sgn else 0 := rfl
+        else if IsRelevantPoint a v r (arcPoint x r 0) then sgn else 0 := by rfl
 
 /-- Exact integer count of `2π` angular branch-wraps and isolated full circles for `nonEmptyPos a
-r` (`\label{prop:constructive computation}` branch-wrap correction). -/
+r` (Proposition 1 branch-wrap correction). -/
 noncomputable def nonEmptyPosWrapCount (a : Finset (EuclideanSpace ℝ (Fin 2))) (r : ℝ) : ℤ :=
   -possiblePosWrapCount a ∅ r
 
 lemma nonEmptyPosWrapCount_def (a : Finset (EuclideanSpace ℝ (Fin 2))) (r : ℝ) :
-    nonEmptyPosWrapCount a r = -possiblePosWrapCount a ∅ r := rfl
+    nonEmptyPosWrapCount a r = -possiblePosWrapCount a ∅ r := by rfl
 
 private lemma floor_relInterAngle_const_on_Ioo {a : Finset (EuclideanSpace ℝ (Fin 2))}
     {rMin rMax r_l r_r : ℝ} (hrMin : 0 ≤ rMin) (hlo : rMin ≤ r_l) (hhi : r_r ≤ rMax)
@@ -498,7 +504,7 @@ private lemma floor_relInterAngle_const_on_Ioo {a : Finset (EuclideanSpace ℝ (
     have hne_wrap : ∀ r ∈ Set.Ioo r_l r_r, wrapAngleZeroTwoPi (φ r) ≠ 0 := fun r hr hzero ↦ by
       have hs := circleInterLabels_const_on_Ioo hlo hhi hdisj hx hr₁ hr
       exact hll₀ (relInterAngle_injOn hrMin hlo hhi hdisj hx hr l₀ (hs ▸ hl) (hs ▸ hl₀)
-        (by dsimp only; rw [relInterAngle_self]; exact hzero))
+        (by dsimp only; rw [relInterAngle_self, relInterAngle_def]; exact hzero))
     have haux : ∀ u v : ℝ, u ∈ Set.Ioo r_l r_r → v ∈ Set.Ioo r_l r_r → u ≤ v →
         ⌊φ u / (2 * Real.pi)⌋ = ⌊φ v / (2 * Real.pi)⌋ := fun u v hu hv huv ↦ by
       have hsub_cc : Set.Icc u v ⊆ Set.Ioo r_l r_r := fun t ht ↦
@@ -555,7 +561,7 @@ theorem possiblePosWrapCount_const_on_Ioo
     congr 1
     refine Finset.sum_congr rfl fun k hk ↦ ?_
     have hk_len : k < (orderedInterLabels a x l₀ r₁).length :=
-      Finset.mem_range.mp (Finset.mem_filter.mp (hact ▸ hk)).1
+      (mem_activeElementaryArcIndices_iff.mp (hact ▸ hk)).1
     have hstart : arcStartWrapShift x l₀ (orderedInterLabels a x l₀ r₁) r₁ k =
         arcStartWrapShift x l₀ (orderedInterLabels a x l₀ r₂) r₂ k := by
       have h_mem : (orderedInterLabels a x l₀ r₁)[k]'hk_len ∈ circleInterLabels a x r₁ :=
@@ -587,6 +593,7 @@ theorem possiblePosWrapCount_const_on_Ioo
         (dist_ne_two_mul_on_Ioo hlo hhi hdisj hx hy hyx.symm hr).symm
     have hchar : ∀ r : ℝ, 0 < r → r ∈ Set.Ioo r_l r_r →
         (IsRelevantPoint a v r (arcPoint x r 0) ↔ ∀ y ∈ v, y = x) := fun r hrpos hrI ↦ by
+      rw [isRelevantPoint_iff]
       refine ⟨fun hrel y hyv ↦ by_contra fun hyx ↦ ?_,
         fun hsub ↦ ⟨fun y hyv ↦ ?_, fun y hyav ↦ ?_⟩⟩
       · have h2r := hgt y (hva hyv) hyx r hrI

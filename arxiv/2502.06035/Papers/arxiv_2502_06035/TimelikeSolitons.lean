@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yun Yang, "Geometric flows and
-   space-periodic solitons on the light-cone", arXiv:2502.06035,
+   space-periodic solitons on the light-cone", arXiv:2502.06035v1,
    https://arxiv.org/abs/2502.06035, DOI: https://doi.org/10.1016/j.jde.2026.114666. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -44,9 +44,9 @@ import Mathlib.Topology.Order.IntermediateValue
 # Solitons Rotating Around a Time-Like Axis
 
 This module formalizes Section 4.1 (`Solitons rotating around a time-like axis`) of the source
-paper—Proposition 4.4, Theorem 4.5, Remark 4.4 (including a counterexample to the printed sign
-in Remark 4.4), the explicit global smooth time-like soliton construction, and the light-like /
-Sturm-comparison non-closure lemmas—under standard Lean axioms. The main Remark 4.5 theorem and
+paper—Proposition 4.4, Theorem 4.5, Remark 4.6 (including a counterexample to the printed sign
+in Remark 4.6), the explicit global smooth time-like soliton construction, and the light-like /
+Sturm-comparison non-closure lemmas—under standard Lean axioms. The main Remark 4.7 theorem and
 Theorem 1.3 (closed soliton classification and existence) are proved in
 `Papers.arxiv_2502_06035.ClosedSolitons`.
 
@@ -66,8 +66,8 @@ Theorem 1.3 (closed soliton classification and existence) are proved in
   `Papers.arxiv_2502_06035.timelikeSoliton_exists_global`,
   `Papers.arxiv_2502_06035.remark44_repaired_psi_solves_ode`,
   `Papers.arxiv_2502_06035.remark44_printed_sign_counterexample`: explicit global smooth
-  time-like soliton construction, repaired Remark 4.4 `sn²` formula, and counterexample to the
-  missing leading minus sign in the printed Remark 4.4 formula.
+  time-like soliton construction, repaired Remark 4.6 `sn²` formula, and counterexample to the
+  missing leading minus sign in the printed Remark 4.6 formula.
 * `Papers.arxiv_2502_06035.not_periodic_lightlike_soliton`,
   `Papers.arxiv_2502_06035.spacelike_refl_frenet`,
   `Papers.arxiv_2502_06035.spacelike_sturm_absurd`: non-closure of light-like (`μ = 0`)
@@ -75,8 +75,8 @@ Theorem 1.3 (closed soliton classification and existence) are proved in
 
 ## Source correspondence
 
-* `cfc250204.tex` (`arXiv:2502.06035`): Section 4.1
-  (`Solitons rotating around a time-like axis`, Proposition 4.4, Theorem 4.5, and Remark 4.4).
+* `cfc250204.tex` (`arXiv:2502.06035v1`): Section 4.1
+  (`Solitons rotating around a time-like axis`, Proposition 4.4, Theorem 4.5, and Remark 4.6).
 -/
 
 public section
@@ -229,7 +229,7 @@ theorem timelike_soliton_axis_pos_of_periodic {r T Y : ℝ → Fin 3 → ℝ} {k
   simp only [inv_inv] at hmu hode' hψ
   exact ⟨hc_pos, hmu, hode', hψ, hkg_neg⟩
 
-/-! ### 2. Theorem 4.5, explicit global time-like soliton, and Remark 4.4 -/
+/-! ### 2. Theorem 4.5, explicit global time-like soliton, and Remark 4.6 -/
 
 /-- Arc-length period identity for `μ > 0` and `HasThreeRealCubicRoots lam μ`:
 `T = 2 ∫_{x₁}^{x₂} (x³ - λ x - μ)^{-1/2} dx`. -/
@@ -307,7 +307,7 @@ theorem timelikeSolitonKg_def (lam μ : ℝ) :
     timelikeSolitonKg lam μ s =
       jacobiSolitonCurvature (cubicRoot1 lam μ) (cubicRoot2 lam μ) (cubicRoot3 lam μ) s := by rfl
 
-/-- Radial profile `ψ(s) = -k_g(s) / √μ` of the explicit time-like soliton (repaired Remark 4.4). -/
+/-- Radial profile `ψ(s) = -k_g(s) / √μ` of the explicit time-like soliton (repaired Remark 4.6). -/
 noncomputable def timelikeSolitonPsi (lam μ s : ℝ) : ℝ :=
   -timelikeSolitonKg lam μ s / √μ
 
@@ -339,7 +339,7 @@ theorem timelikeSolitonCurve_def (lam μ : ℝ) :
     timelikeSolitonCurve lam μ s i =
       lightConePolar (timelikeSolitonPsi lam μ s) (timelikeSolitonTheta lam μ s) i := by rfl
 
-/-- Repaired Remark 4.4: for `μ > 0` and `HasThreeRealCubicRoots lam μ`, the positive profile
+/-- Repaired Remark 4.6: for `μ > 0` and `HasThreeRealCubicRoots lam μ`, the positive profile
 `ψ(s) = -(x₁ + (x₂ - x₁) sn²(...)) / √μ` satisfies `SatisfiesSolitonPsiODE`, `ψ(0) = -x₁ / √μ`,
 `ψ'(0) = 0`, and `-x₂ / √μ ≤ ψ(s) ≤ -x₁ / √μ`. -/
 theorem remark44_repaired_psi_solves_ode {lam μ : ℝ} (hμ : 0 < μ)
@@ -398,9 +398,10 @@ theorem remark44_repaired_psi_solves_ode {lam μ : ℝ} (hμ : 0 < μ)
   have hsq : √μ ^ 2 = μ := sq_sqrt hμ.le
   field_simp [hrt_pos.ne', hkg_ne]; linear_combination -hode_id + hsq
 
-/-- Erratum counterexample for the printed formula in Remark 4.4: omitting the leading minus sign
-in `(x₁ + (x₂ - x₁) sn²(...)) / √μ` yields a strictly negative value at `s = 0` for every `μ > 0`
-and `HasThreeRealCubicRoots lam μ`, violating both `ψ > 0` and `ψ(0) = -x₁ / √μ`. -/
+/-- Counterexample for the printed formula in Remark 4.6 (`cfc250204.tex:919`): omitting the
+leading minus sign in `(x₁ + (x₂ - x₁) sn²(...)) / √μ` yields a strictly negative value at
+`s = 0` for every `μ > 0` and `HasThreeRealCubicRoots lam μ`, violating both `ψ > 0` and
+`ψ(0) = -x₁ / √μ`. -/
 theorem remark44_printed_sign_counterexample {lam μ : ℝ} (hμ : 0 < μ)
     (hroots : HasThreeRealCubicRoots lam μ) :
     let printedPsi : ℝ → ℝ := fun s ↦ timelikeSolitonKg lam μ s / √μ

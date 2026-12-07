@@ -30,7 +30,7 @@ import TauCeti.Probability.Distributions.Gamma.Cdf
 
 This module defines the classical strict ruin time `classicalRuinTime`, the defective cumulative
 distribution `deficitCdf`, and the defective tail `deficitTail` of the deficit at ruin in Section
-3.2 (`\label{section-deficit}`) of Lazaros Kanellopoulos, *"Some continuity estimates for ruin
+3.2 (lines 345–353) of Lazaros Kanellopoulos, *"Some continuity estimates for ruin
 probability and other ruin-related quantities"* (`arXiv:2511.12218v1`), and proves measurability,
 boundary values at `y = 0`, and vanishing as `y → +∞`, under standard Lean axioms.
 
@@ -47,7 +47,7 @@ boundary values at `y = 0`, and vanishing as `y → +∞`, under standard Lean a
 
 ## Source correspondence
 
-* Section 3.2, `\label{section-deficit}` (lines 345–353): `classicalRuinTime`, `deficitCdf`,
+* Section 3.2 (lines 345–353): `classicalRuinTime`, `deficitCdf`,
   `deficitTail`, `deficitTail_zero`, `deficitTail_bounds`, `tendsto_deficitTail_atTop`.
 -/
 

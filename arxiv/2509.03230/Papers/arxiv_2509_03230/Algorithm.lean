@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Silvia Noschese, Lothar Reichel, "Network
-   connectivity analysis via shortest paths", arXiv:2509.03230 (v1),
+   connectivity analysis via shortest paths", arXiv:2509.03230 (v2),
    https://arxiv.org/abs/2509.03230. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Linarith
 This module formalizes the matrix algorithm `ConnectivityMatrices` from Section 3
 (lines 340–398) and the center optimality observation (Remark 2, lines 499–503) of
 Silvia Noschese and Lothar Reichel, *"Network connectivity analysis via shortest paths"*
-(`arXiv:2509.03230v1`):
+(`arXiv:2509.03230v2`):
 
 1. **Iterative matrix algorithm `ConnectivityMatrices`**:
    - Initialization `connectivityMatricesInit A = (A, A + 1)`, single-step update
@@ -55,7 +55,7 @@ Silvia Noschese and Lothar Reichel, *"Network connectivity analysis via shortest
 
 ## Source correspondence
 
-- `paperR5_after_galley_proof.tex` (`arXiv:2509.03230v1`):
+- `paperR5_after_galley_proof.tex` (`arXiv:2509.03230v2`):
   - Section 3, `ConnectivityMatrices` (lines 340–398): `connectivityMatricesInit`,
     `connectivityMatricesStep`, `connectivityMatricesLoop`, `connectivityMatrices`,
     `connectivityMatrices_stabilize_of_forall_ne_zero`, `connectivityMatrices_snd_eq_sub_one`,

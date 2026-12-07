@@ -1,5 +1,7 @@
 # Formal Verification of Neural Certificates Done Dynamically (`arXiv:2507.11987`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, theorems, and online verification algorithms in *Formal Verification of Neural Certificates Done Dynamically* by Thomas A. Henzinger, Konstantin Kueffner, and Emily Yu (`arXiv:2507.11987`), proved unconditionally under standard Lean axioms.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of the mathematical definitions, theorems, and online verif
 - **Title**: *Formal Verification of Neural Certificates Done Dynamically*
 - **Author(s)**: Thomas A. Henzinger, Konstantin Kueffner, Emily Yu
 - **Copyright**: Copyright © 2025 Thomas A. Henzinger, Konstantin Kueffner, Emily Yu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.11987 (`arXiv:2507.11987`)
+- **Source**: https://arxiv.org/abs/2507.11987 (`arXiv:2507.11987v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

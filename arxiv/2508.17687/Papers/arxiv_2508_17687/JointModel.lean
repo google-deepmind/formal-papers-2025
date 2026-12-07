@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexandre Magueresse, Santiago Badia, "A
    convergence framework for energy minimisation of linear self-adjoint elliptic PDEs in
-   nonlinear approximation spaces", arXiv:2508.17687 (v1), https://arxiv.org/abs/2508.17687v1.
+   nonlinear approximation spaces", arXiv:2508.17687 (v2), https://arxiv.org/abs/2508.17687v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,10 +20,10 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
-# Non-Degenerate Intended-Domain Joint Model (`arXiv:2508.17687v1`)
+# Non-Degenerate Intended-Domain Joint Model (`arXiv:2508.17687v2`)
 
 Concrete non-degenerate intended-domain model (`nL = 2`, `nNL = 1`, `dim U = 3`) jointly
-satisfying all standing and framework assumptions of `arXiv:2508.17687v1` (symmetry and
+satisfying all standing and framework assumptions of `arXiv:2508.17687v2` (symmetry and
 coercivity of `a`, strict properness `approxSpace ϕ X ≠ Set.univ`, exact solution
 `u★ = (1, 0, 1)`, and Assumptions 1, 2, 3, 4b, 4a, and 5): `joint_model_satisfies_assumptions`.
 -/

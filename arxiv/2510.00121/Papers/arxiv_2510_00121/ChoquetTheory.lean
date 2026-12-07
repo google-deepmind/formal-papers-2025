@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Curt Healey, "On a comprehensive review of
-   a proof of Löwner's theorem", arXiv:2510.00121, https://arxiv.org/abs/2510.00121v1. Original
+   a proof of Löwner's theorem", arXiv:2510.00121, https://arxiv.org/abs/2510.00121v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,7 +14,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Curt Healey,
 "On a comprehensive review of a proof of Löwner's theorem",
-arXiv:2510.00121 (v1), https://arxiv.org/abs/2510.00121v1.
+arXiv:2510.00121 (v2), https://arxiv.org/abs/2510.00121v2.
 Original paper copyright (c) 2025 Curt Healey, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -40,7 +40,7 @@ import TauCeti.Analysis.Convex.AffineOn
 # Choquet Theory on Compact Convex Metrizable Subsets
 
 Formalization of Section 2 ("Choquet Theory") of Curt Healey's review of Löwner's theorem
-(`arXiv:2510.00121v1`), covering finite-dimensional convex geometry, representing Borel
+(`arXiv:2510.00121v2`), covering finite-dimensional convex geometry, representing Borel
 probability measures, upper envelopes of bounded functions, Borel measurability of extreme points,
 and Choquet's representation theorem on metrizable compact convex subsets of Hausdorff locally
 convex topological vector spaces.
@@ -78,7 +78,7 @@ convex topological vector spaces.
 ## Source correspondence
 
 Read against Section 2 (`Choquet Theory`, lines 208–363) of `loewner_theorem_review.tex`
-(`arXiv:2510.00121v1`):
+(`arXiv:2510.00121v2`):
 * Carathéodory's theorem: `Choquet.exists_finset_card_le_succ_mem_convexHull`,
   `Choquet.exists_finset_convex_combo_card_le_succ`,
   `Choquet.exists_finset_card_le_finrank_succ_mem_convexHull`.

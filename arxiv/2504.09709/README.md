@@ -1,5 +1,7 @@
 # A Permutation-Based Approach to the $q$-Deformation of the Dynkin Operator
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Darij Grinberg and Ekaterina A. Vassilieva, *A permutation based approach to the $q$-deformation of the Dynkin Operator* (`arXiv:2504.09709v2`, arXiv math.CO, 2026).
 
 ## Source & Attribution

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yonathan Efroni, Ben Kretzu, Daniel Jiang,
    Jalaj Bhandari, Zheqing, Zhu, Karen Ullrich, "Aligned Multi Objective Optimization",
-   arXiv:2502.14096 (v1), https://arxiv.org/abs/2502.14096v1. Original paper copyright (c) 2025
+   arXiv:2502.14096 (v2), https://arxiv.org/abs/2502.14096v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,7 +16,7 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Order.Field.Basic
 
 /-!
-# Iteration Recurrence Bounds for `CAMOO` and `PAMOO` (`arXiv:2502.14096v1`)
+# Iteration Recurrence Bounds for `CAMOO` and `PAMOO` (`arXiv:2502.14096v2`)
 
 Convergence rate bounds for the nonlinear rational recurrences governing `CAMOO` and `PAMOO`
 in exact AMOO and approximate `ε`-AAMOO, together with a reusable two-regime squared-contraction
@@ -34,7 +34,7 @@ theorem invoked by the exact and approximate convergence proofs.
 
 ## Source correspondence
 
-Read against `appendix.tex` (`arXiv:2502.14096v1`):
+Read against `appendix.tex` (`arXiv:2502.14096v2`):
 
 * `\label{lemma:exact_iteration_bound}`: `exact_iteration_bound`.
 * `\label{lemma:epsilon_app_iteration_bound}`: `epsilon_app_iteration_bound`.

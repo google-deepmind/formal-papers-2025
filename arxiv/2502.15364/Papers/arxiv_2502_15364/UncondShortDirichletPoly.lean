@@ -19,7 +19,7 @@ import Mathlib.Analysis.Complex.Exponential
 /-!
 # Unconditional Short-Interval Dirichlet Polynomial Approximation
 
-This module formalizes Lemma 2.3 (`\label{lem:shortDirichletpoly uncond}`, lines 134–138 and
+This module formalizes Lemma 2.3 (Section 2, lines 134–138 and
 160–167) from Yoonbok Lee and Łukasz Pańkowski, *Universality of the zeta function in short
 intervals* (`arXiv:2502.15364v1`, *The Ramanujan Journal*, 2025), under standard Lean axioms.
 
@@ -36,11 +36,11 @@ where $Y_j = (\log T_j)^A$ and $H_j = (\log T_j)^B$.
 
 ## Main declarations
 
-* `Papers.«arxiv-2502.15364».exists_zeroFree_block_shortDirichletPoly`: zero-free short-interval
+* `Papers.arxiv_2502_15364.exists_zeroFree_block_shortDirichletPoly`: zero-free short-interval
   block version for an arbitrary center shift $t_0 \in \mathbb{R}$, also providing zero-freeness
   for `exp_riemannZetaLog_of_zeroFree` in Section 4.
-* `Papers.«arxiv-2502.15364».exists_riemannZetaLog_shortDirichletPoly_uncond`: **Lemma 2.3**
-  (`\label{lem:shortDirichletpoly uncond}`, generalized to $\widetilde{T} \in \mathbb{R}$).
+* `Papers.arxiv_2502_15364.exists_riemannZetaLog_shortDirichletPoly_uncond`: **Lemma 2.3**
+  (Section 2, lines 134–138, generalized to $\widetilde{T} \in \mathbb{R}$).
 
 ## Formalization notes
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tin Nwe Aye and Linus Carlsson,
    "Analyzing Smoothness and Dynamics in an SEIR^{T}R^{P}D Endemic Model with Distributed Delays",
-   arXiv:2511.11246, https://arxiv.org/abs/2511.11246v1. Original paper copyright (c) 2025 the
+   arXiv:2511.11246, https://arxiv.org/abs/2511.11246v2. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ import TauCeti.Analysis.ODE.ScalarComparison
 # Positivity, Integral Identities, and Boundedness of the Endemic Model
 
 Formalization of Section 3.1 and Appendix A.1 of Tin Nwe Aye and Linus Carlsson
-(`arXiv:2511.11246v1`),
+(`arXiv:2511.11246v2`),
 together with a counterexample demonstrating why `\eqref{eq:Es}` requires an additional contact-rate
 history hypothesis for nonnegativity of $E(t)$ (`\ref{Thm:Non-negativity}`).
 
@@ -84,7 +84,7 @@ history hypothesis for nonnegativity of $E(t)$ (`\ref{Thm:Non-negativity}`).
 
 ## Formalization Notes
 
-* **Statement discrepancy in `\eqref{eq:Es}` and `\ref{Thm:Non-negativity}` (`arXiv:2511.11246v1`,
+* **Statement discrepancy in `\eqref{eq:Es}` and `\ref{Thm:Non-negativity}` (`arXiv:2511.11246v2`,
   lines 354, 372--380, 446--454)**: In the proof of nonnegativity of $E(t)$, line 451 replaces
   $\int_{-\tau}^0 \beta(s) I(s) S(s)\,\mathrm{d}s$ by $\beta_0 c_I c_S \tau$ and cancels it
   against $E(0)$ in `\eqref{eq:Es}`. When $\beta$ is merely smooth and positive on $\mathbb{R}$

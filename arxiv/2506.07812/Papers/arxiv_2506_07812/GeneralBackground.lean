@@ -39,7 +39,7 @@ import TauCeti.MeasureTheory.Measure.Haar.UnitAddTorus
 
 This module proves the characteristic-flow Lagrangian reduction and global large-time convergence
 theorems for the 1D damped pressureless Euler–Poisson system with general asymptotically constant
-backgrounds (`k = 1`) from `arXiv:2506.07812v2`.
+backgrounds (`k = 1`) from `arXiv:2506.07812v1`.
 
 ## Main declarations
 
@@ -79,7 +79,7 @@ backgrounds (`k = 1`) from `arXiv:2506.07812v2`.
 ## Source correspondence
 
 * Formalizes Section 2 of `CKKT_EP_Large-Time_v2.tex`
-  (`arXiv:2506.07812v2`).
+  (`arXiv:2506.07812v1`).
 
 ## Formalization notes
 

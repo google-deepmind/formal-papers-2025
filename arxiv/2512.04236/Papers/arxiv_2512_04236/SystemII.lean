@@ -25,7 +25,7 @@ stateful McMullen strategy for Section 2.3 (`secproof3`, `main-4.tex:509-685`) o
 - **Lemmas 3 and 4 (`sysII_expandii`, `sysII_bdii`, `main-4.tex:515-541`)**: differentiability,
   expansion `|deriv (GenContFract.gaussMap^[n]) x| ≥ (1 / ψ) * ψ ^ n` (`ψ > 2`), and distortion
   `1 / 4 ≤ |D_x T^n| / |D_y T^n| ≤ 4` on open `n`-th order cylinders (see
-  `Papers/arxiv-2512.04236/README.md`, `## Formalization Notes`).
+  `README.md`, `## Formalization Notes`).
 - **Vertex-free interior balls (`subset_openCylinder_of_vertexFree_ball`)**: cylinder inclusion,
   interval images (`sysIIImageLeft`, `sysIIImageRight`), and continuant diameter bounds.
 - **Trichotomy, constants, and Moore machine (`main-4.tex:355-361, 547-684`)**:

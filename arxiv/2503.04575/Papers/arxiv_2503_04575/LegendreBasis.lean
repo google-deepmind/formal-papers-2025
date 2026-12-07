@@ -52,7 +52,7 @@ Fractional Brownian Motion* (`arXiv:2503.04575v3`,
 ## Source correspondence
 
 Read against `Rybakov_arXiv_v3.tex` (`arXiv:2503.04575v3`):
-Section 2 (`\label{eqDefLeg}`, `\label{eqDefLegCoef}`, lines 114–122); Section 3 (falling and
+Section 2 (Eq. (2), Eq. (3), lines 114–122); Section 3 (falling and
 rising factorials, lines 202–205).
 -/
 

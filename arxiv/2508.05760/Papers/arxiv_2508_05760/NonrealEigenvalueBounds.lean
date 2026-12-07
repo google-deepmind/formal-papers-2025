@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Susie Lu, John Urschel, "On the Maximum
-   Spread of Non-Negative Matrices", arXiv:2508.05760 (v1), https://arxiv.org/abs/2508.05760.
+   Spread of Non-Negative Matrices", arXiv:2508.05760 (v2), https://arxiv.org/abs/2508.05760.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,7 +36,7 @@ uniform dimension-linear corollaries `‖μ‖ ≤ card n / 2` and
 real-part lower bound. All declarations live in `namespace Papers.arxiv_2508_05760` under
 standard Lean axioms.
 
-## Source correspondence (`main.tex`, `arXiv:2508.05760v1`)
+## Source correspondence (`main.tex`, `arXiv:2508.05760v2`)
 
 - Lemma 3 (`\label{lm:bounds}`, lines 208–265):
   `Papers.arxiv_2508_05760.minTranspose`, `Papers.arxiv_2508_05760.spreadSlackGamma`,

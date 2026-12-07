@@ -25,6 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2503.16089"
     source_category: "arxiv"
     arxiv: "2503.16089"
+    arxiv_version: "v2"
     submitted_date: "2026-10-27"
     doi: "10.46298/theoretics.26.17"
     venue: "TheoretiCS, Volume 5 (2026), Article 17, 1-36"

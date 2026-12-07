@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yun Yang, "Geometric flows and
-   space-periodic solitons on the light-cone", arXiv:2502.06035,
+   space-periodic solitons on the light-cone", arXiv:2502.06035v1,
    https://arxiv.org/abs/2502.06035, DOI: https://doi.org/10.1016/j.jde.2026.114666. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,8 +28,8 @@ import TauCeti.Analysis.SpecialFunctions.JacobiElliptic.Basic
 
 This module develops the depressed cubic root theory, Jacobi `sn²` periodic soliton curvature
 profiles, uniqueness and classification of nontrivial periodic solutions of the stationary KdV
-soliton ODE, and the scaling reduction to `μ = 2` (including the erratum counterexample for the
-arc-length scaling exponent in Remark 4.7) under standard Lean axioms.
+soliton ODE, and the scaling reduction to `μ = 2` (including the counterexample for the
+arc-length scaling exponent in Remark 4.9) under standard Lean axioms.
 
 ## Main declarations
 
@@ -58,9 +58,8 @@ arc-length scaling exponent in Remark 4.7) under standard Lean axioms.
 
 ## Source correspondence
 
-* `cfc250204.tex` (`arXiv:2502.06035`): Section 4, Remarks 4.1, 4.2, and 4.7, and the period
-  integral identities in
-  Sections 4.1–4.4.
+* `cfc250204.tex` (`arXiv:2502.06035v1`): Section 4, Remarks 4.1, 4.2, and 4.9, and the period
+  integral identities in Sections 4.1–4.4.
 -/
 
 public section
@@ -1262,7 +1261,7 @@ theorem const_of_periodic_of_not_hasThreeRealCubicRoots {kg : ℝ → ℝ} {lam 
   by_contra hnc
   exact hnot (exists_translate_jacobiSolitonCurvature_of_periodic hode hP hper hnc).1
 
-/-! ### 4. Remark 4.7: Scaling reduction to `μ = 2` and erratum counterexample -/
+/-! ### 4. Remark 4.9: Scaling reduction to `μ = 2` and counterexample -/
 
 /-- Correct scaling reduction of the stationary KdV soliton ODE from `μ > 0` to `μ = 2` via
 `k_g(s) = (μ / 2)^{1/3} \bar{k}_g((μ / 2)^{1/6} s)`. -/
@@ -1391,9 +1390,9 @@ theorem progressionAngle_scale_mu {lam μ : ℝ} (hμ : 0 < μ)
   have hrt : √a ≠ 0 := (sqrt_pos.mpr ha).ne'
   field_simp [ha.ne', hrt]
 
-/-- Erratum counterexample for Remark 4.7: the paper's printed arc-length scaling
-`s = (μ / 2)^{-2/3} p` does not reduce the soliton ODE at `μ = 16, λ = 16` to `μ = 2` for any
-choice of `λ̄ ∈ ℝ` (the true scaling exponent is `-1/6`, proved in
+/-- Counterexample for Remark 4.9 (`cfc250204.tex:974-975`): the paper's printed arc-length
+scaling `s = (μ / 2)^{-2/3} p` does not reduce the soliton ODE at `μ = 16, λ = 16` to `μ = 2`
+for any choice of `λ̄ ∈ ℝ` (the true scaling exponent is `-1/6`, proved in
 `satisfiesSolitonCurvatureODE_scale_mu`). -/
 theorem remark47_printed_scaling_counterexample :
     let lam : ℝ := 16

@@ -10,14 +10,16 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2510_01794.InputToStateStability
+public import Papers.arxiv_2510_01794.DiscreteISS
+
+import Papers.arxiv_2510_01794.InputToStateStability
 
 /-!
 # Parametric Hyper-Cube Systems and Large-Scale Non-Vacuity Witness
 
 This module formalizes the parametric hyper-cube polyhedral model of Section 5
-(`\section{NUMERICAL STUDY}`) of Georg Schildbach, *Robust MPC for Large-scale Linear Systems*
-(`arXiv:2510.01794v1`), together with a joint intended-domain non-vacuity witness on a $6$-state,
+(`RMPCforLSLinear_vs.tex:565-619`) of Georg Schildbach, *Robust MPC for Large-scale Linear Systems*
+(`arXiv:2510.01794v2`), together with a joint intended-domain non-vacuity witness on a $6$-state,
 $3$-input system ($n = 6 > 5$, minimal deadbeat horizon $M = 2 = n / m$, prediction horizon
 $N = 6 \ge n$):
 
@@ -55,14 +57,15 @@ $N = 6 \ge n$):
 
 ## Source correspondence
 
-In `RMPCforLSLinear_vs.tex` (`arXiv:2510.01794v1`):
-- Section 5 (`\section{NUMERICAL STUDY}`), hyper-cube H-representations $G^{(u)}, G^{(x)}, G^{(d)}$:
+In `RMPCforLSLinear_vs.tex` (`arXiv:2510.01794v2`):
+- Section 5 (`RMPCforLSLinear_vs.tex:565-619`), hyper-cube H-representations
+  $G^{(u)}, G^{(x)}, G^{(d)}$:
   `hypercubeMatrix`, `symmetricHypercubeSet`, `mem_symmetricHypercubeSet_iff`,
   `symmetricHypercubeSet_isPolytope`, `mem_pontryaginDiff_symmetricHypercubeSet_iff`.
 - Section 5, Table I minimal deadbeat horizon scaling:
   `card_le_mul_of_reachableSubmoduleUpTo_eq_top`.
-- Sections 1, 3, 4 & 5 ($n \ge 5$ large-scale regime, Theorems `\label{The:RecFeasibility}` &
-  `\label{The:Stability}`): `exists_largeScale_drmpc_joint_witness`.
+- Sections 1, 3, 4 & 5 ($n \ge 5$ large-scale regime, Theorem 14 at `RMPCforLSLinear_vs.tex:524` &
+  Theorem 17 at `RMPCforLSLinear_vs.tex:553`): `exists_largeScale_drmpc_joint_witness`.
 
 ## Source notes
 
@@ -70,7 +73,7 @@ In `RMPCforLSLinear_vs.tex` (`arXiv:2510.01794v1`):
 cf. `card_le_mul_of_reachableSubmoduleUpTo_eq_top`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_01794
 

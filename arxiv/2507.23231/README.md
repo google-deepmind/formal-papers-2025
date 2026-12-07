@@ -1,9 +1,11 @@
-# Perfecting the Line Graph (`arXiv:2507.23231`)
+# Perfecting the Line Graph (`arXiv:2507.23231v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 Adapted (AI-generated Lean 4 formalization) from: Hartosh Singh Bal, *"Perfecting the Line Graph"*,
-[arXiv:2507.23231](https://arxiv.org/abs/2507.23231) (2026). Original paper copyright (c) 2026 the
+[arXiv:2507.23231v3](https://arxiv.org/abs/2507.23231v3) (2026). Original paper copyright (c) 2026 the
 author(s), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see <https://creativecommons.org/licenses/by/4.0/legalcode>). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -13,7 +15,7 @@ original authors is implied.
 
 Complete formalization of all 24 numbered statements (Definitions 1–2, Lemmas 1–3, Propositions
 1–2, Theorems 1–14, and Corollaries 1–3) together with the worked `P_3` examples of Section 2.2.1,
-the Gram positive-semidefiniteness bound of Section 4.2, the Paley second-eigenvalue and spectral
+the Gram positive-semidefiniteness bound of Section 4.1, the Paley second-eigenvalue and spectral
 gap formulas of Section 6, and the iterated symmetric-lift recursions of Section 7, built natively
 on `SimpleGraph`, `SimpleGraph.lineGraph`, `SignedGraph`, and polyhedral total dual integrality in
 `PaperLib`.

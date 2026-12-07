@@ -43,14 +43,15 @@ functions `f : (Fin n → ℝ) → ℝ` (`m = 1`) in abs-normal form:
   `AbsNormalForm.exists_isMILPSolution_of_isMinOn`,
   `AbsNormalForm.isMinOn_iff_exists_isMILPSolution_of_exists_min`.
 - `Papers.arxiv_2501_18503.negAbsANF`, `Papers.arxiv_2501_18503.negAbsANF_no_global_min`,
-  `Papers.arxiv_2501_18503.negAbsANF_isMILPSolution`.
+  `Papers.arxiv_2501_18503.negAbsANF_isMILPSolution`,
+  `Papers.arxiv_2501_18503.negAbsANF_counterexample`.
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2501.18503v1`), Section 4.1:
-  - `\label{thm:LPCC}`, `\eqref{eq:LPCC}`: `AbsNormalForm.IsLPCCFeasible`,
+  - Theorem 2, Equation (8) (`main.tex:580-592`): `AbsNormalForm.IsLPCCFeasible`,
     `AbsNormalForm.IsLPCCSolution`, `AbsNormalForm.isMinOn_iff_isLPCCSolution`.
-  - Corollary 4.1 (line 652), `\eqref{eq:MILP}`: `AbsNormalForm.IsMILPFeasible`,
+  - Corollary 4.1, Equation (9) (`main.tex:652-668`): `AbsNormalForm.IsMILPFeasible`,
     `AbsNormalForm.IsMILPSolution`, `AbsNormalForm.exists_isMILPSolution_of_isMinOn`,
     `AbsNormalForm.isMinOn_iff_exists_isMILPSolution_of_exists_min`, `negAbsANF`.
 
@@ -58,7 +59,7 @@ functions `f : (Fin n → ℝ) → ℝ` (`m = 1`) in abs-normal form:
 
 - In Corollary 4.1 (`main.tex:652-668`), the reverse implication ("if `(x*, w*, y*)` solves the
   MILP, then `x*` is a global minimum of `f`") requires assuming that `f` possesses a global
-  minimum (which the authors check via `\eqref{eq:auxMLCP}` in Section 5); otherwise `f(x) = -|x|`
+  minimum (which the authors check via Equation (11) in Section 5); otherwise `f(x) = -|x|`
   with `μ = 1` has no LPCC solutions (making the `μ`-bound hypothesis hold vacuously) yet the
   MILP admits the optimal solution `(-1, 1, 1)`. See `README.md#formalization-notes`.
 -/
@@ -77,21 +78,37 @@ section LPCC
 
 variable {n s : ℕ} (A : AbsNormalForm n 1 s)
 
-/-- Linear objective function `b̃ + J̃ x + Ỹ w` of the LPCC and MILP formulations for `m = 1`. -/
+/-- Linear objective function `b̃ + J̃ x + Ỹ w` of the LPCC and MILP formulations (`m = 1`). -/
 noncomputable def objVal (x : Fin n → ℝ) (w : Fin s → ℝ) : ℝ :=
   (A.tildeB + A.tildeJ *ᵥ x + A.tildeY *ᵥ w) 0
+
+theorem objVal_def (x : Fin n → ℝ) (w : Fin s → ℝ) :
+    A.objVal x w = (A.tildeB + A.tildeJ *ᵥ x + A.tildeY *ᵥ w) 0 := by rfl
 
 /-- Feasibility of `(x, w)` in the LPCC `0 ≤ w ⊥ c̃ + Z̃ x + L̃ w ≥ 0`. -/
 def IsLPCCFeasible (x : Fin n → ℝ) (w : Fin s → ℝ) : Prop :=
   Complementarity.IsNCPSolution (fun v ↦ A.tildeC + A.tildeZ *ᵥ x + A.tildeL *ᵥ v) w
 
+theorem isLPCCFeasible_def (x : Fin n → ℝ) (w : Fin s → ℝ) :
+    A.IsLPCCFeasible x w ↔
+      Complementarity.IsNCPSolution (fun v ↦ A.tildeC + A.tildeZ *ᵥ x + A.tildeL *ᵥ v) w := by
+  exact Iff.rfl
+
 /-- Global optimality of `(x*, w*)` in the LPCC. -/
 def IsLPCCSolution (xStar : Fin n → ℝ) (wStar : Fin s → ℝ) : Prop :=
   A.IsLPCCFeasible xStar wStar ∧
-    ∀ (x : Fin n → ℝ) (w : Fin s → ℝ), A.IsLPCCFeasible x w → A.objVal xStar wStar ≤ A.objVal x w
+    ∀ (x : Fin n → ℝ) (w : Fin s → ℝ),
+      A.IsLPCCFeasible x w → A.objVal xStar wStar ≤ A.objVal x w
 
-/-- Every `x : Fin n → ℝ` admits a unique LPCC-feasible companion `w : Fin s → ℝ`, and at that
-`w` the LPCC objective equals `A.f x 0`. -/
+theorem isLPCCSolution_def (xStar : Fin n → ℝ) (wStar : Fin s → ℝ) :
+    A.IsLPCCSolution xStar wStar ↔
+      A.IsLPCCFeasible xStar wStar ∧
+        ∀ (x : Fin n → ℝ) (w : Fin s → ℝ),
+          A.IsLPCCFeasible x w → A.objVal xStar wStar ≤ A.objVal x w := by
+  exact Iff.rfl
+
+/-- Every `x : Fin n → ℝ` admits a unique LPCC-feasible companion `w : Fin s → ℝ`, and at
+that `w` the LPCC objective equals `A.f x 0`. -/
 theorem existsUnique_isLPCCFeasible (x : Fin n → ℝ) :
     ∃! w : Fin s → ℝ, A.IsLPCCFeasible x w ∧ A.objVal x w = A.f x 0 := by
   obtain ⟨w₀, ⟨hncp₀, hf₀⟩, huniq⟩ := A.exists_unique_w_newMLCP x
@@ -151,11 +168,26 @@ def IsMILPFeasible (μ : ℝ) (x : Fin n → ℝ) (w y : Fin s → ℝ) : Prop :
     (A.tildeC + A.tildeZ *ᵥ x + A.tildeL *ᵥ w) i ≤ μ * (1 - y i)) ∧
   (∀ i : Fin s, y i = 0 ∨ y i = 1)
 
+theorem isMILPFeasible_def (μ : ℝ) (x : Fin n → ℝ) (w y : Fin s → ℝ) :
+    A.IsMILPFeasible μ x w y ↔
+      (∀ i : Fin s, 0 ≤ w i ∧ w i ≤ μ * y i) ∧
+      (∀ i : Fin s, 0 ≤ (A.tildeC + A.tildeZ *ᵥ x + A.tildeL *ᵥ w) i ∧
+        (A.tildeC + A.tildeZ *ᵥ x + A.tildeL *ᵥ w) i ≤ μ * (1 - y i)) ∧
+      (∀ i : Fin s, y i = 0 ∨ y i = 1) := by
+  exact Iff.rfl
+
 /-- Global optimality of `(x*, w*, y*)` in the big-M MILP reformulation. -/
 def IsMILPSolution (μ : ℝ) (xStar : Fin n → ℝ) (wStar yStar : Fin s → ℝ) : Prop :=
   A.IsMILPFeasible μ xStar wStar yStar ∧
     ∀ (x : Fin n → ℝ) (w y : Fin s → ℝ), A.IsMILPFeasible μ x w y →
       A.objVal xStar wStar ≤ A.objVal x w
+
+theorem isMILPSolution_def (μ : ℝ) (xStar : Fin n → ℝ) (wStar yStar : Fin s → ℝ) :
+    A.IsMILPSolution μ xStar wStar yStar ↔
+      A.IsMILPFeasible μ xStar wStar yStar ∧
+        ∀ (x : Fin n → ℝ) (w y : Fin s → ℝ), A.IsMILPFeasible μ x w y →
+          A.objVal xStar wStar ≤ A.objVal x w := by
+  exact Iff.rfl
 
 /-- Every MILP-feasible triple `(x, w, y)` projects to an LPCC-feasible pair `(x, w)`. -/
 theorem IsMILPFeasible.isLPCCFeasible {μ : ℝ} {x : Fin n → ℝ} {w y : Fin s → ℝ}
@@ -333,6 +365,21 @@ theorem negAbsANF_isMILPSolution :
       Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton, Matrix.of_apply,
       Matrix.one_apply_eq, one_mul] at hu0
     rcases hy0 with hy0 | hy0 <;> rw [hy0] at hw0 hu0 <;> linarith
+
+/-- Summary counterexample to the literal reverse implication of Corollary 4.1 without
+global-minimum attainment: `μ = 1 > 0` vacuously bounds all LPCC solutions of `negAbsANF`,
+`(-1, 1, 1)` solves the big-M MILP, yet `-1` is not a global minimum of `negAbsANF.f · 0`. -/
+theorem negAbsANF_counterexample :
+    (0 : ℝ) < 1 ∧
+    (∀ x w, negAbsANF.IsLPCCSolution x w →
+      (∀ i, w i ≤ 1) ∧
+      (∀ i, (negAbsANF.tildeC + negAbsANF.tildeZ *ᵥ x + negAbsANF.tildeL *ᵥ w) i ≤ 1)) ∧
+    negAbsANF.IsMILPSolution 1 (fun _ ↦ -1) (fun _ ↦ 1) (fun _ ↦ 1) ∧
+    ¬ IsMinOn (fun x ↦ negAbsANF.f x 0) Set.univ (fun _ ↦ -1) :=
+  ⟨zero_lt_one,
+   fun x w hsol ↦ False.elim (negAbsANF_no_isLPCCSolution x w hsol),
+   negAbsANF_isMILPSolution,
+   fun hmin ↦ negAbsANF_no_global_min ⟨_, hmin⟩⟩
 
 end Counterexample
 

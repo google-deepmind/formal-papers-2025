@@ -1,5 +1,7 @@
 # Adaptive Quantum Phase Estimation Can Be Better Than Non-Adaptive (`arXiv:2511.05372`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Noah Linden and Ronald de Wolf, *Adaptive quantum phase estimation can be better than non-adaptive* (`arXiv:2511.05372v1`), proving every mathematical claim in the paper unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom or megatheorem axioms.
 
 ## Source & Attribution

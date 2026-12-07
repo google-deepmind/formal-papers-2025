@@ -15,7 +15,7 @@ public import Papers.arxiv_2502_11637.DefinitionsAndCritique
 /-!
 # Theorem E: Dual Characterization of Sphere-Rotund and $w^*$-ALUR Points
 
-This module formalizes Zălinescu's main constructive theorem (`Theorem E`, `arXiv:2502.11637v1`,
+This module formalizes Zălinescu's main constructive theorem (`Theorem E`, `arXiv:2502.11637v2`,
 lines 1220–1383), proving `[BaHuLiTr00, Theorem 6]` and `[BaHuLi04, Proposition 2.5]` with
 $\lim_m \liminf_n$ in place of $\lim_m \lim_n$:
 
@@ -52,7 +52,7 @@ $\lim_m \liminf_n$ in place of $\lim_m \lim_n$:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2502.11637v1`):
+- `main.tex` (`arXiv:2502.11637v2`):
   - Lines 1217–1244: `theoremE`, `baHuLiTr00_theorem6`, `baHuLi04_proposition2_5`.
   - Lines 1252–1256 (equation (3)): `openBall_inf_eq`.
   - Lines 1259–1278: `theoremE_a_implies_b`.
@@ -74,13 +74,13 @@ section TheoremE
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
-/-- **Equation (3)** (`arXiv:2502.11637v1`, lines 1252–1256): for `z ∈ X`,
+/-- **Equation (3)** (`arXiv:2502.11637v2`, lines 1252–1256): for `z ∈ X`,
 `z^* ∈ S_{X^*}`, and `r > 0`, `inf z^*(B(z, r)) = z^*(z) - r`. -/
 theorem openBall_inf_eq (z : X) (z' : StrongDual ℝ X) (hz' : ‖z'‖ = 1) {r : ℝ} (hr : 0 < r) :
     sInf (z' '' ball z r) = z' z - r := by
   rw [NormedSpace.sInf_image_ball_eq z' z hr, hz', mul_one]
 
-/-- **Inequality (4)** (`arXiv:2502.11637v1`, lines 1301–1306): if `0 ∈ B(x_n, r_n)` and
+/-- **Inequality (4)** (`arXiv:2502.11637v2`, lines 1301–1306): if `0 ∈ B(x_n, r_n)` and
 `z^* ∈ S_{X^*}`, then `inf z^*(B(x_n, r_n)) = z^*(x_n) - r_n ≤ 0`. -/
 theorem theoremE_ineq_rz3 {x_n : X} {r_n : ℝ} (hr : 0 < r_n) (h0 : (0 : X) ∈ ball x_n r_n)
     {z' : StrongDual ℝ X} (hz' : ‖z'‖ = 1) :
@@ -101,7 +101,7 @@ theorem theoremE_ineq_rz3 {x_n : X} {r_n : ℝ} (hr : 0 < r_n) (h0 : (0 : X) ∈
   calc sInf (z' '' ball x_n r_n) ≤ z' 0 := csInf_le hbdd (mem_image_of_mem z' h0)
     _ = 0 := map_zero z'
 
-/-- **Theorem E (`arXiv:2502.11637v1`, lines 1220–1244)**: for a real normed space `X` and
+/-- **Theorem E (`arXiv:2502.11637v2`, lines 1220–1244)**: for a real normed space `X` and
 `x^* ∈ S_{X^*}`, the six conditions `(a)`, `(b)`, `(b')`, `(c)`, `(d)`, and `(e)` are equivalent
 when `w^*`-ALUR is defined via $\lim_m \liminf_n$. -/
 theorem theoremE (x' : StrongDual ℝ X) (hx' : ‖x'‖ = 1) :
@@ -125,12 +125,12 @@ theorem theoremE (x' : StrongDual ℝ X) (hx' : ‖x'‖ = 1) :
           (⋃ n, ball (c n) (r n)) = {z : X | sInf (x' '' ⋃ n, ball (c n) (r n)) < x' z} ] :=
   NormedSpace.tfae_isSphereRotundPoint_strongDual x' hx'
 
-/-- **Theorem E, `(a) => (b)`** (`arXiv:2502.11637v1`, lines 1259–1278). -/
+/-- **Theorem E, `(a) => (b)`** (`arXiv:2502.11637v2`, lines 1259–1278). -/
 theorem theoremE_a_implies_b {x' : StrongDual ℝ X} (hx' : ‖x'‖ = 1)
     (ha : isSphereRotundPoint x') : isWeakStarALURPoint x' :=
   ((theoremE x' hx').out 1 2).mp ha
 
-/-- **Theorem E, `(b) => (b')`** (`arXiv:2502.11637v1`, lines 1280–1288). -/
+/-- **Theorem E, `(b) => (b')`** (`arXiv:2502.11637v2`, lines 1280–1288). -/
 theorem theoremE_b_implies_b' {x' : StrongDual ℝ X} (hx' : ‖x'‖ = 1)
     (hb : isWeakStarALURPoint x') :
     ∀ u' : ℕ → StrongDual ℝ X, (∀ n, ‖u' n‖ ≤ 1) →
@@ -139,7 +139,7 @@ theorem theoremE_b_implies_b' {x' : StrongDual ℝ X} (hx' : ‖x'‖ = 1)
       Tendsto (fun n ↦ StrongDual.toWeakDual (u' n)) atTop (𝓝 (StrongDual.toWeakDual x')) :=
   ((theoremE x' hx').out 2 3).mp hb
 
-/-- **Theorem E, `(b') => (c)`** (`arXiv:2502.11637v1`, lines 1292–1327). -/
+/-- **Theorem E, `(b') => (c)`** (`arXiv:2502.11637v2`, lines 1292–1327). -/
 theorem theoremE_b'_implies_c {x' : StrongDual ℝ X} (hx' : ‖x'‖ = 1)
     (hb' : ∀ u' : ℕ → StrongDual ℝ X, (∀ n, ‖u' n‖ ≤ 1) →
       isAsymptoticallyNormed (fun n ↦ (1 / 2 : ℝ) • (u' n + x'))
@@ -152,7 +152,7 @@ theorem theoremE_b'_implies_c {x' : StrongDual ℝ X} (hx' : ‖x'‖ = 1)
       Tendsto (fun n ↦ StrongDual.toWeakDual (y' n)) atTop (𝓝 (StrongDual.toWeakDual x')) :=
   ((theoremE x' hx').out 3 4).mp hb'
 
-/-- **Theorem E, `(c) => (d)`** (`arXiv:2502.11637v1`, lines 1329–1330). -/
+/-- **Theorem E, `(c) => (d)`** (`arXiv:2502.11637v2`, lines 1329–1330). -/
 theorem theoremE_c_implies_d {x' : StrongDual ℝ X} (hx' : ‖x'‖ = 1)
     (hc : ∀ (c : ℕ → X) (r : ℕ → ℝ), isUnboundedNestedBalls c r →
       BddBelow (x' '' ⋃ n, ball (c n) (r n)) →
@@ -164,7 +164,7 @@ theorem theoremE_c_implies_d {x' : StrongDual ℝ X} (hx' : ‖x'‖ = 1)
       ∀ y' : StrongDual ℝ X, ‖y'‖ = 1 → BddBelow (y' '' ⋃ n, ball (c n) (r n)) → y' = x' :=
   ((theoremE x' hx').out 4 5).mp hc
 
-/-- **Theorem E, `(d) => (e)`** (`arXiv:2502.11637v1`, lines 1332–1340). -/
+/-- **Theorem E, `(d) => (e)`** (`arXiv:2502.11637v2`, lines 1332–1340). -/
 theorem theoremE_d_implies_e {x' : StrongDual ℝ X} (hx' : ‖x'‖ = 1)
     (hd : ∀ (c : ℕ → X) (r : ℕ → ℝ), isUnboundedNestedBalls c r →
       BddBelow (x' '' ⋃ n, ball (c n) (r n)) →
@@ -174,7 +174,7 @@ theorem theoremE_d_implies_e {x' : StrongDual ℝ X} (hx' : ‖x'‖ = 1)
       (⋃ n, ball (c n) (r n)) = {z : X | sInf (x' '' ⋃ n, ball (c n) (r n)) < x' z} :=
   ((theoremE x' hx').out 5 6).mp hd
 
-/-- **Theorem E, `(e) => (a)`** (`arXiv:2502.11637v1`, lines 1342–1383). -/
+/-- **Theorem E, `(e) => (a)`** (`arXiv:2502.11637v2`, lines 1342–1383). -/
 theorem theoremE_e_implies_a {x' : StrongDual ℝ X} (hx' : ‖x'‖ = 1)
     (he : ∀ (c : ℕ → X) (r : ℕ → ℝ), isUnboundedNestedBalls c r →
       BddBelow (x' '' ⋃ n, ball (c n) (r n)) →
@@ -182,7 +182,7 @@ theorem theoremE_e_implies_a {x' : StrongDual ℝ X} (hx' : ‖x'‖ = 1)
     isSphereRotundPoint x' :=
   ((theoremE x' hx').out 6 1).mp he
 
-/-- **`[BaHuLiTr00, Theorem 6]` under $\lim_m \liminf_n$** (`arXiv:2502.11637v1`, lines 1217–1218):
+/-- **`[BaHuLiTr00, Theorem 6]` under $\lim_m \liminf_n$** (`arXiv:2502.11637v2`, lines 1217–1218):
 removing `(b')` from Theorem E yields the five-way equivalence `(a) ↔ (b) ↔ (c) ↔ (d) ↔ (e)`. -/
 theorem baHuLiTr00_theorem6 (x' : StrongDual ℝ X) (hx' : ‖x'‖ = 1) :
     List.TFAE
@@ -206,7 +206,7 @@ theorem baHuLiTr00_theorem6 (x' : StrongDual ℝ X) (hx' : ‖x'‖ = 1) :
   tfae_have 4 ↔ 5 := h6.out 5 6
   tfae_finish
 
-/-- **`[BaHuLi04, Proposition 2.5]`** (`arXiv:2502.11637v1`, lines 365–373 & 1216–1230):
+/-- **`[BaHuLi04, Proposition 2.5]`** (`arXiv:2502.11637v2`, lines 365–373 & 1216–1230):
 `x^* ∈ S_{X^*}` is a rotund point of `B_{X^*}` if and only if for every sequence
 `{x_n^*} ⊆ B_{X^*}`, asymptotic norming of `{(x_n^* + x^*) / 2}` by `B_X` implies
 `w*-lim x_n^* = x^*`. -/

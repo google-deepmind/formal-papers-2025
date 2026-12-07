@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dandan Chen, Tianjian Xu, "On Bilateral
-   Multiple Sums and Rogers-Ramanujan Type Identities", arXiv:2510.17209 (v1),
-   https://arxiv.org/abs/2510.17209v1, SIGMA 22 (2026), 038, DOI:
+   Multiple Sums and Rogers-Ramanujan Type Identities", arXiv:2510.17209 (v5),
+   https://arxiv.org/abs/2510.17209v5, SIGMA 22 (2026), 038, DOI:
    https://doi.org/10.3842/SIGMA.2026.038 (10.3842/SIGMA.2026.038). Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,7 +24,7 @@ This module descends $\Gamma_1(N)$-invariant generalized Dedekind eta-products t
 modular functions on the compactified modular curve $X_1(N)$, computes their exact integer orders
 at interior points and cusps, and proves the level-12 $q$-Pochhammer dissection and level-24
 generalized eta-product identities from Sections 2.2 and 3 of Chen and Xu (*On Bilateral Multiple
-Sums and Rogers--Ramanujan Type Identities*, `arXiv:2510.17209v1`, SIGMA 22 (2026), 038):
+Sums and Rogers--Ramanujan Type Identities*, `arXiv:2510.17209v5`, SIGMA 22 (2026), 038):
 
 1. **Meromorphic descent to $X_1(N)$ and exact cusp orders (Theorems 2.1 and 2.3)**:
    `generalizedEtaMeromorphic`, `generalizedEtaMeromorphic_ofQuotient`,
@@ -57,7 +57,7 @@ Sums and Rogers--Ramanujan Type Identities*, `arXiv:2510.17209v1`, SIGMA 22 (202
 
 ## Source correspondence
 
-Corresponds to `sigma26-038.tex` (`arXiv:2510.17209v1`, SIGMA 22
+Corresponds to `sigma26-038.tex` (`arXiv:2510.17209v5`, SIGMA 22
 (2026), 038):
 
 * Section 2.2 (`\subsection{Modular functions}`):

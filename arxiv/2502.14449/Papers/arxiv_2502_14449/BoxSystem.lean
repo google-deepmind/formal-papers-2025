@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert C. Helling, "Bohmian Mechanics fails
-   to compute multi-time correlations", arXiv:2502.14449 (v1), https://arxiv.org/abs/2502.14449v1.
+   to compute multi-time correlations", arXiv:2502.14449 (v2), https://arxiv.org/abs/2502.14449v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
-# Particle in a Box System (`arXiv:2502.14449v1`)
+# Particle in a Box System (`arXiv:2502.14449v2`)
 
 Section 3 (`GHZbohm.tex`, L326–336) one-dimensional particle-in-a-box quantum system on
 `[-π/2, π/2]` with Dirichlet boundary conditions, eigenfunctions `g(x) = √(2/π) cos(x)` and
@@ -47,7 +47,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `GHZbohm.tex` (`arXiv:2502.14449v1`, Section 3, L326–336, Fig. 1): `\label{wavefunctions}` and
+* `GHZbohm.tex` (`arXiv:2502.14449v2`, Section 3, L326–336, Fig. 1): `\label{wavefunctions}` and
   `E_g = 1`, `E_e = 4` (`m = 1/2`).
 
 ## Formalization Notes

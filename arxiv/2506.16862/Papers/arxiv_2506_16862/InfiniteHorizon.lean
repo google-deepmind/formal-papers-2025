@@ -30,8 +30,8 @@ import Mathlib.MeasureTheory.Integral.Lebesgue.Add
 /-!
 # Infinite-Horizon Optimal Stopping and Finiteness of Optimal Expected Depth
 
-This module formalizes Section 4.2 (`\label{thm:finiteness}`, `\eqref{eq:value_decomposition}`)
-and Appendix A.3 (`\eqref{eq:appendix_value_decomp}`) of Qian Qi, *"Optimal Depth of Neural
+This module formalizes Section 4.2 (Theorem 4.4, Eq. (10))
+and Appendix A.3 (Theorem A.3) of Qian Qi, *"Optimal Depth of Neural
 Networks"* (`arXiv:2506.16862v1`).
 
 For a fixed pre-trained Residual Network `h_{l+1} = h_l + f_l(h_l)` over an input probability
@@ -84,10 +84,9 @@ per-layer computational cost `c > 0`:
 
 ## Source correspondence
 
-All labels and equation numbers below refer to `neurips_2025.tex`:
+All references and equation numbers below refer to `neurips_2025.tex`:
 
-* Section 4.2 (`\label{thm:finiteness}`, `\eqref{eq:value_decomposition}`) and Appendix A.3
-  (`\eqref{eq:appendix_value_decomp}`):
+* Section 4.2 (Theorem 4.4, Eq. (10)) and Appendix A.3 (Theorem A.3):
   `IsInfiniteStoppingTime`, `isInfiniteStoppingTime_def`, `isInfiniteStoppingTime_iff`,
   `isInfiniteStoppingTime_const`, `isInfiniteStoppingTime_of_isFiniteStoppingTime`,
   `isInfiniteStoppingTime_iff_isStoppingTime`, `measurable_of_isInfiniteStoppingTime`,
@@ -109,7 +108,7 @@ All labels and equation numbers below refer to `neurips_2025.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped MeasureTheory NNReal ENNReal ProbabilityTheory
@@ -129,15 +128,15 @@ def IsInfiniteStoppingTime {Ω : Type*} {mΩ : MeasurableSpace Ω}
 /-- Definitional unfolding of `IsInfiniteStoppingTime`. -/
 theorem isInfiniteStoppingTime_def {Ω : Type*} {mΩ : MeasurableSpace Ω}
     (ℱ : Filtration ℕ mΩ) (τ : Ω → ℕ) :
-    IsInfiniteStoppingTime ℱ τ = (∀ l, MeasurableSet[ℱ l] {x | τ x = l}) :=
-  rfl
+    IsInfiniteStoppingTime ℱ τ = (∀ l, MeasurableSet[ℱ l] {x | τ x = l}) := by
+  rw [IsInfiniteStoppingTime]
 
 /-- Level-set characterization of `IsInfiniteStoppingTime`. -/
 @[simp, grind =]
 theorem isInfiniteStoppingTime_iff {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℕ mΩ} {τ : Ω → ℕ} :
-    IsInfiniteStoppingTime ℱ τ ↔ ∀ l, MeasurableSet[ℱ l] {x | τ x = l} :=
-  Iff.rfl
+    IsInfiniteStoppingTime ℱ τ ↔ ∀ l, MeasurableSet[ℱ l] {x | τ x = l} := by
+  rw [isInfiniteStoppingTime_def]
 
 /-- Any deterministic layer `k : ℕ` defines an infinite-horizon stopping time. -/
 theorem isInfiniteStoppingTime_const {Ω : Type*} {mΩ : MeasurableSpace Ω}
@@ -172,7 +171,7 @@ theorem isFiniteStoppingTime_of_isInfiniteStoppingTime_of_le {Ω : Type*}
     {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℕ mΩ} {L : ℕ} {τ : Ω → ℕ}
     (hτ : IsInfiniteStoppingTime ℱ τ) (hle : ∀ x, τ x ≤ L) :
     IsFiniteStoppingTime ℱ L τ :=
-  ⟨hle, fun l _ ↦ hτ l⟩
+  isFiniteStoppingTime_iff.mpr ⟨hle, fun l _ ↦ hτ l⟩
 
 /-- Equivalence between `IsInfiniteStoppingTime ℱ τ` for `τ : Ω → ℕ` and
 `MeasureTheory.IsStoppingTime ℱ (fun x ↦ (τ x : WithTop ℕ))`. -/
@@ -295,8 +294,8 @@ noncomputable def infiniteHorizonBound (gMin gMax c : ℝ) : ℕ :=
 
 /-- Definitional unfolding of `infiniteHorizonBound`. -/
 theorem infiniteHorizonBound_def (gMin gMax c : ℝ) :
-    infiniteHorizonBound gMin gMax c = Nat.ceil ((gMax - gMin) / c) + 1 :=
-  rfl
+    infiniteHorizonBound gMin gMax c = Nat.ceil ((gMax - gMin) / c) + 1 := by
+  rw [infiniteHorizonBound]
 
 /-- `infiniteHorizonBound gMin gMax c` is strictly positive for all parameters. -/
 theorem infiniteHorizonBound_pos (gMin gMax c : ℝ) :
@@ -456,9 +455,11 @@ theorem isInfiniteStoppingTime_infiniteResnetOptimalStoppingTime {Ω E : Type*}
       exact (infiniteResnetOptimalStoppingTime_eq_iff h₀ f g gMin gMax c x l).trans
         (and_iff_right hlN)
     rw [hset]
-    have hY : ∀ m, Measurable[resnetFiltration h₀ f hh₀ hf l] (rewardProcess h₀ f g c m) :=
-      fun m ↦ (hg.comp (measurable_resnetState_filtration_le h₀ f hh₀ hf m l)).sub
-        measurable_const
+    have hY : ∀ m, Measurable[resnetFiltration h₀ f hh₀ hf l] (rewardProcess h₀ f g c m) := by
+      intro m
+      rw [show rewardProcess h₀ f g c m = fun x ↦ g (resnetState h₀ f m x) - c * (m : ℝ) from
+        funext fun x ↦ rewardProcess_apply h₀ f g c m x]
+      exact (hg.comp (measurable_resnetState_filtration_le h₀ f hh₀ hf m l)).sub measurable_const
     refine MeasurableSet.inter ?_ ?_
     · exact Finset.measurableSet_biInter _ fun j _ ↦
         @measurableSet_le_of_measurable Ω (resnetFiltration h₀ f hh₀ hf l) _ _ (hY j) (hY l)
@@ -618,7 +619,7 @@ private lemma integrable_stopped_rewardProcess_of_measurable {Ω E : Type*} [Mea
     exact mul_le_mul_of_nonneg_left hτ_le hc.le
   calc
     ‖rewardProcess h₀ f g c τx x‖
-      = ‖g (resnetState h₀ f τx x) - c * (τx : ℝ)‖ := rfl
+      = ‖g (resnetState h₀ f τx x) - c * (τx : ℝ)‖ := by rw [rewardProcess_apply]
     _ ≤ ‖g (resnetState h₀ f τx x)‖ + ‖c * (τx : ℝ)‖ := norm_sub_le _ _
     _ ≤ max |gMin| |gMax| + c * (N : ℝ) := add_le_add hg_norm hcost_norm
 
@@ -856,8 +857,11 @@ theorem expectedReward_succ_lt_of_drift {Ω E : Type*} [MeasurableSpace Ω]
       ∫ x, (g (resnetState h₀ f (l + 1) x) - g (resnetState h₀ f l x)) ∂P < c)
     {l : ℕ} (hl : L₀ ≤ l) :
     ∫ x, rewardProcess h₀ f g c (l + 1) x ∂P < ∫ x, rewardProcess h₀ f g c l x ∂P := by
-  have hY_int : ∀ m, Integrable (rewardProcess h₀ f g c m) P :=
-    fun m ↦ (hg_int m).sub (integrable_const _)
+  have hY_int : ∀ m, Integrable (rewardProcess h₀ f g c m) P := by
+    intro m
+    rw [show rewardProcess h₀ f g c m = fun x ↦ g (resnetState h₀ f m x) - c * (m : ℝ) from
+      funext fun x ↦ rewardProcess_apply h₀ f g c m x]
+    exact (hg_int m).sub (integrable_const _)
   have hdiff_int :
       Integrable (fun x ↦ g (resnetState h₀ f (l + 1) x) - g (resnetState h₀ f l x)) P :=
     (hg_int (l + 1)).sub (hg_int l)

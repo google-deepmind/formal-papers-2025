@@ -84,26 +84,26 @@ space characterization, `ℓ_p` sufficiency and Gaussian necessity for
 ## Source correspondence
 
 `Norms_partial_sums_for_F-basis.tex` (Section 3):
-- `\label{stationary-thm}`: `Papers.arxiv_2509_20002.tendsto_isPositiveSet_tfae`,
+- Theorem 3.1: `Papers.arxiv_2509_20002.tendsto_isPositiveSet_tfae`,
   `Papers.arxiv_2509_20002.tendsto_isPositiveSet_free_tfae`.
-- `\label{def-w*-F-accept}`: `Papers.arxiv_2509_20002.IsWeakStarFilterAcceptable`.
-- `\label{thmA(gener)}`: `Papers.arxiv_2509_20002.not_summable_inv_of_isWeakStarFilterAcceptable`,
+- Definition 3.2: `Papers.arxiv_2509_20002.IsWeakStarFilterAcceptable`.
+- Theorem 3.3: `Papers.arxiv_2509_20002.not_summable_inv_of_isWeakStarFilterAcceptable`,
   `Papers.arxiv_2509_20002.isPAdmissible_one_of_isWeakStarFilterAcceptable`.
-- `\label{thmA(ellinf)}`: `Papers.arxiv_2509_20002.isWeakStarFilterAcceptable_lp_one_tfae`,
+- Theorem 3.4: `Papers.arxiv_2509_20002.isWeakStarFilterAcceptable_lp_one_tfae`,
   `Papers.arxiv_2509_20002.isWeakStarFilterAcceptable_lp_one_iff_isPAdmissible`.
-- `\label{remthmA(ellinf)}`:
+- Remark 3.5:
   `Papers.arxiv_2509_20002.isWeakStarFilterAcceptable_iff_isPAdmissible_one_of_embedding_c0`.
-- `\label{thmA(H)}`: `Papers.arxiv_2509_20002.isWeakStarFilterAcceptable_hilbert_tfae`,
+- Theorem 3.6: `Papers.arxiv_2509_20002.isWeakStarFilterAcceptable_hilbert_tfae`,
   `Papers.arxiv_2509_20002.isWeakStarFilterAcceptable_hilbert_iff`,
   `Papers.arxiv_2509_20002.isWeakStarFilterAcceptable_lp_two_iff_isPAdmissible`.
-- `\label{theorE*=ell_pforF}`:
+- Theorem 3.7:
   `Papers.arxiv_2509_20002.isWeakStarFilterAcceptable_lp_of_isPAdmissible`,
   `Papers.arxiv_2509_20002.isPAdmissible_of_isWeakStarFilterAcceptable_lp`,
   `Papers.arxiv_2509_20002.lp_filterAcceptability_bounds`.
-- `\label{def-p-admis}`: `Papers.arxiv_2509_20002.IsPAdmissible`.
+- Definition 3.8: `Papers.arxiv_2509_20002.IsPAdmissible`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_20002
 
@@ -174,6 +174,7 @@ section BasicDefs
 /-- A sequence of positive reals `a : ℕ → ℝ` is **`(w^*, E^*, F)`-acceptable** if there exists
 `x : ℕ → StrongDual ℝ E` with `‖x n‖ = a n` for all `n` such that `x n → 0` along `F` in the
 weak-star topology `WeakDual ℝ E`. -/
+@[expose]
 def IsWeakStarFilterAcceptable (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     (F : Filter ℕ) (a : ℕ → ℝ) : Prop :=
   (∀ n, 0 < a n) ∧ ∃ x : ℕ → StrongDual ℝ E, (∀ n, ‖x n‖ = a n) ∧
@@ -240,6 +241,7 @@ theorem IsWeakStarFilterAcceptable.isWeakStarAcceptable_nat_nth {E : Type*} [Nor
 
 /-- A sequence of positive reals `a : ℕ → ℝ` is **`(F, p)`-admissible**
 if for every `F`-positive set `I`, the subseries `∑_{n ∈ I} (a n) ^ (-p)` diverges. -/
+@[expose]
 def IsPAdmissible (F : Filter ℕ) (p : ℝ) (a : ℕ → ℝ) : Prop :=
   (∀ n, 0 < a n) ∧ ∀ I : Set ℕ, F.IsPositiveSet I → ¬ Summable (fun n : ↥I ↦ (a n) ^ (-p))
 

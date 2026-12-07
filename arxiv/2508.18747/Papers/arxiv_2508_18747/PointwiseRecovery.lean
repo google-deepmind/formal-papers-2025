@@ -38,7 +38,7 @@ $\lambda(f(t))$ and $P(f(t))$ from weighted and mean-value measurements under st
   `erratum2_theorem5_strict_ineq_n_two`, `corollary3_compat_nonvacuous_n_two`.
 
 ## Source correspondence
-* Section 3 (`\label{c::OstrowskiIneq}` and Corollary 2): `ostrowski_ineq_setLIntegral`,
+* Section 3 (Corollary 1, `output.tex:427`, and Corollary 2): `ostrowski_ineq_setLIntegral`,
   `sSup_ostrowski_setLIntegral_eq`, `dual_ostrowski_ineq_setLIntegral_le`,
   `sSup_dual_ostrowski_setLIntegral_eq`.
 * Section 4.2 (Theorem 4): `integralRecoveryMethod`, `optimalRecoveryError_integral_eq`,
@@ -70,12 +70,12 @@ section Ostrowski
 private lemma one_smulFun_eq {T X : Type*} [MeasurableSpace T] [MetricSpace X]
     [AddCommMonoid X] [DistribMulAction ℝ X] [IsLSpace X] (f : BoundedMeasurableFun T X) :
     (BoundedMeasurableFun.const T (1 : ℝ)).smulFun f = f :=
-  BoundedMeasurableFun.ext fun _ ↦ one_smul _ _
+  BoundedMeasurableFun.ext fun _ ↦ by simp
 
 private lemma one_mul_omegaDistProfile {T : Type*} [MetricSpace T] [CompactSpace T]
     [MeasurableSpace T] [BorelSpace T] (ω : ModulusOfContinuity) (t : T) :
     BoundedMeasurableFun.const T (1 : ℝ) * omegaDistProfile ω t = omegaDistProfile ω t :=
-  BoundedMeasurableFun.ext fun _ ↦ one_mul _
+  BoundedMeasurableFun.ext fun _ ↦ by simp
 
 variable {T X : Type*}
   [MetricSpace T] [CompactSpace T] [MeasurableSpace T] [BorelSpace T]
@@ -93,7 +93,7 @@ theorem ostrowski_ineq_setLIntegral (P : ConvexifyingOperator X) (μ : Measure T
   simpa [integralFunctional_const, integralFunctional_apply, one_smulFun_eq,
     one_mul_omegaDistProfile] using measuring_device_deviation_le (ω := ω)
     (isLambdaPhiOperator_setLIntegral P μ Q) (χ := BoundedMeasurableFun.const T (1 : ℝ))
-    (fun _ ↦ zero_le_one) (by simpa [integralFunctional_const] using hQr) t hf
+    (fun _ ↦ by simp) (by simpa [integralFunctional_const] using hQr) t hf
 
 /-- Extended-metric (`edist`) form of `ostrowski_ineq_setLIntegral`. -/
 theorem edist_ostrowski_ineq_setLIntegral (P : ConvexifyingOperator X) (μ : Measure T)
@@ -116,7 +116,7 @@ theorem sSup_ostrowski_setLIntegral_eq (P : ConvexifyingOperator X) (μ : Measur
   simpa [integralFunctional_const, integralFunctional_apply, one_smulFun_eq,
     one_mul_omegaDistProfile] using sSup_measuring_device_deviation_eq (ω := ω)
     (isLambdaPhiOperator_setLIntegral P μ Q) (χ := BoundedMeasurableFun.const T (1 : ℝ))
-    (fun _ ↦ zero_le_one) (by simpa [integralFunctional_const] using hQr) t
+    (fun _ ↦ by simp) (by simpa [integralFunctional_const] using hQr) t
     (P.exists_isLambdaExtremalSeq_of_ne_zero hxc hne)
 
 /-- Sharpness of the integral Ostrowski inequality in `ℝ≥0∞` whenever `X^c ≠ {0}`. -/
@@ -132,7 +132,7 @@ theorem iSup_edist_ostrowski_setLIntegral_eq (P : ConvexifyingOperator X) (μ : 
   simpa [integralFunctional_const, integralFunctional_apply, one_smulFun_eq,
     one_mul_omegaDistProfile] using iSup_edist_measuring_device_deviation_eq (ω := ω)
     (isLambdaPhiOperator_setLIntegral P μ Q) (χ := BoundedMeasurableFun.const T (1 : ℝ))
-    (fun _ ↦ zero_le_one) (by simpa [integralFunctional_const] using hQr) t
+    (fun _ ↦ by simp) (by simpa [integralFunctional_const] using hQr) t
     (P.exists_isLambdaExtremalSeq_of_ne_zero hxc hne)
 
 end Ostrowski
@@ -314,7 +314,8 @@ theorem recoveryError_integralRecoveryMethod_le (P : ConvexifyingOperator X) (μ
       ENNReal.ofReal (∫ t in Q, (⨅ i : Fin n, ω (dist (x i) t)) ∂μ) := by
   rw [recoveryError_le_ofReal_iff (integral_min_omega_nonneg μ Q x)]
   intro f hf
-  have hof : BoundedMeasurableFun.ofHoelder hf = f := BoundedMeasurableFun.ext fun _ ↦ rfl
+  have hof : BoundedMeasurableFun.ofHoelder hf = f :=
+    BoundedMeasurableFun.ext (BoundedMeasurableFun.ofHoelder_apply hf)
   have hcell : ∀ i : Fin n, dist (setLIntegral P μ (voronoiCell x i ∩ Q) f)
       (μ.real (voronoiCell x i ∩ Q) • P (f (x i))) ≤
       ∫ s in voronoiCell x i ∩ Q, ω (dist (x i) s) ∂μ := fun i ↦ by
@@ -378,11 +379,19 @@ theorem le_optimalRecoveryError_integral (P : ConvexifyingOperator X) (μ : Meas
   rcases hex with ⟨y₀, hy₀i, hy₀c, hy₀ne⟩
   rcases exists_invertible_convex_unit_of_ne_zero hy₀i hy₀c hy₀ne with ⟨y, hyi, hyc, hyd⟩
   let u := BoundedMeasurableFun.ofHoelder (infi_omega_dist_mem_hoelderClass (ω := ω) x)
-  have hu : ∀ t : T, 0 ≤ u t := fun _ ↦ le_ciInf fun _ ↦ ω.apply_nonneg dist_nonneg
-  have hf_mem : (u.smulConst y : T → X) ∈ hoelderClass ω T X :=
-    nonneg_smul_mem_hoelderClass (infi_omega_dist_mem_hoelderClass x) hu hyc hyd.le
-  have hg_mem : (u.smulConst (invElem y) : T → X) ∈ hoelderClass ω T X :=
-    nonneg_smul_mem_hoelderClass (infi_omega_dist_mem_hoelderClass x) hu
+  have hu : ∀ t : T, 0 ≤ u t := fun _ ↦ by
+    rw [BoundedMeasurableFun.ofHoelder_apply]
+    exact le_ciInf fun _ ↦ ω.apply_nonneg dist_nonneg
+  have hu_eq : (u : T → ℝ) = fun t ↦ ⨅ i, ω (dist (x i) t) :=
+    funext (BoundedMeasurableFun.ofHoelder_apply _)
+  have hf_mem : (u.smulConst y : T → X) ∈ hoelderClass ω T X := by
+    rw [funext (u.smulConst_apply y), hu_eq]
+    exact nonneg_smul_mem_hoelderClass (infi_omega_dist_mem_hoelderClass x)
+      (fun _ ↦ le_ciInf fun _ ↦ ω.apply_nonneg dist_nonneg) hyc hyd.le
+  have hg_mem : (u.smulConst (invElem y) : T → X) ∈ hoelderClass ω T X := by
+    rw [funext (u.smulConst_apply (invElem y)), hu_eq]
+    exact nonneg_smul_mem_hoelderClass (infi_omega_dist_mem_hoelderClass x)
+      (fun _ ↦ le_ciInf fun _ ↦ ω.apply_nonneg dist_nonneg)
       (hyi.isConvexElem_invElem hyc).2 (dist_invElem_zero hyi ▸ hyd.le)
   have hinfo : pointEvalInfo P x ⟨u.smulConst y, hf_mem⟩ =
       pointEvalInfo P x ⟨u.smulConst (invElem y), hg_mem⟩ := by
@@ -392,11 +401,11 @@ theorem le_optimalRecoveryError_integral (P : ConvexifyingOperator X) (μ : Meas
     (mem_hoelderBMFSet_iff.mpr hf_mem) (mem_hoelderBMFSet_iff.mpr hg_mem) hinfo
   have hint_f : setLIntegral P μ Q (u.smulConst y) =
       (∫ t in Q, (⨅ i : Fin n, ω (dist (x i) t)) ∂μ) • y := by
-    rw [setLIntegral_smulConst P μ Q hu y, P.apply_eq_self_of_isConvexElem hyc]; rfl
+    rw [setLIntegral_smulConst P μ Q hu y, P.apply_eq_self_of_isConvexElem hyc]; simp [hu_eq]
   have hint_g : setLIntegral P μ Q (u.smulConst (invElem y)) =
       (∫ t in Q, (⨅ i : Fin n, ω (dist (x i) t)) ∂μ) • invElem y := by
     rw [setLIntegral_smulConst P μ Q hu (invElem y),
-      P.apply_eq_self_of_isConvexElem (hyi.isConvexElem_invElem hyc).2]; rfl
+      P.apply_eq_self_of_isConvexElem (hyi.isConvexElem_invElem hyc).2]; simp [hu_eq]
   have hdist : dist (setLIntegral P μ Q (u.smulConst y))
       (setLIntegral P μ Q (u.smulConst (invElem y))) / 2 =
       ∫ t in Q, (⨅ i : Fin n, ω (dist (x i) t)) ∂μ := by
@@ -476,7 +485,7 @@ theorem meanValueInfo_eq_weightedMeasurementInfo (P : ConvexifyingOperator X) (�
     meanValueInfo P μ Q f = weightedMeasurementInfo (integralFunctional μ Set.univ)
       (fun _ ↦ lIntegral P μ) (fun i ↦ BoundedMeasurableFun.indicatorOne (hQ i)) f := by
   funext i; simp [meanValueInfo_apply, weightedMeasurementInfo_apply,
-    integralFunctional_univ_indicatorOne, setLIntegral_indicator_smulFun]
+    integralFunctional_univ_indicatorOne, setLIntegral_indicator_smulFun P μ (hQ i)]
 
 end Theorem5Defs
 
@@ -500,7 +509,8 @@ theorem recoveryError_coordMethod_le (hΛ : ∀ i : Fin n, IsLambdaPhiOperator l
   rw [recoveryError_le_ofReal_iff (deviation_bound_nonneg (hΛ iStar) (hχ_nonneg iStar)
     (hχ_pos iStar) t)]
   intro f hf
-  have hof : BoundedMeasurableFun.ofHoelder hf = f := BoundedMeasurableFun.ext fun _ ↦ rfl
+  have hof : BoundedMeasurableFun.ofHoelder hf = f :=
+    BoundedMeasurableFun.ext (BoundedMeasurableFun.ofHoelder_apply hf)
   simpa [weightedMeasurementInfo_apply, hof] using
     measuring_device_deviation_le (ω := ω) (hΛ iStar) (hχ_nonneg iStar) (hχ_pos iStar) t hf
 
@@ -542,11 +552,13 @@ theorem le_optimalRecoveryError_pointEval_of_compat
     (by simpa [mul_one] using hseq_ext.tendsto_dist.const_mul C)) fun k ↦ ?_
   have hxk_dist := hseq_ext.dist_eq_one k
   rcases mem_dualExtremalSet_iff.mp (hseq_mem k) with ⟨hxi, hxc, hli, hlc, hmap⟩
-  have hfk : ψ.signedLift (seq k) ∈ hoelderBMFSet ω T X := mem_hoelderBMFSet_iff.mpr <|
-    signedLift_mem_hoelderClass
+  have hfk : ψ.signedLift (seq k) ∈ hoelderBMFSet ω T X := mem_hoelderBMFSet_iff.mpr <| by
+    rw [funext (ψ.signedLift_apply (seq k))]
+    exact signedLift_mem_hoelderClass
       (centeredProfile_omegaDistProfile_mem_hoelderClass φ (χ iStar) ω t) hxi hxc hxk_dist.le
-  have hgk : ψ.signedLift (invElem (seq k)) ∈ hoelderBMFSet ω T X := mem_hoelderBMFSet_iff.mpr <|
-    signedLift_mem_hoelderClass
+  have hgk : ψ.signedLift (invElem (seq k)) ∈ hoelderBMFSet ω T X := mem_hoelderBMFSet_iff.mpr <| by
+    rw [funext (ψ.signedLift_apply (invElem (seq k)))]
+    exact signedLift_mem_hoelderClass
       (centeredProfile_omegaDistProfile_mem_hoelderClass φ (χ iStar) ω t)
       hxi.invElem (hxi.isConvexElem_invElem hxc).2 ((dist_invElem_zero hxi).trans hxk_dist).le
   have hinfo : weightedMeasurementInfo φ Λ χ ⟨ψ.signedLift (seq k), hfk⟩ =
@@ -689,7 +701,8 @@ theorem recoveryError_meanValue_coordMethod_le (P : ConvexifyingOperator X) (μ 
   rw [recoveryError_le_ofReal_iff (mul_nonneg (inv_nonneg.mpr hQr.le)
     (MeasureTheory.integral_nonneg fun _ ↦ ω.apply_nonneg dist_nonneg))]
   intro f hf
-  have hof : BoundedMeasurableFun.ofHoelder hf = f := BoundedMeasurableFun.ext fun _ ↦ rfl
+  have hof : BoundedMeasurableFun.ofHoelder hf = f :=
+    BoundedMeasurableFun.ext (BoundedMeasurableFun.ofHoelder_apply hf)
   simpa [meanValueInfo_apply, hof] using ostrowski_ineq_setLIntegral P μ (hQpos iStar) t hf
 
 /-- Unconditional upper bound on `optimalRecoveryError` of `P (f t)` from `n ≥ 1` mean values on
@@ -819,7 +832,7 @@ theorem isOptimalRecoveryMethod_corollary3_of_n_eq_one (P : ConvexifyingOperator
 
 end MeanValueBounds
 
-/-! ### 5. Errata Counterexamples and Multi-Measurement Non-Vacuity -/
+/-! ### 5. Statement Discrepancy Counterexamples and Multi-Measurement Non-Vacuity -/
 
 section ErrataAndNonVacuity
 
@@ -960,7 +973,7 @@ theorem erratum1_literal_formula_fails :
     satisfiesSignedDecomp_lIntegral (ConvexifyingOperator.id ℝ) μ
   have hex : ∃ seq : ℕ → ℝ, (∀ k, seq k ∈ dualExtremalSet lam) ∧ IsLambdaExtremalSeq lam seq :=
     ⟨fun _ ↦ (1 : ℝ), fun _ ↦ convexifying_mem_dualExtremalSet (ConvexifyingOperator.id ℝ)
-      ⟨⟨(-1 : ℝ), add_neg_cancel (1 : ℝ)⟩, isConvexElem_of_module (1 : ℝ)⟩,
+      ⟨isInvertibleElem_iff.mpr ⟨(-1 : ℝ), add_neg_cancel (1 : ℝ)⟩, isConvexElem_of_module (1 : ℝ)⟩,
       isLambdaExtremalSeq_const_of_convexifying (ConvexifyingOperator.id ℝ)
         (isConvexElem_of_module (1 : ℝ)) (by simp)⟩
   have hopt : optimalRecoveryError (fun f ↦ lam (f t₀))
@@ -990,8 +1003,9 @@ theorem erratum1_literal_formula_fails :
     rw [hlit, weightedMeasurementInfo_apply, hφ_chi]; simp [smul_eq_mul]
   have hconst_info : ∀ c : ℝ,
       weightedMeasurementInfo (ω := ModulusOfContinuity.id) φ Λ χ ⟨BoundedMeasurableFun.const T c,
-        mem_hoelderBMFSet_iff.mpr
-          (const_mem_hoelderClass (ω := ModulusOfContinuity.id) (T := T) c)⟩ 0 = c := fun c ↦ by
+        mem_hoelderBMFSet_iff.mpr <| by
+          rw [funext (BoundedMeasurableFun.const_apply c)]
+          exact const_mem_hoelderClass (ω := ModulusOfContinuity.id) (T := T) c⟩ 0 = c := fun c ↦ by
     have hsmul : (χ 0).smulFun (BoundedMeasurableFun.const T c) =
         BoundedMeasurableFun.const T (2 * c) :=
       BoundedMeasurableFun.ext fun _ ↦ by simp [χ, smul_eq_mul]
@@ -1006,8 +1020,9 @@ theorem erratum1_literal_formula_fails :
     let c : ℝ := r.toReal + 1
     have hc_pos : 0 < c := add_pos_of_nonneg_of_pos ENNReal.toReal_nonneg zero_lt_one
     let fc : hoelderBMFSet ModulusOfContinuity.id T ℝ :=
-      ⟨BoundedMeasurableFun.const T c, mem_hoelderBMFSet_iff.mpr
-        (const_mem_hoelderClass (ω := ModulusOfContinuity.id) (T := T) c)⟩
+      ⟨BoundedMeasurableFun.const T c, mem_hoelderBMFSet_iff.mpr <| by
+        rw [funext (BoundedMeasurableFun.const_apply c)]
+        exact const_mem_hoelderClass (ω := ModulusOfContinuity.id) (T := T) c⟩
     have hle : edist (lam (fc.1 t₀)) (Φ_lit (weightedMeasurementInfo φ Λ χ fc)) ≤ r :=
       edist_le_recoveryError (Λ := fun f ↦ lam (f t₀))
         (I := weightedMeasurementInfo φ Λ χ) (Φ := Φ_lit) fc.2
@@ -1029,8 +1044,9 @@ theorem erratum1_literal_formula_fails :
     let c : ℝ := r.toReal + 1
     have hc_pos : 0 < c := add_pos_of_nonneg_of_pos ENNReal.toReal_nonneg zero_lt_one
     let fc : hoelderBMFSet ModulusOfContinuity.id T ℝ :=
-      ⟨BoundedMeasurableFun.const T c, mem_hoelderBMFSet_iff.mpr
-        (const_mem_hoelderClass (ω := ModulusOfContinuity.id) (T := T) c)⟩
+      ⟨BoundedMeasurableFun.const T c, mem_hoelderBMFSet_iff.mpr <| by
+        rw [funext (BoundedMeasurableFun.const_apply c)]
+        exact const_mem_hoelderClass (ω := ModulusOfContinuity.id) (T := T) c⟩
     have hle : edist (lam (fc.1 t₀)) (Φ_half (weightedMeasurementInfo φ Λ χ fc)) ≤ r :=
       edist_le_recoveryError (Λ := fun f ↦ lam (f t₀))
         (I := weightedMeasurementInfo φ Λ χ) (Φ := Φ_half) fc.2
@@ -1137,7 +1153,8 @@ theorem erratum2_corollary3_strict_ineq_n_two :
     have hphi_eq : 2 * meanValueInfo P μ Q ⟨f, hf⟩ 0 - meanValueInfo P μ Q ⟨f, hf⟩ 1 =
         (μ.real Q_half)⁻¹ • setLIntegral P μ Q_half f := by
       simp only [meanValueInfo_apply, hμr0, hμr1, smul_eq_mul, h0, h1, hμr_half]; ring
-    have hof : BoundedMeasurableFun.ofHoelder hf = f := BoundedMeasurableFun.ext fun _ ↦ rfl
+    have hof : BoundedMeasurableFun.ofHoelder hf = f :=
+      BoundedMeasurableFun.ext (BoundedMeasurableFun.ofHoelder_apply hf)
     have host := ostrowski_ineq_setLIntegral P μ hQ_half_pos t₀ hf
     rw [hof, hμr_half, hint_half] at host
     rw [hphi_eq, hμr_half]; linarith
@@ -1153,8 +1170,9 @@ theorem erratum2_corollary3_strict_ineq_n_two :
   intro hopt_zero
   let f₁ :=
     BoundedMeasurableFun.ofHoelder (dist_point_mem_hoelderClass (ω := ModulusOfContinuity.id) t₀)
-  have hf₁ : f₁ ∈ hoelderBMFSet ModulusOfContinuity.id T ℝ :=
-    mem_hoelderBMFSet_iff.mpr (dist_point_mem_hoelderClass t₀)
+  have hf₁ : f₁ ∈ hoelderBMFSet ModulusOfContinuity.id T ℝ := mem_hoelderBMFSet_iff.mpr <| by
+    rw [funext (BoundedMeasurableFun.ofHoelder_apply _)]
+    exact dist_point_mem_hoelderClass t₀
   have hset : setLIntegral P μ (Q 0) f₁ = 1 / 2 := by
     rw [setLIntegral_id_eq_setIntegral]; simpa [f₁] using hint0
   have herr_zero : ENNReal.ofReal (1 / 2) ≤
@@ -1205,8 +1223,8 @@ theorem erratum2_theorem5_strict_ineq_n_two :
     fun _ ↦ isLambdaPhiOperator_lIntegral P μ,
     fun i ↦ indicatorOne_nonneg (hQ_meas i),
     fun i ↦ integralFunctional_indicatorOne_pos μ (hQ_meas i) (hQ_pos i),
-    P.exists_dualExtremal_seq_of_ne_zero ⟨-1, add_neg_cancel 1⟩ (isConvexElem_of_module 1)
-      one_ne_zero,
+    P.exists_dualExtremal_seq_of_ne_zero (isInvertibleElem_iff.mpr ⟨-1, add_neg_cancel 1⟩)
+      (isConvexElem_of_module 1) one_ne_zero,
     fun i ↦ by
       fin_cases i
       · exact le_rfl

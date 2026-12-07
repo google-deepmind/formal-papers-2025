@@ -3,28 +3,31 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mattes Mollenhauer, Christian Fiedler,
    "Fuk-Nagaev inequality in smooth Banach spaces: Optimum bounds for distributions of
-   heavy-tailed martingales", arXiv:2512.10012, https://arxiv.org/abs/2512.10012. Original paper
-   copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   heavy-tailed martingales", arXiv:2512.10012v2, https://arxiv.org/abs/2512.10012v2. Original
+   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2512_10012.PinelisMGF
+public import Mathlib.Probability.Martingale.Basic
+public import PaperLib.Analysis.NormedSpace.TwoSmooth
+public import Papers.arxiv_2512_10012.ChernoffOptimization
 
 import Mathlib.Analysis.MeanInequalities
+import Papers.arxiv_2512_10012.PinelisMGF
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
 import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 
 /-!
-# Rio's Truncated Moment Bounds and Cumulant Generating Function Bound (arXiv:2512.10012)
+# Rio's Truncated Moment Bounds and Cumulant Generating Function Bound (arXiv:2512.10012v2)
 
 Formalization of Lemma 4.2 and equation (4.7) of Section 4.3 of Mollenhauer–Fiedler (2025),
 *"Fuk–Nagaev inequality
 in smooth Banach spaces: Optimum bounds for distributions of heavy-tailed martingales"*
-(`arXiv:2512.10012`):
+(`arXiv:2512.10012v2`):
 
 1. **Rio's truncated moment interpolation (`2 ≤ k ≤ q`)**:
    `sum_condExp_norm_rpow_le_of_le_q` establishes
@@ -54,11 +57,10 @@ in smooth Banach spaces: Optimum bounds for distributions of heavy-tailed martin
 
 ## Source correspondence
 
-* `main.tex` (Section 4.3, lines 900–992, Lemma 4.2
-  `\label{lem:rio_moment_bounds}` and equation (4.7) `\label{eq:cgf_bound}`).
+* `main.tex` (Section 4.3, lines 900–992; Lemma 4.2, lines 925–945; Eq. (4.7), line 950).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_10012
 

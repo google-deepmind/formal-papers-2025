@@ -31,7 +31,7 @@ Remark 9.2, the compiled-source unimodular-constant counterexample
 (`φ ≡ 1`), and
 the bidisc `B`-point and `C`-point examples (`intro.tex:80-86`, `singularitiesSAd.tex:49-64`) of
 Agler--Evans--Lykova--Young, *Boundary behavior of functions in the Schur-Agler class of the
-polydisc* (`arXiv:2508.13742v1`), under standard Lean axioms:
+polydisc* (`arXiv:2508.13742v2`), under standard Lean axioms:
 
 * **Part A (Slope function & directional derivatives)**: `slopeFn`, `hasFDerivAt_slopeFn`,
   `fderiv_slopeFn_apply`, `differentiableOn_slopeFn`, `slopeFn_self`, `re_neg_slopeFn_nonneg`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: J. Anglada Lloveras, M. Aguareles, E.
    Barrabés, "Analysis of travelling wave equations in sorption processes", arXiv:2507.16404
-   (v1), https://arxiv.org/abs/2507.16404. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2507.16404. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ import TauCeti.Analysis.ODE.GlobalSolution
 
 Completes the constructive phase-plane shooting argument of Subsection 3.2
 (`\label{sec:TWComp}`, lines 484–563) of J. Anglada Lloveras, M. Aguareles, and E. Barrabés,
-*Analysis of travelling-wave equations in sorption processes* (`arXiv:2507.16404v1`):
+*Analysis of travelling-wave equations in sorption processes* (`arXiv:2507.16404v3`):
 
 Along the vertical segment `{y = 1 / 2, w ∈ (q_e / 2, w_*)}`, the set `U_bot` of initial heights
 whose forward trajectories exit through the bottom boundary `w = q_e * y` and the set `U_top` of
@@ -39,7 +39,7 @@ lens for all `η ∈ ℝ`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2507.16404v1`), `\label{sec:TWComp}` and
+- `main.tex` (`arXiv:2507.16404v3`), `\label{sec:TWComp}` and
   `\label{eq:fullODE}`.
 -/
 

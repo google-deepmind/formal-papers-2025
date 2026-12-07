@@ -22,6 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2502.17760"
     source_category: "arxiv"
     arxiv: "2502.17760"
+    arxiv_version: "v2"
     doi: "10.1007/s00041-025-10227-x"
     venue: "Journal of Fourier Analysis and Applications"
 

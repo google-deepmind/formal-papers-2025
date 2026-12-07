@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marie Dorchain, S. Nirmala Jenifer, Timoteo
-   Carletti, "Turing patterns on adaptive networks", arXiv:2509.10124 (v1),
-   https://arxiv.org/abs/2509.10124v1. Original paper copyright (c) 2026 the author(s), licensed
+   Carletti, "Turing patterns on adaptive networks", arXiv:2509.10124 (v2),
+   https://arxiv.org/abs/2509.10124v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -28,7 +28,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Mul
 
 This module formalizes the block-matrix operators and exact Fréchet derivative linearizations
 in Subsection 2.2 and Appendix B of
-*Turing patterns on adaptive networks* (`arXiv:2509.10124v1`), together with the
+*Turing patterns on adaptive networks* (`arXiv:2509.10124v2`), together with the
 block-triangular linearized matrix structure of Appendix C:
 
 1. **Block-matrix operators**: the `2 × 2` mode matrix `modeMatrix`, the
@@ -39,8 +39,7 @@ block-triangular linearized matrix structure of Appendix C:
 2. **Exact Fréchet derivative linearization**: exact weighted-Laplacian perturbation expansion,
 vanishing first derivatives of `localAmplitude` and
    `globalAmplitude` at the homogeneous equilibrium, and `HasFDerivAt` for both the local-amplitude
-   system and the global-amplitude
-   system (Appendix B `\label{sec:globAmpli}`).
+   system and the global-amplitude system (Appendix B).
 
 ## Main declarations
 
@@ -53,11 +52,9 @@ vanishing first derivatives of `localAmplitude` and
 
 ## Source correspondence
 
-- `MainDocument.tex` Subsection 2.2, Eq. `\eqref{eq:model3deltauv2}`,
-  Eq. `\eqref{eq:Lap}`, Eq. `\eqref{eq:model3deltauvMat2}`, Eq. `\eqref{eq:matrixS}`,
-  Eq. `\eqref{eq:reldispeq}`.
+- `MainDocument.tex` Subsection 2.2, Eq. (9), Eq. (10), Eq. (11), Eq. (12), Eq. (13).
 - `MainDocument.tex` Appendix B.
-- `MainDocument.tex` Appendix C, Eq. `\eqref{eq:modeldeltauvMat}`.
+- `MainDocument.tex` Appendix C, Eq. (S-9).
 
 ## Formalization Notes
 
@@ -375,12 +372,69 @@ noncomputable def adaptiveSystemRHS [Fintype V] [DecidableEq V] (G : SimpleGraph
         (fun a ↦ z (Sum.inl (a, 0))) (fun a ↦ z (Sum.inl (a, 1)))
         (fun a b ↦ z (Sum.inr (a, b))) i j
 
+theorem adaptiveSystemRHS_def [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    (f g : ℝ → ℝ → ℝ) (D_u D_v uStar vStar AStar : ℝ) (k : ℝ → ℝ)
+    (z : ((V × Fin 2) ⊕ (V × V)) → ℝ) :
+    adaptiveSystemRHS G f g D_u D_v uStar vStar AStar k z = fun idx ↦ match idx with
+      | Sum.inl (i, 0) =>
+          speciesURHS G f D_u (fun j ↦ z (Sum.inl (j, 0))) (fun j ↦ z (Sum.inl (j, 1)))
+            (fun a b ↦ z (Sum.inr (a, b))) i
+      | Sum.inl (i, 1) =>
+          speciesVRHS G g D_v (fun j ↦ z (Sum.inl (j, 0))) (fun j ↦ z (Sum.inl (j, 1)))
+            (fun a b ↦ z (Sum.inr (a, b))) i
+      | Sum.inr (i, j) =>
+          adaptiveWeightRHS G uStar vStar AStar k
+            (fun a ↦ z (Sum.inl (a, 0))) (fun a ↦ z (Sum.inl (a, 1)))
+            (fun a b ↦ z (Sum.inr (a, b))) i j := by
+  ext idx
+  rcases idx with ⟨i, a⟩ | ⟨i, j⟩
+  · fin_cases a <;> rfl
+  · rfl
+
+@[simp]
+theorem adaptiveSystemRHS_inl_zero [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    (f g : ℝ → ℝ → ℝ) (D_u D_v uStar vStar AStar : ℝ) (k : ℝ → ℝ)
+    (z : ((V × Fin 2) ⊕ (V × V)) → ℝ) (i : V) :
+    adaptiveSystemRHS G f g D_u D_v uStar vStar AStar k z (Sum.inl (i, 0)) =
+      speciesURHS G f D_u (fun j ↦ z (Sum.inl (j, 0))) (fun j ↦ z (Sum.inl (j, 1)))
+        (fun a b ↦ z (Sum.inr (a, b))) i := by
+  unfold adaptiveSystemRHS; rfl
+
+@[simp]
+theorem adaptiveSystemRHS_inl_one [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    (f g : ℝ → ℝ → ℝ) (D_u D_v uStar vStar AStar : ℝ) (k : ℝ → ℝ)
+    (z : ((V × Fin 2) ⊕ (V × V)) → ℝ) (i : V) :
+    adaptiveSystemRHS G f g D_u D_v uStar vStar AStar k z (Sum.inl (i, 1)) =
+      speciesVRHS G g D_v (fun j ↦ z (Sum.inl (j, 0))) (fun j ↦ z (Sum.inl (j, 1)))
+        (fun a b ↦ z (Sum.inr (a, b))) i := by
+  unfold adaptiveSystemRHS; rfl
+
+@[simp]
+theorem adaptiveSystemRHS_inr [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    (f g : ℝ → ℝ → ℝ) (D_u D_v uStar vStar AStar : ℝ) (k : ℝ → ℝ)
+    (z : ((V × Fin 2) ⊕ (V × V)) → ℝ) (i j : V) :
+    adaptiveSystemRHS G f g D_u D_v uStar vStar AStar k z (Sum.inr (i, j)) =
+      adaptiveWeightRHS G uStar vStar AStar k
+        (fun a ↦ z (Sum.inl (a, 0))) (fun a ↦ z (Sum.inl (a, 1)))
+        (fun a b ↦ z (Sum.inr (a, b))) i j := by
+  unfold adaptiveSystemRHS; rfl
+
 /-- Homogeneous equilibrium state `u_i = u*`, `v_i = v*`, `w_{ij} = w₁*` in the joint phase space
 `((V × Fin 2) ⊕ (V × V)) → ℝ`. -/
 def homogEquilibriumState (uStar vStar w₁Star : ℝ) : ((V × Fin 2) ⊕ (V × V)) → ℝ
   | Sum.inl (_, 0) => uStar
   | Sum.inl (_, 1) => vStar
   | Sum.inr _ => w₁Star
+
+theorem homogEquilibriumState_def (uStar vStar w₁Star : ℝ) :
+    homogEquilibriumState (V := V) uStar vStar w₁Star = fun idx ↦ match idx with
+      | Sum.inl (_, 0) => uStar
+      | Sum.inl (_, 1) => vStar
+      | Sum.inr _ => w₁Star := by
+  ext idx
+  rcases idx with ⟨i, a⟩ | p
+  · fin_cases a <;> rfl
+  · rfl
 
 @[simp]
 theorem homogEquilibriumState_inl_zero (uStar vStar w₁Star : ℝ) (i : V) :
@@ -782,6 +836,53 @@ noncomputable def globalAdaptiveSystemRHS [Fintype V] [DecidableEq V] (G : Simpl
         (fun a ↦ z (Sum.inl (a, 0))) (fun a ↦ z (Sum.inl (a, 1)))
         (fun a b ↦ z (Sum.inr (a, b))) i j
 
+theorem globalAdaptiveSystemRHS_def [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    (f g : ℝ → ℝ → ℝ) (D_u D_v uStar vStar AStar : ℝ) (k : ℝ → ℝ)
+    (z : ((V × Fin 2) ⊕ (V × V)) → ℝ) :
+    globalAdaptiveSystemRHS G f g D_u D_v uStar vStar AStar k z = fun idx ↦ match idx with
+      | Sum.inl (i, 0) =>
+          speciesURHS G f D_u (fun j ↦ z (Sum.inl (j, 0))) (fun j ↦ z (Sum.inl (j, 1)))
+            (fun a b ↦ z (Sum.inr (a, b))) i
+      | Sum.inl (i, 1) =>
+          speciesVRHS G g D_v (fun j ↦ z (Sum.inl (j, 0))) (fun j ↦ z (Sum.inl (j, 1)))
+            (fun a b ↦ z (Sum.inr (a, b))) i
+      | Sum.inr (i, j) =>
+          globalAdaptiveWeightRHS G uStar vStar AStar k
+            (fun a ↦ z (Sum.inl (a, 0))) (fun a ↦ z (Sum.inl (a, 1)))
+            (fun a b ↦ z (Sum.inr (a, b))) i j := by
+  ext idx
+  rcases idx with ⟨i, a⟩ | ⟨i, j⟩
+  · fin_cases a <;> rfl
+  · rfl
+
+@[simp]
+theorem globalAdaptiveSystemRHS_inl_zero [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    (f g : ℝ → ℝ → ℝ) (D_u D_v uStar vStar AStar : ℝ) (k : ℝ → ℝ)
+    (z : ((V × Fin 2) ⊕ (V × V)) → ℝ) (i : V) :
+    globalAdaptiveSystemRHS G f g D_u D_v uStar vStar AStar k z (Sum.inl (i, 0)) =
+      speciesURHS G f D_u (fun j ↦ z (Sum.inl (j, 0))) (fun j ↦ z (Sum.inl (j, 1)))
+        (fun a b ↦ z (Sum.inr (a, b))) i := by
+  unfold globalAdaptiveSystemRHS; rfl
+
+@[simp]
+theorem globalAdaptiveSystemRHS_inl_one [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    (f g : ℝ → ℝ → ℝ) (D_u D_v uStar vStar AStar : ℝ) (k : ℝ → ℝ)
+    (z : ((V × Fin 2) ⊕ (V × V)) → ℝ) (i : V) :
+    globalAdaptiveSystemRHS G f g D_u D_v uStar vStar AStar k z (Sum.inl (i, 1)) =
+      speciesVRHS G g D_v (fun j ↦ z (Sum.inl (j, 0))) (fun j ↦ z (Sum.inl (j, 1)))
+        (fun a b ↦ z (Sum.inr (a, b))) i := by
+  unfold globalAdaptiveSystemRHS; rfl
+
+@[simp]
+theorem globalAdaptiveSystemRHS_inr [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    (f g : ℝ → ℝ → ℝ) (D_u D_v uStar vStar AStar : ℝ) (k : ℝ → ℝ)
+    (z : ((V × Fin 2) ⊕ (V × V)) → ℝ) (i j : V) :
+    globalAdaptiveSystemRHS G f g D_u D_v uStar vStar AStar k z (Sum.inr (i, j)) =
+      globalAdaptiveWeightRHS G uStar vStar AStar k
+        (fun a ↦ z (Sum.inl (a, 0))) (fun a ↦ z (Sum.inl (a, 1)))
+        (fun a b ↦ z (Sum.inr (a, b))) i j := by
+  unfold globalAdaptiveSystemRHS; rfl
+
 /-- **Appendix B linearization equivalence**: replacing the local edge
 amplitude `A_{loc}` by the global pattern amplitude `A(u, v)` yields the exact same Fréchet
 derivative `linearizedSystemMatrix G J₀ w₁Star D_u D_v AStar dwk` at `(u*, v*, w₁*)`. -/
@@ -871,6 +972,455 @@ theorem hasFDerivAt_globalAdaptiveSystem [Fintype V] [DecidableEq V] (G : Simple
   simp
 
 end FrechetLinearization
+
+section ActiveEdgeRestriction
+
+variable {V : Type*}
+
+private lemma weightedLaplacian_congr_adj [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    {w₁ w₂ : V → V → ℝ} (h : ∀ i j, G.Adj i j → w₁ i j = w₂ i j) :
+    weightedLaplacian G w₁ = weightedLaplacian G w₂ := by
+  classical
+  ext i j
+  by_cases hij : i = j
+  · subst hij
+    simp only [weightedLaplacian_apply_same, nodeStrength_def]
+    congr 1
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    split_ifs with hadj
+    · exact h i k hadj
+    · rfl
+  · simp only [weightedLaplacian_apply_of_ne G _ hij]
+    split_ifs with hadj
+    · exact h i j hadj
+    · rfl
+
+/-- Embed a state on the `(2n + 2E)`-dimensional active-edge subspace into the full phase space
+`((V × Fin 2) ⊕ (V × V)) → ℝ` by setting non-edge weights to `0`. -/
+noncomputable def activeEdgeEmbed (G : SimpleGraph V)
+    (y : ((V × Fin 2) ⊕ {p : V × V // G.Adj p.1 p.2}) → ℝ) : ((V × Fin 2) ⊕ (V × V)) → ℝ
+  | Sum.inl p => y (Sum.inl p)
+  | Sum.inr (i, j) => by classical exact if h : G.Adj i j then y (Sum.inr ⟨(i, j), h⟩) else 0
+
+theorem activeEdgeEmbed_def (G : SimpleGraph V) [DecidableRel G.Adj]
+    (y : ((V × Fin 2) ⊕ {p : V × V // G.Adj p.1 p.2}) → ℝ) :
+    activeEdgeEmbed G y = fun idx ↦ match idx with
+      | Sum.inl p => y (Sum.inl p)
+      | Sum.inr (i, j) => if h : G.Adj i j then y (Sum.inr ⟨(i, j), h⟩) else 0 := by
+  ext idx
+  rcases idx with p | ⟨i, j⟩
+  · rfl
+  · unfold activeEdgeEmbed
+    dsimp only
+    split_ifs <;> rfl
+
+@[simp]
+theorem activeEdgeEmbed_inl (G : SimpleGraph V)
+    (y : ((V × Fin 2) ⊕ {p : V × V // G.Adj p.1 p.2}) → ℝ) (p : V × Fin 2) :
+    activeEdgeEmbed G y (Sum.inl p) = y (Sum.inl p) := by
+  unfold activeEdgeEmbed; rfl
+
+@[simp]
+theorem activeEdgeEmbed_inr_of_adj (G : SimpleGraph V)
+    (y : ((V × Fin 2) ⊕ {p : V × V // G.Adj p.1 p.2}) → ℝ) {i j : V} (hadj : G.Adj i j) :
+    activeEdgeEmbed G y (Sum.inr (i, j)) = y (Sum.inr ⟨(i, j), hadj⟩) := by
+  classical
+  unfold activeEdgeEmbed
+  simp [hadj]
+
+@[simp]
+theorem activeEdgeEmbed_inr_of_not_adj (G : SimpleGraph V)
+    (y : ((V × Fin 2) ⊕ {p : V × V // G.Adj p.1 p.2}) → ℝ) {i j : V} (hnadj : ¬ G.Adj i j) :
+    activeEdgeEmbed G y (Sum.inr (i, j)) = 0 := by
+  classical
+  unfold activeEdgeEmbed
+  simp [hnadj]
+
+/-- Project a full phase-space state onto the `(2n + 2E)`-dimensional active-edge subspace. -/
+def activeEdgeProj (G : SimpleGraph V) (z : ((V × Fin 2) ⊕ (V × V)) → ℝ) :
+    ((V × Fin 2) ⊕ {p : V × V // G.Adj p.1 p.2}) → ℝ
+  | Sum.inl p => z (Sum.inl p)
+  | Sum.inr p => z (Sum.inr p.1)
+
+theorem activeEdgeProj_def (G : SimpleGraph V) (z : ((V × Fin 2) ⊕ (V × V)) → ℝ) :
+    activeEdgeProj G z = fun idx ↦ match idx with
+      | Sum.inl p => z (Sum.inl p)
+      | Sum.inr p => z (Sum.inr p.1) := by
+  ext idx
+  rcases idx with p | p <;> unfold activeEdgeProj <;> rfl
+
+@[simp]
+theorem activeEdgeProj_inl (G : SimpleGraph V) (z : ((V × Fin 2) ⊕ (V × V)) → ℝ) (p : V × Fin 2) :
+    activeEdgeProj G z (Sum.inl p) = z (Sum.inl p) := by
+  unfold activeEdgeProj; rfl
+
+@[simp]
+theorem activeEdgeProj_inr (G : SimpleGraph V) (z : ((V × Fin 2) ⊕ (V × V)) → ℝ)
+    (p : {p : V × V // G.Adj p.1 p.2}) :
+    activeEdgeProj G z (Sum.inr p) = z (Sum.inr p.1) := by
+  unfold activeEdgeProj; rfl
+
+@[simp]
+theorem activeEdgeProj_activeEdgeEmbed (G : SimpleGraph V)
+    (y : ((V × Fin 2) ⊕ {p : V × V // G.Adj p.1 p.2}) → ℝ) :
+    activeEdgeProj G (activeEdgeEmbed G y) = y := by
+  ext idx
+  rcases idx with p | ⟨⟨i, j⟩, hadj⟩
+  · simp
+  · simp [hadj]
+
+/-- Continuous linear embedding of the active-edge phase space into the full phase space. -/
+noncomputable def activeEdgeEmbedCLM [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] :
+    (((V × Fin 2) ⊕ {p : V × V // G.Adj p.1 p.2}) → ℝ) →L[ℝ]
+      (((V × Fin 2) ⊕ (V × V)) → ℝ) :=
+  LinearMap.toContinuousLinearMap
+    { toFun := activeEdgeEmbed G
+      map_add' := fun y₁ y₂ ↦ by
+        ext idx
+        rcases idx with p | ⟨i, j⟩
+        · simp
+        · by_cases h : G.Adj i j <;> simp [h]
+      map_smul' := fun c y ↦ by
+        ext idx
+        rcases idx with p | ⟨i, j⟩
+        · simp
+        · by_cases h : G.Adj i j <;> simp [h] }
+
+@[simp]
+theorem activeEdgeEmbedCLM_apply [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (y : ((V × Fin 2) ⊕ {p : V × V // G.Adj p.1 p.2}) → ℝ) :
+    activeEdgeEmbedCLM G y = activeEdgeEmbed G y := by
+  unfold activeEdgeEmbedCLM; rfl
+
+/-- Continuous linear projection from the full phase space onto the active-edge phase space. -/
+noncomputable def activeEdgeProjCLM [Fintype V] (G : SimpleGraph V) :
+    (((V × Fin 2) ⊕ (V × V)) → ℝ) →L[ℝ]
+      (((V × Fin 2) ⊕ {p : V × V // G.Adj p.1 p.2}) → ℝ) :=
+  LinearMap.toContinuousLinearMap
+    { toFun := activeEdgeProj G
+      map_add' := fun _ _ ↦ by ext idx; rcases idx with p | p <;> simp
+      map_smul' := fun _ _ ↦ by ext idx; rcases idx with p | p <;> simp }
+
+@[simp]
+theorem activeEdgeProjCLM_apply [Fintype V] (G : SimpleGraph V)
+    (z : ((V × Fin 2) ⊕ (V × V)) → ℝ) :
+    activeEdgeProjCLM G z = activeEdgeProj G z := by
+  unfold activeEdgeProjCLM; rfl
+
+/-- Any full-space vector vanishing on all non-edges has the same sup-norm as its active-edge
+projection. -/
+theorem norm_eq_norm_activeEdgeProj [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    {z : ((V × Fin 2) ⊕ (V × V)) → ℝ} (hz : ∀ i j, ¬ G.Adj i j → z (Sum.inr (i, j)) = 0) :
+    ‖z‖ = ‖activeEdgeProj G z‖ := by
+  apply le_antisymm
+  · refine (pi_norm_le_iff_of_nonneg (norm_nonneg _)).mpr fun idx ↦ ?_
+    rcases idx with p | ⟨i, j⟩
+    · simpa using norm_le_pi_norm (activeEdgeProj G z) (Sum.inl p)
+    · by_cases h : G.Adj i j
+      · simpa using norm_le_pi_norm (activeEdgeProj G z) (Sum.inr ⟨(i, j), h⟩)
+      · simp [hz i j h]
+  · refine (pi_norm_le_iff_of_nonneg (norm_nonneg _)).mpr fun idx ↦ ?_
+    rcases idx with p | ⟨⟨i, j⟩, h⟩
+    · simpa using norm_le_pi_norm z (Sum.inl p)
+    · simpa using norm_le_pi_norm z (Sum.inr (i, j))
+
+/-- Conjugating any block-lower-triangular matrix `linearizedBlockLowerMatrix G J₀ w₁Star D_u D_v C
+c_w` by `activeEdgeEmbedCLM` and `activeEdgeProjCLM` yields `activeEdgeMatrix`. -/
+theorem activeEdgeProjCLM_comp_linearizedBlockLowerMatrix_comp_activeEdgeEmbedCLM
+    [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (J₀ : Matrix (Fin 2) (Fin 2) ℝ) (w₁Star D_u D_v : ℝ)
+    (C : Matrix (V × V) (V × Fin 2) ℝ) (c_w : ℝ) :
+    (activeEdgeProjCLM G).comp
+      ((LinearMap.toContinuousLinearMap
+        (linearizedBlockLowerMatrix G J₀ w₁Star D_u D_v C c_w).mulVecLin).comp
+        (activeEdgeEmbedCLM G)) =
+      LinearMap.toContinuousLinearMap
+        (activeEdgeMatrix G J₀ w₁Star D_u D_v
+          (Matrix.of fun (p : {p : V × V // G.Adj p.1 p.2}) (q : V × Fin 2) ↦ C p.1 q)
+          c_w).mulVecLin := by
+  ext y idx
+  have hfun : activeEdgeEmbed G y ∘ Sum.inl = y ∘ Sum.inl :=
+    funext fun x ↦ activeEdgeEmbed_inl G y x
+  simp only [ContinuousLinearMap.comp_apply, activeEdgeProjCLM_apply, activeEdgeEmbedCLM_apply,
+    LinearMap.coe_toContinuousLinearMap', Matrix.mulVecLin_apply,
+    linearizedBlockLowerMatrix_def, activeEdgeMatrix_def, Matrix.fromBlocks_mulVec]
+  rcases idx with p | ⟨⟨i, j⟩, hadj⟩
+  · simp only [activeEdgeProj_inl, Sum.elim_inl, Matrix.zero_mulVec, add_zero, hfun]
+  · simp only [activeEdgeProj_inr, Sum.elim_inr, Matrix.smul_mulVec, Matrix.one_mulVec]
+    rw [Pi.add_apply, Pi.add_apply]
+    congr 1
+    simp [adjDiagMatrix_mulVec, hadj]
+
+/-- Homogeneous equilibrium state `u_i = u*`, `v_i = v*`, `w_{ij} = w₁*` on the `(2n +
+2E)`-dimensional active-edge subspace. -/
+def homogEquilibriumActiveState (G : SimpleGraph V) (uStar vStar w₁Star : ℝ) :
+    ((V × Fin 2) ⊕ {p : V × V // G.Adj p.1 p.2}) → ℝ :=
+  activeEdgeProj G (homogEquilibriumState uStar vStar w₁Star)
+
+theorem homogEquilibriumActiveState_def (G : SimpleGraph V) (uStar vStar w₁Star : ℝ) :
+    homogEquilibriumActiveState G uStar vStar w₁Star =
+      activeEdgeProj G (homogEquilibriumState uStar vStar w₁Star) := by
+  unfold homogEquilibriumActiveState; rfl
+
+@[simp]
+theorem homogEquilibriumActiveState_inl_zero (G : SimpleGraph V) (uStar vStar w₁Star : ℝ)
+    (i : V) :
+    homogEquilibriumActiveState G uStar vStar w₁Star (Sum.inl (i, 0)) = uStar := by
+  unfold homogEquilibriumActiveState; simp
+
+@[simp]
+theorem homogEquilibriumActiveState_inl_one (G : SimpleGraph V) (uStar vStar w₁Star : ℝ)
+    (i : V) :
+    homogEquilibriumActiveState G uStar vStar w₁Star (Sum.inl (i, 1)) = vStar := by
+  unfold homogEquilibriumActiveState; simp
+
+@[simp]
+theorem homogEquilibriumActiveState_inr (G : SimpleGraph V) (uStar vStar w₁Star : ℝ)
+    (p : {p : V × V // G.Adj p.1 p.2}) :
+    homogEquilibriumActiveState G uStar vStar w₁Star (Sum.inr p) = w₁Star := by
+  unfold homogEquilibriumActiveState; simp
+
+/-- Active-edge restriction of `adaptiveSystemRHS` on
+`((V × Fin 2) ⊕ {p : V × V // G.Adj p.1 p.2}) → ℝ`. -/
+noncomputable def adaptiveSystemActiveRHS [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    (f g : ℝ → ℝ → ℝ) (D_u D_v uStar vStar AStar : ℝ) (k : ℝ → ℝ)
+    (y : ((V × Fin 2) ⊕ {p : V × V // G.Adj p.1 p.2}) → ℝ) :
+    ((V × Fin 2) ⊕ {p : V × V // G.Adj p.1 p.2}) → ℝ :=
+  activeEdgeProj G (adaptiveSystemRHS G f g D_u D_v uStar vStar AStar k (activeEdgeEmbed G y))
+
+theorem adaptiveSystemActiveRHS_def [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    (f g : ℝ → ℝ → ℝ) (D_u D_v uStar vStar AStar : ℝ) (k : ℝ → ℝ)
+    (y : ((V × Fin 2) ⊕ {p : V × V // G.Adj p.1 p.2}) → ℝ) :
+    adaptiveSystemActiveRHS G f g D_u D_v uStar vStar AStar k y =
+      activeEdgeProj G
+        (adaptiveSystemRHS G f g D_u D_v uStar vStar AStar k (activeEdgeEmbed G y)) := by
+  unfold adaptiveSystemActiveRHS; rfl
+
+theorem activeEdgeProj_adaptiveSystemRHS [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    (f g : ℝ → ℝ → ℝ) (D_u D_v uStar vStar AStar : ℝ) (k : ℝ → ℝ)
+    (z : ((V × Fin 2) ⊕ (V × V)) → ℝ) :
+    activeEdgeProj G (adaptiveSystemRHS G f g D_u D_v uStar vStar AStar k z) =
+      adaptiveSystemActiveRHS G f g D_u D_v uStar vStar AStar k (activeEdgeProj G z) := by
+  classical
+  have hlap :
+      weightedLaplacian G (fun a b ↦ (activeEdgeEmbed G (activeEdgeProj G z)) (Sum.inr (a, b))) =
+        weightedLaplacian G (fun a b ↦ z (Sum.inr (a, b))) := by
+    refine weightedLaplacian_congr_adj G fun a b hab ↦ ?_
+    simp [hab]
+  ext idx
+  rcases idx with ⟨i, a⟩ | ⟨⟨i, j⟩, hadj⟩
+  · fin_cases a
+    · simp [adaptiveSystemActiveRHS_def, speciesURHS_def, hlap]
+    · simp [adaptiveSystemActiveRHS_def, speciesVRHS_def, hlap]
+  · simp [adaptiveSystemActiveRHS_def, adaptiveWeightRHS_def, hadj]
+
+theorem adaptiveSystemActiveRHS_homogEquilibriumActiveState_eq_zero [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) (f g : ℝ → ℝ → ℝ) (D_u D_v uStar vStar AStar w₁Star : ℝ) (k : ℝ → ℝ)
+    (hf : f uStar vStar = 0) (hg : g uStar vStar = 0) (hk : k w₁Star = 0) :
+    adaptiveSystemActiveRHS G f g D_u D_v uStar vStar AStar k
+      (homogEquilibriumActiveState G uStar vStar w₁Star) = 0 := by
+  have heq := adaptiveSystemRHS_homogEquilibriumState_eq_zero G f g D_u D_v uStar vStar AStar
+    w₁Star k hf hg hk
+  have hproj : activeEdgeProj G (adaptiveSystemRHS G f g D_u D_v uStar vStar AStar k
+      (homogEquilibriumState uStar vStar w₁Star)) = 0 := by
+    rw [heq]
+    ext idx
+    rcases idx with p | p <;> simp
+  rw [activeEdgeProj_adaptiveSystemRHS] at hproj
+  exact hproj
+
+/-- **Exact Fréchet derivative of the active-edge restriction `adaptiveSystemActiveRHS`** at
+`homogEquilibriumActiveState G uStar vStar w₁Star`. -/
+theorem hasFDerivAt_adaptiveSystemActive [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (f g : ℝ → ℝ → ℝ) (J₀ : Matrix (Fin 2) (Fin 2) ℝ)
+    (D_u D_v uStar vStar AStar w₁Star dwk : ℝ) (k : ℝ → ℝ)
+    (hfderiv : HasFDerivAt (fun p : Fin 2 → ℝ ↦ ![f (p 0) (p 1), g (p 0) (p 1)])
+      (LinearMap.toContinuousLinearMap J₀.mulVecLin) ![uStar, vStar])
+    (hkderiv : HasDerivAt k dwk w₁Star) :
+    HasFDerivAt (adaptiveSystemActiveRHS G f g D_u D_v uStar vStar AStar k)
+      (LinearMap.toContinuousLinearMap
+        (activeEdgeMatrix G J₀ w₁Star D_u D_v 0 (AStar * dwk)).mulVecLin)
+      (homogEquilibriumActiveState G uStar vStar w₁Star) := by
+  let E := ((V × Fin 2) ⊕ (V × V)) → ℝ
+  let E_act := ((V × Fin 2) ⊕ {p : V × V // G.Adj p.1 p.2}) → ℝ
+  let c₀ : E := fun idx ↦ match idx with
+    | Sum.inl _ => 0
+    | Sum.inr (i, j) => if G.Adj i j then 0 else w₁Star
+  let lift : E_act → E := fun y ↦ c₀ + activeEdgeEmbed G y
+  have hlift_inl : ∀ y : E_act, ∀ p : V × Fin 2, lift y (Sum.inl p) = y (Sum.inl p) := by
+    intro y p
+    change c₀ (Sum.inl p) + activeEdgeEmbed G y (Sum.inl p) = y (Sum.inl p)
+    simp [c₀]
+  have hlift_inr_adj : ∀ y : E_act, ∀ a b : V, ∀ h : G.Adj a b,
+      lift y (Sum.inr (a, b)) = y (Sum.inr ⟨(a, b), h⟩) := by
+    intro y a b h
+    change c₀ (Sum.inr (a, b)) + activeEdgeEmbed G y (Sum.inr (a, b)) = y (Sum.inr ⟨(a, b), h⟩)
+    simp [c₀, h]
+  have hlift_eq : ∀ y : E_act,
+      adaptiveSystemRHS G f g D_u D_v uStar vStar AStar k (activeEdgeEmbed G y) =
+        adaptiveSystemRHS G f g D_u D_v uStar vStar AStar k (lift y) := by
+    intro y
+    have hlap : weightedLaplacian G (fun a b ↦ (activeEdgeEmbed G y) (Sum.inr (a, b))) =
+        weightedLaplacian G (fun a b ↦ (lift y) (Sum.inr (a, b))) := by
+      refine weightedLaplacian_congr_adj G fun a b hab ↦ ?_
+      rw [hlift_inr_adj y a b hab, activeEdgeEmbed_inr_of_adj G y hab]
+    ext idx
+    rcases idx with ⟨i, a⟩ | ⟨i, j⟩
+    · fin_cases a
+      · simp [speciesURHS_def, hlap, hlift_inl]
+      · simp [speciesVRHS_def, hlap, hlift_inl]
+    · by_cases hadj : G.Adj i j
+      · simp [adaptiveWeightRHS_def, hadj, hlift_inl, hlift_inr_adj y i j hadj]
+      · simp [adaptiveWeightRHS_def, hadj]
+  have hlift_at : lift (homogEquilibriumActiveState G uStar vStar w₁Star) =
+      homogEquilibriumState uStar vStar w₁Star := by
+    ext idx
+    rcases idx with ⟨i, a⟩ | ⟨i, j⟩
+    · fin_cases a <;> simp [hlift_inl]
+    · by_cases hadj : G.Adj i j
+      · simp [hlift_inr_adj _ i j hadj]
+      · change c₀ (Sum.inr (i, j)) +
+            activeEdgeEmbed G (homogEquilibriumActiveState G uStar vStar w₁Star) (Sum.inr (i, j)) =
+          w₁Star
+        simp [c₀, hadj]
+  have hlift_deriv : HasFDerivAt lift (activeEdgeEmbedCLM G)
+      (homogEquilibriumActiveState G uStar vStar w₁Star) := by
+    simpa [lift] using
+      (hasFDerivAt_const c₀ (homogEquilibriumActiveState G uStar vStar w₁Star)).fun_add
+        (activeEdgeEmbedCLM G).hasFDerivAt
+  have hsys := hasFDerivAt_adaptiveSystem G f g J₀ D_u D_v uStar vStar AStar w₁Star dwk k
+    hfderiv hkderiv
+  rw [← hlift_at] at hsys
+  have hcomp := (activeEdgeProjCLM G).hasFDerivAt.comp
+    (homogEquilibriumActiveState G uStar vStar w₁Star) (hsys.comp _ hlift_deriv)
+  change HasFDerivAt
+    (fun y ↦ activeEdgeProj G (adaptiveSystemRHS G f g D_u D_v uStar vStar AStar k (lift y)))
+    _ _ at hcomp
+  have hfn : (fun y ↦ activeEdgeProj G
+      (adaptiveSystemRHS G f g D_u D_v uStar vStar AStar k (lift y))) =
+      adaptiveSystemActiveRHS G f g D_u D_v uStar vStar AStar k := by
+    ext y idx
+    simp [adaptiveSystemActiveRHS_def, ← hlift_eq y]
+  rw [hfn] at hcomp
+  refine hcomp.congr_fderiv ?_
+  rw [linearizedSystemMatrix_def,
+    activeEdgeProjCLM_comp_linearizedBlockLowerMatrix_comp_activeEdgeEmbedCLM]
+  rfl
+
+/-- Active-edge restriction of the global-amplitude adaptive system (`Appendix B`). -/
+noncomputable def globalAdaptiveSystemActiveRHS [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    (f g : ℝ → ℝ → ℝ) (D_u D_v uStar vStar AStar : ℝ) (k : ℝ → ℝ)
+    (y : ((V × Fin 2) ⊕ {p : V × V // G.Adj p.1 p.2}) → ℝ) :
+    ((V × Fin 2) ⊕ {p : V × V // G.Adj p.1 p.2}) → ℝ :=
+  activeEdgeProj G
+    (globalAdaptiveSystemRHS G f g D_u D_v uStar vStar AStar k (activeEdgeEmbed G y))
+
+theorem globalAdaptiveSystemActiveRHS_def [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    (f g : ℝ → ℝ → ℝ) (D_u D_v uStar vStar AStar : ℝ) (k : ℝ → ℝ)
+    (y : ((V × Fin 2) ⊕ {p : V × V // G.Adj p.1 p.2}) → ℝ) :
+    globalAdaptiveSystemActiveRHS G f g D_u D_v uStar vStar AStar k y =
+      activeEdgeProj G
+        (globalAdaptiveSystemRHS G f g D_u D_v uStar vStar AStar k (activeEdgeEmbed G y)) := by
+  unfold globalAdaptiveSystemActiveRHS; rfl
+
+theorem globalAdaptiveSystemActiveRHS_homogEquilibriumActiveState_eq_zero
+    [Fintype V] [DecidableEq V] (G : SimpleGraph V) (f g : ℝ → ℝ → ℝ)
+    (D_u D_v uStar vStar AStar w₁Star : ℝ) (k : ℝ → ℝ)
+    (hf : f uStar vStar = 0) (hg : g uStar vStar = 0) (hk : k w₁Star = 0) :
+    globalAdaptiveSystemActiveRHS G f g D_u D_v uStar vStar AStar k
+      (homogEquilibriumActiveState G uStar vStar w₁Star) = 0 := by
+  classical
+  have hlap : weightedLaplacian G (fun x y ↦ activeEdgeEmbed G
+      (homogEquilibriumActiveState G uStar vStar w₁Star) (Sum.inr (x, y))) =
+      weightedLaplacian G (fun _ _ ↦ w₁Star) :=
+    weightedLaplacian_congr_adj G fun x y hxy ↦ by simp [hxy]
+  ext idx
+  rcases idx with ⟨i, a⟩ | ⟨⟨i, j⟩, hadj⟩
+  · fin_cases a
+    · simp [globalAdaptiveSystemActiveRHS_def, speciesURHS_def, hlap, hf]
+    · simp [globalAdaptiveSystemActiveRHS_def, speciesVRHS_def, hlap, hg]
+  · simp [globalAdaptiveSystemActiveRHS_def, hadj, hk]
+
+/-- **Exact Fréchet derivative of `globalAdaptiveSystemActiveRHS`** (`Appendix B`) at
+`homogEquilibriumActiveState G uStar vStar w₁Star`. -/
+theorem hasFDerivAt_globalAdaptiveSystemActive [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (f g : ℝ → ℝ → ℝ) (J₀ : Matrix (Fin 2) (Fin 2) ℝ)
+    (D_u D_v uStar vStar AStar w₁Star dwk : ℝ) (k : ℝ → ℝ)
+    (hfderiv : HasFDerivAt (fun p : Fin 2 → ℝ ↦ ![f (p 0) (p 1), g (p 0) (p 1)])
+      (LinearMap.toContinuousLinearMap J₀.mulVecLin) ![uStar, vStar])
+    (hkderiv : HasDerivAt k dwk w₁Star) :
+    HasFDerivAt (globalAdaptiveSystemActiveRHS G f g D_u D_v uStar vStar AStar k)
+      (LinearMap.toContinuousLinearMap
+        (activeEdgeMatrix G J₀ w₁Star D_u D_v 0 (AStar * dwk)).mulVecLin)
+      (homogEquilibriumActiveState G uStar vStar w₁Star) := by
+  let E := ((V × Fin 2) ⊕ (V × V)) → ℝ
+  let E_act := ((V × Fin 2) ⊕ {p : V × V // G.Adj p.1 p.2}) → ℝ
+  let c₀ : E := fun idx ↦ match idx with
+    | Sum.inl _ => 0
+    | Sum.inr (i, j) => if G.Adj i j then 0 else w₁Star
+  let lift : E_act → E := fun y ↦ c₀ + activeEdgeEmbed G y
+  have hlift_inl : ∀ y : E_act, ∀ p : V × Fin 2, lift y (Sum.inl p) = y (Sum.inl p) := by
+    intro y p
+    change c₀ (Sum.inl p) + activeEdgeEmbed G y (Sum.inl p) = y (Sum.inl p)
+    simp [c₀]
+  have hlift_inr_adj : ∀ y : E_act, ∀ a b : V, ∀ h : G.Adj a b,
+      lift y (Sum.inr (a, b)) = y (Sum.inr ⟨(a, b), h⟩) := by
+    intro y a b h
+    change c₀ (Sum.inr (a, b)) + activeEdgeEmbed G y (Sum.inr (a, b)) = y (Sum.inr ⟨(a, b), h⟩)
+    simp [c₀, h]
+  have hlift_eq : ∀ y : E_act,
+      globalAdaptiveSystemRHS G f g D_u D_v uStar vStar AStar k (activeEdgeEmbed G y) =
+        globalAdaptiveSystemRHS G f g D_u D_v uStar vStar AStar k (lift y) := by
+    intro y
+    have hlap : weightedLaplacian G (fun a b ↦ (activeEdgeEmbed G y) (Sum.inr (a, b))) =
+        weightedLaplacian G (fun a b ↦ (lift y) (Sum.inr (a, b))) := by
+      refine weightedLaplacian_congr_adj G fun a b hab ↦ ?_
+      rw [hlift_inr_adj y a b hab, activeEdgeEmbed_inr_of_adj G y hab]
+    ext idx
+    rcases idx with ⟨i, a⟩ | ⟨i, j⟩
+    · fin_cases a
+      · simp [speciesURHS_def, hlap, hlift_inl]
+      · simp [speciesVRHS_def, hlap, hlift_inl]
+    · by_cases hadj : G.Adj i j
+      · simp [hadj, hlift_inl, hlift_inr_adj y i j hadj]
+      · simp [hadj]
+  have hlift_at : lift (homogEquilibriumActiveState G uStar vStar w₁Star) =
+      homogEquilibriumState uStar vStar w₁Star := by
+    ext idx
+    rcases idx with ⟨i, a⟩ | ⟨i, j⟩
+    · fin_cases a <;> simp [hlift_inl]
+    · by_cases hadj : G.Adj i j
+      · simp [hlift_inr_adj _ i j hadj]
+      · change c₀ (Sum.inr (i, j)) +
+            activeEdgeEmbed G (homogEquilibriumActiveState G uStar vStar w₁Star) (Sum.inr (i, j)) =
+          w₁Star
+        simp [c₀, hadj]
+  have hlift_deriv : HasFDerivAt lift (activeEdgeEmbedCLM G)
+      (homogEquilibriumActiveState G uStar vStar w₁Star) := by
+    simpa [lift] using
+      (hasFDerivAt_const c₀ (homogEquilibriumActiveState G uStar vStar w₁Star)).fun_add
+        (activeEdgeEmbedCLM G).hasFDerivAt
+  have hsys := hasFDerivAt_globalAdaptiveSystem G f g J₀ D_u D_v uStar vStar AStar w₁Star dwk k
+    hfderiv hkderiv
+  rw [← hlift_at] at hsys
+  have hcomp := (activeEdgeProjCLM G).hasFDerivAt.comp
+    (homogEquilibriumActiveState G uStar vStar w₁Star) (hsys.comp _ hlift_deriv)
+  change HasFDerivAt
+    (fun y ↦ activeEdgeProj G
+      (globalAdaptiveSystemRHS G f g D_u D_v uStar vStar AStar k (lift y)))
+    _ _ at hcomp
+  have hfn : (fun y ↦ activeEdgeProj G
+      (globalAdaptiveSystemRHS G f g D_u D_v uStar vStar AStar k (lift y))) =
+      globalAdaptiveSystemActiveRHS G f g D_u D_v uStar vStar AStar k := by
+    ext y idx
+    simp [globalAdaptiveSystemActiveRHS_def, ← hlift_eq y]
+  rw [hfn] at hcomp
+  refine hcomp.congr_fderiv ?_
+  rw [linearizedSystemMatrix_def,
+    activeEdgeProjCLM_comp_linearizedBlockLowerMatrix_comp_activeEdgeEmbedCLM]
+  rfl
+
+end ActiveEdgeRestriction
 
 end
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. Dargaville, R. P. Smedley-Stevenson, P.
    N. Smith, C. C. Pain, "Solving advection equations with reduction multigrids on GPUs",
-   arXiv:2508.17517, https://arxiv.org/abs/2508.17517. Original paper copyright (c) 2025 the
+   arXiv:2508.17517v3, https://arxiv.org/abs/2508.17517. Original paper copyright (c) 2025 the
    author(s) (UK Ministry of Defence © Crown owned copyright 2025/AWE), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -24,7 +24,7 @@ import PaperLib.NumericalAnalysis.LinearAlgebra.CompressedSparseRow
 Formalization under standard Lean axioms of the AIRG (Approximate Ideal Restriction with GMRES
 polynomials) + PMISR DDC level builder, multi-level V-cycle hierarchy, exact limit theorem, and
 solve-time non-storage of `A_coarse` from Sections 2 and 3 of Dargaville, Smedley-Stevenson, Smith,
-and Pain, "Solving advection equations with reduction multigrids on GPUs" (`arXiv:2508.17517`).
+and Pain, "Solving advection equations with reduction multigrids on GPUs" (`arXiv:2508.17517v3`).
 
 ## Main declarations
 
@@ -44,13 +44,13 @@ and Pain, "Solving advection equations with reduction multigrids on GPUs" (`arXi
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:2508.17517`):
+- `paper.tex` (`arXiv:2508.17517v3`):
   - Sections 2.1–2.4: CF block operators, PMISR DDC cleanup, `airgBuildLevel`, matrix-free F-point
     smoothing, non-storage of `A_coarse` (`A_cc` and `A_cf`), and automatic truncation.
   - Section 3: Undamped Richardson outer iteration (`airgVCycleStep`, `airgRichardsonIter`).
 -/
 
-@[expose] public section
+public section
 
 open Polynomial
 
@@ -74,13 +74,13 @@ theorem cfEquiv_def (F : Finset n) :
     cfEquiv F =
       (Equiv.sumCongr (Equiv.refl F) (Equiv.subtypeEquivRight fun _ ↦ Finset.mem_compl)).trans
         (Equiv.sumCompl (· ∈ F)) :=
-  rfl
+  by rfl
 
 @[simp, grind =] theorem cfEquiv_inl (F : Finset n) (i : F) :
-    cfEquiv F (Sum.inl i) = i.1 := rfl
+    cfEquiv F (Sum.inl i) = i.1 := by rfl
 
 @[simp, grind =] theorem cfEquiv_inr (F : Finset n) (j : ↥(Fᶜ)) :
-    cfEquiv F (Sum.inr j) = j.1 := rfl
+    cfEquiv F (Sum.inr j) = j.1 := by rfl
 
 @[simp, grind =] theorem cfEquiv_symm_of_mem {F : Finset n} {x : n} (hx : x ∈ F) :
     (cfEquiv F).symm x = Sum.inl ⟨x, hx⟩ := by
@@ -107,20 +107,21 @@ def cfBlock₂₂ {R : Type*} (A : Matrix n n R) (F : Finset n) : Matrix ↥(F�
   (A.submatrix (cfEquiv F) (cfEquiv F)).toBlocks₂₂
 
 @[simp, grind =] theorem cfBlock₁₁_apply {R : Type*} (A : Matrix n n R) (F : Finset n)
-    (i j : F) : cfBlock₁₁ A F i j = A i.1 j.1 := rfl
+    (i j : F) : cfBlock₁₁ A F i j = A i.1 j.1 := by rfl
 
 @[simp, grind =] theorem cfBlock₁₂_apply {R : Type*} (A : Matrix n n R) (F : Finset n)
-    (i : F) (j : ↥(Fᶜ)) : cfBlock₁₂ A F i j = A i.1 j.1 := rfl
+    (i : F) (j : ↥(Fᶜ)) : cfBlock₁₂ A F i j = A i.1 j.1 := by rfl
 
 @[simp, grind =] theorem cfBlock₂₁_apply {R : Type*} (A : Matrix n n R) (F : Finset n)
-    (i : ↥(Fᶜ)) (j : F) : cfBlock₂₁ A F i j = A i.1 j.1 := rfl
+    (i : ↥(Fᶜ)) (j : F) : cfBlock₂₁ A F i j = A i.1 j.1 := by rfl
 
 @[simp, grind =] theorem cfBlock₂₂_apply {R : Type*} (A : Matrix n n R) (F : Finset n)
-    (i j : ↥(Fᶜ)) : cfBlock₂₂ A F i j = A i.1 j.1 := rfl
+    (i j : ↥(Fᶜ)) : cfBlock₂₂ A F i j = A i.1 j.1 := by rfl
 
 /-- `cfBlock₁₁ A F` coincides identically with `fineSubmatrix A F`. -/
 theorem cfBlock₁₁_eq_fineSubmatrix (A : Matrix n n ℝ) (F : Finset n) :
-    cfBlock₁₁ A F = fineSubmatrix A F := rfl
+    cfBlock₁₁ A F = fineSubmatrix A F := by
+  ext i j; simp [cfBlock₁₁_apply, fineSubmatrix_apply]
 
 /-- Reassembling the four CF blocks recovers `A.submatrix (cfEquiv F) (cfEquiv F)`. -/
 theorem cfMatrix_cfBlocks {R : Type*} (A : Matrix n n R) (F : Finset n) :
@@ -210,8 +211,8 @@ theorem nnz_fromBlocks {F C R : Type*} [Zero R] [Finite F] [Finite C]
 /-- Exact `Matrix.nnz` additivity over `cfMatrix`. -/
 theorem nnz_cfMatrix {F C R : Type*} [Zero R] [Finite F] [Finite C]
     (A_ff : Matrix F F R) (A_fc : Matrix F C R) (A_cf : Matrix C F R) (A_cc : Matrix C C R) :
-    (cfMatrix A_ff A_fc A_cf A_cc).nnz = A_ff.nnz + A_fc.nnz + A_cf.nnz + A_cc.nnz :=
-  nnz_fromBlocks A_ff A_fc A_cf A_cc
+    (cfMatrix A_ff A_fc A_cf A_cc).nnz = A_ff.nnz + A_fc.nnz + A_cf.nnz + A_cc.nnz := by
+  rw [cfMatrix_def]; exact nnz_fromBlocks A_ff A_fc A_cf A_cc
 
 /-- Exact block partition formula for `A.nnz` relative to any CF splitting `F : Finset n`. -/
 theorem nnz_eq_sum_cfBlocks {n R : Type*} [Zero R] [Fintype n] [DecidableEq n]
@@ -331,7 +332,7 @@ noncomputable def restrictorRowMaxNorm {m n : Type*} [Fintype n] (Z : Matrix m n
 /-- Definitional expansion of `restrictorRowMaxNorm`. -/
 theorem restrictorRowMaxNorm_def {m n : Type*} [Fintype n] (Z : Matrix m n ℝ) (i : m) :
     restrictorRowMaxNorm Z i =
-      max (1 : ℝ) (((Finset.univ.sup fun j ↦ ‖Z i j‖₊ : ℝ≥0) : ℝ)) := rfl
+      max (1 : ℝ) (((Finset.univ.sup fun j ↦ ‖Z i j‖₊ : ℝ≥0) : ℝ)) := by rfl
 
 /-- `restrictorRowMaxNorm Z i` is always at least `1`. -/
 theorem one_le_restrictorRowMaxNorm {m n : Type*} [Fintype n] (Z : Matrix m n ℝ) (i : m) :
@@ -369,12 +370,12 @@ noncomputable def restrictorDrop {m n : Type*} [Fintype n] (Z : Matrix m n ℝ) 
 /-- Definitional expansion of `restrictorDrop`. -/
 theorem restrictorDrop_def {m n : Type*} [Fintype n] (Z : Matrix m n ℝ) (τ_r : ℝ) :
     restrictorDrop Z τ_r =
-      Matrix.of fun i j ↦ if ‖Z i j‖ < τ_r * restrictorRowMaxNorm Z i then 0 else Z i j := rfl
+      Matrix.of fun i j ↦ if ‖Z i j‖ < τ_r * restrictorRowMaxNorm Z i then 0 else Z i j := by rfl
 
 @[simp, grind =] theorem restrictorDrop_apply {m n : Type*} [Fintype n] (Z : Matrix m n ℝ)
     (τ_r : ℝ) (i : m) (j : n) :
     restrictorDrop Z τ_r i j =
-      if ‖Z i j‖ < τ_r * restrictorRowMaxNorm Z i then 0 else Z i j := rfl
+      if ‖Z i j‖ < τ_r * restrictorRowMaxNorm Z i then 0 else Z i j := by rfl
 
 /-- Any nonpositive relative drop tolerance `τ_r ≤ 0` leaves `Z` unchanged. -/
 theorem restrictorDrop_of_nonpos {m n : Type*} [Fintype n] (Z : Matrix m n ℝ) {τ_r : ℝ}
@@ -454,17 +455,17 @@ theorem restrictorDrop_relative_witness :
 CF splitting `F : Finset n`. -/
 structure AirgLevel {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n ℝ) (F : Finset n) where
   /-- Degree-`< m_f` GMRES polynomial approximating `A_ff⁻¹`. -/
-  q_f : ℝ[X]
+  qf : ℝ[X]
   /-- Matrix-free F-point smoother operator `q_f(A_ff)`. -/
-  B_smooth : Matrix F F ℝ
-  /-- Assembled fixed-sparsity inverse approximation `B_hat ≈ A_ff⁻¹`. -/
-  B_hat : Matrix F F ℝ
+  bSmooth : Matrix F F ℝ
+  /-- Assembled fixed-sparsity inverse approximation `bHat ≈ A_ff⁻¹`. -/
+  bHat : Matrix F F ℝ
   /-- Approximate ideal restriction block `Z ≈ -A_cf * A_ff⁻¹`. -/
   Z : Matrix ↥(Fᶜ) F ℝ
   /-- Classical one-point prolongation matrix `[0; I]`. -/
   P : Matrix (F ⊕ ↥(Fᶜ)) ↥(Fᶜ) ℝ
-  /-- Coarse-grid Petrov–Galerkin operator `A_coarse` (exact or lumped/dropped). -/
-  A_coarse : Matrix ↥(Fᶜ) ↥(Fᶜ) ℝ
+  /-- Coarse-grid Petrov–Galerkin operator `aCoarse` (exact or lumped/dropped). -/
+  aCoarse : Matrix ↥(Fᶜ) ↥(Fᶜ) ℝ
 
 /-- Construct one AIRG level for `A : Matrix n n ℝ` from CF splitting `F`, polynomial setup
 right-hand side `b_f`, Krylov step count `m_f`, and relative drop tolerances `τ_r, τ_a`. -/
@@ -480,7 +481,7 @@ noncomputable def airgBuildLevel {n : Type*} [Fintype n] [DecidableEq n] (A : Ma
   let Z := restrictorDrop (approxIdealRestrictionBlock A_cf B_hat) τ_r
   let P := onePointProlongation F ↥(Fᶜ) ℝ
   let A_coarse := lumpedMatrixDrop (coarseGalerkinOp A_ff A_fc A_cf A_cc 0 Z) τ_a
-  { q_f := q_f, B_smooth := B_smooth, B_hat := B_hat, Z := Z, P := P, A_coarse := A_coarse }
+  { qf := q_f, bSmooth := B_smooth, bHat := B_hat, Z := Z, P := P, aCoarse := A_coarse }
 
 section BuildLevelLemmas
 
@@ -488,67 +489,67 @@ variable {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n ℝ) (F : Finse
   (b_f : EuclideanSpace ℝ F) (m_f : ℕ) (τ_r τ_a : ℝ)
 
 @[simp] theorem airgBuildLevel_q_f :
-    (airgBuildLevel A F b_f m_f τ_r τ_a).q_f = gmresInversePoly (cfBlock₁₁ A F) b_f m_f := rfl
+    (airgBuildLevel A F b_f m_f τ_r τ_a).qf = gmresInversePoly (cfBlock₁₁ A F) b_f m_f := by rfl
 
 @[simp] theorem airgBuildLevel_B_smooth :
-    (airgBuildLevel A F b_f m_f τ_r τ_a).B_smooth =
-      aeval (cfBlock₁₁ A F) (gmresInversePoly (cfBlock₁₁ A F) b_f m_f) := rfl
+    (airgBuildLevel A F b_f m_f τ_r τ_a).bSmooth =
+      aeval (cfBlock₁₁ A F) (gmresInversePoly (cfBlock₁₁ A F) b_f m_f) := by rfl
 
 @[simp] theorem airgBuildLevel_B_hat :
-    (airgBuildLevel A F b_f m_f τ_r τ_a).B_hat =
+    (airgBuildLevel A F b_f m_f τ_r τ_a).bHat =
       fixedSparsityPolyApprox (cfBlock₁₁ A F) (gmresInversePoly (cfBlock₁₁ A F) b_f m_f) m_f :=
-  rfl
+  by rfl
 
 @[simp] theorem airgBuildLevel_P :
-    (airgBuildLevel A F b_f m_f τ_r τ_a).P = onePointProlongation F ↥(Fᶜ) ℝ := rfl
+    (airgBuildLevel A F b_f m_f τ_r τ_a).P = onePointProlongation F ↥(Fᶜ) ℝ := by rfl
 
 /-- When `τ_r ≤ 0`, `airgBuildLevel` retains the exact `approxIdealRestrictionBlock`. -/
 theorem airgBuildLevel_Z_of_nonpos {τ_r : ℝ} (hτr : τ_r ≤ 0) :
     (airgBuildLevel A F b_f m_f τ_r τ_a).Z =
       approxIdealRestrictionBlock (cfBlock₂₁ A F)
-        (airgBuildLevel A F b_f m_f τ_r τ_a).B_hat :=
+        (airgBuildLevel A F b_f m_f τ_r τ_a).bHat :=
   restrictorDrop_of_nonpos _ hτr
 
 /-- When `τ_a ≤ 0`, `airgBuildLevel` retains `A_cc + Z * A_fc`. -/
 theorem airgBuildLevel_A_coarse_of_nonpos {τ_a : ℝ} (hτa : τ_a ≤ 0) :
-    (airgBuildLevel A F b_f m_f τ_r τ_a).A_coarse =
+    (airgBuildLevel A F b_f m_f τ_r τ_a).aCoarse =
       cfBlock₂₂ A F + (airgBuildLevel A F b_f m_f τ_r τ_a).Z * cfBlock₁₂ A F := by
   dsimp only [airgBuildLevel]
   rw [lumpedMatrixDrop_of_nonpos _ hτa, coarseGalerkinOp_onePointProlongation, add_comm]
 
-/-- When `B_hat = (cfBlock₁₁ A F)⁻¹` and `τ_r ≤ 0`, `Z` equals `idealRestrictionBlock`. -/
+/-- When `bHat = (cfBlock₁₁ A F)⁻¹` and `τ_r ≤ 0`, `Z` equals `idealRestrictionBlock`. -/
 theorem airgBuildLevel_Z_eq_ideal {A : Matrix n n ℝ} {F : Finset n}
     {b_f : EuclideanSpace ℝ F} {m_f : ℕ} {τ_r τ_a : ℝ} (hτr : τ_r ≤ 0)
-    (hhat : (airgBuildLevel A F b_f m_f τ_r τ_a).B_hat = (cfBlock₁₁ A F)⁻¹) :
+    (hhat : (airgBuildLevel A F b_f m_f τ_r τ_a).bHat = (cfBlock₁₁ A F)⁻¹) :
     (airgBuildLevel A F b_f m_f τ_r τ_a).Z =
       idealRestrictionBlock (cfBlock₁₁ A F) (cfBlock₂₁ A F) := by
   rw [airgBuildLevel_Z_of_nonpos A F b_f m_f τ_a hτr, hhat, approxIdealRestrictionBlock_eq_ideal]
 
-/-- When `A_ff` is invertible, `B_hat = A_ff⁻¹`, and `τ_r, τ_a ≤ 0`, `A_coarse` coincides with
+/-- When `A_ff` is invertible, `bHat = A_ff⁻¹`, and `τ_r, τ_a ≤ 0`, `aCoarse` coincides with
 `Matrix.genSchurComplement₁₁ A_fc A_cf A_cc A_ff⁻¹`. -/
 theorem airgBuildLevel_A_coarse_eq_schur {A : Matrix n n ℝ} {F : Finset n}
     {b_f : EuclideanSpace ℝ F} {m_f : ℕ} {τ_r τ_a : ℝ}
     (hff : IsUnit (cfBlock₁₁ A F)) (hτr : τ_r ≤ 0) (hτa : τ_a ≤ 0)
-    (hhat : (airgBuildLevel A F b_f m_f τ_r τ_a).B_hat = (cfBlock₁₁ A F)⁻¹) :
-    (airgBuildLevel A F b_f m_f τ_r τ_a).A_coarse =
+    (hhat : (airgBuildLevel A F b_f m_f τ_r τ_a).bHat = (cfBlock₁₁ A F)⁻¹) :
+    (airgBuildLevel A F b_f m_f τ_r τ_a).aCoarse =
       Matrix.genSchurComplement₁₁ (cfBlock₁₂ A F) (cfBlock₂₁ A F) (cfBlock₂₂ A F)
         (cfBlock₁₁ A F)⁻¹ := by
   dsimp only [airgBuildLevel]
   rw [lumpedMatrixDrop_of_nonpos _ hτa, restrictorDrop_of_nonpos _ hτr]
   change coarseGalerkinOp (cfBlock₁₁ A F) (cfBlock₁₂ A F) (cfBlock₂₁ A F) (cfBlock₂₂ A F) 0
       (approxIdealRestrictionBlock (cfBlock₂₁ A F)
-        (airgBuildLevel A F b_f m_f τ_r τ_a).B_hat) = _
+        (airgBuildLevel A F b_f m_f τ_r τ_a).bHat) = _
   rw [hhat, approxIdealRestrictionBlock_eq_ideal]
   exact coarseGalerkinOp_idealRestrictionBlock _ _ _ 0 hff
 
 /-- For diagonal `A_ff` with nonzero diagonal, whenever `gmresInversePoly` equals `A_ff⁻¹`,
-`B_hat` also equals `A_ff⁻¹`. -/
+`bHat` also equals `A_ff⁻¹`. -/
 theorem airgBuildLevel_B_hat_eq_inv_of_isDiag {A : Matrix n n ℝ} {F : Finset n}
     {b_f : EuclideanSpace ℝ F} {m_f : ℕ} {τ_r τ_a : ℝ}
     (hdiagA : (cfBlock₁₁ A F).IsDiag) (hdiag : ∀ i : F, cfBlock₁₁ A F i i ≠ 0)
     (hq : aeval (cfBlock₁₁ A F) (gmresInversePoly (cfBlock₁₁ A F) b_f m_f) =
       (cfBlock₁₁ A F)⁻¹) :
-    (airgBuildLevel A F b_f m_f τ_r τ_a).B_hat = (cfBlock₁₁ A F)⁻¹ := by
+    (airgBuildLevel A F b_f m_f τ_r τ_a).bHat = (cfBlock₁₁ A F)⁻¹ := by
   rw [airgBuildLevel_B_hat,
     fixedSparsityPolyApprox_eq_aeval_of_isDiag hdiagA hdiag
       (gmresInversePoly_mem_degreeLT (cfBlock₁₁ A F) b_f m_f),
@@ -572,10 +573,15 @@ inductive AirgHierarchy.{v} :
       (A_coarse : Matrix ↥(Fᶜ) ↥(Fᶜ) ℝ) (coarse : AirgHierarchy A_coarse) :
       AirgHierarchy A
 
-/-- Wrap an `AirgLevel A F` with a child hierarchy on `L.A_coarse` into an `AirgHierarchy A`. -/
+/-- Wrap an `AirgLevel A F` with a child hierarchy on `L.aCoarse` into an `AirgHierarchy A`. -/
 def AirgHierarchy.ofLevel {n : Type*} [Fintype n] [DecidableEq n] {A : Matrix n n ℝ}
-    {F : Finset n} (L : AirgLevel A F) (coarse : AirgHierarchy L.A_coarse) : AirgHierarchy A :=
-  .refine A F L.q_f L.Z L.A_coarse coarse
+    {F : Finset n} (L : AirgLevel A F) (coarse : AirgHierarchy L.aCoarse) : AirgHierarchy A :=
+  .refine A F L.qf L.Z L.aCoarse coarse
+
+/-- Definitional expansion of `AirgHierarchy.ofLevel`. -/
+theorem AirgHierarchy.ofLevel_def {n : Type*} [Fintype n] [DecidableEq n] {A : Matrix n n ℝ}
+    {F : Finset n} (L : AirgLevel A F) (coarse : AirgHierarchy L.aCoarse) :
+    AirgHierarchy.ofLevel L coarse = .refine A F L.qf L.Z L.aCoarse coarse := by rfl
 
 /-- One recursive AIRG V-cycle correction `B_V *ᵥ r` on `AirgHierarchy A` (no down smoothing,
 one-point prolongation, and up F-point polynomial smoothing only, referencing solely `A_ff`,
@@ -597,7 +603,7 @@ noncomputable def airgVCycleCorrection.{v} :
 
 @[simp] theorem airgVCycleCorrection_coarsest {n : Type*} [Fintype n] [DecidableEq n]
     (A : Matrix n n ℝ) (q_coarse : ℝ[X]) (r : n → ℝ) :
-    airgVCycleCorrection (.coarsest A q_coarse) r = (aeval A q_coarse) *ᵥ r := rfl
+    airgVCycleCorrection (.coarsest A q_coarse) r = (aeval A q_coarse) *ᵥ r := by rfl
 
 /-- At a coarsest leaf with `q_coarse ∈ Polynomial.degreeLT ℝ m`, `airgVCycleCorrection` agrees
 with matrix-free Horner evaluation `hornerPolyMulVec`. -/
@@ -643,7 +649,7 @@ noncomputable def airgVCycleStep {n : Type*} [Fintype n] [DecidableEq n] {A : Ma
 /-- Definitional expansion of `airgVCycleStep`. -/
 theorem airgVCycleStep_def {n : Type*} [Fintype n] [DecidableEq n] {A : Matrix n n ℝ}
     (H : AirgHierarchy A) (b x₀ : n → ℝ) :
-    airgVCycleStep H b x₀ = x₀ + airgVCycleCorrection H (b - A *ᵥ x₀) := rfl
+    airgVCycleStep H b x₀ = x₀ + airgVCycleCorrection H (b - A *ᵥ x₀) := by rfl
 
 /-- `k` undamped Richardson iterations preconditioned by `airgVCycleCorrection`. -/
 noncomputable def airgRichardsonIter {n : Type*} [Fintype n] [DecidableEq n] {A : Matrix n n ℝ}
@@ -653,11 +659,11 @@ noncomputable def airgRichardsonIter {n : Type*} [Fintype n] [DecidableEq n] {A 
 
 @[simp, grind =] theorem airgRichardsonIter_zero {n : Type*} [Fintype n] [DecidableEq n]
     {A : Matrix n n ℝ} (H : AirgHierarchy A) (b x₀ : n → ℝ) :
-    airgRichardsonIter H b 0 x₀ = x₀ := rfl
+    airgRichardsonIter H b 0 x₀ = x₀ := by rfl
 
 @[simp, grind =] theorem airgRichardsonIter_succ {n : Type*} [Fintype n] [DecidableEq n]
     {A : Matrix n n ℝ} (H : AirgHierarchy A) (b x₀ : n → ℝ) (k : ℕ) :
-    airgRichardsonIter H b (k + 1) x₀ = airgVCycleStep H b (airgRichardsonIter H b k x₀) := rfl
+    airgRichardsonIter H b (k + 1) x₀ = airgVCycleStep H b (airgRichardsonIter H b k x₀) := by rfl
 
 /-- Exactness condition for an `AirgHierarchy`. -/
 def IsExactAirgHierarchy.{v} :
@@ -676,6 +682,12 @@ def IsExactAirgHierarchy.{v} :
         Z = idealRestrictionBlock A_ff A_cf ∧
         A_coarse = coarseGalerkinOp A_ff A_fc A_cf A_cc 0 Z ∧
         IsExactAirgHierarchy coarse
+
+/-- Exactness criterion at a coarsest leaf `.coarsest A q_coarse`. -/
+theorem isExactAirgHierarchy_coarsest {n : Type*} [Fintype n] [DecidableEq n]
+    (A : Matrix n n ℝ) (q_coarse : ℝ[X]) :
+    IsExactAirgHierarchy (.coarsest A q_coarse) ↔ IsUnit A ∧ aeval A q_coarse = A⁻¹ := by
+  rfl
 
 /-- Refined exactness condition on internal levels only (for zero-tolerance coarse truncation). -/
 def IsExactInternalAirg.{v} :
@@ -952,15 +964,15 @@ theorem isExactAirgHierarchy_of_airgBuildLevel_isDiag {n : Type*} [Fintype n] [D
     (hq : aeval (cfBlock₁₁ A F) (gmresInversePoly (cfBlock₁₁ A F) b_f m_f) =
       (cfBlock₁₁ A F)⁻¹)
     (hτr : τ_r ≤ 0) (hτa : τ_a ≤ 0)
-    (coarse : AirgHierarchy (airgBuildLevel A F b_f m_f τ_r τ_a).A_coarse)
+    (coarse : AirgHierarchy (airgBuildLevel A F b_f m_f τ_r τ_a).aCoarse)
     (hcoarse : IsExactAirgHierarchy coarse) :
     IsExactAirgHierarchy (AirgHierarchy.ofLevel (airgBuildLevel A F b_f m_f τ_r τ_a) coarse) := by
   let L := airgBuildLevel A F b_f m_f τ_r τ_a
-  have hhat : L.B_hat = (cfBlock₁₁ A F)⁻¹ :=
+  have hhat : L.bHat = (cfBlock₁₁ A F)⁻¹ :=
     airgBuildLevel_B_hat_eq_inv_of_isDiag hdiagA hdiag hq
   have hZ : L.Z = idealRestrictionBlock (cfBlock₁₁ A F) (cfBlock₂₁ A F) :=
     airgBuildLevel_Z_eq_ideal hτr hhat
-  have hAc : L.A_coarse = coarseGalerkinOp (cfBlock₁₁ A F) (cfBlock₁₂ A F)
+  have hAc : L.aCoarse = coarseGalerkinOp (cfBlock₁₁ A F) (cfBlock₁₂ A F)
       (cfBlock₂₁ A F) (cfBlock₂₂ A F) 0 L.Z := by
     dsimp only [L, airgBuildLevel]; rw [lumpedMatrixDrop_of_nonpos _ hτa]
   exact ⟨hff, hq, hZ, hAc, hcoarse⟩
@@ -985,14 +997,14 @@ def toSolveData.{v} : ∀ {n : Type v} {A : Matrix n n ℝ}, AirgHierarchy A →
       .refine F (cfBlock₁₁ A F) (cfBlock₁₂ A F) q_f Z (toSolveData coarse)
 
 @[simp] theorem toSolveData_coarsest.{v} {n : Type v} (A : Matrix n n ℝ) (q_coarse : ℝ[X]) :
-    toSolveData (.coarsest A q_coarse) = .coarsest A q_coarse := rfl
+    toSolveData (.coarsest A q_coarse) = .coarsest A q_coarse := by rfl
 
 @[simp] theorem toSolveData_refine.{v} {n : Type v} [Fintype n] [DecidableEq n]
     (A : Matrix n n ℝ) (F : Finset n) (q_f : ℝ[X]) (Z : Matrix ↥(Fᶜ) F ℝ)
     (A_coarse : Matrix ↥(Fᶜ) ↥(Fᶜ) ℝ) (coarse : AirgHierarchy A_coarse) :
     toSolveData (.refine A F q_f Z A_coarse coarse) =
       .refine F (cfBlock₁₁ A F) (cfBlock₁₂ A F) q_f Z (toSolveData coarse) :=
-  rfl
+  by rfl
 
 /-- Evaluate the AIRG V-cycle correction using only `AirgSolveData`. -/
 noncomputable def airgSolveDataCorrection.{v} :

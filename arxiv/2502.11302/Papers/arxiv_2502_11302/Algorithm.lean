@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Frank E. Curtis, Shima Dezfulian, Andreas
    Waechter, "An interior-point algorithm for continuous nonlinearly constrained optimization
-   with noisy function and derivative evaluations", arXiv:2502.11302,
+   with noisy function and derivative evaluations", arXiv:2502.11302 (v1),
    https://arxiv.org/abs/2502.11302, DOI: https://doi.org/10.1007/s10107-026-02433-2. Original
-   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -35,9 +35,9 @@ the coupled noisy/noiseless `IsAlgoRun` predicate with run invariants, the Well-
 
 ## Source correspondence
 
-* `body.tex`, Sections `\ref{sec.algorithm}` and
-  `\ref{sec.assumptions}`: `alg.exact_alg`, `assumption.bounded`, `assumption.s_bounded`,
-  `eq.J_g_bnd`, and Well-Posedness Lemma (`body.tex:319-324`).
+* `body.tex`, Sections 3 and
+  4.2: `Algorithm 1`, `Assumption 4.1`, `Assumption 4.2`,
+  `Eq. (23)`, and Well-Posedness Lemma (`body.tex:319-324`).
 
 ## Formalization notes
 
@@ -45,7 +45,7 @@ the coupled noisy/noiseless `IsAlgoRun` predicate with run invariants, the Well-
   strictly positive and `combinedJac` retains full row rank.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set
 open scoped BigOperators InnerProductSpace Matrix.Norms.L2Operator MatrixOrder Topology
@@ -76,14 +76,14 @@ section AssumptionsAndRun
 variable {n q : ℕ}
 
 /-- Uniform boundedness and null-space positive definiteness of `W_k`
-(`Assumption \ref{assumption.bounded}`). -/
+(`Assumption 4.1`). -/
 structure AssumptionBounded (P : NlpProblem n q) (O : NoisyOracle n q) (μ : ℝ)
     (zSeq vSeq vBarSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q))
     (WSeq : ℕ → Matrix (Fin n ⊕ Fin q) (Fin n ⊕ Fin q) ℝ) : Prop where
   /-- Block form `W_k = [[H_k, 0], [0, Σ_k]]` with `H_k` symmetric and `Σ_k` diagonal `> 0`. -/
   block_form : ∀ k, ∃ (H : Matrix (Fin n) (Fin n) ℝ) (σDiag : EuclideanSpace ℝ (Fin q)),
     H.IsSymm ∧ (∀ i, 0 < σDiag i) ∧ WSeq k = hessianBlock H (diagMat σDiag)
-  /-- Unique solution of the noisy perturbed Newton system `\eqref{eq.perturbed_newton_sys}`. -/
+  /-- Unique solution of the noisy perturbed Newton system `(14)`. -/
   unique_sol_noisy : ∀ k, ∃! p : EuclideanSpace ℝ (Fin n ⊕ Fin q) × EuclideanSpace ℝ (Fin q),
     IsPerturbedNewtonSol (WSeq k) (O.barrierJac (zSeq k)) (O.barrierGrad μ (zSeq k))
       (vSeq k) p.1 p.2
@@ -144,12 +144,12 @@ theorem AssumptionBounded.hasFullRowRank_true (hBnd : AssumptionBounded P O μ z
 end AssumptionBoundedLemmas
 
 /-- Uniform boundedness of slack variables `‖s_k‖ ≤ s_sup`
-(`Assumption \ref{assumption.s_bounded}`). -/
-def AssumptionSBounded (zSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q)) : Prop :=
+(`Assumption 4.2`). -/
+@[expose] def AssumptionSBounded (zSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q)) : Prop :=
   ∃ sSup : ℝ, 0 < sSup ∧ ∀ k, ‖primalS (zSeq k)‖ ≤ sSup
 
 theorem AssumptionSBounded.def (zSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q)) :
-    AssumptionSBounded zSeq ↔ ∃ sSup : ℝ, 0 < sSup ∧ ∀ k, ‖primalS (zSeq k)‖ ≤ sSup := Iff.rfl
+    AssumptionSBounded zSeq ↔ ∃ sSup : ℝ, 0 < sSup ∧ ∀ k, ‖primalS (zSeq k)‖ ≤ sSup := by rfl
 
 theorem trueBarrierObj_bddBelow_of_assumptionSBounded {P : NlpProblem n q} {O : NoisyOracle n q}
     {ε : NoiseBounds} {X : Set (EuclideanSpace ℝ (Fin n))}
@@ -188,11 +188,13 @@ theorem trueGrad_trueJac_bdd_of_assumptionSBounded {P : NlpProblem n q} {O : Noi
       ‖P.trueBarrierGrad μ (zSeq k)‖ ≤ gSup ∧ ‖P.trueBarrierJac (zSeq k)‖ ≤ JSup := by
   obtain ⟨g0Sup, _, hg0⟩ := hErr.bdd_trueGrad0
   obtain ⟨J0Sup, hJ0_pos, hJ0⟩ := hErr.bdd_trueJacI; obtain ⟨sSup, hsSup_pos, hsSup⟩ := hS
-  exact ⟨g0Sup + |μ| * Real.sqrt q, J0Sup + sSup, by positivity, add_pos hJ0_pos hsSup_pos,
-    fun k ↦ ⟨(norm_combinedGrad_le _ _).trans (add_le_add (hg0 _ (hErr.iter_mem k)) le_rfl),
-      (l2_opNorm_combinedJac_le _ _).trans (add_le_add (hJ0 _ (hErr.iter_mem k)) (hsSup k))⟩⟩
+  refine ⟨g0Sup + |μ| * Real.sqrt q, J0Sup + sSup, by positivity, add_pos hJ0_pos hsSup_pos,
+    fun k ↦ ?_⟩
+  rw [NlpProblem.trueBarrierGrad_def, NlpProblem.trueBarrierJac_def]
+  exact ⟨(norm_combinedGrad_le _ _).trans (add_le_add (hg0 _ (hErr.iter_mem k)) le_rfl),
+    (l2_opNorm_combinedJac_le _ _).trans (add_le_add (hJ0 _ (hErr.iter_mem k)) (hsSup k))⟩
 
-/-- Non-terminating run of Algorithm `\ref{alg.exact_alg}` along with its noiseless shadow
+/-- Non-terminating run of `Algorithm 1` along with its noiseless shadow
 sequences (`vBarSeq`, `uBarSeq`, `dBarSeq`, `yBarSeq`, `tauBarSeq`). -/
 structure IsAlgoRun (P : NlpProblem n q) (O : NoisyOracle n q) (ε : NoiseBounds) (p : AlgoParams)
     (μ : ℝ) (y0 : EuclideanSpace ℝ (Fin q))
@@ -483,22 +485,23 @@ private lemma hessianBlock_one_ones_toEuclideanLin (p : EuclideanSpace ℝ (Fin 
   exacts [rfl, congrFun (congrArg WithLp.ofLp
     (diagMat_onesVec_toEuclideanLin (WithLp.toLp 2 (p.ofLp ∘ Sum.inr)))) j]
 
-/-- Well-Posedness Lemma (`body.tex:320`, repaired with `0 < s_k` per Erratum 1). -/
+/-- Well-Posedness Lemma (`body.tex:320`, repaired with `0 < s_k` per Formalization Note 2). -/
 theorem wellPosed_algo_step {P : NlpProblem n q} {O : NoisyOracle n q} {ε : NoiseBounds}
     {X : Set (EuclideanSpace ℝ (Fin n))} {xSeq : ℕ → EuclideanSpace ℝ (Fin n)}
     (hErr : AssumptionErr0 P O ε X xSeq) {p : AlgoParams} (hp : p.InRange) {μ tauPrev : ℝ}
     (htauPrev : 0 < tauPrev) {z : EuclideanSpace ℝ (Fin n ⊕ Fin q)} (hx : primalX z ∈ X)
-    (hs : ∀ i, 0 < primalS z i) :
+    (hs : ∀ i, 0 < primalS z i) (W : Matrix (Fin n ⊕ Fin q) (Fin n ⊕ Fin q) ℝ)
+    (hW_block : ∃ (H : Matrix (Fin n) (Fin n) ℝ) (σDiag : EuclideanSpace ℝ (Fin q)),
+      H.IsSymm ∧ (∀ i, 0 < σDiag i) ∧ W = hessianBlock H (diagMat σDiag))
+    (hW_spd : ∀ w : EuclideanSpace ℝ (Fin n ⊕ Fin q),
+      (O.barrierJac z).toEuclideanLin w = 0 → w ≠ 0 → 0 < ⟪w, W.toEuclideanLin w⟫_ℝ) :
     ((O.barrierJac z)ᵀ.toEuclideanLin (O.barrierCon z) = 0 ∧
         ¬ ∀ i, O.cI (primalX z) i ≤ 0) ∨
-      ∃ (v : EuclideanSpace ℝ (Fin n ⊕ Fin q))
-        (W : Matrix (Fin n ⊕ Fin q) (Fin n ⊕ Fin q) ℝ)
-        (d : EuclideanSpace ℝ (Fin n ⊕ Fin q)) (yNext : EuclideanSpace ℝ (Fin q)),
+      ∃ (v d : EuclideanSpace ℝ (Fin n ⊕ Fin q)) (yNext : EuclideanSpace ℝ (Fin q)),
         IsNormalTRStep (O.barrierJac z) (O.barrierCon z) p.omega v ∧
-        (∃ (H : Matrix (Fin n) (Fin n) ℝ) (σDiag : EuclideanSpace ℝ (Fin q)),
-          H.IsSymm ∧ (∀ i, 0 < σDiag i) ∧ W = hessianBlock H (diagMat σDiag)) ∧
         IsPerturbedNewtonSol W (O.barrierJac z) (O.barrierGrad μ z) v d yNext ∧
-        (∀ w, (O.barrierJac z).toEuclideanLin w = 0 → w ≠ 0 → 0 < ⟪w, W.toEuclideanLin w⟫_ℝ) ∧
+        (∀ d' y', IsPerturbedNewtonSol W (O.barrierJac z) (O.barrierGrad μ z) v d' y' →
+          d' = d ∧ y' = yNext) ∧
         (((O.barrierJac z)ᵀ.toEuclideanLin (O.barrierCon z) = 0 ∧
             O.barrierGrad μ z + (O.barrierJac z)ᵀ.toEuclideanLin yNext = 0) ∨
           ∃ (τ αMax α : ℝ) (j : ℕ) (zNext : EuclideanSpace ℝ (Fin n ⊕ Fin q)),
@@ -510,26 +513,26 @@ theorem wellPosed_algo_step {P : NlpProblem n q} {O : NoisyOracle n q} {ε : Noi
             IsFracToBoundary p.etaS (primalS z) (primalS d) αMax ∧
             0 < αMax ∧ αMax ≤ 1 ∧ α = (1 / 2 : ℝ) ^ j * αMax ∧ 0 < α ∧ α ≤ αMax ∧
             SatisfiesArmijo O μ ε.epsF ε.epsC p.etaPhi p.zeta τ α z d ∧
-            primalX zNext = primalX z + α • primalX d ∧ primalX zNext ∈ X ∧
+            (∀ j' < j, ¬ SatisfiesArmijo O μ ε.epsF ε.epsC p.etaPhi p.zeta τ
+              ((1 / 2 : ℝ) ^ j' * αMax) z d) ∧
+            primalX zNext = primalX z + α • primalX d ∧
             primalS zNext = slackReset O (primalX zNext)
               (primalS z + α • (diagMat (primalS z)).toEuclideanLin (primalS d)) ∧
             (∀ i, 0 < primalS zNext i) ∧ (∀ i, 0 ≤ O.barrierCon zNext i)) := by
+  rcases hW_block with ⟨_, _, _, _, _⟩
   by_cases htm1 : (O.barrierJac z)ᵀ.toEuclideanLin (O.barrierCon z) = 0 ∧
       ¬ ∀ i, O.cI (primalX z) i ≤ 0
   · exact Or.inl htm1
   · right; let v := normalTRStep (O.barrierJac z) (O.barrierCon z) p.omega
     have hv := normalTRStep_spec (O.barrierJac z) (O.barrierCon z) hp.omega_pos.le
-    let W := hessianBlock (1 : Matrix (Fin n) (Fin n) ℝ) (diagMat (onesVec q))
-    have hW_spd : ∀ w, (O.barrierJac z).toEuclideanLin w = 0 → w ≠ 0 →
-        0 < ⟪w, W.toEuclideanLin w⟫_ℝ := fun w _ hw ↦ by
-      rw [hessianBlock_one_ones_toEuclideanLin, real_inner_self_eq_norm_sq]
-      exact sq_pos_of_pos (norm_pos_iff.mpr hw)
     have hJ_rank : (O.barrierJac z).HasFullRowRank :=
       NoisyOracle.barrierJac_def O z ▸ hasFullRowRank_combinedJac_of_pos _ hs
-    obtain ⟨⟨d, yNext⟩, hsol, _⟩ :=
+    obtain ⟨⟨d, yNext⟩, hsol, huniq⟩ :=
       (existsUnique_perturbedNewtonSol_of_spd_null hJ_rank hW_spd).2 (O.barrierGrad μ z) v
-    refine ⟨v, W, d, yNext, hv, ⟨1, onesVec q, Matrix.isSymm_one, fun _ ↦ zero_lt_one, rfl⟩,
-      hsol, hW_spd, ?_⟩
+    have huniq' : ∀ d' y', IsPerturbedNewtonSol W (O.barrierJac z) (O.barrierGrad μ z) v d' y' →
+        d' = d ∧ y' = yNext := fun d' y' h' ↦
+      Prod.ext_iff.mp (huniq (d', y') h')
+    refine ⟨v, d, yNext, hv, hsol, huniq', ?_⟩
     by_cases htm2 : (O.barrierJac z)ᵀ.toEuclideanLin (O.barrierCon z) = 0 ∧
         O.barrierGrad μ z + (O.barrierJac z)ᵀ.toEuclideanLin yNext = 0
     · exact Or.inl htm2
@@ -537,8 +540,10 @@ theorem wellPosed_algo_step {P : NlpProblem n q} {O : NoisyOracle n q} {ε : Noi
       let τ := tauStep p.sigma p.deltaTau tauPrev (O.barrierGrad μ z) (O.barrierCon z)
         (O.barrierJac z) W v u d
       have hτ_pos := tauStep_pos_of_pos hp.sigma_lt_one hp.deltaTau_lt_one htauPrev hp.omega_pos
-        hv hsol rfl (fun w _ ↦ by
-          rw [hessianBlock_one_ones_toEuclideanLin, real_inner_self_eq_norm_sq]; exact sq_nonneg _)
+        hv hsol rfl (fun w hw ↦ by
+          by_cases hw0 : w = 0
+          · simp [hw0]
+          · exact (hW_spd w hw hw0).le)
       have hτ_le := tauStep_le p.sigma p.deltaTau hp.deltaTau_pos.le htauPrev.le
         (O.barrierGrad μ z) (O.barrierCon z) (O.barrierJac z) W v u d
       have hmrc := modelRedCond_tauStep hp.sigma_lt_one.le hp.deltaTau_lt_one.le htauPrev.le
@@ -546,16 +551,24 @@ theorem wellPosed_algo_step {P : NlpProblem n q} {O : NoisyOracle n q} {ε : Noi
         (hv.progress_nonneg hp.omega_pos.le)
       let αMax := fracToBoundaryBound p.etaS (primalS d)
       have hαMax := isFracToBoundary_fracToBoundaryBound hp.etaS_pos hs (primalS d)
-      obtain ⟨j, hα_pos, hArm, hx_mem⟩ := exists_armijo_pow_two hErr μ p.etaPhi hp.zeta_pos
-        hτ_pos.le hαMax.1.1.1 hx hs
+      have hArm_exists : ∃ j : ℕ,
+          SatisfiesArmijo O μ ε.epsF ε.epsC p.etaPhi p.zeta τ ((1 / 2 : ℝ) ^ j * αMax) z d :=
+        let ⟨j, _, hArm, _⟩ := exists_armijo_pow_two hErr μ p.etaPhi hp.zeta_pos
+          hτ_pos.le hαMax.1.1.1 hx hs
+        ⟨j, hArm⟩
+      classical
+      let j := Nat.find hArm_exists
+      have hArm : SatisfiesArmijo O μ ε.epsF ε.epsC p.etaPhi p.zeta τ
+          ((1 / 2 : ℝ) ^ j * αMax) z d := Nat.find_spec hArm_exists
+      have hj_min : ∀ j' < j, ¬ SatisfiesArmijo O μ ε.epsF ε.epsC p.etaPhi p.zeta τ
+          ((1 / 2 : ℝ) ^ j' * αMax) z d := fun j' hj' ↦ Nat.find_min hArm_exists hj'
       let α := (1 / 2 : ℝ) ^ j * αMax
+      have hα_pos : 0 < α := mul_pos (pow_pos (by norm_num) j) hαMax.1.1.1
       have hα_le : α ≤ αMax :=
         mul_le_of_le_one_left hαMax.1.1.1.le (pow_le_one₀ (by norm_num) (by norm_num))
       let xNext := primalX z + α • primalX d
       let sTrial := primalS z + α • (diagMat (primalS z)).toEuclideanLin (primalS d)
       let sNext := slackReset O xNext sTrial; let zNext := mkPrimal xNext sNext
-      have hxNext : xNext = primalX (z + α • unscaleDir (primalS z) d) := by
-        simp [xNext, primalX_add, primalX_smul, primalX_unscaleDir]
       have hsTrial_pos : ∀ i, 0 < sTrial i := fun i ↦ by
         have hcomp := neg_etaS_le_mul_of_le_fracToBoundaryBound hp.etaS_pos.le hα_pos.le hα_le i
         simp only [sTrial, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
@@ -563,7 +576,8 @@ theorem wellPosed_algo_step {P : NlpProblem n q} {O : NoisyOracle n q} {ε : Noi
         linarith [mul_pos (sub_pos.mpr hp.etaS_lt_one) (hs i),
           mul_le_mul_of_nonneg_right hcomp (hs i).le]
       refine ⟨τ, αMax, α, j, zNext, rfl, hτ_pos, hτ_le, hmrc, hαMax, hαMax.1.1.1, hαMax.1.1.2,
-        rfl, hα_pos, hα_le, hArm, rfl, hxNext ▸ hx_mem, rfl,
+        rfl, hα_pos, hα_le, hArm, hj_min, by rw [primalX_mkPrimal],
+        by rw [primalS_mkPrimal, primalX_mkPrimal],
         fun i ↦ by simpa [zNext, sNext] using pos_slackReset O xNext hsTrial_pos i,
         fun i ↦ by simpa [zNext, sNext] using barrierCon_slackReset_nonneg O xNext sTrial i⟩
 
@@ -592,7 +606,7 @@ theorem witness_isFracToBoundary_fin2 :
     let s : EuclideanSpace ℝ (Fin 2) := onesVec 2
     let ds : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 fun _ ↦ -1
     IsFracToBoundary (1 / 2) s ds (1 / 2) ∧ ¬ IsFracToBoundary (1 / 2) s ds 1 := by
-  intro s ds; have hs : ∀ i : Fin 2, 0 < s i := fun _ ↦ zero_lt_one
+  intro s ds; have hs : ∀ i : Fin 2, 0 < s i := fun _ ↦ by simp [s, onesVec_apply]
   have hbound : fracToBoundaryBound (1 / 2) ds = 1 / 2 := le_antisymm
     (by have h0 := fracToBoundaryBound_le_entry (1 / 2) ds 0; norm_num [ds] at h0; exact h0)
     (by rw [fracToBoundaryBound_def, le_fold_min_iff]
@@ -611,11 +625,15 @@ theorem witness_assumptionBounded_fin2 :
   have hW_spd : ∀ p : EuclideanSpace ℝ (Fin 2 ⊕ Fin 2), p ≠ 0 → 0 < ⟪p, W0.toEuclideanLin p⟫_ℝ :=
     fun p hp ↦ by rw [hessianBlock_one_ones_toEuclideanLin, real_inner_self_eq_norm_sq]; positivity
   have hJ_rank : ∀ J0 : Matrix (Fin 2) (Fin 2) ℝ, (combinedJac J0 (onesVec 2)).HasFullRowRank :=
-    fun J0 ↦ hasFullRowRank_combinedJac_of_pos J0 (fun _ ↦ zero_lt_one)
+    fun J0 ↦ hasFullRowRank_combinedJac_of_pos J0 (fun _ ↦ by simp [onesVec_apply])
   refine ⟨P, O, 1, fun _ ↦ mkPrimal 0 (onesVec 2), fun _ ↦ 0, fun _ ↦ 0, fun _ ↦ W0,
-    ⟨fun _ ↦ ⟨1, onesVec 2, Matrix.isSymm_one, fun _ ↦ zero_lt_one, rfl⟩,
-     fun _ ↦ (existsUnique_perturbedNewtonSol_of_spd_null (hJ_rank _) (fun p _ ↦ hW_spd p)).2 _ _,
-     fun _ ↦ (existsUnique_perturbedNewtonSol_of_spd_null (hJ_rank _) (fun p _ ↦ hW_spd p)).2 _ _,
+    ⟨fun _ ↦ ⟨1, onesVec 2, Matrix.isSymm_one, fun _ ↦ by simp [onesVec_apply], rfl⟩,
+     fun _ ↦ (existsUnique_perturbedNewtonSol_of_spd_null
+       (by rw [NoisyOracle.barrierJac_def, primalS_mkPrimal]; exact hJ_rank _)
+       (fun p _ ↦ hW_spd p)).2 _ _,
+     fun _ ↦ (existsUnique_perturbedNewtonSol_of_spd_null
+       (by rw [NlpProblem.trueBarrierJac_def, primalS_mkPrimal]; exact hJ_rank _)
+       (fun p _ ↦ hW_spd p)).2 _ _,
      ⟨1, zero_lt_one, fun _ p _ ↦ by
        rw [hessianBlock_one_ones_toEuclideanLin, real_inner_self_eq_norm_sq, one_mul]⟩,
      ⟨‖W0‖ + 1, by positivity, fun _ ↦ le_add_of_nonneg_right zero_le_one⟩⟩⟩

@@ -337,7 +337,7 @@ theorem wishU'_le_two_pow_mul_wishL' {n : ℕ} (c : ℕ) {b : Fin (n + 1) → �
     (fun i ↦ ⟨i.1, by omega⟩) (fun i ↦ ⟨min (i.1 + c + 1) n, by omega⟩)
     (fun j hj ↦ Fin.ext (by dsimp only; omega))
 
-/-- **Case-1 Disproof of Unnumbered Lemma (`main.tex:1175-1177`)**:
+/-- **Counterexample to Unnumbered Lemma (`main.tex:1175-1177`)**:
 The literal inequality `U ≤ 2 ^ (c + 1) * L` is false even for `c = 2`, `n = 4`, and a strictly
 positive nonincreasing sequence `b = [1, 1, 1/100, 1/100, 1/100]`, where `L = 1.15`,
 `2 ^ (c + 1) * L = 9.2`, and `U = 16 > 9.2`. -/
@@ -558,7 +558,7 @@ noncomputable def wishOutputPMF {n : ℕ} (w : BitVecSpace n → ℝ)
     (δ α : ℝ) : PMF ℝ :=
   (wishSamplePMF n (wishNumTrials n δ α)).map (wishEstimate w ord k S)
 
-/-! ### Case-2 Refutation of Lemma `lemma:unequal-limits` (`main.tex:1101-1106`) and
+/-! ### Refutation of Lemma `lemma:unequal-limits` (`main.tex:1101-1106`) and
 Unnumbered Lemma (`main.tex:1167-1172`) -/
 
 /-- Disjunction of the first two bits `ω 0 = 1 ∨ ω 1 = 1` on `BitVecSpace n` (`n ≥ 2`). -/
@@ -657,7 +657,7 @@ private theorem isDescendingOrder_eq_of_card_ge {n : ℕ} {w : BitVecSpace n →
           simpa using hinj
   omega
 
-/-- **Case-2 Refutation of Lemma `lemma:unequal-limits` (`main.tex:1101-1106`)**:
+/-- **Refutation of Lemma `lemma:unequal-limits` (`main.tex:1101-1106`)**:
 Because `b_j` is defined globally over all of `Ω` (`main.tex:1098-1099`) while `M_i'` is the median
 of weights restricted to `Sᶜ`, placing larger weights on `S` (12 outcomes of weight `100`) than on
 `Sᶜ` (4 outcomes of weight `1`) on `n = 4` (with `S` a disjunction of two distinct events, and
@@ -739,7 +739,7 @@ theorem not_lemma_unequal_limits_negS :
   · rw [hempty1]; simp
   · rw [hempty2]; simp
 
-/-- **Case-2 Refutation of Unnumbered Lemma (`main.tex:1167-1172`)**:
+/-- **Refutation of Unnumbered Lemma (`main.tex:1167-1172`)**:
 Symmetrically, placing larger weights on `Sᶜ` (4 outcomes of weight `100`) than on `S` (12 outcomes
 of weight `1`) on `n = 4` forces `M_0 ≤ 1 < 100 = b_{min(0 + 1, 4)}` deterministically for every
 `c ≥ 2`, `k = 12`, and `T ≥ 1`, giving event probability `0 < 1 - exp(-Tα)` for every `α > 0`
@@ -818,7 +818,7 @@ theorem not_lemma_unequal_limits_S :
   · rw [hempty1]; simp
   · rw [hempty2]; simp
 
-/-! ### Case-2 Refutation of Unnumbered Theorem (`main.tex:1180-1182`, Algorithm 7 `alg:wish`) -/
+/-! ### Refutation of Unnumbered Theorem (`main.tex:1180-1182`, Algorithm 7 `alg:wish`) -/
 
 /-- Counterexample target outcome `ω* = (1, 1, 0, 0, 0, 0, 0) ∈ S` for `n = 7`. -/
 private def wishCounterStar : BitVecSpace 7 :=
@@ -1126,7 +1126,7 @@ private theorem pmf_toOuterMeasure_biUnion_toReal_le {α ι : Type*} (p : PMF α
       (toOuterMeasure_ne_top p _) (toOuterMeasure_ne_top p _)
     linarith
 
-/-- **Case-2 Refutation of Unnumbered Theorem (`main.tex:1180-1182`, Algorithm 7 `alg:wish`)**:
+/-- **Refutation of Unnumbered Theorem (`main.tex:1180-1182`, Algorithm 7 `alg:wish`)**:
 On the `n = 7` CLUM-realizable instance `(S, w)` with `S = {ω | ω 0 = 1 ∨ ω 1 = 1}` (a disjunction
 of two distinct events), `k = 12`, `δ = 1 / 2`, and `α = 0.000762`, Algorithm 7 outputs a
 64-approximation of `p_S` with probability strictly less than `1 / 4`, simultaneously refuting both

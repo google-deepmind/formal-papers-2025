@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giacomo Albi, Giacomo Dimarco, Federica
    Ferrarese, Lorenzo Pareschi, "Robust feedback control of collisional plasma dynamics in
-   presence of uncertainties", arXiv:2505.19992 (v1), https://arxiv.org/abs/2505.19992. Original
+   presence of uncertainties", arXiv:2505.19992 (v2), https://arxiv.org/abs/2505.19992. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 # 2D Vlasov–Poisson–BGK Model and Continuous Optimal Control Formulation
 
 Formalization of Section 2.1 and the BGK relaxation properties of Section 2.2 from
-Albi, Dimarco, Ferrarese, and Pareschi (`arXiv:2505.19992v1`):
+Albi, Dimarco, Ferrarese, and Pareschi (`arXiv:2505.19992v2`):
 
 1. **Planar Lorentz force and macroscopic moments**: the orthogonal magnetic cross product
    `v × (0, 0, B)`, Lorentz acceleration field `E(t, x) + v × B(t, x)`, zero magnetic work,
@@ -58,7 +58,7 @@ Albi, Dimarco, Ferrarese, and Pareschi (`arXiv:2505.19992v1`):
 
 ## Source correspondence
 
-* `ADFP.tex` (`arXiv:2505.19992v1`):
+* `ADFP.tex` (`arXiv:2505.19992v2`):
   `\eqref{eq:control_pb}`–`\eqref{eq:D_continuos}`,
   `\label{sec:problem_setting}` (`\eqref{eq:density}`–`\eqref{eq:R_max}`), and
   `\eqref{collision}`, `\eqref{eq:collision_step}` in `\label{sec:num_methods}`.

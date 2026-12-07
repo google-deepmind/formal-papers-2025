@@ -52,16 +52,18 @@ imbalance pricing and non-decreasing price-quantity bidding curves.
 
 ## Source correspondence
 
-- `bare_jrnl_new_sample4.tex` (`\label{sec:methodology}`,
-  `\eqref{eq:z_fbl_dynamics}`–`\eqref{eq:cen_optim_problem}`): complete Section 2.1–2.2
+- `bare_jrnl_new_sample4.tex:207–372` (Section 2.1–2.2, Eqs. `(1)`–`(19)`): complete centralized
   formulation and physical/linearization lemmas.
 
 ## Formalization Notes
 
-None for Section 2.1–2.2.
+- Uses 0-indexed `Fin T` with `[NeZero T]` and explicit pre-horizon lag parameters (`qTrInit`,
+  `qBrPre`, `qTrPre`) for `t = 0` and `t < \tau`, requires `0 < sOc n` for operational-curve
+  segments, and makes standard dual-pricing imbalance nonnegativity (`0 ≤ deltaUp`,
+  `0 ≤ deltaDown`) explicit in `SatisfiesPowerBalance`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_05418
 
@@ -149,7 +151,7 @@ def maxZFblMax (M : CascadeVPP N T Ω sOc) (n : Fin N) : ℝ :=
 
 lemma maxZFblMax_def (M : CascadeVPP N T Ω sOc) (n : Fin N) :
     M.maxZFblMax n =
-      Finset.univ.sup' ⟨⟨0, M.sOcPos n⟩, Finset.mem_univ _⟩ (M.zFblSegMax n) := rfl
+      Finset.univ.sup' ⟨⟨0, M.sOcPos n⟩, Finset.mem_univ _⟩ (M.zFblSegMax n) := by rfl
 
 lemma zFblSegMax_le_maxZFblMax (M : CascadeVPP N T Ω sOc) (n : Fin N) (i : Fin (sOc n)) :
     M.zFblSegMax n i ≤ M.maxZFblMax n :=
@@ -181,7 +183,7 @@ noncomputable def powerCoeff (M : CascadeVPP N T Ω sOc) (n : Fin N) : ℝ :=
   (10 : ℝ) ^ (-(6 : ℤ)) * M.waterDensity * M.gravity * M.etaTr n
 
 lemma powerCoeff_def (M : CascadeVPP N T Ω sOc) (n : Fin N) :
-    M.powerCoeff n = (10 : ℝ) ^ (-(6 : ℤ)) * M.waterDensity * M.gravity * M.etaTr n := rfl
+    M.powerCoeff n = (10 : ℝ) ^ (-(6 : ℤ)) * M.waterDensity * M.gravity * M.etaTr n := by rfl
 
 lemma powerCoeff_pos (M : CascadeVPP N T Ω sOc) (hM : M.IsWellPosed) (n : Fin N) :
     0 < M.powerCoeff n := by
@@ -231,7 +233,7 @@ def prevZFbl (zFbl : Fin N → Fin Ω → Fin T → ℝ) (n : Fin N) (ω : Fin �
 lemma prevZFbl_def (zFbl : Fin N → Fin Ω → Fin T → ℝ) (n : Fin N) (ω : Fin Ω) (t : Fin T) :
     M.prevZFbl zFbl n ω t =
       if _ht : t.val = 0 then M.zFblInit n
-      else zFbl n ω ⟨t.val - 1, Nat.lt_of_le_of_lt (Nat.sub_le _ _) t.isLt⟩ := rfl
+      else zFbl n ω ⟨t.val - 1, Nat.lt_of_le_of_lt (Nat.sub_le _ _) t.isLt⟩ := by rfl
 
 /-- Previous-step turbine outflow `q^{tr}_{n,ω,t-1}`, returning `qTrInit n ω` at `t = 0`. -/
 def prevQTr (qTr : Fin N → Fin Ω → Fin T → ℝ) (n : Fin N) (ω : Fin Ω) (t : Fin T) : ℝ :=
@@ -241,7 +243,7 @@ def prevQTr (qTr : Fin N → Fin Ω → Fin T → ℝ) (n : Fin N) (ω : Fin Ω)
 lemma prevQTr_def (qTr : Fin N → Fin Ω → Fin T → ℝ) (n : Fin N) (ω : Fin Ω) (t : Fin T) :
     M.prevQTr qTr n ω t =
       if _ht : t.val = 0 then M.qTrInit n ω
-      else qTr n ω ⟨t.val - 1, Nat.lt_of_le_of_lt (Nat.sub_le _ _) t.isLt⟩ := rfl
+      else qTr n ω ⟨t.val - 1, Nat.lt_of_le_of_lt (Nat.sub_le _ _) t.isLt⟩ := by rfl
 
 /-- Delayed upstream barrage discharge arriving at plant `n` at `(ω, t)`. -/
 def delayedUpstreamBr (qBrUp : Fin Ω → Fin T → ℝ) (n nPrev : Fin N) (ω : Fin Ω)
@@ -265,7 +267,7 @@ lemma delayedUpstreamBr_def (qBrUp : Fin Ω → Fin T → ℝ) (n nPrev : Fin N)
       if _hτ : M.tauBr n ≤ t.val then
         qBrUp ω ⟨t.val - M.tauBr n, Nat.lt_of_le_of_lt (Nat.sub_le _ _) t.isLt⟩
       else
-        M.qBrPre nPrev ω (M.tauBr n - t.val) := rfl
+        M.qBrPre nPrev ω (M.tauBr n - t.val) := by rfl
 
 lemma delayedUpstreamTr_def (qTrUp : Fin Ω → Fin T → ℝ) (n nPrev : Fin N) (ω : Fin Ω)
     (t : Fin T) :
@@ -273,7 +275,7 @@ lemma delayedUpstreamTr_def (qTrUp : Fin Ω → Fin T → ℝ) (n nPrev : Fin N)
       if _hτ : M.tauTr n ≤ t.val then
         qTrUp ω ⟨t.val - M.tauTr n, Nat.lt_of_le_of_lt (Nat.sub_le _ _) t.isLt⟩
       else
-        M.qTrPre nPrev ω (M.tauTr n - t.val) := rfl
+        M.qTrPre nPrev ω (M.tauTr n - t.val) := by rfl
 
 /-- Local reservoir inflow `q^{in}_{n,ω,t}` expressed in terms of upstream plant discharges
 `qBrUp`, `qTrUp` (unused when `n = 0`). -/
@@ -300,7 +302,7 @@ lemma inflow_eq_localInflow (qBr qTr : Fin N → Fin Ω → Fin T → ℝ) (n : 
         let nPrev : Fin N := ⟨n.val - 1, Nat.lt_of_le_of_lt (Nat.sub_le _ _) n.isLt⟩
         M.localInflow (qBr nPrev) (qTr nPrev) n ω t
       else
-        M.qExt n ω t := rfl
+        M.qExt n ω t := by rfl
 
 lemma localInflow_zero (qBrUp qTrUp : Fin Ω → Fin T → ℝ) (n : Fin N) (hn : n.val = 0)
     (ω : Fin Ω) (t : Fin T) :
@@ -312,7 +314,7 @@ def outflow (qBr qTr : Fin Ω → Fin T → ℝ) (ω : Fin Ω) (t : Fin T) : ℝ
   qBr ω t + qTr ω t
 
 lemma outflow_def (qBr qTr : Fin Ω → Fin T → ℝ) (ω : Fin Ω) (t : Fin T) :
-    CascadeVPP.outflow qBr qTr ω t = qBr ω t + qTr ω t := rfl
+    CascadeVPP.outflow qBr qTr ω t = qBr ω t + qTr ω t := by rfl
 
 /-- Net hydraulic head `h_{n,ω,t} = z^{fbl}_{n,ω,t} - Z^{tlr}_n`. -/
 def head (zFbl : Fin N → Fin Ω → Fin T → ℝ) (n : Fin N) (ω : Fin Ω) (t : Fin T) : ℝ :=
@@ -323,7 +325,7 @@ noncomputable def nonlinearHydroPower (n : Fin N) (qTrVal hVal : ℝ) : ℝ :=
   M.powerCoeff n * qTrVal * hVal
 
 lemma nonlinearHydroPower_def (n : Fin N) (qTrVal hVal : ℝ) :
-    M.nonlinearHydroPower n qTrVal hVal = M.powerCoeff n * qTrVal * hVal := rfl
+    M.nonlinearHydroPower n qTrVal hVal = M.powerCoeff n * qTrVal * hVal := by rfl
 
 /-- Centralized day-ahead objective function `J` representing expected net cost. -/
 def objective (e deltaUp deltaDown : Fin Ω → Fin T → ℝ) : ℝ :=
@@ -334,7 +336,7 @@ lemma objective_def (e deltaUp deltaDown : Fin Ω → Fin T → ℝ) :
     M.objective e deltaUp deltaDown =
       ∑ ω : Fin Ω, ∑ t : Fin T,
         M.prob ω *
-          (M.piEUp ω t * deltaUp ω t - M.piEDown ω t * deltaDown ω t - M.piE ω t * e ω t) := rfl
+          (M.piEUp ω t * deltaUp ω t - M.piEDown ω t * deltaDown ω t - M.piE ω t * e ω t) := by rfl
 
 /-- Forebay volume balance dynamics and initial/terminal water level equality for plant `n` in
 scenario `ω`. -/
@@ -481,12 +483,12 @@ noncomputable def lpRelaxOptVal [NeZero T] : ℝ :=
 lemma lpRelaxOptVal_def [NeZero T] :
     M.lpRelaxOptVal =
       sInf {val : ℝ | ∃ z : CentralizedVar N T Ω sOc,
-        M.IsCentralizedLPRelaxFeasible z ∧ val = M.objective z.e z.deltaUp z.deltaDown} := rfl
+        M.IsCentralizedLPRelaxFeasible z ∧ val = M.objective z.e z.deltaUp z.deltaDown} := by rfl
 
 lemma centralizedOptVal_def [NeZero T] :
     M.centralizedOptVal =
       sInf {val : ℝ | ∃ z : CentralizedVar N T Ω sOc,
-        M.IsCentralizedFeasible z ∧ val = M.objective z.e z.deltaUp z.deltaDown} := rfl
+        M.IsCentralizedFeasible z ∧ val = M.objective z.e z.deltaUp z.deltaDown} := by rfl
 
 lemma localInflow_def (qBrUp qTrUp : Fin Ω → Fin T → ℝ) (n : Fin N) (ω : Fin Ω) (t : Fin T) :
     M.localInflow qBrUp qTrUp n ω t =
@@ -495,7 +497,7 @@ lemma localInflow_def (qBrUp qTrUp : Fin Ω → Fin T → ℝ) (n : Fin N) (ω :
         M.delayedUpstreamBr qBrUp n nPrev ω t +
           M.delayedUpstreamTr qTrUp n nPrev ω t + M.qExt n ω t
       else
-        M.qExt n ω t := rfl
+        M.qExt n ω t := by rfl
 
 lemma inflow_def (qBr qTr : Fin N → Fin Ω → Fin T → ℝ) (n : Fin N) (ω : Fin Ω) (t : Fin T) :
     M.inflow qBr qTr n ω t =
@@ -503,10 +505,10 @@ lemma inflow_def (qBr qTr : Fin N → Fin Ω → Fin T → ℝ) (n : Fin N) (ω 
         let nPrev : Fin N := ⟨n.val - 1, Nat.lt_of_le_of_lt (Nat.sub_le _ _) n.isLt⟩
         M.localInflow (qBr nPrev) (qTr nPrev) n ω t
       else
-        M.qExt n ω t := rfl
+        M.qExt n ω t := by rfl
 
 lemma head_def (zFbl : Fin N → Fin Ω → Fin T → ℝ) (n : Fin N) (ω : Fin Ω) (t : Fin T) :
-    M.head zFbl n ω t = zFbl n ω t - M.zTlr n := rfl
+    M.head zFbl n ω t = zFbl n ω t - M.zTlr n := by rfl
 
 lemma satisfiesForebayDynamics_def [NeZero T]
     (qIn qOut zFbl : Fin T → ℝ) (n : Fin N) (ω : Fin Ω) :
@@ -600,7 +602,7 @@ lemma isCentralizedFeasible_def [NeZero T] (z : CentralizedVar N T Ω sOc) :
       (∀ n ω t, IsBinary (z.bBr n ω t) ∧ ∀ i, IsBinary (z.bOc n ω t i)) ∧
       (∀ ω t, M.SatisfiesPowerBalance (fun n ↦ z.pH n ω t) (z.e ω t)
         (z.deltaUp ω t) (z.deltaDown ω t) ω t) ∧
-      (∀ t, M.SatisfiesBiddingCurveMonotonicity (fun ω ↦ z.e ω t) t) := Iff.rfl
+      (∀ t, M.SatisfiesBiddingCurveMonotonicity (fun ω ↦ z.e ω t) t) := by rfl
 
 lemma isCentralizedLPRelaxFeasible_def [NeZero T] (z : CentralizedVar N T Ω sOc) :
     M.IsCentralizedLPRelaxFeasible z ↔
@@ -621,7 +623,7 @@ lemma isCentralizedLPRelaxFeasible_def [NeZero T] (z : CentralizedVar N T Ω sOc
         ∀ i, 0 ≤ z.bOc n ω t i ∧ z.bOc n ω t i ≤ 1) ∧
       (∀ ω t, M.SatisfiesPowerBalance (fun n ↦ z.pH n ω t) (z.e ω t)
         (z.deltaUp ω t) (z.deltaDown ω t) ω t) ∧
-      (∀ t, M.SatisfiesBiddingCurveMonotonicity (fun ω ↦ z.e ω t) t) := Iff.rfl
+      (∀ t, M.SatisfiesBiddingCurveMonotonicity (fun ω ↦ z.e ω t) t) := by rfl
 
 end CascadeVPP
 

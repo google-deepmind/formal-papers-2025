@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Beomhan Baek, Minhak Song, Chulhee Yun,
    "Implicit Bias of Per-sample Adam on Separable Data: Departure from the Full-batch Regime",
-   arXiv:2510.26303 (v1), https://arxiv.org/abs/2510.26303. Original paper copyright (c) 2026
+   arXiv:2510.26303 (v3), https://arxiv.org/abs/2510.26303. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -61,7 +61,7 @@ All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `arXiv:2510.26303v1` (`1_appendix.tex`):
+Anchored to `arXiv:2510.26303v3` (`1_appendix.tex`):
 - Appendix H (`1_appendix.tex:1136-1239`): `lemma:proxy`, `lemma:small_loss_linsep`,
   `lemma:losses_prop`, `lemma:losses_prop2`, `lemma:logistic`, polynomial learning rate
   admissibility (Zhang et al., Lemma C.1), `lemma:bernoulli`, Stolz–Cesàro, Brouwer fixed point.

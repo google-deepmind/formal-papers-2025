@@ -50,7 +50,10 @@ and joint intended-domain non-vacuity theorems from Sebastian Schaffer and Lukas
   `darcyBSplineConductivity_mem_Icc`, `uniformlyEllipticOn_darcyBSplineConductivity`,
   `darcyBSplineSolutionOp`, `existsUnique_weakDarcy_bspline_Icc`,
   `darcyBSplineConductivity_mem_Ioo_darcy`, `exists_uniformlyEllipticOn_darcyBSplineConductivity`,
-  `existsUnique_weakDarcy_bspline`, `darcySampleBeta`, `darcyBSplineConductivity_darcySampleBeta`.
+  `existsUnique_weakDarcy_bspline`, `darcySampleBeta`, `darcyBSplineConductivity_darcySampleBeta`,
+  and the exterior equidistant ghost-knot counterparts `darcyGhostBSplineConductivity`,
+  `darcyGhostBSplineSource`, `existsUnique_weakDarcy_ghostBSpline`,
+  `darcyGhostBSplineConductivity_darcySampleBeta`, `darcyGhostBSpline_pipeline_spec`.
 * **Parametric penalty zero-loss & joint non-vacuity (`Sections 3–4`)**: `paramBatchPDELoss`,
   `paramBatchPILoss`, `paramBatchPDELoss_sinScreenedPoissonSol`,
   `batchBoundaryLoss_sinScreenedPoissonSol`, `paramBatchPILoss_sinScreenedPoissonSol`,
@@ -62,7 +65,7 @@ From `main_arxiv.tex` (`arXiv:2509.07687v1`):
 * **Section 4.3 (`lines 393–414`)**: `scaleScreening`, `screenedCondKernel`,
   `encodeScreenedPILNO`–`screenedPoissonPILNOArch_spec`, `screenedPoissonTestBatch_zero_loss`.
 * **Section 4.4 (`lines 416–454`)**: `darcyCondKernel`–`darcyPILNOArch_spec`,
-  `DarcyBSplineIdx`–`darcyBSplineConductivity_darcySampleBeta`.
+  `DarcyBSplineIdx`–`darcyGhostBSpline_pipeline_spec`.
 * **Sections 3.1–3.3 & 4.1–4.4 (lines 242–454)**: `paramBatchPDELoss`–`poissonTestBatch_zero_loss`,
   `pilno_paper_joint_nonvacuity`.
 
@@ -73,10 +76,11 @@ From `main_arxiv.tex` (`arXiv:2509.07687v1`):
 * **Section 4.4 (`lines 433–437`)**: Unshared factors `ψ_t, φ_t` on `(x, c(x)) ∈ ℝ³` give `256471`
   total asymmetric parameters (`darcyPILNO_asymParamCount_eq`). On finite `DarcyBSplineIdx`,
   `β_i ∈ (1 / 5, 1)` automatically yields strict uniform ellipticity bounds
-  `1 / 5 < min_i β_i ≤ max_i β_i < 1` (`existsUnique_weakDarcy_bspline`).
+  `1 / 5 < min_i β_i ≤ max_i β_i < 1` (`existsUnique_weakDarcy_bspline` and
+  `existsUnique_weakDarcy_ghostBSpline`).
 -/
 
-@[expose] public section
+public section
 namespace Papers.arxiv_2509_07687
 open NeuralNetwork
 open scoped ContDiff Matrix Topology
@@ -88,7 +92,7 @@ variable {d : ℕ}
 def snocEuclid (x : EuclideanSpace ℝ (Fin d)) (p : ℝ) : EuclideanSpace ℝ (Fin (d + 1)) :=
   WithLp.toLp 2 (Fin.snoc (α := fun _ ↦ ℝ) (WithLp.ofLp x) p)
 lemma snocEuclid_def (x : EuclideanSpace ℝ (Fin d)) (p : ℝ) :
-    snocEuclid x p = WithLp.toLp 2 (Fin.snoc (α := fun _ ↦ ℝ) (WithLp.ofLp x) p) := rfl
+    snocEuclid x p = WithLp.toLp 2 (Fin.snoc (α := fun _ ↦ ℝ) (WithLp.ofLp x) p)  := by rfl
 @[simp, grind =] lemma snocEuclid_castSucc (x : EuclideanSpace ℝ (Fin d)) (p : ℝ) (i : Fin d) :
     snocEuclid x p i.castSucc = x i := Fin.snoc_castSucc (α := fun _ ↦ ℝ) p (WithLp.ofLp x) i
 @[simp, grind =] lemma snocEuclid_last (x : EuclideanSpace ℝ (Fin d)) (p : ℝ) :
@@ -97,9 +101,9 @@ lemma snocEuclid_def (x : EuclideanSpace ℝ (Fin d)) (p : ℝ) :
 def initEuclid (z : EuclideanSpace ℝ (Fin (d + 1))) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 (Fin.init (WithLp.ofLp z))
 lemma initEuclid_def (z : EuclideanSpace ℝ (Fin (d + 1))) :
-    initEuclid z = WithLp.toLp 2 (Fin.init (WithLp.ofLp z)) := rfl
+    initEuclid z = WithLp.toLp 2 (Fin.init (WithLp.ofLp z))  := by rfl
 @[simp, grind =] lemma initEuclid_apply (z : EuclideanSpace ℝ (Fin (d + 1))) (i : Fin d) :
-    initEuclid z i = z i.castSucc := rfl
+    initEuclid z i = z i.castSucc  := by rfl
 @[simp, grind =] theorem initEuclid_snocEuclid (x : EuclideanSpace ℝ (Fin d)) (p : ℝ) :
     initEuclid (snocEuclid x p) = x := by ext i; simp
 @[simp, grind =] theorem snocEuclid_initEuclid_last (z : EuclideanSpace ℝ (Fin (d + 1))) :
@@ -135,7 +139,7 @@ section ScreenedPoissonPILNO
 variable {d d_in d_out S R T N : ℕ}
 /-- Normalized screening coordinate `s ↦ s / 30` (`Section 4.3`, line 402). -/
 noncomputable def scaleScreening (s : ℝ) : ℝ := s / 30
-lemma scaleScreening_def (s : ℝ) : scaleScreening s = s / 30 := rfl
+lemma scaleScreening_def (s : ℝ) : scaleScreening s = s / 30  := by rfl
 @[simp, grind =] theorem scaleScreening_zero : scaleScreening 0 = 0 := by
   rw [scaleScreening_def]; norm_num
 @[simp, grind =] theorem scaleScreening_fifteen : scaleScreening 15 = 1 / 2 := by
@@ -161,7 +165,7 @@ noncomputable def screenedCondKernel (φ : EuclideanSpace ℝ (Fin (d + 1)) → 
   symmLowRankKernel (fun z ↦ φ (snocEuclid z (scaleScreening s))) x y
 lemma screenedCondKernel_def (φ : EuclideanSpace ℝ (Fin (d + 1)) → Fin R → ℝ) (s : ℝ)
     (x y : EuclideanSpace ℝ (Fin d)) : screenedCondKernel φ s x y =
-      symmLowRankKernel (fun z ↦ φ (snocEuclid z (scaleScreening s))) x y := rfl
+      symmLowRankKernel (fun z ↦ φ (snocEuclid z (scaleScreening s))) x y  := by rfl
 @[simp, grind =] lemma screenedCondKernel_apply (φ : EuclideanSpace ℝ (Fin (d + 1)) → Fin R → ℝ)
     (s : ℝ) (x y : EuclideanSpace ℝ (Fin d)) : screenedCondKernel φ s x y =
       dotProduct (φ (snocEuclid x (scaleScreening s))) (φ (snocEuclid y (scaleScreening s))) := by
@@ -191,7 +195,7 @@ lemma encodeScreenedPILNO_def (arch : PILNOArch (d + 1) d_in d_out S R T) (σ : 
     (ε volΩ s : ℝ) (X : Fin N → EuclideanSpace ℝ (Fin d))
     (f : EuclideanSpace ℝ (Fin d) → Fin d_in → ℝ) : encodeScreenedPILNO arch σ ε volΩ s X f =
       encodePILNO arch σ ε volΩ (fun i ↦ snocEuclid (X i) (scaleScreening s))
-        (fun z ↦ f (initEuclid z)) := rfl
+        (fun z ↦ f (initEuclid z))  := by rfl
 /-- Conditional Screened-Poisson PILNO decoder evaluating `arch` at `(y, s / 30)`. -/
 noncomputable def decodeScreenedPILNO (arch : PILNOArch (d + 1) d_in d_out S R T) (σ : ℝ → ℝ)
     (s : ℝ) (Z : Matrix (Fin R) (Fin S) ℝ) (y : EuclideanSpace ℝ (Fin d)) : Fin d_out → ℝ :=
@@ -199,7 +203,7 @@ noncomputable def decodeScreenedPILNO (arch : PILNOArch (d + 1) d_in d_out S R T
 lemma decodeScreenedPILNO_def (arch : PILNOArch (d + 1) d_in d_out S R T) (σ : ℝ → ℝ) (s : ℝ)
     (Z : Matrix (Fin R) (Fin S) ℝ) (y : EuclideanSpace ℝ (Fin d)) :
     decodeScreenedPILNO arch σ s Z y =
-      decodePointPILNO arch σ Z (snocEuclid y (scaleScreening s)) := rfl
+      decodePointPILNO arch σ Z (snocEuclid y (scaleScreening s))  := by rfl
 /-- End-to-end conditional Screened-Poisson PILNO operator at target point `y ∈ ℝ^d`. -/
 noncomputable def evalScreenedPILNO (arch : PILNOArch (d + 1) d_in d_out S R T) (σ : ℝ → ℝ)
     (ε volΩ s : ℝ) (X : Fin N → EuclideanSpace ℝ (Fin d))
@@ -210,7 +214,7 @@ lemma evalScreenedPILNO_def (arch : PILNOArch (d + 1) d_in d_out S R T) (σ : �
     (X : Fin N → EuclideanSpace ℝ (Fin d)) (f : EuclideanSpace ℝ (Fin d) → Fin d_in → ℝ)
     (y : EuclideanSpace ℝ (Fin d)) : evalScreenedPILNO arch σ ε volΩ s X f y =
       evalPILNO arch σ ε volΩ (fun i ↦ snocEuclid (X i) (scaleScreening s))
-        (fun z ↦ f (initEuclid z)) (snocEuclid y (scaleScreening s)) := rfl
+        (fun z ↦ f (initEuclid z)) (snocEuclid y (scaleScreening s))  := by rfl
 /-- Scalar-output conditional Screened-Poisson PILNO prediction (`d_out = 1`). -/
 noncomputable def evalScreenedPILNOScalar (arch : PILNOArch (d + 1) d_in 1 S R T) (σ : ℝ → ℝ)
     (ε volΩ s : ℝ) (X : Fin N → EuclideanSpace ℝ (Fin d))
@@ -219,14 +223,15 @@ noncomputable def evalScreenedPILNOScalar (arch : PILNOArch (d + 1) d_in 1 S R T
 lemma evalScreenedPILNOScalar_def (arch : PILNOArch (d + 1) d_in 1 S R T) (σ : ℝ → ℝ)
     (ε volΩ s : ℝ) (X : Fin N → EuclideanSpace ℝ (Fin d))
     (f : EuclideanSpace ℝ (Fin d) → Fin d_in → ℝ) (y : EuclideanSpace ℝ (Fin d)) :
-    evalScreenedPILNOScalar arch σ ε volΩ s X f y = evalScreenedPILNO arch σ ε volΩ s X f y 0 := rfl
+    evalScreenedPILNOScalar arch σ ε volΩ s X f y =
+      evalScreenedPILNO arch σ ε volΩ s X f y 0 := by rfl
 /-- Encoder–decoder factorization of the conditional Screened-Poisson PILNO operator. -/
 theorem evalScreenedPILNO_eq_encode_decode (arch : PILNOArch (d + 1) d_in d_out S R T) (σ : ℝ → ℝ)
     (ε volΩ s : ℝ) (X : Fin N → EuclideanSpace ℝ (Fin d))
     (f : EuclideanSpace ℝ (Fin d) → Fin d_in → ℝ) (y : EuclideanSpace ℝ (Fin d)) :
     evalScreenedPILNO arch σ ε volΩ s X f y =
       decodeScreenedPILNO arch σ s (encodeScreenedPILNO arch σ ε volΩ s X f) y := by
-  rw [evalScreenedPILNO_def, decodeScreenedPILNO_def, encodeScreenedPILNO_def,
+  rw [evalScreenedPILNO_def arch, decodeScreenedPILNO_def arch, encodeScreenedPILNO_def arch,
     evalPILNO_eq_encode_decode]
 @[simp, grind =] theorem evalScreenedPILNOScalar_apply (arch : PILNOArch (d + 1) d_in 1 S R T)
     (σ : ℝ → ℝ) (ε volΩ s : ℝ) (X : Fin N → EuclideanSpace ℝ (Fin d))
@@ -329,7 +334,7 @@ def darcyCondKernel (ψ φ : EuclideanSpace ℝ (Fin (d + 1)) → Fin R → ℝ)
 lemma darcyCondKernel_def (ψ φ : EuclideanSpace ℝ (Fin (d + 1)) → Fin R → ℝ)
     (c : EuclideanSpace ℝ (Fin d) → ℝ) (x y : EuclideanSpace ℝ (Fin d)) :
     darcyCondKernel ψ φ c x y =
-      lowRankKernel (fun z ↦ ψ (snocEuclid z (c z))) (fun z ↦ φ (snocEuclid z (c z))) x y := rfl
+      lowRankKernel (fun z ↦ ψ (snocEuclid z (c z))) (fun z ↦ φ (snocEuclid z (c z))) x y  := by rfl
 @[simp, grind =] lemma darcyCondKernel_apply (ψ φ : EuclideanSpace ℝ (Fin (d + 1)) → Fin R → ℝ)
     (c : EuclideanSpace ℝ (Fin d) → ℝ) (x y : EuclideanSpace ℝ (Fin d)) :
     darcyCondKernel ψ φ c x y = dotProduct (ψ (snocEuclid x (c x))) (φ (snocEuclid y (c y))) := by
@@ -376,7 +381,7 @@ lemma encodeDarcyPILNO_def (arch : PILNOArch (d + 1) d_in d_out S R T) (σ : ℝ
     (c : EuclideanSpace ℝ (Fin d) → ℝ) (X : Fin N → EuclideanSpace ℝ (Fin d))
     (f : EuclideanSpace ℝ (Fin d) → Fin d_in → ℝ) : encodeDarcyPILNO arch σ ε volΩ c X f =
       encodePILNO arch σ ε volΩ (fun i ↦ snocEuclid (X i) (c (X i)))
-        (fun z ↦ f (initEuclid z)) := rfl
+        (fun z ↦ f (initEuclid z))  := by rfl
 /-- Conditional Darcy PILNO decoder evaluating `arch` at `(y, c(y))`. -/
 def decodeDarcyPILNO (arch : PILNOArch (d + 1) d_in d_out S R T) (σ : ℝ → ℝ)
     (c : EuclideanSpace ℝ (Fin d) → ℝ) (Z : Matrix (Fin R) (Fin S) ℝ)
@@ -384,7 +389,7 @@ def decodeDarcyPILNO (arch : PILNOArch (d + 1) d_in d_out S R T) (σ : ℝ → �
 lemma decodeDarcyPILNO_def (arch : PILNOArch (d + 1) d_in d_out S R T) (σ : ℝ → ℝ)
     (c : EuclideanSpace ℝ (Fin d) → ℝ) (Z : Matrix (Fin R) (Fin S) ℝ)
     (y : EuclideanSpace ℝ (Fin d)) :
-    decodeDarcyPILNO arch σ c Z y = decodePointPILNO arch σ Z (snocEuclid y (c y)) := rfl
+    decodeDarcyPILNO arch σ c Z y = decodePointPILNO arch σ Z (snocEuclid y (c y))  := by rfl
 /-- End-to-end conditional Darcy PILNO operator at target point `y ∈ ℝ^d`. -/
 noncomputable def evalDarcyPILNO (arch : PILNOArch (d + 1) d_in d_out S R T) (σ : ℝ → ℝ)
     (ε volΩ : ℝ) (c : EuclideanSpace ℝ (Fin d) → ℝ) (X : Fin N → EuclideanSpace ℝ (Fin d))
@@ -394,8 +399,9 @@ noncomputable def evalDarcyPILNO (arch : PILNOArch (d + 1) d_in d_out S R T) (σ
 lemma evalDarcyPILNO_def (arch : PILNOArch (d + 1) d_in d_out S R T) (σ : ℝ → ℝ) (ε volΩ : ℝ)
     (c : EuclideanSpace ℝ (Fin d) → ℝ) (X : Fin N → EuclideanSpace ℝ (Fin d))
     (f : EuclideanSpace ℝ (Fin d) → Fin d_in → ℝ) (y : EuclideanSpace ℝ (Fin d)) :
-    evalDarcyPILNO arch σ ε volΩ c X f y = evalPILNO arch σ ε volΩ
-      (fun i ↦ snocEuclid (X i) (c (X i))) (fun z ↦ f (initEuclid z)) (snocEuclid y (c y)) := rfl
+    evalDarcyPILNO arch σ ε volΩ c X f y =
+      evalPILNO arch σ ε volΩ (fun i ↦ snocEuclid (X i) (c (X i)))
+        (fun z ↦ f (initEuclid z)) (snocEuclid y (c y)) := by rfl
 /-- Scalar-output conditional Darcy PILNO prediction (`d_out = 1`). -/
 noncomputable def evalDarcyPILNOScalar (arch : PILNOArch (d + 1) d_in 1 S R T) (σ : ℝ → ℝ)
     (ε volΩ : ℝ) (c : EuclideanSpace ℝ (Fin d) → ℝ) (X : Fin N → EuclideanSpace ℝ (Fin d))
@@ -404,14 +410,15 @@ noncomputable def evalDarcyPILNOScalar (arch : PILNOArch (d + 1) d_in 1 S R T) (
 lemma evalDarcyPILNOScalar_def (arch : PILNOArch (d + 1) d_in 1 S R T) (σ : ℝ → ℝ) (ε volΩ : ℝ)
     (c : EuclideanSpace ℝ (Fin d) → ℝ) (X : Fin N → EuclideanSpace ℝ (Fin d))
     (f : EuclideanSpace ℝ (Fin d) → Fin d_in → ℝ) (y : EuclideanSpace ℝ (Fin d)) :
-    evalDarcyPILNOScalar arch σ ε volΩ c X f y = evalDarcyPILNO arch σ ε volΩ c X f y 0 := rfl
+    evalDarcyPILNOScalar arch σ ε volΩ c X f y = evalDarcyPILNO arch σ ε volΩ c X f y 0  := by rfl
 /-- Encoder–decoder factorization of the conditional Darcy PILNO operator. -/
 theorem evalDarcyPILNO_eq_encode_decode (arch : PILNOArch (d + 1) d_in d_out S R T) (σ : ℝ → ℝ)
     (ε volΩ : ℝ) (c : EuclideanSpace ℝ (Fin d) → ℝ) (X : Fin N → EuclideanSpace ℝ (Fin d))
     (f : EuclideanSpace ℝ (Fin d) → Fin d_in → ℝ) (y : EuclideanSpace ℝ (Fin d)) :
     evalDarcyPILNO arch σ ε volΩ c X f y =
       decodeDarcyPILNO arch σ c (encodeDarcyPILNO arch σ ε volΩ c X f) y := by
-  rw [evalDarcyPILNO_def, decodeDarcyPILNO_def, encodeDarcyPILNO_def, evalPILNO_eq_encode_decode]
+  rw [evalDarcyPILNO_def arch, decodeDarcyPILNO_def arch, encodeDarcyPILNO_def arch,
+    evalPILNO_eq_encode_decode]
 @[simp, grind =] theorem evalDarcyPILNOScalar_apply (arch : PILNOArch (d + 1) d_in 1 S R T)
     (σ : ℝ → ℝ) (ε volΩ : ℝ) (c : EuclideanSpace ℝ (Fin d) → ℝ)
     (X : Fin N → EuclideanSpace ℝ (Fin d)) (f : EuclideanSpace ℝ (Fin d) → Fin d_in → ℝ)
@@ -518,14 +525,14 @@ noncomputable def darcyBSplineConductivity (β : DarcyBSplineIdx → ℝ)
   evalBSplineAnsatz (fun _ ↦ 5) 3 (fun _ ↦ -1 / 2) (fun _ ↦ 1 / 2) β x
 lemma darcyBSplineConductivity_def (β : DarcyBSplineIdx → ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     darcyBSplineConductivity β x =
-      evalBSplineAnsatz (fun _ ↦ 5) 3 (fun _ ↦ -1 / 2) (fun _ ↦ 1 / 2) β x := rfl
+      evalBSplineAnsatz (fun _ ↦ 5) 3 (fun _ ↦ -1 / 2) (fun _ ↦ 1 / 2) β x  := by rfl
 /-- Section 4.4 64-mode B-spline Darcy source function `f(x)` on `[-1/2, 1/2]²`. -/
 noncomputable def darcyBSplineSource (C_f : DarcyBSplineIdx → ℝ)
     (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   evalBSplineAnsatz (fun _ ↦ 5) 3 (fun _ ↦ -1 / 2) (fun _ ↦ 1 / 2) C_f x
 lemma darcyBSplineSource_def (C_f : DarcyBSplineIdx → ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     darcyBSplineSource C_f x =
-      evalBSplineAnsatz (fun _ ↦ 5) 3 (fun _ ↦ -1 / 2) (fun _ ↦ 1 / 2) C_f x := rfl
+      evalBSplineAnsatz (fun _ ↦ 5) 3 (fun _ ↦ -1 / 2) (fun _ ↦ 1 / 2) C_f x  := by rfl
 /-- The B-spline box `closedBox (fun _ ↦ -1 / 2) (fun _ ↦ 1 / 2)` equals `closedUnitBox2D`. -/
 theorem closedBox_half_eq_closedUnitBox2D :
     closedBox (fun _ : Fin 2 ↦ (-1 / 2 : ℝ)) (fun _ : Fin 2 ↦ (1 / 2 : ℝ)) = closedUnitBox2D := by
@@ -637,7 +644,7 @@ theorem existsUnique_weakDarcy_bspline {β : DarcyBSplineIdx → ℝ}
 noncomputable def darcySampleBeta : DarcyBSplineIdx → ℝ :=
   fun idx ↦ if idx = (fun _ ↦ Fin.last 7) then (4 / 5 : ℝ) else (2 / 5 : ℝ)
 lemma darcySampleBeta_def (idx : DarcyBSplineIdx) : darcySampleBeta idx =
-    if idx = (fun _ ↦ Fin.last 7) then (4 / 5 : ℝ) else (2 / 5 : ℝ) := rfl
+    if idx = (fun _ ↦ Fin.last 7) then (4 / 5 : ℝ) else (2 / 5 : ℝ)  := by rfl
 /-- Exact interior (`0 ↦ 2 / 5`) and corner (`(1/2, 1/2) ↦ 4 / 5`) evaluation of
 `darcyBSplineConductivity darcySampleBeta`, witnessing spatial non-constancy in `(1 / 5, 1)`. -/
 theorem darcyBSplineConductivity_darcySampleBeta :
@@ -670,7 +677,7 @@ theorem darcyBSplineConductivity_darcySampleBeta :
       rw [darcyBSplineConductivity_def, evalBSplineAnsatz_def, evalBSplineAnsatz_def]
       refine Finset.sum_congr rfl fun idx _ ↦ ?_
       rw [darcySampleBeta_def]; split_ifs with hidx
-      · subst hidx; have h00 : (0 : EuclideanSpace ℝ (Fin 2)) 0 = 0 := rfl
+      · subst hidx; have h00 : (0 : EuclideanSpace ℝ (Fin 2)) 0 = 0  := by rfl
         rw [tensorBSplineBasis_apply, Fin.prod_univ_two, h00, hu_zero, zero_mul, mul_zero, mul_zero]
       · rfl
     rw [hsum_eq, evalBSplineAnsatz_const (by decide : 1 ≤ 3) half_lt_half (2 / 5) h0_box]
@@ -692,6 +699,230 @@ theorem darcyBSplineConductivity_darcySampleBeta :
         Finset.prod_eq_zero (Finset.mem_univ j) (by rw [hcoord, hu_half, ite_eq_right hj]),
         mul_zero]
     · intro hnot; exact absurd (Finset.mem_univ _) hnot
+
+/-- Section 4.4 64-mode exterior equidistant ghost-knot B-spline Darcy diffusion coefficient
+`c(x)` on `[-1/2, 1/2]²` (`main_arxiv.tex:251, 437`). -/
+noncomputable def darcyGhostBSplineConductivity (β : DarcyBSplineIdx → ℝ)
+    (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+  evalGhostBSplineAnsatz (fun _ ↦ 5) 3 (fun _ ↦ -1 / 2) (fun _ ↦ 1 / 2) β x
+lemma darcyGhostBSplineConductivity_def (β : DarcyBSplineIdx → ℝ)
+    (x : EuclideanSpace ℝ (Fin 2)) :
+    darcyGhostBSplineConductivity β x =
+      evalGhostBSplineAnsatz (fun _ ↦ 5) 3 (fun _ ↦ -1 / 2) (fun _ ↦ 1 / 2) β x  := by rfl
+/-- Section 4.4 64-mode exterior equidistant ghost-knot B-spline Darcy source `f(x)`. -/
+noncomputable def darcyGhostBSplineSource (C_f : DarcyBSplineIdx → ℝ)
+    (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+  evalGhostBSplineAnsatz (fun _ ↦ 5) 3 (fun _ ↦ -1 / 2) (fun _ ↦ 1 / 2) C_f x
+lemma darcyGhostBSplineSource_def (C_f : DarcyBSplineIdx → ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
+    darcyGhostBSplineSource C_f x =
+      evalGhostBSplineAnsatz (fun _ ↦ 5) 3 (fun _ ↦ -1 / 2) (fun _ ↦ 1 / 2) C_f x  := by rfl
+/-- Borel measurability of `darcyGhostBSplineConductivity β` on `ℝ²`. -/
+theorem measurable_darcyGhostBSplineConductivity (β : DarcyBSplineIdx → ℝ) :
+    Measurable (darcyGhostBSplineConductivity β) :=
+  measurable_evalGhostBSplineAnsatz (fun _ ↦ 5) 3 (fun _ ↦ -1 / 2) (fun _ ↦ 1 / 2) β
+/-- Borel measurability of `darcyGhostBSplineSource C_f` on `ℝ²`. -/
+theorem measurable_darcyGhostBSplineSource (C_f : DarcyBSplineIdx → ℝ) :
+    Measurable (darcyGhostBSplineSource C_f) :=
+  measurable_evalGhostBSplineAnsatz (fun _ ↦ 5) 3 (fun _ ↦ -1 / 2) (fun _ ↦ 1 / 2) C_f
+
+/-- Every 64-mode ghost-knot B-spline source `darcyGhostBSplineSource C_f` lies in
+`L²(openUnitBox2D)`. -/
+theorem memLp_darcyGhostBSplineSource (C_f : DarcyBSplineIdx → ℝ) :
+    MeasureTheory.MemLp (darcyGhostBSplineSource C_f) 2
+      (MeasureTheory.volume.restrict (openUnitBox2D : Set (EuclideanSpace ℝ (Fin 2)))) := by
+  have : MeasureTheory.IsFiniteMeasure
+      (MeasureTheory.volume.restrict (openUnitBox2D : Set (EuclideanSpace ℝ (Fin 2)))) :=
+    MeasureTheory.isFiniteMeasure_restrict.mpr isBounded_openUnitBox2D.measure_lt_top.ne
+  let a : ℝ := Finset.univ.inf' Finset.univ_nonempty C_f
+  let b : ℝ := Finset.univ.sup' Finset.univ_nonempty C_f
+  have hC : ∀ idx, C_f idx ∈ Set.Icc a b := fun idx ↦
+    ⟨Finset.inf'_le C_f (Finset.mem_univ idx), Finset.le_sup' C_f (Finset.mem_univ idx)⟩
+  refine MeasureTheory.MemLp.of_bound
+    (measurable_darcyGhostBSplineSource C_f).aestronglyMeasurable (max |a| |b|) ?_
+  filter_upwards [MeasureTheory.ae_restrict_mem openUnitBox2D.isOpen.measurableSet] with x hx
+  have hx_box : x ∈ closedBox (fun _ : Fin 2 ↦ (-1 / 2 : ℝ)) (fun _ : Fin 2 ↦ (1 / 2 : ℝ)) := by
+    rw [closedBox_half_eq_closedUnitBox2D]; exact openUnitBox2D_subset_closedUnitBox2D hx
+  simpa only [Real.norm_eq_abs, ← darcyGhostBSplineSource_def] using
+    abs_evalGhostBSplineAnsatz_le_max (by decide : 2 ≤ 3) half_lt_half hC hx_box
+/-- Closed-interval convex-hull bound for `darcyGhostBSplineConductivity β` on
+`closedUnitBox2D`. -/
+theorem darcyGhostBSplineConductivity_mem_Icc {β : DarcyBSplineIdx → ℝ} {c_min c_max : ℝ}
+    (hβ : ∀ idx, β idx ∈ Set.Icc c_min c_max) {x : EuclideanSpace ℝ (Fin 2)}
+    (hx : x ∈ closedUnitBox2D) : darcyGhostBSplineConductivity β x ∈ Set.Icc c_min c_max := by
+  rw [darcyGhostBSplineConductivity_def]; rw [← closedBox_half_eq_closedUnitBox2D] at hx
+  exact evalGhostBSplineAnsatz_mem_Icc (by decide : 2 ≤ 3) half_lt_half hβ hx
+/-- Uniform ellipticity on `openUnitBox2D` of `darcyGhostBSplineConductivity β x • 1`. -/
+theorem uniformlyEllipticOn_darcyGhostBSplineConductivity {β : DarcyBSplineIdx → ℝ}
+    {c_min c_max : ℝ} (hc_min : 0 < c_min) (hc_le : c_min ≤ c_max)
+    (hβ : ∀ idx, β idx ∈ Set.Icc c_min c_max) :
+    TauCeti.PDE.UniformlyEllipticOn (openUnitBox2D : Set (EuclideanSpace ℝ (Fin 2)))
+      (fun x ↦ darcyGhostBSplineConductivity β x • (1 : Matrix (Fin 2) (Fin 2) ℝ))
+      c_min c_max :=
+  uniformlyEllipticOn_darcyConductivity hc_min hc_le fun _ hx ↦
+    darcyGhostBSplineConductivity_mem_Icc hβ (openUnitBox2D_subset_closedUnitBox2D hx)
+/-- End-to-end 64-mode ghost-knot B-spline Darcy `H¹₀(openUnitBox2D)` weak solution operator. -/
+noncomputable def darcyGhostBSplineSolutionOp {β : DarcyBSplineIdx → ℝ} {c_min c_max : ℝ}
+    (hc_min : 0 < c_min) (hc_le : c_min ≤ c_max) (hβ : ∀ idx, β idx ∈ Set.Icc c_min c_max)
+    (C_f : DarcyBSplineIdx → ℝ) : TauCeti.W1p0 MeasureTheory.volume openUnitBox2D 2 :=
+  darcySolutionOp (measurable_darcyGhostBSplineConductivity β).aestronglyMeasurable hc_min hc_le
+    (fun _ hx ↦ darcyGhostBSplineConductivity_mem_Icc hβ (openUnitBox2D_subset_closedUnitBox2D hx))
+    ((memLp_darcyGhostBSplineSource C_f).toLp (darcyGhostBSplineSource C_f))
+/-- Unique weak solvability in `H¹₀(openUnitBox2D)` for any 64-mode ghost-knot B-spline
+conductivity `β` in `[c_min, c_max]` (`0 < c_min ≤ c_max`) and source tensor `C_f`. -/
+theorem existsUnique_weakDarcy_ghostBSpline_Icc {β : DarcyBSplineIdx → ℝ} {c_min c_max : ℝ}
+    (hc_min : 0 < c_min) (hc_le : c_min ≤ c_max) (hβ : ∀ idx, β idx ∈ Set.Icc c_min c_max)
+    (C_f : DarcyBSplineIdx → ℝ) : ∃! u : TauCeti.W1p0 MeasureTheory.volume openUnitBox2D 2,
+      TauCeti.PDE.IsWeakSolutionDirichlet
+        (fun x ↦ darcyGhostBSplineConductivity β x • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 0 0
+        ((memLp_darcyGhostBSplineSource C_f).toLp (darcyGhostBSplineSource C_f)) u :=
+  existsUnique_weakDarcy_openUnitBox2D
+    (measurable_darcyGhostBSplineConductivity β).aestronglyMeasurable hc_min hc_le
+    (fun _ hx ↦ darcyGhostBSplineConductivity_mem_Icc hβ (openUnitBox2D_subset_closedUnitBox2D hx))
+    ((memLp_darcyGhostBSplineSource C_f).toLp (darcyGhostBSplineSource C_f))
+
+/-- Strict range guarantee for `darcyGhostBSplineConductivity`: `β idx ∈ (1 / 5, 1)` keeps
+`darcyGhostBSplineConductivity β x ∈ (1 / 5, 1)` across `closedUnitBox2D`. -/
+theorem darcyGhostBSplineConductivity_mem_Ioo_darcy {β : DarcyBSplineIdx → ℝ}
+    (hβ : ∀ idx, β idx ∈ Set.Ioo (1 / 5 : ℝ) 1) {x : EuclideanSpace ℝ (Fin 2)}
+    (hx : x ∈ closedUnitBox2D) : darcyGhostBSplineConductivity β x ∈ Set.Ioo (1 / 5 : ℝ) 1 := by
+  rw [darcyGhostBSplineConductivity_def]; rw [← closedBox_half_eq_closedUnitBox2D] at hx
+  exact evalGhostBSplineAnsatz_mem_Ioo_darcy (by decide : 2 ≤ 3) half_lt_half hβ hx
+/-- Automatic uniform ellipticity for `darcyGhostBSplineConductivity` when `β idx ∈ (1 / 5, 1)`. -/
+theorem exists_uniformlyEllipticOn_darcyGhostBSplineConductivity {β : DarcyBSplineIdx → ℝ}
+    (hβ : ∀ idx, β idx ∈ Set.Ioo (1 / 5 : ℝ) 1) :
+    ∃ c_min c_max : ℝ, 1 / 5 < c_min ∧ c_max < 1 ∧
+      TauCeti.PDE.UniformlyEllipticOn (openUnitBox2D : Set (EuclideanSpace ℝ (Fin 2)))
+        (fun x ↦ darcyGhostBSplineConductivity β x • (1 : Matrix (Fin 2) (Fin 2) ℝ))
+        c_min c_max := by
+  let c_min : ℝ := Finset.univ.inf' Finset.univ_nonempty β
+  let c_max : ℝ := Finset.univ.sup' Finset.univ_nonempty β
+  have hmin := (Finset.lt_inf'_iff Finset.univ_nonempty).mpr fun idx _ ↦ (hβ idx).1
+  have hmax := (Finset.sup'_lt_iff Finset.univ_nonempty).mpr fun idx _ ↦ (hβ idx).2
+  have hIcc : ∀ idx, β idx ∈ Set.Icc c_min c_max := fun idx ↦
+    ⟨Finset.inf'_le β (Finset.mem_univ idx), Finset.le_sup' β (Finset.mem_univ idx)⟩
+  exact ⟨c_min, c_max, hmin, hmax, uniformlyEllipticOn_darcyGhostBSplineConductivity
+    (by linarith) ((hIcc (fun _ ↦ 0)).1.trans (hIcc (fun _ ↦ 0)).2) hIcc⟩
+/-- **End-to-end Section 4.4 64-mode ghost-knot B-spline Darcy well-posedness theorem**. -/
+theorem existsUnique_weakDarcy_ghostBSpline {β : DarcyBSplineIdx → ℝ}
+    (hβ : ∀ idx, β idx ∈ Set.Ioo (1 / 5 : ℝ) 1) (C_f : DarcyBSplineIdx → ℝ) :
+    (∀ x ∈ closedUnitBox2D, darcyGhostBSplineConductivity β x ∈ Set.Ioo (1 / 5 : ℝ) 1) ∧
+      (∃ c_min c_max : ℝ, 1 / 5 < c_min ∧ c_max < 1 ∧
+        TauCeti.PDE.UniformlyEllipticOn (openUnitBox2D : Set (EuclideanSpace ℝ (Fin 2)))
+          (fun x ↦ darcyGhostBSplineConductivity β x • (1 : Matrix (Fin 2) (Fin 2) ℝ))
+          c_min c_max) ∧
+      ∃! u : TauCeti.W1p0 MeasureTheory.volume openUnitBox2D 2,
+        TauCeti.PDE.IsWeakSolutionDirichlet
+          (fun x ↦ darcyGhostBSplineConductivity β x • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 0 0
+          ((memLp_darcyGhostBSplineSource C_f).toLp (darcyGhostBSplineSource C_f)) u :=
+  ⟨fun _ hx ↦ darcyGhostBSplineConductivity_mem_Ioo_darcy hβ hx,
+    exists_uniformlyEllipticOn_darcyGhostBSplineConductivity hβ,
+    existsUnique_weakDarcy_ghostBSpline_Icc (by norm_num) (by norm_num)
+      (fun idx ↦ Set.Ioo_subset_Icc_self (hβ idx)) C_f⟩
+
+/-- Exact interior (`0 ↦ 2 / 5`) and corner (`(1 / 2, 1 / 2) ↦ 1 / 2`) evaluation of
+`darcyGhostBSplineConductivity darcySampleBeta`, witnessing spatial non-constancy. -/
+theorem darcyGhostBSplineConductivity_darcySampleBeta :
+    (∀ idx, darcySampleBeta idx ∈ Set.Ioo (1 / 5 : ℝ) 1) ∧
+      darcyGhostBSplineConductivity darcySampleBeta 0 = 2 / 5 ∧
+      darcyGhostBSplineConductivity darcySampleBeta !₂[(1 / 2 : ℝ), (1 / 2 : ℝ)] = 1 / 2 := by
+  let k := ghostUniformKnot 5 3 (-1 / 2) (1 / 2)
+  have hk_mono : Monotone k := monotone_ghostUniformKnot 5 3 (by norm_num)
+  have hk7 : k 7 = 1 / 3 := by dsimp only [k]; rw [ghostUniformKnot_def]; norm_num
+  have hk8 : k 8 = 1 / 2 := by dsimp only [k]; rw [ghostUniformKnot_def]; norm_num
+  have hk9 : k 9 = 2 / 3 := by dsimp only [k]; rw [ghostUniformKnot_def]; norm_num
+  have hk10 : k 10 = 5 / 6 := by dsimp only [k]; rw [ghostUniformKnot_def]; norm_num
+  have hu_zero : ghostUnivariateBSpline 5 3 (-1 / 2) (1 / 2) (Fin.last 7) 0 = 0 := by
+    rw [ghostUnivariateBSpline_def]; change BSpline.basis k 2 7 0 = 0
+    exact BSpline.basis_eq_zero_of_lt hk_mono (by rw [hk7]; norm_num)
+  have hu_half : ghostUnivariateBSpline 5 3 (-1 / 2) (1 / 2) (Fin.last 7) (1 / 2) = 1 / 2 := by
+    rw [ghostUnivariateBSpline_def]; change BSpline.basis k 2 7 (1 / 2) = 1 / 2
+    have hb0_7 : BSpline.basis k 0 7 (1 / 2) = 0 := by
+      rw [BSpline.basis_zero_apply, hk7, hk8]; norm_num
+    have hb0_8 : BSpline.basis k 0 8 (1 / 2) = 1 := by
+      rw [BSpline.basis_zero_apply, hk8, hk9]; norm_num
+    have hb0_9 : BSpline.basis k 0 9 (1 / 2) = 0 := by
+      rw [BSpline.basis_zero_apply, hk9, hk10]; norm_num
+    have hb1_7 : BSpline.basis k 1 7 (1 / 2) = 1 := by
+      rw [BSpline.basis_succ_apply, hb0_7, hb0_8, hk7, hk8, hk9]; norm_num
+    have hb1_8 : BSpline.basis k 1 8 (1 / 2) = 0 := by
+      rw [BSpline.basis_succ_apply, hb0_8, hb0_9, hk8, hk9, hk10]; norm_num
+    rw [BSpline.basis_succ_apply, hb1_7, hb1_8, hk7, hk8, hk9, hk10]; norm_num
+  have hsplit : ∀ x ∈ closedUnitBox2D,
+      darcyGhostBSplineConductivity darcySampleBeta x =
+        2 / 5 + (2 / 5) *
+          ghostTensorBSplineBasis (fun _ ↦ 5) 3 (fun _ ↦ -1 / 2) (fun _ ↦ 1 / 2)
+            (fun _ ↦ Fin.last 7) x := fun x hx ↦ by
+    have hx_box : x ∈ closedBox (fun _ : Fin 2 ↦ (-1 / 2 : ℝ)) (fun _ : Fin 2 ↦ (1 / 2 : ℝ)) := by
+      rwa [closedBox_half_eq_closedUnitBox2D]
+    have hconst := evalGhostBSplineAnsatz_const (r := fun _ : Fin 2 ↦ 5) (by decide : 2 ≤ 3)
+      half_lt_half (2 / 5 : ℝ) hx_box
+    rw [darcyGhostBSplineConductivity_def, evalGhostBSplineAnsatz_def]
+    calc ∑ idx : DarcyBSplineIdx, darcySampleBeta idx *
+            ghostTensorBSplineBasis (fun _ ↦ 5) 3 (fun _ ↦ -1 / 2) (fun _ ↦ 1 / 2) idx x
+        = ∑ idx : DarcyBSplineIdx,
+            ((2 / 5 : ℝ) *
+                ghostTensorBSplineBasis (fun _ ↦ 5) 3 (fun _ ↦ -1 / 2) (fun _ ↦ 1 / 2) idx x +
+              (if idx = (fun _ ↦ Fin.last 7) then (2 / 5 : ℝ) else 0) *
+                ghostTensorBSplineBasis (fun _ ↦ 5) 3 (fun _ ↦ -1 / 2) (fun _ ↦ 1 / 2) idx x) := by
+          refine Finset.sum_congr rfl fun idx _ ↦ ?_
+          rw [darcySampleBeta_def]; split_ifs <;> ring
+      _ = (2 / 5 : ℝ) + (2 / 5 : ℝ) *
+            ghostTensorBSplineBasis (fun _ ↦ 5) 3 (fun _ ↦ -1 / 2) (fun _ ↦ 1 / 2)
+              (fun _ ↦ Fin.last 7) x := by
+          rw [Finset.sum_add_distrib, ← evalGhostBSplineAnsatz_def, hconst]
+          simp [Finset.sum_ite_eq']
+  refine ⟨fun idx ↦ by rw [darcySampleBeta_def]; split_ifs <;> constructor <;> norm_num, ?_, ?_⟩
+  · have h0_mem : (0 : EuclideanSpace ℝ (Fin 2)) ∈ closedUnitBox2D := by
+      rw [mem_closedUnitBox2D_iff]; intro _; norm_num
+    rw [hsplit 0 h0_mem, ghostTensorBSplineBasis_apply, Fin.prod_univ_two]
+    have h00 : (0 : EuclideanSpace ℝ (Fin 2)) 0 = 0 := rfl
+    rw [h00, hu_zero, zero_mul, mul_zero, add_zero]
+  · have hc_mem : (!₂[(1 / 2 : ℝ), (1 / 2 : ℝ)] : EuclideanSpace ℝ (Fin 2)) ∈ closedUnitBox2D := by
+      rw [mem_closedUnitBox2D_iff, Fin.forall_fin_two]; norm_num
+    rw [hsplit !₂[(1 / 2 : ℝ), (1 / 2 : ℝ)] hc_mem, ghostTensorBSplineBasis_apply,
+      Fin.prod_univ_two]
+    have h0 : (!₂[(1 / 2 : ℝ), (1 / 2 : ℝ)] : EuclideanSpace ℝ (Fin 2)) 0 = 1 / 2 := rfl
+    have h1 : (!₂[(1 / 2 : ℝ), (1 / 2 : ℝ)] : EuclideanSpace ℝ (Fin 2)) 1 = 1 / 2 := rfl
+    rw [h0, h1, hu_half]; norm_num
+
+/-- Non-degenerate 64-mode ghost-knot B-spline Darcy witness packaging cardinality, `(0.2, 1)`
+positivity, spatial non-constancy, `L^∞` bound, and unique weak Dirichlet solvability. -/
+theorem darcyGhostBSpline_pipeline_spec :
+    Fintype.card DarcyBSplineIdx = 64 ∧ (∀ idx, darcySampleBeta idx ∈ Set.Ioo (1 / 5 : ℝ) 1) ∧
+      (∀ x ∈ closedUnitBox2D,
+        darcyGhostBSplineConductivity darcySampleBeta x ∈ Set.Ioo (1 / 5 : ℝ) 1) ∧
+      (∃ x ∈ closedUnitBox2D, ∃ y ∈ closedUnitBox2D,
+        darcyGhostBSplineConductivity darcySampleBeta x ≠
+          darcyGhostBSplineConductivity darcySampleBeta y) ∧
+      MeasureTheory.eLpNorm (darcyGhostBSplineConductivity darcySampleBeta) ⊤
+          (MeasureTheory.volume.restrict (openUnitBox2D : Set (EuclideanSpace ℝ (Fin 2)))) ≤
+        ENNReal.ofReal (4 / 5) ∧
+      (∃! u : TauCeti.W1p0 MeasureTheory.volume openUnitBox2D 2,
+        TauCeti.PDE.IsWeakSolutionDirichlet
+          (fun x ↦ darcyGhostBSplineConductivity darcySampleBeta x •
+            (1 : Matrix (Fin 2) (Fin 2) ℝ)) 0 0
+          ((memLp_darcyGhostBSplineSource darcySampleBeta).toLp
+            (darcyGhostBSplineSource darcySampleBeta)) u) := by
+  obtain ⟨hβ_Ioo, hβ_0, hβ_corner⟩ := darcyGhostBSplineConductivity_darcySampleBeta
+  have hpipe := existsUnique_weakDarcy_ghostBSpline hβ_Ioo darcySampleBeta
+  have hβ_Icc : ∀ idx, darcySampleBeta idx ∈ Set.Icc (2 / 5 : ℝ) (4 / 5) := fun idx ↦ by
+    rw [darcySampleBeta_def]; split_ifs <;> constructor <;> norm_num
+  have hlinf : MeasureTheory.eLpNorm (darcyGhostBSplineConductivity darcySampleBeta) ⊤
+      (MeasureTheory.volume.restrict (openUnitBox2D : Set (EuclideanSpace ℝ (Fin 2)))) ≤
+      ENNReal.ofReal (4 / 5) := by
+    have hsub : (openUnitBox2D : Set (EuclideanSpace ℝ (Fin 2))) ⊆
+        closedBox (fun _ : Fin 2 ↦ (-1 / 2 : ℝ)) (fun _ : Fin 2 ↦ (1 / 2 : ℝ)) := by
+      rw [closedBox_half_eq_closedUnitBox2D]; exact openUnitBox2D_subset_closedUnitBox2D
+    rw [← show max |(2 / 5 : ℝ)| |(4 / 5 : ℝ)| = 4 / 5 by norm_num,
+      funext (darcyGhostBSplineConductivity_def darcySampleBeta)]
+    exact eLpNorm_top_evalGhostBSplineAnsatz_le (by decide : 2 ≤ 3) half_lt_half hβ_Icc hsub
+  have h0_mem : (0 : EuclideanSpace ℝ (Fin 2)) ∈ closedUnitBox2D := by
+    rw [mem_closedUnitBox2D_iff]; intro _; norm_num
+  have hc_mem : (!₂[(1 / 2 : ℝ), (1 / 2 : ℝ)] : EuclideanSpace ℝ (Fin 2)) ∈ closedUnitBox2D := by
+    rw [mem_closedUnitBox2D_iff, Fin.forall_fin_two]; norm_num
+  exact ⟨card_darcyBSplineIdx, hβ_Ioo, hpipe.1,
+    ⟨0, h0_mem, !₂[(1 / 2 : ℝ), (1 / 2 : ℝ)], hc_mem, by rw [hβ_0, hβ_corner]; norm_num⟩,
+    hlinf, hpipe.2.2⟩
 end DarcyBSplinePipeline
 
 /-! ### 4. End-to-End Parametric Penalty Zero-Loss and Joint Intended-Domain Non-Vacuity -/
@@ -706,7 +937,7 @@ noncomputable def paramBatchPDELoss (L : Fin p → (X → ℝ) → X → ℝ) (f
   (∑ i : Fin p, NeuralNetwork.physicsLoss (L i) (f i) (Y i) (u i)) / (p : ℝ)
 lemma paramBatchPDELoss_def (L : Fin p → (X → ℝ) → X → ℝ) (f : Fin p → X → ℝ)
     (Y : ∀ i, Fin (M i) → X) (u : Fin p → X → ℝ) : paramBatchPDELoss L f Y u =
-      (∑ i : Fin p, NeuralNetwork.physicsLoss (L i) (f i) (Y i) (u i)) / (p : ℝ) := rfl
+      (∑ i : Fin p, NeuralNetwork.physicsLoss (L i) (f i) (Y i) (u i)) / (p : ℝ)  := by rfl
 @[simp] theorem paramBatchPDELoss_const (L₀ : (X → ℝ) → X → ℝ) (f : Fin p → X → ℝ)
     (Y : ∀ i, Fin (M i) → X) (u : Fin p → X → ℝ) :
     paramBatchPDELoss (fun _ ↦ L₀) f Y u = batchPDELoss L₀ f Y u := by
@@ -723,7 +954,7 @@ noncomputable def paramBatchPILoss (lam : ℝ) (L : Fin p → (X → ℝ) → X 
 lemma paramBatchPILoss_def (lam : ℝ) (L : Fin p → (X → ℝ) → X → ℝ) (f : Fin p → X → ℝ)
     (Y : ∀ i, Fin (M i) → X) (Y_bdry : ∀ i, Fin (Mb i) → X) (u : Fin p → X → ℝ) :
     paramBatchPILoss lam L f Y Y_bdry u =
-      paramBatchPDELoss L f Y u + lam * batchBoundaryLoss Y_bdry u := rfl
+      paramBatchPDELoss L f Y u + lam * batchBoundaryLoss Y_bdry u  := by rfl
 @[simp] theorem paramBatchPILoss_const (lam : ℝ) (L₀ : (X → ℝ) → X → ℝ) (f : Fin p → X → ℝ)
     (Y : ∀ i, Fin (M i) → X) (Y_bdry : ∀ i, Fin (Mb i) → X) (u : Fin p → X → ℝ) :
     paramBatchPILoss lam (fun _ ↦ L₀) f Y Y_bdry u = batchPILoss lam L₀ f Y Y_bdry u := by

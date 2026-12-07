@@ -53,23 +53,23 @@ Robust Control of Nonlinear Systems: An Application to Partial Differential Equa
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2508.21684v1`):
-- `\label{eq:control-system}`, `\label{eq:lin-control-system}`: `ControlAffineSystem`,
+- Eq. (1) (`main.tex:117`), Eq. (2) (`main.tex:173`): `ControlAffineSystem`,
   `LTISystem`, `IsControlAffineTrajectory`, `IsSlidingControlAffineTrajectory`,
   `IsUndisturbedTrajectory`.
-- `\label{eq:LQR}` and Assumption 1 (`main.tex:193-200`): `lqrRunningCost`,
+- Eq. (3) (`main.tex:183-191`) and Assumption 1 (`main.tex:193-200`): `lqrRunningCost`,
   `lqrFiniteHorizonCost`, `IsLQROptimalControlSetup`, `IsDifferentialRiccatiSolution`.
-- `\label{assn:B}` and `main.tex:242-279`: `IsLinearRobustAssumptions`,
+- Assumption 2 (`main.tex:218-224`) and `main.tex:242-279`: `IsLinearRobustAssumptions`,
   `linearQuadraticLyapunov`, `linearRobustTerm`, `linearRegularizedRobustTerm`,
   `linearRobustControl`.
-- `\label{assn:access}`, `\label{alg:ud}`: `linearSimulator`,
+- Assumption 3 (`main.tex:283-290`), Algorithm 1 (`main.tex:329-343`): `linearSimulator`,
   `linearSimHamiltonian`, `algRobustControlKnownB`, `IsAlgRobustSimMinimizer`.
-- `\label{eq:nLQR}`, `\label{eq:ham-nl}`: `nonlinearRunningCost`,
+- Eq. (5) (`main.tex:384-390`), Eq. (6) (`main.tex:463`): `nonlinearRunningCost`,
   `nonlinearFiniteHorizonCost`, `nonlinearOptimalControl`, `IsHJBValueFunction`,
   `IsNonlinearRobustAssumptions`, `nonlinearRobustTerm`, `nonlinearRobustControl`,
   `nonlinearSimulator`, `nonlinearSimHamiltonian`, `nonlinearAlgRobustControlKnownB`,
   `IsNonlinearAlgRobustSimMinimizer`.
-- `\label{alg:ubar}`: `algHamiltonianMinimizer`, `algHamiltonianMinimizerLiteral`.
-- `\label{eq:discrete-pde}`, `\label{eq:DMDc}`: `DiscretizedPDEModel`,
+- Algorithm 2 (`main.tex:768-781`): `algHamiltonianMinimizer`, `algHamiltonianMinimizerLiteral`.
+- Eq. (8) (`main.tex:481`), Eq. (9) (`main.tex:561`): `DiscretizedPDEModel`,
   `DiscretizedPDEModel.toMatchedControlAffine`, `IsDMDcProjection`.
 
 ## Formalization notes
@@ -166,7 +166,7 @@ theorem isControlAffineTrajectory_def [Fintype m] (sys : ControlAffineSystem n m
         HasDerivAt x (sys.a (x t) + sys.b (x t) *ᵥ u t (x t) + sys.d t (x t)) t) := by rfl
 
 /-- Characterization of `IsControlAffineTrajectory`. -/
-@[simp] lemma isControlAffineTrajectory_iff [Fintype m]
+lemma isControlAffineTrajectory_iff [Fintype m]
     {sys : ControlAffineSystem n m} {u : ℝ → (n → ℝ) → (m → ℝ)} {x : ℝ → (n → ℝ)} :
     IsControlAffineTrajectory sys u x ↔
       ∀ t : ℝ, 0 ≤ t →
@@ -191,7 +191,7 @@ theorem isSlidingControlAffineTrajectory_def [Fintype m] (sys : ControlAffineSys
           HasDerivAt x (sys.a (x t) + sys.b (x t) *ᵥ u t (x t) + sys.d t (x t)) t) := by rfl
 
 /-- Characterization of `IsSlidingControlAffineTrajectory`. -/
-@[simp] lemma isSlidingControlAffineTrajectory_iff [Fintype m]
+lemma isSlidingControlAffineTrajectory_iff [Fintype m]
     {sys : ControlAffineSystem n m} {u : ℝ → (n → ℝ) → (m → ℝ)} {x : ℝ → (n → ℝ)} :
     IsSlidingControlAffineTrajectory sys u x ↔
       ContinuousOn x (Set.Ici 0) ∧
@@ -212,7 +212,7 @@ theorem isUndisturbedTrajectory_def [Fintype m] (sys : ControlAffineSystem n m)
       (∀ t : ℝ, 0 ≤ t → HasDerivAt x (sys.a (x t) + sys.b (x t) *ᵥ u (x t)) t) := by rfl
 
 /-- Characterization of `IsUndisturbedTrajectory`. -/
-@[simp] lemma isUndisturbedTrajectory_iff [Fintype m]
+lemma isUndisturbedTrajectory_iff [Fintype m]
     {sys : ControlAffineSystem n m} {u : (n → ℝ) → (m → ℝ)} {x : ℝ → (n → ℝ)} :
     IsUndisturbedTrajectory sys u x ↔
       ∀ t : ℝ, 0 ≤ t → HasDerivAt x (sys.a (x t) + sys.b (x t) *ᵥ u (x t)) t := by exact Iff.rfl
@@ -286,7 +286,7 @@ theorem isDifferentialRiccatiSolution_def [Fintype n] [Fintype m] [DecidableEq m
         P T = G) := by rfl
 
 /-- Characterization of `IsDifferentialRiccatiSolution`. -/
-@[simp] lemma isDifferentialRiccatiSolution_iff [Fintype n] [Fintype m] [DecidableEq m]
+lemma isDifferentialRiccatiSolution_iff [Fintype n] [Fintype m] [DecidableEq m]
     {A : Matrix n n ℝ} {B : Matrix n m ℝ} {Q : Matrix n n ℝ} {R : Matrix m m ℝ}
     {G : Matrix n n ℝ} {T : ℝ} {P : ℝ → Matrix n n ℝ} :
     IsDifferentialRiccatiSolution A B Q R G T P ↔
@@ -418,7 +418,7 @@ theorem algRobustControlKnownB_def [Fintype n] [Fintype m]
       -lam • ((max (euclidNorm (P_N *ᵥ x)) r)⁻¹ • (B.pinv *ᵥ (P_N *ᵥ x))) := by rfl
 
 /-- Simulator-based least-norm optimization condition for the unknown-`B` branch of Algorithm 1
-(`\label{alg:ud}`, line 337): `v` achieves the global minimum of
+(Algorithm 1, `main.tex:337`): `v` achieves the global minimum of
 `w ↦ euclidNorm (S(0, w) - r₁⁻¹ • (P_N *ᵥ x))` and has minimal norm among minimizers. -/
 def IsAlgRobustSimMinimizer [Fintype n] [Fintype m]
     (S : (n → ℝ) → (m → ℝ) → (n → ℝ)) (P_N : Matrix n n ℝ) (r : ℝ) (x : n → ℝ)
@@ -488,7 +488,7 @@ theorem nonlinearOptimalControl_def [Fintype n] [Fintype m] [DecidableEq m]
     nonlinearOptimalControl b R gradPhi t x = -(R⁻¹ *ᵥ ((b x)ᵀ *ᵥ gradPhi t x)) := by rfl
 
 /-- Classical solution predicate for the nonlinear control-affine Hamilton–Jacobi–Bellman PDE
-on `[s, T]` (`\label{eq:nLQR}`, `main.tex:391-396`): along any differentiable trajectory `x`,
+on `[s, T]` (Eq. (5), `main.tex:391-396`): along any differentiable trajectory `x`,
 `d/dt φ(t, x(t)) = dφ_dt t (x t) + gradPhi t (x t) ⬝ᵥ x'(t)`, `φ` satisfies the HJB PDE with
 optimal control `nonlinearOptimalControl b R gradPhi`, and `φ(T, z) = G(z)`. -/
 structure IsHJBValueFunction [Fintype n] [Fintype m] [DecidableEq m]

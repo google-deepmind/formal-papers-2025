@@ -17,12 +17,12 @@ import PaperLib.Analysis.SeveralComplexVariables.Plurisubharmonic.KiselmanLegend
 import PaperLib.Data.EReal.Lattice
 
 /-!
-# Strong Primal–Dual Equality and Threshold Two-Class Reduction (`arXiv:2507.03481v1`)
+# Strong Primal–Dual Equality and Threshold Two-Class Reduction (`arXiv:2507.03481v3`)
 
 Fenchel–Moreau strong duality and cardinality-threshold partitioning infrastructure for Moeini
 and Guillén i Fàbregas,
 *Class-Based Expurgation Attains Csiszár's Expurgated Source-Channel Exponent*
-(`arXiv:2507.03481v1`, Sections III–IV and VI):
+(`arXiv:2507.03481v3`, Sections III–IV and VI):
 
 * General Fenchel–Moreau strong duality theorem `iInf_sourceExponent_add_biconjugate_eq` equating
   `⨅ R, (t * e(R/t, P_V) + ⨆ ρ ≥ 1, (g ρ - ρ * R))` and

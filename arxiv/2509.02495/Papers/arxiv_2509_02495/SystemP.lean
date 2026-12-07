@@ -52,16 +52,16 @@ probabilistic $\kappa_q$-models under standard Lean axioms.
 
 Source file: `main.tex` (`arXiv:2509.02495v1`):
 
-- Section 3.1 (`main.tex:238-243`), Definition 3.1: `FlatConditional`, `AlphaModel`,
+- Section 3.1 (`main.tex:238-243`), Definition 7: `FlatConditional`, `AlphaModel`,
   `AlphaModel.SatisfiesCond`.
-- Section 3.1 (`main.tex:249-285, 375`), Definition 3.2:
+- Section 3.1 (`main.tex:249-285, 375`), Definition 8:
   `KLMRef`, `KLMLeftEquiv`, `KLMRightWeakening`, `KLMCut`, `KLMAnd`, `KLMOr`, `KLMWAnd`, `KLMWOr`,
   `KLMCM`, `KLMRM`, `KLMVCM`, `KLMExOr`, `IsSystemC`, `IsSystemP`, `IsSystemR`, `IsSystemO`,
   `IsSystemC.klmAnd`, `DerivableP`.
 - Section 3.1 (`main.tex:290-299`): `kappaRule`, `kappaLt`, `mem_kappaRule_iff_div_max_ge`,
   `mem_kappaRule_iff_div_max_ge_of_isProbDist`, `kappaRule_eq_min_kappaLt`,
   `inducedRevisionPlan_kappaRule_eq`.
-- Section 3.1 (`main.tex:303-308`), Theorem 3.3:
+- Section 3.1 (`main.tex:303-308`), Theorem 3.1:
   `isSystemP_satisfiesCond_kappaRule`, `derivableP_sound_kappaRule`, `ValidInKappaModels`,
   `derivableP_iff_validInKappaModels`.
 
@@ -70,7 +70,7 @@ Source file: `main.tex` (`arXiv:2509.02495v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_02495
 
@@ -107,7 +107,7 @@ def AlphaModel.SatisfiesCond {Φ Ω : Type*} [Fintype Ω] (M : AlphaModel Φ Ω)
 lemma AlphaModel.satisfiesCond_def {Φ Ω : Type*} [Fintype Ω] (M : AlphaModel Φ Ω)
     (φ ψ : PropFormula Φ) : M.SatisfiesCond φ ψ =
       (M.α (condProbDist M.μ (truthSet M.val φ)) ⊆ truthSet M.val ψ ∨
-        eventProb M.μ (truthSet M.val φ) = 0) := rfl
+        eventProb M.μ (truthSet M.val φ) = 0) := by rfl
 
 @[simp] lemma AlphaModel.satisfiesCond_iff {Φ Ω : Type*} [Fintype Ω] (M : AlphaModel Φ Ω)
     (φ ψ : PropFormula Φ) : M.SatisfiesCond φ ψ ↔
@@ -131,125 +131,128 @@ section KLMRules
 variable {Φ : Type*}
 
 /-- Reflexivity rule $(\mathsf{Ref})$: $\varphi \mathrel{\mid\!\sim} \varphi$. -/
-def KLMRef (nc : PropFormula Φ → PropFormula Φ → Prop) : Prop := ∀ φ, nc φ φ
-lemma klmRef_def (nc : PropFormula Φ → PropFormula Φ → Prop) : KLMRef nc = ∀ φ, nc φ φ := rfl
+@[expose] def KLMRef (nc : PropFormula Φ → PropFormula Φ → Prop) : Prop := ∀ φ, nc φ φ
+lemma klmRef_def (nc : PropFormula Φ → PropFormula Φ → Prop) : KLMRef nc = ∀ φ, nc φ φ := by rfl
 lemma klmRef_iff {nc : PropFormula Φ → PropFormula Φ → Prop} : KLMRef nc ↔ ∀ φ, nc φ φ := Iff.rfl
 
 /-- Left Logical Equivalence rule $(\mathsf{Left\ Equivalence})$. -/
-def KLMLeftEquiv (nc : PropFormula Φ → PropFormula Φ → Prop) : Prop :=
+@[expose] def KLMLeftEquiv (nc : PropFormula Φ → PropFormula Φ → Prop) : Prop :=
   ∀ ⦃φ ψ γ⦄, SemEquiv φ ψ → nc φ γ → nc ψ γ
 lemma klmLeftEquiv_def (nc : PropFormula Φ → PropFormula Φ → Prop) :
-    KLMLeftEquiv nc = ∀ ⦃φ ψ γ⦄, SemEquiv φ ψ → nc φ γ → nc ψ γ := rfl
+    KLMLeftEquiv nc = ∀ ⦃φ ψ γ⦄, SemEquiv φ ψ → nc φ γ → nc ψ γ := by rfl
 lemma klmLeftEquiv_iff {nc : PropFormula Φ → PropFormula Φ → Prop} :
     KLMLeftEquiv nc ↔ ∀ ⦃φ ψ γ⦄, SemEquiv φ ψ → nc φ γ → nc ψ γ := Iff.rfl
 
 /-- Right Weakening rule $(\mathsf{Right\ Weakening})$. -/
-def KLMRightWeakening (nc : PropFormula Φ → PropFormula Φ → Prop) : Prop :=
+@[expose] def KLMRightWeakening (nc : PropFormula Φ → PropFormula Φ → Prop) : Prop :=
   ∀ ⦃φ ψ γ⦄, nc φ ψ → Entails ψ γ → nc φ γ
 lemma klmRightWeakening_def (nc : PropFormula Φ → PropFormula Φ → Prop) :
-    KLMRightWeakening nc = ∀ ⦃φ ψ γ⦄, nc φ ψ → Entails ψ γ → nc φ γ := rfl
+    KLMRightWeakening nc = ∀ ⦃φ ψ γ⦄, nc φ ψ → Entails ψ γ → nc φ γ := by rfl
 lemma klmRightWeakening_iff {nc : PropFormula Φ → PropFormula Φ → Prop} :
     KLMRightWeakening nc ↔ ∀ ⦃φ ψ γ⦄, nc φ ψ → Entails ψ γ → nc φ γ := Iff.rfl
 
 /-- Cautious Cut rule $(\mathsf{Cut})$. -/
-def KLMCut (nc : PropFormula Φ → PropFormula Φ → Prop) : Prop :=
+@[expose] def KLMCut (nc : PropFormula Φ → PropFormula Φ → Prop) : Prop :=
   ∀ ⦃φ β γ⦄, nc (.and φ β) γ → nc φ β → nc φ γ
 lemma klmCut_def (nc : PropFormula Φ → PropFormula Φ → Prop) :
-    KLMCut nc = ∀ ⦃φ β γ⦄, nc (.and φ β) γ → nc φ β → nc φ γ := rfl
+    KLMCut nc = ∀ ⦃φ β γ⦄, nc (.and φ β) γ → nc φ β → nc φ γ := by rfl
 lemma klmCut_iff {nc : PropFormula Φ → PropFormula Φ → Prop} :
     KLMCut nc ↔ ∀ ⦃φ β γ⦄, nc (.and φ β) γ → nc φ β → nc φ γ := Iff.rfl
 
 /-- Conjunction rule $(\mathsf{And})$. -/
-def KLMAnd (nc : PropFormula Φ → PropFormula Φ → Prop) : Prop :=
+@[expose] def KLMAnd (nc : PropFormula Φ → PropFormula Φ → Prop) : Prop :=
   ∀ ⦃φ ψ γ⦄, nc φ ψ → nc φ γ → nc φ (.and ψ γ)
 lemma klmAnd_def (nc : PropFormula Φ → PropFormula Φ → Prop) :
-    KLMAnd nc = ∀ ⦃φ ψ γ⦄, nc φ ψ → nc φ γ → nc φ (.and ψ γ) := rfl
+    KLMAnd nc = ∀ ⦃φ ψ γ⦄, nc φ ψ → nc φ γ → nc φ (.and ψ γ) := by rfl
 lemma klmAnd_iff {nc : PropFormula Φ → PropFormula Φ → Prop} :
     KLMAnd nc ↔ ∀ ⦃φ ψ γ⦄, nc φ ψ → nc φ γ → nc φ (.and ψ γ) := Iff.rfl
 
 /-- Disjunction rule $(\mathsf{Or})$. -/
-def KLMOr (nc : PropFormula Φ → PropFormula Φ → Prop) : Prop :=
+@[expose] def KLMOr (nc : PropFormula Φ → PropFormula Φ → Prop) : Prop :=
   ∀ ⦃φ ψ γ⦄, nc φ γ → nc ψ γ → nc (.or φ ψ) γ
 lemma klmOr_def (nc : PropFormula Φ → PropFormula Φ → Prop) :
-    KLMOr nc = ∀ ⦃φ ψ γ⦄, nc φ γ → nc ψ γ → nc (.or φ ψ) γ := rfl
+    KLMOr nc = ∀ ⦃φ ψ γ⦄, nc φ γ → nc ψ γ → nc (.or φ ψ) γ := by rfl
 lemma klmOr_iff {nc : PropFormula Φ → PropFormula Φ → Prop} :
     KLMOr nc ↔ ∀ ⦃φ ψ γ⦄, nc φ γ → nc ψ γ → nc (.or φ ψ) γ := Iff.rfl
 
 /-- Weak Conjunction rule $(\mathsf{WAnd})$. -/
-def KLMWAnd (nc : PropFormula Φ → PropFormula Φ → Prop) : Prop :=
+@[expose] def KLMWAnd (nc : PropFormula Φ → PropFormula Φ → Prop) : Prop :=
   ∀ ⦃φ ψ γ⦄, nc φ ψ → nc (.and φ (.neg γ)) γ → nc φ (.and ψ γ)
 lemma klmWAnd_def (nc : PropFormula Φ → PropFormula Φ → Prop) :
-    KLMWAnd nc = ∀ ⦃φ ψ γ⦄, nc φ ψ → nc (.and φ (.neg γ)) γ → nc φ (.and ψ γ) := rfl
+    KLMWAnd nc = ∀ ⦃φ ψ γ⦄, nc φ ψ → nc (.and φ (.neg γ)) γ → nc φ (.and ψ γ) := by rfl
 lemma klmWAnd_iff {nc : PropFormula Φ → PropFormula Φ → Prop} :
     KLMWAnd nc ↔ ∀ ⦃φ ψ γ⦄, nc φ ψ → nc (.and φ (.neg γ)) γ → nc φ (.and ψ γ) := Iff.rfl
 
 /-- Weak Disjunction rule $(\mathsf{WOr})$. -/
-def KLMWOr (nc : PropFormula Φ → PropFormula Φ → Prop) : Prop :=
+@[expose] def KLMWOr (nc : PropFormula Φ → PropFormula Φ → Prop) : Prop :=
   ∀ ⦃φ ψ γ⦄, nc (.and φ ψ) γ → nc (.and φ (.neg ψ)) γ → nc φ γ
 lemma klmWOr_def (nc : PropFormula Φ → PropFormula Φ → Prop) :
-    KLMWOr nc = ∀ ⦃φ ψ γ⦄, nc (.and φ ψ) γ → nc (.and φ (.neg ψ)) γ → nc φ γ := rfl
+    KLMWOr nc = ∀ ⦃φ ψ γ⦄, nc (.and φ ψ) γ → nc (.and φ (.neg ψ)) γ → nc φ γ := by rfl
 lemma klmWOr_iff {nc : PropFormula Φ → PropFormula Φ → Prop} :
     KLMWOr nc ↔ ∀ ⦃φ ψ γ⦄, nc (.and φ ψ) γ → nc (.and φ (.neg ψ)) γ → nc φ γ := Iff.rfl
 
 /-- Cautious Monotonicity rule $(\mathsf{CM})$. -/
-def KLMCM (nc : PropFormula Φ → PropFormula Φ → Prop) : Prop :=
+@[expose] def KLMCM (nc : PropFormula Φ → PropFormula Φ → Prop) : Prop :=
   ∀ ⦃φ ψ γ⦄, nc φ ψ → nc φ γ → nc (.and φ ψ) γ
 lemma klmCM_def (nc : PropFormula Φ → PropFormula Φ → Prop) :
-    KLMCM nc = ∀ ⦃φ ψ γ⦄, nc φ ψ → nc φ γ → nc (.and φ ψ) γ := rfl
+    KLMCM nc = ∀ ⦃φ ψ γ⦄, nc φ ψ → nc φ γ → nc (.and φ ψ) γ := by rfl
 lemma klmCM_iff {nc : PropFormula Φ → PropFormula Φ → Prop} :
     KLMCM nc ↔ ∀ ⦃φ ψ γ⦄, nc φ ψ → nc φ γ → nc (.and φ ψ) γ := Iff.rfl
 
 /-- Rational Monotonicity rule $(\mathsf{RM})$. -/
-def KLMRM (nc : PropFormula Φ → PropFormula Φ → Prop) : Prop :=
+@[expose] def KLMRM (nc : PropFormula Φ → PropFormula Φ → Prop) : Prop :=
   ∀ ⦃φ ψ γ⦄, nc φ γ → ¬ nc φ (.neg ψ) → nc (.and φ ψ) γ
 lemma klmRM_def (nc : PropFormula Φ → PropFormula Φ → Prop) :
-    KLMRM nc = ∀ ⦃φ ψ γ⦄, nc φ γ → ¬ nc φ (.neg ψ) → nc (.and φ ψ) γ := rfl
+    KLMRM nc = ∀ ⦃φ ψ γ⦄, nc φ γ → ¬ nc φ (.neg ψ) → nc (.and φ ψ) γ := by rfl
 lemma klmRM_iff {nc : PropFormula Φ → PropFormula Φ → Prop} :
     KLMRM nc ↔ ∀ ⦃φ ψ γ⦄, nc φ γ → ¬ nc φ (.neg ψ) → nc (.and φ ψ) γ := Iff.rfl
 
 /-- Very Cautious Monotonicity rule $(\mathsf{VCM})$. -/
-def KLMVCM (nc : PropFormula Φ → PropFormula Φ → Prop) : Prop :=
+@[expose] def KLMVCM (nc : PropFormula Φ → PropFormula Φ → Prop) : Prop :=
   ∀ ⦃φ ψ γ⦄, nc φ (.and ψ γ) → nc (.and φ ψ) γ
 lemma klmVCM_def (nc : PropFormula Φ → PropFormula Φ → Prop) :
-    KLMVCM nc = ∀ ⦃φ ψ γ⦄, nc φ (.and ψ γ) → nc (.and φ ψ) γ := rfl
+    KLMVCM nc = ∀ ⦃φ ψ γ⦄, nc φ (.and ψ γ) → nc (.and φ ψ) γ := by rfl
 lemma klmVCM_iff {nc : PropFormula Φ → PropFormula Φ → Prop} :
     KLMVCM nc ↔ ∀ ⦃φ ψ γ⦄, nc φ (.and ψ γ) → nc (.and φ ψ) γ := Iff.rfl
 
 /-- Exhaustive Case-Reasoning rule $(\mathsf{exOr})$. -/
-def KLMExOr (nc : PropFormula Φ → PropFormula Φ → Prop) : Prop :=
+@[expose] def KLMExOr (nc : PropFormula Φ → PropFormula Φ → Prop) : Prop :=
   ∀ ⦃φ ψ⦄, nc φ ψ → nc (.neg φ) ψ → nc .top ψ
 lemma klmExOr_def (nc : PropFormula Φ → PropFormula Φ → Prop) :
-    KLMExOr nc = ∀ ⦃φ ψ⦄, nc φ ψ → nc (.neg φ) ψ → nc .top ψ := rfl
+    KLMExOr nc = ∀ ⦃φ ψ⦄, nc φ ψ → nc (.neg φ) ψ → nc .top ψ := by rfl
 lemma klmExOr_iff {nc : PropFormula Φ → PropFormula Φ → Prop} :
     KLMExOr nc ↔ ∀ ⦃φ ψ⦄, nc φ ψ → nc (.neg φ) ψ → nc .top ψ := Iff.rfl
 
 /-- Cumulative nonmonotonic consequence (System $\mathsf{C}$). -/
-def IsSystemC (nc : PropFormula Φ → PropFormula Φ → Prop) : Prop :=
+@[expose] def IsSystemC (nc : PropFormula Φ → PropFormula Φ → Prop) : Prop :=
   KLMRef nc ∧ KLMLeftEquiv nc ∧ KLMRightWeakening nc ∧ KLMCut nc ∧ KLMCM nc
 lemma isSystemC_def (nc : PropFormula Φ → PropFormula Φ → Prop) : IsSystemC nc =
-    (KLMRef nc ∧ KLMLeftEquiv nc ∧ KLMRightWeakening nc ∧ KLMCut nc ∧ KLMCM nc) := rfl
+    (KLMRef nc ∧ KLMLeftEquiv nc ∧ KLMRightWeakening nc ∧ KLMCut nc ∧ KLMCM nc) := by rfl
 lemma isSystemC_iff {nc : PropFormula Φ → PropFormula Φ → Prop} : IsSystemC nc ↔
     KLMRef nc ∧ KLMLeftEquiv nc ∧ KLMRightWeakening nc ∧ KLMCut nc ∧ KLMCM nc := Iff.rfl
 
 /-- Preferential nonmonotonic consequence (System $\mathsf{P}$). -/
+@[expose]
 def IsSystemP (nc : PropFormula Φ → PropFormula Φ → Prop) : Prop := IsSystemC nc ∧ KLMOr nc
 lemma isSystemP_def (nc : PropFormula Φ → PropFormula Φ → Prop) :
-    IsSystemP nc = (IsSystemC nc ∧ KLMOr nc) := rfl
+    IsSystemP nc = (IsSystemC nc ∧ KLMOr nc) := by rfl
 lemma isSystemP_iff {nc : PropFormula Φ → PropFormula Φ → Prop} :
     IsSystemP nc ↔ IsSystemC nc ∧ KLMOr nc := Iff.rfl
 
 /-- Rational nonmonotonic consequence (System $\mathsf{R}$). -/
+@[expose]
 def IsSystemR (nc : PropFormula Φ → PropFormula Φ → Prop) : Prop := IsSystemP nc ∧ KLMRM nc
 lemma isSystemR_def (nc : PropFormula Φ → PropFormula Φ → Prop) :
-    IsSystemR nc = (IsSystemP nc ∧ KLMRM nc) := rfl
+    IsSystemR nc = (IsSystemP nc ∧ KLMRM nc) := by rfl
 lemma isSystemR_iff {nc : PropFormula Φ → PropFormula Φ → Prop} :
     IsSystemR nc ↔ IsSystemP nc ∧ KLMRM nc := Iff.rfl
 
 /-- Hawthorne's probabilistic consequence system (System $\mathsf{O}$). -/
-def IsSystemO (nc : PropFormula Φ → PropFormula Φ → Prop) : Prop :=
+@[expose] def IsSystemO (nc : PropFormula Φ → PropFormula Φ → Prop) : Prop :=
   KLMRef nc ∧ KLMLeftEquiv nc ∧ KLMRightWeakening nc ∧ KLMWAnd nc ∧ KLMWOr nc ∧ KLMVCM nc
 lemma isSystemO_def (nc : PropFormula Φ → PropFormula Φ → Prop) : IsSystemO nc =
-    (KLMRef nc ∧ KLMLeftEquiv nc ∧ KLMRightWeakening nc ∧ KLMWAnd nc ∧ KLMWOr nc ∧ KLMVCM nc) := rfl
+    (KLMRef nc ∧ KLMLeftEquiv nc ∧ KLMRightWeakening nc ∧ KLMWAnd nc ∧ KLMWOr nc ∧ KLMVCM nc) := by
+  rfl
 lemma isSystemO_iff {nc : PropFormula Φ → PropFormula Φ → Prop} : IsSystemO nc ↔
     KLMRef nc ∧ KLMLeftEquiv nc ∧ KLMRightWeakening nc ∧ KLMWAnd nc ∧ KLMWOr nc ∧ KLMVCM nc :=
   Iff.rfl
@@ -347,8 +350,8 @@ for which every state $x$ has mass at most $q \cdot \mu(\omega)$. -/
 def kappaRule {Ω : Type*} (q : ℝ) (μ : Ω → ℝ) : Set Ω := {ω : Ω | ∀ x : Ω, μ x ≤ q * μ ω}
 
 lemma kappaRule_def {Ω : Type*} (q : ℝ) (μ : Ω → ℝ) :
-    kappaRule q μ = {ω : Ω | ∀ x : Ω, μ x ≤ q * μ ω} := rfl
-@[simp] lemma mem_kappaRule_iff {Ω : Type*} {q : ℝ} {μ : Ω → ℝ} {ω : Ω} :
+    kappaRule q μ = {ω : Ω | ∀ x : Ω, μ x ≤ q * μ ω} := by rfl
+lemma mem_kappaRule_iff {Ω : Type*} {q : ℝ} {μ : Ω → ℝ} {ω : Ω} :
     ω ∈ kappaRule q μ ↔ ∀ x : Ω, μ x ≤ q * μ ω := Iff.rfl
 
 /-- Ratio-to-maximum characterization of $\kappa_q(\mu)$: when $q > 0$ and the maximum mass
@@ -381,7 +384,7 @@ when $\mu(\omega_1) > q \cdot \mu(\omega_2)$. -/
 def kappaLt {Ω : Type*} (q : ℝ) (μ : Ω → ℝ) (ω₁ ω₂ : Ω) : Prop := q * μ ω₂ < μ ω₁
 
 lemma kappaLt_def {Ω : Type*} (q : ℝ) (μ : Ω → ℝ) (ω₁ ω₂ : Ω) :
-    kappaLt q μ ω₁ ω₂ = (q * μ ω₂ < μ ω₁) := rfl
+    kappaLt q μ ω₁ ω₂ = (q * μ ω₂ < μ ω₁) := by rfl
 @[simp] lemma kappaLt_iff {Ω : Type*} {q : ℝ} {μ : Ω → ℝ} {ω₁ ω₂ : Ω} :
     kappaLt q μ ω₁ ω₂ ↔ q * μ ω₂ < μ ω₁ := Iff.rfl
 
@@ -392,7 +395,8 @@ lemma kappaLt_iff_div_gt {Ω : Type*} {q : ℝ} {μ : Ω → ℝ} {ω₁ ω₂ :
 /-- Order-minimization characterization of $\kappa_q(\mu)$: accepted states are precisely the
 $\prec_\mu$-minimal states. -/
 theorem kappaRule_eq_min_kappaLt {Ω : Type*} (q : ℝ) (μ : Ω → ℝ) :
-    kappaRule q μ = {ω : Ω | ¬ ∃ v : Ω, kappaLt q μ v ω} := by ext ω; simp [not_lt]
+    kappaRule q μ = {ω : Ω | ¬ ∃ v : Ω, kappaLt q μ v ω} := by
+  ext ω; simp [mem_kappaRule_iff, not_lt]
 
 /-- Order-restriction characterization of $\kappa_q$-induced Bayesian revision: for any probability
 distribution $\mu$, threshold $q \ge 1$, and positive-probability event $X$,
@@ -517,7 +521,7 @@ lemma validInKappaModels_def {Φ : Type*} (Γ : Finset (FlatConditional Φ))
       ∀ (n : ℕ) (μ : Fin n → ℝ) (hμ : IsProbDist μ) (q : ℝ), 1 ≤ q →
         ∀ (val : Φ → Set (Fin n)),
           (∀ c ∈ Γ, (AlphaModel.mk μ hμ val (kappaRule q)).SatisfiesCond c.1 c.2) →
-          (AlphaModel.mk μ hμ val (kappaRule q)).SatisfiesCond φ ψ := rfl
+          (AlphaModel.mk μ hμ val (kappaRule q)).SatisfiesCond φ ψ := by rfl
 
 lemma validInKappaModels_iff {Φ : Type*} {Γ : Finset (FlatConditional Φ)}
     {φ ψ : PropFormula Φ} : ValidInKappaModels Γ φ ψ ↔

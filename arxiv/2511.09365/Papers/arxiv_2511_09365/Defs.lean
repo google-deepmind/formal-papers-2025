@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ben Green, Mehtaab Sawhney, "Bounds for
-   monochromatic solutions to $\{x+y,xy\}$", arXiv:2511.09365, https://arxiv.org/abs/2511.09365v1.
+   monochromatic solutions to $\{x+y,xy\}$", arXiv:2511.09365, https://arxiv.org/abs/2511.09365v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ bound for monochromatic configurations $\{x+y, xy\}$.
 
 ## Source correspondence
 
-`sums-products-main.tex` (`arXiv:2511.09365v1`):
+`sums-products-main.tex` (`arXiv:2511.09365v2`):
 * Section 1.2 & Section 1.4: `intervalIcc`, `dyadicInterval`,
   `IsOneBounded`, `IsNonnegOneBounded`, `unifAvg`, `logAvg`, `diffOp`, `diffOpScaled`.
 * Section 2: `u1LogNormSq`, `u1LogNorm`, `u1NormSq`, `u1Norm`, together

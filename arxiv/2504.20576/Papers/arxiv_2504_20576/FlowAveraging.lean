@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaia Marangon, Antonio Ponno, Lorenzo
    Zanelli, "From Klein-Gordon-Wave to Schrödinger-Wave: a Normal Form Approach",
-   arXiv:2504.20576 (v1), https://arxiv.org/abs/2504.20576, DOI:
+   arXiv:2504.20576 (v2), https://arxiv.org/abs/2504.20576, DOI:
    https://doi.org/10.1088/1751-8121/ae31c4. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -33,7 +33,7 @@ series Taylor expansions along Hamiltonian flows, ergodic time averaging `⟨F�
 deviations `{F}` along the `2π`-periodic harmonic-oscillator flow, inversion of `L_h` via the
 time-weighted integral `L_h^{-1}`, finite Neumann-series homological inversion for `L_{H_0}`, and
 the normal-form definition with respect to `h` together with orbital conservation of `h` for the
-truncated normal form under standard Lean axioms (`arXiv:2504.20576v1`, Marangon, Ponno, and
+truncated normal form under standard Lean axioms (`arXiv:2504.20576v2`, Marangon, Ponno, and
 Zanelli).
 
 ## Main declarations
@@ -59,7 +59,7 @@ Zanelli).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2504.20576v1`):
+Corresponds to `main.tex` (`arXiv:2504.20576v2`):
 - Section 2 (`\label{sec:model}`, lines 317--338): unperturbed equations and decoupled flows
   `\Phi_h^s`, `\Phi_k^s`, and `\Phi_{H_0}^s = \Phi_h^s \circ \Phi_k^s`, conservation of `h` and
   `k`, and unbounded `L^2` growth of `\Phi_k^s`.

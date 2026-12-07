@@ -1,5 +1,7 @@
 # Stabilization of the Gradient Method for Solving Linear Algebraic Systems
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ibrahima Dione, *Stabilization of the Gradient Method for Solving Linear Algebraic Systems -- A Method Related to the Normal Equation* (`arXiv:2506.00702v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

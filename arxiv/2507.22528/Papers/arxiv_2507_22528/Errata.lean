@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dang Tuan Hiep, Khai-Hoan Nguyen-Dang,
-   "Supersymmetric Schur polynomials have saturated Newton polytopes", arXiv:2507.22528v1,
+   "Supersymmetric Schur polynomials have saturated Newton polytopes", arXiv:2507.22528v2,
    https://arxiv.org/abs/2507.22528. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,10 +23,10 @@ import TauCeti.Combinatorics.Young.SkewTableau
 import TauCeti.RingTheory.MvPolynomial.Symmetric.Schur.Skew
 
 /-!
-# Source Discrepancies and Counterexamples for `arXiv:2507.22528v1`
+# Source Discrepancies and Counterexamples for `arXiv:2507.22528v2`
 
 This module formalizes compiling counterexamples on canonical carriers (satisfying all standing
-assumptions of `SuperSchur.tex`, `arXiv:2507.22528v1`, in
+assumptions of `SuperSchur.tex`, `arXiv:2507.22528v2`, in
 particular `k, ℓ ≥ 1`, hook membership `lam ∈ H(k, ℓ)`, and `k ≥ ℓ(λ)`) for every mathematical
 discrepancy documented in `Papers/arxiv_2507_22528/README.md` (`## Formalization Notes`):
 

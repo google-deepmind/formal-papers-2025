@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gerhard Schindl, "Generalized upper and
-   lower Legendre conjugates for weight functions", arXiv:2505.07497 (v1),
+   lower Legendre conjugates for weight functions", arXiv:2505.07497 (v2),
    https://arxiv.org/abs/2505.07497, DOI: https://doi.org/10.36045/j.bbms.250615. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ import Mathlib.Topology.Instances.EReal.Lemmas
 
 Formalization of the remaining weight-sequence and lower-conjugate non-standard extensions of
 Gerhard Schindl, *Generalized upper and lower Legendre conjugates for weight functions*
-(`arXiv:2505.07497v1`): Section 3.2 (Eq. `(Gevreyadd)` equivalence for associated Gevrey
+(`arXiv:2505.07497v2`): Section 3.2 (Eq. `(Gevreyadd)` equivalence for associated Gevrey
 functions), Section 5.2 `(c)` and threshold optimality in Proposition `sequencenotslowly` `(II)`,
 the degenerate self-conjugate `ω_M ⋆̂ ω_M`, and Appendix A.1 (`nonstandardlowersection`).
 (Appendix A.2 and A.3 appear in `NonstandardExtensions`.)

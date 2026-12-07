@@ -19,7 +19,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 # Induced Matroids, Circuits, Bases, BK-Sets, and BK-Contraction
 
 Formalization of Section 1 and Section 4.1 of Vladislav Pokidkin, *Combinatorics behind
-discriminants of polynomial systems* (`arXiv:2509.02963v1`, `260213.tex` revision dated 2026-02-14).
+discriminants of polynomial systems* (`arXiv:2509.02963v2`, `260213.tex` revision dated 2026-02-14).
 
 This module relates polymatroid independence and dependence to `P.inducedMatroid`, computes defects
 of circuits and bases, constructs the finite distributive lattice `BKSet P` for independent

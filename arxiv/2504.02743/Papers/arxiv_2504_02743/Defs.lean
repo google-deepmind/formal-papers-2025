@@ -55,7 +55,7 @@ Section II-C (`Problem Definition`, Problem (4) and Eq. (5),
 lines 229--268), and the signaling matrix representation in Section III-A (lines 322--331).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_02743
 
@@ -82,7 +82,7 @@ instance instMeasurableSingletonClass : MeasurableSingletonClass State :=
   ⟨fun _ ↦ trivial⟩
 
 /-- Complementary state $\theta^{\sim k}$ of a binary state $\theta^k$. -/
-def other : State → State
+@[expose] def other : State → State
   | theta0 => theta1
   | theta1 => theta0
 
@@ -139,7 +139,7 @@ instance instMeasurableSingletonClass : MeasurableSingletonClass Agent :=
   ⟨fun _ ↦ trivial⟩
 
 /-- Counterpart agent $\sim i$ of agent $i \in \{\mathsf{A}, \mathsf{B}\}$. -/
-def other : Agent → Agent
+@[expose] def other : Agent → Agent
   | A => B
   | B => A
 
@@ -184,7 +184,7 @@ structure BinaryBelief where
 namespace BinaryBelief
 
 /-- Evaluation $\pi(\theta^k)$ of a binary belief at state $k \in \{\theta^0, \theta^1\}$. -/
-def prob (π : BinaryBelief) : State → ℝ
+@[expose] def prob (π : BinaryBelief) : State → ℝ
   | State.theta0 => 1 - π.prob1
   | State.theta1 => π.prob1
 
@@ -223,7 +223,7 @@ theorem ext_iff_prob {π₁ π₂ : BinaryBelief} (k : State) :
   · exact h
 
 /-- Belief inversion $1 - \pi$, swapping the probabilities of $\theta^0$ and $\theta^1$. -/
-def invert (π : BinaryBelief) : BinaryBelief where
+@[expose] def invert (π : BinaryBelief) : BinaryBelief where
   prob1 := 1 - π.prob1
   nonneg := sub_nonneg.mpr π.le_one
   le_one := sub_le_self 1 π.nonneg
@@ -238,7 +238,7 @@ def invert (π : BinaryBelief) : BinaryBelief where
   ext; simp
 
 /-- Maximum-uncertainty uniform belief $[1/2, 1/2]^T \in \Delta(\Theta)$. -/
-noncomputable def uniform : BinaryBelief where
+@[expose] noncomputable def uniform : BinaryBelief where
   prob1 := 1 / 2
   nonneg := by norm_num
   le_one := by norm_num
@@ -253,7 +253,7 @@ noncomputable def uniform : BinaryBelief where
 
 /-- Minimum component $\min(\pi(\theta^0), \pi(\theta^1))$ of a binary belief, representing the
 instantaneous MAP error probability under $\pi$. -/
-def minProb (π : BinaryBelief) : ℝ :=
+@[expose] def minProb (π : BinaryBelief) : ℝ :=
   min (π.prob State.theta0) (π.prob State.theta1)
 
 theorem minProb_def (π : BinaryBelief) :
@@ -275,7 +275,7 @@ theorem minProb_le_half (π : BinaryBelief) : π.minProb ≤ 1 / 2 := by
   norm_num [minProb_def]
 
 /-- Convex combination $w \pi_1 + (1 - w) \pi_2$ of two binary beliefs for $w \in [0, 1]$. -/
-def mix (w : ℝ) (hw0 : 0 ≤ w) (hw1 : w ≤ 1) (π₁ π₂ : BinaryBelief) : BinaryBelief where
+@[expose] def mix (w : ℝ) (hw0 : 0 ≤ w) (hw1 : w ≤ 1) (π₁ π₂ : BinaryBelief) : BinaryBelief where
   prob1 := w * π₁.prob1 + (1 - w) * π₂.prob1
   nonneg := add_nonneg (mul_nonneg hw0 π₁.nonneg) (mul_nonneg (sub_nonneg.mpr hw1) π₂.nonneg)
   le_one := by
@@ -305,7 +305,7 @@ def mix (w : ℝ) (hw0 : 0 ≤ w) (hw1 : w ≤ 1) (π₁ π₂ : BinaryBelief) :
   ext; simp; ring
 
 /-- Clamping a real number $p \in \mathbb{R}$ into $[0, 1]$ to form a `BinaryBelief`. -/
-def clamped (p : ℝ) : BinaryBelief where
+@[expose] def clamped (p : ℝ) : BinaryBelief where
   prob1 := max 0 (min 1 p)
   nonneg := le_max_left 0 _
   le_one := max_le zero_le_one (min_le_left 1 p)
@@ -324,7 +324,7 @@ theorem clamped_prob_of_mem_Icc {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (k : S
   cases k <;> simp [clamped_prob1_of_mem_Icc hp0 hp1]
 
 /-- Canonical embedding of a `BinaryBelief` as a `PMF State`. -/
-noncomputable def toPMF (π : BinaryBelief) : PMF State :=
+@[expose] noncomputable def toPMF (π : BinaryBelief) : PMF State :=
   PMF.ofFintype (fun k ↦ ENNReal.ofReal (π.prob k)) (by
     rw [State.sum_univ_ennreal, ← ENNReal.ofReal_add (π.prob_nonneg State.theta0)
       (π.prob_nonneg State.theta1), prob_theta0_add_prob_theta1, ENNReal.ofReal_one])
@@ -337,10 +337,10 @@ end BinaryBelief
 
 /-! ### Belief signaling, belief fusion, decision policy, and error functionals -/
 
-/-- Pathwise belief signaling map (`\eqref{eq:signaling}`): given local belief $\pi$ and coin
+/-- Pathwise belief signaling map (Eq. (1)): given local belief $\pi$ and coin
 outcome `truthful : Bool` (`true` for Heads, `false` for Tails), reveals $\pi$ if `truthful` and
 $1 - \pi$ otherwise. -/
-def signaledBelief (π : BinaryBelief) (truthful : Bool) : BinaryBelief :=
+@[expose] def signaledBelief (π : BinaryBelief) (truthful : Bool) : BinaryBelief :=
   if truthful then π else π.invert
 
 @[simp, grind =] theorem signaledBelief_true (π : BinaryBelief) :
@@ -354,9 +354,9 @@ def signaledBelief (π : BinaryBelief) (truthful : Bool) : BinaryBelief :=
   cases truthful <;> simp
 
 /-- Induced belief distribution on $\Theta$ transmitted from agent $i$ to $\sim i$
-(`\eqref{eq:signaling}`, lines 197--202 and 313--331) under truthfulness probability
+(Eq. (1), lines 197--202 and 313--331) under truthfulness probability
 $\alpha \in [0, 1]$: $\alpha \pi + (1 - \alpha)(1 - \pi)$. -/
-def inducedSignaledBelief (α : ℝ) (hα0 : 0 ≤ α) (hα1 : α ≤ 1) (π : BinaryBelief) :
+@[expose] def inducedSignaledBelief (α : ℝ) (hα0 : 0 ≤ α) (hα1 : α ≤ 1) (π : BinaryBelief) :
     BinaryBelief :=
   π.mix α hα0 hα1 π.invert
 
@@ -410,11 +410,11 @@ theorem inducedSignaledBelief_comp (α₁ : ℝ) (h10 : 0 ≤ α₁) (h11 : α�
         (by nlinarith) π := by
   ext; simp [inducedSignaledBelief_def]; ring
 
-/-- Belief fusion policy (`\eqref{eq:belief-fusion}`): convex combination
+/-- Belief fusion policy (Eq. (2)): convex combination
 $\bar{\pi}^i_n = w^i_n \pi^i_n + (1 - w^i_n) \pi_{\mathrm{recv}}$ of an agent's own belief
 $\pi^i_n$ and the counterpart's signaled belief distribution $\pi_{\mathrm{recv}}$ for
 $w^i_n \in [0, 1]$. -/
-def fusedBelief (w : ℝ) (hw0 : 0 ≤ w) (hw1 : w ≤ 1) (πOwn πRecv : BinaryBelief) :
+@[expose] def fusedBelief (w : ℝ) (hw0 : 0 ≤ w) (hw1 : w ≤ 1) (πOwn πRecv : BinaryBelief) :
     BinaryBelief :=
   πOwn.mix w hw0 hw1 πRecv
 
@@ -438,7 +438,7 @@ theorem fusedBelief_def (w : ℝ) (hw0 : 0 ≤ w) (hw1 : w ≤ 1) (πOwn πRecv 
 
 /-- Pathwise belief fusion using the counterpart's realized signaled belief
 `signaledBelief πOther truthful`. -/
-def pathwiseFusedBelief (w : ℝ) (hw0 : 0 ≤ w) (hw1 : w ≤ 1)
+@[expose] def pathwiseFusedBelief (w : ℝ) (hw0 : 0 ≤ w) (hw1 : w ≤ 1)
     (πOwn πOther : BinaryBelief) (truthful : Bool) : BinaryBelief :=
   fusedBelief w hw0 hw1 πOwn (signaledBelief πOther truthful)
 
@@ -467,10 +467,10 @@ instance instFintypeDecision : Fintype Decision where
     | stop s => cases s <;> simp
     | «continue» => simp
 
-/-- Threshold decision policy (`\eqref{Eq: Decision-Policy}`): stop and declare $\theta^1$ if
+/-- Threshold decision policy (Eq. (3)): stop and declare $\theta^1$ if
 $\bar{\pi}(\theta^0) \le T_{\theta^0}$, stop and declare $\theta^0$ if
 $\bar{\pi}(\theta^1) \le T_{\theta^1}$, and continue ($\varnothing$) otherwise. -/
-noncomputable def decisionPolicy (T₀ T₁ : ℝ) (π : BinaryBelief) : Decision :=
+@[expose] noncomputable def decisionPolicy (T₀ T₁ : ℝ) (π : BinaryBelief) : Decision :=
   if π.prob State.theta0 ≤ T₀ then Decision.stop State.theta1
   else if π.prob State.theta1 ≤ T₁ then Decision.stop State.theta0
   else Decision.continue
@@ -508,11 +508,10 @@ theorem decisionPolicy_eq_stop_theta0_of_sum_lt {T₀ T₁ : ℝ} (hsum : T₀ +
   · exact ⟨fun _ ↦ h1, fun _ ↦ rfl⟩
   · exact ⟨fun h ↦ by contradiction, fun hle ↦ absurd hle h1⟩
 
-/-- Maximum a posteriori (MAP) terminal decision policy
-(`\eqref{Eq: Decision Policy Alternate Agent}`): threshold policy at
+/-- Maximum a posteriori (MAP) terminal decision policy (Eq. (11)): threshold policy at
 $T_{\theta^0} = T_{\theta^1} = 1/2$, which always stops and declares the more probable state under
 $\bar{\pi}$. -/
-noncomputable def mapDecisionPolicy (π : BinaryBelief) : Decision :=
+@[expose] noncomputable def mapDecisionPolicy (π : BinaryBelief) : Decision :=
   decisionPolicy (1 / 2) (1 / 2) π
 
 theorem mapDecisionPolicy_def (π : BinaryBelief) :
@@ -542,9 +541,9 @@ theorem mapDecisionPolicy_eq_stop_theta0_iff (π : BinaryBelief) :
   · exact ⟨fun _ ↦ by linarith, fun _ ↦ rfl⟩
   · exfalso; linarith
 
-/-- Fused-belief conditional probability of error (`\eqref{Eq: Probability of error}`):
+/-- Fused-belief conditional probability of error (Eq. (5)):
 $\mathbf{1}_{D = \theta^1}\bar{\pi}(\theta^0) + \mathbf{1}_{D = \theta^0}\bar{\pi}(\theta^1)$. -/
-def fusedErrorProb (d : Decision) (πbar : BinaryBelief) : ℝ :=
+@[expose] def fusedErrorProb (d : Decision) (πbar : BinaryBelief) : ℝ :=
   match d with
   | Decision.stop State.theta1 => πbar.prob State.theta0
   | Decision.stop State.theta0 => πbar.prob State.theta1
@@ -566,7 +565,7 @@ theorem fusedErrorProb_def (d : Decision) (πbar : BinaryBelief) :
 @[simp, grind =] theorem fusedErrorProb_continue (πbar : BinaryBelief) :
     fusedErrorProb Decision.continue πbar = 0 := rfl
 
-/-- Expectation identity for `fusedErrorProb` (`\eqref{Eq: Probability of error}`, lines 251--253):
+/-- Expectation identity for `fusedErrorProb` (Eq. (5), lines 251--253):
 $\mathbf{1}_{D = \theta^1}\bar{\pi}(\theta^0) + \mathbf{1}_{D = \theta^0}\bar{\pi}(\theta^1) =
 \sum_{\theta \in \Theta} \bar{\pi}(\theta)\,\mathbf{1}_{D \ne \varnothing \land D \ne \theta}$. -/
 theorem fusedErrorProb_eq_subjectiveExpectation (d : Decision) (πbar : BinaryBelief) :
@@ -618,11 +617,11 @@ theorem fusedErrorProb_mapDecisionPolicy_le_half (πbar : BinaryBelief) :
     fusedErrorProb (mapDecisionPolicy πbar) πbar ≤ 1 / 2 :=
   (fusedErrorProb_mapDecisionPolicy_eq_minProb πbar).le.trans πbar.minProb_le_half
 
-/-- Stage cost function (`\eqref{Problem 1}`, line 248):
+/-- Stage cost function (Problem (4), line 248):
 $C^i(D^i_n) = n c^i \mathbf{1}_{D^i_n = \varnothing} +
 \hat{c}^i \bigl[\mathbf{1}_{D^i_n = \theta^1}\bar{\pi}^i_n(\theta^0) +
 \mathbf{1}_{D^i_n = \theta^0}\bar{\pi}^i_n(\theta^1)\bigr]$. -/
-def stageCost (c cHat : ℝ) (n : ℕ) (d : Decision) (πbar : BinaryBelief) : ℝ :=
+@[expose] def stageCost (c cHat : ℝ) (n : ℕ) (d : Decision) (πbar : BinaryBelief) : ℝ :=
   (match d with | Decision.continue => (n : ℝ) * c | Decision.stop _ => 0) +
     cHat * fusedErrorProb d πbar
 

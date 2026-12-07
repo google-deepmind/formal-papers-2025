@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kelvin Kan, Xingjian Li, Benjamin J. Zhang,
    Tuhin Sahai, Stanley Osher, Krishna Kumar, Markos A. Katsoulakis, "Stability of Transformers
-   under Layer Normalization", arXiv:2510.09904 (v1), https://arxiv.org/abs/2510.09904. Original
+   under Layer Normalization", arXiv:2510.09904 (v2), https://arxiv.org/abs/2510.09904. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 This module provides the transpose-Jacobian differential calculus, column-major matrix
 vectorization, block-matrix algebra, and exact Jacobian formulas for softmax, LayerNorm,
 and multi-head self-attention used in Kelvin Kan et al., *Stability of Transformers under
-Layer Normalization* (`arXiv:2510.09904v1`):
+Layer Normalization* (`arXiv:2510.09904v2`):
 
 1. **Transpose-Jacobian calculus and block matrices**: `vecMat`, `unvecMat`, `vecMatCLE`,
    `transposeJacCLM`, `transposeJacobian`, `gradVec`, `matrixTransposeJacobian`,
@@ -79,7 +79,7 @@ Layer Normalization* (`arXiv:2510.09904v1`):
 
 ## Formalization notes
 
-- **Appendix C (`\label{prop:grad_LN}`, line 558 of `arXiv:2510.09904v1`)**: The stated formula
+- **Appendix C (`\label{prop:grad_LN}`, line 558 of `arXiv:2510.09904v2`)**: The stated formula
   $\nabla \mathrm{LN}(\mathbf{x}) = \frac{\mathrm{diag}(\boldsymbol{\gamma})}{\sigma} -
   \frac{1}{d}\frac{(\mathbf{x} - \mu)(\boldsymbol{\gamma} \odot (\mathbf{x} - \mu))^\top}{\sigma^3}$
   omits the centering term $-\frac{1}{d\sigma}\mathbf{1}\boldsymbol{\gamma}^\top$ arising from

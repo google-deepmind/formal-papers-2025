@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roger Casals, Kenton Ke, "Boundedness
-   criteria for real quivers of rank 3", arXiv:2505.16955 (v1),
+   criteria for real quivers of rank 3", arXiv:2505.16955 (v3),
    https://arxiv.org/abs/2505.16955, DOI: https://doi.org/10.5802/alco.481. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ public import Papers.arxiv_2505_16955.GeometricModels
 
 Formalizes Case 3 ($C(Q) > 4$, hyperbolic geodesic line realizations in $\mathbb{H}^2$) of the
 alternative geometric argument in Section 3 (`main.tex` lines 680--722, Figures 4--5, Equation (4))
-of `arXiv:2505.16955v1` on `TauCeti.hyperboloid E` and spacelike unit Lorentz normals.
+of `arXiv:2505.16955v3` on `TauCeti.hyperboloid E` and spacelike unit Lorentz normals.
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ of `arXiv:2505.16955v1` on `TauCeti.hyperboloid E` and spacelike unit Lorentz no
 
 ## Formalization Notes
 
-In `arXiv:2505.16955v1`, Step 3(a) (`main.tex` line 683) states that for any disjoint lines
+In `arXiv:2505.16955v3`, Step 3(a) (`main.tex` line 683) states that for any disjoint lines
 $l_j, l_k$ in $\mathbb{H}^2$, regardless of the location of the third line $l_i$, alternating
 reflections starting by reflecting $l_j$ across $l_k$ send $d(l_j', l_i)$ and $d(l_k', l_i)$ to
 $+\infty$. When $l_i$ shares the forward ideal endpoint of the common perpendicular of $(l_j, l_k)$,

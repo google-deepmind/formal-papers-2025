@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: The Formal Papers contributors
 
 This file contains a formalization of results from:
-  Nan An, "Expected First Return Times for Random Walks on Bounded Grids", arXiv:2505.00641v1,
+  Nan An, "Expected First Return Times for Random Walks on Bounded Grids", arXiv:2505.00641v2,
   licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
 -/
 module
@@ -25,7 +25,7 @@ public import Papers.arxiv_2505_00641.ReturnTimeFormula
 # Expected First Return Times on Bounded Rectangular Grids
 
 This module formalizes Section 3 (`Over Bounded Grids`) of Nan An, *"Expected First Return Times
-for Random Walks on Bounded Grids"* (`arXiv:2505.00641v1`), deriving closed-form expected first
+for Random Walks on Bounded Grids"* (`arXiv:2505.00641v2`), deriving closed-form expected first
 return times on the `d`-dimensional discrete rectangular box
 `GridBox n = ∀ i : Fin d, Fin (n i)` (`0 < d`) under all three boundary conditions:
 

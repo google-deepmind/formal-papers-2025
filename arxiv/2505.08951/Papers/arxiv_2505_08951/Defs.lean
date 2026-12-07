@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sara Asensio, Yuval Filmus, Ignacio
-   García-Marco, Kolja Knauer, "Sensitivity and Hamming graphs", arXiv:2505.08951v2,
-   https://arxiv.org/abs/2505.08951v2, DOI: https://doi.org/10.1002/jgt.70034. Original paper
+   García-Marco, Kolja Knauer, "Sensitivity and Hamming graphs", arXiv:2505.08951v1,
+   https://arxiv.org/abs/2505.08951v1, DOI: https://doi.org/10.1002/jgt.70034. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import PaperLib.Combinatorics.BooleanFunction.Tribes
 
 This module sets up the core graph-theoretic definitions, partition structures, and coordinate-block
 summation lifts for Sara Asensio, Yuval Filmus, Ignacio García-Marco, and Kolja Knauer,
-*Sensitivity and Hamming Graphs* (`arXiv:2505.08951v2`):
+*Sensitivity and Hamming Graphs* (`arXiv:2505.08951v1`):
 
 1. **Graph sensitivity $\sigma(G)$ and exact hypercube evaluation**: `graphSensitivity`, induced
    degree isomorphism invariance, and $\sigma(Q_n) = \lceil \sqrt{n} \rceil$ (`n ≥ 1`).

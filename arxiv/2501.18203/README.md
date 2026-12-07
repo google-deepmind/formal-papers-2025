@@ -1,6 +1,8 @@
-# Formalization of `arXiv:2501.18203v1`
+# Formalization of `arXiv:2501.18203v2`
 
-Lean 4 formalization of Yajing Chen, Yanrong Li, Xiao-Lin Wang, and Zhi-Sheng Ye, *Joint Bundle Design and Pricing for Extended Warranty Providers Servicing Multi-Tier Products* (`arXiv:2501.18203v1`, `IISE-Trans.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Yajing Chen, Yanrong Li, Xiao-Lin Wang, and Zhi-Sheng Ye, *Joint Bundle Design and Pricing for Extended Warranty Providers Servicing Multi-Tier Products* (`arXiv:2501.18203v2`, `IISE-Trans.tex`).
 
 ## Scope
 
@@ -39,7 +41,7 @@ This formalization covers all compiled mathematical definitions, reformulations,
 
 ## Formalization Notes
 
-During formalization of `IISE-Trans.tex` (`arXiv:2501.18203v1`), the following minor repairable discrepancies in compiled formulas or hypotheses were identified, verified by compiling counterexamples under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and sharply repaired:
+During formalization of `IISE-Trans.tex` (`arXiv:2501.18203v2`), the following minor repairable discrepancies in compiled formulas or hypotheses were identified, verified by compiling counterexamples under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and sharply repaired:
 
 1. **Appendix C, Proof of Proposition 1 (`IISE-Trans.tex:1231`) — Advertising cost coefficient $\theta_i$**:
    - In the displayed parameter-specification equation of Appendix C (`IISE-Trans.tex:1231`), the compiled source prints $\theta_i = \frac{(C+1)^2}{2} c_i$, whereas the subsequent reduced objective $F(z)$ (`IISE-Trans.tex:1266`) and its derivative (`IISE-Trans.tex:1282`) use the reciprocal coefficient $\theta_i = \frac{2}{(C+1)^2} c_i$. With the printed $\theta_i$, every nonempty assortment ($z > 0$) has strictly negative objective whenever $C \ge 1$.
@@ -78,7 +80,7 @@ During formalization of `IISE-Trans.tex` (`arXiv:2501.18203v1`), the following m
 - **Title**: *Joint Bundle Design and Pricing for Extended Warranty Providers Servicing Multi-Tier Products*
 - **Author(s)**: Yajing Chen, Yanrong Li, Xiao-Lin Wang, Zhi-Sheng Ye
 - **Copyright**: Copyright © 2025 Yajing Chen, Yanrong Li, Xiao-Lin Wang, Zhi-Sheng Ye (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.18203v1 (`arXiv:2501.18203v1`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2501.18203v2 (`arXiv:2501.18203v2`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

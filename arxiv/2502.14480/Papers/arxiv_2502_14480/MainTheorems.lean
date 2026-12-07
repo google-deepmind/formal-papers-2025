@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maria Loukaki, "Groups with 5 nontrivial
-   conjugacy classes of non self-normalizing subgroups are solvable", arXiv:2502.14480,
-   https://arxiv.org/abs/2502.14480, DOI: https://doi.org/10.1007/s00025-025-02560-w. Original
-   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   conjugacy classes of non self-normalizing subgroups are solvable", arXiv:2502.14480v2,
+   https://arxiv.org/abs/2502.14480v2, DOI: https://doi.org/10.1007/s00025-025-02560-w. Original
+   paper copyright (c) 2025 Maria Loukaki, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -43,8 +43,8 @@ import Papers.arxiv_2502_14480.SmallSolvable
 
 This module completes the formalization of the main results from Maria Loukaki's paper
 *"Groups with 5 nontrivial conjugacy classes of non self-normalizing subgroups are solvable"*,
-proved under standard Lean axioms together with the allowlisted Odd Order Theorem and
-Classification of Finite Simple Groups inherited from `NormalAndSimple` and `SmallD`:
+proved under standard Lean axioms together with the registered `PaperLib` Classification of Finite
+Simple Groups megatheorem inherited from `NormalAndSimple` and `SmallD`:
 
 - Every finite group $G$ with $|\mathcal{D}(G)| = 5$ is solvable (`thm_D5_isSolvable`).
 - Every finite group $G$ with $|\mathcal{D}(G)| = 5$ has derived length at most $3$ (`thm_dl`),
@@ -55,26 +55,27 @@ Classification of Finite Simple Groups inherited from `NormalAndSimple` and `Sma
 
 ## Main declarations
 
-- `thm_D5_isSolvable`: solvability for finite groups in $\mathcal{D}_5$.
-- `thm_dl`: derived length bound $\mathrm{dl}(G) \le 3$ for finite groups in $\mathcal{D}_5$.
+- `thm_D5_isSolvable`: solvability for finite groups in $\mathcal{D}_5$ (Theorem 4).
+- `thm_dl`: derived length bound $\mathrm{dl}(G) \le 3$ for finite groups in $\mathcal{D}_5$
+  (Theorem 5).
 - `thm_A`: Theorem A combining `thm_D5_isSolvable` and `thm_dl`.
-- `cor_dl`: Corollary deriving $\mathrm{dl}(G) \le n - 2$ for solvable $G \in \mathcal{D}_n$
+- `cor_dl`: Corollary 1 deriving $\mathrm{dl}(G) \le n - 2$ for solvable $G \in \mathcal{D}_n$
   ($n \ge 5$).
 - `thm_A_nonvacuous`: non-vacuity witness for Theorem A via `Multiplicative (ZMod 64)`.
 
 ## Source correspondence
 
 - `main.tex`:
-  - `Thm:A` (lines 98–100): `thm_A`.
-  - `Cor:dl` (lines 103–105, 285–287): `cor_dl`.
-  - `Thm:D_5-is-solvable` (lines 233–248): `thm_D5_isSolvable`.
-  - `Th:dl` (lines 252–281): `thm_dl` (with the Case-3 Frattini $Z(Q_8) \sqcup Q$ completion for
+  - Theorem A (lines 98–100): `thm_A`.
+  - Corollary 1 (lines 103–105, 285–287): `cor_dl`.
+  - Theorem 4 (lines 233–248): `thm_D5_isSolvable`.
+  - Theorem 5 (lines 252–281): `thm_dl` (with the Case-3 Frattini $Z(Q_8) \sqcup Q$ completion for
     $|G'| = 8q$).
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for the Case-3 $Q_8$ proof completion in `thm_dl` when
-$|G'| = 8q$.
+See `README.md#formalization-notes` for the Case-3 $Q_8$ proof completion in Theorem 5 (`thm_dl`)
+when $|G'| = 8q$.
 -/
 
 public section
@@ -337,7 +338,7 @@ private lemma exists_normal_sylow_of_natCard_eq_prime_sq_mul_prime {H : Type*} [
   rw [Finset.card_union_of_disjoint hdisj, hU_card] at hle12
   omega
 
-/-! ### 3. Solvability of Groups in $\mathcal{D}_5$ (`Thm:D_5-is-solvable`) -/
+/-! ### 3. Solvability of Groups in $\mathcal{D}_5$ (Theorem 4) -/
 
 /-- Every finite group `G` with `Group.nonSelfNormalizingClassCount G = 5` is solvable. -/
 theorem thm_D5_isSolvable {G : Type*} [Group G] [Finite G]
@@ -518,7 +519,7 @@ theorem thm_D5_isSolvable {G : Type*} [Group G] [Finite G]
     · exact not_orb_card (hQ_ne_H 2)
     · exact not_orb_card (hQ_ne_H 3)
 
-/-! ### 4. Derived Length Bound in $\mathcal{D}_5$ (`Th:dl`) and Theorem A (`Thm:A`) -/
+/-! ### 4. Derived Length Bound in $\mathcal{D}_5$ (Theorem 5) and Theorem A -/
 
 private lemma derivedLength_le_two_of_four_comm_nsn {G : Type*} [Group G] [Finite G]
     (hD : Group.nonSelfNormalizingClassCount G = 5) {N : Subgroup G} [N.Normal]
@@ -938,7 +939,7 @@ theorem thm_A {G : Type*} [Group G] [Finite G]
     Group.IsSolvable G ∧ Group.derivedLength G ≤ 3 :=
   ⟨thm_D5_isSolvable hD, thm_dl hD⟩
 
-/-! ### 5. Derived Length Corollary (`Cor:dl`) and Non-Vacuity Witness -/
+/-! ### 5. Derived Length Corollary (Corollary 1) and Non-Vacuity Witness -/
 
 private lemma cor_dl_aux.{u} :
     ∀ n : ℕ, 5 ≤ n → ∀ {G : Type u} [Group G] [Finite G] [Group.IsSolvable G],

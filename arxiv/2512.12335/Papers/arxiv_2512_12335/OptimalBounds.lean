@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anup Kushwaha, Om Prakash, "Hulls of Free
-   Linear Codes over a Non-Unital Ring", arXiv:2512.12335 (v1),
+   Linear Codes over a Non-Unital Ring", arXiv:2512.12335 (v2),
    https://arxiv.org/abs/2512.12335. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import TauCeti.InformationTheory.Coding.Binary.Basic
 
 This module proves the exceptional minimum-distance and forced-hull-dimension bounds for binary
 linear codes `B : TauCeti.LinearCode (ZMod 2) (Fin n)` used in the optimality tables of Section 4
-of Kushwaha and Prakash (`arXiv:2512.12335v1`), building on
+of Kushwaha and Prakash (`arXiv:2512.12335v2`), building on
 `Papers.«arxiv-2512.12335».BinaryBounds` (which is re-exported).
 
 ## Main declarations

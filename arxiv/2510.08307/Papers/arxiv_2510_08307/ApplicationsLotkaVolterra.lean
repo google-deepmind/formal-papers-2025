@@ -13,9 +13,10 @@ module
 public import Papers.arxiv_2510_08307.OddOrderCriteria
 public import Papers.arxiv_2510_08307.SchoutenGradedIdentities
 public import Papers.arxiv_2510_08307.CoordinateSpace
-public import PaperLib.LinearAlgebra.ExteriorPower.WeitzenbockDecomposability
-public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import PaperLib.LinearAlgebra.ExteriorPower.WeitzenbockDecomposability
 import TauCeti.LinearAlgebra.ExteriorPower.Basic
 
 /-!
@@ -375,8 +376,8 @@ theorem lotkaVolterraGamma_ne_zero : lotkaVolterraGamma ≠ 0 := by
     coordFun_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val] at hcoord
   norm_num at hcoord
 
-/-- **Source erratum (`main.tex:991`)**: the Euler scaling vector field `X_s` and the quadratic
-Lotka–Volterra field `Γ` do **not** commute; rather, `[X_s, Γ] = Γ ≠ 0`. -/
+/-- **Non-vanishing scaling bracket (`main.tex:991`)**: the Euler scaling vector field `X_s` and the
+quadratic Lotka–Volterra field `Γ` do **not** commute; rather, `[X_s, Γ] = Γ ≠ 0`. -/
 theorem mlieBracket_lotkaVolterraEuler_gamma :
     VectorField.mlieBracket 𝓘(ℝ, Fin 6 → ℝ) lotkaVolterraEuler lotkaVolterraGamma =
       ⇑lotkaVolterraGamma := by
@@ -925,11 +926,7 @@ theorem isNambuPoisson_lotkaVolterraBivector :
       ![g 0, lotkaVolterraBivector.bracket ![f 0, g 1]] := by
     ext i; fin_cases i <;> simp [hs1]
   rw [hu0, hu1, hg]
-  change lotkaVolterraBivector.toBiderivation (f 0)
-      (lotkaVolterraBivector.toBiderivation (g 0) (g 1)) =
-    lotkaVolterraBivector.toBiderivation (lotkaVolterraBivector.toBiderivation (f 0) (g 0)) (g 1) +
-      lotkaVolterraBivector.toBiderivation (g 0)
-        (lotkaVolterraBivector.toBiderivation (f 0) (g 1))
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, ← SmoothMultivector.toBiderivation_apply]
   have hskew (u v) : lotkaVolterraBivector.toBiderivation u v =
       -lotkaVolterraBivector.toBiderivation v u :=
     lotkaVolterraBivector.isAlternatingBiderivation_toBiderivation.skew u v
@@ -1106,7 +1103,39 @@ theorem hamiltonianVectorFieldOf_lotkaVolterraBivector :
 respect to `lotkaVolterraBivector` with conserved multiplier `-h_Σ` (`main.tex:1047-1051`). -/
 theorem isQuasiGeneralizedHamiltonian_lotkaVolterraBivector :
     lotkaVolterraBivector.IsQuasiGeneralizedHamiltonian lotkaVolterraGamma := by
-  refine ⟨-lotkaVolterraSumIntegral, ![lotkaVolterraSumIntegral], fun i ↦ ?_,
+  have hdense : Dense {x : Fin 6 → ℝ | (-lotkaVolterraSumIntegral) x ≠ 0} := by
+    rw [Metric.dense_iff]
+    intro x ε hε
+    by_cases hx : (-lotkaVolterraSumIntegral) x ≠ 0
+    · exact ⟨x, Metric.mem_ball_self hε, hx⟩
+    · refine ⟨Function.update x 0 (x 0 + ε / 2), ?_, ?_⟩
+      · rw [Metric.mem_ball, dist_pi_lt_iff hε]
+        intro j
+        by_cases hj : j = 0
+        · subst hj
+          simp only [Function.update_self, Real.dist_eq, add_sub_cancel_left,
+            abs_of_pos (half_pos hε)]
+          linarith
+        · simp [hj, hε]
+      · have hx0 : x 0 + x 1 + x 2 + x 3 = 0 := by
+          have h0 : (-lotkaVolterraSumIntegral) x = 0 := not_not.mp hx
+          simp only [ContMDiffMap.coe_neg, Pi.neg_apply, neg_eq_zero, lotkaVolterraSumIntegral,
+            ContMDiffMap.coe_add, Pi.add_apply, coordFun_apply] at h0
+          linarith
+        simp only [Set.mem_ofPred_eq, ContMDiffMap.coe_neg, Pi.neg_apply, neg_ne_zero,
+          lotkaVolterraSumIntegral, ContMDiffMap.coe_add, Pi.add_apply, coordFun_apply,
+          Function.update_self]
+        rw [Function.update_of_ne (by decide : (1 : Fin 6) ≠ 0),
+          Function.update_of_ne (by decide : (2 : Fin 6) ≠ 0),
+          Function.update_of_ne (by decide : (3 : Fin 6) ≠ 0)]
+        linarith
+  have hne : -lotkaVolterraSumIntegral ≠ 0 := by
+    intro h0
+    obtain ⟨x₀, hx₀⟩ := hdense.nonempty
+    have hx := DFunLike.congr_fun h0 x₀
+    simp only [ContMDiffMap.coe_zero, Pi.zero_apply] at hx
+    exact hx₀ hx
+  refine ⟨-lotkaVolterraSumIntegral, ![lotkaVolterraSumIntegral], hne, hdense, fun i ↦ ?_,
     hamiltonianVectorFieldOf_lotkaVolterraBivector⟩
   fin_cases i
   exact isConstantOfMotion_lotkaVolterraGamma_sum

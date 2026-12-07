@@ -63,14 +63,17 @@ and `hyperbolic_decorationSolution_witness_solution` additionally depend on
 ## Source correspondence
 
 * `main.tex` (`arXiv:2509.11842v1`), Section 2.1:
-  - Reflection property: `hyperbolic_reflection`.
-  - Hyperbolic beta integral: `EllipticGamma.hyperbolicAskeyWilson_integral`.
-  - Boltzmann weight: `hyperbolicBoltzmann`.
-  - Change of variables: `hyperbolicParams`.
-  - Self-interaction: `hyperbolicSelfInteraction`.
-  - Spin-independent factor and decoration identity: `hyperbolicFactor`, `hyperbolicContour`,
-    `hyperbolic_integrand_eq`, `hyperbolic_rhs_eq`, `hyperbolic_decorationSolution`,
-    `hyperbolic_decorationSolution_real`.
+  - Eq. (2.2) (hyperbolic gamma function): `PaperLib.EllipticGamma.bernoulliTwoTwo`,
+    `PaperLib.EllipticGamma.hyperbolicGamma`.
+  - Eq. (2.3) (reflection property): `hyperbolic_reflection`.
+  - Eqs. (2.4)--(2.5) (hyperbolic beta integral and $\gamma^{(2)}(\pm z)$):
+    `EllipticGamma.hyperbolicAskeyWilson_integral`, `PaperLib.EllipticGamma.hyperbolicGammaPM`.
+  - Eq. (2.6) (Boltzmann weight): `hyperbolicBoltzmann`.
+  - Eq. (2.7) (change of variables): `hyperbolicParams`.
+  - Eq. (2.8) (self-interaction): `hyperbolicSelfInteraction`.
+  - Eq. (2.9) (spin-independent factor and decoration identity): `hyperbolicFactor`,
+    `hyperbolicContour`, `hyperbolic_integrand_eq`, `hyperbolic_rhs_eq`,
+    `hyperbolic_decorationSolution`, `hyperbolic_decorationSolution_real`.
 
 ## Formalization Notes
 
@@ -341,8 +344,8 @@ private lemma forall_fin_four {P : Fin 4 → Prop}
   · exact h3
   · omega
 
-/-- **Hyperbolic solution to the decoration transformation** (`\label{intssr}` under
-`\label{chngvs}`): for $\mathrm{Im}(\omega_1 / \omega_2) > 0$, $\mathrm{Re}(\omega_1) > 0$,
+/-- **Hyperbolic solution to the decoration transformation** (Eq. (2.4) under the substitution
+of Eq. (2.7)): for $\mathrm{Im}(\omega_1 / \omega_2) > 0$, $\mathrm{Re}(\omega_1) > 0$,
 $\mathrm{Re}(\omega_2) > 0$, $|x_{1,\mathrm{re}}| < -\alpha_{\mathrm{re}}$,
 $|x_{2,\mathrm{re}}| < -\beta_{\mathrm{re}}$, balancing condition
 $\mathrm{Re}((-2(\alpha + \beta) - (\omega_1 + \omega_2)) / (\omega_1 \omega_2)) < 0$, and

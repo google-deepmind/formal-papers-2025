@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikolaos Bousias, Stefanos Pertigkiozoglou,
    Kostas Daniilidis, George Pappas, "Symmetries-enhanced Multi-Agent Reinforcement Learning",
-   arXiv:2501.01136 (v1), https://arxiv.org/abs/2501.01136. Original paper copyright (c) 2025
+   arXiv:2501.01136 (v2), https://arxiv.org/abs/2501.01136. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ equivalence `proposition_equivariant_problem_equivalence`, and the `N = 2` count
 equivariance theorems for Proposition 1 in Section 4
 (`files/DynamicalSystemSymmetries.tex:52-66`) and Appendix I (`files/Appendix.tex:55-76`) of
 Bousias, Pertigkiozoglou, Daniilidis, and Pappas, *Symmetries-enhanced Multi-Agent Reinforcement
-Learning* (`arXiv:2501.01136v1`), proved under standard Lean axioms:
+Learning* (`arXiv:2501.01136v2`), proved under standard Lean axioms:
 
 1. **Unconstrained extended HJB repair**: `liftedHjbHamiltonian`,
    `proposition_equivariant_problem_unconstrained_hjb`, and the `N = 2` non-vacuity witness
@@ -48,7 +48,7 @@ re-exports from `PushforwardExtension` and `LiftedEquivalence`):
 
 ## Source correspondence
 
-Corresponds to `arXiv:2501.01136v1`:
+Corresponds to `arXiv:2501.01136v2`:
 * `files/DynamicalSystemSymmetries.tex:52-66`, `files/Appendix.tex:55-76`:
   `liftedHjbHamiltonian`, `proposition_equivariant_problem_unconstrained_hjb`,
   `non_vacuity_unconstrained_hjb_exp2`, `proposition_equivariant_problem_equivariant_retraction`,

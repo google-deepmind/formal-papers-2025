@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vitor Gelsleichter Probst Curtarelli,
    Stephan Paul, and Anderson Wedderhoff Spengler, "Direction-of-Arrival and Noise Covariance
-   Matrix joint estimation for beamforming", arXiv:2511.10639 (v1),
+   Matrix joint estimation for beamforming", arXiv:2511.10639 (v4),
    https://arxiv.org/abs/2511.10639. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Direction-of-Arrival Broadband Cost Gradients and Pairwise Reductions
 
 Formalizes Section 3.2 (DoA estimation) of Curtarelli, Paul, and Spengler, *"Direction-of-Arrival
-and Noise Covariance Matrix joint estimation for beamforming"* (`arXiv:2511.10639v1`), proved
+and Noise Covariance Matrix joint estimation for beamforming"* (`arXiv:2511.10639v4`), proved
 under standard Lean axioms:
 1. Relative-coordinate steering matrix (`relBarRpEntry`, `binRelBarRp`), planar agreement with
    `outerSelf (binSteeringVec arr ...)`, and planar Hermitian symmetry.
@@ -56,7 +56,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-- `parts/3.DoaEstimation.tex` (`arXiv:2511.10639v1`, Section 3.2, lines 127–178): relative
+- `parts/3.DoaEstimation.tex` (`arXiv:2511.10639v4`, Section 3.2, lines 127–178): relative
   interference matrix `R̄_{p;j}(θ_b, φ_b)` (lines 131–135); angular Lagrangian derivatives
   (`\label{eq:sec3:pdv_lagrangian_theta}`, lines 136–143)
   and factors `f_{1;j}`, `f_{2;j}`, `G_j` (`\label{eqs:sec3:parameters_pdv_lagrangian_dirs}`,
@@ -66,7 +66,7 @@ under standard Lean axioms:
 ## Formalization Notes
 
 Documents and resolves the non-planar pair-reversal discrepancy in `parts/3.DoaEstimation.tex` of
-`arXiv:2511.10639v1` (see `README.md#formalization-notes`; the omitted `-4π f₀ / (K c)` factor
+`arXiv:2511.10639v4` (see `README.md#formalization-notes`; the omitted `-4π f₀ / (K c)` factor
 in Eq. (28) is formalized in `DoaApproximations.lean`):
 - Antisymmetry `G_{-j}(θ_b, φ_b) = -G_j(θ_b, φ_b)` (line 159) holds on planar arrays (`λ = 0`)
   with Hermitian covariances (`doaPairG_swap_of_planar_hermitian`), but fails on non-planar 3D

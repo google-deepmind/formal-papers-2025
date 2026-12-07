@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-Pierre Fouque, Tomoyuki Ichiba, Ka Lok
-   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v1),
+   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v2),
    https://arxiv.org/abs/2510.12038. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,7 +39,7 @@ recovering `p_n(s, t)`, proved under standard Lean axioms.
 
 ## Source correspondence
 
-Formalizes the first half of Section 3.2 of `arXiv:2510.12038v1`:
+Formalizes the first half of Section 3.2 of `arXiv:2510.12038v2`:
 * Section 3.2 (`\label{eqns: Fourier_dynamics_of_joint}`, `\label{eqns: tilted_kernel_matrix}`,
   `\label{eqns: joint_marginal_Fourier_inversion}`, `Section3.tex` lines 82–137):
   `jointPMF`, `jointPMF_succ`, `jointFourier`, `tiltedMatrix`, `jointFourier_succ`,

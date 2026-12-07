@@ -1,5 +1,7 @@
 # Formalization of *Overlapping Biclustering* (`arXiv:2505.05213`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Matthias Bentert, Pål Grønås Drange, and Erlend Haugen,
 *Overlapping Biclustering* (`arXiv:2505.05213`), proving all structural lemmas, reduction rules,
 combinatorial kernel bounds, the linear-time Word-RAM kernelization algorithm (Theorem 1), and the
@@ -12,7 +14,7 @@ with Vertex Splitting (BEVS)** and **Bicluster Editing with One-Sided Vertex Spl
 - **Title**: *Overlapping Biclustering*
 - **Author(s)**: Matthias Bentert, Pål Grønås Drange, Erlend Haugen
 - **Copyright**: Copyright © 2025 Matthias Bentert, Pål Grønås Drange, Erlend Haugen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.05213 (`arXiv:2505.05213`)
+- **Source**: https://arxiv.org/abs/2505.05213 (`arXiv:2505.05213v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

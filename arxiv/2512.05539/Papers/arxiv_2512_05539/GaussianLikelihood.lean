@@ -30,8 +30,8 @@ import TauCeti.Probability.Distributions.Gaussian.Affine
 
 Formalization of the Gaussian color-plus-texture leaf covariance matrix `Σ_i` (positive
 definiteness, exact determinant, and Sherman-Morrison inverse), single-leaf and multi-channel
-multivariate Gaussian laws, densities (`HasPDF`), closed-form log-likelihoods, and Example 1
-likelihood verifications (`likelihood.tex:52-185`, `\label{ex1: likelihood full}`) of Mahncke,
+multivariate Gaussian laws, densities (`HasPDF`), closed-form log-likelihoods, and Example 6
+likelihood verifications (`likelihood.tex:51-198`) of Mahncke,
 Ott, Reining, and Wallis, *"Ideal Observer for Segmentation of Dead Leaves Images"*
 (`arXiv:2512.05539v3`), proved under standard Lean axioms.
 -/
@@ -660,7 +660,7 @@ private lemma gaussianDeadLeaves_multichannel_withDensity {Ω α κ : Type*} [Me
     ← volume_pi] at hpi
   exact hpi
 
-/-- Multi-channel Gaussian dead-leaves `HasPDF` (`likelihood.tex:68, 150-154`). -/
+/-- Multi-channel Gaussian dead-leaves `HasPDF` (`likelihood.tex:68, 163-167`). -/
 theorem gaussianDeadLeaves_multichannel_hasPDF {Ω α κ : Type*} [MeasurableSpace Ω]
     [DecidableEq α] [Fintype κ] {P : Measure Ω} [IsProbabilityMeasure P]
     {a : Finset α} {n : ℕ} {v : Fin n → Finset α} (hv : IsOrderedFinpartition a v)
@@ -681,7 +681,7 @@ theorem gaussianDeadLeaves_multichannel_hasPDF {Ω α κ : Type*} [MeasurableSpa
       hCT_ind hChan_ind)
 
 /-- Multi-channel Gaussian dead-leaves PDF factorization as `∏ i, ∏ c, f_{i,c}`
-(`likelihood.tex:65, 68, 150-154`). -/
+(`likelihood.tex:65, 68, 163-167`). -/
 theorem gaussianDeadLeaves_multichannel_pdf_toReal_ae_eq {Ω α κ : Type*} [MeasurableSpace Ω]
     [DecidableEq α] [Fintype κ] {P : Measure Ω} [IsProbabilityMeasure P]
     {a : Finset α} {n : ℕ} {v : Fin n → Finset α} (hv : IsOrderedFinpartition a v)
@@ -711,7 +711,7 @@ theorem gaussianDeadLeaves_multichannel_pdf_toReal_ae_eq {Ω α κ : Type*} [Mea
   rw [ENNReal.toReal_prod]
   exact Finset.prod_congr rfl fun c _ ↦ TauCeti.Probability.toReal_multivariateGaussianPDF _ _ _
 
-/-- Multi-channel Gaussian log-likelihood sum (`likelihood.tex:70-73, 150-154`). -/
+/-- Multi-channel Gaussian log-likelihood sum (`likelihood.tex:70-73, 163-167`). -/
 theorem gaussianDeadLeaves_multichannel_log_likelihood_eq_sum {α κ : Type*} [DecidableEq α]
     [Fintype κ] {a : Finset α} {n : ℕ} {v : Fin n → Finset α} (hv : IsOrderedFinpartition a v)
     (μC σC σT : κ → ℝ) (hσT : ∀ c, 0 < σT c) (s : κ → a → ℝ) :
@@ -743,7 +743,7 @@ lemma ex1_orderedFinpartition :
     exacts [h12, h13, h12.symm, h23, h13.symm, h23.symm]
   · rw [← hun]; ext p; simp [Fin.exists_fin_succ, Finset.mem_union]
 
-/-- Example 1 Gaussian covariance matrices (`likelihood.tex:125-149`): with `σC = 0.1`,
+/-- Example 6 Gaussian covariance matrices (`likelihood.tex:138-162`): with `σC = 0.1`,
 `σT = 0.01`, diagonal entries equal `0.0101`, off-diagonal entries equal `0.01`, and
 `Σ₁, Σ₂, Σ₃` are positive definite with exact determinants `401 / 10^16` and `101 / 10000`. -/
 theorem ex1_gaussianLeafCov_posDef_and_det :
@@ -771,9 +771,9 @@ theorem ex1_gaussianLeafCov_posDef_and_det :
   · rw [gaussianLeafCov_det ex1PartThree (1 / 10) hσT.ne', Fintype.card_coe, ex1PartThree_card]
     norm_num
 
-/-- Example 1.d (`ex1: likelihood full`) discrete uniform likelihood verification: on a nonempty
-bounded color subset `colors` and 21-level 3-channel texture (`p_t = 1/21^3` on `[-10, 10]^3`)
-over the 9-pixel grid `ex1Pixels`, the discrete uniform likelihood formula equals
+/-- Example 6 (Example 1.d, `ex1: likelihood full`) discrete uniform likelihood verification: on a
+nonempty bounded color subset `colors` and 21-level 3-channel texture (`p_t = 1/21^3` on
+`[-10, 10]^3`) over the 9-pixel grid `ex1Pixels`, the discrete uniform likelihood formula equals
 `(1 / 21^3)^9 ≈ 1.996e-36`. -/
 theorem ex1_discrete_uniform_likelihood
     (colors : Finset (Fin 3 → ZMod 256)) (hcolors : colors.Nonempty)

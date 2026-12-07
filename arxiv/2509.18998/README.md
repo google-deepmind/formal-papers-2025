@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2509.18998v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 See [Formalization Notes](#formalization-notes) for the two compiled-source statement discrepancies documented during formalization (the right-hand limit $\lim_{w \to 0^+} \Pi_{\mathrm{d}}(w) = \frac{1}{2}[1 + \tanh(h_2 / \Delta h_2)] < 1$ of the hyperbolic-tangent anoxia moderation in Section 2.3.2, and the Fisher minimal wave speed $V_* = 2\sqrt{D_n / \tau_n}$ vs. $2\sqrt{D_n \tau_n}$ under reciprocal proliferation timescale $\tau_n^{-1}$ in Section 2.4), together with compiling counterexamples and sharp amended statements.

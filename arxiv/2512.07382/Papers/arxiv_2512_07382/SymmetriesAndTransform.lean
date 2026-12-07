@@ -63,6 +63,22 @@ section EuclideanFormulation
 
 variable {α : Type*} [NormedAddCommGroup α] [NormedSpace ℝ α]
 
+private theorem contDiff_lineX (y : ℝ) :
+    ContDiff ℝ 2 (fun s : ℝ ↦ (!₂[s, y] : EuclideanSpace ℝ (Fin 2))) := by
+  have hfn : (fun s : ℝ ↦ (!₂[s, y] : EuclideanSpace ℝ (Fin 2))) =
+      fun s : ℝ ↦ s • (!₂[1, 0] : EuclideanSpace ℝ (Fin 2)) + !₂[0, y] :=
+    funext fun s ↦ by ext i; fin_cases i <;> simp
+  rw [hfn]
+  exact (contDiff_id.smul contDiff_const).add contDiff_const
+
+private theorem contDiff_lineY (x : ℝ) :
+    ContDiff ℝ 2 (fun s : ℝ ↦ (!₂[x, s] : EuclideanSpace ℝ (Fin 2))) := by
+  have hfn : (fun s : ℝ ↦ (!₂[x, s] : EuclideanSpace ℝ (Fin 2))) =
+      fun s : ℝ ↦ !₂[x, 0] + s • (!₂[0, 1] : EuclideanSpace ℝ (Fin 2)) :=
+    funext fun s ↦ by ext i; fin_cases i <;> simp
+  rw [hfn]
+  exact contDiff_const.add (contDiff_id.smul contDiff_const)
+
 private theorem hasDerivAt_lineX (x y : ℝ) :
     HasDerivAt (fun s : ℝ ↦ (!₂[s, y] : EuclideanSpace ℝ (Fin 2))) !₂[1, 0] x := by
   simpa [show ∀ s : ℝ, s • (!₂[1, 0] : EuclideanSpace ℝ (Fin 2)) + !₂[0, y] = !₂[s, y] from
@@ -119,49 +135,65 @@ theorem laplacian2D_eq_laplacian_at_time_of_contDiffAt {U : EuclideanSpace ℝ (
 
 /-- Equivalence between `SolvesNLSE2D` and the Euclidean `Δ` formulation of the general NLSE. -/
 theorem solvesNLSE2D_euclidean_iff (f g : ℝ → ℝ) (W : EuclideanSpace ℝ (Fin 2) → ℝ → ℂ)
-    (hW : ∀ t : ℝ, ContDiff ℝ 2 (fun p ↦ (f ‖W p t‖ : ℂ) * W p t)) :
+    (hW : ∀ t : ℝ, ContDiff ℝ 2 (fun p ↦ (f ‖W p t‖ : ℂ) * W p t))
+    (hWt : ∀ p : EuclideanSpace ℝ (Fin 2), Differentiable ℝ (W p)) :
     SolvesNLSE2D f g (fun x y t ↦ W !₂[x, y] t) ↔
       ∀ x y t : ℝ,
         Complex.I * pdt (fun x' y' t' ↦ W !₂[x', y'] t') x y t +
           Δ (fun p ↦ (f ‖W p t‖ : ℂ) * W p t) !₂[x, y] +
           (g ‖W !₂[x, y] t‖ : ℂ) * W !₂[x, y] t = 0 := by
   rw [solvesNLSE2D_iff]; exact forall₃_congr fun x y t ↦ by
+    have ht : DifferentiableAt ℝ (fun t' ↦ W !₂[x, y] t') t := hWt !₂[x, y] t
+    have hx : ContDiffAt ℝ 2 (fun x' ↦ (f ‖W !₂[x', y] t‖ : ℂ) * W !₂[x', y] t) x :=
+      (hW t).contDiffAt.comp x (contDiff_lineX y).contDiffAt
+    have hy : ContDiffAt ℝ 2 (fun y' ↦ (f ‖W !₂[x, y'] t‖ : ℂ) * W !₂[x, y'] t) y :=
+      (hW t).contDiffAt.comp y (contDiff_lineY x).contDiffAt
     rw [laplacian2D_eq_laplacian_at_time (U := fun p t' ↦ (f ‖W p t'‖ : ℂ) * W p t') (hW t) x y]
+    exact ⟨fun h ↦ h.2.2.2, fun h ↦ ⟨ht, hx, hy, h⟩⟩
 
 /-- Domain-restricted equivalence between `SolvesNLSE2DOn` and the Euclidean `Δ` formulation. -/
 theorem solvesNLSE2DOn_euclidean_iff (f g : ℝ → ℝ) (Ω : Set (ℝ × ℝ × ℝ))
     (W : EuclideanSpace ℝ (Fin 2) → ℝ → ℂ)
     (hW : ∀ x y t : ℝ, (x, y, t) ∈ Ω →
-      ContDiffAt ℝ 2 (fun p ↦ (f ‖W p t‖ : ℂ) * W p t) !₂[x, y]) :
+      ContDiffAt ℝ 2 (fun p ↦ (f ‖W p t‖ : ℂ) * W p t) !₂[x, y])
+    (hWt : ∀ x y t : ℝ, (x, y, t) ∈ Ω → DifferentiableAt ℝ (fun t' ↦ W !₂[x, y] t') t) :
     SolvesNLSE2DOn f g Ω (fun x y t ↦ W !₂[x, y] t) ↔
       ∀ x y t : ℝ, (x, y, t) ∈ Ω →
         Complex.I * pdt (fun x' y' t' ↦ W !₂[x', y'] t') x y t +
           Δ (fun p ↦ (f ‖W p t‖ : ℂ) * W p t) !₂[x, y] +
           (g ‖W !₂[x, y] t‖ : ℂ) * W !₂[x, y] t = 0 := by
   rw [solvesNLSE2DOn_iff]; exact forall₄_congr fun x y t hm ↦ by
+    have ht : DifferentiableAt ℝ (fun t' ↦ W !₂[x, y] t') t := hWt x y t hm
+    have hx : ContDiffAt ℝ 2 (fun x' ↦ (f ‖W !₂[x', y] t‖ : ℂ) * W !₂[x', y] t) x := by
+      simpa [Function.comp_def] using (hW x y t hm).comp x (contDiff_lineX y).contDiffAt
+    have hy : ContDiffAt ℝ 2 (fun y' ↦ (f ‖W !₂[x, y'] t‖ : ℂ) * W !₂[x, y'] t) y := by
+      simpa [Function.comp_def] using (hW x y t hm).comp y (contDiff_lineY x).contDiffAt
     rw [laplacian2D_eq_laplacian_at_time_of_contDiffAt
       (U := fun p t' ↦ (f ‖W p t'‖ : ℂ) * W p t') (hW x y t hm)]
+    exact ⟨fun h ↦ h.2.2.2, fun h ↦ ⟨ht, hx, hy, h⟩⟩
 
 /-- Equivalence between `SolvesNLSE2DStandard` and the Euclidean `Δ` formulation. -/
 theorem solvesNLSE2DStandard_euclidean_iff (g : ℝ → ℝ) (W : EuclideanSpace ℝ (Fin 2) → ℝ → ℂ)
-    (hW : ∀ t : ℝ, ContDiff ℝ 2 (fun p ↦ W p t)) :
+    (hW : ∀ t : ℝ, ContDiff ℝ 2 (fun p ↦ W p t))
+    (hWt : ∀ p : EuclideanSpace ℝ (Fin 2), Differentiable ℝ (W p)) :
     SolvesNLSE2DStandard g (fun x y t ↦ W !₂[x, y] t) ↔
       ∀ x y t : ℝ,
         Complex.I * pdt (fun x' y' t' ↦ W !₂[x', y'] t') x y t +
           Δ (fun p ↦ W p t) !₂[x, y] + (g ‖W !₂[x, y] t‖ : ℂ) * W !₂[x, y] t = 0 := by
   simpa [← solvesNLSE2D_one_iff] using
-    solvesNLSE2D_euclidean_iff (fun _ ↦ 1) g W (fun t ↦ by simpa using hW t)
+    solvesNLSE2D_euclidean_iff (fun _ ↦ 1) g W (fun t ↦ by simpa using hW t) hWt
 
 /-- Domain-restricted equivalence between `SolvesNLSE2DStandardOn` and the Euclidean `Δ` form. -/
 theorem solvesNLSE2DStandardOn_euclidean_iff (g : ℝ → ℝ) (Ω : Set (ℝ × ℝ × ℝ))
     (W : EuclideanSpace ℝ (Fin 2) → ℝ → ℂ)
-    (hW : ∀ x y t : ℝ, (x, y, t) ∈ Ω → ContDiffAt ℝ 2 (fun p ↦ W p t) !₂[x, y]) :
+    (hW : ∀ x y t : ℝ, (x, y, t) ∈ Ω → ContDiffAt ℝ 2 (fun p ↦ W p t) !₂[x, y])
+    (hWt : ∀ x y t : ℝ, (x, y, t) ∈ Ω → DifferentiableAt ℝ (fun t' ↦ W !₂[x, y] t') t) :
     SolvesNLSE2DStandardOn g Ω (fun x y t ↦ W !₂[x, y] t) ↔
       ∀ x y t : ℝ, (x, y, t) ∈ Ω →
         Complex.I * pdt (fun x' y' t' ↦ W !₂[x', y'] t') x y t +
           Δ (fun p ↦ W p t) !₂[x, y] + (g ‖W !₂[x, y] t‖ : ℂ) * W !₂[x, y] t = 0 := by
   simpa [← solvesNLSE2DOn_one_iff] using
-    solvesNLSE2DOn_euclidean_iff (fun _ ↦ 1) g Ω W (fun x y t hm ↦ by simpa using hW x y t hm)
+    solvesNLSE2DOn_euclidean_iff (fun _ ↦ 1) g Ω W (fun x y t hm ↦ by simpa using hW x y t hm) hWt
 
 end EuclideanFormulation
 
@@ -220,17 +252,35 @@ theorem solvesNLSE2DOn_phase_reflect_shift {f g : ℝ → ℝ} {Ω₁ Ω : Set (
       (fun x y t ↦
         Complex.exp (-(A : ℂ) * Complex.I) * w (sx * x + C₁) (sy * y + C₂) (t + C₃)) := by
   rw [solvesNLSE2DOn_iff] at hw ⊢
+  dsimp only at hw ⊢
   intro x y t hmem
   let c : ℂ := Complex.exp (-(A : ℂ) * Complex.I)
   have hc_norm : ‖c‖ = 1 := by
     simpa [c, Complex.ofReal_neg] using Complex.norm_exp_ofReal_mul_I (-A)
   let F : ℝ → ℝ → ℝ → ℂ := fun x' y' t' ↦ (f ‖w x' y' t'‖ : ℂ) * w x' y' t'
   let w₁ : ℝ → ℝ → ℝ → ℂ := fun x' y' t' ↦ c * w (sx * x' + C₁) (sy * y' + C₂) (t' + C₃)
+  have hw' := hw (sx * x + C₁) (sy * y + C₂) (t + C₃) (hmap x y t hmem)
   have hnorm : ∀ x' y' t' : ℝ, ‖w₁ x' y' t'‖ = ‖w (sx * x' + C₁) (sy * y' + C₂) (t' + C₃)‖ :=
     fun x' y' t' ↦ by simp [w₁, hc_norm]
   have hF₁ : (fun x' y' t' ↦ (f ‖w₁ x' y' t'‖ : ℂ) * w₁ x' y' t') =
       fun x' y' t' ↦ c * F (sx * x' + C₁) (sy * y' + C₂) (t' + C₃) := by
     ext x' y' t'; simp only [F, w₁, hnorm x' y' t']; ring
+  have ht_reg : DifferentiableAt ℝ (fun t' ↦ w₁ x y t') t :=
+    (hw'.1.comp t (differentiableAt_id.add (differentiableAt_const C₃))).const_mul c
+  have hx_reg : ContDiffAt ℝ 2 (fun x' ↦ (f ‖w₁ x' y t‖ : ℂ) * w₁ x' y t) x := by
+    have hfn : (fun x' ↦ (f ‖w₁ x' y t‖ : ℂ) * w₁ x' y t) =
+        fun x' ↦ c * F (sx * x' + C₁) (sy * y + C₂) (t + C₃) :=
+      funext fun x' ↦ congrFun (congrFun (congrFun hF₁ x') y) t
+    rw [hfn]
+    exact contDiffAt_const.mul
+      (hw'.2.1.comp x ((contDiffAt_const.mul contDiffAt_id).add contDiffAt_const))
+  have hy_reg : ContDiffAt ℝ 2 (fun y' ↦ (f ‖w₁ x y' t‖ : ℂ) * w₁ x y' t) y := by
+    have hfn : (fun y' ↦ (f ‖w₁ x y' t‖ : ℂ) * w₁ x y' t) =
+        fun y' ↦ c * F (sx * x + C₁) (sy * y' + C₂) (t + C₃) :=
+      funext fun y' ↦ congrFun (congrFun (congrFun hF₁ x) y') t
+    rw [hfn]
+    exact contDiffAt_const.mul
+      (hw'.2.2.1.comp y ((contDiffAt_const.mul contDiffAt_id).add contDiffAt_const))
   have hpdt : pdt w₁ x y t = c * pdt w (sx * x + C₁) (sy * y + C₂) (t + C₃) := by
     rw [pdt_apply]; simp only [w₁]; rw [deriv_const_mul_field, deriv_comp_add_const, pdt_apply]
   have hlap : laplacian2D (fun x' y' t' ↦ (f ‖w₁ x' y' t'‖ : ℂ) * w₁ x' y' t') x y t =
@@ -244,10 +294,11 @@ theorem solvesNLSE2DOn_phase_reflect_shift {f g : ℝ → ℝ} {Ω₁ Ω : Set (
           c * pdy (pdy F) (sx * x + C₁) (sy * y + C₂) (t + C₃) from by
         simpa [pdy_apply] using deriv_double_phase_reflect_shift c sy C₂ y hsy
           (fun z ↦ F (sx * x + C₁) z (t + C₃))]; ring
+  refine ⟨ht_reg, hx_reg, hy_reg, ?_⟩
   change Complex.I * pdt w₁ x y t + laplacian2D (fun x' y' t' ↦
       (f ‖w₁ x' y' t'‖ : ℂ) * w₁ x' y' t') x y t + (g ‖w₁ x y t‖ : ℂ) * w₁ x y t = 0
   rw [hpdt, hlap, hnorm x y t]; dsimp only [w₁]
-  linear_combination c * hw (sx * x + C₁) (sy * y + C₂) (t + C₃) (hmap x y t hmem)
+  linear_combination c * hw'.2.2.2
 
 /-- Global phase-shift, reflection, and translation invariance of the general NLSE. -/
 theorem solvesNLSE2D_phase_reflect_shift {f g : ℝ → ℝ} {w : ℝ → ℝ → ℝ → ℂ}
@@ -339,19 +390,36 @@ theorem solvesNLSE2DOn_rotate {f g : ℝ → ℝ} {Ω₁ Ω : Set (ℝ × ℝ ×
     SolvesNLSE2DOn f g Ω₁
       (fun x y t ↦ w (x * Real.cos β - y * Real.sin β) (x * Real.sin β + y * Real.cos β) t) := by
   rw [solvesNLSE2DOn_iff] at hw ⊢
+  dsimp only at hw ⊢
   intro x y t hmem
   let x' := x * Real.cos β - y * Real.sin β; let y' := x * Real.sin β + y * Real.cos β
   let F : EuclideanSpace ℝ (Fin 2) → ℝ → ℂ :=
     fun p τ ↦ (f ‖w (p 0) (p 1) τ‖ : ℂ) * w (p 0) (p 1) τ
   let w₂ : ℝ → ℝ → ℝ → ℂ :=
     fun a b τ ↦ w (a * Real.cos β - b * Real.sin β) (a * Real.sin β + b * Real.cos β) τ
+  have hw' := hw x' y' t (hmap x y t hmem)
   have hrot_cd : ContDiffAt ℝ 2 ((fun p ↦ F p t) ∘ rot2D β) !₂[x, y] :=
     (hreg x y t hmem).comp !₂[x, y] (ContinuousLinearMap.contDiff
       (rot2D β).toContinuousLinearEquiv.toContinuousLinearMap).contDiffAt
+  have hF₂ : (fun a b τ ↦ (f ‖w₂ a b τ‖ : ℂ) * w₂ a b τ) =
+      fun a b τ ↦ ((fun p ↦ F p τ) ∘ rot2D β) !₂[a, b] := by
+    ext a b τ; simp [F, w₂]
+  have ht_reg : DifferentiableAt ℝ (fun t' ↦ w₂ x y t') t := hw'.1
+  have hx_reg : ContDiffAt ℝ 2 (fun a ↦ (f ‖w₂ a y t‖ : ℂ) * w₂ a y t) x := by
+    have hfn : (fun a ↦ (f ‖w₂ a y t‖ : ℂ) * w₂ a y t) =
+        fun a ↦ ((fun p ↦ F p t) ∘ rot2D β) !₂[a, y] :=
+      funext fun a ↦ congrFun (congrFun (congrFun hF₂ a) y) t
+    rw [hfn]
+    exact hrot_cd.comp x (contDiff_lineX y).contDiffAt
+  have hy_reg : ContDiffAt ℝ 2 (fun b ↦ (f ‖w₂ x b t‖ : ℂ) * w₂ x b t) y := by
+    have hfn : (fun b ↦ (f ‖w₂ x b t‖ : ℂ) * w₂ x b t) =
+        fun b ↦ ((fun p ↦ F p t) ∘ rot2D β) !₂[x, b] :=
+      funext fun b ↦ congrFun (congrFun (congrFun hF₂ x) b) t
+    rw [hfn]
+    exact hrot_cd.comp y (contDiff_lineY x).contDiffAt
   have hlap1 : laplacian2D (fun a b τ ↦ (f ‖w₂ a b τ‖ : ℂ) * w₂ a b τ) x y t =
       Δ ((fun p ↦ F p t) ∘ rot2D β) !₂[x, y] := by
-    rw [show (fun a b τ ↦ (f ‖w₂ a b τ‖ : ℂ) * w₂ a b τ) =
-        fun a b τ ↦ ((fun p ↦ F p τ) ∘ rot2D β) !₂[a, b] from by ext a b τ; simp [F, w₂]]
+    rw [hF₂]
     exact laplacian2D_eq_laplacian_at_time_of_contDiffAt
       (U := fun p τ ↦ ((fun q ↦ F q τ) ∘ rot2D β) p) hrot_cd
   have hlap2 : Δ ((fun p ↦ F p t) ∘ rot2D β) !₂[x, y] =
@@ -361,10 +429,11 @@ theorem solvesNLSE2DOn_rotate {f g : ℝ → ℝ} {Ω₁ Ω : Set (ℝ × ℝ ×
     rw [← laplacian2D_eq_laplacian_at_time_of_contDiffAt (U := F) (hreg x y t hmem),
       show (fun a b τ ↦ F !₂[a, b] τ) = fun a b τ ↦ (f ‖w a b τ‖ : ℂ) * w a b τ from by
         ext a b τ; simp [F]]
+  refine ⟨ht_reg, hx_reg, hy_reg, ?_⟩
   change Complex.I * pdt w₂ x y t + laplacian2D (fun a b τ ↦
       (f ‖w₂ a b τ‖ : ℂ) * w₂ a b τ) x y t + (g ‖w₂ x y t‖ : ℂ) * w₂ x y t = 0
   rw [hlap1, hlap2, show pdt w₂ x y t = pdt w x' y' t from by simp [pdt_apply, w₂, x', y']]
-  exact hw x' y' t (hmap x y t hmem)
+  exact hw'.2.2.2
 
 /-- Global rotational invariance of the general NLSE. -/
 theorem solvesNLSE2D_rotate {f g : ℝ → ℝ} {w : ℝ → ℝ → ℝ → ℂ} (β : ℝ)
@@ -516,7 +585,28 @@ theorem solvesNLSE2DStandardOn_galileanBoost {g : ℝ → ℝ} {Ω₁ Ω : Set (
       deriv_double_exp_shift (hy u v t huv),
       show Complex.exp (-((lam₂ : ℂ) * (y : ℂ) + c₂) * Complex.I) = e x y t from by
         simp only [e, θ, c₂]; push_cast; ring_nf]; simp only [pdy_apply, v]
-  have hbase := hw u v t huv
+  have hbase := (hw u v t huv).2.2.2
+  have ht_reg : DifferentiableAt ℝ (fun τ ↦ w₃ x y τ) t :=
+    (he_t.fun_mul hw_boost_t).differentiableAt
+  have hx_reg : ContDiffAt ℝ 2 (fun a ↦ w₃ a y t) x := by
+    have he_x : ContDiffAt ℝ 2 (fun a ↦ e a y t) x :=
+      Complex.contDiff_exp.contDiffAt.comp _
+        (((Complex.ofRealCLM.contDiff.contDiffAt.comp x
+          (((contDiffAt_const.mul contDiffAt_id).add contDiffAt_const).add
+            contDiffAt_const)).neg).mul contDiffAt_const)
+    have hw_x : ContDiffAt ℝ 2 (fun a ↦ w (a + 2 * lam₁ * t) v t) x :=
+      (hx u v t huv).comp x (contDiffAt_id.add contDiffAt_const)
+    exact he_x.mul hw_x
+  have hy_reg : ContDiffAt ℝ 2 (fun b ↦ w₃ x b t) y := by
+    have he_y : ContDiffAt ℝ 2 (fun b ↦ e x b t) y :=
+      Complex.contDiff_exp.contDiffAt.comp _
+        (((Complex.ofRealCLM.contDiff.contDiffAt.comp y
+          ((contDiffAt_const.add (contDiffAt_const.mul contDiffAt_id)).add
+            contDiffAt_const)).neg).mul contDiffAt_const)
+    have hw_y : ContDiffAt ℝ 2 (fun b ↦ w u (b + 2 * lam₂ * t) t) y :=
+      (hy u v t huv).comp y (contDiffAt_id.add contDiffAt_const)
+    exact he_y.mul hw_y
+  refine ⟨ht_reg, hx_reg, hy_reg, ?_⟩
   change Complex.I * pdt w₃ x y t + laplacian2D w₃ x y t + (g ‖w₃ x y t‖ : ℂ) * w₃ x y t = 0
   rw [laplacian2D_apply, hpdt_w₃, hpdx2_w₃, hpdy2_w₃,
     show ‖w₃ x y t‖ = ‖w u v t‖ from by simp [w₃, he_norm, u, v]]
@@ -766,6 +856,7 @@ theorem solvesNLSE2DOn_polarWave_iff {f g : ℝ → ℝ} {Ω : Set (ℝ × ℝ �
     (hhy : ∀ x y t : ℝ, (x, y, t) ∈ Ω → ContDiffAt ℝ 2 (fun y' ↦ r x y' t * f (r x y' t)) y) :
     SolvesNLSE2DOn f g Ω (polarWave r φ) ↔ SolvesCartesianPolarSystemOn f g Ω r φ := by
   rw [solvesNLSE2DOn_iff, solvesCartesianPolarSystemOn_iff]
+  dsimp only
   refine forall₄_congr fun x y t hm ↦ ?_
   let h : ℝ → ℝ → ℝ → ℝ := fun x' y' t' ↦ r x' y' t' * f (r x' y' t')
   have hdecomp : Complex.I * pdt (polarWave r φ) x y t + laplacian2D (fun x' y' t' ↦
@@ -781,7 +872,48 @@ theorem solvesNLSE2DOn_polarWave_iff {f g : ℝ → ℝ} {Ω : Set (ℝ × ℝ �
       norm_polarWave_of_nonneg (hr_nonneg x y t hm), polarWave_apply]
     simp only [h]; push_cast; linear_combination ((r x y t : ℂ) * ↑(pdt φ x y t) *
       Complex.exp ((φ x y t : ℂ) * Complex.I)) * Complex.I_mul_I
-  rw [hdecomp, mul_eq_zero, or_iff_left (Complex.exp_ne_zero _), ofReal_add_ofReal_mul_I_eq_zero]
+  have ht_lhs : DifferentiableAt ℝ (fun t' ↦ polarWave r φ x y t') t := by
+    simpa [polarWave_apply] using
+      (hasDerivAt_polar1D (hrt x y t hm) (hφt x y t hm)).differentiableAt
+  have hx_eq : (fun x' ↦ (f ‖polarWave r φ x' y t‖ : ℂ) * polarWave r φ x' y t) =ᶠ[nhds x]
+      (fun x' ↦ (h x' y t : ℂ) * Complex.exp ((φ x' y t : ℂ) * Complex.I)) := by
+    filter_upwards [(by fun_prop : ContinuousAt (fun x' ↦ (x', y, t)) x).preimage_mem_nhds
+      (hΩ.mem_nhds hm)] with x' hx'
+    rw [norm_polarWave_of_nonneg (hr_nonneg x' y t hx'), polarWave_apply]
+    simp only [h]; push_cast; ring
+  have hx_cd : ContDiffAt ℝ 2
+      (fun x' ↦ (h x' y t : ℂ) * Complex.exp ((φ x' y t : ℂ) * Complex.I)) x :=
+    (Complex.ofRealCLM.contDiff.contDiffAt.comp x (hhx x y t hm)).mul
+      (Complex.contDiff_exp.contDiffAt.comp _
+        ((Complex.ofRealCLM.contDiff.contDiffAt.comp x (hφx x y t hm)).mul contDiffAt_const))
+  have hx_lhs : ContDiffAt ℝ 2
+      (fun x' ↦ (f ‖polarWave r φ x' y t‖ : ℂ) * polarWave r φ x' y t) x :=
+    hx_cd.congr_of_eventuallyEq hx_eq
+  have hy_eq : (fun y' ↦ (f ‖polarWave r φ x y' t‖ : ℂ) * polarWave r φ x y' t) =ᶠ[nhds y]
+      (fun y' ↦ (h x y' t : ℂ) * Complex.exp ((φ x y' t : ℂ) * Complex.I)) := by
+    filter_upwards [(by fun_prop : ContinuousAt (fun y' ↦ (x, y', t)) y).preimage_mem_nhds
+      (hΩ.mem_nhds hm)] with y' hy'
+    rw [norm_polarWave_of_nonneg (hr_nonneg x y' t hy'), polarWave_apply]
+    simp only [h]; push_cast; ring
+  have hy_cd : ContDiffAt ℝ 2
+      (fun y' ↦ (h x y' t : ℂ) * Complex.exp ((φ x y' t : ℂ) * Complex.I)) y :=
+    (Complex.ofRealCLM.contDiff.contDiffAt.comp y (hhy x y t hm)).mul
+      (Complex.contDiff_exp.contDiffAt.comp _
+        ((Complex.ofRealCLM.contDiff.contDiffAt.comp y (hφy x y t hm)).mul contDiffAt_const))
+  have hy_lhs : ContDiffAt ℝ 2
+      (fun y' ↦ (f ‖polarWave r φ x y' t‖ : ℂ) * polarWave r φ x y' t) y :=
+    hy_cd.congr_of_eventuallyEq hy_eq
+  have hpde : Complex.I * pdt (polarWave r φ) x y t + laplacian2D (fun x' y' t' ↦
+      (f ‖polarWave r φ x' y' t'‖ : ℂ) * polarWave r φ x' y' t') x y t +
+        (g ‖polarWave r φ x y t‖ : ℂ) * polarWave r φ x y t = 0 ↔
+      (-r x y t * pdt φ x y t + laplacian2D h x y t - h x y t * (pdx φ x y t ^ 2 +
+          pdy φ x y t ^ 2) + r x y t * g (r x y t) = 0 ∧
+        pdt r x y t + 2 * (pdx h x y t * pdx φ x y t + pdy h x y t * pdy φ x y t) +
+          h x y t * laplacian2D φ x y t = 0) := by
+    rw [hdecomp, mul_eq_zero, or_iff_left (Complex.exp_ne_zero _), ofReal_add_ofReal_mul_I_eq_zero]
+  exact ⟨fun ⟨_, _, _, hp⟩ ↦ ⟨hrt x y t hm, hφt x y t hm, hhx x y t hm, hhy x y t hm,
+      hφx x y t hm, hφy x y t hm, hpde.mp hp⟩,
+    fun ⟨_, _, _, _, _, _, hp⟩ ↦ ⟨ht_lhs, hx_lhs, hy_lhs, hpde.mpr hp⟩⟩
 
 /-- Global equivalence between `SolvesNLSE2D (polarWave r φ)` and `SolvesCartesianPolarSystem`. -/
 theorem solvesNLSE2D_polarWave_iff {f g : ℝ → ℝ} {r φ : ℝ → ℝ → ℝ → ℝ}
@@ -804,6 +936,12 @@ theorem solvesCartesianPolarSystemOn_one_iff (g : ℝ → ℝ) (Ω : Set (ℝ ×
     (r φ : ℝ → ℝ → ℝ → ℝ) :
     SolvesCartesianPolarSystemOn (fun _ ↦ 1) g Ω r φ ↔
       ∀ x y t : ℝ, (x, y, t) ∈ Ω →
+        DifferentiableAt ℝ (fun t' ↦ r x y t') t ∧
+        DifferentiableAt ℝ (fun t' ↦ φ x y t') t ∧
+        ContDiffAt ℝ 2 (fun x' ↦ r x' y t) x ∧
+        ContDiffAt ℝ 2 (fun y' ↦ r x y' t) y ∧
+        ContDiffAt ℝ 2 (fun x' ↦ φ x' y t) x ∧
+        ContDiffAt ℝ 2 (fun y' ↦ φ x y' t) y ∧
         -r x y t * pdt φ x y t + laplacian2D r x y t - r x y t * (pdx φ x y t ^ 2 +
             pdy φ x y t ^ 2) + r x y t * g (r x y t) = 0 ∧
           pdt r x y t + 2 * (pdx r x y t * pdx φ x y t + pdy r x y t * pdy φ x y t) +
@@ -813,6 +951,12 @@ theorem solvesCartesianPolarSystemOn_one_iff (g : ℝ → ℝ) (Ω : Set (ℝ ×
 theorem solvesCartesianPolarSystem_one_iff (g : ℝ → ℝ) (r φ : ℝ → ℝ → ℝ → ℝ) :
     SolvesCartesianPolarSystem (fun _ ↦ 1) g r φ ↔
       ∀ x y t : ℝ,
+        DifferentiableAt ℝ (fun t' ↦ r x y t') t ∧
+        DifferentiableAt ℝ (fun t' ↦ φ x y t') t ∧
+        ContDiffAt ℝ 2 (fun x' ↦ r x' y t) x ∧
+        ContDiffAt ℝ 2 (fun y' ↦ r x y' t) y ∧
+        ContDiffAt ℝ 2 (fun x' ↦ φ x' y t) x ∧
+        ContDiffAt ℝ 2 (fun y' ↦ φ x y' t) y ∧
         -r x y t * pdt φ x y t + laplacian2D r x y t - r x y t * (pdx φ x y t ^ 2 +
             pdy φ x y t ^ 2) + r x y t * g (r x y t) = 0 ∧
           pdt r x y t + 2 * (pdx r x y t * pdx φ x y t + pdy r x y t * pdy φ x y t) +
@@ -915,9 +1059,10 @@ theorem solvesCartesianPolarSystemOn_conservationLaw {f g H : ℝ → ℝ} {Ω :
         pdx (fun x' y' t' ↦ (r x' y' t' * f (r x' y' t')) ^ 2 * pdx φ x' y' t') x y t +
         pdy (fun x' y' t' ↦ (r x' y' t' * f (r x' y' t')) ^ 2 * pdy φ x' y' t') x y t = 0 := by
   intro x y t hm
+  rcases (solvesCartesianPolarSystemOn_iff f g Ω r φ).mp hsys x y t hm with
+    ⟨_, _, _, _, _, _, _, h2⟩
   rw [conservationLaw_identity (hH x y t hm) (hrt x y t hm) (hhx x y t hm) (hhy x y t hm)
-    (hφx x y t hm) (hφy x y t hm), (solvesCartesianPolarSystemOn_iff f g Ω r φ).mp hsys x y t hm
-      |>.2, mul_zero]
+    (hφx x y t hm) (hφy x y t hm), h2, mul_zero]
 
 /-- Divergent conservation law with `H(s) = ∫₀ˢ u f(u) du` when `f` is continuous. -/
 theorem solvesCartesianPolarSystemOn_conservationLaw_of_continuous {f g : ℝ → ℝ}
@@ -973,7 +1118,14 @@ theorem nonvacuity_cartesianPolarSystem_conservationLaw :
     rw [solvesCartesianPolarSystem_iff]; dsimp only; intro x y t
     have hΔφ : laplacian2D φ x y t = 0 := by
       rw [laplacian2D_apply, hdx, hdy, pdx_const, pdy_const, add_zero]
-    rw [hdt, hdx, hdy, hΔφ]; simp [f, g, r]; norm_num
+    refine ⟨differentiableAt_const _,
+      (differentiableAt_const (x + y)).sub (differentiableAt_id.const_mul 4),
+      by dsimp only [r, f]; exact contDiffAt_const,
+      by dsimp only [r, f]; exact contDiffAt_const,
+      (contDiffAt_id.add contDiffAt_const).sub contDiffAt_const,
+      (contDiffAt_const.add contDiffAt_id).sub contDiffAt_const, ?_, ?_⟩
+    · rw [hdt, hdx, hdy]; simp [f, g, r]; norm_num
+    · rw [hdx, hdy, hΔφ]; simp [f, r]
   have hnlse : SolvesNLSE2D f g (polarWave r φ) :=
     (solvesNLSE2D_polarWave_iff (f := f) (g := g) (r := r) (φ := φ)
       (fun _ _ _ ↦ by norm_num) (fun _ _ ↦ differentiable_const _)

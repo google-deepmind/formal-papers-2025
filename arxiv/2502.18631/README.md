@@ -1,5 +1,7 @@
 # Formalization of *XTS mode revisited: high hopes for key scopes?*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Milan Brož and Vladimír Sedláček, *"XTS mode revisited: high hopes for key scopes?"* (`arXiv:2502.18631`).
 
 All definitions and theorems are placed inside `namespace Papers.arxiv_2502_18631` across the five modules under `Papers/arxiv_2502_18631/` (`Papers.arxiv_2502_18631.GF128`, `Papers.arxiv_2502_18631.GF128Order`, `Papers.arxiv_2502_18631.XTS`, `Papers.arxiv_2502_18631.AES128`, and `Papers.arxiv_2502_18631.SecurityLimits`), and are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`, `admit`, or `native_decide`.
@@ -9,7 +11,7 @@ All definitions and theorems are placed inside `namespace Papers.arxiv_2502_1863
 - **Title**: *XTS mode revisited: high hopes for key scopes?*
 - **Author(s)**: Milan Brož, Vladimír Sedláček
 - **Copyright**: Copyright © 2025 Milan Brož, Vladimír Sedláček (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.18631 (`arXiv:2502.18631`)
+- **Source**: https://arxiv.org/abs/2502.18631 (`arXiv:2502.18631v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Formalization License**: The Lean 4 formalization files and documentation in this package are licensed under the Apache License, Version 2.0 (`Apache-2.0`, https://www.apache.org/licenses/LICENSE-2.0).
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).

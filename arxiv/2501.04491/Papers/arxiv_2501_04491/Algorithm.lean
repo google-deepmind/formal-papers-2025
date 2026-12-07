@@ -71,22 +71,23 @@ recursive construction of exact `p = 1` and `p = 2` `FITS³` sequences.
 Anchored to `FITS3-group.tex` (`arXiv:2501.04491v1`, submitted
 2025-01-08):
 
-* `\label{eq:threshold1}`, lines 575–582, 717–730: `groupThreshold`, `thresholdSupport`,
-  `tildePrev`, `thresholdSupport_subset_groupSupport`, `mem_thresholdSupport_iff`.
-* `\label{eq_zkk}`, lines 636–709, 731–743: `extrapolate`,
+* Algorithm 1 step 1 (`FITS3-group.tex`, lines 575–582, 717–730): `groupThreshold`,
+  `thresholdSupport`, `tildePrev`, `thresholdSupport_subset_groupSupport`,
+  `mem_thresholdSupport_iff`.
+* Eq. (10) (`FITS3-group.tex`, lines 636–709, 731–743): `extrapolate`,
   `fits3Z`, `gradStepY`, `surrogateJGroup_eq_proximal_add_const`, `softThreshold_eq_max_mul_sign`,
   `isMinOn_surrogateJGroup_softThreshold`, `groupShrink`, `isMinOn_surrogateJGroup_groupShrink`.
-* Surrogate decomposition and strong convexity (`\label{eq:f}`, lines 892–938, 1129–1139):
-  `surrogateF`, `surrogateJ0`, `surrogateJGroup`, `surrogateF_eq_surrogateJ0_add_sum`,
+* Surrogate decomposition and strong convexity (Eq. (13), `FITS3-group.tex`, lines 892–938,
+  1129–1139): `surrogateF`, `surrogateJ0`, `surrogateJGroup`, `surrogateF_eq_surrogateJ0_add_sum`,
   `surrogateJ0_eq_half_norm_sq_of_support_subset`, `strongConvexOn_surrogateJGroup`,
   `surrogateJGroup_subgrad_ineq`.
-* Inexact optimality condition, `tBar`, Remark 4.1, and finite support stabilization
-  (`\label{alg_accelerated_ITS3}`, lines 940–962): `IsFITS3Sequence`, `tBar`,
-  `tBar_eq_source_formula`,
-  `tBar_zero`, `descentCoeff`, `descentCoeff_pos_of_lt_tBar`, `exists_support_stabilize`,
-  `fits3Z_eq_of_ge_succ`, `isFITS3Sequence_fits3ExactSeqL1`, `isFITS3Sequence_fits3ExactSeqL2`.
-* Subproblem optimality conditions (`\label{eq_optimalcondition}`, `\label{eq_optcon2}`–`4`,
-  lines 1227–1255): `mem_limitingSubdiff_surrogateJGroup_iff`, `surrogateJGroup_optcon_gt_one`,
+* Inexact optimality condition, `tBar`, Remark 3, and finite support stabilization
+  (Algorithm 1, Eq. (14), Eq. (16), `FITS3-group.tex`, lines 940–962): `IsFITS3Sequence`, `tBar`,
+  `tBar_eq_source_formula`, `tBar_zero`, `descentCoeff`, `descentCoeff_pos_of_lt_tBar`,
+  `exists_support_stabilize`, `fits3Z_eq_of_ge_succ`, `isFITS3Sequence_fits3ExactSeqL1`,
+  `isFITS3Sequence_fits3ExactSeqL2`.
+* Subproblem optimality conditions (Eq. (30)–(33), `FITS3-group.tex`, lines 1227–1255):
+  `mem_limitingSubdiff_surrogateJGroup_iff`, `surrogateJGroup_optcon_gt_one`,
   `surrogateJGroup_optcon_one`.
 
 ## Formalization Notes
@@ -117,8 +118,8 @@ def groupThreshold {n r : ℕ} (G : GroupPartition n r) (p τ : ℝ)
 theorem groupThreshold_def {n r : ℕ} (G : GroupPartition n r) (p τ : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) :
     groupThreshold G p τ x =
-      WithLp.toLp 2 (fun j : Fin n ↦ if τ ≤ groupLpNorm G p x (G.groupOf j) then x j else 0) := by
-  rfl
+      WithLp.toLp 2 (fun j : Fin n ↦ if τ ≤ groupLpNorm G p x (G.groupOf j) then x j else 0) :=
+  by rfl
 
 /-- Coordinatewise evaluation of `groupThreshold`. -/
 @[simp, grind =]
@@ -280,7 +281,7 @@ theorem extrapolate_eq_add_smul_of_support_subset {n r : ℕ} (G : GroupPartitio
   rw [extrapolate_def, G.zeroOutside_add, G.zeroOutside_smul,
     G.zeroOutside_sub_eq_of_support_subset hx hprev, G.zeroOutside_eq_self_of_support_subset hx]
 
-/-- Extrapolated `FITS³` iterate `z^k` (`\label{eq_zkk}`, Algorithm 1 step 3). -/
+/-- Extrapolated `FITS³` iterate `z^k` (Eq. (10), Algorithm 1 step 3). -/
 def fits3Z {n r : ℕ} (G : GroupPartition n r) (p τ : ℝ) (t : ℕ → ℝ)
     (x : ℕ → EuclideanSpace ℝ (Fin n)) (k : ℕ) : EuclideanSpace ℝ (Fin n) :=
   extrapolate G (thresholdSupport G p τ (x k)) (t k) (groupThreshold G p τ (x k))
@@ -565,7 +566,7 @@ private lemma subgradient_ineq_of_convexOn_mem_limitingSubdiff {E : Type*}
     (Eventually.of_forall fun n ↦ subgradient_ineq_of_convexOn_mem_frechetSubdiff hf (hmem n) u)
 
 /-- Exact limiting subdifferential characterization of `\mathcal{J}_{g_i}^k`
-(`\label{eq_optimalcondition}`, `FITS3-group.tex`, lines 1227–1229). -/
+(Eq. (30), `FITS3-group.tex`, lines 1227–1229). -/
 theorem mem_limitingSubdiff_surrogateJGroup_iff {m n r : ℕ} (G : GroupPartition n r)
     (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m)) (α p : ℝ) (ψ : ℝ → ℝ) (β : ℝ)
     (xtilde z : EuclideanSpace ℝ (Fin n)) (i : Fin r) {v lam : EuclideanSpace ℝ (G.group i)} :
@@ -757,7 +758,7 @@ theorem isMinOn_surrogateJGroup_softThreshold {m n r : ℕ} (G : GroupPartition 
         (G.restrictGroup i (gradStepY G A b β S z))) :=
   (isMinOn_surrogateJGroup_one_iff_eq_softThreshold G A b hα ψ hψ hβ hi z hxtilde _).mpr rfl
 
-/-- Exact zero subgradient inclusion at the `p = 1` soft-thresholding minimizer (Remark 4.1). -/
+/-- Exact zero subgradient inclusion at the `p = 1` soft-thresholding minimizer (Remark 3). -/
 theorem zero_mem_limitingSubdiff_surrogateJGroup_softThreshold {m n r : ℕ} (G : GroupPartition n r)
     (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m)) {α : ℝ} (hα : 0 < α)
     (ψ : ℝ → ℝ) (hψ : IsRegularizer ψ) {β : ℝ} (hβ : 0 < β) {S : Finset (Fin r)} {i : Fin r}
@@ -877,7 +878,7 @@ theorem isMinOn_surrogateJGroup_groupShrink {m n r : ℕ} (G : GroupPartition n 
         (G.restrictGroup i (gradStepY G A b β S z))) :=
   (isMinOn_surrogateJGroup_two_iff_eq_groupShrink G A b hα ψ hψ hβ hi z hxtilde _).mpr rfl
 
-/-- Exact zero subgradient inclusion at the `p = 2` block-shrinkage minimizer (Remark 4.1). -/
+/-- Exact zero subgradient inclusion at the `p = 2` block-shrinkage minimizer (Remark 3). -/
 theorem zero_mem_limitingSubdiff_surrogateJGroup_groupShrink {m n r : ℕ} (G : GroupPartition n r)
     (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m)) {α : ℝ} (hα : 0 < α)
     (ψ : ℝ → ℝ) (hψ : IsRegularizer ψ) {β : ℝ} (hβ : 0 < β) {S : Finset (Fin r)} {i : Fin r}
@@ -971,7 +972,7 @@ theorem tBar_le_one {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} {β ε : ℝ}
     linarith
   linarith [Real.le_sqrt_of_sq_le hle]
 
-/-- Exact value `tBar A β 0 = 1` in the exact-subproblem regime `ε = 0` (Remark 4.1, line 955). -/
+/-- Exact value `tBar A β 0 = 1` in the exact-subproblem regime `ε = 0` (Remark 3, line 955). -/
 theorem tBar_zero {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} {β : ℝ} (hβ : gramOpNorm A < β) :
     tBar A β 0 = 1 := by
   have hL := gramOpNorm_nonneg A
@@ -1036,7 +1037,7 @@ end ExtrapolationThreshold
 section FITS3Sequences
 
 /-- Sequence predicate for Algorithm 1 (`FITS³`) under the inexact
-subproblem optimality criterion `\label{eq_inexact_condition}` with tolerance `ε`. -/
+subproblem optimality criterion Eq. (14) (`FITS3-group.tex`, lines 940–942) with tolerance `ε`. -/
 def IsFITS3Sequence {m n r : ℕ} (G : GroupPartition n r) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (α p : ℝ) (ψ : ℝ → ℝ) (β τ ε : ℝ) (t : ℕ → ℝ)
     (x : ℕ → EuclideanSpace ℝ (Fin n)) : Prop :=
@@ -1068,7 +1069,7 @@ theorem isFITS3Sequence_def {m n r : ℕ} (G : GroupPartition n r) (A : Matrix (
               ‖G.restrictGroup i (x (k + 1)) -
                 G.restrictGroup i (groupThreshold G p τ (x k))‖) := by rfl
 
-/-- Finite group-support stabilization of any `FITS³` sequence (`\label{eq_decrease_mont}`,
+/-- Finite group-support stabilization of any `FITS³` sequence (Eq. (16),
 `FITS3-group.tex`, lines 958–962). -/
 theorem exists_support_stabilize {m n r : ℕ} {G : GroupPartition n r}
     {A : Matrix (Fin m) (Fin n) ℝ} {b : EuclideanSpace ℝ (Fin m)} {α p : ℝ} {ψ : ℝ → ℝ}
@@ -1165,10 +1166,12 @@ theorem fits3ExactSeqL1_succ {m n r : ℕ} (G : GroupPartition n r) (A : Matrix 
     fits3ExactSeqL1 G A b α ψ β τ t x₀ (k + 1) =
       fits3ExactStepL1 G A b α ψ β τ (t k) (fits3ExactSeqL1 G A b α ψ β τ t x₀ k)
         (tildePrev G 1 τ (fits3ExactSeqL1 G A b α ψ β τ t x₀) k) := by
-  cases k <;> rfl
+  cases k with
+  | zero => rw [tildePrev_zero G]; rfl
+  | succ k => rw [tildePrev_succ G]; rfl
 
 /-- Every recursively generated `fits3ExactSeqL1` satisfies `IsFITS3Sequence` with exact tolerance
-`ε = 0` (Remark 4.1). -/
+`ε = 0` (Remark 3). -/
 theorem isFITS3Sequence_fits3ExactSeqL1 {m n r : ℕ} (G : GroupPartition n r)
     (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m)) {α : ℝ} (hα : 0 < α)
     (ψ : ℝ → ℝ) (hψ : IsRegularizer ψ) {β : ℝ} (hβ : 0 < β) (τ : ℝ) (t : ℕ → ℝ)
@@ -1239,10 +1242,12 @@ theorem fits3ExactSeqL2_succ {m n r : ℕ} (G : GroupPartition n r) (A : Matrix 
     fits3ExactSeqL2 G A b α ψ β τ t x₀ (k + 1) =
       fits3ExactStepL2 G A b α ψ β τ (t k) (fits3ExactSeqL2 G A b α ψ β τ t x₀ k)
         (tildePrev G 2 τ (fits3ExactSeqL2 G A b α ψ β τ t x₀) k) := by
-  cases k <;> rfl
+  cases k with
+  | zero => rw [tildePrev_zero G]; rfl
+  | succ k => rw [tildePrev_succ G]; rfl
 
 /-- Every recursively generated `fits3ExactSeqL2` satisfies `IsFITS3Sequence` with exact tolerance
-`ε = 0` (Remark 4.1). -/
+`ε = 0` (Remark 3). -/
 theorem isFITS3Sequence_fits3ExactSeqL2 {m n r : ℕ} (G : GroupPartition n r)
     (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m)) {α : ℝ} (hα : 0 < α)
     (ψ : ℝ → ℝ) (hψ : IsRegularizer ψ) {β : ℝ} (hβ : 0 < β) (τ : ℝ) (t : ℕ → ℝ)

@@ -27,24 +27,27 @@ import TauCeti.Analysis.Distribution.TestFunction.PartitionOfUnity
 /-!
 # Gaussian Delta/Doublet Approximations and Box-Constrained PSO
 
-Formalizes the first half of Section 8 of `arXiv:2501.00820` (`ms.tex`, lines 777–832, 859, 998)
-under standard Lean axioms: Gaussian delta and doublet approximations (`σ → 0⁺`) in classical,
-test-function, and Schwartz senses, finite-horizon `ITAE + α·ISO` performance indices, and
-box-constrained 30-particle PSO on `[0, 10]³`.
+Formalizes the analytical and PSO components of Section 8 of `arXiv:2501.00820`
+(`ms.tex`, lines 773–827, 884–886, 1095–1105, 1128, 1200–1207) under standard Lean axioms:
+Gaussian delta and doublet approximations (`σ → 0⁺`) in classical, test-function, and Schwartz
+senses, finite-horizon `ITAE + α·ISO` performance indices, and box-constrained 30-particle PSO
+on `[0, 10]³` (Example 1) and `[0, 100]³` (Example 2).
 
 ## Source correspondence
 
-- `ms.tex`, Section 8 (`ms.tex` lines 777–832, 859, 998):
-  - Gaussian delta/doublet (`777–804`): `gaussianDelta`, `gaussianDoublet`,
+- `ms.tex`, Section 8:
+  - Gaussian delta/doublet (`773–800`): `gaussianDelta`, `gaussianDoublet`,
     `hasDerivAt_gaussianDelta`, `integral_gaussianDelta`, `integral_gaussianDoublet`,
     `tendsto_integral_gaussianDelta_mul`, `tendsto_integral_gaussianDoublet_mul_of_bounded`,
     `tendsto_integral_gaussianDelta_schwartz`, `tendsto_integral_gaussianDoublet_schwartz`.
-  - ITAE + ISO & `[0, 10]³` PSO (`806–832, 859, 998`): `unitStep`, `itaeHorizon`, `isoHorizon`,
-    `costItaeIso`, `pidSearchBox`, `hilbertProjection_pidSearchBox_eq`,
-    `pidSwarmTrajectory_pos_mem`, `pidSwarmBestVal_antitone`, `pidSwarm_costItaeIso_thirty_witness`.
+  - ITAE + ISO & PSO (`802–827, 884–886, 1095–1105, 1128, 1200–1207`): `unitStep`, `itaeHorizon`,
+    `isoHorizon`, `costItaeIso`, `pidBox`, `pidSearchBox`, `ex2PidSearchBox`,
+    `hilbertProjection_pidSearchBox_eq`, `hilbertProjection_ex2PidSearchBox_eq`,
+    `pidSwarmTrajectory_pos_mem`, `ex2PidSwarmTrajectory_pos_mem`, `pidSwarmBestVal_antitone`,
+    `pidSwarm_costItaeIso_thirty_witness`, `ex2PidSwarm_costItaeIso_thirty_witness`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -58,14 +61,14 @@ namespace Papers.arxiv_2501_00820
 section GaussianApproximation
 
 /-- Gaussian approximation `δ_σ(t) = (σ √(2π))⁻¹ exp(-t² / (2σ²))` to the Dirac delta. -/
-def gaussianDelta (σ t : ℝ) : ℝ :=
+@[expose] def gaussianDelta (σ t : ℝ) : ℝ :=
   (σ * Real.sqrt (2 * Real.pi))⁻¹ * Real.exp (-t ^ 2 / (2 * σ ^ 2))
 
 theorem gaussianDelta_def (σ t : ℝ) :
     gaussianDelta σ t = (σ * Real.sqrt (2 * Real.pi))⁻¹ * Real.exp (-t ^ 2 / (2 * σ ^ 2)) := rfl
 
 /-- Gaussian approximation `δ'_σ(t) = -(t / σ²) δ_σ(t)` to the Dirac doublet. -/
-def gaussianDoublet (σ t : ℝ) : ℝ := -(t / σ ^ 2) * gaussianDelta σ t
+@[expose] def gaussianDoublet (σ t : ℝ) : ℝ := -(t / σ ^ 2) * gaussianDelta σ t
 
 theorem gaussianDoublet_def (σ t : ℝ) :
     gaussianDoublet σ t = -(t / σ ^ 2) * gaussianDelta σ t := rfl
@@ -418,7 +421,7 @@ section ItaeIsoAndPso
 open PaperLib
 
 /-- The unit step function `η(t) = 1` for `0 ≤ t` and `0` for `t < 0`. -/
-def unitStep (t : ℝ) : ℝ := if 0 ≤ t then 1 else 0
+@[expose] def unitStep (t : ℝ) : ℝ := if 0 ≤ t then 1 else 0
 
 theorem unitStep_def (t : ℝ) : unitStep t = if 0 ≤ t then 1 else 0 := rfl
 
@@ -604,59 +607,110 @@ theorem itaeHorizon_pos_of_ne {T : ℝ} (hT : 0 < T) {r y : ℝ → ℝ}
   change 0 < ∫ t in (0 : ℝ)..T, f t
   linarith [hsplit1, hsplit2, hn1, hn3, hmid, show (0 : ℝ) < (2 * δ) * (f t₀ / 2) by positivity]
 
-/-- Box-constrained PID parameter search space `[0, 10]³ ⊂ EuclideanSpace ℝ (Fin 3)`. -/
+/-- General box-constrained PID parameter search space `[0, B]³ ⊂ EuclideanSpace ℝ (Fin 3)`. -/
+def pidBox (B : ℝ) : Set (EuclideanSpace ℝ (Fin 3)) :=
+  {K | ∀ i : Fin 3, K i ∈ Set.Icc (0 : ℝ) B}
+
+@[simp, grind =] theorem mem_pidBox_iff {B : ℝ} {K : EuclideanSpace ℝ (Fin 3)} :
+    K ∈ pidBox B ↔ ∀ i : Fin 3, 0 ≤ K i ∧ K i ≤ B := Iff.rfl
+
+theorem pidBox_nonempty {B : ℝ} (hB : 0 ≤ B) : (pidBox B).Nonempty :=
+  ⟨!₂[0, 0, 0], fun i ↦ by fin_cases i <;> exact ⟨le_rfl, hB⟩⟩
+
+theorem pidBox_isComplete (B : ℝ) : IsComplete (pidBox B) := by
+  have heq : pidBox B = ⋂ i : Fin 3, (fun K : EuclideanSpace ℝ (Fin 3) ↦ K i) ⁻¹'
+      Set.Icc (0 : ℝ) B := by ext K; simp [pidBox]
+  rw [heq]
+  exact (isClosed_iInter fun i ↦ isClosed_Icc.preimage (PiLp.continuous_apply 2 _ i)).isComplete
+
+theorem pidBox_convex (B : ℝ) : Convex ℝ (pidBox B) := fun _ hx _ hy _ _ ha hb hab i ↦
+  convex_Icc (0 : ℝ) B (hx i) (hy i) ha hb hab
+
+private lemma pidBoxClamp_ineq {B t y : ℝ} (hB : 0 ≤ B) (hy : y ∈ Set.Icc (0 : ℝ) B) :
+    (t - max 0 (min B t)) * (y - max 0 (min B t)) ≤ 0 := by
+  rcases le_total t 0 with ht0 | ht0
+  · rw [min_eq_right (ht0.trans hB), max_eq_left ht0]
+    exact mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr ht0) (sub_nonneg.mpr hy.1)
+  · rcases le_total t B with htB | htB
+    · rw [min_eq_right htB, max_eq_right ht0, sub_self, zero_mul]
+    · rw [min_eq_left htB, max_eq_right hB]
+      exact mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr htB) (sub_nonpos.mpr hy.2)
+
+/-- Exact coordinatewise clamping formula for `GameTheory.hilbertProjection` onto `pidBox B`. -/
+theorem hilbertProjection_pidBox_eq {B : ℝ} (hB : 0 ≤ B) (z : EuclideanSpace ℝ (Fin 3)) :
+    GameTheory.hilbertProjection (pidBox B) (pidBox_nonempty hB)
+        (pidBox_isComplete B) (pidBox_convex B) z =
+      !₂[max 0 (min B (z 0)), max 0 (min B (z 1)), max 0 (min B (z 2))] := by
+  symm; rw [GameTheory.eq_hilbertProjection_iff]
+  refine ⟨fun i ↦ ?_, fun y hy ↦ ?_⟩
+  · fin_cases i <;> exact ⟨le_max_left _ _, max_le hB (min_le_left _ _)⟩
+  · rw [PiLp.inner_apply, Fin.sum_univ_three]
+    change (y 0 - max 0 (min B (z 0))) * (z 0 - max 0 (min B (z 0))) +
+        (y 1 - max 0 (min B (z 1))) * (z 1 - max 0 (min B (z 1))) +
+        (y 2 - max 0 (min B (z 2))) * (z 2 - max 0 (min B (z 2))) ≤ 0
+    linarith [pidBoxClamp_ineq hB (t := z 0) (hy 0),
+      pidBoxClamp_ineq hB (t := z 1) (hy 1),
+      pidBoxClamp_ineq hB (t := z 2) (hy 2)]
+
+/-- Example 1 box-constrained PID parameter search space `[0, 10]³ ⊂ EuclideanSpace ℝ (Fin 3)`
+(`ms.tex`, line 886). -/
 def pidSearchBox : Set (EuclideanSpace ℝ (Fin 3)) :=
-  {K | ∀ i : Fin 3, K i ∈ Set.Icc (0 : ℝ) 10}
+  pidBox 10
 
 @[simp, grind =] theorem mem_pidSearchBox_iff {K : EuclideanSpace ℝ (Fin 3)} :
     K ∈ pidSearchBox ↔ ∀ i : Fin 3, 0 ≤ K i ∧ K i ≤ 10 := Iff.rfl
 
 theorem pidSearchBox_nonempty : pidSearchBox.Nonempty :=
-  ⟨!₂[0, 0, 0], fun i ↦ by fin_cases i <;> norm_num⟩
+  pidBox_nonempty (by norm_num)
 
-theorem pidSearchBox_isComplete : IsComplete pidSearchBox := by
-  have heq : pidSearchBox = ⋂ i : Fin 3, (fun K : EuclideanSpace ℝ (Fin 3) ↦ K i) ⁻¹'
-      Set.Icc (0 : ℝ) 10 := by ext K; simp [pidSearchBox]
-  rw [heq]
-  exact (isClosed_iInter fun i ↦ isClosed_Icc.preimage (PiLp.continuous_apply 2 _ i)).isComplete
+theorem pidSearchBox_isComplete : IsComplete pidSearchBox :=
+  pidBox_isComplete 10
 
-theorem pidSearchBox_convex : Convex ℝ pidSearchBox := fun _ hx _ hy _ _ ha hb hab i ↦
-  convex_Icc (0 : ℝ) 10 (hx i) (hy i) ha hb hab
-
-private lemma pidClamp_ineq {t y : ℝ} (hy : y ∈ Set.Icc (0 : ℝ) 10) :
-    (t - max 0 (min 10 t)) * (y - max 0 (min 10 t)) ≤ 0 := by
-  rcases le_total t 0 with ht0 | ht0
-  · rw [min_eq_right (ht0.trans (by norm_num)), max_eq_left ht0]
-    exact mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr ht0) (sub_nonneg.mpr hy.1)
-  · rcases le_total t 10 with ht10 | ht10
-    · rw [min_eq_right ht10, max_eq_right ht0, sub_self, zero_mul]
-    · rw [min_eq_left ht10, max_eq_right (by norm_num)]
-      exact mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr ht10) (sub_nonpos.mpr hy.2)
+theorem pidSearchBox_convex : Convex ℝ pidSearchBox :=
+  pidBox_convex 10
 
 /-- Exact coordinatewise clamping formula for `GameTheory.hilbertProjection` onto
 `pidSearchBox`. -/
 theorem hilbertProjection_pidSearchBox_eq (z : EuclideanSpace ℝ (Fin 3)) :
     GameTheory.hilbertProjection pidSearchBox pidSearchBox_nonempty
         pidSearchBox_isComplete pidSearchBox_convex z =
-      !₂[max 0 (min 10 (z 0)), max 0 (min 10 (z 1)), max 0 (min 10 (z 2))] := by
-  symm; rw [GameTheory.eq_hilbertProjection_iff]
-  refine ⟨fun i ↦ ?_, fun y hy ↦ ?_⟩
-  · fin_cases i <;> exact ⟨le_max_left _ _, max_le (by norm_num) (min_le_left _ _)⟩
-  · rw [PiLp.inner_apply, Fin.sum_univ_three]
-    change (y 0 - max 0 (min 10 (z 0))) * (z 0 - max 0 (min 10 (z 0))) +
-        (y 1 - max 0 (min 10 (z 1))) * (z 1 - max 0 (min 10 (z 1))) +
-        (y 2 - max 0 (min 10 (z 2))) * (z 2 - max 0 (min 10 (z 2))) ≤ 0
-    linarith [pidClamp_ineq (t := z 0) (hy 0), pidClamp_ineq (t := z 1) (hy 1),
-      pidClamp_ineq (t := z 2) (hy 2)]
+      !₂[max 0 (min 10 (z 0)), max 0 (min 10 (z 1)), max 0 (min 10 (z 2))] :=
+  hilbertProjection_pidBox_eq (by norm_num) z
 
-/-- Closed-loop PID tuning gains `(2.4, 4.0, 0.25)` in Example 1. -/
+/-- Example 2 box-constrained PID parameter search space `[0, 100]³ ⊂ EuclideanSpace ℝ (Fin 3)`
+(`ms.tex`, lines 1097, 1205). -/
+def ex2PidSearchBox : Set (EuclideanSpace ℝ (Fin 3)) :=
+  pidBox 100
+
+@[simp, grind =] theorem mem_ex2PidSearchBox_iff {K : EuclideanSpace ℝ (Fin 3)} :
+    K ∈ ex2PidSearchBox ↔ ∀ i : Fin 3, 0 ≤ K i ∧ K i ≤ 100 := Iff.rfl
+
+theorem ex2PidSearchBox_nonempty : ex2PidSearchBox.Nonempty :=
+  pidBox_nonempty (by norm_num)
+
+theorem ex2PidSearchBox_isComplete : IsComplete ex2PidSearchBox :=
+  pidBox_isComplete 100
+
+theorem ex2PidSearchBox_convex : Convex ℝ ex2PidSearchBox :=
+  pidBox_convex 100
+
+/-- Exact coordinatewise clamping formula for `GameTheory.hilbertProjection` onto
+`ex2PidSearchBox`. -/
+theorem hilbertProjection_ex2PidSearchBox_eq (z : EuclideanSpace ℝ (Fin 3)) :
+    GameTheory.hilbertProjection ex2PidSearchBox ex2PidSearchBox_nonempty
+        ex2PidSearchBox_isComplete ex2PidSearchBox_convex z =
+      !₂[max 0 (min 100 (z 0)), max 0 (min 100 (z 1)), max 0 (min 100 (z 2))] :=
+  hilbertProjection_pidBox_eq (by norm_num) z
+
+/-- Closed-loop PID tuning gains `(2.4, 4.0, 0.25)` in Example 1 (`ms.tex`, line 862). -/
 def ex1ClosedLoopGains : EuclideanSpace ℝ (Fin 3) := !₂[12 / 5, 4, 1 / 4]
 
-/-- PSO-tuned PID gains `(3.72, 10.0, 0)` in Example 1. -/
+/-- PSO-tuned PID gains `(3.72, 10.0, 0)` in Example 1 (`ms.tex`, line 884). -/
 def ex1PsoGains : EuclideanSpace ℝ (Fin 3) := !₂[93 / 25, 10, 0]
 
-/-- PSO-tuned PID gains `(4.65, 10.0, 0)` in Example 2. -/
-def ex2PsoGains : EuclideanSpace ℝ (Fin 3) := !₂[93 / 20, 10, 0]
+/-- PSO-tuned PID gains `(13.5927, 65.1469, 0.0)` in Example 2
+(`ms.tex`, lines 1095, 1104, 1128). -/
+def ex2PsoGains : EuclideanSpace ℝ (Fin 3) := !₂[135927 / 10000, 651469 / 10000, 0]
 
 theorem ex1ClosedLoopGains_mem : ex1ClosedLoopGains ∈ pidSearchBox := by
   intro i; fin_cases i <;> simp [ex1ClosedLoopGains] <;> norm_num
@@ -664,10 +718,10 @@ theorem ex1ClosedLoopGains_mem : ex1ClosedLoopGains ∈ pidSearchBox := by
 theorem ex1PsoGains_mem : ex1PsoGains ∈ pidSearchBox := by
   intro i; fin_cases i <;> simp [ex1PsoGains]; norm_num
 
-theorem ex2PsoGains_mem : ex2PsoGains ∈ pidSearchBox := by
-  intro i; fin_cases i <;> simp [ex2PsoGains]; norm_num
+theorem ex2PsoGains_mem : ex2PsoGains ∈ ex2PidSearchBox := by
+  intro i; fin_cases i <;> simp [ex2PsoGains] <;> norm_num
 
-/-- Hilbert-projected PSO trajectory on `pidSearchBox = [0, 10]³`. -/
+/-- Hilbert-projected PSO trajectory on Example 1's `pidSearchBox = [0, 10]³`. -/
 def pidSwarmTrajectory {ι : Type*} [Fintype ι] [Nonempty ι] [LinearOrder ι]
     (f : EuclideanSpace ℝ (Fin 3) → ℝ) (c : ParticleSwarm.SwarmCoeffs ι)
     (X₀ V₀ : ι → EuclideanSpace ℝ (Fin 3)) :
@@ -705,7 +759,45 @@ theorem pidSwarmBestVal_antitone {ι : Type*} [Fintype ι] [Nonempty ι] [Linear
     Antitone (pidSwarmBestVal f c X₀ V₀) :=
   ParticleSwarm.swarmBestVal_antitone f _ c X₀ V₀
 
-/-- Concrete 30-particle admissible coefficient schedule for PID tuning on `[0, 10]³`. -/
+/-- Hilbert-projected PSO trajectory on Example 2's `ex2PidSearchBox = [0, 100]³`. -/
+def ex2PidSwarmTrajectory {ι : Type*} [Fintype ι] [Nonempty ι] [LinearOrder ι]
+    (f : EuclideanSpace ℝ (Fin 3) → ℝ) (c : ParticleSwarm.SwarmCoeffs ι)
+    (X₀ V₀ : ι → EuclideanSpace ℝ (Fin 3)) :
+    ℕ → ParticleSwarm.SwarmState ι (EuclideanSpace ℝ (Fin 3)) :=
+  ParticleSwarm.hilbertSwarmTrajectory f ex2PidSearchBox ex2PidSearchBox_nonempty
+    ex2PidSearchBox_isComplete ex2PidSearchBox_convex c X₀ V₀
+
+/-- Global-best objective value along `ex2PidSwarmTrajectory`. -/
+def ex2PidSwarmBestVal {ι : Type*} [Fintype ι] [Nonempty ι] [LinearOrder ι]
+    (f : EuclideanSpace ℝ (Fin 3) → ℝ) (c : ParticleSwarm.SwarmCoeffs ι)
+    (X₀ V₀ : ι → EuclideanSpace ℝ (Fin 3)) (k : ℕ) : ℝ :=
+  ParticleSwarm.swarmBestVal f
+    (GameTheory.hilbertProjection ex2PidSearchBox ex2PidSearchBox_nonempty
+      ex2PidSearchBox_isComplete ex2PidSearchBox_convex)
+    c X₀ V₀ k
+
+theorem ex2PidSwarmTrajectory_pos_mem_succ {ι : Type*} [Fintype ι] [Nonempty ι] [LinearOrder ι]
+    (f : EuclideanSpace ℝ (Fin 3) → ℝ) (c : ParticleSwarm.SwarmCoeffs ι)
+    (X₀ V₀ : ι → EuclideanSpace ℝ (Fin 3)) (k : ℕ) (i : ι) :
+    (ex2PidSwarmTrajectory f c X₀ V₀ (k + 1)).pos i ∈ ex2PidSearchBox :=
+  ParticleSwarm.hilbertSwarmTrajectory_pos_mem_succ f ex2PidSearchBox_nonempty
+    ex2PidSearchBox_isComplete ex2PidSearchBox_convex c X₀ V₀ k i
+
+theorem ex2PidSwarmTrajectory_pos_mem {ι : Type*} [Fintype ι] [Nonempty ι] [LinearOrder ι]
+    (f : EuclideanSpace ℝ (Fin 3) → ℝ) (c : ParticleSwarm.SwarmCoeffs ι)
+    {X₀ : ι → EuclideanSpace ℝ (Fin 3)} (hX₀ : ∀ i, X₀ i ∈ ex2PidSearchBox)
+    (V₀ : ι → EuclideanSpace ℝ (Fin 3)) (k : ℕ) (i : ι) :
+    (ex2PidSwarmTrajectory f c X₀ V₀ k).pos i ∈ ex2PidSearchBox :=
+  ParticleSwarm.hilbertSwarmTrajectory_pos_mem f ex2PidSearchBox_nonempty
+    ex2PidSearchBox_isComplete ex2PidSearchBox_convex c hX₀ V₀ k i
+
+theorem ex2PidSwarmBestVal_antitone {ι : Type*} [Fintype ι] [Nonempty ι] [LinearOrder ι]
+    (f : EuclideanSpace ℝ (Fin 3) → ℝ) (c : ParticleSwarm.SwarmCoeffs ι)
+    (X₀ V₀ : ι → EuclideanSpace ℝ (Fin 3)) :
+    Antitone (ex2PidSwarmBestVal f c X₀ V₀) :=
+  ParticleSwarm.swarmBestVal_antitone f _ c X₀ V₀
+
+/-- Concrete 30-particle admissible coefficient schedule for PID tuning. -/
 def pidSwarmSampleCoeffs : ParticleSwarm.SwarmCoeffs (Fin 30) where
   inertia _ := 1 / 2
   cognitive := 3 / 2
@@ -727,7 +819,7 @@ theorem hasAdmissibleCoeffs_pidSwarmSampleCoeffs :
       exact_mod_cast (Nat.succ_le_of_lt i.isLt).trans (by decide : 30 ≤ 31)
     linarith
 
-/-- Concrete 30-particle initial grid inside `pidSearchBox`. -/
+/-- Concrete 30-particle initial grid inside Example 1's `pidSearchBox = [0, 10]³`. -/
 def pidSwarmSampleX0 : Fin 30 → EuclideanSpace ℝ (Fin 3) :=
   fun i ↦ !₂[((i : ℕ) : ℝ) / 3, 1 + ((i : ℕ) : ℝ) / 4, ((i : ℕ) : ℝ) / 6]
 
@@ -735,8 +827,19 @@ theorem pidSwarmSampleX0_mem (i : Fin 30) : pidSwarmSampleX0 i ∈ pidSearchBox 
   have hi : ((i : ℕ) : ℝ) ≤ 29 := by exact_mod_cast Nat.lt_succ_iff.mp i.isLt
   intro j; fin_cases j <;> simp [pidSwarmSampleX0] <;> constructor <;> linarith
 
-/-- Feasibility, monotone descent, and stopping at iterations `5` and `10` for swarm size `30`
-with ITAE + ISO objective on `[0, 10]³`. -/
+/-- Concrete 30-particle initial grid inside Example 2's `ex2PidSearchBox = [0, 100]³`. -/
+def ex2PidSwarmSampleX0 : Fin 30 → EuclideanSpace ℝ (Fin 3) :=
+  fun i ↦ !₂[3 * ((i : ℕ) : ℝ), 1 + 3 * ((i : ℕ) : ℝ), 2 * ((i : ℕ) : ℝ)]
+
+theorem ex2PidSwarmSampleX0_mem (i : Fin 30) : ex2PidSwarmSampleX0 i ∈ ex2PidSearchBox := by
+  have hi : ((i : ℕ) : ℝ) ≤ 29 := by exact_mod_cast Nat.lt_succ_iff.mp i.isLt
+  intro j; fin_cases j
+  · exact ⟨by simp [ex2PidSwarmSampleX0], by simp [ex2PidSwarmSampleX0]; linarith⟩
+  · exact ⟨by dsimp [ex2PidSwarmSampleX0]; positivity, by simp [ex2PidSwarmSampleX0]; linarith⟩
+  · exact ⟨by simp [ex2PidSwarmSampleX0], by simp [ex2PidSwarmSampleX0]; linarith⟩
+
+/-- Feasibility, monotone descent, and stopping at iteration `5` for swarm size `30`
+with ITAE + ISO objective on Example 1's `[0, 10]³` (`ms.tex`, lines 884–886). -/
 theorem pidSwarm_costItaeIso_thirty_witness (T α : ℝ)
     (resp : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ) (V₀ : Fin 30 → EuclideanSpace ℝ (Fin 3))
     (k : ℕ) (i : Fin 30) :
@@ -744,12 +847,25 @@ theorem pidSwarm_costItaeIso_thirty_witness (T α : ℝ)
     (pidSwarmTrajectory obj pidSwarmSampleCoeffs pidSwarmSampleX0 V₀ k).pos i ∈ pidSearchBox ∧
     Antitone (pidSwarmBestVal obj pidSwarmSampleCoeffs pidSwarmSampleX0 V₀) ∧
     ParticleSwarm.IsTerminated 5 5
-      (pidSwarmBestVal obj pidSwarmSampleCoeffs pidSwarmSampleX0 V₀) 5 ∧
-    ParticleSwarm.IsTerminated 5 10
-      (pidSwarmBestVal obj pidSwarmSampleCoeffs pidSwarmSampleX0 V₀) 10 :=
+      (pidSwarmBestVal obj pidSwarmSampleCoeffs pidSwarmSampleX0 V₀) 5 :=
   ⟨pidSwarmTrajectory_pos_mem _ pidSwarmSampleCoeffs pidSwarmSampleX0_mem V₀ k i,
     pidSwarmBestVal_antitone _ pidSwarmSampleCoeffs pidSwarmSampleX0 V₀,
-    ParticleSwarm.isTerminated_self 5 5 _, ParticleSwarm.isTerminated_self 5 10 _⟩
+    ParticleSwarm.isTerminated_self 5 5 _⟩
+
+/-- Feasibility, monotone descent, and stopping at iteration `10` for swarm size `30`
+with ITAE + ISO objective on Example 2's `[0, 100]³` (`ms.tex`, lines 1095–1097, 1202–1207). -/
+theorem ex2PidSwarm_costItaeIso_thirty_witness (T α : ℝ)
+    (resp : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ) (V₀ : Fin 30 → EuclideanSpace ℝ (Fin 3))
+    (k : ℕ) (i : Fin 30) :
+    let obj : EuclideanSpace ℝ (Fin 3) → ℝ := fun K ↦ costItaeIso T α unitStep (resp K)
+    (ex2PidSwarmTrajectory obj pidSwarmSampleCoeffs ex2PidSwarmSampleX0 V₀ k).pos i ∈
+      ex2PidSearchBox ∧
+    Antitone (ex2PidSwarmBestVal obj pidSwarmSampleCoeffs ex2PidSwarmSampleX0 V₀) ∧
+    ParticleSwarm.IsTerminated 5 10
+      (ex2PidSwarmBestVal obj pidSwarmSampleCoeffs ex2PidSwarmSampleX0 V₀) 10 :=
+  ⟨ex2PidSwarmTrajectory_pos_mem _ pidSwarmSampleCoeffs ex2PidSwarmSampleX0_mem V₀ k i,
+    ex2PidSwarmBestVal_antitone _ pidSwarmSampleCoeffs ex2PidSwarmSampleX0 V₀,
+    ParticleSwarm.isTerminated_self 5 10 _⟩
 
 end ItaeIsoAndPso
 

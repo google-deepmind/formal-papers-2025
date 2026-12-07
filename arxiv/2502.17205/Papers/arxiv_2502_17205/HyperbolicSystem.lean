@@ -50,7 +50,8 @@ $$\mathcal{U} = \{(f, b, g, q)^\top \in \mathbb{R}^4 : f, b, g, q > 0,\; f b < g
 * `InStateSpace`: open state space $\mathcal{U}$ (`inStateSpace_iff`), shown nonempty, open, and
   non-convex (`nonempty_inStateSpace`, `isOpen_inStateSpace`, `not_convex_inStateSpace`).
 * `fluxVec`, `singleLayerFlux`: conservative flux $\mathbf{F}(\mathbf{U})$ and its single-layer
-  reduction ($g = q = 0$) recovering the $2 \times 2$ Temple-class system (`fluxVec_singleLayer`).
+  reductions ($f = b = 0$ in `fluxVec_singleLayer`, Remark 3.1(ii); $g = q = 0$ in
+  `fluxVec_singleLayer_lower`) recovering the $2 \times 2$ Temple-class system.
 * `fluxJacobian`, `hasFDerivAt_fluxVec`: exact $4 \times 4$ flux Jacobian
   $\mathbf{DF}(\mathbf{U})$ and proof that it is the Fréchet derivative of $\mathbf{F}$ on
   $\mathbb{R}^4$.
@@ -115,7 +116,7 @@ lemma inStateSpace_iff (U : State) :
   unfold InStateSpace
   rfl
 
-@[simp] lemma inStateSpace_mkState_iff (f b g q : ℝ) :
+lemma inStateSpace_mkState_iff (f b g q : ℝ) :
     InStateSpace (mkState f b g q) ↔ 0 < f ∧ 0 < b ∧ 0 < g ∧ 0 < q ∧ f * b < g * q := by
   simp [inStateSpace_iff]
 
@@ -198,9 +199,23 @@ lemma fluxVec_def (U : State) :
 def singleLayerFlux (h b : ℝ) : Fin 2 → ℝ :=
   ![(1 / 2 : ℝ) * h ^ 2 * b, (1 / 2 : ℝ) * h * b ^ 2]
 
-/-- Setting $g = q = 0$ collapses the two-layer flux $\mathbf{F}(f, b, 0, 0)$ to the
-single-layer Temple-class flux in the first two components and zero in the upper layer. -/
-theorem fluxVec_singleLayer (f b : ℝ) :
+lemma singleLayerFlux_def (h b : ℝ) :
+    singleLayerFlux h b = ![(1 / 2 : ℝ) * h ^ 2 * b, (1 / 2 : ℝ) * h * b ^ 2] := by
+  unfold singleLayerFlux; rfl
+
+/-- **Remark 3.1(ii) (`main.tex:932`)**: setting $f = b = 0$ collapses the two-layer flux
+$\mathbf{F}(0, 0, g, q)$ to zero in the lower layer and the single-layer Temple-class flux
+$\mathbf{F}_{1\mathrm{L}}(g, q)$ in the upper layer. -/
+theorem fluxVec_singleLayer (g q : ℝ) :
+    fluxVec (mkState 0 0 g q) =
+      mkState 0 0 (singleLayerFlux g q 0) (singleLayerFlux g q 1) := by
+  ext i
+  fin_cases i <;> simp [fluxVec, singleLayerFlux, mkState]
+
+/-- Complementary reduction: setting $g = q = 0$ collapses $\mathbf{F}(f, b, 0, 0)$ to the
+single-layer Temple-class flux $\mathbf{F}_{1\mathrm{L}}(f, b)$ in the lower layer and zero in
+the upper layer. -/
+theorem fluxVec_singleLayer_lower (f b : ℝ) :
     fluxVec (mkState f b 0 0) =
       mkState (singleLayerFlux f b 0) (singleLayerFlux f b 1) 0 0 := by
   ext i

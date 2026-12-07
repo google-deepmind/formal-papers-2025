@@ -11,11 +11,13 @@ module
 -/
 
 public import PaperLib.Combinatorics.Grid.RectGrid
+public import PaperLib.Combinatorics.OrigamiFlatFold.FaceFlip
+public import PaperLib.Combinatorics.OrigamiFlatFold.SingleVertex
 public import PaperLib.Combinatorics.OrigamiFlatFold.StampGrid
 public import PaperLib.Probability.MarkovChain.GlauberGridColoring
-public import Papers.arxiv_2502_04279.Prelims
 
 public import Mathlib.Data.ZMod.Basic
+import Papers.arxiv_2502_04279.Prelims
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
@@ -25,13 +27,13 @@ import Mathlib.Tactic.Ring
 /-!
 # Miura-ori Crease Pattern and Bijection with 3-Colorings
 
-Formalizes the structural results of Section 3.3 (`\label{subsec:Miura}`) of Hull, Michelen, and
+Formalizes the structural results of Section 3.3 of Hull, Michelen, and
 Yap (`arXiv:2502.04279v1`): the `m × n` Miura-ori crease pattern, local flat-foldability via
 Maekawa's theorem and the Big-Little-Big theorem, the Ginepro--Hull bijection with base-pinned
-proper 3-colorings of the `m × n` rectangular grid graph (`\label{lem:miura-3-color}`), the
-single-face flip characterization (`\label{lem:miura-local}`), and the flippability and lumping
-bridge used in `Papers.arxiv_2502_04279.MiuraOriMixing` for `\label{lem:glauber-mix}` and
-`\label{thm:mixing-miura}`.
+proper 3-colorings of the `m × n` rectangular grid graph (Lemma 20), the
+single-face flip characterization (Lemma 21), and the flippability and lumping
+bridge used in `Papers.arxiv_2502_04279.MiuraOriMixing` for Lemma 22 and
+Theorem 23.
 
 ## Main declarations
 
@@ -41,27 +43,27 @@ bridge used in `Papers.arxiv_2502_04279.MiuraOriMixing` for `\label{lem:glauber-
   the `m × n` Miura-ori crease pattern (Maekawa + Big-Little-Big at every interior vertex).
 - `Papers.arxiv_2502_04279.miuraColoringEquiv`: the Ginepro--Hull bijection between
   `Subtype (IsLocallyValidMiura m n)` and base-pinned proper 3-colorings of `rectGridGraph m n`
-  (`\label{lem:miura-3-color}`).
+  (Lemma 20).
 - `Papers.arxiv_2502_04279.miura_faceFlip_base_counterexample`,
   `Papers.arxiv_2502_04279.miura_faceFlip_path_counterexample`,
   `Papers.arxiv_2502_04279.coloringToMiuraRaw_faceFlip_iff`,
   `Papers.arxiv_2502_04279.miura_faceFlip_iff`: exact single-face flip characterization
-  (`\label{lem:miura-local}`), handling `F ≠ (0, 0)`, the base-point case `F = (0, 0)`, and
+  (Lemma 21), handling `F ≠ (0, 0)`, the base-point case `F = (0, 0)`, and
   the `1 × 3` path counterexample.
 - `Papers.arxiv_2502_04279.isFlippableFace_miura_iff`,
   `Papers.arxiv_2502_04279.miuraGlauberLumpingMap`: flippability characterization and 3-to-1
   lumping map from proper 3-colorings to `Subtype (IsLocallyValidMiura m n)`.
 - See `Papers.arxiv_2502_04279.MiuraOriMixing` for `glauber_three_coloring_grid_mixing`
-  (`\label{lem:glauber-mix}`) and `miura_faceFlip_mixing` (`\label{thm:mixing-miura}`).
+  (Lemma 22) and `miura_faceFlip_mixing` (Theorem 23).
 
 ## Source correspondence
 
-- `\label{lem:miura-3-color}`: `miuraColoringEquiv`
-- `\label{lem:miura-local}`: `miura_faceFlip_iff`, `coloringToMiuraRaw_faceFlip_iff`
+- Lemma 20: `miuraColoringEquiv`
+- Lemma 21: `miura_faceFlip_iff`, `coloringToMiuraRaw_faceFlip_iff`
 
 ## Formalization notes
 
-- In `\label{lem:miura-local}` (`main.tex:512-514`), two edge cases fail literally:
+- In Lemma 21 (`main.tex:512-514`), two edge cases fail literally:
   1. When `2 ≤ m`, `2 ≤ n`, and the base face `F = (0, 0)` is flipped, its unnormalized color
      changes while all other vertices remain fixed; after re-normalizing the pre-colored base
      vertex `(0, 0)` back to `0`, the normalized coloring shifts every vertex `u ≠ (0, 0)` by a
@@ -141,7 +143,7 @@ lemma mem_miuraFaceBoundary_vert {m n : ℕ} (F : Fin m × Fin n) (r : Fin m) (c
     · right; exact ⟨by omega, hrow, Fin.ext (by dsimp; omega)⟩
 
 /-- Local flat-foldability predicate for an MV assignment `σ` on the `m × n` Miura-ori crease
-pattern (`\label{fig:Miura}`): at every interior degree-4 vertex `(r, c)`, Maekawa's theorem holds
+pattern (Figure 3): at every interior degree-4 vertex `(r, c)`, Maekawa's theorem holds
 and the three creases incident to the two adjacent acute sectors (`1, 2, 3` when `r` is even;
 `3, 0, 1` when `r` is odd, corresponding to the Big-Little-Big constraint along the horizontal rows
 separated by zigzag vertical creases) cannot all have the same sign. -/
@@ -398,7 +400,7 @@ theorem miura_singleVertex_foldable_iff_odd {α : ℝ} (hα0 : 0 < α) (hα90 : 
   have hv2 : v' 2 = v 1 := by simp [v', shiftMV_apply]
   rw [hshift, hiff, hM, hv0, hv1, hv2]
 
-/-! ### 3.3.2 Ginepro--Hull bijection with base-pinned 3-colorings (`\label{lem:miura-3-color}`) -/
+/-! ### 3.3.2 Ginepro--Hull bijection with base-pinned 3-colorings (Lemma 20) -/
 
 private def fin3ToZMod3 : Fin 3 ≃ ZMod 3 := Equiv.refl _
 
@@ -682,7 +684,7 @@ private lemma sum_vertStep_coloringToMiuraRaw {m n : ℕ} (hn : 1 ≤ n)
     rw [ih (by omega), vertStep_coloringToMiuraRaw]
     ring
 
-/-- **Ginepro--Hull bijection** (`\label{lem:miura-3-color}`): for `1 ≤ m` and `1 ≤ n`, locally
+/-- **Ginepro--Hull bijection** (Lemma 20): for `1 ≤ m` and `1 ≤ n`, locally
 flat-foldable MV assignments on the `m × n` Miura-ori crease pattern are in explicit bijection
 with proper 3-colorings of `rectGridGraph m n` whose base vertex `(0, 0)` has color `0`. -/
 def miuraColoringEquiv {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) :
@@ -804,7 +806,7 @@ lemma coloringToMiuraRaw_eq_iff {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n)
   · rintro ⟨a, rfl⟩
     exact (coloringToMiuraRaw_shiftColoring a c).symm
 
-/-! ### 3.3.3 Single-face flip characterization (`\label{lem:miura-local}`) -/
+/-! ### 3.3.3 Single-face flip characterization (Lemma 21) -/
 
 private lemma zmod3_sub_flip_adj {m n : ℕ} {c c' : (rectGridGraph m n).Coloring (Fin 3)}
     {F u v : Fin m × Fin n} (hadj : (rectGridGraph m n).Adj u v)
@@ -1021,7 +1023,7 @@ private lemma diff_col_const {m n : ℕ}
       exact hstep.trans (ih (by omega))
   exact (hbase r₁.1 r₁.2).trans (hbase r₂.1 r₂.2).symm
 
-/-- **Base-face counterexample to literal `\label{lem:miura-local}` (`main.tex:512-514`)**: on
+/-- **Base-face counterexample to literal Lemma 21 (`main.tex:512-514`)**: on
 a `2 × 2` Miura-ori grid, flipping the base face `F = (0, 0)` yields a base-normalized 3-coloring
 whose `(0, 0)` value remains `0` while every vertex `u ≠ (0, 0)` changes color. -/
 theorem miura_faceFlip_base_counterexample :
@@ -1063,7 +1065,7 @@ theorem miura_faceFlip_base_counterexample :
     · decide
     · decide
 
-/-- **Path counterexample to literal `\label{lem:miura-local}` (`main.tex:512-514`)**: on a
+/-- **Path counterexample to literal Lemma 21 (`main.tex:512-514`)**: on a
 `1 × 3` Miura-ori strip, flipping the non-base face `F = (0, 1)` gives two base-pinned 3-colorings
 whose values differ at both `(0, 1)` and `(0, 2)`. -/
 theorem miura_faceFlip_path_counterexample :
@@ -1094,7 +1096,7 @@ theorem miura_faceFlip_path_counterexample :
   · rw [e.apply_symm_apply, e.apply_symm_apply]; decide
   · rw [e.apply_symm_apply, e.apply_symm_apply]; decide
 
-/-- **Unpinned single-face flip characterization** (`\label{lem:miura-local}`): for `2 ≤ m` and
+/-- **Unpinned single-face flip characterization** (Lemma 21): for `2 ≤ m` and
 `2 ≤ n`, `coloringToMiuraRaw c'` equals `faceFlip (miuraFaceBoundary m n) F (coloringToMiuraRaw c)`
 if and only if `c'` agrees with a global `ZMod 3`-shift `shiftColoring a c` away from `F` and
 differs from `shiftColoring a c` at `F`. -/
@@ -1158,7 +1160,7 @@ theorem coloringToMiuraRaw_faceFlip_iff {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n
     rw [← coloringToMiuraRaw_shiftColoring a c]
     exact coloringToMiuraRaw_faceFlip_of_eq_off (shiftColoring a c) c' F hother hF
 
-/-- **Single-face flip characterization on base-pinned 3-colorings** (`\label{lem:miura-local}`):
+/-- **Single-face flip characterization on base-pinned 3-colorings** (Lemma 21):
 for `2 ≤ m` and `2 ≤ n`, flipping face `F` transforms `σ` into `σ'` if and only if:
 - when `F ≠ (0, 0)`, the base-pinned 3-coloring `c'` agrees with `c` at all `u ≠ F` and differs
   from `c` at `F`;
@@ -1212,7 +1214,7 @@ theorem miura_faceFlip_iff {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n)
     · rintro ⟨hF, hother⟩
       exact ⟨0, by simpa [shiftColoring_zero] using hF, by simpa [shiftColoring_zero] using hother⟩
 
-/-- **Non-base single-face flip characterization** (`\label{lem:miura-local}`): for `2 ≤ m`,
+/-- **Non-base single-face flip characterization** (Lemma 21): for `2 ≤ m`,
 `2 ≤ n`, and `F ≠ (0, 0)`, flipping `F` changes the base-pinned 3-coloring `c` solely at `F`. -/
 theorem miura_faceFlip_iff_of_ne_base {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n)
     (σ σ' : Subtype (IsLocallyValidMiura m n)) {F : Fin m × Fin n}
@@ -1225,7 +1227,7 @@ theorem miura_faceFlip_iff_of_ne_base {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n)
   rw [ite_eq_right_iff.mpr fun h0 ↦ absurd h0 hF] at h
   exact h
 
-/-- **Flippability criterion for Miura-ori faces** (`\label{lem:miura-local}`): for `2 ≤ m` and
+/-- **Flippability criterion for Miura-ori faces** (Lemma 21): for `2 ≤ m` and
 `2 ≤ n`, face `F` is flippable in `coloringToMiuraRaw c` if and only if there exists a color
 `k ≠ c F` distinct from the colors of all neighbors of `F` in `rectGridGraph m n` (equivalently,
 all neighbors of `F` share the same color). -/

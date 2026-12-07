@@ -1,5 +1,7 @@
 # Proof of the KAMAK tree conjecture (`arXiv:2505.21367`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of *Proof of the KAMAK tree conjecture* by Micha Christoph and
 Raphael Steiner (`arXiv:2505.21367`, `math.CO`), proved unconditionally under standard Lean axioms
 with `0` `sorry`s and `0` megatheorems.

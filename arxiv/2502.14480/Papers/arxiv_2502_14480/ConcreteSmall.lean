@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maria Loukaki, "Groups with 5 nontrivial
-   conjugacy classes of non self-normalizing subgroups are solvable", arXiv:2502.14480,
-   https://arxiv.org/abs/2502.14480, DOI: https://doi.org/10.1007/s00025-025-02560-w. Original
-   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   conjugacy classes of non self-normalizing subgroups are solvable", arXiv:2502.14480v2,
+   https://arxiv.org/abs/2502.14480v2, DOI: https://doi.org/10.1007/s00025-025-02560-w. Original
+   paper copyright (c) 2025 Maria Loukaki, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -61,7 +61,7 @@ and simple groups of orders $2448, 5616, 6048, 25920$.
 ## Source correspondence
 
 - `main.tex` (lines 95, 127–128, 177, 180, 198–202):
-  `Prop:D_{0-4}` (`A_5`, `SL_2(3)`), `Lem:N.nonsolv` (`S_5`), `Lem:Simple` (`PSL(2,8)`, `A_6`,
+  Proposition 1 (`A_5`, `SL_2(3)`), Lemma 3 (`S_5`), Proposition 2 (`PSL(2,8)`, `A_6`,
   and three-prime simple orders `{2448, 5616, 6048, 25920}`), and `C_64` as a `D_5` witness.
 
 ## Formalization Notes

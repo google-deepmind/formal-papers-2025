@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ziyu Li, Chen Fei, Weiyin Fei, "Research on
    Optimal Control Problem Based on Reinforcement Learning under Knightian Uncertainty",
-   arXiv:2506.13207v1, https://arxiv.org/abs/2506.13207v1. Original paper copyright (c) 2026 the
+   arXiv:2506.13207v2, https://arxiv.org/abs/2506.13207v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 
 This module develops the deterministic and measure-theoretic linear-quadratic (LQ) core of
 entropy-regularized randomized optimal control under Knightian uncertainty from
-`arXiv:2506.13207v1`, proved under standard Lean axioms:
+`arXiv:2506.13207v2`, proved under standard Lean axioms:
 LQ drift/volatility/reward and policy mean/variance reductions; Gaussian optimal feedback reduction,
 closed-form softmax LQ HJB characterization, and Knightian volatility-bound variance sensitivity;
 and quadratic value functions, concave Riccati-linear systems, the Lyapunov-Riccati stability
@@ -55,7 +55,7 @@ identity, global existence/uniqueness of the concave Riccati root, and discount-
 ## Source correspondence
 
 Formalizes Section 4, Section 5.1, Section 5.2, and Appendix A algebraic structures of
-`document.tex` (`arXiv:2506.13207v1`):
+`document.tex` (`arXiv:2506.13207v2`):
 * `\label{eq:12}`–`\label{eq:14}` (`document.tex`, lines 434–471): `lqDrift`, `lqVol`, `lqReward`,
   `policyMean`, `policyVar`, `exploratoryDrift_lqDrift`, `exploratoryVar_lqVol`,
   `exploratoryVol_lqVol`, `exploratoryReward_lqReward`, `lqRunningReturn`.
@@ -74,7 +74,7 @@ Formalizes Section 4, Section 5.1, Section 5.2, and Appendix A algebraic structu
 ## Formalization Notes
 
 1. **Completion-of-square `1 / 2` factor and `1 / ρ` division in `\eqref{eq:17}`,
-   `\eqref{eq:18}`–`\eqref{eq:20}`, `\eqref{eq:22}`, and Table II (`arXiv:2506.13207v1`)**:
+   `\eqref{eq:18}`–`\eqref{eq:20}`, `\eqref{eq:22}`, and Table II (`arXiv:2506.13207v2`)**:
    Completing `-(S / 2) * u ^ 2 + B * u` gives `B ^ 2 / (2 * S)` rather than `B ^ 2 / S`, and
    dividing by `ρ > 0` in `\eqref{eq:18}`–`\eqref{eq:19}` and Table II requires `(1 / ρ)` rather
    than `ρ` on the linear terms (`exists_root_literal_displayed_eq18`,

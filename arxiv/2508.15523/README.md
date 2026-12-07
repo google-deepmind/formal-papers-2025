@@ -1,5 +1,7 @@
 # Stabilization of Perturbed Loss Function: Differential Privacy without Gradient Noise (`arXiv:2508.15523v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Stabilization of Perturbed Loss Function: Differential Privacy without Gradient Noise*
@@ -22,21 +24,6 @@ This repository entry formalizes `arXiv:2508.15523v1` (pinned latest non-withdra
 
 ---
 
-## Refuted Key Results
-
-Proposition 4 (`main.tex:418–421`, `arXiv:2508.15523v1`) and the preceding assertion at `main.tex:414` claim that for sufficiently large environmental noise standard deviation $\sigma$, $\Pr[b_{\max} < 1] \ge 0.5$, $\Pr[b_j < 1] \ge 0.5$, and $\Pr[\hat{\Delta}_{\mathrm{SPOF}}^{[N]} < \hat{\Delta}_{\mathrm{SPOF}}] \ge 0.5$. This is refuted unconditionally for all latent dimensions $l \ge 2$ (and for $b_{\max}$ whenever $l \ge 2$ or $N \ge 2$), all $\sigma > 0$, all encoder matrices $\mathbf{W}_j \in \mathbb{R}^{n \times l}$, and all inputs $\mathbf{x}_j \in [0, 1]^n$ (full analysis in [Formalization Notes](#formalization-notes)):
-
-- `Papers.arxiv_2508_15523.disproof_prop_prob_b_j_lt_one` (generalized by `Papers.arxiv_2508_15523.disproof_prop_prob_b_j_lt_one_of_mem`): proves $\Pr[b_j < 1] < 1/2$ under $\mathbf{n}_j \sim \mathcal{N}(0, \sigma^2 I_n)$ for every $l \ge 2$ and $\sigma > 0$.
-- `Papers.arxiv_2508_15523.disproof_prop_prob_b_max_lt_one`: proves $\Pr[b_{\max} < 1] < 1/2$ under the Appendix F.II i.i.d. model with variance $v > 0$ whenever $l \ge 1, N \ge 1$ and $l \ge 2 \lor N \ge 2$.
-- `Papers.arxiv_2508_15523.disproof_prop_prob_hatDelta_lt` (and `Papers.arxiv_2508_15523.disproof_prop_prob_hatDelta_lt_of_mem`): proves $\Pr[\hat{\Delta}_{\mathrm{SPOF}}^{[N]} < \hat{\Delta}_{\mathrm{SPOF}}] < 1/2$ for all $n \ge 1, l \ge 2, \sigma > 0$, and $c_j \in \mathbb{R}$.
-- `Papers.arxiv_2508_15523.disproof_prop_prob_iid_b_j_lt_one`: proves $\Pr[b_j < 1] \le (1/2)^l < 1/2$ under i.i.d. coordinate perturbations for $l \ge 2$.
-- `Papers.arxiv_2508_15523.not_exists_large_sigma_prop_prob` and `Papers.arxiv_2508_15523.not_prop_prob_b_max_ge_half`: direct negations of the "sufficiently large $\sigma$" assertions.
-- `Papers.arxiv_2508_15523.standing_hypotheses_nonvacuous`: proves all standing and local hypotheses hold jointly on the WBAN benchmark dimensions ($n = 14, l = 7, m = 2, \sigma = 5, \varepsilon = 1, c_j = 5/2$) while all three probabilities remain strictly below $1/2$.
-
-Downstream results not formalized (depend on refuted Proposition 4): Remark 1 (`main.tex:423–426`, claiming noisy-input SPOF achieves higher reconstruction accuracy than noiseless SPOF from $\Pr[\hat{\Delta}_{\mathrm{SPOF}}^{[N]} < \hat{\Delta}_{\mathrm{SPOF}}] \ge 0.5$); Remark 2 (`main.tex:1064–1067`, inferring from `pics/prob.pdf` that noisy-input SPOF requires less DP noise with probability at least $0.5$); and Section VI probability comparisons (`main.tex:460`, claiming $\Pr[b_j < 1] \ge 0.5$ yields $\Pr[\Delta_{\mathrm{SGD}}^{[N]} < \Delta_{\mathrm{SGD}}] \ge 0.5$ when $\|\nabla \hat{L}_j\|_2 < C$ and unconditionally for $\bar{\Delta}_{\mathrm{SPOF}}^{[N]} < \bar{\Delta}_{\mathrm{SPOF}}$).
-
----
-
 ## Module Architecture
 
 | Module | Sections / Appendices | Summary of Contents |
@@ -55,7 +42,7 @@ This note documents mathematical discrepancies observed while formalizing Salman
 
 ---
 
-### 1. Refuted Key Result: Proposition 4 (`main.tex:418–421`) and `main.tex:414`
+### 1. Proposition 4 (`main.tex:418–421`) and `main.tex:414`
 
 **Source statement**: At `main.tex:414`, the text asserts $\Pr[b_{\max} < 1] \ge 0.5$ for sufficiently large environmental noise standard deviation $\sigma$. Proposition 4 (`main.tex:418–421`) concludes that $\Pr[b_j < 1] \ge 0.5$ and $\Pr[\hat{\Delta}_{\mathrm{SPOF}}^{[N]} < \hat{\Delta}_{\mathrm{SPOF}}] = \Pr[b_j < 1] \ge 0.5$. (Note that Figure 4, `pics/prob.pdf`, plots the Monte Carlo trapezoidal integral of $F_{b_{\max}}(1)$ approaching $0.5$ strictly from below.)
 
@@ -68,15 +55,15 @@ satisfies $b_{j,r} \ge 1$ whenever $d_r \ge 0$ and $b_{j,r} > 1/2$ whenever $d_r
 Hence $\Pr[b_j < 1] < 1/2$ and $\Pr[\hat{\Delta}_{\mathrm{SPOF}}^{[N]} < \hat{\Delta}_{\mathrm{SPOF}}] < 1/2$ for **all** $l \ge 2$, **all** $\sigma > 0$, **all** encoder weight matrices $\mathbf{W}_j \in \mathbb{R}^{n \times l}$, and **all** inputs $\mathbf{x}_j \in [0, 1]^n$. Likewise, under the Appendix F.II i.i.d. model $b_{\max} = l \max_{1 \le s \le N} X_s$ with positive Gaussian variance $v > 0$, $\Pr[b_{\max} < 1] = \Pr[X_1 < 1/l]^N < 1/2$ for all $l \ge 1, N \ge 1$ satisfying $l \ge 2$ or $N \ge 2$ (and in fact $\Pr[b_j < 1] \le 2^{-l}$ under i.i.d. coordinates $d_r$).
 
 **Lean disproofs (`Papers/arxiv_2508_15523/NoisyPrivacyRefutation.lean`)**:
-- `Papers.arxiv_2508_15523.disproof_prop_prob_b_j_lt_one` (and `disproof_prop_prob_b_j_lt_one_of_mem`)
+- `Papers.arxiv_2508_15523.disproof_prop_prob_b_j_lt_one` (generalized by `Papers.arxiv_2508_15523.disproof_prop_prob_b_j_lt_one_of_mem`)
 - `Papers.arxiv_2508_15523.disproof_prop_prob_b_max_lt_one`
-- `Papers.arxiv_2508_15523.disproof_prop_prob_hatDelta_lt` (and `disproof_prop_prob_hatDelta_lt_of_mem`)
+- `Papers.arxiv_2508_15523.disproof_prop_prob_hatDelta_lt` (and `Papers.arxiv_2508_15523.disproof_prop_prob_hatDelta_lt_of_mem`)
 - `Papers.arxiv_2508_15523.disproof_prop_prob_iid_b_j_lt_one`
 - `Papers.arxiv_2508_15523.not_exists_large_sigma_prop_prob`
 - `Papers.arxiv_2508_15523.not_prop_prob_b_max_ge_half`
 - `Papers.arxiv_2508_15523.standing_hypotheses_nonvacuous` (joint witness on the paper's WBAN dimensions $n = 14, l = 7, m = 2, \sigma = 5, \varepsilon = 1, c_j = 5/2$)
 
-Because this probability claim cannot be repaired under the paper's definitions, the downstream statements depending on it—Remark 1 (`main.tex:423–426`), Remark 2 (`main.tex:1064–1067`), and the Section VI probability comparisons (`main.tex:460`)—are omitted from the formalization.
+Because this probability claim cannot be repaired under the paper's definitions, the strictly dependent downstream statements—Remark 1 (`main.tex:423–426`, claiming noisy-input SPOF achieves higher reconstruction accuracy than noiseless SPOF from $\Pr[\hat{\Delta}_{\mathrm{SPOF}}^{[N]} < \hat{\Delta}_{\mathrm{SPOF}}] \ge 0.5$), Remark 2 (`main.tex:1064–1067`, inferring from `pics/prob.pdf` that noisy-input SPOF requires less DP noise with probability at least $0.5$), and the Section VI probability comparisons (`main.tex:460`, claiming $\Pr[b_j < 1] \ge 0.5$ yields $\Pr[\Delta_{\mathrm{SGD}}^{[N]} < \Delta_{\mathrm{SGD}}] \ge 0.5$ when $\|\nabla \hat{L}_j\|_2 < C$ and unconditionally for $\bar{\Delta}_{\mathrm{SPOF}}^{[N]} < \bar{\Delta}_{\mathrm{SPOF}}$)—are omitted from the formalization.
 
 ---
 

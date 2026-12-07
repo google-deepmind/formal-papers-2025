@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John Jasper, Dustin G. Mixon, "Nearly tight
-   weighted 2-designs in complex projective spaces of every dimension", arXiv:2501.14938,
+   weighted 2-designs in complex projective spaces of every dimension", arXiv:2501.14938v1,
    https://arxiv.org/abs/2501.14938. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.LinearAlgebra.Matrix.PosDef
 
 /-!
-# Entanglement Breaking Rank of the Pandey Channel (`arXiv:2501.14938`)
+# Entanglement Breaking Rank of the Pandey Channel (`arXiv:2501.14938v1`)
 
 Equivalence between the minimum size `minWeightedTwoDesignSize d` of a weighted `2`-design for
 `ℂℙ^{d-1}` and the entanglement breaking rank `entanglementBreakingRank (pandeyChannel d)` of
@@ -36,7 +36,7 @@ the symmetric quantum channel `Φ_d(X) = (1 / (d + 1)) • ((Tr X) I + X)`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2501.14938`, `main.tex:54, 64`):
+* `main.tex` (`arXiv:2501.14938v1`, `main.tex:54, 64`):
   Iverson--King--Mixon equivalence `ebr(Φ_d) = n(d)`.
 
 ## Formalization Notes

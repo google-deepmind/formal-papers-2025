@@ -1,5 +1,7 @@
 # Advanced Cutting-Plane Algorithms for ACOPF
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical formulations, semidefinite programming (SDP) relaxations, Jabr and permuted Jabr inequalities, Hermitian spectral and projection cutting planes, and rank-doubling results from **Daniel Bienstock and Matías Villagra**, *"Advanced Cutting-Plane Algorithms for ACOPF"* (`arXiv:2510.21698v1`).
 
 ## Source & Attribution

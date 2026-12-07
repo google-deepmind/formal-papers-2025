@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2507.11556v1`: *A Perturbative Multiplicity Theorem for the Borsuk–Ulam Setting*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 > **Notice on Refuted Claims:** Every quantitative and generic multiplicity claim of
 > `arXiv:2507.11556v1` — `Theorem [Perturbed Borsuk--Ulam Multiplicity]`
 > (`document.tex:37-43`), `Step 2` (`document.tex:61`), `Step 3` (`document.tex:65-67`), and
@@ -9,8 +11,7 @@
 > $\epsilon$-varying smooth transverse families under standard Lean axioms, and proves formal
 > **standard-Lean-axioms** refutations of every false claim in
 > `Papers/arxiv_2507_11556/PerturbedMultiplicityDisproof.lean` (omitting only dependent false
-> claims; no sound claims are omitted). See `## Refuted Key Results` below and
-> `## Formalization Notes`.
+> claims; no sound claims are omitted). See `## Formalization Notes`.
 
 ## Formalization Notes
 
@@ -109,6 +110,8 @@ Compiled source examined: `document.tex` (`arXiv:2507.11556v1`,
 - `arxiv_metadata.json` records the author as `Karim Mansour`,
   whereas `document.tex:10` prints `\author{Karem Abdelgalil}`.
 
+Downstream results not formalized (depend on `Theorem [Perturbed Borsuk--Ulam Multiplicity]`): none (`document.tex` Sections 4 and 5 contain only prose remarks and prose conclusions restating the theorem).
+
 ## Source & Attribution
 
 - **Title**: *A Perturbative Multiplicity Theorem for the Borsuk-Ulam Setting*
@@ -132,18 +135,6 @@ It formalizes the compiled LaTeX source `document.tex`
   `PaperLib.Topology.BorsukUlam.OctahedralTucker`.
 - Parity via involutive perfect matchings: `TauCeti.Combinatorics.Enumerative.PerfectMatching`.
 - Brouwer fixed-point theorem on closed balls: `TauCeti.AlgebraicTopology.Singular.BrouwerFixedPoint`.
-
-## Refuted Key Results
-
-Because the paper's central multiplicity theorem and proof steps do not hold as stated on all
-well-posed carriers (`arXiv:2507.11556v1`):
-
-- **Theorem 1 / Perturbed Borsuk--Ulam Multiplicity (`document.tex:37`)**: disproved by `Papers.arxiv_2507_11556.not_perturbed_borsuk_ulam_multiplicity_odd` (one-sided small-$\epsilon$ failure for every 1-parameter family), `Papers.arxiv_2507_11556.not_perturbed_borsuk_ulam_multiplicity_odd_nhds` (two-sided small-$\epsilon$ failure), `Papers.arxiv_2507_11556.not_perturbed_borsuk_ulam_multiplicity_residual_odd` (no residual set $G \subseteq C(S^2, \mathbb{R}^2)$ guarantees finite odd coincidences), `Papers.arxiv_2507_11556.not_perturbed_borsuk_ulam_multiplicity_smooth_odd` (explicit genuinely $\epsilon$-varying $C^\infty$ transverse family with cardinality `2` for all $\epsilon$), and `Papers.arxiv_2507_11556.not_coincidence_card_eq_1_3_5_7` (see `## Formalization Notes`; lines 37–43). Every finite antipodal coincidence set on $S^2$ has even cardinality (`Papers.arxiv_2507_11556.even_ncard_coincidenceSet`), `Papers.arxiv_2507_11556.exists_smooth_family_finite_even_witness` exhibits a genuinely $\epsilon$-varying smooth transverse family satisfying every standing hypothesis whose coincidence set has cardinality `2` for all $\epsilon$, and `Papers.arxiv_2507_11556.exists_smooth_map_coincidence_card_ge` / `Papers.arxiv_2507_11556.exists_smooth_family_coincidence_card_ge` establish unbounded **even** multiplicity over smooth maps and smooth 1-parameter families.
-- **Step 2 (`document.tex:61`)**: disproved by `Papers.arxiv_2507_11556.not_step2_generic_finite_coincidence`, `Papers.arxiv_2507_11556.not_step2_residual_finite_coincidence`, `Papers.arxiv_2507_11556.residual_infinite_coincidenceSet`, `Papers.arxiv_2507_11556.baireSpace_continuousMap_S2_R2`, `Papers.arxiv_2507_11556.isOpen_brouwerCoincidenceMultiplicitySet`, and `Papers.arxiv_2507_11556.dense_brouwerCoincidenceMultiplicitySet` (see `## Formalization Notes`). In $C(S^2, \mathbb{R}^2)$, maps with infinite coincidence set contain a dense $G_\delta$ (residual) subset, so no residual subset consists of maps with finite coincidence set.
-- **Step 3 (`document.tex:65`)**: disproved by `Papers.arxiv_2507_11556.not_exists_pole_eq_neg` and `Papers.arxiv_2507_11556.not_coincidence_card_odd` (see `## Formalization Notes`). The antipodal map $x \mapsto -x$ is fixed-point-free on $S^2$, so finite coincidence sets always have even cardinality.
-- **Step 4 (`document.tex:71`)**: disproved by `Papers.arxiv_2507_11556.not_odd_bifurcation_splitting_1_3_5_7` (see `## Formalization Notes`). No continuous map with finite coincidence set has `ncard = 1` (`Papers.arxiv_2507_11556.two_le_ncard_coincidenceSet_of_finite`) or `1, 3, 5, 7` solutions.
-
-Downstream results not formalized (depend on refuted `Theorem [Perturbed Borsuk--Ulam Multiplicity]`): none (`document.tex` Sections 4 and 5 contain only prose remarks and prose conclusions restating the refuted theorem).
 
 ## Module Map
 

@@ -46,19 +46,16 @@ Esakia spaces* (`arXiv:2512.22042v1`), formalized in Lean under standard Lean ax
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2512.22042v1`), Section 4
-(lines 849–1011):
-- Posets $\mathcal{K}_H(X)$ and $\mathcal{K}_E(X)$ and Proposition 4.13
-  (`\label{prop: restriction of the order}`, lines 849–868): `HeytingCompactificationClass`,
-  `EsakiaCompactificationClass`, `EsakiaOrderCompactification.isPMorphism_hom`,
+Corresponds to `main.tex` (`arXiv:2512.22042v1`), Section 4 (lines 849–1011):
+- Posets $\mathcal{K}_H(X)$ and $\mathcal{K}_E(X)$ and Proposition 4.13 (lines 849–868):
+  `HeytingCompactificationClass`, `EsakiaCompactificationClass`,
+  `EsakiaOrderCompactification.isPMorphism_hom`,
   `EsakiaOrderCompactification.le_iff_exists_esakiaHom`.
-- Theorem 4.14 (`\label{Theorem: Isomorphism between Esakia compactifications and Esakia bases}`,
-  lines 905–917): `heytingCompactificationClassOrderIsoHeytingBasis`,
+- Theorem 4.14 (lines 905–917): `heytingCompactificationClassOrderIsoHeytingBasis`,
   `esakiaCompactificationClassOrderIsoEsakiaBasis`.
 - Proposition 4.15 (lines 943–957): `IsEsakiaOrderCompactification.isNOrderCompactification`,
   `EsakiaOrderCompactification.isNOrderCompactification`.
-- Definition 4.16 (`\label{def: H and E OZD}`, lines 959–969) and Theorem 4.17
-  (`\label{prop: cont ordered}`, lines 976–1011): `IsHOrderZeroDimensional`,
+- Definition 4.16 (lines 959–969) and Theorem 4.17 (lines 976–1011): `IsHOrderZeroDimensional`,
   `IsEOrderZeroDimensional`, `not_isHOrderZeroDimensional_of_compactSpace_not_esakiaSpace`,
   `isEsakiaOrderCompactification_etaZero_iff_isEsakiaBasis_clopenUpperSet`,
   `IsEOrderZeroDimensional.isContinuouslyOrdered`,
@@ -66,7 +63,7 @@ Corresponds to `main.tex` (`arXiv:2512.22042v1`), Section 4
   `eOrderZeroDimensional_imageCompact_tfae`, `eOrderZeroDimensional_compact_tfae`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_22042
 
@@ -81,7 +78,7 @@ section PosetsAndPMorphismOrder
 
 /-- The poset $\mathcal{K}_H(X)$ of equivalence classes of Heyting order-compactifications of `X`.
 -/
-def HeytingCompactificationClass (X : Type u) [PartialOrder X] [TopologicalSpace X] :
+@[expose] def HeytingCompactificationClass (X : Type u) [PartialOrder X] [TopologicalSpace X] :
     Type (u + 1) :=
   Antisymmetrization (HeytingOrderCompactification X) (· ≤ ·)
 
@@ -93,11 +90,12 @@ instance instPartialOrder : PartialOrder (HeytingCompactificationClass X) :=
   instPartialOrderAntisymmetrization
 
 /-- Equivalence class in $\mathcal{K}_H(X)$ represented by `C`. -/
-def mk (C : HeytingOrderCompactification X) : HeytingCompactificationClass X :=
+@[expose] def mk (C : HeytingOrderCompactification X) : HeytingCompactificationClass X :=
   toAntisymmetrization (· ≤ ·) C
 
 /-- Chosen representative of a class in $\mathcal{K}_H(X)$. -/
-noncomputable def out (c : HeytingCompactificationClass X) : HeytingOrderCompactification X :=
+@[expose] noncomputable def out (c : HeytingCompactificationClass X) :
+    HeytingOrderCompactification X :=
   ofAntisymmetrization (· ≤ ·) c
 
 /-- Induction principle on `HeytingCompactificationClass X`. -/
@@ -118,7 +116,7 @@ theorem ind {motive : HeytingCompactificationClass X → Prop}
     OrderCompactification.le_antisymm_iff_nonempty_equiv
 
 /-- Canonical order-embedding $\mathcal{K}_H(X) \hookrightarrow_o \mathcal{K}_0(X)$. -/
-def toPriestleyCompactificationClass :
+@[expose] def toPriestleyCompactificationClass :
     HeytingCompactificationClass X ↪o PriestleyCompactificationClass X where
   toFun c := Quotient.liftOn' c
     (fun C : HeytingOrderCompactification X ↦
@@ -141,7 +139,7 @@ def toPriestleyCompactificationClass :
 end HeytingCompactificationClass
 
 /-- The poset $\mathcal{K}_E(X)$ of equivalence classes of Esakia order-compactifications of `X`. -/
-def EsakiaCompactificationClass (X : Type u) [PartialOrder X] [TopologicalSpace X] :
+@[expose] def EsakiaCompactificationClass (X : Type u) [PartialOrder X] [TopologicalSpace X] :
     Type (u + 1) :=
   Antisymmetrization (EsakiaOrderCompactification X) (· ≤ ·)
 
@@ -153,11 +151,12 @@ instance instPartialOrder : PartialOrder (EsakiaCompactificationClass X) :=
   instPartialOrderAntisymmetrization
 
 /-- Equivalence class in $\mathcal{K}_E(X)$ represented by `C`. -/
-def mk (C : EsakiaOrderCompactification X) : EsakiaCompactificationClass X :=
+@[expose] def mk (C : EsakiaOrderCompactification X) : EsakiaCompactificationClass X :=
   toAntisymmetrization (· ≤ ·) C
 
 /-- Chosen representative of a class in $\mathcal{K}_E(X)$. -/
-noncomputable def out (c : EsakiaCompactificationClass X) : EsakiaOrderCompactification X :=
+@[expose] noncomputable def out (c : EsakiaCompactificationClass X) :
+    EsakiaOrderCompactification X :=
   ofAntisymmetrization (· ≤ ·) c
 
 /-- Induction principle on `EsakiaCompactificationClass X`. -/
@@ -178,7 +177,7 @@ theorem ind {motive : EsakiaCompactificationClass X → Prop}
     OrderCompactification.le_antisymm_iff_nonempty_equiv
 
 /-- Canonical order-embedding $\mathcal{K}_E(X) \hookrightarrow_o \mathcal{K}_H(X)$. -/
-def toHeytingCompactificationClass :
+@[expose] def toHeytingCompactificationClass :
     EsakiaCompactificationClass X ↪o HeytingCompactificationClass X where
   toFun c := Quotient.liftOn' c
     (fun C : EsakiaOrderCompactification X ↦
@@ -198,7 +197,7 @@ def toHeytingCompactificationClass :
       HeytingCompactificationClass.mk C.toHeytingOrderCompactification := rfl
 
 /-- Canonical order-embedding $\mathcal{K}_E(X) \hookrightarrow_o \mathcal{K}_0(X)$. -/
-def toPriestleyCompactificationClass :
+@[expose] def toPriestleyCompactificationClass :
     EsakiaCompactificationClass X ↪o PriestleyCompactificationClass X :=
   toHeytingCompactificationClass.trans HeytingCompactificationClass.toPriestleyCompactificationClass
 
@@ -264,8 +263,8 @@ section BasisIsosAndNCompactification
 
 /-- Order-isomorphism between $(\mathcal{K}_H(X), \preceq_H)$ and
 $(\mathfrak{EB}_H(X), \subseteq)$. -/
-noncomputable def heytingCompactificationClassOrderIsoHeytingBasis (X : Type u) [PartialOrder X]
-    [TopologicalSpace X] :
+@[expose] noncomputable def heytingCompactificationClassOrderIsoHeytingBasis (X : Type u)
+    [PartialOrder X] [TopologicalSpace X] :
     HeytingCompactificationClass X ≃o HeytingBasis X where
   toFun c := Quotient.liftOn' c (fun C : HeytingOrderCompactification X ↦ C.heytingBasis)
     fun C₁ C₂ h ↦ HeytingBasis.ext fun U ↦ Set.ext_iff.mp (congrArg SetLike.coe <|
@@ -285,8 +284,8 @@ noncomputable def heytingCompactificationClassOrderIsoHeytingBasis (X : Type u) 
 
 /-- Order-isomorphism between $(\mathcal{K}_E(X), \preceq_E)$ and
 $(\mathfrak{EB}_E(X), \subseteq)$. -/
-noncomputable def esakiaCompactificationClassOrderIsoEsakiaBasis (X : Type u) [PartialOrder X]
-    [TopologicalSpace X] :
+@[expose] noncomputable def esakiaCompactificationClassOrderIsoEsakiaBasis (X : Type u)
+    [PartialOrder X] [TopologicalSpace X] :
     EsakiaCompactificationClass X ≃o EsakiaBasis X where
   toFun c := Quotient.liftOn' c (fun C : EsakiaOrderCompactification X ↦ C.esakiaBasis)
     fun C₁ C₂ h ↦ EsakiaBasis.ext fun U ↦ Set.ext_iff.mp (congrArg SetLike.coe <|

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hiroki Kondo, Sachiko Nakajima, Makiko
    Sasada, "Ultra-Discretization of Yang-Baxter Maps, Probability Distributions and Independence
-   Preserving Property", arXiv:2504.21359 (v1), https://arxiv.org/abs/2504.21359v1, DOI:
+   Preserving Property", arXiv:2504.21359 (v3), https://arxiv.org/abs/2504.21359v3, DOI:
    https://doi.org/10.3842/SIGMA.2025.084. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Quadrirational Yang--Baxter Maps and Piecewise-Linear Ultra-Discretizations
 
-This module formalizes Section 2.2 of Kondo, Nakajima, and Sasada (`arXiv:2504.21359v1`),
+This module formalizes Section 2.2 of Kondo, Nakajima, and Sasada (`arXiv:2504.21359v3`),
 establishing positive-orthant coordinate formulas for `F_Ga`, `H_I^+`, `H_II^+`, `H_III^A`,
 `H_III^B`, `G_I`, and `G_II`; invariance of the reversible Yang--Baxter property under
 Yang--Baxter equivalence, parameter reparametrization, and compatible coordinate involutions;

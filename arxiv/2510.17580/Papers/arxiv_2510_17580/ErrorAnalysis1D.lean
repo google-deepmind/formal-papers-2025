@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kai Zhang, Tao Xiao, Weizong Wang, Bijiao
    He, "Numerical Error Analysis of the Poisson Equation under RHS Inaccuracies in
-   Particle-in-Cell Simulations", arXiv:2510.17580 (v1), https://arxiv.org/abs/2510.17580, DOI:
+   Particle-in-Cell Simulations", arXiv:2510.17580 (v2), https://arxiv.org/abs/2510.17580, DOI:
    https://doi.org/10.3390/computation14010013. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,7 +16,7 @@ public import Papers.arxiv_2510_17580.Defs
 # One-Dimensional Error Analysis: Flux Conservation and Green's-Function Solutions
 
 Formalization of Section 3.1 (and the 1D operator properties of Section 2.1) of
-`arXiv:2510.17580v1` (*Numerical Error Analysis of the Poisson Equation under RHS Inaccuracies in
+`arXiv:2510.17580v2` (*Numerical Error Analysis of the Poisson Equation under RHS Inaccuracies in
 Particle-in-Cell Simulations*, Kai Zhang, Tao Xiao, Weizong Wang, and Bijiao He):
 
 1. **Linearity, flux conservation, and operator symmetry / definiteness**: linearity of the 1D

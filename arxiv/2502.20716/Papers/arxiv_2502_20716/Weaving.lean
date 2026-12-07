@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Avinash Bhardwaj, Animesh Bhandari, "Study
-   of weaving frames in Krein spaces", arXiv:2502.20716, https://arxiv.org/abs/2502.20716, DOI:
+   of weaving frames in Krein spaces", arXiv:2502.20716v1, https://arxiv.org/abs/2502.20716, DOI:
    https://doi.org/10.4153/S0008439525101264. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -38,7 +38,7 @@ from Avinash Bhardwaj and Animesh Bhandari, *Study of weaving frames in Krein sp
 - **Proposition 2.10**: `proposition_2_10`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter Set Topology ContinuousLinearMap InnerProductSpace
@@ -103,7 +103,7 @@ variable [CompleteSpace K]
 /-- The **weaving Krein frame operator** `S_σ : K →L[𝕜] K` associated with Bessel families
 `z, z' : ι → K` and subset `σ : Set ι`, satisfying
 `S_σ k = ∑' i, [k, weaveFamily σ z z' i]_J • weaveFamily σ z z' i`. -/
-def weavingFrameOp (J : K →L[𝕜] K) {z z' : ι → K} {B₁ B₂ : ℝ}
+@[expose] def weavingFrameOp (J : K →L[𝕜] K) {z z' : ι → K} {B₁ B₂ : ℝ}
     (hz₁ : IsBesselFamily 𝕜 z B₁) (hz₂ : IsBesselFamily 𝕜 z' B₂) (σ : Set ι) : K →L[𝕜] K :=
   kreinWeavingFrameCLM J hz₁ hz₂ σ
 
@@ -382,25 +382,26 @@ section Example24
 /-- The separable complex Hilbert space `ℓ²(ℕ, ℂ)`. -/
 abbrev EllTwoComplex := lp (fun _ : ℕ ↦ ℂ) 2
 
-/-- Alternating-sign fundamental symmetry `(J x)_n = (-1)^n x_n` on `ℓ²(ℕ, ℂ)` (`(-1)^(n+1)` in
-1-indexed notation) from Example 2.4. -/
-def example24J : EllTwoComplex →L[ℂ] EllTwoComplex :=
-  have hmem : ∀ x : EllTwoComplex, Memℓp (fun n : ℕ ↦ (-1 : ℂ) ^ n * (x : ℕ → ℂ) n) 2 :=
+/-- Alternating-sign fundamental symmetry `(J x)_n = (-1)^(n+1) x_n` on 0-indexed `ℓ²(ℕ, ℂ)`
+(matching `(-1)^n` on 1-indexed `ℕ`, i.e., `diag(-1, 1, -1, 1, ...)`) from Example 2.4. -/
+@[expose] def example24J : EllTwoComplex →L[ℂ] EllTwoComplex :=
+  have hmem : ∀ x : EllTwoComplex, Memℓp (fun n : ℕ ↦ (-1 : ℂ) ^ (n + 1) * (x : ℕ → ℂ) n) 2 :=
     fun x ↦ by
       have h2 : ((2 : ℝ≥0∞).toReal : ℝ) = 2 := by norm_num
       refine memℓp_gen ?_; rw [h2]; simp_rw [Real.rpow_two, norm_mul, norm_pow, norm_neg,
         norm_one, one_pow, one_mul]
       simpa [h2, Real.rpow_two] using (lp.memℓp x).summable (by rw [h2]; positivity)
   let f : EllTwoComplex →ₗ[ℂ] EllTwoComplex :=
-    { toFun := fun x ↦ ⟨fun n : ℕ ↦ (-1 : ℂ) ^ n * (x : ℕ → ℂ) n, hmem x⟩
+    { toFun := fun x ↦ ⟨fun n : ℕ ↦ (-1 : ℂ) ^ (n + 1) * (x : ℕ → ℂ) n, hmem x⟩
       map_add' := fun x y ↦ by
         ext n
-        change (-1 : ℂ) ^ n * ((x : ℕ → ℂ) n + (y : ℕ → ℂ) n) =
-          (-1 : ℂ) ^ n * (x : ℕ → ℂ) n + (-1 : ℂ) ^ n * (y : ℕ → ℂ) n
+        change (-1 : ℂ) ^ (n + 1) * ((x : ℕ → ℂ) n + (y : ℕ → ℂ) n) =
+          (-1 : ℂ) ^ (n + 1) * (x : ℕ → ℂ) n + (-1 : ℂ) ^ (n + 1) * (y : ℕ → ℂ) n
         ring
       map_smul' := fun c x ↦ by
         ext n
-        change (-1 : ℂ) ^ n * (c * (x : ℕ → ℂ) n) = c * ((-1 : ℂ) ^ n * (x : ℕ → ℂ) n)
+        change (-1 : ℂ) ^ (n + 1) * (c * (x : ℕ → ℂ) n) =
+          c * ((-1 : ℂ) ^ (n + 1) * (x : ℕ → ℂ) n)
         ring }
   f.mkContinuous 1 fun x ↦ by
     rw [one_mul]; refine lp.norm_le_of_tsum_le (by norm_num) (norm_nonneg x) ?_
@@ -411,11 +412,11 @@ def example24J : EllTwoComplex →L[ℂ] EllTwoComplex :=
       rw [h2] at hn; simpa [Real.rpow_two] using hn.symm
     rw [← htsum]
     refine le_of_eq (tsum_congr fun n ↦ ?_)
-    change ‖(-1 : ℂ) ^ n * (x : ℕ → ℂ) n‖ ^ 2 = ‖(x : ℕ → ℂ) n‖ ^ 2
+    change ‖(-1 : ℂ) ^ (n + 1) * (x : ℕ → ℂ) n‖ ^ 2 = ‖(x : ℕ → ℂ) n‖ ^ 2
     simp
 
 @[simp] theorem example24J_apply (x : EllTwoComplex) (n : ℕ) :
-    (example24J x : ℕ → ℂ) n = (-1 : ℂ) ^ n * (x : ℕ → ℂ) n := rfl
+    (example24J x : ℕ → ℂ) n = (-1 : ℂ) ^ (n + 1) * (x : ℕ → ℂ) n := rfl
 
 /-- `example24J` is a fundamental symmetry on `EllTwoComplex`. -/
 theorem isFundamentalSymmetry_example24J : IsFundamentalSymmetry example24J := by
@@ -423,8 +424,8 @@ theorem isFundamentalSymmetry_example24J : IsFundamentalSymmetry example24J := b
   · rw [ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric]; intro x y
     rw [lp.inner_eq_tsum, lp.inner_eq_tsum]
     refine tsum_congr fun n ↦ ?_
-    change (y : ℕ → ℂ) n * starRingEnd ℂ ((-1 : ℂ) ^ n * (x : ℕ → ℂ) n) =
-      ((-1 : ℂ) ^ n * (y : ℕ → ℂ) n) * starRingEnd ℂ ((x : ℕ → ℂ) n)
+    change (y : ℕ → ℂ) n * starRingEnd ℂ ((-1 : ℂ) ^ (n + 1) * (x : ℕ → ℂ) n) =
+      ((-1 : ℂ) ^ (n + 1) * (y : ℕ → ℂ) n) * starRingEnd ℂ ((x : ℕ → ℂ) n)
     simp only [map_mul, map_pow, map_neg, map_one]; ring
   · ext x n
     simp only [comp_apply, example24J_apply, id_apply]

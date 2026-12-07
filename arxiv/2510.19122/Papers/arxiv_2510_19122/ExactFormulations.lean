@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haoyue Liu, Sheng Liu, Mingyao Qi,
    "Recommend-to-Match with Random Supply Rejections: Formulation, Approximation, and Analysis",
-   arXiv:2510.19122 (v2), https://arxiv.org/abs/2510.19122v2. Original paper copyright (c) 2026
+   arXiv:2510.19122 (v3), https://arxiv.org/abs/2510.19122v3. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Mathlib.Data.Fin.Tuple.Sort
 
 Exact deterministic mixed-integer linear programming (`[R-SP]`) and linear programming
 (`[R-SP-LP]`) reformulations of the homogeneous independent recommend-to-match stochastic program
-`[SP]` from Liu, Liu, and Qi (`arXiv:2510.19122v2`).
+`[SP]` from Liu, Liu, and Qi (`arXiv:2510.19122v3`).
 
 ## Main declarations
 

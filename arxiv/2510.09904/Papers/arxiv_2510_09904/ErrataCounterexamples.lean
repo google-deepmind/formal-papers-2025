@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kelvin Kan, Xingjian Li, Benjamin J. Zhang,
    Tuhin Sahai, Stanley Osher, Krishna Kumar, Markos A. Katsoulakis, "Stability of Transformers
-   under Layer Normalization", arXiv:2510.09904 (v1), https://arxiv.org/abs/2510.09904. Original
+   under Layer Normalization", arXiv:2510.09904 (v2), https://arxiv.org/abs/2510.09904. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 This module provides self-contained, genuine-carrier counterexamples under standard Lean axioms
 documenting the four mathematical discrepancies in Kelvin Kan et al., *Stability of Transformers
-under Layer Normalization* (`arXiv:2510.09904v1`):
+under Layer Normalization* (`arXiv:2510.09904v2`):
 
 1. **Unregularized LayerNorm Jacobian centering term (`paperLayerNormJac`,
    `transpose_layerNormJac_zero_mulVec_ones`, `transpose_paperLayerNormJac_mulVec_ones`,

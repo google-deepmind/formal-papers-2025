@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Norbert Hegyvari, Janos Pach, Thang Pham,
    "Polynomial extensions of Raimi's theorem", arXiv:2511.06650,
-   https://arxiv.org/abs/2511.06650v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2511.06650v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ import Mathlib.NumberTheory.PrimeCounting
 Formalization of Section 1 (`Theorem \ref{raimithm}` and `Theorem \ref{HD}`) and Section 2
 (`Lemma \ref{lm2.1}`, nearest-integer estimates, `Lemma \ref{lm2.2}`, `Lemma \ref{lm2.3}`) of
 Norbert Hegyvari, Janos Pach, and Thang Pham, "Polynomial extensions of Raimi's theorem"
-(`arXiv:2511.06650v1`), under standard Lean axioms.
+(`arXiv:2511.06650v3`), under standard Lean axioms.
 
 ## Main declarations
 

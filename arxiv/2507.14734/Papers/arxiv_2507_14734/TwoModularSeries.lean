@@ -46,7 +46,7 @@ collapse at $z = -1$, and establishes the parity theorem for $B_e(n, b) - B_o(n,
 ## Source correspondence
 
 Corresponds to Section 9 (`eq:9.5`–`eq:9.8`, `eq:9.11`–`eq:9.13`, `thm:12`) of K. Alladi,
-*Basis partitions and their signature* (`arXiv:2507.14734v1`).
+*Basis partitions and their signature* (`arXiv:2507.14734v2`).
 -/
 
 public section

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Quan Nguyen, "How to Set $β_1, β_2$ in
-   Adam: An Online Learning Perspective", arXiv:2510.03478 (v1),
-   https://arxiv.org/abs/2510.03478v1. Original paper copyright (c) 2025 the author(s), licensed
+   Adam: An Online Learning Perspective", arXiv:2510.03478 (v2),
+   https://arxiv.org/abs/2510.03478v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -13,11 +13,11 @@ module
 public import Papers.arxiv_2510_03478.Basic
 
 /-!
-# General FTRL Regret Decomposition and Telescoping Potential Bounds (`arXiv:2510.03478v1`)
+# General FTRL Regret Decomposition and Telescoping Potential Bounds (`arXiv:2510.03478v2`)
 
 Formalizes the Follow-the-Regularized-Leader (FTRL) regret decomposition and per-step potential
 bounds used in Sections 2.2 and 3 of Quan Nguyen, *How to Set $\beta_1, \beta_2$ in Adam: An
-Online Learning Perspective* (`arXiv:2510.03478v1`).
+Online Learning Perspective* (`arXiv:2510.03478v2`).
 
 ## Main declarations
 

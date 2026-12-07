@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Johannes Lederer, Anne Sabourin, Mahsa
    Taheri, "Adaptive tail index estimation: minimal assumptions and non-asymptotic guarantees",
-   arXiv:2505.22371 (v1), https://arxiv.org/abs/2505.22371. Original paper copyright (c) 2025
+   arXiv:2505.22371 (v2), https://arxiv.org/abs/2505.22371. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Perturbed Pareto Distribution: Standardized Karamata Representation Without Von Mises Decay
 
 Formalizes the Perturbed Pareto law (`L_{α, β}`, Appendix 2, §A.6 `\label{sec:xt}` of
-`arXiv:2505.22371v1`) on `[x₀, ∞)` (`x₀ = exp (β / α)`, `c = (e * α / β) ^ β`, survival
+`arXiv:2505.22371v2`) on `[x₀, ∞)` (`x₀ = exp (β / α)`, `c = (e * α / β) ^ β`, survival
 `c * x ^ (-α) * (log x) ^ β`): regular variation of index `-α`, von Mises ratio limit `α`,
 logarithmic and standardized Karamata representations with `b(s) ~ (β / α) / log s`, Potter lower
 bound, and universal failure of Condition 3 (`\label{cond:vonMises}`).
@@ -43,7 +43,7 @@ bound, and universal failure of Condition 3 (`\label{cond:vonMises}`).
 
 ## Source correspondence & errata
 
-Corresponds to `arXiv:2505.22371v1`, `Appendix.tex` `\label{sec:xt}` and `Simulations.tex` item 3.
+Corresponds to `arXiv:2505.22371v2`, `Appendix.tex` `\label{sec:xt}` and `Simulations.tex` item 3.
 `Appendix.tex` (lines 5–6) writes `x₀ = exp (α / β)` and `F(c) = 0`, whereas `Simulations.tex`
 (line 73) states `x₀ = exp (β / α)` where `F(x₀) = 0` and `-β + α * log x ≥ 0` on `[x₀, ∞)`; see
 `counterexample_perturbedPareto_transposed_threshold` and `README.md#formalization-notes`.

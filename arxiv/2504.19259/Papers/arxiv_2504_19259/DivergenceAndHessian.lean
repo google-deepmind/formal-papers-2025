@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adwait Datar, Nihat Ay, "Convergence
-   Properties of Natural Gradient Descent for Minimizing KL Divergence", arXiv:2504.19259 (v1),
+   Properties of Natural Gradient Descent for Minimizing KL Divergence", arXiv:2504.19259 (v2),
    https://arxiv.org/abs/2504.19259. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.InformationTheory.KullbackLeibler.Pinsker
 /-!
 # Bregman–KL Divergences, Natural Gradients, and Hessian Bounds
 Kullback–Leibler divergence, coordinate losses, Fisher–Rao natural gradients, and Hessian Loewner
-bounds on `openSimplex n` from `arXiv:2504.19259v1` under standard Lean axioms (`intro_inf_geom`,
+bounds on `openSimplex n` from `arXiv:2504.19259v2` under standard Lean axioms (`intro_inf_geom`,
 `tmlr`, `lemma_bounds_hessian_new`, `conv_analysis`, `proofs`). Source discrepancies: None. -/
 public section
 namespace Papers.arxiv_2504_19259

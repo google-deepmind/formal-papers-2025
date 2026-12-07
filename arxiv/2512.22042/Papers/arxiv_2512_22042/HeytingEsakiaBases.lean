@@ -56,21 +56,19 @@ Corresponds to `main.tex` (`arXiv:2512.22042v1`), Section 4
 - Definition 4.9 (lines 735–744): `IsHeytingBasis`, `IsEsakiaBasis`, `HeytingBasis`,
   `EsakiaBasis`, `HeytingBasis.toPriestleyBasis`, `EsakiaBasis.toHeytingBasis`,
   `EsakiaBasis.toPriestleyBasis`.
-- Definition 4.10 (`\label{def: Heyting and Esakia compactifications}`, lines 748–754):
-  `IsHeytingOrderCompactification`, `IsEsakiaOrderCompactification`,
-  `isEsakiaOrderCompactification_iff_closure_eq`,
+- Definition 4.10 (lines 748–754): `IsHeytingOrderCompactification`,
+  `IsEsakiaOrderCompactification`, `isEsakiaOrderCompactification_iff_closure_eq`,
   `isEsakiaOrderCompactification_iff_dense_subtype`, `HeytingOrderCompactification`,
   `EsakiaOrderCompactification`.
-- Theorem 4.11 (`\label{Theorem: Heyting and Esakia compactifications characterization}`,
-  lines 756–847) and Claim 4.12 (`\label{Claim: Identity of elements in Esakia basis}`,
-  lines 797–821): `PriestleyBasis.lowerClosure_basicOpen_sdiff_eq_compl_of_himp_mem`,
+- Theorem 4.11 (lines 756–847) and Claim 4.12 (lines 797–821):
+  `PriestleyBasis.lowerClosure_basicOpen_sdiff_eq_compl_of_himp_mem`,
   `EsakiaBasis.toClopenUpperSet_himp`,
   `PriestleyOrderCompactification.isHeytingOrderCompactification_iff_isHeytingBasis`,
   `PriestleyOrderCompactification.isEsakiaOrderCompactification_iff_isEsakiaBasis`,
   `HeytingBasis.compactification`, `EsakiaBasis.compactification`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_22042
 
@@ -86,7 +84,7 @@ section HeytingAndEsakiaRings
 /-- A Priestley ring `R : Set (Upset X)` is a *Heyting ring* if `↥R` (ordered by inclusion) admits
 relative pseudocomplements: for all `U, V ∈ R`, there exists `W ∈ R` such that for every `Z ∈ R`,
 `Z ≤ W ↔ Z ⊓ U ≤ V`. -/
-def IsHeytingRing {X : Type*} [Preorder X] (R : Set (Upset X)) : Prop :=
+@[expose] def IsHeytingRing {X : Type*} [Preorder X] (R : Set (Upset X)) : Prop :=
   IsPriestleyRing R ∧ ∀ ⦃U V : Upset X⦄, U ∈ R → V ∈ R →
     ∃ W ∈ R, ∀ ⦃Z : Upset X⦄, Z ∈ R → (Z ≤ W ↔ Z ⊓ U ≤ V)
 
@@ -102,7 +100,7 @@ lemma isHeytingRing_def {X : Type*} [Preorder X] (R : Set (Upset X)) :
 
 /-- Construct a `HeytingAlgebra` structure on `↥R` extending the inclusion partial order from
 `IsHeytingRing R`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def IsHeytingRing.heytingAlgebra {X : Type*} [Preorder X] {R : Set (Upset X)}
     (hR : IsHeytingRing R) : HeytingAlgebra R := by
   classical
@@ -145,7 +143,7 @@ theorem isHeytingRing_iff_exists_heytingAlgebra {X : Type*} [Preorder X] {R : Se
 
 /-- A Priestley ring `R : Set (Upset X)` is an *Esakia ring* if `R` is a Heyting subalgebra of
 `Upset X` (with Kripke implication `U ⇨ V = (lowerClosure (U \ V))ᶜ`). -/
-def IsEsakiaRing {X : Type*} [Preorder X] (R : Set (Upset X)) : Prop :=
+@[expose] def IsEsakiaRing {X : Type*} [Preorder X] (R : Set (Upset X)) : Prop :=
   IsPriestleyRing R ∧ IsHeytingSubalgebra R
 
 lemma isEsakiaRing_def {X : Type*} [Preorder X] (R : Set (Upset X)) :
@@ -175,7 +173,8 @@ end HeytingAndEsakiaRings
 section HeytingAndEsakiaBases
 
 /-- A Priestley basis `R : Set (Upset X)` is a *Heyting basis* if `R` is a Heyting ring. -/
-def IsHeytingBasis {X : Type*} [Preorder X] [TopologicalSpace X] (R : Set (Upset X)) : Prop :=
+@[expose] def IsHeytingBasis {X : Type*} [Preorder X] [TopologicalSpace X] (R : Set (Upset X)) :
+    Prop :=
   IsPriestleyBasis R ∧ IsHeytingRing R
 
 lemma isHeytingBasis_def {X : Type*} [Preorder X] [TopologicalSpace X] (R : Set (Upset X)) :
@@ -186,7 +185,8 @@ lemma isHeytingBasis_def {X : Type*} [Preorder X] [TopologicalSpace X] (R : Set 
     IsHeytingBasis R ↔ IsPriestleyBasis R ∧ IsHeytingRing R := Iff.rfl
 
 /-- A Priestley basis `R : Set (Upset X)` is an *Esakia basis* if `R` is an Esakia ring. -/
-def IsEsakiaBasis {X : Type*} [Preorder X] [TopologicalSpace X] (R : Set (Upset X)) : Prop :=
+@[expose] def IsEsakiaBasis {X : Type*} [Preorder X] [TopologicalSpace X] (R : Set (Upset X)) :
+    Prop :=
   IsPriestleyBasis R ∧ IsEsakiaRing R
 
 lemma isEsakiaBasis_def {X : Type*} [Preorder X] [TopologicalSpace X] (R : Set (Upset X)) :
@@ -247,7 +247,7 @@ theorem isHeytingRing (R : HeytingBasis X) : IsHeytingRing (R : Set (Upset X)) :
   R.isHeytingBasis.2
 
 /-- Canonical order-embedding $\mathfrak{EB}_H(X) \hookrightarrow_o \mathfrak{PB}(X)$. -/
-def toPriestleyBasis : HeytingBasis X ↪o PriestleyBasis X where
+@[expose] def toPriestleyBasis : HeytingBasis X ↪o PriestleyBasis X where
   toFun R := ⟨R, R.isPriestleyBasis⟩
   inj' _ _ h := ext fun U ↦ Set.ext_iff.mp (congrArg SetLike.coe h) U
   map_rel_iff' := Iff.rfl
@@ -301,7 +301,7 @@ theorem isHeytingSubalgebra (R : EsakiaBasis X) : IsHeytingSubalgebra (R : Set (
   R.isEsakiaRing.2
 
 /-- View an Esakia basis as a bundled `HeytingSubalgebra (Upset X)`. -/
-def toHeytingSubalgebra (R : EsakiaBasis X) : HeytingSubalgebra (Upset X) :=
+@[expose] def toHeytingSubalgebra (R : EsakiaBasis X) : HeytingSubalgebra (Upset X) :=
   HeytingSubalgebra.ofSet R R.isHeytingSubalgebra
 
 @[simp, grind =] lemma coe_toHeytingSubalgebra (R : EsakiaBasis X) :
@@ -312,7 +312,7 @@ theorem himp_mem (R : EsakiaBasis X) {U V : Upset X} (hU : U ∈ R) (hV : V ∈ 
     U ⇨ V ∈ R := R.isHeytingSubalgebra.himp_mem hU hV
 
 /-- Canonical order-embedding $\mathfrak{EB}_E(X) \hookrightarrow_o \mathfrak{EB}_H(X)$. -/
-def toHeytingBasis : EsakiaBasis X ↪o HeytingBasis X where
+@[expose] def toHeytingBasis : EsakiaBasis X ↪o HeytingBasis X where
   toFun R := ⟨R, R.isEsakiaBasis.isHeytingBasis⟩
   inj' _ _ h := ext fun U ↦ Set.ext_iff.mp (congrArg SetLike.coe h) U
   map_rel_iff' := Iff.rfl
@@ -321,7 +321,7 @@ def toHeytingBasis : EsakiaBasis X ↪o HeytingBasis X where
     ((R.toHeytingBasis : HeytingBasis X) : Set (Upset X)) = R := rfl
 
 /-- Canonical order-embedding $\mathfrak{EB}_E(X) \hookrightarrow_o \mathfrak{PB}(X)$. -/
-def toPriestleyBasis : EsakiaBasis X ↪o PriestleyBasis X :=
+@[expose] def toPriestleyBasis : EsakiaBasis X ↪o PriestleyBasis X :=
   toHeytingBasis.trans HeytingBasis.toPriestleyBasis
 
 @[simp, grind =] lemma coe_toPriestleyBasis (R : EsakiaBasis X) :
@@ -354,7 +354,7 @@ instance instHeytingAlgebraCoe (R : EsakiaBasis X) : HeytingAlgebra R :=
     ((U ⇨ V : R) : Upset X) = U.1 ⇨ V.1 := rfl
 
 /-- Inclusion of Esakia bases induces an injective Heyting algebra homomorphism `↥R₁ → ↥R₂`. -/
-def inclusionHeytingHom {R₁ R₂ : EsakiaBasis X} (h : R₁ ≤ R₂) : HeytingHom R₁ R₂ where
+@[expose] def inclusionHeytingHom {R₁ R₂ : EsakiaBasis X} (h : R₁ ≤ R₂) : HeytingHom R₁ R₂ where
   toFun U := ⟨U.1, h U.2⟩
   map_sup' _ _ := rfl
   map_inf' _ _ := rfl
@@ -369,7 +369,7 @@ theorem inclusionHeytingHom_injective {R₁ R₂ : EsakiaBasis X} (h : R₁ ≤ 
   fun _ _ heq ↦ Subtype.ext (congrArg (fun V : R₂ ↦ V.1) heq)
 
 /-- Order isomorphism identifying `↥R` and `↥R.toPriestleyBasis`. -/
-def coeOrderIsoToPriestleyBasis (R : EsakiaBasis X) : R ≃o R.toPriestleyBasis where
+@[expose] def coeOrderIsoToPriestleyBasis (R : EsakiaBasis X) : R ≃o R.toPriestleyBasis where
   toFun U := ⟨U.1, U.2⟩
   invFun U := ⟨U.1, U.2⟩
   left_inv _ := rfl
@@ -441,8 +441,9 @@ $\phi(E \to_{\mathcal{R}} F) = \phi(E) \to_{\mathsf{ClopUp}(\mathsf{Spec}(\mathc
 theorem EsakiaBasis.toClopenUpperSet_himp {X : Type u} [PartialOrder X] [TopologicalSpace X]
     (R : EsakiaBasis X) (E F : R) :
     PriestleySpectrum.toClopenUpperSet (E ⇨ F) =
-      PriestleySpectrum.toClopenUpperSet E ⇨ PriestleySpectrum.toClopenUpperSet F :=
-  PriestleySpectrum.toClopenUpperSet_himp E F
+      PriestleySpectrum.toClopenUpperSet E ⇨ PriestleySpectrum.toClopenUpperSet F := by
+  let _ := R.carrier
+  exact PriestleySpectrum.toClopenUpperSet_himp (A := R) E F
 
 end Claim412
 
@@ -452,7 +453,7 @@ section CompactificationsAndTheorem411
 
 /-- An order-compactification `e : X → Y` is a *Heyting order-compactification* if `Y` is an
 Esakia space (`EsakiaSpace Y`). -/
-def IsHeytingOrderCompactification {X Y : Type*} [PartialOrder X] [TopologicalSpace X]
+@[expose] def IsHeytingOrderCompactification {X Y : Type*} [PartialOrder X] [TopologicalSpace X]
     [PartialOrder Y] [TopologicalSpace Y] (e : X → Y) : Prop :=
   IsOrderCompactification e ∧ EsakiaSpace Y
 
@@ -505,7 +506,7 @@ end IsHeytingOrderCompactification
 /-- A Heyting order-compactification `e : X → Y` is an *Esakia order-compactification* if for each
 `x : X`, `e '' Set.Ici x` is dense in `Set.Ici (e x)` (equivalently
 `Set.Ici (e x) ⊆ closure (e '' Set.Ici x)`). -/
-def IsEsakiaOrderCompactification {X Y : Type*} [PartialOrder X] [TopologicalSpace X]
+@[expose] def IsEsakiaOrderCompactification {X Y : Type*} [PartialOrder X] [TopologicalSpace X]
     [PartialOrder Y] [TopologicalSpace Y] (e : X → Y) : Prop :=
   IsHeytingOrderCompactification e ∧ ∀ x : X, Set.Ici (e x) ⊆ closure (e '' Set.Ici x)
 
@@ -599,7 +600,7 @@ instance instIsEsakiaSpace (C : HeytingOrderCompactification X) : IsEsakiaSpace 
   ⟨inferInstance, C.esakiaSpace⟩
 
 /-- Forget the `EsakiaSpace` condition to obtain a `PriestleyOrderCompactification X`. -/
-def toPriestleyOrderCompactification (C : HeytingOrderCompactification X) :
+@[expose] def toPriestleyOrderCompactification (C : HeytingOrderCompactification X) :
     PriestleyOrderCompactification X where
   toOrderCompactification := C.toOrderCompactification
   priestleySpace := C.esakiaSpace.toPriestleySpace
@@ -623,8 +624,8 @@ theorem toPriestleyOrderCompactification_injective :
 
 /-- Bundle a `PriestleyOrderCompactification X` whose carrier satisfies `EsakiaSpace` as a
 `HeytingOrderCompactification X`. -/
-def ofPriestleyOrderCompactification (C : PriestleyOrderCompactification X) [EsakiaSpace C] :
-    HeytingOrderCompactification X where
+@[expose] def ofPriestleyOrderCompactification (C : PriestleyOrderCompactification X)
+    [EsakiaSpace C] : HeytingOrderCompactification X where
   toOrderCompactification := C.toOrderCompactification
   esakiaSpace := ‹EsakiaSpace C›
 
@@ -663,7 +664,7 @@ theorem toHeytingOrderCompactification_injective :
   rintro ⟨_, _⟩ ⟨_, _⟩ h; cases h; rfl
 
 /-- Underlying `PriestleyOrderCompactification X` of an Esakia order-compactification. -/
-def toPriestleyOrderCompactification (C : EsakiaOrderCompactification X) :
+@[expose] def toPriestleyOrderCompactification (C : EsakiaOrderCompactification X) :
     PriestleyOrderCompactification X :=
   C.toHeytingOrderCompactification.toPriestleyOrderCompactification
 
@@ -681,7 +682,7 @@ theorem closure_image_Ici_eq (C : EsakiaOrderCompactification X) (x : X) :
 
 /-- Bundle a `PriestleyOrderCompactification X` whose embedding satisfies
 `IsEsakiaOrderCompactification` as an `EsakiaOrderCompactification X`. -/
-def ofPriestleyOrderCompactification (C : PriestleyOrderCompactification X)
+@[expose] def ofPriestleyOrderCompactification (C : PriestleyOrderCompactification X)
     (hC : IsEsakiaOrderCompactification C.emb) : EsakiaOrderCompactification X where
   toHeytingOrderCompactification :=
     @HeytingOrderCompactification.ofPriestleyOrderCompactification X _ _ C hC.1.esakiaSpace
@@ -814,16 +815,16 @@ theorem PriestleyOrderCompactification.isEsakiaOrderCompactification_iff_isEsaki
 
 /-- The Heyting basis $\mathcal{R}_C$ associated with a bundled `HeytingOrderCompactification X`.
 -/
-def HeytingOrderCompactification.heytingBasis {X : Type u} [PartialOrder X] [TopologicalSpace X]
-    (C : HeytingOrderCompactification X) : HeytingBasis X where
+@[expose] def HeytingOrderCompactification.heytingBasis {X : Type u} [PartialOrder X]
+    [TopologicalSpace X] (C : HeytingOrderCompactification X) : HeytingBasis X where
   carrier := C.toPriestleyOrderCompactification.priestleyBasis
   isHeytingBasis' :=
     (C.toPriestleyOrderCompactification.isHeytingOrderCompactification_iff_isHeytingBasis).mp
       C.isHeytingOrderCompactification_emb
 
 /-- Spectral Heyting order-compactification associated with a `HeytingBasis X`. -/
-noncomputable def HeytingBasis.compactification {X : Type u} [PartialOrder X] [TopologicalSpace X]
-    (R : HeytingBasis X) : HeytingOrderCompactification X :=
+@[expose] noncomputable def HeytingBasis.compactification {X : Type u} [PartialOrder X]
+    [TopologicalSpace X] (R : HeytingBasis X) : HeytingOrderCompactification X :=
   have h : IsHeytingOrderCompactification R.toPriestleyBasis.compactification.emb := by
     rw [PriestleyOrderCompactification.isHeytingOrderCompactification_iff_isHeytingBasis,
       R.toPriestleyBasis.priestleyBasis_compactification]
@@ -832,16 +833,16 @@ noncomputable def HeytingBasis.compactification {X : Type u} [PartialOrder X] [T
     R.toPriestleyBasis.compactification h.esakiaSpace
 
 /-- The Esakia basis $\mathcal{R}_C$ associated with a bundled `EsakiaOrderCompactification X`. -/
-def EsakiaOrderCompactification.esakiaBasis {X : Type u} [PartialOrder X] [TopologicalSpace X]
-    (C : EsakiaOrderCompactification X) : EsakiaBasis X where
+@[expose] def EsakiaOrderCompactification.esakiaBasis {X : Type u} [PartialOrder X]
+    [TopologicalSpace X] (C : EsakiaOrderCompactification X) : EsakiaBasis X where
   carrier := C.toPriestleyOrderCompactification.priestleyBasis
   isEsakiaBasis' :=
     (C.toPriestleyOrderCompactification.isEsakiaOrderCompactification_iff_isEsakiaBasis).mp
       C.isEsakiaOrderCompactification_emb
 
 /-- Spectral Esakia order-compactification associated with an `EsakiaBasis X`. -/
-noncomputable def EsakiaBasis.compactification {X : Type u} [PartialOrder X] [TopologicalSpace X]
-    (R : EsakiaBasis X) : EsakiaOrderCompactification X :=
+@[expose] noncomputable def EsakiaBasis.compactification {X : Type u} [PartialOrder X]
+    [TopologicalSpace X] (R : EsakiaBasis X) : EsakiaOrderCompactification X :=
   EsakiaOrderCompactification.ofPriestleyOrderCompactification
     R.toPriestleyBasis.compactification <| by
       rw [PriestleyOrderCompactification.isEsakiaOrderCompactification_iff_isEsakiaBasis,

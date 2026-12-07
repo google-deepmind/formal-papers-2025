@@ -23,7 +23,7 @@ import TauCeti.NumberTheory.ArithmeticFunction.Sigma.Basic
 Prime-factor bounds, modified abundancy inequalities, Norton and Kalita–Norton–Saikia function
 evaluations, Goormaghtigh collision consequences, and empirical benchmarks for Kalita–Saikia
 numbers in Section 1–2 of Satvik Beri and Joshua Zelinsky, *"On near superperfect numbers, the
-Goormaghtigh conjecture, and Mertens' theorem"* (`arXiv:2505.08160v1`, `main.tex` lines 95–252,
+Goormaghtigh conjecture, and Mertens' theorem"* (`arXiv:2505.08160v2`, `main.tex` lines 95–252,
 272–287).
 
 ## Main declarations
@@ -58,16 +58,16 @@ Goormaghtigh conjecture, and Mertens' theorem"* (`arXiv:2505.08160v1`, `main.tex
 
 ## Source correspondence
 
-`arXiv:2505.08160v1` (`main.tex`):
-- Theorem 3 (`\label{strong version of KS1}`, `main.tex` lines 97–101, 123–168):
+`arXiv:2505.08160v2` (`main.tex`):
+- Theorem 3 (`main.tex` lines 97–101, 123–168):
   `odd_nearSuperperfect_prime_sigma_three_le_and_first_eq_three`,
   `odd_nearSuperperfect_prime_sigma_first_eq_three_of_mem`,
   `odd_kalitaSaikia_nearSuperperfect_three_le_card_primeFactors_and_minFac`.
-- Lemma 4 (`\label{Modified abundance lemma}`, `main.tex` lines 110–121):
+- Lemma 4 (`main.tex` lines 110–121):
   `odd_prime_sigma_div_le_prod`, `odd_prime_sigma_div_lt_prod`,
   `IsKalitaSaikiaNumber.sigma_sigma_div_le_of_odd`,
   `IsKalitaSaikiaNumber.sigma_sigma_div_lt_of_odd`.
-- `\label{classic upper bound on sigma}` & Norton bound (`main.tex` lines 171–180):
+- Eq. (10) & Norton bound (`main.tex` lines 171–180):
   `Nat.sigma_one_div_le_prod_primeFactors`, `sigma_one_div_eq_prod_primeFactors_iff`,
   `nortonFn_le_card_primeFactors_of_odd`.
 - Evaluations (`main.tex` lines 185, 231, 241): `nortonFn_two`, `kalitaSaikiaFn_two`,
@@ -80,7 +80,7 @@ Goormaghtigh conjecture, and Mertens' theorem"* (`arXiv:2505.08160v1`, `main.tex
   `noOddKalitaSaikiaNearSuperperfect_of_goormaghtigh`,
   `odd_kalitaSaikia_nearSuperperfect_four_le_factorization`,
   `odd_kalitaSaikia_nearSuperperfect_pow_four_dvd`.
-- Lemma 10 (`\label{upper bound for sigma sigma for KS numbers with 4th power}`) & Proposition 11
+- Lemma 10 & Proposition 11
   (`main.tex` lines 218–224): `IsKalitaSaikiaNumber.sigma_sigma_div_le_of_pow_four_dvd`,
   `IsKalitaSaikiaNumber.sigma_sigma_div_lt_of_pow_four_dvd`,
   `odd_kalitaSaikia_nearSuperperfect_seven_le_card_primeFactors_of_not_three_dvd`.
@@ -90,8 +90,8 @@ Goormaghtigh conjecture, and Mertens' theorem"* (`arXiv:2505.08160v1`, `main.tex
 
 ## Formalization notes
 
-Two minor statement discrepancies in Section 1–2 of `arXiv:2505.08160v1` are noted:
-1. In Theorem 3 (`\label{strong version of KS1}`, `main.tex` line 100), `"if k=3, k+3 or k=5"` is a
+Two minor statement discrepancies in Section 1–2 of `arXiv:2505.08160v2` are noted:
+1. In Theorem 3 (`main.tex` line 100), `"if k=3, k+3 or k=5"` is a
    typographical slip for `"if k=3, k=4, or k=5"` (`k ≤ 5`, `main.tex` line 166).
 2. On `main.tex` line 185, `"a(3) > KS(3) = 5"` has an off-by-one value for `KS(3)`: the `5`-prime
    product over `5, 7, 11, 13, 17` is `< 2` (`main.tex` line 167), whereas including `19` exceeds
@@ -99,7 +99,7 @@ Two minor statement discrepancies in Section 1–2 of `arXiv:2505.08160v1` are n
    `kalitaSaikiaFn_three_ne_five`, `kalitaSaikiaFn_three_lt_nortonFn_three`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_08160
 

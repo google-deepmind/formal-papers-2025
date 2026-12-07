@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Valery V. Ryzhikov,
 "Slow convergence of ergodic averages for actions of amenable groups",
-arXiv:2505.16987 (v1), https://arxiv.org/abs/2505.16987. Original paper copyright (c) 2025
+arXiv:2505.16987 (v2), https://arxiv.org/abs/2505.16987. Original paper copyright (c) 2025
 Valery V. Ryzhikov, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import TauCeti.GroupTheory.Amenable.Int
 # Slow Convergence of Weighted Ergodic Averages for Actions of Countable Amenable Groups
 
 This module formalizes the countable amenable group section of Valery V. Ryzhikov,
-*Slow convergence of ergodic averages for actions of amenable groups* (`arXiv:2505.16987v1`,
+*Slow convergence of ergodic averages for actions of amenable groups* (`arXiv:2505.16987v2`,
 `main.tex` lines 56--86 and parallel Russian text lines 151--183)
 under standard Lean axioms:
 
@@ -71,7 +71,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-Corresponds to `arXiv:2505.16987v1` (`main.tex` lines 56--86 /
+Corresponds to `arXiv:2505.16987v2` (`main.tex` lines 56--86 /
 151--183):
 - Measurable `(F, c)`-invariance (`main.tex` lines 57--58 / 152--153):
   `MeasureTheory.IsFolnerInvariantSet` (`PaperLib.Dynamics.Amenable.OrnsteinWeiss`).

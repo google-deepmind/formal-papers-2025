@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 This module formalizes the weighted-space characterizations, time regularity of truncated
 generalized moments (Proposition 3.3), pointwise-in-time nonnegativity and initial-value
 identities, a.e. loss-operator integrability, and the fundamental triangle Fubini/symmetry
-identity for the coagulation operator in Section 3 of Kimura and Miyata (`arXiv:2506.08017v2`).
+identity for the coagulation operator in Section 3 of Kimura and Miyata (`arXiv:2506.08017v1`).
 The core solution structures and operators are defined in `Papers.«arxiv-2506.08017».Defs`.
 
 ## Main declarations

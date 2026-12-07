@@ -20,7 +20,7 @@ import TauCeti.Analysis.CStarAlgebra.MatrixOrder
 
 Formalization of the Magic Square Game (MSG) score-operator algebra, optimal quantum strategy,
 quantum bound `1`, and 4-qubit depolarized score polynomial from `arXiv:2505.13537v1`
-(Sections II.C.3 and V.A), built on `Papers.«arxiv-2505.13537».MsgGrid` under standard Lean
+(Sections II.D.3 and V.A), built on `Papers.arxiv_2505_13537.MsgGrid` under standard Lean
 axioms.
 
 ## Main declarations
@@ -46,19 +46,19 @@ axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2505.13537v1`, Secs. II.C.3 & V.A):
-  - MSG scoring operator `\label{eqn:MSG-operator}` and optimal quantum score `1` on two EPR pairs
-    (lines 465–491).
-  - 4-qubit depolarized MSG score expression, Eq. (900) and Table 1 (lines 895–956, 1373).
+- `main.tex` (`arXiv:2505.13537v1`, Secs. II.D.3 & V.A):
+  - MSG scoring operator (Definition II.32, Eq. (12)) and optimal quantum score `1` on two EPR
+    pairs (lines 465–491).
+  - 4-qubit depolarized MSG score display (`main.tex:900`) and Tables 1 & 3 (lines 895–956, 1373).
 
 ## Formalization notes
 
-- In Eq. (`eqn:MSG-operator`) (lines 465–470 of `main.tex`, `arXiv:2505.13537v1`), the displayed
+- In Definition II.32, Eq. (12) (`main.tex:465–474`, `arXiv:2505.13537v1`), the displayed
   summation omits the parity and consistency constraints; here `msgScoreOperator` from
-  `Papers.«arxiv-2505.13537».MsgGrid` restricts strictly to winning pairs `(a, b)`.
+  `Papers.arxiv_2505_13537.MsgGrid` restricts strictly to winning pairs `(a, b)`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_13537
 
@@ -301,7 +301,7 @@ noncomputable def reindexObservableₐ {m n Ω : Type*} [Fintype m] [Fintype n] 
 /-- Pointwise effect evaluation for `reindexObservableₐ`. -/
 @[simp] theorem reindexObservableₐ_apply {m n Ω : Type*} [Fintype m] [Fintype n] [Fintype Ω]
     [DecidableEq m] [DecidableEq n] (e : m ≃ n) (M : QuantumObservable m Ω) (ω : Ω) :
-    reindexObservableₐ e M ω = CStarMatrix.reindexₐ ℂ ℂ e (M ω) := rfl
+    reindexObservableₐ e M ω = CStarMatrix.reindexₐ ℂ ℂ e (M ω) := by rfl
 
 private lemma trace_reindexₐ {m n : Type*} [Fintype m] [Fintype n] (e : m ≃ n)
     (X : CStarMatrix m m ℂ) : CStarMatrix.trace (CStarMatrix.reindexₐ ℂ ℂ e X) =
@@ -365,7 +365,7 @@ noncomputable def bipartiteQuantumCorrelation {X Y A B nA nB : Type*} [Fintype A
     (M : X → QuantumObservable nA A) (N : Y → QuantumObservable nB B) (x : X) (y : Y)
     (a : A) (b : B) :
     (bipartiteQuantumCorrelation ρ hρ M N).prob x y a b =
-      (CStarMatrix.trace (ρ * kron (M x a) (N y b))).re := rfl
+      (CStarMatrix.trace (ρ * kron (M x a) (N y b))).re := by rfl
 
 /-- Reindexing subsystems equates `bipartiteQuantumCorrelation` with `quantumCorrelation`. -/
 theorem bipartiteQuantumCorrelation_eq_quantumCorrelation {X Y A B nA nB : Type*} [Fintype A]
@@ -394,16 +394,16 @@ theorem isQuantumCorrelation_bipartiteQuantumCorrelation {X Y A B nA nB : Type*}
     bipartiteQuantumCorrelation_eq_quantumCorrelation _ _ ρ hρ M N⟩
 
 /-- Alice's Magic Square Game POVM reindexed onto `Fin 4`. -/
-noncomputable def msgAlicePOVM4 : Fin 6 → QuantumObservable (Fin 4) (Fin 3 → Bool) :=
+@[expose] noncomputable def msgAlicePOVM4 : Fin 6 → QuantumObservable (Fin 4) (Fin 3 → Bool) :=
   fun x ↦ reindexObservableₐ finProdFinEquiv (msgAlicePOVM x)
 
 /-- Bob's Magic Square Game POVM reindexed onto `Fin 4`. -/
-noncomputable def msgBobPOVM4 : Fin 9 → QuantumObservable (Fin 4) Bool :=
+@[expose] noncomputable def msgBobPOVM4 : Fin 9 → QuantumObservable (Fin 4) Bool :=
   fun z ↦ reindexObservableₐ finProdFinEquiv (msgBobPOVM z)
 
 /-- Reindexing a two-qubit bipartite state on `(Fin 2 × Fin 2) × (Fin 2 × Fin 2)` to
 `Fin 4 × Fin 4`. -/
-noncomputable def msgFlattenState :
+@[expose] noncomputable def msgFlattenState :
     CStarMatrix ((Fin 2 × Fin 2) × (Fin 2 × Fin 2))
       ((Fin 2 × Fin 2) × (Fin 2 × Fin 2)) ℂ ≃⋆ₐ[ℂ]
     CStarMatrix (Fin 4 × Fin 4) (Fin 4 × Fin 4) ℂ :=
@@ -575,7 +575,7 @@ theorem gameScore_msgGame_quantumCorrelation
 
 /-- Qubit permutation swapping qubits 2 and 3: `((a₁, b₁), (a₂, b₂)) ↔ ((a₁, a₂), (b₁, b₂))`,
 routing two EPR pairs `(1,2) ⊗ (3,4)` so Alice holds `(1,3)` and Bob holds `(2,4)`. -/
-def msgQubitPerm :
+@[expose] def msgQubitPerm :
     (Fin 2 × Fin 2) × (Fin 2 × Fin 2) ≃ (Fin 2 × Fin 2) × (Fin 2 × Fin 2) where
   toFun p := ((p.1.1, p.2.1), (p.1.2, p.2.2))
   invFun q := ((q.1.1, q.2.1), (q.1.2, q.2.2))
@@ -583,7 +583,7 @@ def msgQubitPerm :
   right_inv _ := rfl
 
 /-- Star-algebra equivalence permuting qubits `(a₁, b₁, a₂, b₂) ↔ (a₁, a₂, b₁, b₂)`. -/
-noncomputable def msgPermuteState :
+@[expose] noncomputable def msgPermuteState :
     CStarMatrix ((Fin 2 × Fin 2) × (Fin 2 × Fin 2))
       ((Fin 2 × Fin 2) × (Fin 2 × Fin 2)) ℂ ≃⋆ₐ[ℂ]
     CStarMatrix ((Fin 2 × Fin 2) × (Fin 2 × Fin 2))
@@ -743,7 +743,7 @@ noncomputable def msgOptState :
   msgPermuteState (kron eprState eprState)
 
 /-- Definitional unfolding of `msgOptState`. -/
-theorem msgOptState_def : msgOptState = msgPermuteState (kron eprState eprState) := rfl
+theorem msgOptState_def : msgOptState = msgPermuteState (kron eprState eprState) := by rfl
 
 /-- `msgOptState` is a valid density matrix. -/
 theorem isDensityMatrix_msgOptState : CStarMatrix.IsDensityMatrix msgOptState :=
@@ -760,7 +760,7 @@ noncomputable def msgOptCorrelation :
 theorem msgOptCorrelation_def :
     msgOptCorrelation =
       bipartiteQuantumCorrelation msgOptState isDensityMatrix_msgOptState
-        msgAlicePOVM msgBobPOVM := rfl
+        msgAlicePOVM msgBobPOVM := by rfl
 
 /-- The optimal Magic Square Game correlation `msgOptCorrelation` attains winning probability
 `1`. -/
@@ -779,7 +779,7 @@ noncomputable def msgDepolarizedState (η : ℝ) (h0 : 0 ≤ η) (h1 : η ≤ 1)
 /-- Definitional unfolding of `msgDepolarizedState`. -/
 theorem msgDepolarizedState_def (η : ℝ) (h0 : 0 ≤ η) (h1 : η ≤ 1) :
     msgDepolarizedState η h0 h1 =
-      msgPermuteState (depolarizing4Qubit η h0 h1 (kron eprState eprState)) := rfl
+      msgPermuteState (depolarizing4Qubit η h0 h1 (kron eprState eprState)) := by rfl
 
 /-- `msgDepolarizedState η h0 h1` is a valid density matrix. -/
 theorem isDensityMatrix_msgDepolarizedState {η : ℝ} (h0 : 0 ≤ η) (h1 : η ≤ 1) :

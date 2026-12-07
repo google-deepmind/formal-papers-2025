@@ -35,11 +35,11 @@ Interval Differential Equations* (`arXiv:2511.21696v1`):
   `(f y - f x₀) / RI.ofReal (y - x₀)`.
 - Center-radius and multiplicative derivative theorem:
   `\ol f'(x) = \langle f_c'(x); f_w^*(x) \rangle`, where `f_w^*(x) = \exp((f_w'(x)) / f_w(x))`.
-- Primitives, algebra of derivatives (`\label{prop4.5}`, Corollary), chain
+- Primitives, algebra of derivatives (Proposition 4.5, Corollary), chain
   rule, and differentiability implies continuity.
 - Comparison with the generalized Hukuhara (`gH`) derivative (`HasGHDerivWithinAt`): forward
-  implication and endpoint-differentiability repair of Theorem `\label{diff-ghdiff}`, together with
-  Examples `\label{ex4}`, and `\label{ex415}`.
+  implication and endpoint-differentiability repair of Theorem 4.9, together with
+  Examples 4.10 and 4.15.
 
 ## Main declarations
 
@@ -62,28 +62,28 @@ Interval Differential Equations* (`arXiv:2511.21696v1`):
 ## Source correspondence
 
 Corresponds to `New_interval_operator.tex` (L1305–1572):
-- `\label{def1}`–`\label{mulder}` (L1314–1345): `hasDerivWithinAt_ri_iff_tendsto_div_ofReal`,
+- Definition 4.1–Eq. (4.2) (L1314–1345): `hasDerivWithinAt_ri_iff_tendsto_div_ofReal`,
   `HasMulDerivWithinAt`, `hasDerivWithinAt_ri_iff_c_mulDeriv`, `hasDerivWithinAt_ri_iff_c_w`.
-- `\label{primitive}` (L1352–1358): `IsPrimitiveOn`.
-- `\label{prop4.5}`–`\label{thmdiff-cont}` (L1362–1453): `prop4_5`, `prop4_5_real_cor`,
+- Definition 4.4 (L1352–1358): `IsPrimitiveOn`.
+- Proposition 4.5–Theorem 4.8 (L1362–1453): `prop4_5`, `prop4_5_real_cor`,
   `hasDerivWithinAt_ri_comp`, `differentiableOn_ri_continuousOn_endpoints`.
-- `\label{diff-ghdiff}`–`\label{ex415}` (L1461–1572): `HasGHDerivWithinAt`,
+- Theorem 4.9–Example 4.15 (L1461–1572): `HasGHDerivWithinAt`,
   `diff_ghdiff_forward`, `differentiableOn_ri_iff_endpoints`, `example_ex4_gh_vs_new`,
   `example_e6_abs`, `example_e5_rational`, `example_ex415_no_switching`.
 
 ## Formalization Notes
 
-- Theorem `\label{diff-ghdiff}` (L1461): claims that every continuous `gH`-differentiable IVF is
+- Theorem 4.9 (L1461): claims that every continuous `gH`-differentiable IVF is
   differentiable in the new sense; false at switching points such as `f(x) = [|x|, 1 - |x|]`.
   Formalized as the sound forward implication (`diff_ghdiff_forward`) and exact endpoint
   characterization (`differentiableOn_ri_iff_endpoints`); counterexample in
   `ErrataCounterexamples.lean`.
-- Example `\label{ex4}` (L1474–1495): writes `[0, 1](1 - x^2 sin(1/x))`, mixing Moore scaling
+- Example 4.10 (L1474–1495): writes `[0, 1](1 - x^2 sin(1/x))`, mixing Moore scaling
   in `f'_{gH}` (which leaves `RI` for large `x`) with new scaling in `f'`. Verified in
   `example_ex4_gh_vs_new` both globally on `Set.univ` under new scaling and on `[-1/2, 1/2]`
   for Moore scaling without silent clamping (global Moore exit proved in
   `ErrataCounterexamples.lean`).
-- Example `\label{e6}` (L1515): claims `f(x) = [-|x|, |x| + 1]` is not `gH`-differentiable at `0`
+- Example 4.11 (L1515): claims `f(x) = [-|x|, |x| + 1]` is not `gH`-differentiable at `0`
   because `f_l` and `f_r` are not differentiable at `0`; actually `HasGHDerivWithinAt f [-1, 1]
   univ 0` holds, proved in `example_e6_abs` (and recorded in `ErrataCounterexamples.lean`).
 -/
@@ -107,7 +107,7 @@ theorem div_ofReal_eq_inv_smul (a : RI) (r : ℝ) : a / RI.ofReal r = r⁻¹ •
   · rw [← Real.log_injOn_pos.eq_iff (a / RI.ofReal r).w_pos (r⁻¹ • a).w_pos,
       RI.div_log_w, RI.ofReal_log_w, RI.smul_log_w, div_eq_inv_mul]
 
-/-- Definition `\label{def1}`: `HasDerivWithinAt` on `RI` agrees with the limit of
+/-- Definition 4.1: `HasDerivWithinAt` on `RI` agrees with the limit of
 `(f y - f x₀) / RI.ofReal (y - x₀)` as `y → x₀` within `s \ {x₀}`. -/
 theorem hasDerivWithinAt_ri_iff_tendsto_div_ofReal {f : ℝ → RI} {f' : RI} {s : Set ℝ} {x₀ : ℝ} :
     HasDerivWithinAt f f' s x₀ ↔
@@ -177,7 +177,7 @@ theorem hasMulDerivWithinAt_iff_hasDerivWithinAt_log {g : ℝ → ℝ} {gstar : 
     have hexp := (Real.continuous_exp.tendsto (Real.log gstar)).comp hlog
     simpa only [Function.comp_def, Real.exp_log hpos] using hexp
 
-/-- Theorem `\label{thmdiff}` (multiplicative derivative form): `f` has derivative `f'` within `s`
+/-- Theorem 4.2 (multiplicative derivative form): `f` has derivative `f'` within `s`
 at `x₀` iff `f_c` has classical derivative `f'.c` and `f_w` has multiplicative derivative `f'.w`. -/
 theorem hasDerivWithinAt_ri_iff_c_mulDeriv {f : ℝ → RI} {f' : RI} {s : Set ℝ} {x₀ : ℝ} :
     HasDerivWithinAt f f' s x₀ ↔
@@ -187,7 +187,7 @@ theorem hasDerivWithinAt_ri_iff_c_mulDeriv {f : ℝ → RI} {f' : RI} {s : Set �
     hasMulDerivWithinAt_iff_hasDerivWithinAt_log (fun t ↦ (f t).w_pos)]
   exact ⟨fun ⟨hc, hw⟩ ↦ ⟨hc, f'.w_pos, hw⟩, fun ⟨hc, _, hw⟩ ↦ ⟨hc, hw⟩⟩
 
-/-- Theorem `\label{thmdiff}` (classical derivative form): `f` has derivative `f'` within `s` at
+/-- Theorem 4.2 (classical derivative form): `f` has derivative `f'` within `s` at
 `x₀` iff `f_c` has derivative `f'.c` and `f_w` has derivative `(Real.log f'.w) * (f x₀).w`, i.e.
 `f'.w = exp ((f_w'(x₀)) / f_w(x₀))`. -/
 theorem hasDerivWithinAt_ri_iff_c_w {f : ℝ → RI} {f' : RI} {s : Set ℝ} {x₀ : ℝ} :
@@ -205,7 +205,7 @@ theorem hasDerivWithinAt_ri_iff_c_w {f : ℝ → RI} {f' : RI} {s : Set ℝ} {x�
   · have hlog := hw.log (f x₀).w_ne_zero
     rwa [mul_div_cancel_right₀ _ (f x₀).w_ne_zero] at hlog
 
-/-- Derivative formula `\label{thmdiff}` from classical derivatives of `f_c` and `f_w`. -/
+/-- Derivative formula Theorem 4.2 from classical derivatives of `f_c` and `f_w`. -/
 theorem hasDerivWithinAt_ri_of_c_w {f : ℝ → RI} {s : Set ℝ} {x₀ c' w' : ℝ}
     (hc : HasDerivWithinAt (fun t ↦ (f t).c) c' s x₀)
     (hw : HasDerivWithinAt (fun t ↦ (f t).w) w' s x₀) :
@@ -214,7 +214,7 @@ theorem hasDerivWithinAt_ri_of_c_w {f : ℝ → RI} {s : Set ℝ} {x₀ c' w' : 
     div_mul_cancel₀ _ (f x₀).w_ne_zero]
   exact ⟨hc, hw⟩
 
-/-- Definition `\label{primitive}`: `F` is a primitive of `f` on `[a, b]` if
+/-- Definition 4.4: `F` is a primitive of `f` on `[a, b]` if
 `HasDerivWithinAt F (f x) (Set.Icc a b) x` for every `x ∈ Set.Icc a b`. -/
 @[expose]
 def IsPrimitiveOn (F f : ℝ → RI) (a b : ℝ) : Prop :=
@@ -224,7 +224,7 @@ theorem isPrimitiveOn_iff {F f : ℝ → RI} {a b : ℝ} :
     IsPrimitiveOn F f a b ↔ ∀ x ∈ Set.Icc a b, HasDerivWithinAt F (f x) (Set.Icc a b) x :=
   Iff.rfl
 
-/-- Constant-interval multiplication and addition rule (`\label{prop4.5}` (1)). -/
+/-- Constant-interval multiplication and addition rule (Proposition 4.5 (1)). -/
 theorem hasDerivWithinAt_ri_const_mul_add {f g : ℝ → RI} {f' g' : RI} {s : Set ℝ} {x : ℝ}
     (c₁ c₂ : RI) (hf : HasDerivWithinAt f f' s x) (hg : HasDerivWithinAt g g' s x) :
     HasDerivWithinAt (fun t ↦ c₁ * f t + c₂ * g t) (c₁ * f' + c₂ * g') s x := by
@@ -238,7 +238,7 @@ theorem hasDerivWithinAt_ri_const_mul_add {f g : ℝ → RI} {f' g' : RI} {s : S
     rw [hfn, RI.add_log_w, RI.mul_log_w, RI.mul_log_w]
     exact (hf.2.const_mul (Real.log c₁.w)).add (hg.2.const_mul (Real.log c₂.w))
 
-/-- Product rule (`\label{prop4.5}` (2)): `(f * g)'(x) = f'(x) * g(x) + f(x) * g'(x)`. -/
+/-- Product rule (Proposition 4.5 (2)): `(f * g)'(x) = f'(x) * g(x) + f(x) * g'(x)`. -/
 theorem hasDerivWithinAt_ri_mul {f g : ℝ → RI} {f' g' : RI} {s : Set ℝ} {x : ℝ}
     (hf : HasDerivWithinAt f f' s x) (hg : HasDerivWithinAt g g' s x) :
     HasDerivWithinAt (fun t ↦ f t * g t) (f' * g x + f x * g') s x := by
@@ -254,7 +254,7 @@ theorem hasDerivWithinAt_ri_mul {f g : ℝ → RI} {f' g' : RI} {s : Set ℝ} {x
     rw [hfn, RI.add_log_w, RI.mul_log_w, RI.mul_log_w]
     exact hf.2.mul hg.2
 
-/-- Quotient rule (`\label{prop4.5}` (3)): under `(g x).c ≠ 0` and `(g x).w ≠ 1`,
+/-- Quotient rule (Proposition 4.5 (3)): under `(g x).c ≠ 0` and `(g x).w ≠ 1`,
 `(f / g)'(x) = (f'(x) * g(x) - f(x) * g'(x)) / (g x) ^ 2`. -/
 theorem hasDerivWithinAt_ri_div {f g : ℝ → RI} {f' g' : RI} {s : Set ℝ} {x : ℝ}
     (hf : HasDerivWithinAt f f' s x) (hg : HasDerivWithinAt g g' s x)
@@ -274,7 +274,7 @@ theorem hasDerivWithinAt_ri_div {f g : ℝ → RI} {f' g' : RI} {s : Set ℝ} {x
     rw [hfn, RI.div_log_w, RI.sub_log_w, RI.mul_log_w, RI.mul_log_w, RI.pow_log_w]
     exact hf.2.div hg.2 hlgw
 
-/-- Proposition `\label{prop4.5}` on `[a, b]`: linearity, product rule, and quotient rule (with
+/-- Proposition 4.5 on `[a, b]`: linearity, product rule, and quotient rule (with
 `g_c x ≠ 0 ∧ g_w x ≠ 1` for (3)). -/
 theorem prop4_5 {f g f' g' : ℝ → RI} {a b : ℝ}
     (hf : ∀ x ∈ Set.Icc a b, HasDerivWithinAt f (f' x) (Set.Icc a b) x)
@@ -291,7 +291,7 @@ theorem prop4_5 {f g f' g' : ℝ → RI} {a b : ℝ}
    fun x hx ↦ hasDerivWithinAt_ri_mul (hf x hx) (hg x hx),
    fun x hx hgc hgw ↦ hasDerivWithinAt_ri_div (hf x hx) (hg x hx) hgc hgw⟩
 
-/-- Corollary following `\label{prop4.5}`: mixed real-interval derivative rules (1)–(4). -/
+/-- Corollary following Proposition 4.5: mixed real-interval derivative rules (1)–(4). -/
 theorem prop4_5_real_cor {f f' : ℝ → RI} {g g' : ℝ → ℝ} {a b : ℝ}
     (hf : ∀ x ∈ Set.Icc a b, HasDerivWithinAt f (f' x) (Set.Icc a b) x)
     (hg : ∀ x ∈ Set.Icc a b, HasDerivWithinAt g (g' x) (Set.Icc a b) x) :
@@ -327,7 +327,7 @@ theorem hasDerivWithinAt_ri_comp {f : ℝ → RI} {g : ℝ → ℝ} {f' : RI} {g
   rw [(RI.mixed_real_mul_eq_smul f' g').1]
   exact hf.scomp x hg hmaps
 
-/-- Theorem `\label{thmdiff-cont}`: differentiability on `[a, b]` implies continuity on `[a, b]`,
+/-- Theorem 4.8: differentiability on `[a, b]` implies continuity on `[a, b]`,
 as well as differentiability of `f_c`, `f_w`, `f_l`, and `f_r` on `[a, b]`. -/
 theorem differentiableOn_ri_continuousOn_endpoints {f : ℝ → RI} {a b : ℝ}
     (hf : DifferentiableOn ℝ f (Set.Icc a b)) :
@@ -354,7 +354,7 @@ theorem differentiableOn_ri_continuousOn_endpoints {f : ℝ → RI} {a b : ℝ}
 
 /-! ### Subsection 4.2: Comparison with the `gH`-Derivative -/
 
-/-- Generalized Hukuhara (`gH`) derivative within `s` at `x₀` (`\cite{SB09}`):
+/-- Generalized Hukuhara (`gH`) derivative within `s` at `x₀` (Stefanini and Bede 2009):
 `(f y ⊖_{gH} f x₀) / (y - x₀) → d` as `y → x₀` within `s \ {x₀}`. -/
 @[expose]
 def HasGHDerivWithinAt (f : ℝ → RI) (d : RealInterval) (s : Set ℝ) (x₀ : ℝ) : Prop :=
@@ -471,7 +471,7 @@ theorem hasGHDerivWithinAt_of_endpoints {f : ℝ → RI} {l' r' : ℝ} {s : Set 
   · simp_rw [ghSlope_hi_eq]
     exact hs_lo.max hs_hi
 
-/-- Forward direction of Theorem `\label{diff-ghdiff}`: new-sense differentiability implies
+/-- Forward direction of Theorem 4.9: new-sense differentiability implies
 `gH`-differentiability. -/
 theorem diff_ghdiff_forward {f : ℝ → RI} {f' : RI} {s : Set ℝ} {x₀ : ℝ}
     (hf : HasDerivWithinAt f f' s x₀) :
@@ -489,7 +489,7 @@ theorem diff_ghdiff_forward {f : ℝ → RI} {f' : RI} {s : Set ℝ} {x₀ : ℝ
     rw [hfn]; exact hc.add hw
   exact ⟨_, hasGHDerivWithinAt_of_endpoints hlo hhi⟩
 
-/-- Exact endpoint-differentiability characterization (correcting Theorem `\label{diff-ghdiff}`):
+/-- Exact endpoint-differentiability characterization (correcting Theorem 4.9):
 `f` is differentiable on `[a, b]` iff both endpoint functions `f_l` and `f_r` are differentiable on
 `[a, b]`. -/
 theorem differentiableOn_ri_iff_endpoints {f : ℝ → RI} {a b : ℝ} :
@@ -510,7 +510,7 @@ theorem differentiableOn_ri_iff_endpoints {f : ℝ → RI} {a b : ℝ} :
     exact (hasDerivWithinAt_ri_of_c_w hc.hasDerivWithinAt
       hw.hasDerivWithinAt).differentiableWithinAt
 
-/-- Example `\label{ex4}`: for `a = [0, 1]` and `s(x) = 1 - x^2 sin(1/x)` (`s(0) = 1`),
+/-- Example 4.10: for `a = [0, 1]` and `s(x) = 1 - x^2 sin(1/x)` (`s(0) = 1`),
 the globally defined new-scaled function `f_new(x) = s(x) • a` satisfies both
 `HasGHDerivWithinAt f_new [0, 0] Set.univ 0` and `HasDerivAt f_new 0 0`. Moreover, on
 `[-1/2, 1/2]` where `0 < s(x)`, every `f_moore : ℝ → RI` agreeing with Moore scaling
@@ -622,7 +622,7 @@ theorem example_ex4_gh_vs_new :
       convert hd using 1
       apply RI.ext_cr <;> simp
 
-/-- Example `\label{e6}`: `f(x) = [-|x|, |x| + 1]` has distinct one-sided limits `⟨0; e²⟩` and
+/-- Example 4.11: `f(x) = [-|x|, |x| + 1]` has distinct one-sided limits `⟨0; e²⟩` and
 `⟨0; e⁻²⟩` at `0` so is not differentiable at `0` in the new sense, yet is `gH`-differentiable
 at `0` with `f'_{gH}(0) = [-1, 1]`. -/
 theorem example_e6_abs :
@@ -713,7 +713,7 @@ theorem example_e6_abs :
       · exact absurd rfl hyn
       · simp only [abs_of_pos hgt, neg_div, div_self hyn]; norm_num
 
-/-- Example `\label{e5}`: `f(x) = [-1, x^2 + x]` (`x ∈ ℚ`) and `[x - 1, x^2]` (`x ∉ ℚ`) has
+/-- Example 4.13: `f(x) = [-1, x^2 + x]` (`x ∈ ℚ`) and `[x - 1, x^2]` (`x ∉ ℚ`) has
 rational slope limit `⟨1/2; e⟩` and irrational slope limit `⟨1/2; e⁻¹⟩` at `0`, hence is not
 differentiable at `0`, yet is `gH`-differentiable at `0` with `f'_{gH}(0) = [0, 1]`. -/
 theorem example_e5_rational :
@@ -892,7 +892,7 @@ theorem example_e5_rational :
         rw [hlo, hhi, max_eq_left (by linarith [abs_lt.mp hy_half]), sub_self, abs_zero]
         exact hε
 
-/-- Example `\label{ex415}`: `f(x) = [x^2 / 2, 1 + x^2 / 2 + 2 sin^2 x]` is everywhere
+/-- Example 4.15: `f(x) = [x^2 / 2, 1 + x^2 / 2 + 2 sin^2 x]` is everywhere
 differentiable without switching points, with derivative
 `⟨x + sin(2x); exp(2 sin(2x) / (2 - cos(2x)))⟩`, whereas on `[0, 2π]` its `gH`-derivative swaps
 orientation at the three switching points `π / 2`, `π`, and `3π / 2` across `[0, π/2]`,

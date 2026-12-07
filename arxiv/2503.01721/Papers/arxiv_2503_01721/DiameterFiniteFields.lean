@@ -13,25 +13,23 @@ import PaperLib.Combinatorics.VertexSpan.Metric
 
 /-!
 # Diameter and Connectedness of Representation Graphs over Finite Fields
-Formalizes Sections 3.2 and 3.7 (`\label{sec:proof}`) of Nico Lorenz and Marc Christian Zimmermann,
-*Diameter and Girth of Representation Graphs of Quadratic Forms* (`arXiv:2503.01721v1`):
-- **Anisotropic binary forms (`\label{lem:DiamLowerBound}`, `\label{lem:diamLEQ3}`, Table 2)**:
-  Lemmas 3.14–3.15 (`three_le_ediam_repGraph_anisotropic_dim_two`,
-  `ediam_repGraph_le_three_anisotropic_dim_two`) and `ediam_repGraph_anisotropic_dim_two`.
-- **Dimensions `3` and `≥ 4`, and `u(F) = 2`** (`\label{lem:diameter:dim3}`,
-  `\label{lem:diameter:dim4}`, Remark 3.18):
+Formalizes Sections 3.2 and 3.7 (`main.tex:410–504, 833–931`) of Nico Lorenz and Marc Christian
+Zimmermann, *Diameter and Girth of Representation Graphs of Quadratic Forms* (`arXiv:2503.01721v1`):
+- **Anisotropic binary forms (Lemmas 3.14–3.15, Table 2)**:
+  `three_le_ediam_repGraph_anisotropic_dim_two`, `ediam_repGraph_le_three_anisotropic_dim_two`, and
+  `ediam_repGraph_anisotropic_dim_two`.
+- **Dimensions `3` and `≥ 4`, and `u(F) = 2` (Lemmas 3.16–3.17, Remark 3.18)**:
   `edist_and_ediam_repGraph_dim_three_of_uInvariant_eq_two`,
   `ediam_repGraph_of_finrank_ge_four_of_uInvariant_eq_two`,
   `edist_and_ediam_repGraph_dim_three` (including `𝔽_3`), and `ediam_repGraph_of_finrank_ge_four`.
-- **Main classification theorems** (`\label{thm:diameter:finite:fields}`, Table 2,
-  `\label{thm:finite:field:Connectedness}`): `ediam_repGraph_finite_field_classification` and
-  `connected_repGraph_finite_field_iff`.
+- **Main classification theorems (Theorem 3.1, Table 2, Theorem 3.3)**:
+  `ediam_repGraph_finite_field_classification` and `connected_repGraph_finite_field_iff`.
 - **Conjecture 3.2 and small hyperbolic planes**: `HyperbolicPlaneDiameterConjecture` (`|F| ≥ 11`),
   and unconditional proofs for `|F| ∈ {5, 7, 9}` (`ediam = 4`) and `|F| = 8` (`ediam = 3`,
   correcting the `f ≤ 9` range in Conjecture 3.2 of `arXiv:2503.01721v1`; see `README.md`
   `## Formalization Notes`).
 -/
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_01721
 open QuadraticMap
@@ -247,7 +245,7 @@ private lemma one_mem_artinSchreier_of_card_four [Fintype F]
     rw [hy_eq]; linear_combination hx4 - (x ^ 3 - x) * h2
   exact ⟨x, mul_left_cancel₀ hy0 (hy2.trans (mul_one _).symm)⟩
 
-/-- **Lemma 3.14 (`\label{lem:DiamLowerBound}`)**: over a finite field `F` with `|F| ≥ 7`, if `q`
+/-- **Lemma 3.14 (`main.tex:836–839`)**: over a finite field `F` with `|F| ≥ 7`, if `q`
 is a `2`-dimensional anisotropic quadratic form and `a ≠ 0`, then `ediam(G_{q, a}) ≥ 3`. -/
 theorem three_le_ediam_repGraph_anisotropic_dim_two
     {q : QuadraticForm F V} (hq : IsNondegeneratePolar q) (haniso : q.Anisotropic)
@@ -286,7 +284,7 @@ theorem three_le_ediam_repGraph_anisotropic_dim_two
   · exact hv_not (Finset.mem_union_left _ (Set.mem_toFinset.mpr h1))
   · exact hv_not (Finset.mem_union_right _ (Set.mem_toFinset.mpr h2))
 
-/-- **Lemma 3.15 (`\label{lem:diamLEQ3}`)**: over any finite field `F`, if `q` is a
+/-- **Lemma 3.15 (`main.tex:852–855`)**: over any finite field `F`, if `q` is a
 `2`-dimensional anisotropic quadratic form and `a ≠ 0`, then `ediam(G_{q, a}) ≤ 3`. -/
 theorem ediam_repGraph_le_three_anisotropic_dim_two
     {q : QuadraticForm F V} (hq : IsNondegeneratePolar q) (haniso : q.Anisotropic)
@@ -736,7 +734,7 @@ private lemma not_anisotropic_of_uInvariant_eq_two {F V : Type*} [Field F]
     (hu ▸ (Nat.cast_lt.mpr (by omega : 2 < Module.finrank F V) :
       (2 : ℕ∞) < (Module.finrank F V : ℕ∞)))
 
-/-- **Lemma 3.16 & Remark 3.18 (`\label{lem:diameter:dim3}` over fields with `u(F) = 2`)**:
+/-- **Lemma 3.16 & Remark 3.18 (`main.tex:870–878, 925–931`, fields with `u(F) = 2`)**:
 over any field `F` with `Field.uInvariant F = 2`, if `q` is polar-nondegenerate of dimension `3`
 and `a ≠ 0`, then:
 1. `2 < (repGraph q a).edist 0 v` iff `q v = 0`, `v ≠ 0`, and `det(q) ≠ -a`;
@@ -866,7 +864,7 @@ theorem edist_and_ediam_repGraph_dim_three_of_uInvariant_eq_two {F V : Type*} [F
       · exact (le_of_not_gt fun hgt ↦ hqv ((hdist_char v).mp hgt).1).trans (by norm_num)
     exact le_antisymm hle3 hge3
 
-/-- **Lemma 3.16 & `𝔽_3` completion (`\label{lem:diameter:dim3}`, `main.tex:474–476`)**:
+/-- **Lemma 3.16 & `𝔽_3` completion (`main.tex:870–878, 474–476`)**:
 over any finite field `F`, if `q` is polar-nondegenerate of dimension `3` and `a ≠ 0`, then:
 1. `2 < (repGraph q a).edist 0 v` iff `q v = 0`, `v ≠ 0`, and `det(q) ≠ -a`;
 2. `ediam(G_{q, a}) = 2` if `det(q) = -a` and `ediam(G_{q, a}) = 3` otherwise (including the
@@ -964,7 +962,7 @@ theorem edist_and_ediam_repGraph_dim_three {F V : Type*} [Field F] [Finite F]
       · exact (le_of_not_gt fun hgt ↦ hqv ((hdist v).mp hgt).1).trans (by norm_num)
     exact le_antisymm hle3 hge3
 
-/-- **Lemma 3.17 & Remark 3.18 (`\label{lem:diameter:dim4}` over fields with `u(F) = 2`)**:
+/-- **Lemma 3.17 & Remark 3.18 (`main.tex:909–912, 925–931`, fields with `u(F) = 2`)**:
 over any field `F` with `Field.uInvariant F = 2`, if `q` is polar-nondegenerate on a
 finite-dimensional space `V` of dimension `≥ 4`, then `ediam(G_{q, a}) = 2` for every `a : F`. -/
 theorem ediam_repGraph_of_finrank_ge_four_of_uInvariant_eq_two {F V : Type*} [Field F]
@@ -1001,7 +999,7 @@ theorem ediam_repGraph_of_finrank_ge_four_of_uInvariant_eq_two {F V : Type*} [Fi
           QuadraticMap.map_neg, hqw₂, hw2u, show q u = a from hqu],
         by rw [add_add_sub_cancel, hw_sum]⟩)
 
-/-- **Lemma 3.17 (`\label{lem:diameter:dim4}`)**: over any finite field `F`, if `q` is
+/-- **Lemma 3.17 (`main.tex:909–912`)**: over any finite field `F`, if `q` is
 polar-nondegenerate on a finite-dimensional space `V` of dimension `≥ 4`, then `ediam(G_{q, a}) = 2`
 for every `a : F`. -/
 theorem ediam_repGraph_of_finrank_ge_four {F V : Type*} [Field F] [Finite F]
@@ -1024,7 +1022,7 @@ private lemma not_equiv_hyperbolicPlane₂_of_finrank_ne_two
     ¬ q.Equivalent (hyperbolicPlane₂ F) := fun ⟨e⟩ ↦ by
   have h := e.toLinearEquiv.finrank_eq; rw [Module.finrank_fin_fun] at h; omega
 
-/-- **Theorem 3.1 (`\label{thm:diameter:finite:fields}`, Table 2)**: complete classification of
+/-- **Theorem 3.1 (`main.tex:417–461`, Table 2)**: complete classification of
 `ediam(G_{q, a})` for any polar-nondegenerate quadratic form `q` on a finite-dimensional vector
 space `V` (`dim(V) ≥ 1`) over a finite field `F`. -/
 theorem ediam_repGraph_finite_field_classification
@@ -1077,7 +1075,7 @@ theorem ediam_repGraph_finite_field_classification
     ne_top_of_le_ne_top (by decide) hle4 with n
   norm_cast at hge3 hle4 ⊢; omega
 
-/-- **Theorem 3.3 (`\label{thm:finite:field:Connectedness}`)**: over a finite field `F`, for a
+/-- **Theorem 3.3 (`main.tex:496–504`)**: over a finite field `F`, for a
 polar-nondegenerate quadratic form `q` on a finite-dimensional space `V` (`dim(V) ≥ 1`),
 `repGraph q a` is connected except in the three cases:
 1. `a = 0` and `q` is anisotropic;
@@ -1162,7 +1160,7 @@ section ConjectureAndSmallHyperbolicPlanes
 `11 ≤ Nat.card F` and every `a ≠ 0`, `ediam(G_{ℍ, a}) = 3`. See Lorenz & Zimmermann, *Diameter
 and Girth of Representation Graphs of Quadratic Forms* (`arXiv:2503.01721v1`, Conjecture 3.2);
 the small fields `|F| ∈ {5, 7, 8, 9}` are proved unconditionally below (`|F| = 8` gives `3`). -/
-def HyperbolicPlaneDiameterConjecture.{u} : Prop :=
+@[expose, nolint defsWithUnderscore] def HyperbolicPlaneDiameterConjecture.{u} : Prop :=
   ∀ (F : Type u) [Field F] [Finite F], 11 ≤ Nat.card F →
     ∀ a : F, a ≠ 0 → (repGraph (hyperbolicPlane₂ F) a).ediam = 3
 

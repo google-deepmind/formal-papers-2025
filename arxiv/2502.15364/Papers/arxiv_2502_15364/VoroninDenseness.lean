@@ -11,8 +11,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2502_15364.DiscLogarithm
+public import Papers.arxiv_2502_15364.Defs
 
+import Papers.arxiv_2502_15364.DiscLogarithm
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Complex.Convex
 import Mathlib.Analysis.Complex.LocallyUniformLimit
@@ -28,22 +29,22 @@ import TauCeti.Analysis.Complex.BranchLogRoot
 /-!
 # Karatsuba–Voronin Prime Denseness on Closed Discs
 
-Formalization of Lemma 2.4 (`\label{lem:denseness}`, Karatsuba–Voronin, Ch. VII, §1, Lemma 1)
+Formalization of Lemma 2.4 (Section 2, lines 175–181; Karatsuba–Voronin, Ch. VII, §1, Lemma 1)
 from Yoonbok Lee and Łukasz Pańkowski (`arXiv:2502.15364v1`, *Universality of the zeta function in
 short intervals*), under standard Lean axioms:
 
-* `Papers.«arxiv-2502.15364».exists_prime_eulerLog_approx_on_closedBall`:
+* `Papers.arxiv_2502_15364.exists_prime_eulerLog_approx_on_closedBall`:
   uniformly approximating continuous, interior-analytic $g$ on
   $\overline{B}(s_0, r) \subseteq \mathcal{U}$ ($r \ge 0$) by
   $\sum_{p \in M} \log((1 - e(-\theta_p)/p^s)^{-1})$ with $M \supseteq \{p \le y\}$.
 
 The closed-disc logarithm extraction
-`Papers.«arxiv-2502.15364».exists_continuousOn_log_of_differentiableOn_interior_of_ne_zero` and
-Bergman $L^2$ disc infrastructure are re-exported from
-`Papers.«arxiv-2502.15364».DiscLogarithm`.
+`Papers.arxiv_2502_15364.exists_continuousOn_log_of_differentiableOn_interior_of_ne_zero` and
+Bergman $L^2$ disc infrastructure are defined in `Papers.arxiv_2502_15364.DiscLogarithm`.
 
 ## Main declarations
-* `Papers.«arxiv-2502.15364».exists_prime_eulerLog_approx_on_closedBall`
+
+* `Papers.arxiv_2502_15364.exists_prime_eulerLog_approx_on_closedBall`
 
 ## Formalization notes
 None.

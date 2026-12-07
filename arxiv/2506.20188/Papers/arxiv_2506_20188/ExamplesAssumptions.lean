@@ -172,6 +172,46 @@ theorem vecCR1Basis_4_apply (x : Fin 2 → ℝ) : vecCR1Basis 4 x = vec2 (1 - 2 
 theorem vecCR1Basis_5_apply (x : Fin 2 → ℝ) : vecCR1Basis 5 x = vec2 0 (1 - 2 * x 1) :=
   vecCR1Basis_5_aux x
 
+/-- Every function in `vecCR1TriangleElement.space` is affine along edge `e2`, so its second
+difference at `![0, 0]`, `![1/2, 0]`, `![1, 0]` vanishes. -/
+theorem vecCR1_e2_second_diff {v : (Fin 2 → ℝ) → EuclideanSpace ℝ (Fin 2)}
+    (hv : v ∈ vecCR1TriangleElement.space) :
+    v ![0, 0] - (2 : ℝ) • v ![1 / 2, 0] + v ![1, 0] = 0 := by
+  refine Submodule.span_induction ?_ (by simp)
+    (fun a b _ _ ha hb ↦ by
+      ext c
+      have ha' := congrArg (fun w : EuclideanSpace ℝ (Fin 2) ↦ w c) ha
+      have hb' := congrArg (fun w : EuclideanSpace ℝ (Fin 2) ↦ w c) hb
+      simp only [Pi.add_apply, PiLp.add_apply, PiLp.sub_apply,
+        PiLp.smul_apply, smul_eq_mul, PiLp.zero_apply] at ha' hb' ⊢
+      linarith)
+    (fun c a _ ha ↦ by
+      simp only [Pi.smul_apply, smul_comm (2 : ℝ) c]
+      rw [show c • a ![0, 0] - c • (2 : ℝ) • a ![1 / 2, 0] + c • a ![1, 0] =
+          c • (a ![0, 0] - (2 : ℝ) • a ![1 / 2, 0] + a ![1, 0]) by
+        simp only [smul_sub, smul_add], ha, smul_zero]) hv
+  rintro _ ⟨k, rfl⟩
+  fin_cases k <;> ext i <;> fin_cases i <;>
+    simp [vecCR1Basis, cr1Scalar, vec2_def] <;> norm_num
+
+/-- Any `e2`-DOF of `vecCR1Dual` annihilates a vector in `vecCR1TriangleElement.space` that
+vanishes at the edge midpoint `![1/2, 0]`. -/
+theorem vecCR1Dual_dofs_of_e2_midpoint_eq_zero (p : vecCR1TriangleElement.space)
+    (hp : p.1 ![1 / 2, 0] = 0)
+    (k : vecCR1Dual.entityDofIndices (.e2 : triangleCell.Entity)) :
+    vecCR1Dual.dofs k.1 p = 0 := by
+  have hk : vecCR1EntityOf (Fin.cast vecCR1Dual_dim k.1) = .e2 :=
+    (CiarletDualBasis.mem_entityDofIndices_iff _).mp k.2
+  obtain ⟨y, hy⟩ : ∃ y : Fin 6, Fin.cast vecCR1Dual_dim k.1 = y := ⟨_, rfl⟩
+  rw [hy] at hk
+  fin_cases y <;> try exact absurd hk (by decide)
+  · change vecCR1DofFun (Fin.cast vecCR1Dual_dim k.1) p.1 = 0
+    rw [hy]; simp only [vecCR1DofFun, mkDotDof_apply]
+    simpa [one_div] using congrArg (fun w : EuclideanSpace ℝ (Fin 2) ↦ w 0) hp
+  · change vecCR1DofFun (Fin.cast vecCR1Dual_dim k.1) p.1 = 0
+    rw [hy]; simp only [vecCR1DofFun, mkDotDof_apply]
+    simpa [one_div] using congrArg (fun w : EuclideanSpace ℝ (Fin 2) ↦ w 1) hp
+
 private lemma contravariantPiolaEuclidean_mem_vecCR1
     (Φ : (Fin 2 → ℝ) ≃ᵃ[ℝ] (Fin 2 → ℝ)) {v : (Fin 2 → ℝ) → EuclideanSpace ℝ (Fin 2)}
     (hv : v ∈ Submodule.span ℝ (Set.range vecCR1Basis)) :
@@ -507,7 +547,7 @@ theorem satisfiesOrientationInvariance_vecCR1Triangle :
                 Jdet * v 1 * (Jdet⁻¹ * g.linear (stdB 1) c) := by field_simp [hdet]]
       exact Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span ⟨0, rfl⟩))
         (Submodule.smul_mem _ _ (Submodule.subset_span ⟨1, rfl⟩))
-  intro e g _ hg; change Goal e g; change TriangleEntity at e
+  intro e g hg; change Goal e g; change TriangleEntity at e
   match e with
   | .e0 => exact edge_case 0 g hg
   | .e1 => exact edge_case 1 g hg

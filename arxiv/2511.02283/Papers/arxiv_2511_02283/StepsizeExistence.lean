@@ -34,19 +34,21 @@ axioms.
 
 From `single-column_SupplementaryMaterial.tex`
 (`arXiv:2511.02283v1`), proved under standard Lean axioms:
-- Section IV-A `\label{def parameter}` and `\label{range c alpha gamma}`–`\label{range alpha}`,
-  together with Section IV-A `\label{theorem:nonconvex}`, Section IV-B `\label{theorem:PL}`,
-  and Section V `\label{corollary:dp parameters}` ("Selection of DP parameters"):
-  `exists_dpp2_stepsize_lt`, `exists_dpp2_stepsize`, `dpp2_admissible_sandwich_and_posDef`.
+- Section IV-A, Eqs. (23)–(27) (`single-column_SupplementaryMaterial.tex:420-436`),
+  together with Theorem 1 (`single-column_SupplementaryMaterial.tex:480-498`), Theorem 2
+  (`single-column_SupplementaryMaterial.tex:516-527`), and Corollary 1 ("Selection of DP
+  parameters", `single-column_SupplementaryMaterial.tex:559-563`): `exists_dpp2_stepsize_lt`,
+  `exists_dpp2_stepsize`, `dpp2_admissible_sandwich_and_posDef`.
 
 ## Formalization Notes
 
 - As shown by `lemma1_unamended_counterexample` and
   `dpp2State_tau_eq_rho_divergence_counterexample` in `LyapunovDescent.lean`, the unamended
-  parameter regime (`\label{range c alpha gamma}`–`\label{range alpha}`) sets $\tau = \rho$ and
-  $\bar{c}_\theta < 1 / \kappa_{\mathbf{G}}$, causing $V^1 - V^0 > 0$ and exponential divergence;
-  moreover, writing $\bar{c}_\alpha < \kappa_{\mathbf{L}} / (\kappa_{\mathbf{L}} - 1)$ divides
-  by zero when $\kappa_{\mathbf{L}} = 1$. Choosing
+  parameter regime (Eqs. (24)–(27), `single-column_SupplementaryMaterial.tex:431-436`) sets
+  $\tau = \rho$ and $\bar{c}_\theta < 1 / \kappa_{\mathbf{G}}$, causing $V^1 - V^0 > 0$ and
+  exponential divergence; moreover, writing
+  $\bar{c}_\alpha < \kappa_{\mathbf{L}} / (\kappa_{\mathbf{L}} - 1)$ divides by zero when
+  $\kappa_{\mathbf{L}} = 1$. Choosing
   $\bar{c}_\alpha = 1 + (2 \kappa_{\mathbf{L}})^{-1}$ gives
   $(\kappa_{\mathbf{L}} - 1) \bar{c}_\alpha < \kappa_{\mathbf{L}}$ and
   $\kappa_{\mathbf{G}} \in [1, 2)$ uniformly for all $\kappa_{\mathbf{L}} \ge 1$; decoupling
@@ -455,7 +457,7 @@ def Dpp2StepsizeAdmissible {N d : ℕ} [NeZero N] (L : Matrix (Fin N × Fin d) (
     xi2 * gBar < xi1 ∧ 0 < xi3 - xi4 * gBar - xi5 * gBar ^ 2 ∧
     lyapXi7 MBar * α < lyapXi6 ∧ 0 < ζ₃ ∧ 1 ≤ ζ₄ ∧ 0 < ζ₅
 
-@[simp] theorem dpp2StepsizeAdmissible_iff {N d : ℕ} [NeZero N]
+theorem dpp2StepsizeAdmissible_iff {N d : ℕ} [NeZero N]
     (L : Matrix (Fin N × Fin d) (Fin N × Fin d) ℝ) (M : Fin N → ℝ)
     (c_α c_θ γ ρ τ θ α β gBar : ℝ) :
     Dpp2StepsizeAdmissible L M c_α c_θ γ ρ τ θ α β gBar ↔

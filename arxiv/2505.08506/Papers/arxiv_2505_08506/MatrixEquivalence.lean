@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Duy Ho, Trygve Johnsen, "On the
-   hull-variation problem of equivalent vector rank metric codes", arXiv:2505.08506 (v1),
-   https://arxiv.org/abs/2505.08506v1, DOI: https://doi.org/10.3934/amc.2026005. Original paper
+   hull-variation problem of equivalent vector rank metric codes", arXiv:2505.08506 (v2),
+   https://arxiv.org/abs/2505.08506v2, DOI: https://doi.org/10.3934/amc.2026005. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2505_08506.Equivalence
 # Matrix Code Equivalence, Extended Block Equivalence, and Associated-Code Transfers
 
 This module formalizes Sections 2.3.3–2.3.5 of Duy Ho and Trygve Johnsen, *On the hull-variation
-problem of equivalent vector rank-metric codes* (`arXiv:2505.08506v1`), under standard Lean axioms:
+problem of equivalent vector rank-metric codes* (`arXiv:2505.08506v2`), under standard Lean axioms:
 
 1. **Matrix code equivalence**: `IsMatrixRankIsometry`, automatic bijectivity
    `IsMatrixRankIsometry.bijective`, `IsMatrixRankIsometry.toLinearEquiv`, and

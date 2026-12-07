@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryan Martin, "Possibilistic inferential
-   models: a review", arXiv:2507.09007, https://arxiv.org/abs/2507.09007, DOI:
-   https://doi.org/10.1080/01621459.2025.2606127. Original paper copyright (c) 2025 the
+   models: a review", arXiv:2507.09007 (v2), https://arxiv.org/abs/2507.09007, DOI:
+   https://doi.org/10.1080/01621459.2025.2606127. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,28 +18,30 @@ public import TauCeti.Probability.Distributions.Uniform.Basic
 # Parametric Likelihood Examples and Possibilistic Characterization of Frequentist Procedures
 
 Parametric likelihood examples and possibility-theoretic characterization of frequentist tests and
-confidence procedures (`imreview.tex`, `arXiv:2507.09007`):
-- **Normal location-scale** (`\label{SS:examples1}`, `imreview.tex:650-654`):
+confidence procedures (`imreview.tex`, `arXiv:2507.09007v2`):
+- **Normal location-scale** (Section 3.6, `imreview.tex:621-624`):
   `normalLocScaleLikelihood_le_mle`, `relativeLikelihood_normalLocScaleLikelihood`,
   `map_relativeLikelihood_normalLocScaleLikelihood_eq`.
-- **Logistic regression** (`\label{AA:logistic}`, `imreview.tex:1130-1136`): `logisticCdf`,
+- **Logistic regression** (Appendix E.1, `imreview.tex:1178-1189`): `logisticCdf`,
   `log_odds_logisticCdf`, `log_odds_logisticRegression`, `log_odds_challenger_31`.
-- **Multinomial simplex** (`\label{AA:mult}`, `imreview.tex:1162-1168`):
+- **Multinomial simplex** (Appendix E.2, `imreview.tex:1210-1221`):
   `multinomialLikelihoodKernel_le_empirical`, `relativeLikelihood_multinomialLikelihoodKernel`,
   `stronglyValid_multinomialIMContour`, `isPossibilityContour_multinomialIMContour`.
-- **Frequentist characterization** (`\label{AA:char}`, `imreview.tex:1199-1232`):
+- **Frequentist characterization** (Appendix G Proposition, `imreview.tex:1346-1379`):
   `testCharContour_valid_and_sandwich`, `not_test_char_iff_without_leftContinuity`,
   `test_char_repaired_iff`, `confCharContour_valid_and_sandwich`,
-  `not_conf_char_iff_without_upperClosed`, `conf_char_repaired_iff`.
+  `not_conf_char_strict_of_nonempty_core`, `not_conf_char_iff_without_upperClosed`,
+  `conf_char_repaired_iff`.
 
 ## Formalization Notes
 
-In `\label{AA:char}` (`imreview.tex:1199-1232`, `arXiv:2507.09007`), `testCharContour` and
+In Appendix G (`imreview.tex:1346-1379`, `arXiv:2507.09007v2`), `testCharContour` and
 `confCharContour` satisfy contour normality, `≤ α` strong validity, and conservative sandwich
-bounds unconditionally, whereas exact biconditionals across `α ∈ [0, 1]` require left-continuity of
-`α ↦ R_α` (`R_0 = ∅` and `R_α = ⋃_{β < α} R_β`) and intersection-closedness of `α ↦ C_α^f(z)`
-(`f(Θ) ⊆ C_0^f(z)` and `C_α^f(z) ∩ f(Θ) = (⋂_{β < α} C_β^f(z)) ∩ f(Θ)`); see
-`Papers/arxiv-2507.09007/README.md` (`## Formalization Notes`).
+bounds unconditionally, whereas exact biconditionals across `α ∈ [0, 1]` fail for strict
+`α < π_z(θ)` at `α = 1` (`not_conf_char_strict_of_nonempty_core`) and otherwise require
+left-continuity of `α ↦ R_α` (`R_0 = ∅` and `R_α = ⋃_{β < α} R_β`) and intersection-closedness
+of `α ↦ C_α^f(z)` (`f(Θ) ⊆ C_0^f(z)` and `C_α^f(z) ∩ f(Θ) = (⋂_{β < α} C_β^f(z)) ∩ f(Θ)`);
+see `README.md` (`## Formalization Notes`).
 -/
 
 public section
@@ -792,6 +794,21 @@ theorem conf_char_repaired_iff {Z TT Phi : Type*} [MeasurableSpace Z]
         ⟨mem_iInter₂.mpr fun β hβ ↦
           (hsand β ⟨hβ.1, hβ.2.le.trans hα.2⟩ z θ).2 (hβ.2.trans_le hle), mem_range_self θ⟩
       rw [← hclosed z α ⟨hα_pos, hα.2⟩] at hmem_inter; exact hmem_inter.1
+
+/-- Direct refutation of the literal strict-inequality characterization
+`f θ ∈ C α z ↔ α < π z θ` at `α = 1` (`imreview.tex:1357`) whenever the confidence sets have a
+nonempty core inside `Set.range f`: any `[0, 1]`-valued possibility contour satisfies `π z θ ≤ 1`,
+so `{θ | 1 < π z θ} = ∅`, contradicting `((⋂ α ∈ Icc 0 1, C α z) ∩ Set.range f).Nonempty`. -/
+theorem not_conf_char_strict_of_nonempty_core {Z TT Phi : Type*} (f : TT → Phi)
+    {C : ℝ → Z → Set Phi} {z : Z}
+    (hcore : ((⋂ α ∈ Icc (0 : ℝ) 1, C α z) ∩ Set.range f).Nonempty) :
+    ¬ ∃ π : Z → TT → ℝ, IsPossibilityContour (π z) ∧
+      ∀ α ∈ Icc (0 : ℝ) 1, ∀ θ : TT, f θ ∈ C α z ↔ α < π z θ := by
+  rintro ⟨π, hcont, hiff⟩
+  obtain ⟨_, hmem_inter, θ, rfl⟩ := hcore
+  have hmem1 : f θ ∈ C 1 z := mem_iInter₂.mp hmem_inter 1 ⟨zero_le_one, le_rfl⟩
+  have hlt : 1 < π z θ := (hiff 1 ⟨zero_le_one, le_rfl⟩ θ).mp hmem1
+  exact not_lt_of_ge (hcont.le_one θ) hlt
 
 end FrequentistCharacterization
 

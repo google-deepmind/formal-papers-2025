@@ -27,18 +27,18 @@ import TauCeti.Algebra.BigOperators.ZPow
 # Explicit Basis of Modular Units on $X_1(p)$ (Section 5)
 
 Formalization of Section 5 of Lupoian (`arXiv:2502.04084v1`) and the main global results announced
-in Section 2 (`Theorem \ref{basisx1p2}` and the presentation of $\mathcal{C}_1(p)$):
+in Section 1 (Theorem 1 and the presentation of $\mathcal{C}_1(p)$):
 
 * Free $\mathbb{Z}$-rank $p - 2$ of $\mathrm{Div}_c(p)$, injectivity of $\mathrm{div}$ on
   $\mathcal{F}(p) / \mathbb{C}^\times$, injection of $\mathcal{C}_1(p)$ into
   $\mathrm{Pic}^0(X_1(p))$, finiteness of $\mathcal{C}_1(p)$, and **Theorem
-  `\ref{cuspidalclassnumberX1p}`** (`cuspidalClassNumber_X1p`, `cuspidalClassNumber_X1p_expanded`).
+  14** (`cuspidalClassNumber_X1p`, `cuspidalClassNumber_X1p_expanded`).
 * Realization of $G_0, \ldots, G_{n-1}$ and $H_0, \ldots, H_{n-1}$ in $\mathcal{F}(p)$, cusp-order
-  formulas, agreement with `PrimeData.matDiv`, **Theorem `\ref{basisx1p2}`**
+  formulas, agreement with `PrimeData.matDiv`, **Theorem 1**
   (`basisUnitsModConstBasis`, `basisx1p2`, `basisx1p2_fn`), and `exists_ef_eq_of_mem_F_p`.
 * Constancy of $f(\tau) = \prod_{i=0}^{n-1} E_i(\tau) F_i(\tau) = C_1 \in \mathbb{C}^\times$,
   integrality of $C_2$ and repaired $C_3$, the relation $\prod_{i=0}^{n-2} G_i H_i = C_1
-  G_{n-1}^{C_2} H_{n-1}^{C_3}$, and **Corollary `\ref{altbasis}`** (`altbasis`).
+  G_{n-1}^{C_2} H_{n-1}^{C_3}$, and **Corollary 17** (`altbasis`).
 -/
 
 public section
@@ -220,14 +220,14 @@ theorem finite_C_1 (d : PrimeData) : Finite (C_1 d) :=
   have := CongruenceSubgroup.finite_cuspidalGroup_Gamma1_prime d.hp d.hp5
   Finite.of_equiv _ d.C_1_equiv_cuspidalGroup.symm.toEquiv
 
-/-- **Theorem `\ref{cuspidalclassnumberX1p}`** (`main.tex:765-771`): the order `h₁(p)` of `C_1 d`
+/-- **Theorem 14** (`main.tex:765-771`): the order `h₁(p)` of `C_1 d`
 equals `takagiCuspidalFormula p` (via `takagi_cuspidalClassNumber_Gamma1_prime`). -/
 theorem cuspidalClassNumber_X1p (d : PrimeData) :
     (Nat.card (C_1 d) : ℂ) = CongruenceSubgroup.takagiCuspidalFormula d.p := by
   rw [Nat.card_congr d.C_1_equiv_cuspidalGroup.toEquiv]
   exact CongruenceSubgroup.takagi_cuspidalClassNumber_Gamma1_prime d.hp d.hp5
 
-/-- Expanded Bernoulli-product form of **Theorem `\ref{cuspidalclassnumberX1p}`** (`main.tex:768`).
+/-- Expanded Bernoulli-product form of **Theorem 14** (`main.tex:768`).
 -/
 theorem cuspidalClassNumber_X1p_expanded (d : PrimeData) :
     (Nat.card (C_1 d) : ℂ) = ((d.p : ℂ) * ∏ᶠ χ : {χ : DirichletCharacter ℂ d.p // χ.Even ∧ χ ≠ 1},
@@ -562,7 +562,7 @@ theorem div_basisUnits_eq_sum_matDiv (d : PrimeData) (c : Fin (d.p - 2)) :
   rw [congrArg Subtype.val hsymm]
   exact CongruenceSubgroup.cuspidalDivisorsEquivFun_symm_apply _ _ _
 
-/-! ### 3. Proof of Theorem `\ref{basisx1p2}` (`main.tex:853-929`) -/
+/-! ### 3. Proof of Theorem 1 (`main.tex:853-929`) -/
 
 private theorem basisUnits_matrix_eq_matDiv (d : PrimeData) :
     (Matrix.of fun r c : Fin (d.p - 2) ↦ WeilDivisor.coeff
@@ -641,13 +641,13 @@ theorem bijective_basisUnitsModConstMap (d : PrimeData) :
     have hcomp := congrArg (fun f ↦ f v) d.divModConstLinear_comp_basisUnitsModConstMap
     dsimp [divModConstLinear] at hcomp; exact hcomp.trans hv
 
-/-- `ℤ`-linear equivalence `(Fin (d.p - 2) → ℤ) ≃ₗ[ℤ] F_p_mod_const d` (`Theorem \ref{basisx1p2}`,
+/-- `ℤ`-linear equivalence `(Fin (d.p - 2) → ℤ) ≃ₗ[ℤ] F_p_mod_const d` (Theorem 1,
 using `CongruenceSubgroup.takagi_cuspidalClassNumber_Gamma1_prime`). -/
 noncomputable def basisUnitsModConstEquiv (d : PrimeData) :
     (Fin (d.p - 2) → ℤ) ≃ₗ[ℤ] F_p_mod_const d :=
   LinearEquiv.ofBijective d.basisUnitsModConstMap d.bijective_basisUnitsModConstMap
 
-/-- **Theorem `\ref{basisx1p2}`** (`main.tex:396-410, 853-929`): the `(p - 2)`-element family
+/-- **Theorem 1** (`main.tex:396-410, 853-929`): the `(p - 2)`-element family
 `(G_0, ..., G_{n-1}, H_1, ..., H_{n-1})` forms a `ℤ`-basis of `F(p) / ℂˣ` (proved using
 `CongruenceSubgroup.takagi_cuspidalClassNumber_Gamma1_prime`). -/
 noncomputable def basisUnitsModConstBasis (d : PrimeData) :
@@ -682,7 +682,7 @@ private lemma mkModConst_constantUnit (d : PrimeData) (c : ℂˣ) :
     d.mkModConst (d.constantUnit c) = 0 :=
   (d.mkModConst_eq_zero_iff _).mpr (d.constantUnit_mem_constantUnits c)
 
-/-- **Theorem `\ref{basisx1p2}` (unique multiplicative decomposition in `F_p d`)**: every modular
+/-- **Theorem 1 (unique multiplicative decomposition in `F_p d`)**: every modular
 unit `u : F_p d` decomposes uniquely as `constantUnit c * ∏ k, basisUnits k ^ v k` for
 `c : ℂˣ` and `v : Fin (d.p - 2) → ℤ` (using
 `CongruenceSubgroup.takagi_cuspidalClassNumber_Gamma1_prime`). -/
@@ -710,7 +710,7 @@ theorem basisx1p2 (d : PrimeData) (u : F_p d) :
   subst hv_eq
   exact Prod.ext (d.constantUnit_injective (mul_right_cancel (hcv.symm.trans hu₀))) rfl
 
-/-- **Theorem `\ref{basisx1p2}` (pointwise form on `ℍ`)**: every modular unit `g : ℍ → ℂ` for
+/-- **Theorem 1 (pointwise form on `ℍ`)**: every modular unit `g : ℍ → ℂ` for
 `Γ₁(p)` decomposes uniquely as `g τ = c * ∏ k, basisUnitFn k τ ^ v k` (`main.tex:396-410`, using
 `CongruenceSubgroup.takagi_cuspidalClassNumber_Gamma1_prime`). -/
 theorem basisx1p2_fn (d : PrimeData) {g : ℍ → ℂ}
@@ -856,7 +856,7 @@ theorem exists_ef_eq_of_mem_F_p (d : PrimeData) (u : F_p d) :
   · rw [Finset.prod_zpow_eq_zpow_sum_of_isUnit _ (d.siegelF_ne_zero i τ).isUnit]
     simp [f, Finset.sum_apply]
 
-/-! ### 4. Explicit Presentation of `H_0` and Corollary `\ref{altbasis}` (`main.tex:931-954`) -/
+/-! ### 4. Explicit Presentation of `H_0` and Corollary 17 (`main.tex:931-954`) -/
 
 /-- The symmetric product `f(τ) = ∏_{i=0}^{n-1} E_i(τ) F_i(τ)` (`main.tex:937`). -/
 noncomputable def prodEF (d : PrimeData) (τ : ℍ) : ℂ := ∏ i : Fin d.n, d.siegelE i τ * d.siegelF i τ
@@ -1464,7 +1464,7 @@ theorem bijective_subsetGHModConstMap (d : PrimeData) (S : Finset (Fin d.n ⊕ F
     d.basisUnitsModConstEquiv.symm (φ (fun s ↦ v (eCard.symm (eCard s))))
   simp only [Equiv.symm_apply_apply]; exact congrArg d.basisUnitsModConstEquiv.symm huv
 
-/-- **Corollary `\ref{altbasis}`** (`main.tex:951-953`): any `S` of size `p - 2` with `G_{n-1}` and
+/-- **Corollary 17** (`main.tex:951-953`): any `S` of size `p - 2` with `G_{n-1}` and
 `H_{n-1}` gives a `ℤ`-basis of `F(p) / ℂˣ` (`takagi_cuspidalClassNumber_Gamma1_prime`). -/
 noncomputable def altbasis (d : PrimeData) (S : Finset (Fin d.n ⊕ Fin d.n))
     (hcard : S.card = d.p - 2) (hG : Sum.inl d.lastIdx ∈ S) (hH : Sum.inr d.lastIdx ∈ S) :

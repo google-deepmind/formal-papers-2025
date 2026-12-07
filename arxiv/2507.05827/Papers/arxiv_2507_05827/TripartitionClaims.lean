@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Title: Judicious Partitions in Edge-Weighted Graphs with Bounded Maximum Weighted Degree
    Authors: Gregory Gutin, Mads Anker Nielsen, Anders Yeo, Yacong Zhou
-   Source: https://arxiv.org/abs/2507.05827v10 (arXiv:2507.05827v10)
+   Source: https://arxiv.org/abs/2507.05827v1 (arXiv:2507.05827v1)
    Copyright: Copyright © 2025 Gregory Gutin, Mads Anker Nielsen, Anders Yeo, Yacong Zhou
    License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/ ;
      https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -38,7 +38,7 @@ theorem.
 
 ## Source correspondence
 
-Corresponds to `wjud_v10.tex` (`arXiv:2507.05827v10`, Section 3
+Corresponds to `wjud_v10.tex` (`arXiv:2507.05827v1`, Section 3
 proof of `\label{thm:max32}`, Claims `\label{cl:r}`, and `\label{cl:w(x1x2x3)-2}`).
 
 ## Formalization Notes

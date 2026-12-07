@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaston Nieuviarts, "Emergence of Lorentz
-   symmetry from an almost-commutative twisted spectral triple", arXiv:2502.18105 (v1),
+   symmetry from an almost-commutative twisted spectral triple", arXiv:2502.18105 (v3),
    https://arxiv.org/abs/2502.18105. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2502_18105.ReflectedChristoffel
 
 Formalization of the spin-connection, mixed-index vielbein, and twisted Dirac-operator portion of
 Section 4.2 of Gaston Nieuviarts, *Emergence of Lorentz symmetry from an almost-commutative
-twisted spectral triple* (`arXiv:2502.18105v1`):
+twisted spectral triple* (`arXiv:2502.18105v3`):
 
 1. **Twist-Dirac sign identity (Erratum 2, `L1890` & `L2010`)**:
    - Operator-level and spinor-field-level identities `dirac_twist_sign_repair` and
@@ -61,16 +61,16 @@ twisted spectral triple* (`arXiv:2502.18105v1`):
 ## Source correspondence
 
 * `Emergence_of_Lorentz_symmetry_from_an_almost-commutative_twisted_spectral_triple.tex`
-  (`arXiv:2502.18105v1`), §3.4 and §4.2 (`L1890–1902` and
+  (`arXiv:2502.18105v3`), §3.4 and §4.2 (`L1890–1902` and
   `L1969–2031`, `L1977`, `L1995`).
 
 ## Formalization Notes
 
-* Erratum 2 (`L1890`, `L2010` of `arXiv:2502.18105v1`): starting from `D_K = i γ^μ ∇_μ^S`, the
+* Erratum 2 (`L1890`, `L2010` of `arXiv:2502.18105v3`): starting from `D_K = i γ^μ ∇_μ^S`, the
   `ℂ`-linear product `D = K D_K` equals
   `+i γ̃^μ ∇̃_μ^{R,S}`, not `-i γ̃^μ ∇̃_μ^{R,S}` (`dirac_twist_sign_repair`,
   `neg_dirac_twist_eq_iff_zero`).
-* Repaired `\label{EqDefDir}` (`L2013–2015` of `arXiv:2502.18105v1`): `repairedKTerm` retains the
+* Repaired `\label{EqDefDir}` (`L2013–2015` of `arXiv:2502.18105v3`): `repairedKTerm` retains the
   `∂ r` derivative terms from `repaired_relatChristos`; `∂_μ g_a = 0` holds identically for any
   differentiable `{±1}`-valued sign field by `partialDeriv_causalSign_eq_zero`.
 -/

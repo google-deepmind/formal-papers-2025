@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chenyi Huang, Xianchao Xiu, "Federated
-   Structured Sparse PCA for Anomaly Detection in IoT Networks", arXiv:2503.23981 (v1),
+   Structured Sparse PCA for Anomaly Detection in IoT Networks", arXiv:2503.23981 (v3),
    https://arxiv.org/abs/2503.23981. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Mathlib.Topology.Algebra.InfiniteSum.Order
 Formalization under standard Lean axioms of the proximal alternating minimization (PAM)
 subproblem solutions and descent convergence analysis from Section 2 (Subsections 2.2–2.4 and
 Algorithm 1) of Chenyi Huang and Xianchao Xiu, *"Federated Structured Sparse PCA for Anomaly
-Detection in IoT Networks"* (`arXiv:2503.23981v1`).
+Detection in IoT Networks"* (`arXiv:2503.23981v3`).
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ Detection in IoT Networks"* (`arXiv:2503.23981v1`).
 
 ## Source correspondence
 
-Anchored to `FedSSP.tex` (`arXiv:2503.23981v1`):
+Anchored to `FedSSP.tex` (`arXiv:2503.23981v3`):
 
 - **Subsection 2.2**: $U_t$-subproblem objective (`uSubproblemObj`), proximal center
   (`uSubproblemCenter`), scalar $\ell_q$ proximal characterization (`lemma1_prox_iff`),
@@ -63,7 +63,7 @@ Anchored to `FedSSP.tex` (`arXiv:2503.23981v1`):
 
 ## Formalization notes
 
-- **Subsection 2.2 (threshold exponent in Lemma 2.1 of `arXiv:2503.23981v1`)**: The compiled
+- **Subsection 2.2 (threshold exponent in Lemma 2.1 of `arXiv:2503.23981v3`)**: The compiled
   source writes $\kappa(\lambda, q) = (2 - q)\lambda^{1/(2-q)}(2(1-q))^{(q+1)/(q-2)}$ in the
   threshold formula, whereas equating the scalar proximal objective at $0$ and
   $c(\lambda, q) = (2\lambda(1-q))^{1/(2-q)}$ yields exponent $(1 - q)/(q - 2)$

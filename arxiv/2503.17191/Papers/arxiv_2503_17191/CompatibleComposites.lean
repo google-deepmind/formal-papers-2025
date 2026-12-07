@@ -31,8 +31,8 @@ Purdy and Stefania Damato, *"Distributive Laws of Monadic Containers"* (`arXiv:2
   `Papers.arxiv_2503_17191.CompatibleComposite.inlHom`,
   `Papers.arxiv_2503_17191.CompatibleComposite.inrHom`: underlying monadic container and
   canonical monadic container injections.
-- `Papers.arxiv_2503_17191.CompatibleComposite.compOfDistrLaw_σ`,
-  `Papers.arxiv_2503_17191.CompatibleComposite.compOfDistrLaw_pr`,
+- `Papers.arxiv_2503_17191.CompatibleComposite.compOfDistrLawSigma`,
+  `Papers.arxiv_2503_17191.CompatibleComposite.compOfDistrLawPr`,
   `Papers.arxiv_2503_17191.CompatibleComposite.compOfDistrLaw_assoc_shape`: composite
   multiplication, projection decomposition, and associativity shape law induced by a distributive
   law `MonadicDistributiveLaw M_T M_S` (of `M_S` over `M_T` under Beck's convention).
@@ -44,7 +44,7 @@ Purdy and Stefania Damato, *"Distributive Laws of Monadic Containers"* (`arXiv:2
     `CompatibleComposite`, `CompatibleComposite.toMonadicContainer`,
     `CompatibleComposite.inlHom`, `CompatibleComposite.inrHom`.
   - Composite multiplication and projection (`mainmatter/composite-monad-cont.tex:28–34`):
-    `CompatibleComposite.compOfDistrLaw_σ`, `CompatibleComposite.compOfDistrLaw_pr`.
+    `CompatibleComposite.compOfDistrLawSigma`, `CompatibleComposite.compOfDistrLawPr`.
   - Shape associativity derivation (`proofs/mnd-comp-assoc.tex`):
     `CompatibleComposite.compOfDistrLaw_assoc_shape`.
 
@@ -58,7 +58,7 @@ subsingleton unit-position hypotheses; see `Papers/arxiv_2503_17191/README.md`
 `## Formalization Notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_17191
 
@@ -70,6 +70,7 @@ universe u uA₁ uB₁ uA₂ uB₂
 
 /-- Left canonical container morphism `C_S → C_S.comp C_T` sending `s ↦ ⟨s, fun _ ↦ M_T.ι⟩` and
 projecting first positions. -/
+@[expose]
 def compInlContainerHom {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB₂}}
     (M_T : MonadicContainer C_T) : ContainerHom C_S (C_S.comp C_T) where
   fwd s := (⟨s, fun _ ↦ M_T.ι⟩ : (C_S.comp C_T).A)
@@ -77,6 +78,7 @@ def compInlContainerHom {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, 
 
 /-- Right canonical container morphism `C_T → C_S.comp C_T` sending `t ↦ ⟨M_S.ι, fun _ ↦ t⟩` and
 projecting second positions. -/
+@[expose]
 def compInrContainerHom {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB₂}}
     (M_S : MonadicContainer C_S) : ContainerHom C_T (C_S.comp C_T) where
   fwd t := (⟨M_S.ι, fun _ ↦ t⟩ : (C_S.comp C_T).A)
@@ -186,6 +188,7 @@ lemma ext {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB₂}}
   rfl
 
 /-- The underlying monadic container on `C_S.comp C_T`. -/
+@[expose]
 def toMonadicContainer {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB₂}}
     {M_S : MonadicContainer C_S} {M_T : MonadicContainer C_T}
     (c : CompatibleComposite M_S M_T) : MonadicContainer (C_S.comp C_T) where
@@ -202,6 +205,7 @@ def toMonadicContainer {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, u
   assoc_pos_22 := c.assoc_pos_22
 
 /-- Left monadic container morphism `M_S → c.toMonadicContainer`. -/
+@[expose]
 def inlHom {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB₂}}
     {M_S : MonadicContainer C_S} {M_T : MonadicContainer C_T}
     (c : CompatibleComposite M_S M_T) : MonadicContainerHom M_S c.toMonadicContainer where
@@ -216,6 +220,7 @@ def inlHom {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB₂}}
     exact c.inl_map_pr_2 q
 
 /-- Right monadic container morphism `M_T → c.toMonadicContainer`. -/
+@[expose]
 def inrHom {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB₂}}
     {M_S : MonadicContainer C_S} {M_T : MonadicContainer C_T}
     (c : CompatibleComposite M_S M_T) : MonadicContainerHom M_T c.toMonadicContainer where
@@ -232,7 +237,8 @@ def inrHom {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB₂}}
 /-! ### 2. Composite multiplication, projection, and shape associativity -/
 
 /-- Composite multiplication shape induced by `d : MonadicDistributiveLaw M_T M_S`. -/
-def compOfDistrLaw_σ {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB₂}}
+@[expose]
+def compOfDistrLawSigma {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB₂}}
     {M_S : MonadicContainer C_S} {M_T : MonadicContainer C_T}
     (d : MonadicDistributiveLaw M_T M_S)
     (x : (C_S.comp C_T).A) (g : (C_S.comp C_T).B x → (C_S.comp C_T).A) :
@@ -243,11 +249,11 @@ def compOfDistrLaw_σ {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB
      (fun q ↦ (g ⟨(M_S.pr p).1, d.v₁ (M_S.pr p).2 q⟩).2 (d.v₂ (M_S.pr p).2 q))⟩
 
 @[simp]
-lemma compOfDistrLaw_σ_apply {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB₂}}
+lemma compOfDistrLawSigma_apply {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB₂}}
     {M_S : MonadicContainer C_S} {M_T : MonadicContainer C_T}
     (d : MonadicDistributiveLaw M_T M_S)
     (x : (C_S.comp C_T).A) (g : (C_S.comp C_T).B x → (C_S.comp C_T).A) :
-    compOfDistrLaw_σ d x g =
+    compOfDistrLawSigma d x g =
       ⟨M_S.σ x.1 (fun p ↦ d.u₁ (x.2 p) (fun q ↦ (g ⟨p, q⟩).1)),
        fun p ↦ M_T.σ
          (d.u₂ (x.2 (M_S.pr p).1) (fun q ↦ (g ⟨(M_S.pr p).1, q⟩).1) (M_S.pr p).2)
@@ -256,22 +262,23 @@ lemma compOfDistrLaw_σ_apply {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{u
 
 /-- Composite multiplication position projection induced by `d : MonadicDistributiveLaw M_T M_S`.
 -/
-def compOfDistrLaw_pr {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB₂}}
+@[expose]
+def compOfDistrLawPr {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB₂}}
     {M_S : MonadicContainer C_S} {M_T : MonadicContainer C_T}
     (d : MonadicDistributiveLaw M_T M_S)
     {x : (C_S.comp C_T).A} {g : (C_S.comp C_T).B x → (C_S.comp C_T).A}
-    (pq : (C_S.comp C_T).B (compOfDistrLaw_σ d x g)) :
+    (pq : (C_S.comp C_T).B (compOfDistrLawSigma d x g)) :
     Σ ab : (C_S.comp C_T).B x, (C_S.comp C_T).B (g ab) :=
   ⟨⟨(M_S.pr pq.1).1, d.v₁ (M_S.pr pq.1).2 (M_T.pr pq.2).1⟩,
    ⟨d.v₂ (M_S.pr pq.1).2 (M_T.pr pq.2).1, (M_T.pr pq.2).2⟩⟩
 
 @[simp]
-lemma compOfDistrLaw_pr_apply {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB₂}}
+lemma compOfDistrLawPr_apply {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB₂}}
     {M_S : MonadicContainer C_S} {M_T : MonadicContainer C_T}
     (d : MonadicDistributiveLaw M_T M_S)
     {x : (C_S.comp C_T).A} {g : (C_S.comp C_T).B x → (C_S.comp C_T).A}
-    (pq : (C_S.comp C_T).B (compOfDistrLaw_σ d x g)) :
-    compOfDistrLaw_pr d pq =
+    (pq : (C_S.comp C_T).B (compOfDistrLawSigma d x g)) :
+    compOfDistrLawPr d pq =
       ⟨⟨(M_S.pr pq.1).1, d.v₁ (M_S.pr pq.1).2 (M_T.pr pq.2).1⟩,
        ⟨d.v₂ (M_S.pr pq.1).2 (M_T.pr pq.2).1, (M_T.pr pq.2).2⟩⟩ :=
   rfl
@@ -388,6 +395,7 @@ lemma sigmaT_eq_of_heq {C_T : PFunctor.{uA₂, uB₂}} (M_T : MonadicContainer C
   exact hg q q HEq.rfl
 
 /-- First intermediate shape in the shape associativity derivation (`proofs/mnd-comp-assoc.tex`). -/
+@[expose]
 def assocStep1A {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB₂}}
     (M_S : MonadicContainer C_S) (M_T : MonadicContainer C_T)
     (d : MonadicDistributiveLaw M_T M_S)
@@ -414,6 +422,7 @@ def assocStep1A {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB₂}}
 
 /-- Second intermediate shape in the shape associativity derivation
 (`proofs/mnd-comp-assoc.tex`). -/
+@[expose]
 def assocStep2A {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB₂}}
     (M_S : MonadicContainer C_S) (M_T : MonadicContainer C_T)
     (d : MonadicDistributiveLaw M_T M_S)
@@ -447,6 +456,7 @@ def assocStep2A {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB₂}}
        (d.v₂ (d.v₂ (M_S.pr (M_S.pr y).2).2 (M_T.pr z).1) (M_T.pr z).2))⟩
 
 /-- Third intermediate shape in the shape associativity derivation (`proofs/mnd-comp-assoc.tex`). -/
+@[expose]
 def assocStep3A {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB₂}}
     (M_S : MonadicContainer C_S) (M_T : MonadicContainer C_T)
     (d : MonadicDistributiveLaw M_T M_S)
@@ -476,9 +486,9 @@ lemma assocStep01_eq {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB�
     (d : MonadicDistributiveLaw M_T M_S)
     (x : (C_S.comp C_T).A) (f : (C_S.comp C_T).B x → (C_S.comp C_T).A)
     (g : (Σ pq : (C_S.comp C_T).B x, (C_S.comp C_T).B (f pq)) → (C_S.comp C_T).A) :
-    compOfDistrLaw_σ d x (fun pq ↦ compOfDistrLaw_σ d (f pq) (fun pq' ↦ g ⟨pq, pq'⟩)) =
+    compOfDistrLawSigma d x (fun pq ↦ compOfDistrLawSigma d (f pq) (fun pq' ↦ g ⟨pq, pq'⟩)) =
       assocStep1A M_S M_T d x f g := by
-  dsimp [compOfDistrLaw_σ, assocStep1A]
+  dsimp [compOfDistrLawSigma, assocStep1A]
   congr 1
   funext y
   let t₀ := d.u₂ (x.2 (M_S.pr y).1)
@@ -903,7 +913,7 @@ lemma assocStep34_eq {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB�
     (x : (C_S.comp C_T).A) (f : (C_S.comp C_T).B x → (C_S.comp C_T).A)
     (g : (Σ pq : (C_S.comp C_T).B x, (C_S.comp C_T).B (f pq)) → (C_S.comp C_T).A) :
     assocStep3A M_S M_T d x f g =
-      compOfDistrLaw_σ d (compOfDistrLaw_σ d x f) (g ∘ compOfDistrLaw_pr d) := by
+      compOfDistrLawSigma d (compOfDistrLawSigma d x f) (g ∘ compOfDistrLawPr d) := by
   let fS : C_S.B x.1 → C_S.A := fun y ↦ d.u₁ (x.2 y) (fun z ↦ (f ⟨y, z⟩).1)
   let gS : (Σ y : C_S.B x.1, C_S.B (fS y)) → C_S.A :=
     fun yz ↦ d.u₁ (M_T.σ (d.u₂ (x.2 yz.1) (fun z ↦ (f ⟨yz.1, z⟩).1) yz.2)
@@ -925,8 +935,8 @@ lemma compOfDistrLaw_assoc_shape {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor
     (d : MonadicDistributiveLaw M_T M_S)
     (x : (C_S.comp C_T).A) (f : (C_S.comp C_T).B x → (C_S.comp C_T).A)
     (g : (Σ pq : (C_S.comp C_T).B x, (C_S.comp C_T).B (f pq)) → (C_S.comp C_T).A) :
-    compOfDistrLaw_σ d x (fun pq ↦ compOfDistrLaw_σ d (f pq) (fun pq' ↦ g ⟨pq, pq'⟩)) =
-      compOfDistrLaw_σ d (compOfDistrLaw_σ d x f) (g ∘ compOfDistrLaw_pr d) :=
+    compOfDistrLawSigma d x (fun pq ↦ compOfDistrLawSigma d (f pq) (fun pq' ↦ g ⟨pq, pq'⟩)) =
+      compOfDistrLawSigma d (compOfDistrLawSigma d x f) (g ∘ compOfDistrLawPr d) :=
   (assocStep01_eq d x f g).trans
     ((assocStep12_eq d x f g).trans
       ((assocStep23_eq d x f g).trans (assocStep34_eq d x f g)))

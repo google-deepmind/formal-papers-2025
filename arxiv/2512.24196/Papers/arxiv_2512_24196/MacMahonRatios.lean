@@ -16,7 +16,7 @@ public import PaperLib.AlgebraicGeometry.DonaldsonThomas.AsymptoticPartition
 
 Klein four-group color conventions, formal indeterminate non-pole properties, compound and shifted
 MacMahon ratio functions, and exact algebraic ratio simplifications from Yijie Lin, *"On the 1-leg
-Donaldson-Thomas $\mathbb{Z}_2\times\mathbb{Z}_2$-vertex"* (`arXiv:2512.24196v1`), proved under
+Donaldson-Thomas $\mathbb{Z}_2\times\mathbb{Z}_2$-vertex"* (`arXiv:2512.24196v2`), proved under
 standard Lean axioms.
 
 ## Main declarations

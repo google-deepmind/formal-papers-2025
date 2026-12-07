@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Saad Kriouile, Mohamad Assaad, and Touraj Soleymani, "Semantics of Instability in Networked
-Control", arXiv:2501.13226 (v1), https://arxiv.org/abs/2501.13226. Original paper copyright (c)
+Control", arXiv:2501.13226 (v2), https://arxiv.org/abs/2501.13226. Original paper copyright (c)
 2025 Saad Kriouile, Mohamad Assaad, and Touraj Soleymani, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,7 +16,7 @@ import Mathlib.Topology.MetricSpace.Contracting
 # Bellman Optimality Verification and Existence of Monotone Bellman Solutions
 
 This module completes the Bellman-equation analysis of Section III.A (Eq. (2)) of Kriouile,
-Assaad, and Soleymani (`arXiv:2501.13226v1`):
+Assaad, and Soleymani (`arXiv:2501.13226v2`):
 
 * Lower-bound and greedy-attainment verification connecting any linearly bounded solution `(θ, V)`
   of `IsBellmanSolution` to the infinite-horizon average cost `longRunAvgCost`
@@ -35,7 +35,7 @@ Assaad, and Soleymani (`arXiv:2501.13226v1`):
 
 ## Source correspondence
 
-`arXiv:2501.13226v1` (`main_appendix_conf.tex`), Section III.A (Eq. (2)).
+`arXiv:2501.13226v2` (`main_appendix_conf.tex`), Section III.A (Eq. (2)).
 
 ## Formalization notes
 

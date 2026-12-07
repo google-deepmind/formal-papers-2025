@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hartosh Singh Bal, "Perfecting the Line
-   Graph", arXiv:2507.23231, https://arxiv.org/abs/2507.23231. Original paper copyright (c) 2025
+   Graph", arXiv:2507.23231v3, https://arxiv.org/abs/2507.23231v3. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -35,7 +35,7 @@ theorems in `SpectrumAndRegular.lean` and `ExamplesAndIteration.lean`:
    refuting the prose display `(p - 5 + √p) / 2` and `(p - 1 - √p) / 2` at `p = 5`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_23231
 

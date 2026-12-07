@@ -25,7 +25,7 @@ import Mathlib.Analysis.Normed.Operator.Extend
 
 Formalizes Theorems 1.16 (`\label{genRealiz-intro}`, `intro.tex:215-231`) and 2.13
 (`\label{genRealiz}`, `singularitiesSAd.tex:117-178`) of Agler--Evans--Lykova--Young,
-*Boundary behavior of functions in the Schur-Agler class of the polydisc* (`arXiv:2508.13742v1`):
+*Boundary behavior of functions in the Schur-Agler class of the polydisc* (`arXiv:2508.13742v2`):
 
 * `GeneralizedModel.nonempty_realization`: contractive generalized realization on `L`.
 * `GeneralizedModel.exists_enlarged_unitaryRealization`: isometric embedding into the separable

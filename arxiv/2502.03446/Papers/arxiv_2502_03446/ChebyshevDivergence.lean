@@ -11,18 +11,21 @@ module
 -/
 
 public import PaperLib.Analysis.ConvexPolyhedronSobolev.FacetGaussGreen
-public import PaperLib.Analysis.ConvexPolyhedronSobolev.FacetStratification
+public import PaperLib.Analysis.LipschitzMaxwellRegularity.DomainGeometry.BoundaryChart
 public import PaperLib.Analysis.OrthogonalPolynomials.ChebyshevBasis
 public import PaperLib.Analysis.SpecialFunctions.ChebyshevIntegral
 public import PaperLib.NumericalAnalysis.Quadrature.GaussLegendreLobatto
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.ChebyshevGauss
 public import Mathlib.LinearAlgebra.Matrix.Diagonal
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import TauCeti.Analysis.BoundedVariation.ReducedBoundary
 public import TauCeti.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Measure
 
+import Papers.arxiv_2502_03446.PolyhedralDomains
+import PaperLib.Analysis.ConvexPolyhedronSobolev.FacetStratification
 import Mathlib.Analysis.Calculus.ContDiff.Polynomial
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.ChebyshevGauss
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
@@ -31,76 +34,52 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 /-!
 # Chebyshev Product Bases, Tensorial Gauss Rules, and Polyhedral Divergence Moments
 
-This module formalizes the algorithmic building blocks for hyperinterpolation-based polyhedral
-quadrature (`arXiv:2502.03446v1`) under standard Lean axioms:
+Formalization of the algorithmic building blocks for hyperinterpolation-based polyhedral quadrature
+(`arXiv:2502.03446v1`, Section 2 and Section 3 Steps `(i)`–`(iii)`) under standard Lean axioms:
 
-1. **Vandermonde-like evaluation matrix and matrix-vector weight computation**: the evaluation
-   matrix `vandermondeEvalMatrix φ P`, diagonal/Hadamard weight-product formulas
-   `diagonal_mulVec_vandermondeEvalMatrix` and `hadamard_vandermondeEvalMatrix`, and
-   polyhedron-independence of the reference-cube matrix.
-2. **Cartesian bounding boxes and affine change of variables**: the reference cube `[-1, 1]^d`
-   (`refCube`), Cartesian box `[a, b]` (`cartBox`), mutual-inverse affine maps `boxFromRef` and
-   `boxToRef`, Jacobian `boxJacobian`, degree-preserving polynomial pullback `boxPullbackPoly`,
-   and measure / Lebesgue integral pushforward theorems.
-3. **Orthonormal product Chebyshev basis and 3D `x`-primitives**: the product Chebyshev measure
-   `chebyshevCubeMeasure d` supported on `[-1, 1]^d` and absolutely continuous with respect to
-   Lebesgue measure, normalized product basis `orthonormalMvChebyshev` spanning
-   `MvPolynomial.restrictTotalDegree (Fin d) ℝ n`, exact `L²` orthonormality, explicit 3D
-   `x`-primitives `chebyshevThreeDXPrimitive` with unconditional partial derivative `∂_x`, exact
-   definite integrals on `[0, x]`, and the counterexample at `k = 3, x = 0` showing that the
-   antiderivative formula without the lower-limit evaluation at `0` fails for odd `k ≥ 3`.
-4. **Tensorial `(n + 1)^d` Gauss–Chebyshev and Gauss–Legendre rules**: positive nodal rules inside
-   `[-1, 1]^d` (and scaled `cartBox a b`) exact on
-   `MvPolynomial.restrictTotalDegree (Fin d) ℝ (2 * n)` for `chebyshevCubeMeasure d` and
-   `volume.restrict (refCube d)` respectively.
-5. **Polyhedral divergence-theorem moment formulas in 3D**: facet-by-facet Gauss–Green `x`-moment
-   identities over bounded presented open and closed convex polyhedra and over finite disjoint
-   polyhedral unions (covering nonconvex and multiply-connected domains), specialized to
-   `orthonormalMvChebyshev` and `chebyshevThreeDXPrimitive`.
-
-## Main declarations
-
-* `Papers.arxiv_2502_03446.vandermondeEvalMatrix`, `diagonal_mulVec_vandermondeEvalMatrix`,
-  `hadamard_vandermondeEvalMatrix`, `vandermondeEvalMatrix_boxPullback_boxFromRef`.
-* `Papers.arxiv_2502_03446.refCube`, `cartBox`, `boxFromRef`, `boxToRef`, `boxJacobian`,
-  `boxPullbackPoly`, `setIntegral_cartBox_eq_boxJacobian_mul_refCube`.
-* `Papers.arxiv_2502_03446.chebyshevCubeMeasure`, `chebyshevNormFactor`,
-  `orthonormalMvChebyshev`, `integral_eval_orthonormalMvChebyshev_mul`,
-  `chebyshevThreeDXPrimitive`, `fderiv_chebyshevThreeDXPrimitive_e0`,
-  `integral_zero_to_x_eval_T`, `integral_zero_to_zero_T_three_ne_paperFormula`.
-* `Papers.arxiv_2502_03446.gaussChebyshevCubeNode`, `gaussChebyshevCubeWeight`,
-  `card_tensorQuadNodes`, `sum_gaussChebyshevCubeWeight_mul_eval`, `gaussLegendreCubeNode`,
-  `gaussLegendreCubeWeight`, `sum_gaussLegendreCubeWeight_mul_eval`.
-* `Papers.arxiv_2502_03446.setIntegral_openPolyhedron_coord0_primitive`,
-  `setIntegral_closedPolyhedron_coord0_primitive`,
-  `setIntegral_biUnion_polyhedra_coord0_primitive`, `shared_facet_flux_cancel`,
-  `setIntegral_openPolyhedron_orthonormalMvChebyshev`,
-  `setIntegral_closedPolyhedron_orthonormalMvChebyshev`.
-
-## Source correspondence
-
-* `main.tex`: Section 2 (lines 128–129, 148–156) and Section 3
-  implementation steps `(i)`–`(iii)` and analytical Chebyshev primitives (lines 170–217).
+1. **Vandermonde-like evaluation matrix and matrix-vector weight computation**:
+   `vandermondeEvalMatrix`, `diagonal_mulVec_vandermondeEvalMatrix`,
+   `hadamard_vandermondeEvalMatrix`, and `vandermondeEvalMatrix_boxPullback_boxFromRef`.
+2. **Cartesian bounding boxes and affine change of variables**: `refCube`, `cartBox`,
+   `boxFromRef`, `boxToRef`, `boxJacobian`, `boxPullbackPoly`, and
+   `setIntegral_cartBox_eq_boxJacobian_mul_refCube`.
+3. **Orthonormal product Chebyshev basis and 3D `x`-primitives**: `chebyshevCubeMeasure`,
+   `orthonormalMvChebyshev`, `integral_eval_orthonormalMvChebyshev_mul`,
+   `chebyshevThreeDXPrimitive`, `chebyshevThreeDXDefinitePrimitive`,
+   `fderiv_chebyshevThreeDXPrimitive_e0`, `fderiv_chebyshevThreeDXDefinitePrimitive_e0`,
+   `eval_chebyshevTAntideriv_zero`, `eval_chebyshevTAntideriv_one_sub_zero`,
+   `integral_zero_to_x_eval_T`, and `integral_zero_to_zero_T_three_ne_paperFormula`.
+4. **Tensorial `(n + 1)^d` Gauss–Chebyshev and Gauss–Legendre rules**: `gaussChebyshevCubeNode`,
+   `gaussChebyshevCubeWeight`, `card_tensorQuadNodes`, `sum_gaussChebyshevCubeWeight_mul_eval`,
+   `gaussLegendreCubeNode`, `gaussLegendreCubeWeight`, and `sum_gaussLegendreCubeWeight_mul_eval`.
+5. **Polyhedral divergence-theorem moment formulas in 3D**:
+   `setIntegral_openPolyhedron_orthonormalMvChebyshev`,
+   `setIntegral_closedPolyhedron_orthonormalMvChebyshev`,
+   `setIntegral_biUnion_polyhedra_orthonormalMvChebyshev`, `shared_facet_flux_cancel`,
+   `setIntegral_isBoundedLipschitzDomain_orthonormalMvChebyshev`,
+   `setIntegral_polyhedralDomain_orthonormalMvChebyshev`, and
+   `setIntegral_isBoundedLipschitzDomain_orthonormalMvChebyshev_definite`.
 
 ## Formalization Notes
 
 * In `main.tex` (arXiv:2502.03446v1, Section 3, lines 206–207),
-  the formula $\int_0^x T_\alpha(x)\,dx = \frac{T_{\alpha+1}(x)}{2(\alpha+1)} -
-  \frac{T_{\alpha-1}(x)}{2(\alpha-1)}$ for $\alpha \ge 2$ omits the lower-limit evaluation at $0$
-  and therefore fails for odd $\alpha \ge 3$ (while the $x$-derivative $\partial_x \Phi_j = \phi_j$
-  used in the divergence theorem holds unconditionally). See
-  `Papers.arxiv_2502_03446.integral_zero_to_zero_T_three_ne_paperFormula` and
-  `Papers.arxiv_2502_03446.integral_zero_to_x_eval_T_of_even`.
+  $\int_0^x T_\alpha(x)\,dx = \frac{T_{\alpha+1}(x)}{2(\alpha+1)} -
+  \frac{T_{\alpha-1}(x)}{2(\alpha-1)}$ for $\alpha \ge 2$ omits the lower-limit evaluation
+  $-A_\alpha(0)$ and therefore fails for odd $\alpha \ge 3$ (see
+  `Papers.arxiv_2502_03446.integral_zero_to_zero_T_three_ne_paperFormula`). Both
+  `chebyshevThreeDXPrimitive` (indefinite `x`-antiderivative) and
+  `chebyshevThreeDXDefinitePrimitive` (`x ↦ ∫ t in 0..x, T_{α 0}(t)`, vanishing at `x = 0`) share
+  the exact same partial derivative `∂_x Φ_α = φ_α` and divergence-theorem surface moments.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
 namespace Papers.arxiv_2502_03446
 
 open MeasureTheory Polynomial
-open scoped Matrix RealInnerProductSpace
+open scoped InnerProductSpace Matrix RealInnerProductSpace
 
 /-! ### 1. Step (iii): Vandermonde-like Matrix & Matrix-Vector Weight Product -/
 
@@ -114,12 +93,12 @@ def vandermondeEvalMatrix {d : ℕ} {ι κ : Type*}
 
 theorem vandermondeEvalMatrix_def {d : ℕ} {ι κ : Type*}
     (φ : ι → MvPolynomial (Fin d) ℝ) (P : κ → Fin d → ℝ) :
-    vandermondeEvalMatrix φ P = Matrix.of fun i j ↦ MvPolynomial.eval (P i) (φ j) := rfl
+    vandermondeEvalMatrix φ P = Matrix.of fun i j ↦ MvPolynomial.eval (P i) (φ j) := by rfl
 
 @[simp, grind =]
 theorem vandermondeEvalMatrix_apply {d : ℕ} {ι κ : Type*}
     (φ : ι → MvPolynomial (Fin d) ℝ) (P : κ → Fin d → ℝ) (i : κ) (j : ι) :
-    vandermondeEvalMatrix φ P i j = MvPolynomial.eval (P i) (φ j) := rfl
+    vandermondeEvalMatrix φ P i j = MvPolynomial.eval (P i) (φ j) := by rfl
 
 /-- Diagonal matrix scaling of the Vandermonde matrix-vector product `diag(u) *ᵥ (V *ᵥ m)`. -/
 theorem diagonal_mulVec_vandermondeEvalMatrix {d : ℕ} {ι κ : Type*}
@@ -168,9 +147,9 @@ def refCube (d : ℕ) : Set (Fin d → ℝ) :=
   Set.pi Set.univ fun _ ↦ Set.Icc (-1 : ℝ) 1
 
 theorem refCube_def (d : ℕ) :
-    refCube d = Set.pi Set.univ fun _ ↦ Set.Icc (-1 : ℝ) 1 := rfl
+    refCube d = Set.pi Set.univ fun _ ↦ Set.Icc (-1 : ℝ) 1 := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_refCube_iff {d : ℕ} {x : Fin d → ℝ} :
     x ∈ refCube d ↔ ∀ k : Fin d, x k ∈ Set.Icc (-1 : ℝ) 1 := by
   rw [refCube_def, Set.mem_univ_pi]
@@ -180,9 +159,9 @@ def cartBox {d : ℕ} (a b : Fin d → ℝ) : Set (Fin d → ℝ) :=
   Set.pi Set.univ fun k ↦ Set.Icc (a k) (b k)
 
 theorem cartBox_def {d : ℕ} (a b : Fin d → ℝ) :
-    cartBox a b = Set.pi Set.univ fun k ↦ Set.Icc (a k) (b k) := rfl
+    cartBox a b = Set.pi Set.univ fun k ↦ Set.Icc (a k) (b k) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_cartBox_iff {d : ℕ} {a b y : Fin d → ℝ} :
     y ∈ cartBox a b ↔ ∀ k : Fin d, y k ∈ Set.Icc (a k) (b k) := by
   rw [cartBox_def, Set.mem_univ_pi]
@@ -205,11 +184,11 @@ def boxFromRef {d : ℕ} (a b : Fin d → ℝ) (x : Fin d → ℝ) : Fin d → �
   fun k ↦ (a k + b k) / 2 + ((b k - a k) / 2) * x k
 
 theorem boxFromRef_def {d : ℕ} (a b : Fin d → ℝ) :
-    boxFromRef a b = fun x k ↦ (a k + b k) / 2 + ((b k - a k) / 2) * x k := rfl
+    boxFromRef a b = fun x k ↦ (a k + b k) / 2 + ((b k - a k) / 2) * x k := by rfl
 
 @[simp, grind =]
 theorem boxFromRef_apply {d : ℕ} (a b x : Fin d → ℝ) (k : Fin d) :
-    boxFromRef a b x k = (a k + b k) / 2 + ((b k - a k) / 2) * x k := rfl
+    boxFromRef a b x k = (a k + b k) / 2 + ((b k - a k) / 2) * x k := by rfl
 
 /-- Inverse affine map from the Cartesian box `[a, b]` to the reference cube `[-1, 1]^d`:
 `y k ↦ (2 * y k - (a k + b k)) / (b k - a k)`. -/
@@ -217,18 +196,18 @@ def boxToRef {d : ℕ} (a b : Fin d → ℝ) (y : Fin d → ℝ) : Fin d → ℝ
   fun k ↦ (2 * y k - (a k + b k)) / (b k - a k)
 
 theorem boxToRef_def {d : ℕ} (a b : Fin d → ℝ) :
-    boxToRef a b = fun y k ↦ (2 * y k - (a k + b k)) / (b k - a k) := rfl
+    boxToRef a b = fun y k ↦ (2 * y k - (a k + b k)) / (b k - a k) := by rfl
 
 @[simp, grind =]
 theorem boxToRef_apply {d : ℕ} (a b y : Fin d → ℝ) (k : Fin d) :
-    boxToRef a b y k = (2 * y k - (a k + b k)) / (b k - a k) := rfl
+    boxToRef a b y k = (2 * y k - (a k + b k)) / (b k - a k) := by rfl
 
 /-- Constant Jacobian determinant `∏ k, (b k - a k) / 2` of `boxFromRef a b`. -/
 def boxJacobian {d : ℕ} (a b : Fin d → ℝ) : ℝ :=
   ∏ k : Fin d, ((b k - a k) / 2)
 
 theorem boxJacobian_def {d : ℕ} (a b : Fin d → ℝ) :
-    boxJacobian a b = ∏ k : Fin d, ((b k - a k) / 2) := rfl
+    boxJacobian a b = ∏ k : Fin d, ((b k - a k) / 2) := by rfl
 
 theorem boxJacobian_pos {d : ℕ} {a b : Fin d → ℝ} (hab : ∀ k, a k < b k) :
     0 < boxJacobian a b :=
@@ -289,11 +268,11 @@ def boxMeasurableEquiv {d : ℕ} {a b : Fin d → ℝ} (hab : ∀ k, a k < b k) 
 
 @[simp, grind =]
 theorem boxMeasurableEquiv_apply {d : ℕ} {a b : Fin d → ℝ} (hab : ∀ k, a k < b k)
-    (x : Fin d → ℝ) : boxMeasurableEquiv hab x = boxFromRef a b x := rfl
+    (x : Fin d → ℝ) : boxMeasurableEquiv hab x = boxFromRef a b x := by rfl
 
 @[simp, grind =]
 theorem boxMeasurableEquiv_symm_apply {d : ℕ} {a b : Fin d → ℝ} (hab : ∀ k, a k < b k)
-    (y : Fin d → ℝ) : (boxMeasurableEquiv hab).symm y = boxToRef a b y := rfl
+    (y : Fin d → ℝ) : (boxMeasurableEquiv hab).symm y = boxToRef a b y := by rfl
 
 /-- Pullback of a multivariate polynomial `p` on the reference cube to the Cartesian box `[a, b]`
 via `y ↦ p (boxToRef a b y)`. -/
@@ -307,7 +286,7 @@ theorem boxPullbackPoly_def {d : ℕ} (a b : Fin d → ℝ) (p : MvPolynomial (F
     boxPullbackPoly a b p =
       MvPolynomial.aeval
         (fun k ↦ MvPolynomial.C (2 / (b k - a k)) * MvPolynomial.X k -
-          MvPolynomial.C ((a k + b k) / (b k - a k))) p := rfl
+          MvPolynomial.C ((a k + b k) / (b k - a k))) p := by rfl
 
 private lemma eval_aeval_mv {σ : Type*} (f : σ → MvPolynomial σ ℝ) (p : MvPolynomial σ ℝ)
     (y : σ → ℝ) :
@@ -442,7 +421,7 @@ def chebyshevCubeMeasure (d : ℕ) : Measure (Fin d → ℝ) :=
   Measure.pi fun _ : Fin d ↦ Polynomial.Chebyshev.measureT
 
 theorem chebyshevCubeMeasure_def (d : ℕ) :
-    chebyshevCubeMeasure d = Measure.pi fun _ : Fin d ↦ Polynomial.Chebyshev.measureT := rfl
+    chebyshevCubeMeasure d = Measure.pi fun _ : Fin d ↦ Polynomial.Chebyshev.measureT := by rfl
 
 /-- The product Chebyshev measure `chebyshevCubeMeasure d` is finite. -/
 instance isFiniteMeasure_chebyshevCubeMeasure (d : ℕ) :
@@ -487,7 +466,7 @@ def chebyshevNormFactor (k : ℕ) : ℝ :=
 
 theorem chebyshevNormFactor_def (k : ℕ) :
     chebyshevNormFactor k =
-      if k = 0 then 1 / Real.sqrt Real.pi else Real.sqrt (2 / Real.pi) := rfl
+      if k = 0 then 1 / Real.sqrt Real.pi else Real.sqrt (2 / Real.pi) := by rfl
 
 @[simp] theorem chebyshevNormFactor_zero : chebyshevNormFactor 0 = 1 / Real.sqrt Real.pi := by
   simp [chebyshevNormFactor_def]
@@ -521,7 +500,7 @@ def orthonormalMvChebyshev (d n : ℕ) (α : {α : Fin d → ℕ // ∑ k, α k 
 theorem orthonormalMvChebyshev_def (d n : ℕ) (α : {α : Fin d → ℕ // ∑ k, α k ≤ n}) :
     orthonormalMvChebyshev d n α =
       MvPolynomial.C (∏ k : Fin d, chebyshevNormFactor (α.1 k)) *
-        Polynomial.Chebyshev.mvChebyshev ℝ α.1 := rfl
+        Polynomial.Chebyshev.mvChebyshev ℝ α.1 := by rfl
 
 @[simp, grind =]
 theorem eval_orthonormalMvChebyshev (d n : ℕ) (α : {α : Fin d → ℕ // ∑ k, α k ≤ n})
@@ -634,7 +613,7 @@ theorem chebyshevThreeDXPrimitive_def (α : Fin 3 → ℕ) :
       MvPolynomial.C (∏ k : Fin 3, chebyshevNormFactor (α k)) *
         ((Polynomial.Chebyshev.chebyshevTAntideriv (α 0)).aeval (MvPolynomial.X 0) *
           (Polynomial.Chebyshev.T ℝ (α 1)).aeval (MvPolynomial.X 1) *
-          (Polynomial.Chebyshev.T ℝ (α 2)).aeval (MvPolynomial.X 2)) := rfl
+          (Polynomial.Chebyshev.T ℝ (α 2)).aeval (MvPolynomial.X 2)) := by rfl
 
 private lemma eval_aeval_X {σ : Type*} (k : σ) (p : ℝ[X]) (x : σ → ℝ) :
     MvPolynomial.eval x (p.aeval (MvPolynomial.X k : MvPolynomial σ ℝ)) = p.eval (x k) := by
@@ -709,72 +688,153 @@ private lemma contDiff_eval_poly1D (q : ℝ[X]) (m : WithTop ℕ∞) :
   simpa [Polynomial.aeval_def, Polynomial.eval₂_eq_eval_map] using q.contDiff_aeval (𝕜 := ℝ) m
 
 theorem contDiff_eval_chebyshevThreeDXPrimitive (α : Fin 3 → ℕ) (m : WithTop ℕ∞) :
-    ContDiff ℝ m
-      (fun p : EuclideanSpace ℝ (Fin 3) ↦
-        MvPolynomial.eval (WithLp.ofLp p) (chebyshevThreeDXPrimitive α)) := by
-  have hlin : ContDiff ℝ m (fun p : EuclideanSpace ℝ (Fin 3) ↦ WithLp.ofLp p) :=
-    (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 3 ↦ ℝ)).contDiff
+    ContDiff ℝ m (fun p : EuclideanSpace ℝ (Fin 3) ↦
+      MvPolynomial.eval (WithLp.ofLp p) (chebyshevThreeDXPrimitive α)) := by
   have hpoly : ContDiff ℝ m
       (fun x : Fin 3 → ℝ ↦ MvPolynomial.eval x (chebyshevThreeDXPrimitive α)) := by
-    have heq : (fun x : Fin 3 → ℝ ↦ MvPolynomial.eval x (chebyshevThreeDXPrimitive α)) =
-        fun x ↦ (∏ k : Fin 3, chebyshevNormFactor (α k)) *
+    rw [show (fun x : Fin 3 → ℝ ↦ MvPolynomial.eval x (chebyshevThreeDXPrimitive α)) = fun x ↦
+        (∏ k : Fin 3, chebyshevNormFactor (α k)) *
           ((Polynomial.Chebyshev.chebyshevTAntideriv (α 0)).eval (x 0) *
             (Polynomial.Chebyshev.T ℝ (α 1)).eval (x 1) *
-            (Polynomial.Chebyshev.T ℝ (α 2)).eval (x 2)) :=
-      funext (eval_chebyshevThreeDXPrimitive α)
-    rw [heq]
-    have h0 := (contDiff_eval_poly1D (Polynomial.Chebyshev.chebyshevTAntideriv (α 0)) m).comp
-      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 3 ↦ ℝ) 0).contDiff
-    have h1 := (contDiff_eval_poly1D (Polynomial.Chebyshev.T ℝ (α 1)) m).comp
-      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 3 ↦ ℝ) 1).contDiff
-    have h2 := (contDiff_eval_poly1D (Polynomial.Chebyshev.T ℝ (α 2)) m).comp
-      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 3 ↦ ℝ) 2).contDiff
-    exact contDiff_const.mul ((h0.mul h1).mul h2)
-  exact hpoly.comp hlin
+            (Polynomial.Chebyshev.T ℝ (α 2)).eval (x 2)) from
+      funext (eval_chebyshevThreeDXPrimitive α)]
+    exact contDiff_const.mul ((((contDiff_eval_poly1D (Polynomial.Chebyshev.chebyshevTAntideriv
+      (α 0)) m).comp (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 3 ↦ ℝ) 0).contDiff).mul
+      ((contDiff_eval_poly1D (Polynomial.Chebyshev.T ℝ (α 1)) m).comp
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 3 ↦ ℝ) 1).contDiff)).mul
+      ((contDiff_eval_poly1D (Polynomial.Chebyshev.T ℝ (α 2)) m).comp
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 3 ↦ ℝ) 2).contDiff))
+  exact hpoly.comp (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 3 ↦ ℝ)).contDiff
 
 /-- Directional derivative of `chebyshevThreeDXPrimitive α` along `e₀ = EuclideanSpace.single 0 1`
 in `EuclideanSpace ℝ (Fin 3)`. -/
 theorem fderiv_chebyshevThreeDXPrimitive_e0 (α : Fin 3 → ℕ) (p : EuclideanSpace ℝ (Fin 3)) :
     fderiv ℝ (fun q : EuclideanSpace ℝ (Fin 3) ↦
         MvPolynomial.eval (WithLp.ofLp q) (chebyshevThreeDXPrimitive α))
-      p (EuclideanSpace.single 0 1) =
-      MvPolynomial.eval (WithLp.ofLp p)
+      p (EuclideanSpace.single 0 1) = MvPolynomial.eval (WithLp.ofLp p)
         (MvPolynomial.C (∏ k : Fin 3, chebyshevNormFactor (α k)) *
           Polynomial.Chebyshev.mvChebyshev ℝ α) := by
-  let Φ : EuclideanSpace ℝ (Fin 3) → ℝ :=
-    fun q ↦ MvPolynomial.eval (WithLp.ofLp q) (chebyshevThreeDXPrimitive α)
+  let Φ : EuclideanSpace ℝ (Fin 3) → ℝ := fun q ↦ MvPolynomial.eval (WithLp.ofLp q)
+    (chebyshevThreeDXPrimitive α)
   have hdiff : DifferentiableAt ℝ Φ p :=
     ((contDiff_eval_chebyshevThreeDXPrimitive α 1).differentiable one_ne_zero) p
-  have haff : HasDerivAt (fun t : ℝ ↦ p + t • EuclideanSpace.single 0 (1 : ℝ))
-      (EuclideanSpace.single 0 (1 : ℝ)) (0 : ℝ) := by
-    simpa using ((hasDerivAt_id (0 : ℝ)).smul_const (EuclideanSpace.single 0 (1 : ℝ))).const_add p
-  have h0 : HasFDerivAt Φ (fderiv ℝ Φ p) (p + (0 : ℝ) • EuclideanSpace.single 0 (1 : ℝ)) := by
-    simpa using hdiff.hasFDerivAt
   have hline : HasDerivAt (Φ ∘ fun t : ℝ ↦ p + t • EuclideanSpace.single 0 (1 : ℝ))
-      (fderiv ℝ Φ p (EuclideanSpace.single 0 1)) (0 : ℝ) := h0.comp_hasDerivAt (0 : ℝ) haff
-  have hcoord : (Φ ∘ fun t : ℝ ↦ p + t • EuclideanSpace.single 0 (1 : ℝ)) =
-      fun t : ℝ ↦ MvPolynomial.eval (Function.update (WithLp.ofLp p) 0 (p 0 + t))
-        (chebyshevThreeDXPrimitive α) := by
-    ext t; exact congrArg (fun x ↦ MvPolynomial.eval x (chebyshevThreeDXPrimitive α))
-      (funext fun k ↦ by fin_cases k <;> simp [Function.update])
-  have hd0 : HasDerivAt (fun t : ℝ ↦ MvPolynomial.eval (Function.update (WithLp.ofLp p) 0 t)
-        (chebyshevThreeDXPrimitive α))
-      (MvPolynomial.eval (WithLp.ofLp p)
-        (MvPolynomial.C (∏ k : Fin 3, chebyshevNormFactor (α k)) *
-          Polynomial.Chebyshev.mvChebyshev ℝ α))
-      ((WithLp.ofLp p) 0 + (0 : ℝ)) := by
+      (fderiv ℝ Φ p (EuclideanSpace.single 0 1)) (0 : ℝ) :=
+    (by simpa using hdiff.hasFDerivAt : HasFDerivAt Φ (fderiv ℝ Φ p)
+      (p + (0 : ℝ) • EuclideanSpace.single 0 (1 : ℝ))).comp_hasDerivAt (0 : ℝ) (by
+        simpa using ((hasDerivAt_id (0 : ℝ)).smul_const
+          (EuclideanSpace.single 0 (1 : ℝ))).const_add p)
+  have hcoord : (Φ ∘ fun t : ℝ ↦ p + t • EuclideanSpace.single 0 (1 : ℝ)) = fun t : ℝ ↦
+      MvPolynomial.eval (Function.update (WithLp.ofLp p) 0 (p 0 + t))
+        (chebyshevThreeDXPrimitive α) := funext fun t ↦ congrArg (fun x ↦
+    MvPolynomial.eval x (chebyshevThreeDXPrimitive α))
+    (funext fun k ↦ by fin_cases k <;> simp [Function.update])
+  have hd₁ : HasDerivAt (fun t : ℝ ↦ MvPolynomial.eval
+        (Function.update (WithLp.ofLp p) 0 t) (chebyshevThreeDXPrimitive α))
+      (MvPolynomial.eval (WithLp.ofLp p) (MvPolynomial.C (∏ k : Fin 3, chebyshevNormFactor (α k)) *
+        Polynomial.Chebyshev.mvChebyshev ℝ α)) ((WithLp.ofLp p) 0 + 0) := by
     simpa [add_zero] using hasDerivAt_chebyshevThreeDXPrimitive_coord0 α (WithLp.ofLp p)
-  have hshift : HasDerivAt (fun t : ℝ ↦ (WithLp.ofLp p) 0 + t) 1 (0 : ℝ) := by
+  have hd₂ : HasDerivAt (fun t : ℝ ↦ (WithLp.ofLp p) 0 + t) 1 (0 : ℝ) := by
     simpa using (hasDerivAt_id (0 : ℝ)).const_add ((WithLp.ofLp p) 0)
-  have hcomp : HasDerivAt
-      (fun t : ℝ ↦ MvPolynomial.eval (Function.update (WithLp.ofLp p) 0 (p 0 + t))
-        (chebyshevThreeDXPrimitive α))
-      (MvPolynomial.eval (WithLp.ofLp p)
-        (MvPolynomial.C (∏ k : Fin 3, chebyshevNormFactor (α k)) *
-          Polynomial.Chebyshev.mvChebyshev ℝ α))
-      (0 : ℝ) := by
-    simpa [Function.comp_def] using HasDerivAt.comp (0 : ℝ) hd0 hshift
+  have hcomp : HasDerivAt (fun t : ℝ ↦ MvPolynomial.eval
+        (Function.update (WithLp.ofLp p) 0 (p 0 + t)) (chebyshevThreeDXPrimitive α))
+      (MvPolynomial.eval (WithLp.ofLp p) (MvPolynomial.C (∏ k : Fin 3, chebyshevNormFactor (α k)) *
+        Polynomial.Chebyshev.mvChebyshev ℝ α)) (0 : ℝ) := by
+    simpa [Function.comp_def, mul_one] using hd₁.comp (0 : ℝ) hd₂
   rw [hcoord] at hline; exact hline.unique hcomp
+
+/-- Explicit definite `x`-primitive `c_α * (∫ t in 0..x, T_{α 0}(t)) * T_{α 1}(y) * T_{α 2}(z)`
+vanishing at `x = 0` (`main.tex`, Section 3, lines 206–207, including `-A_{α 0}(0)`). -/
+def chebyshevThreeDXDefinitePrimitive (α : Fin 3 → ℕ) : MvPolynomial (Fin 3) ℝ :=
+  MvPolynomial.C (∏ k : Fin 3, chebyshevNormFactor (α k)) *
+    ((Polynomial.Chebyshev.chebyshevTAntideriv (α 0) -
+        Polynomial.C ((Polynomial.Chebyshev.chebyshevTAntideriv (α 0)).eval 0)).aeval
+        (MvPolynomial.X 0) *
+      (Polynomial.Chebyshev.T ℝ (α 1)).aeval (MvPolynomial.X 1) *
+      (Polynomial.Chebyshev.T ℝ (α 2)).aeval (MvPolynomial.X 2))
+
+theorem chebyshevThreeDXDefinitePrimitive_def (α : Fin 3 → ℕ) :
+    chebyshevThreeDXDefinitePrimitive α = MvPolynomial.C (∏ k : Fin 3, chebyshevNormFactor (α k)) *
+      ((Polynomial.Chebyshev.chebyshevTAntideriv (α 0) -
+          Polynomial.C ((Polynomial.Chebyshev.chebyshevTAntideriv (α 0)).eval 0)).aeval
+          (MvPolynomial.X 0) *
+        (Polynomial.Chebyshev.T ℝ (α 1)).aeval (MvPolynomial.X 1) *
+        (Polynomial.Chebyshev.T ℝ (α 2)).aeval (MvPolynomial.X 2)) := by rfl
+
+@[simp, grind =]
+theorem eval_chebyshevThreeDXDefinitePrimitive (α : Fin 3 → ℕ) (P : Fin 3 → ℝ) :
+    MvPolynomial.eval P (chebyshevThreeDXDefinitePrimitive α) =
+      (∏ k : Fin 3, chebyshevNormFactor (α k)) *
+        ((∫ t in (0 : ℝ)..P 0, (Polynomial.Chebyshev.T ℝ (α 0)).eval t) *
+          (Polynomial.Chebyshev.T ℝ (α 1)).eval (P 1) *
+          (Polynomial.Chebyshev.T ℝ (α 2)).eval (P 2)) := by
+  rw [chebyshevThreeDXDefinitePrimitive_def, map_mul, MvPolynomial.eval_C, map_mul, map_mul,
+    eval_aeval_X, eval_aeval_X, eval_aeval_X, Polynomial.eval_sub, Polynomial.eval_C,
+    Polynomial.Chebyshev.integral_eval_T]
+
+private lemma eval_chebyshevThreeDXDefinitePrimitive_eq_sub (α : Fin 3 → ℕ) (P : Fin 3 → ℝ) :
+    MvPolynomial.eval P (chebyshevThreeDXDefinitePrimitive α) =
+      MvPolynomial.eval P (chebyshevThreeDXPrimitive α) - ((∏ k : Fin 3, chebyshevNormFactor (α k))
+        * (Polynomial.Chebyshev.chebyshevTAntideriv (α 0)).eval 0) *
+          ((Polynomial.Chebyshev.T ℝ (α 1)).eval (P 1) *
+            (Polynomial.Chebyshev.T ℝ (α 2)).eval (P 2)) := by
+  rw [eval_chebyshevThreeDXDefinitePrimitive, eval_chebyshevThreeDXPrimitive,
+    Polynomial.Chebyshev.integral_eval_T]; ring
+
+theorem contDiff_eval_chebyshevThreeDXDefinitePrimitive (α : Fin 3 → ℕ) (m : WithTop ℕ∞) :
+    ContDiff ℝ m (fun p : EuclideanSpace ℝ (Fin 3) ↦
+      MvPolynomial.eval (WithLp.ofLp p) (chebyshevThreeDXDefinitePrimitive α)) := by
+  rw [show (fun p : EuclideanSpace ℝ (Fin 3) ↦
+      MvPolynomial.eval (WithLp.ofLp p) (chebyshevThreeDXDefinitePrimitive α)) =
+      fun p ↦ MvPolynomial.eval (WithLp.ofLp p) (chebyshevThreeDXPrimitive α) -
+        ((∏ k : Fin 3, chebyshevNormFactor (α k)) * (Polynomial.Chebyshev.chebyshevTAntideriv
+          (α 0)).eval 0) * ((Polynomial.Chebyshev.T ℝ (α 1)).eval (p 1) *
+            (Polynomial.Chebyshev.T ℝ (α 2)).eval (p 2)) from
+    funext fun p ↦ eval_chebyshevThreeDXDefinitePrimitive_eq_sub α (WithLp.ofLp p)]
+  have hlin : ContDiff ℝ m (fun p : EuclideanSpace ℝ (Fin 3) ↦ WithLp.ofLp p) :=
+    (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 3 ↦ ℝ)).contDiff
+  exact (contDiff_eval_chebyshevThreeDXPrimitive α m).sub (contDiff_const.mul
+    (((contDiff_eval_poly1D (Polynomial.Chebyshev.T ℝ (α 1)) m).comp ((ContinuousLinearMap.proj
+        (R := ℝ) (φ := fun _ : Fin 3 ↦ ℝ) 1).contDiff.comp hlin)).mul
+      ((contDiff_eval_poly1D (Polynomial.Chebyshev.T ℝ (α 2)) m).comp ((ContinuousLinearMap.proj
+        (R := ℝ) (φ := fun _ : Fin 3 ↦ ℝ) 2).contDiff.comp hlin))))
+
+theorem fderiv_chebyshevThreeDXDefinitePrimitive_e0 (α : Fin 3 → ℕ)
+    (p : EuclideanSpace ℝ (Fin 3)) :
+    fderiv ℝ (fun q : EuclideanSpace ℝ (Fin 3) ↦
+        MvPolynomial.eval (WithLp.ofLp q) (chebyshevThreeDXDefinitePrimitive α))
+      p (EuclideanSpace.single 0 1) = MvPolynomial.eval (WithLp.ofLp p)
+        (MvPolynomial.C (∏ k : Fin 3, chebyshevNormFactor (α k)) *
+          Polynomial.Chebyshev.mvChebyshev ℝ α) := by
+  let Φ₁ : EuclideanSpace ℝ (Fin 3) → ℝ := fun q ↦ MvPolynomial.eval (WithLp.ofLp q)
+    (chebyshevThreeDXPrimitive α)
+  let Φ₂ : EuclideanSpace ℝ (Fin 3) → ℝ := fun q ↦
+    ((∏ k : Fin 3, chebyshevNormFactor (α k)) * (Polynomial.Chebyshev.chebyshevTAntideriv
+      (α 0)).eval 0) * ((Polynomial.Chebyshev.T ℝ (α 1)).eval (q 1) *
+        (Polynomial.Chebyshev.T ℝ (α 2)).eval (q 2))
+  have hsub_fn : (fun q : EuclideanSpace ℝ (Fin 3) ↦
+      MvPolynomial.eval (WithLp.ofLp q) (chebyshevThreeDXDefinitePrimitive α)) = Φ₁ - Φ₂ :=
+    funext fun q ↦ eval_chebyshevThreeDXDefinitePrimitive_eq_sub α (WithLp.ofLp q)
+  have hlin : ContDiff ℝ 1 (fun q : EuclideanSpace ℝ (Fin 3) ↦ WithLp.ofLp q) :=
+    (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 3 ↦ ℝ)).contDiff
+  have hd₁ : DifferentiableAt ℝ Φ₁ p :=
+    ((contDiff_eval_chebyshevThreeDXPrimitive α 1).differentiable one_ne_zero) p
+  have hd₂ : DifferentiableAt ℝ Φ₂ p := ((contDiff_const.mul
+    (((contDiff_eval_poly1D (Polynomial.Chebyshev.T ℝ (α 1)) 1).comp ((ContinuousLinearMap.proj
+        (R := ℝ) (φ := fun _ : Fin 3 ↦ ℝ) 1).contDiff.comp hlin)).mul
+      ((contDiff_eval_poly1D (Polynomial.Chebyshev.T ℝ (α 2)) 1).comp ((ContinuousLinearMap.proj
+        (R := ℝ) (φ := fun _ : Fin 3 ↦ ℝ) 2).contDiff.comp hlin)))).differentiable
+    one_ne_zero) p
+  have hline₂ : HasDerivAt (Φ₂ ∘ fun t : ℝ ↦ p + t • EuclideanSpace.single 0 (1 : ℝ))
+      (fderiv ℝ Φ₂ p (EuclideanSpace.single 0 1)) (0 : ℝ) :=
+    (by simpa using hd₂.hasFDerivAt : HasFDerivAt Φ₂ (fderiv ℝ Φ₂ p)
+      (p + (0 : ℝ) • EuclideanSpace.single 0 (1 : ℝ))).comp_hasDerivAt (0 : ℝ) (by simpa using
+        ((hasDerivAt_id (0 : ℝ)).smul_const (EuclideanSpace.single 0 (1 : ℝ))).const_add p)
+  have hf₂0 : fderiv ℝ Φ₂ p (EuclideanSpace.single 0 1) = 0 :=
+    hline₂.unique ((show (Φ₂ ∘ fun t : ℝ ↦ p + t • EuclideanSpace.single 0 (1 : ℝ)) =
+      fun _ ↦ Φ₂ p from funext fun t ↦ by simp [Φ₂]) ▸ hasDerivAt_const (0 : ℝ) (Φ₂ p))
+  rw [hsub_fn, fderiv_sub hd₁ hd₂, sub_apply, hf₂0, sub_zero]
+  exact fderiv_chebyshevThreeDXPrimitive_e0 α p
 
 /-- Exact definite integral of `(T ℝ k).eval` from `0` to `x`. -/
 theorem integral_zero_to_x_eval_T (k : ℕ) (x : ℝ) :
@@ -785,11 +845,10 @@ theorem integral_zero_to_x_eval_T (k : ℕ) (x : ℝ) :
 
 private lemma eval_T_odd_zero (m : ℕ) :
     (Polynomial.Chebyshev.T ℝ (↑(2 * m + 1) : ℤ)).eval 0 = 0 := by
-  have h0 : (0 : ℝ) ∈ Set.Icc (-1 : ℝ) 1 := by norm_num
-  rw [Polynomial.Chebyshev.eval_T_eq_cos_arccos (2 * m + 1) h0, Real.arccos_zero]
-  have harg : ((2 * m + 1 : ℕ) : ℝ) * (Real.pi / 2) = Real.pi / 2 + (m : ℝ) * Real.pi := by
-    push_cast; ring
-  rw [harg, Real.cos_add_nat_mul_pi]; simp
+  rw [Polynomial.Chebyshev.eval_T_eq_cos_arccos (2 * m + 1) (by norm_num), Real.arccos_zero,
+    show ((2 * m + 1 : ℕ) : ℝ) * (Real.pi / 2) = Real.pi / 2 + (m : ℝ) * Real.pi by
+      push_cast; ring, Real.cos_add_nat_mul_pi]
+  simp
 
 /-- When `k ≥ 2` is even, `chebyshevTAntideriv k` vanishes at `0`, so the formula
 `∫ t in 0..x, T_k(t) = T_{k+1}(x) / (2 * (k + 1)) - T_{k-1}(x) / (2 * (k - 1))` holds
@@ -800,8 +859,7 @@ theorem integral_zero_to_x_eval_T_of_even {k : ℕ} (hk2 : 2 ≤ k) (hke : Even 
         (Polynomial.Chebyshev.T ℝ ↑(k - 1)).eval x / (2 * ((k : ℝ) - 1)) := by
   rw [integral_zero_to_x_eval_T, eval_chebyshevTAntideriv_of_two_le hk2 x,
     eval_chebyshevTAntideriv_of_two_le hk2 0]
-  obtain ⟨m, rfl⟩ := hke
-  have hm1 : 1 ≤ m := by omega
+  obtain ⟨m, rfl⟩ := hke; have hm1 : 1 ≤ m := by omega
   rw [show (↑(m + m) + 1 : ℤ) = ↑(2 * m + 1) by omega, eval_T_odd_zero m,
     show (↑(m + m - 1) : ℤ) = ↑(2 * (m - 1) + 1) by omega, eval_T_odd_zero (m - 1)]
   simp
@@ -823,31 +881,27 @@ theorem integral_zero_to_zero_T_three_ne_paperFormula :
   rw [intervalIntegral.integral_same, hT4, hT2]; norm_num
 
 end ChebyshevBasisAndPrimitives
-
 /-! ### 4. Tensorial `(n + 1)^d` Gauss–Chebyshev and Gauss–Legendre Rules on `[-1, 1]^d` -/
-
 section TensorialQuadrature
 
 /-- 1D Gauss–Chebyshev node on `[-1, 1]`: `cos ((2 * i + 1) / (2 * (n + 1)) * π)`. -/
 def gaussChebyshevNode (n : ℕ) (i : Fin (n + 1)) : ℝ :=
   Real.cos ((2 * (i : ℝ) + 1) / (2 * (n + 1 : ℝ)) * Real.pi)
 
-theorem gaussChebyshevNode_def (n : ℕ) (i : Fin (n + 1)) :
-    gaussChebyshevNode n i = Real.cos ((2 * (i : ℝ) + 1) / (2 * (n + 1 : ℝ)) * Real.pi) := rfl
+theorem gaussChebyshevNode_def (n : ℕ) (i : Fin (n + 1)) : gaussChebyshevNode n i =
+    Real.cos ((2 * (i : ℝ) + 1) / (2 * (n + 1 : ℝ)) * Real.pi) := by rfl
 
-@[simp, grind =]
-theorem gaussChebyshevNode_apply (n : ℕ) (i : Fin (n + 1)) :
-    gaussChebyshevNode n i = Real.cos ((2 * (i : ℝ) + 1) / (2 * (n + 1 : ℝ)) * Real.pi) := rfl
+@[simp, grind =] theorem gaussChebyshevNode_apply (n : ℕ) (i : Fin (n + 1)) :
+    gaussChebyshevNode n i = Real.cos ((2 * (i : ℝ) + 1) / (2 * (n + 1 : ℝ)) * Real.pi) := by rfl
 
 /-- 1D Gauss–Chebyshev weight: `π / (n + 1)`. -/
 def gaussChebyshevWeight (n : ℕ) (_ : Fin (n + 1)) : ℝ := Real.pi / (n + 1 : ℝ)
 
 theorem gaussChebyshevWeight_def (n : ℕ) (i : Fin (n + 1)) :
-    gaussChebyshevWeight n i = Real.pi / (n + 1 : ℝ) := rfl
+    gaussChebyshevWeight n i = Real.pi / (n + 1 : ℝ) := by rfl
 
-@[simp, grind =]
-theorem gaussChebyshevWeight_apply (n : ℕ) (i : Fin (n + 1)) :
-    gaussChebyshevWeight n i = Real.pi / (n + 1 : ℝ) := rfl
+@[simp, grind =] theorem gaussChebyshevWeight_apply (n : ℕ) (i : Fin (n + 1)) :
+    gaussChebyshevWeight n i = Real.pi / (n + 1 : ℝ) := by rfl
 
 theorem gaussChebyshevWeight_pos (n : ℕ) (i : Fin (n + 1)) : 0 < gaussChebyshevWeight n i := by
   rw [gaussChebyshevWeight_def]; positivity
@@ -875,22 +929,20 @@ def gaussChebyshevCubeNode (d n : ℕ) (idx : Fin d → Fin (n + 1)) : Fin d →
   fun k ↦ gaussChebyshevNode n (idx k)
 
 theorem gaussChebyshevCubeNode_def (d n : ℕ) (idx : Fin d → Fin (n + 1)) :
-    gaussChebyshevCubeNode d n idx = fun k ↦ gaussChebyshevNode n (idx k) := rfl
+    gaussChebyshevCubeNode d n idx = fun k ↦ gaussChebyshevNode n (idx k) := by rfl
 
-@[simp, grind =]
-theorem gaussChebyshevCubeNode_apply (d n : ℕ) (idx : Fin d → Fin (n + 1)) (k : Fin d) :
-    gaussChebyshevCubeNode d n idx k = gaussChebyshevNode n (idx k) := rfl
+@[simp, grind =] theorem gaussChebyshevCubeNode_apply (d n : ℕ) (idx : Fin d → Fin (n + 1))
+    (k : Fin d) : gaussChebyshevCubeNode d n idx k = gaussChebyshevNode n (idx k) := by rfl
 
 /-- Tensorial `(n + 1)^d`-point Gauss–Chebyshev weight on `[-1, 1]^d`. -/
 def gaussChebyshevCubeWeight (d n : ℕ) (idx : Fin d → Fin (n + 1)) : ℝ :=
   ∏ k : Fin d, gaussChebyshevWeight n (idx k)
 
 theorem gaussChebyshevCubeWeight_def (d n : ℕ) (idx : Fin d → Fin (n + 1)) :
-    gaussChebyshevCubeWeight d n idx = ∏ k : Fin d, gaussChebyshevWeight n (idx k) := rfl
+    gaussChebyshevCubeWeight d n idx = ∏ k : Fin d, gaussChebyshevWeight n (idx k) := by rfl
 
-@[simp, grind =]
-theorem gaussChebyshevCubeWeight_apply (d n : ℕ) (idx : Fin d → Fin (n + 1)) :
-    gaussChebyshevCubeWeight d n idx = ∏ k : Fin d, gaussChebyshevWeight n (idx k) := rfl
+@[simp, grind =] theorem gaussChebyshevCubeWeight_apply (d n : ℕ) (idx : Fin d → Fin (n + 1)) :
+    gaussChebyshevCubeWeight d n idx = ∏ k : Fin d, gaussChebyshevWeight n (idx k) := by rfl
 
 theorem gaussChebyshevCubeNode_mem_refCube (d n : ℕ) (idx : Fin d → Fin (n + 1)) :
     gaussChebyshevCubeNode d n idx ∈ refCube d :=
@@ -913,119 +965,87 @@ private lemma mvPoly_eval_eq_sum_monomial {d : ℕ} (p : MvPolynomial (Fin d) �
 
 private lemma sum_gaussChebyshevCubeWeight_mul_monomial (d n : ℕ) (s : Fin d →₀ ℕ)
     (hs : ∑ k : Fin d, s k ≤ 2 * n) :
-    ∑ idx : Fin d → Fin (n + 1),
-        gaussChebyshevCubeWeight d n idx *
-          MvPolynomial.eval (gaussChebyshevCubeNode d n idx) (MvPolynomial.monomial s (1 : ℝ)) =
+    ∑ idx : Fin d → Fin (n + 1), gaussChebyshevCubeWeight d n idx *
+        MvPolynomial.eval (gaussChebyshevCubeNode d n idx) (MvPolynomial.monomial s (1 : ℝ)) =
       ∫ x, MvPolynomial.eval x (MvPolynomial.monomial s (1 : ℝ)) ∂chebyshevCubeMeasure d := by
-  have heval_mon : ∀ x : Fin d → ℝ,
-      MvPolynomial.eval x (MvPolynomial.monomial s (1 : ℝ)) = ∏ k : Fin d, x k ^ s k := fun x ↦ by
-    rw [MvPolynomial.eval_monomial, one_mul, Finsupp.prod_fintype _ _ (by simp)]
-  simp_rw [heval_mon]
-  have h1D : ∀ k : Fin d,
-      (∑ i : Fin (n + 1), gaussChebyshevWeight n i * gaussChebyshevNode n i ^ s k) =
-        ∫ t : ℝ, t ^ s k ∂Polynomial.Chebyshev.measureT := by
-    intro k
-    have hdeg_le : s k ≤ 2 * n :=
-      (Finset.single_le_sum (f := s) (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ k)).trans hs
+  simp_rw [fun x ↦ show MvPolynomial.eval x (MvPolynomial.monomial s (1 : ℝ)) =
+    ∏ k : Fin d, x k ^ s k by rw [MvPolynomial.eval_monomial, one_mul,
+      Finsupp.prod_fintype _ _ (by simp)]]
+  have h1D : ∀ k : Fin d, (∑ i : Fin (n + 1), gaussChebyshevWeight n i *
+      gaussChebyshevNode n i ^ s k) = ∫ t : ℝ, t ^ s k ∂Polynomial.Chebyshev.measureT := fun k ↦ by
     have hmem : (Polynomial.X : ℝ[X]) ^ s k ∈ Polynomial.degreeLE ℝ (2 * n) := by
       rw [Polynomial.mem_degreeLE]
-      exact (Polynomial.degree_X_pow_le (s k)).trans (WithBot.coe_le_coe.mpr hdeg_le)
-    let c : Fin (2 * n + 1) → ℝ :=
-      Polynomial.Chebyshev.chebyshevReprCoeff (2 * n) ((Polynomial.X : ℝ[X]) ^ s k) hmem
+      exact (Polynomial.degree_X_pow_le (s k)).trans (WithBot.coe_le_coe.mpr
+        ((Finset.single_le_sum (f := s) (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ k)).trans hs))
+    let c := Polynomial.Chebyshev.chebyshevReprCoeff (2 * n) ((Polynomial.X : ℝ[X]) ^ s k) hmem
     have heval : ∀ t : ℝ, t ^ s k =
         ∑ j : Fin (2 * n + 1), c j * (Polynomial.Chebyshev.T ℝ (j : ℕ)).eval t := fun t ↦ by
-      have h := Polynomial.Chebyshev.eval_eq_sum_chebyshevReprCoeff_mul_eval_T (d := 2 * n) hmem t
-      simpa [c] using h
-    have hT : ∀ j : Fin (2 * n + 1),
-        (∑ i : Fin (n + 1), gaussChebyshevWeight n i *
-            (Polynomial.Chebyshev.T ℝ (j : ℕ)).eval (gaussChebyshevNode n i)) =
-          ∫ t : ℝ, (Polynomial.Chebyshev.T ℝ (j : ℕ)).eval t ∂Polynomial.Chebyshev.measureT := by
-      intro j
-      by_cases hj0 : (j : ℕ) = 0
+      simpa [c] using Polynomial.Chebyshev.eval_eq_sum_chebyshevReprCoeff_mul_eval_T (d := 2 * n)
+        hmem t
+    have hT : ∀ j : Fin (2 * n + 1), (∑ i : Fin (n + 1), gaussChebyshevWeight n i *
+        (Polynomial.Chebyshev.T ℝ (j : ℕ)).eval (gaussChebyshevNode n i)) =
+        ∫ t : ℝ, (Polynomial.Chebyshev.T ℝ (j : ℕ)).eval t ∂Polynomial.Chebyshev.measureT := by
+      intro j; by_cases hj0 : (j : ℕ) = 0
       · rw [hj0, Nat.cast_zero, Polynomial.Chebyshev.integral_eval_T_real_measureT_zero]
         simp; field_simp
-      · have hT_int : ∫ t : ℝ, (Polynomial.Chebyshev.T ℝ (j : ℕ)).eval t
+      · have hint0 : ∫ t : ℝ, (Polynomial.Chebyshev.T ℝ (j : ℕ)).eval t
             ∂Polynomial.Chebyshev.measureT = 0 := by
           simpa using Polynomial.Chebyshev.integral_eval_T_real_measureT_of_ne_zero
             (Int.natCast_ne_zero.mpr hj0)
-        rw [hT_int]
-        simp_rw [gaussChebyshevWeight_def, ← Finset.mul_sum]
-        rw [mul_eq_zero]
-        right
+        rw [hint0]
+        simp_rw [gaussChebyshevWeight_def, ← Finset.mul_sum]; rw [mul_eq_zero]; right
         have hcos : ∀ i : Fin (n + 1),
             (Polynomial.Chebyshev.T ℝ (j : ℕ)).eval (gaussChebyshevNode n i) =
-              Real.cos (((j : ℕ) : ℝ) *
-                ((2 * (i : ℝ) + 1) / (2 * (n + 1 : ℝ)) * Real.pi)) := fun i ↦ by
-          rw [gaussChebyshevNode_def]; simp [Polynomial.Chebyshev.T_real_cos]
-        simp_rw [hcos]
-        rw [Fin.sum_univ_eq_sum_range
-          (fun i : ℕ ↦ Real.cos (((j : ℕ) : ℝ) *
-            ((2 * (i : ℝ) + 1) / (2 * (n + 1 : ℝ)) * Real.pi))) (n + 1)]
+              Real.cos (((j : ℕ) : ℝ) * ((2 * (i : ℝ) + 1) / (2 * (n + 1 : ℝ)) * Real.pi)) :=
+          fun i ↦ by rw [gaussChebyshevNode_def]; simp [Polynomial.Chebyshev.T_real_cos]
+        simp_rw [hcos, Fin.sum_univ_eq_sum_range (fun i : ℕ ↦ Real.cos (((j : ℕ) : ℝ) *
+          ((2 * (i : ℝ) + 1) / (2 * (n + 1 : ℝ)) * Real.pi))) (n + 1)]
         let θ : ℝ := ((j : ℕ) : ℝ) / (2 * (n + 1 : ℝ)) * Real.pi
-        have hsin_ne : Real.sin θ ≠ 0 := by
-          have hpos : 0 < θ := by dsimp [θ]; positivity
-          have hlt : θ < Real.pi := by
-            dsimp [θ]
-            rw [mul_lt_iff_lt_one_left Real.pi_pos, div_lt_one (by positivity)]
-            exact_mod_cast show (j : ℕ) < 2 * (n + 1) by omega
-          exact (Real.sin_pos_of_pos_of_lt_pi hpos hlt).ne'
+        have hsin_ne : Real.sin θ ≠ 0 := (Real.sin_pos_of_pos_of_lt_pi (by dsimp [θ]; positivity)
+          (by dsimp [θ]; rw [mul_lt_iff_lt_one_left Real.pi_pos, div_lt_one (by positivity)]
+              exact_mod_cast show (j : ℕ) < 2 * (n + 1) by omega)).ne'
         have hdiff : ∀ i : ℕ, 2 * Real.sin θ * Real.cos ((2 * (i : ℝ) + 1) * θ) =
             Real.sin (2 * ((i + 1 : ℕ) : ℝ) * θ) - Real.sin (2 * (i : ℝ) * θ) := fun i ↦ by
           have h := Real.sin_sub_sin (2 * ((i + 1 : ℕ) : ℝ) * θ) (2 * (i : ℝ) * θ)
-          have h1 : (2 * ((i + 1 : ℕ) : ℝ) * θ - 2 * (i : ℝ) * θ) / 2 = θ := by push_cast; ring
-          have h2 : (2 * ((i + 1 : ℕ) : ℝ) * θ + 2 * (i : ℝ) * θ) / 2 =
-              (2 * (i : ℝ) + 1) * θ := by push_cast; ring
-          rw [h1, h2] at h; linarith
-        have htele : ∑ i ∈ Finset.range (n + 1),
-            2 * Real.sin θ * Real.cos ((2 * (i : ℝ) + 1) * θ) =
-            Real.sin (2 * ((n + 1 : ℕ) : ℝ) * θ) - Real.sin (2 * ((0 : ℕ) : ℝ) * θ) := by
-          simp_rw [hdiff]
-          exact Finset.sum_range_sub (fun i : ℕ ↦ Real.sin (2 * (i : ℝ) * θ)) (n + 1)
-        have hmul_eq : ∀ i : ℕ, ((j : ℕ) : ℝ) * ((2 * (i : ℝ) + 1) / (2 * (n + 1 : ℝ)) * Real.pi) =
-            (2 * (i : ℝ) + 1) * θ := fun i ↦ by dsimp [θ]; ring
-        simp_rw [hmul_eq]
-        have hsin_end : Real.sin (2 * ((n + 1 : ℕ) : ℝ) * θ) = 0 := by
-          have harg : 2 * ((n + 1 : ℕ) : ℝ) * θ = ((j : ℕ) : ℝ) * Real.pi := by
-            dsimp [θ]; push_cast; have hne : (n : ℝ) + 1 ≠ 0 := by positivity
-            field_simp [hne]
-          rw [harg, Real.sin_nat_mul_pi]
-        rw [Nat.cast_zero, mul_zero, zero_mul, Real.sin_zero, sub_zero, hsin_end] at htele
-        have hmul2 : (2 * Real.sin θ) * ∑ i ∈ Finset.range (n + 1),
-            Real.cos ((2 * (i : ℝ) + 1) * θ) = 0 := by rw [Finset.mul_sum]; exact htele
-        exact (mul_eq_zero.mp hmul2).resolve_left (mul_ne_zero two_ne_zero hsin_ne)
+          rw [show (2 * ((i + 1 : ℕ) : ℝ) * θ - 2 * (i : ℝ) * θ) / 2 = θ by push_cast; ring,
+            show (2 * ((i + 1 : ℕ) : ℝ) * θ + 2 * (i : ℝ) * θ) / 2 =
+              (2 * (i : ℝ) + 1) * θ by push_cast; ring] at h; linarith
+        have htele : ∑ i ∈ Finset.range (n + 1), 2 * Real.sin θ * Real.cos ((2 * (i : ℝ) + 1) * θ)
+            = Real.sin (2 * ((n + 1 : ℕ) : ℝ) * θ) - Real.sin (2 * ((0 : ℕ) : ℝ) * θ) := by
+          simp_rw [hdiff]; exact Finset.sum_range_sub (fun i : ℕ ↦ Real.sin (2 * (i : ℝ) * θ)) _
+        simp_rw [fun i : ℕ ↦ show ((j : ℕ) : ℝ) * ((2 * (i : ℝ) + 1) / (2 * (n + 1 : ℝ)) * Real.pi)
+          = (2 * (i : ℝ) + 1) * θ by dsimp [θ]; ring]
+        rw [Nat.cast_zero, mul_zero, zero_mul, Real.sin_zero, sub_zero,
+          show Real.sin (2 * ((n + 1 : ℕ) : ℝ) * θ) = 0 by
+            rw [show 2 * ((n + 1 : ℕ) : ℝ) * θ = ((j : ℕ) : ℝ) * Real.pi by
+              dsimp [θ]; push_cast
+              have hne : (n : ℝ) + 1 ≠ 0 := by positivity
+              field_simp [hne], Real.sin_nat_mul_pi]] at htele
+        exact (mul_eq_zero.mp (by rw [Finset.mul_sum]; exact htele)).resolve_left
+          (mul_ne_zero two_ne_zero hsin_ne)
     simp_rw [heval]
-    rw [Finset.sum_congr rfl fun i _ ↦ Finset.mul_sum _ _ _, Finset.sum_comm]
-    have hintT : ∀ j ∈ Finset.univ, Integrable
-        (fun t : ℝ ↦ c j * (Polynomial.Chebyshev.T ℝ (j : ℕ)).eval t)
-        Polynomial.Chebyshev.measureT := fun j _ ↦
-      (Polynomial.Chebyshev.integrable_measureT (by fun_prop)).const_mul (c j)
-    rw [MeasureTheory.integral_finsetSum _ hintT]
+    rw [Finset.sum_congr rfl fun i _ ↦ Finset.mul_sum _ _ _, Finset.sum_comm,
+      MeasureTheory.integral_finsetSum _ fun j _ ↦
+        (Polynomial.Chebyshev.integrable_measureT (by fun_prop)).const_mul (c j)]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
-    have hmulc : ∀ i : Fin (n + 1),
-        gaussChebyshevWeight n i * (c j * (Polynomial.Chebyshev.T ℝ (j : ℕ)).eval
-          (gaussChebyshevNode n i)) =
-          c j * (gaussChebyshevWeight n i * (Polynomial.Chebyshev.T ℝ (j : ℕ)).eval
-            (gaussChebyshevNode n i)) := fun _ ↦ by ring
-    simp_rw [hmulc, ← Finset.mul_sum, hT j, integral_const_mul]
+    simp_rw [mul_left_comm _ (c j)]; rw [← Finset.mul_sum, hT j, integral_const_mul]
   let g : Fin d → ℝ → ℝ := fun k t ↦ t ^ s k
-  calc
-    ∑ idx : Fin d → Fin (n + 1),
-        gaussChebyshevCubeWeight d n idx * ∏ k : Fin d, gaussChebyshevCubeNode d n idx k ^ s k
-        = ∑ idx : Fin d → Fin (n + 1),
-            ∏ k : Fin d, gaussChebyshevWeight n (idx k) * gaussChebyshevNode n (idx k) ^ s k := by
-          refine Finset.sum_congr rfl fun idx _ ↦ ?_
+  calc ∑ idx : Fin d → Fin (n + 1), gaussChebyshevCubeWeight d n idx *
+          ∏ k : Fin d, gaussChebyshevCubeNode d n idx k ^ s k
+      = ∑ idx : Fin d → Fin (n + 1), ∏ k : Fin d,
+          gaussChebyshevWeight n (idx k) * gaussChebyshevNode n (idx k) ^ s k :=
+        Finset.sum_congr rfl fun idx _ ↦ by
           rw [gaussChebyshevCubeWeight_apply, ← Finset.prod_mul_distrib]; rfl
     _ = ∏ k : Fin d, ∑ i : Fin (n + 1), gaussChebyshevWeight n i * gaussChebyshevNode n i ^ s k :=
-          (Fintype.prod_sum fun k i ↦
-            gaussChebyshevWeight n i * gaussChebyshevNode n i ^ s k).symm
+        (Fintype.prod_sum fun k i ↦
+          gaussChebyshevWeight n i * gaussChebyshevNode n i ^ s k).symm
     _ = ∏ k : Fin d, ∫ t : ℝ, g k t ∂Polynomial.Chebyshev.measureT :=
-          Finset.prod_congr rfl fun k _ ↦ h1D k
+        Finset.prod_congr rfl fun k _ ↦ h1D k
     _ = ∫ x, ∏ k : Fin d, g k (x k) ∂chebyshevCubeMeasure d := by
-          rw [chebyshevCubeMeasure_def, MeasureTheory.integral_fintype_prod_eq_prod g]
+        rw [chebyshevCubeMeasure_def, MeasureTheory.integral_fintype_prod_eq_prod g]
 
 /-- **Polynomial exactness of the `(n + 1)^d`-point tensorial Gauss–Chebyshev rule**:
-exact on `MvPolynomial.restrictTotalDegree (Fin d) ℝ (2 * n)` with respect to
-`chebyshevCubeMeasure d`. -/
+exact on `MvPolynomial.restrictTotalDegree (Fin d) ℝ (2 * n)` for `chebyshevCubeMeasure d`. -/
 theorem sum_gaussChebyshevCubeWeight_mul_eval (d n : ℕ) {p : MvPolynomial (Fin d) ℝ}
     (hp : p ∈ MvPolynomial.restrictTotalDegree (Fin d) ℝ (2 * n)) :
     ∑ idx : Fin d → Fin (n + 1),
@@ -1033,26 +1053,14 @@ theorem sum_gaussChebyshevCubeWeight_mul_eval (d n : ℕ) {p : MvPolynomial (Fin
       ∫ x, MvPolynomial.eval x p ∂chebyshevCubeMeasure d := by
   classical
   have hsupp : ∀ s ∈ p.support, ∑ k : Fin d, s k ≤ 2 * n := fun s hs ↦ by
-    have hdeg := (MvPolynomial.mem_restrictTotalDegree (Fin d) (2 * n) p).mp hp
-    simpa [Finsupp.sum_fintype] using (MvPolynomial.le_totalDegree hs).trans hdeg
-  simp_rw [mvPoly_eval_eq_sum_monomial p, Finset.mul_sum]
-  rw [Finset.sum_comm]
-  have hint : ∀ s ∈ p.support, Integrable
-      (fun x ↦ p.coeff s * MvPolynomial.eval x (MvPolynomial.monomial s (1 : ℝ)))
-      (chebyshevCubeMeasure d) := fun s _ ↦
-    (integrable_eval_mvPolynomial_chebyshevCubeMeasure _).const_mul (p.coeff s)
-  rw [MeasureTheory.integral_finsetSum _ hint]
-  refine Finset.sum_congr rfl fun s hs ↦ ?_
-  rw [integral_const_mul]
-  have hmul : ∀ idx : Fin d → Fin (n + 1),
-      gaussChebyshevCubeWeight d n idx *
-          (p.coeff s * MvPolynomial.eval (gaussChebyshevCubeNode d n idx)
-            (MvPolynomial.monomial s (1 : ℝ))) =
-        p.coeff s * (gaussChebyshevCubeWeight d n idx *
-          MvPolynomial.eval (gaussChebyshevCubeNode d n idx) (MvPolynomial.monomial s (1 : ℝ))) :=
-    fun _ ↦ by ring
-  simp_rw [hmul, ← Finset.mul_sum]
-  rw [sum_gaussChebyshevCubeWeight_mul_monomial d n s (hsupp s hs)]
+    simpa [Finsupp.sum_fintype] using (MvPolynomial.le_totalDegree hs).trans
+      ((MvPolynomial.mem_restrictTotalDegree (Fin d) (2 * n) p).mp hp)
+  simp_rw [mvPoly_eval_eq_sum_monomial p, Finset.mul_sum]; rw [Finset.sum_comm]
+  rw [MeasureTheory.integral_finsetSum _ fun s _ ↦
+    (integrable_eval_mvPolynomial_chebyshevCubeMeasure _).const_mul (p.coeff s)]
+  refine Finset.sum_congr rfl fun s hs ↦ ?_; rw [integral_const_mul]
+  simp_rw [mul_left_comm _ (p.coeff s)]
+  rw [← Finset.mul_sum, sum_gaussChebyshevCubeWeight_mul_monomial d n s (hsupp s hs)]
 
 /-- Scaled tensorial Gauss–Chebyshev rule on a Cartesian box `[a, b]` integrating `p` against the
 pushed-forward Chebyshev measure `Measure.map (boxFromRef a b) (chebyshevCubeMeasure d)`. -/
@@ -1062,27 +1070,20 @@ theorem sum_gaussChebyshevBoxWeight_mul_eval (d n : ℕ) {a b : Fin d → ℝ} (
         gaussChebyshevCubeWeight d n idx *
           MvPolynomial.eval (boxFromRef a b (gaussChebyshevCubeNode d n idx)) p =
       ∫ y, MvPolynomial.eval y p ∂Measure.map (boxFromRef a b) (chebyshevCubeMeasure d) := by
-  let q : MvPolynomial (Fin d) ℝ :=
-    MvPolynomial.aeval (fun k ↦ MvPolynomial.C ((a k + b k) / 2) +
-      MvPolynomial.C ((b k - a k) / 2) * MvPolynomial.X k) p
+  let q : MvPolynomial (Fin d) ℝ := MvPolynomial.aeval (fun k ↦ MvPolynomial.C ((a k + b k) / 2) +
+    MvPolynomial.C ((b k - a k) / 2) * MvPolynomial.X k) p
   have hq_deg : q ∈ MvPolynomial.restrictTotalDegree (Fin d) ℝ (2 * n) := by
     rw [MvPolynomial.mem_restrictTotalDegree] at hp ⊢
-    refine (totalDegree_aeval_le_of_totalDegree_le_one _ (fun k ↦ ?_) p).trans hp
-    refine (MvPolynomial.totalDegree_add _ _).trans (max_le (by simp) ?_)
-    rw [← MvPolynomial.smul_eq_C_mul]
-    refine (MvPolynomial.totalDegree_smul_le _ _).trans ?_
-    simp [MvPolynomial.X]
+    refine (totalDegree_aeval_le_of_totalDegree_le_one _ (fun _ ↦
+      (MvPolynomial.totalDegree_add _ _).trans (max_le (by simp) (by
+        rw [← MvPolynomial.smul_eq_C_mul]
+        exact (MvPolynomial.totalDegree_smul_le _ _).trans (by simp [MvPolynomial.X])))) p).trans hp
   have hq_eval :
-      ∀ x : Fin d → ℝ, MvPolynomial.eval x q = MvPolynomial.eval (boxFromRef a b x) p := by
-    intro x
-    rw [eval_aeval_mv]
-    have heval : (fun k : Fin d ↦ MvPolynomial.eval x (MvPolynomial.C ((a k + b k) / 2) +
-        MvPolynomial.C ((b k - a k) / 2) * MvPolynomial.X k)) = boxFromRef a b x := by
-      ext k
-      simp [boxFromRef_apply]
-    rw [heval]
-  rw [integral_map_boxFromRef hab (chebyshevCubeMeasure d)]
-  simp_rw [← hq_eval]
+      ∀ x : Fin d → ℝ, MvPolynomial.eval x q = MvPolynomial.eval (boxFromRef a b x) p := fun x ↦ by
+    rw [eval_aeval_mv, show (fun k : Fin d ↦ MvPolynomial.eval x (MvPolynomial.C ((a k + b k) / 2)
+      + MvPolynomial.C ((b k - a k) / 2) * MvPolynomial.X k)) = boxFromRef a b x from
+      funext fun k ↦ by simp [boxFromRef_apply]]
+  rw [integral_map_boxFromRef hab (chebyshevCubeMeasure d)]; simp_rw [← hq_eval]
   exact sum_gaussChebyshevCubeWeight_mul_eval d n hq_deg
 
 /-- 1D Gauss–Legendre node on `[-1, 1]`, mapped from `[0, 1]` via `t ↦ 2 * t - 1`. -/
@@ -1090,22 +1091,20 @@ def gaussLegendreCubeNode1D (n : ℕ) (i : Fin (n + 1)) : ℝ :=
   2 * Quadrature.gaussLegendreUnitNodes n i - 1
 
 theorem gaussLegendreCubeNode1D_def (n : ℕ) (i : Fin (n + 1)) :
-    gaussLegendreCubeNode1D n i = 2 * Quadrature.gaussLegendreUnitNodes n i - 1 := rfl
+    gaussLegendreCubeNode1D n i = 2 * Quadrature.gaussLegendreUnitNodes n i - 1 := by rfl
 
-@[simp, grind =]
-theorem gaussLegendreCubeNode1D_apply (n : ℕ) (i : Fin (n + 1)) :
-    gaussLegendreCubeNode1D n i = 2 * Quadrature.gaussLegendreUnitNodes n i - 1 := rfl
+@[simp, grind =] theorem gaussLegendreCubeNode1D_apply (n : ℕ) (i : Fin (n + 1)) :
+    gaussLegendreCubeNode1D n i = 2 * Quadrature.gaussLegendreUnitNodes n i - 1 := by rfl
 
 /-- 1D Gauss–Legendre weight on `[-1, 1]`, scaled by `2` from `[0, 1]`. -/
 def gaussLegendreCubeWeight1D (n : ℕ) (i : Fin (n + 1)) : ℝ :=
   2 * (Quadrature.gaussLegendreUnitRule n).weights i
 
 theorem gaussLegendreCubeWeight1D_def (n : ℕ) (i : Fin (n + 1)) :
-    gaussLegendreCubeWeight1D n i = 2 * (Quadrature.gaussLegendreUnitRule n).weights i := rfl
+    gaussLegendreCubeWeight1D n i = 2 * (Quadrature.gaussLegendreUnitRule n).weights i := by rfl
 
-@[simp, grind =]
-theorem gaussLegendreCubeWeight1D_apply (n : ℕ) (i : Fin (n + 1)) :
-    gaussLegendreCubeWeight1D n i = 2 * (Quadrature.gaussLegendreUnitRule n).weights i := rfl
+@[simp, grind =] theorem gaussLegendreCubeWeight1D_apply (n : ℕ) (i : Fin (n + 1)) :
+    gaussLegendreCubeWeight1D n i = 2 * (Quadrature.gaussLegendreUnitRule n).weights i := by rfl
 
 theorem gaussLegendreCubeNode1D_mem_Ioo (n : ℕ) (i : Fin (n + 1)) :
     gaussLegendreCubeNode1D n i ∈ Set.Ioo (-1 : ℝ) 1 := by
@@ -1125,22 +1124,20 @@ def gaussLegendreCubeNode (d n : ℕ) (idx : Fin d → Fin (n + 1)) : Fin d → 
   fun k ↦ gaussLegendreCubeNode1D n (idx k)
 
 theorem gaussLegendreCubeNode_def (d n : ℕ) (idx : Fin d → Fin (n + 1)) :
-    gaussLegendreCubeNode d n idx = fun k ↦ gaussLegendreCubeNode1D n (idx k) := rfl
+    gaussLegendreCubeNode d n idx = fun k ↦ gaussLegendreCubeNode1D n (idx k) := by rfl
 
-@[simp, grind =]
-theorem gaussLegendreCubeNode_apply (d n : ℕ) (idx : Fin d → Fin (n + 1)) (k : Fin d) :
-    gaussLegendreCubeNode d n idx k = gaussLegendreCubeNode1D n (idx k) := rfl
+@[simp, grind =] theorem gaussLegendreCubeNode_apply (d n : ℕ) (idx : Fin d → Fin (n + 1))
+    (k : Fin d) : gaussLegendreCubeNode d n idx k = gaussLegendreCubeNode1D n (idx k) := by rfl
 
 /-- Tensorial `(n + 1)^d`-point Gauss–Legendre weight on `[-1, 1]^d`. -/
 def gaussLegendreCubeWeight (d n : ℕ) (idx : Fin d → Fin (n + 1)) : ℝ :=
   ∏ k : Fin d, gaussLegendreCubeWeight1D n (idx k)
 
 theorem gaussLegendreCubeWeight_def (d n : ℕ) (idx : Fin d → Fin (n + 1)) :
-    gaussLegendreCubeWeight d n idx = ∏ k : Fin d, gaussLegendreCubeWeight1D n (idx k) := rfl
+    gaussLegendreCubeWeight d n idx = ∏ k : Fin d, gaussLegendreCubeWeight1D n (idx k) := by rfl
 
-@[simp, grind =]
-theorem gaussLegendreCubeWeight_apply (d n : ℕ) (idx : Fin d → Fin (n + 1)) :
-    gaussLegendreCubeWeight d n idx = ∏ k : Fin d, gaussLegendreCubeWeight1D n (idx k) := rfl
+@[simp, grind =] theorem gaussLegendreCubeWeight_apply (d n : ℕ) (idx : Fin d → Fin (n + 1)) :
+    gaussLegendreCubeWeight d n idx = ∏ k : Fin d, gaussLegendreCubeWeight1D n (idx k) := by rfl
 
 theorem gaussLegendreCubeNode_mem_refCube (d n : ℕ) (idx : Fin d → Fin (n + 1)) :
     gaussLegendreCubeNode d n idx ∈ refCube d :=
@@ -1148,7 +1145,7 @@ theorem gaussLegendreCubeNode_mem_refCube (d n : ℕ) (idx : Fin d → Fin (n + 
 
 theorem gaussLegendreCubeWeight_pos (d n : ℕ) (idx : Fin d → Fin (n + 1)) :
     0 < gaussLegendreCubeWeight d n idx :=
-  Finset.prod_pos fun k _ ↦ gaussLegendreCubeWeight1D_pos n (idx k)
+  Finset.prod_pos fun _ _ ↦ gaussLegendreCubeWeight1D_pos n _
 
 private lemma sum_gaussLegendreCubeWeight1D_mul_eval (n : ℕ) {p : ℝ[X]}
     (hp : p.natDegree ≤ 2 * n + 1) :
@@ -1156,16 +1153,15 @@ private lemma sum_gaussLegendreCubeWeight1D_mul_eval (n : ℕ) {p : ℝ[X]}
       ∫ t in Set.Icc (-1 : ℝ) 1, p.eval t := by
   have hexact := (Quadrature.isExactOfDegree_gaussLegendreUnitRule n).evalInterval_poly
     (-1 : ℝ) 2 hp
-  have hinterval : Quadrature.UnitRule.evalInterval (Quadrature.gaussLegendreUnitRule n)
-      (-1 : ℝ) 2 (fun t ↦ p.eval t) =
-      ∑ i : Fin (n + 1), gaussLegendreCubeWeight1D n i * p.eval (gaussLegendreCubeNode1D n i) := by
+  have hinterval : Quadrature.UnitRule.evalInterval (Quadrature.gaussLegendreUnitRule n) (-1 : ℝ)
+      2 (fun t ↦ p.eval t) = ∑ i : Fin (n + 1), gaussLegendreCubeWeight1D n i *
+        p.eval (gaussLegendreCubeNode1D n i) := by
     rw [Quadrature.UnitRule.evalInterval_apply, smul_eq_mul, Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     simp only [smul_eq_mul, Quadrature.gaussLegendreUnitRule_nodes, gaussLegendreCubeWeight1D_def,
       gaussLegendreCubeNode1D_def]
     rw [show (-1 : ℝ) + 2 * Quadrature.gaussLegendreUnitNodes n i =
-      2 * Quadrature.gaussLegendreUnitNodes n i - 1 by ring]
-    ring
+      2 * Quadrature.gaussLegendreUnitNodes n i - 1 by ring]; ring
   have hint_eq : (∫ t in (-1 : ℝ)..(-1 + 2), p.eval t) = ∫ t in Set.Icc (-1 : ℝ) 1, p.eval t := by
     rw [show (-1 + 2 : ℝ) = 1 by norm_num, intervalIntegral.integral_of_le (by norm_num),
       Measure.restrict_congr_set Ioc_ae_eq_Icc]
@@ -1173,46 +1169,36 @@ private lemma sum_gaussLegendreCubeWeight1D_mul_eval (n : ℕ) {p : ℝ[X]}
 
 private lemma sum_gaussLegendreCubeWeight_mul_monomial (d n : ℕ) (s : Fin d →₀ ℕ)
     (hs : ∑ k : Fin d, s k ≤ 2 * n + 1) :
-    ∑ idx : Fin d → Fin (n + 1),
-        gaussLegendreCubeWeight d n idx *
-          MvPolynomial.eval (gaussLegendreCubeNode d n idx) (MvPolynomial.monomial s (1 : ℝ)) =
+    ∑ idx : Fin d → Fin (n + 1), gaussLegendreCubeWeight d n idx *
+        MvPolynomial.eval (gaussLegendreCubeNode d n idx) (MvPolynomial.monomial s (1 : ℝ)) =
       ∫ x in refCube d, MvPolynomial.eval x (MvPolynomial.monomial s (1 : ℝ)) := by
-  have heval_mon : ∀ x : Fin d → ℝ,
-      MvPolynomial.eval x (MvPolynomial.monomial s (1 : ℝ)) = ∏ k : Fin d, x k ^ s k := fun x ↦ by
-    rw [MvPolynomial.eval_monomial, one_mul, Finsupp.prod_fintype _ _ (by simp)]
-  simp_rw [heval_mon]
-  have h1D : ∀ k : Fin d,
-      (∑ i : Fin (n + 1), gaussLegendreCubeWeight1D n i * gaussLegendreCubeNode1D n i ^ s k) =
-        ∫ t in Set.Icc (-1 : ℝ) 1, t ^ s k := by
-    intro k
-    have hdeg_le : s k ≤ 2 * n + 1 :=
-      (Finset.single_le_sum (f := s) (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ k)).trans hs
-    simpa only [Polynomial.eval_pow, Polynomial.eval_X] using
-      sum_gaussLegendreCubeWeight1D_mul_eval n (p := (Polynomial.X : ℝ[X]) ^ s k)
-        (by simpa using hdeg_le)
+  simp_rw [fun x ↦ show MvPolynomial.eval x (MvPolynomial.monomial s (1 : ℝ)) =
+    ∏ k : Fin d, x k ^ s k by rw [MvPolynomial.eval_monomial, one_mul,
+      Finsupp.prod_fintype _ _ (by simp)]]
+  have h1D : ∀ k : Fin d, (∑ i : Fin (n + 1), gaussLegendreCubeWeight1D n i *
+      gaussLegendreCubeNode1D n i ^ s k) = ∫ t in Set.Icc (-1 : ℝ) 1, t ^ s k := fun k ↦ by
+    simpa only [Polynomial.eval_pow, Polynomial.eval_X] using sum_gaussLegendreCubeWeight1D_mul_eval
+      n (p := (Polynomial.X : ℝ[X]) ^ s k) (by simpa using
+        (Finset.single_le_sum (f := s) (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ k)).trans hs)
   have hvol : (volume : Measure (Fin d → ℝ)).restrict (refCube d) =
       Measure.pi fun _ : Fin d ↦ (volume : Measure ℝ).restrict (Set.Icc (-1 : ℝ) 1) := by
     rw [refCube_def, MeasureTheory.volume_pi, Measure.restrict_pi_pi]
   let g : Fin d → ℝ → ℝ := fun k t ↦ t ^ s k
-  calc
-    ∑ idx : Fin d → Fin (n + 1),
-        gaussLegendreCubeWeight d n idx * ∏ k : Fin d, gaussLegendreCubeNode d n idx k ^ s k
-        = ∑ idx : Fin d → Fin (n + 1), ∏ k : Fin d,
-            gaussLegendreCubeWeight1D n (idx k) * gaussLegendreCubeNode1D n (idx k) ^ s k := by
-          refine Finset.sum_congr rfl fun idx _ ↦ ?_
+  calc ∑ idx : Fin d → Fin (n + 1), gaussLegendreCubeWeight d n idx *
+          ∏ k : Fin d, gaussLegendreCubeNode d n idx k ^ s k
+      = ∑ idx : Fin d → Fin (n + 1), ∏ k : Fin d,
+          gaussLegendreCubeWeight1D n (idx k) * gaussLegendreCubeNode1D n (idx k) ^ s k :=
+        Finset.sum_congr rfl fun idx _ ↦ by
           rw [gaussLegendreCubeWeight_apply, ← Finset.prod_mul_distrib]; rfl
-    _ = ∏ k : Fin d, ∑ i : Fin (n + 1),
-          gaussLegendreCubeWeight1D n i * gaussLegendreCubeNode1D n i ^ s k :=
-          (Fintype.prod_sum fun k i ↦
-            gaussLegendreCubeWeight1D n i * gaussLegendreCubeNode1D n i ^ s k).symm
-    _ = ∏ k : Fin d, ∫ t in Set.Icc (-1 : ℝ) 1, g k t :=
-          Finset.prod_congr rfl fun k _ ↦ h1D k
+    _ = ∏ k : Fin d, ∑ i : Fin (n + 1), gaussLegendreCubeWeight1D n i *
+          gaussLegendreCubeNode1D n i ^ s k := (Fintype.prod_sum fun k i ↦
+          gaussLegendreCubeWeight1D n i * gaussLegendreCubeNode1D n i ^ s k).symm
+    _ = ∏ k : Fin d, ∫ t in Set.Icc (-1 : ℝ) 1, g k t := Finset.prod_congr rfl fun k _ ↦ h1D k
     _ = ∫ x in refCube d, ∏ k : Fin d, g k (x k) := by
-          rw [hvol, MeasureTheory.integral_fintype_prod_eq_prod g]
+        rw [hvol, MeasureTheory.integral_fintype_prod_eq_prod g]
 
-/-- **Polynomial exactness of the `(n + 1)^d`-point tensorial Gauss–Legendre rule** on `[-1, 1]^d`:
-exact on `MvPolynomial.restrictTotalDegree (Fin d) ℝ (2 * n + 1)` (hence on degree `2 * n`) for
-Lebesgue measure `volume.restrict (refCube d)`. -/
+/-- **Polynomial exactness of the `(n + 1)^d`-point tensorial Gauss–Legendre rule** on `[-1, 1]^d`,
+exact on `MvPolynomial.restrictTotalDegree (Fin d) ℝ (2 * n + 1)`. -/
 theorem sum_gaussLegendreCubeWeight_mul_eval (d n : ℕ) {p : MvPolynomial (Fin d) ℝ}
     (hp : p ∈ MvPolynomial.restrictTotalDegree (Fin d) ℝ (2 * n + 1)) :
     ∑ idx : Fin d → Fin (n + 1),
@@ -1220,26 +1206,14 @@ theorem sum_gaussLegendreCubeWeight_mul_eval (d n : ℕ) {p : MvPolynomial (Fin 
       ∫ x in refCube d, MvPolynomial.eval x p := by
   classical
   have hsupp : ∀ s ∈ p.support, ∑ k : Fin d, s k ≤ 2 * n + 1 := fun s hs ↦ by
-    have hdeg := (MvPolynomial.mem_restrictTotalDegree (Fin d) (2 * n + 1) p).mp hp
-    simpa [Finsupp.sum_fintype] using (MvPolynomial.le_totalDegree hs).trans hdeg
+    simpa [Finsupp.sum_fintype] using (MvPolynomial.le_totalDegree hs).trans
+      ((MvPolynomial.mem_restrictTotalDegree (Fin d) (2 * n + 1) p).mp hp)
   simp_rw [mvPoly_eval_eq_sum_monomial p, Finset.mul_sum]; rw [Finset.sum_comm]
-  have hint : ∀ s ∈ p.support, IntegrableOn
-      (fun x ↦ p.coeff s * MvPolynomial.eval x (MvPolynomial.monomial s (1 : ℝ)))
-      (refCube d) := fun s _ ↦
-    ((continuous_mvEval _).continuousOn.const_mul
-      (p.coeff s)).integrableOn_compact (isCompact_refCube d)
-  rw [MeasureTheory.integral_finsetSum _ hint]
-  refine Finset.sum_congr rfl fun s hs ↦ ?_
-  rw [integral_const_mul]
-  have hmul : ∀ idx : Fin d → Fin (n + 1),
-      gaussLegendreCubeWeight d n idx *
-          (p.coeff s * MvPolynomial.eval (gaussLegendreCubeNode d n idx)
-            (MvPolynomial.monomial s (1 : ℝ))) =
-        p.coeff s * (gaussLegendreCubeWeight d n idx *
-          MvPolynomial.eval (gaussLegendreCubeNode d n idx) (MvPolynomial.monomial s (1 : ℝ))) :=
-    fun _ ↦ by ring
-  simp_rw [hmul, ← Finset.mul_sum]
-  rw [sum_gaussLegendreCubeWeight_mul_monomial d n s (hsupp s hs)]
+  rw [MeasureTheory.integral_finsetSum _ fun s _ ↦ ((continuous_mvEval _).continuousOn.const_mul
+    (p.coeff s)).integrableOn_compact (isCompact_refCube d)]
+  refine Finset.sum_congr rfl fun s hs ↦ ?_; rw [integral_const_mul]
+  simp_rw [mul_left_comm _ (p.coeff s)]
+  rw [← Finset.mul_sum, sum_gaussLegendreCubeWeight_mul_monomial d n s (hsupp s hs)]
 
 end TensorialQuadrature
 
@@ -1460,8 +1434,61 @@ theorem setIntegral_biUnion_polyhedra_orthonormalMvChebyshev {α_idx : Type*}
     (contDiff_eval_chebyshevThreeDXPrimitive α.1 1)
     (fderiv_chebyshevThreeDXPrimitive_e0 α.1)
 
+/-- **Intrinsic un-decomposed exterior-boundary divergence theorem** for `orthonormalMvChebyshev`
+on any bounded Lipschitz domain `Ω ⊆ EuclideanSpace ℝ (Fin 3)` (no convex decomposition needed). -/
+theorem setIntegral_isBoundedLipschitzDomain_orthonormalMvChebyshev
+    {Ω : Set (EuclideanSpace ℝ (Fin 3))} (hΩ : IsBoundedLipschitzDomain Ω)
+    (n : ℕ) (α : {α : Fin 3 → ℕ // ∑ k, α k ≤ n}) :
+    ∫ x in WithLp.ofLp '' Ω, MvPolynomial.eval x (orthonormalMvChebyshev 3 n α) =
+      ∫ p in frontier Ω, MvPolynomial.eval (WithLp.ofLp p) (chebyshevThreeDXPrimitive α.1) *
+        (TauCeti.outerNormal volume (⊤ : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin 3))) Ω
+          p) 0 ∂μHE[2] := by
+  rw [orthonormalMvChebyshev_def]
+  exact setIntegral_isBoundedLipschitzDomain_coord0_primitive hΩ
+    (φ := fun x ↦ MvPolynomial.eval x (MvPolynomial.C (∏ k : Fin 3, chebyshevNormFactor (α.1 k)) *
+      Polynomial.Chebyshev.mvChebyshev ℝ α.1))
+    (Φ := fun x ↦ MvPolynomial.eval x (chebyshevThreeDXPrimitive α.1))
+    (contDiff_eval_chebyshevThreeDXPrimitive α.1 1) (fderiv_chebyshevThreeDXPrimitive_e0 α.1)
+
+/-- **Intrinsic exterior-face divergence theorem** for `orthonormalMvChebyshev` on any
+un-decomposed bounded Lipschitz polyhedral domain partitioned `μHE[2]`-a.e. by exterior faces
+`F i` with unit outer normals `ν i`. -/
+theorem setIntegral_polyhedralDomain_orthonormalMvChebyshev {ι : Type*} [Fintype ι]
+    {Ω : Set (EuclideanSpace ℝ (Fin 3))} (hΩ : IsBoundedLipschitzDomain Ω)
+    (F : ι → Set (EuclideanSpace ℝ (Fin 3))) (ν : ι → EuclideanSpace ℝ (Fin 3))
+    (hFm : ∀ i, MeasurableSet (F i)) (hν : ∀ i, ‖ν i‖ = 1)
+    (hcov : μHE[2] (frontier Ω \ ⋃ i : ι, F i) = 0) (hF_sub : ∀ i, F i ⊆ frontier Ω)
+    (hF_disj : Pairwise fun i j ↦ μHE[2] (F i ∩ F j) = 0)
+    (hF_half : ∀ i, ∀ᵐ p ∂(μHE[2].restrict (F i)),
+      ∃ δ > 0, Ω =ᵐ[volume.restrict (Metric.ball p δ)] {z | ⟪z, ν i⟫_ℝ < ⟪p, ν i⟫_ℝ})
+    (n : ℕ) (α : {α : Fin 3 → ℕ // ∑ k, α k ≤ n}) :
+    ∫ x in WithLp.ofLp '' Ω, MvPolynomial.eval x (orthonormalMvChebyshev 3 n α) = ∑ i : ι,
+      (ν i 0) * ∫ p in F i, MvPolynomial.eval (WithLp.ofLp p)
+        (chebyshevThreeDXPrimitive α.1) ∂μHE[2] := by
+  rw [orthonormalMvChebyshev_def]
+  exact setIntegral_polyhedralDomain_coord0_primitive hΩ F ν hFm hν hcov hF_sub hF_disj hF_half
+    (φ := fun x ↦ MvPolynomial.eval x (MvPolynomial.C (∏ k : Fin 3, chebyshevNormFactor (α.1 k)) *
+      Polynomial.Chebyshev.mvChebyshev ℝ α.1))
+    (Φ := fun x ↦ MvPolynomial.eval x (chebyshevThreeDXPrimitive α.1))
+    (contDiff_eval_chebyshevThreeDXPrimitive α.1 1) (fderiv_chebyshevThreeDXPrimitive_e0 α.1)
+
+/-- **Intrinsic divergence theorem** on `IsBoundedLipschitzDomain` using the exact definite
+`x`-primitive `chebyshevThreeDXDefinitePrimitive α.1` (vanishing at `x = 0`). -/
+theorem setIntegral_isBoundedLipschitzDomain_orthonormalMvChebyshev_definite
+    {Ω : Set (EuclideanSpace ℝ (Fin 3))} (hΩ : IsBoundedLipschitzDomain Ω)
+    (n : ℕ) (α : {α : Fin 3 → ℕ // ∑ k, α k ≤ n}) :
+    ∫ x in WithLp.ofLp '' Ω, MvPolynomial.eval x (orthonormalMvChebyshev 3 n α) =
+      ∫ p in frontier Ω, MvPolynomial.eval (WithLp.ofLp p)
+        (chebyshevThreeDXDefinitePrimitive α.1) * (TauCeti.outerNormal volume
+          (⊤ : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin 3))) Ω p) 0 ∂μHE[2] := by
+  rw [orthonormalMvChebyshev_def]
+  exact setIntegral_isBoundedLipschitzDomain_coord0_primitive hΩ
+    (φ := fun x ↦ MvPolynomial.eval x (MvPolynomial.C (∏ k : Fin 3, chebyshevNormFactor (α.1 k)) *
+      Polynomial.Chebyshev.mvChebyshev ℝ α.1))
+    (Φ := fun x ↦ MvPolynomial.eval x (chebyshevThreeDXDefinitePrimitive α.1))
+    (contDiff_eval_chebyshevThreeDXDefinitePrimitive α.1 1)
+    (fderiv_chebyshevThreeDXDefinitePrimitive_e0 α.1)
+
 end PolyhedralMoments
-
 end Papers.arxiv_2502_03446
-
 end

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Yinchao Yang, Yahao Ding, Zhaohui Yang,
    Chongwen Huang, Zhaoyang Zhang, Dusit Niyato, Mohammad Shikh-Bahaei, "Toward Efficient and
    Privacy-Aware eHealth Systems: An Integrated Sensing, Computing, and Semantic Communication
-   Approach", arXiv:2510.11514 (v1), https://arxiv.org/abs/2510.11514. Original paper copyright
+   Approach", arXiv:2510.11514 (v2), https://arxiv.org/abs/2510.11514. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # Refutation of Proposition 1, Sub-problem 2 Analysis, and Joint System Witness
-  (`arXiv:2510.11514v1`)
+  (`arXiv:2510.11514v2`)
 
 This module formalizes Sub-problem 2 (`\eqref{eq52}`, `main.tex:800-818`), Appendix A
 (`main.tex:1114-1133`), the Case-2 refutation of `Proposition 1`, the sharp characterization of

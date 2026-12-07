@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeison Amorocho, Javier Camargo, Sergio
    Macías, "Orbit sets, transitivity, and sensitivity with upper semicontinuous maps",
-   arXiv:2507.12272, https://arxiv.org/abs/2507.12272. Original paper copyright (c) 2025 the
+   arXiv:2507.12272v1, https://arxiv.org/abs/2507.12272v1. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ public import TauCeti.Analysis.SpecialFunctions.CantorFunction
 
 This module formalizes the topological properties of orbit sets $\mathcal{O}_F(z)$ and finite
 orbit truncations $\mathcal{O}_F(z)|_{[n]}$ for upper semicontinuous compact-valued maps on
-compact metric spaces and continua, as developed in Section 3 of `arXiv:2507.12272`.
+compact metric spaces and continua, as developed in Section 3 of `arXiv:2507.12272v1`.
 
 ## Main declarations
 
@@ -44,21 +44,21 @@ compact metric spaces and continua, as developed in Section 3 of `arXiv:2507.122
 
 ## Source correspondence
 
-- `arXiv:2507.12272`, Section 3 (`\label{Orbits}`):
-  - Theorem (`\label{theo87g5}`): `isClosed_orbitSet`, `isCompact_orbitSet`, `nonempty_orbitSet`.
+- `arXiv:2507.12272v1`, Section 3:
+  - Theorem 3.11: `isClosed_orbitSet`, `isCompact_orbitSet`, `nonempty_orbitSet`.
   - Non-USC examples on `[0, 1]`: `counterexampleF`, `counterexampleG`,
     `not_upperHemicontinuous_counterexampleF`, `not_upperHemicontinuous_counterexampleG`,
     `not_isClosed_orbitSet_counterexampleF_one`, `isClosed_orbitSet_counterexampleG`.
-  - Theorem (`\label{theogf76hy3m}`): `iUnion_orbitSet_eq`, `isCompact_iUnion_orbitSet`.
-  - Remark (`\label{rem001}`): `orbitSetTrunc_succ_subset`, `orbitSetTrunc_antitone`,
+  - Theorem 3.12: `iUnion_orbitSet_eq`, `isCompact_iUnion_orbitSet`.
+  - Remark 3.13: `orbitSetTrunc_succ_subset`, `orbitSetTrunc_antitone`,
     `iInter_orbitSetTrunc`, `isClosed_orbitSetTrunc`, `isCompact_orbitSetTrunc`.
-  - Lemma (`\label{lemma0}`): `isContinuum_orbitSetTrunc`.
-  - Theorem (`\label{theom}`): `isContinuum_orbitSet`.
-  - Theorem (`\label{CantorOrb}`): `isCantorSet_orbitSet`, `totallyDisconnectedSpace_orbitSet`,
+  - Lemma 3.14: `isContinuum_orbitSetTrunc`.
+  - Theorem 3.15: `isContinuum_orbitSet`.
+  - Theorem 3.16: `isCantorSet_orbitSet`, `totallyDisconnectedSpace_orbitSet`,
     `perfectSpace_orbitSet`, `nonempty_orbitSet_homeomorph_cantorSet`.
   - Remark on $F(t) = \{t, 1 - t\}$: `reflectCorrespondence`, `orbitSet_reflectCorrespondence_half`,
     `reflectOrbitHomeomorph`, `nonempty_orbitSet_reflectCorrespondence_homeomorph_cantorSet`.
-  - Example (`Example 3.17`, devil's staircase): `cantorStaircaseUnit`,
+  - Example 3.17 (devil's staircase): `cantorStaircaseUnit`,
     `cantorStaircaseCorrespondence`, `isVietorisContinuous_cantorStaircaseCorrespondence`,
     `cantorStaircaseCorrespondence_eq_singleton_iff`,
     `orbitSet_cantorStaircaseCorrespondence_of_mem_Icc`,

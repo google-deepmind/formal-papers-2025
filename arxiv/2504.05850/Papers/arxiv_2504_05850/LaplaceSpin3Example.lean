@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oliver Schnetz, "Graphical functions with
-   spin", arXiv:2504.05850 (v1), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
+   spin", arXiv:2504.05850 (v2), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ import Mathlib.Tactic.Ring
 # Worked Spin-3 Effective Laplace Inversion Example (`\label{exlong}`)
 
 Formalizes Example `\label{exlong}` (`gft2.tex:1271--1336`, $D = 6$, $\lambda = 2$, spin $3$)
-of `arXiv:2504.05850v1` (`gft2.tex`), verifying the explicit component formulas
+of `arXiv:2504.05850v2` (`gft2.tex`), verifying the explicit component formulas
 `exampleLongF3`, `exampleLongF2`, `exampleLongF1`, and the full spin-$3$ regular solution
 `exampleLongRegSol` (`\label{eqresultlong}`) against `spinBox`.
 
@@ -29,7 +29,7 @@ of `arXiv:2504.05850v1` (`gft2.tex`), verifying the explicit component formulas
 
 ## Source correspondence
 
-Corresponds to `gft2.tex` (`arXiv:2504.05850v1`),
+Corresponds to `gft2.tex` (`arXiv:2504.05850v2`),
 Section 8.2 (`\label{exlong}`, `\label{eqresultlong}`, lines 1271--1336).
 
 ## Formalization notes

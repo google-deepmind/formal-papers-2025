@@ -1,13 +1,15 @@
-# Lean 4 Formalization of `arXiv:2506.18103v1`
+# Lean 4 Formalization of `arXiv:2506.18103v2`
 
-Formalization in Lean 4 (`v4.36.0`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of Benoit Cloitre's paper *A study of a family of self-referential sequences: Asymptotics, exact forms and combinatorial connections* (`arXiv:2506.18103v1`), including source boundary-condition repairs and counterexamples documented in [Formalization Notes](#formalization-notes).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 (`v4.36.0`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of Benoit Cloitre's paper *A study of a family of self-referential sequences: Asymptotics, exact forms and combinatorial connections* (`arXiv:2506.18103v2`), including source boundary-condition repairs and counterexamples documented in [Formalization Notes](#formalization-notes).
 
 ## Source & Attribution
 
 - **Title**: *A study of a family of self-referential sequences*
 - **Author(s)**: Benoit Cloitre
 - **Copyright**: Copyright © 2025 Benoit Cloitre (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.18103 (`arXiv:2506.18103v1`); arXiv math.GM (2025)
+- **Source**: https://arxiv.org/abs/2506.18103 (`arXiv:2506.18103v2`); arXiv math.GM (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -31,13 +33,13 @@ All declarations live in `namespace Papers.arxiv_2506_18103` and are re-exported
 
 ## Scope
 
-- Every compiled definition, lemma, proposition, theorem, figure construction, and appendix compendium entry in `arXiv:2506.18103v1` is formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms.
+- Every compiled definition, lemma, proposition, theorem, figure construction, and appendix compendium entry in `arXiv:2506.18103v2` is formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms.
 - Minor source-paper boundary discrepancies (upper bounds on $x$ in Propositions 3.1 and 3.3, the $z = 1, x \in \{0, 1\}$ regime in Theorem 2.1, the $j = 0$ missed value $1$ in Theorem 5.1, and secondary-miss labels in the Figure 3 TikZ source) are proved under sharp hypotheses with explicit counterexamples recorded in [Formalization Notes](#formalization-notes).
 - Section 7 ("Open Problems") states open research questions rather than proved theorems and is accordingly not asserted as proved.
 
 ## Formalization Notes
 
-This document records mathematical discrepancies identified in the compiled LaTeX source (`xyx_new_V16.tex`, `arXiv:2506.18103v1`) during Lean 4 formalization, together with concrete counterexamples and the exact hypotheses under which each statement holds.
+This document records mathematical discrepancies identified in the compiled LaTeX source (`xyx_new_V16.tex`, `arXiv:2506.18103v2`) during Lean 4 formalization, together with concrete counterexamples and the exact hypotheses under which each statement holds.
 
 ### 1. Upper Bound on $x$ in Proposition 3.1 (`prop:beatty-a`, Section 3.1)
 

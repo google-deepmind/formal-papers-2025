@@ -1,5 +1,7 @@
 # How Many Cards Should You Lay Out in Quad-128: A Classification of Caps in $\mathrm{AG}(7, 2)$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Karianne Calta, Timothy E. Goldberg, and Lauren L. Rose, *"How Many Cards Should You Lay Out in Quad-128: A Classification of Caps in $\mathrm{AG}(7, 2)$"* (`arXiv:2501.11173v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

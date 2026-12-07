@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sihong Shao, Chuan Yang, Xinyang Ye,
    "Conductance Estimation in Digraphs: Submodular Transformation, Lovász Extension, and
-   Dinkelbach Iteration", arXiv:2506.23131v2, https://arxiv.org/abs/2506.23131v2, DOI:
+   Dinkelbach Iteration", arXiv:2506.23131v1, https://arxiv.org/abs/2506.23131v1, DOI:
    https://doi.org/10.1137/25m1772393. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ Single-coordinate sign flips `coordSignFlip` (`R_i x`), the `1`-flip local optim
 coordinate-flip difference and subgradient identities for `edgeSumAbs`, `weightedMedianDev`,
 `absNetImbalance`, and `dinkelbachQ` in Sihong Shao, Chuan Yang, and Xinyang Ye, *Conductance
 Estimation in Digraphs: Submodular Transformation, Lovász Extension, and Dinkelbach Iteration*
-(`arXiv:2506.23131v2`, `article.tex`, Section 3.2, lines 953–1031).
+(`arXiv:2506.23131v1`, `article.tex`, Section 3.2, lines 953–1031).
 
 ## Main declarations and source correspondence (`article.tex`, Section 3.2)
 
@@ -47,7 +47,7 @@ Estimation in Digraphs: Submodular Transformation, Lovász Extension, and Dinkel
 ## Formalization Notes
 
 - `article.tex`, Section 3.2, eq. (3.33) (lines 990–994), eq. (3.34)
-  (`\label{eq:mmm}`, line 1001), and line 1017 (`arXiv:2506.23131v2`): for `∀ j, |y_j| = ‖y‖_∞`,
+  (`\label{eq:mmm}`, line 1001), and line 1017 (`arXiv:2506.23131v1`): for `∀ j, |y_j| = ‖y‖_∞`,
   `N(y) = ‖y‖_∞ Vol(V) - |∑_j d_j y_j|` (`weightedMedianDev_of_forall_abs_eq`), hence
   `N(x) - N(R_i x) = |Δ - d_i x_i| - |Δ + d_i x_i|`
   (`weightedMedianDev_sub_weightedMedianDev_coordSignFlip`), opposite in sign to line 990

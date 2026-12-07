@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alfonso Davila Vera, "Explicit
    Constructions of Maximal 3-Zero-Sum-Free Subsets in $ (\mathbb{Z}/4\mathbb{Z})^n $",
-   arXiv:2509.01735 (v1), https://arxiv.org/abs/2509.01735v1. Original paper copyright (c) 2025
+   arXiv:2509.01735 (v2), https://arxiv.org/abs/2509.01735v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -83,7 +83,7 @@ densities, `ZMod 4`-linear equivalence, index-two subgroup complement structure,
 
 ## Source correspondence
 
-Corresponds to `3_Zero_Sum_Free_Z4_v6.tex` (`arXiv:2509.01735v1`,
+Corresponds to `3_Zero_Sum_Free_Z4_v6.tex` (`arXiv:2509.01735v2`,
 Abstract, Section 1, and Section 2):
 * Abstract and Section 1 (even-order Sylow / primary cyclic factor decomposition
   `G ≃+ ZMod (2 ^ k) × G'` and `|G| / 2` lower bound):

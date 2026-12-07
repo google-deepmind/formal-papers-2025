@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bart Jacobs, "A Fresh Look at Bivariate
-   Binomial Distributions", arXiv:2512.04132, https://arxiv.org/abs/2512.04132, DOI:
+   Binomial Distributions", arXiv:2512.04132v4, https://arxiv.org/abs/2512.04132, DOI:
    https://doi.org/10.46298/entics.17042. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,10 +20,9 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-!
 # Mean, Variance, Covariance, and Recovery for Bivariate Binomials
 
-Formalization of Section 4 (`\label{MeanSec}`, Lemma 4.1 `\label{BivBinMeanLem}`, Theorem 4.2
-`\label{BivBinVarCovarThm}`, and Fact 4.3 `\label{RecoverFact}` with Erratum 2) of Bart Jacobs,
-*A Fresh Look at Bivariate Binomial Distributions* (`arXiv:2512.04132`), under standard Lean
-axioms.
+Formalization of Section 4 (Lemma 4.1, Theorem 4.2, and Fact 4.3 with Discrepancy 2) of Bart
+Jacobs, *A Fresh Look at Bivariate Binomial Distributions* (`arXiv:2512.04132v4`), under standard
+Lean axioms.
 
 ## Main declarations
 
@@ -31,7 +30,7 @@ axioms.
   `validity_bivBinomialPMF_projFin_zero`, `validity_bivBinomialPMF_projFin_one`,
   `meanPairBivBin_eq`: mean vector and coordinate validities of `bivBinomialPMF K γ`.
 - `pmfVar_bivBinomialPMF`, `pmfCov_bivBinomialPMF`: `K`-scaling laws for coordinate variances
-  and covariances of `bivBinomialPMF K γ` proved via `MultinomialLemElts`.
+  and covariances of `bivBinomialPMF K γ` proved via Lemma 2.2(3).
 - `recoverCounterexampleCoin`, `recoverFact_literal_counterexample`,
   `not_forall_recoverFact_literal`, `not_forall_ge_two_recoverFact_literal`,
   `recoverFact_nonvacuous`: concrete counterexamples (`K = 1` and `K = 2`) and universal
@@ -44,19 +43,19 @@ axioms.
 
 ## Source correspondence
 
-- `bivariate-binomial.tex` (`arXiv:2512.04132`):
-  - `\label{BivBinMeanLem}`: `meanPairTwoCoin_eq_marginals`, `validity_bivBinomialPMF_projFin`,
+- `bivariate-binomial.tex` (`arXiv:2512.04132v4`):
+  - Lemma 4.1: `meanPairTwoCoin_eq_marginals`, `validity_bivBinomialPMF_projFin`,
     `meanPairBivBin_eq`.
-  - `\label{BivBinVarCovarThm}`: `pmfVar_bivBinomialPMF`, `pmfCov_bivBinomialPMF`.
-  - `\label{RecoverFact}`: `recoverTwoCoinWeights`, `recoverTwoCoin`,
-    `recoverTwoCoin_bivBinomialPMF`, `bivBinomialPMF_injective`, and Erratum 2 refutations.
+  - Theorem 4.2: `pmfVar_bivBinomialPMF`, `pmfCov_bivBinomialPMF`.
+  - Fact 4.3: `recoverTwoCoinWeights`, `recoverTwoCoin`,
+    `recoverTwoCoin_bivBinomialPMF`, `bivBinomialPMF_injective`, and Discrepancy 2 refutations.
 
 ## Formalization Notes
 
-- `\label{RecoverFact}` (`bivariate-binomial.tex:1912-1914`) prints
-  `\gamma(1,1) = \frac{1}{K} \cdot (\cov(\sigma, \Pi_1, \Pi_2) - (\sigma \models \Pi_1) \cdot
-  (\sigma \models \Pi_2))`, which has both a wrong sign (`-` instead of `+`) and a missing `1/K`
-  factor on the product of validities, and tacitly requires `1 ≤ K`. The repaired formula is
+- Fact 4.3 (`bivariate-binomial.tex:1912-1914`) prints
+  `γ(1,1) = (1 / K) * (cov(σ, Π₁, Π₂) - (σ ⊨ Π₁) * (σ ⊨ Π₂))`, which has both a wrong sign
+  (`-` instead of `+`) and a missing `1/K` factor on the product of validities, and tacitly
+  requires `1 ≤ K`. The repaired formula is
   `(1 / K) * (cov(σ, Π₁, Π₂) + (1 / K) * (σ ⊨ Π₁) * (σ ⊨ Π₂))`. See
   `README.md#formalization-notes`.
 -/
@@ -324,7 +323,7 @@ theorem pmfCov_bivBinomialPMF (K : ℕ) (γ : PMF (Fin 2 × Fin 2)) (i j : Fin 2
     exact pmfCov_bivBinomialPMF_zero_one K γ
   · simp only [pmfCov_self, pmfVar_bivBinomialPMF]
 
-/-! ### Recovery from mean and covariance, and Erratum 2 (`RecoverFact`) -/
+/-! ### Recovery from mean and covariance, and Discrepancy 2 (`RecoverFact`) -/
 
 /-- Concrete two-coin distribution `(3/8)|0,0⟩ + (5/12)|0,1⟩ + (1/12)|1,0⟩ + (1/8)|1,1⟩` used to
 witness non-vacuity and refute the source's literal recovery formula. -/

@@ -1,5 +1,7 @@
 # `arxiv-2503.05078` — A Traffic Evacuation Model for Enhancing Resilience During Railway Disruption
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, standard Lean axioms `propext`, `Classical.choice`, `Quot.sound`) formalization of:
 
 > Hangli Ge, Xiaojie Yang, Jinyu Chen, Francesco Flammini, and Noboru Koshizuka, *A Traffic Evacuation Model for Enhancing Resilience During Railway Disruption*, `arXiv:2503.05078v1` (`conference_101719.tex`).

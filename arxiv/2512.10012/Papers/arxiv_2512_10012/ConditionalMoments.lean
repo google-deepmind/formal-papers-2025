@@ -3,18 +3,19 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mattes Mollenhauer, Christian Fiedler,
    "Fuk-Nagaev inequality in smooth Banach spaces: Optimum bounds for distributions of
-   heavy-tailed martingales", arXiv:2512.10012, https://arxiv.org/abs/2512.10012. Original paper
-   copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   heavy-tailed martingales", arXiv:2512.10012v2, https://arxiv.org/abs/2512.10012v2. Original
+   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Probability.Moments.RioInequality
+public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.Martingale.Basic
 
 import Mathlib.Analysis.MeanInequalitiesPow
+import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
 import Mathlib.MeasureTheory.Integral.Prod
 
@@ -838,71 +839,68 @@ theorem integrable_dist_rpow_of_aestronglyMeasurable {Ω : Type*} [MeasurableSpa
 $\mathbb{E}_{Z_k, \hat Z_k}[\|Z_k - \hat Z_k\|^p] \le 2^p\,\mathbb{E}[\|Z_k\|^p]$. -/
 theorem integral_dist_rpow_le_two_pow_mul_integral_norm_rpow {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {n : ℕ} {Z_ty : Fin n → Type*}
-    [∀ i, SeminormedAddCommGroup (Z_ty i)] (Z : ∀ i, Ω → Z_ty i) (k : Fin n) {p : ℝ}
+    [∀ i, SeminormedAddCommGroup (Z_ty i)] (Z : ∀ i, Ω → Z_ty i) (k : Fin n)
+    (hZkm : AEStronglyMeasurable (Z k) P) {p : ℝ}
     (hp : 1 ≤ p) (hZk_p : Integrable (fun ω ↦ ‖Z k ω‖ ^ p) P) :
     ∫ q : Ω × Ω, dist (Z k q.1) (Z k q.2) ^ p ∂(P.prod P) ≤ 2 ^ p * ∫ ω, ‖Z k ω‖ ^ p ∂P := by
-  let g : Ω × Ω → ℝ := fun q ↦ dist (Z k q.1) (Z k q.2) ^ p
-  by_cases hg_int : Integrable g (P.prod P)
-  · have h1_int := (measurePreserving_fst (μ := P) (ν := P)).integrable_comp_of_integrable hZk_p
-    have h2_int := (measurePreserving_snd (μ := P) (ν := P)).integrable_comp_of_integrable hZk_p
-    refine (integral_mono hg_int ((h1_int.add h2_int).const_mul ((2 : ℝ) ^ (p - 1))) fun q ↦
-      dist_rpow_le_two_pow_sub_one_mul (Z k q.1) (Z k q.2) hp).trans_eq ?_
-    rw [integral_const_mul, integral_add' h1_int h2_int]
-    have hfst : ∫ q : Ω × Ω, (fun ω ↦ ‖Z k ω‖ ^ p) q.1 ∂P.prod P = ∫ ω, ‖Z k ω‖ ^ p ∂P :=
-      integral_mp_comp (measurePreserving_fst (μ := P) (ν := P)) hZk_p.aestronglyMeasurable
-    have hsnd : ∫ q : Ω × Ω, (fun ω ↦ ‖Z k ω‖ ^ p) q.2 ∂P.prod P = ∫ ω, ‖Z k ω‖ ^ p ∂P :=
-      integral_mp_comp (measurePreserving_snd (μ := P) (ν := P)) hZk_p.aestronglyMeasurable
-    change (2 : ℝ) ^ (p - 1) * ((∫ q : Ω × Ω, (fun ω ↦ ‖Z k ω‖ ^ p) q.1 ∂P.prod P) +
-        ∫ q : Ω × Ω, (fun ω ↦ ‖Z k ω‖ ^ p) q.2 ∂P.prod P) = _
-    rw [hfst, hsnd, ← two_mul, ← mul_assoc]
-    calc ((2 : ℝ) ^ (p - 1) * 2) * ∫ ω, ‖Z k ω‖ ^ p ∂P
-        = (2 ^ (p - 1) * (2 : ℝ) ^ (1 : ℝ)) * ∫ ω, ‖Z k ω‖ ^ p ∂P := by rw [Real.rpow_one]
-      _ = 2 ^ p * ∫ ω, ‖Z k ω‖ ^ p ∂P := by rw [← Real.rpow_add two_pos]; congr 2; ring
-  · rw [integral_undef hg_int]
-    have hnn : 0 ≤ ∫ ω, ‖Z k ω‖ ^ p ∂P := integral_nonneg fun _ ↦ Real.rpow_nonneg (norm_nonneg _) p
-    positivity
+  have hg_int : Integrable (fun q : Ω × Ω ↦ dist (Z k q.1) (Z k q.2) ^ p) (P.prod P) :=
+    integrable_dist_rpow_of_aestronglyMeasurable k hZkm (by linarith) hZk_p
+  have h1_int := (measurePreserving_fst (μ := P) (ν := P)).integrable_comp_of_integrable hZk_p
+  have h2_int := (measurePreserving_snd (μ := P) (ν := P)).integrable_comp_of_integrable hZk_p
+  refine (integral_mono hg_int ((h1_int.add h2_int).const_mul ((2 : ℝ) ^ (p - 1))) fun q ↦
+    dist_rpow_le_two_pow_sub_one_mul (Z k q.1) (Z k q.2) hp).trans_eq ?_
+  rw [integral_const_mul, integral_add' h1_int h2_int]
+  have hfst : ∫ q : Ω × Ω, (fun ω ↦ ‖Z k ω‖ ^ p) q.1 ∂P.prod P = ∫ ω, ‖Z k ω‖ ^ p ∂P :=
+    integral_mp_comp (measurePreserving_fst (μ := P) (ν := P)) hZk_p.aestronglyMeasurable
+  have hsnd : ∫ q : Ω × Ω, (fun ω ↦ ‖Z k ω‖ ^ p) q.2 ∂P.prod P = ∫ ω, ‖Z k ω‖ ^ p ∂P :=
+    integral_mp_comp (measurePreserving_snd (μ := P) (ν := P)) hZk_p.aestronglyMeasurable
+  change (2 : ℝ) ^ (p - 1) * ((∫ q : Ω × Ω, (fun ω ↦ ‖Z k ω‖ ^ p) q.1 ∂P.prod P) +
+      ∫ q : Ω × Ω, (fun ω ↦ ‖Z k ω‖ ^ p) q.2 ∂P.prod P) = _
+  rw [hfst, hsnd, ← two_mul, ← mul_assoc]
+  calc ((2 : ℝ) ^ (p - 1) * 2) * ∫ ω, ‖Z k ω‖ ^ p ∂P
+      = (2 ^ (p - 1) * (2 : ℝ) ^ (1 : ℝ)) * ∫ ω, ‖Z k ω‖ ^ p ∂P := by rw [Real.rpow_one]
+    _ = 2 ^ p * ∫ ω, ‖Z k ω‖ ^ p ∂P := by rw [← Real.rpow_add two_pos]; congr 2; ring
 
 /-- Normed-space symmetric distance moment reduction ($0 < p \le 1$):
 $\mathbb{E}_{Z_k, \hat Z_k}[\|Z_k - \hat Z_k\|^p] \le 2\,\mathbb{E}[\|Z_k\|^p]$. -/
 theorem integral_dist_rpow_le_two_mul_integral_norm_rpow {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {n : ℕ} {Z_ty : Fin n → Type*}
-    [∀ i, SeminormedAddCommGroup (Z_ty i)] (Z : ∀ i, Ω → Z_ty i) (k : Fin n) {p : ℝ}
+    [∀ i, SeminormedAddCommGroup (Z_ty i)] (Z : ∀ i, Ω → Z_ty i) (k : Fin n)
+    (hZkm : AEStronglyMeasurable (Z k) P) {p : ℝ}
     (hp0 : 0 < p) (hp1 : p ≤ 1) (hZk_p : Integrable (fun ω ↦ ‖Z k ω‖ ^ p) P) :
     ∫ q : Ω × Ω, dist (Z k q.1) (Z k q.2) ^ p ∂(P.prod P) ≤ 2 * ∫ ω, ‖Z k ω‖ ^ p ∂P := by
-  let g : Ω × Ω → ℝ := fun q ↦ dist (Z k q.1) (Z k q.2) ^ p
-  by_cases hg_int : Integrable g (P.prod P)
-  · have h1_int := (measurePreserving_fst (μ := P) (ν := P)).integrable_comp_of_integrable hZk_p
-    have h2_int := (measurePreserving_snd (μ := P) (ν := P)).integrable_comp_of_integrable hZk_p
-    refine (integral_mono hg_int (h1_int.add h2_int) fun q ↦ ?_).trans_eq ?_
-    · have htri : dist (Z k q.1) (Z k q.2) ≤ ‖Z k q.1‖ + ‖Z k q.2‖ := by
-        rw [dist_eq_norm]; exact norm_sub_le _ _
-      exact (Real.rpow_le_rpow dist_nonneg htri hp0.le).trans
-        (Real.rpow_add_le_add_rpow (norm_nonneg _) (norm_nonneg _) hp0.le hp1)
-    · rw [integral_add' h1_int h2_int]
-      have hfst : ∫ q : Ω × Ω, (fun ω ↦ ‖Z k ω‖ ^ p) q.1 ∂P.prod P = ∫ ω, ‖Z k ω‖ ^ p ∂P :=
-        integral_mp_comp (measurePreserving_fst (μ := P) (ν := P)) hZk_p.aestronglyMeasurable
-      have hsnd : ∫ q : Ω × Ω, (fun ω ↦ ‖Z k ω‖ ^ p) q.2 ∂P.prod P = ∫ ω, ‖Z k ω‖ ^ p ∂P :=
-        integral_mp_comp (measurePreserving_snd (μ := P) (ν := P)) hZk_p.aestronglyMeasurable
-      change (∫ q : Ω × Ω, (fun ω ↦ ‖Z k ω‖ ^ p) q.1 ∂P.prod P) +
-          ∫ q : Ω × Ω, (fun ω ↦ ‖Z k ω‖ ^ p) q.2 ∂P.prod P = _
-      rw [hfst, hsnd, ← two_mul]
-  · rw [integral_undef hg_int]
-    have hnn : 0 ≤ ∫ ω, ‖Z k ω‖ ^ p ∂P := integral_nonneg fun _ ↦ Real.rpow_nonneg (norm_nonneg _) p
-    positivity
+  have hg_int : Integrable (fun q : Ω × Ω ↦ dist (Z k q.1) (Z k q.2) ^ p) (P.prod P) :=
+    integrable_dist_rpow_of_aestronglyMeasurable k hZkm hp0.le hZk_p
+  have h1_int := (measurePreserving_fst (μ := P) (ν := P)).integrable_comp_of_integrable hZk_p
+  have h2_int := (measurePreserving_snd (μ := P) (ν := P)).integrable_comp_of_integrable hZk_p
+  refine (integral_mono hg_int (h1_int.add h2_int) fun q ↦ ?_).trans_eq ?_
+  · have htri : dist (Z k q.1) (Z k q.2) ≤ ‖Z k q.1‖ + ‖Z k q.2‖ := by
+      rw [dist_eq_norm]; exact norm_sub_le _ _
+    exact (Real.rpow_le_rpow dist_nonneg htri hp0.le).trans
+      (Real.rpow_add_le_add_rpow (norm_nonneg _) (norm_nonneg _) hp0.le hp1)
+  · rw [integral_add' h1_int h2_int]
+    have hfst : ∫ q : Ω × Ω, (fun ω ↦ ‖Z k ω‖ ^ p) q.1 ∂P.prod P = ∫ ω, ‖Z k ω‖ ^ p ∂P :=
+      integral_mp_comp (measurePreserving_fst (μ := P) (ν := P)) hZk_p.aestronglyMeasurable
+    have hsnd : ∫ q : Ω × Ω, (fun ω ↦ ‖Z k ω‖ ^ p) q.2 ∂P.prod P = ∫ ω, ‖Z k ω‖ ^ p ∂P :=
+      integral_mp_comp (measurePreserving_snd (μ := P) (ν := P)) hZk_p.aestronglyMeasurable
+    change (∫ q : Ω × Ω, (fun ω ↦ ‖Z k ω‖ ^ p) q.1 ∂P.prod P) +
+        ∫ q : Ω × Ω, (fun ω ↦ ‖Z k ω‖ ^ p) q.2 ∂P.prod P = _
+    rw [hfst, hsnd, ← two_mul]
 
 /-- Unified normed-space symmetric distance moment reduction for all $p > 0$:
 $\mathbb{E}_{Z_k, \hat Z_k}[\|Z_k - \hat Z_k\|^p] \le \max(2, 2^p)\,\mathbb{E}[\|Z_k\|^p]$. -/
 theorem integral_dist_rpow_le_max_two_pow_mul_integral_norm_rpow {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {n : ℕ} {Z_ty : Fin n → Type*}
-    [∀ i, SeminormedAddCommGroup (Z_ty i)] (Z : ∀ i, Ω → Z_ty i) (k : Fin n) {p : ℝ}
+    [∀ i, SeminormedAddCommGroup (Z_ty i)] (Z : ∀ i, Ω → Z_ty i) (k : Fin n)
+    (hZkm : AEStronglyMeasurable (Z k) P) {p : ℝ}
     (hp0 : 0 < p) (hZk_p : Integrable (fun ω ↦ ‖Z k ω‖ ^ p) P) :
     ∫ q : Ω × Ω, dist (Z k q.1) (Z k q.2) ^ p ∂(P.prod P) ≤
       max 2 ((2 : ℝ) ^ p) * ∫ ω, ‖Z k ω‖ ^ p ∂P := by
   have hnn : 0 ≤ ∫ ω, ‖Z k ω‖ ^ p ∂P := integral_nonneg fun _ ↦ Real.rpow_nonneg (norm_nonneg _) p
   rcases le_total p 1 with hp1 | hp1
-  · exact (integral_dist_rpow_le_two_mul_integral_norm_rpow Z k hp0 hp1 hZk_p).trans
+  · exact (integral_dist_rpow_le_two_mul_integral_norm_rpow Z k hZkm hp0 hp1 hZk_p).trans
       (mul_le_mul_of_nonneg_right (le_max_left _ _) hnn)
-  · exact (integral_dist_rpow_le_two_pow_mul_integral_norm_rpow Z k hp1 hZk_p).trans
+  · exact (integral_dist_rpow_le_two_pow_mul_integral_norm_rpow Z k hZkm hp1 hZk_p).trans
       (mul_le_mul_of_nonneg_right (le_max_right _ _) hnn)
 
 private lemma add_rpow_le_two_rpow_mul {a b r : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hr : 0 ≤ r) :
@@ -1090,7 +1088,8 @@ theorem exists_nontrivial_doobMartingale_holder_witness :
   refine ⟨P, inferInstance, Z, hZm, f, hf_sm, martingale_doobMartingale hindep hZm hf_sm hf_int,
     fun k ↦ condExp_norm_doobMartingale_sub_rpow_le hindep hZm hf_sm (by norm_num)
       (hZk_int 0) k (hbdd k),
-    fun k ↦ integral_dist_rpow_le_two_pow_mul_integral_norm_rpow Z k (by norm_num) (hZk_int k), ?_⟩
+    fun k ↦ integral_dist_rpow_le_two_pow_mul_integral_norm_rpow Z k (hZm k).aestronglyMeasurable
+      (by norm_num) (hZk_int k), ?_⟩
   have hae_one : (fun ω ↦ ‖f (fun i ↦ Z i ω)‖ ^ (2 : ℝ)) =ᵐ[P] fun _ ↦ (1 : ℝ) :=
     hae_Z.mono fun ω hω ↦ by dsimp only [f, Z]; rw [show ω 0 = 1 from hω 0]; norm_num
   rw [integral_congr_ae hae_one, integral_const, probReal_univ, one_smul]

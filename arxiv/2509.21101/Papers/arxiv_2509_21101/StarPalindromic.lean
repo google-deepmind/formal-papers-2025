@@ -13,27 +13,31 @@ module
 
 public import Papers.arxiv_2509_21101.TPalindromic
 
+import Mathlib.Analysis.Real.Pi.Bounds
+
 /-!
 # $*$-Palindromic Structured Condition Numbers (Theorem 3.11 and Remark 3.12)
 
 This module formalizes the $*$-palindromic analysis in Section 3.4 of Kalita, Prajapati, and
 Sharma (*On structured condition number of rational matrix functions*, `arXiv:2509.21101`):
 
-1. **Theorem 3.11** (`\label{thm:*pal}`): equality characterization for $\lambda \neq 0$
+1. **Theorem 3.11**: equality characterization for $\lambda \neq 0$
    (`scond_starPal_eq_ucond_iff`) and two-sided bounds with $B_2(\lambda)$
-   (`quarter_palB2_div_le_scond_starPal`, `scond_starPal_bounds`).
+   (`one_div_pi_palB2_div_le_scond_starPal`, `quarter_palB2_div_le_scond_starPal`,
+   `scond_starPal_bounds`).
 2. **Remark 3.12**: universal lower comparison
-   $\frac{1}{4}\kappa(\lambda, G) \le \kappa^{\mathrm{pal}_*}(\lambda, G)$
-   (`quarter_ucond_le_scond_starPal`).
+   $\frac{1}{\pi}\kappa(\lambda, G) \le \kappa^{\mathrm{pal}_*}(\lambda, G)$
+   (`one_div_pi_ucond_le_scond_starPal`, `quarter_ucond_le_scond_starPal`).
 
 ## Source correspondence
 
-- Theorem 3.11 (`\label{thm:*pal}`): `scond_starPal_eq_ucond_iff`,
-  `quarter_palB2_div_le_scond_starPal`, `scond_starPal_bounds`.
-- Remark 3.12: `quarter_ucond_le_scond_starPal`.
+- Theorem 3.11: `scond_starPal_eq_ucond_iff`,
+  `one_div_pi_palB2_div_le_scond_starPal`, `quarter_palB2_div_le_scond_starPal`,
+  `scond_starPal_bounds`.
+- Remark 3.12: `one_div_pi_ucond_le_scond_starPal`, `quarter_ucond_le_scond_starPal`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_21101
 
@@ -44,7 +48,7 @@ section StarPalindromic
 
 variable {d m n : ℕ}
 
-/-- **Theorem 3.11** (equality characterization, $\lambda \neq 0$, `\label{thm:*pal}`):
+/-- **Theorem 3.11** (equality characterization, $\lambda \neq 0$):
 For a $*$-palindromic RMF $G$ and $\lambda \neq 0$,
 $\kappa^{\mathrm{pal}_*}(\lambda, G) = \kappa(\lambda, G)$ if and only if $x^* y = 0$ or
 $\mathrm{sign}(w_j(\lambda))^2 = \mathrm{sign}(\lambda^d)$ for all $j = 1, \dots, m$
@@ -335,13 +339,15 @@ theorem scond_starPal_eq_ucond_iff (G : RationalMatrixFunction d m n)
           have hrev_spec := (hpair k.rev (by rw [Fin.rev_rev]; exact hgt)).choose_spec.2.2
           simpa using hrev_spec
 
-/-- Sharp lower bound for $*$-palindromic perturbations:
-$\frac{1}{4} \frac{B_2(\lambda)}{|y^* G'(\lambda) x|} \le
+/-- Lower bound for $*$-palindromic perturbations:
+$\frac{1}{\pi} \frac{B_2(\lambda)}{|y^* G'(\lambda) x|} \le
 \kappa^{\mathrm{pal}_*}(\lambda, G)$. -/
-theorem quarter_palB2_div_le_scond_starPal (G : RationalMatrixFunction d m n) (lam : ℂ)
-    {x y : EuclideanSpace ℂ (Fin n)} (hx1 : ‖x‖ = 1) (hy1 : ‖y‖ = 1) :
-    (1 / 4 : ℝ) * (palB2 d m G lam / ‖⟪y, (G.derivEval lam).toEuclideanLin x⟫_ℂ‖) ≤
+theorem one_div_pi_palB2_div_le_scond_starPal (G : RationalMatrixFunction d m n) {lam : ℂ}
+    (hsimple : G.IsSimpleEigenvalue lam) {x y : EuclideanSpace ℂ (Fin n)}
+    (htrip : G.IsEigenTriplet lam x y) :
+    (1 / Real.pi : ℝ) * (palB2 d m G lam / ‖⟪y, (G.derivEval lam).toEuclideanLin x⟫_ℂ‖) ≤
       scond (starPalSet d m n) G lam x y := by
+  have ⟨_, hx1, hy1, _, _⟩ := htrip
   let denom : ℝ := ‖⟪y, (G.derivEval lam).toEuclideanLin x⟫_ℂ‖
   let L := Finset.univ.filter (fun k : Fin (d + 1) ↦ k.1 ≤ k.rev.1)
   have hmemL : ∀ k : Fin (d + 1), k.1 ≤ k.rev.1 → k ∈ L := fun k hk ↦
@@ -398,9 +404,8 @@ theorem quarter_palB2_div_le_scond_starPal (G : RationalMatrixFunction d m n) (l
     have hR_sum : ∑ j : Fin m, ‖φ * G.weight j lam‖ = ∑ j : Fin m, ‖G.weight j lam‖ := by
       refine Finset.sum_congr rfl fun j _ ↦ ?_
       rw [norm_mul, hφ_norm, one_mul]
-    rw [hL_sum, hR_sum]
-    rfl
-  obtain ⟨σ, hσ_sign, hσ_ge⟩ := exists_signs_norm_sum_ge_half Finset.univ f
+    rw [hL_sum, hR_sum, palB2_def]
+  obtain ⟨σ, hσ_sign, hσ_ge⟩ := exists_signs_norm_sum_ge_two_div_pi Finset.univ f
   let a₀ : Fin (d + 1) → ℝ := fun k ↦
     if hk : k.1 ≤ k.rev.1 then σ (Sum.inl (⟨k, hmemL k hk⟩, 0)) else 0
   let a₁ : Fin (d + 1) → ℝ := fun k ↦
@@ -586,26 +591,47 @@ theorem quarter_palB2_div_le_scond_starPal (G : RationalMatrixFunction d m n) (l
   have hnorm_half : ‖⟪y, (dG.evalAt G lam).toEuclideanLin x⟫_ℂ‖ =
       (1 / 2 : ℝ) * ‖∑ i : I, (σ i : ℂ) * f i‖ := by
     rw [heval_eq, norm_mul, Complex.norm_div, norm_one, Complex.norm_ofNat]
-  have hquarter : (1 / 4 : ℝ) * palB2 d m G lam ≤
+  have hone_div_pi : (1 / Real.pi : ℝ) * palB2 d m G lam ≤
       ‖⟪y, (dG.evalAt G lam).toEuclideanLin x⟫_ℂ‖ := by
     rw [hnorm_half, ← hf_sum]
-    linarith [hσ_ge]
-  calc (1 / 4 : ℝ) * (palB2 d m G lam / denom)
-      = ((1 / 4 : ℝ) * palB2 d m G lam) / denom := by ring
+    have hmul := mul_le_mul_of_nonneg_left hσ_ge (by norm_num : (0 : ℝ) ≤ 1 / 2)
+    calc (1 / Real.pi : ℝ) * ∑ i : I, ‖f i‖
+        = (1 / 2 : ℝ) * ((2 / Real.pi : ℝ) * ∑ i : I, ‖f i‖) := by ring
+      _ ≤ (1 / 2 : ℝ) * ‖∑ i : I, (σ i : ℂ) * f i‖ := hmul
+  rw [scond_eq_scondVar starPalSet_isRealSubspace.toIsRealCone G hsimple htrip, scondVar_def]
+  calc (1 / Real.pi : ℝ) * (palB2 d m G lam / denom)
+      = ((1 / Real.pi : ℝ) * palB2 d m G lam) / denom := by ring
     _ ≤ ‖⟪y, (dG.evalAt G lam).toEuclideanLin x⟫_ℂ‖ / denom :=
-        div_le_div_of_nonneg_right hquarter (norm_nonneg _)
-    _ ≤ scond (starPalSet d m n) G lam x y :=
+        div_le_div_of_nonneg_right hone_div_pi (norm_nonneg _)
+    _ ≤ sSup {r : ℝ | ∃ dG' ∈ starPalSet d m n, dG'.InUnitBall ∧
+          r = ‖⟪y, (dG'.evalAt G lam).toEuclideanLin x⟫_ℂ‖} / denom :=
         div_le_div_of_nonneg_right hle_sup (norm_nonneg _)
 
-/-- **Theorem 3.11** (two-sided bounds, `\label{eq:*pal}`):
+/-- Corollary lower bound for $*$-palindromic perturbations:
+$\frac{1}{4} \frac{B_2(\lambda)}{|y^* G'(\lambda) x|} \le
+\kappa^{\mathrm{pal}_*}(\lambda, G)$. -/
+theorem quarter_palB2_div_le_scond_starPal (G : RationalMatrixFunction d m n) {lam : ℂ}
+    (hsimple : G.IsSimpleEigenvalue lam) {x y : EuclideanSpace ℂ (Fin n)}
+    (htrip : G.IsEigenTriplet lam x y) :
+    (1 / 4 : ℝ) * (palB2 d m G lam / ‖⟪y, (G.derivEval lam).toEuclideanLin x⟫_ℂ‖) ≤
+      scond (starPalSet d m n) G lam x y := by
+  have hpi := one_div_pi_palB2_div_le_scond_starPal G hsimple htrip
+  have hnonneg : 0 ≤ palB2 d m G lam / ‖⟪y, (G.derivEval lam).toEuclideanLin x⟫_ℂ‖ :=
+    div_nonneg (palB2_nonneg G lam) (norm_nonneg _)
+  have hconst : (1 / 4 : ℝ) ≤ 1 / Real.pi := by
+    rw [div_le_div_iff₀ (by norm_num) Real.pi_pos]
+    linarith [Real.pi_lt_four]
+  exact (mul_le_mul_of_nonneg_right hconst hnonneg).trans hpi
+
+/-- **Theorem 3.11** (two-sided bounds):
 For a $*$-palindromic RMF $G$,
-$$\frac{1}{4} \frac{B_2(\lambda)}{|y^* G'(\lambda) x|} \le
+$$\frac{1}{\pi} \frac{B_2(\lambda)}{|y^* G'(\lambda) x|} \le
 \kappa^{\mathrm{pal}_*}(\lambda, G) \le \frac{B_2(\lambda)}{|y^* G'(\lambda) x|},$$
 where $B_2(\lambda) = \mathrm{palB2}\;d\;m\;G\;\lambda$. -/
 theorem scond_starPal_bounds (G : RationalMatrixFunction d m n) (lam : ℂ)
     (hassump : G.SatisfiesAssumption lam) {x y : EuclideanSpace ℂ (Fin n)}
     (htrip : G.IsEigenTriplet lam x y) :
-    (1 / 4 : ℝ) *
+    (1 / Real.pi : ℝ) *
         (palB2 d m G lam / ‖⟪y, (G.derivEval lam).toEuclideanLin x⟫_ℂ‖) ≤
       scond (starPalSet d m n) G lam x y ∧
     scond (starPalSet d m n) G lam x y ≤
@@ -614,7 +640,8 @@ theorem scond_starPal_bounds (G : RationalMatrixFunction d m n) (lam : ℂ)
   let denom : ℝ := ‖⟪y, (G.derivEval lam).toEuclideanLin x⟫_ℂ‖
   have hdenom : 0 < denom :=
     norm_pos_iff.mpr (G.inner_derivEval_ne_zero_of_isSimpleEigenvalue hassump.1 htrip)
-  refine ⟨quarter_palB2_div_le_scond_starPal G lam hx1 hy1, ?_⟩
+  refine ⟨one_div_pi_palB2_div_le_scond_starPal G hassump.1 htrip, ?_⟩
+  rw [scond_eq_scondVar starPalSet_isRealSubspace.toIsRealCone G hassump.1 htrip, scondVar_def]
   obtain ⟨dG, hdG_pal, hdG_ball, hsup_eq⟩ :=
     exists_scond_attained starPalSet_isRealSubspace G lam x y
   change sSup {r : ℝ | ∃ dG' ∈ starPalSet d m n, dG'.InUnitBall ∧
@@ -722,21 +749,34 @@ theorem scond_starPal_bounds (G : RationalMatrixFunction d m n) (lam : ℂ)
   exact (norm_add_le _ _).trans (add_le_add hpoly_bound hrat_bound)
 
 /-- **Remark 3.12** (universal lower comparison with $\kappa(\lambda, G)$):
-For every $*$-palindromic RMF $G$,
-$\frac{1}{4}\,\kappa(\lambda, G) \le \kappa^{\mathrm{pal}_*}(\lambda, G)$. -/
-theorem quarter_ucond_le_scond_starPal (G : RationalMatrixFunction d m n) (lam : ℂ)
-    {x y : EuclideanSpace ℂ (Fin n)}
+For every $*$-palindromic RMF $G$ and simple eigenvalue $\lambda$ with normalized eigentriplet
+$(\lambda, x, y)$, $\frac{1}{\pi}\,\kappa(\lambda, G) \le \kappa^{\mathrm{pal}_*}(\lambda, G)$. -/
+theorem one_div_pi_ucond_le_scond_starPal (G : RationalMatrixFunction d m n) {lam : ℂ}
+    (hsimple : G.IsSimpleEigenvalue lam) {x y : EuclideanSpace ℂ (Fin n)}
     (htrip : G.IsEigenTriplet lam x y) :
-    (1 / 4 : ℝ) * ucond G lam x y ≤ scond (starPalSet d m n) G lam x y := by
-  have ⟨_, hx1, hy1, _, _⟩ := htrip
-  rw [ucond_eq G htrip]
-  calc (1 / 4 : ℝ) * (unstrWeightSum G lam / ‖⟪y, (G.derivEval lam).toEuclideanLin x⟫_ℂ‖)
-      ≤ (1 / 4 : ℝ) * (palB2 d m G lam / ‖⟪y, (G.derivEval lam).toEuclideanLin x⟫_ℂ‖) :=
+    (1 / Real.pi : ℝ) * ucond G lam x y ≤ scond (starPalSet d m n) G lam x y := by
+  rw [ucond_eq G hsimple htrip]
+  calc (1 / Real.pi : ℝ) * (unstrWeightSum G lam / ‖⟪y, (G.derivEval lam).toEuclideanLin x⟫_ℂ‖)
+      ≤ (1 / Real.pi : ℝ) * (palB2 d m G lam / ‖⟪y, (G.derivEval lam).toEuclideanLin x⟫_ℂ‖) :=
         mul_le_mul_of_nonneg_left
           (div_le_div_of_nonneg_right (unstrWeightSum_le_palB2 G lam) (norm_nonneg _))
-          (by norm_num)
+          (by positivity)
     _ ≤ scond (starPalSet d m n) G lam x y :=
-        quarter_palB2_div_le_scond_starPal G lam hx1 hy1
+        one_div_pi_palB2_div_le_scond_starPal G hsimple htrip
+
+/-- **Remark 3.12** (corollary $\frac{1}{4}$ comparison): For every $*$-palindromic RMF $G$ and
+simple eigenvalue $\lambda$ with normalized eigentriplet $(\lambda, x, y)$,
+$\frac{1}{4}\,\kappa(\lambda, G) \le \kappa^{\mathrm{pal}_*}(\lambda, G)$. -/
+theorem quarter_ucond_le_scond_starPal (G : RationalMatrixFunction d m n) {lam : ℂ}
+    (hsimple : G.IsSimpleEigenvalue lam) {x y : EuclideanSpace ℂ (Fin n)}
+    (htrip : G.IsEigenTriplet lam x y) :
+    (1 / 4 : ℝ) * ucond G lam x y ≤ scond (starPalSet d m n) G lam x y := by
+  have hpi := one_div_pi_ucond_le_scond_starPal G hsimple htrip
+  have hu : 0 ≤ ucond G lam x y := (ucond_pos G hsimple htrip).le
+  have hconst : (1 / 4 : ℝ) ≤ 1 / Real.pi := by
+    rw [div_le_div_iff₀ (by norm_num) Real.pi_pos]
+    linarith [Real.pi_lt_four]
+  exact (mul_le_mul_of_nonneg_right hconst hu).trans hpi
 
 end StarPalindromic
 

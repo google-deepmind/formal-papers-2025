@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oliver Schnetz, "Graphical functions with
-   spin", arXiv:2504.05850 (v1), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
+   spin", arXiv:2504.05850 (v2), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import TauCeti.Geometry.Euclidean.Volume.Polar
 /-!
 # One-Point Feynman Integrals, Period Invariance, and `Π₀` Duals
 
-Section 4 of `arXiv:2504.05850v1` (`gft2.tex`): period graphs `PeriodSpinGraph`, vertex
+Section 4 of `arXiv:2504.05850v2` (`gft2.tex`): period graphs `PeriodSpinGraph`, vertex
 promotion `promoteVertex`, one-point period integrals $P_G^\alpha$ (`\label{Pdef}`), period
 invariance (`\label{lem:period}`, `\label{PGG'}`), `O(D)`-invariant tensor expansion into
 `PairPartition0` metric tensors (`\label{PGP}`), dual extraction `onePointDualCoeff`
@@ -35,7 +35,7 @@ invariance (`\label{lem:period}`, `\label{PGG'}`), `O(D)`-invariant tensor expan
 
 ## Source correspondence
 
-Corresponds to `gft2.tex` (`arXiv:2504.05850v1`), Section 4
+Corresponds to `gft2.tex` (`arXiv:2504.05850v2`), Section 4
 (`\\label{NG0}`, `\\label{Pdef}`, Lemma `\\label{lem:period}`, `\\label{PGG'}`, lines 423--470).
 
 ## Formalization notes

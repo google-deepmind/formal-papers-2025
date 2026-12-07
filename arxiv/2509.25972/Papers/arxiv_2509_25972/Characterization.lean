@@ -29,7 +29,7 @@ import Mathlib.Algebra.Ring.GeomSum
 /-!
 # Block-Matrix Characterization of Roots in the Substitution Group
 
-This module formalizes Section 2 (Theorem 1 `\label{theo.bf}` and the accompanying Remark) of
+This module formalizes Section 2 (Theorem 1 and the accompanying Remark) of
 `arXiv:2509.25972v1`, characterizing $n$-th compositional roots $\omega^{[n]} = g$ in the
 substitution group $\mathcal{J}(Z)$ via finite principal submatrices of Lagrange Riordan arrays
 $R(1, \omega)$, using standard Lean axioms:
@@ -80,7 +80,7 @@ $R(1, \omega)$, using standard Lean axioms:
   `coreSubmatrix_apply_eq_principalSubmatrix_shiftedLagrangeSq`,
   `coreSubmatrix_eq_reindex_principalSubmatrix_shiftedLagrangeSq`, `colVec_congr`, `rowVec_congr`,
   `coreSubmatrix_congr`, `iterPolyMatrix_congr`.
-* Theorem 1 (`\label{theo.bf}`, Equations `\label{eq.heaven2}`): `iterPolyMatrix`,
+* Theorem 1 (Equations (2.1a)–(2.1d)): `iterPolyMatrix`,
   `coeff_pow_substitutionSubgroup`,
   `coeff_two_pow_substitutionSubgroup`, `sq_eq_iff_coeff_equations`,
   `pow_eq_iff_coeff_equations`, `pow_eq_iff_coeff_equations_of_pos`,
@@ -90,7 +90,7 @@ $R(1, \omega)$, using standard Lean axioms:
 ## Formalization Notes
 
 * In `arXiv:2509.25972v1`, Section 2, Theorem 1, Equation (2.1d)
-  (`\label{eq.hell}`, line 378), the matrix polynomial multiplying $\bm{c}_k$ is printed as
+  (line 378), the matrix polynomial multiplying $\bm{c}_k$ is printed as
   $\bm{M}_k^{n-2} + 2\bm{M}_k^{n-3} + \dots + (n - 3)\bm{M}_k + (n - 2)\bm{I}$ with lower-degree
   coefficients $(n - 3)$ and $(n - 2)$. As shown by the authors' own block-matrix calculation in
   the proof on line 459, the $n - 1$ powers $\bm{M}_k^{n-2}, \dots, \bm{M}_k, \bm{I}$ carry the

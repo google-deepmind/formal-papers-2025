@@ -44,11 +44,11 @@ Formalization of Sections III-C and III-D of `arXiv:2506.01972v1`:
 ## Source correspondence
 
 - `final.tex`, Section III:
-  - `\label{subsection-3}`, `\label{c6}`:
+  - Section III-C, Eqs. (15)–(23):
     `compDelay`, `uavTaskCompEnergy`, `IsUavFreqFeasible`, `hapTaskCompEnergy`,
     `IsHapFreqFeasible`, `totalTaskDelay`, `uavTotalEnergy`, `uavProjectedEnergy`,
     `hapTotalEnergy`, `totalSystemEnergy`.
-  - `\label{subsection-4}`, `\label{c1}`–`\label{c12}`:
+  - Section III-D, Eqs. (24a)–(24h):
     `IsUavInDeployBox`, `IsTaskDelayEvent`, `IsTaskChanceFeasible`, `IsP0Feasible`.
 
 ## Formalization Notes

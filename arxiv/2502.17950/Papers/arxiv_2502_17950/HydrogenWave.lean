@@ -27,8 +27,8 @@ import TauCeti.MeasureTheory.Integral.RpowLaplace
 # Hydrogen Ground State Wave Function and Sharp Barron Regularity
 
 This module formalizes the hydrogen atom ground state wave function
-$\psi(x) = \exp(-\|x\|)$ (`\label{eq1.5}`), its exact unitary Fourier transform
-$\widehat{\psi}(\omega) = \sqrt{2/\pi}\,2(1 + \|\omega\|^2)^{-2}$ (`\label{eq1.6}`), the exact
+$\psi(x) = \exp(-\|x\|)$ (eq. `(1.5)`), its exact unitary Fourier transform
+$\widehat{\psi}(\omega) = \sqrt{2/\pi}\,2(1 + \|\omega\|^2)^{-2}$ (eq. `(1.6)`), the exact
 evaluation and $(1 - s)^{-1}$ blow-up of its weighted $L^1$ Barron norms as $s \to 1^-$,
 membership in $\mathcal{B}^s(\mathbb{R}^3)$ for $0 \le s < 1$, non-membership in
 $\mathcal{B}^1(\mathbb{R}^3)$, and the single-electron configuration-space (`ConfSpace 1`) lift
@@ -38,28 +38,28 @@ ESAIM: M2AN 60, 2026, 689–699).
 
 ## Main declarations
 
-* `Papers.«arxiv-2502.17950».hydrogenWave3D`, `Papers.«arxiv-2502.17950».hydrogenHat3D`:
-  the hydrogen ground state (`\label{eq1.5}`) and its Fourier transform (`\label{eq1.6}`).
-* `Papers.«arxiv-2502.17950».unitaryFourier_hydrogenWave3D`,
-  `Papers.«arxiv-2502.17950».unitaryFourierInv_hydrogenHat3D`: exact unitary Fourier transform
-  identities (`\label{eq1.6}`).
-* `Papers.«arxiv-2502.17950».integral_barronWeight_mul_hydrogenHat3D`,
-  `Papers.«arxiv-2502.17950».tendsto_one_sub_mul_hydrogen_barronNorm`,
-  `Papers.«arxiv-2502.17950».tendsto_hydrogen_barronNorm_atTop`: exact Beta/Gamma formula for the
+* `Papers.arxiv_2502_17950.hydrogenWave3D`, `Papers.arxiv_2502_17950.hydrogenHat3D`:
+  the hydrogen ground state (eq. `(1.5)`) and its Fourier transform (eq. `(1.6)`).
+* `Papers.arxiv_2502_17950.unitaryFourier_hydrogenWave3D`,
+  `Papers.arxiv_2502_17950.unitaryFourierInv_hydrogenHat3D`: exact unitary Fourier transform
+  identities (eq. `(1.6)`).
+* `Papers.arxiv_2502_17950.integral_barronWeight_mul_hydrogenHat3D`,
+  `Papers.arxiv_2502_17950.tendsto_one_sub_mul_hydrogen_barronNorm`,
+  `Papers.arxiv_2502_17950.tendsto_hydrogen_barronNorm_atTop`: exact Beta/Gamma formula for the
   Barron norm and its $(1 - s)^{-1}$ divergence as $s \to 1^-$.
-* `Papers.«arxiv-2502.17950».hydrogenWave3D_memBarronSpace`,
-  `Papers.«arxiv-2502.17950».hydrogenWave3D_not_memBarronSpace_one`: sharp Barron regularity
+* `Papers.arxiv_2502_17950.hydrogenWave3D_memBarronSpace`,
+  `Papers.arxiv_2502_17950.hydrogenWave3D_not_memBarronSpace_one`: sharp Barron regularity
   $\psi \in \mathcal{B}^s(\mathbb{R}^3)$ for $0 \le s < 1$ and $\psi \notin \mathcal{B}^1$.
-* `Papers.«arxiv-2502.17950».conf1EquivVec3`, `Papers.«arxiv-2502.17950».hydrogenHatConf1`,
-  `Papers.«arxiv-2502.17950».hydrogenInterZero`: `ConfSpace 1` isometric identification and lifts.
+* `Papers.arxiv_2502_17950.conf1EquivVec3`, `Papers.arxiv_2502_17950.hydrogenHatConf1`,
+  `Papers.arxiv_2502_17950.hydrogenInterZero`: `ConfSpace 1` isometric identification and lifts.
 
 ## Source correspondence
 
 * `paper.tex`:
-  * `\label{eq1.5}` (`paper.tex:233–235`): `hydrogenWave3D`, `hydrogenWave3D_def`.
-  * `\label{eq1.6}` (`paper.tex:237–240`): `hydrogenHat3D`, `hydrogenHat3D_def`,
+  * Eq. `(1.5)` (`paper.tex:235–237`): `hydrogenWave3D`, `hydrogenWave3D_def`.
+  * Eq. `(1.6)` (`paper.tex:239–243`): `hydrogenHat3D`, `hydrogenHat3D_def`,
     `unitaryFourier_hydrogenWave3D`, `unitaryFourierInv_hydrogenHat3D`.
-  * `paper.tex:241–246, 1033–1037`: `integrable_barronWeight_mul_hydrogenHat3D`,
+  * `paper.tex:244–249, 1055–1058`: `integrable_barronWeight_mul_hydrogenHat3D`,
     `integral_barronWeight_mul_hydrogenHat3D`, `tendsto_one_sub_mul_hydrogen_barronNorm`,
     `exists_pos_tendsto_one_sub_mul_hydrogen_barronNorm`, `tendsto_hydrogen_barronNorm_atTop`,
     `hydrogenWave3D_memBarronSpace`, `not_integrable_barronWeight_one_mul_hydrogenHat3D`,
@@ -75,7 +75,7 @@ namespace Papers.arxiv_2502_17950
 open Filter MeasureTheory Metric Module Real Set Topology
 open scoped ENNReal InnerProductSpace RealInnerProductSpace
 
-/-! ### Hydrogen Ground State Wave Function and Fourier Profile (`\label{eq1.5}`–`\label{eq1.6}`) -/
+/-! ### Hydrogen Ground State Wave Function and Fourier Profile (Eqs. `(1.5)`–`(1.6)`) -/
 
 /-- The hydrogen atom ground state wave function $\psi(x) = \exp(-\|x\|)$ on `Vec3`. -/
 def hydrogenWave3D (x : Vec3) : ℂ :=
@@ -269,7 +269,7 @@ theorem memLp_two_sobolev_hydrogenHat3D : MemLp hydrogenHat3D 2 (sobolevMeasure 
     show (3 : ℝ) = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
   field_simp [hden.ne']
 
-/-! ### Exact Unitary Fourier Transform of the Hydrogen Ground State (`\label{eq1.6}`) -/
+/-! ### Exact Unitary Fourier Transform of the Hydrogen Ground State (Eq. `(1.6)`) -/
 
 /-- One-dimensional Cauchy–Schlömilch Gaussian integral for `a > 0`:
 `∫ s in Ioi 0, exp (-(s - a / s) ^ 2) = √π / 2`. -/

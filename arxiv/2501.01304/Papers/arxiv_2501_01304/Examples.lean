@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Justin Salez, "Cutoff for non-negatively
-   curved diffusions", arXiv:2501.01304 (v1), https://arxiv.org/abs/2501.01304v1. Original paper
+   curved diffusions", arXiv:2501.01304 (v2), https://arxiv.org/abs/2501.01304v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,10 +27,10 @@ public import PaperLib.Probability.Diffusion.BakryEmery
 public import Papers.arxiv_2501_01304.Main
 
 /-!
-# Examples of Non-Negatively Curved Diffusions (`arXiv:2501.01304v1`, Section 1)
+# Examples of Non-Negatively Curved Diffusions (`arXiv:2501.01304v2`, Section 1)
 
 Formalization of the two canonical examples from Section 1 of Justin Salez,
-*Cutoff for non-negatively curved diffusions* (`arXiv:2501.01304v1`):
+*Cutoff for non-negatively curved diffusions* (`arXiv:2501.01304v2`):
 
 1. **Example `ex:1` (`ex1_*`) — Langevin diffusion in a convex potential on $\mathbb{R}^d$**:
    for $U \in C^\infty(\mathbb{R}^d)$, the drift Laplacian

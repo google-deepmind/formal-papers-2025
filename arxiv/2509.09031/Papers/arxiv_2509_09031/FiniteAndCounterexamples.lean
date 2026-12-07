@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tung Nguyen, Alex Scott, Paul Seymour,
-   "Asymptotic structure. II. Path-width and additive quasi-isometry", arXiv:2509.09031 (v1),
-   https://arxiv.org/abs/2509.09031v1. Original paper copyright (c) 2025 the author(s), licensed
+   "Asymptotic structure. II. Path-width and additive quasi-isometry", arXiv:2509.09031 (v3),
+   https://arxiv.org/abs/2509.09031v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import Mathlib.Data.Finset.Sort
 # Short Jump, Finite Line-Decompositions, and the Section 6 Counterexample
 
 Formalizes Sections 4.2, 4.3, and the Section 6 example of Nguyen, Scott, and Seymour
-(*Asymptotic structure. II. Path-width and additive quasi-isometry*, `arXiv:2509.09031v1`) under
+(*Asymptotic structure. II. Path-width and additive quasi-isometry*, `arXiv:2509.09031v3`) under
 standard Lean axioms:
 - Short jump (`as2.tex:876-891`): `shortjump_walk`, `shortjump_general`, `shortjump`,
   `shortjump_preimage_le`, `shortjump_preimage_le_sub_one`.

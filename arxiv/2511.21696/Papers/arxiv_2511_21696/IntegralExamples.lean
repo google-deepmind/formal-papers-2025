@@ -26,17 +26,17 @@ This module formalizes the three concrete examples of Section 5 in Liu, Ali, and
 - `example_ftc_quadratic` (L1756–1785): `F(t) = [t, t^2 + 1]` on `[0, 1]`, comparing the exact
   Newton--Leibniz integral `(IR) ∫_0^1 F'(t) dt = [0, 2] = F 1 - F 0` with `gH`-integration
   `[3/4, 5/4] ≠ [1, 1]`.
-- `example_ex31` (`\label{ex31}`, L1848–1867): integration by parts for `F(t) = [t^2, 2t + 1]`
+- `example_ex31` (Example 5.13, L1848–1867): integration by parts for `F(t) = [t^2, 2t + 1]`
   and `G(t) = [t, t^2 + 1]` on `[0, 1]`.
-- `example_ex32` (`\label{ex32}`, L1872–1882): mixed real-interval integration by parts for
+- `example_ex32` (Example 5.14, L1872–1882): mixed real-interval integration by parts for
   `F(t) = [t^2, 2t + 1]` and `G(t) = 2 - t` on `[0, 1]`, involving `Real.artanh (Real.sqrt 2 / 2)`.
 
 ## Source correspondence
 
 Corresponds to `New_interval_operator.tex` (L1756–1882):
 - L1756–1785: `example_ftc_quadratic`.
-- `\label{ex31}` (L1848–1867): `example_ex31`.
-- `\label{ex32}` (L1872–1882): `example_ex32`.
+- Example 5.13 (L1848–1867): `example_ex31`.
+- Example 5.14 (L1872–1882): `example_ex32`.
 -/
 
 public section
@@ -202,7 +202,7 @@ private lemma quadTestIvf_deriv_continuousOn :
     have hne : -t ^ 2 + 2 * t + 1 ≠ 0 := by nlinarith [ht.1, ht.2]
     exact ContinuousAt.continuousWithinAt (by fun_prop (disch := assumption))
 
-/-- Example `\label{ex31}`: integration by parts for `F(t) = [t^2, 2t + 1]` on `[0, 1]` and
+/-- Example 5.13: integration by parts for `F(t) = [t^2, 2t + 1]` on `[0, 1]` and
 `G(t) = [t, t^2 + 1]` on `[0, 1]` evaluates to `⟨11/4; 2^(-log 2)⟩`. -/
 theorem example_ex31 :
     let F : ℝ → RI := fun t ↦
@@ -250,7 +250,7 @@ theorem example_ex31 :
   rw [add_comm] at hparts
   exact ⟨hF, hG, hparts.symm.trans hbd, hbd⟩
 
-/-- Example `\label{ex32}`: mixed integration by parts for `F(t) = [t^2, 2t + 1]` on `[0, 1]`
+/-- Example 5.14: mixed integration by parts for `F(t) = [t^2, 2t + 1]` on `[0, 1]`
 and `G(t) = 2 - t` on `[0, 1]`. -/
 theorem example_ex32 :
     let F : ℝ → RI := fun t ↦

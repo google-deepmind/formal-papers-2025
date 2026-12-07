@@ -32,8 +32,8 @@ Formalization of Sections V.A, V.B, V.C, and VI.A (Tables 1, 2, and 3; Observati
    (`trace_permute4Qubit_depolarized_eq`, `trace_msgPermuteState_depolarized_eq`), and exact
    closed forms `chshGap`, `twoChshGap`, `msgGap`, `twoChshOptGap`, plus the zero-gap
    degenerate configuration lemma (`fourQubitBernsteinPoly_sub_self_eq_zero`, `η' = 0.83, 0.84`).
-2. **Significance crossings and quadratic gapped score (`Def. def:sig-crossing`,
-   `Def. def:quad-score-dep`, Table 2, `Obs. obs:CHSH-best-different-Nres`)**:
+2. **Significance crossings and quadratic gapped score (Definitions V.40–V.41, Table 2,
+   Observation 2)**:
    `sigCrossingSet`, `sigCrossing`, lower-semicontinuity attainment
    `convincingness_at_sigCrossing_le`, `gappedScore`, closed forms for CHSH (`2 * s`),
    2-CHSH (`(1 + 4√2 / 9) * s`), and MSG (`(81 / 64) * s`), strict ranking
@@ -48,21 +48,21 @@ Formalization of Sections V.A, V.B, V.C, and VI.A (Tables 1, 2, and 3; Observati
 ## Source correspondence
 
 - `main.tex` (`arXiv:2505.13537v1`, Secs. V.A–V.C, VI.A, App. A):
-  - Gapped expressions & 4-qubit theorem (lines 851–962), Table 1 (lines 912–961),
+  - Gapped expressions & 4-qubit theorem (Theorem V.5, lines 851–962), Table 1 (lines 912–961),
     Table 3 (lines 1337–1380).
-  - `\label{def:sig-crossing}` (lines 965–967), `\label{def:quad-score-dep}` (lines 975–981).
-  - `\label{sec:poly-comparison}` (lines 998–1024).
-  - `\label{obs:CHSH-best-constant-Nres}` & `\label{obs:CHSH-best-different-Nres}`
-    (lines 1035–1077), Table 2 (lines 1089–1123).
+  - Significance Crossing (Definition V.40, lines 965–967) and Quadratic Noisy Gapped Ratio Scoring
+    (Definition V.41, lines 975–981).
+  - Polynomial Comparisons (Sec. V.C, lines 998–1024).
+  - Observations 1–2 (lines 1035–1077) and Table 2 (lines 1089–1123).
 
 ## Formalization notes
 
-See `Papers/arxiv-2505.13537/Errata.lean` and `README.md#formalization-notes` for `Eq. (899)` vs.
-Tables 1 and 3 and
-for the MSG Table 2 constant `-1.389` / `κ_MSG` discrepancy (`43.26` vs. `422.48`).
+See `Papers/arxiv_2505_13537/Errata.lean` and `README.md#formalization-notes` for the `main.tex:899`
+display vs. Tables 1 and 3 and for the MSG Table 2 constant `-1.389` / `κ_MSG` discrepancy
+(`43.26` vs. `422.48`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_13537
 
@@ -83,15 +83,15 @@ def fourQubitBernsteinPoly (k_ideal k_part k_mixed η : ℝ) : ℝ :=
 /-- Definitional unfolding of `fourQubitBernsteinPoly`. -/
 theorem fourQubitBernsteinPoly_def (k_ideal k_part k_mixed η : ℝ) :
     fourQubitBernsteinPoly k_ideal k_part k_mixed η =
-      η ^ 4 * k_ideal + η ^ 2 * (1 - η ^ 2) * k_part + (1 - η ^ 2) ^ 2 * k_mixed := rfl
+      η ^ 4 * k_ideal + η ^ 2 * (1 - η ^ 2) * k_part + (1 - η ^ 2) ^ 2 * k_mixed := by rfl
 
 /-- Expanded even quartic gap polynomial `c₁ * η ^ 2 + c₂ * η ^ 4 + d - ωc`. -/
-def depolarizingGapPoly (c₁ c₂ d ωc η : ℝ) : ℝ :=
+@[expose] def depolarizingGapPoly (c₁ c₂ d ωc η : ℝ) : ℝ :=
   c₁ * η ^ 2 + c₂ * η ^ 4 + d - ωc
 
 /-- Definitional unfolding of `depolarizingGapPoly`. -/
 theorem depolarizingGapPoly_def (c₁ c₂ d ωc η : ℝ) :
-    depolarizingGapPoly c₁ c₂ d ωc η = c₁ * η ^ 2 + c₂ * η ^ 4 + d - ωc := rfl
+    depolarizingGapPoly c₁ c₂ d ωc η = c₁ * η ^ 2 + c₂ * η ^ 4 + d - ωc := by rfl
 
 /-- Exact algebraic equivalence between the 4-qubit depolarizing Bernstein gap and
 `depolarizingGapPoly` with `c₁ = k_part - 2 * k_mixed`, `c₂ = k_ideal - k_part + k_mixed`,
@@ -188,7 +188,7 @@ theorem fourQubitBernsteinPoly_sub_self_eq_zero (c η : ℝ) :
   ring
 
 /-- Depolarizing gapped expression `Δ_CHSH(η) = (√2 / 4) η² + 1 / 2 - 3 / 4` for `chshGame`. -/
-noncomputable def chshGap (η : ℝ) : ℝ :=
+@[expose] noncomputable def chshGap (η : ℝ) : ℝ :=
   depolarizingGapPoly (Real.sqrt 2 / 4) 0 (1 / 2) (3 / 4) η
 
 /-- Definitional unfolding of `chshGap`. -/
@@ -211,12 +211,12 @@ theorem chshGap_eq_sub {η : ℝ} (h0 : 0 ≤ η) (h1 : η ≤ 1) :
 
 /-- Depolarizing gapped expression `Δ_{2-CHSH}(η) = (√2 / 4) η² + (1 / 8) η⁴ + 1 / 4 - 5 / 8`
 for `twoChshGame`. -/
-noncomputable def twoChshGap (η : ℝ) : ℝ :=
+@[expose] noncomputable def twoChshGap (η : ℝ) : ℝ :=
   depolarizingGapPoly (Real.sqrt 2 / 4) (1 / 8) (1 / 4) (5 / 8) η
 
 /-- Definitional unfolding of `twoChshGap`. -/
 theorem twoChshGap_def (η : ℝ) :
-    twoChshGap η = (Real.sqrt 2 / 4) * η ^ 2 + (1 / 8) * η ^ 4 + 1 / 4 - 5 / 8 := rfl
+    twoChshGap η = (Real.sqrt 2 / 4) * η ^ 2 + (1 / 8) * η ^ 4 + 1 / 4 - 5 / 8 := by rfl
 
 /-- Exact equality between `twoChshGap η` and the 2-CHSH depolarized score minus
 `classicalBound twoChshGame`. -/
@@ -231,12 +231,12 @@ theorem twoChshGap_eq_sub {η : ℝ} (h0 : 0 ≤ η) (h1 : η ≤ 1) :
 
 /-- Depolarizing gapped expression `Δ_MSG(η) = (2 / 9) η² + (5 / 18) η⁴ + 1 / 2 - 17 / 18` for
 `msgGame`. -/
-noncomputable def msgGap (η : ℝ) : ℝ :=
+@[expose] noncomputable def msgGap (η : ℝ) : ℝ :=
   depolarizingGapPoly (2 / 9) (5 / 18) (1 / 2) (17 / 18) η
 
 /-- Definitional unfolding of `msgGap`. -/
 theorem msgGap_def (η : ℝ) :
-    msgGap η = (2 / 9) * η ^ 2 + (5 / 18) * η ^ 4 + 1 / 2 - 17 / 18 := rfl
+    msgGap η = (2 / 9) * η ^ 2 + (5 / 18) * η ^ 4 + 1 / 2 - 17 / 18 := by rfl
 
 /-- Exact equality between `msgGap η` and the MSG depolarized score minus
 `classicalBound msgGame`. -/
@@ -260,7 +260,7 @@ noncomputable def twoChshOptGap (B : Matrix (Fin 16) (Fin 16) ℝ) (η : ℝ) (h
 theorem twoChshOptGap_def (B : Matrix (Fin 16) (Fin 16) ℝ) (η : ℝ) (h0 : 0 ≤ η) (h1 : η ≤ 1) :
     twoChshOptGap B η h0 h1 =
       twoChshOptScore (permute4Qubit (depolarizing4Qubit η h0 h1 (kron eprState eprState))) B -
-        twoChshOptLocalBound B := rfl
+        twoChshOptLocalBound B := by rfl
 
 /-- Explicit `depolarizingGapPoly` decomposition of `twoChshOptGap B η`. -/
 theorem twoChshOptGap_eq_depolarizingGapPoly (B : Matrix (Fin 16) (Fin 16) ℝ) {η : ℝ}
@@ -289,7 +289,7 @@ end GappedExpressions
 section SignificanceCrossingAndGappedScore
 
 /-- Set of visibilities `η ∈ [0, 1]` at which `convincingness n ωc (ωfn η) ≤ α`. -/
-def sigCrossingSet (n : ℕ) (ωc : unitInterval) (ωfn : unitInterval → unitInterval)
+@[expose] def sigCrossingSet (n : ℕ) (ωc : unitInterval) (ωfn : unitInterval → unitInterval)
     (α : ℝ) : Set ℝ :=
   { x : ℝ | ∃ η : unitInterval, (η : ℝ) = x ∧ convincingness n ωc (ωfn η) ≤ α }
 
@@ -297,7 +297,7 @@ def sigCrossingSet (n : ℕ) (ωc : unitInterval) (ωfn : unitInterval → unitI
 theorem sigCrossingSet_def (n : ℕ) (ωc : unitInterval) (ωfn : unitInterval → unitInterval)
     (α : ℝ) :
     sigCrossingSet n ωc ωfn α =
-      { x : ℝ | ∃ η : unitInterval, (η : ℝ) = x ∧ convincingness n ωc (ωfn η) ≤ α } := rfl
+      { x : ℝ | ∃ η : unitInterval, (η : ℝ) = x ∧ convincingness n ωc (ωfn η) ≤ α } := by rfl
 
 /-- Significance crossing `η†_G = inf { η ∈ [0, 1] | C_G(η) ≤ α }`. -/
 noncomputable def sigCrossing (n : ℕ) (ωc : unitInterval)
@@ -307,7 +307,7 @@ noncomputable def sigCrossing (n : ℕ) (ωc : unitInterval)
 /-- Definitional unfolding of `sigCrossing`. -/
 theorem sigCrossing_def (n : ℕ) (ωc : unitInterval) (ωfn : unitInterval → unitInterval)
     (α : ℝ) :
-    sigCrossing n ωc ωfn α = sInf (sigCrossingSet n ωc ωfn α) := rfl
+    sigCrossing n ωc ωfn α = sInf (sigCrossingSet n ωc ωfn α) := by rfl
 
 /-- `sigCrossingSet` is contained in `[0, 1]`. -/
 theorem sigCrossingSet_subset_Icc (n : ℕ) (ωc : unitInterval)
@@ -366,8 +366,9 @@ theorem convincingness_at_sigCrossing_le {n : ℕ} {ωc : unitInterval}
       α := by
   let η₀ : unitInterval := ⟨sigCrossing n ωc ωfn α, sigCrossing_mem_Icc hne⟩
   let k₀ : ℕ := roundHalfUp ((n : ℝ) * (ωfn η₀ : ℝ))
-  have hk₀_lt : (n : ℝ) * (ωfn η₀ : ℝ) + 1 / 2 < (k₀ : ℝ) + 1 :=
-    Nat.lt_floor_add_one _
+  have hk₀_lt : (n : ℝ) * (ωfn η₀ : ℝ) + 1 / 2 < (k₀ : ℝ) + 1 := by
+    simp only [k₀, roundHalfUp_def]
+    exact Nat.lt_floor_add_one _
   have hcont_f : Continuous (fun η : unitInterval ↦ (n : ℝ) * (ωfn η : ℝ) + 1 / 2) :=
     ((continuous_const.mul (continuous_subtype_val.comp hcont)).add continuous_const)
   have hε : 0 < (k₀ : ℝ) + 1 - ((n : ℝ) * (ωfn η₀ : ℝ) + 1 / 2) := sub_pos.mpr hk₀_lt
@@ -400,7 +401,7 @@ noncomputable def gappedScore (c₁ c₂ d ωc N_res α : ℝ) : ℝ :=
 /-- Definitional unfolding of `gappedScore`. -/
 theorem gappedScore_def (c₁ c₂ d ωc N_res α : ℝ) :
     gappedScore c₁ c₂ d ωc N_res α =
-      ((c₁ + c₂) / |d - ωc|) ^ 2 * (N_res / (-Real.log α)) := rfl
+      ((c₁ + c₂) / |d - ωc|) ^ 2 * (N_res / (-Real.log α)) := by rfl
 
 /-- Closed form of the CHSH gapped score: `κ_CHSH = 2 * (N_res / (-Real.log α))`. -/
 theorem gappedScore_chsh_eq (N_res α : ℝ) :
@@ -643,7 +644,7 @@ noncomputable def twoChshOpt1Diff (η : ℝ) : ℝ :=
 /-- Definitional unfolding of `twoChshOpt1Diff`. -/
 theorem twoChshOpt1Diff_def (η : ℝ) :
     twoChshOpt1Diff η =
-      (4419 / 100000 : ℝ) * η ^ 2 + (1563 / 100000 : ℝ) * η ^ 4 - 4688 / 100000 := rfl
+      (4419 / 100000 : ℝ) * η ^ 2 + (1563 / 100000 : ℝ) * η ^ 4 - 4688 / 100000 := by rfl
 
 /-- Endpoint evaluation at maximal noise (`η = 0`): `twoChshOpt1Diff 0 < 0`. -/
 theorem twoChshOpt1Diff_zero : twoChshOpt1Diff 0 < 0 := by

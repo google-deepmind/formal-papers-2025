@@ -1,7 +1,9 @@
 # Path-Based Conditions for the Identifiability of Non-additive Nonlinear Networks with Full Measurements
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Renato Vizuete and Julien M. Hendrickx, *Path-Based Conditions for the
-Identifiability of Non-additive Nonlinear Networks with Full Measurements* (`arXiv:2510.20537v1`).
+Identifiability of Non-additive Nonlinear Networks with Full Measurements* (`arXiv:2510.20537v2`).
 
 ## Source & Attribution
 
@@ -10,7 +12,7 @@ Identifiability of Non-additive Nonlinear Networks with Full Measurements* (`arX
 - **Authors**: Renato Vizuete and Julien M. Hendrickx
 - **Copyright**: Copyright © 2025 Renato Vizuete and Julien M. Hendrickx, retained under the
   Creative Commons Attribution 4.0 International license.
-- **Source**: https://arxiv.org/abs/2510.20537 (`arXiv:2510.20537v1`, math.OC, 2025)
+- **Source**: https://arxiv.org/abs/2510.20537 (`arXiv:2510.20537v2`, math.OC, 2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`),
   https://creativecommons.org/licenses/by/4.0/ (legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -50,7 +52,7 @@ Identifiability of Non-additive Nonlinear Networks with Full Measurements* (`arX
 
 ## Scope
 
-All definitions, propositions, lemmas, theorems, and examples of `arXiv:2510.20537v1` are
+All definitions, propositions, lemmas, theorems, and examples of `arXiv:2510.20537v2` are
 formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`),
 with zero `sorry`s and zero external `megatheorem`s or conditional conjecture hypotheses. Reusable
 supporting theorems on multivariate polynomial implicitization and exponential/quadratic-sum

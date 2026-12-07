@@ -32,7 +32,7 @@ Rigorous error analysis for the two-stage normalized rational integrator on the 
    continuity of `fderiv ℝ (fun y ↦ replicatorExcess f y i)`, shows the full-step normalization
    factor equals `1 + O(h³)`, and establishes uniform `O(h³)` and `𝓝[>] 0` asymptotic local
    truncation error bounds (clarifying the stage-evaluation point in `eq_tmp_1` of
-   `arXiv:2507.22609v2`).
+   `arXiv:2507.22609v1`).
 3. **Global quadratic convergence on nonuniform meshes**:
    combines the uniform `O(h³)` local error bound with uniform `(1 + h * Λ)`-Lipschitz stability
    of `Papers.arxiv_2507_22609.rationalStep` and
@@ -55,7 +55,7 @@ Rigorous error analysis for the two-stage normalized rational integrator on the 
 
 ## Source correspondence
 
-- Paper: `arXiv:2507.22609v2` (Section 4, consistency and convergence).
+- Paper: `arXiv:2507.22609v1` (Section 4, consistency and convergence).
 - Local truncation error `\label{eq:Local_Error}` and half-stage predictor `\label{eq:eta}`:
   `Papers.arxiv_2507_22609.localTruncError`, `Papers.arxiv_2507_22609.rationalHalfStage`.
 - Predictor expansion `\label{eq:temp_1}`:
@@ -71,7 +71,7 @@ Rigorous error analysis for the two-stage normalized rational integrator on the 
 
 ## Formalization Notes
 
-In the compiled proof of `thm:Consistency` (`arXiv:2507.22609v2`, `main.tex` line 410, `eq_tmp_1`),
+In the compiled proof of `thm:Consistency` (`arXiv:2507.22609v1`, `main.tex` line 410, `eq_tmp_1`),
 the intermediate display evaluates excess fitness at `x(t_n)` instead of the half-stage predictor
 `\eta(x(t_n))`, which introduces an uncanceled `O(h_n²)` derivative term
 `-(h_n² / 2) * x_i(t_n) * (DF_i(x(t_n)) · x'(t_n))`. The consistency statement `thm:Consistency`

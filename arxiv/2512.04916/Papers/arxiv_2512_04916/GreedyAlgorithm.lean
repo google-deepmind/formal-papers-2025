@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roger Lidón, Darío Martínez, Patrick
    Morris, Miquel Ortega, "Monochromatic products in random integer sets",
-   arXiv:2512.04916 (v1), https://arxiv.org/abs/2512.04916v1. Original paper copyright (c) 2026
+   arXiv:2512.04916 (v2), https://arxiv.org/abs/2512.04916v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 This module formalizes the greedy two-coloring procedure, the 12-variable forbidden configurations
 that obstruct it, and the probabilistic reductions to the tail `(n^{1/9}, n]` for the
-two-color `(0)`-statement of *Monochromatic products in random integer sets* (`arXiv:2512.04916v1`),
+two-color `(0)`-statement of *Monochromatic products in random integer sets* (`arXiv:2512.04916v2`),
 proved under standard Lean axioms.
 
 ## Main declarations
@@ -54,7 +54,7 @@ proved under standard Lean axioms.
 ## Source correspondence
 
 Formalizes the first half of Section 2 (`\label{sec:0-statement}`, lines 319--505) of
-`main.tex` (`arXiv:2512.04916v1`) under standard Lean axioms:
+`main.tex` (`arXiv:2512.04916v2`) under standard Lean axioms:
 - Algorithm 1: `finsetProd2`, `finsetProd3`, `greedyStep`, `runGreedyColoring`.
 - Observation `\label{lemma:success_greedy}` (repaired with $1 \notin S$):
   `not_productSchur_of_runGreedyColoring_eq_some`, `not_productSchur_of_runGreedyColoring_isSome`.
@@ -70,7 +70,7 @@ Formalizes the first half of Section 2 (`\label{sec:0-statement}`, lines 319--50
 
 ## Formalization Notes
 
-- Observation 2.2 of `arXiv:2512.04916v1` states that if Algorithm
+- Observation 2.2 of `arXiv:2512.04916v2` states that if Algorithm
   1 terminates successfully on $S \subseteq [n]$, then $S$ is not product-Schur. For $1 \in S$ (for
   example $S = \{1\} \subseteq [1]$), Algorithm 1 colors $1$ red (`runGreedyColoring {1} =
   some ({1}, ∅)` in `runGreedyColoring_singleton_one`), whereas $\{1\}$ is product-Schur via the

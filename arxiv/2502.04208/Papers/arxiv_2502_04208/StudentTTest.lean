@@ -23,7 +23,7 @@ import TauCeti.Probability.Independence.InfinitePi
 
 Formalization of the coordinate-density law compatibility, sequential test supermartingale, test
 martingale, and concrete i.i.d. Gaussian non-vacuity witness for the scale-invariant one-sided
-Student-`t` test of Grünwald and Koolen (`arXiv:2502.04208v1`, Section 2 Example 2 `\label{ex:t2}`,
+Student-`t` test of Grünwald and Koolen (`arXiv:2502.04208v2`, Section 2 Example 2 `\label{ex:t2}`,
 `\label{eq:t-test}`) under standard Lean axioms, building on the statistic, noncentral-`t` MLR,
 and Neyman–Fisher sufficiency infrastructure in `Papers.«arxiv-2502.04208».StudentTTestMLR`:
 
@@ -46,7 +46,7 @@ and Neyman–Fisher sufficiency infrastructure in `Papers.«arxiv-2502.04208».S
 
 ## Source correspondence
 
-From `arxivsubmission.tex` (`arXiv:2502.04208v1`):
+From `arxivsubmission.tex` (`arXiv:2502.04208v2`):
 - `\label{ex:t2}`, `\label{eq:t-test}` (Section 2, Example 2):
   `hasCoordinateDensityLaw_scaleInv_of_iIndepFun`,
   `isTestSupermartingale_scaleInvTTest_of_iIndepFun`,

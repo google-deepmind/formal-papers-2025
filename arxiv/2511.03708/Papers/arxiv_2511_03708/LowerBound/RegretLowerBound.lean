@@ -14,8 +14,6 @@ public import Papers.arxiv_2511_03708.OracleRates
 public import Papers.arxiv_2511_03708.LowerBound.Indistinguishability
 
 import Mathlib.MeasureTheory.Integral.Prod
-import all Papers.arxiv_2511_03708.LowerBound.HardInstances
-import all Papers.arxiv_2511_03708.ProblemSetup
 
 /-!
 # Main Regret Inflation Lower Bound
@@ -23,7 +21,7 @@ import all Papers.arxiv_2511_03708.ProblemSetup
 Establishes the non-asymptotic and small-horizon/singleton lower bounds on regret inflation,
 the exact mixture-law decomposition for `mixFullLaw`, the general bad-batch lower-bound bridge
 `lower_of_mixFullLaw_badBatch`, and the standard-domain minimax regret inflation lower bound
-`thm_main_lower` (`arXiv:2511.03708v1`).
+`thm_main_lower` (`arXiv:2511.03708v2`).
 
 ## Main declarations
 
@@ -36,7 +34,7 @@ the exact mixture-law decomposition for `mixFullLaw`, the general bad-batch lowe
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.03708v1`):
+From `main.tex` (`arXiv:2511.03708v2`):
 - Section 3.2 and Section 5:
   combining `lemma_exist_i`, `oracle_step3_leCam_microBall_lower_bound`,
   `hardBandit_regret_ge_microBalls`, and `proposition_oracle_rate`.
@@ -405,9 +403,10 @@ theorem lower_of_mixFullLaw_badBatch {d M T : ℕ} (hd : 1 ≤ d) (hM : 2 ≤ M)
       (σ : ∀ m : Fin M, Fin (S_lay.numCells m) → Bool) :
       S_lay.hardBandit hβ0 hL S σ iStar ∈ envClass d β L cLow cHigh δ₀ D₀ (α iStar) := by
     by_cases hi0 : iStar.val = 0
-    · refine envClass_top_subset (α iStar) (mem_envClass_iff.mpr
-        ⟨hbdd, S_lay.isHolderSmooth_hardBandit hβ0 hβ1 hL S σ iStar,
-          S_lay.hasMargin_hardBandit_top hβ0 hL hδ₀ hD₀_pos S σ iStar fun m hm _ ↦ ?_⟩)
+    · refine envClass_top_subset (α iStar) (mem_envClass_iff.mpr ?_)
+      rw [S_lay.hardBandit_covariateLaw]
+      refine ⟨hbdd, S_lay.isHolderSmooth_hardBandit hβ0 hβ1 hL S σ iStar,
+        S_lay.hasMargin_hardBandit_top hβ0 hL hδ₀ hD₀_pos S σ iStar fun m hm _ ↦ ?_⟩
       rw [show m = ⟨0, by omega⟩ from
         Fin.ext (Nat.eq_zero_of_le_zero (by have := Fin.le_def.mp hm; omega))]; exact hgap0
     · let α' : Fin M → ℝ≥0∞ := fun m ↦ if m.val = 0 then ⊤ else α m
@@ -677,8 +676,8 @@ private lemma stripe_lower_pos {d M T : ℕ} (hd : 1 ≤ d) (hM : 2 ≤ M) {β L
     _ ≤ S_lay.stripeDelta β L iStar * ((cut (iStar.val + 1) - cut iStar.val : ℕ) : ℝ) *
           (s iStar : ℝ) * S_lay.cellWidth iStar ^ d := by rw [S_lay.stripeDelta_def]; gcongr
 
-/-- **Theorem 2 (`\label{thm:main-lower}`, standard-domain minimax regret-inflation lower
-bound)**: for any `1 ≤ d`, `0 < β ≤ 1`, `0 < L`, `0 < cLow ≤ (1/4)^d`, `4^d ≤ cHigh`,
+/-- **Theorem 1 (lower bound)** (`main.tex:525–542`): standard-domain minimax regret-inflation lower
+bound. For any `1 ≤ d`, `0 < β ≤ 1`, `0 < L`, `0 < cLow ≤ (1/4)^d`, `4^d ≤ cHigh`,
 `0 < δ₀ < min(1, D_φ 2^{-β})`, and `3 D_φ^{-d/β} ≤ D₀`, there exists `c₁ > 0` such that every
 `M`-batch policy with `2 ≤ M ≤ T` satisfies
 `c₁ M^{-8} (log T)⁻¹ T^{ψ_M^\star} ≤ RI(K_std, π)`. -/

@@ -33,17 +33,17 @@ measure on $\mathbb{R}$ and uniform counting measure on $\mathrm{Fin}\,2$.
 
 ## Source correspondence
 
-- `main.tex` (Section 3.2, lines 597–611):
-  - `\label{FunHausDist}`, `\label{PracGHDistEq4}` (`Metric.extendedIntHausdorffDist`,
+- `SvMetricsGenHausDist.tex` (Section 3.2, lines 652–668):
+  - `Example 9 (FunHausDist)`, `PracGHDistEq4` (`Metric.extendedIntHausdorffDist`,
     `Metric.extendedIntHausdorffDist_comm`, `Metric.extendedIntHausdorffDist_pos_of_ne`,
     `Metric.isSemimetric_extendedIntHausdorffDist`)
-  - Intended-domain witnesses for `\label{DIntHausDist}`, `\label{MetVecSpDist}`,
-    `\label{FunHausDist}` (`Metric.doubleIntHausdorffDist_real_finTwo_isMetricDist`,
+  - Intended-domain witnesses for `Example 7 (DIntHausDist)`, `Example 8 (MetVecSpDist)`,
+    and `Example 9 (FunHausDist)` (`Metric.doubleIntHausdorffDist_real_finTwo_isMetricDist`,
     `Metric.weightedVecDoubleIntDist_real_finTwo_isMetricDist`,
     `Metric.extendedIntHausdorffDist_real_finTwo_isSemimetric`)
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_10815
 
@@ -58,6 +58,7 @@ variable {X Y : Type*} [MetricSpace X] [MeasurableSpace X] [MeasurableSpace Y]
 
 /-- Extended functional integral Hausdorff distance (`Eq. (PracGHDistEq4)` in
 `Example FunHausDist`). -/
+@[expose]
 noncomputable def extendedIntHausdorffDist (ν : Measure X) (μ : Measure Y)
     (c : (Y → X) → (Y → X) → X → Y → Y → ℝ) (F : ℝ → ℝ) (G : ℝ → ℝ → ℝ → ℝ)
     (f g : Y → X) : ℝ :=
@@ -257,6 +258,7 @@ end FunHausDistSection
 section GaussianFinTwoWitnesses
 
 /-- Gaussian-weighted Lebesgue measure $e^{-x^2}\,dx$ on `ℝ`. -/
+@[expose]
 noncomputable def gaussianMeasureReal : Measure ℝ :=
   weightedMeasure (volume : Measure ℝ) (fun x : ℝ ↦ Real.exp (-x ^ 2))
 
@@ -273,6 +275,7 @@ private lemma isFiniteMeasure_gaussianMeasureReal : IsFiniteMeasure gaussianMeas
   simpa using integrable_exp_neg_mul_sq (b := (1 : ℝ)) zero_lt_one
 
 /-- Uniform probability counting measure `(1/2) • Measure.count` on `Fin 2`. -/
+@[expose]
 noncomputable def halfCountFin2 : Measure (Fin 2) :=
   (1 / 2 : ℝ≥0∞) • Measure.count
 
@@ -300,6 +303,7 @@ private lemma lintegral_halfCountFin2 (φ : Fin 2 → ℝ≥0∞) :
 
 /-- Pairwise indicator weight `c_{fg}` on `Fin 2 → ℝ` equal to `0` when `q(f) = q(g)` and `1`
 otherwise. -/
+@[expose]
 noncomputable def fin2IndicatorC (f g : Fin 2 → ℝ) (_ : ℝ) (_ _ : Fin 2) : ℝ := by
   classical
   exact if closure (Set.range f) = closure (Set.range g) then 0 else 1

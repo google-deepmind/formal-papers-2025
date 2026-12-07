@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Hongliang Lai, Mengyu Luo, and Jie Zhang,
 "When is the operation $\tau_{_{T,L}}$ a triangle function on $\Delta^+$?",
-arXiv:2510.26439 (v1), https://arxiv.org/abs/2510.26439.
+arXiv:2510.26439 (v2), https://arxiv.org/abs/2510.26439.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,11 +21,11 @@ import Papers.arxiv_2510_26439.Preliminaries
 import Papers.arxiv_2510_26439.Sufficiency
 
 /-!
-# Main Characterization Theorems for $\tau_{T, L}$ (`arXiv:2510.26439v1`)
+# Main Characterization Theorems for $\tau_{T, L}$ (`arXiv:2510.26439v2`)
 
 This module completes the formalization of Section 3 (and resolves Problem 2.14 from Section 2)
 of Hongliang Lai, Mengyu Luo, and Jie Zhang, *"When is the operation $\tau_{_{T,L}}$ a triangle
-function on $\Delta^+$?"* (`arXiv:2510.26439v1`):
+function on $\Delta^+$?"* (`arXiv:2510.26439v2`):
 1. **Main Characterization Theorem (`isRawTriangleFunction_tauOp_iff`)**: given `T ∈ 𝒯` and
    `L ∈ ℒ`, the operation `tauOp T L` is a triangle function on `Δ⁺` (`IsRawTriangleFunction`) if
    and only if:

@@ -22,7 +22,7 @@ import Mathlib.Topology.Algebra.Polynomial
 import TauCeti.NumberTheory.Padics.PadicIntegers
 
 /-!
-# DVR and `p`-adic Factorization Criteria for Power Series (`arXiv:2501.05375v4`)
+# DVR and `p`-adic Factorization Criteria for Power Series (`arXiv:2501.05375v2`)
 
 Formalization of the discrete valuation domain and `p`-adic factorization and reducibility
 criteria from Rishu Garg and Jitender Singh, *Some factorization results for formal power

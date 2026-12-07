@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marie Dorchain, S. Nirmala Jenifer, Timoteo
-   Carletti, "Turing patterns on adaptive networks", arXiv:2509.10124 (v1),
-   https://arxiv.org/abs/2509.10124v1. Original paper copyright (c) 2026 the author(s), licensed
+   Carletti, "Turing patterns on adaptive networks", arXiv:2509.10124 (v2),
+   https://arxiv.org/abs/2509.10124v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -15,6 +15,7 @@ public import PaperLib.Analysis.ODE.LocalStability
 public import PaperLib.Analysis.ODE.HyperbolicLinear
 public import Mathlib.Analysis.Matrix.Spectrum
 
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 
@@ -23,7 +24,7 @@ import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 
 This module formalizes the spectral reduction and stability analysis in Subsection 2.2 and
 Appendix C of
-*Turing patterns on adaptive networks* (`arXiv:2509.10124v1`):
+*Turing patterns on adaptive networks* (`arXiv:2509.10124v2`):
 
 1. **Unweighted Laplacian spectrum**: Hermitian symmetry, non-positivity `Λ^(α) ≤ 0`, existence
    of the zero mode `Λ^(1) = 0`, and simplicity of `0` (`Λ^(α) < 0` for `α ≠ α₀`) on connected
@@ -52,10 +53,8 @@ Appendix C of
 
 ## Source correspondence
 
-- `MainDocument.tex` Subsection 2.2, Eq. `\eqref{eq:model3deltauvMat2}`,
-  Eq. `\eqref{eq:matrixS}`, Eq. `\eqref{eq:reldispeq}`, lines 216–242.
-- `MainDocument.tex` Appendix C, Eq. `\eqref{eq:modeldeltauvMat}`,
-  lines 577–603.
+- `MainDocument.tex` Subsection 2.2, Eq. (11), Eq. (12), Eq. (13), lines 216–242.
+- `MainDocument.tex` Appendix C, Eq. (S-9), lines 577–603.
 
 ## Formalization Notes
 
@@ -449,6 +448,184 @@ theorem exists_ball_localExpDecay_activeEdge [Fintype V] [DecidableEq V] (G : Si
   ODE.exists_ball_localExpDecay_of_hasFDerivAt_matrix_isHurwitzStable hr hF0 hFderiv
     ((isHurwitzStable_activeEdgeMatrix_iff G hedge J₀ w₁Star D_u D_v C_act c_w).mpr
       ⟨hcw, hmodes⟩)
+
+/-- **Local exponential stability of the nonlinear adaptive reaction-diffusion system
+`adaptiveSystemActiveRHS`**: directly instantiates `exists_ball_localExpDecay_activeEdge` on the
+`(2n + 2E)`-dimensional active-edge restriction of `adaptiveSystemRHS` around
+`homogEquilibriumActiveState G uStar vStar w₁Star`. -/
+theorem exists_ball_localExpDecay_adaptiveSystem [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (hedge : G.edgeFinset.Nonempty)
+    (f g : ℝ → ℝ → ℝ) (J₀ : Matrix (Fin 2) (Fin 2) ℝ)
+    (D_u D_v uStar vStar AStar w₁Star dwk : ℝ) (k : ℝ → ℝ)
+    (hf : f uStar vStar = 0) (hg : g uStar vStar = 0) (hk : k w₁Star = 0)
+    (hfderiv : HasFDerivAt (fun p : Fin 2 → ℝ ↦ ![f (p 0) (p 1), g (p 0) (p 1)])
+      (LinearMap.toContinuousLinearMap J₀.mulVecLin) ![uStar, vStar])
+    (hkderiv : HasDerivAt k dwk w₁Star)
+    (hcw : AStar * dwk < 0)
+    (hmodes : ∀ α : V, (modeMatrix J₀ w₁Star D_u D_v
+      ((unweightedLaplacian_isHermitian G).eigenvalues α)).IsHurwitzStable)
+    {r : ℝ} (hr : 0 < r) :
+    ∃ δ ∈ Set.Ioo (0 : ℝ) r, ∃ K ≥ (1 : ℝ), ∃ α > (0 : ℝ),
+      ∀ y : ℝ → ((V × Fin 2) ⊕ {p : V × V // G.Adj p.1 p.2}) → ℝ,
+        ContinuousOn y (Set.Ici 0) →
+        (∀ t ∈ Set.Ici (0 : ℝ),
+          HasDerivWithinAt y
+            (adaptiveSystemActiveRHS G f g D_u D_v uStar vStar AStar k (y t))
+            (Set.Ici 0) t) →
+        ‖y 0 - homogEquilibriumActiveState G uStar vStar w₁Star‖ < δ →
+        ∀ t ≥ (0 : ℝ),
+          ‖y t - homogEquilibriumActiveState G uStar vStar w₁Star‖ < r ∧
+          ‖y t - homogEquilibriumActiveState G uStar vStar w₁Star‖ ≤
+            K * Real.exp (-α * t) *
+              ‖y 0 - homogEquilibriumActiveState G uStar vStar w₁Star‖ :=
+  exists_ball_localExpDecay_activeEdge G hedge J₀ w₁Star D_u D_v 0 (AStar * dwk) hcw hmodes hr
+    (adaptiveSystemActiveRHS_homogEquilibriumActiveState_eq_zero G f g D_u D_v uStar vStar AStar
+      w₁Star k hf hg hk)
+    (hasFDerivAt_adaptiveSystemActive G f g J₀ D_u D_v uStar vStar AStar w₁Star dwk k hfderiv
+      hkderiv)
+
+/-- **Local exponential stability of the global-amplitude nonlinear adaptive system
+(`Appendix B`)**: directly instantiates `exists_ball_localExpDecay_activeEdge` on
+`globalAdaptiveSystemActiveRHS` around `homogEquilibriumActiveState G uStar vStar w₁Star`. -/
+theorem exists_ball_localExpDecay_globalAdaptiveSystem [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (hedge : G.edgeFinset.Nonempty)
+    (f g : ℝ → ℝ → ℝ) (J₀ : Matrix (Fin 2) (Fin 2) ℝ)
+    (D_u D_v uStar vStar AStar w₁Star dwk : ℝ) (k : ℝ → ℝ)
+    (hf : f uStar vStar = 0) (hg : g uStar vStar = 0) (hk : k w₁Star = 0)
+    (hfderiv : HasFDerivAt (fun p : Fin 2 → ℝ ↦ ![f (p 0) (p 1), g (p 0) (p 1)])
+      (LinearMap.toContinuousLinearMap J₀.mulVecLin) ![uStar, vStar])
+    (hkderiv : HasDerivAt k dwk w₁Star)
+    (hcw : AStar * dwk < 0)
+    (hmodes : ∀ α : V, (modeMatrix J₀ w₁Star D_u D_v
+      ((unweightedLaplacian_isHermitian G).eigenvalues α)).IsHurwitzStable)
+    {r : ℝ} (hr : 0 < r) :
+    ∃ δ ∈ Set.Ioo (0 : ℝ) r, ∃ K ≥ (1 : ℝ), ∃ α > (0 : ℝ),
+      ∀ y : ℝ → ((V × Fin 2) ⊕ {p : V × V // G.Adj p.1 p.2}) → ℝ,
+        ContinuousOn y (Set.Ici 0) →
+        (∀ t ∈ Set.Ici (0 : ℝ),
+          HasDerivWithinAt y
+            (globalAdaptiveSystemActiveRHS G f g D_u D_v uStar vStar AStar k (y t))
+            (Set.Ici 0) t) →
+        ‖y 0 - homogEquilibriumActiveState G uStar vStar w₁Star‖ < δ →
+        ∀ t ≥ (0 : ℝ),
+          ‖y t - homogEquilibriumActiveState G uStar vStar w₁Star‖ < r ∧
+          ‖y t - homogEquilibriumActiveState G uStar vStar w₁Star‖ ≤
+            K * Real.exp (-α * t) *
+              ‖y 0 - homogEquilibriumActiveState G uStar vStar w₁Star‖ :=
+  exists_ball_localExpDecay_activeEdge G hedge J₀ w₁Star D_u D_v 0 (AStar * dwk) hcw hmodes hr
+    (globalAdaptiveSystemActiveRHS_homogEquilibriumActiveState_eq_zero G f g D_u D_v uStar vStar
+      AStar w₁Star k hf hg hk)
+    (hasFDerivAt_globalAdaptiveSystemActive G f g J₀ D_u D_v uStar vStar AStar w₁Star dwk k
+      hfderiv hkderiv)
+
+/-- **Full-space local exponential stability of `adaptiveSystemRHS` on the invariant active-edge
+subspace**: any forward-time trajectory of the full `(2n + n²)`-dimensional `adaptiveSystemRHS`
+whose non-edge weights start at `w₁*` remains invariant on non-edges and decays exponentially to
+`homogEquilibriumState uStar vStar w₁Star`. -/
+theorem exists_ball_localExpDecay_adaptiveSystem_of_nonedge_eq [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (hedge : G.edgeFinset.Nonempty)
+    (f g : ℝ → ℝ → ℝ) (J₀ : Matrix (Fin 2) (Fin 2) ℝ)
+    (D_u D_v uStar vStar AStar w₁Star dwk : ℝ) (k : ℝ → ℝ)
+    (hf : f uStar vStar = 0) (hg : g uStar vStar = 0) (hk : k w₁Star = 0)
+    (hfderiv : HasFDerivAt (fun p : Fin 2 → ℝ ↦ ![f (p 0) (p 1), g (p 0) (p 1)])
+      (LinearMap.toContinuousLinearMap J₀.mulVecLin) ![uStar, vStar])
+    (hkderiv : HasDerivAt k dwk w₁Star)
+    (hcw : AStar * dwk < 0)
+    (hmodes : ∀ α : V, (modeMatrix J₀ w₁Star D_u D_v
+      ((unweightedLaplacian_isHermitian G).eigenvalues α)).IsHurwitzStable)
+    {r : ℝ} (hr : 0 < r) :
+    ∃ δ ∈ Set.Ioo (0 : ℝ) r, ∃ K ≥ (1 : ℝ), ∃ α > (0 : ℝ),
+      ∀ z : ℝ → ((V × Fin 2) ⊕ (V × V)) → ℝ,
+        ContinuousOn z (Set.Ici 0) →
+        (∀ t ∈ Set.Ici (0 : ℝ),
+          HasDerivWithinAt z
+            (adaptiveSystemRHS G f g D_u D_v uStar vStar AStar k (z t))
+            (Set.Ici 0) t) →
+        (∀ i j, ¬ G.Adj i j → z 0 (Sum.inr (i, j)) = w₁Star) →
+        ‖z 0 - homogEquilibriumState uStar vStar w₁Star‖ < δ →
+        ∀ t ≥ (0 : ℝ),
+          ‖z t - homogEquilibriumState uStar vStar w₁Star‖ < r ∧
+          ‖z t - homogEquilibriumState uStar vStar w₁Star‖ ≤
+            K * Real.exp (-α * t) *
+              ‖z 0 - homogEquilibriumState uStar vStar w₁Star‖ := by
+  obtain ⟨δ, hδ, K, hK, α, hα, hdecay⟩ := exists_ball_localExpDecay_adaptiveSystem G hedge f g J₀
+    D_u D_v uStar vStar AStar w₁Star dwk k hf hg hk hfderiv hkderiv hcw hmodes hr
+  refine ⟨δ, hδ, K, hK, α, hα, fun z hz_cont hz_deriv hnonedge hz0 t ht ↦ ?_⟩
+  let y : ℝ → ((V × Fin 2) ⊕ {p : V × V // G.Adj p.1 p.2}) → ℝ :=
+    fun s ↦ activeEdgeProjCLM G (z s)
+  have hy_cont : ContinuousOn y (Set.Ici 0) :=
+    (activeEdgeProjCLM G).continuous.comp_continuousOn hz_cont
+  have hy_deriv : ∀ s ∈ Set.Ici (0 : ℝ),
+      HasDerivWithinAt y
+        (adaptiveSystemActiveRHS G f g D_u D_v uStar vStar AStar k (y s)) (Set.Ici 0) s := by
+    intro s hs
+    have hcomp := (activeEdgeProjCLM G).hasFDerivAt.comp_hasDerivWithinAt s (hz_deriv s hs)
+    change HasDerivWithinAt y
+      (activeEdgeProjCLM G (adaptiveSystemRHS G f g D_u D_v uStar vStar AStar k (z s)))
+      (Set.Ici 0) s at hcomp
+    rwa [activeEdgeProjCLM_apply, activeEdgeProj_adaptiveSystemRHS,
+      ← activeEdgeProjCLM_apply] at hcomp
+  have hdiff0 : ∀ i j, ¬ G.Adj i j →
+      (z 0 - (homogEquilibriumState uStar vStar w₁Star : ((V × Fin 2) ⊕ (V × V)) → ℝ))
+        (Sum.inr (i, j)) = 0 := by
+    intro i j hnadj
+    simp [hnonedge i j hnadj]
+  have hproj0 : y 0 - homogEquilibriumActiveState G uStar vStar w₁Star =
+      activeEdgeProj G (z 0 - homogEquilibriumState uStar vStar w₁Star) := by
+    ext idx
+    rcases idx with p | p <;> simp [y, homogEquilibriumActiveState_def]
+  have hnorm0 : ‖y 0 - homogEquilibriumActiveState G uStar vStar w₁Star‖ =
+      ‖z 0 - homogEquilibriumState uStar vStar w₁Star‖ := by
+    rw [hproj0, ← norm_eq_norm_activeEdgeProj G hdiff0]
+  have hy0 : ‖y 0 - homogEquilibriumActiveState G uStar vStar w₁Star‖ < δ := by
+    rw [hnorm0]
+    exact hz0
+  have hnonedge_t : ∀ i j, ¬ G.Adj i j → z t (Sum.inr (i, j)) = w₁Star := by
+    intro i j hnadj
+    let coord : (((V × Fin 2) ⊕ (V × V)) → ℝ) →L[ℝ] ℝ :=
+      ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : (V × Fin 2) ⊕ (V × V) ↦ ℝ)
+        (Sum.inr (i, j))
+    let g_ij : ℝ → ℝ := fun s ↦ coord (z s)
+    have hg_cont : ContinuousOn g_ij (Set.Icc 0 t) :=
+      (coord.continuous.comp_continuousOn hz_cont).mono Set.Icc_subset_Ici_self
+    have hg_deriv : ∀ s ∈ Set.Ico 0 t, HasDerivWithinAt g_ij 0 (Set.Ici s) s := by
+      intro s hs
+      have hzero : coord (adaptiveSystemRHS G f g D_u D_v uStar vStar AStar k (z s)) = 0 := by
+        simp [coord, adaptiveSystemRHS_inr, adaptiveWeightRHS_def, hnadj]
+      have hc := (coord.hasFDerivAt.comp_hasDerivWithinAt s (hz_deriv s hs.1)).mono
+        (Set.Ici_subset_Ici.mpr hs.1)
+      change HasDerivWithinAt g_ij
+        (coord (adaptiveSystemRHS G f g D_u D_v uStar vStar AStar k (z s))) (Set.Ici s) s at hc
+      rwa [hzero] at hc
+    have hc_deriv : ∀ s ∈ Set.Ico (0 : ℝ) t,
+        HasDerivWithinAt (fun _ : ℝ ↦ g_ij 0) 0 (Set.Ici s) s :=
+      fun _ _ ↦ hasDerivWithinAt_const _ _ _
+    have hle : g_ij t ≤ g_ij 0 :=
+      image_le_of_deriv_right_le_deriv_boundary hg_cont hg_deriv (B := fun _ ↦ g_ij 0)
+        (B' := fun _ ↦ 0) le_rfl continuousOn_const hc_deriv (fun _ _ ↦ le_rfl)
+        (Set.right_mem_Icc.mpr ht)
+    have hge : g_ij 0 ≤ g_ij t :=
+      image_le_of_deriv_right_le_deriv_boundary (f := fun _ ↦ g_ij 0) (f' := fun _ ↦ 0)
+        continuousOn_const hc_deriv le_rfl hg_cont hg_deriv (fun _ _ ↦ le_rfl)
+        (Set.right_mem_Icc.mpr ht)
+    have heq : g_ij t = g_ij 0 := le_antisymm hle hge
+    simpa [g_ij, coord, hnonedge i j hnadj] using heq
+  have hdifft : ∀ i j, ¬ G.Adj i j →
+      (z t - (homogEquilibriumState uStar vStar w₁Star : ((V × Fin 2) ⊕ (V × V)) → ℝ))
+        (Sum.inr (i, j)) = 0 := by
+    intro i j hnadj
+    simp [hnonedge_t i j hnadj]
+  have hprojt : y t - homogEquilibriumActiveState G uStar vStar w₁Star =
+      activeEdgeProj G (z t - homogEquilibriumState uStar vStar w₁Star) := by
+    ext idx
+    rcases idx with p | p <;> simp [y, homogEquilibriumActiveState_def]
+  have hnormt : ‖y t - homogEquilibriumActiveState G uStar vStar w₁Star‖ =
+      ‖z t - homogEquilibriumState uStar vStar w₁Star‖ := by
+    rw [hprojt, ← norm_eq_norm_activeEdgeProj G hdifft]
+  obtain ⟨hr_y, hle_y⟩ := hdecay y hy_cont hy_deriv hy0 t ht
+  rw [hnormt] at hr_y hle_y
+  rw [hnorm0] at hle_y
+  exact ⟨hr_y, hle_y⟩
 
 /-- **Mode eigenvector lifting to `reactionDiffBlock`**: if `modeMatrix J₀ w₁Star D_u D_v (Λ^(α))`
 has eigenvalue `lam` with eigenvector `v ≠ 0`, then `φ^(α) ⊗ v` is a nonzero eigenvector of

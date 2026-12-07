@@ -37,7 +37,7 @@ corollary, the $L^2$-regularized ensemble optimal control functional $\mathcal{J
 existence of minimizers via the Direct Method of Calculus of Variations, the vanishing-penalty
 error limit $\kappa(\alpha) \to 0$, and boundary examples illustrating the sharpness of the
 $\mathcal{U} = L^2$ and approximate-reachability hypotheses in Eugenio Pozzoli and Alessandro
-Scagliotti, *Approximation of diffeomorphisms for quantum state transfers* (`arXiv:2503.14450`).
+Scagliotti, *Approximation of diffeomorphisms for quantum state transfers* (`arXiv:2503.14450v3`).
 
 ## Main declarations
 
@@ -61,10 +61,12 @@ Scagliotti, *Approximation of diffeomorphisms for quantum state transfers* (`arX
   minimizers on any closed subspace $U \subseteq L^2([0, 1], \mathbb{R}^3)$ for $\alpha > 0$, and
   the worst-case minimizer transfer error $\kappa(\alpha)$.
 * `Papers.«arxiv-2503.14450».tendsto_kappaOptError_nhdsGT_zero`,
-  `Papers.«arxiv-2503.14450».tendsto_kappaOptError_top_eq_zero`: asymptotic limit
-  $\lim_{\alpha \to 0^+} \kappa(\alpha) = \inf_{u \in U} E(\psi_0, \psi_1, u)$ and vanishing
+  `Papers.«arxiv-2503.14450».tendsto_kappaOptError_top_eq_zero`,
+  `Papers.«arxiv-2503.14450».countable_not_forall_kappaOptError_eq`: asymptotic limit
+  $\lim_{\alpha \to 0^+} \kappa(\alpha) = \inf_{u \in U} E(\psi_0, \psi_1, u)$, vanishing
   limit $\lim_{\alpha \to 0^+} \kappa(\alpha) = 0$ when $U = L^2([0, 1], \mathbb{R}^3)$ and
-  $\psi_1 = |DP|^{1/2}(\psi_0 \circ P)$.
+  $\psi_1 = |DP|^{1/2}(\psi_0 \circ P)$, and at-most-countability of exceptional $\alpha > 0$
+  where the minimizer transfer error is non-constant on $\arg\min \mathcal{J}^\alpha$.
 * `Papers.«arxiv-2503.14450».exists_closedSubspace_not_tendsto_kappaOptError_zero`,
   `Papers.«arxiv-2503.14450».exists_nonReachable_state_inf_phaseTransferErrHaar_eq_zero`:
   boundary examples on $L^2(\mathbb{T}, \mathbb{C})$ showing that the vanishing limit
@@ -74,9 +76,8 @@ Scagliotti, *Approximation of diffeomorphisms for quantum state transfers* (`arX
 
 ## Source correspondence
 
-* `main.tex`, Section 2 (`\label{thm:sm_time_app}`,
-  `\label{rmk:moser}`, lines 249–277) and Section 3 (`\label{sec:Ensemble_OC}`,
-  `\eqref{eq:def_funct}`, `\label{prop:argmin}`, `\label{rmk:non_reach}`, lines 283–342).
+* `main.tex`, Section 2 (Theorem 2.1, Remark 1, lines 266–297) and Section 3
+  (Eq. (3.2), Proposition 3.1, Remark 2, Remark 4 / Eq. (3.3), lines 298–376).
 -/
 
 public section
@@ -320,7 +321,7 @@ theorem tendsto_phaseTransferErrHaar_of_weak
 $\mathcal{J}^\alpha(u) = \frac{\alpha}{2}\|u\|_{L^2}^2 +
 \min_{\theta \in [0, 2\pi]} \|U_{\Phi_u^1}\psi_0 - e^{i\theta}\psi_1\|_{L^2}^2$
 restricted to a subspace $U \subseteq L^2([0, 1], \mathbb{R}^3)$
-(`main.tex`, `\eqref{eq:def_funct}`). -/
+(`main.tex`, Eq. (3.2)). -/
 @[expose] def ensembleFunctional (U : Submodule ℝ ControlSpace)
     (ψ₀ ψ₁ : Lp ℂ 2 (AddCircle.haarAddCircle : Measure Torus1)) (α : ℝ) (u : U) : ℝ :=
   (α / 2) * ‖(u : ControlSpace)‖ ^ 2 + phaseTransferErrHaar ψ₀ ψ₁ (u : ControlSpace)
@@ -356,7 +357,7 @@ private lemma surjective_inclusionInDoubleDual_controlSpace :
   MeasureTheory.Lp.surjective_inclusionInDoubleDual (𝕜 := ℝ) (E := EuclideanSpace ℝ (Fin 3))
     (p := 2) (μ := ControlMeasure) (by norm_num) (by simp)
 
-/-- **Existence of global minimizers of $\mathcal{J}^\alpha$** (`main.tex`, line 298,
+/-- **Existence of global minimizers of $\mathcal{J}^\alpha$** (`main.tex`, line 318,
 `[Thm. 3.2]{Scag23}`): for any closed subspace $U \subseteq L^2([0, 1], \mathbb{R}^3)$, any
 $\psi_0, \psi_1 \in L^2(\mathbb{T}, \mathbb{C})$, and any penalty parameter $\alpha > 0$,
 $\mathcal{J}^\alpha$ attains its global minimum on $U$. -/
@@ -471,7 +472,7 @@ theorem ensembleArgMin_def (U : Submodule ℝ ControlSpace)
       {u_star : U | IsMinOn (ensembleFunctional U ψ₀ ψ₁ α) Set.univ u_star} := rfl
 
 /-- Worst-case phase-minimized $L^2$ state-transfer error $\kappa(\alpha)$ across all global
-minimizers $u^\star \in \arg\min_{u \in U} \mathcal{J}^\alpha(u)$ (`main.tex`, lines 305–310). -/
+minimizers $u^\star \in \arg\min_{u \in U} \mathcal{J}^\alpha(u)$ (`main.tex`, lines 325–330). -/
 @[expose] def kappaOptError (U : Submodule ℝ ControlSpace)
     (ψ₀ ψ₁ : Lp ℂ 2 (AddCircle.haarAddCircle : Measure Torus1)) (α : ℝ) : ℝ :=
   sSup ((fun u_star : U ↦ phaseTransferErrHaar ψ₀ ψ₁ (u_star : ControlSpace)) ''
@@ -501,8 +502,8 @@ private lemma bddAbove_image_ensembleArgMin (U : Submodule ℝ ControlSpace)
     zero_pow, mul_zero, zero_add] at hmin
   linarith
 
-/-- **Asymptotic optimal transfer error as $\alpha \to 0^+$** (`main.tex`, `\label{rmk:non_reach}`,
-lines 330–340): for every closed subspace $U \subseteq L^2([0, 1], \mathbb{R}^3)$ and every pair
+/-- **Asymptotic optimal transfer error as $\alpha \to 0^+$** (`main.tex`, Remark 2,
+lines 349–362): for every closed subspace $U \subseteq L^2([0, 1], \mathbb{R}^3)$ and every pair
 of states $\psi_0, \psi_1 \in L^2(\mathbb{T}, \mathbb{C})$, $\kappa(\alpha)$ converges as
 $\alpha \to 0^+$ to $\inf_{u \in U} \min_{\theta \in [0, 2\pi]}
 \|U_{\Phi_u^1}\psi_0 - e^{i\theta}\psi_1\|_{L^2}^2$. -/
@@ -552,7 +553,7 @@ theorem tendsto_kappaOptError_nhdsGT_zero (U : Submodule ℝ ControlSpace)
   exact ⟨by linarith, by linarith⟩
 
 /-- **Vanishing-penalty optimality for $\mathrm{Diff}^0(\mathbb{T})$-reachable targets**
-(`main.tex`, `\label{prop:argmin}`, lines 301–313): when $U = L^2([0, 1], \mathbb{R}^3)$ (`⊤`)
+(`main.tex`, Proposition 3.1, lines 321–333): when $U = L^2([0, 1], \mathbb{R}^3)$ (`⊤`)
 and $\psi_1 = |DP|^{1/2}(\psi_0 \circ P)$ for some $P \in \mathrm{Diff}^0(\mathbb{T})$, the
 worst-case minimizer transfer error satisfies $\lim_{\alpha \to 0^+} \kappa(\alpha) = 0$. -/
 theorem tendsto_kappaOptError_top_eq_zero
@@ -585,6 +586,80 @@ theorem tendsto_kappaOptError_top_eq_zero
   have ht := tendsto_kappaOptError_nhdsGT_zero (⊤ : Submodule ℝ ControlSpace) isClosed_univ ψ₀ ψ₁
   rwa [h_inf_zero] at ht
 
+/-- **At most countably many exceptional regularization parameters** (`main.tex`, Remark 4,
+Eq. (3.3), lines 368–376): for every closed subspace $U \subseteq L^2([0, 1], \mathbb{R}^3)$ and
+every pair of states $\psi_0, \psi_1 \in L^2(\mathbb{T}, \mathbb{C})$, excluding at most
+countably many exceptional values of $\alpha > 0$, every global minimizer
+$u^\star \in \arg\min_{u \in U} \mathcal{J}^\alpha(u)$ attains the same phase-minimized
+transfer error $\kappa(\alpha)$. -/
+theorem countable_not_forall_kappaOptError_eq (U : Submodule ℝ ControlSpace)
+    (hU : IsClosed (U : Set ControlSpace))
+    (ψ₀ ψ₁ : Lp ℂ 2 (AddCircle.haarAddCircle : Measure Torus1)) :
+    Set.Countable {α : ℝ | 0 < α ∧ ¬ ∀ u_star ∈ ensembleArgMin U ψ₀ ψ₁ α,
+      kappaOptError U ψ₀ ψ₁ α = phaseTransferErrHaar ψ₀ ψ₁ (u_star : ControlSpace)} := by
+  let E : U → ℝ := fun u ↦ phaseTransferErrHaar ψ₀ ψ₁ (u : ControlSpace)
+  have hmono_err : ∀ {α₁ α₂ : ℝ}, 0 < α₁ → 0 < α₂ → α₁ < α₂ →
+      ∀ {u₁ u₂ : U}, u₁ ∈ ensembleArgMin U ψ₀ ψ₁ α₁ → u₂ ∈ ensembleArgMin U ψ₀ ψ₁ α₂ →
+        E u₁ ≤ E u₂ := by
+    intro α₁ α₂ hα₁ _ hlt u₁ u₂ hu₁ hu₂
+    have h1 : ensembleFunctional U ψ₀ ψ₁ α₁ u₁ ≤ ensembleFunctional U ψ₀ ψ₁ α₁ u₂ :=
+      hu₁ trivial
+    have h2 : ensembleFunctional U ψ₀ ψ₁ α₂ u₂ ≤ ensembleFunctional U ψ₀ ψ₁ α₂ u₁ :=
+      hu₂ trivial
+    rw [ensembleFunctional_apply, ensembleFunctional_apply] at h1 h2
+    have hdiff : ((α₂ - α₁) / 2) *
+        (‖(u₂ : ControlSpace)‖ ^ 2 - ‖(u₁ : ControlSpace)‖ ^ 2) ≤ 0 := by linarith
+    have hnorm_le : ‖(u₂ : ControlSpace)‖ ^ 2 ≤ ‖(u₁ : ControlSpace)‖ ^ 2 := by
+      have hpos : 0 < (α₂ - α₁) / 2 := by linarith
+      nlinarith
+    have hpen_le : (α₁ / 2) * ‖(u₂ : ControlSpace)‖ ^ 2 ≤
+        (α₁ / 2) * ‖(u₁ : ControlSpace)‖ ^ 2 := by nlinarith
+    change E u₁ ≤ E u₂
+    dsimp [E]
+    linarith
+  let minErr : ℝ → ℝ := fun α ↦ sInf (E '' ensembleArgMin U ψ₀ ψ₁ α)
+  have h_sup_le_inf : ∀ {α₁ α₂ : ℝ}, 0 < α₁ → 0 < α₂ → α₁ < α₂ →
+      kappaOptError U ψ₀ ψ₁ α₁ ≤ minErr α₂ := by
+    intro α₁ α₂ hα₁ hα₂ hlt
+    obtain ⟨u₁₀, hu₁₀⟩ := exists_isMinOn_ensembleFunctional U hU ψ₀ ψ₁ hα₁
+    obtain ⟨u₂₀, hu₂₀⟩ := exists_isMinOn_ensembleFunctional U hU ψ₀ ψ₁ hα₂
+    rw [kappaOptError_def]
+    refine csSup_le ⟨E u₁₀, u₁₀, hu₁₀, rfl⟩ ?_
+    rintro _ ⟨u₁, hu₁, rfl⟩
+    refine le_csInf ⟨E u₂₀, u₂₀, hu₂₀, rfl⟩ ?_
+    rintro _ ⟨u₂, hu₂, rfl⟩
+    exact hmono_err hα₁ hα₂ hlt hu₁ hu₂
+  let S_exc : Set ℝ := {α : ℝ | 0 < α ∧ ¬ ∀ u_star ∈ ensembleArgMin U ψ₀ ψ₁ α,
+    kappaOptError U ψ₀ ψ₁ α = E u_star}
+  have hrat : ∀ α ∈ S_exc, ∃ q : ℚ,
+      minErr α < (q : ℝ) ∧ (q : ℝ) < kappaOptError U ψ₀ ψ₁ α := by
+    intro α hα_mem
+    obtain ⟨hα_pos, hnot⟩ := hα_mem
+    push Not at hnot
+    obtain ⟨u_star, hu_star, hne⟩ := hnot
+    have hle_sup : E u_star ≤ kappaOptError U ψ₀ ψ₁ α :=
+      le_csSup (bddAbove_image_ensembleArgMin U ψ₀ ψ₁ hα_pos) ⟨u_star, hu_star, rfl⟩
+    have hlt_sup : E u_star < kappaOptError U ψ₀ ψ₁ α := lt_of_le_of_ne hle_sup hne.symm
+    have hbdd_below : BddBelow (E '' ensembleArgMin U ψ₀ ψ₁ α) :=
+      ⟨0, by rintro _ ⟨u, _, rfl⟩; exact phaseTransferErrHaar_nonneg _ _ _⟩
+    have hinf_le : minErr α ≤ E u_star := csInf_le hbdd_below ⟨u_star, hu_star, rfl⟩
+    exact exists_rat_btwn (lt_of_le_of_lt hinf_le hlt_sup)
+  let qMap : S_exc → ℚ := fun α ↦ Classical.choose (hrat α.1 α.2)
+  have hqMap_inj : Function.Injective qMap := by
+    intro α₁ α₂ hq
+    by_contra hne
+    have hne_val : (α₁ : ℝ) ≠ (α₂ : ℝ) := fun h ↦ hne (Subtype.ext h)
+    have h1 := Classical.choose_spec (hrat α₁.1 α₁.2)
+    have h2 := Classical.choose_spec (hrat α₂.1 α₂.2)
+    have hq_real : (qMap α₁ : ℝ) = (qMap α₂ : ℝ) := congrArg ((↑) : ℚ → ℝ) hq
+    rcases lt_trichotomy (α₁ : ℝ) (α₂ : ℝ) with hlt | heq | hgt
+    · have hle := h_sup_le_inf α₁.2.1 α₂.2.1 hlt
+      linarith [h1.2, h2.1, hq_real]
+    · exact hne_val heq
+    · have hle := h_sup_le_inf α₂.2.1 α₁.2.1 hgt
+      linarith [h1.1, h2.2, hq_real]
+  exact Set.countable_coe_iff.mp (hqMap_inj.countable)
+
 /-! ### 5. Counterexamples to Unqualified Statements in Section 3 -/
 
 private def unitConstHaarState : Lp ℂ 2 (AddCircle.haarAddCircle : Measure Torus1) :=
@@ -614,7 +689,7 @@ private lemma norm_unitConstHaarState : ‖unitConstHaarState‖ = 1 := by
   nlinarith [norm_nonneg unitConstHaarState]
 
 /-- **Sharpness of Proposition 3.1's $\mathcal{U} = L^2$ hypothesis** (`main.tex`,
-`\label{prop:argmin}`, lines 301–313): for the trivial closed subspace
+Proposition 3.1, lines 321–333): for the trivial closed subspace
 $U = \{0\} \subseteq L^2([0, 1], \mathbb{R}^3)$, the constant unit state $\psi_0 \equiv 1$, and
 $\psi_1 = |DP|^{1/2}(\psi_0 \circ P)$ induced by $P(x) = x + \frac{1}{2}\sin x$, we have
 $\kappa(\alpha) = \min_{\theta \in [0, 2\pi]}
@@ -730,7 +805,7 @@ private lemma coe_torus1_injOn_Ioo_two_pi {x y : ℝ}
   linarith
 
 /-- **Non-$\mathrm{Diff}^0(\mathbb{T})$-orbit approximately reachable target** (`main.tex`,
-`\label{rmk:non_reach}`, lines 329–342): for the constant
+Remark 2, lines 349–362): for the constant
 unit state $\psi_0 \equiv 1$ and the normalized step state
 $\psi_1 = \sqrt{2}\,\mathbf{1}_{(0, \pi)}$, there is no $P \in \mathrm{Diff}^0(\mathbb{T})$ with
 $\psi_1 = |DP|^{1/2}(\psi_0 \circ P)$ (since $|DP| > 0$ everywhere), yet the infimum of the

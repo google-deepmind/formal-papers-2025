@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ruifen Ma, Yanjing Sun, Xiaofei Qi,
    "Several kinds of Gaussian quantum channels related to Einstein-Podolsky-Rosen steering",
-   arXiv:2511.05003 (v1), https://arxiv.org/abs/2511.05003. Original paper copyright (c) 2026
+   arXiv:2511.05003 (v2), https://arxiv.org/abs/2511.05003. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ Formalization of Section III's inclusion, non-inclusion, and non-empty intersect
 (`Figure1.jpg`) relating $\mathcal{GC}^{(m,n)}_{\mathcal{SA}}$,
 $\mathcal{GC}^{(m,n)}_{\mathcal{MUS}}$, and $\mathcal{GC}^{(m+n)}_{\mathcal{SB}}$ from Ruifen Ma,
 Yanjing Sun, and Xiaofei Qi, *"Several kinds of Gaussian quantum channels related to
-Einstein-Podolsky-Rosen steering"*, `arXiv:2511.05003v1`:
+Einstein-Podolsky-Rosen steering"*, `arXiv:2511.05003v2`:
 
 - `steeringAnnihilating_subset_maxUnsteerable`, `steeringAnnihilating_ssubset_maxUnsteerable`:
   $\mathcal{GC}^{(m,n)}_{\mathcal{SA}} \subsetneq \mathcal{GC}^{(m,n)}_{\mathcal{MUS}}$ for all

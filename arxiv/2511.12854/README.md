@@ -1,5 +1,7 @@
 # Indirect Coflow Scheduling (`arXiv:2511.12854`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of **Indirect Coflow Scheduling** by Alexander Lindermayr,
 Kirk Pruhs, Andréa W. Richa, and Tegan Wilson (`arXiv:2511.12854`).
 
@@ -8,7 +10,7 @@ Kirk Pruhs, Andréa W. Richa, and Tegan Wilson (`arXiv:2511.12854`).
 - **Title**: *Indirect Coflow Scheduling*
 - **Author(s)**: Alexander Lindermayr, Kirk Pruhs, Andréa W. Richa, Tegan Wilson
 - **Copyright**: Copyright © 2025 Alexander Lindermayr, Kirk Pruhs, Andréa W. Richa, Tegan Wilson (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.12854v1 (`arXiv:2511.12854v1`)
+- **Source**: https://arxiv.org/abs/2511.12854 (`arXiv:2511.12854`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -24,12 +26,6 @@ proves the mathematical approximation guarantees for the explicitly defined rout
 `greedyRouting` and `indirectIntegralRouting`; polynomial-time Turing-machine runtime bounds
 (`main.tex:395, 459`) are outside the formal model.
 
-## Refuted Key Results
-
-- **Corollary 1 (main.tex:494, arXiv:2511.12854)** — average-completion-time half and `⌈B⌉` lower-bound premise (`main.tex:492`): refuted by `Papers.arxiv_2511_12854.refute_corollary_avg_completion_vlb` (for every feasible Valiant Load Balancing uniform schedule `(T, M, f_unif)` for `uniformDemand n (maxRowColSum D)`), `Papers.arxiv_2511_12854.refute_corollary_avg_completion_alg` (for the concrete unified Theorem-2 VLB algorithm `indirectIntegralRouting` under both `avgCompletionTime` and `avgEarlyCompletionTime`), and `Papers.arxiv_2511_12854.refute_ceil_B_avg_lower_bound` (concrete non-vacuity witness: `Papers.arxiv_2511_12854.witness_refutation_instance` with `n = 34`, `B = 4`, `totalDemand = 20`, `avgCompletionTime < 2`).
-
-Downstream results not formalized (depend on refuted Corollary 1): None.
-
 ## Formalization Notes
 
 1. **Average-completion-time half of Corollary 1 (`main.tex:492-497`, `arXiv:2511.12854`)**:
@@ -43,16 +39,19 @@ Downstream results not formalized (depend on refuted Corollary 1): None.
    integral matching schedule (`counterexampleOptRouting`) finishes all `q^2` unit pairs at step `1`
    and `(0, 1)` over steps `1, …, q`, achieving `avgCompletionTime < 3/2 < 2` regardless of `q`
    (refuting `⌈B⌉ ≤ OPT_avg` via `Papers.arxiv_2511_12854.refute_ceil_B_avg_lower_bound`, with
-   concrete witness `Papers.arxiv_2511_12854.witness_refutation_instance`). By contrast, every
+   concrete non-vacuity witness `Papers.arxiv_2511_12854.witness_refutation_instance` having
+   `n = 34`, `B = 4`, `totalDemand = 20`, `avgCompletionTime < 2`). By contrast, every
    uniform integral schedule for `uniformDemand n q` requires makespan `T = Ω(q)`
-   (`uniform_mid_B_lower`), so every VLB routing has average completion time `≥ T + 1 = Ω(√n)`
-   (`vlb_reduction`), exceeding `C * log₂ n * OPT_avg` for every constant `C`
-   (`Papers.arxiv_2511_12854.refute_corollary_avg_completion_vlb`). For the concrete mixed-radix
-   VLB algorithm `indirectIntegralRouting`, the Phase-1 paths for the `q^2 - 1` folded unit pairs
-   never visit their destination `2j + 1` whenever the intermediate node `w` satisfies
+   (`uniform_mid_B_lower`), so every feasible Valiant Load Balancing uniform schedule
+   `(T, M, f_unif)` for `uniformDemand n (maxRowColSum D)` has average completion time
+   `≥ T + 1 = Ω(√n)` (`vlb_reduction`), exceeding `C * log₂ n * OPT_avg` for every constant `C`
+   (`Papers.arxiv_2511_12854.refute_corollary_avg_completion_vlb`). For the concrete unified
+   Theorem-2 VLB algorithm `indirectIntegralRouting`, the Phase-1 paths for the `q^2 - 1` folded
+   unit pairs never visit their destination `2j + 1` whenever the intermediate node `w` satisfies
    `foldIdx w ≠ 2j + 1` (`mrPath_not_visit`), so even the early-arrival objective
    `avgEarlyCompletionTime` is `≥ q / 2 = Ω(√n)`
-   (`Papers.arxiv_2511_12854.refute_corollary_avg_completion_alg`).
+   (`Papers.arxiv_2511_12854.refute_corollary_avg_completion_alg`, under both `avgCompletionTime`
+   and `avgEarlyCompletionTime`). No downstream results depend on this part of Corollary 1.
 
 2. **Piecewise bound vs. maximum expression in Theorem 2 (`main.tex:465-475`, `arXiv:2511.12854`)**:
    Theorem 2 displays the three-regime piecewise bound (`main.tex:465-469`) and summarizes the

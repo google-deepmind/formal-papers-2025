@@ -1,17 +1,19 @@
-# Divisibility and Sequence Properties of $\sigma^+$ and $\varphi^+$ (`arXiv:2508.11660v1`)
+# Divisibility and Sequence Properties of $\sigma^+$ and $\varphi^+$ (`arXiv:2508.11660v2`)
 
-Lean 4 formalization of Sagar Mandal's paper *"Divisibility and Sequence Properties of $\sigma^+$ and $\varphi^+$"* (`arXiv:2508.11660v1`), building on the prime-power-shifted arithmetic functions $\varphi^+$ and $\sigma^+$ in `PaperLib.NumberTheory.ArithmeticFunction.PrimePowerShift`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Sagar Mandal's paper *"Divisibility and Sequence Properties of $\sigma^+$ and $\varphi^+$"* (`arXiv:2508.11660v2`), building on the prime-power-shifted arithmetic functions $\varphi^+$ and $\sigma^+$ in `PaperLib.NumberTheory.ArithmeticFunction.PrimePowerShift`.
 
 ## Formalization Notes
 
-All references below are to the compiled LaTeX source `main.tex` of Sagar Mandal, *"Divisibility and Sequence Properties of $\sigma^+$ and $\varphi^+$"* (`arXiv:2508.11660v1`).
+All references below are to the compiled LaTeX source `main.tex` of Sagar Mandal, *"Divisibility and Sequence Properties of $\sigma^+$ and $\varphi^+$"* (`arXiv:2508.11660v2`).
 
 ## Source & Attribution
 
 - **Title**: *Divisibility and Sequence Properties of $\sigma^+$ and $\varphi^+$*
 - **Author(s)**: Sagar Mandal
 - **Copyright**: Copyright © 2025 Sagar Mandal (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.11660 (`arXiv:2508.11660v1`); DOI: https://doi.org/10.7546/nntdm.2025.31.4.899-907; *Notes on Number Theory and Discrete Mathematics*, 31(4), 2025, 899–907
+- **Source**: https://arxiv.org/abs/2508.11660 (`arXiv:2508.11660v2`); DOI: https://doi.org/10.7546/nntdm.2025.31.4.899-907; *Notes on Number Theory and Discrete Mathematics*, 31(4), 2025, 899–907
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -33,7 +35,7 @@ All proved theorems and lemmas in this formalization compile with zero `sorry`s 
 | `Papers/arxiv_2508_11660/SigmaDivisibility.lean` | Divisibility theorems for $\sigma, \sigma^+$ and abundancy index bounds |
 | `Papers/arxiv_2508_11660/TotientDivisibility.lean` | Divisibility theorems for $\varphi^+$, powerful-number bounds, and $n = 4$ disproofs |
 | `Papers/arxiv_2508_11660/SequenceProperties.lean` | Infinite repeated values, 3-term arithmetic progressions, OEIS A005382 bound, Conjectures 1–2, Open Questions 1–6 |
-| `## Formalization Notes` | Statement discrepancy and repair relative to `arXiv:2508.11660v1` |
+| `## Formalization Notes` | Statement discrepancy and repair relative to `arXiv:2508.11660v2` |
 
 ## 1. Powerful-Number Lower Bound at $n = 4$ (`main.tex`, lines 243–265)
 

@@ -16,14 +16,14 @@ import Mathlib.Tactic
 /-!
 # Marijuana and Vaccine Applications (`arXiv:2512.21379v1`, Sections 4.2–4.3)
 
-This module formalizes Section 4.2 ("Does marijuana cause hard drug use?", Table 2
-`\label{Drugs2}`) and Section 4.3 ("On the effectiveness of vaccines", Table 3
-`\label{Vaccines}`) of Brian Knaeble, Qinyun Lin, Erich Kummerfeld, and Kenneth A. Frank,
+This module formalizes Section 4.2 ("Does marijuana cause hard drug use?", Table 2) and
+Section 4.3 ("On the effectiveness of vaccines", Table 3) of Brian Knaeble, Qinyun Lin,
+Erich Kummerfeld, and Kenneth A. Frank,
 *"Sensitivity Analysis of the Consistency Assumption"* (`arXiv:2512.21379v1`).
 
 ## Main declarations
 
-- **Section 4.2 — Marijuana and hard drug use (PATH study, Table 2 `\label{Drugs2}`)**:
+- **Section 4.2 — Marijuana and hard drug use (PATH study, Table 2)**:
   - `Papers.arxiv_2512_21379.drugData`, `drugF`, `drugG`, `drugData_relativeRisk_bounds`
     ($RR = 613369 / 53998 \in (113/10, 115/10)$, matching $RR \approx 11.4$).
   - `Papers.arxiv_2512_21379.seven_fiftieths_le_lpMinBound_drug` ($0 < 7/50 \le L$),
@@ -31,9 +31,9 @@ This module formalizes Section 4.2 ("Does marijuana cause hard drug use?", Table
     and `lpMaxBound_drug_le` ($U \le 53/100 = 0.53$), bracketing the paper's $0 < L \approx 0.15 \le
     \psi \le 0.52 \approx U$.
   - `Papers.arxiv_2512_21379.drugTrial`, `drugTrialIso`, `drugTrial_inconsistency_confounding`:
-    concrete trial with $\delta_{i,1} \neq 0$, null causal effect $\tau_i = 0$, and $K_i = 3/10 \ge
+    concrete trial with $\delta_{i,1} \neq 0$, null causal effect $\tau_i = 0$, and $K_i = 3/5 \ge
     15/100$.
-- **Section 4.3 — Vaccine effectiveness (BNT162b2 trial, Table 3 `\label{Vaccines}`)**:
+- **Section 4.3 — Vaccine effectiveness (BNT162b2 trial, Table 3)**:
   - `Papers.arxiv_2512_21379.vaccineData`, `vaccineData_treatedRisk`, `vaccineData_controlRisk`,
     `vaccineData_relativeRisk`, `vaccineData_riskDiff_eq`, and Counterexample 3
     `vaccineData_riskDiff_ne_neg_sixty_four_ten_thousandths` ($\mathrm{RD} = -4357/614495 \approx
@@ -50,15 +50,15 @@ Source: `Short.tex` (`arXiv:2512.21379v1`), Section 4.2
 (lines 457–480) and Section 4.3 (lines 481–509), under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory
 
 namespace Papers.arxiv_2512_21379
 
-/-! ### 1. Section 4.2: Marijuana and Hard Drug Use (Table 2 `\label{Drugs2}`) -/
+/-! ### 1. Section 4.2: Marijuana and Hard Drug Use (Table 2) -/
 
-/-- Contingency table data from Table 2 (`\label{Drugs2}`, `Short.tex:464–474`, $N = 6{,}605$):
+/-- Contingency table data from Table 2 (`Short.tex:464–474`, $N = 6{,}605$):
 `p01 = 114/6605`, `p11 = 978/6605`, `p00 = 3649/6605`, `p10 = 1864/6605`. -/
 noncomputable def drugData : ContingencyData where
   p01 := 114 / 6605
@@ -320,12 +320,11 @@ private theorem drugMinWitness_feasible :
   · rw [drugData_outcomeProb, drugG]
     norm_num [Fin.sum_univ_three, drugMinWeights, drugMinPts, UnitCube3.cubePrognosis_def]
 
-/-- **Section 4.2 Strictly Positive Lower Bound (`\label{pi}`, `Short.tex:478`)**:
+/-- **Section 4.2 Strictly Positive Lower Bound (Eq. (20), `Short.tex:478`)**:
 $0 < 7/50 \le L \le 4/25$ ($0.14 \le L \le 0.16$, bracketing $L \approx 0.15$). -/
 theorem seven_fiftieths_le_lpMinBound_drug :
     (7 / 50 : ℝ) ≤ lpMinBound drugData drugF drugG := by
-  refine le_csInf ⟨_, ⟨_, drugMinWitness_feasible, rfl⟩⟩ ?_
-  rintro _ ⟨μ, hμ, rfl⟩
+  refine le_lpMinBound ⟨_, drugMinWitness_feasible⟩ fun μ hμ ↦ ?_
   exact lpObjective_ge_of_dual hμ (7 / 50) (-(83 / 100)) (-(201 / 100)) (473 / 200)
     (88 / 25) (67 / 50) (by norm_num) (by norm_num) drug_lower_dual_pointwise
 
@@ -375,7 +374,7 @@ private theorem drugMaxWitness_feasible :
   · rw [drugData_outcomeProb, drugG]
     norm_num [Fin.sum_univ_three, drugMaxWeights, drugMaxPts, UnitCube3.cubePrognosis_def]
 
-/-- **Section 4.2 Upper Bound Bracket (`\label{pi}`, `Short.tex:478`)**:
+/-- **Section 4.2 Upper Bound Bracket (Eq. (20), `Short.tex:478`)**:
 $103/200 \le U \le 53/100$ ($0.515 \le U \le 0.53$, matching $U \approx 0.52$). -/
 theorem lpMaxBound_drug_ge : (103 / 200 : ℝ) ≤ lpMaxBound drugData drugF drugG := by
   have hle := lpObjective_le_lpMaxBound drugMaxWitness_feasible
@@ -391,8 +390,7 @@ theorem lpMaxBound_drug_ge : (103 / 200 : ℝ) ≤ lpMaxBound drugData drugF dru
   exact (by rw [hval]; norm_num : (103 / 200 : ℝ) ≤ _).trans (hobj.symm.le.trans hle)
 
 theorem lpMaxBound_drug_le : lpMaxBound drugData drugF drugG ≤ 53 / 100 := by
-  refine csSup_le ⟨_, ⟨_, drugMaxWitness_feasible, rfl⟩⟩ ?_
-  rintro _ ⟨μ, hμ, rfl⟩
+  refine lpMaxBound_le ⟨_, drugMaxWitness_feasible⟩ fun μ hμ ↦ ?_
   refine lpObjective_le_of_four_corner_dual hμ (53 / 100) (-(126 / 100)) (-(123 / 100))
     (219 / 100) (316 / 100) (by norm_num) ?_ ?_ ?_ ?_
   · intro π _ _; rw [drugData_treatProb, drugData, drugF]; nlinarith [sq_nonneg (π - 3 / 5)]
@@ -459,9 +457,9 @@ theorem drugTrial_inconsistency_confounding :
     rw [IndividualTrial.versionBias_def, hr0, hr1, hir0, hir1]; norm_num
   refine ⟨hpi, hd1, by rw [hd1]; norm_num, by rw [hir0, hir1], hK, by linarith⟩
 
-/-! ### 2. Section 4.3: Effectiveness of Vaccines (Table 3 `\label{Vaccines}`) -/
+/-! ### 2. Section 4.3: Effectiveness of Vaccines (Table 3) -/
 
-/-- Contingency table data from Table 3 (`\label{Vaccines}`, `Short.tex:491–501`, $N = 43{,}448$):
+/-- Contingency table data from Table 3 (`Short.tex:491–501`, $N = 43{,}448$):
 `p01 = 162/43448`, `p11 = 8/43448`, `p00 = 21558/43448`, `p10 = 21720/43448`. -/
 noncomputable def vaccineData : ContingencyData where
   p01 := 162 / 43448
@@ -530,7 +528,7 @@ theorem causalEstimand_eq_vaccine_riskDiff_of_doubleBlind
   rw [heq, vaccineData_riskDiff_eq]
   norm_num
 
-/-- **Open-Label Bias Toward the Null (`\label{negvers}`, eq. 21, `Short.tex:507`)**:
+/-- **Open-Label Bias Toward the Null (Eq. (21), `Short.tex:507`)**:
 when $r_i(0) > r_{i|0} = r_{i|1} > r_i(1)$ across the population, apparent effectiveness vanishes
 ($\psi = 0$) even though the true causal effect is strictly protective ($\tau = -K < 0$). -/
 theorem bias_toward_null_of_open_label_order

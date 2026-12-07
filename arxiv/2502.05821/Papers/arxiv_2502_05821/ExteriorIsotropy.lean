@@ -54,7 +54,7 @@ characteristic $2$).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2502.05821v1`), Section 4:
+- `main.tex` (`arXiv:2502.05821v2`), Section 4:
   - Setup of $H \wedge H \le V \wedge V$, $\dim V \wedge V = \binom{n}{2}$, and alternating map
     correspondence (ll. 466–470): `wedgeSq`, `finrank_wedgeSq`, `bilinSpan_eq_map_wedgeSq`,
     `forall_iSup_mem_altBilin_eq_zero_iff`.

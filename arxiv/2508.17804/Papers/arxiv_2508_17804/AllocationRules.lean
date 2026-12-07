@@ -18,9 +18,9 @@ public import Papers.arxiv_2508_17804.FlowNetwork
 Formalization of the two canonical cell-to-cell flow allocation rules from Section II.B of
 Sipione and Como (`arXiv:2508.17804v1`):
 
-* The **non-FIFO allocation rule** (Example 3, `\label{eq:10}`), which scales incoming flows into
+* The **non-FIFO allocation rule** (Example 3, Eq. (7)), which scales incoming flows into
   each downstream cell `j` independently by `min {1, s_j(∑_h x_j^{(h)}) / D_j^{in}(x)}`.
-* The **FIFO allocation rule** (Example 2, `\label{eq:4.5}`), which scales all outflows from each
+* The **FIFO allocation rule** (Example 2), which scales all outflows from each
   upstream cell `i` uniformly by the largest `γ_i^F(x) ∈ [0, 1]` satisfying downstream supply
   bounds across all reachable cells `j`.
 
@@ -49,7 +49,7 @@ Corresponds to `multicommodity-stability-revised.tex`
   `TransportationNetwork.nonFifoNetwork`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Metric Set Topology
 open scoped Matrix NNReal ENNReal Topology
@@ -211,20 +211,21 @@ namespace TransportationNetwork
 variable {V E K : Type*} [Fintype V] [Fintype E] [Fintype K]
 variable (M : TransportationNetwork V E K)
 
-/-! ### 1. Total desired inflow and the non-FIFO allocation rule (Example 3, `\label{eq:10}`) -/
+/-! ### 1. Total desired inflow and the non-FIFO allocation rule (Example 3, Eq. (7)) -/
 
 /-- Total unconstrained desired inflow `∑_{h ∈ K} ∑_{l ∈ E} R_{lj}^{(h)} d_l^{(h)}(x_l^{(h)})` into
 cell `j`. -/
 def desiredInflow (x : E × K → ℝ) (j : E) : ℝ :=
   ∑ h : K, ∑ l : E, M.routing h l j * M.demand l h (x (l, h))
 theorem desiredInflow_def (x : E × K → ℝ) (j : E) :
-    M.desiredInflow x j = ∑ h : K, ∑ l : E, M.routing h l j * M.demand l h (x (l, h)) := rfl
+    M.desiredInflow x j = ∑ h : K, ∑ l : E, M.routing h l j * M.demand l h (x (l, h)) := by rfl
 
 theorem desiredInflow_nonneg {x : E × K → ℝ} (hx : x ∈ M.stateSpace) (j : E) :
     0 ≤ M.desiredInflow x j := by
   rw [desiredInflow_def]
   exact Finset.sum_nonneg fun h _ ↦ Finset.sum_nonneg fun l _ ↦
-    mul_nonneg ((M.isRoutingMatrix h).nonneg l j) ((M.isDemandFunction l h).nonneg (hx (l, h)))
+    mul_nonneg ((M.isRoutingMatrix h).nonneg l j)
+      ((M.isDemandFunction l h).nonneg ((M.mem_stateSpace_iff.mp hx) (l, h)))
 
 theorem desiredInflow_eq_zero_of_mem_onRamps (x : E × K → ℝ) {j : E}
     (hj : j ∈ M.graph.onRamps) : M.desiredInflow x j = 0 := by
@@ -234,29 +235,32 @@ theorem desiredInflow_eq_zero_of_mem_onRamps (x : E × K → ℝ) {j : E}
   have hnotAdj : (l, j) ∉ M.graph.adjacentPairs := by
     rw [DirectedMultigraph.mem_adjacentPairs_iff]
     rintro ⟨htail, hhead⟩
-    exact hhead (htail.trans hj)
+    exact hhead (htail.trans (M.graph.mem_onRamps_iff.mp hj))
   rw [(M.isRoutingMatrix h).eq_zero_of_notMem_adjacentPairs hnotAdj, zero_mul]
 
 theorem demand_routing_le_desiredInflow {x : E × K → ℝ} (hx : x ∈ M.stateSpace)
     (i j : E) (k : K) :
     M.routing k i j * M.demand i k (x (i, k)) ≤ M.desiredInflow x j := by
   rw [desiredInflow_def]
+  have hx' := M.mem_stateSpace_iff.mp hx
   have hinner : M.routing k i j * M.demand i k (x (i, k)) ≤
       ∑ l : E, M.routing k l j * M.demand l k (x (l, k)) :=
     Finset.single_le_sum
       (fun l _ ↦ mul_nonneg ((M.isRoutingMatrix k).nonneg l j)
-        ((M.isDemandFunction l k).nonneg (hx (l, k))))
+        ((M.isDemandFunction l k).nonneg (hx' (l, k))))
       (Finset.mem_univ i)
   exact hinner.trans (Finset.single_le_sum
     (fun h _ ↦ Finset.sum_nonneg fun l _ ↦
       mul_nonneg ((M.isRoutingMatrix h).nonneg l j)
-        ((M.isDemandFunction l h).nonneg (hx (l, h))))
+        ((M.isDemandFunction l h).nonneg (hx' (l, h))))
     (Finset.mem_univ k))
 
-theorem exists_lipschitzOnWith_desiredInflow {r : ℝ} (hr : 0 ≤ r) (j : E) :
+theorem exists_lipschitzOnWith_desiredInflow
+    (hdem_lip : ∀ i k, IsLocallyLipschitzOnIci (M.demand i k))
+    {r : ℝ} (hr : 0 ≤ r) (j : E) :
     ∃ L : ℝ≥0, LipschitzOnWith L (fun x ↦ M.desiredInflow x j)
       {x ∈ M.stateSpace | ∀ p, x p ≤ r} := by
-  choose Ld hLd using fun (l : E) (h : K) ↦ (M.isDemandFunction l h).2.1 r hr
+  choose Ld hLd using fun (l : E) (h : K) ↦ (hdem_lip l h).lipschitzOnWith_Icc hr
   let L : ℝ≥0 := ∑ h : K, ∑ l : E,
     ⟨M.routing h l j, (M.isRoutingMatrix h).nonneg l j⟩ * Ld l h
   refine ⟨L, LipschitzOnWith.of_dist_le_mul fun x hx y hy ↦ ?_⟩
@@ -273,8 +277,9 @@ theorem exists_lipschitzOnWith_desiredInflow {r : ℝ} (hr : 0 ≤ r) (j : E) :
         rw [← mul_sub, abs_mul, abs_of_nonneg ((M.isRoutingMatrix h).nonneg l j)]
     _ ≤ ∑ h : K, ∑ l : E, (M.routing h l j * (Ld l h : ℝ)) * dist x y := by
         refine Finset.sum_le_sum fun h _ ↦ Finset.sum_le_sum fun l _ ↦ ?_
-        have h1 := (hLd l h).dist_le_mul (x (l, h)) ⟨hx.1 (l, h), hx.2 (l, h)⟩
-          (y (l, h)) ⟨hy.1 (l, h), hy.2 (l, h)⟩
+        have h1 := (hLd l h).dist_le_mul (x (l, h))
+          ⟨(M.mem_stateSpace_iff.mp hx.1) (l, h), hx.2 (l, h)⟩
+          (y (l, h)) ⟨(M.mem_stateSpace_iff.mp hy.1) (l, h), hy.2 (l, h)⟩
         rw [Real.dist_eq, Real.dist_eq] at h1
         have h2 : |x (l, h) - y (l, h)| ≤ dist x y :=
           (Real.dist_eq _ _).symm.le.trans (dist_le_pi_dist x y (l, h))
@@ -292,14 +297,14 @@ theorem exists_lipschitzOnWith_desiredInflow {r : ℝ} (hr : 0 ≤ r) (j : E) :
         congr 1
 
 /-- Non-FIFO scaling factor `min {1, s_j(∑_h x_j^{(h)}) / D_j^{in}(x)}` at cell `j`
-(`\label{eq:10}`), equal to `1` when `D_j^{in}(x) ≤ 0`. -/
+(Example 3, Eq. (7)), equal to `1` when `D_j^{in}(x) ≤ 0`. -/
 noncomputable def nonFifoScale (x : E × K → ℝ) (j : E) : ℝ :=
   if M.desiredInflow x j ≤ 0 then 1
   else min 1 (M.supply j (∑ h : K, x (j, h)) / M.desiredInflow x j)
 theorem nonFifoScale_def (x : E × K → ℝ) (j : E) :
     M.nonFifoScale x j =
       if M.desiredInflow x j ≤ 0 then 1
-      else min 1 (M.supply j (∑ h : K, x (j, h)) / M.desiredInflow x j) := rfl
+      else min 1 (M.supply j (∑ h : K, x (j, h)) / M.desiredInflow x j) := by rfl
 
 theorem nonFifoScale_nonneg {x : E × K → ℝ} (hx : x ∈ M.stateSpace) (j : E) :
     0 ≤ M.nonFifoScale x j := by
@@ -311,7 +316,8 @@ theorem nonFifoScale_nonneg {x : E × K → ℝ} (hx : x ∈ M.stateSpace) (j : 
     · exact absurd (M.desiredInflow_eq_zero_of_mem_onRamps x hj).le h
     · have hd_pos : 0 < M.desiredInflow x j := lt_of_not_ge h
       have hs_nn : 0 ≤ M.supply j (∑ h : K, x (j, h)) :=
-        (M.isSupplyFunction j hj).nonneg (Finset.sum_nonneg fun h _ ↦ hx (j, h))
+        (M.isSupplyFunction j hj).nonneg
+          (Finset.sum_nonneg fun h _ ↦ (M.mem_stateSpace_iff.mp hx) (j, h))
       exact le_min zero_le_one (div_nonneg hs_nn hd_pos.le)
 
 theorem nonFifoScale_le_one (x : E × K → ℝ) (j : E) : M.nonFifoScale x j ≤ 1 := by
@@ -333,12 +339,13 @@ theorem nonFifoScale_eq_one_of_mem_freeFlowRegion {x : E × K → ℝ}
         (M.mem_freeFlowRegion_iff.mp hx).2 j hj
       exact min_eq_left ((one_le_div hd_pos).mpr hlt.le)
 
-/-- Non-FIFO direct cell-to-cell flow allocation rule (`\label{eq:10}`):
+/-- Non-FIFO direct cell-to-cell flow allocation rule (Example 3, Eq. (7)):
 `f_{ij}^{(k)}(x) = R_{ij}^{(k)} d_i^{(k)}(x_i^{(k)}) min {1, s_j(∑_h x_j^{(h)}) / D_j^{in}(x)}`. -/
 noncomputable def nonFifoFlow (x : E × K → ℝ) (i j : E) (k : K) : ℝ :=
   M.routing k i j * M.demand i k (x (i, k)) * M.nonFifoScale x j
 theorem nonFifoFlow_def (x : E × K → ℝ) (i j : E) (k : K) :
-    M.nonFifoFlow x i j k = M.routing k i j * M.demand i k (x (i, k)) * M.nonFifoScale x j := rfl
+    M.nonFifoFlow x i j k =
+      M.routing k i j * M.demand i k (x (i, k)) * M.nonFifoScale x j := by rfl
 
 private lemma nonFifoFlow_eq_ratioClampMul {x : E × K → ℝ} (hx : x ∈ M.stateSpace)
     (i j : E) (k : K) :
@@ -349,49 +356,53 @@ private lemma nonFifoFlow_eq_ratioClampMul {x : E × K → ℝ} (hx : x ∈ M.st
   split_ifs with h
   · have ha_nn : 0 ≤ M.routing k i j * M.demand i k (x (i, k)) :=
       mul_nonneg ((M.isRoutingMatrix k).nonneg i j)
-        ((M.isDemandFunction i k).nonneg (hx (i, k)))
+        ((M.isDemandFunction i k).nonneg ((M.mem_stateSpace_iff.mp hx) (i, k)))
     have ha_le : M.routing k i j * M.demand i k (x (i, k)) ≤ 0 :=
       (M.demand_routing_le_desiredInflow hx i j k).trans h
     rw [le_antisymm ha_le ha_nn, mul_one]
   · ring
 
-theorem exists_lipschitzOnWith_nonFifoFlow {r : ℝ} (hr : 0 ≤ r) (i j : E) (k : K) :
+theorem exists_lipschitzOnWith_nonFifoFlow
+    (hdem_lip : ∀ i k, IsLocallyLipschitzOnIci (M.demand i k))
+    {r : ℝ} (hr : 0 ≤ r) (i j : E) (k : K) :
     ∃ L : ℝ≥0, LipschitzOnWith L (fun x ↦ M.nonFifoFlow x i j k)
       {x ∈ M.stateSpace | ∀ p, x p ≤ r} := by
   classical
-  obtain ⟨Ld, hLd⟩ := (M.isDemandFunction i k).2.1 r hr
-  obtain ⟨Lc, hLc⟩ := M.exists_lipschitzOnWith_desiredInflow hr j
+  obtain ⟨Ld, hLd⟩ := (hdem_lip i k).lipschitzOnWith_Icc hr
+  obtain ⟨Lc, hLc⟩ := M.exists_lipschitzOnWith_desiredInflow hdem_lip hr j
   by_cases hj : j ∈ M.graph.onRamps
   · refine ⟨0, LipschitzOnWith.of_dist_le_mul fun x hx y hy ↦ ?_⟩
     have hnotAdj : (i, j) ∉ M.graph.adjacentPairs := by
       rw [DirectedMultigraph.mem_adjacentPairs_iff]
       rintro ⟨htail, hhead⟩
-      exact hhead (htail.trans hj)
+      exact hhead (htail.trans (M.graph.mem_onRamps_iff.mp hj))
     have hr0 : M.routing k i j = 0 :=
       (M.isRoutingMatrix k).eq_zero_of_notMem_adjacentPairs hnotAdj
     simp [nonFifoFlow_def, hr0]
-  · obtain ⟨Ls, hLs⟩ := (M.isSupplyFunction j hj).2.1
+  · obtain ⟨Ls, hLs⟩ := (M.isSupplyFunction j hj).lipschitzOnWith
     let La : ℝ≥0 := ⟨M.routing k i j, (M.isRoutingMatrix k).nonneg i j⟩ * Ld
     let Lb : ℝ≥0 := Ls * ⟨(Fintype.card K : ℝ), Nat.cast_nonneg _⟩
     refine ⟨La + Lb + 2 * Lc, LipschitzOnWith.of_dist_le_mul fun x hx y hy ↦ ?_⟩
+    have hx' := M.mem_stateSpace_iff.mp hx.1
+    have hy' := M.mem_stateSpace_iff.mp hy.1
     rw [Real.dist_eq, M.nonFifoFlow_eq_ratioClampMul hx.1, M.nonFifoFlow_eq_ratioClampMul hy.1]
     have ha_x : 0 ≤ M.routing k i j * M.demand i k (x (i, k)) :=
       mul_nonneg ((M.isRoutingMatrix k).nonneg i j)
-        ((M.isDemandFunction i k).nonneg (hx.1 (i, k)))
+        ((M.isDemandFunction i k).nonneg (hx' (i, k)))
     have ha_y : 0 ≤ M.routing k i j * M.demand i k (y (i, k)) :=
       mul_nonneg ((M.isRoutingMatrix k).nonneg i j)
-        ((M.isDemandFunction i k).nonneg (hy.1 (i, k)))
+        ((M.isDemandFunction i k).nonneg (hy' (i, k)))
     have hb_x : 0 ≤ M.supply j (∑ h : K, x (j, h)) :=
-      (M.isSupplyFunction j hj).nonneg (Finset.sum_nonneg fun h _ ↦ hx.1 (j, h))
+      (M.isSupplyFunction j hj).nonneg (Finset.sum_nonneg fun h _ ↦ hx' (j, h))
     have hb_y : 0 ≤ M.supply j (∑ h : K, y (j, h)) :=
-      (M.isSupplyFunction j hj).nonneg (Finset.sum_nonneg fun h _ ↦ hy.1 (j, h))
+      (M.isSupplyFunction j hj).nonneg (Finset.sum_nonneg fun h _ ↦ hy' (j, h))
     have hdiff := abs_ratioClampMul_sub_le ha_x (M.demand_routing_le_desiredInflow hx.1 i j k) hb_x
       ha_y (M.demand_routing_le_desiredInflow hy.1 i j k) hb_y
     have hda : |M.routing k i j * M.demand i k (x (i, k)) -
         M.routing k i j * M.demand i k (y (i, k))| ≤ (La : ℝ) * dist x y := by
       rw [← mul_sub, abs_mul, abs_of_nonneg ((M.isRoutingMatrix k).nonneg i j)]
-      have h1 := hLd.dist_le_mul (x (i, k)) ⟨hx.1 (i, k), hx.2 (i, k)⟩
-        (y (i, k)) ⟨hy.1 (i, k), hy.2 (i, k)⟩
+      have h1 := hLd.dist_le_mul (x (i, k)) ⟨hx' (i, k), hx.2 (i, k)⟩
+        (y (i, k)) ⟨hy' (i, k), hy.2 (i, k)⟩
       rw [Real.dist_eq, Real.dist_eq] at h1
       have h2 : |x (i, k) - y (i, k)| ≤ dist x y :=
         (Real.dist_eq _ _).symm.le.trans (dist_le_pi_dist x y (i, k))
@@ -405,8 +416,8 @@ theorem exists_lipschitzOnWith_nonFifoFlow {r : ℝ} (hr : 0 ≤ r) (i j : E) (k
       ring
     have hdb : |M.supply j (∑ h : K, x (j, h)) - M.supply j (∑ h : K, y (j, h))| ≤
         (Lb : ℝ) * dist x y := by
-      have hxsum : ∑ h : K, x (j, h) ∈ Ici 0 := Finset.sum_nonneg fun h _ ↦ hx.1 (j, h)
-      have hysum : ∑ h : K, y (j, h) ∈ Ici 0 := Finset.sum_nonneg fun h _ ↦ hy.1 (j, h)
+      have hxsum : ∑ h : K, x (j, h) ∈ Ici 0 := Finset.sum_nonneg fun h _ ↦ hx' (j, h)
+      have hysum : ∑ h : K, y (j, h) ∈ Ici 0 := Finset.sum_nonneg fun h _ ↦ hy' (j, h)
       have h1 := hLs.dist_le_mul _ hxsum _ hysum
       rw [Real.dist_eq, Real.dist_eq] at h1
       have h2 : |∑ h : K, x (j, h) - ∑ h : K, y (j, h)| ≤ (Fintype.card K : ℝ) * dist x y := by
@@ -433,8 +444,9 @@ theorem exists_lipschitzOnWith_nonFifoFlow {r : ℝ} (hr : 0 ≤ r) (i j : E) (k
       _ = ((La + Lb + 2 * Lc : ℝ≥0) : ℝ) * dist x y := by push_cast; ring
 
 /-- The Multi-Commodity Dynamical Flow Network governed by the non-FIFO allocation rule
-(`\label{eq:10}`). -/
-noncomputable def nonFifoNetwork {lam : E × K → ℝ} (hlam : M.IsExogenousInflow lam) :
+(Example 3, Eq. (7)). -/
+noncomputable def nonFifoNetwork {lam : E × K → ℝ} (hlam : M.IsExogenousInflow lam)
+    (hdem_lip : ∀ i k, IsLocallyLipschitzOnIci (M.demand i k)) :
     DynamicalFlowNetwork M where
   inflow := lam
   isExogenousInflow := hlam
@@ -442,13 +454,13 @@ noncomputable def nonFifoNetwork {lam : E × K → ℝ} (hlam : M.IsExogenousInf
   flow_nonneg x hx i j k := by
     rw [nonFifoFlow_def]
     exact mul_nonneg (mul_nonneg ((M.isRoutingMatrix k).nonneg i j)
-      ((M.isDemandFunction i k).nonneg (hx (i, k))))
+      ((M.isDemandFunction i k).nonneg ((M.mem_stateSpace_iff.mp hx) (i, k))))
       (M.nonFifoScale_nonneg hx j)
   flow_le_demand_routing x hx i j k := by
     rw [nonFifoFlow_def]
     exact mul_le_of_le_one_right
       (mul_nonneg ((M.isRoutingMatrix k).nonneg i j)
-        ((M.isDemandFunction i k).nonneg (hx (i, k))))
+        ((M.isDemandFunction i k).nonneg ((M.mem_stateSpace_iff.mp hx) (i, k))))
       (M.nonFifoScale_le_one x j)
   supply_constraint x hx j hj := by
     simp only [nonFifoFlow_def, ← Finset.sum_mul, ← desiredInflow_def]
@@ -456,7 +468,8 @@ noncomputable def nonFifoNetwork {lam : E × K → ℝ} (hlam : M.IsExogenousInf
     split_ifs with h
     · have h0 : M.desiredInflow x j = 0 := le_antisymm h (M.desiredInflow_nonneg hx j)
       rw [h0, zero_mul]
-      exact (M.isSupplyFunction j hj).nonneg (Finset.sum_nonneg fun k _ ↦ hx (j, k))
+      exact (M.isSupplyFunction j hj).nonneg
+        (Finset.sum_nonneg fun k _ ↦ (M.mem_stateSpace_iff.mp hx) (j, k))
     · have hd_pos : 0 < M.desiredInflow x j := lt_of_not_ge h
       calc M.desiredInflow x j * min 1 (M.supply j (∑ h : K, x (j, h)) / M.desiredInflow x j)
           ≤ M.desiredInflow x j * (M.supply j (∑ h : K, x (j, h)) / M.desiredInflow x j) :=
@@ -464,17 +477,33 @@ noncomputable def nonFifoNetwork {lam : E × K → ℝ} (hlam : M.IsExogenousInf
         _ = M.supply j (∑ h : K, x (j, h)) := mul_div_cancel₀ _ hd_pos.ne'
   freeFlow_eq x hx i j k := by
     rw [nonFifoFlow_def, M.nonFifoScale_eq_one_of_mem_freeFlowRegion hx j, mul_one]
-  flow_locallyLipschitzOn r hr i j k := M.exists_lipschitzOnWith_nonFifoFlow hr i j k
+  flow_locallyLipschitzOn r hr i j k := M.exists_lipschitzOnWith_nonFifoFlow hdem_lip hr i j k
+  offRamp_demand_locallyLipschitzOn i _ k := hdem_lip i k
 
-/-! ### 2. The FIFO allocation rule (Example 2, `\label{eq:4.5}`) -/
+@[simp] theorem nonFifoNetwork_inflow {lam : E × K → ℝ} (hlam : M.IsExogenousInflow lam)
+    (hdem_lip : ∀ i k, IsLocallyLipschitzOnIci (M.demand i k)) :
+    (M.nonFifoNetwork hlam hdem_lip).inflow = lam := by rfl
+
+@[simp] theorem nonFifoNetwork_flow {lam : E × K → ℝ} (hlam : M.IsExogenousInflow lam)
+    (hdem_lip : ∀ i k, IsLocallyLipschitzOnIci (M.demand i k)) :
+    (M.nonFifoNetwork hlam hdem_lip).flow = M.nonFifoFlow := by rfl
+
+/-! ### 2. The FIFO allocation rule (Example 2) -/
 
 /-- The Finset of downstream cells `j` to which cell `i` routes positive flow for at least one
 commodity `k`. -/
 noncomputable def positiveOutCells (i : E) : Finset E :=
   @Finset.filter E (fun j : E ↦ ∃ k : K, 0 < M.routing k i j)
     (fun _ ↦ Classical.propDecidable _) Finset.univ
+theorem positiveOutCells_def (i : E) :
+    M.positiveOutCells i =
+      @Finset.filter E (fun j : E ↦ ∃ k : K, 0 < M.routing k i j)
+        (fun _ ↦ Classical.propDecidable _) Finset.univ := by rfl
+@[simp] theorem mem_positiveOutCells_iff (i j : E) :
+    j ∈ M.positiveOutCells i ↔ ∃ k : K, 0 < M.routing k i j := by
+  simp [positiveOutCells]
 
-/-- FIFO scaling factor `γ_i^F(x) ∈ [0, 1]` from Example 2 (`\label{eq:4.5}`), equal to the minimum
+/-- FIFO scaling factor `γ_i^F(x) ∈ [0, 1]` from Example 2, equal to the minimum
 of `1` and `nonFifoScale x j` over all downstream cells `j` with `∃ k, R_{ij}^{(k)} > 0`. -/
 noncomputable def fifoFactor (x : E × K → ℝ) (i : E) : ℝ :=
   (insert (1 : ℝ) ((M.positiveOutCells i).image (M.nonFifoScale x))).inf'
@@ -482,7 +511,7 @@ noncomputable def fifoFactor (x : E × K → ℝ) (i : E) : ℝ :=
 theorem fifoFactor_def (x : E × K → ℝ) (i : E) :
     M.fifoFactor x i =
       (insert (1 : ℝ) ((M.positiveOutCells i).image (M.nonFifoScale x))).inf'
-        (Finset.insert_nonempty _ _) id := rfl
+        (Finset.insert_nonempty _ _) id := by rfl
 
 theorem fifoFactor_nonneg {x : E × K → ℝ} (hx : x ∈ M.stateSpace) (i : E) :
     0 ≤ M.fifoFactor x i := by
@@ -514,24 +543,26 @@ theorem fifoFactor_eq_one_of_mem_freeFlowRegion {x : E × K → ℝ}
   · obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hy'
     exact (M.nonFifoScale_eq_one_of_mem_freeFlowRegion hx j).ge
 
-/-- FIFO direct cell-to-cell flow allocation rule (`\label{eq:4.5}`):
+/-- FIFO direct cell-to-cell flow allocation rule (Example 2):
 `f_{ij}^{(k)}(x) = γ_i^F(x) R_{ij}^{(k)} d_i^{(k)}(x_i^{(k)})`. -/
 noncomputable def fifoFlow (x : E × K → ℝ) (i j : E) (k : K) : ℝ :=
   M.fifoFactor x i * (M.routing k i j * M.demand i k (x (i, k)))
 theorem fifoFlow_def (x : E × K → ℝ) (i j : E) (k : K) :
-    M.fifoFlow x i j k = M.fifoFactor x i * (M.routing k i j * M.demand i k (x (i, k))) := rfl
+    M.fifoFlow x i j k =
+      M.fifoFactor x i * (M.routing k i j * M.demand i k (x (i, k))) := by rfl
 
 theorem fifoFlow_le_nonFifoFlow {x : E × K → ℝ} (hx : x ∈ M.stateSpace) (i j : E) (k : K) :
     M.fifoFlow x i j k ≤ M.nonFifoFlow x i j k := by
   rw [fifoFlow_def, nonFifoFlow_def, mul_comm (M.fifoFactor x i)]
   have ha_nn : 0 ≤ M.routing k i j * M.demand i k (x (i, k)) :=
     mul_nonneg ((M.isRoutingMatrix k).nonneg i j)
-      ((M.isDemandFunction i k).nonneg (hx (i, k)))
+      ((M.isDemandFunction i k).nonneg ((M.mem_stateSpace_iff.mp hx) (i, k)))
   rcases ((M.isRoutingMatrix k).nonneg i j).eq_or_lt with hr0 | hr_pos
   · simp [← hr0]
   · exact mul_le_mul_of_nonneg_left (M.fifoFactor_le_nonFifoScale hr_pos) ha_nn
 
 private lemma exists_lipschitzOnWith_nonFifoScale_of_supply_pos
+    (hdem_lip : ∀ i k, IsLocallyLipschitzOnIci (M.demand i k))
     (hs_pos : ∀ j ∉ M.graph.onRamps, ∀ ξ ≥ 0, 0 < M.supply j ξ)
     {r : ℝ} (hr : 0 ≤ r) (j : E) :
     ∃ L : ℝ≥0, LipschitzOnWith L (fun x ↦ M.nonFifoScale x j)
@@ -544,8 +575,8 @@ private lemma exists_lipschitzOnWith_nonFifoScale_of_supply_pos
     have h2 : M.nonFifoScale y j = 1 := by
       rw [nonFifoScale_def, M.desiredInflow_eq_zero_of_mem_onRamps y hj]; simp
     simp [h1, h2]
-  · obtain ⟨Ls, hLs⟩ := (M.isSupplyFunction j hj).2.1
-    obtain ⟨Lc, hLc⟩ := M.exists_lipschitzOnWith_desiredInflow hr j
+  · obtain ⟨Ls, hLs⟩ := (M.isSupplyFunction j hj).lipschitzOnWith
+    obtain ⟨Lc, hLc⟩ := M.exists_lipschitzOnWith_desiredInflow hdem_lip hr j
     let R_sum : ℝ := (Fintype.card K : ℝ) * r
     have hR_nn : 0 ≤ R_sum := mul_nonneg (Nat.cast_nonneg _) hr
     have hs_cont : ContinuousOn (M.supply j) (Icc 0 R_sum) :=
@@ -559,19 +590,21 @@ private lemma exists_lipschitzOnWith_nonFifoScale_of_supply_pos
     let L : ℝ≥0 :=
       ⟨(1 / σ) * ((Ls : ℝ) * (Fintype.card K : ℝ)) + (B / σ ^ 2) * (Lc : ℝ), by positivity⟩
     refine ⟨L, LipschitzOnWith.of_dist_le_mul fun x hx y hy ↦ ?_⟩
+    have hx' := M.mem_stateSpace_iff.mp hx.1
+    have hy' := M.mem_stateSpace_iff.mp hy.1
     rw [Real.dist_eq]
     have hx_sum_mem : ∑ h : K, x (j, h) ∈ Icc 0 R_sum :=
-      ⟨Finset.sum_nonneg fun h _ ↦ hx.1 (j, h),
+      ⟨Finset.sum_nonneg fun h _ ↦ hx' (j, h),
         (Finset.sum_le_sum fun h _ ↦ hx.2 (j, h)).trans_eq (by simp [R_sum])⟩
     have hy_sum_mem : ∑ h : K, y (j, h) ∈ Icc 0 R_sum :=
-      ⟨Finset.sum_nonneg fun h _ ↦ hy.1 (j, h),
+      ⟨Finset.sum_nonneg fun h _ ↦ hy' (j, h),
         (Finset.sum_le_sum fun h _ ↦ hy.2 (j, h)).trans_eq (by simp [R_sum])⟩
     have hb₁ : σ ≤ M.supply j (∑ h : K, x (j, h)) := hξ₀_min hx_sum_mem
     have hb₂ : σ ≤ M.supply j (∑ h : K, y (j, h)) := hξ₀_min hy_sum_mem
     have hb₁B : M.supply j (∑ h : K, x (j, h)) ≤ B :=
-      (M.isSupplyFunction j hj).2.2.2 le_rfl hx_sum_mem.1 hx_sum_mem.1
+      (M.isSupplyFunction j hj).antitoneOn le_rfl hx_sum_mem.1 hx_sum_mem.1
     have hb₂B : M.supply j (∑ h : K, y (j, h)) ≤ B :=
-      (M.isSupplyFunction j hj).2.2.2 le_rfl hy_sum_mem.1 hy_sum_mem.1
+      (M.isSupplyFunction j hj).antitoneOn le_rfl hy_sum_mem.1 hy_sum_mem.1
     have hdiff := abs_ratioClamp_sub_le (c₁ := M.desiredInflow x j) (c₂ := M.desiredInflow y j)
       hσ hb₁ hb₁B hb₂ hb₂B
     have hdb : |M.supply j (∑ h : K, x (j, h)) - M.supply j (∑ h : K, y (j, h))| ≤
@@ -604,19 +637,22 @@ private lemma exists_lipschitzOnWith_nonFifoScale_of_supply_pos
           ring
 
 theorem exists_lipschitzOnWith_fifoFlow_of_supply_pos
+    (hdem_lip : ∀ i k, IsLocallyLipschitzOnIci (M.demand i k))
     (hs_pos : ∀ j ∉ M.graph.onRamps, ∀ ξ ≥ 0, 0 < M.supply j ξ)
     {r : ℝ} (hr : 0 ≤ r) (i j : E) (k : K) :
     ∃ L : ℝ≥0, LipschitzOnWith L (fun x ↦ M.fifoFlow x i j k)
       {x ∈ M.stateSpace | ∀ p, x p ≤ r} := by
-  obtain ⟨Ld, hLd⟩ := (M.isDemandFunction i k).2.1 r hr
+  obtain ⟨Ld, hLd⟩ := (hdem_lip i k).lipschitzOnWith_Icc hr
   choose Lsc hLsc using fun j' : E ↦
-    M.exists_lipschitzOnWith_nonFifoScale_of_supply_pos hs_pos hr j'
+    M.exists_lipschitzOnWith_nonFifoScale_of_supply_pos hdem_lip hs_pos hr j'
   let Lγ : ℝ≥0 := ∑ j' ∈ M.positiveOutCells i, Lsc j'
   let La : ℝ≥0 := ⟨M.routing k i j, (M.isRoutingMatrix k).nonneg i j⟩ * Ld
   let Ma : ℝ := M.routing k i j * M.demand i k r
   have hMa_nn : 0 ≤ Ma :=
     mul_nonneg ((M.isRoutingMatrix k).nonneg i j) ((M.isDemandFunction i k).nonneg hr)
   refine ⟨La + ⟨Ma, hMa_nn⟩ * Lγ, LipschitzOnWith.of_dist_le_mul fun x hx y hy ↦ ?_⟩
+  have hx' := M.mem_stateSpace_iff.mp hx.1
+  have hy' := M.mem_stateSpace_iff.mp hy.1
   have hγ_lip : |M.fifoFactor x i - M.fifoFactor y i| ≤ (Lγ : ℝ) * dist x y := by
     have honeside : ∀ u v : E × K → ℝ, u ∈ {z ∈ M.stateSpace | ∀ p, z p ≤ r} →
         v ∈ {z ∈ M.stateSpace | ∀ p, z p ≤ r} →
@@ -652,8 +688,8 @@ theorem exists_lipschitzOnWith_fifoFlow_of_supply_pos
   have hda : |M.routing k i j * M.demand i k (x (i, k)) -
       M.routing k i j * M.demand i k (y (i, k))| ≤ (La : ℝ) * dist x y := by
     rw [← mul_sub, abs_mul, abs_of_nonneg ((M.isRoutingMatrix k).nonneg i j)]
-    have h1 := hLd.dist_le_mul (x (i, k)) ⟨hx.1 (i, k), hx.2 (i, k)⟩
-      (y (i, k)) ⟨hy.1 (i, k), hy.2 (i, k)⟩
+    have h1 := hLd.dist_le_mul (x (i, k)) ⟨hx' (i, k), hx.2 (i, k)⟩
+      (y (i, k)) ⟨hy' (i, k), hy.2 (i, k)⟩
     rw [Real.dist_eq, Real.dist_eq] at h1
     have h2 : |x (i, k) - y (i, k)| ≤ dist x y :=
       (Real.dist_eq _ _).symm.le.trans (dist_le_pi_dist x y (i, k))
@@ -667,10 +703,10 @@ theorem exists_lipschitzOnWith_fifoFlow_of_supply_pos
     ring
   have hay_nn : 0 ≤ M.routing k i j * M.demand i k (y (i, k)) :=
     mul_nonneg ((M.isRoutingMatrix k).nonneg i j)
-      ((M.isDemandFunction i k).nonneg (hy.1 (i, k)))
+      ((M.isDemandFunction i k).nonneg (hy' (i, k)))
   have hay_le : M.routing k i j * M.demand i k (y (i, k)) ≤ Ma :=
     mul_le_mul_of_nonneg_left
-      ((M.isDemandFunction i k).monotoneOn (hy.1 (i, k)) hr (hy.2 (i, k)))
+      ((M.isDemandFunction i k).monotoneOn (hy' (i, k)) hr (hy.2 (i, k)))
       ((M.isRoutingMatrix k).nonneg i j)
   rw [Real.dist_eq, fifoFlow_def, fifoFlow_def]
   set ax : ℝ := M.routing k i j * M.demand i k (x (i, k))
@@ -691,8 +727,9 @@ theorem exists_lipschitzOnWith_fifoFlow_of_supply_pos
         ring
 
 /-- The Multi-Commodity Dynamical Flow Network governed by the FIFO allocation rule
-(`\label{eq:4.5}`), for transportation networks whose supply functions remain strictly positive. -/
+(Example 2), for transportation networks whose supply functions remain strictly positive. -/
 noncomputable def fifoNetwork {lam : E × K → ℝ} (hlam : M.IsExogenousInflow lam)
+    (hdem_lip : ∀ i k, IsLocallyLipschitzOnIci (M.demand i k))
     (hs_pos : ∀ j ∉ M.graph.onRamps, ∀ ξ ≥ 0, 0 < M.supply j ξ) :
     DynamicalFlowNetwork M where
   inflow := lam
@@ -702,23 +739,34 @@ noncomputable def fifoNetwork {lam : E × K → ℝ} (hlam : M.IsExogenousInflow
     rw [fifoFlow_def]
     exact mul_nonneg (M.fifoFactor_nonneg hx i)
       (mul_nonneg ((M.isRoutingMatrix k).nonneg i j)
-        ((M.isDemandFunction i k).nonneg (hx (i, k))))
+        ((M.isDemandFunction i k).nonneg ((M.mem_stateSpace_iff.mp hx) (i, k))))
   flow_le_demand_routing x hx i j k := by
     rw [fifoFlow_def]
     exact mul_le_of_le_one_left
       (mul_nonneg ((M.isRoutingMatrix k).nonneg i j)
-        ((M.isDemandFunction i k).nonneg (hx (i, k))))
+        ((M.isDemandFunction i k).nonneg ((M.mem_stateSpace_iff.mp hx) (i, k))))
       (M.fifoFactor_le_one x i)
   supply_constraint x hx j hj := by
     calc ∑ k : K, ∑ i : E, M.fifoFlow x i j k
         ≤ ∑ k : K, ∑ i : E, M.nonFifoFlow x i j k :=
           Finset.sum_le_sum fun k _ ↦ Finset.sum_le_sum fun i _ ↦ M.fifoFlow_le_nonFifoFlow hx i j k
       _ ≤ M.supply j (∑ k : K, x (j, k)) :=
-          (M.nonFifoNetwork hlam).supply_constraint x hx j hj
+          (M.nonFifoNetwork hlam hdem_lip).supply_constraint x hx j hj
   freeFlow_eq x hx i j k := by
     rw [fifoFlow_def, M.fifoFactor_eq_one_of_mem_freeFlowRegion hx i, one_mul]
   flow_locallyLipschitzOn r hr i j k :=
-    M.exists_lipschitzOnWith_fifoFlow_of_supply_pos hs_pos hr i j k
+    M.exists_lipschitzOnWith_fifoFlow_of_supply_pos hdem_lip hs_pos hr i j k
+  offRamp_demand_locallyLipschitzOn i _ k := hdem_lip i k
+
+@[simp] theorem fifoNetwork_inflow {lam : E × K → ℝ} (hlam : M.IsExogenousInflow lam)
+    (hdem_lip : ∀ i k, IsLocallyLipschitzOnIci (M.demand i k))
+    (hs_pos : ∀ j ∉ M.graph.onRamps, ∀ ξ ≥ 0, 0 < M.supply j ξ) :
+    (M.fifoNetwork hlam hdem_lip hs_pos).inflow = lam := by rfl
+
+@[simp] theorem fifoNetwork_flow {lam : E × K → ℝ} (hlam : M.IsExogenousInflow lam)
+    (hdem_lip : ∀ i k, IsLocallyLipschitzOnIci (M.demand i k))
+    (hs_pos : ∀ j ∉ M.graph.onRamps, ∀ ξ ≥ 0, 0 < M.supply j ξ) :
+    (M.fifoNetwork hlam hdem_lip hs_pos).flow = M.fifoFlow := by rfl
 
 end TransportationNetwork
 

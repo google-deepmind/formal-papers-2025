@@ -1,5 +1,7 @@
 # The Conditional Regret-Capacity Theorem for Batch Universal Prediction
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Marco Bondaschi and Michael Gastpar, *"The Conditional Regret-Capacity
 Theorem for Batch Universal Prediction"* (`arXiv:2508.10282v1`).
 

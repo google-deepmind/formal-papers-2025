@@ -44,9 +44,9 @@ over `ℤ⟦X⟧` and their reductions modulo `p` (`arXiv:2510.23298`).
 `apery.tex`:
 * Section 1 (L241–243, L272–277) & Section 2 (L319–320): formal substitution
   `t = x(1 - 8x) / (1 + x)` and identity `f_α(t) = (1 + x) h(x)^2`.
-* Section 3.1, `\label{ssec:domb}` (L500): substitution `t_δ = x(1 + x) / (1 - 8x)` and identity
+* Section 3.1 (L500): substitution `t_δ = x(1 + x) / (1 - 8x)` and identity
   `f_δ(t_δ) = (1 - 8x) h(x)^2`.
-* Section 3.2, `\label{ssec:AZ}` (L531): substitution `t_ξ = x / ((1 + x)(1 - 8x))` and identity
+* Section 3.2 (L531): substitution `t_ξ = x / ((1 + x)(1 - 8x))` and identity
   `f_ξ(t_ξ) = (1 + x)(1 - 8x) h(x)^2`.
 -/
 

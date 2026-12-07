@@ -17,7 +17,7 @@ public import Papers.arxiv_2511_11832.Defs
 # Definitions and Stopping Characterizations for Shulga's Laurent-Series Algorithm
 
 This module formalizes Definition `\ref{def:shulga_an}` of Gayfulin–Nesharim
-(`arXiv:2511.11832v1`, Section 4), constructing for any formal Laurent series
+(`arXiv:2511.11832v2`, Section 4), constructing for any formal Laurent series
 $\alpha \in K((t^{-1}))$ the recursive partial-quotient sequences $\{b_n\}_{n \ge 1}$ and
 $\{c_n\}_{n \ge 1}$, their defined-index predicates, even/odd termination predicates, the
 decomposed series $\beta, \gamma \in K((t^{-1}))$, and the six stopping characterization lemmas.
@@ -40,7 +40,7 @@ decomposed series $\beta, \gamma \in K((t^{-1}))$, and the six stopping characte
 
 ## Source correspondence
 
-In `shulga_analogue.tex` (`arXiv:2511.11832v1`, Section 4):
+In `shulga_analogue.tex` (`arXiv:2511.11832v2`, Section 4):
 
 * Definition `\ref{def:shulga_an}`: `shulgaLaurentStepSeq`, `shulgaLaurentBSeq`,
   `shulgaLaurentCSeq`, `IsShulgaBIndex`, `IsShulgaCIndex`, `shulgaLaurentB`, `shulgaLaurentC`,

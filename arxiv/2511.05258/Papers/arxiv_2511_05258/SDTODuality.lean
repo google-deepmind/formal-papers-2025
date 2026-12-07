@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liding Xu, Ye-Chao Liu, Sebastian Pokutta,
    "Convex semidefinite tensor optimization and quantum entanglement", arXiv:2511.05258,
-   https://arxiv.org/abs/2511.05258v2. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2511.05258v1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import PaperLib.Optimization.Conic.Duality
 
 Conic `(SDTO)`/`(DSDTO)`, lifted `(LSDTO)`/`rmk.pair`, `(SemiDSDTO)`, `(RelDSDTO)`/`(DRelDSDTO)`,
 repaired normalized Lagrangian bounds, repaired white-noise threshold duality (`exp.ref1`,
-`exp.ref3`), and exact `ghzState m` (`m ≥ 2`) and `bellState` thresholds (`arXiv:2511.05258v2`).
+`exp.ref3`), and exact `ghzState m` (`m ≥ 2`) and `bellState` thresholds (`arXiv:2511.05258v1`).
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ repaired normalized Lagrangian bounds, repaired white-noise threshold duality (`
 
 ## Source correspondence
 
-Corresponds to `paperv2.tex` (`arXiv:2511.05258v2`, Sections 1,
+Corresponds to `paperv2.tex` (`arXiv:2511.05258v1`, Sections 1,
 2.1–2.2, 3.2, and 5.2):
 - `(SDTO)`, Lemma 1 (`L529–534`): `ConicTensorProgram` primal/dual duality.
 - Remark 1, `(DRelDSDTO)`:

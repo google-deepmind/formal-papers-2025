@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. L. Kozlov, A. G. Leiderman, "On two
    methods of constructing compactifications of topological groups", arXiv:2507.10353,
-   https://arxiv.org/abs/2507.10353v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2507.10353v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ import Mathlib.Topology.UniformSpace.HeineCantor
 # Closed-Relation Hyperspaces and $G^*$-Compactifications of Topological Groups
 
 Formalization of Sections 5.1--5.4 of K. L. Kozlov and A. G. Leiderman, *"On two methods of
-constructing compactifications of topological groups"* (`arXiv:2507.10353v1`), under standard
+constructing compactifications of topological groups"* (`arXiv:2507.10353v2`), under standard
 Lean axioms: the hyperspace of closed binary relations $2^{X \times X}$, pushforward maps
 $H_\Phi$, the graph embedding $\imath_\Gamma : G \to 2^{X \times X}$, the poset morphism
 $\mathfrak{G} : \mathbb{G}(G) \to \mathbb{G}^*(G)$, and Condition `(F)`.
@@ -50,7 +50,7 @@ $\mathfrak{G} : \mathbb{G}(G) \to \mathbb{G}^*(G)$, and Condition `(F)`.
 
 ## Source correspondence & errata
 
-- `versionArchivKozLiedII.tex` (`arXiv:2507.10353v1`), §5.1--§5.4:
+- `versionArchivKozLiedII.tex` (`arXiv:2507.10353v2`), §5.1--§5.4:
   `\label{actionXX}`, and Remark 5.8.
 - **Erratum (`\label{mapshyper}`(A), lines 956--970)**: For compact Hausdorff $X, Y$ and continuous
   surjective $\varphi : X \to Y$, $H_\Phi(R) = (\varphi \times \varphi)(R)$ is surjective, perfect,

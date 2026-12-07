@@ -21,7 +21,7 @@ This module formalizes the explicit sharpness counterexample to the literal
 $\mu > \sqrt{n}\,\mu_\xi$ condition of Proposition 12 in Section 3.1 of Zifan Wang, Georgios
 Pantazis, Sergio Grammatico, Michael M. Zavlanos, and Karl H. Johansson, *Wasserstein
 Distributionally Robust Nash Equilibrium Seeking with Heterogeneous Data: A Lagrangian Approach*
-(`arXiv:2511.14048v1`), in Lean with standard axioms:
+(`arXiv:2511.14048v2`), in Lean with standard axioms:
 
 - **Smooth coupled 5-player game**: `counterexampleSqrtNCost` with $N = 5, n = 1, m = 1$,
   $\lambda_i = 5/2$, $\mu = 1$, $L_{x_i} = 1$, and $L_{\xi_i} = \sqrt{17}$.

@@ -62,7 +62,7 @@ theorem isApproxIdeal_def [Add X] [Neg X] [Mul X] (Φ : X → Y) (R Q : Set X) :
       (∀ ⦃a b⦄, a ∈ Q → b ∈ Q → a + b ∈ (ofFeature Φ).closure Q) ∧ (∀ ⦃a⦄, a ∈ Q → -a ∈ Q) ∧
       (∀ ⦃r a⦄, r ∈ R → a ∈ Q → r * a ∈ (ofFeature Φ).closure Q) := Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isApproxIdeal_iff [Add X] [Neg X] [Mul X] {Φ : X → Y} {R Q : Set X} :
     IsApproxIdeal Φ R Q ↔ Q ⊆ R ∧ Q.Nonempty ∧
       (∀ ⦃a b⦄, a ∈ Q → b ∈ Q → a + b ∈ (ofFeature Φ).closure Q) ∧ (∀ ⦃a⦄, a ∈ Q → -a ∈ Q) ∧
@@ -106,7 +106,7 @@ def IsApproxProperIdeal [Add X] [Neg X] [Mul X] (Φ : X → Y) (R Q : Set X) : P
 theorem isApproxProperIdeal_def [Add X] [Neg X] [Mul X] (Φ : X → Y) (R Q : Set X) :
     IsApproxProperIdeal Φ R Q ↔ IsApproxIdeal Φ R Q ∧ Q ≠ R := Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isApproxProperIdeal_iff [Add X] [Neg X] [Mul X] {Φ : X → Y} {R Q : Set X} :
     IsApproxProperIdeal Φ R Q ↔ IsApproxIdeal Φ R Q ∧ Q ≠ R := Iff.rfl
 
@@ -132,7 +132,7 @@ theorem isApproxPrimeIdeal_def [Add X] [Neg X] [Mul X] (Φ : X → Y) (R W : Set
     IsApproxPrimeIdeal Φ R W ↔ IsApproxIdeal Φ R W ∧
       ∀ ⦃a b⦄, a ∈ R → b ∈ R → a * b ∈ (ofFeature Φ).closure W → a ∈ W ∨ b ∈ W := Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isApproxPrimeIdeal_iff [Add X] [Neg X] [Mul X] {Φ : X → Y} {R W : Set X} :
     IsApproxPrimeIdeal Φ R W ↔ IsApproxIdeal Φ R W ∧
       ∀ ⦃a b⦄, a ∈ R → b ∈ R → a * b ∈ (ofFeature Φ).closure W → a ∈ W ∨ b ∈ W := Iff.rfl
@@ -157,7 +157,7 @@ theorem isApproxIntegralDomain_def [Zero X] [Add X] [Neg X] [Mul X] (Φ : X → 
     IsApproxIntegralDomain Φ R ↔ IsApproxCommRing Φ R ∧ ∀ ⦃m n⦄, m ∈ R → n ∈ R →
       m * n ∈ (ofFeature Φ).closure R → m * n = 0 → m = 0 ∨ n = 0 := Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isApproxIntegralDomain_iff [Zero X] [Add X] [Neg X] [Mul X] {Φ : X → Y} {R : Set X} :
     IsApproxIntegralDomain Φ R ↔ IsApproxCommRing Φ R ∧ ∀ ⦃m n⦄, m ∈ R → n ∈ R →
       m * n ∈ (ofFeature Φ).closure R → m * n = 0 → m = 0 ∨ n = 0 := Iff.rfl
@@ -203,7 +203,7 @@ theorem isApproxPrimaryIdeal_def [Add X] [Neg X] [Mul X] (Φ : X → Y) (R W : S
     IsApproxPrimaryIdeal Φ R W ↔ IsApproxIdeal Φ R W ∧ ∀ ⦃a b⦄, a ∈ R → b ∈ R →
       a * b ∈ (ofFeature Φ).closure W → a ∈ W ∨ ∃ n : ℕ+, posPow b n ∈ W := Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isApproxPrimaryIdeal_iff [Add X] [Neg X] [Mul X] {Φ : X → Y} {R W : Set X} :
     IsApproxPrimaryIdeal Φ R W ↔ IsApproxIdeal Φ R W ∧ ∀ ⦃a b⦄, a ∈ R → b ∈ R →
       a * b ∈ (ofFeature Φ).closure W → a ∈ W ∨ ∃ n : ℕ+, posPow b n ∈ W := Iff.rfl
@@ -228,7 +228,7 @@ theorem isApproxNilpotent_def [Zero X] [Mul X] (Φ : X → Y) (R : Set X) (s : X
     IsApproxNilpotent Φ R s ↔
       s ∈ R ∧ ∃ m : ℕ+, posPow s m ∈ (ofFeature Φ).closure R ∧ posPow s m = 0 := Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isApproxNilpotent_iff [Zero X] [Mul X] {Φ : X → Y} {R : Set X} {s : X} :
     IsApproxNilpotent Φ R s ↔
       s ∈ R ∧ ∃ m : ℕ+, posPow s m ∈ (ofFeature Φ).closure R ∧ posPow s m = 0 := Iff.rfl
@@ -244,7 +244,7 @@ def approxRadical [Mul X] (R W : Set X) : Set X := {s ∈ R | ∃ n : ℕ+, posP
 theorem approxRadical_def [Mul X] (R W : Set X) :
     approxRadical R W = {s ∈ R | ∃ n : ℕ+, posPow s n ∈ W} := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_approxRadical_iff [Mul X] {R W : Set X} {s : X} :
     s ∈ approxRadical R W ↔ s ∈ R ∧ ∃ n : ℕ+, posPow s n ∈ W := Iff.rfl
 
@@ -269,7 +269,7 @@ theorem isApproxPPrimaryIdeal_def [Add X] [Neg X] [Mul X] (Φ : X → Y) (R P W 
     IsApproxPPrimaryIdeal Φ R P W ↔
       IsApproxPrimaryIdeal Φ R W ∧ IsApproxPrimeIdeal Φ R P ∧ approxRadical R W = P := Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isApproxPPrimaryIdeal_iff [Add X] [Neg X] [Mul X] {Φ : X → Y} {R P W : Set X} :
     IsApproxPPrimaryIdeal Φ R P W ↔
       IsApproxPrimaryIdeal Φ R W ∧ IsApproxPrimeIdeal Φ R P ∧ approxRadical R W = P := Iff.rfl
@@ -296,7 +296,7 @@ def approxColon [Mul X] (R W : Set X) (s : X) : Set X := {l ∈ R | s * l ∈ W}
 theorem approxColon_def [Mul X] (R W : Set X) (s : X) :
     approxColon R W s = {l ∈ R | s * l ∈ W} := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_approxColon_iff [Mul X] {R W : Set X} {s l : X} :
     l ∈ approxColon R W s ↔ l ∈ R ∧ s * l ∈ W := Iff.rfl
 
@@ -318,7 +318,7 @@ theorem isApproxSemiPrimaryIdeal_def [Add X] [Neg X] [Mul X] (Φ : X → Y) (R O
     IsApproxSemiPrimaryIdeal Φ R O ↔
       IsApproxIdeal Φ R O ∧ IsApproxPrimeIdeal Φ R (approxRadical R O) := Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isApproxSemiPrimaryIdeal_iff [Add X] [Neg X] [Mul X] {Φ : X → Y} {R O : Set X} :
     IsApproxSemiPrimaryIdeal Φ R O ↔
       IsApproxIdeal Φ R O ∧ IsApproxPrimeIdeal Φ R (approxRadical R O) := Iff.rfl
@@ -341,7 +341,7 @@ theorem everyApproxSemiPrimaryIsPrimary_def [Add X] [Neg X] [Mul X] (Φ : X → 
     EveryApproxSemiPrimaryIsPrimary Φ R ↔
       ∀ ⦃O⦄, IsApproxSemiPrimaryIdeal Φ R O → IsApproxPrimaryIdeal Φ R O := Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem everyApproxSemiPrimaryIsPrimary_iff [Add X] [Neg X] [Mul X] {Φ : X → Y} {R : Set X} :
     EveryApproxSemiPrimaryIsPrimary Φ R ↔
       ∀ ⦃O⦄, IsApproxSemiPrimaryIdeal Φ R O → IsApproxPrimaryIdeal Φ R O := Iff.rfl
@@ -354,7 +354,7 @@ def IsApproxUnit [One X] [Mul X] (R : Set X) (x : X) : Prop :=
 theorem isApproxUnit_def [One X] [Mul X] (R : Set X) (x : X) :
     IsApproxUnit R x ↔ x ∈ R ∧ (∃ y ∈ R, y * x = 1) ∧ ∃ z ∈ R, x * z = 1 := Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isApproxUnit_iff [One X] [Mul X] {R : Set X} {x : X} :
     IsApproxUnit R x ↔ x ∈ R ∧ (∃ y ∈ R, y * x = 1) ∧ ∃ z ∈ R, x * z = 1 := Iff.rfl
 
@@ -394,7 +394,7 @@ theorem isApproxOneAbsorbingPrimaryIdeal_def [One X] [Add X] [Neg X] [Mul X]
         c ∈ R → ¬ IsApproxUnit R c → a * b * c ∈ (ofFeature Φ).closure Q →
           a * b ∈ Q ∨ c ∈ approxRadical R Q := Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isApproxOneAbsorbingPrimaryIdeal_iff [One X] [Add X] [Neg X] [Mul X]
     {Φ : X → Y} {R Q : Set X} :
     IsApproxOneAbsorbingPrimaryIdeal Φ R Q ↔ IsApproxIdeal Φ R Q ∧
@@ -427,7 +427,7 @@ theorem isApproxIrreducible_def [One X] [Mul X] (Φ : X → Y) (R : Set X) (x : 
       ∀ ⦃y z⦄, y ∈ R → z ∈ R → x = y * z → y * z ∈ (ofFeature Φ).closure R →
         IsApproxUnit R y ∨ IsApproxUnit R z := Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isApproxIrreducible_iff [One X] [Mul X] {Φ : X → Y} {R : Set X} {x : X} :
     IsApproxIrreducible Φ R x ↔ x ∈ R ∧ ¬ IsApproxUnit R x ∧
       ∀ ⦃y z⦄, y ∈ R → z ∈ R → x = y * z → y * z ∈ (ofFeature Φ).closure R →

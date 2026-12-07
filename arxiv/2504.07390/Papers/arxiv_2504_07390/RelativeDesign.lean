@@ -12,23 +12,25 @@ module
 -/
 
 public import Papers.arxiv_2504_07390.SubsystemEmbedding
+public import PaperLib.InformationTheory.UnitaryDesign.SecondMoment
+public import PaperLib.LinearAlgebra.QuantumInformation.QuantumChannel.DiamondNorm
 import TauCeti.Analysis.Matrix.GramFactorization
 
 /-!
-# Twirling Channels, Choi Matrices, and Relative-Error Unitary Designs
+# Twirling Channels, Choi Matrices, and Approximate Unitary Designs
 
-This file formalizes the twirling-channel and relative-error unitary `t`-design framework referenced
-in the patchwork section of Yada, Suzuki, Mitsuhashi, and Yoshioka (`arXiv:2504.07390`,
-`main.tex` lines 161 and 288–289):
+This file formalizes the twirling-channel, relative-error, and additive-error (diamond-norm)
+unitary `t`-design framework referenced in Yada, Suzuki, Mitsuhashi, and Yoshioka
+(`arXiv:2504.07390`, `main.tex` lines 161 and 288–289), reusing `Matrix.measureTensorTwirl`,
+`Matrix.traceNorm`, `PaperLib.QuantumChannel.tensorId`, and `PaperLib.QuantumChannel.diamondNorm`:
 
-* `twirlChannel`, `twirlChannelAncilla`, and `choiMatrix`: the `t`-fold twirling channel
-  `\Phi_\nu^{(t)}(X) = \int U^{\otimes t} X (U^{\otimes t})^\dagger \, d\nu(U)`, its ancilla
-  extension `\Phi_\nu^{(t)} \otimes \mathrm{id}_\kappa`, and its Choi matrix `J(\Phi_\nu^{(t)})`.
+* `Matrix.measureTensorTwirl`, `twirlChannelAncilla`, and `choiMatrix`: the `t`-fold twirling
+  channel `\Phi_\nu^{(t)}`, its ancilla extension `\Phi_\nu^{(t)} \otimes \mathrm{id}_\kappa`, and
+  its Choi matrix `J(\Phi_\nu^{(t)})`.
 * `choiMatrix_le_iff_cp`: Choi–Jamiołkowski equivalence between Loewner order on Choi matrices and
   complete-positivity order on arbitrary finite ancilla systems.
-* `IsRelativeApproxUnitaryDesign`: relative-error `\varepsilon`-approximate unitary `t`-design
-  `(1 - \varepsilon) \Phi_{\mathrm{Haar}}^{(t)} \preceq_{\mathrm{cp}} \Phi_\nu^{(t)}`
-  `\preceq_{\mathrm{cp}} (1 + \varepsilon) \Phi_{\mathrm{Haar}}^{(t)}`.
+* `IsRelativeApproxUnitaryDesign` and `IsAdditiveApproxUnitaryDesign`: relative-error and
+  diamond-norm additive-error `\varepsilon`-approximate unitary `t`-designs.
 * `choiMatrix_embedMeasure_le_of_le` and `choiMatrix_mconv_le_of_le`: CP-order monotonicity under
   subsystem embedding and ensemble convolution, used in `PatchworkCircuit.lean`.
 -/
@@ -61,14 +63,6 @@ private lemma integrable_finset_sum_aux {α β E : Type*} [MeasurableSpace β] {
     exact (hf' a (Finset.mem_insert_self a s')).add
       (ih fun b hb ↦ hf' b (Finset.mem_insert_of_mem hb))
 
-/-- The `t`-fold twirling channel
-`\Phi_\nu^{(t)}(X) = \int U^{\otimes t} X (U^{\otimes t})^\dagger \, d\nu(U)`. -/
-noncomputable def twirlChannel (ν : Measure (Matrix.unitaryGroup ι ℂ)) (t : ℕ)
-    (X : Matrix (Fin t → ι) (Fin t → ι) ℂ) : Matrix (Fin t → ι) (Fin t → ι) ℂ :=
-  Matrix.of fun a b ↦
-    ∫ U : Matrix.unitaryGroup ι ℂ,
-      (tensorPowerMat (U : Matrix ι ι ℂ) t * X * (tensorPowerMat (U : Matrix ι ι ℂ) t)ᴴ) a b ∂ν
-
 /-- The Choi matrix `J(\Phi_\nu^{(t)})` of the `t`-fold twirling channel, indexed by
 `(Fin t → ι) × (Fin t → ι)`: `J(\Phi_\nu^{(t)})_{(a,c),(b,d)} = M_\nu^{(t)}_{(a,b),(c,d)}`. -/
 noncomputable def choiMatrix (ν : Measure (Matrix.unitaryGroup ι ℂ)) (t : ℕ) :
@@ -84,10 +78,10 @@ lemma choiMatrix_apply_integral (ν : Measure (Matrix.unitaryGroup ι ℂ)) (t :
     (a c b d : Fin t → ι) :
     choiMatrix ν t (a, c) (b, d) =
       ∫ U : Matrix.unitaryGroup ι ℂ,
-        tensorPowerMat (U : Matrix ι ι ℂ) t a c *
-          star (tensorPowerMat (U : Matrix ι ι ℂ) t b d) ∂ν := by
+        Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ)) a c *
+          star (Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ)) b d) ∂ν := by
   rw [choiMatrix_apply, momentOp_apply]
-  simp only [momentKernel_apply, tensorPowerMat_apply]
+  simp only [momentKernel_apply, Matrix.piKronecker_apply]
 
 /-- Ancilla-extended `t`-fold twirling channel `(\Phi_\nu^{(t)} \otimes \mathrm{id}_\kappa)(\rho)`
 acting on bipartite matrices `Matrix ((Fin t → ι) × κ) ((Fin t → ι) × κ) ℂ`. -/
@@ -105,18 +99,35 @@ lemma twirlChannelAncilla_apply {κ : Type*}
       ∑ c : Fin t → ι, ∑ d : Fin t → ι, choiMatrix ν t (a, c) (b, d) * ρ (c, r) (d, s) := by
   rfl
 
-lemma twirlChannel_eq_sum_choi (ν : Measure (Matrix.unitaryGroup ι ℂ)) [IsFiniteMeasure ν]
+open scoped Matrix.Norms.L2Operator in
+lemma measureTensorTwirl_eq_sum_choi (ν : Measure (Matrix.unitaryGroup ι ℂ)) [IsFiniteMeasure ν]
     (t : ℕ) (X : Matrix (Fin t → ι) (Fin t → ι) ℂ) (a b : Fin t → ι) :
-    twirlChannel ν t X a b =
+    Matrix.measureTensorTwirl ν t X a b =
       ∑ c : Fin t → ι, ∑ d : Fin t → ι, choiMatrix ν t (a, c) (b, d) * X c d := by
-  simp only [twirlChannel, Matrix.of_apply]
+  rw [Matrix.measureTensorTwirl_def]
+  have hint_mat := Matrix.integrable_unitaryGroup_piKronecker_conj_measure ν t X
+  let evalAB : Matrix (Fin t → ι) (Fin t → ι) ℂ →L[ℂ] ℂ :=
+    { toFun := fun M ↦ M a b
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := fun _ _ ↦ rfl
+      cont := (continuous_apply b).comp (continuous_apply a) }
+  have heval :
+      (∫ U : Matrix.unitaryGroup ι ℂ,
+          Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ)) * X *
+            (Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ)))ᴴ ∂ν) a b =
+        ∫ U : Matrix.unitaryGroup ι ℂ,
+          (Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ)) * X *
+            (Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ)))ᴴ) a b ∂ν :=
+    (evalAB.integral_comp_comm hint_mat).symm
+  rw [heval]
   have hmul : ∀ U : Matrix.unitaryGroup ι ℂ,
-      (tensorPowerMat (U : Matrix ι ι ℂ) t * X * (tensorPowerMat (U : Matrix ι ι ℂ) t)ᴴ) a b =
+      (Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ)) * X *
+          (Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ)))ᴴ) a b =
         ∑ c : Fin t → ι, ∑ d : Fin t → ι,
           momentKernel (U : Matrix ι ι ℂ) t (a, b) (c, d) * X c d := by
     intro U
     simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Finset.sum_mul, momentKernel_apply,
-      tensorPowerMat_apply]
+      Matrix.piKronecker_apply]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun c _ ↦ Finset.sum_congr rfl fun d _ ↦ ?_
     ring
@@ -142,7 +153,9 @@ lemma choiMatrix_quadForm (ν : Measure (Matrix.unitaryGroup ι ℂ)) [IsFiniteM
     star x ⬝ᵥ (choiMatrix ν t *ᵥ x) =
       ∫ U : Matrix.unitaryGroup ι ℂ,
         (((‖∑ p : (Fin t → ι) × (Fin t → ι),
-          star (x p) * tensorPowerMat (U : Matrix ι ι ℂ) t p.1 p.2‖ : ℝ) ^ 2 : ℝ) : ℂ) ∂ν := by
+          star (x p) *
+            Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ)) p.1 p.2‖ : ℝ) ^ 2 : ℝ) :
+          ℂ) ∂ν := by
   have hint : ∀ p q : (Fin t → ι) × (Fin t → ι), Integrable
       (fun U : Matrix.unitaryGroup ι ℂ ↦
         star (x p) * momentKernel (U : Matrix ι ι ℂ) t (p.1, q.1) (p.2, q.2) * x q) ν := by
@@ -155,12 +168,13 @@ lemma choiMatrix_quadForm (ν : Measure (Matrix.unitaryGroup ι ℂ)) [IsFiniteM
       (HasCompactSupport.of_compactSpace _)
   have hpt : ∀ U : Matrix.unitaryGroup ι ℂ,
       (((‖∑ p : (Fin t → ι) × (Fin t → ι),
-        star (x p) * tensorPowerMat (U : Matrix ι ι ℂ) t p.1 p.2‖ : ℝ) ^ 2 : ℝ) : ℂ) =
+        star (x p) *
+          Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ)) p.1 p.2‖ : ℝ) ^ 2 : ℝ) : ℂ) =
       ∑ p : (Fin t → ι) × (Fin t → ι), ∑ q : (Fin t → ι) × (Fin t → ι),
         star (x p) * momentKernel (U : Matrix ι ι ℂ) t (p.1, q.1) (p.2, q.2) * x q := by
     intro U
     set z := ∑ p : (Fin t → ι) × (Fin t → ι),
-      star (x p) * tensorPowerMat (U : Matrix ι ι ℂ) t p.1 p.2
+      star (x p) * Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ)) p.1 p.2
     have hns : (((‖z‖ : ℝ) ^ 2 : ℝ) : ℂ) = z * star z := by
       rw [Complex.star_def, Complex.mul_conj']
       push_cast
@@ -168,7 +182,7 @@ lemma choiMatrix_quadForm (ν : Measure (Matrix.unitaryGroup ι ℂ)) [IsFiniteM
     rw [hns]
     dsimp only [z]
     simp only [star_sum, star_mul', star_star, Finset.sum_mul, Finset.mul_sum, momentKernel_apply,
-      tensorPowerMat_apply]
+      Matrix.piKronecker_apply]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun p _ ↦ Finset.sum_congr rfl fun q _ ↦ ?_
     ring
@@ -197,7 +211,8 @@ lemma choiMatrix_posSemidef (ν : Measure (Matrix.unitaryGroup ι ℂ)) [IsFinit
     rw [choiMatrix_quadForm]
     let f : Matrix.unitaryGroup ι ℂ → ℝ := fun U ↦
       ‖∑ p : (Fin t → ι) × (Fin t → ι),
-        star (x p) * tensorPowerMat (U : Matrix ι ι ℂ) t p.1 p.2‖ ^ 2
+        star (x p) *
+          Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ)) p.1 p.2‖ ^ 2
     have hnonneg : 0 ≤ ∫ U, f U ∂ν := integral_nonneg fun _ ↦ sq_nonneg _
     have hcast : (∫ U, (f U : ℂ) ∂ν) = ((∫ U, f U ∂ν : ℝ) : ℂ) := integral_ofReal
     change (0 : ℂ) ≤ ∫ U, (f U : ℂ) ∂ν
@@ -809,4 +824,392 @@ theorem choiMatrix_embedMeasure_le_smul_of_le {S κ : Type*} [Fintype S] [Decida
 
 end SubsystemChoiMonotonicity
 
+section AdditiveDesign
+
+private lemma opNormMat_sq_le_frobenius_rel {n : Type*} [Fintype n] [DecidableEq n]
+    (A : Matrix n n ℂ) :
+    opNormMat A ^ 2 ≤ ∑ i : n, ∑ j : n, ‖A i j‖ ^ 2 := by
+  have hle : opNormMat A ≤ Real.sqrt (∑ i : n, ∑ j : n, ‖A i j‖ ^ 2) := by
+    rw [opNormMat_eq_norm_toEuclideanCLM]
+    refine ContinuousLinearMap.opNorm_le_bound _ (Real.sqrt_nonneg _) fun x ↦ ?_
+    have hsq : ‖Matrix.toEuclideanCLM (𝕜 := ℂ) A x‖ ^ 2 ≤
+        (∑ i : n, ∑ j : n, ‖A i j‖ ^ 2) * ‖x‖ ^ 2 := by
+      rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
+      simp_rw [Matrix.ofLp_toEuclideanCLM, Matrix.mulVec, dotProduct]
+      calc
+        ∑ i : n, ‖∑ j : n, A i j * x.ofLp j‖ ^ 2
+          ≤ ∑ i : n, (∑ j : n, ‖A i j‖ ^ 2) * (∑ j : n, ‖x.ofLp j‖ ^ 2) := by
+            refine Finset.sum_le_sum fun i _ ↦ ?_
+            have htri : ‖∑ j : n, A i j * x.ofLp j‖ ≤ ∑ j : n, ‖A i j‖ * ‖x.ofLp j‖ :=
+              le_trans (norm_sum_le _ _) (by simp_rw [norm_mul]; rfl)
+            have hcs := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ
+              (fun j ↦ ‖A i j‖) (fun j ↦ ‖x.ofLp j‖)
+            have hsq1 : ‖∑ j : n, A i j * x.ofLp j‖ ^ 2 ≤
+                (∑ j : n, ‖A i j‖ * ‖x.ofLp j‖) ^ 2 :=
+              pow_le_pow_left₀ (norm_nonneg _) htri 2
+            exact le_trans hsq1 hcs
+        _ = (∑ i : n, ∑ j : n, ‖A i j‖ ^ 2) * ∑ j : n, ‖x.ofLp j‖ ^ 2 := by
+            rw [← Finset.sum_mul]
+    have hsqrt_sq : (Real.sqrt (∑ i : n, ∑ j : n, ‖A i j‖ ^ 2) * ‖x‖) ^ 2 =
+        (∑ i : n, ∑ j : n, ‖A i j‖ ^ 2) * ‖x‖ ^ 2 := by
+      rw [mul_pow,
+        Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)]
+    nlinarith [norm_nonneg (Matrix.toEuclideanCLM (𝕜 := ℂ) A x),
+      mul_nonneg (Real.sqrt_nonneg (∑ i : n, ∑ j : n, ‖A i j‖ ^ 2)) (norm_nonneg x)]
+  have hnn : 0 ≤ ∑ i : n, ∑ j : n, ‖A i j‖ ^ 2 :=
+    Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+  have := pow_le_pow_left₀ (opNormMat_nonneg A) hle 2
+  rwa [Real.sq_sqrt hnn] at this
+
+private lemma frobenius_le_card_mul_opNormMat_sq_rel {n : Type*} [Fintype n] [DecidableEq n]
+    (A : Matrix n n ℂ) :
+    ∑ i : n, ∑ j : n, ‖A i j‖ ^ 2 ≤ (Fintype.card n : ℝ) * opNormMat A ^ 2 := by
+  have hcol : ∀ j : n, ∑ i : n, ‖A i j‖ ^ 2 ≤ opNormMat A ^ 2 := by
+    intro j
+    let ej : EuclideanSpace ℂ n := EuclideanSpace.single j 1
+    have hej : ‖ej‖ = 1 := by simp [ej]
+    have hmul : Matrix.toEuclideanCLM (𝕜 := ℂ) A ej =
+        WithLp.toLp 2 (fun i ↦ A i j) := by
+      ext i
+      simp [Matrix.ofLp_toEuclideanCLM, Matrix.mulVec, dotProduct, ej, EuclideanSpace.single,
+        PiLp.single_apply]
+    have hnorm : ‖Matrix.toEuclideanCLM (𝕜 := ℂ) A ej‖ ≤ opNormMat A * ‖ej‖ := by
+      rw [opNormMat_eq_norm_toEuclideanCLM]
+      exact ContinuousLinearMap.le_opNorm _ ej
+    rw [hej, mul_one, hmul] at hnorm
+    have hsq := pow_le_pow_left₀ (norm_nonneg _) hnorm 2
+    rwa [EuclideanSpace.norm_sq_eq] at hsq
+  calc
+    ∑ i : n, ∑ j : n, ‖A i j‖ ^ 2
+      = ∑ j : n, ∑ i : n, ‖A i j‖ ^ 2 := Finset.sum_comm
+    _ ≤ ∑ _j : n, opNormMat A ^ 2 := Finset.sum_le_sum fun j _ ↦ hcol j
+    _ = (Fintype.card n : ℝ) * opNormMat A ^ 2 := by
+        simp [Finset.sum_const, nsmul_eq_mul]
+
+/-- The Hilbert–Schmidt (Frobenius) norm `\|A\|_2 = (\sum_{i,j} |A_{i,j}|^2)^{1/2}` of a complex
+square matrix. -/
+noncomputable def hsNormMat {n : Type*} [Fintype n] (A : Matrix n n ℂ) : ℝ :=
+  Real.sqrt (∑ i : n, ∑ j : n, ‖A i j‖ ^ 2)
+
+lemma hsNormMat_nonneg {n : Type*} [Fintype n] (A : Matrix n n ℂ) : 0 ≤ hsNormMat A :=
+  Real.sqrt_nonneg _
+
+lemma hsNormMat_sq_eq_sum {n : Type*} [Fintype n] (A : Matrix n n ℂ) :
+    hsNormMat A ^ 2 = ∑ i : n, ∑ j : n, ‖A i j‖ ^ 2 :=
+  Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+
+lemma norm_trace_conjTranspose_mul_le {n : Type*} [Fintype n] (B A : Matrix n n ℂ) :
+    ‖(Bᴴ * A).trace‖ ≤ hsNormMat B * hsNormMat A := by
+  have htr : (Bᴴ * A).trace = ∑ i : n, ∑ j : n, star (B j i) * A j i := by
+    simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply]
+  rw [htr]
+  have htri : ‖∑ i : n, ∑ j : n, star (B j i) * A j i‖ ≤
+      ∑ i : n, ∑ j : n, ‖B j i‖ * ‖A j i‖ := by
+    refine le_trans (norm_sum_le _ _) (Finset.sum_le_sum fun i _ ↦ ?_)
+    refine le_trans (norm_sum_le _ _) (Finset.sum_le_sum fun j _ ↦ ?_)
+    rw [norm_mul, norm_star]
+  have htri' : ∑ i : n, ∑ j : n, ‖B j i‖ * ‖A j i‖ =
+      ∑ p : n × n, ‖B p.2 p.1‖ * ‖A p.2 p.1‖ := by
+    rw [Fintype.sum_prod_type]
+  have hcs := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset (n × n))
+    (fun p ↦ ‖B p.2 p.1‖) (fun p ↦ ‖A p.2 p.1‖)
+  have hsumB : (∑ p : n × n, ‖B p.2 p.1‖ ^ 2) = hsNormMat B ^ 2 := by
+    rw [Fintype.sum_prod_type, Finset.sum_comm, hsNormMat_sq_eq_sum]
+  have hsumA : (∑ p : n × n, ‖A p.2 p.1‖ ^ 2) = hsNormMat A ^ 2 := by
+    rw [Fintype.sum_prod_type, Finset.sum_comm, hsNormMat_sq_eq_sum]
+  rw [hsumB, hsumA] at hcs
+  have hsq : ‖∑ i : n, ∑ j : n, star (B j i) * A j i‖ ^ 2 ≤ (hsNormMat B * hsNormMat A) ^ 2 := by
+    have h1 := le_trans htri (le_of_eq htri')
+    have h2 : (∑ p : n × n, ‖B p.2 p.1‖ * ‖A p.2 p.1‖) ^ 2 ≤ (hsNormMat B * hsNormMat A) ^ 2 := by
+      simpa [mul_pow] using hcs
+    exact le_trans (pow_le_pow_left₀ (norm_nonneg _) h1 2) h2
+  nlinarith [norm_nonneg (∑ i : n, ∑ j : n, star (B j i) * A j i),
+    mul_nonneg (hsNormMat_nonneg B) (hsNormMat_nonneg A)]
+
+private lemma sum_sq_le_sq_sum_of_nonneg {n : Type*} {f : n → ℝ} (s : Finset n)
+    (hf : ∀ i ∈ s, 0 ≤ f i) :
+    ∑ i ∈ s, f i ^ 2 ≤ (∑ i ∈ s, f i) ^ 2 := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert a s ha ih =>
+    have hfa : 0 ≤ f a := hf a (Finset.mem_insert_self a s)
+    have hfs : ∀ i ∈ s, 0 ≤ f i := fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)
+    have hsum_nn : 0 ≤ ∑ i ∈ s, f i := Finset.sum_nonneg hfs
+    rw [Finset.sum_insert ha, Finset.sum_insert ha, add_sq]
+    nlinarith [ih hfs, mul_nonneg hfa hsum_nn]
+
+private lemma hsNormMat_and_traceNorm_spectral {n : Type*} [Fintype n]
+    (A : Matrix n n ℂ) :
+    ∃ eigs : n → ℝ, (∀ i, 0 ≤ eigs i) ∧
+      A.traceNorm = ∑ i : n, eigs i ∧
+      hsNormMat A ^ 2 = ∑ i : n, eigs i ^ 2 := by
+  classical
+  open scoped ComplexOrder in
+  obtain ⟨P, hP_mem, hPA⟩ := Matrix.exists_unitary_mul_posSemidef A
+  let S : Matrix n n ℂ := P * A
+  have hS_psd : S.PosSemidef := hPA
+  have hS_herm : S.IsHermitian := hS_psd.isHermitian
+  let U : Matrix n n ℂ := (hS_herm.eigenvectorUnitary : Matrix n n ℂ)
+  have hU_mem : U ∈ Matrix.unitaryGroup n ℂ := hS_herm.eigenvectorUnitary.prop
+  have hU_mul : Uᴴ * U = 1 := (Matrix.mem_unitaryGroup_iff').mp hU_mem
+  have hspec : S = U * Matrix.diagonal (RCLike.ofReal ∘ hS_herm.eigenvalues) * Uᴴ := by
+    simpa [U, Matrix.star_eq_conjTranspose, Unitary.conjStarAlgAut_apply] using
+      hS_herm.spectral_theorem
+  have htr_norm : A.traceNorm = ∑ i : n, hS_herm.eigenvalues i := by
+    have h1 : A.traceNorm = S.traceNorm := by
+      simpa [S] using (Matrix.traceNorm_unitary_mul ⟨P, hP_mem⟩ A).symm
+    rw [h1, hS_psd.traceNorm_eq_re_trace]
+    calc
+      S.trace.re = (U * Matrix.diagonal (RCLike.ofReal ∘ hS_herm.eigenvalues) * Uᴴ).trace.re := by
+          conv_lhs => rw [hspec]
+      _ = (Uᴴ * U * Matrix.diagonal (RCLike.ofReal ∘ hS_herm.eigenvalues)).trace.re := by
+          rw [Matrix.trace_mul_cycle]
+      _ = (Matrix.diagonal (RCLike.ofReal ∘ hS_herm.eigenvalues) : Matrix n n ℂ).trace.re := by
+          rw [hU_mul, Matrix.one_mul]
+      _ = ∑ i : n, hS_herm.eigenvalues i := by
+          simp [Matrix.trace, Matrix.diag, Complex.re_sum]
+  have hP_mul : Pᴴ * P = 1 := (Matrix.mem_unitaryGroup_iff').mp hP_mem
+  have hSS : S * S = U * Matrix.diagonal (fun i : n ↦ ((hS_herm.eigenvalues i ^ 2 : ℝ) : ℂ)) *
+      Uᴴ := by
+    calc
+      S * S = (U * Matrix.diagonal (RCLike.ofReal ∘ hS_herm.eigenvalues) * Uᴴ) *
+          (U * Matrix.diagonal (RCLike.ofReal ∘ hS_herm.eigenvalues) * Uᴴ) := by
+          conv_lhs => rw [hspec]
+      _ = U * Matrix.diagonal (RCLike.ofReal ∘ hS_herm.eigenvalues) * (Uᴴ * U) *
+          Matrix.diagonal (RCLike.ofReal ∘ hS_herm.eigenvalues) * Uᴴ := by
+          simp only [Matrix.mul_assoc]
+      _ = U * (Matrix.diagonal (RCLike.ofReal ∘ hS_herm.eigenvalues) *
+          Matrix.diagonal (RCLike.ofReal ∘ hS_herm.eigenvalues)) * Uᴴ := by
+          rw [hU_mul, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+      _ = U * Matrix.diagonal (fun i : n ↦ ((hS_herm.eigenvalues i ^ 2 : ℝ) : ℂ)) * Uᴴ := by
+          rw [Matrix.diagonal_mul_diagonal]
+          congr 2; ext i
+          simp [sq, Complex.ofReal_mul]
+  have hhs_sq : hsNormMat A ^ 2 = ∑ i : n, hS_herm.eigenvalues i ^ 2 := by
+    have htrA : (Aᴴ * A).trace.re = hsNormMat A ^ 2 := by
+      rw [hsNormMat_sq_eq_sum]
+      simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply,
+        Complex.re_sum]
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+      rw [Complex.star_def, mul_comm, Complex.mul_conj, Complex.ofReal_re,
+        Complex.normSq_eq_norm_sq]
+    have hSA : Sᴴ * S = Aᴴ * A := by
+      calc
+        Sᴴ * S = Aᴴ * Pᴴ * (P * A) := by simp [S, Matrix.conjTranspose_mul]
+        _ = Aᴴ * (Pᴴ * P) * A := by simp only [Matrix.mul_assoc]
+        _ = Aᴴ * A := by rw [hP_mul, Matrix.mul_one]
+    rw [← htrA, ← hSA, hS_herm.eq, hSS]
+    calc
+      (U * Matrix.diagonal (fun i : n ↦ ((hS_herm.eigenvalues i ^ 2 : ℝ) : ℂ)) * Uᴴ).trace.re
+        = (Uᴴ * U * Matrix.diagonal (fun i : n ↦ ((hS_herm.eigenvalues i ^ 2 : ℝ) : ℂ))).trace.re
+          := by rw [Matrix.trace_mul_cycle]
+      _ = (Matrix.diagonal (fun i : n ↦ ((hS_herm.eigenvalues i ^ 2 : ℝ) : ℂ))).trace.re := by
+          rw [hU_mul, Matrix.one_mul]
+      _ = ∑ i : n, hS_herm.eigenvalues i ^ 2 := by
+          simp [Matrix.trace, Matrix.diag, Complex.re_sum, sq]
+  exact ⟨hS_herm.eigenvalues, hS_psd.eigenvalues_nonneg, htr_norm, hhs_sq⟩
+
+lemma traceNorm_le_sqrt_card_mul_hsNormMat {n : Type*} [Fintype n]
+    (A : Matrix n n ℂ) :
+    A.traceNorm ≤ Real.sqrt (Fintype.card n : ℝ) * hsNormMat A := by
+  obtain ⟨eigs, _, htr, hhs⟩ := hsNormMat_and_traceNorm_spectral A
+  have hcs := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset n) (fun _ ↦ (1 : ℝ)) eigs
+  simp only [one_mul, one_pow, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one] at hcs
+  rw [← htr, ← hhs] at hcs
+  have hsq : A.traceNorm ^ 2 ≤ (Real.sqrt (Fintype.card n : ℝ) * hsNormMat A) ^ 2 := by
+    rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg _)]
+    exact hcs
+  nlinarith [Matrix.traceNorm_nonneg A,
+    mul_nonneg (Real.sqrt_nonneg (Fintype.card n : ℝ)) (hsNormMat_nonneg A)]
+
+lemma hsNormMat_le_traceNorm {n : Type*} [Fintype n] (A : Matrix n n ℂ) :
+    hsNormMat A ≤ A.traceNorm := by
+  obtain ⟨eigs, hnn, htr, hhs⟩ := hsNormMat_and_traceNorm_spectral A
+  have hle := sum_sq_le_sq_sum_of_nonneg Finset.univ fun i _ ↦ hnn i
+  rw [← htr, ← hhs] at hle
+  nlinarith [hsNormMat_nonneg A, Matrix.traceNorm_nonneg A]
+
+/-- If `-P \le W \le P` in the Loewner order, then `\|W\|_1 \le \mathrm{Re}\,\mathrm{tr}(P)`. -/
+lemma traceNorm_le_re_trace_of_posSemidef_sandwiched {n : Type*} [Fintype n]
+    {P W : Matrix n n ℂ}
+    (hlo : open scoped MatrixOrder in -P ≤ W)
+    (hhi : open scoped MatrixOrder in W ≤ P) :
+    W.traceNorm ≤ P.trace.re := by
+  open scoped MatrixOrder ComplexOrder in
+  have hlo' : (P + W).PosSemidef := by
+    rw [Matrix.le_iff] at hlo
+    simpa [sub_neg_eq_add, add_comm] using hlo
+  have hhi' : (P - W).PosSemidef := by
+    rw [Matrix.le_iff] at hhi
+    exact hhi
+  have hdecomp : W = (1 / 2 : ℂ) • (P + W) + (-(1 / 2 : ℂ)) • (P - W) := by
+    ext i j; simp; ring
+  have htri : W.traceNorm ≤
+      ((1 / 2 : ℂ) • (P + W)).traceNorm + ((-(1 / 2 : ℂ)) • (P - W)).traceNorm := by
+    conv_lhs => rw [hdecomp]
+    exact Matrix.traceNorm_add_le _ _
+  rw [Matrix.traceNorm_smul, Matrix.traceNorm_smul, norm_neg] at htri
+  have hhalf : ‖(1 / 2 : ℂ)‖ = 1 / 2 := by
+    have : (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) := by push_cast; rfl
+    rw [this, Complex.norm_real, Real.norm_of_nonneg (by norm_num)]
+  rw [hhalf, hlo'.traceNorm_eq_re_trace, hhi'.traceNorm_eq_re_trace] at htri
+  simp only [RCLike.re_to_complex] at htri
+  have htr_sum : (P + W).trace.re + (P - W).trace.re = 2 * P.trace.re := by
+    simp only [Matrix.trace_add, Matrix.trace_sub, Complex.add_re, Complex.sub_re]
+    ring
+  linarith
+
+lemma twirlChannelAncilla_isHermitian {ι κ : Type*} [Fintype ι] [DecidableEq ι]
+    (ν : Measure (Matrix.unitaryGroup ι ℂ)) [IsFiniteMeasure ν] (t : ℕ)
+    {ρ : Matrix ((Fin t → ι) × κ) ((Fin t → ι) × κ) ℂ} (hρ : ρ.IsHermitian) :
+    (twirlChannelAncilla ν t ρ).IsHermitian := by
+  open scoped ComplexOrder in
+  ext ⟨a, r⟩ ⟨b, s⟩
+  simp only [Matrix.conjTranspose_apply, twirlChannelAncilla_apply, star_sum, star_mul']
+  have hH := (choiMatrix_posSemidef ν t).isHermitian
+  conv_rhs => rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun x _ ↦ Finset.sum_congr rfl fun y _ ↦ ?_
+  have hchoi : star (choiMatrix ν t (b, x) (a, y)) = choiMatrix ν t (a, y) (b, x) := by
+    simpa [Matrix.conjTranspose_apply] using congrArg (fun M ↦ M (a, y) (b, x)) hH.eq
+  have hρ' : star (ρ (x, s) (y, r)) = ρ (y, r) (x, s) := by
+    simpa [Matrix.conjTranspose_apply] using congrArg (fun M ↦ M (y, r) (x, s)) hρ.eq
+  rw [hchoi, hρ', mul_comm]
+
+lemma trace_twirlChannelAncilla_eq {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
+    (ν : Measure (Matrix.unitaryGroup ι ℂ)) [IsProbabilityMeasure ν] (t : ℕ)
+    (ρ : Matrix ((Fin t → ι) × κ) ((Fin t → ι) × κ) ℂ) :
+    (twirlChannelAncilla ν t ρ).trace = ρ.trace := by
+  classical
+  simp only [Matrix.trace, Matrix.diag]
+  rw [Fintype.sum_prod_type]
+  have hcol : ∀ c d : Fin t → ι,
+      (∑ a : Fin t → ι, choiMatrix ν t (a, c) (a, d)) = if d = c then (1 : ℂ) else 0 := by
+    intro c d
+    simp_rw [choiMatrix_apply_integral]
+    have hint : ∀ a : Fin t → ι, Integrable (fun U : Matrix.unitaryGroup ι ℂ ↦
+        Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ)) a c *
+          star (Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ)) a d)) ν := by
+      intro a
+      have hcont : Continuous (fun U : Matrix.unitaryGroup ι ℂ ↦
+          Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ)) a c *
+            star (Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ)) a d)) :=
+        (((continuous_apply c).comp (continuous_apply a)).comp
+          ((continuous_piKronecker_const t).comp continuous_subtype_val)).mul
+          ((((continuous_apply d).comp (continuous_apply a)).comp
+            ((continuous_piKronecker_const t).comp continuous_subtype_val)).star)
+      exact hcont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+    rw [← MeasureTheory.integral_finsetSum Finset.univ fun a _ ↦ hint a]
+    have hunit : ∀ U : Matrix.unitaryGroup ι ℂ,
+        (∑ a : Fin t → ι,
+          Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ)) a c *
+            star (Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ)) a d)) =
+          if d = c then (1 : ℂ) else 0 := by
+      intro U
+      have hU_mem := piKronecker_const_mem_unitaryGroup U.prop t
+      have hU_mul := (Matrix.mem_unitaryGroup_iff').mp hU_mem
+      have hdc := congrArg (fun M ↦ M d c) hU_mul
+      simpa [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.one_apply, mul_comm] using hdc
+    simp_rw [hunit]
+    rw [integral_const, probReal_univ, one_smul]
+  calc
+    ∑ a : Fin t → ι, ∑ r : κ, ∑ c : Fin t → ι, ∑ d : Fin t → ι,
+        choiMatrix ν t (a, c) (a, d) * ρ (c, r) (d, r)
+      = ∑ r : κ, ∑ c : Fin t → ι, ∑ d : Fin t → ι,
+          (∑ a : Fin t → ι, choiMatrix ν t (a, c) (a, d)) * ρ (c, r) (d, r) := by
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun r _ ↦ ?_
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun c _ ↦ ?_
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun d _ ↦ ?_
+        rw [Finset.sum_mul]
+    _ = ∑ r : κ, ∑ c : Fin t → ι, ∑ d : Fin t → ι,
+          (if d = c then (1 : ℂ) else 0) * ρ (c, r) (d, r) := by
+        refine Finset.sum_congr rfl fun r _ ↦ Finset.sum_congr rfl fun c _ ↦
+          Finset.sum_congr rfl fun d _ ↦ by rw [hcol c d]
+    _ = ∑ r : κ, ∑ c : Fin t → ι, ρ (c, r) (c, r) := by
+        simp
+    _ = ∑ p : (Fin t → ι) × κ, ρ p p := by
+        rw [Fintype.sum_prod_type, Finset.sum_comm]
+
+/-- The `t`-fold twirling channel `\Phi_\nu^{(t)}` packaged as a `ℂ`-linear superoperator
+`Matrix (Fin t → ι) (Fin t → ι) ℂ →ₗ[ℂ] Matrix (Fin t → ι) (Fin t → ι) ℂ`. -/
+noncomputable def twirlChannelLM {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (ν : Measure (Matrix.unitaryGroup ι ℂ)) (t : ℕ) :
+    Matrix (Fin t → ι) (Fin t → ι) ℂ →ₗ[ℂ] Matrix (Fin t → ι) (Fin t → ι) ℂ where
+  toFun X := Matrix.of fun a b ↦
+    ∑ c : Fin t → ι, ∑ d : Fin t → ι, choiMatrix ν t (a, c) (b, d) * X c d
+  map_add' X Y := by
+    ext a b
+    simp only [Matrix.of_apply, Matrix.add_apply, mul_add, Finset.sum_add_distrib]
+  map_smul' r X := by
+    ext a b
+    simp only [Matrix.of_apply, Matrix.smul_apply, smul_eq_mul, RingHom.id_apply, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun c _ ↦ Finset.sum_congr rfl fun d _ ↦ ?_
+    ring
+
+lemma twirlChannelLM_eq_measureTensorTwirl {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (ν : Measure (Matrix.unitaryGroup ι ℂ)) [IsFiniteMeasure ν] (t : ℕ)
+    (X : Matrix (Fin t → ι) (Fin t → ι) ℂ) :
+    twirlChannelLM ν t X = Matrix.measureTensorTwirl ν t X := by
+  ext a b
+  exact (measureTensorTwirl_eq_sum_choi ν t X a b).symm
+
+lemma hsNormMat_submatrix_equiv {m n : Type*} [Fintype m] [Fintype n]
+    (e : m ≃ n) (A : Matrix n n ℂ) :
+    hsNormMat (A.submatrix e e) = hsNormMat A := by
+  simp only [hsNormMat, Matrix.submatrix_apply]
+  congr 1
+  rw [← Equiv.sum_comp e (fun i ↦ ∑ j : n, ‖A i j‖ ^ 2)]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  exact Equiv.sum_comp e (fun j ↦ ‖A (e i) j‖ ^ 2)
+
+lemma tensorId_twirlChannelLM {ι κ : Type*} [Fintype ι] [DecidableEq ι]
+    (ν : Measure (Matrix.unitaryGroup ι ℂ)) (t : ℕ)
+    (X : Matrix (κ × (Fin t → ι)) (κ × (Fin t → ι)) ℂ) :
+    PaperLib.QuantumChannel.tensorId κ (twirlChannelLM ν t) X =
+      (twirlChannelAncilla ν t
+        (X.submatrix (Equiv.prodComm (Fin t → ι) κ) (Equiv.prodComm (Fin t → ι) κ))).submatrix
+          (Equiv.prodComm κ (Fin t → ι)) (Equiv.prodComm κ (Fin t → ι)) := by
+  ext ⟨r, a⟩ ⟨s, b⟩
+  simp [PaperLib.QuantumChannel.tensorId_apply, twirlChannelLM, twirlChannelAncilla_apply]
+
+lemma tensorId_sub {A κ : Type*} (Φ Ψ : Matrix A A ℂ →ₗ[ℂ] Matrix A A ℂ)
+    (X : Matrix (κ × A) (κ × A) ℂ) :
+    PaperLib.QuantumChannel.tensorId κ (Φ - Ψ) X =
+      PaperLib.QuantumChannel.tensorId κ Φ X - PaperLib.QuantumChannel.tensorId κ Ψ X := by
+  ext ⟨r, a⟩ ⟨s, b⟩
+  simp [PaperLib.QuantumChannel.tensorId_apply]
+
+lemma diamondNorm_le_bound {A : Type*} [Fintype A]
+    (Φ : Matrix A A ℂ →ₗ[ℂ] Matrix A A ℂ) {c : ℝ}
+    (hbound : ∀ X : Matrix (A × A) (A × A) ℂ,
+      X.traceNorm ≤ 1 → (PaperLib.QuantumChannel.tensorId A Φ X).traceNorm ≤ c) :
+    PaperLib.QuantumChannel.diamondNorm Φ ≤ c := by
+  obtain ⟨X, hX, hEq⟩ := PaperLib.QuantumChannel.exists_traceNorm_le_one_diamondNorm_eq Φ
+  exact hEq ▸ hbound X hX
+
+/-- **Additive-error (diamond-norm) `\varepsilon`-approximate unitary `t`-design**
+(`main.tex` L161): `\nu` on `U(q)` is an additive-error `\varepsilon`-approximate unitary
+`t`-design if `\varepsilon \ge 0` and
+`\|\Phi_\nu^{(t)} - \Phi_{\mathrm{Haar}}^{(t)}\|_\diamond \le \varepsilon`. -/
+def IsAdditiveApproxUnitaryDesign {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (ν : Measure (Matrix.unitaryGroup ι ℂ)) (t : ℕ) (ε : ℝ) : Prop :=
+  0 ≤ ε ∧
+    PaperLib.QuantumChannel.diamondNorm
+      (twirlChannelLM ν t - twirlChannelLM (haarProbUnitary ι) t) ≤ ε
+
+lemma isAdditiveApproxUnitaryDesign_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (ν : Measure (Matrix.unitaryGroup ι ℂ)) (t : ℕ) (ε : ℝ) :
+    IsAdditiveApproxUnitaryDesign ν t ε ↔
+      0 ≤ ε ∧
+        PaperLib.QuantumChannel.diamondNorm
+          (twirlChannelLM ν t - twirlChannelLM (haarProbUnitary ι) t) ≤ ε := by
+  rfl
+
+end AdditiveDesign
+
 end Papers.arxiv_2504_07390
+

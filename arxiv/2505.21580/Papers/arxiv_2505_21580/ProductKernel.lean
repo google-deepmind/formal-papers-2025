@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anum Fatima, Gesine Reinert, "A Pure
    Hypothesis Test for Inhomogeneous Random Graph Models Based on a Kernelised Stein
-   Discrepancy", arXiv:2505.21580 (v1), https://arxiv.org/abs/2505.21580. Original paper
+   Discrepancy", arXiv:2505.21580 (v3), https://arxiv.org/abs/2505.21580. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ This module formalizes product graph reproducing kernel Hilbert spaces (RKHSs), 
 Moore–Aronszajn construction of product and Gaussian vertex-edge histogram graph RKHSs, and the
 exact off-diagonal and diagonal factorizations of the IRG Stein kernel Gram matrix
 `irgSteinKernelMatrix` from Anum Fatima and Gesine Reinert, *A Pure Hypothesis Test for
-Inhomogeneous Random Graph Models Based on a Kernelised Stein Discrepancy* (`arXiv:2505.21580v1`).
+Inhomogeneous Random Graph Models Based on a Kernelised Stein Discrepancy* (`arXiv:2505.21580v3`).
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ Inhomogeneous Random Graph Models Based on a Kernelised Stein Discrepancy* (`arX
 
 ## Source correspondence
 
-`Paper_arXiv.tex` (`arXiv:2505.21580v1`):
+`Paper_arXiv.tex` (`arXiv:2505.21580v3`):
 - Section 5 (`\label{ass:kernel}`, lines 405–419): `IsProductGraphRKHS`, `ProductGraphRKHS`,
   `GaussianGraphRKHS`, `gaussianGraphRKHS_kernel_apply`, `isProductGraphRKHS_gaussianGraphRKHS`.
 - Section A (`\eqref{eq:hss}`, `\eqref{eq:f}`, `\eqref{eq:equals}`, `\eqref{eq:norms}`,
@@ -54,7 +54,7 @@ Inhomogeneous Random Graph Models Based on a Kernelised Stein Discrepancy* (`arX
 
 ## Formalization Notes
 
-In `arXiv:2505.21580v1` Section A `\eqref{eq:equals}`–`\eqref{eq:norms}` (p. 14, lines 743–753),
+In `arXiv:2505.21580v3` Section A `\eqref{eq:equals}`–`\eqref{eq:norms}` (p. 14, lines 743–753),
 the `x_s = 1` diagonal branch carries a minus sign (`-x_s (1 - p_s)^2 g_s(1)`) and an extra factor
 `l_s(x_s, ·)` inside the site norm. Because `irgSteinKernelMatrix H p G s s` is a squared norm in
 `H`, it is nonnegative for every graph and strictly positive on `GaussianGraphRKHS (Fin 2) 1` at

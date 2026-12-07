@@ -1,6 +1,8 @@
 # Higher-Order Feature Attribution: Bridging Statistics, Explainable AI, and Topological Signal Processing
 
-Lean 4 formalization of **Kurt Butler, Guanchao Feng, and Petar M. Djurić**, *"Higher-Order Feature Attribution: Bridging Statistics, Explainable AI, and Topological Signal Processing"*, `arXiv:2510.06165v1` (ICASSP 2026, pp. 5261–5265), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Kurt Butler, Guanchao Feng, and Petar M. Djurić**, *"Higher-Order Feature Attribution: Bridging Statistics, Explainable AI, and Topological Signal Processing"*, `arXiv:2510.06165v2` (ICASSP 2026, pp. 5261–5265), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
@@ -13,14 +15,14 @@ Regularity hypotheses (`ContDiff ℝ 1 f` for first-order completeness, `ContDif
 - **Title**: *Higher-Order Feature Attribution: Bridging Statistics, Explainable AI, and Topological Signal Processing*
 - **Author(s)**: Kurt Butler, Guanchao Feng, Petar Djuric
 - **Copyright**: Copyright © 2026 Kurt Butler, Guanchao Feng, Petar Djuric (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.06165 (`arXiv:2510.06165v1`); DOI: https://doi.org/10.1109/ICASSP55912.2026.11461829; ICASSP 2026 - 2026 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP), Barcelona, Spain, 2026, pp. 5261-5265
+- **Source**: https://arxiv.org/abs/2510.06165 (`arXiv:2510.06165v2`); DOI: https://doi.org/10.1109/ICASSP55912.2026.11461829; ICASSP 2026 - 2026 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP), Barcelona, Spain, 2026, pp. 5261-5265
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-All mathematical definitions, analytical formulas, algebraic identities, topological signal representations, and ground-truth polynomial interaction properties in `arXiv:2510.06165v1` are formalized on `EuclideanSpace ℝ (Fin D)` and `SimpleGraph (Fin D)` under standard Lean axioms:
+All mathematical definitions, analytical formulas, algebraic identities, topological signal representations, and ground-truth polynomial interaction properties in `arXiv:2510.06165v2` are formalized on `EuclideanSpace ℝ (Fin D)` and `SimpleGraph (Fin D)` under standard Lean axioms:
 
 - **Section 2 (`Defs.lean`)**: Straight-line interpolation path $\gamma(\mathbf{x}, t) = t\mathbf{x} + (1 - t)\tilde{\mathbf{x}}$, first-order Integrated Gradients (IG) operator $A_i f(\mathbf{x}) = (x_i - \tilde{x}_i) \int_0^1 \partial_i f(\gamma(\mathbf{x}, t))\,dt$, operator linearity, first-order completeness $f(\mathbf{x}) - f(\tilde{\mathbf{x}}) = \sum_i A_i f(\mathbf{x})$ for $C^1$ functions, and exact closed-form attributions for linear and additive models.
 - **Section 3 (`SecondOrder.lean`)**: Smoothness preservation ($f \in C^{n+1} \implies A_i f \in C^n$), analytical Integrated Hessians double-integral formulas for mixed ($i \neq j$, Eq. 6) and repeated ($i = j$, Eq. 7) second-order attributions $a_{ij}(\mathbf{x}) = A_i A_j f(\mathbf{x})$ on $C^2$ functions, operator commutativity $A_i A_j f = A_j A_i f$, marginalization $\sum_j A_i A_j f = A_i f$ (Eq. 8), second-order completeness $\sum_{i,j} A_i A_j f(\mathbf{x}) = f(\mathbf{x}) - f(\tilde{\mathbf{x}})$ (Eq. 9), and diagonal recovery / off-diagonal vanishing on additive and linear models (Eqs. 10–11).

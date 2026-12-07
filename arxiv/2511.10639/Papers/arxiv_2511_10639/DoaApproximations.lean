@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vitor Gelsleichter Probst Curtarelli,
    Stephan Paul, and Anderson Wedderhoff Spengler, "Direction-of-Arrival and Noise Covariance
-   Matrix joint estimation for beamforming", arXiv:2511.10639 (v1),
+   Matrix joint estimation for beamforming", arXiv:2511.10639 (v4),
    https://arxiv.org/abs/2511.10639. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -26,7 +26,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 
 Formalizes the simplified paired-derivative analysis of Section 3.2 (Eq. (28)) together with
 Sections 3.2.1 and 3.2.2 of Curtarelli, Paul, and Spengler, *"Direction-of-Arrival and
-Noise Covariance Matrix joint estimation for beamforming"* (`arXiv:2511.10639v1`), proved under
+Noise Covariance Matrix joint estimation for beamforming"* (`arXiv:2511.10639v4`), proved under
 standard Lean axioms:
 
 1. **Printed simplified derivative erratum witness**: `printedDoaDerivTheta`, `printedDoaDerivPhi`,
@@ -63,7 +63,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-- `parts/3.DoaEstimation.tex` (`arXiv:2511.10639v1`): simplified paired derivatives
+- `parts/3.DoaEstimation.tex` (`arXiv:2511.10639v4`): simplified paired derivatives
   (`\label{eqs:sec3:pdv_cost_angles_simplified}`, lines 169–173), general coordinate-singularity
   gradient approximations (`\label{subsec:sec3:approximations_specific-array_considerations}`,
   lines 181–189), and planar/linear array reductions (`\label{subsubsec:planar_arrays}`,
@@ -72,7 +72,7 @@ standard Lean axioms:
 ## Formalization Notes
 
 Documents and resolves two verified discrepancies in `parts/3.DoaEstimation.tex` of
-`arXiv:2511.10639v1` (see `README.md#formalization-notes`):
+`arXiv:2511.10639v4` (see `README.md#formalization-notes`):
 1. Equations `eqs:sec3:pdv_cost_angles_simplified:subeq1`–`subeq2` (lines 171–172) omit
    `-(4π f₀ / (K c))`, reversing the sign of `∂ℒ/∂θ_b` and `∂ℒ/∂φ_b`
    (`exists_pdv_cost_angles_simplified_ne`).

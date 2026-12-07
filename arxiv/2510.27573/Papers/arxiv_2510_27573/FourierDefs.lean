@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandra Kowalska, "Sárközy's theorem
-   in $\mathbf{F}_2[x]$", arXiv:2510.27573, https://arxiv.org/abs/2510.27573. Original paper
-   copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   in $\mathbf{F}_2[x]$", arXiv:2510.27573v1, https://arxiv.org/abs/2510.27573v1. Original paper
+   copyright (c) 2025 Aleksandra Kowalska, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -32,8 +32,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Fourier Analysis in $\mathbf{F}_2[x]$ and $\mathbf{F}_2((x^{-1}))$
 
-This module formalizes Section 2 (`\label{section_fourier}`) of Aleksandra Kowalska,
-*"Sárközy's theorem in $\mathbf{F}_2[x]$"* (`arXiv:2510.27573`):
+This module formalizes Section 2 of Aleksandra Kowalska,
+*"Sárközy's theorem in $\mathbf{F}_2[x]$"* (`arXiv:2510.27573v1`):
 
 1. **Polynomial degree slices and $\mathbf{F}_2[x]$ arithmetic**:
    - `polyDegreeLt` ($G_N = \{f \in \mathbf{F}_2[x] : \deg f < N\}$) with cardinality $2^N$,
@@ -51,10 +51,10 @@ This module formalizes Section 2 (`\label{section_fourier}`) of Aleksandra Kowal
      $\mathbf{F}_2[x]$, and congruence invariance modulo $h$.
 3. **Fourier analysis modulo $h$ and on $G_N$**:
    - `sum_addCharInf_polyDegreeLt_mul_inv_eq` and `sum_addCharInf_quotient_eq`
-     (`\label{indicator_mod_r}`): orthogonality of additive characters modulo $h$;
+     (Lemma 2.1): orthogonality of additive characters modulo $h$;
    - `fourierMod` and `fourierMod_inversion`: Fourier transform and inversion on
      $\mathbf{F}_2[x]/(h) \to \mathbf{C}$;
-   - `sum_polyDegreeLt_addCharInf` (`\label{exponnents_monic}`): orthogonality of additive
+   - `sum_polyDegreeLt_addCharInf` (Lemma 2.3): orthogonality of additive
      characters on $G_N$.
 4. **Reduced denominators and Diophantine separation**:
    - `ratDenom` ($\denom(\lambda)$) and `infNorm_frac_sub_ge_of_ne`: lower bound
@@ -62,7 +62,7 @@ This module formalizes Section 2 (`\label{section_fourier}`) of Aleksandra Kowal
      modulo $\mathbf{F}_2[x]$.
 -/
 
-@[expose] public section
+public section
 
 open scoped LaurentSeries Polynomial
 
@@ -74,6 +74,7 @@ section PolyDegreeLt
 
 /-- The finite set $G_N = \{f \in \mathbf{F}_2[x] : \deg f < N\}$ of polynomials of degree
 strictly less than $N$ (with $\deg 0 = -\infty < N$). -/
+@[expose]
 noncomputable def polyDegreeLt (N : ℕ) : Finset (ZMod 2)[X] :=
   Finset.univ.image fun v : Fin N → ZMod 2 ↦
     ((Polynomial.degreeLTEquiv (ZMod 2) N).symm v).1
@@ -164,6 +165,7 @@ section ArithFuncs
 
 /-- The polynomial von Mangoldt-type function $\Lambda'(f) = \deg f$ if $f$ is irreducible and
 $0$ otherwise. -/
+@[expose]
 noncomputable def vonMangoldtDeg (f : (ZMod 2)[X]) : ℕ := by
   classical exact if Irreducible f then f.natDegree else 0
 
@@ -378,6 +380,7 @@ section CompletionAndChar
 
 /-- Canonical ring embedding $\mathbf{F}_2[x] \hookrightarrow \mathbf{K}_\infty =
 \mathbf{F}_2((x^{-1}))$ at infinity. -/
+@[expose]
 noncomputable def polyToLaurentInf : (ZMod 2)[X] →+* LaurentSeries (ZMod 2) :=
   (RatFunc.toLaurentInf (ZMod 2)).toRingHom.comp
     (algebraMap (ZMod 2)[X] (RatFunc (ZMod 2)))
@@ -419,6 +422,7 @@ theorem infNorm_polyToLaurentInf {f : (ZMod 2)[X]} (hf : f ≠ 0) :
   LaurentSeries.infPolyPart_toLaurentInf_poly f
 
 /-- Canonical field embedding $\mathbf{F}_2(x) \hookrightarrow \mathbf{K}_\infty$ at infinity. -/
+@[expose]
 noncomputable def ratToLaurentInf : RatFunc (ZMod 2) →+* LaurentSeries (ZMod 2) :=
   (RatFunc.toLaurentInf (ZMod 2)).toRingHom
 
@@ -432,6 +436,7 @@ theorem ratToLaurentInf_injective : Function.Injective ratToLaurentInf :=
     ratToLaurentInf (algebraMap (ZMod 2)[X] (RatFunc (ZMod 2)) f) = polyToLaurentInf f := rfl
 
 /-- Embedding of a polynomial fraction $u / s$ into $\mathbf{K}_\infty$. -/
+@[expose]
 noncomputable def fracToLaurentInf (u s : (ZMod 2)[X]) : LaurentSeries (ZMod 2) :=
   polyToLaurentInf u / polyToLaurentInf s
 
@@ -497,6 +502,7 @@ theorem fracToLaurentInf_sub_fracToLaurentInf {u₁ s₁ u₂ s₂ : (ZMod 2)[X]
 
 /-- The function-field torus $\mathbf{T} = \{\alpha \in \mathbf{K}_\infty : \ord(\alpha) \le -1\}$,
 consisting of Laurent series with vanishing polynomial part. -/
+@[expose]
 def torusInf : Set (LaurentSeries (ZMod 2)) :=
   {α : LaurentSeries (ZMod 2) | ∀ n ≤ 0, α.coeff n = 0}
 
@@ -553,6 +559,7 @@ theorem sub_mem_torusInf {α β : LaurentSeries (ZMod 2)}
 
 /-- The canonical additive character $e(\alpha) = (-1)^{a_{-1}}$ on $\mathbf{K}_\infty$,
 where $a_{-1}$ is the coefficient of $x^{-1}$ (i.e. `α.coeff 1`). -/
+@[expose]
 noncomputable def addCharInf (α : LaurentSeries (ZMod 2)) : ℝ :=
   if α.coeff 1 = 0 then 1 else -1
 
@@ -616,11 +623,12 @@ theorem addCharInf_fracToLaurentInf_congr {f₁ f₂ h : (ZMod 2)[X]} (hcongr : 
 
 end CompletionAndChar
 
-/-! ### 4. Orthogonality and Fourier inversion modulo $h$ (`\label{indicator_mod_r}`) -/
+/-! ### 4. Orthogonality and Fourier inversion modulo $h$ (Lemma 2.1) -/
 
 section FourierMod
 
 /-- Canonical bijection between $G_{\deg h}$ and $\mathbf{F}_2[x] / (h)$ for nonzero $h$. -/
+@[expose]
 noncomputable def polyDegreeLtEquivQuotient {h : (ZMod 2)[X]} (hh : h ≠ 0) :
     polyDegreeLt h.natDegree ≃ ((ZMod 2)[X] ⧸ Ideal.span {h}) := by
   have hm : h.Monic := monic_of_ne_zero hh
@@ -652,6 +660,7 @@ theorem fintypeCard_quotient_span_eq {h : (ZMod 2)[X]} (hh : h ≠ 0)
   rw [← Fintype.card_congr (polyDegreeLtEquivQuotient hh), Fintype.card_coe, card_polyDegreeLt]
 
 /-- The additive character $x \mapsto e(x / h)$ descended to $\mathbf{F}_2[x] / (h)$. -/
+@[expose]
 noncomputable def addCharMod (h : (ZMod 2)[X]) (x : (ZMod 2)[X] ⧸ Ideal.span {h}) : ℝ :=
   Quotient.liftOn' x (fun f ↦ addCharInf (fracToLaurentInf f h)) fun _ _ hab ↦
     addCharInf_fracToLaurentInf_congr
@@ -723,7 +732,7 @@ private theorem coeff_one_fracToLaurentInf_monomial_mul {d h : (ZMod 2)[X]}
     mul_one] at hmul
   exact hmul
 
-/-- Lemma `\label{indicator_mod_r}` over $G_{\deg h}$: for $h \neq 0$,
+/-- Lemma 2.1 over $G_{\deg h}$: for $h \neq 0$,
 $\sum_{g \in G_{\deg h}} e(f g h^{-1}) = 2^{\deg h}$ if $h \mid f$ and $0$ otherwise. -/
 theorem sum_addCharInf_polyDegreeLt_mul_inv_eq {h : (ZMod 2)[X]} (hh : h ≠ 0) (f : (ZMod 2)[X])
     [Decidable (h ∣ f)] :
@@ -811,7 +820,7 @@ theorem sum_addCharInf_polyDegreeLt_mul_inv_eq {h : (ZMod 2)[X]} (hh : h ≠ 0) 
       linarith
   rw [hcl]; split_ifs <;> rfl
 
-/-- Lemma `\label{indicator_mod_r}` over $\mathbf{F}_2[x] / (h)$: for $h \neq 0$ and
+/-- Lemma 2.1 over $\mathbf{F}_2[x] / (h)$: for $h \neq 0$ and
 $f \in \mathbf{F}_2[x] / (h)$,
 $\sum_{g \in \mathbf{F}_2[x] / (h)} e(f g h^{-1}) = 2^{\deg h}$ if $f = 0$ and $0$ otherwise. -/
 theorem sum_addCharInf_quotient_eq {h : (ZMod 2)[X]} (hh : h ≠ 0)
@@ -839,6 +848,7 @@ theorem sum_addCharInf_quotient_eq {h : (ZMod 2)[X]} (hh : h ≠ 0)
 
 /-- Fourier transform $\widehat{F}(g) = 2^{-\deg h} \sum_{f \in \mathbf{F}_2[x]/(h)}
 F(f) e(-f g h^{-1})$ on $\mathbf{F}_2[x] / (h) \to \mathbf{C}$. -/
+@[expose]
 noncomputable def fourierMod (h : (ZMod 2)[X]) [Fintype ((ZMod 2)[X] ⧸ Ideal.span {h})]
     (F : ((ZMod 2)[X] ⧸ Ideal.span {h}) → ℂ)
     (g : (ZMod 2)[X] ⧸ Ideal.span {h}) : ℂ :=
@@ -890,7 +900,7 @@ theorem fourierMod_inversion {h : (ZMod 2)[X]} (hh : h ≠ 0)
 
 end FourierMod
 
-/-! ### 5. Exponential sums over $G_N$ (`\label{exponnents_monic}`) -/
+/-! ### 5. Exponential sums over $G_N$ (Lemma 2.3) -/
 
 section ExpSumPolyDegreeLt
 
@@ -996,7 +1006,7 @@ theorem coeff_one_polyToLaurentInf_mul {N : ℕ} {f : (ZMod 2)[X]} (hf : f ∈ p
       ((mem_polyDegreeLt.mp hf).trans_le (WithBot.coe_le_coe.mpr hjN))
   rw [hgen f, hvanish, Finset.sum_empty, add_zero]
 
-/-- Lemma `\label{exponnents_monic}`: for any $N \in \mathbb{N}$ and $\theta \in \mathbf{K}_\infty$,
+/-- Lemma 2.3: for any $N \in \mathbb{N}$ and $\theta \in \mathbf{K}_\infty$,
 $\sum_{f \in G_N} e(f \theta) = 2^N$ if $|\{\theta\}|_\infty < 2^{-N}$ and $0$ otherwise. -/
 theorem sum_polyDegreeLt_addCharInf (N : ℕ) (θ : LaurentSeries (ZMod 2)) :
     ∑ f ∈ polyDegreeLt N, addCharInf (polyToLaurentInf f * θ) =
@@ -1075,11 +1085,13 @@ section RatDenomSeparation
 
 /-- The monic denominator $\denom(q) \in \mathbf{F}_2[x]$ of a rational function
 $q \in \mathbf{F}_2(x)$ in lowest terms (equal to $1$ at $q = 0$). -/
+@[expose]
 noncomputable def ratDenom (q : RatFunc (ZMod 2)) : (ZMod 2)[X] := q.denom
 
 lemma ratDenom_def (q : RatFunc (ZMod 2)) : ratDenom q = q.denom := rfl
 
 /-- The numerator of $q \in \mathbf{F}_2(x)$ in lowest terms. -/
+@[expose]
 noncomputable def ratNum (q : RatFunc (ZMod 2)) : (ZMod 2)[X] := q.num
 
 lemma ratNum_def (q : RatFunc (ZMod 2)) : ratNum q = q.num := rfl

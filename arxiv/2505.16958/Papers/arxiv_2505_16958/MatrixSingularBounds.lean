@@ -74,7 +74,7 @@ Mathlib's Frobenius norm (`Matrix.Norms.Frobenius`) and `Matrix.minSingularValue
 
 ## Formalization notes
 
-- In `main.tex` (arXiv:2505.16958v1, lines 760–774), block diagonal
+- In `main.tex` (arXiv:2505.16958v3, lines 760–774), block diagonal
   dominance `\label{block_dominant}` and the Varah margins `\alpha, \beta` use the entrywise max
   norm `‖·‖_{\max}`, which is not submultiplicative: for `m = d = 2` with all four blocks equal to
   `hadamardTwoBlock`, `IsMaxBlockDiagDominant hadamardBlockCounterexample` holds with positive

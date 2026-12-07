@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Patrick Jaillet, Jiashuo Jiang, Konstantina
    Mellou, Marco Molinaro, Chara Podimata, Zijie Zhou, "Online Scheduling for LLM Inference with
-   KV Cache Constraints", arXiv:2502.07115 (v1), https://arxiv.org/abs/2502.07115v1. Original
+   KV Cache Constraints", arXiv:2502.07115 (v5), https://arxiv.org/abs/2502.07115v5. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 # Model and Hindsight Optimal Integer Program for KV-Cache Inference
 
 Core mathematical definitions and hindsight optimal integer programming formulation for
-`arXiv:2502.07115v1`:
+`arXiv:2502.07115v5`:
 
 1. **Discrete KV-cache scheduling model (`sec:model`)**: requests (`KVRequest`), memory volume
    (`memVolume`), non-preemptive schedules (`KVSchedule`), active memory footprint

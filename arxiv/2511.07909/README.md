@@ -1,14 +1,16 @@
-# Constructive quasi-uniform sequences over triangles (`arXiv:2511.07909v1`)
+# Constructive quasi-uniform sequences over triangles (`arXiv:2511.07909v2`)
 
-Lean 4 formalization of Hengjun Xu and Takashi Goda, *"Constructive quasi-uniform sequences over triangles"* (`arXiv:2511.07909v1`, *Mathematics of Computation*, DOI `https://doi.org/10.1090/mcom/4259`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Hengjun Xu and Takashi Goda, *"Constructive quasi-uniform sequences over triangles"* (`arXiv:2511.07909v2`, *Mathematics of Computation*, DOI `https://doi.org/10.1090/mcom/4259`).
 
 All declarations in `Papers.arxiv_2511_07909` and the supporting geometry leaf `PaperLib.Geometry.Euclidean.TriangleSteiner` are proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external `megatheorem`s. Repairable discrepancies found in the Heron threshold display (`mcom-l-template_for_arxiv_v2.tex:499-509`), literal Theorem 3.9 (`lines 718-763`), and Remark 3.10 (`lines 765-771`) are accompanied by formal counterexamples, adjusted formulations, and downstream quasi-uniformity proofs in [`ErrataCounterexamples.lean`](Papers/arxiv_2511_07909/ErrataCounterexamples.lean) and [`TriangularVanDerCorput.lean`](Papers/arxiv_2511_07909/TriangularVanDerCorput.lean); see [Formalization Notes](#formalization-notes).
 
 ## Formalization Notes
 
-Source text: `mcom-l-template_for_arxiv_v2.tex` (`arXiv:2511.07909v1`, Hengjun Xu and Takashi Goda). All counterexamples and adjusted formulations below are proved in Lean 4 strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in [`ErrataCounterexamples.lean`](Papers/arxiv_2511_07909/ErrataCounterexamples.lean) and [`TriangularVanDerCorput.lean`](Papers/arxiv_2511_07909/TriangularVanDerCorput.lean).
+Source text: `mcom-l-template_for_arxiv_v2.tex` (`arXiv:2511.07909v2`, Hengjun Xu and Takashi Goda). All counterexamples and adjusted formulations below are proved in Lean 4 strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in [`ErrataCounterexamples.lean`](Papers/arxiv_2511_07909/ErrataCounterexamples.lean) and [`TriangularVanDerCorput.lean`](Papers/arxiv_2511_07909/TriangularVanDerCorput.lean).
 
-### 1. Missing `1 / \pi` factor in the Heron threshold display (`mcom-l-template_for_arxiv_v2.tex:499-509`, `arXiv:2511.07909v1`)
+### 1. Missing `1 / \pi` factor in the Heron threshold display (`mcom-l-template_for_arxiv_v2.tex:499-509`, `arXiv:2511.07909v2`)
 
 - **Printed statement**: Following Theorem 3.3, the threshold $\lfloor (A_T + L_T q(P_3; T) + \pi q(P_3; T)^2) / (\pi q(P_3; T)^2) \rfloor$ for a triangle with edge lengths $a \ge b \ge c$ is printed as
   $$\left\lfloor \sqrt{\left(\frac{a+b}{c}+1\right)\left(\frac{a+b}{c}-1\right)\left(1+\frac{a-b}{c}\right)\left(1+\frac{b-a}{c}\right)} + \frac{2}{\pi}\left(\frac{a+b}{c}+1\right) + 1 \right\rfloor.$$
@@ -17,7 +19,7 @@ Source text: `mcom-l-template_for_arxiv_v2.tex` (`arXiv:2511.07909v1`, Hengjun X
   - Disproof: `Papers.arxiv_2511_07909.vg_threshold_heron_printed_disproof` in [`ErrataCounterexamples.lean`](Papers/arxiv_2511_07909/ErrataCounterexamples.lean).
   - Adjusted formulation: `Papers.arxiv_2511_07909.vg_threshold_heron_eq_repaired` in [`ErrataCounterexamples.lean`](Papers/arxiv_2511_07909/ErrataCounterexamples.lean), proving equality with $\lfloor \frac{1}{\pi}\sqrt{(\dots)} + \frac{2}{\pi}((a+b)/c + 1) + 1 \rfloor$ for every planar triangle with $a \ge b \ge c$.
 
-### 2. Upper bound and separation-radius scaling in Theorem 3.9 (`\label{thm:vdC}`, `mcom-l-template_for_arxiv_v2.tex:718-763`, `arXiv:2511.07909v1`)
+### 2. Upper bound and separation-radius scaling in Theorem 3.9 (`\label{thm:vdC}`, `mcom-l-template_for_arxiv_v2.tex:718-763`, `arXiv:2511.07909v2`)
 
 - **Printed statement**: Theorem 3.9 states that for every triangle $T$ and all $n \ge 4$,
   $$\rho(P_n; T) \le 4 m_{\max} \min\left\{\frac{1}{m_{\min}}, \frac{2}{3 c_{\min}}\right\},$$
@@ -31,7 +33,7 @@ Source text: `mcom-l-template_for_arxiv_v2.tex` (`arXiv:2511.07909v1`, Hengjun X
     $$\rho(P_n; T) \le 4 m_{\max} \max\left\{\frac{2}{3 c_{\min}}, \frac{c_{\max}}{\mathrm{Area}(T)}\right\}$$
     (`Papers.arxiv_2511_07909.vdC_meshRatio_le_repaired`), from which quasi-uniformity of the triangular van der Corput sequence follows unconditionally (`Papers.arxiv_2511_07909.vdC_isQuasiUniformSeq`).
 
-### 3. Exact mesh-ratio equalities in Remark 3.10 (`mcom-l-template_for_arxiv_v2.tex:765-771`, `arXiv:2511.07909v1`)
+### 3. Exact mesh-ratio equalities in Remark 3.10 (`mcom-l-template_for_arxiv_v2.tex:765-771`, `arXiv:2511.07909v2`)
 
 - **Printed statement**: Remark 3.10 (following Theorem 3.9) claims that for $n = 4^k$ ($k \ge 1$), $\rho(P_{4^k}; T) = 2 m_{\max} \min\{1/m_{\min}, 2/(3 c_{\min})\}$ in general, and $2/\sqrt{3}$ for equilateral triangles.
 - **Note**: On any equilateral triangle, for every $k \ge 1$, the exact covering radius is $\sqrt{3}\, a / (3 \cdot 2^k)$ and the exact separation radius is $\sqrt{3}\, a / (6 \cdot 2^k)$, so $\rho(P_{4^k}; T) = 2 \ne 2/\sqrt{3}$; moreover, at $k = 1$ on the unit equilateral triangle, $2 m_{\max} \min\{1/m_{\min}, 2/(3 c_{\min})\} = 2/\sqrt{3} \ne 2 = \rho(P_4; T)$, and at $k = 2$ on `skewTriangle`, $\rho(P_{16}; T) \ge 8 \ne 2\sqrt{901}/(3\sqrt{37})$.
@@ -44,7 +46,7 @@ Source text: `mcom-l-template_for_arxiv_v2.tex` (`arXiv:2511.07909v1`, Hengjun X
 - **Title**: *Constructive quasi-uniform sequences over triangles*
 - **Author(s)**: Hengjun Xu, Takashi Goda
 - **Copyright**: Copyright © 2026 Hengjun Xu, Takashi Goda (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.07909 (`arXiv:2511.07909v1`); DOI: https://doi.org/10.1090/mcom/4259; *Mathematics of Computation*
+- **Source**: https://arxiv.org/abs/2511.07909 (`arXiv:2511.07909v2`); DOI: https://doi.org/10.1090/mcom/4259; *Mathematics of Computation*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

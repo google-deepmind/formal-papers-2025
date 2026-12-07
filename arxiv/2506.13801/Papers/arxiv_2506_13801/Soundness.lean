@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laurenţiu Leuştean, Dafina Trufaş,
-   "Matching logic -- a new axiomatization", arXiv:2506.13801 (v1),
-   https://arxiv.org/abs/2506.13801v1. Original paper copyright (c) 2025 the author(s), licensed
+   "Matching logic -- a new axiomatization", arXiv:2506.13801 (v3),
+   https://arxiv.org/abs/2506.13801v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -13,11 +13,11 @@ module
 public import Papers.arxiv_2506_13801.Defs
 
 /-!
-# Soundness of Applicative Matching Logic Proof Systems and Counterexamples (`arXiv:2506.13801v1`)
+# Soundness of Applicative Matching Logic Proof Systems and Counterexamples (`arXiv:2506.13801v3`)
 
 Formalizes Section 2.4 (`soundness.tex:1-69`, Theorem `\label{soundness-AML-MG}`) of
 Laurenţiu Leuştean and Dafina Trufaş, *"Matching logic -- a new axiomatization"*
-(`arXiv:2506.13801v1`), establishing soundness of the new definedness calculus `𝒯_def`
+(`arXiv:2506.13801v3`), establishing soundness of the new definedness calculus `𝒯_def`
 (`tdefCalculus`) with respect to global definedness consequence `GlobalDefConsequence`, together
 with soundness of `𝒢ᶜ` (`gcCalculus`), `ℋ` (`hCalculus`), and the singleton/existence extension
 (`tdefSingletonCalculus`), consistency corollaries across arbitrary signatures and variable

@@ -40,7 +40,7 @@ Corresponds to `main-itp2026camera.tex` (Section 6, "Empirical pseudo-metric
 and covering numbers").
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -49,7 +49,7 @@ open scoped BigOperators
 namespace Papers.arxiv_2503_19605
 
 /-- Empirical $L^2(S)$ seminorm $\sqrt{n^{-1} \sum_{k=1}^n g(S_k)^2}$. -/
-def empiricalNorm {α : Type*} {n : ℕ} (S : Fin n → α) (g : α → ℝ) : ℝ :=
+@[expose] def empiricalNorm {α : Type*} {n : ℕ} (S : Fin n → α) (g : α → ℝ) : ℝ :=
   √((n : ℝ)⁻¹ * ∑ k : Fin n, (g (S k)) ^ 2)
 
 /-- Definitional expansion of `empiricalNorm`. -/
@@ -62,7 +62,7 @@ theorem empiricalNorm_nonneg {α : Type*} {n : ℕ} (S : Fin n → α) (g : α �
   Real.sqrt_nonneg _
 
 /-- Empirical $L^2(S)$ pseudometric $\sqrt{n^{-1} \sum_{k=1}^n (g_1(S_k) - g_2(S_k))^2}$. -/
-def empiricalDist {α : Type*} {n : ℕ} (S : Fin n → α) (g₁ g₂ : α → ℝ) : ℝ :=
+@[expose] def empiricalDist {α : Type*} {n : ℕ} (S : Fin n → α) (g₁ g₂ : α → ℝ) : ℝ :=
   empiricalNorm S (g₁ - g₂)
 
 /-- Definitional expansion of `empiricalDist`. -/
@@ -70,7 +70,7 @@ lemma empiricalDist_def {α : Type*} {n : ℕ} (S : Fin n → α) (g₁ g₂ : �
     empiricalDist S g₁ g₂ = empiricalNorm S (g₁ - g₂) := rfl
 
 /-- Normalized sample evaluation embedding of `g : α → ℝ` into `EuclideanSpace ℝ (Fin n)`. -/
-def empiricalEvalVec {α : Type*} {n : ℕ} (S : Fin n → α) (g : α → ℝ) :
+@[expose] def empiricalEvalVec {α : Type*} {n : ℕ} (S : Fin n → α) (g : α → ℝ) :
     EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun k : Fin n ↦ (√(n : ℝ))⁻¹ * g (S k))
 
@@ -101,16 +101,18 @@ theorem dist_empiricalEvalVec {α : Type*} {n : ℕ} (S : Fin n → α) (g₁ g�
 
 /-- Sample-restricted function space $\{F_i : i \in \iota\}$ realized inside
 `EuclideanSpace ℝ (Fin n)`. -/
-abbrev EmpiricalFunctionSpace {ι α : Type*} {n : ℕ} (F : ι → α → ℝ) (S : Fin n → α) : Type _ :=
+abbrev EmpiricalFunctionSpace {ι α : Type*} {n : ℕ}
+    (F : ι → α → ℝ) (S : Fin n → α) : Type _ :=
   Set.range (fun i : ι ↦ empiricalEvalVec S (F i))
 
 /-- Canonical projection from `ι` into `EmpiricalFunctionSpace F S`. -/
-def toEmpiricalFunctionSpace {ι α : Type*} {n : ℕ} (F : ι → α → ℝ) (S : Fin n → α) (i : ι) :
+@[expose] def toEmpiricalFunctionSpace {ι α : Type*} {n : ℕ}
+    (F : ι → α → ℝ) (S : Fin n → α) (i : ι) :
     EmpiricalFunctionSpace F S :=
   ⟨empiricalEvalVec S (F i), ⟨i, rfl⟩⟩
 
 /-- Recover a function `α → ℝ` from an element of `EmpiricalFunctionSpace F S`. -/
-def empiricalSpaceFunc {ι α : Type*} {n : ℕ} {F : ι → α → ℝ} {S : Fin n → α}
+@[expose] def empiricalSpaceFunc {ι α : Type*} {n : ℕ} {F : ι → α → ℝ} {S : Fin n → α}
     (v : EmpiricalFunctionSpace F S) : α → ℝ :=
   F v.2.choose
 

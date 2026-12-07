@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yves Le Jan, "Loop clusters on complete
-   graphs", arXiv:2504.16976 (v1), https://arxiv.org/abs/2504.16976. Original copyright (c)
+   graphs", arXiv:2504.16976 (v2), https://arxiv.org/abs/2504.16976. Original copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -51,7 +51,7 @@ killing rate `κ > 0`:
 ## Source correspondence
 
 Corresponds to Section 3 of `completeloops3-1.tex`
-(`arXiv:2504.16976v1`, lines 204–230):
+(`arXiv:2504.16976v2`, lines 204–230):
 * Lines 204–218 (Lemma 2, `\label{rnafu}`): cumulant asymptotic `c_d^(α) ~ α (d - 1)! n^(-d)`
   for `2 ≤ d`, exponential-tilt tail bound, and disproof at `d = 1`.
 * Line 229: asymptotic equivalence of connectedness and the single-`d`-gon event on an isolated

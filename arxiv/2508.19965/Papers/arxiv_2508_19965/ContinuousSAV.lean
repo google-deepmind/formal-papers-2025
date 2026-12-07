@@ -31,12 +31,12 @@ $\Omega = (0, L)^2$ under standard Lean axioms:
 - continuous bulk potential energy (`contBulkEnergy`), Ginzburg–Landau free energy (`contEnergy`),
   modified SAV energy (`contModifiedEnergy`), continuous exponential SAV ratio (`contESAVRatio`),
   and exact equivalence (`sav_system_iff_tFAC`) between the continuous SAV system
-  (`IsContSAVSystem`, `\eqref{sav_1}`) with $R(0) = E_1[\varphi(\cdot, 0)]$ and the original tFAC
-  equation (`\eqref{Model:tAC}`);
+  (`IsContSAVSystem`, Eq. (2.6)) with $R(0) = E_1[\varphi(\cdot, 0)]$ and the original tFAC
+  equation (Eq. (1.1));
 - Remark 1 Taylor expansion and quadratic error bound near $z = 1$ (`auxFunctional_taylor_integral`,
   `auxFunctional_taylor_bound`, `IsAuxFunctional.exists_quadratic_bound`);
 - explicit compactly supported piecewise cubic Hermite auxiliary functional `cutOffAuxFunctional`
-  (`\eqref{f_cut}`), reflection symmetry (`cutOffAuxFunctional_symm`), and verification of `(A1)`–
+  (Eq. (3.1)), reflection symmetry (`cutOffAuxFunctional_symm`), and verification of `(A1)`–
   `(A3)` with sharp constants $K_1 = 49 / 24$ and $K_2 = 1$ (`cutOffAuxFunctional_isAuxFunctional`,
   `cutOffAuxFunctional_deriv_seven_twentyfourths`).
 
@@ -57,13 +57,13 @@ $\Omega = (0, L)^2$ under standard Lean axioms:
 ## Source correspondence
 
 * `tFAC_sESAV_MBP.tex` (`arXiv:2508.19965`):
-  - `\eqref{AC:energy}`, `\eqref{def:energy_1}`, `\eqref{sav_1}`, and Assumptions `(A1)`–`(A3)`
+  - Eq. (1.2), Eq. (2.5), Eq. (2.6), and Assumptions `(A1)`–`(A3)`
     (L166–169, L330–351): `IsAuxFunctional`, `contBoxInner`, `contGradNormSq2D`, `contBulkEnergy`,
     `contEnergy`, `contModifiedEnergy`, `contModifiedEnergy_eq_contEnergy`, `contESAVRatio`,
     `contESAVRatio_self`, `IsContSAVSystem`, `sav_system_iff_tFAC`.
   - Remark 1 (L453–463): `auxFunctional_taylor_integral`, `auxFunctional_taylor_bound`,
     `IsAuxFunctional.exists_quadratic_bound`.
-  - `\eqref{f_cut}` (L777–791): `cutOffAuxFunctional`, `cutOffAuxFunctional_symm`,
+  - Eq. (3.1) (L777–791): `cutOffAuxFunctional`, `cutOffAuxFunctional_symm`,
     `cutOffAuxFunctional_deriv_seven_twentyfourths`, `cutOffAuxFunctional_isAuxFunctional`.
 
 ## Formalization Notes
@@ -186,7 +186,7 @@ noncomputable def contBulkEnergy (L : ℝ) (F : ℝ → ℝ) (u : ℝ × ℝ →
 lemma contBulkEnergy_def (L : ℝ) (F : ℝ → ℝ) (u : ℝ × ℝ → ℝ) :
     contBulkEnergy L F u = ∫ x in (0 : ℝ)..L, ∫ y in (0 : ℝ)..L, F (u (x, y)) := (rfl)
 
-/-- Continuous Ginzburg–Landau free energy (`\eqref{AC:energy}`):
+/-- Continuous Ginzburg–Landau free energy (Eq. (1.2)):
 $E[u] = \frac{\varepsilon^2}{2} \|\nabla u\|_{L^2}^2 + E_1[u]$. -/
 noncomputable def contEnergy (L ε : ℝ) (F : ℝ → ℝ) (u : ℝ × ℝ → ℝ) : ℝ :=
   (ε ^ 2 / 2) * contGradNormSq2D L u + contBulkEnergy L F u
@@ -195,7 +195,7 @@ noncomputable def contEnergy (L ε : ℝ) (F : ℝ → ℝ) (u : ℝ × ℝ → 
 lemma contEnergy_def (L ε : ℝ) (F : ℝ → ℝ) (u : ℝ × ℝ → ℝ) :
     contEnergy L ε F u = (ε ^ 2 / 2) * contGradNormSq2D L u + contBulkEnergy L F u := (rfl)
 
-/-- Continuous modified SAV energy (`\eqref{def:energy_1}`):
+/-- Continuous modified SAV energy (Eq. (2.5)):
 $\mathcal{E}[u, R] = \frac{\varepsilon^2}{2} \|\nabla u\|_{L^2}^2 + R$. -/
 noncomputable def contModifiedEnergy (L ε : ℝ) (u : ℝ × ℝ → ℝ) (R : ℝ) : ℝ :=
   (ε ^ 2 / 2) * contGradNormSq2D L u + R
@@ -205,7 +205,7 @@ lemma contModifiedEnergy_def (L ε : ℝ) (u : ℝ × ℝ → ℝ) (R : ℝ) :
     contModifiedEnergy L ε u R = (ε ^ 2 / 2) * contGradNormSq2D L u + R := (rfl)
 
 /-- Equivalence of the modified energy $\mathcal{E}[u, R]$ and original energy $E[u]$ when
-$R = E_1[u]$ (`\eqref{def:energy_1}`). -/
+$R = E_1[u]$ (Eq. (2.5)). -/
 @[simp, grind =] theorem contModifiedEnergy_eq_contEnergy (L ε : ℝ) (F : ℝ → ℝ)
     (u : ℝ × ℝ → ℝ) :
     contModifiedEnergy L ε u (contBulkEnergy L F u) = contEnergy L ε F u := (rfl)
@@ -223,7 +223,7 @@ lemma contESAVRatio_def (L : ℝ) (F : ℝ → ℝ) (u : ℝ × ℝ → ℝ) (R 
     contESAVRatio L F u (contBulkEnergy L F u) = 1 :=
   div_self (Real.exp_ne_zero _)
 
-/-- Continuous exponential SAV-reformulated tFAC system (`\eqref{sav_1}`, L336–342) on
+/-- Continuous exponential SAV-reformulated tFAC system (Eq. (2.6), L336–342) on
 $\mathbb{R}^2 \times (0, T]$:
 ${}_0^C D_t^\alpha \varphi = m (\varepsilon^2 \Delta \varphi + V(g(\varphi, R)) f(\varphi))$ and
 $R'(t) = -V(g(\varphi, R)) (f(\varphi), \partial_t \varphi)$. -/
@@ -308,10 +308,13 @@ private lemma abs_auxFunctional_exp_sub_one_le {V : ℝ → ℝ} {K1 K2 y : ℝ}
     _ ≤ K1 * (Real.exp 1 * |y|) := mul_le_mul_of_nonneg_left hexp_lip hV.K1_pos.le
     _ = (K1 * Real.exp 1) * |y| := by ring
 
-private lemma eq_zero_on_Icc_of_deriv_le_abs {T C : ℝ} {y : ℝ → ℝ}
+private lemma eq_zero_on_Icc_of_deriv_le_integrable {T C : ℝ} {y y' M : ℝ → ℝ}
     (hC : 0 ≤ C) (hcont : ContinuousOn y (Icc 0 T))
-    (hdiff : ∀ t ∈ Ioo 0 T, HasDerivAt y (deriv y t) t) (hy0 : y 0 = 0)
-    (hbound : ∀ t ∈ Ioo 0 T, |y t| ≤ 1 → |deriv y t| ≤ C * |y t|) :
+    (hdiff : ∀ t ∈ Ioo 0 T, HasDerivAt y (y' t) t) (hy0 : y 0 = 0)
+    (hy'_int : MeasureTheory.IntegrableOn y' (Ioo 0 T) MeasureTheory.volume)
+    (hM_nn : ∀ t ∈ Ioo 0 T, 0 ≤ M t)
+    (hM_int : MeasureTheory.IntegrableOn M (Ioo 0 T) MeasureTheory.volume)
+    (hbound : ∀ t ∈ Ioo 0 T, |y t| ≤ 1 → |y' t| ≤ C * M t * |y t|) :
     ∀ t ∈ Icc 0 T, y t = 0 := by
   by_contra hnot; push Not at hnot
   obtain ⟨tbar, htbar, hne_tbar⟩ := hnot
@@ -345,13 +348,22 @@ private lemma eq_zero_on_Icc_of_deriv_le_abs {T C : ℝ} {y : ℝ → ℝ}
     have htEq : tbar = T := le_antisymm htbar.2 (hEq ▸ ht0_le_tbar)
     exact hne_tbar (htEq ▸ hEq ▸ hyt0)
   obtain ⟨δ₁, hδ₁, hball₁⟩ := Metric.continuousWithinAt_iff.mp (hcont t0 ht0_Icc) 1 zero_lt_one
-  let δ := min (δ₁ / 2) (1 / (2 * (C + 1)))
-  have hδ_pos : 0 < δ := lt_min (half_pos hδ₁) (by positivity)
-  let t1 := min T (t0 + δ)
-  have ht0_lt_t1 : t0 < t1 := lt_min ht0_lt_T (lt_add_of_pos_right t0 hδ_pos)
-  have ht1_le_T : t1 ≤ T := min_le_left _ _
+  have hM_intv : IntervalIntegrable M MeasureTheory.volume t0 T :=
+    (intervalIntegrable_iff_integrableOn_Ioo_of_le ht0_lt_T.le).mpr
+      (hM_int.mono_set (Ioo_subset_Ioo ht0_nn le_rfl))
+  have hG_cont : ContinuousOn (fun t ↦ ∫ s in t0..t, M s) (Icc t0 T) :=
+    uIcc_of_le ht0_lt_T.le ▸
+      intervalIntegral.continuousOn_primitive_interval' hM_intv left_mem_uIcc
+  have hC1_pos : 0 < C + 1 := by linarith
+  obtain ⟨δ₂, hδ₂, hball₂⟩ := Metric.continuousWithinAt_iff.mp
+    (hG_cont t0 ⟨le_rfl, ht0_lt_T.le⟩) (1 / (2 * (C + 1))) (by positivity)
+  let δ := min (δ₁ / 2) (δ₂ / 2)
+  have hδ_pos : 0 < δ := lt_min (half_pos hδ₁) (half_pos hδ₂)
+  let t1 := min ((t0 + T) / 2) (t0 + δ)
+  have ht0_lt_t1 : t0 < t1 := lt_min (by linarith) (lt_add_of_pos_right t0 hδ_pos)
+  have ht1_lt_T : t1 < T := lt_of_le_of_lt (min_le_left _ _) (by linarith)
   have hy_le_one : ∀ s ∈ Icc t0 t1, |y s| ≤ 1 := fun s hs ↦ by
-    have hs_Icc : s ∈ Icc 0 T := ⟨ht0_nn.trans hs.1, hs.2.trans ht1_le_T⟩
+    have hs_Icc : s ∈ Icc 0 T := ⟨ht0_nn.trans hs.1, hs.2.trans ht1_lt_T.le⟩
     have hd : dist s t0 < δ₁ := by
       rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr hs.1)]
       have : t1 ≤ t0 + δ := min_le_right _ _
@@ -360,55 +372,116 @@ private lemma eq_zero_on_Icc_of_deriv_le_abs {T C : ℝ} {y : ℝ → ℝ}
     have hm := hball₁ hs_Icc hd
     rw [Real.dist_eq, hyt0, sub_zero] at hm
     exact hm.le
+  have hG_t1_le : C * (∫ s in t0..t1, M s) ≤ 1 / 2 := by
+    have ht1_Icc : t1 ∈ Icc t0 T := ⟨ht0_lt_t1.le, ht1_lt_T.le⟩
+    have hd : dist t1 t0 < δ₂ := by
+      rw [Real.dist_eq, abs_of_pos (sub_pos.mpr ht0_lt_t1)]
+      have : t1 ≤ t0 + δ := min_le_right _ _
+      have : δ ≤ δ₂ / 2 := min_le_right _ _
+      linarith
+    have hm := hball₂ ht1_Icc hd
+    rw [intervalIntegral.integral_same, Real.dist_eq, sub_zero] at hm
+    have hG_le : (∫ s in t0..t1, M s) ≤ 1 / (2 * (C + 1)) := (le_abs_self _).trans hm.le
+    have hmul : C * (∫ s in t0..t1, M s) ≤ C / (2 * (C + 1)) := by
+      calc C * (∫ s in t0..t1, M s)
+          ≤ C * (1 / (2 * (C + 1))) := mul_le_mul_of_nonneg_left hG_le hC
+        _ = C / (2 * (C + 1)) := by ring
+    have hhalf : C / (2 * (C + 1)) ≤ 1 / 2 := by
+      rw [div_le_div_iff₀ (by positivity) zero_lt_two]
+      linarith
+    exact hmul.trans hhalf
   obtain ⟨u, huS, hu_lt⟩ := exists_lt_of_csInf_lt hS_ne ht0_lt_t1
   have hu_Icc : u ∈ Icc t0 t1 := ⟨csInf_le hS_bdd huS, hu_lt.le⟩
   have hcont_abs : ContinuousOn (fun s ↦ |y s|) (Icc t0 t1) :=
     (continuous_abs.comp_continuousOn hcont).mono
-      fun s hs ↦ ⟨ht0_nn.trans hs.1, hs.2.trans ht1_le_T⟩
+      fun s hs ↦ ⟨ht0_nn.trans hs.1, hs.2.trans ht1_lt_T.le⟩
   obtain ⟨sstar, hsstar, hmax⟩ :=
     isCompact_Icc.exists_isMaxOn ⟨t0, le_rfl, ht0_lt_t1.le⟩ hcont_abs
   have hpos_max : 0 < |y sstar| := lt_of_lt_of_le (abs_pos.mpr huS.2) (hmax hu_Icc)
   have ht0_lt_sstar : t0 < sstar := lt_of_le_of_ne hsstar.1 fun hEq ↦ by
     rw [← hEq, hyt0, abs_zero] at hpos_max; exact lt_irrefl 0 hpos_max
-  obtain ⟨c, hc_Ioo, hc_eq⟩ := exists_hasDerivAt_eq_slope y (deriv y) ht0_lt_sstar
-    (hcont.mono fun s hs ↦ ⟨ht0_nn.trans hs.1, hs.2.trans (hsstar.2.trans ht1_le_T)⟩)
-    (fun s hs ↦ hdiff s ⟨ht0_nn.trans_lt hs.1, hs.2.trans_le (hsstar.2.trans ht1_le_T)⟩)
-  have hc_sub : 0 < sstar - t0 := sub_pos.mpr ht0_lt_sstar
-  rw [hyt0, sub_zero, eq_div_iff hc_sub.ne'] at hc_eq
-  have hc_Icc : c ∈ Icc t0 t1 := ⟨hc_Ioo.1.le, hc_Ioo.2.le.trans hsstar.2⟩
-  have hc_in : c ∈ Ioo 0 T :=
-    ⟨ht0_nn.trans_lt hc_Ioo.1, hc_Ioo.2.trans_le (hsstar.2.trans ht1_le_T)⟩
-  have hdc : |deriv y c| ≤ C * |y sstar| :=
-    (hbound c hc_in (hy_le_one c hc_Icc)).trans (mul_le_mul_of_nonneg_left (hmax hc_Icc) hC)
-  have habs_eq : |y sstar| = |deriv y c| * (sstar - t0) := by
-    rw [← hc_eq, abs_mul, abs_of_pos hc_sub]
-  have hstep_le : sstar - t0 ≤ 1 / (2 * (C + 1)) := by
-    have : t1 ≤ t0 + δ := min_le_right _ _
-    have : δ ≤ 1 / (2 * (C + 1)) := min_le_right _ _
-    linarith [hsstar.2]
-  have hprod : |y sstar| ≤ (C * |y sstar|) * (1 / (2 * (C + 1))) :=
-    habs_eq.trans_le (mul_le_mul hdc hstep_le hc_sub.le (mul_nonneg hC hpos_max.le))
-  have hden : 0 < 2 * (C + 1) := by positivity
-  rw [mul_one_div, le_div_iff₀ hden] at hprod
-  nlinarith
+  obtain ⟨δ₃, hδ₃, hball₃⟩ := Metric.continuousWithinAt_iff.mp (hcont t0 ht0_Icc)
+    (|y sstar| / 4) (by positivity)
+  let a := t0 + min ((sstar - t0) / 2) (δ₃ / 2)
+  have ha_pos : 0 < min ((sstar - t0) / 2) (δ₃ / 2) :=
+    lt_min (half_pos (sub_pos.mpr ht0_lt_sstar)) (half_pos hδ₃)
+  have ht0_lt_a : t0 < a := lt_add_of_pos_right t0 ha_pos
+  have ha_lt_sstar : a < sstar := by
+    have : min ((sstar - t0) / 2) (δ₃ / 2) ≤ (sstar - t0) / 2 := min_le_left _ _
+    linarith [sub_pos.mpr ht0_lt_sstar]
+  have ha_Icc : a ∈ Icc 0 T :=
+    ⟨ht0_nn.trans ht0_lt_a.le, (ha_lt_sstar.le.trans hsstar.2).trans ht1_lt_T.le⟩
+  have hya_lt : |y a| < |y sstar| / 4 := by
+    have hd : dist a t0 < δ₃ := by
+      rw [Real.dist_eq, abs_of_pos (sub_pos.mpr ht0_lt_a)]
+      have : min ((sstar - t0) / 2) (δ₃ / 2) ≤ δ₃ / 2 := min_le_right _ _
+      linarith
+    have hm := hball₃ ha_Icc hd
+    rwa [Real.dist_eq, hyt0, sub_zero] at hm
+  have has_sub : Icc a sstar ⊆ Ioo 0 T := fun s hs ↦
+    ⟨ht0_nn.trans_lt (lt_of_lt_of_le ht0_lt_a hs.1),
+      lt_of_le_of_lt (hs.2.trans hsstar.2) ht1_lt_T⟩
+  have hy'_intv : IntervalIntegrable y' MeasureTheory.volume a sstar :=
+    (intervalIntegrable_iff_integrableOn_Ioo_of_le ha_lt_sstar.le).mpr
+      (hy'_int.mono_set (Ioo_subset_Ioo (ht0_nn.trans_lt ht0_lt_a).le
+        ((hsstar.2).trans ht1_lt_T.le)))
+  have hftc : ∫ s in a..sstar, y' s = y sstar - y a :=
+    intervalIntegral.integral_eq_sub_of_hasDerivAt
+      (fun s hs ↦ hdiff s (has_sub (uIcc_of_le ha_lt_sstar.le ▸ hs))) hy'_intv
+  have hM_intv_sub : IntervalIntegrable M MeasureTheory.volume a sstar :=
+    hM_intv.mono_set (uIcc_subset_uIcc
+      (by rw [uIcc_of_le ht0_lt_T.le]; exact ⟨ht0_lt_a.le, ha_Icc.2⟩)
+      (by rw [uIcc_of_le ht0_lt_T.le]
+          exact ⟨(ht0_lt_a.trans ha_lt_sstar).le, hsstar.2.trans ht1_lt_T.le⟩))
+  have hM_nn_sub : 0 ≤ᵐ[MeasureTheory.volume.restrict (Ioc t0 t1)] M :=
+    (MeasureTheory.ae_restrict_iff' measurableSet_Ioc).mpr
+      (Filter.Eventually.of_forall fun s hs ↦
+        hM_nn s ⟨ht0_nn.trans_lt hs.1, hs.2.trans_lt ht1_lt_T⟩)
+  have hdiff_le : |y sstar - y a| ≤ (1 / 2) * |y sstar| := by
+    rw [← hftc]
+    calc |∫ s in a..sstar, y' s|
+        ≤ ∫ s in a..sstar, |y' s| := intervalIntegral.abs_integral_le_integral_abs ha_lt_sstar.le
+      _ ≤ ∫ s in a..sstar, (C * |y sstar|) * M s := by
+          refine intervalIntegral.integral_mono_on ha_lt_sstar.le hy'_intv.norm
+            (hM_intv_sub.const_mul (C * |y sstar|)) fun s hs ↦ ?_
+          have hs_Icc : s ∈ Icc t0 t1 := ⟨ht0_lt_a.le.trans hs.1, hs.2.trans hsstar.2⟩
+          have h1 := hbound s (has_sub hs) (hy_le_one s hs_Icc)
+          have h2 : |y s| ≤ |y sstar| := hmax hs_Icc
+          have h3 : C * M s * |y s| ≤ C * M s * |y sstar| :=
+            mul_le_mul_of_nonneg_left h2 (mul_nonneg hC (hM_nn s (has_sub hs)))
+          exact h1.trans (h3.trans_eq (by ring))
+      _ = (C * |y sstar|) * ∫ s in a..sstar, M s := intervalIntegral.integral_const_mul _ _
+      _ ≤ (C * |y sstar|) * ∫ s in t0..t1, M s := by
+          refine mul_le_mul_of_nonneg_left ?_ (mul_nonneg hC hpos_max.le)
+          exact intervalIntegral.integral_mono_interval ht0_lt_a.le ha_lt_sstar.le hsstar.2
+            hM_nn_sub (hM_intv.mono_set (uIcc_subset_uIcc
+              (by rw [uIcc_of_le ht0_lt_T.le]; exact ⟨le_rfl, ht0_lt_T.le⟩)
+              (by rw [uIcc_of_le ht0_lt_T.le]; exact ⟨ht0_lt_t1.le, ht1_lt_T.le⟩)))
+      _ = |y sstar| * (C * ∫ s in t0..t1, M s) := by ring
+      _ ≤ |y sstar| * (1 / 2) := mul_le_mul_of_nonneg_left hG_t1_le hpos_max.le
+      _ = (1 / 2) * |y sstar| := mul_comm _ _
+  have htri : |y sstar| ≤ |y sstar - y a| + |y a| := by
+    simpa [sub_add_cancel] using abs_add_le (y sstar - y a) (y a)
+  linarith
 
-/-- **Equivalence of the continuous SAV reformulation (`\eqref{sav_1}`) and the tFAC equation
-(`\eqref{Model:tAC}`)**: under `IsAuxFunctional V K1 K2`, initial compatibility
+/-- **Equivalence of the continuous SAV reformulation (Eq. (2.6)) and the tFAC equation
+(Eq. (1.1))**: under `IsAuxFunctional V K1 K2`, initial compatibility
 $R(0) = E_1[\varphi(\cdot, 0)]$, and the chain-rule identity
 $\frac{\mathrm{d}}{\mathrm{d}t} E_1[\varphi(\cdot, t)] = -(f(\varphi), \partial_t \varphi)$ with
-bounded pairing on $(0, T)$, `(φ, R)` solves `IsContSAVSystem` on $[0, T]$ if and only if `φ`
-solves the original tFAC equation on $(0, T]$ and $R(t) = E_1[\varphi(\cdot, t)]$ holds for all
-$t \in [0, T]$. -/
-theorem sav_system_iff_tFAC {α L T m ε K1 K2 B : ℝ} {F f V : ℝ → ℝ}
+$L^1(0, T)$-integrable pairing on $(0, T)$, `(φ, R)` solves `IsContSAVSystem` on $[0, T]$ if and
+only if `φ` solves the original tFAC equation on $(0, T]$ and $R(t) = E_1[\varphi(\cdot, t)]$ holds
+for all $t \in [0, T]$. -/
+theorem sav_system_iff_tFAC {α L T m ε K1 K2 : ℝ} {F f V : ℝ → ℝ}
     {φ : ℝ × ℝ → ℝ → ℝ} {R : ℝ → ℝ}
-    (hB : 0 ≤ B) (hV : IsAuxFunctional V K1 K2)
+    (hV : IsAuxFunctional V K1 K2)
     (hR_cont : ContinuousOn R (Icc 0 T))
     (hE1_cont : ContinuousOn (fun t ↦ contBulkEnergy L F (fun q ↦ φ q t)) (Icc 0 T))
     (hchain : ∀ t ∈ Ioc 0 T,
       HasDerivWithinAt (fun s ↦ contBulkEnergy L F (fun q ↦ φ q s))
         (-contBoxInner L (fun q ↦ f (φ q t)) (fun q ↦ deriv (φ q) t)) (Icc 0 T) t)
-    (hbdd : ∀ t ∈ Ioo 0 T,
-      |contBoxInner L (fun q ↦ f (φ q t)) (fun q ↦ deriv (φ q) t)| ≤ B)
+    (hint : MeasureTheory.IntegrableOn
+      (fun t ↦ contBoxInner L (fun q ↦ f (φ q t)) (fun q ↦ deriv (φ q) t))
+      (Ioo 0 T) MeasureTheory.volume)
     (hinit : R 0 = contBulkEnergy L F (fun q ↦ φ q 0)) :
     IsContSAVSystem α L T m ε F f V φ R ↔
       (∀ p, ∀ t ∈ Ioc 0 T,
@@ -419,12 +492,12 @@ theorem sav_system_iff_tFAC {α L T m ε K1 K2 B : ℝ} {F f V : ℝ → ℝ}
   constructor
   · rintro ⟨hpde_sav, hR_ode⟩
     let y : ℝ → ℝ := fun t ↦ R t - E1 t
+    let M : ℝ → ℝ := fun t ↦ |contBoxInner L (fun q ↦ f (φ q t)) (fun q ↦ deriv (φ q) t)|
+    let y' : ℝ → ℝ := fun t ↦
+      (1 - V (Real.exp (y t))) * contBoxInner L (fun q ↦ f (φ q t)) (fun q ↦ deriv (φ q) t)
     have hy_cont : ContinuousOn y (Icc 0 T) := hR_cont.sub hE1_cont
     have hy0 : y 0 = 0 := sub_eq_zero.mpr hinit
-    have hy_deriv : ∀ t ∈ Ioo 0 T,
-        HasDerivAt y
-          ((1 - V (Real.exp (y t))) *
-            contBoxInner L (fun q ↦ f (φ q t)) (fun q ↦ deriv (φ q) t)) t := fun t ht ↦ by
+    have hy_deriv : ∀ t ∈ Ioo 0 T, HasDerivAt y (y' t) t := fun t ht ↦ by
       have ht_ioc : t ∈ Ioc 0 T := ⟨ht.1, ht.2.le⟩
       have hnhds : Icc 0 T ∈ 𝓝 t := Icc_mem_nhds ht.1 ht.2
       have hR_at := (hR_ode t ht_ioc).hasDerivAt hnhds
@@ -432,22 +505,33 @@ theorem sav_system_iff_tFAC {α L T m ε K1 K2 B : ℝ} {F f V : ℝ → ℝ}
       have hrat : contESAVRatio L F (fun q ↦ φ q t) (R t) = Real.exp (y t) := by
         rw [contESAVRatio_def, ← Real.exp_sub]
       rw [hrat] at hR_at
-      exact (hR_at.sub hE1_at).congr_deriv (by ring)
-    have hC_nn : 0 ≤ K1 * Real.exp 1 * B :=
-      mul_nonneg (mul_nonneg hV.K1_pos.le (Real.exp_pos 1).le) hB
+      exact (hR_at.sub hE1_at).congr_deriv (by dsimp [y']; ring)
+    have hy'_int : MeasureTheory.IntegrableOn y' (Ioo 0 T) MeasureTheory.volume := by
+      have hg_cont : ContinuousOn (fun t ↦ 1 - V (Real.exp (y t))) (Ioo 0 T) :=
+        ((continuous_const.sub (hV.continuous.comp Real.continuous_exp)).comp_continuousOn
+          hy_cont).mono Ioo_subset_Icc_self
+      have hg_meas : MeasureTheory.AEStronglyMeasurable (fun t ↦ 1 - V (Real.exp (y t)))
+          (MeasureTheory.volume.restrict (Ioo 0 T)) :=
+        hg_cont.aestronglyMeasurable measurableSet_Ioo
+      have hg_bdd : ∀ᵐ t ∂(MeasureTheory.volume.restrict (Ioo 0 T)),
+          ‖1 - V (Real.exp (y t))‖ ≤ 1 + K2 := Filter.Eventually.of_forall fun t ↦ by
+        rw [Real.norm_eq_abs]
+        have h1 : 0 ≤ V (Real.exp (y t)) := hV.nonneg _
+        have h2 : V (Real.exp (y t)) ≤ K2 := hV.le_K2 _
+        exact abs_sub_le_iff.mpr ⟨by linarith, by linarith⟩
+      exact hint.bdd_mul hg_meas hg_bdd
+    have hC_nn : 0 ≤ K1 * Real.exp 1 := mul_nonneg hV.K1_pos.le (Real.exp_pos 1).le
     have hy_zero : ∀ t ∈ Icc 0 T, y t = 0 :=
-      eq_zero_on_Icc_of_deriv_le_abs hC_nn hy_cont
-        (fun t ht ↦ (hy_deriv t ht).differentiableAt.hasDerivAt) hy0
-        fun t ht hyt ↦ by
-          rw [(hy_deriv t ht).deriv, abs_mul, abs_sub_comm]
+      eq_zero_on_Icc_of_deriv_le_integrable hC_nn hy_cont hy_deriv hy0 hy'_int
+        (fun t _ ↦ abs_nonneg _) hint.norm fun t _ hyt ↦ by
+          dsimp [y', M]
+          rw [abs_mul, abs_sub_comm]
           have h1 := abs_auxFunctional_exp_sub_one_le hV hyt
-          have h2 := hbdd t ht
           calc |V (Real.exp (y t)) - 1| *
                 |contBoxInner L (fun q ↦ f (φ q t)) (fun q ↦ deriv (φ q) t)|
-              ≤ ((K1 * Real.exp 1) * |y t|) * B :=
-                mul_le_mul h1 h2 (abs_nonneg _)
-                  (mul_nonneg (mul_nonneg hV.K1_pos.le (Real.exp_pos 1).le) (abs_nonneg _))
-            _ = (K1 * Real.exp 1 * B) * |y t| := by ring
+              ≤ ((K1 * Real.exp 1) * |y t|) * M t :=
+                mul_le_mul_of_nonneg_right h1 (abs_nonneg _)
+            _ = (K1 * Real.exp 1) * M t * |y t| := by ring
     have hRE1 : ∀ t ∈ Icc 0 T, R t = E1 t := fun t ht ↦ sub_eq_zero.mp (hy_zero t ht)
     refine ⟨fun p t ht ↦ ?_, hRE1⟩
     have hEq := hRE1 t ⟨ht.1.le, ht.2⟩

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ethan Torres, Ramavarapu Sreenivas, Richard
    Sowers, "Path Enumeration by Position-Visit Counts in Recombining Trinomial Trees",
-   arXiv:2510.02727 (v1), https://arxiv.org/abs/2510.02727v1. Original paper copyright (c) 2026
+   arXiv:2510.02727 (v2), https://arxiv.org/abs/2510.02727v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Tactic
 # Fixed-Transition Euler-Trail Enumeration and Last-Exit Reindexing
 
 Formalizes Lemma from
-Appendix M of `arXiv:2510.02727v1`:
+Appendix M of `arXiv:2510.02727v2`:
 
 - `transitionMultigraph N` on finite vertex type `V` with `N u v` parallel edges from `u` to `v`.
 - `eulerTrailSeqs N s t` of length-`(∑ u, ∑ v, N u v)` vertex walks from `s` to `t` realizing `N`.

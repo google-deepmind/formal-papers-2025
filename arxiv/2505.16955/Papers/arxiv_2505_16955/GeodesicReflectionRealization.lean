@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roger Casals, Kenton Ke, "Boundedness
-   criteria for real quivers of rank 3", arXiv:2505.16955 (v1),
+   criteria for real quivers of rank 3", arXiv:2505.16955 (v3),
    https://arxiv.org/abs/2505.16955, DOI: https://doi.org/10.5802/alco.481. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ public import Papers.arxiv_2505_16955.MutationCyclicRealization
 
 Proves from first principles under standard Lean axioms the spherical, Euclidean, and hyperbolic
 geodesic reflection realizations and their quiver-level boundedness/unboundedness consequences in
-Section 3 (`main.tex` lines 668--722) of `arXiv:2505.16955v1`, without importing the analytical
+Section 3 (`main.tex` lines 668--722) of `arXiv:2505.16955v3`, without importing the analytical
 `MainCriteria` module:
 
 1. **Spherical, Euclidean, and hyperbolic realizations (`[FT2017, Theorem 4.4]`)**:

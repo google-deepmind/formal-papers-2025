@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
   Adapted (AI-generated Lean 4 formalization) from: Xiangge Liu, Yong Lu, Caili Jia, Qiannan
   Zhou, Yue Cui, "Distance signless Laplacian spectral radius and tough graphs involving
-  minimun degree", arXiv:2504.07501, https://arxiv.org/abs/2504.07501v1. Public domain dedication
+  minimun degree", arXiv:2504.07501, https://arxiv.org/abs/2504.07501v2. Public domain dedication
   under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
   warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
   formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 # Distance Signless Laplacian Spectral Radius and `1`-Tough Graphs with Minimum Degree
 
 Analyzes the minimum-degree distance signless Laplacian spectral criterion for `1`-toughness in
-`arXiv:2504.07501v1` on canonical `SimpleGraph` carriers under standard Lean axioms:
+`arXiv:2504.07501v2` on canonical `SimpleGraph` carriers under standard Lean axioms:
 1. Establishes the spectral lower bound `2 * n + 4 * δ - 2 < η₁(K_δ ∨ (K_{n - 2δ} + δ K₁))` for
    `δ ≥ 2` and `n ≥ 11 * δ`, and proves that `K₁ ∨ (K_{n - δ - 1} + K_δ)` satisfies
    `η₁(K₁ ∨ (K_{n - δ - 1} + K_δ)) < η₁(K_δ ∨ (K_{n - 2δ} + δ K₁))`, refuting Theorem 1.1 as
@@ -60,7 +60,7 @@ Analyzes the minimum-degree distance signless Laplacian spectral criterion for `
   `1`-toughness of `K_s ∨ (K_a + K_p)` (`s ≥ 2`) and non-degenerate intended-domain witnesses.
 
 ## Source correspondence
-- `arXiv:2504.07501v1` (`lu.tex`, Theorem 1.1 at lines 102–105 and
+- `arXiv:2504.07501v2` (`lu.tex`, Theorem 1.1 at lines 102–105 and
   Section 2 proof at lines 470–837).
 
 ## Formalization Notes

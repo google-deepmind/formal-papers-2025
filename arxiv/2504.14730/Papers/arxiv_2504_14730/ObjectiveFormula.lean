@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Atefeh Gilani, Juan Felipe Gomez, Shahab
    Asoodeh, Flavio P. Calmon, Oliver Kosut, Lalitha Sankar, "Optimizing Noise Distributions for
-   Differential Privacy", arXiv:2504.14730 (v1), https://arxiv.org/abs/2504.14730. Original
+   Differential Privacy", arXiv:2504.14730 (v2), https://arxiv.org/abs/2504.14730. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Group.Measure
 
 This module formalizes the pointwise Hellinger integral analysis from Section 3.2 (Eq. (24)
 `eq:obj-func`), Section 4 (`main.tex:868`), and Appendix C (`proof:thm-rdp-obj`,
-`main.tex:1044-1134`) of Gilani et al. (`arXiv:2504.14730v1`), together with the validity range
+`main.tex:1044-1134`) of Gilani et al. (`arXiv:2504.14730v2`), together with the validity range
 $t \le 2N + 1$ of Eq. (24) and a sharpness counterexample for $t > 2N + 1$.
 
 ## Main declarations
@@ -56,7 +56,7 @@ $t \le 2N + 1$ of Eq. (24) and a sharpness counterexample for $t > 2N + 1$.
 
 ## Formalization notes
 
-In `arXiv:2504.14730v1`, the Theorem 3.6 objective formula (`main.tex:526-528`) and Appendix C
+In `arXiv:2504.14730v2`, the Theorem 3.6 objective formula (`main.tex:526-528`) and Appendix C
 (`main.tex:1103-1105`, `1118-1121`, `1127-1134`) split $\sum_{j = -t - N}^{N} w_{t+j}^\alpha
 w_j^{1-\alpha}$ (`main.tex:1101`, `gObjUnrestricted`) into $[-t - N, -N - 1]$, $[-N, N - t]$, and
 $[N - t + 1, N]$ (`gObjFormula`). When $t \le 2N + 1$, these intervals partition $[-t - N, N]$

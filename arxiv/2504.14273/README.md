@@ -1,13 +1,15 @@
 # Elliptic Virtual Structure Constants and Gromov–Witten Invariants for Complete Intersections in Weighted Projective Space
 
-Lean 4 formalization of M. Jinzenji and K. Kuwata, *"Elliptic Virtual Structure Constants and Gromov–Witten Invariants for Complete Intersections in Weighted Projective Space"*, *SIGMA* **22** (2026), 023, `arXiv:2504.14273v2`, DOI `10.3842/SIGMA.2026.023`.
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of M. Jinzenji and K. Kuwata, *"Elliptic Virtual Structure Constants and Gromov–Witten Invariants for Complete Intersections in Weighted Projective Space"*, *SIGMA* **22** (2026), 023, `arXiv:2504.14273v5`, DOI `10.3842/SIGMA.2026.023`.
 
 ## Source & Attribution
 
 - **Title**: *Elliptic Virtual Structure Constants and Gromov–Witten Invariants for Complete Intersections in Weighted Projective Space*
 - **Author(s)**: Masao Jinzenji, Ken Kuwata
 - **Copyright**: Copyright © 2026 Masao Jinzenji, Ken Kuwata (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.14273 (`arXiv:2504.14273v2`); DOI: https://doi.org/10.3842/SIGMA.2026.023; SIGMA 22 (2026), 023, 24 pages
+- **Source**: https://arxiv.org/abs/2504.14273 (`arXiv:2504.14273v5`); DOI: https://doi.org/10.3842/SIGMA.2026.023; SIGMA 22 (2026), 023, 24 pages
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint/published paper. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -44,44 +46,44 @@ All declarations live in `namespace Papers.arxiv_2504_14273` and are exported vi
 ## Formalization Notes
 
 This section documents mathematical discrepancies observed while formalizing
-`sigma26-023.tex` (`arXiv:2504.14273v2`,
+`sigma26-023.tex` (`arXiv:2504.14273v5`,
 *SIGMA* 22 (2026), 023, DOI `10.3842/SIGMA.2026.023`). All items below are
 repairable typographical or indexing slips in the source manuscript (none
 invalidates the paper's virtual structure constant framework or numerical tables);
 each discrepancy is proved explicitly via a genuine counterexample on canonical
 carriers and repaired under standard Lean axioms in `Papers.arxiv_2504_14273`.
 
-1. **Singular locus of weighted projective space $P(1, 1, 1, 2, 5)$ (`sigma26-023.tex`, Section 2, line 120; `arXiv:2504.14273v2`)**
+1. **Singular locus of weighted projective space $P(1, 1, 1, 2, 5)$ (`sigma26-023.tex`, Section 2, line 120; `arXiv:2504.14273v5`)**
    - *Source text*: Line 120 states: *"The singular locus of the weighted projective spaces treated in this paper is always a single point."*
    - *Mathematical issue*: For $P(1, 1, 1, 2, 5)$ (introduced on line 143 and studied in Section 5.2), toric singularity criterion (i) (line 113) identifies two distinct $0$-dimensional singular strata: $(0 : 0 : 0 : 1 : 0)$ and $(0 : 0 : 0 : 0 : 1)$ (corresponding to codimension-$4$ cones omitting $v_4$ and $v_5$, respectively).
    - *Lean verification and resolution*: `Papers.arxiv_2504_14273.singPtP11125_four_ne_five`, `Papers.arxiv_2504_14273.toricSingularLocus_weightsP11125`, and `Papers.arxiv_2504_14273.not_subsingleton_toricSingularLocus_weightsP11125` in `Papers/arxiv_2504_14273/WeightedCompleteIntersection.lean` prove that `toricSingularLocus weightsP11125` consists of precisely two distinct points. The explicit decic Calabi–Yau hypersurface `cyP11125_10` avoids both points (`disjoint_orbitZeroLocus_cyP11125_10_singularLocus`).
 
-2. **Moduli space dimension and genus-$0$ / genus-$1$ selection rules (`sigma26-023.tex`, Section 3, lines 165, 170–171 (Equation (3.1)), and line 227; `arXiv:2504.14273v2`)**
+2. **Moduli space dimension and genus-$0$ / genus-$1$ selection rules (`sigma26-023.tex`, Section 3, lines 165, 170–171 (Equation (3.1)), and line 227; `arXiv:2504.14273v5`)**
    - *Source text*: Lines 165 and 170–171 write $N - m - 1 + (\sum a_i - \sum k_j) d + (3g - 3) + \sum_{a=2}^{N-m-1} n_a$ (missing the factor $(1 - g)$ multiplying $N - m - 1$), while line 227 prints $(\sum a_i - \sum k_j) d + N - m - 2 = \sum_{j=0}^{N-m-1} n_j (j - 1)$ at $g = 0$ (missing the $-2$ from $3g - 3 + 1$ when shifting the summation lower limit from $j = 2$ to $j = 0$).
    - *Mathematical issue*: At $g = 1$, the unscaled formula retains $(N - m - 1)$ instead of vanishing, whereas line 228 correctly omits $N - m - 1$; at $g = 0$, substituting $(3 \cdot 0 - 3) + (1 - 0)(N - m - 1) = N - m - 4$ yields $+ (N - m - 4)$ rather than $+ (N - m - 2)$ (matching line 197 for the two-point virtual structure constants after the $a + b$ insertions).
    - *Lean verification and resolution*: `Papers.arxiv_2504_14273.unscaledEq21SelectionRule_one_iff_of_satisfies`, `Papers.arxiv_2504_14273.erratum2a_counterexample_P11112_2`, `Papers.arxiv_2504_14273.not_shiftedLine227GenusZeroRule_of_satisfies`, and `Papers.arxiv_2504_14273.erratum2b_counterexample_P11112_2` in `Papers/arxiv_2504_14273/WeightedCompleteIntersection.lean` prove both discrepancies on $P(1, 1, 1, 1, 2 \mid 2)$ at $d = 1$, $n = (0, 0, 0, 2)$. `SatisfiesGWSelectionRule` implements the exact virtual dimension $(N - m - 1)(1 - g) + c_1 d + (3g - 3)$ via `AlgebraicGeometry.expectedVirtualDim`.
 
-3. **Spurious $j = d$ propagator in the genus-$0$ virtual structure constant integrand (`sigma26-023.tex`, Section 3, line 188; `arXiv:2504.14273v2`)**
+3. **Spurious $j = d$ propagator in the genus-$0$ virtual structure constant integrand (`sigma26-023.tex`, Section 3, line 188; `arXiv:2504.14273v5`)**
    - *Source text*: Line 188 multiplies over $j = 1, \dots, d$ the factor $\frac{\prod_{p=1}^m e_{k_p}(z_{j-1}, z_j)}{(\prod_{p=1}^m k_p z_j)(2 z_j - z_{j-1} - z_{j+1})}$ followed by $(\prod_{p=1}^m k_p z_d)$, which cancels only $\prod_{p=1}^m k_p z_d$ at $j = d$ and leaves a stray $2 z_d - z_{d-1}$ denominator (with $z_{d+1} = 0$).
    - *Mathematical issue*: The true terminal factor at $j = d$ omits both $\prod_{p=1}^m k_p z_d$ and $2 z_d - z_{d-1} - z_{d+1}$ (so the propagator product runs over $1 \le j \le d - 1$); retaining $2 z_d - z_{d-1}$ shifts the homogeneity degree by $-1$ and causes the $d = 1$ residue on $P(1, 1, 1, 1, 2 \mid 6)$ with $(\alpha, \beta) = (2, 0)$ to vanish instead of giving $8316$.
    - *Lean verification and resolution*: `Papers.arxiv_2504_14273.genusZeroPrintedSpuriousIntegrand_homog`, `Papers.arxiv_2504_14273.genusZeroPrintedSpurious_one_eq_zero`, and `Papers.arxiv_2504_14273.genusZeroVirtualConst_P11112_6_two_zero_one` in `Papers/arxiv_2504_14273/GenusZeroVirtualConstants.lean`.
 
-4. **Superscript coordinate index vs. exponent in classical $d = 0$ two-point terms (`sigma26-023.tex`, Section 3, lines 216 and 222; `arXiv:2504.14273v2`)**
+4. **Superscript coordinate index vs. exponent in classical $d = 0$ two-point terms (`sigma26-023.tex`, Section 3, lines 216 and 222; `arXiv:2504.14273v5`)**
    - *Source text*: Lines 216 and 222 print $\frac{\prod_{l=1}^m k_l}{\prod_{i=1}^N a_i} (x^1)^{N - m - 1 - a - b}$ and $\frac{\prod_{l=1}^m k_l}{\prod_{i=1}^N a_i} (t^1)^{N - m - 1 - a - b}$, respectively.
    - *Mathematical issue*: By line 206 ($\delta_{a+b+c, N-m-1}$) and line 236 ($t^p(x^*) = x^p + O(q)$), the classical $d = 0$ term is linear in the coordinate variable $x^{N - m - 1 - a - b}$ (resp. $t^{N - m - 1 - a - b}$), where the superscript is the coordinate index rather than a power of $x^1$ (resp. $t^1$).
    - *Lean verification and resolution*: `Papers.arxiv_2504_14273.perturbedTwoPointB_classical_sum` and `Papers.arxiv_2504_14273.perturbedTwoPointB_classical_p1112_4_ne_sq` in `Papers/arxiv_2504_14273/GenusZeroMirrorSeries.lean` (and `perturbedTwoPointA` in `Papers/arxiv_2504_14273/GenusZeroMirrorMap.lean`) witness this on $P(1, 1, 1, 2 \mid 4)$ at $\alpha = \beta = 0$.
 
-5. **Top Chern monomial $c_T(z)$ in Type (i) elliptic integrands (`sigma26-023.tex`, Section 4.2, line 349; `arXiv:2504.14273v2`)**
+5. **Top Chern monomial $c_T(z)$ in Type (i) elliptic integrands (`sigma26-023.tex`, Section 4.2, line 349; `arXiv:2504.14273v5`)**
    - *Source text*: Line 349 defines $c_T(z) := c_{N - m - 1} z$.
    - *Mathematical issue*: For $f_\Gamma$ in line 354–359 to satisfy the genus-$1$ homogeneity / selection rule in arbitrary dimension $D = N - m - 1$, $c_T(z)$ must have degree $N - m - 1$, i.e., $c_T(z) = c_{N - m - 1} z^{N - m - 1}$ (which agrees with line 349 only when $N - m - 1 = 1$, i.e., curves). On the $K3$ complete intersection $(2, 2, 2)_6$ ($N - m - 1 = 2$) at $d = 1$, using $c_2 z$ gives $\mathrm{Res}_{\mathrm{type\,(i)}} = 0$, failing to cancel $\mathrm{Res}_{\mathrm{type\,(iv)}} = -8$.
    - *Lean verification and resolution*: `Papers.arxiv_2504_14273.topChernPoly_eq_printed_of_dim_eq_one` and `Papers.arxiv_2504_14273.erratum5_counterexample_K3_222_6` in `Papers/arxiv_2504_14273/EllipticVirtualConstants.lean`.
 
-6. **Product upper bound in partition symmetry factor $\mathrm{Sym}(\sigma)$ (`sigma26-023.tex`, Section 4.1, line 309; `arXiv:2504.14273v2`)**
+6. **Product upper bound in partition symmetry factor $\mathrm{Sym}(\sigma)$ (`sigma26-023.tex`, Section 4.1, line 309; `arXiv:2504.14273v5`)**
    - *Source text*: Line 309 prints $\mathrm{Sym}(\sigma) = \frac{(l(\sigma) - 1)!}{\prod_{i=1}^{l(\sigma)} \mathrm{mul}(\sigma, i)!}$, whereas line 311 defines $\mathrm{mul}(\sigma, i)$ for $1 \le i \le d$.
    - *Mathematical issue*: Since parts $i$ with $l(\sigma) < i \le d$ can occur with multiplicity $\ge 2$ starting at $d = 6$ (namely $\sigma = (3, 3)$, where $l(\sigma) = 2$ and $\mathrm{mul}(\sigma, 3) = 2$), the product in the denominator must run over $1 \le i \le d$.
    - *Lean verification and resolution*: `Papers.arxiv_2504_14273.partitionSym_eq_partitionSymPrinted_of_le_five` (showing agreement for all $d \le 5$) and `Papers.arxiv_2504_14273.partitionSym_ne_partitionSymPrinted_partition33` (showing $1/2 \neq 1$ at $\sigma = (3, 3) \in P_6$) in `Papers/arxiv_2504_14273/ResidueFoundations.lean`.
 
-7. **Sign in the sequential residue pole location for Type (i), (ii), (iii) graphs (`sigma26-023.tex`, Section 4.2, lines 387 and 389; `arXiv:2504.14273v2`)**
+7. **Sign in the sequential residue pole location for Type (i), (ii), (iii) graphs (`sigma26-023.tex`, Section 4.2, lines 387 and 389; `arXiv:2504.14273v5`)**
    - *Source text*: Line 387 writes $z_{i,j} = \frac{z_{i,j+1} - z_{i,j-1}}{2}$ and line 389 writes $z_i = \frac{z_{i+1} - z_{i-1}}{2}$.
    - *Mathematical issue*: The integrands in lines 358, 363, and 371 contain the propagator factor $2 z - z_{\mathrm{prev}} - z_{\mathrm{next}}$, whose zero locus is the *plus*-sign average $\frac{z_{\mathrm{prev}} + z_{\mathrm{next}}}{2}$ (matching line 193 in the genus-$0$ definition), not the difference.
    - *Lean verification and resolution*: `Papers.arxiv_2504_14273.residue_loopTwoTestIntegrand_truePole_ne_zero` and `Papers.arxiv_2504_14273.chainStepTwoPropagator_printed_ne_zero` in `Papers/arxiv_2504_14273/ResidueFoundations.lean`.

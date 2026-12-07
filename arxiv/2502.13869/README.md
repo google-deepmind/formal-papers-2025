@@ -1,12 +1,14 @@
-# Variable Aggregation for Nonlinear Optimization Problems (`arXiv:2502.13869v2`)
+# Variable Aggregation for Nonlinear Optimization Problems (`arXiv:2502.13869v3`)
 
-Lean 4 formalization of *Variable aggregation for nonlinear optimization problems* by Sakshi Naik, Lorenz Biegler, Russell Bent, and Robert Parker (`arXiv:2502.13869v2`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Variable aggregation for nonlinear optimization problems* by Sakshi Naik, Lorenz Biegler, Russell Bent, and Robert Parker (`arXiv:2502.13869v3`).
 
 ## Formalization Notes
 
 ### Note
 
-- **`var-elim.tex` (`arXiv:2502.13869v2`, Section 2.1, Equation (2), line 212)**:
+- **`var-elim.tex` (`arXiv:2502.13869v3`, Section 2.1, Equation (2), line 212)**:
   Section 2.1 adopts the variable-by-constraint Jacobian convention (`\nabla g \in \mathbb{R}^{n \times m_g}`
   and `\nabla h \in \mathbb{R}^{n \times m_h}`, lines 230–231, matching the `(1, 3)` and `(1, 4)`
   blocks `\nabla g` and `\nabla h` multiplying `d\lambda` and `d\nu` on line 200). On line 212, the
@@ -26,7 +28,7 @@ Lean 4 formalization of *Variable aggregation for nonlinear optimization problem
 - **Title**: *Variable aggregation for nonlinear optimization problems*
 - **Author(s)**: Sakshi Naik, Lorenz Biegler, Russell Bent, Robert Parker
 - **Copyright**: Copyright © 2026 Sakshi Naik, Lorenz Biegler, Russell Bent, Robert Parker (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.13869 (`arXiv:2502.13869` / `arXiv:2502.13869v2`); arXiv math.OC (2026)
+- **Source**: https://arxiv.org/abs/2502.13869 (`arXiv:2502.13869` / `arXiv:2502.13869v3`); arXiv math.OC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -35,7 +37,7 @@ Lean 4 formalization of *Variable aggregation for nonlinear optimization problem
 
 All declarations in `Papers/arxiv-2502.13869/` live inside `namespace Papers.arxiv_2502_13869` and are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems and zero unproved conjecture or preprint hypotheses.
 
-The formalization covers Sections 1–3 and Appendix A of the compiled manuscript `var-elim.tex` (`arXiv:2502.13869v2`):
+The formalization covers Sections 1–3 and Appendix A of the compiled manuscript `var-elim.tex` (`arXiv:2502.13869v3`):
 
 - **Section 1 & Section 2.1 (`NonlinearProgram.lean`)**: Full-space constrained nonlinear optimization problems (Equation (1)) with extended-real lower and upper variable bounds, exact equivalence with `Optimization.NonlinearProgram` on `EuclideanSpace ℝ (Fin n)`, and interior-point primal-dual KKT search-direction linear systems (Equation (2)).
 - **Section 2.2 (`ExpressionTree.lean`)**: Algebraic expression trees (`AlgExpr`, Figure 1), linear-time single-pass traversal (`analyze`, visiting every tree node exactly once) extracting total variable incidence, linearity, and linear coefficients, symbolic variable substitution, affine defining-expression extraction, and $C^k$ smoothness / chain rules.

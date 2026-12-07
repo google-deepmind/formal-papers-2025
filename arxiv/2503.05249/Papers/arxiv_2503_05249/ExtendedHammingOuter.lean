@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: En-Jui Chang, "Quantum dual extended
-   Hamming code immune to collective coherent errors", arXiv:2503.05249 (v1),
-   https://arxiv.org/abs/2503.05249v1, DOI: https://doi.org/10.1103/qzd2-b2mx. Original paper
+   Hamming code immune to collective coherent errors", arXiv:2503.05249 (v5),
+   https://arxiv.org/abs/2503.05249v5, DOI: https://doi.org/10.1103/qzd2-b2mx. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.FinCases
 /-!
 # Outer Combined Extended Hamming Stabilizer Code
 
-Formalization of the outer stabilizer code construction in Section II.B of `arXiv:2503.05249v1`:
+Formalization of the outer stabilizer code construction in Section II.B of `arXiv:2503.05249v5`:
 1. Counterexample showing the literal Eq. (4b) product covers all qubits `0 ≤ q < 2^r`.
 2. Repaired outer `X`- and `Z`-masks `outerXMask` and `outerZMask` (`2 * j * 2^{r-i} + k`,
    equivalently `(q / 2^{r-i}) % 2 = 0`) and bit-reversal identity `outerZMask_eq_rev`.
@@ -34,11 +34,11 @@ Formalization of the outer stabilizer code construction in Section II.B of `arXi
 ## Source correspondence
 
 - `arxiv.tex`, Section II.B (`Classical extended Hamming code`,
-  lines 268-290, Eqs. (4a)-(6)) (formalized for `arXiv:2503.05249v1`).
+  lines 268-290, Eqs. (4a)-(6)) (formalized for `arXiv:2503.05249v5`).
 
 ## Formalization Notes
 
-- In `arXiv:2503.05249v1`, Eqs. (4b) and (5b) (lines 273, 280) sum `j ∈ {0, ..., 2^i - 1}` and
+- In `arXiv:2503.05249v5`, Eqs. (4b) and (5b) (lines 273, 280) sum `j ∈ {0, ..., 2^i - 1}` and
   `k ∈ {0, ..., 2^{r-i} - 1}` at `j * 2^{r-i} + k`, which hits all `2^r` qubits for `i ≤ r`
   (`literalOuterXMask_eq_true`) and forces `g_1^X = g_2^X` for `r ≥ 2`
   (`literalOuterXMask_degenerate`). Restricting `j < 2^{i-1}` at `2 * j * 2^{r-i} + k` restores
@@ -69,7 +69,7 @@ private lemma outerQ1_lt {r : ℕ} (hr : 1 ≤ r) : 2 ^ (r - 1) < 2 ^ r :=
 
 section LiteralOuterMask
 
-/-- Literal qubit mask of Eq. (4b) in `arXiv:2503.05249v1`. -/
+/-- Literal qubit mask of Eq. (4b) in `arXiv:2503.05249v5`. -/
 @[nolint defsWithUnderscore]
 def literalOuterXMask (r i : ℕ) (q : Fin (2 ^ r)) : Bool :=
   decide (∃ j < 2 ^ i, ∃ k < 2 ^ (r - i), q.1 = j * 2 ^ (r - i) + k)
@@ -649,7 +649,7 @@ theorem outerCode_dist_lower_bound {r : ℕ} (hr : 1 ≤ r) (E : pauliQubitGroup
     cases hx : x q <;> cases hz : z q <;>
       cases hb0 : outerXMask r 0 q <;> cases hb1 : outerXMask r ⟨1, by omega⟩ q <;> simp_all
 
-/-- Weight-`2` logical witness `X_{2^{r-1}-1} Z_{2^{r-1}}` (line 288 of `arXiv:2503.05249v1`). -/
+/-- Weight-`2` logical witness `X_{2^{r-1}-1} Z_{2^{r-1}}` (line 288 of `arXiv:2503.05249v5`). -/
 @[nolint defsWithUnderscore]
 noncomputable def outerWitnessErr (r : ℕ) (hr : 1 ≤ r) : pauliQubitGroup (2 ^ r) :=
   ⟨pauliNUnitary 0

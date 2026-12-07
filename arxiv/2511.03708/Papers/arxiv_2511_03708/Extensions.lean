@@ -18,7 +18,7 @@ public import Papers.arxiv_2511_03708.Algorithm.UpperBound
 
 Combines the general-`K` lower bounds (`thm_general_K_adaptive_lower`, `thm_general_K_fixed_lower`)
 with the greedy fixed-grid `RoBIN` upper bound (`robin_fixedGrid_upper_bound`) to establish the
-two general-`K` minimax regret-inflation characterizations from Section 6.2 of `arXiv:2511.03708v1`:
+two general-`K` minimax regret-inflation characterizations from Section 6.2 of `arXiv:2511.03708v2`:
 
 1. `thm_general_K_adaptive`: optimal regret inflation over
    every nonempty compact `K ⊆ [d / (2β), d / β] ∪ {∞}` for arbitrary adaptive `M`-batch policies.
@@ -32,10 +32,10 @@ two general-`K` minimax regret-inflation characterizations from Section 6.2 of `
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.03708v1`):
-- Section 6.2 (`\label{thm:general-K-adaptive}`, lines 1899–1910): adaptive characterization for
+From `main.tex` (`arXiv:2511.03708v2`):
+- Section 6.2 (`Theorem 3`, lines 1899–1910): adaptive characterization for
   compact `K ⊆ [d / (2β), d / β] ∪ {∞}`.
-- Section 6.2 (`\label{thm:general-K-fixed}`, lines 1923–1934): fixed-grid characterization for
+- Section 6.2 (`Theorem 4`, lines 1923–1934): fixed-grid characterization for
   compact `K ⊆ [0, d / β] ∪ {∞}`.
 -/
 
@@ -50,7 +50,7 @@ namespace Papers.arxiv_2511_03708
 
 section GeneralKnowledgeSetTheorems
 
-/-- **Theorem 6**: two-sided non-asymptotic characterization
+/-- **Theorem 3** (`main.tex:1899–1910`): two-sided non-asymptotic characterization
 of optimal regret inflation across all adaptive `M`-batch policies when `K` is a nonempty compact
 subset of `[d / (2β), d / β] ∪ {∞}`. -/
 theorem thm_general_K_adaptive {d : ℕ} (hd : 1 ≤ d) {β L cLow cHigh δ₀ D₀ : ℝ}
@@ -81,7 +81,7 @@ theorem thm_general_K_adaptive {d : ℕ} (hd : 1 ≤ d) {β L cLow cHigh δ₀ D
   exact ⟨fun pol ↦ hlow M T K pol hM hMT hT2 hK_ne hK_comp hK_hi,
     hupp M T K hM hMT hT2 hK_ne hK_comp hK_sub⟩
 
-/-- **Theorem 7**: two-sided non-asymptotic characterization of
+/-- **Theorem 4** (`main.tex:1923–1934`): two-sided non-asymptotic characterization of
 optimal regret inflation over fixed-grid `M`-batch policies for any nonempty compact
 `K ⊆ [0, d / β] ∪ {∞}`. -/
 theorem thm_general_K_fixed {d : ℕ} (hd : 1 ≤ d) {β L cLow cHigh δ₀ D₀ : ℝ}

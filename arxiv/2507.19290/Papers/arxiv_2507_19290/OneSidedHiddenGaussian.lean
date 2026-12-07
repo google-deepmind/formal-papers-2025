@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Noah Amsel, Pratyush Avi, Tyler Chen, Feyza
    Duman Keles, Chinmay Hegde, Cameron Musco, Christopher Musco, David Persson, "Query Efficient
-   Structured Matrix Learning", arXiv:2507.19290 (v1), https://arxiv.org/abs/2507.19290.
+   Structured Matrix Learning", arXiv:2507.19290 (v2), https://arxiv.org/abs/2507.19290.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Matrix.MeasurableSpace
 # One-Sided Adaptive Gaussian Query Conditioning
 
 Formalizes `\label{lem:one_sided_hidden_gaussian}` of Appendix A.2
-of `arXiv:2507.19290v1`:
+of `arXiv:2507.19290v2`:
 
 - `orthoTranscript`, `orthoQMat`: adaptive orthonormal query transcript `k ↦ (q_k, q_k ⬝ᵥ g)` and
   its `n × m` column matrix `Q_m`.
@@ -34,7 +34,7 @@ of `arXiv:2507.19290v1`:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2507.19290v1`):
+- `main.tex` (`arXiv:2507.19290v2`):
   - `\label{lem:one_sided_hidden_gaussian}` (L1068–1093): `one_sided_hidden_gaussian`,
     `condDistrib_hidden_gaussian_eq`.
 

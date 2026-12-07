@@ -1,13 +1,15 @@
-# Overlapped-Repetition Shor Codes Achieving Fourfold Asymptotic Rate (`arXiv:2510.21030v1`)
+# Overlapped-Repetition Shor Codes Achieving Fourfold Asymptotic Rate (`arXiv:2510.21030v2`)
 
-This directory contains a complete formalization in Lean 4 of the paper *"Overlapped-repetition Shor codes achieving fourfold asymptotic rate"* by En-Jui Chang (`arXiv:2510.21030v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This directory contains a complete formalization in Lean 4 of the paper *"Overlapped-repetition Shor codes achieving fourfold asymptotic rate"* by En-Jui Chang (`arXiv:2510.21030v2`).
 
 ## Source & Attribution
 
 - **Title**: *Overlapped-repetition Shor codes achieving fourfold asymptotic rate*
 - **Author(s)**: En-Jui Chang
 - **Copyright**: Copyright © 2025 En-Jui Chang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.21030 (`arXiv:2510.21030v1`); arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2510.21030 (`arXiv:2510.21030v2`); arXiv cs.IT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ This directory contains a complete formalization in Lean 4 of the paper *"Overla
 
 ## Mathematical Overview & Scope
 
-All definitions, constructions, parameter theorems, stabilizer weight distributions, asymptotic limits, syndrome tables, and further generalizations in `arXiv:2510.21030v1` are formalized under standard Lean axioms on canonical shared carriers: binary linear codes (`TauCeti.LinearCode (ZMod 2) ι`), CSS stabilizer codes (`QuantumCoding.CSSCode`), multi-qubit Pauli strings (`QuantumInformation.PauliString`), and multi-qubit Hilbert spaces (`QuantumInformation.QubitSpace n`):
+All definitions, constructions, parameter theorems, stabilizer weight distributions, asymptotic limits, syndrome tables, and further generalizations in `arXiv:2510.21030v2` are formalized under standard Lean axioms on canonical shared carriers: binary linear codes (`TauCeti.LinearCode (ZMod 2) ι`), CSS stabilizer codes (`QuantumCoding.CSSCode`), multi-qubit Pauli strings (`QuantumInformation.PauliString`), and multi-qubit Hilbert spaces (`QuantumInformation.QubitSpace n`):
 
 1. **Multi-Qubit Pauli Algebra, Operational CSS Theory, and the General Shor Code (Sections I & II)**:
    - Single-qubit and multi-qubit Pauli relations (`pauliXMat_map_mul_pauliZMat_map`, `pauliXOp_comp_pauliZOp_same`, `commutatorOp_pauliXString_toOp_pauliZString_toOp_eq_zero_iff`) on `QuantumInformation.QubitSpace n` and `QuantumInformation.PauliString`.
@@ -65,7 +67,7 @@ All definitions, constructions, parameter theorems, stabilizer weight distributi
 
 ### Subleading $O(1)$ Terms in Eq. (7) for $W_{\mathrm{inner}}$
 
-- **Source location**: `main.tex` (Section III.B, lines 353–360, Eq. (7), `arXiv:2510.21030v1`).
+- **Source location**: `main.tex` (Section III.B, lines 353–360, Eq. (7), `arXiv:2510.21030v2`).
 - **Paper statement**: Line 353 specifies the exact stabilizer generator counts and weights for the inner-overlapped construction: $(kd + (d - 1))(d - \ell - 1) + \ell$ $Z$-stabilizers (one of weight $(k + 1)d$ and the remainder of weight $2$) and $(k + 1)(d - 1)$ $X$-stabilizers ($k(d - 1) + (d - 2)$ of weight $2(d - \ell)$ and one of weight $d$). Equation (7) then prints:
   $$W_{\mathrm{inner}} = \frac{(2(d-\ell)(2d-1)-d)\,k + 2(d-\ell)(2d-5) + 2d}{(d^2 - 1 - d\ell)\,k + (d-1)(d-\ell)\ell}.$$
 - **Exact algebra**: Summing the exact generator weights and counts specified on line 353 yields total stabilizer weight

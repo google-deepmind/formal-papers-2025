@@ -33,7 +33,7 @@ M. Obradović and N. Tuneski (`MN_2025_3_v1.tex`):
 - Toeplitz bridge (`PaperLib.Matrix.symmToeplitzSubmatrix` = `Matrix.toeplitz`) and specialized
   expansions and triangle bound on `PaperLib.Complex.taylorSymmToeplitzDet`.
 - The holomorphic representation $\frac{z}{f(z)} = 1 - a_2 z - z\omega(z)$ from Lemma 1
-  (`\label{lem-1}`, `\eqref{star}`) characterizing `PaperLib.Complex.IsAksentievClassU`.
+  (Eq. (4)) characterizing `PaperLib.Complex.IsAksentievClassU`.
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ M. Obradović and N. Tuneski (`MN_2025_3_v1.tex`):
 
 ## Source correspondence
 
-- Section 1 (`H_{q,n}`, `\eqref{e10}`, `T_{q,n}`, `\eqref{e3}`):
+- Section 1 (`H_{q,n}`, Eq. (2), `T_{q,n}`, Eq. (3)):
   `taylorHankelDet_two_two`, `taylorHankelDet_two_three`,
   `coeffHankelMatrix_two_two_koebeFun_bottomRight_ne`,
   `symmToeplitzSubmatrix_taylorCoeffZero_eq_toeplitz`,
@@ -65,14 +65,14 @@ M. Obradović and N. Tuneski (`MN_2025_3_v1.tex`):
   `norm_taylorCoeffZero_two_le_of_isAksentievClassU` (reusing `PaperLib.Complex.IsAksentievClassU`,
   `PaperLib.Complex.IsAksentievClassU.isSchlicht`, `PaperLib.Matrix.symmToeplitzSubmatrix`, and
   `PaperLib.Complex.taylorSymmToeplitzDet`).
-- Lemma 1 (`\label{lem-1}`, `\eqref{star}`): `isAksentievClassU_iff_exists_omega`,
+- Lemma 1 (Eq. (4)): `isAksentievClassU_iff_exists_omega`,
   `isAksentievClassU_iff_exists_omega_div`.
 
 ## Formalization Notes
 
 In `MN_2025_3_v1.tex` (`arXiv:2509.09385v1`), the displayed
 $q \times q$ Hankel determinant in Section 1 prints the bottom-right entry as $a_{n+q-2}$ instead
-of $a_{n+2q-2}$ (whereas `\eqref{e10}` uses $H_{2,2}(f) = a_2 a_4 - a_3^2$); witnessed on
+of $a_{n+2q-2}$ (whereas Eq. (2) uses $H_{2,2}(f) = a_2 a_4 - a_3^2$); witnessed on
 `Complex.coeffHankelMatrix` by `coeffHankelMatrix_two_two_koebeFun_bottomRight_ne`.
 -/
 
@@ -334,7 +334,7 @@ theorem isAksentievClassU_iff_exists_omega {f : ℂ → ℂ} (hf : IsNormalizedA
       have hsq : ‖z‖ ^ 2 < 1 := pow_lt_one₀ (norm_nonneg z) (mem_ball_zero_iff.mp hz) two_ne_zero
       exact (mul_le_of_le_one_right (sq_nonneg ‖z‖) (hω_deriv_le z hz)).trans_lt hsq
 
-/-- Punctured-disc form of Lemma 1 `\eqref{star}` for `PaperLib.Complex.IsAksentievClassU`. -/
+/-- Punctured-disc form of Lemma 1 (Eq. (4)) for `PaperLib.Complex.IsAksentievClassU`. -/
 theorem isAksentievClassU_iff_exists_omega_div {f : ℂ → ℂ} (hf : IsNormalizedAnalytic f) :
     IsAksentievClassU f ↔
       ∃ ω : ℂ → ℂ, DifferentiableOn ℂ ω (Metric.ball 0 1) ∧ ω 0 = 0 ∧

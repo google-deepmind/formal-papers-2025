@@ -26,7 +26,7 @@ backward discrete Grönwall lemmas supporting `Papers.«arxiv-2505.24210».Noise
 ## Source correspondence
 
 * `arXiv:2505.24210v2` (`iclr2026_conference.tex`), Appendix E (`app:alg`) and Appendix F
-  (`app:proof`), supporting the `arXiv:2505.24210v1` `alg:STORK_noise_main` rollout in
+  (`app:proof`), supporting the initial `v1` preprint `alg:STORK_noise_main` rollout in
   `NoiseAlg4`.
 -/
 
@@ -64,7 +64,7 @@ private lemma ddDeriv2_neg {E : Type*} [AddCommGroup E] [Module ℝ E]
 
 open scoped Pointwise in
 /-- Backward-node `O(h^3 + δ / r^2)` bound for `taylorVelocity2` built from 3-point Newton
-divided differences on decreasing nodes `s₂ < s₁ < s₀` (`appendix.tex:123-124`). -/
+divided differences on decreasing nodes `s₂ < s₁ < s₀` (initial `v1` `alg:STORK_noise_main`). -/
 lemma norm_taylorVelocity2_dd_sub_le_neg {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {g : ℝ → E} {a b s₀ s₁ s₂ dt r h δ M₃ : ℝ} {g₀' g₁' g₂' : E}
     (hr : 0 < r) (hh : 0 < h) (ha : a ≤ s₂) (hb : s₀ ≤ b)
@@ -111,8 +111,8 @@ lemma norm_taylorVelocity2_dd_sub_le_neg {E : Type*} [NormedAddCommGroup E]
     ring_nf
   rwa [htv, hgev] at hbd
 
-/-- Second-order `O(h^2)` accuracy of the Algorithm 1 / 4 midpoint predictor `startUpHalfStep`
-(`appendix.tex:121`). -/
+/-- Second-order `O(h^2)` accuracy of the `v1` half-step midpoint predictor `startUpHalfStep`
+(initial `v1` `alg:STORK_noise_main` / `alg:preprocessing`). -/
 lemma norm_startUpHalfStep_sub_sol_le {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {v : ℝ → E → E} {x : ℝ → E} {a b tM hM h M₂ : ℝ}
     (hhM_pos : 0 < hM) (hhM_le : hM ≤ h) (ha : a ≤ tM - hM) (hb : tM ≤ b)

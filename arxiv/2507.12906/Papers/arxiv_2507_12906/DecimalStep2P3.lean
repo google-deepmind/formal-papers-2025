@@ -12,7 +12,6 @@ module
 -/
 
 public import Papers.arxiv_2507_12906.Defs
-public import Papers.arxiv_2507_12906.PadicLog
 
 import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Order.Interval.Finset.Nat
@@ -21,6 +20,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Zify
+import Papers.arxiv_2507_12906.PadicLog
 
 /-!
 # Decimal Step-2 $3$-Adic Reduction for Bases $b = 3$ and $b = 9$

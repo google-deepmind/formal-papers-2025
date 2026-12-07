@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Kanzow, Tanja Neder, "An adaptive
    proximal safeguarded augmented Lagrangian method for nonsmooth DC problems with convex
-   constraints", arXiv:2505.15369 (arXiv:2505.15369v2), https://arxiv.org/abs/2505.15369v2, DOI:
+   constraints", arXiv:2505.15369 (arXiv:2505.15369v4), https://arxiv.org/abs/2505.15369v4, DOI:
    https://doi.org/10.46298/jnsao-2026-15731. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ convergence in the bounded-`σ_k` regime (`\eqref{eq: constantPenaltyProximal}`�
 `\eqref{eqSys: limitFeasibility}`), and subsequence extraction for `σ_k Q_k (x^{k+1} - x^k) → 0`
 in the unbounded-`σ_k` regime (`\eqref{eq: proofConvergence_LambdaSubsequence}`) for Kanzow and
 Neder, *An adaptive proximal safeguarded augmented Lagrangian method for nonsmooth DC problems with
-convex constraints* (`arXiv:2505.15369v2`, JNSAO Vol. 6, 2026, DOI: `10.46298/jnsao-2026-15731`),
+convex constraints* (`arXiv:2505.15369v4`, JNSAO Vol. 6, 2026, DOI: `10.46298/jnsao-2026-15731`),
 proved under standard Lean axioms inside `namespace Papers.arxiv_2505_15369`.
 
 ## Main declarations
@@ -52,7 +52,7 @@ proved under standard Lean axioms inside `namespace Papers.arxiv_2505_15369`.
 
 ## Source correspondence
 
-Anchored to `psALMDC_jnsao.tex` (`arXiv:2505.15369v2`):
+Anchored to `psALMDC_jnsao.tex` (`arXiv:2505.15369v4`):
 
 * Proximal and penalty parameter growth (`\label{lem: proximalGrowth}`,
   `\eqref{eq: MonotonicityConstantPenalty}`, lines 618–695) —

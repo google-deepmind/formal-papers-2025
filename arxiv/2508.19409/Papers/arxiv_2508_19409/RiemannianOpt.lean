@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Wei, Alec Dektor, Chungen Shen,
    Zaiwen Wen, Chao Yang, "Numerical Optimization for Tensor Disentanglement", arXiv:2508.19409,
-   https://arxiv.org/abs/2508.19409v2. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2508.19409v1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -743,7 +743,7 @@ theorem riemannianHess_def {l r b c : ℕ} (φ' φ'' : ℝ → ℝ)
     riemannianHess φ' φ'' X D Q E =
       orthogonalTangentProjOf (Fin l × Fin r) Q (riemannianGradDiff φ' φ'' X D Q E) := rfl
 
-/-- **Algorithm 2 (`\label{alg:Riemannian_hess}` in `arXiv:2508.19409v2`, lines 422–442)**:
+/-- **Algorithm 2 (`\label{alg:Riemannian_hess}` in `arXiv:2508.19409v1`, lines 422–442)**:
 nine-step evaluation of $\mathrm{Hess}\,f(Q)[E]$ via `Matrix.canonicalThinSVD`
 of $\mathbf{A}(QX)$. -/
 @[expose] noncomputable def riemannianHessAlg {l r b c : ℕ} (φ' φ'' : ℝ → ℝ)

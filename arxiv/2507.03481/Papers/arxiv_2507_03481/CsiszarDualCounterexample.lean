@@ -13,7 +13,7 @@ module
 public import Papers.arxiv_2507_03481.CsiszarDual
 
 /-!
-# Zero-Bhattacharyya Asymptotic Counterexample for `cor-csiszar-dual` (`arXiv:2507.03481v1`)
+# Zero-Bhattacharyya Asymptotic Counterexample for `cor-csiszar-dual` (`arXiv:2507.03481v3`)
 
 Constructs an explicit counterexample showing that without positive Bhattacharyya overlap
 (`∀ x x', bhattacharyyaCoeff W x x' ≠ 0`), even the asymptotic type-wise equality

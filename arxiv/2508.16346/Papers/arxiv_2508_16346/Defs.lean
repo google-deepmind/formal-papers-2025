@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. C. Ajeyakashi, H. S. Sumanth Bharadwaj,
    S. Chandankumar, "Extending Recent Congruence Results on $t$-Schur overpartitions",
-   arXiv:2508.16346, https://arxiv.org/abs/2508.16346. Original paper copyright (c) 2025 the
+   arXiv:2508.16346 (v1), https://arxiv.org/abs/2508.16346. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ Combinatorial definitions, membership characterizations, generating series, and 
 $t$-Schur partitions $S_t(n)$, $t$-Schur overpartitions $\overline{S_t}(n)$, and $r$-tuples
 $\overline{S_t^r}(n)$, following Section 1 of K. C. Ajeyakashi, H. S. Sumanth Bharadwaj, and
 S. Chandankumar, *Extending Recent Congruence Results on $t$-Schur Overpartitions*
-(`arXiv:2508.16346`, Section 1).
+(`arXiv:2508.16346v1`, Section 1).
 
 ## Main declarations
 

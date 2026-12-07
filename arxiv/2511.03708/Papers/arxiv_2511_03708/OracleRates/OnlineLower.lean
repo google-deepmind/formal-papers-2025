@@ -13,8 +13,6 @@ module
 public import Papers.arxiv_2511_03708.OracleRates.TwoPointTop
 
 import Mathlib.MeasureTheory.Integral.Prod
-import all Papers.arxiv_2511_03708.ProblemSetup
-import all Papers.arxiv_2511_03708.LowerBound.HardInstances
 
 /-!
 # Shared Micro-Ball Regret Helpers and Online Oracle Minimax Lower Bound
@@ -25,7 +23,7 @@ Formalizes the sign-flip averaging helper `sum_sign_avg_sigma`, the micro-ball r
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.03708v1`):
+From `main.tex` (`arXiv:2511.03708v2`):
 - Section 2.2
 - Appendix A.4
 -/

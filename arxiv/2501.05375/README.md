@@ -1,33 +1,35 @@
 # Some Factorization Results for Formal Power Series
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-All notes below refer to the compiled LaTeX source of `arXiv:2501.05375v4` (`POWERSERIES2025v4.tex`).
+All notes below refer to the compiled LaTeX source of `arXiv:2501.05375v2` (`POWERSERIES2025v4.tex`).
 
 ### 1. Theorem A: nonassociate factors versus coprime factors
 
-- **Source location (`arXiv:2501.05375v4`)**: Section 1, Theorem A (`POWERSERIES2025v4.tex`, lines 92–101).
+- **Source location (`arXiv:2501.05375v2`)**: Section 1, Theorem A (`POWERSERIES2025v4.tex`, lines 92–101).
 - **Note**: Theorem A assumes only that `a₀ = m * n` where `m` and `n` are nonassociate nonzero nonunits in a PID `R`, whereas its proof immediately invokes Bézout's identity `(m) + (n) = R`, which requires `m` and `n` to be coprime. Without coprimality, `m` and `n` can share a common prime factor.
 - **Counterexample theorem**: `Papers.arxiv_2501_05375.theoremA_nonassociate_counterexample` (`IntroductionAndPID.lean`) verifies that `f = 8 + X ∈ ℤ⟦X⟧` satisfies `f(0) = 2 * 4` with `2` and `4` nonassociate nonzero nonunits in `ℤ`, yet `f` is irreducible by `theoremB`.
 - **Amended theorems**: `Papers.arxiv_2501_05375.theoremA` and `Papers.arxiv_2501_05375.theoremA_factorization` (`IntroductionAndPID.lean`) replace the nonassociate condition with `IsCoprime m n` (valid over any commutative ring `R`).
 
 ### 2. Theorem C: `a₀` and `a₁` nonassociate versus prime-power/divisibility condition
 
-- **Source location (`arXiv:2501.05375v4`)**: Section 1, Theorem C (`POWERSERIES2025v4.tex`, lines 108–120).
+- **Source location (`arXiv:2501.05375v2`)**: Section 1, Theorem C (`POWERSERIES2025v4.tex`, lines 108–120).
 - **Note**: Theorem C assumes `a₀ = u ∏_{i=1}^r p_i^{k_i}` and requires only that `a₀` and `a₁` are nonassociates, and its proof deduces `p_t ∤ b_{t,1}` for every `t = 1, ..., r` from the congruence `a₁ ≡ b_{t,1} u u_t⁻¹ ∏_{j ≠ t} p_j^{k_j} (mod p_t)`. However, `a₀` and `a₁` being nonassociates does not prevent `p_t ∣ a₁` for some `t` with `k_t ≥ 2`, allowing the corresponding factor to split further.
 - **Counterexample theorem**: `Papers.arxiv_2501_05375.theorem1b_nonassociate_counterexample` (`IntroductionAndPID.lean`) verifies that `f = (2 + X)(2 + 3X)(3 + X) = 12 + 28X + 17X² + 3X³ ∈ ℤ⟦X⟧` has `a₀ = 2² · 3` (`r = 2` distinct primes) and `¬ Associated 12 28`, yet `seriesFactorCount f = 3 ≠ 2`.
 - **Formalized statement**: `Papers.arxiv_2501_05375.theorem1b` (`IntroductionAndPID.lean`) replaces `¬ Associated a₀ a₁` with `∀ i, k i = 1 ∨ ¬ p i ∣ PowerSeries.coeff 1 f`.
 
 ### 3. Theorem D, part (ii): reducibility in `ℤ[z]` versus `ℤ⟦z⟧`
 
-- **Source location (`arXiv:2501.05375v4`)**: Section 1, Theorem D (`POWERSERIES2025v4.tex`, lines 122–128).
+- **Source location (`arXiv:2501.05375v2`)**: Section 1, Theorem D (`POWERSERIES2025v4.tex`, lines 122–128).
 - **Note**: Part (ii) literally states that for `n ≤ 2m`, the polynomial `f ∈ ℤ[z]` is reducible in `ℤ[z]` if and only if `f` has a root `ρ ∈ ℤ_p` with `v_p(ρ) ≥ 1` (citing Birmajer–Gil `[Daniel2007]`, where the equivalence holds in `ℤ⟦z⟧`). A polynomial in `ℤ[z]` satisfying all hypotheses of Theorem D with `2 ≤ deg f` and `n ≤ 2m` can be irreducible in `ℤ[z]` while having a root in `p ℤ_p` (and hence factoring in `ℤ⟦z⟧`). Note also that `1 ≤ m` follows from `2 ≤ n ≤ 2m`, and `1 ≤ γ` is unused when `p ∤ γ` and `2 ≤ deg f`.
 - **Counterexample theorem**: `Papers.arxiv_2501_05375.theoremA2_poly_counterexample` (`PadicCriteria.lean`) proves that `f = 25 + 5X + 3X² ∈ ℤ[X]` satisfies all stated hypotheses (`p = 5`, `n = 2`, `m = 1`, `γ = 1`, `n ≤ 2m`) and is irreducible in `ℤ[X]`, yet admits a root `ρ ∈ 5 ℤ_[5]`.
 - **Formalized statement**: `Papers.arxiv_2501_05375.theoremA2_part2` (`PadicCriteria.lean`) establishes the equivalence between reducibility in `ℤ⟦X⟧` and existence of a root `ρ ∈ p ℤ_[p]` for `2 ≤ f.natDegree`.
 
 ### 4. Hoffmann's Product Theorem (Theorem E) and vertical Newton polygon characterization
 
-- **Source location (`arXiv:2501.05375v4`)**: Section 2, Definition and Theorem E (`POWERSERIES2025v4.tex`, lines 241 and 256–262).
+- **Source location (`arXiv:2501.05375v2`)**: Section 2, Definition and Theorem E (`POWERSERIES2025v4.tex`, lines 241 and 256–262).
 - **Statement discrepancies**:
   1. Theorem E is stated for arbitrary `f, g ∈ K⟦z⟧` without requiring `f ≠ 0` and `g ≠ 0`. When `f = 0`, `S(0) = -∞ ≤ S(g)`, and the finiteness/guard hypotheses of part (iii) hold vacuously, yet `f * g = 0` has `(f * g)*(-∞) = 0 ≠ ∞`.
   2. The definition at line 241 characterizes `f*(-∞) = ∞` by "`NP(f)` consists of only `y`-axis". For a nonzero power series `f` with `f(0) = 0` whose valuations decrease faster than any real affine function, `NP(f)` has its vertical boundary along `x = ord(f) > 0` rather than the `y`-axis `x = 0`, while `f` is still inadmissible (`S(f) = -∞`, `f*(-∞) = ∞`).
@@ -38,7 +40,7 @@ All notes below refer to the compiled LaTeX source of `arXiv:2501.05375v4` (`POW
 
 ### 5. Example 6: degree valuation on `K[y]` and reducible bivariate polynomial
 
-- **Source location (`arXiv:2501.05375v4`)**: Section 3, Example 6 (`POWERSERIES2025v4.tex`, lines 402–414).
+- **Source location (`arXiv:2501.05375v2`)**: Section 3, Example 6 (`POWERSERIES2025v4.tex`, lines 402–414).
 - **Statement discrepancies**:
   1. Example 6 asserts that `(K[y], v_∞)` with `v_∞(a) = -deg a` is a discrete valuation domain with any linear polynomial as a uniformizing parameter. In fact, `K[y]` is not even a local ring (`y` and `1 - y` are nonunits summing to `1`), `v_∞` takes negative values on `K[y]`, and the valuation ring of `v_∞` on `K(y)` has uniformizer `1/y` rather than `1 + y`.
   2. Condition (ii) reverses the `(1 + y)`-adic Newton-polygon inequality to `k/n > deg(a_i)/(n - i)`. Moreover, for the concrete polynomial `(1+y)^8 + (1+y)^4 z + (1+y)^2 z² + y z³ ∈ (ℚ[y])⟦z⟧` at line 409, the leading coefficient `a_3 = y ∉ ℚ` fails condition (i) `a_n ∈ K`, and the polynomial is actually reducible in `(ℚ[y])⟦z⟧`.
@@ -49,7 +51,7 @@ All notes below refer to the compiled LaTeX source of `arXiv:2501.05375v4` (`POW
 
 ### 6. Example 7: primality of `4 + 3i` and factor count in `ℤ[i]⟦z⟧`
 
-- **Source location (`arXiv:2501.05375v4`)**: Section 3, Example 7 (`POWERSERIES2025v4.tex`, lines 415–421).
+- **Source location (`arXiv:2501.05375v2`)**: Section 3, Example 7 (`POWERSERIES2025v4.tex`, lines 415–421).
 - **Statement discrepancies**:
   1. Example 7 asserts that `4 + 3i` is a Gaussian prime, whereas `4 + 3i = (-i)(1 + 2i)²` in `ℤ[i]` (`4² + 3² = 25 = 5²`).
   2. The example is stated for every positive integer `k ≥ 1`, taking `n₁ = n₂ = k - 1`, which fails to be positive at `k = 1`; for `k = 1`, `u = 1`, `g = 1`, `f₇ = (80 + 57i) + z` is irreducible in `ℤ[i]⟦z⟧` (`80² + 57² = 9649` is prime), giving `1` factor rather than `2`.
@@ -65,17 +67,17 @@ All notes below refer to the compiled LaTeX source of `arXiv:2501.05375v4` (`POW
 - **Title**: *Some factorization results for formal power series*
 - **Author(s)**: Rishu Garg, Jitender Singh
 - **Copyright**: Copyright © 2025 Rishu Garg, Jitender Singh (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.05375 (`arXiv:2501.05375v4`); DOI: https://doi.org/10.1080/00927872.2025.2561963; Communications in Algebra (2026)
+- **Source**: https://arxiv.org/abs/2501.05375 (`arXiv:2501.05375v2`); DOI: https://doi.org/10.1080/00927872.2025.2561963; Communications in Algebra (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization targets `arXiv:2501.05375v4` (`POWERSERIES2025v4.tex`) and is verified **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) via the root module `Papers.arxiv_2501_05375` (`Papers/arxiv_2501_05375.lean`).
+This formalization targets `arXiv:2501.05375v2` (`POWERSERIES2025v4.tex`) and is verified **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) via the root module `Papers.arxiv_2501_05375` (`Papers/arxiv_2501_05375.lean`).
 
 - **Formalized**: All compiled mathematical definitions, propositions, lemmas, theorems, corollaries, remarks, and Examples 1–7 in Sections 1–3 of `POWERSERIES2025v4.tex`, together with the general Newton polygon theory for Hoffmann's slope-width function and product theorem in `PaperLib`.
-- **Amended statements**: Six discrepancies identified in `arXiv:2501.05375v4` (Theorem A, Theorem C, Theorem D(ii), Theorem E and the vertical Newton polygon description, Example 6, and Example 7) are proved not holding as written by explicit counterexamples in Lean and replaced with amended theorems in the corresponding modules.
+- **Amended statements**: Six discrepancies identified in `arXiv:2501.05375v2` (Theorem A, Theorem C, Theorem D(ii), Theorem E and the vertical Newton polygon description, Example 6, and Example 7) are proved not holding as written by explicit counterexamples in Lean and replaced with amended theorems in the corresponding modules.
 
 ## Module Mapping
 

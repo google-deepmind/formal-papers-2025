@@ -77,11 +77,11 @@ theorem summable_one_add_abs_sq_inv :
 /-- Pointwise weighted bound `(1 + |x|)^2 * ‖φ x‖ ≤ q₂(φ)` for `φ ∈ 𝓢(ℝ, ℂ)`. -/
 theorem one_add_abs_sq_mul_norm_le_seminormQ (φ : 𝓢(ℝ, ℂ)) (x : ℝ) :
     (1 + |x|) ^ 2 * ‖φ x‖ ≤ schwartzSeminormQ 1 2 (schwartzRealEquiv φ) := by
-  have h := le_schwartzSeminormQ 1 2 (schwartzRealEquiv φ) (Nat.zero_le 2) (realEquivRn1 x)
+  have h := one_add_norm_pow_mul_norm_le_schwartzSeminormQ 1 2
+    (schwartzRealEquiv φ) (realEquivRn1 x)
   have hnorm : ‖realEquivRn1 x‖ = |x| := by
     rw [realEquivRn1.norm_map, Real.norm_eq_abs]
-  have hval : ‖iteratedFDeriv ℝ 0 (schwartzRealEquiv φ) (realEquivRn1 x)‖ = ‖φ x‖ := by
-    rw [norm_iteratedFDeriv_zero, schwartzRealEquiv_apply, realEquivRn1_apply]
+  have hval : ‖schwartzRealEquiv φ (realEquivRn1 x)‖ = ‖φ x‖ := by
     simp
   rwa [hnorm, hval] at h
 
@@ -143,7 +143,7 @@ private theorem diracCombLinearMap1D_bound (ψ : 𝓢(EuclideanSpace ℝ (Fin 1)
   rwa [schwartzRealEquiv.apply_symm_apply] at h
 
 /-- The Dirac comb `Ш ∈ 𝓢'(ℝ, ℂ)` defined by `⟨Ш, φ⟩ = ∑' n : ℤ, φ n`, constructed as a
-tempered distribution via Proposition `\ref{criterion}` (`temperedDistributionOfBound`).
+tempered distribution via Proposition 1.3 (`temperedDistributionOfBound`).
 
 Source correspondence: Definition & Proposition in Section 3.5 (`main.tex:435-457`). -/
 noncomputable def diracComb : 𝓢'(ℝ, ℂ) :=
@@ -185,7 +185,7 @@ theorem hasSum_diracComb_delta :
   rw [HasSum] at hs
   simpa [Finset.sum_apply] using hs
 
-/-! ### Proposition `\ref{psf}`: Poisson Summation Formula (`main.tex:461-488`) -/
+/-! ### Proposition 3.15: Poisson Summation Formula (`main.tex:461-488`) -/
 
 private theorem schwartz_compact_summable_addRight (φ : 𝓢(ℝ, ℂ))
     (K : TopologicalSpace.Compacts ℝ) :
@@ -198,7 +198,7 @@ private theorem schwartz_compact_summable_addRight (φ : 𝓢(ℝ, ℂ))
 /-- The `m`-th Fourier coefficient of the `1`-periodization `x ↦ ∑' n : ℤ, φ (x + n)` equals
 `𝓕 φ m`.
 
-Source correspondence: Proof of Proposition `\ref{psf}` (`main.tex:479-487`). -/
+Source correspondence: Proof of Proposition 3.15 (`main.tex:479-487`). -/
 theorem periodized_fourier_coeff (φ : 𝓢(ℝ, ℂ)) (m : ℤ) :
     ∫ x in (0 : ℝ)..1, (∑' n : ℤ, φ (x + n)) * Complex.exp (-2 * Real.pi * Complex.I * m * x) =
       𝓕 φ m := by
@@ -227,7 +227,7 @@ theorem periodized_fourier_coeff (φ : 𝓢(ℝ, ℂ)) (m : ℤ) :
 /-- **Poisson summation formula**: for every `φ ∈ 𝓢(ℝ, ℂ)` and `x ∈ ℝ`,
 `∑' n : ℤ, φ (x + n) = ∑' n : ℤ, 𝓕 φ n * Complex.exp (2 * Real.pi * Complex.I * n * x)`.
 
-Source correspondence: Proposition `\ref{psf}` (`main.tex:461-465`). -/
+Source correspondence: Proposition 3.15 (`main.tex:461-465`). -/
 theorem poisson_summation (φ : 𝓢(ℝ, ℂ)) (x : ℝ) :
     ∑' n : ℤ, φ (x + n) =
       ∑' n : ℤ, 𝓕 φ n * Complex.exp (2 * Real.pi * Complex.I * n * x) := by
@@ -241,7 +241,7 @@ theorem poisson_summation (φ : 𝓢(ℝ, ℂ)) (x : ℝ) :
 /-- Poisson summation formula evaluated at `x = 0`:
 `∑' n : ℤ, φ n = ∑' n : ℤ, 𝓕 φ n`.
 
-Source correspondence: Proposition `\ref{psf}`, specialized at `x = 0` (`main.tex:466-469`). -/
+Source correspondence: Proposition 3.15, specialized at `x = 0` (`main.tex:466-469`). -/
 theorem poisson_summation_zero (φ : 𝓢(ℝ, ℂ)) :
     ∑' n : ℤ, φ n = ∑' n : ℤ, 𝓕 φ n := by
   simpa using poisson_summation φ 0

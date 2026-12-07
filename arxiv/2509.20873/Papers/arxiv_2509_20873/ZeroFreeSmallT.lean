@@ -16,7 +16,7 @@ public import Papers.arxiv_2509_20873.ZeroFreeLargeT
 /-!
 # Zero-Free Region for Automorphic $L$-Functions in $|t| < 1$ and Main Theorem 1.1
 
-This module formalizes Section 7 (`sec: ZFR for t small`) and Theorem 1.1 (`main-thm`) of
+This module formalizes Section 7 and Theorem 1.1 of
 Creech, Hamieh, Khunger, Sinha, Streipel, and Tsang (*Explicit zero-free regions for automorphic
 $L$-functions*, `arXiv:2509.20873v1`):
 
@@ -552,7 +552,7 @@ theorem zero_free_real_zero_unconditional {N : ℕ} [NeZero N] (hN : Squarefree 
 
 /-! ### 5. Main Theorem 1.1, Nonvanishing Regions, and `discriminantNewform` Witness -/
 
-/-- Theorem 1.1 (`\label{main-thm}`) under non-realness or multiplicity `≥ 2` at `t = 0`:
+/-- Theorem 1.1 under non-realness or multiplicity `≥ 2` at `t = 0`:
 for any zero `β + i t` of `L(s, f)` with `1 / 2 < β` and `t ≠ 0 ∨ 2 ≤ mult`, `β` satisfies the
 explicit piecewise zero-free bound with constants `16.7053` and `16.9309`. -/
 theorem main_thm_of_im_ne_zero_or_mult_two {N : ℕ} [NeZero N] (hN : Squarefree N) {k : ℤ}
@@ -572,7 +572,7 @@ theorem main_thm_of_im_ne_zero_or_mult_two {N : ℕ} [NeZero N] (hN : Squarefree
   · exact zero_free_intermed_t hN hk hkeven f hχ hz hβ h2 (lt_of_not_ge h1)
   · exact zero_free_very_small_t hN hk hkeven f hχ hz hβ (not_lt.mp h2) hcase
 
-/-- Theorem 1.1 (`\label{main-thm}`) stated directly for `ModularForm.L hk f.toCuspForm` under
+/-- Theorem 1.1 stated directly for `ModularForm.L hk f.toCuspForm` under
 non-realness or multiplicity `≥ 2` at `t = 0`. -/
 theorem main_thm_of_im_ne_zero_or_mult_two_modularForm {N : ℕ} [NeZero N] (hN : Squarefree N)
     {k : ℤ} (hk : 0 < k) (hkeven : Even k) (f : HeckeRing.GL2.Newform N k) (hχ : f.χ = 1)

@@ -19,7 +19,7 @@ public import Papers.arxiv_2511_14048.WassersteinGame
 This module defines the pointwise and measure-level objectives for the extended Lagrangian
 relaxation game $(G_L)$ in Section 2 of Zifan Wang, Georgios Pantazis, Sergio Grammatico, Michael M.
 Zavlanos, and Karl H. Johansson, *Wasserstein Distributionally Robust Nash Equilibrium Seeking with
-Heterogeneous Data: A Lagrangian Approach* (`arXiv:2511.14048v1`), in Lean with standard axioms:
+Heterogeneous Data: A Lagrangian Approach* (`arXiv:2511.14048v2`), in Lean with standard axioms:
 
 1. **Pointwise and empirical envelope objectives**: `lagrangianInnerObj`, `lagrangianEnvelope`,
    and `lagrangianAgentCost` with its finite sample-average expansion `lagrangianAgentCost_eq_sum`.

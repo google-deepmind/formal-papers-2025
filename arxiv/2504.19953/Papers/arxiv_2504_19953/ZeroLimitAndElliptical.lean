@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jinghui Chen, Edward Furman, X. Sheldon
    Lin, "Static marginal expected shortfall: Systemic risk measurement under dependence
-   uncertainty", arXiv:2504.19953 (v1), https://arxiv.org/abs/2504.19953. Original paper
+   uncertainty", arXiv:2504.19953 (v2), https://arxiv.org/abs/2504.19953. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ Formalization of the $p \to 0^+$ limit identity in Section 2.2 (Figure 1, `\labe
 figure}`, line 231) and its lognormal factor-model instantiation, the elliptical / affine
 conditional-expectation extension in Section 4 (Remark 4.2, line 494), and joint non-vacuity
 witnesses for Propositions 2.1–2.3 in `MES_under_dependence_uncertainty_v4.tex`
-(`arXiv:2504.19953v1`), strictly under standard Lean axioms.
+(`arXiv:2504.19953v2`), strictly under standard Lean axioms.
 
 ## Main declarations
 

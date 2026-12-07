@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jialin Liu, Lisang Ding, Stanley Osher,
    Wotao Yin, "Expressive Power of Implicit Models: Rich Equilibria and Test-Time Scaling",
-   arXiv:2510.03638 (v1), https://arxiv.org/abs/2510.03638. Original paper copyright (c) 2026
+   arXiv:2510.03638 (v4), https://arxiv.org/abs/2510.03638. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import TauCeti.Analysis.Fourier.Monomial
 Formalizes Section 3.2 (Theorem 3.6 `thm:ns-existence`, Corollary 3.7 `coro:ns-discrete`) and
 Appendix D (`sec:app-ns`) of Jialin Liu, Lisang Ding, Stanley Osher, and Wotao Yin,
 *"Expressive Power of Implicit Models: Rich Equilibria and Test-Time Scaling"*
-(`arXiv:2510.03638v1`) under standard Lean axioms on `[0, 2π]²`:
+(`arXiv:2510.03638v4`) under standard Lean axioms on `[0, 2π]²`:
 
 * `nsTrilinear`, `nsTrilinearCLM`, `abs_nsTrilinear_le`, `nsTrilinear_self_eq_zero`: convective
   trilinear form `b(u, v, w)`, `L⁴ × L² × L⁴` continuity, and skew-symmetry `b(u, v, v) = 0`.

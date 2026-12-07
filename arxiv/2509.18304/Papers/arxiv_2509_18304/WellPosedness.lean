@@ -28,7 +28,7 @@ import Mathlib.Topology.Semicontinuity.Basic
 /-!
 # Sufficient Conditions for Strong Duality and Well-Posedness in Convex Bilevel Optimization
 
-Formalization of Section 3 of `arXiv:2509.18304v1` (`main.tex`),
+Formalization of Section 3 of `arXiv:2509.18304v2` (`main.tex`),
 establishing strong Lagrange duality, Levitin-Polyak well-posedness equivalences, and quantified
 solution-set convergence rates under lower-level proximity and optimal-set compactness:
 
@@ -51,7 +51,7 @@ solution-set convergence rates under lower-level proximity and optimal-set compa
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2509.18304v1`):
+Anchored to `main.tex` (`arXiv:2509.18304v2`):
 
 - `\label{prop:dist-g-strong-duality}`: `hasStrongDuality_of_hasProximityCondition`,
   `hasStrongDuality_of_hasProximityCondition_of_hasFDerivAt`,

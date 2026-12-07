@@ -56,7 +56,7 @@ finite volumes numerical schemes for the 2D rotating NLSWE in spherical coordina
 
 - `review1_ex_article.tex`:
   - Section 4.2: Definition 1 (`IsExactlyWellBalanced`).
-  - Section 4.2.1: eqs. `\label{WBFluctuations}`, and Remark 1.
+  - Section 4.2.1: eqs. `(4.3)`–`(4.5)`, and Remark 1.
   - Figure 1: 5-cell and 9-cell stencils (`stencil5Cell`, `stencil9Cell`).
 
 ## Formalization Notes
@@ -64,7 +64,7 @@ finite volumes numerical schemes for the 2D rotating NLSWE in spherical coordina
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_16002
 
@@ -93,7 +93,7 @@ theorem isExactlyWellBalanced_def {E ι : Type*}
 /-- Exact 2D Lebesgue cell average
 $\frac{1}{|V_i|} \int_{V_i} U(\mathbf{x})\,\mathrm{d}\mathbf{x}$
 over a measurable cell $V_i \subseteq \mathbb{R} \times \mathbb{R}$. -/
-noncomputable def exactCellAvg {E ι : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+@[expose] noncomputable def exactCellAvg {E ι : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (V : ι → Set (ℝ × ℝ)) (i : ι) (U : ℝ × ℝ → E) : E :=
   (volume (V i)).toReal⁻¹ • ∫ x in V i, U x
 
@@ -112,14 +112,14 @@ theorem exactCellAvg_const {E ι : Type*} [NormedAddCommGroup E] [NormedSpace �
 /-- Closed rectangular longitude-latitude cell
 $[\theta_c - \Delta\theta / 2,\, \theta_c + \Delta\theta / 2] \times
  [\varphi_c - \Delta\varphi / 2,\, \varphi_c + \Delta\varphi / 2]$. -/
-noncomputable def rectCellSet (θc φc dθ dφ : ℝ) : Set (ℝ × ℝ) :=
+@[expose] noncomputable def rectCellSet (θc φc dθ dφ : ℝ) : Set (ℝ × ℝ) :=
   Set.Icc (θc - dθ / 2) (θc + dθ / 2) ×ˢ Set.Icc (φc - dφ / 2) (φc + dφ / 2)
 
 theorem rectCellSet_def (θc φc dθ dφ : ℝ) :
     rectCellSet θc φc dθ dφ =
       Set.Icc (θc - dθ / 2) (θc + dθ / 2) ×ˢ Set.Icc (φc - dφ / 2) (φc + dφ / 2) := rfl
 
-@[simp, grind =] theorem mem_rectCellSet_iff (θc φc dθ dφ : ℝ) (x : ℝ × ℝ) :
+@[grind =] theorem mem_rectCellSet_iff (θc φc dθ dφ : ℝ) (x : ℝ × ℝ) :
     x ∈ rectCellSet θc φc dθ dφ ↔
       θc - dθ / 2 ≤ x.1 ∧ x.1 ≤ θc + dθ / 2 ∧
       φc - dφ / 2 ≤ x.2 ∧ x.2 ≤ φc + dφ / 2 := by
@@ -314,7 +314,7 @@ $(f_j^{\eta_\sigma}, f_j^{Q_\theta}, f_j^{Q_\varphi}) =
  Q_{\theta, j} - \overline{Q_\theta^*}_j,\,
  Q_{\varphi, j} - \overline{Q_\varphi^*}_j)$
 between cell averages and local substitute cell averages on an `m`-cell stencil. -/
-def wbFluctuations {m : ℕ}
+@[expose] def wbFluctuations {m : ℕ}
     (ησBar QθBar QφBar ησStarBar QθStarBar QφStarBar : Fin m → ℝ) :
     (Fin m → ℝ) × (Fin m → ℝ) × (Fin m → ℝ) :=
   (fun j ↦ ησBar j - ησStarBar j,
@@ -340,7 +340,7 @@ $(\eta_\sigma^*, Q_\theta^*, Q_\varphi^*)$, stencil cell averages
 $(h_{\sigma, j}, \eta_{\sigma, j}, Q_{\theta, j}, Q_{\varphi, j}, p_{\sigma, j}^a)$, and
 substitute cell averages
 $(\overline{\eta_\sigma^*}_j, \overline{Q_\theta^*}_j, \overline{Q_\varphi^*}_j)$. -/
-def wbReconstruct {m : ℕ}
+@[expose] def wbReconstruct {m : ℕ}
     (recon : (ℝ × ℝ) → (Fin m → ℝ) → ℝ)
     (ησStar QθStar QφStar : ℝ × ℝ → ℝ)
     (hσBar ησBar QθBar QφBar pσaBar : Fin m → ℝ)
@@ -451,6 +451,7 @@ theorem waterAtRest_steady_and_geostrophic (P : SphericalParams) (hΩ : P.Ω = 0
     IsSphericalGeostrophicBalance P (fun _ _ ↦ η₀) (fun _ _ ↦ 0) (fun _ _ ↦ 0) ∧
       IsDimScalarSphericalSWESolution P hσ Qθ Qφ ησ pa := by
   intro hσ Qθ Qφ ησ pa
+  rw [isSphericalGeostrophicBalance_def, isDimScalarSphericalSWESolution_def]
   refine ⟨fun θ φ ↦ ?_, fun t θ φ hcos _ ↦ ?_⟩
   · rw [isSphericalGeostrophicBalanceAt_def, hΩ]; simp
   · have hd_ηφ : deriv (fun φ' ↦ ησ t θ φ') φ = -(η₀ * Real.sin φ) := by
@@ -494,7 +495,7 @@ theorem wbReconstruct_waterAtRest {m : ℕ}
 /-- Five-cell stencil $(\Omega_0, \Omega_1, \Omega_2, \Omega_3, \Omega_4)$ as rectangular subsets
 of $\mathbb{R} \times \mathbb{R}$ centered at $(\theta_i, \varphi_i)$ with north ($\Omega_1$),
 west ($\Omega_2$), east ($\Omega_3$), and south ($\Omega_4$) neighbors. -/
-noncomputable def stencil5Cell (θi φi dθ dφ : ℝ) : Fin 5 → Set (ℝ × ℝ)
+@[expose] noncomputable def stencil5Cell (θi φi dθ dφ : ℝ) : Fin 5 → Set (ℝ × ℝ)
   | ⟨0, _⟩ => rectCellSet θi φi dθ dφ
   | ⟨1, _⟩ => rectCellSet θi (φi + dφ) dθ dφ
   | ⟨2, _⟩ => rectCellSet (θi - dθ) φi dθ dφ
@@ -516,7 +517,7 @@ noncomputable def stencil5Cell (θi φi dθ dφ : ℝ) : Fin 5 → Set (ℝ × �
 $V_i = [\theta_i - \Delta\theta/2, \theta_i + \Delta\theta/2] \times
        [\varphi_i - \Delta\varphi/2, \varphi_i + \Delta\varphi/2]$
 built from the 1D `minmodSlope` limiter on the 5-cell stencil $(\Omega_0, \dots, \Omega_4)$. -/
-noncomputable def musclRecon2D (θi φi dθ dφ : ℝ) (x : ℝ × ℝ) (u : Fin 5 → ℝ) : ℝ :=
+@[expose] noncomputable def musclRecon2D (θi φi dθ dφ : ℝ) (x : ℝ × ℝ) (u : Fin 5 → ℝ) : ℝ :=
   u 0 +
     minmodSlope dθ (u 2) (u 0) (u 3) * (x.1 - θi) +
     minmodSlope dφ (u 4) (u 0) (u 1) * (x.2 - φi)
@@ -571,7 +572,7 @@ theorem musclRecon2D_affine_exact (θi φi dθ dφ : ℝ) (hdθ : 0 < dθ) (hdφ
 
 /-- Nine-cell $3 \times 3$ stencil $(\Omega_0, \Omega_1, \dots, \Omega_8)$ as rectangular subsets
 of $\mathbb{R} \times \mathbb{R}$ centered at $(\theta_i, \varphi_i)$. -/
-noncomputable def stencil9Cell (θi φi dθ dφ : ℝ) : Fin 9 → Set (ℝ × ℝ)
+@[expose] noncomputable def stencil9Cell (θi φi dθ dφ : ℝ) : Fin 9 → Set (ℝ × ℝ)
   | ⟨0, _⟩ => rectCellSet θi φi dθ dφ
   | ⟨1, _⟩ => rectCellSet (θi - dθ) (φi + dφ) dθ dφ
   | ⟨2, _⟩ => rectCellSet θi (φi + dφ) dθ dφ
@@ -603,7 +604,7 @@ noncomputable def stencil9Cell (θi φi dθ dφ : ℝ) : Fin 9 → Set (ℝ × �
 
 /-- Standard optimal linear weights $\lambda = (1/2, 1/8, 1/8, 1/8, 1/8)$ for third-order 2D
 CWENO reconstruction on the central quadratic stencil and four quadrant linear sub-stencils. -/
-noncomputable def cwenoWeights2D : Fin 5 → ℝ := ![1 / 2, 1 / 8, 1 / 8, 1 / 8, 1 / 8]
+@[expose] noncomputable def cwenoWeights2D : Fin 5 → ℝ := ![1 / 2, 1 / 8, 1 / 8, 1 / 8, 1 / 8]
 
 theorem cwenoWeights2D_def :
     cwenoWeights2D = ![1 / 2, 1 / 8, 1 / 8, 1 / 8, 1 / 8] := rfl
@@ -619,7 +620,7 @@ theorem cwenoWeights2D_zero_ne : cwenoWeights2D 0 ≠ 0 := by
 
 /-- Optimal quadratic coefficients $(c_0, c_1, c_2, c_3, c_4, c_5)$ in the zero-mean
 $\mathbb{P}_2(\theta, \varphi)$ basis fitted to 9-cell stencil averages `u : Fin 9 → ℝ`. -/
-noncomputable def cwenoOptCoeffs2D (dθ dφ : ℝ) (u : Fin 9 → ℝ) : Fin 6 → ℝ :=
+@[expose] noncomputable def cwenoOptCoeffs2D (dθ dφ : ℝ) (u : Fin 9 → ℝ) : Fin 6 → ℝ :=
   ![u 0,
     (u 5 - u 4) / (2 * dθ),
     (u 2 - u 7) / (2 * dφ),
@@ -641,7 +642,7 @@ theorem cwenoOptCoeffs2D_def (dθ dφ : ℝ) (u : Fin 9 → ℝ) :
 
 /-- Evaluate zero-mean $\mathbb{P}_2(\theta, \varphi)$ basis coefficients `c : Fin 6 → ℝ` at
 `x = (θ, φ)`. -/
-noncomputable def evalQuadBasis2D (θi φi dθ dφ : ℝ) (c : Fin 6 → ℝ) (x : ℝ × ℝ) : ℝ :=
+@[expose] noncomputable def evalQuadBasis2D (θi φi dθ dφ : ℝ) (c : Fin 6 → ℝ) (x : ℝ × ℝ) : ℝ :=
   c 0 + c 1 * (x.1 - θi) + c 2 * (x.2 - φi) +
     c 3 * ((x.1 - θi) ^ 2 - dθ ^ 2 / 12) +
     c 4 * ((x.2 - φi) ^ 2 - dφ ^ 2 / 12) +
@@ -655,7 +656,7 @@ theorem evalQuadBasis2D_def (θi φi dθ dφ : ℝ) (c : Fin 6 → ℝ) (x : ℝ
         c 5 * (x.1 - θi) * (x.2 - φi) := rfl
 
 /-- Optimal $\mathbb{P}_2$ polynomial $p_{\mathrm{opt}}(\theta, \varphi)$ on the 9-cell stencil. -/
-noncomputable def cwenoOptPoly2D (θi φi dθ dφ : ℝ) (u : Fin 9 → ℝ) (x : ℝ × ℝ) : ℝ :=
+@[expose] noncomputable def cwenoOptPoly2D (θi φi dθ dφ : ℝ) (u : Fin 9 → ℝ) (x : ℝ × ℝ) : ℝ :=
   evalQuadBasis2D θi φi dθ dφ (cwenoOptCoeffs2D dθ dφ u) x
 
 theorem cwenoOptPoly2D_def (θi φi dθ dφ : ℝ) (u : Fin 9 → ℝ) (x : ℝ × ℝ) :
@@ -664,7 +665,7 @@ theorem cwenoOptPoly2D_def (θi φi dθ dφ : ℝ) (u : Fin 9 → ℝ) (x : ℝ 
 
 /-- Linear basis coefficients of the four quadrant sub-stencil linear polynomials on the 9-cell
 stencil. -/
-noncomputable def cwenoDirCoeffs2D (dθ dφ : ℝ) (u : Fin 9 → ℝ) : Fin 4 → Fin 6 → ℝ
+@[expose] noncomputable def cwenoDirCoeffs2D (dθ dφ : ℝ) (u : Fin 9 → ℝ) : Fin 4 → Fin 6 → ℝ
   | ⟨0, _⟩ => ![u 0, (u 5 - u 0) / dθ, (u 2 - u 0) / dφ, 0, 0, 0]
   | ⟨1, _⟩ => ![u 0, (u 0 - u 4) / dθ, (u 2 - u 0) / dφ, 0, 0, 0]
   | ⟨2, _⟩ => ![u 0, (u 0 - u 4) / dθ, (u 0 - u 7) / dφ, 0, 0, 0]
@@ -683,6 +684,7 @@ theorem cwenoDirCoeffs2D_def (dθ dφ : ℝ) (u : Fin 9 → ℝ) (m : Fin 4) :
 
 /-- Four quadrant linear directional sub-stencil polynomials $(p_1, p_2, p_3, p_4)$ on the 9-cell
 stencil. -/
+@[expose]
 noncomputable def cwenoDirPolys2D (θi φi dθ dφ : ℝ) (u : Fin 9 → ℝ) : Fin 4 → (ℝ × ℝ → ℝ) :=
   fun k x ↦ evalQuadBasis2D θi φi dθ dφ (cwenoDirCoeffs2D dθ dφ u k) x
 
@@ -692,7 +694,7 @@ theorem cwenoDirPolys2D_def (θi φi dθ dφ : ℝ) (u : Fin 9 → ℝ) (k : Fin
 
 /-- Multivariate polynomial representation of zero-mean $\mathbb{P}_2$ basis coefficients on
 `Fin 2 → ℝ`. -/
-noncomputable def quadMvPoly (θi φi dθ dφ : ℝ) (c : Fin 6 → ℝ) :
+@[expose] noncomputable def quadMvPoly (θi φi dθ dφ : ℝ) (c : Fin 6 → ℝ) :
     MvPolynomial (Fin 2) ℝ :=
   let d0 : MvPolynomial (Fin 2) ℝ := MvPolynomial.X 0 - MvPolynomial.C θi
   let d1 : MvPolynomial (Fin 2) ℝ := MvPolynomial.X 1 - MvPolynomial.C φi
@@ -717,7 +719,7 @@ theorem quadMvPoly_def (θi φi dθ dφ : ℝ) (c : Fin 6 → ℝ) :
 
 /-- Bivariate Jiang-Shu smoothness indicators $(SI_0, SI_1, SI_2, SI_3, SI_4)$ of the 5 CWENO
 stencil polynomials over cell $V_i$. -/
-noncomputable def cwenoSmoothness2D (θi φi dθ dφ : ℝ) (u : Fin 9 → ℝ) : Fin 5 → ℝ :=
+@[expose] noncomputable def cwenoSmoothness2D (θi φi dθ dφ : ℝ) (u : Fin 9 → ℝ) : Fin 5 → ℝ :=
   let V : Set (Fin 2 → ℝ) :=
     Set.univ.pi ![Set.Icc (θi - dθ / 2) (θi + dθ / 2), Set.Icc (φi - dφ / 2) (φi + dφ / 2)]
   let cStencils : Fin 5 → Fin 6 → ℝ :=
@@ -753,6 +755,7 @@ $V_i = [\theta_i - \Delta\theta/2, \theta_i + \Delta\theta/2] \times
        [\varphi_i - \Delta\varphi/2, \varphi_i + \Delta\varphi/2]$
 built using `cwenoRecon` and `bivSmoothnessIndicator` on the 9-cell stencil
 $(\Omega_0, \dots, \Omega_8)$. -/
+@[expose]
 noncomputable def cwenoRecon2D (ε τ : ℝ) (θi φi dθ dφ : ℝ) (x : ℝ × ℝ) (u : Fin 9 → ℝ) : ℝ :=
   cwenoRecon ε τ cwenoWeights2D (cwenoSmoothness2D θi φi dθ dφ u)
     (cwenoOptPoly2D θi φi dθ dφ u) (cwenoDirPolys2D θi φi dθ dφ u) x

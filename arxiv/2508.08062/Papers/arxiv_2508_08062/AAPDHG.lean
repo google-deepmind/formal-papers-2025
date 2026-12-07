@@ -15,10 +15,10 @@ public import Papers.arxiv_2508_08062.PDHGOperator
 /-!
 # Safeguarded Anderson Accelerated PDHG (Algorithm 2) and Global Convergence
 
-Formalization of Algorithm 2 (`\label{al-PD-safe}`, lines 407–470), Remark
-`\ref{rem:convex_AA}`, and Section 3.1 convergence analysis (`\label{se:converge}`, lines
-504–678) of Zhou–Cipolla–Vuong, *"Anderson
-Accelerated Primal-Dual Hybrid Gradient for solving LP"* (`arXiv:2508.08062`, dated 2026-07-10).
+Formalization of Algorithm 2 (`INFORMS-IJOC-Template.tex:407–470`), Remark 2
+(`INFORMS-IJOC-Template.tex:475–477`), and Section 3.1 convergence analysis
+(`INFORMS-IJOC-Template.tex:485–678`) of Zhou–Cipolla–Vuong, *"Anderson Accelerated Primal-Dual
+Hybrid Gradient for solving LP"* (`arXiv:2508.08062`, dated 2026-07-10).
 
 ## Main declarations
 
@@ -30,7 +30,7 @@ Accelerated Primal-Dual Hybrid Gradient for solving LP"* (`arXiv:2508.08062`, da
   `LPBoxProblem.aaPDHGResidual`, `LPBoxProblem.aaPDHGMatrix`, `LPBoxProblem.aaPDHGKaa`,
   `LPBoxProblem.aaPDHGKpd`, prefix coherence `LPBoxProblem.aaPDHGTrace_fst_eq_iter`, and exact
   bridge `LPBoxProblem.aaPDHG_eq_aaSafeguardSeq`.
-- **Feasibility invariance & Remark `\ref{rem:convex_AA}`**:
+- **Feasibility invariance & Remark 2**:
   `LPBoxProblem.aaPDHGIter_mem_feasible_of_one_le`, `LPBoxProblem.aaPDHGIter_mem_feasible`,
   `LPBoxProblem.convexCombination_mem_feasible`.
 - **Section 3.1 convergence theory**: `LPBoxProblem.aaPDHG_infinite_aaSteps`,
@@ -40,25 +40,27 @@ Accelerated Primal-Dual Hybrid Gradient for solving LP"* (`arXiv:2508.08062`, da
 
 ## Source correspondence
 
-- `\label{al-PD-safe}` (lines 407–470): `deltaUMatrixFromHist`, `deltaGMatrixFromHist`,
-  `LPBoxProblem.aaPDHGTrace`, `LPBoxProblem.aaPDHGIter`, `LPBoxProblem.aaPDHGCount`,
-  `LPBoxProblem.aaPDHGFallbackCount`, `LPBoxProblem.aaPDHGResidual`, `LPBoxProblem.aaPDHGMatrix`.
-- Remark `\ref{rem:convex_AA}` (lines 475–477): `LPBoxProblem.convexCombination_mem_feasible`.
-- Lemma `\ref{le-AA-use-inifite}` / `\label{appen:AA-infi}` (lines 504–510, 1558–1568):
+- Algorithm 2 (`INFORMS-IJOC-Template.tex:407–470`): `deltaUMatrixFromHist`,
+  `deltaGMatrixFromHist`, `LPBoxProblem.aaPDHGTrace`, `LPBoxProblem.aaPDHGIter`,
+  `LPBoxProblem.aaPDHGCount`, `LPBoxProblem.aaPDHGFallbackCount`, `LPBoxProblem.aaPDHGResidual`,
+  `LPBoxProblem.aaPDHGMatrix`.
+- Remark 2 (`INFORMS-IJOC-Template.tex:475–477`): `LPBoxProblem.convexCombination_mem_feasible`.
+- Lemma 3 / Supplementary Material Section 0.4 (`INFORMS-IJOC-Template.tex:504–510, 1558–1568`):
   `LPBoxProblem.aaPDHG_infinite_aaSteps`.
-- Index partition `$K_{aa}$`, `$K_{pd}$` (lines 513–514): `LPBoxProblem.aaPDHGKaa`,
-  `LPBoxProblem.aaPDHGKpd`.
-- Lemma `\ref{le-quasi-fejer}` / `\label{appen:AA-fejer}` (lines 518–520, 1570–1642):
+- Index partition `$K_{aa}$`, `$K_{pd}$` (`INFORMS-IJOC-Template.tex:513–514`):
+  `LPBoxProblem.aaPDHGKaa`, `LPBoxProblem.aaPDHGKpd`.
+- Lemma 4 / Supplementary Material Section 0.5 (`INFORMS-IJOC-Template.tex:518–520, 1570–1642`):
   `LPBoxProblem.aaPDHG_metricNorm_sub_le`, `LPBoxProblem.aaPDHG_isMetricQuasiFejerMonotone`.
-- Remark `\ref{rem:boundedness_assumption}` (lines 592–594):
+- Remark 4 (`INFORMS-IJOC-Template.tex:592–594`):
   `aaPDHG_tikhonov_unfiltered_unbounded_remark`.
-- Theorem `\ref{th:con}` (lines 598–678): `LPBoxProblem.aaPDHG_tendsto_fixedPoint`,
+- Theorem 2 (`INFORMS-IJOC-Template.tex:598–678`): `LPBoxProblem.aaPDHG_tendsto_fixedPoint`,
   `LPBoxProblem.aaPDHG_tendsto_kkt`.
 
 ## Formalization Notes
 
-None. The formalized convergence statements carry the standing positivity conditions `0 < ε` and
-`0 ≤ D` (with `0 < D` for infinite accepted AA steps) used in the compiled proofs.
+The formalized convergence statements carry explicitly the paper's standing assumptions
+`P.IsBoxWellPosed`, `0 < τ`, `0 < σ`, `(Function.fixedPoints (P.pdhgOp τ σ)).Nonempty`, `0 < ε`,
+and `0 ≤ D` (with `0 < D` for infinite accepted AA steps). See `README.md#formalization-notes`.
 -/
 
 public section
@@ -479,7 +481,7 @@ theorem aaPDHGFallbackCount_eq_aaSafeguardFallbackCount (k : ℕ) :
 
 end Algorithm2
 
-/-! ### 3. Feasibility Invariance and Remark `\ref{rem:convex_AA}` -/
+/-! ### 3. Feasibility Invariance and Remark 2 -/
 
 section FeasibilityAndConvexRemark
 

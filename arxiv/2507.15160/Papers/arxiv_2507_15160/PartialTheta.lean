@@ -77,24 +77,23 @@ Lean axioms.
   `lambdaDeriv_const`, `lambdaDeriv_pow`, `lambdaDeriv_zpow`), Propositions 1–4
   (`lambdaDeriv_mul_of_ne_zero*`, `iterate_lambdaDeriv`, `iterate_lambdaDeriv_mul`,
   `iterate_lambdaDeriv_prod`), $\mathbf{M}_q$ (`qDilation`, `iterate_qDilation`,
-  `lambdaDeriv_eq_qDilation`), and Lemma 1 `\label{lem_powD}`
+  `lambdaDeriv_eq_qDilation`), and Lemma 1
   (`pow_mul_iterate_lambdaDeriv_eq_zpow_mul_iterate_qDilation`).
-* Section 3.2–3.3 (`main.tex:349–429`): Definition `\label{def_PTO}` (`partialTheta`),
-  Proposition 5 `\label{prop_import}` dilated-series step (`hasSum_partialTheta`,
-  `partialTheta_eq_tsum`; operator resolvent refuted in `Counterexamples.lean`),
-  Example 1 `\label{exa_lambert}` monomial evaluations (`partialTheta_monomial`,
-  `partialTheta_monomial_affine`; $q$-difference equation refuted in `Counterexamples.lean`),
-  Example 2 series duality (`partialTheta_powerSeries_eq_genLambert`; $q$-difference equation
-  refuted in `Counterexamples.lean`), and Example 3 (`example_classicalLambert_zero`,
-  `example_classicalLambert_q`).
-* Section 4 (`main.tex:434–503`): Definition (`genLambertSeries`), Remark 1
-  (`genLambertSeries_spec_*`), and Theorem 2 `\label{theo_gls}` (`genLambertSeries_eq_tsum`,
+* Section 3.2–3.3 (`main.tex:349–429`): Definition 2 (`partialTheta`),
+  Proposition 5 dilated-series step (`hasSum_partialTheta`, `partialTheta_eq_tsum`; operator
+  resolvent refuted in `Counterexamples.lean`), Example 1 monomial evaluations
+  (`partialTheta_monomial`, `partialTheta_monomial_affine`; $q$-difference equation refuted in
+  `Counterexamples.lean`), Example 2 series duality (`partialTheta_powerSeries_eq_genLambert`;
+  $q$-difference equation refuted in `Counterexamples.lean`), and Example 3
+  (`example_classicalLambert_zero`, `example_classicalLambert_q`).
+* Section 4 (`main.tex:434–503`): Definition 3 (`genLambertSeries`), Remark 1
+  (`genLambertSeries_spec_*`), and Theorem 2 (`genLambertSeries_eq_tsum`,
   `genLambertSeries_eq_partialTheta`).
-* Section 5 (`main.tex:505–588`): Definition (`genLambertMehler`), Remark 2
-  (`genLambertMehler_spec_q_pow`), and Theorem 3 `\label{mehler}` (`mehler_formula`,
+* Section 5 (`main.tex:505–588`): Definition 4 (`genLambertMehler`), Remark 2
+  (`genLambertMehler_spec_q_pow`), and Theorem 3 (`mehler_formula`,
   `genLambertMehler_eq_partialTheta`).
-* Section 6 (`main.tex:591–654`): Definition (`genLambertRogers`), $q$-power specialization
-  (`genLambertRogers_spec_q_pow`), and Theorem 4 `\label{rogers}` (`rogers_formula`,
+* Section 6 (`main.tex:591–654`): Definition 5 (`genLambertRogers`), $q$-power specialization
+  (`genLambertRogers_spec_q_pow`), and Theorem 4 (`rogers_formula`,
   `genLambertRogers_eq_partialTheta`).
 
 ## Formalization Notes

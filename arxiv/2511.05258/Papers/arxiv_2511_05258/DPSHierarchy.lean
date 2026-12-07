@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liding Xu, Ye-Chao Liu, Sebastian Pokutta,
    "Convex semidefinite tensor optimization and quantum entanglement", arXiv:2511.05258,
-   https://arxiv.org/abs/2511.05258v2. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2511.05258v1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ Normalized Best Separable State `(BSS)` scaling equivalence, outer-approximation
 `(eq:PR)`, lifted density-product representation (`prop.state`), bipartite `DPS` hierarchy
 (`dpsSet`, convexity, inclusion, antitonicity, `PPT` equivalence at level `1`), mode-bipartition
 relaxations (`rmk.dps`), and factorizable `RMMR` (`eq.rmmr`) and `DDPS` (`eq.dmmr`) outer
-approximations for `arXiv:2511.05258v2` under standard Lean axioms.
+approximations for `arXiv:2511.05258v1` under standard Lean axioms.
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ approximations for `arXiv:2511.05258v2` under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `paperv2.tex` (`arXiv:2511.05258v2`, Sections 4
+Corresponds to `paperv2.tex` (`arXiv:2511.05258v1`, Sections 4
 and 4.1–4.1.2):
 - `(BSS)`, Eq. (10): `Papers.arxiv_2511_05258.bssOptVal`,
   `Papers.arxiv_2511_05258.bss_scaling_equivalence`,

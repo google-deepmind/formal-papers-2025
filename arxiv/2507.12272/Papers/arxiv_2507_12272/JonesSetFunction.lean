@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeison Amorocho, Javier Camargo, Sergio
    Macías, "Orbit sets, transitivity, and sensitivity with upper semicontinuous maps",
-   arXiv:2507.12272, https://arxiv.org/abs/2507.12272. Original paper copyright (c) 2025 the
+   arXiv:2507.12272v1, https://arxiv.org/abs/2507.12272v1. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,11 +24,10 @@ import Mathlib.Topology.MetricSpace.PiNat
 /-!
 # Orbit Sets of Jones' Set Function $\mathcal{T}$
 
-This module formalizes the Jones set-function examples and remarks in Section 4
-(`\label{MoreOrbits}`) of `arXiv:2507.12272` under standard Lean axioms plus the allowlisted
-`PaperLib` megatheorem `PaperLib.TopologicalSpace.torunczyk_polish_ar_homeomorph` (via
-`KellerTheorem` in Example 4.8):
-- Aposyndetic continua (`\label{MoreOrbits}`): $\mathcal{T}(\{x\}) = \{x\}$ and singleton
+This module formalizes the Jones set-function examples and remarks in Section 4 of
+`arXiv:2507.12272v1` under standard Lean axioms plus the allowlisted `PaperLib` megatheorem
+`PaperLib.TopologicalSpace.torunczyk_polish_ar_homeomorph` (via `KellerTheorem` in Example 4.8):
+- Aposyndetic continua: $\mathcal{T}(\{x\}) = \{x\}$ and singleton
   orbit sets $\mathcal{O}_T(x) = \{(x, x, \ldots)\}$.
 - Remark 4.7: for an indecomposable Hausdorff continuum $X$, every proper subcontinuum has empty
   interior (`TopologicalSpace.IsIndecomposable.interior_eq_empty`), $\mathcal{T}(\{x\}) = X$,
@@ -37,7 +36,7 @@ This module formalizes the Jones set-function examples and remarks in Section 4
   \overline{oa_i}$, identification of $\mathcal{O}_T(o)$ and homeomorphism
   $\mathcal{O}_T(o) \cong [0, 1]^{\mathbb{N}}$ via Keller's theorem
   (`TopologicalSpace.nonempty_homeomorph_hilbertCube_of_compact_convex`).
-- Example 4.9 (`\label{Xhomogcont}`): Effros open-evaluation and Zorn proof that on any
+- Example 4.9: Effros open-evaluation and Zorn proof that on any
   decomposable homogeneous metric continuum $X$, $z \in \mathcal{T}(\{x\})$ implies
   $\mathcal{T}(\{z\}) = \mathcal{T}(\{x\})$, $T^2(x) = T(x)$, and $\mathcal{O}_T(x)$
   decomposes as the continuum $\{x\} \times \prod_{n=1}^\infty \mathcal{T}(\{x\})$.
@@ -57,8 +56,8 @@ This module formalizes the Jones set-function examples and remarks in Section 4
 
 ## Source correspondence
 
-- `arXiv:2507.12272`, Section 4 (`\label{MoreOrbits}`): aposyndetic remark, Remark 4.7,
-  Example 4.8, and Example 4.9 (`\label{Xhomogcont}`).
+- `arXiv:2507.12272v1`, Section 4: aposyndetic remark, Remark 4.7,
+  Example 4.8, and Example 4.9.
 
 ## Formalization notes
 
@@ -362,7 +361,7 @@ theorem jonesT_singleton_trans {X : Type*} [TopologicalSpace X] [CompactSpace X]
   mem_jonesT_iff.mpr fun W hW hzW ↦
     mem_jonesT_iff.mp hyx W hW (mem_interior_of_mem_jonesT_singleton hW hzy hzW)
 
-/-- Example 4.9 (`\label{Xhomogcont}`): On a decomposable homogeneous metric continuum `X`,
+/-- Example 4.9: On a decomposable homogeneous metric continuum `X`,
 $z \in \mathcal{T}(\{x\}) \implies \mathcal{T}(\{z\}) = \mathcal{T}(\{x\})$. -/
 theorem jonesT_singleton_eq_of_mem_jonesT {X : Type*} [MetricSpace X]
     [TopologicalSpace.IsTopologicallyHomogeneous X] (hdecomp : TopologicalSpace.IsDecomposable X)
@@ -409,7 +408,7 @@ theorem jonesT_singleton_eq_of_mem_jonesT {X : Type*} [MetricSpace X]
     exact image_mono hM_le
   exact Subset.antisymm hsub_zx hsub_xz
 
-/-- Example 4.9 (`\label{Xhomogcont}`): On a decomposable homogeneous metric continuum `X`,
+/-- Example 4.9: On a decomposable homogeneous metric continuum `X`,
 $x \in \mathcal{T}(\{z\}) \iff z \in \mathcal{T}(\{x\})$. -/
 theorem jonesT_singleton_symm {X : Type*} [MetricSpace X]
     [TopologicalSpace.IsTopologicallyHomogeneous X] (hdecomp : TopologicalSpace.IsDecomposable X)
@@ -418,7 +417,7 @@ theorem jonesT_singleton_symm {X : Type*} [MetricSpace X]
   ⟨fun hxz ↦ (jonesT_singleton_eq_of_mem_jonesT hdecomp hxz) ▸ mem_jonesT_singleton_self z,
    fun hzx ↦ (jonesT_singleton_eq_of_mem_jonesT hdecomp hzx).symm ▸ mem_jonesT_singleton_self x⟩
 
-/-- Example 4.9 (`\label{Xhomogcont}`): On a decomposable homogeneous metric continuum `X`, the
+/-- Example 4.9: On a decomposable homogeneous metric continuum `X`, the
 sets $\mathcal{T}(\{x\})$ form a partition (decomposition) of `X`. -/
 theorem jonesT_singleton_eq_of_not_disjoint {X : Type*} [MetricSpace X]
     [TopologicalSpace.IsTopologicallyHomogeneous X] (hdecomp : TopologicalSpace.IsDecomposable X)
@@ -428,7 +427,7 @@ theorem jonesT_singleton_eq_of_not_disjoint {X : Type*} [MetricSpace X]
   exact (jonesT_singleton_eq_of_mem_jonesT hdecomp hwx).symm.trans
     (jonesT_singleton_eq_of_mem_jonesT hdecomp hwy)
 
-/-- Example 4.9 (`\label{Xhomogcont}`): For $T(x) = \mathcal{T}(\{x\})$ on a decomposable
+/-- Example 4.9: For $T(x) = \mathcal{T}(\{x\})$ on a decomposable
 homogeneous metric continuum `X`, $T^2(x) = T(x)$ for every $x \in X$. -/
 theorem setMapIter_jonesNonemptyCompact_two {X : Type*} [MetricSpace X] [CompactSpace X]
     [TopologicalSpace.IsTopologicallyHomogeneous X] (hdecomp : TopologicalSpace.IsDecomposable X)
@@ -441,7 +440,7 @@ theorem setMapIter_jonesNonemptyCompact_two {X : Type*} [MetricSpace X] [Compact
   rintro ⟨z, hz, hy⟩
   rwa [jonesT_singleton_eq_of_mem_jonesT hdecomp hz] at hy
 
-/-- Example 4.9 (`\label{Xhomogcont}`): On a decomposable homogeneous metric continuum `X`, the
+/-- Example 4.9: On a decomposable homogeneous metric continuum `X`, the
 orbit set of $T(x) = \mathcal{T}(\{x\})$ starting at $x$ decomposes as the product
 $\mathcal{O}_T(x) = \{x\} \times \prod_{n=1}^\infty \mathcal{T}(\{x\})$. -/
 theorem orbitSet_jonesT_eq_prod {X : Type*} [MetricSpace X]
@@ -464,7 +463,7 @@ theorem orbitSet_jonesT_eq_prod {X : Type*} [MetricSpace X]
       rw [jonesT_singleton_eq_of_mem_jonesT hdecomp (hprod (n + 1) (Nat.succ_pos n))]
       exact hprod (n + 2) (by omega)
 
-/-- Example 4.9 (`\label{Xhomogcont}`): For a decomposable homogeneous metric continuum `X` and
+/-- Example 4.9: For a decomposable homogeneous metric continuum `X` and
 $T(x) = \mathcal{T}(\{x\})$, every orbit set $\mathcal{O}_T(x)$ is a continuum. -/
 theorem isContinuum_orbitSet_jonesT {X : Type*} [MetricSpace X]
     [TopologicalSpace.IsTopologicallyHomogeneous X] (hdecomp : TopologicalSpace.IsDecomposable X)

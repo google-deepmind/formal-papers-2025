@@ -22,7 +22,7 @@ This module formalizes the spectral ordering, exact negative-eigenvalue count, e
 identities, parameter asymptotics, radial nodal properties, and Theorem 1.1 errata counterexamples
 for the two-parameter eigenvalue array `ballRobinEigenvalue N α l m` ($\mu_{l, m}$) from Guowei
 Dai and Yingxin Sun, *"Complete spectrum of the Robin eigenvalue problem on the ball"*
-(`arXiv:2510.26331v1`, `Robin_spectral.tex`, Theorem 1.1(a)–(e), Section 1 ratios, and Section 3):
+(`arXiv:2510.26331v3`, `Robin_spectral.tex`, Theorem 1.1(a)–(e), Section 1 ratios, and Section 3):
 
 1. **Monotonicity and divergence (Theorem 1.1(a), (c))**:
    - Strict monotonicity in $m \ge 1$ and divergence $\mu_{l, m} \to +\infty$ as $m \to \infty$
@@ -832,5 +832,158 @@ theorem exists_alpha_ballRobinEigenvalue_zero_two_eq_nonradial :
     linarith [hc x hx]
   have hcontra := (hlin c (-1) hcomb).2
   norm_num at hcontra
+
+/-! ## Section 6: Divergence of $\mu_{l, 1}$ in $l$ and Finite Multiplicity -/
+
+private lemma hasSum_besselJOrderReduced_four_mul (μ x : ℝ) :
+    HasSum (fun n : ℕ ↦ (-x) ^ n / ((n.factorial : ℝ) * Gamma (μ + 1 + n)))
+      (besselJOrderReduced μ (4 * x)) := by
+  rw [besselJOrderReduced_def,
+    show (μ : ℂ) + 1 = ((μ + 1 : ℝ) : ℂ) by push_cast; ring,
+    show -((4 * x : ℝ) : ℂ) / 4 = ((-x : ℝ) : ℂ) by push_cast; ring]
+  exact Complex.hasSum_regularizedHGFun_zero_singleton_ofReal_re (μ + 1) (-x)
+
+private lemma besselSeries_pair_eq {q x : ℝ} (_hq : 0 < q) (n : ℕ) :
+    (-x) ^ n / ((n.factorial : ℝ) * Gamma (q + n)) +
+        (-x) ^ (n + 1) / (((n + 1).factorial : ℝ) * Gamma (q + (n + 1 : ℕ))) =
+      ((-x) ^ n / ((n.factorial : ℝ) * Gamma (q + n))) * (1 - x / (((n : ℝ) + 1) * (q + n))) := by
+  have hpos : 0 < q + (n : ℝ) := by linarith [n.cast_nonneg (α := ℝ)]
+  have hG1 : Gamma (q + ((n + 1 : ℕ) : ℝ)) = (q + (n : ℝ)) * Gamma (q + (n : ℝ)) := by
+    rw [show q + ((n + 1 : ℕ) : ℝ) = (q + (n : ℝ)) + 1 by push_cast; ring, Gamma_add_one hpos.ne']
+  rw [pow_succ, Nat.factorial_succ, hG1]; push_cast
+  field_simp [(Gamma_pos_of_pos hpos).ne', (by positivity : (n.factorial : ℝ) ≠ 0),
+    (by positivity : ((n : ℝ) + 1) ≠ 0), hpos.ne']; ring
+
+private lemma besselJOrderReduced_lower_bound {p x : ℝ} (hp : -1 < p) (hx : x ≤ (p + 1) / 2) :
+    (2 * Gamma (p + 1))⁻¹ ≤ besselJOrderReduced p (4 * x) := by
+  have hp1 : 0 < p + 1 := by linarith
+  have hGp : 0 < Gamma (p + 1) := Gamma_pos_of_pos hp1
+  have hsum := hasSum_besselJOrderReduced_four_mul p x
+  let t : ℕ → ℝ := fun n ↦ (-x) ^ n / ((n.factorial : ℝ) * Gamma (p + 1 + n))
+  have hse : Summable (fun j : ℕ ↦ t (2 * j)) :=
+    hsum.summable.comp_injective fun _ _ h ↦ by omega
+  have hso : Summable (fun j : ℕ ↦ t (2 * j + 1)) :=
+    hsum.summable.comp_injective fun _ _ h ↦ by omega
+  have hpair (j : ℕ) : 0 ≤ t (2 * j) + t (2 * j + 1) := by
+    rw [show t (2 * j) + t (2 * j + 1) = _ from besselSeries_pair_eq hp1 (2 * j)]
+    have heven : 0 ≤ t (2 * j) := by
+      dsimp only [t]; rw [pow_mul, neg_sq]
+      have hG := Gamma_pos_of_pos (by linarith [Nat.cast_nonneg (α := ℝ) (2 * j)] :
+        0 < p + 1 + ((2 * j : ℕ) : ℝ))
+      positivity
+    refine mul_nonneg heven (sub_nonneg.mpr ?_)
+    have hj : (0 : ℝ) ≤ ((2 * j : ℕ) : ℝ) := Nat.cast_nonneg _
+    rw [div_le_one (by nlinarith)]; nlinarith
+  rw [← hsum.tsum_eq, ← tsum_even_add_odd hse hso, ← hse.tsum_add hso]
+  have h0_val : t 0 + t 1 = (1 - x / (p + 1)) / Gamma (p + 1) := by
+    dsimp only [t]; rw [besselSeries_pair_eq hp1 0]; simp; ring
+  have hx_div : x / (p + 1) ≤ 1 / 2 := (div_le_iff₀ hp1).mpr (by linarith)
+  have hbound : (2 * Gamma (p + 1))⁻¹ ≤ (1 - x / (p + 1)) / Gamma (p + 1) := by
+    rw [inv_eq_one_div, show (1 : ℝ) / (2 * Gamma (p + 1)) = (1 / 2) / Gamma (p + 1) by ring]
+    exact div_le_div_of_nonneg_right (by linarith) hGp.le
+  exact hbound.trans (h0_val ▸ (hse.add hso).le_tsum 0 fun j _ ↦ hpair j)
+
+private lemma besselJOrderReduced_upper_bound {p x : ℝ} (hp : -1 < p)
+    (hx0 : 0 ≤ x) (hx : x ≤ (p + 1) / 2) :
+    besselJOrderReduced (p + 1) (4 * x) ≤ ((p + 1) * Gamma (p + 1))⁻¹ := by
+  have hp1 : 0 < p + 1 := by linarith
+  have hp2 : 0 < p + 1 + 1 := by linarith
+  have hsum := hasSum_besselJOrderReduced_four_mul (p + 1) x
+  let u : ℕ → ℝ := fun n ↦ (-x) ^ n / ((n.factorial : ℝ) * Gamma (p + 1 + 1 + n))
+  have hsu1 : Summable (fun n ↦ u (n + 1)) := (summable_nat_add_iff 1).mpr hsum.summable
+  have hse : Summable (fun j : ℕ ↦ u (2 * j + 1)) := hsu1.comp_injective fun _ _ h ↦ by omega
+  have hso : Summable (fun j : ℕ ↦ u (2 * j + 2)) := hsu1.comp_injective fun _ _ h ↦ by omega
+  have hpair (j : ℕ) : u (2 * j + 1) + u (2 * j + 2) ≤ 0 := by
+    rw [show u (2 * j + 1) + u (2 * j + 2) = _ from besselSeries_pair_eq hp2 (2 * j + 1)]
+    have hodd : u (2 * j + 1) ≤ 0 := by
+      dsimp only [u]; rw [pow_succ, pow_mul, neg_sq]
+      have hG := Gamma_pos_of_pos (by linarith [Nat.cast_nonneg (α := ℝ) (2 * j + 1)] :
+        0 < p + 1 + 1 + ((2 * j + 1 : ℕ) : ℝ))
+      exact div_nonpos_of_nonpos_of_nonneg
+        (by nlinarith [pow_nonneg (sq_nonneg x) j]) (by positivity)
+    refine mul_nonpos_of_nonpos_of_nonneg hodd (sub_nonneg.mpr ?_)
+    have hj : (0 : ℝ) ≤ ((2 * j + 1 : ℕ) : ℝ) := Nat.cast_nonneg _
+    rw [div_le_one (by nlinarith)]; nlinarith
+  have htsum_nonpos : ∑' j, (u (2 * j + 1) + u (2 * j + 2)) ≤ 0 := tsum_nonpos hpair
+  rw [← hsum.tsum_eq, hsum.summable.tsum_eq_zero_add, ← tsum_even_add_odd hse hso,
+    ← hse.tsum_add hso]
+  have hu0 : u 0 = ((p + 1) * Gamma (p + 1))⁻¹ := by simp [u, Gamma_add_one hp1.ne']
+  change u 0 + _ ≤ _; linarith
+
+/-- Explicit linear-in-$l$ lower bound on the first eigenvalue of angular degree $l$:
+whenever $2 - l < \alpha$, $\mu_{l, 1} > 2(\nu + l + 1)$. -/
+theorem ballRobinEigenvalue_one_gt_of_gt {N : ℕ} (hN : 2 ≤ N) {α : ℝ} {l : ℕ}
+    (hα : 2 - (l : ℝ) < α) :
+    2 * (ballNu N + (l : ℝ) + 1) < ballRobinEigenvalue N α l 1 := by
+  have hν := ballNu_nonneg hN; have hνl := neg_one_lt_ballNu_add_nat hN l
+  have hp : 0 < ballNu N + (l : ℝ) + 1 := by linarith
+  have hα_gt : -(l : ℝ) < α := by linarith
+  set k₀ : ℝ := √(2 * (ballNu N + (l : ℝ) + 1))
+  have hk₀_pos : 0 < k₀ := sqrt_pos.mpr (by positivity)
+  have hk₀_sq : k₀ ^ 2 = 2 * (ballNu N + (l : ℝ) + 1) := sq_sqrt (by positivity)
+  have hk₀_lt_j1 : k₀ < besselJOrderZero (ballNu N + (l : ℝ)) 1 := by
+    have hsq : k₀ ^ 2 < (2 * √(ballNu N + (l : ℝ) + 1)) ^ 2 := by
+      rw [hk₀_sq, mul_pow, sq_sqrt hp.le]; linarith
+    exact lt_trans (by nlinarith [sqrt_nonneg (ballNu N + (l : ℝ) + 1)])
+      (two_mul_sqrt_lt_besselJOrderZero_one hνl)
+  have htilde_le : tildeH (ballNu N) l k₀ ≤ 2 - (l : ℝ) := by
+    rw [tildeH_eq_besselJOrderReduced_ratio (ballNu N) l hk₀_pos.le]
+    set p : ℝ := ballNu N + (l : ℝ); set x : ℝ := (p + 1) / 2
+    have h4x : k₀ ^ 2 = 4 * x := by rw [hk₀_sq]; dsimp only [x, p]; ring
+    have hlo := besselJOrderReduced_lower_bound (p := p) hνl le_rfl
+    have hhi := besselJOrderReduced_upper_bound (p := p) hνl (by positivity) le_rfl
+    have hGp : 0 < Gamma (p + 1) := Gamma_pos_of_pos hp
+    have hΦ_pos : 0 < besselJOrderReduced p (4 * x) :=
+      lt_of_lt_of_le (inv_pos.mpr (by positivity)) hlo
+    rw [h4x]
+    have hmul_le : (4 * x / 2) * besselJOrderReduced (p + 1) (4 * x) ≤
+        2 * besselJOrderReduced p (4 * x) :=
+      calc (4 * x / 2) * besselJOrderReduced (p + 1) (4 * x)
+          ≤ (4 * x / 2) * ((p + 1) * Gamma (p + 1))⁻¹ :=
+            mul_le_mul_of_nonneg_left hhi (by positivity)
+        _ = 2 * (2 * Gamma (p + 1))⁻¹ := by dsimp only [x]; field_simp [hp.ne', hGp.ne']; norm_num
+        _ ≤ 2 * besselJOrderReduced p (4 * x) := mul_le_mul_of_nonneg_left hlo zero_le_two
+    linarith [(div_le_iff₀ hΦ_pos).mpr hmul_le]
+  have hlt_tilde :
+      tildeH (ballNu N) l k₀ < tildeH (ballNu N) l (robinRootPos (ballNu N) l α 1) := by
+    rw [tildeH_robinRootPos_one hν l hα_gt]; exact lt_of_le_of_lt htilde_le hα
+  have hmem_r := robinRootPos_one_mem_Ioo hν l hα_gt
+  have hk_lt : k₀ < robinRootPos (ballNu N) l α 1 :=
+    ((strictMonoOn_tildeH_Ico_first_zero hν l).lt_iff_lt
+      ⟨hk₀_pos.le, hk₀_lt_j1⟩ ⟨hmem_r.1.le, hmem_r.2⟩).mp hlt_tilde
+  rw [ballRobinEigenvalue_of_gt N hα_gt 1, ← hk₀_sq]; nlinarith
+
+/-- Divergence of the minimal angular-degree-$l$ Robin eigenvalue: $\mu_{l, 1} \to +\infty$ as
+$l \to \infty$ for every dimension $N \ge 2$ and boundary parameter $\alpha \in \mathbb{R}$. -/
+theorem tendsto_ballRobinEigenvalue_l_atTop {N : ℕ} (hN : 2 ≤ N) (α : ℝ) :
+    Tendsto (fun l : ℕ ↦ ballRobinEigenvalue N α l 1) atTop atTop := by
+  rw [tendsto_atTop_atTop]; intro b
+  obtain ⟨L, hL⟩ := exists_nat_gt (max (2 - α) (b / 2))
+  refine ⟨L, fun l hl ↦ ?_⟩
+  have hlR : (L : ℝ) ≤ (l : ℝ) := by exact_mod_cast hl
+  have hgt := ballRobinEigenvalue_one_gt_of_gt hN (α := α) (l := l)
+    (by linarith [le_max_left (2 - α) (b / 2)])
+  linarith [le_max_right (2 - α) (b / 2), ballNu_nonneg hN]
+
+/-- Every scalar $\mu \in \mathbb{R}$ is attained by at most finitely many index pairs $(l, m)$
+with $m \ge 1$ in the Robin eigenvalue array `ballRobinEigenvalue N α`. -/
+theorem finite_ballRobinEigenvalue_eq {N : ℕ} (hN : 2 ≤ N) (α μ : ℝ) :
+    Set.Finite {p : ℕ × ℕ | 1 ≤ p.2 ∧ ballRobinEigenvalue N α p.1 p.2 = μ} := by
+  obtain ⟨L, hL⟩ := tendsto_atTop_atTop.mp (tendsto_ballRobinEigenvalue_l_atTop hN α) (μ + 1)
+  have hinj : Set.InjOn Prod.fst {p : ℕ × ℕ | 1 ≤ p.2 ∧ ballRobinEigenvalue N α p.1 p.2 = μ} := by
+    rintro ⟨l₁, m₁⟩ ⟨hm₁, heq₁⟩ ⟨l₂, m₂⟩ ⟨hm₂, heq₂⟩ hfst; dsimp only at hfst; subst hfst
+    rcases lt_trichotomy m₁ m₂ with hlt | rfl | hgt
+    · exact ((ballRobinEigenvalue_strictMono_m hN α l₁ hm₁ hlt).ne (heq₁.trans heq₂.symm)).elim
+    · rfl
+    · exact ((ballRobinEigenvalue_strictMono_m hN α l₁ hm₂ hgt).ne (heq₂.trans heq₁.symm)).elim
+  have hsub : Prod.fst '' {p : ℕ × ℕ | 1 ≤ p.2 ∧ ballRobinEigenvalue N α p.1 p.2 = μ} ⊆ Iio L := by
+    rintro _ ⟨⟨l, m⟩, ⟨hm, heq⟩, rfl⟩
+    change l < L; by_contra hge
+    have h1 := hL l (not_lt.mp hge)
+    have h2 : ballRobinEigenvalue N α l 1 ≤ ballRobinEigenvalue N α l m :=
+      (eq_or_lt_of_le hm).elim (fun h ↦ h ▸ le_rfl)
+        (fun hlt ↦ (ballRobinEigenvalue_strictMono_m hN α l le_rfl hlt).le)
+    linarith
+  exact Set.Finite.of_finite_image ((finite_Iio L).subset hsub) hinj
 
 end Papers.arxiv_2510_26331

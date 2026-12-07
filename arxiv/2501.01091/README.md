@@ -1,5 +1,7 @@
 # Projected Spread Models (`arXiv:2501.01091v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Projected Spread Models** by Jung-Chao Ban, Jyy-I Hong, Cheng-Yu Tsai, and Yu-Liang Wu (`arXiv:2501.01091v1`, `arXiv math.DS (2025)`). Every mathematical definition, proposition, lemma, theorem, and worked numerical example from the paper (together with the pattern tables and probabilities in the figures of Sections 3 and 4) is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms.
 
 ## Formalization Notes

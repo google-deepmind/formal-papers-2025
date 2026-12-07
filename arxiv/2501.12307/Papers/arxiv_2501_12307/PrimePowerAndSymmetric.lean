@@ -60,19 +60,19 @@ alternating groups `A_n`:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2501.12307`, Theorem 2.3,
-  lines 231–310, including Figures 2 and 3):
+* `main.tex` (`arXiv:2501.12307v2`, Theorem 2.3,
+  lines 183–262, including Figures 2 and 3):
   `isCyclicallySeparable_orderSupergraph_of_isEPPO_iff`.
-* `main.tex` (`arXiv:2501.12307`, Corollary 2.4, lines 313–323):
+* `main.tex` (`arXiv:2501.12307v2`, Corollary 2.4, lines 265–272):
   `isCyclicallySeparable_orderSupergraph_of_isEPO_iff`.
-* `main.tex` (`arXiv:2501.12307`, Theorem 2.6,
-  lines 467–474): `isCyclicallySeparable_orderSupergraph_perm_iff`.
-* `main.tex` (`arXiv:2501.12307`, Theorem 2.7, lines 476–485):
+* `main.tex` (`arXiv:2501.12307v2`, Theorem 2.6,
+  lines 379–386): `isCyclicallySeparable_orderSupergraph_perm_iff`.
+* `main.tex` (`arXiv:2501.12307v2`, Theorem 2.7, lines 388–397):
   `isCyclicallySeparable_orderSupergraph_alternatingGroup_iff`.
 
 ## Formalization notes
 
-* In the proof of Theorem 2.6 (`main.tex`, line 473), the cardinality of the conjugacy class of
+* In the proof of Theorem 2.6 (`main.tex`, line 385), the cardinality of the conjugacy class of
   `n`-cycles in `S_n` (`n ≥ 4`) is written `n! / (n * 1!) = n - 1 ≥ 3` rather than `(n - 1)! ≥ 3`
   (a counterexample at `n = 4` is formalized in
   `Papers/arxiv_2501_12307/NilpotentCounterexamples.lean`); the lower bound `≥ 3` remains valid.

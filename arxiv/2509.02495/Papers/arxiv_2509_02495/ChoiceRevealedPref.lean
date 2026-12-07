@@ -85,7 +85,7 @@ Source file: `main.tex` (`arXiv:2509.02495v1`):
   `lottery3_isSelfUndermining_and_not_douvenAccepts`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_02495
 
@@ -101,16 +101,30 @@ variable {Ω : Type*}
 \sigma(X)$ (`main.tex:1747`). -/
 def ChoiceAlpha (σ : Set Ω → Set Ω) : Prop := ∀ X Y : Set Ω, X ⊆ Y → X ∩ σ Y ⊆ σ X
 
+lemma choiceAlpha_iff {σ : Set Ω → Set Ω} :
+    ChoiceAlpha σ ↔ ∀ X Y : Set Ω, X ⊆ Y → X ∩ σ Y ⊆ σ X := Iff.rfl
+
 /-- Sen's expansion axiom `(β)` (`main.tex:1748`). -/
 def ChoiceBeta (σ : Set Ω → Set Ω) : Prop :=
   ∀ (X Y : Set Ω) (x y : Ω), X ⊆ Y → x ∈ σ X → y ∈ σ X → x ∈ σ Y → y ∈ σ Y
+
+lemma choiceBeta_iff {σ : Set Ω → Set Ω} :
+    ChoiceBeta σ ↔ ∀ (X Y : Set Ω) (x y : Ω), X ⊆ Y → x ∈ σ X → y ∈ σ X → x ∈ σ Y → y ∈ σ Y :=
+  Iff.rfl
 
 /-- Expansion consistency `(γ)` over nonempty indexed families (`main.tex:1749`). -/
 def ChoiceGamma {Ω : Type u} (σ : Set Ω → Set Ω) : Prop :=
   ∀ {I : Type u} [Nonempty I] (X : I → Set Ω), σ (⋂ i, X i) ⊆ σ (⋃ i, X i)
 
+lemma choiceGamma_iff {Ω : Type u} {σ : Set Ω → Set Ω} :
+    ChoiceGamma σ ↔ ∀ {I : Type u} [Nonempty I] (X : I → Set Ω), σ (⋂ i, X i) ⊆ σ (⋃ i, X i) :=
+  Iff.rfl
+
 /-- Binary specialization of `(γ)`: $\sigma(X \cap Y) \subseteq \sigma(X \cup Y)$. -/
 def ChoiceGammaBin (σ : Set Ω → Set Ω) : Prop := ∀ X Y : Set Ω, σ (X ∩ Y) ⊆ σ (X ∪ Y)
+
+lemma choiceGammaBin_iff {σ : Set Ω → Set Ω} :
+    ChoiceGammaBin σ ↔ ∀ X Y : Set Ω, σ (X ∩ Y) ⊆ σ (X ∪ Y) := Iff.rfl
 
 lemma ChoiceGamma.choiceGammaBin {Ω : Type u} {σ : Set Ω → Set Ω} (h : ChoiceGamma σ) :
     ChoiceGammaBin σ := fun X Y ↦ by
@@ -127,9 +141,15 @@ lemma ChoiceGamma.choiceGammaBin {Ω : Type u} {σ : Set Ω → Set Ω} (h : Cho
 /-- The Aizerman axiom (`main.tex:1750`). -/
 def ChoiceAizerman (σ : Set Ω → Set Ω) : Prop := ∀ X Y : Set Ω, Y ⊆ X → σ X ⊆ Y → σ Y ⊆ σ X
 
+lemma choiceAizerman_iff {σ : Set Ω → Set Ω} :
+    ChoiceAizerman σ ↔ ∀ X Y : Set Ω, Y ⊆ X → σ X ⊆ Y → σ Y ⊆ σ X := Iff.rfl
+
 /-- Weak Irrelevance of Independent Alternatives `(WIIA)` (`main.tex:1801-1802`). -/
 def SatisfiesWIIA (σ : Set Ω → Set Ω) : Prop :=
   ∀ X Y : Set Ω, X ⊆ Y → (σ Y ∩ X).Nonempty → σ X ⊆ σ Y
+
+lemma satisfiesWIIA_iff {σ : Set Ω → Set Ω} :
+    SatisfiesWIIA σ ↔ ∀ X Y : Set Ω, X ⊆ Y → (σ Y ∩ X).Nonempty → σ X ⊆ σ Y := Iff.rfl
 
 /-- Under `(S2)`, `(WIIA)` implies `(β)` (`main.tex:1759, 1825`). -/
 lemma SatisfiesWIIA.choiceBeta {σ : Set Ω → Set Ω} (h2 : SelS2 σ) (hw : SatisfiesWIIA σ) :
@@ -169,6 +189,9 @@ noncomputable def alphaCounterexampleDist (t : ℝ) : Fin 3 → ℝ :=
 
 /-- Restricted Irrelevance of Independent Alternatives `(RIIA)` (`main.tex:1803-1804`). -/
 def SatisfiesRIIA (σ : Set Ω → Set Ω) : Prop := ∀ X Y : Set Ω, X ⊆ Y → σ Y ⊆ X → σ X = σ Y
+
+lemma satisfiesRIIA_iff {σ : Set Ω → Set Ω} :
+    SatisfiesRIIA σ ↔ ∀ X Y : Set Ω, X ⊆ Y → σ Y ⊆ X → σ X = σ Y := Iff.rfl
 
 /-- For every threshold $t \in [1/2, 1)$, `alphaCounterexampleDist t` is regular and its revision
 operator refutes `(α)`, `(γ)`, `(RIIA)`, and idempotence (`main.tex:1754, 1821`). -/
@@ -258,9 +281,17 @@ def IsSetRationalizable (σ : Set Ω → Set Ω) : Prop :=
   ∃ R : Set Ω → Set Ω → Prop, ∀ X Z : Set Ω,
     σ Z = X ↔ (X ⊆ Z ∧ ¬ ∃ Y ⊆ Z, R Y X ∧ ¬ R X Y)
 
+lemma isSetRationalizable_iff {σ : Set Ω → Set Ω} :
+    IsSetRationalizable σ ↔
+      ∃ R : Set Ω → Set Ω → Prop, ∀ X Z : Set Ω,
+        σ Z = X ↔ (X ⊆ Z ∧ ¬ ∃ Y ⊆ Z, R Y X ∧ ¬ R X Y) := Iff.rfl
+
 /-- Revealed set-preference $X R_\sigma Y$: $\exists Z, Y \subseteq Z \wedge \sigma(Z) = X$
 (`main.tex:1799`). -/
 def RevealedSetPref (σ : Set Ω → Set Ω) (X Y : Set Ω) : Prop := ∃ Z : Set Ω, Y ⊆ Z ∧ σ Z = X
+
+lemma revealedSetPref_iff {σ : Set Ω → Set Ω} {X Y : Set Ω} :
+    RevealedSetPref σ X Y ↔ ∃ Z : Set Ω, Y ⊆ Z ∧ σ Z = X := Iff.rfl
 
 /-- Weak Axiom of Revealed Preference `(WARP)` for set choice (`main.tex:1797-1798`). -/
 def SatisfiesWARP (σ : Set Ω → Set Ω) : Prop :=
@@ -350,6 +381,9 @@ $\sigma(A \cup B) \subseteq A \setminus B$ (`main.tex:1833`). -/
 def StrongSetPref (σ : Set Ω → Set Ω) (A B : Set Ω) : Prop :=
   (A ∪ B).Nonempty ∧ σ (A ∪ B) ⊆ A \ B
 
+lemma strongSetPref_iff {σ : Set Ω → Set Ω} {A B : Set Ω} :
+    StrongSetPref σ A B ↔ (A ∪ B).Nonempty ∧ σ (A ∪ B) ⊆ A \ B := Iff.rfl
+
 /-- Under `(S1)`, $\{\omega\} \gg_\sigma B$ coincides with $\omega \succ_\sigma B$
 (`main.tex:1833` fn 25). -/
 theorem strongSetPref_singleton_iff_selStateDom {σ : Set Ω → Set Ω} (h1 : SelS1 σ)
@@ -369,9 +403,17 @@ def IsDominanceStable (σ : Set Ω → Set Ω) (X S : Set Ω) : Prop :=
   S ⊆ X ∧ (X.Nonempty → S.Nonempty) ∧
     ∀ A ⊆ S, A.Nonempty → ∀ B ⊆ X \ S, StrongSetPref σ A B
 
+lemma isDominanceStable_iff {σ : Set Ω → Set Ω} {X S : Set Ω} :
+    IsDominanceStable σ X S ↔
+      S ⊆ X ∧ (X.Nonempty → S.Nonempty) ∧
+        ∀ A ⊆ S, A.Nonempty → ∀ B ⊆ X \ S, StrongSetPref σ A B := Iff.rfl
+
 /-- Brandt--Harrenstein external $\sigma$-stability of $S$ in $X$ (`main.tex:1836` fn 26). -/
 def IsBHExternallyStable (σ : Set Ω → Set Ω) (X S : Set Ω) : Prop :=
   S ⊆ X ∧ ∀ ω ∈ X \ S, ω ∉ σ (S ∪ {ω})
+
+lemma isBHExternallyStable_iff {σ : Set Ω → Set Ω} {X S : Set Ω} :
+    IsBHExternallyStable σ X S ↔ S ⊆ X ∧ ∀ ω ∈ X \ S, ω ∉ σ (S ∪ {ω}) := Iff.rfl
 
 /-- Every dominance-stable set $S \subseteq X$ is Brandt--Harrenstein externally stable in $X$. -/
 lemma IsDominanceStable.isBHExternallyStable {σ : Set Ω → Set Ω} {X S : Set Ω}
@@ -597,7 +639,7 @@ theorem convex_representingMeasures [Fintype Ω] {t : ℝ} (ht0 : 1 / 2 ≤ t) (
       h1.1.sum_eq_one, h2.1.sum_eq_one, mul_one, hab]
   refine ⟨hν_prob, ?_⟩
   obtain ⟨hreg12, hsupp12⟩ := (revisionEquiv_iff_sameFixedOddsRegion_and_sameSupport h1.1 h2.1
-    ht0 ht1).mp (h1.2.trans h2.2.symm)
+    ht0 ht1).mp (revisionEquiv_iff.mpr (h1.2.trans h2.2.symm))
   have hev_lin : ∀ A : Set Ω,
       eventProb (a • μ₁ + b • μ₂) A = a * eventProb μ₁ A + b * eventProb μ₂ A := fun A ↦ by
     change eventProb (fun x ↦ a * μ₁ x + b * μ₂ x) A = _
@@ -611,7 +653,7 @@ theorem convex_representingMeasures [Fintype Ω] {t : ℝ} (ht0 : 1 / 2 ≤ t) (
         nlinarith [not_lt.mp hn, not_lt.mp (hpos12.not.mp hn)]⟩
   have hreg : SameFixedOddsRegion t μ₁ (a • μ₁ + b • μ₂) := by
     rw [sameFixedOddsRegion_iff]; intro ω X hωX hXne
-    have hr := hreg12 ω X hωX hXne
+    have hr := sameFixedOddsRegion_iff.mp hreg12 ω X hωX hXne
     rw [hev_lin]; change (t / (1 - t)) * eventProb μ₁ X < μ₁ ω ↔
       (t / (1 - t)) * (a * eventProb μ₁ X + b * eventProb μ₂ X) < a * μ₁ ω + b * μ₂ ω
     refine ⟨fun hlt1 ↦ ?_, fun hltν ↦ ?_⟩
@@ -620,7 +662,8 @@ theorem convex_representingMeasures [Fintype Ω] {t : ℝ} (ht0 : 1 / 2 ≤ t) (
       linarith [mul_le_mul_of_nonneg_left (not_lt.mp hn1) ha,
         mul_le_mul_of_nonneg_left (not_lt.mp (hr.not.mp hn1)) hb]
   have heq : stableRevisionOp μ₁ t = stableRevisionOp (a • μ₁ + b • μ₂) t :=
-    (revisionEquiv_iff_sameFixedOddsRegion_and_sameSupport h1.1 hν_prob ht0 ht1).mpr ⟨hreg, hsupp⟩
+    revisionEquiv_iff.mp ((revisionEquiv_iff_sameFixedOddsRegion_and_sameSupport h1.1 hν_prob
+      ht0 ht1).mpr ⟨hreg, hsupp⟩)
   exact heq.symm.trans h1.2
 
 private lemma tauRule_two_thirds_eq_univ_of_perm (μ : Fin 3 → ℝ) (hμ : IsProbDist μ)
@@ -731,7 +774,7 @@ def stableAtomClause [Fintype Ω] (μ : Ω → ℝ) (q : ℝ) (y z : Set Ω) : P
 
 lemma stableAtomClause_def [Fintype Ω] (μ : Ω → ℝ) (q : ℝ) (y z : Set Ω) :
     stableAtomClause μ q y z =
-      (y.Nonempty ∧ ((y ∩ z).Nonempty → q * eventProb μ z < eventProb μ (y ∩ z))) := rfl
+      (y.Nonempty ∧ ((y ∩ z).Nonempty → q * eventProb μ z < eventProb μ (y ∩ z))) := by rfl
 
 lemma stableAtomClause_iff [Fintype Ω] {μ : Ω → ℝ} {q : ℝ} {y z : Set Ω} :
     stableAtomClause μ q y z ↔
@@ -846,7 +889,7 @@ lemma isSelfUndermining_def [Fintype Ω] (μ : Ω → ℝ) (t : ℝ) (G : Set (S
         (∃ Y₀ : Finset (Set Ω), (↑Y₀ : Set (Set Ω)) ⊆ G \ {X} ∧ n ≤ Y₀.card ∧
           0 < eventProb μ (⋂ A ∈ Y₀, A)) ∧
         ∀ Y : Finset (Set Ω), (↑Y : Set (Set Ω)) ⊆ G \ {X} → n ≤ Y.card →
-          0 < eventProb μ (⋂ A ∈ Y, A) → condEventProb μ X (⋂ A ∈ Y, A) ≤ t := rfl
+          0 < eventProb μ (⋂ A ∈ Y, A) → condEventProb μ X (⋂ A ∈ Y, A) ≤ t := by rfl
 
 lemma isSelfUndermining_iff [Fintype Ω] {μ : Ω → ℝ} {t : ℝ} {G : Set (Set Ω)} :
     IsSelfUndermining μ t G ↔ ∀ X ∈ G, t < eventProb μ X ∧
@@ -862,7 +905,7 @@ def douvenAccepts [Fintype Ω] (μ : Ω → ℝ) (t : ℝ) (H : Set Ω) : Prop :
 
 lemma douvenAccepts_def [Fintype Ω] (μ : Ω → ℝ) (t : ℝ) (H : Set Ω) :
     douvenAccepts μ t H =
-      (t < eventProb μ H ∧ ¬ ∃ G : Set (Set Ω), IsSelfUndermining μ t G ∧ H ∈ G) := rfl
+      (t < eventProb μ H ∧ ¬ ∃ G : Set (Set Ω), IsSelfUndermining μ t G ∧ H ∈ G) := by rfl
 
 lemma douvenAccepts_iff [Fintype Ω] {μ : Ω → ℝ} {t : ℝ} {H : Set Ω} :
     douvenAccepts μ t H ↔
@@ -943,6 +986,12 @@ def IsSelfUnderminingLiteral [Fintype Ω] (μ : Ω → ℝ) (t : ℝ) (G : Set (
   ∀ X ∈ G, t < eventProb μ X ∧
     ∃ n : ℕ, ∀ Y : Finset (Set Ω), (↑Y : Set (Set Ω)) ⊆ G → n ≤ Y.card →
       condEventProb μ X (⋂ A ∈ Y, A) ≤ t
+
+lemma isSelfUnderminingLiteral_iff [Fintype Ω] {μ : Ω → ℝ} {t : ℝ} {G : Set (Set Ω)} :
+    IsSelfUnderminingLiteral μ t G ↔
+      ∀ X ∈ G, t < eventProb μ X ∧
+        ∃ n : ℕ, ∀ Y : Finset (Set Ω), (↑Y : Set (Set Ω)) ⊆ G → n ≤ Y.card →
+          condEventProb μ X (⋂ A ∈ Y, A) ≤ t := Iff.rfl
 
 /-- Counterexamples for the literal formulation in `main.tex:1971`: (1) without a consistent
 intersection witness, $n = 2^{\lvert \Omega \rvert} + 1$ makes `{H}` trivially satisfy

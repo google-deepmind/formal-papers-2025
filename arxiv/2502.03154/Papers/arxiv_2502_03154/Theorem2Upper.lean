@@ -13,6 +13,8 @@ module
 public import Papers.arxiv_2502_03154.Theorem2UpperSmall
 
 import Mathlib.Analysis.PSeries
+import Papers.arxiv_2502_03154.DoubleLogAux
+import Papers.arxiv_2502_03154.SeriesAux
 
 /-!
 # Upper Bound for Theorem 2: Case 4 and Full Four-Case Assembly
@@ -34,11 +36,11 @@ complete upper bound lemma (`liminf_{N → ∞} Z_N = 0`), verified under standa
 ## Source correspondence
 
 - `main.tex` (`arXiv:2502.03154v1`, Section 4):
-  -  (lines 1097–1411): `lemma_upper_bound_2_case4` (Case 4,
+  - Lemma 19 (`lem:upper bound 2`, lines 1097–1411): `lemma_upper_bound_2_case4` (Case 4,
     lines 1295–1411), `lemma_upper_bound_2_lt`, `lemma_upper_bound_2`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_03154
 

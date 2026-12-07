@@ -77,14 +77,23 @@ inductive Owner where
 structure StochasticArena (V : Type*) where
   /-- Partition of `V` into Eve, Adam, and random vertices. -/
   owner : V → Owner
-  /-- Directed edge relation `E ⊆ V × V`. -/
-  edge : V → V → Prop
+  /-- Directed edge set `E ⊆ V × V`. -/
+  edges : Set (V × V)
   /-- Probabilistic transition distribution `Δ(v)` (used when `owner v = Owner.rand`). -/
   trans : V → PMF V
   /-- Every vertex has at least one outgoing edge. -/
-  nonBlocking : ∀ v : V, ∃ w : V, edge v w
+  nonBlocking : ∀ v : V, ∃ w : V, (v, w) ∈ edges
   /-- For random vertices, outgoing edges are exactly the support of `trans v`. -/
-  edge_iff_rand : ∀ v : V, owner v = Owner.rand → ∀ w : V, edge v w ↔ trans v w ≠ 0
+  edge_iff_rand : ∀ v : V, owner v = Owner.rand → ∀ w : V, (v, w) ∈ edges ↔ trans v w ≠ 0
+
+/-- Directed edge relation `E(u, v)` of a stochastic arena `G`. -/
+abbrev StochasticArena.edge {V : Type*} (G : StochasticArena V) (u v : V) : Prop :=
+  (u, v) ∈ G.edges
+
+theorem StochasticArena.edge_iff {V : Type*} (G : StochasticArena V) (u v : V) :
+    G.edge u v ↔ (u, v) ∈ G.edges := by
+  unfold StochasticArena.edge
+  exact show (u, v) ∈ G.edges ↔ (u, v) ∈ G.edges from Iff.rfl
 
 /-- Real-valued random transition probability `Δ(v, w)` in a stochastic arena. -/
 noncomputable def randProb {V : Type*} (G : StochasticArena V) (v w : V) : ℝ :=
@@ -93,11 +102,11 @@ noncomputable def randProb {V : Type*} (G : StochasticArena V) (v w : V) : ℝ :
 theorem randProb_eq {V : Type*} (G : StochasticArena V) (v w : V) :
     randProb G v w = (G.trans v w).toReal := by
   unfold randProb
-  rfl
+  exact show (G.trans v w).toReal = (G.trans v w).toReal from rfl
 
 theorem randProb_nonneg {V : Type*} (G : StochasticArena V) (v w : V) :
     0 ≤ randProb G v w :=
-  ENNReal.toReal_nonneg
+  show 0 ≤ (G.trans v w).toReal from ENNReal.toReal_nonneg
 
 theorem randProb_le_one {V : Type*} (G : StochasticArena V) (v w : V) :
     randProb G v w ≤ 1 := by
@@ -107,7 +116,9 @@ theorem randProb_le_one {V : Type*} (G : StochasticArena V) (v w : V) :
 theorem randProb_pos_iff_edge {V : Type*} (G : StochasticArena V) {v : V}
     (hv : G.owner v = Owner.rand) (w : V) :
     0 < randProb G v w ↔ G.edge v w := by
-  rw [randProb_eq, ENNReal.toReal_pos_iff, G.edge_iff_rand v hv w]
+  rw [randProb_eq, ENNReal.toReal_pos_iff]
+  dsimp only [StochasticArena.edge]
+  rw [G.edge_iff_rand v hv w]
   exact ⟨fun h => ne_of_gt h.1, fun h => ⟨pos_iff_ne_zero.mpr h, PMF.apply_lt_top _ _⟩⟩
 
 theorem sum_randProb_eq_one {V : Type*} [Fintype V] (G : StochasticArena V) (v : V) :
@@ -125,7 +136,7 @@ def playSet {V : Type*} (G : StochasticArena V) : Set (ℕ → V) :=
 theorem mem_playSet_iff {V : Type*} (G : StochasticArena V) (π : ℕ → V) :
     π ∈ playSet G ↔ ∀ n : ℕ, G.edge (π n) (π (n + 1)) := by
   unfold playSet IsPlay
-  rfl
+  exact show (∀ n : ℕ, G.edge (π n) (π (n + 1))) ↔ _ from Iff.rfl
 
 /-- The reachability objective `RE(T) = {π ∈ Π_G | ∃ k, π k ∈ T}`. -/
 def reachObjective {V : Type*} (G : StochasticArena V) (T : Set V) : Set (ℕ → V) :=
@@ -134,11 +145,11 @@ def reachObjective {V : Type*} (G : StochasticArena V) (T : Set V) : Set (ℕ �
 theorem reachObjective_eq {V : Type*} (G : StochasticArena V) (T : Set V) :
     reachObjective G T = playSet G ∩ reachEvent T := by
   unfold reachObjective
-  rfl
+  exact show playSet G ∩ reachEvent T = _ from rfl
 
 theorem reachObjective_subset_playSet {V : Type*} (G : StochasticArena V) (T : Set V) :
     reachObjective G T ⊆ playSet G := by
-  rw [reachObjective_eq]
+  rw [reachObjective_eq G T]
   exact Set.inter_subset_left
 
 /-- The parity event on `ℕ → V`: the minimum priority appearing infinitely often is even. -/
@@ -152,11 +163,11 @@ def parityObjective {V : Type*} (G : StochasticArena V) (p : V → ℕ) : Set (�
 theorem parityObjective_eq {V : Type*} (G : StochasticArena V) (p : V → ℕ) :
     parityObjective G p = playSet G ∩ parityEvent p := by
   unfold parityObjective
-  rfl
+  exact show playSet G ∩ parityEvent p = _ from rfl
 
 theorem parityObjective_subset_playSet {V : Type*} (G : StochasticArena V) (p : V → ℕ) :
     parityObjective G p ⊆ playSet G := by
-  rw [parityObjective_eq]
+  rw [parityObjective_eq G p]
   exact Set.inter_subset_left
 
 theorem mem_parityEvent_iff {V : Type*} (p : V → ℕ) (π : ℕ → V) :
@@ -374,22 +385,25 @@ theorem stepDist_eve {V : Type*} (G : StochasticArena V)
     (σ : EveStrategy G) (γ : AdamStrategy G) (w : List V) {u : V}
     (hu : G.owner u = Owner.eve) :
     stepDist G σ γ w u = σ.choose w u := by
+  have ho : G.owner u = Owner.eve := hu
   unfold stepDist
-  rw [hu]
+  rw [ho]
 
 theorem stepDist_adam {V : Type*} (G : StochasticArena V)
     (σ : EveStrategy G) (γ : AdamStrategy G) (w : List V) {u : V}
     (hu : G.owner u = Owner.adam) :
     stepDist G σ γ w u = γ.choose w u := by
+  have ho : G.owner u = Owner.adam := hu
   unfold stepDist
-  rw [hu]
+  rw [ho]
 
 theorem stepDist_rand {V : Type*} (G : StochasticArena V)
     (σ : EveStrategy G) (γ : AdamStrategy G) (w : List V) {u : V}
     (hu : G.owner u = Owner.rand) :
     stepDist G σ γ w u = G.trans u := by
+  have ho : G.owner u = Owner.rand := hu
   unfold stepDist
-  rw [hu]
+  rw [ho]
 
 theorem stepDist_valid {V : Type*} (G : StochasticArena V)
     (σ : EveStrategy G) (γ : AdamStrategy G) (w : List V) (u v : V)
@@ -417,7 +431,8 @@ theorem historyMC_step {V : Type*} (G : StochasticArena V)
     (historyMC G σ γ).step h =
       (stepDist G σ γ h.past h.current).map (fun v' => ⟨h.past ++ [h.current], v'⟩) := by
   unfold historyMC
-  rfl
+  exact show (stepDist G σ γ h.past h.current).map
+    (fun v' => PlayHistory.mk (h.past ++ [h.current]) v') = _ from rfl
 
 theorem historyMC_eq_of_stepDist {V : Type*} {G₁ G₂ : StochasticArena V}
     {σ₁ : EveStrategy G₁} {γ₁ : AdamStrategy G₁}
@@ -512,7 +527,7 @@ theorem playMeasure_eq {V : Type*} [Countable V] [MeasurableSpace V] (G : Stocha
       Measure.map (fun (H : ℕ → PlayHistory V) (n : ℕ) => (H n).current)
         (pathMeasure (historyMC G σ γ) ⟨[], v⟩) := by
   unfold playMeasure
-  rfl
+  exact show Measure.map _ (pathMeasure (historyMC G σ γ) ⟨[], v⟩) = _ from rfl
 
 theorem playMeasure_isProbabilityMeasure {V : Type*} [Countable V] [MeasurableSpace V]
     (G : StochasticArena V) (σ : EveStrategy G) (γ : AdamStrategy G) (v : V) :
@@ -600,12 +615,12 @@ theorem winProb_eq {V : Type*} [Countable V] [MeasurableSpace V] (G : Stochastic
     (σ : EveStrategy G) (γ : AdamStrategy G) (Φ : Set (ℕ → V)) (v : V) :
     winProb G σ γ Φ v = (playMeasure G σ γ v).real Φ := by
   unfold winProb
-  rfl
+  exact show (playMeasure G σ γ v).real Φ = _ from rfl
 
 theorem winProb_nonneg {V : Type*} [Countable V] [MeasurableSpace V] (G : StochasticArena V)
     (σ : EveStrategy G) (γ : AdamStrategy G) (Φ : Set (ℕ → V)) (v : V) :
     0 ≤ winProb G σ γ Φ v :=
-  measureReal_nonneg
+  show 0 ≤ (playMeasure G σ γ v).real Φ from measureReal_nonneg
 
 theorem winProb_le_one {V : Type*} [Countable V] [MeasurableSpace V] (G : StochasticArena V)
     (σ : EveStrategy G) (γ : AdamStrategy G) (Φ : Set (ℕ → V)) (v : V) :
@@ -653,7 +668,7 @@ theorem winProb_reachObjective_pureMemoryless {V : Type*} [Countable V] [Measura
     (σ : PureMemorylessEve G) (γ : PureMemorylessAdam G) (T : Set V) (v : V) :
     winProb G σ.toStrategy γ.toStrategy (reachObjective G T) v =
       reachProb (inducedMC G σ γ) T v := by
-  rw [reachObjective, winProb_inter_playSet, winProb_eq, playMeasure_pureMemoryless, reachProb_eq]
+  rw [reachObjective, winProb_inter_playSet G, winProb_eq, playMeasure_pureMemoryless, reachProb_eq]
 
 /-- The union `B_E = ⋃_{min(p(B)) even} B` of all even BSCCs of a Markov chain `P` with priority
 function `p`. -/
@@ -764,7 +779,8 @@ def IsOptimalEve {V : Type*} [Countable V] [MeasurableSpace V] (G : StochasticAr
 theorem isOptimalEve_iff {V : Type*} [Countable V] [MeasurableSpace V] (G : StochasticArena V)
     (Φ : Set (ℕ → V)) (σ : EveStrategy G) (v : V) :
     IsOptimalEve G Φ σ v ↔ (⨅ γ : AdamStrategy G, winProb G σ γ Φ v) = eveValue G Φ v := by
-  rfl
+  unfold IsOptimalEve
+  exact show (⨅ γ : AdamStrategy G, winProb G σ γ Φ v) = eveValue G Φ v ↔ _ from Iff.rfl
 
 /-- Strategy `γ ∈ Σ_∀^A` is optimal for Adam from vertex `v` for objective `Φ`
 (winning objective `Π \ Φ` for Adam). -/
@@ -776,7 +792,9 @@ theorem isOptimalAdam_iff {V : Type*} [Countable V] [MeasurableSpace V] (G : Sto
     (Φ : Set (ℕ → V)) (γ : AdamStrategy G) (v : V) :
     IsOptimalAdam G Φ γ v ↔
       (⨅ σ : EveStrategy G, winProb G σ γ (playSet G \ Φ) v) = adamValue G Φ v := by
-  rfl
+  unfold IsOptimalAdam
+  exact show (⨅ σ : EveStrategy G, winProb G σ γ (playSet G \ Φ) v) =
+    adamValue G Φ v ↔ _ from Iff.rfl
 
 /-- A pure memoryless saddle point `(σ*, γ*)` against all general strategies yields determinacy
 (`⟨E⟩(Φ)(v) + ⟨A⟩(Π \ Φ)(v) = 1`), global pure memoryless optimality for both players, and

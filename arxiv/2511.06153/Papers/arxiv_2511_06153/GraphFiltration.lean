@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sixtus Dakurah, "Topologically Invariant
-   Permutation Test", arXiv:2511.06153 (v1), https://arxiv.org/abs/2511.06153v1. Original paper
+   Permutation Test", arXiv:2511.06153 (v2), https://arxiv.org/abs/2511.06153v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,11 +17,11 @@ public import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
 public import Mathlib.Data.Finset.Sort
 
 /-!
-# Graph Filtrations, Birth–Death Decomposition, and Persistence Barcodes (`arXiv:2511.06153v1`)
+# Graph Filtrations, Birth–Death Decomposition, and Persistence Barcodes (`arXiv:2511.06153v2`)
 
 Formalization of Sections 2.1.4–2.1.5 ("Graph Filtration" and "Persistent Homology of Graphs",
 `draft.article.tex:156-172`) of Sixtus Dakurah, *Topologically Invariant Permutation Test*
-(`arXiv:2511.06153v1`), built on `Papers.arxiv_2511_06153.Defs` and
+(`arXiv:2511.06153v2`), built on `Papers.arxiv_2511_06153.Defs` and
 `Papers.arxiv_2511_06153.SimplicialGraphHomology`. All results are proved under standard Lean
 axioms.
 -/

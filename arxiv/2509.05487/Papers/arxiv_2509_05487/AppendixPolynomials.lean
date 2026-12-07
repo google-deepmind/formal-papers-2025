@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christopher D. Sinclair, Jonathan M. Wells,
    "Hyperpfaffian Correlations for Beta-Ensembles: Beta an Even Square Integer",
-   arXiv:2509.05487 (v1), https://arxiv.org/abs/2509.05487. Original paper copyright (c) 2026
+   arXiv:2509.05487 (v2), https://arxiv.org/abs/2509.05487. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ Formalizes the centered Laurent coefficient polynomials from Subsection 4.2.1
 multinomial denominators, Fourier cosine expansions, and circular shift `4`-vectors `\epsilon^j`
 and `\gamma(y)` for `\beta = 16` and `M \in \{4, 5, 6\}` from the Appendix (Cases I–III, lines
 1417–1565) of Christopher D. Sinclair and Jonathan M. Wells, *Hyperpfaffian Correlations for
-Beta-Ensembles: Beta an Even Square Integer* (`arXiv:2509.05487v1`). The exact degree-`4`
+Beta-Ensembles: Beta an Even Square Integer* (`arXiv:2509.05487v2`). The exact degree-`4`
 hyperpfaffian evaluations `(M - 2)! \cdot \mathrm{PF}(\gamma(y)) = r(y)` are proved in
 `Papers.arxiv-2509.05487.AppendixHyperpfaffian`.
 
@@ -51,7 +51,7 @@ hyperpfaffian evaluations `(M - 2)! \cdot \mathrm{PF}(\gamma(y)) = r(y)` are pro
 ## Source correspondence & errata
 
 * Subsec. 4.2–4.2.1 (lines 1018–1078) and Appendix Cases I–III (lines 1437–1564) of
-  `arXiv:2509.05487v1`. No source discrepancies for the formulas formalized in this module.
+  `arXiv:2509.05487v2`. No source discrepancies for the formulas formalized in this module.
 -/
 
 namespace Papers.arxiv_2509_05487

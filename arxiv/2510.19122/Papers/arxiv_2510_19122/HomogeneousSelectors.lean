@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haoyue Liu, Sheng Liu, Mingyao Qi,
    "Recommend-to-Match with Random Supply Rejections: Formulation, Approximation, and Analysis",
-   arXiv:2510.19122 (v2), https://arxiv.org/abs/2510.19122v2. Original paper copyright (c) 2026
+   arXiv:2510.19122 (v3), https://arxiv.org/abs/2510.19122v3. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 
 Measurability, integrability, and canonical lexicographic `AEMeasurable` optimal-solution
 selectors for `[SP]`, `[ECA-SP]`, and reduced `[DIMP-LP]` over uniform utility spaces, supporting
-Theorem 1, Corollary 3, and Proposition 5 of Liu, Liu, and Qi (`arXiv:2510.19122v2`),
+Theorem 1, Corollary 3, and Proposition 5 of Liu, Liu, and Qi (`arXiv:2510.19122v3`),
 proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations

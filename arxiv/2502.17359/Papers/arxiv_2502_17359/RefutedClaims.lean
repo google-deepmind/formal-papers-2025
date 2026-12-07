@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Hammerl, Ravi Seshadri, Thomas
    Kjær Rasmussen, Otto Anker Nielsen, "Travel Time Reliability in Stochastic Kinematic Flow
-   Models", arXiv:2502.17359 (v1), https://arxiv.org/abs/2502.17359v1. Original paper copyright
+   Models", arXiv:2502.17359 (v2), https://arxiv.org/abs/2502.17359v2. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Topology.Separation.Hausdorff
 
 /-!
-# Formal Refutations and Shock-Free Lemma 3.4(2) for `arXiv:2502.17359v1`
+# Formal Refutations and Shock-Free Lemma 3.4(2) for `arXiv:2502.17359v2`
 
 This module formalizes and proves under standard Lean axioms explicit counterexamples and
 structural refutations for four irreparably false claims in Alexander Hammerl, Ravi Seshadri,
@@ -55,7 +55,7 @@ witness:
    characteristic ordering, convex decreasing `q₀`, and convex increasing `k'`, downstream average
    flow is at most upstream average flow, witnessed non-vacuously (`avg_dn < avg_up`) on a
    continuous `repairedTrapezoidalInflow` descending ramp for normalized Greenshields.
-5. `refutation_proportional_scaling_eq_3_2_3`: for any `q_b > 0` and `q_b < q_p⁻ < q_p⁺`, on the
+5. `refutation_proportional_scaling_eq_3_2_3`: for any `q_b ≥ 0` and `q_b < q_p⁻ < q_p⁺`, on the
    initial ramp `t ∈ (0, (q_p⁻ - q_b)/a]` the inflows coincide (`q(0, t; q_p⁺) = q(0, t; q_p⁻)`),
    refuting the proportional scaling identity `q(0, t; q_p⁺) / q(0, t; q_p⁻) = q_p⁺ / q_p⁻`.
 -/
@@ -64,7 +64,7 @@ namespace Papers.arxiv_2502_17359
 
 noncomputable section
 
-@[expose] public section
+public section
 
 /-! ### Non-vacuity of Trapezoidal Demand Parameters -/
 
@@ -153,7 +153,8 @@ theorem refutation_eq9_inflow_formula (P : TrapezoidalDemandParams) (qp : ℝ)
 def greenshieldsUnitDiagram : FundamentalDiagramData where
   kj := 1
   q := TrafficNetwork.greenshieldsFlux 1 1
-  hk := TrafficNetwork.isConcaveTrafficFlux_greenshieldsFlux zero_lt_one zero_lt_one
+  hk := isConcaveDiagramFlux_of_isConcaveTrafficFlux
+    (TrafficNetwork.isConcaveTrafficFlux_greenshieldsFlux zero_lt_one zero_lt_one)
   l := 1
   hl := zero_lt_one
   qbn := 1 / 4
@@ -162,7 +163,7 @@ def greenshieldsUnitDiagram : FundamentalDiagramData where
 /-- Continuous strictly unimodal upstream inflow profile refuting Lemma 2.2: constant `5/36` for
 `t ≤ 0`, linear ramp up to `3/16` at `t = 49/100`, linear ramp down to `0` at `t = 1/2`, and `0`
 for `t ≥ 1/2`. -/
-def shockPriorityCounterexampleInflow (t : ℝ) : ℝ :=
+@[expose] def shockPriorityCounterexampleInflow (t : ℝ) : ℝ :=
   if t ≤ 0 then
     5 / 36
   else if t ≤ 49 / 100 then
@@ -186,7 +187,7 @@ theorem shockPriorityCounterexampleInflow_apply (t : ℝ) :
 
 /-- Exact cumulative inflow primitive `N₀(t) = ∫₀ᵗ q₀(s) ds` for
 `shockPriorityCounterexampleInflow`. -/
-def shockPriorityCounterexampleCumInflow (t : ℝ) : ℝ :=
+@[expose] def shockPriorityCounterexampleCumInflow (t : ℝ) : ℝ :=
   if t ≤ 0 then
     (5 / 36) * t
   else if t ≤ 49 / 100 then
@@ -367,7 +368,9 @@ theorem shockPriorityCounterexample_standing_hyps :
       ∀ t, HasDerivAt shockPriorityCounterexampleCumInflow
         (shockPriorityCounterexampleInflow t) t := by
   have hkcrit : greenshieldsUnitDiagram.kCrit = 1 / 2 :=
-    TrafficNetwork.fluxMaximizer_greenshieldsFlux zero_lt_one zero_lt_one
+    (greenshieldsUnitDiagram.kCrit_eq_fluxMaximizer
+      (TrafficNetwork.isConcaveTrafficFlux_greenshieldsFlux zero_lt_one zero_lt_one)).trans
+      (TrafficNetwork.fluxMaximizer_greenshieldsFlux zero_lt_one zero_lt_one)
   have hspeed : Set.EqOn greenshieldsUnitDiagram.avgSpeed (fun k : ℝ ↦ 1 - k)
       (Set.Ioo 0 greenshieldsUnitDiagram.kCrit) := by
     intro k hk
@@ -409,12 +412,11 @@ theorem shockPriorityCounterexample_standing_hyps :
   · rw [shockPriorityCounterexampleCumInflow_apply, ite_eq_left_iff.mpr fun h ↦ absurd le_rfl h]
     norm_num
 
-/-- Refutation of Lemma 2.2 (`\label{lemma:shockpriority}`,
-`Reliability_KinematicFlow.tex:161-164`): the two free-flow characteristics emanating at `t₁ = 0`
-(`k₁ = 1/6`, `q₁ = 5/36`, speed `c₁ = 2/3`) and `t₂ = 1/2 > t₁` (`k₂ = 0`, `q₂ = 0`, speed
-`c₂ = 1`) both intersect `(x, t) = (1, 3/2)`, yet the earlier characteristic `t₁ = 0` has strictly
-lower Newell cumulative count (`1/24 < 245/3600 < 233/2880`) than the later characteristic
-`t₂ = 1/2`. -/
+/-- Refutation of Lemma 2.2 (`Reliability_KinematicFlow.tex:161-164`): the two free-flow
+characteristics emanating at `t₁ = 0` (`k₁ = 1/6`, `q₁ = 5/36`, speed `c₁ = 2/3`) and
+`t₂ = 1/2 > t₁` (`k₂ = 0`, `q₂ = 0`, speed `c₂ = 1`) both intersect `(x, t) = (1, 3/2)`, yet the
+earlier characteristic `t₁ = 0` has strictly lower Newell cumulative count (`1/24 < 245/3600`)
+than the later characteristic `t₂ = 1/2`. -/
 theorem refutation_lemma_2_2_shockpriority :
     greenshieldsUnitDiagram.q (1 / 6) = shockPriorityCounterexampleInflow 0 ∧
       greenshieldsUnitDiagram.q 0 = shockPriorityCounterexampleInflow (1 / 2) ∧
@@ -697,7 +699,8 @@ bottleneck capacity `q_{bn} = 249/1000 < 1/4 = q_{max}`. -/
 def greenshieldsAvgFlowDiagram : FundamentalDiagramData where
   kj := 1
   q := TrafficNetwork.greenshieldsFlux 1 1
-  hk := TrafficNetwork.isConcaveTrafficFlux_greenshieldsFlux zero_lt_one zero_lt_one
+  hk := isConcaveDiagramFlux_of_isConcaveTrafficFlux
+    (TrafficNetwork.isConcaveTrafficFlux_greenshieldsFlux zero_lt_one zero_lt_one)
   l := 1
   hl := zero_lt_one
   qbn := 249 / 1000
@@ -721,7 +724,9 @@ def avgFlowCounterexampleParams : TrapezoidalDemandParams where
 private lemma greenshieldsAvgFlowDiagram_isAggressive :
     IsAggressiveDriving greenshieldsAvgFlowDiagram := by
   have hkcrit : greenshieldsAvgFlowDiagram.kCrit = 1 / 2 :=
-    TrafficNetwork.fluxMaximizer_greenshieldsFlux zero_lt_one zero_lt_one
+    (greenshieldsAvgFlowDiagram.kCrit_eq_fluxMaximizer
+      (TrafficNetwork.isConcaveTrafficFlux_greenshieldsFlux zero_lt_one zero_lt_one)).trans
+      (TrafficNetwork.fluxMaximizer_greenshieldsFlux zero_lt_one zero_lt_one)
   have hspeed : Set.EqOn greenshieldsAvgFlowDiagram.avgSpeed (fun k : ℝ ↦ 1 - k)
       (Set.Ioo 0 greenshieldsAvgFlowDiagram.kCrit) := by
     intro k hk
@@ -737,7 +742,9 @@ private lemma greenshieldsAvgFlowDiagram_isAggressive :
 
 private lemma greenshieldsAvgFlowDiagram_qMax : greenshieldsAvgFlowDiagram.qMax = 1 / 4 := by
   have hkcrit : greenshieldsAvgFlowDiagram.kCrit = 1 / 2 :=
-    TrafficNetwork.fluxMaximizer_greenshieldsFlux zero_lt_one zero_lt_one
+    (greenshieldsAvgFlowDiagram.kCrit_eq_fluxMaximizer
+      (TrafficNetwork.isConcaveTrafficFlux_greenshieldsFlux zero_lt_one zero_lt_one)).trans
+      (TrafficNetwork.fluxMaximizer_greenshieldsFlux zero_lt_one zero_lt_one)
   rw [FundamentalDiagramData.qMax_def, hkcrit]
   change TrafficNetwork.greenshieldsFlux 1 1 (1 / 2) = 1 / 4
   rw [TrafficNetwork.greenshieldsFlux_apply]
@@ -747,17 +754,18 @@ private lemma greenshieldsAvgFlowDiagram_freeFlowDensity {q : ℝ}
     (hq : q ∈ Set.Icc (0 : ℝ) (1 / 4)) :
     greenshieldsAvgFlowDiagram.freeFlowDensity q = (1 - Real.sqrt (1 - 4 * q)) / 2 := by
   have hf := TrafficNetwork.isConcaveTrafficFlux_greenshieldsFlux zero_lt_one zero_lt_one
-  have hmax : TrafficNetwork.fluxMaximizer (TrafficNetwork.greenshieldsFlux 1 1) 1 = 1 / 2 :=
-    TrafficNetwork.fluxMaximizer_greenshieldsFlux zero_lt_one zero_lt_one
+  have hkcrit : greenshieldsAvgFlowDiagram.kCrit = 1 / 2 :=
+    (greenshieldsAvgFlowDiagram.kCrit_eq_fluxMaximizer hf).trans
+      (TrafficNetwork.fluxMaximizer_greenshieldsFlux zero_lt_one zero_lt_one)
   have hdisc_nonneg : 0 ≤ 1 - 4 * q := by linarith [hq.2]
   have hsqrt_le_one : Real.sqrt (1 - 4 * q) ≤ 1 :=
     (Real.sqrt_le_sqrt (by linarith [hq.1])).trans_eq Real.sqrt_one
   let k : ℝ := (1 - Real.sqrt (1 - 4 * q)) / 2
-  have hk_mem :
-      k ∈ Set.Icc 0 (TrafficNetwork.fluxMaximizer (TrafficNetwork.greenshieldsFlux 1 1) 1) := by
-    rw [hmax]
+  have hk_mem : k ∈ Set.Icc 0 greenshieldsAvgFlowDiagram.kCrit := by
+    rw [hkcrit]
     exact ⟨by dsimp [k]; linarith, by dsimp [k]; linarith [Real.sqrt_nonneg (1 - 4 * q)]⟩
-  have hfk : TrafficNetwork.greenshieldsFlux 1 1 k = q := by
+  have hfk : greenshieldsAvgFlowDiagram.q k = q := by
+    change TrafficNetwork.greenshieldsFlux 1 1 k = q
     simp only [TrafficNetwork.greenshieldsFlux_apply, k]
     calc
       1 * ((1 - Real.sqrt (1 - 4 * q)) / 2) *
@@ -765,10 +773,8 @@ private lemma greenshieldsAvgFlowDiagram_freeFlowDensity {q : ℝ}
         = (1 - Real.sqrt (1 - 4 * q) ^ 2) / 4 := by ring
       _ = (1 - (1 - 4 * q)) / 4 := by rw [Real.sq_sqrt hdisc_nonneg]
       _ = q := by ring
-  have happ := hf.freeFlowInv_apply hk_mem
-  rw [hfk] at happ
-  rw [FundamentalDiagramData.freeFlowDensity_def]
-  exact happ
+  have happ := greenshieldsAvgFlowDiagram.freeFlowDensity_apply hk_mem
+  rwa [hfk] at happ
 
 private lemma greenshieldsAvgFlowDiagram_deriv_q (k : ℝ) :
     deriv greenshieldsAvgFlowDiagram.q k = 1 - 2 * k := by
@@ -911,8 +917,8 @@ private lemma avgFlow_varCount_eq {t s0 : ℝ} (ht_lo : (231 / 10 : ℝ) ≤ t)
     (le_csInf ⟨_, ⟨s0, hs0, hchar.symm⟩⟩
       (by rintro _ ⟨s, hs, rfl⟩; exact avgFlow_char_ge ht_lo ht_hi hs))
 
-/-- Variational refutation of Lemma 3.4(2) (`\label{lemma:avgflow}`,
-`Reliability_KinematicFlow.tex:378-381`) on a continuous repaired trapezoidal boundary inflow:
+/-- Variational refutation of Lemma 3.4(2) (`Reliability_KinematicFlow.tex:378-381`) on a continuous
+repaired trapezoidal boundary inflow:
 on the descending ramp `t_{pe} = 20 ≤ t₁ᵈ = 103/5 < t₂ᵈ = 108/5 < 23` of
 `repairedTrapezoidalInflow`, the downstream characteristics arrive at `t₁ᵃ = 231/10 < t₂ᵃ = 349/15`,
 where the plateau characteristic `s = t - 5 ∈ [181/10, 274/15]` governs the exact Newell
@@ -1451,10 +1457,10 @@ theorem lemma_3_4_part2_shock_free_witness :
 /-! ### Refutation 5: Proportional Peak-Flow Scaling Identity -/
 
 /-- Refutation of the proportional scaling identity (`Reliability_KinematicFlow.tex:1271-1286`):
-whenever `0 < q_b < q_p⁻ < q_p⁺`, on the initial ramp `t ∈ (0, (q_p⁻ - q_b)/a]` both demand
+whenever `0 ≤ q_b < q_p⁻ < q_p⁺`, on the initial ramp `t ∈ (0, (q_p⁻ - q_b)/a]` both demand
 profiles equal `q_b + a t`, so their ratio is `1 ≠ q_p⁺ / q_p⁻`. -/
 theorem refutation_proportional_scaling_eq_3_2_3 (P : TrapezoidalDemandParams)
-    (qpMinus qpPlus t : ℝ) (hqb : 0 < P.qb) (hqp1 : P.qb < qpMinus) (hqp2 : qpMinus < qpPlus)
+    (qpMinus qpPlus t : ℝ) (hqp1 : P.qb < qpMinus) (hqp2 : qpMinus < qpPlus)
     (ht : t ∈ Set.Ioc 0 ((qpMinus - P.qb) / P.a)) :
     repairedTrapezoidalInflow P qpPlus t / repairedTrapezoidalInflow P qpMinus t ≠
       qpPlus / qpMinus := by
@@ -1466,8 +1472,8 @@ theorem refutation_proportional_scaling_eq_3_2_3 (P : TrapezoidalDemandParams)
     ite_eq_right_iff.mpr fun h ↦ absurd h hnot0,
     ite_eq_left_iff.mpr fun h ↦ absurd hle_plus h,
     ite_eq_left_iff.mpr fun h ↦ absurd ht.2 h]
-  have hflow_pos : 0 < P.qb + P.a * t := by nlinarith [P.ha, ht.1]
-  have hqpMinus_pos : 0 < qpMinus := hqb.trans hqp1
+  have hflow_pos : 0 < P.qb + P.a * t := by nlinarith [P.hqb, P.ha, ht.1]
+  have hqpMinus_pos : 0 < qpMinus := P.hqb.trans_lt hqp1
   rw [div_self hflow_pos.ne', ne_comm]
   exact ((one_lt_div hqpMinus_pos).mpr hqp2).ne'
 

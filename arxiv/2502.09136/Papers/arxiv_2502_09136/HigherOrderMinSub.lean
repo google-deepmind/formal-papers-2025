@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Blaschke, T. Romańczukiewicz, K.
-   Sławińska, A. Wereszczyński, "Oscillons from $Q$-balls", arXiv:2502.09136 (v1),
-   https://arxiv.org/abs/2502.09136v1. Original paper copyright (c) 2025 the author(s), licensed
+   Sławińska, A. Wereszczyński, "Oscillons from $Q$-balls", arXiv:2502.09136 (v2),
+   https://arxiv.org/abs/2502.09136v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Analysis.Complex.Trigonometric
 # Section 6 (Part 3): Minimal-Subtraction RG Flow and Higher-Order Dressing
 
 Formalizes the minimal-subtraction renormalization group derivation and truncated higher-order
-dressing map from Section 6 of *Oscillons from $Q$-balls* (`arXiv:2502.09136v1`,
+dressing map from Section 6 of *Oscillons from $Q$-balls* (`arXiv:2502.09136v2`,
 Eqs. 1028–1080):
 * Secular discrepancy `\mathcal{Y}` (`hoSecularY`, Eq. 1069) and minimal-subtraction identity
   `hoMinimalSubtraction_identity` (Eqs. 1059–1070).
@@ -38,7 +38,7 @@ Eqs. 1028–1080):
 
 ## Source correspondence
 
-* `RG_oscillon_long_v9.tex` (`arXiv:2502.09136v1`), Section 6, Eqs. (1028)–(1080).
+* `RG_oscillon_long_v9.tex` (`arXiv:2502.09136v2`), Section 6, Eqs. (1028)–(1080).
 
 ## Formalization Notes
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gerhard Schindl, "Generalized upper and
-   lower Legendre conjugates for weight functions", arXiv:2505.07497 (v1),
+   lower Legendre conjugates for weight functions", arXiv:2505.07497 (v2),
    https://arxiv.org/abs/2505.07497, DOI: https://doi.org/10.36045/j.bbms.250615. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import Mathlib.Topology.Instances.NNReal.Lemmas
 # Generalized Lower Legendre Conjugate
 
 Formalization of Section 3 of Gerhard Schindl, *Generalized upper and lower Legendre conjugates
-for weight functions* (`arXiv:2505.07497v1`).
+for weight functions* (`arXiv:2505.07497v2`).
 
 This module introduces the generalized lower Legendre conjugate $\sigma \check{\star} \tau$ both
 on $[0, \infty)$-valued weights (`lowerConj`) and on $[0, \infty]$-valued functions
@@ -68,7 +68,7 @@ Corresponds to Section 3 ("Generalized lower Legendre conjugate", `arblowertrafo
 ## Formalization Notes
 
 * Section 3.1, Eq. `(lowerLegendregeneral)` (and the displayed identity immediately preceding it,
-  `arXiv:2505.07497v1`): the identity
+  `arXiv:2505.07497v2`): the identity
   $\sigma \check{\star} \mathrm{id}^{1/\alpha}(t) = (((\sigma^\iota)^\alpha)_\star)^{1/\alpha}(t)$
   is stated for all $\alpha > 0$ and all $t \ge 0$ without assuming continuity of $\sigma$ at $0$.
   While it holds unconditionally for all $t > 0$, at $t = 0$ one has

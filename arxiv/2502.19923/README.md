@@ -1,14 +1,16 @@
-# On Piecewise Affine Reachability with Bellman Operators (`arXiv:2502.19923v1`)
+# On Piecewise Affine Reachability with Bellman Operators (`arXiv:2502.19923v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Formalization in Lean 4 of Anton Varonka and Kazuki Watanabe, *On Piecewise Affine Reachability
-with Bellman Operators*, `arXiv:2502.19923v1` (2026).
+with Bellman Operators*, `arXiv:2502.19923v3` (2026).
 
 ## Source & Attribution
 
 - **Title**: *On Piecewise Affine Reachability with Bellman Operators*
 - **Author(s)**: Anton Varonka, Kazuki Watanabe
 - **Copyright**: Copyright © 2026 Anton Varonka, Kazuki Watanabe (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.19923 (`arXiv:2502.19923v1`); arXiv cs.DM (2026)
+- **Source**: https://arxiv.org/abs/2502.19923 (`arXiv:2502.19923v3`); arXiv cs.DM (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -19,7 +21,7 @@ with Bellman Operators*, `arXiv:2502.19923v1` (2026).
   are formalized in Lean 4 inside `namespace Papers.arxiv_2502_19923` with zero `sorry`s and
   relying strictly on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - Every compiled mathematical definition, example, lemma, proposition, theorem, and corollary in
-  `arXiv:2502.19923v1` (`intro.tex`, `main.tex`, `2d-case.tex`, `discussion.tex`) is
+  `arXiv:2502.19923v3` (`intro.tex`, `main.tex`, `2d-case.tex`, `discussion.tex`) is
   formalized, with the exclusive-or wording in `Lemma \ref{2d-comp-soon}` (`2d-case.tex:76`) and
   `Lemma \ref{2d-comp-soon-min}` (`2d-case.tex:271`) repaired to inclusive disjunction (`∨`) and
   formally refuted as literal `Xor` under standard Lean axioms (see [Formalization Notes](#formalization-notes)).
@@ -80,7 +82,7 @@ with Bellman Operators*, `arXiv:2502.19923v1` (2026).
 ## Formalization Notes
 
 1. **Exclusive-or phrasing in the two-dimensional dichotomy (`Lemma \ref{2d-comp-soon}`,
-   `2d-case.tex:71-81`, and `Lemma \ref{2d-comp-soon-min}`, `2d-case.tex:266-276`, `arXiv:2502.19923v1`)**
+   `2d-case.tex:71-81`, and `Lemma \ref{2d-comp-soon-min}`, `2d-case.tex:266-276`, `arXiv:2502.19923v3`)**
 
    - **Compiled statement**: Both lemmas assert that for every substochastic $2 \times 2$ product
      family $F \in \{F_{\max}, F_{\min}\}$ and initial vector $\varepsilon \in \mathbb{R}^2$,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eduardo Figueiredo, Steven Adams, Peyman
    Mohajerin Esfahani, Luca Laurenti, "Efficient Uncertainty Propagation with Guarantees in
-   Wasserstein Distance", arXiv:2506.08689 (v1), https://arxiv.org/abs/2506.08689. Original
+   Wasserstein Distance", arXiv:2506.08689 (v2), https://arxiv.org/abs/2506.08689. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 This module formalizes the analytical propagation mechanisms behind Section 8
 (`\label{section:experimental-results}`, Subsections 8.1–8.4) of *Efficient Uncertainty
-Propagation with Guarantees in Wasserstein Distance* (`arXiv:2506.08689v1`) on the Appendix B
+Propagation with Guarantees in Wasserstein Distance* (`arXiv:2506.08689v2`) on the Appendix B
 benchmark systems from `Papers.«arxiv-2506.08689».Benchmarks`, together with a continuous
 non-atomic joint instantiation on the unit square $[0, 1]^2 \subseteq \mathbb{R}^2$. All results
 in this module are proved under standard Lean axioms.

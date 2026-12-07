@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: José Luis Castiglioni, Rodolfo C.
    Ertola-Biraben, "Rough sets semantics for the three-valued extension of first-order Priest's
-   da Costa logic", arXiv:2505.09302v1, https://arxiv.org/abs/2505.09302. Original paper copyright
+   da Costa logic", arXiv:2505.09302v2, https://arxiv.org/abs/2505.09302. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import «Papers».arxiv_2505_09302.Semantics
 # Bidirectional Bridge Between Two-Node Kripke Models and Rough Interpretations (Section 5)
 
 This module formalizes the bidirectional semantic translations and main equivalence theorem of
-Section 5 of Castiglioni and Ertola-Biraben (`arXiv:2505.09302v1`):
+Section 5 of Castiglioni and Ertola-Biraben (`arXiv:2505.09302v2`):
 
 - **Definition 10 (`RoughInterpretation.toKripkeModel`, Section 5, lines 837–849)**:
   Associates to every rough interpretation $\mathcal{I} = (U, \theta, \sigma, f)$ the two-node

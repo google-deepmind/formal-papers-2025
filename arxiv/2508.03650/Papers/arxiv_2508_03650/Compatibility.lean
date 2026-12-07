@@ -12,18 +12,18 @@ module
 -/
 
 public import Mathlib.Data.Nat.Fib.Basic
-public import Mathlib.Data.Nat.ModEq
 public import Papers.arxiv_2508_03650.Defs
 public import Papers.arxiv_2508_03650.LocalIntersectivity
-public import Papers.arxiv_2508_03650.SquareShiftOne
 
 import PaperLib.NumberTheory.Equidistribution.Polynomial
 import Mathlib.Data.Fintype.Pigeonhole
+import Mathlib.Data.Nat.ModEq
 import Mathlib.NumberTheory.LSeries.PrimesInAP
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
+import Papers.arxiv_2508_03650.SquareShiftOne
 
 /-!
 # Shifted Primes and Compatibility of Exact Formulas with the Local Avoidance Conjecture
@@ -80,7 +80,7 @@ In `arXiv:2508.03650` (`ForbiddenDifferencesPaper4.tex`), in the compatibility d
 `X = S + 1` (`h(x) = x^2 + 1`) and retain `d_{S + 3}(8) = 2` for `X = S + 3`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_03650
 
@@ -695,7 +695,7 @@ def fibonacciDiffSet : Set ℤ :=
 
 /-- Definitional unfolding of `fibonacciDiffSet`. -/
 theorem fibonacciDiffSet_def :
-    fibonacciDiffSet = {z : ℤ | ∃ n : ℕ, 0 < n ∧ z = (Nat.fib n : ℤ)} :=
+    fibonacciDiffSet = {z : ℤ | ∃ n : ℕ, 0 < n ∧ z = (Nat.fib n : ℤ)} := by
   rfl
 
 /-- Membership characterization for `fibonacciDiffSet`. -/

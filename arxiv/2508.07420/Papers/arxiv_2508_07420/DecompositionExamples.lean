@@ -582,28 +582,6 @@ private theorem isSplittingPair_remCounter :
           nlinarith [hbs.1, hg.1]
         · rw [(hasDerivAt_remCounterSmallB s).deriv, remCounterG_of_not_mem hmid]
           linarith [(hB'_bounds s).1]
-      strictMono_B := by
-        have hsmL : StrictMonoOn remCounterCapB (Iic 0) :=
-          strictMonoOn_of_deriv_pos (convex_Iic 0) hCB.continuous.continuousOn fun x hx ↦ by
-            rw [interior_Iic, mem_Iio] at hx
-            rw [(hasDerivAt_remCounterCapB x).deriv]
-            simp only [remCounterCapBDeriv, hx, ↓reduceIte]
-            exact div_pos (sq_pos_of_neg hx) (by positivity)
-        have hsmR : StrictMonoOn remCounterCapB (Ici 0) :=
-          strictMonoOn_of_deriv_pos (convex_Ici 0) hCB.continuous.continuousOn fun x hx ↦ by
-            rw [interior_Ici, mem_Ioi] at hx
-            have hbx := (hb_bounds x hx.le).1
-            rw [(hasDerivAt_remCounterCapB x).deriv]
-            simp only [remCounterCapBDeriv, not_lt.mpr hx.le, ↓reduceIte]
-            exact mul_pos (lt_max_of_lt_right (lt_min (by linarith) one_pos))
-              (by linarith [(remCounterG_bounds x).1])
-        intro x y hxy
-        by_cases hy0 : y ≤ 0
-        · exact hsmL (hxy.le.trans hy0) hy0 hxy
-        · push Not at hy0
-          exact if hx0 : 0 ≤ x then hsmR hx0 hy0.le hxy
-            else (hsmL (lt_of_not_ge hx0).le le_rfl (lt_of_not_ge hx0)).trans
-              (hsmR le_rfl hy0.le hy0)
       b_le_omega := fun _ _ ↦ le_top
       comp_eq_of_lt := fun s hs _ ↦ by unfold remCounterCapB; exact ite_eq_right (not_lt.mpr hs)
       ge_of_eq_omega := fun _ _ hEq ↦ absurd hEq (EReal.coe_ne_top _) }

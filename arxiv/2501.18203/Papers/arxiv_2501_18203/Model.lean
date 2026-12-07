@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yajing Chen, Yanrong Li, Xiao-Lin Wang,
    Zhi-Sheng Ye, "Joint Bundle Design and Pricing for Extended Warranty Providers Servicing
-   Multi-Tier Products", arXiv:2501.18203v1, https://arxiv.org/abs/2501.18203v1. Original paper
+   Multi-Tier Products", arXiv:2501.18203v2, https://arxiv.org/abs/2501.18203v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import Mathlib.Tactic.Ring
 # Joint Bundle Design and Pricing Model (`JDPEW`)
 
 Formalizes the mathematical optimization model (`JDPEW`) from Section 3 and the linear preference
-weight reformulation from Section 4 of Chen, Li, Wang, and Ye (`arXiv:2501.18203v1`):
+weight reformulation from Section 4 of Chen, Li, Wang, and Ye (`arXiv:2501.18203v2`):
 
 - **Model parameters & standing assumptions**: `JDPEWParams` over finite index types `𝒩`
   (contracts), `ℳ` (product groups), `𝒲` (subsystems), and `ℒ` (discount ladders), with binary
@@ -64,7 +64,7 @@ weight reformulation from Section 4 of Chen, Li, Wang, and Ye (`arXiv:2501.18203
 
 ## Source correspondence
 
-Corresponds to `IISE-Trans.tex` (`arXiv:2501.18203v1`):
+Corresponds to `IISE-Trans.tex` (`arXiv:2501.18203v2`):
 - Section 3: Table 1 (`IISE-Trans.tex:244–288`), Eq. (1) (`IISE-Trans.tex:318–320`), Eq. (2)
   (`IISE-Trans.tex:327–330`), and problem `JDPEW` (Eqs. (3)–(9), `IISE-Trans.tex:348–357`).
 - Section 4: linear preference weight Eq. (10) (`IISE-Trans.tex:381–383`), choice probability

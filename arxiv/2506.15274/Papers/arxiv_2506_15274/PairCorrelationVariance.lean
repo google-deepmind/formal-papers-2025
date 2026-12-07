@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tanmoy Bera, E. Malavika, "Metric
-   Poissonian pair correlation and additive energy", arXiv:2506.15274,
+   Poissonian pair correlation and additive energy", arXiv:2506.15274 (v2),
    https://arxiv.org/abs/2506.15274. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Positivity
 # Pair Correlation Variance Bound
 
 This module establishes the Fourier-analytic variance upper bound in Section 4 of Bera–Malavika
-(*Metric Poissonian pair correlation and additive energy*, `arXiv:2506.15274`), proved under
+(*Metric Poissonian pair correlation and additive energy*, `arXiv:2506.15274v2`), proved under
 standard Lean axioms:
 
 - **Variance–GCD upper bound** (`pairCorrelationVar_le_of_two_mul_lt`,
@@ -41,18 +41,18 @@ standard Lean axioms:
 
 ## Main declarations
 
-- `Papers.«arxiv-2506.15274».pairCorrelationVar_le_of_two_mul_lt`
-- `Papers.«arxiv-2506.15274».pairCorrelationVar_le_log`
-- `Papers.«arxiv-2506.15274».pairCorrelationVar_le_eventually`
+- `Papers.arxiv_2506_15274.pairCorrelationVar_le_of_two_mul_lt`
+- `Papers.arxiv_2506_15274.pairCorrelationVar_le_log`
+- `Papers.arxiv_2506_15274.pairCorrelationVar_le_eventually`
 
 ## Source correspondence
 
-- Section 4 (`MPPC_and_additive_energy.tex`, lines 336–343): `pairCorrelationVar_le_of_two_mul_lt`,
-  `pairCorrelationVar_le_log`, `pairCorrelationVar_le_eventually` (Aistleitner–Larcher–Lewko
-  2017, Lemma 3).
+- Section 4 (`MPPC_and_additive_energy.tex`, lines 361–367, Lemma 4.1):
+  `pairCorrelationVar_le_of_two_mul_lt`, `pairCorrelationVar_le_log`,
+  `pairCorrelationVar_le_eventually` (Aistleitner–Larcher–Lewko 2017, Lemma 3).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped BigOperators ENNReal Topology

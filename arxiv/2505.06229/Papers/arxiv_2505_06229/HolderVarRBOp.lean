@@ -26,8 +26,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Variable-Scaling Read–Bajraktarević Operator on Hölderian Spaces
 
-Formalizes the variable-scaling Read–Bajraktarević operator $T$ from Section 4 (`\label{sec4}`,
-Theorem 4.1 `\label{Thml}`, lines 533–581) of Bhat, Khan, and Mursaleen (`arXiv:2505.06229v2`),
+Formalizes the variable-scaling Read–Bajraktarević operator $T$ from Section 4
+(Theorem 4.1, lines 533–581) of Bhat, Khan, and Mursaleen (`arXiv:2505.06229v2`),
 lifting the Qian–Yu neural network interpolation operator $S_{n,\rho}$ (denoted $S_{n,\sigma}$
 below) to `TauCeti.HolderSpace μ (Set.Icc a b) ℝ`, defining the scaling ratios $M, L, M'$,
 constructing $T$ on $\mathcal{H}^{0,\mu}_{f(p_0), f(p_N)}$, and proving one-step supremum and
@@ -51,8 +51,8 @@ of the fixed point $f_n^\alpha$ are formalized in `HolderVarRBOpIter.lean`.
 ## Source correspondence
 
 - `AA_AK_MI_Fractal_2026.tex` (`arXiv:2505.06229v2`, Section 4):
-  - Theorem 4.1 (`\label{Thml}`, lines 533–581; Eq. (`\ref{scale}`) line 543, Eq. (`\ref{10}`)
-    line 561, Eq. (`\ref{11}`) line 569, Eq. (`\ref{contr}`) line 573):
+  - Theorem 4.1 (lines 533–581; Eq. (26) line 543, Eq. (27) line 561,
+    Eq. (28) line 569, Eq. (29) line 573):
     `Papers.arxiv_2505_06229.holderVarRBOp`,
     `Papers.arxiv_2505_06229.holderVarRBOp_mem`,
     `Papers.arxiv_2505_06229.holderPaperSeminorm_varRBOp_sub_le`,
@@ -60,11 +60,11 @@ of the fixed point $f_n^\alpha$ are formalized in `HolderVarRBOpIter.lean`.
 
 ## Formalization Notes
 
-- In `arXiv:2505.06229v2`, Theorem 4.1 (`\label{Thml}`, lines 533–581) treats variable scaling
+- In `arXiv:2505.06229v2`, Theorem 4.1 (lines 533–581) treats variable scaling
   functions $\alpha_i \in \mathcal{H}^{0,\mu}([a,b])$, where the product
   $\alpha_i(t)(\phi - \psi)(t)$ has subinterval Hölder seminorm bounded by
   $\|\alpha_i\|_\infty |\phi - \psi|_\mu + |\alpha_i|_\mu \|\phi - \psi\|_\infty$ (rather
-  than $\|\alpha_i\|_\infty |\phi - \psi|_\mu$ alone in Eq. (`\ref{11}`), line 569),
+  than $\|\alpha_i\|_\infty |\phi - \psi|_\mu$ alone in Eq. (28), line 569),
   cross-subinterval increments introduce a factor of $2$ via node vanishing, and $T$ maps the
   endpoint-interpolating subspace $\mathcal{H}^{0,\mu}_{f(a),f(b)}$ into itself.
 - See `Papers/arxiv_2505_06229/README.md` and `Counterexamples.lean` for an explicit
@@ -161,7 +161,7 @@ noncomputable def nnInterpHolder {m : ℝ} {σ : ℝ → ℝ} {Kσ μ : ℝ≥0}
 
 /-- Maximum scaling ratio
 $M = \max_{i \in \mathrm{Fin}\,N} \frac{\|\alpha_i\|_\infty}{a_i^\mu}$
-in Eq. (`\ref{scale}`) of Theorem 4.1. -/
+in Eq. (26) of Theorem 4.1. -/
 @[expose] noncomputable def holderVarScaleSupBound (μ : ℝ≥0) {N : ℕ} [NeZero N]
     (p : Fin (N + 1) → ℝ)
     (α : Fin N → TauCeti.HolderSpace μ (Set.Icc (p 0) (p (Fin.last N))) ℝ) : ℝ :=
@@ -579,7 +579,7 @@ theorem holderVarRBOp_apply_of_mem {m : ℝ} {σ : ℝ → ℝ} {Kσ μ : ℝ≥
 
 /-- Supremum norm contraction bound
 $\|T\phi - T\psi\|_\infty \le (\max_i \|\alpha_i\|_\infty) \|\phi - \psi\|_\infty$
-(Eq. (`\ref{10}`)). -/
+(Eq. (27)). -/
 theorem norm_toBoundedContinuousFunction_varRBOp_sub_le {m : ℝ} {σ : ℝ → ℝ} {Kσ μ : ℝ≥0}
     (hσ : InSigmoidalClass m σ) (hσ_holder : HolderWith Kσ μ σ) (hμ0 : 0 < μ)
     {N : ℕ} [NeZero N] {p : Fin (N + 1) → ℝ} (hp : StrictMono p)
@@ -650,7 +650,7 @@ lemma holderPaperSeminorm_le_two_mul_of_subinterval {μ : ℝ≥0}
 
 /-- Hölder seminorm contraction bound
 $|T\phi - T\psi|_\mu \le 2 M |\phi - \psi|_\mu + 2 L \|\phi - \psi\|_\infty$
-(repaired Eq. (`\ref{11}`) of Theorem 4.1). -/
+(repaired Eq. (28) of Theorem 4.1). -/
 theorem holderPaperSeminorm_varRBOp_sub_le {m : ℝ} {σ : ℝ → ℝ} {Kσ μ : ℝ≥0}
     (hσ : InSigmoidalClass m σ) (hσ_holder : HolderWith Kσ μ σ) (hμ0 : 0 < μ)
     {N : ℕ} [NeZero N] {p : Fin (N + 1) → ℝ} (hp : StrictMono p)
@@ -724,7 +724,7 @@ theorem holderPaperSeminorm_varRBOp_sub_le {m : ℝ} {σ : ℝ → ℝ} {Kσ μ 
       exact add_le_add (mul_le_mul_of_nonneg_right (le_holderVarScaleSupBound i) hs)
         (mul_le_mul_of_nonneg_right (le_holderVarScaleSeminormBound i) hnrm))
 
-/-- Combined $\|\cdot\|_{0,\mu}$ Lipschitz bound for `holderVarRBOp` (repaired Eq. (`\ref{contr}`)
+/-- Combined $\|\cdot\|_{0,\mu}$ Lipschitz bound for `holderVarRBOp` (repaired Eq. (29)
 of Theorem 4.1): $\|T\phi - T\psi\|_{0,\mu} \le 4 M' \|\phi - \psi\|_{0,\mu}$. -/
 theorem holderPaperNorm_varRBOp_sub_le {m : ℝ} {σ : ℝ → ℝ} {Kσ μ : ℝ≥0}
     (hσ : InSigmoidalClass m σ) (hσ_holder : HolderWith Kσ μ σ) (hμ0 : 0 < μ)

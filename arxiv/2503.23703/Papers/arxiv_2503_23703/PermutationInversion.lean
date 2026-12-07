@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dima Grigoriev, Cristhian Garay López,
-   "Minimal solutions of tropical linear differential systems", arXiv:2503.23703,
+   "Minimal solutions of tropical linear differential systems", arXiv:2503.23703v1,
    https://arxiv.org/abs/2503.23703. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,22 +16,20 @@ public import PaperLib.Combinatorics.Enumerative.Mahonian.Basic
 # Inversions of Families of Permutations: Definitions, Symmetries, and Pairs
 
 This module formalizes the foundational combinatorics of inversions of finite families of
-permutations from Section 6 of Grigoriev and Garay López (`arXiv:2503.23703`):
+permutations from Section 6 of Grigoriev and Garay López (`arXiv:2503.23703v1`):
 
 - The minimum-value preimage $m_w(S) = w^{-1}(\min_{x \in S} w(x))$ (`minPreimage`) and the
-  definition of an inversion of a finite family of permutations (`IsFamilyInversion`, Definition
-  `\label{def:inversion}`), together with equivalences to injectivity/surjectivity of
+  definition of an inversion of a finite family of permutations (`IsFamilyInversion`,
+  Definition 6.1), together with equivalences to injectivity/surjectivity of
   $k \mapsto m_{w_k}(S)$ and pointwise minimization on $S$.
 - Rank permutations (`rankPerm`) converting injective value maps into permutations while
   preserving relative order, symmetry invariances (index reindexing, order-isomorphism conjugation,
   and right-multiplication), and standardized relative-order restrictions (`restrictPerm`,
-  corresponding to $\overline{w} = R^{-1} \circ w \circ R$ in the proof of Theorem
-  `\label{inversion}`).
+  corresponding to $\overline{w} = R^{-1} \circ w \circ R$ in the proof of Theorem 6.2).
 - The finite inversion set `familyInvFinset`, inversion count `familyInvCount`, extremal count
-  `maxFamilyInvCount` ($I(r)$), the trivial binomial bound `familyInvCount_le_choose` (Remark (ii)
-  after Theorem `\label{inversion}`), and the exact bridge for pairs ($n = 2$) to
-  `Equiv.Perm.invCount` with sharp maximum `maxFamilyInvCount 2 r = r * (r - 1) / 2` (Remark (i)
-  after Theorem `\label{inversion}`).
+  `maxFamilyInvCount` ($I(r)$), the trivial binomial bound `familyInvCount_le_choose`
+  (Remark 6.3 (ii)), and the exact bridge for pairs ($n = 2$) to `Equiv.Perm.invCount` with sharp
+  maximum `maxFamilyInvCount 2 r = r * (r - 1) / 2` (Remark 6.3 (i)).
 
 ## Main declarations
 
@@ -43,7 +41,7 @@ permutations from Section 6 of Grigoriev and Garay López (`arXiv:2503.23703`):
   `IsFamilyInversion.nonempty`, `IsFamilyInversion.injective_minPreimage`,
   `isFamilyInversion_iff_injective_of_nonempty`, `isFamilyInversion_iff_injective`,
   `IsFamilyInversion.image_minPreimage_eq`, `isFamilyInversion_iff_forall_mem_exists_le`:
-  inversions of a finite family of permutations (Definition `\label{def:inversion}`).
+  inversions of a finite family of permutations (Definition 6.1).
 * `rankPerm`, `rankPerm_def`, `rankPerm_le_iff`, `rankPerm_lt_iff`,
   `minPreimage_rankPerm_eq_iff`, `isFamilyInversion_rankPerm_iff`,
   `isFamilyInversion_comp_equiv_iff`, `minPreimage_permCongr_orderIso`,
@@ -65,17 +63,16 @@ permutations from Section 6 of Grigoriev and Garay López (`arXiv:2503.23703`):
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2503.23703`), Section 6
-(`\label{six}`, Definition `\label{def:inversion}`, Remark (i)–(ii) after Theorem
-`\label{inversion}`, and the relative-order restriction setup in the proof of Theorem
-`\label{inversion}`).
+Corresponds to `main.tex` (`arXiv:2503.23703v1`), Section 6
+(Definition 6.1, Remark 6.3 (i)–(ii), and the relative-order restriction setup in the proof of
+Theorem 6.2).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Equiv.Perm
 export PaperLib.Equiv.Perm (invCount)
@@ -94,6 +91,7 @@ variable {α : Type*} [LinearOrder α]
 /-- The minimum-value preimage $m_w(s) = w^{-1}(\min_{x \in s} w(x))$ of a permutation
 `w : Equiv.Perm α` on a nonempty finite subset `s : Finset α`, i.e. the unique element of `s` at
 which `w` attains its least value on `s`. -/
+@[expose]
 def minPreimage (w : Perm α) (s : Finset α) (hs : s.Nonempty) : α :=
   w.symm ((s.image w).min' (hs.image w))
 
@@ -163,6 +161,7 @@ variable {ι α : Type*} [Fintype ι] [LinearOrder α]
 /-- A finite subset `s : Finset α` is an inversion of a finite family of permutations
 `w : ι → Equiv.Perm α` if `s.card = Fintype.card ι` and the map `k ↦ minPreimage (w k) s hs` is
 injective whenever `s` is nonempty. -/
+@[expose]
 def IsFamilyInversion (w : ι → Perm α) (s : Finset α) : Prop :=
   s.card = Fintype.card ι ∧
     ∀ ⦃j k : ι⦄ (hs : s.Nonempty), minPreimage (w j) s hs = minPreimage (w k) s hs → j = k
@@ -252,6 +251,7 @@ section RankAndSymmetries
 /-- The rank permutation of an injective map `f : α → β` from a finite linearly ordered type `α`
 into a linearly ordered type `β`, sending each `x : α` to the element of `α` whose rank in `α`
 matches the rank of `f x` in `Finset.univ.image f`. -/
+@[expose]
 noncomputable def rankPerm {α β : Type*} [Fintype α] [LinearOrder α] [LinearOrder β]
     (f : α → β) (hf : Function.Injective f) : Perm α :=
   let eα := (Finset.univ : Finset α).orderIsoOfFin rfl
@@ -363,6 +363,7 @@ theorem isFamilyInversion_mul_inv_iff {ι α : Type*} [Fintype ι] [LinearOrder 
 /-- The standardized relative-order restriction $\overline{w}_A \in \mathrm{Sym}(\mathrm{Fin}\ |A|)$
 of a permutation `w : Equiv.Perm α` to a finite subset `A : Finset α`, induced via the canonical
 increasing order isomorphisms `A.orderIsoOfFin rfl` and `(A.image w).orderIsoOfFin _`. -/
+@[expose]
 noncomputable def restrictPerm {α : Type*} [LinearOrder α] (w : Perm α) (A : Finset α) :
     Perm (Fin A.card) :=
   let eA := A.orderIsoOfFin rfl
@@ -428,6 +429,7 @@ section FamilyInvCount
 
 /-- The finite set $\mathcal{I}(w)$ of all subsets `s : Finset α` that are inversions of a finite
 permutation family `w : ι → Equiv.Perm α` on a finite linearly ordered ground type `α`. -/
+@[expose]
 noncomputable def familyInvFinset {ι α : Type*} [Fintype ι] [Fintype α] [LinearOrder α]
     (w : ι → Perm α) : Finset (Finset α) := by
   classical
@@ -451,6 +453,7 @@ theorem mem_familyInvFinset {ι α : Type*} [Fintype ι] [Fintype α] [LinearOrd
 
 /-- The family inversion count $\mathrm{inv}(w) = |\mathcal{I}(w)|$ of a finite permutation family
 `w : ι → Equiv.Perm α`. -/
+@[expose]
 noncomputable def familyInvCount {ι α : Type*} [Fintype ι] [Fintype α] [LinearOrder α]
     (w : ι → Perm α) : ℕ :=
   (familyInvFinset w).card
@@ -631,6 +634,7 @@ theorem familyInvCount_pair_one_revPerm (r : ℕ) :
 
 /-- The extremal family inversion count $I_n(r) = \max_{w \in \mathrm{Sym}(\mathrm{Fin}\ r)^n}
 \mathrm{inv}(w)$. -/
+@[expose]
 noncomputable def maxFamilyInvCount (n r : ℕ) : ℕ :=
   ((Finset.univ : Finset (Fin n → Perm (Fin r))).image familyInvCount).max'
     (Finset.univ_nonempty.image _)

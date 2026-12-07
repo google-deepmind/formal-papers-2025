@@ -357,14 +357,16 @@ theorem formStartPos_eq (ctx : EvalCtx τ m O φ₀ s₀ π) :
   symView ctx.TBase
 
 theorem pi_length (ctx : EvalCtx τ m O φ₀ s₀ π) :
-    (encodeInterpFin τ π).length = ctx.P :=
-  encodeInterpFin_length τ π
+    (encodeInterpFin τ π).length = ctx.P := by
+  let _ := ctx
+  exact encodeInterpFin_length τ π
 
 theorem piStartPos_ge_one (ctx : EvalCtx τ m O φ₀ s₀ π) : 1 ≤ ctx.piStartPos :=
   ctx.hP.hpiStart_ge_one
 
 theorem toks_length_eq (ctx : EvalCtx τ m O φ₀ s₀ π) :
     ctx.toks.length = ctx.posF + 1 + (encodeFormula φ₀).length := by
+  let _ := ctx
   simp only [toks, encodeHdrBody_eq, posF, posE, List.length_append, List.length_cons,
     encodeUnary_length]
   omega
@@ -535,8 +537,9 @@ theorem encodeFormula_no_dom_vocab_form {ψ : FOFormula τ O} {t : HdrTok}
     · exact ih2 h2
 
 theorem toks_no_domStart_pos (ctx : EvalCtx τ m O φ₀ s₀ π) {k : ℕ} (hk0 : 0 < k)
-    (hk : k < ctx.toks.length) : ctx.toks[k]'hk ≠ .domStart :=
-  encodeHdrBody_no_domStart_pos τ m φ₀ s₀ hk0 hk
+    (hk : k < ctx.toks.length) : ctx.toks[k]'hk ≠ .domStart := by
+  let _ := ctx
+  exact encodeHdrBody_no_domStart_pos τ m φ₀ s₀ hk0 hk
 
 theorem toks_no_vocabStart_ne (ctx : EvalCtx τ m O φ₀ s₀ π) {k : ℕ} (hk : k < ctx.toks.length)
     (hne : k ≠ ctx.posV) : ctx.toks[k]'hk ≠ .vocabStart := by

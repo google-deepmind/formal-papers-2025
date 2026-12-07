@@ -1,5 +1,7 @@
 # Associated Primes of the Second Power of Closed Neighborhood Ideals of Graphs (`arXiv:2507.08777v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of every definition, lemma, theorem, proposition, corollary, example, and
 conjecture in Ha Thi Thu Hien and Thanh Vu, *Associated primes of the second power of closed
 neighborhood ideals of graphs* (`arXiv:2507.08777v1`).

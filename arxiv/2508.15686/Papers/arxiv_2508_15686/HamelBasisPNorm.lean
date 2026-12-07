@@ -32,14 +32,14 @@ building on `HamelBasisPNormCore`, `NormEquivalenceCore`, and `BanachBasisCardin
 
 - **Section 1 inner product structure for `p = 2`**: for any `𝕜`-vector space `E` with Hamel
   basis `b`, the `2`-norm `hamelPNorm b 2 _` is induced by an inner product
-  (`hamelPNorm_two_innerProductSpace`).
+  (`hamelPNormTwoInnerProductSpace`).
 - **Section 4 unnumbered Corollary**: for a nontrivial `𝕜`-vector space `E` and every
   `1 ≤ p ≤ ∞`, `(E, ‖·‖_p)` is separable if and only if the Hamel bases of `E` are countable
   (`hamelPNorm_separable_iff_countable`).
 - **Remark 4.4**: continuity of coordinate functionals `b.coord k` with
   respect to a norm `ν` on `E` is equivalent to the bound `‖b.coord k u‖ ≤ M_k * ν u`
   (`coord_continuous_iff_bound`).
-- **Theorem 4.3** (`\label{theorem4.3}`, eq. `\eqref{5}`): if every coordinate functional of a
+- **Theorem 4.3** (`Ren-Jos-Luc__2025_.tex:606-616`, Eq. (4.1)): if every coordinate functional of a
   Hamel basis is bounded with respect to a norm `ν` on `E`, then `(E, ν)` is a Banach space if and
   only if `E` is finite-dimensional (`theorem4_3`).
 - **Section 4 unnumbered Corollary**: the coordinate functionals on a Banach space `(E, ν)` are
@@ -67,7 +67,7 @@ variable {𝕜 : Type*} {E : Type*} {ι : Type*} [RCLike 𝕜] [AddCommGroup E] 
 /-- **Section 1** (p. 2): When `p = 2`, the Hamel-basis `2`-norm `hamelPNorm b 2 _` on `E`
 defines an inner product on `E`. -/
 @[expose, instance_reducible]
-noncomputable def hamelPNorm_two_innerProductSpace (b : Module.Basis ι 𝕜 E) :
+noncomputable def hamelPNormTwoInnerProductSpace (b : Module.Basis ι 𝕜 E) :
     @InnerProductSpace 𝕜 E _
       (hamelPNorm b 2 (by norm_num)).toNormedAddCommGroup.toSeminormedAddCommGroup :=
   let _ := (hamelPNorm b 2 (by norm_num)).toNormedAddCommGroup
@@ -128,20 +128,20 @@ noncomputable def hamelPNorm_two_innerProductSpace (b : Module.Basis ι 𝕜 E) 
 
 /-- Evaluation of the inner product on `(E, ‖·‖_2)` as a `Finsupp.sum`. -/
 theorem hamelPNorm_two_inner_eq_sum (b : Module.Basis ι 𝕜 E) (u v : E) :
-    @inner 𝕜 E (hamelPNorm_two_innerProductSpace b).toInner u v =
+    @inner 𝕜 E (hamelPNormTwoInnerProductSpace b).toInner u v =
       (b.repr u).sum fun i x ↦ inner 𝕜 x ((b.repr v) i) :=
   rfl
 
 /-- Simp-normal-form evaluation of the inner product on `(E, ‖·‖_2)`. -/
 @[simp]
 theorem hamelPNorm_two_inner_eq_sum_conj (b : Module.Basis ι 𝕜 E) (u v : E) :
-    @inner 𝕜 E (hamelPNorm_two_innerProductSpace b).toInner u v =
+    @inner 𝕜 E (hamelPNormTwoInnerProductSpace b).toInner u v =
       (b.repr u).sum fun i x ↦ (b.repr v) i * (starRingEnd 𝕜) x := by
   simp only [hamelPNorm_two_inner_eq_sum, RCLike.inner_apply]
 
 /-- Evaluation of the inner product on `(E, ‖·‖_2)` over the joint support of coordinates. -/
 theorem hamelPNorm_two_inner_apply (b : Module.Basis ι 𝕜 E) [DecidableEq ι] (u v : E) :
-    @inner 𝕜 E (hamelPNorm_two_innerProductSpace b).toInner u v =
+    @inner 𝕜 E (hamelPNormTwoInnerProductSpace b).toInner u v =
       ∑ i ∈ (b.repr u).support ∪ (b.repr v).support,
         inner 𝕜 ((b.repr u) i) ((b.repr v) i) := by
   rw [hamelPNorm_two_inner_eq_sum]
@@ -260,10 +260,10 @@ theorem coord_continuous_iff_bound (ν : VectorNorm 𝕜 E) (b : Module.Basis ι
   @linearMap_continuous_iff_bound 𝕜 _ E 𝕜
     ν.toNormedAddCommGroup ν.toNormedSpace inferInstance inferInstance (b.coord k)
 
-/-- **Theorem 4.3** (`\label{theorem4.3}`, eq. `\eqref{5}`): Let `(E, ν)` be a normed space and
-`b : Module.Basis ι 𝕜 E` a Hamel basis. Suppose that for each `k ∈ ι`, there exists `M_k > 0`
-such that `‖b.coord k u‖ ≤ M_k * ν u` for all `u ∈ E`. Then `(E, ν)` is a Banach space if and
-only if `E` is finite-dimensional. -/
+/-- **Theorem 4.3** (`Ren-Jos-Luc__2025_.tex:606-616`, Eq. (4.1)):
+Let `(E, ν)` be a normed space and `b : Module.Basis ι 𝕜 E` a Hamel basis. Suppose that for each
+`k ∈ ι`, there exists `M_k > 0` such that `‖b.coord k u‖ ≤ M_k * ν u` for all `u ∈ E`. Then
+`(E, ν)` is a Banach space if and only if `E` is finite-dimensional. -/
 theorem theorem4_3 (ν : VectorNorm 𝕜 E) (b : Module.Basis ι 𝕜 E)
     (hcoord : ∀ k : ι, ∃ M : ℝ, 0 < M ∧ ∀ u : E, ‖b.coord k u‖ ≤ M * ν u) :
     @CompleteSpace E ν.toNormedAddCommGroup.toUniformSpace ↔ FiniteDimensional 𝕜 E := by

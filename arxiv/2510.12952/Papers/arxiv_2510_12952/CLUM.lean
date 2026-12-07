@@ -442,6 +442,14 @@ theorem clumPrice_pos [Nonempty Ω] {C₀ : ℝ} (hC₀ : 0 < C₀) (q : Ω → 
     0 < clumPrice C₀ q j :=
   div_pos (inv_pos.mpr (clumCost_sub_pos hC₀ q j)) (sum_inv_clumCost_sub_pos hC₀ q)
 
+/-- Every instantaneous outcome price `clumPrice C₀ q j` is at most `1`. -/
+theorem clumPrice_le_one [Nonempty Ω] {C₀ : ℝ} (hC₀ : 0 < C₀) (q : Ω → ℝ) (j : Ω) :
+    clumPrice C₀ q j ≤ 1 := by
+  unfold clumPrice
+  refine div_le_one_of_le₀ ?_ (le_of_lt (sum_inv_clumCost_sub_pos hC₀ q))
+  exact Finset.single_le_sum (fun i _ ↦ inv_nonneg.mpr (le_of_lt (clumCost_sub_pos hC₀ q i)))
+    (Finset.mem_univ j)
+
 /-- Instantaneous outcome prices form a probability distribution (sum to `1`). -/
 theorem sum_clumPrice [Nonempty Ω] {C₀ : ℝ} (hC₀ : 0 < C₀) (q : Ω → ℝ) :
     ∑ j : Ω, clumPrice C₀ q j = 1 := by
@@ -633,6 +641,23 @@ theorem cummUtility_eq (φ : ℝ → ℝ) (q : Ω → ℝ) (c : ℝ) :
 utility `φ'` at cost level `C` (`main.tex:470`). -/
 noncomputable def cummPrice (φ' : ℝ → ℝ) (q : Ω → ℝ) (C : ℝ) (j : Ω) : ℝ :=
   φ' (C - q j) / ∑ i : Ω, φ' (C - q i)
+
+/-- Every instantaneous CUMM outcome price `cummPrice φ' q C j` is strictly positive when `φ'` is
+strictly positive on every `C - q i`. -/
+theorem cummPrice_pos [Nonempty Ω] {φ' : ℝ → ℝ} {q : Ω → ℝ} {C : ℝ}
+    (hpos : ∀ i, 0 < φ' (C - q i)) (j : Ω) :
+    0 < cummPrice φ' q C j := by
+  unfold cummPrice
+  exact div_pos (hpos j) (Finset.sum_pos (fun i _ ↦ hpos i) Finset.univ_nonempty)
+
+/-- Every instantaneous CUMM outcome price `cummPrice φ' q C j` is at most `1` when `φ'` is
+nonnegative on every `C - q i`. -/
+theorem cummPrice_le_one {φ' : ℝ → ℝ} {q : Ω → ℝ} {C : ℝ}
+    (hnonneg : ∀ i, 0 ≤ φ' (C - q i)) (j : Ω) :
+    cummPrice φ' q C j ≤ 1 := by
+  unfold cummPrice
+  exact div_le_one_of_le₀ (Finset.single_le_sum (fun i _ ↦ hnonneg i) (Finset.mem_univ j))
+    (Finset.sum_nonneg fun i _ ↦ hnonneg i)
 
 /-- `cummUtility φ q` is strictly increasing on `(maxShares q, ∞)` whenever `φ` is strictly
 increasing on `(0, ∞)`. -/

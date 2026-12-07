@@ -22,7 +22,7 @@ This module formalizes Section 4.3 (`Cycles of Length 4`) of Nico Lorenz and Mar
 Zimmermann, *Diameter and Girth of Representation Graphs of Quadratic Forms*
 (`arXiv:2503.01721v1`, `main.tex:1158–1262`):
 
-1. **Proposition 4.8 (`\label{prop:DiagonalOrthogonal}`)**:
+1. **Proposition 4.8 (`main.tex:1233–1243`)**:
    - Part 1 (`polar_diagonals_eq_zero_of_four_cycle`): in any representation graph `G_{q, a}` over
      an arbitrary field and in any dimension, the two diagonal vectors `x₂ - x₀` and `x₃ - x₁` of a
      `4`-cycle `(x₀, x₁, x₂, x₃, x₀)` are polar-orthogonal (`polar q (x₂ - x₀) (x₃ - x₁) = 0`).
@@ -30,7 +30,7 @@ Zimmermann, *Diameter and Girth of Representation Graphs of Quadratic Forms*
      `char(F) ≠ 2`, `q` is polar-nondegenerate, and `a ≠ 0`, `q ≅ ⟨q (x₂ - x₀), q (x₃ - x₁)⟩`.
    - Part 3 (`diagonals_eq_of_four_cycle_charTwo`): when `dim(q) = 2`, `char(F) = 2`, `q` is
      polar-nondegenerate, and `a ≠ 0`, the two diagonals coincide (`x₂ - x₀ = x₃ - x₁`).
-2. **Theorem 4.7 (`\label{thm:cycles4anisotropic}`, Table 6)**:
+2. **Theorem 4.7 (Table 6, `main.tex:1173–1192`)**:
    - Exact count of `4`-cycles through `0` when `a ≠ 0`
      (`cycleCountAt_four_zero_eq_natCard_twoSumSet`) and when `a = 0` on `hyperbolicPlane₂ F`
      (`cycleCountAt_four_zero_hyperbolicPlane₂_zero`).
@@ -61,15 +61,14 @@ Zimmermann, *Diameter and Girth of Representation Graphs of Quadratic Forms*
 
 Corresponds to `main.tex` (`arXiv:2503.01721v1`, Section 4.3,
 lines 1158–1262):
-* `\label{thm:cycles4anisotropic}`, `\label{tbl:NumberCyclesLength4}`:
+* Theorem 4.7, Table 6 (`main.tex:1173–1192`):
   `cycleCountAt_four_zero_eq_natCard_twoSumSet`,
   `cycleCount_four_dim_two_isotropic_char_ne_two`, `cycleCount_four_dim_two_isotropic_char_two`,
   `cycleCount_four_dim_two_anisotropic_char_ne_two`,
   `cycleCount_four_dim_two_anisotropic_char_two`,
   `cycleCountAt_four_zero_hyperbolicPlane₂_zero`, `cycleCount_four_dim_two_zero`,
   `cycleCount_four_dim_two_table`.
-* `\label{prop:DiagonalOrthogonal}`, `\label{prop:DiagonalOrthogonal1}`,
-  `\label{lem:PossibleDiagLengthCharNot2}`, `\label{lem:PossibleDiagLengthChar2}`:
+* Proposition 4.8(1)–(3) (`main.tex:1233–1243`):
   `polar_diagonals_eq_zero_of_four_cycle`, `equivalent_weightedSumSquares_diagonals_of_four_cycle`,
   `diagonals_eq_of_four_cycle_charTwo`.
 * `main.tex:1258–1262`: `higher_dim_four_cycle_nonunique_zmod_five`.
@@ -93,7 +92,7 @@ section Proposition48
 
 variable {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
 
-/-- **Proposition 4.8(1) (`\label{prop:DiagonalOrthogonal1}`)**: over an arbitrary field `F` and in
+/-- **Proposition 4.8(1) (`main.tex:1236`)**: over an arbitrary field `F` and in
 any dimension, the diagonal vectors `x₂ - x₀` and `x₃ - x₁` of a `4`-cycle `(x₀, x₁, x₂, x₃, x₀)`
 in `repGraph q a` are polar-orthogonal: `polar q (x₂ - x₀) (x₃ - x₁) = 0`. -/
 theorem polar_diagonals_eq_zero_of_four_cycle {q : QuadraticForm F V} {a : F}
@@ -154,7 +153,7 @@ private lemma translate_four_cycle_to_zero {q : QuadraticForm F V} {a : F}
   · exact sub_ne_zero.mpr h30.1
   · rw [sub_zero]; exact h30.2
 
-/-- **Proposition 4.8(2) (`\label{lem:PossibleDiagLengthCharNot2}`)**: over an arbitrary field `F`
+/-- **Proposition 4.8(2) (`main.tex:1240`)**: over an arbitrary field `F`
 with `2` invertible, if `q` is a `2`-dimensional polar-nondegenerate quadratic form, `a ≠ 0`, and
 `(x₀, x₁, x₂, x₃, x₀)` is a `4`-cycle in `repGraph q a`, then
 `q ≅ ⟨q (x₂ - x₀), q (x₃ - x₁)⟩`. -/
@@ -211,7 +210,7 @@ theorem equivalent_weightedSumSquares_diagonals_of_four_cycle [Invertible (2 : F
         Matrix.cons_val_one, smul_eq_mul, mul_zero, add_zero]
       ring }⟩
 
-/-- **Proposition 4.8(3) (`\label{lem:PossibleDiagLengthChar2}`)**: over an arbitrary field `F` of
+/-- **Proposition 4.8(3) (`main.tex:1241`)**: over an arbitrary field `F` of
 characteristic `2`, if `q` is a `2`-dimensional polar-nondegenerate quadratic form, `a ≠ 0`, and
 `(x₀, x₁, x₂, x₃, x₀)` is a `4`-cycle in `repGraph q a`, then the two diagonal vectors coincide:
 `x₂ - x₀ = x₃ - x₁`. -/
@@ -854,7 +853,7 @@ theorem cycleCount_four_dim_two_zero {F V : Type*} [Field F] [Finite F] [AddComm
     rw [hmul, card_space_dim_two hdim, hat]
   exact ⟨h4, by rw [← h4, Nat.mul_div_cancel_left _ (by norm_num)]⟩
 
-/-- **Theorem 4.7 (`\label{thm:cycles4anisotropic}`, Table 6)**: complete unified `4`-cycle count
+/-- **Theorem 4.7 (`main.tex:1173–1192`, Table 6)**: complete unified `4`-cycle count
 table for every `2`-dimensional polar-nondegenerate quadratic form `q` over a finite field `F` of
 cardinality `f` and every `a ∈ D̃(q)` (`nonzeroRepSet q`). -/
 theorem cycleCount_four_dim_two_table {F V : Type*} [Field F] [Finite F] [AddCommGroup V]

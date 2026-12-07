@@ -34,28 +34,28 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 /-!
 # Continuous Linear-Elasticity Strain Recovery Formulation
 
-Formalizes the continuous mathematical setting of Section 2 (`\label{sec:problem_formulation}`,
-Equations `\ref{eq:elas}`–`\ref{eq:comp}`) of Cocke et al. (`arXiv:2505.00834v1`):
+Formalizes the continuous mathematical setting of Section 2 (Eqs. (1a)–(1d), (2)–(7)) of Cocke
+et al. (`arXiv:2505.00834v1`):
 
 1. **Heterogeneous Stiffness Field & Elastic Bilinear Form**: models the piecewise-constant
    uniformly positive-definite symmetric fourth-order stiffness tensor field `ℂ(x)` on a
    bounded connected Lipschitz domain `Ω ⊆ ℝ^d` (`0 < d`) and builds the continuous symmetric
    bilinear energy form `heteroElasticBilin` on `SobolevH1Vec Ω`.
 2. **Rigid-Body-Free Subspace & Pure-Neumann Coercivity**: defines the rigid-body-orthogonal
-   closed subspace `rigidBodyFreeSubmodule hb` enforcing `\int_Ω u dV = 0` and
-   `\int_Ω (x_i u_j - x_j u_i) dV = 0` (`\ref{eq:elas_constraint}`), proves Killing's rigidity
+   closed subspace `rigidBodyFreeSubmodule hb` enforcing `∫_Ω u dV = 0` and
+   `∫_Ω (x_i u_j - x_j u_i) dV = 0` (Eq. (1d)), proves Killing's rigidity
    lemma on connected domains, deduces Korn's inequality on `RigidBodyFreeH1Vec hb` via Korn's
    second inequality and Rellich–Kondrachov compactness, and proves coercivity of
    `rigidElasticBilin`.
 3. **Neumann Solution Operator & Grain-Averaging Operator**: constructs the continuous linear
    solution operator `elasticSolutionOp : TractionL2 →L[ℝ] RigidBodyFreeH1Vec hb`
-   (`\ref{eq:solution_operator}`) via Lax–Milgram, proves equivalence with the full weak
-   Neumann elasticity equations (`\ref{eq:elas}`) on the equilibrated traction subspace
-   `equilibratedTractionSubmodule` (`\ref{eq:t}`), proves injectivity of `elasticSolutionOp`
+   (Section 2, proof of Theorem 1) via Lax–Milgram, proves equivalence with the full weak
+   Neumann elasticity equations (Eqs. (1a)–(1d)) on the equilibrated traction subspace
+   `equilibratedTractionSubmodule` (Eq. (4)), proves injectivity of `elasticSolutionOp`
    on `equilibratedTractionSubmodule` via Stone–Weierstrass boundary-trace density, defines the
-   admissible traction set `admissibleTractionSet` (`\ref{eq:admissible_tractions}`), and
-   defines the grain-averaging operator `grainAvgOp` (`\ref{eq:ave}`) and composed forward
-   operator `forwardStrainOp` (`\ref{eq:comp}`).
+   admissible traction set `admissibleTractionSet` (Eq. (2)), and
+   defines the grain-averaging operator `grainAvgOp` (Eq. (3)) and composed forward
+   operator `forwardStrainOp` (Eq. (7)).
 
 ## Main declarations
 
@@ -75,13 +75,13 @@ Equations `\ref{eq:elas}`–`\ref{eq:comp}`) of Cocke et al. (`arXiv:2505.00834v
 
 ## Source correspondence
 
-* `\label{eq:elas}` (`hedm_strain_recovery.tex:74-81`): `rigidBodyFreeSubmodule`,
+* Section 2, Eqs. (1a)–(1d) (`hedm_strain_recovery.tex:74-81`): `rigidBodyFreeSubmodule`,
   `elasticSolutionOp_weak_full`.
-* `\label{eq:admissible_tractions}` (`hedm_strain_recovery.tex:83-85`): `admissibleTractionSet`.
-* `\label{eq:ave}` (`hedm_strain_recovery.tex:87-89`): `grainAvgOp`.
-* `\label{eq:t}` (`hedm_strain_recovery.tex:91-93`): `equilibratedTractionSubmodule`.
-* `\label{eq:solution_operator}` (`hedm_strain_recovery.tex:104-106`): `elasticSolutionOp`.
-* `\label{eq:comp}` (`hedm_strain_recovery.tex:112-114`): `forwardStrainOp`.
+* Section 2, Eq. (2) (`hedm_strain_recovery.tex:83-85`): `admissibleTractionSet`.
+* Section 2, Eq. (3) (`hedm_strain_recovery.tex:87-89`): `grainAvgOp`.
+* Section 2, Eq. (4) (`hedm_strain_recovery.tex:91-93`): `equilibratedTractionSubmodule`.
+* Section 2, proof of Theorem 1 (`hedm_strain_recovery.tex:104-106`): `elasticSolutionOp`.
+* Section 2, Eq. (7) (`hedm_strain_recovery.tex:112-114`): `forwardStrainOp`.
 
 ## Formalization Notes
 
@@ -610,8 +610,8 @@ theorem momentFunctionalL_apply {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d
   · exact L2.integrable_inner (coordLp2 hb j) (W1p.value (u i))
 
 /-- Closed subspace of `H¹(Ω; ℝ^d)` orthogonal to infinitesimal rigid-body translations and
-rotations (`\int_Ω u dV = 0` and `\int_Ω (x_i u_j - x_j u_i) dV = 0`,
-Eq. `\ref{eq:elas_constraint}`). -/
+rotations (`∫_Ω u dV = 0` and `∫_Ω (x_i u_j - x_j u_i) dV = 0`,
+Eq. (1d)). -/
 def rigidBodyFreeSubmodule {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     (hb : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d)))) :
     Submodule ℝ (SobolevH1Vec Ω) :=
@@ -620,7 +620,7 @@ def rigidBodyFreeSubmodule {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
       LinearMap.ker (momentFunctionalL hb p.1.1 p.1.2).toLinearMap)
 
 /-- Hilbert space of rigid-body-orthogonal `H¹(Ω; ℝ^d)` displacements
-(`\ref{eq:elas_constraint}`). -/
+(Eq. (1d)). -/
 abbrev RigidBodyFreeH1Vec {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     (hb : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d)))) :=
   rigidBodyFreeSubmodule hb

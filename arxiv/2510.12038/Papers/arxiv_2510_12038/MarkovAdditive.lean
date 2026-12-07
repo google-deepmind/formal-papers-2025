@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-Pierre Fouque, Tomoyuki Ichiba, Ka Lok
-   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v1),
+   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v2),
    https://arxiv.org/abs/2510.12038. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -44,7 +44,7 @@ almost-sure ergodic limit `T_n / n → 0` as `n → ∞`, proved under standard 
 ## Source correspondence
 
 Formalizes the ergodic limit in Section 3.1 and the transition kernel in Section 3.2 of
-`arXiv:2510.12038v1`:
+`arXiv:2510.12038v2`:
 * Section 3.1 (`Section3.tex` lines 73–77): `maTransitionMatrix_vecMul_uniform`,
   `ae_tendsto_maAdditive_div_nat`.
 * Section 3.2 (`\label{eqns: transition_of_Sn}`, `Section3.tex` lines 83–102):

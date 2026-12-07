@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Javier Carballo, Christiana Pantelidou,
    Benjamin Withers, "Non-modal effects in black hole perturbation theory: Transient
-   Superradiance", arXiv:2503.05871 (v1), https://arxiv.org/abs/2503.05871v1, DOI:
+   Superradiance", arXiv:2503.05871 (v2), https://arxiv.org/abs/2503.05871v2, DOI:
    https://doi.org/10.1007/JHEP08(2025)179. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -36,7 +36,7 @@ import Mathlib.Topology.Separation.Hausdorff
 
 This module bridges the continuum hyperboloidal scalar energy (`EnergyAndCharge`), the PDE
 evolution (`QNMTheorem`), and the finite-dimensional truncated-Hamiltonian pseudospectrum framework
-(`TruncatedPseudospectrum`) from Sections 3.3–3.5 and Figures 4 and 12 of `arXiv:2503.05871v1`.
+(`TruncatedPseudospectrum`) from Sections 3.3–3.5 and Figures 4 and 12 of `arXiv:2503.05871v2`.
 
 ## Main declarations
 
@@ -62,7 +62,7 @@ evolution (`QNMTheorem`), and the finite-dimensional truncated-Hamiltonian pseud
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:2503.05871v1`), Sections 3.3–3.5 and
+- `paper.tex` (`arXiv:2503.05871v2`), Sections 3.3–3.5 and
   Figures 4, 12:
   - `\label{eq:innerprod}`, `\label{eq:Epsi}`: `SubextremalRNAdS4`, `EnergyModeSpace`,
     `energyInnerCore`, `instNormedAddCommGroupEnergyModeSpace`,

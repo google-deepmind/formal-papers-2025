@@ -1,5 +1,7 @@
 # Formalization of *On the Detection of Non-Roots of D'Arcais Polynomials* (`arXiv:2511.16276v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 (`v4.36.0`) formalization of the paper *On the Detection of
 Non-Roots of D'Arcais Polynomials* by Bernhard Heim and Johann Stumpenhusen (`arXiv:2511.16276v1`).
 

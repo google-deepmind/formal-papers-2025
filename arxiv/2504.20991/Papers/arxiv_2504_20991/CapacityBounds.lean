@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pau Colomer, Christian Deppe, Holger Boche,
    Andreas Winter, "Quantum Hypothesis Testing Lemma for Deterministic Identification over
-   Quantum Channels", arXiv:2504.20991 (v1), https://arxiv.org/abs/2504.20991v1. Original paper
+   Quantum Channels", arXiv:2504.20991 (v2), https://arxiv.org/abs/2504.20991v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ This module formalizes the Minkowski (box-counting) dimension formulas from Sect
 of the Minkowski dimensions of the square-root output state space $\sqrt{\widetilde{\mathcal{X}}}$,
 the slightly superlinear deterministic identification (DI) rates and capacities from Section I and
 Section IV, and the converse upper bounds for Theorem IV.2 and Theorem IV.4 of
-Colomer, Deppe, Boche, and Winter (`arXiv:2504.20991v1`).
+Colomer, Deppe, Boche, and Winter (`arXiv:2504.20991v2`).
 
 ## Main results
 
@@ -47,7 +47,7 @@ Colomer, Deppe, Boche, and Winter (`arXiv:2504.20991v1`).
 
 The mathematical content formalized in this file is due to Pau Colomer, Christian Deppe,
 Holger Boche, and Andreas Winter, *"Quantum Hypothesis Testing Lemma for Deterministic
-Identification over Quantum Channels"*, `arXiv:2504.20991v1` (2025), licensed under CC BY 4.0.
+Identification over Quantum Channels"*, `arXiv:2504.20991v2` (2025), licensed under CC BY 4.0.
 -/
 
 @[expose] public section

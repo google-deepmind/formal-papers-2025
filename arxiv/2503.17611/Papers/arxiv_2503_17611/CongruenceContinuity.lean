@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jhixon Macías, "On continuous polynomials
-   of the Macías space", arXiv:2503.17611 (arXiv:2503.17611v1),
-   https://arxiv.org/abs/2503.17611v1. Original paper copyright (c) 2025 Jhixon Macías, licensed
+   of the Macías space", arXiv:2503.17611 (arXiv:2503.17611v2),
+   https://arxiv.org/abs/2503.17611v2. Original paper copyright (c) 2025 Jhixon Macías, licensed
    under Creative Commons Attribution 4.0 International (CC BY 4.0)
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -55,7 +55,7 @@ congruence-preserving self-maps of the Macías space `MaciasSpace` (`M(ℕ)`):
 
 ## Source correspondence
 
-- Specification file: `refcon.tex` (`arXiv:2503.17611v1`):
+- Specification file: `refcon.tex` (`arXiv:2503.17611v2`):
   - `\label{eq2}`: `eval_pos_of_ne_zero`, `polyMap`.
   - `\label{mainlema}`: `dense_iff_infinite_of_nonempty_prime_subset`.
   - `\label{thdirichlet}`: `dirichlet_arithProg_primes_infinite`.
@@ -68,7 +68,7 @@ congruence-preserving self-maps of the Macías space `MaciasSpace` (`M(ℕ)`):
 ## Formalization Notes
 
 See `README.md#formalization-notes` for a statement discrepancy in Section 4 (`refcon.tex`,
-`arXiv:2503.17611v1`) regarding shifted exponential functions $x \mapsto a^x + b$ at $a = 1$.
+`arXiv:2503.17611v2`) regarding shifted exponential functions $x \mapsto a^x + b$ at $a = 1$.
 -/
 
 @[expose] public section

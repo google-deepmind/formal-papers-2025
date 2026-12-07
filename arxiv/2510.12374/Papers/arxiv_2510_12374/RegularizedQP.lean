@@ -9,16 +9,17 @@ https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathemati
 and proofs translated and formalized in Lean 4; no endorsement by the original authors is
 implied. See README.md. -/
 
-public import Papers.arxiv_2510_12374.Complementarity
+import Papers.arxiv_2510_12374.Complementarity
 public import Papers.arxiv_2510_12374.Subproblem
 
 /-!
-# Regularized Polyhedral QP Dual (`eq:sub5`–`eq:sub6`), Algorithm 2 (`alg:2`), and Counterexamples
+# Regularized Polyhedral QP Dual ((2.14)–(2.15)), Algorithm 3.1, and Counterexamples
 
-This module formalizes Section 2.5 (`eq:sub5`, `eq:sub6`) and Algorithm 2 (`alg:2`, Section 3.1)
-of `arXiv:2510.12374v1`, together with compiling `Fin 2` counterexamples on strictly complementary,
-unique-primal-optimal, Slater-feasible SDPs documenting the exact hypotheses required in `eq:sub6`
-and the sign/constant shifts in `eq:sub2`, `eq:sub3`, and line 287.
+This module formalizes Section 2.5 ((2.14)–(2.15), `jcm_template.tex:297–312`) and Algorithm 3.1
+(Section 3.1, `jcm_template.tex:384–396`) of `arXiv:2510.12374v1`, together with compiling `Fin 2`
+counterexamples on strictly complementary, unique-primal-optimal, Slater-feasible SDPs documenting
+the exact hypotheses required in (2.15) and the sign/constant shifts in (2.9), (2.10), and
+line 287.
 
 ## Main declarations
 
@@ -26,67 +27,69 @@ and the sign/constant shifts in `eq:sub2`, `eq:sub3`, and line 287.
   `Papers.arxiv_2510_12374.regularizedMatrixQPObj`,
   `Papers.arxiv_2510_12374.dualRegularizedPolyhedralObj`,
   `Papers.arxiv_2510_12374.dualRegularizedPolyhedralConstraint`: matrix-form regularized QP
-  (`eq:sub5`) and its dual (`eq:sub6`).
+  ((2.14)) and its dual ((2.15)).
 - `Papers.arxiv_2510_12374.isUnit_det_transpose_mul_iff_injective`,
   `Papers.arxiv_2510_12374.regularizedPolyhedralQP_weak_duality`,
-  `Papers.arxiv_2510_12374.regularizedPolyhedralQP_strong_duality_of_fullColumnRank`: full
-  column rank equivalence and weak/strong duality between the nonnegative-orthant regularized QP
-  and `eq:sub6`.
+  `Papers.arxiv_2510_12374.regularizedPolyhedralQP_strong_duality_of_fullColumnRank`,
+  `Papers.arxiv_2510_12374.regularizedPolyhedralQP_strong_duality_of_inactive_simplex`: full
+  column rank equivalence and weak/strong duality between the regularized QP ((2.14) over $u \ge 0$
+  or on the simplex ball with inactive trace cap $\mathbf{1}^T u^\star < \rho$) and (2.15).
 - `Papers.arxiv_2510_12374.exists_singular_BtB_of_duplicate_bundle`: strictly complementary,
   unique-primal-optimal, Slater-feasible `Fin 2` SDP counterexample with singular `Bᵀ * B`.
 - `Papers.arxiv_2510_12374.regularizedPolyhedralQP_active_simplex_counterexample`: strictly
   complementary, unique-primal-optimal, Slater-feasible `Fin 2` SDP counterexample with full column
-  rank `B` showing `eq:sub6` fails when `1ᵀ u ≤ ρ` is active in `eq:sub5`.
+  rank `B` showing (2.15) fails when `1ᵀ u ≤ ρ` is active in (2.14).
 - `Papers.arxiv_2510_12374.subproblem_literal_sign_shift_counterexample`: strictly complementary,
   unique-primal-optimal, Slater-feasible `Fin 2` SDP counterexample showing the literal unsigned /
-  unshifted printed right-hand sides of `eq:sub2`, `eq:sub3`, and line 287 differ strictly from the
+  unshifted printed right-hand sides of (2.9), (2.10), and line 287 differ strictly from the
   proximal subproblem value.
 - `Papers.arxiv_2510_12374.pvecMatrix`, `Papers.arxiv_2510_12374.alg2_a_eq_pvec_dot_C`,
-  `Papers.arxiv_2510_12374.alg2_B_eq_Avec_mul_pvec`: algebraic correctness of Algorithm 2
-  (`alg:2`).
+  `Papers.arxiv_2510_12374.alg2_B_eq_Avec_mul_pvec`: algebraic correctness of Algorithm 3.1
+  (`jcm_template.tex:384–396`).
 - `Papers.arxiv_2510_12374.finTwo_subproblem_witness`: concrete nontrivial `Fin 2` witness
   validating $\mathcal{W}_3 \subset \mathcal{W}_4 \subset \mathcal{W}$, minorant property, and
-  Algorithm 2.
+  Algorithm 3.1.
 
 ## Source correspondence
 
-- Section 2.5: `polyhedralDataMatrix`,
+- Section 2.5 (`jcm_template.tex:297–312`): `polyhedralDataMatrix`,
   `regularizedMatrixQPObj`, `dualRegularizedPolyhedralObj`, `dualRegularizedPolyhedralConstraint`,
   `regularizedPolyhedralQP_weak_duality`,
-  `regularizedPolyhedralQP_strong_duality_of_fullColumnRank`.
-- Section 3.1: `pvecMatrix`, `pvecMatrix_col_eq_svec`, `alg2_a_eq_pvec_dot_C`,
-  `alg2_B_eq_Avec_mul_pvec`.
+  `regularizedPolyhedralQP_strong_duality_of_fullColumnRank`,
+  `regularizedPolyhedralQP_strong_duality_of_inactive_simplex`.
+- Section 3.1 (Algorithm 3.1, `jcm_template.tex:384–396`): `pvecMatrix`,
+  `pvecMatrix_col_eq_svec`, `alg2_a_eq_pvec_dot_C`, `alg2_B_eq_Avec_mul_pvec`.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` (Items 1–2) for the discrepancies in `eq:sub2`/`eq:sub3`/
-line 287 and `eq:sub6` witnessed by `subproblem_literal_sign_shift_counterexample`,
+See `README.md#formalization-notes` (Items 1–2) for the discrepancies in (2.9)/(2.10)/line 287 and
+(2.15) witnessed by `subproblem_literal_sign_shift_counterexample`,
 `exists_singular_BtB_of_duplicate_bundle`, and
 `regularizedPolyhedralQP_active_simplex_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix InnerProductSpace RealInnerProductSpace
 
 namespace Papers.arxiv_2510_12374
 
-/-! ### 1. Regularized dual problem (`eq:sub5`–`eq:sub6`) -/
+/-! ### 1. Regularized dual problem ((2.14)–(2.15)) -/
 
 section DualSubproblem
 
 variable {m n l : ℕ}
 
 /-- Explicit `m × (l + 1)` matrix of `polyhedralDataOp A W P` with respect to canonical Euclidean
-bases, used to write the normal matrix $B^T B$ in `eq:sub6`. -/
+bases, used to write the normal matrix $B^T B$ in (2.15) (`jcm_template.tex:307–312`). -/
 noncomputable def polyhedralDataMatrix
     (A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m))
     (W : Matrix.SymmFrobenius (Fin n)) (P : Fin l → EuclideanSpace ℝ (Fin n)) :
     Matrix (Fin m) (Fin (l + 1)) ℝ :=
   Matrix.of fun i j ↦ (polyhedralDataOp A W P (EuclideanSpace.single j (1 : ℝ))).ofLp i
 
-/-- Dual formulation of the regularized subproblem (`eq:sub6`) over `z ∈ ℝ^m`:
-$\frac{1}{2 t} \|z - (y_k + t b)\|_2^2 +
+/-- Dual formulation of the regularized subproblem ((2.15), `jcm_template.tex:307–312`) over
+`z ∈ ℝ^m`: $\frac{1}{2 t} \|z - (y_k + t b)\|_2^2 +
 \frac{\xi}{2 t^2} \|(B^T B)^{-1} B^T (z - (y_k + t b))\|_2^2$. -/
 noncomputable def dualRegularizedPolyhedralObj {d : ℕ}
     (B : Matrix (Fin m) (Fin d) ℝ) (t ξ : ℝ)
@@ -102,9 +105,9 @@ lemma dualRegularizedPolyhedralObj_def {d : ℕ}
     dualRegularizedPolyhedralObj B t ξ y b z =
       (1 / (2 * t)) * ‖z - (y + t • b)‖ ^ 2 +
         (ξ / (2 * t ^ 2)) *
-          ∑ j : Fin d, (((Bᵀ * B)⁻¹ *ᵥ (Bᵀ *ᵥ (z - (y + t • b)).ofLp)) j) ^ 2 := rfl
+          ∑ j : Fin d, (((Bᵀ * B)⁻¹ *ᵥ (Bᵀ *ᵥ (z - (y + t • b)).ofLp)) j) ^ 2 := by rfl
 
-/-- Constraint residual of `eq:sub6`:
+/-- Constraint residual of (2.15) (`jcm_template.tex:310`):
 $B^T z + \frac{\xi}{t} (B^T B)^{-1} B^T (z - (y_k + t b)) - a$. -/
 noncomputable def dualRegularizedPolyhedralConstraint {d : ℕ}
     (B : Matrix (Fin m) (Fin d) ℝ) (a : Fin d → ℝ) (t ξ : ℝ)
@@ -116,11 +119,11 @@ lemma dualRegularizedPolyhedralConstraint_def {d : ℕ}
     (B : Matrix (Fin m) (Fin d) ℝ) (a : Fin d → ℝ) (t ξ : ℝ)
     (y b : EuclideanSpace ℝ (Fin m)) (z : EuclideanSpace ℝ (Fin m)) :
     dualRegularizedPolyhedralConstraint B a t ξ y b z =
-      Bᵀ *ᵥ z.ofLp + (ξ / t) • ((Bᵀ * B)⁻¹ *ᵥ (Bᵀ *ᵥ (z - (y + t • b)).ofLp)) - a := rfl
+      Bᵀ *ᵥ z.ofLp + (ξ / t) • ((Bᵀ * B)⁻¹ *ᵥ (Bᵀ *ᵥ (z - (y + t • b)).ofLp)) - a := by rfl
 
 /-- When $B \in \mathbb{R}^{m \times d}$ has full column rank (`IsUnit (Bᵀ * B).det`), for any
 primal-dual pair `(u, z)` related by `z = y + t (b - B u)` with `t ≠ 0`, the dual constraint
-residual simplifies to the negated primal gradient of `eq:sub5`. -/
+residual simplifies to the negated primal gradient of (2.14) (`jcm_template.tex:300–305`). -/
 theorem dualRegularized_constraint_at_candidate {d : ℕ}
     {B : Matrix (Fin m) (Fin d) ℝ} (hB_unit : IsUnit (Bᵀ * B).det)
     (a : Fin d → ℝ) {t ξ : ℝ} (ht : t ≠ 0)
@@ -150,7 +153,7 @@ theorem dualRegularized_constraint_at_candidate {d : ℕ}
   field_simp [ht]
   ring
 
-/-- Matrix-form regularized QP objective (`eq:sub5`):
+/-- Matrix-form regularized QP objective ((2.14), `jcm_template.tex:300–305`):
 $\frac{1}{2} u^T (t B^T B + \xi I) u + (a - B^T (y + t b))^T u$. -/
 noncomputable def regularizedMatrixQPObj {d : ℕ}
     (B : Matrix (Fin m) (Fin d) ℝ) (a : Fin d → ℝ) (t ξ : ℝ)
@@ -164,7 +167,7 @@ lemma regularizedMatrixQPObj_def {d : ℕ}
     (y b : EuclideanSpace ℝ (Fin m)) (u : Fin d → ℝ) :
     regularizedMatrixQPObj B a t ξ y b u =
       (t / 2) * ((B *ᵥ u) ⬝ᵥ (B *ᵥ u)) + (ξ / 2) * (u ⬝ᵥ u) +
-        (a - Bᵀ *ᵥ (y + t • b).ofLp) ⬝ᵥ u := rfl
+        (a - Bᵀ *ᵥ (y + t • b).ofLp) ⬝ᵥ u := by rfl
 
 /-- `polyhedralDataMatrix A W P` represents `polyhedralDataOp A W P` in standard coordinates. -/
 lemma polyhedralDataMatrix_mulVec
@@ -246,7 +249,7 @@ theorem isUnit_det_transpose_mul_iff_injective {d : ℕ} (B : Matrix (Fin m) (Fi
     obtain ⟨v, hv0, hv_mul⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hdet0
     exact hv0 (hinj (by simpa [Matrix.mulVec_zero] using hv_mul))
 
-/-- Weak duality between the regularized QP (`eq:sub5` over `u ≥ 0`) and its dual (`eq:sub6`)
+/-- Weak duality between the regularized QP ((2.14) over `u ≥ 0`) and its dual ((2.15))
 for any `0 < t`, `0 ≤ ξ`. -/
 theorem regularizedPolyhedralQP_weak_duality {d : ℕ}
     (B : Matrix (Fin m) (Fin d) ℝ)
@@ -302,12 +305,12 @@ theorem regularizedPolyhedralQP_weak_duality {d : ℕ}
   rw [hnorm_r, hsum_w]
   linarith
 
-/-- **Strong duality of the regularized polyhedral QP (`eq:sub5` ↔ `eq:sub6`) under full column
+/-- **Strong duality of the regularized polyhedral QP ((2.14) ↔ (2.15)) under full column
 rank of `B` and orthant minimization `u ≥ 0`**: if `B.mulVec` is injective (equivalently
 `Bᵀ * B` is invertible), `0 < t`, `0 ≤ ξ`, and `uStar ≥ 0` minimizes the regularized QP over
-`{u | ∀ j, 0 ≤ u j}` (matching `eq:sub5` whenever the simplex cap `1ᵀ u ≤ ρ` is inactive), then
-`zStar = y + t • (b - B uStar)` is feasible for `eq:sub6`, minimizes
-`dualRegularizedPolyhedralObj B t ξ y b` over all `eq:sub6`-feasible points, and achieves exact
+`{u | ∀ j, 0 ≤ u j}` (matching (2.14) whenever the simplex cap `1ᵀ u ≤ ρ` is inactive), then
+`zStar = y + t • (b - B uStar)` is feasible for (2.15), minimizes
+`dualRegularizedPolyhedralObj B t ξ y b` over all (2.15)-feasible points, and achieves exact
 zero duality gap `dualRegularizedPolyhedralObj ... zStar = -regularizedMatrixQPObj ... uStar`. -/
 theorem regularizedPolyhedralQP_strong_duality_of_fullColumnRank {d : ℕ}
     {B : Matrix (Fin m) (Fin d) ℝ} (hB : Function.Injective B.mulVec)
@@ -440,6 +443,75 @@ theorem regularizedPolyhedralQP_strong_duality_of_fullColumnRank {d : ℕ}
   have hweak := regularizedPolyhedralQP_weak_duality B a ht hξ y b huStar hz
   linarith
 
+/-- **Strong duality of (2.14) ↔ (2.15) when the simplex cap `1ᵀ u ≤ ρ` is inactive**: if
+`B.mulVec` is injective, `0 < t`, `0 ≤ ξ`, and `uStar` minimizes the regularized QP (2.14)
+(`jcm_template.tex:300`) over `{u ≥ 0 | ∑ j, u j ≤ ρ}` with strictly inactive trace cap
+`∑ j, uStar j < ρ`, then `zStar = y + t • (b - B uStar)` satisfies strong duality for (2.15)
+(`jcm_template.tex:307`). -/
+theorem regularizedPolyhedralQP_strong_duality_of_inactive_simplex {d : ℕ}
+    {B : Matrix (Fin m) (Fin d) ℝ} (hB : Function.Injective B.mulVec)
+    (a : Fin d → ℝ) {t ξ ρ : ℝ} (ht : 0 < t) (hξ : 0 ≤ ξ)
+    (y b : EuclideanSpace ℝ (Fin m))
+    {uStar : Fin d → ℝ} (huStar_nn : ∀ j, 0 ≤ uStar j) (huStar_lt : ∑ j : Fin d, uStar j < ρ)
+    (hmin : ∀ u : Fin d → ℝ, (∀ j, 0 ≤ u j) → (∑ j : Fin d, u j ≤ ρ) →
+      regularizedMatrixQPObj B a t ξ y b uStar ≤ regularizedMatrixQPObj B a t ξ y b u) :
+    let zStar : EuclideanSpace ℝ (Fin m) := y + t • (b - WithLp.toLp 2 (B *ᵥ uStar))
+    (∀ j, dualRegularizedPolyhedralConstraint B a t ξ y b zStar j ≤ 0) ∧
+    (∀ z : EuclideanSpace ℝ (Fin m),
+      (∀ j, dualRegularizedPolyhedralConstraint B a t ξ y b z j ≤ 0) →
+      dualRegularizedPolyhedralObj B t ξ y b zStar ≤ dualRegularizedPolyhedralObj B t ξ y b z) ∧
+    (dualRegularizedPolyhedralObj B t ξ y b zStar = -regularizedMatrixQPObj B a t ξ y b uStar) := by
+  have hmin_orth : ∀ u : Fin d → ℝ, (∀ j, 0 ≤ u j) →
+      regularizedMatrixQPObj B a t ξ y b uStar ≤ regularizedMatrixQPObj B a t ξ y b u := by
+    intro u hu
+    by_cases hsum : ∑ j : Fin d, u j ≤ ρ
+    · exact hmin u hu hsum
+    · push Not at hsum
+      have hden : 0 < ∑ j : Fin d, u j - ∑ j : Fin d, uStar j := by linarith
+      let s : ℝ := (ρ - ∑ j : Fin d, uStar j) / (∑ j : Fin d, u j - ∑ j : Fin d, uStar j)
+      have hs0 : 0 < s := div_pos (by linarith) hden
+      have hs1 : s ≤ 1 := (div_le_one hden).mpr (by linarith)
+      let us : Fin d → ℝ := (1 - s) • uStar + s • u
+      have hus_nn : ∀ j, 0 ≤ us j := fun j ↦ by
+        simp only [us, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+        exact add_nonneg (mul_nonneg (sub_nonneg.mpr hs1) (huStar_nn j)) (mul_nonneg hs0.le (hu j))
+      have hus_sum : ∑ j : Fin d, us j ≤ ρ := by
+        have hsum_us : ∑ j : Fin d, us j =
+            (1 - s) * ∑ j : Fin d, uStar j + s * ∑ j : Fin d, u j := by
+          simp only [us, Pi.add_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_add_distrib,
+            ← Finset.mul_sum]
+        have hs_mul : s * (∑ j : Fin d, u j - ∑ j : Fin d, uStar j) = ρ - ∑ j : Fin d, uStar j :=
+          div_mul_cancel₀ _ hden.ne'
+        linarith
+      have hle_us := hmin us hus_nn hus_sum
+      have hconv_id : (1 - s) * regularizedMatrixQPObj B a t ξ y b uStar +
+          s * regularizedMatrixQPObj B a t ξ y b u -
+          regularizedMatrixQPObj B a t ξ y b us =
+          s * (1 - s) * ((t / 2) * ((B *ᵥ (u - uStar)) ⬝ᵥ (B *ᵥ (u - uStar))) +
+            (ξ / 2) * ((u - uStar) ⬝ᵥ (u - uStar))) := by
+        have hBus : B *ᵥ us = (1 - s) • (B *ᵥ uStar) + s • (B *ᵥ u) := by
+          simp only [us, Matrix.mulVec_add, Matrix.mulVec_smul]
+        rw [regularizedMatrixQPObj_def, regularizedMatrixQPObj_def, regularizedMatrixQPObj_def,
+          hBus, Matrix.mulVec_sub]
+        simp only [us, add_dotProduct, dotProduct_add, sub_dotProduct, dotProduct_sub,
+          smul_dotProduct, dotProduct_smul, smul_eq_mul,
+          dotProduct_comm (B *ᵥ u) (B *ᵥ uStar), dotProduct_comm u uStar]
+        ring
+      have hquad_nn : 0 ≤ s * (1 - s) *
+          ((t / 2) * ((B *ᵥ (u - uStar)) ⬝ᵥ (B *ᵥ (u - uStar))) +
+            (ξ / 2) * ((u - uStar) ⬝ᵥ (u - uStar))) := by
+        have h1 : 0 ≤ (B *ᵥ (u - uStar)) ⬝ᵥ (B *ᵥ (u - uStar)) :=
+          Finset.sum_nonneg fun i _ ↦ mul_self_nonneg _
+        have h2 : 0 ≤ (u - uStar) ⬝ᵥ (u - uStar) :=
+          Finset.sum_nonneg fun j _ ↦ mul_self_nonneg _
+        have h3 : 0 ≤ 1 - s := sub_nonneg.mpr hs1
+        positivity
+      have hconv_le : regularizedMatrixQPObj B a t ξ y b us ≤
+          (1 - s) * regularizedMatrixQPObj B a t ξ y b uStar +
+            s * regularizedMatrixQPObj B a t ξ y b u := by linarith
+      nlinarith
+  exact regularizedPolyhedralQP_strong_duality_of_fullColumnRank hB a ht hξ y b huStar_nn hmin_orth
+
 end DualSubproblem
 
 /-! ### 2. Counterexamples on strictly complementary, unique-primal-optimal Slater SDPs -/
@@ -470,8 +542,8 @@ private lemma eq_smul_symmSingle_zero_of_psd_diag {X : Matrix.SymmFrobenius (Fin
     simp [h00, h11, h01, hsym, Matrix.SymmFrobenius.toMatrix_symmSingle_apply]
 
 /-- Counterexample on a strictly complementary, unique-primal-optimal `Fin 2` SDP satisfying
-linear independence of constraints and both Slater conditions (`as:1`, `as:2`) showing that
-`B^T B` in `eq:sub6` can be singular when two bundle columns generate the same constraint image:
+linear independence of constraints and both Slater conditions (Assumptions 1.1–1.2) showing that
+`B^T B` in (2.15) can be singular when two bundle columns generate the same constraint image:
 here `A = ![E_{00}, E_{01} + E_{10}]`, `b = ![1, 0]`, `C = E_{11}` has unique primal optimum
 `X* = E_{00}` (`rank 1`), dual optimum `(y* = 0, S* = E_{11})` (`rank 1`, strict complementarity
 `1 + 1 = 2`), and bundle `W = E_{00}`, `P 0 = e_0` yields `(Bᵀ * B).det = 0`. -/
@@ -617,11 +689,11 @@ theorem exists_singular_BtB_of_duplicate_bundle :
 
 /-- Counterexample on a strictly complementary, unique-primal-optimal, Slater-feasible `Fin 2` SDP
 with exact penalty threshold $\rho = 2 > 1 = \mathrm{Tr}(X^\star)$ and full-column-rank matrix
-$B = [1]$ (`l = 0`), showing that the dual `eq:sub6` (which omits the multiplier for
-$\mathbf{1}^T u \le \rho$) fails for Problem `eq:sub5` when $\mathbf{1}^T u \le \rho$ is active:
-at `y = ![10]`, `t = 1`, `ξ = 0`, the minimizer `uStar = ![2]` of `eq:sub5` on `simplexBall 1 2`
-yields `zStar = ![9]`, violating `eq:sub6` feasibility (`9 > 0`) and strict strong duality
-(`20 < 60.5 ≤ dualRegularizedPolyhedralObj ... z` for every `eq:sub6`-feasible `z`). -/
+$B = [1]$ (`l = 0`), showing that the dual (2.15) (which omits the multiplier for
+$\mathbf{1}^T u \le \rho$) fails for Problem (2.14) when $\mathbf{1}^T u \le \rho$ is active:
+at `y = ![10]`, `t = 1`, `ξ = 0`, the minimizer `uStar = ![2]` of (2.14) on `simplexBall 1 2`
+yields `zStar = ![9]`, violating (2.15) feasibility (`9 > 0`) and strict strong duality
+(`20 < 60.5 ≤ dualRegularizedPolyhedralObj ... z` for every (2.15)-feasible `z`). -/
 theorem regularizedPolyhedralQP_active_simplex_counterexample :
     let A0 : Matrix.SymmFrobenius (Fin 2) := Matrix.SymmFrobenius.symmSingle 0 0
     let A := sdpConstraintOp ![A0]
@@ -762,10 +834,10 @@ theorem regularizedPolyhedralQP_active_simplex_counterexample :
 
 /-- Counterexample on a strictly complementary, unique-primal-optimal, Slater-feasible `Fin 2` SDP
 satisfying the exact penalty threshold $\rho = 3 > 2 = \mathrm{Tr}(X^\star)$ witnessing the literal
-sign and constant-shift discrepancies in `eq:sub2` (`jcm_template.tex:252`), `eq:sub3`
+sign and constant-shift discrepancies in (2.9) (`jcm_template.tex:252`), (2.10)
 (`jcm_template.tex:269`), and `jcm_template.tex:287`: for `A0 = E_{00}`, `b = ![2]`, `C = E_{11}`,
 `W = E_{00}`, `t = 1`, `y = ![1]`, `ρ = 3`, the proximal subproblem minimum value is `+1/2`, whereas
-the unsigned RHS of `eq:sub2`/`eq:sub3` is `-1/2` and the unshifted QP objective of line 287 is
+the unsigned RHS of (2.9)/(2.10) is `-1/2` and the unshifted QP objective of line 287 is
 `-9/2` (with negated value `+9/2`). -/
 theorem subproblem_literal_sign_shift_counterexample :
     let A0 : Matrix.SymmFrobenius (Fin 2) := Matrix.SymmFrobenius.symmSingle 0 0
@@ -988,14 +1060,14 @@ theorem subproblem_literal_sign_shift_counterexample :
 
 end Counterexamples
 
-/-! ### 3. Algorithm 2 (`alg:2`) and concrete `Fin 2` witness -/
+/-! ### 3. Algorithm 3.1 and concrete `Fin 2` witness -/
 
 section Alg2AndWitness
 
 variable {m n l : ℕ}
 
-/-- Algorithm 2 (`alg:2`) column-vector matrix `Pvec ∈ ℝ^{(n(n+1)/2) × l}` whose `j`-th column is
-`svec (outerSelf (P j))`. -/
+/-- Algorithm 3.1 (`jcm_template.tex:384–396`) column-vector matrix
+`Pvec ∈ ℝ^{(n(n+1)/2) × l}` whose `j`-th column is `svec (outerSelf (P j))`. -/
 noncomputable def pvecMatrix (P : Fin l → EuclideanSpace ℝ (Fin n)) :
     Matrix (Matrix.UpperTriIdx n) (Fin l) ℝ :=
   Matrix.of fun idx j ↦
@@ -1013,7 +1085,7 @@ theorem pvecMatrix_col_eq_svec (P : Fin l → EuclideanSpace ℝ (Fin n)) (j : F
   · rw [h]
   · ring
 
-/-- **Algorithm 2 (`alg:2`) identity for $a$**: `(Pvec^T * svec(C))_j = ⟪C, v_j v_j^T⟫_ℝ`. -/
+/-- **Algorithm 3.1 identity for $a$**: `(Pvec^T * svec(C))_j = ⟪C, v_j v_j^T⟫_ℝ`. -/
 theorem alg2_a_eq_pvec_dot_C (C : Matrix.SymmFrobenius (Fin n))
     (P : Fin l → EuclideanSpace ℝ (Fin n)) (j : Fin l) :
     ((pvecMatrix P)ᵀ *ᵥ C.toMatrix.svec) j = ⟪C, Matrix.SymmFrobenius.outerSelf (P j)⟫_ℝ := by
@@ -1022,7 +1094,7 @@ theorem alg2_a_eq_pvec_dot_C (C : Matrix.SymmFrobenius (Fin n))
   refine Finset.sum_congr rfl fun idx _ ↦ ?_
   rw [pvecMatrix_col_eq_svec, mul_comm]
 
-/-- **Algorithm 2 (`alg:2`) identity for $B$**: with `Avec` having `svec(A_i)` as columns,
+/-- **Algorithm 3.1 identity for $B$**: with `Avec` having `svec(A_i)` as columns,
 `(Avec^T * Pvec)_{i, j} = (sdpConstraintOp A (v_j v_j^T))_i`. -/
 theorem alg2_B_eq_Avec_mul_pvec
     (A : Fin m → Matrix.SymmFrobenius (Fin n)) (P : Fin l → EuclideanSpace ℝ (Fin n))
@@ -1038,7 +1110,7 @@ theorem alg2_B_eq_Avec_mul_pvec
 
 /-- Concrete nontrivial `Fin 2` witness validating
 $\mathcal{W}_3 \subset \mathcal{W}_4 \subset \mathcal{W}$,
-minorant property `lowerApproxModel_le_dualPenalty`, and Algorithm 2 `alg2_a_eq_pvec_dot_C`. -/
+minorant property `lowerApproxModel_le_dualPenalty`, and Algorithm 3.1 `alg2_a_eq_pvec_dot_C`. -/
 theorem finTwo_subproblem_witness :
     let A0 : Matrix.SymmFrobenius (Fin 2) := Matrix.SymmFrobenius.symmSingle 0 0
     let Aop := sdpConstraintOp ![A0]

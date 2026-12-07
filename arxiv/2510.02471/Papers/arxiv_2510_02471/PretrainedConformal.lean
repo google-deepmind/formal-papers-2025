@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rina Foygel Barber, Ashwin Pananjady,
    "Predictive inference for time series: why is split conformal effective despite temporal
-   dependence?", arXiv:2510.02471 (v1), https://arxiv.org/abs/2510.02471. Original paper
+   dependence?", arXiv:2510.02471 (v2), https://arxiv.org/abs/2510.02471. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Positivity
 This module formalizes the pretrained conformal prediction set (both memoryless and with memory
 `L \ge 0`), the general quantile-switch lower and upper bounds, the finite-sample coverage
 guarantees in terms of switch coefficients and `\beta`-mixing coefficients, and the upper bound
-against over-coverage from Barber and Pananjady (`arXiv:2510.02471v1`, Section 1.1, Section 1.3,
+against over-coverage from Barber and Pananjady (`arXiv:2510.02471v2`, Section 1.1, Section 1.3,
 Section 3.1, Section 3.3, and Appendix A.1, A.3).
 
 ## Main declarations

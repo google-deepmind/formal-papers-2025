@@ -53,14 +53,14 @@ matrix functions*, `arXiv:2509.21101`):
 
 ## Source correspondence
 
-- Lemma 2.4 (`\label{lem:map}`): `exists_symm_mulVec_eq`, `exists_skewSymm_mulVec_eq_iff`,
+- Lemma 2.4: `exists_symm_mulVec_eq`, `exists_skewSymm_mulVec_eq_iff`,
   `exists_hermitian_mulVec_eq_iff`, `exists_skewHermitian_mulVec_eq_iff`.
-- Lemma 2.5 (`\label{lem:map-pal}`): `exists_mulVec_and_conjTranspose_mulVec_eq_iff`,
+- Lemma 2.5: `exists_mulVec_and_conjTranspose_mulVec_eq_iff`,
   `exists_mulVec_and_transpose_mulVec_eq_iff`.
-- Theorem 3.2 (`\label{thm:setK}`): `structuredBilinearImage` and its five characterizations.
+- Theorem 3.2: `structuredBilinearImage` and its five characterizations.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_21101
 
@@ -72,7 +72,7 @@ section VectorConjugation
 variable {n : ℕ}
 
 /-- Entrywise complex conjugate $\overline{x}$ of a vector $x \in \mathbb{C}^n$. -/
-def conjVec (x : EuclideanSpace ℂ (Fin n)) : EuclideanSpace ℂ (Fin n) :=
+@[expose] def conjVec (x : EuclideanSpace ℂ (Fin n)) : EuclideanSpace ℂ (Fin n) :=
   WithLp.toLp 2 (fun i ↦ star (x.ofLp i))
 
 @[simp]
@@ -464,7 +464,7 @@ section StructuredMappingLemmas
 
 variable {n : ℕ}
 
-/-- **Lemma 2.4(1)** (`\label{lem:map}`): For $v \neq 0$, there always exists
+/-- **Lemma 2.4(1)**: For $v \neq 0$, there always exists
 $\Delta \in \mathbb{C}^{n \times n}$ with $\Delta v = u$. -/
 theorem exists_mulVec_eq {v : EuclideanSpace ℂ (Fin n)} (hv : v ≠ 0)
     (u : EuclideanSpace ℂ (Fin n)) :
@@ -474,7 +474,7 @@ theorem exists_mulVec_eq {v : EuclideanSpace ℂ (Fin n)} (hv : v ≠ 0)
   simp only [map_smul, LinearMap.smul_apply, outerMatrix_apply, smul_smul,
     inv_mul_cancel₀ hv2, one_smul]
 
-/-- **Lemma 2.4(2)** (`\label{lem:map}`): For $v \neq 0$, there always exists a complex
+/-- **Lemma 2.4(2)**: For $v \neq 0$, there always exists a complex
 symmetric matrix $\Delta \in \mathrm{Sym}(n)$ with $\Delta v = u$. -/
 theorem exists_symm_mulVec_eq {v : EuclideanSpace ℂ (Fin n)} (hv : v ≠ 0)
     (u : EuclideanSpace ℂ (Fin n)) :
@@ -508,7 +508,7 @@ theorem exists_symm_mulVec_eq {v : EuclideanSpace ℂ (Fin n)} (hv : v ≠ 0)
       field_simp [hv_ne, hu_ne]
     rw [hc, one_smul]
 
-/-- **Lemma 2.4(3)** (`\label{lem:map}`): For $v \neq 0$, there exists a complex skew-symmetric
+/-- **Lemma 2.4(3)**: For $v \neq 0$, there exists a complex skew-symmetric
 matrix $\Delta \in \mathrm{Ssym}(n)$ with $\Delta v = u$ if and only if $v^T u = 0$. -/
 theorem exists_skewSymm_mulVec_eq_iff {v : EuclideanSpace ℂ (Fin n)} (hv : v ≠ 0)
     (u : EuclideanSpace ℂ (Fin n)) :
@@ -563,7 +563,7 @@ theorem exists_skewSymm_mulVec_eq_iff {v : EuclideanSpace ℂ (Fin n)} (hv : v �
         field_simp [hv_ne, hu_ne]
       rw [hc, one_smul]
 
-/-- **Lemma 2.4(4)** (`\label{lem:map}`): For $v \neq 0$, there exists a Hermitian matrix
+/-- **Lemma 2.4(4)**: For $v \neq 0$, there exists a Hermitian matrix
 $\Delta \in \mathrm{Herm}(n)$ with $\Delta v = u$ if and only if $v^* u \in \mathbb{R}$. -/
 theorem exists_hermitian_mulVec_eq_iff {v : EuclideanSpace ℂ (Fin n)} (hv : v ≠ 0)
     (u : EuclideanSpace ℂ (Fin n)) :
@@ -605,7 +605,7 @@ theorem exists_hermitian_mulVec_eq_iff {v : EuclideanSpace ℂ (Fin n)} (hv : v 
       have hc2 : β / α ^ 2 * α = α⁻¹ * β := by field_simp [hv2]
       rw [hc1, one_smul, hc2, add_sub_cancel_right]
 
-/-- **Lemma 2.4(5)** (`\label{lem:map}`): For $v \neq 0$, there exists a skew-Hermitian matrix
+/-- **Lemma 2.4(5)**: For $v \neq 0$, there exists a skew-Hermitian matrix
 $\Delta \in \mathrm{SHerm}(n)$ with $\Delta v = u$ if and only if $v^* u \in i\mathbb{R}$. -/
 theorem exists_skewHermitian_mulVec_eq_iff {v : EuclideanSpace ℂ (Fin n)} (hv : v ≠ 0)
     (u : EuclideanSpace ℂ (Fin n)) :
@@ -637,7 +637,7 @@ theorem exists_skewHermitian_mulVec_eq_iff {v : EuclideanSpace ℂ (Fin n)} (hv 
 
 /-! ### Lemma 2.5 (`[MehMS17]`): Palindromic Mapping Problems and Unit-Norm Attainment -/
 
-/-- **Lemma 2.5(1)** (`\label{lem:map-pal}`): For $v \neq 0$, there exists
+/-- **Lemma 2.5(1)**: For $v \neq 0$, there exists
 $\Delta \in \mathbb{C}^{n \times n}$ with $\Delta v = u$ and $\Delta^* v = w$ if and only if
 $v^* u = w^* v$. -/
 theorem exists_mulVec_and_conjTranspose_mulVec_eq_iff {v : EuclideanSpace ℂ (Fin n)} (hv : v ≠ 0)
@@ -679,7 +679,7 @@ theorem exists_mulVec_and_conjTranspose_mulVec_eq_iff {v : EuclideanSpace ℂ (F
       have hc2 : star β / α ^ 2 * α = α⁻¹ * star β := by field_simp [hv2]
       rw [hc1, one_smul, hc2, add_sub_cancel_left]
 
-/-- **Lemma 2.5(2)** (`\label{lem:map-pal}`): For $v \neq 0$, there exists
+/-- **Lemma 2.5(2)**: For $v \neq 0$, there exists
 $\Delta \in \mathbb{C}^{n \times n}$ with $\Delta v = u$ and $\Delta^T v = w$ if and only if
 $v^T u = w^T v$. -/
 theorem exists_mulVec_and_transpose_mulVec_eq_iff {v : EuclideanSpace ℂ (Fin n)} (hv : v ≠ 0)
@@ -872,8 +872,8 @@ section StructuredBilinearRange
 variable {n : ℕ}
 
 /-- Structured bilinear image $\mathcal{M}_S(x, y) = \{y^* A x : A \in S,\, \|A\|_2 \le 1\}$
-(`\label{thm:setK}`). -/
-def structuredBilinearImage (S : Set (Matrix (Fin n) (Fin n) ℂ))
+(Theorem 3.2). -/
+@[expose] def structuredBilinearImage (S : Set (Matrix (Fin n) (Fin n) ℂ))
     (x y : EuclideanSpace ℂ (Fin n)) : Set ℂ :=
   {z : ℂ | ∃ A ∈ S, ‖A‖ ≤ 1 ∧ ⟪y, A.toEuclideanLin x⟫_ℂ = z}
 
@@ -883,7 +883,7 @@ theorem structuredBilinearImage_def (S : Set (Matrix (Fin n) (Fin n) ℂ))
     structuredBilinearImage S x y =
       {z : ℂ | ∃ A ∈ S, ‖A‖ ≤ 1 ∧ ⟪y, A.toEuclideanLin x⟫_ℂ = z} := rfl
 
-/-- Unstructured bilinear range (`\label{thm:setK}`): For $S = \mathbb{C}^{n \times n}$ and unit
+/-- Unstructured bilinear range (Theorem 3.2): For $S = \mathbb{C}^{n \times n}$ and unit
 vectors $x, y \in \mathbb{C}^n$, $\mathcal{M}_{\mathbb{C}^{n \times n}}(x, y) =
 \{z \in \mathbb{C} : |z| \le 1\}$. -/
 theorem mem_structuredBilinearImage_univ_iff {x y : EuclideanSpace ℂ (Fin n)}
@@ -905,7 +905,7 @@ theorem mem_structuredBilinearImage_univ_iff {x y : EuclideanSpace ℂ (Fin n)}
     · simp only [map_smul, LinearMap.smul_apply, inner_smul_right,
         inner_outerMatrix_self hx hy, mul_one]
 
-/-- Symmetric bilinear range (`\label{thm:setK}`): For $S = \mathrm{Sym}(n)$ and unit vectors
+/-- Symmetric bilinear range (Theorem 3.2): For $S = \mathrm{Sym}(n)$ and unit vectors
 $x, y \in \mathbb{C}^n$, $\mathcal{M}_{\mathrm{Sym}(n)}(x, y) = \{z \in \mathbb{C} :
 |z| \le 1\}$. -/
 theorem mem_structuredBilinearImage_symm_iff {x y : EuclideanSpace ℂ (Fin n)}
@@ -927,7 +927,7 @@ theorem mem_structuredBilinearImage_symm_iff {x y : EuclideanSpace ℂ (Fin n)}
     · have hynorm : ⟪y, y⟫_ℂ = 1 := by rw [inner_self_eq_norm_sq_to_K, hy]; norm_num
       simp only [map_smul, LinearMap.smul_apply, inner_smul_right, hA₀x, hynorm, mul_one]
 
-/-- Skew-symmetric bilinear range (`\label{thm:setK}`): For $S = \mathrm{Ssym}(n)$ and unit vectors
+/-- Skew-symmetric bilinear range (Theorem 3.2): For $S = \mathrm{Ssym}(n)$ and unit vectors
 $x, y \in \mathbb{C}^n$, $\mathcal{M}_{\mathrm{Ssym}(n)}(x, y) = \{z \in \mathbb{C} :
 |z| \le \sqrt{1 - |y^T x|^2}\}$. -/
 theorem mem_structuredBilinearImage_skewSymm_iff {x y : EuclideanSpace ℂ (Fin n)}
@@ -1007,7 +1007,7 @@ theorem mem_structuredBilinearImage_skewSymm_iff {x y : EuclideanSpace ℂ (Fin 
         have hc_ne : (c : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hc0
         exact div_mul_cancel₀ z hc_ne
 
-/-- Hermitian bilinear range (`\label{thm:setK}`): For $S = \mathrm{Herm}(n)$ and unit vectors
+/-- Hermitian bilinear range (Theorem 3.2): For $S = \mathrm{Herm}(n)$ and unit vectors
 $x, y \in \mathbb{C}^n$,
 $$\mathcal{M}_{\mathrm{Herm}(n)}(x, y) = \left\{ e^{i\phi}(\alpha + i b \beta) :
 \alpha, \beta \in \mathbb{R},\, \alpha^2 + \beta^2 \le 1 \right\},$$
@@ -1177,7 +1177,7 @@ theorem mem_structuredBilinearImage_hermitian_iff {x y : EuclideanSpace ℂ (Fin
         rw [h1, one_mul]
       rw [← hrot_back, hu₁Ax]
 
-/-- Skew-Hermitian bilinear range (`\label{thm:setK}`): For $S = \mathrm{SHerm}(n)$ and unit vectors
+/-- Skew-Hermitian bilinear range (Theorem 3.2): For $S = \mathrm{SHerm}(n)$ and unit vectors
 $x, y \in \mathbb{C}^n$,
 $$\mathcal{M}_{\mathrm{SHerm}(n)}(x, y) = \left\{ e^{i\phi}(a \alpha + i \beta) :
 \alpha, \beta \in \mathbb{R},\, \alpha^2 + \beta^2 \le 1 \right\},$$

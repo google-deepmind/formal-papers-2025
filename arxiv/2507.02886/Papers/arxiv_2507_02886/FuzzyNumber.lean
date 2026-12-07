@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thi Kim Nhung Dang, Benedikt Peterseim,
    Milan Lopuhaä-Zwakenberg, Mariëlle Stoelinga, "Fuzzy Fault Trees: the Fast and the Formal",
-   arXiv:2507.02886 (v1), https://arxiv.org/abs/2507.02886v1, DOI:
+   arXiv:2507.02886 (v2), https://arxiv.org/abs/2507.02886v2, DOI:
    https://doi.org/10.1007/978-3-032-05792-1_14. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ import Mathlib.Tactic
 # Fuzzy Elements, Fuzzy Numbers, and Zadeh's Extension Principle
 
 This module formalizes Section 3 (and the finite-support fuzzy probability notation from Section 5)
-of *Fuzzy Fault Trees: the Fast and the Formal* (`arXiv:2507.02886v1`) on the canonical
+of *Fuzzy Fault Trees: the Fast and the Formal* (`arXiv:2507.02886v2`) on the canonical
 `PaperLib` carrier `FuzzySet.LFuzzySet unitInterval` under standard Lean axioms:
 
 1. **Fuzzy elements and classes of fuzzy numbers**:

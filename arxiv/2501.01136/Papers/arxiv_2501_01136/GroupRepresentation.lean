@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikolaos Bousias, Stefanos Pertigkiozoglou,
    Kostas Daniilidis, George Pappas, "Symmetries-enhanced Multi-Agent Reinforcement Learning",
-   arXiv:2501.01136 (v1), https://arxiv.org/abs/2501.01136. Original paper copyright (c) 2025
+   arXiv:2501.01136 (v2), https://arxiv.org/abs/2501.01136. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import TauCeti.RepresentationTheory.Compact.Finite
 
 Formalizes the final part of Appendix IV (`Group Representation Theory`,
 `files/Appendix.tex:227-242`) of Nikolaos Bousias, Stefanos Pertigkiozoglou, Kostas Daniilidis,
-and George Pappas, *Symmetries-enhanced Multi-Agent Reinforcement Learning*, `arXiv:2501.01136v1`,
+and George Pappas, *Symmetries-enhanced Multi-Agent Reinforcement Learning*, `arXiv:2501.01136v2`,
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`): tensor product
 representations, Hom-tensor duality, faithful representations, and the Burnside-Brauer tensor-power
 embedding theorem.
@@ -42,7 +42,7 @@ Maschke's theorem.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2501.01136v1`, `files/Appendix.tex:227-242`:
+Corresponds to `arXiv:2501.01136v2`, `files/Appendix.tex:227-242`:
 * `files/Appendix.tex:227-242` (Tensor product, Hom-tensor remark, faithfulness, Burnside-Brauer):
   `tprod_apply_tmul`, `dualTensorLinHomEquiv`, `IsFaithfulRepresentation`,
   `burnside_brauer_exists_injective_intertwiningMap_tensorPower`.

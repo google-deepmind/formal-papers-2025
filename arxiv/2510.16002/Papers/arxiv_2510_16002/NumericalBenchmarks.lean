@@ -112,8 +112,7 @@ axioms.
 ## Source notes
 
 - **Normalization constant $e_n$ in the Galewsky zonal velocity profile**
-  (`review1_ex_article.tex`, `arXiv:2510.16002v1`, Section 5.3, prose following
-  `\label{test_5_3_ux}`):
+  (`review1_ex_article.tex`, `arXiv:2510.16002v1`, Section 5.3, prose following `(5.5)`):
   In `arXiv:2510.16002v1`, the normalization constant of
   $u_\theta(\varphi) = (u_{\max} / e_n) \exp\bigl(1 / ((\varphi - \varphi_0)(\varphi - \varphi_1))
   \bigr) \mathcal{X}_{(\varphi_0, \varphi_1)}(\varphi)$ is printed as
@@ -127,7 +126,7 @@ axioms.
   the literal printed formula and its midpoint sign discrepancy.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_16002
 
@@ -140,7 +139,7 @@ coordinates:
 $$\big(\partial_x(h u) + \partial_y(h v),\;
 u \partial_x u + v \partial_y u + g \partial_x(h - H) - f v,\;
 u \partial_x v + v \partial_y v + g \partial_y(h - H) + f u\big)^T.$$ -/
-noncomputable def cartesianRotatingSWEResidual (g f : ℝ) (h u v H : ℝ → ℝ → ℝ)
+@[expose] noncomputable def cartesianRotatingSWEResidual (g f : ℝ) (h u v H : ℝ → ℝ → ℝ)
     (x y : ℝ) : Fin 3 → ℝ :=
   ![deriv (fun x' ↦ h x' y * u x' y) x + deriv (fun y' ↦ h x y' * v x y') y,
     u x y * deriv (fun x' ↦ u x' y) x + v x y * deriv (fun y' ↦ u x y') y +
@@ -174,7 +173,7 @@ def IsCartesianGeostrophicBalanceAt (g f : ℝ) (h H u v : ℝ → ℝ → ℝ) 
     g * deriv (fun y' ↦ h x y' - H x y') y = -f * u x y
 
 /-- Characterization of `IsCartesianGeostrophicBalanceAt`. -/
-@[simp, grind =] lemma isCartesianGeostrophicBalanceAt_def (g f : ℝ) (h H u v : ℝ → ℝ → ℝ)
+@[grind =] lemma isCartesianGeostrophicBalanceAt_def (g f : ℝ) (h H u v : ℝ → ℝ → ℝ)
     (x y : ℝ) :
     IsCartesianGeostrophicBalanceAt g f h H u v x y ↔
       g * deriv (fun x' ↦ h x' y - H x' y) x = f * v x y ∧
@@ -191,7 +190,7 @@ $$\begin{cases}
 \partial_t v + u \partial_x v + v \partial_y v +
   \frac{1}{\mathrm{Fr}^2}\partial_y(h - H) + \frac{2}{\mathrm{Ro}} u = 0.
 \end{cases}$$ -/
-noncomputable def cartesianRotatingSWETimeResidual (Fr Ro : ℝ)
+@[expose] noncomputable def cartesianRotatingSWETimeResidual (Fr Ro : ℝ)
     (h u v : ℝ → ℝ → ℝ → ℝ) (H : ℝ → ℝ → ℝ) (t x y : ℝ) : Fin 3 → ℝ :=
   ![deriv (fun t' ↦ h t' x y) t +
       deriv (fun x' ↦ h t x' y * u t x' y) x + deriv (fun y' ↦ h t x y' * v t x y') y,
@@ -379,7 +378,7 @@ end CartesianRotatingSWEAndJets
 section StationaryVortexCartesian
 
 /-- Radial angular-velocity profile $\xi(r)$ of the Chertock et al. stationary vortex. -/
-noncomputable def chertockXi (r : ℝ) : ℝ :=
+@[expose] noncomputable def chertockXi (r : ℝ) : ℝ :=
   if r < 1 / 5 then 5 else if r < 2 / 5 then 2 / r - 5 else 0
 
 lemma chertockXi_def (r : ℝ) :
@@ -387,7 +386,7 @@ lemma chertockXi_def (r : ℝ) :
 
 /-- Radial stream-height potential $\Psi(\varepsilon, r)$ of the Chertock et al. stationary
 vortex. -/
-noncomputable def chertockPsi (ε r : ℝ) : ℝ :=
+@[expose] noncomputable def chertockPsi (ε r : ℝ) : ℝ :=
   if r < 1 / 5 then
     (5 / 2) * (1 + 5 * ε ^ 2) * r ^ 2
   else if r < 2 / 5 then
@@ -406,24 +405,24 @@ lemma chertockPsi_def (ε r : ℝ) :
 
 /-- Water thickness $h(x, y) = 1 + \varepsilon^2 \Psi(\varepsilon, \sqrt{x^2 + y^2})$ of the
 stationary vortex. -/
-noncomputable def chertockVortexHeight (ε x y : ℝ) : ℝ :=
+@[expose] noncomputable def chertockVortexHeight (ε x y : ℝ) : ℝ :=
   1 + ε ^ 2 * chertockPsi ε (Real.sqrt (x ^ 2 + y ^ 2))
 
 /-- Longitudinal velocity $u(x, y) = -\varepsilon y \, \xi(\sqrt{x^2 + y^2})$ of the stationary
 vortex. -/
-noncomputable def chertockVortexVelX (ε x y : ℝ) : ℝ :=
+@[expose] noncomputable def chertockVortexVelX (ε x y : ℝ) : ℝ :=
   -ε * y * chertockXi (Real.sqrt (x ^ 2 + y ^ 2))
 
 /-- Transverse velocity $v(x, y) = \varepsilon x \, \xi(\sqrt{x^2 + y^2})$ of the stationary
 vortex. -/
-noncomputable def chertockVortexVelY (ε x y : ℝ) : ℝ :=
+@[expose] noncomputable def chertockVortexVelY (ε x y : ℝ) : ℝ :=
   ε * x * chertockXi (Real.sqrt (x ^ 2 + y ^ 2))
 
-@[simp] theorem chertockVortexHeight_def (ε x y : ℝ) :
+theorem chertockVortexHeight_def (ε x y : ℝ) :
     chertockVortexHeight ε x y = 1 + ε ^ 2 * chertockPsi ε (Real.sqrt (x ^ 2 + y ^ 2)) := rfl
-@[simp] theorem chertockVortexVelX_def (ε x y : ℝ) :
+theorem chertockVortexVelX_def (ε x y : ℝ) :
     chertockVortexVelX ε x y = -ε * y * chertockXi (Real.sqrt (x ^ 2 + y ^ 2)) := rfl
-@[simp] theorem chertockVortexVelY_def (ε x y : ℝ) :
+theorem chertockVortexVelY_def (ε x y : ℝ) :
     chertockVortexVelY ε x y = ε * x * chertockXi (Real.sqrt (x ^ 2 + y ^ 2)) := rfl
 
 private noncomputable def chertockPsi1 (ε r : ℝ) : ℝ := (5 / 2) * (1 + 5 * ε ^ 2) * r ^ 2
@@ -768,32 +767,32 @@ section SmoothGaussianHump
 
 /-- Bottom topography $H(\theta, \varphi) = 1 - \frac{1}{2} e^{-(\theta^2 + \varphi^2)/100}$ for
 the smooth Gaussian hump numerical order test. -/
-noncomputable def gaussianHumpTopography (θ φ : ℝ) : ℝ :=
+@[expose] noncomputable def gaussianHumpTopography (θ φ : ℝ) : ℝ :=
   1 - (1 / 2) * Real.exp (-(θ ^ 2 + φ ^ 2) / 100)
 
 /-- Initial water surface height
 $h(\theta, \varphi, 0) = H(\theta, \varphi) + \frac{1}{10} e^{-(\theta^2 + \varphi^2)/50}$. -/
-noncomputable def gaussianHumpInitHeight (θ φ : ℝ) : ℝ :=
+@[expose] noncomputable def gaussianHumpInitHeight (θ φ : ℝ) : ℝ :=
   gaussianHumpTopography θ φ + (1 / 10) * Real.exp (-(θ ^ 2 + φ ^ 2) / 50)
 
 /-- Initial longitudinal velocity
 $u_\theta(\theta, \varphi, 0) = -\frac{1}{10} \varphi \, e^{-(\theta^2 + \varphi^2)/50}$. -/
-noncomputable def gaussianHumpInitVelTheta (θ φ : ℝ) : ℝ :=
+@[expose] noncomputable def gaussianHumpInitVelTheta (θ φ : ℝ) : ℝ :=
   -(1 / 10) * φ * Real.exp (-(θ ^ 2 + φ ^ 2) / 50)
 
 /-- Initial latitudinal velocity
 $u_\varphi(\theta, \varphi, 0) = \frac{1}{10} \theta \, e^{-(\theta^2 + \varphi^2)/50}$. -/
-noncomputable def gaussianHumpInitVelPhi (θ φ : ℝ) : ℝ :=
+@[expose] noncomputable def gaussianHumpInitVelPhi (θ φ : ℝ) : ℝ :=
   (1 / 10) * θ * Real.exp (-(θ ^ 2 + φ ^ 2) / 50)
 
-@[simp] theorem gaussianHumpTopography_def (θ φ : ℝ) :
+theorem gaussianHumpTopography_def (θ φ : ℝ) :
     gaussianHumpTopography θ φ = 1 - (1 / 2) * Real.exp (-(θ ^ 2 + φ ^ 2) / 100) := rfl
-@[simp] theorem gaussianHumpInitHeight_def (θ φ : ℝ) :
+theorem gaussianHumpInitHeight_def (θ φ : ℝ) :
     gaussianHumpInitHeight θ φ =
       gaussianHumpTopography θ φ + (1 / 10) * Real.exp (-(θ ^ 2 + φ ^ 2) / 50) := rfl
-@[simp] theorem gaussianHumpInitVelTheta_def (θ φ : ℝ) :
+theorem gaussianHumpInitVelTheta_def (θ φ : ℝ) :
     gaussianHumpInitVelTheta θ φ = -(1 / 10) * φ * Real.exp (-(θ ^ 2 + φ ^ 2) / 50) := rfl
-@[simp] theorem gaussianHumpInitVelPhi_def (θ φ : ℝ) :
+theorem gaussianHumpInitVelPhi_def (θ φ : ℝ) :
     gaussianHumpInitVelPhi θ φ = (1 / 10) * θ * Real.exp (-(θ ^ 2 + φ ^ 2) / 50) := rfl
 
 /-- Uniform lower bound `H(θ, φ) ≥ 1 / 2` on the Gaussian hump bottom topography. -/
@@ -871,18 +870,18 @@ end SmoothGaussianHump
 section GalewskyZonalJet
 
 /-- Southern boundary latitude $\varphi_0 = \pi / 7$ of the Galewsky zonal jet strip. -/
-noncomputable def galewskyPhi0 : ℝ := Real.pi / 7
+@[expose] noncomputable def galewskyPhi0 : ℝ := Real.pi / 7
 /-- Northern boundary latitude $\varphi_1 = 5\pi / 14$ of the Galewsky zonal jet strip. -/
-noncomputable def galewskyPhi1 : ℝ := 5 * Real.pi / 14
+@[expose] noncomputable def galewskyPhi1 : ℝ := 5 * Real.pi / 14
 /-- Peak zonal jet speed $u_{\max} = 80\,\mathrm{m/s}$. -/
-def galewskyUMax : ℝ := 80
+@[expose] def galewskyUMax : ℝ := 80
 
 /-- Compactly supported smooth Galewsky zonal velocity profile (with repaired normalization
 $e_n = \exp(-4 / (\varphi_1 - \varphi_0)^2)$):
 $$u_\theta(\varphi) = \frac{u_{\max}}{\exp(-4 / (\varphi_1 - \varphi_0)^2)}
 \exp\left(\frac{1}{(\varphi - \varphi_0)(\varphi - \varphi_1)}\right)
 \mathbf{1}_{(\varphi_0, \varphi_1)}(\varphi).$$ -/
-noncomputable def galewskyZonalVel (φ : ℝ) : ℝ :=
+@[expose] noncomputable def galewskyZonalVel (φ : ℝ) : ℝ :=
   if galewskyPhi0 < φ ∧ φ < galewskyPhi1 then
     (galewskyUMax / Real.exp (-4 / (galewskyPhi1 - galewskyPhi0) ^ 2)) *
       Real.exp (1 / ((φ - galewskyPhi0) * (φ - galewskyPhi1)))
@@ -892,7 +891,7 @@ noncomputable def galewskyZonalVel (φ : ℝ) : ℝ :=
 `arXiv:2510.16002v1` using the unexponentiated constant $e_n = -4 / (\varphi_1 - \varphi_0)^2$,
 recorded to witness the midpoint sign discrepancy in
 `galewskyZonalVelUnrepaired_midpoint_lt_zero`. -/
-noncomputable def galewskyZonalVelUnrepaired (φ : ℝ) : ℝ :=
+@[expose] noncomputable def galewskyZonalVelUnrepaired (φ : ℝ) : ℝ :=
   if galewskyPhi0 < φ ∧ φ < galewskyPhi1 then
     (galewskyUMax / (-4 / (galewskyPhi1 - galewskyPhi0) ^ 2)) *
       Real.exp (1 / ((φ - galewskyPhi0) * (φ - galewskyPhi1)))
@@ -1079,7 +1078,7 @@ theorem zonalFlow_geostrophic_difference (P : SphericalParams)
 /-- Balanced water height profile `(SM2.2)` from Supplementary Material `SM2`:
 $$h(\varphi) = h_0 - \frac{1}{g} \int_{\varphi_0}^{\varphi}
 R u_\theta(\xi) \left(2\Omega\sin\xi + \frac{\tan\xi}{R} u_\theta(\xi)\right)\mathrm{d}\xi.$$ -/
-noncomputable def galewskyBalancedHeight (P : SphericalParams) (h0 φ : ℝ) : ℝ :=
+@[expose] noncomputable def galewskyBalancedHeight (P : SphericalParams) (h0 φ : ℝ) : ℝ :=
   h0 - (1 / P.g) * ∫ ξ in galewskyPhi0..φ,
     P.R * galewskyZonalVel ξ *
       (coriolisParam P.Ω ξ + (Real.tan ξ / P.R) * galewskyZonalVel ξ)
@@ -1267,11 +1266,11 @@ section GalewskyPerturbationAndPV
 /-- Localized height perturbation added to the balanced Galewsky zonal jet:
 $$h'(\theta, \varphi) = 120 \cos\varphi \, e^{-(\theta / (1/3))^2}
 e^{-((\pi/4 - \varphi) / (1/15))^2}.$$ -/
-noncomputable def galewskyPerturbation (θ φ : ℝ) : ℝ :=
+@[expose] noncomputable def galewskyPerturbation (θ φ : ℝ) : ℝ :=
   120 * Real.cos φ * Real.exp (-(θ / (1 / 3)) ^ 2) *
     Real.exp (-((Real.pi / 4 - φ) / (1 / 15)) ^ 2)
 
-@[simp] theorem galewskyPerturbation_def (θ φ : ℝ) :
+theorem galewskyPerturbation_def (θ φ : ℝ) :
     galewskyPerturbation θ φ =
       120 * Real.cos φ * Real.exp (-(θ / (1 / 3)) ^ 2) *
         Real.exp (-((Real.pi / 4 - φ) / (1 / 15)) ^ 2) := rfl
@@ -1314,9 +1313,9 @@ theorem galewskyPerturbedHeight_earth_pos (θ φ : ℝ) :
 
 /-- Relative potential vorticity $PV = (w + f) / h$ from relative vorticity $w$, Coriolis
 parameter $f$, and water thickness $h$. -/
-noncomputable def relativePotentialVorticity (w f h : ℝ) : ℝ := (w + f) / h
+@[expose] noncomputable def relativePotentialVorticity (w f h : ℝ) : ℝ := (w + f) / h
 
-@[simp] theorem relativePotentialVorticity_def (w f h : ℝ) :
+theorem relativePotentialVorticity_def (w f h : ℝ) :
     relativePotentialVorticity w f h = (w + f) / h := rfl
 
 /-- Positivity of `relativePotentialVorticity w f h` when `w + f > 0` and `h > 0`. -/
@@ -1375,7 +1374,7 @@ $$P(x, y) = \begin{cases}
 -37.61 \, x \, \exp\big(-(y / 0.5)^2 - (x / 0.31)^2\big), & x < 0, \\
 -4.665 \, x \, \exp\big(-(y / 0.5)^2 - (x / 0.5)^2\big), & x \ge 0.
 \end{cases}$$ -/
-noncomputable def nthmpPressureProfile (x y : ℝ) : ℝ :=
+@[expose] noncomputable def nthmpPressureProfile (x y : ℝ) : ℝ :=
   if x < 0 then
     -(3761 / 100) * x * Real.exp (-(y / (1 / 2)) ^ 2 - (x / (31 / 100)) ^ 2)
   else

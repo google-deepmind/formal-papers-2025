@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adwait Datar, Nihat Ay, "Convergence
-   Properties of Natural Gradient Descent for Minimizing KL Divergence", arXiv:2504.19259 (v1),
+   Properties of Natural Gradient Descent for Minimizing KL Divergence", arXiv:2504.19259 (v2),
    https://arxiv.org/abs/2504.19259. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 /-!
 # Probability Simplex Charts, Dual Potentials, and Legendre Hessian Duality
 
-Information-geometric foundations on the open discrete probability simplex from `arXiv:2504.19259v1`
+Information-geometric foundations on the open discrete probability simplex from `arXiv:2504.19259v2`
 under standard Lean axioms:
 1. **Open probability simplex**: `openSimplex n`, coordinate bounds, convexity, `uniformDist n`, and
    the discrete probability measure bridge `simplexMeasure`.

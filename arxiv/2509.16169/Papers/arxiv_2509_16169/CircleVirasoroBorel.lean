@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Viacheslav Goncharov, "An easier way to
-   compute 2-cocycles coming from a reduction for semidirect products", arXiv:2509.16169,
+   compute 2-cocycles coming from a reduction for semidirect products", arXiv:2509.16169v2,
    https://arxiv.org/abs/2509.16169, DOI: https://doi.org/10.1016/j.geomphys.2026.105878.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 This module formalizes the second half of Section 3.0
 (`Paper/Sec3/3.0_Intro_The_gr_and_the_alg.tex`, lines 98–178) of Viacheslav Goncharov,
 *"An easier way to compute 2-cocycles coming from a reduction for semidirect products"*
-(`arXiv:2509.16169`).
+(`arXiv:2509.16169v2`).
 
 ## Main declarations
 
@@ -35,7 +35,7 @@ This module formalizes the second half of Section 3.0
 * `Papers.arxiv_2509_16169.cocycleC1`, `Papers.arxiv_2509_16169.cocycleC2`,
   `Papers.arxiv_2509_16169.gelfandFuchsCocycle`, and
   `Papers.arxiv_2509_16169.combinedCocycle`: the three basis `2`-cocycles `c_1, c_2, c_3` on
-  `\mathfrak{g} = \mathfrak{X}(S^1) \ltimes Lb` (`Eq. (3.8)`), the relation between `c_3` and
+  `\mathfrak{g} = \mathfrak{X}(S^1) \ltimes Lb` (`Eq. (3.9)`), the relation between `c_3` and
   `LieAlgebra.Virasoro.gelfandFuchsCocycle`, and their linear combination
   `c = \lambda_1 c_1 + \lambda_2 c_2 + \lambda_3 c_3`.
 * `Papers.arxiv_2509_16169.combinedCocycle_coboundary_iff_zero`: cohomological linear
@@ -51,8 +51,8 @@ This module formalizes the second half of Section 3.0
 
 ## Source correspondence
 
-* Section 3.0 (`Paper/Sec3/3.0_Intro_The_gr_and_the_alg.tex`), Eqs.– and Proposition (line 167):
-  `cocycleC1`, `cocycleC2`, `gelfandFuchsCocycle`,
+* Section 3.0 (`Paper/Sec3/3.0_Intro_The_gr_and_the_alg.tex`), Eqs. (3.8)–(3.13) and Proposition
+  (line 167): `cocycleC1`, `cocycleC2`, `gelfandFuchsCocycle`,
   `combinedCocycle`, `combinedCocycle_coboundary_iff_zero`, `borelEta`, `LambdaConsistency`,
   `stabilizerElement`, `mem_stabilizer_iff_eq_stabilizerElement`,
   `stabilizerSubalgebra_isCompl_loopBorelIdeal`, `combinedCocycle_eq_zero_on_stabilizer`.
@@ -139,11 +139,11 @@ theorem realTwoCochainEval_mkRealTwoCocycle {L : Type*} [LieRing L] [LieAlgebra 
     realTwoCochainEval (mkRealTwoCocycle B halt hcoc).1 x y = B x y :=
   (TrivialLieModule.equiv ℝ L ℝ).apply_symm_apply (B x y)
 
-/-! ### 2. The Three Basis 2-Cocycles `c_1, c_2, c_3` (`Eq. (3.8)`) -/
+/-! ### 2. The Three Basis 2-Cocycles `c_1, c_2, c_3` (`Eq. (3.9)`) -/
 
 /-- The first `2`-cocycle `c_1((f_1\partial, b_1), (f_2\partial, b_2)) =
 \int_{S^1} x_1 x_2'\,d\theta` on `\mathfrak{X}(S^1) \ltimes Lb`
-(`3.0_Intro_The_gr_and_the_alg.tex`, Eq. (3.8), line 113). -/
+(`3.0_Intro_The_gr_and_the_alg.tex`, Eq. (3.9), line 113). -/
 @[expose] noncomputable def cocycleC1 :
     twoCocycle ℝ DiffBorelLieAlg (TrivialLieModule ℝ DiffBorelLieAlg ℝ) :=
   mkRealTwoCocycle
@@ -223,7 +223,7 @@ theorem realTwoCochainEval_cocycleC1 (u v : DiffBorelLieAlg) :
   realTwoCochainEval_mkRealTwoCocycle _ _ _ u v
 
 /-- The second `2`-cocycle `c_2((f_1\partial, b_1), (f_2\partial, b_2)) =
-\int_{S^1} (f_1'' x_2 - f_2'' x_1)\,d\theta` (`3.0_Intro_The_gr_and_the_alg.tex`, Eq. (3.8),
+\int_{S^1} (f_1'' x_2 - f_2'' x_1)\,d\theta` (`3.0_Intro_The_gr_and_the_alg.tex`, Eq. (3.9),
 line 114). -/
 @[expose] noncomputable def cocycleC2 :
     twoCocycle ℝ DiffBorelLieAlg (TrivialLieModule ℝ DiffBorelLieAlg ℝ) :=
@@ -411,7 +411,7 @@ theorem realTwoCochainEval_cocycleC2 (u v : DiffBorelLieAlg) :
   realTwoCochainEval_mkRealTwoCocycle _ _ _ u v
 
 /-- **The Gelfand–Fuchs 2-cocycle** `c_3((f_1\partial, b_1), (f_2\partial, b_2)) =
-\int_{S^1} (f_1'' f_2' - f_1' f_2'')\,d\theta` (`3.0_Intro_The_gr_and_the_alg.tex`, Eq. (3.8),
+\int_{S^1} (f_1'' f_2' - f_1' f_2'')\,d\theta` (`3.0_Intro_The_gr_and_the_alg.tex`, Eq. (3.9),
 line 115). -/
 @[expose] noncomputable def gelfandFuchsCocycle :
     twoCocycle ℝ DiffBorelLieAlg (TrivialLieModule ℝ DiffBorelLieAlg ℝ) :=
@@ -935,7 +935,7 @@ theorem combinedCocycle_coboundary_iff_zero (l₁ l₂ l₃ : ℝ) :
 
 /-- The functional `\eta \in \mathfrak{g}^*` defined by
 `\langle \eta, (g\partial_\theta, \begin{pmatrix} x & y \\ 0 & -x \end{pmatrix}) \rangle =
-\int_{S^1} y(\theta)\,d\theta` (`3.0_Intro_The_gr_and_the_alg.tex`, Eq. `\label{FuncEx}`). -/
+\int_{S^1} y(\theta)\,d\theta` (`3.0_Intro_The_gr_and_the_alg.tex`, Eq. (3.8)). -/
 @[expose] noncomputable def borelEta : Dual ℝ DiffBorelLieAlg where
   toFun u := circleIntegral (LoopBorelAlg.upper u.left.unop)
   map_add' u v := by simp
@@ -947,7 +947,7 @@ theorem borelEta_apply (u : DiffBorelLieAlg) :
   rfl
 
 /-- Parameter consistency relation `\frac{\lambda_1}{4} + \lambda_2 - 2\lambda_3 = 0`
-(`3.0_Intro_The_gr_and_the_alg.tex`, Eq. `\label{RelationForLambdas}`, line 153). -/
+(`3.0_Intro_The_gr_and_the_alg.tex`, Eq. (3.12), line 153). -/
 @[expose] def LambdaConsistency (l₁ l₂ l₃ : ℝ) : Prop :=
   l₁ / 4 + l₂ - 2 * l₃ = 0
 
@@ -959,8 +959,7 @@ theorem lambdaConsistency_witness : LambdaConsistency 4 1 1 := by
 
 /-- The lift `N_f \in Lb` associated to `f\partial_\theta \in \mathfrak{X}(S^1)`, given by
 `N_f(\theta) = \frac{1}{2}\begin{pmatrix} -f'(\theta) & -a(\lambda_1/2 + \lambda_2) f''(\theta) \\
-0 & f'(\theta) \end{pmatrix}` (`3.0_Intro_The_gr_and_the_alg.tex`, Eq. `\label{LAstab}`,
-line 159). -/
+0 & f'(\theta) \end{pmatrix}` (`3.0_Intro_The_gr_and_the_alg.tex`, Eq. (3.13), line 159). -/
 @[expose] noncomputable def stabilizerLoopLift (l₁ l₂ a : ℝ) (f : SmoothCircleVect) :
     LoopBorelAlg :=
   LoopBorelAlg.mkBorel
@@ -981,7 +980,7 @@ theorem stabilizerLoopLift_upper (l₁ l₂ a : ℝ) (f : SmoothCircleVect) :
         SmoothCircleVect.derivVect (SmoothCircleVect.derivVect f) :=
   LoopBorelAlg.mkBorel_upper _ _
 
-/-- The element `(f\partial_\theta, N_f) \in \mathfrak{g}` (`Eq. \label{LAstab}`). -/
+/-- The element `(f\partial_\theta, N_f) \in \mathfrak{g}` (Eq. (3.13)). -/
 @[expose] noncomputable def stabilizerElement (l₁ l₂ a : ℝ) (f : SmoothCircleVect) :
     DiffBorelLieAlg :=
   LieAlgebra.SemiDirectSum.inl vectFieldDerivation ⟨stabilizerLoopLift l₁ l₂ a f⟩ +
@@ -997,7 +996,7 @@ theorem stabilizerElement_right (l₁ l₂ a : ℝ) (f : SmoothCircleVect) :
     (stabilizerElement l₁ l₂ a f).right = f := by
   simp [stabilizerElement]
 
-/-- **Section 3.0 (`Eq. (3.9)`–`(3.11)`)**: under `LambdaConsistency l₁ l₂ l₃`, every element
+/-- **Section 3.0 (`Eqs. (3.10)–(3.12)`)**: under `LambdaConsistency l₁ l₂ l₃`, every element
 `(f\partial_\theta, N_f)` belongs to the affine coadjoint stabilizer `\mathfrak{g}_{(\eta, a)}`.
 -/
 theorem stabilizerElement_mem_stabilizer {l₁ l₂ l₃ a : ℝ}
@@ -1116,7 +1115,7 @@ theorem stabilizerElement_mem_stabilizer {l₁ l₂ l₃ a : ℝ}
       (SmoothCircleVect.derivVect (SmoothCircleVect.derivVect (SmoothCircleVect.derivVect f)))
       g) * hlam
 
-/-- **Section 3.0 (`3.0_Intro_The_gr_and_the_alg.tex`, Eq. `\label{LAstab}`, lines 158–165)**:
+/-- **Section 3.0 (`3.0_Intro_The_gr_and_the_alg.tex`, Eq. (3.13), lines 158–165)**:
 under `LambdaConsistency l₁ l₂ l₃`, an element `v \in \mathfrak{g}` lies in the affine coadjoint
 stabilizer `\mathfrak{g}_{(\eta, a)}` if and only if `v = (v_{\mathfrak{X}}, N_{v_{\mathfrak{X}}})`.
 -/
@@ -1284,7 +1283,7 @@ theorem combinedCocycle_eq_zero_on_stabilizer {l₁ l₂ l₃ a : ℝ}
       (SmoothCircleVect.derivVect (SmoothCircleVect.derivVect f))
       (SmoothCircleVect.derivVect g)) * hlam
 
-/-- **Section 3.0 (`3.0_Intro_The_gr_and_the_alg.tex`, Eq. `\label{DefOfMultBr}`, line 91)**:
+/-- **Section 3.0 (`3.0_Intro_The_gr_and_the_alg.tex`, Eq. (3.7), line 91)**:
 explicit Lie bracket formula on the centrally extended algebra
 `\widehat{\mathfrak{g}} = (\mathfrak{X}(S^1) \ltimes Lb) \oplus \mathbb{R}`:
 `[(f\partial, b, \delta_1), (g\partial, d, \delta_2)] =
@@ -1309,7 +1308,7 @@ theorem centralExtDiffBorel_bracket_eq (l₁ l₂ l₃ : ℝ) (u v : DiffBorelLi
   refine ⟨rfl, diffBorelLieAlg_bracket_right u v, diffBorelLieAlg_bracket_left_unop u v,
     (TrivialLieModule.equiv ℝ DiffBorelLieAlg ℝ).apply_symm_apply _⟩
 
-/-- **Section 3.0 (`3.0_Intro_The_gr_and_the_alg.tex`, line 176) & Theorem `\label{MainTh}`**:
+/-- **Section 3.0 (`3.0_Intro_The_gr_and_the_alg.tex`, line 176) & Theorem 1**:
 specialization of `residualCocycle_eq_stabCocycle` to `DiffBorelLieAlg`, `loopBorelIdeal`,
 `combinedCocycle l₁ l₂ l₃`, and `borelEta` under `LambdaConsistency l₁ l₂ l₃`: because the central
 `2`-cocycle `c` vanishes identically on `\mathfrak{g}_{(\eta, a)}`, the residual `2`-cocycle
@@ -1356,5 +1355,48 @@ theorem diffBorel_residualCocycle_eq_stabCocycle
     (mem_stabilizer_iff_eq_stabilizerElement hlam (v : DiffBorelLieAlg)).1 v.2
   rw [hu, hv]
   exact combinedCocycle_eq_zero_on_stabilizer hlam _ _
+
+/-- **Section 2.3.1 & Section 3.0**: infinite-dimensional group factorization for
+`DiffBorelGroup = \widetilde{\mathrm{Diff}}^+(S^1) \ltimes LB` with normal subgroup
+`H = \ker(\mathrm{proj}) \cong LB`: any subgroup `S \le \mathrm{DiffBorelGroup}` projecting
+bijectively onto `\mathrm{DiffBorelGroup} \⧸ H` satisfies
+`S \cap H = \{1\}` and `G = S \cdot H = H \cdot S`. -/
+theorem diffBorelGroup_factorization_of_quotientBijective (S : Subgroup DiffBorelGroup)
+    (hbij : Function.Bijective
+      (fun s : S ↦ QuotientGroup.mk (s := DiffBorelGroup.proj.ker) (s : DiffBorelGroup))) :
+    Disjoint S DiffBorelGroup.proj.ker ∧
+      (∀ g : DiffBorelGroup, ∃ (s : S) (h : DiffBorelGroup.proj.ker),
+        g = (s : DiffBorelGroup) * (h : DiffBorelGroup)) ∧
+      (∀ g : DiffBorelGroup, ∃ (h : DiffBorelGroup.proj.ker) (s : S),
+        g = (h : DiffBorelGroup) * (s : DiffBorelGroup)) :=
+  groupFactorization_of_quotientBijective DiffBorelGroup.proj.ker S hbij
+
+/-- Canonical semidirect factorization of `DiffBorelGroup` into
+`S = \mathrm{range}(\mathrm{inr})` and `H = \ker(\mathrm{proj}) \cong LB`. -/
+theorem diffBorelGroup_canonical_factorization :
+    let S := MonoidHom.range DiffBorelGroup.inr
+    Disjoint S DiffBorelGroup.proj.ker ∧
+      (∀ g : DiffBorelGroup, ∃ (s : S) (h : DiffBorelGroup.proj.ker),
+        g = (s : DiffBorelGroup) * (h : DiffBorelGroup)) ∧
+      (∀ g : DiffBorelGroup, ∃ (h : DiffBorelGroup.proj.ker) (s : S),
+        g = (h : DiffBorelGroup) * (s : DiffBorelGroup)) := by
+  refine diffBorelGroup_factorization_of_quotientBijective
+    (MonoidHom.range DiffBorelGroup.inr) ⟨?_, ?_⟩
+  · rintro ⟨_, φ, rfl⟩ ⟨_, ψ, rfl⟩ h
+    have hq : QuotientGroup.mk (s := DiffBorelGroup.proj.ker) (DiffBorelGroup.inr φ) =
+        QuotientGroup.mk (s := DiffBorelGroup.proj.ker) (DiffBorelGroup.inr ψ) := h
+    rw [QuotientGroup.eq] at hq
+    change ((DiffBorelGroup.inr φ)⁻¹ * DiffBorelGroup.inr ψ).diffeo = 1 at hq
+    simp only [DiffBorelGroup.mul_diffeo, DiffBorelGroup.inv_diffeo,
+      DiffBorelGroup.inr_apply] at hq
+    have heq : φ = ψ := inv_mul_eq_one.mp hq
+    subst heq
+    rfl
+  · intro q
+    obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective q
+    refine ⟨⟨DiffBorelGroup.inr g.diffeo, g.diffeo, rfl⟩, ?_⟩
+    rw [QuotientGroup.eq]
+    change ((DiffBorelGroup.inr g.diffeo)⁻¹ * g).diffeo = 1
+    simp [inv_mul_cancel]
 
 end Papers.arxiv_2509_16169

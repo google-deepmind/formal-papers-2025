@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2506.18395"
-  description: "Lean 4 formalization of \"The second moment of Ramanujan sums\" (arXiv:2506.18395)."
+  description: "Lean 4 formalization of \"The second moment of Ramanujan sums\" (arXiv:2506.18395v3)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -19,7 +19,7 @@ sources:
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
-    year: 2025
+    year: 2026
     url: "https://arxiv.org/abs/2506.18395"
     source_category: "arxiv"
     arxiv: "2506.18395"
@@ -56,7 +56,7 @@ status:
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "See README.md ## Formalization Notes (v3 cutoff behavior at 0+, eq. (3.2) functional-equation bound, Case 2 and eq. (3.5) exponent/endpoint, and Remark K missing i); both compiled v3 and sharper v2 C4 bounds are formalized under RH."
+  divergences: "See README.md ## Formalization Notes (cutoff behavior at 0+, Eq. (3.2) functional-equation bound, Subsection 3.3 Case 2 and Eq. (3.5) exponent/endpoint, and Remark 3.1 missing i); both the compiled arXiv:2506.18395v3 C4 bound and a sharper shifted-contour C4 bound are formalized under RH."
 
 review:
   status: "agent-reviewed"

@@ -17,10 +17,10 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 /-!
-# Literal `BaSEDB` Elimination Events, Repaired Lemma 2, and Errata Counterexamples
+# Literal `BaSEDB` Elimination Events, Repaired Lemma 19, and Counterexamples
 
 Formalizes `underlineArms`, `overlineArms`, `paperGoodElimEvent`, `paperAncestorGoodEvent`,
-repaired `lemma_clean_event_2`, and both errata counterexamples.
+repaired `lemma_clean_event_2` (`Lemma 19`), and both discrepancy counterexamples.
 -/
 
 public section
@@ -164,7 +164,8 @@ theorem measurableSet_paperAncestorGoodEvent (d T : ℕ) (P : ContextualBandit d
 @[simp]
 theorem paperAncestorGoodEvent_one (d T : ℕ) (P : ContextualBandit d) (g tGrid : ℕ → ℕ)
     (β L : ℝ) (v : BinCoord d g 1) (obs : ObsVec d T) :
-    paperAncestorGoodEvent d T P g tGrid β L 1 v obs := fun _ hj hlt ↦ by omega
+    paperAncestorGoodEvent d T P g tGrid β L 1 v obs := by
+  rw [paperAncestorGoodEvent_def d T P]; exact fun _ hj hlt ↦ by omega
 
 /-- Recursive step for `paperAncestorGoodEvent` at depth `m + 2`. -/
 @[simp, grind =]
@@ -248,9 +249,9 @@ theorem sub_le_c1Const_of_paperAncestorGoodEvent {d T : ℕ} {P : ContextualBand
   exact abs_le.mpr ⟨by linarith [le_max_right (meanReward P true x) (meanReward P false x)],
     by linarith [le_max_left (meanReward P true x) (meanReward P false x)]⟩
 
-/-! ### Repaired Lemma 2 -/
+/-! ### Repaired Lemma 19 -/
 
-/-- **Repaired Lemma 2 (`\label{lemma:clean-event-2}`, `main.tex:3384`)**: failure bound
+/-- **Repaired Lemma 19** (`main.tex:3384–3389`): failure bound
 `P(E ∩ \mathcal{G}_C ∩ \mathcal{A}_C^c) ≤ 4 m_{C, i}^\star / (T w_i^d)`. -/
 theorem lemma_clean_event_2 {d M T : ℕ} (hT : 1 ≤ T) (P : ContextualBandit d)
     {β L : ℝ} (hf : IsHolderSmooth (meanReward P) β L) {g tGrid : ℕ → ℕ} (hg : ∀ l, 1 ≤ g l)
@@ -507,8 +508,9 @@ private lemma constDetBandit_mem_envClass {b r1 r2 δ₀ : ℝ} (hb0 : 3 / 5 ≤
     rw [Set.eq_empty_of_forall_notMem (s := {x : Fin 1 → ℝ | 0 < |r1 - r2| ∧ |r1 - r2| ≤ δ})
       fun _ hx ↦ not_lt_of_ge hx.2 (lt_of_le_of_lt hδ.2 hgap), measureReal_empty]
 
-/-- **Errata counterexample 1 (`main.tex:3313`)**: with `P_X` uniform on `[0, 3/5]`, `M = T = 2`,
-`g _ = 2`, bin `[1/2, 1]` has `mStar = 1/6 < 2/3` and `cleanVisitEvent` has probability `0`. -/
+/-- **Discrepancy counterexample 1** (`Lemma 18`, `main.tex:3313`): with `P_X` uniform on
+`[0, 3/5]`, `M = T = 2`, `g _ = 2`, bin `[1/2, 1]` has `mStar = 1/6 < 2/3` and `cleanVisitEvent`
+has probability `0`. -/
 theorem exists_grazing_bin_clean_event_1_counterexample :
     ∃ (T M : ℕ) (P : ContextualBandit 1) (g tGrid : ℕ → ℕ) (hg : ∀ l, 1 ≤ g l),
       2 ≤ M ∧ M ≤ T ∧ IsValidBatchGrid M T tGrid ∧
@@ -551,8 +553,9 @@ theorem exists_grazing_bin_clean_event_1_counterexample :
     le_rfl (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num),
     ⟨1, by simp, v, by linarith⟩, by rw [hemp, measureReal_empty]; norm_num⟩
 
-/-- **Errata counterexample 2 (`main.tex:3384`)**: uniform `[0, 1]` covariates, deterministic
-reward `(3/4, 1/2)`, `T = 2^30, t_1 = 2^15` violates the `4 mStar / (T w_1)` failure bound. -/
+/-- **Discrepancy counterexample 2** (`Lemma 19`, `main.tex:3384`): uniform `[0, 1]` covariates,
+deterministic reward `(3/4, 1/2)`, `T = 2^30, t_1 = 2^15` violates the `4 mStar / (T w_1)` failure
+bound. -/
 theorem exists_holder_bias_clean_event_2_counterexample :
     ∃ (T M : ℕ) (P : ContextualBandit 1) (g tGrid : ℕ → ℕ) (hg : ∀ l, 1 ≤ g l)
       (i : ℕ) (v : BinCoord 1 g i),
@@ -689,7 +692,7 @@ theorem exists_holder_bias_clean_event_2_counterexample :
   rw [measureReal_def, measureReal_def]
   exact ENNReal.toReal_mono (measure_ne_top _ _) (measure_mono_ae hclean_sub)
 
-/-- **Asymptotic non-vacuity witness for repaired Lemma 2 (`lemma_clean_event_2`)**: for every
+/-- **Asymptotic non-vacuity witness for repaired Lemma 19 (`lemma_clean_event_2`)**: for every
 `T₀ : ℕ`, there exist `T ≥ T₀`, `M = 2`, a valid batch grid `tGrid`, an environment `P` in
 `envClass 1 1 1 (1 / 4) 4 (1 / 8) 1 ⊤`, and a bin `(1, v)` satisfying all calibration and
 sample-size hypotheses of `lemma_clean_event_2` simultaneously. -/

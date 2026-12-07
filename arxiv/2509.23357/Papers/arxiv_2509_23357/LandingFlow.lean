@@ -13,6 +13,8 @@ module
 public import Papers.arxiv_2509_23357.LandingFlowBase
 
 import PaperLib.Analysis.ODE.BarbalatSplit
+import PaperLib.Analysis.ODE.PeanoLinearGrowth
+import Papers.arxiv_2509_23357.ScoreProjection
 import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.ParametricIntegral
@@ -22,27 +24,28 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Topology.MetricSpace.Thickening
 import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
-import TauCeti.Dynamics.Flow.OfLipschitz
 import TauCeti.Topology.Order.MonotoneConvergence
 
 /-!
 # Positive-Noise ($\sigma > 0$) Denoising Landing Flow
 
 Formalizes Section 4 Theorem 3 (`thm:flowSigmaPositive`, `iclr2026_conference_camera.tex:565-581`,
-proof lines 2289–2351) of `arXiv:2509.23357v2` inside `namespace Papers.«arxiv-2509.23357»` (see
-`Papers/arxiv-2509.23357/LandingFlowErrata.lean` for the two $\mathbb{S}^1$ counterexamples to the
+proof lines 2289–2351) of `arXiv:2509.23357v2` inside `namespace Papers.arxiv_2509_23357` (see
+`Papers/arxiv_2509_23357/LandingFlowErrata.lean` for the two $\mathbb{S}^1$ counterexamples to the
 paper's $\tau_0$ factor-of-$1/2$ and non-gradient claims):
 
 - `mapsTo_tubularNhbd_of_projUniformApprox_lt` and `contDiff_scoreProjector`: tubular
   self-mapping under `ProjUniformApprox` with $\epsilon' < \tau$ and $C^1$ regularity of
   $P_\sigma = \pi_\sigma'$.
-- `flowSigmaPositive_distance_invariance`: global forward ODE existence, tubular sublevel
-  invariance, asymptotic tube attraction to $\mathrm{dist}_{\mathcal{M}}(x) \le
-  (C/\eta + 1)\epsilon'$, and accumulation-point localization for arbitrary $C^2$ vector fields
-  $s$ satisfying `ProjUniformApprox M τ ε' s`.
-- `hasGradientAt_gradientLandingPotential`, `flowSigmaPositive_gradientField`, and
-  `flowSigmaPositive_tweedie`: full Lyapunov convergence and Riemannian gradient bound at
-  accumulation points for $C^2$ gradient fields $s = \nabla g$ (and in particular $s = \pi_\sigma$).
+- `flowSigmaPositive_distance_invariance` and
+  `flowSigmaPositive_scoreUniformApprox_distance_invariance`: global forward ODE existence, tubular
+  sublevel invariance, asymptotic tube attraction to $\mathrm{dist}_{\mathcal{M}}(x) \le
+  (C/\eta + 1)\epsilon'$, and accumulation-point localization for arbitrary $C^1$ vector fields
+  $s$ satisfying `ProjUniformApprox M τ ε' s` or `ScoreUniformApprox μ σ M τ ε s`.
+- `hasGradientAt_gradientLandingPotential`, `flowSigmaPositive_gradientField`,
+  `flowSigmaPositive_scoreUniformApprox_gradientField`, and `flowSigmaPositive_tweedie`: full
+  Lyapunov convergence and Riemannian gradient bound at accumulation points for $C^1$ gradient
+  fields $s = \nabla g$ (and in particular $s = \pi_\sigma$).
 -/
 
 public section
@@ -589,6 +592,197 @@ lemma exists_cutoff_lipschitz_landingField {d : ℕ}
           image_eq_zero_of_notMem_tsupport hzK, zero_smul, zero_smul, sub_self, norm_zero]
         exact mul_nonneg (le_trans (by positivity) (le_max_left _ _)) dist_nonneg
 
+private lemma exists_cutoff_continuous_bounded_landingField {d : ℕ}
+    {M : Set (Euc (Fin d))} (hM_ne : M.Nonempty) (hM_comp : IsCompact M)
+    {τ η L r_max : ℝ} (hr_max_lt : r_max < τ)
+    {s : Euc (Fin d) → Euc (Fin d)} (hs_cd : ContDiffOn ℝ 1 s (tubularNhbd M τ))
+    (hs_maps : MapsTo s (tubularNhbd M τ) (tubularNhbd M τ))
+    {f : Euc (Fin d) → ℝ}
+    (hL : ∀ x ∈ tubularNhbd M τ, ∀ y ∈ tubularNhbd M τ, ‖∇ f x - ∇ f y‖ ≤ L * ‖x - y‖)
+    {x₀ : Euc (Fin d)} (hx₀_r : Metric.infDist x₀ M ≤ r_max) :
+    let K₀ : Set (Euc (Fin d)) := {y | Metric.infDist y M ≤ r_max}
+    ∃ (χ : Euc (Fin d) → ℝ) (B_V : ℝ),
+      0 ≤ B_V ∧
+      (∀ y, χ y ∈ Icc (0 : ℝ) 1) ∧
+      (∀ y ∈ K₀, χ y = 1) ∧
+      Continuous (fun y ↦ χ y • landingField s f η y) ∧
+      (∀ y, ‖χ y • landingField s f η y‖ ≤ B_V) := by
+  intro K₀
+  have hK₀_comp : IsCompact K₀ := isCompact_infDist_le_tube hM_ne hM_comp r_max
+  have hK₀_sub : K₀ ⊆ tubularNhbd M τ := fun y hy ↦
+    (mem_tubularNhbd_iff_infDist_lt hM_ne).mpr
+      ((show Metric.infDist y M ≤ r_max from hy).trans_lt hr_max_lt)
+  obtain ⟨χ, hχ_cd, hχ_range, hχ_one, hχ_cpt, hχ_tsupp⟩ :=
+    hK₀_comp.exists_contDiff_cutoff (isOpen_tubularNhbd M τ) hK₀_sub
+  let K₁ : Set (Euc (Fin d)) := tsupport χ
+  have hx₀_K₁ : x₀ ∈ K₁ := subset_tsupport χ (Function.mem_support.mpr
+    ((interior_subset (hχ_one hx₀_r) : χ x₀ = 1) ▸ one_ne_zero))
+  have hs_cont : ContinuousOn s (tubularNhbd M τ) := hs_cd.continuousOn
+  have hds_cont : ContinuousOn (fderiv ℝ s) (tubularNhbd M τ) :=
+    continuousOn_fderiv_of_contDiffOn one_ne_zero (isOpen_tubularNhbd M τ) hs_cd
+  have hg_cont : ContinuousOn (∇ f) (tubularNhbd M τ) :=
+    (LipschitzOnWith.of_dist_le_mul (K := (max L 0).toNNReal) fun y hy z hz ↦ by
+      rw [Real.coe_toNNReal _ (le_max_right L 0), dist_eq_norm, dist_eq_norm]
+      exact (hL y hy z hz).trans
+        (mul_le_mul_of_nonneg_right (le_max_left L 0) (norm_nonneg _))).continuousOn
+  have hV_cont : ContinuousOn (landingField s f η) (tubularNhbd M τ) :=
+    (hds_cont.clm_apply (hg_cont.comp hs_cont hs_maps)).neg.add
+      ((hs_cont.sub continuousOn_id).const_smul η)
+  obtain ⟨z_V, _, hz_V⟩ :=
+    hχ_cpt.isCompact.exists_isMaxOn ⟨x₀, hx₀_K₁⟩ ((hV_cont.mono hχ_tsupp).norm)
+  let B_V : ℝ := max ‖landingField s f η z_V‖ 0
+  have hB_V0 : 0 ≤ B_V := le_max_right _ _
+  have hB_V : ∀ y ∈ K₁, ‖landingField s f η y‖ ≤ B_V := fun y hy ↦ (hz_V hy).trans (le_max_left _ _)
+  let v_cut : Euc (Fin d) → Euc (Fin d) := fun y ↦ χ y • landingField s f η y
+  have hv_cont : Continuous v_cut := by
+    rw [continuous_iff_continuousAt]
+    intro y
+    by_cases hy : y ∈ tubularNhbd M τ
+    · exact ((hχ_cd.continuous.continuousOn.smul hV_cont).continuousAt
+        ((isOpen_tubularNhbd M τ).mem_nhds hy))
+    · have hy_not_K₁ : y ∈ (tsupport χ)ᶜ := fun hmem ↦ hy (hχ_tsupp hmem)
+      have hzero : v_cut =ᶠ[𝓝 y] (0 : Euc (Fin d) → Euc (Fin d)) := by
+        filter_upwards [(isClosed_tsupport χ).isOpen_compl.mem_nhds hy_not_K₁] with z hz
+        simp [v_cut, image_eq_zero_of_notMem_tsupport hz]
+      exact continuousAt_const.congr hzero.symm
+  have hv_bd : ∀ y, ‖v_cut y‖ ≤ B_V := fun y ↦ by
+    by_cases hy : y ∈ K₁
+    · rw [show v_cut y = χ y • landingField s f η y from rfl, norm_smul,
+        Real.norm_of_nonneg (hχ_range ⟨y, rfl⟩).1]
+      exact (mul_le_mul (hχ_range ⟨y, rfl⟩).2 (hB_V y hy) (norm_nonneg _) zero_le_one).trans_eq
+        (one_mul _)
+    · simp only [v_cut, image_eq_zero_of_notMem_tsupport hy, zero_smul, norm_zero]
+      exact hB_V0
+  exact ⟨χ, B_V, hB_V0, fun y ↦ hχ_range ⟨y, rfl⟩,
+    fun y hy ↦ interior_subset (hχ_one hy), hv_cont, hv_bd⟩
+
+private lemma exists_forwardRay_hasDerivAt_of_continuous_bounded {d : ℕ}
+    {v : Euc (Fin d) → Euc (Fin d)} (hv_cont : Continuous v)
+    {B : ℝ} (hB : 0 ≤ B) (hv_bd : ∀ y, ‖v y‖ ≤ B) (x₀ : Euc (Fin d)) :
+    ∃ x : ℝ → Euc (Fin d),
+      x 0 = x₀ ∧
+      HasDerivWithinAt x (v (x 0)) (Icc (0 : ℝ) 1) 0 ∧
+      ∀ t > 0, HasDerivAt x (v (x t)) t := by
+  let g : ℝ → Euc (Fin d) → Euc (Fin d) := fun _ y ↦ v y
+  let F : ℕ → Euc (Fin d) → ℝ → Euc (Fin d) :=
+    fun n ξ ↦ ODE.linearGrowthFlow g (n : ℝ) ((n : ℝ) + 1) ξ
+  let stepPt : ℕ → Euc (Fin d) := Nat.rec x₀ (fun n prev ↦ F n prev ((n : ℝ) + 1))
+  let seg : ℕ → ℝ → Euc (Fin d) := fun n ↦ F n (stepPt n)
+  let fwd : ℝ → Euc (Fin d) := fun t ↦ seg (Nat.floor t) t
+  have hg_cont : ∀ n : ℕ, ContinuousOn (uncurry g) (Icc (n : ℝ) ((n : ℝ) + 1) ×ˢ univ) :=
+    fun _ ↦ (hv_cont.comp continuous_snd).continuousOn
+  have hg_bd : ∀ n : ℕ, ∀ t ∈ Icc (n : ℝ) ((n : ℝ) + 1), ∀ y, ‖g t y‖ ≤ B * (1 + ‖y‖) :=
+    fun _ _ _ y ↦ (hv_bd y).trans (le_mul_of_one_le_right hB (by linarith [norm_nonneg y]))
+  have hseg_init : ∀ n : ℕ, seg n (n : ℝ) = stepPt n :=
+    fun n ↦ ODE.linearGrowthFlow_init g (n : ℝ) ((n : ℝ) + 1) (stepPt n)
+  have hseg_succ : ∀ n : ℕ, seg n ((n : ℝ) + 1) = stepPt (n + 1) := fun _ ↦ rfl
+  have hseg_deriv : ∀ n : ℕ, ∀ t ∈ Icc (n : ℝ) ((n : ℝ) + 1),
+      HasDerivWithinAt (seg n) (v (seg n t)) (Icc (n : ℝ) ((n : ℝ) + 1)) t := fun n ↦
+    ODE.hasDerivWithinAt_linearGrowthFlow (by linarith) hB (hg_cont n) (hg_bd n) (stepPt n)
+  have hfwd_eqOn : ∀ n : ℕ, EqOn fwd (seg n) (Icc (n : ℝ) ((n : ℝ) + 1)) := by
+    intro n s hs
+    rcases eq_or_lt_of_le hs.2 with rfl | hs_lt
+    · have hfl : Nat.floor ((n : ℝ) + 1) = n + 1 := by
+        rw [show (n : ℝ) + 1 = ((n + 1 : ℕ) : ℝ) by push_cast; ring, Nat.floor_natCast]
+      dsimp [fwd]
+      rw [hfl, hseg_succ n, show (n : ℝ) + 1 = ((n + 1 : ℕ) : ℝ) by push_cast; ring]
+      exact hseg_init (n + 1)
+    · have hfl : Nat.floor s = n :=
+        (Nat.floor_eq_iff ((Nat.cast_nonneg n).trans hs.1)).mpr ⟨hs.1, hs_lt⟩
+      dsimp [fwd]
+      rw [hfl]
+  have hfwd0 : fwd 0 = x₀ := by
+    dsimp [fwd]; rw [Nat.floor_zero]
+    simpa [stepPt] using hseg_init 0
+  have hfwd_right : HasDerivWithinAt fwd (v (fwd 0)) (Icc (0 : ℝ) 1) 0 := by
+    have h0_mem : (0 : ℝ) ∈ Icc ((0 : ℕ) : ℝ) (((0 : ℕ) : ℝ) + 1) := by norm_num
+    have hd := (hseg_deriv 0 0 h0_mem).congr (fun s hs ↦ hfwd_eqOn 0 (by simpa using hs))
+      (hfwd_eqOn 0 h0_mem)
+    simpa [hfwd_eqOn 0 h0_mem] using hd
+  refine ⟨fwd, hfwd0, hfwd_right, fun t ht ↦ ?_⟩
+  let n : ℕ := Nat.floor t
+  have hn_le : (n : ℝ) ≤ t := Nat.floor_le ht.le
+  have ht_lt : t < (n : ℝ) + 1 := Nat.lt_floor_add_one t
+  rcases eq_or_lt_of_le hn_le with h_eq | hn_lt
+  · have hn_ne : n ≠ 0 := by
+      intro h0; rw [h0] at h_eq; simp at h_eq; linarith
+    obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero hn_ne
+    have ht_eq : t = (m : ℝ) + 1 := by rw [← h_eq, hm]; push_cast; ring
+    have hmem_left : t ∈ Icc (m : ℝ) ((m : ℝ) + 1) := ⟨by linarith, ht_eq.le⟩
+    have hmem_right : t ∈ Icc ((m : ℝ) + 1) ((m : ℝ) + 2) := ⟨ht_eq.ge, by linarith⟩
+    have hd_left : HasDerivWithinAt fwd (v (fwd t)) (Icc (m : ℝ) ((m : ℝ) + 1)) t := by
+      have hd := (hseg_deriv m t hmem_left).congr (fun s hs ↦ hfwd_eqOn m hs)
+        (hfwd_eqOn m hmem_left)
+      rwa [← hfwd_eqOn m hmem_left] at hd
+    have hd_right : HasDerivWithinAt fwd (v (fwd t)) (Icc ((m : ℝ) + 1) ((m : ℝ) + 2)) t := by
+      have hIcc :
+          Icc ((m + 1 : ℕ) : ℝ) (((m + 1 : ℕ) : ℝ) + 1) = Icc ((m : ℝ) + 1) ((m : ℝ) + 2) := by
+        rw [Nat.cast_add, Nat.cast_one, add_assoc]; norm_num
+      have hmem' : t ∈ Icc ((m + 1 : ℕ) : ℝ) (((m + 1 : ℕ) : ℝ) + 1) := hIcc.symm ▸ hmem_right
+      have hd := (hseg_deriv (m + 1) t hmem').congr
+        (fun s hs ↦ hfwd_eqOn (m + 1) hs) (hfwd_eqOn (m + 1) hmem')
+      rw [hIcc] at hd
+      rwa [← hfwd_eqOn (m + 1) hmem'] at hd
+    have hd_union := hd_left.union hd_right
+    rw [Icc_union_Icc_eq_Icc (by linarith) (by linarith)] at hd_union
+    exact hd_union.hasDerivAt (Icc_mem_nhds (by linarith) (by linarith))
+  · have hmem : t ∈ Icc (n : ℝ) ((n : ℝ) + 1) := ⟨hn_lt.le, ht_lt.le⟩
+    have hd := (hseg_deriv n t hmem).congr (fun s hs ↦ hfwd_eqOn n hs) (hfwd_eqOn n hmem)
+    rw [← hfwd_eqOn n hmem] at hd
+    exact hd.hasDerivAt (Icc_mem_nhds hn_lt ht_lt)
+
+private lemma exists_global_hasDerivAt_of_continuous_bounded {d : ℕ}
+    {v : Euc (Fin d) → Euc (Fin d)} (hv_cont : Continuous v)
+    {B : ℝ} (hB : 0 ≤ B) (hv_bd : ∀ y, ‖v y‖ ≤ B) (x₀ : Euc (Fin d)) :
+    ∃ x : ℝ → Euc (Fin d), x 0 = x₀ ∧ ∀ t : ℝ, HasDerivAt x (v (x t)) t := by
+  obtain ⟨fwd, hfwd0, hfwd_right, hfwd_pos⟩ :=
+    exists_forwardRay_hasDerivAt_of_continuous_bounded hv_cont hB hv_bd x₀
+  obtain ⟨bwd, hbwd0, hbwd_right, hbwd_pos⟩ :=
+    exists_forwardRay_hasDerivAt_of_continuous_bounded hv_cont.neg hB
+      (fun y ↦ by simpa only [Pi.neg_apply, norm_neg] using hv_bd y) x₀
+  let x : ℝ → Euc (Fin d) := fun t ↦ if 0 ≤ t then fwd t else bwd (-t)
+  have hx0 : x 0 = x₀ := by simp [x, hfwd0]
+  refine ⟨x, hx0, fun t ↦ ?_⟩
+  rcases lt_trichotomy t 0 with ht_neg | rfl | ht_pos
+  · have h_ev : x =ᶠ[𝓝 t] fun s ↦ bwd (-s) := by
+      filter_upwards [Iio_mem_nhds ht_neg] with s hs
+      simp [x, not_le.mpr hs]
+    have hd_comp : HasDerivAt (fun s ↦ bwd (-s)) (v (bwd (-t))) t :=
+      ((hbwd_pos (-t) (neg_pos.mpr ht_neg)).scomp t (hasDerivAt_neg t)).congr_deriv (by simp)
+    have hxt : x t = bwd (-t) := by simp [x, not_le.mpr ht_neg]
+    rw [hxt]
+    exact hd_comp.congr_of_eventuallyEq h_ev
+  · have heq_right : EqOn x fwd (Icc (0 : ℝ) 1) := fun s hs ↦ by simp [x, hs.1]
+    have heq_left : EqOn x (fun s ↦ bwd (-s)) (Icc (-1 : ℝ) 0) := fun s hs ↦ by
+      rcases eq_or_lt_of_le hs.2 with rfl | hs_lt
+      · simp [x, hfwd0, hbwd0]
+      · simp [x, not_le.mpr hs_lt]
+    have hd_right : HasDerivWithinAt x (v (x 0)) (Icc (0 : ℝ) 1) 0 := by
+      have hx_0 : x 0 = fwd 0 := by simp [x]
+      rw [hx_0]
+      exact hfwd_right.congr heq_right hx_0
+    have hd_left : HasDerivWithinAt x (v (x 0)) (Icc (-1 : ℝ) 0) 0 := by
+      have hd_bwd : HasDerivWithinAt (fun s ↦ bwd (-s)) (v (bwd 0)) (Icc (-1 : ℝ) 0) 0 := by
+        have hbwd_right' : HasDerivWithinAt bwd ((-v) (bwd (-0))) (Icc (0 : ℝ) 1) (-0) := by
+          simpa only [neg_zero] using hbwd_right
+        have hcomp : HasDerivWithinAt (fun s ↦ bwd (-s)) ((-1 : ℝ) • ((-v) (bwd (-0))))
+            (Icc (-1 : ℝ) 0) 0 :=
+          hbwd_right'.scomp 0 (hasDerivAt_neg (0 : ℝ)).hasDerivWithinAt
+            (fun s hs ↦ ⟨by linarith [hs.2], by linarith [hs.1]⟩)
+        exact hcomp.congr_deriv (by simp [neg_zero])
+      have hxb0 : x 0 = bwd (-0) := by simp [x, hfwd0, hbwd0]
+      rw [show x 0 = bwd 0 by simpa using hxb0]
+      exact hd_bwd.congr heq_left hxb0
+    have hd_union := hd_left.union hd_right
+    rw [Icc_union_Icc_eq_Icc (by norm_num) (by norm_num)] at hd_union
+    exact hd_union.hasDerivAt (Icc_mem_nhds (by norm_num) (by norm_num))
+  · have h_ev : x =ᶠ[𝓝 t] fwd := by
+      filter_upwards [Ioi_mem_nhds ht_pos] with s hs
+      simp [x, hs.le]
+    have hxt : x t = fwd t := by simp [x, ht_pos.le]
+    rw [hxt]
+    exact (hfwd_pos t ht_pos).congr_of_eventuallyEq h_ev
+
 private lemma sqDist_deriv_nonpos_of_ge_tauInv {d k r : ℕ} {τ₀ M_bound : ℝ}
     {M : Set (Euc (Fin d))} (hM : InManifoldClass k r τ₀ M_bound M) (hr : 2 ≤ r)
     {τ ε' η C : ℝ} (hτ_lt : ENNReal.ofReal τ < Metric.federerReachEdist M) (hη : 0 < η)
@@ -710,7 +904,7 @@ lemma sublevel_invariance_of_sqDist_deriv {d k r : ℕ} {τ₀ M_bound : ℝ}
   linarith [ht₀_mem.2, ht₁_mem.2]
 
 /-- Section 4 Theorem 3 (`thm:flowSigmaPositive`, distance invariance and asymptotic tube
-attraction): for any $C^2$ vector field $s$ satisfying `ProjUniformApprox M τ ε' s` with
+attraction): for any $C^1$ vector field $s$ satisfying `ProjUniformApprox M τ ε' s` with
 $(C/\eta + 1)\epsilon' < \tau$, the denoising landing flow starting in $\mathcal{T}(\tau)$ exists
 globally for all $t \ge 0$, preserves sublevel tubes $\mathrm{dist}_{\mathcal{M}}(x(t)) \le
 \max\{\mathrm{dist}_{\mathcal{M}}(x_0), (C/\eta + 1)\epsilon'\}$, attracts trajectories into
@@ -723,7 +917,7 @@ theorem flowSigmaPositive_distance_invariance {d k r : ℕ} {τ₀ M_bound : ℝ
     {τ ε' η C L : ℝ} (hτ_lt : ENNReal.ofReal τ < Metric.federerReachEdist M)
     (hη : 0 < η) (hC0 : 0 ≤ C) (hε' : 0 ≤ ε') (hτ_inv_lt : (C / η + 1) * ε' < τ)
     {s : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
-    (hs_cd : ContDiffOn ℝ 2 s (tubularNhbd M τ)) (hs_approx : ProjUniformApprox M τ ε' s)
+    (hs_cd : ContDiffOn ℝ 1 s (tubularNhbd M τ)) (hs_approx : ProjUniformApprox M τ ε' s)
     {f : EuclideanSpace ℝ (Fin d) → ℝ}
     (hC : ∀ y ∈ tubularNhbd M τ, ‖∇ f y‖ ≤ C)
     (hL : ∀ x ∈ tubularNhbd M τ, ∀ y ∈ tubularNhbd M τ, ‖∇ f x - ∇ f y‖ ≤ L * ‖x - y‖)
@@ -746,16 +940,11 @@ theorem flowSigmaPositive_distance_invariance {d k r : ℕ} {τ₀ M_bound : ℝ
   have hs_C : ∀ y ∈ tubularNhbd M τ, ‖∇ f (s y)‖ ≤ C := fun y hy ↦ hC (s y) (hs_maps hy)
   let r_max : ℝ := max (Metric.infDist x₀ M) τ_inv
   have hr_max_lt : r_max < τ := max_lt ((mem_tubularNhbd_iff_infDist_lt hM.1).mp hx₀) hτ_inv_lt
-  obtain ⟨χ, K_cut, hχ_range, hχ_one, hv_lip⟩ :=
-    exists_cutoff_lipschitz_landingField hM.1 hM.2.1 hη hC0 hr_max_lt hs_cd.continuousOn
-      (continuousOn_fderiv_of_contDiffOn (by norm_num) (isOpen_tubularNhbd M τ) hs_cd)
-      (fun _ hK hKU ↦ lipschitz_pair_of_contDiffOn_two (isOpen_tubularNhbd M τ) hK hKU hs_cd)
-      hs_maps hC hL (le_max_left _ _)
-  let x : ℝ → Euc (Fin d) := fun t ↦
-    TauCeti.flowOfLipschitz (fun y ↦ χ y • landingField s f η y) hv_lip t x₀
-  have hx0 : x 0 = x₀ := Flow.map_zero_apply _ x₀
-  have hx_vcut : ∀ t, HasDerivAt x (χ (x t) • landingField s f η (x t)) t :=
-    fun t ↦ TauCeti.hasDerivAt_flowOfLipschitz hv_lip x₀ t
+  obtain ⟨χ, B_V, hB_V0, hχ_range, hχ_one, hv_cont, hv_bd⟩ :=
+    exists_cutoff_continuous_bounded_landingField hM.1 hM.2.1 hr_max_lt hs_cd hs_maps hL
+      (le_max_left _ _)
+  obtain ⟨x, hx0, hx_vcut⟩ :=
+    exists_global_hasDerivAt_of_continuous_bounded hv_cont hB_V0 hv_bd x₀
   have hdist_le : ∀ t ≥ 0, Metric.infDist (x t) M ≤ r_max := fun t ht ↦ by
     have h1 := sublevel_invariance_of_sqDist_deriv hM hr hτ_lt hη hτ_inv_lt hs_approx hs_C
       (fun y ↦ (hχ_range y).1) hx_vcut (hx0 ▸ (mem_tubularNhbd_iff_infDist_lt hM.1).mp hx₀) ht
@@ -822,18 +1011,18 @@ theorem flowSigmaPositive_distance_invariance {d k r : ℕ} {τ₀ M_bound : ℝ
   exact ⟨hinf_le, (mem_tubularNhbd_iff_infDist_lt hM.1).mpr (hinf_le.trans_lt hτ_inv_lt)⟩
 
 /-- Gradient identity for the gradient-field landing potential
-$V(x) = f(s(x)) + \eta(\frac{1}{2}\|x\|^2 - g(x))$ when $s = \nabla g$ is $C^2$ on an open set. -/
+$V(x) = f(s(x)) + \eta(\frac{1}{2}\|x\|^2 - g(x))$ when $s = \nabla g$ is $C^1$ on an open set. -/
 theorem hasGradientAt_gradientLandingPotential {d : ℕ}
     {U : Set (EuclideanSpace ℝ (Fin d))} (hU : IsOpen U)
     {s : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
     {f g : EuclideanSpace ℝ (Fin d) → ℝ} (η : ℝ)
-    (hs_cd : ContDiffOn ℝ 2 s U) (hg_diff : DifferentiableOn ℝ g U)
+    (hs_cd : ContDiffOn ℝ 1 s U) (hg_diff : DifferentiableOn ℝ g U)
     (hs_grad : ∀ x ∈ U, s x = ∇ g x)
     {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ U) (hf_sx : DifferentiableAt ℝ f (s x)) :
     HasGradientAt (fun z ↦ f (s z) + η * ((1 / 2 : ℝ) * ‖z‖ ^ 2 - g z))
       (landingNegField s f η x) x := by
   have hs_diff : DifferentiableAt ℝ s x :=
-    (hs_cd.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)
+    (hs_cd.contDiffAt (hU.mem_nhds hx)).differentiableAt one_ne_zero
   have hsym : (fderiv ℝ s x : Euc (Fin d) →ₗ[ℝ] Euc (Fin d)).IsSymmetric :=
     TauCeti.isSymmetric_of_hasFDerivAt_gradient
       (Filter.Eventually.mono (hU.mem_nhds hx) fun z hz ↦ hg_diff.differentiableAt (hU.mem_nhds hz))
@@ -920,7 +1109,7 @@ private lemma riemannianGrad_le_of_landingNegField_eq_zero {d k r : ℕ} {τ₀ 
   change ‖riemannianGrad M f (Metric.nearestPointProj M xStar)‖ ≤ φ t_tilde + 0 at hacc; linarith
 
 /-- Section 4 Theorem 3 (`thm:flowSigmaPositive`, gradient-field case): when $s = \nabla g$ is
-$C^2$ on $\mathcal{T}(\tau)$ and satisfies `ProjUniformApprox M τ ε' s` with
+$C^1$ on $\mathcal{T}(\tau)$ and satisfies `ProjUniformApprox M τ ε' s` with
 $(C/\eta + 1)\epsilon' < \tau$, the Lyapunov potential $V(x) = f(s(x)) +
 \eta(\frac{1}{2}\|x\|^2 - g(x))$ decreases monotonically along trajectories with
 $\frac{d}{dt} V(x(t)) = -\|G_s^\eta(x(t))\|^2$, every accumulation point $x_*$ satisfies
@@ -933,7 +1122,7 @@ theorem flowSigmaPositive_gradientField {d k r : ℕ} {τ₀ M_bound : ℝ}
     {τ ε' η C L : ℝ} (hτ_pos : 0 < τ) (hτ_lt : ENNReal.ofReal τ < Metric.federerReachEdist M)
     (hη : 0 < η) (hC0 : 0 ≤ C) (hL0 : 0 ≤ L) (hε' : 0 ≤ ε') (hτ_inv_lt : (C / η + 1) * ε' < τ)
     {s : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
-    (hs_cd : ContDiffOn ℝ 2 s (tubularNhbd M τ)) (hs_approx : ProjUniformApprox M τ ε' s)
+    (hs_cd : ContDiffOn ℝ 1 s (tubularNhbd M τ)) (hs_approx : ProjUniformApprox M τ ε' s)
     {f g : EuclideanSpace ℝ (Fin d) → ℝ}
     (hf_diff : DifferentiableOn ℝ f (tubularNhbd M τ))
     (hg_diff : DifferentiableOn ℝ g (tubularNhbd M τ))
@@ -967,7 +1156,7 @@ theorem flowSigmaPositive_gradientField {d k r : ℕ} {τ₀ M_bound : ℝ}
   have hs_maps : MapsTo s (tubularNhbd M τ) (tubularNhbd M τ) :=
     mapsTo_tubularNhbd_of_projUniformApprox_lt hM.1 hM.2.1.isClosed hτ_lt.le hε'_lt_τ hs_approx
   have hds_cont : ContinuousOn (fderiv ℝ s) (tubularNhbd M τ) :=
-    continuousOn_fderiv_of_contDiffOn (by norm_num) (isOpen_tubularNhbd M τ) hs_cd
+    continuousOn_fderiv_of_contDiffOn one_ne_zero (isOpen_tubularNhbd M τ) hs_cd
   have hV_deriv : ∀ t ≥ 0, HasDerivAt (V ∘ x) (-‖landingNegField s f η (x t)‖ ^ 2) t := by
     intro t ht; have hxt_U := (hx_ode t ht).2
     have hf_sx : DifferentiableAt ℝ f (s (x t)) :=
@@ -1069,17 +1258,16 @@ theorem flowSigmaPositive_tweedie {d k r : ℕ} {τ₀ M_bound : ℝ}
             2 * ((1 + C / η) * invReach M) / (1 - τ * invReach M) * C) * ε' := by
   let g : Euc (Fin d) → ℝ :=
     fun z ↦ (1 / 2 : ℝ) * ‖z‖ ^ 2 + σ ^ 2 * Real.log (blurredDensity μ σ z)
-  have htw_cd2 : ContDiff ℝ 2 (tweedieScore μ σ) :=
-    (contDiff_succ_iff_fderiv (n := (1 : ℕ))).mpr
+  have htw_cd1 : ContDiff ℝ 1 (tweedieScore μ σ) :=
+    contDiff_one_iff_fderiv.mpr
       ⟨fun z ↦ (hasFDerivAt_tweedieScore (μ := μ) hσ z).differentiableAt,
-        fun h ↦ absurd h (by decide),
         (funext fun z ↦ fderiv_tweedieScore_eq_scoreProjector (μ := μ) hσ z) ▸
-          contDiff_scoreProjector (μ := μ) hσ⟩
+          (contDiff_scoreProjector (μ := μ) hσ).continuous⟩
   have hV_eq : (fun z ↦ f (tweedieScore μ σ z) + η * ((1 / 2 : ℝ) * ‖z‖ ^ 2 - g z)) =
       regularizedObjective μ σ f η := funext fun z ↦ by
     rw [regularizedObjective_def, smoothedSqDist_def]; dsimp [g]; ring
   obtain ⟨x, hx0, hx_ode, hdist, hattr, hV_d, hcl, hcl_prop⟩ :=
-    flowSigmaPositive_gradientField hM hr hτ_pos hτ_lt hη hC0 hL0 hε' hτ_inv_lt htw_cd2.contDiffOn
+    flowSigmaPositive_gradientField hM hr hτ_pos hτ_lt hη hC0 hL0 hε' hτ_inv_lt htw_cd1.contDiffOn
       hs_approx hf_diff
       (fun z _ ↦ (hasGradientAt_half_norm_sq_add_log_blurredDensity (μ := μ) hσ z
         ).differentiableAt.differentiableWithinAt)
@@ -1088,6 +1276,157 @@ theorem flowSigmaPositive_tweedie {d k r : ℕ} {τ₀ M_bound : ℝ}
       hC hL hx₀
   exact ⟨x, hx0, hx_ode, hdist, hattr, fun t ht ↦ hV_eq ▸ hV_d t ht, hcl, hcl_prop⟩
 
+/-- Section 4 Theorem 3 (`thm:flowSigmaPositive`, direct `ScoreUniformApprox` distance
+invariance): for a compact $C^3$ submanifold $\mathcal{M}$ with strictly positive $C^3$ manifold
+density $\rho$ and $\tau \in (0, \tau_{\mathcal{M}})$, there exist $K > 0$ and $\bar{\sigma} > 0$
+such that for any $\epsilon \ge 0$, $\sigma \in (0, \bar{\sigma})$, and $C^1$ vector field $s$
+satisfying `ScoreUniformApprox μ σ M τ ε s` with $(C/\eta + 1)\epsilon' < \tau$
+($\epsilon' := \epsilon + K\sigma\lvert\log\sigma\rvert^3$), the denoising landing flow starting in
+$\mathcal{T}(\tau)$ exists globally for $t \ge 0$, remains in $\mathcal{T}(\tau)$, is attracted to
+$\{y \mid \mathrm{dist}_{\mathcal{M}}(y) \le (C/\eta + 1)\epsilon'\}$, and has all forward
+accumulation points inside $\{y \mid \mathrm{dist}_{\mathcal{M}}(y) \le (C/\eta + 1)\epsilon'\}$. -/
+theorem flowSigmaPositive_scoreUniformApprox_distance_invariance {d k r : ℕ} {τ₀ M_bound : ℝ}
+    {M : Set (EuclideanSpace ℝ (Fin d))} (hM : InManifoldClass k r τ₀ M_bound M) (hr : 3 ≤ r)
+    {μ : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMeasure μ]
+    {ρ : EuclideanSpace ℝ (Fin d) → ℝ}
+    (hμ : HasSmoothManifoldDensity k 3 M μ ρ) (hρ_pos : ∀ p ∈ M, 0 < ρ p)
+    {τ : ℝ} (hτ_pos : 0 < τ) (hτ_lt : ENNReal.ofReal τ < Metric.federerReachEdist M) :
+    ∃ K > 0, ∃ σBar > 0,
+      ∀ {ε σ η C L : ℝ}
+        (_hε : 0 ≤ ε) (_hσ : σ ∈ Set.Ioo 0 σBar) (_hη : 0 < η) (_hC0 : 0 ≤ C) (_hL0 : 0 ≤ L)
+        (_hτ_inv_lt : (C / η + 1) * (ε + K * (σ * |Real.log σ| ^ 3)) < τ)
+        {s : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
+        (_hs_cd : ContDiffOn ℝ 1 s (tubularNhbd M τ))
+        (_hs_approx : ScoreUniformApprox μ σ M τ ε s)
+        {f : EuclideanSpace ℝ (Fin d) → ℝ}
+        (_hC : ∀ y ∈ tubularNhbd M τ, ‖∇ f y‖ ≤ C)
+        (_hL : ∀ x ∈ tubularNhbd M τ, ∀ y ∈ tubularNhbd M τ, ‖∇ f x - ∇ f y‖ ≤ L * ‖x - y‖)
+        {x₀ : EuclideanSpace ℝ (Fin d)} (_hx₀ : x₀ ∈ tubularNhbd M τ),
+        let ε' := ε + K * (σ * |Real.log σ| ^ 3)
+        let τ_inv := (C / η + 1) * ε'
+        ∃ x : ℝ → EuclideanSpace ℝ (Fin d),
+          x 0 = x₀ ∧
+          (∀ t ≥ 0, HasDerivAt x (landingField s f η (x t)) t ∧ x t ∈ tubularNhbd M τ) ∧
+          (∀ t ≥ 0, Metric.infDist (x t) M ≤ max (Metric.infDist x₀ M) τ_inv) ∧
+          (∀ δ > 0, ∃ T ≥ 0, ∀ t ≥ T, Metric.infDist (x t) M < τ_inv + δ) ∧
+          (∃ xStar, MapClusterPt xStar atTop x) ∧
+          ∀ xStar, MapClusterPt xStar atTop x →
+            Metric.infDist xStar M ≤ τ_inv ∧ xStar ∈ tubularNhbd M τ := by
+  obtain ⟨K, hK, σBar, hσBar, hthm1⟩ := uniformScoreProjectionJacobian_tweedie hM.1 hM.2.1
+    (Manifold.isEmbeddedSubmanifold_mono_regularity (by exact_mod_cast hr) hM.2.2.1)
+    hμ hρ_pos hτ_pos hτ_lt
+  refine ⟨K, hK, σBar, hσBar, ?_⟩
+  intro ε σ η C L hε hσ hη hC0 hL0 hτ_inv_lt s hs_cd hs_approx f hC hL x₀ hx₀
+  have hε' : 0 ≤ ε + K * (σ * |Real.log σ| ^ 3) :=
+    add_nonneg hε (mul_nonneg hK.le (mul_nonneg hσ.1.le (pow_nonneg (abs_nonneg _) 3)))
+  exact flowSigmaPositive_distance_invariance hM (by omega) hτ_lt hη hC0 hε' hτ_inv_lt hs_cd
+    (projUniformApprox_of_scoreUniformApprox hσ.1 hs_approx (hthm1 σ hσ)) hC hL hx₀
+
+/-- Section 4 Theorem 3 (`thm:flowSigmaPositive`, direct `ScoreUniformApprox` gradient-field
+form): under the hypotheses of `flowSigmaPositive_scoreUniformApprox_distance_invariance`, when
+moreover $s = \nabla g$ on $\mathcal{T}(\tau)$ for a differentiable potential $g$ and $f$ is
+differentiable on $\mathcal{T}(\tau)$, the Lyapunov potential decreases monotonically along
+trajectories and every forward accumulation point $x_*$ satisfies the repaired Riemannian gradient
+bound of Theorem 3 with $\epsilon' = \epsilon + K\sigma\lvert\log\sigma\rvert^3$. -/
+theorem flowSigmaPositive_scoreUniformApprox_gradientField {d k r : ℕ} {τ₀ M_bound : ℝ}
+    {M : Set (EuclideanSpace ℝ (Fin d))} (hM : InManifoldClass k r τ₀ M_bound M) (hr : 3 ≤ r)
+    {μ : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMeasure μ]
+    {ρ : EuclideanSpace ℝ (Fin d) → ℝ}
+    (hμ : HasSmoothManifoldDensity k 3 M μ ρ) (hρ_pos : ∀ p ∈ M, 0 < ρ p)
+    {τ : ℝ} (hτ_pos : 0 < τ) (hτ_lt : ENNReal.ofReal τ < Metric.federerReachEdist M) :
+    ∃ K > 0, ∃ σBar > 0,
+      ∀ {ε σ η C L : ℝ}
+        (_hε : 0 ≤ ε) (_hσ : σ ∈ Set.Ioo 0 σBar) (_hη : 0 < η) (_hC0 : 0 ≤ C) (_hL0 : 0 ≤ L)
+        (_hτ_inv_lt : (C / η + 1) * (ε + K * (σ * |Real.log σ| ^ 3)) < τ)
+        {s : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
+        (_hs_cd : ContDiffOn ℝ 1 s (tubularNhbd M τ))
+        (_hs_approx : ScoreUniformApprox μ σ M τ ε s)
+        {f g : EuclideanSpace ℝ (Fin d) → ℝ}
+        (_hf_diff : DifferentiableOn ℝ f (tubularNhbd M τ))
+        (_hg_diff : DifferentiableOn ℝ g (tubularNhbd M τ))
+        (_hs_grad : ∀ x ∈ tubularNhbd M τ, s x = ∇ g x)
+        (_hC : ∀ y ∈ tubularNhbd M τ, ‖∇ f y‖ ≤ C)
+        (_hL : ∀ x ∈ tubularNhbd M τ, ∀ y ∈ tubularNhbd M τ, ‖∇ f x - ∇ f y‖ ≤ L * ‖x - y‖)
+        {x₀ : EuclideanSpace ℝ (Fin d)} (_hx₀ : x₀ ∈ tubularNhbd M τ),
+        let ε' := ε + K * (σ * |Real.log σ| ^ 3)
+        let τ_inv := (C / η + 1) * ε'
+        let V : EuclideanSpace ℝ (Fin d) → ℝ :=
+          fun z ↦ f (s z) + η * ((1 / 2 : ℝ) * ‖z‖ ^ 2 - g z)
+        ∃ x : ℝ → EuclideanSpace ℝ (Fin d),
+          x 0 = x₀ ∧
+          (∀ t ≥ 0, HasDerivAt x (landingField s f η (x t)) t ∧ x t ∈ tubularNhbd M τ) ∧
+          (∀ t ≥ 0, Metric.infDist (x t) M ≤ max (Metric.infDist x₀ M) τ_inv) ∧
+          (∀ δ > 0, ∃ T ≥ 0, ∀ t ≥ T, Metric.infDist (x t) M < τ_inv + δ) ∧
+          (∀ t ≥ 0, HasDerivAt (V ∘ x) (-‖landingNegField s f η (x t)‖ ^ 2) t) ∧
+          (∃ xStar, MapClusterPt xStar atTop x) ∧
+          ∀ xStar, MapClusterPt xStar atTop x →
+            Metric.infDist xStar M ≤ τ_inv ∧
+            xStar ∈ tubularNhbd M τ ∧
+            landingNegField s f η xStar = 0 ∧
+            ‖riemannianGrad M f (Metric.nearestPointProj M xStar)‖ ≤
+              (2 * (L + C + η) +
+                2 * ((1 + C / η) * invReach M) / (1 - τ * invReach M) * C) * ε' := by
+  obtain ⟨K, hK, σBar, hσBar, hthm1⟩ := uniformScoreProjectionJacobian_tweedie hM.1 hM.2.1
+    (Manifold.isEmbeddedSubmanifold_mono_regularity (by exact_mod_cast hr) hM.2.2.1)
+    hμ hρ_pos hτ_pos hτ_lt
+  refine ⟨K, hK, σBar, hσBar, ?_⟩
+  intro ε σ η C L hε hσ hη hC0 hL0 hτ_inv_lt s hs_cd hs_approx f g hf_diff hg_diff hs_grad
+    hC hL x₀ hx₀
+  have hε' : 0 ≤ ε + K * (σ * |Real.log σ| ^ 3) :=
+    add_nonneg hε (mul_nonneg hK.le (mul_nonneg hσ.1.le (pow_nonneg (abs_nonneg _) 3)))
+  exact flowSigmaPositive_gradientField hM (by omega) hτ_pos hτ_lt hη hC0 hL0 hε' hτ_inv_lt
+    hs_cd (projUniformApprox_of_scoreUniformApprox hσ.1 hs_approx (hthm1 σ hσ))
+    hf_diff hg_diff hs_grad hC hL hx₀
+
+/-- Section 4 Theorem 3 (`thm:flowSigmaPositive`, direct Theorem 1 instantiation at exact Tweedie
+score $s = \pi_\sigma$): for $\sigma \in (0, \bar{\sigma})$ with
+$(C/\eta + 1)(K\sigma\lvert\log\sigma\rvert^3) < \tau$, trajectories of eq. (9) satisfy the full
+Lyapunov convergence and Riemannian gradient estimate with potential `regularizedObjective μ σ f η`.
+-/
+theorem flowSigmaPositive_scoreUniformApprox_tweedie {d k r : ℕ} {τ₀ M_bound : ℝ}
+    {M : Set (EuclideanSpace ℝ (Fin d))} (hM : InManifoldClass k r τ₀ M_bound M) (hr : 3 ≤ r)
+    {μ : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMeasure μ]
+    {ρ : EuclideanSpace ℝ (Fin d) → ℝ}
+    (hμ : HasSmoothManifoldDensity k 3 M μ ρ) (hρ_pos : ∀ p ∈ M, 0 < ρ p)
+    {τ : ℝ} (hτ_pos : 0 < τ) (hτ_lt : ENNReal.ofReal τ < Metric.federerReachEdist M) :
+    ∃ K > 0, ∃ σBar > 0,
+      ∀ {σ η C L : ℝ}
+        (_hσ : σ ∈ Set.Ioo 0 σBar) (_hη : 0 < η) (_hC0 : 0 ≤ C) (_hL0 : 0 ≤ L)
+        (_hτ_inv_lt : (C / η + 1) * (K * (σ * |Real.log σ| ^ 3)) < τ)
+        {f : EuclideanSpace ℝ (Fin d) → ℝ}
+        (_hf_diff : DifferentiableOn ℝ f (tubularNhbd M τ))
+        (_hC : ∀ y ∈ tubularNhbd M τ, ‖∇ f y‖ ≤ C)
+        (_hL : ∀ x ∈ tubularNhbd M τ, ∀ y ∈ tubularNhbd M τ, ‖∇ f x - ∇ f y‖ ≤ L * ‖x - y‖)
+        {x₀ : EuclideanSpace ℝ (Fin d)} (_hx₀ : x₀ ∈ tubularNhbd M τ),
+        let ε' := K * (σ * |Real.log σ| ^ 3)
+        let τ_inv := (C / η + 1) * ε'
+        ∃ x : ℝ → EuclideanSpace ℝ (Fin d),
+          x 0 = x₀ ∧
+          (∀ t ≥ 0,
+            HasDerivAt x (landingField (tweedieScore μ σ) f η (x t)) t ∧
+            x t ∈ tubularNhbd M τ) ∧
+          (∀ t ≥ 0, Metric.infDist (x t) M ≤ max (Metric.infDist x₀ M) τ_inv) ∧
+          (∀ δ > 0, ∃ T ≥ 0, ∀ t ≥ T, Metric.infDist (x t) M < τ_inv + δ) ∧
+          (∀ t ≥ 0,
+            HasDerivAt (regularizedObjective μ σ f η ∘ x)
+              (-‖landingNegField (tweedieScore μ σ) f η (x t)‖ ^ 2) t) ∧
+          (∃ xStar, MapClusterPt xStar atTop x) ∧
+          ∀ xStar, MapClusterPt xStar atTop x →
+            Metric.infDist xStar M ≤ τ_inv ∧
+            xStar ∈ tubularNhbd M τ ∧
+            landingNegField (tweedieScore μ σ) f η xStar = 0 ∧
+            ‖riemannianGrad M f (Metric.nearestPointProj M xStar)‖ ≤
+              (2 * (L + C + η) +
+                2 * ((1 + C / η) * invReach M) / (1 - τ * invReach M) * C) * ε' := by
+  obtain ⟨K, hK, σBar, hσBar, hthm1⟩ := uniformScoreProjectionJacobian_tweedie hM.1 hM.2.1
+    (Manifold.isEmbeddedSubmanifold_mono_regularity (by exact_mod_cast hr) hM.2.2.1)
+    hμ hρ_pos hτ_pos hτ_lt
+  refine ⟨K, hK, σBar, hσBar, ?_⟩
+  intro σ η C L hσ hη hC0 hL0 hτ_inv_lt f hf_diff hC hL x₀ hx₀
+  have hε' : 0 ≤ K * (σ * |Real.log σ| ^ 3) :=
+    mul_nonneg hK.le (mul_nonneg hσ.1.le (pow_nonneg (abs_nonneg _) 3))
+  exact flowSigmaPositive_tweedie hM (by omega) hσ.1 hτ_pos hτ_lt hη hC0 hL0 hε' hτ_inv_lt
+    (hthm1 σ hσ) hf_diff hC hL hx₀
 
 end
 

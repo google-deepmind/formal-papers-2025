@@ -22,7 +22,7 @@ import Mathlib.Topology.Baire.Lemmas
 # Function Classes Related to Borel Class 1 and Hereditarily Baire Spaces
 
 This module defines the single-function classes from Section 2.1 of Balcerzak, Holá, Karlova,
-and Szuca, *"Borel 1 type mappings and the respective equi-families"* (`arXiv:2512.15912v1`),
+and Szuca, *"Borel 1 type mappings and the respective equi-families"* (`arXiv:2512.15912v3`),
 using the canonical `TopologicalSpace.IsHereditarilyBaireSpace` from
 `PaperLib.Topology.Baire.SigmaProduct`:
 
@@ -38,7 +38,7 @@ using the canonical `TopologicalSpace.IsHereditarilyBaireSpace` from
 
 ## Source correspondence
 
-- `Equi_properties.tex` (`arXiv:2512.15912v1`, Section 2.1):
+- `Equi_properties.tex` (`arXiv:2512.15912v3`, Section 2.1):
   - Definition 2.1: `IsWeaklySeparated`, `IsFragmentable`, `IsCliquish`, `HasLP`,
     `HasGLP`, `HasPCP`, `HasPWD` (and `Descriptive.IsBaireOne` for `(Borel 1)`).
   - Definition 2.3 (LTZ): `HasLTZ`.

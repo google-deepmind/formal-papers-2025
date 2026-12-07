@@ -12,20 +12,23 @@ module
 -/
 
 public import Papers.arxiv_2503_19605.EmpiricalNorm
-public import Mathlib.Topology.MetricSpace.CoveringNumbers
+import Mathlib.Topology.MetricSpace.Cover
 
 /-!
 # Dudley's Entropy Integral Bound via Empirical Covering Numbers and Chaining
 
-Proves Dudley's metric entropy integral bound `dudley_entropy_integral_bound` via dyadic
+Defines the open-ball covering number `coveringNumber` via `Nat.find` on totally bounded sets,
+and proves Dudley's metric entropy integral bound `dudley_entropy_integral_bound` via dyadic
 multiscale chaining on `EmpiricalFunctionSpace F S`, Massart's finite-class lemma, and
 monotonicity-based Riemann-sum comparison, along with the two-sided corollary
 `dudley_entropy_integral_bound_abs`.
 
 ## Main declarations
 
+- `Papers.«arxiv-2503.19605».coveringNumber`: open-ball covering number of a totally bounded
+  set via `Nat.find`.
 - `Papers.«arxiv-2503.19605».dudley_entropy_integral_bound`: Dudley's entropy integral bound on
-  `empiricalRademacherComplexity_without_abs n F S` over $\varepsilon \dots (c / 2)$.
+  `empiricalRademacherComplexityWithoutAbs n F S` over $\varepsilon \dots (c / 2)$.
 - `Papers.«arxiv-2503.19605».dudley_entropy_integral_bound_abs`: two-sided Dudley entropy
   integral bound on `empiricalRademacherComplexity n F S` when the class contains `0`.
 
@@ -35,7 +38,7 @@ Corresponds to `main-itp2026camera.tex` (Section 6, "Dudley Entropy Integral Bou
 and Section 7, "Design Choices").
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -48,32 +51,92 @@ universe u v
 
 /-! ### 1. Covering Numbers and Dyadic Chaining Helpers -/
 
-private lemma coveringNumber_ne_top_of_totallyBounded {X : Type*} [PseudoMetricSpace X]
-    {A : Set X} (hA : TotallyBounded A) {r : ℝ} (hr : 0 < r) :
-    Metric.coveringNumber (Real.toNNReal r) A ≠ ⊤ := by
-  have hr2 : (0 : ℝ) < r / 2 := half_pos hr
-  obtain ⟨t, ht_fin, htcov⟩ := Metric.totallyBounded_iff.mp hA (r / 2) hr2
-  let r₂ : ℝ≥0 := Real.toNNReal (r / 2)
-  have hcov2 : Metric.IsCover r₂ A (t : Set X) := by
+private lemma exists_finite_open_cover {X : Type*} [PseudoMetricSpace X] {A : Set X}
+    (hA : TotallyBounded A) {ε : ℝ} (hε : 0 < ε) :
+    ∃ k : ℕ, ∃ T : Finset X, T.card = k ∧ (T : Set X) ⊆ A ∧
+      A ⊆ ⋃ t ∈ T, Metric.ball t ε := by
+  let r : ℝ≥0 := Real.toNNReal (ε / 2)
+  have hr_pos : 0 < r := Real.toNNReal_pos.mpr (half_pos hε)
+  obtain ⟨N, hNA, hNfin, hNcov⟩ := Metric.exists_finite_isCover_of_totallyBounded hr_pos.ne' hA
+  refine ⟨hNfin.toFinset.card, hNfin.toFinset, rfl, ?_, ?_⟩
+  · simpa using hNA
+  · intro x hx
+    obtain ⟨y, hyN, hxy⟩ := hNcov hx
+    refine Set.mem_iUnion₂.mpr ⟨y, hNfin.mem_toFinset.mpr hyN, ?_⟩
+    rw [Metric.mem_ball, dist_comm]
+    have hle : dist y x ≤ (r : ℝ) := by
+      have h1 : edist y x ≤ (r : ℝ≥0∞) := by
+        rw [edist_comm]
+        exact hxy
+      rwa [edist_nndist, ENNReal.coe_le_coe, ← NNReal.coe_le_coe, coe_nndist] at h1
+    have hrlt : (r : ℝ) < ε := by
+      rw [Real.coe_toNNReal _ (half_pos hε).le]
+      linarith
+    exact hle.trans_lt hrlt
+
+/-- Open-ball covering number $N(\varepsilon)$ of a totally bounded set `A` at radius `ε`, defined
+via `Nat.find` as the minimum cardinality of a finite subset `T ⊆ A` whose `ε`-open balls cover
+`A` (returning `0` when `ε ≤ 0`). -/
+def coveringNumber {X : Type*} [PseudoMetricSpace X] {A : Set X}
+    (hA : TotallyBounded A) (ε : ℝ) : ℕ := by
+  classical
+  exact if hε : 0 < ε then Nat.find (exists_finite_open_cover hA hε) else 0
+
+/-- Minimal-cardinality characterization of `coveringNumber` for positive radii `0 < ε`. -/
+theorem coveringNumber_eq_sInf {X : Type*} [PseudoMetricSpace X] {A : Set X}
+    (hA : TotallyBounded A) {ε : ℝ} (hε : 0 < ε) :
+    coveringNumber hA ε =
+      sInf {k : ℕ | ∃ T : Finset X, T.card = k ∧ (T : Set X) ⊆ A ∧
+        A ⊆ ⋃ t ∈ T, Metric.ball t ε} := by
+  classical
+  have hex := exists_finite_open_cover hA hε
+  refine le_antisymm ?_ ?_
+  · refine le_csInf hex ?_
+    rintro k ⟨T, hTcard, hTA, hTcov⟩
+    simpa [coveringNumber, hε] using Nat.find_min' hex ⟨T, hTcard, hTA, hTcov⟩
+  · have hmem : coveringNumber hA ε ∈
+        {k : ℕ | ∃ T : Finset X, T.card = k ∧ (T : Set X) ⊆ A ∧
+          A ⊆ ⋃ t ∈ T, Metric.ball t ε} := by
+      simpa [coveringNumber, hε] using Nat.find_spec hex
+    exact Nat.sInf_le hmem
+
+/-- For non-positive radii `ε ≤ 0`, `coveringNumber hA ε` defaults to `0`. -/
+theorem coveringNumber_eq_zero_of_nonpos {X : Type*} [PseudoMetricSpace X] {A : Set X}
+    (hA : TotallyBounded A) {ε : ℝ} (hε : ε ≤ 0) :
+    coveringNumber hA ε = 0 := by
+  classical
+  simp [coveringNumber, not_lt.mpr hε]
+
+private lemma exists_minimal_open_cover {X : Type*} [PseudoMetricSpace X] {A : Set X}
+    (hA : TotallyBounded A) {ε : ℝ} (hε : 0 < ε) :
+    ∃ T : Finset X, T.card = coveringNumber hA ε ∧ (T : Set X) ⊆ A ∧
+      A ⊆ ⋃ t ∈ T, Metric.ball t ε := by
+  classical
+  have hspec := Nat.find_spec (exists_finite_open_cover hA hε)
+  simpa [coveringNumber, hε] using hspec
+
+private lemma coveringNumber_pos_of_nonempty {X : Type*} [PseudoMetricSpace X] {A : Set X}
+    (hA : TotallyBounded A) (hAne : A.Nonempty) {ε : ℝ} (hε : 0 < ε) :
+    1 ≤ coveringNumber hA ε := by
+  obtain ⟨T, hTcard, _, hTcov⟩ := exists_minimal_open_cover hA hε
+  obtain ⟨x, hx⟩ := hAne
+  obtain ⟨t, htT, _⟩ := Set.mem_iUnion₂.mp (hTcov hx)
+  rw [← hTcard]
+  exact Finset.card_pos.mpr ⟨t, htT⟩
+
+private lemma coveringNumber_anti {X : Type*} [PseudoMetricSpace X] {A : Set X}
+    (hA : TotallyBounded A) {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
+    coveringNumber hA b ≤ coveringNumber hA a := by
+  classical
+  have hb : 0 < b := lt_of_lt_of_le ha hab
+  obtain ⟨T, hTcard, hTA, hTcov⟩ := exists_minimal_open_cover hA ha
+  have hTcov_b : A ⊆ ⋃ t ∈ T, Metric.ball t b := by
     intro x hx
-    have hx' := htcov hx
-    simp only [Set.mem_iUnion, exists_prop] at hx' ⊢
-    obtain ⟨y, hy, hxy⟩ := hx'
-    refine ⟨y, hy, ?_⟩
-    change edist x y ≤ r₂
-    rw [edist_dist]
-    have hxy_le : dist x y ≤ (r₂ : ℝ) := by
-      simpa [r₂, Real.coe_toNNReal _ hr2.le] using (Metric.mem_ball.mp hxy).le
-    simpa [ENNReal.ofReal_coe_nnreal] using (ENNReal.ofReal_le_ofReal_iff r₂.coe_nonneg).mpr hxy_le
-  have h2r : (2 : ℝ≥0) * r₂ = Real.toNNReal r := by
-    ext
-    simp [r₂, Real.coe_toNNReal _ hr.le, Real.coe_toNNReal _ hr2.le]
-    ring
-  have hle : Metric.coveringNumber (Real.toNNReal r) A ≤ (t : Set X).encard := by
-    rw [← h2r]
-    exact (Metric.coveringNumber_two_mul_le_externalCoveringNumber r₂ A).trans
-      hcov2.externalCoveringNumber_le_encard
-  exact ne_top_of_le_ne_top (Set.encard_ne_top_iff.mpr ht_fin) hle
+    obtain ⟨t, htT, hxt⟩ := Set.mem_iUnion₂.mp (hTcov hx)
+    exact Set.mem_iUnion₂.mpr ⟨t, htT, Metric.ball_subset_ball hab hxt⟩
+  have hfind : Nat.find (exists_finite_open_cover hA hb) ≤ T.card :=
+    Nat.find_min' (exists_finite_open_cover hA hb) ⟨T, rfl, hTA, hTcov_b⟩
+  simpa [coveringNumber, hb, hTcard] using hfind
 
 private lemma exists_dyadic_level {c ε : ℝ} (hε : 0 < ε) (hεc : ε < c / 4) :
     ∃ k : ℕ, c / (2 : ℝ) ^ (k + 2) ≤ ε ∧ ε < c / (2 : ℝ) ^ (k + 1) := by
@@ -207,26 +270,17 @@ theorem dudley_entropy_integral_bound
     (ε_pos : 0 < ε) (h' : TotallyBounded (Set.univ : Set (EmpiricalFunctionSpace F S)))
     (m_pos : 0 < n) (cs : ∀ f : ι, empiricalNorm S (F f) ≤ c)
     (ε_le_c_div_2 : ε < c / 2) :
-    empiricalRademacherComplexity_without_abs n F S ≤
+    empiricalRademacherComplexityWithoutAbs n F S ≤
       4 * ε + (12 / Real.sqrt n) *
-        (∫ (x : ℝ) in ε..(c / 2),
-          √(Real.log ((Metric.coveringNumber (Real.toNNReal x)
-            (Set.univ : Set (EmpiricalFunctionSpace F S))).toNat : ℝ))) := by
+        (∫ (x : ℝ) in ε..(c / 2), √(Real.log (coveringNumber h' x))) := by
   classical
-  let A : Set (EmpiricalFunctionSpace F S) := Set.univ
-  let covN : ℝ → ℕ := fun u ↦ (Metric.coveringNumber (Real.toNNReal u) A).toNat
+  let covN : ℝ → ℕ := coveringNumber h'
   have hc_pos : 0 < c := by linarith
-  have hcovN_pos : ∀ u : ℝ, 0 < u → 1 ≤ covN u := by
-    intro u hu
-    have hne_top := coveringNumber_ne_top_of_totallyBounded h' hu
-    have hpos_enat : 0 < Metric.coveringNumber (Real.toNNReal u) A :=
-      Metric.coveringNumber_pos_iff.mpr
-        ⟨toEmpiricalFunctionSpace F S (Classical.arbitrary ι), trivial⟩
-    exact ENat.toNat_pos hpos_enat.ne' hne_top
-  have hcovN_anti : ∀ {a b : ℝ}, 0 < a → a ≤ b → covN b ≤ covN a := by
-    intro a b ha hab
-    have ha_top := coveringNumber_ne_top_of_totallyBounded h' ha
-    exact ENat.toNat_le_toNat (Metric.coveringNumber_anti (Real.toNNReal_le_toNNReal hab)) ha_top
+  have hcovN_pos : ∀ u : ℝ, 0 < u → 1 ≤ covN u := fun u hu ↦
+    coveringNumber_pos_of_nonempty h'
+      ⟨toEmpiricalFunctionSpace F S (Classical.arbitrary ι), trivial⟩ hu
+  have hcovN_anti : ∀ {a b : ℝ}, 0 < a → a ≤ b → covN b ≤ covN a := fun {a b} ha hab ↦
+    coveringNumber_anti h' ha hab
   have hint_pos_sub : ∀ {a b : ℝ}, 0 < a → a ≤ b →
       IntervalIntegrable (fun u : ℝ ↦ √(Real.log (covN u : ℝ))) volume a b := by
     intro a b ha hab
@@ -239,7 +293,7 @@ theorem dudley_entropy_integral_bound
       linarith
     · exact_mod_cast hcovN_anti (lt_of_lt_of_le ha hx.1) hxy
   by_cases hε_quarter : c / 4 ≤ ε
-  · have hrad_le : empiricalRademacherComplexity_without_abs n F S ≤ 4 * ε := by
+  · have hrad_le : empiricalRademacherComplexityWithoutAbs n F S ≤ 4 * ε := by
       rw [empiricalRademacherComplexity_without_abs_def]
       have hsup : ∀ σ : Signs n,
           (⨆ i, (n : ℝ)⁻¹ * ∑ k : Fin n, ((σ k : ℤ) : ℝ) * F i (S k)) ≤ 4 * ε := by
@@ -276,33 +330,13 @@ theorem dudley_entropy_integral_bound
           (∀ j : ℕ, (C j).card = covN (rad j)) ∧
           (∀ j : ℕ, (C j).Nonempty) ∧
           (∀ j : ℕ, ∀ i : ι, ∃ v ∈ C j, dist (toEmpiricalFunctionSpace F S i) v ≤ rad j) := by
-      let C₀ : ℕ → Finset (EmpiricalFunctionSpace F S) := fun j ↦
-        (Metric.finite_minimalCover (ε := Real.toNNReal (rad j)) (A := A)).toFinset
-      have hC₀_card : ∀ j : ℕ, (C₀ j).card = covN (rad j) := by
-        intro j
-        have hne_top := coveringNumber_ne_top_of_totallyBounded h' (hrad_pos j)
-        have henc := Metric.encard_minimalCover (A := A) hne_top
-        have hfin := Metric.finite_minimalCover (ε := Real.toNNReal (rad j)) (A := A)
-        rw [hfin.encard_eq_coe_toFinset_card] at henc
-        have hnat := congrArg ENat.toNat henc
-        simpa [C₀, covN] using hnat
-      have hC₀_ne : ∀ j : ℕ, (C₀ j).Nonempty := fun j ↦ by
-        rw [← Finset.card_pos, hC₀_card j]
+      let hcov := fun j : ℕ ↦ exists_minimal_open_cover h' (hrad_pos j)
+      refine ⟨fun j ↦ (hcov j).choose, fun j ↦ (hcov j).choose_spec.1, fun j ↦ ?_, fun j i ↦ ?_⟩
+      · rw [← Finset.card_pos, (hcov j).choose_spec.1]
         exact Nat.succ_le_iff.mp (hcovN_pos (rad j) (hrad_pos j))
-      have hC₀_cov : ∀ j : ℕ, ∀ i : ι,
-          ∃ v ∈ C₀ j, dist (toEmpiricalFunctionSpace F S i) v ≤ rad j := by
-        intro j i
-        have hne_top := coveringNumber_ne_top_of_totallyBounded h' (hrad_pos j)
-        have hcov := Metric.isCover_minimalCover (A := A) hne_top
-          (mem_univ (toEmpiricalFunctionSpace F S i))
-        obtain ⟨v, hv_mem, hv_dist⟩ := hcov
-        refine ⟨v, (Set.Finite.mem_toFinset _).mpr hv_mem, ?_⟩
-        simp only [Set.mem_ofPred_eq, edist_dist] at hv_dist
-        have hv_dist' : ENNReal.ofReal (dist (toEmpiricalFunctionSpace F S i) v) ≤
-            ENNReal.ofReal (rad j) := by
-          simpa [ENNReal.ofReal, Real.coe_toNNReal _ (hrad_pos j).le] using hv_dist
-        exact (ENNReal.ofReal_le_ofReal_iff (hrad_pos j).le).mp hv_dist'
-      exact ⟨C₀, hC₀_card, hC₀_ne, hC₀_cov⟩
+      · obtain ⟨v, hv_mem, hv_ball⟩ := Set.mem_iUnion₂.mp
+          ((hcov j).choose_spec.2.2 (mem_univ (toEmpiricalFunctionSpace F S i)))
+        exact ⟨v, hv_mem, (Metric.mem_ball.mp hv_ball).le⟩
     have hrad_prev : ∀ j : ℕ, 2 ≤ j → rad (j - 1) = 2 * rad j := by
       intro j hj
       rcases j with _ | m
@@ -735,9 +769,7 @@ theorem dudley_entropy_integral_bound_abs
     (ε_le_c_div_2 : ε < c / 2) :
     empiricalRademacherComplexity n F S ≤
       2 * (4 * ε + (12 / Real.sqrt n) *
-        (∫ (x : ℝ) in ε..(c / 2),
-          √(Real.log ((Metric.coveringNumber (Real.toNNReal x)
-            (Set.univ : Set (EmpiricalFunctionSpace F S))).toNat : ℝ)))) := by
+        (∫ (x : ℝ) in ε..(c / 2), √(Real.log (coveringNumber h' x)))) := by
   obtain ⟨i₀, hi₀⟩ := h0
   let φ : ι → Signs n → ℝ := fun i σ ↦
     (n : ℝ)⁻¹ * ∑ k : Fin n, ((σ k : ℤ) : ℝ) * F i (S k)
@@ -773,7 +805,7 @@ theorem dudley_entropy_integral_bound_abs
     · rw [abs_of_nonpos hneg, ← hflip_val σ i]
       linarith [le_ciSup (hbdd_φ (flipAll σ)) i, hnonneg_sup σ]
   have htwo : empiricalRademacherComplexity n F S ≤
-      2 * empiricalRademacherComplexity_without_abs n F S := by
+      2 * empiricalRademacherComplexityWithoutAbs n F S := by
     rw [empiricalRademacherComplexity_def, empiricalRademacherComplexity_without_abs_def]
     have hsum_flip :
         (∑ σ : Signs n, ⨆ i, φ i (flipAll σ)) = ∑ σ : Signs n, ⨆ i, φ i σ :=

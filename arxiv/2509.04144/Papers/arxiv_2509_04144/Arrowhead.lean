@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Malte Londschien, "The exact distribution
    of the conditional likelihood-ratio test in instrumental variables regression",
-   arXiv:2509.04144 (v1), https://arxiv.org/abs/2509.04144. Original paper copyright (c) 2025
+   arXiv:2509.04144 (v2), https://arxiv.org/abs/2509.04144. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ This module formalizes the arrowhead matrix determinant identity (`\label{lem:1}
 characteristic polynomial `p_{λ, q}(μ)`, the secular rational function `g(μ)`, and the analytic,
 order-theoretic, measurability, and asymptotic properties of its smallest root `μ_min` from
 Malte Londschien, *The exact distribution of the conditional likelihood-ratio test in instrumental
-variables regression* (`arXiv:2509.04144v1`).
+variables regression* (`arXiv:2509.04144v2`).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ variables regression* (`arXiv:2509.04144v1`).
 
 ## Source correspondence
 
-Source: `main.tex` (`arXiv:2509.04144v1`).
+Source: `main.tex` (`arXiv:2509.04144v2`).
 
 - `\label{lem:1}` (`main.tex:371-408`): `arrowheadMatrix`, `det_arrowheadMatrix`.
 - `\label{theorem:1}` (`main.tex:93-98`, `162-175`): `arrowheadCharPoly`,
@@ -66,7 +66,7 @@ Source: `main.tex` (`arXiv:2509.04144v1`).
 
 ## Formalization notes
 
-Compiling counterexamples for four algebraic/sign errors in `arXiv:2509.04144v1`:
+Compiling counterexamples for four algebraic/sign errors in `arXiv:2509.04144v2`:
 `erratum_172_product_index_counterexample` (`main.tex:172`),
 `erratum_258_reversed_inequality_counterexample` (`main.tex:258`),
 `erratum_280_newton_start_sign_counterexample` (`main.tex:280`), and

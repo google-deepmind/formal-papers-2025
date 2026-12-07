@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Davide Murari, Takashi Furuya,
    Carola-Bibiane Schönlieb, "Approximation theory for 1-Lipschitz ResNets", arXiv:2505.12003
-   (v1), https://arxiv.org/abs/2505.12003. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2505.12003. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -16,7 +16,7 @@ public import Papers.arxiv_2505_12003.UnboundedWidth
 # Piecewise Affine 1-Lipschitz Representation and Universal Approximation
 
 Formalizes Section 3.2 and Appendix A.2 of Murari, Furuya, and Schönlieb, *Approximation theory
-for 1-Lipschitz ResNets* (`arXiv:2505.12003v1`): continuous piecewise affine functions on
+for 1-Lipschitz ResNets* (`arXiv:2505.12003v2`): continuous piecewise affine functions on
 $\mathbb{R}^d$, Ovchinnikov's finite max-min affine representation with unit-norm slope bounds for
 1-Lipschitz functions, exact representation of coordinatewise `max` and `min` and of arbitrary
 piecewise affine 1-Lipschitz functions inside $\mathcal{G}_{d,\mathrm{ReLU}}(\mathbb{R}^d,
@@ -42,7 +42,7 @@ of Theorem 3.1.
 ## Source correspondence
 
 - `mainArxiv.tex` (`\label{sec:pwlInG}` &
-  `\label{app:alt:thm:gradFreeInner}`, `arXiv:2505.12003v1`):
+  `\label{app:alt:thm:gradFreeInner}`, `arXiv:2505.12003v2`):
   - Section 3.2 definition & Lemma 3.4: `IsPiecewiseAffine`,
     `exists_max_min_affine_repr`.
   - Proposition 3.1: `coordMax_mem_unboundedResNetSet`,

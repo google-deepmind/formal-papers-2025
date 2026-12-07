@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Frank E. Curtis, Shima Dezfulian, Andreas
    Waechter, "An interior-point algorithm for continuous nonlinearly constrained optimization
-   with noisy function and derivative evaluations", arXiv:2502.11302,
+   with noisy function and derivative evaluations", arXiv:2502.11302 (v1),
    https://arxiv.org/abs/2502.11302, DOI: https://doi.org/10.1007/s10107-026-02433-2. Original
-   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,9 +17,9 @@ public import Papers.arxiv_2502_11302.ErrorBounds
 /-!
 # Stationarity Measure, Well-Definedness, and Model-Reduction Discrepancies (`arxiv-2502.11302`)
 
-Formalizes `Lemma \ref{lemma.delta_m_stat_meas}`, `Lemma \ref{lemma.well_defined}`,
-`Lemma \ref{lemma.m1}`, `Lemma \ref{lemma.m2}`, first part of
-`Remark \ref{rem.ugly_but_it_is_what_it_is}`, and `Corollary \ref{cor.m}` (`\eqref{eq.m_bound}`).
+Formalizes `Lemma 4.10`, `Lemma 4.11`,
+`Lemma 4.12`, `Lemma 4.13`, first part of
+`Remark 4.1`, and `Corollary 4.2` (`(43)`).
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ Formalizes `Lemma \ref{lemma.delta_m_stat_meas}`, `Lemma \ref{lemma.well_defined
   `0 < primalS z i` directly rules out Case (a).
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set
 open scoped BigOperators InnerProductSpace Matrix.Norms.L2Operator MatrixOrder Topology
@@ -57,7 +57,7 @@ section StationarityAndWellDefined
 
 variable {n q : ℕ}
 
-/-- Single-step trichotomy for `Lemma \ref{lemma.delta_m_stat_meas}` (`body.tex:660-675`):
+/-- Single-step trichotomy for `Lemma 4.10` (`body.tex:660-675`):
 given positive `τ̄_{k-1}`, normal step `v̄`, perturbed Newton solution `(d̄, ȳ_{k+1})`, tangential
 step `ū = d̄ - v̄`, merit parameter `τ̄`, and null-space positive definiteness of `W`, one of
 infeasible stationarity, barrier stationarity, or strictly positive model reduction holds. -/
@@ -116,15 +116,18 @@ theorem delta_m_stat_meas_cases {σ δτ ω tauBarPrev tauBar : ℝ}
         (mul_pos hσ0 ((hv.progress_pos_iff hω).mpr hc))
     exact ⟨htau_pos, hmrc, hrhs, hrhs.trans_le hmrc⟩
 
-/-- Single-step stationarity characterization (`Lemma \ref{lemma.delta_m_stat_meas}`, Erratum 5a):
-under strict slack positivity `0 < s`, `Δm̄(d̄, τ̄) = 0` holds if and only if `(x, s, ȳ_{k+1})`
-satisfies the true barrier KKT conditions `P.IsBarrierKKT μ (primalX z) (primalS z) yBarNext`. -/
+/-- Single-step stationarity characterization (`Lemma 4.10`, Formalization Note 6):
+under differentiability at `primalX z` and strict slack positivity `0 < s`, `Δm̄(d̄, τ̄) = 0`
+holds if and only if `(x, s, ȳ_{k+1})` satisfies the true barrier KKT conditions
+`P.IsBarrierKKT μ (primalX z) (primalS z) yBarNext`. -/
 theorem delta_m_stat_meas_iff {P : NlpProblem n q} {μ : ℝ}
     {σ δτ ω tauBarPrev tauBar : ℝ}
     (hσ0 : 0 < σ) (hσ1 : σ < 1) (hδ : δτ < 1) (hω : 0 < ω) (htauPrev : 0 < tauBarPrev)
     {z vBar uBar dBar : EuclideanSpace ℝ (Fin n ⊕ Fin q)}
     {yBarNext : EuclideanSpace ℝ (Fin q)}
     {W : Matrix (Fin n ⊕ Fin q) (Fin n ⊕ Fin q) ℝ}
+    (hf : DifferentiableAt ℝ P.fBar0 (primalX z))
+    (hc : DifferentiableAt ℝ P.cBarI (primalX z))
     (hs : ∀ i, 0 < primalS z i)
     (hv : IsNormalTRStep (P.trueBarrierJac z) (P.trueBarrierCon z) ω vBar)
     (hsol : IsPerturbedNewtonSol W (P.trueBarrierJac z) (P.trueBarrierGrad μ z)
@@ -153,12 +156,12 @@ theorem delta_m_stat_meas_iff {P : NlpProblem n q} {μ : ℝ}
       simp only [NlpProblem.trueBarrierCon_def, PiLp.add_apply, PiLp.zero_apply] at hi
       linarith [hs i]
     · rw [P.isBarrierKKT_iff_scaled, hz]
-      refine ⟨?_, hcon_of_jt hjt, hs⟩
+      refine ⟨hf, hc, ?_, hcon_of_jt hjt, hs⟩
       ext (i | i) <;>
         simpa using congrArg (fun w : EuclideanSpace ℝ (Fin n ⊕ Fin q) ↦ w.ofLp _) hdual
     · exact False.elim (hm_pos.ne' hm0)
   · intro hkkt
-    rw [P.isBarrierKKT_iff_scaled, hz] at hkkt; rcases hkkt with ⟨hgrad, hc0, _⟩
+    rw [P.isBarrierKKT_iff_scaled, hz] at hkkt; rcases hkkt with ⟨_, _, hgrad, hc0, _⟩
     have hv0 : vBar = 0 := hv.eq_zero_of_transpose_mulVec_eq_zero (by rw [hc0, map_zero])
     have hJd : (P.trueBarrierJac z).toEuclideanLin dBar = 0 := by simpa [hv0] using hsol.2
     have hdual : P.trueBarrierGrad μ z + (P.trueBarrierJac z)ᵀ.toEuclideanLin yBarNext = 0 :=
@@ -178,9 +181,11 @@ variable {P : NlpProblem n q} {O : NoisyOracle n q} {ε : NoiseBounds} {p : Algo
   {WSeq : ℕ → Matrix (Fin n ⊕ Fin q) (Fin n ⊕ Fin q) ℝ}
   {ySeq yBarSeq : ℕ → EuclideanSpace ℝ (Fin q)} {tauSeq alphaMaxSeq alphaSeq tauBarSeq : ℕ → ℝ}
 
-/-- `Lemma \ref{lemma.delta_m_stat_meas}` (`body.tex:660-675`, Erratum 5a) along an algorithm
-run under `AssumptionBounded`. -/
-theorem delta_m_stat_meas (hBnd : AssumptionBounded P O μ zSeq vSeq vBarSeq WSeq)
+/-- `Lemma 4.10` (`body.tex:660-675`, Formalization Note 6) along an algorithm
+run under `AssumptionErr0` and `AssumptionBounded`. -/
+theorem delta_m_stat_meas {X : Set (EuclideanSpace ℝ (Fin n))}
+    (hErr : AssumptionErr0 P O ε X (fun k ↦ primalX (zSeq k)))
+    (hBnd : AssumptionBounded P O μ zSeq vSeq vBarSeq WSeq)
     (hRun : IsAlgoRun P O ε p μ y0 zSeq vSeq WSeq dSeq ySeq tauSeq alphaMaxSeq alphaSeq
       vBarSeq uBarSeq dBarSeq yBarSeq tauBarSeq) (k : ℕ) :
     (((P.trueBarrierJac (zSeq k))ᵀ.toEuclideanLin (P.trueBarrierCon (zSeq k)) = 0 ∧
@@ -202,6 +207,12 @@ theorem delta_m_stat_meas (hBnd : AssumptionBounded P O μ zSeq vSeq vBarSeq WSe
       (P.trueBarrierJac (zSeq k)) (dBarSeq k) (tauBarSeq k) = 0 ↔
       P.IsBarrierKKT μ (primalX (zSeq k)) (primalS (zSeq k)) (yBarSeq (k + 1))) := by
   obtain ⟨σW, hσW, hnull⟩ := hBnd.posDef_null; have hp := hRun.params_inRange
+  have hf : DifferentiableAt ℝ P.fBar0 (primalX (zSeq k)) :=
+    (hErr.contDiff_fBar0.differentiableOn one_ne_zero _ (hErr.iter_mem k)).differentiableAt
+      (hErr.isOpen_X.mem_nhds (hErr.iter_mem k))
+  have hc : DifferentiableAt ℝ P.cBarI (primalX (zSeq k)) :=
+    (hErr.contDiff_cBarI.differentiableOn one_ne_zero _ (hErr.iter_mem k)).differentiableAt
+      (hErr.isOpen_X.mem_nhds (hErr.iter_mem k))
   have hspd : ∀ w, (P.trueBarrierJac (zSeq k)).toEuclideanLin w = 0 → w ≠ 0 →
       0 < ⟪w, (WSeq k).toEuclideanLin w⟫_ℝ := fun w hw hne ↦
     (mul_pos hσW (sq_pos_of_pos (norm_pos_iff.mpr hne))).trans_le (hnull k w (Or.inr hw))
@@ -211,10 +222,10 @@ theorem delta_m_stat_meas (hBnd : AssumptionBounded P O μ zSeq vSeq vBarSeq WSe
       htauPrev (hRun.normal_step_true k) (hRun.newton_step_true k) (hRun.u_bar_eq k)
       (hRun.tau_bar_step k) hspd,
     delta_m_stat_meas_iff hp.sigma_pos hp.sigma_lt_one hp.deltaTau_lt_one hp.omega_pos htauPrev
-      (hRun.s_pos k) (hRun.normal_step_true k) (hRun.newton_step_true k) (hRun.u_bar_eq k)
+      hf hc (hRun.s_pos k) (hRun.normal_step_true k) (hRun.newton_step_true k) (hRun.u_bar_eq k)
       (hRun.tau_bar_step k) hspd⟩
 
-/-- `Lemma \ref{lemma.well_defined}` (`body.tex:679-684`): along a non-terminating run under
+/-- `Lemma 4.11` (`body.tex:679-684`): along a non-terminating run under
 `AssumptionBounded`, `0 < tauSeq k`, `ModelRedCond`, and `0 < modelRed` hold at every step `k`. -/
 theorem well_defined_run (hBnd : AssumptionBounded P O μ zSeq vSeq vBarSeq WSeq)
     (hRun : IsAlgoRun P O ε p μ y0 zSeq vSeq WSeq dSeq ySeq tauSeq alphaMaxSeq alphaSeq
@@ -241,14 +252,14 @@ end RunStationarity
 
 end StationarityAndWellDefined
 
-/-! ### 2. Noisy-vs-True Model-Reduction Discrepancies (`Lemma \ref{lemma.m1}`–`cor.m`) -/
+/-! ### 2. Noisy-vs-True Model-Reduction Discrepancies (`Lemma 4.12`–`Corollary 4.2`) -/
 
 section ModelReductionErrors
 
 variable {n q : ℕ}
 
 /-- First model-reduction discrepancy `E_k^{m,1} = Δm_k(d_k, τ_k) - Δm̄_k(d_k, τ_k)`
-(`Lemma \ref{lemma.m1}`). -/
+(`Lemma 4.12`). -/
 def EkmOne (P : NlpProblem n q) (O : NoisyOracle n q) (μ : ℝ)
     (zSeq dSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q)) (tauSeq : ℕ → ℝ) (k : ℕ) : ℝ :=
   modelRed (O.barrierGrad μ (zSeq k)) (O.barrierCon (zSeq k)) (O.barrierJac (zSeq k))
@@ -261,9 +272,9 @@ theorem EkmOne_def (P : NlpProblem n q) (O : NoisyOracle n q) (μ : ℝ)
     EkmOne P O μ zSeq dSeq tauSeq k = modelRed (O.barrierGrad μ (zSeq k)) (O.barrierCon (zSeq k))
         (O.barrierJac (zSeq k)) (dSeq k) (tauSeq k) -
       modelRed (P.trueBarrierGrad μ (zSeq k)) (P.trueBarrierCon (zSeq k))
-        (P.trueBarrierJac (zSeq k)) (dSeq k) (tauSeq k) := rfl
+        (P.trueBarrierJac (zSeq k)) (dSeq k) (tauSeq k) := by rfl
 
-/-- Upper bound `calEkmOne` on `|E_k^{m,1}|` (`Lemma \ref{lemma.m1}`). -/
+/-- Upper bound `calEkmOne` on `|E_k^{m,1}|` (`Lemma 4.12`). -/
 def calEkmOne (ε : NoiseBounds) (epsD : ℝ) (dBarSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q))
     (tauSeq tauBarSeq : ℕ → ℝ) (k : ℕ) : ℝ :=
   (tauBarSeq k + epsktau tauSeq tauBarSeq k) * ε.epsG * epsD + 2 * ε.epsC + ε.epsJ * epsD +
@@ -273,10 +284,10 @@ theorem calEkmOne_def (ε : NoiseBounds) (epsD : ℝ)
     (dBarSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q)) (tauSeq tauBarSeq : ℕ → ℝ) (k : ℕ) :
     calEkmOne ε epsD dBarSeq tauSeq tauBarSeq k =
       (tauBarSeq k + epsktau tauSeq tauBarSeq k) * ε.epsG * epsD + 2 * ε.epsC + ε.epsJ * epsD +
-        ((tauBarSeq k + epsktau tauSeq tauBarSeq k) * ε.epsG + ε.epsJ) * ‖dBarSeq k‖ := rfl
+        ((tauBarSeq k + epsktau tauSeq tauBarSeq k) * ε.epsG + ε.epsJ) * ‖dBarSeq k‖ := by rfl
 
 /-- Second model-reduction discrepancy `E_k^{m,2} = Δm̄_k(d_k, τ_k) - Δm̄_k(d̄_k, τ̄_k)`
-(`Lemma \ref{lemma.m2}`). -/
+(`Lemma 4.13`). -/
 def EkmTwo (P : NlpProblem n q) (μ : ℝ)
     (zSeq dSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q)) (tauSeq : ℕ → ℝ)
     (dBarSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q)) (tauBarSeq : ℕ → ℝ) (k : ℕ) : ℝ :=
@@ -291,9 +302,9 @@ theorem EkmTwo_def (P : NlpProblem n q) (μ : ℝ)
     EkmTwo P μ zSeq dSeq tauSeq dBarSeq tauBarSeq k = modelRed (P.trueBarrierGrad μ (zSeq k))
         (P.trueBarrierCon (zSeq k)) (P.trueBarrierJac (zSeq k)) (dSeq k) (tauSeq k) -
       modelRed (P.trueBarrierGrad μ (zSeq k)) (P.trueBarrierCon (zSeq k))
-        (P.trueBarrierJac (zSeq k)) (dBarSeq k) (tauBarSeq k) := rfl
+        (P.trueBarrierJac (zSeq k)) (dBarSeq k) (tauBarSeq k) := by rfl
 
-/-- Upper bound `calEkmTwo` on `|E_k^{m,2}|` (`Lemma \ref{lemma.m2}`). -/
+/-- Upper bound `calEkmTwo` on `|E_k^{m,2}|` (`Lemma 4.13`). -/
 def calEkmTwo (P : NlpProblem n q) (μ epsD : ℝ)
     (zSeq dBarSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q)) (tauSeq tauBarSeq : ℕ → ℝ)
     (k : ℕ) : ℝ :=
@@ -306,9 +317,9 @@ theorem calEkmTwo_def (P : NlpProblem n q) (μ epsD : ℝ)
     (k : ℕ) : calEkmTwo P μ epsD zSeq dBarSeq tauSeq tauBarSeq k =
       (tauBarSeq k + epsktau tauSeq tauBarSeq k) * ‖P.trueBarrierGrad μ (zSeq k)‖ * epsD +
         |epsktau tauSeq tauBarSeq k| * ‖P.trueBarrierGrad μ (zSeq k)‖ * ‖dBarSeq k‖ +
-        ‖P.trueBarrierJac (zSeq k)‖ * epsD := rfl
+        ‖P.trueBarrierJac (zSeq k)‖ * epsD := by rfl
 
-/-- Total model-reduction discrepancy `E_k^m = E_k^{m,1} + E_k^{m,2}` (`Corollary \ref{cor.m}`). -/
+/-- Total model-reduction discrepancy `E_k^m = E_k^{m,1} + E_k^{m,2}` (`Corollary 4.2`). -/
 def Ekm (P : NlpProblem n q) (O : NoisyOracle n q) (μ : ℝ)
     (zSeq dSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q)) (tauSeq : ℕ → ℝ)
     (dBarSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q)) (tauBarSeq : ℕ → ℝ) (k : ℕ) : ℝ :=
@@ -318,9 +329,9 @@ theorem Ekm_def (P : NlpProblem n q) (O : NoisyOracle n q) (μ : ℝ)
     (zSeq dSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q)) (tauSeq : ℕ → ℝ)
     (dBarSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q)) (tauBarSeq : ℕ → ℝ) (k : ℕ) :
     Ekm P O μ zSeq dSeq tauSeq dBarSeq tauBarSeq k =
-      EkmOne P O μ zSeq dSeq tauSeq k + EkmTwo P μ zSeq dSeq tauSeq dBarSeq tauBarSeq k := rfl
+      EkmOne P O μ zSeq dSeq tauSeq k + EkmTwo P μ zSeq dSeq tauSeq dBarSeq tauBarSeq k := by rfl
 
-/-- Combined upper bound `calEkm = calEkmOne + calEkmTwo` (`\eqref{eq.m_bound}`). -/
+/-- Combined upper bound `calEkm = calEkmOne + calEkmTwo` (`(43)`). -/
 def calEkm (P : NlpProblem n q) (ε : NoiseBounds) (μ epsD : ℝ)
     (zSeq dBarSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q)) (tauSeq tauBarSeq : ℕ → ℝ)
     (k : ℕ) : ℝ :=
@@ -330,7 +341,7 @@ theorem calEkm_def (P : NlpProblem n q) (ε : NoiseBounds) (μ epsD : ℝ)
     (zSeq dBarSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q)) (tauSeq tauBarSeq : ℕ → ℝ)
     (k : ℕ) : calEkm P ε μ epsD zSeq dBarSeq tauSeq tauBarSeq k =
       calEkmOne ε epsD dBarSeq tauSeq tauBarSeq k +
-        calEkmTwo P μ epsD zSeq dBarSeq tauSeq tauBarSeq k := rfl
+        calEkmTwo P μ epsD zSeq dBarSeq tauSeq tauBarSeq k := by rfl
 
 /-- Exact error-expanded identity for `E_k^{m,1}` (`body.tex:690-693`). -/
 theorem ekmOne_eq_expanded (P : NlpProblem n q) (O : NoisyOracle n q) (μ : ℝ)
@@ -371,7 +382,7 @@ theorem modelRed_noisy_eq_true_add_ekmOne (P : NlpProblem n q) (O : NoisyOracle 
         (dSeq k) (tauSeq k) =
       modelRed (P.trueBarrierGrad μ (zSeq k)) (P.trueBarrierCon (zSeq k))
         (P.trueBarrierJac (zSeq k)) (dSeq k) (tauSeq k) +
-      EkmOne P O μ zSeq dSeq tauSeq k := by rw [EkmOne_def]; ring
+      EkmOne P O μ zSeq dSeq tauSeq k := by rw [EkmOne_def P O]; ring
 
 /-- Exact error-expanded identity for `E_k^{m,2}` (`body.tex:723`). -/
 theorem ekmTwo_eq_expanded (P : NlpProblem n q) (μ : ℝ)
@@ -403,16 +414,16 @@ theorem modelRed_true_eq_trueBar_add_ekmTwo (P : NlpProblem n q) (μ : ℝ)
         (P.trueBarrierJac (zSeq k)) (dSeq k) (tauSeq k) =
       modelRed (P.trueBarrierGrad μ (zSeq k)) (P.trueBarrierCon (zSeq k))
         (P.trueBarrierJac (zSeq k)) (dBarSeq k) (tauBarSeq k) +
-      EkmTwo P μ zSeq dSeq tauSeq dBarSeq tauBarSeq k := by rw [EkmTwo_def]; ring
+      EkmTwo P μ zSeq dSeq tauSeq dBarSeq tauBarSeq k := by rw [EkmTwo_def P]; ring
 
-/-- Additive decomposition `E_k^m = E_k^{m,1} + E_k^{m,2}` (`Corollary \ref{cor.m}`). -/
+/-- Additive decomposition `E_k^m = E_k^{m,1} + E_k^{m,2}` (`Corollary 4.2`). -/
 theorem ekm_eq_add (P : NlpProblem n q) (O : NoisyOracle n q) (μ : ℝ)
     (zSeq dSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q)) (tauSeq : ℕ → ℝ)
     (dBarSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q)) (tauBarSeq : ℕ → ℝ) (k : ℕ) :
     Ekm P O μ zSeq dSeq tauSeq dBarSeq tauBarSeq k =
-      EkmOne P O μ zSeq dSeq tauSeq k + EkmTwo P μ zSeq dSeq tauSeq dBarSeq tauBarSeq k := rfl
+      EkmOne P O μ zSeq dSeq tauSeq k + EkmTwo P μ zSeq dSeq tauSeq dBarSeq tauBarSeq k := by rfl
 
-/-- Decomposition `Δm_k(d_k, τ_k) = Δm̄_k(d̄_k, τ̄_k) + E_k^m` (`Corollary \ref{cor.m}`). -/
+/-- Decomposition `Δm_k(d_k, τ_k) = Δm̄_k(d̄_k, τ̄_k) + E_k^m` (`Corollary 4.2`). -/
 theorem modelRed_noisy_eq_trueBar_add_ekm (P : NlpProblem n q) (O : NoisyOracle n q) (μ : ℝ)
     (zSeq dSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q)) (tauSeq : ℕ → ℝ)
     (dBarSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q)) (tauBarSeq : ℕ → ℝ) (k : ℕ) :
@@ -421,12 +432,12 @@ theorem modelRed_noisy_eq_trueBar_add_ekm (P : NlpProblem n q) (O : NoisyOracle 
       modelRed (P.trueBarrierGrad μ (zSeq k)) (P.trueBarrierCon (zSeq k))
         (P.trueBarrierJac (zSeq k)) (dBarSeq k) (tauBarSeq k) +
       Ekm P O μ zSeq dSeq tauSeq dBarSeq tauBarSeq k := by
-  rw [Ekm_def, EkmOne_def, EkmTwo_def]; ring
+  rw [Ekm_def P O, EkmOne_def P O, EkmTwo_def P]; ring
 
 private lemma abs_add_sub_le (a b c : ℝ) : |a + b - c| ≤ |a| + |b| + |c| :=
   (abs_add_le (a + b) (-c)).trans (add_le_add (abs_add_le a b) (abs_neg c).le)
 
-/-- Pointwise upper bound `|E_k^{m,1}| ≤ calEkmOne` (`Lemma \ref{lemma.m1}`). -/
+/-- Pointwise upper bound `|E_k^{m,1}| ≤ calEkmOne` (`Lemma 4.12`). -/
 theorem abs_ekmOne_le {P : NlpProblem n q} {O : NoisyOracle n q} {ε : NoiseBounds}
     {X : Set (EuclideanSpace ℝ (Fin n))} {xSeq : ℕ → EuclideanSpace ℝ (Fin n)}
     (hErr : AssumptionErr0 P O ε X xSeq) (μ : ℝ)
@@ -480,7 +491,7 @@ theorem abs_ekmOne_le {P : NlpProblem n q} {O : NoisyOracle n q} {ε : NoiseBoun
           ‖cBar + JBar.toEuclideanLin dBar + JBar.toEuclideanLin ed‖) from by ring]
   exact (abs_add_sub_le _ _ _).trans ((add_le_add (add_le_add h1 h2) h3).trans_eq (by ring))
 
-/-- Pointwise upper bound `|E_k^{m,2}| ≤ calEkmTwo` (`Lemma \ref{lemma.m2}`; unused
+/-- Pointwise upper bound `|E_k^{m,2}| ≤ calEkmTwo` (`Lemma 4.13`; unused
 `AssumptionErr0` is omitted). -/
 theorem abs_ekmTwo_le (P : NlpProblem n q) (μ : ℝ)
     {zSeq dSeq dBarSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q)} {tauSeq tauBarSeq : ℕ → ℝ}
@@ -521,7 +532,7 @@ theorem abs_ekmTwo_le (P : NlpProblem n q) (μ : ℝ)
       JBar.toEuclideanLin ed‖))
   rw [abs_neg] at htri; linarith only [htri, h1, h2, h3]
 
-/-- Pointwise upper bound `|E_k^m| ≤ calEkm` (`Corollary \ref{cor.m}`). -/
+/-- Pointwise upper bound `|E_k^m| ≤ calEkm` (`Corollary 4.2`). -/
 theorem abs_ekm_le {P : NlpProblem n q} {O : NoisyOracle n q} {ε : NoiseBounds}
     {X : Set (EuclideanSpace ℝ (Fin n))} {xSeq : ℕ → EuclideanSpace ℝ (Fin n)}
     (hErr : AssumptionErr0 P O ε X xSeq) (μ : ℝ)
@@ -540,7 +551,7 @@ variable {P : NlpProblem n q} {O : NoisyOracle n q} {ε : NoiseBounds} {p : Algo
   {WSeq : ℕ → Matrix (Fin n ⊕ Fin q) (Fin n ⊕ Fin q) ℝ}
   {ySeq yBarSeq : ℕ → EuclideanSpace ℝ (Fin q)} {tauSeq alphaMaxSeq alphaSeq tauBarSeq : ℕ → ℝ}
 
-/-- Tail bound on `|E_k^{m,1}|` along an `IsAlgoRun` (`Lemma \ref{lemma.m1}`). -/
+/-- Tail bound on `|E_k^{m,1}|` along an `IsAlgoRun` (`Lemma 4.12`). -/
 theorem abs_ekmOne_le_tail {X : Set (EuclideanSpace ℝ (Fin n))}
     (hErr : AssumptionErr0 P O ε X (fun k ↦ primalX (zSeq k)))
     (hRun : IsAlgoRun P O ε p μ y0 zSeq vSeq WSeq dSeq ySeq tauSeq alphaMaxSeq alphaSeq
@@ -549,7 +560,7 @@ theorem abs_ekmOne_le_tail {X : Set (EuclideanSpace ℝ (Fin n))}
     |EkmOne P O μ zSeq dSeq tauSeq k| ≤ calEkmOne ε epsD dBarSeq tauSeq tauBarSeq k :=
   abs_ekmOne_le hErr μ (hRun.tauSeq_nonneg k) (hErr.iter_mem k) (hd k hk)
 
-/-- Tail bound on `|E_k^{m,2}|` along an `IsAlgoRun` (`Lemma \ref{lemma.m2}`). -/
+/-- Tail bound on `|E_k^{m,2}|` along an `IsAlgoRun` (`Lemma 4.13`). -/
 theorem abs_ekmTwo_le_tail
     (hRun : IsAlgoRun P O ε p μ y0 zSeq vSeq WSeq dSeq ySeq tauSeq alphaMaxSeq alphaSeq
       vBarSeq uBarSeq dBarSeq yBarSeq tauBarSeq) (kJ : ℕ) (epsD : ℝ)
@@ -558,7 +569,7 @@ theorem abs_ekmTwo_le_tail
       calEkmTwo P μ epsD zSeq dBarSeq tauSeq tauBarSeq k :=
   abs_ekmTwo_le P μ (hRun.tauSeq_nonneg k) (hd k hk)
 
-/-- Tail bound on `|E_k^m|` along an `IsAlgoRun` (`Corollary \ref{cor.m}`). -/
+/-- Tail bound on `|E_k^m|` along an `IsAlgoRun` (`Corollary 4.2`). -/
 theorem abs_ekm_le_tail {X : Set (EuclideanSpace ℝ (Fin n))}
     (hErr : AssumptionErr0 P O ε X (fun k ↦ primalX (zSeq k)))
     (hRun : IsAlgoRun P O ε p μ y0 zSeq vSeq WSeq dSeq ySeq tauSeq alphaMaxSeq alphaSeq
@@ -570,7 +581,7 @@ theorem abs_ekm_le_tail {X : Set (EuclideanSpace ℝ (Fin n))}
 
 end TailErrorBounds
 
-/-- `Remark \ref{rem.ugly_but_it_is_what_it_is}` (first part): vanishing constraint, gradient, and
+/-- `Remark 4.1` (first part): vanishing constraint, gradient, and
 Jacobian errors at step `k` force `E_k^{m,1} = 0` (unused `epskf = 0` is omitted). -/
 theorem ekmOne_eq_zero_of_errors_zero {P : NlpProblem n q} {O : NoisyOracle n q} {μ : ℝ}
     {zSeq dSeq : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin q)} {tauSeq : ℕ → ℝ} {k : ℕ}

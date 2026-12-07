@@ -13,7 +13,10 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2501_04781.ProxRegular
+public import Papers.arxiv_2501_04781.Defs
+
+import Papers.arxiv_2501_04781.ApproxProjection
+import Papers.arxiv_2501_04781.ProxRegular
 
 /-!
 # Proximal Subdifferential of Distance and Stability of $\varepsilon$-$\eta$ Projections
@@ -43,14 +46,14 @@ Formalization of Proposition 2.2(d) and Proposition 2.9(a)–(b) of Garrido–Li
 
 - `Inexact_Catching-Up_Algorithm_for_Moreau_s_Sweeping_Processes_arxiv.tex` (`arXiv:2501.04781`):
   - Proposition 2.2(d).
-  - Proposition 2.9(a)–(b) (following Lemma 2.8 `\label{aprox-proj-II}`).
+  - Proposition 2.9(a)–(b) (following Lemma 2.8).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Metric Set
 open scoped ENNReal NNReal Pointwise RealInnerProductSpace Topology

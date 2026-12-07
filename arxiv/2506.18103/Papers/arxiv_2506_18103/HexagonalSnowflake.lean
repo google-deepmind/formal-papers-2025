@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benoit Cloitre, "A study of a family of
-   self-referential sequences", arXiv:2506.18103 (v1), https://arxiv.org/abs/2506.18103.
+   self-referential sequences", arXiv:2506.18103 (v2), https://arxiv.org/abs/2506.18103.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2506_18103.VanishingDiscriminant
 # Hexagonal Lattice Sequence $S(5, 1, 2)$ (Theorem 5.3 and Figure 3)
 
 Formalizes Section 5.3 (`subsec:S512`) of Benoit Cloitre, *A study of a family of self-referential
-sequences* (`arXiv:2506.18103v1`), covering:
+sequences* (`arXiv:2506.18103v2`), covering:
 - **Theorem 5.3 (`thm:hexagonal`)**: Shell-based closed form of the hexagonal lattice sequence
   $S(5, 1, 2)$ (OEIS A080353) and exact characterization of its image;
 - **Figure 3 (`fig:hex`)**: Classification of primary misses $H_k = \frac{3k(k - 1)}{2} + 1$,

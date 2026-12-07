@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: José A. Carrillo, Young-Pil Choi, Dowan Koo,
    Oliver Tse, "Exponential and algebraic decay in Euler--alignment system with nonlocal
-   interaction forces", arXiv:2510.14123, https://arxiv.org/abs/2510.14123v1. Original paper
+   interaction forces", arXiv:2510.14123, https://arxiv.org/abs/2510.14123v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -56,11 +56,12 @@ algebraic decay in Euler--alignment system with nonlocal interaction forces* (`a
 
 ## Source correspondence
 
-- `arXiv:2510.14123`, equation `(3.5)` (inside the proof of `\label{prop:1dlc:0}`):
+- `arXiv:2510.14123`, Proposition 3.1(i) proof (`LT_hydro_final_v2.tex:1179`):
   `lem_1dlc_lyapunov_bound`.
-- `arXiv:2510.14123`, `\label{lem:1dlc:basic}`: `lem_1dlc_basic`.
-- `arXiv:2510.14123`, `\label{lem:aux:flock}`: `lem_aux_flock`.
-- `arXiv:2510.14123`, `\label{lem:delt:game}`: `lem_delt_game_fixed`, `lem_delt_game`.
+- `arXiv:2510.14123`, Lemma 3.1 (`LT_hydro_final_v2.tex:1106-1120`): `lem_1dlc_basic`.
+- `arXiv:2510.14123`, Lemma 3.2 (`LT_hydro_final_v2.tex:1221-1235`): `lem_aux_flock`.
+- `arXiv:2510.14123`, Lemma 5.3 (`LT_hydro_final_v2.tex:2332-2337`):
+  `lem_delt_game_fixed`, `lem_delt_game`.
 -/
 
 open Filter MeasureTheory Set Topology

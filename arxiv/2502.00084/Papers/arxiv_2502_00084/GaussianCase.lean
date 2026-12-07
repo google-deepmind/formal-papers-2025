@@ -81,7 +81,7 @@ $$\sup_{x \in K} |\nabla \varphi_\varepsilon(x) - \nabla \varphi_0(x)|
   * Proposition 1.1 and Section 4: `gaussian_entropic_gradient_uniform_rate`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -94,7 +94,7 @@ namespace Papers.arxiv_2502_00084
 
 /-- The symmetric linear transport matrix $A^{-1/2}(A^{1/2} B A^{1/2})^{1/2} A^{-1/2}$ mapping
 $\mathcal{N}(0, A)$ to $\mathcal{N}(0, B)$ under quadratic cost. -/
-def gaussianBrenierMatrix {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℝ) :
+@[expose] def gaussianBrenierMatrix {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℝ) :
     Matrix (Fin d) (Fin d) ℝ :=
   (CFC.sqrt A)⁻¹ * CFC.sqrt (CFC.sqrt A * B * CFC.sqrt A) * (CFC.sqrt A)⁻¹
 
@@ -114,7 +114,7 @@ theorem gaussianBrenierMatrix_eq_geometricMean {d : ℕ} {A : Matrix (Fin d) (Fi
 /-- The quadratic Brenier potential
 $\varphi_0(x) = \frac{1}{2} \langle x, T_0 x \rangle$ between $\mathcal{N}(0, A)$ and
 $\mathcal{N}(0, B)$. -/
-def gaussianBrenierPotential {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℝ)
+@[expose] def gaussianBrenierPotential {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   (1 / 2 : ℝ) * ⟪x, (gaussianBrenierMatrix A B).toEuclideanLin x⟫_ℝ
 
@@ -136,7 +136,7 @@ theorem gaussianBrenierPotential_apply {d : ℕ} (A B : Matrix (Fin d) (Fin d) �
 $T_\varepsilon = A^{-1/2}(A^{1/2} B A^{1/2} + \tfrac{\varepsilon^2}{4} I_d)^{1/2} A^{-1/2}
 - \tfrac{\varepsilon}{2} A^{-1}$ defining the gradient of the entropic Brenier potential between
 $\mathcal{N}(0, A)$ and $\mathcal{N}(0, B)$ at regularization $\varepsilon$. -/
-def gaussianEntropicMatrix {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℝ) (ε : ℝ) :
+@[expose] def gaussianEntropicMatrix {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℝ) (ε : ℝ) :
     Matrix (Fin d) (Fin d) ℝ :=
   (CFC.sqrt A)⁻¹ *
     CFC.sqrt (CFC.sqrt A * B * CFC.sqrt A + (ε ^ 2 / 4) • (1 : Matrix (Fin d) (Fin d) ℝ)) *
@@ -159,7 +159,7 @@ theorem gaussianEntropicMatrix_zero {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℝ)
 /-- The quadratic entropic Brenier potential
 $\varphi_\varepsilon(x) = \frac{1}{2} \langle x, T_\varepsilon x \rangle$ between
 $\mathcal{N}(0, A)$ and $\mathcal{N}(0, B)$. -/
-def gaussianEntropicPotential {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℝ) (ε : ℝ)
+@[expose] def gaussianEntropicPotential {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℝ) (ε : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   (1 / 2 : ℝ) * ⟪x, (gaussianEntropicMatrix A B ε).toEuclideanLin x⟫_ℝ
 

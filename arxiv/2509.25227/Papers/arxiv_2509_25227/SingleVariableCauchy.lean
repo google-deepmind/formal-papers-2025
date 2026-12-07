@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Himmel, "Homogeneity",
-   arXiv:2509.25227 (v1), https://arxiv.org/abs/2509.25227. Original paper copyright (c) 2025
+   arXiv:2509.25227 (v2), https://arxiv.org/abs/2509.25227. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ import Mathlib.Tactic.Linarith
 # Regularity-Free Single-Variable Homogeneity and Cauchy Reductions
 
 This module formalizes Remark 13 in Section 5 of Martin Himmel, *Homogeneity*
-(`arXiv:2509.25227v1`), establishing the regularity-free reductions of single-variable homogeneity
+(`arXiv:2509.25227v2`), establishing the regularity-free reductions of single-variable homogeneity
 functions `addHom f`, `mulHom f`, `expHom f`, and `logHom f` to constant functions (when depending
 only on `x`) and to normalized solutions of the four classical Cauchy functional equations (when
 depending only on `t`).

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luke Fairley, Rob Shone, Peter Jacko,
    Jefferson Huang, "A Bi-Objective Markov Decision Process Design approach to redundancy
-   allocation with dynamic maintenance for a parallel system", arXiv:2504.12944 (v1),
+   allocation with dynamic maintenance for a parallel system", arXiv:2504.12944 (v2),
    https://arxiv.org/abs/2504.12944. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -63,11 +63,11 @@ Corresponds to Section 2.1 (`\label{paper1:formulation:dynamic}`, Eqs. 1–7), S
 (`\label{paper1:formulation:int}`, Eqs. 8–13), Section 3.2, Section 4.4 (event-rate scaling),
 Appendix A.2
 (efficient DP construction of `\mathcal{S}^{\max}`), and Appendix B.2 (`NonNestedDesigns`) of
-`arXiv:2504.12944v1` (`main_short.tex`).
+`arXiv:2504.12944v2` (`main_short.tex`).
 
 ## Formalization Notes
 
-Equation (3) (line 287 of `arXiv:2504.12944v1`) indexes the inner action sum of the CTMDP balance
+Equation (3) (line 287 of `arXiv:2504.12944v2`) indexes the inner action sum of the CTMDP balance
 equation over `\bm{a} \in \mathcal{A}(\bm{s}')` instead of `\bm{a} \in \mathcal{A}(\bm{s})`;
 `IsDMPFeasible` sums over `a : FeasibleAction s` so `q(s, a, s')` and `\pi(s, a)` are well-typed
 (see `ErrataCounterexamples.lean`).

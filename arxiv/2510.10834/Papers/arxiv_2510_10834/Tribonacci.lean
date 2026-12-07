@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffrey Shallit, "The Tribonacci constant
-   and finite automata", arXiv:2510.10834 (v1), https://arxiv.org/abs/2510.10834v1. Original paper
+   and finite automata", arXiv:2510.10834 (v2), https://arxiv.org/abs/2510.10834v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # The Tribonacci Numbers, the Tribonacci Constant, and Spickerman's Binet Formula
 
 This module formalizes Section 2 ("The Tribonacci numbers") of Jeffrey Shallit,
-*The Tribonacci constant and finite automata* (`arXiv:2510.10834v1`), building directly on the
+*The Tribonacci constant and finite automata* (`arXiv:2510.10834v2`), building directly on the
 canonical shared carriers `Nat.trib` (`PaperLib.Data.Nat.Tribonacci`) and
 `Real.tribonacciConstant`, `Complex.tribonacciConj`
 (`PaperLib.NumberTheory.KBonacci.TribonacciRatio`):
@@ -56,7 +56,7 @@ canonical shared carriers `Nat.trib` (`PaperLib.Data.Nat.Tribonacci`) and
 
 ## Source correspondence
 
-* `trib2.tex`, Section 2 (lines 108–133, `arXiv:2510.10834v1`).
+* `trib2.tex`, Section 2 (lines 108–133, `arXiv:2510.10834v2`).
 -/
 
 public section

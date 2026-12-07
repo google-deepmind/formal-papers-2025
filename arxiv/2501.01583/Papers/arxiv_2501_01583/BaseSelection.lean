@@ -20,8 +20,8 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Base-Solution Selection Regimes, Mission-Time Relaxation, and 3D Coaxial/Inclined Benchmarks
 
-Formalization of Section I (`Introduction.tex` line 48), Section II.A (`Methods.tex` lines
-94–185, Eq. (9), Figs. 4–5), and Section V (`Discussion.tex` Secs. V.A–V.B) of Keziban Saloglu
+Formalization of Section I (`Introduction.tex` line 48), Section III.A (`Methods.tex` lines
+94–185, Eq. (9), Figs. 4–5), and Section VI (`Discussion.tex` Secs. VI.A–VI.B) of Keziban Saloglu
 and Ehsan Taheri, *"Classification and Feasibility Assessment of Infinitely Many Iso-Impulse
 Three-Dimensional Trajectories"* (`arXiv:2501.01583v1`), under standard Lean axioms.
 
@@ -56,8 +56,9 @@ Three-Dimensional Trajectories"* (`arXiv:2501.01583v1`), under standard Lean axi
   `biParabolicDeltaV_lt_biEllipticInclinedChain3D_of_pi_div_three_le`,
   `exists_gt_forall_biEllipticInclinedChain3D_lt_biParabolicDeltaV`: Marec's 3D coaxial nodal
   two- and three-impulse split-inclination cost framework, strict interior split optimality, and
-  exact Point-E $i = \pi / 3$ ($60^\circ$) boundary separating bi-parabolic dominance from finite
-  bi-elliptic superiority.
+  the exact unsplit ($\theta_1 = \theta_3 = 0$) $i = \pi / 3$ ($60^\circ$) equal-radius boundary
+  (see `InclinedPointE.lean` for the split-inclination bracketing of Fig. 4 Point E at
+  $i = 60.185^\circ$).
 - `MaxThreeImpulseHypothesis` (`maxThreeImpulseHypothesis_def`, `maxThreeImpulseHypothesis_iff`),
   `phaseFreeLowerBound_of_maxThreeImpulse`, `maxThreeImpulseHypothesis_circular_self`,
   `witness_phaseFreeLowerBound_of_maxThreeImpulse`: explicit at-most-three-impulse phase-free
@@ -66,33 +67,33 @@ Three-Dimensional Trajectories"* (`arXiv:2501.01583v1`), under standard Lean axi
 ## Source correspondence
 
 From `arXiv:2501.01583v1`:
-- `Introduction.tex` line 48, `Methods.tex` Sec. II.A line 95, `Discussion.tex` Sec. V.A line 41:
+- `Introduction.tex` line 48, `Methods.tex` Sec. III.A line 95, `Discussion.tex` Sec. VI.A line 41:
   `BaseAnchorChain.insertZeroImpulse`, `chainTotalImpulse_insertZeroImpulse`,
   `IsBoundKeplerChain.insertZeroImpulse`, `MaxThreeImpulseHypothesis`,
   `phaseFreeLowerBound_of_maxThreeImpulse`.
-- `Methods.tex` Sec. II.A lines 98–122 & Fig. `\ref{fig:two_three_imp}` (Fig. 4): exact coplanar
+- `Methods.tex` Sec. III.A lines 98–122 & Fig. 4: exact coplanar
   (`i = 0`) Hoelker–Silber–Edelbaum partition (`hohmannChain3D`, `biEllipticChain3D`,
   `hohmannChain3D_lt_biEllipticChain3D`, `exists_biEllipticChain3D_eq_hohmannChain3D`,
   `biEllipticChain3D_lt_hohmannChain3D`), nodal two- and three-impulse split-inclination
   optimization (`nodalTwoImpulseSplitDeltaV`, `nodalTwoImpulseOptDeltaV`,
   `exists_nodalTwoImpulseSplitDeltaV_lt_endpoints`, `nodalThreeImpulseSplitDeltaV`), and the
-  equal-radius (`β = 1`) symmetric bi-elliptic vs. direct plane-change and Point-E $i = \pi / 3$
-  ($60^\circ$) bi-parabolic thresholds (`biEllipticInclinedChain3D`,
+  equal-radius (`β = 1`) unsplit ($\theta_1 = \theta_3 = 0$) symmetric bi-elliptic
+  $i = \pi / 3$ ($60^\circ$) threshold (`biEllipticInclinedChain3D`,
   `nodalPlaneChangeTrajectory3D`, `exists_biEllipticInclinedChain3D_lt_nodalPlaneChange`,
   `exists_biEllipticInclinedChain3D_lt_nodalPlaneChange_pi_div_three`,
   `biParabolicDeltaV_lt_biEllipticInclinedChain3D_of_pi_div_three_le`,
-  `exists_gt_forall_biEllipticInclinedChain3D_lt_biParabolicDeltaV`).
-- `Methods.tex` Sec. II.A Eq. `\eqref{eq:addkappaTf}` (9), Fig. `\ref{fig:flowchart_base}` (Fig. 5)
-  & `Discussion.tex` Secs. V.A–V.B: `selectBaseTimeFree`, `selectBaseTimeFixed`,
-  `selectBaseTimeFixed_threeImpulse_of_ge`, `selectBaseTimeFixed_twoImpulse_sacrifice`,
-  `selectBaseTimeFixed_unrecoverable_of_lt`, `exists_nat_relaxation_timeFeasible`,
-  `availableTOF_lt_of_terminalCoast_gt`.
+  `exists_gt_forall_biEllipticInclinedChain3D_lt_biParabolicDeltaV`); the split-inclination
+  Point-E ($i = 60.185^\circ$) bracketing is formalized in `InclinedPointE.lean`.
+- `Methods.tex` Sec. III.A Eq. (9), Fig. 5 & `Discussion.tex` Secs. VI.A–VI.B: `selectBaseTimeFree`,
+  `selectBaseTimeFixed`, `selectBaseTimeFixed_threeImpulse_of_ge`,
+  `selectBaseTimeFixed_twoImpulse_sacrifice`, `selectBaseTimeFixed_unrecoverable_of_lt`,
+  `exists_nat_relaxation_timeFeasible`, `availableTOF_lt_of_terminalCoast_gt`.
 
 ## Formalization notes
 
 None in this module (see `Papers/arxiv_2501_01583/README.md` for compiled-source discrepancy
-analyses in Sections I.B, III, III.B, and the Appendix, and the minor Fig. 4 Point-E digitization
-note).
+analyses in `Methods.tex` Secs. II.B, IV.B, and the Appendix, and the Point-E split-vs.-unsplit
+clarification).
 -/
 
 public section
@@ -334,7 +335,7 @@ theorem availableTOF_add_nat_targetPeriod (mu : ℝ) {n_i : ℕ} (chain : BaseAn
     (missionTime : ℝ) (κ : ℕ) :
     chain.availableTOF (missionTime + (κ : ℝ) * chain.targetPeriod mu) =
       chain.availableTOF missionTime + (κ : ℝ) * chain.targetPeriod mu := by
-  rw [availableTOF_def, availableTOF_def]; ring
+  rw [BaseAnchorChain.availableTOF_def chain, BaseAnchorChain.availableTOF_def chain]; ring
 
 /-- **Target-orbit rendezvous state invariance**: shifting the arrival epoch by `κ` target orbital
 periods preserves both position and velocity on the target orbit. -/
@@ -374,8 +375,8 @@ export BaseAnchorChain (terminalCoastTime connectingCoastTime)
 theorem baseCoastTime_eq_terminalCoastTime_add_connectingCoastTime {m : ℕ}
     (chain : BaseAnchorChain (m + 1)) :
     chain.baseCoastTime = chain.terminalCoastTime + chain.connectingCoastTime := by
-  rw [baseCoastTime_def, Fin.sum_univ_succ, Fin.sum_univ_castSucc, Fin.succ_last,
-    terminalCoastTime_def, connectingCoastTime_def]; ring
+  rw [BaseAnchorChain.baseCoastTime_def chain, Fin.sum_univ_succ, Fin.sum_univ_castSucc,
+    Fin.succ_last, terminalCoastTime_def, connectingCoastTime_def]; ring
 
 /-- **Equal-$\Delta v$ terminal-coast tie-breaking**: among base chains with equal interior
 connecting coast time, smaller `terminalCoastTime` yields strictly larger `availableTOF`. -/
@@ -1246,7 +1247,7 @@ theorem chainTotalImpulse_biEllipticInclinedChain3D_eq_radius {mu r₀ r_b inc :
     norm_basisY3D_sub_inclinedY3D hinc, hspd]
   ring
 
-/-! ### Marec's 3D coaxial nodal split-inclination and Point-E ($i = 60^\circ$) regimes -/
+/-! ### Marec's 3D coaxial nodal split-inclination and equal-radius Point-E regimes -/
 
 /-- Two-impulse nodal coaxial circular transfer cost with split `(θ₁, inc - θ₁)`. -/
 public noncomputable abbrev nodalTwoImpulseSplitDeltaV : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ :=
@@ -1303,8 +1304,9 @@ theorem nodalThreeImpulseSplitDeltaV_eq_rf {mu r₀ r_f : ℝ} (hrf : 0 < r_f) (
       nodalTwoImpulseSplitDeltaV mu r₀ r_f inc θ₁ :=
   Dynamics.nodalThreeImpulseSplitDeltaV_eq_rf hrf inc θ₁
 /-- Recall of `biParabolicDeltaV_lt_symmetricBiEllipticInclinationDeltaV_of_pi_div_three_le` in
-`Dynamics`: above Point E (`inc ∈ [π / 3, π]`), equal-radius bi-parabolic escape-return strictly
-beats every finite-apoapsis symmetric bi-elliptic excursion. -/
+`Dynamics`: for the unsplit ($\theta_1 = \theta_3 = 0$) symmetric bi-elliptic family at
+`inc ∈ [π / 3, π]`, equal-radius bi-parabolic escape-return strictly beats every finite-apoapsis
+excursion. -/
 theorem biParabolicDeltaV_lt_symmetricBiEllipticInclinationDeltaV_of_pi_div_three_le
     {mu r₀ r_b inc : ℝ} (hmu : 0 < mu) (hr₀ : 0 < r₀) (hrb : r₀ < r_b)
     (hinc : inc ∈ Set.Icc (Real.pi / 3) Real.pi) :
@@ -1313,7 +1315,8 @@ theorem biParabolicDeltaV_lt_symmetricBiEllipticInclinationDeltaV_of_pi_div_thre
   Dynamics.biParabolicDeltaV_lt_symmetricBiEllipticInclinationDeltaV_of_pi_div_three_le
     hmu hr₀ hrb hinc
 /-- Recall of `exists_gt_forall_symmetricBiEllipticInclinationDeltaV_lt_biParabolicDeltaV` in
-`Dynamics`: below Point E (`inc ∈ [0, π / 3)`), large apoapses beat bi-parabolic cost. -/
+`Dynamics`: for the unsplit ($\theta_1 = \theta_3 = 0$) symmetric bi-elliptic family at
+`inc ∈ [0, π / 3)`, large apoapses beat bi-parabolic cost. -/
 theorem exists_gt_forall_symmetricBiEllipticInclinationDeltaV_lt_biParabolicDeltaV
     {mu r₀ inc : ℝ} (hmu : 0 < mu) (hr₀ : 0 < r₀)
     (hinc : inc ∈ Set.Ico 0 (Real.pi / 3)) :
@@ -1323,9 +1326,9 @@ theorem exists_gt_forall_symmetricBiEllipticInclinationDeltaV_lt_biParabolicDelt
   Dynamics.exists_gt_forall_symmetricBiEllipticInclinationDeltaV_lt_biParabolicDeltaV
     hmu hr₀ hinc
 
-/-- **3D Equal-Radius Point-E Bi-Parabolic Dominance (`i ≥ π / 3`)**: for `inc ∈ [π / 3, π]`
-and any `r_b > r₀`, the 3D `biEllipticInclinedChain3D` has strictly larger total impulse than the
-equal-radius bi-parabolic limit. -/
+/-- **3D Equal-Radius Unsplit Bi-Parabolic Dominance (`i ≥ π / 3`)**: for `inc ∈ [π / 3, π]`
+and any `r_b > r₀`, the pure-apoapsis ($\theta_1 = \theta_3 = 0$) 3D `biEllipticInclinedChain3D`
+has strictly larger total impulse than the equal-radius bi-parabolic limit. -/
 theorem biParabolicDeltaV_lt_biEllipticInclinedChain3D_of_pi_div_three_le
     {mu r₀ r_b inc : ℝ} (hmu : 0 < mu) (hr₀ : 0 < r₀) (hrb : r₀ < r_b)
     (hinc : inc ∈ Set.Icc (Real.pi / 3) Real.pi) :
@@ -1336,9 +1339,9 @@ theorem biParabolicDeltaV_lt_biEllipticInclinedChain3D_of_pi_div_three_le
   exact biParabolicDeltaV_lt_symmetricBiEllipticInclinationDeltaV_of_pi_div_three_le
     hmu hr₀ hrb hinc
 
-/-- **3D Equal-Radius Point-E Finite-Apoapsis Regime (`i < π / 3`)**: for `inc ∈ [0, π / 3)`,
-all sufficiently large apoapses `r_b > R` yield valid 3D chains `biEllipticInclinedChain3D`
-strictly below the equal-radius bi-parabolic limit. -/
+/-- **3D Equal-Radius Unsplit Finite-Apoapsis Regime (`i < π / 3`)**: for `inc ∈ [0, π / 3)`,
+all sufficiently large apoapses `r_b > R` yield valid pure-apoapsis 3D chains
+`biEllipticInclinedChain3D` strictly below the equal-radius bi-parabolic limit. -/
 theorem exists_gt_forall_biEllipticInclinedChain3D_lt_biParabolicDeltaV
     {mu r₀ inc : ℝ} (hmu : 0 < mu) (hr₀ : 0 < r₀)
     (hinc : inc ∈ Set.Ico 0 (Real.pi / 3)) :
@@ -1358,10 +1361,10 @@ theorem exists_gt_forall_biEllipticInclinedChain3D_lt_biParabolicDeltaV
 /-! ### At-most-three-impulse optimality hypothesis and rendezvous lower bound -/
 
 /-- **At-most-three-impulse phase-free hypothesis** (`Introduction.tex` line 48,
-`Methods.tex` line 95, `Discussion.tex` line 41): every finite-impulse phase-free Keplerian
-transfer between `r₀` and `r_f` is bounded below in total impulse by a phase-free transfer having
-at most three impulses (`m ≤ 3`). Passed explicitly as a `Prop` hypothesis rather than assumed as an
-axiom. -/
+`Methods.tex` line 95, `Discussion.tex` line 41 of the `arXiv:2501.01583v1` preprint): an open,
+unproved hypothesis asserting that every finite-impulse phase-free Keplerian transfer between `r₀`
+and `r_f` is bounded below in total impulse by a phase-free transfer having at most three impulses
+(`m ≤ 3`). Passed explicitly as a `Prop` hypothesis. -/
 def MaxThreeImpulseHypothesis (mu : ℝ) (r₀ r_f : ℝ → EuclideanSpace ℝ (Fin 3)) : Prop :=
   ∀ {n : ℕ} (tr : ImpulsiveKeplerTrajectory n),
     IsPhaseFreeTransfer mu r₀ r_f tr →
@@ -1375,7 +1378,7 @@ lemma maxThreeImpulseHypothesis_def (mu : ℝ) (r₀ r_f : ℝ → EuclideanSpac
           ∃ m ≤ 3, ∃ base : ImpulsiveKeplerTrajectory m,
             IsPhaseFreeTransfer mu r₀ r_f base ∧ base.totalImpulse ≤ tr.totalImpulse := by rfl
 
-@[simp, grind =] lemma maxThreeImpulseHypothesis_iff (mu : ℝ)
+@[grind =] lemma maxThreeImpulseHypothesis_iff (mu : ℝ)
     (r₀ r_f : ℝ → EuclideanSpace ℝ (Fin 3)) :
     MaxThreeImpulseHypothesis mu r₀ r_f ↔
       ∀ {n : ℕ} (tr : ImpulsiveKeplerTrajectory n),

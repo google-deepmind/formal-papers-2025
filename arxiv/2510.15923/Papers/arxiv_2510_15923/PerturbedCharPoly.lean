@@ -43,9 +43,8 @@ around `θ = 0` under standard Lean axioms.
 
 ## Source correspondence
 
-Supports the quasi-powers Gaussian Central Limit Theorem for Theorem 1.23
-(`\label{thm: number_of_summands}`) and Subsection 3.2 (`\label{subsection: number_of_summands}`) of
-`main.tex` (`arXiv:2510.15923v1`).
+Supports the quasi-powers Gaussian Central Limit Theorem for Theorem 1.23 and Subsection 3.2
+of `main.tex` (`arXiv:2510.15923v2`).
 -/
 
 public section

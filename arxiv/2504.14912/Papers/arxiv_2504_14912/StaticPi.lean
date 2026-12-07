@@ -59,7 +59,7 @@ ring, under standard Lean axioms.
 
 - `main_v2-arxiv.tex` (`arXiv:2504.14912v1`), Section III.A
   (lines 136–137) and Section III.B.1 (`Stability of the static \pi state`, lines 154–235,
-  `\eqref{eq14}`–`\eqref{eq20}`).
+  Eqs. (16)–(22)).
 -/
 
 public section
@@ -340,7 +340,7 @@ theorem not_isEquilibrium_staticPi_pi_div_four {J K : ℝ} (hK : K ≠ 0) :
 
 /-! ### Mean-Coupling Matrices, Jacobian, and Static $\pi$ Equilibrium Point -/
 
-/-- Matrix $\mathbf{A}_0$ (`\eqref{eq19}`) with $1/N$ off-diagonal entries and
+/-- Matrix $\mathbf{A}_0$ (Eq. (21)) with $1/N$ off-diagonal entries and
 $-(N-1)/N$ diagonal entries. -/
 noncomputable def matA0 (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
   (1 / (N : ℝ)) • Matrix.of (fun _ _ => (1 : ℝ)) - 1
@@ -349,7 +349,7 @@ noncomputable def matA0 (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
 lemma matA0_apply (N : ℕ) (i j : Fin N) :
     matA0 N i j = 1 / (N : ℝ) - if i = j then 1 else 0 := by simp [matA0, Matrix.one_apply]
 
-/-- Matrix $\mathbf{A}_1$ (`\eqref{eq20}`) with $1/N$ off-diagonal entries and
+/-- Matrix $\mathbf{A}_1$ (Eq. (22)) with $1/N$ off-diagonal entries and
 $(N+1)/N$ diagonal entries. -/
 noncomputable def matA1 (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
   (1 / (N : ℝ)) • Matrix.of (fun _ _ => (1 : ℝ)) + 1
@@ -358,7 +358,7 @@ noncomputable def matA1 (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
 lemma matA1_apply (N : ℕ) (i j : Fin N) :
     matA1 N i j = 1 / (N : ℝ) + if i = j then 1 else 0 := by simp [matA1, Matrix.one_apply]
 
-/-- Diagonal block $(Z_\xi, N_\eta)$ (`\eqref{eq15}`–`\eqref{eq16}`) of the static $\pi$
+/-- Diagonal block $(Z_\xi, N_\eta)$ (Eqs. (17)–(18)) of the static $\pi$
 Jacobian with equilibrium angles $(c_1, c_2)$. -/
 noncomputable def staticPiBlockDiag (N : ℕ) (J K c₁ c₂ : ℝ) : Matrix (Fin N) (Fin N) ℝ :=
   (J / 2 + K / 4) • matA0 N - (K / 4 * Real.cos (c₁ - c₂)) • matA1 N
@@ -368,7 +368,7 @@ lemma staticPiBlockDiag_apply (N : ℕ) (J K c₁ c₂ : ℝ) (i j : Fin N) :
     staticPiBlockDiag N J K c₁ c₂ i j =
       (J / 2 + K / 4) * matA0 N i j - (K / 4 * Real.cos (c₁ - c₂)) * matA1 N i j := by rfl
 
-/-- Off-diagonal block $(Z_\eta, N_\xi)$ (`\eqref{eq17}`–`\eqref{eq18}`) of the static $\pi$
+/-- Off-diagonal block $(Z_\eta, N_\xi)$ (Eqs. (19)–(20)) of the static $\pi$
 Jacobian with equilibrium angles $(c_1, c_2)$. -/
 noncomputable def staticPiBlockOff (N : ℕ) (J K c₁ c₂ : ℝ) : Matrix (Fin N) (Fin N) ℝ :=
   (J / 2 - K / 4) • matA0 N + (K / 4 * Real.cos (c₁ - c₂)) • matA1 N

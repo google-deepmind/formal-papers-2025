@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masao Jinzenji, Ken Kuwata, "Elliptic
    Virtual Structure Constants and Gromov-Witten Invariants for Complete Intersections in
-   Weighted Projective Space", arXiv:2504.14273v2, https://arxiv.org/abs/2504.14273, DOI:
+   Weighted Projective Space", arXiv:2504.14273v5, https://arxiv.org/abs/2504.14273, DOI:
    https://doi.org/10.3842/SIGMA.2026.023. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ This module formalizes under standard Lean axioms the geometric, toric, cohomolo
 topological structures of weighted projective spaces $P(a_1, \dots, a_N)$ and weighted complete
 intersections $P(a_1, \dots, a_N \mid k_1, \dots, k_m)$ from M. Jinzenji and K. Kuwata,
 *"Elliptic Virtual Structure Constants and Gromov–Witten Invariants for Complete Intersections in
-Weighted Projective Space"*, SIGMA 22 (2026), 023 (`arXiv:2504.14273v2`).
+Weighted Projective Space"*, SIGMA 22 (2026), 023 (`arXiv:2504.14273v5`).
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ Weighted Projective Space"*, SIGMA 22 (2026), 023 (`arXiv:2504.14273v2`).
 
 ## Source correspondence
 
-Source file: `sigma26-023.tex` (`arXiv:2504.14273v2`).
+Source file: `sigma26-023.tex` (`arXiv:2504.14273v5`).
 
 - Section 2, lines 91–102: `weightedOrbitSetoid`, `WeightedProjOrbitSpace`, `mkWeightedProj`,
   `ambientWeightedProjScheme`.

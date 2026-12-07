@@ -1,16 +1,18 @@
 # Spectral Barron spaces arising from quantum harmonic analysis
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 This section records one mathematical statement discrepancy and accompanying minor display notes
 in the compiled LaTeX source `qBarron_spaces.tex`
-(`arXiv:2509.14676v1`), together with the compiling counterexample and amended theorem in Lean 4,
+(`arXiv:2509.14676v2`), together with the compiling counterexample and amended theorem in Lean 4,
 as well as a standing topological hypothesis added for measure-theoretic arguments.
 
 ### 1. Section 3 Composition Algebra Estimate Without Subadditivity of `γ` (`qBarron_spaces.tex` lines 308–333)
 
 - **Source location**: Section 3, Theorem 3.8 (composition theorem and proof),
-  `qBarron_spaces.tex`, lines 308–333 (`arXiv:2509.14676v1`).
+  `qBarron_spaces.tex`, lines 308–333 (`arXiv:2509.14676v2`).
 - **Note**: On lines 210–221, the frequency weight $\gamma \colon \widehat{G} \to (0, \infty)$
   is assumed only to be measurable and strictly positive. In the composition theorem on lines
   308–311, it is claimed that for every $s \ge 0$ and all $S, T \in \mathfrak{B}^s_\gamma(H)$,
@@ -67,14 +69,14 @@ as well as a standing topological hypothesis added for measure-theoretic argumen
 - **Title**: *Spectral Barron spaces arising from quantum harmonic analysis*
 - **Author(s)**: Yaogan Mensah
 - **Copyright**: Copyright © 2026 Yaogan Mensah (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.14676 (`arXiv:2509.14676`, `arXiv:2509.14676v1`); arXiv math.FA (2026), dated 2026-03-06
+- **Source**: https://arxiv.org/abs/2509.14676 (`arXiv:2509.14676`, `arXiv:2509.14676v2`); arXiv math.FA (2026), dated 2026-03-06
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This formalization covers all mathematical definitions, propositions, theorems, corollaries, and proofs across Sections 2–4 of `qBarron_spaces.tex` (`arXiv:2509.14676v1`). (Section 5 is a brief narrative conclusion with no mathematical definitions or claims.)
+This formalization covers all mathematical definitions, propositions, theorems, corollaries, and proofs across Sections 2–4 of `qBarron_spaces.tex` (`arXiv:2509.14676v2`). (Section 5 is a brief narrative conclusion with no mathematical definitions or claims.)
 
 ### Quantum Harmonic Analysis Foundations
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seung-Yeon Cho, Byung-Hoon Hwang, Myeong-Su
-   Lee, Seok-Bae Yun, "Relativistic BGK model for reactive gas mixtures", arXiv:2509.02037 (v2),
+   Lee, Seok-Bae Yun, "Relativistic BGK model for reactive gas mixtures", arXiv:2509.02037 (v1),
    https://arxiv.org/abs/2509.02037, DOI: https://doi.org/10.3934/krm.2026018. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 This module defines the fundamental Lorentzian, kinetic, macroscopic, and thermodynamic
 quantities for the relativistic Marle-type BGK relaxation model of a four-species reactive
-gas mixture (`arXiv:2509.02037v2`, Sections 2–3).
+gas mixture (`arXiv:2509.02037v1`, Sections 2–3).
 
 ## Main declarations
 

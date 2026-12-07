@@ -63,19 +63,17 @@ polyhedral regularization* (`arXiv:2511.16514`).
 
 Read against `main.tex` (`arXiv:2511.16514`):
 
-- `\label{def:Par}`: `effectiveSubspace`, `sub_mem_effectiveSubspace`,
+- Section 2, Eq. (4): `effectiveSubspace`, `sub_mem_effectiveSubspace`,
   `effectiveSubspace_eq_span_sub_of_mem`, `effectiveSubspace_eq_span_of_zero_mem`,
   `vectorSpan_eq_span_of_zero_mem`, `mem_vectorSpan_iff_exists_sub_of_convex_cone`.
-- `\label{eq:Qua}`: `ConvergesQuadraticallyWith`, `convergesQuadraticallyWith_of_rec`.
-- `\label{algo:NewCod}`, `\label{eq:bound-cond0}`, `\label{eq:NewStep}`: `IsApproxStep`,
-  `IsCoderivativeNewtonDir`.
-- `\label{p:Sub}`, `\label{eq:Incl}`: `newtonSubproblemObj`, `IsEffectiveSubspaceNewtonDir`,
+- Section 2, Eq. (14): `ConvergesQuadraticallyWith`, `convergesQuadraticallyWith_of_rec`.
+- Algorithm 2, Section 3, Eqs. (2)–(3): `IsApproxStep`, `IsCoderivativeNewtonDir`.
+- Section 3, Eqs. (8)–(9): `newtonSubproblemObj`, `IsEffectiveSubspaceNewtonDir`,
   `isEffectiveSubspaceNewtonDir_iff_linearSystem`,
   `existsUnique_isEffectiveSubspaceNewtonDir_of_coercive`.
-- `\label{algo:poly0}`: `IsEffectiveSubspaceNewtonStep`, `IsEffectiveSubspaceNewtonSeq`.
-- `\label{algo:poly-ista}`: `istaPrimal`, `istaDual`, `istaDual_mem_subdifferential`,
-  `IsIstaNewtonSeq`.
-- `\label{algo:poly-fista}`, `\label{eq:pk}`: `fistaExtrapolate`, `IsFistaNewtonSeq`,
+- Algorithm 1: `IsEffectiveSubspaceNewtonStep`, `IsEffectiveSubspaceNewtonSeq`.
+- Algorithm 3: `istaPrimal`, `istaDual`, `istaDual_mem_subdifferential`, `IsIstaNewtonSeq`.
+- Algorithm 4, Section 3, Eq. (42): `fistaExtrapolate`, `IsFistaNewtonSeq`,
   `fistaErrorSeq`, `fistaErrorSeq_nonneg`, `norm_sub_le_fistaErrorSeq`,
   `norm_sub_le_fistaErrorSeq_succ`.
 -/

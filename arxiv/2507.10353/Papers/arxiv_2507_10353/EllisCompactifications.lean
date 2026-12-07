@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. L. Kozlov, A. G. Leiderman, "On two
    methods of constructing compactifications of topological groups", arXiv:2507.10353,
-   https://arxiv.org/abs/2507.10353v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2507.10353v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import Mathlib.Topology.UniformSpace.Pi
 
 This module formalizes the construction and order-theoretic properties of Ellis compactifications
 of a topological group $G$ from K. L. Kozlov and A. G. Leiderman, *"On two methods of constructing
-compactifications of topological groups"* (`arXiv:2507.10353v1`), under standard Lean axioms.
+compactifications of topological groups"* (`arXiv:2507.10353v2`), under standard Lean axioms.
 
 Given a $G$-space $(G, X, \theta)$, the Tychonoff product $X^X$ (`X → X` / `Function.End X`) is a
 right topological monoid under composition and carries the continuous diagonal $G$-action
@@ -84,7 +84,7 @@ $\mathbb{E}(G)$.
 
 ## Source correspondence
 
-- `versionArchivKozLiedII.tex` (`arXiv:2507.10353v1`):
+- `versionArchivKozLiedII.tex` (`arXiv:2507.10353v2`):
   - Section 2.3: `IsGCompactification.isEmbedding_action`,
     `IsGCompactification.topologicalSpace_eq_induced_action`.
   - Section 3.2 (Remark on $\beta_G G$) and Section 3.3 (Proposition on maps of

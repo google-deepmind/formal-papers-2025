@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2510.01794"
     source_category: "arxiv"
     arxiv: "2510.01794"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2025-10-06"
     updated_date: "2025-10-07"
 
@@ -46,14 +46,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "See Papers/arxiv_2510_01794/README.md (## Formalization Notes)"
+  divergences: "See README.md (## Formalization Notes)"
 
 review:
   status: "agent-reviewed"

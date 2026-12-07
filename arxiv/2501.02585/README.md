@@ -1,5 +1,7 @@
 # Indefinite Descriptive Proximities Inherent in Dynamical Systems. An Axiomatic Approach
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2501.02585v1` (*Indefinite Descriptive Proximities Inherent in Dynamical Systems. An Axiomatic Approach*, by James Francis Peters, Tane Vergili, Fatih Ucan, and Divagar Vakeesan), verified under standard Lean axioms in `namespace Papers.arxiv_2501_02585`.
 
 ## Formalization Notes

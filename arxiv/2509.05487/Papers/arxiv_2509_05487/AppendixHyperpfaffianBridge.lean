@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christopher D. Sinclair, Jonathan M. Wells,
    "Hyperpfaffian Correlations for Beta-Ensembles: Beta an Even Square Integer",
-   arXiv:2509.05487 (v1), https://arxiv.org/abs/2509.05487. Original paper copyright (c) 2026
+   arXiv:2509.05487 (v2), https://arxiv.org/abs/2509.05487. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -49,7 +49,7 @@ in `Papers.arxiv-2509.05487.AppendixHyperpfaffian`.
 ## Source correspondence & errata
 
 * Internal algebraic engine for Appendix Cases I–III (`pfaffianext2_revised.tex`, lines
-  1437–1564) of `arXiv:2509.05487v1`. No source discrepancies.
+  1437–1564) of `arXiv:2509.05487v2`. No source discrepancies.
 -/
 
 namespace Papers.arxiv_2509_05487

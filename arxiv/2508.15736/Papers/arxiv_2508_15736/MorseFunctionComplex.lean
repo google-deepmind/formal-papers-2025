@@ -17,7 +17,7 @@ public import TauCeti.AlgebraicTopology.SimplicialComplex.Simplex.Basic
 # Complex of Discrete Morse Functions and Birth-Death Connectivity
 
 Section 4 of Chong Zheng, *Connecting Discrete Morse Functions via Birth-Death Transitions*
-(`arXiv:2508.15736v1`): Definition 4.1 (`tildeMorseComplex`, `augMorseComplexEquiv`), Lemma 4.2
+(`arXiv:2508.15736v2`): Definition 4.1 (`tildeMorseComplex`, `augMorseComplexEquiv`), Lemma 4.2
 (`cover_birthDeathTransition`), Example 4.3 (`∂Δ²`), Lemma 4.4 (`singleton_birthDeathTransition`),
 Example 4.5 (`Δ¹`), and Theorem 4.6 (`morse_birthDeathSequence`).
 -/

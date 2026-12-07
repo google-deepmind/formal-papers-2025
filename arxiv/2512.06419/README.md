@@ -1,18 +1,22 @@
 # Formalization of `arXiv:2512.06419v1`: Multidimensional Analogues of the Improved Bohr's Inequality
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Molla Basir Ahamed, Sujoy Majumder, Nabadwip Sarkar, and Ming-Sheng Liu, *"Multidimensional analogues of the improved Bohr's inequality"* (`arXiv:2512.06419v1`, submitted `2025-12-06`; compiled source `P4-Aha_Maj_Sar-25-11-2025.tex`).
 
 ## Overview & Scope
 
 All declarations in `Papers/arxiv_2512_06419/` (and the supporting library leaf `PaperLib/Analysis/Complex/BohrInequality/Goluzin.lean`) are verified with zero `sorry` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
-While all underlying 1D background theorems (Bohr 1914, Theorems A–E, and amended Lemma A) and the repaired multidimensional inequalities (Lemma 3.1(a)–(c), Lemma 3.2, and Theorems 2.1–2.3 on unit-polydisc bounded maps `IsBoundedByOneOnPolydisc n`, with sharpness in dimension $n = 1$) are proved in full, **several key literal statements and all dimension-$n \ge 2$ extremal and sharpness claims in `arXiv:2512.06419v1` do not hold as stated and are formally disproved** under standard Lean axioms in `Refutations.lean`, `ExtremalRefutations.lean`, `NonSharpness.lean`, `PolydiskLemmas.lean`, and `Background1D.lean` (see `## Refuted Key Results` below and `## Formalization Notes`). Standing-hypothesis non-vacuity in dimension $n \ge 2$ is confirmed by `Papers.arxiv_2512_06419.standing_hypotheses_nonvacuous`.
+While all underlying 1D background theorems (Bohr 1914, Theorems A–E, and amended Lemma A) and the repaired multidimensional inequalities (Lemma 3.1(a)–(c), Lemma 3.2, and Theorems 2.1–2.3 on unit-polydisc bounded maps `IsBoundedByOneOnPolydisc n`, with sharpness in dimension $n = 1$) are proved in full, **several key literal statements and all dimension-$n \ge 2$ extremal and sharpness claims in `arXiv:2512.06419v1` do not hold as stated and are formally disproved** under standard Lean axioms in `Refutations.lean`, `ExtremalRefutations.lean`, `NonSharpness.lean`, `PolydiskLemmas.lean`, and `Background1D.lean` (see `## Formalization Notes`). Standing-hypothesis non-vacuity in dimension $n \ge 2$ is confirmed by `Papers.arxiv_2512_06419.standing_hypotheses_nonvacuous`.
 
 ## Formalization Notes
 
 Source checked: `P4-Aha_Maj_Sar-25-11-2025.tex` (`arXiv:2512.06419v1`, submitted 2025-12-06; Molla Basir Ahamed, Sujoy Majumder, Nabadwip Sarkar, and Ming-Sheng Liu, *"Multidimensional analogues of the improved Bohr's inequality"*).
 
 All counterexamples, refutations, and amended results below are formalized in Lean 4 under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`. Joint non-vacuity of the standing polydisc hypotheses in dimension $n \ge 2$ is witnessed by `Papers.arxiv_2512_06419.standing_hypotheses_nonvacuous`.
+
+Downstream results not formalized: None. Every main theorem and background lemma in `arXiv:2512.06419v1` has its repaired positive inequality formalized in `Background1D.lean`, `PolydiskLemmas.lean`, and `MainResults.lean`, while the extremal, literal, and $n \ge 2$ sharpness assertions that fail as stated are formally disproved.
 
 ---
 
@@ -102,19 +106,6 @@ All counterexamples, refutations, and amended results below are formalized in Le
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-The following compiled claims from `P4-Aha_Maj_Sar-25-11-2025.tex` (`arXiv:2512.06419v1`) do not hold as stated and are formally refuted under standard Lean axioms (detailed with line-level diagnostics and amended statements in `## Formalization Notes`):
-
-- **Literal $\mathbb{P}\Delta(0; 1/n)$ boundedness hypothesis in Theorems 2.1, 2.2, and 2.3** (Theorems 2.1–2.3, `P4-Aha_Maj_Sar-25-11-2025.tex:195-217`, `arXiv:2512.06419v1`): Disproved in dimension $n = 2048$ by `Papers.arxiv_2512_06419.theorem2_1_scaledPolydisc_refutation`, `Papers.arxiv_2512_06419.theorem2_2_scaledPolydisc_refutation`, and `Papers.arxiv_2512_06419.theorem2_3_scaledPolydisc_refutation` (repaired on `IsBoundedByOneOnPolydisc n` in `Papers.arxiv_2512_06419.theorem2_1`, `theorem2_2`, and `theorem2_3`; see `## Formalization Notes` §1).
-- **Literal printed formulas $\mathcal{B}(z, r) = |f(z)|^2 + \mathcal{A}_f(r)$ and $\mathcal{C}_f(r) = |f(z)| + \mathcal{A}_f(r) + pS$** (Eq. (2.3), `P4-Aha_Maj_Sar-25-11-2025.tex:208`; Eq. (2.4), `P4-Aha_Maj_Sar-25-11-2025.tex:215`, `arXiv:2512.06419v1`): Double-count $|a_0|$ (and extra terms in Eq. (2.4)); disproved even on `IsBoundedByOneOnPolydisc n` by `Papers.arxiv_2512_06419.theorem2_2_literal_refutation` and `Papers.arxiv_2512_06419.theorem2_3_literal_refutation` (repaired via `functionalB` and `functionalC` matching `L479` and `L562`; see `## Formalization Notes` §2).
-- **Multidimensional extremal function $f_a$ and equality attainment for $n \ge 2$** (Eq. (2.2), `P4-Aha_Maj_Sar-25-11-2025.tex:201-211, 428-549, 587-598`, `arXiv:2512.06419v1`): For every $n \ge 2$, `polydiscExtremal n a` fails unit-polydisc boundedness (`Papers.arxiv_2512_06419.polydiscExtremal_not_boundedByOne`), strictly fails the area-sum identity of `L436, 528, 588` (`Papers.arxiv_2512_06419.polydiscAreaSum_polydiscExtremal_strict_lt`), and strictly fails equality everywhere on the Theorem 2.1/2.2 polydisc (`Papers.arxiv_2512_06419.polydiscExtremal_functionalA_lt_one`, `polydiscExtremal_functionalA_lt_one_all`, `Papers.arxiv_2512_06419.polydiscExtremal_functionalB_lt_one`, `polydiscExtremal_functionalB_lt_one_all`; see `## Formalization Notes` §3).
-- **Multidimensional sharpness claims ($\lambda_1, \lambda_2, p_0, 1/(3n), r_0/n$) for $n \ge 2$** (Theorems 2.1–2.3, `P4-Aha_Maj_Sar-25-11-2025.tex:105, 200-217, 428-599`, `arXiv:2512.06419v1`): Disproved on `IsBoundedByOneOnPolydisc n` for all $n \ge 2$ by `Papers.arxiv_2512_06419.theorem2_1_coeff_sharpness_ge_two_refutation` ($16\lambda_1$), `Papers.arxiv_2512_06419.theorem2_2_coeff_sharpness_ge_two_refutation` ($16\lambda_2$), `Papers.arxiv_2512_06419.theorem2_3_coeff_sharpness_ge_two_refutation` ($4p_0$), `Papers.arxiv_2512_06419.theorem2_1_radius_sharpness_ge_two_refutation` ($11/(30n)$), `Papers.arxiv_2512_06419.theorem2_2_radius_sharpness_ge_two_refutation` ($11/(30n)$), and `Papers.arxiv_2512_06419.theorem2_3_radius_sharpness_ge_two_refutation` ($6r_0/(5n)$), deduced from the strict enlargement theorems `theorem2_*_not_sharp_*_ge_two`; see `## Formalization Notes` §3. (Dimension $n = 1$ sharpness holds and is proved in `MainResults.lean`.)
-- **Scaled extremal Eq. (3.10) in Lemma 3.1(a)–(b) and unguarded Lemma 3.1(c)** (Lemma 3.1 and Eq. (3.10), `P4-Aha_Maj_Sar-25-11-2025.tex:236-240, 297-308, 332-335`, `arXiv:2512.06419v1`): Refuted by `Papers.arxiv_2512_06419.lemma1_part_a_scaledExtremal_strict_lt`, `Papers.arxiv_2512_06419.lemma1_part_b_scaledExtremal_strict_lt`, and `Papers.arxiv_2512_06419.lemma1_part_c_literal_refutation` (repaired via `coordZeroExtremal` and explicit domain guards in `PolydiskLemmas.lean`; see `## Formalization Notes` §4–5).
-- **Literal Lemma A missing-$b_0$ typo** (`P4-Aha_Maj_Sar-25-11-2025.tex:221`, `arXiv:2512.06419v1`): Refuted by `Papers.arxiv_2512_06419.lemmaA_literal_refutation` (repaired in `lemmaA_part_a` and `lemmaA_part_b`; see `## Formalization Notes` §6).
-
-Downstream results not formalized (depend on refuted claims): None. Every main theorem and background lemma in `arXiv:2512.06419v1` has its repaired positive inequality formalized in `Background1D.lean`, `PolydiskLemmas.lean`, and `MainResults.lean`, while the false extremal, literal, and $n \ge 2$ sharpness assertions themselves are formally disproved.
 
 ## Module Structure
 

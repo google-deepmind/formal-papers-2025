@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Millen Kanabar, Michael Gastpar, "Model
    Non-Collapse: Minimax Bounds for Recursive Discrete Distribution Estimation",
-   arXiv:2501.19273, https://arxiv.org/abs/2501.19273, DOI:
+   arXiv:2501.19273v4, https://arxiv.org/abs/2501.19273v4, DOI:
    https://doi.org/10.1109/tit.2025.3649611. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,11 +24,11 @@ import TauCeti.InformationTheory.KullbackLeibler.Finite
 Analytical, probabilistic, Kullback–Leibler perturbation, Poisson–binomial inverse-moment, and
 Euclidean simplex-projection bounds (proved under standard Lean axioms) underlying the minimax
 lower, upper, and oracle-assisted risk analyses of
-`self-consumption_arxiv.tex`.
+`self-consumption_final_arxiv.tex` (`arXiv:2501.19273v4`).
 
 ## Main declarations
 
-All declarations reside in `namespace Papers.«arxiv-2501.19273»`:
+All declarations reside in `namespace Papers.arxiv_2501_19273`:
 
 * `integrable_inv_add_mul_of_ae_nonneg`, `integral_inv_add_mul_le`: integrability and threshold
   upper bound $\mathbb{E}_Q[(a + b Z)^{-1}] \le Q(Z < c) / a + (a + b c)^{-1}$ for an
@@ -56,28 +56,27 @@ All declarations reside in `namespace Papers.«arxiv-2501.19273»`:
 
 ## Source correspondence
 
-Anchored to `self-consumption_arxiv.tex`:
+Anchored to `self-consumption_final_arxiv.tex` (`arXiv:2501.19273v4`):
 
-* Lemma `\label{lem:exp-upper-bound}` (lines 391–396):
+* Lemma 8 (lines 458–463):
   `integrable_inv_add_mul_of_ae_nonneg`, `integral_inv_add_mul_le`.
-* Lemma `\label{lem:upper-bound-gen-combination}` (lines 464–469):
+* Lemma 10 (lines 525–530):
   `integral_linear_comb_sub_sq`, `fintype_integral_linear_comb_sub_sq`.
-* Lemma `\label{lem:oracle-minimax}` upper-bound inverse-moment step (lines 533–543):
+* Lemma 5 upper-bound inverse-moment step (lines 598–608):
   `min_one_inv_nat_le_two_div_succ`, `integral_inv_one_add_card_filter_le`,
   `integral_inv_one_add_card_filter_le_inv_sum`.
-* Theorem `\label{thm:lower-bound}` categorical $\chi^2$ KL and reciprocal steps (lines 406–428):
+* Theorem 1 categorical $\chi^2$ KL and reciprocal steps (lines 472–492):
   `klDiv_categoricalMeasure_ne_top_of_pos`, `toReal_klDiv_categoricalMeasure_le_sum_sq_div`,
   `inv_mix_sub_add_inv_mix_add_le`, `inv_one_sub_add_inv_one_add_le`.
-* Theorem `\label{thm:upper-bound}` & Lemma `\label{lem:upper-bound-one-step}` simplex projection
-  (lines 232–234, 471–491): `isComplete_euclideanStdSimplex`, `convex_euclideanStdSimplex`,
-  `nonempty_euclideanStdSimplex`, `projectToStdSimplex`, `projectToStdSimplex_def`,
-  `inner_sub_projectToStdSimplex_le_zero`, `sum_sq_projectToStdSimplex_sub_le`,
-  `projectToStdSimplex_weights_of_mem`, `projectToStdSimplex_coe_weights`,
-  `sum_sq_projectToStdSimplex_sub_projectToStdSimplex_le`, `continuous_projectToStdSimplex`,
-  `measurable_projectToStdSimplex`.
+* Theorem 2 & Section IV-B simplex projection (lines 286–289): `isComplete_euclideanStdSimplex`,
+  `convex_euclideanStdSimplex`, `nonempty_euclideanStdSimplex`, `projectToStdSimplex`,
+  `projectToStdSimplex_def`, `inner_sub_projectToStdSimplex_le_zero`,
+  `sum_sq_projectToStdSimplex_sub_le`, `projectToStdSimplex_weights_of_mem`,
+  `projectToStdSimplex_coe_weights`, `sum_sq_projectToStdSimplex_sub_projectToStdSimplex_le`,
+  `continuous_projectToStdSimplex`, `measurable_projectToStdSimplex`.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal NNReal
 
@@ -477,7 +476,7 @@ theorem nonempty_euclideanStdSimplex (k : ℕ) [NeZero k] :
 
 /-- Closest-point Euclidean ($\ell_2$) metric projection of `v : Fin k → ℝ` onto
 `Convexity.StdSimplex ℝ≥0 (Fin k)`. -/
-noncomputable def projectToStdSimplex {k : ℕ} [NeZero k] (v : Fin k → ℝ) :
+@[expose] noncomputable def projectToStdSimplex {k : ℕ} [NeZero k] (v : Fin k → ℝ) :
     Convexity.StdSimplex ℝ≥0 (Fin k) :=
   let hproj := exists_norm_eq_iInf_of_complete_convex (nonempty_euclideanStdSimplex k)
     (isComplete_euclideanStdSimplex k) (convex_euclideanStdSimplex k) (WithLp.toLp 2 v)

@@ -48,11 +48,13 @@ arbitrary commutative ring `R`, building directly on `PaperLib.Algebra.HomAlgebr
   `α`-derivations of split Hom-algebras and Hom-magmas, 3-dimensional and 4-dimensional
   counterexamples to inner derivation claims (`z * x - x * z`, `z ≺ x - x ≻ z`, and
   `z ≻ x - x ≺ z`), and exact characterizations.
-- `IsHomAntiAssocBimodule`, `isHomAntiAssocBimodule_regular`,
-  `not_isHomAntiAssocBimodule_dual`, `isHomAntiAssocBimodule_dual_untwisted`,
-  `isHomRhizaform_iff_bimodule`: Hom-anti-associative bimodules, regular bimodule, 3-dimensional
-  counterexample to general twisted dual bimodules, untwisted dual bimodule theorem, and
-  bimodule characterization of Hom-rhizaform algebras.
+- `IsHomAntiAssocBimodule`, `isHomAntiAssocBimodule_regular`, `dualBimodule`,
+  `isHomAntiAssocBimodule_dual`, `not_isHomAntiAssocBimodule_dual`,
+  `isHomAntiAssocBimodule_dual_untwisted`, `isHomRhizaform_iff_bimodule`:
+  Hom-anti-associative bimodules, regular bimodule, dual bimodule under involutive algebra
+  twist (`α ∘ α = id`, arbitrary `β`), 3-dimensional counterexample to general twisted dual
+  bimodules, untwisted dual bimodule specialization, and bimodule characterization of
+  Hom-rhizaform algebras.
 
 ## Source correspondence
 
@@ -69,8 +71,9 @@ arbitrary commutative ring `R`, building directly on `PaperLib.Algebra.HomAlgebr
     `isAlphaDerivation_adDiff_iff`, `not_isAlphaDerivation_adDiff`,
     `not_isAlphaDerivation_adSuccPrec`.
   - Section 2 bimodule definitions and theorems: `IsHomAntiAssocBimodule`,
-    `isHomAntiAssocBimodule_regular`, `isHomAntiAssocBimodule_dual_untwisted`,
-    `not_isHomAntiAssocBimodule_dual`, `isHomRhizaform_iff_bimodule`.
+    `isHomAntiAssocBimodule_regular`, `isHomAntiAssocBimodule_dual`,
+    `isHomAntiAssocBimodule_dual_untwisted`, `not_isHomAntiAssocBimodule_dual`,
+    `isHomRhizaform_iff_bimodule`.
 
 ## Formalization Notes
 
@@ -83,10 +86,11 @@ arbitrary commutative ring `R`, building directly on `PaperLib.Algebra.HomAlgebr
   `not_isAlphaDerivation_adDiff`, `not_isAlphaDerivation_adSuccPrec`).
 - The dual `(V*, r*, l*, β*)` of a Hom-anti-associative bimodule need not satisfy equivariance
   or the bimodule axioms for general `(α, β)` (`not_isHomAntiAssocBimodule_dual`); it holds
+  whenever `α ∘ α = id` with `β` arbitrary (`isHomAntiAssocBimodule_dual`), and in particular
   in the untwisted setting `α = id`, `β = id` (`isHomAntiAssocBimodule_dual_untwisted`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_06798
 
@@ -109,7 +113,7 @@ namespace HomMagma
 variable {R : Type u} [CommRing R] {A : Type v} [AddCommGroup A] [Module R A]
 
 /-- View a multiplicative `HomAlgebra R A` as a `HomMagma R A`. -/
-def ofHomAlgebra (H : HomAlgebra R A) : HomMagma R A where
+@[expose] def ofHomAlgebra (H : HomAlgebra R A) : HomMagma R A where
   toHomModule := H.toHomModule
   mul := H.mul
 
@@ -124,7 +128,7 @@ theorem ofHomAlgebra_mul (H : HomAlgebra R A) (x y : A) :
     (ofHomAlgebra H).mul x y = H.mul x y := rfl
 
 /-- A `HomMagma` is *multiplicative* if `α (x * y) = α x * α y` for all `x, y`. -/
-def IsMultiplicative (H : HomMagma R A) : Prop :=
+@[expose] def IsMultiplicative (H : HomMagma R A) : Prop :=
   ∀ x y : A, H.twist (H.mul x y) = H.mul (H.twist x) (H.twist y)
 
 /-- Definitional characterization of `HomMagma.IsMultiplicative`. -/
@@ -139,7 +143,7 @@ theorem isMultiplicative_iff (H : HomMagma R A) :
   Iff.rfl
 
 /-- Upgrade a multiplicative `HomMagma` to a `HomAlgebra`. -/
-def toHomAlgebra (H : HomMagma R A) (h : H.IsMultiplicative) : HomAlgebra R A where
+@[expose] def toHomAlgebra (H : HomMagma R A) (h : H.IsMultiplicative) : HomAlgebra R A where
   toHomModule := H.toHomModule
   mul := H.mul
   map_mul' := h
@@ -179,7 +183,7 @@ theorem isHomJacobiJordan_iff (H : HomMagma R A) :
   ⟨fun h ↦ ⟨h.mul_comm, h.jacobi_jordan⟩, fun ⟨h1, h2⟩ ↦ ⟨h1, h2⟩⟩
 
 /-- Anticommutator (Jacobi-Jordan sub-adjacent) bracket `[x, y] = x ∘ y + y ∘ x` on `H`. -/
-def subAdjacentMagma (H : HomMagma R A) : HomMagma R A where
+@[expose] def subAdjacentMagma (H : HomMagma R A) : HomMagma R A where
   toHomModule := H.toHomModule
   mul :=
     { toFun := fun x ↦
@@ -312,7 +316,7 @@ namespace HomSplitAlgebra
 variable {R : Type u} [CommRing R] {A : Type v} [AddCommGroup A] [Module R A]
 
 /-- The total multiplication `x * y = x ≻ y + x ≺ y` on a split Hom-algebra. -/
-def totalMul (D : HomSplitAlgebra R A) : A →ₗ[R] A →ₗ[R] A := D.succ + D.prec
+@[expose] def totalMul (D : HomSplitAlgebra R A) : A →ₗ[R] A →ₗ[R] A := D.succ + D.prec
 
 /-- Definitional formula for `totalMul`. -/
 theorem totalMul_def (D : HomSplitAlgebra R A) (x y : A) :
@@ -324,7 +328,7 @@ theorem totalMul_apply (D : HomSplitAlgebra R A) (x y : A) :
     D.totalMul x y = D.succ x y + D.prec x y := rfl
 
 /-- The associated Hom-magma `(A, *, α)` of a split Hom-algebra `D`. -/
-def totalMagma (D : HomSplitAlgebra R A) : HomMagma R A where
+@[expose] def totalMagma (D : HomSplitAlgebra R A) : HomMagma R A where
   toHomModule := D.toHomModule
   mul := D.totalMul
 
@@ -396,6 +400,7 @@ theorem IsMultiplicativeSplit.totalMagma_isMultiplicative (D : HomSplitAlgebra R
     IsMultiplicativeSplit.map_prec]
 
 /-- Bundled multiplicative total Hom-algebra `(A, *, α)` of a multiplicative split Hom-algebra. -/
+@[expose]
 def totalHomAlgebra (D : HomSplitAlgebra R A) [D.IsMultiplicativeSplit] : HomAlgebra R A :=
   D.totalMagma.toHomAlgebra (IsMultiplicativeSplit.totalMagma_isMultiplicative D)
 
@@ -617,10 +622,10 @@ theorem map_succ (f : HomSplitHom D₁ D₂) (x y : A) : f (D₁.succ x y) = D�
 /-- Preservation of the total multiplication `x * y = x ≻ y + x ≺ y`. -/
 theorem map_totalMul (f : HomSplitHom D₁ D₂) (x y : A) :
     f (D₁.totalMul x y) = D₂.totalMul (f x) (f y) := by
-  simp only [HomSplitAlgebra.totalMul_apply, map_add, map_succ, map_prec]
+  simp only [HomSplitAlgebra.totalMul_apply, map_add, f.map_prec, f.map_succ]
 
 /-- Identity morphism of a split Hom-algebra. -/
-def id (D : HomSplitAlgebra R A) : HomSplitHom D D where
+@[expose] def id (D : HomSplitAlgebra R A) : HomSplitHom D D where
   toHomModuleHom := HomModuleHom.id D.toHomModule
   map_prec' _ _ := rfl
   map_succ' _ _ := rfl
@@ -629,7 +634,7 @@ def id (D : HomSplitAlgebra R A) : HomSplitHom D D where
 theorem id_apply (D : HomSplitAlgebra R A) (x : A) : HomSplitHom.id D x = x := rfl
 
 /-- Composition of split Hom-algebra morphisms. -/
-def comp (g : HomSplitHom D₂ D₃) (f : HomSplitHom D₁ D₂) : HomSplitHom D₁ D₃ where
+@[expose] def comp (g : HomSplitHom D₂ D₃) (f : HomSplitHom D₁ D₂) : HomSplitHom D₁ D₃ where
   toHomModuleHom := g.toHomModuleHom.comp f.toHomModuleHom
   map_prec' x y := by change g (f (D₁.prec x y)) = _; simp
   map_succ' x y := by change g (f (D₁.succ x y)) = _; simp
@@ -682,7 +687,7 @@ theorem map_succ (e : HomSplitEquiv D₁ D₂) (x y : A) : e (D₁.succ x y) = D
   e.map_succ' x y
 
 /-- Underlying `HomSplitHom` of a `HomSplitEquiv`. -/
-def toHomSplitHom (e : HomSplitEquiv D₁ D₂) : HomSplitHom D₁ D₂ where
+@[expose] def toHomSplitHom (e : HomSplitEquiv D₁ D₂) : HomSplitHom D₁ D₂ where
   toHomModuleHom := e.toHomModuleEquiv.toHomModuleHom
   map_prec' := e.map_prec'
   map_succ' := e.map_succ'
@@ -691,7 +696,7 @@ def toHomSplitHom (e : HomSplitEquiv D₁ D₂) : HomSplitHom D₁ D₂ where
 theorem toHomSplitHom_apply (e : HomSplitEquiv D₁ D₂) (x : A) : e.toHomSplitHom x = e x := rfl
 
 /-- Inverse equivalence of `HomSplitEquiv`. -/
-def symm (e : HomSplitEquiv D₁ D₂) : HomSplitEquiv D₂ D₁ where
+@[expose] def symm (e : HomSplitEquiv D₁ D₂) : HomSplitEquiv D₂ D₁ where
   toHomModuleEquiv := e.toHomModuleEquiv.symm
   map_prec' x y := e.toLinearEquiv.injective (by
     change e.toLinearEquiv (e.toLinearEquiv.symm (D₂.prec x y)) =
@@ -826,7 +831,7 @@ theorem isHomAntiAssociative_totalHomAlgebra (D : HomSplitAlgebra R A) [D.IsHomR
 
 /-- The associated product `x ∘ y = x ≻ y + y ≺ x` (correcting the sign typo `x ≻ y - y ≺ x`)
 defining the Hom-pre-Jacobi-Jordan magma of `D`. -/
-def preJJMagma (D : HomSplitAlgebra R A) : HomMagma R A where
+@[expose] def preJJMagma (D : HomSplitAlgebra R A) : HomMagma R A where
   toHomModule := D.toHomModule
   mul :=
     { toFun := fun x ↦
@@ -896,7 +901,7 @@ theorem subAdjacentMagma_preJJMagma (D : HomSplitAlgebra R A) :
     D.preJJMagma.subAdjacentMagma = D.totalMagma.subAdjacentMagma := by
   ext x
   · rfl
-  · simp only [HomMagma.subAdjacentMagma_mul, preJJMagma_mul, totalMagma_mul]
+  · simp only [HomMagma.subAdjacentMagma_mul, D.preJJMagma_mul, D.totalMagma_mul]
     abel
 
 end HomSplitAlgebra
@@ -904,7 +909,7 @@ end HomSplitAlgebra
 /-- The 4-dimensional untwisted rhizaform `ℚ`-algebra (`e₀ ≻ e₀ = e₁`, `e₀ ≺ e₀ = e₂`,
 `e₁ ≻ e₀ = e₃`, `e₀ ≻ e₁ = -e₃`, `e₀ ≺ e₁ = e₃`, `e₂ ≺ e₀ = -e₃`, `α = id`), used to witness
 counterexamples for `x ≻ y - y ≺ x` and `ad_z`. -/
-def fourDimWitness : HomSplitAlgebra ℚ (Fin 4 → ℚ) where
+@[expose] def fourDimWitness : HomSplitAlgebra ℚ (Fin 4 → ℚ) where
   twist := LinearMap.id
   prec :=
     { toFun := fun x ↦
@@ -972,7 +977,7 @@ variable {R : Type u} [CommRing R] {A : Type v} [AddCommGroup A] [Module R A]
 /-- An `R`-linear map `f : A →ₗ[R] A` is an *`α`-derivation* of a split Hom-algebra
 `(A, ≺, ≻, α)` if `f(x ≺ y) = f(x) ≺ α(y) + α(x) ≺ f(y)` and
 `f(x ≻ y) = f(x) ≻ α(y) + α(x) ≻ f(y)` for all `x, y`. -/
-def IsAlphaDerivation (D : HomSplitAlgebra R A) (f : A →ₗ[R] A) : Prop :=
+@[expose] def IsAlphaDerivation (D : HomSplitAlgebra R A) (f : A →ₗ[R] A) : Prop :=
   (∀ x y : A, f (D.prec x y) = D.prec (f x) (D.twist y) + D.prec (D.twist x) (f y)) ∧
   (∀ x y : A, f (D.succ x y) = D.succ (f x) (D.twist y) + D.succ (D.twist x) (f y))
 
@@ -981,11 +986,12 @@ def IsAlphaDerivation (D : HomSplitAlgebra R A) (f : A →ₗ[R] A) : Prop :=
 theorem isAlphaDerivation_iff (D : HomSplitAlgebra R A) (f : A →ₗ[R] A) :
     IsAlphaDerivation D f ↔
       (∀ x y : A, f (D.prec x y) = D.prec (f x) (D.twist y) + D.prec (D.twist x) (f y)) ∧
-      (∀ x y : A, f (D.succ x y) = D.succ (f x) (D.twist y) + D.succ (D.twist x) (f y)) :=
-  Iff.rfl
+      (∀ x y : A, f (D.succ x y) = D.succ (f x) (D.twist y) + D.succ (D.twist x) (f y)) := by
+  cases D
+  exact Iff.rfl
 
 /-- The candidate inner map `ad_z(x) = z ≺ x - x ≻ z` of a split Hom-algebra. -/
-def adDiff (D : HomSplitAlgebra R A) (z : A) : A →ₗ[R] A where
+@[expose] def adDiff (D : HomSplitAlgebra R A) (z : A) : A →ₗ[R] A where
   toFun x := D.prec z x - D.succ x z
   map_add' x y := by simp only [map_add, LinearMap.add_apply]; abel
   map_smul' r x := by simp only [map_smul, LinearMap.smul_apply, smul_sub]; rfl
@@ -1002,8 +1008,9 @@ theorem isAlphaDerivation_adDiff_iff (D : HomSplitAlgebra R A) (z : A) :
           D.prec (D.twist x) (D.prec z y - D.succ y z)) ∧
       (∀ x y : A, D.prec z (D.succ x y) - D.succ (D.succ x y) z =
         D.succ (D.prec z x - D.succ x z) (D.twist y) +
-          D.succ (D.twist x) (D.prec z y - D.succ y z)) :=
-  Iff.rfl
+          D.succ (D.twist x) (D.prec z y - D.succ y z)) := by
+  cases D
+  exact Iff.rfl
 
 /-- On any 2-nilpotent Hom-rhizaform algebra with `α = id` (i.e. all 3-fold products vanish),
 `adDiff D z` is trivially an `α`-derivation. -/
@@ -1036,7 +1043,7 @@ theorem not_isAlphaDerivation_adDiff :
 
 /-- An `R`-linear map `f : A →ₗ[R] A` is an *`α`-derivation* of a Hom-magma `(A, *, α)` if
 `f(x * y) = f(x) * α(y) + α(x) * f(y)` for all `x, y`. -/
-def IsAlphaDerivationMagma (H : HomMagma R A) (f : A →ₗ[R] A) : Prop :=
+@[expose] def IsAlphaDerivationMagma (H : HomMagma R A) (f : A →ₗ[R] A) : Prop :=
   ∀ x y : A, f (H.mul x y) = H.mul (f x) (H.twist y) + H.mul (H.twist x) (f y)
 
 /-- Every `α`-derivation of a split Hom-algebra is an `α`-derivation of `D.totalMagma`. -/
@@ -1048,7 +1055,7 @@ theorem IsAlphaDerivation.toTotalMagma {D : HomSplitAlgebra R A} {f : A →ₗ[R
   abel
 
 /-- The commutator-type candidate inner map `ad_z(x) = z * x - x * z` on a split Hom-algebra. -/
-def adTotal (D : HomSplitAlgebra R A) (z : A) : A →ₗ[R] A where
+@[expose] def adTotal (D : HomSplitAlgebra R A) (z : A) : A →ₗ[R] A where
   toFun x := D.totalMul z x - D.totalMul x z
   map_add' x y := by simp only [map_add, LinearMap.add_apply]; abel
   map_smul' r x := by simp only [map_smul, LinearMap.smul_apply, smul_sub]; rfl
@@ -1167,18 +1174,18 @@ instance isHomAntiAssocBimodule_regular (H : HomAlgebra R A)
     (HomMagma.ofHomAlgebra H).isHomAntiAssociative_iff.mp inferInstance a m b
 
 /-- Dual Hom-module `(V*, β*)` where `(β* u*)(v) = u*(β v)`. -/
-def dualHomModule (M : HomModule R V) : HomModule R (Module.Dual R V) where
+@[expose] def dualHomModule (M : HomModule R V) : HomModule R (Module.Dual R V) where
   twist := M.twist.dualMap
 
 @[simp, grind =]
 theorem dualHomModule_twist (M : HomModule R V) (u : Module.Dual R V) (v : V) :
     (dualHomModule M).twist u v = u (M.twist v) := rfl
 
-/-- Left dual action `l_dual(a)(u*) = r*(a)(u*)` defined by `v ↦ u*(r(a)(v))`, when `α = id` and
-`β = id`. -/
-def dualUntwistedLeftAction {H : HomAlgebra R A} {M : HomModule R V}
-    (B : HomAlgebra.BimoduleAction H M) (hA : H.twist = LinearMap.id)
-    (hV : M.twist = LinearMap.id) : HomAlgebra.LeftAction H (dualHomModule M) where
+/-- Left dual action `l_dual(a)(u*) = r*(a)(u*)` defined by `v ↦ u*(r(v)(a))`, whenever
+`α ∘ α = id` (with `β` arbitrary). -/
+@[expose] def dualLeftAction {H : HomAlgebra R A} {M : HomModule R V}
+    (B : HomAlgebra.BimoduleAction H M) (hA : H.twist.comp H.twist = LinearMap.id) :
+    HomAlgebra.LeftAction H (dualHomModule M) where
   act :=
     { toFun := fun a ↦ (B.right.act.flip a).dualMap
       map_add' := fun a₁ a₂ ↦ LinearMap.ext fun u ↦ LinearMap.ext fun v ↦ by
@@ -1186,13 +1193,15 @@ def dualUntwistedLeftAction {H : HomAlgebra R A} {M : HomModule R V}
       map_smul' := fun r a ↦ LinearMap.ext fun u ↦ LinearMap.ext fun v ↦ by
         simp [map_smul] }
   map_twist' a u := LinearMap.ext fun v ↦ by
-    simp [hA, hV]
+    have ha : H.twist (H.twist a) = a := LinearMap.congr_fun hA a
+    simp only [dualHomModule_twist, LinearMap.coe_mk, AddHom.coe_mk, LinearMap.dualMap_apply,
+      LinearMap.flip_apply, B.right.map_twist, ha]
 
-/-- Right dual action `r_dual(a)(u*) = l*(a)(u*)` defined by `v ↦ u*(l(a)(v))`, when `α = id` and
-`β = id`. -/
-def dualUntwistedRightAction {H : HomAlgebra R A} {M : HomModule R V}
-    (B : HomAlgebra.BimoduleAction H M) (hA : H.twist = LinearMap.id)
-    (hV : M.twist = LinearMap.id) : HomAlgebra.RightAction H (dualHomModule M) where
+/-- Right dual action `r_dual(a)(u*) = l*(a)(u*)` defined by `v ↦ u*(l(a)(v))`, whenever
+`α ∘ α = id` (with `β` arbitrary). -/
+@[expose] def dualRightAction {H : HomAlgebra R A} {M : HomModule R V}
+    (B : HomAlgebra.BimoduleAction H M) (hA : H.twist.comp H.twist = LinearMap.id) :
+    HomAlgebra.RightAction H (dualHomModule M) where
   act :=
     { toFun := fun u ↦
         { toFun := fun a ↦ (B.left.act a).dualMap u
@@ -1201,10 +1210,144 @@ def dualUntwistedRightAction {H : HomAlgebra R A} {M : HomModule R V}
       map_add' := fun u₁ u₂ ↦ LinearMap.ext fun a ↦ LinearMap.ext fun v ↦ by simp
       map_smul' := fun r u ↦ LinearMap.ext fun a ↦ LinearMap.ext fun v ↦ by simp }
   map_twist' u a := LinearMap.ext fun v ↦ by
-    simp [hA, hV]
+    have ha : H.twist (H.twist a) = a := LinearMap.congr_fun hA a
+    simp only [dualHomModule_twist, LinearMap.coe_mk, AddHom.coe_mk, LinearMap.dualMap_apply,
+      B.left.map_twist, ha]
+
+/-- Dual bimodule `(V*, r*, l*, β*)` whenever `α ∘ α = id` (with `β` arbitrary). -/
+@[expose] def dualBimodule {H : HomAlgebra R A} {M : HomModule R V}
+    (B : HomAlgebra.BimoduleAction H M) (hA : H.twist.comp H.twist = LinearMap.id) :
+    HomAlgebra.BimoduleAction H (dualHomModule M) where
+  left := dualLeftAction B hA
+  right := dualRightAction B hA
+
+@[simp, grind =]
+theorem dualBimodule_left_apply {H : HomAlgebra R A} {M : HomModule R V}
+    (B : HomAlgebra.BimoduleAction H M) (hA : H.twist.comp H.twist = LinearMap.id)
+    (a : A) (u : Module.Dual R V) (v : V) :
+    (dualBimodule B hA).left.act a u v = u (B.right.act v a) := rfl
+
+@[simp, grind =]
+theorem dualBimodule_right_apply {H : HomAlgebra R A} {M : HomModule R V}
+    (B : HomAlgebra.BimoduleAction H M) (hA : H.twist.comp H.twist = LinearMap.id)
+    (u : Module.Dual R V) (a : A) (v : V) :
+    (dualBimodule B hA).right.act u a v = u (B.left.act a v) := rfl
+
+/-- Repaired dual bimodule theorem: whenever `α ∘ α = id_A` (with `β : V →ₗ[R] V` arbitrary),
+`(V*, r*, l*, β*)` is a Hom-anti-associative bimodule over `(A, *, α)`. -/
+theorem isHomAntiAssocBimodule_dual {H : HomAlgebra R A} {M : HomModule R V}
+    (B : HomAlgebra.BimoduleAction H M) [IsHomAntiAssocBimodule B]
+    (hA : H.twist.comp H.twist = LinearMap.id) :
+    IsHomAntiAssocBimodule (dualBimodule B hA) where
+  left_left a b u := LinearMap.ext fun v ↦ by
+    have hb : H.twist (H.twist b) = b := LinearMap.congr_fun hA b
+    have h := IsHomAntiAssocBimodule.right_right (B := B) (H.twist a) (H.twist b) v
+    rw [hb, ← H.map_mul, ← B.right.map_twist] at h
+    simp only [dualBimodule_left_apply, dualHomModule_twist, LinearMap.neg_apply]
+    rw [h, map_neg]
+  right_right a b u := LinearMap.ext fun v ↦ by
+    have ha : H.twist (H.twist a) = a := LinearMap.congr_fun hA a
+    have h := IsHomAntiAssocBimodule.left_left (B := B) (H.twist a) (H.twist b) v
+    rw [ha, ← H.map_mul, ← B.left.map_twist] at h
+    simp only [dualBimodule_right_apply, dualHomModule_twist, LinearMap.neg_apply]
+    rw [h, map_neg]
+  left_right a b u := LinearMap.ext fun v ↦ by
+    have ha : H.twist (H.twist a) = a := LinearMap.congr_fun hA a
+    have hb : H.twist (H.twist b) = b := LinearMap.congr_fun hA b
+    have h := IsHomAntiAssocBimodule.left_right (B := B) (H.twist b) (H.twist a) v
+    rw [ha, hb] at h
+    simp only [dualBimodule_left_apply, dualBimodule_right_apply, LinearMap.neg_apply]
+    rw [h, map_neg]
+
+/-- Non-vacuity witness for `isHomAntiAssocBimodule_dual` with a non-identity involutive algebra
+twist (`α ≠ id`, `α ∘ α = id`), a non-involutive module twist (`β ≠ id`, `β ∘ β ≠ id`), and
+non-zero algebra multiplication and bimodule actions. -/
+theorem isHomAntiAssocBimodule_dual_witness :
+    ∃ (A : Type) (_ : AddCommGroup A) (_ : Module ℚ A) (H : HomAlgebra ℚ A)
+      (V : Type) (_ : AddCommGroup V) (_ : Module ℚ V) (M : HomModule ℚ V)
+      (B : HomAlgebra.BimoduleAction H M) (hA : H.twist.comp H.twist = LinearMap.id),
+      H.twist ≠ LinearMap.id ∧ M.twist ≠ LinearMap.id ∧ M.twist.comp M.twist ≠ LinearMap.id ∧
+        H.mul ≠ 0 ∧ B.left.act ≠ 0 ∧ B.right.act ≠ 0 ∧
+        IsHomAntiAssocBimodule B ∧ IsHomAntiAssocBimodule (dualBimodule B hA) := by
+  let H : HomAlgebra ℚ (Fin 2 → ℚ) :=
+    { twist :=
+        { toFun := fun x ↦ ![-x 0, x 1]
+          map_add' := fun _ _ ↦ by ext i; fin_cases i <;> simp; ring
+          map_smul' := fun _ _ ↦ by ext i; fin_cases i <;> simp }
+      mul :=
+        { toFun := fun x ↦
+            { toFun := fun y ↦ ![0, x 0 * y 0]
+              map_add' := fun _ _ ↦ by ext i; fin_cases i <;> simp; ring
+              map_smul' := fun _ _ ↦ by ext i; fin_cases i <;> simp; ring }
+          map_add' := fun _ _ ↦ LinearMap.ext fun _ ↦ by ext i; fin_cases i <;> simp; ring
+          map_smul' := fun _ _ ↦ LinearMap.ext fun _ ↦ by ext i; fin_cases i <;> simp; ring }
+      map_mul' := fun _ _ ↦ by ext i; fin_cases i <;> simp }
+  let M : HomModule ℚ (Fin 3 → ℚ) :=
+    { twist :=
+        { toFun := fun v ↦ ![v 0, -v 1, 2 * v 2]
+          map_add' := fun _ _ ↦ by ext i; fin_cases i <;> simp <;> ring
+          map_smul' := fun _ _ ↦ by ext i; fin_cases i <;> simp; ring } }
+  let B : HomAlgebra.BimoduleAction H M :=
+    { left :=
+        { act :=
+            { toFun := fun x ↦
+                { toFun := fun v ↦ ![0, x 0 * v 0, 0]
+                  map_add' := fun _ _ ↦ by ext i; fin_cases i <;> simp; ring
+                  map_smul' := fun _ _ ↦ by ext i; fin_cases i <;> simp; ring }
+              map_add' := fun _ _ ↦ LinearMap.ext fun _ ↦ by ext i; fin_cases i <;> simp; ring
+              map_smul' := fun _ _ ↦ LinearMap.ext fun _ ↦ by
+                ext i; fin_cases i <;> simp; ring }
+          map_twist' := fun _ _ ↦ by ext i; fin_cases i <;> simp [H, M] }
+      right :=
+        { act :=
+            { toFun := fun v ↦
+                { toFun := fun x ↦ ![0, -v 0 * x 0, 0]
+                  map_add' := fun _ _ ↦ by ext i; fin_cases i <;> simp; ring
+                  map_smul' := fun _ _ ↦ by ext i; fin_cases i <;> simp; ring }
+              map_add' := fun _ _ ↦ LinearMap.ext fun _ ↦ by ext i; fin_cases i <;> simp; ring
+              map_smul' := fun _ _ ↦ LinearMap.ext fun _ ↦ by
+                ext i; fin_cases i <;> simp; ring }
+          map_twist' := fun _ _ ↦ by ext i; fin_cases i <;> simp [H, M] } }
+  have hA : H.twist.comp H.twist = LinearMap.id := LinearMap.ext fun _ ↦ by
+    ext i; fin_cases i <;> simp [H]
+  have hB : IsHomAntiAssocBimodule B :=
+    { left_left := fun _ _ _ ↦ by ext i; fin_cases i <;> simp [H, M, B]
+      right_right := fun _ _ _ ↦ by ext i; fin_cases i <;> simp [H, M, B]
+      left_right := fun _ _ _ ↦ by ext i; fin_cases i <;> simp [H, B] }
+  refine ⟨Fin 2 → ℚ, inferInstance, inferInstance, H, Fin 3 → ℚ, inferInstance, inferInstance,
+    M, B, hA, ?_, ?_, ?_, ?_, ?_, ?_, hB, isHomAntiAssocBimodule_dual B hA⟩
+  · intro h
+    have hv := congrFun (LinearMap.congr_fun h ![1, 0]) 0; simp [H] at hv; norm_num at hv
+  · intro h
+    have hv := congrFun (LinearMap.congr_fun h ![0, 0, 1]) 2; simp [M] at hv
+  · intro h
+    have hv := congrFun (LinearMap.congr_fun h ![0, 0, 1]) 2; simp [M] at hv; norm_num at hv
+  · intro h
+    have hv := congrFun (LinearMap.congr_fun (LinearMap.congr_fun h ![1, 0]) ![1, 0]) 1
+    simp [H] at hv
+  · intro h
+    have hv := congrFun (LinearMap.congr_fun (LinearMap.congr_fun h ![1, 0]) ![1, 0, 0]) 1
+    simp [B] at hv
+  · intro h
+    have hv := congrFun (LinearMap.congr_fun (LinearMap.congr_fun h ![1, 0, 0]) ![1, 0]) 1
+    simp [B] at hv
+
+/-- Left dual action `l_dual(a)(u*) = r*(a)(u*)` defined by `v ↦ u*(r(v)(a))`, when `α = id` and
+`β = id`. -/
+@[expose] def dualUntwistedLeftAction {H : HomAlgebra R A} {M : HomModule R V}
+    (B : HomAlgebra.BimoduleAction H M) (hA : H.twist = LinearMap.id)
+    (_ : M.twist = LinearMap.id) : HomAlgebra.LeftAction H (dualHomModule M) :=
+  dualLeftAction B (by rw [hA, LinearMap.id_comp])
+
+/-- Right dual action `r_dual(a)(u*) = l*(a)(u*)` defined by `v ↦ u*(l(a)(v))`, when `α = id` and
+`β = id`. -/
+@[expose] def dualUntwistedRightAction {H : HomAlgebra R A} {M : HomModule R V}
+    (B : HomAlgebra.BimoduleAction H M) (hA : H.twist = LinearMap.id)
+    (_ : M.twist = LinearMap.id) : HomAlgebra.RightAction H (dualHomModule M) :=
+  dualRightAction B (by rw [hA, LinearMap.id_comp])
 
 /-- Untwisted dual bimodule `(V*, r*, l*, id)` when `α = id` and `β = id`. -/
-def dualUntwistedBimodule {H : HomAlgebra R A} {M : HomModule R V}
+@[expose] def dualUntwistedBimodule {H : HomAlgebra R A} {M : HomModule R V}
     (B : HomAlgebra.BimoduleAction H M) (hA : H.twist = LinearMap.id)
     (hV : M.twist = LinearMap.id) : HomAlgebra.BimoduleAction H (dualHomModule M) where
   left := dualUntwistedLeftAction B hA hV
@@ -1222,35 +1365,18 @@ theorem dualUntwistedBimodule_right_apply {H : HomAlgebra R A} {M : HomModule R 
     (hV : M.twist = LinearMap.id) (u : Module.Dual R V) (a : A) (v : V) :
     (dualUntwistedBimodule B hA hV).right.act u a v = u (B.left.act a v) := rfl
 
-/-- Repaired dual bimodule theorem: when `α = id_A` and `β = id_V` (untwisted anti-associative
-bimodule), `(V*, r*, l*, id)` is an anti-associative bimodule over `(A, *, id)`. -/
+/-- Untwisted specialization of `isHomAntiAssocBimodule_dual`: when `α = id_A` and `β = id_V`,
+`(V*, r*, l*, id)` is an anti-associative bimodule over `(A, *, id)`. -/
 theorem isHomAntiAssocBimodule_dual_untwisted {H : HomAlgebra R A} {M : HomModule R V}
     (B : HomAlgebra.BimoduleAction H M) [IsHomAntiAssocBimodule B]
     (hA : H.twist = LinearMap.id) (hV : M.twist = LinearMap.id) :
-    IsHomAntiAssocBimodule (dualUntwistedBimodule B hA hV) where
-  left_left a b u := LinearMap.ext fun v ↦ by
-    have h := IsHomAntiAssocBimodule.right_right (B := B) a b v
-    simp only [hA, hV, LinearMap.id_apply] at h
-    simp only [dualUntwistedBimodule_left_apply, hA, hV, dualHomModule_twist, LinearMap.id_apply,
-      LinearMap.neg_apply]
-    rw [h, map_neg]
-  right_right a b u := LinearMap.ext fun v ↦ by
-    have h := IsHomAntiAssocBimodule.left_left (B := B) a b v
-    simp only [hA, hV, LinearMap.id_apply] at h
-    simp only [dualUntwistedBimodule_right_apply, hA, hV, dualHomModule_twist, LinearMap.id_apply,
-      LinearMap.neg_apply]
-    rw [h, map_neg]
-  left_right a b u := LinearMap.ext fun v ↦ by
-    have h := IsHomAntiAssocBimodule.left_right (B := B) b a v
-    simp only [hA, LinearMap.id_apply] at h
-    simp only [dualUntwistedBimodule_left_apply, dualUntwistedBimodule_right_apply, hA,
-      LinearMap.id_apply, LinearMap.neg_apply]
-    rw [h, map_neg]
+    IsHomAntiAssocBimodule (dualUntwistedBimodule B hA hV) :=
+  isHomAntiAssocBimodule_dual B (by rw [hA, LinearMap.id_comp])
 
 /-- 3-dimensional multiplicative Hom-anti-associative algebra over `ℚ` (`e₀*e₀ = e₁`,
 `e₁*e₀ = e₂`, `e₀*e₁ = -e₂`, `α(e_i) = 2^(i+1) e_i`) witnessing failure of the dual bimodule
 equivariance in general Hom-anti-associative algebras when `α ≠ id`, `β ≠ id`. -/
-def threeDimTwistedAntiAssoc : HomAlgebra ℚ (Fin 3 → ℚ) where
+@[expose] def threeDimTwistedAntiAssoc : HomAlgebra ℚ (Fin 3 → ℚ) where
   twist :=
     { toFun := fun x ↦ ![2 * x 0, 4 * x 1, 8 * x 2]
       map_add' := fun x y ↦ by ext i; fin_cases i <;> simp <;> ring
@@ -1297,7 +1423,7 @@ theorem not_isHomAntiAssocBimodule_dual :
 
 /-- Left and right multiplication operators `L_≻(x)(y) = x ≻ y` and `R_≺(x)(y) = y ≺ x` as a
 `HomAlgebra.BimoduleAction` on `D.totalHomAlgebra` whenever `D.IsMultiplicativeSplit`. -/
-def HomSplitAlgebra.splitBimodule (D : HomSplitAlgebra R A) [D.IsMultiplicativeSplit] :
+@[expose] def HomSplitAlgebra.splitBimodule (D : HomSplitAlgebra R A) [D.IsMultiplicativeSplit] :
     HomAlgebra.BimoduleAction D.totalHomAlgebra D.toHomModule where
   left :=
     { act := D.succ

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Suvam Pal, Leonardo Dagdug, Dibakar Ghosh,
    Denis Boyer, Arnab Pal, "Universal criterion for selective outcomes under stochastic
-   resetting", arXiv:2502.09127 (v1), https://arxiv.org/abs/2502.09127, DOI:
+   resetting", arXiv:2502.09127 (v2), https://arxiv.org/abs/2502.09127, DOI:
    https://doi.org/10.1103/p3yc-kmt1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -44,7 +44,7 @@ import TauCeti.Probability.Process.StoppingApproximation
 
 Exact coefficients of variation `CV`, `CV^±`, resetting thresholds `Λ^±` (`Eq. (C7)`), and the
 concrete non-vacuity witness `exists_gluedWiener_intervalExit_witness` on `stdWienerInfinitePi`
-(`arXiv:2502.09127v1`, Appendix C).
+(`arXiv:2502.09127v2`, Appendix C).
 
 All proofs use standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/

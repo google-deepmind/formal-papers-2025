@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saeed Salehi,
    "Cantor's Non-Equinumerosity Theorems, Inductively", arXiv:2510.15321
-   (2026-08-25 source), https://arxiv.org/abs/2510.15321v1. Original paper
+   (2026-08-25 source), https://arxiv.org/abs/2510.15321v3. Original paper
    copyright (c) 2026 Saeed Salehi, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).

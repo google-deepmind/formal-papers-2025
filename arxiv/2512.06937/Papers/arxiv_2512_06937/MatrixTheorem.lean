@@ -64,14 +64,14 @@ Coverage of Section 3.1 and Section 3.2 of `Lagrange.tex`
 (`arXiv:2512.06937v1`):
 * Nontrivial zeroes of $\sigma$-forms (`line 363`):
   `Papers.arxiv_2512_06937.IsNontrivialSigmaZero`.
-* `\label{finmat}` (`lines 369–399`):
+* Theorem 3.1 (`lines 369–399`):
   `Papers.arxiv_2512_06937.isBounded_sigmaCongr_cfMatrix_of_isNeatSubset`,
   `Papers.arxiv_2512_06937.finite_sigmaCongr_cfMatrix_of_isNeatSubset`.
-* `\label{thebound}` (`lines 401–403`):
+* Remark 3.2 (`lines 401–403`):
   `Papers.arxiv_2512_06937.norm_sigmaCongr_cfMatrix_le_sigmaCongrEntryBound`.
-* `\label{lem}` (`lines 407–415`):
+* Lemma 3.3 (`lines 407–415`):
   `Papers.arxiv_2512_06937.sigmaForm_eq_zero_iff_sigmaCongr_cfMatrix`.
-* Quadratic surds and `\label{Lagrange}` (`lines 421–430`):
+* Quadratic surds and Corollary 3.4 (`lines 421–430`):
   `Papers.arxiv_2512_06937.IsQuadraticSurd`,
   `Papers.arxiv_2512_06937.isQuadraticSurd_sqrt_two`,
   `Papers.arxiv_2512_06937.finite_iter_and_partialQuot_of_isNeatSubset`.
@@ -85,13 +85,13 @@ Coverage of Section 3.1 and Section 3.2 of `Lagrange.tex`
 Two minor typographical slips in `Lagrange.tex`
 (`arXiv:2512.06937v1`) are witnessed on `Papers.arxiv_2512_06937.gaussianIntSubring` under all
 standing assumptions:
-* In the proof of `\label{finmat}` (`line 392`), the quadratic error term in the display for
+* In the proof of Theorem 3.1 (`line 392`), the quadratic error term in the display for
   $|D_n| = |f(p_{n-1}, q_{n-1})|$ is printed with coefficient $|Az|$ rather than $|A|$.
   `Papers.arxiv_2512_06937.finmat_proof_line392_counterexample` constructs a continued fraction
   expansion of $\sqrt{2}/10$ over $\mathbb{Z}[i]$ with $a_0 = 1$ for $X = \mathrm{diag}(50, -1)$ and
   $\sigma = \mathrm{id}$ where the printed right-hand side at $n = 1$ is strictly smaller than
   $\|(X_{g_1, \mathrm{id}})_{11}\| = 49$.
-* In `\label{rem:zero}` (`line 469`), the circle equation $|z + b/a|^2 = (|b|^2 - ac)/a^2$ is
+* In Remark 3.8 (`line 469`), the circle equation $|z + b/a|^2 = (|b|^2 - ac)/a^2$ is
   printed with denominator $a$ rather than $a^2$.
   `Papers.arxiv_2512_06937.remark38_denom_gaussianInt_counterexample` witnesses $a = -1, b = 0,
   c = 2 \in \mathbb{Z}[i]$ and $z = \sqrt{2} \notin \mathbb{Q}(i)$ with $P(z) = 0$ and

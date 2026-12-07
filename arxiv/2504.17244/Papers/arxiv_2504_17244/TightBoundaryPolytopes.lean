@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hoang Ly, Emina Soljanin, "Service Rate
    Regions of MDS Codes & Fractional Matchings in Quasi-uniform Hypergraphs", arXiv:2504.17244
-   (v1), https://arxiv.org/abs/2504.17244. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2504.17244. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,7 +18,7 @@ public import Papers.arxiv_2504_17244.Errata
 
 This module formalizes Section 6.4 (`\mathcal{S}_i(n, k)` when `n = k + i - 1`) of Ly and
 Soljanin (*Service Rate Regions of MDS Codes & Fractional Matchings in Quasi-uniform Hypergraphs*,
-`arXiv:2504.17244v1`) under standard Lean axioms.
+`arXiv:2504.17244v2`) under standard Lean axioms.
 
 ## Main declarations
 

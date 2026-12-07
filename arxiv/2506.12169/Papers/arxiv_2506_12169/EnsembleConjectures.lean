@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luca Avena, Federico Capannoli, Diego
    Garlaschelli, Rajat Subhra Hazra, "Voter model on heterogeneous directed networks",
-   arXiv:2506.12169v1, https://arxiv.org/abs/2506.12169v1. Original paper copyright (c) 2025 the
+   arXiv:2506.12169v3, https://arxiv.org/abs/2506.12169v3. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ This module formalizes the random-multigraph ensemble probability measures (`cmG
 `dcmGraphMeasure`, `alphaCmMeasure`, `alphaDcmMeasure`), the explicit `Prop` statements of the
 consensus-time, meeting-time, and effective diffusion conjectures from Sections II.B, III, IV, and
 VI of Avena, Capannoli, Garlaschelli, and Hazra, *Voter model on heterogeneous directed networks*
-(`arXiv:2506.12169v1`), a universal harmonic coupon-collector lower bound on consensus time across
+(`arXiv:2506.12169v3`), a universal harmonic coupon-collector lower bound on consensus time across
 all strongly connected networks, and unconditional implication and complete-graph benchmark theorems
 under standard Lean axioms.
 

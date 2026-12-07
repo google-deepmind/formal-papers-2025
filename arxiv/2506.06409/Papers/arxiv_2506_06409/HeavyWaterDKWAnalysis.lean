@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Dor Tsur, Carol Xuan Long, Claudio Mayrink
    Verdun, Hsiang Hsu, Chen-Fu Chen, Haim Permuter, Sajani Vithana, Flavio P. Calmon,
    "HeavyWater and SimplexWater: Distortion-Free LLM Watermarks for Low-Entropy Next-Token
-   Predictions", arXiv:2506.06409 (v1), https://arxiv.org/abs/2506.06409v1. Original paper
+   Predictions", arXiv:2506.06409 (v2), https://arxiv.org/abs/2506.06409v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,8 +26,8 @@ import Mathlib.Data.Fin.Tuple.Sort
 
 This module provides the elementary calculus, mean-value DKW shift, and shifted-index telescoping
 estimates used in `Papers.arxiv_2506_06409.HeavyWaterNonAsymptotic` to prove the unconditional
-finite-$k$ Remark 1 bound (`thm:detection-lb`, `appendix.tex:919-953`) across the entire parameter
-region $\delta, \delta' \in (0, 1)$, $\delta_{\mathrm{ks}} \in (0, 1]$ with
+finite-$k$ Remark 2 / Theorem 5 bound (`thm:detection-lb`, `appendix.tex:919-953`) across the
+entire parameter region $\delta, \delta' \in (0, 1)$, $\delta_{\mathrm{ks}} \in (0, 1]$ with
 $0 < 1 - \lambda - \eta_k(\delta_{\mathrm{ks}})$.
 
 ## Main declarations
@@ -42,7 +42,7 @@ $0 < 1 - \lambda - \eta_k(\delta_{\mathrm{ks}})$.
   respectively.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_06409
 
@@ -780,7 +780,8 @@ lemma regime1_caseC_bound {k : ℕ} [NeZero k] (hk2 : 2 ≤ k) (μΔ : Measure �
     change 2 * (Real.sqrt (2 * ν ^ 2 * L / (k : ℝ)) + b * L / (k : ℝ)) = _
     rw [hsq]; ring
   rcases le_total (2 * ν * Real.sqrt (L / (k : ℝ))) (2 * b * L / (k : ℝ)) with hlin | hsq
-  · have hε₁_eq : ε₁ = 2 * b * L / (k : ℝ) := max_eq_right hlin
+  · have hε₁_eq : ε₁ = 2 * b * L / (k : ℝ) := by
+      dsimp [ε₁]; rw [subexpSharpMeanRadius_def]; exact max_eq_right hlin
     have hslack : 2 * Real.sqrt 2 * ν * Real.sqrt (L / (k : ℝ)) =
         2 * subexpMeanRadius ν b δ k - ε₁ := by rw [h2mean_eq, hε₁_eq]; ring
     have h1' : (1 : ℝ) ≤ 2 * Real.sqrt 2 * Real.sqrt L := by
@@ -797,7 +798,8 @@ lemma regime1_caseC_bound {k : ℕ} [NeZero k] (hk2 : 2 ≤ k) (μΔ : Measure �
       linarith
     have hT_div : 0 ≤ subexpTailRadius ν b δ' / (k : ℝ) := div_nonneg hT_nn hkR.le
     linarith
-  · have hε₁_eq : ε₁ = 2 * ν * Real.sqrt (L / (k : ℝ)) := max_eq_left hsq
+  · have hε₁_eq : ε₁ = 2 * ν * Real.sqrt (L / (k : ℝ)) := by
+      dsimp [ε₁]; rw [subexpSharpMeanRadius_def]; exact max_eq_left hsq
     have hslack : (2 * Real.sqrt 2 - 2) * ν * Real.sqrt (L / (k : ℝ)) + 2 * b * L / (k : ℝ) =
         2 * subexpMeanRadius ν b δ k - ε₁ := by rw [h2mean_eq, hε₁_eq]; ring
     have hbr_tail : -μΔ.quantile u ≤ subexpTailRadius ν b q := by
@@ -817,7 +819,8 @@ lemma regime1_caseC_bound {k : ℕ} [NeZero k] (hk2 : 2 ≤ k) (μΔ : Measure �
       linarith
     rcases le_total (2 * b * Real.log (1 / q)) (2 * ν * Real.sqrt (Real.log (1 / q))) with
       ht_sq | ht_lin
-    · have htq : subexpTailRadius ν b q = 2 * ν * Real.sqrt (Real.log (1 / q)) := max_eq_left ht_sq
+    · have htq : subexpTailRadius ν b q = 2 * ν * Real.sqrt (Real.log (1 / q)) := by
+        rw [subexpTailRadius_def]; exact max_eq_left ht_sq
       have hLHS : θ * (-μΔ.quantile u) ≤ 2 * ν * Real.sqrt (Real.log (k : ℝ)) / (k : ℝ) := by
         have h1' : θ * (-μΔ.quantile u) ≤ 2 * ν * (θ * Real.sqrt (Real.log (1 / q))) := by
           have := mul_le_mul_of_nonneg_left (hbr_tail.trans_eq htq) hθ0; linarith
@@ -850,8 +853,8 @@ lemma regime1_caseC_bound {k : ℕ} [NeZero k] (hk2 : 2 ≤ k) (μΔ : Measure �
         have hs_ne : Real.sqrt (k : ℝ) ≠ 0 := (Real.sqrt_pos.mpr hkR).ne'
         field_simp
         rw [Real.sq_sqrt hkR.le]; ring
-      have ht'_ge : 2 * ν * Real.sqrt (Real.log (1 / δ')) ≤ subexpTailRadius ν b δ' :=
-        le_max_left _ _
+      have ht'_ge : 2 * ν * Real.sqrt (Real.log (1 / δ')) ≤ subexpTailRadius ν b δ' := by
+        rw [subexpTailRadius_def]; exact le_max_left _ _
       have h2b_nn : 0 ≤ 2 * b * L / (k : ℝ) := by positivity
       have hLHS' : ν / (k : ℝ) * (2 * Real.sqrt (Real.log (k : ℝ))) =
           2 * ν * Real.sqrt (Real.log (k : ℝ)) / (k : ℝ) := by ring
@@ -862,7 +865,8 @@ lemma regime1_caseC_bound {k : ℕ} [NeZero k] (hk2 : 2 ≤ k) (μΔ : Measure �
         exact div_le_div_of_nonneg_right ht'_ge hkR.le
       rw [mul_add, hsqrt_kL, hLHS'] at hmul
       linarith
-    · have htq : subexpTailRadius ν b q = 2 * b * Real.log (1 / q) := max_eq_right ht_lin
+    · have htq : subexpTailRadius ν b q = 2 * b * Real.log (1 / q) := by
+        rw [subexpTailRadius_def]; exact max_eq_right ht_lin
       let A : ℝ := 1 / Real.sqrt (k : ℝ)
       let B : ℝ := 2 * x * Real.log ((k : ℝ) / x) / (k : ℝ)
       let C : ℝ := (2 * Real.sqrt 2 - 2) * Real.sqrt (L / (k : ℝ))
@@ -919,7 +923,8 @@ lemma regime1_caseC_bound {k : ℕ} [NeZero k] (hk2 : 2 ≤ k) (μΔ : Measure �
           _ ≤ (C / A + D / B) * m := mul_le_mul_of_nonneg_right hsum_ge1 hm_nn
           _ = C / A * m + D / B * m := add_mul _ _ _
           _ ≤ C * ν + D * b := add_le_add h1' h2'
-      have ht'_ge : 2 * b * Real.log (1 / δ') ≤ subexpTailRadius ν b δ' := le_max_right _ _
+      have ht'_ge : 2 * b * Real.log (1 / δ') ≤ subexpTailRadius ν b δ' := by
+        rw [subexpTailRadius_def]; exact le_max_right _ _
       have hCD_le : C * ν + D * b ≤
           (2 * subexpMeanRadius ν b δ k - ε₁) + subexpTailRadius ν b δ' / (k : ℝ) := by
         rw [← hslack]
@@ -1033,7 +1038,7 @@ lemma regime2_caseC_bound {k : ℕ} [NeZero k] (hk2 : 2 ≤ k) (μΔ : Measure �
         (2 * Real.sqrt (Real.log (1 / δ')) / Real.sqrt (k : ℝ)) =
         (2 * ν * Real.sqrt (Real.log (1 / δ'))) / (k : ℝ) := by
       rw [div_mul_div_comm, hsq]; ring
-    rw [h1']
+    rw [h1', subexpTailRadius_def]
     exact div_le_div_of_nonneg_right (le_max_left _ _) hkR.le
   rw [mul_add, mul_one] at hmul
   linarith

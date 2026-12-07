@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaia Marangon, Antonio Ponno, Lorenzo
    Zanelli, "From Klein-Gordon-Wave to Schrödinger-Wave: a Normal Form Approach",
-   arXiv:2504.20576 (v1), https://arxiv.org/abs/2504.20576, DOI:
+   arXiv:2504.20576 (v2), https://arxiv.org/abs/2504.20576, DOI:
    https://doi.org/10.1088/1751-8121/ae31c4. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
 This module formalizes the second-order truncated Birkhoff normal-form Hamiltonian dynamics, the
 gauge and slow-time reductions to the relativistic Schrödinger--Wave (SW) systems, and the `Space3`
 Hermite ground-state witnesses for the untransformed `ψ` typographical discrepancy under standard
-Lean axioms (`arXiv:2504.20576v1`, Marangon, Ponno, and Zanelli):
+Lean axioms (`arXiv:2504.20576v2`, Marangon, Ponno, and Zanelli):
 
 1. **Second-order normal form Hamiltonian `\widetilde{H}_{(2)} = H_0 + ε Z_1 + ε² Z_2`**:
    coefficient sequence `kgwZSeq`, order-`1` consistency `truncNormalForm_kgw_one_eq_kgwTruncHam1`,
@@ -67,13 +67,13 @@ Lean axioms (`arXiv:2504.20576v1`, Marangon, Ponno, and Zanelli):
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2504.20576v1`), Subsection 3.2
+Corresponds to `main.tex` (`arXiv:2504.20576v2`), Subsection 3.2
 (`\label{sec:secondHamEq}`, lines 545--613): `\widetilde{H}_{(2)}`, fast-time Hamilton equations,
 gauge/slow-time reduction (`ψ = e^{-i τ} Ψ`, `T = ε τ`), and order-`ε` wave combination.
 
 ## Formalization notes
 
-In `arXiv:2504.20576v1`, Subsection 3.2 (`main.tex`, line 590), after substituting `ψ = e^{-i τ} Ψ`
+In `arXiv:2504.20576v2`, Subsection 3.2 (`main.tex`, line 590), after substituting `ψ = e^{-i τ} Ψ`
 and `T = ε τ` into `∂_τ ϕ = p_ϕ + ε² [(i / 16)(ψ* Δψ - ψ Δψ*)]`, the second term in the bracket is
 printed with lowercase `ψ` as `i(Ψ* ΔΨ - ψ ΔΨ*) / 16` rather than `i(Ψ* ΔΨ - Ψ ΔΨ*) / 16`; see
 `Papers.«arxiv-2504.20576».isSecondOrderKGWHamiltonEq_iff_isSlowSecondOrderHamiltonSystem`,

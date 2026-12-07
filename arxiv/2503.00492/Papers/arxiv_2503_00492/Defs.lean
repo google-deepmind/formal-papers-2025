@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christopher J. Geoga, Paul G. Beckman,
    "Fast nonparametric spectral density estimation from irregularly sampled data",
-   arXiv:2503.00492 (v1), https://arxiv.org/abs/2503.00492v1. Original paper copyright (c) 2025
+   arXiv:2503.00492 (v3), https://arxiv.org/abs/2503.00492v3. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -31,7 +31,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 This module defines the core mathematical objects of Christopher J. Geoga and Paul G. Beckman,
 *Fast nonparametric spectral density estimation from irregularly sampled data*
-(`arXiv:2503.00492v1`): window Fourier transforms, weighted nonuniform Fourier sums,
+(`arXiv:2503.00492v3`): window Fourier transforms, weighted nonuniform Fourier sums,
 first-kind Chebyshev frequency grids, nonuniform discrete Fourier matrices, irregular
 trapezoidal quadrature weights, sinc kernel matrices, spectral densities, the weighted
 periodogram estimator, uncontrolled aliasing bands, aliasing bias, and symmetric sampling
@@ -65,7 +65,7 @@ densities with their characteristic functions.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2503.00492v1`):
+- `main.tex` (`arXiv:2503.00492v3`):
   - Section 1: `\label{eq:sdf}`, `\label{eq:quad-g}`.
   - Section 2.2–2.5: `\label{eq:bias_decomp}`,
     assumptions `(A1)`–`(A5)`, `\label{eq:epsj}`.

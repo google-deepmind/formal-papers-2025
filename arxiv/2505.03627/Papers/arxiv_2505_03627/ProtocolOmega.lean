@@ -150,8 +150,10 @@ theorem liveStepList_append {P V : Type*} [Fintype P] [DecidableEq P] [LinearOrd
     (isObj : Bool) (ord : P ≃ Fin (Fintype.card P)) (Δ f e t : ℕ) (s : LiveState P V)
     (xs ys : List (ObjectAction P V)) :
     liveStepList isObj ord Δ f e t s (xs ++ ys) =
-      liveStepList isObj ord Δ f e t (liveStepList isObj ord Δ f e t s xs) ys :=
-  List.foldl_append
+      liveStepList isObj ord Δ f e t (liveStepList isObj ord Δ f e t s xs) ys := by
+  induction xs generalizing s with
+  | nil => rfl
+  | cons _ _ ih => exact ih _
 
 theorem liveListEnabled_append {P V : Type*} [Fintype P] [DecidableEq P] [LinearOrder V]
     {isObj : Bool} {ord : P ≃ Fin (Fintype.card P)} {Δ f e t : ℕ}
@@ -217,11 +219,11 @@ theorem stateAfter_eq (isObj : Bool) (ord : P ≃ Fin (Fintype.card P)) (Δ f e 
 
 theorem mem_faulty_iff (isObj : Bool) (ord : P ≃ Fin (Fintype.card P)) (Δ f e : ℕ)
     (L : LiveRun P V) (p : P) :
-    p ∈ L.Faulty isObj ord Δ f e ↔ ∃ t, p ∈ (L.stateAfter isObj ord Δ f e t).crashed := Iff.rfl
+    p ∈ L.Faulty isObj ord Δ f e ↔ ∃ t, p ∈ (L.stateAfter isObj ord Δ f e t).crashed := by rfl
 
 theorem mem_correct_iff (isObj : Bool) (ord : P ≃ Fin (Fintype.card P)) (Δ f e : ℕ)
     (L : LiveRun P V) (p : P) :
-    p ∈ L.Correct isObj ord Δ f e ↔ ∀ t, p ∉ (L.stateAfter isObj ord Δ f e t).crashed := Iff.rfl
+    p ∈ L.Correct isObj ord Δ f e ↔ ∀ t, p ∉ (L.stateAfter isObj ord Δ f e t).crashed := by rfl
 
 /-- Validity conditions of a partially synchronous `LiveRun`. -/
 structure Valid (isObj : Bool) (ord : P ≃ Fin (Fintype.card P)) (Δ f e : ℕ)
@@ -600,7 +602,9 @@ theorem liveRun_stateBefore_sent_prefix {P V : Type*} [Fintype P] [DecidableEq P
     (L.stateBefore isObj ord Δ f e t₁).sent <+: (L.stateBefore isObj ord Δ f e t₂).sent := by
   induction h with
   | refl => exact List.prefix_refl _
-  | step _ ih => exact ih.trans (liveStepList_sent_prefix isObj ord Δ f e _ _ _)
+  | step _ ih =>
+    exact ih.trans (liveStepList_sent_prefix isObj ord Δ f e _
+      (L.stateBefore isObj ord Δ f e _) (L.events _))
 
 theorem liveRun_stateBefore_crashed_subset {P V : Type*} [Fintype P] [DecidableEq P] [LinearOrder V]
     (isObj : Bool) (ord : P ≃ Fin (Fintype.card P)) (Δ f e : ℕ) (L : LiveRun P V)
@@ -608,7 +612,9 @@ theorem liveRun_stateBefore_crashed_subset {P V : Type*} [Fintype P] [DecidableE
     (L.stateBefore isObj ord Δ f e t₁).crashed ⊆ (L.stateBefore isObj ord Δ f e t₂).crashed := by
   induction h with
   | refl => exact Finset.Subset.refl _
-  | step _ ih => exact ih.trans (liveStepList_crashed_subset isObj ord Δ f e _ _ _)
+  | step _ ih =>
+    exact ih.trans (liveStepList_crashed_subset isObj ord Δ f e _
+      (L.stateBefore isObj ord Δ f e _) (L.events _))
 
 /-- Helper: extracting a packet from `sent[id]?` under a list prefix preserves `id` and `pkt`. -/
 theorem getElem?_of_prefix {α : Type*} {l₁ l₂ : List α} (hp : l₁ <+: l₂) {id : ℕ} {x : α}

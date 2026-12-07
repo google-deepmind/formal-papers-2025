@@ -22,34 +22,34 @@ import Mathlib.Tactic.Ring
 This module unites the constructive column-operation characterizations (`Theorem 4.9` and
 `Theorem 5.8`) with the full bidirectional cylindrical network decomposition and realization
 (`Proposition 3.5`, `prop_construct_network`) to prove the complete `↔` main classification theorem
-(`Theorem 1.1`, `\label{Thm:main}`) of David Whiting, *Boundary measurements of positive networks on
+(`Theorem 1.1`) of David Whiting, *Boundary measurements of positive networks on
 a cylinder of maximal rank 2 and 3* (`arXiv:2503.19275`), together with counterexamples refuting
 omitted hypotheses in literal `Theorem 1.1(i)` and joint intended-domain non-vacuity witnesses for
 rank `3`, `Figure 1`, and rank `2`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2503.19275».Thm_main_part1_iff`: full `↔` classification of `Theorem 1.1(i)`
+- `Papers.arxiv_2503_19275.Thm_main_part1_iff`: full `↔` classification of `Theorem 1.1(i)`
   (`IsBoundaryMeasurementMatrix M ↔ IsNonnegMatrix M ∧ cvar M = 2` for zero-column-free `2 × n`
   matrices of rank `2`).
-- `Papers.«arxiv-2503.19275».Thm_main_part1_general_iff`: general `↔` classification of
+- `Papers.arxiv_2503_19275.Thm_main_part1_general_iff`: general `↔` classification of
   `Theorem 1.1(i)` (`IsBoundaryMeasurementMatrix M ↔ IsNonnegMatrix M ∧
   cvar (nonzeroColsMatrix M) = 2` for arbitrary `2 × n` matrices of rank `2`).
-- `Papers.«arxiv-2503.19275».Thm_main_part2_iff`: full `↔` classification of `Theorem 1.1(ii)`
+- `Papers.arxiv_2503_19275.Thm_main_part2_iff`: full `↔` classification of `Theorem 1.1(ii)`
   (`IsBoundaryMeasurementMatrix M ↔ HasNonnegOddMinors M` for `3 × n` matrices of rank `3`).
-- `Papers.«arxiv-2503.19275».Thm_main`: complete bidirectional main classification theorem
+- `Papers.arxiv_2503_19275.Thm_main`: complete bidirectional main classification theorem
   (`Theorem 1.1`) for maximal rank `m ∈ {2, 3}`.
-- `Papers.«arxiv-2503.19275».nonneg_necessary_in_Thm_main_part1`,
-  `Papers.«arxiv-2503.19275».nonzero_col_necessary_in_Thm_main_part1`: counterexamples showing
+- `Papers.arxiv_2503_19275.nonneg_necessary_in_Thm_main_part1`,
+  `Papers.arxiv_2503_19275.nonzero_col_necessary_in_Thm_main_part1`: counterexamples showing
   that literal `Theorem 1.1(i)` (`main.tex`, lines 67–69) fails if either `IsNonnegMatrix M` or
   zero-column-freeness is omitted.
-- `Papers.«arxiv-2503.19275».nonvacuity_rank3_network`,
-  `Papers.«arxiv-2503.19275».nonvacuity_figure1_network`,
-  `Papers.«arxiv-2503.19275».nonvacuity_rank2_network`: joint non-vacuity witnesses on genuine
+- `Papers.arxiv_2503_19275.nonvacuity_rank3_network`,
+  `Papers.arxiv_2503_19275.nonvacuity_figure1_network`,
+  `Papers.arxiv_2503_19275.nonvacuity_rank2_network`: joint non-vacuity witnesses on genuine
   cylindrical networks.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_19275
 
@@ -61,7 +61,7 @@ theorem IsBoundaryMeasurementMatrix.isNonneg {m n : ℕ} {M : Matrix (Fin m) (Fi
   obtain ⟨N, srcs, snks, _, _, _, _, _, rfl⟩ := h
   exact N.boundaryMatrix_isNonneg srcs snks
 
-/-- **Theorem 1.1(i) (sufficiency, `\label{Thm:main}`)**: Every nonnegative `2 × n` real matrix `M`
+/-- **Theorem 1.1(i) (sufficiency)**: Every nonnegative `2 × n` real matrix `M`
 of rank `2` with no zero columns and `cvar M = 2` is the boundary measurement matrix of a positive
 cylindrical network. -/
 theorem Thm_main_part1_sufficient {n : ℕ} (M : Matrix (Fin 2) (Fin n) ℝ)
@@ -71,7 +71,7 @@ theorem Thm_main_part1_sufficient {n : ℕ} (M : Matrix (Fin 2) (Fin n) ℝ)
   isBoundaryMeasurementMatrix_of_isConstructibleFrom_one
     ((Thm_main_2xn M hM hnz hrank).1 hcvar)
 
-/-- **Theorem 1.1(i) (general sufficiency, `\label{Thm:main}`)**: Every nonnegative `2 × n` real
+/-- **Theorem 1.1(i) (general sufficiency)**: Every nonnegative `2 × n` real
 matrix `M` of rank `2` with `cvar (nonzeroColsMatrix M) = 2` is the boundary measurement matrix of
 a positive cylindrical network (including matrices with zero columns). -/
 theorem Thm_main_part1_general_sufficient {n : ℕ} (M : Matrix (Fin 2) (Fin n) ℝ)
@@ -81,7 +81,7 @@ theorem Thm_main_part1_general_sufficient {n : ℕ} (M : Matrix (Fin 2) (Fin n) 
   isBoundaryMeasurementMatrix_of_isConstructibleFrom_one
     ((Thm_main_2xn_general M hM hrank).1 hcvar)
 
-/-- **Theorem 1.1(ii) (sufficiency, `\label{Thm:main}`)**: Every `3 × n` real matrix `M` of rank `3`
+/-- **Theorem 1.1(ii) (sufficiency)**: Every `3 × n` real matrix `M` of rank `3`
 whose odd-dimensional minors are all nonnegative (`HasNonnegOddMinors M`) is the boundary
 measurement matrix of a positive cylindrical network. -/
 theorem Thm_main_part2_sufficient {n : ℕ} (M : Matrix (Fin 3) (Fin n) ℝ)
@@ -90,7 +90,7 @@ theorem Thm_main_part2_sufficient {n : ℕ} (M : Matrix (Fin 3) (Fin n) ℝ)
   isBoundaryMeasurementMatrix_of_isConstructibleFrom_one
     ((Thm_main_3xn_iff M hrank).1 hodd)
 
-/-- **Theorem 1.1(i) (`\label{Thm:main}`, full equivalence, zero-column-free form)**: A `2 × n`
+/-- **Theorem 1.1(i) (full equivalence, zero-column-free form)**: A `2 × n`
 real matrix `M` of rank `2` with no zero columns is a boundary measurement matrix of a positive
 cylindrical network if and only if `M` is entrywise nonnegative and `cvar M = 2`. -/
 theorem Thm_main_part1_iff {n : ℕ} (M : Matrix (Fin 2) (Fin n) ℝ)
@@ -108,7 +108,7 @@ theorem Thm_main_part1_iff {n : ℕ} (M : Matrix (Fin 2) (Fin n) ℝ)
   · rintro ⟨hM, hcvar⟩
     exact Thm_main_part1_sufficient M hM hnz hrank hcvar
 
-/-- **Theorem 1.1(i) (`\label{Thm:main}`, full equivalence, general form allowing zero columns)**:
+/-- **Theorem 1.1(i) (full equivalence, general form allowing zero columns)**:
 A `2 × n` real matrix `M` of rank `2` is a boundary measurement matrix of a positive cylindrical
 network if and only if `M` is entrywise nonnegative and `cvar (nonzeroColsMatrix M) = 2`. -/
 theorem Thm_main_part1_general_iff {n : ℕ} (M : Matrix (Fin 2) (Fin n) ℝ)
@@ -126,7 +126,7 @@ theorem Thm_main_part1_general_iff {n : ℕ} (M : Matrix (Fin 2) (Fin n) ℝ)
   · rintro ⟨hM, hcvar⟩
     exact Thm_main_part1_general_sufficient M hM hrank hcvar
 
-/-- **Theorem 1.1(ii) (`\label{Thm:main}`, full equivalence)**: A `3 × n` real matrix `M` of
+/-- **Theorem 1.1(ii) (full equivalence)**: A `3 × n` real matrix `M` of
 rank `3` is a boundary measurement matrix of a positive cylindrical network if and only if every
 odd-dimensional (`1 × 1` and `3 × 3`) minor of `M` is nonnegative (`HasNonnegOddMinors M`). -/
 theorem Thm_main_part2_iff {n : ℕ} (M : Matrix (Fin 3) (Fin n) ℝ)
@@ -138,7 +138,7 @@ theorem Thm_main_part2_iff {n : ℕ} (M : Matrix (Fin 3) (Fin n) ℝ)
   rw [prop_construct_network (by decide) hn M]
   exact (Thm_main_3xn_iff M hrank).symm
 
-/-- **Theorem 1.1 (`\label{Thm:main}`)**: Complete bidirectional classification of boundary
+/-- **Theorem 1.1**: Complete bidirectional classification of boundary
 measurement matrices of maximal rank `m ∈ {2, 3}` via constructibility from `I_m` (`Theorem 4.9`
 and `Theorem 5.8`) and cylindrical network decomposition/realization (`Proposition 3.5`):
 1. For a nonnegative `2 × n` matrix `M` of rank `2`:
@@ -253,7 +253,7 @@ theorem nonvacuity_rank3_network :
   exact ⟨hrk, hnz, hodd, (Thm_main_3xn_iff B hrk).1 hodd,
     Thm_main_part2_sufficient B hodd hrk⟩
 
-/-- **Joint non-vacuity witness for Figure 1 (`\label{fig:network_example}`)**: The explicit
+/-- **Joint non-vacuity witness for Figure 1**: The explicit
 perfect cylindrical network `figure1Network` realizes `B = !![1, 2, 1; 1, 2, 1; 0, 1, 1]`,
 which simultaneously satisfies `IsNonnegMatrix`, no zero columns, `rank = 2`,
 `HasNonnegOddMinors`, and `IsBoundaryMeasurementMatrix`. -/

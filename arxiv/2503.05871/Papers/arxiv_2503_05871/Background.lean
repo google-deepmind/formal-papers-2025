@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Javier Carballo, Christiana Pantelidou,
    Benjamin Withers, "Non-modal effects in black hole perturbation theory: Transient
-   Superradiance", arXiv:2503.05871 (v1), https://arxiv.org/abs/2503.05871v1, DOI:
+   Superradiance", arXiv:2503.05871 (v2), https://arxiv.org/abs/2503.05871v2, DOI:
    https://doi.org/10.1007/JHEP08(2025)179. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -34,7 +34,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the planar Reissner–Nordström–$\mathrm{AdS}_4$ black brane background,
 its thermodynamic relations, the single-mode superradiant disk, and the hyperboloidal radial
 compactification $r = 1/z$ with Cauchy-horizon-regularized height function $h(z)$ from Sections 3.1
-and 3.2 of `arXiv:2503.05871v1`.
+and 3.2 of `arXiv:2503.05871v2`.
 
 ## Main declarations
 
@@ -64,7 +64,7 @@ and 3.2 of `arXiv:2503.05871v1`.
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:2503.05871v1`), Sections 3.1–3.2:
+- `paper.tex` (`arXiv:2503.05871v2`), Sections 3.1–3.2:
   - `\label{eq:RN}`: `rnBlackening`, `rnGaugePotential`, `rnBlackening_one`, `rnGaugePotential_one`.
   - `\label{thermodynamics}`: `bhTemperature`, `bhEntropyDensity`, `bhChargeDensity`,
     `bhEnergyDensity`, `bhPressure`, `bhEnergyDensity_eq_two_mul_bhPressure`,

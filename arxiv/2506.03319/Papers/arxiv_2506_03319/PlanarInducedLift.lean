@@ -17,33 +17,32 @@ import Mathlib.Data.Finset.Card
 /-!
 # Base Unlocking Lemmas and Induced-Subgraph Lifting Engine
 
-This module completes Lemmas `\label{lem:locked_classes2}`, `\label{lem:locked_classes3}`, and
-`\label{lem:reduc-equiv}` of Nicolas Bousquet and Daniel W. Cranston, *A Linear Kernel for
+This module completes Lemmas 28, 30, and 31 of Nicolas Bousquet and Daniel W. Cranston,
+*A Linear Kernel for
 Independent Set Reconfiguration in Planar Graphs* (`arXiv:2506.03319v2`), proving both the base
 statements in `G` and the induced-subgraph lifting theorems for `G.induce (S' : Set V)` (including
-the literal "moreover" clause of Lemma `\label{lem:locked_classes2}` and the sharp repaired
-"moreover" clauses of Lemmas `\label{lem:locked_classes3}` and `\label{lem:reduc-equiv}`).
+the literal "moreover" clause of Lemma 30 and the sharp repaired
+"moreover" clauses of Lemmas 28 and 31).
 
 ## Main declarations
 
 - `lem_locked_classes2_base`, `lem_locked_classes3_base`, `lem_reduc_equiv_base`: base statements
-  of Lemmas `\label{lem:locked_classes2}`, `\label{lem:locked_classes3}`, and
-  `\label{lem:reduc-equiv}` in `G`.
+  of Lemmas 28, 30, and 31 in `G`.
 - `lem_reduc_equiv_in_induce`, `reach_within_or_first_exit`: induced-subgraph lifting engine for
   `G.induce (S' : Set V)`.
-- `lem_locked_classes2`: full statement of Lemma `\label{lem:locked_classes2}` including its
+- `lem_locked_classes2`: full statement of Lemma 30 including its
   literal "moreover" clause.
 - `lem_reduc_equiv_moreover_repaired`, `lem_locked_classes3_moreover_repaired`: sharp repaired
-  "moreover" clauses of Lemmas `\label{lem:reduc-equiv}` and `\label{lem:locked_classes3}` under
+  "moreover" clauses of Lemmas 28 and 31 under
   the Reduction Rule 1 invariant.
 
 ## Source correspondence
 
 Citing `linear-kernel-planar-SIDMA-revised2.tex`
 (`arXiv:2506.03319v2`):
-- Section 3.4 (`sec:combining`, L1070--1084): `lem_reduc_equiv_base`,
+- Section 3.4 (L1070--1084): `lem_reduc_equiv_base`,
   `lem_reduc_equiv_moreover_repaired`.
-- Section 3.5 (`sec:weaklyclean`, L1219--1691): `lem_locked_classes2_base`, `lem_locked_classes2`,
+- Section 3.5 (L1219--1691): `lem_locked_classes2_base`, `lem_locked_classes2`,
   `lem_locked_classes3_base`, `lem_locked_classes3_moreover_repaired`.
 -/
 
@@ -60,7 +59,7 @@ section BaseStatements
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-/-- **Lemma `\label{lem:locked_classes2}` (base statement)**: in a planar graph `G`, if `I` is
+/-- **Lemma 30 (base statement)**: in a planar graph `G`, if `I` is
 weakly clean for `I_s ⊆ X` and some $2$-class of size at least `7` can be unlocked from `I_s`,
 then `I_s` reconfigures into every `|I_s|`-element subset `J ⊆ I`. -/
 theorem lem_locked_classes2_base {G : SimpleGraph V} [DecidableRel G.Adj]
@@ -86,7 +85,7 @@ theorem lem_locked_classes2_base {G : SimpleGraph V} [DecidableRel G.Adj]
           hi₁, hi₂, hi₃, hi₄, hi₃I, hi₄I, h34⟩) hcan hJI hJcard
     · exact (hr J hJI hJcard).tokenJumpReachable
 
-/-- **Lemma `\label{lem:locked_classes3}` (base statement)**: in a planar graph `G`, if `I` is
+/-- **Lemma 31 (base statement)**: in a planar graph `G`, if `I` is
 weakly clean for `I_s ⊆ X` and some $2$-class of size at least `5` sharing a key vertex with
 another $2$-class of size at least `5` can be unlocked from `I_s`, then `I_s` reconfigures into
 every `|I_s|`-element subset `J ⊆ I`. -/
@@ -118,7 +117,7 @@ theorem lem_locked_classes3_base {G : SimpleGraph V} [DecidableRel G.Adj]
         hJI hJcard).tokenJumpReachable
     · exact (hr J hJI hJcard).tokenJumpReachable
 
-/-- **Lemma `\label{lem:reduc-equiv}` (base statement)**: combines `lem_locked_classes2_base` and
+/-- **Lemma 28 (base statement)**: combines `lem_locked_classes2_base` and
 `lem_locked_classes3_base`. -/
 theorem lem_reduc_equiv_base {G : SimpleGraph V} [DecidableRel G.Adj]
     (hG : G.IsTopologicallyPlanar) {X I_s I : Finset V}
@@ -507,7 +506,7 @@ private lemma seven_or_pair_five_of_important_mem {G : SimpleGraph V} [Decidable
     · exact Or.inr ⟨Y₂, hY₂, fun e ↦ hne (h1.trans e.symm), h52, ⟨x, mem_inter.mpr ⟨hxY, hx2⟩⟩⟩
     · exact Or.inr ⟨Y₁, hY₁, h1, h51, ⟨x, mem_inter.mpr ⟨hxY, hx1⟩⟩⟩
 
-/-- **Lemma `\label{lem:locked_classes2}` (full statement including the literal "moreover"
+/-- **Lemma 30 (full statement including the literal "moreover"
 clause)**: in a planar graph `G`, if `I` is weakly clean for `I_s ⊆ X`, some $2$-class of size at
 least `7` can be unlocked from `I_s`, and `S'` is formed from `V` by deleting vertices outside `I`
 in $2$-classes of size at least `7` while preserving every important vertex, then `I_s` reconfigures
@@ -549,7 +548,7 @@ theorem lem_locked_classes2 {G : SimpleGraph V} [DecidableRel G.Adj]
   · obtain ⟨Y₀, hY₀, h7₀, hwY₀, _⟩ := hdel w hwS
     exact hfrom_7 J_t Y₀ hr_t hJtS hY₀ h7₀ (isUnlocked_of_indep_insert_projClass hwY₀ hind_w)
 
-/-- **Sharp Repaired "Moreover" Clause of Lemma `\label{lem:reduc-equiv}`**: if `S'` is formed from
+/-- **Sharp Repaired "Moreover" Clause of Lemma 28**: if `S'` is formed from
 `V` by deleting vertices outside `I` in $2$-classes of size at least `5` incident to an important
 key vertex, preserving every important vertex, and reducing a $2$-class below size `5` only when
 **both** of its key vertices are important (Reduction Rule 1), then `I_s` reconfigures within `S'`
@@ -616,7 +615,7 @@ theorem lem_reduc_equiv_moreover_repaired {G : SimpleGraph V} [DecidableRel G.Ad
     exact hfrom_unlock J_t Y₀ hr_t hJtS hY₀ h5₀ himp₀
       (isUnlocked_of_indep_insert_projClass hwY₀ hind_w)
 
-/-- **Sharp Repaired "Moreover" Clause of Lemma `\label{lem:locked_classes3}`**: specialization of
+/-- **Sharp Repaired "Moreover" Clause of Lemma 31**: specialization of
 `lem_reduc_equiv_moreover_repaired` when a $2$-class of size at least `5` sharing a key vertex with
 another $2$-class of size at least `5` can be unlocked from `I_s`. -/
 theorem lem_locked_classes3_moreover_repaired {G : SimpleGraph V} [DecidableRel G.Adj]

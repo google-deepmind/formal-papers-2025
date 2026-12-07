@@ -58,7 +58,7 @@ integrated quantiles under simple random sampling (re-exporting
 ## Source correspondence
 
 Formalizes Nadezhda Gribkova, Mengqi Wang, and Ričardas Zitikis, *Fundamentals of non-parametric
-statistical inference for integrated quantiles*, `arXiv:2501.17722v1`
+statistical inference for integrated quantiles*, `arXiv:2501.17722v3`
 (`IntegratedQ-21.tex`):
 * `\label{example-upper2}`, `\eqref{bias-upper-srs}`, `\label{note+epsilon}`:
   `integrable_upperLayerInt_srsEmpiricalCdf`, `upperLayerBias_srsEmpiricalCdf_eq`,

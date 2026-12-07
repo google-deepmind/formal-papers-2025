@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chunlei Liu, "Counting the Collatz
-   numbers", arXiv:2512.13760 (v1), https://arxiv.org/abs/2512.13760. Public domain dedication
+   numbers", arXiv:2512.13760 (v2), https://arxiv.org/abs/2512.13760. Public domain dedication
    under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
    warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
    formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -19,7 +19,7 @@ import Mathlib.Algebra.Order.Floor.Semiring
 # Collatz Numbers, Levels, and Counting Functions
 
 This module formalizes the foundational definitions from Section 1 (and Section 4's fixed-level
-counter) of Chunlei Liu, *Counting the Collatz numbers* (`arXiv:2512.13760v1`), built directly on
+counter) of Chunlei Liu, *Counting the Collatz numbers* (`arXiv:2512.13760v2`), built directly on
 the canonical Syracuse map `Nat.collatzSyracuseStep` and conjecture `Nat.CollatzConjecture` from
 `PaperLib.NumberTheory.Collatz`:
 
@@ -43,7 +43,7 @@ All results in this module are proved unconditionally under standard Lean axioms
 
 ## Source correspondence
 
-- `collaz.tex` (`arXiv:2512.13760v1`):
+- `collaz.tex` (`arXiv:2512.13760v2`):
   - Section 1: Syracuse map (`Nat.collatzSyracuseStep`), Collatz number (`IsCollatzNumber`),
     level (`collatzLevel`), Collatz conjecture (`forall_odd_isCollatzNumber_iff`), and Collatz
     number counter $\pi(x)$ (`collatzCount`).

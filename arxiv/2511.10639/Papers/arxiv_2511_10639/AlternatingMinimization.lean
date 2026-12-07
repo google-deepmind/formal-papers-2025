@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vitor Gelsleichter Probst Curtarelli,
    Stephan Paul, and Anderson Wedderhoff Spengler, "Direction-of-Arrival and Noise Covariance
-   Matrix joint estimation for beamforming", arXiv:2511.10639 (v1),
+   Matrix joint estimation for beamforming", arXiv:2511.10639 (v4),
    https://arxiv.org/abs/2511.10639. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -25,7 +25,7 @@ import Mathlib.Analysis.Complex.Trigonometric
 
 Formalizes Section 3.3 (Algorithm 2) of Curtarelli, Paul, and
 Spengler, *"Direction-of-Arrival and Noise Covariance Matrix joint estimation for beamforming"*
-(`arXiv:2511.10639v1`), proved under standard Lean axioms:
+(`arXiv:2511.10639v4`), proved under standard Lean axioms:
 
 1. **Gradient-descent strict decrease**: callback-free strict decrease of `doaBroadbandCost` along
    negative azimuth and elevation partial derivatives whenever non-stationary
@@ -59,7 +59,7 @@ Spengler, *"Direction-of-Arrival and Noise Covariance Matrix joint estimation fo
 
 ## Source correspondence
 
-- `parts/3.DoaEstimation.tex` (`arXiv:2511.10639v1`): global alternating minimization scheme
+- `parts/3.DoaEstimation.tex` (`arXiv:2511.10639v4`): global alternating minimization scheme
   (`\label{alg:global_minim_scheme}`, lines 204–221).
 
 ## Formalization Notes

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ming Li, Ao-Li Zhu, "Coefficient estimates
-   for the class of q-starlike functions", arXiv:2508.03223 (v1),
-   https://arxiv.org/abs/2508.03223v1. Original paper copyright (c) 2025 the author(s), licensed
+   for the class of q-starlike functions", arXiv:2508.03223 (v2),
+   https://arxiv.org/abs/2508.03223v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Complex.RemovableSingularity
 /-!
 # Preliminaries and Initial Coefficient Estimates on $S_q^*$
 
-Formalization of Sections 2 and 3 of `arXiv:2508.03223v1` (*Coefficient estimates for the class of
+Formalization of Sections 2 and 3 of `arXiv:2508.03223v2` (*Coefficient estimates for the class of
 $q$-starlike functions*, Ming Li and Ao-Li Zhu) under standard Lean axioms:
 
 1. **Carathéodory–Schwarz preliminaries (Section 2)**: Taylor coefficient bridges between
@@ -807,7 +807,7 @@ section PaperExtremalFun
 
 /-- The infinite product $z \prod_{k=0}^\infty \frac{q - q^{k+1} z}{q - q^k (2 - q) z} =
 \frac{z (z; q)_\infty}{(\frac{2 - q}{q} z; q)_\infty}$ proposed in Equation (12) of
-`arXiv:2508.03223v1`. It is holomorphic on `Metric.ball 0 (q / (2 - q))`, with a pole at
+`arXiv:2508.03223v2`. It is holomorphic on `Metric.ball 0 (q / (2 - q))`, with a pole at
 $z_0 = q / (2 - q) \in \mathbb{D}$. -/
 noncomputable def paperExtremalFun (q : ℝ) (z : ℂ) : ℂ :=
   z * TauCeti.qPochhammerInf z (q : ℂ) /

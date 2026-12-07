@@ -1,10 +1,12 @@
 # Distributed Optimization and Learning for Automated Stepsize Selection with Finite Time Coordination
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Apostolos I. Rikos, Nicola Bastianello, Themistoklis Charalambous, Karl H. Johansson
 - **Title**: *Distributed Optimization and Learning for Automated Stepsize Selection with Finite Time Coordination*
 - **Source**: [`arXiv:2508.05887v1`](https://arxiv.org/abs/2508.05887) (DOI: [`10.1109/CDC57313.2025.11312517`](https://doi.org/10.1109/CDC57313.2025.11312517))
 
-> **Refuted Key Result Notice:** **Theorem 1**
+> **Formalization Notice:** **Theorem 1**
 > (`main_old7_UPLOAD_Arxiv.tex:655-662`, `arXiv:2508.05887v1`,
 > Equation (13)) is false as stated under standing Assumptions 1–4
 > and verbatim Algorithm 1. Both independent verified refutation theorems
@@ -15,7 +17,7 @@
 > (`main_old7_UPLOAD_Arxiv.tex:669-678`, Equation (14)) depends on
 > refuted Theorem 1 and is therefore omitted (its independent $1$-based index counterexample is
 > proved in `Papers.arxiv_2508_05887.remark2_one_based_max_counterexample`). See
-> [`## Refuted Key Results`](#refuted-key-results) and [`## Formalization Notes`](#formalization-notes).
+> [`## Formalization Notes`](#formalization-notes).
 
 ## Source & Attribution
 
@@ -27,12 +29,6 @@
 - **Disclaimer of Warranties**: The original work is provided "as-is" without warranties of any kind, as set forth in Section 5 of the [`CC BY 4.0` legal code](https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modification / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv-2508.05887/`, `Papers/arxiv-2508.05887.lean`, and `Papers/arxiv-2508.05887/README.md` constitute an AI-generated formalization adapted from the LaTeX source of `arXiv:2508.05887v1`.
 - **Non-Endorsement Notice**: No endorsement by the original authors or any attribution parties is implied.
-
-## Refuted Key Results
-
-- **Theorem 1** (`main_old7_UPLOAD_Arxiv.tex:655-662`, `arXiv:2508.05887v1`, Equation (13)): refuted under standard Lean axioms by `Papers.arxiv_2508_05887.theorem_convergence_Alg1_refuted_divergence` (proves that for **every** $\alpha > 0$, on the 3-node unbalanced loopless strongly connected digraph `unbalancedThreeNodeDigraph` with heterogeneous finite-sum quadratic local costs and exact gradients ($\sigma = 0$), verbatim Algorithm 1 encounters zero division-by-zero at every $k \ge 1$, violates $\zeta^{[k]} \in (0, 1)$ for every $k \ge 1$ and every valid global smoothness constant $L$, violates Eq. (13) for every sequence $\zeta^{[t]} \in (0, 1)$, and diverges exponentially with $\|\mathbf{x}^{[k+1]} - \mathbf{x}^*\| \ge 3 \|\mathbf{x}^{[k]} - \mathbf{x}^*\| \to \infty$) and `Papers.arxiv_2508_05887.theorem_convergence_Alg1_refuted_noise_bound_at_zero` (proves that already at $k = 0$, where $\lambda_i^{[0]} = 10^{-10}$ is deterministic and $\zeta^{[0]} \in (0, 1)$ strictly for both $L = 2$ and $L = \sum_i L_i = 4$, independent unbiased single-sample per-node stochastic gradients satisfying Assumption 3 with $\sigma = 1$ strictly violate Eq. (13) because the consensus projection error scales as $\sqrt{|V|}\, \lambda \sigma$ rather than $\lambda \sigma$). Joint standing-hypothesis non-vacuity is established in `Papers.arxiv_2508_05887.standing_assumptions_nonvacuity` (`Papers/arxiv-2508.05887/AlgorithmRefutation.lean`).
-
-Downstream results not formalized (depend on refuted Theorem 1): **Remark 2** (`main_old7_UPLOAD_Arxiv.tex:669-678`, Equation (14)), which upper-bounds Equation (13) for Algorithm 1 under Assumptions 1–4. (Its independent $1$-based running-maximum error $\max_{1 \le t \le k}$ omitting $t = 0$ is separately refuted by `Papers.arxiv_2508_05887.remark2_one_based_max_counterexample` in `Papers/arxiv-2508.05887/Convergence.lean`.) See [`## Formalization Notes`](#formalization-notes) for full mathematical details.
 
 ## Formalization Notes
 

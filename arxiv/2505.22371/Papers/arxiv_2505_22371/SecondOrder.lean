@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Johannes Lederer, Anne Sabourin, Mahsa
    Taheri, "Adaptive tail index estimation: minimal assumptions and non-asymptotic guarantees",
-   arXiv:2505.22371 (v1), https://arxiv.org/abs/2505.22371. Original paper copyright (c) 2025
+   arXiv:2505.22371 (v2), https://arxiv.org/abs/2505.22371. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Data.Finset.Sort
 /-!
 # Second-Order Oracle Lower Bounds and Minimax-Rate Adaptive Hill Guarantees
 
-Formalizes Section 4 of Lederer, Sabourin, and Taheri (`arXiv:2505.22371v1`) under standard Lean
+Formalizes Section 4 of Lederer, Sabourin, and Taheri (`arXiv:2505.22371v2`) under standard Lean
 axioms: the von Mises bias constant, fine-grid condition and grid constructions, non-asymptotic
 oracle lower bounds and sample-size control, and minimax-rate oracle and adaptive EAV Hill bounds.
 
@@ -41,7 +41,7 @@ oracle lower bounds and sample-size control, and minimax-rate oracle and adaptiv
 
 ## Source correspondence & errata
 Corresponds to `Contents2/SecondOrder.tex` and `Proofs.tex` §A.4–A.5
-(`arXiv:2505.22371v1`): `\eqref{eq:bound-bias-vonMises}`, `\eqref{eq:boundConstantDelta}`,
+(`arXiv:2505.22371v2`): `\eqref{eq:bound-bias-vonMises}`, `\eqref{eq:boundConstantDelta}`,
 `\label{cond:grid2ndOrder}`, `\label{rem:choiceOfGrid}`, `\eqref{eq:explicitKS}`,
 `\label{prop:lowerBoundKstar}`, `\label{cor:minsamplesize}`, `\label{theo:errorOracle_vonMises}`,
 `\label{cor:bound_error_kav_secondOrder}`, and `\label{rem:chaining}`. See

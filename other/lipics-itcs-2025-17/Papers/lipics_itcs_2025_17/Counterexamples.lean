@@ -16,11 +16,16 @@ public import Mathlib.Algebra.Polynomial.Basic
 public import Mathlib.Algebra.Polynomial.Coeff
 public import Mathlib.Algebra.Polynomial.Degree.Defs
 public import Mathlib.Algebra.Polynomial.Eval.Defs
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Papers.lipics_itcs_2025_17.Defs
 import CslibFrontier.Foundations.BooleanAnalysis.Degree
 import CslibFrontier.Foundations.BooleanAnalysis.Fourier
 import CslibFrontier.Foundations.BooleanAnalysis.Influence
 import CslibFrontier.Foundations.Data.Finset.Expect
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -28,15 +33,21 @@ import Mathlib.Tactic.Ring
 /-!
 # Discrepancy Counterexamples and Intended-Domain Non-Vacuity Witnesses
 
-Formalizes sharp counterexamples explaining the exact signed/threshold repairs made in the main
-formalization of `lipics-itcs-2025-17`, together with concrete non-vacuity witnesses on the
-intended `[0, 1]`-valued low-degree polynomial domain:
+Formalizes sharp counterexamples explaining the exact signed/threshold/prefactor repairs made in
+the main formalization of `lipics-itcs-2025-17`, together with concrete non-vacuity witnesses on
+the intended `[0, 1]`-valued low-degree polynomial domain:
 
+* `lemma14_rademacher_counterexample`: refutes the unprefactored `exp (-K * t^2)` bound
+  (`paper.md:263`) for every `K > 0` at small `t ∈ (0, 1)` (needed at `paper.md:604`).
+* `lemma15_exp_tail_counterexample`: refutes the `exp (-C * log d / 8) * Var[f]` tail bound
+  (`paper.md:273`) for all `C ≥ 200000` at `d = 4` using `f = χ_{Fin 4}`.
 * `lemma20_signed_counterexample`: refutes the unsigned `p(ρ_j) ≥ a₁ / (2(k+1))` literal claim
   (`paper.md:398`) using `p(X) = -100 + X`.
 * `lemma21_signed_counterexample`: refutes the unsigned noise lower bound (`paper.md:414`) using
   `f(x) = x₀` at `x₀ = false` (where `f(x₀) = 1` is the global maximum, so `f(z) - f(x₀) ≤ 0` and
   `noiseOp ρ f x₀ - f x₀ < 0` for all `ρ ∈ [-1/2, 1/2]`).
+* `lemma21_restricted_coeff_counterexample`: refutes using unrestricted `f̂({i})` rather than the
+  restricted `(f_S)̂({i})` in Lemma 21 (`paper.md:406`).
 * `theorem28_var_threshold_counterexample`: refutes using `θ = Var[f]² / (d^C C^k)` in place of
   `θ = μ² / (d^C C^k)` (`paper.md:679`), for EVERY `C ≥ 2` and `k, d ≥ 1`.
 * `parity_nonvacuity_witness`: explicit `[0, 1]`-valued polynomial `g ∈ lowDegree ℝ (Fin 2) 4` with
@@ -394,6 +405,270 @@ public theorem parity_nonvacuity_witness :
         simp [hS0.symm, hne.symm]
       · simp
     rw [hvar]
+
+/-- **Refutation of unprefactored Lemma 14 (`paper.md:263`)**: for every `K > 0`, there exist a
+Rademacher linear form `L(x) = ∑ i, a_i x_i` on `Fin 2 → Bool` and `t ∈ (0, 1)` (the small-`t`
+regime used in the proof of Theorem 26 at `paper.md:604`) satisfying `|a_i| ≤ σ / (K t)` for all
+`i`, yet `Pr[L(x) ≥ t σ] ≤ 1 / 4 < exp (-K t²)`. -/
+public theorem lemma14_rademacher_counterexample (K : ℝ) (hK : 0 < K) :
+    ∃ (a : Fin 2 → ℝ) (t : ℝ), 0 < t ∧ t < 1 ∧
+      (∀ i, |a i| ≤ √(∑ j, a j ^ 2) / (K * t)) ∧
+      (dens {x : Fin 2 → Bool | t * √(∑ j, a j ^ 2) ≤ ∑ i, a i * signVal (x i)} : ℝ) <
+        Real.exp (-K * t ^ 2) := by
+  let a : Fin 2 → ℝ := fun _ => 1
+  let t : ℝ := 1 / (4 * (K + 1))
+  have ht_pos : 0 < t := by positivity
+  have ht_lt : t < 1 := by
+    dsimp only [t]
+    rw [div_lt_one (by positivity)]
+    linarith
+  have hsum_sq : ∑ j : Fin 2, a j ^ 2 = 2 := by
+    simp [a]
+  have hsqrt_ge : (1 : ℝ) ≤ √(∑ j : Fin 2, a j ^ 2) := by
+    rw [hsum_sq]
+    exact Real.one_le_sqrt.2 (by norm_num)
+  have hsqrt_pos : 0 < √(∑ j : Fin 2, a j ^ 2) := lt_of_lt_of_le zero_lt_one hsqrt_ge
+  refine ⟨a, t, ht_pos, ht_lt, ?_, ?_⟩
+  · intro i
+    have hKt : K * t ≤ 1 := by
+      dsimp only [t]
+      rw [mul_one_div, div_le_one (by positivity)]
+      linarith
+    have ha_eq : |a i| = 1 := by simp [a]
+    rw [ha_eq]
+    calc (1 : ℝ) ≤ √(∑ j : Fin 2, a j ^ 2) := hsqrt_ge
+      _ ≤ √(∑ j : Fin 2, a j ^ 2) / (K * t) :=
+          (le_div_iff₀ (by positivity)).2 (mul_le_of_le_one_right hsqrt_pos.le hKt)
+  · have hsub :
+        ({x : Fin 2 → Bool | t * √(∑ j : Fin 2, a j ^ 2) ≤ ∑ i, a i * signVal (x i)} :
+          Finset (Fin 2 → Bool)) ⊆ ({fun _ => false} : Finset (Fin 2 → Bool)) := by
+      intro x hx
+      have hx' : t * √(∑ j : Fin 2, a j ^ 2) ≤ ∑ i : Fin 2, a i * signVal (x i) :=
+        (Finset.mem_filter.1 hx).2
+      have hpos : 0 < ∑ i : Fin 2, a i * signVal (x i) :=
+        lt_of_lt_of_le (mul_pos ht_pos hsqrt_pos) hx'
+      rw [Fin.sum_univ_two] at hpos
+      simp only [a, one_mul] at hpos
+      have hx0 : x 0 = false := by
+        cases h0 : x 0 with
+        | false => rfl
+        | true =>
+            exfalso
+            have h1 : signVal (x 1) ≤ 1 := by cases x 1 <;> simp [signVal_false, signVal_true]
+            rw [h0, signVal_true] at hpos
+            linarith
+      have hx1 : x 1 = false := by
+        cases h1 : x 1 with
+        | false => rfl
+        | true =>
+            exfalso
+            have h0 : signVal (x 0) ≤ 1 := by cases x 0 <;> simp [signVal_false, signVal_true]
+            rw [h1, signVal_true] at hpos
+            linarith
+      rw [Finset.mem_singleton]
+      funext i
+      fin_cases i <;> simp [hx0, hx1]
+    have hdens_le :
+        (dens {x : Fin 2 → Bool | t * √(∑ j : Fin 2, a j ^ 2) ≤ ∑ i, a i * signVal (x i)} : ℝ) ≤
+          1 / 4 := by
+      calc (dens {x : Fin 2 → Bool |
+              t * √(∑ j : Fin 2, a j ^ 2) ≤ ∑ i, a i * signVal (x i)} : ℝ)
+          ≤ (dens ({fun _ => false} : Finset (Fin 2 → Bool)) : ℝ) :=
+              NNRat.cast_le.2 (dens_le_dens hsub)
+        _ = 1 / 4 := by
+              rw [dens, NNRat.cast_div, NNRat.cast_natCast, Finset.card_singleton,
+                Fintype.card_fun, Fintype.card_bool, Fintype.card_fin]
+              norm_num
+    have hKt2 : K * t ^ 2 ≤ 1 / 16 := by
+      dsimp only [t]
+      have hK1 : K ≤ K + 1 := by linarith
+      have h1K : (1 : ℝ) ≤ K + 1 := by linarith
+      calc K * (1 / (4 * (K + 1))) ^ 2
+          ≤ (K + 1) * (1 / (4 * (K + 1))) ^ 2 := by gcongr
+        _ = 1 / (16 * (K + 1)) := by field_simp; ring
+        _ ≤ 1 / 16 := by gcongr; linarith
+    have hexp_ge : (15 / 16 : ℝ) ≤ Real.exp (-K * t ^ 2) := by
+      have h1 : (15 / 16 : ℝ) ≤ Real.exp (-(1 / 16 : ℝ)) := by
+        linarith [Real.add_one_le_exp (-(1 / 16 : ℝ))]
+      exact h1.trans (Real.exp_le_exp.2 (by linarith))
+    calc (dens {x : Fin 2 → Bool |
+            t * √(∑ j : Fin 2, a j ^ 2) ≤ ∑ i, a i * signVal (x i)} : ℝ)
+        ≤ 1 / 4 := hdens_le
+      _ < 15 / 16 := by norm_num
+      _ ≤ Real.exp (-K * t ^ 2) := hexp_ge
+
+/-- **Refutation of Lemma 15's literal `exp (-C log(d) / 8)` bound (`paper.md:273`)**:
+for every `C ≥ 200000`, at degree `d = 4` the parity function `f = χ_{Fin 4}` satisfies
+`Var[f] = 1` and survival probability `p = log 4 / (4 C) ∈ [0, 1]`, yet its expected random
+restriction Fourier tail above level `log 4` strictly exceeds `exp (-C log(4) / 8) Var[f]`. -/
+public theorem lemma15_exp_tail_counterexample (C : ℝ) (hC : 200000 ≤ C) :
+    (let d : ℕ := 4
+    let p : ℝ := Real.log d / (C * d)
+    let f : (Fin 4 → Bool) → ℝ := chi ℝ Finset.univ
+    2 ≤ d ∧ f ∈ lowDegree ℝ (Fin 4) d ∧ 0 ≤ p ∧ p ≤ 1 ∧
+      0 < 𝔼 x, (f x - 𝔼 z, f z) ^ 2 ∧
+      Real.exp (-C * Real.log d / 8) * 𝔼 x, (f x - 𝔼 z, f z) ^ 2 <
+        bernoulliAverage p fun s => 𝔼 y,
+          ∑ T with Real.log d < (#T : ℝ),
+            fourierCoeff (restrictFun f (liveSet s) y) T ^ 2) := by
+  intro d p f
+  have hC_pos : 0 < C := by linarith
+  have hlog4_gt1 : (1 : ℝ) < Real.log (d : ℝ) := by
+    have h4 : Real.exp 1 < (d : ℝ) := by
+      have := Real.exp_one_lt_d9
+      norm_num [d] at this ⊢
+      linarith
+    exact (Real.lt_log_iff_exp_lt (by norm_num [d])).2 h4
+  have hlog4_lt2 : Real.log (d : ℝ) < 2 := by
+    have h4 : (d : ℝ) < Real.exp 2 := by
+      have hexp1 : (2.7 : ℝ) < Real.exp 1 := by
+        have := Real.exp_one_gt_d9
+        linarith
+      have hsq : (4 : ℝ) < Real.exp 1 ^ 2 := by nlinarith
+      simpa [d, ← Real.exp_nat_mul] using hsq
+    exact (Real.log_lt_iff_lt_exp (by norm_num [d])).2 h4
+  have hp0 : 0 ≤ p := by
+    dsimp only [p]
+    have : 0 ≤ Real.log (d : ℝ) := by linarith
+    positivity
+  have hp_le_half : p ≤ 1 / 2 := by
+    dsimp only [p]
+    rw [div_le_div_iff₀ (by norm_num [d]; positivity) (by norm_num)]
+    have hlog4_lt2' : Real.log 4 < 2 := by simpa [d] using hlog4_lt2
+    norm_num [d]
+    linarith
+  have hp1 : p ≤ 1 := hp_le_half.trans (by norm_num)
+  have hf_deg : f ∈ lowDegree ℝ (Fin 4) d := by
+    simpa [d, f] using (chi_mem_lowDegree (F := ℝ) (Finset.univ : Finset (Fin 4)))
+  have hvar_eq : 𝔼 x, (f x - 𝔼 z, f z) ^ 2 = 1 := by
+    rw [expect_sub_expect_sq_eq_sum_fourierCoeff_sq, Finset.sum_filter]
+    rw [Finset.sum_eq_single (Finset.univ : Finset (Fin 4))]
+    · have hne : (Finset.univ : Finset (Fin 4)) ≠ ∅ := by decide
+      simp [f, fourierCoeff_chi, hne]
+    · intro S _ hSne
+      simp [f, fourierCoeff_chi, hSne.symm]
+    · simp
+  refine ⟨by decide, hf_deg, hp0, hp1, by rw [hvar_eq]; norm_num, ?_⟩
+  rw [hvar_eq, mul_one]
+  have hfilt_eq :
+      (fun s : Fin 4 → Bool => 𝔼 y, ∑ T with Real.log (d : ℝ) < (#T : ℝ),
+          fourierCoeff (restrictFun f (liveSet s) y) T ^ 2) =
+        fun s : Fin 4 → Bool => if 2 ≤ #(liveSet s) then (1 : ℝ) else 0 := by
+    funext s
+    have hfilt :
+        (Finset.univ.filter fun T : Finset (Fin 4) => Real.log (d : ℝ) < (#T : ℝ)) =
+          Finset.univ.filter fun T : Finset (Fin 4) => 2 ≤ #T := by
+      ext T
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      constructor
+      · intro hT
+        by_contra hlt
+        have hle1 : #T ≤ 1 := by omega
+        have hle1R : (#T : ℝ) ≤ 1 := by exact_mod_cast hle1
+        linarith
+      · intro hT
+        have h2R : (2 : ℝ) ≤ (#T : ℝ) := by exact_mod_cast hT
+        linarith
+    rw [hfilt, expect_sum_fourierCoeff_restrictFun_sq, Finset.sum_filter]
+    rw [Finset.sum_eq_single (Finset.univ : Finset (Fin 4))]
+    · simp [f, fourierCoeff_chi]
+    · intro U _ hUne
+      simp [f, fourierCoeff_chi, hUne.symm]
+    · simp
+  rw [hfilt_eq]
+  let s₀ : Fin 4 → Bool := fun i => decide (i.val < 2)
+  have hs₀_card : 2 ≤ #(liveSet s₀) := by
+    have hcard : #(liveSet s₀) = 2 := by decide
+    omega
+  have hw_nn (s : Fin 4 → Bool) : 0 ≤ bernoulliWeight p s :=
+    Finset.prod_nonneg fun _ _ => by split_ifs <;> linarith
+  have hterm_le :
+      bernoulliWeight p s₀ * (if 2 ≤ #(liveSet s₀) then (1 : ℝ) else 0) ≤
+        bernoulliAverage p (fun s : Fin 4 → Bool => if 2 ≤ #(liveSet s) then (1 : ℝ) else 0) := by
+    change bernoulliWeight p s₀ * (if 2 ≤ #(liveSet s₀) then (1 : ℝ) else 0) ≤
+      ∑ s : Fin 4 → Bool, bernoulliWeight p s * (if 2 ≤ #(liveSet s) then (1 : ℝ) else 0)
+    refine Finset.single_le_sum
+      (f := fun s : Fin 4 → Bool => bernoulliWeight p s * (if 2 ≤ #(liveSet s) then (1 : ℝ) else 0))
+      (fun s _ => mul_nonneg (hw_nn s) (by split_ifs <;> norm_num)) (Finset.mem_univ s₀)
+  have hs₀_wt : bernoulliWeight p s₀ = p ^ 2 * (1 - p) ^ 2 := by
+    simp only [bernoulliWeight, s₀, Fin.prod_univ_four]
+    norm_num
+    ring
+  have hp_ge : 1 / (4 * C) ≤ p := by
+    have hlog4 : (1 : ℝ) ≤ Real.log 4 := by simpa [d] using hlog4_gt1.le
+    dsimp only [p, d]
+    rw [div_le_div_iff₀ (by positivity) (by positivity)]
+    norm_num
+    nlinarith
+  have h1mp_ge : (1 / 2 : ℝ) ≤ 1 - p := by linarith
+  have hrhs_ge : (1 : ℝ) / (64 * C ^ 2) ≤
+      bernoulliAverage p (fun s : Fin 4 → Bool => if 2 ≤ #(liveSet s) then (1 : ℝ) else 0) := by
+    have hs₀_val : (if 2 ≤ #(liveSet s₀) then (1 : ℝ) else 0) = 1 := by simp [hs₀_card]
+    rw [hs₀_val, mul_one, hs₀_wt] at hterm_le
+    calc (1 : ℝ) / (64 * C ^ 2)
+        = (1 / (4 * C)) ^ 2 * (1 / 2) ^ 2 := by ring
+      _ ≤ p ^ 2 * (1 - p) ^ 2 := by gcongr
+      _ ≤ bernoulliAverage p (fun s : Fin 4 → Bool => if 2 ≤ #(liveSet s) then (1 : ℝ) else 0) :=
+        hterm_le
+  have hlhs_le : Real.exp (-C * Real.log (d : ℝ) / 8) < (1 : ℝ) / (64 * C ^ 2) := by
+    have hpow_le : (C / 8) ^ 3 / (Nat.factorial 3 : ℝ) ≤ Real.exp (C / 8) :=
+      Real.pow_div_factorial_le_exp (C / 8) (by positivity) 3
+    have hexp_ge : (C ^ 3 / 3072 : ℝ) ≤ Real.exp (C / 8) := by
+      have hfac : ((Nat.factorial 3 : ℕ) : ℝ) = 6 := by norm_num
+      rw [hfac] at hpow_le
+      linarith [show (C / 8) ^ 3 / 6 = C ^ 3 / 3072 by ring]
+    have hexp_inv : Real.exp (-C / 8) ≤ 3072 / C ^ 3 := by
+      rw [show -C / 8 = -(C / 8) by ring, Real.exp_neg, ← one_div]
+      calc 1 / Real.exp (C / 8) ≤ 1 / (C ^ 3 / 3072) :=
+            div_le_div_of_nonneg_left (by norm_num) (by positivity) hexp_ge
+        _ = 3072 / C ^ 3 := by ring
+    have hmono : Real.exp (-C * Real.log (d : ℝ) / 8) ≤ Real.exp (-C / 8) := by
+      refine Real.exp_le_exp.2 ?_
+      have h1 : C ≤ C * Real.log (d : ℝ) := le_mul_of_one_le_right hC_pos.le hlog4_gt1.le
+      rw [show -C * Real.log (d : ℝ) / 8 = -(C * Real.log (d : ℝ)) / 8 by ring]
+      exact div_le_div_of_nonneg_right (neg_le_neg h1) (by norm_num)
+    have hlt_frac : (3072 : ℝ) / C ^ 3 < 1 / (64 * C ^ 2) := by
+      rw [div_lt_div_iff₀ (by positivity) (by positivity)]
+      have hltC : 64 * 3072 < C := by linarith
+      nlinarith [sq_pos_of_pos hC_pos]
+    exact hmono.trans_lt (hexp_inv.trans_lt hlt_frac)
+  exact hlhs_le.trans_le hrhs_ge
+
+/-- **Refutation of unrestricted-coefficient phrasing in Lemma 21 (`paper.md:406`)**:
+`f(x) = x₀ (1 - x₁)` has degree `2`, `S = {0}`, and `x₀ = fun _ => false` satisfies
+`∑ i ∈ S, f̂({i}) x₀(i) = 1`, yet `f(z) - f(x₀) = 0` for every `z` agreeing with `x₀` outside
+`S`, showing the subset-restricted lemma requires `(f_S)̂({i})` rather than `f̂({i})`. -/
+public theorem lemma21_restricted_coeff_counterexample :
+    ∃ (f : (Fin 2 → Bool) → ℝ) (S : Finset (Fin 2)) (x₀ : Fin 2 → Bool),
+      f ∈ lowDegree ℝ (Fin 2) 2 ∧
+      ∑ i ∈ S, fourierCoeff f {i} * signVal (x₀ i) = 1 ∧
+      ∀ z, f (S.piecewise z x₀) - f x₀ = 0 := by
+  let f : (Fin 2 → Bool) → ℝ := fun x => signVal (x 0) * (1 - signVal (x 1))
+  let S : Finset (Fin 2) := {0}
+  let x₀ : Fin 2 → Bool := fun _ => false
+  have hf_chi : f = chi ℝ {0} - chi ℝ ({0, 1} : Finset (Fin 2)) := by
+    funext x
+    have h01 : ({0, 1} : Finset (Fin 2)) = insert 0 {1} := rfl
+    have hne : (0 : Fin 2) ∉ ({1} : Finset (Fin 2)) := by decide
+    have hc : chi ℝ ({0, 1} : Finset (Fin 2)) x = signVal (x 0) * signVal (x 1) := by
+      rw [h01, chi_eq_prod_signVal, Finset.prod_insert hne, Finset.prod_singleton]
+    simp only [f, Pi.sub_apply, chi_singleton, hc]
+    ring
+  have hf_fn : f = fun x => chi ℝ {0} x - chi ℝ ({0, 1} : Finset (Fin 2)) x := hf_chi
+  refine ⟨f, S, x₀, ?_, ?_, ?_⟩
+  · rw [hf_chi]
+    refine Submodule.sub_mem _
+      (lowDegree_mono (by decide : #({0} : Finset (Fin 2)) ≤ 2) (chi_mem_lowDegree {0}))
+      (lowDegree_mono (by decide : #({0, 1} : Finset (Fin 2)) ≤ 2)
+        (chi_mem_lowDegree ({0, 1} : Finset (Fin 2))))
+  · rw [hf_fn, Finset.sum_singleton, fourierCoeff_sub, fourierCoeff_chi, fourierCoeff_chi]
+    have hne : ({0, 1} : Finset (Fin 2)) ≠ {0} := by decide
+    simp [hne, x₀, signVal_false]
+  · intro z
+    have h1 : (S.piecewise z x₀) 1 = false := by
+      have h1S : (1 : Fin 2) ∉ S := by decide
+      simp [Finset.piecewise, h1S, x₀]
+    simp [f, h1, x₀, signVal_false]
 
 end
 

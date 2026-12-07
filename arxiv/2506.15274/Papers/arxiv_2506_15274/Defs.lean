@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tanmoy Bera, E. Malavika, "Metric
-   Poissonian pair correlation and additive energy", arXiv:2506.15274,
+   Poissonian pair correlation and additive energy", arXiv:2506.15274 (v2),
    https://arxiv.org/abs/2506.15274. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.NumberTheory.Equidistribution.Basic
+public import PaperLib.NumberTheory.Equidistribution.PairCorrelation
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
 public import Mathlib.Combinatorics.Additive.Energy
@@ -25,11 +25,14 @@ import Mathlib.Tactic.NormNum
 
 This module establishes the foundational definitions and elementary combinatorial identities for
 the formalization of Bera–Malavika (*Metric Poissonian pair correlation and additive energy*,
-`arXiv:2506.15274`):
+`arXiv:2506.15274v2`):
 
 - **Pair correlation statistics, PPC, and MPPC**: `pairCorrelation` ($R_2(s, (x_n), N)$),
-  `HasPPC`, `HasMPPC`, and `pairCorrelationVar` ($\mathrm{Var}(R_2(s, \cdot, N))$), using
-  `Real.distInt` for nearest-integer distance and `MeasureTheory.volume` on $\mathbb{R}$.
+  `HasPPC`, `HasMPPC` (reusing `Real.pairCorrelationCount`,
+  `Real.HasPoissonianPairCorrelation`, and `Real.IsMetricPoissonian` from
+  `PaperLib.NumberTheory.Equidistribution.PairCorrelation`), and `pairCorrelationVar`
+  ($\mathrm{Var}(R_2(s, \cdot, N))$), using `Real.distInt` for nearest-integer distance and
+  `MeasureTheory.volume` on $\mathbb{R}$.
 - **Additive energy, prefix sets, and representation functions**: `prefixSet` ($A_N$), `repFun`
   ($r_A(v)$), the identity $\sum_v r_A(v)^2 = E[A]$ via `Finset.addEnergy`, cardinality bounds
   $|A|^2 \le E[A] \le |A|^3$, and the positive-difference total
@@ -40,28 +43,28 @@ the formalization of Bera–Malavika (*Metric Poissonian pair correlation and ad
 
 ## Main declarations
 
-- `Papers.«arxiv-2506.15274».pairCorrelation`, `Papers.«arxiv-2506.15274».HasPPC`,
-  `Papers.«arxiv-2506.15274».HasMPPC`, `Papers.«arxiv-2506.15274».pairCorrelationVar`.
-- `Papers.«arxiv-2506.15274».prefixSet`, `Papers.«arxiv-2506.15274».repFun`,
-  `Papers.«arxiv-2506.15274».sum_repFun_sq_eq_addEnergy`,
-  `Papers.«arxiv-2506.15274».card_sq_le_addEnergy`,
-  `Papers.«arxiv-2506.15274».addEnergy_le_card_cube`,
-  `Papers.«arxiv-2506.15274».sum_pos_repFun_eq`.
-- `Papers.«arxiv-2506.15274».gcdSum`, `Papers.«arxiv-2506.15274».gcdSumReal`,
-  `Papers.«arxiv-2506.15274».l1Norm`, `Papers.«arxiv-2506.15274».l2NormSq`,
-  `Papers.«arxiv-2506.15274».multEnergySum`, `Papers.«arxiv-2506.15274».betaConst`.
+- `Papers.arxiv_2506_15274.pairCorrelation`, `Papers.arxiv_2506_15274.HasPPC`,
+  `Papers.arxiv_2506_15274.HasMPPC`, `Papers.arxiv_2506_15274.pairCorrelationVar`.
+- `Papers.arxiv_2506_15274.prefixSet`, `Papers.arxiv_2506_15274.repFun`,
+  `Papers.arxiv_2506_15274.sum_repFun_sq_eq_addEnergy`,
+  `Papers.arxiv_2506_15274.card_sq_le_addEnergy`,
+  `Papers.arxiv_2506_15274.addEnergy_le_card_cube`,
+  `Papers.arxiv_2506_15274.sum_pos_repFun_eq`.
+- `Papers.arxiv_2506_15274.gcdSum`, `Papers.arxiv_2506_15274.gcdSumReal`,
+  `Papers.arxiv_2506_15274.l1Norm`, `Papers.arxiv_2506_15274.l2NormSq`,
+  `Papers.arxiv_2506_15274.multEnergySum`, `Papers.arxiv_2506_15274.betaConst`.
 
 ## Source correspondence
 
-- Section 1 (`MPPC_and_additive_energy.tex`, lines 106–143): `pairCorrelation`, `HasPPC`,
+- Section 1 (`MPPC_and_additive_energy.tex`, lines 110–145): `pairCorrelation`, `HasPPC`,
   `HasMPPC`, `prefixSet`, `repFun`, `sum_repFun_sq_eq_addEnergy`, `card_sq_le_addEnergy`,
   `addEnergy_le_card_cube`, `betaConst`.
-- Section 3 (`MPPC_and_additive_energy.tex`, lines 260–264): `gcdSum`, `gcdSumReal`, `l1Norm`,
+- Section 3 (`MPPC_and_additive_energy.tex`, lines 279–289): `gcdSum`, `gcdSumReal`, `l1Norm`,
   `l2NormSq`, `multEnergySum`.
-- Section 4 (`MPPC_and_additive_energy.tex`, lines 336–337): `pairCorrelationVar`.
+- Section 4 (`MPPC_and_additive_energy.tex`, lines 361–363): `pairCorrelationVar`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped BigOperators Combinatorics.Additive Topology
@@ -72,17 +75,20 @@ namespace Papers.arxiv_2506_15274
 
 /-- The pair correlation function $R_2(s, (x_n), N) = \frac{1}{N} \#\{1 \le n \ne m \le N :
 \|x_n - x_m\| \le s / N\}$ for a real sequence `x : ℕ → ℝ`, scale `s : ℝ`, and cutoff `N : ℕ`.
-When `N = 0`, Lean's division totalizes this to `0`. -/
-noncomputable def pairCorrelation (s : ℝ) (x : ℕ → ℝ) (N : ℕ) : ℝ :=
-  (((Finset.Icc 1 N).offDiag.filter fun p ↦
-    Real.distInt (x p.1 - x p.2) ≤ s / (N : ℝ)).card : ℝ) / (N : ℝ)
+Reuses `Real.pairCorrelationCount x N s` (when `N = 0`, Lean's division totalizes this to `0`). -/
+noncomputable abbrev pairCorrelation (s : ℝ) (x : ℕ → ℝ) (N : ℕ) : ℝ :=
+  Real.pairCorrelationCount x N s
 
 /-- Definitional expansion of `pairCorrelation`. -/
 theorem pairCorrelation_def (s : ℝ) (x : ℕ → ℝ) (N : ℕ) :
     pairCorrelation s x N =
       (((Finset.Icc 1 N).offDiag.filter fun p ↦
         Real.distInt (x p.1 - x p.2) ≤ s / (N : ℝ)).card : ℝ) / (N : ℝ) := by
-  rfl
+  rw [pairCorrelation, Real.pairCorrelationCount_def, Real.pairCorrelationPairs_def]
+  refine congrArg (fun S : Finset (ℕ × ℕ) ↦ (S.card : ℝ) / (N : ℝ)) ?_
+  ext p
+  simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_offDiag, Real.distInt_sub_comm]
+  tauto
 
 /-- Evaluating `pairCorrelation` on the fractional-part sequence $n \mapsto \{a_n \alpha\}$ replaces
 $\|\{a_n \alpha\} - \{a_m \alpha\}\|$ by $\|((a_n : \mathbb{Z}) - (a_m : \mathbb{Z})) \alpha\|$. -/
@@ -105,7 +111,6 @@ theorem pairCorrelation_fract_mul (s : ℝ) (a : ℕ → ℕ) (α : ℝ) (N : �
 
 /-- Periodicity $R_2(s, \{a_n (\alpha + 1)\}, N) = R_2(s, \{a_n \alpha\}, N)$ of the pair
 correlation function in $\alpha \in \mathbb{R}$. -/
-@[simp]
 theorem pairCorrelation_fract_mul_add_one (s : ℝ) (a : ℕ → ℕ) (α : ℝ) (N : ℕ) :
     pairCorrelation s (fun n ↦ Int.fract ((a n : ℝ) * (α + 1))) N =
       pairCorrelation s (fun n ↦ Int.fract ((a n : ℝ) * α)) N := by
@@ -120,32 +125,48 @@ theorem pairCorrelation_fract_mul_add_one (s : ℝ) (a : ℕ → ℕ) (α : ℝ)
   rw [hmul, Real.distInt_add_intCast]
 
 /-- A sequence `x : ℕ → ℝ` has Poissonian pair correlation (PPC) if for every `s > 0`,
-`R_2(s, x, N) → 2 * s` as `N → ∞`. -/
-def HasPPC (x : ℕ → ℝ) : Prop :=
-  ∀ s : ℝ, 0 < s → Tendsto (fun N ↦ pairCorrelation s x N) atTop (𝓝 (2 * s))
+`R_2(s, x, N) → 2 * s` as `N → ∞`. Reuses `Real.HasPoissonianPairCorrelation`. -/
+abbrev HasPPC (x : ℕ → ℝ) : Prop :=
+  Real.HasPoissonianPairCorrelation x
 
 /-- Definitional unfolding of `HasPPC`. -/
 theorem hasPPC_def (x : ℕ → ℝ) :
     HasPPC x = (∀ s : ℝ, 0 < s → Tendsto (fun N ↦ pairCorrelation s x N) atTop (𝓝 (2 * s))) := by
-  rfl
+  apply propext
+  constructor
+  · intro hx s hs
+    exact (Real.hasPoissonianPairCorrelation_iff x).mp hx s hs.le
+  · intro hx
+    dsimp only [HasPPC]
+    rw [Real.hasPoissonianPairCorrelation_iff_rat_pos]
+    intro q hq
+    exact hx (q : ℝ) (Rat.cast_pos.mpr hq)
 
-/-- An integer sequence `a : ℕ → ℕ` has metric Poissonian pair correlation (MPPC) if for every
-`s > 0`, the fractional-part sequence $n \mapsto \{a_n \alpha\}$ satisfies
-$R_2(s, \{a_n \alpha\}, N) \to 2s$ as $N \to \infty$ for Lebesgue-almost every
-$\alpha \in \mathbb{R}$. -/
-def HasMPPC (a : ℕ → ℕ) : Prop :=
-  ∀ s : ℝ, 0 < s →
-    ∀ᵐ α : ℝ ∂volume,
-      Tendsto (fun N ↦ pairCorrelation s (fun n ↦ Int.fract ((a n : ℝ) * α)) N) atTop
-        (𝓝 (2 * s))
+/-- An integer sequence `a : ℕ → ℕ` has metric Poissonian pair correlation (MPPC) if for
+Lebesgue-almost every $\alpha \in \mathbb{R}$, for every `s > 0`, the fractional-part sequence
+$n \mapsto \{a_n \alpha\}$ satisfies $R_2(s, \{a_n \alpha\}, N) \to 2s$ as $N \to \infty$.
+Reuses `Real.IsMetricPoissonian`. -/
+abbrev HasMPPC (a : ℕ → ℕ) : Prop :=
+  Real.IsMetricPoissonian (fun n ↦ (a n : ℝ))
 
 /-- Definitional unfolding of `HasMPPC`. -/
 theorem hasMPPC_def (a : ℕ → ℕ) :
     HasMPPC a =
-      (∀ s : ℝ, 0 < s → ∀ᵐ α : ℝ ∂volume,
+      (∀ᵐ α : ℝ ∂volume, ∀ s : ℝ, 0 < s →
         Tendsto (fun N ↦ pairCorrelation s (fun n ↦ Int.fract ((a n : ℝ) * α)) N) atTop
           (𝓝 (2 * s))) := by
-  rfl
+  apply propext
+  simp only [HasMPPC, Real.isMetricPoissonian_iff]
+  refine ⟨fun h ↦ h.mono fun α hα ↦ ?_, fun h ↦ h.mono fun α hα ↦ ?_⟩
+  · have h' : HasPPC (fun n ↦ Int.fract ((a n : ℝ) * α)) := by
+      change Real.HasPoissonianPairCorrelation (fun n ↦ Int.fract ((a n : ℝ) * α))
+      rw [Real.hasPoissonianPairCorrelation_fract_iff]
+      simpa only [mul_comm] using hα
+    rwa [hasPPC_def] at h'
+  · have h' : HasPPC (fun n ↦ Int.fract ((a n : ℝ) * α)) := (hasPPC_def _).mpr hα
+    change Real.HasPoissonianPairCorrelation (fun n ↦ Int.fract ((a n : ℝ) * α)) at h'
+    rw [Real.hasPoissonianPairCorrelation_fract_iff] at h'
+    simpa only [mul_comm] using h'
 
 /-- The variance $\mathrm{Var}(R_2(s, \cdot, N)) = \int_0^1 (R_2(s, \alpha, N) - 2 s (N - 1)/N)^2
 \, d\alpha$ of the pair correlation function on $[0, 1]$. -/

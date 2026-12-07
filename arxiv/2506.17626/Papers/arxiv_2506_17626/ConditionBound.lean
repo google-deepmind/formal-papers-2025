@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Willem van Beek, Victorita Dolean, Ben
    Moseley, "Local Feature Filtering for Scalable and Well-Conditioned Domain-Decomposed Random
-   Feature Methods", arXiv:2506.17626 (v1), https://arxiv.org/abs/2506.17626. Original paper
+   Feature Methods", arXiv:2506.17626 (v2), https://arxiv.org/abs/2506.17626. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 # Condition Number Bound for Overlapping Subdomain Preconditioned Matrices
 
 Section 3.4 of van Beek, Dolean, and Moseley ("Local Feature Filtering for Scalable and
-Well-Conditioned Domain-Decomposed Random Feature Methods", `arXiv:2506.17626v1`) under standard
+Well-Conditioned Domain-Decomposed Random Feature Methods", `arXiv:2506.17626v2`) under standard
 Lean axioms: Gram decomposition `Qᵀ * Q = 1 + E`, `(2J - 1)`-block and `eq:Q` realizations,
 Theorem 3.2 (`th:cond-bound`), Remarks (`L677-700`) including exact `J = 2` Jordan–Wielandt
 spectrum and condition number, non-vacuity witness, and `eq:Q` errata counterexamples.

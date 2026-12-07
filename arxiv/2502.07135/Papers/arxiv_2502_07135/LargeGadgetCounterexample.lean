@@ -36,10 +36,11 @@ Formal standard-Lean-axiom refutations of two claims in `arXiv:2502.07135`:
    `Φ.InClass d₁` and `k₁ ≤ n` satisfies `gibbsProb Φ β₁ σ₀ ≤ Real.exp (-(1 / 100 : ℝ) * n)`
    for every single assignment `σ₀` (`remark_impossible4_single_assignment_disproved`).
 
-## Source correspondence & errata
+## Source correspondence
 
 - `arxiv_sub3.tex`: `lem: large gadget` (`717–730`) and `Remark`
   on `thm: impossible4` (`207–211`). Both claims are false under all standing assumptions.
+- Parameter unfolding lemmas: `b₀_def`, `k₀_def`, `d₀_def`, `β₁_def`, `k₁_def`, `d₁_def`.
 -/
 
 public section
@@ -51,34 +52,40 @@ open Finset MeasureTheory ProbabilityTheory
 /-! ### 1. Counterexample Parameters and Numerical Helpers -/
 
 /-- Counterexample gap parameter `b₀ = 3` for `lem: large gadget`. -/
-def b₀ : ℝ := 3
+@[expose] def b₀ : ℝ := 3
 
-private lemma b₀_def : b₀ = 3 := by rfl
+/-- Definitional unfolding of `b₀`. -/
+lemma b₀_def : b₀ = 3 := by rfl
 
 /-- Counterexample clause width `k₀ = 400` for `lem: large gadget`. -/
-def k₀ : ℕ := 400
+@[expose] def k₀ : ℕ := 400
 
-private lemma k₀_def : k₀ = 400 := by rfl
+/-- Definitional unfolding of `k₀`. -/
+lemma k₀_def : k₀ = 400 := by rfl
 
 /-- Counterexample degree bound `d₀ = 400^3 * (3^200 / 2^200 + 1)` for `lem: large gadget`. -/
-def d₀ : ℕ := 400 ^ 3 * (3 ^ 200 / 2 ^ 200 + 1)
+@[expose] def d₀ : ℕ := 400 ^ 3 * (3 ^ 200 / 2 ^ 200 + 1)
 
-private lemma d₀_def : d₀ = 400 ^ 3 * (3 ^ 200 / 2 ^ 200 + 1) := by rfl
+/-- Definitional unfolding of `d₀`. -/
+lemma d₀_def : d₀ = 400 ^ 3 * (3 ^ 200 / 2 ^ 200 + 1) := by rfl
 
 /-- Counterexample inverse temperature `β₁ = 2` for the `Remark` on `thm: impossible4`. -/
-def β₁ : ℝ := 2
+@[expose] def β₁ : ℝ := 2
 
-private lemma β₁_def : β₁ = 2 := by rfl
+/-- Definitional unfolding of `β₁`. -/
+lemma β₁_def : β₁ = 2 := by rfl
 
 /-- Counterexample clause width `k₁ = 800` for the `Remark` on `thm: impossible4`. -/
-def k₁ : ℕ := 800
+@[expose] def k₁ : ℕ := 800
 
-private lemma k₁_def : k₁ = 800 := by rfl
+/-- Definitional unfolding of `k₁`. -/
+lemma k₁_def : k₁ = 800 := by rfl
 
 /-- Counterexample degree bound `d₁ = 800^3 * (159^400 / 100^400 + 1)` for `thm: impossible4`. -/
-def d₁ : ℕ := 800 ^ 3 * (159 ^ 400 / 100 ^ 400 + 1)
+@[expose] def d₁ : ℕ := 800 ^ 3 * (159 ^ 400 / 100 ^ 400 + 1)
 
-private lemma d₁_def : d₁ = 800 ^ 3 * (159 ^ 400 / 100 ^ 400 + 1) := by rfl
+/-- Definitional unfolding of `d₁`. -/
+lemma d₁_def : d₁ = 800 ^ 3 * (159 ^ 400 / 100 ^ 400 + 1) := by rfl
 
 private lemma nat_div_add_one_bounds (a : ℕ) {b : ℕ} (hb : 0 < b) :
     (a : ℝ) / (b : ℝ) ≤ ((a / b + 1 : ℕ) : ℝ) ∧
@@ -197,7 +204,7 @@ private lemma chernoff_9_8_div_3_2_le (n : ℕ) :
     _ = Real.exp (-(13 / 768 : ℝ) * (n : ℝ)) := by
         rw [← Real.exp_mul]; congr 1; ring
 
-/-! ### 2. Case 2 Refutation of `lem: large gadget` (`arxiv_sub3.tex:717–730`) -/
+/-! ### 2. Refutation of `lem: large gadget` (`arxiv_sub3.tex:717–730`) -/
 
 /-- Non-vacuity witness showing all standing and local hypotheses of `lem: large gadget` hold
 jointly for `k₀ = 400`, `b₀ = 3`, `d₀ = 400^3 * (3^200 / 2^200 + 1)`. -/
@@ -211,7 +218,7 @@ theorem lem_large_gadget_hypotheses_nonvacuous :
   exact ⟨KSATFormula.emptyFormula n k₀, KSATFormula.emptyFormula_inClass n k₀ d₀,
     KSATFormula.isSatisfiable_emptyFormula n k₀⟩
 
-/-- Case 2 refutation of `lem: large gadget` (`arxiv_sub3.tex:717–730`): for all `n ≥ 400`,
+/-- Formal refutation of `lem: large gadget` (`arxiv_sub3.tex:717–730`): for all `n ≥ 400`,
 every formula `Ψ₂ ∈ Φ_{n, 400, d₀}` admits a satisfying assignment `σ ≠ σ⁺` with strictly
 fewer than `n / 3` variables set to `false`. -/
 theorem lem_large_gadget_disproved {n : ℕ} (hn : k₀ ≤ n) (Ψ₂ : KSATFormula n k₀)
@@ -260,7 +267,7 @@ theorem lem_large_gadget_disproved {n : ℕ} (hn : k₀ ≤ n) (Ψ₂ : KSATForm
   exact ⟨σ, Set.mem_ofPred_eq.mp hsat,
     fun htc ↦ hnot_in.1 (trueCount_eq_iff_allTrue.mp htc), hnot_in.2⟩
 
-/-- Case 2 refutation of the symmetric `Ψ₃` half of `lem: large gadget`
+/-- Formal refutation of the symmetric `Ψ₃` half of `lem: large gadget`
 (`arxiv_sub3.tex:729–730`): for all `n ≥ 400`, every formula `Ψ₃ ∈ Φ_{n, 400, d₀}` admits a
 satisfying assignment `σ ≠ σ⁻` with strictly fewer than `n / 3` variables set to `true`. -/
 theorem lem_large_gadget_symm_disproved {n : ℕ} (hn : k₀ ≤ n) (Ψ₃ : KSATFormula n k₀)
@@ -324,7 +331,7 @@ theorem lem_large_gadget_not_exists :
   · exact hne htc
   · linarith
 
-/-! ### 3. Case 2 Refutation of the `Remark` on `thm: impossible4` (`arxiv_sub3.tex:207–211`) -/
+/-! ### 3. Refutation of the `Remark` on `thm: impossible4` (`arxiv_sub3.tex:207–211`) -/
 
 private lemma d1_degree_ineq :
     (k₁ : ℝ) ^ 3 * (1 + Real.exp 1 / (Real.exp |β₁| - Real.exp 1)) ^ ((k₁ : ℝ) / 2) ≤
@@ -492,7 +499,7 @@ theorem remark_impossible4_single_assignment_nonvacuous :
   exact ⟨KSATFormula.emptyFormula n k₁, KSATFormula.emptyFormula_inClass n k₁ d₁,
     KSATFormula.isSatisfiable_emptyFormula n k₁⟩
 
-/-- Case 2 refutation of the `Remark` on `thm: impossible4` (`arxiv_sub3.tex:207–211`):
+/-- Formal refutation of the `Remark` on `thm: impossible4` (`arxiv_sub3.tex:207–211`):
 for `β₁ = 2`, `k₁ = 800`, `d₁ = 800^3 * (159^400 / 100^400 + 1)`, and EVERY `n ≥ 800`, EVERY
 formula `Φ ∈ Φ_{n, k₁, d₁}` is satisfiable and puts exponentially small Gibbs mass
 `≤ exp(-n / 100)` on EVERY single assignment `σ₀`. -/

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ziyu Li, Chen Fei, Weiyin Fei, "Research on
    Optimal Control Problem Based on Reinforcement Learning under Knightian Uncertainty",
-   arXiv:2506.13207v1, https://arxiv.org/abs/2506.13207v1. Original paper copyright (c) 2026 the
+   arXiv:2506.13207v2, https://arxiv.org/abs/2506.13207v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -61,7 +61,7 @@ under standard Lean axioms:
 ## Source correspondence
 
 Formalizes the controlled 1D $G$-SDE well-posedness and maximal $L^2$ bounds of
-`document.tex` (`arXiv:2506.13207v1`):
+`document.tex` (`arXiv:2506.13207v2`):
 
 * Section II-B and Section IV (`\label{eq:1}`, and the
   running-supremum moment bound in the proof of Proposition 1):

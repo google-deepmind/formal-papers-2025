@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nadja Vater, Katherine Rossella Foglia,
    Vittorio Colao, Alfio Borzì, "A Low-Rank Symplectic Gradient Adjustment Method for Computing
-   Nash Equilibria", arXiv:2510.25716 (v1), https://arxiv.org/abs/2510.25716v1. Original paper
+   Nash Equilibria", arXiv:2510.25716 (v2), https://arxiv.org/abs/2510.25716v2. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 This module formalizes the cocoercivity and strong monotonicity bounds for linear skew-corrected
 operators `(I - τ A) H` and the global linear convergence theorem for SGA on quadratic games from
 Vater, Foglia, Colao, and Borzì, *A Low-Rank Symplectic Gradient Adjustment Method for Computing
-Nash Equilibria* (`arXiv:2510.25716v1`, Section 4.3):
+Nash Equilibria* (`arXiv:2510.25716v2`, Section 4.3):
 
 * Cocoercivity (`quadraticGame_skewPrecond_cocoercive`) and strong monotonicity
   (`quadraticGame_skewPrecond_stronglyMonotone`) of `z ↦ (I - τ A) H z` (`lma:metricproperties`).

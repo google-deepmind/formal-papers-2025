@@ -39,6 +39,7 @@ import Papers.arxiv_2511_14127.MixtureWeights
 import Papers.arxiv_2511_14127.MixtureWeightsHalf
 import Papers.arxiv_2511_14127.MixtureWeightsHelper
 import Papers.arxiv_2511_14127.ParityRandomization
+import Papers.arxiv_2511_14127.ParityRandomizationHelper
 import Papers.arxiv_2511_14127.Prelim
 import Papers.arxiv_2511_14127.RemovingInfluences
 

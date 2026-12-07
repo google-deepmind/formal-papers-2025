@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hartosh Singh Bal, "Perfecting the Line
-   Graph", arXiv:2507.23231, https://arxiv.org/abs/2507.23231. Original paper copyright (c) 2025
+   Graph", arXiv:2507.23231v3, https://arxiv.org/abs/2507.23231v3. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ public import Papers.arxiv_2507_23231.ConnectivityAndQuotient
 /-!
 # Perfection, Claw-Freeness, Box-Perfection, Clique Number, and Chromatic Number
 
-This module formalizes Section 2.3 of *Perfecting the Line Graph* (`arXiv:2507.23231`):
+This module formalizes Section 2.4 of *Perfecting the Line Graph* (`arXiv:2507.23231v3`):
 - **Theorem 4 (`thm:lifts-perfect-clawfree`)**: for any finite graph $G$, both $\mathrm{HL}_2(G)$
   and $\mathrm{HL}'_2(G)$ are perfect (`SimpleGraph.IsPerfect`), claw-free
   (`SimpleGraph.IsClawFree`), and odd-hole-free (`¬ SimpleGraph.HasOddHole`).
@@ -34,7 +34,7 @@ This module formalizes Section 2.3 of *Perfecting the Line Graph* (`arXiv:2507.2
   $\chi(\mathrm{HL}'_2(G)) = d$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_23231
 
@@ -242,7 +242,7 @@ theorem not_hasOddHole_lineGraph_of_isBipartite [Finite W] {B : SimpleGraph W}
 theorem isClawFree_lineGraph (B : SimpleGraph W) : B.lineGraph.IsClawFree :=
   (isLineGraph_lineGraph B).isClawFree
 
-/-- **Theorem 4 (`\label{thm:lifts-perfect-clawfree}`, ordered lift)**:
+/-- **Theorem 4 (ordered lift)**:
 For any finite graph `G` and labeling `φ : V → ℕ`, the ordered lift `orderedLift G φ` is perfect,
 claw-free, and odd-hole-free. -/
 theorem orderedLift_perfect_clawFree_oddHoleFree {V : Type*} [Finite V] (G : SimpleGraph V)
@@ -256,7 +256,7 @@ theorem orderedLift_perfect_clawFree_oddHoleFree {V : Type*} [Finite V] (G : Sim
     isClawFree_lineGraph _,
     not_hasOddHole_lineGraph_of_isBipartite hbip⟩
 
-/-- **Theorem 4 (`\label{thm:lifts-perfect-clawfree}`, symmetric lift)**:
+/-- **Theorem 4 (symmetric lift)**:
 For any finite graph `G`, the symmetric lift `symmetricLift G` is perfect, claw-free, and
 odd-hole-free. -/
 theorem symmetricLift_perfect_clawFree_oddHoleFree {V : Type*} [Finite V] (G : SimpleGraph V) :
@@ -340,7 +340,7 @@ theorem maxDegree_bipartiteDoubleCover_of_isRegularOfDegree [Fintype V] [Nonempt
     d = G.bipartiteDoubleCover.degree (.inl u₀) := (hcov (.inl u₀)).symm
     _ ≤ G.bipartiteDoubleCover.maxDegree := G.bipartiteDoubleCover.degree_le_maxDegree (.inl u₀)
 
-/-- **Theorem 6 (`\label{thm:clique-number}`, Clique Number of Symmetric Lifts)**:
+/-- **Theorem 6 (Clique Number of Symmetric Lifts)**:
 Let `G` be a nonempty finite `d`-regular simple graph. Then $\omega(\mathrm{HL}'_2(G)) = d$. -/
 theorem cliqueNum_symmetricLift_of_isRegularOfDegree [Fintype V] [Nonempty V] (G : SimpleGraph V)
     [DecidableRel G.Adj] {d : ℕ} (hreg : G.IsRegularOfDegree d) :
@@ -414,6 +414,7 @@ theorem isBoxDualIntegralFeasible_clique {V : Type*} {G : SimpleGraph V}
 
 /-- Dual objective value associated to `(yClique, zUpper, zLower)` under box bounds `(ℓ, u)` (note
 that `yNonneg` corresponds to `-x_v ≤ 0` and has right-hand side `0`). -/
+@[expose]
 noncomputable def boxDualObjective {V : Type*} [Fintype V] (ℓ u : V → ℝ)
     (yClique : Finset V →₀ ℤ) (zUpper zLower : V → ℤ) : ℝ :=
   (yClique.sum fun _ c ↦ (c : ℝ)) +
@@ -865,7 +866,7 @@ theorem isBoxPerfect_lineGraph_of_isBipartite {W : Type*} [Finite W] {B : Simple
     rw [hdual_eq, hyStar_eq_val]
     rfl
 
-/-- **Theorem 5 (`\label{thm:lifts-box-perfect}`, ordered lift)**:
+/-- **Theorem 5 (ordered lift)**:
 For any finite graph `G` and labeling `φ : V → ℕ`, the ordered lift `orderedLift G φ` is
 box-perfect. -/
 theorem isBoxPerfect_orderedLift {V : Type*} [Finite V] (G : SimpleGraph V) (φ : V → ℕ)
@@ -873,14 +874,14 @@ theorem isBoxPerfect_orderedLift {V : Type*} [Finite V] (G : SimpleGraph V) (φ 
     IsBoxPerfect (orderedLift G φ) :=
   isBoxPerfect_lineGraph_of_isBipartite (isBipartite_orderedBipartiteCover G φ)
 
-/-- **Theorem 5 (`\label{thm:lifts-box-perfect}`, symmetric lift)**:
+/-- **Theorem 5 (symmetric lift)**:
 For any finite graph `G`, the symmetric lift `symmetricLift G` is box-perfect. -/
 theorem isBoxPerfect_symmetricLift {V : Type*} [Finite V] (G : SimpleGraph V)
     [Fintype G.bipartiteDoubleCover.edgeSet] :
     IsBoxPerfect (symmetricLift G) :=
   isBoxPerfect_lineGraph_of_isBipartite G.isBipartiteWith_bipartiteDoubleCover.isBipartite
 
-/-- **Theorem 5 (`\label{thm:lifts-box-perfect}`, combined statement)**:
+/-- **Theorem 5 (combined statement)**:
 For any finite graph `G` and labeling `φ : V → ℕ`, both `orderedLift G φ` and `symmetricLift G` are
 box-perfect. -/
 theorem lifts_boxPerfect {V : Type*} [Finite V] (G : SimpleGraph V) (φ : V → ℕ)
@@ -978,6 +979,7 @@ theorem Iso.isBoxPerfect {V₁ V₂ : Type*} [Fintype V₁] [Fintype V₂]
 
 /-- The $6$-vertex Hajós ($3$-sun) graph: central triangle `{3, 4, 5}` with outer degree-$2$
 vertices `0 ~ {3, 4}`, `1 ~ {4, 5}`, and `2 ~ {5, 3}`. -/
+@[expose]
 def hajosGraph : SimpleGraph (Fin 6) where
   Adj a b :=
     ([(3, 4), (4, 5), (5, 3), (0, 3), (0, 4), (1, 4), (1, 5), (2, 5), (2, 3)] :

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Patrick Jaillet, Jiashuo Jiang, Konstantina
    Mellou, Marco Molinaro, Chara Podimata, Zijie Zhou, "Online Scheduling for LLM Inference with
-   KV Cache Constraints", arXiv:2502.07115 (v1), https://arxiv.org/abs/2502.07115v1. Original
+   KV Cache Constraints", arXiv:2502.07115 (v5), https://arxiv.org/abs/2502.07115v5. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # Main Constant-Factor Competitive Ratio Theorem for `MC-SF` (`thm:main`)
 
 Formalization of Theorem `thm:main` (`Stochastic2.tex:90-92`, `robustUBApp.tex:174`) for
-`arXiv:2502.07115v1` under standard Lean axioms, combining the `MC-SF` total latency upper bound
+`arXiv:2502.07115v5` under standard Lean axioms, combining the `MC-SF` total latency upper bound
 (`lemma:UBAlg2`, `lemma:UBAlg`) with the hindsight optimal LP latency lower bound (`lemma:LBOPT2`,
 `lemma:LBOPT`), together with unconditional non-degenerate joint-hypothesis witnesses.
 

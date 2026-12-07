@@ -1,5 +1,7 @@
 # Formalization of *Tiling Triangles With $2\pi/3$ Angles* (`arXiv:2512.22696v4`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Overview
 
 This directory contains a `sorry`-free Lean 4 formalization of all original results and constructions of Yan X Zhang, *Tiling Triangles With $2\pi/3$ Angles* (`arXiv:2512.22696v4`), proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

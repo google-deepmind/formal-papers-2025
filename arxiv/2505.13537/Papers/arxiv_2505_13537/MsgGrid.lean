@@ -22,7 +22,7 @@ import TauCeti.Analysis.CStarAlgebra.MatrixOrder
 
 Foundational Magic Square Game (MSG) specification, classical bound, Mermin–Peres 9-observable
 grid, optimal quantum POVMs, and repaired scoring operator from `arXiv:2505.13537v1`
-(Section II.C.3), built on `Papers.«arxiv-2505.13537».NonLocalGames`.
+(Section II.D.3), built on `Papers.arxiv_2505_13537.NonLocalGames`.
 
 ## Main declarations
 
@@ -45,21 +45,27 @@ grid, optimal quantum POVMs, and repaired scoring operator from `arXiv:2505.1353
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2505.13537v1`, Sec. II.C.3):
-  - Magic Square Game definition, parity & consistency predicates, local bound `17/18` (lines
-    434–451, 477–491).
-  - Mermin–Peres observable grid and optimal strategy (lines 453–491).
-  - MSG scoring operator `\label{eqn:MSG-operator}` (lines 465–475).
+- `main.tex` (`arXiv:2505.13537v1`, Sec. II.D.3):
+  - Magic Square Game definition, parity & consistency predicates, local bound `17/18`
+    (Definitions II.31 & II.33, lines 434–451, 477–491).
+  - Mermin–Peres observable grid and optimal strategy (Definition II.32, lines 453–491).
+  - MSG scoring operator, Definition II.32, Eq. (12) (lines 465–475).
 
 ## Formalization notes
 
-- In Eq. (`eqn:MSG-operator`) (lines 465–470 of `main.tex`, `arXiv:2505.13537v1`), the displayed
-  summation omits the parity constraint `∏ j, bitSpin (a j) = msgLineSign x` on Alice's triple and
-  the consistency constraint `b = a y` matching Bob's outcome to Alice's `y`-th outcome; here
-  `msgScoreOperator` restricts the sum strictly to winning pairs `(a, b)`.
+- **Filtered MSG score operator**: In Definition II.32, Eq. (12) (`main.tex:465–474`), the
+  displayed summation omits the parity constraint `∏ j, bitSpin (a j) = msgLineSign x` on Alice's
+  triple and the consistency constraint `b = a y` matching Bob's outcome to Alice's `y`-th
+  outcome; here `msgScoreOperator` restricts the sum strictly to winning pairs `(a, b)`.
+- **Bob's question alphabet (`Fin 9` vs. `Y = {1, 2, 3}`)**: `main.tex:434–464` writes Bob's
+  question set as `Y = {1, 2, 3}` while measuring `O_{x_y}^T` (which depends on both `x` and `y`).
+  Because a bipartite strategy requires Bob's local POVM to depend solely on Bob's own question,
+  `msgGame` indexes Bob's question directly by grid cell `z : Fin 9`, with uniform weight `1 / 18`
+  on incident pairs `z = msgLineCells x y` and `0` otherwise, preserving the distribution, classical
+  bound `17 / 18`, and quantum bound `1`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_13537
 
@@ -72,7 +78,7 @@ section MagicSquareGame
 
 /-- The 6 lines of the 3×3 Magic Square grid: lines `0..2` are rows `(0,1,2), (3,4,5), (6,7,8)`
 and lines `3..5` are columns `(0,3,6), (1,4,7), (2,5,8)`. -/
-def msgLineCells : Fin 6 → Fin 3 → Fin 9
+@[expose] def msgLineCells : Fin 6 → Fin 3 → Fin 9
   | 0, 0 => 0
   | 0, 1 => 1
   | 0, 2 => 2
@@ -97,7 +103,7 @@ def msgLineSign : Fin 6 → ℝ :=
   fun x ↦ if x = 5 then -1 else 1
 
 /-- Definitional unfolding of `msgLineSign`. -/
-theorem msgLineSign_def (x : Fin 6) : msgLineSign x = if x = 5 then -1 else 1 := rfl
+theorem msgLineSign_def (x : Fin 6) : msgLineSign x = if x = 5 then -1 else 1 := by rfl
 
 /-- Every line parity sign `msgLineSign x` equals either `1` or `-1`. -/
 theorem msgLineSign_eq_one_or_neg_one (x : Fin 6) :
@@ -139,7 +145,7 @@ private def msgCellEquiv : Fin 6 × Fin 3 ≃ Bool × Fin 9 where
   right_inv q := by rcases q with ⟨b, z⟩; cases b <;> fin_cases z <;> rfl
 
 private lemma msgCellEquiv_snd (p : Fin 6 × Fin 3) :
-    (msgCellEquiv p).2 = msgLineCells p.1 p.2 := rfl
+    (msgCellEquiv p).2 = msgLineCells p.1 p.2 := by rfl
 
 /-- Summing over cells `z : Fin 9` supported on line `x : Fin 6` reduces to summing over the
 three positions `y : Fin 3` along line `x`. -/
@@ -196,10 +202,10 @@ noncomputable def msgGame : NonLocalGame (Fin 6) (Fin 9) (Fin 3 → Bool) Bool w
 
 /-- Entrywise question probability in `msgGame`. -/
 @[simp, grind =] theorem msgGame_pi_apply (x : Fin 6) (z : Fin 9) :
-    msgGame.pi x z = if ∃ y : Fin 3, msgLineCells x y = z then (1 / 18 : ℝ) else 0 := rfl
+    msgGame.pi x z = if ∃ y : Fin 3, msgLineCells x y = z then (1 / 18 : ℝ) else 0 := by rfl
 
 /-- Winning condition characterization for `msgGame`. -/
-@[simp] theorem msgGame_win_iff (x : Fin 6) (z : Fin 9) (a : Fin 3 → Bool) (b : Bool) :
+theorem msgGame_win_iff (x : Fin 6) (z : Fin 9) (a : Fin 3 → Bool) (b : Bool) :
     msgGame.win x z a b = true ↔
       (∏ y : Fin 3, bitSpin (a y)) = msgLineSign x ∧
         ∃ y : Fin 3, msgLineCells x y = z ∧ a y = b := by
@@ -216,7 +222,7 @@ private lemma msgGame_detScore_eq (f : Fin 6 → (Fin 3 → Bool)) (g : Fin 9 �
         else 0 := by
   have hdet : detScore msgGame f g =
       ∑ x : Fin 6, ∑ z : Fin 9,
-        if msgGame.win x z (f x) (g z) then msgGame.pi x z else 0 := rfl
+        if msgGame.win x z (f x) (g z) then msgGame.pi x z else 0 := by rfl
   rw [hdet]
   refine Finset.sum_congr rfl fun x _ ↦ ?_
   have hite : ∀ z : Fin 9,
@@ -341,16 +347,16 @@ def sigmaZ : CStarMatrix (Fin 2) (Fin 2) ℂ :=
   CStarMatrix.ofMatrix (pauliZMat.map Complex.ofReal)
 
 /-- Definitional unfolding of `sigmaI`. -/
-theorem sigmaI_def : sigmaI = (1 : CStarMatrix (Fin 2) (Fin 2) ℂ) := rfl
+theorem sigmaI_def : sigmaI = (1 : CStarMatrix (Fin 2) (Fin 2) ℂ) := by rfl
 
 /-- Definitional unfolding of `sigmaX`. -/
-theorem sigmaX_def : sigmaX = CStarMatrix.ofMatrix (pauliXMat.map Complex.ofReal) := rfl
+theorem sigmaX_def : sigmaX = CStarMatrix.ofMatrix (pauliXMat.map Complex.ofReal) := by rfl
 
 /-- Definitional unfolding of `sigmaY`. -/
-theorem sigmaY_def : sigmaY = CStarMatrix.ofMatrix pauliYMat := rfl
+theorem sigmaY_def : sigmaY = CStarMatrix.ofMatrix pauliYMat := by rfl
 
 /-- Definitional unfolding of `sigmaZ`. -/
-theorem sigmaZ_def : sigmaZ = CStarMatrix.ofMatrix (pauliZMat.map Complex.ofReal) := rfl
+theorem sigmaZ_def : sigmaZ = CStarMatrix.ofMatrix (pauliZMat.map Complex.ofReal) := by rfl
 
 /-- Adjoint of `sigmaI`. -/
 @[simp] theorem star_sigmaI : star sigmaI = sigmaI := star_one _
@@ -478,7 +484,7 @@ theorem sigmaZ_mul_sigmaY : sigmaZ * sigmaY = -(Complex.I • sigmaX) := by
 
 /-- Transpose distributes over the Kronecker product `kron`. -/
 theorem kron_transpose {m₁ m₂ : Type*} (A : CStarMatrix m₁ m₁ ℂ)
-    (B : CStarMatrix m₂ m₂ ℂ) : (kron A B).transpose = kron A.transpose B.transpose := rfl
+    (B : CStarMatrix m₂ m₂ ℂ) : (kron A B).transpose = kron A.transpose B.transpose := by rfl
 
 /-- Negation on the left tensor factor pulls out of `kron`. -/
 theorem kron_neg_left {m₁ m₂ : Type*} (A : CStarMatrix m₁ m₁ ℂ)
@@ -533,31 +539,31 @@ theorem merminPeresGrid_apply (s : Fin 9) :
   fin_cases s <;> rfl
 
 /-- Observable `0` of `merminPeresGrid` (`I ⊗ Z`). -/
-@[simp] theorem merminPeresGrid_0 : merminPeresGrid 0 = kron sigmaI sigmaZ := rfl
+@[simp] theorem merminPeresGrid_0 : merminPeresGrid 0 = kron sigmaI sigmaZ := by rfl
 
 /-- Observable `1` of `merminPeresGrid` (`Z ⊗ I`). -/
-@[simp] theorem merminPeresGrid_1 : merminPeresGrid 1 = kron sigmaZ sigmaI := rfl
+@[simp] theorem merminPeresGrid_1 : merminPeresGrid 1 = kron sigmaZ sigmaI := by rfl
 
 /-- Observable `2` of `merminPeresGrid` (`Z ⊗ Z`). -/
-@[simp] theorem merminPeresGrid_2 : merminPeresGrid 2 = kron sigmaZ sigmaZ := rfl
+@[simp] theorem merminPeresGrid_2 : merminPeresGrid 2 = kron sigmaZ sigmaZ := by rfl
 
 /-- Observable `3` of `merminPeresGrid` (`X ⊗ I`). -/
-@[simp] theorem merminPeresGrid_3 : merminPeresGrid 3 = kron sigmaX sigmaI := rfl
+@[simp] theorem merminPeresGrid_3 : merminPeresGrid 3 = kron sigmaX sigmaI := by rfl
 
 /-- Observable `4` of `merminPeresGrid` (`I ⊗ X`). -/
-@[simp] theorem merminPeresGrid_4 : merminPeresGrid 4 = kron sigmaI sigmaX := rfl
+@[simp] theorem merminPeresGrid_4 : merminPeresGrid 4 = kron sigmaI sigmaX := by rfl
 
 /-- Observable `5` of `merminPeresGrid` (`X ⊗ X`). -/
-@[simp] theorem merminPeresGrid_5 : merminPeresGrid 5 = kron sigmaX sigmaX := rfl
+@[simp] theorem merminPeresGrid_5 : merminPeresGrid 5 = kron sigmaX sigmaX := by rfl
 
 /-- Observable `6` of `merminPeresGrid` (`X ⊗ Z`). -/
-@[simp] theorem merminPeresGrid_6 : merminPeresGrid 6 = kron sigmaX sigmaZ := rfl
+@[simp] theorem merminPeresGrid_6 : merminPeresGrid 6 = kron sigmaX sigmaZ := by rfl
 
 /-- Observable `7` of `merminPeresGrid` (`Z ⊗ X`). -/
-@[simp] theorem merminPeresGrid_7 : merminPeresGrid 7 = kron sigmaZ sigmaX := rfl
+@[simp] theorem merminPeresGrid_7 : merminPeresGrid 7 = kron sigmaZ sigmaX := by rfl
 
 /-- Observable `8` of `merminPeresGrid` (`Y ⊗ Y`). -/
-@[simp] theorem merminPeresGrid_8 : merminPeresGrid 8 = kron sigmaY sigmaY := rfl
+@[simp] theorem merminPeresGrid_8 : merminPeresGrid 8 = kron sigmaY sigmaY := by rfl
 
 /-- Every observable in `merminPeresGrid` is Hermitian (`star O = O`). -/
 @[simp] theorem star_merminPeresGrid (s : Fin 9) :
@@ -738,7 +744,7 @@ noncomputable def msgAlicePOVM (x : Fin 6) :
     msgAlicePOVM x a =
       ((1 / 2 : ℂ) • (1 + (bitSpin (a 0) : ℂ) • merminPeresGrid (msgLineCells x 0))) *
       ((1 / 2 : ℂ) • (1 + (bitSpin (a 1) : ℂ) • merminPeresGrid (msgLineCells x 1))) *
-      ((1 / 2 : ℂ) • (1 + (bitSpin (a 2) : ℂ) • merminPeresGrid (msgLineCells x 2))) := rfl
+      ((1 / 2 : ℂ) • (1 + (bitSpin (a 2) : ℂ) • merminPeresGrid (msgLineCells x 2))) := by rfl
 
 /-- Bob's single-cell projective measurement `msgBobPOVM z` for cell `z : Fin 9`, returning
 `b : Bool` with effect `(1 + bitSpin b • O_z) / 2`. -/
@@ -756,7 +762,7 @@ noncomputable def msgBobPOVM (z : Fin 9) : QuantumObservable (Fin 2 × Fin 2) Bo
 
 /-- Effect evaluation for `msgBobPOVM`. -/
 @[simp, grind =] theorem msgBobPOVM_apply (z : Fin 9) (b : Bool) :
-    msgBobPOVM z b = (1 / 2 : ℂ) • (1 + (bitSpin b : ℂ) • merminPeresGrid z) := rfl
+    msgBobPOVM z b = (1 / 2 : ℂ) • (1 + (bitSpin b : ℂ) • merminPeresGrid z) := by rfl
 
 end MerminPeresGrid
 
@@ -785,7 +791,7 @@ theorem msgScoreOperator_def
       else 0 := by
   have hdef : msgScoreOperator = (1 / 18 : ℂ) • ∑ x : Fin 6, ∑ a : Fin 3 → Bool,
       @ite _ ((∏ j : Fin 3, bitSpin (a j)) = msgLineSign x) (Classical.propDecidable _)
-        (kron (msgAlicePOVM x a) (∑ y : Fin 3, msgBobPOVM (msgLineCells x y) (a y))) 0 := rfl
+        (kron (msgAlicePOVM x a) (∑ y : Fin 3, msgBobPOVM (msgLineCells x y) (a y))) 0 := by rfl
   rw [hdef]
   congr 1
   refine Finset.sum_congr rfl fun x _ ↦ Finset.sum_congr rfl fun a _ ↦ ?_

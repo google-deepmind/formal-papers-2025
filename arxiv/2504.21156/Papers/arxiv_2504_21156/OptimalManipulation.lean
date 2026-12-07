@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ravi Jagadeesan, Davide Viviano,
-   "Publication Design with Incentives in Mind", arXiv:2504.21156 (v1),
+   "Publication Design with Incentives in Mind", arXiv:2504.21156 (v2),
    https://arxiv.org/abs/2504.21156. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -47,7 +47,7 @@ positive fixed-cost joint non-vacuity witness for Setting 2 and Theorem 2.
 
 ## Source correspondence
 
-* `main_arxiv.tex` (`arXiv:2504.21156v1`):
+* `main_arxiv.tex` (`arXiv:2504.21156v2`):
   Section 4.1–4.2 and
   Appendix B.1–B.2 (`main_arxiv.tex:2240–2404`).
 -/

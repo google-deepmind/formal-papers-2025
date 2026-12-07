@@ -36,7 +36,7 @@ assumptions A1–A7 and B1–B4a, and the finite-dimensional convex barycenter i
 ## Main declarations
 
 - `Papers.arxiv_2502_03846.AsWeaklyConvergent`: almost-sure weak convergence
-  (`\eqref{eq:-weak-con-def}`).
+  (Eq. (1)).
 - `Papers.arxiv_2502_03846.ContinuousConverges`,
   `Papers.arxiv_2502_03846.AsContinuousConverges`: deterministic and almost-sure continuous
   convergence of function sequences.
@@ -56,7 +56,7 @@ assumptions A1–A7 and B1–B4a, and the finite-dimensional convex barycenter i
 
 - `main.tex` (`arXiv:2502.03846`):
   - Section 1.2: `AsWeaklyConvergent`.
-  - Section 2 (`\label{eq:-dic}`, WBIC,
+  - Section 2 (Eqs. (5)–(6), WBIC,
     assumptions A1–A4, A2a–A2b): `avgLogLik`, `dicStat`, `bpicStat`, `wbicStat`, `powerPosterior`,
     `AssumesA1`–`AssumesA4`, `AssumesA2a`, `AssumesA2b`.
   - Section 2.2: `ContinuousConverges`, `AsContinuousConverges`, `IsAUI`, `AsAUI`.
@@ -82,7 +82,7 @@ section ConvergenceModes
 
 variable {Ω Θ : Type*}
 
-/-- Almost-sure weak convergence `\eqref{eq:-weak-con-def}`: for every bounded continuous
+/-- Almost-sure weak convergence (Eq. (1)): for every bounded continuous
 real-valued test function `f`, `∫ θ, f θ ∂(Q n ω) → ∫ θ, f θ ∂Q₀` for `P`-almost every `ω`
 (where the null set is allowed to depend on `f`). -/
 def AsWeaklyConvergent [MeasurableSpace Ω] [TopologicalSpace Θ] [MeasurableSpace Θ]
@@ -295,7 +295,7 @@ theorem posteriorMean_apply {T : Set (EuclideanSpace ℝ (Fin pDim))} {μ : Meas
   rw [posteriorMean_def]
   exact ((EuclideanSpace.proj (𝕜 := ℝ) j).integral_comp_comm hInt).symm
 
-/-- The Deviance Information Criterion (`\eqref{eq:-dic}`):
+/-- The Deviance Information Criterion (Eq. (5)):
 `DIC_n = -4 ∫_T (n⁻¹ ∑_{i < n} log p(X_i | θ)) Π_n(dθ) + 2 n⁻¹ ∑_{i < n} log p(X_i | θ̄_n)`. -/
 noncomputable def dicStat {T : Set (EuclideanSpace ℝ (Fin pDim))} (π₀ : Measure ↥T)
     (p : E → EuclideanSpace ℝ (Fin pDim) → ℝ) (X : ℕ → Ω → E) (n : ℕ) (ω : Ω) : ℝ :=
@@ -313,7 +313,7 @@ lemma dicStat_def {T : Set (EuclideanSpace ℝ (Fin pDim))} (π₀ : Measure ↥
           (posteriorMean (powerPosterior π₀ (fun x (θ : ↥T) ↦ p x θ) X (fun _ ↦ 1) n ω)) := by
   rfl
 
-/-- The Bayesian Predictive Information Criterion (`\eqref{eq:-bpic}`):
+/-- The Bayesian Predictive Information Criterion (Eq. (6)):
 `BPIC_n = -2 ∫_T (n⁻¹ ∑_{i < n} log p(X_i | θ)) Π_n(dθ) + 2 p / n`. -/
 noncomputable def bpicStat {T : Set (EuclideanSpace ℝ (Fin pDim))} (π₀ : Measure ↥T)
     (p : E → EuclideanSpace ℝ (Fin pDim) → ℝ) (X : ℕ → Ω → E) (n : ℕ) (ω : Ω) : ℝ :=

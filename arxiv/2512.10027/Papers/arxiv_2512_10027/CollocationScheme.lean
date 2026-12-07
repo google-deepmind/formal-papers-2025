@@ -69,21 +69,21 @@ Model Social Phenomena* (`arXiv:2512.10027v1`), all proved under standard Lean a
 
 ## Source correspondence
 
-* Section 4.1 (`\label{sec:scheme}`, `\eqref{NumIntDiff}`): `collocBasis`, `reconstructPoly`,
+* Section 4.1 (Equation (4)): `collocBasis`, `reconstructPoly`,
   `reconstructDensity`, `collocWeight`, `discreteMass`, `standardCollocRHS`.
-* Section 4.2 (`\label{ODESYS}`, `\eqref{eqn:coeff}`, `\eqref{eq:caij}`, Algorithm 1
-  `\label{algo:coloc}`, Proposition 2): `collocGainTensor`, `collocLossTensor`, `mpcmNumerator`,
-  `mpcmDenominator`, `mpcmCorrectionFactor`, `mpcmRHS`, `hasDerivAt_discreteMass_mpcm_eq_zero`,
-  `discreteMass_mpcm_eq_initial`, `integral_reconstructDensity_mpcm_eq_initial`.
-* Appendix C (`\label{app:naivefail}`) and Section 4.2 consistency discussion:
+* Section 4.2 (Equations (5)–(7), Algorithm 1, Proposition 2): `collocGainTensor`,
+  `collocLossTensor`, `mpcmNumerator`, `mpcmDenominator`, `mpcmCorrectionFactor`, `mpcmRHS`,
+  `hasDerivAt_discreteMass_mpcm_eq_zero`, `discreteMass_mpcm_eq_initial`,
+  `integral_reconstructDensity_mpcm_eq_initial`.
+* Appendix C and Section 4.2 consistency discussion:
   `hasDerivAt_discreteMass_standardColloc`, `exists_mass_conserving_kernel_standardColloc_drift`,
   `mpcmDenominator_eq_double_integral_of_encounter_const_left`,
   `mpcmCorrectionFactor_eq_one_of_poly_inflow_outflow`, `abs_mpcmCorrectionFactor_sub_one_le`.
-* Section 5 (`chebyshevNode`, `selfConvergenceMetric`, `\label{eq:diffmetric}`):
+* Section 5 (`chebyshevNode`, `selfConvergenceMetric`, Equation (10)):
   `chebyshevNode`, `kineticSpacetimeNorm`, `selfConvergenceMetric`, `stochasticDiffMetric`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_10027
 
@@ -98,7 +98,7 @@ noncomputable def collocBasis {n N : ℕ} (nodes : Fin n → Fin (N + 1) → ℝ
   Lagrange.basis Finset.univ (nodes i) j
 
 theorem collocBasis_def {n N : ℕ} (nodes : Fin n → Fin (N + 1) → ℝ) (i : Fin n) (j : Fin (N + 1)) :
-    collocBasis nodes i j = Lagrange.basis Finset.univ (nodes i) j := rfl
+    collocBasis nodes i j = Lagrange.basis Finset.univ (nodes i) j := by rfl
 
 /-- Polynomial density $P_i \in \mathbb{R}[X]$ interpolating `a i` at `nodes i`. -/
 noncomputable def reconstructPoly {n N : ℕ} (nodes a : Fin n → Fin (N + 1) → ℝ)
@@ -106,7 +106,7 @@ noncomputable def reconstructPoly {n N : ℕ} (nodes a : Fin n → Fin (N + 1) �
   Lagrange.interpolate Finset.univ (nodes i) (a i)
 
 theorem reconstructPoly_def {n N : ℕ} (nodes a : Fin n → Fin (N + 1) → ℝ) (i : Fin n) :
-    reconstructPoly nodes a i = Lagrange.interpolate Finset.univ (nodes i) (a i) := rfl
+    reconstructPoly nodes a i = Lagrange.interpolate Finset.univ (nodes i) (a i) := by rfl
 
 /-- Reconstructed microstate density $u \mapsto \sum_{j=0}^N a_{ij} B_j^i(u)$ for subsystem $i$. -/
 noncomputable def reconstructDensity {n N : ℕ} (nodes a : Fin n → Fin (N + 1) → ℝ)
@@ -116,7 +116,7 @@ noncomputable def reconstructDensity {n N : ℕ} (nodes a : Fin n → Fin (N + 1
 theorem reconstructDensity_def {n N : ℕ} (nodes a : Fin n → Fin (N + 1) → ℝ)
     (i : Fin n) (u : ℝ) :
     reconstructDensity nodes a i u =
-      ∑ j : Fin (N + 1), a i j * (collocBasis nodes i j).eval u := rfl
+      ∑ j : Fin (N + 1), a i j * (collocBasis nodes i j).eval u := by rfl
 
 /-- Collocation quadrature weight $w_{ij} = \int_{D_i} B_j^i(u)\,du$ over $D_i$. -/
 noncomputable def collocWeight {n N : ℕ} (D : Fin n → Set ℝ)
@@ -125,14 +125,14 @@ noncomputable def collocWeight {n N : ℕ} (D : Fin n → Set ℝ)
 
 theorem collocWeight_def {n N : ℕ} (D : Fin n → Set ℝ) (nodes : Fin n → Fin (N + 1) → ℝ)
     (i : Fin n) (j : Fin (N + 1)) :
-    collocWeight D nodes i j = ∫ u in D i, (collocBasis nodes i j).eval u := rfl
+    collocWeight D nodes i j = ∫ u in D i, (collocBasis nodes i j).eval u := by rfl
 
 /-- Discrete total mass functional $\mathcal{M}(\{a\}) = \sum_i \sum_j a_{ij} w_{ij}$. -/
 def discreteMass {n N : ℕ} (w a : Fin n → Fin (N + 1) → ℝ) : ℝ :=
   ∑ i : Fin n, ∑ j : Fin (N + 1), a i j * w i j
 
 theorem discreteMass_def {n N : ℕ} (w a : Fin n → Fin (N + 1) → ℝ) :
-    discreteMass w a = ∑ i : Fin n, ∑ j : Fin (N + 1), a i j * w i j := rfl
+    discreteMass w a = ∑ i : Fin n, ∑ j : Fin (N + 1), a i j * w i j := by rfl
 
 /-- Pointwise evaluation of `reconstructDensity` agrees with `Polynomial.eval` of `reconstructPoly`.
 -/
@@ -284,7 +284,7 @@ theorem collocGainTensor_def {n N : ℕ} (D : Fin n → Set ℝ)
     (K : Fin n → Fin n → Fin n → ℝ → ℝ → ℝ → ℝ) (i l m : Fin n) (j p q : Fin (N + 1)) :
     collocGainTensor D nodes η K i l m j p q =
       ∫ x in D l, ∫ y in D m, η l m x y * K l m i x y (nodes i j) *
-        (collocBasis nodes l p).eval x * (collocBasis nodes m q).eval y := rfl
+        (collocBasis nodes l p).eval x * (collocBasis nodes m q).eval y := by rfl
 
 /-- Precomputed collocation loss tensor $M_{ijlq} = \int_{D_l} \eta_{il}(x_j^i, y) B_q^l(y)\,dy$. -/
 noncomputable def collocLossTensor {n N : ℕ} (D : Fin n → Set ℝ)
@@ -295,7 +295,7 @@ theorem collocLossTensor_def {n N : ℕ} (D : Fin n → Set ℝ)
     (nodes : Fin n → Fin (N + 1) → ℝ) (η : Fin n → Fin n → ℝ → ℝ → ℝ)
     (i : Fin n) (j : Fin (N + 1)) (l : Fin n) (q : Fin (N + 1)) :
     collocLossTensor D nodes η i j l q =
-      ∫ y in D l, η i l (nodes i j) y * (collocBasis nodes l q).eval y := rfl
+      ∫ y in D l, η i l (nodes i j) y * (collocBasis nodes l q).eval y := by rfl
 
 /-- Quadratic collocation inflow $\sum_{l,m} \sum_{p,q} T_{ilmj}^{pq} a_{lp} a_{mq}$ at $(i, j)$. -/
 def collocInflow {n N : ℕ} (T : GainTensor n N) (a : Fin n → Fin (N + 1) → ℝ)
@@ -306,7 +306,7 @@ theorem collocInflow_def {n N : ℕ} (T : GainTensor n N) (a : Fin n → Fin (N 
     (i : Fin n) (j : Fin (N + 1)) :
     collocInflow T a i j =
       ∑ l : Fin n, ∑ m : Fin n, ∑ p : Fin (N + 1), ∑ q : Fin (N + 1),
-        T i l m j p q * a l p * a m q := rfl
+        T i l m j p q * a l p * a m q := by rfl
 
 /-- Linear collocation per-capita outflow rate $\sum_l \sum_q M_{ijlq} a_{lq}$ at $(i, j)$. -/
 def collocOutflowRate {n N : ℕ} (M : LossTensor n N) (a : Fin n → Fin (N + 1) → ℝ)
@@ -315,7 +315,7 @@ def collocOutflowRate {n N : ℕ} (M : LossTensor n N) (a : Fin n → Fin (N + 1
 
 theorem collocOutflowRate_def {n N : ℕ} (M : LossTensor n N) (a : Fin n → Fin (N + 1) → ℝ)
     (i : Fin n) (j : Fin (N + 1)) :
-    collocOutflowRate M a i j = ∑ l : Fin n, ∑ q : Fin (N + 1), M i j l q * a l q := rfl
+    collocOutflowRate M a i j = ∑ l : Fin n, ∑ q : Fin (N + 1), M i j l q * a l q := by rfl
 
 /-- Uncorrected (standard) collocation ODE right-hand side at node $(i, j)$. -/
 def standardCollocRHS {n N : ℕ} (T : GainTensor n N) (M : LossTensor n N)
@@ -324,14 +324,14 @@ def standardCollocRHS {n N : ℕ} (T : GainTensor n N) (M : LossTensor n N)
 
 theorem standardCollocRHS_def {n N : ℕ} (T : GainTensor n N) (M : LossTensor n N)
     (a : Fin n → Fin (N + 1) → ℝ) (i : Fin n) (j : Fin (N + 1)) :
-    standardCollocRHS T M a i j = collocInflow T a i j - a i j * collocOutflowRate M a i j := rfl
+    standardCollocRHS T M a i j = collocInflow T a i j - a i j * collocOutflowRate M a i j := by rfl
 
 /-- Total weighted discrete inflow $A = \sum_{i,j} w_{ij} \mathrm{collocInflow}_{ij}$. -/
 def mpcmNumerator {n N : ℕ} (T : GainTensor n N) (w a : Fin n → Fin (N + 1) → ℝ) : ℝ :=
   ∑ i : Fin n, ∑ j : Fin (N + 1), w i j * collocInflow T a i j
 
 theorem mpcmNumerator_def {n N : ℕ} (T : GainTensor n N) (w a : Fin n → Fin (N + 1) → ℝ) :
-    mpcmNumerator T w a = ∑ i : Fin n, ∑ j : Fin (N + 1), w i j * collocInflow T a i j := rfl
+    mpcmNumerator T w a = ∑ i : Fin n, ∑ j : Fin (N + 1), w i j * collocInflow T a i j := by rfl
 
 /-- Total weighted discrete outflow $B = \sum_{i,j} a_{ij} w_{ij} \mathrm{collocOutflowRate}_{ij}$.
 -/
@@ -340,7 +340,7 @@ def mpcmDenominator {n N : ℕ} (M : LossTensor n N) (w a : Fin n → Fin (N + 1
 
 theorem mpcmDenominator_def {n N : ℕ} (M : LossTensor n N) (w a : Fin n → Fin (N + 1) → ℝ) :
     mpcmDenominator M w a =
-      ∑ i : Fin n, ∑ j : Fin (N + 1), a i j * w i j * collocOutflowRate M a i j := rfl
+      ∑ i : Fin n, ∑ j : Fin (N + 1), a i j * w i j * collocOutflowRate M a i j := by rfl
 
 /-- MPCM mass-balance correction factor $C(\{a_{ij}\}) = A / B$. -/
 noncomputable def mpcmCorrectionFactor {n N : ℕ} (T : GainTensor n N) (M : LossTensor n N)
@@ -349,7 +349,7 @@ noncomputable def mpcmCorrectionFactor {n N : ℕ} (T : GainTensor n N) (M : Los
 
 theorem mpcmCorrectionFactor_def {n N : ℕ} (T : GainTensor n N) (M : LossTensor n N)
     (w a : Fin n → Fin (N + 1) → ℝ) :
-    mpcmCorrectionFactor T M w a = mpcmNumerator T w a / mpcmDenominator M w a := rfl
+    mpcmCorrectionFactor T M w a = mpcmNumerator T w a / mpcmDenominator M w a := by rfl
 
 /-- Mass-Preserving Collocation Method (MPCM) ODE right-hand side at node $(i, j)$. -/
 noncomputable def mpcmRHS {n N : ℕ} (T : GainTensor n N) (M : LossTensor n N)
@@ -359,7 +359,7 @@ noncomputable def mpcmRHS {n N : ℕ} (T : GainTensor n N) (M : LossTensor n N)
 theorem mpcmRHS_def {n N : ℕ} (T : GainTensor n N) (M : LossTensor n N)
     (w a : Fin n → Fin (N + 1) → ℝ) (i : Fin n) (j : Fin (N + 1)) :
     mpcmRHS T M w a i j =
-      collocInflow T a i j - mpcmCorrectionFactor T M w a * a i j * collocOutflowRate M a i j :=
+      collocInflow T a i j - mpcmCorrectionFactor T M w a * a i j * collocOutflowRate M a i j := by
   rfl
 
 /-- When `mpcmCorrectionFactor = 1`, `mpcmRHS` coincides with `standardCollocRHS`. -/
@@ -927,7 +927,7 @@ noncomputable def chebyshevNode (N : ℕ) (j : Fin (N + 1)) : ℝ :=
 
 theorem chebyshevNode_def (N : ℕ) (j : Fin (N + 1)) :
     chebyshevNode N j =
-      (1 - Real.cos (((2 * (j : ℝ) + 1) * Real.pi) / (2 * (N + 1 : ℝ)))) / 2 := rfl
+      (1 - Real.cos (((2 * (j : ℝ) + 1) * Real.pi) / (2 * (N + 1 : ℝ)))) / 2 := by rfl
 
 private theorem chebyshevAngle_mem_Ioo (N : ℕ) (j : Fin (N + 1)) :
     ((2 * (j : ℝ) + 1) * Real.pi) / (2 * (N + 1 : ℝ)) ∈ Set.Ioo 0 Real.pi := by
@@ -980,7 +980,7 @@ noncomputable def kineticSpacetimeNorm {n : ℕ} (Tf : ℝ) (f : ℝ → Fin n �
 
 theorem kineticSpacetimeNorm_def {n : ℕ} (Tf : ℝ) (f : ℝ → Fin n → ℝ → ℝ) :
     kineticSpacetimeNorm Tf f =
-      sSup ((fun t ↦ ∑ i : Fin n, ∫ u in Set.Icc (0 : ℝ) 1, |f t i u|) '' Set.Icc 0 Tf) := rfl
+      sSup ((fun t ↦ ∑ i : Fin n, ∫ u in Set.Icc (0 : ℝ) 1, |f t i u|) '' Set.Icc 0 Tf) := by rfl
 
 /-- Self-convergence metric $\|f^{2N} - f^N\|$ measuring mesh-refinement discrepancies on
 $[0, T_f] \times [0, 1]^n$. -/
@@ -988,7 +988,7 @@ noncomputable def selfConvergenceMetric {n : ℕ} (Tf : ℝ) (f g : ℝ → Fin 
   kineticSpacetimeNorm Tf (fun t i u ↦ f t i u - g t i u)
 
 theorem selfConvergenceMetric_def {n : ℕ} (Tf : ℝ) (f g : ℝ → Fin n → ℝ → ℝ) :
-    selfConvergenceMetric Tf f g = kineticSpacetimeNorm Tf (fun t i u ↦ f t i u - g t i u) := rfl
+    selfConvergenceMetric Tf f g = kineticSpacetimeNorm Tf (fun t i u ↦ f t i u - g t i u) := by rfl
 
 /-- Non-negativity of `kineticSpacetimeNorm`. -/
 theorem kineticSpacetimeNorm_nonneg {n : ℕ} (Tf : ℝ) (f : ℝ → Fin n → ℝ → ℝ) :
@@ -1018,8 +1018,8 @@ theorem selfConvergenceMetric_comm {n : ℕ} (Tf : ℝ) (f g : ℝ → Fin n →
 /-- Triangle inequality for `selfConvergenceMetric` on $[0, T_f]$ ($0 \le T_f$). -/
 theorem selfConvergenceMetric_triangle {n : ℕ} {Tf : ℝ} (hTf : 0 ≤ Tf)
     {f g h : ℝ → Fin n → ℝ → ℝ}
-    (hfg_int : ∀ t ∈ Set.Icc 0 Tf, ∀ i, IntegrableOn (fun u ↦ |f t i u - g t i u|) (Set.Icc 0 1))
-    (hgh_int : ∀ t ∈ Set.Icc 0 Tf, ∀ i, IntegrableOn (fun u ↦ |g t i u - h t i u|) (Set.Icc 0 1))
+    (hfg_int : ∀ t ∈ Set.Icc 0 Tf, ∀ i, IntegrableOn (fun u ↦ f t i u - g t i u) (Set.Icc 0 1))
+    (hgh_int : ∀ t ∈ Set.Icc 0 Tf, ∀ i, IntegrableOn (fun u ↦ g t i u - h t i u) (Set.Icc 0 1))
     (hfg_bdd : BddAbove
       ((fun t ↦ ∑ i : Fin n, ∫ u in Set.Icc (0 : ℝ) 1, |f t i u - g t i u|) '' Set.Icc 0 Tf))
     (hgh_bdd : BddAbove
@@ -1032,12 +1032,16 @@ theorem selfConvergenceMetric_triangle {n : ℕ} {Tf : ℝ} (hTf : 0 ≤ Tf)
       (∑ i : Fin n, ∫ u in Set.Icc (0 : ℝ) 1, |f t i u - g t i u|) +
         (∑ i : Fin n, ∫ u in Set.Icc (0 : ℝ) 1, |g t i u - h t i u|) := by
     rw [← Finset.sum_add_distrib]; refine Finset.sum_le_sum fun i _ ↦ ?_
-    by_cases hfh : IntegrableOn (fun u ↦ |f t i u - h t i u|) (Set.Icc 0 1)
-    · rw [← integral_add (hfg_int t ht i) (hgh_int t ht i)]
-      exact integral_mono hfh ((hfg_int t ht i).add (hgh_int t ht i)) fun u ↦
-        abs_sub_le (f t i u) (g t i u) (h t i u)
-    · rw [integral_undef hfh]
-      exact add_nonneg (integral_nonneg fun _ ↦ abs_nonneg _) (integral_nonneg fun _ ↦ abs_nonneg _)
+    have hfg_abs : IntegrableOn (fun u ↦ |f t i u - g t i u|) (Set.Icc 0 1) :=
+      (hfg_int t ht i).abs
+    have hgh_abs : IntegrableOn (fun u ↦ |g t i u - h t i u|) (Set.Icc 0 1) :=
+      (hgh_int t ht i).abs
+    have hfh_abs : IntegrableOn (fun u ↦ |f t i u - h t i u|) (Set.Icc 0 1) :=
+      (((hfg_int t ht i).add (hgh_int t ht i)).congr
+        (ae_of_all _ fun u ↦ by dsimp; ring)).abs
+    rw [← integral_add hfg_abs hgh_abs]
+    exact integral_mono hfh_abs (hfg_abs.add hgh_abs) fun u ↦
+      abs_sub_le (f t i u) (g t i u) (h t i u)
   exact hpt.trans (add_le_add (le_csSup hfg_bdd ⟨t, ht, rfl⟩) (le_csSup hgh_bdd ⟨t, ht, rfl⟩))
 
 /-- Deterministic-versus-stochastic comparison metric
@@ -1053,7 +1057,7 @@ theorem stochasticDiffMetric_def {n NB : ℕ} (Tf du : ℝ) (uGrid : Fin NB → 
     stochasticDiffMetric Tf du uGrid fDet fStoch =
       sSup ((fun t ↦
         ∑ i : Fin n, ∑ j : Fin NB, |fDet t i (uGrid j) - fStoch t i (uGrid j)| * du) ''
-          Set.Icc 0 Tf) := rfl
+          Set.Icc 0 Tf) := by rfl
 
 /-- Zero-discrepancy vanishing of `stochasticDiffMetric` on $[0, T_f]$ ($0 \le T_f$). -/
 @[simp]

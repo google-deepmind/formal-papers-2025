@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaston Nieuviarts, "Emergence of Lorentz
-   symmetry from an almost-commutative twisted spectral triple", arXiv:2502.18105 (v1),
+   symmetry from an almost-commutative twisted spectral triple", arXiv:2502.18105 (v3),
    https://arxiv.org/abs/2502.18105. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Mathlib.LinearAlgebra.CliffordAlgebra.Basic
 
 Formalization of Sections 2.2 (fluctuations), 2.3 (twisted real structures), and 2.4 (twisted
 Clifford relations and reflections) of Gaston Nieuviarts, *Emergence of Lorentz symmetry from an
-almost-commutative twisted spectral triple* (`arXiv:2502.18105v1`):
+almost-commutative twisted spectral triple* (`arXiv:2502.18105v3`):
 
 1. Twisted real structures `J = K Ĵ` (`twistedRealJ`), realizing the twisted left/right
    bimodule action `l(a) = J r̂(a)† J⁻¹ = ρ(a)` and the `K`-unitary bimodule adjoint action
@@ -45,7 +45,7 @@ almost-commutative twisted spectral triple* (`arXiv:2502.18105v1`):
 ## Source correspondence
 
 * `Emergence_of_Lorentz_symmetry_from_an_almost-commutative_twisted_spectral_triple.tex`
-  (`arXiv:2502.18105v1`), §2.2 (Type 1 / Type 2 fluctuations), §2.3, and §2.4.
+  (`arXiv:2502.18105v3`), §2.2 (Type 1 / Type 2 fluctuations), §2.3, and §2.4.
 
 ## Formalization Notes
 

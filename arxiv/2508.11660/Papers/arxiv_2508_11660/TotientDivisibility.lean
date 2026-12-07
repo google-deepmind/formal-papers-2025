@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sagar Mandal, "Divisibility and Sequence
-   Properties of $\sigma^+$ and $\varphi^+$", arXiv:2508.11660 (v1),
-   https://arxiv.org/abs/2508.11660v1, DOI: https://doi.org/10.7546/nntdm.2025.31.4.899-907.
+   Properties of $\sigma^+$ and $\varphi^+$", arXiv:2508.11660 (v2),
+   https://arxiv.org/abs/2508.11660v2, DOI: https://doi.org/10.7546/nntdm.2025.31.4.899-907.
    Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the prime-power-shifted totient divisibility theorems and ratio bounds
 from Section 2 of Sagar Mandal, *"Divisibility and Sequence Properties of $\sigma^+$ and
-$\varphi^+$"* (`arXiv:2508.11660v1`), together with a formal counterexample at $n = 4$ to the
+$\varphi^+$"* (`arXiv:2508.11660v2`), together with a formal counterexample at $n = 4$ to the
 unrestricted lower bound $\prod_{j=1}^r (1 + p_j^{-2}) \le (n - 1) / \varphi^+(n)$ and its exact
 repair for all powerful integers $n > 4$.
 
@@ -57,7 +57,7 @@ repair for all powerful integers $n > 4$.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2508.11660v1`):
+- `main.tex` (`arXiv:2508.11660v2`):
   - Remark (line 214): `not_totientPlus_dvd_sub_one_of_prime`.
   - Theorem (`\label{thm1}`, lines 218--227): `not_totientPlus_dvd_sub_one_of_squarefree`,
     `not_totientPlus_dvd_sub_one_of_prime_prod`.

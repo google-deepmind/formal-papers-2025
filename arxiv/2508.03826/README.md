@@ -1,8 +1,10 @@
 # Identity Testing for Stochastic Languages (`arXiv:2508.03826`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Smayan Agarwal, Shobhit Singh, and Aalok Thakkar, *Identity Testing for Stochastic Languages* (`arXiv:2508.03826`), developed under `namespace Papers.arxiv_2508_03826` using only the standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-All compiled definitions, examples, lemmas, theorems, and algorithms of `arXiv:2508.03826` are addressed: every valid result is proved in full, the irreparably false appendix lemma (`thrm:app:kl`, `main.tex:808-824`) is formally refuted under all standing and local hypotheses in both forward and reverse Kullback–Leibler divergence (see [Refuted Key Results](#refuted-key-results)), and three repairable claims are accompanied by counterexamples to their literal formulations together with sharp repaired theorems (see [Formalization Notes](#formalization-notes)).
+All compiled definitions, examples, lemmas, theorems, and algorithms of `arXiv:2508.03826` are addressed: every valid result is proved in full, the irreparably false appendix lemma (`thrm:app:kl`, `main.tex:808-824`) is formally refuted under all standing and local hypotheses in both forward and reverse Kullback–Leibler divergence (see [Formalization Notes](#formalization-notes)), and three repairable claims are accompanied by counterexamples to their literal formulations together with sharp repaired theorems (see [Formalization Notes](#formalization-notes)).
 
 ## Source & Attribution
 
@@ -71,7 +73,7 @@ All Lean identifiers below live in `namespace Papers.arxiv_2508_03826`.
 | Def. `def:subexp` (`main.tex:761-767`) | `IsSubexponentialDist` | Faithful |
 | Def. KL Divergence (`main.tex:771-783`) | `klDivergence` (via `InformationTheory.klDiv`) | Faithful |
 | Thm. `thrm:app:affine` (`main.tex:788-806`) | `affineCRA_expressive_equiv_linearCRA` | Faithful |
-| Lemma `thrm:app:kl` (`main.tex:808-824`) | `not_kl_dense_geometric_of_nontrivial`, `refutation_thrm_app_kl_forward`, `not_reverse_kl_dense_geometric`, `refutation_thrm_app_kl_nonvacuous` | Refuted (see Refuted Key Results) |
+| Lemma `thrm:app:kl` (`main.tex:808-824`) | `not_kl_dense_geometric_of_nontrivial`, `refutation_thrm_app_kl_forward`, `not_reverse_kl_dense_geometric`, `refutation_thrm_app_kl_nonvacuous` | Refuted (see Formalization Notes) |
 | Lemma `thrm:app:sre` (`main.tex:826-871`) | `discountedKleeneStar_isStochastic` | Faithful |
 | Alg. `alg:linfty` (`main.tex:873-903`) | `linftyTwoStageTester`, `linfty_twoStage_tester_correct` | Faithful (see Formalization Notes) |
 | Lemma `lemma:infity-1` (`main.tex:905-915`) | `heavyHitters_covered_prob_ge` | Faithful |
@@ -88,12 +90,6 @@ All Lean identifiers below live in `namespace Papers.arxiv_2508_03826`.
 - **`PaperLib`**:
   - `PaperLib.Analysis.Approximation.{ChebyshevJackson, Jackson.Direct}` and `PaperLib.Analysis.OrthogonalPolynomials.ChebyshevBasis`: Jackson kernel (`AddCircle.circleJacksonMean`), Chebyshev coefficient bounds (`abs_coeff_T_le_three_pow`), and unit-interval approximation (`exists_chebyshevJackson_poly_unit`) used in `TolerantL1Jackson` for the `O(k / (ε² log k))` tolerant `ℓ₁` tester.
 
-## Refuted Key Results
-
-- **Lemma 4 (`thrm:app:kl`, `main.tex:808`, `arXiv:2508.03826`)** — claims that finite convex combinations of geometric distributions are dense in the space of sub-exponential distributions with respect to Kullback–Leibler divergence (`main.tex:808-824`). Formally refuted in forward KL for every finite nontrivial alphabet (`[Finite A] [Nontrivial A]`, i.e., `|A| ≥ 2`) by `Papers.arxiv_2508_03826.refutation_thrm_app_kl_forward` and `Papers.arxiv_2508_03826.not_kl_dense_geometric_of_nontrivial` (showing `D_KL(uniformGeomDist ‖ q) = ⊤` for every finite convex combination `q` of geometric distributions), and in reverse KL for every countable alphabet `[Countable A]` and any word `w : NonemptyWord A` (even on a singleton alphabet) by `Papers.arxiv_2508_03826.not_reverse_kl_dense_geometric` (showing `D_KL(q ‖ diracDist w) = ⊤`), with concrete standing-hypothesis non-vacuity on `Bool` witnessed by `Papers.arxiv_2508_03826.refutation_thrm_app_kl_nonvacuous`.
-
-Downstream results not formalized (depend on refuted Lemma 4, `thrm:app:kl`): none.
-
 ## Formalization Notes
 
 1. **Theorem `thm:linear-system-convergence` (`main.tex:485-495`, `arXiv:2508.03826`) and Theorem 2 (`main.tex:501-517`, `arXiv:2508.03826`)**:
@@ -104,7 +100,9 @@ Downstream results not formalized (depend on refuted Lemma 4, `thrm:app:kl`): no
    - **Theorem 2 (`Papers.arxiv_2508_03826.regularWeight_gaussElim_cubic`, `main.tex:501-517`)** reduces regular-language weight computation to the synchronized product `M.prodDFA B` and pivoted Gaussian elimination (`gaussElim`), and accordingly inherits the Theorem 1 repairs: non-negativity of the CRA (`M.IsNonneg`), nonsingularity of `1 - (M.prodDFA B).stepMatrix` (`IsUnit (Matrix.reindex e e (1 - (M.prodDFA B).stepMatrix)).det`), non-negativity of the linear-system solution (`hsol_nn`), and subtraction of the empty-word term `(M.prodDFA B).finVec (M.q₀, B.start) i` from `x`.
 
 2. **Lemma 4 (`thrm:app:kl`, `main.tex:808-824`, `arXiv:2508.03826`)**:
-   - The proof sketch in `main.tex:814-821` truncates `D` to finite support `D_L` and invokes Pinsker's inequality in the reverse direction as well as a triangle inequality for KL divergence. As formalized in [Refuted Key Results](#refuted-key-results) (`Papers.arxiv_2508_03826.not_kl_dense_geometric_of_nontrivial`, `Papers.arxiv_2508_03826.refutation_thrm_app_kl_forward`, `Papers.arxiv_2508_03826.not_reverse_kl_dense_geometric`, `Papers.arxiv_2508_03826.refutation_thrm_app_kl_nonvacuous`), the statement is false in both forward and reverse KL divergence.
+   - Claims that finite convex combinations of geometric distributions are dense in the space of sub-exponential distributions with respect to Kullback–Leibler divergence (`main.tex:808-824`). The proof sketch in `main.tex:814-821` truncates `D` to finite support `D_L` and invokes Pinsker's inequality in the reverse direction as well as a triangle inequality for KL divergence.
+   - The literal statement is formally refuted in forward KL for every finite nontrivial alphabet (`[Finite A] [Nontrivial A]`, i.e., `|A| ≥ 2`) by `Papers.arxiv_2508_03826.refutation_thrm_app_kl_forward` and `Papers.arxiv_2508_03826.not_kl_dense_geometric_of_nontrivial` (showing `D_KL(uniformGeomDist ‖ q) = ⊤` for every finite convex combination `q` of geometric distributions), and in reverse KL for every countable alphabet `[Countable A]` and any word `w : NonemptyWord A` (even on a singleton alphabet) by `Papers.arxiv_2508_03826.not_reverse_kl_dense_geometric` (showing `D_KL(q ‖ diracDist w) = ⊤`), with concrete standing-hypothesis non-vacuity on `Bool` witnessed by `Papers.arxiv_2508_03826.refutation_thrm_app_kl_nonvacuous`.
+   - Downstream results not formalized (depend on Lemma 4, `thrm:app:kl`): none.
 
 3. **SRE truncation rule (c) (`main.tex:656`, `arXiv:2508.03826`) and sub-exponential threshold (`main.tex:660` vs. `main.tex:723`)**:
    - Rule (c) sets `θ(r₁ · r₂) = θ(r₁) + θ(r₂)` using the same tail budget `ε / 3` on both operands. By the union bound, `tailMass(r₁ · r₂, θ₁ + θ₂) ≤ tailMass(r₁, θ₁) + tailMass(r₂, θ₂)`, which can exceed `ε / 3` when each operand has tail mass slightly below `ε / 3`. `Papers.arxiv_2508_03826.paperSRETruncLen_counterexample` exhibits a concrete SRE `r = (δ_a)^*_{1/2} · (δ_a)^*_{1/2}` at `ε = 39 / 50` where `paperSRETruncLen r ε = 4` gives tail mass `5 / 16 > 13 / 50 = ε / 3`.

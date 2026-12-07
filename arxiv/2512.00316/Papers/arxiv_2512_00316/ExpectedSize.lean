@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Onrina Chandra, Min-ge Xie, "Finite-Sample
    Valid Rank Confidence Sets for a Broad Class of Statistical and Machine Learning Models",
-   arXiv:2512.00316 (v1), https://arxiv.org/abs/2512.00316. Original paper copyright (c) 2025
+   arXiv:2512.00316 (v2), https://arxiv.org/abs/2512.00316. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -33,12 +33,12 @@ import Mathlib.Tactic.Ring
 /-!
 # Expected Candidate Set Size Bounds
 
-Formalization of the expected candidate rank set size bounds for `arXiv:2512.00316v1` under
+Formalization of the expected candidate rank set size bounds for `arXiv:2512.00316v2` under
 standard Lean axioms.
 
 ## Source correspondence
 
-- `\label{expectsize}` and `\label{eq:expected_size_bound_subg_sharp}` (`arXiv:2512.00316v1`,
+- `\label{expectsize}` and `\label{eq:expected_size_bound_subg_sharp}` (`arXiv:2512.00316v2`,
   Section 2.3): `expectedSizeC4`, `expectedSizeC4Max`, `expectedSizeRate`, `expectedSizeCutoff`,
   `expectedSizeCutoffAppendix`, `expectedSizeCutoffAppendixMax`, `expectedSizeBoundRHS`,
   `expectedSizeBoundRHS_eq_sum_min`, `expectedSizeBoundRHS_eq_lt_add_ge`,
@@ -46,7 +46,7 @@ standard Lean axioms.
   `integral_card_candidateRankSet_eq_sum_prob`, `expected_card_candidateRankSet_cond_le`,
   `expected_card_candidateRankSet_le`.
 - `\eqref{eq:two-term-bound}`,
-  `\eqref{sum}`–`\eqref{final bound on prob}` (`arXiv:2512.00316v1`, Appendix):
+  `\eqref{sum}`–`\eqref{final bound on prob}` (`arXiv:2512.00316v2`, Appendix):
   `sum_choose_le_mul_max_rpow`, `sum_choose_le_mul_rpow`,
   `card_powerset_filter_le_mul_max_rpow`, `card_powerset_filter_le_mul_rpow`,
   `prob_candidate_appendix_step_max_le`, `prob_candidate_appendix_step_le`,
@@ -54,7 +54,7 @@ standard Lean axioms.
 
 ## Formalization Notes
 
-In `arXiv:2512.00316v1`, for small discordance budgets `0 < c < 2` the
+In `arXiv:2512.00316v2`, for small discordance budgets `0 < c < 2` the
 factor `(c / 2 + 1) (c / 2)^{c / 2}` can be strictly below `1`, making `\tilde g_n < 0` at
 `V = 1` (see `Counterexamples.lean`). We prove the exact `expectedSizeCutoff` bound for `2 ≤ c`
 and `K - 1 ≤ w₀`, the restored `C₁ (c / 2)` cutoff bound `expectedSizeCutoffAppendix` for

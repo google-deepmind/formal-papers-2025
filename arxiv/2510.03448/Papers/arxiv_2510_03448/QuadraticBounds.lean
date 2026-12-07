@@ -234,6 +234,7 @@ def DemandModel.sumVarInit {N : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Meas
 theorem DemandModel.sumVarInit_def {N : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] (D : DemandModel N Ω P) :
     D.sumVarInit = ∑ k ∈ Finset.univ.filter (fun k : Fin N ↦ k.val + 1 < N), D.var k := by
+  have := D.demand
   rw [DemandModel.sumVarInit]
 
 private lemma sum_pred_eq_sum_init {N : ℕ} (f : Fin N → ℝ) :

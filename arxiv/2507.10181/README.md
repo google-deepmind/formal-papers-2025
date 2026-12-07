@@ -1,5 +1,7 @@
 # A Simple Formalization of Alpha-Equivalence (`arXiv:2507.10181v7`)
 
+> This formalization is of v7 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Kalmer Apinis and Danel Ahman, *A simple formalization of
 alpha-equivalence*, `arXiv:2507.10181v7` (published in *Logical Methods in Computer Science*, Vol. 22,
 Issue 4, 2026; DOI `10.46298/lmcs-22(4:15)2026`).

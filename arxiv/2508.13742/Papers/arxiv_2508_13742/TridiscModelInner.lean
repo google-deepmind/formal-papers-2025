@@ -24,7 +24,7 @@ import PaperLib.Analysis.OperatorDilation.SchurAglerRealization
 
 Formalizes Theorem 11.1 (`\label{kneseresultunitary}`, Knese's Theorem 2.9) from Section 11
 (`model.tex`) of Agler--Evans--Lykova--Young, *Boundary behavior of
-functions in the Schur-Agler class of the polydisc* (`arXiv:2508.13742v1`): every rational inner
+functions in the Schur-Agler class of the polydisc* (`arXiv:2508.13742v2`): every rational inner
 Schur--Agler function `f = p / q` on `polydisc d` (`0 < d`) satisfies a polynomial sum-of-squares
 identity and admits a finite-dimensional unitary colligation realization.
 

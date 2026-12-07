@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emily Clader, Vanessa Jelmyer, "The
-   Two-Step Property and the Mathematics of Musical Scale Size", arXiv:2512.09956 (v1),
+   Two-Step Property and the Mathematics of Musical Scale Size", arXiv:2512.09956 (v2),
    https://arxiv.org/abs/2512.09956. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ This module develops the arithmetic of the regular continued fraction expansion 
 $\log_2(3) = [1; 1, 1, 2, 2, 3, \dots]$, its convergents $a_i / b_i$, its semi-convergents,
 and the convergent step ratios $I_i = 3^{b_{i-1}} / 2^{a_{i-1}}$ and
 $J_i = 3^{b_{i-1} - b_i} / 2^{a_{i-1} - a_i}$ from Sections 2.1 and 2.2 of Clader and Jelmyer
-(`arXiv:2512.09956v1`).
+(`arXiv:2512.09956v2`).
 
 ## Main declarations
 

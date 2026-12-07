@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abraham Khan, Chao Chen, Vishwas Rao,
    Arvind K. Saibaba, "Parametric Hierarchical Matrix Approximations to Kernel Matrices",
-   arXiv:2511.03109v1, https://arxiv.org/abs/2511.03109. Original paper copyright (c) 2025 the
+   arXiv:2511.03109v2, https://arxiv.org/abs/2511.03109. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,7 +15,7 @@ public import Papers.arxiv_2511_03109.PTTK
 /-!
 # Near-Field PTTK Approximation
 
-Formalization of `main_draft.tex` (`arXiv:2511.03109v1`,
+Formalization of `main_draft.tex` (`arXiv:2511.03109v2`,
 *Parametric Hierarchical Matrix Approximations to Kernel Matrices*), Section 4.3,
 under standard Lean axioms:
 
@@ -41,7 +41,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-Corresponds to `main_draft.tex` (`arXiv:2511.03109v1`):
+Corresponds to `main_draft.tex` (`arXiv:2511.03109v2`):
 * Section 4.3: `nfTensor`, `nfVec`, `reshapeVec_nfVec_eq_psiInterp`,
   `nfTTVec`, `nfBlockMat`, `nfTTVec_eq_contract_eval`, `nfBlockMat_eq_psiInterp`.
 

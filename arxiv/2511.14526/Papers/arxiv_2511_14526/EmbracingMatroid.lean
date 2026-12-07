@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Kristóf Bérczi and Benedek Nádor, "A note on embracing exchange sequences in oriented matroids",
-arXiv:2511.14526v1, https://arxiv.org/abs/2511.14526v1. Original paper copyright (c) 2025 the
+arXiv:2511.14526v2, https://arxiv.org/abs/2511.14526v2. Original paper copyright (c) 2025 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors is
@@ -15,7 +15,7 @@ public import PaperLib.Combinatorics.OrientedMatroid.VectorMatroid
 
 This module formalizes the oriented-matroid definitions and conjecture introduced in Sections 1.1,
 1.2, and 2 of Bérczi and Nádor (*A note on embracing exchange sequences in oriented matroids*,
-arXiv:2511.14526v1): `e`-embracing bases, `e`-embracing exchange sequences, monotone and strictly
+arXiv:2511.14526v2): `e`-embracing bases, `e`-embracing exchange sequences, monotone and strictly
 monotone embracing exchange sequences, the `e`-embracing exchange distance, Conjecture 1.2, the
 monotone embracing exchange question of Section 2, unconditional
 low-rank (`r = 0, 1`) verifications, a concrete rank-`2` witness on $U_{2,3}$, and the conical-hull
@@ -475,7 +475,7 @@ theorem embracingExchangeConjectureFor_one (M : SignedMatroid α) :
 
 universe u
 
-/-- **Conjecture 1.2** (Section 1.2, Bérczi and Nádor, `arXiv:2511.14526v1`): for every
+/-- **Conjecture 1.2** (Section 1.2, Bérczi and Nádor, `arXiv:2511.14526v2`): for every
 finite signed-circuit oriented matroid `M`, every element `e`, and any two `e`-embracing bases `A`
 and `B`, the `e`-embracing exchange distance between `A` and `B` is at most `M.toMatroid.rank`. -/
 @[nolint defsWithUnderscore]

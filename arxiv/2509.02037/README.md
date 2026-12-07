@@ -1,14 +1,16 @@
 # Relativistic BGK Model for Reactive Gas Mixtures
 
-Lean 4 formalization of `arXiv:2509.02037v2` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms or external megatheorems.
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2509.02037v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms or external megatheorems.
 
 ## Formalization Notes
 
-All proposition, lemma, remark, and theorem statements in `arXiv:2509.02037v2` (*Relativistic BGK model for reactive gas mixtures*, `relativistic_BGK_model_gas_mixtures_07_04_2024.tex`) hold as stated. During the formalization of the proof of Proposition 3.2, three intermediate display/proof-step discrepancies were identified and resolved so that the formal proof covers all mass-defect signs unconditionally. Each item below cites the exact compiled source lines in `arXiv:2509.02037v2` and is paired with a compiling Lean verification on genuine relativistic momentum distributions.
+All proposition, lemma, remark, and theorem statements in `arXiv:2509.02037v1` (*Relativistic BGK model for reactive gas mixtures*, `relativistic_BGK_model_gas_mixtures_07_04_2024.tex`) hold as stated. During the formalization of the proof of Proposition 3.2, three intermediate display/proof-step discrepancies were identified and resolved so that the formal proof covers all mass-defect signs unconditionally. Each item below cites the exact compiled source lines in `arXiv:2509.02037v1` and is paired with a compiling Lean verification on genuine relativistic momentum distributions.
 
 ### 1. Prefactor in the $K_1$ Formula for $\widetilde{M}_i(\widetilde{\beta})$ (Section 3, Proof of Proposition 3.2, Line 439)
 
-- **Compiled source location (`arXiv:2509.02037v2`)**: `relativistic_BGK_model_gas_mixtures_07_04_2024.tex`, lines 438–440 (inside the proof of Proposition 3.2):
+- **Compiled source location (`arXiv:2509.02037v1`)**: `relativistic_BGK_model_gas_mixtures_07_04_2024.tex`, lines 438–440 (inside the proof of Proposition 3.2):
   \[
     \widetilde{M}_i(\widetilde{\beta})
       = 2\pi (m_i c)^2 \bigl\{ K_2(m_i c^2 \widetilde{\beta}) - K_0(m_i c^2 \widetilde{\beta}) \bigr\}
@@ -27,7 +29,7 @@ All proposition, lemma, remark, and theorem statements in `arXiv:2509.02037v2` (
 
 ### 2. Sign of $C_\infty$ and Endpoint Behavior for Negative Mass Defect $\Delta m < 0$ (Section 3, Proof of Proposition 3.2, Lines 469–476, 504–507, and 544–556)
 
-- **Compiled source location (`arXiv:2509.02037v2`)**: `relativistic_BGK_model_gas_mixtures_07_04_2024.tex`, lines 469–476, 504–507, and 544–556 (inside the proof of Proposition 3.2).
+- **Compiled source location (`arXiv:2509.02037v1`)**: `relativistic_BGK_model_gas_mixtures_07_04_2024.tex`, lines 469–476, 504–507, and 544–556 (inside the proof of Proposition 3.2).
 - **Note**:
   1. Line 469 states that for $\Delta m \neq 0$, the large-$\widetilde{\beta}$ limit $C_\infty := \lim_{\widetilde{\beta} \to \infty} \frac{Z - \Sigma}{\xi}(\widetilde{\beta})$ is a positive constant. Since $\lim_{\widetilde{\beta} \to \infty}(Z - \Sigma) = Z - c \sum_{i=1}^4 m_i \nu_i \int_{\mathbb{R}^3} f_i \frac{dp_i}{p_i^0} > 0$ (`sum_mul_nu_reducedDensity_lt_zInvariant`) and $\lim_{\widetilde{\beta} \to \infty} \xi(\widetilde{\beta}) = c \Delta m$ (`tendsto_xiFun_atTop`), the limit displayed on lines 474–475 equals
      \[
@@ -41,7 +43,7 @@ All proposition, lemma, remark, and theorem statements in `arXiv:2509.02037v2` (
 
 ### 3. Mass-Ratio Factor and $c^2$ Exponent in the Large-$\widetilde{\beta}$ Asymptotic of $\widetilde{M}_3 \widetilde{M}_4 / (\widetilde{M}_1 \widetilde{M}_2)$ (Section 3, Proof of Proposition 3.2, Line 553)
 
-- **Compiled source location (`arXiv:2509.02037v2`)**: `relativistic_BGK_model_gas_mixtures_07_04_2024.tex`, lines 551–555:
+- **Compiled source location (`arXiv:2509.02037v1`)**: `relativistic_BGK_model_gas_mixtures_07_04_2024.tex`, lines 551–555:
   \[
     L_1 = \lim_{\widetilde{\beta} \to \infty} \frac{\widetilde{M}_3 \widetilde{M}_4}{\widetilde{M}_1 \widetilde{M}_2}
         = \lim_{\widetilde{\beta} \to \infty} \left(\frac{m_1 m_2}{m_3 m_4}\right)^{1/2} e^{c \widetilde{\beta}(m_1 + m_2 - m_3 - m_4)}.
@@ -60,14 +62,14 @@ All proposition, lemma, remark, and theorem statements in `arXiv:2509.02037v2` (
 - **Title**: *Relativistic BGK model for reactive gas mixtures*
 - **Author(s)**: Seung-Yeon Cho, Byung-Hoon Hwang, Myeong-Su Lee, Seok-Bae Yun
 - **Copyright**: Copyright © 2025 Seung-Yeon Cho, Byung-Hoon Hwang, Myeong-Su Lee, Seok-Bae Yun (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.02037 (`arXiv:2509.02037v2`); DOI: https://doi.org/10.3934/krm.2026018; *Kinetic and Related Models* (AIMS)
+- **Source**: https://arxiv.org/abs/2509.02037 (`arXiv:2509.02037v1`); DOI: https://doi.org/10.3934/krm.2026018; *Kinetic and Related Models* (AIMS)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint (`arXiv:2509.02037v2`). No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint (`arXiv:2509.02037v1`). No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This formalization covers the mathematical definitions, lemmas, propositions, remarks, theorems, and analytical conservation/entropy laws of `arXiv:2509.02037v2` inside `namespace Papers.arxiv_2509_02037` under standard Lean axioms:
+This formalization covers the mathematical definitions, lemmas, propositions, remarks, theorems, and analytical conservation/entropy laws of `arXiv:2509.02037v1` inside `namespace Papers.arxiv_2509_02037` under standard Lean axioms:
 
 - **Section 2**: Minkowski 4-vectors `FourVec := ℝ × EuclideanSpace ℝ (Fin 3)` with signature `(+,-,-,-)` Lorentz pairing `lorentzInner a b = -TauCeti.lorentzForm a b`, on-shell particle 4-momenta `fourMom`, partial and mixture particle 4-flows, energy-momentum tensors, Eckart particle number densities `eckartNumberDensity` and normalized future-timelike 4-velocities `eckartFourVelocity`, and entropy 4-flows.
 - **Section 3**:
@@ -86,7 +88,7 @@ This formalization covers the mathematical definitions, lemmas, propositions, re
 
 ## Section-to-Module Mapping
 
-| Source section / result (`arXiv:2509.02037v2`) | Module | Key declarations |
+| Source section / result (`arXiv:2509.02037v1`) | Module | Key declarations |
 |:--- |:--- |:--- |
 | Sec. 2–3 core carriers, moments & domains | `Papers/arxiv_2509_02037/Defs.lean` | `Mom3`, `FourVec`, `lorentzInner`, `energy`, `fourMom`, `eckartNumberDensity`, `eckartFourVelocity`, `juttner`, `bgkRelaxation`, `MassActionLaw`, `ConservationConstraints`, `mIntegral`, `mTildeIntegral`, `xiFun`, `sigmaFun`, `zInvariant`, `feasibleDomain`, `feasibleBetaDomain`, `feasibleMuDomain`, `phiFun` |
 | Sec. 3 Lorentz invariance of Jüttner moments | `Papers/arxiv_2509_02037/LorentzInvariance.lean` | `integrable_juttner`, `integral_exp_neg_lorentzInner_div`, `integral_fourMom_smul_exp_neg_lorentzInner_div`, `integral_juttner_div_energy`, `integral_fourMom_smul_juttner_div_energy` |

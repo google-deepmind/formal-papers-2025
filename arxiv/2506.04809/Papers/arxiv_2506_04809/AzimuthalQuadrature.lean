@@ -23,7 +23,7 @@ import TauCeti.Analysis.SpecialFunctions.Trigonometric.Orthogonality
 
 Formalizes the rotated spherical angle transformation $(\psi, \gamma) \mapsto (\theta, \phi)$ and
 azimuthal trapezoidal quadrature vectors $\mathbf{q}, \mathbf{q}_C, \mathbf{q}_S$ of
-`\eqref{equ:integral:B}` and Algorithm 3:
+Eqs. (17)-(18) (`Manuscript.tex:617-660`) and Algorithm 3:
 `rotatedSphereFrameOfAngles`, `rotatedTheta`, `rotatedPhi`, `sphereParam_rotatedTheta_rotatedPhi`,
 `azimuthalTrapzVec0`/`C`/`S`, `dotProduct_azimuthalTrapzVec0`/`C`/`S_eq`, exact Fourier-mode
 trapezoidal integration, `azimuthalTrapz_trigPoly_shifted_eq`, and the unconditional degree-1
@@ -44,10 +44,10 @@ namespace Papers.arxiv_2506_04809
 /-- Explicit field-point-aligned orthonormal frame for
 $\mathbf{x} = \rho(\sin\theta\cos\phi, \sin\theta\sin\phi, \cos\theta)$ (Algorithm 3). -/
 def rotatedSphereFrameOfAngles (ρ θ φ : ℝ) :
-    RotatedSphereFrame (ρ • SphericalHarmonic.sphereParam φ (Real.pi / 2 - θ)) where
+    RotatedSphereFrame (ρ • PaperLib.SphericalHarmonic.sphereParam φ (Real.pi / 2 - θ)) where
   e₁ := WithLp.toLp 2 ![Real.cos θ * Real.cos φ, Real.cos θ * Real.sin φ, -Real.sin θ]
   e₂ := WithLp.toLp 2 ![-Real.sin φ, Real.cos φ, 0]
-  e₃ := SphericalHarmonic.sphereParam φ (Real.pi / 2 - θ)
+  e₃ := PaperLib.SphericalHarmonic.sphereParam φ (Real.pi / 2 - θ)
   ρ := ρ
   norm_e₁ := by
     rw [← Real.sqrt_sq (norm_nonneg _), EuclideanSpace.norm_sq_eq, Fin.sum_univ_three]
@@ -56,14 +56,14 @@ def rotatedSphereFrameOfAngles (ρ θ φ : ℝ) :
   norm_e₂ := by
     rw [← Real.sqrt_sq (norm_nonneg _), EuclideanSpace.norm_sq_eq, Fin.sum_univ_three]
     simp [Real.norm_eq_abs]
-  norm_e₃ := SphericalHarmonic.norm_sphereParam φ (Real.pi / 2 - θ)
+  norm_e₃ := PaperLib.SphericalHarmonic.norm_sphereParam φ (Real.pi / 2 - θ)
   inner_e₁_e₂ := by rw [PiLp.inner_apply, Fin.sum_univ_three]; simp [RCLike.inner_apply]; ring
   inner_e₁_e₃ := by
-    rw [SphericalHarmonic.sphereParam_colatitude, PiLp.inner_apply, Fin.sum_univ_three]
+    rw [PaperLib.SphericalHarmonic.sphereParam_colatitude, PiLp.inner_apply, Fin.sum_univ_three]
     simp [RCLike.inner_apply]
     linear_combination Real.cos θ * Real.sin θ * Real.cos_sq_add_sin_sq φ
   inner_e₂_e₃ := by
-    rw [SphericalHarmonic.sphereParam_colatitude, PiLp.inner_apply, Fin.sum_univ_three]
+    rw [PaperLib.SphericalHarmonic.sphereParam_colatitude, PiLp.inner_apply, Fin.sum_univ_three]
     simp [RCLike.inner_apply]; ring
   x_eq := rfl
 
@@ -74,7 +74,7 @@ theorem rotatedSphereFrameOfAngles_e₂ (ρ θ φ : ℝ) : (rotatedSphereFrameOf
     WithLp.toLp 2 ![-Real.sin φ, Real.cos φ, 0] := by rfl
 
 theorem rotatedSphereFrameOfAngles_e₃ (ρ θ φ : ℝ) : (rotatedSphereFrameOfAngles ρ θ φ).e₃ =
-    SphericalHarmonic.sphereParam φ (Real.pi / 2 - θ) := by rfl
+    PaperLib.SphericalHarmonic.sphereParam φ (Real.pi / 2 - θ) := by rfl
 
 theorem rotatedSphereFrameOfAngles_ρ (ρ θ φ : ℝ) :
     (rotatedSphereFrameOfAngles ρ θ φ).ρ = ρ := by rfl
@@ -146,19 +146,22 @@ theorem sin_rotatedTheta_mul_sin_rotatedPhi (θ φ ψ γ : ℝ) :
   · rw [Complex.sin_arg, show z.im = u 1 by simp [z],
       mul_div_cancel₀ _ (norm_ne_zero_iff.mpr hz)]
 
-/-- Unconditional Cartesian recovery: `SphericalHarmonic.sphereParam` at `(rotatedPhi,
-Real.pi / 2 - rotatedTheta)` equals `rotatedUnitVec (rotatedSphereFrameOfAngles 1 θ φ) ψ γ`. -/
+/-- Unconditional Cartesian recovery: `PaperLib.SphericalHarmonic.sphereParam` at
+`(rotatedPhi, Real.pi / 2 - rotatedTheta)` equals
+`rotatedUnitVec (rotatedSphereFrameOfAngles 1 θ φ) ψ γ`. -/
 theorem sphereParam_rotatedTheta_rotatedPhi (θ φ ψ γ : ℝ) :
-    SphericalHarmonic.sphereParam (rotatedPhi θ φ ψ γ) (Real.pi / 2 - rotatedTheta θ φ ψ γ) =
+    PaperLib.SphericalHarmonic.sphereParam (rotatedPhi θ φ ψ γ)
+        (Real.pi / 2 - rotatedTheta θ φ ψ γ) =
       rotatedUnitVec (rotatedSphereFrameOfAngles 1 θ φ) ψ γ := by
-  rw [SphericalHarmonic.sphereParam_colatitude]; ext j
+  rw [PaperLib.SphericalHarmonic.sphereParam_colatitude]; ext j
   fin_cases j <;> simp [sin_rotatedTheta_mul_cos_rotatedPhi,
     sin_rotatedTheta_mul_sin_rotatedPhi, cos_rotatedTheta]
 
 /-! ### Algorithm 3: Azimuthal trapezoidal quadrature vectors $\mathbf{q}, \mathbf{q}_C,
 $\mathbf{q}_S$ -/
 
-/-- Azimuthal trapezoidal weight vector $\mathbf{q}$ (`\eqref{equ:integral:B}`, Algorithm 3). -/
+/-- Azimuthal trapezoidal weight vector $\mathbf{q}$
+(Eqs. (17)-(18), `Manuscript.tex:617-660`, Algorithm 3). -/
 def azimuthalTrapzVec0 (NS NQ Nγ : ℕ) (w θq φq : Fin NQ → ℝ) (θ φ ψ : ℝ) : Fin NQ → ℝ :=
   (lebedevAnalysisMatrix NS NQ w θq φq).transpose.mulVec ((2 * Real.pi / (Nγ : ℝ)) •
     ∑ i ∈ Finset.range Nγ, sphericalHarmonicEvalVec NS (rotatedTheta θ φ ψ
@@ -214,7 +217,8 @@ private lemma dotProduct_azimuthalTrapz_weighted (NS NQ Nγ : ℕ) (w θq φq fv
   exact Finset.sum_congr rfl fun i _ ↦ by rw [smul_dotProduct, smul_eq_mul,
     sphericalHarmonicInterpolant_def]
 
-/-- Exact contraction identity for `azimuthalTrapzVec0` (`\eqref{equ:integral:B}`, Algorithm 3). -/
+/-- Exact contraction identity for `azimuthalTrapzVec0`
+(Eqs. (17)-(18), `Manuscript.tex:617-660`, Algorithm 3). -/
 theorem dotProduct_azimuthalTrapzVec0_eq (NS NQ Nγ : ℕ) (w θq φq fvals : Fin NQ → ℝ)
     (θ φ ψ : ℝ) : dotProduct (azimuthalTrapzVec0 NS NQ Nγ w θq φq θ φ ψ) fvals =
       (2 * Real.pi / (Nγ : ℝ)) * ∑ i ∈ Finset.range Nγ,
@@ -224,7 +228,8 @@ theorem dotProduct_azimuthalTrapzVec0_eq (NS NQ Nγ : ℕ) (w θq φq fvals : Fi
   simpa only [azimuthalTrapzVec0_def, one_smul, one_mul] using
     dotProduct_azimuthalTrapz_weighted NS NQ Nγ w θq φq fvals θ φ ψ (fun _ ↦ 1)
 
-/-- Exact contraction identity for `azimuthalTrapzVecC` (`\eqref{equ:integral:B}`, Algorithm 3). -/
+/-- Exact contraction identity for `azimuthalTrapzVecC`
+(Eqs. (17)-(18), `Manuscript.tex:617-660`, Algorithm 3). -/
 theorem dotProduct_azimuthalTrapzVecC_eq (NS NQ Nγ : ℕ) (w θq φq fvals : Fin NQ → ℝ)
     (θ φ ψ : ℝ) : dotProduct (azimuthalTrapzVecC NS NQ Nγ w θq φq θ φ ψ) fvals =
       (2 * Real.pi / (Nγ : ℝ)) * ∑ i ∈ Finset.range Nγ, Real.cos (2 * Real.pi * (i : ℝ) /
@@ -234,7 +239,8 @@ theorem dotProduct_azimuthalTrapzVecC_eq (NS NQ Nγ : ℕ) (w θq φq fvals : Fi
   rw [azimuthalTrapzVecC_def]; exact dotProduct_azimuthalTrapz_weighted NS NQ Nγ w θq φq fvals
     θ φ ψ (fun i ↦ Real.cos (2 * Real.pi * (i : ℝ) / (Nγ : ℝ)))
 
-/-- Exact contraction identity for `azimuthalTrapzVecS` (`\eqref{equ:integral:B}`, Algorithm 3). -/
+/-- Exact contraction identity for `azimuthalTrapzVecS`
+(Eqs. (17)-(18), `Manuscript.tex:617-660`, Algorithm 3). -/
 theorem dotProduct_azimuthalTrapzVecS_eq (NS NQ Nγ : ℕ) (w θq φq fvals : Fin NQ → ℝ)
     (θ φ ψ : ℝ) : dotProduct (azimuthalTrapzVecS NS NQ Nγ w θq φq θ φ ψ) fvals =
       (2 * Real.pi / (Nγ : ℝ)) * ∑ i ∈ Finset.range Nγ, Real.sin (2 * Real.pi * (i : ℝ) /
@@ -244,7 +250,8 @@ theorem dotProduct_azimuthalTrapzVecS_eq (NS NQ Nγ : ℕ) (w θq φq fvals : Fi
   rw [azimuthalTrapzVecS_def]; exact dotProduct_azimuthalTrapz_weighted NS NQ Nγ w θq φq fvals
     θ φ ψ (fun i ↦ Real.sin (2 * Real.pi * (i : ℝ) / (Nγ : ℝ)))
 
-/-! ### Exact azimuthal trapezoidal integration of Fourier modes (`\eqref{equ:integral:B}`) -/
+/-! ### Exact azimuthal trapezoidal integration of Fourier modes
+(Eqs. (17)-(18), `Manuscript.tex:617-660`) -/
 
 private lemma azimuthalTrapz_freq_ne_mul_two_pi {Nγ k : ℕ} (hk0 : 0 < k) (hk : k < Nγ) :
     ∀ m : ℤ, 2 * Real.pi * (k : ℝ) / (Nγ : ℝ) ≠ (m : ℝ) * (2 * Real.pi) := by
@@ -481,8 +488,9 @@ theorem azimuthalTrapz_trigPoly_eq_momentS {M Nγ : ℕ} (hM : M + 1 < Nγ)
     (fun k hk ↦ azimuthalTrapz_cos_mul_sin (by rw [Finset.mem_range] at hk; omega))
     (fun k hk ↦ azimuthalTrapz_sin_mul_sin (by rw [Finset.mem_range] at hk; omega)) g A B ψ τ hg
 
-/-- Shifted-index invariance between `\eqref{equ:integral:B}` ($\gamma_j = 2\pi(j - 1)/N_\gamma$)
-and Algorithm 3 ($\gamma_i = 2\pi i/N_\gamma$) for any $2\pi$-periodic function $f$. -/
+/-- Shifted-index invariance between Eq. (18) ($\gamma_j = 2\pi(j - 1)/N_\gamma$,
+`Manuscript.tex:659`) and Algorithm 3 ($\gamma_i = 2\pi i/N_\gamma$, `Manuscript.tex:1018`) for any
+$2\pi$-periodic function $f$. -/
 theorem azimuthalTrapz_trigPoly_shifted_eq (Nγ : ℕ) (f : ℝ → ℝ)
     (hf : Function.Periodic f (2 * Real.pi)) :
     (2 * Real.pi / (Nγ : ℝ)) *
@@ -529,8 +537,8 @@ theorem azimuthalTrapz_trigPoly_witness :
 
 /-! ### Exactness of Algorithm 3 and unconditional degree-1 octahedral theorem -/
 
-/-- Exactness of Algorithm 3 (`\eqref{equ:integral:B}`): whenever the spherical harmonic
-interpolant at `(rotatedTheta θ φ ψ γ_i, rotatedPhi θ φ ψ γ_i)` matches a degree-$M$
+/-- Exactness of Algorithm 3 (Eqs. (17)-(18), `Manuscript.tex:617-660`): whenever the spherical
+harmonic interpolant at `(rotatedTheta θ φ ψ γ_i, rotatedPhi θ φ ψ γ_i)` matches a degree-$M$
 trigonometric polynomial $g(\psi, \gamma, \tau)$ ($M + 1 < N_\gamma$), pairing
 `azimuthalTrapzVec0`/`C`/`S` with `fvals` recovers `azimuthalMoment0`/`C`/`S`. -/
 theorem dotProduct_azimuthalTrapzVec_eq_moments (NS NQ M Nγ : ℕ) (hM : M + 1 < Nγ)

@@ -1,5 +1,7 @@
 # Quadratic Truncated Random Return in Distributional LQR (`arXiv:2510.23332v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ruyi Teng, Dan Wang, Wei Chen, and Yulong Gao, *Quadratic Truncated Random Return in Distributional LQR: Positive Definiteness, Density, and Log-Concavity*, `arXiv:2510.23332v1` (2025-10-27), compiled from `main.tex` (with `Sec/intro.tex`, `Sec/problem.tex`, `Sec/main-results.tex`, `Sec/example.tex`, `Sec/conclusion.tex`).
 
 ## Formalization Notes

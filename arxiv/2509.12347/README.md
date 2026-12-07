@@ -1,5 +1,7 @@
 # Graph Coloring Below Guarantees via Co-Triangle Packing (`arXiv:2509.12347`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Shyan Akmal** and **Tomohiro Koana**, *Graph Coloring Below Guarantees via Co-Triangle Packing* (`arXiv:2509.12347v1`).
 
 All 13 compiled definitions, observations, propositions, claims, lemmas, and theorems of the paper (`arXiv:2509.12347v1`) are formalized unconditionally in `namespace Papers.arxiv_2509_12347` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`, zero `admit`, zero `native_decide`, and zero new axioms or megatheorems.

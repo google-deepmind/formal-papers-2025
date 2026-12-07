@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Dongwei Zhao, Stefanos Delikaraoglou, Vladimir Dvorkin, Alberto J. Lamadrid L., and Audun
    Botterud, "Optimizing Bidding Curves for Renewable Energy in Two-Settlement Electricity
-   Markets", arXiv:2501.18732 (v1), https://arxiv.org/abs/2501.18732, DOI:
+   Markets", arXiv:2501.18732 (v2), https://arxiv.org/abs/2501.18732, DOI:
    10.1109/PMAPS70385.2026.11762301. Original paper copyright (c) 2026 the authors, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,12 +17,12 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Unrestricted-Variable LP Representation of Day-Ahead Market Clearing (`arXiv:2501.18732v1`)
+# Unrestricted-Variable LP Representation of Day-Ahead Market Clearing (`arXiv:2501.18732v2`)
 
 Formalizes the finite-dimensional unrestricted-variable linear programming (LP) matrix
 representation of the lower-level day-ahead market (DAM) clearing problem (`\label{prob:DA}`,
 `\eqref{eq:dabalance}`--`\eqref{eq:darp_b}`) from Zhao, Delikaraoglou, Dvorkin, Lamadrid L., and
-Botterud (`arXiv:2501.18732v1`, Sections 2.2 and 5.1):
+Botterud (`arXiv:2501.18732v2`, Sections 2.2 and 5.1):
 
 1. **Discrete-time boundary and shift operators**: `prevInit`, `nextSeries`, and discrete
    summation-by-parts (`sum_mul_prevSeries_zero`), together with nodal incidence summation
@@ -49,7 +49,7 @@ Botterud (`arXiv:2501.18732v1`, Sections 2.2 and 5.1):
 
 ## Source correspondence
 
-- `Main_text.tex` (`arXiv:2501.18732v1`):
+- `Main_text.tex` (`arXiv:2501.18732v2`):
   - Section 2.2 (`\label{prob:DA}`, `\eqref{eq:dabalance}`--`\eqref{eq:darp_b}`) and Section 5.1
     (`\label{section:givenprice}`, `\subsection{Solution Method}`).
 

@@ -17,10 +17,10 @@ public import PaperLib.Analysis.ODE.LyapunovComparison
 /-!
 # Stability Analysis and Input-to-State Stability of Tracking Error (Lemma 4 & Proposition 1)
 
-Formalizes Section 4 (`\label{sec:stability}`, lines 453–527) of Cohen, Lavretsky, and Ames
+Formalizes Section 4 (lines 453–527) of Cohen, Lavretsky, and Ames
 (`arXiv:2509.04220v1`):
 
-1. **Tracking error (`\eqref{eq:tracking-error}`) and boundedness under safety (Lemma 4,
+1. **Tracking error (Eq. (34)) and boundedness under safety (Lemma 4,
    `main.tex:459-464`)**: `trackingError` and `trackingError_bounded_of_safe`, showing that when
    the desired output trajectory $y_{\mathrm{d}}(t)$ is bounded on $[0, \infty)$, forward
    invariance of $\mathcal{S}$ (`multiECBF_output_box_invariant`) guarantees boundedness of
@@ -31,38 +31,46 @@ Formalizes Section 4 (`\label{sec:stability}`, lines 453–527) of Cohen, Lavret
    proofs that $\beta(r, s) = \sqrt{r/\rho}\, e^{-\frac{\gamma}{2} s}$ is class $\mathcal{KL}$
    (`isClassKL_trackingClassKL`) and $\iota(\mu) = \frac{\mu}{2\sqrt{\gamma\rho\sigma}}$ is
    class $\mathcal{K}$ (`isClassK_trackingGainBound`).
-3. **ISS tracking error bound (Proposition 1, `\eqref{eq:tracking-bound}`,
+3. **ISS tracking error bound (Proposition 1, Eq. (37),
    `main.tex:476-527`)**: `lyapunov_dissipation_closedFormTV`, `iss_tracking_bound_of_filter_bound`,
    `continuousOn_multiECBFFilterTermTV`, `mem_multiECBFSafeSet_of_isTimeVaryingClosedLoopSol`,
    `iss_tracking_bound_of_compact_safeSet` (for compact safe set $\mathcal{S}$),
-   `iss_tracking_bound_of_bounded_traj` (for a priori bounded trajectories, `main.tex:527`), and
-   `iss_tracking_bound_global_sup`.
+   `iss_tracking_bound_of_bounded_traj` (for a priori bounded trajectories, `main.tex:527`),
+   `iss_tracking_bound_global_sup`, and
+   `iss_tracking_bound_global_sup_of_compact_safeSet_of_bdd_kd`.
 
 ## Source correspondence
 
 - `main.tex` (Section 4, lines 453–527):
-  - Eq. `\eqref{eq:tracking-error}`: `trackingError`.
+  - Eq. (34): `trackingError`.
   - Lemma 4 (`main.tex:459-464`): `trackingError_bounded_of_safe`.
-  - Eqs. `\eqref{eq:tracking-lyap}`–`\eqref{eq:tracking-kd}` and Proposition 1
-    (`\label{prop:tracking}`, `\eqref{eq:tracking-bound}`, `main.tex:465-527`):
+  - Eqs. (35)–(36) and Proposition 1 (Eq. (37), `main.tex:465-527`):
     `multiECBFClosedFormControllerTV`, `multiECBFFilterTermTV`, `trackingClassKL`,
     `trackingGainBound`, `isClassK_trackingGainBound`, `isClassKL_trackingClassKL`,
     `IsTimeVaryingClosedLoopSol`, `trajectoryFilterSupNorm`, `globalFilterSupNorm`,
     `lyapunov_dissipation_closedFormTV`, `iss_tracking_bound_of_filter_bound`,
     `continuousOn_multiECBFFilterTermTV`, `mem_multiECBFSafeSet_of_isTimeVaryingClosedLoopSol`,
     `iss_tracking_bound_of_compact_safeSet`, `iss_tracking_bound_of_bounded_traj`,
-    `iss_tracking_bound_global_sup`.
+    `iss_tracking_bound_global_sup`,
+    `iss_tracking_bound_global_sup_of_compact_safeSet_of_bdd_kd`.
 
 ## Formalization Notes
 
 - In `main.tex:454`, the desired output trajectory is typeset as
   `\mathbf{y}_{\mathrm{d}} : \mathbb{R}_{\geq 0} \rightarrow \mathbb{R}^n` instead of
-  `\mathbb{R}^m`, whereas `\eqref{eq:tracking-error}` subtracts `\mathbf{y}_{\mathrm{d}}(t)` from
+  `\mathbb{R}^m`, whereas Eq. (34) subtracts `\mathbf{y}_{\mathrm{d}}(t)` from
   `\mathbf{y}(\mathbf{x}) \in \mathbb{R}^m`. All declarations here type `yd : ℝ → EuclideanSpace ℝ
   (Fin m)`.
+- In Proposition 1 (`main.tex:476-525`), compactness of $\mathcal{S}$ alone does not imply
+  $\sup_{t \ge 0} \|k_{\mathrm{cbf}}(x(t), t)\| < \infty$ for unbounded time-varying
+  $k_{\mathrm{d}}$ (`errata_tracking_global_sup_unbounded` in `ErrataWitnesses.lean`).
+  `iss_tracking_bound_of_compact_safeSet` uses the running finite-horizon supremum
+  `trajectoryFilterSupNorm`, while `iss_tracking_bound_global_sup_of_compact_safeSet_of_bdd_kd`
+  establishes the global $L^\infty([0, \infty))$ bound under uniform boundedness of
+  $k_{\mathrm{d}}$ on $\mathcal{S} \times [0, \infty)$.
 -/
 
-@[expose] public section
+public section
 
 open Dynamics Filter Matrix ODE Optimization Set Topology
 open scoped RealInnerProductSpace
@@ -75,8 +83,8 @@ section TrackingBounded
 
 variable {n m : ℕ}
 
-/-- Output tracking error $e(x, t) := y(x) - y_{\mathrm{d}}(t)$ (`\eqref{eq:tracking-error}`). -/
-noncomputable def trackingError (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
+/-- Output tracking error $e(x, t) := y(x) - y_{\mathrm{d}}(t)$ (Eq. (34)). -/
+@[expose] noncomputable def trackingError (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (yd : ℝ → EuclideanSpace ℝ (Fin m)) (x : EuclideanSpace ℝ (Fin n)) (t : ℝ) :
     EuclideanSpace ℝ (Fin m) :=
   y x - yd t
@@ -144,9 +152,9 @@ section ComparisonFunctions
 
 variable {n m : ℕ}
 
-/-- Time-varying closed-form safety filter $k(x, t) = u^*(x, t)$ (`\label{prop:tracking}`,
+/-- Time-varying closed-form safety filter $k(x, t) = u^*(x, t)$ (Proposition 1,
 `main.tex:477`). -/
-noncomputable def multiECBFClosedFormControllerTV (sys : ControlAffineSystem n m)
+@[expose] noncomputable def multiECBFClosedFormControllerTV (sys : ControlAffineSystem n m)
     (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (r : Fin m → ℕ) (hr : ∀ i : Fin m, 0 < r i)
     (α : ∀ i : Fin m, Fin (r i) → ℝ) (yMin yMax : Fin m → ℝ)
@@ -157,7 +165,7 @@ noncomputable def multiECBFClosedFormControllerTV (sys : ControlAffineSystem n m
 /-- Safety-filter intervention term
 $k_{\mathrm{cbf}}(x, t) := \sum_{i=1}^m (\underline{\lambda}_i(x, t) - \overline{\lambda}_i(x, t))
 G(x)^{-1} b_i(x)$ (`main.tex:482-485`). -/
-noncomputable def multiECBFFilterTermTV (sys : ControlAffineSystem n m)
+@[expose] noncomputable def multiECBFFilterTermTV (sys : ControlAffineSystem n m)
     (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (r : Fin m → ℕ) (hr : ∀ i : Fin m, 0 < r i)
     (α : ∀ i : Fin m, Fin (r i) → ℝ) (yMin yMax : Fin m → ℝ)
@@ -194,14 +202,20 @@ theorem multiECBFClosedFormControllerTV_eq_add (sys : ControlAffineSystem n m)
       kd x t + multiECBFFilterTermTV sys y r hr α yMin yMax kd x t := rfl
 
 /-- Class $\mathcal{KL}$ decay function $\beta(r, s) := \sqrt{r / \rho}\, e^{-\frac{\gamma}{2} s}$
-(`\eqref{eq:tracking-bound}`, `main.tex:481`). -/
+(Eq. (37), `main.tex:481`). -/
 noncomputable def trackingClassKL (ρ γ r s : ℝ) : ℝ :=
   Real.sqrt (r / ρ) * Real.exp (-(γ / 2) * s)
 
+theorem trackingClassKL_def (ρ γ r s : ℝ) :
+    trackingClassKL ρ γ r s = Real.sqrt (r / ρ) * Real.exp (-(γ / 2) * s) := by rfl
+
 /-- Class $\mathcal{K}$ ISS disturbance gain $\iota(\mu) := \frac{\mu}{2 \sqrt{\gamma \rho \sigma}}$
-(`\eqref{eq:tracking-bound}`, `main.tex:481`). -/
+(Eq. (37), `main.tex:481`). -/
 noncomputable def trackingGainBound (γ ρ σ μ : ℝ) : ℝ :=
   μ / (2 * Real.sqrt (γ * ρ * σ))
+
+theorem trackingGainBound_def (γ ρ σ μ : ℝ) :
+    trackingGainBound γ ρ σ μ = μ / (2 * Real.sqrt (γ * ρ * σ)) := by rfl
 
 /-- $\iota(\mu) = \frac{\mu}{2\sqrt{\gamma\rho\sigma}}$ is class $\mathcal{K}$ whenever
 $\gamma, \rho, \sigma > 0$. -/
@@ -242,7 +256,7 @@ variable {n m : ℕ}
 
 /-- Global forward trajectory of the nonautonomous closed-loop system
 $\dot{x}(t) = f(x(t)) + g(x(t)) k(x(t), t)$ on $[0, \infty)$ inside `E_set`. -/
-def IsTimeVaryingClosedLoopSol (sys : ControlAffineSystem n m)
+@[expose] def IsTimeVaryingClosedLoopSol (sys : ControlAffineSystem n m)
     (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (r : Fin m → ℕ) (hr : ∀ i : Fin m, 0 < r i)
     (α : ∀ i : Fin m, Fin (r i) → ℝ) (yMin yMax : Fin m → ℝ)
@@ -261,13 +275,20 @@ def IsTimeVaryingClosedLoopSol (sys : ControlAffineSystem n m)
 noncomputable def trajectoryFilterSupNorm (kcbf : ℝ → EuclideanSpace ℝ (Fin m)) (t : ℝ) : ℝ :=
   sSup (Set.range fun s : Icc (0 : ℝ) t ↦ ‖kcbf s.1‖)
 
+theorem trajectoryFilterSupNorm_def (kcbf : ℝ → EuclideanSpace ℝ (Fin m)) (t : ℝ) :
+    trajectoryFilterSupNorm kcbf t =
+      sSup (Set.range fun s : Icc (0 : ℝ) t ↦ ‖kcbf s.1‖) := by rfl
+
 /-- Global $L^\infty([0, \infty))$ supremum norm $\sup_{s \ge 0} \|k_{\mathrm{cbf}}(s)\|$. -/
 noncomputable def globalFilterSupNorm (kcbf : ℝ → EuclideanSpace ℝ (Fin m)) : ℝ :=
   sSup (Set.range fun s : Ici (0 : ℝ) ↦ ‖kcbf s.1‖)
 
+theorem globalFilterSupNorm_def (kcbf : ℝ → EuclideanSpace ℝ (Fin m)) :
+    globalFilterSupNorm kcbf = sSup (Set.range fun s : Ici (0 : ℝ) ↦ ‖kcbf s.1‖) := by rfl
+
 /-- Continuous linear map $v \mapsto \frac{\partial V}{\partial x}(z, s)\, g(z)\, v$ appearing in
-`\eqref{eq:tracking-kd}` (`main.tex:471`), formed directly from `fderiv ℝ V (z, s)`. -/
-noncomputable def lyapunovControlGrad (sys : ControlAffineSystem n m)
+Eq. (36) (`main.tex:471`), formed directly from `fderiv ℝ V (z, s)`. -/
+@[expose] noncomputable def lyapunovControlGrad (sys : ControlAffineSystem n m)
     (V : EuclideanSpace ℝ (Fin n) × ℝ → ℝ)
     (z : EuclideanSpace ℝ (Fin n)) (s : ℝ) :
     EuclideanSpace ℝ (Fin m) →L[ℝ] ℝ :=
@@ -285,7 +306,7 @@ theorem lyapunovControlGrad_apply (sys : ControlAffineSystem n m)
       fderiv ℝ V (z, s) (WithLp.toLp 2 (sys.g z *ᵥ v.ofLp), 0) := rfl
 
 /-- The operator norm of `lyapunovControlGrad sys V z s` equals the Euclidean norm of the row
-vector $\frac{\partial V}{\partial x}(z, s)\, g(z) \in \mathbb{R}^m$ (`\eqref{eq:tracking-kd}`). -/
+vector $\frac{\partial V}{\partial x}(z, s)\, g(z) \in \mathbb{R}^m$ (Eq. (36)). -/
 theorem norm_lyapunovControlGrad_eq (sys : ControlAffineSystem n m)
     (V : EuclideanSpace ℝ (Fin n) × ℝ → ℝ)
     (z : EuclideanSpace ℝ (Fin n)) (s : ℝ) :
@@ -310,7 +331,7 @@ theorem norm_lyapunovControlGrad_eq (sys : ControlAffineSystem n m)
 /-- **Lyapunov right-derivative dissipation inequality (`main.tex:489-512`)**:
 Along any trajectory of the closed-loop system with time-varying closed-form safety filter
 $k(x, t) = k_{\mathrm{d}}(x, t) + k_{\mathrm{cbf}}(x, t)$, an ISS tracking Lyapunov function $V$
-satisfying `\eqref{eq:tracking-kd}` obeys
+satisfying Eq. (36) obeys
 $\dot{V}(x(s), s) \le -\gamma V(x(s), s) + \frac{\|k_{\mathrm{cbf}}(x(s), s)\|^2}{4\sigma}$. -/
 theorem lyapunov_dissipation_closedFormTV (sys : ControlAffineSystem n m)
     (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
@@ -896,7 +917,7 @@ theorem mem_multiECBFSafeSet_of_isTimeVaryingClosedLoopSol (sys : ControlAffineS
     exact ecbfSafeSet_invariant_along_timeVaryingSol sys (hr i) hE (hpoly i) (hf i) hh_up
       hrel_up hx.1 hx.2.1 hx.2.2 (fun s hs ↦ (hfeas s hs i).2) (hx₀.2 i) t ht
 
-/-- **Proposition 1 (`\label{prop:tracking}`, `\eqref{eq:tracking-bound}`, `main.tex:476-525`)**:
+/-- **Proposition 1 (Eq. (37), `main.tex:476-525`)**:
 Under the conditions of Theorem 3 with $G(x) = B(x)^\top B(x)$, when the multi-ECBF safe set
 $\mathcal{S} \subseteq E_{\mathrm{set}}$ is compact, $x_0 \in \mathcal{S}$, and the nominal
 tracking controller $k_{\mathrm{d}}$ is jointly continuous on $E_{\mathrm{set}} \times [0, \infty)$,
@@ -966,7 +987,7 @@ theorem iss_tracking_bound_of_compact_safeSet (sys : ControlAffineSystem n m)
 
 /-- **ISS tracking bound for a priori bounded trajectories (`main.tex:527`)**:
 When $\mathcal{S}$ is not assumed compact, if the trajectory $x(t)$ remains in a compact subset
-$K \subseteq E_{\mathrm{set}}$, the exact same ISS tracking bound `\eqref{eq:tracking-bound}`
+$K \subseteq E_{\mathrm{set}}$, the exact same ISS tracking bound (Eq. (37))
 holds. -/
 theorem iss_tracking_bound_of_bounded_traj (sys : ControlAffineSystem n m)
     (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
@@ -1020,7 +1041,7 @@ theorem iss_tracking_bound_of_bounded_traj (sys : ControlAffineSystem n m)
     hρ hγ hσ hV_lower hV_diss hx ht hM_nn fun s hs ↦ ?_
   exact le_csSup hbdd ⟨⟨s, hs⟩, rfl⟩
 
-/-- **Global $L^\infty([0, \infty))$ ISS tracking bound (`\eqref{eq:tracking-bound}`)**:
+/-- **Global $L^\infty([0, \infty))$ ISS tracking bound (Eq. (37))**:
 When the filter intervention is globally bounded on $[0, \infty)$, the uniform bound with
 `globalFilterSupNorm` holds for all $t \ge 0$. -/
 theorem iss_tracking_bound_global_sup (sys : ControlAffineSystem n m)
@@ -1055,13 +1076,11 @@ theorem iss_tracking_bound_global_sup (sys : ControlAffineSystem n m)
     hρ hγ hσ hV_lower hV_diss hx ht hM_nn fun s hs ↦ ?_
   exact le_csSup hbdd ⟨⟨s, hs.1⟩, rfl⟩
 
-/-- **Sharp global $L^\infty([0, \infty))$ repair of Proposition 1 (`\label{prop:tracking}`,
-`\eqref{eq:tracking-bound}`, Formalization Notes §2)**: when
-$\mathcal{S} \subseteq E_{\mathrm{set}}$ is compact
-and the nominal tracking controller $k_{\mathrm{d}}$ is uniformly bounded on
-$\mathcal{S} \times [0, \infty)$, the safety-filter intervention $k_{\mathrm{cbf}}(x(s), s)$ is
-**provably** globally bounded on $[0, \infty)$ and the literal global $L^\infty([0, \infty))$ ISS
-bound `\eqref{eq:tracking-bound}` holds for all $t \ge 0$. -/
+/-- **Sharp global $L^\infty([0, \infty))$ repair of Proposition 1 (Eq. (37), Formalization Notes
+§2)**: when $\mathcal{S} \subseteq E_{\mathrm{set}}$ is compact and the nominal tracking controller
+$k_{\mathrm{d}}$ is uniformly bounded on $\mathcal{S} \times [0, \infty)$, the safety-filter
+intervention $k_{\mathrm{cbf}}(x(s), s)$ is **provably** globally bounded on $[0, \infty)$ and the
+literal global $L^\infty([0, \infty))$ ISS bound (Eq. (37)) holds for all $t \ge 0$. -/
 theorem iss_tracking_bound_global_sup_of_compact_safeSet_of_bdd_kd (sys : ControlAffineSystem n m)
     (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (r : Fin m → ℕ) (hr : ∀ i : Fin m, 0 < r i)

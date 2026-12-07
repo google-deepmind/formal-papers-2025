@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arka Adhikari, Joscha Henheik, Marius Lemm,
    Tom Wessel, "Uniform-in-temperature locality estimates for weakly interacting quantum
-   systems", arXiv:2508.15907 (v1), https://arxiv.org/abs/2508.15907v1. Original paper copyright
+   systems", arXiv:2508.15907 (v2), https://arxiv.org/abs/2508.15907v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 Configuration weights with and without observable insertions, cluster splitting across
 non-$R$-connected regions, supercluster decompositions into maximally $R$-connected components,
 the swapping cancellation theorem for observables in different superclusters, and supercluster
-slice resummation, matching Section 3.3 (`sec:cluster`) of `arXiv:2508.15907v1`.
+slice resummation, matching Section 3.3 (`sec:cluster`) of `arXiv:2508.15907v2`.
 
 ## Main declarations
 
@@ -36,7 +36,7 @@ slice resummation, matching Section 3.3 (`sec:cluster`) of `arXiv:2508.15907v1`.
 
 ## Source correspondence
 
-Formalizes `arXiv:2508.15907v1`, Section 3.3 (`sec:cluster`):
+Formalizes `arXiv:2508.15907v2`, Section 3.3 (`sec:cluster`):
 * `def:confsuppweight`, `lem:split-two-clusters` (`eq:clustersplit`), `defn:supercluster`,
   `thm:sum-over-superclusters-with-A-B-in-different-clusters-vanish`, and `lem:superclust`
   (`eq:coefficients` and `eq:lem-X-Y-in-same-super-cluster-second-term`).

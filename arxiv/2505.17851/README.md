@@ -1,5 +1,7 @@
 # Composite Binary Hypothesis Testing under Neyman-Pearson Framework (`arXiv:2505.17851v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This formalization establishes in Lean 4, **under standard Lean axioms** (`propext`,
 `Classical.choice`, `Quot.sound`), that the literal exact-realization claims of **Lemma 12**,
 **Theorem 3**, and **Corollary 4** in `arXiv:2505.17851v1` do not hold
@@ -20,30 +22,6 @@ and unconditionally.
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
-## Refuted Key Results
-
-- **Lemma 12 (Appendix B, `arXiv_SongDulekGezici.tex:976-978`, proof line `994`, `arXiv:2505.17851v1`)**:
-  Disproved by `Papers.arxiv_2505_17851.not_isSupportPointSignedMeasure_half_unitGaussian` (with
-  weak-$*$ total-variation collapse witness `Papers.arxiv_2505_17851.tendsto_collapseRadonMeasure_weakStar`),
-  inhabiting every standing and local hypothesis on `N(θ, 1)` over `Θ = [-1, 1]` via
-  `Papers.arxiv_2505_17851.isDensityFamily_unitGaussian`,
-  `Papers.arxiv_2505_17851.hasTVContinuousMutuallyAbsCont_unitGaussian`,
-  `Papers.arxiv_2505_17851.interior_powerSetContinuous_unitGaussian_eq_empty`, and
-  `Papers.arxiv_2505_17851.halfPowerMap_mem_powerSetContinuous_unitGaussian`.
-- **Theorem 3 (Section III-B, `arXiv_SongDulekGezici.tex:219-222`, `arXiv:2505.17851v1`)**:
-  Disproved by `Papers.arxiv_2505_17851.not_exists_genBayesRule_half_unitGaussian` at `p ≡ 1/2`
-  on `N(θ, 1)` over `Θ = [-1, 1]`.
-- **Corollary 4 (Section III-B, `arXiv_SongDulekGezici.tex:248-258`, `arXiv:2505.17851v1`)**:
-  Disproved by `Papers.arxiv_2505_17851.not_exists_detGenBayesRule_half_unitGaussian` (after
-  verifying the zero-probability boundary condition of Equation (3) via
-  `Papers.arxiv_2505_17851.volume_genBayesBoundary_unitGaussian_eq_zero`).
-
-All subsequent results in Sections IV–VI (Theorems 5, 8, 9, 10, 11; Corollaries 6, 7; and all
-Section IV–VI examples) are logically independent of Lemma 12, Theorem 3, and Corollary 4 and are
-proved unconditionally in Lean 4 under standard Lean axioms, while the literal exact-realization
-claims in Section III are replaced by the uniform-density and finite-space repairs in
-`StructuralResults.lean`.
-
 ## Formalization Notes
 
 The items below document mathematical discrepancies and statement refinements identified while
@@ -52,10 +30,10 @@ Binary Hypothesis Testing under Neyman-Pearson Framework"*, `arXiv:2505.17851v1`
 (`arXiv_SongDulekGezici.tex`). Every counterexample and repair is
 proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-1. **Weak-$*$ cancellation in Lemma 12 (Appendix B, `arXiv_SongDulekGezici.tex:976`,
-   proof at `arXiv_SongDulekGezici.tex:994`) and refutation of literal
-   Theorem 3 (`arXiv_SongDulekGezici.tex:219`)
-   and Corollary 4 (`arXiv_SongDulekGezici.tex:248`),
+1. **Weak-$*$ cancellation in Lemma 12 (Appendix B, `arXiv_SongDulekGezici.tex:976-978`,
+   proof at `arXiv_SongDulekGezici.tex:994`) and literal
+   Theorem 3 (Section III-B, `arXiv_SongDulekGezici.tex:219-222`)
+   and Corollary 4 (Section III-B, `arXiv_SongDulekGezici.tex:248-258`),
    `arXiv:2505.17851v1`**:
    - *Discrepancy*: The proof of Lemma 12 (`arXiv_SongDulekGezici.tex:994`) normalizes signed Radon
      support measures $\nu_n$ on $\Theta$ to $|\nu_n| = 1$, applies Prohorov's theorem separately
@@ -67,25 +45,27 @@ proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
      `collapseRadonMeasure n = (1/2) (\delta_{1/(n+1)} - \delta_0)` on $[0, 1]$ satisfies
      `‖collapseRadonMeasure n‖ = 1` (`norm_collapseRadonMeasure`), while both Jordan parts converge
      weakly-$*$ to `(1/2) \delta_0` (`collapseRadonMeasure_parts_norm_and_weakStar`) so
-     `collapseRadonMeasure n` converges weakly-$*$ to `0` (`tendsto_collapseRadonMeasure_weakStar`,
+     `collapseRadonMeasure n` converges weakly-$*$ to `0` (`Papers.arxiv_2505_17851.tendsto_collapseRadonMeasure_weakStar`,
      `weakStar_limit_collapseRadonMeasure_unique`).
    - *Counterexamples to literal claims*: In the unit-variance Gaussian location model
      $N(\theta, 1)$ over $\Theta = [-1, 1]$ (satisfying all standing and local hypotheses of
-     Lemma 12, Theorem 3, and Corollary 4, verified by `isDensityFamily_unitGaussian`,
-     `hasTVContinuousMutuallyAbsCont_unitGaussian`,
-     `interior_powerSetContinuous_unitGaussian_eq_empty`,
-     `halfPowerMap_mem_powerSetContinuous_unitGaussian`, and
-     `volume_genBayesBoundary_unitGaussian_eq_zero`), the constant power function $p \equiv 1/2$
+     Lemma 12, Theorem 3, and Corollary 4, verified by `Papers.arxiv_2505_17851.isDensityFamily_unitGaussian`,
+     `Papers.arxiv_2505_17851.hasTVContinuousMutuallyAbsCont_unitGaussian`,
+     `Papers.arxiv_2505_17851.interior_powerSetContinuous_unitGaussian_eq_empty`,
+     `Papers.arxiv_2505_17851.halfPowerMap_mem_powerSetContinuous_unitGaussian`, and
+     the zero-probability boundary condition of Equation (3) via
+     `Papers.arxiv_2505_17851.volume_genBayesBoundary_unitGaussian_eq_zero`), the constant power function $p \equiv 1/2$
      is not a signed-measure support point of $\mathcal{P}$ and cannot be realized by any
      (randomized or deterministic) generalized Bayes rule with mutually singular probability
      priors $\pi^+ \perp \pi^-$:
      - `Papers.arxiv_2505_17851.not_isSupportPointSignedMeasure_half_unitGaussian` (Lemma 12,
-       `arXiv_SongDulekGezici.tex:976`);
+       `arXiv_SongDulekGezici.tex:976-978`);
      - `Papers.arxiv_2505_17851.not_exists_genBayesRule_half_unitGaussian` (Theorem 3,
-       `arXiv_SongDulekGezici.tex:219`);
+       `arXiv_SongDulekGezici.tex:219-222`);
      - `Papers.arxiv_2505_17851.not_exists_detGenBayesRule_half_unitGaussian` (Corollary 4,
-       `arXiv_SongDulekGezici.tex:248`).
-   - *Repairs*: `Papers/arxiv_2505_17851/StructuralResults.lean` replaces the literal claims with:
+       `arXiv_SongDulekGezici.tex:248-258`).
+   - *Repairs*: `Papers/arxiv_2505_17851/StructuralResults.lean` replaces the literal exact-realization
+     claims in Section III with:
      1. Exact realization for support points (`realized_by_genBayesRule_of_isSupportPointSignedMeasure`,
         `realized_by_detGenBayesRule_of_isSupportPointSignedMeasure`) and for finite nontrivial $\Theta$
         (`realized_by_genBayesRule_of_finite`, `realized_by_detGenBayesRule_of_finite`);
@@ -93,9 +73,9 @@ proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
         Bayes rules inside $\mathcal{P}$ whenever $\mathrm{int}(\mathcal{P}) = \emptyset$
         (`dense_genBayesRule_powerSetContinuous`, `dense_detGenBayesRule_powerSetContinuous`),
         via Bishop–Phelps (`PaperLib.Analysis.LocallyConvex.BishopPhelps`).
-   - *Independence of Sections IV–VI*: Subsequent results (Theorems 5, 8, 9, 10, 11; Corollaries
-     6, 7; and all Section IV–VI examples) do not depend on Lemma 12, Theorem 3, or Corollary 4
-     and are formalized unconditionally under standard Lean axioms.
+   - *Independence of Sections IV–VI*: Subsequent results in Sections IV–VI (Theorems 5, 8, 9, 10, 11; Corollaries
+     6, 7; and all Section IV–VI examples) are logically independent of Lemma 12, Theorem 3, and Corollary 4
+     and are proved unconditionally in Lean 4 under standard Lean axioms.
 
 2. **Monotonicity parameter condition for prospect weighting $\omega_v$
    (Equation (5), `arXiv_SongDulekGezici.tex:293`–`304`, `arXiv:2505.17851v1`)**:

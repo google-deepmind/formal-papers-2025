@@ -14,7 +14,7 @@ import Mathlib.Tactic.Ring
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Valery Asiryan, "On the Irreducibility of
-   the Cuboid Polynomial $P_{a,u}(t)$", arXiv:2510.07643 (v1), https://arxiv.org/abs/2510.07643.
+   the Cuboid Polynomial $P_{a,u}(t)$", arXiv:2510.07643 (v2), https://arxiv.org/abs/2510.07643.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 This module provides the ternary square parametrization $M^2 = k^2 + 8n^2$ and the $2$-adic
 descent reduction to $E_0 : y^2 = x(x+1)(x+9)$ used in the $p = 2$ case of Key Lemma (`lem:gcd`)
 in Section 3 of Valery Asiryan, *On the Irreducibility of the Cuboid Polynomial $P_{a,u}(t)$*
-(`arXiv:2510.07643v1`), under standard Lean axioms.
+(`arXiv:2510.07643v2`), under standard Lean axioms.
 
 ## Main declarations
 

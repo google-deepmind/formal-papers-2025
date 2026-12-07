@@ -1,6 +1,8 @@
-# Coinductive Well-Foundedness (`arXiv:2506.16433v1`)
+# Coinductive Well-Foundedness (`arXiv:2506.16433v2`)
 
-Lean 4 formalization of Iosif Petrakis, *Coinductive well-foundedness* (`arXiv:2506.16433v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Iosif Petrakis, *Coinductive well-foundedness* (`arXiv:2506.16433v2`).
 Every compiled definition, example, remark, proposition, theorem, and corollary in
 `Constructive_LNP2.tex` (Sections 2–6) is formalized inside
 `namespace Papers.arxiv_2506_16433` under **standard Lean axioms** (`propext`,
@@ -10,7 +12,7 @@ Every compiled definition, example, remark, proposition, theorem, and corollary 
 
 The notes below record three statement discrepancies encountered while formalizing the compiled source
 `Constructive_LNP2.tex` of Iosif Petrakis, *Coinductive
-well-foundedness* (`arXiv:2506.16433v1`), together with their Lean 4 counterexamples on canonical
+well-foundedness* (`arXiv:2506.16433v2`), together with their Lean 4 counterexamples on canonical
 carriers inside `namespace Papers.arxiv_2506_16433` and the corresponding adjusted formulations proved
 under standard Lean axioms.
 
@@ -140,7 +142,7 @@ under standard Lean axioms.
 - **Title**: *Coinductive well-foundedness*
 - **Author(s)**: Iosif Petrakis
 - **Copyright**: Copyright © 2025 Iosif Petrakis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.16433 (`arXiv:2506.16433v1`); arXiv math.LO (2025)
+- **Source**: https://arxiv.org/abs/2506.16433 (`arXiv:2506.16433v2`); arXiv math.LO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -171,7 +173,7 @@ All declarations are exported through `Papers/arxiv_2506_16433.lean` inside
   `RelFamily.negNat_pr₁_preservesLt_of_isExistsWF`) are proved directly from Peano induction and
   coinductive well-foundedness without *ex falso quodlibet*.
 - **Statement discrepancies**: Three minor statement discrepancies in Section 6 of
-  `arXiv:2506.16433v1` (the product inequality typo in Proposition 6.4(iii), the ordinal-sum
+  `arXiv:2506.16433v2` (the product inequality typo in Proposition 6.4(iii), the ordinal-sum
   coproduct remark following Proposition 6.4, and the implicit non-degeneracy side conditions for
   $\mathrm{pr}_1^{\mathcal{X}} \notin \mathbf{StrExtFunRel}$ in Proposition 6.7(i)) are documented
   with compiling counterexamples and adjusted formulations in `## Formalization Notes`.
@@ -186,4 +188,4 @@ All declarations are exported through `Papers/arxiv_2506_16433.lean` inside
 | `Papers/arxiv_2506_16433/ExistsWellFoundedSets.lean` | Section 6, Part 1 (`1620–1737`) | Category `SetExtIneqRel` (`IsDichotomous`, `IsStrong`, `StrExtFunRel`); `CoindStep`, `IsExistsWF`, `IsForallWF`, `IsForallOrWF`, and full subcategory `ExistsWFSet`; minimal-logic irreflexivity and strong emptiness of subsets without minimal elements and descending sequence ranges; pullback along `StrExtFunRel`, subsets, Boolean object `ExistsWFSet.bool2`, binary products `ExistsWFSet.prod` + `prodBinaryFanIsLimit` (`\label{prp: basic2}`(i)–(iii)), and `rawProdNe` counterexamples. |
 | `Papers/arxiv_2506_16433/SumAndLexWellFounded.lean` | Section 6, Part 2 (`1698–1783`) | Ordinal sum `SetExtIneqRel.sum` and `ExistsWFSet.sum` (`\label{prp: basic2}`(iv)); coproduct counterexamples (`not_isColimit_sumBinaryCofan_existsWFSet_nat`) and categorical coproduct proofs for `SetExtIneq.sum` (`sumBinaryCofanIsColimit`) and `ExistsWFSet.disjSum` (`disjSumBinaryCofanIsColimit`); lexicographic product `SetExtIneqRel.lexProd` and `ExistsWFSet.lexProd` with strongness, dichotomy, and projection benchmarks. |
 | `Papers/arxiv_2506_16433/SigmaWellFoundedSets.lean` | Section 6, Part 3 (`1785–1925`) | Indexed families `RelFamily` over `SetExtIneqRel` with transport coherences, `fiberIso`, `const`, and `two`; Sigma-set `RelFamily.sigma`, first projection `RelFamily.pr₁` with exact $<$-preservation criterion `pr₁_preservesLt_iff`, minimal-logic refutation `negNat_pr₁_preservesLt_of_isExistsWF`, and counterexamples `constUnitNatPr₁` / `constLeNatNatPr₁`; closure under strongness, dichotomy, and $\exists$-well-foundedness (`RelFamily.sigma_isExistsWF`, `ExistsWFSet.sigma`); canonical isomorphism `RelFamily.twoSigmaIsoSum` / `ExistsWFSet.twoSigmaIsoSum` ($\sum_{i \in \mathbb{2}} \mathcal{X}_i \cong \mathcal{X} + \mathcal{Y}$). |
-| `Papers/arxiv_2506_16433.lean` | Umbrella | Re-exports all six modules formalizing `arXiv:2506.16433v1`. |
+| `Papers/arxiv_2506_16433.lean` | Umbrella | Re-exports all six modules formalizing `arXiv:2506.16433v2`. |

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Getter, "Digital implementations of
-   deep feature extractors are intrinsically informative", arXiv:2502.15004 (v1),
+   deep feature extractors are intrinsically informative", arXiv:2502.15004 (v3),
    https://arxiv.org/abs/2502.15004, DOI: https://doi.org/10.1109/SampTA64769.2025.11133552.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,7 @@ public import Papers.arxiv_2502_15004.LCAConvolution
 
 This module formalizes the harmonic-analytic and additive-combinatorial ingredients of Theorem III.4
 and Appendix D of Max Getter, *"Digital implementations of deep feature extractors are intrinsically
-informative"* (`arXiv:2502.15004v1`):
+informative"* (`arXiv:2502.15004v3`):
 
 1. **Symmetric open and precompact dual neighborhoods** (`IsSymmetricOpenNhds`,
    `IsPrecompactSymmetricOpenNhds`, `exists_isPrecompactSymmetricOpenNhds_pow_eight_subset`,
@@ -42,7 +42,7 @@ informative"* (`arXiv:2502.15004v1`):
    $\xi \in \Gamma^2$).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter MeasureTheory Set Topology
@@ -67,12 +67,12 @@ private lemma set_pow_mono_left {s t : Set (PontryaginDual G)} (hst : s ⊆ t) (
 /-- A subset $\Gamma \subseteq \widehat{G}$ is a symmetric open neighborhood of the trivial
 character $1 \in \widehat{G}$ if $\Gamma$ is open, $1 \in \Gamma$, and $\Gamma^{-1} = \Gamma$
 (Theorem III.4, line 359). -/
-def IsSymmetricOpenNhds (Γ : Set (PontryaginDual G)) : Prop :=
+@[expose] def IsSymmetricOpenNhds (Γ : Set (PontryaginDual G)) : Prop :=
   IsOpen Γ ∧ (1 : PontryaginDual G) ∈ Γ ∧ Γ⁻¹ = Γ
 
 /-- A subset $\Gamma \subseteq \widehat{G}$ is a precompact symmetric open neighborhood of
 $1 \in \widehat{G}$ if it is a symmetric open neighborhood of $1$ with compact closure. -/
-def IsPrecompactSymmetricOpenNhds (Γ : Set (PontryaginDual G)) : Prop :=
+@[expose] def IsPrecompactSymmetricOpenNhds (Γ : Set (PontryaginDual G)) : Prop :=
   IsSymmetricOpenNhds Γ ∧ IsCompact (closure Γ)
 
 namespace IsSymmetricOpenNhds

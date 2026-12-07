@@ -1,7 +1,9 @@
-# Interpretable and Flexible Non-Intrusive Reduced-Order Models Using Reproducing Kernel Hilbert Spaces (`arXiv:2506.10224v1`)
+# Interpretable and Flexible Non-Intrusive Reduced-Order Models Using Reproducing Kernel Hilbert Spaces (`arXiv:2506.10224v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical theory, structural derivations, and *a posteriori* error
-and stability estimates of `arXiv:2506.10224v1` under standard Lean axioms.
+and stability estimates of `arXiv:2506.10224v2` under standard Lean axioms.
 
 ## Formalization Notes
 
@@ -10,13 +12,13 @@ in the compiled source of:
 
 - Alejandro N. Diaz, Shane A. McQuarrie, John T. Tencer, and Patrick J. Blonigan,
   *Interpretable and flexible non-intrusive reduced-order models using reproducing kernel Hilbert
-  spaces*, `arXiv:2506.10224v1` (DOI: https://doi.org/10.1016/j.cma.2026.118734).
+  spaces*, `arXiv:2506.10224v2` (DOI: https://doi.org/10.1016/j.cma.2026.118734).
 
 ---
 
 ### 1. Appendix C, Proposition C.1 (Equation (C.2), `main.tex` line 1913)
 
-#### Source location and statement (`arXiv:2506.10224v1`)
+#### Source location and statement (`arXiv:2506.10224v2`)
 
 In Appendix C (`main.tex` lines 1907–1916),
 Proposition C.1 compares the intrusive reduced-order model (ROM) trajectory $\tilde{\mathbf{q}}(t)$
@@ -97,7 +99,7 @@ This amended proposition is formalized and proved under standard Lean axioms as
 
 ### 2. Minor typesetting notation notes (no change to mathematical content)
 
-For completeness, three minor LaTeX symbol typos in Section 5 of `arXiv:2506.10224v1` are resolved
+For completeness, three minor LaTeX symbol typos in Section 5 of `arXiv:2506.10224v2` are resolved
 silently in the formalization to match the accompanying proofs:
 
 - **Theorem 5.1, Equation (5.6a) (`main.tex` line 1117)**: prints $\mathbf{g}'(\hat{\mathbf{q}}(t))$
@@ -113,7 +115,7 @@ silently in the formalization to match the accompanying proofs:
 - **Title**: *Interpretable and flexible non-intrusive reduced-order models using reproducing kernel Hilbert spaces*
 - **Author(s)**: Alejandro N Diaz, Shane A McQuarrie, John T Tencer, Patrick J Blonigan
 - **Copyright**: Copyright © 2026 Alejandro N Diaz, Shane A McQuarrie, John T Tencer, Patrick J Blonigan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.10224 (`arXiv:2506.10224v1`); DOI: https://doi.org/10.1016/j.cma.2026.118734; Computer Methods in Applied Mechanics and Engineering 452A (2026), 118734
+- **Source**: https://arxiv.org/abs/2506.10224 (`arXiv:2506.10224v2`); DOI: https://doi.org/10.1016/j.cma.2026.118734; Computer Methods in Applied Mechanics and Engineering 452A (2026), 118734
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -121,7 +123,7 @@ silently in the formalization to match the accompanying proofs:
 ## Scope & Overview
 
 This formalization covers the mathematical definitions, theorems, propositions, lemmas,
-corollaries, and algebraic derivations in Sections 2–5 and Appendices A–C of `arXiv:2506.10224v1`,
+corollaries, and algebraic derivations in Sections 2–5 and Appendices A–C of `arXiv:2506.10224v2`,
 proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Numbering below
 follows the independent per-section theorem/lemma/corollary counters declared in
 `main.tex` (lines 47–55).
@@ -247,7 +249,7 @@ in `Papers/arxiv_2506_10224/Defs.lean` and `Papers/arxiv_2506_10224/ModelReducti
 
 ## Section-to-Module Mapping
 
-| Source section (`arXiv:2506.10224v1`) | Lean module | Key declarations |
+| Source section (`arXiv:2506.10224v2`) | Lean module | Key declarations |
 |:--- |:--- |:--- |
 | Kronecker algebra, feature maps, Euler state types | `Papers.arxiv_2506_10224.Defs` | `vecKronecker`, `vecKronecker3`, `vecKronecker4`, `kronecker_mulVec_vecKronecker`, `linQuadFeatureMap`, `quarticFeatureMap`, `concatInputFeatureMap`, `fromCols_mulVec_linQuadFeatureMap`, `fromCols_mulVec_quarticFeatureMap`, `fromCols_mulVec_concatInputFeatureMap`, `EulerConservativeState`, `EulerSpecificVolumeState` |
 | Section 2.1 | `Papers.arxiv_2506_10224.KernelInterpolation` | `IsSymmetricKernel`, `sampleKernelMatrix`, `norm_nodalKernelComb_sq`, `scalarKernelObjective`, `regKernelMatrix`, `regKernelCoeffs`, `regKernelInterpolant`, `scalarKernelObjective_regKernelInterpolant_le`, `scalarKernelObjective_eq_iff`, `powerFunction_eq_sqrt`, `abs_sub_kernelInterpolant_le_powerFunction_mul_norm` |

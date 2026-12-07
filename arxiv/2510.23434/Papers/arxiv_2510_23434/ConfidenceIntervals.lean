@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aristotelis Epanomeritakis, Davide Viviano,
    "Learning What to Learn: Experimental Design when Combining Experimental with Observational
-   Evidence", arXiv:2510.23434 (v1), https://arxiv.org/abs/2510.23434v1. Public domain dedication
+   Evidence", arXiv:2510.23434 (v6), https://arxiv.org/abs/2510.23434v6. Public domain dedication
    under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
    warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
    formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -28,7 +28,7 @@ import TauCeti.Probability.Distributions.Gaussian.Transforms
 /-!
 # One-Sided Bias-Aware Confidence Intervals
 
-Formalization of Section 5.1 of `arXiv:2510.23434v1`:
+Formalization of Section 5.1 of `arXiv:2510.23434v6`:
 1. `lowerConfBound` and `lowerConfBound_eq`: worst-case `(1 - \eta)` one-sided lower confidence
    bound under ambiguity set `C`.
 2. `expectedExcessLengthFn`, `worstCaseExcessLength`, and `oracleExcessLength`: expected excess

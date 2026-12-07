@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Deepalakshmi D, Lisa Mathew, "Hexagonal
-   Picture Scanning Automata", arXiv:2508.07779, https://arxiv.org/abs/2508.07779. Original
+   Picture Scanning Automata", arXiv:2508.07779v1, https://arxiv.org/abs/2508.07779. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 This module formalizes Section 2 (Preliminaries: hexagonal pictures, bordered hexagonal pictures,
 and hexagonal picture languages) and Section 3 (Operations on hexagonal pictures) of
-Deepalakshmi D and Lisa Mathew, *Hexagonal Picture Scanning Automata* (`arXiv:2508.07779`).
+Deepalakshmi D and Lisa Mathew, *Hexagonal Picture Scanning Automata* (`arXiv:2508.07779v1`).
 
 ## Main definitions
 

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hengfeng Liu, Chunming Tang, Cuiling Fan,
-   "Capacity-Achieving Codes for Noisy Insertion Channels", arXiv:2509.24161 (v1),
-   https://arxiv.org/abs/2509.24161v1. Original paper copyright (c) 2026 the author(s), licensed
+   "Capacity-Achieving Codes for Noisy Insertion Channels", arXiv:2509.24161 (v2),
+   https://arxiv.org/abs/2509.24161v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Preliminaries, Descendant Cones, and Signatures for Noisy Insertion Channels
 
 This module formalizes Section 2 and the signature theory of Section 3 of Liu, Tang, and Fan,
-*Capacity-Achieving Codes for Noisy Insertion Channels* (`arXiv:2509.24161v1`):
+*Capacity-Achieving Codes for Noisy Insertion Channels* (`arXiv:2509.24161v2`):
 1. **Alphabet and complement operations**: fixed-point-free involutive complement operations
    `IsComplementOp`, the canonical complement $\overline{u} = q - 1 - u$ (`complSymbol`) on
    $\mathbb{Z}_q \cong \mathrm{Fin}\,q$ for even $q$, and string complementation `complWord`.
@@ -78,7 +78,7 @@ This module formalizes Section 2 and the signature theory of Section 3 of Liu, T
 
 ## Source correspondence
 
-* `Capacity-Achieving_Codes_for_Noisy_Insertion_Channels_20260311164203.tex` (`arXiv:2509.24161v1`):
+* `Capacity-Achieving_Codes_for_Noisy_Insertion_Channels_20260311164203.tex` (`arXiv:2509.24161v2`):
   * Section 2, Definition 1 (line 118): `IsComplementOp`, `complSymbol`,
     `isComplementOp_complSymbol`, `complWord`.
   * Section 2, Equations (1)–(3) (lines 124–152): `complInsertAt`, `tandemDupAt`,

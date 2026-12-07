@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Varonka, Kazuki Watanabe, "On
-   Piecewise Affine Reachability with Bellman Operators", arXiv:2502.19923 (v1),
-   https://arxiv.org/abs/2502.19923v1. Original paper copyright (c) 2026 the author(s), licensed
+   Piecewise Affine Reachability with Bellman Operators", arXiv:2502.19923 (v3),
+   https://arxiv.org/abs/2502.19923v3. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import Papers.arxiv_2502_19923.RationalFixedPoint
 /-!
 # Matrix Semigroups and Product Family Reachability
 
-Formalization of Section 3.3 of Varonka and Watanabe (`arXiv:2502.19923v1`),
+Formalization of Section 3.3 of Varonka and Watanabe (`arXiv:2502.19923v3`),
 connecting Bellman operator iterations on incomparable vectors (via tight actions) to the Product
 Family Reachability (PFR) problem over semigroups of rational substochastic matrices, and proving
 polynomial-time decidability in the single-matrix (unique tight action) case.

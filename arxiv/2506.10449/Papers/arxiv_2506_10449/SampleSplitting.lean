@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ezequiel Smucler, Ludovico Lanni, David
    Masip, "A note on the properties of the confidence set for the local average treatment effect
-   obtained by inverting the score test", arXiv:2506.10449, https://arxiv.org/abs/2506.10449.
+   obtained by inverting the score test", arXiv:2506.10449v1, https://arxiv.org/abs/2506.10449v1.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,18 +21,16 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Sample-Splitting Weak Law and DRML Estimator Consistency
 
 This module formalizes the sample-splitting moment convergence and consistency of the DRML point
-and variance estimators in Section 4 (`\label{sec:asymp}`, Equations
-`\eqref{eq:sample_split}`–`\eqref{eq:rates2}`, lines 173–194, and Appendix lines 375–381, 448) of
-Ezequiel Smucler, Ludovico Lanni, and David Masip, *"A note on the properties of the confidence
-set for the local average treatment effect obtained by inverting the score test"*
+and variance estimators in Section 4 (Equations (2)–(6), lines 173–194, and Appendix lines
+375–381, 448) of Ezequiel Smucler, Ludovico Lanni, and David Masip, *"A note on the properties of
+the confidence set for the local average treatment effect obtained by inverting the score test"*
 (`arXiv:2506.10449`):
 
 * `sampleSplit_psi_moments_tendstoInProb`: under independent auxiliary nuisance estimation
-  (`\eqref{eq:sample_split}`), almost-surely bounded outcomes (`\eqref{eq:Y_bounded}`), uniform
-  propensity positivity (`\eqref{eq:posit}`), and $L^2(P_0)$ nuisance consistency
-  (`\eqref{eq:rates2}`), the empirical first, second, and cross moments of
-  $\psi_{a,\widehat{\eta}}$ and $\psi_{b,\widehat{\eta}}$ converge in probability to their
-  population expectations under `P₀`.
+  (Equation (2)), almost-surely bounded outcomes (Equation (3)), uniform propensity positivity
+  (Equation (4)), and $L^2(P_0)$ nuisance consistency (Equation (6)), the empirical first, second,
+  and cross moments of $\psi_{a,\widehat{\eta}}$ and $\psi_{b,\widehat{\eta}}$ converge in
+  probability to their population expectations under `P₀`.
 * `drmlEst_tendstoInProb` and `drmlVarEst_tendstoInProb`: consistency
   $\widehat{\varphi}_n \xrightarrow{P_n} \varphi(P_0)$ and
   $\widehat{\sigma}_n^2 \xrightarrow{P_n} \sigma^2_{P_0}$ when $E_{P_0}\psi_{a,\eta_{P_0}} \ne 0$.
@@ -46,7 +44,7 @@ set for the local average treatment effect obtained by inverting the score test"
 ## Source correspondence
 
 * `scoreconfidence.tex` (`arXiv:2506.10449`):
-  * Lines 173–188 (`\eqref{eq:sample_split}`–`\eqref{eq:rates2}`) and Appendix lines 375–381:
+  * Lines 173–188 (Equations (2)–(6)) and Appendix lines 375–381:
     `sampleSplit_psi_moments_tendstoInProb`.
   * Lines 189–193 and Appendix line 448 ($\widehat{\sigma}^2 \convP \sigma^2_P$):
     `drmlEst_tendstoInProb`, `drmlVarEst_tendstoInProb`.
@@ -56,7 +54,7 @@ set for the local average treatment effect obtained by inverting the score test"
 None in the sample-splitting consistency arguments.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped BigOperators ENNReal NNReal Topology
@@ -68,21 +66,25 @@ namespace Papers.arxiv_2506_10449
 section SampleSplitWLLN
 
 private lemma measurable_outcome_obs {𝒳 : Type*} [MeasurableSpace 𝒳] :
-    Measurable (outcome (𝒳 := 𝒳)) :=
-  measurable_fst
+    Measurable (outcome (𝒳 := 𝒳)) := by
+  rw [show (outcome (𝒳 := 𝒳)) = Prod.fst from funext outcome_def]; exact measurable_fst
 
 private lemma measurable_covariate_obs {𝒳 : Type*} [MeasurableSpace 𝒳] :
-    Measurable (covariate (𝒳 := 𝒳)) :=
-  measurable_snd.comp (measurable_snd.comp measurable_snd)
+    Measurable (covariate (𝒳 := 𝒳)) := by
+  rw [show (covariate (𝒳 := 𝒳)) = fun o ↦ o.2.2.2 from funext covariate_def]
+  exact measurable_snd.comp (measurable_snd.comp measurable_snd)
 
 private lemma measurable_instrument_obs' {𝒳 : Type*} [MeasurableSpace 𝒳] :
-    Measurable (instrument (𝒳 := 𝒳)) :=
-  Measurable.ite ((measurable_fst.comp (measurable_snd.comp measurable_snd))
+    Measurable (instrument (𝒳 := 𝒳)) := by
+  rw [show (instrument (𝒳 := 𝒳)) = fun o ↦ if o.2.2.1 then 1 else 0 from
+    funext instrument_def]
+  exact Measurable.ite ((measurable_fst.comp (measurable_snd.comp measurable_snd))
     (MeasurableSet.singleton true)) measurable_const measurable_const
 
 private lemma measurable_treatment_obs' {𝒳 : Type*} [MeasurableSpace 𝒳] :
-    Measurable (treatment (𝒳 := 𝒳)) :=
-  Measurable.ite ((measurable_fst.comp measurable_snd) (MeasurableSet.singleton true))
+    Measurable (treatment (𝒳 := 𝒳)) := by
+  rw [show (treatment (𝒳 := 𝒳)) = fun o ↦ if o.2.1 then 1 else 0 from funext treatment_def]
+  exact Measurable.ite ((measurable_fst.comp measurable_snd) (MeasurableSet.singleton true))
     measurable_const measurable_const
 
 private lemma measurable_arm_eval {𝒳 : Type*} [MeasurableSpace 𝒳] {Ω' : Type*}
@@ -114,9 +116,13 @@ private lemma measurable_psiCore_joint {𝒳 : Type*} [MeasurableSpace 𝒳] {Ω
       instrumentSign q.2 / m q.1 q.2.2.2.1 (covariate q.2) *
         (y q.2 - f q.1 q.2.2.2.1 (covariate q.2)) +
         f q.1 true (covariate q.2) - f q.1 false (covariate q.2)) := by
-  have hsign : Measurable (fun q : Ω' × Obs 𝒳 ↦ instrumentSign q.2) :=
-    Measurable.ite ((measurable_fst.comp (measurable_snd.comp (measurable_snd.comp measurable_snd)))
-      (MeasurableSet.singleton true)) measurable_const measurable_const
+  have hsign : Measurable (fun q : Ω' × Obs 𝒳 ↦ instrumentSign q.2) := by
+    rw [show (fun q : Ω' × Obs 𝒳 ↦ instrumentSign q.2) =
+        fun q ↦ if q.2.2.2.1 then (1 : ℝ) else -1 from
+      funext fun q ↦ instrumentSign_def q.2]
+    exact Measurable.ite ((measurable_fst.comp (measurable_snd.comp
+      (measurable_snd.comp measurable_snd))) (MeasurableSet.singleton true))
+      measurable_const measurable_const
   exact (((hsign.div (measurable_arm_eval hm)).mul
     ((hy.comp measurable_snd).sub (measurable_arm_eval hf))).add
     ((hf true).comp (measurable_fst.prodMk (measurable_covariate_obs.comp measurable_snd)))).sub
@@ -199,8 +205,7 @@ private lemma sampleSplit_offDiag_integral_eq_zero
   dsimp only
   rw [integral_prod _ hinner_int]
   refine integral_eq_zero_of_ae (Eventually.of_forall fun _ ↦ ?_)
-  simp only [Pi.zero_apply]
-  rw [integral_const_mul]
+  simp only [Pi.zero_apply]; rw [integral_const_mul]
   have hzero : ∫ o₂, (F u o₂ - μF u) ∂P₀ = 0 := by
     rw [integral_sub (hF_int u) (integrable_const (μF u))]; simp [μF]
   rw [hzero, mul_zero]
@@ -210,9 +215,7 @@ private lemma integrable_sum_fin {α : Type*} [MeasurableSpace α] {μ : Measure
     Integrable (fun x ↦ ∑ i : Fin n, f i x) μ := by
   induction n with
   | zero => simp
-  | succ n ih =>
-    simp only [Fin.sum_univ_succ]
-    exact (hf 0).add (ih fun i ↦ hf i.succ)
+  | succ n ih => simp only [Fin.sum_univ_succ]; exact (hf 0).add (ih fun i ↦ hf i.succ)
 
 private lemma integral_sum_fin {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {n : ℕ} {f : Fin n → α → ℝ} (hf : ∀ i, Integrable (f i) μ) :
@@ -244,19 +247,15 @@ private lemma sampleSplit_empiricalMean_sub_condExp_tendstoInProb
   let μF : (n : ℕ) → Ξ n → ℝ := fun n u ↦ ∫ o, F n u o ∂P₀
   have hμF_meas (n : ℕ) : Measurable (μF n) :=
     (hF_meas n).stronglyMeasurable.integral_prod_right.measurable
-  have hF_int (n : ℕ) (u : Ξ n) : Integrable (F n u) P₀ := by
-    refine Integrable.of_bound
-      (((hF_meas n).comp (measurable_const.prodMk measurable_id)).aestronglyMeasurable) B ?_
-    filter_upwards [hS₀_ae] with o ho
-    simpa [Real.norm_eq_abs] using hF_bdd n u o ho
+  have hF_int (n : ℕ) (u : Ξ n) : Integrable (F n u) P₀ :=
+    Integrable.of_bound ((hF_meas n).comp
+        (measurable_const.prodMk measurable_id)).aestronglyMeasurable B
+      (by filter_upwards [hS₀_ae] with o ho; simpa [Real.norm_eq_abs] using hF_bdd n u o ho)
   have hμF_bdd (n : ℕ) (u : Ξ n) : |μF n u| ≤ B := by
-    calc |μF n u| ≤ ∫ o, |F n u o| ∂P₀ := abs_integral_le_integral_abs
-      _ ≤ ∫ _, B ∂P₀ := by
-        refine integral_mono_ae (hF_int n u).abs (integrable_const B) ?_
-        filter_upwards [hS₀_ae] with o ho
-        exact hF_bdd n u o ho
-      _ = B := by simp
-  intro ε hε
+    refine abs_integral_le_integral_abs.trans ((integral_mono_ae (hF_int n u).abs
+      (integrable_const B) ?_).trans_eq (by simp))
+    filter_upwards [hS₀_ae] with o ho; exact hF_bdd n u o ho
+  rw [tendstoInProb_iff]; intro ε hε
   have hbound (n : ℕ) (hn : 1 ≤ n) :
       (P n).real {ω | ε < |empiricalMean n (O n ω) (F n (ξ n ω)) - μF n (ξ n ω)|} ≤
         4 * B ^ 2 / (ε ^ 2 * n) := by
@@ -270,8 +269,7 @@ private lemma sampleSplit_empiricalMean_sub_condExp_tendstoInProb
       rw [hpre, ← Measure.map_apply (hO_meas n i) hS₀_meas.compl, hO_ident n i]
       exact ae_iff.mp hS₀_ae
     have hD_bdd (i : Fin n) : ∀ᵐ ω ∂(P n), |D i ω| ≤ 2 * B := by
-      filter_upwards [hS₀_obs i] with ω hω
-      dsimp [D]
+      filter_upwards [hS₀_obs i] with ω hω; dsimp [D]
       linarith [abs_sub (F n (ξ n ω) (O n ω i)) (μF n (ξ n ω)),
         hF_bdd n (ξ n ω) (O n ω i) hω, hμF_bdd n (ξ n ω)]
     have hD_prod_int (i j : Fin n) : Integrable (fun ω ↦ D i ω * D j ω) (P n) := by
@@ -307,10 +305,9 @@ private lemma sampleSplit_empiricalMean_sub_condExp_tendstoInProb
         integral_sum_fin fun i ↦ integrable_sum_fin fun j ↦ hD_prod_int i j]
       simp_rw [integral_sum_fin fun j ↦ hD_prod_int _ j]
       have hrow (i : Fin n) : ∑ j : Fin n, ∫ ω, D i ω * D j ω ∂(P n) ≤ 4 * B ^ 2 := by
-        rw [Finset.sum_eq_single i]
-        · exact hdiag i
-        · intro j _ hji; exact hoff i j hji.symm
-        · intro hi; exact absurd (Finset.mem_univ i) hi
+        rw [Finset.sum_eq_single i (fun j _ hji ↦ hoff i j hji.symm)
+          (fun hi ↦ absurd (Finset.mem_univ i) hi)]
+        exact hdiag i
       calc (n : ℝ)⁻¹ ^ 2 * ∑ i : Fin n, ∑ j : Fin n, ∫ ω, D i ω * D j ω ∂(P n)
         _ ≤ (n : ℝ)⁻¹ ^ 2 * ∑ _ : Fin n, (4 * B ^ 2) :=
           mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ ↦ hrow i) (sq_nonneg _)
@@ -376,7 +373,8 @@ private lemma ae_arm_le_of_ae_inst_le {𝒳 : Type*} [MeasurableSpace 𝒳]
     {m₀ f : Bool → 𝒳 → ℝ} {c_m C : ℝ}
     (hm_meas : ∀ z, Measurable (m₀ z)) (hm_sum : ∀ x, m₀ true x + m₀ false x = 1)
     (hm_ce : P₀[instrument | covarSigma 𝒳] =ᵐ[P₀] fun o ↦ m₀ true (covariate o))
-    (hc_m : 0 < c_m) (hm₀_pos : ∀ z x, c_m ≤ m₀ z x) (hf_meas : ∀ z, Measurable (f z))
+    (hc_m : 0 < c_m) (hm₀_pos : ∀ z, ∀ᵐ o ∂P₀, c_m ≤ m₀ z (covariate o))
+    (hf_meas : ∀ z, Measurable (f z))
     (hf_ae : ∀ᵐ o ∂P₀, |f o.2.2.1 (covariate o)| ≤ C) (z : Bool) :
     ∀ᵐ o ∂P₀, |f z (covariate o)| ≤ C := by
   let S : Set (Obs 𝒳) := {o | C < |f z (covariate o)|}
@@ -384,12 +382,13 @@ private lemma ae_arm_le_of_ae_inst_le {𝒳 : Type*} [MeasurableSpace 𝒳]
     ⟨{x : 𝒳 | C < |f z x|}, measurableSet_lt measurable_const
       (continuous_abs.measurable.comp (hf_meas z)), rfl⟩
   have hS_meas : MeasurableSet S := covarSigma_le _ hS_cov
-  have hm_int : Integrable (fun o : Obs 𝒳 ↦ m₀ z (covariate o)) P₀ :=
-    Integrable.of_bound ((hm_meas z).comp measurable_covariate_obs).aestronglyMeasurable 1
-      (Eventually.of_forall fun o ↦ by
-        rw [Real.norm_eq_abs, abs_of_pos (hc_m.trans_le (hm₀_pos z (covariate o)))]
-        cases z <;> linarith [hm_sum (covariate o),
-          hc_m.trans_le (hm₀_pos true (covariate o)), hc_m.trans_le (hm₀_pos false (covariate o))])
+  have hm_int : Integrable (fun o : Obs 𝒳 ↦ m₀ z (covariate o)) P₀ := by
+    refine Integrable.of_bound ((hm_meas z).comp measurable_covariate_obs).aestronglyMeasurable 1 ?_
+    filter_upwards [hm₀_pos true, hm₀_pos false] with o h1 h0
+    have hpos : 0 < m₀ z (covariate o) := by
+      cases z with | false => exact hc_m.trans_le h0 | true => exact hc_m.trans_le h1
+    rw [Real.norm_eq_abs, abs_of_pos hpos]
+    cases z <;> linarith [hm_sum (covariate o), hc_m.trans_le h1, hc_m.trans_le h0]
   have hinst_int : Integrable (instrument (𝒳 := 𝒳)) P₀ :=
     Integrable.of_bound measurable_instrument_obs'.aestronglyMeasurable 1
       (Eventually.of_forall fun ⟨_, _, b, _⟩ ↦ by cases b <;> simp)
@@ -411,7 +410,8 @@ private lemma ae_arm_le_of_ae_inst_le {𝒳 : Type*} [MeasurableSpace 𝒳]
         _ = 0 := setIntegral_eq_zero_of_ae_eq_zero (by
             filter_upwards [hf_ae] with o ho hoS
             rcases o with ⟨_, _, b, x⟩; cases b
-            · exact absurd (by simpa [S] using hoS : C < |f false x|) (not_lt.mpr ho)
+            · exact absurd (by simpa [S] using hoS : C < |f false x|)
+                (not_lt.mpr (by simpa only [covariate_mk] using ho))
             · simp)
     · calc ∫ o in S, m₀ true (covariate o) ∂P₀
         _ = ∫ o in S, P₀[instrument | covarSigma 𝒳] o ∂P₀ :=
@@ -421,11 +421,12 @@ private lemma ae_arm_le_of_ae_inst_le {𝒳 : Type*} [MeasurableSpace 𝒳]
             filter_upwards [hf_ae] with o ho hoS
             rcases o with ⟨_, _, b, x⟩; cases b
             · simp
-            · exact absurd (by simpa [S] using hoS : C < |f true x|) (not_lt.mpr ho))
+            · exact absurd (by simpa [S] using hoS : C < |f true x|)
+                (not_lt.mpr (by simpa only [covariate_mk] using ho)))
   have hcm_le : c_m * P₀.real S ≤ 0 := calc
     c_m * P₀.real S = ∫ _ in S, c_m ∂P₀ := by rw [setIntegral_const, smul_eq_mul, mul_comm]
     _ ≤ ∫ o in S, m₀ z (covariate o) ∂P₀ :=
-        setIntegral_mono integrableOn_const hm_int.integrableOn fun o ↦ hm₀_pos z (covariate o)
+        setIntegral_mono_ae integrableOn_const hm_int.integrableOn (hm₀_pos z)
     _ = 0 := hset_zero
   have hS_zero : P₀ S = 0 :=
     (measureReal_eq_zero_iff).mp
@@ -446,11 +447,13 @@ private lemma ae_le_condExp_bound {𝒳 : Type*} [MeasurableSpace 𝒳]
 private lemma trueNuisance_ae_bounds {𝒳 : Type*} [MeasurableSpace 𝒳]
     {P₀ : Measure (Obs 𝒳)} [IsProbabilityMeasure P₀]
     {m₀ r₀ g₀ : Bool → 𝒳 → ℝ} {c_m C_Y : ℝ}
-    (hnuis : IsTrueNuisance P₀ m₀ r₀ g₀) (hc_m : 0 < c_m) (hm₀_pos : ∀ z x, c_m ≤ m₀ z x)
+    (hnuis : IsTrueNuisance P₀ m₀ r₀ g₀) (hc_m : 0 < c_m)
+    (hm₀_pos : ∀ z, ∀ᵐ o ∂P₀, c_m ≤ m₀ z (covariate o))
     (hY_bdd : ∀ᵐ o ∂P₀, |outcome o| ≤ C_Y) :
     (0 ≤ C_Y) ∧
     (∀ z, ∀ᵐ o ∂P₀, |r₀ z (covariate o)| ≤ 1) ∧
     (∀ z, ∀ᵐ o ∂P₀, |g₀ z (covariate o)| ≤ C_Y) := by
+  rw [isTrueNuisance_iff] at hnuis
   rcases hnuis with ⟨hm_meas, hr_meas, hg_meas, hm_sum, hm_ce, hr_ce, hg_ce⟩
   obtain ⟨o₀, ho₀⟩ := Filter.Eventually.exists hY_bdd
   have hA_int : Integrable (treatment (𝒳 := 𝒳)) P₀ :=
@@ -549,7 +552,8 @@ private lemma integral_arm_sq_le {𝒳 : Type*} [MeasurableSpace 𝒳]
     {P₀ : Measure (Obs 𝒳)} [IsProbabilityMeasure P₀] {m₀ f : Bool → 𝒳 → ℝ} {c_m : ℝ}
     (hm_meas : ∀ z, Measurable (m₀ z)) (hm_sum : ∀ x, m₀ true x + m₀ false x = 1)
     (hm_ce : P₀[instrument | covarSigma 𝒳] =ᵐ[P₀] fun o ↦ m₀ true (covariate o))
-    (hc_m : 0 < c_m) (hm₀_pos : ∀ z x, c_m ≤ m₀ z x) (hf_meas : ∀ z, Measurable (f z))
+    (hc_m : 0 < c_m) (hm₀_pos : ∀ z, ∀ᵐ o ∂P₀, c_m ≤ m₀ z (covariate o))
+    (hf_meas : ∀ z, Measurable (f z))
     (hf_memLp : ∀ b, MemLp (fun o : Obs 𝒳 ↦ f b (covariate o)) 2 P₀) (z : Bool) :
     Real.sqrt (∫ o, (f z (covariate o)) ^ 2 ∂P₀) ≤
       Real.sqrt c_m⁻¹ * Real.sqrt (∫ o, (f o.2.2.1 (covariate o)) ^ 2 ∂P₀) := by
@@ -595,12 +599,14 @@ private lemma integral_arm_sq_le {𝒳 : Type*} [MeasurableSpace 𝒳]
       fun o ↦ instrument o * q true (covariate o) + (1 - instrument o) * q false (covariate o) := by
     ext ⟨_, _, b, _⟩; cases b <;> simp [q]
   have hm_q_int (b : Bool)
-    : Integrable (fun o : Obs 𝒳 ↦ m₀ b (covariate o) * q b (covariate o)) P₀ :=
-    (hq_int b).bdd_mul (c := 1) ((hm_meas b).comp measurable_covariate_obs).aestronglyMeasurable
-      (Eventually.of_forall fun o ↦ by
-        rw [Real.norm_eq_abs, abs_of_pos (hc_m.trans_le (hm₀_pos b (covariate o)))]
-        cases b <;> linarith [hm_sum (covariate o),
-          hc_m.trans_le (hm₀_pos true (covariate o)), hc_m.trans_le (hm₀_pos false (covariate o))])
+    : Integrable (fun o : Obs 𝒳 ↦ m₀ b (covariate o) * q b (covariate o)) P₀ := by
+    refine (hq_int b).bdd_mul (c := 1)
+      ((hm_meas b).comp measurable_covariate_obs).aestronglyMeasurable ?_
+    filter_upwards [hm₀_pos true, hm₀_pos false] with o h1 h0
+    have hpos : 0 < m₀ b (covariate o) := by
+      cases b with | false => exact hc_m.trans_le h0 | true => exact hc_m.trans_le h1
+    rw [Real.norm_eq_abs, abs_of_pos hpos]
+    cases b <;> linarith [hm_sum (covariate o), hc_m.trans_le h1, hc_m.trans_le h0]
   have htot_eq : ∫ o, (f o.2.2.1 (covariate o)) ^ 2 ∂P₀ =
       ∫ o, (m₀ true (covariate o) * q true (covariate o) +
         m₀ false (covariate o) * q false (covariate o)) ∂P₀ := by
@@ -609,16 +615,17 @@ private lemma integral_arm_sq_le {𝒳 : Type*} [MeasurableSpace 𝒳]
   have harm_le : ∫ o, (f z (covariate o)) ^ 2 ∂P₀ ≤
       c_m⁻¹ * ∫ o, (f o.2.2.1 (covariate o)) ^ 2 ∂P₀ := by
     rw [le_inv_mul_iff₀ hc_m, htot_eq, ← integral_const_mul]
-    refine integral_mono ((hq_int z).const_mul c_m)
-      ((hm_q_int true).add (hm_q_int false)) fun o ↦ ?_
+    refine integral_mono_ae ((hq_int z).const_mul c_m)
+      ((hm_q_int true).add (hm_q_int false)) ?_
+    filter_upwards [hm₀_pos true, hm₀_pos false] with o h1p h0p
     have h1 : 0 ≤ m₀ true (covariate o) * q true (covariate o) :=
-      mul_nonneg (hc_m.le.trans (hm₀_pos true (covariate o))) (sq_nonneg _)
+      mul_nonneg (hc_m.le.trans h1p) (sq_nonneg _)
     have h0 : 0 ≤ m₀ false (covariate o) * q false (covariate o) :=
-      mul_nonneg (hc_m.le.trans (hm₀_pos false (covariate o))) (sq_nonneg _)
+      mul_nonneg (hc_m.le.trans h0p) (sq_nonneg _)
     cases z
-    · exact (mul_le_mul_of_nonneg_right (hm₀_pos false (covariate o)) (sq_nonneg _)).trans
+    · exact (mul_le_mul_of_nonneg_right h0p (sq_nonneg _)).trans
         (le_add_of_nonneg_left h1)
-    · exact (mul_le_mul_of_nonneg_right (hm₀_pos true (covariate o)) (sq_nonneg _)).trans
+    · exact (mul_le_mul_of_nonneg_right h1p (sq_nonneg _)).trans
         (le_add_of_nonneg_right h0)
   calc Real.sqrt (∫ o, (f z (covariate o)) ^ 2 ∂P₀)
     _ ≤ Real.sqrt (c_m⁻¹ * ∫ o, (f o.2.2.1 (covariate o)) ^ 2 ∂P₀) := Real.sqrt_le_sqrt harm_le
@@ -626,14 +633,14 @@ private lemma integral_arm_sq_le {𝒳 : Type*} [MeasurableSpace 𝒳]
       Real.sqrt_mul (inv_nonneg.mpr hc_m.le) _
 
 private lemma psiCore_abs_le {𝒳 : Type*} {m f : Bool → 𝒳 → ℝ} {c_m C_y C_f y : ℝ}
-    (hc_m : 0 < c_m) (hm_pos : ∀ z x, c_m ≤ m z x) {o : Obs 𝒳}
+    (hc_m : 0 < c_m) {o : Obs 𝒳} (hm_pos : c_m ≤ m o.2.2.1 (covariate o))
     (hy : |y| ≤ C_y) (hf1 : |f true (covariate o)| ≤ C_f) (hf0 : |f false (covariate o)| ≤ C_f) :
     |instrumentSign o / m o.2.2.1 (covariate o) * (y - f o.2.2.1 (covariate o)) +
       f true (covariate o) - f false (covariate o)| ≤ c_m⁻¹ * (C_y + C_f) + 2 * C_f := by
   have hfz : |f o.2.2.1 (covariate o)| ≤ C_f := by cases o.2.2.1 <;> assumption
   have hsign : |instrumentSign o| = 1 := by rcases o with ⟨_, _, z, _⟩; cases z <;> simp
   have hm_ge : c_m ≤ |m o.2.2.1 (covariate o)| := by
-    rw [abs_of_pos (hc_m.trans_le (hm_pos _ _))]; exact hm_pos _ _
+    rw [abs_of_pos (hc_m.trans_le hm_pos)]; exact hm_pos
   have hdiv_le : |instrumentSign o / m o.2.2.1 (covariate o)| ≤ c_m⁻¹ := by
     rw [abs_div, hsign, ← one_div]; exact div_le_div₀ zero_le_one le_rfl hc_m hm_ge
   have hdiff_le : |y - f o.2.2.1 (covariate o)| ≤ C_y + C_f := by
@@ -657,8 +664,9 @@ private lemma inv_sub_abs_le {a b c : ℝ} (hc : 0 < c) (ha : c ≤ a) (hb : c �
   exact inv_anti₀ (mul_pos hc hc) (mul_le_mul ha hb hc.le ha_pos.le)
 
 private lemma psiCore_sub_abs_le {𝒳 : Type*} {m f m₀ f₀ : Bool → 𝒳 → ℝ} {c_m C_y C_f y : ℝ}
-    (hc_m : 0 < c_m) (hm_pos : ∀ z x, c_m ≤ m z x) (hm₀_pos : ∀ z x, c_m ≤ m₀ z x)
-    {o : Obs 𝒳} (hy : |y| ≤ C_y) (hf1 : |f₀ true (covariate o)| ≤ C_f)
+    (hc_m : 0 < c_m) {o : Obs 𝒳}
+    (hm_pos : c_m ≤ m o.2.2.1 (covariate o)) (hm₀_pos : c_m ≤ m₀ o.2.2.1 (covariate o))
+    (hy : |y| ≤ C_y) (hf1 : |f₀ true (covariate o)| ≤ C_f)
     (hf0 : |f₀ false (covariate o)| ≤ C_f) :
     |(instrumentSign o / m o.2.2.1 (covariate o) * (y - f o.2.2.1 (covariate o)) +
         f true (covariate o) - f false (covariate o)) -
@@ -670,7 +678,7 @@ private lemma psiCore_sub_abs_le {𝒳 : Type*} {m f m₀ f₀ : Bool → 𝒳 �
         |f false (covariate o) - f₀ false (covariate o)| := by
   have hfz : |f₀ o.2.2.1 (covariate o)| ≤ C_f := by cases o.2.2.1 <;> assumption
   have hsign : |instrumentSign o| = 1 := by rcases o with ⟨_, _, z, _⟩; cases z <;> simp
-  have hm_pos' : 0 < m o.2.2.1 (covariate o) := hc_m.trans_le (hm_pos _ _)
+  have hm_pos' : 0 < m o.2.2.1 (covariate o) := hc_m.trans_le hm_pos
   let t1 := instrumentSign o * (y - f₀ o.2.2.1 (covariate o)) *
     ((m o.2.2.1 (covariate o))⁻¹ - (m₀ o.2.2.1 (covariate o))⁻¹)
   let t2 := (instrumentSign o / m o.2.2.1 (covariate o)) *
@@ -681,12 +689,12 @@ private lemma psiCore_sub_abs_le {𝒳 : Type*} {m f m₀ f₀ : Bool → 𝒳 �
     (C_y + C_f) * c_m⁻¹ ^ 2 * |m o.2.2.1 (covariate o) - m₀ o.2.2.1 (covariate o)| := by
     dsimp [t1]; rw [abs_mul, abs_mul, hsign, one_mul, mul_assoc]
     exact mul_le_mul (by linarith [abs_sub y (f₀ o.2.2.1 (covariate o))])
-      (inv_sub_abs_le hc_m (hm_pos _ _) (hm₀_pos _ _)) (abs_nonneg _)
+      (inv_sub_abs_le hc_m hm_pos hm₀_pos) (abs_nonneg _)
       (by have : 0 ≤ C_f := (abs_nonneg _).trans hfz; have : 0 ≤ C_y :=
         (abs_nonneg _).trans hy; positivity)
   have ht2 : |t2| ≤ c_m⁻¹ * |f o.2.2.1 (covariate o) - f₀ o.2.2.1 (covariate o)| := by
     dsimp [t2]; rw [abs_mul, abs_div, hsign, abs_of_pos hm_pos', ← one_div]
-    exact mul_le_mul_of_nonneg_right (div_le_div₀ zero_le_one le_rfl hc_m (hm_pos _ _))
+    exact mul_le_mul_of_nonneg_right (div_le_div₀ zero_le_one le_rfl hc_m hm_pos)
       (abs_nonneg _)
   have hdecomp :
       (instrumentSign o / m o.2.2.1 (covariate o) * (y - f o.2.2.1 (covariate o)) +
@@ -710,7 +718,8 @@ private lemma l2_arm_combo_le {𝒳 : Type*} [MeasurableSpace 𝒳]
     {P₀ : Measure (Obs 𝒳)} [IsProbabilityMeasure P₀] {m₀ d1 d2 : Bool → 𝒳 → ℝ} {c_m c1 c2 : ℝ}
     (hm_meas : ∀ z, Measurable (m₀ z)) (hm_sum : ∀ x, m₀ true x + m₀ false x = 1)
     (hm_ce : P₀[instrument | covarSigma 𝒳] =ᵐ[P₀] fun o ↦ m₀ true (covariate o))
-    (hc_m : 0 < c_m) (hm₀_pos : ∀ z x, c_m ≤ m₀ z x) (hc1 : 0 ≤ c1) (hc2 : 0 ≤ c2)
+    (hc_m : 0 < c_m) (hm₀_pos : ∀ z, ∀ᵐ o ∂P₀, c_m ≤ m₀ z (covariate o))
+    (hc1 : 0 ≤ c1) (hc2 : 0 ≤ c2)
     (hd1_meas : ∀ z, Measurable (d1 z)) (hd2_meas : ∀ z, Measurable (d2 z))
     (hd1_memLp : ∀ z, MemLp (fun o : Obs 𝒳 ↦ d1 z (covariate o)) 2 P₀)
     (hd2_memLp : ∀ z, MemLp (fun o : Obs 𝒳 ↦ d2 z (covariate o)) 2 P₀)
@@ -790,6 +799,7 @@ private lemma sampleSplit_condMarkov_tendstoInProb
     (hξ_meas : ∀ n, Measurable (ξ n))
     (hSplit : ∀ n, IndepFun (ξ n) (O n) (P n)) :
     TendstoInProb P (fun n ω ↦ empiricalMean n (O n ω) (R n (ξ n ω))) := by
+  rw [tendstoInProb_iff] at herr_conv ⊢
   intro ε hε
   rw [Metric.tendsto_atTop]
   intro δ hδ
@@ -1037,14 +1047,13 @@ private lemma sampleSplit_psi_single_and_sq
     TendstoInProb P
       (fun n ω ↦ empiricalMean n (O n ω) (fun o ↦ (F n (ξ n ω) o) ^ 2) - ∫ o, (F₀ o) ^ 2 ∂P₀) := by
   have h0 : TendstoInProb P (fun _ _ ↦ Real.sqrt (∫ _ : Obs 𝒳, ((1 : ℝ) - 1) ^ 2 ∂P₀)) := by
-    intro ε hε; simp [hε.not_gt]
-  have h1 := sampleSplit_prod_moment_tendstoInProb hS₀_meas hS₀_ae hBF zero_le_one
-    hF_meas (fun _ ↦ measurable_const) hF₀_meas measurable_const
-    hF₀_bdd (fun _ _ ↦ by norm_num) hF_memLp (fun _ _ ↦ memLp_const 1)
-    hDF_conv h0 hO_meas hO_ident hO_indep hξ_meas hSplit
-  have h2 := sampleSplit_prod_moment_tendstoInProb hS₀_meas hS₀_ae hBF hBF
-    hF_meas hF_meas hF₀_meas hF₀_meas hF₀_bdd hF₀_bdd hF_memLp hF_memLp
-    hDF_conv hDF_conv hO_meas hO_ident hO_indep hξ_meas hSplit
+    rw [tendstoInProb_iff]; intro ε hε; simp [hε.not_gt]
+  have h1 := sampleSplit_prod_moment_tendstoInProb hS₀_meas hS₀_ae hBF zero_le_one hF_meas
+    (fun _ ↦ measurable_const) hF₀_meas measurable_const hF₀_bdd (fun _ _ ↦ by norm_num)
+    hF_memLp (fun _ _ ↦ memLp_const 1) hDF_conv h0 hO_meas hO_ident hO_indep hξ_meas hSplit
+  have h2 := sampleSplit_prod_moment_tendstoInProb hS₀_meas hS₀_ae hBF hBF hF_meas hF_meas hF₀_meas
+    hF₀_meas hF₀_bdd hF₀_bdd hF_memLp hF_memLp hDF_conv hDF_conv hO_meas hO_ident hO_indep
+    hξ_meas hSplit
   exact ⟨by simpa only [mul_one] using h1, by simpa only [← sq] using h2⟩
 
 private lemma psiA_diff_l2_le {𝒳 : Type*} [MeasurableSpace 𝒳]
@@ -1053,7 +1062,9 @@ private lemma psiA_diff_l2_le {𝒳 : Type*} [MeasurableSpace 𝒳]
     (hm₀_meas : ∀ z, Measurable (m₀ z)) (hr₀_meas : ∀ z, Measurable (r₀ z))
     (hm₀_sum : ∀ x, m₀ true x + m₀ false x = 1)
     (hm₀_ce : P₀[instrument | covarSigma 𝒳] =ᵐ[P₀] fun o ↦ m₀ true (covariate o))
-    (hc_m : 0 < c_m) (hm_pos : ∀ z x, c_m ≤ m z x) (hm₀_pos : ∀ z x, c_m ≤ m₀ z x)
+    (hc_m : 0 < c_m)
+    (hm_pos : ∀ᵐ o ∂P₀, c_m ≤ m o.2.2.1 (covariate o))
+    (hm₀_pos : ∀ z, ∀ᵐ o ∂P₀, c_m ≤ m₀ z (covariate o))
     (hm_meas : ∀ z, Measurable (m z)) (hr_meas : ∀ z, Measurable (r z))
     (hm_memLp : ∀ z, MemLp (fun o : Obs 𝒳 ↦ m z (covariate o)) 2 P₀)
     (hr_memLp : ∀ z, MemLp (fun o : Obs 𝒳 ↦ r z (covariate o)) 2 P₀)
@@ -1073,9 +1084,12 @@ private lemma psiA_diff_l2_le {𝒳 : Type*} [MeasurableSpace 𝒳]
     (fun z ↦ (hm_meas z).sub (hm₀_meas z)) (fun z ↦ (hr_meas z).sub (hr₀_meas z))
     (fun z ↦ (hm_memLp z).sub (hm₀_memLp z)) (fun z ↦ (hr_memLp z).sub (hr₀_memLp z))
     (hFA_meas.sub hA₀_meas) ?_
-  filter_upwards [hr₀_ae true, hr₀_ae false] with o ho1 ho0
+  filter_upwards [hr₀_ae true, hr₀_ae false, hm_pos, hm₀_pos true, hm₀_pos false]
+    with o ho1 ho0 hmp hm0t hm0f
+  have hm₀_o : c_m ≤ m₀ o.2.2.1 (covariate o) := by
+    cases o.2.2.1 with | false => exact hm0f | true => exact hm0t
   have htr : |treatment o| ≤ 1 := by rcases o with ⟨_, a, _, _⟩; cases a <;> simp
-  have hle := psiCore_sub_abs_le (f := r) hc_m hm_pos hm₀_pos htr ho1 ho0
+  have hle := psiCore_sub_abs_le (f := r) hc_m hmp hm₀_o htr ho1 ho0
   simpa only [psiA_def, one_add_one_eq_two] using hle
 
 private lemma psiB_diff_l2_le {𝒳 : Type*} [MeasurableSpace 𝒳]
@@ -1085,7 +1099,8 @@ private lemma psiB_diff_l2_le {𝒳 : Type*} [MeasurableSpace 𝒳]
     (hm₀_sum : ∀ x, m₀ true x + m₀ false x = 1)
     (hm₀_ce : P₀[instrument | covarSigma 𝒳] =ᵐ[P₀] fun o ↦ m₀ true (covariate o))
     (hc_m : 0 < c_m) (hCY_nn : 0 ≤ C_Y)
-    (hm_pos : ∀ z x, c_m ≤ m z x) (hm₀_pos : ∀ z x, c_m ≤ m₀ z x)
+    (hm_pos : ∀ᵐ o ∂P₀, c_m ≤ m o.2.2.1 (covariate o))
+    (hm₀_pos : ∀ z, ∀ᵐ o ∂P₀, c_m ≤ m₀ z (covariate o))
     (hm_meas : ∀ z, Measurable (m z)) (hg_meas : ∀ z, Measurable (g z))
     (hm_memLp : ∀ z, MemLp (fun o : Obs 𝒳 ↦ m z (covariate o)) 2 P₀)
     (hg_memLp : ∀ z, MemLp (fun o : Obs 𝒳 ↦ g z (covariate o)) 2 P₀)
@@ -1106,8 +1121,11 @@ private lemma psiB_diff_l2_le {𝒳 : Type*} [MeasurableSpace 𝒳]
     (fun z ↦ (hm_meas z).sub (hm₀_meas z)) (fun z ↦ (hg_meas z).sub (hg₀_meas z))
     (fun z ↦ (hm_memLp z).sub (hm₀_memLp z)) (fun z ↦ (hg_memLp z).sub (hg₀_memLp z))
     (hFB_meas.sub hB₀_meas) ?_
-  filter_upwards [hY_bdd, hg₀_ae true, hg₀_ae false] with o hoY ho1 ho0
-  have hle := psiCore_sub_abs_le (f := g) hc_m hm_pos hm₀_pos hoY ho1 ho0
+  filter_upwards [hY_bdd, hg₀_ae true, hg₀_ae false, hm_pos, hm₀_pos true, hm₀_pos false]
+    with o hoY ho1 ho0 hmp hm0t hm0f
+  have hm₀_o : c_m ≤ m₀ o.2.2.1 (covariate o) := by
+    cases o.2.2.1 with | false => exact hm0f | true => exact hm0t
+  have hle := psiCore_sub_abs_le (f := g) hc_m hmp hm₀_o hoY ho1 ho0
   simpa only [psiB_def, ← two_mul] using hle
 
 private lemma sampleSplit_psiA_arm {𝒳 : Type*} [MeasurableSpace 𝒳]
@@ -1120,7 +1138,9 @@ private lemma sampleSplit_psiA_arm {𝒳 : Type*} [MeasurableSpace 𝒳]
     (hm₀_meas : ∀ z, Measurable (m₀ z)) (hr₀_meas : ∀ z, Measurable (r₀ z))
     (hm₀_sum : ∀ x, m₀ true x + m₀ false x = 1)
     (hm₀_ce : P₀[instrument | covarSigma 𝒳] =ᵐ[P₀] fun o ↦ m₀ true (covariate o))
-    (hc_m : 0 < c_m) (hm₀_pos : ∀ z x, c_m ≤ m₀ z x) (hmHat_pos : ∀ n u z x, c_m ≤ mHat n u z x)
+    (hc_m : 0 < c_m)
+    (hm₀_pos : ∀ z, ∀ᵐ o ∂P₀, c_m ≤ m₀ z (covariate o))
+    (hmHat_pos : ∀ n u, ∀ᵐ o ∂P₀, c_m ≤ mHat n u o.2.2.1 (covariate o))
     (hr₀_ae : ∀ z, ∀ᵐ o ∂P₀, |r₀ z (covariate o)| ≤ 1)
     (hA₀_bdd : ∀ o ∈ S₀, |psiA m₀ r₀ o| ≤ c_m⁻¹ * 2 + 2)
     (hm₀_memLp : ∀ z, MemLp (fun o : Obs 𝒳 ↦ m₀ z (covariate o)) 2 P₀)
@@ -1152,13 +1172,13 @@ private lemma sampleSplit_psiA_arm {𝒳 : Type*} [MeasurableSpace 𝒳]
     (measurable_psiA_joint (Ω' := Unit) (m := fun _ ↦ m₀) (r := fun _ ↦ r₀)
       (fun z ↦ (hm₀_meas z).comp measurable_snd) (fun z ↦ (hr₀_meas z).comp measurable_snd)).comp
       ((measurable_const (a := ())).prodMk measurable_id)
-  have hA₀_memLp : MemLp (psiA m₀ r₀) 2 P₀ :=
-    MemLp.of_bound hA₀_meas.aestronglyMeasurable (c_m⁻¹ * 2 + 2)
-      (by filter_upwards [hS₀_ae] with o ho; simpa [Real.norm_eq_abs] using hA₀_bdd o ho)
+  have hA₀_memLp : MemLp (psiA m₀ r₀) 2 P₀ := MemLp.of_bound hA₀_meas.aestronglyMeasurable
+    (c_m⁻¹ * 2 + 2)
+    (by filter_upwards [hS₀_ae] with o ho; simpa [Real.norm_eq_abs] using hA₀_bdd o ho)
   have hDA_est (n : ℕ) (u : Ξ n) := psiA_diff_l2_le hm₀_meas hr₀_meas hm₀_sum hm₀_ce hc_m
     (hmHat_pos n u) hm₀_pos (fun z ↦ (hmHat_meas n z).comp (measurable_const.prodMk measurable_id))
-    (fun z ↦ (hrHat_meas n z).comp (measurable_const.prodMk measurable_id))
-    (hmHat_memLp n u) (hrHat_memLp n u) hm₀_memLp hr₀_memLp
+    (fun z ↦ (hrHat_meas n z).comp (measurable_const.prodMk measurable_id)) (hmHat_memLp n u)
+    (hrHat_memLp n u) hm₀_memLp hr₀_memLp
     ((hFA_meas n).comp (measurable_const.prodMk measurable_id)) hA₀_meas hr₀_ae
   have hFA_memLp (n : ℕ) (u : Ξ n) : MemLp (psiA (mHat n u) (rHat n u)) 2 P₀ := by
     have heq : psiA (mHat n u) (rHat n u) =
@@ -1166,12 +1186,12 @@ private lemma sampleSplit_psiA_arm {𝒳 : Type*} [MeasurableSpace 𝒳]
     rw [heq]; exact (hDA_est n u).1.add hA₀_memLp
   have hDA_conv : TendstoInProb P (fun n ω ↦
       Real.sqrt (∫ o, (psiA (mHat n (ξ n ω)) (rHat n (ξ n ω)) o - psiA m₀ r₀ o) ^ 2 ∂P₀)) :=
-    tendstoInProb_of_abs_le
-      ((hm_conv.const_mul (2 * c_m⁻¹ ^ 2)).add (hr_conv.const_mul (c_m⁻¹ + 2 * Real.sqrt c_m⁻¹)))
+    tendstoInProb_of_abs_le ((hm_conv.const_mul (2 * c_m⁻¹ ^ 2)).add
+      (hr_conv.const_mul (c_m⁻¹ + 2 * Real.sqrt c_m⁻¹)))
       fun n ω ↦ by rw [abs_of_nonneg (Real.sqrt_nonneg _)]; exact (hDA_est n (ξ n ω)).2
   have hA12 := sampleSplit_psi_single_and_sq hS₀_meas hS₀_ae (by positivity)
-    (F := fun n u ↦ psiA (mHat n u) (rHat n u)) (F₀ := psiA m₀ r₀)
-    hFA_meas hA₀_meas hA₀_bdd hFA_memLp hDA_conv hO_meas hO_ident hO_indep hξ_meas hSplit
+    (F := fun n u ↦ psiA (mHat n u) (rHat n u)) (F₀ := psiA m₀ r₀) hFA_meas hA₀_meas hA₀_bdd
+    hFA_memLp hDA_conv hO_meas hO_ident hO_indep hξ_meas hSplit
   exact ⟨hFA_meas, hA₀_meas, hFA_memLp, hDA_conv, hA12.1, hA12.2⟩
 
 private lemma sampleSplit_psiB_arm {𝒳 : Type*} [MeasurableSpace 𝒳]
@@ -1184,9 +1204,10 @@ private lemma sampleSplit_psiB_arm {𝒳 : Type*} [MeasurableSpace 𝒳]
     (hm₀_meas : ∀ z, Measurable (m₀ z)) (hg₀_meas : ∀ z, Measurable (g₀ z))
     (hm₀_sum : ∀ x, m₀ true x + m₀ false x = 1)
     (hm₀_ce : P₀[instrument | covarSigma 𝒳] =ᵐ[P₀] fun o ↦ m₀ true (covariate o))
-    (hc_m : 0 < c_m) (hCY_nn : 0 ≤ C_Y) (hm₀_pos : ∀ z x, c_m ≤ m₀ z x)
-    (hmHat_pos : ∀ n u z x, c_m ≤ mHat n u z x) (hY_bdd : ∀ᵐ o ∂P₀, |outcome o| ≤ C_Y)
-    (hg₀_ae : ∀ z, ∀ᵐ o ∂P₀, |g₀ z (covariate o)| ≤ C_Y)
+    (hc_m : 0 < c_m) (hCY_nn : 0 ≤ C_Y)
+    (hm₀_pos : ∀ z, ∀ᵐ o ∂P₀, c_m ≤ m₀ z (covariate o))
+    (hmHat_pos : ∀ n u, ∀ᵐ o ∂P₀, c_m ≤ mHat n u o.2.2.1 (covariate o))
+    (hY_bdd : ∀ᵐ o ∂P₀, |outcome o| ≤ C_Y) (hg₀_ae : ∀ z, ∀ᵐ o ∂P₀, |g₀ z (covariate o)| ≤ C_Y)
     (hB₀_bdd : ∀ o ∈ S₀, |psiB m₀ g₀ o| ≤ c_m⁻¹ * (2 * C_Y) + 2 * C_Y)
     (hm₀_memLp : ∀ z, MemLp (fun o : Obs 𝒳 ↦ m₀ z (covariate o)) 2 P₀)
     (hO_meas : ∀ n (i : Fin n), Measurable (fun ω ↦ O n ω i))
@@ -1222,8 +1243,8 @@ private lemma sampleSplit_psiB_arm {𝒳 : Type*} [MeasurableSpace 𝒳]
       (by filter_upwards [hS₀_ae] with o ho; simpa [Real.norm_eq_abs] using hB₀_bdd o ho)
   have hDB_est (n : ℕ) (u : Ξ n) := psiB_diff_l2_le hm₀_meas hg₀_meas hm₀_sum hm₀_ce hc_m hCY_nn
     (hmHat_pos n u) hm₀_pos (fun z ↦ (hmHat_meas n z).comp (measurable_const.prodMk measurable_id))
-    (fun z ↦ (hgHat_meas n z).comp (measurable_const.prodMk measurable_id))
-    (hmHat_memLp n u) (hgHat_memLp n u) hm₀_memLp hg₀_memLp
+    (fun z ↦ (hgHat_meas n z).comp (measurable_const.prodMk measurable_id)) (hmHat_memLp n u)
+    (hgHat_memLp n u) hm₀_memLp hg₀_memLp
     ((hFB_meas n).comp (measurable_const.prodMk measurable_id)) hB₀_meas hY_bdd hg₀_ae
   have hFB_memLp (n : ℕ) (u : Ξ n) : MemLp (psiB (mHat n u) (gHat n u)) 2 P₀ := by
     have heq : psiB (mHat n u) (gHat n u) =
@@ -1231,19 +1252,18 @@ private lemma sampleSplit_psiB_arm {𝒳 : Type*} [MeasurableSpace 𝒳]
     rw [heq]; exact (hDB_est n u).1.add hB₀_memLp
   have hDB_conv : TendstoInProb P (fun n ω ↦
       Real.sqrt (∫ o, (psiB (mHat n (ξ n ω)) (gHat n (ξ n ω)) o - psiB m₀ g₀ o) ^ 2 ∂P₀)) :=
-    tendstoInProb_of_abs_le
-      ((hm_conv.const_mul (2 * C_Y * c_m⁻¹ ^ 2)).add (hg_conv.const_mul (c_m⁻¹ +
-        2 * Real.sqrt c_m⁻¹)))
+    tendstoInProb_of_abs_le ((hm_conv.const_mul (2 * C_Y * c_m⁻¹ ^ 2)).add
+      (hg_conv.const_mul (c_m⁻¹ + 2 * Real.sqrt c_m⁻¹)))
       fun n ω ↦ by rw [abs_of_nonneg (Real.sqrt_nonneg _)]; exact (hDB_est n (ξ n ω)).2
   have hB12 := sampleSplit_psi_single_and_sq hS₀_meas hS₀_ae (by positivity)
-    (F := fun n u ↦ psiB (mHat n u) (gHat n u)) (F₀ := psiB m₀ g₀)
-    hFB_meas hB₀_meas hB₀_bdd hFB_memLp hDB_conv hO_meas hO_ident hO_indep hξ_meas hSplit
+    (F := fun n u ↦ psiB (mHat n u) (gHat n u)) (F₀ := psiB m₀ g₀) hFB_meas hB₀_meas hB₀_bdd
+    hFB_memLp hDB_conv hO_meas hO_ident hO_indep hξ_meas hSplit
   exact ⟨hFB_meas, hB₀_meas, hFB_memLp, hDB_conv, hB12.1, hB12.2⟩
 
-/-- **Sample-Splitting Moment Convergence** (`\eqref{eq:sample_split}`–`\eqref{eq:rates2}`):
+/-- **Sample-Splitting Moment Convergence** (Equations (2)–(6)):
 under i.i.d. observations `O n ω : Fin n → Obs 𝒳` with law `P₀`, nuisances
 `(mHat n (ξ n ω), rHat n (ξ n ω), gHat n (ξ n ω))` trained on an independent auxiliary sample
-`ξ n ω : Ξ n`, almost-surely bounded outcome `Y`, uniform propensity lower bound `c_m > 0`,
+`ξ n ω : Ξ n`, almost-surely bounded outcome `Y`, almost-sure propensity overlap `c_m > 0`,
 square-integrable estimated nuisances, and $L^2(P_0)$ nuisance consistency in probability, the
 empirical first, second, and cross moments of $\psi_{a,\widehat{\eta}}$ and
 $\psi_{b,\widehat{\eta}}$ converge in probability to their population counterparts under `P₀`. -/
@@ -1254,7 +1274,8 @@ theorem sampleSplit_psi_moments_tendstoInProb
     {O : (n : ℕ) → Ω n → Fin n → Obs 𝒳} {ξ : (n : ℕ) → Ω n → Ξ n}
     {mHat rHat gHat : (n : ℕ) → Ξ n → Bool → 𝒳 → ℝ} {m₀ r₀ g₀ : Bool → 𝒳 → ℝ} {c_m C_Y : ℝ}
     (hnuis : IsTrueNuisance P₀ m₀ r₀ g₀) (hc_m : 0 < c_m)
-    (hm₀_pos : ∀ z x, c_m ≤ m₀ z x) (hmHat_pos : ∀ n u z x, c_m ≤ mHat n u z x)
+    (hm₀_pos : ∀ z, ∀ᵐ o ∂P₀, c_m ≤ m₀ z (covariate o))
+    (hmHat_pos : ∀ n u, ∀ᵐ o ∂P₀, c_m ≤ mHat n u o.2.2.1 (covariate o))
     (hY_bdd : ∀ᵐ o ∂P₀, |outcome o| ≤ C_Y)
     (hO_meas : ∀ n (i : Fin n), Measurable (fun ω ↦ O n ω i))
     (hO_ident : ∀ n (i : Fin n), (P n).map (fun ω ↦ O n ω i) = P₀)
@@ -1285,52 +1306,58 @@ theorem sampleSplit_psi_moments_tendstoInProb
           psiB (mHat n (ξ n ω)) (gHat n (ξ n ω)) o) -
       ∫ o, psiA m₀ r₀ o * psiB m₀ g₀ o ∂P₀) := by
   obtain ⟨hCY_nn, hr₀_ae, hg₀_ae⟩ := trueNuisance_ae_bounds hnuis hc_m hm₀_pos hY_bdd
+  rw [isTrueNuisance_iff] at hnuis
   rcases hnuis with ⟨hm₀_meas, hr₀_meas, hg₀_meas, hm₀_sum, hm₀_ce, _, _⟩
-  obtain ⟨S₀, hS₀_meas, hS₀_ae, hS₀_Y, hS₀_r, hS₀_g⟩ :
+  obtain ⟨S₀, hS₀_meas, hS₀_ae, hS₀_Y, hS₀_r, hS₀_g, hS₀_m⟩ :
       ∃ S₀ : Set (Obs 𝒳), MeasurableSet S₀ ∧ (∀ᵐ o ∂P₀, o ∈ S₀) ∧
         (∀ o ∈ S₀, |outcome o| ≤ C_Y) ∧ (∀ o ∈ S₀, ∀ z, |r₀ z (covariate o)| ≤ 1) ∧
-        (∀ o ∈ S₀, ∀ z, |g₀ z (covariate o)| ≤ C_Y) := by
+        (∀ o ∈ S₀, ∀ z, |g₀ z (covariate o)| ≤ C_Y) ∧
+        (∀ o ∈ S₀, ∀ z, c_m ≤ m₀ z (covariate o)) := by
     refine ⟨{o | |outcome o| ≤ C_Y ∧ |r₀ true (covariate o)| ≤ 1 ∧ |r₀ false (covariate o)| ≤ 1 ∧
-      |g₀ true (covariate o)| ≤ C_Y ∧ |g₀ false (covariate o)| ≤ C_Y}, ?_, ?_, ?_, ?_, ?_⟩
-    · refine (measurableSet_le (continuous_abs.measurable.comp measurable_outcome_obs)
-        measurable_const).inter ((measurableSet_le (continuous_abs.measurable.comp
-        ((hr₀_meas true).comp measurable_covariate_obs)) measurable_const).inter
-        ((measurableSet_le (continuous_abs.measurable.comp
-        ((hr₀_meas false).comp measurable_covariate_obs)) measurable_const).inter
-        ((measurableSet_le (continuous_abs.measurable.comp
-        ((hg₀_meas true).comp measurable_covariate_obs)) measurable_const).inter
-        (measurableSet_le (continuous_abs.measurable.comp
-        ((hg₀_meas false).comp measurable_covariate_obs)) measurable_const))))
-    · exact hY_bdd.and ((hr₀_ae true).and ((hr₀_ae false).and ((hg₀_ae true).and (hg₀_ae false))))
+      |g₀ true (covariate o)| ≤ C_Y ∧ |g₀ false (covariate o)| ≤ C_Y ∧
+      c_m ≤ m₀ true (covariate o) ∧ c_m ≤ m₀ false (covariate o)}, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    · have mAbs {f : 𝒳 → ℝ} (hf : Measurable f) (C : ℝ) :
+          MeasurableSet {o : Obs 𝒳 | |f (covariate o)| ≤ C} :=
+        measurableSet_le (continuous_abs.measurable.comp (hf.comp measurable_covariate_obs))
+          measurable_const
+      have mLow {f : 𝒳 → ℝ} (hf : Measurable f) :
+          MeasurableSet {o : Obs 𝒳 | c_m ≤ f (covariate o)} :=
+        measurableSet_le measurable_const (hf.comp measurable_covariate_obs)
+      exact (measurableSet_le (continuous_abs.measurable.comp measurable_outcome_obs)
+        measurable_const).inter ((mAbs (hr₀_meas true) 1).inter ((mAbs (hr₀_meas false) 1).inter
+        ((mAbs (hg₀_meas true) C_Y).inter ((mAbs (hg₀_meas false) C_Y).inter
+        ((mLow (hm₀_meas true)).inter (mLow (hm₀_meas false)))))))
+    · exact hY_bdd.and ((hr₀_ae true).and ((hr₀_ae false).and ((hg₀_ae true).and
+        ((hg₀_ae false).and ((hm₀_pos true).and (hm₀_pos false))))))
     · exact fun _ ho ↦ ho.1
     · intro o ho z; cases z with | false => exact ho.2.2.1 | true => exact ho.2.1
-    · intro o ho z; cases z with | false => exact ho.2.2.2.2 | true => exact ho.2.2.2.1
+    · intro o ho z; cases z with | false => exact ho.2.2.2.2.1 | true => exact ho.2.2.2.1
+    · intro o ho z; cases z with | false => exact ho.2.2.2.2.2.2 | true => exact ho.2.2.2.2.2.1
   have hA₀_bdd : ∀ o ∈ S₀, |psiA m₀ r₀ o| ≤ c_m⁻¹ * 2 + 2 := fun o ho ↦ by
     have htr : |treatment o| ≤ 1 := by rcases o with ⟨_, a, _, _⟩; cases a <;> simp
     simpa only [psiA_def, one_add_one_eq_two, mul_one] using
-      psiCore_abs_le hc_m hm₀_pos htr (hS₀_r o ho true) (hS₀_r o ho false)
+      psiCore_abs_le hc_m (hS₀_m o ho o.2.2.1) htr (hS₀_r o ho true) (hS₀_r o ho false)
   have hB₀_bdd : ∀ o ∈ S₀, |psiB m₀ g₀ o| ≤ c_m⁻¹ * (2 * C_Y) + 2 * C_Y := fun o ho ↦ by
     simpa only [psiB_def, ← two_mul] using
-      psiCore_abs_le hc_m hm₀_pos (hS₀_Y o ho) (hS₀_g o ho true) (hS₀_g o ho false)
+      psiCore_abs_le hc_m (hS₀_m o ho o.2.2.1) (hS₀_Y o ho) (hS₀_g o ho true) (hS₀_g o ho false)
   have hm₀_memLp (z : Bool) : MemLp (fun o : Obs 𝒳 ↦ m₀ z (covariate o)) 2 P₀ := by
-    refine MemLp.of_bound ((hm₀_meas z).comp measurable_covariate_obs).aestronglyMeasurable 1
-      (Eventually.of_forall fun o ↦ ?_)
-    rw [Real.norm_eq_abs, abs_of_pos (hc_m.trans_le (hm₀_pos z (covariate o)))]
-    cases z <;> linarith [hm₀_sum (covariate o),
-      hc_m.trans_le (hm₀_pos true (covariate o)), hc_m.trans_le (hm₀_pos false (covariate o))]
-  obtain ⟨hFA_meas, hA₀_meas, hFA_memLp, hDA_conv, hA1, hA2⟩ := sampleSplit_psiA_arm
-    hS₀_meas hS₀_ae hm₀_meas hr₀_meas hm₀_sum hm₀_ce hc_m hm₀_pos hmHat_pos hr₀_ae hA₀_bdd
-    hm₀_memLp hO_meas hO_ident hO_indep hξ_meas hmHat_meas hrHat_meas hmHat_memLp hrHat_memLp
-    hSplit hm_conv hr_conv
-  obtain ⟨hFB_meas, hB₀_meas, hFB_memLp, hDB_conv, hB1, hB2⟩ := sampleSplit_psiB_arm
-    hS₀_meas hS₀_ae hm₀_meas hg₀_meas hm₀_sum hm₀_ce hc_m hCY_nn hm₀_pos hmHat_pos hY_bdd hg₀_ae
-    hB₀_bdd hm₀_memLp hO_meas hO_ident hO_indep hξ_meas hmHat_meas hgHat_meas hmHat_memLp
-    hgHat_memLp hSplit hm_conv hg_conv
+    refine MemLp.of_bound ((hm₀_meas z).comp measurable_covariate_obs).aestronglyMeasurable 1 ?_
+    filter_upwards [hm₀_pos true, hm₀_pos false] with o h1 h0
+    have hpos : 0 < m₀ z (covariate o) := by
+      cases z with | false => exact hc_m.trans_le h0 | true => exact hc_m.trans_le h1
+    rw [Real.norm_eq_abs, abs_of_pos hpos]
+    cases z <;> linarith [hm₀_sum (covariate o), hc_m.trans_le h1, hc_m.trans_le h0]
+  obtain ⟨hFA_meas, hA₀_meas, hFA_memLp, hDA_conv, hA1, hA2⟩ := sampleSplit_psiA_arm hS₀_meas hS₀_ae
+    hm₀_meas hr₀_meas hm₀_sum hm₀_ce hc_m hm₀_pos hmHat_pos hr₀_ae hA₀_bdd hm₀_memLp hO_meas
+    hO_ident hO_indep hξ_meas hmHat_meas hrHat_meas hmHat_memLp hrHat_memLp hSplit hm_conv hr_conv
+  obtain ⟨hFB_meas, hB₀_meas, hFB_memLp, hDB_conv, hB1, hB2⟩ := sampleSplit_psiB_arm hS₀_meas hS₀_ae
+    hm₀_meas hg₀_meas hm₀_sum hm₀_ce hc_m hCY_nn hm₀_pos hmHat_pos hY_bdd hg₀_ae hB₀_bdd hm₀_memLp
+    hO_meas hO_ident hO_indep hξ_meas hmHat_meas hgHat_meas hmHat_memLp hgHat_memLp hSplit hm_conv
+    hg_conv
   have hAB := sampleSplit_prod_moment_tendstoInProb hS₀_meas hS₀_ae (by positivity) (by positivity)
     (F := fun n u ↦ psiA (mHat n u) (rHat n u)) (G := fun n u ↦ psiB (mHat n u) (gHat n u))
-    (F₀ := psiA m₀ r₀) (G₀ := psiB m₀ g₀)
-    hFA_meas hFB_meas hA₀_meas hB₀_meas hA₀_bdd hB₀_bdd hFA_memLp hFB_memLp hDA_conv hDB_conv
-    hO_meas hO_ident hO_indep hξ_meas hSplit
+    (F₀ := psiA m₀ r₀) (G₀ := psiB m₀ g₀) hFA_meas hFB_meas hA₀_meas hB₀_meas hA₀_bdd hB₀_bdd
+    hFA_memLp hFB_memLp hDA_conv hDB_conv hO_meas hO_ident hO_indep hξ_meas hSplit
   exact ⟨hA1, hA2, hB1, hB2, hAB⟩
 
 /-- Consistency of the DRML estimator $\widehat{\varphi}_n \xrightarrow{P_n} \varphi(P_0)$
@@ -1341,10 +1368,9 @@ theorem drmlEst_tendstoInProb
     {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
     {P : (n : ℕ) → Measure (Ω n)} [∀ n, IsFiniteMeasure (P n)]
     {O : (n : ℕ) → Ω n → Fin n → Obs 𝒳}
-    {mHat rHat gHat : (n : ℕ) → Ω n → Bool → 𝒳 → ℝ}
-    {m₀ r₀ g₀ : Bool → 𝒳 → ℝ} {c_m : ℝ}
-    (hnuis : IsTrueNuisance P₀ m₀ r₀ g₀) (hc_m : 0 < c_m) (hm₀_pos : ∀ z x, c_m ≤ m₀ z x)
-    (hY_int : Integrable outcome P₀)
+    {mHat rHat gHat : (n : ℕ) → Ω n → Bool → 𝒳 → ℝ} {m₀ r₀ g₀ : Bool → 𝒳 → ℝ} {c_m : ℝ}
+    (hnuis : IsTrueNuisance P₀ m₀ r₀ g₀) (hc_m : 0 < c_m)
+    (hm₀_pos : ∀ z, ∀ᵐ o ∂P₀, c_m ≤ m₀ z (covariate o)) (hY_int : Integrable outcome P₀)
     (hg_int : ∀ z, Integrable (fun o : Obs 𝒳 ↦ g₀ z (covariate o)) P₀)
     (hr_int : ∀ z, Integrable (fun o : Obs 𝒳 ↦ r₀ z (covariate o)) P₀)
     (hμ_a_ne : ∫ o, psiA m₀ r₀ o ∂P₀ ≠ 0)
@@ -1355,13 +1381,12 @@ theorem drmlEst_tendstoInProb
     TendstoInProb P (fun n ω ↦
       drmlEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω) - lateFunctional P₀ r₀ g₀) := by
   rw [lateFunctional_eq_div_integral_psi hnuis hc_m hm₀_pos hY_int hg_int hr_int]
-  exact hB_conv.div_const_limit hμ_a_ne hA_conv
+  simpa only [drmlEst_def] using hB_conv.div_const_limit hμ_a_ne hA_conv
 
 private lemma drmlVarEst_num_tendstoInProb {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
     {P : (n : ℕ) → Measure (Ω n)} [∀ n, IsFiniteMeasure (P n)]
     {Φ A₂ B₂ M : (n : ℕ) → Ω n → ℝ} {φ₀ μa2 μb2 μab : ℝ}
-    (hΦ : TendstoInProb P (fun n ω ↦ Φ n ω - φ₀))
-    (hA₂ : TendstoInProb P (fun n ω ↦ A₂ n ω - μa2))
+    (hΦ : TendstoInProb P (fun n ω ↦ Φ n ω - φ₀)) (hA₂ : TendstoInProb P (fun n ω ↦ A₂ n ω - μa2))
     (hB₂ : TendstoInProb P (fun n ω ↦ B₂ n ω - μb2))
     (hM : TendstoInProb P (fun n ω ↦ M n ω - μab)) :
     TendstoInProb P (fun n ω ↦
@@ -1372,6 +1397,7 @@ private lemma drmlVarEst_num_tendstoInProb {Ω : ℕ → Type*} [∀ n, Measurab
   have h1 := h2Φ.mul_const_limit (a := 2 * φ₀) (b := μab) hM
   have h2 := (hΦ.sq_const_limit (a := φ₀)).mul_const_limit (a := φ₀ ^ 2) (b := μa2) hA₂
   have hcomb := (hB₂.sub h1).add h2
+  rw [tendstoInProb_iff] at hcomb ⊢
   intro ε hε
   refine (hcomb ε hε).congr fun n ↦ ?_
   congr 1; ext ω; simp only [mem_ofPred_eq]
@@ -1383,15 +1409,13 @@ private lemma drmlVarEst_num_tendstoInProb {Ω : ℕ → Type*} [∀ n, Measurab
 /-- Consistency of the DRML variance estimator
 $\widehat{\sigma}_n^2 \xrightarrow{P_n} \sigma^2_{P_0}$ (lines 191–193 and 448). -/
 theorem drmlVarEst_tendstoInProb
-    {𝒳 : Type*} [MeasurableSpace 𝒳]
-    {P₀ : Measure (Obs 𝒳)} [IsProbabilityMeasure P₀]
+    {𝒳 : Type*} [MeasurableSpace 𝒳] {P₀ : Measure (Obs 𝒳)} [IsProbabilityMeasure P₀]
     {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
     {P : (n : ℕ) → Measure (Ω n)} [∀ n, IsFiniteMeasure (P n)]
     {O : (n : ℕ) → Ω n → Fin n → Obs 𝒳}
-    {mHat rHat gHat : (n : ℕ) → Ω n → Bool → 𝒳 → ℝ}
-    {m₀ r₀ g₀ : Bool → 𝒳 → ℝ} {c_m : ℝ}
-    (hnuis : IsTrueNuisance P₀ m₀ r₀ g₀) (hc_m : 0 < c_m) (hm₀_pos : ∀ z x, c_m ≤ m₀ z x)
-    (hY_int : Integrable outcome P₀)
+    {mHat rHat gHat : (n : ℕ) → Ω n → Bool → 𝒳 → ℝ} {m₀ r₀ g₀ : Bool → 𝒳 → ℝ} {c_m : ℝ}
+    (hnuis : IsTrueNuisance P₀ m₀ r₀ g₀) (hc_m : 0 < c_m)
+    (hm₀_pos : ∀ z, ∀ᵐ o ∂P₀, c_m ≤ m₀ z (covariate o)) (hY_int : Integrable outcome P₀)
     (hg_int : ∀ z, Integrable (fun o : Obs 𝒳 ↦ g₀ z (covariate o)) P₀)
     (hr_int : ∀ z, Integrable (fun o : Obs 𝒳 ↦ r₀ z (covariate o)) P₀)
     (hpsiA2_int : Integrable (fun o ↦ (psiA m₀ r₀ o) ^ 2) P₀)
@@ -1414,54 +1438,48 @@ theorem drmlVarEst_tendstoInProb
         ∫ o, psiA m₀ r₀ o * psiB m₀ g₀ o ∂P₀)) :
     TendstoInProb P (fun n ω ↦
       drmlVarEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω) - asympVar P₀ m₀ r₀ g₀) := by
-  have hphi_conv := drmlEst_tendstoInProb hnuis hc_m hm₀_pos hY_int hg_int hr_int
-    hμ_a_ne hA_conv hB_conv
+  have hphi_conv := drmlEst_tendstoInProb hnuis hc_m hm₀_pos hY_int hg_int hr_int hμ_a_ne
+    hA_conv hB_conv
   have hnum_eq (n : ℕ) (ω : Ω n) :
       empiricalMean n (O n ω) (fun o ↦ (psiB (mHat n ω) (gHat n ω) o -
           drmlEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω) * psiA (mHat n ω) (rHat n ω) o) ^ 2) =
       empiricalMean n (O n ω) (fun o ↦ (psiB (mHat n ω) (gHat n ω) o) ^ 2) -
-        2 * drmlEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω) *
-          empiricalMean n (O n ω)
-            (fun o ↦ psiA (mHat n ω) (rHat n ω) o * psiB (mHat n ω) (gHat n ω) o) +
+        2 * drmlEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω) * empiricalMean n (O n ω)
+          (fun o ↦ psiA (mHat n ω) (rHat n ω) o * psiB (mHat n ω) (gHat n ω) o) +
         (drmlEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω)) ^ 2 *
           empiricalMean n (O n ω) (fun o ↦ (psiA (mHat n ω) (rHat n ω) o) ^ 2) := by
     rw [empiricalMean_def, empiricalMean_def, empiricalMean_def, empiricalMean_def]
     have hpt (i : Fin n) : (psiB (mHat n ω) (gHat n ω) (O n ω i) -
           drmlEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω) *
             psiA (mHat n ω) (rHat n ω) (O n ω i)) ^ 2 =
-        (psiB (mHat n ω) (gHat n ω) (O n ω i)) ^ 2 -
-          2 * drmlEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω) *
-            (psiA (mHat n ω) (rHat n ω) (O n ω i) * psiB (mHat n ω) (gHat n ω) (O n ω i)) +
-          (drmlEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω)) ^ 2 *
-            (psiA (mHat n ω) (rHat n ω) (O n ω i)) ^ 2 := by ring
+        (psiB (mHat n ω) (gHat n ω) (O n ω i)) ^ 2 - 2 * drmlEst n (O n ω) (mHat n ω) (rHat n ω)
+          (gHat n ω) * (psiA (mHat n ω) (rHat n ω) (O n ω i) *
+            psiB (mHat n ω) (gHat n ω) (O n ω i)) + (drmlEst n (O n ω) (mHat n ω) (rHat n ω)
+          (gHat n ω)) ^ 2 * (psiA (mHat n ω) (rHat n ω) (O n ω i)) ^ 2 := by ring
     simp_rw [hpt, Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.mul_sum]
     rw [mul_add, mul_sub, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
     simp only [mul_assoc, mul_left_comm]
-  have hpop_eq :
-      ∫ o, (psiB m₀ g₀ o - lateFunctional P₀ r₀ g₀ * psiA m₀ r₀ o) ^ 2 ∂P₀ =
+  have hpop_eq : ∫ o, (psiB m₀ g₀ o - lateFunctional P₀ r₀ g₀ * psiA m₀ r₀ o) ^ 2 ∂P₀ =
       ∫ o, (psiB m₀ g₀ o) ^ 2 ∂P₀ -
         2 * lateFunctional P₀ r₀ g₀ * ∫ o, psiA m₀ r₀ o * psiB m₀ g₀ o ∂P₀ +
         (lateFunctional P₀ r₀ g₀) ^ 2 * ∫ o, (psiA m₀ r₀ o) ^ 2 ∂P₀ := by
-    have hexp : (fun o ↦ (psiB m₀ g₀ o - lateFunctional P₀ r₀ g₀ * psiA m₀ r₀ o) ^ 2) =
-        fun o ↦ (psiB m₀ g₀ o) ^ 2 - 2 * lateFunctional P₀ r₀ g₀ *
-          (psiA m₀ r₀ o * psiB m₀ g₀ o) +
-          (lateFunctional P₀ r₀ g₀) ^ 2 * (psiA m₀ r₀ o) ^ 2 := by ext o; ring
-    rw [hexp,
-      integral_add (f := fun o ↦ (psiB m₀ g₀ o) ^ 2 - 2 * lateFunctional P₀ r₀ g₀ *
-          (psiA m₀ r₀ o * psiB m₀ g₀ o))
-        (g := fun o ↦ (lateFunctional P₀ r₀ g₀) ^ 2 * (psiA m₀ r₀ o) ^ 2)
-        (hpsiB2_int.sub (hpsiAB_int.const_mul _)) (hpsiA2_int.const_mul _),
-      integral_sub (f := fun o ↦ (psiB m₀ g₀ o) ^ 2)
-        (g := fun o ↦ 2 * lateFunctional P₀ r₀ g₀ * (psiA m₀ r₀ o * psiB m₀ g₀ o))
-        hpsiB2_int (hpsiAB_int.const_mul _),
-      integral_const_mul, integral_const_mul]
+    have h1 := integral_sub hpsiB2_int (hpsiAB_int.const_mul (2 * lateFunctional P₀ r₀ g₀))
+    have h2 := integral_add (hpsiB2_int.sub (hpsiAB_int.const_mul (2 * lateFunctional P₀ r₀ g₀)))
+      (hpsiA2_int.const_mul ((lateFunctional P₀ r₀ g₀) ^ 2))
+    have hlin : ∀ o, (psiB m₀ g₀ o - lateFunctional P₀ r₀ g₀ * psiA m₀ r₀ o) ^ 2 =
+        (psiB m₀ g₀ o ^ 2 - 2 * lateFunctional P₀ r₀ g₀ * (psiA m₀ r₀ o * psiB m₀ g₀ o)) +
+          lateFunctional P₀ r₀ g₀ ^ 2 * psiA m₀ r₀ o ^ 2 := fun o ↦ by ring
+    simp_rw [hlin]
+    change ∫ o, ((fun x ↦ psiB m₀ g₀ x ^ 2) -
+        fun x ↦ (2 * lateFunctional P₀ r₀ g₀) * (psiA m₀ r₀ x * psiB m₀ g₀ x)) o +
+        (fun x ↦ lateFunctional P₀ r₀ g₀ ^ 2 * psiA m₀ r₀ x ^ 2) o ∂P₀ = _
+    rw [h2]; dsimp [Pi.sub_apply]; rw [h1, integral_const_mul, integral_const_mul]
   have hnum_conv := drmlVarEst_num_tendstoInProb hphi_conv hA2_conv hB2_conv hAB_conv
-  have hcongr : (fun n ω ↦
-      drmlVarEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω) - asympVar P₀ m₀ r₀ g₀) =
-    fun n ω ↦ (empiricalMean n (O n ω) (fun o ↦ (psiB (mHat n ω) (gHat n ω) o) ^ 2) -
-        2 * drmlEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω) *
-          empiricalMean n (O n ω)
-            (fun o ↦ psiA (mHat n ω) (rHat n ω) o * psiB (mHat n ω) (gHat n ω) o) +
+  have hcongr : (fun n ω ↦ drmlVarEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω) -
+        asympVar P₀ m₀ r₀ g₀) = fun n ω ↦
+      (empiricalMean n (O n ω) (fun o ↦ (psiB (mHat n ω) (gHat n ω) o) ^ 2) -
+        2 * drmlEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω) * empiricalMean n (O n ω)
+          (fun o ↦ psiA (mHat n ω) (rHat n ω) o * psiB (mHat n ω) (gHat n ω) o) +
         (drmlEst n (O n ω) (mHat n ω) (rHat n ω) (gHat n ω)) ^ 2 *
           empiricalMean n (O n ω) (fun o ↦ (psiA (mHat n ω) (rHat n ω) o) ^ 2)) /
         (empiricalMean n (O n ω) (psiA (mHat n ω) (rHat n ω))) ^ 2 -
@@ -1473,9 +1491,6 @@ theorem drmlVarEst_tendstoInProb
     rw [drmlVarEst_def, hnum_eq n ω, asympVar_eq_div hnuis hc_m hm₀_pos hr_int, hpop_eq]
   rw [hcongr]
   exact hnum_conv.div_const_limit (pow_ne_zero 2 hμ_a_ne) hA_conv.sq_const_limit
-
 end SampleSplitWLLN
-
 end Papers.arxiv_2506_10449
-
 end

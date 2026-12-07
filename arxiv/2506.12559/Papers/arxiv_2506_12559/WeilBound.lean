@@ -14,7 +14,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Runfeng Liu and Qi Wang,
 "On the cross-correlation properties of large-size families of Costas arrays",
-arXiv:2506.12559 (v1), https://arxiv.org/abs/2506.12559.
+arXiv:2506.12559 (v2), https://arxiv.org/abs/2506.12559.
 Original paper copyright (c) 2025 Runfeng Liu and Qi Wang, licensed under Creative Commons
 Attribution 4.0 International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see Section 5 of
@@ -33,12 +33,12 @@ import TauCeti.FieldTheory.FunctionField.Place.RatFunc.Residue
 import TauCeti.RingTheory.Polynomial.Resultant.AdjoinRoot
 
 /-!
-# Weil Multiplicative Character Sum Bound (`arXiv:2506.12559v1`)
+# Weil Multiplicative Character Sum Bound (`arXiv:2506.12559v2`)
 
 This module completes the proof of the general Weil multiplicative character sum bound (Lidl and
 Niederreiter 1997, Theorem 5.41), corresponding to Lemma 2 (`\label{lem-weilbound}`) of Runfeng
 Liu and Qi Wang, *On the cross-correlation properties of large-size families of Costas arrays*
-(`arXiv:2506.12559v1`), under standard Lean axioms via Sylvester resultants, Chinese remainder
+(`arXiv:2506.12559v2`), under standard Lean axioms via Sylvester resultants, Chinese remainder
 polynomiality of monic $L$-series, Euler product factorization on Kummer covers of
 $\mathbb{F}_p(X)$, and the Riemann Hypothesis for function fields over finite fields.
 
@@ -54,13 +54,13 @@ $\mathbb{F}_p(X)$, and the Riemann Hypothesis for function fields over finite fi
 
 ## Source correspondence
 
-Section `\label{sec-pre}` of `fca-rev.tex` (`arXiv:2506.12559v1`):
+Section `\label{sec-pre}` of `fca-rev.tex` (`arXiv:2506.12559v2`):
 * Lemma 2 (`\label{lem-weilbound}`, lines 241–247):
   `norm_sum_mulChar_eval_poly_le_of_not_exists_C_mul_pow`, `norm_sum_mulChar_eval_poly_le`.
 
 ## Formalization notes
 
-In `fca-rev.tex` (`arXiv:2506.12559v1`, Section 2, Lemma 2,
+In `fca-rev.tex` (`arXiv:2506.12559v2`, Section 2, Lemma 2,
 line 242), the cited condition from Lidl and Niederreiter (1997, Theorem 5.41) that
 $f \in \mathbb{F}_p[x]$ is not of the form $c g(x)^m$ (or equivalently not an $m$-th power over
 $\overline{\mathbb{F}_p}[x]$) is stated as "suppose that $f$ is not an $m$-th power of a

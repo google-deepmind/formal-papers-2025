@@ -21,12 +21,12 @@ This module proves explicit constructibility sequences from the identity matrice
 used as the base cases in Sections 4 and 5 of David Whiting, *Boundary measurements of positive
 networks on a cylinder of maximal rank 2 and 3* (`arXiv:2503.19275`):
 
-- `Papers.«arxiv-2503.19275».isConstructibleFrom_one_fin2`: every nonnegative `2 × 2` matrix is
+- `Papers.arxiv_2503_19275.isConstructibleFrom_one_fin2`: every nonnegative `2 × 2` matrix is
   constructible from `I₂`.
-- `Papers.«arxiv-2503.19275».isConstructibleFrom_one_fin3_monomial`: every nonnegative `3 × 3`
+- `Papers.arxiv_2503_19275.isConstructibleFrom_one_fin3_monomial`: every nonnegative `3 × 3`
   matrix with positive determinant and a unique nonzero entry in each row and column is
   constructible from `I₃`.
-- `Papers.«arxiv-2503.19275».isConstructibleFrom_one_fin3_single_zero`: every nonnegative `3 × 3`
+- `Papers.arxiv_2503_19275.isConstructibleFrom_one_fin3_single_zero`: every nonnegative `3 × 3`
   matrix with positive determinant and a unique zero entry in each row and column is constructible
   from `I₃`.
 -/

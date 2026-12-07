@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. J. D. Farias Junior, A. Smirnov, Herondy
    F. Santana Mota, E. R. Bezerra de Mello, "Vacuum Energy and Topological Mass in Interacting
-   Elko and Scalar Field Theories", arXiv:2512.08750 (v1), https://arxiv.org/abs/2512.08750.
+   Elko and Scalar Field Theories", arXiv:2512.08750 (v3), https://arxiv.org/abs/2512.08750.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Calculus.Deriv.Polynomial
 # Minkowski Renormalization, Scale Independence, and Finite-Plate Limit
 
 This module formalizes the one-loop renormalization procedure (Sec. 3.2 and Appendix A of
-`arXiv:2512.08750v1`), including the Minkowski (`L → ∞`) effective potential, iff
+`arXiv:2512.08750v3`), including the Minkowski (`L → ∞`) effective potential, iff
 characterizations of all five renormalization constants `C₁, ..., C₅`, cancellation of the
 auxiliary scales `α, β` in the renormalized potential, the finite-`L` plate potential and its
 `L → ∞` convergence, and counterexamples documenting the printed typos in Eqs. `(rcon)`,

@@ -24,7 +24,7 @@ conditional product-measure factorization for `roundLaw P` (`cond_pi_univ_pi`,
 `integral_cond_roundLaw_reward`), Hoeffding subgaussian tail bounds per cylinder
 (`cylSet_hoeffding_measureReal_le`), round-robin arm trajectories for `paperBaSEDBPolicy` and
 `roBINPolicy`, and the `mStar`-weighted union bound (`roundRobin_empMean_dev_mStar_le`),
-supporting `Appendix D.1` of `arXiv:2511.03708v1`.
+supporting `Appendix D.1` of `arXiv:2511.03708v2`.
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ supporting `Appendix D.1` of `arXiv:2511.03708v1`.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.03708v1`):
+From `main.tex` (`arXiv:2511.03708v2`):
 
 - Appendix D.1: conditional Hoeffding deviation bounds given the
   covariate-arrival index set `V` in batch `i`.

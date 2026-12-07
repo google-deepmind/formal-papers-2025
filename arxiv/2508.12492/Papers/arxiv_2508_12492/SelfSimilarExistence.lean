@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Constructive Picard–Lindelöf global existence on `[ε, ∞)` for the coupled viscous self-similar
 gravitational collapse ODE system of Nedeljkov and Ružičić
-(`arXiv:2508.12492v2`, `Gravitational_collapse_HE_v2.tex` Section 3, lines 587–675 and 886–914):
+(`arXiv:2508.12492v1`, `Gravitational_collapse_HE_v2.tex` Section 3, lines 587–675 and 886–914):
 
 1. **A priori compact trapping box on arbitrary `[ε, T]`**:
    - First-order state `x = (R, W, W') : Fin 3 → ℝ` and vector field `ssVF A y x`.

@@ -1,5 +1,7 @@
 # Smoothness of Solutions to the Telegraph Equation on the Half-Line
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sergey A. Simonov, *"Smoothness of solutions to the initial-boundary value problem for the telegraph equation on the half-line with a locally summable potential"*, `arXiv:2503.09397` (`arXiv:2503.09397v1`, submitted 2025-03-12).
 
 All definitions, intermediate lemmas, propositions, theorems, remarks, and corollaries of the paper are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with no extra axioms or `sorry`s, under namespace `Papers.arxiv_2503_09397` and exported via `Papers/arxiv_2503_09397.lean`. Two minor intermediate formula discrepancies in displayed equations of `main.tex` are formally disproved by explicit counterexamples and repaired cleanly in the formalization without affecting any lemma, theorem, or corollary statement; see [Formalization Notes](#formalization-notes).

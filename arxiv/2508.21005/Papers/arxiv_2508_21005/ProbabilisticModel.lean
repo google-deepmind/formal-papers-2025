@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Satyam Tyagi, Ganesh Murugesan, "Measuring
    Ransomware Lateral Movement Susceptibility via Privilege-Weighted Adjacency Matrix
-   Exponentiation", arXiv:2508.21005 (v1), https://arxiv.org/abs/2508.21005v1. Original paper
+   Exponentiation", arXiv:2508.21005 (v2), https://arxiv.org/abs/2508.21005v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,11 +27,11 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
-/-! # Probabilistic Lateral-Movement Model and Metrics (`arXiv:2508.21005v1`)
+/-! # Probabilistic Lateral-Movement Model and Metrics (`arXiv:2508.21005v2`)
 
 Formalizes the noisy-OR pivot-potential aggregation, probabilistic matrix operators,
 iterative compromise-probability matrices `W_k` and `P_k`, susceptibility metrics (`LMS_K`,
-`BRE_K`), and formal guarantees of Tyagi and Murugesan (`arXiv:2508.21005v1`), under standard
+`BRE_K`), and formal guarantees of Tyagi and Murugesan (`arXiv:2508.21005v2`), under standard
 Lean axioms.
 
 ## Main declarations

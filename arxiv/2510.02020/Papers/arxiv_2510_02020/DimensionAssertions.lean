@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Run Zheng, Nung-Sing Sze, Zejun Huang, "The
    dimension and Bose distance of some BCH codes of length $\frac{q^{m}-1}λ$", arXiv:2510.02020
-   (v1), https://arxiv.org/abs/2510.02020. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2510.02020. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,10 +19,10 @@ import Mathlib.Tactic
 
 Interval and block counting identities for multiples of $\lambda$ in $\mathcal{S}$,
 $\mathcal{S} \cup \mathcal{H}$, $\mathcal{H}$, $\mathcal{A}_k(i)$, and $\mathcal{B}_k(i)$ from
-Run Zheng, Nung-Sing Sze, and Zejun Huang (`arXiv:2510.02020v1`), under standard Lean axioms.
+Run Zheng, Nung-Sing Sze, and Zejun Huang (`arXiv:2510.02020v2`), under standard Lean axioms.
 
 * **Source correspondence**: Section 5, Assertions `as1` (Appendix I), `as4` (Appendix J),
-  `as2` (Appendix K), `as3` (Appendix L), and `as3.5` (Appendix M) of `arXiv:2510.02020v1`.
+  `as2` (Appendix K), `as3` (Appendix L), and `as3.5` (Appendix M) of `arXiv:2510.02020v2`.
 * **Source notes**: None.
 -/
 

@@ -42,9 +42,8 @@ a_n(z)$ ($\delta = z \frac{d}{dz}$) with maximal order of multiplicity (MOM) at 
 
 ## Source correspondence
 
-`arXiv:2502.00768`, Section 2.1 (`eulerCompanion`, `IsMomAtZero`), Remark 4.2 (`rem_sol`),
-Lemma 4.3 (`lemm_paso_0`), Proposition 4.4(a),(b),(d) (`lemm_paso_base`), Remark 4.6
-(`rem_frob_ac`), and Lemma 5.2 (`lemm_congruences`).
+`arXiv:2502.00768v3`, Section 2.2 (`eulerCompanion`, `IsMomAtZero`), Remark 5.2,
+Lemma 5.3, Proposition 5.4(a),(b),(d), Remark 5.6, and Lemma 6.2.
 
 ## Formalization notes
 

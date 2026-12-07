@@ -19,7 +19,7 @@ import Papers.arxiv_2512_24196.DiagExchange
 # 1-Leg $\mathbb{Z}_4$-Vertex and Diagonal Restricted Pyramid Configurations
 
 Formalization of Lemma 4.30 (`\label{Z4-RPC-}`, lines 2662–2728) of Yijie Lin, *"On the 1-leg
-Donaldson-Thomas $\mathbb{Z}_2\times\mathbb{Z}_2$-vertex"* (`arXiv:2512.24196v1`), proved under
+Donaldson-Thomas $\mathbb{Z}_2\times\mathbb{Z}_2$-vertex"* (`arXiv:2512.24196v2`), proved under
 standard Lean axioms for all $m \in \mathbb{N}$ (including $m = 0$ and all four residue classes
 $m \bmod 4 \in \{0, 1, 2, 3\}$):
 

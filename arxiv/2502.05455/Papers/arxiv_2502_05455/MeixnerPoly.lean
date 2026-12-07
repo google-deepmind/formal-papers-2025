@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryu Sasaki, "Exactly solvable
-   multicomponent spinless fermions", arXiv:2502.05455 (v1), https://arxiv.org/abs/2502.05455v1.
+   multicomponent spinless fermions", arXiv:2502.05455 (v2), https://arxiv.org/abs/2502.05455v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Data.Fin.Tuple.Sort
 /-!
 # Multivariate Meixner Polynomials, Dual Weights, and Orthogonality
 
-Formalizes the first half of Section 3.1 of `arXiv:2502.05455v1` (`main.tex` lines 380–455,
+Formalizes the first half of Section 3.1 of `arXiv:2502.05455v2` (`main.tex` lines 380–455,
 equations `(3.1)`–`(3.10)` and `(I.4.14)`): negative multinomial weights, rank-one secular matrix
 `F(c)`, linear energy spectrum `E(m)`, multivariate Meixner polynomials, dual parameters `c̄`,
 dual weights `W̄`, and orthogonality.

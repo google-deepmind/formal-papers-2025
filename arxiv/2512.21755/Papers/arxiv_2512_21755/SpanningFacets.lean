@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Himanshu Chandrakar, "On Shellability of
-   3-Cut Complexes of Hexagonal Grid Graphs", arXiv:2512.21755 (v1),
+   3-Cut Complexes of Hexagonal Grid Graphs", arXiv:2512.21755 (v2),
    https://arxiv.org/abs/2512.21755. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2512_21755.CutComplexShelling
 # Spanning Facets and Homotopy Type of $\Delta_3(H_{1 \times m \times n})$
 
 This module characterizes the spanning facets of the shelling order `hexShellingOrder` on
-$\Delta_3(H_{1 \times m \times n})$ (`arXiv:2512.21755v1`, $m, n \ge 1$) under standard Lean
+$\Delta_3(H_{1 \times m \times n})$ (`arXiv:2512.21755v2`, $m, n \ge 1$) under standard Lean
 axioms, counts them to obtain the closed-form sphere count
 $$\psi_{m,n} = \binom{2m + 2n + 2mn - 1}{2} - (6mn + 2m + 2n - 4),$$
 and deduces Theorem 1.2 / Theorem 4.1 via Kozlov's homotopy theorem: the geometric realization of
@@ -58,7 +58,7 @@ dimension $2m + 2n + 2mn - 4$.
 
 ## Formalization Notes
 
-* In Section 4 (`arXiv:2512.21755v1`, item 8 and Type 3(c)), for $m \ge 2$ the top-row indices
+* In Section 4 (`arXiv:2512.21755v2`, item 8 and Type 3(c)), for $m \ge 2$ the top-row indices
   $i \in [2n + 2mn + 1,\, m + 2n + 2mn - 1]$ have non-spanning pair $(i, i + m)$ rather than
   $(i, i + m + 1)$: at $i = m + 2n + 2mn - 1$, $i + m + 1 = z$, while for $(m, n) = (3, 1)$ at
   $i = 9$, the printed pair $(9, 13)$ yields a spanning facet

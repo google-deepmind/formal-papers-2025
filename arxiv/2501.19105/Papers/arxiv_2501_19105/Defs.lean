@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abhijeet Mulgund, Chirag Pabbaraju,
    "Relating Misfit to Gain in Weak-to-Strong Generalization Beyond the Squared Loss",
-   arXiv:2501.19105 (v1), https://arxiv.org/abs/2501.19105. Original paper copyright (c) 2025
+   arXiv:2501.19105 (v2), https://arxiv.org/abs/2501.19105. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -32,7 +32,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-!
 # Shared Definitions for Weak-to-Strong Generalization Beyond the Squared Loss
 
-Core definitions and bridge lemmas for `arXiv:2501.19105v1` (*Relating Misfit to Gain in
+Core definitions and bridge lemmas for `arXiv:2501.19105v2` (*Relating Misfit to Gain in
 Weak-to-Strong Generalization Beyond the Squared Loss*, Mulgund and Pabbaraju), built on
 canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaia Marangon, Antonio Ponno, Lorenzo
    Zanelli, "From Klein-Gordon-Wave to Schrödinger-Wave: a Normal Form Approach",
-   arXiv:2504.20576 (v1), https://arxiv.org/abs/2504.20576, DOI:
+   arXiv:2504.20576 (v2), https://arxiv.org/abs/2504.20576, DOI:
    https://doi.org/10.1088/1751-8121/ae31c4. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ deviation `{F_2} = F_2 - ⟨F_2⟩`, proves its exact termination after three ap
 and constructs the second-order generating Hamiltonian
 `G_2 = (1 - L_h^{-1} L_k + (L_h^{-1} L_k)^2) L_h^{-1} {F_2}` solving the second-order homological
 equation `-L_{H_0} G_2 + F_2 = Z_2` on `BirkhoffPhaseSpace E` under standard Lean axioms
-(`arXiv:2504.20576v1`, Marangon, Ponno, and Zanelli):
+(`arXiv:2504.20576v2`, Marangon, Ponno, and Zanelli):
 
 1. **Five-step `L_h^{-1}` / `L_k` Neumann chain on `{F_2}`**: explicit Schwartz integral formulas
    and variational differentiability for `L_h^{-1} {F_2}`, `L_k L_h^{-1} {F_2}`,
@@ -59,7 +59,7 @@ equation `-L_{H_0} G_2 + F_2 = Z_2` on `BirkhoffPhaseSpace E` under standard Lea
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2504.20576v1`):
+Corresponds to `main.tex` (`arXiv:2504.20576v2`):
 - Section 3, Theorem 1 (`\label{thm:normalForm}`, `\eqref{eq:G2def_mainRes}`, lines 464--468) and
   Section 4 (`\eqref{eq:KGW_secondOrdHomol}`, lines 672--682): definition of `G_2` and the
   second-order homological equation `-L_{H_0} G_2 + F_2 = Z_2`.

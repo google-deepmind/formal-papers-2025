@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giacomo Albi, Giacomo Dimarco, Federica
    Ferrarese, Lorenzo Pareschi, "Robust feedback control of collisional plasma dynamics in
-   presence of uncertainties", arXiv:2505.19992 (v1), https://arxiv.org/abs/2505.19992. Original
+   presence of uncertainties", arXiv:2505.19992 (v2), https://arxiv.org/abs/2505.19992. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 Formalization of the particle discretization, Direct Simulation Monte Carlo (DSMC) relaxation
 law, characteristic curves, and semi-implicit Filbet–Jin Lorentz transport scheme in Section 2.2
-(`\label{sec:num_methods}`) of Albi, Dimarco, Ferrarese, and Pareschi (`arXiv:2505.19992v1`):
+(`\label{sec:num_methods}`) of Albi, Dimarco, Ferrarese, and Pareschi (`arXiv:2505.19992v2`):
 
 1. **PIC/DSMC empirical measures and cell moments**: full phase-space empirical measure
    `empiricalPhaseMeasure` (`\eqref{eq:PIC}`, `\eqref{eq:approx_density}`), discrete cell density,
@@ -62,7 +62,7 @@ law, characteristic curves, and semi-implicit Filbet–Jin Lorentz transport sch
 
 ## Source correspondence
 
-* `ADFP.tex` (`arXiv:2505.19992v1`):
+* `ADFP.tex` (`arXiv:2505.19992v2`):
   `\label{sec:num_methods}` (`\eqref{eq:PIC}`–`\eqref{eq:filbet_scheme}`).
 -/
 

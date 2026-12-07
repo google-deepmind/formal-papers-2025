@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Basit Auyoob Mir, Fouzul Atik, Priti
    Prasanna Mondal, "On the Spectral Analysis of Power Graph of Dihedral Groups",
-   arXiv:2502.19914 (v1), https://arxiv.org/abs/2502.19914v1. Original paper copyright (c) 2025
+   arXiv:2502.19914 (v2), https://arxiv.org/abs/2502.19914v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,7 +16,7 @@ public import Papers.arxiv_2502_19914.DihedralPQPartition
 # Adjacency, Laplacian, and Signless Laplacian Spectra of $\mathcal{G}_{D_{2pq}}$
 
 This module formalizes the main spectral results in Section 4 of
-`main.tex` (`arXiv:2502.19914v1`):
+`main.tex` (`arXiv:2502.19914v2`):
 
 1. **Section 4 — Adjacency spectrum of $\mathcal{G}_{D_{2pq}}$
    (`charpoly_dihedralPowerAdjMatrix_pq`, `roots_charpoly_dihedralPowerAdjMatrix_pq`)**:
@@ -61,12 +61,12 @@ This module formalizes the main spectral results in Section 4 of
 ## Source correspondence
 
 Formalizes Section 4 (Theorems 4.1–4.3) of
-`main.tex` (`arXiv:2502.19914v1`).
+`main.tex` (`arXiv:2502.19914v2`).
 
 ## Formalization Notes
 
 Two polynomial coefficient discrepancies in `main.tex`
-(`arXiv:2502.19914v1`) are repaired (with counterexamples on `DihedralGroup (2 * 3)` in
+(`arXiv:2502.19914v2`) are repaired (with counterexamples on `DihedralGroup (2 * 3)` in
 `Papers/arxiv_2502_19914/DihedralExamples.lean`):
 1. In Theorem 4.1 (`\label{Adj_D2pq}`, lines 234, 374, 384), the $\lambda^3$ coefficient is printed
    as `7 - pq - p - q` instead of `7 - 3pq - p - q` (consistent with Example 3.1, where

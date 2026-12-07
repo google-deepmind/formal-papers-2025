@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kai Lion, Liang Zhang, Bingcong Li, Niao
-   He, "PoLAR: Polar-Decomposed Low-Rank Adapter Representation", arXiv:2506.03133 (v1),
-   https://arxiv.org/abs/2506.03133v1. Original paper copyright (c) 2025 the author(s), licensed
+   He, "PoLAR: Polar-Decomposed Low-Rank Adapter Representation", arXiv:2506.03133 (v2),
+   https://arxiv.org/abs/2506.03133v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ import TauCeti.Analysis.Matrix.Frobenius
 # Matrix Inequalities and Principal-Angle Identities for PoLAR
 
 Deterministic matrix lemmas from Appendix A of Kai Lion, Liang Zhang, Bingcong Li, and Niao He,
-*PoLAR: Polar-Decomposed Low-Rank Adapter Representation* (`arXiv:2506.03133v1`), inside
+*PoLAR: Polar-Decomposed Low-Rank Adapter Representation* (`arXiv:2506.03133v2`), inside
 `namespace Papers.arxiv_2506_03133`:
 
 * `inv_one_add_ge_one_sub`: Appendix A.2 Lemma (`apdx.lemma.inverse`),

@@ -14,7 +14,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Runfeng Liu and Qi Wang,
 "On the cross-correlation properties of large-size families of Costas arrays",
-arXiv:2506.12559 (v1), https://arxiv.org/abs/2506.12559.
+arXiv:2506.12559 (v2), https://arxiv.org/abs/2506.12559.
 Original paper copyright (c) 2025 Runfeng Liu and Qi Wang, licensed under Creative Commons
 Attribution 4.0 International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see Section 5 of
@@ -46,7 +46,7 @@ import TauCeti.FieldTheory.Kummer.Extension
 This module establishes the algebraic-closure power-factorization equivalences, root-multiplicity
 identities, Kummer function-field irreducibility and exact-constant-field criteria over
 $\mathbb{F}_p(X)$, and the $p = 5$ sharpness counterexamples supporting the Weil multiplicative
-character sum bound (Lemma 2, `\label{lem-weilbound}` of `arXiv:2506.12559v1`, `fca-rev.tex`):
+character sum bound (Lemma 2, `\label{lem-weilbound}` of `arXiv:2506.12559v2`, `fca-rev.tex`):
 * `counterexample_weil_bound_unscaled_power_mod_five`: concrete counterexample at $p = 5$
   showing that merely excluding unscaled powers $g(x)^m \in \mathbb{F}_p[x]$ fails when
   $f(x) = c g(x)^m$ has a non-$m$-th-power leading coefficient $c \in \mathbb{F}_p^\times$.
@@ -76,13 +76,13 @@ character sum bound (Lemma 2, `\label{lem-weilbound}` of `arXiv:2506.12559v1`, `
 
 ## Source correspondence
 
-Section `\label{sec-pre}` of `fca-rev.tex` (`arXiv:2506.12559v1`):
+Section `\label{sec-pre}` of `fca-rev.tex` (`arXiv:2506.12559v2`):
 * Lemma 2 (`\label{lem-weilbound}`, lines 241–247): hypotheses, sharpness counterexamples, and
   Kummer function-field cover prerequisites.
 
 ## Formalization notes
 
-In `fca-rev.tex` (`arXiv:2506.12559v1`, Section 2, Lemma 2,
+In `fca-rev.tex` (`arXiv:2506.12559v2`, Section 2, Lemma 2,
 line 242), the cited condition from Lidl and Niederreiter (1997, Theorem 5.41) that
 $f \in \mathbb{F}_p[x]$ is not of the form $c g(x)^m$ (or equivalently not an $m$-th power over
 $\overline{\mathbb{F}_p}[x]$) is stated as "suppose that $f$ is not an $m$-th power of a

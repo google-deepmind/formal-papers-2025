@@ -32,7 +32,7 @@ block estimates and splitting remainder bounds in
    invertible symmetric `A` (`1 ≤ p ≤ r < n`) with singular-value doubling `2 σ_{n-p+1} ≤ σ_{n-r}`
    on an important subset `I_r` of size `r` (plus `r = n` case
    `symm_spectral_decay_perturbation_bound_all` and `symm_spectral_decay_of_doubling_or_all`; see
-   `Papers/arxiv_2510_25571/README.md`, `## Formalization Notes`).
+   `README.md`, `## Formalization Notes`).
 
 ## Main declarations
 
@@ -53,12 +53,12 @@ block estimates and splitting remainder bounds in
 
 ## Formalization notes
 
-- **Lemma `\label{lemma: M3}`**: proved with the logarithmic cross-term factor in
-  `Papers.arxiv_2510_25571.SpectralBlockBounds` (see `Papers/arxiv_2510_25571/README.md`,
+- **Lemma 5.4**: proved with the logarithmic cross-term factor in
+  `Papers.arxiv_2510_25571.SpectralBlockBounds` (see `README.md`,
   `## Formalization Notes`).
-- **Theorem `\label{theo: main0}`**: formalized with `r = |I_r|` and singular-value doubling
+- **Theorem 5.1**: formalized with `r = |I_r|` and singular-value doubling
   `2 σ_{n-p+1} ≤ σ_{n-r}` instead of `r = min{r_1, r_2}` and `2 λ_k ≤ λ_{k-r_1}` (see
-  `Papers/arxiv_2510_25571/README.md`, `## Formalization Notes`), evaluating `E_1` by Cauchy
+  `README.md`, `## Formalization Notes`), evaluating `E_1` by Cauchy
   residue + geometric series alongside second-order splitting.
 -/
 
@@ -454,7 +454,7 @@ private lemma lift_eig0 {M : Matrix ι ι ℝ} (hM : M.IsHermitian) {r' d : ℝ}
 
 end SymmetricSpectralBridge
 
-/-! ### 5. Log-Free Refined Main Theorems (`theo: main00` and Repaired `theo: main0`) -/
+/-! ### 5. Log-Free Refined Main Theorems (Theorem 5.2 and Repaired Theorem 5.1) -/
 
 section RefinedMainTheorems
 
@@ -648,7 +648,7 @@ private lemma posDef_PEP_term_le [Nonempty ι] {A : Matrix ι ι ℝ} (hA : A.Po
         eigGap hAh (Fintype.card ι - p - 1)) := by ring
   dsimp only at hF1; linarith [hF1, h0_eq, h1_le, hcomb]
 
-/-- **Theorem `\label{theo: main00}` (Refinement of Theorem `\label{theo: Apositive}`)**
+/-- **Theorem 5.2 (Refinement of Theorem 2.1)**
 (`inverse-arxiv.tex`, lines 998–1000): for real symmetric positive definite `A` (`1 ≤ p ≤ r < n`)
 satisfying `2 * λ_{n-p+1} ≤ λ_{n-r}` (`2 * λ₀(n-p) ≤ λ₀(n-r-1)`), symmetric `E` with
 `4 * ‖E‖ ≤ min λ_n δ_{n-p}`, and `I_r = {i | n - r ≤ i}` (`x := interactionParam`),
@@ -1135,8 +1135,8 @@ private lemma symm_two_rect_PEP_bounds [Nonempty ι] {A E : Matrix ι ι ℝ}
           eigGap hA (k + p - k₁ - 1)) := by ring
     dsimp only [b₁, b₀, T, r, x] at hFb h0 h1 hcomb ⊢; linarith [hFb, h0, h1, hcomb]
 
-/-- Subset-explicit form of Theorem `\label{theo: main0}` (`inverse-arxiv.tex`, lines 985–987;
-see `Papers/arxiv_2510_25571/README.md`, `## Formalization Notes`): for any `r`-element subset `I_r`
+/-- Subset-explicit form of Theorem 5.1 (`inverse-arxiv.tex`, lines 985–987;
+see `README.md`, `## Formalization Notes`): for any `r`-element subset `I_r`
 containing `[k - k₁, k + p - k₁)` and satisfying singular-value doubling
 `2 * σ_{n-p+1} ≤ σ_{n-r}` outside `I_r`, the log-free perturbation bound holds with constants
 `34, 4, 5, 4, 5`. -/
@@ -1293,8 +1293,8 @@ theorem symm_spectral_decay_perturbation_bound_of_subset [Nonempty ι] {A E : Ma
   dsimp only [x]
   exact ((norm_add_le _ _).trans (add_le_add hdiff_b hdiff_a)).trans (by linarith [hFa', hFb', h34])
 
-/-- **Theorem `\label{theo: main0}`** (`inverse-arxiv.tex`, lines 985–987; see
-`Papers/arxiv_2510_25571/README.md`, `## Formalization Notes`): for invertible real symmetric `A`
+/-- **Theorem 5.1** (`inverse-arxiv.tex`, lines 985–987; see
+`README.md`, `## Formalization Notes`): for invertible real symmetric `A`
 (`1 ≤ p ≤ r < n`) satisfying singular-value doubling `2 * σ_{n-p+1} ≤ σ_{n-r}`, there exists an
 important subset `I_r` of cardinality `r` covering `[k - k₁, k + p - k₁)` with `σ_{n-r} ≤ |λ_j|`
 for `j ∉ I_r` such that

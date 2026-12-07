@@ -1,5 +1,7 @@
 # Finite Mixture Representations of Zero-and-$N$-Inflated Distributions for Count-Compositional Data (`arXiv:2501.13879v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Finite mixture representations of zero-and-$N$-inflated distributions for count-compositional data* (`arXiv:2501.13879v2`, published in *Journal of Multivariate Analysis*, 210:105492), developed in `namespace Papers.arxiv_2501_13879` and exported through [Papers/arxiv_2501_13879.lean](Papers/arxiv_2501_13879/).
 
 ## Source & Attribution

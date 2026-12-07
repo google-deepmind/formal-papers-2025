@@ -14,8 +14,10 @@ module
 public import Papers.arxiv_2505_24210.ModelsAndStiffness
 public import Papers.arxiv_2505_24210.ROCK4AndErrata
 public import Papers.arxiv_2505_24210.AlgorithmsAndTaylor
-public import Papers.arxiv_2505_24210.ConvergenceTheorem
+public import Papers.arxiv_2505_24210.NoiseAlg4
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 
+import Papers.arxiv_2505_24210.ConvergenceTheorem
 import PaperLib.NumericalAnalysis.TimeIntegration.DiscreteGronwall
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
@@ -459,7 +461,8 @@ private lemma noiseStageRel_mono {s : ℕ} (T : ButcherTableau s) {K M₀ : ℝ}
     exact mul_le_mul_of_nonneg_left
       (add_le_add le_rfl (mul_le_mul_of_nonneg_left ih hK)) T.rowSumNorm_nonneg
 
-/-- **Theorem 1 (`thm:STORK_convergence`, noise-DM STORK-4, `appendix.tex:113-216`)**:
+/-- **Theorem 1 (`thm:STORK_convergence`, noise-DM STORK-4,
+`iclr2026_conference.tex:631-635,1047-1059`)**:
 for any explicit, node-consistent order-`4` Butcher tableau `T` with nodes in `[0, 1]`, globally
 Lipschitz `C^5` drift `dmDrift f g σ ε` with `C^5` components (`σ ≠ 0`) and globally Lipschitz `ε`,
 non-Taylor `storkExactRollout T` converges with order `O(h^4)` on arbitrary variable backward
@@ -1094,17 +1097,17 @@ private lemma nonautoVec2D_hasDerivAt (t : ℝ) :
 `stork2_convergence` (`s = 4`) and `stork4_rock4Tableau5_convergence` on `EuclideanSpace ℝ (Fin 2)`
 for the non-autonomous nonlinear `14`-Lipschitz `C^5` ODE `dx/dt = -2 x + 2 dmNoiseNonlin2D x t`
 with exact trajectory `t ↦ (cos t, sin t)` on `[0, 1]`. -/
-theorem stork_convergence_nonvacuous_example (useFourPt : Bool) :
+theorem stork_convergence_nonvacuous_example (order : TaylorOrder) :
     (∃ Cex ≥ 0, ∀ (M : ℕ) (grid : ℕ → ℝ) (h : ℝ), 0 < h → h ≤ 1 → 0 ≤ grid 0 → grid M ≤ 1 →
       (∀ i < M, 0 < grid (i + 1) - grid i ∧ grid (i + 1) - grid i ≤ h) →
       ‖storkExactRollout (rkg2Tableau 4) nonautoVec2D grid M (unitCircle2D (grid M)) 0 -
           unitCircle2D (grid 0)‖ ≤ Cex * h ^ 2) ∧
     (∃ Ctay ≥ 0, ∀ (M : ℕ) (grid : ℕ → ℝ) (h : ℝ), 0 < h → h ≤ 1 → 0 ≤ grid 0 → grid M ≤ 1 →
       (∀ i < M, (1 / 2 : ℝ) * h ≤ grid (i + 1) - grid i ∧ grid (i + 1) - grid i ≤ h) →
-      ‖storkTaylorRollout (rkg2Tableau 4) useFourPt nonautoVec2D grid M
+      ‖storkTaylorRollout (rkg2Tableau 4) order nonautoVec2D grid M
             (unitCircle2D (grid M)) 0 -
           unitCircle2D (grid 0)‖ ≤ Ctay * h ^ 2 ∧
-        ‖storkTaylorRollout (rkg2Tableau 4) useFourPt nonautoVec2D grid M
+        ‖storkTaylorRollout (rkg2Tableau 4) order nonautoVec2D grid M
             (unitCircle2D (grid M)) 0 -
             storkExactRollout (rkg2Tableau 4) nonautoVec2D grid M (unitCircle2D (grid M)) 0‖ ≤
           Ctay * h ^ 2) ∧
@@ -1118,11 +1121,11 @@ theorem stork_convergence_nonvacuous_example (useFourPt : Bool) :
     rw [heq]
     exact ((contDiff_const (c := (-2 : ℝ))).smul contDiff_snd).add
       ((contDiff_const (c := (2 : ℝ))).smul (dmNoiseNonlin2D_contDiff 5))
-  have hcd_tay : ContDiff ℝ ((if useFourPt then 3 else 2) + 1) (Function.uncurry nonautoVec2D) :=
-    hcd5.of_le (by cases useFourPt <;> norm_num)
-  have h2 := stork2_convergence (by decide : 2 ≤ 4) useFourPt (K := 14) (a := 0) (b := 1)
+  have hcd_tay : ContDiff ℝ order.minContDiff (Function.uncurry nonautoVec2D) :=
+    hcd5.of_le (by exact_mod_cast order.minContDiff_le_five)
+  have h2 := stork2_convergence (by decide : 2 ≤ 4) order (K := 14) (a := 0) (b := 1)
     (r := 1 / 2) zero_lt_one (by norm_num) nonautoVec2D_lipschitz hcd_tay nonautoVec2D_hasDerivAt
-  have h4 := stork4_rock4Tableau5_convergence useFourPt (K := 14) (a := 0) (b := 1) (r := 1 / 2)
+  have h4 := stork4_rock4Tableau5_convergence order (K := 14) (a := 0) (b := 1) (r := 1 / 2)
     zero_lt_one (by norm_num) nonautoVec2D_lipschitz hcd5 nonautoVec2D_hasDerivAt
   exact ⟨h2.1, h2.2, h4.1⟩
 

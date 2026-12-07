@@ -10,10 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2508_04347.Basic
+public import Mathlib.Analysis.Complex.Basic
 public import PaperLib.Analysis.NormedSpace.Smoothness
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 
+import Papers.arxiv_2508_04347.Basic
 import PaperLib.Analysis.NormedSpace.KadetsRenorming
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
@@ -41,7 +42,7 @@ in Damian Kołaczek and Vladimir Müller, *Real linear operators and numerical r
   and finite-dimensional invariant-closure helpers.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_04347
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wei Cai, Shuixin Fang, Tao Zhou, "Deep
    random difference method for high-dimensional quasilinear parabolic partial differential
-   equations", arXiv:2506.20308 (v1), https://arxiv.org/abs/2506.20308v1. Original paper copyright
+   equations", arXiv:2506.20308 (v2), https://arxiv.org/abs/2506.20308v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,9 +21,9 @@ import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Probability.Independence.Integration
 
 /-!
-# Galerkin Weak Form, Disjoint Mini-Batches, and Neural Architectures (`arXiv:2506.20308v1`)
+# Galerkin Weak Form, Disjoint Mini-Batches, and Neural Architectures (`arXiv:2506.20308v2`)
 
-This module formalizes Sections 3.1–3.3 of `arXiv:2506.20308v1` under standard Lean axioms:
+This module formalizes Sections 3.1–3.3 of `arXiv:2506.20308v2` under standard Lean axioms:
 Galerkin weak-form spaces, joint-PDF factorization, and Fubini equivalence (`§3.1`), disjoint
 mini-batch independence and unbiasedness (`§3.2`), and terminal-enforcing plus multiscale test
 neural architectures (`§3.3`).

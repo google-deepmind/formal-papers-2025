@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. Lakshmanan, "Computational Complexity of
-   Finding Subgroups of a Given Order", arXiv:2503.11238 (v1), https://arxiv.org/abs/2503.11238.
+   Finding Subgroups of a Given Order", arXiv:2503.11238 (v2), https://arxiv.org/abs/2503.11238.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2503_11238.Algorithm
 This module formalizes Section 4 (lines 250--262, the $O(n^2)$ running-time analysis of Algorithm 1
 `FindSubgroup` and the $O(n \log n)$ final Euclidean gcd bound for computing the Section 3.4 cyclic
 direct-sum exponents $m_j$) of K. Lakshmanan, *Computational Complexity of Finding Subgroups of a
-Given Order* (`arXiv:2503.11238v1`), proved under standard Lean axioms (`propext`,
+Given Order* (`arXiv:2503.11238v2`), proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 All loop-cost accumulators are parameterized over an arbitrary valid non-identity selection rule
@@ -44,7 +44,7 @@ matching `findSubgroup G m`.
 
 ## Source correspondence
 
-- `recnew.tex` (`arXiv:2503.11238v1`), Section 4, lines 250--262:
+- `recnew.tex` (`arXiv:2503.11238v2`), Section 4, lines 250--262:
   - Element-order bound (lines 252--254): `orderOf_le_card` (with `cayleyTable`,
     `card_cayleyTable_domain` in `Algorithm.lean`).
   - Loop iterations and cyclic generation work (lines 254--256): `findSubgroupStepsWith`,

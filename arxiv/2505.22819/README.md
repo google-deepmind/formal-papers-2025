@@ -1,10 +1,12 @@
-# Formalization of arXiv:2505.22819v1
+# Formalization of arXiv:2505.22819v5
+
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-### Proof-step note on Corollary 3 (`bernoulli-bessel-stirling.tex`, line 224, `arXiv:2505.22819v1`)
+### Proof-step note on Corollary 3 (`bernoulli-bessel-stirling.tex`, line 224, `arXiv:2505.22819v5`)
 
-In the proof of Corollary 3 (`bernoulli-bessel-stirling.tex`, lines 204–227 of `arXiv:2505.22819v1`), substituting the classical Stirling–Bernoulli identity into Theorem 2 and interchanging summation order correctly yields the scalar identity
+In the proof of Corollary 3 (`bernoulli-bessel-stirling.tex`, lines 204–227 of `arXiv:2505.22819v5`), substituting the classical Stirling–Bernoulli identity into Theorem 2 and interchanging summation order correctly yields the scalar identity
 $$\sum_{i=0}^{n} \frac{(-1)^i i!}{i + 1} \sum_{k=i}^{n} 2^{n - k} s(n, k) S(k, i) = \sum_{i=0}^{n} b(n, i) \frac{(-1)^i i!}{i + 1}$$
 (formalized as `Papers.arxiv_2505_22819.sum_bernoulli_weight_mul_stirling_conv`). Line 224 then concludes:
 
@@ -28,14 +30,14 @@ shows that equality of the weighted sums $\sum_{i=0}^n a_i w_i = \sum_{i=0}^n b_
 - **Title**: *A New Identity Linking Bernoulli Numbers, Stirling Numbers of the First Kind, and Bessel Numbers of the First Kind*
 - **Author(s)**: Abdelhay Benmoussa
 - **Copyright**: Copyright © 2025 Abdelhay Benmoussa (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.22819 (`arXiv:2505.22819v1`); arXiv math.GM (2025)
+- **Source**: https://arxiv.org/abs/2505.22819 (`arXiv:2505.22819v5`); arXiv math.GM (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview and Scope
 
-This formalization covers every compiled mathematical result of `arXiv:2505.22819v1` (`bernoulli-bessel-stirling.tex`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This formalization covers every compiled mathematical result of `arXiv:2505.22819v5` (`bernoulli-bessel-stirling.tex`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 All declarations live in `namespace Papers.arxiv_2505_22819` and are stated directly on canonical shared carriers:
 

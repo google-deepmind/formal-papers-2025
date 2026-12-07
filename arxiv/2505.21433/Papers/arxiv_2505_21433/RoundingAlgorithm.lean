@@ -52,7 +52,7 @@ Approximations for the Requirement Cut Problem on Sparse Graph Classes* (`arXiv:
   failure probability at most `σ ^ (-(c / 2 - 1))` and expected cost at most
   `2 c log(σ) · LP_opt`.
 
-For the Case-2 disproof of the general-`r_i` claim Lemma `lem:anygroupsat` (`main.tex:486-489`),
+For the refutation of the general-`r_i` claim Lemma `lem:anygroupsat` (`main.tex:486-489`),
 see `Papers.arxiv_2505_21433.LemmaAnyGroupSatDisproof`.
 
 All proofs use only standard Lean axioms.
@@ -408,12 +408,12 @@ section ChernoffAndSteinerMulticut
 
 variable {V : Type*}
 
-/-- **Chernoff Bound for a Single Steiner Tree** (valid core of `main.tex:537-629`): For
-`0 < α ≤ 1 / 4`, `2 ≤ r`, and a subgraph `T` of `G` with `d(e) ∈ [0, 1]` and `d(T) ≥ r - 1`,
-Algorithm `alg:RRRC` cuts fewer than `r - 1` edges of `T` with probability at most
-`exp (-1 / (2 α))`. -/
-theorem prob_treeCutCount_le_sub_two {G : SimpleGraph V} [Fintype G.edgeSet] {T : G.Subgraph}
-    {d : Sym2 V → ℝ} {α : ℝ} {r : ℕ} (hα0 : 0 < α) (hα4 : α ≤ 1 / 4) (hr : 2 ≤ r)
+/-- Shared Chernoff core for `prob_treeCutCount_le_sub_two` and
+`prob_treeCutCount_le_zero_of_req_two`. When `r = 2`, the residual requirement is `r' = 2` so
+`δ = 1` without needing `α ≤ 1 / 4`. -/
+private lemma prob_treeCutCount_le_sub_two_aux {G : SimpleGraph V} [Fintype G.edgeSet]
+    {T : G.Subgraph} {d : Sym2 V → ℝ} {α : ℝ} {r : ℕ} (hα0 : 0 < α)
+    (hr_or : r = 2 ∨ α ≤ 1 / 4) (hr : 2 ≤ r)
     (hd : ∀ e ∈ T.edgeSet, d e ∈ Set.Icc (0 : ℝ) 1)
     (hsum : ((r - 1 : ℕ) : ℝ) ≤ steinerTreeLength T d) :
     pmfProb (roundingDist G d α) {ω | treeCutCount G T ω ≤ ((r - 2 : ℕ) : ℝ)} ≤
@@ -573,7 +573,11 @@ theorem prob_treeCutCount_le_sub_two {G : SimpleGraph V} [Fintype G.edgeSet] {T 
     have hδ_ge : 1 - α ≤ δ := by
       rw [hδ_eq]
       nlinarith
-    have hδ_nonneg : 0 ≤ δ := by linarith
+    have hδ_nonneg : 0 ≤ δ := by
+      rcases hr_or with rfl | hα4
+      · have hr'2 : r' = 2 := by omega
+        simp [hδ_eq, hr'2]
+      · linarith
     have h1sub : (1 - δ) * μ = ((r' - 2 : ℕ) : ℝ) := by
       dsimp only [δ]
       field_simp
@@ -617,6 +621,10 @@ theorem prob_treeCutCount_le_sub_two {G : SimpleGraph V} [Fintype G.edgeSet] {T 
         ring_nf
         exact le_rfl
       · have hr'3 : 3 ≤ r' := by omega
+        have hα4 : α ≤ 1 / 4 := by
+          rcases hr_or with rfl | hα4
+          · exfalso; omega
+          · exact hα4
         have hμ2 : 2 / α ≤ μ := by
           dsimp only [μ]
           exact div_le_div_of_nonneg_right (by exact_mod_cast (show 2 ≤ r' - 1 by omega)) hα0.le
@@ -631,6 +639,27 @@ theorem prob_treeCutCount_le_sub_two {G : SimpleGraph V} [Fintype G.edgeSet] {T 
             {ω | ∑ e : G.edgeFinset, score e (ω e) ≤ (1 - δ) * μ} := hprob_le
       _ ≤ Real.exp (-(δ ^ 2 * μ / 2)) := hchernoff
       _ ≤ Real.exp (-(1 / (2 * α))) := Real.exp_le_exp.mpr (by linarith)
+
+/-- **Chernoff Bound for a Single Steiner Tree** (valid core of `main.tex:537-629`): For
+`0 < α ≤ 1 / 4`, `2 ≤ r`, and a subgraph `T` of `G` with `d(e) ∈ [0, 1]` and `d(T) ≥ r - 1`,
+Algorithm `alg:RRRC` cuts fewer than `r - 1` edges of `T` with probability at most
+`exp (-1 / (2 α))`. -/
+theorem prob_treeCutCount_le_sub_two {G : SimpleGraph V} [Fintype G.edgeSet] {T : G.Subgraph}
+    {d : Sym2 V → ℝ} {α : ℝ} {r : ℕ} (hα0 : 0 < α) (hα4 : α ≤ 1 / 4) (hr : 2 ≤ r)
+    (hd : ∀ e ∈ T.edgeSet, d e ∈ Set.Icc (0 : ℝ) 1)
+    (hsum : ((r - 1 : ℕ) : ℝ) ≤ steinerTreeLength T d) :
+    pmfProb (roundingDist G d α) {ω | treeCutCount G T ω ≤ ((r - 2 : ℕ) : ℝ)} ≤
+      Real.exp (-(1 / (2 * α))) :=
+  prob_treeCutCount_le_sub_two_aux hα0 (Or.inr hα4) hr hd hsum
+
+/-- When `r = 2`, the Chernoff bound holds for every `0 < α` (without `α ≤ 1 / 4`). -/
+theorem prob_treeCutCount_le_zero_of_req_two {G : SimpleGraph V} [Fintype G.edgeSet]
+    {T : G.Subgraph} {d : Sym2 V → ℝ} {α : ℝ} (hα0 : 0 < α)
+    (hd : ∀ e ∈ T.edgeSet, d e ∈ Set.Icc (0 : ℝ) 1)
+    (hsum : (1 : ℝ) ≤ steinerTreeLength T d) :
+    pmfProb (roundingDist G d α) {ω | treeCutCount G T ω ≤ 0} ≤
+      Real.exp (-(1 / (2 * α))) :=
+  by simpa using prob_treeCutCount_le_sub_two_aux hα0 (Or.inl rfl) le_rfl hd (by simpa using hsum)
 
 /-- `1 < Real.log 3`, used so that `α = 1 / (c · log σ) ≤ 1 / 4` whenever `c ≥ 4` and `σ ≥ 3`. -/
 theorem one_lt_log_three : (1 : ℝ) < Real.log 3 := by
@@ -782,6 +811,99 @@ theorem steiner_multicut_rounding_guarantee [Finite V] [DecidableEq V] {g : ℕ}
       rw [treeCutCount_eq_ncard, hempty, Set.ncard_empty, Nat.cast_zero, hreq2 i]
       norm_num
     exact (pmfProb_mono _ hsub).trans (prob_some_minimal_steiner_tree_undercut_le hd hc hσ)
+
+/-- **Steiner Multicut (`r_i = 2`) Specialization for `σ ≥ 2`**: When every terminal group has
+requirement `r_i = 2`, the rounding guarantee holds for every `σ ≥ 2` and `0 < c` (since `r' = 2`
+does not require `α ≤ 1 / 4`, only `log σ > 0`). -/
+theorem steiner_multicut_rounding_guarantee_of_two_le [Finite V] [DecidableEq V] {g : ℕ}
+    {I : RequirementCutInstance V g} [Fintype I.G.edgeSet] {d : V → V → ℝ}
+    (hd : IsRelaxedLPFeasible I d) (hreq2 : ∀ i : Fin g, I.req i = 2)
+    {c : ℝ} (hc : 0 < c) (hσ : 2 ≤ sigma I.G I.terminals) :
+    let σ : ℕ := sigma I.G I.terminals
+    let α : ℝ := 1 / (c * Real.log (σ : ℝ))
+    pmfExpect (roundingDist I.G (sym2Dist (scaledMetric d)) α)
+        (fun ω ↦ cutCost I.cost (cutOfOutcome I.G ω)) ≤
+      2 * c * Real.log (σ : ℝ) * lpObj I d ∧
+    pmfProb (roundingDist I.G (sym2Dist (scaledMetric d)) α)
+        {ω | ¬IsFeasibleCut I (cutOfOutcome I.G ω)} ≤
+      (σ : ℝ) ^ (-(c / 2 - 1)) := by
+  classical
+  have : Fintype V := Fintype.ofFinite V
+  intro σ α
+  have hσ_r : (2 : ℝ) ≤ (σ : ℝ) := by exact_mod_cast hσ
+  have hσ_pos : (0 : ℝ) < (σ : ℝ) := by linarith
+  have hlog_pos : 0 < Real.log (σ : ℝ) := Real.log_pos (by linarith)
+  have hα0 : 0 < α := by
+    dsimp only [α]
+    positivity
+  have hexp : Real.exp (-(1 / (2 * α))) = (σ : ℝ) ^ (-(c / 2)) := by
+    rw [Real.rpow_def_of_pos hσ_pos]
+    congr 1
+    dsimp only [α]
+    field_simp
+  obtain ⟨hd_met, _⟩ := (isRelaxedLPFeasible_iff I d).mp hd
+  refine ⟨?_, ?_⟩
+  · have hcost := expected_cutCost_scaledMetric_le (I := I) hd_met hα0
+    have hcoeff : 2 / α = 2 * c * Real.log (σ : ℝ) := by
+      dsimp only [α]
+      field_simp
+    rwa [hcoeff] at hcost
+  · have : ∀ i : Fin g,
+        Fintype {T : I.G.Subgraph // IsMinimalSteinerTree I.G (I.terminals i) T} :=
+      fun _ ↦ Fintype.ofFinite _
+    let Idx := Σ i : Fin g, {T : I.G.Subgraph // IsMinimalSteinerTree I.G (I.terminals i) T}
+    have hcard_Idx : Fintype.card Idx = σ := by
+      dsimp only [σ, Idx]
+      rw [sigma_eq_sum, Fintype.card_sigma]
+      apply Finset.sum_congr rfl
+      intro i _
+      rw [minimalSteinerTreeCount_eq_natCard, Nat.card_eq_fintype_card]
+    have hsub :
+        {ω | ¬IsFeasibleCut I (cutOfOutcome I.G ω)} ⊆
+          ⋃ idx ∈ (Finset.univ : Finset Idx),
+            {ω | treeCutCount I.G idx.2.1 ω ≤ 0} := by
+      intro ω hnot
+      rw [Set.mem_ofPred_eq, isFeasibleCut_iff] at hnot
+      push Not at hnot
+      obtain ⟨i, hi⟩ := hnot (cutOfOutcome_subset_edgeSet I.G ω)
+      have hnot2 : ¬(2 ≤ terminalComponentCount I.G (cutOfOutcome I.G ω : Set (Sym2 V))
+          (I.terminals i)) := by
+        rw [← hreq2 i]
+        omega
+      rw [two_le_terminalComponentCount_iff_all_minimal_steiner_cut
+        (I.terminals_nonempty i)] at hnot2
+      push Not at hnot2
+      obtain ⟨T, hTmin, hempty⟩ := hnot2
+      simp only [Set.mem_iUnion, Finset.mem_univ, exists_prop, true_and]
+      refine ⟨⟨i, ⟨T, hTmin⟩⟩, ?_⟩
+      rw [Set.mem_ofPred_eq, treeCutCount_eq_ncard, hempty, Set.ncard_empty, Nat.cast_zero]
+    have hunion := pmfProb_biUnion_le (roundingDist I.G (sym2Dist (scaledMetric d)) α)
+      (Finset.univ : Finset Idx)
+      (fun idx ↦ {ω | treeCutCount I.G idx.2.1 ω ≤ 0})
+    have heach : ∀ idx : Idx,
+        pmfProb (roundingDist I.G (sym2Dist (scaledMetric d)) α)
+          {ω | treeCutCount I.G idx.2.1 ω ≤ 0} ≤ (σ : ℝ) ^ (-(c / 2)) := by
+      intro ⟨i, ⟨T, hT⟩⟩
+      rw [← hexp]
+      have hlen : (1 : ℝ) ≤ steinerTreeLength T (sym2Dist (scaledMetric d)) := by
+        simpa [hreq2 i] using subgraph_steinerTree_length_ge_req_sub_one hd i hT.isSteinerTree
+      exact prob_treeCutCount_le_zero_of_req_two hα0
+        (fun e _ ↦ hd_met.scaledMetric.sym2Dist_mem_Icc e) hlen
+    calc pmfProb (roundingDist I.G (sym2Dist (scaledMetric d)) α)
+            {ω | ¬IsFeasibleCut I (cutOfOutcome I.G ω)}
+        ≤ pmfProb (roundingDist I.G (sym2Dist (scaledMetric d)) α)
+            (⋃ idx ∈ (Finset.univ : Finset Idx),
+              {ω | treeCutCount I.G idx.2.1 ω ≤ 0}) := pmfProb_mono _ hsub
+      _ ≤ ∑ idx : Idx, pmfProb (roundingDist I.G (sym2Dist (scaledMetric d)) α)
+            {ω | treeCutCount I.G idx.2.1 ω ≤ 0} := hunion
+      _ ≤ ∑ _idx : Idx, (σ : ℝ) ^ (-(c / 2)) := Finset.sum_le_sum fun idx _ ↦ heach idx
+      _ = (σ : ℝ) * (σ : ℝ) ^ (-(c / 2)) := by
+          rw [Finset.sum_const, Finset.card_univ, hcard_Idx, nsmul_eq_mul]
+      _ = (σ : ℝ) ^ (-(c / 2 - 1)) := by
+          conv_lhs => arg 1; rw [← Real.rpow_one (σ : ℝ)]
+          rw [← Real.rpow_add hσ_pos]
+          congr 1
+          ring
 
 end ChernoffAndSteinerMulticut
 

@@ -1,7 +1,9 @@
 # Formalization of arXiv:2503.16089 — *Query-Efficient Fixpoints of $\ell_p$-Contractions*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Sebastian Haslebacher, Jonas Lill, Patrick Schnider, and Simon Weber, *Query-Efficient Fixpoints of $\ell_p$-Contractions* ([arXiv:2503.16089](https://arxiv.org/abs/2503.16089), TheoretiCS, Volume 5 (2026), Article 17, 1–36, DOI [`10.46298/theoretics.26.17`](https://doi.org/10.46298/theoretics.26.17))
-- **Source**: `paper.tex` (`arXiv:2503.16089`)
+- **Source**: `paper.tex` (`arXiv:2503.16089v2`)
 - **Root module**: `Papers/arxiv_2503_16089.lean` (`Papers.arxiv_2503_16089`)
 - **Scope**: Complete formalization of all compiled definitions, observations, lemmas, theorems, and corollaries in `paper.tex` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`, zero custom axioms, and zero megatheorems.
 

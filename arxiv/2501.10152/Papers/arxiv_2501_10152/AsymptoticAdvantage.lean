@@ -24,7 +24,7 @@ Exact characterization of the classical symmetric (at `η = 1`) and asymmetric (
 privacy-utility trade-offs (PUTs), small-`ε` quadratic asymptotic expansions of both classical PUTs
 and the proposed SIC-based quantum mechanism `Q^*`, and strict asymptotic utility advantage ratios
 for `3 ≤ v ≤ 9` (symmetric) and `v ∈ {4, 9}` (asymmetric), corresponding to Section VI
-(`Proposition 4`) and Section VII (`Corollary 1`) of Nam, Park, Lee, and Bae (`arXiv:2501.10152v1`).
+(`Proposition 4`) and Section VII (`Corollary 1`) of Nam, Park, Lee, and Bae (`arXiv:2501.10152v4`).
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ for `3 ≤ v ≤ 9` (symmetric) and `v ∈ {4, 9}` (asymmetric), corresponding t
 ## Source correspondence
 
 - `draft.tex`, Section `\label{sec:CPUT}`
-  and Section `\label{sec:Q_adv_pf}` (Corollary 1) (`arXiv:2501.10152v1`).
+  and Section `\label{sec:Q_adv_pf}` (Corollary 1) (`arXiv:2501.10152v4`).
 
 ## Formalization Notes
 

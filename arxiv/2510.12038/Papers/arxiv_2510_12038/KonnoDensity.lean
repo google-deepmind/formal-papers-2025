@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-Pierre Fouque, Tomoyuki Ichiba, Ka Lok
-   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v1),
+   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v2),
    https://arxiv.org/abs/2510.12038. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -51,7 +51,7 @@ normalization `∫ f_θ = ∫ f_θ w = 1`) via the dispersion-slope change of va
 ## Source correspondence
 
 Formalizes Theorem 3.3 (`\label{thm: absence_of_A_j}`), Remark 3.5
-(`\label{remark: Relation_with_Grimmet}`), and `(3.2)`/`(3.22)–(3.24)` of `arXiv:2510.12038v1`.
+(`\label{remark: Relation_with_Grimmet}`), and `(3.2)`/`(3.22)–(3.24)` of `arXiv:2510.12038v2`.
 -/
 
 public section

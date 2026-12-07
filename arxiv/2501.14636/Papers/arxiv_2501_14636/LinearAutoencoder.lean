@@ -56,34 +56,34 @@ Inverse Problems via Bayes Risk Minimization"* (`arXiv:2501.14636v1`):
 
 ## Source correspondence
 
-- `article.tex`, Section 3.1:
-  - Linear autoencoder model: `LinearAutoencoder`,
+- `article.tex`, Section 3.1 (`article.tex:170-297`):
+  - Linear autoencoder model (Eq. (3.2), `article.tex:173-178`): `LinearAutoencoder`,
     `LinearAutoencoder.eval`, `LinearAutoencoder.apply`,
     `exists_linearAutoencoder_eval_eq_iff_rank_le`.
-  - Bayes risk reformulation (`\label{eq:expectedloss}`–`\label{eq:lr_opt}`):
+  - Bayes risk reformulation (Eqs. (3.3)–(3.5), `article.tex:184-209`):
     `integral_norm_toEuclideanLin_sub_self_sq_eq_frobenius`,
     `bayesLinearAutoencoderRisk_eq_frobenius`.
-  - Full-rank Bayes risk optimality, minimal Frobenius norm, and uniqueness iff:
-    `rank_optimalProj`, `optimalProj_frobenius_norm_sq`,
+  - Full-rank Bayes risk optimality, minimal Frobenius norm, and uniqueness iff (Theorem 3.1,
+    `article.tex:212-242`): `rank_optimalProj`, `optimalProj_frobenius_norm_sq`,
     `optimalProj_frobenius_norm`, `optimalProj_mul_eq_truncatedSVD`, `optimalProj_frobenius_sq_le`,
     `optimalProj_norm_sq_le_of_minimizer`, `optimalProj_unique_iff`,
     `bayesLinearAutoencoder_fullRank_opt`, `bayesLinearAutoencoder_prob_opt`.
-  - Gauge reparameterization: `LinearAutoencoder.gaugeTransform`,
+  - Gauge reparameterization (Eq. (3.7), `article.tex:246-248`): `LinearAutoencoder.gaugeTransform`,
     `LinearAutoencoder.eval_gaugeTransform`, `optimalLinearAutoencoder`,
     `eval_optimalLinearAutoencoder`.
-  - Empirical second moment and empirical Bayes risk (`\label{subsub:empBayes linear}`,
-    `\label{eq:empBayesae}`–`\label{eq:empirical ae}`): `sampleSecondMomentMatrix`,
-    `sampleSecondMomentMatrix_eq_sum_cols`, `empiricalMatrixAutoencoderLoss_eq_frobenius`,
-    `empiricalLinearAutoencoderLoss_eq_frobenius`, `empiricalProj_mul_pinv`,
-    `empiricalProj_frobenius_sq_le`, `empiricalProj_norm_sq_le_of_minimizer`,
-    `empiricalLinearAutoencoder_opt`, `empiricalLinearAutoencoder_full_opt`.
+  - Empirical second moment and empirical Bayes risk (Section 3.1.2, `article.tex:251-295`,
+    Eqs. (3.10)–(3.11)): `sampleSecondMomentMatrix`, `sampleSecondMomentMatrix_eq_sum_cols`,
+    `empiricalMatrixAutoencoderLoss_eq_frobenius`, `empiricalLinearAutoencoderLoss_eq_frobenius`,
+    `empiricalProj_mul_pinv`, `empiricalProj_frobenius_sq_le`,
+    `empiricalProj_norm_sq_le_of_minimizer`, `empiricalLinearAutoencoder_opt`,
+    `empiricalLinearAutoencoder_full_opt`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -107,6 +107,7 @@ structure LinearAutoencoder (n r : ℕ) where
   D : Matrix (Fin n) (Fin r) ℝ
 
 /-- End-to-end linear autoencoder matrix `ae.D * ae.E : Matrix (Fin n) (Fin n) ℝ`. -/
+@[expose]
 def LinearAutoencoder.eval {n r : ℕ} (ae : LinearAutoencoder n r) :
     Matrix (Fin n) (Fin n) ℝ :=
   ae.D * ae.E
@@ -132,6 +133,7 @@ theorem LinearAutoencoder.rank_eval_le {n r : ℕ} (ae : LinearAutoencoder n r) 
 
 /-- Action of a linear autoencoder `ae` on `x : EuclideanSpace ℝ (Fin n)`, defined as
 `ae.D.toEuclideanLin (ae.E.toEuclideanLin x)`. -/
+@[expose]
 def LinearAutoencoder.apply {n r : ℕ} (ae : LinearAutoencoder n r)
     (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   ae.D.toEuclideanLin (ae.E.toEuclideanLin x)
@@ -164,6 +166,7 @@ theorem LinearAutoencoder.apply_eq_toEuclideanLin {n r : ℕ} (ae : LinearAutoen
 
 /-- Latent-space gauge transformation `(E, D) ↦ (K⁻¹ * E, D * K)` of a linear autoencoder by an
 `r × r` matrix `K`. -/
+@[expose]
 def LinearAutoencoder.gaugeTransform {n r : ℕ} (ae : LinearAutoencoder n r)
     (K : Matrix (Fin r) (Fin r) ℝ) : LinearAutoencoder n r :=
   ⟨K⁻¹ * ae.E, ae.D * K⟩
@@ -237,6 +240,7 @@ theorem bayesLinearAutoencoderRisk_eq_frobenius
 
 /-- Gauge-parameterized optimal linear autoencoder `⟨K⁻¹ * U_rᵀ, U_r * K⟩` constructed from the
 leading `r` left singular vectors `U_r = leftSingularCols D hr` and gauge matrix `K`. -/
+@[expose]
 def optimalLinearAutoencoder {n m : ℕ} (D : Matrix.FullSVD n m) {r : ℕ} (hr : r ≤ n)
     (K : Matrix (Fin r) (Fin r) ℝ) : LinearAutoencoder n r :=
   ⟨K⁻¹ * (leftSingularCols D hr)ᵀ, leftSingularCols D hr * K⟩
@@ -837,6 +841,7 @@ section EmpiricalBayesRisk
 
 /-- Unbiased sample second-moment matrix `(1 / (N - 1)) • (X * Xᵀ)` of a sample matrix
 `X : Matrix (Fin n) (Fin N) ℝ` whose columns are realizations in `ℝ^n`. -/
+@[expose]
 def sampleSecondMomentMatrix {n N : ℕ} (X : Matrix (Fin n) (Fin N) ℝ) :
     Matrix (Fin n) (Fin n) ℝ :=
   (1 / ((N : ℝ) - 1)) • (X * Xᵀ)

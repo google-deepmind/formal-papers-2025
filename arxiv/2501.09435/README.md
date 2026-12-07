@@ -1,5 +1,7 @@
 # Formalization of Chen–Li (`arXiv:2501.09435`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zhichao Chen and Zixu Li, *"A cluster theory approach from mutation
 invariants to Diophantine equations"* (`arXiv:2501.09435`, submitted 2025-01-16).
 

@@ -1,20 +1,22 @@
 # Arithmetic-Geometric Mean Sequences over Finite Fields $\mathbb{F}_q$, where $q \equiv 5 \pmod{8}$
 
-This directory contains a Lean 4 formalization of the preprint `arXiv:2501.00577v1` by Natália
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This directory contains a Lean 4 formalization of the preprint `arXiv:2501.00577v2` by Natália
 Bátorová and Stevan Gajović, proved under standard Lean axioms.
 
 ## Formalization Notes
 
 The notes below record three minor statement discrepancies encountered when formalizing Natália
 Bátorová and Stevan Gajović, *Arithmetic-geometric mean sequences over finite fields $\mathbb{F}_q$,
-where $q\equiv5\pmod{8}$* (`arXiv:2501.00577v1`, `main.tex`). None of
+where $q\equiv5\pmod{8}$* (`arXiv:2501.00577v2`, `main.tex`). None of
 these items affect the main finite-field theorems of Sections 3–5.
 
 ---
 
 ### 1. Section 2 (`\label{sec:applications}`, `main.tex` line 189) — Exponent in the Lemniscate Integral
 
-#### Compiled Source Statement (`arXiv:2501.00577v1`)
+#### Compiled Source Statement (`arXiv:2501.00577v2`)
 
 In Section 2 (`main.tex`, lines 188–190), the paper recalls Gauss's identity at $(1, \sqrt{2})$:
 \[
@@ -47,7 +49,7 @@ $\frac{2}{\pi} \int_0^1 \frac{dx}{\sqrt{1 - x^4}}$ under $x = \cos\theta$.
 
 ### 2. Section 2 (`\label{sec:applications}`, `main.tex` line 200) — Borchardt's Iteration vs. Gauss's AGM for $\tan^{-1} x$
 
-#### Compiled Source Statement (`arXiv:2501.00577v1`)
+#### Compiled Source Statement (`arXiv:2501.00577v2`)
 
 In Section 2 (`main.tex`, lines 199–200), citing Acton (1990, pp. 6–10), the paper writes:
 \[
@@ -78,7 +80,7 @@ $\frac{\sqrt{3}}{2 M(1/2, 1)} \ge \frac{2\sqrt{3}}{3} > \frac{\pi}{3} = \arctan\
 
 ### 3. Section 3, Lemma 3.6 (`\label{lemmagroupautomorphisms}`, `main.tex` lines 269–276) — Nonemptiness Threshold $q > 5$
 
-#### Compiled Source Statement (`arXiv:2501.00577v1`)
+#### Compiled Source Statement (`arXiv:2501.00577v2`)
 
 Under the standing assumption of Section 3 (`main.tex`, line 211) that $q$ is an odd prime power,
 Lemma 3.6 (`main.tex`, lines 269–276) states:
@@ -118,7 +120,7 @@ and only if $q > 5$.
 - **Title**: *Arithmetic-geometric mean sequences over finite fields $\mathbb{F}_q$, where $q\equiv5\pmod{8}$*
 - **Author(s)**: Natália Bátorová, Stevan Gajović
 - **Copyright**: Copyright © 2024 Natália Bátorová, Stevan Gajović (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.00577 (`arXiv:2501.00577v1`); arXiv math.NT (2024)
+- **Source**: https://arxiv.org/abs/2501.00577 (`arXiv:2501.00577v2`); arXiv math.NT (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -126,7 +128,7 @@ and only if $q > 5$.
 ## Mathematical Scope
 
 All formalizable definitions, lemmas, theorems, corollaries, and concrete finite-field examples in
-Sections 2–6 of `arXiv:2501.00577v1` are formalized under standard Lean axioms (`propext`,
+Sections 2–6 of `arXiv:2501.00577v2` are formalized under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), with no custom axioms or external pillar assumptions, inside
 `namespace Papers.arxiv_2501_00577`:
 

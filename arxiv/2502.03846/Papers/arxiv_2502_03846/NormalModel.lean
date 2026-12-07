@@ -74,13 +74,13 @@ large-sample limits of some Bayesian model evaluation statistics*) under standar
 ## Source correspondence
 
 - `main.tex` (`arXiv:2502.03846`):
-  - Section 3.2 (`\label{sec:-normal-limit}`, lines 640–669): `normalLik_eq`, `normalPrior`,
+  - Section 3.2 (Eqs. (16)–(17), lines 640–669): `normalLik_eq`, `normalPrior`,
     `dicStat_normalPrior_quadratic`, `bpicStat_normalPrior_quadratic`,
     `wbicStat_normalPrior_quadratic`, `normal_model_criteria_limits`.
-  - Section 3.4.2 (`\label{eq:wbic-normal-closed-form}`, lines 759–836):
+  - Section 3.4.2 (Eq. (18), lines 759–836):
     `wbicStat_normalPrior_eq`, `wbicStat_normalPrior_eq_trace`, `wbicStat_normalPrior_dim_one`,
     `neg_two_mul_popLogLik_normalLik_dim_one_unitVar`, `watanabeBeta`.
-  - Appendix B.2 & Lemma 2 (`\label{eq:-post-normal-with-prior}`,
+  - Appendix B.2 & Lemma 2 (Eq. (36),
     lines 1775–2010): `lem2_power_posterior_normal`, `sum_norm_sub_sq_eq_empMean`,
     `popLogLik_normalLik_bias_variance`, `assumesA1_normalLik`–`assumesA7_normalPrior`,
     `tendsto_posteriorMean_normalPrior`, `tendsto_bpicStat_normalPrior`,
@@ -88,7 +88,11 @@ large-sample limits of some Bayesian model evaluation statistics*) under standar
 
 ## Formalization Notes
 
-None.
+- Assumption `AssumesA4` requires a proper compact subset `S ⊊ ℝ^{pDim}` containing `θ₀`, which
+  holds if and only if `1 ≤ pDim` (matching the paper's `p ∈ ℕ₊` convention; when `pDim = 0`,
+  `ℝ^0` is a singleton). Accordingly, `assumesA4_normalLik` and
+  `normal_model_limits_infinitePi_gaussian` carry `1 ≤ pDim`, whereas `assumesA6_normalPrior`
+  and `normal_model_criteria_limits` hold for all `pDim : ℕ`.
 -/
 
 public section
@@ -1312,7 +1316,7 @@ theorem tendsto_dicStat_normalPrior (μ : EuclideanSpace ℝ (Fin pDim))
   have hβ1 : Tendsto (fun n : ℕ ↦ (n : ℝ) * (1 : ℝ)) atTop atTop := by
     simpa using tendsto_natCast_atTop_atTop
   have hconv := (prop3_dic_convergence_general (isLocallyClosed_normalParamSet pDim)
-    (convex_normalParamSet pDim) (assumesA1_normalLik pDim)
+    (Or.inl (convex_normalParamSet pDim)) (assumesA1_normalLik pDim)
     (assumesA2_normalLik hX hindep hident hsq)
     (assumesA5_normalPrior μ hX hindep hident hsq hβ1)
     (assumesA6_normalPrior μ hX hindep hident hsq hβ1)

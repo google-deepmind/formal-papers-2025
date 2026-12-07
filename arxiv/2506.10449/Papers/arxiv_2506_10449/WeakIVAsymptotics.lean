@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ezequiel Smucler, Ludovico Lanni, David
    Masip, "A note on the properties of the confidence set for the local average treatment effect
-   obtained by inverting the score test", arXiv:2506.10449, https://arxiv.org/abs/2506.10449.
+   obtained by inverting the score test", arXiv:2506.10449v1, https://arxiv.org/abs/2506.10449v1.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,35 +12,34 @@ module
 -/
 
 public import PaperLib.Probability.CentralLimitTheorem.MultivariateDelta
-public import PaperLib.Probability.CentralLimitTheorem.PolyaSlutsky
 public import Papers.arxiv_2506_10449.ScoreConfidenceSet
 
+import PaperLib.Probability.CentralLimitTheorem.PolyaSlutsky
 import TauCeti.MeasureTheory.Function.TendstoInDistribution
 
 /-!
 # Weak Instrument Asymptotics for the DRML Estimator
 
-This module formalizes Section 5 (`\label{sec:weak_iv_asympotics}`, lines 239–288) and its
-supporting appendix proofs (lines 500–640) of Ezequiel Smucler, Ludovico Lanni, and David Masip,
-*"A note on the properties of the confidence set for the local average treatment effect obtained
-by inverting the score test"* (`arXiv:2506.10449`):
+This module formalizes Section 5 (lines 239–288) and its supporting appendix proofs
+(lines 500–640) of Ezequiel Smucler, Ludovico Lanni, and David Masip, *"A note on the properties
+of the confidence set for the local average treatment effect obtained by inverting the score test"*
+(`arXiv:2506.10449`):
 
 * Joint unnormalized influence vector `influenceVec` $= (\psi_{a,\eta}(O), \psi_{b,\eta}(O))$ in
   `EuclideanSpace ℝ (Fin 2)` and its covariance matrix `influenceCovMatrix` $= \Sigma_{P,ab}$.
 * Weak-instrument triangular-array regime `WeakIVCondition` (**Condition 1**) and nuisance
   estimation rate condition `WeakIVNuisanceCondition`
   (**Condition 2**).
-* **Lemma 1** (`\label{lemma:lindberg}`,
-  `tendstoInDistribution_sqrt_empDiff_multivariateGaussian`): bivariate Lindeberg–Feller central
-  limit theorem for $\sqrt{n}(\mathbb{P}_n\psi_{a,\eta_{P_n}} - E_{P_n}\psi_{a,\eta_{P_n}},\,
+* **Lemma 1** (`tendstoInDistribution_sqrt_empDiff_multivariateGaussian`): bivariate
+  Lindeberg–Feller central limit theorem for
+  $\sqrt{n}(\mathbb{P}_n\psi_{a,\eta_{P_n}} - E_{P_n}\psi_{a,\eta_{P_n}},\,
   \mathbb{P}_n\psi_{b,\eta_{P_n}} - E_{P_n}\psi_{b,\eta_{P_n}}) \xrightarrow{d} \mathcal{N}(0,
   \Sigma_{ab})$.
-* **Lemma 2** (`\label{lemma:ratio_conv}`, `tendstoInDistribution_oracle_ratio_sub_weakIV`):
+* **Lemma 2** (`tendstoInDistribution_oracle_ratio_sub_weakIV`):
   non-normal asymptotic distribution $\frac{N_b + c_b}{c_a + N_a} - \frac{c_b}{c_a}$ of the
   oracle ratio difference $\frac{\mathbb{P}_n\psi_{b,\eta_{P_n}}}{\mathbb{P}_n\psi_{a,\eta_{P_n}}}
   - \frac{E_{P_n}\psi_{b,\eta_{P_n}}}{E_{P_n}\psi_{a,\eta_{P_n}}}$.
-* **Theorem 2** (`\label{theo:weak_IV}`, Equation `\eqref{eq:asymp_dist}`,
-  `tendstoInDistribution_drmlEst_sub_weakIV` and
+* **Theorem 2** (Equation (7), `tendstoInDistribution_drmlEst_sub_weakIV` and
   `tendstoInDistribution_drmlEst_sub_lateFunctional_weakIV`): non-normal asymptotic distribution
   $\frac{c_a N_b - c_b N_a}{c_a^2 + c_a N_a}$ of $\widehat{\varphi} - \varphi(P_n)$ under
   Conditions 1 and 2.
@@ -56,23 +55,19 @@ by inverting the score test"* (`arXiv:2506.10449`):
 
 ## Source correspondence
 
-* `scoreconfidence.tex` (`arXiv:2506.10449`,
-  `\label{sec:weak_iv_asympotics}` and Appendix):
+* `scoreconfidence.tex` (`arXiv:2506.10449`, Section 5 and Appendix):
   * Line 241 ($\Sigma_{P,ab}$): `influenceVec`, `influenceCovMatrix`.
-  * Condition 1 (`\label{cond:weak_IV}`, lines 243–251): `WeakIVCondition`.
-  * Condition 2 (`\label{cond:nuisances}`, lines 259–264): `WeakIVNuisanceCondition`.
-  * Lemma 1 (`\label{lemma:lindberg}`, lines 503–531):
-    `tendstoInDistribution_sqrt_empDiff_multivariateGaussian`.
-  * Lemma 2 (`\label{lemma:ratio_conv}`, lines 532–575):
-    `tendstoInDistribution_oracle_ratio_sub_weakIV`.
-  * Theorem 2 (`\label{theo:weak_IV}`, Eq. `\eqref{eq:asymp_dist}`, lines 278–286 & 579–640):
+  * Condition 1 (lines 243–251): `WeakIVCondition`.
+  * Condition 2 (lines 259–264): `WeakIVNuisanceCondition`.
+  * Lemma 1 (lines 503–531): `tendstoInDistribution_sqrt_empDiff_multivariateGaussian`.
+  * Lemma 2 (lines 532–575): `tendstoInDistribution_oracle_ratio_sub_weakIV`.
+  * Theorem 2 (Equation (7), lines 278–286 & 579–640):
     `tendstoInDistribution_drmlEst_sub_weakIV`,
     `tendstoInDistribution_drmlEst_sub_lateFunctional_weakIV`.
 
 ## Formalization notes
 
-* **Sign discrepancy in Lemma 2 (`\label{lemma:ratio_conv}`, line 539) and Theorem 2
-  (`\label{theo:weak_IV}`, Equation `\eqref{eq:asymp_dist}`, line 282)**:
+* **Sign discrepancy in Lemma 2 (line 539) and Theorem 2 (Equation (7), line 282)**:
   With $(N_a, N_b) \sim \mathcal{N}(0, \Sigma_{ab})$ representing the distributional limit of
   $\sqrt{n}(\mathbb{P}_n\psi_{a,\eta_{P_n}} - E_{P_n}\psi_{a,\eta_{P_n}},\,
   \mathbb{P}_n\psi_{b,\eta_{P_n}} - E_{P_n}\psi_{b,\eta_{P_n}})$ from Lemma 1, Condition 1 gives
@@ -92,7 +87,7 @@ by inverting the score test"* (`arXiv:2506.10449`):
   `Papers/arxiv_2506_10449/README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set WithLp
 open scoped ENNReal NNReal RealInnerProductSpace Topology
@@ -111,17 +106,17 @@ noncomputable def influenceVec {𝒳 : Type*} (m r g : Bool → 𝒳 → ℝ) (o
 
 /-- Definitional equality for `influenceVec`. -/
 theorem influenceVec_def {𝒳 : Type*} (m r g : Bool → 𝒳 → ℝ) (o : Obs 𝒳) :
-    influenceVec m r g o = WithLp.toLp 2 ![psiA m r o, psiB m g o] := rfl
+    influenceVec m r g o = WithLp.toLp 2 ![psiA m r o, psiB m g o] := by rfl
 
 /-- First coordinate of `influenceVec` is `psiA`. -/
 @[simp, grind =]
 theorem influenceVec_apply_zero {𝒳 : Type*} (m r g : Bool → 𝒳 → ℝ) (o : Obs 𝒳) :
-    influenceVec m r g o 0 = psiA m r o := rfl
+    influenceVec m r g o 0 = psiA m r o := by rfl
 
 /-- Second coordinate of `influenceVec` is `psiB`. -/
 @[simp, grind =]
 theorem influenceVec_apply_one {𝒳 : Type*} (m r g : Bool → 𝒳 → ℝ) (o : Obs 𝒳) :
-    influenceVec m r g o 1 = psiB m g o := rfl
+    influenceVec m r g o 1 = psiB m g o := by rfl
 
 /-- Covariance matrix $\Sigma_{P,ab}$ of $(\psi_{a,\eta}(O), \psi_{b,\eta}(O))$ under `P`
 (line 241). -/
@@ -132,7 +127,7 @@ noncomputable def influenceCovMatrix {𝒳 : Type*} [MeasurableSpace 𝒳]
 /-- Definitional equality for `influenceCovMatrix`. -/
 theorem influenceCovMatrix_def {𝒳 : Type*} [MeasurableSpace 𝒳]
     (P : Measure (Obs 𝒳)) (m r g : Bool → 𝒳 → ℝ) :
-    influenceCovMatrix P m r g = TauCeti.covMatrix (P.map (influenceVec m r g)) := rfl
+    influenceCovMatrix P m r g = TauCeti.covMatrix (P.map (influenceVec m r g)) := by rfl
 
 /-- Entrywise characterization of `influenceCovMatrix`. -/
 @[simp, grind =]
@@ -173,10 +168,10 @@ theorem weakIVCondition_def {𝒳 : Type*} [MeasurableSpace 𝒳]
       (∀ n : ℕ, 1 ≤ n → ∫ o, psiB (m n) (g n) o ∂P n = c_b / Real.sqrt n) ∧
       (∀ i j : Fin 2, Tendsto (fun n ↦ influenceCovMatrix (P n) (m n) (r n) (g n) i j)
         atTop (𝓝 (SigmaAb i j))) ∧
-      (∀ n : ℕ, 1 ≤ n → ∀ᵐ o ∂P n, |psiA (m n) (r n) o| ≤ c ∧ |psiB (m n) (g n) o| ≤ c)) := rfl
+      (∀ n : ℕ, 1 ≤ n → ∀ᵐ o ∂P n, |psiA (m n) (r n) o| ≤ c ∧ |psiB (m n) (g n) o| ≤ c)) := by rfl
 
 /-- Characterization of `WeakIVCondition`. -/
-@[simp, grind =]
+@[grind =]
 theorem weakIVCondition_iff {𝒳 : Type*} [MeasurableSpace 𝒳]
     {P : ℕ → Measure (Obs 𝒳)} {m r g : ℕ → Bool → 𝒳 → ℝ}
     {c_a c_b c : ℝ} {SigmaAb : Matrix (Fin 2) (Fin 2) ℝ} :
@@ -188,7 +183,7 @@ theorem weakIVCondition_iff {𝒳 : Type*} [MeasurableSpace 𝒳]
       (∀ i j : Fin 2, Tendsto (fun n ↦ influenceCovMatrix (P n) (m n) (r n) (g n) i j)
         atTop (𝓝 (SigmaAb i j))) ∧
       (∀ n : ℕ, 1 ≤ n → ∀ᵐ o ∂P n, |psiA (m n) (r n) o| ≤ c ∧ |psiB (m n) (g n) o| ≤ c) :=
-  Iff.rfl
+  by exact Iff.rfl
 
 /-- Nuisance estimation rate condition (**Condition 2**, lines 259–264):
 the estimated nuisance empirical means are $(\mu_n)$-a.e. measurable and
@@ -228,10 +223,10 @@ theorem weakIVNuisanceCondition_def {𝒳 : Type*} {Ω : ℕ → Type*}
       (∀ ε : ℝ, 0 < ε →
         Tendsto (fun n ↦ (μ n).real {ω | ε ≤ |Real.sqrt n *
           (empiricalMean n (O n ω) (psiB (m_hat n ω) (g_hat n ω)) -
-            empiricalMean n (O n ω) (psiB (m n) (g n)))|}) atTop (𝓝 0))) := rfl
+            empiricalMean n (O n ω) (psiB (m n) (g n)))|}) atTop (𝓝 0))) := by rfl
 
 /-- Characterization of `WeakIVNuisanceCondition`. -/
-@[simp, grind =]
+@[grind =]
 theorem weakIVNuisanceCondition_iff {𝒳 : Type*} {Ω : ℕ → Type*}
     [∀ n, MeasurableSpace (Ω n)] {μ : (n : ℕ) → Measure (Ω n)}
     {O : (n : ℕ) → Ω n → Fin n → Obs 𝒳}
@@ -250,7 +245,7 @@ theorem weakIVNuisanceCondition_iff {𝒳 : Type*} {Ω : ℕ → Type*}
         Tendsto (fun n ↦ (μ n).real {ω | ε ≤ |Real.sqrt n *
           (empiricalMean n (O n ω) (psiB (m_hat n ω) (g_hat n ω)) -
             empiricalMean n (O n ω) (psiB (m n) (g n)))|}) atTop (𝓝 0)) :=
-  Iff.rfl
+  by exact Iff.rfl
 
 /-- Under **Condition 1** and true conditional-expectation nuisances, the target LATE functional
 is constant across `n ≥ 1` and equals $\varphi(P_n) = c_b / c_a$ (line 252). -/
@@ -259,7 +254,7 @@ theorem lateFunctional_eq_div_of_weakIVCondition {𝒳 : Type*} [MeasurableSpace
     {m r g : ℕ → Bool → 𝒳 → ℝ} {c_a c_b c : ℝ} {SigmaAb : Matrix (Fin 2) (Fin 2) ℝ}
     (hweak : WeakIVCondition P m r g c_a c_b c SigmaAb) {n : ℕ} (hn : 1 ≤ n)
     (hnuis : IsTrueNuisance (P n) (m n) (r n) (g n))
-    {c_m : ℝ} (hc_pos : 0 < c_m) (hm_pos : ∀ z x, c_m ≤ m n z x)
+    {c_m : ℝ} (hc_pos : 0 < c_m) (hm_pos : ∀ z, ∀ᵐ o ∂P n, c_m ≤ m n z (covariate o))
     (hY : Integrable outcome (P n))
     (hg_int : ∀ z, Integrable (fun o : Obs 𝒳 ↦ g n z (covariate o)) (P n))
     (hr_int : ∀ z, Integrable (fun o : Obs 𝒳 ↦ r n z (covariate o)) (P n)) :
@@ -276,17 +271,21 @@ end WeakIVDefs
 section WeakIVHelpers
 
 private theorem measurable_covar {𝒳 : Type*} [MeasurableSpace 𝒳] :
-    Measurable (covariate (𝒳 := 𝒳)) :=
-  measurable_snd.comp (measurable_snd.comp measurable_snd)
+    Measurable (covariate (𝒳 := 𝒳)) := by
+  rw [show (covariate (𝒳 := 𝒳)) = fun o ↦ o.2.2.2 from funext covariate_def]
+  exact measurable_snd.comp (measurable_snd.comp measurable_snd)
 
 private theorem measurable_instSign {𝒳 : Type*} [MeasurableSpace 𝒳] :
-    Measurable (instrumentSign (𝒳 := 𝒳)) :=
-  Measurable.ite ((measurable_fst.comp (measurable_snd.comp measurable_snd))
+    Measurable (instrumentSign (𝒳 := 𝒳)) := by
+  rw [show (instrumentSign (𝒳 := 𝒳)) = fun o ↦ if o.2.2.1 then 1 else -1 from
+    funext instrumentSign_def]
+  exact Measurable.ite ((measurable_fst.comp (measurable_snd.comp measurable_snd))
     (MeasurableSet.singleton true)) measurable_const measurable_const
 
 private theorem measurable_treat {𝒳 : Type*} [MeasurableSpace 𝒳] :
-    Measurable (treatment (𝒳 := 𝒳)) :=
-  Measurable.ite ((measurable_fst.comp measurable_snd) (MeasurableSet.singleton true))
+    Measurable (treatment (𝒳 := 𝒳)) := by
+  rw [show (treatment (𝒳 := 𝒳)) = fun o ↦ if o.2.1 then 1 else 0 from funext treatment_def]
+  exact Measurable.ite ((measurable_fst.comp measurable_snd) (MeasurableSet.singleton true))
     measurable_const measurable_const
 
 private theorem measurable_nuis_eval {𝒳 : Type*} [MeasurableSpace 𝒳]
@@ -302,15 +301,17 @@ private theorem measurable_nuis_eval {𝒳 : Type*} [MeasurableSpace 𝒳]
 
 private theorem measurable_psiA {𝒳 : Type*} [MeasurableSpace 𝒳]
     {m r : Bool → 𝒳 → ℝ} (hm : ∀ z, Measurable (m z)) (hr : ∀ z, Measurable (r z)) :
-    Measurable (psiA m r) :=
-  ((measurable_instSign.div (measurable_nuis_eval hm)).mul
+    Measurable (psiA m r) := by
+  rw [funext (psiA_def m r)]
+  exact ((measurable_instSign.div (measurable_nuis_eval hm)).mul
     (measurable_treat.sub (measurable_nuis_eval hr))).add
     ((hr true).comp measurable_covar) |>.sub ((hr false).comp measurable_covar)
 
 private theorem measurable_psiB {𝒳 : Type*} [MeasurableSpace 𝒳]
     {m g : Bool → 𝒳 → ℝ} (hm : ∀ z, Measurable (m z)) (hg : ∀ z, Measurable (g z)) :
-    Measurable (psiB m g) :=
-  ((measurable_instSign.div (measurable_nuis_eval hm)).mul
+    Measurable (psiB m g) := by
+  rw [funext (psiB_def m g), funext outcome_def]
+  exact ((measurable_instSign.div (measurable_nuis_eval hm)).mul
     (measurable_fst.sub (measurable_nuis_eval hg))).add
     ((hg true).comp measurable_covar) |>.sub ((hg false).comp measurable_covar)
 
@@ -483,7 +484,7 @@ end WeakIVHelpers
 
 section Lemma1
 
-/-- **Lemma 1** (`\label{lemma:lindberg}`, lines 503–531): under **Condition 1**
+/-- **Lemma 1** (lines 503–531): under **Condition 1**
 (`WeakIVCondition`), for row-wise i.i.d. observations $O_{n,0}, \dots, O_{n,n-1} \sim P_n$
 ($n \ge 1$), the scaled empirical influence vector
 $\sqrt{n}\bigl(\mathbb{P}_n\psi_{a,\eta_{P_n}} - E_{P_n}\psi_{a,\eta_{P_n}},\,
@@ -777,7 +778,7 @@ end Lemma1
 
 section Lemma2
 
-/-- **Lemma 2** (`\label{lemma:ratio_conv}`, lines 532–575, with corrected denominator sign):
+/-- **Lemma 2** (lines 532–575, with corrected denominator sign):
 under **Condition 1** (`WeakIVCondition`), for row-wise i.i.d. observations
 $O_{n,0}, \dots, O_{n,n-1} \sim P_n$ ($n \ge 1$),
 $$
@@ -1077,7 +1078,7 @@ private theorem exists_eventually_measureReal_norm_ge_lt_vec {Ω : ℕ → Type*
   rw [hmap] at hn
   exact ENNReal.toReal_lt_of_lt_ofReal hn
 
-/-- **Theorem 2** (`\label{theo:weak_IV}`, Equation `\eqref{eq:asymp_dist}`, lines 278–286 &
+/-- **Theorem 2** (Equation (7), lines 278–286 &
 579–640, with corrected denominator sign): under **Condition 1** (`WeakIVCondition`) and
 **Condition 2** (`WeakIVNuisanceCondition`), for row-wise i.i.d. observations
 $O_{n,0}, \dots, O_{n,n-1} \sim P_n$ ($n \ge 1$), the DRML estimator difference
@@ -1278,8 +1279,8 @@ theorem tendstoInDistribution_drmlEst_sub_weakIV {𝒳 : Type*} [MeasurableSpace
   exact hdrml_ratio.congr' (fun n ↦ hdrml_ratio.forall_aemeasurable n)
     (Filter.Eventually.of_forall fun _ ↦ EventuallyEq.rfl) hW_ae
 
-/-- Corollary of **Theorem 2** (`\label{theo:weak_IV}`, line 252 &
-Equation `\eqref{eq:asymp_dist}`): when $(m_n, r_n, g_n)$ are true conditional-expectation
+/-- Corollary of **Theorem 2** (line 252 &
+Equation (7)): when $(m_n, r_n, g_n)$ are true conditional-expectation
 nuisances under $P_n$ (`IsTrueNuisance`),
 $\varphi(P_n) = E_{P_n}\{\psi_{b,\eta_{P_n}}\} / E_{P_n}\{\psi_{a,\eta_{P_n}}\}$ and
 $\widehat{\varphi} - \varphi(P_n) \xrightarrow{d} \frac{c_a N_b - c_b N_a}{c_a^2 + c_a N_a}$. -/
@@ -1289,7 +1290,7 @@ theorem tendstoInDistribution_drmlEst_sub_lateFunctional_weakIV {𝒳 : Type*} [
     (hweak : WeakIVCondition P m r g c_a c_b c SigmaAb)
     (htrue : ∀ n : ℕ, 1 ≤ n → IsTrueNuisance (P n) (m n) (r n) (g n))
     {c_m : ℕ → ℝ} (hc_pos : ∀ n : ℕ, 1 ≤ n → 0 < c_m n)
-    (hm_pos : ∀ n : ℕ, 1 ≤ n → ∀ z x, c_m n ≤ m n z x)
+    (hm_pos : ∀ n : ℕ, 1 ≤ n → ∀ z, ∀ᵐ o ∂P n, c_m n ≤ m n z (covariate o))
     (hY : ∀ n : ℕ, 1 ≤ n → Integrable outcome (P n))
     (hg_int : ∀ n : ℕ, 1 ≤ n → ∀ z, Integrable (fun o : Obs 𝒳 ↦ g n z (covariate o)) (P n))
     (hr_int : ∀ n : ℕ, 1 ≤ n → ∀ z, Integrable (fun o : Obs 𝒳 ↦ r n z (covariate o)) (P n))

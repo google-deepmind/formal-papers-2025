@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Dubbs, "Test Set Sizing for the
-   Ridge Regression", arXiv:2504.19231 (v1), https://arxiv.org/abs/2504.19231. Public domain
+   Ridge Regression", arXiv:2504.19231 (v2), https://arxiv.org/abs/2504.19231. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -19,7 +19,7 @@ Formalizes the leading rational approximation of the Integrity Metric from Lemma
 polynomial, the two-term asymptotic optimal training set size `p*(m)`, the training-to-testing
 ratio limit (Theorem 6, `sn-article.tex` lines 128–134, 247–256, 299–310), and the eight concrete
 computational parameter regimes of Figures 1 and 2 (`sn-article.tex` lines 312–377) in Alexander
-Dubbs, *Test Set Sizing for the Ridge Regression* (`arXiv:2504.19231v1`), under standard Lean
+Dubbs, *Test Set Sizing for the Ridge Regression* (`arXiv:2504.19231v2`), under standard Lean
 axioms.
 -/
 @[expose] public section

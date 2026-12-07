@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rémy Degenne, David Ledvinka, Etienne
-   Marion, Peter Pfaffelhuber, "Formalization of Brownian motion in Lean", arXiv:2511.20118v1,
+   Marion, Peter Pfaffelhuber, "Formalization of Brownian motion in Lean", arXiv:2511.20118v2,
    https://arxiv.org/abs/2511.20118. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Topology.Metrizable.Basic
 Dyadic shell series bounds, countable-set Hölder moment estimates, indicator-limit measurability
 stability, and global and localized Hölder modification theorems from Rémy Degenne, David
 Ledvinka, Etienne Marion, and Peter Pfaffelhuber, *"Formalization of Brownian motion in Lean"*
-(`arXiv:2511.20118v1`), formalized under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2511.20118v2`), formalized under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 ## Source correspondence

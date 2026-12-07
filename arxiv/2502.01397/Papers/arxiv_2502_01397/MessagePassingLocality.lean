@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
 # Receptive-Field Locality of Message-Passing GNNs and Preconditioner Scale Invariance
 
-Formalizes Sections 2, 6.1, and 6.2 of Trifonov, Muravleva, and Oseledets (`arXiv:2502.01397v1`):
+Formalizes Sections 2, 6.1, and 6.2 of Trifonov, Muravleva, and Oseledets (`arXiv:2502.01397v3`):
 1. **Encoder–Processor–Decoder Message-Passing Graph Network (`gnn_benchmark.tex:125–135`)**:
    models a `T`-layer Graph Network without global updates (`NodeFeat`, `EdgeFeat`, node/edge
    encoders, edge update model, neighborhood-local node aggregation model, and edge decoder) over

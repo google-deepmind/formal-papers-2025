@@ -1,12 +1,14 @@
-# Formalization of *StablePCA: Distributionally Robust Learning of Shared Representations from Multi-Source Data* (`arXiv:2505.00940v1`)
+# Formalization of *StablePCA: Distributionally Robust Learning of Shared Representations from Multi-Source Data* (`arXiv:2505.00940v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a Lean 4 formalization of the mathematical definitions, optimization algorithms, minimax duality, and finite-sample statistical convergence theory in:
 
-> Zhenyu Wang, Molei Liu, Jing Lei, Francis Bach, and Zijian Guo, *"StablePCA: Distributionally Robust Learning of Shared Representations from Multi-Source Data"*, `arXiv:2505.00940v1` (2025).
+> Zhenyu Wang, Molei Liu, Jing Lei, Francis Bach, and Zijian Guo, *"StablePCA: Distributionally Robust Learning of Shared Representations from Multi-Source Data"*, `arXiv:2505.00940v3` (2025).
 
 ## Formalization Notes
 
-The notes below record compiled statement and proof discrepancies identified in Zhenyu Wang, Molei Liu, Jing Lei, Francis Bach, and Zijian Guo, *"StablePCA: Distributionally Robust Learning of Shared Representations from Multi-Source Data"*, `arXiv:2505.00940v1` (`main.tex`). Each item below affects a compiled mathematical claim under the paper's standing assumptions and is accompanied by a compiling genuine-carrier counterexample in `Papers/arxiv-2505.00940/StepsizeAndEigenCounterexamples.lean` or `Papers/arxiv-2505.00940/WitnessesAndErrata.lean` together with the amended theorem proved under standard Lean axioms.
+The notes below record compiled statement and proof discrepancies identified in Zhenyu Wang, Molei Liu, Jing Lei, Francis Bach, and Zijian Guo, *"StablePCA: Distributionally Robust Learning of Shared Representations from Multi-Source Data"*, `arXiv:2505.00940v3` (`main.tex`). Each item below affects a compiled mathematical claim under the paper's standing assumptions and is accompanied by a compiling genuine-carrier counterexample in `Papers/arxiv-2505.00940/StepsizeAndEigenCounterexamples.lean` or `Papers/arxiv-2505.00940/WitnessesAndErrata.lean` together with the amended theorem proved under standard Lean axioms.
 
 ### 1. Inverted $\log(d/k)$ Factor in Step-Size Display (Theorem 1, Theorem 7, Appendix B.8)
 
@@ -63,14 +65,14 @@ The notes below record compiled statement and proof discrepancies identified in 
 - **Title**: *StablePCA: Distributionally Robust Learning of Shared Representations from Multi-Source Data*
 - **Author(s)**: Zhenyu Wang, Molei Liu, Jing Lei, Francis Bach, Zijian Guo
 - **Copyright**: Copyright © 2025 Zhenyu Wang, Molei Liu, Jing Lei, Francis Bach, Zijian Guo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.00940 (`arXiv:2505.00940v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2505.00940 (`arXiv:2505.00940v3`); arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and the companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint (including statement repairs documented in `## Formalization Notes`). No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Mathematical coverage**: Covers all mathematical definitions, assumptions, propositions, lemmas, theorems, corollaries, and algorithmic convergence guarantees in Sections 1.3–6 and Appendices A–C of `arXiv:2505.00940v1`, including:
+- **Mathematical coverage**: Covers all mathematical definitions, assumptions, propositions, lemmas, theorems, corollaries, and algorithmic convergence guarantees in Sections 1.3–6 and Appendices A–C of `arXiv:2505.00940v3`, including:
   - Classical PCA reconstruction-error vs. explained-variance duality, multi-source distributional uncertainty classes $\mathcal{C}$ and prior-anchored neighborhoods $\mathcal{C}_{\mathcal{H}}$, and worst-case explained variance minimax reductions (Sections 1.3–2.2, Appendix A.1).
   - The $k$-dimensional Fantope relaxation $\mathcal{F}^k$, Ky Fan's variational principle, symmetric von Neumann trace inequalities, matrix negative entropy $\psi_1(M) = \mathrm{Tr}(M \log M)$ ($\frac{1}{2k}$-strong convexity in nuclear norm and exact range $k \log(d/k)$), simplex negative entropy $\psi_2$ ($1$-strong convexity via Pinsker's inequality and exact range $\log L$), closed-form Fantope and softmax mirror updates (Proposition 1), general $\mathcal{O}(T^{-1})$ Mirror-Prox theory (Condition 2, Lemmas 4, 8–11), Algorithm 1, Frobenius rank-$k$ projection optimality, certificate inequality, Theorem 7, and amended Theorem 1 (Sections 3–4.1, Appendices A.4–A.5, B.1–B.2, B.8, C.4, C.6–C.8).
   - Sion minimax duality, dual top-$k$ eigenvalue sum $\phi(\omega)$ continuity, convexity, Danskin differentiability under an eigengap (Lemma 1), explicit subgradients (Lemma 2), dual subgradient mirror descent (Algorithm 2), and Fantope relaxation tightness (Theorem 4) (Section 5, Appendices A.2, B.5, C.1–C.2).

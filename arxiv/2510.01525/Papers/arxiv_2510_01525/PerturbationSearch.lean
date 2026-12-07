@@ -56,7 +56,7 @@ definition of $\bar{z}_{\mathrm{UB}}$) of `arXiv:2510.01525v1`.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_01525
 
@@ -69,6 +69,7 @@ section VerifyBnnTop
 
 /-- Layerwise outer approximation family `(X^0, X_out^1, ..., X_out^{L+1})` determined by
 variable fixings `F` and two-variable inequalities `C`. -/
+@[expose]
 noncomputable def phaseTwoOuter {L : ℕ} (net : BinarizedNetwork (L + 1)) (q : ℕ)
     (p : ENNReal) (xbar : Fin (net.width 0) → ℝ) (ε : ℝ)
     (F : (ℓ : Fin (L + 1)) → Finset (Fin (net.width ℓ.succ.castSucc) × Bool))
@@ -93,7 +94,7 @@ lemma phaseTwoOuter_zero {L : ℕ} (net : BinarizedNetwork (L + 1)) (q : ℕ)
     (C : (ℓ : Fin (L + 1)) →
       Finset (Fin (net.width ℓ.succ.castSucc) × Bool × Fin (net.width ℓ.succ.castSucc) × Bool)) :
     phaseTwoOuter net q p xbar ε F C 0 = net.perturbedInputs q p xbar ε :=
-  Fin.cases_zero
+  show phaseTwoOuter net q p xbar ε F C 0 = net.perturbedInputs q p xbar ε from Fin.cases_zero
 
 @[simp]
 lemma phaseTwoOuter_succ {L : ℕ} (net : BinarizedNetwork (L + 1)) (q : ℕ)
@@ -103,7 +104,8 @@ lemma phaseTwoOuter_succ {L : ℕ} (net : BinarizedNetwork (L + 1)) (q : ℕ)
       Finset (Fin (net.width ℓ.succ.castSucc) × Bool × Fin (net.width ℓ.succ.castSucc) × Bool))
     (ℓ : Fin (L + 1)) :
     phaseTwoOuter net q p xbar ε F C ℓ.succ = hiddenOuterApprox _ (F ℓ) (C ℓ) :=
-  Fin.cases_succ ℓ
+  show phaseTwoOuter net q p xbar ε F C ℓ.succ = hiddenOuterApprox _ (F ℓ) (C ℓ) from
+    Fin.cases_succ ℓ
 
 lemma phaseTwoOuter_finite {L : ℕ} (net : BinarizedNetwork (L + 1)) {q : ℕ} (hq : 0 < q)
     (p : ENNReal) (xbar : Fin (net.width 0) → ℝ) (ε : ℝ)
@@ -187,6 +189,7 @@ private lemma phaseTwoOuter_box_and_dom {L : ℕ} (net : BinarizedNetwork (L + 1
 /-- Multi-layer Phase 2 cut-generation loop: runs two-variable cut generation at layer 1
 (`m = 0`), and variable fixing followed by two-variable cut generation at layers
 `2, ..., L + 1`. -/
+@[expose]
 noncomputable def verifyBnnPhaseTwoAux {L : ℕ} (net : BinarizedNetwork (L + 1)) {q : ℕ}
     (hq : 0 < q) (p : ENNReal) (xbar : Fin (net.width 0) → ℝ) (ε : ℝ) (maxFail : ℕ) :
     (m : ℕ) → m ≤ L + 1 →
@@ -242,6 +245,7 @@ lemma verifyBnnPhaseTwoAux_def {L : ℕ} (net : BinarizedNetwork (L + 1)) {q : �
 
 /-- Complete Phase 2 cut-generation pass starting from Phase 1 variable fixings `phaseOneFixedCuts`
 and an inner approximation `Xin`. -/
+@[expose]
 noncomputable def verifyBnnPhaseTwo {L : ℕ} (net : BinarizedNetwork (L + 1)) {q : ℕ}
     (hq : 0 < q) (p : ENNReal) (xbar : Fin (net.width 0) → ℝ) (ε : ℝ) (maxFail : ℕ)
     (Xin : InApprox net) :=
@@ -330,6 +334,7 @@ theorem verifyBnnPhaseTwo_sound {L : ℕ} (net : BinarizedNetwork (L + 1)) {q : 
 
 /-- Feasibility predicate for the Single-IP formulation tightened with layerwise outer
 approximations `Xout ℓ` for every hidden layer `ℓ : Fin (L + 1)`. -/
+@[expose]
 def IsTightenedSingleIpFeasible {L : ℕ} (net : BinarizedNetwork (L + 1)) (q : ℕ) (p : ENNReal)
     (xbar : Fin (net.width 0) → ℝ) (tbar : Fin (net.width (Fin.last (L + 2)))) (ε : ℝ)
     (Xout : (ℓ : Fin (L + 1)) → Set (Fin (net.width ℓ.succ.castSucc) → ℝ))
@@ -363,9 +368,10 @@ lemma isTightenedSingleIpFeasible_iff {L : ℕ} (net : BinarizedNetwork (L + 1))
       Fin (net.width (Fin.last (L + 1)).castSucc) → ℝ) :
     IsTightenedSingleIpFeasible net q p xbar tbar ε Xout x y z v ↔
       IsSingleIpFeasible net q p xbar tbar ε x y z v ∧ ∀ ℓ : Fin (L + 1), x ℓ.succ ∈ Xout ℓ :=
-  Iff.rfl
+  by rfl
 
 /-- Objective image of the tightened Single-IP formulation. -/
+@[expose]
 noncomputable def tightenedSingleIpObjSet {L : ℕ} (net : BinarizedNetwork (L + 1)) (q : ℕ)
     (p : ENNReal) (xbar : Fin (net.width 0) → ℝ) (tbar : Fin (net.width (Fin.last (L + 2))))
     (ε : ℝ) (Xout : (ℓ : Fin (L + 1)) → Set (Fin (net.width ℓ.succ.castSucc) → ℝ)) : Set ℝ :=
@@ -381,6 +387,7 @@ lemma tightenedSingleIpObjSet_def {L : ℕ} (net : BinarizedNetwork (L + 1)) (q 
   rfl
 
 /-- Optimal objective value of the tightened Single-IP formulation. -/
+@[expose]
 noncomputable def tightenedSingleIpObj {L : ℕ} (net : BinarizedNetwork (L + 1)) (q : ℕ)
     (p : ENNReal) (xbar : Fin (net.width 0) → ℝ) (tbar : Fin (net.width (Fin.last (L + 2))))
     (ε : ℝ) (Xout : (ℓ : Fin (L + 1)) → Set (Fin (net.width ℓ.succ.castSucc) → ℝ)) : ℝ :=
@@ -487,6 +494,7 @@ section PerturbationSelection
 
 /-- Single bisection/doubling iteration updating `(ε, ε_l, ε_u)` given best verification upper
 bound `zBar`. -/
+@[expose]
 noncomputable def pertSelStep (state : ℝ × ℝ × Option ℝ) (zBar : ℝ) : ℝ × ℝ × Option ℝ :=
   let (ε, εl, εu) := state
   if zBar ≤ 0 then
@@ -509,6 +517,7 @@ lemma pertSelStep_def (state : ℝ × ℝ × Option ℝ) (zBar : ℝ) :
 
 /-- Perturbation-selection binary search starting from `(ε_init, 0, none)` over a sequence
 `zBars` of upper bounds. -/
+@[expose]
 noncomputable def pertSelRun (ε_init : ℝ) (zBars : List ℝ) : ℝ × ℝ × Option ℝ :=
   zBars.foldl pertSelStep (ε_init, 0, none)
 
@@ -606,6 +615,7 @@ namespace BinarizedNetwork
 
 /-- Set of output-layer margins $a_t^{L+1}(x^L) - a_{\bar{t}}^{L+1}(x^L)$ over all
 $x^L \in \{0, 1\}^{n^L}$ and $t \in N^{L+1}$. -/
+@[expose]
 noncomputable def zUBSet {L : ℕ} (net : BinarizedNetwork L)
     (tbar : Fin (net.width (Fin.last (L + 1)))) : Set ℝ :=
   {r : ℝ | ∃ xL : Fin (net.width (Fin.last L).castSucc) → ℝ,
@@ -624,6 +634,7 @@ lemma zUBSet_def {L : ℕ} (net : BinarizedNetwork L)
 
 /-- Natural output-margin upper bound $\bar{z}_{\mathrm{UB}}$ used to normalize LP and optimality
 gaps. -/
+@[expose]
 noncomputable def zUB {L : ℕ} (net : BinarizedNetwork L)
     (tbar : Fin (net.width (Fin.last (L + 1)))) : ℝ :=
   sSup (net.zUBSet tbar)

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Silvia Noschese, Lothar Reichel, "Network
-   connectivity analysis via shortest paths", arXiv:2509.03230 (v1),
+   connectivity analysis via shortest paths", arXiv:2509.03230 (v2),
    https://arxiv.org/abs/2509.03230. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section 1.5 equations and Section 3 of Silvia Noschese and Lothar
 Reichel, *"Network
-connectivity analysis via shortest paths"* (`arXiv:2509.03230v1`):
+connectivity analysis via shortest paths"* (`arXiv:2509.03230v2`):
 
 1. **Global $K$-efficiency $e^{(K)}_{\mathcal{G}}$ and global $K$-connectivity
    $c^{(K)}_{\mathcal{G}}$**:
@@ -65,7 +65,7 @@ connectivity analysis via shortest paths"* (`arXiv:2509.03230v1`):
 
 ## Source correspondence
 
-- `paperR5_after_galley_proof.tex` (`arXiv:2509.03230v1`):
+- `paperR5_after_galley_proof.tex` (`arXiv:2509.03230v2`):
   - `\label{e_G}`, `\label{ckG}` (lines 234–262):
     `globalEfficiency`, `globalKEfficiency`, `globalConnectivity`, `globalKConnectivity`.
   - `\label{s3}` (lines 415–432): `harmonicCentrality`, `harmonicKOutCentrality`,

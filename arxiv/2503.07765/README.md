@@ -1,8 +1,10 @@
-# Theoretical Analysis of Multi-Coding with Arbitrary Correlations Among the Codes (`arXiv:2503.07765v1`)
+# Theoretical Analysis of Multi-Coding with Arbitrary Correlations Among the Codes (`arXiv:2503.07765v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-Note: Checked against `arXiv:2503.07765v1` (`non_ortho.tex`).
+Note: Checked against `arXiv:2503.07765v3` (`non_ortho.tex`).
 
 1. **Missing $\frac{1}{2!}$ factor in the reduced second-order Taylor approximation (Section VI, equation (82), `eqn:TS2`)**:
    - **Location**: `non_ortho.tex`, Section VI (`sec:discussion`), lines 675–677 (`eqn:TS2`), immediately following equations (78)–(81).
@@ -30,14 +32,14 @@ Note: Checked against `arXiv:2503.07765v1` (`non_ortho.tex`).
 - **Title**: *Theoretical Analysis of Multi-coding with Arbitrary Correlations Among the Codes*
 - **Author(s)**: Brian Nelson, Behrouz Farhang-Boroujeny
 - **Copyright**: Copyright © 2025 Brian Nelson, Behrouz Farhang-Boroujeny (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.07765 (`arXiv:2503.07765v1`); arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2503.07765 (`arXiv:2503.07765v3`); arXiv cs.IT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Formalization Scope
 
-This formalization covers all analytical results in `non_ortho.tex` (`arXiv:2503.07765v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) using canonical Mathlib, `TauCeti`, and `PaperLib` carriers:
+This formalization covers all analytical results in `non_ortho.tex` (`arXiv:2503.07765v3`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) using canonical Mathlib, `TauCeti`, and `PaperLib` carriers:
 - `EuclideanSpace ℝ (Fin L)` and `Matrix (Fin M) (Fin M) ℝ` for code alphabets, Gram–Schmidt QR factors, and correlation matrices.
 - `ProbabilityTheory.multivariateGaussian`, `ProbabilityTheory.gaussianReal`, and `ProbabilityTheory.gaussianPDFReal` for AWGN channel noise and projected Gaussian laws.
 - `ProbabilityTheory.gaussianQ` and `ProbabilityTheory.millsRatio` (`PaperLib.Probability.GaussianTail.MillsRatio`) for Gaussian tail probabilities and Mills' ratio bounds.

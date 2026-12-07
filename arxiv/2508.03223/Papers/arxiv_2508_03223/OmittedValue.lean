@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ming Li, Ao-Li Zhu, "Coefficient estimates
-   for the class of q-starlike functions", arXiv:2508.03223 (v1),
-   https://arxiv.org/abs/2508.03223v1. Original paper copyright (c) 2025 the author(s), licensed
+   for the class of q-starlike functions", arXiv:2508.03223 (v2),
+   https://arxiv.org/abs/2508.03223v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import TauCeti.Analysis.Complex.Conformal.Moebius
 
 This module develops the Cayley–Schwarz representation for $S_\zeta^*(\alpha)$, the omitted-value
 obstruction on $S_q^*$, and explicit analytic $q$-Pochhammer inhabitants of $S_q^*$ on
-`Metric.ball (0 : ℂ) 1` for `arXiv:2508.03223v1` (*Coefficient estimates for the $q$-starlike
+`Metric.ball (0 : ℂ) 1` for `arXiv:2508.03223v2` (*Coefficient estimates for the $q$-starlike
 class*, Ming Li and Ao-Li Zhu) under standard Lean axioms:
 
 1. **Cayley–Schwarz representation**: `zetaSchwarzMap`, membership in `Complex.IsSchwarzMap`,
@@ -53,7 +53,7 @@ class*, Ming Li and Ao-Li Zhu) under standard Lean axioms:
 
 ## Source correspondence
 
-In `q_starlike_functions0809.tex` (`arXiv:2508.03223v1`):
+In `q_starlike_functions0809.tex` (`arXiv:2508.03223v2`):
 
 - Section 3, Equation (13) (`\label{fw}`, lines 237–241) and Section 5, Equations (29)–(30)
   (`\label{B}`, lines 596–605): `zetaSchwarzMap`,

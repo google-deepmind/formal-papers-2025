@@ -27,7 +27,7 @@ import Mathlib.Order.Atoms.Finite
 
 This module formalizes the core group-theoretic predicates and basic quotient, rank, commutator,
 and Frattini subgroup lemmas from Sections 1–3 of Eberhard and Sabatini's *"Probabilistic
-construction of some extremal p-groups"* (`arXiv:2502.05821v1`).
+construction of some extremal p-groups"* (`arXiv:2502.05821v2`).
 
 ## Main declarations
 
@@ -71,7 +71,7 @@ construction of some extremal p-groups"* (`arXiv:2502.05821v1`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2502.05821v1`):
+- `main.tex` (`arXiv:2502.05821v2`):
   - Section 1 (ll. 157–173): `IsDMaximal`, `IsDMaximal.lt_index_frattini_of_isPGroup`,
     `isDMaximal_iff_index_frattini_lt`, `IsAbMaximal`,
     `isAbMaximal_iff_isDMaximal_of_pow_eq_one`, `isAbMaximal_iff_isDMaximal_of_exponent_dvd`.

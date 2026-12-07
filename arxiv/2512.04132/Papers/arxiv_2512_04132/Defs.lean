@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bart Jacobs, "A Fresh Look at Bivariate
-   Binomial Distributions", arXiv:2512.04132, https://arxiv.org/abs/2512.04132, DOI:
+   Binomial Distributions", arXiv:2512.04132v4, https://arxiv.org/abs/2512.04132, DOI:
    https://doi.org/10.46298/entics.17042. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Marginal
 
 Foundational definitions and canonical-carrier bridges for Sections 1, 2.1–2.3, and 4 of Bart
 Jacobs, *A Fresh Look at Bivariate Binomial Distributions*
-(`arXiv:2512.04132`), stated on `PMF`, `Multiset`, `unitInterval`, `ProbabilityTheory.binomial`,
+(`arXiv:2512.04132v4`), stated on `PMF`, `Multiset`, `unitInterval`, `ProbabilityTheory.binomial`,
 `MeasureTheory.Measure.conv`, `MeasureTheory.Measure.convolutionPower`, and
 `ProbabilityTheory.posterior`.
 
@@ -48,19 +48,18 @@ Jacobs, *A Fresh Look at Bivariate Binomial Distributions*
 
 ## Source correspondence
 
-- `bivariate-binomial.tex` (`arXiv:2512.04132`):
-  - `\label{FlipEqn}`, `\label{BinomialEqn}`: `flipPMF`, `binomialPMF`.
-  - `\label{MltFunctorEqn}`, `\label{ValidityEqn}`: `count_map_eq_sum_filter`,
-    `flrn`, `validity`.
-  - `\label{ProdConvSubsec}`, `\label{ConvolutionEqn}`: `pmfProd`, `IsNonEntwined`,
-    `isNonEntwined_fin2_iff`, `pmfConv`, `pmfConvPow`.
-  - `\label{PushEqn}`, `\label{DaggerEqn}`: `pmfDaggerAt`, `pmfDagger`.
-  - `\label{VarCovarEqn}`: `pmfVar`, `pmfCov`.
+- `bivariate-binomial.tex` (`arXiv:2512.04132v4`):
+  - Equations (1)–(2): `flipPMF`, `binomialPMF`.
+  - Equations (3)–(5): `count_map_eq_sum_filter`, `flrn`, `validity`.
+  - Section 2.2 and Equation (6): `pmfProd`, `IsNonEntwined`, `isNonEntwined_fin2_iff`, `pmfConv`,
+    `pmfConvPow`.
+  - Equations (7)–(8): `pmfDaggerAt`, `pmfDagger`.
+  - Equation (17): `pmfVar`, `pmfCov`.
 
 ## Formalization Notes
 
 None in the definitions formalized in this module; see `README.md#formalization-notes` for
-errata in subsequent statements.
+discrepancies in subsequent statements.
 -/
 
 public section

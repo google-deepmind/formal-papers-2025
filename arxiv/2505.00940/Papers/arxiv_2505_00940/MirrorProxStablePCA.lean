@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhenyu Wang, Molei Liu, Jing Lei, Francis
    Bach, Zijian Guo, "StablePCA: Distributionally Robust Learning of Shared Representations from
-   Multi-Source Data", arXiv:2505.00940 (v1), https://arxiv.org/abs/2505.00940. Original paper
+   Multi-Source Data", arXiv:2505.00940 (v3), https://arxiv.org/abs/2505.00940. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Papers.arxiv_2505_00940.SimplexEntropy
 
 Formalizes Algorithm 1, closed-form Mirror-Prox iterates, Frobenius rank-`k` projection,
 certificate bound, simplex entropy range (Lemma 8), Theorem 7, and repaired Theorem 1 of Wang,
-Liu, Lei, Bach, and Guo (`arXiv:2505.00940v1`):
+Liu, Lei, Bach, and Guo (`arXiv:2505.00940v3`):
 
 1. **Rank-`k` Frobenius projection**: `symmTopKProjector` and Frobenius optimality over
    `rankKProjectors d k`.
@@ -63,7 +63,7 @@ Liu, Lei, Bach, and Guo (`arXiv:2505.00940v1`):
 
 ## Formalization notes
 
-In `arXiv:2505.00940v1` (Theorem 1 and proof of Theorem 7), the displayed formula for $\eta$ (and
+In `arXiv:2505.00940v3` (Theorem 1 and proof of Theorem 7), the displayed formula for $\eta$ (and
 $\eta_M, \eta_\omega$) places $\log(d/k)$ in the denominator instead of the numerator.
 `stablePcaStepEta` uses $\eta = \frac{\sqrt{k \log(d/k) \log L}}{4 k \rho_{\max}}$ matching
 $\frac{\sqrt{ab}}{4 k \beta}$ with $a = \log L$ and $b = k \log(d/k)$.

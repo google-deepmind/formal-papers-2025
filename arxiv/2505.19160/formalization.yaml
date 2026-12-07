@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2505.19160"
     source_category: "arxiv"
     arxiv: "2505.19160"
+    arxiv_version: "v1"
     submitted_date: "2025-05-25"
     venue: "Ukrainian Mathematical Journal, 2026"
 

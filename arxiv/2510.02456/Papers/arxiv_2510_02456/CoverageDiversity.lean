@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ashish Jha, Valentin Leplat, and Anh Huy
-   Phan, "Market-Driven Subset Selection for Budgeted Training", arXiv:2510.02456 (v1),
-   https://arxiv.org/abs/2510.02456v1. Original paper copyright (c) 2025 the author(s), licensed
+   Phan, "Market-Driven Subset Selection for Budgeted Training", arXiv:2510.02456 (v2),
+   https://arxiv.org/abs/2510.02456v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Constructions.Pi
 # Coverage and Diversity Guarantees for LMSR Subset Selection
 
 Formalization of Section 4.3 of Ashish Jha, Valentin Leplat, and
-Anh Huy Phan, *"Market-Driven Subset Selection for Budgeted Training"* (`arXiv:2510.02456v1`):
+Anh Huy Phan, *"Market-Driven Subset Selection for Budgeted Training"* (`arXiv:2510.02456v2`):
 
 1. **Carriers**: `Finset.centroid ℝ`, `embeddingVariance`, `meanSqDistFrom`, and
    `coveringRadius` (via `Optimization.coveringRadius`).
@@ -64,7 +64,7 @@ Anh Huy Phan, *"Market-Driven Subset Selection for Budgeted Training"* (`arXiv:2
 
 ## Formalization notes
 
-- In `arXiv:2510.02456v1`, Proposition 4.3 (`\label{prop:coverage}`, `elsarticle-template-num.tex`,
+- In `arXiv:2510.02456v2`, Proposition 4.3 (`\label{prop:coverage}`, `elsarticle-template-num.tex`,
   lines 355–363) asserts that deterministic top-$K$ centroid-distance or $k$-NN anti-density
   selection preserves within-subset variance and achieves $r_{\mathrm{cover}}(\mathcal{S}) =
   O(\sqrt{d \log(N / \delta) / K})$ with probability $1 - \delta$.

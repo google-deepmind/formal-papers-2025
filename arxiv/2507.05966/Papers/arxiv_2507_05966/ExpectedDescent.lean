@@ -20,7 +20,7 @@ import Papers.arxiv_2507_05966.MomentumTracking
 
 Pathwise and one-step expected descent inequalities for Adam without bias correction under
 generalized $(L_0, L_1, q)$-smoothness, together with a nontrivial stochastic trajectory witness
-(`arXiv:2507.05966v1`, Appendix B.3, Eqs. (S.7)–(S.8)).
+(`arXiv:2507.05966v1`, Appendix B.3, Eqs. (40)–(43)).
 
 ## Main declarations
 
@@ -30,15 +30,16 @@ generalized $(L_0, L_1, q)$-smoothness, together with a nontrivial stochastic tr
 ## Source correspondence
 
 Anchored to `Adam_simple_proof.tex` (`arXiv:2507.05966v1`,
-Appendix B.3, lines 834–870, Eqs. (S.7)–(S.8)).
+Appendix B.3, lines 834–890, Eqs. (40)–(43)).
 
 ## Implementation notes
 
-- **Step-size factor in Eq. (875)**: Line 875 writes `γ² R d` before line 883 restores `γ² R² d`;
-  `expected_descent_step_le` carries `cfg.lr ^ 2 * adamRatioBound cfg ^ 2 * d`.
+- **Step-size factor at `Adam_simple_proof.tex:875`**: Eq. (42) (line 875) writes `γ² R d` before
+  Eq. (43) (line 883) restores `γ² R² d`; `expected_descent_step_le` carries
+  `cfg.lr ^ 2 * adamRatioBound cfg ^ 2 * d`.
 -/
 
-@[expose] public section
+public section
 
 open Optimization Filter Finset MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal Topology InnerProductSpace
@@ -136,7 +137,7 @@ private lemma pathwise_descent_step_le {d : ℕ} {Ω : Type*} (cfg : AdamParams)
         (by positivity))).trans_eq (by ring)
   linarith
 
-/-- One-step expected descent inequality (Eq. (S.8) of Peng et al.):
+/-- One-step expected descent inequality (Eq. (43) of Peng et al., line 883):
 under generalized $(L_0, L_1, q)$-smoothness, expected objective value at step `t + 1` is bounded
 by the expected value at step `t` minus the sign-descent progress term plus the momentum tracking
 error and quadratic smoothness terms. -/
@@ -353,53 +354,47 @@ theorem exists_stochastic_descent_and_momentum_witness :
         Integrable.of_finite]
       exact ae_of_all _ fun ω ↦ by
         simp_rw [hgrad]; rw [adamIterate_def, adamStateSeq_witness_eq]; rfl
-  have hpaff : HasPAffineVariance 0 1 1 F (adamIterate witnessAdamCfg x₀ witnessStochGrad)
-      witnessStochGrad := by
-    refine ⟨le_refl 0, zero_le_one, zero_le_one, by norm_num, fun t ↦ ?_⟩
+  have hpaff : HasConditionalPAffineVariance 0 1 1 F
+      (adamIterate witnessAdamCfg x₀ witnessStochGrad) witnessStochGrad ℱ := by
+    refine ⟨le_refl 0, zero_le_one, zero_le_one, by norm_num,
+      fun _ ↦ Integrable.of_finite, fun _ ↦ Integrable.of_finite, fun t ↦ ?_⟩
     cases t with
     | zero =>
-      change ∫ ω, ‖witnessStochGrad 0 ω - gradient F (adamIterate witnessAdamCfg x₀
-          witnessStochGrad 0 ω)‖ ^ 2 ∂stochCoinMeasure ≤ 0 ^ 2 + 1 ^ 2 * ∫ ω, ‖gradient F
-        (adamIterate witnessAdamCfg x₀ witnessStochGrad 0 ω)‖ ^ (1 : ℝ) ∂stochCoinMeasure
-      rw [integral_stochCoinMeasure, integral_stochCoinMeasure]
       have hdiff : ∀ ω, ‖witnessStochGrad 0 ω - gradient F (adamIterate witnessAdamCfg x₀
           witnessStochGrad 0 ω)‖ ^ 2 = (1 / 2 : ℝ) := fun ω ↦ by
         rw [hgrad, adamIterate_zero, PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two]
         cases ω <;> simp [witnessStochGrad, x₀] <;> norm_num
-      have hn0 : ∀ ω, ‖gradient F (adamIterate witnessAdamCfg x₀ witnessStochGrad 0 ω)‖ =
-          Real.sqrt 2 := fun ω ↦ by
+      have hfn : (fun ω ↦ ‖witnessStochGrad 0 ω - gradient F (adamIterate witnessAdamCfg x₀
+          witnessStochGrad 0 ω)‖ ^ 2) = fun _ ↦ (1 / 2 : ℝ) := funext hdiff
+      change stochCoinMeasure[fun ω ↦ ‖witnessStochGrad 0 ω - gradient F (adamIterate witnessAdamCfg
+        x₀ witnessStochGrad 0 ω)‖ ^ 2 | ⊥] ≤ᵐ[stochCoinMeasure] _
+      rw [hfn, condExp_const (bot_le : ⊥ ≤ _)]
+      refine ae_of_all _ fun ω ↦ ?_
+      have hn0 : ‖gradient F (adamIterate witnessAdamCfg x₀ witnessStochGrad 0 ω)‖ =
+          Real.sqrt 2 := by
         rw [hgrad, adamIterate_zero, PiLp.norm_eq_of_L2, Fin.sum_univ_two]; simp [x₀]; norm_num
-      rw [hdiff true, hdiff false, hn0 true, hn0 false]; simp only [smul_eq_mul, Real.rpow_one]
+      dsimp only
+      rw [hn0, Real.rpow_one]
       linarith [(by simp : (1 : ℝ) ≤ Real.sqrt 2)]
     | succ k =>
-      rw [show (fun ω ↦ ‖witnessStochGrad (k + 1) ω - gradient F (adamIterate witnessAdamCfg x₀
-          witnessStochGrad (k + 1) ω)‖ ^ 2) = fun _ ↦ 0 from funext fun ω ↦ by
-            rw [hgrad, adamIterate_def, adamStateSeq_witness_eq]; simp [witnessStochGrad],
-        integral_zero]; positivity
-  have hC₀ : HasExpectedGradNormRatioBound 2 2 F
+      have h0 : (fun ω ↦ ‖witnessStochGrad (k + 1) ω - gradient F (adamIterate witnessAdamCfg x₀
+          witnessStochGrad (k + 1) ω)‖ ^ 2) = fun _ ↦ 0 := funext fun ω ↦ by
+        rw [hgrad, adamIterate_def, adamStateSeq_witness_eq]; simp [witnessStochGrad]
+      change stochCoinMeasure[fun ω ↦ ‖witnessStochGrad (k + 1) ω - gradient F (adamIterate
+        witnessAdamCfg x₀ witnessStochGrad (k + 1) ω)‖ ^ 2 | ⊤] ≤ᵐ[stochCoinMeasure] _
+      rw [h0, condExp_const le_rfl]
+      exact ae_of_all _ fun ω ↦ by positivity
+  have hC₀ : HasPathwiseGradNormRatioBound 2 2 F
       (adamIterate witnessAdamCfg x₀ witnessStochGrad) := by
-    refine ⟨by norm_num, ?_⟩
-    set e2 := ∑ t ∈ Finset.range 2, ∫ ω, ‖gradient F (adamIterate witnessAdamCfg x₀
-      witnessStochGrad t ω)‖ ^ 2 ∂ℙ; set e1 := ∑ t ∈ Finset.range 2, ∫ ω, ‖gradient F
-      (adamIterate witnessAdamCfg x₀ witnessStochGrad t ω)‖ ∂ℙ
-    have hpt : ∀ t, ∫ ω, ‖gradient F (adamIterate witnessAdamCfg x₀ witnessStochGrad t ω)‖ ^ 2 ∂ℙ ≤
-        2 * (∫ ω, ‖gradient F (adamIterate witnessAdamCfg x₀ witnessStochGrad t ω)‖ ∂ℙ) ^ 2 :=
-      fun t ↦ by
-        change ∫ ω, ‖gradient F (adamIterate witnessAdamCfg x₀ witnessStochGrad t ω)‖ ^ 2
-            ∂stochCoinMeasure ≤ 2 * (∫ ω, ‖gradient F (adamIterate witnessAdamCfg x₀
-            witnessStochGrad t ω)‖ ∂stochCoinMeasure) ^ 2
-        rw [integral_stochCoinMeasure, integral_stochCoinMeasure]; simp only [smul_eq_mul]
-        nlinarith [norm_nonneg (gradient F (adamIterate witnessAdamCfg x₀ witnessStochGrad t true)),
-          norm_nonneg (gradient F (adamIterate witnessAdamCfg x₀ witnessStochGrad t false))]
-    have hsum_le : e2 ≤ 2 * e1 ^ 2 := by
-      simp only [e2, e1, Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
-      nlinarith [hpt 0, hpt 1, (integral_nonneg fun _ ↦ norm_nonneg _ : 0 ≤ ∫ ω, ‖gradient F
-        (adamIterate witnessAdamCfg x₀ witnessStochGrad 0 ω)‖ ∂ℙ), (integral_nonneg fun _ ↦
-        norm_nonneg _ : 0 ≤ ∫ ω, ‖gradient F (adamIterate witnessAdamCfg x₀ witnessStochGrad 1 ω)‖
-        ∂ℙ)]
-    push_cast; rw [show (2 : ℝ) * e1 / 2 = e1 by ring, Real.sqrt_le_left
-      (Finset.sum_nonneg fun _ _ ↦ integral_nonneg fun _ ↦ norm_nonneg _)]
-    exact (div_le_div_of_nonneg_right hsum_le (by norm_num)).trans_eq (by ring)
+    refine ⟨by norm_num, fun ω ↦ ?_⟩
+    set a₀ := ‖gradient F (adamIterate witnessAdamCfg x₀ witnessStochGrad 0 ω)‖
+    set a₁ := ‖gradient F (adamIterate witnessAdamCfg x₀ witnessStochGrad 1 ω)‖
+    have ha₀ : 0 ≤ a₀ := norm_nonneg _
+    have ha₁ : 0 ≤ a₁ := norm_nonneg _
+    rw [Finset.sum_range_succ, Finset.sum_range_one, Finset.sum_range_succ, Finset.sum_range_one]
+    push_cast
+    rw [show (2 : ℝ) * (a₀ + a₁) / 2 = a₀ + a₁ by ring, Real.sqrt_le_left (by positivity)]
+    nlinarith [sq_nonneg (a₀ - a₁)]
   have hne : adamIterate witnessAdamCfg x₀ witnessStochGrad 1 true ≠
       adamIterate witnessAdamCfg x₀ witnessStochGrad 1 false := fun h ↦ by
     have h0 := congrArg (· 0) h; dsimp [x₀, witnessStochGrad] at h0

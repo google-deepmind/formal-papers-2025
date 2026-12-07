@@ -30,7 +30,7 @@ singleton surviving arms (`optReward_eq_of_roBINPostArms_singleton`).
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.03708v1`):
+From `main.tex` (`arXiv:2511.03708v2`):
 
 - Section 4.1 & Appendix D.1: unconditional smooth neighbor-regularized elimination (`RoBIN`)
   avoiding the unguarded boundary-mass and Hölder-oscillation pitfalls of literal `BaSEDB`.

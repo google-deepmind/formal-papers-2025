@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-Pierre Fouque, Tomoyuki Ichiba, Ka Lok
-   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v1),
+   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v2),
    https://arxiv.org/abs/2510.12038. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import TauCeti.Probability.Independence.InfinitePi
 /-!
 # Site-Dependent Rotation Angles: Conditional Poisson Feynman Formula
 
-This file formalizes Section 5.2.2 of `arXiv:2510.12038v1` for the discrete-time quantum walk with
+This file formalizes Section 5.2.2 of `arXiv:2510.12038v2` for the discrete-time quantum walk with
 site-dependent rotation coin `exp(i Θ(x) σ₁)` on `ℓ²(ℤ × ℤˣ, ℂ)`, proving the Feynman path
 series, the conditional Poisson cylinder law `IsSiteAnglePoissonProcess`, the probabilistic
 Feynman representation `feynman_formula_siteAngleCoin`, and a canonical probability-space
@@ -42,7 +42,7 @@ realization via `Measure.infinitePi` over `ℕ × ℤ`.
 ## Source correspondence
 
 Formalizes Section 5.2.2 (`\subsubsection{Rotation coin with site-dependent angles}`) of
-`arXiv:2510.12038v1`:
+`arXiv:2510.12038v2`:
 * Section 5.2.2, Theorem (`\label{thm: site_dependent_angle_coin}`,
   `\label{eqns: site_dependent_angle_coin}`, `\label{eqns: site_dependent_angle_expansion}`,
   `Section5.tex` lines 166–207): `siteAngleCoin`, `siteAngleQuantumWalk`,

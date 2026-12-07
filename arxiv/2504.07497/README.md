@@ -1,7 +1,9 @@
 # Quantum Determinant Estimation (`arXiv:2504.07497`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of **Quantum Determinant Estimation** by J. Agerskov and
-K. Splittorff (`arXiv:2504.07497v1`), proved completely under standard Lean axioms (`propext`,
+K. Splittorff (`arXiv:2504.07497v2`), proved completely under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom or megatheorem axioms.
 
 ## Source & Attribution
@@ -9,7 +11,7 @@ K. Splittorff (`arXiv:2504.07497v1`), proved completely under standard Lean axio
 - **Title**: *Quantum Determinant Estimation*
 - **Author(s)**: J. Agerskov, K. Splittorff
 - **Copyright**: Copyright © 2025 J. Agerskov, K. Splittorff (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.07497 (`arXiv:2504.07497v1`)
+- **Source**: https://arxiv.org/abs/2504.07497 (`arXiv:2504.07497v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -29,7 +31,7 @@ with two clarifications documented in `## Formalization Notes` below.
 
 ## Module Structure & Source Correspondence
 
-| Source Reference (`arXiv:2504.07497v1`) | Module | Key Declarations (`Papers.arxiv_2504_07497.*`) |
+| Source Reference (`arXiv:2504.07497v2`) | Module | Key Declarations (`Papers.arxiv_2504_07497.*`) |
 | :--- | :--- | :--- |
 | Appendix A, Eqs. (A2)–(A3) | `Papers/arxiv_2504_07497/AntisymmetricState.lean` | `leviCivita`, `det_eq_sum_leviCivita`, `sum_leviCivita_mul_prod_eq_det_mul_leviCivita` |
 | §2 Eq. (2), §4 Eq. (4), §5 Eq. (5), Appendix A Eq. (A1) | `Papers/arxiv_2504_07497/AntisymmetricState.lean` | `tensorPowerMatrix`, `tensorPowerUnitary`, `unnormAsymState`, `asymState`, `norm_asymState`, `tensorPowerMatrix_mulVec_unnormAsymState`, `sum_sign_tensorPowerVec_mulVec_ket`, `tensorPowerMatrix_mulVec_asymState`, `tensorPowerUnitary_asymState` |
@@ -44,7 +46,7 @@ with two clarifications documented in `## Formalization Notes` below.
 
 ## Formalization Notes
 
-1. **Single-ancilla vs. $N$-ancilla coefficient in Eq. (7) (§7, `arXiv:2504.07497v1`)**:
+1. **Single-ancilla vs. $N$-ancilla coefficient in Eq. (7) (§7, `arXiv:2504.07497v2`)**:
    In Section 7, the text introduces the Halmos unitary block-encoding $U(A)$ using one ancilla
    qubit (Eq. (6)) and writes in Eq. (7):
    $$U(A)|\mathrm{ASYM}\rangle \otimes |0\rangle = \det(A)|\mathrm{ASYM}\rangle \otimes |0\rangle
@@ -67,7 +69,7 @@ with two clarifications documented in `## Formalization Notes` below.
      $|\det(A)|^2 + |\det((I - A^\dagger A)^{1/2})|^2 = \frac{1}{16} + \frac{9}{16} = \frac{5}{8} \ne 1$
      (`Papers.arxiv_2504_07497.counterexample_eq_UA_action_norm`).
 
-2. **Controlled post-selection in Figure 3 and Eq. (8) (§7, `arXiv:2504.07497v1`)**:
+2. **Controlled post-selection in Figure 3 and Eq. (8) (§7, `arXiv:2504.07497v2`)**:
    Eq. (8) computes the product of uncontrolled ancilla-zero
    probabilities $\prod_{m=0}^{t-1} P_0(A^{2^m}) = \prod_{m=0}^{t-1} |\det(A^{2^m})|^2 = |\det(A)|^{2(2^t - 1)}$
    (`prod_uncontrolled_prob_zero`, decaying to $0$ exponentially in $t$ when $|\det(A)| < 1$,

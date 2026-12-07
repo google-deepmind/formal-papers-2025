@@ -1,5 +1,7 @@
 # Maximal Bipartite Graphs with a Unique Minimum Dominating Set (`arXiv:2511.01719v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Garrison Koch and Darren Narayan, *Maximal bipartite graphs with a unique minimum dominating set* (`arXiv:2511.01719v1`, submitted 2025-11-03).
 
 ## Source & Attribution

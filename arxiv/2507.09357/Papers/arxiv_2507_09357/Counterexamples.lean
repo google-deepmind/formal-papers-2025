@@ -45,6 +45,14 @@ the relevant groupoid hypotheses on `(ofFeature Φ).closure R`.
 * `Papers.arxiv_2507_09357.approxRadical_inter_ne_inter_approxRadical_counterexample`: two
   approximate ideals `W₁` and `W₂` whose intersection `W₁ ∩ W₂` is an approximate ideal with
   `approxRadical R (W₁ ∩ W₂) ≠ approxRadical R W₁ ∩ approxRadical R W₂`.
+* `not_isApproxIdeal_approxRadical_and_approxColon_of_not_ringHom_counterexample`
+  (in `Papers.arxiv_2507_09357`): without `Φ : X →+* Y`, both `approxRadical R W` and
+  `approxColon R W s` can fail approximate ideal closure even when `R` is multiplicatively closed
+  and `(ofFeature Φ).closure W ∩ R ⊆ W`.
+* `not_everyApproxSemiPrimaryIsPrimary_quotient_of_not_mulClosed_counterexample`
+  (in `Papers.arxiv_2507_09357`): without multiplicative closure of `R`,
+  `EveryApproxSemiPrimaryIsPrimary` can fail to descend along `Ideal.Quotient.mk J` even when
+  `Φ : X →+* Y` is constant on `J`-cosets.
 
 ## Source correspondence
 
@@ -52,13 +60,15 @@ the relevant groupoid hypotheses on `(ofFeature Φ).closure R`.
   `exists_isApproxPrimaryIdeal_not_isApproxPrimeIdeal`.
 * Section 2.1, Theorem 2 and Section 2.2, Proposition 3(1) (quotient construction hypotheses):
   `exists_isApproxProperPrimaryIdeal_upperApprox_not_addClosed`,
-  `exists_isApproxProperPrimeIdeal_sub_self_not_mem`.
-* Section 2.1, Theorem 3 (approximate ideal structure of `r(W)`):
+  `exists_isApproxProperPrimeIdeal_sub_self_not_mem`,
+  `not_everyApproxSemiPrimaryIsPrimary_quotient_of_not_mulClosed_counterexample`.
+* Section 2.1, Theorem 3 (approximate ideal structure of `r(W)`) and Proposition 2 (`W : s`):
   `not_isApproxIdeal_approxRadical_counterexample`,
-  `not_isApproxIdeal_approxRadical_of_not_mulClosed_counterexample`.
-* Section 2.1, Proposition 1 (`\label{smallest}`, primality half) and Section 2.3, Theorem 7:
+  `not_isApproxIdeal_approxRadical_of_not_mulClosed_counterexample`,
+  `not_isApproxIdeal_approxRadical_and_approxColon_of_not_ringHom_counterexample`.
+* Section 2.1, Proposition 1 (primality half) and Section 2.3, Theorem 7:
   `not_isApproxPrimeIdeal_approxRadical_counterexample`.
-* Section 2.1, Proposition 1 (`\label{smallest}`, minimality half) and Corollary 1:
+* Section 2.1, Proposition 1 (minimality half) and Corollary 1:
   `approxRadical_ne_self_of_isApproxPrimeIdeal_counterexample`.
 * Section 2.1, Lemma 1 (radical of a finite intersection):
   `approxRadical_inter_ne_inter_approxRadical_counterexample`.
@@ -71,12 +81,16 @@ across `(ofFeature Φ).closure` or across subsets `R` and `W` that are only appr
 * **Theorem 2 and Proposition 3(1)**: Forming a quotient ring modulo `W` or
   `(ofFeature Φ).closure W` requires an equivalence relation congruent with ring operations; for an
   arbitrary probe `Φ`, `x - y ∈ (ofFeature Φ).closure W` need not be transitive and `x - y ∈ W`
-  need not be reflexive when `0 ∉ W`.
-* **Theorem 3**: Expanding `(s + k) ^ (n + m)` does not place `s + k` inside
+  need not be reflexive when `0 ∉ W`. Moreover, descending `EveryApproxSemiPrimaryIsPrimary` to a
+  quotient fails without multiplicative closure of `R` even when `Φ` is a `RingHom` constant on
+  `J`-cosets.
+* **Theorem 3 and Proposition 2**: Expanding `(s + k) ^ (n + m)` does not place `s + k` inside
   `(ofFeature Φ).closure (approxRadical R W)` when `(ofFeature Φ).closure W ∩ R ⊆ W` fails (even for
-  `Φ : ℤ →+* ZMod 8` and `R = Set.univ`), and `r * s ∈ (ofFeature Φ).closure (approxRadical R W)`
+  `Φ : ℤ →+* ZMod 8` and `R = Set.univ`), `r * s ∈ (ofFeature Φ).closure (approxRadical R W)`
   can fail even when `Φ` is a `RingHom` and `(ofFeature Φ).closure W ∩ R ⊆ W` holds if `R` is not
-  multiplicatively closed.
+  multiplicatively closed, and both `approxRadical R W` and `approxColon R W s` can fail
+  approximate ideal closure when `Φ` is not a ring homomorphism even with multiplicative closure
+  and relative saturation.
 * **Proposition 1 and Theorem 7**: For a general probe map `Φ`, membership
   `s * k ∈ Φ^*(r(W))` means `Φ(s * k) = Φ(u)` for some `u ∈ r(W)` and does not imply
   `(s * k) ^ n ∈ Φ^* W`, so `approxRadical R W` need not be an approximate prime ideal even when `W`
@@ -635,5 +649,357 @@ theorem approxRadical_inter_ne_inter_approxRadical_counterexample :
     exact pow_ne_zero (n : ℕ) (by decide : (2 : ℤ) ≠ 0) hn
   exact ⟨Φ, R, W₁, W₂, hRing, hRing.isApproxRing.upperApprox_isApproxAddGroupoid,
     hRing.isApproxRing.upperApprox_isApproxMulGroupoid, hIdeal₁, hIdeal₂, hIdealInter, hNe⟩
+
+/-! ### 7. Radical and Colon Failing Ideal Closure Without a Probe Ring Homomorphism -/
+
+private def nonHomProbeZMod9 (p : ZMod 9 × ZMod 2) : ZMod 9 :=
+  if p.2 = 1 then p.1 else if p.1 = 0 then 0 else 1
+
+/-- Even when `R` is a multiplicatively closed approximate unital commutative ring and `W` is a
+relatively saturated approximate ideal of `R` (`(ofFeature Φ).closure W ∩ R ⊆ W`), if `Φ` is not a
+ring homomorphism then both `approxRadical R W` and `approxColon R W s` can fail to be approximate
+ideals of `R`. -/
+theorem not_isApproxIdeal_approxRadical_and_approxColon_of_not_ringHom_counterexample :
+    ∃ (Φ : ZMod 9 × ZMod 2 → ZMod 9) (R W : Set (ZMod 9 × ZMod 2)),
+      IsApproxUnitalCommRing Φ R ∧
+        IsApproxAddGroupoid Φ ((ofFeature Φ).closure R) ∧
+        IsApproxMulGroupoid Φ ((ofFeature Φ).closure R) ∧
+        (∀ ⦃a b⦄, a ∈ R → b ∈ R → a * b ∈ R) ∧
+        IsApproxIdeal Φ R W ∧
+        (ofFeature Φ).closure W ∩ R ⊆ W ∧
+        ¬ IsApproxIdeal Φ R (approxRadical R W) ∧
+        ¬ IsApproxIdeal Φ R (approxColon R W ((3 : ZMod 9), (1 : ZMod 2))) := by
+  let Φ := nonHomProbeZMod9
+  let R : Set (ZMod 9 × ZMod 2) := (Set.univ : Set (ZMod 9)) ×ˢ ({1} : Set (ZMod 2))
+  let W : Set (ZMod 9 × ZMod 2) := {((0 : ZMod 9), (1 : ZMod 2))}
+  have hclR : (ofFeature Φ).closure R = Set.univ := by
+    ext p
+    simp only [mem_closure_ofFeature_iff_exists, Set.mem_univ, iff_true]
+    exact ⟨(Φ p, 1), ⟨trivial, rfl⟩, by simp [Φ, nonHomProbeZMod9]⟩
+  have hclW :
+      (ofFeature Φ).closure W = {((0 : ZMod 9), (1 : ZMod 2)), ((0 : ZMod 9), (0 : ZMod 2))} := by
+    ext ⟨a, b⟩
+    simp only [mem_closure_ofFeature_iff_exists, W, Set.mem_singleton_iff, exists_eq_left,
+      Set.mem_insert_iff, Prod.mk.injEq, Φ, nonHomProbeZMod9]
+    revert a b; decide
+  have hRing : IsApproxUnitalCommRing Φ R :=
+    IsApproxUnitalCommRing.of_commRing
+      (by rw [hclR]; trivial) (by rw [hclR]; trivial)
+      (fun _ _ _ _ ↦ by rw [hclR]; trivial)
+      (fun a ha ↦ ⟨trivial, by simpa [R] using ha.2⟩)
+      (fun _ _ _ _ ↦ by rw [hclR]; trivial)
+  have hAddGrp : IsApproxAddGroupoid Φ ((ofFeature Φ).closure R) := by
+    rw [isApproxAddGroupoid_closure_ofFeature_iff, hclR]; intro _ _ _ _; trivial
+  have hMulGrp : IsApproxMulGroupoid Φ ((ofFeature Φ).closure R) := by
+    rw [isApproxMulGroupoid_closure_ofFeature_iff, hclR]; intro _ _ _ _; trivial
+  refine ⟨Φ, R, W, hRing, hAddGrp, hMulGrp, ?_, ?_, ?_, ?_, ?_⟩
+  · intro a b ha hb
+    refine ⟨trivial, ?_⟩
+    simp only [R, Set.mem_prod, Set.mem_singleton_iff] at ha hb ⊢
+    rw [Prod.snd_mul, ha.2, hb.2, mul_one]
+  · rw [isApproxIdeal_iff]
+    refine ⟨by intro x hx; rcases hx with rfl; exact ⟨trivial, rfl⟩, ⟨(0, 1), rfl⟩, ?_, ?_, ?_⟩
+    · intro a b ha hb
+      rcases ha with rfl; rcases hb with rfl
+      rw [hclW]; right; decide
+    · intro a ha; rcases ha with rfl; decide
+    · intro r a hr ha
+      rcases ha with rfl
+      rw [hclW]; left
+      simp only [R, Set.mem_prod, Set.mem_singleton_iff] at hr
+      ext
+      · simp
+      · simp [hr.2]
+  · intro x ⟨hxcl, hxR⟩
+    rw [hclW] at hxcl
+    rcases hxcl with rfl | rfl
+    · rfl
+    · exfalso; exact absurd hxR.2 (by decide)
+  · intro hRad
+    have h3 : ((3 : ZMod 9), (1 : ZMod 2)) ∈ approxRadical R W :=
+      mem_approxRadical_iff.mpr ⟨⟨trivial, rfl⟩, 2, by rw [posPow_eq_pow]; decide⟩
+    have hadd := hRad.add_mem_upperApprox h3 h3
+    rw [mem_closure_ofFeature_iff_exists] at hadd
+    rcases hadd with ⟨⟨u, v⟩, hu_rad, hΦeq⟩
+    rcases mem_approxRadical_iff.mp hu_rad with ⟨⟨_, hv⟩, n, hn⟩
+    simp only [Set.mem_singleton_iff] at hv
+    subst hv
+    have hval : Φ (((3 : ZMod 9), (1 : ZMod 2)) + ((3 : ZMod 9), (1 : ZMod 2))) = 1 := by decide
+    rw [hval] at hΦeq
+    have hu1 : u = 1 := by simpa [Φ, nonHomProbeZMod9] using hΦeq
+    subst hu1
+    rw [posPow_eq_pow] at hn
+    simp only [W, Set.mem_singleton_iff] at hn
+    have hfst : ((1 : ZMod 9) ^ (n : ℕ)) = 0 := by simpa using congrArg Prod.fst hn
+    rw [one_pow] at hfst
+    revert hfst; decide
+  · intro hCol
+    have h3 : ((3 : ZMod 9), (1 : ZMod 2)) ∈ approxColon R W ((3 : ZMod 9), (1 : ZMod 2)) :=
+      mem_approxColon_iff.mpr ⟨⟨trivial, rfl⟩, by decide⟩
+    have hadd := hCol.add_mem_upperApprox h3 h3
+    rw [mem_closure_ofFeature_iff_exists] at hadd
+    rcases hadd with ⟨⟨u, v⟩, hu_col, hΦeq⟩
+    rcases mem_approxColon_iff.mp hu_col with ⟨⟨_, hv⟩, hmul⟩
+    simp only [Set.mem_singleton_iff] at hv
+    subst hv
+    have hval : Φ (((3 : ZMod 9), (1 : ZMod 2)) + ((3 : ZMod 9), (1 : ZMod 2))) = 1 := by decide
+    rw [hval] at hΦeq
+    have hu1 : u = 1 := by simpa [Φ, nonHomProbeZMod9] using hΦeq
+    subst hu1
+    simp only [W, Set.mem_singleton_iff] at hmul
+    revert hmul; decide
+
+/-! ### 8. Quotient Semi-Primary Descent Failing Without Multiplicative Closure -/
+
+/-- Even when `Φ : ZMod 4 × ZMod 2 →+* ZMod 2` is a ring homomorphism constant on cosets of an
+ideal `J`, `EveryApproxSemiPrimaryIsPrimary` can fail to descend along `Ideal.Quotient.mk J` when
+`R` is not multiplicatively closed. -/
+theorem not_everyApproxSemiPrimaryIsPrimary_quotient_of_not_mulClosed_counterexample :
+    ∃ (J : Ideal (ZMod 4 × ZMod 2)) (Φ : ZMod 4 × ZMod 2 →+* ZMod 2)
+      (hΦ : ∀ ⦃x y⦄, x - y ∈ J → Φ x = Φ y) (R : Set (ZMod 4 × ZMod 2)),
+      IsApproxUnitalCommRing Φ R ∧
+      IsApproxAddGroupoid Φ ((ofFeature Φ).closure R) ∧
+      IsApproxMulGroupoid Φ ((ofFeature Φ).closure R) ∧
+      EveryApproxSemiPrimaryIsPrimary Φ R ∧
+      ¬ EveryApproxSemiPrimaryIsPrimary (quotientProbe J Φ hΦ) (Ideal.Quotient.mk J '' R) := by
+  let Φ : ZMod 4 × ZMod 2 →+* ZMod 2 :=
+    (ZMod.castHom (by decide : 2 ∣ 4) (ZMod 2)).comp (RingHom.fst (ZMod 4) (ZMod 2))
+  let J : Ideal (ZMod 4 × ZMod 2) :=
+    { carrier := {p | p.1 = 0}
+      add_mem' := fun {a b} ha hb ↦ by change a.1 + b.1 = 0; rw [ha, hb, add_zero]
+      zero_mem' := rfl
+      smul_mem' := fun r {x} hx ↦ by change r.1 * x.1 = 0; rw [hx, mul_zero] }
+  have hΦ : ∀ ⦃x y⦄, x - y ∈ J → Φ x = Φ y := by
+    intro x y hxy
+    have h1 : x.1 - y.1 = 0 := hxy
+    have hx : x.1 = y.1 := sub_eq_zero.mp h1
+    change ZMod.castHom (by decide : 2 ∣ 4) (ZMod 2) x.1 =
+      ZMod.castHom (by decide : 2 ∣ 4) (ZMod 2) y.1
+    rw [hx]
+  let R : Set (ZMod 4 × ZMod 2) := {(0, 0), (1, 1), (3, 1), (2, 1)}
+  have hclR : (ofFeature Φ).closure R = Set.univ := by
+    ext ⟨a, b⟩
+    simp only [mem_closure_ofFeature_iff_exists, Set.mem_univ, iff_true]
+    have ha : a = 0 ∨ a = 1 ∨ a = 2 ∨ a = 3 := by revert a; decide
+    rcases ha with rfl | rfl | rfl | rfl
+    · exact ⟨(0, 0), by simp [R], rfl⟩
+    · exact ⟨(1, 1), by simp [R], rfl⟩
+    · exact ⟨(0, 0), by simp [R], by
+        change ZMod.castHom (by decide : 2 ∣ 4) (ZMod 2) 0 =
+          ZMod.castHom (by decide : 2 ∣ 4) (ZMod 2) 2
+        decide⟩
+    · exact ⟨(1, 1), by simp [R], by
+        change ZMod.castHom (by decide : 2 ∣ 4) (ZMod 2) 1 =
+          ZMod.castHom (by decide : 2 ∣ 4) (ZMod 2) 3
+        decide⟩
+  have hRing : IsApproxUnitalCommRing Φ R :=
+    IsApproxUnitalCommRing.of_commRing
+      (by rw [hclR]; trivial) (by rw [hclR]; trivial)
+      (fun _ _ _ _ ↦ by rw [hclR]; trivial)
+      (fun a ha ↦ by
+        rcases ha with rfl | rfl | rfl | rfl <;>
+          simp only [R, Set.mem_insert_iff, Set.mem_singleton_iff] <;> decide)
+      (fun _ _ _ _ ↦ by rw [hclR]; trivial)
+  have hAddGrp : IsApproxAddGroupoid Φ ((ofFeature Φ).closure R) := by
+    rw [isApproxAddGroupoid_closure_ofFeature_iff, hclR]; intro _ _ _ _; trivial
+  have hMulGrp : IsApproxMulGroupoid Φ ((ofFeature Φ).closure R) := by
+    rw [isApproxMulGroupoid_closure_ofFeature_iff, hclR]; intro _ _ _ _; trivial
+  refine ⟨J, Φ, hΦ, R, hRing, hAddGrp, hMulGrp, ?_, ?_⟩
+  · rw [everyApproxSemiPrimaryIsPrimary_iff]
+    intro O hOsp
+    have hO := hOsp.isApproxIdeal
+    have hP := hOsp.approxRadical_isApproxPrimeIdeal
+    have hrad_eq : approxRadical R O = O := by
+      apply Set.Subset.antisymm _ (subset_approxRadical hO.subset)
+      intro x hx_rad
+      rcases mem_approxRadical_iff.mp hx_rad with ⟨hxR, n, hxn⟩
+      have hpow_ne_zero : ∀ k : ℕ+, posPow ((2 : ZMod 4), (1 : ZMod 2)) k = (2, 1) ∨
+          posPow ((2 : ZMod 4), (1 : ZMod 2)) k = (0, 1) := by
+        intro k
+        induction k using PNat.recOn with
+        | one => left; rw [posPow_one]
+        | succ m ih =>
+          rw [posPow_add_one]
+          rcases ih with hm | hm <;> · right; rw [hm]; decide
+      have hpow3 : ∀ k : ℕ+, posPow ((3 : ZMod 4), (1 : ZMod 2)) k = (3, 1) ∨
+          posPow ((3 : ZMod 4), (1 : ZMod 2)) k = (1, 1) := by
+        intro k
+        rw [posPow_eq_pow]
+        rcases Nat.even_or_odd (k : ℕ) with ⟨t, ht⟩ | ⟨t, ht⟩
+        · right; rw [ht]; ext
+          · change (3 : ZMod 4) ^ (t + t) = 1
+            rw [← two_mul, pow_mul, show (3 : ZMod 4) ^ 2 = 1 by decide, one_pow]
+          · change (1 : ZMod 2) ^ (t + t) = 1; simp
+        · left; rw [ht]; ext
+          · change (3 : ZMod 4) ^ (2 * t + 1) = 3
+            rw [pow_succ, pow_mul, show (3 : ZMod 4) ^ 2 = 1 by decide, one_pow, one_mul]
+          · change (1 : ZMod 2) ^ (2 * t + 1) = 1; simp
+      rcases hxR with rfl | rfl | rfl | rfl
+      · rw [posPow_eq_pow] at hxn
+        change (0 : ZMod 4 × ZMod 2) ^ (n : ℕ) ∈ O at hxn
+        rwa [zero_pow (PNat.ne_zero n)] at hxn
+      · rw [posPow_eq_pow] at hxn
+        change (1 : ZMod 4 × ZMod 2) ^ (n : ℕ) ∈ O at hxn
+        rwa [one_pow] at hxn
+      · rcases hpow3 n with h | h
+        · rwa [h] at hxn
+        · rw [h] at hxn
+          have := hO.neg_mem hxn
+          simpa [show -((1 : ZMod 4), (1 : ZMod 2)) = (3, 1) by decide] using this
+      · rcases hpow_ne_zero n with h | h
+        · rwa [h] at hxn
+        · rw [h] at hxn
+          have hmem := hO.subset hxn
+          exfalso; rcases hmem with h' | h' | h' | h' <;> exact absurd h' (by decide)
+    rw [hrad_eq] at hP
+    exact isApproxPrimaryIdeal_iff.mpr ⟨hP.isApproxIdeal, fun _ b ha hb hab ↦
+      (hP.mem_or_mem ha hb hab).imp id fun hbO ↦ ⟨1, (posPow_one b).symm ▸ hbO⟩⟩
+  · intro hSPQ
+    let IQ : Set ((ZMod 4 × ZMod 2) ⧸ J) := {0}
+    have h0eq : (0 : (ZMod 4 × ZMod 2) ⧸ J) = Ideal.Quotient.mk J (0, 0) := rfl
+    have hmk_surj : Ideal.Quotient.mk J '' R = Set.univ := by
+      ext q
+      simp only [Set.mem_univ, iff_true]
+      obtain ⟨⟨a, b⟩, rfl⟩ := Ideal.Quotient.mk_surjective q
+      fin_cases a
+      · exact ⟨(0, 0), by simp [R], Ideal.Quotient.eq.mpr (by change (0 : ZMod 4) - 0 = 0; decide)⟩
+      · exact ⟨(1, 1), by simp [R], Ideal.Quotient.eq.mpr (by change (1 : ZMod 4) - 1 = 0; decide)⟩
+      · exact ⟨(2, 1), by simp [R], Ideal.Quotient.eq.mpr (by change (2 : ZMod 4) - 2 = 0; decide)⟩
+      · exact ⟨(3, 1), by simp [R], Ideal.Quotient.eq.mpr (by change (3 : ZMod 4) - 3 = 0; decide)⟩
+    have hclIQ : (ofFeature (quotientProbe J Φ hΦ)).closure IQ =
+        {0, Ideal.Quotient.mk J (2, 1)} := by
+      ext q
+      obtain ⟨⟨a, b⟩, rfl⟩ := Ideal.Quotient.mk_surjective q
+      simp only [mem_closure_ofFeature_iff_exists, IQ, Set.mem_singleton_iff, exists_eq_left,
+        Set.mem_insert_iff]
+      rw [h0eq, quotientProbe_mk, quotientProbe_mk, Ideal.Quotient.eq, Ideal.Quotient.eq]
+      change ZMod.castHom (by decide : 2 ∣ 4) (ZMod 2) 0 =
+        ZMod.castHom (by decide : 2 ∣ 4) (ZMod 2) a ↔ a - 0 = 0 ∨ a - 2 = 0
+      fin_cases a <;> decide
+    have hIQ_ideal : IsApproxIdeal (quotientProbe J Φ hΦ) (Ideal.Quotient.mk J '' R) IQ := by
+      rw [isApproxIdeal_iff]
+      refine ⟨by rw [hmk_surj]; exact Set.subset_univ _, ⟨0, rfl⟩, ?_, ?_, ?_⟩
+      · intro a b ha hb; rcases ha with rfl; rcases hb with rfl; rw [hclIQ]; left; simp
+      · intro a ha; rcases ha with rfl; simp [IQ]
+      · intro r a _ ha; rcases ha with rfl; rw [hclIQ]; left; simp
+    have hradIQ : approxRadical (Ideal.Quotient.mk J '' R) IQ =
+        {0, Ideal.Quotient.mk J (2, 1)} := by
+      ext q
+      obtain ⟨⟨a, b⟩, rfl⟩ := Ideal.Quotient.mk_surjective q
+      rw [hmk_surj, mem_approxRadical_iff]
+      simp only [Set.mem_univ, true_and, IQ, Set.mem_singleton_iff, Set.mem_insert_iff]
+      constructor
+      · rintro ⟨n, hn⟩
+        rw [posPow_eq_pow, ← map_pow, h0eq, Ideal.Quotient.eq] at hn
+        have ha : a ^ (n : ℕ) = 0 := by simpa [J] using hn
+        rw [h0eq, Ideal.Quotient.eq, Ideal.Quotient.eq]
+        change a - 0 = 0 ∨ a - 2 = 0
+        fin_cases a
+        · left; decide
+        · exfalso
+          have h1 : (1 : ZMod 4) ^ (n : ℕ) = 0 := ha
+          rw [one_pow] at h1; exact absurd h1 (by decide)
+        · right; decide
+        · exfalso
+          have h3a : (3 : ZMod 4) ^ (n : ℕ) = 0 := ha
+          have h3 : ((3 : ZMod 4) ^ (n : ℕ)) * ((3 : ZMod 4) ^ (n : ℕ)) = 1 := by
+            rw [← mul_pow, show (3 : ZMod 4) * 3 = 1 by decide, one_pow]
+          rw [h3a, zero_mul] at h3; exact absurd h3 (by decide)
+      · intro h
+        rw [h0eq, Ideal.Quotient.eq, Ideal.Quotient.eq] at h
+        change a - 0 = 0 ∨ a - 2 = 0 at h
+        refine ⟨2, ?_⟩
+        rw [posPow_eq_pow, ← map_pow, h0eq, Ideal.Quotient.eq]
+        change a ^ 2 - 0 = 0
+        fin_cases a <;> (try decide) <;> (exfalso; exact absurd h (by decide))
+    have hclRad :
+        (ofFeature (quotientProbe J Φ hΦ)).closure (approxRadical (Ideal.Quotient.mk J '' R) IQ) =
+          {0, Ideal.Quotient.mk J (2, 1)} := by
+      rw [hradIQ]
+      ext q
+      obtain ⟨⟨a, b⟩, rfl⟩ := Ideal.Quotient.mk_surjective q
+      simp only [mem_closure_ofFeature_iff_exists, Set.mem_insert_iff, Set.mem_singleton_iff]
+      constructor
+      · rintro ⟨y, rfl | rfl, hy⟩
+        · rw [h0eq, quotientProbe_mk, quotientProbe_mk] at hy
+          have hy' : ZMod.castHom (by decide : 2 ∣ 4) (ZMod 2) 0 =
+              ZMod.castHom (by decide : 2 ∣ 4) (ZMod 2) a := hy
+          rw [h0eq, Ideal.Quotient.eq, Ideal.Quotient.eq]
+          change a - 0 = 0 ∨ a - 2 = 0
+          fin_cases a <;> (try decide) <;> (exfalso; exact absurd hy' (by decide))
+        · rw [quotientProbe_mk, quotientProbe_mk] at hy
+          have hy' : ZMod.castHom (by decide : 2 ∣ 4) (ZMod 2) 2 =
+              ZMod.castHom (by decide : 2 ∣ 4) (ZMod 2) a := hy
+          rw [h0eq, Ideal.Quotient.eq, Ideal.Quotient.eq]
+          change a - 0 = 0 ∨ a - 2 = 0
+          fin_cases a <;> (try decide) <;> (exfalso; exact absurd hy' (by decide))
+      · intro h
+        rw [h0eq, Ideal.Quotient.eq, Ideal.Quotient.eq] at h
+        change a - 0 = 0 ∨ a - 2 = 0 at h
+        refine ⟨0, Or.inl rfl, ?_⟩
+        rw [h0eq, quotientProbe_mk, quotientProbe_mk]
+        change ZMod.castHom (by decide : 2 ∣ 4) (ZMod 2) 0 =
+          ZMod.castHom (by decide : 2 ∣ 4) (ZMod 2) a
+        fin_cases a <;> (try decide) <;> (exfalso; exact absurd h (by decide))
+    have hRad_prime : IsApproxPrimeIdeal (quotientProbe J Φ hΦ) (Ideal.Quotient.mk J '' R)
+        (approxRadical (Ideal.Quotient.mk J '' R) IQ) := by
+      rw [isApproxPrimeIdeal_iff, isApproxIdeal_iff]
+      refine ⟨⟨approxRadical_subset_left _ _, ⟨0, by rw [hradIQ]; left; rfl⟩, ?_, ?_, ?_⟩, ?_⟩
+      · intro x y hx hy
+        rw [hradIQ] at hx hy
+        rw [hclRad]
+        rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
+        · left; simp
+        · right; simp
+        · right; simp
+        · left
+          rw [← map_add]
+          exact Ideal.Quotient.eq_zero_iff_mem.mpr (by change (2 : ZMod 4) + 2 = 0; decide)
+      · intro x hx
+        rw [hradIQ] at hx ⊢
+        rcases hx with rfl | rfl
+        · left; simp
+        · right
+          rw [← map_neg]
+          exact Ideal.Quotient.eq.mpr (by change -(2 : ZMod 4) - 2 = 0; decide)
+      · intro r x _ hx
+        obtain ⟨⟨a, b⟩, rfl⟩ := Ideal.Quotient.mk_surjective r
+        rw [hradIQ] at hx
+        rw [hclRad]
+        rcases hx with rfl | rfl
+        · left; simp
+        · rw [← map_mul, h0eq, Set.mem_insert_iff, Set.mem_singleton_iff,
+            Ideal.Quotient.eq, Ideal.Quotient.eq]
+          change a * 2 - 0 = 0 ∨ a * 2 - 2 = 0
+          fin_cases a <;> decide
+      · intro x y _ _ hxy
+        obtain ⟨⟨a, b⟩, rfl⟩ := Ideal.Quotient.mk_surjective x
+        obtain ⟨⟨c, d⟩, rfl⟩ := Ideal.Quotient.mk_surjective y
+        rw [hclRad, ← map_mul, h0eq, Set.mem_insert_iff, Set.mem_singleton_iff,
+          Ideal.Quotient.eq, Ideal.Quotient.eq] at hxy
+        rw [hradIQ, h0eq, Set.mem_insert_iff, Set.mem_singleton_iff,
+          Set.mem_insert_iff, Set.mem_singleton_iff,
+          Ideal.Quotient.eq, Ideal.Quotient.eq, Ideal.Quotient.eq, Ideal.Quotient.eq]
+        change a * c - 0 = 0 ∨ a * c - 2 = 0 at hxy
+        change (a - 0 = 0 ∨ a - 2 = 0) ∨ (c - 0 = 0 ∨ c - 2 = 0)
+        fin_cases a <;> fin_cases c <;> (try decide) <;> (exfalso; exact absurd hxy (by decide))
+    have hPrim := (everyApproxSemiPrimaryIsPrimary_iff.mp hSPQ)
+      ((isApproxSemiPrimaryIdeal_iff).mpr ⟨hIQ_ideal, hRad_prime⟩)
+    have h2mem : Ideal.Quotient.mk J (2, 1) ∈ Ideal.Quotient.mk J '' R := ⟨(2, 1), by simp [R], rfl⟩
+    have h1mem : Ideal.Quotient.mk J (1, 1) ∈ Ideal.Quotient.mk J '' R := ⟨(1, 1), by simp [R], rfl⟩
+    have hmul : Ideal.Quotient.mk J (2, 1) * Ideal.Quotient.mk J (1, 1) ∈
+        (ofFeature (quotientProbe J Φ hΦ)).closure IQ := by
+      rw [hclIQ]; right; rw [← map_mul]
+      exact Ideal.Quotient.eq.mpr (by change (2 : ZMod 4) * 1 - 2 = 0; decide)
+    rcases hPrim.mem_or_exists_posPow_mem h2mem h1mem hmul with h2 | ⟨n, h1⟩
+    · simp only [IQ, Set.mem_singleton_iff] at h2
+      have := Ideal.Quotient.eq_zero_iff_mem.mp h2
+      exact absurd this (by change ¬ ((2 : ZMod 4) = 0); decide)
+    · simp only [IQ, Set.mem_singleton_iff] at h1
+      rw [posPow_eq_pow, ← map_pow] at h1
+      have := Ideal.Quotient.eq_zero_iff_mem.mp h1
+      have h1pow : (1 : ZMod 4) ^ (n : ℕ) = 0 := this
+      rw [one_pow] at h1pow
+      exact absurd h1pow (by decide)
 
 end Papers.arxiv_2507_09357

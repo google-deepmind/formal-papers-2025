@@ -294,7 +294,7 @@ theorem mem_pendingAliveIds_iff {P S M V : Type*} [DecidableEq P]
 theorem pendingAliveIds_nodup {P S M V : Type*} [DecidableEq P]
     (s : TaskState P S M V) (Alive : Finset P) :
     (pendingAliveIds s Alive).Nodup :=
-  List.Nodup.filter _ List.nodup_range
+  List.Nodup.filter _ (List.nodup_range (n := s.sent.length))
 
 /-- Delivering a duplicate-free list of enabled packet IDs preserves enabledness and `crashed`,
 and inserts exactly those IDs into `delivered`. -/

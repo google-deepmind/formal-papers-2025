@@ -3,22 +3,23 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jingliang Du, Hua Wang, "Homogeneous
    fractional integral operators on weighted Lebesgue, Morrey and Campanato spaces",
-   arXiv:2510.00426, https://arxiv.org/abs/2510.00426. Original paper copyright (c) 2025 the
+   arXiv:2510.00426v1, https://arxiv.org/abs/2510.00426. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2510_00426.OperatorBounds
+public import Papers.arxiv_2510_00426.Defs
 
+import Papers.arxiv_2510_00426.OperatorBounds
 import Papers.arxiv_2510_00426.WeightLemmas
 
 /-!
 # Theorem 2.5: Morrey-to-Campanato Boundedness of $T_{\Omega,\alpha}$
 
 Formalization of Theorem 2.5 and its supporting Morrey--Campanato estimates from
-Section 2 and Section 5 of Du--Wang (`arXiv:2510.00426`): for
+Section 2 and Section 5 of Du--Wang (`arXiv:2510.00426v1`): for
 $0 < \alpha < n$, $1 \le \ell < n / (n - \alpha)$, $n / (n - \alpha) < s \le \infty$,
 $0 < \beta \le 1$, $s' \le p < n / \alpha$, $1 / q = 1 / p - \alpha / n$, $p / q < \kappa$,
 $\Omega \in \mathfrak{D}_{s;\beta}$, and $\omega^{s'} \in A(p / s', q / s')$, with
@@ -45,19 +46,20 @@ $\mathcal{M}^{p,\kappa}(\omega^p, \omega^q)$ to $\mathcal{C}^{\gamma_*,\ell}(\om
 
 ## Source correspondence
 
-* `Yang2.tex`, Section 2 (`\label{thm2}`, lines 245--262) and
-  Section 5 (lines 621--805).
+* `Yang2.tex`, Section 2 (Theorem 2.5, `Yang2.tex:245--262`) and
+  Section 5 (`Yang2.tex:621--805`).
 
 ## Formalization Notes
 
-* Theorem 2.5 (`\label{thm2}`, `Yang2.tex:246`) states boundedness for the unmodified integral
+* Theorem 2.5 (`Yang2.tex:246`) states boundedness for the unmodified integral
   $T_{\Omega,\alpha} f(x)$ on all of $\mathcal{M}^{p,\kappa}(\omega^p, \omega^q)$, which diverges
   everywhere on $\mathbb{R}^n$ for $f(y) = (1 + |y|)^{-1}$ (see `README.md#formalization-notes` Item
   3 and
   `counterexample_thm2_unmodified_everywhere_divergent` in `Examples.lean`). This module proves
   global $\mathcal{M}^{p,\kappa}(\omega^p, \omega^q) \to \mathcal{C}^{\gamma_*,\ell}(\omega^q)$
   boundedness for $\widetilde{T}_{\Omega,\alpha}$ and bounded-support boundedness for
-  $T_{\Omega,\alpha}$.
+  $T_{\Omega,\alpha}$, omitting the redundant condition $\alpha < 1 + n / p$ and unused upper
+  bound $\kappa < 1$ and allowing ambient dimension $n \ge 1$.
 -/
 
 public section

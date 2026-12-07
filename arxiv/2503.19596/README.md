@@ -1,4 +1,6 @@
-# Classification of Gradient Einstein-Type Kähler Manifolds with $\alpha = 0$ (`arXiv:2503.19596`)
+# Classification of Gradient Einstein-Type Kähler Manifolds with $\alpha = 0$ (`arXiv:2503.19596v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Shun Maeta's preprint *"Classification of gradient Einstein-type Kähler
 manifolds with $\alpha=0$"* (`arXiv:2503.19596v1`), proved completely under standard Lean axioms
@@ -9,7 +11,7 @@ manifolds with $\alpha=0$"* (`arXiv:2503.19596v1`), proved completely under stan
 Source: Shun Maeta, *"Classification of gradient Einstein-type Kähler manifolds with $\alpha=0$"*,
 `arXiv:2503.19596v1` (`main.tex`).
 
-All three discrepancies below are local and repairable (Case 1): each literal discrepancy is
+All three discrepancies below are local and repairable: each literal discrepancy is
 established by an explicit counterexample on flat Kähler $\mathbb{R}^4 \cong \mathbb{C}^2$
 ($m = 2 > 1$) under standard Lean axioms, and the sharp repaired classification together with
 all downstream results (including Corollary 1.3 and all five parts of Corollary 1.4) is proved
@@ -36,8 +38,9 @@ in full in `Papers/arxiv_2503_19596/MainTheorem.lean`.
   `Papers.arxiv_2503_19596.classification_opposite_sign_form`,
   `Papers.arxiv_2503_19596.theorem_main`)**:
   For any nonzero $\beta$ and $\mu$ (whether $\beta \mu > 0$ or $\beta \mu < 0$), with
-  $c = -\mu / \beta \neq 0$, the manifold is globally isometric to Euclidean space
-  $\mathbb{R}^{2m}$ via a smooth Riemannian isometry $\Phi$, and
+  $c = -\mu / \beta \neq 0$, the manifold is globally Kähler-isometric to complex Euclidean space
+  $(\mathbb{R}^{2m}, J_{\mathrm{std}}) \cong \mathbb{C}^m$ via a smooth Riemannian isometry
+  $\Phi$ whose differential $d\Phi$ intertwines `stdKahlerJ m` with $J$, and
   $$F(\Phi(x)) = -\frac{1}{c}\log\Bigl(u_0 + \frac{k}{2}\|x\|^2\Bigr)$$
   for some constants $u_0 > 0$ and $k > 0$. When $\beta \mu < 0$ ($c > 0$), this writes
   equivalently as $F(\Phi(x)) = -\frac{1}{c}\log\bigl(c(\frac{a}{2}\|x\|^2 + c_1)\bigr)$ with
@@ -64,8 +67,10 @@ in full in `Papers/arxiv_2503_19596/MainTheorem.lean`.
   representation $F(\Phi(x)) = a\|x\|^2 + b$ with $a > 0$ (since $F$ is unbounded below).
 - **Adjusted formulation (`Papers.arxiv_2503_19596.classification_mu_eq_zero`,
   `Papers.arxiv_2503_19596.theorem_main`)**:
-  In Part (II)(B), the quadratic coefficient satisfies $a \neq 0$ (with $a > 0$ iff
-  $(\rho R + \lambda) / \beta > 0$).
+  In Part (II)(B), $\Phi$ is a Kähler isometry from $(\mathbb{R}^{2m}, \mathrm{stdKahlerJ}\,m) \cong \mathbb{C}^m$
+  onto $(M, g, J)$ and the quadratic coefficient satisfies $a \neq 0$ (with $a > 0$ iff
+  $(\rho R + \lambda) / \beta > 0$). (In Part (II)(A), rescaling $g_N$ by $a^2 > 0$ yields the
+  isometric Riemannian product $\mathbb{R} \times N^{2m-1}$.)
 
 ---
 
@@ -87,8 +92,9 @@ in full in `Papers/arxiv_2503_19596/MainTheorem.lean`.
   Euclidean $dr^2 + r^2 g_{\mathbb{S}^3}$.
 - **Adjusted formulation (`Papers.arxiv_2503_19596.classification_beta_mu_ne_zero`,
   `Papers.arxiv_2503_19596.classification_same_sign_maeta_form`)**:
-  The manifold $(M, g)$ is globally smoothly isometric to flat Euclidean space
-  $\mathbb{R}^{2m}$ (i.e., warping function $\psi(r) = r = a^{-1} |F'(r)| e^{-c F(r)}$), with
+  The manifold $(M, g, J)$ is globally Kähler-isometric to flat complex Euclidean space
+  $(\mathbb{R}^{2m}, \mathrm{stdKahlerJ}\,m) \cong \mathbb{C}^m$ (i.e., warping function
+  $\psi(r) = r = a^{-1} |F'(r)| e^{-c F(r)}$), with
   $F(\Phi(x)) = -\frac{1}{c}\log\bigl(c(-\frac{a}{2}\|x\|^2 - c_1)\bigr)$ for $a > 0, c_1 > 0$.
 
 ---
@@ -126,8 +132,9 @@ $\mathbb{R}^4 \cong \mathbb{C}^2$):
 1. **Theorem 1.1(III) (`main.tex:177`)**: Non-trivial complete gradient Einstein-type Kähler
    manifolds with $\alpha = 0$ and $\beta \mu < 0$ do exist (e.g., $F(x) = -\log(1 + \frac{1}{2}\|x\|^2)$
    on $\mathbb{R}^4 \cong \mathbb{C}^2$ with $\beta = 1, \mu = -1$). The sharp classification
-   unifies $\beta \mu < 0$ and $\beta \mu > 0$: $(M, g)$ is globally isometric to $\mathbb{R}^{2m}$
-   with $F(\Phi(x)) = -\frac{1}{c}\log(u_0 + \frac{k}{2}\|x\|^2)$ ($u_0 > 0, k > 0$, $c = -\mu/\beta$).
+   unifies $\beta \mu < 0$ and $\beta \mu > 0$: $(M, g, J)$ is globally Kähler-isometric to
+   $(\mathbb{R}^{2m}, \mathrm{stdKahlerJ}\,m) \cong \mathbb{C}^m$ with
+   $F(\Phi(x)) = -\frac{1}{c}\log(u_0 + \frac{k}{2}\|x\|^2)$ ($u_0 > 0, k > 0$, $c = -\mu/\beta$).
 2. **Theorem 1.1(II)(B) (`main.tex:174`)**: The quadratic coefficient in $F(\Phi(x)) = a\|x\|^2 + b$
    satisfies $a \neq 0$ rather than $a > 0$ (witnessed by the shrinking gradient Yamabe soliton
    $F(x) = -\|x\|^2$ on $\mathbb{R}^4 \cong \mathbb{C}^2$).
@@ -143,18 +150,19 @@ proved in full.
 
 ### Paper Modules (`Papers/arxiv_2503_19596/`)
 
-- `Papers/arxiv_2503_19596.lean` — Top-level umbrella importing all four paper modules.
 - `Papers/arxiv_2503_19596/Defs.lean` — Einstein-type (Eq. (1.1), via canonical
   `TauCeti.Manifold.lieDerivMetric`), gradient Einstein-type (Eq. (1.2)), $\alpha = 0$ and
   normalized reductions (Eqs. (1.3), (1.7)), the five soliton specializations
-  (Yamabe, almost Yamabe, $k$-Yamabe, conformal, quasi-Yamabe), and rotational symmetry.
+  (Yamabe, almost Yamabe, $k$-Yamabe, conformal, quasi-Yamabe), the canonical complex Euclidean
+  Kähler structure `stdKahlerJ`, and rotational symmetry.
 - `Papers/arxiv_2503_19596/KeyLemma.lean` — Lemma 1.2 (Eqs. (1.4), (1.5),
   (1.6)), closed conformal gradient of $\exp(-c F)$, Riemann curvature action on
-  $\nabla F$, and the Kähler gradient identity (1.11) ($\nabla\varphi = c\varphi\nabla F$).
+  $\nabla F$, and the Kähler gradient identity Eq. (1.11) ($\nabla\varphi = c\varphi\nabla F$).
 - `Papers/arxiv_2503_19596/MainTheorem.lean` — Theorem 1.1 (Cases (I), sharp (II), unified
-  sharp (III)–(IV), geodesic and metric completeness forms), compact triviality (`main.tex:399`),
-  Corollary 1.3 (`main.tex:499-501`), and Corollary 1.4(1)–(5) (`main.tex:506-520`), plus
-  triviality of complete Kähler gradient quasi-Yamabe solitons.
+  sharp (III)–(IV) with explicit `stdKahlerJ m` intertwining, geodesic and metric completeness
+  forms), compact triviality (`main.tex:399`), Corollary 1.3 (`main.tex:499-501`), and
+  Corollary 1.4(1)–(5) (`main.tex:506-520`), plus triviality of complete Kähler gradient
+  quasi-Yamabe solitons.
 - `Papers/arxiv_2503_19596/ErrataWitnesses.lean` — Explicit flat Kähler $\mathbb{R}^4$
   counterexamples for the three literal discrepancies in Theorem 1.1 and non-vacuity witnesses for
   Theorem 1.1(II)(A), (II)(B), (IV) and Corollary 1.4(1)–(4).
@@ -180,8 +188,8 @@ proved in full.
 | Kähler identity, Eq. (1.11) (L394–396) | `kahler_mgradient_phi_eq` | Exact match |
 | Compact triviality (L399) | `isTrivialPotential_of_compactSpace` | Exact match |
 | Theorem 1.1(I) (L168) | `theorem_main_part_I` | Exact match |
-| Theorem 1.1(II) (L171–175) | `classification_mu_eq_zero`, `classification_mu_eq_zero_of_exists_ne_zero` | Adjusted formulation ($a \neq 0$ in (B); see `## Formalization Notes`) |
-| Theorem 1.1(III)–(IV) (L177–191) | `classification_beta_mu_ne_zero`, `classification_same_sign_maeta_form`, `classification_opposite_sign_form` | Adjusted formulation unifying $\beta \mu < 0$ and $\beta \mu > 0$ on $\mathbb{R}^{2m}$ (see `## Formalization Notes`) |
+| Theorem 1.1(II) (L171–175) | `classification_mu_eq_zero`, `classification_mu_eq_zero_of_exists_ne_zero` | Adjusted formulation ($a \neq 0$ and Kähler `stdKahlerJ m` intertwining in (B); see `## Formalization Notes`) |
+| Theorem 1.1(III)–(IV) (L177–191) | `classification_beta_mu_ne_zero`, `classification_same_sign_maeta_form`, `classification_opposite_sign_form` | Adjusted formulation unifying $\beta \mu < 0$ and $\beta \mu > 0$ via Kähler isometry to $(\mathbb{R}^{2m}, \mathrm{stdKahlerJ}\,m)$ (see `## Formalization Notes`) |
 | Theorem 1.1 (L164–193) | `theorem_main`, `theorem_main_of_completeSpace` | Unified sharp classification |
 | Corollary 1.3 (L499–501) | `corollary_alpha_beta_zero` | Exact match (proved for all $n \ge 3$) |
 | Corollary 1.4(1)–(5) (L506–520) | `isRotationallySymmetricPotential_of_gradient*Soliton`, `corollary_soliton_rotational_symmetry`, `corollary_soliton_rotational_symmetry_of_completeSpace`, `not_isNontrivialPotential_of_gradientQuasiYamabeSoliton` | All 5 cases proved |

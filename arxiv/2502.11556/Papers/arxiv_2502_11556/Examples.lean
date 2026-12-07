@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 This module formalizes the two numerical case studies and Remark 4 from Section 4 of Avinash Kumar,
 *"Lyapunov-like Stability Inequality with an Asymmetric Matrix and application to Suboptimal Linear
-Quadratic Control"* (`arXiv:2502.11556v5`), under standard Lean axioms:
+Quadratic Control"* (`arXiv:2502.11556v7`), under standard Lean axioms:
 
 1. **Unstable asymmetric-open-loop `2 × 2` LTI system (Remark 4 and Example 1)**:
    - Open-loop system data `ex1A`, `ex1B`, `ex1Q`, `ex1R`, `ex1x0` and exact rational LMI witness
@@ -92,7 +92,7 @@ Quadratic Control"* (`arXiv:2502.11556v5`), under standard Lean axioms:
 
 ## Source correspondence
 
-- Source file: `v5.tex` (`arXiv:2502.11556v5`).
+- Source file: `v5.tex` (`arXiv:2502.11556v7`).
 - Section 3.2, Remark 4 and Section 4, Example 1: `ex1A`, `ex1B`, `ex1Q`,
   `ex1R`, `ex1x0`, `ex1X`, `ex1Y`, `ex1W`, `ex1PUnder`, `ex1PHat`, `ex1_not_isHurwitzStable`,
   `ex1_not_isSymm`, `ex1_isControllable`, `ex1_P_eq`, `ex1_not_isSymm_P`, `ex1_closedLoop_eq`,

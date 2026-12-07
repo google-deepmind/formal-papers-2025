@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Brian Liu, Rahul Mazumder, "MOSS:
-   Multi-Objective Optimization for Stable Rule Sets", arXiv:2506.08030 (v1),
+   Multi-Objective Optimization for Stable Rule Sets", arXiv:2506.08030 (v2),
    https://arxiv.org/abs/2506.08030. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ Formalization of the unconstrained Lagrangian reformulation, separable one-dimen
 subproblem, exact closed-form two-case update, monotone cyclic sweeps, objective convergence, and
 local optimality of coordinatewise minimizers from Section 3.5 and
 Appendix B of Brian Liu and Rahul Mazumder, *MOSS: Multi-Objective
-Optimization for Stable Rule Sets* (`arXiv:2506.08030v1`), proved under standard Lean axioms.
+Optimization for Stable Rule Sets* (`arXiv:2506.08030v2`), proved under standard Lean axioms.
 
 ## Main declarations
 

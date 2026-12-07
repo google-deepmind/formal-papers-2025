@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: José A. Carrillo, Young-Pil Choi, Dowan Koo,
    Oliver Tse, "Exponential and algebraic decay in Euler--alignment system with nonlocal
-   interaction forces", arXiv:2510.14123, https://arxiv.org/abs/2510.14123v1. Original paper
+   interaction forces", arXiv:2510.14123, https://arxiv.org/abs/2510.14123v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,6 +16,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Topology.Algebra.Support
 public import Mathlib.Topology.MetricSpace.Bounded
+public import Papers.arxiv_2510_14123.Coulomb1DBounded
 public import Papers.arxiv_2510_14123.Defs
 
 import Mathlib.Analysis.Calculus.BumpFunction.Basic
@@ -560,30 +561,25 @@ private lemma densityMeasure_rhoCoulomb_eq_map (t : ℝ) :
   rw [abs_of_pos hxpos, ← ENNReal.ofReal_mul hxpos.le]
   congr 1; simp only [rhoCoulomb, xiCoulomb_etaCoulomb]; exact mul_div_cancel₀ _ hxpos.ne'
 
-/-- Non-vacuity witness for Theorem 1.2(i) (`thm_1_2_i`) and Theorem 1.2(ii) (`thm_1_2_ii`):
-there exists a smooth, compactly supported, non-degenerate classical 1D Euler--alignment solution
-`(ρ, u)` for the Coulomb--quadratic force `coulombQuadDeriv` (`W'(x) = x - sgn(x)`) and a
-communication weight `φ` jointly satisfying all hypotheses of both `thm_1_2_i` and `thm_1_2_ii`,
-with strictly positive initial support diameter. -/
-theorem nonvacuity_eulerAlignment1D_coulomb :
-    ∃ (φ : ℝ → ℝ) (ρ u : ℝ → ℝ → ℝ) (ψ_M α R B : ℝ),
-      IsClassicalEulerAlignment1D coulombQuadDeriv φ ρ u ∧
-      HasCompactSupport (ρ 0) ∧
-      IsCommWeight1D φ ∧
-      (∀ r > 0, 0 < φ r) ∧
-      (∀ r ≥ 0, φ r ≤ ψ_M) ∧
-      0 < α ∧ α < 1 ∧ 0 < R ∧ 0 < B ∧
-      (∀ r ∈ Set.Ioc 0 R, φ r ≤ B * r ^ (-α)) ∧
-      0 < Metric.diam (densityMeasure (ρ 0)).support := by
+private lemma rhoCoulomb_zero : rhoCoulomb 0 = rho01D := by
+  ext z
+  have h0 : xiCoulomb 0 z = z := by
+    have : etaCoulomb 0 z = z := by simp [etaCoulomb]
+    conv_lhs => rw [← this, xiCoulomb_etaCoulomb]
+  simp [rhoCoulomb, etaCoulombX, h0]
+
+private lemma continuous_uCoulomb (t : ℝ) : Continuous (uCoulomb t) :=
+  (etaCoulombT_contDiff.comp (contDiff_fst.prodMk xiCoulomb_contDiff_and_derivs.1)).continuous.comp
+    (continuous_const.prodMk continuous_id)
+
+private lemma rhoCoulomb_isClassical_of_weight {φ : ℝ → ℝ}
+    (halign : ∀ t ≥ 0, ∀ z, rhoCoulomb t z ≠ 0 →
+      alignmentForce1D φ (densityMeasure (rhoCoulomb t)) (uCoulomb t) z = 2 * uCoulomb t z) :
+    IsClassicalEulerAlignment1D coulombQuadDeriv φ rhoCoulomb uCoulomb := by
   obtain ⟨hξ_cd, hξ_t, hξ_z⟩ := xiCoulomb_contDiff_and_derivs
   have hρ₀_d : ∀ x, HasDerivAt rho01D (deriv rho01D x) x := fun x ↦
     (rho01D_contDiff.differentiable one_ne_zero x).hasDerivAt
-  have hρ0_eq : rhoCoulomb 0 = rho01D := by
-    ext z
-    have h0 : xiCoulomb 0 z = z := by
-      have : etaCoulomb 0 z = z := by simp [etaCoulomb]
-      conv_lhs => rw [← this, xiCoulomb_etaCoulomb]
-    simp [rhoCoulomb, etaCoulombX, h0]
+  have hρ0_eq : rhoCoulomb 0 = rho01D := rhoCoulomb_zero
   have hρ_cd : ContDiff ℝ 1 (Function.uncurry rhoCoulomb) :=
     (rho01D_contDiff.comp hξ_cd).div
       (etaCoulombX_contDiff.comp (contDiff_fst.prodMk hξ_cd))
@@ -662,51 +658,47 @@ theorem nonvacuity_eulerAlignment1D_coulomb :
     rw [(hρ_t t z).deriv, hprod.deriv]
     have hne : etaCoulombX t (xiCoulomb t z) ≠ 0 := (etaCoulombX_pos t _).ne'
     simp only [rhoCoulomb]; field_simp [hne]; ring
-  refine ⟨fun _ ↦ (2 : ℝ), rhoCoulomb, uCoulomb, 2, 1 / 2, 1, 2,
-    ?_, by rw [hρ0_eq]; exact rho01D_hasCompactSupport, ?_,
-    fun _ _ ↦ by norm_num, fun _ _ ↦ le_rfl,
-    by norm_num, by norm_num, by norm_num, by norm_num, ?_, ?_⟩
-  · refine ⟨fun t _ z ↦ div_nonneg (rho01D_nonneg _) (etaCoulombX_pos t _).le,
-      by rw [hρ0_eq]; exact rho01D_mass, hρ_cd, hu_cd, hcont_eq, ?_, ?_⟩
-    · intro t _ z
-      have hLHS1 := (hρ_t t z).mul (hu_t t z)
-      change HasDerivAt (fun s ↦ rhoCoulomb s z * uCoulomb s z) _ t at hLHS1
-      have hLHS2 := (hρ_z t z).mul ((hu_z t z).pow 2)
-      change HasDerivAt (fun y ↦ rhoCoulomb t y * uCoulomb t y ^ 2) _ z at hLHS2
-      rw [hLHS1.deriv, hLHS2.deriv]
-      have hLHS_eq :
-          (((deriv rho01D (xiCoulomb t z) * (-uCoulomb t z / etaCoulombX t (xiCoulomb t z))) *
-              etaCoulombX t (xiCoulomb t z) -
-            rho01D (xiCoulomb t z) *
-              ((-Real.exp (-t) * (1 - 2 * rho01D (xiCoulomb t z))) +
-                ((1 - Real.exp (-t)) * (2 * deriv rho01D (xiCoulomb t z))) *
-                  (-uCoulomb t z / etaCoulombX t (xiCoulomb t z)))) /
-            (etaCoulombX t (xiCoulomb t z)) ^ 2) * uCoulomb t z +
-          rhoCoulomb t z *
-            (-uCoulomb t z + (-Real.exp (-t) * (1 - 2 * rho01D (xiCoulomb t z))) *
-              (-uCoulomb t z / etaCoulombX t (xiCoulomb t z))) +
-          ((((deriv rho01D (xiCoulomb t z) * (1 / etaCoulombX t (xiCoulomb t z))) *
-              etaCoulombX t (xiCoulomb t z) -
-            rho01D (xiCoulomb t z) *
-              (((1 - Real.exp (-t)) * (2 * deriv rho01D (xiCoulomb t z))) *
-                (1 / etaCoulombX t (xiCoulomb t z)))) /
-            (etaCoulombX t (xiCoulomb t z)) ^ 2) * (uCoulomb t ^ 2) z +
-          rhoCoulomb t z *
-            (↑(2 : ℕ) * uCoulomb t z ^ (2 - 1) *
-              ((-Real.exp (-t) * (1 - 2 * rho01D (xiCoulomb t z))) /
-                etaCoulombX t (xiCoulomb t z)))) =
-          -rhoCoulomb t z * uCoulomb t z := by
-        have hne : etaCoulombX t (xiCoulomb t z) ≠ 0 := (etaCoulombX_pos t _).ne'
-        simp only [rhoCoulomb, Pi.pow_apply]; field_simp [hne]; ring
-      rw [hLHS_eq]
-      set x : ℝ := xiCoulomb t z
+  refine ⟨fun t _ z ↦ div_nonneg (rho01D_nonneg _) (etaCoulombX_pos t _).le,
+    by rw [hρ0_eq]; exact rho01D_mass, hρ_cd, hu_cd, hcont_eq, ?_, ?_⟩
+  · intro t ht z
+    have hLHS1 := (hρ_t t z).mul (hu_t t z)
+    change HasDerivAt (fun s ↦ rhoCoulomb s z * uCoulomb s z) _ t at hLHS1
+    have hLHS2 := (hρ_z t z).mul ((hu_z t z).pow 2)
+    change HasDerivAt (fun y ↦ rhoCoulomb t y * uCoulomb t y ^ 2) _ z at hLHS2
+    rw [hLHS1.deriv, hLHS2.deriv]
+    have hLHS_eq :
+        (((deriv rho01D (xiCoulomb t z) * (-uCoulomb t z / etaCoulombX t (xiCoulomb t z))) *
+            etaCoulombX t (xiCoulomb t z) -
+          rho01D (xiCoulomb t z) *
+            ((-Real.exp (-t) * (1 - 2 * rho01D (xiCoulomb t z))) +
+              ((1 - Real.exp (-t)) * (2 * deriv rho01D (xiCoulomb t z))) *
+                (-uCoulomb t z / etaCoulombX t (xiCoulomb t z)))) /
+          (etaCoulombX t (xiCoulomb t z)) ^ 2) * uCoulomb t z +
+        rhoCoulomb t z *
+          (-uCoulomb t z + (-Real.exp (-t) * (1 - 2 * rho01D (xiCoulomb t z))) *
+            (-uCoulomb t z / etaCoulombX t (xiCoulomb t z))) +
+        ((((deriv rho01D (xiCoulomb t z) * (1 / etaCoulombX t (xiCoulomb t z))) *
+            etaCoulombX t (xiCoulomb t z) -
+          rho01D (xiCoulomb t z) *
+            (((1 - Real.exp (-t)) * (2 * deriv rho01D (xiCoulomb t z))) *
+              (1 / etaCoulombX t (xiCoulomb t z)))) /
+          (etaCoulombX t (xiCoulomb t z)) ^ 2) * (uCoulomb t ^ 2) z +
+        rhoCoulomb t z *
+          (↑(2 : ℕ) * uCoulomb t z ^ (2 - 1) *
+            ((-Real.exp (-t) * (1 - 2 * rho01D (xiCoulomb t z))) /
+              etaCoulombX t (xiCoulomb t z)))) =
+        -rhoCoulomb t z * uCoulomb t z := by
+      have hne : etaCoulombX t (xiCoulomb t z) ≠ 0 := (etaCoulombX_pos t _).ne'
+      simp only [rhoCoulomb, Pi.pow_apply]; field_simp [hne]; ring
+    rw [hLHS_eq]
+    by_cases hρz : rhoCoulomb t z = 0
+    · rw [hρz]; ring
+    · set x : ℝ := xiCoulomb t z
       have hz_eq : z = etaCoulomb t x := (etaCoulomb_xiCoulomb t z).symm
       have := isProbabilityMeasure_densityMeasure rho01D_nonneg rho01D_mass
       have := noAtoms_densityMeasure rho01D
       have hη_c : Continuous (etaCoulomb t) :=
         etaCoulomb_contDiff.continuous.comp (continuous_const.prodMk continuous_id)
-      have hu_c : Continuous (uCoulomb t) :=
-        hu_cd.continuous.comp (continuous_const.prodMk continuous_id)
       have hS_comp : IsCompact (densityMeasure rho01D).support :=
         isCompact_support_densityMeasure rho01D_nonneg rho01D_contDiff.continuous
           rho01D_hasCompactSupport
@@ -762,38 +754,255 @@ theorem nonvacuity_eulerAlignment1D_coulomb :
           integral_sign_sub_eq_etaRef (μ₀ := densityMeasure rho01D) x]
         rw [uCoulomb, xiCoulomb_etaCoulomb]
         simp only [etaCoulomb, etaRef01D, etaCoulombT]; ring
-      have hA_int : alignmentForce1D (fun _ ↦ 2) (densityMeasure (rhoCoulomb t))
-          (uCoulomb t) z = 2 * uCoulomb t z := by
-        rw [alignmentForce1D_apply, densityMeasure_rhoCoulomb_eq_map t]
-        have hA_c : Continuous fun y : ℝ ↦ (2 : ℝ) * (uCoulomb t z - uCoulomb t y) :=
-          continuous_const.mul (continuous_const.sub hu_c)
-        rw [integral_map hη_c.measurable.aemeasurable hA_c.aestronglyMeasurable]
-        have hu_comp : ∀ y, uCoulomb t (etaCoulomb t y) = -Real.exp (-t) * (y - etaRef01D y) :=
-          fun y ↦ by simp only [uCoulomb, xiCoulomb_etaCoulomb, etaCoulombT]
-        simp_rw [hu_comp]
-        have hint_u : Integrable (fun y ↦ -Real.exp (-t) * (y - etaRef01D y))
-            (densityMeasure rho01D) := (hint_id.sub hint_F).const_mul _
-        have hint_u_zero : ∫ y, (-Real.exp (-t) * (y - etaRef01D y))
-            ∂(densityMeasure rho01D) = 0 := by
-          rw [integral_const_mul, integral_sub hint_id hint_F, hint_id_zero, hint_F_zero]; ring
-        rw [integral_const_mul, integral_sub (integrable_const _) hint_u,
-          integral_const, probReal_univ, one_smul, hint_u_zero, sub_zero]
-      rw [hW_int, hA_int]; ring
-    · refine ⟨etaCoulomb, etaCoulomb_contDiff, fun x ↦ by simp [etaCoulomb],
-        fun t _ ↦ surjective_etaCoulomb t, fun t _ x ↦ ?_, fun t _ x ↦ ?_⟩
-      · simpa [uCoulomb, xiCoulomb_etaCoulomb] using hasDerivAt_etaCoulomb_t t x
-      · simp_rw [fun s ↦ (hasDerivAt_etaCoulomb_x s x).deriv]
-        have hdu : deriv (uCoulomb t) (etaCoulomb t x) =
-            (-Real.exp (-t) * (1 - 2 * rho01D x)) / etaCoulombX t x := by
-          simpa [xiCoulomb_etaCoulomb] using (hu_z t (etaCoulomb t x)).deriv
-        rw [hdu, div_mul_cancel₀ _ (etaCoulombX_pos t x).ne']; exact hηx_t t x
+      rw [hW_int, halign t ht z hρz]; ring
+  · refine ⟨etaCoulomb, etaCoulomb_contDiff, fun x ↦ by simp [etaCoulomb],
+      fun t _ ↦ surjective_etaCoulomb t, fun t _ x ↦ ?_, fun t _ x ↦ ?_⟩
+    · simpa [uCoulomb, xiCoulomb_etaCoulomb] using hasDerivAt_etaCoulomb_t t x
+    · simp_rw [fun s ↦ (hasDerivAt_etaCoulomb_x s x).deriv]
+      have hdu : deriv (uCoulomb t) (etaCoulomb t x) =
+          (-Real.exp (-t) * (1 - 2 * rho01D x)) / etaCoulombX t x := by
+        simpa [xiCoulomb_etaCoulomb] using (hu_z t (etaCoulomb t x)).deriv
+      rw [hdu, div_mul_cancel₀ _ (etaCoulombX_pos t x).ne']; exact hηx_t t x
+
+private lemma alignmentForce1D_rhoCoulomb_const2 (t : ℝ) (z : ℝ) :
+    alignmentForce1D (fun _ ↦ (2 : ℝ)) (densityMeasure (rhoCoulomb t)) (uCoulomb t) z =
+      2 * uCoulomb t z := by
+  have := isProbabilityMeasure_densityMeasure rho01D_nonneg rho01D_mass
+  have := noAtoms_densityMeasure rho01D
+  have hη_c : Continuous (etaCoulomb t) :=
+    etaCoulomb_contDiff.continuous.comp (continuous_const.prodMk continuous_id)
+  have hu_c : Continuous (uCoulomb t) := continuous_uCoulomb t
+  have hS_comp : IsCompact (densityMeasure rho01D).support :=
+    isCompact_support_densityMeasure rho01D_nonneg rho01D_contDiff.continuous
+      rho01D_hasCompactSupport
+  have hint_id : Integrable (fun y : ℝ ↦ y) (densityMeasure rho01D) := by
+    obtain ⟨M, hM⟩ := hS_comp.exists_bound_of_continuousOn continuous_id.continuousOn
+    have hae : ∀ᵐ y ∂densityMeasure rho01D, y ∈ (densityMeasure rho01D).support :=
+      Measure.support_mem_ae
+    exact (integrable_const (max M 0)).mono' continuous_id.aestronglyMeasurable
+      (hae.mono fun y hy ↦ (hM y hy).trans (le_max_left _ _))
+  have hint_F : Integrable etaRef01D (densityMeasure rho01D) :=
+    (integrable_const (1 : ℝ)).mono' contDiff_etaRef01D.continuous.aestronglyMeasurable
+      (.of_forall fun y ↦ by
+        rw [Real.norm_eq_abs]
+        exact abs_le.mpr (etaRef_mem_Icc (μ₀ := densityMeasure rho01D) y))
+  have hint_id_zero : ∫ y, y ∂(densityMeasure rho01D) = 0 := by
+    rw [integral_densityMeasure_real rho01D_nonneg rho01D_contDiff.continuous]
+    exact integral_even_mul_id_eq_zero rho01D_neg
+  have hint_F_zero : ∫ y, etaRef01D y ∂(densityMeasure rho01D) = 0 :=
+    integral_etaRef_eq_zero (μ₀ := densityMeasure rho01D)
+  rw [alignmentForce1D_apply, densityMeasure_rhoCoulomb_eq_map t]
+  have hA_c : Continuous fun y : ℝ ↦ (2 : ℝ) * (uCoulomb t z - uCoulomb t y) :=
+    continuous_const.mul (continuous_const.sub hu_c)
+  rw [integral_map hη_c.measurable.aemeasurable hA_c.aestronglyMeasurable]
+  have hu_comp : ∀ y, uCoulomb t (etaCoulomb t y) = -Real.exp (-t) * (y - etaRef01D y) :=
+    fun y ↦ by simp only [uCoulomb, xiCoulomb_etaCoulomb, etaCoulombT]
+  simp_rw [hu_comp]
+  have hint_u : Integrable (fun y ↦ -Real.exp (-t) * (y - etaRef01D y))
+      (densityMeasure rho01D) := (hint_id.sub hint_F).const_mul _
+  have hint_u_zero : ∫ y, (-Real.exp (-t) * (y - etaRef01D y))
+      ∂(densityMeasure rho01D) = 0 := by
+    rw [integral_const_mul, integral_sub hint_id hint_F, hint_id_zero, hint_F_zero]; ring
+  rw [integral_const_mul, integral_sub (integrable_const _) hint_u,
+    integral_const, probReal_univ, one_smul, hint_u_zero, sub_zero]
+
+/-- Non-vacuity witness for Theorem 1.2(i) (`thm_1_2_i`) and Theorem 1.2(ii) (`thm_1_2_ii`):
+there exists a smooth, compactly supported, non-degenerate classical 1D Euler--alignment solution
+`(ρ, u)` for the Coulomb--quadratic force `coulombQuadDeriv` (`W'(x) = x - sgn(x)`) and a
+globally positive communication weight `φ` jointly satisfying all hypotheses of both `thm_1_2_i`
+and `thm_1_2_ii`, with strictly positive initial support diameter. -/
+theorem nonvacuity_eulerAlignment1D_coulomb :
+    ∃ (φ : ℝ → ℝ) (ρ u : ℝ → ℝ → ℝ) (R ψ_m ψ_M α B : ℝ),
+      IsClassicalEulerAlignment1D coulombQuadDeriv φ ρ u ∧
+      HasCompactSupport (ρ 0) ∧
+      IsCommWeight1D φ ∧
+      0 < R ∧ 0 < ψ_m ∧
+      (∀ r ∈ Set.Ioc 0 R, ψ_m ≤ φ r) ∧
+      (∀ r > 0, 0 < φ r) ∧
+      (∀ r ≥ 0, φ r ≤ ψ_M) ∧
+      0 < α ∧ α < 1 ∧ 0 < B ∧
+      (∀ r ∈ Set.Ioc 0 R, φ r ≤ B * r ^ (-α)) ∧
+      0 < Metric.diam (densityMeasure (ρ 0)).support := by
+  refine ⟨fun _ ↦ (2 : ℝ), rhoCoulomb, uCoulomb, 1, 2, 2, 1 / 2, 2,
+    rhoCoulomb_isClassical_of_weight fun t _ z _ ↦ alignmentForce1D_rhoCoulomb_const2 t z,
+    by rw [rhoCoulomb_zero]; exact rho01D_hasCompactSupport, ?_,
+    by norm_num, by norm_num, fun _ _ ↦ le_rfl, fun _ _ ↦ by norm_num, fun _ _ ↦ le_rfl,
+    by norm_num, by norm_num, by norm_num, ?_, ?_⟩
   · rw [isCommWeight1D_iff, isCommWeight_iff]
     exact ⟨⟨fun _ _ ↦ by norm_num, fun _ _ _ _ _ ↦ le_rfl⟩, fun _ _ ↦ intervalIntegrable_const⟩
   · intro r hr
     have h1 : (1 : ℝ) ≤ r ^ (-(1 / 2 : ℝ)) := by
       simpa using Real.rpow_le_rpow_of_nonpos hr.1 hr.2 (by norm_num : -(1 / 2 : ℝ) ≤ 0)
     linarith
-  · rw [hρ0_eq]
+  · rw [rhoCoulomb_zero]
+    exact diam_support_densityMeasure_pos rho01D_nonneg rho01D_contDiff.continuous
+      rho01D_mass rho01D_hasCompactSupport
+
+/-- Non-vacuity witness for the compactly supported `R ≥ D̄` regime of Theorem 1.2 (`thm_1_2_i`,
+`thm_1_2_ii`): `φ = 2 · 1_{(-∞, R₀]}` with `R₀ = coulombDiamBoundEulerian 2 ρ₀ u₀` vanishes for
+`r > R₀` yet satisfies `coulombDiamBoundEulerian φ (ρ 0) (u 0) ≤ R₀` and every hypothesis of
+both `thm_1_2_i` and `thm_1_2_ii`. -/
+theorem nonvacuity_eulerAlignment1D_coulomb_compactSupport :
+    ∃ (φ : ℝ → ℝ) (ρ u : ℝ → ℝ → ℝ) (R ψ_m ψ_M α B : ℝ),
+      IsClassicalEulerAlignment1D coulombQuadDeriv φ ρ u ∧
+      HasCompactSupport (ρ 0) ∧
+      IsCommWeight1D φ ∧
+      0 < R ∧ 0 < ψ_m ∧
+      (∀ r ∈ Set.Ioc 0 R, ψ_m ≤ φ r) ∧
+      coulombDiamBoundEulerian φ (ρ 0) (u 0) ≤ R ∧
+      (∀ r ≥ 0, φ r ≤ ψ_M) ∧
+      0 < α ∧ α < 1 ∧ 0 < B ∧
+      (∀ r ∈ Set.Ioc 0 R, φ r ≤ B * r ^ (-α)) ∧
+      φ (R + 1) = 0 ∧
+      0 < Metric.diam (densityMeasure (ρ 0)).support := by
+  let R₀ : ℝ := coulombDiamBoundEulerian (fun _ ↦ (2 : ℝ)) rho01D (uCoulomb 0)
+  let φ₀ : ℝ → ℝ := Set.indicator (Set.Iic R₀) (fun _ ↦ (2 : ℝ))
+  have hR₀_ge2 : 2 ≤ R₀ := two_le_coulombDiamBoundEulerian _ _ _
+  have hR₀_pos : 0 < R₀ := by linarith
+  have hφ₀_w : IsCommWeight1D φ₀ := by
+    rw [isCommWeight1D_iff, isCommWeight_iff]
+    refine ⟨⟨fun r _ ↦ Set.indicator_nonneg (fun _ _ ↦ by norm_num) r, fun a _ b _ hab ↦ ?_⟩,
+      fun R hR ↦ ?_⟩
+    · dsimp only [φ₀]
+      by_cases hb : b ≤ R₀
+      · simp only [Set.indicator_of_mem (show a ∈ Set.Iic R₀ from hab.trans hb),
+          Set.indicator_of_mem (show b ∈ Set.Iic R₀ from hb), le_rfl]
+      · rw [Set.indicator_of_notMem (fun h : b ∈ Set.Iic R₀ ↦ hb h)]
+        exact Set.indicator_nonneg (fun _ _ ↦ by norm_num) a
+    · rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hR.le]
+      exact ((intervalIntegrable_iff_integrableOn_Ioc_of_le hR.le).mp
+        intervalIntegrable_const).indicator measurableSet_Iic
+  set S : Set ℝ := (densityMeasure rho01D).support
+  have hS_comp : IsCompact S :=
+    isCompact_support_densityMeasure rho01D_nonneg rho01D_contDiff.continuous
+      rho01D_hasCompactSupport
+  let ω₂ : ℝ → ℝ :=
+    auxOmega (fun _ ↦ (2 : ℝ)) (densityMeasure rho01D) (fun _ x ↦ x) (fun _ x ↦ uCoulomb 0 x) 0
+  have hdiam_S : Metric.diam S ≤ R₀ := by
+    have h1 : Metric.diam S - 2 ≤
+        Real.sqrt ((Metric.diam S - 2) ^ 2 + Metric.diam (ω₂ '' S) ^ 2) := by
+      calc Metric.diam S - 2
+          ≤ |Metric.diam S - 2| := le_abs_self _
+        _ = Real.sqrt ((Metric.diam S - 2) ^ 2) := (Real.sqrt_sq_eq_abs _).symm
+        _ ≤ Real.sqrt ((Metric.diam S - 2) ^ 2 + Metric.diam (ω₂ '' S) ^ 2) :=
+            Real.sqrt_le_sqrt (by linarith [sq_nonneg (Metric.diam (ω₂ '' S))])
+    have h2 := le_max_left (Real.sqrt ((Metric.diam S - 2) ^ 2 + Metric.diam (ω₂ '' S) ^ 2))
+      (max (Metric.diam (ω₂ '' S)) (2 * psiPrimitive (fun _ ↦ (2 : ℝ)) 1 + 1) + 2)
+    have hdef : R₀ = 2 + max (Real.sqrt ((Metric.diam S - 2) ^ 2 + Metric.diam (ω₂ '' S) ^ 2))
+        (max (Metric.diam (ω₂ '' S)) (2 * psiPrimitive (fun _ ↦ (2 : ℝ)) 1 + 1) + 2) := by
+      dsimp only [R₀, ω₂, S]
+      rw [coulombDiamBoundEulerian_def, coulombDiamBound_def]
+    linarith
+  have hpsi_eq : ∀ a : ℝ, |a| ≤ R₀ → psiPrimitive φ₀ a = psiPrimitive (fun _ ↦ (2 : ℝ)) a := by
+    intro a ha
+    rw [psiPrimitive_apply, psiPrimitive_apply]
+    refine intervalIntegral.integral_congr fun s hs ↦ ?_
+    have hs_mem : s ∈ Set.uIcc 0 a := hs
+    have habs : |s| ≤ R₀ := by
+      rcases le_total 0 a with h0a | ha0
+      · rw [Set.uIcc_of_le h0a] at hs_mem; rw [abs_of_nonneg hs_mem.1]
+        exact hs_mem.2.trans ((le_abs_self a).trans ha)
+      · rw [Set.uIcc_of_ge ha0] at hs_mem; rw [abs_of_nonpos hs_mem.2]
+        have hneg : -a ≤ R₀ := (neg_le_abs a).trans ha; linarith [hs_mem.1]
+    simp only [φ₀, Set.indicator_of_mem (show |s| ∈ Set.Iic R₀ from habs)]
+  have hDbar_eq : coulombDiamBoundEulerian φ₀ (rhoCoulomb 0) (uCoulomb 0) = R₀ := by
+    rw [rhoCoulomb_zero]
+    have hω_eq : ∀ x ∈ S,
+        auxOmega φ₀ (densityMeasure rho01D) (fun _ x ↦ x) (fun _ x ↦ uCoulomb 0 x) 0 x =
+          ω₂ x := fun x hx ↦ by
+      simp only [ω₂, auxOmega_apply]; congr 1
+      have hae_supp : ∀ᵐ y ∂densityMeasure rho01D, y ∈ S := Measure.support_mem_ae
+      refine integral_congr_ae (hae_supp.mono fun y hy ↦ hpsi_eq (x - y) ?_)
+      have hdist := Metric.dist_le_diam_of_mem hS_comp.isBounded hx hy
+      rw [Real.dist_eq] at hdist; exact hdist.trans hdiam_S
+    have himg : auxOmega φ₀ (densityMeasure rho01D) (fun _ x ↦ x) (fun _ x ↦ uCoulomb 0 x) 0 '' S =
+        ω₂ '' S := by
+      ext z; constructor
+      · rintro ⟨x, hx, rfl⟩; exact ⟨x, hx, (hω_eq x hx).symm⟩
+      · rintro ⟨x, hx, rfl⟩; exact ⟨x, hx, hω_eq x hx⟩
+    have h1_eq : psiPrimitive φ₀ 1 = psiPrimitive (fun _ ↦ (2 : ℝ)) 1 :=
+      hpsi_eq 1 (by rw [abs_of_pos one_pos]; linarith)
+    dsimp only [R₀]
+    rw [coulombDiamBoundEulerian_def, coulombDiamBoundEulerian_def,
+      coulombDiamBound_def, coulombDiamBound_def, himg, h1_eq]
+  have halign : ∀ t ≥ 0, ∀ z, rhoCoulomb t z ≠ 0 →
+      alignmentForce1D φ₀ (densityMeasure (rhoCoulomb t)) (uCoulomb t) z = 2 * uCoulomb t z := by
+    intro t ht z hρz
+    have hρ0_ne : rho01D (xiCoulomb t z) ≠ 0 := fun h0 ↦ by apply hρz; simp [rhoCoulomb, h0]
+    have hx_supp : xiCoulomb t z ∈ S := by
+      rw [show S = (densityMeasure rho01D).support from rfl,
+        densityMeasure_support_eq_closure rho01D_nonneg rho01D_contDiff.continuous]
+      exact subset_closure ((rho01D_nonneg _).lt_of_ne' hρ0_ne)
+    set x : ℝ := xiCoulomb t z
+    have hz_eq : z = etaCoulomb t x := (etaCoulomb_xiCoulomb t z).symm
+    have := isProbabilityMeasure_densityMeasure rho01D_nonneg rho01D_mass
+    have := noAtoms_densityMeasure rho01D
+    have hη_c : Continuous (etaCoulomb t) :=
+      etaCoulomb_contDiff.continuous.comp (continuous_const.prodMk continuous_id)
+    have hu_c : Continuous (uCoulomb t) := continuous_uCoulomb t
+    have hmeas_φ : Measurable (fun y : ℝ ↦ φ₀ |z - y| * (uCoulomb t z - uCoulomb t y)) := by
+      have hφm : Measurable φ₀ := measurable_const.indicator measurableSet_Iic
+      exact (hφm.comp (continuous_const.sub continuous_id).abs.measurable).mul
+        (continuous_const.sub hu_c).measurable
+    rw [alignmentForce1D_apply, densityMeasure_rhoCoulomb_eq_map t,
+      integral_map hη_c.measurable.aemeasurable hmeas_φ.aestronglyMeasurable]
+    have hae : (fun y ↦ φ₀ |z - etaCoulomb t y| * (uCoulomb t z - uCoulomb t (etaCoulomb t y))) =ᵐ[
+        densityMeasure rho01D]
+        (fun y ↦ (2 : ℝ) * (uCoulomb t z - uCoulomb t (etaCoulomb t y))) := by
+      filter_upwards [Measure.support_mem_ae (μ := densityMeasure rho01D)] with y hy
+      have hdist_xy : |x - y| ≤ R₀ := by
+        have hd := Metric.dist_le_diam_of_mem hS_comp.isBounded hx_supp hy
+        rw [Real.dist_eq] at hd; exact hd.trans hdiam_S
+      have hdist_ref : |etaRef01D x - etaRef01D y| ≤ R₀ := by
+        have hxI := Set.mem_Icc.mp (etaRef_mem_Icc (μ₀ := densityMeasure rho01D) x)
+        have hyI := Set.mem_Icc.mp (etaRef_mem_Icc (μ₀ := densityMeasure rho01D) y)
+        dsimp only [etaRef01D]; rw [abs_le]; constructor <;> linarith [hxI.1, hxI.2, hyI.1, hyI.2]
+      have he_pos : 0 ≤ Real.exp (-t) := (Real.exp_pos (-t)).le
+      have he_le1 : Real.exp (-t) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
+      have hdiff_le : |z - etaCoulomb t y| ≤ R₀ := by
+        rw [hz_eq]
+        have hsub : etaCoulomb t x - etaCoulomb t y =
+            Real.exp (-t) * (x - y) + (1 - Real.exp (-t)) * (etaRef01D x - etaRef01D y) := by
+          simp only [etaCoulomb]; ring
+        rw [hsub]
+        calc |Real.exp (-t) * (x - y) + (1 - Real.exp (-t)) * (etaRef01D x - etaRef01D y)|
+            ≤ |Real.exp (-t) * (x - y)| + |(1 - Real.exp (-t)) * (etaRef01D x - etaRef01D y)| :=
+              abs_add_le _ _
+          _ = Real.exp (-t) * |x - y| + (1 - Real.exp (-t)) * |etaRef01D x - etaRef01D y| := by
+              rw [abs_mul, abs_mul, abs_of_nonneg he_pos, abs_of_nonneg (sub_nonneg.mpr he_le1)]
+          _ ≤ Real.exp (-t) * R₀ + (1 - Real.exp (-t)) * R₀ :=
+              add_le_add (mul_le_mul_of_nonneg_left hdist_xy he_pos)
+                (mul_le_mul_of_nonneg_left hdist_ref (sub_nonneg.mpr he_le1))
+          _ = R₀ := by ring
+      rw [show φ₀ |z - etaCoulomb t y| = 2 from
+        Set.indicator_of_mem (show |z - etaCoulomb t y| ∈ Set.Iic R₀ from hdiff_le) _]
+    rw [integral_congr_ae hae]
+    have h2 := alignmentForce1D_rhoCoulomb_const2 t z
+    rw [alignmentForce1D_apply, densityMeasure_rhoCoulomb_eq_map t] at h2
+    have hA_c : Continuous fun y : ℝ ↦ (2 : ℝ) * (uCoulomb t z - uCoulomb t y) :=
+      continuous_const.mul (continuous_const.sub hu_c)
+    rwa [integral_map hη_c.measurable.aemeasurable hA_c.aestronglyMeasurable] at h2
+  refine ⟨φ₀, rhoCoulomb, uCoulomb, R₀, 2, 2, 1 / 2, 2 * R₀ ^ (1 / 2 : ℝ),
+    rhoCoulomb_isClassical_of_weight halign,
+    by rw [rhoCoulomb_zero]; exact rho01D_hasCompactSupport, hφ₀_w, hR₀_pos, by norm_num,
+    fun r hr ↦ by dsimp only [φ₀]; rw [Set.indicator_of_mem (show r ∈ Set.Iic R₀ from hr.2)],
+    hDbar_eq.le, fun r _ ↦ by
+      dsimp only [φ₀]
+      by_cases hr : r ≤ R₀
+      · rw [Set.indicator_of_mem (show r ∈ Set.Iic R₀ from hr)]
+      · rw [Set.indicator_of_notMem (fun h : r ∈ Set.Iic R₀ ↦ hr h)]; norm_num,
+    by norm_num, by norm_num, by positivity, fun r hr ↦ ?_,
+    by dsimp only [φ₀]; rw [Set.indicator_of_notMem (by simp : ¬ (R₀ + 1 ∈ Set.Iic R₀))], ?_⟩
+  · dsimp only [φ₀]; rw [Set.indicator_of_mem (show r ∈ Set.Iic R₀ from hr.2)]
+    have hpow : R₀ ^ (-(1 / 2 : ℝ)) ≤ r ^ (-(1 / 2 : ℝ)) :=
+      Real.rpow_le_rpow_of_nonpos hr.1 hr.2 (by norm_num)
+    calc (2 : ℝ) = 2 * (R₀ ^ (1 / 2 : ℝ) * R₀ ^ (-(1 / 2 : ℝ))) := by
+          rw [← Real.rpow_add hR₀_pos]; norm_num
+      _ ≤ 2 * (R₀ ^ (1 / 2 : ℝ) * r ^ (-(1 / 2 : ℝ))) :=
+          mul_le_mul_of_nonneg_left
+            (mul_le_mul_of_nonneg_left hpow (Real.rpow_nonneg hR₀_pos.le _)) (by norm_num)
+      _ = 2 * R₀ ^ (1 / 2 : ℝ) * r ^ (-(1 / 2 : ℝ)) := by ring
+  · rw [rhoCoulomb_zero]
     exact diam_support_densityMeasure_pos rho01D_nonneg rho01D_contDiff.continuous
       rho01D_mass rho01D_hasCompactSupport
 

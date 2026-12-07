@@ -87,11 +87,13 @@ Specifically, this file establishes:
   `Papers.arxiv_2501_05046.isMCNFFeasible_iff_exists_slack`,
   `Papers.arxiv_2501_05046.one_le_mcnfConstraintPenalty_of_ne_zero`,
   `Papers.arxiv_2501_05046.IsMCNFGroundState`,
+  `Papers.arxiv_2501_05046.isMCNFGroundState_iff_isMCNFOptimal_of_gap`,
   `Papers.arxiv_2501_05046.isMCNFGroundState_iff_isMCNFOptimal`,
   `Papers.arxiv_2501_05046.exists_isMCNFGroundState`,
   `Papers.arxiv_2501_05046.isIntegrallyScaled_twoHop`,
-  `Papers.arxiv_2501_05046.isMCNFGroundState_twoHop_of_six_lt`: MCNF penalty Hamiltonian and
-  exact ground-state theory.
+  `Papers.arxiv_2501_05046.isMCNFGroundState_twoHop_of_six_lt`,
+  `Papers.arxiv_2501_05046.exists_not_isMCNFGroundState_of_arcCost_lt_alpha`: MCNF penalty
+  Hamiltonian and exact ground-state theory.
 - `Papers.arxiv_2501_05046.diracQuantumFluctuationCoeff`,
   `Papers.arxiv_2501_05046.diracRelaxationSchedule`,
   `Papers.arxiv_2501_05046.sq_diracQuantumFluctuationCoeff`,
@@ -104,7 +106,7 @@ Specifically, this file establishes:
 ## Source correspondence
 
 - **Dirac-3 quintic objective and simplex domain (`main.tex`,
-  Section III.B `\label{sec: Methodology}`, Equation (5), lines 147–156)**:
+  Section III.B, Equation (5), lines 147–156)**:
   `DiracQuinticCoeffs`, `DiracQuinticCoeffs.IsFullySymmetric`, `diracQuinticEnergy`,
   `diracQuinticEnergy_eq_evalPolyUpTo`, `symmetrizeDiracQuintic`, and
   `exists_diracQuintic_groundState`.
@@ -113,13 +115,13 @@ Specifically, this file establishes:
   `multiBinDecode_unary_photonLift`, `exists_scaledSimplex_binary_multiBin_encoding`, and
   `quboToDiracQuintic`.
 - **MCNF quadratic penalty Hamiltonian (`quantumresults.tex`,
-  Section IV.B `\label{sec: Results and Analysis}`, Equation (7), lines 1–6)**:
+  Section IV.B, Equation (7), lines 1–6)**:
   `flowBalancePenalty`, `capacitySlackPenalty`, `mcnfConstraintPenalty`, `mcnfHamiltonian`,
   `isMCNFFeasible_iff_exists_slack`, `one_le_mcnfConstraintPenalty_of_ne_zero`,
-  `IsMCNFGroundState`, `isMCNFGroundState_iff_isMCNFOptimal`, and `exists_isMCNFGroundState`.
-- **Device configuration parameters (`quantumresults.tex`, Table 3
-  `\label{tab:dirac-3-params}`, lines 10–22)**: `diracQuantumFluctuationCoeff`,
-  `diracRelaxationSchedule`, `diracQuantumFluctuationCoeff_pos`,
+  `IsMCNFGroundState`, `isMCNFGroundState_iff_isMCNFOptimal_of_gap`,
+  `isMCNFGroundState_iff_isMCNFOptimal`, and `exists_isMCNFGroundState`.
+- **Device configuration parameters (`quantumresults.tex`, Table 3, lines 10–22)**:
+  `diracQuantumFluctuationCoeff`, `diracRelaxationSchedule`, `diracQuantumFluctuationCoeff_pos`,
   `diracQuantumFluctuationCoeff_lt_one`, and `sq_diracQuantumFluctuationCoeff`.
 - **Dynamic-range decibel formula and variable-count reporting
   (`quantumresults.tex`, Section IV.B, line 5)**:
@@ -140,14 +142,16 @@ Specifically, this file establishes:
   `reported_decision_plus_slack_ne_116`, `not_exists_disjoint_partition_89_29_of_card_116`).
 - **Penalty-multiplier threshold in Equation (7) (`quantumresults.tex`, Section IV.B, lines 3–5)**:
   Lines 4–5 describe $\alpha$ informally as chosen so positive penalties exceed objective function
-  coefficients. Exact ground-state equivalence over nonnegative integer schedules holds when
-  $\alpha$ strictly exceeds the total objective cost $\mathcal{J}(z_0)$ of a feasible reference
-  schedule under integral scaling where every nonzero constraint violation satisfies
-  $P_2(x, z, s) \ge 1$ (`one_le_mcnfConstraintPenalty_of_ne_zero`,
-  `isMCNFGroundState_iff_isMCNFOptimal`, `not_isMCNFGroundState_twoHop_of_lt`).
+  coefficients. Choosing $\alpha$ strictly above all arc objective coefficients (even under
+  integral scaling where every nonzero penalty satisfies $\alpha P_2 > c_{ij}$) is insufficient
+  for ground-state equivalence (`exists_not_isMCNFGroundState_of_arcCost_lt_alpha`). Exact
+  ground-state equivalence holds over an arbitrary positive violation gap $\delta > 0$ when
+  $\mathcal{J}(z_0) / \delta < \alpha$ (`isMCNFGroundState_iff_isMCNFOptimal_of_gap`),
+  specializing at $\delta = 1$ under integral scaling (`one_le_mcnfConstraintPenalty_of_ne_zero`,
+  `isMCNFGroundState_iff_isMCNFOptimal`).
 -/
 
-@[expose] public section
+public section
 
 open Optimization.SimplexPolynomial
 
@@ -177,7 +181,8 @@ instance instZeroDiracQuinticCoeffs {ι : Type*} : Zero (DiracQuinticCoeffs ι) 
   ⟨{ linear := 0, twoBody := 0, threeBody := 0, fourBody := 0, fiveBody := 0 }⟩
 
 /-- Default `DiracQuinticCoeffs` bundle is `0`. -/
-instance instInhabitedDiracQuinticCoeffs {ι : Type*} : Inhabited (DiracQuinticCoeffs ι) := ⟨0⟩
+instance instInhabitedDiracQuinticCoeffs {ι : Type*} :
+    Inhabited (DiracQuinticCoeffs ι) := ⟨0⟩
 
 @[simp, grind =] theorem zero_linear {ι : Type*} : (0 : DiracQuinticCoeffs ι).linear = 0 := rfl
 @[simp, grind =] theorem zero_twoBody {ι : Type*} : (0 : DiracQuinticCoeffs ι).twoBody = 0 := rfl
@@ -192,7 +197,7 @@ variable {ι : Type*}
 
 /-- Indexed family of order-`(m.1 + 1)` interaction tensors (`m : Fin 5`) extracted from a
 `DiracQuinticCoeffs` bundle for `evalPolyUpTo`. -/
-def DiracQuinticCoeffs.toPolyCoeffs (C : DiracQuinticCoeffs ι) :
+@[expose] def DiracQuinticCoeffs.toPolyCoeffs (C : DiracQuinticCoeffs ι) :
     ∀ m : Fin 5, (Fin (m.1 + 1) → ι) → ℝ
   | ⟨0, _⟩ => fun idx ↦ C.linear (idx 0)
   | ⟨1, _⟩ => C.twoBody
@@ -221,7 +226,7 @@ theorem toPolyCoeffs_def (C : DiracQuinticCoeffs ι) :
 
 /-- Full index-permutation symmetry across the two-body through five-body interaction tensors of a
 `DiracQuinticCoeffs` bundle. -/
-def DiracQuinticCoeffs.IsFullySymmetric (C : DiracQuinticCoeffs ι) : Prop :=
+@[expose] def DiracQuinticCoeffs.IsFullySymmetric (C : DiracQuinticCoeffs ι) : Prop :=
   IsSymmTensor C.twoBody ∧ IsSymmTensor C.threeBody ∧
     IsSymmTensor C.fourBody ∧ IsSymmTensor C.fiveBody
 
@@ -229,7 +234,7 @@ theorem isFullySymmetric_def (C : DiracQuinticCoeffs ι) :
     C.IsFullySymmetric = (IsSymmTensor C.twoBody ∧ IsSymmTensor C.threeBody ∧
       IsSymmTensor C.fourBody ∧ IsSymmTensor C.fiveBody) := rfl
 
-@[simp, grind =] theorem isFullySymmetric_iff (C : DiracQuinticCoeffs ι) :
+@[grind =] theorem isFullySymmetric_iff (C : DiracQuinticCoeffs ι) :
     C.IsFullySymmetric ↔ IsSymmTensor C.twoBody ∧ IsSymmTensor C.threeBody ∧
       IsSymmTensor C.fourBody ∧ IsSymmTensor C.fiveBody := Iff.rfl
 
@@ -256,7 +261,8 @@ theorem DiracQuinticCoeffs.IsFullySymmetric.isSymmTensor_toPolyCoeffs {C : Dirac
 
 /-- Canonical factorial symmetrization of the two-body through five-body interaction tensors of a
 `DiracQuinticCoeffs` bundle. -/
-noncomputable def symmetrizeDiracQuintic (C : DiracQuinticCoeffs ι) : DiracQuinticCoeffs ι where
+@[expose] noncomputable def symmetrizeDiracQuintic (C : DiracQuinticCoeffs ι) :
+    DiracQuinticCoeffs ι where
   linear := C.linear
   twoBody := symmetrizeTensor C.twoBody
   threeBody := symmetrizeTensor C.threeBody
@@ -303,7 +309,7 @@ variable {ι : Type*} [Fintype ι]
 /-- Dirac-3 quintic polynomial objective energy
 `E(x) = ∑_i C_i x_i + ∑_{i,j} J_{ij} x_i x_j + ∑_{i,j,k} T_{ijk} x_i x_j x_k +
 ∑_{i,j,k,l} Q_{ijkl} x_i x_j x_k x_l + ∑_{i,j,k,l,m} P_{ijklm} x_i x_j x_k x_l x_m`. -/
-def diracQuinticEnergy (C : DiracQuinticCoeffs ι) (x : ι → ℝ) : ℝ :=
+@[expose] def diracQuinticEnergy (C : DiracQuinticCoeffs ι) (x : ι → ℝ) : ℝ :=
   (∑ i, C.linear i * x i) +
     (∑ i, ∑ j, C.twoBody ![i, j] * (x i * x j)) +
     (∑ i, ∑ j, ∑ k, C.threeBody ![i, j, k] * (x i * x j * x k)) +
@@ -328,11 +334,15 @@ theorem diracQuinticEnergy_def (C : DiracQuinticCoeffs ι) (x : ι → ℝ) :
 
 /-- Evaluating the zero coefficient bundle yields zero energy everywhere. -/
 theorem diracQuinticEnergy_zero_coeffs (x : ι → ℝ) :
-    diracQuinticEnergy (0 : DiracQuinticCoeffs ι) x = 0 := by simp
+    diracQuinticEnergy (0 : DiracQuinticCoeffs ι) x = 0 := by
+  simp [diracQuinticEnergy_apply, zero_linear, zero_twoBody, zero_threeBody, zero_fourBody,
+    zero_fiveBody]
 
 /-- Evaluating any quintic coefficient bundle at the zero vector yields zero energy. -/
 theorem diracQuinticEnergy_zero (C : DiracQuinticCoeffs ι) :
-    diracQuinticEnergy C 0 = 0 := by simp
+    diracQuinticEnergy C 0 = 0 := by
+  rw [diracQuinticEnergy_apply C]
+  simp
 
 private lemma evalTensorForm_zero_order (T : (Fin 0 → ι) → ℝ) (x : ι → ℝ) :
     evalTensorForm T x = T ![] := by
@@ -440,8 +450,8 @@ section MultiBinEncoding
 
 /-- Weighted multi-time-bin variable decoder mapping photon time-bin occupations `bins : V × B → ℝ`
 with bin weights `levelWeight : B → ℝ` to decoded decision-variable values `V → ℝ`. -/
-def multiBinDecode {V B : Type*} [Fintype B] (levelWeight : B → ℝ) (bins : V × B → ℝ) (v : V) :
-    ℝ := ∑ b : B, levelWeight b * bins (v, b)
+@[expose] def multiBinDecode {V B : Type*} [Fintype B] (levelWeight : B → ℝ)
+    (bins : V × B → ℝ) (v : V) : ℝ := ∑ b : B, levelWeight b * bins (v, b)
 
 theorem multiBinDecode_def {V B : Type*} [Fintype B] (levelWeight : B → ℝ) (bins : V × B → ℝ) :
     multiBinDecode levelWeight bins = fun v ↦ ∑ b : B, levelWeight b * bins (v, b) := rfl
@@ -533,7 +543,7 @@ variable {ι : Type*}
 /-- Canonical embedding of a quadratic objective `quboObj A b c₀` into symmetric Dirac-3 quintic
 coefficients at photon-number sum scale `R`, absorbing the constant offset `c₀` into the linear
 term via `c₀ / R` and symmetrizing `A` on `twoBody`. -/
-noncomputable def quboToDiracQuintic (R : ℝ) (A : Matrix ι ι ℝ) (b : ι → ℝ) (c₀ : ℝ) :
+@[expose] noncomputable def quboToDiracQuintic (R : ℝ) (A : Matrix ι ι ℝ) (b : ι → ℝ) (c₀ : ℝ) :
     DiracQuinticCoeffs ι where
   linear i := b i + c₀ / R
   twoBody idx := (A (idx 0) (idx 1) + A (idx 1) (idx 0)) / 2
@@ -619,8 +629,8 @@ variable {N K : Type*} [Fintype K] {T : ℕ}
 
 /-- Quadratic vehicle-capacity slack penalty summing squared capacity-slack residuals across all
 time steps `t : Fin T` and directed routes `e ∈ net.arcs`. -/
-def capacitySlackPenalty (net : LogisticsNetwork N K) (flow : K → Fin T → N × N → ℤ)
-    (vehicles slack : Fin T → N × N → ℤ) : ℝ :=
+@[expose] def capacitySlackPenalty (net : LogisticsNetwork N K)
+    (flow : K → Fin T → N × N → ℤ) (vehicles slack : Fin T → N × N → ℤ) : ℝ :=
   ∑ t : Fin T, ∑ e ∈ net.arcs,
     (arcCargoLoad net flow t e + (slack t e : ℝ) - (vehicles t e : ℝ) * net.vehicleCap) ^ 2
 
@@ -640,8 +650,9 @@ theorem capacitySlackPenalty_def (net : LogisticsNetwork N K) (flow : K → Fin 
 
 /-- `capacitySlackPenalty` is always nonnegative. -/
 theorem capacitySlackPenalty_nonneg (net : LogisticsNetwork N K) (flow : K → Fin T → N × N → ℤ)
-    (vehicles slack : Fin T → N × N → ℤ) : 0 ≤ capacitySlackPenalty net flow vehicles slack :=
-  Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+    (vehicles slack : Fin T → N × N → ℤ) : 0 ≤ capacitySlackPenalty net flow vehicles slack := by
+  rw [capacitySlackPenalty_def net]
+  exact Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
 
 /-- `capacitySlackPenalty` vanishes if and only if the slack equality
 `arcCargoLoad net flow t e + slack t e = vehicles t e * net.vehicleCap` holds on `net.arcs`. -/
@@ -666,7 +677,7 @@ variable {N K : Type*} {T : ℕ}
 
 /-- Integrality condition on network capacity, commodity load sizes, and nodal supply/demand
 profiles ensuring all MCNF constraint residuals take integer values. -/
-def IsIntegrallyScaled (net : LogisticsNetwork N K) (d : K → Fin T → N → ℝ) : Prop :=
+@[expose] def IsIntegrallyScaled (net : LogisticsNetwork N K) (d : K → Fin T → N → ℝ) : Prop :=
   (∃ W : ℤ, net.vehicleCap = (W : ℝ)) ∧
     (∀ k : K, ∃ L : ℤ, net.loadSize k = (L : ℝ)) ∧
     (∀ (k : K) (t : Fin T) (i : N), ∃ b : ℤ, d k t i = (b : ℝ))
@@ -676,20 +687,20 @@ theorem isIntegrallyScaled_def (net : LogisticsNetwork N K) (d : K → Fin T →
       ((∃ W : ℤ, net.vehicleCap = (W : ℝ)) ∧ (∀ k : K, ∃ L : ℤ, net.loadSize k = (L : ℝ)) ∧
         (∀ (k : K) (t : Fin T) (i : N), ∃ b : ℤ, d k t i = (b : ℝ))) := rfl
 
-@[simp, grind =] theorem isIntegrallyScaled_iff (net : LogisticsNetwork N K)
+@[grind =] theorem isIntegrallyScaled_iff (net : LogisticsNetwork N K)
     (d : K → Fin T → N → ℝ) :
     IsIntegrallyScaled net d ↔
       (∃ W : ℤ, net.vehicleCap = (W : ℝ)) ∧ (∀ k : K, ∃ L : ℤ, net.loadSize k = (L : ℝ)) ∧
         (∀ (k : K) (t : Fin T) (i : N), ∃ b : ℤ, d k t i = (b : ℝ)) := Iff.rfl
 
 /-- Nonnegativity of integer capacity-slack variables along all directed routes in `arcs`. -/
-def IsNonnegSlack (arcs : Finset (N × N)) (slack : Fin T → N × N → ℤ) : Prop :=
+@[expose] def IsNonnegSlack (arcs : Finset (N × N)) (slack : Fin T → N × N → ℤ) : Prop :=
   ∀ (t : Fin T), ∀ e ∈ arcs, 0 ≤ slack t e
 
 theorem isNonnegSlack_def (arcs : Finset (N × N)) (slack : Fin T → N × N → ℤ) :
     IsNonnegSlack arcs slack = ∀ (t : Fin T), ∀ e ∈ arcs, 0 ≤ slack t e := rfl
 
-@[simp, grind =] theorem isNonnegSlack_iff (arcs : Finset (N × N)) (slack : Fin T → N × N → ℤ) :
+@[grind =] theorem isNonnegSlack_iff (arcs : Finset (N × N)) (slack : Fin T → N × N → ℤ) :
     IsNonnegSlack arcs slack ↔ ∀ (t : Fin T), ∀ e ∈ arcs, 0 ≤ slack t e := Iff.rfl
 
 /-- The identically zero integer slack schedule satisfies `IsNonnegSlack`. -/
@@ -704,7 +715,7 @@ variable {N K : Type*} [Fintype N] [DecidableEq N] [Fintype K] {T : ℕ}
 
 /-- Quadratic nodal flow-conservation penalty summing squared flow-balance residuals across all
 commodities `k : K`, time steps `t : Fin T`, and depots `i : N`. -/
-def flowBalancePenalty (net : LogisticsNetwork N K) (d : K → Fin T → N → ℝ)
+@[expose] def flowBalancePenalty (net : LogisticsNetwork N K) (d : K → Fin T → N → ℝ)
     (flow : K → Fin T → N × N → ℤ) : ℝ :=
   ∑ k : K, ∑ t : Fin T, ∑ i : N,
     (outflowLoad net flow k t i - delayedInflowLoad net flow k t i - d k t i) ^ 2
@@ -722,7 +733,7 @@ theorem flowBalancePenalty_def (net : LogisticsNetwork N K) (d : K → Fin T →
         (outflowLoad net flow k t i - delayedInflowLoad net flow k t i - d k t i) ^ 2 := rfl
 
 /-- Total quadratic MCNF constraint penalty `P_2 = flowBalancePenalty + capacitySlackPenalty`. -/
-def mcnfConstraintPenalty (net : LogisticsNetwork N K) (d : K → Fin T → N → ℝ)
+@[expose] def mcnfConstraintPenalty (net : LogisticsNetwork N K) (d : K → Fin T → N → ℝ)
     (flow : K → Fin T → N × N → ℤ) (vehicles slack : Fin T → N × N → ℤ) : ℝ :=
   flowBalancePenalty net d flow + capacitySlackPenalty net flow vehicles slack
 
@@ -740,7 +751,7 @@ theorem mcnfConstraintPenalty_def (net : LogisticsNetwork N K) (d : K → Fin T 
 /-- Quadratic penalty Hamiltonian `H(x, z) = P_1(x, z) + α P_2(x, z)` combining the MCNF vehicle
 transportation cost `objectiveCost net vehicles` with penalty multiplier `α` times
 `mcnfConstraintPenalty`. -/
-def mcnfHamiltonian (net : LogisticsNetwork N K) (d : K → Fin T → N → ℝ) (α : ℝ)
+@[expose] def mcnfHamiltonian (net : LogisticsNetwork N K) (d : K → Fin T → N → ℝ) (α : ℝ)
     (flow : K → Fin T → N × N → ℤ) (vehicles slack : Fin T → N × N → ℤ) : ℝ :=
   objectiveCost net vehicles + α * mcnfConstraintPenalty net d flow vehicles slack
 
@@ -757,8 +768,10 @@ theorem mcnfHamiltonian_def (net : LogisticsNetwork N K) (d : K → Fin T → N 
 
 /-- `flowBalancePenalty` is always nonnegative. -/
 theorem flowBalancePenalty_nonneg (net : LogisticsNetwork N K) (d : K → Fin T → N → ℝ)
-    (flow : K → Fin T → N × N → ℤ) : 0 ≤ flowBalancePenalty net d flow :=
-  Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+    (flow : K → Fin T → N × N → ℤ) : 0 ≤ flowBalancePenalty net d flow := by
+  rw [flowBalancePenalty_def net]
+  exact Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦
+    sq_nonneg _
 
 /-- `mcnfConstraintPenalty` is always nonnegative. -/
 theorem mcnfConstraintPenalty_nonneg (net : LogisticsNetwork N K) (d : K → Fin T → N → ℝ)
@@ -908,6 +921,32 @@ theorem one_le_mcnfConstraintPenalty_of_ne_zero {net : LogisticsNetwork N K}
     rw [capacitySlackPenalty_def]
     linarith [hge1.trans ht_le, flowBalancePenalty_nonneg net d flow]
 
+/-- Exact penalty feasibility under an arbitrary positive constraint-violation gap `δ > 0`:
+if `B / δ < α` (with `0 ≤ B`), any nonnegative schedule whose `mcnfHamiltonian` does not exceed `B`
+satisfies `mcnfConstraintPenalty = 0`. -/
+theorem mcnfConstraintPenalty_eq_zero_of_mcnfHamiltonian_le_of_gap {net : LogisticsNetwork N K}
+    {d : K → Fin T → N → ℝ} {B δ α : ℝ} {flow : K → Fin T → N × N → ℤ}
+    {vehicles slack : Fin T → N × N → ℤ} (hδ : 0 < δ)
+    (hGap : ∀ f v s, IsNonnegSchedule net f v → IsNonnegSlack net.arcs s →
+      mcnfConstraintPenalty net d f v s ≠ 0 → δ ≤ mcnfConstraintPenalty net d f v s)
+    (hCost : ∀ e ∈ net.arcs, 0 ≤ net.arcCost e) (hB : 0 ≤ B) (hα : B / δ < α)
+    (hNonneg : IsNonnegSchedule net flow vehicles)
+    (hSlack : IsNonnegSlack net.arcs slack)
+    (hLe : mcnfHamiltonian net d α flow vehicles slack ≤ B) :
+    mcnfConstraintPenalty net d flow vehicles slack = 0 := by
+  by_contra hne
+  have hBdiv : 0 ≤ B / δ := div_nonneg hB hδ.le
+  have hα_pos : 0 < α := lt_of_le_of_lt hBdiv hα
+  have hgap : δ ≤ mcnfConstraintPenalty net d flow vehicles slack :=
+    hGap flow vehicles slack hNonneg hSlack hne
+  have hδα : B < α * δ := (div_lt_iff₀ hδ).mp hα
+  have hpen : α * δ ≤ α * mcnfConstraintPenalty net d flow vehicles slack :=
+    mul_le_mul_of_nonneg_left hgap hα_pos.le
+  have hobj : 0 ≤ objectiveCost net vehicles :=
+    objectiveCost_nonneg net vehicles hCost ((isNonnegSchedule_iff net flow vehicles).mp hNonneg).2
+  rw [mcnfHamiltonian_def] at hLe
+  linarith
+
 /-- Exact penalty feasibility: under integral scaling, nonnegative route costs, and penalty weight
 `B < α` (with `0 ≤ B`), any nonnegative schedule whose `mcnfHamiltonian` does not exceed `B`
 satisfies `mcnfConstraintPenalty = 0`. -/
@@ -930,7 +969,7 @@ theorem mcnfConstraintPenalty_eq_zero_of_mcnfHamiltonian_le {net : LogisticsNetw
 
 /-- Ground-state optimality of a nonnegative schedule `(flow, vehicles, slack)` for
 `mcnfHamiltonian net d α` over all nonnegative integer flow, vehicle, and slack schedules. -/
-def IsMCNFGroundState (net : LogisticsNetwork N K) (d : K → Fin T → N → ℝ) (α : ℝ)
+@[expose] def IsMCNFGroundState (net : LogisticsNetwork N K) (d : K → Fin T → N → ℝ) (α : ℝ)
     (flow : K → Fin T → N × N → ℤ) (vehicles slack : Fin T → N × N → ℤ) : Prop :=
   IsNonnegSchedule net flow vehicles ∧ IsNonnegSlack net.arcs slack ∧
     ∀ (flow' : K → Fin T → N × N → ℤ) (vehicles' slack' : Fin T → N × N → ℤ),
@@ -947,7 +986,7 @@ theorem isMCNFGroundState_def (net : LogisticsNetwork N K) (d : K → Fin T → 
             mcnfHamiltonian net d α flow vehicles slack ≤
               mcnfHamiltonian net d α flow' vehicles' slack') := rfl
 
-@[simp, grind =] theorem isMCNFGroundState_iff (net : LogisticsNetwork N K)
+@[grind =] theorem isMCNFGroundState_iff (net : LogisticsNetwork N K)
     (d : K → Fin T → N → ℝ) (α : ℝ) (flow : K → Fin T → N × N → ℤ)
     (vehicles slack : Fin T → N × N → ℤ) :
     IsMCNFGroundState net d α flow vehicles slack ↔
@@ -965,20 +1004,24 @@ theorem IsMCNFGroundState.mcnfHamiltonian_eq {net : LogisticsNetwork N K}
     mcnfHamiltonian net d α f₁ v₁ s₁ = mcnfHamiltonian net d α f₂ v₂ s₂ :=
   le_antisymm (h₁.2.2 f₂ v₂ s₂ h₂.1 h₂.2.1) (h₂.2.2 f₁ v₁ s₁ h₁.1 h₁.2.1)
 
-/-- Exact ground-state equivalence theorem: under integral scaling, nonnegative route costs on
-`net.arcs`, and penalty multiplier `objectiveCost net vehicles₀ < α` for a feasible reference
-schedule `(flow₀, vehicles₀)`, ground states of `mcnfHamiltonian net d α` coincide with
-MCNF-optimal schedules paired with nonnegative slack achieving zero constraint penalty. -/
-theorem isMCNFGroundState_iff_isMCNFOptimal {net : LogisticsNetwork N K}
-    {d : K → Fin T → N → ℝ} {α : ℝ} {flow₀ : K → Fin T → N × N → ℤ}
-    {vehicles₀ : Fin T → N × N → ℤ} (hInt : IsIntegrallyScaled net d)
+/-- General exact ground-state equivalence theorem over an arbitrary positive constraint-violation
+gap `δ > 0`: under integral capacity and load sizes, nonnegative route costs on `net.arcs`, and
+penalty multiplier `objectiveCost net vehicles₀ / δ < α` for a feasible reference schedule
+`(flow₀, vehicles₀)`, ground states of `mcnfHamiltonian net d α` coincide with MCNF-optimal
+schedules paired with nonnegative slack achieving zero constraint penalty. -/
+theorem isMCNFGroundState_iff_isMCNFOptimal_of_gap {net : LogisticsNetwork N K}
+    {d : K → Fin T → N → ℝ} {δ α : ℝ} {flow₀ : K → Fin T → N × N → ℤ}
+    {vehicles₀ : Fin T → N × N → ℤ}
+    (hW : ∃ W : ℤ, net.vehicleCap = (W : ℝ)) (hL : ∀ k : K, ∃ L : ℤ, net.loadSize k = (L : ℝ))
+    (hδ : 0 < δ)
+    (hGap : ∀ f v s, IsNonnegSchedule net f v → IsNonnegSlack net.arcs s →
+      mcnfConstraintPenalty net d f v s ≠ 0 → δ ≤ mcnfConstraintPenalty net d f v s)
     (hCost : ∀ e ∈ net.arcs, 0 ≤ net.arcCost e)
-    (hFeas₀ : IsMCNFFeasible net d flow₀ vehicles₀) (hα : objectiveCost net vehicles₀ < α)
+    (hFeas₀ : IsMCNFFeasible net d flow₀ vehicles₀) (hα : objectiveCost net vehicles₀ / δ < α)
     (flow : K → Fin T → N × N → ℤ) (vehicles slack : Fin T → N × N → ℤ) :
     IsMCNFGroundState net d α flow vehicles slack ↔
       IsMCNFOptimal net d flow vehicles ∧ IsNonnegSlack net.arcs slack ∧
         mcnfConstraintPenalty net d flow vehicles slack = 0 := by
-  obtain ⟨hW, hL, _⟩ := (isIntegrallyScaled_iff net d).mp hInt
   obtain ⟨hNonneg₀, slack₀, hSlack₀, hPen₀⟩ :=
     (isMCNFFeasible_iff_exists_slack hW hL).mp hFeas₀
   have hB_nonneg : 0 ≤ objectiveCost net vehicles₀ :=
@@ -991,7 +1034,8 @@ theorem isMCNFGroundState_iff_isMCNFOptimal {net : LogisticsNetwork N K}
         ((isNonnegSlack_iff net.arcs slack₀).mpr hSlack₀)
       rwa [mcnfHamiltonian_of_mcnfConstraintPenalty_eq_zero α hPen₀] at h
     have hPen : mcnfConstraintPenalty net d flow vehicles slack = 0 :=
-      mcnfConstraintPenalty_eq_zero_of_mcnfHamiltonian_le hInt hCost hB_nonneg hα hNonneg hLe₀
+      mcnfConstraintPenalty_eq_zero_of_mcnfHamiltonian_le_of_gap hδ hGap hCost hB_nonneg hα
+        hNonneg hSlack hLe₀
     have hFeas : IsMCNFFeasible net d flow vehicles :=
       (isMCNFFeasible_iff_exists_slack hW hL).mpr
         ⟨hNonneg, slack, (isNonnegSlack_iff net.arcs slack).mp hSlack, hPen⟩
@@ -1015,9 +1059,46 @@ theorem isMCNFGroundState_iff_isMCNFOptimal {net : LogisticsNetwork N K}
     · have hGt₀ : objectiveCost net vehicles₀ <
           mcnfHamiltonian net d α flow' vehicles' slack' := by
         by_contra hNotGt; push Not at hNotGt
-        exact hPen' (mcnfConstraintPenalty_eq_zero_of_mcnfHamiltonian_le
-          hInt hCost hB_nonneg hα hNonneg' hNotGt)
+        exact hPen' (mcnfConstraintPenalty_eq_zero_of_mcnfHamiltonian_le_of_gap hδ hGap
+          hCost hB_nonneg hα hNonneg' hSlack' hNotGt)
       exact (hOptLe flow₀ vehicles₀ hFeas₀).trans hGt₀.le
+
+/-- Exact ground-state equivalence theorem: under integral scaling, nonnegative route costs on
+`net.arcs`, and penalty multiplier `objectiveCost net vehicles₀ < α` for a feasible reference
+schedule `(flow₀, vehicles₀)`, ground states of `mcnfHamiltonian net d α` coincide with
+MCNF-optimal schedules paired with nonnegative slack achieving zero constraint penalty. -/
+theorem isMCNFGroundState_iff_isMCNFOptimal {net : LogisticsNetwork N K}
+    {d : K → Fin T → N → ℝ} {α : ℝ} {flow₀ : K → Fin T → N × N → ℤ}
+    {vehicles₀ : Fin T → N × N → ℤ} (hInt : IsIntegrallyScaled net d)
+    (hCost : ∀ e ∈ net.arcs, 0 ≤ net.arcCost e)
+    (hFeas₀ : IsMCNFFeasible net d flow₀ vehicles₀) (hα : objectiveCost net vehicles₀ < α)
+    (flow : K → Fin T → N × N → ℤ) (vehicles slack : Fin T → N × N → ℤ) :
+    IsMCNFGroundState net d α flow vehicles slack ↔
+      IsMCNFOptimal net d flow vehicles ∧ IsNonnegSlack net.arcs slack ∧
+        mcnfConstraintPenalty net d flow vehicles slack = 0 := by
+  obtain ⟨hW, hL, _⟩ := (isIntegrallyScaled_iff net d).mp hInt
+  exact isMCNFGroundState_iff_isMCNFOptimal_of_gap hW hL zero_lt_one
+    (fun _ _ _ _ _ hne ↦ one_le_mcnfConstraintPenalty_of_ne_zero hInt hne)
+    hCost hFeas₀ (by rwa [div_one]) flow vehicles slack
+
+/-- Unconditional ground-state existence for `mcnfHamiltonian net d α` under an arbitrary positive
+constraint-violation gap `δ > 0`. -/
+theorem exists_isMCNFGroundState_of_gap {net : LogisticsNetwork N K} {d : K → Fin T → N → ℝ}
+    {δ α : ℝ} {flow₀ : K → Fin T → N × N → ℤ} {vehicles₀ : Fin T → N × N → ℤ}
+    (hW : ∃ W : ℤ, net.vehicleCap = (W : ℝ)) (hL : ∀ k : K, ∃ L : ℤ, net.loadSize k = (L : ℝ))
+    (hδ : 0 < δ)
+    (hGap : ∀ f v s, IsNonnegSchedule net f v → IsNonnegSlack net.arcs s →
+      mcnfConstraintPenalty net d f v s ≠ 0 → δ ≤ mcnfConstraintPenalty net d f v s)
+    (hCost : ∀ e ∈ net.arcs, 0 ≤ net.arcCost e)
+    (hFeas₀ : IsMCNFFeasible net d flow₀ vehicles₀) (hα : objectiveCost net vehicles₀ / δ < α) :
+    ∃ flow vehicles slack, IsMCNFGroundState net d α flow vehicles slack := by
+  obtain ⟨flow, vehicles, hOpt⟩ := exists_isMCNFOptimal net d hCost ⟨flow₀, vehicles₀, hFeas₀⟩
+  obtain ⟨hFeas, _⟩ := (isMCNFOptimal_iff net d flow vehicles).mp hOpt
+  obtain ⟨_, slack, hSlack, hPen⟩ := (isMCNFFeasible_iff_exists_slack hW hL).mp hFeas
+  exact ⟨flow, vehicles, slack,
+    (isMCNFGroundState_iff_isMCNFOptimal_of_gap hW hL hδ hGap hCost hFeas₀ hα
+      flow vehicles slack).mpr
+      ⟨hOpt, (isNonnegSlack_iff net.arcs slack).mpr hSlack, hPen⟩⟩
 
 /-- Unconditional ground-state existence for `mcnfHamiltonian net d α` under integral scaling,
 nonnegative route costs, a feasible reference schedule `(flow₀, vehicles₀)`, and
@@ -1026,14 +1107,10 @@ theorem exists_isMCNFGroundState {net : LogisticsNetwork N K} {d : K → Fin T �
     {flow₀ : K → Fin T → N × N → ℤ} {vehicles₀ : Fin T → N × N → ℤ}
     (hInt : IsIntegrallyScaled net d) (hCost : ∀ e ∈ net.arcs, 0 ≤ net.arcCost e)
     (hFeas₀ : IsMCNFFeasible net d flow₀ vehicles₀) (hα : objectiveCost net vehicles₀ < α) :
-    ∃ flow vehicles slack, IsMCNFGroundState net d α flow vehicles slack := by
-  obtain ⟨hW, hL, _⟩ := (isIntegrallyScaled_iff net d).mp hInt
-  obtain ⟨flow, vehicles, hOpt⟩ := exists_isMCNFOptimal net d hCost ⟨flow₀, vehicles₀, hFeas₀⟩
-  obtain ⟨hFeas, _⟩ := (isMCNFOptimal_iff net d flow vehicles).mp hOpt
-  obtain ⟨_, slack, hSlack, hPen⟩ := (isMCNFFeasible_iff_exists_slack hW hL).mp hFeas
-  exact ⟨flow, vehicles, slack,
-    (isMCNFGroundState_iff_isMCNFOptimal hInt hCost hFeas₀ hα flow vehicles slack).mpr
-      ⟨hOpt, (isNonnegSlack_iff net.arcs slack).mpr hSlack, hPen⟩⟩
+    ∃ flow vehicles slack, IsMCNFGroundState net d α flow vehicles slack :=
+  exists_isMCNFGroundState_of_gap hInt.1 hInt.2.1 zero_lt_one
+    (fun _ _ _ _ _ hne ↦ one_le_mcnfConstraintPenalty_of_ne_zero hInt hne)
+    hCost hFeas₀ (by rwa [div_one])
 
 end FullPenaltyHamiltonian
 
@@ -1155,15 +1232,188 @@ theorem not_isMCNFGroundState_twoHop_of_lt {α : ℝ}
 
 end TwoHopHamiltonianWitness
 
+section InformalAlphaCounterexample
+
+private def threeHopUnitNet : LogisticsNetwork (Fin 4) Unit where
+  arcs := {(0, 1), (1, 2), (2, 3)}
+  arcCost _ := 2
+  transitTime _ := 1
+  vehicleCap := 1
+  loadSize _ := 1
+
+private def threeHopDemand (_ : Unit) (t i : Fin 4) : ℝ :=
+  if t = 0 ∧ i = 0 then 1 else if t = 3 ∧ i = 3 then -1 else 0
+
+private def threeHopFlow (_ : Unit) (t : Fin 4) (e : Fin 4 × Fin 4) : ℤ :=
+  if (t = 0 ∧ e = (0, 1)) ∨ (t = 1 ∧ e = (1, 2)) ∨ (t = 2 ∧ e = (2, 3)) then 1 else 0
+
+private lemma isIntegrallyScaled_threeHop :
+    IsIntegrallyScaled threeHopUnitNet threeHopDemand := by
+  refine ⟨⟨1, by simp [threeHopUnitNet]⟩, fun _ ↦ ⟨1, by simp [threeHopUnitNet]⟩,
+    fun _ t i ↦ ?_⟩
+  dsimp only [threeHopDemand]
+  split_ifs <;> [exact ⟨1, by norm_num⟩; exact ⟨-1, by norm_num⟩; exact ⟨0, by norm_num⟩]
+
+private lemma isMCNFOptimal_threeHop :
+    IsMCNFOptimal threeHopUnitNet threeHopDemand threeHopFlow (threeHopFlow ()) ∧
+      objectiveCost threeHopUnitNet (threeHopFlow ()) = 6 := by
+  have harcs : threeHopUnitNet.arcs = {(0, 1), (1, 2), (2, 3)} := rfl
+  have hsum : ∀ f : Fin 4 × Fin 4 → ℝ,
+      ∑ e ∈ threeHopUnitNet.arcs, f e = f (0, 1) + f (1, 2) + f (2, 3) := fun f ↦ by
+    rw [harcs, Finset.sum_insert (by decide), Finset.sum_insert (by decide),
+      Finset.sum_singleton]; ring
+  have hObj : objectiveCost threeHopUnitNet (threeHopFlow ()) = 6 := by
+    rw [objectiveCost_def, Fin.sum_univ_four]
+    simp_rw [hsum]
+    norm_num [threeHopUnitNet, threeHopFlow]
+  have hCons : IsFlowConserved threeHopUnitNet threeHopDemand threeHopFlow := by
+    rw [isFlowConserved_iff]
+    intro ⟨⟩ t i
+    rw [outflowLoad_apply, delayedInflowLoad_apply, harcs]
+    simp_rw [Finset.sum_filter]
+    fin_cases t <;> fin_cases i <;>
+      simp [Fin.sum_univ_four, threeHopUnitNet, threeHopDemand, threeHopFlow]
+  have hFeas : IsMCNFFeasible threeHopUnitNet threeHopDemand threeHopFlow (threeHopFlow ()) := by
+    refine ⟨hCons, (isCapacityFeasible_iff _ _ _).mpr fun t e he ↦ ?_,
+      (isNonnegSchedule_iff _ _ _).mpr ⟨fun _ t e _ ↦ ?_, fun t e _ ↦ ?_⟩⟩
+    · rw [harcs] at he
+      rcases Finset.mem_insert.mp he with rfl | he'
+      · fin_cases t <;> norm_num [threeHopUnitNet, threeHopFlow]
+      · rcases Finset.mem_insert.mp he' with rfl | he''
+        · fin_cases t <;> norm_num [threeHopUnitNet, threeHopFlow]
+        · rcases Finset.mem_singleton.mp he'' with rfl
+          fin_cases t <;> norm_num [threeHopUnitNet, threeHopFlow]
+    · dsimp only [threeHopFlow]; split_ifs <;> omega
+    · dsimp only [threeHopFlow]; split_ifs <;> omega
+  refine ⟨(isMCNFOptimal_iff _ _ _ _).mpr ⟨hFeas, fun f' v' hFeas' ↦ ?_⟩, hObj⟩
+  obtain ⟨hCons', hCap', hNonneg'⟩ := (isMCNFFeasible_iff _ _ _ _).mp hFeas'
+  have hc0 := hCons' () 0 0
+  have hc1 := hCons' () 1 1
+  have hc2 := hCons' () 2 2
+  have h01 : (1 : ℝ) ≤ (f' () 0 (0, 1) : ℝ) := by
+    have hout : outflowLoad threeHopUnitNet f' () 0 0 = (f' () 0 (0, 1) : ℝ) := by
+      rw [outflowLoad_apply, harcs, Finset.sum_filter]
+      simp [threeHopUnitNet]
+    have hin : delayedInflowLoad threeHopUnitNet f' () 0 0 = 0 :=
+      delayedInflowLoad_eq_zero_of_lt threeHopUnitNet f' () 0 0 fun _ _ _ ↦ by
+        simp [threeHopUnitNet]
+    have hd0 : threeHopDemand () 0 0 = 1 := rfl
+    linarith
+  have h12 : (1 : ℝ) ≤ (f' () 1 (1, 2) : ℝ) := by
+    have hout : outflowLoad threeHopUnitNet f' () 1 1 = (f' () 1 (1, 2) : ℝ) := by
+      rw [outflowLoad_apply, harcs, Finset.sum_filter]
+      simp [threeHopUnitNet]
+    have hin : delayedInflowLoad threeHopUnitNet f' () 1 1 = (f' () 0 (0, 1) : ℝ) := by
+      rw [delayedInflowLoad_eq_of_transitTime_eq threeHopUnitNet f' () 1 1
+        (fun _ _ _ ↦ rfl) (by decide)]
+      rw [harcs, Finset.filter_insert, Finset.filter_insert, Finset.filter_singleton]
+      simp [threeHopUnitNet]
+    have hd1 : threeHopDemand () 1 1 = 0 := rfl
+    linarith
+  have h23 : (1 : ℝ) ≤ (f' () 2 (2, 3) : ℝ) := by
+    have hout : outflowLoad threeHopUnitNet f' () 2 2 = (f' () 2 (2, 3) : ℝ) := by
+      rw [outflowLoad_apply, harcs, Finset.sum_filter]
+      simp [threeHopUnitNet]
+    have hin : delayedInflowLoad threeHopUnitNet f' () 2 2 = (f' () 1 (1, 2) : ℝ) := by
+      rw [delayedInflowLoad_eq_of_transitTime_eq threeHopUnitNet f' () 2 2
+        (fun _ _ _ ↦ rfl) (by decide)]
+      rw [harcs, Finset.filter_insert, Finset.filter_insert, Finset.filter_singleton]
+      simp [threeHopUnitNet]
+    have hd2 : threeHopDemand () 2 2 = 0 := rfl
+    linarith
+  have hv01 : (1 : ℝ) ≤ (v' 0 (0, 1) : ℝ) := by
+    have h := hCap' 0 (0, 1) (by rw [harcs]; decide)
+    simp only [arcCargoLoad_apply, Fintype.sum_unique, threeHopUnitNet, mul_one] at h
+    have h' : (f' () 0 (0, 1) : ℝ) ≤ (v' 0 (0, 1) : ℝ) := by exact_mod_cast h
+    linarith
+  have hv12 : (1 : ℝ) ≤ (v' 1 (1, 2) : ℝ) := by
+    have h := hCap' 1 (1, 2) (by rw [harcs]; decide)
+    simp only [arcCargoLoad_apply, Fintype.sum_unique, threeHopUnitNet, mul_one] at h
+    have h' : (f' () 1 (1, 2) : ℝ) ≤ (v' 1 (1, 2) : ℝ) := by exact_mod_cast h
+    linarith
+  have hv23 : (1 : ℝ) ≤ (v' 2 (2, 3) : ℝ) := by
+    have h := hCap' 2 (2, 3) (by rw [harcs]; decide)
+    simp only [arcCargoLoad_apply, Fintype.sum_unique, threeHopUnitNet, mul_one] at h
+    have h' : (f' () 2 (2, 3) : ℝ) ≤ (v' 2 (2, 3) : ℝ) := by exact_mod_cast h
+    linarith
+  have hnn : ∀ t : Fin 4, ∀ e ∈ threeHopUnitNet.arcs, (0 : ℝ) ≤ (v' t e : ℝ) :=
+    fun t e he ↦ Int.cast_nonneg (hNonneg'.2 t e he)
+  rw [hObj, objectiveCost_def, Fin.sum_univ_four]
+  simp_rw [hsum]
+  have hn0 := hnn 0 (1, 2) (by rw [harcs]; decide)
+  have hn1 := hnn 0 (2, 3) (by rw [harcs]; decide)
+  have hn2 := hnn 1 (0, 1) (by rw [harcs]; decide)
+  have hn3 := hnn 1 (2, 3) (by rw [harcs]; decide)
+  have hn4 := hnn 2 (0, 1) (by rw [harcs]; decide)
+  have hn5 := hnn 2 (1, 2) (by rw [harcs]; decide)
+  have hn6 := hnn 3 (0, 1) (by rw [harcs]; decide)
+  have hn7 := hnn 3 (1, 2) (by rw [harcs]; decide)
+  have hn8 := hnn 3 (2, 3) (by rw [harcs]; decide)
+  simp only [threeHopUnitNet]
+  linarith
+
+/-- Insufficiency of the informal per-coefficient penalty threshold: even under
+`IsIntegrallyScaled`, strictly positive route costs, and choosing `α` so every positive constraint
+penalty strictly exceeds every arc objective coefficient (`∀ e ∈ net.arcs, net.arcCost e < α`,
+hence `net.arcCost e < α * mcnfConstraintPenalty ...` whenever `mcnfConstraintPenalty ≠ 0`), an
+MCNF-optimal schedule can fail to be a ground state of `mcnfHamiltonian`. -/
+theorem exists_not_isMCNFGroundState_of_arcCost_lt_alpha :
+    ∃ (net : LogisticsNetwork (Fin 4) Unit) (d : Unit → Fin 4 → Fin 4 → ℝ) (α : ℝ)
+      (flow : Unit → Fin 4 → Fin 4 × Fin 4 → ℤ) (vehicles slack : Fin 4 → Fin 4 × Fin 4 → ℤ),
+      IsIntegrallyScaled net d ∧ (∀ e ∈ net.arcs, 0 < net.arcCost e) ∧
+        (∀ e ∈ net.arcs, net.arcCost e < α) ∧
+        (∀ f v s, mcnfConstraintPenalty net d f v s ≠ 0 →
+          ∀ e ∈ net.arcs, net.arcCost e < α * mcnfConstraintPenalty net d f v s) ∧
+        IsMCNFOptimal net d flow vehicles ∧ IsNonnegSlack net.arcs slack ∧
+        mcnfConstraintPenalty net d flow vehicles slack = 0 ∧
+        ¬ IsMCNFGroundState net d α flow vehicles slack := by
+  have hPenOpt :
+      mcnfConstraintPenalty threeHopUnitNet threeHopDemand threeHopFlow
+        (threeHopFlow ()) 0 = 0 := by
+    rw [mcnfConstraintPenalty_eq_zero_iff]
+    refine ⟨(isMCNFFeasible_iff _ _ _ _).mp isMCNFOptimal_threeHop.1.1 |>.1, fun t e he ↦ ?_⟩
+    have harcs : threeHopUnitNet.arcs = {(0, 1), (1, 2), (2, 3)} := rfl
+    rw [harcs] at he
+    rcases Finset.mem_insert.mp he with rfl | he'
+    · fin_cases t <;> simp [threeHopUnitNet, threeHopFlow]
+    · rcases Finset.mem_insert.mp he' with rfl | he''
+      · fin_cases t <;> simp [threeHopUnitNet, threeHopFlow]
+      · rcases Finset.mem_singleton.mp he'' with rfl
+        fin_cases t <;> simp [threeHopUnitNet, threeHopFlow]
+  refine ⟨threeHopUnitNet, threeHopDemand, 5 / 2, threeHopFlow, threeHopFlow (), 0,
+    isIntegrallyScaled_threeHop, fun _ _ ↦ by norm_num [threeHopUnitNet],
+    fun _ _ ↦ by norm_num [threeHopUnitNet], fun f v s hne e he ↦ ?_,
+    isMCNFOptimal_threeHop.1, isNonnegSlack_zero threeHopUnitNet.arcs, hPenOpt, ?_⟩
+  · have h1 := one_le_mcnfConstraintPenalty_of_ne_zero isIntegrallyScaled_threeHop hne
+    have hc : threeHopUnitNet.arcCost e = 2 := rfl
+    nlinarith
+  · intro hGS
+    have hNonneg0 : IsNonnegSchedule threeHopUnitNet
+        (0 : Unit → Fin 4 → Fin 4 × Fin 4 → ℤ) (0 : Fin 4 → Fin 4 × Fin 4 → ℤ) :=
+      (isNonnegSchedule_iff _ _ _).mpr ⟨fun _ _ _ _ ↦ le_rfl, fun _ _ _ ↦ le_rfl⟩
+    have hLe := hGS.2.2 0 0 0 hNonneg0 (isNonnegSlack_zero threeHopUnitNet.arcs)
+    have hPen0 : mcnfConstraintPenalty threeHopUnitNet threeHopDemand 0 0 0 = 2 := by
+      have harcs : threeHopUnitNet.arcs = {(0, 1), (1, 2), (2, 3)} := rfl
+      rw [mcnfConstraintPenalty_def, flowBalancePenalty_def, capacitySlackPenalty_def,
+        Fintype.sum_unique, Fin.sum_univ_four]
+      simp only [harcs, Fin.sum_univ_four]
+      simp [threeHopUnitNet, threeHopDemand]
+      norm_num
+    rw [mcnfHamiltonian_of_mcnfConstraintPenalty_eq_zero (5 / 2) hPenOpt,
+      isMCNFOptimal_threeHop.2, mcnfHamiltonian_def, objectiveCost_zero, zero_add, hPen0] at hLe
+    norm_num at hLe
+
+end InformalAlphaCounterexample
+
 /-! ### 5. Table 3 Device Parameters and Section IV.B Discrepancy Analyses -/
 
 /-- Dirac-3 quantum fluctuation coefficient `1 / √7` reported in Table 3. -/
-noncomputable def diracQuantumFluctuationCoeff : ℝ := 1 / Real.sqrt 7
+@[expose] noncomputable def diracQuantumFluctuationCoeff : ℝ := 1 / Real.sqrt 7
 
 theorem diracQuantumFluctuationCoeff_def : diracQuantumFluctuationCoeff = 1 / Real.sqrt 7 := rfl
 
 /-- Dirac-3 relaxation schedule index `2` reported in Table 3. -/
-def diracRelaxationSchedule : ℕ := 2
+@[expose] def diracRelaxationSchedule : ℕ := 2
 
 theorem diracRelaxationSchedule_def : diracRelaxationSchedule = 2 := rfl
 

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2512.24367v2`: *Limit theorems for the distance between two random points in $l_p^n$-balls*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the central limit theorems, Schechtman–Zinn representations, large
 deviation principles, and asymptotic moment expansions from David Alonso-Gutiérrez, Javier Martín
 Goñi, and Joscha Prochno, *Limit theorems for the distance between two random points in $l_p^n$-balls*

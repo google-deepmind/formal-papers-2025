@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Ziwei, Zheng Zhiyong, "The second
-   moment of Ramanujan sums", arXiv:2506.18395, https://arxiv.org/abs/2506.18395. Original paper
+   moment of Ramanujan sums", arXiv:2506.18395v3, https://arxiv.org/abs/2506.18395. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.RingTheory.PowerSeries.Inverse
 # Ramanujan Sums, Second Moments, and the Complex-Exponent Four-Zeta Identity
 
 This module formalizes the foundational arithmetic definitions and Dirichlet-series identities used
-in Hong and Zheng's paper *The second moment of Ramanujan sums* (`arXiv:2506.18395`):
+in Hong and Zheng's paper *The second moment of Ramanujan sums* (`arXiv:2506.18395v3`):
 
 1. **Ramanujan sums and second moments**: defines the zero-extended Ramanujan sum
    `ramanujanSum q n`, the unsmoothed second moment `unsmoothedSecondMoment x y`, and the smoothed

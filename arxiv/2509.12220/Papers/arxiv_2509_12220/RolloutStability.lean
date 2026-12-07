@@ -26,9 +26,8 @@ for `arXiv:2509.12220` (`2026-03-13` revision) under standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2509.12220` (`2026-03-13` revision): Section VI.B--D (`\label{eq:ar-kstep}`,
-  `\label{lip_P_f}`, `\label{eq:global_err}`, `\label{eqn:proxies}`,
-  `\label{eqn:E_n_bound}`, `\label{eq:ar-bound}`).
+- `arXiv:2509.12220` (`2026-03-13` revision): Section VI.B--D (`main.tex:1443--1633`,
+  Eqs. (13)--(18)).
 -/
 
 public section

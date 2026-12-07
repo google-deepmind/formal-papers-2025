@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Artavazd Maranjyan, El Mehdi Saad, Peter
    Richtárik, Francesco Orabona, "ATA: Adaptive Task Allocation for Efficient Resource
-   Management in Distributed Machine Learning", arXiv:2502.00775 (v1),
+   Management in Distributed Machine Learning", arXiv:2502.00775 (v2),
    https://arxiv.org/abs/2502.00775. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import PaperLib.Probability.Moments.OrliczCondExp
 Formalization of the sequential task allocation protocols (`alg:ata`, `def:s`), round computation
 time (`eq:def_c`), cumulative proxy regret (`eq:proxy_loss`), total expected time (`C_K`, `C_K^*`),
 filtration measurability, stopped-sum bad-event concentration via `PeelingConcentration`, and a
-canonical product-measure Rademacher model witnessing joint non-vacuity (`arXiv:2502.00775v1`).
+canonical product-measure Rademacher model witnessing joint non-vacuity (`arXiv:2502.00775v2`).
 
 ## Main declarations
 

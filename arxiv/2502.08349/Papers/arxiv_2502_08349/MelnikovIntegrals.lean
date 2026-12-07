@@ -1,12 +1,12 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Kuehn, Pascal Sedlmeier,
-   "Stability of N-front and N-back solutions in the Barkley model", arXiv:2502.08349,
-   https://arxiv.org/abs/2502.08349. Original paper copyright (c) 2025 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   "Stability of N-front and N-back solutions in the Barkley model", arXiv:2502.08349v1,
+   https://arxiv.org/abs/2502.08349v1. Original paper copyright (c) 2025 Christian Kuehn,
+   Pascal Sedlmeier, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4;
+   no endorsement by the original authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2502_08349.FastFrontBack
@@ -23,7 +23,7 @@ This module formalizes in Lean with standard axioms the parameter and slow-varia
 integrals, improper Lebesgue integrability over $\mathbb{R}$, integration-by-parts identities,
 $2 \times 2$ Melnikov Jacobian determinant positivity, and twist/inclination sign regimes for
 Christian Kuehn and Pascal Sedlmeier, *"Stability of $N$-front and $N$-back solutions in the
-Barkley model"*, `arXiv:2502.08349`:
+Barkley model"*, `arXiv:2502.08349v1`:
 
 1. **Parameter Melnikov integrals and two-sided exponential integrability**:
    `barkleyMelnikovAF`, `barkleyMelnikovAB`, `barkleyMelnikovBF`, `barkleyMelnikovBB`,
@@ -71,14 +71,13 @@ Barkley model"*, `arXiv:2502.08349`:
 
 ## Source correspondence
 
-* Section 3.1 `(R8)`–`(R11)`, Section 3.4 Lemma 3.3 (`\label{hatM}`) & Theorem 3.4
-  (`\label{Mhatinftynon0}`), and Section 3.6 Theorem 3.10 (`\label{linind}`):
+* Section 3.1 `(R8)`–`(R11)`, Section 3.4 Lemma 3.3 & Theorem 3.4, and Section 3.6 Theorem 3.10:
   `barkleyMelnikovAF`, `barkleyMelnikovAB`, `barkleyMelnikovBF`, `barkleyMelnikovBB`,
   `barkleyMelnikovDet`, `barkleyMhat`, `barkleyMelnikovBF_eq`, `barkleyMelnikovBB_eq`,
   `barkleyMelnikovDet_eq`, `barkleyMelnikovDet_pos`, `barkleyMhat_pos`,
   `fastMelnikovDet_barkley_ne_zero`.
-* Section 3.5 Theorem 3.5 (`\label{thmint}`), Lemma 3.8 (`\label{Lemma Melnnonvan}`), and Section
-  3.6 Theorem 3.11 (`\eqref{cond}`): `barkleyMtildeF`, `fastMelnikovU_barkleyQbProfile_neg`,
+* Section 3.5 Theorem 3.5, Lemma 3.8, and Section 3.6 Theorem 3.11 (Eq. (96)):
+  `barkleyMtildeF`, `fastMelnikovU_barkleyQbProfile_neg`,
   `fastMelnikovU_barkleyQfProfile_eq`, `fastMelnikovU_barkleyQfProfile_pos_iff`,
   `fastMelnikovU_barkleyQfProfile_pos_of_lt`, `fastMelnikovU_barkleyQfProfile_neg_of_gt_two`,
   `barkleyMu0_add_barkleyUb_pos_of_lt`, `tendsto_barkleyPsiBLiteral3D_atTop_of_lt`.
@@ -88,7 +87,7 @@ Barkley model"*, `arXiv:2502.08349`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_08349
 
@@ -109,7 +108,7 @@ theorem barkleyMelnikovAF_def (r : ℝ) :
     barkleyMelnikovAF r =
       -(1 / barkleyD0 r) * ∫ ξ : ℝ,
         Real.exp (-((barkleyMu0 r + 2) / barkleyD0 r) * ξ) *
-          barkleySfProfile r (barkleyD0 r) ξ ^ 2 := rfl
+          barkleySfProfile r (barkleyD0 r) ξ ^ 2 := by rfl
 
 /-- Back $\mu$-Melnikov integral
 $a_b(r) = -\frac{1}{D_0(r)} \int_{\mathbb{R}} \exp\bigl(-\frac{\mu_0(r) + u_b(r)}{D_0(r)} \xi\bigr)
@@ -123,7 +122,7 @@ theorem barkleyMelnikovAB_def (r : ℝ) :
     barkleyMelnikovAB r =
       -(1 / barkleyD0 r) * ∫ ξ : ℝ,
         Real.exp (-((barkleyMu0 r + barkleyUb r) / barkleyD0 r) * ξ) *
-          barkleySbProfile r (barkleyD0 r) ξ ^ 2 := rfl
+          barkleySbProfile r (barkleyD0 r) ξ ^ 2 := by rfl
 
 /-- Front $D$-Melnikov integral
 $b_f(r) = \frac{1}{D_0(r)} \int_{\mathbb{R}} \exp\bigl(-\frac{\mu_0(r) + 2}{D_0(r)} \xi\bigr)
@@ -137,7 +136,7 @@ theorem barkleyMelnikovBF_def (r : ℝ) :
     barkleyMelnikovBF r =
       (1 / barkleyD0 r) * ∫ ξ : ℝ,
         Real.exp (-((barkleyMu0 r + 2) / barkleyD0 r) * ξ) *
-          barkleySfProfile r (barkleyD0 r) ξ * deriv (barkleySfProfile r (barkleyD0 r)) ξ := rfl
+          barkleySfProfile r (barkleyD0 r) ξ * deriv (barkleySfProfile r (barkleyD0 r)) ξ := by rfl
 
 /-- Back $D$-Melnikov integral
 $b_b(r) = \frac{1}{D_0(r)} \int_{\mathbb{R}} \exp\bigl(-\frac{\mu_0(r) + u_b(r)}{D_0(r)} \xi\bigr)
@@ -151,7 +150,7 @@ theorem barkleyMelnikovBB_def (r : ℝ) :
     barkleyMelnikovBB r =
       (1 / barkleyD0 r) * ∫ ξ : ℝ,
         Real.exp (-((barkleyMu0 r + barkleyUb r) / barkleyD0 r) * ξ) *
-          barkleySbProfile r (barkleyD0 r) ξ * deriv (barkleySbProfile r (barkleyD0 r)) ξ := rfl
+          barkleySbProfile r (barkleyD0 r) ξ * deriv (barkleySbProfile r (barkleyD0 r)) ξ := by rfl
 
 /-- Two-by-two parameter Melnikov determinant
 $\det \begin{pmatrix} a_f(r) & b_f(r) \\ a_b(r) & b_b(r) \end{pmatrix} =
@@ -161,7 +160,8 @@ noncomputable def barkleyMelnikovDet (r : ℝ) : ℝ :=
 
 theorem barkleyMelnikovDet_def (r : ℝ) :
     barkleyMelnikovDet r =
-      barkleyMelnikovAF r * barkleyMelnikovBB r - barkleyMelnikovBF r * barkleyMelnikovAB r := rfl
+      barkleyMelnikovAF r * barkleyMelnikovBB r - barkleyMelnikovBF r * barkleyMelnikovAB r := by
+  rfl
 
 /-- Normalized Melnikov slope difference
 $\widehat{M}(r) = \frac{b_b(r)}{a_b(r)} - \frac{b_f(r)}{a_f(r)}$. -/
@@ -170,7 +170,8 @@ noncomputable def barkleyMhat (r : ℝ) : ℝ :=
 
 theorem barkleyMhat_def (r : ℝ) :
     barkleyMhat r =
-      barkleyMelnikovBB r / barkleyMelnikovAB r - barkleyMelnikovBF r / barkleyMelnikovAF r := rfl
+      barkleyMelnikovBB r / barkleyMelnikovAB r - barkleyMelnikovBF r / barkleyMelnikovAF r := by
+  rfl
 
 /-- Normalized front slow-coupling Melnikov function
 $\widetilde{M}_f(r) = \frac{D_0(r)}{q_{f,+}(r)^2}
@@ -186,7 +187,7 @@ theorem barkleyMtildeF_def (r : ℝ) :
       (barkleyD0 r / barkleyQfPlus r ^ 2) *
         PaperLib.Dynamics.fastMelnikovU
           (fun q s u (ω : ℝ × ℝ) ↦ barkleyFastPhi r q s u ω.1 ω.2)
-          2 (barkleyD0 r, barkleyMu0 r) (barkleyQfProfile r (barkleyD0 r)) := rfl
+          2 (barkleyD0 r, barkleyMu0 r) (barkleyQfProfile r (barkleyD0 r)) := by rfl
 
 /-! ### 2. Two-Sided Exponential Decay and Improper Integrability -/
 

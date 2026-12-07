@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anup Kushwaha, Om Prakash, "Hulls of Free
-   Linear Codes over a Non-Unital Ring", arXiv:2512.12335 (v1),
+   Linear Codes over a Non-Unital Ring", arXiv:2512.12335 (v2),
    https://arxiv.org/abs/2512.12335. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

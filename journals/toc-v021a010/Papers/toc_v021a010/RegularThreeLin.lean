@@ -10,6 +10,7 @@ module
    original authors is implied. See README.md.
 -/
 
+public import Papers.toc_v021a010.Defs
 public import Papers.toc_v021a010.RegularThreeLinSoundness
 
 import CslibFrontier.Computability.PCP.Approximation.Hastad.Hardness

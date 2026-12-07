@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ke He, Le He, Lisheng Fan, Xianfu Lei,
    Thang X. Vu, George K. Karagiannidis, Symeon Chatzinotas, "SCA-LLM: Spectral-Attentive
-   LLM-Based Wireless World Modeling for Agentic Communications", arXiv:2509.08139 (v1),
+   LLM-Based Wireless World Modeling for Agentic Communications", arXiv:2509.08139 (v2),
    https://arxiv.org/abs/2509.08139. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 # Spectral-Attentive Adapter, Selective GPT-2 Backbone, and Output Head of SCA-LLM
 
 This module formalizes the sequential operator components of the SCA-LLM wireless channel
-prediction architecture (`arXiv:2509.08139v1`) under standard Lean axioms, complementing the
+prediction architecture (`arXiv:2509.08139v2`) under standard Lean axioms, complementing the
 two-dimensional Discrete Cosine Transform and Multi-Spectral Channel Attention foundations in
 `Papers.arxiv_2509_08139.SpectralDCT`.
 
@@ -67,90 +67,92 @@ both general hyperparameters and the experimental `4 × 4` MIMO-OFDM GPT-2 confi
 
 From `manuscript.tex` and `figs/proposed_method.pdf`:
 
-- Section IV-A Eq. (9) (`\label{eq:norm_layer}`, lines 265–274): `tensorMean`, `tensorVar`,
+- Section IV-A Eq. (9) (lines 265–274): `tensorMean`, `tensorVar`,
   `tensorStd`, `normalizeTensor`, `tensorStd_pos_iff_exists_ne`, `normalizeTensor_standardization`,
   `normalizeTensor_affine`, `continuousAt_normalizeTensor`.
-- Section IV-B-1 Eq. (10) (`\label{eq:csi_embedding}`, lines 277–290): `reshapeFeatureEquiv`,
+- Section IV-B-1 Eq. (10) (lines 277–290): `reshapeFeatureEquiv`,
   `CSIEmbeddingLayer`, `CSIEmbeddingLayer.eval`, `CSIEmbeddingLayer.linearProj_eq_conv1D_kSize_one`.
-- Section IV-B-2 Eqs. (11)–(13) (`\label{eq:sca_input_proj_conv3x3}`, lines 291–333):
+- Section IV-B-2 Eqs. (11)–(13) (lines 291–333):
   `zeroPad2DRadius1`, `Conv2D3x3Same`,
   `Conv2D3x3Same.eval_eq_of_nbhd_eq`, `SCAModule`, `SCAModule.eval`.
-- Section IV-C-1 Eqs. (14)–(15) (`\label{eq:llm_embedding_proj}`,
-  lines 337–356): `flattenFeatureEquiv`, `LLMEmbeddingLayer`, `LLMEmbeddingLayer.evalProj`,
-  `LLMEmbeddingLayer.eval`.
-- Section IV-C-2 Eq. (16) (`\label{eq:llm_backbone}`, lines 358–375), Section V-B (line 443),
+- Section IV-C-1 Eqs. (14)–(15) (lines 337–356): `flattenFeatureEquiv`, `LLMEmbeddingLayer`,
+  `LLMEmbeddingLayer.evalProj`, `LLMEmbeddingLayer.eval`.
+- Section IV-C-2 Eq. (16) (lines 358–375), Section V-B (line 443),
   Section V-C (line 455), and `figs/proposed_method.pdf`: `GPT2FrozenBlockCore`,
   `GPT2TrainableBlockLN`, `GPT2DecoderBlock`, `GPT2Backbone`, `evalGPT2Stack`,
   `evalGPT2Stack_causal_congr`, `gpt2StackTrainableLNParamCount_lt_gpt2StackFrozenParamCount`.
 - Section IV-D Eqs. (17)–(18) (lines 377–399): `permuteTimeFeatEquiv`, `OutputHead`,
   `OutputHead.featureProj`, `OutputHead.temporalProj`, `OutputHead.eval`.
-- Section IV-E Eq. (19) (`\label{eq:denorm_layer}`, lines 400–409): `denormalizeTensor`,
+- Section IV-E Eq. (19) (lines 400–409): `denormalizeTensor`,
   `denormalizeTensor_div_sub`, `denormalizeTensor_normalizeTensor`, `div_sub_denormalizeTensor`.
 
 ## Formalization Notes
 
-None.
+- In `exists_sca_llm_experimental_parameter_budget`, three choices specialize the Section V-B–C
+  parameter audit: (1) MSCA bottleneck reduction factor $R = 16$ (`L_red = 8` at `L_c = 128`),
+  since $R$ is unspecified in `manuscript.tex` (whereas `SpectralDCT` uses `L_red = 16` for its
+  separation witness); (2) `LLMEmbeddingLayer.posEmb` counts the $L \times E_g = 24 \times 768$
+  positional matrix $\mathbf{P}$ of Eq. (15) rather than GPT-2's full `1024`-position table; and
+  (3) `GPT2Backbone` omits GPT-2's standalone post-block final LayerNorm `ln_f` (not mentioned in
+  Section IV-C-2; including it would add $2 E_g = 1{,}536$ trainable parameters).
 -/
 
-@[expose] public section
+public section
 
-set_option linter.style.longFile 1700
+namespace Papers.arxiv_2509_08139
 
-namespace NeuralNetwork
+open scoped BigOperators Matrix.Norms.Frobenius
 
+/-- Valid-padded 1-D convolution output length `T - kSize + 1` (or `0` when degenerate). -/
 def validOutLen (T kSize : ℕ) : ℕ :=
   if 0 < kSize ∧ kSize ≤ T then T - kSize + 1 else 0
 
 lemma validOutLen_one (T : ℕ) : validOutLen T 1 = T := by
-  unfold validOutLen
-  split_ifs <;> omega
+  unfold validOutLen; split_ifs <;> omega
 
+/-- 1-D convolutional layer mapping `inCh` channels to `outCh` channels with kernel width `kSize`.
+-/
 structure Conv1DLayer (inCh outCh kSize : ℕ) where
+  /-- Convolutional filter kernel weights `K ∈ ℝ^{outCh × inCh × kSize}`. -/
   kernel : Fin outCh → Fin inCh → Fin kSize → ℝ
+  /-- Per-output-channel bias vector `b ∈ ℝ^{outCh}`. -/
   bias : Fin outCh → ℝ
 
 namespace Conv1DLayer
 
-def ofAffineLayer {inCh outCh : ℕ} (A : AffineLayer inCh outCh) :
+/-- Construct a width-`1` `Conv1DLayer` from an `AffineLayer`. -/
+def ofAffineLayer {inCh outCh : ℕ} (A : NeuralNetwork.AffineLayer inCh outCh) :
     Conv1DLayer inCh outCh 1 where
   kernel c_out c_in _ := A.weight c_out c_in
   bias := A.bias
 
+/-- Valid-padded 1-D convolution evaluation along a sequence of length `T`. -/
 def validEval {inCh outCh kSize T : ℕ} (C : Conv1DLayer inCh outCh kSize)
     (x : Fin T → Fin inCh → ℝ) : Fin (validOutLen T kSize) → Fin outCh → ℝ :=
   fun t c_out ↦
     (∑ c_in : Fin inCh, ∑ k : Fin kSize,
       C.kernel c_out c_in k * x ⟨t.val + k.val, by
-        have ht := t.isLt
-        have hk := k.isLt
-        unfold validOutLen at ht
-        split_ifs at ht <;> omega⟩ c_in) + C.bias c_out
+        have ht := t.isLt; have hk := k.isLt; unfold validOutLen at ht; split_ifs at ht <;> omega⟩
+        c_in) + C.bias c_out
 
+/-- Extract the underlying pointwise `AffineLayer` of a width-`1` `Conv1DLayer`. -/
 def toAffineLayer {inCh outCh : ℕ} (C : Conv1DLayer inCh outCh 1) :
-    AffineLayer inCh outCh where
+    NeuralNetwork.AffineLayer inCh outCh where
   weight := Matrix.of fun c_out c_in ↦ C.kernel c_out c_in 0
   bias := C.bias
 
-lemma toAffineLayer_ofAffineLayer {inCh outCh : ℕ} (A : AffineLayer inCh outCh) :
-    (ofAffineLayer A).toAffineLayer = A := by
-  cases A
-  rfl
+lemma toAffineLayer_ofAffineLayer {inCh outCh : ℕ} (A : NeuralNetwork.AffineLayer inCh outCh) :
+    (ofAffineLayer A).toAffineLayer = A := by cases A; rfl
 
 lemma validEval_kSize_one_eq_affineLayer {inCh outCh T : ℕ} (C : Conv1DLayer inCh outCh 1)
     (x : Fin T → Fin inCh → ℝ) (t : Fin (validOutLen T 1)) :
     C.validEval x t = C.toAffineLayer.eval (x (t.cast (validOutLen_one T))) := by
-  ext c_out
-  simp only [validEval, Fin.sum_univ_one, Fin.val_zero, add_zero, AffineLayer.eval_apply,
-    toAffineLayer, Matrix.mulVec, dotProduct, Matrix.of_apply]
+  ext c_out; cases C
+  simp only [validEval, Fin.sum_univ_one, Fin.val_zero, add_zero,
+    NeuralNetwork.AffineLayer.eval_apply, toAffineLayer, Matrix.mulVec, dotProduct, Matrix.of_apply]
   rfl
 
 end Conv1DLayer
-
-end NeuralNetwork
-
-namespace Papers.arxiv_2509_08139
-
-open scoped BigOperators Matrix.Norms.Frobenius
 
 /-! ### Private Smoothness Combinator and 1-D Convolution Pointwise Helper -/
 
@@ -173,16 +175,14 @@ every step with two sequential width-`1` `Conv1DLayer`s constructed via `ofAffin
 theorem twoAffineSeq_eq_conv1D_kSize_one {d₁ d₂ d₃ T : ℕ}
     (A₁ : NeuralNetwork.AffineLayer d₁ d₂) (A₂ : NeuralNetwork.AffineLayer d₂ d₃)
     (x : Fin T → Fin d₁ → ℝ) (t : Fin T) :
-    let c1 := NeuralNetwork.Conv1DLayer.ofAffineLayer A₁
-    let c2 := NeuralNetwork.Conv1DLayer.ofAffineLayer A₂
-    let hlen : T = NeuralNetwork.validOutLen (NeuralNetwork.validOutLen T 1) 1 := by
-      rw [NeuralNetwork.validOutLen_one, NeuralNetwork.validOutLen_one]
+    let c1 := Conv1DLayer.ofAffineLayer A₁
+    let c2 := Conv1DLayer.ofAffineLayer A₂
+    let hlen : T = validOutLen (validOutLen T 1) 1 := by
+      rw [validOutLen_one, validOutLen_one]
     A₂.eval (A₁.eval (x t)) = c2.validEval (c1.validEval x) (t.cast hlen) := by
   dsimp only
-  rw [NeuralNetwork.Conv1DLayer.validEval_kSize_one_eq_affineLayer,
-    NeuralNetwork.Conv1DLayer.toAffineLayer_ofAffineLayer,
-    NeuralNetwork.Conv1DLayer.validEval_kSize_one_eq_affineLayer,
-    NeuralNetwork.Conv1DLayer.toAffineLayer_ofAffineLayer]; rfl
+  rw [Conv1DLayer.validEval_kSize_one_eq_affineLayer, Conv1DLayer.toAffineLayer_ofAffineLayer,
+    Conv1DLayer.validEval_kSize_one_eq_affineLayer, Conv1DLayer.toAffineLayer_ofAffineLayer]; rfl
 
 /-! ### Global 3-D Tensor Normalization and De-Normalization -/
 
@@ -193,7 +193,7 @@ noncomputable def tensorMean {B T N : ℕ} (H : Fin B → Fin T → Fin N → �
 
 lemma tensorMean_def {B T N : ℕ} (H : Fin B → Fin T → Fin N → ℝ) :
     tensorMean H =
-      (∑ b : Fin B, ∑ t : Fin T, ∑ i : Fin N, H b t i) / ((B : ℝ) * (T : ℝ) * (N : ℝ)) := rfl
+      (∑ b : Fin B, ∑ t : Fin T, ∑ i : Fin N, H b t i) / ((B : ℝ) * (T : ℝ) * (N : ℝ)) := by rfl
 
 /-- Global empirical variance across all batch, time, and feature entries of `H` (totalized to `0`
 if `B = 0`, `T = 0`, or `N = 0`). -/
@@ -204,7 +204,7 @@ noncomputable def tensorVar {B T N : ℕ} (H : Fin B → Fin T → Fin N → ℝ
 lemma tensorVar_def {B T N : ℕ} (H : Fin B → Fin T → Fin N → ℝ) :
     tensorVar H =
       (∑ b : Fin B, ∑ t : Fin T, ∑ i : Fin N, (H b t i - tensorMean H) ^ 2) /
-        ((B : ℝ) * (T : ℝ) * (N : ℝ)) := rfl
+        ((B : ℝ) * (T : ℝ) * (N : ℝ)) := by rfl
 
 /-- Global empirical standard deviation $\sigma_{\mathbf{H}} = \sqrt{\mathrm{Var}(\mathbf{H})}$
 across all entries of `H`. -/
@@ -212,7 +212,7 @@ noncomputable def tensorStd {B T N : ℕ} (H : Fin B → Fin T → Fin N → ℝ
   Real.sqrt (tensorVar H)
 
 lemma tensorStd_def {B T N : ℕ} (H : Fin B → Fin T → Fin N → ℝ) :
-    tensorStd H = Real.sqrt (tensorVar H) := rfl
+    tensorStd H = Real.sqrt (tensorVar H) := by rfl
 
 /-- Element-wise global standardization $\mathbf{H}_{\mathrm{norm}} = (\mathbf{H} -
 \mu_{\mathbf{H}}) / \sigma_{\mathbf{H}}$ of a 3-D tensor `H` (`0 < tensorStd H` guards division). -/
@@ -221,12 +221,12 @@ noncomputable def normalizeTensor {B T N : ℕ}
   fun b t i ↦ (H b t i - tensorMean H) / tensorStd H
 
 lemma normalizeTensor_def {B T N : ℕ} (H : Fin B → Fin T → Fin N → ℝ) :
-    normalizeTensor H = fun b t i ↦ (H b t i - tensorMean H) / tensorStd H := rfl
+    normalizeTensor H = fun b t i ↦ (H b t i - tensorMean H) / tensorStd H := by rfl
 
 @[simp, grind =]
 lemma normalizeTensor_apply {B T N : ℕ} (H : Fin B → Fin T → Fin N → ℝ)
     (b : Fin B) (t : Fin T) (i : Fin N) :
-    normalizeTensor H b t i = (H b t i - tensorMean H) / tensorStd H := rfl
+    normalizeTensor H b t i = (H b t i - tensorMean H) / tensorStd H := by rfl
 
 /-- Element-wise de-normalization $\hat{\mathbf{H}}_{\mathrm{pred}} =
 \hat{\mathbf{H}}_{\mathrm{norm}} \cdot \sigma + \mu$ back to the original CSI scale. -/
@@ -235,12 +235,12 @@ def denormalizeTensor {B P N : ℕ} (mu sigma : ℝ)
   fun b p i ↦ H_norm b p i * sigma + mu
 
 lemma denormalizeTensor_def {B P N : ℕ} (mu sigma : ℝ) (H_norm : Fin B → Fin P → Fin N → ℝ) :
-    denormalizeTensor mu sigma H_norm = fun b p i ↦ H_norm b p i * sigma + mu := rfl
+    denormalizeTensor mu sigma H_norm = fun b p i ↦ H_norm b p i * sigma + mu := by rfl
 
 @[simp, grind =]
 lemma denormalizeTensor_apply {B P N : ℕ} (mu sigma : ℝ)
     (H_norm : Fin B → Fin P → Fin N → ℝ) (b : Fin B) (p : Fin P) (i : Fin N) :
-    denormalizeTensor mu sigma H_norm b p i = H_norm b p i * sigma + mu := rfl
+    denormalizeTensor mu sigma H_norm b p i = H_norm b p i * sigma + mu := by rfl
 
 /-- Global tensor variance `tensorVar H` is always nonnegative. -/
 theorem tensorVar_nonneg {B T N : ℕ} (H : Fin B → Fin T → Fin N → ℝ) : 0 ≤ tensorVar H := by
@@ -260,9 +260,9 @@ lemma sq_tensorStd {B T N : ℕ} (H : Fin B → Fin T → Fin N → ℝ) :
 /-- On nonempty dimensions, the global mean of a constant 3-D tensor `fun _ _ _ ↦ c` is `c`. -/
 theorem tensorMean_const {B T N : ℕ} (hB : 0 < B) (hT : 0 < T) (hN : 0 < N) (c : ℝ) :
     tensorMean (fun (_ : Fin B) (_ : Fin T) (_ : Fin N) ↦ c) = c := by
-  have hB0 : (B : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hB.ne'
-  have hT0 : (T : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hT.ne'
-  have hN0 : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
+  have : (B : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hB.ne'
+  have : (T : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hT.ne'
+  have : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
   rw [tensorMean_def]
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; field_simp
 
@@ -270,9 +270,9 @@ theorem tensorMean_const {B T N : ℕ} (hB : 0 < B) (hT : 0 < T) (hN : 0 < N) (c
 theorem sum_sub_tensorMean_eq_zero {B T N : ℕ} (hB : 0 < B) (hT : 0 < T) (hN : 0 < N)
     (H : Fin B → Fin T → Fin N → ℝ) :
     (∑ b : Fin B, ∑ t : Fin T, ∑ i : Fin N, (H b t i - tensorMean H)) = 0 := by
-  have hB0 : (B : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hB.ne'
-  have hT0 : (T : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hT.ne'
-  have hN0 : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
+  have : (B : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hB.ne'
+  have : (T : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hT.ne'
+  have : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
   simp only [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
     nsmul_eq_mul, tensorMean_def]; field_simp; ring
 
@@ -283,44 +283,30 @@ theorem tensorStd_pos_iff_exists_ne {B T N : ℕ} (hB : 0 < B) (hT : 0 < T) (hN 
     0 < tensorStd H ↔
       ∃ (b₁ : Fin B) (t₁ : Fin T) (i₁ : Fin N)
         (b₂ : Fin B) (t₂ : Fin T) (i₂ : Fin N), H b₁ t₁ i₁ ≠ H b₂ t₂ i₂ := by
-  have hdenom : 0 < (B : ℝ) * (T : ℝ) * (N : ℝ) := by
-    have : (0 : ℝ) < B := Nat.cast_pos.mpr hB
-    have : (0 : ℝ) < T := Nat.cast_pos.mpr hT
-    have : (0 : ℝ) < N := Nat.cast_pos.mpr hN
-    positivity
+  have hdenom : 0 < (B : ℝ) * (T : ℝ) * (N : ℝ) := by positivity
   rw [tensorStd_def, Real.sqrt_pos, tensorVar_def, div_pos_iff_of_pos_right hdenom]
   constructor
   · intro hsum
-    have hex : ∃ (b₁ : Fin B) (t₁ : Fin T) (i₁ : Fin N), H b₁ t₁ i₁ ≠ tensorMean H := by
+    obtain ⟨b₁, t₁, i₁, hne⟩ : ∃ b₁ t₁ i₁, H b₁ t₁ i₁ ≠ tensorMean H := by
       by_contra! hall; simp [hall] at hsum
-    obtain ⟨b₁, t₁, i₁, hne⟩ := hex
     by_contra! hconst
     have hfun : H = fun _ _ _ ↦ H b₁ t₁ i₁ :=
       funext fun b₂ ↦ funext fun t₂ ↦ funext fun i₂ ↦ (hconst b₁ t₁ i₁ b₂ t₂ i₂).symm
-    have hmean : tensorMean H = H b₁ t₁ i₁ := by
-      conv_lhs => rw [hfun]
-      exact tensorMean_const hB hT hN (H b₁ t₁ i₁)
-    exact hne hmean.symm
+    exact hne ((congrArg tensorMean hfun).trans (tensorMean_const hB hT hN _)).symm
   · rintro ⟨b₁, t₁, i₁, b₂, t₂, i₂, hne⟩
-    have hex : ∃ (b : Fin B) (t : Fin T) (i : Fin N), H b t i ≠ tensorMean H := by
+    obtain ⟨b₀, t₀, i₀, h₀⟩ : ∃ b t i, H b t i ≠ tensorMean H := by
       by_cases h1 : H b₁ t₁ i₁ = tensorMean H
       · exact ⟨b₂, t₂, i₂, fun h2 ↦ hne (h1.trans h2.symm)⟩
       · exact ⟨b₁, t₁, i₁, h1⟩
-    obtain ⟨b₀, t₀, i₀, h₀⟩ := hex
     have hsq : 0 < (H b₀ t₀ i₀ - tensorMean H) ^ 2 := sq_pos_of_ne_zero (sub_ne_zero.mpr h₀)
-    have hle1 : (H b₀ t₀ i₀ - tensorMean H) ^ 2 ≤ ∑ i : Fin N, (H b₀ t₀ i - tensorMean H) ^ 2 :=
-      Finset.single_le_sum (f := fun i : Fin N ↦ (H b₀ t₀ i - tensorMean H) ^ 2)
-        (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ i₀)
-    have hle2 : (∑ i : Fin N, (H b₀ t₀ i - tensorMean H) ^ 2) ≤
-        ∑ t : Fin T, ∑ i : Fin N, (H b₀ t i - tensorMean H) ^ 2 :=
-      Finset.single_le_sum (f := fun t : Fin T ↦ ∑ i : Fin N, (H b₀ t i - tensorMean H) ^ 2)
-        (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) (Finset.mem_univ t₀)
-    have hle3 : (∑ t : Fin T, ∑ i : Fin N, (H b₀ t i - tensorMean H) ^ 2) ≤
-        ∑ b : Fin B, ∑ t : Fin T, ∑ i : Fin N, (H b t i - tensorMean H) ^ 2 :=
-      Finset.single_le_sum
-        (f := fun b : Fin B ↦ ∑ t : Fin T, ∑ i : Fin N, (H b t i - tensorMean H) ^ 2)
-        (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
-        (Finset.mem_univ b₀)
+    have hle := Finset.single_le_sum (f := fun b : Fin B ↦ ∑ t : Fin T, ∑ i : Fin N,
+      (H b t i - tensorMean H) ^ 2) (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦
+      Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) (Finset.mem_univ b₀)
+    have hle' := Finset.single_le_sum (f := fun t : Fin T ↦ ∑ i : Fin N,
+      (H b₀ t i - tensorMean H) ^ 2) (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+      (Finset.mem_univ t₀)
+    have hle'' := Finset.single_le_sum (f := fun i : Fin N ↦ (H b₀ t₀ i - tensorMean H) ^ 2)
+      (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ i₀)
     linarith
 
 /-- On nonempty dimensions, `normalizeTensor H` always has zero global mean. -/
@@ -475,25 +461,18 @@ def reshapeFeatureEquiv (N E_c : ℕ) :
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
   invFun Q idx := Q (finProdFinEquiv.symm idx).1 (finProdFinEquiv.symm idx).2
-  left_inv v := by
-    ext idx
-    change v (finProdFinEquiv (finProdFinEquiv.symm idx)) = v idx
-    rw [Equiv.apply_symm_apply]
-  right_inv Q := by
-    ext h w
-    change Q (finProdFinEquiv.symm (finProdFinEquiv (h, w))).1
-      (finProdFinEquiv.symm (finProdFinEquiv (h, w))).2 = Q h w
-    rw [Equiv.symm_apply_apply]
+  left_inv v := by ext idx; exact congrArg v (finProdFinEquiv.apply_symm_apply idx)
+  right_inv Q := by ext h w; simp [finProdFinEquiv.symm_apply_apply]
 
 @[simp, grind =]
 lemma reshapeFeatureEquiv_apply (N E_c : ℕ) (v : Fin (N * E_c) → ℝ) (h : Fin N) (w : Fin E_c) :
-    reshapeFeatureEquiv N E_c v h w = v (finProdFinEquiv (h, w)) := rfl
+    reshapeFeatureEquiv N E_c v h w = v (finProdFinEquiv (h, w)) := by rfl
 
 @[simp, grind =]
 lemma reshapeFeatureEquiv_symm_apply (N E_c : ℕ) (Q : Matrix (Fin N) (Fin E_c) ℝ)
     (idx : Fin (N * E_c)) :
     (reshapeFeatureEquiv N E_c).symm Q idx =
-      Q (finProdFinEquiv.symm idx).1 (finProdFinEquiv.symm idx).2 := rfl
+      Q (finProdFinEquiv.symm idx).1 (finProdFinEquiv.symm idx).2 := by rfl
 
 /-- Inverse linear isomorphism flattening `Matrix (Fin N) (Fin E_c) ℝ` to `Fin (N * E_c) → ℝ`. -/
 def flattenFeatureEquiv (N E_c : ℕ) :
@@ -501,13 +480,13 @@ def flattenFeatureEquiv (N E_c : ℕ) :
   (reshapeFeatureEquiv N E_c).symm
 
 lemma flattenFeatureEquiv_def (N E_c : ℕ) :
-    flattenFeatureEquiv N E_c = (reshapeFeatureEquiv N E_c).symm := rfl
+    flattenFeatureEquiv N E_c = (reshapeFeatureEquiv N E_c).symm := by rfl
 
 @[simp, grind =]
 lemma flattenFeatureEquiv_apply (N E_c : ℕ) (Q : Matrix (Fin N) (Fin E_c) ℝ)
     (idx : Fin (N * E_c)) :
     flattenFeatureEquiv N E_c Q idx =
-      Q (finProdFinEquiv.symm idx).1 (finProdFinEquiv.symm idx).2 := rfl
+      Q (finProdFinEquiv.symm idx).1 (finProdFinEquiv.symm idx).2 := by rfl
 
 @[grind =]
 lemma flattenFeatureEquiv_finProdFinEquiv (N E_c : ℕ) (Q : Matrix (Fin N) (Fin E_c) ℝ)
@@ -544,25 +523,25 @@ def eval {N N_hs E_c B L : ℕ} (E : CSIEmbeddingLayer N N_hs E_c)
 lemma eval_def {N N_hs E_c B L : ℕ} (E : CSIEmbeddingLayer N N_hs E_c)
     (H_norm : Fin B → Fin L → Fin N → ℝ) :
     E.eval H_norm =
-      fun b l ↦ reshapeFeatureEquiv N E_c (E.linear2.eval (E.linear1.eval (H_norm b l))) := rfl
+      fun b l ↦ reshapeFeatureEquiv N E_c (E.linear2.eval (E.linear1.eval (H_norm b l))) := by rfl
 
 @[simp, grind =]
 lemma eval_apply {N N_hs E_c B L : ℕ} (E : CSIEmbeddingLayer N N_hs E_c)
     (H_norm : Fin B → Fin L → Fin N → ℝ) (b : Fin B) (l : Fin L) :
     E.eval H_norm b l =
-      reshapeFeatureEquiv N E_c (E.linear2.eval (E.linear1.eval (H_norm b l))) := rfl
+      reshapeFeatureEquiv N E_c (E.linear2.eval (E.linear1.eval (H_norm b l))) := by rfl
 
 /-- Total trainable scalar parameters `E.linear1.paramCount + E.linear2.paramCount`. -/
 def paramCount {N N_hs E_c : ℕ} (E : CSIEmbeddingLayer N N_hs E_c) : ℕ :=
   E.linear1.paramCount + E.linear2.paramCount
 
 lemma paramCount_def {N N_hs E_c : ℕ} (E : CSIEmbeddingLayer N N_hs E_c) :
-    E.paramCount = E.linear1.paramCount + E.linear2.paramCount := rfl
+    E.paramCount = E.linear1.paramCount + E.linear2.paramCount := by rfl
 
 @[simp, grind =]
 theorem paramCount_eq {N N_hs E_c : ℕ} (E : CSIEmbeddingLayer N N_hs E_c) :
     E.paramCount = N_hs * (N + 1) + (N * E_c) * (N_hs + 1) := by
-  rw [paramCount_def, NeuralNetwork.AffineLayer.paramCount_eq,
+  rw [E.paramCount_def, NeuralNetwork.AffineLayer.paramCount_eq,
     NeuralNetwork.AffineLayer.paramCount_eq]
 
 /-- `E.eval` is `ContDiff ℝ r` for every regularity order `r` (including `r = ⊤`). -/
@@ -585,10 +564,9 @@ theorem continuous_eval {N N_hs E_c B L : ℕ} (E : CSIEmbeddingLayer N N_hs E_c
 theorem linearProj_eq_conv1D_kSize_one {N N_hs E_c B L : ℕ}
     (E : CSIEmbeddingLayer N N_hs E_c) (H_norm : Fin B → Fin L → Fin N → ℝ)
     (b : Fin B) (l : Fin L) :
-    let c1 := NeuralNetwork.Conv1DLayer.ofAffineLayer E.linear1
-    let c2 := NeuralNetwork.Conv1DLayer.ofAffineLayer E.linear2
-    let hlen : L = NeuralNetwork.validOutLen (NeuralNetwork.validOutLen L 1) 1 := by
-      rw [NeuralNetwork.validOutLen_one, NeuralNetwork.validOutLen_one]
+    let c1 := Conv1DLayer.ofAffineLayer E.linear1
+    let c2 := Conv1DLayer.ofAffineLayer E.linear2
+    let hlen : L = validOutLen (validOutLen L 1) 1 := by rw [validOutLen_one, validOutLen_one]
     E.linear2.eval (E.linear1.eval (H_norm b l)) =
       c2.validEval (c1.validEval (H_norm b)) (l.cast hlen) :=
   twoAffineSeq_eq_conv1D_kSize_one E.linear1 E.linear2 (H_norm b) l
@@ -598,10 +576,9 @@ theorem linearProj_eq_conv1D_kSize_one {N N_hs E_c B L : ℕ}
 theorem eval_eq_conv1D_kSize_one {N N_hs E_c B L : ℕ}
     (E : CSIEmbeddingLayer N N_hs E_c) (H_norm : Fin B → Fin L → Fin N → ℝ)
     (b : Fin B) (l : Fin L) :
-    let c1 := NeuralNetwork.Conv1DLayer.ofAffineLayer E.linear1
-    let c2 := NeuralNetwork.Conv1DLayer.ofAffineLayer E.linear2
-    let hlen : L = NeuralNetwork.validOutLen (NeuralNetwork.validOutLen L 1) 1 := by
-      rw [NeuralNetwork.validOutLen_one, NeuralNetwork.validOutLen_one]
+    let c1 := Conv1DLayer.ofAffineLayer E.linear1
+    let c2 := Conv1DLayer.ofAffineLayer E.linear2
+    let hlen : L = validOutLen (validOutLen L 1) 1 := by rw [validOutLen_one, validOutLen_one]
     E.eval H_norm b l =
       reshapeFeatureEquiv N E_c (c2.validEval (c1.validEval (H_norm b)) (l.cast hlen)) := by
   dsimp only; rw [eval_apply, E.linearProj_eq_conv1D_kSize_one H_norm b l]
@@ -620,7 +597,7 @@ lemma zeroPad2DRadius1_def {N E_c : ℕ} (Q : Matrix (Fin N) (Fin E_c) ℝ) (h w
     zeroPad2DRadius1 Q h w =
       if hbounds : 0 ≤ h ∧ h < (N : ℤ) ∧ 0 ≤ w ∧ w < (E_c : ℤ) then
         Q ⟨h.toNat, by omega⟩ ⟨w.toNat, by omega⟩
-      else 0 := rfl
+      else 0 := by rfl
 
 @[simp, grind =]
 lemma zeroPad2DRadius1_coe {N E_c : ℕ} (Q : Matrix (Fin N) (Fin E_c) ℝ)
@@ -677,7 +654,7 @@ def paramCount {inCh outCh : ℕ} : Conv2D3x3Same inCh outCh → ℕ
 
 @[simp, grind =]
 lemma paramCount_eq {inCh outCh : ℕ} (C : Conv2D3x3Same inCh outCh) :
-    C.paramCount = outCh * (9 * inCh + 1) := rfl
+    C.paramCount = outCh * (9 * inCh + 1) := by rfl
 
 /-- Evaluate a same-padded `3 × 3` 2-D convolutional layer on a batch of multichannel `(N, E_c)`
 feature maps, preserving the spatial shape `Matrix (Fin N) (Fin E_c) ℝ`. -/
@@ -696,7 +673,7 @@ lemma eval_def {inCh outCh B N E_c : ℕ} (C : Conv2D3x3Same inCh outCh)
       (∑ c_in : Fin inCh, ∑ kh : Fin 3, ∑ kw : Fin 3,
         C.kernel c_out c_in kh kw *
           zeroPad2DRadius1 (X b c_in) ((h : ℤ) + (kh : ℤ) - 1) ((w : ℤ) + (kw : ℤ) - 1)) +
-        C.bias c_out := rfl
+        C.bias c_out := by rfl
 
 @[simp, grind =]
 lemma eval_apply {inCh outCh B N E_c : ℕ} (C : Conv2D3x3Same inCh outCh)
@@ -706,7 +683,7 @@ lemma eval_apply {inCh outCh B N E_c : ℕ} (C : Conv2D3x3Same inCh outCh)
       (∑ c_in : Fin inCh, ∑ kh : Fin 3, ∑ kw : Fin 3,
         C.kernel c_out c_in kh kw *
           zeroPad2DRadius1 (X b c_in) ((h : ℤ) + (kh : ℤ) - 1) ((w : ℤ) + (kw : ℤ) - 1)) +
-        C.bias c_out := rfl
+        C.bias c_out := by rfl
 
 /-- Center-tap Dirac identity `3 × 3` filter witnessing lossless spatial `(N, E_c)` preservation. -/
 def idFilter (ch : ℕ) : Conv2D3x3Same ch ch where
@@ -718,23 +695,13 @@ dimensions `(N, E_c)`. -/
 @[simp, grind =]
 theorem idFilter_eval {ch B N E_c : ℕ} (X : Fin B → Fin ch → Matrix (Fin N) (Fin E_c) ℝ) :
     (idFilter ch).eval X = X := by
-  ext b c_out h w
-  rw [eval_apply, idFilter]
-  simp only [Pi.zero_apply, add_zero]
-  rw [Finset.sum_eq_single c_out]
-  · rw [Finset.sum_eq_single (1 : Fin 3)]
-    · rw [Finset.sum_eq_single (1 : Fin 3)]
-      · simp
-      · intro kw _ hkw
-        have hne : kw.val ≠ 1 := fun hv ↦ hkw (Fin.ext hv)
-        simp [hne]
-      · intro habs; exact absurd (Finset.mem_univ _) habs
-    · intro kh _ hkh
-      have hne : kh.val ≠ 1 := fun hv ↦ hkh (Fin.ext hv)
-      simp [hne]
-    · intro habs; exact absurd (Finset.mem_univ _) habs
+  ext b c_out h w; rw [eval_apply, idFilter]; simp only [Pi.zero_apply, add_zero]
+  rw [Finset.sum_eq_single c_out _ (by simp), Finset.sum_eq_single (1 : Fin 3) _ (by simp),
+    Finset.sum_eq_single (1 : Fin 3) _ (by simp)]
+  · simp
+  · intro kw _ hkw; simp [show kw.val ≠ 1 from fun hv ↦ hkw (Fin.ext hv)]
+  · intro kh _ hkh; simp [show kh.val ≠ 1 from fun hv ↦ hkh (Fin.ext hv)]
   · intro c_in _ hc; simp [hc.symm]
-  · intro habs; exact absurd (Finset.mem_univ _) habs
 
 /-- A zero-bias `Conv2D3x3Same` maps `0` to `0`. -/
 theorem eval_zero {inCh outCh B N E_c : ℕ} {C : Conv2D3x3Same inCh outCh} (hb : C.bias = 0) :
@@ -842,7 +809,7 @@ lemma eval_def {L n chPerGroup H_dct W_dct L_red B N E_c : ℕ}
     (S : SCAModule L n chPerGroup H_dct W_dct L_red)
     (H_emb : Fin B → Fin L → Matrix (Fin N) (Fin E_c) ℝ) :
     S.eval H_emb =
-      S.outputProj.eval (MSCALayer.evalStack S.mscaLayers (S.inputProj.eval H_emb)) := rfl
+      S.outputProj.eval (MSCALayer.evalStack S.mscaLayers (S.inputProj.eval H_emb)) := by rfl
 
 @[simp, grind =]
 lemma eval_apply {L n chPerGroup H_dct W_dct L_red B N E_c : ℕ}
@@ -850,7 +817,8 @@ lemma eval_apply {L n chPerGroup H_dct W_dct L_red B N E_c : ℕ}
     (H_emb : Fin B → Fin L → Matrix (Fin N) (Fin E_c) ℝ)
     (b : Fin B) (l : Fin L) (h : Fin N) (w : Fin E_c) :
     S.eval H_emb b l h w =
-      S.outputProj.eval (MSCALayer.evalStack S.mscaLayers (S.inputProj.eval H_emb)) b l h w := rfl
+      S.outputProj.eval (MSCALayer.evalStack S.mscaLayers (S.inputProj.eval H_emb)) b l h w :=
+  by rfl
 
 /-- Total trainable scalar parameters across `inputProj`, `mscaLayers`, and `outputProj`. -/
 def trainableParamCount {L n chPerGroup H_dct W_dct L_red : ℕ}
@@ -862,7 +830,7 @@ lemma trainableParamCount_def {L n chPerGroup H_dct W_dct L_red : ℕ}
     (S : SCAModule L n chPerGroup H_dct W_dct L_red) :
     S.trainableParamCount =
       S.inputProj.paramCount + MSCALayer.stackTrainableParamCount S.mscaLayers +
-        S.outputProj.paramCount := rfl
+        S.outputProj.paramCount := by rfl
 
 @[simp, grind =]
 theorem trainableParamCount_eq {L n chPerGroup H_dct W_dct L_red : ℕ}
@@ -870,7 +838,7 @@ theorem trainableParamCount_eq {L n chPerGroup H_dct W_dct L_red : ℕ}
     S.trainableParamCount =
       (n * chPerGroup) * (9 * L + 1) +
         MSCALayer.stackTrainableParamCount S.mscaLayers +
-        L * (9 * (n * chPerGroup) + 1) := rfl
+        L * (9 * (n * chPerGroup) + 1) := by rfl
 
 /-- Zero-bias origin preservation of `SCAModule.eval`. -/
 theorem eval_zero {L n chPerGroup H_dct W_dct L_red B N E_c : ℕ}
@@ -911,12 +879,13 @@ def evalProj {N E_c L E_g B : ℕ} (E : LLMEmbeddingLayer N E_c L E_g)
 
 lemma evalProj_def {N E_c L E_g B : ℕ} (E : LLMEmbeddingLayer N E_c L E_g)
     (H_sca : Fin B → Fin L → Matrix (Fin N) (Fin E_c) ℝ) :
-    E.evalProj H_sca = fun b l ↦ E.proj.eval ((reshapeFeatureEquiv N E_c).symm (H_sca b l)) := rfl
+    E.evalProj H_sca = fun b l ↦ E.proj.eval ((reshapeFeatureEquiv N E_c).symm (H_sca b l)) :=
+  by rfl
 
 @[simp, grind =]
 lemma evalProj_apply {N E_c L E_g B : ℕ} (E : LLMEmbeddingLayer N E_c L E_g)
     (H_sca : Fin B → Fin L → Matrix (Fin N) (Fin E_c) ℝ) (b : Fin B) (l : Fin L) :
-    E.evalProj H_sca b l = E.proj.eval ((reshapeFeatureEquiv N E_c).symm (H_sca b l)) := rfl
+    E.evalProj H_sca b l = E.proj.eval ((reshapeFeatureEquiv N E_c).symm (H_sca b l)) := by rfl
 
 /-- Complete LLM embedding evaluation $\mathbf{X}_{\mathrm{in}} = \mathbf{H}_{\mathrm{LLM\_emb}} +
 \mathbf{P}$ adding broadcast positional embeddings `E.posEmb`. -/
@@ -926,12 +895,12 @@ def eval {N E_c L E_g B : ℕ} (E : LLMEmbeddingLayer N E_c L E_g)
 
 lemma eval_def {N E_c L E_g B : ℕ} (E : LLMEmbeddingLayer N E_c L E_g)
     (H_sca : Fin B → Fin L → Matrix (Fin N) (Fin E_c) ℝ) :
-    E.eval H_sca = fun b l g ↦ E.evalProj H_sca b l g + E.posEmb l g := rfl
+    E.eval H_sca = fun b l g ↦ E.evalProj H_sca b l g + E.posEmb l g := by rfl
 
 @[simp, grind =]
 lemma eval_apply {N E_c L E_g B : ℕ} (E : LLMEmbeddingLayer N E_c L E_g)
     (H_sca : Fin B → Fin L → Matrix (Fin N) (Fin E_c) ℝ) (b : Fin B) (l : Fin L) (g : Fin E_g) :
-    E.eval H_sca b l g = E.evalProj H_sca b l g + E.posEmb l g := rfl
+    E.eval H_sca b l g = E.evalProj H_sca b l g + E.posEmb l g := by rfl
 
 /-- Scalar parameter count `E_g * (N * E_c + 1)` of `E.proj`. -/
 def projParamCount {N E_c L E_g : ℕ} (E : LLMEmbeddingLayer N E_c L E_g) : ℕ := E.proj.paramCount
@@ -946,7 +915,7 @@ def posEmbParamCount {N E_c L E_g : ℕ} : LLMEmbeddingLayer N E_c L E_g → ℕ
 
 @[simp, grind =]
 lemma posEmbParamCount_eq {N E_c L E_g : ℕ} (E : LLMEmbeddingLayer N E_c L E_g) :
-    E.posEmbParamCount = L * E_g := rfl
+    E.posEmbParamCount = L * E_g := by rfl
 
 /-- Total trainable scalar parameters `E.projParamCount + E.posEmbParamCount`. -/
 def totalParamCount {N E_c L E_g : ℕ} (E : LLMEmbeddingLayer N E_c L E_g) : ℕ :=
@@ -961,13 +930,12 @@ lemma totalParamCount_eq {N E_c L E_g : ℕ} (E : LLMEmbeddingLayer N E_c L E_g)
 theorem evalProj_eq_conv1D_kSize_one {N E_c L E_g B : ℕ}
     (E : LLMEmbeddingLayer N E_c L E_g)
     (H_sca : Fin B → Fin L → Matrix (Fin N) (Fin E_c) ℝ) (b : Fin B) (l : Fin L) :
-    let conv := NeuralNetwork.Conv1DLayer.ofAffineLayer E.proj
-    let hlen : L = NeuralNetwork.validOutLen L 1 := (NeuralNetwork.validOutLen_one L).symm
+    let conv := Conv1DLayer.ofAffineLayer E.proj
+    let hlen : L = validOutLen L 1 := (validOutLen_one L).symm
     E.evalProj H_sca b l =
       conv.validEval (fun l' ↦ flattenFeatureEquiv N E_c (H_sca b l')) (l.cast hlen) := by
   dsimp only
-  rw [NeuralNetwork.Conv1DLayer.validEval_kSize_one_eq_affineLayer,
-    NeuralNetwork.Conv1DLayer.toAffineLayer_ofAffineLayer]; rfl
+  rw [Conv1DLayer.validEval_kSize_one_eq_affineLayer, Conv1DLayer.toAffineLayer_ofAffineLayer]; rfl
 
 /-- `E.evalProj` is `ContDiff ℝ r` for every regularity order `r`. -/
 theorem contDiff_evalProj {N E_c L E_g B : ℕ} (E : LLMEmbeddingLayer N E_c L E_g)
@@ -1011,7 +979,7 @@ def frozenParamCount {h E_g d_k d_v d_ff : ℕ} : GPT2FrozenBlockCore h E_g d_k 
 lemma frozenParamCount_eq {h E_g d_k d_v d_ff : ℕ} (F : GPT2FrozenBlockCore h E_g d_k d_v d_ff) :
     F.frozenParamCount =
       h * (d_k * (E_g + 1) + d_k * (E_g + 1) + d_v * (E_g + 1)) +
-        E_g * (h * d_v + 1) + (d_ff * (E_g + 1) + E_g * (d_ff + 1)) := rfl
+        E_g * (h * d_v + 1) + (d_ff * (E_g + 1) + E_g * (d_ff + 1)) := by rfl
 
 /-- Decomposition of `frozenParamCount` into the exact `AffineLayer.paramCount` sum of sublayers. -/
 theorem frozenParamCount_eq_sum_sublayers {h E_g d_k d_v d_ff : ℕ}
@@ -1020,7 +988,7 @@ theorem frozenParamCount_eq_sum_sublayers {h E_g d_k d_v d_ff : ℕ}
       (∑ k : Fin h, ((F.selfAttn.heads k).wq.paramCount + (F.selfAttn.heads k).wk.paramCount +
         (F.selfAttn.heads k).wv.paramCount)) +
         F.selfAttn.wo.paramCount + (F.ffn.fc1.paramCount + F.ffn.fc2.paramCount) := by
-  simp only [frozenParamCount_eq, NeuralNetwork.AffineLayer.paramCount_eq, Finset.sum_const,
+  simp only [F.frozenParamCount_eq, NeuralNetwork.AffineLayer.paramCount_eq, Finset.sum_const,
     Finset.card_univ, Fintype.card_fin, smul_eq_mul]
 
 end GPT2FrozenBlockCore
@@ -1040,7 +1008,7 @@ def trainableParamCount {E_g : ℕ} : GPT2TrainableBlockLN E_g → ℕ | _ => 4 
 
 @[simp, grind =]
 lemma trainableParamCount_eq {E_g : ℕ} (T : GPT2TrainableBlockLN E_g) :
-    T.trainableParamCount = 4 * E_g := rfl
+    T.trainableParamCount = 4 * E_g := by rfl
 
 end GPT2TrainableBlockLN
 
@@ -1062,7 +1030,7 @@ def totalParamCount {h E_g d_k d_v d_ff : ℕ} (blk : GPT2DecoderBlock h E_g d_k
 
 @[simp, grind =]
 lemma totalParamCount_eq {h E_g d_k d_v d_ff : ℕ} (blk : GPT2DecoderBlock h E_g d_k d_v d_ff) :
-    blk.totalParamCount = blk.frozen.frozenParamCount + blk.trainable.trainableParamCount := rfl
+    blk.totalParamCount = blk.frozen.frozenParamCount + blk.trainable.trainableParamCount := by rfl
 
 /-- Evaluate a Pre-LN `GPT2DecoderBlock` on `X : Fin L → Fin E_g → ℝ` with activation `act` and
 stabilizer `eps`: `h₁ = X + MHSA(causalMask L, LN₁(X), LN₁(X))` followed by
@@ -1084,7 +1052,7 @@ lemma evalSeq_def {h E_g d_k d_v d_ff : ℕ}
       let h1 : Fin L → Fin E_g → ℝ :=
         X + blk.frozen.selfAttn.eval (NeuralNetwork.causalMask L) xNorm xNorm
       let h1Norm : Fin L → Fin E_g → ℝ := fun l ↦ blk.trainable.norm2.eval eps (h1 l)
-      h1 + blk.frozen.ffn.evalSeq act h1Norm := rfl
+      h1 + blk.frozen.ffn.evalSeq act h1Norm := by rfl
 
 @[simp, grind =]
 lemma evalSeq_apply {h E_g d_k d_v d_ff : ℕ}
@@ -1106,9 +1074,7 @@ theorem evalSeq_of_zero_proj {h E_g d_k d_v d_ff L : ℕ}
     (hwo : blk.frozen.selfAttn.wo = ⟨0, 0⟩) (hfc2 : blk.frozen.ffn.fc2 = ⟨0, 0⟩)
     (act : ℝ → ℝ) (eps : ℝ) (X : Fin L → Fin E_g → ℝ) :
     blk.evalSeq act eps X = X := by
-  ext l a
-  rw [evalSeq_apply]
-  dsimp only
+  ext l a; rw [blk.evalSeq_apply]; dsimp only
   simp [NeuralNetwork.MultiHeadAttention.eval_apply, NeuralNetwork.FeedForwardSublayer.eval_apply,
     hwo, hfc2, NeuralNetwork.AffineLayer.eval_apply]
 
@@ -1132,32 +1098,22 @@ theorem contDiff_evalSeq {h E_g d_k d_v d_ff L : ℕ}
     (blk : GPT2DecoderBlock h E_g d_k d_v d_ff) {act : ℝ → ℝ} {r : WithTop ℕ∞}
     (ha : ContDiff ℝ r act) {eps : ℝ} (heps : 0 < eps) :
     ContDiff ℝ r (blk.evalSeq act eps (L := L)) := by
-  have hxNorm : ContDiff ℝ r
-      (fun X : Fin L → Fin E_g → ℝ ↦ fun l ↦ blk.trainable.norm1.eval eps (X l)) :=
-    contDiff_pi.mpr fun l ↦
-      (blk.trainable.norm1.contDiff_eval heps).comp
-        (contDiff_apply ℝ (fun _ : Fin L ↦ Fin E_g → ℝ) l)
-  have hattn : ContDiff ℝ r
-      (fun X : Fin L → Fin E_g → ℝ ↦
-        blk.frozen.selfAttn.eval (NeuralNetwork.causalMask L)
-          (fun l ↦ blk.trainable.norm1.eval eps (X l))
-          (fun l ↦ blk.trainable.norm1.eval eps (X l))) :=
-    (blk.frozen.selfAttn.contDiff_eval_self (fun i ↦ NeuralNetwork.causalMask_nonempty i)).comp
-      hxNorm
-  have hh1 : ContDiff ℝ r
-      (fun X : Fin L → Fin E_g → ℝ ↦
-        X + blk.frozen.selfAttn.eval (NeuralNetwork.causalMask L)
-          (fun l ↦ blk.trainable.norm1.eval eps (X l))
-          (fun l ↦ blk.trainable.norm1.eval eps (X l))) :=
-    contDiff_id.add hattn
-  have hh1Norm : ContDiff ℝ r
-      (fun X : Fin L → Fin E_g → ℝ ↦ fun l ↦ blk.trainable.norm2.eval eps
-        ((X + blk.frozen.selfAttn.eval (NeuralNetwork.causalMask L)
-          (fun l' ↦ blk.trainable.norm1.eval eps (X l'))
-          (fun l' ↦ blk.trainable.norm1.eval eps (X l'))) l)) :=
-    contDiff_pi.mpr fun l ↦
-      (blk.trainable.norm2.contDiff_eval heps).comp
-        ((contDiff_apply ℝ (fun _ : Fin L ↦ Fin E_g → ℝ) l).comp hh1)
+  have hxNorm : ContDiff ℝ r (fun X : Fin L → Fin E_g → ℝ ↦
+      fun l ↦ blk.trainable.norm1.eval eps (X l)) :=
+    contDiff_pi.mpr fun l ↦ (blk.trainable.norm1.contDiff_eval heps).comp
+      (contDiff_apply ℝ (fun _ : Fin L ↦ Fin E_g → ℝ) l)
+  have hh1 : ContDiff ℝ r (fun X : Fin L → Fin E_g → ℝ ↦
+      X + blk.frozen.selfAttn.eval (NeuralNetwork.causalMask L)
+        (fun l ↦ blk.trainable.norm1.eval eps (X l))
+        (fun l ↦ blk.trainable.norm1.eval eps (X l))) :=
+    contDiff_id.add ((blk.frozen.selfAttn.contDiff_eval_self
+      (fun i ↦ NeuralNetwork.causalMask_nonempty i)).comp hxNorm)
+  have hh1Norm : ContDiff ℝ r (fun X : Fin L → Fin E_g → ℝ ↦ fun l ↦
+      blk.trainable.norm2.eval eps ((X + blk.frozen.selfAttn.eval (NeuralNetwork.causalMask L)
+        (fun l' ↦ blk.trainable.norm1.eval eps (X l'))
+        (fun l' ↦ blk.trainable.norm1.eval eps (X l'))) l)) :=
+    contDiff_pi.mpr fun l ↦ (blk.trainable.norm2.contDiff_eval heps).comp
+      ((contDiff_apply ℝ (fun _ : Fin L ↦ Fin E_g → ℝ) l).comp hh1)
   exact hh1.add ((blk.frozen.ffn.contDiff_evalSeq ha).comp hh1Norm)
 
 /-- Selective fine-tuning parameter bound (`0 < E_g`, `2 ≤ d_ff`): `4 * E_g < frozenParamCount`. -/
@@ -1183,14 +1139,14 @@ noncomputable def evalGPT2Stack {h E_g d_k d_v d_ff B L : ℕ} :
 @[simp, grind =]
 lemma evalGPT2Stack_nil {h E_g d_k d_v d_ff B L : ℕ} (act : ℝ → ℝ) (eps : ℝ)
     (X : Fin B → Fin L → Fin E_g → ℝ) :
-    evalGPT2Stack ([] : GPT2Backbone h E_g d_k d_v d_ff) act eps X = X := rfl
+    evalGPT2Stack ([] : GPT2Backbone h E_g d_k d_v d_ff) act eps X = X := by rfl
 
 @[simp, grind =]
 lemma evalGPT2Stack_cons {h E_g d_k d_v d_ff B L : ℕ}
     (blk : GPT2DecoderBlock h E_g d_k d_v d_ff) (rest : GPT2Backbone h E_g d_k d_v d_ff)
     (act : ℝ → ℝ) (eps : ℝ) (X : Fin B → Fin L → Fin E_g → ℝ) :
     evalGPT2Stack (blk :: rest) act eps X =
-      evalGPT2Stack rest act eps (fun b ↦ blk.evalSeq act eps (X b)) := rfl
+      evalGPT2Stack rest act eps (fun b ↦ blk.evalSeq act eps (X b)) := by rfl
 
 @[simp, grind =]
 theorem evalGPT2Stack_append {h E_g d_k d_v d_ff B L : ℕ}
@@ -1208,13 +1164,13 @@ def gpt2StackFrozenParamCount {h E_g d_k d_v d_ff : ℕ}
 
 @[simp, grind =]
 lemma gpt2StackFrozenParamCount_nil {h E_g d_k d_v d_ff : ℕ} :
-    gpt2StackFrozenParamCount ([] : GPT2Backbone h E_g d_k d_v d_ff) = 0 := rfl
+    gpt2StackFrozenParamCount ([] : GPT2Backbone h E_g d_k d_v d_ff) = 0 := by rfl
 
 @[simp, grind =]
 lemma gpt2StackFrozenParamCount_cons {h E_g d_k d_v d_ff : ℕ}
     (blk : GPT2DecoderBlock h E_g d_k d_v d_ff) (rest : GPT2Backbone h E_g d_k d_v d_ff) :
     gpt2StackFrozenParamCount (blk :: rest) =
-      blk.frozen.frozenParamCount + gpt2StackFrozenParamCount rest := rfl
+      blk.frozen.frozenParamCount + gpt2StackFrozenParamCount rest := by rfl
 
 /-- Total trainable layer-normalization scalar parameters across a `GPT2Backbone` stack. -/
 def gpt2StackTrainableLNParamCount {h E_g d_k d_v d_ff : ℕ}
@@ -1223,13 +1179,13 @@ def gpt2StackTrainableLNParamCount {h E_g d_k d_v d_ff : ℕ}
 
 @[simp, grind =]
 lemma gpt2StackTrainableLNParamCount_nil {h E_g d_k d_v d_ff : ℕ} :
-    gpt2StackTrainableLNParamCount ([] : GPT2Backbone h E_g d_k d_v d_ff) = 0 := rfl
+    gpt2StackTrainableLNParamCount ([] : GPT2Backbone h E_g d_k d_v d_ff) = 0 := by rfl
 
 @[simp, grind =]
 lemma gpt2StackTrainableLNParamCount_cons {h E_g d_k d_v d_ff : ℕ}
     (blk : GPT2DecoderBlock h E_g d_k d_v d_ff) (rest : GPT2Backbone h E_g d_k d_v d_ff) :
     gpt2StackTrainableLNParamCount (blk :: rest) =
-      blk.trainable.trainableParamCount + gpt2StackTrainableLNParamCount rest := rfl
+      blk.trainable.trainableParamCount + gpt2StackTrainableLNParamCount rest := by rfl
 
 /-- Closed-form trainable LN parameter count `blocks.length * (4 * E_g)` of a `GPT2Backbone`. -/
 theorem gpt2StackTrainableLNParamCount_eq_length_mul {h E_g d_k d_v d_ff : ℕ}
@@ -1248,13 +1204,13 @@ def gpt2StackTotalParamCount {h E_g d_k d_v d_ff : ℕ}
 
 @[simp, grind =]
 lemma gpt2StackTotalParamCount_nil {h E_g d_k d_v d_ff : ℕ} :
-    gpt2StackTotalParamCount ([] : GPT2Backbone h E_g d_k d_v d_ff) = 0 := rfl
+    gpt2StackTotalParamCount ([] : GPT2Backbone h E_g d_k d_v d_ff) = 0 := by rfl
 
 @[simp, grind =]
 lemma gpt2StackTotalParamCount_cons {h E_g d_k d_v d_ff : ℕ}
     (blk : GPT2DecoderBlock h E_g d_k d_v d_ff) (rest : GPT2Backbone h E_g d_k d_v d_ff) :
     gpt2StackTotalParamCount (blk :: rest) =
-      blk.totalParamCount + gpt2StackTotalParamCount rest := rfl
+      blk.totalParamCount + gpt2StackTotalParamCount rest := by rfl
 
 /-- Exact additive decomposition of `gpt2StackTotalParamCount` into frozen + trainable LN counts. -/
 theorem gpt2StackTotalParamCount_eq {h E_g d_k d_v d_ff : ℕ}
@@ -1329,13 +1285,13 @@ def permuteTimeFeatEquiv (B T N : ℕ) :
 @[simp, grind =]
 lemma permuteTimeFeatEquiv_apply (B T N : ℕ) (H : Fin B → Fin T → Fin N → ℝ)
     (b : Fin B) (i : Fin N) (t : Fin T) :
-    permuteTimeFeatEquiv B T N H b i t = H b t i := rfl
+    permuteTimeFeatEquiv B T N H b i t = H b t i := by rfl
 
 /-- Exact involutive symmetry of `permuteTimeFeatEquiv`: its inverse equals
 `permuteTimeFeatEquiv B N T`. -/
 @[simp, grind =]
 lemma permuteTimeFeatEquiv_symm (B T N : ℕ) :
-    (permuteTimeFeatEquiv B T N).symm = permuteTimeFeatEquiv B N T := rfl
+    (permuteTimeFeatEquiv B T N).symm = permuteTimeFeatEquiv B N T := by rfl
 
 /-- `permuteTimeFeatEquiv B T N` is `ContDiff ℝ r` for every regularity order `r`. -/
 theorem contDiff_permuteTimeFeatEquiv (B T N : ℕ) {r : WithTop ℕ∞} :
@@ -1369,12 +1325,12 @@ def featureProj {E_g N_hs' N L N_hs'' P B : ℕ} (O : OutputHead E_g N_hs' N L N
 
 lemma featureProj_def {E_g N_hs' N L N_hs'' P B : ℕ} (O : OutputHead E_g N_hs' N L N_hs'' P)
     (H_llm : Fin B → Fin L → Fin E_g → ℝ) :
-    O.featureProj H_llm = fun b l ↦ O.linear4.eval (O.linear3.eval (H_llm b l)) := rfl
+    O.featureProj H_llm = fun b l ↦ O.linear4.eval (O.linear3.eval (H_llm b l)) := by rfl
 
 @[simp, grind =]
 lemma featureProj_apply {E_g N_hs' N L N_hs'' P B : ℕ} (O : OutputHead E_g N_hs' N L N_hs'' P)
     (H_llm : Fin B → Fin L → Fin E_g → ℝ) (b : Fin B) (l : Fin L) :
-    O.featureProj H_llm b l = O.linear4.eval (O.linear3.eval (H_llm b l)) := rfl
+    O.featureProj H_llm b l = O.linear4.eval (O.linear3.eval (H_llm b l)) := by rfl
 
 /-- Temporal-dimension projection $\hat{\mathbf{H}}_{\mathrm{permuted}} =
 \mathrm{Linear}_6(\mathrm{Linear}_5(\mathbf{H}'_{\mathrm{permuted}}))$ mapping `L → P`
@@ -1385,12 +1341,12 @@ def temporalProj {E_g N_hs' N L N_hs'' P B : ℕ} (O : OutputHead E_g N_hs' N L 
 
 lemma temporalProj_def {E_g N_hs' N L N_hs'' P B : ℕ} (O : OutputHead E_g N_hs' N L N_hs'' P)
     (H_perm : Fin B → Fin N → Fin L → ℝ) :
-    O.temporalProj H_perm = fun b i ↦ O.linear6.eval (O.linear5.eval (H_perm b i)) := rfl
+    O.temporalProj H_perm = fun b i ↦ O.linear6.eval (O.linear5.eval (H_perm b i)) := by rfl
 
 @[simp, grind =]
 lemma temporalProj_apply {E_g N_hs' N L N_hs'' P B : ℕ} (O : OutputHead E_g N_hs' N L N_hs'' P)
     (H_perm : Fin B → Fin N → Fin L → ℝ) (b : Fin B) (i : Fin N) :
-    O.temporalProj H_perm b i = O.linear6.eval (O.linear5.eval (H_perm b i)) := rfl
+    O.temporalProj H_perm b i = O.linear6.eval (O.linear5.eval (H_perm b i)) := by rfl
 
 /-- Complete `OutputHead` evaluation mapping `Fin B → Fin L → Fin E_g → ℝ` to normalized future CSI
 predictions `Fin B → Fin P → Fin N → ℝ`. -/
@@ -1403,14 +1359,14 @@ lemma eval_def {E_g N_hs' N L N_hs'' P B : ℕ} (O : OutputHead E_g N_hs' N L N_
     (H_llm : Fin B → Fin L → Fin E_g → ℝ) :
     O.eval H_llm =
       (permuteTimeFeatEquiv B P N).symm
-        (O.temporalProj (permuteTimeFeatEquiv B L N (O.featureProj H_llm))) := rfl
+        (O.temporalProj (permuteTimeFeatEquiv B L N (O.featureProj H_llm))) := by rfl
 
 @[simp, grind =]
 lemma eval_apply {E_g N_hs' N L N_hs'' P B : ℕ} (O : OutputHead E_g N_hs' N L N_hs'' P)
     (H_llm : Fin B → Fin L → Fin E_g → ℝ) (b : Fin B) (p : Fin P) (i : Fin N) :
     O.eval H_llm b p i =
       O.linear6.eval (O.linear5.eval (fun l ↦ O.linear4.eval (O.linear3.eval (H_llm b l)) i)) p :=
-  rfl
+  by rfl
 
 /-- Total trainable scalar parameters across `linear3`, `linear4`, `linear5`, and `linear6`. -/
 def paramCount {E_g N_hs' N L N_hs'' P : ℕ} (O : OutputHead E_g N_hs' N L N_hs'' P) : ℕ :=
@@ -1419,13 +1375,13 @@ def paramCount {E_g N_hs' N L N_hs'' P : ℕ} (O : OutputHead E_g N_hs' N L N_hs
 lemma paramCount_def {E_g N_hs' N L N_hs'' P : ℕ} (O : OutputHead E_g N_hs' N L N_hs'' P) :
     O.paramCount =
       O.linear3.paramCount + O.linear4.paramCount + O.linear5.paramCount + O.linear6.paramCount :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem paramCount_eq {E_g N_hs' N L N_hs'' P : ℕ} (O : OutputHead E_g N_hs' N L N_hs'' P) :
     O.paramCount =
       N_hs' * (E_g + 1) + N * (N_hs' + 1) + N_hs'' * (L + 1) + P * (N_hs'' + 1) := by
-  simp only [paramCount_def, NeuralNetwork.AffineLayer.paramCount_eq]
+  simp only [O.paramCount_def, NeuralNetwork.AffineLayer.paramCount_eq]
 
 /-- `O.featureProj` is `ContDiff ℝ r` for every regularity order `r`. -/
 theorem contDiff_featureProj {E_g N_hs' N L N_hs'' P B : ℕ}
@@ -1463,10 +1419,9 @@ theorem continuous_eval {E_g N_hs' N L N_hs'' P B : ℕ}
 theorem featureProj_eq_conv1D_kSize_one {E_g N_hs' N L N_hs'' P B : ℕ}
     (O : OutputHead E_g N_hs' N L N_hs'' P) (H_llm : Fin B → Fin L → Fin E_g → ℝ)
     (b : Fin B) (l : Fin L) :
-    let c3 := NeuralNetwork.Conv1DLayer.ofAffineLayer O.linear3
-    let c4 := NeuralNetwork.Conv1DLayer.ofAffineLayer O.linear4
-    let hlen : L = NeuralNetwork.validOutLen (NeuralNetwork.validOutLen L 1) 1 := by
-      rw [NeuralNetwork.validOutLen_one, NeuralNetwork.validOutLen_one]
+    let c3 := Conv1DLayer.ofAffineLayer O.linear3
+    let c4 := Conv1DLayer.ofAffineLayer O.linear4
+    let hlen : L = validOutLen (validOutLen L 1) 1 := by rw [validOutLen_one, validOutLen_one]
     O.featureProj H_llm b l = c4.validEval (c3.validEval (H_llm b)) (l.cast hlen) :=
   twoAffineSeq_eq_conv1D_kSize_one O.linear3 O.linear4 (H_llm b) l
 
@@ -1474,10 +1429,9 @@ theorem featureProj_eq_conv1D_kSize_one {E_g N_hs' N L N_hs'' P B : ℕ}
 theorem temporalProj_eq_conv1D_kSize_one {E_g N_hs' N L N_hs'' P B : ℕ}
     (O : OutputHead E_g N_hs' N L N_hs'' P) (H_perm : Fin B → Fin N → Fin L → ℝ)
     (b : Fin B) (i : Fin N) :
-    let c5 := NeuralNetwork.Conv1DLayer.ofAffineLayer O.linear5
-    let c6 := NeuralNetwork.Conv1DLayer.ofAffineLayer O.linear6
-    let hlen : N = NeuralNetwork.validOutLen (NeuralNetwork.validOutLen N 1) 1 := by
-      rw [NeuralNetwork.validOutLen_one, NeuralNetwork.validOutLen_one]
+    let c5 := Conv1DLayer.ofAffineLayer O.linear5
+    let c6 := Conv1DLayer.ofAffineLayer O.linear6
+    let hlen : N = validOutLen (validOutLen N 1) 1 := by rw [validOutLen_one, validOutLen_one]
     O.temporalProj H_perm b i = c6.validEval (c5.validEval (H_perm b)) (i.cast hlen) :=
   twoAffineSeq_eq_conv1D_kSize_one O.linear5 O.linear6 (H_perm b) i
 
@@ -1485,13 +1439,13 @@ end OutputHead
 
 /-! ### Experimental Hyperparameter Parameter-Budget Witness (`4 × 4` MIMO-OFDM + 6-Layer GPT-2) -/
 
-/-- Concrete selective fine-tuning parameter audit at the experimental SCA-LLM configuration
-(`N = 32` for `4 × 4` MIMO, `L = 24`, `P = 6`, `E_c = 64`, `N_hs = N_hs' = N_hs'' = 128`,
-`N_ca = 4`, `n = 32`, `chPerGroup = 4`, `H_dct = W_dct = 7`, `L_red = 8`, and `N_LLM = 6` GPT-2
-layers with `h = 12`, `E_g = 768`, `d_k = d_v = 64`, `d_ff = 3072`): all trainable parameters in
-the adapter, LLM embedding, `6` LayerNorm pairs (`18,432`), and output head sum to `2,049,630`,
-which is strictly smaller than the `42,508,800` frozen MHSA + FFN parameters of the 6-layer GPT-2
-backbone. -/
+/-- Concrete selective fine-tuning parameter audit at the Section V-B–C `4 × 4` MIMO-OFDM GPT-2
+configuration (`N = 32`, `L = 24`, `P = 6`, `E_c = 64`, `N_hs = N_hs' = N_hs'' = 128`, `N_ca = 4`,
+`n = 32`, `chPerGroup = 4`, `H_dct = W_dct = 7`, `L_red = 8` fixing unspecified $R = 16$, and
+`N_LLM = 6` GPT-2 layers with `h = 12`, `E_g = 768`, `d_k = d_v = 64`, `d_ff = 3072`, counting the
+$24 \times 768$ positional table of Eq. (15) and omitting standalone final `ln_f`): trainable
+parameters sum to `2,049,630` (including `18,432` LN parameters), strictly below the `42,508,800`
+frozen MHSA + FFN parameters. -/
 theorem exists_sca_llm_experimental_parameter_budget :
     ∃ (csiEmb : CSIEmbeddingLayer 32 128 64)
       (sca : SCAModule 24 32 4 7 7 8)
@@ -1509,22 +1463,17 @@ theorem exists_sca_llm_experimental_parameter_budget :
         gpt2StackFrozenParamCount blocks := by
   let zAff (m k : ℕ) : NeuralNetwork.AffineLayer m k := ⟨0, 0⟩
   let csiEmb : CSIEmbeddingLayer 32 128 64 := ⟨zAff 32 128, zAff 128 (32 * 64)⟩
-  let msca : MSCALayer 32 4 7 7 8 :=
-    ⟨scaDefaultFreqs32x7x7, zAff (32 * 4) 8, zAff 8 (32 * 4)⟩
-  let sca : SCAModule 24 32 4 7 7 8 :=
-    ⟨⟨0, 0⟩, List.replicate 4 msca, ⟨0, 0⟩⟩
+  let msca : MSCALayer 32 4 7 7 8 := ⟨scaDefaultFreqs32x7x7, zAff (32 * 4) 8, zAff 8 (32 * 4)⟩
+  let sca : SCAModule 24 32 4 7 7 8 := ⟨⟨0, 0⟩, List.replicate 4 msca, ⟨0, 0⟩⟩
   let llmEmb : LLMEmbeddingLayer 32 64 24 768 := ⟨zAff (32 * 64) 768, 0⟩
-  let zHead : NeuralNetwork.AttentionHead 768 64 64 :=
-    ⟨zAff 768 64, zAff 768 64, zAff 768 64⟩
+  let zHead : NeuralNetwork.AttentionHead 768 64 64 := ⟨zAff 768 64, zAff 768 64, zAff 768 64⟩
   let blk : GPT2DecoderBlock 12 768 64 64 3072 :=
-    ⟨⟨⟨fun _ ↦ zHead, zAff (12 * 64) 768⟩, ⟨zAff 768 3072, zAff 3072 768⟩⟩,
-      ⟨⟨1, 0⟩, ⟨1, 0⟩⟩⟩
+    ⟨⟨⟨fun _ ↦ zHead, zAff (12 * 64) 768⟩, ⟨zAff 768 3072, zAff 3072 768⟩⟩, ⟨⟨1, 0⟩, ⟨1, 0⟩⟩⟩
   let blocks : GPT2Backbone 12 768 64 64 3072 := List.replicate 6 blk
   let head : OutputHead 768 128 32 24 128 6 :=
     ⟨zAff 768 128, zAff 128 32, zAff 24 128, zAff 128 6⟩
   have hln : gpt2StackTrainableLNParamCount blocks = 18432 := by
-    rw [gpt2StackTrainableLNParamCount_eq_length_mul]
-    simp [blocks]
+    rw [gpt2StackTrainableLNParamCount_eq_length_mul]; simp [blocks]
   have hfrz : gpt2StackFrozenParamCount blocks = 42508800 := by
     simp only [blocks, gpt2StackFrozenParamCount, List.map_replicate, List.sum_replicate,
       smul_eq_mul, GPT2FrozenBlockCore.frozenParamCount_eq]
@@ -1535,8 +1484,7 @@ theorem exists_sca_llm_experimental_parameter_budget :
       gpt2StackTrainableLNParamCount blocks + head.paramCount = 2049630 := by
     rw [hln, CSIEmbeddingLayer.paramCount_eq, SCAModule.trainableParamCount_eq,
       LLMEmbeddingLayer.totalParamCount_eq, OutputHead.paramCount_eq]
-    dsimp only [sca]
-    rw [hmsca]
+    dsimp only [sca]; rw [hmsca]
   refine ⟨csiEmb, sca, llmEmb, blocks, head, by simp [sca], by simp [blocks], hln, hfrz, htot, ?_⟩
   rw [htot, hfrz]; norm_num
 

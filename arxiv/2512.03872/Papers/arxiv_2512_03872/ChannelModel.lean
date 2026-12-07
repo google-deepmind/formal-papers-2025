@@ -51,7 +51,7 @@ wavelength for movable signals with fixed intelligent surfaces (FIS).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2512.03872v1`), Section II (`eq:hRhT`,
+- `main.tex` (`arXiv:2512.03872v2`), Section II (`eq:hRhT`,
   `eq:gR`, `eq:gT`, `eq:PR`), Section III (`eq:PR-DRIS`, `eq:PR-BDRIS`, `eq:f`), and
   Section IV.
 

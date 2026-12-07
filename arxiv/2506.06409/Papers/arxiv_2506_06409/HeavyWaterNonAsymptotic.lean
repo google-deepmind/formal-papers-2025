@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Dor Tsur, Carol Xuan Long, Claudio Mayrink
    Verdun, Hsiang Hsu, Chen-Fu Chen, Haim Permuter, Sajani Vithana, Flavio P. Calmon,
    "HeavyWater and SimplexWater: Distortion-Free LLM Watermarks for Low-Entropy Next-Token
-   Predictions", arXiv:2506.06409 (v1), https://arxiv.org/abs/2506.06409v1. Original paper
+   Predictions", arXiv:2506.06409 (v2), https://arxiv.org/abs/2506.06409v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,10 +19,10 @@ import Papers.arxiv_2506_06409.HeavyWaterDKWAnalysis
 /-!
 # HeavyWater Non-Asymptotic Finite-$k$ Detection Gap Bounds
 
-This module formalizes the main finite-$k$ detection-gap lower bounds of Remark 1
+This module formalizes the main finite-$k$ detection-gap lower bounds of Remark 2 / Theorem 5
 (`thm:detection-lb`, `appendix.tex:919-953`) of Tsur, Long, Mayrink Verdun, Hsu, Chen, Permuter,
 Vithana, and Calmon, *"HeavyWater and SimplexWater: Distortion-Free LLM Watermarks for Low-Entropy
-Next-Token Predictions"*, `arXiv:2506.06409v1`, under standard Lean axioms.
+Next-Token Predictions"*, `arXiv:2506.06409v2`, under standard Lean axioms.
 
 Building on Massart's tight Dvoretzky–Kiefer–Wolfowitz inequality
 (`ProbabilityTheory.measureReal_kolmogorovSmirnovDist_ge_dkwRadius_le` with
@@ -33,7 +33,8 @@ and the shifted-DKW analysis in `Papers.arxiv_2506_06409.HeavyWaterDKWAnalysis`,
 1. `nonasymptotic_twoToken_detectionGap_bound_sharp`: sharp finite-$k$ two-token lower bound with
    probability at least $1 - \delta - \delta_{\mathrm{ks}}$, retaining the fractional $(r+1)$-th
    boundary quantile directly.
-2. `nonasymptotic_twoToken_detectionGap_bound`: exact Remark 1 / `eq:detection-lb` lower bound
+2. `nonasymptotic_twoToken_detectionGap_bound`: exact Remark 2 / Theorem 5 (`eq:detection-lb`)
+   lower bound
    $\frac{1}{k}\sum_{t=0}^{r-1} Q_\Delta(1 - t/k - \eta_k(\delta_{\mathrm{ks}})) -
    (2\varepsilon_k(\delta) + t_*(\delta') / k)$ with failure probability at most
    $\delta + \delta' + \delta_{\mathrm{ks}}$ for all $\delta, \delta' \in (0, 1)$ and
@@ -43,14 +44,17 @@ and the shifted-DKW analysis in `Papers.arxiv_2506_06409.HeavyWaterDKWAnalysis`,
 
 ## Source correspondence
 
-- `appendix.tex` Section B.5, Remark 1 / Theorem `thm:detection-lb` (lines 919–953).
+- `appendix.tex` Section B.5, Remark 2 / Theorem 5 (`thm:detection-lb`, lines 919–953).
 
 ## Formalization Notes
 
-None.
+See `README.md#formalization-notes`: `nonasymptotic_twoToken_detectionGap_bound`,
+`nonasymptotic_twoToken_detectionGap_bound_sharp`, and `nonasymptotic_worstCaseDetectionGap_bound`
+explicitly assume `0 < 1 - lam - dkwRadius k δ_ks` so every quantile argument stays strictly
+inside `(0, 1)`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_06409
 
@@ -133,7 +137,8 @@ theorem nonasymptotic_twoToken_detectionGap_bound_sharp {Ω ι : Type*} [Measura
   linarith
 
 /-- **Unconditional finite-$k$ two-token detection gap lower bound (`appendix.tex:940-949`,
-Remark `thm:detection-lb`)**: reproduces the exact Remark 1 / `eq:detection-lb` lower bound
+Remark 2 / Theorem 5 `thm:detection-lb`)**: reproduces the exact Remark 2 / Theorem 5
+(`eq:detection-lb`) lower bound
 $\frac{1}{k}\sum_{t=0}^{r-1} Q_\Delta(1 - t/k - \eta_k(\delta_{\mathrm{ks}})) -
 (2\varepsilon_k(\delta) + t_*(\delta') / k)$ with Massart's tight DKW radius
 $\eta_k(\delta_{\mathrm{ks}}) = \sqrt{\log(2/\delta_{\mathrm{ks}})/(2k)}$ and failure
@@ -426,5 +431,173 @@ theorem nonasymptotic_worstCaseDetectionGap_bound {Ω ι : Type*} [MeasurableSpa
   linarith [measureReal_mono (μ := P) hgood]
 
 end NonAsymptoticBounds
+
+/-- Unconditional non-vacuity witness instantiating both
+`nonasymptotic_twoToken_detectionGap_bound` and `nonasymptotic_worstCaseDetectionGap_bound` on the
+non-degenerate Rademacher product space `(Fin 100 → Fin 2 → Bool)` with $\lambda = 1/2$,
+$\nu = b = 1$, $\delta = \delta_{\mathrm{ks}} = 1/8$, and $\delta' = 1/4$, showing that all
+joint hypotheses are simultaneously satisfied with strictly positive probability guarantees `≥ 1/2`.
+-/
+theorem nonasymptotic_twoToken_and_worstCase_witness :
+    let μBool : Measure Bool := (PMF.uniformFintype Bool).toMeasure
+    let μPair : Measure (Fin 2 → Bool) := Measure.pi (fun _ : Fin 2 ↦ μBool)
+    let P : Measure (Fin 100 → Fin 2 → Bool) := Measure.pi (fun _ : Fin 100 ↦ μPair)
+    let r : Bool → ℝ := fun t ↦ if t then 1 else -1
+    let μΔ : Measure ℝ := ((μBool.map r).prod (μBool.map r)).map (fun p : ℝ × ℝ ↦ p.1 - p.2)
+    let Z : Fin 100 → Fin 2 → (Fin 100 → Fin 2 → Bool) → ℝ := fun s i ω ↦ r (ω s i)
+    let η := dkwRadius 100 (1 / 8)
+    let rflr := Nat.floor ((1 / 2 : ℝ) * (100 : ℝ))
+    (1 / 2 : ℝ) ≤ P.real {ω |
+      (100 : ℝ)⁻¹ * (∑ t : Fin rflr, μΔ.quantile (1 - (t.1 : ℝ) / (100 : ℝ) - η)) -
+        (2 * subexpMeanRadius 1 1 (1 / 8) 100 + subexpTailRadius 1 1 (1 / 4) / (100 : ℝ)) ≤
+      detectionGapAt (fun x s ↦ Z s x ω)
+        (spikeDist (0 : Fin 2) 1 (by decide) (1 / 2) (by norm_num) (by norm_num))} ∧
+    (1 / 2 : ℝ) ≤ P.real {ω |
+      (100 : ℝ)⁻¹ * (∑ t : Fin rflr, μΔ.quantile (1 - (t.1 : ℝ) / (100 : ℝ) - η)) +
+        ((1 / 2 : ℝ) - (rflr : ℝ) / (100 : ℝ)) * μΔ.quantile (1 - (1 / 2 : ℝ) - η) -
+        2 * subexpMeanRadius 1 1 (1 / 8) 100 ≤
+      worstCaseDetectionGap (fun i s ↦ Z s i ω) (1 / 2)} := by
+  dsimp only
+  set μBool : Measure Bool := (PMF.uniformFintype Bool).toMeasure
+  set μPair : Measure (Fin 2 → Bool) := Measure.pi (fun _ : Fin 2 ↦ μBool)
+  set P : Measure (Fin 100 → Fin 2 → Bool) := Measure.pi (fun _ : Fin 100 ↦ μPair)
+  let r : Bool → ℝ := fun t ↦ if t then 1 else -1
+  let μΔ : Measure ℝ := ((μBool.map r).prod (μBool.map r)).map (fun p : ℝ × ℝ ↦ p.1 - p.2)
+  let Z : Fin 100 → Fin 2 → (Fin 100 → Fin 2 → Bool) → ℝ := fun s i ω ↦ r (ω s i)
+  have hr_meas : Measurable r := Measurable.of_discrete
+  have hsub_meas : Measurable (fun p : ℝ × ℝ ↦ p.1 - p.2) := measurable_fst.sub measurable_snd
+  have : IsProbabilityMeasure μBool := PMF.toMeasure.isProbabilityMeasure _
+  have : IsProbabilityMeasure μPair := inferInstance
+  have : IsProbabilityMeasure P := inferInstance
+  have : IsProbabilityMeasure μΔ :=
+    ⟨by rw [Measure.map_apply hsub_meas MeasurableSet.univ, Set.preimage_univ, measure_univ]⟩
+  have hmeas : ∀ s i, Measurable (Z s i) := fun s i ↦
+    hr_meas.comp ((measurable_pi_apply i).comp (measurable_pi_apply s))
+  have hpos : 0 < 1 - (1 / 2 : ℝ) - dkwRadius 100 (1 / 8) := by
+    rw [dkwRadius_def]
+    have hlog16 : Real.log (2 / (1 / 8 : ℝ)) ≤ 15 := by
+      have h := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 2 / (1 / 8) by norm_num)
+      linarith
+    have hquot : Real.log (2 / (1 / 8 : ℝ)) / (2 * (100 : ℝ)) < 1 / 4 := by
+      have : Real.log (2 / (1 / 8 : ℝ)) / (2 * (100 : ℝ)) ≤ 15 / 200 := by linarith
+      linarith
+    have hsq4 : Real.sqrt 4 = 2 := by
+      rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+    have hsqrt : Real.sqrt (Real.log (2 / (1 / 8 : ℝ)) / (2 * (100 : ℝ))) < 1 / 2 := by
+      calc Real.sqrt (Real.log (2 / (1 / 8 : ℝ)) / (2 * (100 : ℝ)))
+          < Real.sqrt (1 / 4) :=
+            Real.sqrt_lt_sqrt (div_nonneg (Real.log_nonneg (by norm_num)) (by norm_num)) hquot
+        _ = 1 / 2 := by norm_num [hsq4]
+    linarith
+  have heval_s : ∀ s : Fin 100, MeasurePreserving (fun ω : Fin 100 → Fin 2 → Bool ↦ ω s) P μPair :=
+    fun s ↦ measurePreserving_eval (fun _ : Fin 100 ↦ μPair) s
+  have heval_i : ∀ i : Fin 2, MeasurePreserving (fun v : Fin 2 → Bool ↦ v i) μPair μBool :=
+    fun i ↦ measurePreserving_eval (fun _ : Fin 2 ↦ μBool) i
+  have hmap_single : ∀ s i, P.map (Z s i) = μBool.map r := fun s i ↦ by
+    have hm1 : P.map (Z s i) = (P.map (fun ω ↦ ω s)).map (fun v ↦ r (v i)) := by
+      symm
+      exact Measure.map_map (hr_meas.comp (measurable_pi_apply i)) (measurable_pi_apply s)
+    rw [hm1, (heval_s s).map_eq]
+    have hm2 : μPair.map (fun v ↦ r (v i)) = (μPair.map (fun v ↦ v i)).map r := by
+      symm
+      exact Measure.map_map hr_meas (measurable_pi_apply i)
+    rw [hm2, (heval_i i).map_eq]
+  have hpair_μ : ∀ i j : Fin 2, i ≠ j →
+      μPair.map (fun v ↦ (r (v i), r (v j))) = (μBool.map r).prod (μBool.map r) := by
+    intro i j hij
+    have hi_pair : iIndepFun (fun t (v : Fin 2 → Bool) ↦ r (v t)) μPair :=
+      iIndepFun_pi (fun _ ↦ hr_meas.aemeasurable)
+    have hind : IndepFun (fun v : Fin 2 → Bool ↦ r (v i)) (fun v ↦ r (v j)) μPair :=
+      hi_pair.indepFun hij
+    have hmi : Measurable (fun v : Fin 2 → Bool ↦ r (v i)) :=
+      hr_meas.comp (measurable_pi_apply i)
+    have hmj : Measurable (fun v : Fin 2 → Bool ↦ r (v j)) :=
+      hr_meas.comp (measurable_pi_apply j)
+    rw [hind.map_prod_eq_prod_map_map hmi.aemeasurable hmj.aemeasurable]
+    have h1 : μPair.map (fun v : Fin 2 → Bool ↦ r (v i)) = μBool.map r := by
+      have hm1 : μPair.map (fun v : Fin 2 → Bool ↦ r (v i)) =
+          (μPair.map (fun v ↦ v i)).map r := by
+        symm
+        exact Measure.map_map hr_meas (measurable_pi_apply i)
+      rw [hm1, (heval_i i).map_eq]
+    have h2 : μPair.map (fun v : Fin 2 → Bool ↦ r (v j)) = μBool.map r := by
+      have hm2 : μPair.map (fun v : Fin 2 → Bool ↦ r (v j)) =
+          (μPair.map (fun v ↦ v j)).map r := by
+        symm
+        exact Measure.map_map hr_meas (measurable_pi_apply j)
+      rw [hm2, (heval_i j).map_eq]
+    rw [h1, h2]
+  have hpair : ∀ s i j, i ≠ j → IndepFun (Z s i) (Z s j) P := fun s i j hij ↦ by
+    rw [indepFun_iff_map_prod_eq_prod_map_map (hmeas s i).aemeasurable (hmeas s j).aemeasurable]
+    have hm : P.map (fun ω ↦ (Z s i ω, Z s j ω)) =
+        (P.map (fun ω ↦ ω s)).map (fun v ↦ (r (v i), r (v j))) := by
+      symm
+      exact Measure.map_map
+        ((hr_meas.comp (measurable_pi_apply i)).prodMk (hr_meas.comp (measurable_pi_apply j)))
+        (measurable_pi_apply s)
+    rw [hm, (heval_s s).map_eq, hpair_μ i j hij, hmap_single s i, hmap_single s j]
+  have hmap : ∀ s i j, i ≠ j → P.map (fun ω ↦ Z s i ω - Z s j ω) = μΔ := fun s i j hij ↦ by
+    have hm1 : P.map (fun ω ↦ Z s i ω - Z s j ω) =
+        (P.map (fun ω ↦ ω s)).map (fun v ↦ r (v i) - r (v j)) := by
+      symm
+      exact Measure.map_map
+        ((hr_meas.comp (measurable_pi_apply i)).sub (hr_meas.comp (measurable_pi_apply j)))
+        (measurable_pi_apply s)
+    rw [hm1, (heval_s s).map_eq]
+    have hm2 : μPair.map (fun v : Fin 2 → Bool ↦ r (v i) - r (v j)) =
+        (μPair.map (fun v ↦ (r (v i), r (v j)))).map (fun p : ℝ × ℝ ↦ p.1 - p.2) := by
+      symm
+      exact Measure.map_map hsub_meas
+        ((hr_meas.comp (measurable_pi_apply i)).prodMk (hr_meas.comp (measurable_pi_apply j)))
+    rw [hm2, hpair_μ i j hij]
+  have hcol : iIndepFun (fun s ω i ↦ Z s i ω) P := by
+    have hX : ∀ _ : Fin 100, AEMeasurable (fun (v : Fin 2 → Bool) (i : Fin 2) ↦ r (v i)) μPair :=
+      fun _ ↦ (measurable_pi_iff.mpr fun i ↦ hr_meas.comp (measurable_pi_apply i)).aemeasurable
+    simpa [Z] using iIndepFun_pi hX
+  have hcol01 : iIndepFun (fun s ω ↦ Z s 0 ω - Z s 1 ω) P :=
+    hcol.comp (fun _ v ↦ v 0 - v 1) fun _ ↦ (measurable_pi_apply 0).sub (measurable_pi_apply 1)
+  have hident : ∀ s, IdentDistrib (Z s 0) (Z s 1) P P := fun s ↦
+    ⟨(hmeas s 0).aemeasurable, (hmeas s 1).aemeasurable, by rw [hmap_single, hmap_single]⟩
+  have hint_eq_zero : ∀ s i, P[Z s i] = 0 := fun s i ↦ by
+    change ∫ ω, id (Z s i ω) ∂P = 0
+    rw [← integral_map (hmeas s i).aemeasurable aestronglyMeasurable_id, hmap_single s i,
+      integral_map hr_meas.aemeasurable aestronglyMeasurable_id]
+    change ∫ t, r t ∂μBool = 0
+    rw [integral_fintype Integrable.of_finite]
+    simp [Measure.real_def, μBool, r, PMF.uniformFintype_apply]
+  have hsub : ∀ s i, HasCenteredSubexpMGF (Z s i) 1 1 P := fun s i ↦ by
+    have hmZ : Measurable (Z s i) := hmeas s i
+    have hmean_Z : P[Z s i] = 0 := hint_eq_zero s i
+    have hIcc : ∀ᵐ ω ∂P, Z s i ω ∈ Set.Icc (-1 : ℝ) 1 := ae_of_all P fun ω ↦ by
+      dsimp only [Z, r]
+      cases ω s i <;> simp
+    have hsubg := hasSubgaussianMGF_of_mem_Icc_of_integral_eq_zero hmZ.aemeasurable hIcc hmean_Z
+    have hc : ((‖(1 : ℝ) - (-1 : ℝ)‖₊ / 2) ^ 2 : ℝ≥0) = 1 := by
+      ext; norm_num
+    rw [hc] at hsubg
+    have hsubg' : HasSubgaussianMGF (fun ω ↦ Z s i ω - P[Z s i]) 1 P := by
+      simpa [hmean_Z] using hsubg
+    simpa [Real.sqrt_one] using hasCenteredSubexpMGF_of_hasSubgaussianMGF hsubg' 1
+  have hmean : ∀ s i j, P[Z s i] = P[Z s j] := fun s i j ↦ by
+    rw [hint_eq_zero s i, hint_eq_zero s j]
+  refine ⟨?_, ?_⟩
+  · have h1 := nonasymptotic_twoToken_detectionGap_bound (0 : Fin 2) 1 (by decide)
+      (P := P) (μΔ := μΔ) (Z := Z) (lam := 1 / 2) (ν := 1) (b := 1)
+      (δ := 1 / 8) (δ' := 1 / 4) (δ_ks := 1 / 8)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      hpos (fun s ↦ hmeas s 0) (fun s ↦ hmeas s 1) hcol01 (fun s ↦ hpair s 0 1 (by decide))
+      hident (fun s ↦ hsub s 0) (fun s ↦ hmap s 0 1 (by decide))
+    simpa only [Nat.cast_ofNat] using (show (1 / 2 : ℝ) ≤ _ from le_trans (by norm_num) h1)
+  · have h2 := nonasymptotic_worstCaseDetectionGap_bound
+      (P := P) (μΔ := μΔ) (Z := Z) (lam := 1 / 2) (ν := 1) (b := 1)
+      (δ := 1 / 8) (δ_ks := 1 / 8)
+      ⟨by norm_num, by norm_num⟩ (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      hpos hmeas hcol hpair hmean hsub hmap
+    have hcard : ((Fintype.card (Fin 2) * (Fintype.card (Fin 2) - 1) : ℕ) : ℝ) = 2 := by
+      simp
+    rw [hcard] at h2
+    simpa only [Nat.cast_ofNat] using (show (1 / 2 : ℝ) ≤ _ from le_trans (by norm_num) h2)
 
 end Papers.arxiv_2506_06409

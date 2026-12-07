@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sanjay Chandrasekaran, Catalin Arghir,
    Pieder Joerg, Florian Doerfler, Silvia Mastellone, "Reactive power flow optimization in AC
-   drive systems", arXiv:2504.10360 (v1), https://arxiv.org/abs/2504.10360. Original paper
+   drive systems", arXiv:2504.10360 (v2), https://arxiv.org/abs/2504.10360. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 # Drive System Model, Power-Invariant Transformations, and Energy Balance
 
 This module formalizes Section II.A–B of Chandrasekaran et al.,
-*Reactive power flow optimization in AC drive systems* (`arXiv:2504.10360v1`), using
+*Reactive power flow optimization in AC drive systems* (`arXiv:2504.10360v2`), using
 `EuclideanSpace ℝ (Fin 2)`, `EuclideanSpace ℝ (Fin 3)`, `Matrix.toEuclideanLin`,
 `Matrix.toEuclideanCLM`, and `GameTheory.planarSkew`.
 

@@ -1,14 +1,16 @@
-# Reactive Power Flow Optimization in AC Drive Systems (`arXiv:2504.10360v1`)
+# Reactive Power Flow Optimization in AC Drive Systems (`arXiv:2504.10360v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Sanjay Chandrasekaran, Catalin Arghir, Pieder Jörg, Florian Dörfler, and
-Silvia Mastellone, *Reactive power flow optimization in AC drive systems* (`arXiv:2504.10360v1`,
+Silvia Mastellone, *Reactive power flow optimization in AC drive systems* (`arXiv:2504.10360v2`,
 2025).
 
 ## Formalization Notes
 
 This note records mathematical discrepancies identified in the compiled LaTeX source of
 Sanjay Chandrasekaran, Catalin Arghir, Pieder Jörg, Florian Dörfler, and Silvia Mastellone,
-*Reactive power flow optimization in AC drive systems* (`arXiv:2504.10360v1`,
+*Reactive power flow optimization in AC drive systems* (`arXiv:2504.10360v2`,
 `control.tex` and `CDC2025.tex`), together with their repairs and
 formal counterexamples in `Papers/arxiv_2504_10360/WitnessesAndErrata.lean`.
 
@@ -116,7 +118,7 @@ formal counterexamples in `Papers/arxiv_2504_10360/WitnessesAndErrata.lean`.
 - **Title**: *Reactive power flow optimization in AC drive systems*
 - **Author(s)**: Sanjay Chandrasekaran, Catalin Arghir, Pieder Jörg, Florian Dörfler, Silvia Mastellone
 - **Copyright**: Copyright © 2025 Sanjay Chandrasekaran, Catalin Arghir, Pieder Jörg, Florian Dörfler, Silvia Mastellone (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.10360 (`arXiv:2504.10360v1`); arXiv eess.SY (2025)
+- **Source**: https://arxiv.org/abs/2504.10360 (`arXiv:2504.10360v2`); arXiv eess.SY (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

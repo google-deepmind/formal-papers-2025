@@ -1,5 +1,7 @@
 # The Generalized Skew Spectrum of Graphs (`arXiv:2505.23609v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, algorithms, invariance theorems, sparsity results, and complexity/entry-count bounds in Armando Bellante, Martin Plávala, and Alessandro Luongo, *The Generalized Skew Spectrum of Graphs* (`arXiv:2505.23609v1`).
 
 ## Formalization Notes

@@ -17,7 +17,7 @@ public import PaperLib.Combinatorics.Polymatroid.InducedMatroid
 
 Formalization of the core combinatorial predicates, polymatroid classes, restriction bridges, and
 bundled BK-set lattice carrier from the Introduction (`260213.tex`, ll. 132–150) of Vladislav
-Pokidkin, *Combinatorics behind discriminants of polynomial systems* (`arXiv:2509.02963v1`,
+Pokidkin, *Combinatorics behind discriminants of polynomial systems* (`arXiv:2509.02963v2`,
 `260213.tex` revision dated 2026-02-14).
 
 ## Main declarations

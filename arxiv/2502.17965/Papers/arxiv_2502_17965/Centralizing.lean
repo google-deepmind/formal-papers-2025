@@ -3,8 +3,8 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Gurninder Singh Sandhu and Nadeem Ur Rehman,
-"On derivations and semiprime ideal of rings", arXiv:2502.17965v2 (2025-11-26),
-https://arxiv.org/abs/2502.17965v2. Original paper copyright (c) 2025 Gurninder Singh Sandhu and
+"On derivations and semiprime ideal of rings", arXiv:2502.17965v3 (2025-11-26),
+https://arxiv.org/abs/2502.17965v3. Original paper copyright (c) 2025 Gurninder Singh Sandhu and
 Nadeem Ur Rehman, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -26,7 +26,7 @@ import Mathlib.Tactic.NormNum
 # Centralizing Commutator Identities for Derivations on Semiprime Ideals
 
 This module formalizes the semiprime-ideal centralizing Engel theorem and its semiprime- and
-prime-ring corollaries from Section 2 of Sandhu and Rehman (`arXiv:2502.17965v2`, 2025-11-26).
+prime-ring corollaries from Section 2 of Sandhu and Rehman (`arXiv:2502.17965v3`, 2025-11-26).
 
 Given a (possibly non-unital) associative ring $R$, a two-sided ideal $I$, a semiprime two-sided
 ideal $T$ such that $R / T$ is $2$-torsion-free, and a derivation $d : R \to R$ such that the
@@ -68,14 +68,14 @@ centralizing on $R$ vanishes identically.
 
 ## Source correspondence
 
-- `arXiv:2502.17965v2`, Theorem 2.5 (`arXiv.tex`, lines 231--271):
+- `arXiv:2502.17965v3`, Theorem 2.5 (`arXiv.tex`, lines 231--271):
   `Papers.arxiv_2502_17965.isIdealCommutingOn_of_forall_mk_lie_lie_mem_center`,
   `Papers.arxiv_2502_17965.isIdealCommutingOn_of_forall_lie_lie_lie_mem`.
-- `arXiv:2502.17965v2`, Corollary 2.6 (`arXiv.tex`, lines 273--275):
+- `arXiv:2502.17965v3`, Corollary 2.6 (`arXiv.tex`, lines 273--275):
   `Papers.arxiv_2502_17965.isCommutingOn_and_apply_mem_center_of_lie_isCentralizingOn`,
   `Papers.arxiv_2502_17965.isCommutingOn_and_apply_mem_center_of_lie_isCentralizingOn_univ`,
   `Papers.arxiv_2502_17965.exists_lie_isCentralizingOn_ideal_not_apply_mem_center`.
-- `arXiv:2502.17965v2`, Corollary 2.7 and preceding remark (`arXiv.tex`, lines 277--281):
+- `arXiv:2502.17965v3`, Corollary 2.7 and preceding remark (`arXiv.tex`, lines 277--281):
   `Papers.arxiv_2502_17965.eq_zero_of_lie_isCentralizingOn_univ`,
   `Papers.arxiv_2502_17965.eq_zero_of_lie_isCentralizingOn_univ_nonUnital`,
   `Papers.arxiv_2502_17965.eq_zero_of_lie_isCentralizingOn_matrix_zmod_three`.

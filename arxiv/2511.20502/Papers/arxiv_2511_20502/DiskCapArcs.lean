@@ -24,7 +24,7 @@ of boundary points for hyperbolic inner functions"* (`arXiv:2511.20502`): disk-c
 circle arcs under `moebiusAtOriginInv`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -34,15 +34,15 @@ open scoped ComplexConjugate ENNReal NNReal Real
 namespace Papers.arxiv_2511_20502
 
 /-- Disk-cap arc `D(p, r) ∩ ∂𝔻` on `Complex.unitCircleSet`. -/
-def unitCircleDiskCap (p : ℂ) (r : ℝ) : Set ℂ :=
+@[expose] def unitCircleDiskCap (p : ℂ) (r : ℝ) : Set ℂ :=
   Metric.ball p r ∩ Complex.unitCircleSet
 
 /-- Half-central-angle `δ(r) = 2 arcsin(r / 2)` of a chord of length `r ∈ (0, 2)` on `∂𝔻`. -/
-def halfChordAngle (r : ℝ) : ℝ :=
+@[expose] def halfChordAngle (r : ℝ) : ℝ :=
   2 * Real.arcsin (r / 2)
 
 /-- Open annulus `A(p; a, b) = {z : ℂ | a < ‖z - p‖ ∧ ‖z - p‖ < b}` (`main.tex:95`). -/
-def openAnnulus (p : ℂ) (a b : ℝ) : Set ℂ :=
+@[expose] def openAnnulus (p : ℂ) (a b : ℝ) : Set ℂ :=
   {z : ℂ | a < ‖z - p‖ ∧ ‖z - p‖ < b}
 
 theorem unitCircleDiskCap_def (p : ℂ) (r : ℝ) :

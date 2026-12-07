@@ -1,5 +1,7 @@
 # Neighborly Boxes and Strings with Jokers; Constructions and Asymptotics (`arXiv:2508.20648v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Neighborly boxes and strings with jokers; constructions and asymptotics* (`arXiv:2508.20648v1`) by Jarosław Grytczuk, Andrzej P. Kisielewicz, and Krzysztof Przesławski.
 
 Every compiled mathematical definition, lemma, proposition, theorem, and corollary in `Boxes_n_d-s,d__28.08.tex` is proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms, zero megatheorems, and zero `sorry`s.

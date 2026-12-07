@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ben Green, Mehtaab Sawhney, "Bounds for
-   monochromatic solutions to $\{x+y,xy\}$", arXiv:2511.09365, https://arxiv.org/abs/2511.09365v1.
+   monochromatic solutions to $\{x+y,xy\}$", arXiv:2511.09365, https://arxiv.org/abs/2511.09365v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Data.Fintype.Pi
 # Auxiliary Lemmas for the Inverse Theorem
 
 This module develops the combinatorial, multiplicative-averaging, and subdyadic-foliation lemmas
-required in the proof of the inverse theorem (Section 5 of Green and Sawhney, `arXiv:2511.09365v1`).
+required in the proof of the inverse theorem (Section 5 of Green and Sawhney, `arXiv:2511.09365v2`).
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ required in the proof of the inverse theorem (Section 5 of Green and Sawhney, `a
 
 ## Source correspondence
 
-`sums-products-main.tex` (`arXiv:2511.09365v1`), Section 5:
+`sums-products-main.tex` (`arXiv:2511.09365v2`), Section 5:
 * `\label{coprimality-lem}` (lines 550–562): `coprimality_lem`.
 * `\label{eq302}` (lines 588–591, 692–694, 706): `logAvg_lcm_sub_mul_dvd_le`,
   `logAvg_gcd_ne_one_re_le`, `norm_logAvg_gcd_ne_one_le`.

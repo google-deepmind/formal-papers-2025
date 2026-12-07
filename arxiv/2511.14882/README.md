@@ -1,5 +1,7 @@
 # Exact Learning of Weighted Graphs Using Composite Queries (`arXiv:2511.14882`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Michael T. Goodrich, Songyu Liu, and Ioannis Panageas,
 *"Exact Learning of Weighted Graphs Using Composite Queries"* (`arXiv:2511.14882`,
 DOI `10.1007/978-3-031-98740-3_8`).
@@ -13,7 +15,7 @@ proved unconditionally in `namespace Papers.arxiv_2511_14882` under standard Lea
 - **Title**: *Exact Learning of Weighted Graphs Using Composite Queries*
 - **Author(s)**: Michael T. Goodrich, Songyu Liu, Ioannis Panageas
 - **Copyright**: Copyright © 2025 Michael T. Goodrich, Songyu Liu, Ioannis Panageas (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.14882 (`arXiv:2511.14882`); DOI: https://doi.org/10.1007/978-3-031-98740-3_8
+- **Source**: https://arxiv.org/abs/2511.14882 (`arXiv:2511.14882v1`); DOI: https://doi.org/10.1007/978-3-031-98740-3_8
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

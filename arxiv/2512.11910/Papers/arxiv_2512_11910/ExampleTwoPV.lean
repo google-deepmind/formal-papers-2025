@@ -13,13 +13,9 @@ public import PaperLib.Analysis.SpecialFunctions.HyperbolicSecant
 public import PaperLib.MeasureTheory.Integral.CauchyPrincipalValue
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Topology.Algebra.InfiniteSum.Defs
-public import Papers.arxiv_2512_11910.AlgebraicIdentities
 public import Papers.arxiv_2512_11910.BranchCalculus
 public import Papers.arxiv_2512_11910.Defs
-public import Papers.arxiv_2512_11910.ExampleTwo
-public import Papers.arxiv_2512_11910.ExampleTwoPVBranchLimit
 public import Papers.arxiv_2512_11910.ExampleTwoPVHelpers
-public import Papers.arxiv_2512_11910.ExampleTwoPVSeries
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
@@ -29,7 +25,11 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
+import Papers.arxiv_2512_11910.AlgebraicIdentities
+import Papers.arxiv_2512_11910.ExampleTwo
+import Papers.arxiv_2512_11910.ExampleTwoPVBranchLimit
 import Papers.arxiv_2512_11910.ExampleTwoPVReduction
+import Papers.arxiv_2512_11910.ExampleTwoPVSeries
 
 /-!
 # Cauchy Principal Value Reduction for Example 2

@@ -40,6 +40,7 @@ Exact block-product decomposition of the limiting subdifferential `∂L_ρ`, ste
 - `Papers.arxiv_2503_01060.ConstrainedOptProblem.exists_gradXPsiRho_lip_on_compact`:
   Lipschitz bound for `∇_x ψ_ρ` on compact primal sets `Sx`, `Sy` and dual balls.
 - `Papers.arxiv_2503_01060.ConstrainedOptProblem.subdiff_augLag_bound`,
+  `Papers.arxiv_2503_01060.ConstrainedOptProblem.subdiff_augLag_bound_components`,
   `Papers.arxiv_2503_01060.ConstrainedOptProblem.subdiff_augLag_bound_of_compact`:
   stepwise norm bound `‖v_{k+1}‖ ≤ c ‖z_{k+1} - z_k‖` on `∂L_ρ(z_{k+1})`.
 
@@ -444,6 +445,208 @@ theorem subdiff_augLag_bound {ρ β₀ θ₀ βMax θMax α σ Lf Lh LF MF Lψ :
     exact mul_le_mul_of_nonneg_left hdl_le (inv_nonneg.2 hseq.rho_pos.le)
   refine ⟨pdMk vx vy vlam, hv_mem, (norm_pdMk_le_add vx vy vlam).trans ?_⟩
   rw [subdiffBoundConst_def]; linarith
+
+/-- Componentwise stepwise bound on a limiting subgradient `(vx, vy, vlam) ∈ ∂L_ρ(z_{k+1})`
+tracking `‖Δx_{k+1}‖`, `‖Δy_{k+1}‖`, and `‖Δλ_{k+1}‖` separately under Remark 1's `MF`, `Mw`
+hypotheses. -/
+theorem subdiff_augLag_bound_components {ρ β₀ θ₀ βMax θMax α σ Lf Lh LF MF Mw : ℝ}
+    {Sx : Set (EuclideanSpace ℝ (Fin n))} {Sy : Set (EuclideanSpace ℝ (Fin p))}
+    {x : ℕ → EuclideanSpace ℝ (Fin n)} {y : ℕ → EuclideanSpace ℝ (Fin p)}
+    {lam : ℕ → EuclideanSpace ℝ (Fin m)} {β θ : ℕ → ℝ}
+    (hseq : P.IsILADMMSeq ρ β₀ θ₀ βMax θMax α x y lam β θ)
+    (hsmooth : P.SatisfiesSmoothAssump Sx Sy σ Lf Lh LF)
+    (hxS : ∀ k, x k ∈ Sx) (hyS : ∀ k, y k ∈ Sy)
+    (hf_diff : ∀ k, ContDiffAt ℝ 1 P.f (x k)) (hh_diff : ∀ k, ContDiffAt ℝ 1 P.h (y k))
+    (hF_diff : ∀ k, ContDiffAt ℝ 1 P.F (x k)) (hMF : ∀ k, ‖fderiv ℝ P.F (x k)‖ ≤ MF)
+    (hF_lip : ∀ k, ‖P.F (x (k + 1)) - P.F (x k)‖ ≤ MF * ‖x (k + 1) - x k‖)
+    (hMw : ∀ k, ‖lam k + ρ • P.residual (x k) (y k)‖ ≤ Mw) (k : ℕ) :
+    ∃ vx vy vlam,
+      pdMk vx vy vlam ∈ VariationalAnalysis.innerLimitingSubdiff (P.augLag ρ)
+        (pdMk (x (k + 1)) (y (k + 1)) (lam (k + 1))) ∧
+      ‖vx‖ ≤ (Lf + LF * Mw + 2 * ρ * MF ^ 2 + βMax + α) * ‖x (k + 1) - x k‖ +
+        ρ * MF * ‖matrixCLM P.G‖ * ‖y (k + 1) - y k‖ + MF * ‖lam (k + 1) - lam k‖ ∧
+      ‖vy‖ ≤ (Lh + θMax) * ‖y (k + 1) - y k‖ + ‖matrixCLM P.G‖ * ‖lam (k + 1) - lam k‖ ∧
+      ‖vy + (θ (k + 1) / 4) • (y (k + 1) - y k)‖ ≤
+        (Lh + θMax + θMax / 4) * ‖y (k + 1) - y k‖ + ‖matrixCLM P.G‖ * ‖lam (k + 1) - lam k‖ ∧
+      ‖vlam‖ = ρ⁻¹ * ‖lam (k + 1) - lam k‖ := by
+  set dx := x (k + 1) - x k; set dy := y (k + 1) - y k; set dlam := lam (k + 1) - lam k
+  obtain ⟨s, hs_mem, hs_bd⟩ := hseq.step4_inexact k
+  obtain ⟨hc1_4, hfd_4⟩ :=
+    P.hasGradientAt_step4_smooth ρ (β (k + 1)) (x k) (y k) (lam k) (x (k + 1))
+  have hfun4 : (fun x' : EuclideanSpace ℝ (Fin n) ↦
+      P.linAugLag ρ x' (y k) (lam k) (x k) (y k) +
+        ((β (k + 1) / 2 * ‖x' - x k‖ ^ 2 : ℝ) : EReal)) =
+      fun x' ↦ P.g x' + ((linearizeScalar P.f x' (x k) + linearizeScalar P.h (y k) (y k) +
+        ⟪lam k, linearizeMap P.F x' (x k) + matrixCLM P.G (y k)⟫ +
+        ρ / 2 * ‖linearizeMap P.F x' (x k) + matrixCLM P.G (y k)‖ ^ 2 +
+        β (k + 1) / 2 * ‖x' - x k‖ ^ 2 : ℝ) : EReal) := by
+    ext x'; simp only [linAugLag_def, add_assoc, ← EReal.coe_add]
+  rw [VariationalAnalysis.mem_innerLimitingSubdiff_iff, hfun4,
+    VariationalAnalysis.mem_limitingSubdiff_add_coe_iff_of_contDiffAt hc1_4, hfd_4,
+    ← map_sub, ← VariationalAnalysis.mem_innerLimitingSubdiff_iff] at hs_mem
+  set corr := P.gradXPsiRho ρ (x k) (y k) (lam k) + β (k + 1) • dx +
+    ρ • ContinuousLinearMap.adjoint (fderiv ℝ P.F (x k)) (fderiv ℝ P.F (x k) dx)
+  set vx := (s - corr) + P.gradXPsiRho ρ (x (k + 1)) (y (k + 1)) (lam (k + 1))
+  set vy := (gradient P.h (y (k + 1)) - gradient P.h (y k)) +
+    matrixCLM P.G.transpose dlam - θ (k + 1) • dy
+  set vlam := P.residual (x (k + 1)) (y (k + 1))
+  have hdual_diff : dlam = ρ • vlam := by
+    dsimp [dlam, vlam]; rw [hseq.step6_dual k, add_sub_cancel_left]
+  have hvx_mem : vx - P.gradXPsiRho ρ (x (k + 1)) (y (k + 1)) (lam (k + 1)) ∈
+      VariationalAnalysis.innerLimitingSubdiff P.g (x (k + 1)) := by
+    dsimp only [vx]; rwa [add_sub_cancel_right]
+  have hvy_mem : vy - (gradient P.h (y (k + 1)) +
+      P.gradYPsiRho ρ (x (k + 1)) (y (k + 1)) (lam (k + 1))) ∈
+      VariationalAnalysis.innerLimitingNormalCone P.Y (y (k + 1)) := by
+    rw [show vy - (gradient P.h (y (k + 1)) +
+        P.gradYPsiRho ρ (x (k + 1)) (y (k + 1)) (lam (k + 1))) =
+        -gradient P.h (y k) - matrixCLM P.G.transpose (lam (k + 1)) - θ (k + 1) • dy by
+      dsimp only [vy]; rw [gradYPsiRho_def, ← hdual_diff, map_add]; abel]
+    exact P.step5_firstOrder_opt hseq k
+  have hv_mem : pdMk vx vy vlam ∈ VariationalAnalysis.innerLimitingSubdiff (P.augLag ρ)
+      (pdMk (x (k + 1)) (y (k + 1)) (lam (k + 1))) :=
+    (P.mem_innerLimitingSubdiff_augLag_iff ρ (hseq.mem_dom (k + 1)) (hseq.mem_Y (k + 1))
+      (hf_diff (k + 1)) (hh_diff (k + 1)) (hF_diff (k + 1))).2 ⟨hvx_mem, hvy_mem, rfl⟩
+  have hMF_nn : 0 ≤ MF := (norm_nonneg _).trans (hMF k)
+  have hβ_nn : 0 ≤ β (k + 1) := hseq.beta0_pos.le.trans (hseq.beta_bounds k).1
+  have hθ_nn : 0 ≤ θ (k + 1) := hseq.theta0_pos.le.trans (hseq.theta_bounds k).1
+  let w1 := lam (k + 1) + ρ • P.residual (x (k + 1)) (y (k + 1))
+  let w0 := lam k + ρ • P.residual (x k) (y k)
+  have hw_mid : ‖(1 / 2 : ℝ) • (w1 + w0)‖ ≤ Mw := by
+    rw [norm_smul, Real.norm_of_nonneg (by norm_num)]
+    linarith [norm_add_le w1 w0, hMw (k + 1), hMw k]
+  have hw_diff : ‖w1 - w0‖ ≤ ‖dlam‖ + ρ * (MF * ‖dx‖ + ‖matrixCLM P.G‖ * ‖dy‖) := by
+    have hres_split : P.residual (x (k + 1)) (y (k + 1)) - P.residual (x k) (y k) =
+        (P.F (x (k + 1)) - P.F (x k)) + matrixCLM P.G dy := by
+      simp [residual_def, dy, map_sub]; abel
+    have hres_bd : ‖P.residual (x (k + 1)) (y (k + 1)) - P.residual (x k) (y k)‖ ≤
+        MF * ‖dx‖ + ‖matrixCLM P.G‖ * ‖dy‖ := by
+      rw [hres_split]
+      exact (norm_add_le _ _).trans (add_le_add (hF_lip k) ((matrixCLM P.G).le_opNorm dy))
+    have hsplit : w1 - w0 = dlam + ρ • (P.residual (x (k + 1)) (y (k + 1)) -
+        P.residual (x k) (y k)) := by
+      dsimp only [w1, w0, dlam]; rw [smul_sub]; abel
+    rw [hsplit]
+    calc ‖dlam + ρ • (P.residual (x (k + 1)) (y (k + 1)) - P.residual (x k) (y k))‖
+        ≤ ‖dlam‖ + ‖ρ • (P.residual (x (k + 1)) (y (k + 1)) - P.residual (x k) (y k))‖ :=
+          norm_add_le _ _
+      _ = ‖dlam‖ + ρ * ‖P.residual (x (k + 1)) (y (k + 1)) - P.residual (x k) (y k)‖ := by
+          rw [norm_smul, Real.norm_of_nonneg hseq.rho_pos.le]
+      _ ≤ ‖dlam‖ + ρ * (MF * ‖dx‖ + ‖matrixCLM P.G‖ * ‖dy‖) :=
+          add_le_add le_rfl (mul_le_mul_of_nonneg_left hres_bd hseq.rho_pos.le)
+  have hgrad_diff :
+      ‖P.gradXPsiRho ρ (x (k + 1)) (y (k + 1)) (lam (k + 1)) -
+          P.gradXPsiRho ρ (x k) (y k) (lam k)‖ ≤
+        (Lf + LF * Mw + ρ * MF ^ 2) * ‖dx‖ +
+          ρ * MF * ‖matrixCLM P.G‖ * ‖dy‖ + MF * ‖dlam‖ := by
+    have hsplit : P.gradXPsiRho ρ (x (k + 1)) (y (k + 1)) (lam (k + 1)) -
+          P.gradXPsiRho ρ (x k) (y k) (lam k) =
+        (gradient P.f (x (k + 1)) - gradient P.f (x k)) +
+        ContinuousLinearMap.adjoint (fderiv ℝ P.F (x (k + 1)) - fderiv ℝ P.F (x k))
+          ((1 / 2 : ℝ) • (w1 + w0)) +
+        ContinuousLinearMap.adjoint ((1 / 2 : ℝ) • (fderiv ℝ P.F (x (k + 1)) + fderiv ℝ P.F (x k)))
+          (w1 - w0) := by
+      dsimp [w1, w0]
+      simp only [gradXPsiRho_def, map_sub, map_add, map_smul, smul_apply, add_apply, sub_apply,
+        smul_add, smul_sub]
+      module
+    rw [hsplit]
+    have h1 : ‖gradient P.f (x (k + 1)) - gradient P.f (x k)‖ ≤ Lf * ‖dx‖ :=
+      hsmooth.lip_grad_f (x (k + 1)) (hxS (k + 1)) (x k) (hxS k)
+    have h2 : ‖ContinuousLinearMap.adjoint (fderiv ℝ P.F (x (k + 1)) - fderiv ℝ P.F (x k))
+        ((1 / 2 : ℝ) • (w1 + w0))‖ ≤ LF * Mw * ‖dx‖ := by
+      calc _ ≤ ‖ContinuousLinearMap.adjoint (fderiv ℝ P.F (x (k + 1)) - fderiv ℝ P.F (x k))‖ *
+            ‖(1 / 2 : ℝ) • (w1 + w0)‖ := ContinuousLinearMap.le_opNorm _ _
+        _ = ‖fderiv ℝ P.F (x (k + 1)) - fderiv ℝ P.F (x k)‖ * ‖(1 / 2 : ℝ) • (w1 + w0)‖ := by
+            rw [ContinuousLinearMap.adjoint.norm_map]
+        _ ≤ (LF * ‖dx‖) * Mw := mul_le_mul
+            (hsmooth.lip_fderiv_F (x (k + 1)) (hxS (k + 1)) (x k) (hxS k)) hw_mid
+            (norm_nonneg _) (mul_nonneg hsmooth.LF_pos.le (norm_nonneg _))
+        _ = LF * Mw * ‖dx‖ := by ring
+    have hF_mid : ‖(1 / 2 : ℝ) • (fderiv ℝ P.F (x (k + 1)) + fderiv ℝ P.F (x k))‖ ≤ MF := by
+      rw [norm_smul, Real.norm_of_nonneg (by norm_num)]
+      linarith [norm_add_le (fderiv ℝ P.F (x (k + 1))) (fderiv ℝ P.F (x k)), hMF (k + 1), hMF k]
+    have h3 : ‖ContinuousLinearMap.adjoint
+        ((1 / 2 : ℝ) • (fderiv ℝ P.F (x (k + 1)) + fderiv ℝ P.F (x k))) (w1 - w0)‖ ≤
+        MF * (‖dlam‖ + ρ * (MF * ‖dx‖ + ‖matrixCLM P.G‖ * ‖dy‖)) := by
+      calc _ ≤ ‖ContinuousLinearMap.adjoint
+              ((1 / 2 : ℝ) • (fderiv ℝ P.F (x (k + 1)) + fderiv ℝ P.F (x k)))‖ *
+            ‖w1 - w0‖ := ContinuousLinearMap.le_opNorm _ _
+        _ = ‖(1 / 2 : ℝ) • (fderiv ℝ P.F (x (k + 1)) + fderiv ℝ P.F (x k))‖ * ‖w1 - w0‖ := by
+            rw [ContinuousLinearMap.adjoint.norm_map]
+        _ ≤ MF * (‖dlam‖ + ρ * (MF * ‖dx‖ + ‖matrixCLM P.G‖ * ‖dy‖)) :=
+            mul_le_mul hF_mid hw_diff (norm_nonneg _) hMF_nn
+    have htri1 := norm_add_le ((gradient P.f (x (k + 1)) - gradient P.f (x k)) +
+      ContinuousLinearMap.adjoint (fderiv ℝ P.F (x (k + 1)) - fderiv ℝ P.F (x k))
+        ((1 / 2 : ℝ) • (w1 + w0)))
+      (ContinuousLinearMap.adjoint
+        ((1 / 2 : ℝ) • (fderiv ℝ P.F (x (k + 1)) + fderiv ℝ P.F (x k))) (w1 - w0))
+    have htri2 := norm_add_le (gradient P.f (x (k + 1)) - gradient P.f (x k))
+      (ContinuousLinearMap.adjoint (fderiv ℝ P.F (x (k + 1)) - fderiv ℝ P.F (x k))
+        ((1 / 2 : ℝ) • (w1 + w0)))
+    linarith
+  have hvx_bd : ‖vx‖ ≤ (Lf + LF * Mw + 2 * ρ * MF ^ 2 + βMax + α) * ‖dx‖ +
+      ρ * MF * ‖matrixCLM P.G‖ * ‖dy‖ + MF * ‖dlam‖ := by
+    set Fdx := ρ • ContinuousLinearMap.adjoint (fderiv ℝ P.F (x k)) (fderiv ℝ P.F (x k) dx)
+    have hF' : ‖Fdx‖ ≤ ρ * MF ^ 2 * ‖dx‖ := by
+      have ha : ‖ContinuousLinearMap.adjoint (fderiv ℝ P.F (x k))
+          (fderiv ℝ P.F (x k) dx)‖ ≤ MF ^ 2 * ‖dx‖ := by
+        have hno := (ContinuousLinearMap.adjoint (fderiv ℝ P.F (x k))).le_opNorm
+          (fderiv ℝ P.F (x k) dx)
+        rw [ContinuousLinearMap.adjoint.norm_map] at hno
+        have hFdx := ((fderiv ℝ P.F (x k)).le_opNorm dx).trans
+          (mul_le_mul_of_nonneg_right (hMF k) (norm_nonneg _))
+        exact (hno.trans (mul_le_mul (hMF k) hFdx (norm_nonneg _) hMF_nn)).trans_eq (by ring)
+      rw [show Fdx = ρ • _ from rfl, norm_smul, Real.norm_of_nonneg hseq.rho_pos.le]
+      exact (mul_le_mul_of_nonneg_left ha hseq.rho_pos.le).trans_eq (by ring)
+    have hβ' : ‖β (k + 1) • dx‖ ≤ βMax * ‖dx‖ := by
+      rw [norm_smul, Real.norm_of_nonneg hβ_nn]
+      exact mul_le_mul_of_nonneg_right (hseq.beta_bounds k).2 (norm_nonneg _)
+    have htri1 := norm_sub_le (s + (P.gradXPsiRho ρ (x (k + 1)) (y (k + 1)) (lam (k + 1)) -
+      P.gradXPsiRho ρ (x k) (y k) (lam k)) - β (k + 1) • dx) Fdx
+    have htri2 := norm_sub_le (s + (P.gradXPsiRho ρ (x (k + 1)) (y (k + 1)) (lam (k + 1)) -
+      P.gradXPsiRho ρ (x k) (y k) (lam k))) (β (k + 1) • dx)
+    have htri3 := norm_add_le s (P.gradXPsiRho ρ (x (k + 1)) (y (k + 1)) (lam (k + 1)) -
+      P.gradXPsiRho ρ (x k) (y k) (lam k))
+    rw [show vx = s + (P.gradXPsiRho ρ (x (k + 1)) (y (k + 1)) (lam (k + 1)) -
+      P.gradXPsiRho ρ (x k) (y k) (lam k)) - β (k + 1) • dx - Fdx by
+        dsimp only [vx, corr, Fdx]; abel]
+    linarith [hs_bd]
+  have hh' := hsmooth.lip_grad_h (y (k + 1)) (hyS (k + 1)) (y k) (hyS k)
+  have hG' : ‖matrixCLM P.G.transpose dlam‖ ≤ ‖matrixCLM P.G‖ * ‖dlam‖ := by
+    have hno : ‖matrixCLM P.G.transpose‖ = ‖matrixCLM P.G‖ := by
+      rw [← adjoint_matrixCLM, ContinuousLinearMap.adjoint.norm_map]
+    simpa only [hno] using (matrixCLM P.G.transpose).le_opNorm dlam
+  have hvy_bd : ‖vy‖ ≤ (Lh + θMax) * ‖dy‖ + ‖matrixCLM P.G‖ * ‖dlam‖ := by
+    have hθ' : ‖θ (k + 1) • dy‖ ≤ θMax * ‖dy‖ := by
+      rw [norm_smul, Real.norm_of_nonneg hθ_nn]
+      exact mul_le_mul_of_nonneg_right (hseq.theta_bounds k).2 (norm_nonneg _)
+    have htri1 := norm_sub_le ((gradient P.h (y (k + 1)) - gradient P.h (y k)) +
+      matrixCLM P.G.transpose dlam) (θ (k + 1) • dy)
+    have htri2 := norm_add_le (gradient P.h (y (k + 1)) - gradient P.h (y k))
+      (matrixCLM P.G.transpose dlam)
+    dsimp only [vy]; linarith
+  have hvy_shift_bd : ‖vy + (θ (k + 1) / 4) • dy‖ ≤
+      (Lh + θMax + θMax / 4) * ‖dy‖ + ‖matrixCLM P.G‖ * ‖dlam‖ := by
+    have hθ' : ‖(θ (k + 1) - θ (k + 1) / 4) • dy‖ ≤ (θMax + θMax / 4) * ‖dy‖ := by
+      rw [norm_smul, Real.norm_of_nonneg (by linarith)]
+      exact mul_le_mul_of_nonneg_right (by linarith [(hseq.theta_bounds k).2]) (norm_nonneg _)
+    have hsplit : vy + (θ (k + 1) / 4) • dy =
+        (gradient P.h (y (k + 1)) - gradient P.h (y k)) + matrixCLM P.G.transpose dlam -
+        (θ (k + 1) - θ (k + 1) / 4) • dy := by
+      dsimp only [vy]; rw [sub_smul]; abel
+    rw [hsplit]
+    have htri1 := norm_sub_le
+      ((gradient P.h (y (k + 1)) - gradient P.h (y k)) + matrixCLM P.G.transpose dlam)
+      ((θ (k + 1) - θ (k + 1) / 4) • dy)
+    have htri2 := norm_add_le (gradient P.h (y (k + 1)) - gradient P.h (y k))
+      (matrixCLM P.G.transpose dlam)
+    linarith
+  have hvlam_bd : ‖vlam‖ = ρ⁻¹ * ‖dlam‖ := by
+    rw [show vlam = ρ⁻¹ • dlam by
+        rw [hdual_diff, smul_smul, inv_mul_cancel₀ hseq.rho_pos.ne', one_smul],
+      norm_smul, Real.norm_of_nonneg (inv_nonneg.2 hseq.rho_pos.le)]
+  exact ⟨vx, vy, vlam, hv_mem, hvx_bd, hvy_bd, hvy_shift_bd, hvlam_bd⟩
 
 private lemma exists_mw_bound_on_compact (ρ : ℝ) (hρ : 0 ≤ ρ)
     {Sx : Set (EuclideanSpace ℝ (Fin n))} {Sy : Set (EuclideanSpace ℝ (Fin p))}

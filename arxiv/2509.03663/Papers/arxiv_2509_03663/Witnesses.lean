@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rudi Brits, Muhammad Hassen, Cheick Toure,
    "The Multiplicative Kowalski-Slodkowski Theorem for Hermitian Algebras", arXiv:2509.03663,
-   https://arxiv.org/abs/2509.03663v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2509.03663v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Normed.Algebra.TrivSqZeroExt
 import Mathlib.RingTheory.Jacobson.Ideal
 
 /-!
-# Intended-Domain Non-Vacuity Witnesses (`arXiv:2509.03663v1`)
+# Intended-Domain Non-Vacuity Witnesses (`arXiv:2509.03663v2`)
 
 This module provides concrete intended-domain non-vacuity witnesses for the multiplicative
 Kowalski–Słodkowski theorems formalized in `Papers/arxiv_2509_03663/MainTheorem.lean`:

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: José A. Carrillo, Young-Pil Choi, Dowan Koo,
    Oliver Tse, "Exponential and algebraic decay in Euler--alignment system with nonlocal
-   interaction forces", arXiv:2510.14123, https://arxiv.org/abs/2510.14123v1. Original paper
+   interaction forces", arXiv:2510.14123, https://arxiv.org/abs/2510.14123v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -59,17 +59,19 @@ regularity of `φ` at the origin.
 - `lem_psi_avg_antitone`, `lem_psi_avg`, `lem_psi_avg_of_nonneg_mul`:
   averaged Lipschitz estimate and monotonicity of `r ↦ Ψ(r) / r` on `(0, ∞)`.
 
-## Source correspondence (`arXiv:2510.14123v1`, `LT_hydro_final_v2.tex`)
+## Source correspondence (`arXiv:2510.14123v2`, `LT_hydro_final_v2.tex`)
 
-- `\label{lem:Psi}`, `\eqref{eq:Psi:lb}`, `\eqref{eq:Psi:ub}`: `psiPrimitive_sub_ge`,
+- Lemma 2.2 (`LT_hydro_final_v2.tex:929-938`): `psiPrimitive_sub_ge`,
   `psiPrimitive_sub_le`, `lem_psi_lower`, `lem_psi_upper`.
-- `\label{cor:Psi}`: `cor_psi_bounded_upper`, `cor_psi_singular_upper`, `cor_psi_bounded`,
-  `cor_psi_singular`.
-- `\label{lem:Psi:avg}`: `lem_psi_avg_antitone`, `lem_psi_avg`, `lem_psi_avg_of_nonneg_mul`.
+- Corollary 2.1 (`LT_hydro_final_v2.tex:970-982`): `cor_psi_bounded_upper`,
+  `cor_psi_singular_upper`, `cor_psi_bounded`, `cor_psi_singular`.
+- Lemma 2.3 (`LT_hydro_final_v2.tex:997-1003`): `lem_psi_avg_antitone`, `lem_psi_avg`,
+  `lem_psi_avg_of_nonneg_mul`.
 
 ## Formalization notes
 
-In `arXiv:2510.14123v1`, `\label{cor:Psi}` assumes only `|η(x) - η(y)| ≤ R` together with local
+In `arXiv:2510.14123v2`, Corollary 2.1 (`LT_hydro_final_v2.tex:970-982`) assumes only
+`|η(x) - η(y)| ≤ R` together with local
 bounds on `φ` over `(0, R]`. While the upper bounds hold under `|η(x) - η(y)| ≤ R` alone
 (`cor_psi_bounded_upper`, `cor_psi_singular_upper`), the lower bounds require the diameter
 condition `Metric.diam (η '' S) ≤ R` (`cor_psi_bounded`, `cor_psi_singular`), because `φ` may

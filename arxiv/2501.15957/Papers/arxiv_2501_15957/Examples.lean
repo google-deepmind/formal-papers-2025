@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hao Zhu, Yuan Zhang, Joschka Boedecker,
-   "Inverse Reinforcement Learning via Convex Optimization", arXiv:2501.15957 (v1),
-   https://arxiv.org/abs/2501.15957v1. Original paper copyright (c) 2025 the author(s), licensed
+   "Inverse Reinforcement Learning via Convex Optimization", arXiv:2501.15957 (v2),
+   https://arxiv.org/abs/2501.15957v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Tactic
 # Convex Inverse Reinforcement Learning: Gridworld Constructions and Sharpness Witnesses
 
 Formalizes Section 4 of Hao Zhu, Yuan Zhang, and Joschka Boedecker,
-*Inverse Reinforcement Learning via Convex Optimization* (`arXiv:2501.15957v1`), together with
+*Inverse Reinforcement Learning via Convex Optimization* (`arXiv:2501.15957v2`), together with
 concrete non-vacuity and sharpness witnesses for the main CIRL theorems:
 
 1. **Parametric 5-action noisy gridworld (`main.tex` lines 233–235, 271–276)**: action space
@@ -72,14 +72,14 @@ concrete non-vacuity and sharpness witnesses for the main CIRL theorems:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2501.15957v1`):
+* `main.tex` (`arXiv:2501.15957v2`):
   *  (lines 224–295): `16 × 16` static gridworld (`lines 232–257`),
     `48 × 48` greedy snake nonstationary trajectory subgoal IRL (,
     lines 259–295), and barrier renormalization on zero submatrix rows (lines 205–209).
 
 ## Formalization Notes
 
-None for Section 4 (`arXiv:2501.15957v1`).
+None for Section 4 (`arXiv:2501.15957v2`).
 -/
 
 public section

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2512.18486v1`: Uniqueness Theorem with Normal Components on a Sphere
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of Rajavardhan Talashila, *"Uniqueness Theorem: With Normal Components Specified on External Spherical Surface"* (`arXiv:2512.18486v1`), built on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers inside `namespace Papers.arxiv_2512_18486` (see `## Scope & Axioms` below for regularity/multipole hypotheses, boundaries, and `## Formalization Notes` repairs).
 
 ## Formalization Notes

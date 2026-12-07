@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christoph Benzmüller, "Faithful Logic
-   Embeddings in HOL -- Deep and Shallow", arXiv:2502.19311 (v1),
+   Embeddings in HOL -- Deep and Shallow", arXiv:2502.19311 (v3),
    https://arxiv.org/abs/2502.19311. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ Formalization of the mutual faithfulness theorems, minimal-shallow surjectivity 
 theorems, maximal-shallow surjectivity counterexamples, and S5 faithfulness results for the deep,
 maximal shallow, and minimal shallow embeddings of propositional modal logic in HOL from
 Christoph Benzmüller, *Faithful Logic Embeddings in HOL -- Deep and Shallow*
-(`arXiv:2502.19311v1`).
+(`arXiv:2502.19311v3`).
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ Christoph Benzmüller, *Faithful Logic Embeddings in HOL -- Deep and Shallow*
 Section 7 (`\label{sec:pmlinhol_faithfulness}`, `final.tex` lines 200–223),
 `PMLinHOL_faithfulness.thy`, `PMLinHOL_faithfulness_tests.thy`, and `PMLinHOL_joint_tests.thy`
 (lines 54–72) of Christoph Benzmüller, "Faithful Logic Embeddings in HOL -- Deep and Shallow",
-`arXiv:2502.19311v1`, under standard Lean axioms.
+`arXiv:2502.19311v3`, under standard Lean axioms.
 -/
 
 public section

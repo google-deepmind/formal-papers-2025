@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pei Gao, Qiyu Yang, "An improved upper
-   bound for the distribution of iterated Euler totient functions", arXiv:2506.23882 (v1),
+   bound for the distribution of iterated Euler totient functions", arXiv:2506.23882 (v2),
    https://arxiv.org/abs/2506.23882. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ This module formalizes the iterated-totient upper counting set $\mathcal{T}_k(c,
 the background Euler-product identities, the unconditional Abel-summation analysis for $k = 0$,
 and the general-$k$ Abel transfer and sharpness analysis for Remark 1 of Pei Gao and Qiyu Yang,
 *An improved upper bound for the distribution of iterated Euler totient functions*
-(`arXiv:2506.23882v1`), in Lean under standard Lean axioms.
+(`arXiv:2506.23882v2`), in Lean under standard Lean axioms.
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ and the general-$k$ Abel transfer and sharpness analysis for Remark 1 of Pei Gao
 
 ## Source correspondence
 
-`Eulertotient-v5.tex` (`arXiv:2506.23882v1`):
+`Eulertotient-v5.tex` (`arXiv:2506.23882v2`):
 - Section 1.1: `Papers.arxiv_2506_23882.totient_euler_product_of_pos`,
   `Papers.arxiv_2506_23882.totient_iterate_succ_euler_product`.
 - Section 1.2 (Remark 1, `k = 0` unconditional case):
@@ -72,7 +72,7 @@ and the general-$k$ Abel transfer and sharpness analysis for Remark 1 of Pei Gao
 
 ## Formalization Notes
 
-Statement discrepancy in Remark 1 (`\eqref{upperbounddirectly}`, `arXiv:2506.23882v1`): the remark
+Statement discrepancy in Remark 1 (`\eqref{upperbounddirectly}`, `arXiv:2506.23882v2`): the remark
 writes that Pollack's asymptotic `\eqref{2011}`,
 $\sum_{n \le x} \varphi^{[k+1]}(n) \sim \alpha\, x^2 / (\log_3 x)^k$ as $x \to \infty$,
 yields by Abel summation the error bound

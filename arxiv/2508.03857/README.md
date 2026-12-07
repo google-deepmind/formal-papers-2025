@@ -1,18 +1,20 @@
-# Formalization of *A 60-Addition, Rank-23 Scheme for Exact 3×3 Matrix Multiplication* (`arXiv:2508.03857v1`)
+# Formalization of *A 60-Addition, Rank-23 Scheme for Exact 3×3 Matrix Multiplication* (`arXiv:2508.03857v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *A 60-Addition, Rank-23 Scheme for Exact 3x3 Matrix Multiplication*
 - **Author(s)**: Joshua Stapleton
 - **Copyright**: Copyright © 2025 Joshua Stapleton (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.03857 (`arXiv:2508.03857v1`); arXiv cs.DS (2025)
+- **Source**: https://arxiv.org/abs/2508.03857 (`arXiv:2508.03857v2`); arXiv cs.DS (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Mathematical Scope
 
-This Lean 4 formalization proves, under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), the constructive algebraic results of Joshua Stapleton's *A 60-Addition, Rank-23 Scheme for Exact 3×3 Matrix Multiplication* (`arXiv:2508.03857v1`).
+This Lean 4 formalization proves, under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), the constructive algebraic results of Joshua Stapleton's *A 60-Addition, Rank-23 Scheme for Exact 3×3 Matrix Multiplication* (`arXiv:2508.03857v2`).
 
 Specifically, we formalize:
 - **Straight-Line Arithmetic Circuit Model**: Sequential register evaluation over arbitrary (possibly noncommutative) associative rings `R`, counting binary scalar multiplications (`mulCount`), binary scalar additions/subtractions (`addCount`), and total binary scalar arithmetic operations (`arithCount = mulCount + addCount`).

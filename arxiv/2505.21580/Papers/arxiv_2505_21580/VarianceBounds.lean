@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anum Fatima, Gesine Reinert, "A Pure
    Hypothesis Test for Inhomogeneous Random Graph Models Based on a Kernelised Stein
-   Discrepancy", arXiv:2505.21580 (v1), https://arxiv.org/abs/2505.21580. Original paper
+   Discrepancy", arXiv:2505.21580 (v3), https://arxiv.org/abs/2505.21580. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ factors and Stein kernel Gram matrix entries outside active pairs, summary kerne
 extremal parameters (`d_min`, `d_max`, `p_min`, `p_max`, and minimum squared asymmetry), and sharp
 cubic and linear variance lower bounds together with concrete Gaussian-kernel counterexamples and
 positive-variance witnesses from Anum Fatima and Gesine Reinert, *A Pure Hypothesis Test for
-Inhomogeneous Random Graph Models Based on a Kernelised Stein Discrepancy* (`arXiv:2505.21580v1`).
+Inhomogeneous Random Graph Models Based on a Kernelised Stein Discrepancy* (`arXiv:2505.21580v3`).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ Inhomogeneous Random Graph Models Based on a Kernelised Stein Discrepancy* (`arX
 
 ## Source correspondence
 
-`Paper_arXiv.tex` (`arXiv:2505.21580v1`):
+`Paper_arXiv.tex` (`arXiv:2505.21580v3`):
 - Section 5 `\eqref{N_0}` (p. 5, line 422): `irgActivePairs`, `irgActivePairCount`.
 - Section A `\eqref{eq:d}`–`\eqref{eq:pmax}` (p. 12, lines 611–625): `kernelDiffMin`,
   `kernelDiffMax`, `irgVarMin`, `irgVarMax`.
@@ -59,7 +59,7 @@ Inhomogeneous Random Graph Models Based on a Kernelised Stein Discrepancy* (`arX
 
 ## Formalization Notes
 
-In `arXiv:2505.21580v1` Section A `\eqref{eq:sigmalower}` (lines 644 and 851), bounding the variance
+In `arXiv:2505.21580v3` Section A `\eqref{eq:sigmalower}` (lines 644 and 851), bounding the variance
 from below omits the asymmetry factor `(1 - 2 p_s)²`: when `p_s = 1 / 2` for all `s ∈ E`, every
 centered site variable vanishes identically, so `IRG-gKSS²` is deterministically constant with
 `σ² = 0` whereas `N_0 = N > 0`, `d_min > 0`, and `p_min = 1 / 4 > 0`

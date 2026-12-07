@@ -20,26 +20,28 @@ Formalization of Section 3 (Definitions 1–2, Propositions 1–2, Theorem 3, an
 de Amo, Quesada-Molina, and Úbeda-Flores (2023/2025), *"Total positivity and dependence of
 order statistics"* (`arXiv:2501.08939`):
 
-- `Papers.«arxiv-2501.08939».IsSignDirection`, `Papers.«arxiv-2501.08939».dirMul`: sign
+- `Papers.arxiv_2501_08939.IsSignDirection`, `Papers.arxiv_2501_08939.dirMul`: sign
   direction vectors $\alpha \in \mathbb{R}^d$ with $|\alpha_i| = 1$ and coordinatewise scaling
   $\alpha \mathbf{x} = (\alpha_1 x_1, \dots, \alpha_d x_d)$.
-- `Papers.«arxiv-2501.08939».IsMTPP2Dir`, `Papers.«arxiv-2501.08939».isMTPP2Dir_diag_eq`: pairwise
+- `Papers.arxiv_2501_08939.IsMTPP2Dir`, `Papers.arxiv_2501_08939.isMTPP2Dir_diag_eq`: pairwise
   total positivity of order two according to direction $\alpha$ ($\mathrm{MTPP}_2(\alpha)$,
   Definition 1 / Eq. (3.1)).
-- `Papers.«arxiv-2501.08939».isMTPP2Dir_neg_iff`: sign-reflection invariance
+- `Papers.arxiv_2501_08939.isMTPP2Dir_neg_iff`: sign-reflection invariance
   $\mathrm{MTPP}_2(\alpha) \iff \mathrm{MTPP}_2(-\alpha)$ (Proposition 1).
-- `Papers.«arxiv-2501.08939».isMTPP2Dir_iff_isPairwiseTP2_dirMul`,
-  `Papers.«arxiv-2501.08939».isMTPP2Dir_iff_isMTPP2Dir_one`: reduction to the positive orthant
+- `Papers.arxiv_2501_08939.isMTPP2Dir_iff_isPairwiseTP2_dirMul`,
+  `Papers.arxiv_2501_08939.isMTPP2Dir_iff_isMTPP2Dir_one`: reduction to the positive orthant
   direction $\mathbf{1}$ (Proposition 2, label `pro:alfa`).
-- `Papers.«arxiv-2501.08939».IsMTP2Dir`: multivariate total positivity of order two according to
+- `Papers.arxiv_2501_08939.IsMTP2Dir`: multivariate total positivity of order two according to
   direction $\alpha$ ($\mathrm{MTP}_2(\alpha)$, Definition 2).
-- `Papers.«arxiv-2501.08939».isMTP2Dir_implies_isMTPP2Dir`,
-  `Papers.«arxiv-2501.08939».isMTP2Dir_iff_isMTPP2Dir_of_pos`: equivalence of
-  $\mathrm{MTP}_2(\alpha)$ and $\mathrm{MTPP}_2(\alpha)$ for strictly positive functions
-  (Theorem 3, label `pro:charac`).
-- `Papers.«arxiv-2501.08939».cutUpper`, `Papers.«arxiv-2501.08939».cutLower`,
-  `Papers.«arxiv-2501.08939».isMTP2Dir_iff_cut_ineq_of_pos`: split-vector characterization of
-  $\mathrm{MTP}_2(\alpha)$ (Proposition 4, label `pro:charden`).
+- `Papers.arxiv_2501_08939.isMTP2Dir_implies_isMTPP2Dir`,
+  `Papers.arxiv_2501_08939.isMTP2Dir_iff_isMTPP2Dir_of_pos`,
+  `Papers.arxiv_2501_08939.isMTP2Dir_iff_isMTPP2Dir_of_prodSupport`: equivalence of
+  $\mathrm{MTP}_2(\alpha)$ and $\mathrm{MTPP}_2(\alpha)$ for strictly positive or
+  product-supported nonnegative functions (Theorem 3, label `pro:charac`).
+- `Papers.arxiv_2501_08939.cutUpper`, `Papers.arxiv_2501_08939.cutLower`,
+  `Papers.arxiv_2501_08939.isMTP2Dir_iff_cut_ineq_of_pos`,
+  `Papers.arxiv_2501_08939.isMTP2Dir_iff_cut_ineq_of_prodSupport`: split-vector characterization
+  of $\mathrm{MTP}_2(\alpha)$ (Proposition 4, label `pro:charden`).
 -/
 
 public section
@@ -284,6 +286,85 @@ theorem isMTP2Dir_iff_isMTPP2Dir_of_pos {α : Fin d → ℝ} (hα : IsSignDirect
   rw [isMTP2Dir_iff_isMultivariateTP2_dirMul, isMTPP2Dir_iff_isPairwiseTP2_dirMul hα]
   exact isMultivariateTP2_iff_isPairwiseTP2_of_pos fun z ↦ hpos (dirMul α z)
 
+/-- **Theorem 3 (`Total_positivity.tex:147-148`, label `pro:charac`, Karlin–Rinott product-support
+equivalence)**: For a nonnegative function $f : \mathbb{R}^d \to [0, \infty)$ whose positivity set
+$\{z \mid 0 < f(z)\}$ is a Cartesian product $\prod_{i=0}^{d-1} S_i$ (e.g., $(0, \infty)^d$ or any
+open/closed box), $f$ is $\mathrm{MTP}_2(\alpha)$ if and only if $f$ is
+$\mathrm{MTPP}_2(\alpha)$. -/
+theorem isMTP2Dir_iff_isMTPP2Dir_of_prodSupport {α : Fin d → ℝ} (hα : IsSignDirection α)
+    {f : (Fin d → ℝ) → ℝ} (hf_nonneg : ∀ x, 0 ≤ f x)
+    (S : Fin d → Set ℝ) (hsupp : ∀ z, 0 < f z ↔ ∀ i, z i ∈ S i) :
+    IsMTP2Dir α f ↔ IsMTPP2Dir α f := by
+  refine ⟨isMTP2Dir_implies_isMTPP2Dir hα, fun hf ↦ ?_⟩
+  have hpw : IsPairwiseTP2 (fun z : Fin d → ℝ ↦ f (dirMul α z)) :=
+    (isMTPP2Dir_iff_isPairwiseTP2_dirMul hα f).mp hf
+  rw [isMTP2Dir_iff]
+  intro x y
+  rcases (hf_nonneg (dirMul α x)).eq_or_lt with hx0 | hx
+  · rw [← hx0, zero_mul]
+    exact mul_nonneg (hf_nonneg _) (hf_nonneg _)
+  rcases (hf_nonneg (dirMul α y)).eq_or_lt with hy0 | hy
+  · rw [← hy0, mul_zero]
+    exact mul_nonneg (hf_nonneg _) (hf_nonneg _)
+  have hxS : ∀ i, dirMul α x i ∈ S i := (hsupp _).mp hx
+  have hyS : ∀ i, dirMul α y i ∈ S i := (hsupp _).mp hy
+  let pick : Fin d → Bool → ℝ := fun i b ↦ if b then max (x i) (y i) else min (x i) (y i)
+  let g : (Fin d → Bool) → ℝ := fun b ↦ f (dirMul α fun i ↦ pick i (b i))
+  have hg_pos : ∀ b : Fin d → Bool, 0 < g b := fun b ↦ (hsupp _).mpr fun i ↦ by
+    dsimp [pick]
+    rcases le_total (x i) (y i) with hxy | hyx
+    · cases b i
+      · simpa [min_eq_left hxy] using hxS i
+      · simpa [max_eq_right hxy] using hyS i
+    · cases b i
+      · simpa [min_eq_right hyx] using hyS i
+      · simpa [max_eq_left hyx] using hxS i
+  have hpick_mono : ∀ i, Monotone (pick i) := fun i a b hab ↦ by
+    cases a <;> cases b
+    · exact le_rfl
+    · exact min_le_max
+    · exact absurd hab (by decide)
+    · exact le_rfl
+  have hg_pw : IsPairwiseTP2 g := by
+    intro i j hij b u u' v v' hu hv
+    have hupd (a c : Bool) :
+        (fun k ↦ pick k (Function.update (Function.update b i a) j c k)) =
+          Function.update (Function.update (fun k ↦ pick k (b k)) i (pick i a)) j (pick j c) := by
+      ext k; simp only [Function.update_apply]
+      split_ifs with h1 h2
+      · subst h1; rfl
+      · subst h2; rfl
+      · rfl
+    dsimp only [g]
+    rw [hupd u' v, hupd u v', hupd u v, hupd u' v']
+    exact hpw i j hij (fun k ↦ pick k (b k)) (hpick_mono i hu) (hpick_mono j hv)
+  have hg_mtp2 : IsMultivariateTP2 g := hg_pw.isMultivariateTP2_of_pos hg_pos
+  let bx : Fin d → Bool := fun i ↦ decide (y i < x i)
+  let by_ : Fin d → Bool := fun i ↦ decide (x i ≤ y i)
+  have hbx : (fun i ↦ pick i (bx i)) = x := funext fun i ↦ by
+    by_cases h : y i < x i
+    · simp [pick, bx, h, max_eq_left h.le]
+    · simp [pick, bx, h, min_eq_left (not_lt.mp h)]
+  have hby : (fun i ↦ pick i (by_ i)) = y := funext fun i ↦ by
+    by_cases h : x i ≤ y i
+    · simp [pick, by_, h]
+    · simp [pick, by_, h, min_eq_right (not_le.mp h).le]
+  have hsup : (fun i ↦ pick i ((bx ⊔ by_) i)) = x ⊔ y := funext fun i ↦ by
+    have h1 : (bx ⊔ by_) i = true := by
+      change (decide (y i < x i) || decide (x i ≤ y i)) = true
+      by_cases h : x i ≤ y i <;> simp [h, not_le.mp]
+    simp [pick, h1]
+  have hinf : (fun i ↦ pick i ((bx ⊓ by_) i)) = x ⊓ y := funext fun i ↦ by
+    have h1 : (bx ⊓ by_) i = false := by
+      change (decide (y i < x i) && decide (x i ≤ y i)) = false
+      by_cases h : x i ≤ y i
+      · simp [h, not_lt.mpr h]
+      · simp [h]
+    simp [pick, h1]
+  have hstep := hg_mtp2 bx by_
+  dsimp only [g] at hstep
+  rwa [hbx, hby, hsup, hinf] at hstep
+
 /-- Upper split vector $\mathbf{x}'^{j} = (x'_0, \dots, x'_{j-1}, x_j, \dots, x_{d-1})$ at
 cut index $j \in \{1, \dots, d - 1\}$ (Eq. (3.2)). -/
 def cutUpper (j : ℕ) (x x' : Fin d → ℝ) : Fin d → ℝ :=
@@ -395,6 +476,46 @@ theorem isMTP2Dir_iff_cut_ineq_of_pos {α : Fin d → ℝ} (hα : IsSignDirectio
           h (dirMul α x) * h (dirMul α x') :=
   ⟨fun hh _ _ hxx' _ hj1 hjd ↦ isMTP2Dir_implies_cut_ineq hh hxx' hj1 hjd,
    fun hcut ↦ (isMTP2Dir_iff_isMTPP2Dir_of_pos hα hpos).mpr (cut_ineq_implies_isMTPP2Dir hα hcut)⟩
+
+/-- **Proposition 4 (`Total_positivity.tex:175-180`, label `pro:charden`, full equivalence
+for product-supported densities)**: For a nonnegative function $h : \mathbb{R}^d \to [0, \infty)$
+whose positivity set $\{z \mid 0 < h(z)\}$ is a Cartesian product $\prod_{i=0}^{d-1} S_i$, $h$ is
+$\mathrm{MTP}_2(\alpha)$ if and only if Eq. (3.2) holds for all $x \le x'$ and $1 \le j \le d - 1$.
+-/
+theorem isMTP2Dir_iff_cut_ineq_of_prodSupport {α : Fin d → ℝ} (hα : IsSignDirection α)
+    {h : (Fin d → ℝ) → ℝ} (hh_nonneg : ∀ x, 0 ≤ h x)
+    (S : Fin d → Set ℝ) (hsupp : ∀ z, 0 < h z ↔ ∀ i, z i ∈ S i) :
+    IsMTP2Dir α h ↔
+      ∀ ⦃x x' : Fin d → ℝ⦄, x ≤ x' → ∀ ⦃j : ℕ⦄, 1 ≤ j → j ≤ d - 1 →
+        h (dirMul α (cutUpper j x x')) * h (dirMul α (cutLower j x x')) ≤
+          h (dirMul α x) * h (dirMul α x') :=
+  ⟨fun hh _ _ hxx' _ hj1 hjd ↦ isMTP2Dir_implies_cut_ineq hh hxx' hj1 hjd,
+   fun hcut ↦ (isMTP2Dir_iff_isMTPP2Dir_of_prodSupport hα hh_nonneg S hsupp).mpr
+     (cut_ineq_implies_isMTPP2Dir hα hcut)⟩
+
+private theorem witness_dirMTP2_nonseparable :
+    let α : Fin 2 → ℝ := ![1, -1]
+    let f : (Fin 2 → ℝ) → ℝ := fun z ↦ Real.exp (-(z 0 * z 1))
+    IsSignDirection α ∧ (∀ z, 0 < f z) ∧ IsMTP2Dir α f ∧ IsMTPP2Dir α f := by
+  let α : Fin 2 → ℝ := ![1, -1]
+  let f : (Fin 2 → ℝ) → ℝ := fun z ↦ Real.exp (-(z 0 * z 1))
+  have hα : IsSignDirection α := isSignDirection_iff.mpr fun i ↦ by
+    fin_cases i <;> simp [α]
+  have hpos : ∀ z, 0 < f z := fun z ↦ Real.exp_pos _
+  have hmtp2 : IsMTP2Dir α f := by
+    rw [isMTP2Dir_iff]
+    intro x y
+    simp only [f, dirMul_apply, α, Matrix.cons_val_zero, Matrix.cons_val_one, one_mul, neg_mul,
+      ← Real.exp_add]
+    refine Real.exp_le_exp.mpr ?_
+    have h00 : (x ⊔ y) 0 = max (x 0) (y 0) := rfl
+    have h01 : (x ⊔ y) 1 = max (x 1) (y 1) := rfl
+    have h10 : (x ⊓ y) 0 = min (x 0) (y 0) := rfl
+    have h11 : (x ⊓ y) 1 = min (x 1) (y 1) := rfl
+    rw [h00, h01, h10, h11]
+    rcases le_total (x 0) (y 0) with h0 | h0 <;> rcases le_total (x 1) (y 1) with h1 | h1 <;>
+      simp [h0, h1] <;> nlinarith
+  exact ⟨hα, hpos, hmtp2, isMTP2Dir_implies_isMTPP2Dir hα hmtp2⟩
 
 end MTP2DirAndCharacterizations
 

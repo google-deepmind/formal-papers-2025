@@ -1,14 +1,16 @@
-# Lean 4 Formalization of `arXiv:2503.21642v1`
+# Lean 4 Formalization of `arXiv:2503.21642v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of *On the Picard number and the extension degree of period matrices of
-complex tori* by Robert Auffarth and Jorge Duque Franco (`arXiv:2503.21642v1`, DOI
+complex tori* by Robert Auffarth and Jorge Duque Franco (`arXiv:2503.21642v2`, DOI
 `10.1016/j.jpaa.2025.108097`), built on canonical complex-torus foundations in `PaperLib` and
 `Mathlib`.
 
 ## Scope
 
 Every compiled definition, lemma, proposition, theorem, corollary, example, and remark in
-`arXiv:2503.21642v1` (`main.tex`, `intro.tex`, `s2.tex`, `s3.tex`) is formalized with
+`arXiv:2503.21642v2` (`main.tex`, `intro.tex`, `s2.tex`, `s3.tex`) is formalized with
 zero `sorry` solely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`),
 with no external axiomatized megatheorems. All supporting complex-torus theory (isogenies, period
 matrices, Néron–Severi groups, Rosati involutions, Poincaré complete reducibility, Hulek–Laface
@@ -79,7 +81,7 @@ Paper-independent complex-torus foundations were contributed as modular leaves u
 - **Title**: *On the Picard number and the extension degree of period matrices of complex tori*
 - **Author(s)**: Robert Auffarth, Jorge Duque Franco
 - **Copyright**: Copyright © 2025 Robert Auffarth, Jorge Duque Franco (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.21642 (`arXiv:2503.21642v1`); DOI: https://doi.org/10.1016/j.jpaa.2025.108097; *Journal of Pure and Applied Algebra*
+- **Source**: https://arxiv.org/abs/2503.21642 (`arXiv:2503.21642v2`); DOI: https://doi.org/10.1016/j.jpaa.2025.108097; *Journal of Pure and Applied Algebra*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -88,12 +90,12 @@ Paper-independent complex-torus foundations were contributed as modular leaves u
 
 This section records genuine mathematical discrepancies found in the compiled source of Robert
 Auffarth and Jorge Duque Franco, *On the Picard number and the extension degree of period matrices
-of complex tori* (`arXiv:2503.21642v1`), together with formally verified Lean 4 counterexamples and
+of complex tori* (`arXiv:2503.21642v2`), together with formally verified Lean 4 counterexamples and
 sharp repaired statements proved under standard Lean axioms.
 
 ### 1. Overlapping index conditions in the block matrix $\mathcal{B}$ (Remark 2.1)
 
-- **Source location**: `s2.tex:60-66` (`arXiv:2503.21642v1`).
+- **Source location**: `s2.tex:60-66` (`arXiv:2503.21642v2`).
 - **Issue**: For $i < j$ and $(i_0, j_0) \in \{1, \dots, g\}^2$, the remark defines
   $\mathcal{B}_{(i,j)(i_0,j_0)}$ as $\tau_{j_0 i}$ when $i < i_0$, $-\tau_{j_0 j}$ when $i_0 < j$,
   and $0$ otherwise. For $g \ge 3$ and any triple $i < i_0 < j$, both inequalities $i < i_0$ and
@@ -110,7 +112,7 @@ sharp repaired statements proved under standard Lean axioms.
 
 ### 2. Equality characterization in the quadratic sum inequality (Lemma 2.1)
 
-- **Source location**: `s2.tex:181-183` (Lemma 2.1, `arXiv:2503.21642v1`).
+- **Source location**: `s2.tex:181-183` (Lemma 2.1, `arXiv:2503.21642v2`).
 - **Issue**: For $g = \sum_{j=1}^l n_j k_j + \sum_{j=l+1}^r k_j$ ($n_j \ge 2$, $k_j \ge 1$), the
   statement asserts that equality $2\sum_{j=1}^l n_j k_j^2 + \sum_{j=l+1}^r k_j^2 = g^2$ holds if
   and only if $(l = 1 \wedge n_1 = 2 \wedge r = 0)$ or $(l = 0 \wedge r = 1)$, summarized as "if
@@ -134,7 +136,7 @@ sharp repaired statements proved under standard Lean axioms.
 ### 3. Dimension $g = 1$ in Theorem 1.2 and Theorem 3.1
 
 - **Source locations**: `intro.tex:47-57` (Theorem 1.2) and
-  `s3.tex:41-55` (Theorem 3.1, `arXiv:2503.21642v1`).
+  `s3.tex:41-55` (Theorem 3.1, `arXiv:2503.21642v2`).
 - **Issue**: Both theorems are stated for a complex torus $X$ of arbitrary dimension $g$, omitting
   the hypothesis $g \ge 2$ (also required to avoid dividing by $g(g-1) = 0$ in `s3.tex:18`,
   Equation (5)). Every elliptic curve ($g = 1$) satisfies $\rho(X) = 1 = g^2$ and is
@@ -159,7 +161,7 @@ sharp repaired statements proved under standard Lean axioms.
 
 ### 4. Missing quaternionic-multiplication branch in Remark 3.4
 
-- **Source location**: `s3.tex:159-161` (`arXiv:2503.21642v1`).
+- **Source location**: `s3.tex:159-161` (`arXiv:2503.21642v2`).
 - **Issue**: The remark claims that from the proof of Theorem 1.1, any abelian
   variety $X$ with $\rho(X) = \frac{g(g+1)}{2}$ containing no elliptic curves with complex
   multiplication satisfies the same structure conclusion as Theorem 1.1 (namely $X \sim E^g$ for a

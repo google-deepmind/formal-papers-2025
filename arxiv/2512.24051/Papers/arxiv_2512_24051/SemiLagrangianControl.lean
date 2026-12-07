@@ -35,7 +35,7 @@ boundedness (Lemma 3.3(i)), convex-analytic and semiconcave differentiability co
 feedback optimality conditions (Lemma 3.3(iv) and Remark 3.4), differentiability-uniqueness
 characterization and almost-everywhere uniqueness (Lemma 3.3(iii)), and interior trajectory
 uniqueness (Lemma 3.3(ii)) for Alessio Basti and Fabio Camilli, *"$L^p$ error estimates for
-numerical approximation of convex Hamilton–Jacobi equations"* (`arXiv:2512.24051v1`), proved
+numerical approximation of convex Hamilton–Jacobi equations"* (`arXiv:2512.24051v2`), proved
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -55,7 +55,7 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-- `error_et_adjoint_6.tex` (`arXiv:2512.24051v1`), lines 686–720:
+- `error_et_adjoint_6.tex` (`arXiv:2512.24051v2`), lines 686–720:
   - Optimal control set `\eqref{optimal_control_law}` (lines 686–690): `slOptControls`.
   - Lemma 3.3(i) (`\label{lemma:optimal_control}`, line 698): `lemma_optimal_control_i`.
   - Lemma 3.3(ii) (line 699): `lemma_optimal_control_ii`.

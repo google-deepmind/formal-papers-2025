@@ -26,8 +26,8 @@ import TauCeti.Analysis.Fourier.ChangeOfVariables
 Formalization of the second half of Section 6 of Gabriel Mastrilli,
 *Asymptotic fluctuations of smooth linear statistics of independently perturbed lattices*,
 `arXiv:2503.02627v1`: finiteness of moments of all orders for unscaled and scaled linear
-statistics (Lemma 6.4) and rapid decay of the dilated non-zero lattice
-Fourier-convolution tail (Lemma 6.5).
+statistics (Lemma 6.3) and rapid decay of the dilated non-zero lattice
+Fourier-convolution tail (Lemma 6.4).
 -/
 
 public section
@@ -37,7 +37,7 @@ namespace Papers.arxiv_2503_02627
 open Complex Filter MeasureTheory ProbabilityTheory Set
 open scoped ENNReal FourierTransform NNReal Real RealInnerProductSpace SchwartzMap Topology
 
-/-! ### 5. Moments of All Orders (Lemma 6.4) -/
+/-! ### 5. Moments of All Orders (Lemma 6.3) -/
 
 private theorem integrable_and_integral_finset_sum {ι Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} (S : Finset ι) (φ : ι → Ω → ℝ) (hφ : ∀ i ∈ S, Integrable (φ i) P) :
@@ -328,7 +328,7 @@ private theorem summable_ae_and_integrable_pow_of_finset_bound {d : ℕ} {Ω : T
     exact pow_le_pow_left' ENNReal.ofReal_toReal_le k
 
 /-- Finiteness of moments of all orders for unscaled non-stationary perturbed lattice sums
-(non-stationary half of Lemma 6.4). -/
+(non-stationary half of Lemma 6.3). -/
 theorem lemma_moment_nonStat {d : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] (f : 𝓢(EuclideanSpace ℝ (Fin d), ℝ))
     {ξ : (Fin d → ℤ) → Ω → EuclideanSpace ℝ (Fin d)}
@@ -348,7 +348,7 @@ theorem lemma_moment_nonStat {d : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (Eventually.of_forall fun _ ↦ pow_nonneg (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _) _)]
   exact ENNReal.ofReal_le_ofReal (hM 0 F)
 
-/-- Finiteness of moments of all orders for unscaled perturbed lattice sums (Lemma 6.4). -/
+/-- Finiteness of moments of all orders for unscaled perturbed lattice sums (Lemma 6.3). -/
 theorem lemma_moment {d : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P]
     (f : 𝓢(EuclideanSpace ℝ (Fin d), ℝ))
@@ -489,7 +489,7 @@ theorem summable_ae_statLinearStat {d : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     ∀ᵐ ω ∂P, Summable fun x : Fin d → ℤ ↦ f (r⁻¹ • (intLatticeVec x + U ω + ξ x ω)) :=
   (lemma_moment_dilate_stat f hξ_indep hξ_id hU hU_indep hr 1).1
 
-/-- Integrability of $(T_r^0)^k$ for all $k \in \mathbb{N}$ and $r > 0$ (Lemma 6.4). -/
+/-- Integrability of $(T_r^0)^k$ for all $k \in \mathbb{N}$ and $r > 0$ (Lemma 6.3). -/
 theorem integrable_pow_nonStatLinearStat {d : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] (f : 𝓢(EuclideanSpace ℝ (Fin d), ℝ))
     {ξ : (Fin d → ℤ) → Ω → EuclideanSpace ℝ (Fin d)}
@@ -499,7 +499,7 @@ theorem integrable_pow_nonStatLinearStat {d : ℕ} {Ω : Type*} [MeasurableSpace
   simpa only [nonStatLinearStat_def] using
     (lemma_moment_dilate_nonStat f hξ_indep hξ_id hr k).2
 
-/-- Integrability of $(T_r^1)^k$ for all $k \in \mathbb{N}$ and $r > 0$ (Lemma 6.4). -/
+/-- Integrability of $(T_r^1)^k$ for all $k \in \mathbb{N}$ and $r > 0$ (Lemma 6.3). -/
 theorem integrable_pow_statLinearStat {d : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] (f : 𝓢(EuclideanSpace ℝ (Fin d), ℝ))
     {ξ : (Fin d → ℤ) → Ω → EuclideanSpace ℝ (Fin d)}
@@ -510,7 +510,7 @@ theorem integrable_pow_statLinearStat {d : ℕ} {Ω : Type*} [MeasurableSpace Ω
   simpa only [statLinearStat_def] using
     (lemma_moment_dilate_stat f hξ_indep hξ_id hU hU_indep hr k).2
 
-/-! ### 6. Dilated Non-Zero Lattice Tail Bound (Lemma 6.5) -/
+/-! ### 6. Dilated Non-Zero Lattice Tail Bound (Lemma 6.4) -/
 
 private noncomputable def iteratedConvReal {d : ℕ} :
     (n : ℕ) → (Fin n → EuclideanSpace ℝ (Fin d) → ℝ) → EuclideanSpace ℝ (Fin d) → ℝ
@@ -698,7 +698,7 @@ private theorem iteratedConvReal_decay {d : ℕ} (K : ℕ) :
             (hlast.2.2.1.const_mul C_i), integral_const_mul, integral_const_mul,
             integral_sub_left_eq_self (iteratedConvReal (m + 1) (Fin.init h)) volume w]
 
-/-- General dilated non-zero lattice tail bound (Lemma 6.5). -/
+/-- General dilated non-zero lattice tail bound (Lemma 6.4). -/
 theorem lemma_tail_of_norm_le_one {d n : ℕ} (hn : 1 ≤ n)
     (f : Fin n → 𝓢(EuclideanSpace ℝ (Fin d), ℝ)) {β : ℝ} (hβ : 0 < β) :
     ∃ C ≥ 0, ∀ {r : ℝ} (hr : 0 < r) {φ : EuclideanSpace ℝ (Fin d) → ℂ}
@@ -833,7 +833,7 @@ theorem lemma_tail_of_norm_le_one {d n : ℕ} (hn : 1 ≤ n)
         rw [tsum_mul_left]; ring
 
 /-- Dilated non-zero lattice tail bound for any perturbation characteristic function
-(Lemma 6.5). -/
+(Lemma 6.4). -/
 theorem lemma_tail {d n : ℕ} (hn : 1 ≤ n)
     (f : Fin n → 𝓢(EuclideanSpace ℝ (Fin d), ℝ)) {β : ℝ} (hβ : 0 < β) :
     ∃ C ≥ 0, ∀ {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]

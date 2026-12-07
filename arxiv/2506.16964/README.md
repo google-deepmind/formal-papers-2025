@@ -1,5 +1,7 @@
 # Space-Time Tradeoff for Sparse Quantum State Preparation (`arXiv:2506.16964v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 (`v4.36.0`) formalization of *Space-time tradeoff for sparse quantum state preparation* by Jingquan Luo, Guanzhong Li, and Lvzhou Li (`arXiv:2506.16964v1`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, zero custom axioms, and zero megatheorems.
 
 ## Source & Attribution

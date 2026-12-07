@@ -1,13 +1,15 @@
 # Stochastic Subspace Descent Accelerated via Bi-fidelity Line Search
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, surrogate line-search algorithms, stochastic
 subspace descent convergence analysis, low-fidelity constructions, and analytical benchmark
-problems from `arXiv:2505.00162v1`.
+problems from `arXiv:2505.00162v2`.
 
 ## Formalization Notes
 
 The following minor notation, algebra, and pseudocode discrepancies were noted while formalizing
-`arXiv:2505.00162v1`:
+`arXiv:2505.00162v2`:
 
 1. **Normalization exponent in the sample-count lower bound (Assumption 2.3, Eq. (2.4); Lemma 2.7, Eq. (2.8); Appendix A)**
    - **Source statement vs. proof**: Assumption 2.3 (Eq. (2.4)) displays the high-fidelity
@@ -101,7 +103,7 @@ The following minor notation, algebra, and pseudocode discrepancies were noted w
 - **Title**: *Stochastic Subspace Descent Accelerated via Bi-fidelity Line Search*
 - **Author(s)**: Nuojin Cheng, Alireza Doostan, Stephen Becker
 - **Copyright**: Copyright © 2025 Nuojin Cheng, Alireza Doostan, Stephen Becker (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.00162 (`arXiv:2505.00162v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2505.00162 (`arXiv:2505.00162v2`); arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -113,7 +115,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms or 
 megatheorems.
 
 - **Formalized**: Sections 1–3, Section 4.1, Section 4.2.1, Appendix A, and Appendix B of
-  `arXiv:2505.00162v1` — including 1D equispaced piecewise-linear bi-fidelity surrogate
+  `arXiv:2505.00162v2` — including 1D equispaced piecewise-linear bi-fidelity surrogate
   interpolation, Lemma 2.7 and Theorem 2.4 (together with the descent, convex, Polyak–Łojasiewicz,
   trajectory-coupled Remark 2.5 cumulative HF evaluation bound, and Remark 2.6 single-fidelity
   backtracking complexity comparison), Section 2.4's affine, spectral low-rank quadratic,
@@ -131,12 +133,12 @@ megatheorems.
   structure is formalized via `fullBatchObj` and `miniBatchObj` in `LowFidelityModels.lean`) report
   numerical experiments without standalone mathematical theorems.
 - **Formalization notes**: Four statement/display and pseudocode discrepancies in
-  `arXiv:2505.00162v1` (accompanied by counterexamples and amended statements where applicable) are
+  `arXiv:2505.00162v2` (accompanied by counterexamples and amended statements where applicable) are
   documented in `## Formalization Notes`.
 
 ## Section-to-Module Mapping
 
-| Source section (`arXiv:2505.00162v1`) | Lean module | Main results formalized |
+| Source section (`arXiv:2505.00162v2`) | Lean module | Main results formalized |
 |:--- |:--- |:--- |
 | Sec. 1, Sec. 2.1–2.2, Lemma 2.7, App. A | [`Surrogate.lean`](Papers/arxiv_2505_00162/Surrogate.lean) | `pwlInterpolant`, `abs_pwlInterpolant_sub_le`, `bfSurrogate`, `HasBiFidelityLipschitz`, `BiFidelitySampleBound`, `abs_bfSurrogate_sub_hfLineObj_le_of_biFidelitySampleBound`, `exists_counterexample_surrogate_bound_paper_of_norm_gt_one` |
 | Sec. 2.1–2.3, Thm. 2.4, Remarks 2.5–2.6 & 2.8–2.9 | [`BiFidelityConvergence.lean`](Papers/arxiv_2505_00162/BiFidelityConvergence.lean) | `BiFidelityArmijo`, `bfBacktrackingStep`, `bfBacktrackingExp_le_log_add_one`, `singleFidelity_backtrackingExp_le_log_add_one`, `bfLineSearchTrajectory`, `thm_convergence`, `exists_norm_grad_sq_le_eps_of_iter_bound`, `fHF_bfLineSearchTrajectory_antitone`, `tendsto_bfLineSearchTrajectory_of_convexOn`, `fHF_sub_fStar_le_of_isPolyakLojasiewicz`, `totalHFEvaluations_canonicalSampleCount_le`, `exists_eps_stationary_and_totalHFEvaluations_le`, `bf_eval_bound_repaired_le_gd_eval_bound`, `bf_eval_bound_repaired_le_paper`, `bf_eval_bound_le_gd_eval_bound` |

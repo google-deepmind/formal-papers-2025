@@ -1,5 +1,7 @@
 # Several Facts About Theodor Wittstein, Gaetano Balducci, and Some Expressions of the Net Single Premiums Under Their Mortality Assumption
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Several facts about Theodor Wittstein, Gaetano Balducci, and some expressions of the net single premiums under their mortality assumption*

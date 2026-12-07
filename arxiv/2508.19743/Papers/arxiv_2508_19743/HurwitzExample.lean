@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Slade Sanderson, "Superoptimal continued
-   fractions", arXiv:2508.19743v1, https://arxiv.org/abs/2508.19743, DOI:
+   fractions", arXiv:2508.19743v2, https://arxiv.org/abs/2508.19743, DOI:
    https://doi.org/10.1090/proc/17626. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2508_19743.PiDigits
 # Hurwitz–Borel Continued Fraction of `π - 3`, Erratum 1 Disproof, and Non-Vacuity
 
 Formalizes the Hurwitz–Borel numerical example for `x = π - 3` in Section 3.2.1 of S. Sanderson,
-*Superoptimal continued fractions* (`arXiv:2508.19743v1`), together with the compiling disproof for
+*Superoptimal continued fractions* (`arXiv:2508.19743v2`), together with the compiling disproof for
 Source Erratum 1 and a joint intended-domain non-vacuity certificate for the main superoptimality,
 Legendre, and Hurwitz–Borel theorems.
 

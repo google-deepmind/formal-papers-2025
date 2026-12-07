@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peng Chen, Deliang Wei, Jiale Yao, Fang Li,
    "Tensor Completion via Monotone Inclusion: Generalized Low-Rank Priors Meet Deep Denoisers",
-   arXiv:2510.12425 (v1), https://arxiv.org/abs/2510.12425v1. Original paper copyright (c) 2025
+   arXiv:2510.12425 (v2), https://arxiv.org/abs/2510.12425v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,35 +21,34 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 /-!
 # Tensor $f$-Shrinkage, ADMM Subproblems, Algorithm 2 (GTCTV-DPC), and Convergence
 
-Formalizes the main algorithmic and convergence results of `arXiv:2510.12425v1`:
-* Complex and real tensor singular-value $f$-shrinkage (`\mathrm{t\text{-}SVF}_{\eta f}`) and
-  proximal optimality (Lemma `\label{lem:tensor-f-shrinkage}`, `main.tex` L494–500).
-* The ADMM augmented Lagrangian (Eq. `\eqref{eq:lagrange-gtctv}`, `main.tex` L465–471), global
-  optimality of the multi-dimensional FFT $\mathcal{M}$-update (Eq. `\eqref{eq:M-solution-gtctv}`),
+Formalizes the main algorithmic and convergence results of `arXiv:2510.12425v2`:
+* Complex and real tensor singular-value $f$-shrinkage ($\mathrm{t\text{-}SVF}_{\eta f}$) and
+  proximal optimality (Lemma 6, `main.tex` L494–500).
+* The ADMM augmented Lagrangian (Eq. (14), `main.tex` L465–471), global
+  optimality of the multi-dimensional FFT $\mathcal{M}$-update (Eq. (16)),
   and global optimality of the $\mathrm{t\text{-}SVF}$ $\mathcal{G}$-update
-  (Eqs. `\eqref{eq:G-subproblem-gtctv}`–`\eqref{eq:G-solution-gtctv}`).
-* Concrete tensor-completion MIP operators (Eqs. `\eqref{eq:concrete_set}`,
-  `\eqref{eq:Proposed-MIP}`), Algorithm 2 (`\label{alg:main}`, GTCTV-DPC), and strong global
-  convergence in the finite-dimensional tensor Hilbert space $\mathbb{V}$ (Corollary
-  `\label{coro:convergence}`, `main.tex` L565–571).
+  (Eqs. (17)–(18)).
+* Concrete tensor-completion MIP operators (Eqs. (9), (10)), Algorithm 2 (GTCTV-DPC), and strong
+  global convergence in the finite-dimensional tensor Hilbert space $\mathbb{V}$ (Corollary 8,
+  `main.tex` L565–571).
 * The paper's relaxation schedule (`main.tex` L606), the concrete `Abs-TCTV-DPC` and
   `SCAD-TCTV-DPC` specializations (`main.tex` L608–627), and joint non-vacuity witnesses for both
-  Theorem `\label{the:convergence}` and Corollary `\label{coro:convergence}`.
+  Theorem 7 and Corollary 8.
 
 ## Main declarations
 
 * `shrinkDiagC`, `tensorSVFC`, `shrinkDiagR`, `tensorSVFR`, `tensor_f_shrinkage_complex_minimizes`,
   `realToComplexTensor_shrinkDiagR`, `realToComplexTensor_tensorSVFR`,
-  `tensor_f_shrinkage_real_minimizes`, `exists_tensor_f_shrinkage_real_minimizer`: Lemma
-  `\label{lem:tensor-f-shrinkage}` over $\mathbb{C}$ and $\mathbb{R}$.
+  `tensor_f_shrinkage_real_minimizes`, `exists_tensor_f_shrinkage_real_minimizer`: Lemma 6 over
+  $\mathbb{C}$ and $\mathbb{R}$.
 * `admmAugmentedLagrangian`, `admmAugmentedLagrangian_eq_mSubproblemObj_add`,
   `isMinOn_admmAugmentedLagrangian_M`, `admmAugmentedLagrangian_at_feasible`,
   `gSubproblem_minimized_by_tensorSVFR`, `exists_gSubproblem_minimizer`: ADMM augmented Lagrangian
   and $\mathcal{M}$/$\mathcal{G}$ subproblem optimality.
-* `concreteA`, `concreteB`, `concreteC`, `isCocoercive_concreteC`, `gtctvDPCOp`, `gtctvDPC_Z`,
-  `gtctvDPC_XB`, `gtctvDPC_XA`, `gtctvDPC_XA_eq_alg_main`, `gtctvDPC_Z_succ_eq_alg_main`,
+* `concreteA`, `concreteB`, `concreteC`, `isCocoercive_concreteC`, `gtctvDPCOp`, `gtctvDPCZ`,
+  `gtctvDPCXB`, `gtctvDPCXA`, `gtctvDPC_XA_eq_alg_main`, `gtctvDPC_Z_succ_eq_alg_main`,
   `tendsto_of_tendsto_toWeakSpace_tensor`, `gtctvDPC_convergence`: Concrete MIP, Algorithm 2, and
-  Corollary `\label{coro:convergence}`.
+  Corollary 8.
 * `paperRelaxation`, `paperRelaxation_mem_Icc`, `not_summable_paperRelaxation`,
   `summable_paperRelaxation_sq`, `gtctvDPC_convergence_abs`, `gtctvDPC_convergence_scad`:
   relaxation schedule and Abs- and SCAD-TCTV-DPC convergence.
@@ -58,24 +57,23 @@ Formalizes the main algorithmic and convergence results of `arXiv:2510.12425v1`:
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2510.12425v1`):
-* Eqs. `\eqref{eq:concrete_set}` and `\eqref{eq:Proposed-MIP}` (L392–403).
-* Eqs. `\eqref{eq:lagrange-gtctv}`, `\eqref{eq:M-solution-gtctv}`, `\eqref{eq:G-subproblem-gtctv}`,
-  Lemma `\label{lem:tensor-f-shrinkage}`, and Eq. `\eqref{eq:G-solution-gtctv}` (L448–505).
-* Algorithm `\label{alg:main}` and Corollary `\label{coro:convergence}` (L514–571).
+Corresponds to `main.tex` (`arXiv:2510.12425v2`):
+* Eqs. (9) and (10) (L392–403).
+* Eqs. (14), (16), (17), Lemma 6, and Eq. (18) (L448–505).
+* Algorithm 2 and Corollary 8 (L514–571).
 * Relaxation schedule and Abs- and SCAD-TCTV-DPC settings (L603–627).
 
 ## Formalization Notes
 
-* As in Theorem t-SVD (`TensorAlgebra.lean`), real-valuedness of `tensorSVFR` in Lemma
-  `\label{lem:tensor-f-shrinkage}` requires `IsConjSymmetric L`; the complex version holds for all
+* As in Theorem 1 (`t-SVD`, `TensorAlgebra.lean`), real-valuedness of `tensorSVFR` in Lemma 6
+  requires `IsConjSymmetric L`; the complex version holds for all
   scaled-unitary transforms `L`, and the real version holds for all conjugate-symmetric `L`
   (covering DCT/orthogonal transforms and the unnormalized DFT).
-* As in Theorem `\label{the:convergence}` (`Convergence.lean`), Corollary `\label{coro:convergence}`
+* As in Theorem 7 (`Convergence.lean`), Corollary 8
   requires solution existence
   `(zeroSet (opAdd concreteA (opAdd concreteB (ofFun concreteC)))).Nonempty` together with the
-  monotonicity assumption on $x \mapsto f(x) + \frac{\mu}{2} x^2$ from Lemma
-  `\label{lem:mu0-gtctv}`. See `README.md#formalization-notes`.
+  monotonicity assumption on $x \mapsto f(x) + \frac{\mu}{2} x^2$ from Lemma 3. See
+  `README.md#formalization-notes`.
 -/
 
 public section
@@ -85,7 +83,7 @@ namespace Papers.arxiv_2510_12425
 open Filter Topology MonotoneOperator VariationalAnalysis
 open scoped BigOperators Matrix InnerProductSpace NNReal
 
-/-! ### 1. Lemma `\label{lem:tensor-f-shrinkage}`, Augmented Lagrangian, and ADMM Subproblems -/
+/-! ### 1. Lemma 6 (`main.tex` L494–500), Augmented Lagrangian, and ADMM Subproblems -/
 
 section TensorFShrinkage
 
@@ -121,7 +119,7 @@ theorem frontFaceSlice_transformC_shrinkDiagC (hN : 3 ≤ N) (L : ScaledUnitaryT
         (proxF (frontFaceSlice hN (WithLp.ofLp (transformC (L.replaceFront n₁ n₂) S)) k
           (Fin.castLE (min_le_left n₁ n₂) i)
           (Fin.castLE (min_le_right n₁ n₂) i)).re : ℂ) := by
-  rw [shrinkDiagC_def, transformC_invTransformC, WithLp.ofLp_toLp,
+  rw [shrinkDiagC_def, transformC_invTransformC (L.replaceFront n₁ n₂), WithLp.ofLp_toLp,
     frontFaceSlice_ofFrontFaceSlices]
 
 /-- Complex tensor singular-value $f$-shrinkage operator
@@ -157,7 +155,7 @@ theorem frontFaceSlice_transformC_tensorSVFC (hN : 3 ≤ N) (L : ScaledUnitaryTr
             (Fin.castLE (min_le_left n₁ n₂) i)
             (Fin.castLE (min_le_right n₁ n₂) i)).re : ℂ)) *
         (frontFaceSlice hN (WithLp.ofLp (transformC (L.replaceFront n₂ n₂) V)) k)ᴴ := by
-  rw [tensorSVFC_def, frontFaceSlice_transformC_tProdC, frontFaceSlice_transformC_tProdC,
+  rw [tensorSVFC_def hN L, frontFaceSlice_transformC_tProdC, frontFaceSlice_transformC_tProdC,
     frontFaceSlice_transformC_tConjTransposeC, frontFaceSlice_transformC_shrinkDiagC]
 
 /-- Real transform-domain singular-value shrinkage diagonal factor $\mathcal{S}_{\eta f}$. -/
@@ -171,8 +169,8 @@ theorem shrinkDiagR_def (hN : 3 ≤ N) (L : ScaledUnitaryTransform dims) {n₁ n
     (proxF : ℝ → ℝ) (S : TensorSpace (replaceFrontDims dims n₁ n₂)) :
     shrinkDiagR hN L proxF S =
       invTransformR (L.replaceFront n₁ n₂)
-        (transformC (L.replaceFront n₁ n₂) (shrinkDiagC hN L proxF (realToComplexTensor S))) := by
-  rfl
+        (transformC (L.replaceFront n₁ n₂) (shrinkDiagC hN L proxF (realToComplexTensor S))) :=
+  by rfl
 
 /-- Real tensor singular-value $f$-shrinkage operator
 $\mathrm{t\text{-}SVF}_{\eta f}(\mathcal{T}) =
@@ -270,8 +268,8 @@ private lemma norm_sq_sub_replaceFront_eq (hN : 3 ≤ N) (L : ScaledUnitaryTrans
   rw [hsum] at hparseval
   rw [← hparseval, inv_mul_cancel_left₀ hscale]
 
-/-- **Complex Lemma `\label{lem:tensor-f-shrinkage}`** (`main.tex` L494–500): for any
-scaled-unitary transform $\mathfrak{L}$, $\eta > 0$, scalar proximal selector `proxF` for $f$,
+/-- **Complex Lemma 6** (`main.tex` L494–500): for any scaled-unitary transform $\mathfrak{L}$,
+$\eta > 0$, scalar proximal selector `proxF` for $f$,
 and complex t-SVD $\mathcal{T} = \mathcal{U} *_{\mathfrak{L}} \mathcal{S} *_{\mathfrak{L}}
 \mathcal{V}^*$, the tensor singular-value $f$-shrinkage output `tensorSVFC hN L proxF U S V`
 globally minimizes $\mathcal{G} \mapsto \|\mathcal{G}\|_{f, \mathfrak{L}} +
@@ -405,7 +403,7 @@ theorem realToComplexTensor_tensorSVFR (hN : 3 ≤ N) {L : ScaledUnitaryTransfor
     realToComplexTensor_tConjTransposeR hN hL, realToComplexTensor_shrinkDiagR hN hL,
     tensorSVFC_def]
 
-/-- **Real Lemma `\label{lem:tensor-f-shrinkage}`** (`main.tex` L494–500): for any
+/-- **Real Lemma 6** (`main.tex` L494–500): for any
 conjugate-symmetric scaled-unitary transform $\mathfrak{L}$ (such as DCT/orthogonal transforms or
 the unnormalized DFT), $\eta > 0$, scalar proximal selector `proxF` for $f$, and real t-SVD
 $\mathcal{T} = \mathcal{U} *_{\mathfrak{L}} \mathcal{S} *_{\mathfrak{L}} \mathcal{V}^*$, the real
@@ -457,7 +455,7 @@ private lemma norm_sub_cast_both {dims₁ dims₂ : Fin N → ℕ} (h : dims₁ 
     ‖A - B‖ = ‖(h.symm ▸ A : TensorSpace dims₁) - (h.symm ▸ B : TensorSpace dims₁)‖ := by
   subst h; rfl
 
-/-- `TensorSpace dims`-level existence corollary of Lemma `\label{lem:tensor-f-shrinkage}` using
+/-- `TensorSpace dims`-level existence corollary of Lemma 6 (`main.tex` L494–500) using
 `exists_tSVD_real_dims` and `replaceFrontDims_self`. -/
 theorem exists_tensor_f_shrinkage_real_minimizer (hN : 3 ≤ N) {L : ScaledUnitaryTransform dims}
     (hL : IsConjSymmetric L) (f proxF : ℝ → ℝ) {η : ℝ} (hη : 0 < η)
@@ -489,9 +487,9 @@ theorem exists_tensor_f_shrinkage_real_minimizer (hN : 3 ≤ N) {L : ScaledUnita
     hprox_min ((replaceFrontDims_self hN dims).symm ▸ T) hU hV hS hT hdiag
     ((replaceFrontDims_self hN dims).symm ▸ G)
 
-/-! #### ADMM Augmented Lagrangian (`eq:lagrange-gtctv`) and Subproblem Optimality -/
+/-! #### ADMM Augmented Lagrangian (Eq. (14)) and Subproblem Optimality -/
 
-/-- ADMM augmented Lagrangian Eq. `\eqref{eq:lagrange-gtctv}` (`main.tex` L465–471) for the
+/-- ADMM augmented Lagrangian Eq. (14) (`main.tex` L465–471) for the
 resolvent of $\tau \partial (\|\cdot\|_{\mathrm{GTCTV}} + 2\mu \|\cdot\|_F^2)$. -/
 noncomputable def admmAugmentedLagrangian (hN : 3 ≤ N) (L : ScaledUnitaryTransform dims)
     (f : ℝ → ℝ) (Γ : Finset (Fin N)) (τ ρ μ : ℝ)
@@ -516,9 +514,9 @@ theorem admmAugmentedLagrangian_eq_mSubproblemObj_add (hN : 3 ≤ N)
     admmAugmentedLagrangian hN L f Γ τ ρ μ X M G B =
       mSubproblemObj Γ τ ρ μ X G B M +
         ∑ d ∈ Γ, (Γ.card : ℝ)⁻¹ * tensorFPenalty hN L f (G d) := by
-  rw [admmAugmentedLagrangian_def, mSubproblemObj_def, Finset.sum_add_distrib]; ring
+  rw [admmAugmentedLagrangian_def hN L, mSubproblemObj_def, Finset.sum_add_distrib]; ring
 
-/-- Global optimality of the multi-dimensional FFT solution Eq. `\eqref{eq:M-solution-gtctv}` for
+/-- Global optimality of the multi-dimensional FFT solution Eq. (16) for
 the $\mathcal{M}$-subproblem of `admmAugmentedLagrangian`. -/
 theorem isMinOn_admmAugmentedLagrangian_M [∀ e : Fin N, NeZero (dims e)] (hN : 3 ≤ N)
     (L : ScaledUnitaryTransform dims) (f : ℝ → ℝ) (Γ : Finset (Fin N)) {τ ρ μ : ℝ}
@@ -528,7 +526,8 @@ theorem isMinOn_admmAugmentedLagrangian_M [∀ e : Fin N, NeZero (dims e)] (hN :
       (mSubproblemFFTSol Γ τ ρ μ X G B) := by
   rw [isMinOn_univ_iff]
   intro M
-  rw [admmAugmentedLagrangian_eq_mSubproblemObj_add, admmAugmentedLagrangian_eq_mSubproblemObj_add]
+  rw [admmAugmentedLagrangian_eq_mSubproblemObj_add hN L,
+    admmAugmentedLagrangian_eq_mSubproblemObj_add hN L]
   have hmin := isMinOn_univ_iff.mp (isMinOn_mSubproblemFFTSol Γ hτ hρ hμ X G B) M
   linarith
 
@@ -540,14 +539,14 @@ theorem admmAugmentedLagrangian_at_feasible (hN : 3 ≤ N) (L : ScaledUnitaryTra
     (hG : ∀ d ∈ Γ, G d = modeGrad d M) (hB : ∀ d ∈ Γ, B d = 0) :
     admmAugmentedLagrangian hN L f Γ τ ρ μ X M G B =
       gtctv hN L f Γ M + 2 * μ * ‖M‖ ^ 2 + (2 * τ)⁻¹ * ‖M - X‖ ^ 2 := by
-  rw [admmAugmentedLagrangian_def, gtctv_def, Finset.mul_sum]
+  rw [admmAugmentedLagrangian_def hN L, gtctv_def hN L, Finset.mul_sum]
   congr 2
   refine Finset.sum_congr rfl fun d hd ↦ ?_
   rw [hG d hd, hB d hd, sub_self, smul_zero, add_zero, norm_zero]
   ring
 
-/-- **ADMM $\mathcal{G}$-subproblem optimality (Eqs. `\eqref{eq:G-subproblem-gtctv}` and
-`\eqref{eq:G-solution-gtctv}`, `main.tex` L488–505)**: for `0 < ρ`, `d ∈ Γ`, and any
+/-- **ADMM $\mathcal{G}$-subproblem optimality (Eqs. (17) and (18), `main.tex` L488–505)**:
+for `0 < ρ`, `d ∈ Γ`, and any
 real t-SVD `(U, S, V)` of $\mathcal{T} = \nabla_d \mathcal{M} + \rho^{-1} \mathcal{B}_d$, applying
 $\mathrm{t\text{-}SVF}_{(|\Gamma| \rho)^{-1} f}$ globally minimizes both the isolated
 $\mathcal{G}_d$-subproblem objective and `admmAugmentedLagrangian` in coordinate `d`. -/
@@ -617,7 +616,7 @@ theorem gSubproblem_minimized_by_tensorSVFR (hN : 3 ≤ N) {L : ScaledUnitaryTra
   rw [hsplit G_star, hsplit Gd]
   linarith [hsub_min Gd]
 
-/-- Existence corollary for the ADMM $\mathcal{G}$-update Eq. `\eqref{eq:G-solution-gtctv}`. -/
+/-- Existence corollary for the ADMM $\mathcal{G}$-update Eq. (18). -/
 theorem exists_gSubproblem_minimizer (hN : 3 ≤ N) {L : ScaledUnitaryTransform dims}
     (hL : IsConjSymmetric L) {n₁ n₂ : ℕ} (f proxF : ℝ → ℝ) {Γ : Finset (Fin N)}
     (τ : ℝ) {ρ : ℝ} (hρ : 0 < ρ) (μ : ℝ)
@@ -643,14 +642,14 @@ theorem exists_gSubproblem_minimizer (hN : 3 ≤ N) {L : ScaledUnitaryTransform 
 
 end TensorFShrinkage
 
-/-! ### 2. Concrete MIP, Algorithm 2 (GTCTV-DPC), and Corollary `\label{coro:convergence}` -/
+/-! ### 2. Concrete MIP, Algorithm 2 (GTCTV-DPC), and Corollary 8 (`main.tex` L565–571) -/
 
 section ConcreteGTCTVDPC
 
 variable {N : ℕ} {dims : Fin N → ℕ}
 
 /-- Concrete data-consistency operator $\mathrm{A} = \partial \delta_{\mathcal{Y}, \Omega}$ of
-Eq. `\eqref{eq:concrete_set}` (`main.tex` L394–396). -/
+Eq. (9) (`main.tex` L394–396). -/
 noncomputable def concreteA (Y : TensorSpace dims) (Ω : Set (TensorIdx dims)) :
     TensorSpace dims → Set (TensorSpace dims) :=
   TauCeti.subdifferential (innerₗ (TensorSpace dims)) (dataIndicator Y Ω)
@@ -661,7 +660,7 @@ theorem concreteA_def (Y : TensorSpace dims) (Ω : Set (TensorIdx dims)) :
 
 /-- Concrete shifted-GTCTV operator
 $\mathrm{B} = \partial (\|\cdot\|_{\mathrm{GTCTV}} + 2\mu \|\cdot\|_F^2)$ of
-Eq. `\eqref{eq:concrete_set}` (`main.tex` L394–396). -/
+Eq. (9) (`main.tex` L394–396). -/
 noncomputable def concreteB (hN : 3 ≤ N) (L : ScaledUnitaryTransform dims) (f : ℝ → ℝ)
     (Γ : Finset (Fin N)) (μ : ℝ) : TensorSpace dims → Set (TensorSpace dims) :=
   TauCeti.subdifferential (innerₗ (TensorSpace dims)) (gtctvShifted hN L f Γ μ)
@@ -672,7 +671,7 @@ theorem concreteB_def (hN : 3 ≤ N) (L : ScaledUnitaryTransform dims) (f : ℝ 
       TauCeti.subdifferential (innerₗ (TensorSpace dims)) (gtctvShifted hN L f Γ μ) := by rfl
 
 /-- Concrete denoiser-residual operator $\mathrm{C} = \alpha (\mathrm{Id} - \mathrm{D}_\sigma)$
-of Eq. `\eqref{eq:concrete_set}` (`main.tex` L394–396). -/
+of Eq. (9) (`main.tex` L394–396). -/
 def concreteC (α : ℝ) (Dσ : TensorSpace dims → TensorSpace dims) :
     TensorSpace dims → TensorSpace dims :=
   fun X ↦ α • (X - Dσ X)
@@ -709,8 +708,8 @@ theorem gtctvDPCOp_def (hN : 3 ≤ N) (L : ScaledUnitaryTransform dims)
     gtctvDPCOp hN L Y Ω f Γ μ α Dσ τ =
       davisYinOp (concreteA Y Ω) (concreteB hN L f Γ μ) (concreteC α Dσ) τ := by rfl
 
-/-- Main sequence $\{\mathcal{Z}_t\}_{t \ge 0}$ of Algorithm 2 (`\label{alg:main}`, GTCTV-DPC). -/
-noncomputable def gtctvDPC_Z (hN : 3 ≤ N) (L : ScaledUnitaryTransform dims)
+/-- Main sequence $\{\mathcal{Z}_t\}_{t \ge 0}$ of Algorithm 2 (GTCTV-DPC). -/
+noncomputable def gtctvDPCZ (hN : 3 ≤ N) (L : ScaledUnitaryTransform dims)
     (Y : TensorSpace dims) (Ω : Set (TensorIdx dims)) (f : ℝ → ℝ) (Γ : Finset (Fin N))
     (μ α : ℝ) (Dσ : TensorSpace dims → TensorSpace dims) (τ : ℝ) (lam : ℕ → ℝ)
     (Z₀ : TensorSpace dims) : ℕ → TensorSpace dims :=
@@ -720,12 +719,12 @@ theorem gtctvDPC_Z_def (hN : 3 ≤ N) (L : ScaledUnitaryTransform dims)
     (Y : TensorSpace dims) (Ω : Set (TensorIdx dims)) (f : ℝ → ℝ) (Γ : Finset (Fin N))
     (μ α : ℝ) (Dσ : TensorSpace dims → TensorSpace dims) (τ : ℝ) (lam : ℕ → ℝ)
     (Z₀ : TensorSpace dims) :
-    gtctvDPC_Z hN L Y Ω f Γ μ α Dσ τ lam Z₀ =
+    gtctvDPCZ hN L Y Ω f Γ μ α Dσ τ lam Z₀ =
       dysZ (concreteA Y Ω) (concreteB hN L f Γ μ) (concreteC α Dσ) τ lam Z₀ := by rfl
 
 /-- $\mathrm{B}$-resolvent sequence $\{\mathcal{X}_{t+1}^{\mathrm{B}}\}_{t \ge 0}$ of
-Algorithm 2 (`\label{alg:main}`, GTCTV-DPC). -/
-noncomputable def gtctvDPC_XB (hN : 3 ≤ N) (L : ScaledUnitaryTransform dims)
+Algorithm 2 (GTCTV-DPC). -/
+noncomputable def gtctvDPCXB (hN : 3 ≤ N) (L : ScaledUnitaryTransform dims)
     (Y : TensorSpace dims) (Ω : Set (TensorIdx dims)) (f : ℝ → ℝ) (Γ : Finset (Fin N))
     (μ α : ℝ) (Dσ : TensorSpace dims → TensorSpace dims) (τ : ℝ) (lam : ℕ → ℝ)
     (Z₀ : TensorSpace dims) : ℕ → TensorSpace dims :=
@@ -735,12 +734,12 @@ theorem gtctvDPC_XB_def (hN : 3 ≤ N) (L : ScaledUnitaryTransform dims)
     (Y : TensorSpace dims) (Ω : Set (TensorIdx dims)) (f : ℝ → ℝ) (Γ : Finset (Fin N))
     (μ α : ℝ) (Dσ : TensorSpace dims → TensorSpace dims) (τ : ℝ) (lam : ℕ → ℝ)
     (Z₀ : TensorSpace dims) :
-    gtctvDPC_XB hN L Y Ω f Γ μ α Dσ τ lam Z₀ =
+    gtctvDPCXB hN L Y Ω f Γ μ α Dσ τ lam Z₀ =
       dysXB (concreteA Y Ω) (concreteB hN L f Γ μ) (concreteC α Dσ) τ lam Z₀ := by rfl
 
 /-- $\mathrm{A}$-resolvent sequence $\{\mathcal{X}_{t+1}^{\mathrm{A}}\}_{t \ge 0}$ of
-Algorithm 2 (`\label{alg:main}`, GTCTV-DPC). -/
-noncomputable def gtctvDPC_XA (hN : 3 ≤ N) (L : ScaledUnitaryTransform dims)
+Algorithm 2 (GTCTV-DPC). -/
+noncomputable def gtctvDPCXA (hN : 3 ≤ N) (L : ScaledUnitaryTransform dims)
     (Y : TensorSpace dims) (Ω : Set (TensorIdx dims)) (f : ℝ → ℝ) (Γ : Finset (Fin N))
     (μ α : ℝ) (Dσ : TensorSpace dims → TensorSpace dims) (τ : ℝ) (lam : ℕ → ℝ)
     (Z₀ : TensorSpace dims) : ℕ → TensorSpace dims :=
@@ -750,11 +749,11 @@ theorem gtctvDPC_XA_def (hN : 3 ≤ N) (L : ScaledUnitaryTransform dims)
     (Y : TensorSpace dims) (Ω : Set (TensorIdx dims)) (f : ℝ → ℝ) (Γ : Finset (Fin N))
     (μ α : ℝ) (Dσ : TensorSpace dims → TensorSpace dims) (τ : ℝ) (lam : ℕ → ℝ)
     (Z₀ : TensorSpace dims) :
-    gtctvDPC_XA hN L Y Ω f Γ μ α Dσ τ lam Z₀ =
+    gtctvDPCXA hN L Y Ω f Γ μ α Dσ τ lam Z₀ =
       dysXA (concreteA Y Ω) (concreteB hN L f Γ μ) (concreteC α Dσ) τ lam Z₀ := by rfl
 
-/-- Closed-form $\mathcal{X}_{t+1}^{\mathrm{A}}$ update of Algorithm 2 (`\label{alg:main}`,
-`main.tex` L537–538): for $\tau > 0$,
+/-- Closed-form $\mathcal{X}_{t+1}^{\mathrm{A}}$ update of Algorithm 2
+(`main.tex` L537–538): for $\tau > 0$,
 $\mathcal{X}_{t+1}^{\mathrm{A}} = \mathcal{P}_\Omega(\mathcal{Y}) +
 \mathcal{P}_{\Omega^\perp}(2 \mathcal{X}_{t+1}^{\mathrm{B}} - \mathcal{Z}_t -
 \tau \alpha (\mathcal{X}_{t+1}^{\mathrm{B}} - \mathrm{D}_\sigma(\mathcal{X}_{t+1}^{\mathrm{B}})))$.
@@ -763,28 +762,28 @@ theorem gtctvDPC_XA_eq_alg_main (hN : 3 ≤ N) (L : ScaledUnitaryTransform dims)
     (Y : TensorSpace dims) (Ω : Set (TensorIdx dims)) (f : ℝ → ℝ) (Γ : Finset (Fin N))
     (μ α : ℝ) (Dσ : TensorSpace dims → TensorSpace dims) {τ : ℝ} (hτ : 0 < τ)
     (lam : ℕ → ℝ) (Z₀ : TensorSpace dims) (t : ℕ) :
-    gtctvDPC_XA hN L Y Ω f Γ μ α Dσ τ lam Z₀ t =
+    gtctvDPCXA hN L Y Ω f Γ μ α Dσ τ lam Z₀ t =
       maskProj Ω Y +
         maskProjCompl Ω
-          ((2 : ℝ) • gtctvDPC_XB hN L Y Ω f Γ μ α Dσ τ lam Z₀ t -
-            gtctvDPC_Z hN L Y Ω f Γ μ α Dσ τ lam Z₀ t -
-            (τ * α) • (gtctvDPC_XB hN L Y Ω f Γ μ α Dσ τ lam Z₀ t -
-              Dσ (gtctvDPC_XB hN L Y Ω f Γ μ α Dσ τ lam Z₀ t))) := by
-  rw [gtctvDPC_XA_def, dysXA_apply, ← gtctvDPC_XB_def, ← gtctvDPC_Z_def, concreteA_def,
-    resolvent_subdifferential_dataIndicator Y Ω hτ, concreteC_apply, smul_smul]
+          ((2 : ℝ) • gtctvDPCXB hN L Y Ω f Γ μ α Dσ τ lam Z₀ t -
+            gtctvDPCZ hN L Y Ω f Γ μ α Dσ τ lam Z₀ t -
+            (τ * α) • (gtctvDPCXB hN L Y Ω f Γ μ α Dσ τ lam Z₀ t -
+              Dσ (gtctvDPCXB hN L Y Ω f Γ μ α Dσ τ lam Z₀ t))) := by
+  rw [gtctvDPC_XA_def hN L, dysXA_apply, ← gtctvDPC_XB_def hN L, ← gtctvDPC_Z_def hN L,
+    concreteA_def, resolvent_subdifferential_dataIndicator Y Ω hτ, concreteC_apply, smul_smul]
 
-/-- Explicit $\mathcal{Z}_{t+1}$ update of Algorithm 2 (`\label{alg:main}`, `main.tex` L540):
+/-- Explicit $\mathcal{Z}_{t+1}$ update of Algorithm 2 (`main.tex` L540):
 $\mathcal{Z}_{t+1} = \mathcal{Z}_t + \lambda_t (\mathcal{X}_{t+1}^{\mathrm{A}} -
 \mathcal{X}_{t+1}^{\mathrm{B}})$. -/
 theorem gtctvDPC_Z_succ_eq_alg_main (hN : 3 ≤ N) (L : ScaledUnitaryTransform dims)
     (Y : TensorSpace dims) (Ω : Set (TensorIdx dims)) (f : ℝ → ℝ) (Γ : Finset (Fin N))
     (μ α : ℝ) (Dσ : TensorSpace dims → TensorSpace dims) (τ : ℝ) (lam : ℕ → ℝ)
     (Z₀ : TensorSpace dims) (t : ℕ) :
-    gtctvDPC_Z hN L Y Ω f Γ μ α Dσ τ lam Z₀ (t + 1) =
-      gtctvDPC_Z hN L Y Ω f Γ μ α Dσ τ lam Z₀ t +
-        lam t • (gtctvDPC_XA hN L Y Ω f Γ μ α Dσ τ lam Z₀ t -
-          gtctvDPC_XB hN L Y Ω f Γ μ α Dσ τ lam Z₀ t) :=
-  dysZ_succ_eq_add_sub _ _ _ _ _ _ _
+    gtctvDPCZ hN L Y Ω f Γ μ α Dσ τ lam Z₀ (t + 1) =
+      gtctvDPCZ hN L Y Ω f Γ μ α Dσ τ lam Z₀ t +
+        lam t • (gtctvDPCXA hN L Y Ω f Γ μ α Dσ τ lam Z₀ t -
+          gtctvDPCXB hN L Y Ω f Γ μ α Dσ τ lam Z₀ t) :=
+  dysZ_succ_eq_add_sub (concreteA Y Ω) (concreteB hN L f Γ μ) (concreteC α Dσ) τ lam Z₀ t
 
 /-- In the finite-dimensional tensor Hilbert space `TensorSpace dims`, weak convergence implies
 strong (Frobenius-norm) convergence. -/
@@ -803,17 +802,16 @@ theorem tendsto_of_tendsto_toWeakSpace_tensor {x : ℕ → TensorSpace dims}
     tendsto_pi_nhds.mpr hcoord
   exact (PiLp.continuous_toLp 2 (fun _ : TensorIdx dims ↦ ℝ)).continuousAt.tendsto.comp hpi
 
-/-- **Corollary `\label{coro:convergence}`** (`main.tex` L565–571): global strong convergence of
-Algorithm 2 (`\label{alg:main}`, GTCTV-DPC) in the finite-dimensional tensor space $\mathbb{V}$.
+/-- **Corollary 8** (`main.tex` L565–571): global strong convergence of
+Algorithm 2 (GTCTV-DPC) in the finite-dimensional tensor space $\mathbb{V}$.
 For $\Gamma \neq \emptyset$, $\mu \ge 0$, $x \mapsto f(x) + \frac{\mu}{2} x^2$ convex and
 non-decreasing on $[0, \infty)$, $\alpha > 0$, $k$-SPC denoiser $\mathrm{D}_\sigma$, stepsize
 $\tau \in (0, \frac{2 - 2k}{\alpha})$, nonempty solution set of the concrete MIP
-Eq. `\eqref{eq:Proposed-MIP}`, and relaxation sequence $\lambda_t \in [0, 1]$ with
+Eq. (10), and relaxation sequence $\lambda_t \in [0, 1]$ with
 $\sum_{t=0}^\infty \lambda_t = \infty$ and $\sum_{t=0}^\infty \lambda_t^2 < \infty$, the iterates
 $\mathcal{Z}_t$ converge strongly to a fixed point $\mathcal{Z}^*$ of $\mathrm{T}$, while
 $\mathcal{X}_{t+1}^{\mathrm{B}}$ and $\mathcal{X}_{t+1}^{\mathrm{A}}$ converge strongly to the
-solution $\mathcal{X}^* = \mathrm{J}_{\tau \mathrm{B}}(\mathcal{Z}^*)$ of
-Eq. `\eqref{eq:Proposed-MIP}`. -/
+solution $\mathcal{X}^* = \mathrm{J}_{\tau \mathrm{B}}(\mathcal{Z}^*)$ of Eq. (10). -/
 theorem gtctvDPC_convergence (hN : 3 ≤ N) (L : ScaledUnitaryTransform dims)
     (Y : TensorSpace dims) (Ω : Set (TensorIdx dims)) {Γ : Finset (Fin N)} (hΓ : Γ.Nonempty)
     {μ : ℝ} (hμ : 0 ≤ μ) {f : ℝ → ℝ}
@@ -831,9 +829,9 @@ theorem gtctvDPC_convergence (hN : 3 ≤ N) (L : ScaledUnitaryTransform dims)
       XStar = resolvent (concreteB hN L f Γ μ) τ ZStar ∧
       XStar ∈ zeroSet (opAdd (concreteA Y Ω)
         (opAdd (concreteB hN L f Γ μ) (ofFun (concreteC α Dσ)))) ∧
-      Tendsto (gtctvDPC_Z hN L Y Ω f Γ μ α Dσ τ lam Z₀) atTop (𝓝 ZStar) ∧
-      Tendsto (gtctvDPC_XB hN L Y Ω f Γ μ α Dσ τ lam Z₀) atTop (𝓝 XStar) ∧
-      Tendsto (gtctvDPC_XA hN L Y Ω f Γ μ α Dσ τ lam Z₀) atTop (𝓝 XStar) := by
+      Tendsto (gtctvDPCZ hN L Y Ω f Γ μ α Dσ τ lam Z₀) atTop (𝓝 ZStar) ∧
+      Tendsto (gtctvDPCXB hN L Y Ω f Γ μ α Dσ τ lam Z₀) atTop (𝓝 XStar) ∧
+      Tendsto (gtctvDPCXA hN L Y Ω f Γ μ α Dσ τ lam Z₀) atTop (𝓝 XStar) := by
   have hA : IsMaximalMonotone (concreteA Y Ω) :=
     isMaximalMonotone_subdifferential_dataIndicator Y Ω
   have hB : IsMaximalMonotone (concreteB hN L f Γ μ) :=
@@ -900,8 +898,8 @@ theorem summable_paperRelaxation_sq : Summable (fun t : ℕ ↦ paperRelaxation 
 
 variable {N : ℕ} {dims : Fin N → ℕ}
 
-/-- **Abs-TCTV-DPC convergence** (`main.tex` L608–612): specialization of Corollary
-`\label{coro:convergence}` to $f(x) = |x|$ and $\mu = 0$. -/
+/-- **Abs-TCTV-DPC convergence** (`main.tex` L608–612): specialization of Corollary 8
+to $f(x) = |x|$ and $\mu = 0$. -/
 theorem gtctvDPC_convergence_abs (hN : 3 ≤ N) (L : ScaledUnitaryTransform dims)
     (Y : TensorSpace dims) (Ω : Set (TensorIdx dims)) {Γ : Finset (Fin N)} (hΓ : Γ.Nonempty)
     {α : ℝ} (hα : 0 < α) {k : ℝ} {Dσ : TensorSpace dims → TensorSpace dims}
@@ -916,14 +914,14 @@ theorem gtctvDPC_convergence_abs (hN : 3 ≤ N) (L : ScaledUnitaryTransform dims
       XStar = resolvent (concreteB hN L abs Γ 0) τ ZStar ∧
       XStar ∈ zeroSet (opAdd (concreteA Y Ω)
         (opAdd (concreteB hN L abs Γ 0) (ofFun (concreteC α Dσ)))) ∧
-      Tendsto (gtctvDPC_Z hN L Y Ω abs Γ 0 α Dσ τ lam Z₀) atTop (𝓝 ZStar) ∧
-      Tendsto (gtctvDPC_XB hN L Y Ω abs Γ 0 α Dσ τ lam Z₀) atTop (𝓝 XStar) ∧
-      Tendsto (gtctvDPC_XA hN L Y Ω abs Γ 0 α Dσ τ lam Z₀) atTop (𝓝 XStar) :=
+      Tendsto (gtctvDPCZ hN L Y Ω abs Γ 0 α Dσ τ lam Z₀) atTop (𝓝 ZStar) ∧
+      Tendsto (gtctvDPCXB hN L Y Ω abs Γ 0 α Dσ τ lam Z₀) atTop (𝓝 XStar) ∧
+      Tendsto (gtctvDPCXA hN L Y Ω abs Γ 0 α Dσ τ lam Z₀) atTop (𝓝 XStar) :=
   gtctvDPC_convergence hN L Y Ω hΓ le_rfl convexOn_abs_add_zero_Ici monotoneOn_abs_add_zero_Ici
     hα hD hτ0 hτ1 hsol hlam_mem hlam_sum hlam_sq Z₀
 
-/-- **SCAD-TCTV-DPC convergence** (`main.tex` L614–627): specialization of Corollary
-`\label{coro:convergence}` to the SCAD penalty $f_{\varphi, \omega}$ ($\varphi > 0$, $\omega > 1$)
+/-- **SCAD-TCTV-DPC convergence** (`main.tex` L614–627): specialization of Corollary 8
+to the SCAD penalty $f_{\varphi, \omega}$ ($\varphi > 0$, $\omega > 1$)
 with weak convexity parameter $\mu = (\omega - 1)^{-1}$. -/
 theorem gtctvDPC_convergence_scad (hN : 3 ≤ N) (L : ScaledUnitaryTransform dims)
     (Y : TensorSpace dims) (Ω : Set (TensorIdx dims)) {Γ : Finset (Fin N)} (hΓ : Γ.Nonempty)
@@ -940,10 +938,11 @@ theorem gtctvDPC_convergence_scad (hN : 3 ≤ N) (L : ScaledUnitaryTransform dim
       XStar = resolvent (concreteB hN L (scadPenalty φ ω) Γ (ω - 1)⁻¹) τ ZStar ∧
       XStar ∈ zeroSet (opAdd (concreteA Y Ω)
         (opAdd (concreteB hN L (scadPenalty φ ω) Γ (ω - 1)⁻¹) (ofFun (concreteC α Dσ)))) ∧
-      Tendsto (gtctvDPC_Z hN L Y Ω (scadPenalty φ ω) Γ (ω - 1)⁻¹ α Dσ τ lam Z₀) atTop (𝓝 ZStar) ∧
-      Tendsto (gtctvDPC_XB hN L Y Ω (scadPenalty φ ω) Γ (ω - 1)⁻¹ α Dσ τ lam Z₀) atTop
+      Tendsto (gtctvDPCZ hN L Y Ω (scadPenalty φ ω) Γ (ω - 1)⁻¹ α Dσ τ lam Z₀) atTop
+        (𝓝 ZStar) ∧
+      Tendsto (gtctvDPCXB hN L Y Ω (scadPenalty φ ω) Γ (ω - 1)⁻¹ α Dσ τ lam Z₀) atTop
         (𝓝 XStar) ∧
-      Tendsto (gtctvDPC_XA hN L Y Ω (scadPenalty φ ω) Γ (ω - 1)⁻¹ α Dσ τ lam Z₀) atTop
+      Tendsto (gtctvDPCXA hN L Y Ω (scadPenalty φ ω) Γ (ω - 1)⁻¹ α Dσ τ lam Z₀) atTop
         (𝓝 XStar) :=
   gtctvDPC_convergence hN L Y Ω hΓ (inv_nonneg.mpr (by linarith))
     (scadPenalty_add_half_inv_convexOn_Ici hφ hω)
@@ -956,7 +955,7 @@ end ScheduleAndSpecializations
 
 section NonVacuityWitnesses
 
-/-- Joint non-vacuity witness for Theorem `\label{the:convergence}` (`dys_convergence`) on
+/-- Joint non-vacuity witness for Theorem 7 (`dys_convergence`) on
 `EuclideanSpace ℝ (Fin 2)` with nontrivial operators `A`, `B`, `C`, extended stepsize
 $\tau \in (2\beta, 4\beta)$, `lam = paperRelaxation`, nonzero starting point `z₀`, and a unique
 nonzero solution `xStar ≠ 0`. -/
@@ -1053,7 +1052,7 @@ theorem exists_nonvacuous_dys_convergence_witness :
     hA_max, hB_max, hC_coc, zero_lt_one, by norm_num, by norm_num,
     hfix, hres, hzero, hZ, hXB, hXA⟩
 
-/-- Joint non-vacuity witness for Corollary `\label{coro:convergence}` (`gtctvDPC_convergence_scad`)
+/-- Joint non-vacuity witness for Corollary 8 (`gtctvDPC_convergence_scad`)
 on `TensorSpace ![2, 2, 2]` using `unnormalizedDFTTransform`, `Γ = {0, 1, 2}`, SCAD penalty
 $f_{1, 2}$ ($\mu = 1$), proper partial observation mask $\Omega = \{0\}$, genuinely non-nonexpansive
 $(1/3)$-SPC denoiser $\mathrm{D}_\sigma(\mathcal{X}) = -2\mathcal{X}$, $\alpha = 1/2$, extended
@@ -1075,13 +1074,13 @@ theorem exists_nonvacuous_gtctvDPC_convergence_witness :
       XStar ∈ zeroSet (opAdd (concreteA (0 : TensorSpace dims) Ω)
         (opAdd (concreteB hN L (scadPenalty 1 2) Γ (2 - 1)⁻¹) (ofFun (concreteC α Dσ)))) ∧
       Tendsto
-        (gtctvDPC_Z hN L (0 : TensorSpace dims) Ω (scadPenalty 1 2) Γ (2 - 1)⁻¹ α Dσ τ
+        (gtctvDPCZ hN L (0 : TensorSpace dims) Ω (scadPenalty 1 2) Γ (2 - 1)⁻¹ α Dσ τ
           paperRelaxation Z₀) atTop (𝓝 ZStar) ∧
       Tendsto
-        (gtctvDPC_XB hN L (0 : TensorSpace dims) Ω (scadPenalty 1 2) Γ (2 - 1)⁻¹ α Dσ τ
+        (gtctvDPCXB hN L (0 : TensorSpace dims) Ω (scadPenalty 1 2) Γ (2 - 1)⁻¹ α Dσ τ
           paperRelaxation Z₀) atTop (𝓝 XStar) ∧
       Tendsto
-        (gtctvDPC_XA hN L (0 : TensorSpace dims) Ω (scadPenalty 1 2) Γ (2 - 1)⁻¹ α Dσ τ
+        (gtctvDPCXA hN L (0 : TensorSpace dims) Ω (scadPenalty 1 2) Γ (2 - 1)⁻¹ α Dσ τ
           paperRelaxation Z₀) atTop (𝓝 XStar) := by
   let dims : Fin 3 → ℕ := ![2, 2, 2]
   have hN : 3 ≤ 3 := le_rfl

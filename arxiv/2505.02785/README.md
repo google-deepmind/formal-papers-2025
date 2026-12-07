@@ -1,5 +1,7 @@
 # Minimizing Energy Solves Relative Majority with a Cubic Number of States in Population Protocols
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Tom-Lukas Breitkopf, Julien Dallot, Antoine El-Hayek, and Stefan Schmid, *Brief Announcement: Minimizing Energy Solves Relative Majority with a Cubic Number of States in Population Protocols* (`arXiv:2505.02785`, PODC '25).
 
 All definitions, lemmas, claims, and theorems in Sections 1–3 of `arXiv:2505.02785` are formalized and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms. Section 4 (*Extensions*) outlines planned future work without formal statements or proofs and is outside formalization scope.
@@ -9,7 +11,7 @@ All definitions, lemmas, claims, and theorems in Sections 1–3 of `arXiv:2505.0
 - **Title**: *Brief Announcement: Minimizing Energy Solves Relative Majority with a Cubic Number of States in Population Protocols*
 - **Author(s)**: Tom-Lukas Breitkopf, Julien Dallot, Antoine El-Hayek, Stefan Schmid
 - **Copyright**: Copyright © 2025 Tom-Lukas Breitkopf, Julien Dallot, Antoine El-Hayek, Stefan Schmid (PODC '25, DOI: `10.1145/3732772.3733512`)
-- **Source**: https://arxiv.org/abs/2505.02785 (`arXiv:2505.02785`)
+- **Source**: https://arxiv.org/abs/2505.02785 (`arXiv:2505.02785v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

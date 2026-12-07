@@ -48,10 +48,10 @@ with Piecewise Deterministic Markov Processe in Capital Markets* (`arXiv:2503.23
   irreducible Markov chain `(J_n)_{n \in \mathbb{N}}` with initial distribution `\pi` and
   transition matrix `Q`; continuous-time regime process
   `\nu_t = \sum_{n \ge 0} J_n \mathbf{1}_{[T_n, T_{n+1})}(t)`; stable conservative generator matrix
-  `A = (a_{ij})_{i,j \in K}` (Equation (3)).
+  `A = (a_{ij})_{i,j \in K}` (Equation (4)).
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Function MeasureTheory ProbabilityTheory Set
 open scoped NNReal Topology
@@ -65,7 +65,7 @@ section DiscreteRecords
 /-- Time index `n : ℕ` is a **strict upper record** of a discrete time series `X : ℕ → ℝ` when
 `X k < X n` for every earlier index `k < n` (in particular `X n > max {X 0, ..., X (n - 1)}` for
 `n ≥ 1`). -/
-def isUpperRecord (X : ℕ → ℝ) (n : ℕ) : Prop :=
+@[expose] def isUpperRecord (X : ℕ → ℝ) (n : ℕ) : Prop :=
   ∀ k < n, X k < X n
 
 /-- Definitional unfolding of `isUpperRecord`. -/
@@ -90,7 +90,7 @@ theorem isUpperRecord_succ_iff (X : ℕ → ℝ) (n : ℕ) :
 
 /-- Time index `n : ℕ` is a **strict lower record** of `X : ℕ → ℝ` when `X n < X k` for every
 earlier index `k < n` (in particular `X n < min {X 0, ..., X (n - 1)}` for `n ≥ 1`). -/
-def isLowerRecord (X : ℕ → ℝ) (n : ℕ) : Prop :=
+@[expose] def isLowerRecord (X : ℕ → ℝ) (n : ℕ) : Prop :=
   ∀ k < n, X n < X k
 
 /-- Definitional unfolding of `isLowerRecord`. -/
@@ -121,7 +121,7 @@ section MaximumDrawdown
 
 /-- Drifted Brownian motion `X(t) = σ W(t) + μ t` with trend `μ : ℝ` and diffusion parameter
 `σ : ℝ`. -/
-def driftedBrownian {Ω : Type*} (σ μ : ℝ) (W : ℝ → Ω → ℝ) (t : ℝ) (ω : Ω) : ℝ :=
+@[expose] def driftedBrownian {Ω : Type*} (σ μ : ℝ) (W : ℝ → Ω → ℝ) (t : ℝ) (ω : Ω) : ℝ :=
   σ * W t ω + μ * t
 
 /-- Definitional unfolding of `driftedBrownian`. -/
@@ -162,7 +162,7 @@ theorem isGaussian_driftedBrownian {Ω : Type*} [MeasurableSpace Ω] {P : Measur
 
 /-- **Maximum drawdown** over horizon `T` of a real-valued path `X : ℝ → ℝ` (Equation (1)):
 `D(T) = sup_{t ∈ [0, T]} (sup_{s ∈ [0, t]} X(s) - X(t))`. -/
-noncomputable def maxDrawdown (X : ℝ → ℝ) (T : ℝ) : ℝ :=
+@[expose] noncomputable def maxDrawdown (X : ℝ → ℝ) (T : ℝ) : ℝ :=
   sSup ((fun t ↦ sSup (X '' Set.Icc 0 t) - X t) '' Set.Icc 0 T)
 
 /-- Definitional unfolding of `maxDrawdown`. -/
@@ -170,7 +170,8 @@ theorem maxDrawdown_def (X : ℝ → ℝ) (T : ℝ) :
     maxDrawdown X T = sSup ((fun t ↦ sSup (X '' Set.Icc 0 t) - X t) '' Set.Icc 0 T) := rfl
 
 /-- **Maximum drawdown process** `D(T; μ, σ)` of a drifted Brownian motion `σ W(t) + μ t`. -/
-noncomputable def maxDrawdownProcess {Ω : Type*} (σ μ : ℝ) (W : ℝ → Ω → ℝ) (T : ℝ) (ω : Ω) : ℝ :=
+@[expose] noncomputable def maxDrawdownProcess {Ω : Type*} (σ μ : ℝ) (W : ℝ → Ω → ℝ) (T : ℝ)
+    (ω : Ω) : ℝ :=
   maxDrawdown (fun t ↦ driftedBrownian σ μ W t ω) T
 
 /-- Definitional unfolding of `maxDrawdownProcess`. -/
@@ -258,7 +259,7 @@ theorem maxDrawdown_linear_nonneg {c T : ℝ} (hc : 0 ≤ c) (hT : 0 ≤ T) :
 
 /-- **Record occurrence times** `T_i` of a drawdown trajectory `D : ℝ → ℝ` (Equation (2)):
 `T_0 = 0`, and `T_{i+1} = inf { t > 0 : D(t) > D(T_i) ∧ ∃ s > t, D(s) - D(t) = 0 }`. -/
-noncomputable def drawdownRecordTime (D : ℝ → ℝ) : ℕ → ℝ
+@[expose] noncomputable def drawdownRecordTime (D : ℝ → ℝ) : ℕ → ℝ
   | 0 => 0
   | i + 1 => sInf {t : ℝ | 0 < t ∧ D (drawdownRecordTime D i) < D t ∧ ∃ s > t, D s - D t = 0}
 
@@ -300,7 +301,7 @@ section SemigroupAndGenerator
 
 /-- **Markov semigroup** `P_t f(x) = E[f(X_t) | X_0 = x]` induced by a family of transition laws
 `P : ℝ → E → Measure E` acting on real-valued observables `f : E → ℝ` (Remark 1). -/
-noncomputable def markovSemigroupOp {E : Type*} [MeasurableSpace E]
+@[expose] noncomputable def markovSemigroupOp {E : Type*} [MeasurableSpace E]
     (P : ℝ → E → Measure E) (t : ℝ) (f : E → ℝ) (x : E) : ℝ :=
   ∫ y, f y ∂(P t x)
 
@@ -316,8 +317,8 @@ theorem markovSemigroupOp_apply {E : Type*} [MeasurableSpace E]
     markovSemigroupOp P t f x = ∫ y, f y ∂(P t x) := rfl
 
 /-- **Infinitesimal generator** `U f(x) = lim_{t → 0⁺} (P_t f(x) - f(x)) / t` of a Markov
-semigroup `(P_t)_{t ≥ 0}` (Remark 1, Equation `\label{ec: OperadorInf}`). -/
-noncomputable def infinitesimalGenerator {E : Type*} (P : ℝ → (E → ℝ) → E → ℝ)
+semigroup `(P_t)_{t ≥ 0}` (Remark 1, Eq. (3)). -/
+@[expose] noncomputable def infinitesimalGenerator {E : Type*} (P : ℝ → (E → ℝ) → E → ℝ)
     (f : E → ℝ) (x : E) : ℝ :=
   Filter.limUnder (nhdsWithin 0 (Set.Ioi 0)) (fun t ↦ (P t f x - f x) / t)
 
@@ -347,8 +348,8 @@ theorem infinitesimalGenerator_eq_of_hasDerivWithinAt {E : Type*}
   exact htend.limUnder_eq
 
 /-- PDMP transition kernel non-self-jump condition `Q({x}; x) = 0` (Section 2.1.1). -/
-def IsNoSelfJumpKernel {E : Type*} [MeasurableSpace E] (Q : ProbabilityTheory.Kernel E E) :
-    Prop :=
+@[expose] def IsNoSelfJumpKernel {E : Type*} [MeasurableSpace E]
+    (Q : ProbabilityTheory.Kernel E E) : Prop :=
   ∀ x : E, Q x {x} = 0
 
 /-- Definitional unfolding of `IsNoSelfJumpKernel`. -/
@@ -370,7 +371,7 @@ section RegimeChain
 
 /-- A real weight vector `π : K → ℝ` on a finite state space `K` is a **probability distribution**
 if `0 ≤ π i` for every `i` and `∑ i, π i = 1`. -/
-def IsProbabilityDist {K : Type*} [Fintype K] (π : K → ℝ) : Prop :=
+@[expose] def IsProbabilityDist {K : Type*} [Fintype K] (π : K → ℝ) : Prop :=
   (∀ i, 0 ≤ π i) ∧ ∑ i, π i = 1
 
 /-- Definitional unfolding of `IsProbabilityDist`. -/
@@ -399,7 +400,7 @@ theorem IsProbabilityDist.le_one {K : Type*} [Fintype K] {π : K → ℝ}
 /-- A square real matrix `A : Matrix K K ℝ` is a **stable conservative Markov generator**
 (continuous-time Q-matrix) if all off-diagonal entries `A i j` (`i ≠ j`) are nonnegative and
 every row sums to `0`. -/
-def IsConservativeGenerator {K : Type*} [Fintype K] (A : Matrix K K ℝ) : Prop :=
+@[expose] def IsConservativeGenerator {K : Type*} [Fintype K] (A : Matrix K K ℝ) : Prop :=
   (∀ i j, i ≠ j → 0 ≤ A i j) ∧ ∀ i, ∑ j, A i j = 0
 
 /-- Definitional unfolding of `IsConservativeGenerator`. -/
@@ -424,7 +425,7 @@ theorem IsConservativeGenerator.diag_nonpos {K : Type*} [Fintype K]
 
 /-- **Jump occurrence times** `T_n = ∑_{k < n} S_k` from a sequence of inter-jump waiting times
 `S : ℕ → ℝ`, satisfying `T_0 = 0` and `T_{n+1} = T_n + S_n`. -/
-def jumpTime (S : ℕ → ℝ) (n : ℕ) : ℝ :=
+@[expose] def jumpTime (S : ℕ → ℝ) (n : ℕ) : ℝ :=
   ∑ k ∈ Finset.range n, S k
 
 /-- Definitional unfolding of `jumpTime`. -/
@@ -458,7 +459,7 @@ theorem jumpTime_mono {S : ℕ → ℝ} (hS : ∀ k, 0 ≤ S k) : Monotone (jump
 /-- **Continuous-time regime process** `ν_t = ∑_{n ≥ 0} J_n 1_{[T_n, T_{n+1})}(t)` encoded via the
 unique index `n` with `T_n ≤ t < T_{n+1}` when `t` lies in a jump interval (defaulting to `J 0`
 outside `[0, sup_n T_n)` so it takes genuine values in any finite state type `K`). -/
-noncomputable def regimeProcess {K : Type*} (J : ℕ → K) (T : ℕ → ℝ) (t : ℝ) : K :=
+@[expose] noncomputable def regimeProcess {K : Type*} (J : ℕ → K) (T : ℕ → ℝ) (t : ℝ) : K :=
   @dite K (∃ n : ℕ, T n ≤ t ∧ t < T (n + 1)) (Classical.propDecidable _)
     (fun h ↦ J (Nat.find h)) (fun _ ↦ J 0)
 
@@ -495,9 +496,9 @@ theorem regimeProcess_zero {K : Type*} {J : ℕ → K} {T : ℕ → ℝ}
   regimeProcess_eq_of_mem_Ico hmono hT0.le hT1
 
 /-- **Generator matrix** `A = (a_{ij})_{i,j ∈ K}` of the continuous-time regime Markov process
-`(ν_t)_{t ≥ 0}` (Equation (3)): `a_{ij} = λ_i q_{ij}` for `i ≠ j`, and
+`(ν_t)_{t ≥ 0}` (Equation (4)): `a_{ij} = λ_i q_{ij}` for `i ≠ j`, and
 `a_{ii} = -λ_i (1 - q_{ii})` for `i = j`. -/
-def regimeGenerator {K : Type*} [DecidableEq K] (lam : K → ℝ) (Q : Matrix K K ℝ) :
+@[expose] def regimeGenerator {K : Type*} [DecidableEq K] (lam : K → ℝ) (Q : Matrix K K ℝ) :
     Matrix K K ℝ :=
   fun i j ↦ if i = j then -lam i * (1 - Q i i) else lam i * Q i j
 
@@ -537,7 +538,7 @@ theorem sum_regimeGenerator_row {K : Type*} [Fintype K] [DecidableEq K]
   rw [h3]
   linear_combination lam i * h1
 
-/-- **Conservative Markov generator property** (Section 2.1.1, Equation (3)): for any row-stochastic
+/-- **Conservative Markov generator property** (Section 2.1.1, Equation (4)): for any row-stochastic
 transition matrix `Q ∈ Matrix.rowStochastic ℝ K` and nonnegative jump rates `lam`, the regime
 generator matrix `A = regimeGenerator lam Q` is a stable conservative Markov generator
 (`IsConservativeGenerator A`), i.e. `A i j ≥ 0` for all `i ≠ j` and `∑ j, A i j = 0` for every

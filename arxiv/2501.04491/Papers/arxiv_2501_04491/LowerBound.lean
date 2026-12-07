@@ -45,7 +45,7 @@ formula.
 Anchored to `FITS3-group.tex` (`arXiv:2501.04491v1`, submitted
 2025-01-08):
 
-* `\label{theorem_lowerbound}` (Theorem 3.1, sharp repaired formula):
+* Theorem 1 (`FITS3-group.tex`, lines 507–524, sharp repaired formula):
   `lowerBoundKappa`, `lower_bound_theory`, `lowerBoundKappa_rpow`, `lower_bound_theory_rpow`.
 * Group support inclusion corollary (lines 529–534):
   `groupSupport_subset_of_dist_lt_lowerBoundKappa`,
@@ -55,7 +55,7 @@ Anchored to `FITS3-group.tex` (`arXiv:2501.04491v1`, submitted
 
 ## Formalization Notes
 
-* `FITS3-group.tex:514` (`\label{theorem_lowerbound}`, case `p > 2`): the stated formula writes
+* `FITS3-group.tex:514` (Theorem 1, case `p > 2`): the stated formula writes
   `(ψ'')⁻¹(-‖A‖₂² / (α (#gᵢ)^{1 - 2/p}))` with `(#gᵢ)^{1 - 2/p}` in the denominator instead of
   the numerator `(ψ'')⁻¹(-‖A‖₂² (#gᵢ)^{1 - 2/p} / α)`. Theorem
   `exists_counterexample_source_lowerBound_gt_two` constructs a concrete instance (`m = 1 < n = 4`,
@@ -144,7 +144,7 @@ private lemma groupLpNorm_le_lpNorm {n r : ℕ} (G : GroupPartition n r) {p : �
 
 end LowerBoundHelpers
 
-/-! ### Sharp Lower Bound Constant and Theorem 3.1 -/
+/-! ### Sharp Lower Bound Constant and Theorem 1 -/
 
 section LowerBoundTheory
 
@@ -167,14 +167,14 @@ theorem lowerBoundKappa_def {m n r : ℕ} (G : GroupPartition n r) (A : Matrix (
 theorem lowerBoundKappa_of_le_two {m n r : ℕ} (G : GroupPartition n r)
     (A : Matrix (Fin m) (Fin n) ℝ) (α : ℝ) {p : ℝ} (hp : p ≤ 2) (ψ : ℝ → ℝ) (i : Fin r) :
     lowerBoundKappa G A α p ψ i = regDeriv2Inv ψ (-(opNorm A ^ 2) / α) := by
-  rw [lowerBoundKappa_def, ite_eq_left hp]
+  rw [lowerBoundKappa_def G, ite_eq_left hp]
 
 /-- Evaluation of `lowerBoundKappa` for `2 < p`. -/
 theorem lowerBoundKappa_of_two_lt {m n r : ℕ} (G : GroupPartition n r)
     (A : Matrix (Fin m) (Fin n) ℝ) (α : ℝ) {p : ℝ} (hp : 2 < p) (ψ : ℝ → ℝ) (i : Fin r) :
     lowerBoundKappa G A α p ψ i =
       regDeriv2Inv ψ (-(opNorm A ^ 2 * ((G.group i).card : ℝ) ^ (1 - 2 / p)) / α) := by
-  rw [lowerBoundKappa_def, ite_eq_right (not_le_of_gt hp)]
+  rw [lowerBoundKappa_def G, ite_eq_right (not_le_of_gt hp)]
 
 /-- Strict positivity `0 < lowerBoundKappa G A α p ψ i` when `A ≠ 0`, `0 < α`, and
 `IsRegularizer ψ`. -/

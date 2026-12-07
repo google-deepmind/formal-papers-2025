@@ -34,7 +34,7 @@ import Papers.arxiv_2506_04730.TorsionCriteria
 This module formalizes Example 2.9, the non-separable group realization of Remark 2.7, and the
 torsion-element realization in the Conclusions of Imanzadeh Fard, Azimi, and Akbarbaglu,
 *"$J$-class weighted translations on locally compact groups"*, `arXiv:2506.04730v2`, together with
-historical context from the `v1` Example 2.7 (removed in `v2`), under standard Lean axioms
+historical context from an earlier draft of the manuscript, under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -50,9 +50,10 @@ historical context from the `v1` Example 2.7 (removed in `v2`), under standard L
   `Papers.«arxiv-2506.04730».example27_unbounded_exp_not_memLp`,
   `Papers.«arxiv-2506.04730».example27RepairedWeight`,
   `Papers.«arxiv-2506.04730».example27Repaired_extendedLimitSet_zero_eq_univ_and_not_isHypercyclic`:
-  historical `v1` Example 2.7 on $(\mathbb{R}^+, \times)$ with Haar measure $dx / x$ (removed in
-  `v2`), including the counterexample showing that $\omega(x) = \exp(x)$ does not preserve
-  $L^p(\mathbb{R}^+, dx/x)$ and the bounded-weight realization $\omega(x) = 1 + x / (1 + x)$.
+  historical Example 2.7 from the initial draft on $(\mathbb{R}^+, \times)$ with Haar measure
+  $dx / x$ (removed in `arXiv:2506.04730v2`), including the counterexample showing that
+  $\omega(x) = \exp(x)$ does not preserve $L^p(\mathbb{R}^+, dx/x)$ and the bounded-weight
+  realization $\omega(x) = 1 + x / (1 + x)$.
 - `Papers.«arxiv-2506.04730».nonseparable_extendedLimitSet_zero_eq_univ`: Remark 2.7 realization on
   the uncountable discrete group $\mathbb{R}^{(\mathbb{Z})}$ where $J_{T_{a,\omega}}(0) = L^p(G)$
   holds on a non-separable $L^p$ space.
@@ -65,7 +66,7 @@ historical context from the `v1` Example 2.7 (removed in `v2`), under standard L
   Section 2, Example 2.9 (`jvectoronLCG-77-arxiv.tex`).
 - `example27_unbounded_exp_not_memLp`, `example27RepairedWeight`,
   `example27Repaired_extendedLimitSet_zero_eq_univ_and_not_isHypercyclic`:
-  historical `v1` Example 2.7 (`arXiv:2506.04730v1`, removed in `arXiv:2506.04730v2`).
+  historical Example 2.7 from the initial draft (removed in `arXiv:2506.04730v2`).
 - `nonseparable_extendedLimitSet_zero_eq_univ`: Section 2, Remark 2.7, and Section 3
   (`jvectoronLCG-77-arxiv.tex`).
 - `torsion_zmod2_extendedLimitSet_zero_eq_univ`: Section 3 (`jvectoronLCG-77-arxiv.tex`).
@@ -110,7 +111,7 @@ theorem not_isHypercyclic_of_one_le_weight {G : Type*} [Group G] [TopologicalSpa
     [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G] (μ : Measure G)
     [μ.IsMulRightInvariant] {p : ℝ≥0∞} [hp : Fact (1 ≤ p)] [Nontrivial (Lp ℂ p μ)] (a : G)
     (ω : G → ℝ) (hω_meas : Measurable ω) (hω_pos : ∀ x, 0 < ω x)
-    (hω_bdd : BddAbove (Set.range ω)) (hω_ge_one : ∀ x, 1 ≤ ω x) :
+    (hω_bdd : MemLp ω ∞ μ) (hω_ge_one : ∀ x, 1 ≤ ω x) :
     ¬ Dynamics.IsHypercyclic (weightedTranslation μ (p := p) a ω hω_meas hω_pos hω_bdd) := by
   let T := weightedTranslation μ (p := p) a ω hω_meas hω_pos hω_bdd
   have hnorm_ge : ∀ (n : ℕ) (f : Lp ℂ p μ), ‖f‖ ≤ ‖(T ^ n) f‖ := by
@@ -119,8 +120,9 @@ theorem not_isHypercyclic_of_one_le_weight {G : Type*} [Group G] [TopologicalSpa
     refine ENNReal.toReal_mono (Lp.eLpNorm_ne_top _) ?_
     rw [eLpNorm_weightedTranslation_pow]
     refine eLpNorm_mono_eNorm (Lp.aestronglyMeasurable f) fun x ↦ ?_
-    have hfw_ge : 1 ≤ forwardWeightProd a ω n x :=
-      one_le_prod_of_one_le _ fun i _ ↦ hω_ge_one _
+    have hfw_ge : 1 ≤ forwardWeightProd a ω n x := by
+      rw [forwardWeightProd_apply]
+      exact one_le_prod_of_one_le _ fun i _ ↦ hω_ge_one _
     rw [eNorm_mul, ← ofReal_norm (forwardWeightProd a ω n x : ℂ), Complex.norm_real,
       Real.norm_of_nonneg (forwardWeightProd_pos a hω_pos n x).le]
     calc
@@ -280,7 +282,21 @@ theorem lebesgueAddMult_def :
     lebesgueAddMult = Measure.map Multiplicative.ofAdd volume := by
   rw [lebesgueAddMult]
 
-instance lebesgueAddMult_isMulRightInvariant : lebesgueAddMult.IsMulRightInvariant := by
+theorem example26Weight_memLp {α β : ℝ} (hα : 1 < α) (hβ : α < β) :
+    MemLp (example26Weight α β) ∞ lebesgueAddMult := by
+  refine memLp_top_of_bound (example26Weight_measurable α β).aestronglyMeasurable
+    (max β (3 / 2)) (Filter.Eventually.of_forall fun x ↦ ?_)
+  rw [Real.norm_of_nonneg (example26Weight_pos hα hβ x).le]
+  exact le_csSup (example26Weight_bddAbove hβ) ⟨x, rfl⟩ |> fun h ↦ by
+    unfold example26Weight at h ⊢
+    split_ifs with h1 h2
+    · exact le_max_of_le_left hβ.le
+    · exact le_max_left _ _
+    · push Not at h1 h2
+      have h2x : (-Multiplicative.toAdd x / 2) * 2 = -Multiplicative.toAdd x := by ring
+      exact le_max_of_le_right (by linarith)
+
+scoped instance lebesgueAddMult_isMulRightInvariant : lebesgueAddMult.IsMulRightInvariant := by
   constructor
   intro g
   refine Measure.ext fun s hs ↦ ?_
@@ -294,7 +310,7 @@ instance lebesgueAddMult_isMulRightInvariant : lebesgueAddMult.IsMulRightInvaria
   rw [hpre]
   exact measure_preimage_add_right volume (Multiplicative.toAdd g) _
 
-instance lebesgueAddMult_isFiniteMeasureOnCompacts :
+scoped instance lebesgueAddMult_isFiniteMeasureOnCompacts :
     IsFiniteMeasureOnCompacts lebesgueAddMult := by
   constructor
   intro K hK
@@ -317,14 +333,14 @@ theorem example26_extendedLimitSet_zero_eq_univ {p : ℝ≥0∞} [Fact (1 ≤ p)
         (weightedTranslation lebesgueAddMult (p := p)
           (Multiplicative.ofAdd a) (example26Weight α β)
           (example26Weight_measurable α β) (example26Weight_pos hα hβ)
-          (example26Weight_bddAbove hβ)) 0 =
+          (example26Weight_memLp hα hβ)) 0 =
       Set.univ := by
   have h_reg : lebesgueAddMult.InnerRegularCompactLTTop :=
     innerRegularCompactLTTop_of_secondCountable lebesgueAddMult
   rw [extendedLimitSet_zero_eq_univ_iff_of_passesThroughCompacts lebesgueAddMult hp_top
     (Multiplicative.ofAdd a) (passesThroughCompacts_real_of_ne_zero ha) (example26Weight α β)
     (example26Weight_measurable α β) (example26Weight_pos hα hβ)
-    (example26Weight_bddAbove hβ)]
+    (example26Weight_memLp hα hβ)]
   intro Δ hΔ _
   refine ⟨fun _ ↦ Δ, fun k ↦ k, strictMono_id, fun _ ↦ Subset.rfl, fun _ ↦ hΔ.measurableSet,
     tendsto_const_nhds, ?_⟩
@@ -472,13 +488,13 @@ theorem example26_not_isHypercyclic {p : ℝ≥0∞} [hp : Fact (1 ≤ p)] (hp_t
         (weightedTranslation lebesgueAddMult (p := p)
           (Multiplicative.ofAdd a) (example26Weight α β)
           (example26Weight_measurable α β) (example26Weight_pos hα hβ)
-          (example26Weight_bddAbove hβ)) := by
+          (example26Weight_memLp hα hβ)) := by
   have h_reg : lebesgueAddMult.InnerRegularCompactLTTop :=
     innerRegularCompactLTTop_of_secondCountable lebesgueAddMult
   let T := weightedTranslation lebesgueAddMult (p := p)
     (Multiplicative.ofAdd a) (example26Weight α β)
     (example26Weight_measurable α β) (example26Weight_pos hα hβ)
-    (example26Weight_bddAbove hβ)
+    (example26Weight_memLp hα hβ)
   have hp_ne_zero : p ≠ 0 := (zero_lt_one.trans_le hp.out).ne'
   intro hhyp
   obtain ⟨f, hf⟩ := Dynamics.isHypercyclic_iff.mp hhyp
@@ -606,7 +622,7 @@ theorem example26_not_isHypercyclic {p : ℝ≥0∞} [hp : Fact (1 ≤ p)] (hp_t
     forwardWeightProd_essSup_tendsto_zero_of_isJVector lebesgueAddMult hp_top
       (Multiplicative.ofAdd a) (example26Weight α β)
       (example26Weight_measurable α β) (example26Weight_pos hα hβ)
-      (example26Weight_bddAbove hβ) (hf.isJVector f) hf_ne m hm_pos (half_pos hc_pos) hδ_pos
+      (example26Weight_memLp hα hβ) (hf.isJVector f) hf_ne m hm_pos (half_pos hc_pos) hδ_pos
   have hEΔ_pos : 0 < lebesgueAddMult (E ∩ Δ) := by
     by_contra h0
     have hzero : lebesgueAddMult (E ∩ Δ) = 0 := nonpos_iff_eq_zero.mp (not_lt.mp h0)
@@ -657,13 +673,13 @@ section Example27
 /-- The multiplicative group $\mathbb{R}^+ = \{x \in \mathbb{R} : 0 < x\}$ of positive reals. -/
 abbrev PosReal := {x : ℝ // 0 < x}
 
-instance : IsTopologicalGroup PosReal where
+local instance instIsTopologicalGroupPosReal : IsTopologicalGroup PosReal where
   continuous_mul :=
     (continuous_subtype_val.fst'.mul continuous_subtype_val.snd').subtype_mk _
   continuous_inv :=
     (continuous_subtype_val.inv₀ fun x : PosReal ↦ x.2.ne').subtype_mk _
 
-instance : LocallyCompactSpace PosReal :=
+local instance instLocallyCompactSpacePosReal : LocallyCompactSpace PosReal :=
   isOpen_Ioi.locallyCompactSpace
 
 private lemma continuous_log_posReal : Continuous (fun x : PosReal ↦ Real.log x.1) :=
@@ -696,7 +712,7 @@ private lemma measurableEmbedding_expPosReal :
       continuous_invFun := continuous_log_posReal }
   exact h.measurableEmbedding
 
-instance : haarPosReal.IsMulRightInvariant := by
+local instance instIsMulRightInvariantHaarPosReal : haarPosReal.IsMulRightInvariant := by
   constructor
   intro g
   refine Measure.ext fun s hs ↦ ?_
@@ -716,7 +732,8 @@ instance : haarPosReal.IsMulRightInvariant := by
   rw [hpre]
   exact measure_preimage_add_right volume (Real.log g.1) _
 
-instance : IsFiniteMeasureOnCompacts haarPosReal := by
+local instance instIsFiniteMeasureOnCompactsHaarPosReal :
+    IsFiniteMeasureOnCompacts haarPosReal := by
   constructor
   intro K hK
   rw [haarPosReal, Measure.map_apply measurableEmbedding_expPosReal.measurable hK.measurableSet]
@@ -729,8 +746,8 @@ instance : IsFiniteMeasureOnCompacts haarPosReal := by
       continuous_invFun := continuous_log_posReal }
   exact (h.isCompact_preimage.mpr hK).measure_lt_top
 
-/-- **Counterexample to v1 Example 2.7 with unbounded weight $\omega(x) = \exp(x)$**
-(`arXiv:2506.04730v1`, removed in `arXiv:2506.04730v2`):
+/-- **Counterexample to initial-draft Example 2.7 with unbounded weight $\omega(x) = \exp(x)$**
+(removed in `arXiv:2506.04730v2`):
 On $G = (\mathbb{R}^+, \times)$ with Haar measure $dx / x$ and $a = 1/2$, the function
 $f(x) = \exp(-x / 2) \mathbf{1}_{(1, \infty)}(x)$ lies in $L^p(\mathbb{R}^+, dx / x)$ for every
 $1 \le p < \infty$, whereas $x \mapsto \exp(x) f(x a^{-1}) = \mathbf{1}_{(1/2, \infty)}(x)$ is not
@@ -875,8 +892,16 @@ theorem example27RepairedWeight_bddAbove : BddAbove (Set.range example27Repaired
   have h1 : x.1 / (1 + x.1) ≤ 1 := (div_le_one (by linarith [x.2])).mpr (by linarith)
   linarith
 
-/-- **Bounded-weight realization for v1 Example 2.7** (`arXiv:2506.04730v1`, removed in
-`arXiv:2506.04730v2`):
+theorem example27RepairedWeight_memLp : MemLp example27RepairedWeight ∞ haarPosReal := by
+  refine memLp_top_of_bound example27RepairedWeight_continuous.measurable.aestronglyMeasurable
+    2 (Filter.Eventually.of_forall fun x ↦ ?_)
+  rw [Real.norm_of_nonneg (example27RepairedWeight_pos x).le]
+  unfold example27RepairedWeight
+  have h1 : x.1 / (1 + x.1) ≤ 1 := (div_le_one (by linarith [x.2])).mpr (by linarith)
+  linarith
+
+/-- **Bounded-weight realization for initial-draft Example 2.7**
+(removed in `arXiv:2506.04730v2`):
 On $G = (\mathbb{R}^+, \times)$ with Haar measure $dx / x$, $a = 1/2$, and the bounded continuous
 weight $\omega(x) = 1 + x / (1 + x)$, we have $J_{T_{1/2, \omega}}(0) = L^p(\mathbb{R}^+, dx / x)$
 while $T_{1/2, \omega}$ is not hypercyclic. -/
@@ -885,7 +910,7 @@ theorem example27Repaired_extendedLimitSet_zero_eq_univ_and_not_isHypercyclic {p
     let a : PosReal := ⟨1 / 2, by norm_num⟩
     let T := weightedTranslation haarPosReal (p := p) a example27RepairedWeight
       example27RepairedWeight_continuous.measurable example27RepairedWeight_pos
-      example27RepairedWeight_bddAbove
+      example27RepairedWeight_memLp
     Dynamics.extendedLimitSet T 0 = Set.univ ∧ ¬ Dynamics.IsHypercyclic T := by
   intro a T
   have hp_ne_zero : p ≠ 0 := (zero_lt_one.trans_le hp.out).ne'
@@ -967,10 +992,10 @@ theorem example27Repaired_extendedLimitSet_zero_eq_univ_and_not_isHypercyclic {p
       exact Set.disjoint_left.mp hd2 hx' hy'
   refine ⟨?_, not_isHypercyclic_of_one_le_weight haarPosReal a example27RepairedWeight
     example27RepairedWeight_continuous.measurable example27RepairedWeight_pos
-    example27RepairedWeight_bddAbove example27RepairedWeight_ge_one⟩
+    example27RepairedWeight_memLp example27RepairedWeight_ge_one⟩
   rw [extendedLimitSet_zero_eq_univ_iff_of_passesThroughCompacts haarPosReal hp_top a ha_pass
     example27RepairedWeight example27RepairedWeight_continuous.measurable
-    example27RepairedWeight_pos example27RepairedWeight_bddAbove]
+    example27RepairedWeight_pos example27RepairedWeight_memLp]
   intro Δ hΔ _
   refine ⟨fun _ ↦ Δ, fun k ↦ k, strictMono_id, fun _ ↦ Subset.rfl, fun _ ↦ hΔ.measurableSet,
     tendsto_const_nhds, ?_⟩
@@ -1074,30 +1099,34 @@ end Example27
 section Remark25AndTorsion
 
 /-- Discrete topological space on `Multiplicative (ℝ →₀ ℤ)`. -/
-local instance : TopologicalSpace (Multiplicative (ℝ →₀ ℤ)) := ⊥
+local instance instTopologicalSpaceMultFinsuppRealInt :
+    TopologicalSpace (Multiplicative (ℝ →₀ ℤ)) := ⊥
 
 /-- Discrete topology instance on `Multiplicative (ℝ →₀ ℤ)`. -/
-local instance : DiscreteTopology (Multiplicative (ℝ →₀ ℤ)) := ⟨rfl⟩
+local instance instDiscreteTopologyMultFinsuppRealInt :
+    DiscreteTopology (Multiplicative (ℝ →₀ ℤ)) := ⟨rfl⟩
 
 /-- Borel measurable space on `Multiplicative (ℝ →₀ ℤ)`. -/
-local instance : MeasurableSpace (Multiplicative (ℝ →₀ ℤ)) :=
+local instance instMeasurableSpaceMultFinsuppRealInt :
+    MeasurableSpace (Multiplicative (ℝ →₀ ℤ)) :=
   borel (Multiplicative (ℝ →₀ ℤ))
 
 /-- Borel space instance on `Multiplicative (ℝ →₀ ℤ)`. -/
-local instance : BorelSpace (Multiplicative (ℝ →₀ ℤ)) := ⟨rfl⟩
+local instance instBorelSpaceMultFinsuppRealInt :
+    BorelSpace (Multiplicative (ℝ →₀ ℤ)) := ⟨rfl⟩
 
 /-- Discrete topological space on `Multiplicative (ZMod 2)`. -/
-local instance : TopologicalSpace (Multiplicative (ZMod 2)) := ⊥
+local instance instTopologicalSpaceMultZMod2 : TopologicalSpace (Multiplicative (ZMod 2)) := ⊥
 
 /-- Discrete topology instance on `Multiplicative (ZMod 2)`. -/
-local instance : DiscreteTopology (Multiplicative (ZMod 2)) := ⟨rfl⟩
+local instance instDiscreteTopologyMultZMod2 : DiscreteTopology (Multiplicative (ZMod 2)) := ⟨rfl⟩
 
 /-- Borel measurable space on `Multiplicative (ZMod 2)`. -/
-local instance : MeasurableSpace (Multiplicative (ZMod 2)) :=
+local instance instMeasurableSpaceMultZMod2 : MeasurableSpace (Multiplicative (ZMod 2)) :=
   borel (Multiplicative (ZMod 2))
 
 /-- Borel space instance on `Multiplicative (ZMod 2)`. -/
-local instance : BorelSpace (Multiplicative (ZMod 2)) := ⟨rfl⟩
+local instance instBorelSpaceMultZMod2 : BorelSpace (Multiplicative (ZMod 2)) := ⟨rfl⟩
 
 /-- **Remark 2.7 & Conclusions (non-separable $L^p(G)$ realization)**
 (`jvectoronLCG-77-arxiv.tex`, Sections 2–3):
@@ -1111,8 +1140,9 @@ theorem nonseparable_extendedLimitSet_zero_eq_univ {p : ℝ≥0∞} [hp : Fact (
     let ω : G → ℝ := fun x ↦ if Multiplicative.toAdd x 0 ≤ 0 then 2 else 1
     have hω_meas : Measurable ω := fun s _ ↦ (isOpen_discrete _).measurableSet
     have hω_pos : ∀ x, 0 < ω x := fun x ↦ by dsimp [ω]; split_ifs <;> norm_num
-    have hω_bdd : BddAbove (Set.range ω) :=
-      ⟨2, by rintro _ ⟨x, rfl⟩; dsimp [ω]; split_ifs <;> norm_num⟩
+    have hω_bdd : MemLp ω ∞ (Measure.count : Measure G) :=
+      memLp_top_of_bound hω_meas.aestronglyMeasurable 2 (Filter.Eventually.of_forall fun x ↦ by
+        dsimp [ω]; split_ifs <;> norm_num)
     ¬ TopologicalSpace.SeparableSpace (Lp ℂ p (Measure.count : Measure G)) ∧
       Dynamics.extendedLimitSet
         (weightedTranslation (Measure.count : Measure G) (p := p) a ω hω_meas hω_pos hω_bdd) 0 =
@@ -1343,7 +1373,9 @@ theorem torsion_zmod2_extendedLimitSet_zero_eq_univ {p : ℝ≥0∞} [hp : Fact 
     let ω : G → ℝ := fun _ ↦ 2
     have hω_meas : Measurable ω := measurable_const
     have hω_pos : ∀ x, 0 < ω x := fun _ ↦ by norm_num
-    have hω_bdd : BddAbove (Set.range ω) := ⟨2, by rintro _ ⟨_, rfl⟩; norm_num⟩
+    have hω_bdd : MemLp ω ∞ (Measure.count : Measure G) :=
+      memLp_top_of_bound hω_meas.aestronglyMeasurable 2 (Filter.Eventually.of_forall fun _ ↦ by
+        dsimp [ω]; norm_num)
     Dynamics.extendedLimitSet
         (weightedTranslation (Measure.count : Measure G) (p := p) a ω hω_meas hω_pos hω_bdd) 0 =
         Set.univ ∧
@@ -1370,10 +1402,13 @@ theorem torsion_zmod2_extendedLimitSet_zero_eq_univ {p : ℝ≥0∞} [hp : Fact 
       Measure.count_apply (isOpen_discrete _).measurableSet, hpre]
     exact congrArg ENat.toENNReal ((Equiv.mulRight g).symm.injective.encard_image s)
   have ha_fin : IsOfFinOrder a := isOfFinOrder_of_finite a
+  have hω_inv_bdd : MemLp (fun x ↦ (ω x)⁻¹) ∞ (Measure.count : Measure G) :=
+    memLp_top_of_bound hω_meas.inv.aestronglyMeasurable (1 / 2)
+      (Filter.Eventually.of_forall fun _ ↦ by dsimp [ω]; norm_num)
   refine ⟨?_, not_isHypercyclic_of_one_le_weight Measure.count a ω hω_meas hω_pos
     hω_bdd fun _ ↦ by norm_num⟩
   rw [extendedLimitSet_zero_eq_univ_iff_of_isOfFinOrder Measure.count hp_top a ha_fin ω
-    continuous_const hω_pos hω_bdd]
+    continuous_const hω_pos hω_bdd hω_inv_bdd]
   intro F _ _ ε δ hε _
   obtain ⟨n, hn⟩ :=
     ((tendsto_pow_atTop_nhds_zero_of_lt_one (r := (2 : ℝ)⁻¹) (by norm_num) (by norm_num)).eventually

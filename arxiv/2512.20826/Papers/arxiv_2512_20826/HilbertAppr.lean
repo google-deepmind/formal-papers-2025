@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simon Foucart, "Optimal Algorithms for
-   Nonlinear Estimation with Convex Models", arXiv:2512.20826 (v3),
+   Nonlinear Estimation with Convex Models", arXiv:2512.20826 (v1),
    https://arxiv.org/abs/2512.20826.
    Original paper copyright (c) 2025 Simon Foucart (retained under CC BY 4.0), licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
@@ -20,7 +20,7 @@ import Papers.arxiv_2512_20826.Separation
 /-!
 # Approximability Models in Hilbert Spaces (`arxiv-2512.20826`)
 
-Formalization of Section 3.3 of `arXiv:2512.20826v3`: affine-subspace approximability models
+Formalization of Section 3.3 of `arXiv:2512.20826v1`: affine-subspace approximability models
 `K^{appr} = {f ∈ H | dist(f, g + V) ≤ ε}` in real inner product and Hilbert spaces, their support
 functions, reproducing kernel Hilbert space (RKHS) point-evaluation representers, and second-order
 cone programs (SOCPs) for optimal and fixed sup-affine estimation over `Convexity.StdSimplex`.
@@ -58,7 +58,7 @@ and non-vacuity witness live in `Papers.«arxiv-2512.20826».HilbertChebyshev`.)
 
 ## Source correspondence
 
-Read against `OR_NonlinearQ_v3.tex` (`arXiv:2512.20826v3`):
+Read against `OR_NonlinearQ_v3.tex` (`arXiv:2512.20826v1`):
 
 * Section 3.3 (lines 1268--1290): `Papers.«arxiv-2512.20826».apprModel`,
   `Papers.«arxiv-2512.20826».mem_apprModel_iff_infDist`,
@@ -72,7 +72,7 @@ Read against `OR_NonlinearQ_v3.tex` (`arXiv:2512.20826v3`):
   `Papers.«arxiv-2512.20826».exists_optimal_apprOptSOCP_rkhs`. (Note: line 1311 of the source
   writes `\tau^{(i_\star)}_i` as a bound-variable typo for `\sigma^{(i_\star)}_i` as in lines
   1303, 1316.)
-* Section 3.3 (`\eqref{SOCP4Fixed}`, lines 1323--1348):
+* Section 3.3 (Eq. (13), lines 1323--1348):
   `Papers.«arxiv-2512.20826».IsApprFixedSOCPFeasible`,
   `Papers.«arxiv-2512.20826».isLeast_apprFixedSOCP`,
   `Papers.«arxiv-2512.20826».worstCaseError_apprModel_supAffineFun_eq_sInf`.

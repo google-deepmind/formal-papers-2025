@@ -1,5 +1,7 @@
 # The Densest SWAMP Problem (`arXiv:2506.12998`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of **The Densest SWAMP problem: subhypergraphs with arbitrary monotonic partial edge rewards**, by Vedangi Bengali, Nikolaj Tatti, Iiro Kumpulainen, Florian Adriaens, and Nate Veldt (`arXiv:2506.12998`).
 
 All definitions, algorithms, approximation theorems, exact ILP equivalence, complete polynomial-time / NP-hardness complexity dichotomy, and non-degenerate witnesses are formalized and kernel-verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2506_12998`.
@@ -9,7 +11,7 @@ All definitions, algorithms, approximation theorems, exact ILP equivalence, comp
 - **Title**: *The Densest SWAMP problem: subhypergraphs with arbitrary monotonic partial edge rewards*
 - **Author(s)**: Vedangi Bengali, Nikolaj Tatti, Iiro Kumpulainen, Florian Adriaens, Nate Veldt
 - **Copyright**: Copyright © 2025 Vedangi Bengali, Nikolaj Tatti, Iiro Kumpulainen, Florian Adriaens, Nate Veldt (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.12998 (`arXiv:2506.12998`)
+- **Source**: https://arxiv.org/abs/2506.12998 (`arXiv:2506.12998v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

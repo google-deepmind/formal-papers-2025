@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Herrera, U. A. Rozikov, M. V. Velasco,
    "Ising Models with Hidden Markov Structure: Applications to Probabilistic Inference in
-   Machine Learning", arXiv:2504.13927 (v1), https://arxiv.org/abs/2504.13927. Original paper
+   Machine Learning", arXiv:2504.13927 (v2), https://arxiv.org/abs/2504.13927. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Subsection 4.1 of F. Herrera, U. A. Rozikov, and M. V. Velasco, *Ising
 Models with Hidden Markov Structure: Applications to Probabilistic Inference in Machine Learning*
-(`arXiv:2504.13927v1`):
+(`arXiv:2504.13927v2`):
 
 1. **Three-dimensional recursion operator and invariant planes (`tiRecursionOp`, `invariantPlane1`,
    `invariantPlane2`, `invariantPlane3`, `mapsTo_invariantPlane1`, `mapsTo_invariantPlane2`,
@@ -64,7 +64,7 @@ Models with Hidden Markov Structure: Applications to Probabilistic Inference in 
 
 ## Source correspondence
 
-Compiled source `HRV-GibbsML-revised.tex` (`arXiv:2504.13927v1`,
+Compiled source `HRV-GibbsML-revised.tex` (`arXiv:2504.13927v2`,
 Subsection 4.1):
 * `\label{F}` and Lemma 1 (line 372): `tiRecursionOp`, `invariantPlane1`, `invariantPlane2`,
   `invariantPlane3`, `mapsTo_invariantPlane1`, `mapsTo_invariantPlane2`,

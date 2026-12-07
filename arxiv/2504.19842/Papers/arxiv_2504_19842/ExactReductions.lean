@@ -111,7 +111,7 @@ theorem minCutRespects_contract_minCut {H : MultiHypergraph V E} {ω : E → ℝ
 
 end BatchHelper
 
-/-! ### Reduction Rule 1: `Singleton` (`\label{pr:trivial_edges}`, `main.tex:224-228`) -/
+/-! ### Reduction Rule 1: `Singleton` (`main.tex:224-228`) -/
 
 section Rule1Singleton
 
@@ -169,7 +169,7 @@ theorem applySingletonRule_card_ge_two_and_ne_zero {H : MultiHypergraph V E} {ω
 
 end Rule1Singleton
 
-/-! ### Reduction Rule 2: `HeavyEdge` (`\label{pr:heavy_edges}`, `main.tex:230-234`) -/
+/-! ### Reduction Rule 2: `HeavyEdge` (`main.tex:230-234`) -/
 
 section Rule2HeavyEdge
 
@@ -237,7 +237,7 @@ theorem heavyEdge_batch_contract_minCut {H : MultiHypergraph V E} {ω : E → �
 
 end Rule2HeavyEdge
 
-/-! ### Reduction Rule 3: `HeavyOverlap` (`\label{pr:heavy_overlap}`, `main.tex:236-240`) -/
+/-! ### Reduction Rule 3: `HeavyOverlap` (`main.tex:236-240`) -/
 
 section Rule3HeavyOverlap
 
@@ -314,8 +314,7 @@ theorem heavyOverlap_batch_contract_minCut {H : MultiHypergraph V E} {ω : E →
 
 end Rule3HeavyOverlap
 
-/-! ### Reduction Rule 4: `NestedSubstructure`
-(`\label{pr:strictly_nested_isolated_substructures}`, `main.tex:242-248`) -/
+/-! ### Reduction Rule 4: `NestedSubstructure` (`main.tex:242-248`) -/
 
 section Rule4NestedSubstructure
 

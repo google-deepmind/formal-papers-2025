@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeison Amorocho, Javier Camargo, Sergio
    Macías, "Orbit sets, transitivity, and sensitivity with upper semicontinuous maps",
-   arXiv:2507.12272, https://arxiv.org/abs/2507.12272. Original paper copyright (c) 2025 the
+   arXiv:2507.12272v1, https://arxiv.org/abs/2507.12272v1. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Topology.Order.OrderClosed
 /-!
 # Two-Slope Interval Example: Transitivity Without Weak Dense Orbit
 
-This module formalizes Example 5.4 (`\label{fig:enter-label}`) of `arXiv:2507.12272` under
+This module formalizes Example 5.4 (Figure 4) of `arXiv:2507.12272v1` under
 standard Lean axioms, constructing an upper semicontinuous compact-valued map
 $F : [0, 1] \to \mathcal{K}([0, 1])$ from a continuous two-slope piecewise-linear interval map $h$
 that is set-transitive yet admits no point with a weak dense orbit.
@@ -38,7 +38,7 @@ that is set-transitive yet admits no point with a weak dense orbit.
 
 ## Source correspondence
 
-- `arXiv:2507.12272`, Section 5 (`\label{DensOrbTrans}`), Example 5.4 (`\label{fig:enter-label}`).
+- `arXiv:2507.12272v1`, Section 5, Example 5.4 (Figure 4).
 
 ## Formalization notes
 
@@ -66,7 +66,7 @@ private lemma twoSlopeReal_mem_Icc {x : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) :
   · exact ⟨by linarith, by linarith⟩
   · exact ⟨by linarith [hx.2], by linarith⟩
 
-/-- **Example 5.4 (`\label{fig:enter-label}`)**: The continuous piecewise-linear map
+/-- **Example 5.4 (Figure 4)**: The continuous piecewise-linear map
 $h : [0, 1] \to [0, 1]$ with slopes $-2, 2, -2$ on $[0, 1/4]$, $[1/4, 3/4]$, $[3/4, 1]$. -/
 noncomputable def twoSlopeMap (x : unitInterval) : unitInterval :=
   ⟨twoSlopeReal x, twoSlopeReal_mem_Icc x.2⟩

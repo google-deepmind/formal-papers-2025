@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hao Zhu, Yuan Zhang, Joschka Boedecker,
-   "Inverse Reinforcement Learning via Convex Optimization", arXiv:2501.15957 (v1),
-   https://arxiv.org/abs/2501.15957v1. Original paper copyright (c) 2025 the author(s), licensed
+   "Inverse Reinforcement Learning via Convex Optimization", arXiv:2501.15957 (v2),
+   https://arxiv.org/abs/2501.15957v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import Mathlib.Topology.Order.Compact
 # Convex Inverse Reinforcement Learning: Regularized Epigraph LP Reformulation
 
 Formalizes Section 2.4 of Hao Zhu, Yuan Zhang, and Joschka Boedecker,
-*Inverse Reinforcement Learning via Convex Optimization* (`arXiv:2501.15957v1`):
+*Inverse Reinforcement Learning via Convex Optimization* (`arXiv:2501.15957v2`):
 
 1. **Regularized epigraph linear program `\eqref{prob:reglp}`**: epigraph objective
    `regLPObj lam (r, s) = ∑ i, s i + λ ‖r‖₁`, feasible set `regLPFeasibleSet`, nonpositive-slack
@@ -57,7 +57,7 @@ Formalizes Section 2.4 of Hao Zhu, Yuan Zhang, and Joschka Boedecker,
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2501.15957v1`):
+* `main.tex` (`arXiv:2501.15957v2`):
   *  (lines 146–173), `\eqref{prob:reglp}` (lines 153–167),
     `2mk` inequality constraint count (line 169), nonpositivity of `s` at optimality and
     invariance under `s ≤ 0` (lines 170–171).
@@ -66,7 +66,7 @@ Formalizes Section 2.4 of Hao Zhu, Yuan Zhang, and Joschka Boedecker,
 
 ## Formalization Notes
 
-None for Section 2.4 (`arXiv:2501.15957v1`).
+None for Section 2.4 (`arXiv:2501.15957v2`).
 -/
 
 public section

@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Ilnura Usmanova and Kfir Yehuda Levy, "Safe Primal-Dual Optimization with a Single Smooth
-Constraint", arXiv:2505.09349, https://arxiv.org/abs/2505.09349. Original paper copyright
+Constraint", arXiv:2505.09349v1, https://arxiv.org/abs/2505.09349. Original paper copyright
 (c) 2025 Ilnura Usmanova and Kfir Yehuda Levy, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -61,11 +61,11 @@ concentration guarantees needed for noisy zeroth-order constraint estimation in 
 ## Source correspondence
 
 From `Ilnura Usmanova and Kfir Yehuda Levy, Safe Primal-Dual Optimization with a Single Smooth`
-`Constraint, arXiv:2505.09349`:
+`Constraint, arXiv:2505.09349v1`:
 
-* Section `\label{section:problem}` (Feedback):
+* Section 2 (Feedback, `main.tex:601`):
   `Papers.arxiv_2505_09349.integral_sq_le_of_hasSubgaussianMGF`.
-* Section Preliminaries (Safety set), `\label{lemma:safety_set}`:
+* Section 3 (Preliminaries — Safety set, Lemma 7 at `main.tex:767-778`):
   `Papers.arxiv_2505_09349.safetySet`, `Papers.arxiv_2505_09349.approxSafetySet`,
   `Papers.arxiv_2505_09349.mem_feasibleSet_of_mem_closedBall_hasLipschitzOn`,
   `Papers.arxiv_2505_09349.g_le_half_of_mem_safetySet`,
@@ -81,7 +81,7 @@ See `Papers/arxiv_2505_09349/Errata.lean` regarding the minibatch factor `2` and
 union-bound correction in `ucbEstimate` and `measureReal_ucbEstimate_not_sandwich_le`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -98,6 +98,7 @@ variable {E : Type*}
 
 /-- Exact safety ball `S(x) = closedBall x (-g x / (2 * L_g))` around a strictly feasible
 point `x`. -/
+@[expose]
 def safetySet [PseudoMetricSpace E] (g : E → ℝ) (L_g : ℝ) (x : E) : Set E :=
   closedBall x (-g x / (2 * L_g))
 
@@ -117,6 +118,7 @@ theorem mem_safetySet_iff_norm [SeminormedAddCommGroup E] {g : E → ℝ} {L_g :
 
 /-- Approximate full-radius safety ball `closedBall x (-gHat / L_g)` constructed from an
 upper confidence bound `gHat` on `g x`. -/
+@[expose]
 def approxSafetySet [PseudoMetricSpace E] (gHat L_g : ℝ) (x : E) : Set E :=
   closedBall x (-gHat / L_g)
 
@@ -135,6 +137,7 @@ theorem mem_approxSafetySet_iff_norm [SeminormedAddCommGroup E] {gHat L_g : ℝ}
   mem_closedBall_iff_norm
 
 /-- Half-radius approximate safety ball `closedBall x (-gHat / (2 * L_g))`. -/
+@[expose]
 def approxSafetySetHalf [PseudoMetricSpace E] (gHat L_g : ℝ) (x : E) : Set E :=
   closedBall x (-gHat / (2 * L_g))
 
@@ -458,6 +461,7 @@ theorem integral_sq_le_of_hasSubgaussianMGF {Ω : Type*} [MeasurableSpace Ω] {�
   exact ge_of_tendsto htend (mem_of_superset self_mem_nhdsWithin h_slope_bound)
 
 /-- Empirical average `(∑ i ∈ Finset.range n, G i ω) / n` of `n` noisy constraint samples. -/
+@[expose]
 def ucbMean {Ω : Type*} (G : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) : ℝ :=
   (∑ i ∈ Finset.range n, G i ω) / (n : ℝ)
 
@@ -473,6 +477,7 @@ theorem ucbMean_apply {Ω : Type*} (G : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) 
 /-- Minibatch Upper Confidence Bound (UCB) constraint estimator with the two-sided union-bound
 factor `2` and `2 * T / δ`:
 `ucbMean G n ω + (sigma / √n) * √(2 * log (2 * T / delta))`. -/
+@[expose]
 def ucbEstimate {Ω : Type*} (G : ℕ → Ω → ℝ) (n : ℕ) (sigma T delta : ℝ) (ω : Ω) : ℝ :=
   ucbMean G n ω + (sigma / Real.sqrt n) * Real.sqrt (2 * Real.log (2 * T / delta))
 

@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 Formalization of the `δ`-shifted 1D multi-level partitions `B_q^j`, `G_q^j`, `I_q^j`, `L_q`, the
 normalized inner functions `innerFun` (Definition 2.1), and the Kolmogorov maps `kolmogorovMap`
 (Definition 2.2 and Remark 2.2) from Section 2 of *Explicit Construction of Approximate Kolmogorov
-Superpositions with C2 Smoothness* (`arXiv:2508.04392v1`).
+Superpositions with C2 Smoothness* (`arXiv:2508.04392v2`).
 
 ## Main declarations
 

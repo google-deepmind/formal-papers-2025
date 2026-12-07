@@ -89,7 +89,7 @@ noncomputable def point (r : ℝ) (s : ConstantAngleState) : Plane :=
 
 /-- Definitional unfolding of `point`. -/
 theorem point_def (r : ℝ) (s : ConstantAngleState) :
-    s.point r = r • ConvexBody.planarUnitVec s.posAngle := (rfl)
+    s.point r = r • ConvexBody.planarUnitVec s.posAngle := by rfl
 
 /-- Unit tangent direction $t_k = e(\phi_k + \pi - \beta_k)$ along the chord $P_k P_{k+1}$. -/
 noncomputable def chordDirection (s : ConstantAngleState) : Plane :=
@@ -101,7 +101,7 @@ noncomputable def normalAngle (s : ConstantAngleState) : ℝ :=
 
 /-- Definitional unfolding of `normalAngle`. -/
 theorem normalAngle_def (s : ConstantAngleState) :
-    s.normalAngle = s.posAngle + Real.pi / 2 - s.chordAngle := (rfl)
+    s.normalAngle = s.posAngle + Real.pi / 2 - s.chordAngle := by rfl
 
 /-- Signed distance $r \sin(\beta_k)$ from the origin to the chord line $P_k P_{k+1}$. -/
 noncomputable def chordDistance (r : ℝ) (s : ConstantAngleState) : ℝ :=
@@ -109,17 +109,18 @@ noncomputable def chordDistance (r : ℝ) (s : ConstantAngleState) : ℝ :=
 
 /-- Definitional unfolding of `chordDistance`. -/
 theorem chordDistance_def (r : ℝ) (s : ConstantAngleState) :
-    s.chordDistance r = r * Real.sin s.chordAngle := (rfl)
+    s.chordDistance r = r * Real.sin s.chordAngle := by rfl
 
 /-- The point `s.point r` lies on `Metric.sphere 0 r` whenever `0 ≤ r`. -/
 theorem point_mem_sphere {r : ℝ} (hr : 0 ≤ r) (s : ConstantAngleState) :
     s.point r ∈ Metric.sphere (0 : Plane) r := by
-  rw [point_def, Metric.mem_sphere, dist_zero_right, norm_smul, Real.norm_of_nonneg hr,
+  rw [point_def r s, Metric.mem_sphere, dist_zero_right, norm_smul, Real.norm_of_nonneg hr,
     ConvexBody.norm_planarUnitVec, mul_one]
 
 /-- The chord direction has Euclidean norm `1`. -/
-theorem norm_chordDirection (s : ConstantAngleState) : ‖s.chordDirection‖ = 1 :=
-  ConvexBody.norm_planarUnitVec _
+theorem norm_chordDirection (s : ConstantAngleState) : ‖s.chordDirection‖ = 1 := by
+  dsimp [chordDirection]
+  exact ConvexBody.norm_planarUnitVec (s.posAngle + Real.pi - s.chordAngle)
 
 /-- The inner product of `s.chordDirection` with the inward radial vector
 `-planarUnitVec s.posAngle` is `cos s.chordAngle`. -/
@@ -140,7 +141,7 @@ noncomputable def constantAngleStep (α : ℝ) (s : ConstantAngleState) : Consta
 /-- Definitional unfolding of `constantAngleStep`. -/
 theorem constantAngleStep_def (α : ℝ) (s : ConstantAngleState) :
     constantAngleStep α s =
-      ⟨s.posAngle + Real.pi - 2 * s.chordAngle, α - s.chordAngle⟩ := (rfl)
+      ⟨s.posAngle + Real.pi - 2 * s.chordAngle, α - s.chordAngle⟩ := by rfl
 
 /-- The next circle point $P_{k+1}$ lies along the chord ray from $P_k$ in direction
 `s.chordDirection` at signed distance $2 r \cos(\beta_k)$. -/
@@ -181,7 +182,9 @@ theorem point_constantAngleStep_sub_point (r α : ℝ) (s : ConstantAngleState) 
 @[simp]
 theorem ConstantAngleState.normalAngle_constantAngleStep (α : ℝ) (s : ConstantAngleState) :
     (constantAngleStep α s).normalAngle = s.normalAngle + Real.pi - α := by
-  dsimp [ConstantAngleState.normalAngle, constantAngleStep]
+  rw [ConstantAngleState.normalAngle_def, constantAngleStep_def α s,
+    ConstantAngleState.normalAngle_def s]
+  dsimp
   ring
 
 /-- The outward unit normal to the chord advances by angle $\pi - \alpha$ at each step of
@@ -189,28 +192,30 @@ theorem ConstantAngleState.normalAngle_constantAngleStep (α : ℝ) (s : Constan
 theorem planarUnitVec_normalAngle_constantAngleStep (α : ℝ) (s : ConstantAngleState) :
     ConvexBody.planarUnitVec (constantAngleStep α s).normalAngle =
       ConvexBody.planarUnitVec (s.normalAngle + Real.pi - α) := by
-  rw [ConstantAngleState.normalAngle_constantAngleStep]
+  rw [ConstantAngleState.normalAngle_constantAngleStep α s]
 
 /-! ### Periodicity and second-iterate rotation -/
 
 /-- The sum of two consecutive chord-radius angles equals `α`. -/
 theorem chordAngle_constantAngleStep_add (α : ℝ) (s : ConstantAngleState) :
     (constantAngleStep α s).chordAngle + s.chordAngle = α := by
-  dsimp [constantAngleStep]
+  rw [constantAngleStep_def α s]
+  dsimp
   ring
 
 /-- Second iterate of `constantAngleStep α` in coordinates. -/
 theorem iterate_two_constantAngleStep (α : ℝ) (s : ConstantAngleState) :
     (constantAngleStep α)^[2] s = ⟨s.posAngle + 2 * Real.pi - 2 * α, s.chordAngle⟩ := by
   simp only [Function.iterate_succ, Function.iterate_zero, Function.comp_apply, id_eq,
-    constantAngleStep_def]
+    constantAngleStep_def α s, constantAngleStep_def]
   ext <;> dsimp <;> ring
 
 /-- The chord-angle sequence $(\beta_k)$ is $2$-periodic, i.e., $\beta_{k+2} = \beta_k$ for all
 $k \ge 0$. -/
 theorem chordAngle_iterate_add_two (α : ℝ) (s : ConstantAngleState) (k : ℕ) :
     ((constantAngleStep α)^[k + 2] s).chordAngle = ((constantAngleStep α)^[k] s).chordAngle := by
-  rw [add_comm k 2, Function.iterate_add_apply, iterate_two_constantAngleStep]
+  rw [add_comm k 2, Function.iterate_add_apply,
+    iterate_two_constantAngleStep α ((constantAngleStep α)^[k] s)]
 
 /-- Explicit parity formula for iterates of the chord-radius angle under `constantAngleStep α`. -/
 theorem chordAngle_iterate_even_odd (α : ℝ) (s : ConstantAngleState) (m : ℕ) :

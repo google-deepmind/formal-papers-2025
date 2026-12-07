@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Beomhan Baek, Minhak Song, Chulhee Yun,
    "Implicit Bias of Per-sample Adam on Separable Data: Departure from the Full-batch Regime",
-   arXiv:2510.26303 (v1), https://arxiv.org/abs/2510.26303. Original paper copyright (c) 2026
+   arXiv:2510.26303 (v3), https://arxiv.org/abs/2510.26303. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ import Papers.arxiv_2510_26303.TechnicalLemmas
 /-!
 # Loss Convergence and Steepest-Descent Characterization of `AdamProxy`
 
-Part 1 of the `AdamProxy` formalization from `arXiv:2510.26303v1`: steepest-descent
+Part 1 of the `AdamProxy` formalization from `arXiv:2510.26303v3`: steepest-descent
 characterization and uniform Mahalanobis norm equivalence (`lemma:AdamProxy_property`), loss
 minimization (`prop:AdamProxyMinimizesLoss`), and Assumption 4 (`ass:adamproxy`,
 `IsAdamProxyAssump`). Directional implicit bias, `thm:fixed_pt` part (d) and full assembly,

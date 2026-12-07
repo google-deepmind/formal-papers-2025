@@ -30,23 +30,23 @@ $1$ in short intervals from Section 2 of Yoonbok Lee and Łukasz Pańkowski (`ar
 *Universality of the zeta function in short intervals*):
 
 * **Short-interval Kronecker–Weyl theorem**:
-  `Papers.«arxiv-2502.15364».tendsto_shortInterval_of_isUnifDistModOneShort_of_isJordanMeasurable`
-  and `Papers.«arxiv-2502.15364».tendsto_shortInterval_kroneckerWeyl`.
+  `Papers.arxiv_2502_15364.tendsto_shortInterval_of_isUnifDistModOneShort_of_isJordanMeasurable`
+  and `Papers.arxiv_2502_15364.tendsto_shortInterval_kroneckerWeyl`.
 * **Uniform ergodic theorem on short-interval curves**:
-  `Papers.«arxiv-2502.15364».tendstoUniformlyOn_shortInterval_curve_integral`.
+  `Papers.arxiv_2502_15364.tendstoUniformlyOn_shortInterval_curve_integral`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2502.15364».tendsto_shortInterval_of_isUnifDistModOneShort_of_isJordanMeasurable`
-* `Papers.«arxiv-2502.15364».tendsto_shortInterval_kroneckerWeyl`
-* `Papers.«arxiv-2502.15364».tendstoUniformlyOn_shortInterval_curve_integral`
+* `Papers.arxiv_2502_15364.tendsto_shortInterval_of_isUnifDistModOneShort_of_isJordanMeasurable`
+* `Papers.arxiv_2502_15364.tendsto_shortInterval_kroneckerWeyl`
+* `Papers.arxiv_2502_15364.tendstoUniformlyOn_shortInterval_curve_integral`
 
 ## Source correspondence
 
-* `main.tex`, Section 2 (`\label{lem:KroneckerWeyl}`, lines
+* `main.tex`, Section 2 (Lemma 2.5, lines
   194–199): `tendsto_shortInterval_of_isUnifDistModOneShort_of_isJordanMeasurable` and
   `tendsto_shortInterval_kroneckerWeyl`.
-* `main.tex`, Section 2 (`\label{lem:unifDistCurv}`, lines
+* `main.tex`, Section 2 (Lemma 2.6, lines
   203–209): `tendstoUniformlyOn_shortInterval_curve_integral`.
 -/
 

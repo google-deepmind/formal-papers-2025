@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seung-Yeon Cho, Byung-Hoon Hwang, Myeong-Su
-   Lee, Seok-Bae Yun, "Relativistic BGK model for reactive gas mixtures", arXiv:2509.02037 (v2),
+   Lee, Seok-Bae Yun, "Relativistic BGK model for reactive gas mixtures", arXiv:2509.02037 (v1),
    https://arxiv.org/abs/2509.02037, DOI: https://doi.org/10.3934/krm.2026018. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 This module establishes the integrability and future-timelike properties of partial particle
 four-flows, the Eckart frame decomposition identities, the equivalence between the BGK
 conservation constraints and the algebraic system of Proposition `JF1`, and the reduction of the
-mass-action law to the scalar equation in `(μ̃₀, β̃)` and `β̃` (`arXiv:2509.02037v2`,
+mass-action law to the scalar equation in `(μ̃₀, β̃)` and `β̃` (`arXiv:2509.02037v1`,
 Sections 2–3), verified under standard Lean axioms.
 
 ## Main declarations

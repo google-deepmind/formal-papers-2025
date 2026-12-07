@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benoit Cloitre, "A study of a family of
-   self-referential sequences", arXiv:2506.18103 (v1), https://arxiv.org/abs/2506.18103.
+   self-referential sequences", arXiv:2506.18103 (v2), https://arxiv.org/abs/2506.18103.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Papers.arxiv_2506_18103.Defs
 
 Formalizes the algebraic slope identities and inductive floor-ceiling shift machinery used in
 Section 3 (`sec:beatty`) of Benoit Cloitre, *A study of a family of self-referential sequences*
-(`arXiv:2506.18103v1`), covering:
+(`arXiv:2506.18103v2`), covering:
 - Irrational quadratic slopes $r_A = \frac{Z + \sqrt{Z^2 + 4}}{2}$ and
   $r_B = \frac{Z + 1 + \sqrt{Z^2 + 2Z - 3}}{2}$,
 - Inductive non-homogeneous Beatty verification lemmas `familyA_beatty_induction` and

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liding Xu, Ye-Chao Liu, Sebastian Pokutta,
    "Convex semidefinite tensor optimization and quantum entanglement", arXiv:2511.05258,
-   https://arxiv.org/abs/2511.05258v2. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2511.05258v1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import TauCeti.Analysis.Matrix.PosSemidef.Basic
 # Tensor RLT Procedure, Tensor McCormick Inequalities, and Alphabet Rewriting
 
 Section 4.1.4 (`L1069-1160`) of *Convex semidefinite tensor optimization
-and quantum entanglement* (`arXiv:2511.05258v2`) under standard Lean axioms:
+and quantum entanglement* (`arXiv:2511.05258v1`) under standard Lean axioms:
 - **Kronecker RLT & Tensor McCormick (Eq. (25a–c), Prop. 7 `L1089`, Thm. 2 `L1106`)**: `hermIdMat`,
   `posSemidef_hermKronReindex_map`, `kroneckerRLT_affine_posSemidef`, `tensorMcCormickValid`,
   `tensorMcCormickValid_of_cond2`, `tensorMcCormickValid_of_eq`,
@@ -46,7 +46,7 @@ and quantum entanglement* (`arXiv:2511.05258v2`) under standard Lean axioms:
 
 ## Source correspondence
 
-Corresponds to `paperv2.tex` (`arXiv:2511.05258v2`, Section 4.1.4):
+Corresponds to `paperv2.tex` (`arXiv:2511.05258v1`, Section 4.1.4):
 Kronecker RLT (`L1073-1077`), Eq. (25a–c) (`L1080-1085`), Prop. 7 (`L1089`), Thm. 2 (`L1106`),
 repaired Eq. (26) (`L1131`), Eq. (27) (`L1134`), Theorem 3
 (`L1146`), and Step 1 (`L1154-1160`); Steps 2–4, Example `L1174`, and DPS recovery appear in

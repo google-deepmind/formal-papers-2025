@@ -18,7 +18,7 @@ public import Papers.arxiv_2512_24196.AntidiagInfiniteOps
 # Checkerboard $E_\pm$-Exchange Laws and Antidiagonal $E_+$-Moves
 
 Formalization of the first half of Section 4.2 (lines 2302–2369) of Yijie Lin, *"On the 1-leg
-Donaldson-Thomas $\mathbb{Z}_2\times\mathbb{Z}_2$-vertex"* (`arXiv:2512.24196v1`), proved under
+Donaldson-Thomas $\mathbb{Z}_2\times\mathbb{Z}_2$-vertex"* (`arXiv:2512.24196v2`), proved under
 standard Lean axioms:
 
 1. **Single-step checkerboard $E_\pm$ exchange laws & middle-block operators**: `midStep2`,

@@ -1,5 +1,7 @@
 # Optimal Control Problems with Free Right End Point (`arXiv:2503.07134v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Nico Tauchnitz's monograph *Steuerungsprobleme mit freiem rechten Endpunkt* (*Optimal control problems with free right end point*, `arXiv:2503.07134v1`, 2025-03-10).
 
 The source monograph is written in German and compiled from `EinfacherBeweis.tex` (stopping at `\end{document}`, excluding uncompiled files `Vorwort`, `4-1-Vorbereitungen.tex`, `5-5-Interpretation.tex`, and `5-8-Fredholm.tex`). All Lean 4 identifiers, docstrings, and documentation are in English with 1-to-1 references to the original German labels (`SatzPMPeinfach`, `SatzHBPMP`, `SatzPMPeinfachMP`, `SatzHBMP`, `SatzPMPUHA`, `SatzHBPMPUH`, `SatzRetPMP`, `SatzPMPeinfachIGL2`, `SatzPMPeinfachIGL`, `SatzHBPMPIG2`, `SatzHBPMPIG1`, etc.).

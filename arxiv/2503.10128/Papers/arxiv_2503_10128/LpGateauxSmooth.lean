@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arpita Mal, "Min-max relations for tuples
-   of operators in terms of component spaces", arXiv:2503.10128,
+   of operators in terms of component spaces", arXiv:2503.10128v2,
    https://arxiv.org/abs/2503.10128. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,15 +19,15 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 # One-Sided Gâteaux Derivatives, Smoothness, and Birkhoff--James Orthogonality for $\ell_p^d$-Tuples
 
 Formalization of Section 2 (`1 ≤ p < ∞`) of Arpita Mal, *"Min-max relations for tuples of
-operators in terms of component spaces"* (`arXiv:2503.10128`,
+operators in terms of component spaces"* (`arXiv:2503.10128v2`,
 `Tuple-AFA-r1.tex`, lines 273–353):
 
 * `th_07_weighted`, `th_07_unweighted_p1`, `th_07_unweighted_counterexample`: Theorem 2.5
-  (`\label{th-07}`, L274–289) — weighted two-sided inequality with weights
+  (lines 274–289) — weighted two-sided inequality with weights
   `(‖T i‖ / ‖compactTupleOp p T‖) ^ (p.toReal - 1)` (`1 ≤ p < ∞`), unweighted specialization at
   `p = 1`, and counterexample at `p = 2, d = 2, 𝕜 = ℝ, X = Y = ℝ` refuting the unweighted bound
   omitted by the paper when `1 < p < ∞`.
-* `cor_03`: Corollary 2.6 (`\label{cor-03}`, L293–298) — componentwise smoothness implies tuple
+* `cor_03`: Corollary 2.6 (lines 293–298) — componentwise smoothness implies tuple
   smoothness when `(⋂ i, (T i).1.normAttainmentSet).Nonempty`.
 * `ex01Operator`, `rem_ex_01_smooth`: Remark (L300–302) — smoothness of Example 2.4(a) tuples on
   strictly convex `X` and smooth `Y`.
@@ -35,8 +35,8 @@ operators in terms of component spaces"* (`arXiv:2503.10128`,
   component `ex28Op 𝕜 m n` is smooth iff `n = 0` (`n = 1` in 1-based indexing, disclosing the
   paper's oversight), while for `d ≥ 2` the `d`-tuple `fun i : Fin d ↦ ex28Op 𝕜 m i.succ` on
   `ℓ_m^{d+1}` has all components non-smooth yet `compactTupleOp p T'` is smooth.
-* `eq_06`, `cor_01_converse`, `cor_01`: Corollary 2.9 & Equation (2.6) (`\label{eq-06}`,
-  L320–333) — equivalence of `compactTupleOp p T ⊥_B 𝔽^d 𝒮` and componentwise
+* `eq_06`, `cor_01_converse`, `cor_01`: Corollary 2.9 & Equation (2.8)
+  (lines 320–333) — equivalence of `compactTupleOp p T ⊥_B 𝔽^d 𝒮` and componentwise
   Birkhoff--James orthogonality `∀ j, T j ⊥_B S j`.
 * `ex210T₁`, `ex210T₂`, `ex210S₁`, `ex210S₂`, `ex_2_10`: Example 2.10 (L336–352) — 2-tuple on
   `ℓ_2^2(ℝ)` with `M_{T₁} ∩ M_{T₂} = ∅`, `𝒯 ⊥_B ℝ^2 𝒮`, `¬ (T₁ ⊥_B S₁)`, `¬ (T₂ ⊥_B S₂)`, and
@@ -373,7 +373,7 @@ private lemma normTangentPos_compactTupleOp_le_weighted {𝕜 ι X : Type*} [Fin
   let _ : Fact (1 ≤ q) := ⟨ENNReal.HolderConjugate.one_le q p⟩
   exact normTangentPos_compactTupleOp_le_weighted_aux (q := q) hX hp T S hne hT
 
-/-- **Theorem 2.5 (`\label{th-07}`, repaired weighted form)**: on a reflexive Banach space `X`
+/-- **Theorem 2.5 (repaired weighted form)**: on a reflexive Banach space `X`
 for `1 ≤ p < ∞`, if `T` and `S` are tuples of compact operators with common norm attainment
 `(⋂ i, (T i).1.normAttainmentSet).Nonempty` and `compactTupleOp p T ≠ 0`, then the one-sided
 Gâteaux derivatives of `compactTupleOp p T` in direction `compactTupleOp p S` are bounded by the
@@ -387,12 +387,14 @@ theorem th_07_weighted {𝕜 ι X : Type*} [Fintype ι] [RCLike 𝕜]
     (T S : ∀ i : ι, compactOperator (RingHom.id 𝕜) X (Y i))
     (hne : (⋂ i : ι, (T i).1.normAttainmentSet).Nonempty)
     (hT : compactTupleOp p T ≠ 0) :
-    let w : ι → ℝ := fun i ↦ (‖T i‖ / ‖compactTupleOp p T‖) ^ (p.toReal - 1)
-    (∑ i : ι, w i * NormedSpace.normTangentNeg (T i) (S i) ≤
+    (∑ i : ι,
+        (‖T i‖ / ‖compactTupleOp p T‖) ^ (p.toReal - 1) *
+          NormedSpace.normTangentNeg (T i) (S i) ≤
         NormedSpace.normTangentNeg (compactTupleOp p T) (compactTupleOp p S)) ∧
       (NormedSpace.normTangentPos (compactTupleOp p T) (compactTupleOp p S) ≤
-        ∑ i : ι, w i * NormedSpace.normTangentPos (T i) (S i)) := by
-  dsimp only
+        ∑ i : ι,
+          (‖T i‖ / ‖compactTupleOp p T‖) ^ (p.toReal - 1) *
+            NormedSpace.normTangentPos (T i) (S i)) := by
   refine ⟨?_, normTangentPos_compactTupleOp_le_weighted hX hp T S hne hT⟩
   have hneg := normTangentPos_compactTupleOp_le_weighted hX hp T (-S) hne hT
   rw [compactTupleOp_neg] at hneg
@@ -400,7 +402,7 @@ theorem th_07_weighted {𝕜 ι X : Type*} [Fintype ι] [RCLike 𝕜]
     Finset.sum_neg_distrib] at hneg ⊢
   linarith
 
-/-- **Theorem 2.5 (`\label{th-07}`, unweighted `p = 1` case)**: when `p = 1`, the scaling weights
+/-- **Theorem 2.5 (unweighted `p = 1` case)**: when `p = 1`, the scaling weights
 equal `1` and the unweighted two-sided Gâteaux derivative bounds hold for all compact tuples `T, S`
 with `(⋂ i, (T i).1.normAttainmentSet).Nonempty`. -/
 theorem th_07_unweighted_p1 {𝕜 ι X : Type*} [Fintype ι] [RCLike 𝕜]
@@ -446,12 +448,10 @@ private lemma normTangentPos_self_neg {E : Type*} [SeminormedAddCommGroup E] [No
 `d = 2`, `𝕜 = ℝ`, `X = Y = ℝ`, `T = (id, id)`, and `S = (-id, -id)`, all hypotheses of
 Theorem 2.5 hold (`1 ∈ ⋂ i, M_{T i}`), yet `ρ_+(𝒯, 𝒮) = -√2 > -2 = ∑ i, ρ_+(T i, S i)`. -/
 theorem th_07_unweighted_counterexample :
-    let idC : compactOperator (RingHom.id ℝ) ℝ ℝ :=
-      ⟨ContinuousLinearMap.id ℝ ℝ,
-        LinearMap.HasFiniteRange.isCompactOperator (IsNoetherian.noetherian _)⟩
-    let T : Fin 2 → compactOperator (RingHom.id ℝ) ℝ ℝ := fun _ ↦ idC
-    let S : Fin 2 → compactOperator (RingHom.id ℝ) ℝ ℝ := fun _ ↦ -idC
-    (⋂ i : Fin 2, (T i).1.normAttainmentSet).Nonempty ∧
+    ∃ T S : Fin 2 → compactOperator (RingHom.id ℝ) ℝ ℝ,
+      (∀ i : Fin 2, (T i).1 = ContinuousLinearMap.id ℝ ℝ) ∧
+      (∀ i : Fin 2, (S i).1 = -ContinuousLinearMap.id ℝ ℝ) ∧
+      (⋂ i : Fin 2, (T i).1.normAttainmentSet).Nonempty ∧
       NormedSpace.normTangentPos (compactTupleOp 2 T) (compactTupleOp 2 S) = -Real.sqrt 2 ∧
       (∑ i : Fin 2, NormedSpace.normTangentPos (T i) (S i)) = -2 ∧
       ¬ (NormedSpace.normTangentPos (compactTupleOp 2 T) (compactTupleOp 2 S) ≤
@@ -491,7 +491,7 @@ theorem th_07_unweighted_counterexample :
   have hsq : Real.sqrt 2 < 2 := by
     rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)]
     exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
-  refine ⟨⟨1, h1_mem⟩, htuple_tangent, hsum_tangent, ?_⟩
+  refine ⟨T, S, fun _ ↦ rfl, fun _ ↦ rfl, ⟨1, h1_mem⟩, htuple_tangent, hsum_tangent, ?_⟩
   rw [htuple_tangent, hsum_tangent]
   linarith
 
@@ -672,11 +672,11 @@ theorem rem_ex_01_smooth {𝕜 ι X Y : Type*} [Fintype ι] [Nonempty ι] [RCLik
     {A : compactOperator (RingHom.id 𝕜) X Y} (hA : A ≠ 0) {x : X}
     (hxA : x ∈ A.1.normAttainmentSet) {g : StrongDual 𝕜 X} (hg_norm : ‖g‖ = 1) (hgx : g x = 1)
     (f : ι → ℕ) (hf : ∀ i : ι, 1 ≤ f i) :
-    let T : ∀ _ : ι, compactOperator (RingHom.id 𝕜) X Y := fun i ↦ ex01Operator A x g (f i)
-    (⋂ i : ι, (T i).1.normAttainmentSet) = {y : X | ∃ c : 𝕜, ‖c‖ = 1 ∧ y = c • x} ∧
-      (∀ i : ι, NormedSpace.IsSmoothAt 𝕜 (T i)) ∧
-      NormedSpace.IsSmoothAt 𝕜 (compactTupleOp p T) := by
-  intro T
+    (⋂ i : ι, (ex01Operator A x g (f i)).1.normAttainmentSet) =
+        {y : X | ∃ c : 𝕜, ‖c‖ = 1 ∧ y = c • x} ∧
+      (∀ i : ι, NormedSpace.IsSmoothAt 𝕜 (ex01Operator A x g (f i))) ∧
+      NormedSpace.IsSmoothAt 𝕜 (compactTupleOp p (fun i ↦ ex01Operator A x g (f i))) := by
+  let T : ∀ _ : ι, compactOperator (RingHom.id 𝕜) X Y := fun i ↦ ex01Operator A x g (f i)
   obtain ⟨hx_norm, hAx_norm⟩ := (ContinuousLinearMap.mem_normAttainmentSet_iff A.1).mp hxA
   have hA_pos : 0 < ‖A‖ := norm_pos_iff.mpr hA
   have hAx_ne : A.1 x ≠ 0 := norm_ne_zero_iff.mp (hAx_norm ▸ hA_pos.ne')
@@ -933,13 +933,13 @@ smooth (`NormedSpace.IsSmoothAt 𝕜 (compactTupleOp p T')`). -/
 theorem ex_2_8_tuple_smooth (𝕜 : Type*) [RCLike 𝕜] {d : ℕ} (hd : 2 ≤ d)
     {m : ℝ≥0∞} [Fact (1 ≤ m)] (hm1 : 1 < m) (hm_top : m ≠ ⊤)
     {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ⊤) :
-    let E := PiLp m (fun _ : Fin (d + 1) ↦ 𝕜)
-    let T' : Fin d → compactOperator (RingHom.id 𝕜) E E := fun i ↦ ex28Op 𝕜 m i.succ
-    (∀ i : Fin d, ¬ NormedSpace.IsSmoothAt 𝕜 (T' i)) ∧
-      (⋂ i : Fin d, (T' i).1.normAttainmentSet) =
-        {y : E | ∃ c : 𝕜, ‖c‖ = 1 ∧ y = c • PiLp.single m (0 : Fin (d + 1)) (1 : 𝕜)} ∧
-      NormedSpace.IsSmoothAt 𝕜 (compactTupleOp p T') := by
-  intro E T'
+    (∀ i : Fin d, ¬ NormedSpace.IsSmoothAt 𝕜 (ex28Op 𝕜 m i.succ)) ∧
+      (⋂ i : Fin d, (ex28Op 𝕜 m i.succ).1.normAttainmentSet) =
+        {y : PiLp m (fun _ : Fin (d + 1) ↦ 𝕜) |
+          ∃ c : 𝕜, ‖c‖ = 1 ∧ y = c • PiLp.single m (0 : Fin (d + 1)) (1 : 𝕜)} ∧
+      NormedSpace.IsSmoothAt 𝕜 (compactTupleOp p (fun i : Fin d ↦ ex28Op 𝕜 m i.succ)) := by
+  let E := PiLp m (fun _ : Fin (d + 1) ↦ 𝕜)
+  let T' : Fin d → compactOperator (RingHom.id 𝕜) E E := fun i ↦ ex28Op 𝕜 m i.succ
   have hd_pos : 0 < d := by omega
   have : Nonempty (Fin d) := ⟨⟨0, hd_pos⟩⟩
   have hm0 : 0 < m.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le Fact.out).ne' hm_top
@@ -1084,12 +1084,12 @@ theorem ex_2_8_tuple_smooth (𝕜 : Type*) [RCLike 𝕜] {d : ℕ} (hd : 2 ≤ d
 
 end SmoothnessExamples
 
-/-! ### Birkhoff--James Orthogonality Equivalence (Corollary 2.9, Equation (2.6)) and Example 2.10
+/-! ### Birkhoff--James Orthogonality Equivalence (Corollary 2.9, Equation (2.8)) and Example 2.10
 -/
 
 section BirkhoffJamesTuple
 
-/-- **Equation (2.6) (`\label{eq-06}`, forward direction of Corollary 2.9)**: for `1 ≤ p < ∞`,
+/-- **Equation (2.8) (forward direction of Corollary 2.9)**: for `1 ≤ p < ∞`,
 if `T, S : ∀ i : ι, compactOperator (RingHom.id 𝕜) X (Y i)` have common norm attainment
 `(⋂ i, (T i).1.normAttainmentSet).Nonempty` and `compactTupleOp p T ⊥_B 𝔽^d 𝒮`, then
 `T j ⊥_B S j` for every `j : ι`. -/
@@ -1368,25 +1368,26 @@ for `T = ![ex210T₁, ex210T₂]` and `S = ![ex210S₁, ex210S₂]` on `ℓ₂²
 2. `compactTupleOp 2 T ⊥_B ℝ² 𝒮` (`∀ U ∈ compactTupleOpSpan ℝ 2 S,
    IsBirkhoffOrthogonal ℝ (compactTupleOp 2 T) U`);
 3. `¬ IsBirkhoffOrthogonal ℝ ex210T₁ ex210S₁` and `¬ IsBirkhoffOrthogonal ℝ ex210T₂ ex210S₂`
-   (so (2.6) fails);
+   (so (2.8) fails);
 4. `dist(𝒯, ℝ² 𝒮)² = 5 / 4 = 5 / 8 + 5 / 8 = dist(T₁, ℝ S₁)² + dist(T₂, ℝ S₂)²`
-   (so (2.7) holds). -/
+   (so (2.5) holds). -/
 theorem ex_2_10 :
-    let H₂ := PiLp 2 (fun _ : Fin 2 ↦ ℝ)
-    let T : Fin 2 → compactOperator (RingHom.id ℝ) H₂ H₂ := ![ex210T₁, ex210T₂]
-    let S : Fin 2 → compactOperator (RingHom.id ℝ) H₂ H₂ := ![ex210S₁, ex210S₂]
     (ex210T₁.1.normAttainmentSet ∩ ex210T₂.1.normAttainmentSet = ∅) ∧
-      (∀ U ∈ compactTupleOpSpan ℝ 2 S,
-        NormedSpace.IsBirkhoffOrthogonal ℝ (compactTupleOp 2 T) U) ∧
+      (∀ U ∈ compactTupleOpSpan ℝ 2 ![ex210S₁, ex210S₂],
+        NormedSpace.IsBirkhoffOrthogonal ℝ (compactTupleOp 2 ![ex210T₁, ex210T₂]) U) ∧
       ¬ NormedSpace.IsBirkhoffOrthogonal ℝ ex210T₁ ex210S₁ ∧
       ¬ NormedSpace.IsBirkhoffOrthogonal ℝ ex210T₂ ex210S₂ ∧
-      (Metric.infDist (compactTupleOp 2 T) (compactTupleOpSpan ℝ 2 S : Set _)) ^ 2 = 5 / 4 ∧
+      (Metric.infDist (compactTupleOp 2 ![ex210T₁, ex210T₂])
+        (compactTupleOpSpan ℝ 2 ![ex210S₁, ex210S₂] : Set _)) ^ 2 = 5 / 4 ∧
       (Metric.infDist ex210T₁ (Submodule.span ℝ ({ex210S₁} : Set _) : Set _)) ^ 2 = 5 / 8 ∧
       (Metric.infDist ex210T₂ (Submodule.span ℝ ({ex210S₂} : Set _) : Set _)) ^ 2 = 5 / 8 ∧
-      (Metric.infDist (compactTupleOp 2 T) (compactTupleOpSpan ℝ 2 S : Set _)) ^ 2 =
+      (Metric.infDist (compactTupleOp 2 ![ex210T₁, ex210T₂])
+        (compactTupleOpSpan ℝ 2 ![ex210S₁, ex210S₂] : Set _)) ^ 2 =
         (Metric.infDist ex210T₁ (Submodule.span ℝ ({ex210S₁} : Set _) : Set _)) ^ 2 +
           (Metric.infDist ex210T₂ (Submodule.span ℝ ({ex210S₂} : Set _) : Set _)) ^ 2 := by
-  intro H₂ T S
+  let H₂ := PiLp 2 (fun _ : Fin 2 ↦ ℝ)
+  let T : Fin 2 → compactOperator (RingHom.id ℝ) H₂ H₂ := ![ex210T₁, ex210T₂]
+  let S : Fin 2 → compactOperator (RingHom.id ℝ) H₂ H₂ := ![ex210S₁, ex210S₂]
   have hdisj : ex210T₁.1.normAttainmentSet ∩ ex210T₂.1.normAttainmentSet = ∅ := by
     rw [Set.eq_empty_iff_forall_notMem]
     rintro x ⟨hx1, hx2⟩

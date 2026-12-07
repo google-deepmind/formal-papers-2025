@@ -42,18 +42,19 @@ via MRDP on the 6-element two-event poset and the structural theory of lowest-to
   bounded poset is the union of its `⊥`-to-`⊤` maximal chains).
 - `OrderEnclosure`, `OrderEnclosure.embed`, `OrderEnclosure.lift`,
   `OrderEnclosure.isoOfMinimal`, `OrderEnclosure.extendGF`,
-  `OrderEnclosure.isGradingFunction_extendGF`: Proposition 3.3.2 (unique minimal `[l-g]`
+  `OrderEnclosure.isGradingFunction_extendGF`,
+  `OrderEnclosure.isGradingFunction_extendGF_iff`: Proposition 3.3.2 (unique minimal `[l-g]`
   order-enclosure and range-preserving grading function extension).
 - `IsSerialBlockChain`, `IsSerialBlockChain.emb_le_of_lt`, `blockChainRelDiv`,
-  `evenSidedSplitChainRelDiv`: serial block-chain concatenation and Equations `(4)` and `(5)`
+  `evenSidedSplitChainRelDiv`: serial block-chain concatenation and Equations `(5)` and `(6)`
   for block-additivity on block-chains and chain-infimum on even-sided split-chains.
 
 ## Source correspondence
 
-- Section 3.1 (`\label{P(AB)}`), Proposition 3.1.1, and Equation `(3)` (`\label{independence}`)
-  in `MRDP_for_GFs_on_Posets.tex` (lines 165--214).
-- Section 3.3 (`\label{l-g posets}`), Propositions 3.3.1 and 3.3.2, and Equations `(4)`--`(5)`
-  in `MRDP_for_GFs_on_Posets.tex` (lines 225--271).
+- Section 3.1, Proposition 3.1.1, and Equation `(4)` in `MRDP_for_GFs_on_Posets.tex`
+  (lines 165--214).
+- Section 3.3, Propositions 3.3.1 and 3.3.2, and Equations `(5)`--`(6)` in
+  `MRDP_for_GFs_on_Posets.tex` (lines 225--271).
 -/
 
 namespace Papers.arxiv_2510_04314
@@ -831,7 +832,7 @@ theorem OrderEnclosure.lift_top {W P : Type*} [PartialOrder W]
 /-- **Proposition 3.3.2 (uniqueness up to order-isomorphism)**: any minimal `[l-g]` poset `P`
 containing `W` via an order-embedding `e : W ↪o P` (with distinct adjoined endpoints when `W`
 is empty) is order-isomorphic to `OrderEnclosure W`. -/
-noncomputable def OrderEnclosure.isoOfMinimal {W P : Type*} [PartialOrder W]
+@[expose] noncomputable def OrderEnclosure.isoOfMinimal {W P : Type*} [PartialOrder W]
     [PartialOrder P] [BoundedOrder P] (e : W ↪o P)
     (hcover : ∀ p : P, p = ⊥ ∨ p = ⊤ ∨ p ∈ Set.range e)
     (hbot : (∃ b : W, ∀ w : W, b ≤ w) → (⊥ : P) ∈ Set.range e)
@@ -964,6 +965,16 @@ noncomputable def OrderEnclosure.isoOfMinimal {W P : Type*} [PartialOrder W]
       · exact le_top
       · rw [OrderEnclosure.lift_embed, OrderEnclosure.lift_embed] at hxy
         exact OrderEnclosure.embed.monotone (e.le_iff_le.mp hxy)
+
+@[simp]
+theorem OrderEnclosure.isoOfMinimal_embed {W P : Type*} [PartialOrder W]
+    [PartialOrder P] [BoundedOrder P] (e : W ↪o P)
+    (hcover : ∀ p : P, p = ⊥ ∨ p = ⊤ ∨ p ∈ Set.range e)
+    (hbot : (∃ b : W, ∀ w : W, b ≤ w) → (⊥ : P) ∈ Set.range e)
+    (htop : (∃ t : W, ∀ w : W, w ≤ t) → (⊤ : P) ∈ Set.range e)
+    (hempty : IsEmpty W → (⊥ : P) ≠ ⊤) (w : W) :
+    (OrderEnclosure.isoOfMinimal e hcover hbot htop hempty) (OrderEnclosure.embed w) = e w :=
+  OrderEnclosure.lift_embed e.toOrderHom w
 
 /-- Range-preserving extension of a function `F : W → ℝ` to the minimal `[l-g]`
 order-enclosure `OrderEnclosure W`, setting `F ⊥ = sInf (Set.range F)` and
@@ -1099,6 +1110,74 @@ theorem OrderEnclosure.isGradingFunction_extendGF {W : Type*} [PartialOrder W] [
     · rw [OrderEnclosure.extendGF_embed, OrderEnclosure.extendGF_embed]
       exact hF (OrderEnclosure.embed.lt_iff_lt.mp hxy)
 
+/-- **Proposition 3.3.2 (exact necessity and sufficiency of extension conditions)**:
+for any grading function `F : W → ℝ`, `OrderEnclosure.extendGF F` is a grading function
+on `OrderEnclosure W` if and only if `W` is nonempty and any missing endpoint has a finite
+infimum/supremum not attained on `W`. -/
+theorem OrderEnclosure.isGradingFunction_extendGF_iff {W : Type*} [PartialOrder W]
+    {F : W → ℝ} (hF : IsGradingFunction F) :
+    IsGradingFunction (OrderEnclosure.extendGF F) ↔
+      Nonempty W ∧
+        ((∃ b : W, ∀ w : W, b ≤ w) ∨
+          (BddBelow (Set.range F) ∧ sInf (Set.range F) ∉ Set.range F)) ∧
+        ((∃ t : W, ∀ w : W, w ≤ t) ∨
+          (BddAbove (Set.range F) ∧ sSup (Set.range F) ∉ Set.range F)) := by
+  refine ⟨fun hExt ↦ ?_, fun ⟨hne, hbot, htop⟩ ↦
+    @OrderEnclosure.isGradingFunction_extendGF W _ hne F hF hbot htop⟩
+  have hne : Nonempty W := by
+    by_contra hnot
+    rw [not_nonempty_iff] at hnot
+    have hnb : ¬ ∃ b : W, ∀ w : W, b ≤ w := fun ⟨b, _⟩ ↦ isEmptyElim b
+    have hnt : ¬ ∃ t : W, ∀ w : W, w ≤ t := fun ⟨t, _⟩ ↦ isEmptyElim t
+    have hlt : (⊥ : OrderEnclosure W) < (⊤ : OrderEnclosure W) := by
+      refine lt_of_le_of_ne bot_le ?_
+      intro heq
+      have hval : (OrderEnclosure.botElem W).val = (OrderEnclosure.topElem W).val :=
+        congrArg OrderEnclosure.val heq
+      change (OrderEnclosure.botElem W).val = (OrderEnclosure.topElem W).val at hval
+      dsimp only [OrderEnclosure.botElem, OrderEnclosure.topElem] at hval
+      rw [dite_eq_right_of_eq_false (eq_false hnb),
+        dite_eq_right_of_eq_false (eq_false hnt)] at hval
+      cases hval
+    have hlt_val := hExt hlt
+    rw [OrderEnclosure.extendGF_bot F hnb, OrderEnclosure.extendGF_top F hnt] at hlt_val
+    have hr : Set.range F = ∅ := Set.range_eq_empty F
+    rw [hr, Real.sInf_empty, Real.sSup_empty] at hlt_val
+    exact lt_irrefl 0 hlt_val
+  refine ⟨hne, ?_, ?_⟩
+  · by_cases hb : ∃ b : W, ∀ w : W, b ≤ w
+    · exact Or.inl hb
+    · refine Or.inr ⟨?_, ?_⟩
+      · refine ⟨sInf (Set.range F), ?_⟩
+        rintro _ ⟨w, rfl⟩
+        have hlt : (⊥ : OrderEnclosure W) < OrderEnclosure.embed w :=
+          lt_of_le_of_ne bot_le fun h ↦ OrderEnclosure.bot_not_mem_range hb ⟨w, h.symm⟩
+        have hlt_val := hExt hlt
+        rw [OrderEnclosure.extendGF_bot F hb, OrderEnclosure.extendGF_embed] at hlt_val
+        exact hlt_val.le
+      · rintro ⟨w, hw⟩
+        have hlt : (⊥ : OrderEnclosure W) < OrderEnclosure.embed w :=
+          lt_of_le_of_ne bot_le fun h ↦ OrderEnclosure.bot_not_mem_range hb ⟨w, h.symm⟩
+        have hlt_val := hExt hlt
+        rw [OrderEnclosure.extendGF_bot F hb, OrderEnclosure.extendGF_embed, hw] at hlt_val
+        exact lt_irrefl _ hlt_val
+  · by_cases ht : ∃ t : W, ∀ w : W, w ≤ t
+    · exact Or.inl ht
+    · refine Or.inr ⟨?_, ?_⟩
+      · refine ⟨sSup (Set.range F), ?_⟩
+        rintro _ ⟨w, rfl⟩
+        have hlt : OrderEnclosure.embed w < (⊤ : OrderEnclosure W) :=
+          lt_of_le_of_ne le_top fun h ↦ OrderEnclosure.top_not_mem_range ht ⟨w, h⟩
+        have hlt_val := hExt hlt
+        rw [OrderEnclosure.extendGF_top F ht, OrderEnclosure.extendGF_embed] at hlt_val
+        exact hlt_val.le
+      · rintro ⟨w, hw⟩
+        have hlt : OrderEnclosure.embed w < (⊤ : OrderEnclosure W) :=
+          lt_of_le_of_ne le_top fun h ↦ OrderEnclosure.top_not_mem_range ht ⟨w, h⟩
+        have hlt_val := hExt hlt
+        rw [OrderEnclosure.extendGF_top F ht, OrderEnclosure.extendGF_embed, hw] at hlt_val
+        exact lt_irrefl _ hlt_val
+
 /-- The extended grading function `OrderEnclosure.extendGF F` takes all its values inside
 `[sInf (Set.range F), sSup (Set.range F)]` whenever `Set.range F` is bounded. -/
 theorem OrderEnclosure.range_extendGF_subset_Icc {W : Type*} [PartialOrder W] [Nonempty W]
@@ -1128,13 +1207,21 @@ theorem OrderEnclosure.range_extendGF_subset_Icc {W : Type*} [PartialOrder W] [N
 /-- Serial concatenation condition for a finite sequence of `[l-g]` blocks `B 0, ..., B (K - 1)`
 embedded into `W`: $g(B_k) = l(B_{k+1})$ for $k + 1 < K$. Standalone structural predicate
 formalizing the serial block-chain condition of Section 3.3 (linked to
-`IsSerialBlockChain.emb_le_of_lt`); `blockChainRelDiv` computes Equation `(4)` directly from
+`IsSerialBlockChain.emb_le_of_lt`); `blockChainRelDiv` computes Equation `(5)` directly from
 the block embeddings `emb`. -/
-def IsSerialBlockChain {W : Type*} [Preorder W] {K : ℕ}
+@[expose] def IsSerialBlockChain {W : Type*} [Preorder W] {K : ℕ}
     {B : Fin K → Type*} [∀ k, Preorder (B k)] [∀ k, BoundedOrder (B k)]
     (emb : ∀ k : Fin K, B k ↪o W) : Prop :=
   ∀ (k : ℕ) (hk : k + 1 < K),
     emb ⟨k, Nat.lt_of_succ_lt hk⟩ ⊤ = emb ⟨k + 1, hk⟩ ⊥
+
+theorem isSerialBlockChain_def {W : Type*} [Preorder W] {K : ℕ}
+    {B : Fin K → Type*} [∀ k, Preorder (B k)] [∀ k, BoundedOrder (B k)]
+    (emb : ∀ k : Fin K, B k ↪o W) :
+    IsSerialBlockChain emb ↔
+      ∀ (k : ℕ) (hk : k + 1 < K),
+        emb ⟨k, Nat.lt_of_succ_lt hk⟩ ⊤ = emb ⟨k + 1, hk⟩ ⊥ :=
+  Iff.rfl
 
 /-- In a serial block-chain, every element of an earlier block `B j` precedes every element
 of a strictly later block `B k` (`j < k`) in the ambient preorder `W`. -/
@@ -1178,7 +1265,7 @@ theorem IsSerialBlockChain.emb_le_of_lt {W : Type*} [Preorder W] {K : ℕ}
   exact le_trans ((emb j).monotone le_top) (le_trans hmid ((emb k).monotone bot_le))
 
 /-- Relative Divergence on a block-chain $W = W_1 \cup \cdots \cup W_K$ as the sum of block
-Relative Divergences (Equation `(4)` of the source), defined directly from the block embeddings
+Relative Divergences (Equation `(5)` of the source), defined directly from the block embeddings
 `emb`. -/
 @[expose] def blockChainRelDiv {W : Type*} [Preorder W] {K : ℕ}
     {B : Fin K → Type*} [∀ k, Preorder (B k)]
@@ -1226,7 +1313,7 @@ theorem blockChainRelDiv_const_mul {W : Type*} [Preorder W] {K : ℕ}
 
 /-- Relative Divergence on an even-sided split-chain as the infimum of `chainRelDiv F G (c i)`
 over a family of maximal chains `c : ι → (Fin (L + 1) ↪o W)` of common length `L`
-(Equation `(5)` of the source). -/
+(Equation `(6)` of the source). -/
 @[expose] noncomputable def evenSidedSplitChainRelDiv {W : Type*} [Preorder W]
     {ι : Type*} {L : ℕ} (F G : W → ℝ) (c : ι → (Fin (L + 1) ↪o W)) : ℝ :=
   ⨅ i : ι, chainRelDiv F G (c i)

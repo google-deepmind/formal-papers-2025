@@ -64,7 +64,7 @@ private lemma exists_approx_of_weight_conditions {G : Type*} [Group G] [Topologi
     [IsTopologicalGroup G] [T2Space G] [MeasurableSpace G] [BorelSpace G] (μ : Measure G)
     [μ.IsMulRightInvariant] [IsFiniteMeasureOnCompacts μ] [μ.InnerRegularCompactLTTop]
     {p : ℝ≥0∞} [hp : Fact (1 ≤ p)] (hp_top : p ≠ ∞) (a : G) (ω : G → ℝ)
-    (hω_meas : Measurable ω) (hω_pos : ∀ x, 0 < ω x) (hω_bdd : BddAbove (Set.range ω))
+    (hω_meas : Measurable ω) (hω_pos : ∀ x, 0 < ω x) (hω_bdd : MemLp ω ∞ μ)
     {K : Set G} (hK : IsCompact K) (hK_pos : 0 < μ K)
     (h_cond : ∀ Δ : Set G, IsCompact Δ → 0 < μ Δ →
       ∃ (E : ℕ → Set G) (n : ℕ → ℕ),
@@ -262,21 +262,36 @@ private lemma exists_approx_of_weight_conditions {G : Type*} [Group G] [Topologi
   exact ⟨m, g, hkN, hg_sub_norm, hTgf_norm⟩
 
 /-- **Theorem 2.3 (part 1)** (`jvectoronLCG-77-arxiv.tex`, Section 2):
-If $a \in G$ passes through compact subsets and for every compact $\Delta \subseteq G$ of positive
+If $a \in G$ passes through compact subsets, for every compact $\Delta \subseteq G$ of positive
 measure there exist measurable subsets $E_k \subseteq \Delta$ and a strictly increasing sequence
-$(n_k)$ with $\mu(E_k) \to \mu(\Delta)$,
-$\mathrm{ess\,sup}_{x \in E_k} \tilde{\omega}_{n_k}(x) \to 0$, and
-$\mathrm{ess\,sup}_{x \in K} \omega_{n_k}(x) \to 0$ for a compact set $K \subseteq G$ of
-positive measure, then the indicator $\chi_K \in L^p(G, \mu)$ is a $J$-vector for $T_{a,\omega}$.
+$(n_k)$ with $\mu(E_k) \to \mu(\Delta)$ and
+$\mathrm{ess\,sup}_{x \in E_k} \tilde{\omega}_{n_k}(x) \to 0$, and for a compact set
+$K \subseteq G$ of positive measure we have $\mathrm{ess\,sup}_{x \in K} \omega_n(x) \to 0$ as
+$n \to \infty$, then the indicator $\chi_K \in L^p(G, \mu)$ is a $J$-vector for $T_{a,\omega}$.
 -/
 theorem isJVector_indicator_of_weight_conditions {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [T2Space G] [MeasurableSpace G] [BorelSpace G] (μ : Measure G)
     [μ.IsMulRightInvariant] [IsFiniteMeasureOnCompacts μ] [μ.InnerRegularCompactLTTop]
     {p : ℝ≥0∞} [hp : Fact (1 ≤ p)] (hp_top : p ≠ ∞) (a : G)
     (_ha : PassesThroughCompacts a) (ω : G → ℝ) (hω_meas : Measurable ω)
-    (hω_pos : ∀ x, 0 < ω x) (hω_bdd : BddAbove (Set.range ω)) {K : Set G} (hK : IsCompact K)
+    (hω_pos : ∀ x, 0 < ω x) (hω_bdd : MemLp ω ∞ μ) {K : Set G} (hK : IsCompact K)
     (hK_pos : 0 < μ K)
-    (h_cond : ∀ Δ : Set G, IsCompact Δ → 0 < μ Δ →
+    (hi : ∀ Δ : Set G, IsCompact Δ → 0 < μ Δ →
+      ∃ (E : ℕ → Set G) (n : ℕ → ℕ),
+        StrictMono n ∧ (∀ k, E k ⊆ Δ) ∧ (∀ k, MeasurableSet (E k)) ∧
+        Filter.Tendsto (fun k ↦ μ (E k)) Filter.atTop (nhds (μ Δ)) ∧
+        Filter.Tendsto
+          (fun k ↦ essSup (fun x ↦ ENNReal.ofReal (invBackwardWeightProd a ω (n k) x))
+            (μ.restrict (E k)))
+          Filter.atTop (nhds 0))
+    (hii : Filter.Tendsto
+      (fun n ↦ essSup (fun x ↦ ENNReal.ofReal (forwardWeightProd a ω n x)) (μ.restrict K))
+      Filter.atTop (nhds 0)) :
+    Dynamics.IsJVector (weightedTranslation μ (p := p) a ω hω_meas hω_pos hω_bdd)
+      (MeasureTheory.indicatorConstLp p hK.measurableSet
+        (IsCompact.measure_lt_top hK).ne (1 : ℂ)) := by
+  let T := weightedTranslation μ (p := p) a ω hω_meas hω_pos hω_bdd
+  have h_cond : ∀ Δ : Set G, IsCompact Δ → 0 < μ Δ →
       ∃ (E : ℕ → Set G) (n : ℕ → ℕ),
         StrictMono n ∧ (∀ k, E k ⊆ Δ) ∧ (∀ k, MeasurableSet (E k)) ∧
         Filter.Tendsto (fun k ↦ μ (E k)) Filter.atTop (nhds (μ Δ)) ∧
@@ -287,11 +302,9 @@ theorem isJVector_indicator_of_weight_conditions {G : Type*} [Group G] [Topologi
         Filter.Tendsto
           (fun k ↦ essSup (fun x ↦ ENNReal.ofReal (forwardWeightProd a ω (n k) x))
             (μ.restrict K))
-          Filter.atTop (nhds 0)) :
-    Dynamics.IsJVector (weightedTranslation μ (p := p) a ω hω_meas hω_pos hω_bdd)
-      (MeasureTheory.indicatorConstLp p hK.measurableSet
-        (IsCompact.measure_lt_top hK).ne (1 : ℂ)) := by
-  let T := weightedTranslation μ (p := p) a ω hω_meas hω_pos hω_bdd
+          Filter.atTop (nhds 0) := fun Δ hΔ hΔ_pos ↦ by
+    obtain ⟨E, n, hn_mono, hE_sub, hE_meas, hE_tend, hω_tend⟩ := hi Δ hΔ hΔ_pos
+    exact ⟨E, n, hn_mono, hE_sub, hE_meas, hE_tend, hω_tend, hii.comp hn_mono.tendsto_atTop⟩
   rw [Dynamics.isJVector_iff_nhds]
   intro f U hU V hV N
   obtain ⟨r₁, hr₁_pos, hr₁⟩ := Metric.mem_nhds_iff.mp hU
@@ -314,23 +327,22 @@ theorem isJClass_of_weight_conditions {G : Type*} [Group G] [TopologicalSpace G]
     [μ.IsMulRightInvariant] [IsFiniteMeasureOnCompacts μ] [μ.InnerRegularCompactLTTop]
     {p : ℝ≥0∞} [hp : Fact (1 ≤ p)] (hp_top : p ≠ ∞) (a : G)
     (ha : PassesThroughCompacts a) (ω : G → ℝ) (hω_meas : Measurable ω)
-    (hω_pos : ∀ x, 0 < ω x) (hω_bdd : BddAbove (Set.range ω)) {K : Set G} (hK : IsCompact K)
+    (hω_pos : ∀ x, 0 < ω x) (hω_bdd : MemLp ω ∞ μ) {K : Set G} (hK : IsCompact K)
     (hK_pos : 0 < μ K)
-    (h_cond : ∀ Δ : Set G, IsCompact Δ → 0 < μ Δ →
+    (hi : ∀ Δ : Set G, IsCompact Δ → 0 < μ Δ →
       ∃ (E : ℕ → Set G) (n : ℕ → ℕ),
         StrictMono n ∧ (∀ k, E k ⊆ Δ) ∧ (∀ k, MeasurableSet (E k)) ∧
         Filter.Tendsto (fun k ↦ μ (E k)) Filter.atTop (nhds (μ Δ)) ∧
         Filter.Tendsto
           (fun k ↦ essSup (fun x ↦ ENNReal.ofReal (invBackwardWeightProd a ω (n k) x))
             (μ.restrict (E k)))
-          Filter.atTop (nhds 0) ∧
-        Filter.Tendsto
-          (fun k ↦ essSup (fun x ↦ ENNReal.ofReal (forwardWeightProd a ω (n k) x))
-            (μ.restrict K))
-          Filter.atTop (nhds 0)) :
+          Filter.atTop (nhds 0))
+    (hii : Filter.Tendsto
+      (fun n ↦ essSup (fun x ↦ ENNReal.ofReal (forwardWeightProd a ω n x)) (μ.restrict K))
+      Filter.atTop (nhds 0)) :
     Dynamics.IsJClass (weightedTranslation μ (p := p) a ω hω_meas hω_pos hω_bdd) :=
   (isJVector_indicator_of_weight_conditions μ hp_top a ha ω hω_meas hω_pos hω_bdd hK hK_pos
-    h_cond).isJClass (by
+    hi hii).isJClass (by
       intro h0
       have hp_ne_zero : p ≠ 0 := (zero_lt_one.trans_le hp.out).ne'
       have hnorm : ‖(MeasureTheory.indicatorConstLp p hK.measurableSet
@@ -353,7 +365,7 @@ private lemma exists_zero_approx_of_invBackwardWeightProd {G : Type*} [Group G]
     (μ : Measure G) [μ.IsMulRightInvariant] [IsFiniteMeasureOnCompacts μ]
     [μ.InnerRegularCompactLTTop] {p : ℝ≥0∞} [hp : Fact (1 ≤ p)] (hp_top : p ≠ ∞) (a : G)
     (ω : G → ℝ) (hω_meas : Measurable ω) (hω_pos : ∀ x, 0 < ω x)
-    (hω_bdd : BddAbove (Set.range ω))
+    (hω_bdd : MemLp ω ∞ μ)
     (h_cond : ∀ Δ : Set G, IsCompact Δ → 0 < μ Δ →
       ∃ (E : ℕ → Set G) (n : ℕ → ℕ),
         StrictMono n ∧ (∀ k, E k ⊆ Δ) ∧ (∀ k, MeasurableSet (E k)) ∧
@@ -491,7 +503,7 @@ theorem extendedLimitSet_zero_eq_univ_iff_of_passesThroughCompacts {G : Type*} [
     (μ : Measure G) [μ.IsMulRightInvariant] [IsFiniteMeasureOnCompacts μ]
     [μ.InnerRegularCompactLTTop] {p : ℝ≥0∞} [hp : Fact (1 ≤ p)] (hp_top : p ≠ ∞) (a : G)
     (_ha : PassesThroughCompacts a) (ω : G → ℝ) (hω_meas : Measurable ω)
-    (hω_pos : ∀ x, 0 < ω x) (hω_bdd : BddAbove (Set.range ω)) :
+    (hω_pos : ∀ x, 0 < ω x) (hω_bdd : MemLp ω ∞ μ) :
     Dynamics.extendedLimitSet (weightedTranslation μ (p := p) a ω hω_meas hω_pos hω_bdd) 0 =
         Set.univ ↔
       ∀ Δ : Set G, IsCompact Δ → 0 < μ Δ →
@@ -533,7 +545,7 @@ private lemma step_of_ball_subset_extendedLimitSet_zero {G : Type*} [Group G] [T
     [IsTopologicalGroup G] [T2Space G] [MeasurableSpace G] [BorelSpace G] (μ : Measure G)
     [μ.IsMulRightInvariant] [IsFiniteMeasureOnCompacts μ] {p : ℝ≥0∞} [hp : Fact (1 ≤ p)]
     (hp_top : p ≠ ∞) (a : G) (ha : PassesThroughCompacts a) (ω : G → ℝ)
-    (hω_meas : Measurable ω) (hω_pos : ∀ x, 0 < ω x) (hω_bdd : BddAbove (Set.range ω))
+    (hω_meas : Measurable ω) (hω_pos : ∀ x, 0 < ω x) (hω_bdd : MemLp ω ∞ μ)
     {r : ℝ} (hr_pos : 0 < r)
     (hball : Metric.ball (0 : Lp ℂ p μ) r ⊆
       Dynamics.extendedLimitSet (weightedTranslation μ (p := p) a ω hω_meas hω_pos hω_bdd) 0)
@@ -651,7 +663,7 @@ theorem zero_mem_interior_extendedLimitSet_zero_iff {G : Type*} [Group G] [Topol
     [μ.IsMulRightInvariant] [IsFiniteMeasureOnCompacts μ] [μ.InnerRegularCompactLTTop]
     {p : ℝ≥0∞} [hp : Fact (1 ≤ p)] (hp_top : p ≠ ∞) (a : G) (ha : PassesThroughCompacts a)
     (ω : G → ℝ) (hω_meas : Measurable ω) (hω_pos : ∀ x, 0 < ω x)
-    (hω_bdd : BddAbove (Set.range ω)) :
+    (hω_bdd : MemLp ω ∞ μ) :
     (0 : Lp ℂ p μ) ∈
         interior (Dynamics.extendedLimitSet (weightedTranslation μ (p := p) a ω hω_meas
           hω_pos hω_bdd) 0) ↔

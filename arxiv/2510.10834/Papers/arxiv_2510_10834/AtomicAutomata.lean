@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffrey Shallit, "The Tribonacci constant
-   and finite automata", arXiv:2510.10834 (v1), https://arxiv.org/abs/2510.10834v1. Original paper
+   and finite automata", arXiv:2510.10834 (v2), https://arxiv.org/abs/2510.10834v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Data.Fintype.Prod
 
 This module constructs explicit finite-state DFAs over canonical `Bool`-track alphabets for the
 atomic relations used in Sections 3–5 of Jeffrey Shallit, *The Tribonacci constant and finite
-automata* (`arXiv:2510.10834v1`):
+automata* (`arXiv:2510.10834v2`):
 
 1. **Equality $x = y$** (`rawTribEqDFA`, `tribEqDFA`, `isTribonacciRecognizable_eq`),
 2. **Constants $x = 0$ and $x = 1$** (`rawTribZeroDFA`, `tribZeroDFA`,
@@ -31,7 +31,7 @@ automata* (`arXiv:2510.10834v1`):
 ## Source correspondence
 
 * `trib2.tex`, Section 3 (lines 134–159) and Section 5
-  (lines 284–304, `arXiv:2510.10834v1`).
+  (lines 284–304, `arXiv:2510.10834v2`).
 -/
 
 public section

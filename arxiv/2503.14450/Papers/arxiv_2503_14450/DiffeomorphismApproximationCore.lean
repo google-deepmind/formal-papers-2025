@@ -32,7 +32,7 @@ This module constructs the Lie subalgebra `genFlowLieSubalgebra` of smooth perio
 whose autonomous circle flows belong to `InGenFlowC1Closure`, establishes $C^1$-density of
 `ctrlLieSubalgebra` in `SmoothPeriodicVec` together with $C^1$ ODE flow stability, and deduces
 `genFlowLieSubalgebra = ⊤` for Eugenio Pozzoli and Alessandro Scagliotti,
-*Approximation of diffeomorphisms for quantum state transfers* (`arXiv:2503.14450`).
+*Approximation of diffeomorphisms for quantum state transfers* (`arXiv:2503.14450v3`).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ whose autonomous circle flows belong to `InGenFlowC1Closure`, establishes $C^1$-
 
 ## Source correspondence
 
-* `main.tex`, Section 2 (`\label{sec:diffeo_ctrl}`, lines 243–274).
+* `main.tex`, Section 2 (lines 269–294).
 -/
 
 public section

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juan De Gregorio, David Sánchez, Raúl
    Toral, "Information-theoretic analysis of temporal dependence in discrete stochastic
-   processes: Application to precipitation predictability", arXiv:2510.11276 (v1),
+   processes: Application to precipitation predictability", arXiv:2510.11276 (v2),
    https://arxiv.org/abs/2510.11276, DOI: https://doi.org/10.1063/5.0307092. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,7 +27,7 @@ $m = 6$ benchmarks with $\tau = 2$ and $\tau = 3$, and the compiling counterexam
 the unrepaired statement of Proposition 5 (`\label{prop:general}`) in Appendix B
 (`\label{sec:AppB}`) of Juan De Gregorio, David Sánchez, and Raúl Toral, *"Information-theoretic
 analysis of temporal dependence in discrete stochastic processes: Application to precipitation
-predictability"* (`arXiv:2510.11276v1`), formalized under standard Lean axioms.
+predictability"* (`arXiv:2510.11276v2`), formalized under standard Lean axioms.
 
 ## Main declarations
 
@@ -60,7 +60,7 @@ predictability"* (`arXiv:2510.11276v1`), formalized under standard Lean axioms.
 
 Corresponds to Appendix B (`\label{sec:AppB}`, Eqs. (B1)–(B11), Proposition 5
 `\label{prop:general}`, and Fig. 7 `\label{fig:tau}`) of
-`main_v1.tex` (`arXiv:2510.11276v1`). See `README.md#formalization-notes` for the
+`main_v1.tex` (`arXiv:2510.11276v2`). See `README.md#formalization-notes` for the
 Proposition 5 counterexample (`prop5CounterexampleProcess`).
 -/
 

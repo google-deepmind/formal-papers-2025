@@ -12,7 +12,7 @@ module
 
 public import Papers.arxiv_2508_19037.StandardModelStructure
 public import Papers.arxiv_2508_19037.SequentialHomotopy
-public import Papers.arxiv_2508_19037.SerreFibrationPullback
+import Papers.arxiv_2508_19037.SerreFibrationPullback
 public import Papers.arxiv_2508_19037.DiskSphereMappingSpaces
 
 /-!
@@ -39,7 +39,7 @@ equivalence for every closed subgroup `H ≤ G`.
   mapping-space diagrams induced by post-composition.
 -/
 
-@[expose] public section
+public section
 
 universe u
 
@@ -61,6 +61,7 @@ section OrbitAndSigmaMappingSpaces
 
 /-- For a closed subgroup `L ≤ H` of a compact Hausdorff topological group `H` and a continuous
 `H`-space `A`, `EquivariantMap H (H ⧸ L) A ≃ₜ MulAction.fixedPoints L A` via evaluation at `1 L`. -/
+@[expose]
 noncomputable def equivariantMapOrbitHomeomorph
     (H : Type u) [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
     (L : Subgroup H)
@@ -214,6 +215,7 @@ noncomputable def equivariantMapOrbitProdHomeomorph
 
 /-- For an index type `J` and locally compact `H`-spaces `F j`,
 `EquivariantMap H (Σ j : J, F j) A ≃ₜ Π j : J, EquivariantMap H (F j) A`. -/
+@[expose]
 def equivariantMapSigmaHomeomorph
     (H : Type u) [Group H] (J : Type u)
     (F : J → Type u) [∀ j, TopologicalSpace (F j)] [∀ j, LocallyCompactSpace (F j)]

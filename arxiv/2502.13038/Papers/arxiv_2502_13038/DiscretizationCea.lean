@@ -11,7 +11,6 @@ module
 -/
 
 public import Papers.arxiv_2502_13038.AposterioriIndicators
-public import Papers.arxiv_2502_13038.MPTErrorIndicators
 
 import Papers.arxiv_2502_13038.MPTWeakSolWitnesses
 import TauCeti.MeasureTheory.Function.L2Space
@@ -44,16 +43,16 @@ Lean axioms on genuine three-dimensional $\mathbf{H}_0(\mathrm{curl}, \Omega)$ s
   in the $\mathbf{H}(\mathrm{curl}, \Omega)$ norm from Galerkin orthogonality, coercivity, and
   continuity, and direct corollaries for discrete Galerkin weak solutions.
 * `Papers.arxiv_2502_13038.algHpRate`, `Papers.arxiv_2502_13038.expHpRate`: algebraic
-  $h$-refinement rate (eq. 32) and exponential $hp$-refinement rate (eq. 33) with nonnegativity
-  and antitonicity in $N_{\mathrm{dof}}$.
+  $h$-refinement rate (`lines 1031–1033`) and exponential $hp$-refinement rate (`Eq. (64)`) with
+  nonnegativity and antitonicity in $N_{\mathrm{dof}}$.
 
 ## Source correspondence
 
 Corresponds to `arXiv:2502.13038v1` (`mptnumanalpaperv8.tex`):
-* Section 5.1 (`\label{sect:numericalcomp}`, lines 825–839): conforming Galerkin subspaces and
+* Section 5.1 (lines 825–839): conforming Galerkin subspaces and
   discrete magnetostatic and eddy-current weak problems.
 * Section 5.3 (lines 1028–1055): Céa quasi-optimality and algebraic/exponential $hp$-refinement
-  convergence rates (eqs. 32–33).
+  convergence rates (`lines 1031–1037`, `Eq. (64)`).
 -/
 
 public section
@@ -75,7 +74,7 @@ def IsConformingCurlSubspace (Ω : Set Euclid3)
   ∀ p ∈ Xhp, MemH0CurlOn Ω p.1 p.2
 
 /-- Unfolding characterization of `IsConformingCurlSubspace`. -/
-@[simp, grind =]
+@[grind =]
 lemma isConformingCurlSubspace_iff {Ω : Set Euclid3}
     {Xhp : Submodule ℂ ((Euclid3 → Vec3C) × (Euclid3 → Vec3C))} :
     IsConformingCurlSubspace Ω Xhp ↔ ∀ p ∈ Xhp, MemH0CurlOn Ω p.1 p.2 := Iff.rfl
@@ -114,7 +113,7 @@ def IsMPTHpMagnetostaticWeakSol (B Ω : Set Euclid3) (μr ε : ℝ)
         ⟪curlw ξ, (2 : ℂ) • realToVec3C (EuclideanSpace.single i 1)⟫_ℂ
 
 /-- Unfolding characterization of `IsMPTHpMagnetostaticWeakSol`. -/
-@[simp, grind =]
+@[grind =]
 lemma isMPTHpMagnetostaticWeakSol_iff {B Ω : Set Euclid3} {μr ε : ℝ}
     {Xhp : Submodule ℂ ((Euclid3 → Vec3C) × (Euclid3 → Vec3C))}
     {θ0Tildehp curlθ0Tildehp : Fin 3 → Euclid3 → Vec3C} :
@@ -139,7 +138,7 @@ def IsMPTHpEddyWeakSol (B Ω : Set Euclid3) (μr ν ε : ℝ)
       Complex.I * (ν : ℂ) * (∫ ξ in B, ⟪w ξ, theta0Total θ0Tildehp i ξ⟫_ℂ)
 
 /-- Unfolding characterization of `IsMPTHpEddyWeakSol`. -/
-@[simp, grind =]
+@[grind =]
 lemma isMPTHpEddyWeakSol_iff {B Ω : Set Euclid3} {μr ν ε : ℝ}
     {Xhp : Submodule ℂ ((Euclid3 → Vec3C) × (Euclid3 → Vec3C))}
     {θ0Tildehp θ1hp curlθ1hp : Fin 3 → Euclid3 → Vec3C} :
@@ -189,7 +188,7 @@ theorem exists_nonzero_isMPTHpMagnetostatic_and_eddyWeakSol {μr ν ε : ℝ}
       (fun q hq ↦ ?_) ?_ (fun x y _ _ hx hy ↦ ?_) (fun c x _ hx ↦ ?_) hp
     · rcases hq with ⟨i, rfl⟩ | ⟨i, rfl⟩
       · exact (isMPTRegMagnetostaticWeakSol_iff.mp hreg0).1 i
-      · exact hreg1.1 i
+      · exact (isMPTRegEddyWeakSol_iff.mp hreg1).1 i
     · exact ⟨MemLp.zero, MemLp.zero, fun _ _ ↦ by simp⟩
     · exact memH0CurlOn_add_of_isBounded isBounded_ball hx hy
     · exact memH0CurlOn_smul c hx
@@ -198,7 +197,7 @@ theorem exists_nonzero_isMPTHpMagnetostatic_and_eddyWeakSol {μr ν ε : ℝ}
     simpa only [basisVec3C_def] using
       (isMPTRegMagnetostaticWeakSol_iff.mp hreg0).2 i w curlw (hX (w, curlw) hw)
   · refine ⟨fun i ↦ Submodule.subset_span (Or.inr ⟨i, rfl⟩), fun i w curlw hw ↦ ?_⟩
-    exact hreg1.2 i w curlw (hX (w, curlw) hw)
+    exact (isMPTRegEddyWeakSol_iff.mp hreg1).2 i w curlw (hX (w, curlw) hw)
 
 private lemma sq_hcurlNormOn (Ω : Set Euclid3) (u curlu : Euclid3 → Vec3C) :
     hcurlNormOn Ω u curlu ^ 2 = (∫ ξ in Ω, ‖u ξ‖ ^ 2) + ∫ ξ in Ω, ‖curlu ξ‖ ^ 2 := by
@@ -777,12 +776,13 @@ theorem cea_quasi_optimality_of_isMPTHpEddyWeakSol {B Ω : Set Euclid3}
     hcurlNormOn Ω (θ1ε i - θ1hp i) (curlθ1ε i - curlθ1hp i) ≤
       (Real.sqrt 2 * max (max 1 μr⁻¹) (ν + ε) / min (min 1 μr⁻¹) (min ν ε)) *
         hcurlNormOn Ω (θ1ε i - v) (curlθ1ε i - curlv) := by
-  have huε_h0 := hreg1.1 i
+  have hreg1' := isMPTRegEddyWeakSol_iff.mp hreg1
+  have huε_h0 := hreg1'.1 i
   have huhp_h0 := hX _ (hhp1.1 i)
   refine cea_quasi_optimality_regEddy hB hsub hfr hμr hν hε hX huε_h0 (hhp1.1 i)
     (fun w curlw hw ↦ ?_) hv
   have hw_h0 := hX (w, curlw) hw
-  have hreg_eq := hreg1.2 i w curlw hw_h0
+  have hreg_eq := hreg1'.2 i w curlw hw_h0
   have hhp_eq := hhp1.2 i w curlw hw
   have hOc_sub : Ω \ closure B ⊆ Ω := sdiff_subset
   have hc_sub : (∫ ξ in Ω, ((piecewisePermeability B μr ξ)⁻¹ : ℂ) *
@@ -812,14 +812,14 @@ theorem cea_quasi_optimality_of_isMPTHpEddyWeakSol {B Ω : Set Euclid3}
   rw [hc_sub, huB_sub, huOc_sub]
   linear_combination hreg_eq - hhp_eq
 
-/-! ### Algebraic $h$-Refinement and Exponential $hp$-Refinement Rates (Eqs. 32–33) -/
+/-! ### Algebraic $h$-Refinement and Exponential $hp$-Refinement Rates (Eqs. (63)–(64)) -/
 
 /-- Algebraic $h$-refinement convergence rate $k N_{\mathrm{dof}}^{-p/3}$
-(`mptnumanalpaperv8.tex`, Section 5.3, eq. 32). -/
+(`mptnumanalpaperv8.tex`, Section 5.3, lines 1031–1033). -/
 def algHpRate (k : ℝ) (p Ndof : ℕ) : ℝ := k * (Ndof : ℝ) ^ (-(p : ℝ) / 3)
 
 /-- Definitional unfolding of `algHpRate`. -/
-@[simp, grind =]
+@[grind =]
 lemma algHpRate_def (k : ℝ) (p Ndof : ℕ) :
     algHpRate k p Ndof = k * (Ndof : ℝ) ^ (-(p : ℝ) / 3) := by
   rw [algHpRate]
@@ -844,11 +844,11 @@ lemma algHpRate_antitone {k : ℝ} (hk : 0 ≤ k) (p : ℕ) {N₁ N₂ : ℕ}
   exact Real.rpow_le_rpow (Nat.cast_nonneg N₁) h2 hp
 
 /-- Exponential $hp$-refinement convergence rate $k \exp(-a N_{\mathrm{dof}}^{\vartheta})$
-(`mptnumanalpaperv8.tex`, Section 5.3, eq. 33 `\label{eqn:expconv}`). -/
+(`mptnumanalpaperv8.tex`, Section 5.3, Eq. (64)). -/
 def expHpRate (k a ϑ : ℝ) (Ndof : ℕ) : ℝ := k * Real.exp (-a * (Ndof : ℝ) ^ ϑ)
 
 /-- Definitional unfolding of `expHpRate`. -/
-@[simp, grind =]
+@[grind =]
 lemma expHpRate_def (k a ϑ : ℝ) (Ndof : ℕ) :
     expHpRate k a ϑ Ndof = k * Real.exp (-a * (Ndof : ℝ) ^ ϑ) := by
   rw [expHpRate]

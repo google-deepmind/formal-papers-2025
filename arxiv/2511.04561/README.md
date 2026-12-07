@@ -1,7 +1,9 @@
-# Moduli Space of Connections on Rational Irregular Curves (`arXiv:2511.04561v1`)
+# Moduli Space of Connections on Rational Irregular Curves (`arXiv:2511.04561v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Mattia Morbello, *Moduli space of connections on rational irregular curves*
-(`arXiv:2511.04561v1`).
+(`arXiv:2511.04561v3`).
 
 ## Source & Attribution
 
@@ -9,7 +11,7 @@ Lean 4 formalization of Mattia Morbello, *Moduli space of connections on rationa
 - **Author(s)**: Mattia Morbello
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain
   Dedication.
-- **Source**: https://arxiv.org/abs/2511.04561 (`arXiv:2511.04561v1`); arXiv math.AG
+- **Source**: https://arxiv.org/abs/2511.04561 (`arXiv:2511.04561v3`); arXiv math.AG
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
   (https://creativecommons.org/publicdomain/zero/1.0/, legal code:
   https://creativecommons.org/publicdomain/zero/1.0/legalcode)
@@ -85,19 +87,19 @@ counterexamples and repaired theorems in `## Formalization Notes` below.
 
 ## Formalization Notes
 
-During formalization of `main.tex` (`arXiv:2511.04561v1`), ten
+During formalization of `main.tex` (`arXiv:2511.04561v3`), ten
 minor sign, coefficient, blow-up center count, or table-transcription discrepancies were identified,
 verified via machine-checked counterexamples under standard Lean axioms, and repaired so all
 downstream results are proved cleanly:
 
-1. **Double-pole Laurent discriminant formula (`main.tex:507-510`, `arXiv:2511.04561v1`):**
+1. **Double-pole Laurent discriminant formula (`main.tex:507-510`, `arXiv:2511.04561v3`):**
    Line 507 prints the `(x - a)⁻³` coefficient of `((α₂ (x - a)⁻² + α₁ (x - a)⁻¹ + O(1))²)` as
    `α₁ α₂` (omitting the factor `2`) and line 510 prints `α₁ = -c₃ / (2 √c₄)`. Squaring gives
    `c₄ = α₂²` and `c₃ = 2 α₁ α₂`, hence `α₁ = c₃ / (2 α₂)` and `4 c₄ α₁² = c₃²`.
    - Counterexample: `Papers.arxiv_2511_04561.formresspec_sign_and_factor_counterexample` (`RationalCalculus.lean`)
    - Repaired identity: `Papers.arxiv_2511_04561.doublePole_laurent_discriminant_eq` (`RationalCalculus.lean`)
 
-2. **Riccati matrix-entry typo (`main.tex:575`, `arXiv:2511.04561v1`):**
+2. **Riccati matrix-entry typo (`main.tex:575`, `arXiv:2511.04561v3`):**
    Line 575 prints the `2 × 2` connection matrix with `ω₁₂` repeated in the `(2, 1)` and `(2, 2)`
    entries (`[[ω₁₁, ω₁₂], [ω₁₂, ω₁₂]]`) instead of `[[ω₁₁, ω₁₂], [ω₂₁, ω₂₂]]`, whereas the
    adjacent Riccati equation correctly uses `ω₁₂ y² + (ω₁₁ - ω₂₂) y - ω₂₁`. Using the intended
@@ -106,34 +108,34 @@ downstream results are proved cleanly:
    - Counterexample: `Papers.arxiv_2511_04561.riccati_line575_typo_counterexample` (`PVConfluence.lean`)
    - Repaired statement: `Papers.arxiv_2511_04561.riccati_of_horizontal` (`PVConfluence.lean`)
 
-3. **Okamoto divisor multiplicity on `F̃₁` (`main.tex:676`, `arXiv:2511.04561v1`):**
+3. **Okamoto divisor multiplicity on `F̃₁` (`main.tex:676`, `arXiv:2511.04561v3`):**
    Line 676 prints the anticanonical Okamoto divisor on `Bl₈(𝔽₂)` with coefficient `1` on `[F̃₁]`
    instead of `2`, giving self-intersection `-2` rather than `0`. The anticanonical class `-K`
    carries coefficient `2` on `[F̃₁]` (same support).
    - Counterexample: `Papers.arxiv_2511_04561.okamotoDivisorPVPaper_ne_neg_canonical` (`PVConfluence.lean`)
    - Repaired statement: `Papers.arxiv_2511_04561.okamotoDivisorPV_eq_neg_canonical` (`PVConfluence.lean`)
 
-4. **Confluence at `x = 1` in Theorem 2.2 (`main.tex:699-700`, `arXiv:2511.04561v1`):**
+4. **Confluence at `x = 1` in Theorem 2.2 (`main.tex:699-700`, `arXiv:2511.04561v3`):**
    Lines 699–700 write `(β, γ) = (-κ₁, t)` for the second branch as `q → 1`, whereas Figure `F2`
    (`image29.jpeg`) correctly shows slope `[1 : t - κ₁]`. At `(-κ₁, t)` with `t ∈ ℂˣ`,
    `Res_{q=1}(K̂) = -t² ≠ 0`; the exact vanishing locus is `(β, γ) = (0, 0)` or `(t - κ₁, t)`.
    - Counterexample: `Papers.arxiv_2511_04561.confl_one_paper_typo_counterexample` (`PVConfluence.lean`)
    - Repaired statement: `Papers.arxiv_2511_04561.confl_one_tendsto_iff` (`PVConfluence.lean`)
 
-5. **Boundary-curve correspondence table for `E_B` and `E_C` (`main.tex:924-928`, `arXiv:2511.04561v1`):**
+5. **Boundary-curve correspondence table for `E_B` and `E_C` (`main.tex:924-928`, `arXiv:2511.04561v3`):**
    The summary table prints `E_B ⇝ Q^∞` and `E_C ⇝ Q⁰`, swapping the images proved at line 899
    (`φ̃(E_B) = Q⁰`, `φ̃(E_C) = Q^∞`).
    - Counterexamples: `Papers.arxiv_2511_04561.phiTilde_curveEB_ne_mtQInf`, `Papers.arxiv_2511_04561.phiTilde_curveEC_ne_mtQ0` (`CurveBlowups.lean`)
    - Repaired statements: `Papers.arxiv_2511_04561.phiTilde_curveEB_eq_mtQ0`, `Papers.arxiv_2511_04561.phiTilde_curveEC_eq_mtQInf` (`CurveBlowups.lean`)
 
-6. **Example 2 Möbius normalization & `Q⁰` derivative limit (`main.tex:972, 1000`, `arXiv:2511.04561v1`):**
+6. **Example 2 Möbius normalization & `Q⁰` derivative limit (`main.tex:972, 1000`, `arXiv:2511.04561v3`):**
    Line 972 asks for a Möbius map fixing `0`, fixing `1` with unit derivative `Df(1) = 1`, and
    sending `q ↦ ∞` (impossible for `q ∉ {0, 1}`), and line 1000 writes `lim_{q→0} Df_{Q⁰}(1) · t = 1`
    for `f_{Q⁰}(x) = x / (x - q)`, whereas `f'_{Q⁰}(1) · t = -q t / (1 - q)² → 0`.
    - Counterexamples: `Papers.arxiv_2511_04561.example48_no_fix_zero_one_tangent`, `Papers.arxiv_2511_04561.fQ0_deriv_limit_ne_one` (`StableNodalCurves.lean`)
    - Repaired statements: `Papers.arxiv_2511_04561.fQ0_deriv_limit_zero`, `Papers.arxiv_2511_04561.curveOverQ0_isStable` (`StableNodalCurves.lean`)
 
-7. **Boundary connection limit typos on `B₀¹` and `A_∞` (`main.tex:1210, 1323, 1358, 1389`, `arXiv:2511.04561v1`):**
+7. **Boundary connection limit typos on `B₀¹` and `A_∞` (`main.tex:1210, 1323, 1358, 1389`, `arXiv:2511.04561v3`):**
    Line 1210 prints `A / (X - 1)²` for `B / (X - 1)²`; lines 1323 and 1389 carry a sign slip in
    `P_∞⁻` on the `A_∞` `-` branch, and line 1358 prints `κ` for `κ₁`. The repaired coordinate
    `coordPInfMinus` satisfies `pHat = -P_∞⁻ (q - 1)² + q / T - κ₁ (q - 1)`, yielding finite
@@ -141,7 +143,7 @@ downstream results are proved cleanly:
    - Counterexample: `Papers.arxiv_2511_04561.aInf_minus_paper_typo_counterexample` (`BoundaryConnectionsInfty.lean`)
    - Repaired statements: `Papers.arxiv_2511_04561.tendsto_omegaB01Pullback` (`BoundaryConnectionsZero.lean`), `Papers.arxiv_2511_04561.coordPInfMinus` (`BoundaryConnectionsInfty.lean`)
 
-8. **Extension-bundle divisor arithmetic and canonical class sign (`main.tex:1428, 1449, 1465, 1479`, `arXiv:2511.04561v1`):**
+8. **Extension-bundle divisor arithmetic and canonical class sign (`main.tex:1428, 1449, 1465, 1479`, `arXiv:2511.04561v3`):**
    Line 1428 prints `B₀⁰` for `B₀¹` (self-corrected at line 1435); line 1449 writes
    `(D · Q¹) = -2 + 0 + 0 + 2 = 0` instead of `-1 + 0 + 0 + 1 = 0`; line 1465 writes `P⁰ = -κ₀`
    for `P⁰ = -pHat / (q - 1)²` at `q = 0, pHat = -κ₀` (which evaluates to `+κ₀`); and line 1479
@@ -149,7 +151,7 @@ downstream results are proved cleanly:
    - Counterexamples: `Papers.arxiv_2511_04561.picMTildeCanonical_ne_line1479_typo` (`ExtensionBundle.lean`), `Papers.arxiv_2511_04561.boundaryP0_sign_counterexample` (`Symmetries.lean`)
    - Repaired statements: `Papers.arxiv_2511_04561.picMtAInf_eq_linEquiv`, `Papers.arxiv_2511_04561.picMTildeForm_divRaw_Q1_terms`, `Papers.arxiv_2511_04561.picXIntersectS0Curve_canonical_AInf` (`ExtensionBundle.lean`)
 
-9. **Coordinate-symbol mismatch and stray quantifier in Section 4.6 symmetries (`main.tex:1524-1534`, `arXiv:2511.04561v1`):**
+9. **Coordinate-symbol mismatch and stray quantifier in Section 4.6 symmetries (`main.tex:1524-1534`, `arXiv:2511.04561v3`):**
    Lines 1524–1526 write the rational Diarra–Loray Bäcklund symmetries using the symbol `pHat`
    instead of the Ohyama–Okamoto momentum `z = -pHat / (q (q - 1)²)` of Remark line 641; applied
    literally to `pHat`, `Ψ₀` maps `pHat = 0` to `-κ₀ / q` (singular at `q = 0`) instead of
@@ -158,7 +160,7 @@ downstream results are proved cleanly:
    - Counterexample: `Papers.arxiv_2511_04561.psi0_literal_curve_counterexample` (`Symmetries.lean`)
    - Repaired statements: `Papers.arxiv_2511_04561.psi0DL`, `Papers.arxiv_2511_04561.prop_4_26_symmetry_group` (`Symmetries.lean`)
 
-10. **Special-fiber blow-up center counts in Theorem 4.25 and Introduction Theorem D (`main.tex:296-299, 1505-1508`, `arXiv:2511.04561v1`):**
+10. **Special-fiber blow-up center counts in Theorem 4.25 and Introduction Theorem D (`main.tex:296-299, 1505-1508`, `arXiv:2511.04561v3`):**
     Before blowing up, all four boundary surfaces `𝒜₀, ℬ₀¹, ℬ_∞⁰, ℬ_∞^∞` inside
     `X = ℙ(𝒪 ⊕ 𝒪_{M̃}(D))` are isomorphic to `𝔽₁` (`D · C = 1`, `K² = 8`, matching the proof at
     lines 1511–1518). Lines 296–299 and 1505–1508 describe their post-blow-up strict transforms in

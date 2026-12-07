@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Hartman, Vidhata Jayaraman, Moulik
    Choraria, Akhil Bhimaraju, Lav R. Varshney, "Skip-It? Theoretical Conditions for Layer
-   Skipping in Vision-Language Models", arXiv:2509.25584 (v1), https://arxiv.org/abs/2509.25584.
+   Skipping in Vision-Language Models", arXiv:2509.25584 (v2), https://arxiv.org/abs/2509.25584.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ Formalization of the finite-sample Hoeffding generalization bound for empirical 
 redundancy and the partial information decomposition (PID) / BROJA unique-information identities
 connecting unique information and informational redundancy from Hartman, Jayaraman, Choraria,
 Bhimaraju, and Varshney, "Skip-It? Theoretical Conditions for Layer Skipping in Vision-Language
-Models" (`arXiv:2509.25584v1`).
+Models" (`arXiv:2509.25584v2`).
 
 ## Main declarations
 
@@ -44,11 +44,11 @@ Models" (`arXiv:2509.25584v1`).
 
 ## Source correspondence
 
-- Theorem 7 (`example_paper.tex:939–947`, `arXiv:2509.25584v1`): `hoeffding_abs_mean_sub_ge_le`,
+- Theorem 7 (`example_paper.tex:939–947`, `arXiv:2509.25584v2`): `hoeffding_abs_mean_sub_ge_le`,
   `functionalRedundancy_generalization_bound`, `isFunctionalRedundant_generalization_bound`.
-- Lemma 6 (`example_paper.tex:967–973`, `arXiv:2509.25584v1`): `pidDecomposition_uniZ_self_eq_zero`,
+- Lemma 6 (`example_paper.tex:967–973`, `arXiv:2509.25584v2`): `pidDecomposition_uniZ_self_eq_zero`,
   `pidDecomposition_syn_self_eq_zero`, `pidDecomposition_uniY_self_eq_condEntropyRVReal`.
-- Appendix A.3 (`example_paper.tex:950–984`, BROJA unique information in `arXiv:2509.25584v1`):
+- Appendix A.3 (`example_paper.tex:950–984`, BROJA unique information in `arXiv:2509.25584v2`):
   `brojaUni_self_eq_condEntropyRVReal`, `brojaSelfPidDecomposition`,
   `pidDecomposition_uniY_self_lt_iff_isInformationalRedundant`,
   `brojaUni_self_lt_iff_isInformationalRedundant`,

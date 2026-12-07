@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dang Tuan Hiep, Khai-Hoan Nguyen-Dang,
-   "Supersymmetric Schur polynomials have saturated Newton polytopes", arXiv:2507.22528v1,
+   "Supersymmetric Schur polynomials have saturated Newton polytopes", arXiv:2507.22528v2,
    https://arxiv.org/abs/2507.22528. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Combinatorics.Young.Diagram
 # Worked Examples, Hexagon Extreme Points, and Product-Polytope Non-Inclusion
 
 This module formalizes all worked examples and geometric figures in
-`SuperSchur.tex` (`arXiv:2507.22528v1`):
+`SuperSchur.tex` (`arXiv:2507.22528v2`):
 
 * **Concrete Young diagrams (`diagThreeThreeOne`, `diagFourThreeOne`, `diagTwoOneOne`,
   `diagTwoTwo`, `diagOneOne`, `diagTwo`, `diagOne`)**: explicit shapes and cell/length APIs.

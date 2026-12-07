@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Curt Healey, "On a comprehensive review of
-   a proof of Löwner's theorem", arXiv:2510.00121, https://arxiv.org/abs/2510.00121v1. Original
+   a proof of Löwner's theorem", arXiv:2510.00121, https://arxiv.org/abs/2510.00121v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,7 +14,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Curt Healey,
 "On a comprehensive review of a proof of Löwner's theorem",
-arXiv:2510.00121 (v1), https://arxiv.org/abs/2510.00121v1.
+arXiv:2510.00121 (v2), https://arxiv.org/abs/2510.00121v2.
 Original paper copyright (c) 2025 Curt Healey, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -40,7 +40,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.Continuous
 # Divided-Difference Matrix Criteria for Operator Monotone and Convex Functions
 
 Final part of Section 3.2 ("The Chain Rule and Divided Differences") of Curt Healey's review of
-Löwner's theorem (`arXiv:2510.00121v1`), proving Löwner's divided-difference matrix
+Löwner's theorem (`arXiv:2510.00121v2`), proving Löwner's divided-difference matrix
 characterization of finite-order operator monotonicity, segment second-derivative positivity and
 second divided-difference matrix positivity for finite-order operator convex functions, and
 finite-order operator monotonicity of `L_{t₁} f`.
@@ -67,7 +67,7 @@ finite-order operator monotonicity of `L_{t₁} f`.
 
 ## Source correspondence
 
-Read against Section 3.2 (`loewner_theorem_review.tex`, lines 660–793, `arXiv:2510.00121v1`):
+Read against Section 3.2 (`loewner_theorem_review.tex`, lines 660–793, `arXiv:2510.00121v2`):
 * `\label{first-divided-difference-positive-implies-matrix-monotone}`:
   `OperatorMonotone.isOperatorMonotoneOrderOn_iff_posSemidef_firstDividedDiffMatrix_of_isOpen`,
   `OperatorMonotone.isOperatorMonotoneOrderOn_iff_posSemidef_firstDividedDiffMatrix`.

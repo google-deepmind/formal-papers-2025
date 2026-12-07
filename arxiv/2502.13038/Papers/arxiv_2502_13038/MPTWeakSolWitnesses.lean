@@ -498,7 +498,9 @@ private lemma exists_isMPTRegEddyWeakSol_of_coercive {B Ω : Set Euclid3}
   have hD : MeasurableSet (Ω \ closure B) := hΩ.diff isClosed_closure.measurableSet
   have hf_ind (i : Fin 3) : MemLp (B.indicator (theta0Total θ0Tilde i)) 2 (volume.restrict Ω) := by
     rw [memLp_indicator_iff_restrict hB.nullMeasurableSet, Measure.restrict_restrict hB,
-      inter_eq_self_of_subset_left hsub]
+      inter_eq_self_of_subset_left hsub,
+      show theta0Total θ0Tilde i = θ0Tilde i + coordCrossField i from
+        funext (theta0Total_apply θ0Tilde i)]
     exact (hθ0 i).add
       (memLp_two_of_continuous_on_bounded (hbdd.subset hsub)
         (contDiff_coordCrossField i).continuous)
@@ -506,7 +508,7 @@ private lemma exists_isMPTRegEddyWeakSol_of_coercive {B Ω : Set Euclid3}
     (norm_sq_h0CurlSub_eq hbdd) ((hf_ind i).toLp _)
   choose U hU using hsol
   refine ⟨fun i ξ ↦ (Pf (U i)) ξ, fun i ξ ↦ (Pc (U i)) ξ,
-    fun i ↦ (U i).2.1.1, fun i w curlw hw ↦ ?_⟩
+    isMPTRegEddyWeakSol_iff.mpr ⟨fun i ↦ (U i).2.1.1, fun i w curlw hw ↦ ?_⟩⟩
   let V := mkH0CurlZero hbdd hw
   have hPfV : Pf V = hw.1.toLp w := rfl
   have hPcV : Pc V = hw.2.1.toLp curlw := rfl
@@ -578,7 +580,8 @@ private lemma not_ae_zero_eddy_mu_one_ball {R ν ε : ℝ} (hR : 1 ≤ R) (hν :
   have hw_suppB : tsupport w ⊆ B :=
     (tsupport_smul_subset_left _ _).trans
       ((tsupport_comp_subset Complex.ofReal_zero ψ).trans hψ_supp)
-  have htest := hreg1.2 i w (classicalCurlVec3C w)
+  have hreg1' := isMPTRegEddyWeakSol_iff.mp hreg1
+  have htest := hreg1'.2 i w (classicalCurlVec3C w)
     (memH0CurlOn_ball_of_contDiff_tsupport (by linarith) hw_cd (hw_suppB.trans hsub))
   have hterm1 : (∫ ξ in Ω, ((piecewisePermeability B 1 ξ)⁻¹ : ℂ) *
       ⟪classicalCurlVec3C w ξ, curlθ1 i ξ⟫_ℂ) = 0 := by
@@ -587,7 +590,7 @@ private lemma not_ae_zero_eddy_mu_one_ball {R ν ε : ℝ} (hR : 1 ≤ R) (hν :
         star (∫ ξ in Ω, ⟪curlθ1 i ξ, classicalCurlVec3C w ξ⟫_ℂ) := by
       rw [← complex_integral_conj_symm]
       exact integral_congr_ae (.of_forall fun ξ ↦ by by_cases hξ : ξ ∈ B <;> simp [hξ])
-    rw [hperm, ← (hreg1.1 i).2.2 (classicalCurlVec3C w) (contDiff_classicalCurlVec3C hw_cd)]
+    rw [hperm, ← (hreg1'.1 i).2.2 (classicalCurlVec3C w) (contDiff_classicalCurlVec3C hw_cd)]
     have hae_cc : (fun ξ ↦ ⟪θ1 i ξ,
       classicalCurlVec3C (classicalCurlVec3C w) ξ⟫_ℂ) =ᵐ[volume.restrict Ω]
         fun _ ↦ (0 : ℂ) := by
@@ -770,7 +773,8 @@ theorem exists_nonzero_isMPTMagnetostatic_and_eddyWeakSol {ν : ℝ} (hν : 0 < 
     measurableSet_ball Subset.rfl isBounded_ball zero_lt_one hν hc_ae (fun _ ↦ MemLp.zero)
   refine ⟨fun _ _ ↦ 0, fun _ _ ↦ 0, θ1, curlθ1, measurableSet_ball, Subset.rfl, isBounded_ball,
     isMPTMagnetostaticWeakSol_zero_of_mu_one B B,
-    ⟨hreg1.1, fun i ↦ ?_, fun i w curlw hw ↦ by simpa using hreg1.2 i w curlw hw⟩,
+    isMPTEddyWeakSol_iff.mpr ⟨(isMPTRegEddyWeakSol_iff.mp hreg1).1, fun i ↦ ?_,
+      fun i w curlw hw ↦ by simpa using (isMPTRegEddyWeakSol_iff.mp hreg1).2 i w curlw hw⟩,
     fun i ↦ not_ae_zero_eddy_mu_one_ball le_rfl hν hreg1 i⟩
   rw [hdiff_empty, hasWeakDivOn_iff, hasWeakEpsDivOn_iff]
   exact ⟨integrableOn_empty.locallyIntegrableOn, integrableOn_empty.locallyIntegrableOn,

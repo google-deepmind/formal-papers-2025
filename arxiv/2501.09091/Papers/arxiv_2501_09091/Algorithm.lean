@@ -621,8 +621,8 @@ theorem evalGuessWith_fst {J : Type*} [LinearOrder J] (m : ℕ) (prec : J → J 
         (edfRun m prec (fun τ => #((combineSubschedules prec P G σ subRes).1.filter fun u =>
           (combineSubschedules prec P G σ subRes).2 u = τ))
           (topJobs prec P G σ Jbar)
-          (releaseDate prec P G σ Jbar) (deadline prec P G σ Jbar) I).1 := by
-  rfl
+          (releaseDate prec P G σ Jbar) (deadline prec P G σ Jbar) I).1 :=
+  by rfl
 
 /-- Pick the best partial schedule (maximizing `#sched`) from a list of candidates, starting
 with fallback `init`. -/

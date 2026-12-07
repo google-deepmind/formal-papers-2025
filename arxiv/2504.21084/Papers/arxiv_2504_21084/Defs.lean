@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sebastián Roca-Jerat, Juan Román-Roche, "A
    genetic algorithm to generate maximally orthogonal frames in complex space", arXiv:2504.21084
-   (v1), https://arxiv.org/abs/2504.21084v1, DOI: https://doi.org/10.1088/2632-2153/adf53d.
+   (v2), https://arxiv.org/abs/2504.21084v2, DOI: https://doi.org/10.1088/2632-2153/adf53d.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 This module formalizes Section 2.1, Section 2.2.1, Section 2.2.5, and Section 4.2.1 definitions
 from Sebastián Roca-Jerat and Juan Román-Roche, *A genetic algorithm to generate maximally
-orthogonal frames in complex space* (`arXiv:2504.21084v1` / `main_v2.tex`):
+orthogonal frames in complex space* (`arXiv:2504.21084v2` / `main_v2.tex`):
 
 - Finite frames, unit-norm frames, and tight frames in `ℂ^d = EuclideanSpace ℂ (Fin d)`
   (Definition 2.1, Eq. (1)), together with exact bridges to `FiniteFrame`
@@ -516,7 +516,7 @@ theorem isGrassmannianFrame_iff_finiteFrame {d n : ℕ} (hd : 1 ≤ d) (hdn : d 
     isGrassmannianFrame_iff]
   simp only [isUnitNormVectors_iff_finiteFrame, coherence_eq_finiteFrame]
 
-/-- **Case-1 Erratum (`eq:framecondition`, `main_v2.tex:116`, `arXiv:2504.21084v1`)**:
+/-- **Case-1 Erratum (`eq:framecondition`, `main_v2.tex:116`, `arXiv:2504.21084v2`)**:
 Eq. (1) in the source omits the square on `‖v‖`, writing `A ‖v‖ ≤ ∑ i, |⟨v | φ_i⟩|^2 ≤ B ‖v‖`.
 Because the left- and right-hand sides scale linearly in `‖v‖` while the middle sum scales
 quadratically, NO family `Φ : Fin n → ℂ^d` (`1 ≤ d`) can satisfy Eq. (1) verbatim when `0 < A`

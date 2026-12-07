@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Hartman, Vidhata Jayaraman, Moulik
    Choraria, Akhil Bhimaraju, Lav R. Varshney, "Skip-It? Theoretical Conditions for Layer
-   Skipping in Vision-Language Models", arXiv:2509.25584 (v1), https://arxiv.org/abs/2509.25584.
+   Skipping in Vision-Language Models", arXiv:2509.25584 (v2), https://arxiv.org/abs/2509.25584.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ Bayes–Markov kernel chain-rule counterpart against a reference measure, discre
 expectation fiber representations, and the pointwise Pinsker–total-variation conditional
 expectation bound used in Theorem 5 (`example_paper.tex:239–242,789–815`) of Hartman, Jayaraman,
 Choraria, Bhimaraju, and Varshney, "Skip-It? Theoretical Conditions for Layer Skipping in
-Vision-Language Models" (`arXiv:2509.25584v1`), proved under standard Lean axioms.
+Vision-Language Models" (`arXiv:2509.25584v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -54,11 +54,11 @@ Vision-Language Models" (`arXiv:2509.25584v1`), proved under standard Lean axiom
 
 ## Source correspondence
 
-- Lemma 4 (`example_paper.tex:658–671`) in `arXiv:2509.25584v1`:
+- Lemma 4 (`example_paper.tex:658–671`) in `arXiv:2509.25584v2`:
   `expectedCondKL_eq_condMutualInfoRVReal`, `integral_klDiv_kernel_eq_condMutualInfo`,
   `lintegral_klDiv_bayes_markov_eq_add`, `lintegral_klDiv_bayes_markov_joint`.
 - Theorem 5 (`example_paper.tex:789–815`, pointwise conditional expectation step, Eqs. (27)–(31))
-  in `arXiv:2509.25584v1`: `condExp_discrete_ae_eq`,
+  in `arXiv:2509.25584v2`: `condExp_discrete_ae_eq`,
   `norm_integral_sub_integral_sq_le_two_mul_toReal_klDiv`.
 
 ## Formalization notes

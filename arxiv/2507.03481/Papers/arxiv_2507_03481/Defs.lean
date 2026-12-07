@@ -24,11 +24,11 @@ public import TauCeti.Probability.Process.EmpiricalMeasure
 import TauCeti.InformationTheory.KullbackLeibler.Finite
 
 /-!
-# Method of Types, KL Divergence, and Source Reliability Duality (`arXiv:2507.03481v1`)
+# Method of Types, KL Divergence, and Source Reliability Duality (`arXiv:2507.03481v3`)
 
 Foundational source-side definitions and lemmas for Moeini and Guillén i Fàbregas,
 *Class-Based Expurgation Attains Csiszár's Expurgated Source-Channel Exponent*
-(`arXiv:2507.03481v1`, Sections I–II):
+(`arXiv:2507.03481v3`, Sections I–II):
 
 * Memoryless extensions (`PMF.iidPMF`), empirical distributions (`empType`), $k$-type sets
   (`empTypes`), and type classes (`typeClassFin`), together with bridges to

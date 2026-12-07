@@ -30,7 +30,7 @@ import TauCeti.Analysis.Complex.Conformal.Moebius
 # Conformal Minimal Immersions and Cayley–Klein Ball Distance
 
 Core definitions and invariance API for Section 3 of David Kalaj,
-*Boundary Schwarz lemmas for holomorphic and conformal minimal disks* (`arXiv:2509.09471v1`):
+*Boundary Schwarz lemmas for holomorphic and conformal minimal disks* (`arXiv:2509.09471v4`):
 
 - `IsConformalMinimalImmersion`: harmonic maps `F : ℂ → EuclideanSpace ℝ (Fin n)` on the open
   unit disk `Metric.ball 0 1` that are conformal at every interior point, with differential-norm,

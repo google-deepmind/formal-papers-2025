@@ -1,8 +1,10 @@
 # Lean 4 Formalization of `arXiv:2509.05039`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Title:** Numerical approximations to statistical conservation laws for scalar hyperbolic equations
 - **Authors:** Qian Huang, Christian Rohde
-- **Source:** `arXiv:2509.05039` (`SPP_scalar.tex`, 895 compiled lines)
+- **Source:** `arXiv:2509.05039v1` (`SPP_scalar.tex`, 895 compiled lines)
 - **Root module:** [`Papers/arxiv_2509_05039.lean`](Papers/arxiv_2509_05039/) (`Papers.arxiv_2509_05039`)
 
 ## Overview & Module Structure

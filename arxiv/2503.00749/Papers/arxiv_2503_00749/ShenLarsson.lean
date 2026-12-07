@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 # The Shen–Larsson Functor, Shift Equivalence, Weight Slices, and Jet Module Instances
 
 This module formalizes Sections 2.3 and 2.4 of Vyacheslav Futorny and Santanu Tantubay,
-*Representations of Hamiltonian Lie algebras* (`arXiv:2503.00749v1`,
+*Representations of Hamiltonian Lie algebras* (`arXiv:2503.00749v3`,
 `Type_H.tex`), together with the weight-slice decomposition of
 submodules of `ShenLarsson n α β V` used throughout Sections 3 and 4, under standard Lean axioms.
 
@@ -45,7 +45,7 @@ submodules of `ShenLarsson n α β V` used throughout Sections 3 and 4, under st
 
 ## Source correspondence
 
-In `Type_H.tex` (`arXiv:2503.00749v1`):
+In `Type_H.tex` (`arXiv:2503.00749v3`):
 * Section 2.3 (lines 122–135): `shenLarssonRep`, `lie_hamGen_tmulMonomial`,
   `lie_degGen_tmulMonomial`, `shenLarssonMap`, `shenLarssonEquivOfEquiv`, and Remark `\label{Rmk1}`
   (`shenLarssonShiftEquiv`).

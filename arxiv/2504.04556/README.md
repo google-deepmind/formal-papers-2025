@@ -1,5 +1,7 @@
 # Online Facility Assignments on Polygons (`arXiv:2504.04556`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Online Facility Assignments on Polygons* by Sumaiya Malik, Reyan Ahmed,
 and Md. Manzurul Hasan (`arXiv:2504.04556`). All definitions, theorems, lower-bound constructions,
 tight upper bounds, and formal disproofs are proved unconditionally under standard Lean axioms
@@ -10,7 +12,7 @@ tight upper bounds, and formal disproofs are proved unconditionally under standa
 - **Title**: *Online Facility Assignments on Polygons*
 - **Author(s)**: Sumaiya Malik, Reyan Ahmed, Md. Manzurul Hasan
 - **Copyright**: Copyright © 2025 Sumaiya Malik, Reyan Ahmed, Md. Manzurul Hasan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.04556 (`arXiv:2504.04556`)
+- **Source**: https://arxiv.org/abs/2504.04556 (`arXiv:2504.04556v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -77,62 +79,43 @@ no downstream main results are omitted.
 | Section 6, Case 3 (`main.tex:48, 670-688`) | `circle_case3_equidistant_quadratic_false`, `circle_case3_linear_gap_lower_bound`, `circle_case3_linear_gap_lower_bound_strict` | Repaired & Proved |
 | Section 6, Case 4 (`main.tex:48, 65, 691-712, 722`) | `circle_case4_exponential_gap_lower_bound`, `circle_case4_exponential_gap_lower_bound_strict`, `circle_case4_exponential_gap_upper_bound`, `circle_case4_competitive_ratio_eq_two_pow_sub_one` | Proved |
 
-## Refuted Key Results
-
-The four auxiliary optimal-cost lower-bound lemmas state universal positive lower bounds on
-`Cost_OPT(I)` over arbitrary valid customer sequences `I`, which fail whenever customers arrive at
-or sufficiently close to facility locations. Each refutation holds under all standing and local
-hypotheses of the respective section and is proved unconditionally under standard Lean axioms,
-paired with a standing-hypothesis non-vacuity witness:
-
-- **Lemma 1 (`main.tex:168-174`, `arXiv:2504.04556`)**: Claims `Cost_OPT(I) ≥ (n / 3) * (S / 2)`
-  for any input sequence `I` of `n` customers on an equilateral triangle of side length `S`.
-  Refuted by `Papers.arxiv_2504_04556.lemma1_triangle_opt_lower_bound_false` and
-  `Papers.arxiv_2504_04556.lemma1_triangle_opt_lower_bound_false_strict_interior` (even for
-  pairwise distinct customers strictly inside open edges); non-vacuity witnessed by
-  `Papers.arxiv_2504_04556.lemma1_triangle_standing_hyps_nonvacuous`.
-- **Lemma 2 (`main.tex:452-457`, `arXiv:2504.04556`)**: Claims `Cost_OPT(I) ≥ d / 2` for any input
-  sequence `I` on the equal-side rectangular/square configuration of side length `d`. Refuted by
-  `Papers.arxiv_2504_04556.lemma2_rectangle_opt_lower_bound_false` and
-  `Papers.arxiv_2504_04556.lemma2_rectangle_opt_lower_bound_false_strict_interior`; non-vacuity
-  witnessed by `Papers.arxiv_2504_04556.lemma2_rectangle_standing_hyps_nonvacuous`.
-- **Lemma 3 (`main.tex:526-532`, `arXiv:2504.04556`)**: Claims `Cost_OPT(I) ≥ d / 2` for any input
-  sequence `I` on a regular `n`-sided polygon of side length `d`. Refuted by
-  `Papers.arxiv_2504_04556.lemma3_polygon_opt_lower_bound_false` and
-  `Papers.arxiv_2504_04556.lemma3_polygon_opt_lower_bound_false_strict_interior`; non-vacuity
-  witnessed by `Papers.arxiv_2504_04556.lemma3_polygon_standing_hyps_nonvacuous`.
-- **Lemma 4 (`main.tex:607-617`, `arXiv:2504.04556`)**: Claims `Cost_OPT(I) ≥ (m / n) * (d / 2)`
-  for any input sequence `I` of `m` customers on a circle with `n` equidistant facilities spaced by
-  arc length `d = 2πR / n`. Refuted by
-  `Papers.arxiv_2504_04556.lemma4_circle_opt_lower_bound_false` and
-  `Papers.arxiv_2504_04556.lemma4_circle_opt_lower_bound_false_strict` (even for pairwise
-  distinct customers strictly off every facility); non-vacuity witnessed by
-  `Papers.arxiv_2504_04556.lemma4_circle_standing_hyps_nonvacuous`.
-
-Downstream results not formalized (depend on refuted Lemma 1, Lemma 2, Lemma 3, or Lemma 4): None
-— Theorems 1–4 and Section 6 Cases 1–4 are mathematically independent of Lemmas 1–4 and are all
-proved directly under standard Lean axioms.
-
 ## Formalization Notes
 
 1. **Universal `Cost_OPT(I)` lower bounds (Lemmas 1–4, `main.tex:168-174, 452-457, 526-532, 607-617`,
-   `arXiv:2504.04556`)**: The proofs of Lemmas 1–4 assume that every customer must travel at least
-   half the adjacent facility spacing even in an optimal assignment. When customers arrive at
-   vertices (giving `Cost_OPT = 0`) or strictly inside open edges/arcs close to distinct facilities,
-   `Cost_OPT(I)` can be made arbitrarily small. All four lemmas are formally refuted under all
-   standing hypotheses by:
-   - Lemma 1: `Papers.arxiv_2504_04556.lemma1_triangle_opt_lower_bound_false` and
-     `Papers.arxiv_2504_04556.lemma1_triangle_opt_lower_bound_false_strict_interior`
-     (non-vacuity witness `Papers.arxiv_2504_04556.lemma1_triangle_standing_hyps_nonvacuous`);
-   - Lemma 2: `Papers.arxiv_2504_04556.lemma2_rectangle_opt_lower_bound_false` and
-     `Papers.arxiv_2504_04556.lemma2_rectangle_opt_lower_bound_false_strict_interior`
-     (non-vacuity witness `Papers.arxiv_2504_04556.lemma2_rectangle_standing_hyps_nonvacuous`);
-   - Lemma 3: `Papers.arxiv_2504_04556.lemma3_polygon_opt_lower_bound_false` and
-     `Papers.arxiv_2504_04556.lemma3_polygon_opt_lower_bound_false_strict_interior`
-     (non-vacuity witness `Papers.arxiv_2504_04556.lemma3_polygon_standing_hyps_nonvacuous`);
-   - Lemma 4: `Papers.arxiv_2504_04556.lemma4_circle_opt_lower_bound_false` and
-     `Papers.arxiv_2504_04556.lemma4_circle_opt_lower_bound_false_strict`
-     (non-vacuity witness `Papers.arxiv_2504_04556.lemma4_circle_standing_hyps_nonvacuous`).
+   `arXiv:2504.04556`)**: The proofs of Lemmas 1–4 state universal positive lower bounds on
+   `Cost_OPT(I)` over arbitrary valid customer sequences `I`, assuming that every customer must
+   travel at least half the adjacent facility spacing even in an optimal assignment. When customers
+   arrive at vertices (giving `Cost_OPT = 0`) or strictly inside open edges/arcs close to distinct
+   facilities, `Cost_OPT(I)` can be made arbitrarily small. Each refutation holds under all standing
+   and local hypotheses of the respective section, is proved unconditionally under standard Lean
+   axioms, and is paired with a standing-hypothesis non-vacuity witness:
+   - **Lemma 1 (`main.tex:168-174`, `arXiv:2504.04556`)**: Claims `Cost_OPT(I) ≥ (n / 3) * (S / 2)`
+     for any input sequence `I` of `n` customers on an equilateral triangle of side length `S`.
+     Refuted by `Papers.arxiv_2504_04556.lemma1_triangle_opt_lower_bound_false` and
+     `Papers.arxiv_2504_04556.lemma1_triangle_opt_lower_bound_false_strict_interior` (even for
+     pairwise distinct customers strictly inside open edges); non-vacuity witnessed by
+     `Papers.arxiv_2504_04556.lemma1_triangle_standing_hyps_nonvacuous`.
+   - **Lemma 2 (`main.tex:452-457`, `arXiv:2504.04556`)**: Claims `Cost_OPT(I) ≥ d / 2` for any
+     input sequence `I` on the equal-side rectangular/square configuration of side length `d`.
+     Refuted by `Papers.arxiv_2504_04556.lemma2_rectangle_opt_lower_bound_false` and
+     `Papers.arxiv_2504_04556.lemma2_rectangle_opt_lower_bound_false_strict_interior`; non-vacuity
+     witnessed by `Papers.arxiv_2504_04556.lemma2_rectangle_standing_hyps_nonvacuous`.
+   - **Lemma 3 (`main.tex:526-532`, `arXiv:2504.04556`)**: Claims `Cost_OPT(I) ≥ d / 2` for any
+     input sequence `I` on a regular `n`-sided polygon of side length `d`. Refuted by
+     `Papers.arxiv_2504_04556.lemma3_polygon_opt_lower_bound_false` and
+     `Papers.arxiv_2504_04556.lemma3_polygon_opt_lower_bound_false_strict_interior`; non-vacuity
+     witnessed by `Papers.arxiv_2504_04556.lemma3_polygon_standing_hyps_nonvacuous`.
+   - **Lemma 4 (`main.tex:607-617`, `arXiv:2504.04556`)**: Claims `Cost_OPT(I) ≥ (m / n) * (d / 2)`
+     for any input sequence `I` of `m` customers on a circle with `n` equidistant facilities spaced by
+     arc length `d = 2πR / n`. Refuted by
+     `Papers.arxiv_2504_04556.lemma4_circle_opt_lower_bound_false` and
+     `Papers.arxiv_2504_04556.lemma4_circle_opt_lower_bound_false_strict` (even for pairwise
+     distinct customers strictly off every facility); non-vacuity witnessed by
+     `Papers.arxiv_2504_04556.lemma4_circle_standing_hyps_nonvacuous`.
+
+   Downstream results not formalized (depend on Lemma 1, Lemma 2, Lemma 3, or Lemma 4): None —
+   Theorems 1–4 and Section 6 Cases 1–4 are mathematically independent of Lemmas 1–4 and are all
+   proved directly under standard Lean axioms.
 2. **Intermediate `CR ≤ 2` claim in the proof of Theorem 2 (`main.tex:274-318`, `arXiv:2504.04556`)**:
    In the worst-case subcase of Theorem 2's proof, an intermediate bound `CR ≤ 2` is deduced, which
    conflicts with Theorem 1 (`CR ≥ 5`). `Papers.arxiv_2504_04556.triangle_proof_cr_le_two_false`

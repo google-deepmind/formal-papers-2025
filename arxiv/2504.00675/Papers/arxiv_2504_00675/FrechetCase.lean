@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Fischer, Jobst Ziebell, "Tikhonov
-   Well-Posedness and Differentiability on Asymmetrically Normed Spaces", arXiv:2504.00675 (v1),
-   https://arxiv.org/abs/2504.00675v1. Original paper copyright (c) 2025 the author(s), licensed
+   Well-Posedness and Differentiability on Asymmetrically Normed Spaces", arXiv:2504.00675 (v2),
+   https://arxiv.org/abs/2504.00675v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import TauCeti.Data.EReal.Operations
 
 Formalizes Section 3 (`thm:FrechetCase` and `rem:WhyNotLeftDiffability`) of Jan Fischer and
 Jobst Ziebell, *Tikhonov Well-Posedness and Differentiability on Asymmetrically Normed Spaces*,
-`arXiv:2504.00675v1`, under standard Lean axioms.
+`arXiv:2504.00675v2`, under standard Lean axioms.
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ Jobst Ziebell, *Tikhonov Well-Posedness and Differentiability on Asymmetrically 
 
 ## Source correspondence
 
-Corresponds to Section 3 (`document.tex:292-598`) of `arXiv:2504.00675v1`:
+Corresponds to Section 3 (`document.tex:292-598`) of `arXiv:2504.00675v2`:
 
 - `\label{thm:FrechetCase}` (`document.tex:296-316`, proof `document.tex:328-597`):
   `Papers.arxiv_2504_00675.FrechetCondI`, `Papers.arxiv_2504_00675.FrechetCondII`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dima Grigoriev, Cristhian Garay López,
-   "Minimal solutions of tropical linear differential systems", arXiv:2503.23703,
+   "Minimal solutions of tropical linear differential systems", arXiv:2503.23703v1,
    https://arxiv.org/abs/2503.23703. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,20 +19,20 @@ import Mathlib.Tactic.Positivity
 /-!
 # Extremal Upper Bound on Inversions of Families of Permutations
 
-This module builds on `Papers.arxiv_2503_23703.PermutationInversion` to prove Lemma
-`\label{cut}`, Theorem `\label{inversion}`, and Remark (i)–(ii) from Section 6 of
-Grigoriev and Garay López (`arXiv:2503.23703`):
+This module builds on `Papers.arxiv_2503_23703.PermutationInversion` to prove Lemma 6.4,
+Theorem 6.2, and Remark 6.3 (i)–(ii) from Section 6 of Grigoriev and Garay López
+(`arXiv:2503.23703v1`):
 
-- Deletion pigeonhole lemma for $n \ge 3$ (Lemma `\label{cut}`): every $(n - 1)$-subset of the
+- Deletion pigeonhole lemma for $n \ge 3$ (Lemma 6.4): every $(n - 1)$-subset of the
   ground set is an inversion of `0` or `2` single-element deletions, giving the double-counting
   inequality `∑ j, familyInvCount (w \ j) ≤ 2 * (Fintype.card α).choose (n - 1)` and an averaging
   index with at most `2 * |α| ^ (n - 1) / n !` inversions.
-- Inductive upper bound on family inversions (Theorem `\label{inversion}`): global-minimum pruning
+- Inductive upper bound on family inversions (Theorem 6.2): global-minimum pruning
   when two permutations share a global minimum, erasure reduction at a distinct global minimum,
   and induction on ground-set size establishing the explicit non-asymptotic inequality
   `familyInvCount w ≤ 2 * r ^ n / (n * n !) + (n - 1) * r ^ (n - 1)` for all `n ≥ 2` and `r ≥ 0`,
   together with `Asymptotics.IsBigO` formulations.
-- Asymptotic comparison with the binomial bound (Remark (i)–(ii) after Theorem `\label{inversion}`):
+- Asymptotic comparison with the binomial bound (Remark 6.3 (i)–(ii)):
   two-sided $n = 2$ asymptotics, the binomial expansion `(r.choose n : ℝ) - r ^ n / n ! =
   O(r ^ (n - 1))`, and eventual strict improvement `maxFamilyInvCount n r < r.choose n` for all
   `n ≥ 3`.
@@ -42,31 +42,30 @@ Grigoriev and Garay López (`arXiv:2503.23703`):
 
 * `card_filter_isFamilyInversion_delete_eq_zero_or_two`, `sum_delete_familyInvCount_le`,
   `exists_delete_familyInvCount_le`: deletion pigeonhole dichotomy (`0` or `2` indices) and
-  averaging upper bound (Lemma `\label{cut}`).
+  averaging upper bound (Lemma 6.4).
 * `familyInvCount_eq_restrictPerm_erase_of_minPreimage_univ_eq`,
   `card_filter_familyInvFinset_mem_disjoint_le`: global-minimum pruning and erasure reduction at
   a distinct global minimum preimage.
 * `familyInvCount_fin_le_explicit`, `familyInvCount_le_explicit`, `maxFamilyInvCount_le_explicit`,
   `exists_familyInvCount_le`, `maxFamilyInvCount_sub_posPart_isBigO`,
   `exists_isBigO_maxFamilyInvCount_le`: explicit non-asymptotic upper bound and `IsBigO` forms of
-  Theorem `\label{inversion}`.
+  Theorem 6.2.
 * `maxFamilyInvCount_two_sub_isBigO`, `choose_sub_pow_div_factorial_isBigO`,
-  `eventually_maxFamilyInvCount_lt_choose`: Remark (i)–(ii) after Theorem `\label{inversion}`.
+  `eventually_maxFamilyInvCount_lt_choose`: Remark 6.3 (i)–(ii).
 * `familyInvCount_witness_fin2_fin3_fin4`, `familyInvCount_witness_fin3_r3`,
   `familyInvCount_witness_fin3_r4`: concrete witnesses for $n = 2, 3$ on `Fin 3` and `Fin 4`.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2503.23703`), Section 6
-(`\label{six}`, Lemma `\label{cut}`, Theorem `\label{inversion}`, and Remark (i)–(ii) following
-Theorem `\label{inversion}`).
+Corresponds to `main.tex` (`arXiv:2503.23703v1`), Section 6
+(Lemma 6.4, Theorem 6.2, and Remark 6.3 (i)–(ii)).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_23703
 
@@ -175,7 +174,7 @@ theorem sum_delete_familyInvCount_le {α : Type*} [Fintype α] [LinearOrder α] 
     _ = 2 * (Fintype.card α).choose (n - 1) := by
         rw [Finset.sum_const, smul_eq_mul, mul_comm, Finset.card_powersetCard, Finset.card_univ]
 
-/-- Deletion pigeonhole lemma (Lemma `\label{cut}`): for `3 ≤ n` and any `w : Fin n → Perm α` on a
+/-- Deletion pigeonhole lemma (Lemma 6.4): for `3 ≤ n` and any `w : Fin n → Perm α` on a
 finite linearly ordered set `α`, there exists an index `j : Fin n` whose deleted `(n - 1)`-family
 has at most `2 * (Fintype.card α).choose (n - 1) / n` (and in `ℝ`, at most
 `2 * (Fintype.card α : ℝ) ^ (n - 1) / n.factorial`) inversions. -/
@@ -377,7 +376,7 @@ private lemma mul_pow_le_succ_pow_sub_pow (m k : ℕ) :
           (m : ℝ) * (((k + 1 : ℕ) : ℝ) * (m : ℝ) ^ k) + (m : ℝ) ^ (k + 1) := by push_cast; ring
       linarith
 
-/-- Explicit non-asymptotic upper bound on `Fin r` (Theorem `\label{inversion}`): for `2 ≤ n` and
+/-- Explicit non-asymptotic upper bound on `Fin r` (Theorem 6.2): for `2 ≤ n` and
 any `w : Fin n → Perm (Fin r)`,
 `(familyInvCount w : ℝ) ≤ 2 * r ^ n / (n * n !) + (n - 1) * r ^ (n - 1)`. -/
 theorem familyInvCount_fin_le_explicit {n r : ℕ} (hn : 2 ≤ n) (w : Fin n → Perm (Fin r)) :
@@ -524,7 +523,7 @@ theorem familyInvCount_fin_le_explicit {n r : ℕ} (hn : 2 ≤ n) (w : Fin n →
           linarith
 
 /-- Main explicit non-asymptotic upper bound on family inversions over any finite linearly ordered
-ground type `α` (Theorem `\label{inversion}`): for `2 ≤ n` and `w : Fin n → Equiv.Perm α`,
+ground type `α` (Theorem 6.2): for `2 ≤ n` and `w : Fin n → Equiv.Perm α`,
 `(familyInvCount w : ℝ) ≤ 2 * |α| ^ n / (n * n !) + (n - 1) * |α| ^ (n - 1)`. -/
 theorem familyInvCount_le_explicit {α : Type*} [Fintype α] [LinearOrder α] {n : ℕ}
     (hn : 2 ≤ n) (w : Fin n → Perm α) :
@@ -570,7 +569,7 @@ theorem maxFamilyInvCount_sub_posPart_isBigO {n : ℕ} (hn : 2 ≤ n) :
   rw [Real.norm_of_nonneg (le_max_right _ _), Real.norm_of_nonneg (by positivity)]
   exact max_le (by linarith) (by positivity)
 
-/-- Existential error-term `IsBigO` formulation of Theorem `\label{inversion}`:
+/-- Existential error-term `IsBigO` formulation of Theorem 6.2:
 $I_n(r) \le \frac{2 r^n}{n \cdot n!} + O(r^{n - 1})$ as `r → ∞` (`2 ≤ n`). -/
 theorem exists_isBigO_maxFamilyInvCount_le {n : ℕ} (hn : 2 ≤ n) :
     ∃ g : ℕ → ℝ, g =O[Filter.atTop] (fun r : ℕ ↦ (r : ℝ) ^ (n - 1)) ∧
@@ -580,7 +579,7 @@ theorem exists_isBigO_maxFamilyInvCount_le {n : ℕ} (hn : 2 ≤ n) :
   refine Asymptotics.IsBigO.of_bound ((n - 1 : ℕ) : ℝ) (Filter.Eventually.of_forall fun r ↦ ?_)
   rw [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity)]
 
-/-- Two-sided `IsBigO` asymptotic for pairs ($n = 2$, Remark (i) after Theorem `\label{inversion}`):
+/-- Two-sided `IsBigO` asymptotic for pairs ($n = 2$, Remark 6.3(i)):
 `(maxFamilyInvCount 2 r : ℝ) - r ^ 2 / 2 = O(r)` as `r → ∞`. -/
 theorem maxFamilyInvCount_two_sub_isBigO :
     (fun r : ℕ ↦ (maxFamilyInvCount 2 r : ℝ) -
@@ -643,7 +642,7 @@ private lemma pow_sub_descFactorial_le {r k : ℕ} (hkr : k ≤ r) :
       nlinarith [show (0 : ℝ) ≤ (r : ℝ) ^ (m + 1) by positivity]
 
 /-- Binomial asymptotic expansion `(r.choose n : ℝ) - r ^ n / n ! = O(r ^ (n - 1))`
-(Remark (ii) after Theorem `\label{inversion}`). -/
+(Remark 6.3(ii)). -/
 theorem choose_sub_pow_div_factorial_isBigO (n : ℕ) :
     (fun r : ℕ ↦ (r.choose n : ℝ) - (r : ℝ) ^ n / (n.factorial : ℝ)) =O[Filter.atTop]
       (fun r : ℕ ↦ (r : ℝ) ^ (n - 1)) := by
@@ -664,8 +663,8 @@ theorem choose_sub_pow_div_factorial_isBigO (n : ℕ) :
     Real.norm_of_nonneg (by positivity), hchoose_eq, ← sub_div, div_mul_eq_mul_div]
   exact div_le_div_of_nonneg_right (pow_sub_descFactorial_le hr) hf_pos.le
 
-/-- Asymptotic strict improvement over the binomial bound for `3 ≤ n` (Remark (ii) after Theorem
-`\label{inversion}`): for all sufficiently large `r`, `maxFamilyInvCount n r < r.choose n`. -/
+/-- Asymptotic strict improvement over the binomial bound for `3 ≤ n` (Remark 6.3(ii)): for all
+sufficiently large `r`, `maxFamilyInvCount n r < r.choose n`. -/
 theorem eventually_maxFamilyInvCount_lt_choose {n : ℕ} (hn : 3 ≤ n) :
     ∀ᶠ r : ℕ in Filter.atTop, maxFamilyInvCount n r < r.choose n := by
   let R : ℕ := n * n.factorial * n + n * n * n + n

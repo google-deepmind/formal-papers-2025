@@ -22,7 +22,7 @@ $\mathrm{Opt}^{\mathrm{wild}}(\widehat{f}^{\mathrm{wild}})$ (Theorem 1, both glo
 event-localized, together with the fixed-design population excess risk corollary) and the
 intermediate projected-optimism concentration and center-shift results (Lemmas 2 and 3, both on the
 Rademacher sign model and on general probability spaces under independent symmetric noise) from
-Martin J. Wainwright, *"Wild refitting for black box prediction"* (`arXiv:2506.21460v1`).
+Martin J. Wainwright, *"Wild refitting for black box prediction"* (`arXiv:2506.21460v2`).
 
 ## Main declarations
 
@@ -63,7 +63,7 @@ Martin J. Wainwright, *"Wild refitting for black box prediction"* (`arXiv:2506.2
 
 ## Source correspondence
 
-- `final_wild_refitting.tex` (`arXiv:2506.21460v1`):
+- `final_wild_refitting.tex` (`arXiv:2506.21460v2`):
   - Section 3.2: Theorem 1 (wild optimism upper bound on true optimism) and excess risk
     consequence.
   - Section 5.1: Lemmas 2 and 3 and assembly of the

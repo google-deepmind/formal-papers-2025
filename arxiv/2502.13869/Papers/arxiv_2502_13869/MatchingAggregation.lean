@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sakshi Naik, Lorenz Biegler, Russell Bent,
    Robert Parker, "Variable aggregation for nonlinear optimization problems",
-   arXiv:2502.13869 (v2), https://arxiv.org/abs/2502.13869. Original paper copyright (c) 2026 the
+   arXiv:2502.13869 (v3), https://arxiv.org/abs/2502.13869. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,7 +23,7 @@ This module formalizes under standard Lean axioms the concrete algebraic realiza
 maximum-aggregation instances, the greedy variable-aggregation heuristic, the linear-matching
 block-triangular aggregation heuristic, the block-count and matching-size cardinality bounds,
 decomposable and `≤ 2 × 2` block-size tightness criteria, and concrete algebraic witnesses over
-`ℝ` from Sections 3.1, 3.1.1, 3.1.2, and 5.1 of `arXiv:2502.13869v2` ("Variable aggregation for
+`ℝ` from Sections 3.1, 3.1.1, 3.1.2, and 5.1 of `arXiv:2502.13869v3` ("Variable aggregation for
 nonlinear optimization problems").
 
 ## Main declarations

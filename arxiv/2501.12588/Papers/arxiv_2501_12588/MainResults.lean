@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aditya Narayan Ravi, Ilan Shomorony,
    "Fundamental Limits of Non-Adaptive Group Testing with Markovian Correlation",
-   arXiv:2501.12588 (v1), https://arxiv.org/abs/2501.12588. Original paper copyright (c) 2025
+   arXiv:2501.12588 (v3), https://arxiv.org/abs/2501.12588. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,12 +13,12 @@ public import Papers.arxiv_2501_12588.Achievability
 public import Papers.arxiv_2501_12588.Converse
 
 /-!
-# Main Results: Converse and Achievability Bounds (`arXiv:2501.12588v1`)
+# Main Results: Converse and Achievability Bounds (`arXiv:2501.12588v3`)
 
 Formalization of the diagonalization closure of per-item achievable rates, Theorem 1 (converse
 bound `τ^* ≥ β`), Theorem 2 (achievability bound `τ^* ≤ β / ln 2`), and the resulting fundamental
 interval `τ^* ∈ [β, β / ln 2]` from Aditya Narayan Ravi and Ilan Shomorony, *"Fundamental Limits
-of Non-Adaptive Group Testing with Markovian Correlation"* (`arXiv:2501.12588v1`, Section III and
+of Non-Adaptive Group Testing with Markovian Correlation"* (`arXiv:2501.12588v3`, Section III and
 Section IV-B).
 
 ## Main declarations

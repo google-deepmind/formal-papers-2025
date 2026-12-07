@@ -11,16 +11,16 @@ module
 -/
 
 public import Papers.arxiv_2506_18638.DiracCombPoisson
-public import Papers.arxiv_2506_18638.FourierConventions
 public import Papers.arxiv_2506_18638.OneDimDistributions
-public import Papers.arxiv_2506_18638.SchwartzCriteria
 
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Papers.arxiv_2506_18638.FourierConventions
+import Papers.arxiv_2506_18638.SchwartzCriteria
 
 /-!
 # Summary Table of One-Dimensional Distributions and Fourier Transforms
 
-This module formalizes Table `\ref{tab}` (`main.tex:203-222`) of Kaibo Tang's note on tempered
+This module formalizes Table 1 (`main.tex:203-222`) of Kaibo Tang's note on tempered
 distributions and their Fourier transforms in magnetic resonance imaging, presenting all nine
 transform pairs in both the mathematical convention ($\mathcal{F}_1$) and the engineering
 convention ($\mathcal{F}_2$, Mathlib's `𝓕`):
@@ -32,7 +32,7 @@ convention ($\mathcal{F}_2$, Mathlib's `𝓕`):
    - `scaledDiracComb`, representing the dilated Dirac comb $\Sh(\xi / a)$ via
      $\langle \Sh(\cdot / a), \varphi \rangle = |a| \sum_{n \in \mathbb{Z}} \varphi(a n)$, and its
      $a = 2\pi$ specialization `scaledDiracComb_twoPi_eq`.
-2. **All Nine Rows of Table `\ref{tab}` (`main.tex:209-217`)**:
+2. **All Nine Rows of Table 1 (`main.tex:209-217`)**:
    - Row 1 ($\sqcap(x)$): `table_row1_F1`, `table_row1_F1_dist`, `table_row1_F2`
    - Row 2 ($e^{-\pi x^2}$): `table_row2_F1`, `table_row2_F1_dist`, `table_row2_F2`
    - Row 3 ($1$): `table_row3_F1`, `table_row3_F2`
@@ -94,7 +94,7 @@ private lemma inv_sqrtTwoPi_mul_twoPi :
 $\mathcal{S}(\mathbb{R}, \mathbb{C})$ (mathematical convention), obtained by transporting
 `fourierMathSchwartz 1` across `schwartzRealEquiv`.
 
-Source correspondence: Definition `\ref{F1}` (`main.tex:79-84`) and Section 3 (`main.tex:199`). -/
+Source correspondence: Definition 2.1 (`main.tex:79-84`) and Section 3 (`main.tex:199`). -/
 noncomputable def fourierMathSchwartz1D : 𝓢(ℝ, ℂ) →L[ℂ] 𝓢(ℝ, ℂ) :=
   schwartzRealEquiv.symm.toContinuousLinearMap.comp
     ((fourierMathSchwartz 1).comp schwartzRealEquiv.toContinuousLinearMap)
@@ -129,7 +129,7 @@ engineering-convention Fourier transform `𝓕` ($\mathcal{F}_2$) on
 $\mathcal{S}(\mathbb{R}, \mathbb{C})$:
 $\hat{\varphi}_1(\xi) = (2\pi)^{-1/2} \hat{\varphi}_2(\xi / (2\pi))$.
 
-Source correspondence: Equation `\ref{convert}` (`main.tex:130`) in dimension $n = 1$. -/
+Source correspondence: Equation (9) (`main.tex:130`) in dimension $n = 1$. -/
 theorem fourierMathSchwartz1D_eq_fourierEng (φ : 𝓢(ℝ, ℂ)) (ξ : ℝ) :
     fourierMathSchwartz1D φ ξ =
       ((Real.sqrt (2 * Real.pi) : ℝ) : ℂ)⁻¹ * 𝓕 φ (ξ / (2 * Real.pi)) := by
@@ -160,7 +160,7 @@ theorem fourierMathDist1D_apply (u : 𝓢'(ℝ, ℂ)) (φ : 𝓢(ℝ, ℂ)) :
 defined distributionally via
 $\langle \Sh(\cdot / a), \varphi \rangle = |a| \sum_{n \in \mathbb{Z}} \varphi(a n)$.
 
-Source correspondence: Table `\ref{tab}` Row 9 (`main.tex:217`). -/
+Source correspondence: Table 1 Row 9 (`main.tex:217`). -/
 noncomputable def scaledDiracComb {a : ℝ} (ha : a ≠ 0) : 𝓢'(ℝ, ℂ) :=
   ((|a| : ℝ) : ℂ) •
     (diracComb.comp
@@ -183,7 +183,7 @@ theorem scaledDiracComb_apply {a : ℝ} (ha : a ≠ 0) (φ : 𝓢(ℝ, ℂ)) :
   change φ ((n : ℝ) * a) = φ (a * (n : ℝ))
   rw [mul_comm]
 
-/-- Simplification of the $(2\pi)^{-1/2} \Sh(\cdot / (2\pi))$ prefactor in Table `\ref{tab}` Row 9
+/-- Simplification of the $(2\pi)^{-1/2} \Sh(\cdot / (2\pi))$ prefactor in Table 1 Row 9
 using $|2\pi| / \sqrt{2\pi} = \sqrt{2\pi}$. -/
 theorem scaledDiracComb_twoPi_eq :
     ((Real.sqrt (2 * Real.pi) : ℝ) : ℂ)⁻¹ • scaledDiracComb Real.two_pi_pos.ne' =
@@ -219,12 +219,12 @@ theorem scaledDiracComb_twoPi_apply (φ : 𝓢(ℝ, ℂ)) :
   refine tsum_congr fun n ↦ ?_
   rw [shiftedDirac_apply]
 
-/-! ### Table `\ref{tab}` (`main.tex:209-217`): All Nine Rows in Both Conventions -/
+/-! ### Table 1 (`main.tex:209-217`): All Nine Rows in Both Conventions -/
 
 /-- **Table 1, Row 1 ($\mathcal{F}_1$)**: the mathematical Fourier transform of $\sqcap(x)$ is
 $\frac{1}{\sqrt{2\pi}} \sinc\!\left(\frac{\xi}{2\pi}\right)$.
 
-Source correspondence: Table `\ref{tab}`, Row 1, Column 2 (`main.tex:209`). -/
+Source correspondence: Table 1, Row 1, Column 2 (`main.tex:209`). -/
 theorem table_row1_F1 (ξ : ℝ) :
     ((2 * Real.pi : ℝ) : ℂ) ^ (-(1 : ℂ) / 2) *
         ∫ x : ℝ, Complex.exp (-Complex.I * x * ξ) * rectFun x =
@@ -239,7 +239,7 @@ theorem table_row1_F1 (ξ : ℝ) :
 $\mathcal{F}_1 \sqcap \in \mathcal{S}'(\mathbb{R}, \mathbb{C})$ on
 $\varphi \in \mathcal{S}(\mathbb{R}, \mathbb{C})$.
 
-Source correspondence: Table `\ref{tab}`, Row 1, Column 2 (`main.tex:209`). -/
+Source correspondence: Table 1, Row 1, Column 2 (`main.tex:209`). -/
 theorem table_row1_F1_dist (φ : 𝓢(ℝ, ℂ)) :
     fourierMathDist1D rectDist φ =
       ∫ ξ : ℝ, φ ξ *
@@ -292,14 +292,14 @@ theorem table_row1_F1_dist (φ : 𝓢(ℝ, ℂ)) :
 /-- **Table 1, Row 1 ($\mathcal{F}_2$)**: the engineering Fourier transform of $\sqcap(x)$ is
 $\sinc(\xi)$.
 
-Source correspondence: Table `\ref{tab}`, Row 1, Column 3 (`main.tex:209`). -/
+Source correspondence: Table 1, Row 1, Column 3 (`main.tex:209`). -/
 theorem table_row1_F2 : 𝓕 rectDist = normSincDist :=
   fourierEng_rectDist
 
 /-- **Table 1, Row 2 ($\mathcal{F}_1$)**: the mathematical Fourier transform of $e^{-\pi x^2}$ is
 $\frac{1}{\sqrt{2\pi}} e^{-\xi^2 / (4\pi)}$.
 
-Source correspondence: Table `\ref{tab}`, Row 2, Column 2 (`main.tex:210`). -/
+Source correspondence: Table 1, Row 2, Column 2 (`main.tex:210`). -/
 theorem table_row2_F1 (ξ : ℝ) :
     ((2 * Real.pi : ℝ) : ℂ) ^ (-(1 : ℂ) / 2) *
         ∫ x : ℝ, Complex.exp (-Complex.I * x * ξ) * unitGaussian x =
@@ -324,7 +324,7 @@ theorem table_row2_F1 (ξ : ℝ) :
 $\mathcal{F}_1 [e^{-\pi x^2}] \in \mathcal{S}'(\mathbb{R}, \mathbb{C})$ on
 $\varphi \in \mathcal{S}(\mathbb{R}, \mathbb{C})$.
 
-Source correspondence: Table `\ref{tab}`, Row 2, Column 2 (`main.tex:210`). -/
+Source correspondence: Table 1, Row 2, Column 2 (`main.tex:210`). -/
 theorem table_row2_F1_dist (φ : 𝓢(ℝ, ℂ)) :
     fourierMathDist1D unitGaussianDist φ =
       ∫ ξ : ℝ, φ ξ *
@@ -393,14 +393,14 @@ theorem table_row2_F1_dist (φ : 𝓢(ℝ, ℂ)) :
 /-- **Table 1, Row 2 ($\mathcal{F}_2$)**: the engineering Fourier transform of $e^{-\pi x^2}$ is
 $e^{-\pi \xi^2}$.
 
-Source correspondence: Table `\ref{tab}`, Row 2, Column 3 (`main.tex:210`). -/
+Source correspondence: Table 1, Row 2, Column 3 (`main.tex:210`). -/
 theorem table_row2_F2 : 𝓕 unitGaussianDist = unitGaussianDist :=
   fourierEng_unitGaussianDist
 
 /-- **Table 1, Row 3 ($\mathcal{F}_1$)**: the mathematical Fourier transform of the constant
 distribution $1$ is $\sqrt{2\pi}\,\delta(\xi)$.
 
-Source correspondence: Table `\ref{tab}`, Row 3, Column 2 (`main.tex:211`). -/
+Source correspondence: Table 1, Row 3, Column 2 (`main.tex:211`). -/
 theorem table_row3_F1 :
     fourierMathDist1D constOneDist =
       ((Real.sqrt (2 * Real.pi) : ℝ) : ℂ) • diracDelta := by
@@ -421,14 +421,14 @@ theorem table_row3_F1 :
 /-- **Table 1, Row 3 ($\mathcal{F}_2$)**: the engineering Fourier transform of the constant
 distribution $1$ is $\delta(\xi)$.
 
-Source correspondence: Table `\ref{tab}`, Row 3, Column 3 (`main.tex:211`). -/
+Source correspondence: Table 1, Row 3, Column 3 (`main.tex:211`). -/
 theorem table_row3_F2 : 𝓕 constOneDist = diracDelta :=
   fourierEng_constOneDist
 
 /-- **Table 1, Row 4 ($\mathcal{F}_1$)**: the mathematical Fourier transform of the Dirac delta
 $\delta(x)$ is $\frac{1}{\sqrt{2\pi}}$.
 
-Source correspondence: Table `\ref{tab}`, Row 4, Column 2 (`main.tex:212`). -/
+Source correspondence: Table 1, Row 4, Column 2 (`main.tex:212`). -/
 theorem table_row4_F1 :
     fourierMathDist1D diracDelta =
       ((Real.sqrt (2 * Real.pi) : ℝ) : ℂ)⁻¹ • constOneDist := by
@@ -443,14 +443,14 @@ theorem table_row4_F1 :
 /-- **Table 1, Row 4 ($\mathcal{F}_2$)**: the engineering Fourier transform of the Dirac delta
 $\delta(x)$ is the constant distribution $1$.
 
-Source correspondence: Table `\ref{tab}`, Row 4, Column 3 (`main.tex:212`). -/
+Source correspondence: Table 1, Row 4, Column 3 (`main.tex:212`). -/
 theorem table_row4_F2 : 𝓕 diracDelta = constOneDist :=
   fourierEng_diracDelta
 
 /-- **Table 1, Row 5 ($\mathcal{F}_1$)**: the mathematical Fourier transform of
 $e^{2\pi i x \xi_0}$ is $\sqrt{2\pi}\,\delta(\xi - 2\pi \xi_0)$.
 
-Source correspondence: Table `\ref{tab}`, Row 5, Column 2 (`main.tex:213`). -/
+Source correspondence: Table 1, Row 5, Column 2 (`main.tex:213`). -/
 theorem table_row5_F1 (ξ₀ : ℝ) :
     fourierMathDist1D (complexExpDist ξ₀) =
       ((Real.sqrt (2 * Real.pi) : ℝ) : ℂ) • shiftedDirac (2 * Real.pi * ξ₀) := by
@@ -476,7 +476,7 @@ theorem table_row5_F1 (ξ₀ : ℝ) :
 /-- **Table 1, Row 5 ($\mathcal{F}_2$)**: the engineering Fourier transform of
 $e^{2\pi i x \xi_0}$ is $\delta(\xi - \xi_0)$.
 
-Source correspondence: Table `\ref{tab}`, Row 5, Column 3 (`main.tex:213`). -/
+Source correspondence: Table 1, Row 5, Column 3 (`main.tex:213`). -/
 theorem table_row5_F2 (ξ₀ : ℝ) :
     𝓕 (complexExpDist ξ₀) = shiftedDirac ξ₀ :=
   fourierEng_complexExpDist ξ₀
@@ -484,7 +484,7 @@ theorem table_row5_F2 (ξ₀ : ℝ) :
 /-- **Table 1, Row 6 ($\mathcal{F}_1$)**: the mathematical Fourier transform of
 $\delta(x - x_0)$ is $\frac{1}{\sqrt{2\pi}} e^{-i x_0 \xi}$.
 
-Source correspondence: Table `\ref{tab}`, Row 6, Column 2 (`main.tex:214`). -/
+Source correspondence: Table 1, Row 6, Column 2 (`main.tex:214`). -/
 theorem table_row6_F1 (x₀ : ℝ) (φ : 𝓢(ℝ, ℂ)) :
     fourierMathDist1D (shiftedDirac x₀) φ =
       ∫ ξ : ℝ, φ ξ *
@@ -497,7 +497,7 @@ theorem table_row6_F1 (x₀ : ℝ) (φ : 𝓢(ℝ, ℂ)) :
 /-- **Table 1, Row 6 ($\mathcal{F}_2$)**: the engineering Fourier transform of
 $\delta(x - x_0)$ is $e^{-2\pi i x_0 \xi}$.
 
-Source correspondence: Table `\ref{tab}`, Row 6, Column 3 (`main.tex:214`). -/
+Source correspondence: Table 1, Row 6, Column 3 (`main.tex:214`). -/
 theorem table_row6_F2 (x₀ : ℝ) :
     𝓕 (shiftedDirac x₀) = complexExpDist (-x₀) :=
   fourierEng_shiftedDirac x₀
@@ -505,7 +505,7 @@ theorem table_row6_F2 (x₀ : ℝ) :
 /-- **Table 1, Row 7 ($\mathcal{F}_1$)**: the mathematical Fourier transform of
 $\cos(2\pi x \xi_0)$ is $\frac{\sqrt{2\pi}}{2}[\delta(\xi - 2\pi\xi_0) + \delta(\xi + 2\pi\xi_0)]$.
 
-Source correspondence: Table `\ref{tab}`, Row 7, Column 2 (`main.tex:215`). -/
+Source correspondence: Table 1, Row 7, Column 2 (`main.tex:215`). -/
 theorem table_row7_F1 (ξ₀ : ℝ) :
     fourierMathDist1D (cosModDist ξ₀) =
       (((Real.sqrt (2 * Real.pi) : ℝ) : ℂ) / 2) •
@@ -518,7 +518,7 @@ theorem table_row7_F1 (ξ₀ : ℝ) :
 /-- **Table 1, Row 7 ($\mathcal{F}_2$)**: the engineering Fourier transform of
 $\cos(2\pi x \xi_0)$ is $\frac{1}{2}[\delta(\xi + \xi_0) + \delta(\xi - \xi_0)]$.
 
-Source correspondence: Table `\ref{tab}`, Row 7, Column 3 (`main.tex:215`). -/
+Source correspondence: Table 1, Row 7, Column 3 (`main.tex:215`). -/
 theorem table_row7_F2 (ξ₀ : ℝ) :
     𝓕 (cosModDist ξ₀) = (1 / 2 : ℂ) • (shiftedDirac (-ξ₀) + shiftedDirac ξ₀) :=
   fourierEng_cosModDist ξ₀
@@ -526,7 +526,7 @@ theorem table_row7_F2 (ξ₀ : ℝ) :
 /-- **Table 1, Row 8 ($\mathcal{F}_1$)**: the mathematical Fourier transform of
 $\sin(2\pi x \xi_0)$ is $\frac{\sqrt{2\pi}}{2i}[\delta(\xi - 2\pi\xi_0) - \delta(\xi + 2\pi\xi_0)]$.
 
-Source correspondence: Table `\ref{tab}`, Row 8, Column 2 (`main.tex:216`). -/
+Source correspondence: Table 1, Row 8, Column 2 (`main.tex:216`). -/
 theorem table_row8_F1 (ξ₀ : ℝ) :
     fourierMathDist1D (sinModDist ξ₀) =
       (((Real.sqrt (2 * Real.pi) : ℝ) : ℂ) / (2 * Complex.I)) •
@@ -540,7 +540,7 @@ theorem table_row8_F1 (ξ₀ : ℝ) :
 $\sin(2\pi x \xi_0)$ is $\frac{1}{2i}[\delta(\xi - \xi_0) - \delta(\xi + \xi_0)]$
 (with the corrected sign established in `OneDimDistributions`).
 
-Source correspondence: repaired Table `\ref{tab}`, Row 8, Column 3 (`main.tex:216`). -/
+Source correspondence: repaired Table 1, Row 8, Column 3 (`main.tex:216`). -/
 theorem table_row8_F2 (ξ₀ : ℝ) :
     𝓕 (sinModDist ξ₀) = (1 / (2 * Complex.I)) • (shiftedDirac ξ₀ - shiftedDirac (-ξ₀)) :=
   fourierEng_sinModDist ξ₀
@@ -548,7 +548,7 @@ theorem table_row8_F2 (ξ₀ : ℝ) :
 /-- **Table 1, Row 9 ($\mathcal{F}_1$)**: the mathematical Fourier transform of the Dirac comb
 $\Sh(x)$ is $\frac{1}{\sqrt{2\pi}} \Sh\!\left(\frac{\xi}{2\pi}\right)$.
 
-Source correspondence: Table `\ref{tab}`, Row 9, Column 2 (`main.tex:217`). -/
+Source correspondence: Table 1, Row 9, Column 2 (`main.tex:217`). -/
 theorem table_row9_F1 :
     fourierMathDist1D diracComb =
       ((Real.sqrt (2 * Real.pi) : ℝ) : ℂ)⁻¹ • scaledDiracComb Real.two_pi_pos.ne' := by
@@ -603,7 +603,7 @@ theorem table_row9_F1 :
 $\langle \mathcal{F}_1 \Sh, \varphi \rangle =
 \sqrt{2\pi} \sum_{n \in \mathbb{Z}} \langle \delta_{2\pi n}, \varphi \rangle$.
 
-Source correspondence: Table `\ref{tab}`, Row 9, Column 2 (`main.tex:217`). -/
+Source correspondence: Table 1, Row 9, Column 2 (`main.tex:217`). -/
 theorem table_row9_F1_apply (φ : 𝓢(ℝ, ℂ)) :
     fourierMathDist1D diracComb φ =
       ((Real.sqrt (2 * Real.pi) : ℝ) : ℂ) * ∑' n : ℤ, shiftedDirac (2 * Real.pi * n) φ := by
@@ -612,7 +612,7 @@ theorem table_row9_F1_apply (φ : 𝓢(ℝ, ℂ)) :
 /-- **Table 1, Row 9 ($\mathcal{F}_2$)**: the engineering Fourier transform of the Dirac comb
 $\Sh(x)$ is $\Sh(\xi)$.
 
-Source correspondence: Table `\ref{tab}`, Row 9, Column 3 (`main.tex:217`). -/
+Source correspondence: Table 1, Row 9, Column 3 (`main.tex:217`). -/
 theorem table_row9_F2 : 𝓕 diracComb = diracComb :=
   fourierEng_diracComb
 

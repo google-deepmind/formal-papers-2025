@@ -37,7 +37,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 This module develops under standard Lean axioms the three-pulse gauge-conjugation construction
 with quantized pulse durations and the 1-jet Lie-bracket commutator limit driving arbitrary
 products of controlled circle flows for Eugenio Pozzoli and Alessandro Scagliotti, *Approximation of
-diffeomorphisms for quantum state transfers* (`arXiv:2503.14450`).
+diffeomorphisms for quantum state transfers* (`arXiv:2503.14450v3`).
 
 ## Main declarations
 
@@ -59,8 +59,8 @@ diffeomorphisms for quantum state transfers* (`arXiv:2503.14450`).
 
 ## Source correspondence
 
-* `main.tex`, Section 2 (`\eqref{eq:schro-simplified}`,
-  lines 180–248, 264–274).
+* `main.tex`, Section 1.2 (Eq. (1.3), lines 148–153) and Section 2
+  (lines 197–283).
 -/
 
 public section
@@ -232,7 +232,7 @@ private lemma autFlowLift_const_mul {f : ℝ → ℝ} (hf : IsSmoothPeriodicVec 
   rw [mul_one] at hc
   exact hc
 
-/-- **Gauge-conjugation identity for the 1D Laplacian** (`main.tex`, line 186):
+/-- **Gauge-conjugation identity for the 1D Laplacian** (`main.tex`, line 199):
 $-\partial_x^2(e^{-i\varphi/(2\tau)}\chi) = e^{-i\varphi/(2\tau)}
 \bigl(-\partial_x^2\chi + \frac{i}{\tau}\mathcal{T}_{\varphi'}\chi +
 \frac{|\varphi'|^2}{4\tau^2}\chi\bigr)$. -/
@@ -1318,7 +1318,7 @@ private lemma isTorusSmallTimeApproxReachable_commutator_const
 /-- Small-time approximate reachability of half-density transport along the constant rotation field
 $\partial_x$ (`ctrlField 0`) for every $s \in \mathbb{R}$, $V \in L^\infty(\mathbb{T}, \mathbb{R})$,
 and $\psi_0 \in L^2(\mathbb{T}, \mathbb{C})$, obtained via the 1-jet Lie-bracket commutator limit
-of $\sin(x)\partial_x$ and $\cos(x)\partial_x$ (`main.tex`, lines 225–228). -/
+of $\sin(x)\partial_x$ and $\cos(x)\partial_x$ (`main.tex`, lines 238–244). -/
 theorem isTorusSmallTimeApproxReachable_const
     (V : Lp ℝ (∞ : ℝ≥0∞) (volume : Measure Torus1)) (s : ℝ)
     (ψ₀ : Lp ℂ 2 (volume : Measure Torus1)) :

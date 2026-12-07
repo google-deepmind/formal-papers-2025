@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Phanindra Tallapragada, "Flow primitives
    and infinitesimal generators of Perron-Frobenius and Koopman operators", arXiv:2511.07832
-   (v1), https://arxiv.org/abs/2511.07832. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2511.07832. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -49,7 +49,7 @@ import TauCeti.MeasureTheory.Integral.DivergenceTheorem.CompactSupport
 
 This module formalizes Section 2, the second-iterate identities of Section 3, and the
 $L^1$--$L^\infty$ duality of Section 4 of Phanindra Tallapragada, *"Flow primitives and
-infinitesimal generators of Perron-Frobenius and Koopman operators"* (`arXiv:2511.07832v1`), in
+infinitesimal generators of Perron-Frobenius and Koopman operators"* (`arXiv:2511.07832v2`), in
 standard Lean axioms on `EuclideanSpace ℝ (Fin n)`, `TauCeti.flowOfLipschitz`,
 `Dynamics.Semigroup.koopmanOp`, and Lebesgue `MeasureTheory.volume`.
 
@@ -74,7 +74,7 @@ standard Lean axioms on `EuclideanSpace ℝ (Fin n)`, `TauCeti.flowOfLipschitz`,
 
 ## Source correspondence
 
-Corresponds to `PFK_tallapragada_srep.tex` (`arXiv:2511.07832v1`):
+Corresponds to `PFK_tallapragada_srep.tex` (`arXiv:2511.07832v2`):
 - Section 2 (`\label{sec:1}`): Eq. `\eqref{eq:PF1}`, `\eqref{eq:jacobian}`,
   `\eqref{eq:density_evolve}` (lines 156, 160, 164); Eq. `\eqref{eq:gen}`, `\eqref{eq:gen1}`,
   `\eqref{eq:continuity}` (lines 180, 185, 189, 193); Eq. `\eqref{eq:koopman}`,

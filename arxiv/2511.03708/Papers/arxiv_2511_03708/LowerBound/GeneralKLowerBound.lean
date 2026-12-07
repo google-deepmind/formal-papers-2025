@@ -13,8 +13,7 @@ module
 public import Papers.arxiv_2511_03708.LowerBound.GeneralKIndistinguishability
 
 /-!
-# General-`K` Regret-Inflation Lower Bounds (`\label{thm:general-K-adaptive}`,
-# `\label{thm:general-K-fixed}`)
+# General-`K` Regret-Inflation Lower Bounds (`Theorem 3`, `Theorem 4`)
 
 Establishes the stripe-mass lower bounds, general bad-batch lower-bound bridge (`gen_lower_core`),
 and the two general-`K` regret-inflation lower bounds:
@@ -30,9 +29,9 @@ and the two general-`K` regret-inflation lower bounds:
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.03708v1`):
-- Section 6.2 (`\label{thm:general-K-adaptive}`, lines 1899–1920): adaptive-policy lower bound.
-- Section 6.2 (`\label{thm:general-K-fixed}`, lines 1923–1940): fixed-grid lower bound.
+From `main.tex` (`arXiv:2511.03708v2`):
+- Section 6.2 (`Theorem 3`, lines 1899–1920): adaptive-policy lower bound.
+- Section 6.2 (`Theorem 4`, lines 1923–1940): fixed-grid lower bound.
 -/
 
 public section

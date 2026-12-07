@@ -1,11 +1,13 @@
-# Bounds and Equivalence of Skew Polycyclic Codes over Finite Fields (`arXiv:2507.17571v1`)
+# Bounds and Equivalence of Skew Polycyclic Codes over Finite Fields (`arXiv:2507.17571v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Bounds and Equivalence of Skew Polycyclic Codes over Finite Fields*
 - **Author(s)**: Hassan Ou-azzou, Anna-Lena Horlemann, Nuh Aydin
 - **Copyright**: Copyright © 2025 Hassan Ou-azzou, Anna-Lena Horlemann, Nuh Aydin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.17571 (`arXiv:2507.17571v1`); arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2507.17571 (`arXiv:2507.17571v2`); arXiv cs.IT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -15,12 +17,12 @@
 This formalization covers all definitions, lemmas, propositions, theorems, corollaries, remarks,
 and examples in Sections 2–5 and Appendix Sections 6.1–6.5 of the compiled source
 `Version_2.tex` (the compiled LaTeX source file in the
-`arXiv:2507.17571v1` archive, lines 1–2491, ignoring trailing uncompiled lines after
+`arXiv:2507.17571v2` archive, lines 1–2491, ignoring trailing uncompiled lines after
 `\end{document}`). All 21 submodules live strictly inside `namespace Papers.arxiv_2507_17571`
 and are verified with zero `sorry`s strictly under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), with zero additional axioms or postulates.
 
-Where statements in `arXiv:2507.17571v1` fail as literally written (see [Formalization Notes](#formalization-notes)),
+Where statements in `arXiv:2507.17571v2` fail as literally written (see [Formalization Notes](#formalization-notes)),
 the formalization commits both compiling counterexamples on canonical finite-field carriers and the
 sharp repaired theorems.
 
@@ -81,15 +83,15 @@ All results are stated directly on canonical shared carriers from `Mathlib`, `Ta
 ## Formalization Notes
 
 This section records verified mathematical discrepancies found while formalizing the compiled
-source `Version_2.tex` (`arXiv:2507.17571v1`, lines 1–2491) of
+source `Version_2.tex` (`arXiv:2507.17571v2`, lines 1–2491) of
 Hassan Ou-azzou, Anna-Lena Horlemann, and Nuh Aydin, *Bounds and Equivalence of Skew Polycyclic
-Codes over Finite Fields*. Each entry cites the exact compiled location in `arXiv:2507.17571v1`,
+Codes over Finite Fields*. Each entry cites the exact compiled location in `arXiv:2507.17571v2`,
 summarizes the discrepancy, and identifies both the compiling Lean counterexample and the sharp
 repaired theorem in `Papers/arxiv_2507_17571/`.
 
 ### 1. Remark 2.14 (`Version_2.tex:468–485`) & Remark 2.23(3) Notation for Linearized Skew Polynomials
 
-- **Source location**: `arXiv:2507.17571v1`, Section 2.2, Remark 2.14 (`Version_2.tex`, lines
+- **Source location**: `arXiv:2507.17571v2`, Section 2.2, Remark 2.14 (`Version_2.tex`, lines
   468–485) and Section 2.3, Remark 2.23(3) (`Version_2.tex`, line 825).
 - **Discrepancy**:
   1. Lines 471, 477, 481, and 484 (and line 825) define $\mathcal{L}_{q,\sigma}[x]$ and $\Lambda$
@@ -123,7 +125,7 @@ repaired theorem in `Papers/arxiv_2507_17571/`.
 
 ### 2. Theorems 3.4 & 3.6 Column Index Upper Bound
 
-- **Source location**: `arXiv:2507.17571v1`, Section 3.1, Theorem 3.4 (`Version_2.tex`, lines
+- **Source location**: `arXiv:2507.17571v2`, Section 3.1, Theorem 3.4 (`Version_2.tex`, lines
   918–920) and Section 3.2, Theorem 3.6 (`Version_2.tex`, lines 978–979).
 - **Discrepancy**: Both theorem statements introduce $k_0 < k_1 < \cdots < k_r$ with
   $k_r - k_0 \le \delta + r - 2$ and then write the root-membership condition over
@@ -144,7 +146,7 @@ repaired theorem in `Papers/arxiv_2507_17571/`.
 
 ### 3. Pre-Proposition 3.13 Remark, Proposition 3.13, and Example 3.15
 
-- **Source location**: `arXiv:2507.17571v1`, Section 3.3 (`Version_2.tex`, line 1137), Proposition
+- **Source location**: `arXiv:2507.17571v2`, Section 3.3 (`Version_2.tex`, line 1137), Proposition
   3.13 (`Version_2.tex`, lines 1139–1143), and Example 3.15 (`Version_2.tex`, lines 1162–1181).
 - **Discrepancy**:
   1. Line 1137 states that any right divisor $g \mid_r f$ in $\mathbb{F}_q[x; \sigma]$ is the
@@ -190,7 +192,7 @@ repaired theorem in `Papers/arxiv_2507_17571/`.
 
 ### 4. Remark 4.6 on Central Trinomial Class Counts
 
-- **Source location**: `arXiv:2507.17571v1`, Section 4.1, Remark 4.6 (`Version_2.tex`, lines
+- **Source location**: `arXiv:2507.17571v2`, Section 4.1, Remark 4.6 (`Version_2.tex`, lines
   1549–1556).
 - **Discrepancy**: For central trinomials ($\mu \mid n$, $\mu \mid \ell$, and $a_0, a_\ell, b_0,
   b_\ell \in (F^\sigma)^\times$) under Definition 4.3 ($\alpha \in F^\times$), Remark 4.6 gives
@@ -213,7 +215,7 @@ repaired theorem in `Papers/arxiv_2507_17571/`.
 
 ### 5. Theorem 4.14 and Appendix §6.3 Representative Bounds
 
-- **Source location**: `arXiv:2507.17571v1`, Section 4.2, Theorem 4.14 (`Version_2.tex`, line
+- **Source location**: `arXiv:2507.17571v2`, Section 4.2, Theorem 4.14 (`Version_2.tex`, line
   1774) and Appendix Section 6.3 (`Version_2.tex`, lines 2407–2410).
 - **Discrepancy**: Theorem 4.14 lists coset representatives $(\xi^{i + h n'}, \xi^j)$ with
   $0 \le i < d_0$, $0 \le j < d_\ell$, and $0 \le h < n'^2 d$ where
@@ -232,7 +234,7 @@ repaired theorem in `Papers/arxiv_2507_17571/`.
 
 ### 6. Corollary 4.21(2) and Corollary 4.25(2) for General Support Size $m \ge 3$
 
-- **Source location**: `arXiv:2507.17571v1`, Section 4.3, Corollary 4.21(2)
+- **Source location**: `arXiv:2507.17571v2`, Section 4.3, Corollary 4.21(2)
   (`Version_2.tex`, line 1985) and Corollary 4.25(2) (`Version_2.tex`, line 2073).
 - **Discrepancy**: For $m$-sparse polycyclic codes with support $S = \{i_0 < \cdots < i_{m-1}\}$,
   both corollaries parametrize representatives using a single global $d$ and constant coordinate
@@ -256,7 +258,7 @@ repaired theorem in `Papers/arxiv_2507_17571/`.
 
 ### 7. Example 5.2 Cases 2(a) and 2(c) over $\mathbb{F}_8$
 
-- **Source location**: `arXiv:2507.17571v1`, Section 5.1, Example 5.2 Case 2 (`Version_2.tex`,
+- **Source location**: `arXiv:2507.17571v2`, Section 5.1, Example 5.2 Case 2 (`Version_2.tex`,
   lines 2176–2181).
 - **Discrepancy**:
   1. Case 2(a) (line 2176) deduces $\gcd([n - \ell]_2, 7) = 1$ from $\gcd(n, 3) = \gcd(n, \ell)
@@ -275,7 +277,7 @@ repaired theorem in `Papers/arxiv_2507_17571/`.
 
 ### 8. Example 5.3 Cases (1) and (2) over $\mathbb{F}_9$
 
-- **Source location**: `arXiv:2507.17571v1`, Section 5.1, Example 5.3 (`Version_2.tex`, lines
+- **Source location**: `arXiv:2507.17571v2`, Section 5.1, Example 5.3 (`Version_2.tex`, lines
   2212–2225).
 - **Discrepancy**:
   1. Case (1) (line 2212) asserts that when $n$ and $\ell$ are odd, $\gcd([n - \ell]_1, 8) = 1$
@@ -296,7 +298,7 @@ repaired theorem in `Papers/arxiv_2507_17571/`.
 
 ### 9. Example 5.4 Cases (2), (3)(a), and (3)(b) over $\mathbb{F}_{2^s}$
 
-- **Source location**: `arXiv:2507.17571v1`, Section 5.2, Example 5.4 (`Version_2.tex`, lines
+- **Source location**: `arXiv:2507.17571v2`, Section 5.2, Example 5.4 (`Version_2.tex`, lines
   2254–2280).
 - **Discrepancy**:
   1. Case (2) (lines 2254–2261) assumes $\gcd(r, s) = l \ne 1$ and $n, \ell$ even, and deduces

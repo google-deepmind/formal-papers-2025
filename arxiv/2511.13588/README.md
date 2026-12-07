@@ -1,5 +1,7 @@
 # Data-driven Acceleration of MPC with Guarantees (`arXiv:2511.13588v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Data-driven Acceleration of MPC with Guarantees* (`arXiv:2511.13588v2`) by Agustin Castellano, Shijie Pan, and Enrique Mallada.
 
 All compiled mathematical definitions, structural assumptions, propositions, theorems, remarks, and algorithmic guarantees in `main.tex` are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero extra axioms. Section 6 and Appendix C of the preprint present numerical benchmark experiments (inverted pendulum, minimum-time LTI, and LQR simulation runs) rather than mathematical theorem statements. Three statement-level discrepancies identified during formalization—alongside minor regularity notes—are amended in the main theorems and substantiated by explicit counterexamples on canonical carriers in `## Formalization Notes`.

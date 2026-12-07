@@ -54,11 +54,11 @@ separation remark, and concrete `ℓ_p` witnesses.
 ## Source correspondence
 
 `Norms_partial_sums_for_F-basis.tex` (Section 2):
-- `\label{theorE*=ell_p}`: `Papers.arxiv_2509_20002.clusterPt_zero_dualEquiv_lp_single_iff`,
+- Theorem 2.10: `Papers.arxiv_2509_20002.clusterPt_zero_dualEquiv_lp_single_iff`,
   `Papers.arxiv_2509_20002.clusterPt_zero_dualEquiv_lp_single_iff_of_real`,
   `Papers.arxiv_2509_20002.isWeakStarAcceptable_lp_of_not_summable_rpow_neg`,
   `Papers.arxiv_2509_20002.isWeakStarAcceptable_lp_ofReal_of_not_summable_rpow_neg`.
-- `\label{theorE*=ell_p++}`:
+- Theorem 2.11:
   `Papers.arxiv_2509_20002.not_summable_rpow_neg_of_isWeakStarAcceptable_lp`,
   `Papers.arxiv_2509_20002.not_summable_rpow_neg_of_isWeakStarAcceptable_lp_ofReal`,
   `Papers.arxiv_2509_20002.not_summable_rpow_neg_of_isWeakStarAcceptable_lp_of_le`.
@@ -69,7 +69,7 @@ separation remark, and concrete `ℓ_p` witnesses.
   `Papers.arxiv_2509_20002.not_clusterPt_zero_dualEquiv_lp_three_sqrt_nat_succ`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_20002
 
@@ -958,7 +958,7 @@ theorem not_summable_rpow_neg_of_isWeakStarAcceptable_lp_ofReal
   have hsp' : s < (ENNReal.ofReal p).toReal := by rwa [ENNReal.toReal_ofReal hp0]
   exact not_summable_rpow_neg_of_isWeakStarAcceptable_lp hp1' hp2' hacc s hs1 hsp'
 
-/-- Extended `1 ≤ s < p` version of Shkarin's obstruction (`\label{theorE*=ell_p++}` together with
+/-- Extended `1 ≤ s < p` version of Shkarin's obstruction (Theorem 2.11 together with
 Keith Ball's plank theorem at `s = 1`), for Section 3 applications. -/
 theorem not_summable_rpow_neg_of_isWeakStarAcceptable_lp_of_le
     {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp1 : 1 < p) (hp2 : p < 2)

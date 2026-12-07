@@ -38,7 +38,7 @@ Fields* (`arXiv:2512.24441`).
 * Section 2 (`cor:2.4`, `eq:cond`, `prop:2.5`, lines 287–309)
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set Topology
 open scoped BoundedContinuousFunction ENNReal NNReal
@@ -109,6 +109,8 @@ theorem cor2_4_uniformContinuous_of_tendsto {W : Type*} [PseudoMetricSpace W]
         (gSeq n).measurable_toFun.comp measurable_prodMk_left
       have hf2 : Measurable (fun v : V ↦ g η v) :=
         g.measurable_toFun.comp measurable_prodMk_left
+      rw [pushforwardBorelMap_apply, pushforwardBorelMap_apply,
+        pushforwardMap_def, pushforwardMap_def]
       exact (levyProkhorovDist_map_le_of_measure_dist_gt_le μV hf1 hf2 hε₀_pos.le
         ((probSupTail_apply_le hV h𝔑V (gSeq n) g ε₀ η).trans hsup))
     exact hcheb.trans_lt ((min_le_left _ _).trans_lt (half_lt_self hε))
@@ -196,7 +198,7 @@ def subCoordProj (S₀ : Set ℕ) (t : ℕ → ℂ) : S₀ → ℂ :=
   fun s ↦ t s.1
 
 @[simp]
-lemma subCoordProj_apply (S₀ : Set ℕ) (t : ℕ → ℂ) (s : S₀) : subCoordProj S₀ t s = t s.1 := rfl
+lemma subCoordProj_apply (S₀ : Set ℕ) (t : ℕ → ℂ) (s : S₀) : subCoordProj S₀ t s = t s.1 := by rfl
 
 lemma continuous_subCoordProj (S₀ : Set ℕ) : Continuous (subCoordProj S₀) :=
   continuous_pi fun s ↦ continuous_apply s.1
@@ -210,13 +212,14 @@ noncomputable def subCoordProjMeasure (S₀ : Set ℕ) (η : ProbabilityMeasure 
   η.map (subCoordProj S₀)
 
 lemma subCoordProjMeasure_def (S₀ : Set ℕ) (η : ProbabilityMeasure (ℕ → ℂ)) :
-    subCoordProjMeasure S₀ η = η.map (subCoordProj S₀) := rfl
+    subCoordProjMeasure S₀ η = η.map (subCoordProj S₀) := by rfl
 
 lemma continuous_subCoordProjMeasure (S₀ : Set ℕ) : Continuous (subCoordProjMeasure S₀) :=
   ProbabilityMeasure.continuous_map (continuous_subCoordProj S₀)
 
 /-- Uniform coordinate approximation condition `(eq:cond)` on `S₀ ⊆ ℕ` and
 $\mathfrak{N} \subset \mathfrak{M}_1(\mathbb{C}^{\mathbb{N}})$ (Section 2, line 297). -/
+@[expose]
 def HasUniformCoordApprox (S₀ : Set ℕ) (𝔑 : Set (ProbabilityMeasure (ℕ → ℂ))) : Prop :=
   ∀ (n : ℕ) {δ ε : ℝ}, 0 < δ → 0 < ε →
     ∃ s₀ ∈ S₀, ∀ η : 𝔑,
@@ -286,6 +289,7 @@ theorem prop2_5_isEmbedding {S₀ : Set ℕ} {𝔑 : Set (ProbabilityMeasure (�
           levyProkhorovDist (finProjMeasure l η.1 : Measure (Fin l → ℂ))
             ((η.1.map ψ : ProbabilityMeasure (Fin l → ℂ)) : Measure (Fin l → ℂ)) ≤ ε / 2 := by
         intro η hb
+        rw [finProjMeasure_def]
         refine (levyProkhorovDist_map_le_of_measure_dist_gt_le η.1
           (measurable_finProj l) hψ hδ_pos.le ?_).trans (min_le_left _ _)
         have hsub : {t : ℕ → ℂ | δ < dist (finProj l t) (ψ t)} ⊆
@@ -294,7 +298,7 @@ theorem prop2_5_isEmbedding {S₀ : Set ℕ} {𝔑 : Set (ProbabilityMeasure (�
           simp only [mem_ofPred_eq, mem_iUnion] at ht ⊢
           by_contra! hall
           have hle : dist (finProj l t) (ψ t) ≤ δ :=
-            (dist_pi_le_iff hδ_pos.le).mpr fun i ↦ hall i
+            (dist_pi_le_iff hδ_pos.le).mpr fun i ↦ by simpa [finProj_apply] using hall i
           linarith
         calc
           (η.1 : Measure (ℕ → ℂ)).real {t : ℕ → ℂ | δ < dist (finProj l t) (ψ t)}

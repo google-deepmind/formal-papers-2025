@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesco Orabona, Ryan D'Orazio, "New
    Perspectives on the Polyak Stepsize: Surrogate Functions and Negative Results",
-   arXiv:2505.20219 (v1), https://arxiv.org/abs/2505.20219v1. Original paper copyright (c) 2026
+   arXiv:2505.20219 (v2), https://arxiv.org/abs/2505.20219v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,7 +15,7 @@ public import Papers.arxiv_2505_20219.Defs
 # Curvature Properties and Equivalence Between LSUC and $L$-$\mathrm{QG}^+$
 
 Structural properties of sharp minima, self-boundedness, local star upper curvature (LSUC), and
-quadratic upper boundedness ($L$-$\mathrm{QG}^+$) from Orabona and D'Orazio (`arXiv:2505.20219v1`).
+quadratic upper boundedness ($L$-$\mathrm{QG}^+$) from Orabona and D'Orazio (`arXiv:2505.20219v2`).
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ quadratic upper boundedness ($L$-$\mathrm{QG}^+$) from Orabona and D'Orazio (`ar
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2505.20219v1`):
+Read against `main.tex` (`arXiv:2505.20219v2`):
 
 * Section 3 (`main.tex:216-217`, `226`): sharp minimum remarks and smoothness-to-self-boundedness.
 * Section 4 (`main.tex:242-271`, `fig:ineq`): LSUC convexity/smoothness remarks and Figure 1

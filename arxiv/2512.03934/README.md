@@ -1,5 +1,7 @@
 # Discontinuous Strongly Quasiconvex Functions (`arXiv:2512.03934`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All observations below refer to the compiled LaTeX source `SQC_functions_arXiv.tex` (`arXiv:2512.03934v1`, submitted 2025-12-03), using the compiled section-numbered theorem and remark counters (`envcountsect`).

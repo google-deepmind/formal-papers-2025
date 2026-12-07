@@ -41,12 +41,12 @@ the sketched ridge definitions and deterministic perturbation bounds (`(A)` and 
 
 ## Source correspondence
 `main.tex` (`arXiv:2511.02100v1`):
-- Theorem 3 `\label{thm:epsilon-close-ridge-full}` (lines 315–342) and Appendix B proof
-  (lines 578–775): `IsEpsilonCloseRidge`, `probReal_epsilonCloseRidgeFull`,
+- Theorem 3 (`main.tex:315-342`) and Appendix B proof
+  (`main.tex:578-775`): `IsEpsilonCloseRidge`, `probReal_epsilonCloseRidgeFull`,
   `probReal_epsilonCloseRidgeFull_of_statDim_ge_one`
 
 ## Formalization notes
-In Theorem 3 (`\label{thm:epsilon-close-ridge-full}`, `main.tex:330` and `main.tex:633`), the
+In Theorem 3 (`main.tex:330` and `main.tex:633`), the
 sample complexity is typeset additively as `m ≥ C (k_lam + log(2d / delta)) / eps^2` rather than
 multiplicatively as `m ≥ C (k_lam + 1) log(2d / delta) / eps^2` (or `C k_lam log(2d / delta) /
 eps^2` for `k_lam ≥ 1`), and tacitly requires `X ≠ 0` and `lam > 0` so `k_lam > 0` and `A ≻ 0`.

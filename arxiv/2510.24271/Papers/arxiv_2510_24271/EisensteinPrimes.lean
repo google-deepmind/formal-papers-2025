@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: P. L. Krapivsky, J. M. Luck, "Regularized
-   products of Gauss and Eisenstein integers and primes", arXiv:2510.24271,
-   https://arxiv.org/abs/2510.24271. Original paper copyright (c) 2025 the author(s), licensed
+   products of Gauss and Eisenstein integers and primes", arXiv:2510.24271v2,
+   https://arxiv.org/abs/2510.24271v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -11,9 +11,9 @@ module
 -/
 
 public import PaperLib.NumberTheory.Zsqrtd.EisensteinPrimes
-public import Papers.arxiv_2510_24271.Natural
 public import Papers.arxiv_2510_24271.EisensteinZeta
 
+import Papers.arxiv_2510_24271.Natural
 import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
 import Mathlib.NumberTheory.LSeries.Deriv
 import Mathlib.NumberTheory.LSeries.DirichletContinuation
@@ -24,7 +24,7 @@ import Mathlib.NumberTheory.LSeries.Nonvanishing
 
 Formalization of Section 4.2 (and Equation (7) in Section 1) of P. L. Krapivsky and
 J. M. Luck, "Regularized products of Gauss and Eisenstein integers and primes",
-`arXiv:2510.24271` (`1.tex`), proved under standard Lean
+`arXiv:2510.24271v2` (`1.tex`), proved under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Eisenstein prime classification and multiplicities** (`1.tex` lines 568–584):

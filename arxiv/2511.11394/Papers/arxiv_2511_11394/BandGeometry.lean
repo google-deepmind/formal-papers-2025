@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bruno Mera, Tomoki Ozawa, "Relaxation
-   toward an Ideal Chern Band through Coupling to a Markovian Bath", arXiv:2511.11394 (v1),
+   toward an Ideal Chern Band through Coupling to a Markovian Bath", arXiv:2511.11394 (v2),
    https://arxiv.org/abs/2511.11394, DOI: https://doi.org/10.1103/d766-sns5. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -36,7 +36,7 @@ import TauCeti.Analysis.Calculus.Taylor.Basic
 # Brillouin-Zone Calculus, Small-`q` Expansion, and Ideal Chern Band Geometry
 
 Calculus-linked momentum-space band geometry from Bruno Mera and Tomoki Ozawa, *Relaxation toward
-an Ideal Chern Band through Coupling to a Markovian Bath* (`arXiv:2511.11394v1`), using standard
+an Ideal Chern Band through Coupling to a Markovian Bath* (`arXiv:2511.11394v2`), using standard
 Lean axioms (`arxiv_v2.tex:160-209`, `eq:HS`, `eq:hsapprox`):
 1. `bzIntegral` calculus and `IsProjectorDeriv` / `matrixPartialDeriv` / `matrixPartialDeriv2`.
 2. Small-$\mathbf{q}$ form-factor expansion (`formFactor`) and isotropic/anisotropic polar

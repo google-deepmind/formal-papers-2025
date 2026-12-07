@@ -48,16 +48,15 @@ heuristic (Section VI, Algorithm 3) from `arXiv:2510.03448v1`.
 ## Source correspondence
 
 - `acc_draft.tex`:
-  - Section III & Appendix A (`\label{eq:expected_costs_myopic}`, Eq. (11)):
+  - Section III & Appendix A (Eq. (11)):
     `myopicPolicy_feasible`, `myopicPolicy_expectedCost_eq`.
-  - Section V-C, Algorithm 2, Eq. (9), & Appendix B
-    (`\label{eq:expected_costs_heuristic}`, Eq. (12)): `lshBatch`, `lshTargets`, `lshPolicy`,
-    `lshPolicy_feasible`, `lshPolicy_expectedCost_eq`.
+  - Section V-C, Algorithm 2, Eq. (9), & Appendix B (Eq. (12)): `lshBatch`, `lshTargets`,
+    `lshPolicy`, `lshPolicy_feasible`, `lshPolicy_expectedCost_eq`.
   - Section VI, Algorithm 3: `rhhOrder`, `rhhPolicy`, `rhhPolicy_feasible`.
 
 ## Formalization notes
 
-See `Papers/arxiv_2510_03448/README.md` (`## Formalization Notes`) for the distinction
+See `README.md` (`## Formalization Notes`) for the distinction
 between Algorithm 2 (`lshPolicy`) and `LoadShift(μ, Δ, 0)` (`lshFullPolicy`).
 -/
 

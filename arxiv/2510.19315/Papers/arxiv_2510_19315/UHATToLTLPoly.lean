@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pascal Bergsträßer, Ryan Cotterell, Anthony
-   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v1),
+   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v3),
    https://arxiv.org/abs/2510.19315. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ polynomial exponent `uhatLTLPadExp`, proves that both are computable in polynomi
 (`polyTime_uhatToLTLPad`, `polyTime_uhatLTLPadExp`), and exports shared polynomial-time encoding
 combinators (`polyTime_enc_length`, `pt_lt`, `pt_le`, `pt_eq`) reused across the PSPACE/EXPSPACE
 complexity modules. Combined with the cap-non-triggering bounds in `UHATToLTLExpTime`, this yields
-Proposition 12 (`prop:UHAT-LTL`) of `arXiv:2510.19315v1`.
+Proposition 12 (`prop:UHAT-LTL`) of `arXiv:2510.19315v3`.
 -/
 
 public section

@@ -1,5 +1,7 @@
 # Eigenfunctionals for Positive Operators (`arXiv:2512.10646v5`)
 
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Nicolas Monod's paper *"Eigenfunctionals for positive operators"* (`arXiv:2512.10646v5`), proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

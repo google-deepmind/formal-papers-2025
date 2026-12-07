@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Ilnura Usmanova and Kfir Yehuda Levy, "Safe Primal-Dual Optimization with a Single Smooth
-Constraint", arXiv:2505.09349, https://arxiv.org/abs/2505.09349. Original paper copyright
+Constraint", arXiv:2505.09349v1, https://arxiv.org/abs/2505.09349. Original paper copyright
 (c) 2025 Ilnura Usmanova and Kfir Yehuda Levy, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -81,31 +81,31 @@ single-constraint optimization on arbitrary real inner product spaces `E`:
 ## Source correspondence
 
 From `Ilnura Usmanova and Kfir Yehuda Levy, Safe Primal-Dual Optimization with a Single Smooth`
-`Constraint, arXiv:2505.09349`:
+`Constraint, arXiv:2505.09349v1`:
 
-* `\label{sub-problem:nonconvex}` (Regularized subproblem & Lagrangian):
+* Problem ($\mathcal{P}_{x_{k-1}}$) (`main.tex:1348`, regularized subproblem & Lagrangian):
   `Papers.arxiv_2505_09349.regFun`, `Papers.arxiv_2505_09349.regGrad`,
   `Papers.arxiv_2505_09349.regLagrangian`, `Papers.arxiv_2505_09349.strongConvexOn_regFun`,
   `Papers.arxiv_2505_09349.strongConvexOn_regLagrangian`,
   `Papers.arxiv_2505_09349.hasLipschitzGrad_regLagrangian`.
-* `\label{lemma:KKT_con_cvx}`:
+* Lemma 25 (`main.tex:2289-2301`):
   `Papers.arxiv_2505_09349.isApproxKKT_of_reg_isApproxKKT_of_bounds`,
   `Papers.arxiv_2505_09349.isApproxKKT_of_reg_isApproxKKT`.
-* `\label{lemma:betak_lb}`:
+* Lemma 28 (`main.tex:2454-2478`):
   `Papers.arxiv_2505_09349.regConstrMin`, `Papers.arxiv_2505_09349.regSlaterMargin`,
   `Papers.arxiv_2505_09349.regSlaterMargin_ge_of_hasExtendedMFCQ`.
-* `\label{lemma:mud_lb}`:
+* Lemma 27 (`main.tex:2430-2439`):
   `Papers.arxiv_2505_09349.norm_sub_regConstrMin_sq_le`,
   `Papers.arxiv_2505_09349.diam_regFeasibleSet_sq_le`,
   `Papers.arxiv_2505_09349.strongConvexOn_neg_dualFun_reg_Icc`.
-* Section Safety (repaired warm-start safety lemmas):
+* Section 5 & Appendix Safety (Lemmas 30–31, `main.tex:2525-2690`):
   `Papers.arxiv_2505_09349.mem_feasibleSet_of_regLagrangian_descent`,
   `Papers.arxiv_2505_09349.mem_feasibleSet_of_regLagrangian_descent_of_ne`,
   `Papers.arxiv_2505_09349.regFun_neg_of_exact_min`,
   `Papers.arxiv_2505_09349.regFun_neg_of_approx_min`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -121,6 +121,7 @@ section RegDefs
 variable {E : Type*}
 
 /-- Proximal regularization `h x + (ρ / 2) * ‖x - z‖ ^ 2` of `h` anchored at `z`. -/
+@[expose]
 def regFun [SeminormedAddCommGroup E] (h : E → ℝ) (ρ : ℝ) (z x : E) : ℝ :=
   h x + (ρ / 2) * ‖x - z‖ ^ 2
 
@@ -139,6 +140,7 @@ theorem regFun_self [SeminormedAddCommGroup E] (h : E → ℝ) (ρ : ℝ) (z : E
   simp
 
 /-- Regularized gradient field `gh x + ρ • (x - z)` corresponding to `regFun h ρ z`. -/
+@[expose]
 def regGrad [AddGroup E] [SMul ℝ E] (gh : E → E) (ρ : ℝ) (z x : E) : E :=
   gh x + ρ • (x - z)
 
@@ -157,6 +159,7 @@ theorem regGrad_self [AddCommGroup E] [Module ℝ E] (gh : E → E) (ρ : ℝ) (
   simp
 
 /-- Regularized subproblem Lagrangian `lagrangian (regFun f ρ_f z) (regFun g ρ_g z) x lam`. -/
+@[expose]
 def regLagrangian [SeminormedAddCommGroup E] (f g : E → ℝ) (ρ_f ρ_g : ℝ) (z x : E)
     (lam : ℝ) : ℝ :=
   lagrangian (regFun f ρ_f z) (regFun g ρ_g z) x lam
@@ -403,6 +406,7 @@ section Defs
 variable {E : Type*} [NormedAddCommGroup E]
 
 /-- Canonical global minimizer of the regularized constraint `regFun g ρ_g z`. -/
+@[expose]
 def regConstrMin (g : E → ℝ) (ρ_g : ℝ) (z : E) : E :=
   Classical.epsilon (fun x : E ↦ IsMinOn (regFun g ρ_g z) univ x)
 
@@ -412,6 +416,7 @@ theorem regConstrMin_def (g : E → ℝ) (ρ_g : ℝ) (z : E) :
       Classical.epsilon (fun x : E ↦ IsMinOn (regFun g ρ_g z) univ x) := rfl
 
 /-- Regularized subproblem Slater margin `-min_x (g x + (ρ_g / 2) * ‖x - z‖ ^ 2)`. -/
+@[expose]
 def regSlaterMargin (g : E → ℝ) (ρ_g : ℝ) (z : E) : ℝ :=
   -regFun g ρ_g z (regConstrMin g ρ_g z)
 

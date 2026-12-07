@@ -1,16 +1,18 @@
-# Solving the Paint Shop Problem with Flexible Management of Multi-Lane Buffers Using Reinforcement Learning and Action Masking (`arXiv:2504.02644v1`)
+# Solving the Paint Shop Problem with Flexible Management of Multi-Lane Buffers Using Reinforcement Learning and Action Masking (`arXiv:2504.02644v2`)
 
-Lean 4 (`v4.36.0`) formalization of the mathematical model, integer linear programming formulation, separation and optimality theorems, action-masking framework, baseline heuristics, and evaluation metrics from Stappert, Lutz, Brammer, and Neumann (`arXiv:2504.02644v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`) formalization of the mathematical model, integer linear programming formulation, separation and optimality theorems, action-masking framework, baseline heuristics, and evaluation metrics from Stappert, Lutz, Brammer, and Neumann (`arXiv:2504.02644v2`).
 
 ## Formalization Notes
 
-All citations refer to the compiled LaTeX source `ps_ejor_arxiv_2.tex` (`arXiv:2504.02644v1`, submitted 2026-01-05, updated 2026-01-07, CC BY 4.0; stopping strictly at `\end{document}` on line 1927). All Lean declarations referenced below live in `namespace Papers.arxiv_2504_02644` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All citations refer to the compiled LaTeX source `ps_ejor_arxiv_2.tex` (`arXiv:2504.02644v2`, submitted 2026-01-05, updated 2026-01-07, CC BY 4.0; stopping strictly at `\end{document}` on line 1927). All Lean declarations referenced below live in `namespace Papers.arxiv_2504_02644` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 
 ### 1. ILP Equations (13), (14), (18)–(19), and (20)
 
-- **Source location**: Section 3.1, lines 457–471, `arXiv:2504.02644v1`.
+- **Source location**: Section 3.1, lines 457–471, `arXiv:2504.02644v2`.
 - **Note**:
   1. **Equation (13)** writes $(x_{t,i} = 1 \wedge B_{t,i,W} \neq 0) \Rightarrow B_{t+1,i,W} = B_{t+1,i,W}$, which is a tautology rather than preserving $B_{t,i,W}$.
   2. **Equation (14)** writes $(x_{t,i} = 1 \wedge B_{t,i,j} \neq 0 \wedge B_{t,i,j+1} = 0) \Rightarrow B_{t+1,i,j} = B_{t,i,j}$. Because FIFO lanes are right-aligned (all empty slots sit strictly left of all occupied slots), the antecedent $B_{t,i,j} \neq 0 \wedge B_{t,i,j+1} = 0$ never holds, while empty slots strictly left of the rightmost empty slot ($B_{t,i,j} = 0 \wedge B_{t,i,j+1} = 0$) are left unconstrained.
@@ -27,7 +29,7 @@ All citations refer to the compiled LaTeX source `ps_ejor_arxiv_2.tex` (`arXiv:2
 
 ### 2. Algorithm 1 (`alg:transition_storage`): Unshifted Upstream Loop
 
-- **Source location**: Section 4.3, Algorithm 1, lines 573–576, `arXiv:2504.02644v1`.
+- **Source location**: Section 4.3, Algorithm 1, lines 573–576, `arXiv:2504.02644v2`.
 - **Note**: Lines 573–576 specify `for all n = 2,...,N: e_{t+1,n} = e_{t,n}` followed by `e_{t+1,N} = 0`, leaving entries `1, ..., N - 1` unshifted rather than shifting left via $e_{t+1,n} = e_{t,n+1}$ as in Equation (7).
 - **Lean counterexample** (`Papers/arxiv_2504_02644/Linearization.lean`):
   `alg1LiteralShift_counterexample` shows that for $C = 3, N = 3$ and upstream sequence $u = [1, 2, 3]$, the literal update `alg1LiteralShift u` fails to move cars `2` and `3` into positions `0` and `1` and overwrites car `3` with `0`, whereas `shiftUpstream u` shifts `[1, 2, 3]` to `[2, 3, 0]`.
@@ -38,7 +40,7 @@ All citations refer to the compiled LaTeX source `ps_ejor_arxiv_2.tex` (`arXiv:2
 
 ### 3. Corollary 1 (`thm:fast-track`): Finite-Horizon vs. Episodic Optimality
 
-- **Source location**: Section 4.5–4.6, lines 829–833 (Equation (31)) and lines 855–858 (Corollary 1), `arXiv:2504.02644v1`.
+- **Source location**: Section 4.5–4.6, lines 829–833 (Equation (31)) and lines 855–858 (Corollary 1), `arXiv:2504.02644v2`.
 - **Note**: Equation (31) defines optimality at state $s_t$ over fixed finite horizons $n$ (schedules of total length $n + 1$), and Corollary 1 states that fast-track actions are optimal in that sense. However, executing a fast-track store and its matching retrieval takes two steps within a fixed-$n$ horizon: when a short horizon ends before those steps match a longer sequence of buffered retrievals, an immediate retrieval can achieve strictly higher finite-horizon reward than starting with the fast-track store.
 - **Lean counterexample** (`Papers/arxiv_2504_02644/Optimality.lean`):
   `fastTrack_not_finiteHorizonOptimal_counterexample` exhibits a 5-step valid schedule from `initState 3 2 3 5 ![0, 1, 1, 1, 0]` ($C = 3, L = 2, W = 3, N = 5$) reaching a well-formed state `s` (`buffer = ![![2, 2, 2], ![0, 0, 0]]`, `upstream = ![1, 0, 0, 0, 0]`, `currentColor = 1`) in which `.store 1` is a fast-track action (`IsFastTrack s (.store 1)`) and no greedy retrieval is available, yet at horizon `n = 2` (`3`-step trajectories) starting with `.retrieve 0` earns cumulative reward `2` whereas every `3`-step trajectory starting with `.store 1` earns at most `1`, proving `¬ IsFiniteHorizonOptimal s (.store 1)`.
@@ -49,7 +51,7 @@ All citations refer to the compiled LaTeX source `ps_ejor_arxiv_2.tex` (`arXiv:2
 
 ### 4. Action Mask Boundary Guards in Equations (32)–(34)
 
-- **Source location**: Section 4.6, Equations (32)–(34) (lines 843–878) and lines 902–908, `arXiv:2504.02644v1`.
+- **Source location**: Section 4.6, Equations (32)–(34) (lines 843–878) and lines 902–908, `arXiv:2504.02644v2`.
 - **Note**:
   1. **Equation (32) (`m^{GR}`)**: tests $p_t = B_{t,a,W}$ without requiring $B_{t,a,W} \neq 0$. Before the first retrieval ($p_t = 0$) with an empty lane ($B_{t,i,W} = 0$), the literal mask `mGRLiteral` triggers on empty retrievals and contradicts `mINV`.
   2. **Equation (33) (`m^{FT}`)**: checks $B_{t,a-L,1} = 0$ (only the leftmost slot is empty) instead of full-lane emptiness $\forall j, B_{t,a-L,j} = 0$, and omits $e_{t,1} \neq 0$. Hence `mFTLiteral` admits storing into a partially occupied non-empty lane when $B_{t,a-L,1} = 0$ and also triggers when the upstream sequence is empty ($e_{t,1} = 0 = p_t$), conflicting with `mINV`.
@@ -66,7 +68,7 @@ All citations refer to the compiled LaTeX source `ps_ejor_arxiv_2.tex` (`arXiv:2
 
 ### 5. Out-of-Distribution Linearly Decreasing Color Probabilities Sign
 
-- **Source location**: Section 6.4, line 1582, `arXiv:2504.02644v1`.
+- **Source location**: Section 6.4, line 1582, `arXiv:2504.02644v2`.
 - **Note**: Line 1582 writes $p_1 = \frac{1}{C} + d(C)\frac{C-1}{2}$ and $p_i - p_{i-1} = d(C)$ for $i = 2, \dots, C$, whereas the stated normalization of $p_1$, the footnote derivation $p_i = p_1 - (i - 1) d(C)$ (line 1583), and the positivity bound $d(C) < \frac{2}{C(C - 1)}$ correspond to decreasing differences $p_i - p_{i-1} = -d(C)$.
 - **Lean counterexample** (`Papers/arxiv_2504_02644/Metrics.lean`):
   `linColorProbLiteral_sum_ne_one` evaluates the literal recurrence `linColorProbLiteral` at the paper's benchmark $C = 5, d(5) = 0.08$, obtaining $\sum_{i=0}^{4} p_i = 2.6 \neq 1$.
@@ -78,7 +80,7 @@ All citations refer to the compiled LaTeX source `ps_ejor_arxiv_2.tex` (`arXiv:2
 - **Title**: *Solving the Paint Shop Problem with Flexible Management of Multi-Lane Buffers Using Reinforcement Learning and Action Masking*
 - **Authors**: Mirko Stappert, Bernhard Lutz, Janis Brammer, Dirk Neumann
 - **Copyright**: Copyright © 2026 Mirko Stappert, Bernhard Lutz, Janis Brammer, and Dirk Neumann (retained under the source license; no separate author copyright notice appears in `ps_ejor_arxiv_2.tex`).
-- **Source**: <https://arxiv.org/abs/2504.02644> (`arXiv:2504.02644v1`, submitted 2026-01-05, updated 2026-01-07; DOI: `10.1016/j.ejor.2025.12.017`, *European Journal of Operational Research*).
+- **Source**: <https://arxiv.org/abs/2504.02644> (`arXiv:2504.02644v2`, submitted 2026-01-05, updated 2026-01-07; DOI: `10.1016/j.ejor.2025.12.017`, *European Journal of Operational Research*).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), canonical URL <https://creativecommons.org/licenses/by/4.0/>, full legal code <https://creativecommons.org/licenses/by/4.0/legalcode>.
 - **Disclaimer of Warranties**: The original work and this adapted work are provided as-is without warranties of any kind (see Section 5 of CC BY 4.0 at <https://creativecommons.org/licenses/by/4.0/legalcode>).
 - **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2504_02644.lean`, `Papers/arxiv_2504_02644/*.lean`, and `Papers/arxiv_2504_02644/README.md`) is an AI-generated adaptation translating and formalizing the mathematical definitions, claims, and proofs of the source preprint into Lean 4. No endorsement by or affiliation with the original authors, publisher, or copyright holders is implied.
@@ -99,12 +101,12 @@ Every declaration in `Papers.arxiv_2504_02644` compiles with zero `sorry`s under
   - RPD/ARPD/mean color-change properties, maximum interior exclusive sequence lengths (`Figure 5`), and exponential/linear out-of-distribution color probabilities (`Metrics.lean`).
 - **Outside Formal Proof Scope**:
   - Empirical RL training runs (PPO in Stable Baselines 3), commercial Gurobi ILP solver executions, C++14 MSA and simulated annealing runtime experiments, empirical tables and figures reporting benchmark measurements (Tables 2–6, Figures 3–5, and the CSV plot datasets), and nonparametric Friedman/Nemenyi significance tests (Sections 5.1, 5.3, 6.1–6.3, 6.5 empirical measurements).
-  - Supplementary Appendices A–K cited in the preprint are external to `arXiv:2504.02644v1`; Theorems 1–2 and Corollary 1 (repaired for episodic optimality) are proved independently in Lean from the formal model.
-  - Five source statement discrepancies in `ps_ejor_arxiv_2.tex` (`arXiv:2504.02644v1`) are recorded with Lean counterexamples and amended formulations in `## Formalization Notes`.
+  - Supplementary Appendices A–K cited in the preprint are external to `arXiv:2504.02644v2`; Theorems 1–2 and Corollary 1 (repaired for episodic optimality) are proved independently in Lean from the formal model.
+  - Five source statement discrepancies in `ps_ejor_arxiv_2.tex` (`arXiv:2504.02644v2`) are recorded with Lean counterexamples and amended formulations in `## Formalization Notes`.
 
 ## Source-to-Module Mapping
 
-All compiled mathematics is extracted from `ps_ejor_arxiv_2.tex` (`arXiv:2504.02644v1`, stopping strictly at `\end{document}` on line 1927). Declarations live in `namespace Papers.arxiv_2504_02644` and are re-exported by [`Papers/arxiv_2504_02644.lean`](Papers/arxiv_2504_02644/).
+All compiled mathematics is extracted from `ps_ejor_arxiv_2.tex` (`arXiv:2504.02644v2`, stopping strictly at `\end{document}` on line 1927). Declarations live in `namespace Papers.arxiv_2504_02644` and are re-exported by [`Papers/arxiv_2504_02644.lean`](Papers/arxiv_2504_02644/).
 
 | Source section / item | Lines / labels | Lean module | Key declarations |
 |:--- |:--- |:--- |:--- |

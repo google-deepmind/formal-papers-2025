@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleg I. Morozov, "Nonlocal conservation
-   laws for the two-dimensional Euler equation in vorticity form", arXiv:2507.22578v2,
+   laws for the two-dimensional Euler equation in vorticity form", arXiv:2507.22578v1,
    https://arxiv.org/abs/2507.22578, DOI: https://doi.org/10.1016/j.geomphys.2025.105722.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -75,7 +75,7 @@ two-dimensional Euler vorticity equation `\mathcal{D}(u_t) = J(u, \mathcal{D}(u)
 
 ## Formalization Notes
 
-* In `Morozov_ncls_for_Euler_eq.tex` (`arXiv:2507.22578v2`),
+* In `Morozov_ncls_for_Euler_eq.tex` (`arXiv:2507.22578v1`),
   line 510 writes `L(u_{xx})` in `M_{4,1}`
   and line 515 writes `D(u_xx)` in `M_{4,2}` in place of `\mathcal{D}(u_{xx}) = dxy (dx (dx u))`;
   omitting `\mathcal{D}(u_{xx})` breaks closure on quartic covering solutions

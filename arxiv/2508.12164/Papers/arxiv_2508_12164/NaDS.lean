@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matteo Bergamaschi, Sara Venturini,
    Francesco Tudisco, Francesco Rinaldi, "An Efficient Network-aware Direct Search Method for
-   Influence Maximization", arXiv:2508.12164 (v1), https://arxiv.org/abs/2508.12164. Original
+   Influence Maximization", arXiv:2508.12164 (v2), https://arxiv.org/abs/2508.12164. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic
 
 Formalizes Section 4, eq. `\eqref{czetadef}`, Figure 1
 (`\label{fig:mesh_comparison}`, `Images/NaDS_example_new.png`), Algorithm 3,
-and Theorem 1 of Bergamaschi, Venturini, Tudisco, and Rinaldi (arXiv:2508.12164v1), using
+and Theorem 1 of Bergamaschi, Venturini, Tudisco, and Rinaldi (arXiv:2508.12164v2), using
 standard Lean axioms.
 
 ## Main declarations
@@ -46,7 +46,7 @@ standard Lean axioms.
 
 ## Source correspondence & errata
 
-* Source: `main_arxiv.tex` (arXiv:2508.12164v1), lines 284–351.
+* Source: `main_arxiv.tex` (arXiv:2508.12164v2), lines 284–351.
 * Erratum 1 (`\eqref{czetadef}`, line 295): omits `z_j = 1`, collapsing `C(z)` to `\Omega^B`
   (`literalCandidateSet_eq_omegaB_of_connected`); lines 297–301 and Figure 1 clarify `z_j = 1`.
 * Erratum 2 (Alg. 3 Phase 3, line 347): increments `d` without re-polling before Step 6

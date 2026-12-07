@@ -28,7 +28,7 @@ Formalization under standard Lean axioms of Appendix A (`app:cuboids_classical`,
 electromagnetic fields, 64-vertex interaction kernels, average magnetic field, and mutual energy)
 from Andreas A. Buchheit, Jonathan K. Busse, Torsten Keßler, and Filipp N. Rybakov,
 *Zeta expansion for long-range interactions under periodic boundary conditions with applications to
-micromagnetics* (`arXiv:2509.26274v1`).
+micromagnetics* (`arXiv:2509.26274v3`).
 
 ## Main declarations
 
@@ -67,7 +67,7 @@ micromagnetics* (`arXiv:2509.26274v1`).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2509.26274v1`),
+Corresponds to `main.tex` (`arXiv:2509.26274v3`),
 Appendix A (`app:cuboids_classical`, lines 1281–1400). Average magnetic field, mutual energy,
 demagnetizing factors, and Section 3.2 periodic cube-array asymptotics are formalized in
 `Papers.«arxiv-2509.26274».CuboidDemagnetization`.

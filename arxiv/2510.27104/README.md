@@ -1,5 +1,7 @@
 # A Quantitative Framework to Predict Wait-Time Impacts Due to AI-Triage Devices in a Multi-AI, Multi-Disease Workflow
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the analytical queueing and probability framework, binormal ROC curve calibrations, and multi-AI, multi-disease trade-off theorems of **`arXiv:2510.27104v1`**.
 
 ## Formalization Notes

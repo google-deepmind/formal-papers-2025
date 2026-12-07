@@ -10,8 +10,10 @@ module
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md. -/
 
-public import Papers.arxiv_2509_10323.KineticPaths
-public import Papers.arxiv_2509_10323.DiscreteStability
+public import PaperLib.Analysis.PDE.KineticHopfLax
+public import Papers.arxiv_2509_10323.Schemes
+import Papers.arxiv_2509_10323.DiscreteStability
+import Papers.arxiv_2509_10323.KineticPaths
 
 /-!
 # Discrete Velocity-Jump Paths, Discrete Action, and Semi-Discrete Representation Formula
@@ -48,7 +50,7 @@ axioms.
 
 ## Formalization Notes
 
-- In `\label{eq:tildeA_Convention1}`, the source writes
+- In Equation (4.7) (Lemma 4.13), the source writes
   $\sum_{k=0}^{N_*-2} (s^{k+1}-s^k-\Delta t)\mathbf{1}_{w^{k+1}\neq 0} +
   \max\{T - s^{N_*} - \Delta t, 0\}\mathbf{1}_{w^{N_*}\neq 0}$. Since each velocity jump at
   $s^{k+1} = m_{k+1}\Delta t$ occurs across the discrete step from $m_{k+1}-1$ to $m_{k+1}$, it

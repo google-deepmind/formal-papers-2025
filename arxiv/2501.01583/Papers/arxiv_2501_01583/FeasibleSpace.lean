@@ -63,33 +63,33 @@ Iso-Impulse Three-Dimensional Trajectories"* (`arXiv:2501.01583v1`), under stand
 ## Source correspondence
 
 From `arXiv:2501.01583v1`:
-- `Methods.tex` Sec. I.A (line 33) & Sec. III (lines 193–205): `MultiAPFamily`,
+- `Methods.tex` Sec. II.A (line 33) & Sec. IV (lines 193–205): `MultiAPFamily`,
   `MultiAPFamily.numPhasing`, `MultiAPFamily.revCount`, `card_multiAPFamily`,
   `subsingleton_validFamilyPeriods_of_sum_numPhasing_eq_one`,
   `exists_injOn_Ioo_validFamilyPeriods_of_two_le_sum`,
   `infinite_validFamilyPeriods_of_two_le_sum`.
-- `Methods.tex` Sec. III.B (lines 229–256), Eqs. `\eqref{eq:feas2}` (13), `\eqref{eq:feas1}` (14),
-  `\eqref{eq:feas3}` (15): `IsOpenRevSumFeasible`, `IsValidFamilyPeriods`,
-  `IsValidFamilyPeriods.sum_lt_tofP_lt_sum`, `exists_validFamilyPeriods_of_isOpenRevSumFeasible`,
+- `Methods.tex` Sec. IV.B (lines 229–256), Eqs. (13), (14), (15): `IsOpenRevSumFeasible`,
+  `IsValidFamilyPeriods`, `IsValidFamilyPeriods.sum_lt_tofP_lt_sum`,
+  `exists_validFamilyPeriods_of_isOpenRevSumFeasible`,
   `nonempty_validFamilyPeriods_iff_isOpenRevSumFeasible`, `feasibleRevSumSet`,
   `finite_feasibleRevSumSet`, `IsOpenRevSumFeasible.mul_lower_lt_sub_erase`,
   `IsOpenRevSumFeasible.sub_erase_upper_lt_mul_upper`, `PaperLiteralEqFeas2`,
   `PaperLiteralEqFeas3`, `discrepancy1_false_negative_hohmann`,
   `discrepancy1_false_positive_boundary_hohmann`.
-- `Results.tex` Sec. IV.A (lines 110–135): `earthDionysusNumPhasingPair`,
+- `Results.tex` Sec. V.A (lines 110–135): `earthDionysusNumPhasingPair`,
   `card_multiAPFamily_two_one`, `card_multiAPFamily_three_one`, `card_earthDionysusFamilies`,
   `card_earthDionysus_one_one`, `card_earthDionysus_two_one`, `card_earthDionysus_three_one`,
   `sum_card_earthDionysus_partition`, `feasibleRevSumSet_earthDionysus_eq`.
 
 ## Formalization notes
 
-In `arXiv:2501.01583v1`, `Methods.tex` Sec. III.B Eqs. `\eqref{eq:feas2}` (line 236) and
-`\eqref{eq:feas3}` (line 249) subtract the minimum-period contributions $\sum_{i \ge 2} M_i L_i$
-when testing the upper bound against $T_{k,1}(\alpha_{k,1} = 1)$ (instead of the maximum-period
-contributions $\sum_{i \ge 2} M_i U_i$) and use non-strict inequalities $\le$ despite open
-impulse-ratio intervals $\alpha_{k,i} \in (0, 1)$. Consequently, Eq. `\eqref{eq:feas2}` exhibits
-both false negatives on interior multi-anchor time budgets with infinitely many valid solutions and
-false positives at boundary equality; `IsOpenRevSumFeasible` provides the sharp repaired criterion
+In `arXiv:2501.01583v1`, `Methods.tex` Sec. IV.B Eqs. (13) (line 236) and (15) (line 249) subtract
+the minimum-period contributions $\sum_{i \ge 2} M_i L_i$ when testing the upper bound against
+$T_{k,1}(\alpha_{k,1} = 1)$ (instead of the maximum-period contributions $\sum_{i \ge 2} M_i U_i$)
+and use non-strict inequalities $\le$ despite open impulse-ratio intervals
+$\alpha_{k,i} \in (0, 1)$. Consequently, Eq. (13) exhibits both false negatives on interior
+infinitely many valid solutions and false positives at boundary equality; `IsOpenRevSumFeasible`
+provides the sharp repaired criterion
 (see `Papers/arxiv_2501_01583/README.md`).
 -/
 
@@ -248,7 +248,7 @@ lemma isOpenRevSumFeasible_def {n_i : ℕ} (L U : Fin n_i → ℝ) (M : Fin n_i 
       ((∀ i, L i < U i) ∧ (∀ i, 1 ≤ M i) ∧
         (∑ i, (M i : ℝ) * L i) < tofP ∧ tofP < ∑ i, (M i : ℝ) * U i) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isOpenRevSumFeasible_iff {n_i : ℕ} {L U : Fin n_i → ℝ} {M : Fin n_i → ℕ} {tofP : ℝ} :
     IsOpenRevSumFeasible L U M tofP ↔
       (∀ i, L i < U i) ∧ (∀ i, 1 ≤ M i) ∧
@@ -277,7 +277,7 @@ lemma isValidFamilyPeriods_def {n_i : ℕ} (L U : Fin n_i → ℝ) {M : Fin n_i 
       ((∀ i, StrictMono (T i)) ∧ (∀ i k, T i k ∈ Set.Ioo (L i) (U i)) ∧
         (∑ i, ∑ k, (c.revCount i k : ℝ) * T i k) = tofP) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isValidFamilyPeriods_iff {n_i : ℕ} {L U : Fin n_i → ℝ} {M : Fin n_i → ℕ}
     {c : MultiAPFamily M} {tofP : ℝ} {T : (i : Fin n_i) → Fin (c.numPhasing i) → ℝ} :
     IsValidFamilyPeriods L U c tofP T ↔
@@ -674,7 +674,7 @@ lemma paperLiteralEqFeas2_def {m : ℕ} (T₀ U₁ : ℝ) (L_rest : Fin m → �
       (T₀ ≤ (tofP - ∑ j, (M_rest j : ℝ) * L_rest j) / (M₁ : ℝ) ∧
         (tofP - ∑ j, (M_rest j : ℝ) * L_rest j) / (M₁ : ℝ) ≤ U₁) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma paperLiteralEqFeas2_iff {m : ℕ} {T₀ U₁ : ℝ} {L_rest : Fin m → ℝ} {M₁ : ℕ}
     {M_rest : Fin m → ℕ} {tofP : ℝ} :
     PaperLiteralEqFeas2 T₀ U₁ L_rest M₁ M_rest tofP ↔

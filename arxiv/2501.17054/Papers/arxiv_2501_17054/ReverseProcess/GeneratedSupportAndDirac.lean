@@ -22,29 +22,29 @@ import TauCeti.Probability.Distributions.Gaussian.Density
 /-!
 # Generated Terminal Distribution, Support Containment, and Empirical Dirac Mixtures
 
-Formalization in Lean 4 under standard Lean axioms of Section 3.2 (,
+Formalization in Lean 4 under standard Lean axioms of Section 3.2 (Generated distribution $q$,
 lines 572--656) of `reverse_diff.tex` (`arXiv:2501.17054`):
 
 1. **Reverse-kernel to reverse Fokker--Planck density bridge**: for $0 < s < T_*$, evolving an
    initial density $q_{0,\mathrm{dens}}$ along `ouReverseKernel μ₀ T_star 0 s` produces the
    classical reverse Fokker--Planck density `ouReverseDensityFromRatio`
-   (`bind_ouReverseKernel_zero_eq_withDensity_ouReverseDensityFromRatio`), linking `\eqref{eq:ds_q}`
-   and `\eqref{eq:forward_reverse}` directly to the reverse transition kernel and generated
+   (`bind_ouReverseKernel_zero_eq_withDensity_ouReverseDensityFromRatio`), linking Eq. (2.36)
+   and Eq. (3.1) directly to the reverse transition kernel and generated
    terminal law.
-2. **Terminal transition limit of $\cev{u}$ (`\eqref{eq:q_T_star_x0}`,
-   `\eqref{eq:explicit_q_y_T_x_0}`, lines 578--599)**: `ouUReverse`, its terminal convergence as
+2. **Terminal transition limit of $\cev{u}$ (Corollary 3.1 / Eq. (3.13),
+   Eq. (3.18), lines 578--599)**: `ouUReverse`, its terminal convergence as
    $s \to T_*^-$ (`tendsto_ouUReverse_terminal`), measure- and density-level terminal reverse
    kernels (`ouReverseKernel_zero_T_star_eq_withDensity`, `ouReverseTerminalCondDensity`), and
    Gaussian prefactor cancellation (`ouReverseTerminalCondDensity_eq_explicit_gaussian`).
-3. **Generated terminal law (`\ref{cor:law_q_T_star}`, `\eqref{eq:final_q}`, lines 603--623)**:
+3. **Generated terminal law (Corollary 3.2, Eq. (3.19), lines 603--623)**:
    `ouGeneratedTerminalMeasure`, `ouGeneratedTerminalWeightENNReal`,
    `ouGeneratedTerminalDensity` (defined directly from $\rho_0$ via `volume.withDensity`),
    Radon--Nikodym and Lebesgue-density characterizations, exact recovery at $q_0 = \mu_{T_*}$
    (`ouGeneratedTerminalMeasure_ouForwardMeasure`, `ouGeneratedTerminalDensity_ouForwardDensity`),
    and large-$T_*$ pointwise convergence $q(y, T_*) \to \rho_0(y)$
    (`tendsto_ouGeneratedTerminalDensity_stdGaussian_atTop`).
-4. **Support containment and non-generalization (`\ref{cor:support}`, `\eqref{eq:support}`,
-   `\eqref{eq:rho_0_dirac_masses}`, lines 634--656)**: absolute continuity
+4. **Support containment and non-generalization (Corollary 3.3, Eq. (3.21),
+   Eq. (3.22), lines 634--656)**: absolute continuity
    `ouGeneratedTerminalMeasure_absolutelyContinuous`, support inclusion
    `support_ouGeneratedTerminalMeasure_subset`, zero-density inheritance
    (`ouGeneratedTerminalDensity_eq_zero_of_eq_zero`), and empirical Dirac mixture weights on
@@ -83,20 +83,19 @@ lines 572--656) of `reverse_diff.tex` (`arXiv:2501.17054`):
 ## Source correspondence
 
 `reverse_diff.tex`:
-*  (`\eqref{eq:forward_reverse}`):
+* Section 3.1 (Eq. (3.1)):
   `bind_ouReverseKernel_zero_eq_withDensity_ouReverseDensityFromRatio`.
-* :
-  * `\eqref{eq:u_reverse}`, `\eqref{eq:q_T_star_x0}`, `\eqref{eq:explicit_q_y_T_x_0}`:
+* Section 3.2 (Generated distribution $q$):
+  * Eq. (2.20), Corollary 3.1 (Eq. (3.13)), Eq. (3.18):
     `ouUReverse`, `tendsto_ouUReverse_terminal`, `ouReverseTerminalCondDensity`,
     `ouReverseKernel_zero_T_star_eq_withDensity_of_density`,
     `ouReverseTerminalCondDensity_eq_explicit_gaussian`.
-  *  (`\eqref{eq:final_q}`), line 619, Remark (lines 621--623):
+  * Corollary 3.2 (Eq. (3.19)), line 619, Remark 3 (lines 621--623):
     `ouGeneratedTerminalMeasure`, `ouGeneratedTerminalMeasure_eq_withDensity_densities`,
     `ouGeneratedTerminalMeasure_ouForwardMeasure`,
     `ouGeneratedTerminalDensity_ouForwardDensity`,
     `tendsto_ouGeneratedTerminalDensity_stdGaussian_atTop`.
-  *  (`\eqref{eq:support}`, lines 641, 646--656,
-    `\eqref{eq:rho_0_dirac_masses}`):
+  * Corollary 3.3 (Eq. (3.21), lines 641, 646--656, Eq. (3.22)):
     `ouGeneratedTerminalMeasure_absolutelyContinuous`, `support_ouGeneratedTerminalMeasure_subset`,
     `ouGeneratedTerminalDensity_eq_zero_of_eq_zero`, `ouGeneratedDiracWeight`,
     `ouGeneratedTerminalMeasure_empiricalMeasureOfFintype`,
@@ -107,7 +106,7 @@ lines 572--656) of `reverse_diff.tex` (`arXiv:2501.17054`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -387,9 +386,9 @@ theorem tendsto_ouUReverse_terminal {d : ℕ} (μ₀ : Measure (Euc(d))) [IsFini
         exact hc
       have h_sqrt : Tendsto (fun s ↦ Real.sqrt (ouVariance (T_star - s))) (𝓝[<] T_star) (𝓝 0) := by
         have hc : Tendsto (fun t ↦ Real.sqrt (ouVariance t)) (𝓝 0) (𝓝 0) := by
-          have hcont : Continuous (fun t ↦ Real.sqrt (ouVariance t)) :=
-            Real.continuous_sqrt.comp (continuous_const.sub
-              (Real.continuous_exp.comp (continuous_const.mul continuous_id)))
+          have hcont : Continuous (fun t ↦ Real.sqrt (ouVariance t)) := by
+            rw [show ouVariance = fun t ↦ 1 - Real.exp (-2 * t) from funext ouVariance_apply]
+            fun_prop
           simpa [ouVariance_zero] using hcont.tendsto 0
         exact hc.comp hsub_0
       have h_vec : Tendsto (fun s ↦
@@ -441,7 +440,8 @@ def ouReverseTerminalCondDensity {d : ℕ} (ρ₀ : Euc(d) → ℝ) (T_star : �
 theorem ouReverseTerminalCondDensity_def {d : ℕ} (ρ₀ : Euc(d) → ℝ) (T_star : ℝ) (x y : Euc(d)) :
     ouReverseTerminalCondDensity ρ₀ T_star x y =
       ρ₀ y * (ouTransitionDensity T_star y x /
-        ouForwardDensity (volume.withDensity fun z ↦ ENNReal.ofReal (ρ₀ z)) T_star x) := rfl
+        ouForwardDensity (volume.withDensity fun z ↦ ENNReal.ofReal (ρ₀ z)) T_star x) := by
+  unfold ouReverseTerminalCondDensity; rfl
 
 /-- Lebesgue density identification for the terminal reverse kernel when $\mu_0$ has measurable
 nonnegative density $\rho_0$. -/
@@ -501,7 +501,8 @@ def ouGeneratedTerminalMeasure {d : ℕ} (μ₀ q₀ : Measure (Euc(d)))
 /-- Definitional unfolding of `ouGeneratedTerminalMeasure`. -/
 theorem ouGeneratedTerminalMeasure_def {d : ℕ} (μ₀ q₀ : Measure (Euc(d)))
     [IsFiniteMeasure μ₀] (T_star : ℝ) :
-    ouGeneratedTerminalMeasure μ₀ q₀ T_star = q₀.bind (ouReverseKernel μ₀ T_star 0 T_star) := rfl
+    ouGeneratedTerminalMeasure μ₀ q₀ T_star = q₀.bind (ouReverseKernel μ₀ T_star 0 T_star) := by
+  unfold ouGeneratedTerminalMeasure; rfl
 
 /-- `ouGeneratedTerminalMeasure μ₀ q₀ T_star` is a probability measure whenever `μ₀ ≠ 0` is finite,
 `q₀` is a probability measure, and `T_star > 0`. -/
@@ -545,7 +546,8 @@ theorem ouGeneratedTerminalDensity_def {d : ℕ} (ρ₀ q₀_dens : Euc(d) → �
       ρ₀ y * ∫ x : Euc(d),
         ouTransitionDensity T_star y x *
           (q₀_dens x / ouForwardDensity
-            (volume.withDensity fun z ↦ ENNReal.ofReal (ρ₀ z)) T_star x) ∂volume := rfl
+            (volume.withDensity fun z ↦ ENNReal.ofReal (ρ₀ z)) T_star x) ∂volume := by
+  unfold ouGeneratedTerminalDensity; rfl
 
 /-- Unconditional measure-level terminal law representation: for every finite $\mu_0$ and
 $\sigma$-finite $q_0$,

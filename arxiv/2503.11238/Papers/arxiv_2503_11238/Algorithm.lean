@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. Lakshmanan, "Computational Complexity of
-   Finding Subgroups of a Given Order", arXiv:2503.11238 (v1), https://arxiv.org/abs/2503.11238.
+   Finding Subgroups of a Given Order", arXiv:2503.11238 (v2), https://arxiv.org/abs/2503.11238.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ construction on any finite abelian group via `CommGroup.invariantFactors` and
 `CommGroup.nonempty_mulEquiv_invariantFactors`) and Section 2 / Section 3.5 (the explicit Cayley
 table representation, Algorithm 1 `FindSubgroup` under arbitrary element-selection rules, and
 Theorem 3.3 Main Correctness Result) of K. Lakshmanan, *Computational Complexity of Finding
-Subgroups of a Given Order* (`arXiv:2503.11238v1`).
+Subgroups of a Given Order* (`arXiv:2503.11238v2`).
 
 ## Main declarations
 
@@ -60,7 +60,7 @@ Subgroups of a Given Order* (`arXiv:2503.11238v1`).
 
 ## Source correspondence
 
-- `recnew.tex` (`arXiv:2503.11238v1`):
+- `recnew.tex` (`arXiv:2503.11238v2`):
   - Section 1 & Section 2, lines 46--47 & 117--152 (Cayley table and Algorithm 1 `FindSubgroup`):
     `cayleyTable`, `card_cayleyTable_domain`, `constructSubgroupLe`, `findSubgroupWithAux`,
     `findSubgroupWith`, `findSubgroupRetainedWith`, `findSubgroup`.
@@ -427,7 +427,7 @@ theorem exists_cyclicBasis_and_divisors_card_eq (A : Type*) [CommGroup A] [Finit
 /-- **Counterexample to Equation (232) of Section 3.4**: on the cyclic group
 $A = \mathrm{Multiplicative}(\mathrm{ZMod}\;8)$ ($r = 1, k_0 = 8$) with target divisor
 $m = 2 \mid 8$, choosing $m_0 = 2 \mid 8$ so that $\prod_{j=1}^r (k_j / m_j) = |A| / m = 8 / 2 = 4$
-(as printed in equation (232) of `arXiv:2503.11238v1`) gives
+(as printed in equation (232) of `arXiv:2503.11238v2`) gives
 $|\langle a_0^{m_0} \rangle| = 4 \neq 2 = m$, whereas choosing $m_0 = 4 \mid 8$ so that
 $\prod_{j=1}^r (k_j / m_j) = m = 2$ (equivalently $\prod_{j=1}^r m_j = |A| / m = 4$) gives
 $|\langle a_0^{m_0} \rangle| = 2 = m$. -/

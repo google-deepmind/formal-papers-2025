@@ -24,7 +24,7 @@ import TauCeti.Analysis.ODE.DysonSeries
 # Admissible Controls, Q-Wiener State Dynamics, and Two-Team Nash Equilibrium
 
 Formalizes the stochastic control and cost setup of Sections 1 and 2 (`LQSNDGBGFT.tex`,
-`\label{4-1}`–`\label{4-3}`, `\label{twonash}`) for the linear-quadratic stochastic nonzero-sum
+Eq. (1)–Eq. (4) and Problem 1.1) for the linear-quadratic stochastic nonzero-sum
 differential game between two graphon teams on `JointStateSpace`:
 
 1. **Joint `Q`-Wiener noise (`Papers.«arxiv-2506.11468».IsJointQWiener`)**: grounding
@@ -36,13 +36,13 @@ differential game between two graphon teams on `JointStateSpace`:
    feedback closure.
 3. **Coupled state trajectories (`Papers.«arxiv-2506.11468».IsStateTrajectory`,
    `stateTrajectory`)**: componentwise equivalence between the `JointStateSpace` evolution
-   `\eqref{4-3}` and `\eqref{4-2}`, pathwise uniqueness via Gronwall's inequality, open-loop
+   Eq. (4) and Eq. (3), pathwise uniqueness via Gronwall's inequality, open-loop
    existence via Duhamel's formula, and closed-loop linear feedback existence via the left Dyson
    propagator.
 4. **Expected costs and two-team Nash equilibrium (`Papers.«arxiv-2506.11468».teamCost₁`,
    `teamCost₂`, `controlCost₁`, `controlCost₂`, `IsTwoTeamNashEquilibrium`)**: Hilbert-space
    inner-product and spatial `L²([0, 1])` integral formulations of `J¹` and `J²`, trajectory
-   invariance, and the Nash equilibrium definition of Problem 1.
+   invariance, and the Nash equilibrium definition of Problem 1.1.
 
 ## Main declarations
 
@@ -72,16 +72,17 @@ differential game between two graphon teams on `JointStateSpace`:
 ## Source correspondence
 
 Cites `LQSNDGBGFT.tex` (`arXiv:2506.11468v1`):
-* `\label{4-1}`, `\label{4-2}`, `\label{4-3}`: `IsJointQWiener`, `IsAdmissibleControl`,
-  `IsStateTrajectory`, `isStateTrajectory_iff_components`, `exists_isStateTrajectory`,
-  `stateTrajectory`, `exists_closedLoop_isStateTrajectory`.
-* `\label{twonash}`: `runningCost₁`, `runningCost₂`, `runningCost₁_eq_norm_sq`,
-  `runningCost₂_eq_norm_sq`, `runningCost₁_eq_integral`, `runningCost₂_eq_integral`,
-  `teamCost₁`, `teamCost₂`, `controlCost₁`, `controlCost₂`, `IsTwoTeamNashEquilibrium`.
+* Eq. (1), Eq. (3), Eq. (4) (`LQSNDGBGFT.tex:66–71, 126–131, 177–179`): `IsJointQWiener`,
+  `IsAdmissibleControl`, `IsStateTrajectory`, `isStateTrajectory_iff_components`,
+  `exists_isStateTrajectory`, `stateTrajectory`, `exists_closedLoop_isStateTrajectory`.
+* Problem 1.1 (`LQSNDGBGFT.tex:96–102`): `runningCost₁`, `runningCost₂`,
+  `runningCost₁_eq_norm_sq`, `runningCost₂_eq_norm_sq`, `runningCost₁_eq_integral`,
+  `runningCost₂_eq_integral`, `teamCost₁`, `teamCost₂`, `controlCost₁`, `controlCost₂`,
+  `IsTwoTeamNashEquilibrium`.
 
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -99,6 +100,7 @@ variable {Ω κ₁ κ₂ : Type*} {mΩ : MeasurableSpace Ω}
 /-- Joint `JointStateSpace`-valued `Q`-Wiener process `W = (W¹, W²)` with covariance
 `Q = diagCovOp e₁ lam₁ ⊕ diagCovOp e₂ lam₂`, realized as the cylindrical Hilbert–Schmidt Wiener
 integral of the constant square-root covariance `jointSqrtCovOp` over `[0, T]`. -/
+@[expose]
 def IsJointQWiener (ℱ : Filtration ℝ≥0 mΩ) (μP : Measure Ω)
     (β : κ₁ ⊕ κ₂ → ℝ≥0 → Ω → ℝ) (e₁ : HilbertBasis κ₁ ℝ TeamSpace) {lam₁ : κ₁ → ℝ}
     (hlam₁_nn : ∀ k, 0 ≤ lam₁ k) (hlam₁_sum : Summable lam₁)
@@ -176,6 +178,7 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
 /-- Admissible control set `𝒰_two`: strongly progressive `TeamSpace`-valued processes on `[0, T]`
 whose squared `L²([0, 1])` norm is pathwise a.s. integrable on `[0, T]` with finite expectation. -/
+@[expose]
 def IsAdmissibleControl (ℱ : Filtration ℝ≥0 mΩ) (μP : Measure Ω) (T : ℝ≥0)
     (u : ℝ≥0 → Ω → TeamSpace) : Prop :=
   IsStronglyProgressiveOn ℱ T u ∧
@@ -189,7 +192,7 @@ theorem isAdmissibleControl_def (ℱ : Filtration ℝ≥0 mΩ) (μP : Measure Ω
         (∀ᵐ ω ∂μP, IntegrableOn (fun s : ℝ ↦ ‖u s.toNNReal ω‖ ^ 2) (Set.Icc (0 : ℝ) T)) ∧
         Integrable (fun ω ↦ ∫ s in Set.Icc (0 : ℝ) T, ‖u s.toNNReal ω‖ ^ 2) μP) := rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isAdmissibleControl_iff {ℱ : Filtration ℝ≥0 mΩ} {μP : Measure Ω} {T : ℝ≥0}
     {u : ℝ≥0 → Ω → TeamSpace} :
     IsAdmissibleControl ℱ μP T u ↔
@@ -353,9 +356,9 @@ theorem isAdmissibleControl_feedback {ℱ : Filtration ℝ≥0 mΩ} {μP : Measu
 
 /-- Pathwise strong/mild state trajectory predicate for the coupled linear evolution
 `x_t = x₀ + ∫_0^t (A_ε x_s + B₁ u₁_s + B₂ u₂_s) ds + Σ W_t` on `[0, P.T]`. -/
-def IsStateTrajectory (P : TeamGameParams) (ε : ℝ) (ℱ : Filtration ℝ≥0 mΩ) (μP : Measure Ω)
-    (x₀ : JointStateSpace) (u₁ u₂ : ℝ≥0 → Ω → TeamSpace) (W : ℝ≥0 → Ω → JointStateSpace)
-    (x : ℝ≥0 → Ω → JointStateSpace) : Prop :=
+@[expose] def IsStateTrajectory (P : TeamGameParams) (ε : ℝ) (ℱ : Filtration ℝ≥0 mΩ)
+    (μP : Measure Ω) (x₀ : JointStateSpace) (u₁ u₂ : ℝ≥0 → Ω → TeamSpace)
+    (W : ℝ≥0 → Ω → JointStateSpace) (x : ℝ≥0 → Ω → JointStateSpace) : Prop :=
   HasContinuousSupMoment ℱ μP P.T 2 x ∧
     ∀ᵐ ω ∂μP, ∀ t ≤ P.T,
       x t ω = x₀ +
@@ -376,7 +379,7 @@ theorem isStateTrajectory_def (P : TeamGameParams) (ε : ℝ) (ℱ : Filtration 
                 controlOp₂ P (u₂ s.toNNReal ω))) +
             noiseOp P (W t ω)) := rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isStateTrajectory_iff {P : TeamGameParams} {ε : ℝ} {ℱ : Filtration ℝ≥0 mΩ}
     {μP : Measure Ω} {x₀ : JointStateSpace} {u₁ u₂ : ℝ≥0 → Ω → TeamSpace}
     {W x : ℝ≥0 → Ω → JointStateSpace} :
@@ -1187,11 +1190,13 @@ section CostAndNash
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
 /-- Instantaneous running cost of team 1 in Hilbert-space inner-product form. -/
+@[expose]
 def runningCost₁ (P : TeamGameParams) (ε : ℝ) (x : JointStateSpace) (u₁ u₂ : TeamSpace) : ℝ :=
   ⟪stateCostOp₁ P x, x⟫_ℝ + (1 / 2 : ℝ) * P.R₁₁ * ⟪u₁, u₁⟫_ℝ +
     (1 / 2 : ℝ) * ε * P.R₁₂ * ⟪u₂, u₂⟫_ℝ
 
 /-- Instantaneous running cost of team 2 in Hilbert-space inner-product form. -/
+@[expose]
 def runningCost₂ (P : TeamGameParams) (ε : ℝ) (x : JointStateSpace) (u₁ u₂ : TeamSpace) : ℝ :=
   ⟪stateCostOp₂ P x, x⟫_ℝ + (1 / 2 : ℝ) * P.R₂₂ * ⟪u₂, u₂⟫_ℝ +
     (1 / 2 : ℝ) * ε * P.R₂₁ * ⟪u₁, u₁⟫_ℝ
@@ -1280,6 +1285,7 @@ theorem runningCost₂_eq_integral (P : TeamGameParams) (ε : ℝ) (x : JointSta
 
 /-- Expected total cost functional `J¹` of team 1 evaluated on a trajectory-control triple
 `(x, u₁, u₂)`. -/
+@[expose]
 def teamCost₁ (P : TeamGameParams) (ε : ℝ) (μP : Measure Ω) (x : ℝ≥0 → Ω → JointStateSpace)
     (u₁ u₂ : ℝ≥0 → Ω → TeamSpace) : ℝ :=
   (∫ ω, (∫ t in Set.Icc (0 : ℝ) P.T,
@@ -1288,6 +1294,7 @@ def teamCost₁ (P : TeamGameParams) (ε : ℝ) (μP : Measure Ω) (x : ℝ≥0 
 
 /-- Expected total cost functional `J²` of team 2 evaluated on a trajectory-control triple
 `(x, u₁, u₂)`. -/
+@[expose]
 def teamCost₂ (P : TeamGameParams) (ε : ℝ) (μP : Measure Ω) (x : ℝ≥0 → Ω → JointStateSpace)
     (u₁ u₂ : ℝ≥0 → Ω → TeamSpace) : ℝ :=
   (∫ ω, (∫ t in Set.Icc (0 : ℝ) P.T,
@@ -1309,12 +1316,14 @@ theorem teamCost₂_def (P : TeamGameParams) (ε : ℝ) (μP : Measure Ω)
         ∫ ω, ⟪termCostOp₂ P (x P.T ω), x P.T ω⟫_ℝ ∂μP := rfl
 
 /-- Control-indexed cost functional `J¹(u₁, u₂)` evaluated along the canonical state trajectory. -/
+@[expose]
 def controlCost₁ (P : TeamGameParams) (ε : ℝ) (ℱ : Filtration ℝ≥0 mΩ) (μP : Measure Ω)
     (x₀ : JointStateSpace) (W : ℝ≥0 → Ω → JointStateSpace)
     (u₁ u₂ : ℝ≥0 → Ω → TeamSpace) : ℝ :=
   teamCost₁ P ε μP (stateTrajectory P ε ℱ μP x₀ u₁ u₂ W) u₁ u₂
 
 /-- Control-indexed cost functional `J²(u₁, u₂)` evaluated along the canonical state trajectory. -/
+@[expose]
 def controlCost₂ (P : TeamGameParams) (ε : ℝ) (ℱ : Filtration ℝ≥0 mΩ) (μP : Measure Ω)
     (x₀ : JointStateSpace) (W : ℝ≥0 → Ω → JointStateSpace)
     (u₁ u₂ : ℝ≥0 → Ω → TeamSpace) : ℝ :=
@@ -1362,7 +1371,7 @@ theorem teamCost₂_eq_controlCost₂ {P : TeamGameParams} {ε : ℝ} {ℱ : Fil
 
 /-- Two-team Nash equilibrium condition: `(u₁, u₂)` is admissible and neither team can reduce
 its expected cost by unilaterally deviating to another admissible control. -/
-def IsTwoTeamNashEquilibrium (P : TeamGameParams) (ε : ℝ) (ℱ : Filtration ℝ≥0 mΩ)
+@[expose] def IsTwoTeamNashEquilibrium (P : TeamGameParams) (ε : ℝ) (ℱ : Filtration ℝ≥0 mΩ)
     (μP : Measure Ω) (x₀ : JointStateSpace) (W : ℝ≥0 → Ω → JointStateSpace)
     (u₁ u₂ : ℝ≥0 → Ω → TeamSpace) : Prop :=
   IsAdmissibleControl ℱ μP P.T u₁ ∧
@@ -1383,7 +1392,7 @@ theorem isTwoTeamNashEquilibrium_def (P : TeamGameParams) (ε : ℝ) (ℱ : Filt
         (∀ v₂, IsAdmissibleControl ℱ μP P.T v₂ →
           controlCost₂ P ε ℱ μP x₀ W u₁ u₂ ≤ controlCost₂ P ε ℱ μP x₀ W u₁ v₂)) := rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isTwoTeamNashEquilibrium_iff {P : TeamGameParams} {ε : ℝ} {ℱ : Filtration ℝ≥0 mΩ}
     {μP : Measure Ω} {x₀ : JointStateSpace} {W : ℝ≥0 → Ω → JointStateSpace}
     {u₁ u₂ : ℝ≥0 → Ω → TeamSpace} :

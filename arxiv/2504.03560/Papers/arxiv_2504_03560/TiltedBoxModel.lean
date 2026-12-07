@@ -24,7 +24,7 @@ import TauCeti.Analysis.Calculus.Gradient
 This module constructs an explicit, fully non-degenerate constrained stochastic optimization and
 exponential-tilting importance-sampling instance (`s = 2`, `m = 1`, `r = 1`, `p = 4`, `q = 2`) on
 an explicit `Measure.infinitePi` probability space `(BoxOmega, boxFiltration, boxMeasure)` that
-simultaneously satisfies **every** assumption bundle of `arXiv:2504.03560v2`:
+simultaneously satisfies **every** assumption bundle of `arXiv:2504.03560v3`:
 * `AssumptionSO`, `IsParametricISFamily`, `AssumptionIS`, `AssumptionRegI`, `AssumptionRegII`,
   `AssumptionRegIII`, `IsAdaptiveISSampling`, and `AssumptionRegIV`;
 * Nonempty active and inactive constraint sets at both `θ* = (1, 0)` and `μ* = (1/10)`, with a

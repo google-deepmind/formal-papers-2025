@@ -51,15 +51,15 @@ the realization of the shifted `k`-bonacci sequence `{x_{n+1}}_{n ≥ 1}` as a P
 
 ## Source correspondence
 
-* Definition 3.3 (`\label{defn:PLRSdef}`): `PLRSSignature`, `plrsSeq`, `plrsWordVal`,
-  `IsLegalPLRSWord`, `isLegalPLRSWord_iff`.
-* Remark 3.4 (`\label{rmk:kbonacciPLRS}`): `kbonacciSignature`,
-  `eq_plrsSeq_kbonacciSignature_of_rec`, `isLegalPLRSWord_kbonacciSignature_iff`.
+* Definition 3.3: `PLRSSignature`, `plrsSeq`, `plrsWordVal`, `IsLegalPLRSWord`,
+  `isLegalPLRSWord_iff`.
+* Remark 3.4: `kbonacciSignature`, `eq_plrsSeq_kbonacciSignature_of_rec`,
+  `isLegalPLRSWord_kbonacciSignature_iff`.
 * Definition 3.13 & Kologlu et al. [Theorem 1.3] (line 912): `plrsGreedy`,
   `isLegalPLRSWord_and_plrsWordVal_eq_iff`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_15923
 
@@ -116,11 +116,11 @@ def kbonacciSignature (k : ℕ) (hk : 1 ≤ k) : PLRSSignature where
 
 @[simp, grind =]
 theorem kbonacciSignature_length (k : ℕ) (hk : 1 ≤ k) :
-    (kbonacciSignature k hk).length = k := rfl
+    (kbonacciSignature k hk).length = k := by rfl
 
 @[simp, grind =]
 theorem kbonacciSignature_coeffs (k : ℕ) (hk : 1 ≤ k) (i : Fin (kbonacciSignature k hk).length) :
-    (kbonacciSignature k hk).coeffs i = 1 := rfl
+    (kbonacciSignature k hk).coeffs i = 1 := by rfl
 
 /-- Totalized lookup `c_{i+1}` returning `0` for `i ≥ σ.length`. -/
 def coeffAt (σ : PLRSSignature) (i : ℕ) : ℕ :=
@@ -328,11 +328,11 @@ def plrsWordVal (σ : PLRSSignature) : List ℕ → ℕ
   | x :: xs => x * plrsSeq σ (xs.length + 1) + plrsWordVal σ xs
 
 @[simp, grind =]
-theorem plrsWordVal_nil (σ : PLRSSignature) : plrsWordVal σ [] = 0 := rfl
+theorem plrsWordVal_nil (σ : PLRSSignature) : plrsWordVal σ [] = 0 := by rfl
 
 @[simp, grind =]
 theorem plrsWordVal_cons (σ : PLRSSignature) (x : ℕ) (xs : List ℕ) :
-    plrsWordVal σ (x :: xs) = x * plrsSeq σ (xs.length + 1) + plrsWordVal σ xs := rfl
+    plrsWordVal σ (x :: xs) = x * plrsSeq σ (xs.length + 1) + plrsWordVal σ xs := by rfl
 
 @[grind =]
 theorem plrsWordVal_zero_cons (σ : PLRSSignature) (xs : List ℕ) :

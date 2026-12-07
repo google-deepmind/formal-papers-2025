@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ashish Jha, Valentin Leplat, and Anh Huy
-   Phan, "Market-Driven Subset Selection for Budgeted Training", arXiv:2510.02456 (v1),
-   https://arxiv.org/abs/2510.02456v1. Original paper copyright (c) 2025 the author(s), licensed
+   Phan, "Market-Driven Subset Selection for Budgeted Training", arXiv:2510.02456 (v2),
+   https://arxiv.org/abs/2510.02456v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ public import Papers.arxiv_2510_02456.MarketFramework
 
 This module formalizes Section 4.2 of Ashish Jha, Valentin
 Leplat, and Anh Huy Phan, *"Market-Driven Subset Selection for Budgeted Training"*
-(`arXiv:2510.02456v1`):
+(`arXiv:2510.02456v2`):
 
 1. **Top-$K$ subset predicate and noisy signal model**: `Papers.arxiv_2510_02456.IsTopKSubset`,
    order-preservation equivalence for LMSR prices (`isTopKSubset_lmsrPrice_iff`), the additive
@@ -67,7 +67,7 @@ Leplat, and Anh Huy Phan, *"Market-Driven Subset Selection for Budgeted Training
 
 ## Formalization notes
 
-- In `arXiv:2510.02456v1`, Proposition 4.2 assumes only weak
+- In `arXiv:2510.02456v2`, Proposition 4.2 assumes only weak
   monotonicity of each signal response $f_m$ and writes the subset budget $K$ in the denominator
   of the error bound $\varepsilon = O(\sigma \sqrt{\log(N / \delta) / (K \Gamma^2)})$ (mirroring
   Algorithm 1, which overloaded $K$ for the number of signals). Because itemwise top-$K$ selection

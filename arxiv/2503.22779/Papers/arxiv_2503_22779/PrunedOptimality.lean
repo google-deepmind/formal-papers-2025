@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Junkai Hu, Li Xia, "Policy Optimization and
    Multi-agent Reinforcement Learning for Mean-variance Team Stochastic Games", arXiv:2503.22779
-   (v1), https://arxiv.org/abs/2503.22779v1. Original paper copyright (c) 2025 the author(s),
+   (v3), https://arxiv.org/abs/2503.22779v3. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ This module builds on `Papers.arxiv_2503_22779.PolicyIteration` to formalize Alg
 (Modified MV-MAPI), valid pruned deterministic policy spaces, strict local Nash equilibrium and
 strict local optimality on the product of pruned individual mixed policy spaces, global strict
 local optimality when the tie set is empty, and the simultaneous-deviation counterexample from
-Section 3.3 of `main.tex` (`arXiv:2503.22779v1`) under standard
+Section 3.3 of `main.tex` (`arXiv:2503.22779v3`) under standard
 Lean axioms.
 
 ## Main declarations
@@ -56,7 +56,7 @@ Lean axioms.
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2503.22779v1`):
+`main.tex` (`arXiv:2503.22779v3`):
 * Algorithm `\label{alg:mod_MVMAPI}`: `IsModMvMapiFixedPoint`, `modMvMapiStep`, `modMvMapiIter`,
   `modMvMapi_convergence`.
 * Definition 3 (Section 3.3, L391–393): `IsValidPrunedSpace`.

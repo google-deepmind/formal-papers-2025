@@ -37,13 +37,13 @@ best-approximation estimate (Theorem 3.1) are proved in `HybridConvergence.lean`
 ## Source correspondence
 
 Corresponds to `contact-hybrid-arXiv.tex` (`arXiv:2501.16882v1`):
-* Section 2.2--2.3 (`\label{eq:fem}`, lines 271--348):
+* Section 2.2--2.3 (eq. (33), lines 271--348):
   `isMinOn_augmentedLagrangian_iff_forall_formA_eq`.
-* Section 3.1 (`\label{eq:b-coer-i}`--`\label{eq:c-cont-b}`, lines 388--436):
+* Section 3.1 (eqs. (46)--(52), lines 388--436):
   `formBi_monotonicity`, `abs_formBi_sub_le`, `formB_monotonicity`, `abs_formB_sub_le`,
   `abs_formC_le`, `formBi_self_lower_bound`, `formB_self_lower_bound`,
   `stressSeminormSq_le_activeEnergyNormSq`.
-* Section 3.2 (Proposition 3.1 stability, `\label{eq:galort}`, lines 441--588):
+* Section 3.2 (Proposition 3.1 stability, eq. (68), lines 441--588):
   `exact_consistency_formA`, `galerkin_orthogonality`, `discrete_stability_estimate`,
   `discrete_stability_estimate_uniform`.
 
@@ -56,7 +56,7 @@ proof at line 466), and line 491 writes `\| DS_i(\bfv) \|^2_{H_h^{-1/2}}` with a
 `C_1 < \gamma_0` (with counterexamples at `\gamma_0 = C_1` in `ContactCounterexamples.lean`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

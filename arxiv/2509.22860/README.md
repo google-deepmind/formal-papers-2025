@@ -1,5 +1,7 @@
 # Ringleader ASGD (`arxiv-2509.22860`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Artavazd Maranjyan and Peter Richtárik, *"Ringleader ASGD: The First Asynchronous SGD with Optimal Time Complexity under Data Heterogeneity"* (ICLR 2026, `arXiv:2509.22860v3`).
 
 ## Formalization Notes

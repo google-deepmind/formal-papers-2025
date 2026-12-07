@@ -29,7 +29,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.Periodic
 # Explicit Euler Discretization, Phase-Invariant Objective, and Benchmark States
 
 This module formalizes under standard Lean axioms Section 4 of Eugenio Pozzoli and Alessandro
-Scagliotti, *Approximation of diffeomorphisms for quantum state transfers* (`arXiv:2503.14450v1`):
+Scagliotti, *Approximation of diffeomorphisms for quantum state transfers* (`arXiv:2503.14450v3`):
 the piecewise-constant control subspace $\mathcal{U}^M \subset L^2([0, 1], \mathbb{R}^3)$, the
 explicit Euler evolution recurrence and terminal circle diffeomorphism
 $F_u^1 \in \mathrm{Diff}^0(\mathbb{T})$, uniform convergence of explicit Euler to the exact
@@ -41,7 +41,8 @@ benchmark states $\psi_0, \psi_1', \psi_1''$.
 
 * `Papers.«arxiv-2503.14450».paperGridSteps`, `Papers.«arxiv-2503.14450».paperStepSize`,
   `Papers.«arxiv-2503.14450».paperLatticeSize`, `Papers.«arxiv-2503.14450».paperAlpha`,
-  `Papers.«arxiv-2503.14450».paperStepEta`: numerical experiment parameters from Section 4.
+  `Papers.«arxiv-2503.14450».paperStepEta`: numerical experiment parameters from Section 4
+  (`main.tex:442, 462, 466, 476`; `paperStepEta` is preserved from an earlier preprint revision).
 * `Papers.«arxiv-2503.14450».piecewiseGridCtrlFun`, `Papers.«arxiv-2503.14450».piecewiseGridCtrl`,
   `Papers.«arxiv-2503.14450».piecewiseGridSubspace`,
   `Papers.«arxiv-2503.14450».isClosed_piecewiseGridSubspace`: piecewise-constant control embedding
@@ -64,16 +65,18 @@ benchmark states $\psi_0, \psi_1', \psi_1''$.
 
 ## Source correspondence
 
-* `main.tex`, Section 4 (`\label{sec:numerics}`, lines 404–486):
-  Section 4.1 (`\eqref{eq:discr_evol}`, lines 409–433) and Section 4.2 (`\eqref{eq:obj_funct_num}`,
-  Remark 6, `\eqref{eq:psi_cos_2x}`, `\eqref{eq:psi_cos_3x}`, lines 434–486).
+* `main.tex`, Section 4 (lines 435–516):
+  Section 4.1 (Eq. (4.1), lines 440–463) and Section 4.2 (Eq. (4.2),
+  Remark 6, Eq. (4.3), Eq. (4.4), lines 465–516).
 
 ## Formalization notes
 
-In Section 4.1 (`main.tex:411, 431`), the discretization is stated with $M = 65$ equi-spaced nodes
-$t_0 = 0, \dots, t_M = 1$ and step size $h = t_k - t_{k-1} = 2^{-6}$
-(whereas $64 \cdot 2^{-6} = 1$). All definitions and theorems here are parameterized over general
-$(M, h)$ so that every statement is exact.
+In Section 4.1 (`main.tex:442, 462`), the discretization is stated with $M = 961$ equi-spaced nodes
+$t_0 = 0, \dots, t_M = 1$ and step size $h = t_k - t_{k-1} = 2^{-6}/15$
+(whereas $960 \cdot (2^{-6}/15) = 1$). All definitions and theorems here are parameterized over
+general $(M, h)$ so that every statement is exact. `paperStepEta` ($\eta = 1.25 \cdot 10^{-4}$)
+from an earlier preprint revision is preserved for API continuity, whereas `arXiv:2503.14450v3`
+(`main.tex:482`) uses Damped-BFGS with Wolfe line-search conditions.
 -/
 
 public section
@@ -87,21 +90,21 @@ namespace Papers.arxiv_2503_14450
 
 /-! ### 1. Experimental Constants and Piecewise-Constant Control Subspace $\mathcal{U}^M$ -/
 
-/-- Number of grid steps $M = 65$ used in the numerical discretization (`main.tex:411`). -/
-@[expose] def paperGridSteps : ℕ := 65
+/-- Number of grid steps $M = 961$ used in the numerical discretization (`main.tex:442`). -/
+@[expose] def paperGridSteps : ℕ := 961
 
-/-- Time step size $h = 2^{-6}$ used in the explicit Euler scheme (`main.tex:411, 431`). -/
-@[expose] def paperStepSize : ℝ := (2 : ℝ) ^ (-6 : ℤ)
+/-- Time step size $h = 2^{-6}/15$ used in the explicit Euler scheme (`main.tex:442, 462`). -/
+@[expose] def paperStepSize : ℝ := (2 : ℝ) ^ (-6 : ℤ) / 15
 
 /-- Positivity of `paperStepSize`. -/
 theorem paperStepSize_pos : 0 < paperStepSize := by
   dsimp [paperStepSize]
   positivity
 
-/-- Number of lattice points $N = 628$ on $\mathbb{T}$ (`main.tex:435`). -/
+/-- Number of lattice points $N = 628$ on $\mathbb{T}$ (`main.tex:466`). -/
 @[expose] def paperLatticeSize : ℕ := 628
 
-/-- $L^2$-regularization weight $\alpha = 10^{-7}$ (`main.tex:445`). -/
+/-- $L^2$-regularization weight $\alpha = 10^{-7}$ (`main.tex:476`). -/
 @[expose] def paperAlpha : ℝ := (10 : ℝ) ^ (-7 : ℤ)
 
 /-- Positivity of `paperAlpha`. -/
@@ -109,7 +112,9 @@ theorem paperAlpha_pos : 0 < paperAlpha := by
   dsimp [paperAlpha]
   positivity
 
-/-- Gradient-descent step size $\eta = 1.25 \cdot 10^{-4}$ (`main.tex:451`). -/
+/-- Legacy fixed gradient-descent step size $\eta = 1.25 \cdot 10^{-4}$ from an earlier preprint
+revision (preserved for API compatibility; `arXiv:2503.14450v3` at `main.tex:482` uses Damped-BFGS
+with Wolfe line-search conditions). -/
 @[expose] def paperStepEta : ℝ := 125 / 1000000
 
 /-- Positivity of `paperStepEta`. -/
@@ -207,7 +212,7 @@ theorem piecewiseGridCtrl_zero (M : ℕ) (h : ℝ) : piecewiseGridCtrl M h 0 = 0
   map_zero (piecewiseGridCtrl M h)
 
 /-- Finite-dimensional piecewise-constant control subspace
-$\mathcal{U}^M \subset L^2([0, 1], \mathbb{R}^3)$ (`main.tex:415–419`). -/
+$\mathcal{U}^M \subset L^2([0, 1], \mathbb{R}^3)$ (`main.tex:443–451`). -/
 @[expose] def piecewiseGridSubspace (M : ℕ) (h : ℝ) : Submodule ℝ ControlSpace :=
   LinearMap.range (piecewiseGridCtrl M h)
 
@@ -219,7 +224,7 @@ theorem mem_piecewiseGridSubspace_iff (M : ℕ) (h : ℝ) (u : ControlSpace) :
   Iff.rfl
 
 /-- The finite-dimensional piecewise-constant control subspace $\mathcal{U}^M$ is topologically
-closed in $L^2([0, 1], \mathbb{R}^3)$ (`main.tex:287, 412`). -/
+closed in $L^2([0, 1], \mathbb{R}^3)$ (`main.tex:307, 443`). -/
 theorem isClosed_piecewiseGridSubspace (M : ℕ) (h : ℝ) :
     IsClosed (piecewiseGridSubspace M h : Set ControlSpace) :=
   Submodule.isClosed_of_finiteDimensional (LinearMap.range (piecewiseGridCtrl M h))
@@ -227,7 +232,7 @@ theorem isClosed_piecewiseGridSubspace (M : ℕ) (h : ℝ) :
 /-! ### 2. Explicit Euler Evolution Scheme and Terminal Diffeomorphism $F_u^1$ -/
 
 /-- Single explicit Euler step lift $x \mapsto x + h\,G(x, w)$ on $\mathbb{R}$
-(`\eqref{eq:discr_evol}`). -/
+(Eq. (4.1)). -/
 @[expose] def eulerStepLift (h : ℝ) (w : EuclideanSpace ℝ (Fin 3)) (x : ℝ) : ℝ :=
   x + h * ctrlAffineField w x
 
@@ -311,7 +316,7 @@ theorem deriv_eulerStepLift_pos {h : ℝ} {w : EuclideanSpace ℝ (Fin 3)} (hh :
     exact (mul_le_mul_of_nonneg_left (abs_deriv_ctrlAffineField_le w x) hh).trans_lt hw
   linarith [(abs_lt.mp habs).1]
 
-/-- Partial $k$-step explicit Euler lift $x_k$ (`\eqref{eq:discr_evol}`) starting from $x_0$. -/
+/-- Partial $k$-step explicit Euler lift $x_k$ (Eq. (4.1)) starting from $x_0$. -/
 @[expose] def eulerFlowLiftPartial (M : ℕ) (h : ℝ) (w : Fin M → EuclideanSpace ℝ (Fin 3)) :
     ℕ → ℝ → ℝ
   | 0, x₀ => x₀
@@ -327,7 +332,7 @@ theorem eulerFlowLiftPartial_zero (M : ℕ) (h : ℝ) (w : Fin M → EuclideanSp
     (x₀ : ℝ) :
     eulerFlowLiftPartial M h w 0 x₀ = x₀ := rfl
 
-/-- Step recurrence `x_{k+1} = x_k + h G(x_k, w_k)` for `k < M` (`\eqref{eq:discr_evol}`). -/
+/-- Step recurrence `x_{k+1} = x_k + h G(x_k, w_k)` for `k < M` (Eq. (4.1)). -/
 @[simp]
 theorem eulerFlowLiftPartial_succ_of_lt {M : ℕ} (h : ℝ)
     (w : Fin M → EuclideanSpace ℝ (Fin 3)) {k : ℕ} (hk : k < M) (x₀ : ℝ) :
@@ -335,7 +340,7 @@ theorem eulerFlowLiftPartial_succ_of_lt {M : ℕ} (h : ℝ)
       eulerStepLift h (w ⟨k, hk⟩) (eulerFlowLiftPartial M h w k x₀) := by
   simp [eulerFlowLiftPartial, hk]
 
-/-- Terminal $M$-step explicit Euler lift $x_M$ (`\eqref{eq:discr_evol}`, `main.tex:428–432`). -/
+/-- Terminal $M$-step explicit Euler lift $x_M$ (Eq. (4.1), `main.tex:458–463`). -/
 @[expose] def eulerFlowLift (M : ℕ) (h : ℝ) (w : Fin M → EuclideanSpace ℝ (Fin 3))
     (x₀ : ℝ) : ℝ :=
   eulerFlowLiftPartial M h w M x₀
@@ -408,7 +413,7 @@ theorem deriv_eulerFlowLiftPartial (M : ℕ) (h : ℝ) (w : Fin M → EuclideanS
         ih hk_lt.le, Fin.prod_univ_castSucc, mul_comm]
       rfl
 
-/-- Product Jacobian formula for the terminal explicit Euler lift (`main.tex:445`):
+/-- Product Jacobian formula for the terminal explicit Euler lift (`main.tex:476`):
 $\partial_{x_0} \tilde{F}_u^1(x_0) = \prod_{j=0}^{M-1} (1 + h\,\partial_x G(x_j, w_j))$. -/
 theorem deriv_eulerFlowLift (M : ℕ) (h : ℝ) (w : Fin M → EuclideanSpace ℝ (Fin 3)) (x₀ : ℝ) :
     deriv (eulerFlowLift M h w) x₀ =
@@ -432,7 +437,7 @@ theorem deriv_eulerFlowLift_pos (M : ℕ) {h : ℝ} {w : Fin M → EuclideanSpac
   deriv_eulerFlowLiftPartial_pos M hh hw le_rfl x₀
 
 /-- Discrete terminal-time circle diffeomorphism $F_u^1 \in \mathrm{Diff}^0(\mathbb{T})$ induced by
-the explicit Euler scheme `\eqref{eq:discr_evol}` (`main.tex:432`). -/
+the explicit Euler scheme Eq. (4.1) (`main.tex:463`). -/
 @[expose] def eulerFlowDiffZero (M : ℕ) (h : ℝ) (w : Fin M → EuclideanSpace ℝ (Fin 3))
     (hh : 0 ≤ h) (hw : ∀ k : Fin M, h * (|w k 1| + 2 * |w k 2|) < 1) : DiffZero :=
   diffZeroOfLift (eulerFlowLift M h w) (contDiff_eulerFlowLift M h w)
@@ -861,7 +866,7 @@ theorem tendsto_eulerFlowLift_piecewiseGridCtrl
 ($\theta = 0$ Phase Optimality) -/
 
 /-- Empirical lattice measure $\mu_N = \frac{1}{N} \sum_{j=1}^N \delta_{x_j}$ on $\mathbb{T}$
-(`main.tex:366, 435`). -/
+(`main.tex:392, 466`). -/
 @[expose] def empiricalTorusMeasure (N : ℕ) (pts : Fin N → Torus1) : Measure Torus1 :=
   ((N : ℝ≥0∞)⁻¹) • ∑ j : Fin N, Measure.dirac (pts j)
 
@@ -891,7 +896,7 @@ theorem integral_empiricalTorusMeasure (N : ℕ) (pts : Fin N → Torus1) (f : T
         integral_dirac, ih]
 
 /-- Equi-spaced lattice points $x_j = j \cdot \mathrm{step} \bmod 2\pi$ on $\mathbb{T}$
-(`main.tex:435`). -/
+(`main.tex:466`). -/
 @[expose] def equiSpacedTorusLattice (N : ℕ) (step : ℝ) (j : Fin N) : Torus1 :=
   (((j : ℝ) * step : ℝ) : Torus1)
 
@@ -904,7 +909,7 @@ theorem equiSpacedTorusLattice_apply (N : ℕ) (step : ℝ) (j : Fin N) :
 $\mathcal{J}_N^\alpha(u) = \frac{\alpha}{2} \|u\|_{L^2}^2 +
 \int_{\mathbb{T}} \big\lvert \lvert D F_u^1 \rvert^{1/2} (\psi_0 \circ F_u^1) -
 \psi_1 \big\rvert^2 \, d\nu$ without the global-phase minimization
-(`\eqref{eq:obj_funct_num}`, `main.tex:439–444`). -/
+(Eq. (4.2), `main.tex:469–476`). -/
 @[expose] def numDiscreteFunctional (M : ℕ) (h α : ℝ) (ν : Measure Torus1)
     (ψ₀ ψ₁ : Torus1 → ℂ) (w : Fin M → EuclideanSpace ℝ (Fin 3))
     (hh : 0 ≤ h) (hw : ∀ k : Fin M, h * (|w k 1| + 2 * |w k 2|) < 1) : ℝ :=
@@ -941,7 +946,7 @@ private lemma norm_sq_real_sub_exp_mul_real (u v θ : ℝ) :
     _ = u ^ 2 - 2 * u * v * Real.cos θ + v ^ 2 * (Real.cos θ ^ 2 + Real.sin θ ^ 2) := by ring
     _ = u ^ 2 - 2 * u * v * Real.cos θ + v ^ 2 := by rw [Real.cos_sq_add_sin_sq, mul_one]
 
-/-- **Remark 6 (`main.tex:446–449`)**: for any measure $\nu$ on $\mathbb{T}$ and any nonnegative
+/-- **Remark 6 (`main.tex:477–480`)**: for any measure $\nu$ on $\mathbb{T}$ and any nonnegative
 real-valued measurable functions $a, b \colon \mathbb{T} \to [0, \infty)$ with
 $a^2, b^2 \in L^1(\nu)$, the phase-shifted $L^2(\nu)$ mismatch
 $\int_{\mathbb{T}} \lvert a(x) - e^{i\theta} b(x) \rvert^2 \, d\nu(x)$ attains its global minimum
@@ -1029,7 +1034,7 @@ private lemma norm_sq_toLp_torus1_vol_eq_intervalIntegral (g : C(Torus1, ℂ)) :
   rw [zero_add] at hp
   exact hp.symm
 
-/-- Ground state $\psi_0(x) = \frac{1}{\sqrt{2\pi}}$ on $\mathbb{T}$ (`main.tex:436`). -/
+/-- Ground state $\psi_0(x) = \frac{1}{\sqrt{2\pi}}$ on $\mathbb{T}$ (`main.tex:467`). -/
 @[expose] def groundStateCMap : C(Torus1, ℂ) :=
   ContinuousMap.const Torus1 (((Real.sqrt (2 * Real.pi))⁻¹ : ℝ) : ℂ)
 
@@ -1077,7 +1082,7 @@ private lemma continuous_targetStateCosAbsLift : Continuous targetStateCosAbsLif
   continuous_const.mul (continuous_abs.comp Real.continuous_cos)
 
 /-- First benchmark target state $\psi_1'(x) = \frac{1}{\sqrt{\pi}} \lvert \cos(x) \rvert$ on
-$\mathbb{T}$ (`\eqref{eq:psi_cos_2x}`, `main.tex:457`). -/
+$\mathbb{T}$ (Eq. (4.3), `main.tex:487–489`). -/
 def targetStateCosAbs : C(Torus1, ℂ) where
   toFun := targetStateCosAbsComplexLift_periodic.lift
   continuous_toFun :=
@@ -1104,7 +1109,7 @@ theorem targetStateCosAbs_re_nonneg (x : Torus1) : 0 ≤ (targetStateCosAbs x).r
   positivity
 
 /-- Unit $L^2(\mathbb{T}, \mathrm{vol})$ normalization $\|\psi_1'\|_{L^2} = 1$ for
-`targetStateCosAbs` (`\eqref{eq:psi_cos_2x}`). -/
+`targetStateCosAbs` (Eq. (4.3)). -/
 theorem norm_targetStateCosAbs_toLp :
     ‖ContinuousMap.toLp 2 (volume : Measure Torus1) ℂ targetStateCosAbs‖ = 1 := by
   have hcos_int : ∫ x in (0 : ℝ)..2 * Real.pi, Real.cos x ^ 2 = Real.pi := by
@@ -1161,7 +1166,7 @@ private lemma contDiff_targetStateCos3xRealLift :
 
 /-- Real-valued version of the second benchmark target state
 $\psi_1''(x) = \frac{1}{\sqrt{2\pi}} \sqrt{1 + \frac{4}{5}\cos(3x)}$ on $\mathbb{T}$
-(`\eqref{eq:psi_cos_3x}`, `main.tex:461`). -/
+(Eq. (4.4), `main.tex:491–493`). -/
 def targetStateCos3xReal : C(Torus1, ℝ) where
   toFun := targetStateCos3xRealLift_periodic.lift
   continuous_toFun :=
@@ -1193,7 +1198,7 @@ theorem targetStateCos3xReal_pos (x : Torus1) : 0 < targetStateCos3xReal x := by
 
 /-- Complex-valued second benchmark target state
 $\psi_1''(x) = \frac{1}{\sqrt{2\pi}} \sqrt{1 + \frac{4}{5}\cos(3x)}$ on $\mathbb{T}$
-(`\eqref{eq:psi_cos_3x}`, `main.tex:461`). -/
+(Eq. (4.4), `main.tex:491–493`). -/
 def targetStateCos3x : C(Torus1, ℂ) where
   toFun x := (targetStateCos3xReal x : ℂ)
   continuous_toFun := Complex.continuous_ofReal.comp targetStateCos3xReal.continuous
@@ -1214,7 +1219,7 @@ theorem targetStateCos3x_re_pos (x : Torus1) : 0 < (targetStateCos3x x).re :=
   targetStateCos3xReal_pos x
 
 /-- Unit $L^2(\mathbb{T}, \mathrm{vol})$ normalization $\|\psi_1''\|_{L^2} = 1$ for
-`targetStateCos3x` (`\eqref{eq:psi_cos_3x}`). -/
+`targetStateCos3x` (Eq. (4.4)). -/
 theorem norm_targetStateCos3x_toLp :
     ‖ContinuousMap.toLp 2 (volume : Measure Torus1) ℂ targetStateCos3x‖ = 1 := by
   have hint_cos3 :
@@ -1251,7 +1256,7 @@ theorem norm_targetStateCos3x_toLp :
   exact (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp (hsq.trans (one_pow 2).symm)
 
 /-- Moser's theorem guarantees an exact diffeomorphism $P \in \mathrm{Diff}^0(\mathbb{T})$ steering
-the ground state $\psi_0$ to the smooth positive benchmark state $\psi_1''$ (`main.tex:437`). -/
+the ground state $\psi_0$ to the smooth positive benchmark state $\psi_1''$ (`main.tex:468`). -/
 theorem exists_diffZero_ground_to_targetStateCos3x :
     ∃ P : DiffZero, ∀ x : Torus1,
       (jacobianDiffZero P x).sqrt * (groundStateCMap (P.1 x)).re = targetStateCos3xReal x := by

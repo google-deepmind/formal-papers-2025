@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leonhard Grosse, Sara Saeidian, Tobias J.
    Oechtering, Mikael Skoglund, "Bounds on the privacy amplification of arbitrary channels via
-   the contraction of $f_α$-divergence", arXiv:2501.11473 (v1),
+   the contraction of $f_α$-divergence", arXiv:2501.11473 (v4),
    https://arxiv.org/abs/2501.11473. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ Formalizes the infinite-order Rényi limit for discrete mechanisms, the equivale
 Rényi local differential privacy and pure local differential privacy, the cross-channel
 $f_\alpha$-divergence strong data processing inequality via Pinsker and reverse Pinsker bounds,
 and the Rényi local differential privacy post-processing amplification theory and uniform
-block-channel cascade analysis of `arXiv:2501.11473v1` (Sections I, V, and VI).
+block-channel cascade analysis of `arXiv:2501.11473v4` (Sections I, V, and VI).
 
 ## Main declarations
 
@@ -60,7 +60,7 @@ block-channel cascade analysis of `arXiv:2501.11473v1` (Sections I, V, and VI).
 
 ## Source correspondence
 
-From `arXiv:2501.11473v1`:
+From `arXiv:2501.11473v4`:
 * `sections/intro.tex` (lines 13–15) and `sections/privacyexample.tex` (Footnote 1, line 2):
   `maxDiv_pmf_toReal_eq_max_log_ratio`, `tendsto_renyiDiv_row_atTop_eq_max_log_ratio`,
   `exists_finite_rldp_iff_exists_pureDP`, `exists_finite_rldp_iff_exists_pureDP_iff_all_pos`,

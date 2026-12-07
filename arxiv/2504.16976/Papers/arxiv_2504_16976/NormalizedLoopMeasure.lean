@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yves Le Jan, "Loop clusters on complete
-   graphs", arXiv:2504.16976 (v1), https://arxiv.org/abs/2504.16976. Original copyright (c)
+   graphs", arXiv:2504.16976 (v2), https://arxiv.org/abs/2504.16976. Original copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -60,7 +60,7 @@ unit conductances and constant killing rate `κ > 0`:
 ## Source correspondence
 
 Corresponds to Section 4 of `completeloops3-1.tex`
-(`arXiv:2504.16976v1`, lines 260–261):
+(`arXiv:2504.16976v2`, lines 260–261):
 * Line 260: total loop mass `|ν_n|` on `K_n` and its asymptotic equivalence `|ν_n| ~ log(n / κ)`.
 * Line 261: convergence in distribution of `u(l) = log(|l|) / log(n)` under the normalized loop
   measure `ν̄_n` toward the uniform distribution on `[0, 1]` (Chang, Theorem 1.2).

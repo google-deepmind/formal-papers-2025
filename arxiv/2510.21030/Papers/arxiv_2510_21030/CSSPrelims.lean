@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: En-Jui Chang, "Overlapped-repetition Shor
-   codes achieving fourfold asymptotic rate", arXiv:2510.21030 (v1),
-   https://arxiv.org/abs/2510.21030v1. Original paper copyright (c) 2025 the author(s), licensed
+   codes achieving fourfold asymptotic rate", arXiv:2510.21030 (v2),
+   https://arxiv.org/abs/2510.21030v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 This module establishes the foundational Pauli relations, operational CSS quantum error-correction
 definitions and theorems, reusable CSS parameter-computation helpers, and the general
 `[[d^2, 1, d]]` Shor CSS code for En-Jui Chang, *"Overlapped-repetition Shor codes achieving
-fourfold asymptotic rate"* (`arXiv:2510.21030v1`), Sections I and II, under standard Lean axioms.
+fourfold asymptotic rate"* (`arXiv:2510.21030v2`), Sections I and II, under standard Lean axioms.
 
 All declarations are built on the canonical upstream carriers `QuantumCoding.CSSCode`,
 `QuantumInformation.PauliString`, `QuantumInformation.QubitSpace`, and `TauCeti.LinearCode`.

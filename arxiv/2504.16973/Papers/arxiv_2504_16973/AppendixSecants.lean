@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jozsef Solymosi, "On the Turán number of the $G_{3\times 3}$ in linear hypergraphs",
-arXiv:2504.16973v1, https://arxiv.org/abs/2504.16973. Original paper copyright (c) 2025 Jozsef
+arXiv:2504.16973v3, https://arxiv.org/abs/2504.16973. Original paper copyright (c) 2025 Jozsef
 Solymosi, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ import Mathlib.Tactic.FieldSimp
 
 Formalization of the finite affine geometry objects from the Appendix
 (`main.tex`, lines 295--346) of József Solymosi,
-*On the Turán number of the $G_{3\times 3}$ in linear hypergraphs* (`arXiv:2504.16973v1`):
+*On the Turán number of the $G_{3\times 3}$ in linear hypergraphs* (`arXiv:2504.16973v3`):
 
 1. **Affine lines and parabolas in $AG(2, q) = F \times F$**: `verticalLine`, `nonVerticalLine`,
    and equivalence with canonical `Finset.affineLines F (F × F)` from

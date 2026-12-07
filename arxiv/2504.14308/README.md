@@ -1,5 +1,7 @@
 # The Schur Complements for $SDD_1$ Matrices and Their Application to Linear Complementarity Problems
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical results in Yang Hu, Jianzhou Liu, and Wenlong Zeng, *The Schur complements for $SDD_{1}$ matrices and their application to linear complementarity problems* (`arXiv:2504.14308v1`).
 
 ## Formalization Notes

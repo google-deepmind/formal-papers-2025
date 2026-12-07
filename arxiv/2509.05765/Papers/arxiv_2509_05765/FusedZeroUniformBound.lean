@@ -9,13 +9,14 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 public import Papers.arxiv_2509_05765.FusedZeroProxRegular
+
+import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 
 /-!
 # Uniform Nonzero-Magnitude Lower Bound for Fused Zero-Norm Proximal Mappings
 
-Formalizes the uniform nonzero-magnitude lower bound `\eqref{eq-uniform-lb}`
+Formalizes the uniform nonzero-magnitude lower bound `Eq. (32)`
 (`[Wu–Pan–Yang, JMLR 25 (2024), Lemma 8]`) for proximal minimizers of
 `g(x) = λ ‖x‖₀ + λ₀ ‖B x‖₀ + δ_{[l, u]}(x)` (`0 ∈ int [l, u]`) from Yuqia Wu, Pengcheng Wu,
 Yaohua Hu, Shaohua Pan, and Xiaoqi Yang, *A Globalized Semismooth Newton Method for Prox-regular
@@ -26,7 +27,7 @@ Optimization Problems* (`arXiv:2509.05765v1`), proved self-containedly under sta
 - `uniform_lb_fusedZeroMatrixBoxReg_ball`: uniform positive lower bound `ν > 0` on
   `minSupportAbs x` (when `0 < λ`) and `minSupportAbs (B x)` (when `0 < λ₀`) across all
   `u₀ ∈ closedBall 0 R` and `x ∈ 𝒫_γ g(u₀)`.
-- `uniform_lb_pgMap_fusedZeroMatrixBoxReg`: specialization `\eqref{eq-uniform-lb}` to the
+- `uniform_lb_pgMap_fusedZeroMatrixBoxReg`: specialization `Eq. (32)` to the
   proximal-gradient mapping `𝒯_*` around `xBar ∈ O` when `0 < λ` and `0 < λ₀`.
 -/
 
@@ -37,7 +38,7 @@ namespace Papers.arxiv_2509_05765
 open Filter Set VariationalAnalysis
 open scoped Topology ENNReal NNReal RealInnerProductSpace
 
-/-! ### Uniform Nonzero-Magnitude Lower Bound `\eqref{eq-uniform-lb}` -/
+/-! ### Uniform Nonzero-Magnitude Lower Bound `Eq. (32)` -/
 
 section UniformLowerBound
 
@@ -431,7 +432,7 @@ theorem uniform_lb_fusedZeroMatrixBoxReg_ball {lam lam₀ γ R : ℝ} (hlam : 0 
       rw [toReal_fusedZeroMatrixBoxReg_of_mem hz_box, toReal_fusedZeroMatrixBoxReg_of_mem hx_box]
       linarith
 
-/-- Uniform nonzero-magnitude lower bound `\eqref{eq-uniform-lb}` (`[Wu–Pan–Yang 2024, Lemma 8]`)
+/-- Uniform nonzero-magnitude lower bound `Eq. (32)` (`[Wu–Pan–Yang 2024, Lemma 8]`)
 for the proximal-gradient mapping `𝒯_*` when `0 < λ` and `0 < λ₀`. -/
 theorem uniform_lb_pgMap_fusedZeroMatrixBoxReg {O : Set (EuclideanSpace ℝ (Fin n))}
     {f : EuclideanSpace ℝ (Fin n) → ℝ} {L L₂ lam lam₀ lTilde : ℝ}

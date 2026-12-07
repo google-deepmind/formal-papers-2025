@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Getter, "Digital implementations of
-   deep feature extractors are intrinsically informative", arXiv:2502.15004 (v1),
+   deep feature extractors are intrinsically informative", arXiv:2502.15004 (v3),
    https://arxiv.org/abs/2502.15004, DOI: https://doi.org/10.1109/SampTA64769.2025.11133552.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,14 +24,14 @@ import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 
 Formalizes Section III.A, Section III.B (Assumption III.1 and Theorem III.2), and Appendix C of
 Max Getter, *"Digital implementations of deep feature extractors are intrinsically informative"*
-(`arXiv:2502.15004v1`): filter banks `LCAFilterBank`, equivalence of the semi-discrete Parseval
+(`arXiv:2502.15004v3`): filter banks `LCAFilterBank`, equivalence of the semi-discrete Parseval
 frame condition (Eq. (7)) and the Littlewood–Paley condition (Eq. (8)), the induced LCA scattering
 CNN `LCAFilterBank.toFeatureExtractor` with exact energy conservation and nonexpansiveness, the
 frequency gap $\Gamma_\Psi$ and Assumption III.1, Appendix C (Eqs. (14)–(15)), and Theorem III.2
 for compact and finite LCA groups.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter MeasureTheory Set Topology
@@ -67,11 +67,11 @@ variable {G : Type u} [CommGroup G] [TopologicalSpace G] [MeasurableSpace G]
   {μG : Measure G} {ι : Type v} [Countable ι]
 
 /-- The $L^1$ Fourier transform $\widehat{\chi} : \widehat{G} \to \mathbb{C}$ of $\chi$. -/
-def χHat (B : LCAFilterBank μG ι) : PontryaginDual G → ℂ :=
+@[expose] def χHat (B : LCAFilterBank μG ι) : PontryaginDual G → ℂ :=
   PontryaginDual.l1FourierTransform μG B.χ
 
 /-- The $L^1$ Fourier transform $\widehat{\psi}_i : \widehat{G} \to \mathbb{C}$ of $\psi_i$. -/
-def ψHat (B : LCAFilterBank μG ι) (i : ι) : PontryaginDual G → ℂ :=
+@[expose] def ψHat (B : LCAFilterBank μG ι) (i : ι) : PontryaginDual G → ℂ :=
   PontryaginDual.l1FourierTransform μG (B.ψ i)
 
 /-- Continuity of $\widehat{\chi}$ on $\widehat{G}$. -/
@@ -84,7 +84,7 @@ theorem continuous_ψHat [T2Space G] [BorelSpace G] [μG.Regular] (B : LCAFilter
 
 /-- The **frequency gap** $\Gamma_\Psi := \widehat{G} \setminus \bigcup_{\psi \in \Psi}
 \{\xi \in \widehat{G} \mid \widehat{\psi}(\xi) \ne 0\}$ (Assumption III.1, line 333). -/
-def frequencyGap (B : LCAFilterBank μG ι) : Set (PontryaginDual G) :=
+@[expose] def frequencyGap (B : LCAFilterBank μG ι) : Set (PontryaginDual G) :=
   (⋃ i : ι, Function.support (B.ψHat i))ᶜ
 
 /-- A character $\xi \in \widehat{G}$ lies in $\Gamma_\Psi$ iff $\widehat{\psi}_i(\xi) = 0$ for all
@@ -99,7 +99,7 @@ theorem isClosed_frequencyGap [T2Space G] [BorelSpace G] [μG.Regular] (B : LCAF
   exact isOpen_iUnion fun i ↦ (B.continuous_ψHat i).isOpen_support
 
 /-- **Assumption III.1** (Section III.B, lines 331–334): $\Gamma_\Psi \in \mathcal{N}(1)$. -/
-def HasFrequencyGapNeighborhood (B : LCAFilterBank μG ι) : Prop :=
+@[expose] def HasFrequencyGapNeighborhood (B : LCAFilterBank μG ι) : Prop :=
   B.frequencyGap ∈ 𝓝 (1 : PontryaginDual G)
 
 /-- Under Assumption III.1, the trivial character $1 \in \widehat{G}$ belongs to $\Gamma_\Psi$. -/
@@ -118,13 +118,13 @@ variable {G : Type u} [CommGroup G] [TopologicalSpace G] [IsTopologicalGroup G]
 
 /-- **Equation (7)**: $\Psi \cup \{\chi\}$ forms a
 semi-discrete Parseval frame on $L^2(G)$ if $\|h * \chi\|^2 + \sum_i \|h * \psi_i\|^2 = \|h\|^2$. -/
-def IsSemiDiscreteParsevalFrame (B : LCAFilterBank μG ι) : Prop :=
+@[expose] def IsSemiDiscreteParsevalFrame (B : LCAFilterBank μG ι) : Prop :=
   ∀ h : Lp ℂ 2 μG, Summable (fun i : ι ↦ ‖convOp μG (B.hψ₁ i) h‖ ^ 2) ∧
     ‖convOp μG B.hχ₁ h‖ ^ 2 + ∑' i : ι, ‖convOp μG (B.hψ₁ i) h‖ ^ 2 = ‖h‖ ^ 2
 
 /-- The LCA group scattering CNN induced by a filter bank $\Psi \cup \{\chi\} \subseteq
 L^1(G) \cap L^2(G)$ (Section III.A, lines 319–323). -/
-def toFeatureExtractor (B : LCAFilterBank μG ι) :
+@[expose] def toFeatureExtractor (B : LCAFilterBank μG ι) :
     FeatureExtractor (fun _ ↦ G) (fun _ ↦ μG) (fun _ ↦ ι) where
   L _ i := convOp μG (B.hψ₁ i)
   σ _ := modulusLp μG
@@ -224,7 +224,7 @@ theorem memLp_two_ψHat (B : LCAFilterBank μG ι) (i : ι) :
 
 /-- **Equation (8)**: $|\widehat{\chi}(\xi)|^2 +
 \sum_{\psi \in \Psi} |\widehat{\psi}(\xi)|^2 = 1$ for $\mu_{\widehat{G}}$-a.e. $\xi$. -/
-def IsLittlewoodPaley (B : LCAFilterBank μG ι) : Prop :=
+@[expose] def IsLittlewoodPaley (B : LCAFilterBank μG ι) : Prop :=
   (∀ᵐ ξ ∂(PontryaginDual.plancherelMeasure μG), Summable (fun i : ι ↦ ‖B.ψHat i ξ‖ ^ 2)) ∧
   (∀ᵐ ξ ∂(PontryaginDual.plancherelMeasure μG), ‖B.χHat ξ‖ ^ 2 + (∑' i : ι, ‖B.ψHat i ξ‖ ^ 2) = 1)
 
@@ -712,7 +712,7 @@ theorem layerEnergy_succ_le_one_sub_inv_mul_of_compactSpace
       (B.toFeatureExtractor.propagate_mem_layerRange p f)]
   rw [tsum_mul_left] at h2; exact le_trans h1 h2
 
-/-- **Theorem III.2** (`\label{thm: rate for finite LCA group scattering}`, compact LCA group case):
+/-- **Theorem III.2** (Section III.B, compact LCA group case):
 Let $G$ be a compact LCA group, and let $\Psi \cup \{\chi\} \subseteq L^1(G) \cap L^2(G)$ be a
 semi-discrete Parseval frame satisfying Assumption III.1. If $\#\mathrm{supp}(\widehat{\psi}_i)
 \le S$ for all $i \in \iota$, then $W_N(f) \le (1 - S^{-1})^{N-1} (\|f\|^2 - \|f * \chi\|^2)$. -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gil Goldshlager, Jiang Hu, Lin Lin, "A
    Sketch-and-Project Analysis of Subsampled Natural Gradient Algorithms", arXiv:2508.21022
-   (v1), https://arxiv.org/abs/2508.21022v1. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2508.21022v3. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -43,7 +43,7 @@ axioms.
 
 ## Source correspondence
 
-- `arXiv:2508.21022v1`, Section 6 and Appendix H.
+- `arXiv:2508.21022v3`, Section 6 and Appendix H.
 
 ## Source notes
 
@@ -456,7 +456,7 @@ theorem mem_range_transpose_of_mem_support_springLinearIterPMF {m n k : ℕ}
       with ⟨hθ, hϕ⟩
     exact springStep_mem_range_transpose J _ lam μ_mom η S hθ hϕ
 
-/-- Open conjecture (`arXiv:2508.21022v1`, Conjecture 6.2) in the
+/-- Open conjecture (`arXiv:2508.21022v3`, Conjecture 6.2) in the
 unregularized regime `λ = 0` (`fig:spring`): SVS-SPRING with suitable step size `η` and
 momentum `μ_mom` achieves accelerated linear convergence with rate factor
 `1 - c₀ * κ(H)⁻¹ * min 1 (√(α / β) / γ)` on consistent linear least-quadratics initialized in

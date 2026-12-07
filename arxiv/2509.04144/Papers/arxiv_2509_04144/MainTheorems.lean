@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Malte Londschien, "The exact distribution
    of the conditional likelihood-ratio test in instrumental variables regression",
-   arXiv:2509.04144 (v1), https://arxiv.org/abs/2509.04144. Original paper copyright (c) 2025
+   arXiv:2509.04144 (v2), https://arxiv.org/abs/2509.04144. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,7 +30,7 @@ likelihood-ratio (CLR) test statistic, its Markov kernel in the concentration ei
 Moreira (2003) closed form for `m = 1`, the Kleibergen (2007) stochastic upper bound and strict
 dominance for distinct eigenvalues, and the strong-instrument `χ²(m)` limit as `λ₁ → +∞` from
 Malte Londschien, *The exact distribution of the conditional likelihood-ratio test in instrumental
-variables regression* (`arXiv:2509.04144v1`).
+variables regression* (`arXiv:2509.04144v2`).
 
 ## Source correspondence (`main.tex`)
 

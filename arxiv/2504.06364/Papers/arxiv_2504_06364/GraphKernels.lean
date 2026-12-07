@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiuyuan Cheng, Zheng Dong, Yao Xie, "Deep
-   spatio-temporal point processes: Advances and new directions", arXiv:2504.06364 (v1),
-   https://arxiv.org/abs/2504.06364v1. Original paper copyright (c) 2025 the author(s), licensed
+   spatio-temporal point processes: Advances and new directions", arXiv:2504.06364 (v2),
+   https://arxiv.org/abs/2504.06364v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,15 +23,15 @@ import Mathlib.Algebra.Order.Star.Real
 
 Formalizes Section 3.6 and the directed dynamic-graph influence kernel
 mechanism illustrated in Section 5.3 of Cheng, Dong, and Xie, *Deep
-Spatio-temporal Point Processes: Advances and New Directions* (`arXiv:2504.06364v1`):
+Spatio-temporal Point Processes: Advances and New Directions* (`arXiv:2504.06364v2`):
 
 1. **Graph conditional intensity and decomposed kernels**:
    - `graphConditionalIntensity`: $\lambda(t, v) = \mu + \sum_{t_j < t} k(t, t_j, v, v_j)$
-     (`\eqref{eq:conditional-intensity-with-kernel}`).
+     (Eq. (6)).
    - `decoupledGraphKernel`: $k(t, t', v, v') = a_{v,v'} f(t - t')$.
    - `temporalGraphKernel`:
      $k(t, t', v, v') = \sum_{r=1}^R \sum_{l=1}^L \alpha_{rl} \psi_l(t') \varphi_l(t - t')
-     B_r(v', v)$ (`\eqref{eq:temporal-graph-decomposed-kernel}`).
+     B_r(v', v)$ (Eq. (7)).
 2. **Graph convolution, Laplacians, and polynomial/spectral graph filters**:
    - `graphConv` ($x \ast B = B x$), Laplacian identity $L = D - A$, positive semidefiniteness,
      quadratic form $x^\top L x = \frac{1}{2} \sum_{i \sim j} (x_i - x_j)^2 \ge 0$, and total-sum
@@ -81,17 +81,16 @@ Spatio-temporal Point Processes: Advances and New Directions* (`arXiv:2504.06364
 
 ## Source correspondence
 
-- `final.tex` (`arXiv:2504.06364v1`):
-  - Section 3.6 (`\label{sec:GNN}`, `\eqref{eq:conditional-intensity-with-kernel}`,
-    `\eqref{eq:temporal-graph-decomposed-kernel}`, lines 428–478).
-  - Section 5.3 (`\label{sec:GNN_dp}`, `Sepsis_dynamic_graphs_fixed_t.pdf`, lines 859–886).
+- `final.tex` (`arXiv:2504.06364v2`):
+  - Section 3.6 (Eqs. (6)–(7), lines 428–478).
+  - Section 5.3 (`Sepsis_dynamic_graphs_fixed_t.pdf`, lines 859–886).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -114,7 +113,7 @@ theorem graphConditionalIntensity_def {V ι : Type*} [Fintype ι]
     (μ : ℝ) (k : ℝ → ℝ → V → V → ℝ) (events : ι → ℝ × V) :
     graphConditionalIntensity μ k events = fun t v ↦
       μ + ∑ j ∈ Finset.univ.filter (fun j ↦ (events j).1 < t),
-        k t (events j).1 v (events j).2 :=
+        k t (events j).1 v (events j).2 := by
   rfl
 
 /-- Pointwise evaluation of `graphConditionalIntensity`. -/
@@ -123,7 +122,7 @@ theorem graphConditionalIntensity_apply {V ι : Type*} [Fintype ι]
     (μ : ℝ) (k : ℝ → ℝ → V → V → ℝ) (events : ι → ℝ × V) (t : ℝ) (v : V) :
     graphConditionalIntensity μ k events t v =
       μ + ∑ j ∈ Finset.univ.filter (fun j ↦ (events j).1 < t),
-        k t (events j).1 v (events j).2 :=
+        k t (events j).1 v (events j).2 := by
   rfl
 
 /-- Decoupled stationary graph influence kernel $k(t, t', v, v') = a_{v, v'} f(t - t')$. -/
@@ -133,14 +132,14 @@ def decoupledGraphKernel {V : Type*} (a : V → V → ℝ) (f : ℝ → ℝ)
 
 /-- Definitional unfolding of `decoupledGraphKernel`. -/
 theorem decoupledGraphKernel_def {V : Type*} (a : V → V → ℝ) (f : ℝ → ℝ) :
-    decoupledGraphKernel a f = fun t t' v v' ↦ a v v' * f (t - t') :=
+    decoupledGraphKernel a f = fun t t' v v' ↦ a v v' * f (t - t') := by
   rfl
 
 /-- Pointwise evaluation of `decoupledGraphKernel`. -/
 @[simp, grind =]
 theorem decoupledGraphKernel_apply {V : Type*} (a : V → V → ℝ) (f : ℝ → ℝ)
     (t t' : ℝ) (v v' : V) :
-    decoupledGraphKernel a f t t' v v' = a v v' * f (t - t') :=
+    decoupledGraphKernel a f t t' v v' = a v v' * f (t - t') := by
   rfl
 
 /-- Temporal-graph decomposed influence kernel
@@ -155,7 +154,7 @@ def temporalGraphKernel {V : Type*} {L R : ℕ}
 theorem temporalGraphKernel_def {V : Type*} {L R : ℕ}
     (α : Fin R → Fin L → ℝ) (ψ φ : Fin L → ℝ → ℝ) (B : Fin R → Matrix V V ℝ) :
     temporalGraphKernel α ψ φ B = fun t t' v v' ↦
-      ∑ r : Fin R, ∑ l : Fin L, α r l * ψ l t' * φ l (t - t') * B r v' v :=
+      ∑ r : Fin R, ∑ l : Fin L, α r l * ψ l t' * φ l (t - t') * B r v' v := by
   rfl
 
 /-- Pointwise evaluation of `temporalGraphKernel`. -/
@@ -164,7 +163,7 @@ theorem temporalGraphKernel_apply {V : Type*} {L R : ℕ}
     (α : Fin R → Fin L → ℝ) (ψ φ : Fin L → ℝ → ℝ) (B : Fin R → Matrix V V ℝ)
     (t t' : ℝ) (v v' : V) :
     temporalGraphKernel α ψ φ B t t' v v' =
-      ∑ r : Fin R, ∑ l : Fin L, α r l * ψ l t' * φ l (t - t') * B r v' v :=
+      ∑ r : Fin R, ∑ l : Fin L, α r l * ψ l t' * φ l (t - t') * B r v' v := by
   rfl
 
 /-- Every decoupled stationary graph kernel `decoupledGraphKernel a f` is a rank-`1`
@@ -189,13 +188,13 @@ def graphConv {V : Type*} [Fintype V] (B : Matrix V V ℝ) (x : V → ℝ) : V �
 
 /-- Definitional unfolding of `graphConv`. -/
 theorem graphConv_def {V : Type*} [Fintype V] (B : Matrix V V ℝ) (x : V → ℝ) :
-    graphConv B x = B *ᵥ x :=
+    graphConv B x = B *ᵥ x := by
   rfl
 
 /-- Pointwise evaluation of `graphConv`. -/
 @[simp, grind =]
 theorem graphConv_apply {V : Type*} [Fintype V] (B : Matrix V V ℝ) (x : V → ℝ) (v : V) :
-    graphConv B x v = (B *ᵥ x) v :=
+    graphConv B x v = (B *ᵥ x) v := by
   rfl
 
 /-- Single GNN propagation layer $\sigma(\Theta x)$ applying a linear operator / localized graph
@@ -206,27 +205,27 @@ def gnnLayer {V : Type*} [Fintype V] (Θ : Matrix V V ℝ) (σ : ℝ → ℝ) (x
 
 /-- Definitional unfolding of `gnnLayer`. -/
 theorem gnnLayer_def {V : Type*} [Fintype V] (Θ : Matrix V V ℝ) (σ : ℝ → ℝ) (x : V → ℝ) :
-    gnnLayer Θ σ x = fun v ↦ σ ((Θ *ᵥ x) v) :=
+    gnnLayer Θ σ x = fun v ↦ σ ((Θ *ᵥ x) v) := by
   rfl
 
 /-- Pointwise evaluation of `gnnLayer`. -/
 @[simp, grind =]
 theorem gnnLayer_apply {V : Type*} [Fintype V] (Θ : Matrix V V ℝ) (σ : ℝ → ℝ) (x : V → ℝ)
     (v : V) :
-    gnnLayer Θ σ x v = σ ((Θ *ᵥ x) v) :=
+    gnnLayer Θ σ x v = σ ((Θ *ᵥ x) v) := by
   rfl
 
 /-- When the weight matrix $\Theta = B$ is a localized graph filter, `gnnLayer B σ x` equals
 pointwise post-composition of $\sigma$ with graph convolution `graphConv B x`. -/
 theorem gnnLayer_eq_comp_graphConv {V : Type*} [Fintype V] (B : Matrix V V ℝ) (σ : ℝ → ℝ)
     (x : V → ℝ) :
-    gnnLayer B σ x = σ ∘ graphConv B x :=
+    gnnLayer B σ x = σ ∘ graphConv B x := by
   rfl
 
 /-- Definitional relation $L = D - A$ for the graph Laplacian of a finite simple graph. -/
 theorem graphLaplacian_eq_deg_sub_adj {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] :
-    G.lapMatrix ℝ = G.degMatrix ℝ - G.adjMatrix ℝ :=
+    G.lapMatrix ℝ = G.degMatrix ℝ - G.adjMatrix ℝ := by
   rfl
 
 /-- The real graph Laplacian `G.lapMatrix ℝ` of any finite simple graph is positive
@@ -269,7 +268,7 @@ def polyGraphFilter {V : Type*} [Fintype V] [DecidableEq V] {J : ℕ}
 /-- Definitional unfolding of `polyGraphFilter`. -/
 theorem polyGraphFilter_def {V : Type*} [Fintype V] [DecidableEq V] {J : ℕ}
     (S : Matrix V V ℝ) (h : Fin J → ℝ) :
-    polyGraphFilter S h = ∑ j : Fin J, h j • S ^ (j : ℕ) :=
+    polyGraphFilter S h = ∑ j : Fin J, h j • S ^ (j : ℕ) := by
   rfl
 
 /-- Pointwise evaluation of `polyGraphFilter`. -/
@@ -288,7 +287,7 @@ def polyGraphFilterOne {V : Type*} [Fintype V] [DecidableEq V] {J : ℕ}
 /-- Definitional unfolding of `polyGraphFilterOne`. -/
 theorem polyGraphFilterOne_def {V : Type*} [Fintype V] [DecidableEq V] {J : ℕ}
     (S : Matrix V V ℝ) (h : Fin J → ℝ) :
-    polyGraphFilterOne S h = ∑ j : Fin J, h j • S ^ ((j : ℕ) + 1) :=
+    polyGraphFilterOne S h = ∑ j : Fin J, h j • S ^ ((j : ℕ) + 1) := by
   rfl
 
 /-- Pointwise evaluation of `polyGraphFilterOne`. -/
@@ -317,7 +316,7 @@ theorem spectralGraphFilterGL_def {V : Type*} [Fintype V] [DecidableEq V]
     (U : Matrix.GeneralLinearGroup V ℝ) (f : V → ℝ) :
     spectralGraphFilterGL U f =
       (U : Matrix V V ℝ) * Matrix.diagonal f *
-        ((U⁻¹ : Matrix.GeneralLinearGroup V ℝ) : Matrix V V ℝ) :=
+        ((U⁻¹ : Matrix.GeneralLinearGroup V ℝ) : Matrix V V ℝ) := by
   rfl
 
 /-- Pointwise evaluation of `spectralGraphFilterGL`. -/
@@ -326,7 +325,7 @@ theorem spectralGraphFilterGL_apply {V : Type*} [Fintype V] [DecidableEq V]
     (U : Matrix.GeneralLinearGroup V ℝ) (f : V → ℝ) (u v : V) :
     spectralGraphFilterGL U f u v =
       ((U : Matrix V V ℝ) * Matrix.diagonal f *
-        ((U⁻¹ : Matrix.GeneralLinearGroup V ℝ) : Matrix V V ℝ)) u v :=
+        ((U⁻¹ : Matrix.GeneralLinearGroup V ℝ) : Matrix V V ℝ)) u v := by
   rfl
 
 /-- Orthogonal spectral graph filter $B = U \, \mathrm{diag}(f) \, U^{\top}$ defined via an
@@ -338,7 +337,7 @@ def spectralGraphFilter {V : Type*} [Fintype V] [DecidableEq V]
 /-- Definitional unfolding of `spectralGraphFilter`. -/
 theorem spectralGraphFilter_def {V : Type*} [Fintype V] [DecidableEq V]
     (U : Matrix.unitaryGroup V ℝ) (f : V → ℝ) :
-    spectralGraphFilter U f = (U : Matrix V V ℝ) * Matrix.diagonal f * star (U : Matrix V V ℝ) :=
+    spectralGraphFilter U f = (U : Matrix V V ℝ) * Matrix.diagonal f * star (U : Matrix V V ℝ) := by
   rfl
 
 /-- Pointwise evaluation of `spectralGraphFilter`. -/
@@ -346,7 +345,7 @@ theorem spectralGraphFilter_def {V : Type*} [Fintype V] [DecidableEq V]
 theorem spectralGraphFilter_apply {V : Type*} [Fintype V] [DecidableEq V]
     (U : Matrix.unitaryGroup V ℝ) (f : V → ℝ) (u v : V) :
     spectralGraphFilter U f u v =
-      ((U : Matrix V V ℝ) * Matrix.diagonal f * star (U : Matrix V V ℝ)) u v :=
+      ((U : Matrix V V ℝ) * Matrix.diagonal f * star (U : Matrix V V ℝ)) u v := by
   rfl
 
 /-- Canonical embedding of an orthogonal matrix `U : Matrix.unitaryGroup V ℝ` into `GL V ℝ`. -/
@@ -471,7 +470,7 @@ def spectralFilterPolyCoeffs {V : Type*} [Fintype V] [DecidableEq V]
 theorem spectralFilterPolyCoeffs_def {V : Type*} [Fintype V] [DecidableEq V]
     (lam f : V → ℝ) :
     spectralFilterPolyCoeffs lam f =
-      fun j ↦ (Lagrange.interpolate Finset.univ lam f).coeff j.val :=
+      fun j ↦ (Lagrange.interpolate Finset.univ lam f).coeff j.val := by
   rfl
 
 /-- Pointwise evaluation of `spectralFilterPolyCoeffs`. -/
@@ -479,7 +478,7 @@ theorem spectralFilterPolyCoeffs_def {V : Type*} [Fintype V] [DecidableEq V]
 theorem spectralFilterPolyCoeffs_apply {V : Type*} [Fintype V] [DecidableEq V]
     (lam f : V → ℝ) (j : Fin (Fintype.card V)) :
     spectralFilterPolyCoeffs lam f j =
-      (Lagrange.interpolate Finset.univ lam f).coeff j.val :=
+      (Lagrange.interpolate Finset.univ lam f).coeff j.val := by
   rfl
 
 private lemma poly_eval_eq_sum_fin_of_degree_lt {N : ℕ}

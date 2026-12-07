@@ -1,14 +1,16 @@
-# Formalization of *New Type Degenerate Simsek Numbers and Related Aspects* (`arXiv:2508.11720v1`)
+# Formalization of *New Type Degenerate Simsek Numbers and Related Aspects* (`arXiv:2508.11720v2`)
 
-This directory contains a Lean 4 formalization of Lahcen Oussi, *"New type degenerate Simsek numbers and related aspects"* (`arXiv:2508.11720v1`). Every definition, explicit expansion, generating function, recurrence relation, differential and integral identity, Boyadzhiev series transformation, numerical table, and parameter curve in the paper is formalized and proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This directory contains a Lean 4 formalization of Lahcen Oussi, *"New type degenerate Simsek numbers and related aspects"* (`arXiv:2508.11720v2`). Every definition, explicit expansion, generating function, recurrence relation, differential and integral identity, Boyadzhiev series transformation, numerical table, and parameter curve in the paper is formalized and proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The following discrepancies were identified when formalizing Lahcen Oussi, *"New type degenerate Simsek numbers and related aspects"* (`arXiv:2508.11720v1`, source file `New_type__Simsek-Numbers_Arxiv.tex`). Each item below includes a compiling Lean 4 counterexample refuting the un-amended formula under the paper's hypotheses together with a formal proof of the corrected statement.
+The following discrepancies were identified when formalizing Lahcen Oussi, *"New type degenerate Simsek numbers and related aspects"* (`arXiv:2508.11720v2`, source file `New_type__Simsek-Numbers_Arxiv.tex`). Each item below includes a compiling Lean 4 counterexample refuting the un-amended formula under the paper's hypotheses together with a formal proof of the corrected statement.
 
 ### 1. Index Typo in the Expansion via New-Type Degenerate Stirling Numbers $S_2^*$
 
-- **Source location**: `arXiv:2508.11720v1`, Section 2 (`New_type__Simsek-Numbers_Arxiv.tex`, lines 301–314, label `\label{ntsnntsn}`).
+- **Source location**: `arXiv:2508.11720v2`, Section 2 (`New_type__Simsek-Numbers_Arxiv.tex`, lines 301–314, label `\label{ntsnntsn}`).
 - **Note**: The displayed theorem states
   $$y_{1, \alpha}^*(n, k; \lambda) = \frac{1}{k!} \sum_{j=0}^{k} \binom{k}{j} j!\, \lambda^j (\lambda + 1)_{k - j, \alpha}\, S_2^*\!\left(n, k \;\middle|\; \frac{\alpha}{\lambda}\right),$$
   writing the fixed outer index $k$ as the second argument of $S_2^*$ instead of the summation index $j$ (as used in the penultimate line of the proof on line 311, where $\lambda^j$ is also printed twice around $j!$), and omitting the non-vanishing hypothesis $\lambda \neq 0$ required for $\alpha / \lambda$.
@@ -19,7 +21,7 @@ The following discrepancies were identified when formalizing Lahcen Oussi, *"New
 
 ### 2. Missing $(1 + \alpha)$ Denominator and Parameter Shift in the Apostol–Euler Integral Formula
 
-- **Source location**: `arXiv:2508.11720v1`, Section 2 (`New_type__Simsek-Numbers_Arxiv.tex`, lines 483–497, label `\label{integphi}`).
+- **Source location**: `arXiv:2508.11720v2`, Section 2 (`New_type__Simsek-Numbers_Arxiv.tex`, lines 483–497, label `\label{integphi}`).
 - **Note**: Integrating $e_\alpha^{\lambda e^t + 1}(y) = (1 + \alpha y)^{(\lambda e^t + 1)/\alpha}$ with respect to $y$ increases the exponent by $1$, so
   $$\int_0^x e_\alpha^{\lambda e^t + 1}(y)\,dy = \frac{1}{\lambda e^t + 1 + \alpha}\Bigl((1 + \alpha x) e_\alpha^{\lambda e^t + 1}(x) - 1\Bigr)$$
   rather than $\frac{1}{\lambda e^t + 1}\bigl((1 + \alpha x) e_\alpha^{\lambda e^t + 1}(x) - 1\bigr)$ (line 486). Factoring out $1 + \alpha$ gives $\frac{1}{1 + \alpha} \cdot \frac{1}{\frac{\lambda}{1 + \alpha} e^t + 1}$, so the Apostol–Euler parameter becomes $\frac{\lambda}{1 + \alpha}$ instead of $\lambda$ and both right-hand terms acquire an extra factor of $(1 + \alpha)^{-1}$ (under $1 + \alpha \neq 0$ and $\lambda + 1 + \alpha \neq 0$).
@@ -29,7 +31,7 @@ The following discrepancies were identified when formalizing Lahcen Oussi, *"New
 
 ### 3. Denominator Typo in the Intermediate Higher-Derivative Formula for $e_\alpha^{\lambda e^t + 1}(x)$
 
-- **Source location**: `arXiv:2508.11720v1`, Section 2 (`New_type__Simsek-Numbers_Arxiv.tex`, lines 507–510, proof of the Boyadzhiev transformation, label `\label{kderiv}`).
+- **Source location**: `arXiv:2508.11720v2`, Section 2 (`New_type__Simsek-Numbers_Arxiv.tex`, lines 507–510, proof of the Boyadzhiev transformation, label `\label{kderiv}`).
 - **Note**: The intermediate display writes
   $$\left(\frac{d}{dx}\right)^k e_\alpha^{\lambda e^t + 1}(x) = \frac{(\lambda e^t + 1)_{k, \alpha}}{(1 + \alpha x)_{k, \alpha}} e_\alpha^{\lambda e^t + 1}(x)$$
   with a degenerate falling factorial $(1 + \alpha x)_{k, \alpha}$ in the denominator, whereas repeated differentiation of $(1 + \alpha x)^{c / \alpha}$ yields the ordinary power $(1 + \alpha x)^k$ in the denominator (as used on line 513 and in the final theorem statement on line 504).
@@ -38,7 +40,7 @@ The following discrepancies were identified when formalizing Lahcen Oussi, *"New
 
 ### 4. Unsigned vs. Signed Stirling Numbers of the First Kind in Tables 1–3 and Figures 1–2
 
-- **Source location**: `arXiv:2508.11720v1`, Subsection 2.1 (`New_type__Simsek-Numbers_Arxiv.tex`, lines 532–746, Tables `\label{tab:alphafree_lambda1}`, `\label{tab:alpha1_lambda1}` and Figures `\label{fig:4comparison_panel}`).
+- **Source location**: `arXiv:2508.11720v2`, Subsection 2.1 (`New_type__Simsek-Numbers_Arxiv.tex`, lines 532–746, Tables `\label{tab:alphafree_lambda1}`, `\label{tab:alpha1_lambda1}` and Figures `\label{fig:4comparison_panel}`).
 - **Note**: Throughout Section 1 and Section 2, $S_1(k, l)$ denotes the signed Stirling numbers of the first kind $s(k, l)$ satisfying $(x)_k = \sum_{l=0}^k s(k, l) x^l$ (Eq. `\eqref{SNFK}`), so $y_{1, \alpha}^*(n, k; \lambda) = \frac{1}{k!} \sum_{l=0}^k \sum_{j=0}^l \binom{l}{j} \alpha^{k - l} s(k, l) \lambda^j j^n$ (Eq. `\eqref{expforntsn}`). However, all 75 entries of Tables 1–3 and all plotted curves in Figures 1–2 were computed using the unsigned Stirling numbers $\lvert s(k, l) \rvert = (-1)^{k - l} s(k, l)$, which equals `unsignedDegSimsek n k α lam = degSimsek n k (-α) lam` (`Papers.arxiv_2508_11720.unsignedDegSimsek_eq_degSimsek_neg`).
 - **Counterexamples**:
   - `Papers.arxiv_2508_11720.not_forall_reportedTable1_eq_degSimsek`, `Papers.arxiv_2508_11720.not_forall_reportedTable2_eq_degSimsek`, and `Papers.arxiv_2508_11720.not_forall_reportedTable3_eq_degSimsek` in [`Tables.lean`](Papers/arxiv_2508_11720/Tables.lean) refute the reported tables at $(n, k, \alpha, \lambda) = (0, 2, 1, 1)$, where the tables report $3$ instead of $y_{1, 1}^*(0, 2; 1) = 1$.
@@ -50,7 +52,7 @@ The following discrepancies were identified when formalizing Lahcen Oussi, *"New
 - **Title**: *New type degenerate Simsek numbers and related aspects*
 - **Author(s)**: Lahcen Oussi
 - **Copyright**: Copyright © 2026 Lahcen Oussi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.11720 (`arXiv:2508.11720v1`); arXiv math.GM (2026)
+- **Source**: https://arxiv.org/abs/2508.11720 (`arXiv:2508.11720v2`); arXiv math.GM (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -58,7 +60,7 @@ The following discrepancies were identified when formalizing Lahcen Oussi, *"New
 ## Scope
 
 - **Generality**: Algebraic identities are formalized over arbitrary commutative $\mathbb{Q}$-algebras $R$ (and fields $K$ of characteristic zero where division by parameters such as $\alpha$, $\lambda$, or $1 + \alpha$ is required), while analytic generating series, differentiation, integration, and Boyadzhiev series transformations are proved over $\mathbb{R}$ and $\mathbb{C}$.
-- **Statement Repairs & Counterexamples**: Four statement/computational discrepancies identified in `arXiv:2508.11720v1` are documented in `## Formalization Notes`, together with compiling counterexamples refuting the un-amended statements and full proofs of the corrected identities.
+- **Statement Repairs & Counterexamples**: Four statement/computational discrepancies identified in `arXiv:2508.11720v2` are documented in `## Formalization Notes`, together with compiling counterexamples refuting the un-amended statements and full proofs of the corrected identities.
 
 ## Module Map
 

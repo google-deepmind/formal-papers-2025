@@ -1,5 +1,7 @@
 # A Proof of the Schröder–Bernstein Theorem in ACL2 (`arXiv:2507.19008`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete formalization in Lean 4 (`v4.36.0`, `module` system) under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) of Grant Jurgensen, *"A Proof of the
 Schröder–Bernstein Theorem in ACL2"* (`arXiv:2507.19008`).
@@ -9,7 +11,7 @@ Schröder–Bernstein Theorem in ACL2"* (`arXiv:2507.19008`).
 - **Title**: *A Proof of the Schröder-Bernstein Theorem in ACL2*
 - **Author(s)**: Grant Jurgensen
 - **Copyright**: Copyright © 2025 Grant Jurgensen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.19008 (`arXiv:2507.19008`); DOI:
+- **Source**: https://arxiv.org/abs/2507.19008 (`arXiv:2507.19008v1`); DOI:
   https://doi.org/10.4204/EPTCS.423.3; EPTCS 423, 2025, pp. 36–45
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:

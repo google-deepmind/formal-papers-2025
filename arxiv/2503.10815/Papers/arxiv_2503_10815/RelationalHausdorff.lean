@@ -16,58 +16,61 @@ public import Mathlib.Topology.ContinuousMap.Algebra
 /-!
 # Generalized Hausdorff Distance Classes and Relational Hausdorff Distances
 
-Formalizes Section 3 and Section 3.1 (`Definition HausDistClass`, `Example RelHausDist1`,
-`Definition UrbGhdTIC`, `Remark HDRrmk2`, `Example RelHausDist2`, `Claim`, `Example RelHausDist3`,
-`Remark HDRrmk3`) from Earnest Akofor, *Set-valued metrics and generalized Hausdorff distances*
-(`arXiv:2503.10815`, `2026-03-11`).
+Formalizes Section 3 and Section 3.1 (`Definition 3.1 (HausDistClass)`, `Example 3 (RelHausDist1)`,
+`Proposition 3.2 (UrbGhdTIC1)`, `Remark 3.3 (HDRremark2)`, `Example 4 (RelHausDist2)`,
+`Proposition 3.4 (UrbGhdTIC2)`, `Example 5 (RelHausDist3)`, `Proposition 3.5 (UrbGhdTIC3)`,
+`Remark 3.6 (HDRremark3)`) from Earnest Akofor, *Set-valued metrics and generalized Hausdorff
+distances* (`arXiv:2503.10815`, `2026-03-11`).
 
 ## Main declarations
 
 - `IsGhdClass`, `hausdorffDistContMap`, `IsHausdorffGhdClass`, `scaledHausdorffContMap`,
   `isHausdorffGhdClass_scaledHausdorffContMap`: classes of generalized Hausdorff distances
-  (`ghd-class`, `Definition HausDistClass`) valued in the compact-open continuous function space
-  $C(BCl(X)^2, \mathbb{R})$ together with a canonical continuous multiplicative family.
+  (`ghd-class`, `Definition 3.1 (HausDistClass)`) valued in the compact-open continuous function
+  space $C(BCl(X)^2, \mathbb{R})$ together with a canonical continuous multiplicative family.
 - `IsCompleteRelation`, `IsIntersectionComplete`, `diagonalRel`: complete and
   intersection-complete relations between bounded closed subsets (`ICR(X)`), bridged to
   `Metric.IsCorrespondence`.
 - `upperRelDist`, `SatisfiesTICriterion`, `SatisfiesStrongTICriterion`,
   `SatisfiesTICriterion.triangle`, `upperRelDist_triangle_iff_satisfiesTICriterion`: upper
-  relational Hausdorff distance $d^R$ (`Example RelHausDist1`), the TI-criterion
-  (`Definition UrbGhdTIC`), sufficiency, and repaired necessity assuming nonempty relation sets.
+  relational Hausdorff distance $d^R$ (`Example 3 (RelHausDist1)`), the TI-criterion
+  (`Proposition 3.2 (UrbGhdTIC1)`), sufficiency, and repaired necessity assuming nonempty relation
+  sets.
 - `hausdorffRel`, `scaledHausdorffRel`, `iInf_upperRelDist_scaledHausdorffRel`,
-  `upperRelDist_hausdorffRel_eq_of_compacts`: canonical Hausdorff relation $R_H$ (`Remark HDRrmk2`),
-  exact recovery on `NonemptyCompacts X`, and scaled approximation
+  `upperRelDist_hausdorffRel_eq_of_compacts`: canonical Hausdorff relation $R_H$
+  (`Remark 3.3 (HDRremark2)`), exact recovery on `NonemptyCompacts X`, and scaled approximation
   $\inf_{\lambda > 1} d^{R_H^\lambda} = d_H$ on all of `BoundedCloseds X`.
 - `collectiveUpperRelDist`, `IsDownwardDirectedRelFamily`,
   `collectiveUpperRelDist_triangle_of_isDownwardDirected`: collective upper relational distance
-  $d^{\mathcal{R}}$ (`Example RelHausDist2`) and its repaired triangle inequality under
+  $d^{\mathcal{R}}$ (`Example 4 (RelHausDist2)`) and its repaired triangle inequality under
   downward-directedness.
 - `lowerRelDist`, `lowerRelDist_eq_hausdorffDist_of_isComplete`,
   `lowerRelDist_triangle_of_cod_eq_dom`: lower relational Hausdorff distance $d_S$
-  (`Example RelHausDist3`, `Remark HDRrmk3`) and its unconditional triangle inequality under
-  $\mathrm{ran}(S(A, B)) = \mathrm{dom}(S(B, C))$.
+  (`Example 5 (RelHausDist3)`, `Remark 3.6 (HDRremark3)`) and its unconditional triangle inequality
+  under $\mathrm{ran}(S(A, B)) = \mathrm{dom}(S(B, C))$.
 - `upperRelDist_inPostmeasureFamily`, `collectiveUpperRelDist_inPostmeasureFamily`,
   `lowerRelDist_inPostmeasureFamily`: postmeasure-family membership and concrete non-degenerate
   witnesses on `BoundedCloseds ℝ` and `NonemptyCompacts ℝ`.
 
 ## Source correspondence
 
-- `main.tex` (Section 3 & Section 3.1, lines 419–498):
-  - `\label{HausDistClass}` (`IsGhdClass`, `IsHausdorffGhdClass`,
+- `SvMetricsGenHausDist.tex` (Section 3 & Section 3.1, lines 440–545):
+  - `Definition 3.1 (HausDistClass)` (`IsGhdClass`, `IsHausdorffGhdClass`,
     `isHausdorffGhdClass_scaledHausdorffContMap`)
-  - `\label{RelHausDist1}`, `\label{RelHausDistEq1}`, `\label{UrbGhdTIC}` (`IsCompleteRelation`,
-    `IsIntersectionComplete`, `upperRelDist`, `SatisfiesTICriterion`, `SatisfiesStrongTICriterion`,
-    `upperRelDist_triangle_iff_satisfiesTICriterion`)
-  - `\label{HDRrmk2}` (`hausdorffRel`, `scaledHausdorffRel`, `iInf_upperRelDist_scaledHausdorffRel`,
-    `upperRelDist_hausdorffRel_eq_of_compacts`)
-  - `\label{RelHausDist2}`, `\label{RelHausDistEq2}` (`collectiveUpperRelDist`,
-    `IsDownwardDirectedRelFamily`, `collectiveUpperRelDist_triangle_of_isDownwardDirected`)
-  - `\label{RelHausDist3}`, `\label{RelHausDistEq3}`, `\label{HDRrmk3}` (`lowerRelDist`,
-    `lowerRelDist_eq_representations`, `lowerRelDist_eq_hausdorffDist_of_isComplete`,
-    `lowerRelDist_triangle_of_cod_eq_dom`)
+  - `Example 3 (RelHausDist1)`, `Eq. (3.1) (RelHausDistEq1)`, `Proposition 3.2 (UrbGhdTIC1)`
+    (`IsCompleteRelation`, `IsIntersectionComplete`, `upperRelDist`, `SatisfiesTICriterion`,
+    `SatisfiesStrongTICriterion`, `upperRelDist_triangle_iff_satisfiesTICriterion`)
+  - `Remark 3.3 (HDRremark2)` (`hausdorffRel`, `scaledHausdorffRel`,
+    `iInf_upperRelDist_scaledHausdorffRel`, `upperRelDist_hausdorffRel_eq_of_compacts`)
+  - `Example 4 (RelHausDist2)`, `Eq. (3.2) (RelHausDistEq2)`, `Proposition 3.4 (UrbGhdTIC2)`
+    (`collectiveUpperRelDist`, `IsDownwardDirectedRelFamily`,
+    `collectiveUpperRelDist_triangle_of_isDownwardDirected`)
+  - `Example 5 (RelHausDist3)`, `Eq. (3.3) (RelHausDistEq3)`, `Proposition 3.5 (UrbGhdTIC3)`,
+    `Remark 3.6 (HDRremark3)` (`lowerRelDist`, `lowerRelDist_eq_representations`,
+    `lowerRelDist_eq_hausdorffDist_of_isComplete`, `lowerRelDist_triangle_of_cod_eq_dom`)
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_10815
 
@@ -82,6 +85,7 @@ section GhdClass
 *generalized Hausdorff distance class* (`ghd-class`, `Definition HausDistClass`) targeting
 `target : C(H × H, ℝ)` if `target` occurs in the range of `d` and `d` is continuous with respect
 to the compact-open topology on `C(H × H, ℝ)`. -/
+@[expose]
 def IsGhdClass {H Λ : Type*} [TopologicalSpace H] [TopologicalSpace Λ]
     (d : Λ → C(H × H, ℝ)) (target : C(H × H, ℝ)) : Prop :=
   (∃ lam : Λ, d lam = target) ∧ Continuous d
@@ -98,6 +102,7 @@ theorem isGhdClass_iff {H Λ : Type*} [TopologicalSpace H] [TopologicalSpace Λ]
 
 /-- The Hausdorff distance `dist : BoundedCloseds X × BoundedCloseds X → ℝ` bundled as an element
 of the compact-open continuous function space `C(BoundedCloseds X × BoundedCloseds X, ℝ)`. -/
+@[expose]
 noncomputable def hausdorffDistContMap (X : Type*) [MetricSpace X] :
     C(BoundedCloseds X × BoundedCloseds X, ℝ) where
   toFun p := dist p.1 p.2
@@ -116,6 +121,7 @@ theorem hausdorffDistContMap_apply (X : Type*) [MetricSpace X]
 
 /-- A family `d : Λ → C(BoundedCloseds X × BoundedCloseds X, ℝ)` is a *ghd-class on $BCl(X)$*
 (`Definition HausDistClass`) if it contains `hausdorffDistContMap X` and is continuous. -/
+@[expose]
 def IsHausdorffGhdClass {X Λ : Type*} [MetricSpace X] [TopologicalSpace Λ]
     (d : Λ → C(BoundedCloseds X × BoundedCloseds X, ℝ)) : Prop :=
   IsGhdClass d (hausdorffDistContMap X)
@@ -131,6 +137,7 @@ theorem isHausdorffGhdClass_iff {X Λ : Type*} [MetricSpace X] [TopologicalSpace
     IsHausdorffGhdClass d ↔ (∃ lam : Λ, d lam = hausdorffDistContMap X) ∧ Continuous d := Iff.rfl
 
 /-- Rescaled Hausdorff metric family `λ ↦ λ • d_H` indexed by `λ ∈ (0, ∞)`. -/
+@[expose]
 noncomputable def scaledHausdorffContMap (X : Type*) [MetricSpace X] (lam : Set.Ioi (0 : ℝ)) :
     C(BoundedCloseds X × BoundedCloseds X, ℝ) :=
   lam.1 • hausdorffDistContMap X
@@ -139,7 +146,8 @@ noncomputable def scaledHausdorffContMap (X : Type*) [MetricSpace X] (lam : Set.
 theorem scaledHausdorffContMap_apply (X : Type*) [MetricSpace X] (lam : Set.Ioi (0 : ℝ))
     (p : BoundedCloseds X × BoundedCloseds X) :
     scaledHausdorffContMap X lam p = lam.1 * hausdorffDist (p.1 : Set X) p.2 := by
-  simp [scaledHausdorffContMap, smul_eq_mul]
+  rw [scaledHausdorffContMap]
+  exact smul_eq_mul lam.1 (hausdorffDistContMap X p)
 
 /-- The scaled Hausdorff metric family `λ ↦ λ • d_H` (`λ > 0`) forms a genuine continuous
 `ghd-class` on `BoundedCloseds X` for every metric space `X`. -/
@@ -170,6 +178,7 @@ section Relations
 
 /-- A relation `R ⊆ A ×ˢ B` is *complete* (`Example RelHausDist1`, `line 439`) if its domain
 equals `A` and its range (codomain) equals `B`. -/
+@[expose]
 def IsCompleteRelation {X : Type*} (A B : Set X) (R : Set (X × X)) : Prop :=
   R ⊆ A ×ˢ B ∧ SetRel.dom R = A ∧ SetRel.cod R = B
 
@@ -243,6 +252,7 @@ theorem isCompleteRelation_iff_isCorrespondence {X : Type*} {A B : Set X} (R : S
       exact ⟨a', hp⟩
 
 /-- The diagonal relation `{(a, a) | a ∈ A}` inside `A × A`. -/
+@[expose]
 def diagonalRel {X : Type*} (A : Set X) : Set (X × X) :=
   {p | p.1 ∈ A ∧ p.2 = p.1}
 
@@ -262,6 +272,7 @@ theorem isCompleteRelation_diagonalRel {X : Type*} (A : Set X) :
 
 /-- A relation `R ⊆ A ×ˢ B` is *intersection-complete* (`Example RelHausDist1`, `line 439`) if it
 is the intersection of a nonempty family of complete relations between `A` and `B`. -/
+@[expose]
 def IsIntersectionComplete {X : Type*} (A B : Set X) (R : Set (X × X)) : Prop :=
   R ⊆ A ×ˢ B ∧ ∃ F : Set (Set (X × X)), F.Nonempty ∧ (∀ S ∈ F, IsCompleteRelation A B S) ∧
     R = ⋂₀ F
@@ -315,6 +326,7 @@ lemma bddAbove_dist_image_of_subset_prod {A B : BoundedCloseds X} {S : Set (X ×
 
 /-- The upper relational Hausdorff distance (`Eq. (RelHausDistEq1)` in `Example RelHausDist1`):
 $d^R(A, B) := \sup \{ d(a, b) \mid (a, b) \in R(A, B) \}$. -/
+@[expose]
 noncomputable def upperRelDist (R : BoundedCloseds X → BoundedCloseds X → Set (X × X))
     (A B : BoundedCloseds X) : ℝ :=
   sSup ((fun p : X × X ↦ dist p.1 p.2) '' R A B)
@@ -327,12 +339,7 @@ theorem upperRelDist_def (R : BoundedCloseds X → BoundedCloseds X → Set (X �
 theorem upperRelDist_nonneg (R : BoundedCloseds X → BoundedCloseds X → Set (X × X))
     (A B : BoundedCloseds X) : 0 ≤ upperRelDist R A B := by
   rw [upperRelDist_def]
-  by_cases hne : (R A B).Nonempty
-  · obtain ⟨⟨a, b⟩, hab⟩ := hne
-    by_cases hbdd : BddAbove ((fun p : X × X ↦ dist p.1 p.2) '' R A B)
-    · exact le_trans dist_nonneg (le_csSup hbdd ⟨(a, b), hab, rfl⟩)
-    · simp [Real.sSup_of_not_bddAbove hbdd]
-  · rw [Set.not_nonempty_iff_eq_empty.mp hne, Set.image_empty, Real.sSup_empty]
+  exact Real.sSup_nonneg fun _ ⟨p, _, hp⟩ ↦ hp ▸ dist_nonneg
 
 theorem dist_le_upperRelDist {R : BoundedCloseds X → BoundedCloseds X → Set (X × X)}
     {A B : BoundedCloseds X} (hsub : R A B ⊆ (A : Set X) ×ˢ B) {a b : X} (hab : (a, b) ∈ R A B) :
@@ -385,6 +392,7 @@ theorem hausdorffDist_le_upperRelDist_of_isComplete
       (by rw [dist_comm]; exact dist_le_upperRelDist hcomp.1 hab)
 
 /-- The TI-criterion (`Definition UrbGhdTIC`, `lines 448–450`). -/
+@[expose]
 def SatisfiesTICriterion (R : BoundedCloseds X → BoundedCloseds X → Set (X × X)) : Prop :=
   ∀ A B C : BoundedCloseds X, ∀ a b : X, (a, b) ∈ R A B →
     ∀ ε : ℝ, 0 < ε → ∃ a' ∈ (A : Set X), ∃ c₁ ∈ (C : Set X), ∃ c₂ ∈ (C : Set X),
@@ -401,6 +409,7 @@ theorem satisfiesTICriterion_def (R : BoundedCloseds X → BoundedCloseds X → 
 
 /-- The strong `ε/3`-metric proximity criterion mentioned in `Definition UrbGhdTIC`
 (`lines 449–450`), which implies `SatisfiesTICriterion`. -/
+@[expose]
 def SatisfiesStrongTICriterion (R : BoundedCloseds X → BoundedCloseds X → Set (X × X)) : Prop :=
   ∀ A B C : BoundedCloseds X, ∀ a b : X, (a, b) ∈ R A B →
     ∀ ε : ℝ, 0 < ε → ∃ a' ∈ (A : Set X), ∃ c₁ ∈ (C : Set X), ∃ c₂ ∈ (C : Set X),
@@ -499,6 +508,7 @@ variable {X : Type*} [MetricSpace X]
 variable (X) in
 /-- The canonical Hausdorff relation (`Remark HDRrmk2`, `line 456`):
 $R_H(A, B) := \{(a, b) \in A \times B \mid d(a, b) \le d_H(A, B)\}$. -/
+@[expose]
 noncomputable def hausdorffRel (A B : Set X) : Set (X × X) :=
   {p ∈ A ×ˢ B | dist p.1 p.2 ≤ hausdorffDist A B}
 
@@ -515,6 +525,7 @@ theorem mem_hausdorffRel {A B : Set X} {p : X × X} :
 variable (X) in
 /-- The $\lambda$-scaled Hausdorff relation (`Remark HDRrmk2`, `line 456`):
 $R_H^\lambda(A, B) := \{(a, b) \in A \times B \mid d(a, b) \le \lambda d_H(A, B)\}$. -/
+@[expose]
 noncomputable def scaledHausdorffRel (lam : ℝ) (A B : Set X) : Set (X × X) :=
   {p ∈ A ×ˢ B | dist p.1 p.2 ≤ lam * hausdorffDist A B}
 
@@ -744,6 +755,7 @@ variable {X : Type*} [MetricSpace X]
 
 /-- Collective upper relational Hausdorff distance (`Eq. (RelHausDistEq2)` in
 `Example RelHausDist2`): $d^{\mathcal{R}}(A, B) := \inf_{R \in \mathcal{R}} d^R(A, B)$. -/
+@[expose]
 noncomputable def collectiveUpperRelDist
     (ℛ : Set (BoundedCloseds X → BoundedCloseds X → Set (X × X)))
     (A B : BoundedCloseds X) : ℝ :=
@@ -790,6 +802,7 @@ theorem collectiveUpperRelDist_comm_of_inv
 
 /-- Downward-directedness of a relational selection family `ℛ`: every pair `R', R'' ∈ ℛ` admits a
 common refinement `R ∈ ℛ` with `R A B ⊆ R' A B ∩ R'' A B` for all `A, B`. -/
+@[expose]
 def IsDownwardDirectedRelFamily
     (ℛ : Set (BoundedCloseds X → BoundedCloseds X → Set (X × X))) : Prop :=
   ∀ R' ∈ ℛ, ∀ R'' ∈ ℛ, ∃ R ∈ ℛ, ∀ A B : BoundedCloseds X, R A B ⊆ R' A B ∩ R'' A B
@@ -851,6 +864,7 @@ variable {X : Type*} [MetricSpace X]
 
 /-- The lower relational Hausdorff distance (`Eq. (RelHausDistEq3)` in `Example RelHausDist3`):
 $d_S(A, B) := d_H(A_{S(A, B)}, {}_{S(A, B)}B)$. -/
+@[expose]
 noncomputable def lowerRelDist (S : BoundedCloseds X → BoundedCloseds X → Set (X × X))
     (A B : BoundedCloseds X) : ℝ :=
   hausdorffDist (SetRel.dom (S A B)) (SetRel.cod (S A B))
@@ -861,8 +875,9 @@ theorem lowerRelDist_def (S : BoundedCloseds X → BoundedCloseds X → Set (X �
     lowerRelDist S A B = hausdorffDist (SetRel.dom (S A B)) (SetRel.cod (S A B)) := rfl
 
 theorem lowerRelDist_nonneg (S : BoundedCloseds X → BoundedCloseds X → Set (X × X))
-    (A B : BoundedCloseds X) : 0 ≤ lowerRelDist S A B :=
-  hausdorffDist_nonneg
+    (A B : BoundedCloseds X) : 0 ≤ lowerRelDist S A B := by
+  rw [lowerRelDist_def S A B]
+  exact hausdorffDist_nonneg
 
 theorem lowerRelDist_self_of_symm {S : BoundedCloseds X → BoundedCloseds X → Set (X × X)}
     (hsymm : ∀ A : BoundedCloseds X, SetRel.inv (S A A) = S A A) (A : BoundedCloseds X) :

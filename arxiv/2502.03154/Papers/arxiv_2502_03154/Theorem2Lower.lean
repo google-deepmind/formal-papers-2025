@@ -11,16 +11,18 @@ module
 -/
 
 public import Papers.arxiv_2502_03154.Defs
-public import Papers.arxiv_2502_03154.HeightAux
-public import Papers.arxiv_2502_03154.SeriesAux
-public import Papers.arxiv_2502_03154.DoubleLogAux
 public import Papers.arxiv_2502_03154.Theorem2Phase
 public import Papers.arxiv_2502_03154.Theorem2UpperLarge
+public import TauCeti.NumberTheory.Height.House
 
-import PaperLib.NumberTheory.Height.PolyEval
 import Mathlib.Analysis.Normed.Group.InfiniteSum
+import Mathlib.Analysis.SpecialFunctions.Log.Summable
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.Algebra.InfiniteSum.NatInt
+import PaperLib.NumberTheory.Height.PolyEval
+import Papers.arxiv_2502_03154.DoubleLogAux
+import Papers.arxiv_2502_03154.HeightAux
+import Papers.arxiv_2502_03154.SeriesAux
 import TauCeti.NumberTheory.Height.Absolute
 import TauCeti.NumberTheory.Height.FiniteOrder
 
@@ -44,10 +46,10 @@ field `⨆ n, diagTower α n`, then `thm2Z D (diagAbsDeg α) ε α` diverges to 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2502.03154v1`, Section 4):
-  -  (lines 990–1096): `lemma_lower_bound_2`.
+  - Lemma 18 (`lem:lower bound 2`, lines 990–1096): `lemma_lower_bound_2`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_03154
 

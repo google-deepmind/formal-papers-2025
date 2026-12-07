@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Title: Judicious Partitions in Edge-Weighted Graphs with Bounded Maximum Weighted Degree
    Authors: Gregory Gutin, Mads Anker Nielsen, Anders Yeo, Yacong Zhou
-   Source: https://arxiv.org/abs/2507.05827v10 (arXiv:2507.05827v10)
+   Source: https://arxiv.org/abs/2507.05827v1 (arXiv:2507.05827v1)
    Copyright: Copyright © 2025 Gregory Gutin, Mads Anker Nielsen, Anders Yeo, Yacong Zhou
    License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/ ;
      https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -26,7 +26,7 @@ import Mathlib.Tactic.FinCases
 # Simultaneous Judicious k-Partition Conjecture and k >= 4 Non-Simultaneity
 
 This module formalizes the simultaneous judicious $k$-partition conjecture from Section 5 of
-Gutin–Nielsen–Yeo–Zhou (`arXiv:2507.05827v10`), verifies it for
+Gutin–Nielsen–Yeo–Zhou (`arXiv:2507.05827v1`), verifies it for
 $k = 2$ and $k = 3$, characterizes unweighted $k$-cut tightness on complete graphs, and proves
 that for every $k \ge 4$ no finite edge-weighted graph of order $n \ge k$ with positive total
 edge weight can make both the general $k$-cut lower bound and the induced-weight upper bound
@@ -52,7 +52,7 @@ simultaneously tight.
 
 ## Source correspondence
 
-Corresponds to `wjud_v10.tex` (`arXiv:2507.05827v10`, Section 5
+Corresponds to `wjud_v10.tex` (`arXiv:2507.05827v1`, Section 5
 `\label{sec:disc}`, unlabelled Conjecture, `k = 2, 3` verification, and non-simultaneous
 tightness impossibility for `k \ge 4`).
 

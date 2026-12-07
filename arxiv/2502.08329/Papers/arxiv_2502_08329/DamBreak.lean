@@ -30,8 +30,8 @@ $[\tilde{h}, \underline{h}]$ via the cubic polynomial $f(h_0)$.
 
 * Dam-break connection classification & subcritical counterexample:
   `dam_connection_not_S1R2`, `dam_connection_not_const_of_supercritical`,
-  `dam_connection_supercritical_left_S1`, `oneRarefactionVelocity_vacuum`,
-  `counterexample_lemma_dam_subcritical_R1`.
+  `dam_connection_general_left_wave`, `dam_connection_supercritical_left_S1`,
+  `oneRarefactionVelocity_vacuum`, `counterexample_lemma_dam_subcritical_R1`.
 * Critical depths & cubic polynomial `maxDepthPoly`:
   `left_le_leftCriticalDepth`, `oneShockSpeed_le_zero_iff`, `oneShockSpeed_leftCriticalDepth`,
   `oneShockSpeed_lt_zero_of_leftCriticalDepth_lt`, `zero_le_oneShockVelocity_iff`,
@@ -43,12 +43,12 @@ $[\tilde{h}, \underline{h}]$ via the cubic polynomial $f(h_0)$.
 
 ## Source correspondence
 
-Compiled source: `shallow_variable_2.tex` (`arXiv:2502.08329`).
-* Section 5, Lemma 5.1 (`\label{lemma:dam}`, lines 927–962):
-  `dam_connection_supercritical_left_S1`, `oneRarefactionVelocity_vacuum`,
-  `counterexample_lemma_dam_subcritical_R1`.
-* Section 5, depth reduction (`\label{u01}`,
-  lines 964–1075): `oneShockSpeed_le_zero_iff`, `zero_le_oneShockVelocity_iff`,
+Compiled source: `shallow_variable_2.tex` (`arXiv:2502.08329v2`).
+* Section 5, Lemma 5.1 (`shallow_variable_2.tex:927-962`):
+  `dam_connection_general_left_wave`, `dam_connection_supercritical_left_S1`,
+  `oneRarefactionVelocity_vacuum`, `counterexample_lemma_dam_subcritical_R1`.
+* Section 5, depth reduction and Eq. (17)–(21) (`shallow_variable_2.tex:964-1075`):
+  `oneShockSpeed_le_zero_iff`, `zero_le_oneShockVelocity_iff`,
   `existsUnique_maxDepthRoot`, `maxDepthPoly_leftCriticalDepth_lt_zero`,
   `leftCriticalDepth_lt_maxDepthRoot`, `shock_admissible_interval_iff`.
 -/
@@ -100,6 +100,19 @@ private lemma not_isNonposOneRarefactionTwoRarefaction {g : ℝ} {Vₗ V₀ : Fi
   have hsqrt_nonneg : 0 ≤ Real.sqrt (g * V₀ 0) := Real.sqrt_nonneg _
   linarith
 
+lemma not_isNonposOneRarefactionTwoShock {g : ℝ} {Vₗ V₀ : Fin 2 → ℝ}
+    (hg : 0 < g) (huₗ : 0 ≤ Vₗ 1) :
+    ¬ ∃ Vm : Fin 2 → ℝ,
+      IsOneRarefaction g Vₗ Vm ∧ swEigenvalues g Vm 0 ≤ 0 ∧
+      IsTwoShock g Vm V₀ ∧ twoShockSpeed g (Vm 0) (Vm 1) (V₀ 0) ≤ 0 ∧
+      swEigenvalues g Vm 0 ≤ twoShockSpeed g (Vm 0) (Vm 1) (V₀ 0) := by
+  rintro ⟨Vm, ⟨hhm_pos, hhm_lt_l, hum⟩, _, ⟨hh0_pos, hhm_gt_0, _⟩, hc2_nonpos, _⟩
+  rw [oneRarefactionVelocity_def] at hum
+  have hlt : Real.sqrt (g * Vm 0) < Real.sqrt (g * Vₗ 0) :=
+    Real.sqrt_lt_sqrt (by positivity) (by nlinarith)
+  have hum_nonneg : 0 ≤ Vm 1 := by linarith
+  linarith [twoShockSpeed_pos hg (hh0_pos.trans hhm_gt_0) hh0_pos hum_nonneg]
+
 private lemma not_isNonposOneRarefaction_of_supercritical {g : ℝ} {Vₗ V₀ : Fin 2 → ℝ}
     (hg : 0 < g) (hsup : Real.sqrt (g * Vₗ 0) ≤ Vₗ 1) :
     ¬ (IsOneRarefaction g Vₗ V₀ ∧ swEigenvalues g V₀ 0 ≤ 0) := by
@@ -127,6 +140,61 @@ theorem dam_connection_not_S1R2 {g b₀ b₁ : ℝ} {Vₗ V₀ V₁ : Fin 2 → 
   rw [swEigenvalues_one, waveSpeed_def] at hchar₂
   have hu₀_neg : V₀ 1 < 0 := by linarith
   have hq₀_neg : V₀ 0 * V₀ 1 < 0 := mul_neg_of_pos_of_neg hh₀_pos hu₀_neg
+  have hq₁_nonneg : 0 ≤ V₁ 0 * V₁ 1 := by
+    rcases hvac with rfl | ⟨h1, h2, _⟩
+    · simp
+    · exact mul_nonneg h1.le h2.le
+  linarith
+
+/-- Any composite shock $S_1 + S_2$ with $c_2 \le 0$ produces $V_0 0 > 0$ and
+$V_0 1 < -\sqrt{g V_0 0} < 0$, which cannot match a non-negative discharge right vacuum connection
+across a stationary shadow wave. -/
+theorem dam_connection_not_S1S2 {g b₀ b₁ : ℝ} {Vₗ V₀ V₁ : Fin 2 → ℝ}
+    (hg : 0 < g)
+    (hSS : ∃ Vm : Fin 2 → ℝ,
+      IsOneShock g Vₗ Vm ∧ oneShockSpeed g (Vₗ 0) (Vₗ 1) (Vm 0) ≤ 0 ∧
+      IsTwoShock g Vm V₀ ∧ twoShockSpeed g (Vm 0) (Vm 1) (V₀ 0) ≤ 0 ∧
+      oneShockSpeed g (Vₗ 0) (Vₗ 1) (Vm 0) ≤ twoShockSpeed g (Vm 0) (Vm 1) (V₀ 0))
+    (hRH : ∃ χ : ℝ, IsStationaryShadowWaveRH g b₀ b₁ V₀ V₁ χ)
+    (hvac : IsRightVacuumConnection g V₁) : False := by
+  rcases hSS with ⟨Vm, _, _, ⟨hh0_pos, hh0_lt_m, hu0_eq⟩, hc2_nonpos, _⟩
+  have hhm_pos : 0 < Vm 0 := hh0_pos.trans hh0_lt_m
+  rw [twoShockVelocity_def] at hu0_eq
+  rw [twoShockSpeed_def] at hc2_nonpos
+  have hfac1 : Real.sqrt (g / 2 * (1 / V₀ 0 + 1 / Vm 0)) * (Vm 0 - V₀ 0) =
+      Real.sqrt (g * (V₀ 0 + Vm 0) / (2 * V₀ 0 * Vm 0)) * (Vm 0 - V₀ 0) := by
+    congr 2; field_simp [hh0_pos.ne', hhm_pos.ne']; ring
+  have hfac2 : Real.sqrt (g * (V₀ 0 + Vm 0) * V₀ 0 / (2 * Vm 0)) =
+      Real.sqrt (g * (V₀ 0 + Vm 0) / (2 * V₀ 0 * Vm 0)) * V₀ 0 := by
+    calc Real.sqrt (g * (V₀ 0 + Vm 0) * V₀ 0 / (2 * Vm 0))
+        = Real.sqrt ((g * (V₀ 0 + Vm 0) / (2 * V₀ 0 * Vm 0)) * V₀ 0 ^ 2) := by
+          congr 1; field_simp [hh0_pos.ne', hhm_pos.ne']
+      _ = Real.sqrt (g * (V₀ 0 + Vm 0) / (2 * V₀ 0 * Vm 0)) * V₀ 0 := by
+          rw [Real.sqrt_mul (by positivity), Real.sqrt_sq hh0_pos.le]
+  have hsum : Real.sqrt (g / 2 * (1 / V₀ 0 + 1 / Vm 0)) * (Vm 0 - V₀ 0) +
+      Real.sqrt (g * (V₀ 0 + Vm 0) * V₀ 0 / (2 * Vm 0)) =
+      Real.sqrt (g * Vm 0 * (V₀ 0 + Vm 0) / (2 * V₀ 0)) := by
+    calc Real.sqrt (g / 2 * (1 / V₀ 0 + 1 / Vm 0)) * (Vm 0 - V₀ 0) +
+          Real.sqrt (g * (V₀ 0 + Vm 0) * V₀ 0 / (2 * Vm 0))
+        = Real.sqrt (g * (V₀ 0 + Vm 0) / (2 * V₀ 0 * Vm 0)) * Vm 0 := by
+          rw [hfac1, hfac2]; ring
+      _ = Real.sqrt ((g * (V₀ 0 + Vm 0) / (2 * V₀ 0 * Vm 0)) * Vm 0 ^ 2) := by
+          rw [Real.sqrt_mul (by positivity), Real.sqrt_sq hhm_pos.le]
+      _ = Real.sqrt (g * Vm 0 * (V₀ 0 + Vm 0) / (2 * V₀ 0)) := by
+          congr 1; field_simp [hh0_pos.ne', hhm_pos.ne']
+  have hcmp : Real.sqrt (g * V₀ 0) < Real.sqrt (g * Vm 0 * (V₀ 0 + Vm 0) / (2 * V₀ 0)) := by
+    refine Real.sqrt_lt_sqrt (mul_pos hg hh0_pos).le ?_
+    have hsub : g * Vm 0 * (V₀ 0 + Vm 0) / (2 * V₀ 0) - g * V₀ 0 =
+        g * ((Vm 0 - V₀ 0) * (Vm 0 + 2 * V₀ 0)) / (2 * V₀ 0) := by
+      field_simp [hh0_pos.ne']; ring
+    have hpos : 0 < g * ((Vm 0 - V₀ 0) * (Vm 0 + 2 * V₀ 0)) / (2 * V₀ 0) :=
+      div_pos (mul_pos hg (mul_pos (sub_pos.mpr hh0_lt_m) (by linarith))) (by linarith)
+    linarith
+  have hu₀_neg : V₀ 1 < 0 := by
+    have : 0 ≤ Real.sqrt (g * V₀ 0) := Real.sqrt_nonneg _
+    linarith
+  rcases hRH with ⟨χ, _, hmass, _⟩
+  have hq₀_neg : V₀ 0 * V₀ 1 < 0 := mul_neg_of_pos_of_neg hh0_pos hu₀_neg
   have hq₁_nonneg : 0 ≤ V₁ 0 * V₁ 1 := by
     rcases hvac with rfl | ⟨h1, h2, _⟩
     · simp
@@ -171,6 +239,50 @@ theorem dam_connection_not_const_of_supercritical {g b₀ b₁ : ℝ} {Vₗ V₁
       linarith
     linarith
 
+/-- Unconditional Lemma 5.1 classification for any non-negative inflow $u_l \ge 0$ across an
+upward bed step $b_0 < b_1$: any dam-break connection `(V₀, V₁)` has a left wave that is either a
+non-positive-speed $1$-shock $S_1$, or (necessarily in the subcritical regime
+$u_l < \sqrt{g h_l}$) a constant state $V_0 = V_l$ or a non-positive-speed $1$-rarefaction $R_1$,
+with $u_0 \ge 0$, and when $V_1 0 > 0$ connects on the right via $R_1$ to vacuum. -/
+theorem dam_connection_general_left_wave {g b₀ b₁ : ℝ} {Vₗ V₀ V₁ : Fin 2 → ℝ}
+    (hg : 0 < g) (hhₗ : 0 < Vₗ 0) (huₗ : 0 ≤ Vₗ 1) (hb : b₀ < b₁)
+    (hconn : IsDamConnection g b₀ b₁ Vₗ V₀ V₁) :
+    ((V₀ = Vₗ ∧ Vₗ 1 < Real.sqrt (g * Vₗ 0)) ∨
+        (IsOneShock g Vₗ V₀ ∧ oneShockSpeed g (Vₗ 0) (Vₗ 1) (V₀ 0) ≤ 0) ∨
+        (IsOneRarefaction g Vₗ V₀ ∧ swEigenvalues g V₀ 0 ≤ 0 ∧
+          Vₗ 1 < Real.sqrt (g * Vₗ 0))) ∧
+      0 ≤ V₀ 1 ∧ (0 < V₁ 0 → IsPosOneRarefactionVacuum g V₁) := by
+  rcases hconn with ⟨hleft, hRH, hadm, hvac⟩
+  have hleft_cases :
+      ((V₀ = Vₗ ∧ Vₗ 1 < Real.sqrt (g * Vₗ 0)) ∨
+        (IsOneShock g Vₗ V₀ ∧ oneShockSpeed g (Vₗ 0) (Vₗ 1) (V₀ 0) ≤ 0) ∨
+        (IsOneRarefaction g Vₗ V₀ ∧ swEigenvalues g V₀ 0 ≤ 0 ∧
+          Vₗ 1 < Real.sqrt (g * Vₗ 0))) ∧ 0 < V₀ 0 := by
+    rw [isLeftWavePattern_iff] at hleft
+    rcases hleft with rfl | hS | hS2 | hR1 | hR2 | hSR | hRR | hSS | hRS
+    · refine ⟨Or.inl ⟨rfl, lt_of_not_ge fun hsup ↦ ?_⟩, hhₗ⟩
+      exact dam_connection_not_const_of_supercritical hg hhₗ hsup hb hRH hadm hvac
+    · exact ⟨Or.inr (Or.inl hS), hhₗ.trans hS.1.2.1⟩
+    · exact absurd hS2 (not_isNonposTwoShock hg huₗ)
+    · refine ⟨Or.inr (Or.inr ⟨hR1.1, hR1.2, lt_of_not_ge fun hsup ↦ ?_⟩), hR1.1.1⟩
+      exact not_isNonposOneRarefaction_of_supercritical hg hsup hR1
+    · exact absurd hR2 (not_isNonposTwoRarefaction hg huₗ)
+    · exact False.elim (dam_connection_not_S1R2 hg hSR hRH hvac)
+    · exact absurd hRR (not_isNonposOneRarefactionTwoRarefaction hg huₗ)
+    · exact False.elim (dam_connection_not_S1S2 hg hSS hRH hvac)
+    · exact absurd hRS (not_isNonposOneRarefactionTwoShock hg huₗ)
+  rcases hRH with ⟨_, _, hmass, _⟩
+  have hq₀_nonneg : 0 ≤ V₀ 0 * V₀ 1 := by
+    rw [← hmass]
+    rcases hvac with rfl | ⟨h1, h2, _⟩
+    · simp
+    · exact mul_nonneg h1.le h2.le
+  have hu₀_nonneg : 0 ≤ V₀ 1 := nonneg_of_mul_nonneg_right hq₀_nonneg hleft_cases.2
+  refine ⟨hleft_cases.1, hu₀_nonneg, fun h1 ↦ ?_⟩
+  rcases hvac with rfl | hR1vac
+  · simp at h1
+  · exact hR1vac
+
 /-- Under supercritical inflow $\sqrt{g h_l} \le u_l$ across an upward bed step $b_0 < b_1$, any
 dam-break connection `(V₀, V₁)` consists of a non-positive-speed $1$-shock $S_1$ on the left with
 $u_0 \ge 0$, and when $V_1 0 > 0$ connects on the right via $R_1$ to vacuum. -/
@@ -183,7 +295,7 @@ theorem dam_connection_supercritical_left_S1 {g b₀ b₁ : ℝ} {Vₗ V₀ V₁
   have huₗ_nonneg : 0 ≤ Vₗ 1 := (Real.sqrt_nonneg _).trans hsup
   have hS1 : IsOneShock g Vₗ V₀ ∧ oneShockSpeed g (Vₗ 0) (Vₗ 1) (V₀ 0) ≤ 0 := by
     rw [isLeftWavePattern_iff] at hleft
-    rcases hleft with rfl | hS | hS2 | hR1 | hR2 | hSR | hRR
+    rcases hleft with rfl | hS | hS2 | hR1 | hR2 | hSR | hRR | hSS | hRS
     · exact absurd hRH (fun h ↦
         dam_connection_not_const_of_supercritical hg hhₗ hsup hb h hadm hvac)
     · exact hS
@@ -192,6 +304,8 @@ theorem dam_connection_supercritical_left_S1 {g b₀ b₁ : ℝ} {Vₗ V₀ V₁
     · exact absurd hR2 (not_isNonposTwoRarefaction hg huₗ_nonneg)
     · exact False.elim (dam_connection_not_S1R2 hg hSR hRH hvac)
     · exact absurd hRR (not_isNonposOneRarefactionTwoRarefaction hg huₗ_nonneg)
+    · exact False.elim (dam_connection_not_S1S2 hg hSS hRH hvac)
+    · exact absurd hRS (not_isNonposOneRarefactionTwoShock hg huₗ_nonneg)
   have hh₀_pos : 0 < V₀ 0 := hhₗ.trans hS1.1.2.1
   rcases hRH with ⟨_, _, hmass, _⟩
   have hq₀_nonneg : 0 ≤ V₀ 0 * V₀ 1 := by

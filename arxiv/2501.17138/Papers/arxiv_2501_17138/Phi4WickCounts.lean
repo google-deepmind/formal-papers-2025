@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giovani Peruzzo, "Useful trick to compute
-   correlation functions of composite operators", arXiv:2501.17138 (v1),
+   correlation functions of composite operators", arXiv:2501.17138 (v3),
    https://arxiv.org/abs/2501.17138. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ Main declarations: `Phi4Leg0`, `IsConnected0`, `card_filter_isConnected0`, `coef
 `card_filter_isConnected1`, `Phi4Leg2`, `IsFig4Cross2`, `card_filter_isFig4Cross2`,
 `coeff_fig4Cross2`, `IsThreeBubbleChain2`, `card_filter_isThreeBubbleChain2`,
 `coeff_threeBubbleChain2`, under standard Lean axioms.
-Source: Section 4 (Eqs. (279)–(281), Fig. 4) of `arXiv:2501.17138v1`.
+Source: Section 4 (Eqs. (279)–(281), Fig. 4) of `arXiv:2501.17138v3`.
 -/
 
 public section

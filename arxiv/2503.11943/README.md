@@ -1,5 +1,7 @@
 # Integrating Product Coefficients for Improved 3D LiDAR Data Classification
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, examples, constructions, and theorems of
 Patricia Medina, *"Integrating Product Coefficients for Improved 3D LiDAR Data Classification"*,
 `arXiv:2503.11943v1` (2025), proved under standard Lean axioms.

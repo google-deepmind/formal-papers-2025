@@ -1,5 +1,7 @@
 # Integer Points in Dilates of Polytopes (`arXiv:2510.16481v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Shubhangi Saraf and Narmada Varadarajan, *Integer points in dilates of
 polytopes* (`arXiv:2510.16481v1`, staged from `main.tex`, dated 2025-10-18), incorporating verified
 statement repairs for `Theorem 1`, Case 3b (`main.tex:208, 425–441`) and the accompanying

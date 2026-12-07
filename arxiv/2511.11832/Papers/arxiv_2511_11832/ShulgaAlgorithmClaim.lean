@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 # Core Inductive Invariant for Shulga's Laurent-Series Algorithm
 
 This module proves `shulgaLaurent_claim`, the core inductive invariant of Theorem
-`\ref{laurent_prop}` in Gayfulin–Nesharim (`arXiv:2511.11832v1`, Section 4). By strong induction
+`\ref{laurent_prop}` in Gayfulin–Nesharim (`arXiv:2511.11832v2`, Section 4). By strong induction
 on $j \ge 1$, whenever $b_j$ (resp. $c_j$) is defined, the partial quotient has degree $\ge 1$,
 agrees with the continued fraction of the residual series, and satisfies the denominator-degree
 separation and best-approximation bounds.
@@ -31,7 +31,7 @@ separation and best-approximation bounds.
 
 ## Source correspondence
 
-In `shulga_analogue.tex` (`arXiv:2511.11832v1`, Section 4):
+In `shulga_analogue.tex` (`arXiv:2511.11832v2`, Section 4):
 
 * Theorem `\ref{laurent_prop}` (inductive invariant establishing `\eqref{qnp1_ge_2tn}`,
   `\eqref{eq:qnp1_ge_2tn}`, `\eqref{tn1_ge_2qn1_min_tn2}`, and `\eqref{eq:tn1_ge_2qn1_min_tn2}`):

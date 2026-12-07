@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oliver Schnetz, "Graphical functions with
-   spin", arXiv:2504.05850 (v1), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
+   spin", arXiv:2504.05850 (v2), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,7 +13,7 @@ public import Papers.arxiv_2504_05850.BilinearPositivity
 /-!
 # Nondegeneracy of the Spin-Partition Bilinear Forms
 
-Proves the three bilinear-form nondegeneracy lemmas of `arXiv:2504.05850v1`:
+Proves the three bilinear-form nondegeneracy lemmas of `arXiv:2504.05850v2`:
 * Lemma `lemnondeg1` (`gft2.tex:491`): $\langle \cdot, \cdot \rangle_0$ is nondegenerate over
   $\mathbb{Q}(D)$ (and strictly positive definite on $\mathbb{R}^D$ when $2 + |I|/2 \le D$).
 * Lemma `lemnondeg2` (`gft2.tex:619`): $\langle \cdot, \cdot \rangle_1$ is nondegenerate over
@@ -34,7 +34,7 @@ Proves the three bilinear-form nondegeneracy lemmas of `arXiv:2504.05850v1`:
 
 ## Source correspondence
 
-Corresponds to `gft2.tex` (`arXiv:2504.05850v1`), Lemma
+Corresponds to `gft2.tex` (`arXiv:2504.05850v2`), Lemma
 `\label{lemnondeg1}` (lines 491--500), Lemma `\label{lemnondeg2}` (lines 619--636), and the
 three-point nondegeneracy lemma (lines 751--758).
 -/

@@ -25,7 +25,7 @@ This module formalizes the Multiplayer Federated Learning (MpFL) $n$-player game
 canonical `L²` product space `PiLp 2 E`, the equilibrium predicate bridged to
 `GameTheory.IsNashEquilibrium`, the standing deterministic assumptions `(CVX)`, `(SM)`, `(QSM)`,
 and `(SCO)`, and derived parameters (`Lmax`, `kappa`, `qParam`, `zeta`) from Yoon–Choudhury–Loizou
-(`arXiv:2501.08263v1`).
+(`arXiv:2501.08263v2`).
 
 ## Main declarations
 

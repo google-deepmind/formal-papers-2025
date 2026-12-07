@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dima Grigoriev, Cristhian Garay López,
-   "Minimal solutions of tropical linear differential systems", arXiv:2503.23703,
+   "Minimal solutions of tropical linear differential systems", arXiv:2503.23703v1,
    https://arxiv.org/abs/2503.23703. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,39 +26,37 @@ import Mathlib.Tactic.Linarith
 # Counterexamples for Source Discrepancies
 
 This module provides compiling counterexamples, proved under standard Lean axioms on the genuine
-carriers of `Papers.arxiv_2503_23703`, for the mathematical errata in Grigoriev and Garay López,
-*Minimal solutions of tropical linear differential systems* (`arXiv:2503.23703`):
+carriers of `Papers.arxiv_2503_23703`, for source discrepancies 1–7 in Grigoriev and Garay López,
+*Minimal solutions of tropical linear differential systems* (`arXiv:2503.23703v1`):
 
-1. `counterexample_prop_eq_sum`: Proposition `\label{eq:sum}` fails for general
+1. `counterexample_prop_eq_sum`: Proposition 2.4 fails for general
    $\mathbb{B}$-subsemimodules of $\mathcal{P}(\mathbb{Z}_{\ge 0})^n$ because
    $(\mathcal{P}(\mathbb{Z}_{\ge 0})^n, \le)$ admits infinite descending chains.
-2. `counterexample_def_reg_n1`: Definition `\label{def_reg_n=1}` with the literal intersection
+2. `counterexample_def_reg_n1`: Definition 3.12 with the literal intersection
    $\bigcap_{j=0}^k V(A_j)$ (which is empty since $V(A_0) = \emptyset$) fails to match
-   Proposition `\label{p:Pregn=1}` and admits non-holonomic equations with singleton minimal
-   solutions.
-3. Theorem `\label{existence}` (ii) is already refuted by `counterexample_existence_ii` in
+   Proposition 3.13 and admits non-holonomic equations with singleton minimal solutions.
+3. Theorem 3.16 (ii) is already refuted by `counterexample_existence_ii` in
    `Papers.arxiv_2503_23703.UnivariateExistence`.
-4. `counterexample_lemma_infty_ii` and `counterexample_cor_infty_ii`: Lemma `\label{infty}` (ii)
-   omits the uniqueness condition on $\max_{0 \le i \le k} \{a_i - i\}$, and Corollary (ii) fails
-   for $k \ge 2$ when the maximum is attained uniquely despite all minimal solutions at $0$ being
-   singletons.
-5. `counterexample_prop_Preg_n_gt_1`: Proposition `\label{p:Pregn>1}` characterizes only the finite
+4. `counterexample_lemma_infty_ii` and `counterexample_cor_infty_ii`: Lemma 3.18 (ii)
+   omits the uniqueness condition on $\max_{0 \le i \le k} \{a_i - i\}$, and Corollary 3.19 (ii)
+   fails for $k \ge 2$ when the maximum is attained uniquely despite all minimal solutions at $0$
+   being singletons.
+5. `counterexample_prop_Preg_n_gt_1`: Proposition 3.29 characterizes only the finite
    part $F(P)$ and omits the loop-free condition $L(P) = \emptyset$.
-6. `counterexample_thm_construction_regularity`: Theorem `\label{construction}` with weak
+6. `counterexample_thm_construction_regularity`: Theorem 4.10 with weak
    inequalities admits a generic $2 \times 2$ system that is not regular because equality in
    $a_{i+1, u, 1} \ge a_{i, u, 1} + 1$ forces $P_{1, u} \in V(A_1)$.
-7. `counterexample_unique_extended_n3` and `counterexample_unique_extended_nonunique`: Lemma
-   `\label{unique_extended}` fails under `SysIsRegular` and `SysIsGeneric` alone (without
-   `SysIsStronglyGeneric`): at $n = 3$ a minimal solution may omit a coordinate entirely, and at
-   $n = 4$ two distinct minimal solutions may share the exact same low part while differing on
-   their active slices.
+7. `counterexample_unique_extended_n3` and `counterexample_unique_extended_nonunique`: Lemma 5.3
+   fails under `SysIsRegular` and `SysIsGeneric` alone (without `SysIsStronglyGeneric`): at
+   $n = 3$ a minimal solution may omit a coordinate entirely, and at $n = 4$ two distinct minimal
+   solutions may share the exact same low part while differing on their active slices.
 -/
 
 public section
 
 namespace Papers.arxiv_2503_23703
 
-/-! ### Erratum 1: Generation of $\mathbb{B}$-subsemimodules -/
+/-! ### Discrepancy 1: Generation of $\mathbb{B}$-subsemimodules -/
 
 section ErratumBSemimodule
 
@@ -128,7 +126,7 @@ theorem counterexample_prop_eq_sum :
 
 end ErratumBSemimodule
 
-/-! ### Erratum 2: Literal univariate regularity with intersection of hyperplanes -/
+/-! ### Discrepancy 2: Literal univariate regularity with intersection of hyperplanes -/
 
 section ErratumDefRegN1
 
@@ -169,7 +167,7 @@ theorem counterexample_def_reg_n1 :
 
 end ErratumDefRegN1
 
-/-! ### Erratum 4: Solutions at infinity -/
+/-! ### Discrepancy 4: Solutions at infinity -/
 
 section ErratumInfty
 
@@ -236,7 +234,7 @@ theorem counterexample_cor_infty_ii :
 
 end ErratumInfty
 
-/-! ### Erratum 5: Multivariate regularity characterization via $F(P)$ -/
+/-! ### Discrepancy 5: Multivariate regularity characterization via $F(P)$ -/
 
 section ErratumPropPregNGt1
 
@@ -602,7 +600,7 @@ private theorem isSol_and_tropEval_of_sub {n : ℕ} {k : Fin n → ℕ} {P : TLD
 
 end OrderOneSystemHelpers
 
-/-! ### Erratum 6: Weak inequalities in the $2 \times 2$ lower-bound construction -/
+/-! ### Discrepancy 6: Weak inequalities in the $2 \times 2$ lower-bound construction -/
 
 section ErratumConstruction
 
@@ -711,7 +709,7 @@ theorem counterexample_thm_construction_regularity :
 
 end ErratumConstruction
 
-/-! ### Erratum 7: Failure of Lemma `\label{unique_extended}` under `SysIsGeneric` alone -/
+/-! ### Discrepancy 7: Failure of Lemma 5.3 under `SysIsGeneric` alone -/
 
 section ErratumUniqueExtended
 
@@ -1157,7 +1155,7 @@ private theorem sol4_minimal (t : ℕ) (ht : t = 0 ∨ t = 1) :
 /-- For $n = 4$ and $\mathbf{k} = (1, 1, 1, 1)$, there exists a regular generic system having two
 distinct minimal solutions `S₁ ≠ S₂` with the exact same low part `lowPart k S₁ = lowPart k S₂`
 and distinct active slices `activeSlice sys S₁ 3 2 ≠ activeSlice sys S₂ 3 2`, refuting the
-uniqueness claim of Lemma `\label{unique_extended}` without `SysIsStronglyGeneric`. -/
+uniqueness claim of Lemma 5.3 without `SysIsStronglyGeneric`. -/
 theorem counterexample_unique_extended_nonunique :
     let k : Fin 4 → ℕ := fun _ ↦ 1
     let sys : TLDESystem 4 k :=

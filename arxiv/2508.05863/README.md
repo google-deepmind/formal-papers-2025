@@ -1,5 +1,7 @@
 # Bus Fleet Electrification Planning Through Logic-Based Benders Decomposition and Restriction Heuristics (`arXiv:2508.05863v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical optimization models, structural properties, dual reductions,
 valid inequalities, Benders cut selection theory, accelerated logic-based Benders decomposition
 (Algorithm 1), arc selection restriction heuristic (Algorithm 2), and strong NP-hardness reductions

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chris Camaño, Ethan N. Epperly, Joel A.
    Tropp, "Successive randomized compression: A randomized algorithm for the compressed MPO-MPS
-   product", arXiv:2504.06475 (v1), https://arxiv.org/abs/2504.06475, DOI:
+   product", arXiv:2504.06475 (v2), https://arxiv.org/abs/2504.06475, DOI:
    https://doi.org/10.22331/q-2026-03-10-2022. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -14,10 +14,10 @@ module
 public import Papers.arxiv_2504_06475.Defs
 
 /-!
-# Multi-Index Splitting and MPS Tail Step Isometries (`arXiv:2504.06475v1`)
+# Multi-Index Splitting and MPS Tail Step Isometries (`arXiv:2504.06475v2`)
 
 Provides the multi-index splitting equivalences and MPS tail matrix / step-isometry theory used in
-the Appendix B contraction analysis of Algorithm 1 (`arXiv:2504.06475v1`):
+the Appendix B contraction analysis of Algorithm 1 (`arXiv:2504.06475v2`):
 
 1. **Multi-index padding and splitting**: `padPrefix`, `padSuffix`, `headTailEquiv`, `appendLast`,
    `appendLastEquiv`, and `splitIndex_symm_headTail_eq_appendLast`.

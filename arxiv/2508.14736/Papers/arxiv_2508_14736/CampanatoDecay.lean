@@ -24,7 +24,7 @@ import TauCeti.MeasureTheory.Measure.OpenPos
 
 Purely real-analytic and measure-theoretic dyadic iteration bridges supporting the interior
 Hölder regularity results in Section 3 of `ASTU4-FINAL.tex`
-(`arXiv:2508.14736v2`):
+(`arXiv:2508.14736v1`):
 
 1. **Geometric convergence** (`norm_sub_le_of_norm_succ_sub_le`,
    `cauchySeq_of_norm_succ_sub_le`, `exists_limit_of_norm_succ_sub_le`,
@@ -51,7 +51,7 @@ All declarations in this module are proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `ASTU4-FINAL.tex` (`arXiv:2508.14736v2`):
+- `ASTU4-FINAL.tex` (`arXiv:2508.14736v1`):
   - Section 3 (`\label{interior holder regularity}`):
     `cauchySeq_of_norm_succ_sub_le_rpow`, `norm_sub_limit_le_of_norm_succ_sub_le_rpow`,
     `holderOnWith_preciseRepresentative_of_dyadic_l2_average_decay`,

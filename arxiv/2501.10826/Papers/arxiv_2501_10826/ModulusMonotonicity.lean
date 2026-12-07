@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giovanni Lodone, "Phase variation and
-   angular momentum of the Riemann, and, Dirichlet Xi functions", arXiv:2501.10826 (v1),
+   angular momentum of the Riemann, and, Dirichlet Xi functions", arXiv:2501.10826 (v2),
    https://arxiv.org/abs/2501.10826. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,19 +20,18 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 /-!
 # Modulus Monotonicity Across the Critical Strip and Riemann–Siegel Approximation
 
-Formalizes Section 3.3 (Eqs. `(3.7)–(3.8c)`, `\label{AngMomModQ3}`, `\label{VariazAngEModuloQ}`,
-`\label{ZSinhECosh1}`, `\label{R0}`, `\label{CZero}`) of Giovanni Lodone, *"Phase variation and
-angular momentum of the Riemann, and, Dirichlet Xi functions"* (`arXiv:2501.10826v1`).
+Formalizes Section 3.3 (Eqs. `(3.7)–(3.11)`) of Giovanni Lodone, *"Phase variation and
+angular momentum of the Riemann, and, Dirichlet Xi functions"* (`arXiv:2501.10826v2`).
 
 ## Main declarations
 
 - `Papers.arxiv_2501_10826.hasDerivAt_normSq_stripPoint`: Cauchy–Riemann identity
   $\frac{\partial}{\partial \varepsilon}\|f(s(t, \varepsilon))\|^2 = 2\,\mathcal{L}[f](t,
-  \varepsilon)$ (`\label{AngMomModQ3}`, Eq. `(3.7)`).
+  \varepsilon)$ (Section 3.3, Eq. `(3.7)`).
 - `Papers.arxiv_2501_10826.hasDerivAt_log_normSq_stripPoint`: logarithmic modulus derivative
   $\frac{\partial}{\partial \varepsilon}\ln(\|f(s(t, \varepsilon))\|^2) =
   2\,\mathcal{L}[f](t, \varepsilon) / \|f(s(t, \varepsilon))\|^2$
-  (`\label{VariazAngEModuloQ}`, Eq. `(3.8)`).
+  (Section 3.3, Eq. `(3.8)`).
 - `Papers.arxiv_2501_10826.strictMono_norm_of_sign_angularMomentum`,
   `Papers.arxiv_2501_10826.strictMono_norm_Icc_of_sign_angularMomentum`: strict monotonicity
   of $\|f(s(t, \varepsilon))\|$ in $\varepsilon$ from the sign of angular momentum.
@@ -46,26 +45,26 @@ angular momentum of the Riemann, and, Dirichlet Xi functions"* (`arXiv:2501.1082
   `Papers.arxiv_2501_10826.riemannSiegelRemainderC0`,
   `Papers.arxiv_2501_10826.riemannSiegelRemainderR0`,
   `Papers.arxiv_2501_10826.riemannSiegelApproxZ`: approximate Riemann–Siegel expansion
-  $Z(t, \varepsilon)$ and remainder $R_0(t)$, $C_0(p)$ (Eqs. `(3.8a)–(3.8c)`).
+  $Z(t, \varepsilon)$ and remainder $R_0(t)$, $C_0(p)$ (Eqs. `(3.9)–(3.11)`).
 - `Papers.arxiv_2501_10826.riemannSiegelRemainderC0_zero`,
   `Papers.arxiv_2501_10826.riemannSiegelRemainderC0_one`,
   `Papers.arxiv_2501_10826.riemannSiegelRemainderC0_half`,
   `Papers.arxiv_2501_10826.riemannSiegelRemainderC0_half_lt_zero`: endpoint and midpoint
-  values and ordering of $C_0(p)$ (`\label{CZero}`, Eq. `(3.8c)`).
+  values and ordering of $C_0(p)$ (Eq. `(3.11)`).
 
 ## Source correspondence
 
 - `AngMomPaper18Gen25-v1.tex`:
-  - Subsection 3.3, Eq. `(3.7)` (`\label{AngMomModQ3}`): `hasDerivAt_normSq_stripPoint`,
+  - Section 3.3, Eq. `(3.7)`: `hasDerivAt_normSq_stripPoint`,
     `angularMomentum_eq_half_deriv_normSq`.
-  - Eq. `(3.8)` (`\label{VariazAngEModuloQ}`): `hasDerivAt_log_normSq_stripPoint`,
+  - Section 3.3, Eq. `(3.8)`: `hasDerivAt_log_normSq_stripPoint`,
     `deriv_arctan_im_div_re_eq_half_deriv_log_normSq`.
   - Equivalence between modulus monotonicity along $\varepsilon$ and angular momentum sign:
     `strictMono_norm_of_sign_angularMomentum`, `strictMono_norm_Icc_of_sign_angularMomentum`,
     `not_neg_angularMomentum_on_Ioo_of_monotoneOn`,
     `not_pos_angularMomentum_on_Ioo_of_antitoneOn`,
     `monotoneOn_norm_iff_nonneg_angularMomentum`, `strictMono_norm_iff_sign_angularMomentum`.
-  - Eqs. `(3.8a)–(3.8c)` (`\label{ZSinhECosh1}`, `\label{R0}`, `\label{CZero}`):
+  - Section 3.3, Eqs. `(3.9)–(3.11)`:
     `riemannSiegelScaleF`, `riemannSiegelRemainderC0`, `riemannSiegelRemainderR0`,
     `riemannSiegelApproxZ`, `riemannSiegelRemainderC0_zero`, `riemannSiegelRemainderC0_one`,
     `riemannSiegelRemainderC0_half`, `riemannSiegelRemainderC0_half_lt_zero`.
@@ -78,7 +77,7 @@ open scoped ComplexConjugate
 
 namespace Papers.arxiv_2501_10826
 
-/-! ### Cauchy–Riemann modulus-squared derivative identities (`\label{AngMomModQ3}`) -/
+/-! ### Cauchy–Riemann modulus-squared derivative identities (Section 3.3, Eq. `(3.7)`) -/
 
 private lemma hasDerivAt_comp_stripPoint_snd {f : ℂ → ℂ} {t ε : ℝ}
     (hf : DifferentiableAt ℂ f (stripPoint t ε)) :
@@ -112,7 +111,7 @@ private lemma hasDerivAt_normSq_stripPoint_of_differentiableAt {f : ℂ → ℂ}
   rw [angularMomentum_of_differentiableAt hf, Complex.mul_re, Complex.conj_re, Complex.conj_im]
   ring
 
-/-- **Cauchy–Riemann modulus-squared derivative identity** (`\label{AngMomModQ3}`, Eq. `(3.7)`):
+/-- **Cauchy–Riemann modulus-squared derivative identity** (Section 3.3, Eq. `(3.7)`):
 for any entire function $f$,
 $$\frac{\partial}{\partial \varepsilon}\|f(s(t, \varepsilon))\|^2 =
 2\,\mathcal{L}[f](t, \varepsilon).$$ -/
@@ -128,7 +127,7 @@ theorem angularMomentum_eq_half_deriv_normSq {f : ℂ → ℂ} (hf : Differentia
   rw [(hasDerivAt_normSq_stripPoint hf t ε).deriv]
   ring
 
-/-- **Logarithmic modulus-squared derivative identity** (`\label{VariazAngEModuloQ}`, Eq. `(3.8)`):
+/-- **Logarithmic modulus-squared derivative identity** (Section 3.3, Eq. `(3.8)`):
 away from zeros of an entire function $f$,
 $$\frac{\partial}{\partial \varepsilon}\ln\!\left(\|f(s(t, \varepsilon))\|^2\right) =
 2\,\frac{\mathcal{L}[f](t, \varepsilon)}{\|f(s(t, \varepsilon))\|^2}.$$ -/
@@ -143,7 +142,7 @@ theorem hasDerivAt_log_normSq_stripPoint {f : ℂ → ℂ} (hf : Differentiable 
   ring
 
 /-- Equality of horizontal phase derivative and vertical logarithmic-modulus derivative
-(`\label{VariazAngEModuloQ}`, Eq. `(3.8)`): wherever $\mathrm{Re}\,f(s(t, \varepsilon)) \ne 0$,
+(Section 3.3, Eq. `(3.8)`): wherever $\mathrm{Re}\,f(s(t, \varepsilon)) \ne 0$,
 $$\frac{\partial}{\partial t}\arctan\!\left(\frac{\mathrm{Im}\,f(s)}{\mathrm{Re}\,f(s)}\right)
 = \frac{1}{2}\,\frac{\partial}{\partial \varepsilon}\ln\!\left(\|f(s)\|^2\right).$$ -/
 theorem deriv_arctan_im_div_re_eq_half_deriv_log_normSq {f : ℂ → ℂ} (hf : Differentiable ℂ f)
@@ -381,7 +380,7 @@ theorem strictMono_norm_iff_sign_angularMomentum {f : ℂ → ℂ} (hf : Differe
     exact ⟨fun t ↦ (strictMono_norm_Icc_of_sign_angularMomentum hf hsign t).1,
       fun t ↦ (strictMono_norm_Icc_of_sign_angularMomentum hf hsign t).2⟩
 
-/-! ### Approximate Riemann–Siegel $Z(t, \varepsilon)$ and $C_0(p)$ bounds (Eqs. `(3.8a)–(3.8c)`) -/
+/-! ### Approximate Riemann–Siegel $Z(t, \varepsilon)$ and $C_0(p)$ bounds (Eqs. `(3.9)–(3.11)`) -/
 
 /-- Positive asymptotic scale factor $F(t) = (\pi / 2)^{1/4} t^{7/4} e^{-\pi t / 4}$ relating
 $\xi(t, \varepsilon)$ to the Riemann–Siegel $Z(t, \varepsilon)$ function (Section 3.3). -/
@@ -397,7 +396,7 @@ theorem riemannSiegelScaleF_pos {t : ℝ} (ht : 0 < t) : 0 < riemannSiegelScaleF
   exact mul_pos (mul_pos (Real.rpow_pos_of_pos (by positivity) _) (Real.rpow_pos_of_pos ht _))
     (Real.exp_pos _)
 
-/-- Leading Riemann–Siegel remainder coefficient (`\label{CZero}`, Eq. `(3.8c)`):
+/-- Leading Riemann–Siegel remainder coefficient (Section 3.3, Eq. `(3.11)`):
 $$C_0(p) = \frac{\cos\!\left(2\pi(p^2 - p - \tfrac{1}{16})\right)}{\cos(2\pi p)}.$$ -/
 @[expose] noncomputable def riemannSiegelRemainderC0 (p : ℝ) : ℝ :=
   Real.cos (2 * Real.pi * (p ^ 2 - p - 1 / 16)) / Real.cos (2 * Real.pi * p)
@@ -406,7 +405,7 @@ theorem riemannSiegelRemainderC0_def (p : ℝ) :
     riemannSiegelRemainderC0 p =
       Real.cos (2 * Real.pi * (p ^ 2 - p - 1 / 16)) / Real.cos (2 * Real.pi * p) := rfl
 
-/-- Leading Riemann–Siegel remainder term $R_0(t)$ (`\label{R0}`, Eq. `(3.8b)`):
+/-- Leading Riemann–Siegel remainder term $R_0(t)$ (Section 3.3, Eq. `(3.10)`):
 $$R_0(t) = (-1)^{N - 1}\left(\frac{2\pi}{t}\right)^{1/4} C_0(p),$$
 where $N = \lfloor \sqrt{t / (2\pi)} \rfloor$ and $p = \sqrt{t / (2\pi)} - N$. -/
 @[expose] noncomputable def riemannSiegelRemainderR0 (t : ℝ) : ℝ :=
@@ -421,7 +420,7 @@ theorem riemannSiegelRemainderR0_def (t : ℝ) :
       (-1 : ℝ) ^ ((N : ℤ) - 1) * (2 * Real.pi / t) ^ (1 / 4 : ℝ) *
         riemannSiegelRemainderC0 p := rfl
 
-/-- Approximate Riemann–Siegel expansion $Z(t, \varepsilon)$ (`\label{ZSinhECosh1}`, Eq. `(3.8a)`):
+/-- Approximate Riemann–Siegel expansion $Z(t, \varepsilon)$ (Section 3.3, Eq. `(3.9)`):
 $$Z(t, \varepsilon) = 2\sum_{n=1}^N \frac{\cosh\!\left[\varepsilon\ln\sqrt{\tfrac{t}{2\pi n^2}}
 \right]}{\sqrt{n}}\cos\!\left(t\ln\sqrt{\tfrac{t}{2 e \pi n^2}} - \tfrac{\pi}{8}\right)
 + 2i\sum_{n=1}^N \frac{\sinh\!\left[\varepsilon\ln\sqrt{\tfrac{t}{2\pi n^2}}\right]}{\sqrt{n}}
@@ -476,7 +475,7 @@ theorem riemannSiegelRemainderC0_symm (p : ℝ) :
   have hden : 2 * Real.pi * (1 - p) = 2 * Real.pi - 2 * Real.pi * p := by ring
   rw [hnum, hden, Real.cos_two_pi_sub]
 
-/-- Exact endpoint value $C_0(0) = \cos(\pi / 8)$ (`\label{CZero}`, Eq. `(3.8c)`). -/
+/-- Exact endpoint value $C_0(0) = \cos(\pi / 8)$ (Section 3.3, Eq. `(3.11)`). -/
 theorem riemannSiegelRemainderC0_zero :
     riemannSiegelRemainderC0 0 = Real.cos (Real.pi / 8) := by
   rw [riemannSiegelRemainderC0_def]
@@ -484,13 +483,13 @@ theorem riemannSiegelRemainderC0_zero :
   rw [harg, Real.cos_neg]
   simp
 
-/-- Exact endpoint value $C_0(1) = \cos(\pi / 8)$ (`\label{CZero}`, Eq. `(3.8c)`). -/
+/-- Exact endpoint value $C_0(1) = \cos(\pi / 8)$ (Section 3.3, Eq. `(3.11)`). -/
 theorem riemannSiegelRemainderC0_one :
     riemannSiegelRemainderC0 1 = Real.cos (Real.pi / 8) := by
   have h1 : (1 : ℝ) = 1 - 0 := by norm_num
   rw [h1, riemannSiegelRemainderC0_symm, riemannSiegelRemainderC0_zero]
 
-/-- Exact midpoint value $C_0(1 / 2) = \sin(\pi / 8)$ (`\label{CZero}`, Eq. `(3.8c)`). -/
+/-- Exact midpoint value $C_0(1 / 2) = \sin(\pi / 8)$ (Section 3.3, Eq. `(3.11)`). -/
 theorem riemannSiegelRemainderC0_half :
     riemannSiegelRemainderC0 (1 / 2) = Real.sin (Real.pi / 8) := by
   rw [riemannSiegelRemainderC0_def]
@@ -499,7 +498,7 @@ theorem riemannSiegelRemainderC0_half :
   have hden : 2 * Real.pi * (1 / 2 : ℝ) = Real.pi := by ring
   rw [hnum, Real.cos_neg, Real.cos_add_pi_div_two, hden, Real.cos_pi, neg_div_neg_eq, div_one]
 
-/-- Strict ordering $C_0(1 / 2) < C_0(0)$ (`\label{CZero}`, Eq. `(3.8c)`). -/
+/-- Strict ordering $C_0(1 / 2) < C_0(0)$ (Section 3.3, Eq. `(3.11)`). -/
 theorem riemannSiegelRemainderC0_half_lt_zero :
     riemannSiegelRemainderC0 (1 / 2) < riemannSiegelRemainderC0 0 := by
   rw [riemannSiegelRemainderC0_half, riemannSiegelRemainderC0_zero]

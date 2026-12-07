@@ -25,6 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2507.09605"
     source_category: "arxiv"
     arxiv: "2507.09605"
+    arxiv_version: "v1"
     submitted_date: "2025-07-13"
     doi: "10.1007/s40687-025-00594-8"
     venue: "Res Math Sci 13, 13 (2026)"

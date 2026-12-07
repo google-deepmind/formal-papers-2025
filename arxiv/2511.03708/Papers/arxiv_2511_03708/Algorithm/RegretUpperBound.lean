@@ -20,7 +20,7 @@ Formalizes the hierarchical tree regret decomposition (`binLiveRegret`, `binBorn
 clean-event surviving-arm gap bound for `roBINPolicy`, the general `RoBIN` regret upper bound
 `lem_basedb_regret` (`lem_basedb_regret_raw`, `lem_basedb_regret_finite`,
 `lem_basedb_regret_top`), the canonical sample-count floor `roBINMinCount`, and the fixed-grid
-batch-refinement embedding `refinePolicy` (`Appendix E` and `Section 4` of `arXiv:2511.03708v1`).
+batch-refinement embedding `refinePolicy` (`Appendix E` and `Section 4` of `arXiv:2511.03708v2`).
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ batch-refinement embedding `refinePolicy` (`Appendix E` and `Section 4` of `arXi
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.03708v1`):
+From `main.tex` (`arXiv:2511.03708v2`):
 
 - Section 4, Section 6.2, and
   Appendix E: tree regret decomposition and general
@@ -165,7 +165,7 @@ theorem sum_binBornRegret_one_eq {d M T : ℕ} (P : ContextualBandit d) {g tGrid
       ∑ t : Fin T, (optReward P (ω t).1 - meanReward P (obs t).2.1 (ω t).1) := by
   classical
   have ht0 : tGrid 0 = 0 := ((isValidBatchGrid_def M T tGrid).mp hv).1
-  simp_rw [binBornRegret_def, Nat.sub_self, ht0, Nat.zero_le, true_and]
+  simp_rw [binBornRegret_def P, Nat.sub_self, ht0, Nat.zero_le, true_and]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun t _ ↦ ?_
   let u₀ := locateBin d g hg 1 (ω t).1

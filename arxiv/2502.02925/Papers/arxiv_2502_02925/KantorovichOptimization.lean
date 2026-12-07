@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua Zoen-Git Hiew, Tongseok Lim, Brendan
    Pass, Marcelo Cruz de Souza, "Data denoising with self consistency, variance maximization,
-   and the Kantorovich dominance", arXiv:2502.02925 (v1), https://arxiv.org/abs/2502.02925.
+   and the Kantorovich dominance", arXiv:2502.02925 (v2), https://arxiv.org/abs/2502.02925.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Compactness
 Formalization of Sections 4.0–4.3, Proposition `bilinear_form` (Section 5), and Supplement A
 (`counterexample_Kramkov`) of Joshua Zoen-Git Hiew, Tongseok Lim, Brendan Pass, and Marcelo Cruz
 de Souza, *"Data denoising with self consistency, variance maximization, and the Kantorovich
-dominance"* (`arXiv:2502.02925v1`), proved under standard Lean axioms.
+dominance"* (`arXiv:2502.02925v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -57,8 +57,8 @@ dominance"* (`arXiv:2502.02925v1`), proved under standard Lean axioms.
 ## Source correspondence & errata
 
 Sections 4.0–4.3, Section 5 (`bilinear_form`), and Supplement A (`counterexample_Kramkov`) of
-`KantorovichOrder-SIMODS-ver3.tex` (`arXiv:2502.02925v1`).
-In `arXiv:2502.02925v1`, Section 4 Theorem 4.1(ii) omits $\rho \in \mathcal{P}_2(\Omega)$, and
+`KantorovichOrder-SIMODS-ver3.tex` (`arXiv:2502.02925v2`).
+In `arXiv:2502.02925v2`, Section 4 Theorem 4.1(ii) omits $\rho \in \mathcal{P}_2(\Omega)$, and
 Theorem 4.5 (`thm:stability`) omits $\mathcal{W}_2$-closedness of $\mathcal{D}$ and
 $\Omega$-support of the interior approximations; this module proves the sharp repaired statements.
 -/

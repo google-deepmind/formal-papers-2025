@@ -82,7 +82,7 @@ and Tułowiecki, *Classical Simulation of Quantum CSP Strategies* (`arXiv:2503.2
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace ComplexOrder
 
@@ -129,7 +129,7 @@ lemma Hom.map_rel {σ : RelSignature} {X Y : RelStructure σ} (f : Hom X Y)
     (f ∘ x) ∈ Y.rel R := f.map_rel' R x hx
 
 /-- The identity homomorphism $\mathrm{id}_{\mathbf{X}} : \mathbf{X} \to \mathbf{X}$. -/
-def Hom.id {σ : RelSignature} (X : RelStructure σ) : Hom X X where
+@[expose] def Hom.id {σ : RelSignature} (X : RelStructure σ) : Hom X X where
   toFun := _root_.id
   map_rel' _ _ hx := hx
 
@@ -139,7 +139,7 @@ def Hom.id {σ : RelSignature} (X : RelStructure σ) : Hom X X where
     (Hom.id X : X.Carrier → X.Carrier) = _root_.id := rfl
 
 /-- Composition $g \circ f : \mathbf{X} \to \mathbf{Z}$ of homomorphisms. -/
-def Hom.comp {σ : RelSignature} {X Y Z : RelStructure σ}
+@[expose] def Hom.comp {σ : RelSignature} {X Y Z : RelStructure σ}
     (g : Hom Y Z) (f : Hom X Y) : Hom X Z where
   toFun := g.toFun ∘ f.toFun
   map_rel' R x hx := g.map_rel' R (f.toFun ∘ x) (f.map_rel' R x hx)
@@ -157,7 +157,7 @@ lemma Hom.comp_assoc {σ : RelSignature} {W X Y Z : RelStructure σ}
     (h.comp g).comp f = h.comp (g.comp f) := by ext; rfl
 
 /-- Existence of a homomorphism $\mathbf{X} \to \mathbf{Y}$ between $\sigma$-structures. -/
-def Homomorphic {σ : RelSignature} (X Y : RelStructure σ) : Prop := Nonempty (Hom X Y)
+@[expose] def Homomorphic {σ : RelSignature} (X Y : RelStructure σ) : Prop := Nonempty (Hom X Y)
 
 lemma homomorphic_def {σ : RelSignature} (X Y : RelStructure σ) :
     Homomorphic X Y = Nonempty (Hom X Y) := rfl
@@ -171,7 +171,7 @@ lemma Homomorphic.trans {σ : RelSignature} {X Y Z : RelStructure σ}
 
 /-- Homomorphic equivalence of $\sigma$-structures: $\mathbf{X} \to \mathbf{Y}$ and
 $\mathbf{Y} \to \mathbf{X}$. -/
-def HomEquivalent {σ : RelSignature} (X Y : RelStructure σ) : Prop :=
+@[expose] def HomEquivalent {σ : RelSignature} (X Y : RelStructure σ) : Prop :=
   Homomorphic X Y ∧ Homomorphic Y X
 
 lemma homEquivalent_def {σ : RelSignature} (X Y : RelStructure σ) :
@@ -188,6 +188,7 @@ lemma HomEquivalent.trans {σ : RelSignature} {X Y Z : RelStructure σ}
 
 /-- The constraint satisfaction problem $\mathrm{CSP}(\mathbf{Y})$ parameterized by a template
 $\mathbf{Y}$ is the set of $\sigma$-structures $\mathbf{X}$ with $\mathbf{X} \to \mathbf{Y}$. -/
+@[expose]
 def CSP {σ : RelSignature} (Y : RelStructure σ) : Set (RelStructure σ) := {X | Homomorphic X Y}
 
 lemma CSP_def {σ : RelSignature} (Y : RelStructure σ) : CSP Y = {X | Homomorphic X Y} := rfl
@@ -201,7 +202,7 @@ lemma CSP_eq_of_homEquivalent {σ : RelSignature} {Y₁ Y₂ : RelStructure σ}
 
 /-- A homomorphism $f : \mathbf{X} \to \mathbf{Y}$ is an isomorphism if it has a two-sided
 homomorphism inverse $g : \mathbf{Y} \to \mathbf{X}$. -/
-def IsIso {σ : RelSignature} {X Y : RelStructure σ} (f : Hom X Y) : Prop :=
+@[expose] def IsIso {σ : RelSignature} {X Y : RelStructure σ} (f : Hom X Y) : Prop :=
   ∃ g : Hom Y X, g.comp f = Hom.id X ∧ f.comp g = Hom.id Y
 
 lemma isIso_def {σ : RelSignature} {X Y : RelStructure σ} (f : Hom X Y) :
@@ -256,7 +257,7 @@ lemma isIso_of_bijective_of_rel_iff {σ : RelSignature} {X Y : RelStructure σ}
   · ext y; exact e.apply_symm_apply y
 
 /-- Two $\sigma$-structures are isomorphic if there exists an isomorphism between them. -/
-def Isomorphic {σ : RelSignature} (X Y : RelStructure σ) : Prop := ∃ f : Hom X Y, IsIso f
+@[expose] def Isomorphic {σ : RelSignature} (X Y : RelStructure σ) : Prop := ∃ f : Hom X Y, IsIso f
 
 lemma isomorphic_def {σ : RelSignature} (X Y : RelStructure σ) :
     Isomorphic X Y = ∃ f : Hom X Y, IsIso f := rfl
@@ -279,6 +280,7 @@ $\mathbf{X} \to \mathbf{X}$. -/
 abbrev Endomorphism {σ : RelSignature} (X : RelStructure σ) : Type _ := Hom X X
 
 /-- Predicate asserting that a map $f : X \to X$ defines an endomorphism of $\mathbf{X}$. -/
+@[expose]
 def IsEndomorphism {σ : RelSignature} (X : RelStructure σ) (f : X.Carrier → X.Carrier) : Prop :=
   ∀ (R : σ.Symbol) (x : Fin (σ.arity R) → X.Carrier), x ∈ X.rel R → (f ∘ x) ∈ X.rel R
 
@@ -290,7 +292,7 @@ def IsEndomorphism {σ : RelSignature} (X : RelStructure σ) (f : X.Carrier → 
 
 /-- A $\sigma$-structure $\mathbf{X}$ is a core if every endomorphism of $\mathbf{X}$ is an
 isomorphism (automorphism). -/
-def IsCore {σ : RelSignature} (X : RelStructure σ) : Prop := ∀ f : Hom X X, IsIso f
+@[expose] def IsCore {σ : RelSignature} (X : RelStructure σ) : Prop := ∀ f : Hom X X, IsIso f
 
 lemma isCore_def {σ : RelSignature} (X : RelStructure σ) : IsCore X = ∀ f : Hom X X, IsIso f := rfl
 @[simp, grind =] lemma isCore_iff {σ : RelSignature} (X : RelStructure σ) :
@@ -298,6 +300,7 @@ lemma isCore_def {σ : RelSignature} (X : RelStructure σ) : IsCore X = ∀ f : 
 
 /-- A $\sigma$-structure $\mathbf{C}$ is a core of $\mathbf{X}$ if $\mathbf{C}$ is a core and
 $\mathbf{C}$ is homomorphically equivalent to $\mathbf{X}$. -/
+@[expose]
 def IsCoreOf {σ : RelSignature} (C X : RelStructure σ) : Prop := IsCore C ∧ HomEquivalent C X
 
 lemma isCoreOf_def {σ : RelSignature} (C X : RelStructure σ) :
@@ -341,7 +344,7 @@ theorem isIso_of_injective_endomorphism {σ : RelSignature} {X : RelStructure σ
     rw [hx_eq]; exact hG_iter k (G x) hx
 
 /-- Induced substructure of $\mathbf{X}$ on a subset $S \subseteq X$. -/
-def RelStructure.induce {σ : RelSignature} (X : RelStructure σ) (S : Set X.Carrier) :
+@[expose] def RelStructure.induce {σ : RelSignature} (X : RelStructure σ) (S : Set X.Carrier) :
     RelStructure σ where
   Carrier := ↥S
   rel R := {x : Fin (σ.arity R) → ↥S | (Subtype.val ∘ x) ∈ X.rel R}
@@ -349,6 +352,7 @@ instance {σ : RelSignature} (X : RelStructure σ) (S : Set X.Carrier) [Fintype 
     Fintype (X.induce S).Carrier := ‹Fintype S›
 /-- Canonical inclusion homomorphism from an induced substructure $\mathbf{X}|_S$ into
 $\mathbf{X}$. -/
+@[expose]
 def RelStructure.induceInclusion {σ : RelSignature} (X : RelStructure σ) (S : Set X.Carrier) :
     Hom (X.induce S) X := ⟨Subtype.val, fun _ _ hx => hx⟩
 
@@ -418,7 +422,7 @@ assignment family $f_B : \prod_{R \in \sigma} (X^{\mathrm{ar}(R)} \to Y^{\mathrm
 winning (perfect) if for every $R \in \sigma$ and every constraint tuple
 $\mathbf{x} \in R^{\mathbf{X}}$, $f_B(R, \mathbf{x}) \in R^{\mathbf{Y}}$ (plausibility) and
 $f_A(x_i) = f_B(R, \mathbf{x})_i$ for all $i \in [\mathrm{ar}(R)]$ (consistency). -/
-def IsWinningClassicalDetStrategy {σ : RelSignature} (X Y : RelStructure σ)
+@[expose] def IsWinningClassicalDetStrategy {σ : RelSignature} (X Y : RelStructure σ)
     (fA : X.Carrier → Y.Carrier)
     (fB : (R : σ.Symbol) → (Fin (σ.arity R) → X.Carrier) → (Fin (σ.arity R) → Y.Carrier)) :
     Prop :=
@@ -468,7 +472,7 @@ structure ClassicalSharedRandomnessStrategy {σ : RelSignature} (X Y : RelStruct
 
 /-- A shared-randomness classical strategy wins with probability $1$ if every sample point
 $\omega$ in its active support yields a winning deterministic classical strategy. -/
-def ClassicalSharedRandomnessStrategy.IsWinning {σ : RelSignature} {X Y : RelStructure σ}
+@[expose] def ClassicalSharedRandomnessStrategy.IsWinning {σ : RelSignature} {X Y : RelStructure σ}
     (S : ClassicalSharedRandomnessStrategy X Y) : Prop :=
   ∀ ω ∈ S.support, IsWinningClassicalDetStrategy X Y (S.fA ω) (S.fB ω)
 
@@ -630,7 +634,7 @@ theorem isProjectiveMeasurement_toFinsupp_iff (E : U → (H →ₗ[ℂ] H)) :
   rw [hsum]; rfl
 
 /-- View a `PVM H U` as a finitely supported operator family `U →₀ (H →ₗ[ℂ] H)`. -/
-noncomputable def PVM.toFinsupp (P : PVM H U) : U →₀ (H →ₗ[ℂ] H) :=
+@[expose] noncomputable def PVM.toFinsupp (P : PVM H U) : U →₀ (H →ₗ[ℂ] H) :=
   Finsupp.equivFunOnFinite.symm P.E
 @[simp] lemma PVM.toFinsupp_apply (P : PVM H U) (u : U) : P.toFinsupp u = P.E u := rfl
 
@@ -641,7 +645,7 @@ theorem PVM.isProjectiveMeasurement_toFinsupp (P : PVM H U) :
     ⟨P.isStarProjection, P.mul_eq_zero, P.sum_eq_one⟩
 
 /-- Construct a `PVM H U` from a `QuantumInformation.IsProjectiveMeasurement` on a finite type. -/
-def PVM.ofIsProjectiveMeasurement {P : U →₀ (H →ₗ[ℂ] H)}
+@[expose] def PVM.ofIsProjectiveMeasurement {P : U →₀ (H →ₗ[ℂ] H)}
     (hP : QuantumInformation.IsProjectiveMeasurement P) : PVM H U where
   E := P
   isStarProjection := hP.isStarProjection
@@ -746,7 +750,7 @@ end Basic
 
 /-- The deterministic point-mass PVM concentrated at a single outcome $u_0 \in U$, with
 $E_{u_0} = 1$ and $E_u = 0$ for $u \neq u_0$. -/
-def single (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+@[expose] def single (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [FiniteDimensional ℂ H] {U : Type*} [Fintype U] [DecidableEq U] (u₀ : U) : PVM H U where
   E u := if u = u₀ then 1 else 0
   isStarProjection u := by split_ifs <;> simp
@@ -765,7 +769,7 @@ variable {U : Type*} [Fintype U]
 /-- Pushforward $f_*(\mathcal{E}) \in \mathrm{PVM}_{\mathbb{H}}(V)$ of a PVM
 $\mathcal{E} \in \mathrm{PVM}_{\mathbb{H}}(U)$ along a map $f : U \to V$, defined by
 $(f_*(\mathcal{E}))_v = \sum_{u \in U : f(u) = v} E_u$. -/
-def map {V : Type*} [Fintype V] [DecidableEq V] (f : U → V) (P : PVM H U) : PVM H V where
+@[expose] def map {V : Type*} [Fintype V] [DecidableEq V] (f : U → V) (P : PVM H U) : PVM H V where
   E v := ∑ u : U with f u = v, P.E u
   isStarProjection v := by
     rw [isStarProjection_iff]; refine ⟨?_, ?_⟩
@@ -817,7 +821,7 @@ to $R^{\mathbf{Y}^{\mathbb{H}}}$ if and only if there exists a joint PVM
 $\mathcal{F} \in \mathrm{PVM}_{\mathbb{H}}(Y^r)$ supported on $R^{\mathbf{Y}}$ whose marginals are
 $\mathcal{E}^{(1)}, \dots, \mathcal{E}^{(r)}$:
 $$E^{(i)}_y = \sum_{\substack{\mathbf{y} \in R^{\mathbf{Y}} \\ y_i = y}} F_{\mathbf{y}}.$$ -/
-def quantumStructure (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+@[expose] def quantumStructure (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [FiniteDimensional ℂ H] {σ : RelSignature} (Y : RelStructure σ)
     [Fintype Y.Carrier] [DecidableEq Y.Carrier] : RelStructure σ where
   Carrier := PVM H Y.Carrier
@@ -960,7 +964,7 @@ $\mathbf{y} \notin R^{\mathbf{Y}}$ has zero Born-rule trace weight
 $\mathrm{Tr}(A^{(R, \mathbf{x})}_{\mathbf{y}}) = 0$ and every inconsistent outcome pair
 $(\mathbf{y}, y)$ with $y_i \neq y$ has zero joint Born-rule trace correlation
 $\mathrm{Tr}(B^{(x_i)}_y A^{(R, \mathbf{x})}_{\mathbf{y}}) = 0$. -/
-def QuantumStrategy.IsWinning {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+@[expose] def QuantumStrategy.IsWinning {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [FiniteDimensional ℂ H] {σ : RelSignature} {X Y : RelStructure σ}
     [Fintype Y.Carrier] (S : QuantumStrategy H X Y) : Prop :=
   ∀ (R : σ.Symbol) (x : Fin (σ.arity R) → X.Carrier), x ∈ X.rel R →
@@ -970,7 +974,7 @@ def QuantumStrategy.IsWinning {H : Type*} [NormedAddCommGroup H] [InnerProductSp
       z i ≠ y → LinearMap.trace ℂ H (((S.B (x i)).E y) * ((S.A R x).E z)) = 0)
 
 /-- Predicate form of `QuantumStrategy.IsWinning` on the measurement families $(B, A)$. -/
-def IsWinningQuantumStrategy (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+@[expose] def IsWinningQuantumStrategy (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [FiniteDimensional ℂ H] {σ : RelSignature} (X Y : RelStructure σ) [Fintype Y.Carrier]
     (B : X.Carrier → PVM H Y.Carrier)
     (A : (R : σ.Symbol) → (Fin (σ.arity R) → X.Carrier) → PVM H (Fin (σ.arity R) → Y.Carrier)) :
@@ -986,7 +990,7 @@ lemma isWinningQuantumStrategy_iff {H : Type*} [NormedAddCommGroup H] [InnerProd
 /-- The quantum CSP $\mathrm{CSP}^{\mathbb{H}}(\mathbf{Y})$ is the set of $\sigma$-structures
 $\mathbf{X}$ admitting a perfect quantum strategy over $H$ for the $\mathbf{X}, \mathbf{Y}$
 game. -/
-def quantumCSP (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+@[expose] def quantumCSP (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [FiniteDimensional ℂ H] {σ : RelSignature} (Y : RelStructure σ)
     [Fintype Y.Carrier] : Set (RelStructure σ) :=
   {X | ∃ S : QuantumStrategy H X Y, S.IsWinning}
@@ -1069,7 +1073,7 @@ end QuantumCSPTheorems
 
 /-- Canonical embedding homomorphism $\mathbf{Y} \to \mathbf{Y}^{\mathbb{H}}$ sending each vertex
 $y \in Y$ to the deterministic point-mass measurement `PVM.single H y`. -/
-def hom_to_quantumStructure (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+@[expose] def hom_to_quantumStructure (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [FiniteDimensional ℂ H] {σ : RelSignature} (Y : RelStructure σ)
     [Fintype Y.Carrier] [DecidableEq Y.Carrier] :
     Hom Y (quantumStructure H Y) where
@@ -1098,7 +1102,7 @@ theorem CSP_subset_quantumCSP (H : Type*) [NormedAddCommGroup H]
 
 /-- Functorial action $f^{\mathbb{H}} : \mathbf{Y}_1^{\mathbb{H}} \to \mathbf{Y}_2^{\mathbb{H}}$
 of a homomorphism $f : \mathbf{Y}_1 \to \mathbf{Y}_2$ on quantum structures via `PVM.map f`. -/
-def quantumStructure_map (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+@[expose] def quantumStructure_map (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [FiniteDimensional ℂ H] {σ : RelSignature} {Y₁ Y₂ : RelStructure σ}
     [Fintype Y₁.Carrier] [DecidableEq Y₁.Carrier]
     [Fintype Y₂.Carrier] [DecidableEq Y₂.Carrier] (f : Hom Y₁ Y₂) :
@@ -1136,7 +1140,7 @@ map $m_R : X^{\mathrm{ar}(R)} \to [k]$, and Bob's variable reply map $b : X \tim
 It is winning (perfect) if for every $R \in \sigma$ and $\mathbf{x} \in R^{\mathbf{X}}$,
 $a_R(\mathbf{x}) \in R^{\mathbf{Y}}$ and $a_R(\mathbf{x})_i = b(x_i, m_R(\mathbf{x}))$ for all
 $i \in [\mathrm{ar}(R)]$. -/
-def IsWinningAliceToBobStrategy {σ : RelSignature} (k : ℕ) (X Y : RelStructure σ)
+@[expose] def IsWinningAliceToBobStrategy {σ : RelSignature} (k : ℕ) (X Y : RelStructure σ)
     (a : (R : σ.Symbol) → (Fin (σ.arity R) → X.Carrier) → (Fin (σ.arity R) → Y.Carrier))
     (m : (R : σ.Symbol) → (Fin (σ.arity R) → X.Carrier) → Fin k)
     (b : X.Carrier → Fin k → Y.Carrier) : Prop :=
@@ -1162,7 +1166,7 @@ lemma isWinningAliceToBobStrategy_iff {σ : RelSignature} (k : ℕ) (X Y : RelSt
 
 /-- The set $\mathrm{CSP}^{\to k}(\mathbf{Y})$ of $\sigma$-structures $\mathbf{X}$ for which a
 perfect classical strategy with Alice sending Bob one of $k$ prescribed messages exists. -/
-def GameAB (k : ℕ) {σ : RelSignature} (Y : RelStructure σ) : Set (RelStructure σ) :=
+@[expose] def GameAB (k : ℕ) {σ : RelSignature} (Y : RelStructure σ) : Set (RelStructure σ) :=
   {X | ∃ a m b, IsWinningAliceToBobStrategy k X Y a m b}
 
 @[simp, grind =] lemma mem_GameAB_iff (k : ℕ) {σ : RelSignature} (X Y : RelStructure σ) :
@@ -1172,7 +1176,7 @@ def GameAB (k : ℕ) {σ : RelSignature} (Y : RelStructure σ) : Set (RelStructu
 $Y^k$ (`Fin k → Y.Carrier`), and a tuple $(\mathbf{x}^{(1)}, \dots, \mathbf{x}^{(r)})$ belongs to
 $R^{\mathbf{Y}^{\to k}}$ if and only if there exists a coordinate $j \in [k]$ such that
 $(x^{(1)}_j, \dots, x^{(r)}_j) \in R^{\mathbf{Y}}$. -/
-def alicePower (k : ℕ) {σ : RelSignature} (Y : RelStructure σ) : RelStructure σ where
+@[expose] def alicePower (k : ℕ) {σ : RelSignature} (Y : RelStructure σ) : RelStructure σ where
   Carrier := Fin k → Y.Carrier
   rel R := { x : Fin (σ.arity R) → (Fin k → Y.Carrier) |
     ∃ j : Fin k, (fun i => x i j) ∈ Y.rel R }
@@ -1188,14 +1192,14 @@ alias defn_alice_power := alicePower
 
 /-- Diagonal homomorphism $\mathbf{Y} \to \mathbf{Y}^{\to k}$ ($k \ge 1$) sending
 $y \mapsto (y, \dots, y)$. -/
-def hom_to_alicePower (k : ℕ) [NeZero k] {σ : RelSignature} (Y : RelStructure σ) :
+@[expose] def hom_to_alicePower (k : ℕ) [NeZero k] {σ : RelSignature} (Y : RelStructure σ) :
     Hom Y (alicePower k Y) where
   toFun y _ := y
   map_rel' _ _ hx := ⟨⟨0, NeZero.pos k⟩, hx⟩
 
 /-- Coordinatewise functoriality of the Alice power: a homomorphism $f : \mathbf{X} \to \mathbf{Y}$
 induces a homomorphism $\mathbf{X}^{\to k} \to \mathbf{Y}^{\to k}$. -/
-def alicePower_map (k : ℕ) {σ : RelSignature} {X Y : RelStructure σ} (f : Hom X Y) :
+@[expose] def alicePower_map (k : ℕ) {σ : RelSignature} {X Y : RelStructure σ} (f : Hom X Y) :
     Hom (alicePower k X) (alicePower k Y) where
   toFun x j := f (x j)
   map_rel' R x hx := by rcases hx with ⟨j, hj⟩; exact ⟨j, f.map_rel R hj⟩
@@ -1230,7 +1234,7 @@ constraint reply map $a_R : X^{\mathrm{ar}(R)} \times [k] \to Y^{\mathrm{ar}(R)}
 (perfect) if for every $R \in \sigma$ and $\mathbf{x} \in R^{\mathbf{X}}$,
 $a_R(\mathbf{x}, s) \in R^{\mathbf{Y}}$ for every message $s \in [k]$ and
 $a_R(\mathbf{x}, m(x_i))_i = b(x_i)$ for all $i \in [\mathrm{ar}(R)]$. -/
-def IsWinningBobToAliceStrategy {σ : RelSignature} (k : ℕ) (X Y : RelStructure σ)
+@[expose] def IsWinningBobToAliceStrategy {σ : RelSignature} (k : ℕ) (X Y : RelStructure σ)
     (b : X.Carrier → Y.Carrier) (m : X.Carrier → Fin k)
     (a : (R : σ.Symbol) → (Fin (σ.arity R) → X.Carrier) → Fin k →
       (Fin (σ.arity R) → Y.Carrier)) : Prop :=
@@ -1259,7 +1263,7 @@ lemma isWinningBobToAliceStrategy_iff {σ : RelSignature} (k : ℕ) (X Y : RelSt
 
 /-- The set $\mathrm{CSP}^{\leftarrow k}(\mathbf{Y})$ of $\sigma$-structures $\mathbf{X}$ for which
 a perfect classical strategy with Bob sending Alice one of $k$ prescribed messages exists. -/
-def GameBA (k : ℕ) {σ : RelSignature} (Y : RelStructure σ) : Set (RelStructure σ) :=
+@[expose] def GameBA (k : ℕ) {σ : RelSignature} (Y : RelStructure σ) : Set (RelStructure σ) :=
   {X | ∃ b m a, IsWinningBobToAliceStrategy k X Y b m a}
 
 @[simp, grind =] lemma mem_GameBA_iff (k : ℕ) {σ : RelSignature} (X Y : RelStructure σ) :
@@ -1270,7 +1274,7 @@ carrier $[k] \times Y$ (`Fin k × Y.Carrier`), and a tuple $((i_1, y_1), \dots, 
 to $R^{\mathbf{Y}^{\leftarrow k}}$ if and only if for every $s \in [k]$ there exists a tuple
 $\tilde{\mathbf{y}} \in R^{\mathbf{Y}}$ such that $i_j = s \implies y_j = \tilde{y}_j$ for all
 $j \in [\mathrm{ar}(R)]$. -/
-def bobPower (k : ℕ) {σ : RelSignature} (Y : RelStructure σ) : RelStructure σ where
+@[expose] def bobPower (k : ℕ) {σ : RelSignature} (Y : RelStructure σ) : RelStructure σ where
   Carrier := Fin k × Y.Carrier
   rel R := { x : Fin (σ.arity R) → (Fin k × Y.Carrier) |
     ∀ s : Fin k, ∃ y ∈ Y.rel R, ∀ j : Fin (σ.arity R), (x j).1 = s → (x j).2 = y j }
@@ -1287,7 +1291,7 @@ alias defn_bob_power := bobPower
 
 /-- Canonical embedding homomorphism $\mathbf{Y} \to \mathbf{Y}^{\leftarrow k}$ ($k \ge 1$) sending
 $y \mapsto (0, y)$. -/
-def hom_to_bobPower (k : ℕ) [NeZero k] {σ : RelSignature} (Y : RelStructure σ) :
+@[expose] def hom_to_bobPower (k : ℕ) [NeZero k] {σ : RelSignature} (Y : RelStructure σ) :
     Hom Y (bobPower k Y) where
   toFun y := (⟨0, NeZero.pos k⟩, y)
   map_rel' _ x hx _ := ⟨x, hx, fun _ _ => rfl⟩
@@ -1295,7 +1299,7 @@ def hom_to_bobPower (k : ℕ) [NeZero k] {σ : RelSignature} (Y : RelStructure �
 /-- Functoriality of the Bob power: a homomorphism $f : \mathbf{X} \to \mathbf{Y}$ induces a
 homomorphism $\mathbf{X}^{\leftarrow k} \to \mathbf{Y}^{\leftarrow k}$ via
 $(s, x) \mapsto (s, f(x))$. -/
-def bobPower_map (k : ℕ) {σ : RelSignature} {X Y : RelStructure σ} (f : Hom X Y) :
+@[expose] def bobPower_map (k : ℕ) {σ : RelSignature} {X Y : RelStructure σ} (f : Hom X Y) :
     Hom (bobPower k X) (bobPower k Y) where
   toFun p := (p.1, f p.2)
   map_rel' R x hx s := by
@@ -1327,7 +1331,7 @@ theorem bobToAliceStrategy_iff_homomorphic_bobPower (k : ℕ)
 /-! ## Section 6: Canonical Benchmark CSP Signatures and Structures -/
 
 /-- Signature with a single $r$-ary relation symbol `Unit`. -/
-def nArySig (r : ℕ) : RelSignature where
+@[expose] def nArySig (r : ℕ) : RelSignature where
   Symbol := Unit
   arity _ := r
 
@@ -1340,7 +1344,7 @@ abbrev ternarySig : RelSignature := nArySig 3
 
 /-- The complete graph (clique) $\mathbf{K}_n$ on $n$ vertices (`Fin n`), with binary inequality
 relation $\{(x_0, x_1) \in [n]^2 \mid x_0 \neq x_1\}$. -/
-def completeGraph (n : ℕ) : RelStructure binarySig where
+@[expose] def completeGraph (n : ℕ) : RelStructure binarySig where
   Carrier := Fin n
   rel _ := {x : Fin 2 → Fin n | x 0 ≠ x 1}
 
@@ -1350,7 +1354,7 @@ def completeGraph (n : ℕ) : RelStructure binarySig where
 
 /-- The single directed edge $\mathbf{D}_2$ on $2$ vertices (`Fin 2`), with relation
 $\{(0, 1)\}$. -/
-def directedEdge : RelStructure binarySig where
+@[expose] def directedEdge : RelStructure binarySig where
   Carrier := Fin 2
   rel _ := {x : Fin 2 → Fin 2 | x 0 = 0 ∧ x 1 = 1}
 
@@ -1360,7 +1364,7 @@ def directedEdge : RelStructure binarySig where
 
 /-- The $r$-ary Not-All-Equal structure $\mathbf{NAE}_n$ on domain `Fin n`, containing all
 non-constant $r$-tuples $\{y : [r] \to [n] \mid \neg \forall i, j,\, y_i = y_j\}$. -/
-def naeStructure (r n : ℕ) : RelStructure (nArySig r) where
+@[expose] def naeStructure (r n : ℕ) : RelStructure (nArySig r) where
   Carrier := Fin n
   rel _ := {y : Fin r → Fin n | ¬∀ i j : Fin r, y i = y j}
 
@@ -1370,7 +1374,7 @@ def naeStructure (r n : ℕ) : RelStructure (nArySig r) where
 
 /-- The $r$-ary Rainbow structure $\mathbf{RB}_n$ on domain `Fin n`, containing all $r$-tuples
 with pairwise distinct entries (`Function.Injective y`). -/
-def rainbowStructure (r n : ℕ) : RelStructure (nArySig r) where
+@[expose] def rainbowStructure (r n : ℕ) : RelStructure (nArySig r) where
   Carrier := Fin n
   rel _ := {y : Fin r → Fin n | Function.Injective y}
 
@@ -1380,7 +1384,7 @@ def rainbowStructure (r n : ℕ) : RelStructure (nArySig r) where
 
 /-- The Boolean ternary structure $\mathbf{1\text{-in-}3}$ on domain `Fin 2`, with relation
 $\{(1,0,0), (0,1,0), (0,0,1)\}$ (i.e., triples with a unique coordinate equal to $1$). -/
-def oneInThreeStructure : RelStructure ternarySig where
+@[expose] def oneInThreeStructure : RelStructure ternarySig where
   Carrier := Fin 2
   rel _ := {y : Fin 3 → Fin 2 | ∃! i : Fin 3, y i = 1}
 

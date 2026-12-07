@@ -18,7 +18,7 @@ import PaperLib.Analysis.ODE.LyapunovComparison
 # Near-Origin Alignment Lemma for 2-Homogeneous Neural Networks (`init_align_2hm`)
 
 Formalization of Lemma `\label{init_align_2hm}` from Section 3.1 and Appendix B of Kumar & Haupt,
-`arXiv:2502.15952v1`.
+`arXiv:2502.15952v3`.
 
 ## Main declarations
 

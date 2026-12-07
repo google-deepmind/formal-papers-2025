@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Irene Schimperna, Lea Bold, Karl Worthmann,
-   "Offset-free Nonlinear MPC with Koopman-based Surrogate Models", arXiv:2504.10954 (v1),
+   "Offset-free Nonlinear MPC with Koopman-based Surrogate Models", arXiv:2504.10954 (v2),
    https://arxiv.org/abs/2504.10954. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic
 # Koopman Operator and Extended Dynamic Mode Decomposition Surrogate Models
 
 Formalization of Sections 1–3 of Irene Schimperna, Lea Bold, and Karl Worthmann,
-*"Offset-free Nonlinear MPC with Koopman-based Surrogate Models"* (`arXiv:2504.10954v1`),
+*"Offset-free Nonlinear MPC with Koopman-based Surrogate Models"* (`arXiv:2504.10954v2`),
 proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations

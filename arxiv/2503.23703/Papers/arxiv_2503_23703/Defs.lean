@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dima Grigoriev, Cristhian Garay López,
-   "Minimal solutions of tropical linear differential systems", arXiv:2503.23703,
+   "Minimal solutions of tropical linear differential systems", arXiv:2503.23703v1,
    https://arxiv.org/abs/2503.23703. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Linarith
 
 This module establishes the core algebraic and order-theoretic definitions for
 Grigoriev and Garay López, *Minimal solutions of tropical linear differential systems*
-(`arXiv:2503.23703`):
+(`arXiv:2503.23703v1`):
 
 - $\mathbb{B}$-semimodules, $\mathbb{B}$-subsemimodules of $\mathcal{P}(\mathbb{Z}_{\ge 0})^n$,
   minimal nonzero elements $\mu(M)$, upward generation $\langle X \rangle^\uparrow$, and
@@ -54,21 +54,22 @@ Grigoriev and Garay López, *Minimal solutions of tropical linear differential s
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2503.23703`), Section 2, Section 3, and Section 4.
+Corresponds to `main.tex` (`arXiv:2503.23703v1`), Section 2, Section 3, and Section 4.
 
 ## Formalization Notes
 
-- Proposition `\label{eq:sum}` (`main.tex:275-283`) is formalized in its sharp repaired form
+- Proposition 2.4 (`main.tex:275-283`) is formalized in its sharp repaired form
   requiring every nonzero element of $M$ to lie above a finite nonzero element (satisfied by
-  $\mathrm{Sol}(\Sigma)$ for every finite system $\Sigma$, giving Remark `\label{rem:generation}`).
-- Definition `\label{def_reg_n=1}` (`main.tex:573`) uses the union $\bigcup_{j=0}^k V(A_j)$
+  $\mathrm{Sol}(\Sigma)$ for every finite system $\Sigma$, giving Remark 2.9).
+- Definition 3.12 (`main.tex:573`) uses the union $\bigcup_{j=0}^k V(A_j)$
   rather than the intersection $\bigcap_{j=0}^k V(A_j)$.
-- Definition `\label{regular}` (`main.tex:917-930`) is accompanied by `SysIsStronglyGeneric`
-  extending the 2-equation non-coincidence condition `(62)` to $r \ge 2$ alternating paths
-  (coinciding with `SysIsGeneric` when $n = 2$). See `README.md#formalization-notes`.
+- Definition 4.3 (`main.tex:917-930`) is accompanied by `SysIsStronglyGeneric`
+  extending the 2-equation non-coincidence condition (`main.tex:926-928`) to $r \ge 2$
+  alternating paths (coinciding with `SysIsGeneric` when $n = 2$).
+  See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_23703
 
@@ -82,10 +83,12 @@ class IsBSemimodule (M : Type*) [AddCommMonoid M] : Prop where
   add_idem : ∀ a : M, a + a = a
 
 /-- The canonical max order on a $\mathbb{B}$-semimodule: $a \le b \iff a + b = b$. -/
+@[expose]
 def bMaxLE {M : Type*} [AddCommMonoid M] (a b : M) : Prop :=
   a + b = b
 
 /-- The opposite (min) order on a $\mathbb{B}$-semimodule: $a \le b \iff a + b = a$. -/
+@[expose]
 def bMinLE {M : Type*} [AddCommMonoid M] (a b : M) : Prop :=
   a + b = a
 
@@ -139,6 +142,7 @@ instance instIsBSemimoduleMinTropicalWithTopInt : IsBSemimodule (MinTropical (Wi
 
 /-- Minkowski sum multiplication on $\mathcal{P}(\mathbb{Z}_{\ge 0})$:
 $S \cdot T = \{i + j \mid i \in S,\, j \in T\}$. -/
+@[expose]
 def setMinkowskiMul (S T : Set ℕ) : Set ℕ :=
   {m : ℕ | ∃ i ∈ S, ∃ j ∈ T, m = i + j}
 
@@ -217,6 +221,7 @@ theorem SubBSemimodule.sup_mem {n : ℕ} (M : SubBSemimodule n) {S T : Fin n →
 
 /-- Intersection of any indexed family of $\mathbb{B}$-subsemimodules is a
 $\mathbb{B}$-subsemimodule. -/
+@[expose]
 def SubBSemimodule.iInter {ι : Type*} {n : ℕ} (M : ι → SubBSemimodule n) : SubBSemimodule n where
   carrier := ⋂ i, (M i : Set (Fin n → Set ℕ))
   bot_mem' := Set.mem_iInter.mpr fun i ↦ (M i).bot_mem
@@ -231,6 +236,7 @@ theorem SubBSemimodule.mem_iInter {ι : Type*} {n : ℕ} {M : ι → SubBSemimod
 
 /-- The set $\mu(M)$ of minimal nonzero elements of $M \subseteq \mathcal{P}(\mathbb{N})^n$
 with respect to coordinatewise inclusion. -/
+@[expose]
 def minNonzero {n : ℕ} (M : Set (Fin n → Set ℕ)) : Set (Fin n → Set ℕ) :=
   {S | Minimal (fun X ↦ X ∈ M ∧ X ≠ ⊥) S}
 
@@ -242,6 +248,7 @@ theorem mem_minNonzero_iff {n : ℕ} {M : Set (Fin n → Set ℕ)} {S : Fin n �
 
 /-- The upward-generated set $\langle X \rangle^\uparrow = \{S \in M \mid \exists T \in X,\,
 T \le S\}$ inside $M$. -/
+@[expose]
 def upperClosureIn {n : ℕ} (M X : Set (Fin n → Set ℕ)) : Set (Fin n → Set ℕ) :=
   {S ∈ M | ∃ T ∈ X, T ≤ S}
 
@@ -294,7 +301,7 @@ theorem exists_minimal_le_of_finite {n : ℕ} {P : (Fin n → Set ℕ) → Prop}
         exact ⟨S, le_trans hSV hVU, hSmin⟩
   exact hcard _ T hfin rfl hT
 
-/-- Repaired Proposition `\label{eq:sum}`: if every nonzero element of a $\mathbb{B}$-subsemimodule
+/-- Repaired Proposition 2.4: if every nonzero element of a $\mathbb{B}$-subsemimodule
 $M \subseteq \mathcal{P}(\mathbb{Z}_{\ge 0})^n$ lies above a finite nonzero element of $M$, then
 $M = \langle \mu(M) \rangle^\uparrow \cup \{(\emptyset, \dots, \emptyset)\}$. -/
 theorem subBSemimodule_eq_upperClosure_minNonzero_of_finite_lower {n : ℕ} (M : SubBSemimodule n)
@@ -326,11 +333,13 @@ variable {ι α : Type*} [LinearOrder α]
 
 /-- Tropical vanishing of a finite tropical sum $\bigoplus_{i \in s} f(i)$ in $\mathrm{WithTop}\,
 \alpha$: either the infimum is $\top$, or the infimum is attained at two distinct indices in `s`. -/
+@[expose]
 def TropVanishes (s : Finset ι) (f : ι → WithTop α) : Prop :=
   s.inf f = ⊤ ∨ ∃ i₁ ∈ s, ∃ i₂ ∈ s, i₁ ≠ i₂ ∧ f i₁ = s.inf f ∧ f i₂ = s.inf f
 
-/-- Weak tropical vanishing (Definition `\label{def:notvanishstr}`): two distinct indices in `s`
+/-- Weak tropical vanishing (Definition 2.6): two distinct indices in `s`
 attain the same finite value. -/
+@[expose]
 def WeaklyVanishes (s : Finset ι) (f : ι → WithTop α) : Prop :=
   ∃ i₁ ∈ s, ∃ i₂ ∈ s, i₁ ≠ i₂ ∧ f i₁ ≠ ⊤ ∧ f i₁ = f i₂
 
@@ -371,7 +380,7 @@ theorem tropVanishes_iff {s : Finset ι} {f : ι → WithTop α} :
         le_antisymm (Finset.inf_le hi₁) (Finset.le_inf hle)
       exact Or.inr ⟨i₁, hi₁, i₂, hi₂, hne, hinf.symm, heq.symm.trans hinf.symm⟩
 
-/-- Remark `\label{rem:wv_tropical}` (forward implication): a finite tropical sum that vanishes
+/-- Remark 2.7 (forward implication): a finite tropical sum that vanishes
 tropically with finite value also vanishes weakly. -/
 theorem TropVanishes.weaklyVanishes_of_ne_top {s : Finset ι} {f : ι → WithTop α}
     (hv : TropVanishes s f) (hne : s.inf f ≠ ⊤) : WeaklyVanishes s f := by
@@ -401,6 +410,7 @@ section DiffAndVal
 
 /-- The differential shift operator $d : \mathcal{P}(\mathbb{N}) \to \mathcal{P}(\mathbb{N})$
 given by $d(S) = \{m \in \mathbb{N} \mid m + 1 \in S\}$. -/
+@[expose]
 def diffOp (S : Set ℕ) : Set ℕ :=
   {m : ℕ | m + 1 ∈ S}
 
@@ -432,6 +442,7 @@ theorem diffOp_iterate_union (i : ℕ) (S T : Set ℕ) :
 
 /-- The $t$-adic order $\mathrm{ord} : \mathcal{P}(\mathbb{Z}_{\ge 0}) \to \mathrm{WithTop}\,
 \mathbb{Z}$, mapping $\emptyset \mapsto \top$ and nonempty $S \mapsto \min S$. -/
+@[expose]
 noncomputable def setOrd (S : Set ℕ) : WithTop ℤ :=
   let _ := Classical.dec S.Nonempty
   let _ := Classical.decPred (· ∈ S)
@@ -517,6 +528,7 @@ theorem setOrd_insert (p : ℕ) (S : Set ℕ) :
 
 /-- The valuation $\mathrm{val}_S(i) = \mathrm{ord}(d^i(S)) = \min \{s - i \mid i \le s \in S\}$
 in $\mathrm{WithTop}\, \mathbb{Z}$. -/
+@[expose]
 noncomputable def tropVal (S : Set ℕ) (i : ℕ) : WithTop ℤ :=
   setOrd (diffOp^[i] S)
 
@@ -648,7 +660,8 @@ abbrev TLDESystem (m : ℕ) {n : ℕ} (k : Fin n → ℕ) := Fin m → TLDE k
 abbrev TermIdx {n : ℕ} (k : Fin n → ℕ) := Σ j : Fin n, Fin (k j + 1)
 
 /-- Single-variable monomial tuple $t_j^p \in \mathcal{P}(\mathbb{Z}_{\ge 0})^n$ with `{p}` in
-coordinate `j` and `∅` elsewhere (Convention `\label{conv:rep_sols}`). -/
+coordinate `j` and `∅` elsewhere (Convention 2.13). -/
+@[expose]
 def singleSol {n : ℕ} (j : Fin n) (p : ℕ) : Fin n → Set ℕ :=
   fun l ↦ if l = j then {p} else ∅
 
@@ -683,6 +696,7 @@ theorem singleSol_finite {n : ℕ} (j : Fin n) (p : ℕ) (l : Fin n) :
   · simp [h]
 
 /-- A single term $a_i + \mathrm{val}_S(i)$ of a univariate TLDE `P : TLDE1 k`. -/
+@[expose]
 noncomputable def tlde1Term {k : ℕ} (P : TLDE1 k) (S : Set ℕ) (i : Fin (k + 1)) : WithTop ℤ :=
   (P i : WithTop ℤ) + tropVal S i.1
 
@@ -692,6 +706,7 @@ theorem tlde1Term_def {k : ℕ} (P : TLDE1 k) (S : Set ℕ) (i : Fin (k + 1)) :
 
 /-- Tropical evaluation $\mathrm{trop}_P(S) = \min_{0 \le i \le k} \{a_i + \mathrm{val}_S(i)\}$
 for a univariate TLDE `P : TLDE1 k`. -/
+@[expose]
 noncomputable def tropEval1 {k : ℕ} (P : TLDE1 k) (S : Set ℕ) : WithTop ℤ :=
   Finset.univ.inf (tlde1Term P S)
 
@@ -700,6 +715,7 @@ theorem tropEval1_def {k : ℕ} (P : TLDE1 k) (S : Set ℕ) :
     tropEval1 P S = Finset.univ.inf (tlde1Term P S) := rfl
 
 /-- `S` is a tropical solution of a univariate TLDE `P : TLDE1 k`. -/
+@[expose]
 def IsSol1 {k : ℕ} (P : TLDE1 k) (S : Set ℕ) : Prop :=
   TropVanishes Finset.univ (tlde1Term P S)
 
@@ -712,14 +728,17 @@ theorem isSol1_iff {k : ℕ} {P : TLDE1 k} {S : Set ℕ} :
   simp [IsSol1, TropVanishes, tropEval1_def]
 
 /-- The solution set $\mathrm{Sol}(P) \subseteq \mathcal{P}(\mathbb{Z}_{\ge 0})$ for $n = 1$. -/
+@[expose]
 def solSet1 {k : ℕ} (P : TLDE1 k) : Set (Set ℕ) :=
   {S | IsSol1 P S}
 
 /-- The minimal nonzero solution set $\mu(\mathrm{Sol}(P))$ for $n = 1$. -/
+@[expose]
 def minSolSet1 {k : ℕ} (P : TLDE1 k) : Set (Set ℕ) :=
   {S | Minimal (fun X ↦ IsSol1 P X ∧ X ≠ ∅) S}
 
 /-- A single term $a_{i, j} + \mathrm{val}_{S_j}(i)$ of a multivariate TLDE `P : TLDE k`. -/
+@[expose]
 noncomputable def tldeTerm {n : ℕ} {k : Fin n → ℕ} (P : TLDE k) (S : Fin n → Set ℕ)
     (idx : TermIdx k) : WithTop ℤ :=
   (P idx.1 idx.2 : WithTop ℤ) + tropVal (S idx.1) idx.2.1
@@ -730,6 +749,7 @@ theorem tldeTerm_def {n : ℕ} {k : Fin n → ℕ} (P : TLDE k) (S : Fin n → S
     tldeTerm P S idx = (P idx.1 idx.2 : WithTop ℤ) + tropVal (S idx.1) idx.2.1 := rfl
 
 /-- Tropical evaluation $\mathrm{trop}_P(S)$ of a multivariate TLDE `P : TLDE k`. -/
+@[expose]
 noncomputable def tropEval {n : ℕ} {k : Fin n → ℕ} (P : TLDE k) (S : Fin n → Set ℕ) : WithTop ℤ :=
   Finset.univ.inf (tldeTerm P S)
 
@@ -738,6 +758,7 @@ theorem tropEval_def {n : ℕ} {k : Fin n → ℕ} (P : TLDE k) (S : Fin n → S
     tropEval P S = Finset.univ.inf (tldeTerm P S) := rfl
 
 /-- `S` is a tropical solution of a multivariate TLDE `P : TLDE k`. -/
+@[expose]
 def IsSol {n : ℕ} {k : Fin n → ℕ} (P : TLDE k) (S : Fin n → Set ℕ) : Prop :=
   TropVanishes Finset.univ (tldeTerm P S)
 
@@ -750,34 +771,42 @@ theorem isSol_iff {n : ℕ} {k : Fin n → ℕ} {P : TLDE k} {S : Fin n → Set 
   simp [IsSol, TropVanishes, tropEval_def]
 
 /-- The solution set $\mathrm{Sol}(P) \subseteq \mathcal{P}(\mathbb{Z}_{\ge 0})^n$. -/
+@[expose]
 def solSet {n : ℕ} {k : Fin n → ℕ} (P : TLDE k) : Set (Fin n → Set ℕ) :=
   {S | IsSol P S}
 
 /-- The minimal nonzero solution set $\mu(\mathrm{Sol}(P))$. -/
+@[expose]
 def minSolSet {n : ℕ} {k : Fin n → ℕ} (P : TLDE k) : Set (Fin n → Set ℕ) :=
   minNonzero (solSet P)
 
 /-- `S` is a tropical solution of a system $\Sigma = \{P_1, \dots, P_m\}$. -/
+@[expose]
 def IsSysSol {m n : ℕ} {k : Fin n → ℕ} (sys : TLDESystem m k) (S : Fin n → Set ℕ) : Prop :=
   ∀ l : Fin m, IsSol (sys l) S
 
 /-- The solution set $\mathrm{Sol}(\Sigma) = \bigcap_l \mathrm{Sol}(P_l)$. -/
+@[expose]
 def sysSolSet {m n : ℕ} {k : Fin n → ℕ} (sys : TLDESystem m k) : Set (Fin n → Set ℕ) :=
   {S | IsSysSol sys S}
 
 /-- The minimal nonzero solution set $\mu(\mathrm{Sol}(\Sigma))$. -/
+@[expose]
 def sysMinSolSet {m n : ℕ} {k : Fin n → ℕ} (sys : TLDESystem m k) : Set (Fin n → Set ℕ) :=
   minNonzero (sysSolSet sys)
 
 /-- A system $\Sigma$ is holonomic if it has finitely many minimal nonzero solutions. -/
+@[expose]
 def IsHolonomic {m n : ℕ} {k : Fin n → ℕ} (sys : TLDESystem m k) : Prop :=
   (sysMinSolSet sys).Finite
 
 /-- A univariate TLDE `P` is holonomic if `minSolSet1 P` is finite. -/
+@[expose]
 def IsHolonomic1 {k : ℕ} (P : TLDE1 k) : Prop :=
   (minSolSet1 P).Finite
 
 /-- Embed a univariate TLDE `P : TLDE1 k` as a 1-variable `TLDE`. -/
+@[expose]
 def TLDE1.toTLDE {k : ℕ} (P : TLDE1 k) : TLDE (fun _ : Fin 1 ↦ k) :=
   fun _ ↦ P
 
@@ -929,15 +958,17 @@ theorem IsSol1.union {k : ℕ} {P : TLDE1 k} {S T : Set ℕ} (hS : IsSol1 P S) (
   rw [heq, hS i hi, hT i hi]
   exact (tropEval1_union P S T).symm
 
-/-- Proposition (`main.tex:350-355`): $\mathrm{Sol}(P)$ is a $\mathbb{B}$-subsemimodule of
+/-- Proposition 2.8 (`main.tex:350-355`): $\mathrm{Sol}(P)$ is a $\mathbb{B}$-subsemimodule of
 $\mathcal{P}(\mathbb{Z}_{\ge 0})^n$. -/
+@[expose]
 def solSetSubBSemimodule {n : ℕ} {k : Fin n → ℕ} (P : TLDE k) : SubBSemimodule n where
   carrier := solSet P
   bot_mem' := isSol_bot P
   sup_mem' hS hT := hS.sup hT
 
-/-- Proposition (`main.tex:350-355`): $\mathrm{Sol}(\Sigma)$ is a $\mathbb{B}$-subsemimodule of
+/-- Proposition 2.8 (`main.tex:350-355`): $\mathrm{Sol}(\Sigma)$ is a $\mathbb{B}$-subsemimodule of
 $\mathcal{P}(\mathbb{Z}_{\ge 0})^n$. -/
+@[expose]
 def sysSolSetSubBSemimodule {m n : ℕ} {k : Fin n → ℕ} (sys : TLDESystem m k) : SubBSemimodule n :=
   SubBSemimodule.iInter (fun l ↦ solSetSubBSemimodule (sys l))
 

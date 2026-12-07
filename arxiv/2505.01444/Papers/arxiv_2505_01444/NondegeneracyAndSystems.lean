@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alejandro González Nevado, "Order
-   Structures around Evolution Algebras", arXiv:2505.01444, https://arxiv.org/abs/2505.01444.
+   Structures around Evolution Algebras", arXiv:2505.01444v1, https://arxiv.org/abs/2505.01444.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -18,7 +18,6 @@ public import Mathlib.Algebra.MvPolynomial.Eval
 public import Mathlib.Algebra.MvPolynomial.Monad
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Basic.Real.Basic
-public import Mathlib.Data.Nat.Prime.Defs
 
 import Mathlib.Algebra.MvPolynomial.CommRing
 import Mathlib.Analysis.Complex.Polynomial.Basic
@@ -34,8 +33,8 @@ import Mathlib.Tactic.Ring
 # Idempotent Polynomial Systems, CFET Derivations, and FSEANI
 
 This module formalizes the second half of Section 4.1 (lines 758–927) of Alejandro González
-Nevado's *Order Structures around Evolution Algebras* (`arXiv:2505.01444`) under standard Lean
-axioms, building on `Papers.«arxiv-2505.01444».NondegeneracyAndBrauer`.
+Nevado's *Order Structures around Evolution Algebras* (`arXiv:2505.01444v1`) under standard Lean
+axioms, building on `Papers.arxiv_2505_01444.NondegeneracyAndBrauer`.
 
 ## Main declarations
 
@@ -50,18 +49,17 @@ axioms, building on `Papers.«arxiv-2505.01444».NondegeneracyAndBrauer`.
 
 ## Source correspondence
 
-`main.tex`, Section 4.1 (lines 758–927): Constr `\ref{B}` L758 &
-`(\ref{MU})` L792 (`idempPolyOfMatrix`, `idempotent_ofMatrix_iff_eval`, `muMatrix`); Def
-`\ref{DDD}` L804, Exs L820–860, Def `\ref{56}` L866, Thm `\ref{THE}` L882 (`ZeroAxisForm`,
-`CFETDerives`, `IsCFET`, `CFETDerives.aeval_eq`, `IsNonTrivialZeroAxis`,
-`isNonTrivialZeroAxis_of_isSimple`); Def `\ref{58}` L910, Def `\ref{59}` L914, Conjecture
-`\ref{Con}` L920, L926 (`IsNnidempMatrix`, `IsFSEANI`, `not_isFSEANI_two_zmod3`,
+`main.tex`, Section 4.1 (lines 758–927): Construction 45 L758 & Eq. (6) L792
+(`idempPolyOfMatrix`, `idempotent_ofMatrix_iff_eval`, `muMatrix`); Def 46 L804, Exs 47–55
+L820–860, Def 56 L866, Thm 57 L882 (`ZeroAxisForm`, `CFETDerives`, `IsCFET`,
+`CFETDerives.aeval_eq`, `IsNonTrivialZeroAxis`, `isNonTrivialZeroAxis_of_isSimple`); Def 58 L910,
+Def 59 L914, Conjecture 60 L920, L926 (`IsNnidempMatrix`, `IsFSEANI`, `not_isFSEANI_two_zmod3`,
 `not_isFSEANI_two_rat`, `not_isFSEANI_three_real`, `exists_isNonzeroIdempotent_simple_real`,
 `exists_isNonzeroIdempotent_simple_complex`).
 
 ## Formalization notes
 
-- Definition `\ref{58}` / Conjecture `\ref{Con}` (lines 910–922): the system
+- Definition 58 / Conjecture 60 (lines 910–922): the system
   `x = x^2 - y^2, y = -z^2, z = x^2 - y^2 + z^2` is not CFET (having a nonzero complex solution)
   yet has only `(0, 0, 0)` in `ℝ`, refuting `IsFSEANI 3 ℝ` (`not_isFSEANI_three_real`); over `ℝ`
   and `ℂ`, every finite-dimensional simple evolution algebra nevertheless admits a nonzero
@@ -69,7 +67,7 @@ axioms, building on `Papers.«arxiv-2505.01444».NondegeneracyAndBrauer`.
   `exists_isNonzeroIdempotent_simple_complex`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_01444
 
@@ -84,7 +82,7 @@ noncomputable def idempPolyOfMatrix {n : ℕ} {K : Type*} [CommSemiring K]
 
 theorem idempPolyOfMatrix_def {n : ℕ} {K : Type*} [CommSemiring K]
     (ω : Matrix (Fin n) (Fin n) K) (j : Fin n) :
-    idempPolyOfMatrix ω j = ∑ k : Fin n, MvPolynomial.C (ω k j) * MvPolynomial.X k ^ 2 := rfl
+    idempPolyOfMatrix ω j = ∑ k : Fin n, MvPolynomial.C (ω k j) * MvPolynomial.X k ^ 2 := by rfl
 
 @[simp] theorem aeval_idempPolyOfMatrix {n : ℕ} {K L : Type*} [CommSemiring K]
     [CommSemiring L] [Algebra K L] (ω : Matrix (Fin n) (Fin n) K) (v : Fin n → L) (j : Fin n) :
@@ -105,7 +103,7 @@ def muMatrix (K : Type*) [CommRing K] : Matrix (Fin 2) (Fin 2) K :=
   Matrix.of fun i _ ↦ if i = 0 then 1 else -1
 
 @[simp] theorem muMatrix_apply {K : Type*} [CommRing K] (i j : Fin 2) :
-    muMatrix K i j = if i = 0 then 1 else -1 := rfl
+    muMatrix K i j = if i = 0 then 1 else -1 := by rfl
 
 theorem not_isSimple_ofMatrix_muMatrix {K : Type*} [Field K] :
     ¬ NonAssocAlgebra.IsSimple K (EvolutionAlgebra.OfMatrix (muMatrix K)) := by
@@ -166,7 +164,7 @@ def ZeroAxisForm {n : ℕ} {K : Type*} [CommSemiring K] (f : MvPolynomial (Fin n
 
 theorem zeroAxisForm_def {n : ℕ} {K : Type*} [CommSemiring K] (f : MvPolynomial (Fin n) K) :
     ZeroAxisForm f =
-      (∃ a : Fin n → K, f = ∑ k : Fin n, MvPolynomial.C (a k) * MvPolynomial.X k ^ 2) := rfl
+      (∃ a : Fin n → K, f = ∑ k : Fin n, MvPolynomial.C (a k) * MvPolynomial.X k ^ 2) := by rfl
 
 theorem zeroAxisForm_idempPolyOfMatrix {n : ℕ} {K : Type*} [CommSemiring K]
     (ω : Matrix (Fin n) (Fin n) K) (j : Fin n) : ZeroAxisForm (idempPolyOfMatrix ω j) :=
@@ -174,7 +172,7 @@ theorem zeroAxisForm_idempPolyOfMatrix {n : ℕ} {K : Type*} [CommSemiring K]
 
 /-- Formal derivation relation for compatible formally evaluative trivializing (CFET) equational
 reasoning from `X i = p i`. -/
-inductive CFETDerives {n : ℕ} {K : Type*} [CommRing K]
+inductive CFETDerives {n : ℕ} {K : Type*} [Field K]
     (p : Fin n → MvPolynomial (Fin n) K) :
     MvPolynomial (Fin n) K → MvPolynomial (Fin n) K → Prop
   | eq_sys (i : Fin n) : CFETDerives p (MvPolynomial.X i) (p i)
@@ -194,18 +192,18 @@ inductive CFETDerives {n : ℕ} {K : Type*} [CommRing K]
   | smul_eq_zero_cancel (c : K) (hc : c ≠ 0) (f : MvPolynomial (Fin n) K) :
       CFETDerives p (MvPolynomial.C c * f) 0 → CFETDerives p f 0
 
-theorem CFETDerives.sub {n : ℕ} {K : Type*} [CommRing K]
+theorem CFETDerives.sub {n : ℕ} {K : Type*} [Field K]
     {p : Fin n → MvPolynomial (Fin n) K} {f₁ g₁ f₂ g₂ : MvPolynomial (Fin n) K}
     (h₁ : CFETDerives p f₁ g₁) (h₂ : CFETDerives p f₂ g₂) :
     CFETDerives p (f₁ - f₂) (g₁ - g₂) := by
   simpa only [sub_eq_add_neg] using CFETDerives.add h₁ (CFETDerives.neg h₂)
 
-theorem CFETDerives.sub_eq_zero_of_eq {n : ℕ} {K : Type*} [CommRing K]
+theorem CFETDerives.sub_eq_zero_of_eq {n : ℕ} {K : Type*} [Field K]
     {p : Fin n → MvPolynomial (Fin n) K} {f g : MvPolynomial (Fin n) K}
     (h : CFETDerives p f g) : CFETDerives p (f - g) 0 := by
   simpa only [sub_self] using CFETDerives.sub h (CFETDerives.refl g)
 
-theorem CFETDerives.eq_of_sub_eq_zero {n : ℕ} {K : Type*} [CommRing K]
+theorem CFETDerives.eq_of_sub_eq_zero {n : ℕ} {K : Type*} [Field K]
     {p : Fin n → MvPolynomial (Fin n) K} {f g : MvPolynomial (Fin n) K}
     (h : CFETDerives p (f - g) 0) : CFETDerives p f g := by
   simpa only [sub_add_cancel, zero_add] using CFETDerives.add h (CFETDerives.refl g)
@@ -234,13 +232,13 @@ theorem CFETDerives.aeval_eq {n : ℕ} {K L : Type*} [Field K] [Field L] [Algebr
     exact (mul_eq_zero.mp ih).resolve_left hca
 
 /-- A polynomial system `X i = p i` is CFET if every `X i` derives `0` under `CFETDerives p`. -/
-def IsCFET {n : ℕ} (K : Type*) [CommRing K] (p : Fin n → MvPolynomial (Fin n) K) : Prop :=
+def IsCFET {n : ℕ} (K : Type*) [Field K] (p : Fin n → MvPolynomial (Fin n) K) : Prop :=
   ∀ i : Fin n, CFETDerives p (MvPolynomial.X i) 0
 
-theorem isCFET_def {n : ℕ} (K : Type*) [CommRing K] (p : Fin n → MvPolynomial (Fin n) K) :
-    IsCFET K p = (∀ i : Fin n, CFETDerives p (MvPolynomial.X i) 0) := rfl
+theorem isCFET_def {n : ℕ} (K : Type*) [Field K] (p : Fin n → MvPolynomial (Fin n) K) :
+    IsCFET K p = (∀ i : Fin n, CFETDerives p (MvPolynomial.X i) 0) := by rfl
 
-@[simp, grind =] theorem isCFET_iff {n : ℕ} (K : Type*) [CommRing K]
+@[grind =] theorem isCFET_iff {n : ℕ} (K : Type*) [Field K]
     (p : Fin n → MvPolynomial (Fin n) K) :
     IsCFET K p ↔ ∀ i : Fin n, CFETDerives p (MvPolynomial.X i) 0 := Iff.rfl
 
@@ -408,15 +406,15 @@ section NonTrivialZeroAxisAndTheoremTHE
 
 /-- A polynomial system `p` is a non-trivial zero-intersect-evolution-axis system if every
 polynomial is in zero-axis form and `p` is not CFET. -/
-def IsNonTrivialZeroAxis {n : ℕ} {K : Type*} [CommRing K]
+def IsNonTrivialZeroAxis {n : ℕ} {K : Type*} [Field K]
     (p : Fin n → MvPolynomial (Fin n) K) : Prop :=
   (∀ j : Fin n, ZeroAxisForm (p j)) ∧ ¬ IsCFET K p
 
-theorem isNonTrivialZeroAxis_def {n : ℕ} {K : Type*} [CommRing K]
+theorem isNonTrivialZeroAxis_def {n : ℕ} {K : Type*} [Field K]
     (p : Fin n → MvPolynomial (Fin n) K) :
-    IsNonTrivialZeroAxis p = ((∀ j : Fin n, ZeroAxisForm (p j)) ∧ ¬ IsCFET K p) := rfl
+    IsNonTrivialZeroAxis p = ((∀ j : Fin n, ZeroAxisForm (p j)) ∧ ¬ IsCFET K p) := by rfl
 
-@[simp, grind =] theorem isNonTrivialZeroAxis_iff {n : ℕ} {K : Type*} [CommRing K]
+@[grind =] theorem isNonTrivialZeroAxis_iff {n : ℕ} {K : Type*} [Field K]
     (p : Fin n → MvPolynomial (Fin n) K) :
     IsNonTrivialZeroAxis p ↔ (∀ j : Fin n, ZeroAxisForm (p j)) ∧ ¬ IsCFET K p := Iff.rfl
 
@@ -468,11 +466,11 @@ def IsNnidempMatrix {n : ℕ} {K : Type*} [CommRing K] (ω : Matrix (Fin n) (Fin
   ∃ x : Fin n → K, x ≠ 0 ∧ ∀ j : Fin n, x j = MvPolynomial.aeval x (idempPolyOfMatrix ω j)
 
 theorem isNnidempMatrix_def {n : ℕ} {K : Type*} [CommRing K] (ω : Matrix (Fin n) (Fin n) K) :
-    IsNnidempMatrix ω =
-      (∃ x : Fin n → K, x ≠ 0 ∧ ∀ j : Fin n, x j = MvPolynomial.aeval x (idempPolyOfMatrix ω j)) :=
+    IsNnidempMatrix ω = (∃ x : Fin n → K, x ≠ 0 ∧
+      ∀ j : Fin n, x j = MvPolynomial.aeval x (idempPolyOfMatrix ω j)) := by
   rfl
 
-@[simp, grind =] theorem isNnidempMatrix_iff {n : ℕ} {K : Type*} [CommRing K]
+@[grind =] theorem isNnidempMatrix_iff {n : ℕ} {K : Type*} [CommRing K]
     (ω : Matrix (Fin n) (Fin n) K) :
     IsNnidempMatrix ω ↔
       ∃ x : Fin n → K, x ≠ 0 ∧ ∀ j : Fin n, x j = MvPolynomial.aeval x (idempPolyOfMatrix ω j) :=
@@ -498,9 +496,9 @@ def IsFSEANI (n : ℕ) (K : Type*) [Field K] : Prop :=
 theorem isFSEANI_def (n : ℕ) (K : Type*) [Field K] :
     IsFSEANI n K =
       (∀ ω : Matrix (Fin n) (Fin n) K,
-        IsNonTrivialZeroAxis (idempPolyOfMatrix ω) → IsNnidempMatrix ω) := rfl
+        IsNonTrivialZeroAxis (idempPolyOfMatrix ω) → IsNnidempMatrix ω) := by rfl
 
-@[simp, grind =] theorem isFSEANI_iff (n : ℕ) (K : Type*) [Field K] :
+@[grind =] theorem isFSEANI_iff (n : ℕ) (K : Type*) [Field K] :
     IsFSEANI n K ↔
       ∀ ω : Matrix (Fin n) (Fin n) K,
         IsNonTrivialZeroAxis (idempPolyOfMatrix ω) → IsNnidempMatrix ω := Iff.rfl
@@ -520,7 +518,7 @@ def ratNonNnidempMatrix : Matrix (Fin 2) (Fin 2) ℚ :=
   Matrix.of fun i j ↦ if i = 1 ∧ j = 0 then 3 else if i = 0 ∧ j = 1 then 2 else 0
 
 @[simp] theorem ratNonNnidempMatrix_apply (i j : Fin 2) :
-    ratNonNnidempMatrix i j = if i = 1 ∧ j = 0 then 3 else if i = 0 ∧ j = 1 then 2 else 0 := rfl
+    ratNonNnidempMatrix i j = if i = 1 ∧ j = 0 then 3 else if i = 0 ∧ j = 1 then 2 else 0 := by rfl
 
 theorem not_isFSEANI_two_rat : ¬ IsFSEANI 2 ℚ := by
   intro hfseani
@@ -569,7 +567,7 @@ def conjCounterexampleMatrix : Matrix (Fin 3) (Fin 3) ℝ :=
     conjCounterexampleMatrix i j =
       if j = 0 then (if i = 0 then 1 else if i = 1 then -1 else 0)
       else if j = 1 then (if i = 2 then -1 else 0)
-      else (if i = 0 then 1 else if i = 1 then -1 else 1) := rfl
+      else (if i = 0 then 1 else if i = 1 then -1 else 1) := by rfl
 
 /-- Disproof of the `n`-FSEANI conjecture over `ℝ` (`n = 3`): `conjCounterexampleMatrix` yields a
 non-CFET zero-axis system with no nonzero solution over `ℝ`. -/

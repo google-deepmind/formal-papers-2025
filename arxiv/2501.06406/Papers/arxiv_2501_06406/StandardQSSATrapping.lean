@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kashvi Srivastava, Justin Eilertsen,
    Victoria Booth, Santiago Schnell, "Accuracy versus Predominance: Reassessing the validity of
-   the quasi-steady-state approximation", arXiv:2501.06406 (v1),
+   the quasi-steady-state approximation", arXiv:2501.06406 (v2),
    https://arxiv.org/abs/2501.06406. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ $\Gamma_0$ (Theorem 2), Figure 3 monotonicity and trapping
 witness, Proposition 2, the `\eqref{sbound}` / `\eqref{EST}`
 alternating series error bounds, comparison with `\eqref{ESW}`, and the high-enzyme bound
 `\eqref{sbound2}` in Srivastava, Eilertsen, Booth, and Schnell, *"Accuracy versus Predominance:
-Reassessing the validity of the quasi-steady-state approximation"* (`arXiv:2501.06406v1`,
+Reassessing the validity of the quasi-steady-state approximation"* (`arXiv:2501.06406v2`,
 `arXiv:2501.06406`).
 
 ## Main declarations

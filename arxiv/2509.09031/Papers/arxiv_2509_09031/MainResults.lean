@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tung Nguyen, Alex Scott, Paul Seymour,
-   "Asymptotic structure. II. Path-width and additive quasi-isometry", arXiv:2509.09031 (v1),
-   https://arxiv.org/abs/2509.09031v1. Original paper copyright (c) 2025 the author(s), licensed
+   "Asymptotic structure. II. Path-width and additive quasi-isometry", arXiv:2509.09031 (v3),
+   https://arxiv.org/abs/2509.09031v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import Papers.arxiv_2509_09031.ReductionAndFinite
 # Main Results: Path-Width, Line-Width, and Additive Quasi-Isometry (`as2.tex` Sections 1–2, 5)
 
 Formalizes the main theorems and Section 1 connections of Tung Nguyen, Alex Scott, and Paul
-Seymour (*Asymptotic structure. II. Path-width and additive quasi-isometry*, `arXiv:2509.09031v1`)
+Seymour (*Asymptotic structure. II. Path-width and additive quasi-isometry*, `arXiv:2509.09031v3`)
 under standard Lean axioms:
 
 * Theorem `2.1`: `weightedline`, bounded-size edge weights yielding a

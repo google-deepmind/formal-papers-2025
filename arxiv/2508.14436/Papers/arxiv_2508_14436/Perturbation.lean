@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Asheesh Kumar Yadav, Himanshu Kumar,
 Saurabh Verma, and Bilel Selmi, "Barnsley-Navascués fractal operators on Banach spaces on the
-Sierpiński gasket", arXiv:2508.14436 (v1), https://arxiv.org/abs/2508.14436.
+Sierpiński gasket", arXiv:2508.14436 (v2), https://arxiv.org/abs/2508.14436.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -25,7 +25,7 @@ This module formalizes the Casazza–Christensen Banach-space perturbation isomo
 the operator-theoretic consequences shared across oscillation, energy, and
 Lebesgue spaces on the Sierpiński gasket from Section 3 of Asheesh Kumar Yadav, Himanshu Kumar,
 Saurabh Verma, and Bilel Selmi, *Barnsley-Navascués fractal operators on Banach spaces on the
-Sierpiński gasket* (`arXiv:2508.14436v1`).
+Sierpiński gasket* (`arXiv:2508.14436v2`).
 
 ## Main declarations
 
@@ -50,12 +50,12 @@ Sierpiński gasket* (`arXiv:2508.14436v1`).
 ## Source correspondence
 
 - `\label{Lemma1}` (`main2.tex`, Section 3.1, lines 262–270,
-  `arXiv:2508.14436v1`, Casazza–Christensen perturbation lemma):
+  `arXiv:2508.14436v2`, Casazza–Christensen perturbation lemma):
   `norm_le_of_casazza_christensen`, `le_norm_of_casazza_christensen`,
   `exists_continuousLinearEquiv_of_casazza_christensen`, `casazzaChristensenEquiv`,
   `le_opNorm_casazzaChristensenEquiv_symm`, `opNorm_casazzaChristensenEquiv_symm_le`.
 - Shared Banach-space operator deductions across Theorems 3.2, 3.3, and 3.6
-  (`main2.tex`, Section 3, `arXiv:2508.14436v1`):
+  (`main2.tex`, Section 3, `arXiv:2508.14436v2`):
   `opNorm_le_one_add_mul_opNorm_id_sub`, `antilipschitz_and_injective_of_perturbation`,
   `casazzaChristensenEquiv_of_perturbation`, `one_le_norm_of_eigenvalue_one`,
   `not_isCompactOperator_of_equiv`, `isFredholm_and_index_eq_zero_of_equiv`.

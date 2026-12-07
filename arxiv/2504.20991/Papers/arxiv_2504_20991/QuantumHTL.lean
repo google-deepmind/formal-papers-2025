@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pau Colomer, Christian Deppe, Holger Boche,
    Andreas Winter, "Quantum Hypothesis Testing Lemma for Deterministic Identification over
-   Quantum Channels", arXiv:2504.20991 (v1), https://arxiv.org/abs/2504.20991v1. Original paper
+   Quantum Channels", arXiv:2504.20991 (v2), https://arxiv.org/abs/2504.20991v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import PaperLib.LinearAlgebra.TraceNorm.DaySo
 
 This module formalizes Section III (Lemma III.1) and Section IV, Theorem IV.1 of *Quantum
 Hypothesis Testing Lemma for Deterministic
-Identification over Quantum Channels* (`arXiv:2504.20991v1`), all proved under standard Lean axioms:
+Identification over Quantum Channels* (`arXiv:2504.20991v2`), all proved under standard Lean axioms:
 
 1. **Trace norm, Helstrom optimal projector, and Equation (4)**:
    using the canonical `Matrix.traceNorm` (`PaperLib.LinearAlgebra.TraceNorm.DaySo`), the

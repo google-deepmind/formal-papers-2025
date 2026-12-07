@@ -14,6 +14,7 @@ module
 public import Papers.arxiv_2511_02329.Complexity
 public import Papers.arxiv_2511_02329.TaabInitialization
 
+import Papers.arxiv_2511_02329.ExactRecovery
 import Mathlib.Probability.Distributions.Bernoulli
 import Mathlib.Probability.Independence.Kernel.IndepFun
 import Mathlib.Analysis.SpecialFunctions.Log.Base
@@ -25,10 +26,13 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 This module constructs the canonical finite product probability space `erMeasure n p q` for the
 Erdős–Rényi viewing graph $G(n, p)$ paired with independent edge corruptions of probability $q$,
 connects `commonNeighborCount_lower_tail_le` (`eq:nij`) and `badCycleRatio_tail_le` (`eq:lambdaij`)
-via `edge_badCycleRatio_tail_le` and `graph_badCycleRatio_union_tail_le`, proves the polynomial
-high-probability exact-recovery sample complexity bound `taab_erdos_renyi_sample_complexity` under
-the sharp connectivity regime $p \ge c_0 n^{-1/2} (\log n)^{3/4}$, and provides a fully coupled
-non-vacuity witness `complexity_nonvacuity_witness`.
+via `edge_badCycleRatio_tail_le` and `graph_badCycleRatio_union_tail_le`, proves the Appendix
+Section B high-probability un-truncated $N_{ij}/G_{ij}$ sample-complexity bound
+`taab_erdos_renyi_sample_complexity` under the sharp connectivity regime
+$p \ge c_0 n^{-1/2} (\log n)^{3/4}$, proves its conditional un-truncated deterministic-configuration
+recovery corollary `taab_erdos_renyi_exact_recovery` (assuming well-shaped clean triangles on
+`commonNeighborsFinset` and `μ ≤ minCleanWedgeRatio`), and provides a fully coupled non-vacuity
+witness `complexity_nonvacuity_witness`.
 -/
 
 public section
@@ -50,10 +54,127 @@ noncomputable def erMeasure (n : ℕ) (p q : unitInterval) : Measure (erOmega n)
   (Measure.pi fun _ : Sym2 (Fin n) ↦ bernoulliMeasure true false p).prod
     (Measure.pi fun _ : Sym2 (Fin n) ↦ bernoulliMeasure true false q)
 
-private instance instIsProbabilityMeasureErMeasure (n : ℕ) (p q : unitInterval) :
+/-- `erMeasure n p q` is a probability measure on `erOmega n`. -/
+instance instIsProbabilityMeasureErMeasure (n : ℕ) (p q : unitInterval) :
     IsProbabilityMeasure (erMeasure n p q) := by
   unfold erMeasure
   infer_instance
+
+/-- `erMeasure n p q` of a product rectangle `A ×ˢ B` splits as `.fst A * .snd B`. -/
+theorem erMeasure_prod_set {n : ℕ} (p q : unitInterval)
+    (A B : Set (Sym2 (Fin n) → Bool)) :
+    erMeasure n p q (A ×ˢ B) = (erMeasure n p q).fst A * (erMeasure n p q).snd B := by
+  unfold erMeasure
+  rw [Measure.fst_prod, Measure.snd_prod, Measure.prod_prod]
+
+/-- Cylinder probability on the first (viewing-graph) factor `(erMeasure n p q).fst`. -/
+theorem erMeasure_fst_pi_bool {n : ℕ} (p q : unitInterval)
+    (S : Finset (Sym2 (Fin n))) (b : Bool) :
+    (erMeasure n p q).fst (Set.univ.pi fun e ↦ if e ∈ S then ({b} : Set Bool) else Set.univ) =
+      ENNReal.ofReal ((if b then (p : ℝ) else 1 - (p : ℝ)) ^ S.card) := by
+  unfold erMeasure
+  rw [Measure.fst_prod, Measure.pi_pi]
+  let ν : Sym2 (Fin n) → Measure Bool := fun _ ↦ bernoulliMeasure true false p
+  have hite : ∀ e : Sym2 (Fin n),
+      ν e (if e ∈ S then ({b} : Set Bool) else Set.univ) =
+        if e ∈ S then ν e {b} else 1 := fun e ↦ by
+    by_cases he : e ∈ S
+    · simp only [he, ↓reduceIte]
+    · simp only [he, ↓reduceIte, measure_univ]
+  have hval : ∀ e : Sym2 (Fin n),
+      ν e {b} = ENNReal.ofReal (if b then (p : ℝ) else 1 - (p : ℝ)) := fun e ↦ by
+    cases b
+    · have h1 : (ν e).real {false} = 1 - (p : ℝ) :=
+        bernoulliMeasure_real_apply_of_notMem_of_mem p MeasurableSet.of_discrete
+          (by decide) (Set.mem_singleton false)
+      change ((ν e) {false}).toReal = 1 - (p : ℝ) at h1
+      simp only [Bool.false_eq_true, ↓reduceIte]
+      rw [← h1, ENNReal.ofReal_toReal (measure_ne_top _ _)]
+    · have h1 : (ν e).real {true} = (p : ℝ) :=
+        bernoulliMeasure_real_apply_of_mem_of_notMem p MeasurableSet.of_discrete
+          (Set.mem_singleton true) (by decide)
+      change ((ν e) {true}).toReal = (p : ℝ) at h1
+      simp only [↓reduceIte]
+      rw [← h1, ENNReal.ofReal_toReal (measure_ne_top _ _)]
+  change (∏ e : Sym2 (Fin n), ν e (if e ∈ S then ({b} : Set Bool) else Set.univ)) = _
+  simp_rw [hite, Finset.prod_ite_mem, Finset.univ_inter, hval, Finset.prod_const]
+  have hnn : 0 ≤ (if b then (p : ℝ) else 1 - (p : ℝ)) := by
+    cases b <;> [exact sub_nonneg.mpr p.2.2; exact p.2.1]
+  rw [← ENNReal.ofReal_pow hnn S.card]
+
+/-- Cylinder probability on the second (edge-corruption) factor `(erMeasure n p q).snd`. -/
+theorem erMeasure_snd_pi_bool {n : ℕ} (p q : unitInterval)
+    (S : Finset (Sym2 (Fin n))) (b : Bool) :
+    (erMeasure n p q).snd (Set.univ.pi fun e ↦ if e ∈ S then ({b} : Set Bool) else Set.univ) =
+      ENNReal.ofReal ((if b then (q : ℝ) else 1 - (q : ℝ)) ^ S.card) := by
+  unfold erMeasure
+  rw [Measure.snd_prod, Measure.pi_pi]
+  let ν : Sym2 (Fin n) → Measure Bool := fun _ ↦ bernoulliMeasure true false q
+  have hite : ∀ e : Sym2 (Fin n),
+      ν e (if e ∈ S then ({b} : Set Bool) else Set.univ) =
+        if e ∈ S then ν e {b} else 1 := fun e ↦ by
+    by_cases he : e ∈ S
+    · simp only [he, ↓reduceIte]
+    · simp only [he, ↓reduceIte, measure_univ]
+  have hval : ∀ e : Sym2 (Fin n),
+      ν e {b} = ENNReal.ofReal (if b then (q : ℝ) else 1 - (q : ℝ)) := fun e ↦ by
+    cases b
+    · have h1 : (ν e).real {false} = 1 - (q : ℝ) :=
+        bernoulliMeasure_real_apply_of_notMem_of_mem q MeasurableSet.of_discrete
+          (by decide) (Set.mem_singleton false)
+      change ((ν e) {false}).toReal = 1 - (q : ℝ) at h1
+      simp only [Bool.false_eq_true, ↓reduceIte]
+      rw [← h1, ENNReal.ofReal_toReal (measure_ne_top _ _)]
+    · have h1 : (ν e).real {true} = (q : ℝ) :=
+        bernoulliMeasure_real_apply_of_mem_of_notMem q MeasurableSet.of_discrete
+          (Set.mem_singleton true) (by decide)
+      change ((ν e) {true}).toReal = (q : ℝ) at h1
+      simp only [↓reduceIte]
+      rw [← h1, ENNReal.ofReal_toReal (measure_ne_top _ _)]
+  change (∏ e : Sym2 (Fin n), ν e (if e ∈ S then ({b} : Set Bool) else Set.univ)) = _
+  simp_rw [hite, Finset.prod_ite_mem, Finset.univ_inter, hval, Finset.prod_const]
+  have hnn : 0 ≤ (if b then (q : ℝ) else 1 - (q : ℝ)) := by
+    cases b <;> [exact sub_nonneg.mpr q.2.2; exact q.2.1]
+  rw [← ENNReal.ofReal_pow hnn S.card]
+
+/-- Splitting an intersection of viewing-graph events depending on disjoint coordinate sets under
+`(erMeasure n p q).fst`. -/
+theorem erMeasure_fst_inter_of_disjoint_coords {n : ℕ} (p q : unitInterval)
+    (P : Sym2 (Fin n) → Prop)
+    {A B : Set (Sym2 (Fin n) → Bool)}
+    (pA : ({e : Sym2 (Fin n) // P e} → Bool) → Prop) (hA : A = {g | pA (fun e ↦ g e.1)})
+    (pB : ({e : Sym2 (Fin n) // ¬ P e} → Bool) → Prop) (hB : B = {g | pB (fun e ↦ g e.1)}) :
+    (erMeasure n p q).fst (A ∩ B) = (erMeasure n p q).fst A * (erMeasure n p q).fst B := by
+  classical
+  unfold erMeasure
+  rw [Measure.fst_prod]
+  let ν : Sym2 (Fin n) → Measure Bool := fun _ ↦ bernoulliMeasure true false p
+  let Φ := MeasurableEquiv.piEquivPiSubtypeProd (fun _ : Sym2 (Fin n) ↦ Bool) P
+  let μ₁ : Measure ({e : Sym2 (Fin n) // P e} → Bool) := Measure.pi fun e ↦ ν e.1
+  let μ₂ : Measure ({e : Sym2 (Fin n) // ¬ P e} → Bool) := Measure.pi fun e ↦ ν e.1
+  have hmp : MeasurePreserving Φ (Measure.pi ν) (μ₁.prod μ₂) :=
+    measurePreserving_piEquivPiSubtypeProd _ P
+  let A₁ : Set ({e : Sym2 (Fin n) // P e} → Bool) := {f | pA f}
+  let B₂ : Set ({e : Sym2 (Fin n) // ¬ P e} → Bool) := {f | pB f}
+  have hpreAB : Φ ⁻¹' (A₁ ×ˢ B₂) = A ∩ B := by
+    ext g
+    simp only [Set.mem_preimage, Set.mem_prod, Set.mem_inter_iff, hA, hB, Set.mem_ofPred_eq,
+      A₁, B₂]
+    rfl
+  have hpreA : Φ ⁻¹' (A₁ ×ˢ Set.univ) = A := by
+    ext g
+    simp only [Set.mem_preimage, Set.mem_prod, Set.mem_univ, and_true, hA, Set.mem_ofPred_eq, A₁]
+    rfl
+  have hpreB : Φ ⁻¹' (Set.univ ×ˢ B₂) = B := by
+    ext g
+    simp only [Set.mem_preimage, Set.mem_prod, Set.mem_univ, true_and, hB, Set.mem_ofPred_eq, B₂]
+    rfl
+  rw [← hpreAB, ← hpreA, ← hpreB,
+    hmp.measure_preimage
+      ((MeasurableSet.of_discrete.prod MeasurableSet.of_discrete).nullMeasurableSet),
+    hmp.measure_preimage ((MeasurableSet.of_discrete.prod MeasurableSet.univ).nullMeasurableSet),
+    hmp.measure_preimage ((MeasurableSet.univ.prod MeasurableSet.of_discrete).nullMeasurableSet)]
+  simp only [Measure.prod_prod, measure_univ, mul_one, one_mul]
 
 /-- Random viewing graph `G(n, p)` induced by `ω : erOmega n`. -/
 def erGraph {n : ℕ} (ω : erOmega n) : SimpleGraph (Fin n) where
@@ -61,12 +182,24 @@ def erGraph {n : ℕ} (ω : erOmega n) : SimpleGraph (Fin n) where
   symm := ⟨fun _ _ ⟨hne, h⟩ ↦ ⟨hne.symm, by rwa [Sym2.eq_swap]⟩⟩
   loopless := ⟨fun _ ⟨h, _⟩ ↦ h rfl⟩
 
+/-- Adjacency characterization for `erGraph ω`. -/
+theorem erGraph_adj {n : ℕ} (ω : erOmega n) {u v : Fin n} :
+    (erGraph ω).Adj u v ↔ u ≠ v ∧ ω.1 s(u, v) = true := by
+  unfold erGraph
+  rfl
+
 instance instDecidableRelErGraph {n : ℕ} (ω : erOmega n) : DecidableRel (erGraph ω).Adj :=
   fun u v ↦ inferInstanceAs (Decidable (u ≠ v ∧ ω.1 s(u, v) = true))
 
 /-- Clean edge finset of `erGraph ω` (edges present in `erGraph ω` with `ω.2 e = false`). -/
 def erGoodEdges {n : ℕ} (ω : erOmega n) : Finset (Sym2 (Fin n)) :=
   (erGraph ω).edgeFinset.filter fun e ↦ ω.2 e = false
+
+/-- Membership characterization for `erGoodEdges ω`. -/
+theorem mem_erGoodEdges {n : ℕ} (ω : erOmega n) {e : Sym2 (Fin n)} :
+    e ∈ erGoodEdges ω ↔ e ∈ (erGraph ω).edgeFinset ∧ ω.2 e = false := by
+  unfold erGoodEdges
+  exact Finset.mem_filter
 
 private lemma erGraph_badCommonNeighbors_eq {n : ℕ} (ω : erOmega n) (u v : Fin n) :
     badCommonNeighborsFinset (erGraph ω) (erGoodEdges ω) u v =
@@ -312,6 +445,29 @@ private lemma integral_bernoulli_pair_true {EIdx : Type*} [Fintype EIdx]
     simp only [Measure.real] at h1 h2
     exact ⟨h1, h2⟩
   rw [hprod, ENNReal.toReal_mul, htrue.1, ← sq]
+
+/-- Pairwise-disjoint two-edge `true` indicators are mutually independent under
+`(erMeasure n p q).fst`. -/
+theorem erMeasure_fst_iIndepFun_pair {n : ℕ} (p q : unitInterval) {ι : Type*}
+    (a b : ι → Sym2 (Fin n)) (hab : ∀ k, a k ≠ b k)
+    (hdisj : Pairwise fun k₁ k₂ ↦
+      a k₁ ≠ a k₂ ∧ a k₁ ≠ b k₂ ∧ b k₁ ≠ a k₂ ∧ b k₁ ≠ b k₂) :
+    ProbabilityTheory.iIndepFun
+      (fun (k : ι) (g : Sym2 (Fin n) → Bool) ↦
+        if g (a k) = true ∧ g (b k) = true then (1 : ℝ) else 0)
+      (erMeasure n p q).fst := by
+  unfold erMeasure
+  rw [Measure.fst_prod]
+  exact iIndepFun_pair_bool_pi a b true hab hdisj
+
+/-- Expectation of a two-edge `true` indicator under `(erMeasure n p q).fst`. -/
+theorem erMeasure_fst_integral_pair {n : ℕ} (p q : unitInterval)
+    {a b : Sym2 (Fin n)} (hab : a ≠ b) :
+    (erMeasure n p q).fst[fun g : Sym2 (Fin n) → Bool ↦
+        if g a = true ∧ g b = true then (1 : ℝ) else 0] = (p : ℝ) ^ 2 := by
+  unfold erMeasure
+  rw [Measure.fst_prod]
+  exact integral_bernoulli_pair_true p hab
 
 private lemma integral_bernoulli_pair_false {EIdx : Type*} [Fintype EIdx]
     (q : unitInterval) {a b : EIdx} (hab : a ≠ b) :
@@ -590,7 +746,7 @@ private lemma card_offDiag_sym2_le_sq (n : ℕ) :
           exact Nat.div_le_of_le_mul hmul
   exact_mod_cast hnat
 
-/-- **Erdős–Rényi T-AAB Sample Complexity Bound (Appendix Section B / Table 1)**:
+/-- **Erdős–Rényi Appendix Section B Sample Complexity Bound (un-truncated $N_{ij}/G_{ij}$)**:
 on the Erdős–Rényi + independent edge-corruption probability space `(erOmega n, erMeasure n p q)`
 with `4 ≤ n`, connection probability `p ≥ c₀ * (Real.log n) ^ (3 / 4 : ℝ) / Real.sqrt n`
 (`0 ≤ c₀`), corruption probability `q ≤ c₁ / Real.sqrt (Real.log n)`, opening angle
@@ -681,6 +837,136 @@ theorem taab_erdos_renyi_sample_complexity {n : ℕ} (hn : 4 ≤ n) (p q : unitI
     rw [measureReal_compl (Finset.measurableSet_biUnion _ fun _ _ ↦ MeasurableSet.of_discrete),
       measureReal_def, measure_univ, ENNReal.toReal_one]
   exact hsucc.trans (hcompl_eq ▸ measureReal_mono hcompl_sub)
+
+private lemma recoveryThreshold_mono_right {C μ₁ μ₂ : ℝ} (hC : 0 < C) (hμ₁ : 0 < μ₁)
+    (hμ : μ₁ ≤ μ₂) :
+    recoveryThreshold C μ₁ ≤ recoveryThreshold C μ₂ := by
+  have hμ₂ : 0 < μ₂ := lt_of_lt_of_le hμ₁ hμ
+  rw [recoveryThreshold_eq_inv hC hμ₁, recoveryThreshold_eq_inv hC hμ₂]
+  have hdiv : Real.exp 1 * C / μ₂ ≤ Real.exp 1 * C / μ₁ :=
+    div_le_div_of_nonneg_left (by positivity) hμ₁ hμ
+  have hprod : Real.exp 1 * C / μ₂ * (2 + Real.exp 1 * C / μ₂) ≤
+      Real.exp 1 * C / μ₁ * (2 + Real.exp 1 * C / μ₁) := by
+    have h1 : 0 ≤ Real.exp 1 * C / μ₁ := by positivity
+    exact mul_le_mul hdiv (by linarith) (by positivity) h1
+  have hden₂ : 0 < 1 + Real.exp 1 * C / μ₂ +
+      Real.sqrt (Real.exp 1 * C / μ₂ * (2 + Real.exp 1 * C / μ₂)) := by positivity
+  exact one_div_le_one_div_of_le hden₂ (by gcongr)
+
+/-- **Erdős–Rényi Un-Truncated Reweighted AAB Exact-Recovery Corollary**: on the high-probability
+event of `taab_erdos_renyi_sample_complexity`, every distinct pair has nonempty common neighbors
+`commonNeighborsFinset`, `maxBadNeighborRatio (erGraph ω) (erGoodEdges ω) ≤ 4 * c₁ / Real.sqrt
+(Real.log n) < recoveryThreshold (stabilityConst α) μ`, and `exact_location_recovery_taab`
+(`Theorem 2.1`) holds for every deterministic camera configuration `(tStar, γ)` satisfying both
+the un-truncated clean-triangle angle hypothesis (`α < ∠ < π - α` on `commonNeighborsFinset`) and
+`μ ≤ minCleanWedgeRatio`. -/
+theorem taab_erdos_renyi_exact_recovery {n : ℕ} (hn : 4 ≤ n) (p q : unitInterval)
+    {α c μ c₀ c₁ : ℝ}
+    (hα0 : 0 < α) (hαpi : α < Real.pi / 2)
+    (hc : 0 < c)
+    (hμ_low : c / Real.sqrt (Real.log (n : ℝ)) ≤ μ) (hμ_high : μ ≤ 1)
+    (hc1_lt : c₁ < c / (12 * Real.exp 1 * stabilityConst α))
+    (hc0_nn : 0 ≤ c₀)
+    (hp_lb : c₀ * (Real.log (n : ℝ)) ^ (3 / 4 : ℝ) / Real.sqrt (n : ℝ) ≤ (p : ℝ))
+    (hq_ub : (q : ℝ) ≤ c₁ / Real.sqrt (Real.log (n : ℝ))) :
+    1 - 3 * (n : ℝ) ^ (2 - min (c₁ / 6) (1 / 24) * c₀ ^ 2) ≤
+      (erMeasure n p q).real
+        {ω | (∀ u v : Fin n, u ≠ v → (commonNeighborsFinset (erGraph ω) u v).Nonempty) ∧
+          maxBadNeighborRatio (erGraph ω) (erGoodEdges ω) ≤
+            4 * c₁ / Real.sqrt (Real.log (n : ℝ)) ∧
+          maxBadNeighborRatio (erGraph ω) (erGoodEdges ω) <
+            recoveryThreshold (stabilityConst α) μ ∧
+          ∀ (tStar : Fin n → EuclideanSpace ℝ (Fin 3))
+            (γ : Fin n → Fin n → EuclideanSpace ℝ (Fin 3))
+            (hγ_symm : ∀ u v, γ v u = -γ u v),
+            (∀ u v, (erGraph ω).Adj u v → tStar u ≠ tStar v) →
+            (∀ u v, (erGraph ω).Adj u v → ‖γ u v‖ = 1) →
+            (∀ u v, s(u, v) ∈ erGoodEdges ω → γ u v = groundTruthDir tStar u v) →
+            (∀ u v, s(u, v) ∈ (erGraph ω).edgeFinset \ erGoodEdges ω →
+              γ u v ≠ groundTruthDir tStar u v) →
+            (∀ u v, s(u, v) ∈ erGoodEdges ω → ∀ k ∈ commonNeighborsFinset (erGraph ω) u v,
+              α < InnerProductGeometry.angle (γ u k) (γ v k) ∧
+                InnerProductGeometry.angle (γ u k) (γ v k) < Real.pi - α) →
+            0 < maxBadNeighborRatio (erGraph ω) (erGoodEdges ω) →
+            μ ≤ minCleanWedgeRatio (erGraph ω) (erGoodEdges ω)
+              ((erGraph ω).edgeFinset \ erGoodEdges ω) tStar γ hγ_symm →
+            ∀ {β₀ r : ℝ}, 0 < β₀ →
+              β₀ ≤ 1 / (2 * maxBadNeighborRatio (erGraph ω) (erGoodEdges ω)) →
+              1 < r →
+              r < minCleanWedgeRatio (erGraph ω) (erGoodEdges ω)
+                    ((erGraph ω).edgeFinset \ erGoodEdges ω) tStar γ hγ_symm *
+                  (1 - maxBadNeighborRatio (erGraph ω) (erGoodEdges ω)) ^ 2 /
+                (2 * Real.exp 1 * stabilityConst α *
+                  maxBadNeighborRatio (erGraph ω) (erGoodEdges ω)) →
+              ∀ t : ℕ,
+                (∀ u v, s(u, v) ∈ erGoodEdges ω →
+                  reweightedAabIter (commonNeighborsFinset (erGraph ω)) γ β₀ r t u v ≤
+                    1 / (2 * β₀ * r ^ t)) ∧
+                (∀ u v, s(u, v) ∈ (erGraph ω).edgeFinset \ erGoodEdges ω →
+                  (minCleanWedgeRatio (erGraph ω) (erGoodEdges ω)
+                        ((erGraph ω).edgeFinset \ erGoodEdges ω) tStar γ hγ_symm / Real.exp 1) *
+                      (1 - maxBadNeighborRatio (erGraph ω) (erGoodEdges ω)) *
+                      angularCorruption (γ u v) (groundTruthDir tStar u v) ≤
+                    reweightedAabIter (commonNeighborsFinset (erGraph ω)) γ β₀ r t u v)} := by
+  have hn3 : 3 ≤ n := by omega
+  have h3_le : (3 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn3
+  have h1_lt_log : 1 < Real.log (n : ℝ) := by
+    calc (1 : ℝ) = Real.log (Real.exp 1) := (Real.log_exp 1).symm
+      _ < Real.log 3 := Real.log_lt_log (Real.exp_pos 1) Real.exp_one_lt_three
+      _ ≤ Real.log (n : ℝ) := Real.log_le_log (by norm_num) h3_le
+  have hlog_pos : 0 < Real.log (n : ℝ) := zero_lt_one.trans h1_lt_log
+  have hsqrt_pos : 0 < Real.sqrt (Real.log (n : ℝ)) := Real.sqrt_pos.mpr hlog_pos
+  have hc1_nn : 0 ≤ c₁ := by
+    have h1 := mul_nonneg q.2.1 hsqrt_pos.le
+    have h2 : (q : ℝ) * Real.sqrt (Real.log (n : ℝ)) ≤ c₁ := (le_div_iff₀ hsqrt_pos).mp hq_ub
+    exact h1.trans h2
+  have hμ_pos : 0 < μ := lt_of_lt_of_le (div_pos hc hsqrt_pos) hμ_low
+  have hC_pos : 0 < stabilityConst α := stabilityConst_pos hα0 (by linarith [Real.pi_pos])
+  obtain ⟨hthr_lt, hprob_ge⟩ := taab_erdos_renyi_sample_complexity hn p q hα0 hαpi hc
+    hμ_low hμ_high hc1_lt hc0_nn hp_lb hq_ub
+  refine hprob_ge.trans (measureReal_mono fun ω hω ↦ ?_)
+  have hN_ne : ∀ u v : Fin n, u ≠ v → (commonNeighborsFinset (erGraph ω) u v).Nonempty := by
+    intro u v huv
+    have hlt := hω u v huv
+    by_contra h_empty
+    rw [Finset.not_nonempty_iff_eq_empty] at h_empty
+    simp only [h_empty, Finset.card_empty, Nat.cast_zero, mul_zero] at hlt
+    have h0 : (0 : ℝ) ≤ ((badCommonNeighborsFinset (erGraph ω) (erGoodEdges ω) u v).card : ℝ) :=
+      Nat.cast_nonneg _
+    linarith
+  have hlam_le : maxBadNeighborRatio (erGraph ω) (erGoodEdges ω) ≤
+      4 * c₁ / Real.sqrt (Real.log (n : ℝ)) := by
+    let u₀ : Fin n := ⟨0, by omega⟩
+    let v₀ : Fin n := ⟨1, by omega⟩
+    have h01 : u₀ ≠ v₀ := by simp [u₀, v₀, Fin.ext_iff]
+    obtain ⟨k, hk⟩ := hN_ne u₀ v₀ h01
+    have hE : (erGraph ω).edgeFinset.Nonempty :=
+      ⟨s(u₀, k), (erGraph ω).mem_edgeFinset.mpr ((mem_commonNeighborsFinset _ _ _ _).mp hk).1⟩
+    refine maxBadNeighborRatio_le_of_forall (erGraph ω) (erGoodEdges ω) hE fun u v huv ↦ ?_
+    have hne : u ≠ v := huv.ne
+    have hcard_pos : (0 : ℝ) < ((commonNeighborsFinset (erGraph ω) u v).card : ℝ) := by
+      exact_mod_cast (hN_ne u v hne).card_pos
+    exact (div_le_iff₀ hcard_pos).mpr (hω u v hne).le
+  have hlam_lt : maxBadNeighborRatio (erGraph ω) (erGoodEdges ω) <
+      recoveryThreshold (stabilityConst α) μ := lt_of_le_of_lt hlam_le hthr_lt
+  refine ⟨hN_ne, hlam_le, hlam_lt, ?_⟩
+  intro tStar γ hγ_symm htStar hγ_norm hγ_good hγ_bad hangle hlam_pos hμ_le β₀ r
+    hβ₀_pos hβ₀_le hr_gt hr_lt t
+  have hunion : erGoodEdges ω ∪ ((erGraph ω).edgeFinset \ erGoodEdges ω) =
+      (erGraph ω).edgeFinset := by
+    refine Finset.union_sdiff_of_subset ?_
+    intro e he
+    exact (Finset.mem_filter.mp he).1
+  have hmu_pos : 0 < minCleanWedgeRatio (erGraph ω) (erGoodEdges ω)
+      ((erGraph ω).edgeFinset \ erGoodEdges ω) tStar γ hγ_symm := lt_of_lt_of_le hμ_pos hμ_le
+  have hlam_lt' : maxBadNeighborRatio (erGraph ω) (erGoodEdges ω) <
+      recoveryThreshold (stabilityConst α) (minCleanWedgeRatio (erGraph ω) (erGoodEdges ω)
+        ((erGraph ω).edgeFinset \ erGoodEdges ω) tStar γ hγ_symm) :=
+    lt_of_lt_of_le hlam_lt (recoveryThreshold_mono_right hC_pos hμ_pos hμ_le)
+  exact exact_location_recovery_taab (erGraph ω) (erGoodEdges ω)
+    ((erGraph ω).edgeFinset \ erGoodEdges ω) hunion tStar htStar γ hγ_symm hγ_norm
+    hγ_good hγ_bad (fun u v huv ↦ hN_ne u v huv.ne) hα0 hangle hlam_pos hmu_pos hlam_lt'
+    hβ₀_pos hβ₀_le hr_gt hr_lt t
 
 /-- **Joint non-vacuity witness for Appendix Section B (`taab_erdos_renyi_sample_complexity`)**:
 constructs a coupled Erdős–Rényi + independent edge-corruption probability space

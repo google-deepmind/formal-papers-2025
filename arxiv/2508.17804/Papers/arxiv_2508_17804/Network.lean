@@ -56,7 +56,7 @@ Corresponds to `multicommodity-stability-revised.tex`
   `lyapunovWeight`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix NNReal ENNReal Topology
 
@@ -82,13 +82,13 @@ variable {V E : Type*}
 
 /-- On-ramp links originating at `G.world`. -/
 def onRamps (G : DirectedMultigraph V E) : Set E := {i | G.tail i = G.world}
-theorem onRamps_def (G : DirectedMultigraph V E) : G.onRamps = {i | G.tail i = G.world} := rfl
+theorem onRamps_def (G : DirectedMultigraph V E) : G.onRamps = {i | G.tail i = G.world} := by rfl
 @[simp, grind =] theorem mem_onRamps_iff {G : DirectedMultigraph V E} {i : E} :
     i ∈ G.onRamps ↔ G.tail i = G.world := Iff.rfl
 
 /-- Off-ramp links terminating at `G.world`. -/
 def offRamps (G : DirectedMultigraph V E) : Set E := {i | G.head i = G.world}
-theorem offRamps_def (G : DirectedMultigraph V E) : G.offRamps = {i | G.head i = G.world} := rfl
+theorem offRamps_def (G : DirectedMultigraph V E) : G.offRamps = {i | G.head i = G.world} := by rfl
 @[simp, grind =] theorem mem_offRamps_iff {G : DirectedMultigraph V E} {i : E} :
     i ∈ G.offRamps ↔ G.head i = G.world := Iff.rfl
 
@@ -96,8 +96,8 @@ theorem offRamps_def (G : DirectedMultigraph V E) : G.offRamps = {i | G.head i =
 def adjacentPairs (G : DirectedMultigraph V E) : Set (E × E) :=
   {p | G.head p.1 = G.tail p.2 ∧ G.head p.1 ≠ G.world}
 theorem adjacentPairs_def (G : DirectedMultigraph V E) :
-    G.adjacentPairs = {p | G.head p.1 = G.tail p.2 ∧ G.head p.1 ≠ G.world} := rfl
-@[simp, grind =] theorem mem_adjacentPairs_iff {G : DirectedMultigraph V E} {p : E × E} :
+    G.adjacentPairs = {p | G.head p.1 = G.tail p.2 ∧ G.head p.1 ≠ G.world} := by rfl
+@[grind =] theorem mem_adjacentPairs_iff {G : DirectedMultigraph V E} {p : E × E} :
     p ∈ G.adjacentPairs ↔ G.head p.1 = G.tail p.2 ∧ G.head p.1 ≠ G.world := Iff.rfl
 
 /-- On-ramps and off-ramps are disjoint because `G` has no self-loops. -/
@@ -129,7 +129,7 @@ def IsSupplyFunction (s : ℝ → ℝ) : Prop :=
 theorem isSupplyFunction_def (s : ℝ → ℝ) :
     IsSupplyFunction s ↔ (∀ ξ ≥ 0, 0 ≤ s ξ) ∧ (∃ L : ℝ≥0, LipschitzOnWith L s (Set.Ici 0)) ∧
       0 < s 0 ∧ AntitoneOn s (Set.Ici 0) := Iff.rfl
-@[simp, grind =] theorem isSupplyFunction_iff {s : ℝ → ℝ} :
+@[grind =] theorem isSupplyFunction_iff {s : ℝ → ℝ} :
     IsSupplyFunction s ↔ (∀ ξ ≥ 0, 0 ≤ s ξ) ∧ (∃ L : ℝ≥0, LipschitzOnWith L s (Set.Ici 0)) ∧
       0 < s 0 ∧ AntitoneOn s (Set.Ici 0) := Iff.rfl
 
@@ -151,44 +151,87 @@ theorem le_zero_apply (hs : IsSupplyFunction s) {ξ : ℝ} (hξ : 0 ≤ ξ) : s 
 
 end IsSupplyFunction
 
-/-- A demand function vanishes at `0`, is locally Lipschitz on `[0, ∞)`, and has strictly positive
-derivative within `[0, ∞)` at every `ξ ≥ 0`. -/
+/-- Local Lipschitz continuity of a real-valued function on bounded intervals `[0, r]` (`r ≥ 0`). -/
+def IsLocallyLipschitzOnIci (f : ℝ → ℝ) : Prop :=
+  ∀ r ≥ 0, ∃ L : ℝ≥0, LipschitzOnWith L f (Set.Icc 0 r)
+theorem isLocallyLipschitzOnIci_def (f : ℝ → ℝ) :
+    IsLocallyLipschitzOnIci f ↔ ∀ r ≥ 0, ∃ L : ℝ≥0, LipschitzOnWith L f (Set.Icc 0 r) := Iff.rfl
+@[grind =] theorem isLocallyLipschitzOnIci_iff {f : ℝ → ℝ} :
+    IsLocallyLipschitzOnIci f ↔ ∀ r ≥ 0, ∃ L : ℝ≥0, LipschitzOnWith L f (Set.Icc 0 r) := Iff.rfl
+theorem IsLocallyLipschitzOnIci.lipschitzOnWith_Icc {f : ℝ → ℝ} (hf : IsLocallyLipschitzOnIci f)
+    {r : ℝ} (hr : 0 ≤ r) : ∃ L : ℝ≥0, LipschitzOnWith L f (Set.Icc 0 r) :=
+  (isLocallyLipschitzOnIci_iff.mp hf) r hr
+
+/-- A demand function vanishes at `0` and has strictly positive derivative within `[0, ∞)` at every
+`ξ ≥ 0` (Assumption 1(ii)). -/
 def IsDemandFunction (d : ℝ → ℝ) : Prop :=
-  d 0 = 0 ∧ (∀ r ≥ 0, ∃ L : ℝ≥0, LipschitzOnWith L d (Set.Icc 0 r)) ∧
-    ∀ ξ ≥ 0, ∃ d' > 0, HasDerivWithinAt d d' (Set.Ici 0) ξ
+  d 0 = 0 ∧ ∀ ξ ≥ 0, ∃ d' > 0, HasDerivWithinAt d d' (Set.Ici 0) ξ
 theorem isDemandFunction_def (d : ℝ → ℝ) :
-    IsDemandFunction d ↔ d 0 = 0 ∧ (∀ r ≥ 0, ∃ L : ℝ≥0, LipschitzOnWith L d (Set.Icc 0 r)) ∧
-      ∀ ξ ≥ 0, ∃ d' > 0, HasDerivWithinAt d d' (Set.Ici 0) ξ := Iff.rfl
+    IsDemandFunction d ↔ d 0 = 0 ∧ ∀ ξ ≥ 0, ∃ d' > 0, HasDerivWithinAt d d' (Set.Ici 0) ξ :=
+  Iff.rfl
 @[grind =] theorem isDemandFunction_iff {d : ℝ → ℝ} :
-    IsDemandFunction d ↔ d 0 = 0 ∧ (∀ r ≥ 0, ∃ L : ℝ≥0, LipschitzOnWith L d (Set.Icc 0 r)) ∧
-      ∀ ξ ≥ 0, ∃ d' > 0, HasDerivWithinAt d d' (Set.Ici 0) ξ := Iff.rfl
+    IsDemandFunction d ↔ d 0 = 0 ∧ ∀ ξ ≥ 0, ∃ d' > 0, HasDerivWithinAt d d' (Set.Ici 0) ξ :=
+  Iff.rfl
 
 namespace IsDemandFunction
 
 variable {d : ℝ → ℝ}
 
 theorem apply_zero (hd : IsDemandFunction d) : d 0 = 0 := hd.1
-theorem lipschitzOnWith_Icc (hd : IsDemandFunction d) {r : ℝ} (hr : 0 ≤ r) :
-    ∃ L : ℝ≥0, LipschitzOnWith L d (Set.Icc 0 r) := hd.2.1 r hr
 /-- Continuity of a demand function on `[0, ∞)`. -/
 theorem continuousOn (hd : IsDemandFunction d) : ContinuousOn d (Set.Ici 0) :=
-  fun ξ hξ ↦ let ⟨_, _, hd'⟩ := hd.2.2 ξ hξ; hd'.continuousWithinAt
+  fun ξ hξ ↦ let ⟨_, _, hd'⟩ := hd.2 ξ hξ; hd'.continuousWithinAt
 /-- At every strictly positive density `ξ > 0`, `d` has a strictly positive two-sided derivative. -/
 theorem hasDerivAt_of_pos (hd : IsDemandFunction d) {ξ : ℝ} (hξ : 0 < ξ) :
     ∃ d' > 0, HasDerivAt d d' ξ :=
-  let ⟨d', hd'_pos, hd'⟩ := hd.2.2 ξ hξ.le; ⟨d', hd'_pos, hd'.hasDerivAt (Ici_mem_nhds hξ)⟩
+  let ⟨d', hd'_pos, hd'⟩ := hd.2 ξ hξ.le; ⟨d', hd'_pos, hd'.hasDerivAt (Ici_mem_nhds hξ)⟩
+
+/-- If a demand function has continuous derivative within `[0, ∞)` on `[0, r]`, then it is
+Lipschitz on `[0, r]`. -/
+theorem lipschitzOnWith_Icc (hd : IsDemandFunction d) {r : ℝ} (hr : 0 ≤ r)
+    (hc : ContinuousOn (derivWithin d (Set.Ici 0)) (Set.Icc 0 r)) :
+    ∃ L : ℝ≥0, LipschitzOnWith L d (Set.Icc 0 r) := by
+  obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn hc
+  have hC_nn : 0 ≤ C := (norm_nonneg _).trans (hC 0 ⟨le_rfl, hr⟩)
+  refine ⟨⟨C, hC_nn⟩, LipschitzOnWith.of_dist_le_mul fun x hx y hy ↦ ?_⟩
+  have hbound : ∀ a b, a ∈ Set.Icc 0 r → b ∈ Set.Icc 0 r → a < b →
+      dist (d a) (d b) ≤ C * dist a b := by
+    intro a b ha hb hab
+    have hcont : ContinuousOn d (Set.Icc a b) :=
+      hd.continuousOn.mono fun z hz ↦ ha.1.trans hz.1
+    have hder : ∀ z ∈ Set.Ioo a b, HasDerivAt d (derivWithin d (Set.Ici 0) z) z := by
+      intro z hz
+      have hz_pos : 0 < z := ha.1.trans_lt hz.1
+      obtain ⟨d', _, hd'⟩ := hd.hasDerivAt_of_pos hz_pos
+      have hdw : derivWithin d (Set.Ici 0) z = d' := by
+        rw [derivWithin_of_mem_nhds (Ici_mem_nhds hz_pos), hd'.deriv]
+      rwa [hdw]
+    obtain ⟨c, hc_mem, hc_eq⟩ :=
+      exists_hasDerivAt_eq_slope d (derivWithin d (Set.Ici 0)) hab hcont hder
+    have hc_Icc : c ∈ Set.Icc 0 r := ⟨ha.1.trans hc_mem.1.le, hc_mem.2.le.trans hb.2⟩
+    have hnorm_c : |derivWithin d (Set.Ici 0) c| ≤ C := by
+      simpa only [Real.norm_eq_abs] using hC c hc_Icc
+    have hslope : d b - d a = derivWithin d (Set.Ici 0) c * (b - a) := by
+      rw [hc_eq, div_mul_cancel₀ _ (sub_ne_zero.mpr hab.ne')]
+    rw [Real.dist_eq, Real.dist_eq, abs_sub_comm (d a) (d b), hslope, abs_mul, abs_sub_comm a b]
+    exact mul_le_mul_of_nonneg_right hnorm_c (abs_nonneg _)
+  rcases lt_trichotomy x y with hxy | rfl | hyx
+  · exact hbound x y hx hy hxy
+  · simp
+  · rw [dist_comm (d x) (d y), dist_comm x y]
+    exact hbound y x hy hx hyx
 
 /-- Strict monotonicity of a demand function on `[0, ∞)`. -/
 theorem strictMonoOn (hd : IsDemandFunction d) : StrictMonoOn d (Set.Ici 0) := by
   classical
-  let f' : ℝ → ℝ := fun x ↦ if hx : 0 ≤ x then (hd.2.2 x hx).choose else 1
+  let f' : ℝ → ℝ := fun x ↦ if hx : 0 ≤ x then (hd.2 x hx).choose else 1
   refine strictMonoOn_of_hasDerivWithinAt_pos (convex_Ici 0) hd.continuousOn (f' := f') ?_ ?_
   · intro x hx
     have hx0 : 0 ≤ x := le_of_lt (by simpa only [interior_Ici, Set.mem_Ioi] using hx)
-    simpa only [f', hx0, ↓reduceDIte] using (hd.2.2 x hx0).choose_spec.2.mono interior_subset
+    simpa only [f', hx0, ↓reduceDIte] using (hd.2 x hx0).choose_spec.2.mono interior_subset
   · intro x hx
     have hx0 : 0 ≤ x := le_of_lt (by simpa only [interior_Ici, Set.mem_Ioi] using hx)
-    simpa only [f', hx0, ↓reduceDIte] using (hd.2.2 x hx0).choose_spec.1
+    simpa only [f', hx0, ↓reduceDIte] using (hd.2 x hx0).choose_spec.1
 
 theorem monotoneOn (hd : IsDemandFunction d) : MonotoneOn d (Set.Ici 0) :=
   hd.strictMonoOn.monotoneOn
@@ -235,7 +278,8 @@ end IsDemandFunction
 
 /-- Inverse of a demand function `d` on `[0, ∞)`, defined via `Function.invFunOn d (Set.Ici 0)`. -/
 noncomputable def invDemand (d : ℝ → ℝ) (ζ : ℝ) : ℝ := Function.invFunOn d (Set.Ici 0) ζ
-theorem invDemand_def (d : ℝ → ℝ) (ζ : ℝ) : invDemand d ζ = Function.invFunOn d (Set.Ici 0) ζ := rfl
+theorem invDemand_def (d : ℝ → ℝ) (ζ : ℝ) :
+    invDemand d ζ = Function.invFunOn d (Set.Ici 0) ζ := by rfl
 theorem invDemand_nonneg {d : ℝ → ℝ} {ζ : ℝ} (hζ : ζ ∈ d '' Set.Ici 0) : 0 ≤ invDemand d ζ :=
   Function.invFunOn_mem hζ
 theorem apply_invDemand {d : ℝ → ℝ} {ζ : ℝ} (hζ : ζ ∈ d '' Set.Ici 0) : d (invDemand d ζ) = ζ :=
@@ -287,14 +331,14 @@ theorem convexOn_invDemand_of_concaveOn {d : ℝ → ℝ} (hd : IsDemandFunction
 
 /-- Linear demand function `ξ ↦ β * ξ`. -/
 def linearDemand (β : ℝ) (ξ : ℝ) : ℝ := β * ξ
-theorem linearDemand_def (β ξ : ℝ) : linearDemand β ξ = β * ξ := rfl
-@[simp, grind =] theorem linearDemand_apply (β ξ : ℝ) : linearDemand β ξ = β * ξ := rfl
+theorem linearDemand_def (β ξ : ℝ) : linearDemand β ξ = β * ξ := by rfl
+@[simp, grind =] theorem linearDemand_apply (β ξ : ℝ) : linearDemand β ξ = β * ξ := by rfl
 
 /-- Truncated affine supply function `ξ ↦ max 0 (γ - α * ξ)`. -/
 def affineSupply (γ α : ℝ) (ξ : ℝ) : ℝ := max 0 (γ - α * ξ)
-theorem affineSupply_def (γ α ξ : ℝ) : affineSupply γ α ξ = max 0 (γ - α * ξ) := rfl
-@[simp, grind =] theorem affineSupply_apply (γ α ξ : ℝ) : affineSupply γ α ξ = max 0 (γ - α * ξ) :=
-  rfl
+theorem affineSupply_def (γ α ξ : ℝ) : affineSupply γ α ξ = max 0 (γ - α * ξ) := by rfl
+@[simp, grind =] theorem affineSupply_apply (γ α ξ : ℝ) :
+    affineSupply γ α ξ = max 0 (γ - α * ξ) := by rfl
 /-- In the unsaturated regime `α * ξ ≤ γ`, `affineSupply γ α ξ = γ - α * ξ`. -/
 theorem affineSupply_eq_sub_of_le {γ α ξ : ℝ} (h : α * ξ ≤ γ) :
     affineSupply γ α ξ = γ - α * ξ := max_eq_right (sub_nonneg.mpr h)
@@ -306,13 +350,16 @@ theorem lipschitzOnWith_linearDemand {β : ℝ} (hβ : 0 ≤ β) :
   rw [Real.coe_toNNReal β hβ, Real.dist_eq, Real.dist_eq, linearDemand_apply, linearDemand_apply,
     ← mul_sub, abs_mul, abs_of_nonneg hβ]
 
+/-- For `0 ≤ β`, `linearDemand β` satisfies `IsLocallyLipschitzOnIci`. -/
+theorem isLocallyLipschitzOnIci_linearDemand {β : ℝ} (hβ : 0 ≤ β) :
+    IsLocallyLipschitzOnIci (linearDemand β) :=
+  fun _ _ ↦ ⟨β.toNNReal, (lipschitzOnWith_linearDemand hβ).mono Set.Icc_subset_Ici_self⟩
+
 /-- `linearDemand β` is a demand function if and only if `0 < β`. -/
 theorem isDemandFunction_linearDemand_iff {β : ℝ} :
     IsDemandFunction (linearDemand β) ↔ 0 < β := by
   refine ⟨fun hd ↦ by simpa only [linearDemand_apply, mul_one] using hd.pos_of_pos zero_lt_one,
-    fun hβ ↦ ⟨mul_zero β,
-      fun _ _ ↦ ⟨β.toNNReal, (lipschitzOnWith_linearDemand hβ.le).mono Set.Icc_subset_Ici_self⟩,
-      fun ξ _ ↦ ⟨β, hβ, ?_⟩⟩⟩
+    fun hβ ↦ ⟨mul_zero β, fun ξ _ ↦ ⟨β, hβ, ?_⟩⟩⟩
   have hd1 : HasDerivAt (linearDemand β) (β * 1) ξ := (hasDerivAt_id ξ).const_mul β
   rw [mul_one] at hd1; exact hd1.hasDerivWithinAt
 
@@ -411,7 +458,7 @@ theorem not_concaveOn_Ici_affineSupply {γ α : ℝ} (hγ : 0 < γ) (hα : 0 < �
 /-- A square matrix `R` on the cells of `G` is a routing matrix if it has nonnegative entries
 supported on `G.adjacentPairs`, has row sum `1` on non-off-ramps and `0` on off-ramps, and from
 every cell `i₀` admits a directed walk of positive routing weight to an off-ramp. -/
-def IsRoutingMatrix {V E : Type*} [Fintype E] (G : DirectedMultigraph V E)
+@[expose] def IsRoutingMatrix {V E : Type*} [Fintype E] (G : DirectedMultigraph V E)
     (R : Matrix E E ℝ) : Prop :=
   (∀ i j, 0 ≤ R i j) ∧ (∀ i j, (i, j) ∉ G.adjacentPairs → R i j = 0) ∧
     ((∀ i ∉ G.offRamps, ∑ j, R i j = 1) ∧ (∀ i ∈ G.offRamps, ∑ j, R i j = 0)) ∧
@@ -424,8 +471,8 @@ theorem isRoutingMatrix_def {V E : Type*} [Fintype E] (G : DirectedMultigraph V 
         ((∀ i ∉ G.offRamps, ∑ j, R i j = 1) ∧ (∀ i ∈ G.offRamps, ∑ j, R i j = 0)) ∧
         (∀ i₀ : E, ∃ (l : ℕ) (p : Fin (l + 1) → E),
           p 0 = i₀ ∧ p (Fin.last l) ∈ G.offRamps ∧
-            0 < ∏ h : Fin l, R (p h.castSucc) (p h.succ)) := Iff.rfl
-@[simp, grind =] theorem isRoutingMatrix_iff {V E : Type*} [Fintype E] {G : DirectedMultigraph V E}
+            0 < ∏ h : Fin l, R (p h.castSucc) (p h.succ)) := by rfl
+@[grind =] theorem isRoutingMatrix_iff {V E : Type*} [Fintype E] {G : DirectedMultigraph V E}
     {R : Matrix E E ℝ} :
     IsRoutingMatrix G R ↔
       (∀ i j, 0 ≤ R i j) ∧ (∀ i j, (i, j) ∉ G.adjacentPairs → R i j = 0) ∧
@@ -438,7 +485,7 @@ theorem isRoutingMatrix_def {V E : Type*} [Fintype E] (G : DirectedMultigraph V 
 noncomputable def lyapunovWeight {E : Type*} [Fintype E] [DecidableEq E]
     (R : Matrix E E ℝ) : E → ℝ := (1 - R)⁻¹ *ᵥ 1
 theorem lyapunovWeight_def {E : Type*} [Fintype E] [DecidableEq E] (R : Matrix E E ℝ) :
-    lyapunovWeight R = (1 - R)⁻¹ *ᵥ 1 := rfl
+    lyapunovWeight R = (1 - R)⁻¹ *ᵥ 1 := by rfl
 
 private lemma prod_walk_le_pow_apply {E : Type*} [Fintype E] [DecidableEq E]
     {R : Matrix E E ℝ} (hR : R.IsRowSubstochastic) :

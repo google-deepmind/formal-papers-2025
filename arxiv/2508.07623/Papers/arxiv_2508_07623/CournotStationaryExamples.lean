@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhun Gou, Nan-Jing Huang, Jian-Hao Kang,
    Jen-Chih Yao, "Nash Equilibria of Noncooperative/Mixed Differential Games with Density
-   Constraints in Infinite Dimensions", arXiv:2508.07623 (v1), https://arxiv.org/abs/2508.07623.
+   Constraints in Infinite Dimensions", arXiv:2508.07623 (v2), https://arxiv.org/abs/2508.07623.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,46 +30,46 @@ formalized under standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.«arxiv-2508.07623».cournotStationaryGame`, `Papers.«arxiv-2508.07623».singleMarketOp`
-- `Papers.«arxiv-2508.07623».stateTrajectory_cournotStationaryGame_ne`,
-  `Papers.«arxiv-2508.07623».stateTrajectory_cournotStationaryGame_zero`,
-  `Papers.«arxiv-2508.07623».stateTrajectory_cournotStationaryGame_ae_pos`,
-  `Papers.«arxiv-2508.07623».cournotDynamicPrice_cournotStationaryGame_ae_pos`
-- `Papers.«arxiv-2508.07623».backwardOperator_cournotStationaryGame_ne`,
-  `Papers.«arxiv-2508.07623».backwardOperator_cournotStationaryGame_zero`,
-  `Papers.«arxiv-2508.07623».cournotTheta1`, `Papers.«arxiv-2508.07623».cournotTheta2`,
-  `Papers.«arxiv-2508.07623».nneGameOperator_cournotStationaryGame_ne`,
-  `Papers.«arxiv-2508.07623».nneGameOperator_cournotStationaryGame_zero`,
-  `Papers.«arxiv-2508.07623».gamePayoffConst_cournotStationaryGame_ne`,
-  `Papers.«arxiv-2508.07623».gamePayoffConst_cournotStationaryGame_zero`,
-  `Papers.«arxiv-2508.07623».mneGameOperator_cournotStationaryGame_ne`,
-  `Papers.«arxiv-2508.07623».mneGameOperator_cournotStationaryGame_zero`
-- `Papers.«arxiv-2508.07623».isCoerciveOperator_cournotStationary_ne_of_nonneg`,
-  `Papers.«arxiv-2508.07623».isCoerciveOperator_cournotStationary_ne_of_neg`,
-  `Papers.«arxiv-2508.07623».isCoerciveOperator_cournotStationary_zero_of_nonneg`,
-  `Papers.«arxiv-2508.07623».isCoerciveOperator_cournotStationary_zero_of_neg`,
-  `Papers.«arxiv-2508.07623».isFullPotentialGame_cournotStationary_ne`,
-  `Papers.«arxiv-2508.07623».isFullPotentialGame_cournotStationary_zero`,
-  `Papers.«arxiv-2508.07623».existsUnique_isNNEVI_cournotStationary_ne`,
-  `Papers.«arxiv-2508.07623».existsUnique_isNNEVI_cournotStationary_zero`
-- `Papers.«arxiv-2508.07623».isNegativeDefiniteOperator_mne_cournotStationary_ne_of_nonpos`,
-  `Papers.«arxiv-2508.07623».isNegativeDefiniteOperator_mne_cournotStationary_ne_of_pos`,
-  `Papers.«arxiv-2508.07623».isNegativeDefiniteOperator_mne_cournotStationary_zero_of_nonpos`,
-  `Papers.«arxiv-2508.07623».isNegativeDefiniteOperator_mne_cournotStationary_zero_of_pos`
-- `Papers.«arxiv-2508.07623».nneSingleMarketOp_semidefinite_not_coercive_of_varsigma5_zero`,
-  `Papers.«arxiv-2508.07623».mneSingleMarketOp_semidefinite_not_negDef_of_varsigma5_zero`,
-  `Papers.«arxiv-2508.07623».cournotTheta1Paper`,
-  `Papers.«arxiv-2508.07623».not_isNegativeDefinite_cournot_paperTheta1`,
-  `Papers.«arxiv-2508.07623».cournot_example32_parameter_witness`,
-  `Papers.«arxiv-2508.07623».cournot_example41_parameter_witness`
+- `Papers.arxiv_2508_07623.cournotStationaryGame`, `Papers.arxiv_2508_07623.singleMarketOp`
+- `Papers.arxiv_2508_07623.stateTrajectory_cournotStationaryGame_ne`,
+  `Papers.arxiv_2508_07623.stateTrajectory_cournotStationaryGame_zero`,
+  `Papers.arxiv_2508_07623.stateTrajectory_cournotStationaryGame_ae_pos`,
+  `Papers.arxiv_2508_07623.cournotDynamicPrice_cournotStationaryGame_ae_pos`
+- `Papers.arxiv_2508_07623.backwardOperator_cournotStationaryGame_ne`,
+  `Papers.arxiv_2508_07623.backwardOperator_cournotStationaryGame_zero`,
+  `Papers.arxiv_2508_07623.cournotTheta1`, `Papers.arxiv_2508_07623.cournotTheta2`,
+  `Papers.arxiv_2508_07623.nneGameOperator_cournotStationaryGame_ne`,
+  `Papers.arxiv_2508_07623.nneGameOperator_cournotStationaryGame_zero`,
+  `Papers.arxiv_2508_07623.gamePayoffConst_cournotStationaryGame_ne`,
+  `Papers.arxiv_2508_07623.gamePayoffConst_cournotStationaryGame_zero`,
+  `Papers.arxiv_2508_07623.mneGameOperator_cournotStationaryGame_ne`,
+  `Papers.arxiv_2508_07623.mneGameOperator_cournotStationaryGame_zero`
+- `Papers.arxiv_2508_07623.isCoerciveOperator_cournotStationary_ne_of_nonneg`,
+  `Papers.arxiv_2508_07623.isCoerciveOperator_cournotStationary_ne_of_neg`,
+  `Papers.arxiv_2508_07623.isCoerciveOperator_cournotStationary_zero_of_nonneg`,
+  `Papers.arxiv_2508_07623.isCoerciveOperator_cournotStationary_zero_of_neg`,
+  `Papers.arxiv_2508_07623.isFullPotentialGame_cournotStationary_ne`,
+  `Papers.arxiv_2508_07623.isFullPotentialGame_cournotStationary_zero`,
+  `Papers.arxiv_2508_07623.existsUnique_isNNEVI_cournotStationary_ne`,
+  `Papers.arxiv_2508_07623.existsUnique_isNNEVI_cournotStationary_zero`
+- `Papers.arxiv_2508_07623.isNegativeDefiniteOperator_mne_cournotStationary_ne_of_nonpos`,
+  `Papers.arxiv_2508_07623.isNegativeDefiniteOperator_mne_cournotStationary_ne_of_pos`,
+  `Papers.arxiv_2508_07623.isNegativeDefiniteOperator_mne_cournotStationary_zero_of_nonpos`,
+  `Papers.arxiv_2508_07623.isNegativeDefiniteOperator_mne_cournotStationary_zero_of_pos`
+- `Papers.arxiv_2508_07623.nneSingleMarketOp_semidefinite_not_coercive_of_varsigma5_zero`,
+  `Papers.arxiv_2508_07623.mneSingleMarketOp_semidefinite_not_negDef_of_varsigma5_zero`,
+  `Papers.arxiv_2508_07623.cournotTheta1Paper`,
+  `Papers.arxiv_2508_07623.not_isNegativeDefinite_cournot_paperTheta1`,
+  `Papers.arxiv_2508_07623.cournot_example32_parameter_witness`,
+  `Papers.arxiv_2508_07623.cournot_example41_parameter_witness`
 
 ## Source correspondence
 
-Anchored to `Gou-2025_Cournot_game.tex` (`arXiv:2508.07623v1`):
-- Example 3.2 (`\label{67}`, lines 788–839): stationary model, trajectories, positivity, `θ₁`/`θ₂`,
+Anchored to `Gou-2025_Cournot_game.tex` (`arXiv:2508.07623v2`):
+- Example 3.2 (lines 788–839): stationary model, trajectories, positivity, `θ₁`/`θ₂`,
   coercivity, full potentiality, unique equilibrium, and parameter witness.
-- Example 4.1 (`\label{66}`, lines 902–955): `P^{\mathrm{MNE}}`, negative definiteness, witness.
-- Remark 4.1 (`\label{77}`, lines 957–967): semidefinite non-coercivity/non-neg-def at `ς₅ = 0`.
+- Example 4.1 (lines 902–955): `P^{\mathrm{MNE}}`, negative definiteness, witness.
+- Remark 4.1 (lines 957–967): semidefinite non-coercivity/non-neg-def at `ς₅ = 0`.
 -/
 
 public section
@@ -902,7 +902,7 @@ private lemma zeroMomentSpatialL2_ne_zero {a b : ℝ} (ha : 0 < a) (hab : a < b)
     exact ENNReal.ofReal_pos.mpr (sub_pos.mpr hrb)
   exact hpos_meas.ne' hnull
 
-/-- Remark 4.1 (`\label{77}`): when `ς₅ = 0` and `0 ≤ θ`, `P = singleMarketOp (θ • (W₁ ∘L F))`
+/-- Remark 4.1: when `ς₅ = 0` and `0 ≤ θ`, `P = singleMarketOp (θ • (W₁ ∘L F))`
 is positive semidefinite (`0 ≤ ⟪P Z, Z⟫`), yet not `IsCoerciveOperator ε P` for any `ε > 0`. -/
 theorem nneSingleMarketOp_semidefinite_not_coercive_of_varsigma5_zero {a b θ : ℝ}
     (ha : 0 < a) (hab : a < b) (hθ : 0 ≤ θ) :
@@ -920,7 +920,7 @@ theorem nneSingleMarketOp_semidefinite_not_coercive_of_varsigma5_zero {a b θ : 
         aggProdScalar_zeroMomentSpatialL2 hab.le]; ring
     have hle := hcoer Z; rw [hP0] at hle; nlinarith
 
-/-- Remark 4.1 (`\label{77}`): when `ς₅ = 0` and `θ ≤ 0`,
+/-- Remark 4.1: when `ς₅ = 0` and `θ ≤ 0`,
 `P^{\mathrm{MNE}} = singleMarketOp ((2 * θ) • (W₁ ∘L F))` is negative semidefinite, yet not
 `IsNegativeDefiniteOperator ε' P^{\mathrm{MNE}}` for any `ε' > 0`. -/
 theorem mneSingleMarketOp_semidefinite_not_negDef_of_varsigma5_zero {a b θ : ℝ}

@@ -19,8 +19,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Cylindrical Network Cuts and Figure 1 / Figure 2 Realizations
 
-Formalization of `Definition 3.1` (`\label{def:subnetwork}`) and the explicit benchmark networks
-from Figure 1 (`\label{fig:network_example}`) and Figure 2 (`\label{fig:network_cut}`) of David
+Formalization of `Definition 3.1` and the explicit benchmark networks
+from Figure 1 and Figure 2 of David
 Whiting, *Boundary measurements of positive networks on a cylinder of maximal rank 2 and 3*,
 `arXiv:2503.19275`.
 
@@ -35,7 +35,7 @@ Whiting, *Boundary measurements of positive networks on a cylinder of maximal ra
   produces the `2`-sink subnetwork `N_t` realizing `M_t = !![1, 1; 1, 1; 0, 1]`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_19275
 
@@ -50,13 +50,12 @@ private lemma arg_circleExp_eq_of_Ico_ex {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1)
   have hpi : (1 : ℝ) ≤ Real.pi := by linarith [Real.two_le_pi]
   exact Circle.arg_exp (by linarith) (by linarith)
 
-/-- **Definition 3.1 (`cutNetwork`, `\label{def:subnetwork}`)**: Given a cylindrical network `N` on
-`S¹ × [a, b]` and a cut height `t ∈ (a, b)` avoiding all vertices of `N`, `cutNetwork` produces the
-induced subnetwork `N_t` on `S¹ × [a, t]` whose vertices are `(V ∩ C_t) ∪ (E ∩ ℓ_t)` and whose
-edges `e_t = e ∩ C_t` inherit weights `w_t(e_t) = w(e)`. -/
-noncomputable def cutNetwork (N : CylindricalNetwork)
-    (t : ℝ) (hat : N.a < t) (htb : t < N.b)
-    (havoid : ∀ v : N.V, ((N.embedV v).2 : ℝ) ≠ t) : CylindricalNetwork := by
+/-- **Definition 3.1 (`cutNetwork`)**: Given a cylindrical network `N` on
+`S¹ × [a, b]` and a cut height `t ∈ (a, b)`, `cutNetwork` produces the induced subnetwork `N_t` on
+`S¹ × [a, t]` whose vertices are `(V ∩ C_t) ∪ (E ∩ ℓ_t)` and whose edges `e_t = e ∩ C_t` inherit
+weights `w_t(e_t) = w(e)`. -/
+@[expose] noncomputable def cutNetwork (N : CylindricalNetwork)
+    (t : ℝ) (hat : N.a < t) (htb : t < N.b) : CylindricalNetwork := by
   let hmon := N.embedE_strictMono
   have hax : ∀ e : N.E, ((N.embedV (N.src e)).2 : ℝ) < ((N.embedV (N.dst e)).2 : ℝ) :=
     N.src_snd_lt_dst_snd
@@ -66,9 +65,9 @@ noncomputable def cutNetwork (N : CylindricalNetwork)
     rcases eq_or_lt_of_le hle with rfl | hlt
     · exact le_rfl
     · exact (hmon e s₁ s₂ hlt).le
-  let LeftV := {v : N.V // ((N.embedV v).2 : ℝ) < t}
+  let LeftV := {v : N.V // ((N.embedV v).2 : ℝ) ≤ t}
   let CrossE := {e : N.E // ((N.embedV (N.src e)).2 : ℝ) < t ∧ t < ((N.embedV (N.dst e)).2 : ℝ)}
-  let LeftE := {e : N.E // ((N.embedV (N.dst e)).2 : ℝ) < t}
+  let LeftE := {e : N.E // ((N.embedV (N.dst e)).2 : ℝ) ≤ t}
   have hex_cross : ∀ e : CrossE,
       ∃ s : Set.Icc (0 : ℝ) 1, 0 < (s : ℝ) ∧ (s : ℝ) < 1 ∧
         ((N.embedE e.1 s).2 : ℝ) = t := by
@@ -107,13 +106,13 @@ noncomputable def cutNetwork (N : CylindricalNetwork)
   have hsCross_lt1 : ∀ e : CrossE, (sCross e : ℝ) < 1 := fun e ↦ (hex_cross e).choose_spec.2.1
   have hsCross_val : ∀ e : CrossE, ((N.embedE e.1 (sCross e)).2 : ℝ) = t :=
     fun e ↦ (hex_cross e).choose_spec.2.2
-  have hLeftE_src : ∀ e : LeftE, ((N.embedV (N.src e.1)).2 : ℝ) < t :=
-    fun e ↦ (hax e.1).trans e.2
+  have hLeftE_src : ∀ e : LeftE, ((N.embedV (N.src e.1)).2 : ℝ) ≤ t :=
+    fun e ↦ (hax e.1).le.trans e.2
   have hLeftE_le : ∀ (e : LeftE) (τ : Set.Icc (0 : ℝ) 1), ((N.embedE e.1 τ).2 : ℝ) ≤ t := by
     intro e τ
     have hle := hmon_le e.1 τ ⟨1, zero_le_one, le_rfl⟩ τ.2.2
     rw [N.embedE_one e.1] at hle
-    exact hle.trans e.2.le
+    exact hle.trans e.2
   let subParam : CrossE → Set.Icc (0 : ℝ) 1 → Set.Icc (0 : ℝ) 1 := fun e τ ↦
     ⟨(τ : ℝ) * (sCross e : ℝ),
      ⟨mul_nonneg τ.2.1 (hsCross_pos e).le,
@@ -127,13 +126,13 @@ noncomputable def cutNetwork (N : CylindricalNetwork)
     rwa [hsCross_val e] at hle
   let cutSrc : LeftE ⊕ CrossE → LeftV ⊕ CrossE := fun e ↦ match e with
     | Sum.inl e => Sum.inl ⟨N.src e.1, hLeftE_src e⟩
-    | Sum.inr e => Sum.inl ⟨N.src e.1, e.2.1⟩
+    | Sum.inr e => Sum.inl ⟨N.src e.1, e.2.1.le⟩
   let cutDst : LeftE ⊕ CrossE → LeftV ⊕ CrossE := fun e ↦ match e with
     | Sum.inl e => Sum.inl ⟨N.dst e.1, e.2⟩
     | Sum.inr e => Sum.inr e
   let cutEmbedVFun : LeftV ⊕ CrossE → Circle × Set.Icc N.a t := fun v ↦ match v with
     | Sum.inl v =>
-        ((N.embedV v.1).1, ⟨((N.embedV v.1).2 : ℝ), (N.embedV v.1).2.2.1, v.2.le⟩)
+        ((N.embedV v.1).1, ⟨((N.embedV v.1).2 : ℝ), (N.embedV v.1).2.2.1, v.2⟩)
     | Sum.inr e =>
         ((N.embedE e.1 (sCross e)).1, ⟨t, hat.le, le_rfl⟩)
   have hcut_embedV_inj : Function.Injective cutEmbedVFun := by
@@ -148,15 +147,20 @@ noncomputable def cutNetwork (N : CylindricalNetwork)
             have hv_eq : N.embedV u.1 = N.embedV v.1 := Prod.ext hc (Subtype.ext hz)
             exact congrArg Sum.inl (Subtype.ext (N.embedV.injective hv_eq))
         | inr e =>
+            have hc := congrArg Prod.fst huv
             have hz := congrArg (fun p ↦ (p.2 : ℝ)) huv
-            dsimp [cutEmbedVFun] at hz
-            linarith [u.2]
+            dsimp [cutEmbedVFun] at hc hz
+            exact False.elim (N.embedE_interior e.1 (sCross e) (hsCross_pos e) (hsCross_lt1 e)
+              ⟨u.1, Prod.ext hc (Subtype.ext (hz.trans (hsCross_val e).symm))⟩)
     | inr e₁ =>
         cases v with
         | inl v =>
+            have hc := congrArg Prod.fst huv
             have hz := congrArg (fun p ↦ (p.2 : ℝ)) huv
-            dsimp [cutEmbedVFun] at hz
-            linarith [v.2]
+            dsimp [cutEmbedVFun] at hc hz
+            exact False.elim (N.embedE_interior e₁.1 (sCross e₁)
+              (hsCross_pos e₁) (hsCross_lt1 e₁)
+              ⟨v.1, Prod.ext hc.symm (Subtype.ext (hz.symm.trans (hsCross_val e₁).symm))⟩)
         | inr e₂ =>
             by_contra hne
             have he12 : e₁.1 ≠ e₂.1 := fun h ↦ hne (congrArg Sum.inr (Subtype.ext h))
@@ -333,7 +337,19 @@ noncomputable def cutNetwork (N : CylindricalNetwork)
       cases v with
       | inl v =>
           dsimp at hv
-          linarith [v.2]
+          cases e with
+          | inl e' =>
+              intro hsrc
+              have heq : N.src e'.1 = v.1 := Subtype.ext_iff.mp (Sum.inl.inj hsrc)
+              have hlt : ((N.embedV (N.src e'.1)).2 : ℝ) < t := (hax e'.1).trans_le e'.2
+              rw [heq] at hlt
+              linarith
+          | inr e' =>
+              intro hsrc
+              have heq : N.src e'.1 = v.1 := Subtype.ext_iff.mp (Sum.inl.inj hsrc)
+              have hlt : ((N.embedV (N.src e'.1)).2 : ℝ) < t := e'.2.1
+              rw [heq] at hlt
+              linarith
       | inr e' =>
           cases e with
           | inl e => simp [cutSrc]
@@ -342,7 +358,7 @@ noncomputable def cutNetwork (N : CylindricalNetwork)
       cases v with
       | inl v =>
           obtain ⟨e, he⟩ := N.interior_in v.1 hva (hvb.trans htb)
-          have he_left : ((N.embedV (N.dst e)).2 : ℝ) < t := by rw [he]; exact v.2
+          have he_left : ((N.embedV (N.dst e)).2 : ℝ) ≤ t := by rw [he]; exact hvb.le
           exact ⟨Sum.inl ⟨e, he_left⟩, congrArg Sum.inl (Subtype.ext he)⟩
       | inr e =>
           dsimp at hvb
@@ -351,10 +367,10 @@ noncomputable def cutNetwork (N : CylindricalNetwork)
       cases v with
       | inl v =>
           obtain ⟨e, he⟩ := N.interior_out v.1 hva (hvb.trans htb)
-          rcases lt_trichotomy ((N.embedV (N.dst e)).2 : ℝ) t with hlt | heq_t | hgt
-          · exact ⟨Sum.inl ⟨e, hlt⟩, congrArg Sum.inl (Subtype.ext he)⟩
-          · exact False.elim (havoid (N.dst e) heq_t)
-          · have hsrc_lt : ((N.embedV (N.src e)).2 : ℝ) < t := by rw [he]; exact v.2
+          by_cases hle : ((N.embedV (N.dst e)).2 : ℝ) ≤ t
+          · exact ⟨Sum.inl ⟨e, hle⟩, congrArg Sum.inl (Subtype.ext he)⟩
+          · have hgt : t < ((N.embedV (N.dst e)).2 : ℝ) := lt_of_not_ge hle
+            have hsrc_lt : ((N.embedV (N.src e)).2 : ℝ) < t := by rw [he]; exact hvb
             exact ⟨Sum.inr ⟨e, hsrc_lt, hgt⟩, congrArg Sum.inl (Subtype.ext he)⟩
       | inr e =>
           dsimp at hvb
@@ -397,61 +413,65 @@ lemma cutNetwork_src_lt (N : CylindricalNetwork)
     ((N.embedV (N.src e)).2 : ℝ) < t :=
   (N.src_snd_lt_dst_snd e).trans he
 
-/-- One-step recurrence for `walkWeightSumOfLen` on `cutNetwork N t hat htb havoid`. -/
+/-- Axial coordinate of the source of an edge whose destination lies at or below `t` is at or
+below `t`. -/
+lemma cutNetwork_src_le (N : CylindricalNetwork)
+    {t : ℝ} (e : N.E) (he : ((N.embedV (N.dst e)).2 : ℝ) ≤ t) :
+    ((N.embedV (N.src e)).2 : ℝ) ≤ t :=
+  (N.src_snd_lt_dst_snd e).le.trans he
+
+/-- One-step recurrence for `walkWeightSumOfLen` on `cutNetwork N t hat htb`. -/
 theorem cutNetwork_walkWeightSumOfLen_succ (N : CylindricalNetwork)
     (t : ℝ) (hat : N.a < t) (htb : t < N.b)
-    (havoid : ∀ v : N.V, ((N.embedV v).2 : ℝ) ≠ t)
     (k : ℕ)
-    (u v : (cutNetwork N t hat htb havoid).V) :
-    (cutNetwork N t hat htb havoid).walkWeightSumOfLen (k + 1) u v =
-      (∑ e : { e : N.E // ((N.embedV (N.dst e)).2 : ℝ) < t },
-        @ite _ (u = Sum.inl ⟨N.src e.1, cutNetwork_src_lt N e.1 e.2⟩)
+    (u v : (cutNetwork N t hat htb).V) :
+    (cutNetwork N t hat htb).walkWeightSumOfLen (k + 1) u v =
+      (∑ e : { e : N.E // ((N.embedV (N.dst e)).2 : ℝ) ≤ t },
+        @ite _ (u = Sum.inl ⟨N.src e.1, cutNetwork_src_le N e.1 e.2⟩)
           (Classical.propDecidable _)
           ((N.weight e.1 : ℝ) *
-            (cutNetwork N t hat htb havoid).walkWeightSumOfLen k
+            (cutNetwork N t hat htb).walkWeightSumOfLen k
               (Sum.inl ⟨N.dst e.1, e.2⟩) v)
           0) +
       (∑ e : { e : N.E // ((N.embedV (N.src e)).2 : ℝ) < t ∧ t < ((N.embedV (N.dst e)).2 : ℝ) },
-        @ite _ (u = Sum.inl ⟨N.src e.1, e.2.1⟩)
+        @ite _ (u = Sum.inl ⟨N.src e.1, e.2.1.le⟩)
           (Classical.propDecidable _)
           ((N.weight e.1 : ℝ) *
-            (cutNetwork N t hat htb havoid).walkWeightSumOfLen k (Sum.inr e) v)
+            (cutNetwork N t hat htb).walkWeightSumOfLen k (Sum.inr e) v)
           0) := by
   classical
   rw [CylindricalNetwork.walkWeightSumOfLen_succ, Finset.sum_filter]
-  change (∑ e : { e : N.E // ((N.embedV (N.dst e)).2 : ℝ) < t } ⊕
+  change (∑ e : { e : N.E // ((N.embedV (N.dst e)).2 : ℝ) ≤ t } ⊕
       { e : N.E // ((N.embedV (N.src e)).2 : ℝ) < t ∧ t < ((N.embedV (N.dst e)).2 : ℝ) }, _) = _
   rw [Fintype.sum_sum_type]
   congr 1
   · refine Finset.sum_congr rfl fun e _ ↦ ?_
-    by_cases h : u = Sum.inl ⟨N.src e.1, cutNetwork_src_lt N e.1 e.2⟩
-    · have h' : (cutNetwork N t hat htb havoid).src (Sum.inl e) = u := h.symm
+    by_cases h : u = Sum.inl ⟨N.src e.1, cutNetwork_src_le N e.1 e.2⟩
+    · have h' : (cutNetwork N t hat htb).src (Sum.inl e) = u := h.symm
       rw [ite_eq_left h', ite_eq_left h]; rfl
-    · have h' : (cutNetwork N t hat htb havoid).src (Sum.inl e) ≠ u := Ne.symm h
+    · have h' : (cutNetwork N t hat htb).src (Sum.inl e) ≠ u := Ne.symm h
       rw [ite_eq_right h', ite_eq_right h]
   · refine Finset.sum_congr rfl fun e _ ↦ ?_
-    by_cases h : u = Sum.inl ⟨N.src e.1, e.2.1⟩
-    · have h' : (cutNetwork N t hat htb havoid).src (Sum.inr e) = u := h.symm
+    by_cases h : u = Sum.inl ⟨N.src e.1, e.2.1.le⟩
+    · have h' : (cutNetwork N t hat htb).src (Sum.inr e) = u := h.symm
       rw [ite_eq_left h', ite_eq_left h]; rfl
-    · have h' : (cutNetwork N t hat htb havoid).src (Sum.inr e) ≠ u := Ne.symm h
+    · have h' : (cutNetwork N t hat htb).src (Sum.inr e) ≠ u := Ne.symm h
       rw [ite_eq_right h', ite_eq_right h]
 
 /-- Each cut vertex `Sum.inr e` on the slice `S¹ × {t}` lies on the edge arc `N.embedE e.1` at
 some parameter `s ∈ [0, 1]` with axial coordinate `t`. -/
 theorem cutNetwork_embedV_inr_exists (N : CylindricalNetwork)
     (t : ℝ) (hat : N.a < t) (htb : t < N.b)
-    (havoid : ∀ v : N.V, ((N.embedV v).2 : ℝ) ≠ t)
     (e : { e : N.E // ((N.embedV (N.src e)).2 : ℝ) < t ∧ t < ((N.embedV (N.dst e)).2 : ℝ) }) :
     ∃ s : Set.Icc (0 : ℝ) 1,
-      (N.embedE e.1 s).1 = ((cutNetwork N t hat htb havoid).embedV (Sum.inr e)).1 ∧
+      (N.embedE e.1 s).1 = ((cutNetwork N t hat htb).embedV (Sum.inr e)).1 ∧
       ((N.embedE e.1 s).2 : ℝ) = t := by
   dsimp [cutNetwork]
   let P : Set.Icc (0 : ℝ) 1 → Prop := fun s ↦
     0 < (s : ℝ) ∧ (s : ℝ) < 1 ∧ ((N.embedE e.1 s).2 : ℝ) = t
   exact ⟨_, rfl, (Classical.choose_spec (p := P) _).2.2⟩
 
-/-! ### Figure 1 and Figure 2 Benchmark Network
-(`\label{fig:network_example}`, `\label{fig:network_cut}`) -/
+/-! ### Figure 1 and Figure 2 Benchmark Network -/
 
 /-- Tail vertex map for the 15 edges of the Figure 1 network. -/
 def fig1Src : Fin 15 → Fin 14
@@ -726,10 +746,10 @@ private lemma fig1_nonwrap_interior_disjoint :
         (fig1Theta100 u) (fig1Z100 u) = true := by
   decide
 
-/-- Explicit realization of the `3 × 3` perfect cylindrical network from Figure 1
-(`\label{fig:network_example}`) with `14` vertices (`3` sources, `8` trivalent interior vertices,
-`3` sinks) and `15` unit-weight directed edges (edge `4` wraps across the periodic seam). -/
-noncomputable def figure1Network : CylindricalNetwork where
+/-- Explicit realization of the `3 × 3` perfect cylindrical network from Figure 1 with `14`
+vertices (`3` sources, `8` trivalent interior vertices, `3` sinks) and `15` unit-weight directed
+edges (edge `4` wraps across the periodic seam). -/
+@[expose] noncomputable def figure1Network : CylindricalNetwork where
   V := Fin 14
   E := Fin 15
   src := fig1Src
@@ -934,11 +954,11 @@ noncomputable def figure1Network : CylindricalNetwork where
         exact absurd hlt (lt_irrefl _)
 
 /-- Coherent ordering of the `3` sources of `figure1Network`. -/
-def figure1Srcs : Fin 3 ↪ figure1Network.V :=
+@[expose] def figure1Srcs : Fin 3 ↪ figure1Network.V :=
   ⟨fun i ↦ ⟨i.val, by omega⟩, fun a b h ↦ Fin.ext (Fin.mk.inj h)⟩
 
 /-- Coherent ordering of the `3` sinks of `figure1Network`. -/
-def figure1Snks : Fin 3 ↪ figure1Network.V :=
+@[expose] def figure1Snks : Fin 3 ↪ figure1Network.V :=
   ⟨fun i ↦ ⟨i.val + 11, by omega⟩, fun a b h ↦ Fin.ext (by have := Fin.mk.inj h; omega)⟩
 
 /-- `figure1Network` is a perfect cylindrical network (`Definition 2.4`). -/
@@ -1004,7 +1024,7 @@ private lemma fig1_walkWeightSum_eq :
         ((∑ e : Fin 15, if fig1Src e = u then fig1WalkCount k (fig1Dst e) v else 0 : ℕ) : ℝ)
       simp [Finset.sum_filter, one_mul, fig1_walkWeightSum_eq k]
 
-/-- Figure 1 (`\label{fig:network_example}`): `figure1Network` realizes the boundary measurement
+/-- Figure 1: `figure1Network` realizes the boundary measurement
 matrix `B = !![1, 2, 1; 1, 2, 1; 0, 1, 1]`. -/
 theorem figure1Network_isBoundaryMeasurementMatrix :
     IsBoundaryMeasurementMatrix (!![1, 2, 1; 1, 2, 1; 0, 1, 1] : Matrix (Fin 3) (Fin 3) ℝ) := by
@@ -1143,21 +1163,19 @@ private lemma fig1CutWalkCount_eq_zero_of_ge5 :
       rw [Nat.add_succ, fig1CutWalkCount]
       simp [ih]
 
-/-- Figure 2 (`\label{fig:network_cut}`): cutting `figure1Network` at height `t = 3 / 5` yields the
+/-- Figure 2: cutting `figure1Network` at height `t = 3 / 5` yields the
 subnetwork `N_t` with `3` sources, `2` sinks (`v1 → v4` and `v5 → v7`), and boundary measurement
 matrix `M_t = !![1, 1; 1, 1; 0, 1]`. -/
 theorem figure1CutNetwork_isBoundaryMeasurementMatrix :
     IsBoundaryMeasurementMatrix (!![1, 1; 1, 1; 0, 1] : Matrix (Fin 3) (Fin 2) ℝ) := by
-  have havoid : ∀ v : figure1Network.V, ((figure1Network.embedV v).2 : ℝ) ≠ (3 / 5 : ℝ) := by
-    intro v; fin_cases v <;> (change (fig1Z100 _ : ℝ) / 100 ≠ 3 / 5; norm_num [fig1Z100])
   let Nt := cutNetwork figure1Network (3 / 5 : ℝ)
-    (by norm_num [figure1Network]) (by norm_num [figure1Network]) havoid
+    (by norm_num [figure1Network]) (by norm_num [figure1Network])
   let srcs : Fin 3 ↪ Nt.V :=
     ⟨fun i ↦ Sum.inl ⟨figure1Srcs i, by
        fin_cases i
-       · change (fig1Z100 0 : ℝ) / 100 < 3 / 5; norm_num [fig1Z100]
-       · change (fig1Z100 1 : ℝ) / 100 < 3 / 5; norm_num [fig1Z100]
-       · change (fig1Z100 2 : ℝ) / 100 < 3 / 5; norm_num [fig1Z100]⟩,
+       · change (fig1Z100 0 : ℝ) / 100 ≤ 3 / 5; norm_num [fig1Z100]
+       · change (fig1Z100 1 : ℝ) / 100 ≤ 3 / 5; norm_num [fig1Z100]
+       · change (fig1Z100 2 : ℝ) / 100 ≤ 3 / 5; norm_num [fig1Z100]⟩,
      fun a b h ↦ figure1Srcs.injective (Subtype.ext_iff.mp (Sum.inl.inj h))⟩
   let snks : Fin 2 ↪ Nt.V :=
     ⟨fun j ↦ match j with
@@ -1189,7 +1207,7 @@ theorem figure1CutNetwork_isBoundaryMeasurementMatrix :
   · intro v hv
     rcases v with ⟨v, hv_lt⟩ | ⟨⟨val, hlt_e⟩, he_cross⟩
     · dsimp [CylindricalNetwork.IsSink_def, Nt, cutNetwork, figure1Network] at hv
-      exact False.elim (havoid v hv)
+      fin_cases v <;> (change (fig1Z100 _ : ℝ) / 100 = 3 / 5 at hv; norm_num [fig1Z100] at hv)
     · change (fig1Z100 (fig1Src ⟨val, hlt_e⟩) : ℝ) / 100 < 3 / 5 ∧
           3 / 5 < (fig1Z100 (fig1Dst ⟨val, hlt_e⟩) : ℝ) / 100 at he_cross
       interval_cases val <;> norm_num [fig1Src, fig1Dst, fig1Z100] at he_cross
@@ -1219,7 +1237,7 @@ theorem figure1CutNetwork_isBoundaryMeasurementMatrix :
       have h0_lt : Complex.arg ((Nt.embedV (snks 0)).1 : ℂ) < 2 / 5 := by
         obtain ⟨s, hc_eq, hz_eq⟩ :=
           cutNetwork_embedV_inr_exists figure1Network (3 / 5 : ℝ)
-            (by norm_num [figure1Network]) (by norm_num [figure1Network]) havoid
+            (by norm_num [figure1Network]) (by norm_num [figure1Network])
             ⟨(8 : Fin 15), by change fig1Z 4 < 3 / 5 ∧ 3 / 5 < fig1Z 7; norm_num [fig1Z, fig1Z100]⟩
         change Complex.arg ((Nt.embedV (Sum.inr _)).1 : ℂ) < 2 / 5
         rw [← hc_eq]
@@ -1237,7 +1255,7 @@ theorem figure1CutNetwork_isBoundaryMeasurementMatrix :
       have h1_gt : 3 / 5 < Complex.arg ((Nt.embedV (snks 1)).1 : ℂ) := by
         obtain ⟨s, hc_eq, hz_eq⟩ :=
           cutNetwork_embedV_inr_exists figure1Network (3 / 5 : ℝ)
-            (by norm_num [figure1Network]) (by norm_num [figure1Network]) havoid
+            (by norm_num [figure1Network]) (by norm_num [figure1Network])
             ⟨(9 : Fin 15), by
               change fig1Z 8 < 3 / 5 ∧ 3 / 5 < fig1Z 10; norm_num [fig1Z, fig1Z100]⟩
         change 3 / 5 < Complex.arg ((Nt.embedV (Sum.inr _)).1 : ℂ)
@@ -1280,6 +1298,9 @@ theorem figure1CutNetwork_isBoundaryMeasurementMatrix :
       · intro h
         have h1 : (fig1Z100 v : ℝ) < 60 := by exact_mod_cast h
         linarith
+    have hle_iff : ∀ v : Fin 14, fig1Z v ≤ (3 / 5 : ℝ) ↔ fig1Z100 v < 60 := by
+      intro v
+      fin_cases v <;> norm_num [fig1Z, fig1Z100]
     have hgt_iff : ∀ v : Fin 14, (3 / 5 : ℝ) < fig1Z v ↔ 60 < fig1Z100 v := by
       intro v
       dsimp [fig1Z]
@@ -1313,39 +1334,39 @@ theorem figure1CutNetwork_isBoundaryMeasurementMatrix :
               else 0
             let s₁ : Finset figure1Network.E :=
               Finset.univ.filter fun e : figure1Network.E ↦
-                ((figure1Network.embedV (figure1Network.dst e)).2 : ℝ) < 3 / 5
+                ((figure1Network.embedV (figure1Network.dst e)).2 : ℝ) ≤ 3 / 5
             have hstep1 :
                 (∑ e : { e : figure1Network.E //
-                    ((figure1Network.embedV (figure1Network.dst e)).2 : ℝ) < 3 / 5 },
+                    ((figure1Network.embedV (figure1Network.dst e)).2 : ℝ) ≤ 3 / 5 },
                   if u = Sum.inl ⟨figure1Network.src e.1,
-                      cutNetwork_src_lt figure1Network e.1 e.2⟩ then
+                      cutNetwork_src_le figure1Network e.1 e.2⟩ then
                     (figure1Network.weight e.1 : ℝ) *
                       (cutNetwork figure1Network (3 / 5)
-                        (by norm_num [figure1Network]) (by norm_num [figure1Network])
-                        havoid).walkWeightSumOfLen k
+                        (by norm_num [figure1Network])
+                        (by norm_num [figure1Network])).walkWeightSumOfLen k
                           (Sum.inl ⟨figure1Network.dst e.1, e.2⟩) v
                   else 0) =
                 ∑ e : s₁, g₁ e.1 := by
               refine Fintype.sum_equiv (Equiv.subtypeEquivRight fun e ↦ by simp [s₁]) _ _ fun e ↦ ?_
               change (if u = Sum.inl ⟨figure1Network.src e.1,
-                    cutNetwork_src_lt figure1Network e.1 e.2⟩ then
+                    cutNetwork_src_le figure1Network e.1 e.2⟩ then
                   (figure1Network.weight e.1 : ℝ) *
                     (cutNetwork figure1Network (3 / 5)
-                      (by norm_num [figure1Network]) (by norm_num [figure1Network])
-                      havoid).walkWeightSumOfLen k
+                      (by norm_num [figure1Network])
+                      (by norm_num [figure1Network])).walkWeightSumOfLen k
                         (Sum.inl ⟨figure1Network.dst e.1, e.2⟩) v
                 else 0) = g₁ e.1
               have hw : (figure1Network.weight e.1 : ℝ) = 1 := rfl
               let w : Nt.V := Sum.inl ⟨figure1Network.dst e.1, e.2⟩
               have hih : (cutNetwork figure1Network (3 / 5)
-                  (by norm_num [figure1Network]) (by norm_num [figure1Network])
-                  havoid).walkWeightSumOfLen k
+                  (by norm_num [figure1Network])
+                  (by norm_num [figure1Network])).walkWeightSumOfLen k
                     (Sum.inl ⟨figure1Network.dst e.1, e.2⟩) v =
                   (fig1CutWalkCount k (toRaw w) (toRaw v) : ℝ) := ih w v
               rw [hw, one_mul, hih]
               dsimp only [g₁, w]
               by_cases hu : u = Sum.inl ⟨figure1Network.src e.1,
-                  cutNetwork_src_lt figure1Network e.1 e.2⟩
+                  cutNetwork_src_le figure1Network e.1 e.2⟩
               · have hu' : Sum.inl (fig1Src e.1) = toRaw u := by rw [hu]; rfl
                 rw [ite_eq_left hu, ite_eq_left hu']
                 rfl
@@ -1358,15 +1379,15 @@ theorem figure1CutNetwork_isBoundaryMeasurementMatrix :
             rw [hstep1, Finset.sum_coe_sort s₁ g₁, Finset.sum_filter]
             refine Finset.sum_congr rfl fun (e : Fin 15) _ ↦ ?_
             dsimp [g₁]
-            by_cases h1 : fig1Z (fig1Dst e) < 3 / 5
-            · have h1' : fig1Z100 (fig1Dst e) < 60 := (hlt_iff (fig1Dst e)).mp h1
-              change ((figure1Network.embedV (figure1Network.dst e)).2 : ℝ) < 3 / 5 at h1
+            by_cases h1 : fig1Z (fig1Dst e) ≤ 3 / 5
+            · have h1' : fig1Z100 (fig1Dst e) < 60 := (hle_iff (fig1Dst e)).mp h1
+              change ((figure1Network.embedV (figure1Network.dst e)).2 : ℝ) ≤ 3 / 5 at h1
               by_cases hu : Sum.inl (fig1Src e) = toRaw u
               · simp [h1, h1', hu]
               · simp [h1, h1', hu]
             · have h1' : ¬ fig1Z100 (fig1Dst e) < 60 :=
-                fun h ↦ h1 ((hlt_iff (fig1Dst e)).mpr h)
-              change ¬ ((figure1Network.embedV (figure1Network.dst e)).2 : ℝ) < 3 / 5 at h1
+                fun h ↦ h1 ((hle_iff (fig1Dst e)).mpr h)
+              change ¬ ((figure1Network.embedV (figure1Network.dst e)).2 : ℝ) ≤ 3 / 5 at h1
               simp [h1, h1']
           · let g₂ : figure1Network.E → ℝ := fun e ↦
               if Sum.inl (fig1Src e) = toRaw u then
@@ -1380,29 +1401,29 @@ theorem figure1CutNetwork_isBoundaryMeasurementMatrix :
                 (∑ e : { e : figure1Network.E //
                     ((figure1Network.embedV (figure1Network.src e)).2 : ℝ) < 3 / 5 ∧
                       3 / 5 < ((figure1Network.embedV (figure1Network.dst e)).2 : ℝ) },
-                  if u = Sum.inl ⟨figure1Network.src e.1, e.2.1⟩ then
+                  if u = Sum.inl ⟨figure1Network.src e.1, e.2.1.le⟩ then
                     (figure1Network.weight e.1 : ℝ) *
                       (cutNetwork figure1Network (3 / 5)
-                        (by norm_num [figure1Network]) (by norm_num [figure1Network])
-                        havoid).walkWeightSumOfLen k (Sum.inr e) v
+                        (by norm_num [figure1Network])
+                        (by norm_num [figure1Network])).walkWeightSumOfLen k (Sum.inr e) v
                   else 0) =
                 ∑ e : s₂, g₂ e.1 := by
               refine Fintype.sum_equiv (Equiv.subtypeEquivRight fun e ↦ by simp [s₂]) _ _ fun e ↦ ?_
-              change (if u = Sum.inl ⟨figure1Network.src e.1, e.2.1⟩ then
+              change (if u = Sum.inl ⟨figure1Network.src e.1, e.2.1.le⟩ then
                   (figure1Network.weight e.1 : ℝ) *
                     (cutNetwork figure1Network (3 / 5)
-                      (by norm_num [figure1Network]) (by norm_num [figure1Network])
-                      havoid).walkWeightSumOfLen k (Sum.inr e) v
+                      (by norm_num [figure1Network])
+                      (by norm_num [figure1Network])).walkWeightSumOfLen k (Sum.inr e) v
                 else 0) = g₂ e.1
               have hw : (figure1Network.weight e.1 : ℝ) = 1 := rfl
               let w : Nt.V := Sum.inr e
               have hih : (cutNetwork figure1Network (3 / 5)
-                  (by norm_num [figure1Network]) (by norm_num [figure1Network])
-                  havoid).walkWeightSumOfLen k (Sum.inr e) v =
+                  (by norm_num [figure1Network])
+                  (by norm_num [figure1Network])).walkWeightSumOfLen k (Sum.inr e) v =
                   (fig1CutWalkCount k (toRaw w) (toRaw v) : ℝ) := ih w v
               rw [hw, one_mul, hih]
               dsimp only [g₂, w]
-              by_cases hu : u = Sum.inl ⟨figure1Network.src e.1, e.2.1⟩
+              by_cases hu : u = Sum.inl ⟨figure1Network.src e.1, e.2.1.le⟩
               · have hu' : Sum.inl (fig1Src e.1) = toRaw u := by rw [hu]; rfl
                 rw [ite_eq_left hu, ite_eq_left hu']
                 rfl
@@ -1454,35 +1475,23 @@ theorem figure1CutNetwork_isBoundaryMeasurementMatrix :
       rw [hzero, add_zero]
     rw [hsplit]
     fin_cases i <;> fin_cases j
-    · change (1 : ℝ) = ((∑ k ∈ Finset.range 5,
-          fig1CutWalkCount k (Sum.inl 0) (Sum.inr 8) : ℕ) : ℝ)
-      have hcnt :
-          (∑ k ∈ Finset.range 5, fig1CutWalkCount k (Sum.inl 0) (Sum.inr 8)) = 1 := by decide
-      simp [hcnt]
-    · change (1 : ℝ) = ((∑ k ∈ Finset.range 5,
-          fig1CutWalkCount k (Sum.inl 0) (Sum.inr 9) : ℕ) : ℝ)
-      have hcnt :
-          (∑ k ∈ Finset.range 5, fig1CutWalkCount k (Sum.inl 0) (Sum.inr 9)) = 1 := by decide
-      simp [hcnt]
-    · change (1 : ℝ) = ((∑ k ∈ Finset.range 5,
-          fig1CutWalkCount k (Sum.inl 1) (Sum.inr 8) : ℕ) : ℝ)
-      have hcnt :
-          (∑ k ∈ Finset.range 5, fig1CutWalkCount k (Sum.inl 1) (Sum.inr 8)) = 1 := by decide
-      simp [hcnt]
-    · change (1 : ℝ) = ((∑ k ∈ Finset.range 5,
-          fig1CutWalkCount k (Sum.inl 1) (Sum.inr 9) : ℕ) : ℝ)
-      have hcnt :
-          (∑ k ∈ Finset.range 5, fig1CutWalkCount k (Sum.inl 1) (Sum.inr 9)) = 1 := by decide
-      simp [hcnt]
-    · change (0 : ℝ) = ((∑ k ∈ Finset.range 5,
-          fig1CutWalkCount k (Sum.inl 2) (Sum.inr 8) : ℕ) : ℝ)
-      have hcnt :
-          (∑ k ∈ Finset.range 5, fig1CutWalkCount k (Sum.inl 2) (Sum.inr 8)) = 0 := by decide
-      simp [hcnt]
-    · change (1 : ℝ) = ((∑ k ∈ Finset.range 5,
-          fig1CutWalkCount k (Sum.inl 2) (Sum.inr 9) : ℕ) : ℝ)
-      have hcnt :
-          (∑ k ∈ Finset.range 5, fig1CutWalkCount k (Sum.inl 2) (Sum.inr 9)) = 1 := by decide
-      simp [hcnt]
+    · change (1 : ℝ) = ↑(∑ k ∈ Finset.range 5, fig1CutWalkCount k (Sum.inl 0) (Sum.inr 8))
+      rw [show ∑ k ∈ Finset.range 5, fig1CutWalkCount k (Sum.inl 0) (Sum.inr 8) = 1 by decide]
+      simp
+    · change (1 : ℝ) = ↑(∑ k ∈ Finset.range 5, fig1CutWalkCount k (Sum.inl 0) (Sum.inr 9))
+      rw [show ∑ k ∈ Finset.range 5, fig1CutWalkCount k (Sum.inl 0) (Sum.inr 9) = 1 by decide]
+      simp
+    · change (1 : ℝ) = ↑(∑ k ∈ Finset.range 5, fig1CutWalkCount k (Sum.inl 1) (Sum.inr 8))
+      rw [show ∑ k ∈ Finset.range 5, fig1CutWalkCount k (Sum.inl 1) (Sum.inr 8) = 1 by decide]
+      simp
+    · change (1 : ℝ) = ↑(∑ k ∈ Finset.range 5, fig1CutWalkCount k (Sum.inl 1) (Sum.inr 9))
+      rw [show ∑ k ∈ Finset.range 5, fig1CutWalkCount k (Sum.inl 1) (Sum.inr 9) = 1 by decide]
+      simp
+    · change (0 : ℝ) = ↑(∑ k ∈ Finset.range 5, fig1CutWalkCount k (Sum.inl 2) (Sum.inr 8))
+      rw [show ∑ k ∈ Finset.range 5, fig1CutWalkCount k (Sum.inl 2) (Sum.inr 8) = 0 by decide]
+      simp
+    · change (1 : ℝ) = ↑(∑ k ∈ Finset.range 5, fig1CutWalkCount k (Sum.inl 2) (Sum.inr 9))
+      rw [show ∑ k ∈ Finset.range 5, fig1CutWalkCount k (Sum.inl 2) (Sum.inr 9) = 1 by decide]
+      simp
 
 end Papers.arxiv_2503_19275

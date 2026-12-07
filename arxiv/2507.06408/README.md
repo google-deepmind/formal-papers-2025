@@ -1,5 +1,7 @@
 # Lean 4 Formalization of `arXiv:2507.06408`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Pascal Stiefenhofer, *A Spectral Contraction Framework for Periodic
 Solutions in Nonsmooth Dynamical Systems* (`arXiv:2507.06408`, 2025-07-08; compiled source
 `special_case_final_archive.tex`).
@@ -19,46 +21,6 @@ Strictly dependent downstream Remark 1 (`rem:basin_of_attraction`) is omitted.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-The principal theorem of Section 2 and the main example of Section 3 in `arXiv:2507.06408` are
-formally disproved in `namespace Papers.arxiv_2507_06408` under standard Lean axioms (see
-[Formalization Notes](#formalization-notes) for mathematical details and line-by-line references):
-
-- **Theorem 1 (`thm:existence_stability`, `special_case_final_archive.tex:195-200`) —
-  non-uniqueness of periodic orbits** under Assumptions 1 and 2 (`assump:filippov_system_setup`,
-  `assump:structure_contraction`, `special_case_final_archive.tex:101-135`, jointly
-  inhabited on `counterexampleDomain` in `Papers.arxiv_2507_06408.assumptions_nonvacuous`):
-  disproved by `Papers.arxiv_2507_06408.refute_existence_stability_uniqueness` (three disjoint
-  constant $1$-periodic Filippov solutions).
-- **Theorem 1 (`thm:existence_stability`, `special_case_final_archive.tex:195-200`) —
-  failure of global exponential contraction** under the same joint hypotheses: disproved by
-  `Papers.arxiv_2507_06408.refute_existence_stability_contraction`.
-- **Theorem 1 (`thm:existence_stability`, `special_case_final_archive.tex:195-200`) —
-  irreparability on a compact convex domain** (`counterexampleConvexDomain`) under norm-scaled
-  `(A3)` (`IsRepairedJumpDirectionalCond`) and the jump magnitude inequality across $K \cap \Sigma$
-  (jointly inhabited in `Papers.arxiv_2507_06408.repaired_assumptions_nonvacuous`): disproved by
-  `Papers.arxiv_2507_06408.refute_repaired_existence_stability`.
-- **Example 1 (`ex:giesl_2d_modified`, `special_case_final_archive.tex:661-732`) —
-  non-uniqueness of $2\pi$-periodic Filippov solutions** ($\gamma_0$, $\gamma_+$, $\gamma_-$) for
-  all $\mu > 0$, $\alpha \in \mathbb{R}$ (in particular any $\alpha > 0$, where
-  `giesl2D_forwardInvariant` also guarantees forward invariance), $R_1 > 1/\mu$, $R_2 > 0$:
-  disproved by `Papers.arxiv_2507_06408.refute_giesl2D_unique_periodic_orbit` and
-  `Papers.arxiv_2507_06408.not_unique_giesl2D_periodic_orbit`.
-- **Example 1 (`ex:giesl_2d_modified`, `special_case_final_archive.tex:661-732`) —
-  failure of global exponential contraction** for all $\mu > 0$, $\alpha \in \mathbb{R}$ (in
-  particular any $\alpha > 0$), $R_1 > 1/\mu$, $R_2 > 0$: disproved by
-  `Papers.arxiv_2507_06408.exists_noncontracting_giesl2D_pair` and
-  `Papers.arxiv_2507_06408.refute_giesl2D_exponential_contraction`.
-- **Section 3 verification discrepancies (`ex:giesl_2d_modified`,
-  `special_case_final_archive.tex:709-719`, `752-759`, `788-847`, `991-1000`, `1013-1034`) —
-  weight continuity at $\Sigma$, parameter failures of `(A2)`, and ambient sliding eigenvalue**:
-  disproved by `Papers.arxiv_2507_06408.giesl2D_weight_continuous_at_sigma_erratum`,
-  `Papers.arxiv_2507_06408.giesl2D_paper_params_fail_A2`, and
-  `Papers.arxiv_2507_06408.giesl2D_ambient_sliding_eig_zero`.
-
-Downstream results not formalized (depend on refuted `thm:existence_stability`): Remark 1 (`rem:basin_of_attraction`, `special_case_final_archive.tex:204-210`).
 
 ## Module Inventory and Formalized Content
 

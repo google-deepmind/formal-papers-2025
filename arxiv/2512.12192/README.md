@@ -1,5 +1,7 @@
 # Local Asymptotic Normality for Multi-Armed Bandits (`arXiv:2512.12192`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, `module` system) of Ramon van den Akker, Bas J. M. Werker, and Bo Zhou, *"Local Asymptotic Normality for Multi-Armed Bandits"* (`arXiv:2512.12192v1`, `banditlimit_LAN.tex`).
 
 All theorems in this formalization are proved completely without `sorry` and depend strictly on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

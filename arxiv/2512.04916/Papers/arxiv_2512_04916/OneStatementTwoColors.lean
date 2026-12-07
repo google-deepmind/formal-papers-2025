@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roger Lidón, Darío Martínez, Patrick
    Morris, Miquel Ortega, "Monochromatic products in random integer sets",
-   arXiv:2512.04916 (v1), https://arxiv.org/abs/2512.04916v1. Original paper copyright (c) 2026
+   arXiv:2512.04916 (v2), https://arxiv.org/abs/2512.04916v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 # The `(1)`-Statement for Two Colors
 
 This module formalizes the two-color `(1)`-statement for monochromatic products in random integer
-sets from *Monochromatic products in random integer sets* (`arXiv:2512.04916v1`), proved under
+sets from *Monochromatic products in random integer sets* (`arXiv:2512.04916v2`), proved under
 standard Lean axioms: when `n ^ (-1 / 11) = o(p)`, the binomial random subset `[n]_p`
 asymptotically almost surely contains a 14-element product-Schur configuration `S_{a,b,c,d}` with
 pairwise distinct elements, and is therefore asymptotically almost surely non-degenerate
@@ -40,7 +40,7 @@ product-Schur (and hence product-Schur).
 
 Formalizes Section 3 together with the `(1)`-statement of
 `\label{thm: 2 col}` and `\label{rem:degenerate}` from `main.tex`
-(`arXiv:2512.04916v1`) under standard Lean axioms.
+(`arXiv:2512.04916v2`) under standard Lean axioms.
 
 ## Formalization Notes
 

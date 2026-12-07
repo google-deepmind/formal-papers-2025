@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Steven Bleiler, Shanyan Chen, Emma O'Neil,
    J. Eliot Reich, Julia Rezvani, Elijah Whitham-Powell, Ali Al-Bayaty, Jerzy Jegier, Sonia
    Yang, Marek Perkowski, "Visualizing the state space and transformations of higher order
-   quantum logics via toric geometry", arXiv:2510.01455 (v1), https://arxiv.org/abs/2510.01455v1.
+   quantum logics via toric geometry", arXiv:2510.01455 (v3), https://arxiv.org/abs/2510.01455v3.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Basic
 
 This module formalizes the geometric coordinate models and induced Fubini–Study torus-orbit
 geometry of Section 1.2 of Bleiler, Chen, O'Neil, Reich, Rezvani, Whitham-Powell, Al-Bayaty,
-Jegier, Yang, and Perkowski (`arXiv:2510.01455v1`), including:
+Jegier, Yang, and Perkowski (`arXiv:2510.01455v3`), including:
 * the coordinatewise Born square map `(x₀, …, xₙ) ↦ (x₀², …, xₙ²)` into the standard `n`-simplex
   and its failure to map great-circle geodesics in `nonnegUnitSphere 2` to straight line segments;
 * gnomonic and stereographic coordinate projections onto simplices and intervals;
@@ -61,23 +61,23 @@ Jegier, Yang, and Perkowski (`arXiv:2510.01455v1`), including:
 
 ## Source correspondence
 
-* `manuscript.tex` Section 1.2 (`arXiv:2510.01455v1`, line 245): `bornSquareMap`,
+* `manuscript.tex` Section 1.2 (`arXiv:2510.01455v3`, line 245): `bornSquareMap`,
   `bornSquareMap_mem_stdSimplex`, `not_isLinearMap_bornSquareMap`,
   `bornSquareMap_midpoint_notMem_affineSpan`.
-* `manuscript.tex` Section 1.2 (`arXiv:2510.01455v1`, lines 247–267): `gnomonicProj`,
+* `manuscript.tex` Section 1.2 (`arXiv:2510.01455v3`, lines 247–267): `gnomonicProj`,
   `gnomonicHomeomorph`, `gnomonicProj_uniform`, `gnomonicProj_greatCircle`, `stereoNorthProj`,
   `stereoAxisProj`, `stereoAxisQuadrantEquiv`, `stereoWestProj`.
-* `manuscript.tex` Section 1.2 (`arXiv:2510.01455v1`, lines 269–279): `mercatorX`,
+* `manuscript.tex` Section 1.2 (`arXiv:2510.01455v3`, lines 269–279): `mercatorX`,
   `mercatorYReal`, `mercatorY`, `mercatorYReal_neg`, `strictMonoOn_mercatorYReal`,
   `tendsto_mercatorYReal_pi_div_two`, `tendsto_mercatorYReal_neg_pi_div_two`.
-* `manuscript.tex` Section 1.2 (`arXiv:2510.01455v1`, lines 313–335): `torusOrbitImmersion`,
+* `manuscript.tex` Section 1.2 (`arXiv:2510.01455v3`, lines 313–335): `torusOrbitImmersion`,
   `orbitGramMatrix`, `tendsto_fubiniStudyDist_sq_div_sq_torusOrbitImmersion`, `orbitSideLength`,
   `orbitAngle`, `det_orbitGramMatrix`, `qutrit_barycenter_orbit_geometry`,
   `ququadit_barycenter_orbit_geometry`.
 
 ## Formalization Notes
 
-* In Section 1.2 (`arXiv:2510.01455v1`, line 316), the displayed angle formula for the fundamental
+* In Section 1.2 (`arXiv:2510.01455v3`, line 316), the displayed angle formula for the fundamental
   parallelepiped of a torus orbit above `(x₀, …, xₙ)` omits a minus sign inside `arccos`: the
   off-diagonal metric entries of `torusOrbitImmersion` are `G_{ab} = -x_a x_b` (`1 ≤ a ≠ b ≤ n`),
   giving `θ_{ab} = arccos(-√(x_a x_b) / (√(1 - x_a) √(1 - x_b)))`. For `n = 2` a sign reversal on

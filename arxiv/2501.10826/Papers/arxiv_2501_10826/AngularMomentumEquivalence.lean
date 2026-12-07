@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giovanni Lodone, "Phase variation and
-   angular momentum of the Riemann, and, Dirichlet Xi functions", arXiv:2501.10826 (v1),
+   angular momentum of the Riemann, and, Dirichlet Xi functions", arXiv:2501.10826 (v2),
    https://arxiv.org/abs/2501.10826. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,18 +18,18 @@ import Mathlib.Analysis.Analytic.IsolatedZeros
 /-!
 # Angular Momentum Equivalences for RH and GRH
 
-Formalizes Section 3.1 (`\label{3rdLemma}`, Eq. `(3.1)` `\label{EQ1}`), Section 3.2
-(`\label{AngMomEquTh}`, Eqs. `(3.5)–(3.6)` `\label{AngMomPolinomioNbis}`,
-`\label{VarFaseSeOffCLine}`), and the Section 3.3 modulus-monotonicity equivalences for
-$\xi(s)$ and $\xi(s, \chi_{\mathrm{primitive}})$ of Giovanni Lodone, *"Phase variation and
-angular momentum of the Riemann, and, Dirichlet Xi functions"* (`arXiv:2501.10826v1`).
+Formalizes Section 3.1 (Third Lemma on angular momentum, Eq. `(3.1)`), Section 3.2
+(Fourth Lemma on angular momentum, Eqs. `(3.5)–(3.6)`), and the Section 3.3
+modulus-monotonicity equivalences for $\xi(s)$ and $\xi(s, \chi_{\mathrm{primitive}})$ of
+Giovanni Lodone, *"Phase variation and angular momentum of the Riemann, and, Dirichlet Xi
+functions"* (`arXiv:2501.10826v2`).
 
 ## Main declarations
 
 - `Papers.arxiv_2501_10826.sign_angularMomentum_riemannXi_of_riemannHypothesis`,
   `Papers.arxiv_2501_10826.sign_angularMomentum_completedXi_of_riemannHypothesis`,
   `Papers.arxiv_2501_10826.sign_angularMomentum_completedXi_of_generalizedRiemannHypothesis`:
-  **Third Lemma on angular momentum** (`\label{3rdLemma}`, Eq. `(3.1)`).
+  **Third Lemma on angular momentum** (Section 3.1, Eq. `(3.1)`).
 - `Papers.arxiv_2501_10826.angularMomentum_riemannXi_eq_pole_add_tsum`,
   `Papers.arxiv_2501_10826.hasDerivAt_arctan_riemannXi_eq_pole_add_tsum`,
   `Papers.arxiv_2501_10826.angularMomentum_completedXi_eq_pole_add_tsum`,
@@ -37,7 +37,7 @@ angular momentum of the Riemann, and, Dirichlet Xi functions"* (`arXiv:2501.1082
   pole-isolated Hadamard decompositions (Eqs. `(3.5)–(3.6)`).
 - `Papers.arxiv_2501_10826.riemannHypothesis_of_sign_angularMomentum_riemannXi`,
   `Papers.arxiv_2501_10826.dirichletRiemannHypothesis_of_sign_angularMomentum_completedXi`:
-  **Fourth Lemma on angular momentum** (`\label{AngMomEquTh}`).
+  **Fourth Lemma on angular momentum** (Section 3.2).
 - `Papers.arxiv_2501_10826.riemannHypothesis_iff_sign_angularMomentum_riemannXi`,
   `Papers.arxiv_2501_10826.riemannHypothesis_iff_sign_angularMomentum_riemannXi_strip`,
   `Papers.arxiv_2501_10826.dirichletRiemannHypothesis_iff_sign_angularMomentum_completedXi`,
@@ -55,12 +55,11 @@ angular momentum of the Riemann, and, Dirichlet Xi functions"* (`arXiv:2501.1082
 ## Source correspondence
 
 - `AngMomPaper18Gen25-v1.tex`:
-  - Subsection `\label{3rdLemma}`, Eq. `(3.1)` (`\label{EQ1}`):
+  - Section 3.1 (Third Lemma on angular momentum), Eq. `(3.1)`:
     `sign_angularMomentum_riemannXi_of_riemannHypothesis`,
     `sign_angularMomentum_completedXi_of_riemannHypothesis`,
     `sign_angularMomentum_completedXi_of_generalizedRiemannHypothesis`.
-  - Subsection `\label{AngMomEquTh}`, Eqs. `(3.5)–(3.6)` (`\label{AngMomPolinomioNbis}`,
-    `\label{VarFaseSeOffCLine}`):
+  - Section 3.2 (Fourth Lemma on angular momentum), Eqs. `(3.5)–(3.6)`:
     `angularMomentum_riemannXi_eq_pole_add_tsum`,
     `hasDerivAt_arctan_riemannXi_eq_pole_add_tsum`,
     `angularMomentum_completedXi_eq_pole_add_tsum`,
@@ -70,7 +69,7 @@ angular momentum of the Riemann, and, Dirichlet Xi functions"* (`arXiv:2501.1082
     `riemannHypothesis_iff_sign_angularMomentum_riemannXi`,
     `dirichletRiemannHypothesis_iff_sign_angularMomentum_completedXi`,
     `generalizedRiemannHypothesis_iff_sign_angularMomentum`.
-  - Subsection 3.3:
+  - Section 3.3:
     `riemannHypothesis_iff_strictMono_norm_riemannXi`,
     `riemannHypothesis_iff_strictMono_norm_riemannXi_Icc`,
     `dirichletRiemannHypothesis_iff_strictMono_norm_completedXi`,
@@ -85,7 +84,7 @@ open scoped ComplexConjugate BigOperators
 
 namespace Papers.arxiv_2501_10826
 
-/-! ### 1. Third Lemma on Angular Momentum (`\label{3rdLemma}`, Eq. `(3.1)`) -/
+/-! ### 1. Third Lemma on Angular Momentum (Section 3.1, Eq. `(3.1)`) -/
 
 private lemma sign_angularMomentum_of_criticalLine_zeros
     {f : ℂ → ℂ} {m : ℂ → ℕ}
@@ -206,7 +205,7 @@ private lemma completedXi_re_eq_half_of_riemannHypothesis {q : ℕ} [NeZero q]
     (mul_eq_zero.mp hρ).resolve_left (mul_ne_zero hq_ne hΓ)
   exact (DirichletCharacter.riemannHypothesis_iff χ).mp hRH ρ hstrip.1 hstrip.2 hL
 
-/-- **Third Lemma on angular momentum for $\xi(s)$** (`\label{3rdLemma}`, Eq. `(3.1)`):
+/-- **Third Lemma on angular momentum for $\xi(s)$** (Section 3.1, Eq. `(3.1)`):
 under the Riemann Hypothesis, $\mathrm{sign}(\mathcal{L}[\xi](t, \varepsilon)) =
 \mathrm{sign}(\varepsilon)$ for all $t, \varepsilon \in \mathbb{R}$. -/
 theorem sign_angularMomentum_riemannXi_of_riemannHypothesis (hRH : RiemannHypothesis)
@@ -221,7 +220,7 @@ theorem sign_angularMomentum_riemannXi_of_riemannHypothesis (hRH : RiemannHypoth
       angularMomentum_riemannXi_eq_tsum hne⟩)
     t ε
 
-/-- **Third Lemma on angular momentum for $\xi(s, \chi)$** (`\label{3rdLemma}`, Eq. `(3.1)`):
+/-- **Third Lemma on angular momentum for $\xi(s, \chi)$** (Section 3.1, Eq. `(3.1)`):
 for every nonprincipal primitive Dirichlet character $\chi$, if $\chi$ satisfies the Riemann
 Hypothesis, then $\mathrm{sign}(\mathcal{L}[\xi(\cdot, \chi)](t, \varepsilon)) =
 \mathrm{sign}(\varepsilon)$ for all $t, \varepsilon \in \mathbb{R}$. -/
@@ -239,7 +238,7 @@ theorem sign_angularMomentum_completedXi_of_riemannHypothesis {q : ℕ} [NeZero 
       angularMomentum_completedXi_eq_tsum hχ hne hne'⟩)
     t ε
 
-/-- **Third Lemma on angular momentum under GRH** (`\label{3rdLemma}`, Eq. `(3.1)`): under the
+/-- **Third Lemma on angular momentum under GRH** (Section 3.1, Eq. `(3.1)`): under the
 Generalized Riemann Hypothesis, $\mathrm{sign}(\mathcal{L}[\xi(\cdot, \chi)](t, \varepsilon)) =
 \mathrm{sign}(\varepsilon)$ holds for every nonprincipal primitive Dirichlet character $\chi$
 and all $t, \varepsilon \in \mathbb{R}$. -/
@@ -270,8 +269,8 @@ private lemma tsum_split_pole {α : Type*} [DecidableEq α] {g : α → ℝ} (hg
   conv_lhs => rw [h1]
   rw [hs1.tsum_add hs2, tsum_ite_eq]
 
-/-- **Pole-isolated angular-momentum expansion for $\xi(s)$** (`\label{AngMomPolinomioNbis}`,
-Eq. `(3.5)`): splitting out a zero $\rho^* = \frac{1}{2} + \varepsilon^* + i t^*$,
+/-- **Pole-isolated angular-momentum expansion for $\xi(s)$** (Section 3.2, Eq. `(3.5)`):
+splitting out a zero $\rho^* = \frac{1}{2} + \varepsilon^* + i t^*$,
 $$\mathcal{L}[\xi](t, \varepsilon) = \|\xi(s)\|^2\left(
 m(\rho^*)\frac{\varepsilon - \varepsilon^*}{\|\rho^* - s\|^2}
 + \sum_{\rho \ne \rho^*} m(\rho)\frac{\frac{1}{2} + \varepsilon - \mathrm{Re}\,\rho}{\|\rho - s\|^2}
@@ -291,8 +290,8 @@ theorem angularMomentum_riemannXi_eq_pole_add_tsum (ρ_star : ℂ) {t ε : ℝ}
   congr 2
   ring
 
-/-- **Pole-isolated phase-derivative identity for $\xi(s)$** (`\label{VarFaseSeOffCLine}`,
-Eq. `(3.6)`): wherever $\mathrm{Re}\,\xi(s) \ne 0$,
+/-- **Pole-isolated phase-derivative identity for $\xi(s)$** (Section 3.2, Eq. `(3.6)`):
+wherever $\mathrm{Re}\,\xi(s) \ne 0$,
 $$\frac{\partial}{\partial t}\arctan\!\left(\frac{\mathrm{Im}\,\xi(s)}{\mathrm{Re}\,\xi(s)}\right)
 = m(\rho^*)\frac{\varepsilon - \varepsilon^*}{\|\rho^* - s\|^2}
 + \sum_{\rho \ne \rho^*} m(\rho)
@@ -318,7 +317,7 @@ theorem hasDerivAt_arctan_riemannXi_eq_pole_add_tsum (ρ_star : ℂ) {t ε : ℝ
     mul_div_cancel_left₀ _ hnorm_ne]
 
 /-- **Pole-isolated angular-momentum expansion for $\xi(s, \chi)$**
-(`\label{AngMomPolinomioNbis}`, Eq. `(3.5)`). -/
+(Section 3.2, Eq. `(3.5)`). -/
 theorem angularMomentum_completedXi_eq_pole_add_tsum {q : ℕ} [NeZero q]
     {χ : DirichletCharacter ℂ q} (hχ : χ.IsPrimitive) (hne : χ ≠ 1) (ρ_star : ℂ) {t ε : ℝ}
     (hxi : χ.completedXi (stripPoint t ε) ≠ 0) :
@@ -336,7 +335,7 @@ theorem angularMomentum_completedXi_eq_pole_add_tsum {q : ℕ} [NeZero q]
   ring
 
 /-- **Pole-isolated phase-derivative identity for $\xi(s, \chi)$**
-(`\label{VarFaseSeOffCLine}`, Eq. `(3.6)`). -/
+(Section 3.2, Eq. `(3.6)`). -/
 theorem hasDerivAt_arctan_completedXi_eq_pole_add_tsum {q : ℕ} [NeZero q]
     {χ : DirichletCharacter ℂ q} (hχ : χ.IsPrimitive) (hne : χ ≠ 1) (ρ_star : ℂ) {t ε : ℝ}
     (hre : (χ.completedXi (stripPoint t ε)).re ≠ 0) :
@@ -671,7 +670,7 @@ private lemma dirichletRiemannHypothesis_of_nonneg_angularMomentum_completedXi_I
     hnonneg
     hxi
 
-/-- **Fourth Lemma on angular momentum for $\xi(s)$** (`\label{AngMomEquTh}`):
+/-- **Fourth Lemma on angular momentum for $\xi(s)$** (Section 3.2):
 if $\mathrm{sign}(\mathcal{L}[\xi](t, \varepsilon)) = \mathrm{sign}(\varepsilon)$ across the
 critical strip $|\varepsilon| < 1/2$, then the Riemann Hypothesis holds. -/
 theorem riemannHypothesis_of_sign_angularMomentum_riemannXi
@@ -684,7 +683,7 @@ theorem riemannHypothesis_of_sign_angularMomentum_riemannXi
   unfold Real.sign at hs
   split_ifs at hs with hpos hneg <;> linarith
 
-/-- **Fourth Lemma on angular momentum for $\xi(s, \chi)$** (`\label{AngMomEquTh}`):
+/-- **Fourth Lemma on angular momentum for $\xi(s, \chi)$** (Section 3.2):
 for every nonprincipal primitive Dirichlet character $\chi$, if
 $\mathrm{sign}(\mathcal{L}[\xi(\cdot, \chi)](t, \varepsilon)) = \mathrm{sign}(\varepsilon)$ across
 the critical strip $|\varepsilon| < 1/2$, then $\chi$ satisfies the Riemann Hypothesis. -/
@@ -702,7 +701,7 @@ theorem dirichletRiemannHypothesis_of_sign_angularMomentum_completedXi {q : ℕ}
 
 /-! ### 3. Main RH and GRH Equivalence Theorems (Sections 3.1–3.3) -/
 
-/-- **Main RH equivalence via angular momentum sign** (`\label{EQ1}`, Lemmas 3 & 4):
+/-- **Main RH equivalence via angular momentum sign** (Eq. `(3.1)`, Lemmas 3 & 4):
 the Riemann Hypothesis holds if and only if
 $\mathrm{sign}(\mathcal{L}[\xi](t, \varepsilon)) = \mathrm{sign}(\varepsilon)$ for all
 $t, \varepsilon \in \mathbb{R}$. -/
@@ -721,7 +720,7 @@ theorem riemannHypothesis_iff_sign_angularMomentum_riemannXi_strip :
   ⟨fun h t ε _ ↦ sign_angularMomentum_riemannXi_of_riemannHypothesis h t ε,
    riemannHypothesis_of_sign_angularMomentum_riemannXi⟩
 
-/-- **Main Dirichlet RH equivalence via angular momentum sign** (`\label{EQ1}`, Lemmas 3 & 4):
+/-- **Main Dirichlet RH equivalence via angular momentum sign** (Eq. `(3.1)`, Lemmas 3 & 4):
 for every nonprincipal primitive Dirichlet character $\chi \ne 1$, $\chi$ satisfies the Riemann
 Hypothesis iff $\mathrm{sign}(\mathcal{L}[\xi(\cdot, \chi)](t, \varepsilon)) =
 \mathrm{sign}(\varepsilon)$ for all $t, \varepsilon \in \mathbb{R}$. -/
@@ -742,7 +741,7 @@ theorem dirichletRiemannHypothesis_iff_sign_angularMomentum_completedXi_strip {q
   ⟨fun h t ε _ ↦ sign_angularMomentum_completedXi_of_riemannHypothesis hχ hne h t ε,
    dirichletRiemannHypothesis_of_sign_angularMomentum_completedXi hχ hne⟩
 
-/-- **Main GRH equivalence via angular momentum sign** (`\label{EQ1}`, Section 3.2):
+/-- **Main GRH equivalence via angular momentum sign** (Eq. `(3.1)`, Section 3.2):
 the Generalized Riemann Hypothesis holds iff $\mathrm{sign}(\mathcal{L}[\xi](t, \varepsilon)) =
 \mathrm{sign}(\varepsilon)$ for Riemann's $\xi$ and
 $\mathrm{sign}(\mathcal{L}[\xi(\cdot, \chi)](t, \varepsilon)) = \mathrm{sign}(\varepsilon)$

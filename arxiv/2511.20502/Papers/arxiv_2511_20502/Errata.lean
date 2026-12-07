@@ -27,7 +27,7 @@ Lean counterexamples (`erratum1_cotasPlus_delta_range`, `erratum2_lemmahyp2_litt
 `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -40,12 +40,12 @@ namespace Papers.arxiv_2511_20502
 
 /-- Hyperbolic disk automorphism `f(z) = (1 + 3 z) / (3 + z)` with Denjoy–Wolff point `p = 1`
 and multiplier `f'(1) = 1 / 2`. -/
-def blaschkeExample (z : ℂ) : ℂ :=
+@[expose] def blaschkeExample (z : ℂ) : ℂ :=
   (1 + 3 * z) / (3 + z)
 
 /-- Hyperbolic disk automorphism `f₂(z) = (2 + 3 z) / (3 + 2 z)` with Denjoy–Wolff point `p = 1`
 and multiplier `f₂'(1) = 1 / 5 < 1 / 2`. -/
-def blaschkeFifth (z : ℂ) : ℂ :=
+@[expose] def blaschkeFifth (z : ℂ) : ℂ :=
   (2 + 3 * z) / (3 + 2 * z)
 
 private lemma three_add_ne_zero_of_norm_le_one {z : ℂ} (hz : ‖z‖ ≤ 1) : (3 : ℂ) + z ≠ 0 := by
@@ -374,7 +374,7 @@ theorem blaschkeFifth_boundaryDeriv : boundaryDeriv blaschkeFifth 1 = 1 / 5 :=
 
 /-! ### Source Discrepancy Counterexamples (`README.md#formalization-notes`) -/
 
-/-- **Erratum 1 (`main.tex:212–214`, Lemma `\ref{cotas+}`)**: on `blaschkeFifth`
+/-- **Erratum 1 (`main.tex:212–214`, Lemma 4.1)**: on `blaschkeFifth`
 (`f₂(z) = (2 + 3 z) / (3 + 2 z)`), `α = f₂'(1) = 1 / 5`, so `δ = 1 / 2 > 0` satisfies
 `δ > α`, yet `(α - δ)^n = (-3 / 10)^n` alternates sign and grows strictly faster in magnitude
 than `|f₂^[n] 0 - 1| = 2 / (5^n + 1)`, so the lower bound `(1 / C) (α - δ)^n ≤ |f₂^[n] 0 - 1|`
@@ -427,7 +427,7 @@ theorem erratum1_cotasPlus_delta_range (C : ℝ) (hC : 1 ≤ C) :
   have h310_pos : 0 < (3 / 10 : ℝ) ^ m := pow_pos (by norm_num) m
   nlinarith
 
-/-- **Erratum 2 (`main.tex:309`, Lemma `\ref{lemmahyp2}` proof)**: for `blaschkeExample`
+/-- **Erratum 2 (`main.tex:309`, Lemma 4.3 proof)**: for `blaschkeExample`
 (`|1 - blaschkeExample^[n] 0| = 2 / (2^n + 1)`) and `r_n = (1 / 4)^n`, we have
 `r_n / |1 - blaschkeExample^[n] 0| → 0`, whereas `|1 - blaschkeExample^[n] 0| / r_n → +∞`
 (contrary to `|\gamma_n| = o(r_n)` written at `main.tex:309`). -/
@@ -540,7 +540,7 @@ theorem erratum3_section44_constant_reuse (n : ℕ) (hn : 4 ≤ n) :
     have hmul := (div_le_div_iff₀ (by positivity) (by positivity)).mp hle
     nlinarith
 
-/-- **Erratum 4 (`main.tex:179–185`, Lemma 3.4 `\ref{cotas}` literal horocycle exponent)**:
+/-- **Erratum 4 (`main.tex:179–185`, Lemma 3.4 literal horocycle exponent)**:
 `main.tex:182` defines `H(p, η) = {z ∈ 𝔻 | |p - z|^2 < η (1 - |z|)^2}` (with `^2` outside
 `(1 - |z|)` rather than `1 - |z|^2`) and claims `f(H(p, η)) ⊆ H(p, f'(p) η)`. On
 `blaschkeExample` (`p = 1`, `f'(1) = 1 / 2`) with `η = 3 / 2`, `z = 0` satisfies

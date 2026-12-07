@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stijn Cambie, Carla Groenland, "Note on
    extremal problems about connected subgraph sums", arXiv:2507.10114,
-   https://arxiv.org/abs/2507.10114v2. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2507.10114v1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.Data.Finset.Sort
 /-!
 # Subgraph-Sum-Distinct Assignments on Paths, Cycles, and Stars
 
-This module formalizes Section 3 of Cambie and Groenland (`arXiv:2507.10114v2`), covering
+This module formalizes Section 3 of Cambie and Groenland (`arXiv:2507.10114v1`), covering
 connected induced subgraphs of paths, the repaired path–Sidon characterization of $M(P_n)$ with
 refutations of its literal wording at $n = 2, 3$, and the comparison bounds between $m(K_n)$ and
 $m(S_{n+1})$ and between $m(P_n)$ and $m(C_n)$. Optimal SSD constructions on $P_6$ and $C_4$ are
@@ -54,7 +54,7 @@ proved in `OptimalWeightings`.
 
 ## Source correspondence
 
-Compiled Section 3 of `arXiv:2507.10114v2`:
+Compiled Section 3 of `arXiv:2507.10114v1`:
 * Section 3, Proposition 3.2 (repaired & refuted):
   `Papers.arxiv_2507_10114.minSSDTotal_pathGraph`,
   `Papers.arxiv_2507_10114.minSSDTotal_pathGraph_add_one`,

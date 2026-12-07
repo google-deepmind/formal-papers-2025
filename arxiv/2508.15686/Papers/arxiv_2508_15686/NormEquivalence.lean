@@ -26,7 +26,7 @@ Isneri, Baca, and Fernandes (*Norms and Non-Equivalence in Infinite-Dimensional 
 `arXiv:2508.15686`):
 - Equivalent norms induce identical topologies (`normsEquivalent_topologicalSpace_eq`).
 - The classic `C([0, 1], ℝ)` comparison between the uniform norm `‖·‖_∞` and the `L¹` integral norm
-  `‖f‖₁ = ∫₀¹ |f(s)| ds`: `C01_L1Norm`, `C01_L1Norm_le_supNorm`, `C01_supNorm_not_equiv_L1`, and
+  `‖f‖₁ = ∫₀¹ |f(s)| ds`: `c01L1Norm`, `C01_L1Norm_le_supNorm`, `C01_supNorm_not_equiv_L1`, and
   incompleteness of `(C([0, 1], ℝ), ‖·‖₁)` (`C01_L1Norm_not_complete`) via `normsEquivalent_of_le`.
 - Section 2 unnumbered Example on `C¹₀([0, 1], ℝ)` equipped with the derivative supremum norm
   `‖f'‖_∞` (`C1ZeroLeft.instAddCommGroup`, `C1ZeroLeft.instModule`, `C1ZeroLeft.supNorm`,
@@ -36,7 +36,7 @@ Isneri, Baca, and Fernandes (*Norms and Non-Equivalence in Infinite-Dimensional 
 
 ## Source correspondence
 
-- Section 1 (p. 2): `normsEquivalent_topologicalSpace_eq`, `C01_L1Norm`, `C01_L1Norm_le_supNorm`,
+- Section 1 (p. 2): `normsEquivalent_topologicalSpace_eq`, `c01L1Norm`, `C01_L1Norm_le_supNorm`,
   `C01_supNorm_not_equiv_L1`, `C01_L1Norm_not_complete`.
 - Section 2 unnumbered Example (pp. 4–5): `C1ZeroLeft.supNorm`, `C1ZeroLeft.derivEquiv`,
   `example2_2`.
@@ -119,7 +119,7 @@ private theorem eq_zero_of_intervalIntegral_abs_eq_zero (f : C(Set.Icc (0 : ℝ)
   linarith
 
 /-- The `L¹` integral norm `‖f‖₁ = ∫₀¹ |f(s)| ds` on `C([0, 1], ℝ)`. -/
-noncomputable def C01_L1Norm : VectorNorm ℝ C(Set.Icc (0 : ℝ) 1, ℝ) where
+noncomputable def c01L1Norm : VectorNorm ℝ C(Set.Icc (0 : ℝ) 1, ℝ) where
   toFun f := ∫ s in (0 : ℝ)..1, |clampIcc01 f s|
   map_zero' := by
     have h0 : ∀ s : ℝ, clampIcc01 0 s = 0 := fun _ ↦ rfl
@@ -149,12 +149,12 @@ noncomputable def C01_L1Norm : VectorNorm ℝ C(Set.Icc (0 : ℝ) 1, ℝ) where
 
 @[simp]
 theorem C01_L1Norm_apply (f : C(Set.Icc (0 : ℝ) 1, ℝ)) :
-    C01_L1Norm f = ∫ s in (0 : ℝ)..1, |clampIcc01 f s| := by
+    c01L1Norm f = ∫ s in (0 : ℝ)..1, |clampIcc01 f s| := by
   rfl
 
 /-- Every continuous function `f ∈ C([0, 1], ℝ)` satisfies `‖f‖₁ ≤ ‖f‖_∞`. -/
 theorem C01_L1Norm_le_supNorm (f : C(Set.Icc (0 : ℝ) 1, ℝ)) :
-    C01_L1Norm f ≤ ‖f‖ := by
+    c01L1Norm f ≤ ‖f‖ := by
   rw [C01_L1Norm_apply]
   have hf : IntervalIntegrable (fun s ↦ |clampIcc01 f s|) MeasureTheory.volume 0 1 :=
     (continuous_clampIcc01 f).abs.intervalIntegrable 0 1
@@ -182,7 +182,7 @@ private theorem monoPow_supNorm (n : ℕ) : ‖monoPow n‖ = 1 := by
     rwa [hval, Real.norm_eq_abs, abs_one] at h1
 
 private theorem monoPow_L1Norm (n : ℕ) :
-    C01_L1Norm (monoPow n) = 1 / ((n + 1 : ℕ) : ℝ) := by
+    c01L1Norm (monoPow n) = 1 / ((n + 1 : ℕ) : ℝ) := by
   rw [C01_L1Norm_apply]
   have hcongr : ∫ s in (0 : ℝ)..1, |clampIcc01 (monoPow n) s| = ∫ s in (0 : ℝ)..1, s ^ n := by
     refine intervalIntegral.integral_congr fun s hs ↦ ?_
@@ -195,11 +195,11 @@ private theorem monoPow_L1Norm (n : ℕ) :
 
 /-- The uniform norm `‖·‖_∞` and the integral norm `‖·‖₁` on `C([0, 1], ℝ)` are not equivalent. -/
 theorem C01_supNorm_not_equiv_L1 :
-    ¬ NormsEquivalent (VectorNorm.ofNormedSpace ℝ C(Set.Icc (0 : ℝ) 1, ℝ)) C01_L1Norm := by
+    ¬ NormsEquivalent (VectorNorm.ofNormedSpace ℝ C(Set.Icc (0 : ℝ) 1, ℝ)) c01L1Norm := by
   rw [normsEquivalent_iff]
   rintro ⟨c₁, _, hc₁_pos, _, hbound⟩
   obtain ⟨N, hN⟩ := exists_nat_gt c₁⁻¹
-  have h1 : c₁ * ‖monoPow N‖ ≤ C01_L1Norm (monoPow N) := (hbound (monoPow N)).1
+  have h1 : c₁ * ‖monoPow N‖ ≤ c01L1Norm (monoPow N) := (hbound (monoPow N)).1
   rw [monoPow_supNorm N, mul_one, monoPow_L1Norm N] at h1
   have hpos : (0 : ℝ) < ((N + 1 : ℕ) : ℝ) := Nat.cast_pos.mpr (Nat.succ_pos N)
   rw [le_div_iff₀ hpos] at h1
@@ -211,15 +211,15 @@ theorem C01_supNorm_not_equiv_L1 :
 
 /-- `(C([0, 1], ℝ), ‖·‖₁)` is not a Banach space, deduced via `normsEquivalent_of_le`. -/
 theorem C01_L1Norm_not_complete :
-    ¬ @CompleteSpace C(Set.Icc (0 : ℝ) 1, ℝ) C01_L1Norm.toNormedAddCommGroup.toUniformSpace := by
+    ¬ @CompleteSpace C(Set.Icc (0 : ℝ) 1, ℝ) c01L1Norm.toNormedAddCommGroup.toUniformSpace := by
   intro hL1
   have hsup : @CompleteSpace C(Set.Icc (0 : ℝ) 1, ℝ)
       (VectorNorm.ofNormedSpace ℝ C(Set.Icc (0 : ℝ) 1, ℝ)).toNormedAddCommGroup.toUniformSpace :=
     VectorNorm.completeSpace_ofNormedSpace
-  have heq : NormsEquivalent C01_L1Norm (VectorNorm.ofNormedSpace ℝ C(Set.Icc (0 : ℝ) 1, ℝ)) :=
-    normsEquivalent_of_le C01_L1Norm (VectorNorm.ofNormedSpace ℝ C(Set.Icc (0 : ℝ) 1, ℝ))
+  have heq : NormsEquivalent c01L1Norm (VectorNorm.ofNormedSpace ℝ C(Set.Icc (0 : ℝ) 1, ℝ)) :=
+    normsEquivalent_of_le c01L1Norm (VectorNorm.ofNormedSpace ℝ C(Set.Icc (0 : ℝ) 1, ℝ))
       hL1 hsup zero_lt_one (fun f ↦ by
-        change C01_L1Norm f ≤ 1 * ‖f‖
+        change c01L1Norm f ≤ 1 * ‖f‖
         rw [one_mul]
         exact C01_L1Norm_le_supNorm f)
   exact C01_supNorm_not_equiv_L1 (normsEquivalent_symm heq)
@@ -336,8 +336,7 @@ noncomputable def C1ZeroLeft.supNorm : VectorNorm ℝ C1ZeroLeft where
   map_smul' c f := by exact norm_smul c f.val
 
 @[simp]
-theorem C1ZeroLeft.supNorm_apply (f : C1ZeroLeft) : C1ZeroLeft.supNorm f = ‖f.val‖ := by
-  rfl
+theorem C1ZeroLeft.supNorm_apply (f : C1ZeroLeft) : C1ZeroLeft.supNorm f = ‖f.val‖ := by rfl
 
 /-- The primitive `(T⁻¹ g)(t) = ∫₀ᵗ g(s) ds` in `C1ZeroLeft`. -/
 noncomputable def C1ZeroLeft.prim (g : C(Set.Icc (0 : ℝ) 1, ℝ)) : C1ZeroLeft :=
@@ -394,8 +393,7 @@ noncomputable def C1ZeroLeft.derivEquiv : C1ZeroLeft ≃ₗ[ℝ] C(Set.Icc (0 : 
 
 @[simp]
 theorem C1ZeroLeft.derivEquiv_apply (f : C1ZeroLeft) :
-    C1ZeroLeft.derivEquiv f = f.derivFun := by
-  rfl
+    C1ZeroLeft.derivEquiv f = f.derivFun := by rfl
 
 @[simp]
 theorem C1ZeroLeft.derivEquiv_symm_apply (g : C(Set.Icc (0 : ℝ) 1, ℝ)) :

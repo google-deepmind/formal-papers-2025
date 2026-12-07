@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mark J. Meyer, "Sign and signed rank tests
-   for paired functions", arXiv:2509.24170 (v1), https://arxiv.org/abs/2509.24170. Original
+   for paired functions", arXiv:2509.24170 (v2), https://arxiv.org/abs/2509.24170. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 # Empirical Study Data-Generating Process and Shift Alternatives
 
 This module formalizes Section 5 of Mark J. Meyer, *Sign and signed rank tests for paired
-functions* (`arXiv:2509.24170v1`, `signed_drt.tex`, lines 271–371)
+functions* (`arXiv:2509.24170v2`, `signed_drt.tex`, lines 271–371)
 under standard Lean axioms:
 
 1. **Karhunen–Loève basis, expansion, and correlation structure (lines 275–284)**:
@@ -69,7 +69,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-From `signed_drt.tex` (`arXiv:2509.24170v1`, lines 271–371):
+From `signed_drt.tex` (`arXiv:2509.24170v2`, lines 271–371):
 
 - Section 5 (`\label{s:sim}`, lines 271–284): `klBasisFun`, `klScale`, `klExpansion`,
   `klBasisFun_orthonormal`, `klExpansion_inner_klBasisFun`, `corrMatrix2`,

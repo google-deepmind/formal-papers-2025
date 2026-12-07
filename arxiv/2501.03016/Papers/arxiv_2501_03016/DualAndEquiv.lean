@@ -33,12 +33,11 @@ This module develops duality and equivalence notions for left $E_p$-linear codes
 ## Source correspondence
 
 - Section 2 (`Classification_of_LCD_and_self-dual_codes_over_a_finite_non-unital_local_ring.tex`,
-  lines 153–160, 181–191): minimum Hamming distance, permutation equivalence, inner product,
-  and left and right duals.
+  lines 134–138, 162–172): minimum Hamming distance, inner product, and left and right duals.
 - Section 3
-  (`Classification_of_LCD_and_self-dual_codes_over_a_finite_non-unital_local_ring.tex`, lines
-  280–285): monomial
-  equivalence over $E_p$ and equivalence with permutation equivalence over $E_2$.
+  (`Classification_of_LCD_and_self-dual_codes_over_a_finite_non-unital_local_ring.tex`,
+  lines 261–275): monomial equivalence over $E_p$ and equivalence with permutation equivalence
+  over $E_2$.
 -/
 
 public section
@@ -250,7 +249,7 @@ theorem mem_rightDual_iff_alpha {C : EpCode p ι} {z : ι → Ep p} :
 @[simp] theorem torCode_rightDual (C : EpCode p ι) :
     torCode (rightDual C) = ⊤ := by
   ext v
-  simp only [Submodule.mem_top, iff_true, mem_torCode_iff, mem_rightDual_iff_alpha]
+  simp only [Submodule.mem_top, iff_true, mem_torCode_iff, mem_rightDual_iff_alpha (C := C)]
   have ha0 : (fun i : ι ↦ Ep.alpha p (v i • Ep.tEp p)) = 0 := by funext i; simp
   rw [ha0]
   exact Submodule.zero_mem _

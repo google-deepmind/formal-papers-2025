@@ -35,7 +35,7 @@ import Papers.arxiv_2501_12274.RecoveryGraph
 Formalizes the closed-form asymptotic bound expression (`generalStrandBound`), the negated-binomial
 and Case (i)/(ii) series identities, and the finite-`(x, y)` tree-decomposition upper bound on
 `TmaxMatrix (gkRepMatrix β exps y)` from the first half of Section 4.2.3
-(`\label{Theorem:ExConstrcution}` and Equation `\eqref{eq:boundOnT(k)}`) of Boruchovsky et al.,
+(Theorem 3, `main.tex:1005-1023`) of Boruchovsky et al.,
 "Making It to First: The Random Access Problem in DNA Storage" (`arXiv:2501.12274v2`).
 
 All results are proved under standard Lean axioms.
@@ -299,7 +299,7 @@ private lemma hasSum_caseII_ge2 {k l : ℕ} (hk : 2 ≤ k) (hl2 : 2 ≤ l) (hlk 
   refine hres.congr_fun fun r ↦ ?_
   dsimp [f, c]; split_ifs <;> ring
 
-/-- `HasSum` form of the Case (ii) series identity (`main.tex` equation `(complicatedCase)`). -/
+/-- `HasSum` form of the Case (ii) series identity (`main.tex:1042`). -/
 theorem hasSum_caseIIExp {k : ℕ} (hk : 2 ≤ k) {p P : ℝ} (hp : 0 ≤ p) (hP : 0 ≤ P)
     (hsum : (k : ℝ) * P + (k.choose 2 : ℝ) * p = 1) :
     HasSum

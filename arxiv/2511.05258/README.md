@@ -1,4 +1,6 @@
-# Convex Semidefinite Tensor Optimization and Quantum Entanglement (`arXiv:2511.05258v2`)
+# Convex Semidefinite Tensor Optimization and Quantum Entanglement (`arXiv:2511.05258v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, propositions, lemmas, theorems, algorithms,
 worked examples, and quantum entanglement applications from *Convex semidefinite tensor
@@ -6,11 +8,11 @@ optimization and quantum entanglement* by Liding Xu, Ye-Chao Liu, and Sebastian 
 
 ## Formalization Notes
 
-### Source Paper formalization notes (`arXiv:2511.05258v2`)
+### Source Paper formalization notes (`arXiv:2511.05258v1`)
 
 This file documents mathematical and typographic discrepancies encountered in the source TeX
 (`paperv2.tex`) of Liding Xu, Ye-Chao Liu, and Sebastian Pokutta, *Convex semidefinite tensor
-optimization and quantum entanglement* (`arXiv:2511.05258v2`), together with the corresponding
+optimization and quantum entanglement* (`arXiv:2511.05258v1`), together with the corresponding
 Lean 4 counterexamples and amended statements in `Papers/arxiv_2511_05258/`.
 
 ### 1. Proposition 2 (`paperv2.tex:475`): Dual-Cone Strict Inclusion Requires Two Modes $\ge 2$
@@ -239,7 +241,7 @@ Lean 4 counterexamples and amended statements in `Papers/arxiv_2511_05258/`.
 - **Title**: *Convex semidefinite tensor optimization and quantum entanglement*
 - **Author(s)**: Liding Xu, Ye-Chao Liu, Sebastian Pokutta
 - **Copyright**: Copyright © 2025 Liding Xu, Ye-Chao Liu, Sebastian Pokutta (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.05258 (`arXiv:2511.05258v2`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2511.05258 (`arXiv:2511.05258v1`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) section are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

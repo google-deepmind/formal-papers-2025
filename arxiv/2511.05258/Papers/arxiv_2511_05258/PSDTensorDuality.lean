@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liding Xu, Ye-Chao Liu, Sebastian Pokutta,
    "Convex semidefinite tensor optimization and quantum entanglement", arXiv:2511.05258,
-   https://arxiv.org/abs/2511.05258v2. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2511.05258v1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import Papers.arxiv_2511_05258.PSDTensorCone
 Dual geometry of the positive-semidefinite tensor cones $\mathrm{PSDT}_{\mathbb{F}}(\mathbf{d})$:
 extreme-ray dual-cone characterization, identity-matrix interiority and regularity of
 `hermPsdtCone d`, and exact rank-one classification of extreme rays for *Convex semidefinite
-tensor optimization and quantum entanglement* (`arXiv:2511.05258v2`).
+tensor optimization and quantum entanglement* (`arXiv:2511.05258v1`).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ tensor optimization and quantum entanglement* (`arXiv:2511.05258v2`).
 
 ## Source correspondence
 
-Corresponds to `paperv2.tex` (`arXiv:2511.05258v2`, Section 2.1):
+Corresponds to `paperv2.tex` (`arXiv:2511.05258v1`, Section 2.1):
 - Extreme-ray classification and dual-cone characterization (`paperv2.tex` L470–504):
   `Papers.arxiv_2511_05258.isExtremeRay_realPsdtCone_iff`,
   `Papers.arxiv_2511_05258.isExtremeRay_hermPsdtCone_iff`,

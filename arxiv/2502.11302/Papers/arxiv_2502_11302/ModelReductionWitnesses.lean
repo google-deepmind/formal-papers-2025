@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Frank E. Curtis, Shima Dezfulian, Andreas
    Waechter, "An interior-point algorithm for continuous nonlinearly constrained optimization
-   with noisy function and derivative evaluations", arXiv:2502.11302,
+   with noisy function and derivative evaluations", arXiv:2502.11302 (v1),
    https://arxiv.org/abs/2502.11302, DOI: https://doi.org/10.1007/s10107-026-02433-2. Original
-   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -15,7 +15,7 @@ module
 public import Papers.arxiv_2502_11302.ModelReductionErrors
 
 /-!
-# Concrete `Fin 2` Witness for `Remark \ref{rem.ugly_but_it_is_what_it_is}` (`arxiv-2502.11302`)
+# Concrete `Fin 2` Witness for `Remark 4.1` (`arxiv-2502.11302`)
 
 Constructs an active `Fin 2` `IsAlgoRun` satisfying `AssumptionErr0`, `AssumptionBounded`, and
 `AssumptionSBounded` where all step-1 evaluation errors vanish and `E_1^{m,1} = 0`, yet
@@ -27,11 +27,11 @@ Constructs an active `Fin 2` `IsAlgoRun` satisfying `AssumptionErr0`, `Assumptio
 
 ## Source correspondence
 
-* `body.tex`, `Remark \ref{rem.ugly_but_it_is_what_it_is}`
+* `body.tex`, `Remark 4.1`
   (`body.tex:748-750`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set
 open scoped BigOperators InnerProductSpace Matrix.Norms.L2Operator MatrixOrder Topology
@@ -127,7 +127,7 @@ private lemma rem_merit_eval (x : EuclideanSpace ℝ (Fin 2)) (hx : x ≠ 0) :
     add_zero]
   simp [remOFin2, remPFin2, onesVec_apply]
 
-/-- `Remark \ref{rem.ugly_but_it_is_what_it_is}` (second part): concrete `Fin 2` `IsAlgoRun`
+/-- `Remark 4.1` (second part): concrete `Fin 2` `IsAlgoRun`
 witness (also satisfying `AssumptionErr0`, `AssumptionBounded`, `AssumptionSBounded`) where at
 `k = 1`, all four step-1 evaluation errors (`epskf`, `epskc`, `epskg`, `epskJ`) vanish and
 `EkmOne ... 1 = 0`, yet `epsktau tauSeq tauBarSeq 1 ≠ 0` and `EkmTwo ... 1 ≠ 0` due to the
@@ -223,7 +223,7 @@ theorem exists_rem_ugly_witness_fin2 :
   have hrank : (combinedJac (0 : Matrix (Fin 2) (Fin 2) ℝ) (onesVec 2)).HasFullRowRank :=
     hasFullRowRank_combinedJac_of_pos _ fun _ ↦ by simp [onesVec_apply]
   have hBnd : AssumptionBounded remPFin2 remOFin2 1 zSeq vSeq (fun _ ↦ 0) (fun _ ↦ 1) :=
-    { block_form := fun _ ↦ ⟨1, onesVec 2, Matrix.isSymm_one, fun _ ↦ zero_lt_one,
+    { block_form := fun _ ↦ ⟨1, onesVec 2, Matrix.isSymm_one, fun _ ↦ by simp [onesVec_apply],
         rem_one_eq_hessianBlock⟩
       unique_sol_noisy := fun _ ↦ (existsUnique_perturbedNewtonSol_of_spd_null (by
         rw [NoisyOracle.barrierJac_def, primalS_mkPrimal]; exact hrank) (fun q _ ↦ hspd q)).2 _ _

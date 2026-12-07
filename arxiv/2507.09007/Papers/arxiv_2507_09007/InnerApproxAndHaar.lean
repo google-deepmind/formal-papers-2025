@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryan Martin, "Possibilistic inferential
-   models: a review", arXiv:2507.09007, https://arxiv.org/abs/2507.09007, DOI:
-   https://doi.org/10.1080/01621459.2025.2606127. Original paper copyright (c) 2025 the
+   models: a review", arXiv:2507.09007 (v2), https://arxiv.org/abs/2507.09007, DOI:
+   https://doi.org/10.1080/01621459.2025.2606127. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -37,7 +37,7 @@ import TauCeti.Probability.Distributions.Gaussian.Density
 This module proves the probabilistic Bernstein-von Mises theorems inherited by inner probabilistic
 approximations `Q_star` of `possibilisticIMContourOnTT` and identifies the right-Haar Bayesian
 posterior in invariant statistical models as an exact inner probabilistic approximation
-(`imreview.tex`, `arXiv:2507.09007`, Section 4.2):
+(`imreview.tex`, `arXiv:2507.09007v2`, Section 4.2):
 
 1. **Multivariate ellipsoidal inner-approximation BvM**: `observedEllipsoid`,
    `inner_approx_ellipsoid_prob_upper_tendsto`, and `inner_approx_ellipsoid_prob_tendsto`.
@@ -52,21 +52,21 @@ posterior in invariant statistical models as an exact inner probabilistic approx
 
 ## Main declarations
 
-- `Papers.«arxiv-2507.09007».observedEllipsoid`
-- `Papers.«arxiv-2507.09007».inner_approx_ellipsoid_prob_upper_tendsto`,
-  `Papers.«arxiv-2507.09007».inner_approx_ellipsoid_prob_tendsto`
-- `Papers.«arxiv-2507.09007».inner_approx_real_cdf_tendsto`
-- `Papers.«arxiv-2507.09007».rightHaarPosterior`,
-  `Papers.«arxiv-2507.09007».isProbabilityMeasure_rightHaarPosterior`,
-  `Papers.«arxiv-2507.09007».map_rightHaarPosterior_inv_mul_eq`,
-  `Papers.«arxiv-2507.09007».possibilisticIMContour_invariant_eq`,
-  `Papers.«arxiv-2507.09007».isInnerProbabilisticApprox_rightHaarPosterior`,
-  `Papers.«arxiv-2507.09007».isInnerProbabilisticApprox_gaussian_location`
+- `Papers.arxiv_2507_09007.observedEllipsoid`
+- `Papers.arxiv_2507_09007.inner_approx_ellipsoid_prob_upper_tendsto`,
+  `Papers.arxiv_2507_09007.inner_approx_ellipsoid_prob_tendsto`
+- `Papers.arxiv_2507_09007.inner_approx_real_cdf_tendsto`
+- `Papers.arxiv_2507_09007.rightHaarPosterior`,
+  `Papers.arxiv_2507_09007.isProbabilityMeasure_rightHaarPosterior`,
+  `Papers.arxiv_2507_09007.map_rightHaarPosterior_inv_mul_eq`,
+  `Papers.arxiv_2507_09007.possibilisticIMContour_invariant_eq`,
+  `Papers.arxiv_2507_09007.isInnerProbabilisticApprox_rightHaarPosterior`,
+  `Papers.arxiv_2507_09007.isInnerProbabilisticApprox_gaussian_location`
 
 ## Source correspondence
 
-Corresponds to `imreview.tex` (`arXiv:2507.09007`):
-- Section 4.2 (`imreview.tex:618, 725`): `inner_approx_ellipsoid_prob_upper_tendsto`,
+Corresponds to `imreview.tex` (`arXiv:2507.09007v2`):
+- Section 4.2 (`imreview.tex:689`): `inner_approx_ellipsoid_prob_upper_tendsto`,
   `inner_approx_ellipsoid_prob_tendsto`, `inner_approx_real_cdf_tendsto`,
   `rightHaarPosterior`, `isInnerProbabilisticApprox_rightHaarPosterior`,
   `isInnerProbabilisticApprox_gaussian_location`.
@@ -1225,7 +1225,7 @@ theorem possibilisticIMContour_invariant_eq {G : Type*} [Group G] [TopologicalSp
     ext u; simp [inv_mul_cancel_left]
   rw [hset, Measure.real, Measure.map_apply (measurable_const_mul θ) hm, hpre, Measure.real]
 
-/-- **Right-Haar Posterior = Exact Inner Probabilistic Approximation (`arXiv:2507.09007`, Section
+/-- **Right-Haar Posterior = Exact Inner Probabilistic Approximation (`arXiv:2507.09007v2`, Section
 4.2)**: in any invariant locally compact second-countable group model `P θ = P_e.map (θ * ·)` with
 `p θ z = f₀ (θ⁻¹ * z)` and atomless reference law `P_e.map f₀`, `rightHaarPosterior ν f₀ z`
 satisfies `IsInnerProbabilisticApprox (possibilisticIMContour P p) z (rightHaarPosterior ν f₀ z)`

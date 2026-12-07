@@ -207,25 +207,27 @@ private lemma ce3X_succ_one (k : ℕ) : ce3X (k + 1) 1 = (1 / 2 : ℝ) * ce3X k 
   have h1 : (-(↑(k + 1) : ℤ)) = (-(k : ℤ)) - 1 := by push_cast; omega
   rw [h1, zpow_sub_one₀ (by norm_num : (2 : ℝ) ≠ 0)]; ring
 
+private lemma ce3Problem_hasGradientAt_f (x : EuclideanSpace ℝ (Fin 2)) :
+    HasGradientAt ce3Problem.f (WithLp.toLp 2 ![4 * x 0, 0]) x := by
+  rw [hasGradientAt_iff_hasFDerivAt]
+  dsimp only [ce3Problem]
+  have hproj : HasFDerivAt (fun z : EuclideanSpace ℝ (Fin 2) ↦ z 0)
+      (PiLp.proj 2 (𝕜 := ℝ) (fun _ : Fin 2 ↦ ℝ) 0) x :=
+    (PiLp.proj 2 (𝕜 := ℝ) (fun _ : Fin 2 ↦ ℝ) 0).hasFDerivAt
+  have hpow := (hproj.pow 2).const_mul (2 : ℝ)
+  convert hpow using 1
+  ext v
+  simp only [InnerProductSpace.toDual_apply_apply, eucl2_inner, smul_apply, PiLp.proj_apply,
+    smul_eq_mul, nsmul_eq_mul, Nat.cast_ofNat, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one]
+  ring
+
 private lemma ce3Problem_grad_f (x : EuclideanSpace ℝ (Fin 2)) :
-    gradient ce3Problem.f x = WithLp.toLp 2 ![4 * x 0, 0] := by
-  have h : HasGradientAt ce3Problem.f (WithLp.toLp 2 ![4 * x 0, 0]) x := by
-    rw [hasGradientAt_iff_hasFDerivAt]
-    dsimp only [ce3Problem]
-    have hproj : HasFDerivAt (fun z : EuclideanSpace ℝ (Fin 2) ↦ z 0)
-        (PiLp.proj 2 (𝕜 := ℝ) (fun _ : Fin 2 ↦ ℝ) 0) x :=
-      (PiLp.proj 2 (𝕜 := ℝ) (fun _ : Fin 2 ↦ ℝ) 0).hasFDerivAt
-    have hpow := (hproj.pow 2).const_mul (2 : ℝ)
-    convert hpow using 1
-    ext v
-    simp only [InnerProductSpace.toDual_apply_apply, eucl2_inner, smul_apply, PiLp.proj_apply,
-      smul_eq_mul, nsmul_eq_mul, Nat.cast_ofNat, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_fin_one]
-    ring
-  exact h.gradient
+    gradient ce3Problem.f x = WithLp.toLp 2 ![4 * x 0, 0] :=
+  (ce3Problem_hasGradientAt_f x).gradient
 
 private lemma ce3Problem_linAugLag_zero (x xBar : EuclideanSpace ℝ (Fin 2)) :
-    ce3Problem.linAugLag 1100 x 0 0 xBar 0 =
+    ce3Problem.linAugLag 2500 x 0 0 xBar 0 =
       ((2 * (xBar 0) ^ 2 + 4 * xBar 0 * (x 0 - xBar 0) : ℝ) : EReal) := by
   rw [ConstrainedOptProblem.linAugLag_def]
   have hgf := ce3Problem_grad_f xBar
@@ -247,7 +249,7 @@ private lemma ce3Problem_linAugLag_zero (x xBar : EuclideanSpace ℝ (Fin 2)) :
 
 /-- The sequence `(ce3X, ce3Y, ce3Lam)` satisfies all fields of `IsILADMMSeq` for `ce3Problem`. -/
 theorem ce3Problem_isILADMMSeq :
-    ce3Problem.IsILADMMSeq 1100 (12 / 101) 32 (12 / 101) 32 1
+    ce3Problem.IsILADMMSeq 2500 (12 / 101) 32 (12 / 101) 32 1
       ce3X ce3Y ce3Lam (fun _ ↦ 12 / 101) (fun _ ↦ 32) where
   rho_pos := by norm_num
   beta0_pos := by norm_num
@@ -263,10 +265,10 @@ theorem ce3Problem_isILADMMSeq :
     set q : EuclideanSpace ℝ (Fin 2) → ℝ := fun x' ↦
       2 * (ce3X k 0) ^ 2 + 4 * ce3X k 0 * (x' 0 - ce3X k 0) +
         (12 / 101 : ℝ) / 2 * ‖x' - ce3X k‖ ^ 2
-    have hfun : (fun x' ↦ ce3Problem.linAugLag 1100 x' (ce3Y k) (ce3Lam k) (ce3X k) (ce3Y k) +
+    have hfun : (fun x' ↦ ce3Problem.linAugLag 2500 x' (ce3Y k) (ce3Lam k) (ce3X k) (ce3Y k) +
         (((12 / 101 : ℝ) / 2 * ‖x' - ce3X k‖ ^ 2 : ℝ) : EReal)) = fun x' ↦ (q x' : EReal) := by
       ext x'
-      change ce3Problem.linAugLag 1100 x' 0 0 (ce3X k) 0 + _ = _
+      change ce3Problem.linAugLag 2500 x' 0 0 (ce3X k) 0 + _ = _
       rw [ce3Problem_linAugLag_zero, ← EReal.coe_add]
     have hder : HasFDerivAt q (innerSL ℝ s) (ce3X (k + 1)) := by
       have hproj : HasFDerivAt (fun x' : EuclideanSpace ℝ (Fin 2) ↦ x' 0)
@@ -316,8 +318,8 @@ theorem ce3Problem_isILADMMSeq :
     have hdF : fderiv ℝ ce3Problem.F (ce3X k) = 0 := by
       dsimp only [ce3Problem]; exact fderiv_const_zero (ce3X k)
     have hgf := ce3Problem_grad_f (ce3X k)
-    change ce3Problem.psiRho 1100 (ce3X (k + 1)) 0 0 -
-        ce3Problem.linearizePsi 1100 (ce3X (k + 1)) 0 0 (ce3X k) ≤
+    change ce3Problem.psiRho 2500 (ce3X (k + 1)) 0 0 -
+        ce3Problem.linearizePsi 2500 (ce3X (k + 1)) 0 0 (ce3X k) ≤
       12 / 101 / 4 * ‖ce3X (k + 1) - ce3X k‖ ^ 2
     rw [ConstrainedOptProblem.linearizePsi_def, ConstrainedOptProblem.psiRho_def,
       ConstrainedOptProblem.psiRho_def, ConstrainedOptProblem.gradXPsiRho_def,
@@ -332,16 +334,16 @@ theorem ce3Problem_isILADMMSeq :
       12 / 101 / 4 * ((1 / 2 * a - a) ^ 2 + (1 / 2 * (10 * a) - 10 * a) ^ 2)
     nlinarith [sq_nonneg a]
   step4_descent := fun k ↦ by
-    change ce3Problem.linAugLag 1100 (ce3X (k + 1)) 0 0 (ce3X k) 0 + _ ≤
-      ce3Problem.linAugLag 1100 (ce3X k) 0 0 (ce3X k) 0
+    change ce3Problem.linAugLag 2500 (ce3X (k + 1)) 0 0 (ce3X k) 0 + _ ≤
+      ce3Problem.linAugLag 2500 (ce3X k) 0 0 (ce3X k) 0
     rw [ce3Problem_linAugLag_zero, ce3Problem_linAugLag_zero, ← EReal.coe_add,
       EReal.coe_le_coe_iff, eucl2_norm_sq, PiLp.sub_apply, PiLp.sub_apply,
       ce3X_succ_zero, ce3X_succ_one, ce3X_apply_zero, ce3X_apply_one]
     set a : ℝ := (2 : ℝ) ^ (-(k : ℤ))
     nlinarith [sq_nonneg a]
   step5_min := fun k y' _ ↦ by
-    change ce3Problem.linAugLag 1100 (ce3X (k + 1)) 0 0 (ce3X (k + 1)) 0 + _ ≤
-      ce3Problem.linAugLag 1100 (ce3X (k + 1)) y' 0 (ce3X (k + 1)) 0 + _
+    change ce3Problem.linAugLag 2500 (ce3X (k + 1)) 0 0 (ce3X (k + 1)) 0 + _ ≤
+      ce3Problem.linAugLag 2500 (ce3X (k + 1)) y' 0 (ce3X (k + 1)) 0 + _
     have hdF : fderiv ℝ ce3Problem.F (ce3X (k + 1)) = 0 := by
       dsimp only [ce3Problem]; exact fderiv_const_zero (ce3X (k + 1))
     have hgh : gradient ce3Problem.h (0 : EuclideanSpace ℝ (Fin 1)) = 0 := by
@@ -361,18 +363,22 @@ theorem ce3Problem_isILADMMSeq :
   step6_dual := fun k ↦ by simp [ce3Lam, ce3Y, ConstrainedOptProblem.residual_def, ce3Problem]
 
 /-- `ce3Problem` satisfies the smoothness and full-row-rank assumption on
-`closedBall 0 20 × closedBall 0 1` with `σ = 1`, `Lf = 4`, `Lh = 1`, `LF = 1`. -/
+`closedBall 0 20 × closedBall 0 1` with `σ = 1`, `Lf = 4`, `Lh = 16`, `LF = 1`
+(compatible with Remark 2's `θ = 32 ≤ 2 L_h`). -/
 theorem ce3Problem_satisfiesSmoothAssump :
     ce3Problem.SatisfiesSmoothAssump
-      (Metric.closedBall 0 20) (Metric.closedBall 0 1) 1 4 1 1 where
+      (Metric.closedBall 0 20) (Metric.closedBall 0 1) 1 4 16 1 where
   compact_Sx := isCompact_closedBall 0 20
   Sx_sub_dom := fun _ _ ↦ by simp [Convex.mem_effectiveDomain_iff, ce3Problem]
   compact_Sy := isCompact_closedBall 0 1
   Sy_sub_Y := fun _ _ ↦ trivial
   sigma_pos := one_pos
   Lf_pos := by norm_num
-  Lh_pos := one_pos
+  Lh_pos := by norm_num
   LF_pos := one_pos
+  diff_f := fun x _ ↦ (ce3Problem_hasGradientAt_f x).differentiableAt
+  diff_h := fun _ _ ↦ differentiableAt_const _
+  diff_F := fun _ _ ↦ differentiableAt_const _
   lip_grad_f := fun x _ x' _ ↦ by
     rw [ce3Problem_grad_f x, ce3Problem_grad_f x']
     have hsq : ‖WithLp.toLp 2 ![4 * x 0, (0 : ℝ)] - WithLp.toLp 2 ![4 * x' 0, (0 : ℝ)]‖ ^ 2 ≤
@@ -385,7 +391,8 @@ theorem ce3Problem_satisfiesSmoothAssump :
       WithLp.toLp 2 ![4 * x' 0, (0 : ℝ)]), norm_nonneg (x - x')]
   lip_grad_h := fun y _ y' _ ↦ by
     dsimp only [ce3Problem]
-    rw [gradient_const_zero y, gradient_const_zero y']; simp [norm_nonneg]
+    rw [gradient_const_zero y, gradient_const_zero y', sub_self, norm_zero]
+    positivity
   lip_fderiv_F := fun x _ x' _ ↦ by
     dsimp only [ce3Problem]; rw [fderiv_const_zero x, fderiv_const_zero x']; simp [norm_nonneg]
   sigma_le := by
@@ -402,8 +409,8 @@ theorem ce3Problem_hasUniformTransversality :
     ce3Problem.HasUniformTransversality (Metric.closedBall 0 1) 1 :=
   hasUniformTransversality_univ_one_one ce3Problem one_pos rfl rfl (Metric.closedBall 0 1)
 
-/-- Penalty-threshold satisfaction `rhoThreshold 32 1 1 32 1 = 1089 ≤ 1100`. -/
-theorem ce3_rhoThreshold_le : rhoThreshold 32 1 1 32 1 ≤ 1100 := by
+/-- Penalty-threshold satisfaction `rhoThreshold 32 16 1 32 1 = 2304 ≤ 2500`. -/
+theorem ce3_rhoThreshold_le : rhoThreshold 32 16 1 32 1 ≤ 2500 := by
   rw [rhoThreshold_def]; norm_num
 
 /-- Every iterate `(ce3X k, ce3Y k)` lies in `closedBall 0 20 × closedBall 0 1`. -/
@@ -522,11 +529,11 @@ private lemma lyapCLM_gamma_apply {n p m : ℕ} (u : LyapunovSpace n p m) :
 
 private noncomputable def ce3LyapReal (u : LyapunovSpace 2 1 1) : ℝ :=
   2 * (lyapCLM_x0 (0 : Fin 2) u) ^ 2 + lyapCLM_lam 0 u * lyapCLM_y 0 u +
-    550 * (lyapCLM_y 0 u) ^ 2 +
+    1250 * (lyapCLM_y 0 u) ^ 2 +
     lyapCLM_gamma u / 2 * (lyapCLM_y 0 u - lyapCLM_yBar 0 u) ^ 2
 
 private lemma ce3Problem_lyapunovFun_eq (u : LyapunovSpace 2 1 1) :
-    ce3Problem.lyapunovFun 1100 u = (ce3LyapReal u : EReal) := by
+    ce3Problem.lyapunovFun 2500 u = (ce3LyapReal u : EReal) := by
   rw [ConstrainedOptProblem.lyapunovFun_def, ConstrainedOptProblem.augLag_def,
     ConstrainedOptProblem.psiRho_def, ConstrainedOptProblem.residual_def]
   simp only [ce3Problem, VariationalAnalysis.charIndicator_of_mem (Set.mem_univ _),
@@ -555,7 +562,7 @@ private lemma ce3LyapReal_gradVec_hasFDerivAt (u : LyapunovSpace 2 1 1) :
     let g0 := lyapGamma u
     let gradVec : LyapunovSpace 2 1 1 :=
       lyapMk (pdMk (WithLp.toLp 2 ![4 * x0, 0])
-          ((l0 + 1100 * y0 + g0 * (y0 - yb0)) • EuclideanSpace.single 0 1)
+          ((l0 + 2500 * y0 + g0 * (y0 - yb0)) • EuclideanSpace.single 0 1)
           (y0 • EuclideanSpace.single 0 1))
         ((-g0 * (y0 - yb0)) • EuclideanSpace.single 0 1)
         ((y0 - yb0) ^ 2 / 2)
@@ -563,14 +570,14 @@ private lemma ce3LyapReal_gradVec_hasFDerivAt (u : LyapunovSpace 2 1 1) :
   intro x0 y0 l0 yb0 g0 gradVec
   have hfun : ce3LyapReal = fun v : LyapunovSpace 2 1 1 ↦
       2 * (lyapCLM_x0 (0 : Fin 2) v) ^ 2 + lyapCLM_lam 0 v * lyapCLM_y 0 v +
-        550 * (lyapCLM_y 0 v) ^ 2 +
+        1250 * (lyapCLM_y 0 v) ^ 2 +
         (1 / 2 * lyapCLM_gamma v) * (lyapCLM_y 0 v - lyapCLM_yBar 0 v) ^ 2 := by
     ext v; unfold ce3LyapReal; ring
   rw [hfun]
   have hx0 := ((lyapCLM_x0 (n := 2) (p := 1) (m := 1) 0).hasFDerivAt (x := u).pow 2).const_mul 2
   have hly := (lyapCLM_lam (n := 2) (p := 1) (m := 1) 0).hasFDerivAt (x := u) |>.mul
     ((lyapCLM_y (n := 2) (p := 1) (m := 1) 0).hasFDerivAt (x := u))
-  have hy0 := ((lyapCLM_y (n := 2) (p := 1) (m := 1) 0).hasFDerivAt (x := u).pow 2).const_mul 550
+  have hy0 := ((lyapCLM_y (n := 2) (p := 1) (m := 1) 0).hasFDerivAt (x := u).pow 2).const_mul 1250
   have hsub := ((lyapCLM_y (n := 2) (p := 1) (m := 1) 0).hasFDerivAt (x := u)).sub
     ((lyapCLM_yBar (n := 2) (p := 1) (m := 1) 0).hasFDerivAt (x := u))
   have hterm4 := ((lyapCLM_gamma (n := 2) (p := 1) (m := 1)).hasFDerivAt (x := u).const_mul
@@ -586,11 +593,11 @@ private lemma ce3LyapReal_gradVec_hasFDerivAt (u : LyapunovSpace 2 1 1) :
     lyapCLM_gamma_apply, PiLp.smul_apply, PiLp.single_apply, ite_true, mul_one,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
   change 4 * x0 * pdX (lyapZ w) 0 + 0 * pdX (lyapZ w) 1 +
-      (l0 + 1100 * y0 + g0 * (y0 - yb0)) * pdY (lyapZ w) 0 + y0 * pdLam (lyapZ w) 0 +
+      (l0 + 2500 * y0 + g0 * (y0 - yb0)) * pdY (lyapZ w) 0 + y0 * pdLam (lyapZ w) 0 +
       (-g0 * (y0 - yb0)) * lyapYBar w 0 + (y0 - yb0) ^ 2 / 2 * lyapGamma w =
     2 * (2 * x0 ^ (2 - 1) * pdX (lyapZ w) 0) +
       (l0 * pdY (lyapZ w) 0 + y0 * pdLam (lyapZ w) 0) +
-      550 * (2 * y0 ^ (2 - 1) * pdY (lyapZ w) 0) +
+      1250 * (2 * y0 ^ (2 - 1) * pdY (lyapZ w) 0) +
       (1 / 2 * g0 * (2 * (y0 - yb0) ^ (2 - 1) * (pdY (lyapZ w) 0 - lyapYBar w 0)) +
         (y0 - yb0) ^ 2 * (1 / 2 * lyapGamma w))
   ring
@@ -602,7 +609,7 @@ private lemma ce3LyapReal_grad_sq_ge {u : LyapunovSpace 2 1 1} (hγ : 4 ≤ lyap
   set l0 : ℝ := pdLam (lyapZ u) 0
   set yb0 : ℝ := lyapYBar u 0
   set g0 : ℝ := lyapGamma u
-  set a : ℝ := l0 + 1100 * y0 + g0 * (y0 - yb0)
+  set a : ℝ := l0 + 2500 * y0 + g0 * (y0 - yb0)
   set b : ℝ := y0
   set c : ℝ := y0 - yb0
   set gradVec : LyapunovSpace 2 1 1 :=
@@ -621,16 +628,16 @@ private lemma ce3LyapReal_grad_sq_ge {u : LyapunovSpace 2 1 1} (hγ : 4 ≤ lyap
     simp only [PiLp.smul_apply, PiLp.single_apply, ite_true, mul_one, smul_eq_mul,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
     nlinarith [sq_nonneg ‖c ^ 2 / 2‖]
-  have hl0_eq : l0 = a - 1100 * b - g0 * c := by dsimp [a, b, c]; ring
-  have hval : ce3LyapReal u = 2 * x0 ^ 2 + a * b - 550 * b ^ 2 - g0 * b * c + g0 / 2 * c ^ 2 := by
+  have hl0_eq : l0 = a - 2500 * b - g0 * c := by dsimp [a, b, c]; ring
+  have hval : ce3LyapReal u = 2 * x0 ^ 2 + a * b - 1250 * b ^ 2 - g0 * b * c + g0 / 2 * c ^ 2 := by
     rw [ce3LyapReal, lyapCLM_x0_apply, lyapCLM_lam_apply, lyapCLM_y_apply, lyapCLM_yBar_apply,
       lyapCLM_gamma_apply]
-    change 2 * x0 ^ 2 + l0 * y0 + 550 * y0 ^ 2 + g0 / 2 * (y0 - yb0) ^ 2 = _
+    change 2 * x0 ^ 2 + l0 * y0 + 1250 * y0 ^ 2 + g0 / 2 * (y0 - yb0) ^ 2 = _
     rw [hl0_eq]; dsimp [b, c]; ring
   have hsos :
       ((4 * x0) ^ 2 + a ^ 2 + b ^ 2 + (-g0 * c) ^ 2) -
-        4 * (2 * x0 ^ 2 + a * b - 550 * b ^ 2 - g0 * b * c + g0 / 2 * c ^ 2) =
-      8 * x0 ^ 2 + (a - 2 * b) ^ 2 + 2 * (2 * b + g0 / 2 * c) ^ 2 + 2189 * b ^ 2 +
+        4 * (2 * x0 ^ 2 + a * b - 1250 * b ^ 2 - g0 * b * c + g0 / 2 * c ^ 2) =
+      8 * x0 ^ 2 + (a - 2 * b) ^ 2 + 2 * (2 * b + g0 / 2 * c) ^ 2 + 4989 * b ^ 2 +
         1 / 2 * g0 * (g0 - 4) * c ^ 2 := by ring
   have hnonneg : 0 ≤ 1 / 2 * g0 * (g0 - 4) * c ^ 2 := by
     have hg0 : 0 ≤ g0 := by dsimp [g0]; linarith
@@ -640,15 +647,15 @@ private lemma ce3LyapReal_grad_sq_ge {u : LyapunovSpace 2 1 1} (hγ : 4 ≤ lyap
   nlinarith [hv_sq, hsos, hnonneg, sq_nonneg x0, sq_nonneg (a - 2 * b),
     sq_nonneg (2 * b + g0 / 2 * c), sq_nonneg b]
 
-/-- The Lyapunov potential `ce3Problem.lyapunovFun 1100` satisfies the subdifferential KL
+/-- The Lyapunov potential `ce3Problem.lyapunovFun 2500` satisfies the subdifferential KL
 inequality on `{u | 4 ≤ lyapGamma u}` at level `0` with horizon `1` and desingularizing function
 `s ↦ √s = TauCeti.lojasiewiczProfile (1/2) (1/2) s` (`ν = 1/2`). -/
 theorem ce3Problem_satisfiesSubdiffKLOn :
-    VariationalAnalysis.SatisfiesSubdiffKLOn (ce3Problem.lyapunovFun 1100)
+    VariationalAnalysis.SatisfiesSubdiffKLOn (ce3Problem.lyapunovFun 2500)
       {u | 4 ≤ lyapGamma u} 0 1 (TauCeti.lojasiewiczProfile (1 / 2) (1 / 2)) := by
   refine ⟨TauCeti.isDesingularizingOn_lojasiewiczProfile one_pos (by norm_num)
     ⟨by norm_num, by norm_num⟩, fun u hu _ _ hval ξ hξ ↦ ?_⟩
-  have hfun : ce3Problem.lyapunovFun 1100 = fun w ↦ (ce3LyapReal w : EReal) :=
+  have hfun : ce3Problem.lyapunovFun 2500 = fun w ↦ (ce3LyapReal w : EReal) :=
     funext ce3Problem_lyapunovFun_eq
   rw [hfun] at hξ hval ⊢
   rw [VariationalAnalysis.limitingSubdiff_coe_eq_singleton_of_contDiffAt
@@ -687,18 +694,18 @@ theorem ce3_kl_mem_nhds :
 theorem counterexample_theorem3_dropped_const (k₁ : ℕ) (_hk₁ : 1 ≤ k₁) (cBar : ℝ)
     (hcBar : 0 < cBar) :
     ∀ k, (k = k₁ ∨ k = k₁ + 1) →
-      Real.sqrt (ce3Problem.lyapunovReal 1100 (ce3X k₁) 0 0 0 8) /
+      Real.sqrt (ce3Problem.lyapunovReal 2500 (ce3X k₁) 0 0 0 8) /
           Real.sqrt ((1 + cBar *
-            (ce3Problem.lyapunovReal 1100 (ce3X k₁) 0 0 0 8) ^ (2 * (1 / 2 : ℝ) - 1)) ^
+            (ce3Problem.lyapunovReal 2500 (ce3X k₁) 0 0 0 8) ^ (2 * (1 / 2 : ℝ) - 1)) ^
               (k - k₁)) <
         ‖pdMk (ce3X k) (ce3Y k) (ce3Lam k) - 0‖ := by
   set a : ℝ := (2 : ℝ) ^ (-(k₁ : ℤ))
   have ha : 0 < a := by positivity
-  have hE : ce3Problem.lyapunovReal 1100 (ce3X k₁) 0 0 0 8 = 2 * a ^ 2 := by
+  have hE : ce3Problem.lyapunovReal 2500 (ce3X k₁) 0 0 0 8 = 2 * a ^ 2 := by
     rw [ConstrainedOptProblem.lyapunovReal_def, ConstrainedOptProblem.augLagReal_def,
       ConstrainedOptProblem.psiRho_def, ConstrainedOptProblem.residual_def]
     simp [ce3Problem, ce3X_apply_zero, a]
-  have hsqrtE : Real.sqrt (ce3Problem.lyapunovReal 1100 (ce3X k₁) 0 0 0 8) =
+  have hsqrtE : Real.sqrt (ce3Problem.lyapunovReal 2500 (ce3X k₁) 0 0 0 8) =
       Real.sqrt 2 * a := by
     rw [hE, Real.sqrt_mul (by norm_num), Real.sqrt_sq ha.le]
   have hexp : (2 * (1 / 2 : ℝ) - 1) = 0 := by norm_num

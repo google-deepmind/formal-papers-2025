@@ -20,8 +20,8 @@ import Mathlib.Data.Fintype.Prod
 # Vardi–Wolper LTL to Nondeterministic Büchi Automaton Translation
 
 This module constructs, for every LTL formula `φ`, a finite-state nondeterministic Büchi automaton
-`vwNBA φ` (`Cslib.Automata.NA.Buchi`) over the alphabet `Set AP` with at most
-`(φ.length + 1) * 2 ^ φ.length` states recognizing `φ.wordLanguage`. Together with
+`vwNBA φ` (`Cslib.Automata.NA.Buchi`) over the finite alphabet `Finset AP` with at most
+`(φ.length + 1) * 2 ^ φ.length` states recognizing `φ.wordFinLanguage`. Together with
 `SafraDeterminization`, this proves Theorem 1 (`main.tex:397-399`) unconditionally under standard
 Lean axioms.
 
@@ -29,13 +29,13 @@ Lean axioms.
 
 * `Papers.arxiv_2508_07963.LTLFormula.subformulas`: finite set of subformulas of `φ`.
 * `Papers.arxiv_2508_07963.VWState`: states of the degeneralized Vardi–Wolper Büchi automaton.
-* `Papers.arxiv_2508_07963.vwNBA`: the Vardi–Wolper nondeterministic Büchi automaton for `φ`.
+* `Papers.arxiv_2508_07963.vwNBA`: the computable Vardi–Wolper Büchi automaton for `φ`.
 
 ## Main results
 
 * `Papers.arxiv_2508_07963.card_vwState_le`:
   `Fintype.card (VWState φ) ≤ (φ.length + 1) * 2 ^ φ.length`.
-* `Papers.arxiv_2508_07963.vwNBA_language_eq`: `ωAcceptor.language (vwNBA φ) = φ.wordLanguage`.
+* `Papers.arxiv_2508_07963.vwNBA_language_eq`: `ωAcceptor.language (vwNBA φ) = φ.wordFinLanguage`.
 -/
 
 public section
@@ -232,8 +232,8 @@ theorem card_vwState_le (φ : LTLFormula AP) :
     Nat.pow_le_pow_right (by omega) φ.card_subformulas_le
   exact Nat.mul_le_mul h1 h2
 
-/-- Local propositional consistency of a valuation `v` with letter `σ : Set AP`. -/
-def IsLocallyConsistent (φ : LTLFormula AP) (v : SubVal φ) (σ : Set AP) : Prop :=
+/-- Local propositional consistency of a valuation `v` with letter `σ : Finset AP`. -/
+def IsLocallyConsistent (φ : LTLFormula AP) (v : SubVal φ) (σ : Finset AP) : Prop :=
   (∀ (p : AP) (h : LTLFormula.atom p ∈ φ.subformulas), v ⟨.atom p, h⟩ = true ↔ p ∈ σ) ∧
   (∀ (ψ : LTLFormula AP) (h : LTLFormula.not ψ ∈ φ.subformulas),
     v ⟨.not ψ, h⟩ = !v ⟨ψ, LTLFormula.subformulas_not_mem h⟩) ∧
@@ -246,6 +246,60 @@ def IsLocallyConsistent (φ : LTLFormula AP) (v : SubVal φ) (σ : Set AP) : Pro
       (v ⟨ψ₁, (LTLFormula.subformulas_or_mem h).1⟩ ||
        v ⟨ψ₂, (LTLFormula.subformulas_or_mem h).2⟩))
 
+/-- Boolean check of local consistency for a subformula `ψ ∈ φ.subformulas`. -/
+def checkLocalSub (φ : LTLFormula AP) (v : SubVal φ) (σ : Finset AP) :
+    (ψ : LTLFormula AP) → ψ ∈ φ.subformulas → Bool
+  | .atom p, h => v ⟨.atom p, h⟩ == decide (p ∈ σ)
+  | .not ψ, h => v ⟨.not ψ, h⟩ == !v ⟨ψ, LTLFormula.subformulas_not_mem h⟩
+  | .and ψ₁ ψ₂, h =>
+    v ⟨.and ψ₁ ψ₂, h⟩ ==
+      (v ⟨ψ₁, (LTLFormula.subformulas_and_mem h).1⟩ &&
+       v ⟨ψ₂, (LTLFormula.subformulas_and_mem h).2⟩)
+  | .or ψ₁ ψ₂, h =>
+    v ⟨.or ψ₁ ψ₂, h⟩ ==
+      (v ⟨ψ₁, (LTLFormula.subformulas_or_mem h).1⟩ ||
+       v ⟨ψ₂, (LTLFormula.subformulas_or_mem h).2⟩)
+  | .next _, _ => true
+  | .strongUntil _ _, _ => true
+
+/-- Equivalence between `IsLocallyConsistent` and `checkLocalSub` on all subformulas. -/
+theorem isLocallyConsistent_iff_forall (φ : LTLFormula AP) (v : SubVal φ) (σ : Finset AP) :
+    IsLocallyConsistent φ v σ ↔
+      ∀ x : { ψ : LTLFormula AP // ψ ∈ φ.subformulas }, checkLocalSub φ v σ x.1 x.2 = true := by
+  constructor
+  · rintro ⟨ha, hn, hand, hor⟩ ⟨ψ, hψ⟩
+    cases ψ with
+    | atom p =>
+      simp only [checkLocalSub, beq_iff_eq]
+      exact Bool.eq_iff_iff.mpr ((ha p hψ).trans decide_eq_true_iff.symm)
+    | not χ =>
+      simp [checkLocalSub, hn χ hψ]
+    | and ψ₁ ψ₂ =>
+      simp [checkLocalSub, hand ψ₁ ψ₂ hψ]
+    | or ψ₁ ψ₂ =>
+      simp [checkLocalSub, hor ψ₁ ψ₂ hψ]
+    | next _ => rfl
+    | strongUntil _ _ => rfl
+  · intro hall
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · intro p hp
+      have h := hall ⟨.atom p, hp⟩
+      simp only [checkLocalSub, beq_iff_eq] at h
+      rw [h, decide_eq_true_iff]
+    · intro ψ hψ
+      have h := hall ⟨.not ψ, hψ⟩
+      simpa [checkLocalSub] using h
+    · intro ψ₁ ψ₂ hψ
+      have h := hall ⟨.and ψ₁ ψ₂, hψ⟩
+      simpa [checkLocalSub] using h
+    · intro ψ₁ ψ₂ hψ
+      have h := hall ⟨.or ψ₁ ψ₂, hψ⟩
+      simpa [checkLocalSub] using h
+
+instance instDecidableIsLocallyConsistent (φ : LTLFormula AP) (v : SubVal φ) (σ : Finset AP) :
+    Decidable (IsLocallyConsistent φ v σ) :=
+  decidable_of_iff _ (isLocallyConsistent_iff_forall φ v σ).symm
+
 /-- Temporal step consistency between consecutive subformula valuations `v` and `v'`. -/
 def IsStepConsistent (φ : LTLFormula AP) (v v' : SubVal φ) : Prop :=
   (∀ (ψ : LTLFormula AP) (h : LTLFormula.next ψ ∈ φ.subformulas),
@@ -255,6 +309,46 @@ def IsStepConsistent (φ : LTLFormula AP) (v v' : SubVal φ) : Prop :=
       (v ⟨ψ₂, (LTLFormula.subformulas_strongUntil_mem h).2⟩ ||
        (v ⟨ψ₁, (LTLFormula.subformulas_strongUntil_mem h).1⟩ &&
         v' ⟨.strongUntil ψ₁ ψ₂, h⟩)))
+
+/-- Boolean check of temporal step consistency for a subformula `ψ ∈ φ.subformulas`. -/
+def checkStepSub (φ : LTLFormula AP) (v v' : SubVal φ) :
+    (ψ : LTLFormula AP) → ψ ∈ φ.subformulas → Bool
+  | .next ψ, h => v ⟨.next ψ, h⟩ == v' ⟨ψ, LTLFormula.subformulas_next_mem h⟩
+  | .strongUntil ψ₁ ψ₂, h =>
+    v ⟨.strongUntil ψ₁ ψ₂, h⟩ ==
+      (v ⟨ψ₂, (LTLFormula.subformulas_strongUntil_mem h).2⟩ ||
+       (v ⟨ψ₁, (LTLFormula.subformulas_strongUntil_mem h).1⟩ &&
+        v' ⟨.strongUntil ψ₁ ψ₂, h⟩))
+  | .atom _, _ => true
+  | .not _, _ => true
+  | .and _ _, _ => true
+  | .or _ _, _ => true
+
+/-- Equivalence between `IsStepConsistent` and `checkStepSub` on all subformulas. -/
+theorem isStepConsistent_iff_forall (φ : LTLFormula AP) (v v' : SubVal φ) :
+    IsStepConsistent φ v v' ↔
+      ∀ x : { ψ : LTLFormula AP // ψ ∈ φ.subformulas }, checkStepSub φ v v' x.1 x.2 = true := by
+  constructor
+  · rintro ⟨hnext, hunt⟩ ⟨ψ, hψ⟩
+    cases ψ with
+    | next χ => simp [checkStepSub, hnext χ hψ]
+    | strongUntil ψ₁ ψ₂ => simp [checkStepSub, hunt ψ₁ ψ₂ hψ]
+    | atom _ => rfl
+    | not _ => rfl
+    | and _ _ => rfl
+    | or _ _ => rfl
+  · intro hall
+    refine ⟨?_, ?_⟩
+    · intro ψ hψ
+      have h := hall ⟨.next ψ, hψ⟩
+      simpa [checkStepSub] using h
+    · intro ψ₁ ψ₂ hψ
+      have h := hall ⟨.strongUntil ψ₁ ψ₂, hψ⟩
+      simpa [checkStepSub] using h
+
+instance instDecidableIsStepConsistent (φ : LTLFormula AP) (v v' : SubVal φ) :
+    Decidable (IsStepConsistent φ v v') :=
+  decidable_of_iff _ (isStepConsistent_iff_forall φ v v').symm
 
 /-- Whether valuation `v` fulfills the `i`-th until obligation `(ψ₁, ψ₂)` in `φ.untilList`. -/
 def UntilObligationMet (φ : LTLFormula AP) (v : SubVal φ) (i : Fin φ.untilList.length) : Bool :=
@@ -272,14 +366,27 @@ def nextCounter (φ : LTLFormula AP) (v : SubVal φ) (c : Fin (φ.untilList.leng
   else
     ⟨0, Nat.zero_lt_succ _⟩
 
-/-- The Vardi–Wolper nondeterministic Büchi automaton for an LTL formula `φ`. -/
-def vwNBA (φ : LTLFormula AP) : NA.Buchi (VWState φ) (Set AP) where
+/-- The Vardi–Wolper nondeterministic Büchi automaton for an LTL formula `φ` over `Finset AP`. -/
+def vwNBA (φ : LTLFormula AP) : NA.Buchi (VWState φ) (Finset AP) where
   Tr s σ s' :=
     IsLocallyConsistent φ s.1 σ ∧
     IsStepConsistent φ s.1 s'.1 ∧
     s'.2 = nextCounter φ s.1 s.2
   start := { s | s.1 ⟨φ, LTLFormula.mem_subformulas_self φ⟩ = true ∧ s.2.val = 0 }
   accept := { s | s.2.val = φ.untilList.length }
+
+instance instDecidableVWStart (φ : LTLFormula AP) : DecidablePred (· ∈ (vwNBA φ).start) :=
+  fun s => inferInstanceAs
+    (Decidable (s.1 ⟨φ, LTLFormula.mem_subformulas_self φ⟩ = true ∧ s.2.val = 0))
+
+instance instDecidableVWAccept (φ : LTLFormula AP) : DecidablePred (· ∈ (vwNBA φ).accept) :=
+  fun s => inferInstanceAs (Decidable (s.2.val = φ.untilList.length))
+
+instance instDecidableVWTr (φ : LTLFormula AP) (s : VWState φ) (σ : Finset AP)
+    (s' : VWState φ) : Decidable ((vwNBA φ).Tr s σ s') :=
+  inferInstanceAs
+    (Decidable (IsLocallyConsistent φ s.1 σ ∧
+      IsStepConsistent φ s.1 s'.1 ∧ s'.2 = nextCounter φ s.1 s.2))
 
 private lemma counter_le_nextCounter_add_one (φ : LTLFormula AP) (v : SubVal φ)
     (c : Fin (φ.untilList.length + 1)) :
@@ -298,7 +405,7 @@ private lemma counter_step_when_oblig_false (φ : LTLFormula AP) (v : SubVal φ)
     nextCounter φ v c = c := by
   simp [nextCounter, h, hf]
 
-private lemma frequently_untilObligationMet {φ : LTLFormula AP} {w : ωSequence (Set AP)}
+private lemma frequently_untilObligationMet {φ : LTLFormula AP} {w : ωSequence (Finset AP)}
     {ss : ωSequence (VWState φ)} (hrun : (vwNBA φ).Run w ss)
     (hacc : ∃ᶠ k in atTop, ss k ∈ (vwNBA φ).accept) (i : Fin φ.untilList.length) :
     ∃ᶠ k in atTop, UntilObligationMet φ (ss k).1 i = true := by
@@ -347,17 +454,17 @@ private lemma frequently_untilObligationMet {φ : LTLFormula AP} {w : ωSequence
   have hcm1 : (ss k1).2.val = φ.untilList.length := hk1acc
   omega
 
-private lemma run_val_iff_satWord {φ : LTLFormula AP} {w : ωSequence (Set AP)}
+private lemma run_val_iff_satWord {φ : LTLFormula AP} {w : ωSequence (Finset AP)}
     {ss : ωSequence (VWState φ)} (hrun : (vwNBA φ).Run w ss)
     (hacc : ∃ᶠ k in atTop, ss k ∈ (vwNBA φ).accept) :
     ∀ (ψ : LTLFormula AP) (hψ : ψ ∈ φ.subformulas) (k : ℕ),
-      (ss k).1 ⟨ψ, hψ⟩ = true ↔ ψ.SatWord (w.drop k) := by
+      (ss k).1 ⟨ψ, hψ⟩ = true ↔ ψ.SatWord ((LTLFormula.finWordToSetWord w).drop k) := by
   intro ψ
   induction ψ with
   | atom p =>
     intro hψ k
     have hloc := (hrun.trans k).1.1 p hψ
-    simpa [LTLFormula.satWord_atom, ωSequence.drop] using hloc
+    simpa [LTLFormula.satWord_atom, ωSequence.drop, LTLFormula.finWordToSetWord_apply] using hloc
   | not χ ih =>
     intro hψ k
     have hloc := (hrun.trans k).1.2.1 χ hψ
@@ -463,24 +570,24 @@ private lemma run_val_iff_satWord {φ : LTLFormula AP} {w : ωSequence (Set AP)}
         simp
 
 /-- Canonical subformula valuation induced by an infinite word `w` at step `k`. -/
-private noncomputable def canonVal (φ : LTLFormula AP) (w : ωSequence (Set AP)) (k : ℕ) :
+private noncomputable def canonVal (φ : LTLFormula AP) (w : ωSequence (Finset AP)) (k : ℕ) :
     SubVal φ := by
   classical
-  exact fun ψ => decide (ψ.1.SatWord (w.drop k))
+  exact fun ψ => decide (ψ.1.SatWord ((LTLFormula.finWordToSetWord w).drop k))
 
-private lemma canonVal_eq_true_iff (φ : LTLFormula AP) (w : ωSequence (Set AP)) (k : ℕ)
+private lemma canonVal_eq_true_iff (φ : LTLFormula AP) (w : ωSequence (Finset AP)) (k : ℕ)
     (ψ : { χ : LTLFormula AP // χ ∈ φ.subformulas }) :
-    canonVal φ w k ψ = true ↔ ψ.1.SatWord (w.drop k) := by
+    canonVal φ w k ψ = true ↔ ψ.1.SatWord ((LTLFormula.finWordToSetWord w).drop k) := by
   classical
   simp [canonVal]
 
 /-- Canonical counter trajectory driven by `canonVal`. -/
-private noncomputable def canonCounter (φ : LTLFormula AP) (w : ωSequence (Set AP)) :
+private noncomputable def canonCounter (φ : LTLFormula AP) (w : ωSequence (Finset AP)) :
     ℕ → Fin (φ.untilList.length + 1)
   | 0 => ⟨0, Nat.zero_lt_succ _⟩
   | k + 1 => nextCounter φ (canonVal φ w k) (canonCounter φ w k)
 
-private lemma canonCounter_reaches_accept (φ : LTLFormula AP) (w : ωSequence (Set AP))
+private lemma canonCounter_reaches_accept (φ : LTLFormula AP) (w : ωSequence (Finset AP))
     (k : ℕ) : ∃ m ≥ k, (canonCounter φ w m).val = φ.untilList.length := by
   suffices hstep : ∀ d : ℕ, ∀ k : ℕ, φ.untilList.length - (canonCounter φ w k).val ≤ d →
       ∃ m ≥ k, (canonCounter φ w m).val = φ.untilList.length by
@@ -502,7 +609,9 @@ private lemma canonCounter_reaches_accept (φ : LTLFormula AP) (w : ωSequence (
       have hmem : LTLFormula.strongUntil pair.1 pair.2 ∈ φ.subformulas :=
         LTLFormula.mem_untilList_iff.mp (List.getElem_mem i.isLt)
       have hex : ∃ t ≥ k, UntilObligationMet φ (canonVal φ w t) i = true := by
-        by_cases hsat : (LTLFormula.strongUntil pair.1 pair.2).SatWord (w.drop k)
+        by_cases hsat :
+            (LTLFormula.strongUntil pair.1 pair.2).SatWord
+              ((LTLFormula.finWordToSetWord w).drop k)
         · rw [LTLFormula.satWord_strongUntil] at hsat
           obtain ⟨r, hr2, _⟩ := hsat
           refine ⟨k + r, Nat.le_add_right k r, ?_⟩
@@ -547,12 +656,12 @@ private lemma canonCounter_reaches_accept (φ : LTLFormula AP) (w : ωSequence (
       obtain ⟨m, hm, hmacc⟩ := ih (k + r + 1) (by omega)
       exact ⟨m, by omega, hmacc⟩
 
-/-- **Correctness of the Vardi–Wolper construction**: `vwNBA φ` recognizes `φ.wordLanguage`. -/
+/-- **Correctness of the Vardi–Wolper construction**: `vwNBA φ` recognizes `φ.wordFinLanguage`. -/
 theorem vwNBA_language_eq (φ : LTLFormula AP) :
-    ωAcceptor.language (vwNBA φ) = φ.wordLanguage := by
+    ωAcceptor.language (vwNBA φ) = φ.wordFinLanguage := by
   apply ωLanguage.mem_ext
   intro w
-  simp only [ωAcceptor.mem_language, LTLFormula.mem_wordLanguage]
+  simp only [ωAcceptor.mem_language, LTLFormula.mem_wordFinLanguage, LTLFormula.satFinWord_iff]
   constructor
   · rintro ⟨ss, hrun, hacc⟩
     have h0 := hrun.start
@@ -565,8 +674,8 @@ theorem vwNBA_language_eq (φ : LTLFormula AP) :
       · intro p hp
         change canonVal φ w k ⟨.atom p, hp⟩ = true ↔ p ∈ w k
         rw [canonVal_eq_true_iff, LTLFormula.satWord_atom]
-        change p ∈ w (0 + k) ↔ p ∈ w k
-        rw [Nat.zero_add]
+        change p ∈ (w (0 + k) : Set AP) ↔ p ∈ w k
+        rw [Nat.zero_add, Finset.mem_coe]
       · intro ψ hψ
         have hsub := LTLFormula.subformulas_not_mem hψ
         change canonVal φ w k ⟨.not ψ, hψ⟩ = !canonVal φ w k ⟨ψ, hsub⟩

@@ -167,20 +167,24 @@ theorem omegaThreeHalves_mul_axialDenomFullBranchFn (α : ℝ) (w : ℂ) :
 
 /-- Branch cut for the complexified axial potential integrand (Figure 11). -/
 def potentialCut (k α : ℝ) : Set ℂ :=
-  lengthCut k ∪ segment ℝ (0 : ℂ) (axialDenomRootInner α) ∪ nonnegRealRay
+  lengthCut k ∪ segment ℝ (0 : ℂ) (axialDenomRootInner α)
 theorem potentialCut_def (k α : ℝ) : potentialCut k α =
-    lengthCut k ∪ segment ℝ (0 : ℂ) (axialDenomRootInner α) ∪ nonnegRealRay := (rfl)
+    lengthCut k ∪ segment ℝ (0 : ℂ) (axialDenomRootInner α) := (rfl)
 @[simp] theorem mem_potentialCut_iff {k α : ℝ} {w : ℂ} : w ∈ potentialCut k α ↔
-    w ∈ lengthCut k ∨ w ∈ segment ℝ (0 : ℂ) (axialDenomRootInner α) ∨ w ∈ nonnegRealRay := by
-  simp only [potentialCut_def, Set.mem_union, or_assoc]
+    w ∈ lengthCut k ∨ w ∈ segment ℝ (0 : ℂ) (axialDenomRootInner α) := by
+  simp only [potentialCut_def, Set.mem_union]
 theorem isClosed_nonnegRealRay : IsClosed nonnegRealRay := by
   rw [show nonnegRealRay = {z : ℂ | 0 ≤ z.re} ∩ {z : ℂ | z.im = 0} by ext z; simp]
   exact (isClosed_Ici.preimage Complex.continuous_re).inter
     (isClosed_singleton.preimage Complex.continuous_im)
 theorem isClosed_potentialCut (k α : ℝ) : IsClosed (potentialCut k α) :=
-  ((isClosed_lengthCut k).union (by
-    rw [segment_eq_image]; exact (isCompact_Icc.image (by fun_prop)).isClosed)).union
-      isClosed_nonnegRealRay
+  (isClosed_lengthCut k).union (by
+    rw [segment_eq_image]; exact (isCompact_Icc.image (by fun_prop)).isClosed)
+theorem potentialCut_subset_ball_one {k : ℝ} (hk : 0 < k) (α : ℝ) :
+    potentialCut k α ⊆ Metric.ball (0 : ℂ) 1 := by
+  refine Set.union_subset (lengthCut_subset_ball_one hk) ?_
+  exact (convex_ball (0 : ℂ) 1).segment_subset (Metric.mem_ball_self zero_lt_one)
+    (by simpa [Metric.mem_ball] using norm_axialDenomRootInner_lt_one α)
 
 /-- Away from `0` and `segment ℝ 0 (axialDenomRootInner α)`, `1 - axialDenomRootInner α / w`
 lies in `Complex.slitPlane`. -/
@@ -232,13 +236,14 @@ def potentialBranchIntegrand (k α : ℝ) (w : ℂ) : ℂ :=
 theorem potentialBranchIntegrand_def (k α : ℝ) (w : ℂ) : potentialBranchIntegrand k α w =
     lengthBranchFn k w / (2 * Complex.I * w ^ 2 * axialDenomBranchFn α w) := (rfl)
 theorem ne_zero_of_notMem_potentialCut {k α : ℝ} {w : ℂ} (hw : w ∉ potentialCut k α) :
-    w ≠ 0 := fun h0 ↦ hw (h0 ▸ mem_potentialCut_iff.mpr (.inr (.inr zero_mem_nonnegRealRay)))
+    w ≠ 0 := fun h0 ↦
+  hw (h0 ▸ mem_potentialCut_iff.mpr (.inr (left_mem_segment ℝ (0 : ℂ) (axialDenomRootInner α))))
 theorem axialDenomBranchFn_ne_zero_of_notMem_potentialCut {k α : ℝ} {w : ℂ}
     (hw_ball : w ∈ Metric.ball (0 : ℂ) (min ‖branchOuterRoot k‖ ‖axialDenomRootOuter α‖))
     (hw_cut : w ∉ potentialCut k α) : axialDenomBranchFn α w ≠ 0 := by
   rw [Metric.mem_ball, dist_zero_right, lt_min_iff] at hw_ball
   exact axialDenomBranchFn_ne_zero α hw_ball.2 fun hseg ↦
-    hw_cut (mem_potentialCut_iff.mpr (.inr (.inl hseg)))
+    hw_cut (mem_potentialCut_iff.mpr (.inr hseg))
 
 /-- Holomorphicity of `potentialBranchIntegrand k α` on
 `Metric.ball 0 (min ‖branchOuterRoot k‖ ‖axialDenomRootOuter α‖) \ potentialCut k α`. -/
@@ -250,7 +255,7 @@ theorem differentiableOn_potentialBranchIntegrand {k : ℝ} (hk : 0 < k) (α : �
   have hd_b : DifferentiableOn ℂ (axialDenomBranchFn α) S :=
     (differentiableOn_axialDenomBranchFn α).mono fun w (hw : w ∈ S) ↦
       ⟨Metric.ball_subset_ball (min_le_right _ _) hw.1,
-        fun hc ↦ hw.2 (mem_potentialCut_iff.mpr (.inr (.inl hc)))⟩
+        fun hc ↦ hw.2 (mem_potentialCut_iff.mpr (.inr hc))⟩
   refine (((differentiableOn_lengthBranchFn hk).mono fun w (hw : w ∈ S) ↦
       ⟨Metric.ball_subset_ball (min_le_left _ _) hw.1,
         fun hc ↦ hw.2 (mem_potentialCut_iff.mpr (.inl hc))⟩).fun_div

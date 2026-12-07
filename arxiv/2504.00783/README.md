@@ -1,5 +1,7 @@
 # Modified Projected Gauss–Newton Method for Constrained Nonlinear Least-Squares: Application to Power Flow Analysis
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2504.00783v1` on constrained nonlinear least-squares optimization via the Modified Projected Gauss–Newton (`MPG-N`) method, its global stationarity and Kurdyka–Łojasiewicz (`KL`) convergence rate analysis without Jacobian nondegeneracy, and its application to $N$-bus alternating-current (`AC`) power flow analysis.
 
 ## Formalization Notes

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Taizo Sadahiro, "A quotient-lifting
    approach to the Hamiltonicity of the cylindrical 5-puzzle graph", arXiv:2507.03926,
-   https://arxiv.org/abs/2507.03926v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2507.03926v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ $G = S_5 \times \mathbb{Z}/2\mathbb{Z} \times \mathbb{Z}/3\mathbb{Z}$, the $48$-
 Hamiltonian cycle on $K_1 \backslash X$, its single-cycle lift to $\mathrm{puz}(\Gamma_{2,3})$
 (Figure 2), and the $15$-cycle fiber monodromy explanation of Remark 1 from
 Section 5 of Taizo Sadahiro's *"A quotient-lifting approach to the Hamiltonicity of the cylindrical
-5-puzzle graph"* (`arXiv:2507.03926v1`, `hamiltonrevise.tex`,
+5-puzzle graph"* (`arXiv:2507.03926v3`, `hamiltonrevise.tex`,
 lines 631–636, 673–703):
 
 1. **Subgroup $K_0$ of order $30$ and index $24$ (`hamiltonrevise.tex` lines 631–636)**:

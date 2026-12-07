@@ -50,6 +50,7 @@ status:
     - propext
     - Classical.choice
     - Quot.sound
+    - PaperLib.FourColor.IsWagnerPlanar.colorable_four
   sorry_count: 0
   sorry_in_definitions: 0
 

@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vasudevarao Allu, Raju Biswas, Rajib
    Mandal, Hiroshi Yanagihara, "Landau-type theorems for certain bounded poly-analytic and
-   reduced poly-analytic functions", arXiv:2508.17020, https://arxiv.org/abs/2508.17020v1.
+   reduced poly-analytic functions", arXiv:2508.17020, https://arxiv.org/abs/2508.17020v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.Analysis.Complex.Wirtinger.Holomorphic
 /-!
 # Landau-Type Theorem for Bounded Reduced Poly-Analytic Functions
 
-This module formalizes Theorem 3.5 of Allu, Biswas, Mandal, and Yanagihara (`arXiv:2508.17020v1`)
+This module formalizes Theorem 3.5 of Allu, Biswas, Mandal, and Yanagihara (`arXiv:2508.17020v2`)
 under standard Lean axioms, establishing the univalence radius `r_7 ∈ (0, 1)` and schlicht-disk
 radius `r_8 > 0` for bounded reduced poly-analytic functions
 `F(z) = ∑_{k=0}^{m-1} |z|^{2k} f_k(z)` satisfying `F_z(0) = 1`, `f_k(0) = 0`, `f_k'(0) = 1`
@@ -54,13 +54,13 @@ non-holomorphic reduced bi-analytic function (`reducedBianalytic_landau_of_bound
 ## Source correspondence
 
 Corresponds to Section 3 of `P9_Allu_Biswas_Mandal_Yanagihara.tex`
-(`arXiv:2508.17020v1`):
+(`arXiv:2508.17020v2`):
 - Theorem 3.5 (, lines 365–405): `theorem_3_5_reducedPolyAnalytic_landau`,
   `counterexample_theorem_3_5_unit_case`, `reducedBianalytic_landau_of_bounded_components`.
 
 ## Formalization Notes
 
-- **Theorem 3.5**: In `arXiv:2508.17020v1`, the statement of Theorem 3.5 omits the
+- **Theorem 3.5**: In `arXiv:2508.17020v2`, the statement of Theorem 3.5 omits the
   non-degeneracy condition `(m, M_0) ≠ (1, 1)`. When `m = 1` and `M_0 = 1`, `F(z) = z` satisfies
   every hypothesis of Theorem 3.5, while the defining radius equation reduces identically to
   `1 = 0`, which has no root in `(0, 1)`. Adding `¬ (m = 1 ∧ M 0 = 1)` restores existence and

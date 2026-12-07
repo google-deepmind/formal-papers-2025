@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2508.02802"
-  description: "Lean 4 formalization of \"Rescaling of unconditional Schauder frames in Hilbert spaces and completely bounded maps\" (arXiv:2508.02802v2)."
+  description: "Lean 4 formalization of \"Rescaling of unconditional Schauder frames in Hilbert spaces and completely bounded maps\" (arXiv:2508.02802v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2508.02802"
     source_category: "arxiv"
     arxiv: "2508.02802"
-    arxiv_version: "v2"
+    arxiv_version: "v1"
     submitted_date: "2025-08-04"
     updated_date: "2025-08-06"
 

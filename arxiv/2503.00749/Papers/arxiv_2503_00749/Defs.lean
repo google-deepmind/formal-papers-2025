@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the core algebraic carriers and definitions of Section 2 of
 Vyacheslav Futorny and Santanu Tantubay, *Representations of Hamiltonian Lie algebras*
-(`arXiv:2503.00749v1`, `Type_H.tex`), under standard Lean axioms.
+(`arXiv:2503.00749v3`, `Type_H.tex`), under standard Lean axioms.
 
 Let `n : ℕ` and set `N = 2n`, indexed by `Fin n ⊕ Fin n` where `Sum.inl i` represents
 `i ∈ {1, …, n}` and `Sum.inr i` represents `n + i ∈ {n + 1, …, 2n}`.
@@ -75,7 +75,7 @@ Let `n : ℕ` and set `N = 2n`, indexed by `Fin n ⊕ Fin n` where `Sum.inl i` r
 
 ## Source correspondence
 
-In `Type_H.tex` (`arXiv:2503.00749v1`):
+In `Type_H.tex` (`arXiv:2503.00749v3`):
 * Section 2.2 (lines 115–120): `LaurentRing`, `WittLie`, `sympBar`, `wittDeriv`, `degDeriv`,
   `wittBasis`, `lie_wittDeriv`, `hamElem`, `lie_hamElem`, `hamiltonianSubalgebra`,
   `HamiltonianLie`, `spRankOne`.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ben Green, Mehtaab Sawhney, "Bounds for
-   monochromatic solutions to $\{x+y,xy\}$", arXiv:2511.09365, https://arxiv.org/abs/2511.09365v1.
+   monochromatic solutions to $\{x+y,xy\}$", arXiv:2511.09365, https://arxiv.org/abs/2511.09365v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Papers.arxiv_2511_09365.U1NormComparisons
 # Case B Reduction to a Local Logarithmic $U^1$-Norm
 
 This module completes the analysis of Case `\label{eq304b}` in Section 5.2 of Green and Sawhney
-(`arXiv:2511.09365v1`, lines 707–732), combining Steps 1–6 (`InverseTheoremCaseBSteps1to6`) with
+(`arXiv:2511.09365v2`, lines 707–732), combining Steps 1–6 (`InverseTheoremCaseBSteps1to6`) with
 Steps 7–11: subdyadic localization of $\mathcal{P}'$, symmetry reduction to $Y_1 \ge Y_2$,
 pigeonholing in $p_2'$, residue splitting modulo $\lambda Q!$, the critical almost-prime
 $p_1^{\prime 2}$ Diophantine estimate (`crit_estimate_of_disjoint_eta 2`), one-step concatenation
@@ -38,7 +38,7 @@ $\|f_1\|_{U^1_{\log}[N; \lambda V, H]} \ge \delta^{O(1)}$ (`u1LogNorm_le_of_dvd`
 
 ## Source correspondence
 
-`sums-products-main.tex` (`arXiv:2511.09365v1`), Section 5.2:
+`sums-products-main.tex` (`arXiv:2511.09365v2`), Section 5.2:
 * Lines 681–732 (`\label{eq304b}` through end of proof of `\label{main-sec3}`):
   `case_eq304b_implies_u1LogNorm`.
 
@@ -853,7 +853,7 @@ private lemma caseB_step11_u1_lift {δ L₂ C_u1 : ℝ} {N lam Q H H_mid M_out q
 
 /-! ### 4. Main Case `\label{eq304b}` Inverse Theorem Reduction -/
 
-/-- Case `\label{eq304b}` of Section 5.2 (`arXiv:2511.09365v1`, lines 681–732): a large periodic
+/-- Case `\label{eq304b}` of Section 5.2 (`arXiv:2511.09365v2`, lines 681–732): a large periodic
 majorant correlation along `almostPrimeSet a b` implies a polynomial lower bound on the local
 logarithmic $U^1$-norm $\Vert f_1\Vert_{U^1_{\log}[N; \lambda V, H]}$ with
 $V = \lfloor \delta^{-C_{\mathrm{out}}} \rfloor!$. -/

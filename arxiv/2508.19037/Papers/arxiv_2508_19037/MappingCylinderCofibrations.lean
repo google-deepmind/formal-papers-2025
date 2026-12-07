@@ -41,7 +41,7 @@ mapping cylinder `WHCyl i` (from `MappingCylinder.lean`), proves that the endpoi
 None.
 -/
 
-@[expose] public section
+public section
 
 universe u
 
@@ -55,6 +55,7 @@ section MappingPathSpace
 variable {G : Type u} [Group G] [TopologicalSpace G]
 
 /-- `u`-compactly generated path space `WithGeneratedByTopology _ C(I, B)`. -/
+@[expose]
 def PathSpaceI (B : Type u) [TopologicalSpace B] : Type u :=
   WithGeneratedByTopology (fun K : CompHaus.{u} ↦ K) C(I, B)
 
@@ -88,10 +89,12 @@ instance instUCGWHSpacePathSpaceI (B : Type u) [TopologicalSpace B]
   ⟨⟩
 
 /-- Unwrap an element of `PathSpaceI B` as a continuous path `C(I, B)`. -/
+@[expose]
 def pathSpaceIVal {B : Type u} [TopologicalSpace B] (γ : PathSpaceI B) : C(I, B) :=
   WithGeneratedByTopology.equiv γ
 
 /-- Wrap a continuous path `C(I, B)` in `PathSpaceI B`. -/
+@[expose]
 def mkPathSpaceI {B : Type u} [TopologicalSpace B] (γ : C(I, B)) : PathSpaceI B :=
   WithGeneratedByTopology.equiv.symm γ
 
@@ -154,6 +157,7 @@ instance instContinuousSMulPathSpaceI [CompactSpace G] [T2Space G]
     exact continuous_mkPathSpaceI_of_compHaus (ContinuousMap.curry ⟨_, hcont⟩)
 
 /-- Ambient `u`-CGWH product space `k(WHCylCarrier i × PathSpaceI B)`. -/
+@[expose]
 noncomputable def PathCylAmbient
     {A B : GCGWHObj.{u, u} G} (i : A ⟶ B) : Type u :=
   WithGeneratedByTopology (fun K : CompHaus.{u} ↦ K) (WHCylCarrier i × PathSpaceI B)
@@ -181,6 +185,7 @@ noncomputable instance instUWeakHausdorffSpacePathCylAmbient
   (instUCGWHSpacePathCylAmbient i).toUWeakHausdorffSpace
 
 /-- Mapping path space carrier `{(w, γ) : PathCylAmbient i | cylRetr i w = γ 0}`. -/
+@[expose]
 noncomputable def PathCylCarrier [CompactSpace G] [T2Space G]
     {A B : GCGWHObj.{u, u} G} (i : A ⟶ B) : Type u :=
   { p : PathCylAmbient i //
@@ -249,11 +254,13 @@ noncomputable instance instUCGWHSpacePathCylCarrier [CompactSpace G] [T2Space G]
   ⟨⟩
 
 /-- First component `w : WHCylCarrier i` of a point in `PathCylCarrier i`. -/
+@[expose]
 noncomputable def pathCylBase [CompactSpace G] [T2Space G]
     {A B : GCGWHObj.{u, u} G} {i : A ⟶ B} (p : PathCylCarrier i) : WHCylCarrier i :=
   (WithGeneratedByTopology.equiv p.1).1
 
 /-- Path component `γ : C(I, B)` of a point in `PathCylCarrier i`. -/
+@[expose]
 noncomputable def pathCylPath [CompactSpace G] [T2Space G]
     {A B : GCGWHObj.{u, u} G} {i : A ⟶ B} (p : PathCylCarrier i) : C(I, B) :=
   pathSpaceIVal (WithGeneratedByTopology.equiv p.1).2
@@ -264,6 +271,7 @@ lemma pathCyl_cond [CompactSpace G] [T2Space G]
   p.2
 
 /-- Constructor for `PathCylCarrier i` from `w : WHCylCarrier i` and `γ : C(I, B)`. -/
+@[expose]
 noncomputable def mkPathCyl [CompactSpace G] [T2Space G]
     {A B : GCGWHObj.{u, u} G} (i : A ⟶ B) (w : WHCylCarrier i) (γ : C(I, B))
     (h0 : GCGWHHom.toEquivariantMap (cylRetr i) w = γ 0) : PathCylCarrier i :=
@@ -355,11 +363,13 @@ noncomputable instance instContinuousSMulPathCylCarrier [CompactSpace G] [T2Spac
     exact (continuous_toPathCylAmbient i f1 f2).subtype_mk _
 
 /-- Bundled `G`-CGWH mapping path space `pathCylObj i`. -/
+@[expose]
 noncomputable def pathCylObj [CompactSpace G] [T2Space G]
     {A B : GCGWHObj.{u, u} G} (i : A ⟶ B) : GCGWHObj.{u, u} G :=
   GCGWHObj.of (PathCylCarrier i)
 
 /-- Endpoint evaluation fibration `pathCylProj i : pathCylObj i ⟶ B`, `(w, γ) ↦ γ 1`. -/
+@[expose]
 noncomputable def pathCylProj [CompactSpace G] [T2Space G]
     {A B : GCGWHObj.{u, u} G} (i : A ⟶ B) : pathCylObj i ⟶ B :=
   GCGWHHom.of

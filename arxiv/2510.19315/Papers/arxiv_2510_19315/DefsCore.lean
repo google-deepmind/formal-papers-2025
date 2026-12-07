@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pascal Bergsträßer, Ryan Cotterell, Anthony
-   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v1),
+   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v3),
    https://arxiv.org/abs/2510.19315. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,12 +26,12 @@ import CslibFrontier.Tactic.EncLen
 import Mathlib.Tactic.Linarith
 
 /-!
-# Core Primitives, LTL, and UHAT Definitions (`arXiv:2510.19315v1`)
+# Core Primitives, LTL, and UHAT Definitions (`arXiv:2510.19315v3`)
 
 This module defines the shared attention/output primitives, finite-word Linear Temporal Logic
 (Section 2.1), and Masked Unique Hard-Attention Transformers (Section 2.2) of
 Pascal Bergsträßer, Ryan Cotterell, and Anthony W. Lin, *Transformers are Inherently Succinct*
-(`arXiv:2510.19315v1`), together with their semantic API and binary encoding lemmas.
+(`arXiv:2510.19315v3`), together with their semantic API and binary encoding lemmas.
 
 ## Main definitions
 
@@ -60,7 +60,7 @@ theorem getD_eq_getElem {α : Type*} (l : List α) (d : α) {i : ℕ} (hi : i < 
 
 /-! ### Shared Attention and Output Primitives -/
 
-/-- Attention masking mode `M(i, j)` from Section 2.2 of `arXiv:2510.19315v1`. -/
+/-- Attention masking mode `M(i, j)` from Section 2.2 of `arXiv:2510.19315v3`. -/
 inductive Mask where
   /-- No masking: `M(i, j) = true`. -/
   | none
@@ -70,7 +70,7 @@ inductive Mask where
   | strictPast
   deriving DecidableEq, Repr, Inhabited
 
-/-- Tie-breaking rule `τ` from Section 2.2 of `arXiv:2510.19315v1`. -/
+/-- Tie-breaking rule `τ` from Section 2.2 of `arXiv:2510.19315v3`. -/
 inductive TieBreak where
   /-- Leftmost tie-breaking (`min`). -/
   | leftmost
@@ -210,7 +210,7 @@ theorem Mask.holds_flip_rev (m : Mask) {n i j : ℕ} (hi : i < n) (hj : j < n) :
 /-! ### Linear Temporal Logic (Section 2.1) -/
 
 /-- Finite-word Linear Temporal Logic (LTL) formulas with strict `Since` and `Until`
-from Section 2.1 of `arXiv:2510.19315v1`. -/
+from Section 2.1 of `arXiv:2510.19315v3`. -/
 inductive LTLFormula (α : Type*) where
   /-- Truth constant `⊤`. -/
   | top
@@ -811,7 +811,7 @@ theorem AffineMap.eval_getD (f : AffineMap) (x : List ℚ) {i : ℕ}
     (f.eval x).getD i 0 = dotProd (f.matrix[i]'hm) x + f.bias[i]'hb := by
   rw [getD_eq_getElem _ _ (by rw [AffineMap.length_eval_eq_min]; omega), AffineMap.eval_getElem f x]
 
-/-- A masked unique hard-attention (UHA) layer from Section 2.2 of `arXiv:2510.19315v1`. -/
+/-- A masked unique hard-attention (UHA) layer from Section 2.2 of `arXiv:2510.19315v3`. -/
 @[ext] structure UHALayer where
   /-- Input width `r > 0`. -/
   inDim : ℕ
@@ -960,7 +960,7 @@ theorem UHALayer.mem_eval_iff (L : UHALayer) (vs : List (List ℚ)) (v : List �
   cases L; simp [UHALayer.eval]
 
 /-- A layer in a UHAT: either a masked unique hard-attention layer or a coordinate-wise ReLU
-layer (Section 2.2 of `arXiv:2510.19315v1`). -/
+layer (Section 2.2 of `arXiv:2510.19315v3`). -/
 inductive UHATLayer where
   /-- Masked unique hard-attention layer. -/
   | attn (layer : UHALayer)
@@ -1059,7 +1059,7 @@ theorem UHATLayer.length_eval (L : UHATLayer) (vs : List (List ℚ)) :
   cases L <;> simp [UHALayer.length_eval]
 
 /-- A masked unique hard-attention transformer (UHAT) language recognizer from Section 2.2 of
-`arXiv:2510.19315v1`. -/
+`arXiv:2510.19315v3`. -/
 @[ext] structure UHAT where
   /-- Size of the finite token alphabet `Σ = Fin alphSize`. -/
   alphSize : ℕ

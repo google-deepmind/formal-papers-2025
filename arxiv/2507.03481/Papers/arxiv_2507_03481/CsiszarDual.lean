@@ -16,10 +16,10 @@ import PaperLib.Data.EReal.Lattice
 import TauCeti.InformationTheory.KullbackLeibler.Pinsker
 
 /-!
-# Csiszár's Second Exponent Dual Corollary (`arXiv:2507.03481v1`)
+# Csiszár's Second Exponent Dual Corollary (`arXiv:2507.03481v3`)
 
 Recovery of Csiszár's second expurgated JSCC exponent from the dual partitioned exponent for
-Moeini and Guillén i Fàbregas (`arXiv:2507.03481v1`, Secs. III.B, VI.B):
+Moeini and Guillén i Fàbregas (`arXiv:2507.03481v3`, Secs. III.B, VI.B):
 * `dualRatewiseObj` and `dualRatewiseObj_eq`
 * `cor_csiszar_dual_two_class_eq`, `cor_csiszar_dual_eq`
 * `cor_csiszar_dual_two_class_achievable`, `cor_csiszar_dual_achievable`

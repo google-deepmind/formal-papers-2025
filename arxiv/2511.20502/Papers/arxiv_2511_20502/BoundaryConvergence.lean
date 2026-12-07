@@ -17,9 +17,9 @@ import Mathlib.Analysis.SpecificLimits.Normed
 /-!
 # Almost-Sure Radial Boundary Convergence Rates for Hyperbolic Inner Functions
 
-Formalizes Sections 4.3, 4.4, and Main Theorem `\ref{A}` (`main.tex:95–98`, `354–473`) of
+Formalizes Sections 4.3, 4.4, and Main Theorem A (`main.tex:95–98`, `354–473`) of
 Anna Jové and Mateo Mencía, *"On the convergence of boundary points for hyperbolic inner
-functions"* (`arXiv:2511.20502`).
+functions"* (`arXiv:2511.20502v2`).
 
 ## Main declarations
 
@@ -27,12 +27,12 @@ functions"* (`arXiv:2511.20502`).
   `(f^*)^n(ζ) ∈ D(p, α^{(1 - ε)n}) ∩ ∂𝔻` eventually for `Complex.unitCircleMeasure`-a.e. `ζ`.
 - `ae_eventually_notMem_ball_iterate_innerRadialMap`: Section 4.4 lower rate bound, showing
   `(f^*)^n(ζ) ∉ D(p, α^{(1 + ε)n}) ∩ ∂𝔻` eventually for `Complex.unitCircleMeasure`-a.e. `ζ`.
-- `theoremA`: Main Theorem `\ref{A}`, establishing
+- `theoremA`: Main Theorem A, establishing
   `(f^*)^n(ζ) ∈ A(p; α^{(1 + ε)n}, α^{(1 - ε)n}) ∩ ∂𝔻` eventually for
   `Complex.unitCircleMeasure`-almost every `ζ` and every `0 < ε < 1`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -429,7 +429,7 @@ theorem ae_eventually_notMem_ball_iterate_innerRadialMap {f : ℂ → ℂ} {p : 
   rw [hζ_comp n] at hn_not
   exact hn_not ⟨(Complex.innerRadialMap f)^[n] ζ, hmemJ, rfl⟩
 
-/-- **Main Theorem `\ref{A}`** (`arXiv:2511.20502`, Section 1, `main.tex:96–98`): let
+/-- **Main Theorem A** (`arXiv:2511.20502v2`, Section 1, `main.tex:96–98`): let
 `f : 𝔻 → 𝔻` be a hyperbolic inner function with Denjoy–Wolff point `p ∈ ∂𝔻`, and let
 `α = boundaryDeriv f p ∈ (0, 1)`. Then for all `0 < ε < 1`,
 `(f^*)^n(ζ) ∈ A(p; α^{(1 + ε)n}, α^{(1 - ε)n}) ∩ ∂𝔻` for all sufficiently large `n` and

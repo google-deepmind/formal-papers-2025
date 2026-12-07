@@ -1,5 +1,7 @@
 # Thabit and Williams Numbers Base $b$ as a Sum or Difference of Two $g$-Repdigits
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Kouèssi Norbert Adédji, Marija Bliznac Trebješanin, Jelena Pleština
 - **Reference**: `arXiv:2507.12906v2`, *Acta Math. Hungar.* (2026), DOI `10.1007/s10474-026-01610-1`
 - **Lean namespace & directory**: `Papers.arxiv_2507_12906` (`Papers/arxiv_2507_12906/`)
@@ -38,8 +40,7 @@ Sections 1–4, including Subsections 3.1 and 4.1) inside `namespace Papers.arxi
 
 ## Formalization Notes
 
-1. **Proposition 1(a)–(e) and Theorem 3 (`\label{prop:infinitely_sum}`, `\label{tm:first}`,
-   `main.tex:152–187, 199–204`)**:
+1. **Proposition 1(a)–(e) and Theorem 3 (`main.tex:152–187, 199–204`)**:
    All five infinite parametric families of Proposition 1(a)–(e) are formalized in
    `Papers.arxiv_2507_12906.isSumRepdigitSolution_prop_{a,b,c,d,e}` and
    `Papers.arxiv_2507_12906.infinite_sumRepdigitSolution_prop_{a,b,c,d,e}`, and proved to lie in
@@ -51,8 +52,7 @@ Sections 1–4, including Subsections 3.1 and 4.1) inside `namespace Papers.arxi
    of Proposition 1(c), Proposition 1(d), and Proposition 1(e)). Theorem 3 (`sum_bounds` and
    `finite_sumRepdigitSolution_nonException`) establishes finiteness and the paper's exact upper
    bounds $2.71 \cdot 10^{29}$ and $2.08 \cdot 10^{29}$ outside `IsSumException`.
-2. **Proposition 2, Lemma 16, and Theorem 4 (`\label{prop:infinitely_diff}`,
-   `\label{lemma:diff_m_l_n}`, `\label{tm:second}`, `main.tex:191–196, 207–212, 951–1007`)**:
+2. **Proposition 2, Lemma 16, and Theorem 4 (`main.tex:191–196, 207–212, 951–1007`)**:
    Excluding the equal-repdigit family of Proposition 2 (`(b, n, s₁, s₂) = (2, 0, -1, -1)`) is
    equivalent to positivity $0 < (b + s_1) b^n + s_2$ (`thabitWilliamsVal_pos_iff`). Lemma 16
    (`diff_l_lt_one_three_mul_log_ratio_add_two`) and Theorem 4 (`diff_bounds`,
@@ -71,12 +71,12 @@ Sections 1–4, including Subsections 3.1 and 4.1) inside `namespace Papers.arxi
 
 | Paper section / result | Lean module | Key declarations |
 | :--- | :--- | :--- |
-| Section 1, Def. 1 (`\label{def:repdigit}`), eqs. (1)–(2) | `Papers/arxiv_2507_12906/Defs.lean` | `IsRepdigit`, `IsDecimalRepdigit`, `repdigitVal`, `thabitWilliamsVal`, `IsSumRepdigitSolution`, `IsDiffRepdigitSolution` |
-| Section 1, Prop. 1(a)–(e) (`\label{prop:infinitely_sum}`) & Prop. 2 (`\label{prop:infinitely_diff}`) | `Papers/arxiv_2507_12906/Defs.lean` | `infinite_sumRepdigitSolution_prop_{a,b,c,d,e}`, `infinite_diffRepdigitSolution_two_zero_mm`, `isSumOrderedException_of_prop_{a,b,c,d,e}` |
-| Section 2, heights, Lemma 5 (`\label{tm:BMS}`), Lemma 6 (`\label{lemma:supporting}`), Lemma 7 (`\label{lemma:reduction}`) | `Papers/arxiv_2507_12906/Preliminaries.lean` | `absLogHeight₁_rat_eq_log_max`, `bms_abs_mulLinearFormSubOne_ge_exp`, `log_abs_rat_three_gt`, `lt_two_pow_mul_log_pow_of_div_log_pow_lt`, `baker_davenport_part_a`, `baker_davenport_part_b` |
-| Section 2, Lemma 8 (`\label{lemma:g_2}`) | `Papers/arxiv_2507_12906/Defs.lean` | `eq_zero_and_base_eq_of_isSumRepdigitSolution_two`, `eq_zero_and_base_eq_of_isDiffRepdigitSolution_two` |
-| Section 3, Lemmas 9–12 & Theorem 3 (`\label{tm:first}`) | `Papers/arxiv_2507_12906/Sum.lean` | `sum_n_lt_two_five_mul_log_g`, `sum_m_lt_one_three_mul_log_ratio_add_one`, `sumLambda₁_eq_zero_analysis`, `sumLambda₁_eq_zero_unique`, `sumLambda₂_eq_zero_analysis`, `sum_bounds`, `finite_sumRepdigitSolution_nonException` |
-| Section 4, Lemmas 14–18 & Theorem 4 (`\label{tm:second}`) | `Papers/arxiv_2507_12906/Diff.lean` | `diff_m_le_l`, `diff_n_lt_one_five_mul_log_g`, `diff_l_lt_one_three_mul_log_ratio_add_two`, `diffLambda₃_ne_zero`, `diffLambda₄_ne_zero`, `diff_bounds`, `finite_diffRepdigitSolution_pos` |
+| Section 1, Def. 1, eqs. (1)–(2) | `Papers/arxiv_2507_12906/Defs.lean` | `IsRepdigit`, `IsDecimalRepdigit`, `repdigitVal`, `thabitWilliamsVal`, `IsSumRepdigitSolution`, `IsDiffRepdigitSolution` |
+| Section 1, Prop. 1(a)–(e) & Prop. 2 | `Papers/arxiv_2507_12906/Defs.lean` | `infinite_sumRepdigitSolution_prop_{a,b,c,d,e}`, `infinite_diffRepdigitSolution_two_zero_mm`, `isSumOrderedException_of_prop_{a,b,c,d,e}` |
+| Section 2, heights, Lemmas 5, 6, 7 | `Papers/arxiv_2507_12906/Preliminaries.lean` | `absLogHeight₁_rat_eq_log_max`, `bms_abs_mulLinearFormSubOne_ge_exp`, `log_abs_rat_three_gt`, `lt_two_pow_mul_log_pow_of_div_log_pow_lt`, `baker_davenport_part_a`, `baker_davenport_part_b` |
+| Section 2, Lemma 8 | `Papers/arxiv_2507_12906/Defs.lean` | `eq_zero_and_base_eq_of_isSumRepdigitSolution_two`, `eq_zero_and_base_eq_of_isDiffRepdigitSolution_two` |
+| Section 3, Lemmas 9–12 & Theorem 3 | `Papers/arxiv_2507_12906/Sum.lean` | `sum_n_lt_two_five_mul_log_g`, `sum_m_lt_one_three_mul_log_ratio_add_one`, `sumLambda₁_eq_zero_analysis`, `sumLambda₁_eq_zero_unique`, `sumLambda₂_eq_zero_analysis`, `sum_bounds`, `finite_sumRepdigitSolution_nonException` |
+| Section 4, Lemmas 14–18 & Theorem 4 | `Papers/arxiv_2507_12906/Diff.lean` | `diff_m_le_l`, `diff_n_lt_one_five_mul_log_g`, `diff_l_lt_one_three_mul_log_ratio_add_two`, `diffLambda₃_ne_zero`, `diffLambda₄_ne_zero`, `diff_bounds`, `finite_diffRepdigitSolution_pos` |
 | Subsections 3.1 & 4.1: elementary bounds ($b \in \{2,4,5,6,8,10,12\}$) & verified search engine | `Papers/arxiv_2507_12906/DecimalElementary.lean` | `decimal_sum_b10_n_le_one`, `decimal_diff_b10_n_le_one`, `parseDecimalRepdigit`, `sumSolutionsAt`, `diffSolutionsAt`, `finite_and_ncard_decimalSumPosSet_{two,four,five,six,eight,twelve}`, `finite_and_ncard_decimalDiffPosSet_{two,four,five,six,eight,ten,twelve}` |
 | Subsections 3.1 & 4.1: Step 1 reduction ($b \in \{3,7,9,11\}$) | `Papers/arxiv_2507_12906/DecimalStep1.lean` | `log_one_add_div_one_sub_bounds`, `log_{two,three,five,seven,eleven,thirteen,ten}_bounds`, `step1_decimal_gap_le` |
 | Subsections 3.1 & 4.1: Step 2 $p$-adic reduction ($b \in \{3,7,9,11\}$) | `PadicLog.lean`, `DecimalStep2P3.lean`, `DecimalStep2P7.lean`, `DecimalStep2P11.lean` | `hornerLogMod_mul_modEq`, `l_modEq_of_pow_mul_modEq`, `decimal_sum_b{3,7,9,11}_n_le_of_gap`, `decimal_diff_b{3,7,9,11}_n_le_of_gap` |
@@ -90,3 +90,9 @@ lake build
 lake exe axioms --root Papers
 lake exe runLinter --no-build
 ```
+
+All declarations depend only on the standard Lean axioms (`propext`, `Classical.choice`,
+`Quot.sound`) together with the single external `PaperLib` megatheorem axiom
+`PaperLib.NumberField.matveev_reducedDegree_linearForm_log` (Matveev's lower bound on linear forms
+in logarithms, used in `Preliminaries.lean`, `Sum.lean`, `Diff.lean`, `DecimalSum.lean`, and
+`DecimalDiff.lean`, and recorded in `formalization.yaml` under `status.axioms`).

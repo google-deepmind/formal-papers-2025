@@ -1,8 +1,10 @@
 # Data Denoising with Self Consistency, Variance Maximization, and the Kantorovich Dominance
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Joshua Zoen-Git Hiew, Tongseok Lim, Brendan Pass, and Marcelo Cruz de
 Souza, *"Data denoising with self consistency, variance maximization, and the Kantorovich
-dominance"* (`arXiv:2502.02925v1`), proved under standard Lean axioms (`propext`,
+dominance"* (`arXiv:2502.02925v2`), proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -10,7 +12,7 @@ dominance"* (`arXiv:2502.02925v1`), proved under standard Lean axioms (`propext`
 The notes below record statement-level discrepancies encountered while formalizing the compiled
 source `KantorovichOrder-SIMODS-ver3.tex` of Joshua Zoen-Git Hiew,
 Tongseok Lim, Brendan Pass, and Marcelo Cruz de Souza, *"Data denoising with self consistency,
-variance maximization, and the Kantorovich dominance"* (`arXiv:2502.02925v1`). All counterexamples
+variance maximization, and the Kantorovich dominance"* (`arXiv:2502.02925v2`). All counterexamples
 and amended statements are verified under standard Lean axioms in
 `Papers/arxiv_2502_02925/ErrataCounterexamples.lean` on the canonical $2$-Wasserstein space
 `TauCeti.WassersteinSpace 2 (EuclideanSpace ℝ (Fin 1))` satisfying every standing assumption of the
@@ -20,7 +22,7 @@ paper.
 
 ### 1. Domain-Support Hypothesis on $\rho$ in Section 4, Theorem 4.1(ii)
 
-- **Source location (`arXiv:2502.02925v1`)**: `KantorovichOrder-SIMODS-ver3.tex`, Section 4,
+- **Source location (`arXiv:2502.02925v2`)**: `KantorovichOrder-SIMODS-ver3.tex`, Section 4,
   lines 816–844 (Theorem 4.1, part `ii)` at lines 826–830, proof at
   lines 837–844).
 - **Description**: Under the Section 4 standing assumptions ($\Omega \subset \mathbb{R}^d$ compact
@@ -57,7 +59,7 @@ paper.
 
 ### 2. Closedness of $\mathcal{D}$ in Section 2, Proposition 2.5 (Stability of the Relaxed Problem) and Section 4.1, Theorem 4.5
 
-- **Source location (`arXiv:2502.02925v1`)**: `KantorovichOrder-SIMODS-ver3.tex`, Section 2.2,
+- **Source location (`arXiv:2502.02925v2`)**: `KantorovichOrder-SIMODS-ver3.tex`, Section 2.2,
   lines 646–662 (Proposition 2.5, *"Stability of the relaxed problem"*) and Section 4.1, lines 868–877
   (Theorem 4.5).
 - **Description**: Whereas the existence theorems in Section 2 (Theorem 2.4, line 473) and
@@ -86,7 +88,7 @@ paper.
 
 ### 3. Domain Support of Interior Approximants in Section 4.1, Definition 4.2 and Theorem 4.5
 
-- **Source location (`arXiv:2502.02925v1`)**: `KantorovichOrder-SIMODS-ver3.tex`, Section 4.1,
+- **Source location (`arXiv:2502.02925v2`)**: `KantorovichOrder-SIMODS-ver3.tex`, Section 4.1,
   Definition 4.2 (lines 849–851) and Theorem 4.5 (lines 868–877).
 - **Description**: Definition 4.2 defines interior approachability of
   $\mathcal{D}$ with respect to $\nu$ by requiring, for every $\mu \in \mathcal{D} \setminus \{\delta_0\}$
@@ -124,7 +126,7 @@ paper.
 - **Title**: *Data denoising with self consistency, variance maximization, and the Kantorovich dominance*
 - **Author(s)**: Joshua Zoen-Git Hiew, Tongseok Lim, Brendan Pass, Marcelo Cruz de Souza
 - **Copyright**: Copyright © 2026 Joshua Zoen-Git Hiew, Tongseok Lim, Brendan Pass, Marcelo Cruz de Souza (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.02925 (`arXiv:2502.02925v1`); arXiv stat.ME (2026)
+- **Source**: https://arxiv.org/abs/2502.02925 (`arXiv:2502.02925v2`); arXiv stat.ME (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -132,7 +134,7 @@ paper.
 ## Scope
 
 All mathematical definitions, propositions, lemmas, theorems, corollaries, domain examples, and
-counterexamples in Sections 2–5 and Supplement A of `arXiv:2502.02925v1` are formalized inside
+counterexamples in Sections 2–5 and Supplement A of `arXiv:2502.02925v2` are formalized inside
 `namespace Papers.arxiv_2502_02925` on the canonical $2$-Wasserstein space
 `TauCeti.WassersteinSpace 2 (EuclideanSpace ℝ (Fin d))`, relying solely on standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) with zero external megatheorems or conditional
@@ -140,13 +142,13 @@ conjecture hypotheses. Empirical numerical simulations and iterative alternating
 heuristics (Sections 2.3, 5.1–5.3 numerical runs, and Supplements B–C) are algorithmic/empirical
 and outside mathematical theorem scope; Proposition 5.1 from Section 5 and Supplement A
 (`counterexample_Kramkov`) are formalized in full. Three statement-level discrepancies in
-`arXiv:2502.02925v1` are documented with one-dimensional counterexamples and sharp repaired
+`arXiv:2502.02925v2` are documented with one-dimensional counterexamples and sharp repaired
 theorems in `## Formalization Notes` and
 `Papers/arxiv_2502_02925/ErrataCounterexamples.lean`.
 
 ## Section-to-Module Mapping
 
-| Paper Section (`arXiv:2502.02925v1`) | Lean Module | Highlights |
+| Paper Section (`arXiv:2502.02925v2`) | Lean Module | Highlights |
 |:--- |:--- |:--- |
 | Shared setup (Sections 2–4) | `Papers/arxiv_2502_02925/Defs.lean` | `W2Space d`, `w2Mean`, `w2Variance`, `w2SecondMoment`, `isCentered`, `isSupportedIn`, `isMartingaleCoupling`, `convexOrder`, `barycentricMap`, `barycentricMarginal`, `barycentricCoupling`, `kdr`, `kdrDiscrepancy`, `selfConsistOptSet`, `maxVarOptSet`, `relaxedOptSet`, `kdrOptSet`, `dilation`, `translate`, domain predicates |
 | Section 2 | `Papers/arxiv_2502_02925/SelfConsistency.lean` | Equivalence of self-consistent denoising `(2)` and variance maximization `(4)` (`selfConsistOptSet_eq_maxVarOptSet`), Lipschitz convex order (`convexOrder_iff_forall_lipschitz`), barycentric equivalence (`equivalence_relaxed_and_selfConsist`), $\mathcal{W}_p$/$\mathcal{W}_2$-compactness (`isCompact_convexOrderSublevel`), existence & vanishing-noise recovery (`exists_mem_maxVarOptSet`, `dist_le_sqrt_variance_sub_add_dist`), domain examples (`lipschitzCurveDomain`, `monotoneDomain`, `discreteDomain`, `fixedWeightDiscreteDomain`), instability counterexample (`counterexample_stability`), and relaxed stability (`relaxedOptSet_stability`) |

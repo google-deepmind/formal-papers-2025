@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Borinsky, Mathijs Fraaije,
-   "Tropical sampling from Feynman measures", arXiv:2504.09613 (v1),
+   "Tropical sampling from Feynman measures", arXiv:2504.09613 (v2),
    https://arxiv.org/abs/2504.09613, DOI: https://doi.org/10.1016/j.cpc.2025.109846. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,7 @@ public import Papers.arxiv_2504_09613.Defs
 
 Formalizes Step 1 transition probabilities and sector chain normalization from Sections 2.3 and
 2.6 (`feynsamp.tex:148-168`, `feynsamp.tex:374`, `feynsamp.tex:1132-1163`) of
-`feynsamp.tex` (`arXiv:2504.09613v1`) under standard Lean axioms.
+`feynsamp.tex` (`arXiv:2504.09613v2`) under standard Lean axioms.
 
 ## Main declarations
 

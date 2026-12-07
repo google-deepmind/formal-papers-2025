@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ziyu Li, Chen Fei, Weiyin Fei, "Research on
    Optimal Control Problem Based on Reinforcement Learning under Knightian Uncertainty",
-   arXiv:2506.13207v1, https://arxiv.org/abs/2506.13207v1. Original paper copyright (c) 2026 the
+   arXiv:2506.13207v2, https://arxiv.org/abs/2506.13207v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ $\widetilde{G}[\gamma]$, the space $\mathcal{P}(U)$ of action probability densit
 exploratory drift, volatility, reward, and Shannon differential entropy functionals, the
 Hamilton–Jacobi–Bellman (HJB) constrained variational problem and Gibbs/Boltzmann optimal
 randomized feedback control under Knightian uncertainty, and the closed-form quadratic-potential
-bridge to canonical Gaussian policies `ProbabilityTheory.gaussianPDFReal` from `arXiv:2506.13207v1`.
+bridge to canonical Gaussian policies `ProbabilityTheory.gaussianPDFReal` from `arXiv:2506.13207v2`.
 
 ## Main declarations
 
@@ -63,7 +63,7 @@ bridge to canonical Gaussian policies `ProbabilityTheory.gaussianPDFReal` from `
 ## Source correspondence
 
 Formalizes Section 2, Section 3, and the Gaussian Gibbs and differential-entropy bridges used in
-Section 4 and Section 5 of `document.tex` (`arXiv:2506.13207v1`):
+Section 4 and Section 5 of `document.tex` (`arXiv:2506.13207v2`):
 
 * Section 2.1, batch $\varphi$-max-mean estimators (`document.tex`, lines 153–162): `flatToBatch`,
   `batchSampleMean`, `batchSampleVariance`, `phiMaxMeanLowerVar`, `phiMaxMeanUpperVar`, and their

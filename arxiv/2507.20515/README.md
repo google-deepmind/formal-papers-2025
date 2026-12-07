@@ -1,5 +1,7 @@
 # `arXiv:2507.20515` — An Image Noise Level Estimation Based on Tensor T-Product
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Hanxin Liu and Yisheng Song, *"An Image Noise Level Estimation Based on
 Tensor T-Product"* (`arXiv:2507.20515`, `20250728-T-Product.tex`),
 verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -109,38 +111,10 @@ refutations, and amended theorems proved under standard Lean axioms (`propext`, 
 - **Title**: *An Image Noise Level Estimation Based on Tensor T-Product*
 - **Author(s)**: Hanxin Liu, Yisheng Song
 - **Copyright**: Copyright © 2025 Hanxin Liu, Yisheng Song (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.20515 (`arXiv:2507.20515`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2507.20515 (`arXiv:2507.20515v1`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Theorem 2** (Eq. (9), `20250728-T-Product.tex:211-214`,
-  `arXiv:2507.20515`): formally disproved under standard Lean axioms by
-  `Papers.arxiv_2507_20515.theorem2_literal_disproof`, with standing-hypothesis joint
-  non-vacuity `Papers.arxiv_2507_20515.gammaAssumption1Model_nonvacuous`, logged in
-  `## Formalization Notes`. On the Hermitian positive-semidefinite block-diagonal Gamma
-  covariance model `Papers.arxiv_2507_20515.gammaCovTensor` (whose eigenvalues each follow
-  `assumption1GammaMeasure s σ`), the event where no affine combination $\sum_{i=1}^n \theta_i = 1$
-  lies in $[\sigma^2 - \sqrt{2r}\,\sigma^2/\sqrt{s-1}, \sigma^2 + \sqrt{2r}\,\sigma^2/\sqrt{s-1}]$
-  has strictly positive probability. Proved repairs replace the literal pointwise claim with the
-  deterministic Cauchy–Schwarz sample-moment theorem
-  `Papers.arxiv_2507_20515.theorem2_deterministic_sample_moment` and probabilistic Gamma
-  $L^1$/$L^2$/Chebyshev bounds (`Papers.arxiv_2507_20515.theorem2_gamma_expectation_eq`,
-  `Papers.arxiv_2507_20515.theorem2_gamma_variance_le`,
-  `Papers.arxiv_2507_20515.theorem2_gamma_l1_error_le`,
-  `Papers.arxiv_2507_20515.theorem2_gamma_chebyshev`,
-  `Papers.arxiv_2507_20515.gammaMeasure_convex_chebyshev`, and
-  `Papers.arxiv_2507_20515.expected_sum_sq_dev_le`).
-
-Downstream results not formalized (depend on refuted Theorem 2): unconditional existence of an
-intercept $\theta_0 \in [-\sqrt{2r}\,\sigma^2/\sqrt{s-1}, \sqrt{2r}\,\sigma^2/\sqrt{s-1}]$
-satisfying $\sigma^2 = \theta_0 + \sum_{i=1}^n \theta_i \lambda_i$ unconditionally across all Gamma
-realizations (Eq. (22), `20250728-T-Product.tex:323-328`).
-The conditional algebraic and Chebyshev high-probability counterparts are formalized in
-`Papers.arxiv_2507_20515.theta0_offset_of_abs_sub_le` and
-`Papers.arxiv_2507_20515.theta0_offset_on_chebyshev_event`.
 
 ## Scope & Module Map
 

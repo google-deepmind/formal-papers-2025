@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiangtao Shi, Fanjie Xu, Na Li, "On an
-   extension of Shlyk's theorem", arXiv:2506.02885, https://arxiv.org/abs/2506.02885v1. Original
+   extension of Shlyk's theorem", arXiv:2506.02885, https://arxiv.org/abs/2506.02885v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Papers.arxiv_2506_02885.Theorem2
 
 This module formalizes the foundational characterizations and classical theorems cited and used in
 Section 1 of Jiangtao Shi, Fanjie Xu, and Na Li, *"On an extension of Shlyk's theorem"*
-(`arXiv:2506.02885v1`), unconditionally under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2506.02885v2`), unconditionally under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`):
 
 * **Frattini intersection identity**: `frattini G = sInf {M : Subgroup G | IsCoatom M}` for every

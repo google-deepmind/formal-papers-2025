@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Hartman, Vidhata Jayaraman, Moulik
    Choraria, Akhil Bhimaraju, Lav R. Varshney, "Skip-It? Theoretical Conditions for Layer
-   Skipping in Vision-Language Models", arXiv:2509.25584 (v1), https://arxiv.org/abs/2509.25584.
+   Skipping in Vision-Language Models", arXiv:2509.25584 (v2), https://arxiv.org/abs/2509.25584.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ relating cosine distance to squared Euclidean distance, the layer-cake tail-inte
 showing that proximal redundancy implies geometric redundancy, and concrete Euclidean-space
 counterexamples witnessing the exact threshold and strictness hypotheses from Hartman, Jayaraman,
 Choraria, Bhimaraju, and Varshney, "Skip-It? Theoretical Conditions for Layer Skipping in
-Vision-Language Models" (`arXiv:2509.25584v1`).
+Vision-Language Models" (`arXiv:2509.25584v2`).
 
 ## Main declarations
 
@@ -65,11 +65,11 @@ Vision-Language Models" (`arXiv:2509.25584v1`).
 
 ## Formalization notes
 
-- In Proposition 1 (`example_paper.tex:225–228`, `arXiv:2509.25584v1`), the implication requires
+- In Proposition 1 (`example_paper.tex:225–228`, `arXiv:2509.25584v2`), the implication requires
   the threshold bound `t < 1` (`prop_probgeo_counterexample_of_gt_one` exhibits unit-norm random
   vectors on `EuclideanSpace ℝ (Fin 2)` with `t = 2 > 1` and `ε = 1/2 > 0` satisfying all stated
   assumptions while `E[ρ(X, Y)] = 1 ≥ ε`).
-- In Theorems 1 and 2 (`example_paper.tex:190–208`, `arXiv:2509.25584v1`), the strict
+- In Theorems 1 and 2 (`example_paper.tex:190–208`, `arXiv:2509.25584v2`), the strict
   inequality `<` requires at least one nonzero Lipschitz constant or nonzero estimator MSE
   (`thm_copying_strict_counterexample_of_zero_lip` and
   `thm_empcopy_strict_counterexample_of_zero_err_and_lip` show that when `α = β = 0` and

@@ -22,9 +22,10 @@ sources:
     license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
     author_endorsement: "not-contacted"
     year: 2025
-    url: "https://arxiv.org/abs/2506.10354v1"
+    url: "https://arxiv.org/abs/2506.10354v2"
     source_category: "arxiv"
-    arxiv: "2506.10354v1"
+    arxiv: "2506.10354"
+    arxiv_version: "v2"
     venue: "arXiv math.ST (2025)"
 
 related_formalizations:

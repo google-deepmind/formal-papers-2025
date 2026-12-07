@@ -13,8 +13,13 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2501_04781.ProxRegularConvergence
+public import Papers.arxiv_2501_04781.Defs
 
+import Papers.arxiv_2501_04781.ApproxProjStability
+import Papers.arxiv_2501_04781.CatchingUpGrid
+import Papers.arxiv_2501_04781.CatchingUpScheme
+import Papers.arxiv_2501_04781.ProxRegularConvergence
+import Papers.arxiv_2501_04781.WeakDerivCompact
 import PaperLib.Analysis.ODE.LebesgueGronwall
 import PaperLib.Analysis.ODE.SqrtDissipation
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -22,7 +27,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 /-!
 # Quantitative Cauchy Rate Estimate for Prox-Regular Moving Sets
 
-Formalization of the quantitative Cauchy estimate in Section 4 (`\label{Sec-4}`, Theorem 4.1 &
+Formalization of the quantitative Cauchy estimate in Section 4 (Theorem 4.1 &
 Remark 4.3) of Garrido–Lioi–Vilches (`arXiv:2501.04781`).
 
 ## Main declarations
@@ -40,7 +45,7 @@ Remark 4.3) of Garrido–Lioi–Vilches (`arXiv:2501.04781`).
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter intervalIntegral MeasureTheory Metric Set
 open scoped ENNReal NNReal Pointwise RealInnerProductSpace Topology
@@ -597,7 +602,8 @@ private lemma inexactCatchingUp_curve_ac_and_lip [CompleteSpace H]
     (∀ n > 0, LipschitzOnWith (Real.toNNReal K₇) (xCurve n) (Set.Icc 0 T)) := by
   obtain ⟨_, hh_nn, _, hh_ae⟩ := hF2
   obtain ⟨hγ_pos, hf_props⟩ := hF3
-  let hf_meas : ∀ x : H, StronglyMeasurable (fun t ↦ f t x) := fun x ↦ (hf_props x).1
+  let hf_meas : ∀ x : H, MeasureTheory.AEStronglyMeasurable (fun t ↦ f t x)
+      (MeasureTheory.volume.restrict (Set.Icc 0 T)) := fun x ↦ (hf_props x).1
   let hf_approx : ∀ x : H, ∀ t ∈ Set.Icc 0 T, f t x ∈ approxProj (F t x) γ 0 :=
     fun x ↦ (hf_props x).2
   have hf_norm_ae : ∀ x : H, ∀ᵐ t ∂(volume.restrict (Set.Icc 0 T)),
@@ -620,9 +626,12 @@ private lemma inexactCatchingUp_curve_ac_and_lip [CompleteSpace H]
       filter_upwards [ae_restrict_iff' measurableSet_Icc |>.mp (hf_norm_ae (xGrid n j))]
         with s hs hmem
       exact hs (Set.Ioc_subset_Icc_self hmem)
+    have : Fact (volume (Set.uIoc 0 T) < ⊤) := ⟨measure_Ioc_lt_top⟩
     exact intervalIntegrable_iff.mpr
-      (Measure.integrableOn_of_bounded measure_Ioc_lt_top.ne
-        (hf_meas (xGrid n j)).aestronglyMeasurable hae_uIoc)
+      (Integrable.of_bound
+        ((hf_meas (xGrid n j)).mono_set
+          (by rw [Set.uIoc_of_le hT.le]; exact Set.Ioc_subset_Icc_self))
+        (h (xGrid n j) + Real.sqrt γ) hae_uIoc)
   have hx_deriv_int_rep : ∀ n > 0,
       IntervalIntegrable (inexactCatchingUpDeriv T n f (xGrid n)) volume 0 T ∧
       ∀ t ∈ Set.Icc 0 T,

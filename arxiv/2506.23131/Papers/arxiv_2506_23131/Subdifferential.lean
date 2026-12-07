@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sihong Shao, Chuan Yang, Xinyang Ye,
    "Conductance Estimation in Digraphs: Submodular Transformation, Lovász Extension, and
-   Dinkelbach Iteration", arXiv:2506.23131v2, https://arxiv.org/abs/2506.23131v2, DOI:
+   Dinkelbach Iteration", arXiv:2506.23131v1, https://arxiv.org/abs/2506.23131v1, DOI:
    https://doi.org/10.1137/25m1772393. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ Euclidean subdifferentials, convexity and Euler subgradient formulas for the con
 functionals `edgeSumAbs`, `absNetImbalance`, `weightedMedianDev`, and `dinkelbachQ`, and exact
 coordinate-interval characterizations of `∂I^+(x)` and `∂J(x)` for Sihong Shao, Chuan Yang, and
 Xinyang Ye, *Conductance Estimation in Digraphs: Submodular Transformation, Lovász Extension, and
-Dinkelbach Iteration* (`arXiv:2506.23131v2`, `article.tex`),
+Dinkelbach Iteration* (`arXiv:2506.23131v1`, `article.tex`),
 developed in `namespace Papers.arxiv_2506_23131` on top of
 `TauCeti.Analysis.Convex.Subdifferential` and `Papers.arxiv_2506_23131.Objectives`.
 

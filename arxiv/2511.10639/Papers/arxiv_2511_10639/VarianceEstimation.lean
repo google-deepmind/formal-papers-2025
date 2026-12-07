@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vitor Gelsleichter Probst Curtarelli,
    Stephan Paul, and Anderson Wedderhoff Spengler, "Direction-of-Arrival and Noise Covariance
-   Matrix joint estimation for beamforming", arXiv:2511.10639 (v1),
+   Matrix joint estimation for beamforming", arXiv:2511.10639 (v4),
    https://arxiv.org/abs/2511.10639. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -25,7 +25,7 @@ Formalizes the frequency-bin Frobenius cost expansions, real Gram normal equatio
 Lagrangian partial derivatives, unconstrained variance estimation, and orthant-constrained
 Karush-Kuhn-Tucker complementarity from Section 3.1 of Curtarelli, Paul, and Spengler,
 *"Direction-of-Arrival and Noise Covariance Matrix joint estimation for beamforming"*
-(`arXiv:2511.10639v1`), proved under standard Lean axioms.
+(`arXiv:2511.10639v4`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ Karush-Kuhn-Tucker complementarity from Section 3.1 of Curtarelli, Paul, and Spe
 
 ## Source correspondence
 
-- `parts/3.DoaEstimation.tex` (`arXiv:2511.10639v1`): single-bin Frobenius cost
+- `parts/3.DoaEstimation.tex` (`arXiv:2511.10639v4`): single-bin Frobenius cost
   (`\label{eq:sec3:cost_function}`, lines 8–16),
   real-imaginary decomposition (`\label{eq:sec3:cost_function_longform}`, lines 18–28),
   slack-variable Lagrangian (`\label{eq:sec3:lagrangian_function}`, lines 40–48), partial
@@ -64,7 +64,7 @@ Karush-Kuhn-Tucker complementarity from Section 3.1 of Curtarelli, Paul, and Spe
 
 ## Formalization Notes
 
-- In `parts/3.DoaEstimation.tex` (`arXiv:2511.10639v1`), `\label{eq:sec3:lagrangian_multiplier_eq}`
+- In `parts/3.DoaEstimation.tex` (`arXiv:2511.10639v4`), `\label{eq:sec3:lagrangian_multiplier_eq}`
   states global minimization of `lagrangian` over `(Σ, Θ_b, ζ, μ)`, whereas `lagrangian` is
   unbounded below in `ζ` whenever `σ_z[k] ≠ μ_z[k]^2` (`not_bddBelow_lagrangian_zeta`);
   `\label{eq:sec3:partial_derivative_xi-z}` omits the minus sign and slack square on `μ_z[k]`

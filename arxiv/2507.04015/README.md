@@ -1,5 +1,7 @@
 # Quantum Protocols for Rabin Oblivious Transfer (`arXiv:2507.04015`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Erika Andersson, Akshay Bansal, James T. Peat, Jamie Sikora, and
 Jiawei Wu, *"Quantum protocols for Rabin oblivious transfer"* (`arXiv:2507.04015`).
 
@@ -34,7 +36,8 @@ building on `Mathlib` and `Cslib.Quantum`
 | `BadProtocols.lean` | Protocols 1 and 2 (`protocolFirstBad`, `protocolSecondBad`) with completeness and exact cheating probabilities / advantages. |
 | `ReductionOT.lean` | Reduction 1 (`rotFromOT12`) from 1-out-of-2 OT to ROT and completeness preservation. |
 | `ProtocolCKS.lean`, `ProtocolCKSAlice.lean`, `ProtocolCKSBob.lean` | Protocol 3 (`protocolReductionFromCKS`), completeness, dishonest-Alice optimal probability $\cos^2(\pi/8)$, dishonest-Bob optimal probability $3/4$, and Lemma 1.5 / Appendix B. |
-| `ProtocolASR.lean`, `ProtocolASRComplete.lean`, `ProtocolASRAliceUpper.lean`, `ProtocolASRAlice.lean`, `ProtocolASRBobDuals.lean`, `ProtocolASRBobUpper.lean`, `ProtocolASRBob.lean` | Protocol 4 (`protocolASR N hN`), completeness, dishonest-Alice optimal probability $(2+\sqrt{2})/4 = \cos^2(\pi/8)$ for all $N \ge 2$, dishonest-Bob dual SDP upper bound tending to $3/4$ as $N \to \infty$, and Lemma 1.7 / Appendix C. |
+| `ProtocolASR.lean`, `ProtocolASRComplete.lean`, `ProtocolASRAliceUpper.lean`, `ProtocolASRAlice.lean`, `ProtocolASRBobDuals.lean`, `ProtocolASRBobUpper.lean`, `ProtocolASRBob.lean` | Single-instance `ROTProtocol` wrapper (`protocolASR N hN`) for Protocol 4 (`N ≥ 2`), completeness, $P_A^* = \cos^2(\pi/8)$, dishonest-Bob dual SDP upper bound tending to $3/4$, and Lemma 1.7 / Appendix C. |
+| `ProtocolASRParallel.lean`, `ProtocolASRParallelComplete.lean`, `ProtocolASRParallelAliceUpper.lean`, `ProtocolASRParallelAlice.lean`, `ProtocolASRParallelBobUpper.lean`, `ProtocolASRParallelBob.lean` | Literal parallel $N - \lfloor\sqrt{N}\rfloor$-instance Protocol 4 (`protocolASRParallel N` for all $N$), full $(N - \lfloor\sqrt{N}\rfloor)$-fold i.i.d. completeness, $P_A^* = \cos^2(\pi/8)$ for all $N$ and all instances $r$, $3/4 \le P_B^*(N)$ for $N \ge 2$, $P_B^*(N) \to 3/4$, and Lemma 1.7 / Appendix C. |
 | `KitaevSDP.lean`, `KitaevSDPStrong.lean` | Purifications, POVM Stinespring dilations, Kitaev dual certificates, SDP strong duality, and Proposition A.3 (`kitaev_lower_bound`: $P_{A,d} P_{B,d} \ge 1/2$). |
 | `ProtocolRedCF.lean`, `ProtocolRedCFAlice.lean`, `KitaevLowerBound.lean` | Protocol 5 (`redRabinToCF`), completeness, exact cheating probabilities (Lemma 1.8, Appendix D), and Theorem 1.9 (`rotGamma_ge_lower_bound`: $\gamma \ge \tfrac{2}{3}(\sqrt{7}-1) > 1.097$). |
 | `TIPGRhoKernel.lean`, `TIPGConcavity.lean`, `TIPGDual.lean`, `TIPG.lean` | Mochon / Chailloux–Kerenidis Time-Independent Point Games (`exists_tipg`) for every bias $z \in (0, 1)$. |
@@ -69,18 +72,28 @@ building on `Mathlib` and `Cslib.Quantum`
      $\frac{2}{3}(\sqrt{7}-1) \approx 1.09717\ldots$ (`main.tex:600, 606`), and
      $\cos^2(\pi/8) = (2 + \sqrt{2})/4 \approx 0.85355\ldots$ (`main.tex:811`) are likewise
      proved in exact closed form together with verified strict decimal brackets
-     (`protocolReductionFromCKS_security`, `protocolASR_security`, `lower_bound_gt_1097`,
-     `lower_bound_lt_1098`, and `cos_sq_pi_div_eight_bounds`).
-3. **Parameter precondition and single-instance formalization of Protocol 4 (`protocolASR`, `main.tex:458-495`, Lemma 1.7, Appendix C)**:
+     (`protocolReductionFromCKS_security`, `protocolASRParallel_security`, `protocolASR_security`,
+     `lower_bound_gt_1097`, `lower_bound_lt_1098`, and `cos_sq_pi_div_eight_bounds`).
+3. **Parallel and single-instance formalizations of Protocol 4 (`protocolASRParallel`, `protocolASR`, `main.tex:458-504`, Appendix C)**:
    In Protocol 4, Bob prepares $N$ two-qubit states, Alice tests a random subset $S$ of size
-   $\lfloor\sqrt{N}\rfloor$, and the remaining $N - \lfloor\sqrt{N}\rfloor$ untested indices are
-   used for ROT. The Lean formalization `protocolASR N hN` explicitly records the precondition
-   `hN : 2 ≤ N` so that $N - \lfloor\sqrt{N}\rfloor \ge 1$ untested positions exist. Since
-   `ROTProtocol` models a single-instance ROT protocol (Alice outputs `Option Bool` and Bob
-   outputs `Bool`), `protocolASR` models a single ROT instance by having Alice sample a
-   uniformly random untested index $r \notin S$ for her output (using a fair private abort coin
-   when any test in $S$ fails), and proves `rotAliceCheatingProb (protocolASR N hN) = cos²(π/8)`
-   for all $N \ge 2$ and `Tendsto (fun N => rotBobCheatingProb ...) atTop (𝓝 (3 / 4))`.
+   $\lfloor\sqrt{N}\rfloor$ (sending only $S$ to Bob and aborting if any test fails), and the
+   remaining $N - \lfloor\sqrt{N}\rfloor$ untested indices produce parallel ROT instances:
+   - **`protocolASRParallel N`** (`ProtocolASRParallel*.lean`) models the literal
+     $N - \lfloor\sqrt{N}\rfloor$-instance parallel protocol for **every** $N : \mathbb{N}$:
+     Alice reveals only $S$, aborts (`none`) on test failure, and outputs `some (g : UntestedIdx N →
+     Option Bool)` on pass while Bob outputs `y : UntestedIdx N → Bool`. Completeness
+     (`protocolASRParallel_complete`, `protocolASRParallel_marginal_complete`) establishes the
+     exact $(N - \lfloor\sqrt{N}\rfloor)$-fold i.i.d. ROT product distribution for all
+     $N : \mathbb{N}$; `protocolASRParallel_aliceCheatingProb_cos` establishes $P_A^* =
+     \cos^2(\pi/8)$ for all $N : \mathbb{N}$ and every produced ROT instance `r : UntestedIdx N`
+     (where `UntestedIdx N := Fin (N - Nat.sqrt N)` is nonempty iff $2 \le N$ by
+     `sub_sqrt_pos_iff`); and `protocolASRParallel_bobCheatingProb_tendsto` proves that dishonest
+     Bob's average per-instance success probability satisfies $3/4 \le P_B^*(N)$ for all $N \ge 2$
+     and converges to $3/4$ as $N \to \infty$.
+   - **`protocolASR N hN`** (`ProtocolASR*.lean`) is also retained as a single-instance
+     `ROTProtocol` wrapper for $N \ge 2$ (sampling one untested index $r \notin S$), proving
+     `rotAliceCheatingProb (protocolASR N hN) = cos²(π/8)` for all $N \ge 2$ and `Tendsto
+     protocolASRBobProbSeq atTop (𝓝 (3 / 4))`.
 
 ## Fidelity Table
 
@@ -96,8 +109,8 @@ building on `Mathlib` and `Cslib.Quantum`
 | Protocol 3 (`protocol:reductionFromCKS`, `main.tex:372-400`) | `protocolReductionFromCKS`, `protocolReductionFromCKS_complete` | Parameterless protocol definition; completeness takes zero extra hypotheses. | Exact match: two-qutrit CKS-based ROT protocol is complete (`IsROTComplete protocolReductionFromCKS`). | `ROTProtocol`, `cksPhiKet`, `cksBobUnitary`, `cksMeasA`. | Concrete 2-round two-qutrit quantum protocol on `Fin 3` registers matching `main.tex:372-400` and `main.tex:686-709`. | `FAITHFUL` |
 | Lemma 1.5 (`lemma:ROTWithCKS`, `main.tex:441-443`) & Appendix B Lemmas (`main.tex:711-787`) | `protocolReductionFromCKS_aliceCheatingProb`, `protocolReductionFromCKS_bobCheatingProb`, `protocolReductionFromCKS_security` | Zero extra hypotheses (matches source). | Exact match: $P_A^* = \cos^2(\pi/8)$, $P_B^* = 3/4$, $\gamma_A = (2+\sqrt{2})/3 \in (1.138, 1.139)$, $\gamma_B = 3/2$, $\gamma = 3/2$. | `protocolReductionFromCKS`, `cos_sq_pi_div_eight`, `two_re_inner_povm_diff_le`. | Proves matching upper and lower bounds against arbitrary finite-ancilla quantum adversaries; verifies exact closed forms and decimal bracket `(1.138, 1.139)`. | `FAITHFUL` |
 | Theorem 1.6 (`thm:ROTWithCKSAndBalance`, `main.tex:447-449`) | `balancingGamma_secondBad_cks`, `exists_rot_gamma_near_cks_balanced`, `cks_balanced_gamma_bounds` | Takes `∀ ε : ℝ, 0 < ε → ...` reflecting Lemma 1.2; exact algebraic target `(48 + 2√2)/41` documented in Formalization Notes §1–2. | Proves `balancingGamma protocolSecondBad protocolReductionFromCKS = (48 + 2√2)/41`, strict bracket `1.239 < (48 + 2√2)/41 < 1.240`, and existence of complete `P` with `rotGamma P ≤ (48 + 2√2)/41 + ε`. | `balancing_lemma`, `protocolSecondBad`, `protocolReductionFromCKS`. | Directly instantiates `balancing_lemma` with Protocols 2 and 3; avoids the paper's 3-decimal truncation `1.239` (which is strictly below `(48 + 2√2)/41`). | `FAITHFUL` |
-| Protocol 4 (`protocol:ROTFrom12ASR`, `main.tex:458-495`) | `protocolASR`, `protocolASR_complete` | Takes `N : ℕ` with `hN : 2 ≤ N` (required so both the $\lfloor\sqrt{N}\rfloor$ tested indices and the $N - \lfloor\sqrt{N}\rfloor$ untested indices are nonempty). | `protocolASR N hN` is a complete `ROTProtocol` for every $N \ge 2$. | `ROTProtocol`, `asrPsi`, `asrMeasA`, `asrMeasB`, `TestSubset`. | Explicitly models all $N$ two-qubit pairs, uniform random test subset of size $\lfloor\sqrt{N}\rfloor$, test verification, and $X/Z$-basis measurements. | `FAITHFUL` |
-| Lemma 1.7 (`lemma:ROTFrom12ASR`, `main.tex:502-504`) & Appendix C Thm & Lemma (`main.tex:795-829`) | `protocolASR_aliceCheatingProb`, `protocolASR_aliceCheatingProb_cos`, `protocolASR_bobCheatingProb_tendsto`, `protocolASR_security` | Alice bound holds for all `N ≥ 2`; Bob asymptotic limit holds as `N → ∞` (`Filter.atTop`). | Exact match: $P_A^* = (2+\sqrt{2})/4 = \cos^2(\pi/8)$ and $\gamma_A = (2+\sqrt{2})/3 \in (1.138, 1.139)$ for all $N \ge 2$; $P_B^*(N) \to 3/4$, $\gamma_B(N) \to 3/2$, $\gamma(N) \to 3/2$ as $N \to \infty$. | `protocolASR`, `asrAliceDual`, `asrTestDual`, `asrGuessDual`, `protocolASR_bobCheatingProb_le_diag`. | Full SDP dual upper bounds and matching explicit cheating-strategy lower bounds proved directly under standard Lean axioms without citing Amiri et al. as an axiom. | `FAITHFUL` |
+| Protocol 4 (`protocol:ROTFrom12ASR`, `main.tex:458-495`) | `protocolASRParallel`, `protocolASRParallel_complete`, `protocolASRParallel_marginal_complete`, `protocolASR`, `protocolASR_complete` | `protocolASRParallel N` takes unconstrained `N : ℕ` (literal $N - \lfloor\sqrt{N}\rfloor$-instance parallel protocol sending only $S$ and aborting with `none` on test failure); retained `protocolASR N hN` takes `hN : 2 ≤ N`. | Exact match: `protocolASRParallel N` achieves the exact $(N - \lfloor\sqrt{N}\rfloor)$-fold i.i.d. ROT product completeness for all `N : ℕ` (and marginal ROT completeness at every instance `r : UntestedIdx N`); `protocolASR N hN` is complete for all $N \ge 2$. | `TwoPartyProtocol`, `ROTProtocol`, `asrPsi`, `asrParallelMeasA`, `asrParallelMeasB`, `TestSubset`, `UntestedIdx`. | Explicitly models all $N$ two-qubit pairs, uniform random test subset of size $\lfloor\sqrt{N}\rfloor$, test verification with explicit abort, and $Z \otimes X$ measurements across all untested indices. | `FAITHFUL` |
+| Lemma 1.7 (`lemma:ROTFrom12ASR`, `main.tex:502-504`) & Appendix C Thm & Lemma (`main.tex:795-829`) | `protocolASRParallel_aliceCheatingProb`, `protocolASRParallel_aliceCheatingProb_cos`, `protocolASRParallel_bobCheatingProb_ge`, `protocolASRParallel_bobCheatingProb_tendsto`, `protocolASRParallel_security`, `protocolASR_aliceCheatingProb_cos`, `protocolASR_bobCheatingProb_tendsto`, `protocolASR_security` | `protocolASRParallel` Alice bound holds for **all** `N : ℕ` and all `r : UntestedIdx N`; Bob $3/4$ lower bound holds for `2 ≤ N` (`0 < N - Nat.sqrt N ↔ 2 ≤ N`) and asymptotic limit as `N → ∞` (`Filter.atTop`). | Exact match: $P_A^* = (2+\sqrt{2})/4 = \cos^2(\pi/8)$ and $\gamma_A = (2+\sqrt{2})/3 \in (1.138, 1.139)$ for all `N : ℕ` and every produced instance `r`; $3/4 \le P_B^*(N)$ for `N ≥ 2` and $P_B^*(N) \to 3/4$, $\gamma_B(N) \to 3/2$, $\gamma(N) \to 3/2$ as $N \to \infty$. | `protocolASRParallel`, `protocolASR`, `asrTestDual`, `asrGuessDual`, `protocolASRParallel_bobCheatingProb_le_diag`. | Full SDP dual upper bounds and matching explicit parallel cheating-strategy lower bounds proved directly under standard Lean axioms without citing Amiri et al. as an axiom. | `FAITHFUL` |
 | Protocol 5 (`protocol:RedRabinToCF`, `main.tex:559-570`) | `redRabinToCF`, `redRabinToCF_complete` | Takes any `P : ROTProtocol` with `hP : IsROTComplete P`; matches source 1:1. | `redRabinToCF P` is a complete balanced `CFProtocol` (`IsBalancedCFComplete`). | `ROTProtocol`, `CFProtocol`, `povmDilationUnitary`, `redCFConsistent`. | Genuine finite-round quantum compilation dilating Alice's and Bob's ROT POVMs coherently into unitary steps and consistency check. | `FAITHFUL` |
 | Lemma 1.8 (`lemma:LB`, `main.tex:575-583`) & Appendix D (`main.tex:831-864`) | `redRabinToCF_aliceCheatingProb`, `redRabinToCF_bobCheatingProb`, `redRabinToCF_security` | Takes any `P : ROTProtocol` (even without completeness!). | Exact match: $P_{A,0}(\mathrm{redRabinToCF}\;P) = \tfrac{1}{2} + \tfrac{1}{2} P_A^*(P)$ and $P_{B,0}(\mathrm{redRabinToCF}\;P) = P_B^*(P)$. | `redRabinToCF`, `cfAliceCheatingProb`, `cfBobCheatingProb`. | Proves both inequalities for Alice and Bob against arbitrary finite-ancilla cheating strategies; strictly generalizes source by not needing `IsROTComplete P`. | `GENERALIZES` |
 | Theorem 1.9 (`thm:LB`, `main.tex:599-601`) | `rotGamma_ge_lower_bound`, `lower_bound_gt_1097`, `lower_bound_gt_one`, `lower_bound_lt_1098` | Takes any `P : ROTProtocol` with `hP : IsROTComplete P`; matches source 1:1. | Exact match: $\gamma(P) \ge \tfrac{2}{3}(\sqrt{7}-1)$ with strict numerical bounds $1.097 < \tfrac{2}{3}(\sqrt{7}-1) < 1.098$. | `redRabinToCF_security`, `kitaev_lower_bound`, `rotGamma`. | Unconditional proof combining `redRabinToCF_security` with our self-contained proof of Kitaev's lower bound; inhabited on every complete protocol. | `FAITHFUL` |

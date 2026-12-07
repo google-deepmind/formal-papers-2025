@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: El-Mehdi Mehiri, "Bijections Between
    Smirnov Words and Hamiltonian Cycles in Complete Multipartite Graphs", arXiv:2510.26597,
-   https://arxiv.org/abs/2510.26597v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2510.26597v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ public import TauCeti.Data.Fintype.Fiber
 
 Formalization of Section 2, Definition 3, Section 6.1 word/color-word definitions, and Proposition 1
 of El-Mehdi Mehiri, *Bijections Between Smirnov Words and Hamiltonian Cycles in Complete
-Multipartite Graphs* (`arXiv:2510.26597v1`).
+Multipartite Graphs* (`arXiv:2510.26597v2`).
 
 ## Main declarations
 

@@ -9,12 +9,12 @@ https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathemati
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
 See README.md. -/
 
-public import Mathlib.Probability.IdentDistrib
 public import Papers.arxiv_2507_05966.Defs
 
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.Probability.IdentDistrib
 
 /-!
 # Non-Vacuity and Separation Witnesses for Adam Sign-Descent Definitions (`arXiv:2507.05966v1`)
@@ -28,6 +28,7 @@ structural convergence predicates in `Papers.arxiv_2507_05966.Defs`.
 - `Papers.arxiv_2507_05966.exists_isGeneralizedPowerSmooth_nontrivial`
 - `Papers.arxiv_2507_05966.exists_isPowerSmooth_not_isGeneralizedPowerSmooth`
 - `Papers.arxiv_2507_05966.exists_hasPAffineVariance_bool`
+- `Papers.arxiv_2507_05966.exists_hasConditionalPAffineVariance_bool`
 - `Papers.arxiv_2507_05966.exists_conditions_one_two_three_nontrivial`
 
 ## Source correspondence
@@ -40,7 +41,7 @@ Section 2.3, Assumptions A, B.1–B.3, C.1–C.3, and Conditions 1–3).
 None.
 -/
 
-@[expose] public section
+public section
 
 open Optimization Filter MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal Topology
@@ -284,7 +285,8 @@ theorem exists_hasPAffineVariance_bool :
       funext fun ω ↦ by simp [g, x, hgrad]
     rw [h0, integral_zero]
   have hpaff : HasPAffineVariance 0 (1 / 2) 1 F x g := by
-    refine ⟨le_refl 0, by norm_num, zero_le_one, by norm_num, fun t ↦ ?_⟩
+    refine ⟨le_refl 0, by norm_num, zero_le_one, by norm_num,
+      fun _ ↦ Integrable.of_finite, fun _ ↦ Integrable.of_finite, fun t ↦ ?_⟩
     have hrhs : ∫ ω, ‖gradient F (x t ω)‖ ^ (1 : ℝ) ∂ℙ = 1 / 4 := by
       simp_rw [Real.rpow_one, hnorm_grad, integral_const, probReal_univ, one_smul]
     rw [hrhs]; cases t with | zero => rw [hvar0]; norm_num | succ k => rw [hvar_succ k]; norm_num
@@ -296,6 +298,100 @@ theorem exists_hasPAffineVariance_bool :
   have not_bdd : ¬ HasBoundedVariance (1 / 8) F x g := fun h ↦ by
     have h0 := h.integral_sq_le 0; rw [hvar0] at h0; norm_num at h0
   exact ⟨ms, ℱ, F, x, g, isProbabilityMeasure_fairCoinMeasure, hsg, hpaff, not_aff, not_bdd⟩
+
+/-- Nontrivial witness on `Bool` for `IsStochasticGradient`, `HasConditionalPAffineVariance`
+(`p = 1`), and `HasConditionalAffineVariance` (`σ₁ = 1`) that strictly separates
+`HasConditionalPAffineVariance 0 (1 / 2) 1` from `HasConditionalAffineVariance 0 (1 / 2)` and
+`HasConditionalBoundedVariance (1 / 8)` at the same noise parameters. -/
+theorem exists_hasConditionalPAffineVariance_bool :
+    ∃ (ms : MeasureSpace Bool) (ℱ : Filtration ℕ ms.toMeasurableSpace)
+      (F : EuclideanSpace ℝ (Fin 1) → ℝ) (x g : ℕ → Bool → EuclideanSpace ℝ (Fin 1)),
+      @IsProbabilityMeasure Bool ms.toMeasurableSpace (@volume Bool ms) ∧
+      @IsStochasticGradient 1 Bool ms F x g ℱ ∧
+      @HasConditionalPAffineVariance 1 Bool ms 0 (1 / 2) 1 F x g ℱ ∧
+      @HasConditionalAffineVariance 1 Bool ms 0 1 F x g ℱ ∧
+      ¬ @HasConditionalAffineVariance 1 Bool ms 0 (1 / 2) F x g ℱ ∧
+      ¬ @HasConditionalBoundedVariance 1 Bool ms (1 / 8) F x g ℱ := by
+  let ms : MeasureSpace Bool := ⟨fairCoinMeasure⟩
+  let _ : MeasureSpace Bool := ms
+  let _ : IsProbabilityMeasure (ℙ : Measure Bool) := isProbabilityMeasure_fairCoinMeasure
+  let ℱ := coinFiltration ms.toMeasurableSpace rfl
+  let F : EuclideanSpace ℝ (Fin 1) → ℝ := fun z ↦ (1 / 2 : ℝ) * ‖z‖ ^ 2
+  let x : ℕ → Bool → EuclideanSpace ℝ (Fin 1) := fun _ _ ↦ !₂[1 / 4]
+  let g : ℕ → Bool → EuclideanSpace ℝ (Fin 1)
+    | 0, true => !₂[1 / 2]
+    | 0, false => !₂[0]
+    | _ + 1, _ => !₂[1 / 4]
+  have hgrad : ∀ z, gradient F z = z := gradient_half_norm_sq 1
+  have hsg : IsStochasticGradient F x g ℱ := by
+    refine ⟨fun _ ↦ stronglyMeasurable_const,
+      fun t ↦ (@Measurable.of_discrete Bool _ ⊤ _ _ _).stronglyMeasurable,
+      fun _ ↦ MemLp.of_discrete, fun t ↦ ?_⟩
+    cases t with
+    | zero =>
+      change fairCoinMeasure[g 0 | ⊥] =ᵐ[fairCoinMeasure] fun ω ↦ gradient F (x 0 ω)
+      rw [condExp_bot]; refine ae_of_all _ fun _ ↦ ?_
+      rw [integral_fairCoinMeasure]; simp_rw [hgrad]
+      ext i; fin_cases i; simp [g, x]; norm_num
+    | succ k =>
+      change fairCoinMeasure[g (k + 1) | ⊤] =ᵐ[fairCoinMeasure] fun ω ↦ gradient F (x (k + 1) ω)
+      rw [condExp_of_stronglyMeasurable le_rfl Measurable.of_discrete.stronglyMeasurable
+        Integrable.of_finite]
+      exact ae_of_all _ fun ω ↦ (hgrad (x (k + 1) ω)).symm
+  have hnorm_grad : ∀ t ω, ‖gradient F (x t ω)‖ = 1 / 4 := fun t ω ↦ by
+    rw [hgrad]; dsimp only [x]; rw [norm_fin1]; norm_num
+  have hdiff : ∀ a b : ℝ, (!₂[a] : EuclideanSpace ℝ (Fin 1)) - (!₂[b] : EuclideanSpace ℝ (Fin 1)) =
+      !₂[a - b] := fun a b ↦ by ext i; fin_cases i; rfl
+  have hc0 : (fun ω ↦ ‖g 0 ω - gradient F (x 0 ω)‖ ^ 2) = fun _ ↦ (1 / 16 : ℝ) :=
+    funext fun ω ↦ by
+      rw [hgrad]; dsimp only [g, x]; cases ω <;> rw [hdiff, norm_fin1] <;> norm_num
+  have hc_succ : ∀ k, (fun ω ↦ ‖g (k + 1) ω - gradient F (x (k + 1) ω)‖ ^ 2) = fun _ ↦ (0 : ℝ) :=
+    fun k ↦ funext fun ω ↦ by simp [g, x, hgrad]
+  have hcond_paff : HasConditionalPAffineVariance 0 (1 / 2) 1 F x g ℱ := by
+    refine ⟨le_refl 0, by norm_num, zero_le_one, by norm_num,
+      fun _ ↦ Integrable.of_finite, fun _ ↦ Integrable.of_finite, fun t ↦ ?_⟩
+    cases t with
+    | zero =>
+      rw [hc0, condExp_const (ℱ.le 0)]
+      exact ae_of_all _ fun ω ↦ by dsimp only; rw [Real.rpow_one, hnorm_grad 0 ω]; norm_num
+    | succ k =>
+      rw [hc_succ k, condExp_const (ℱ.le (k + 1))]
+      exact ae_of_all _ fun ω ↦ by positivity
+  have hcond_aff : HasConditionalAffineVariance 0 1 F x g ℱ := by
+    refine ⟨le_refl 0, zero_le_one, fun _ ↦ Integrable.of_finite,
+      fun _ ↦ Integrable.of_finite, fun t ↦ ?_⟩
+    cases t with
+    | zero =>
+      rw [hc0, condExp_const (ℱ.le 0)]
+      exact ae_of_all _ fun ω ↦ by dsimp only; rw [hnorm_grad 0 ω]; norm_num
+    | succ k =>
+      rw [hc_succ k, condExp_const (ℱ.le (k + 1))]
+      exact ae_of_all _ fun ω ↦ by positivity
+  have not_cond_aff : ¬ HasConditionalAffineVariance 0 (1 / 2) F x g ℱ := fun h ↦ by
+    have h0 := h.condExp_sq_le 0
+    rw [hc0, condExp_const (ℱ.le 0)] at h0
+    have htrue : (1 / 16 : ℝ) ≤ 0 ^ 2 + (1 / 2 : ℝ) ^ 2 * ‖gradient F (x 0 true)‖ ^ 2 := by
+      by_contra hc
+      have hsub : ({true} : Set Bool) ⊆
+          {b : Bool | ¬ ((1 / 16 : ℝ) ≤ 0 ^ 2 + (1 / 2 : ℝ) ^ 2 * ‖gradient F (x 0 b)‖ ^ 2)} :=
+        Set.singleton_subset_iff.mpr hc
+      have hle := (measure_mono hsub).trans_eq (ae_iff.mp h0)
+      have hpos : (0 : ENNReal) < fairCoinMeasure {true} := by simp [fairCoinMeasure]
+      exact hpos.not_ge hle
+    rw [hnorm_grad 0 true] at htrue; norm_num at htrue
+  have not_cond_bdd : ¬ HasConditionalBoundedVariance (1 / 8) F x g ℱ := fun h ↦ by
+    have h0 := h.condExp_sq_le 0
+    rw [hc0, condExp_const (ℱ.le 0)] at h0
+    have htrue : (1 / 16 : ℝ) ≤ (1 / 8 : ℝ) ^ 2 := by
+      by_contra hc
+      have hsub : ({true} : Set Bool) ⊆ {b : Bool | ¬ ((1 / 16 : ℝ) ≤ (1 / 8 : ℝ) ^ 2)} :=
+        Set.singleton_subset_iff.mpr hc
+      have hle := (measure_mono hsub).trans_eq (ae_iff.mp h0)
+      have hpos : (0 : ENNReal) < fairCoinMeasure {true} := by simp [fairCoinMeasure]
+      exact hpos.not_ge hle
+    norm_num at htrue
+  exact ⟨ms, ℱ, F, x, g, isProbabilityMeasure_fairCoinMeasure, hsg, hcond_paff, hcond_aff,
+    not_cond_aff, not_cond_bdd⟩
 
 private noncomputable def witnessOracle (F : EuclideanSpace ℝ (Fin 2) → ℝ) :
     ℕ → Bool → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)

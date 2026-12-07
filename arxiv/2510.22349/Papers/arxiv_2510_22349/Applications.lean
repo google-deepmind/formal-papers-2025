@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 Formalization of Section 4 (*Applications*, lines 1755–1988) of Barker, Dong, Luong, and Toan,
 "Traveling waves in nonclassical diffusion equations" (`arXiv:2510.22349`), establishing existence
 of monotone traveling-wave profiles for
-$c\phi'''(\xi) + D\phi''(\xi) - c\phi'(\xi) + \phi(\xi - r)(1 - \phi(\xi)) = 0$ (`\eqref{appODE}`)
+$c\phi'''(\xi) + D\phi''(\xi) - c\phi'(\xi) + \phi(\xi - r)(1 - \phi(\xi)) = 0$ (Eq. (4.2))
 for all sufficiently small delays $r \ge 0$ whenever $c, D > 0$ and $\Delta_0(\lambda_*) < 0$ for
 some $\lambda_* > 0$.
 
@@ -35,25 +35,25 @@ some $\lambda_* > 0$.
   `delayedLogisticReactionClamped`, `delayedLogisticClamped_condC1`,
   `delayedLogisticClamped_condC2`, `delayedLogisticClamped_condC3`,
   `charPoly_beta_one_three_roots`.
-* Quasi upper-solution (`\label{lem:super}`): `delayedLogisticUpper`,
+* Quasi upper-solution (Lemma 4.5): `delayedLogisticUpper`,
   `delayedLogisticUpper_mem_gamma`, `delayedLogisticUpper_isQuasiUpperSolution`.
-* Quasi lower-solution (`\label{lem:sub}`): `delayedLogisticEps`, `delayedLogisticQ`, `xi1`,
+* Quasi lower-solution (Lemma 4.6): `delayedLogisticEps`, `delayedLogisticQ`, `xi1`,
   `delayedLogisticLower`, `delayedLogisticLower_nonneg`, `delayedLogisticLower_bounds`,
   `delayedLogisticLower_continuous`, `delayedLogisticLower_properties`.
-* Traveling-wave existence (`\label{cor:app_exist}`): `delayedLogistic_exists_travelingWave`,
+* Traveling-wave existence (Corollary 4.7): `delayedLogistic_exists_travelingWave`,
   `delayedLogistic_exists_travelingWave_c4_D1`.
 
 ## Source correspondence
 
-* Equation `\eqref{appODE}` and `(C1)`–`(C3)` (lines 1766–1770, 1828–1839):
+* Eq. (4.2) and `(C1)`–`(C3)` (lines 1766–1770, 1828–1839):
   `delayedLogisticReaction`, `delayedLogisticProfileODE`,
   `delayedLogisticProfileODE_iff_profileODE`, `delayedLogistic_condC1`,
   `delayedLogisticReaction_quasimonotone`, `delayedLogisticClamped_condC1`–`_condC3`.
-* Lemma `\label{lem:super}` (lines 1843–1919): `delayedLogisticUpper`,
+* Lemma 4.5 (lines 1843–1919): `delayedLogisticUpper`,
   `delayedLogisticUpper_mem_gamma`, `delayedLogisticUpper_isQuasiUpperSolution`.
-* Lemma `\label{lem:sub}` (lines 1921–1974): `xi1`, `delayedLogisticLower`,
+* Lemma 4.6 (lines 1921–1974): `xi1`, `delayedLogisticLower`,
   `delayedLogisticLower_properties`.
-* Corollary `\label{cor:app_exist}` (lines 1978–1984): `delayedLogistic_exists_travelingWave`,
+* Corollary 4.7 (lines 1978–1984): `delayedLogistic_exists_travelingWave`,
   `delayedLogistic_exists_travelingWave_c4_D1`.
 -/
 
@@ -98,7 +98,7 @@ theorem scaledReaction_delayedLogisticReaction {c τ : ℝ} (hc : 0 < c) (hτ : 
   simp only [scaledReaction_apply, delayedLogisticReaction_apply, scaledHistory_apply,
     historySegment_apply, mul_zero, add_zero, mul_neg, sub_eq_add_neg]
 
-/-- Traveling-wave profile ODE `\eqref{appODE}` for the delayed logistic model:
+/-- Traveling-wave profile ODE (Eq. (4.2)) for the delayed logistic model:
 $c\phi'''(\xi) + D\phi''(\xi) - c\phi'(\xi) + \phi(\xi - r)(1 - \phi(\xi)) = 0$. -/
 @[expose] def delayedLogisticProfileODE (c D r : ℝ) (ϕ : ℝ → ℝ) : Prop :=
   ∀ ξ : ℝ, c * iteratedDeriv 3 ϕ ξ + D * iteratedDeriv 2 ϕ ξ - c * deriv ϕ ξ +
@@ -358,7 +358,7 @@ theorem charPoly_beta_one_three_roots {c D : ℝ} (hc : 0 < c) (hD : 0 < D)
 
 end DelayedLogisticModel
 
-/-! ### 2. Piecewise Single-Corner Helper and Quasi Upper-Solution (`\label{lem:super}`) -/
+/-! ### 2. Piecewise Single-Corner Helper and Quasi Upper-Solution (Lemma 4.5) -/
 
 section QuasiUpperSolution
 
@@ -716,7 +716,7 @@ private lemma delayedLogisticUpper_ineq {c D r : ℝ} (hc : 0 < c) (hD : 0 < D) 
 
 end QuasiUpperSolution
 
-/-! ### 3. Quasi Lower-Solution and Lemma `\label{lem:sub}` -/
+/-! ### 3. Quasi Lower-Solution and Lemma 4.6 -/
 
 section QuasiLowerSolution
 
@@ -820,7 +820,7 @@ private lemma delayedLogistic_smallDelay_exists {c D : ℝ} (hc : 0 < c) (hD : 0
   exact ⟨δ / 2, half_pos hδ_pos, fun r hr ↦
     hδ_ball (by rw [Real.dist_eq, sub_zero, abs_of_nonneg hr.1]; linarith [hr.2]) hr.1⟩
 
-/-- Lemma `\label{lem:super}`: for $c > 0$, $D > 0$, and $\Delta_0(\lambda_*) < 0$ for some
+/-- Lemma 4.5: for $c > 0$, $D > 0$, and $\Delta_0(\lambda_*) < 0$ for some
 $\lambda_* > 0$, there exists $r_{\sup} > 0$ such that for all $r \in [0, r_{\sup}]$,
 `delayedLogisticUpper c D r` is a quasi upper-solution with single corner $t = [0]$, positive
 second-derivative jump $\overline{\phi}''(0^-) - \overline{\phi}''(0^+) = \eta_1(r)^2 > 0$, and
@@ -1202,7 +1202,7 @@ private lemma delayedLogisticLower_ineq {c D r : ℝ} (hc : 0 < c) (hD : 0 < D) 
     exact mul_nonneg (delayedLogisticLower_bounds hc hD hr hneg (ξ - r)).1
       (by linarith [(delayedLogisticLower_bounds hc hD hr hneg ξ).2])
 
-/-- Lemma `\label{lem:sub}`: for $c > 0$, $D > 0$, and $\Delta_0(\lambda_*) < 0$ for some
+/-- Lemma 4.6: for $c > 0$, $D > 0$, and $\Delta_0(\lambda_*) < 0$ for some
 $\lambda_* > 0$, there exists $r_{\mathrm{sub}} > 0$ such that for all
 $r \in [0, r_{\mathrm{sub}}]$:
 1. $0 \le \underline{\phi}(\xi) \le \overline{\phi}(\xi)$ for all $\xi \in \mathbb{R}$,
@@ -1268,14 +1268,14 @@ theorem delayedLogisticLower_properties {c D : ℝ} (hc : 0 < c) (hD : 0 < D)
 
 end QuasiLowerSolution
 
-/-! ### 4. Traveling-Wave Existence (`\label{cor:app_exist}`) and Concrete Witness -/
+/-! ### 4. Traveling-Wave Existence (Corollary 4.7) and Concrete Witness -/
 
 section TravelingWaveExistence
 
-/-- Corollary `\label{cor:app_exist}`: for $c > 0$, $D > 0$ such that $\Delta_0(\lambda_*) < 0$
+/-- Corollary 4.7: for $c > 0$, $D > 0$ such that $\Delta_0(\lambda_*) < 0$
 for some $\lambda_* > 0$, there exists $r_0 > 0$ such that for every delay $r \in [0, r_0]$,
 there exists a monotone traveling-wave profile $\phi \in \Gamma \cap BC^3(\mathbb{R}, \mathbb{R})$
-solving `\eqref{appODE}` with $\underline{\phi}(\xi) \le \phi(\xi) \le \overline{\phi}(\xi)$
+solving Eq. (4.2) with $\underline{\phi}(\xi) \le \phi(\xi) \le \overline{\phi}(\xi)$
 for all $\xi \in \mathbb{R}$. -/
 theorem delayedLogistic_exists_travelingWave {c D : ℝ} (hc : 0 < c) (hD : 0 < D)
     (hneg : ∃ lam_star : ℝ, 0 < lam_star ∧ charPolyZeroReal c D lam_star < 0) :

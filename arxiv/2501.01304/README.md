@@ -1,13 +1,15 @@
-# Formalization of *Cutoff for non-negatively curved diffusions* (`arXiv:2501.01304v1`)
+# Formalization of *Cutoff for non-negatively curved diffusions* (`arXiv:2501.01304v2`)
 
-Complete, `sorry`-free Lean 4 formalization of Justin Salez, *Cutoff for non-negatively curved diffusions*, `arXiv:2501.01304v1` (`math.PR`, 2025), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Complete, `sorry`-free Lean 4 formalization of Justin Salez, *Cutoff for non-negatively curved diffusions*, `arXiv:2501.01304v2` (`math.PR`, 2025), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
-- **Source work**: Justin Salez, *Cutoff for non-negatively curved diffusions*, `arXiv:2501.01304v1` (`https://arxiv.org/abs/2501.01304`).
+- **Source work**: Justin Salez, *Cutoff for non-negatively curved diffusions*, `arXiv:2501.01304v2` (`https://arxiv.org/abs/2501.01304`).
 - **Original copyright & license**: Copyright © 2025 Justin Salez, licensed under the Creative Commons Attribution 4.0 International License (`CC BY 4.0`, `https://creativecommons.org/licenses/by/4.0/`).
 - **Disclaimer of warranties**: Provided without warranties of any kind, as specified in Section 5 of `CC BY 4.0` (`https://creativecommons.org/licenses/by/4.0/legalcode`).
-- **Adaptation notice**: This directory contains an AI-generated Lean 4 translation and formalization of the mathematical definitions, lemmas, propositions, theorems, corollaries, and examples in `arXiv:2501.01304v1`; no endorsement by the original author is implied.
+- **Adaptation notice**: This directory contains an AI-generated Lean 4 translation and formalization of the mathematical definitions, lemmas, propositions, theorems, corollaries, and examples in `arXiv:2501.01304v2`; no endorsement by the original author is implied.
 
 ## Module Structure
 

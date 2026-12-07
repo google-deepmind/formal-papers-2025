@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chris Camaño, Ethan N. Epperly, Joel A.
    Tropp, "Successive randomized compression: A randomized algorithm for the compressed MPO-MPS
-   product", arXiv:2504.06475 (v1), https://arxiv.org/abs/2504.06475, DOI:
+   product", arXiv:2504.06475 (v2), https://arxiv.org/abs/2504.06475, DOI:
    https://doi.org/10.22331/q-2026-03-10-2022. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,11 +24,11 @@ import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Modulus
 import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Moments
 
 /-!
-# Khatri–Rao Randomized QB Exact Recovery and Moment Bounds (`arXiv:2504.06475v1`)
+# Khatri–Rao Randomized QB Exact Recovery and Moment Bounds (`arXiv:2504.06475v2`)
 
 Formalizes Theorem 2 (`thm:khatri-rao`, Appendix A) of Camaño–Epperly–Tropp (*Successive
 randomized compression: A randomized algorithm for the compressed MPO-MPS product*,
-`arXiv:2504.06475v1`), together with full-column-rank a.s. and Gaussian/Khatri–Rao isotropy
+`arXiv:2504.06475v2`), together with full-column-rank a.s. and Gaussian/Khatri–Rao isotropy
 and fourth-moment (`MemLp`) lemmas under standard Lean axioms.
 -/
 

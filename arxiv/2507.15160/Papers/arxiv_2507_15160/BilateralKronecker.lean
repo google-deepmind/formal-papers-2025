@@ -40,14 +40,13 @@ Lambert definitions and Kronecker-type theta identities from Section 7 of Ronald
 
 ## Source correspondence
 
-* Section 2 (`main.tex:245–249`): `\label{theta2}` (`jacobiTheta₁_series`) and
-  `\label{theta_prod2}` (`jacobiTheta₁_product`).
+* Section 2 (`main.tex:245–249`): Eq. (6) (`jacobiTheta₁_series`) and Eq. (7)
+  (`jacobiTheta₁_product`).
 * Section 7.1–7.2 (`main.tex:674–682, 772–778, 823–829`): Definitions 6–8
   (`bilateralGenLambert`, `bilateralGenLambertMehler`, `bilateralGenLambertRogers`).
-* Section 7.3 (`main.tex:884–909`): Step 1 `\label{eq:KroneckerKernel}`
-  (`summable_kroneckerKernel`, `kroneckerKernel_eq`), and Step 2 `\label{eq:KroneckerFunction}`
-  and `\label{eq:KroneckerIdentity}` (`kroneckerFunction`, `summable_kroneckerIdentity`,
-  `kroneckerIdentity`).
+* Section 7.3 (`main.tex:884–909`): Step 1 Eq. (65)
+  (`summable_kroneckerKernel`, `kroneckerKernel_eq`), and Step 2 Eqs. (66)–(67)
+  (`kroneckerFunction`, `summable_kroneckerIdentity`, `kroneckerIdentity`).
 
 ## Formalization Notes
 

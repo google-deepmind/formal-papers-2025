@@ -21,7 +21,7 @@ import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 /-!
 # Variance, One- and Two-State Variance Models, and Chebyshev Convergence (`arXiv:2503.23221`, §3.2)
 
-Formalizes Proposition 2 (`\label{prop.1.3}`, repaired `\label{ec: Varianza}`), the one-state
+Formalizes Proposition 2 (Eq. (22), repaired), the one-state
 and two-state variance specializations (§§3.2.1–3.2.2), and Chebyshev's inequality with
 convergence in probability of `R_t` to `1` as `t \to \infty` (`Remark 2`) from Section 3.2 of
 Rolando Rubilar-Torrealba, Lisandro Fermin, and Soledad Torres, *Modeling Maximum drawdown Records
@@ -31,7 +31,7 @@ with Piecewise Deterministic Markov Processe in Capital Markets* (`arXiv:2503.23
 
 - **Conditional & unconditional variance and Proposition 2**: `condVariance`,
   `uncondVariance`, `condVariance_eq_probabilityVariance`, `uncondVariance_eq_probabilityVariance`,
-  `proposition2_condVariance`, `proposition2_variance` (repaired `\label{ec: Varianza}`).
+  `proposition2_condVariance`, `proposition2_variance` (repaired Eq. (22)).
 - **One-state second moment & variance (§3.2.1)**: `hasDerivWithinAt_condSecondMoment_oneState`,
   `condSecondMoment_oneState_eq`, `condVariance_oneState_eq`,
   `tendsto_condSecondMoment_oneState_zero`, `tendsto_condSecondMoment_oneState_atTop`,
@@ -44,7 +44,7 @@ with Piecewise Deterministic Markov Processe in Capital Markets* (`arXiv:2503.23
   `chebyshev_recordProcess_oneState_rate`, `tendstoInMeasure_recordProcess_oneState`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory ProbabilityTheory Set
 open scoped BigOperators Matrix NNReal Topology
@@ -57,7 +57,7 @@ section Proposition2
 
 /-- **Conditional variance** `\mathrm{Var}_{(r, \nu)}(R_t) = m_2(t, r, \nu) - m(t, r, \nu)^2`
 given initial state `(R_0, \nu_0) = (r, \nu)` (Section 3.2). -/
-noncomputable def condVariance {K : Type*} [Fintype K] [DecidableEq K]
+@[expose] noncomputable def condVariance {K : Type*} [Fintype K] [DecidableEq K]
     [MeasurableSpace K] [MeasurableSingletonClass K]
     (lam : K → ℝ) (hlam : ∀ i, 0 < lam i)
     (Q : Matrix K K ℝ) (hQ : Q ∈ Matrix.rowStochastic ℝ K)
@@ -79,7 +79,7 @@ theorem condVariance_def {K : Type*} [Fintype K] [DecidableEq K]
 
 /-- **Unconditional variance** `\mathrm{Var}_{(r, \pi)}(R_t) = m_2(t, r) - m(t, r)^2`
 given initial record `R_0 = r` and initial regime law `\pi` (Section 3.2). -/
-noncomputable def uncondVariance {K : Type*} [Fintype K] [DecidableEq K]
+@[expose] noncomputable def uncondVariance {K : Type*} [Fintype K] [DecidableEq K]
     [MeasurableSpace K] [MeasurableSingletonClass K]
     (lam : K → ℝ) (hlam : ∀ i, 0 < lam i)
     (Q : Matrix K K ℝ) (hQ : Q ∈ Matrix.rowStochastic ℝ K)
@@ -161,7 +161,7 @@ theorem uncondVariance_eq_probabilityVariance {K : Type*} [Fintype K] [Decidable
     uncondMean_eq_integral_record lam hlam Q hQ G hG hG_supp hpi.nonneg t hr]
   rfl
 
-/-- **Proposition 2, conditional variance** (`\label{prop.1.3}`, repaired `\label{ec: Varianza}`):
+/-- **Proposition 2, conditional variance** (repaired Eq. (22)):
 for `t \ge 0` and `r \in [0, 1]`, when `B = \Lambda Q (I - M) - \Lambda` and
 `H = \Lambda Q (I - 2M + M_2) - \Lambda` are invertible,
 `\mathrm{Var}_{(r, \nu)}(R_t) = \bar{m}_2(t, r)_\nu - (\bar{m}(t, r)_\nu)^2`. -/
@@ -195,7 +195,7 @@ theorem proposition2_condVariance {K : Type*} [Fintype K] [DecidableEq K]
   rw [condSecondMomentVec_eq lam hlam Q hQ G hG hG_supp hH ht hr ν, hm1]
   rfl
 
-/-- **Proposition 2, unconditional variance** (`\label{prop.1.3}`, repaired `\label{ec: Varianza}`):
+/-- **Proposition 2, unconditional variance** (repaired Eq. (22)):
 for `t \ge 0` and `r \in [0, 1]`, when `B = \Lambda Q (I - M) - \Lambda` and
 `H = \Lambda Q (I - 2M + M_2) - \Lambda` are invertible,
 `\mathrm{Var}_{(r, \pi)}(R_t) = \pi \bar{m}_2(t, r) - (\pi \bar{m}(t, r))^2`. -/
@@ -236,7 +236,7 @@ end Proposition2
 
 section OneStateVariance
 
-/-- **One-state ODE for the conditional second moment** (§3.2.1, Equation `\label{eq: reagrupado}`):
+/-- **One-state ODE for the conditional second moment** (§3.2.1, Eq. (29)):
 `\partial_t m_2(t, r, \nu_0) = \lambda_{\nu_0} \mu_{2,\nu_0} +
 2 \lambda_{\nu_0} (\mu_{\nu_0} - \mu_{2,\nu_0}) m(t, r, \nu_0) -
 \lambda_{\nu_0} (2 \mu_{\nu_0} - \mu_{2,\nu_0}) m_2(t, r, \nu_0)`. -/
@@ -423,8 +423,8 @@ theorem tendsto_condVariance_oneState_zero {K : Type*} [Unique K] [DecidableEq K
   simp_rw [condVariance_def]
   simpa only [sub_self] using h2.sub h1
 
-/-- **Exponential variance upper bound in the one-state model** (§3.2.1, repaired Equation
-`\label{eq: var_convergence}`): for all `t \ge 0` and `r \in [0, 1]`,
+/-- **Exponential variance upper bound in the one-state model** (§3.2.1, repaired Eq. (33)):
+for all `t \ge 0` and `r \in [0, 1]`,
 `\mathrm{Var}_{(r, \nu_0)}(R_t) \le 2(1 - r) e^{-\lambda_{\nu_0} \mu_{\nu_0} t}`. -/
 theorem condVariance_oneState_le {K : Type*} [Unique K] [DecidableEq K]
     [MeasurableSpace K] [MeasurableSingletonClass K]
@@ -512,6 +512,7 @@ structure TwoStateSecondMomentCoeffs where
   p : ℝ
 
 /-- Explicit two-state second-moment ODE coefficients from `(λ, Q, G)` (Section 3.2.2). -/
+@[expose]
 noncomputable def twoStateSecondMomentCoeffs (lam : Fin 2 → ℝ) (Q : Matrix (Fin 2) (Fin 2) ℝ)
     (G : Fin 2 → Measure ℝ) : TwoStateSecondMomentCoeffs :=
   let μ0 := jumpMean G 0
@@ -573,7 +574,7 @@ theorem hasDerivWithinAt_condSecondMoment_twoState
 /-- Coupled 4D vector field
 `(m_0, m_1, m_{2,0}, m_{2,1}) \mapsto \partial_t (m_0, m_1, m_{2,0}, m_{2,1})`
 for joint RK4 numerical integration of the two-state mean and variance (Section 3.2.2). -/
-def twoStateSecondMomentRHS (M : TwoStateMeanCoeffs) (C : TwoStateSecondMomentCoeffs)
+@[expose] def twoStateSecondMomentRHS (M : TwoStateMeanCoeffs) (C : TwoStateSecondMomentCoeffs)
     (_ : ℝ) (y : (ℝ × ℝ) × (ℝ × ℝ)) : (ℝ × ℝ) × (ℝ × ℝ) :=
   ((M.a * y.1.1 + M.b * y.1.2 + M.e, M.c * y.1.1 + M.d * y.1.2 + M.f),
    (C.a * y.2.1 + C.b * y.2.2 - C.c * y.2.1 + C.d + C.e * y.1.1 + C.f * y.1.2,
@@ -581,7 +582,7 @@ def twoStateSecondMomentRHS (M : TwoStateMeanCoeffs) (C : TwoStateSecondMomentCo
 
 /-- Single 4-stage Runge–Kutta step `_root_.rk4Step`
 applied to the coupled two-state first- and second-moment ODE system (Section 3.2.2). -/
-noncomputable def twoStateSecondMomentRK4Step
+@[expose] noncomputable def twoStateSecondMomentRK4Step
     (M : TwoStateMeanCoeffs) (C : TwoStateSecondMomentCoeffs)
     (Δ t : ℝ) (y : (ℝ × ℝ) × (ℝ × ℝ)) : (ℝ × ℝ) × (ℝ × ℝ) :=
   _root_.rk4Step (twoStateSecondMomentRHS M C) Δ t y
@@ -627,10 +628,11 @@ theorem chebyshev_recordProcess {K : Type*} [Fintype K] [DecidableEq K]
   rwa [ENNReal.toReal_ofReal hnonneg] at hreal
 
 /-- **One-state Chebyshev polynomial-exponential rate** (`Remark 2`, Section 3.2.2):
-in the one-state model with `t > 0`, `\alpha \in \mathbb{R}`, and `r \in [0, 1]`,
-`\mathbb{P}_{(r, \nu_0)}(|R_t - m(t, r, \nu_0)| \ge t^{-\alpha}) \le
-2(1 - r) e^{-\lambda_{\nu_0} \mu_{\nu_0} t} t^{2\alpha}` and this upper bound converges to `0`
-as `t \to \infty` whenever `0 < \mu_{\nu_0}`. -/
+in the one-state model with `t > 0`, `\alpha \in \mathbb{R}`, and `r \in [0, 1]`, both
+`\mathbb{P}_{(r, \nu_0)}(|R_t - m(t, r, \nu_0)| \ge t^{-\alpha})` and
+`\mathbb{P}_{(r, \nu_0)}(|R_t - 1| \ge t^{-\alpha})` are bounded above by
+`2(1 - r) e^{-\lambda_{\nu_0} \mu_{\nu_0} t} t^{2\alpha}` (Equation (35)), and this upper bound
+converges to `0` as `t \to \infty` whenever `0 < \mu_{\nu_0}`. -/
 theorem chebyshev_recordProcess_oneState_rate {K : Type*} [Unique K] [DecidableEq K]
     [MeasurableSpace K] [MeasurableSingletonClass K]
     (lam : K → ℝ) (hlam : ∀ i, 0 < lam i)
@@ -642,15 +644,87 @@ theorem chebyshev_recordProcess_oneState_rate {K : Type*} [Unique K] [DecidableE
       (pdmpPathLaw lam hlam Q hQ G hG r ν₀).real
         {ω | t ^ (-α) ≤ |pdmpRecordProcess ω t - condMean lam hlam Q hQ G hG t r ν₀|} ≤
         2 * (1 - r) * Real.exp (-(lam ν₀ * jumpMean G ν₀ * t)) * t ^ (2 * α)) ∧
+    (∀ {t : ℝ}, 0 < t →
+      (pdmpPathLaw lam hlam Q hQ G hG r ν₀).real
+        {ω | t ^ (-α) ≤ |pdmpRecordProcess ω t - 1|} ≤
+        2 * (1 - r) * Real.exp (-(lam ν₀ * jumpMean G ν₀ * t)) * t ^ (2 * α)) ∧
     Tendsto (fun t : ℝ ↦ 2 * (1 - r) * Real.exp (-(lam ν₀ * jumpMean G ν₀ * t)) * t ^ (2 * α))
       atTop (𝓝 0) := by
-  refine ⟨fun {t} ht ↦ ?_, ?_⟩
+  refine ⟨fun {t} ht ↦ ?_, fun {t} ht ↦ ?_, ?_⟩
   · have h1 := chebyshev_recordProcess lam hlam Q hQ G hG hG_supp ht α hr ν₀
     have h2 := condVariance_oneState_le lam hlam Q hQ G hG hG_supp ht.le hr ν₀
     have h3 : t ^ (2 * α) * condVariance lam hlam Q hQ G hG t r ν₀ ≤
         t ^ (2 * α) * (2 * (1 - r) * Real.exp (-(lam ν₀ * jumpMean G ν₀ * t))) :=
       mul_le_mul_of_nonneg_left h2 (Real.rpow_nonneg ht.le _)
     linarith
+  · let P := pdmpPathLaw lam hlam Q hQ G hG r ν₀
+    have hmem := memLp_two_pdmpRecordProcess lam hlam Q hQ G hG hG_supp t hr ν₀
+    have hint1 : Integrable (fun ω ↦ pdmpRecordProcess ω t) P :=
+      integrable_pdmpRecordProcess lam hlam Q hQ G hG hG_supp t hr ν₀
+    have hint2 : Integrable (fun ω ↦ pdmpRecordProcess ω t ^ 2) P := hmem.integrable_sq
+    have hint_sq : Integrable (fun ω ↦ (pdmpRecordProcess ω t - 1) ^ 2) P := by
+      have h_eq : (fun ω : ℕ → PDMPStepState K ↦ (pdmpRecordProcess ω t - 1) ^ 2) =
+          fun ω ↦ pdmpRecordProcess ω t ^ 2 - 2 * pdmpRecordProcess ω t + 1 := by
+        ext ω; ring
+      rw [h_eq]
+      exact (hint2.sub (hint1.const_mul 2)).add (integrable_const 1)
+    have hmarkov := MeasureTheory.mul_meas_ge_le_integral_of_nonneg
+      (ae_of_all P fun ω ↦ sq_nonneg (pdmpRecordProcess ω t - 1)) hint_sq ((t ^ (-α)) ^ 2)
+    have hset : {ω : ℕ → PDMPStepState K | t ^ (-α) ≤ |pdmpRecordProcess ω t - 1|} =
+        {ω : ℕ → PDMPStepState K | (t ^ (-α)) ^ 2 ≤ (pdmpRecordProcess ω t - 1) ^ 2} := by
+      ext ω
+      change (t ^ (-α) ≤ |pdmpRecordProcess ω t - 1|) ↔
+        ((t ^ (-α)) ^ 2 ≤ (pdmpRecordProcess ω t - 1) ^ 2)
+      have hc : 0 ≤ t ^ (-α) := (Real.rpow_pos_of_pos ht _).le
+      rw [← abs_of_nonneg hc, sq_le_sq, abs_abs]
+    have hpow : (t ^ (-α)) ^ 2 = (t ^ (2 * α))⁻¹ := by
+      rw [← Real.rpow_natCast, ← Real.rpow_mul ht.le, ← Real.rpow_neg ht.le]
+      congr 1; ring
+    have hint_eq : (∫ ω, (pdmpRecordProcess ω t - 1) ^ 2 ∂P) =
+        (1 - r) ^ 2 * Real.exp (-(lam ν₀ * (2 * jumpMean G ν₀ - jumpSecondMoment G ν₀) * t)) := by
+      have h_eq : (fun ω : ℕ → PDMPStepState K ↦ (pdmpRecordProcess ω t - 1) ^ 2) =
+          fun ω ↦ (pdmpRecordProcess ω t ^ 2 + (-2) * pdmpRecordProcess ω t) + 1 := by
+        ext ω; ring
+      have h_int2 : Integrable (fun ω ↦ (-2) * pdmpRecordProcess ω t) P := hint1.const_mul (-2)
+      have h_int12 :
+          Integrable (fun ω ↦ pdmpRecordProcess ω t ^ 2 + (-2) * pdmpRecordProcess ω t) P :=
+        hint2.add h_int2
+      rw [h_eq, integral_add h_int12 (integrable_const 1), integral_add hint2 h_int2,
+        integral_const_mul, integral_const, Measure.real_def, measure_univ, ENNReal.toReal_one,
+        one_smul, ← condSecondMoment_eq_integral_record_sq lam hlam Q hQ G hG hG_supp t hr ν₀,
+        ← condMean_eq_integral_record lam hlam Q hQ G hG hG_supp t hr ν₀,
+        condSecondMoment_oneState_eq lam hlam Q hQ G hG hG_supp ht.le hr ν₀,
+        condMean_oneState_eq lam hlam Q hQ G hG hG_supp ht.le hr ν₀]
+      ring
+    have hexp_le : Real.exp (-(lam ν₀ * (2 * jumpMean G ν₀ - jumpSecondMoment G ν₀) * t)) ≤
+        Real.exp (-(lam ν₀ * jumpMean G ν₀ * t)) := by
+      refine Real.exp_le_exp.mpr (neg_le_neg ?_)
+      have hμ2_le : jumpSecondMoment G ν₀ ≤ jumpMean G ν₀ :=
+        @jumpSecondMoment_le_jumpMean (G ν₀) (hG ν₀)
+      exact mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left (by linarith) (hlam ν₀).le) ht.le
+    have hsq_le : (1 - r) ^ 2 ≤ 2 * (1 - r) := by nlinarith [hr.1, hr.2]
+    have hmse_le : (∫ ω, (pdmpRecordProcess ω t - 1) ^ 2 ∂P) ≤
+        2 * (1 - r) * Real.exp (-(lam ν₀ * jumpMean G ν₀ * t)) := by
+      rw [hint_eq]
+      calc (1 - r) ^ 2 *
+            Real.exp (-(lam ν₀ * (2 * jumpMean G ν₀ - jumpSecondMoment G ν₀) * t))
+          ≤ (1 - r) ^ 2 * Real.exp (-(lam ν₀ * jumpMean G ν₀ * t)) :=
+            mul_le_mul_of_nonneg_left hexp_le (sq_nonneg _)
+        _ ≤ (2 * (1 - r)) * Real.exp (-(lam ν₀ * jumpMean G ν₀ * t)) :=
+            mul_le_mul_of_nonneg_right hsq_le (Real.exp_pos _).le
+        _ = 2 * (1 - r) * Real.exp (-(lam ν₀ * jumpMean G ν₀ * t)) := by ring
+    have hpos_rpow : 0 < t ^ (2 * α) := Real.rpow_pos_of_pos ht _
+    rw [← hset, hpow] at hmarkov
+    have hprob_le : P.real {ω | t ^ (-α) ≤ |pdmpRecordProcess ω t - 1|} ≤
+        t ^ (2 * α) * ∫ ω, (pdmpRecordProcess ω t - 1) ^ 2 ∂P := by
+      have hmul := mul_le_mul_of_nonneg_left hmarkov hpos_rpow.le
+      rwa [← mul_assoc, mul_inv_cancel₀ hpos_rpow.ne', one_mul] at hmul
+    exact hprob_le.trans (by
+      calc t ^ (2 * α) * ∫ ω, (pdmpRecordProcess ω t - 1) ^ 2 ∂P
+          ≤ t ^ (2 * α) * (2 * (1 - r) * Real.exp (-(lam ν₀ * jumpMean G ν₀ * t))) :=
+            mul_le_mul_of_nonneg_left hmse_le hpos_rpow.le
+        _ = 2 * (1 - r) * Real.exp (-(lam ν₀ * jumpMean G ν₀ * t)) * t ^ (2 * α) := by ring)
   · have hμ_ν : 0 < jumpMean G ν₀ := by rwa [← Subsingleton.elim (default : K) ν₀]
     have hrate : 0 < lam ν₀ * jumpMean G ν₀ := mul_pos (hlam ν₀) hμ_ν
     obtain ⟨N, hN⟩ := exists_nat_gt (2 * α)

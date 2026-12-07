@@ -1,5 +1,7 @@
 # `arxiv-2501.13645` — Cornerless, Peakless, Valleyless Motzkin Paths (Regular and Skew) and Applications to Bargraphs
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Helmut Prodinger, *Cornerless, peakless, valleyless Motzkin paths (regular and skew) and applications to bar graphs* (`arXiv:2501.13645v1`).
 
 ## Source & Attribution

@@ -1,5 +1,7 @@
 # Geometry-Controlled Freezing and Revival of Bell Nonlocality through Environmental Memory
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Mohamed Hatifi, *Geometry-Controlled Freezing and Revival of Bell Nonlocality through Environmental Memory*, `arXiv:2508.07046v2` ([arXiv:2508.07046](https://arxiv.org/abs/2508.07046), DOI: `10.1103/mycc-r3bx`, compiled source `Manuscript.tex`).
 
 ## Scope & Architecture

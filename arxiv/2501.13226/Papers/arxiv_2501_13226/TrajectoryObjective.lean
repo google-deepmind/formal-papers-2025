@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Saad Kriouile, Mohamad Assaad, and Touraj Soleymani, "Semantics of Instability in Networked
-Control", arXiv:2501.13226 (v1), https://arxiv.org/abs/2501.13226. Original paper copyright (c)
+Control", arXiv:2501.13226 (v2), https://arxiv.org/abs/2501.13226. Original paper copyright (c)
 2025 Saad Kriouile, Mohamad Assaad, and Touraj Soleymani, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,7 +16,7 @@ public import TauCeti.Probability.Process.MarkovChain
 # Causal Scheduling Policies, Path Law, and Long-Run Average Cost
 
 This module formalizes Section II.C (Eq. (1)) of Kriouile, Assaad, and Soleymani
-(`arXiv:2501.13226v1`): causal scheduling policies `CausalSchedulingPolicy`, the induced
+(`arXiv:2501.13226v2`): causal scheduling policies `CausalSchedulingPolicy`, the induced
 Ionescu–Tulcea trajectory measure `aosiTrajLaw` on `ℕ → ℕ`, its coincidence with
 `TauCeti.Probability.markovChainLaw` for stationary policies, finite-horizon expected average cost
 `expectedFiniteAvgCost`, and infinite-horizon `liminf` average cost `longRunAvgCost`.
@@ -38,7 +38,7 @@ Ionescu–Tulcea trajectory measure `aosiTrajLaw` on `ℕ → ℕ`, its coincide
 
 ## Source correspondence
 
-`arXiv:2501.13226v1` (`main_appendix_conf.tex`), Section II.C (Eq. (1)).
+`arXiv:2501.13226v2` (`main_appendix_conf.tex`), Section II.C (Eq. (1)).
 -/
 
 public section

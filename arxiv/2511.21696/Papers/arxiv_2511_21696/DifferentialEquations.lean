@@ -41,18 +41,18 @@ Calculus with Application to Interval Differential Equations* (`arXiv:2511.21696
 ## Source correspondence
 
 Corresponds to `New_interval_operator.tex` (L1944–2046):
-- `\label{L1.1}` and Definition (L1949–1961): `IsIDESolution`, `isIDESolution_iff`.
-- Lemma `\label{L1.12.}` (L1975–1979): `isIDESolution_imp_integralEq`,
+- Eq. (6.1) and Definition (L1949–1961): `IsIDESolution`, `isIDESolution_iff`.
+- Lemma 6.2 (L1975–1979): `isIDESolution_imp_integralEq`,
   `isIDESolution_iff_integralEq`.
-- Theorem `\label{L1.2}` (L1990–2045): `exists_solution_ivp_repaired`.
+- Theorem 6.3 (L1990–2045): `exists_solution_ivp_repaired`.
 
 ## Formalization Notes
 
-- Lemma `\label{L1.12.}` (L1975–1979): the backward implication from the integral equation
+- Lemma 6.2 (L1975–1979): the backward implication from the integral equation
   `x t = x₀ + (IR) ∫_a^t f(s, x(s)) ds` to `IsIDESolution` requires continuity of
   `s ↦ f s (x s)` on `[a, b]` (beyond `x ∈ C¹([a, b], RI)` alone), supplied explicitly in
   `isIDESolution_iff_integralEq`.
-- Theorem `\label{L1.2}` (L1990–2045): hypotheses `(H₁)–(H₃)` only assume separate continuity
+- Theorem 6.3 (L1990–2045): hypotheses `(H₁)–(H₃)` only assume separate continuity
   `f(t, ·)`, Riemann integrability on `C¹`, and bounding `g ≼ f(t, x(t)) ≼ h` for `x ∈ C¹`,
   whereas the Schauder fixed-point operator acts on `C([a, b], RI)` and the norm bound requires
   `‖(IR) ∫ g‖ + ‖(IR) ∫ h‖` rather than `max ‖(IR) ∫ g‖ ‖(IR) ∫ h‖`. Repaired in
@@ -91,7 +91,7 @@ theorem IsIDESolution.continuousOn {f : ℝ → RI → RI} {a b : ℝ} {x₀ : R
     (hx : IsIDESolution f a b x₀ x) : ContinuousOn x (Set.Icc a b) :=
   fun t ht ↦ (hx.1 t ht).continuousWithinAt
 
-/-- Repaired Lemma `\label{L1.12.}`: for `a ≤ b` and `x` such that `t ↦ f t (x t)` is
+/-- Repaired Lemma 6.2: for `a ≤ b` and `x` such that `t ↦ f t (x t)` is
 continuous on `[a, b]`, `x` is a solution of the interval initial value problem if and only if
 `x t = x₀ + irIntegral (fun s ↦ f s (x s)) a t` for all `t ∈ [a, b]`. -/
 theorem isIDESolution_iff_integralEq {f : ℝ → RI → RI} {a b : ℝ} (hab : a ≤ b)
@@ -120,7 +120,7 @@ theorem isIDESolution_iff_integralEq {f : ℝ → RI → RI} {a b : ℝ} (hab : 
       rw [hasDerivWithinAt_iff_tendsto_slope, Set.Icc_self, Set.sdiff_self, nhdsWithin_empty]
       exact tendsto_bot
 
-/-- Forward implication of Lemma `\label{L1.12.}`: for `a ≤ b`, every solution of the interval
+/-- Forward implication of Lemma 6.2: for `a ≤ b`, every solution of the interval
 initial value problem satisfies the Volterra integral equation
 `x t = x₀ + irIntegral (fun s ↦ f s (x s)) a t` for all `t ∈ [a, b]`. -/
 theorem isIDESolution_imp_integralEq {f : ℝ → RI → RI} {a b : ℝ} (hab : a ≤ b)

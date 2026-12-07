@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anwar Al Ghabra, Benjamin Piché, Vasilisa
    Shramchenko, "Triangular isomonodromic solutions to a Fuchsian system from superelliptic
-   curves", arXiv:2507.10692 (v1), https://arxiv.org/abs/2507.10692. Original paper copyright
+   curves", arXiv:2507.10692 (v3), https://arxiv.org/abs/2507.10692. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,11 +36,11 @@ import TauCeti.Analysis.Complex.SlitPlane
 import TauCeti.Analysis.Normed.Algebra.MatrixExponential
 
 /-!
-# Monodromy Matrices and Isomonodromy (`arXiv:2507.10692v1`)
+# Monodromy Matrices and Isomonodromy (`arXiv:2507.10692v3`)
 
 Formalization of Section 4 (`\label{sect_monodromies}`) of Anwar Al Ghabra, Benjamin Piché, and
 Vasilisa Shramchenko, *Triangular isomonodromic solutions to a Fuchsian system from superelliptic
-curves*, `arXiv:2507.10692v1`, under standard Lean axioms (`propext`, `Classical.choice`,
+curves*, `arXiv:2507.10692v3`, under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 ## Source correspondence

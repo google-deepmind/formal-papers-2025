@@ -10,18 +10,18 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.SpecialFunctions.StirlingGamma
 public import PaperLib.InformationTheory.Entropy.Shannon
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.RingTheory.Polynomial.Pochhammer
 public import Papers.arxiv_2508_21755.FOLWorld
-public import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
+import PaperLib.Analysis.SpecialFunctions.StirlingGamma
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Node-to-Node Semantic Communication, Hintikka Posterior, and Stirling Asymptotic Reduction
@@ -67,7 +67,7 @@ Logic-based Hypothesis Deduction* (`arXiv:2508.21755v2`, `main.tex:224-305`):
   `Papers.arxiv_2508_21755.tendsto_hintikkaPosterior_div_approxPosterior`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_21755
 
@@ -86,7 +86,6 @@ def IsSCLDOptimalMessage (avail : Set M) (sent : Set M) (size : M → ℝ) (B : 
     ∀ g ∈ avail \ sent, size g ≤ B → contScore g ≤ contScore gStar
 
 /-- Definitional unfolding of `IsSCLDOptimalMessage`. -/
-@[simp, grind =]
 theorem isSCLDOptimalMessage_iff (avail : Set M) (sent : Set M) (size : M → ℝ) (B : ℝ)
     (contScore : M → ℝ) (gStar : M) :
     IsSCLDOptimalMessage avail sent size B contScore gStar ↔
@@ -154,7 +153,7 @@ noncomputable def widthKLDiv (f K : ℕ) (p_t p_r : ℕ → ℝ) : ℝ :=
 
 /-- Definitional unfolding of `widthKLDiv`. -/
 theorem widthKLDiv_def (f K : ℕ) (p_t p_r : ℕ → ℝ) :
-    widthKLDiv f K p_t p_r = ∑ w ∈ Finset.Icc f K, p_t w * Real.log (p_t w / p_r w) := rfl
+    widthKLDiv f K p_t p_r = ∑ w ∈ Finset.Icc f K, p_t w * Real.log (p_t w / p_r w) := by rfl
 
 /-- `widthKLDiv` coincides with `InformationTheory.discreteKLDiv` on the finite subtype
 `Finset.Icc f K`. -/
@@ -193,7 +192,6 @@ def IsMAPHypothesis (HSet : Finset H) (conf : H → ℝ) (hStar : H) : Prop :=
   hStar ∈ HSet ∧ ∀ h ∈ HSet, conf h ≤ conf hStar
 
 /-- Definitional unfolding of `IsMAPHypothesis`. -/
-@[simp, grind =]
 theorem isMAPHypothesis_iff (HSet : Finset H) (conf : H → ℝ) (hStar : H) :
     IsMAPHypothesis HSet conf hStar ↔ hStar ∈ HSet ∧ ∀ h ∈ HSet, conf h ≤ conf hStar :=
   Iff.rfl
@@ -253,7 +251,7 @@ def totalAttributiveConstituentCount (cardP : ℕ) : ℕ :=
 
 /-- Definitional unfolding of `totalAttributiveConstituentCount`. -/
 theorem totalAttributiveConstituentCount_def (cardP : ℕ) :
-    totalAttributiveConstituentCount cardP = 2 ^ (4 ^ cardP) := rfl
+    totalAttributiveConstituentCount cardP = 2 ^ (4 ^ cardP) := by rfl
 
 /-- Exact agreement between `totalAttributiveConstituentCount` and
 `FOLWorld.natCard_attributiveIndex` (`main.tex:144`). -/
@@ -271,10 +269,9 @@ noncomputable def bayesPosterior {ι : Type*} [Fintype ι] (prior likelihood : �
   prior w * likelihood w / ∑ w' : ι, prior w' * likelihood w'
 
 /-- Definitional unfolding of `bayesPosterior`. -/
-@[simp, grind =]
 theorem bayesPosterior_def {ι : Type*} [Fintype ι] (prior likelihood : ι → ℝ) (w : ι) :
     bayesPosterior prior likelihood w =
-      prior w * likelihood w / ∑ w' : ι, prior w' * likelihood w' := rfl
+      prior w * likelihood w / ∑ w' : ι, prior w' * likelihood w' := by rfl
 
 /-- Bayes posterior sums to $1$ whenever the marginal likelihood denominator is nonzero. -/
 theorem sum_bayesPosterior_eq_one {ι : Type*} [Fintype ι] {prior likelihood : ι → ℝ}
@@ -294,7 +291,7 @@ def pochhammer (m : ℕ) (x : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `pochhammer`. -/
 theorem pochhammer_def (m : ℕ) (x : ℝ) :
-    pochhammer m x = ∏ i ∈ Finset.range m, ((i : ℝ) + x) := rfl
+    pochhammer m x = ∏ i ∈ Finset.range m, ((i : ℝ) + x) := by rfl
 
 @[simp, grind =]
 theorem pochhammer_zero (x : ℝ) : pochhammer 0 x = 1 := by
@@ -333,9 +330,8 @@ noncomputable def realPochhammer (α x : ℝ) : ℝ :=
   Real.Gamma (x + α) / Real.Gamma x
 
 /-- Definitional unfolding of `realPochhammer`. -/
-@[simp, grind =]
 theorem realPochhammer_def (α x : ℝ) :
-    realPochhammer α x = Real.Gamma (x + α) / Real.Gamma x := rfl
+    realPochhammer α x = Real.Gamma (x + α) / Real.Gamma x := by rfl
 
 /-- For $\alpha \in \mathbb{N}$ and $x$ avoiding non-positive integers, `realPochhammer (m : ℝ) x`
 coincides with the product `pochhammer m x`. -/
@@ -357,11 +353,10 @@ noncomputable def hintikkaUnnormWeight {f : ℕ} (K : ℕ) (α lam : ℝ) (n : F
     ∏ j : Fin f, pochhammer (n j) (lam / (w : ℝ))
 
 /-- Definitional unfolding of `hintikkaUnnormWeight`. -/
-@[simp, grind =]
 theorem hintikkaUnnormWeight_def {f : ℕ} (K : ℕ) (α lam : ℝ) (n : Fin f → ℕ) (w : ℕ) :
     hintikkaUnnormWeight K α lam n w =
       realPochhammer α ((w : ℝ) * lam / (K : ℝ)) *
-        ∏ j : Fin f, pochhammer (n j) (lam / (w : ℝ)) := rfl
+        ∏ j : Fin f, pochhammer (n j) (lam / (w : ℝ)) := by rfl
 
 /-- Strict positivity of `hintikkaUnnormWeight` when $K > 0$, $w > 0$, $\alpha \ge 0$, and
 $\lambda > 0$. -/
@@ -381,11 +376,10 @@ noncomputable def hintikkaNormDenom {f : ℕ} (K : ℕ) (α lam : ℝ) (n : Fin 
     ((K - f).choose i : ℝ) * hintikkaUnnormWeight K α lam n (f + i)
 
 /-- Definitional unfolding of `hintikkaNormDenom`. -/
-@[simp, grind =]
 theorem hintikkaNormDenom_def {f : ℕ} (K : ℕ) (α lam : ℝ) (n : Fin f → ℕ) :
     hintikkaNormDenom K α lam n =
       ∑ i ∈ Finset.range (K - f + 1),
-        ((K - f).choose i : ℝ) * hintikkaUnnormWeight K α lam n (f + i) := rfl
+        ((K - f).choose i : ℝ) * hintikkaUnnormWeight K α lam n (f + i) := by rfl
 
 /-- Strict positivity of `hintikkaNormDenom` when $1 \le f \le K$, $\alpha \ge 0$, and
 $\lambda > 0$. -/
@@ -408,10 +402,9 @@ noncomputable def hintikkaPosterior {f : ℕ} (K : ℕ) (α lam : ℝ) (n : Fin 
   hintikkaUnnormWeight K α lam n w / hintikkaNormDenom K α lam n
 
 /-- Definitional unfolding of `hintikkaPosterior`. -/
-@[simp, grind =]
 theorem hintikkaPosterior_def {f : ℕ} (K : ℕ) (α lam : ℝ) (n : Fin f → ℕ) (w : ℕ) :
     hintikkaPosterior K α lam n w =
-      hintikkaUnnormWeight K α lam n w / hintikkaNormDenom K α lam n := rfl
+      hintikkaUnnormWeight K α lam n w / hintikkaNormDenom K α lam n := by rfl
 
 /-- Strict positivity of `hintikkaPosterior` for any compatible constituent width
 $f \le w \le K$. -/
@@ -503,9 +496,8 @@ noncomputable def stirlingPochhammer (m x : ℝ) : ℝ :=
   Real.Gamma m * m ^ x / Real.Gamma x
 
 /-- Definitional unfolding of `stirlingPochhammer`. -/
-@[simp, grind =]
 theorem stirlingPochhammer_def (m x : ℝ) :
-    stirlingPochhammer m x = Real.Gamma m * m ^ x / Real.Gamma x := rfl
+    stirlingPochhammer m x = Real.Gamma m * m ^ x / Real.Gamma x := by rfl
 
 /-- Strict positivity of `stirlingPochhammer m x` for $m > 0$ and $x > 0$. -/
 theorem stirlingPochhammer_pos {m x : ℝ} (hm : 0 < m) (hx : 0 < x) :
@@ -532,7 +524,7 @@ noncomputable def approxExponent (f : ℕ) (lam : ℝ) (w i : ℕ) : ℝ :=
 
 /-- Definitional unfolding of `approxExponent`. -/
 theorem approxExponent_def (f : ℕ) (lam : ℝ) (w i : ℕ) :
-    approxExponent f lam w i = (1 / ((f + i : ℕ) : ℝ) - 1 / (w : ℝ)) * lam := rfl
+    approxExponent f lam w i = (1 / ((f + i : ℕ) : ℝ) - 1 / (w : ℝ)) * lam := by rfl
 
 /-- At $f + i = w$, the exponent $\beta_i(w)$ vanishes. -/
 @[simp, grind =]
@@ -553,7 +545,6 @@ noncomputable def approxCoeff (f K : ℕ) (α lam : ℝ) (w i : ℕ) : ℝ :=
       Real.Gamma (lam / ((f + i : ℕ) : ℝ))) ^ f
 
 /-- Definitional unfolding of `approxCoeff`. -/
-@[simp, grind =]
 theorem approxCoeff_def (f K : ℕ) (α lam : ℝ) (w i : ℕ) :
     approxCoeff f K α lam w i =
       ((K - f).choose i : ℝ) *
@@ -561,7 +552,7 @@ theorem approxCoeff_def (f K : ℕ) (α lam : ℝ) (w i : ℕ) :
           Real.Gamma (((f + i : ℕ) : ℝ) * lam / (K : ℝ))) *
         α ^ ((((f + i : ℕ) : ℝ) - (w : ℝ)) * lam / (K : ℝ)) *
         (Real.Gamma (lam / (w : ℝ)) /
-          Real.Gamma (lam / ((f + i : ℕ) : ℝ))) ^ f := rfl
+          Real.Gamma (lam / ((f + i : ℕ) : ℝ))) ^ f := by rfl
 
 /-- Strict positivity of `approxCoeff f K α lam w i` for $i \le K - f$ when $1 \le f \le K$,
 $1 \le w$, $\alpha > 0$, and $\lambda > 0$. -/
@@ -644,12 +635,11 @@ noncomputable def approxPosterior {f : ℕ} (K : ℕ) (α lam : ℝ) (n : Fin f 
       ∏ j : Fin f, (n j) ^ (approxExponent f lam w i))⁻¹
 
 /-- Definitional unfolding of `approxPosterior`. -/
-@[simp, grind =]
 theorem approxPosterior_def {f : ℕ} (K : ℕ) (α lam : ℝ) (n : Fin f → ℝ) (w : ℕ) :
     approxPosterior K α lam n w =
       (∑ i ∈ Finset.range (K - f + 1),
         approxCoeff f K α lam w i *
-          ∏ j : Fin f, (n j) ^ (approxExponent f lam w i))⁻¹ := rfl
+          ∏ j : Fin f, (n j) ^ (approxExponent f lam w i))⁻¹ := by rfl
 
 /-- Strict positivity of `approxPosterior` when $1 \le f \le K$, $1 \le w$, $\alpha > 0$,
 $\lambda > 0$, and $n_j > 0$ for all $j$. -/
@@ -704,9 +694,8 @@ noncomputable def stirlingGammaForm (z : ℝ) : ℝ :=
   √(2 * Real.pi) * z ^ (z - 1 / 2) * Real.exp (-z)
 
 /-- Definitional unfolding of `stirlingGammaForm`. -/
-@[simp, grind =]
 theorem stirlingGammaForm_def (z : ℝ) :
-    stirlingGammaForm z = √(2 * Real.pi) * z ^ (z - 1 / 2) * Real.exp (-z) := rfl
+    stirlingGammaForm z = √(2 * Real.pi) * z ^ (z - 1 / 2) * Real.exp (-z) := by rfl
 
 /-- Strict positivity of `stirlingGammaForm z` for $z > 0$. -/
 theorem stirlingGammaForm_pos {z : ℝ} (hz : 0 < z) : 0 < stirlingGammaForm z := by

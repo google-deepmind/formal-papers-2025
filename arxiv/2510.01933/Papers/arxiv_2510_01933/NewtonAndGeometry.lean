@@ -41,7 +41,7 @@ Testa, *Central Path Art* (`arXiv:2510.01933v1`):
    `regularPolygonRotatedObj_apply`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_01933
 
@@ -401,7 +401,7 @@ theorem complementarity_interpolation_midpoint_bound {s₁ s₂ y₁ y₂ μ₁ 
   nlinarith [sq_nonneg (θ - 1 / 2)]
 
 /-- Vector Euclidean-norm version of the midpoint deviation bound `(13)`
-(`\label{eq-midPointbound}`, lines 825–828 of `arXiv:2510.01933v1`): along the chord between
+(lines 825–828 of `arXiv:2510.01933v1`): along the chord between
 pairs $(s^1, y^1)$ with $s^1 \odot y^1 = \mu_1 e$ and $(s^2, y^2)$ with $s^2 \odot y^2 = \mu_2 e$,
 the $\ell_2$ norm of the deviation from $((1 - \theta)\mu_1 + \theta \mu_2)e$ at any
 $\theta \in [0, 1]$ is bounded by
@@ -640,7 +640,7 @@ private lemma box2DMatrix_transpose_mulVec (y : Fin 4 → ℝ) :
 
 /-- Witness showing that for consecutive iterates $(s^1, y^1)$ at $\mu_1$ and $(s^2, y^2)$ at
 $\mu_2$ with $\mu_1 \neq \mu_2$, the complementarity deviation from the uninterpolated endpoint
-$\mu_1 e$ in `(13)` (`\label{eq-midPointbound}`, `CentralPathArt_arXiv.tex:815-829`) need not
+$\mu_1 e$ in `(13)` (`CentralPathArt_arXiv.tex:815-829`) need not
 attain its maximum over $\theta \in [0, 1]$ at $\theta = 1/2$: on `box2DSystem` with $c = 0$,
 $\mu_1 = 2$, and $\mu_2 = 1$, the $\ell_2$ deviation at $\theta = 1/2$ is $1 < 2$, strictly less
 than the deviation at $\theta = 1$. -/
@@ -998,7 +998,7 @@ theorem kktSystem_affineTransform_iff (L : AffineConvexSystem m n)
     · intro h; rw [h]
   tauto
 
-/-- **Theorem 5 (`\label{thm-affineScaling}`, lines 949–954)**: For an invertible $n \times n$
+/-- **Theorem 5** (lines 949–954): For an invertible $n \times n$
 matrix $B$ and $T(x) = B x + d$, the image under $T$ of the central path $\mathbf{P}(G(x), c)$
 equals the central path $\mathbf{P}(\hat{G}(z), (B^{-1})^T c)$ of the transformed system. -/
 theorem image_centralPath_affine (L : AffineConvexSystem m n)

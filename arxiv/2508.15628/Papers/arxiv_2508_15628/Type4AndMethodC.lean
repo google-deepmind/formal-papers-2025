@@ -46,7 +46,7 @@ Cites `Automorphism_and_gradings_-_a_survey.tex`
 
 - Section 3.4, Theorem 14 (lines 711–770): Method C construction
   $\varphi(e_i) = \epsilon_i e_i + w_i$ ($w_i = e_1 \cdots e_{2i+1}$), proof that $\varphi$ is an
-  involution of canonical type and type 4 via Lemma `\label{v=0}` — `methodCWord`,
+  involution of canonical type and type 4 via Lemma 6 — `methodCWord`,
   `methodCGenMap`, `methodCGenMap_mem_canonical_one`, `methodC_antiComm`,
   `methodCEnd_methodCWord`, `methodC_involutive`, `methodCAut`, `methodCAut_isCanonicalType`,
   `methodCWord_linearIndependent`, `theorem14_methodCAut_isType4`.

@@ -26,9 +26,8 @@ exact $1 / m$ finite-sample variance scaling, the parameter-indexed hypothesis c
 
 ## Source correspondence
 
-- `arXiv:2509.12220` (`2026-03-13` revision): Section VI (`\label{sec:phase2-error}`, item 2)
-  and Appendix E (`\label{subsec:gen}`, `\label{eq:pop-risk}`,
-  `\label{fig:finite-sample-scaling}`).
+- `arXiv:2509.12220` (`2026-03-13` revision): Section VI (`main.tex:1142--1150`, item 2) and
+  Appendix E (`main.tex:3156--3242`, Eq. (29), Fig. 14).
 -/
 
 public section
@@ -239,10 +238,9 @@ theorem sub_le_genDeviation {α : Type*} [MeasurableSpace α] (D : Measure α)
   rw [genDeviation_eq_sSup]
   refine le_csSup ⟨B, ?_⟩ ⟨f, hf, rfl⟩
   rintro _ ⟨g, hg, rfl⟩
-  have hint_le : ∫ u, g u ∂D ≤ B := by
-    by_cases hg_int : Integrable g D
-    · exact (integral_mono hg_int (integrable_const B) fun u ↦ (hbdd g hg u).2).trans_eq (by simp)
-    · rw [integral_undef hg_int]; exact hB
+  have hint_le : ∫ u, g u ∂D ≤ B :=
+    (integral_mono_of_nonneg (Eventually.of_forall fun u ↦ (hbdd g hg u).1)
+      (integrable_const B) (Eventually.of_forall fun u ↦ (hbdd g hg u).2)).trans_eq (by simp)
   have hemp_nn : 0 ≤ ProbabilityTheory.empiricalExpectation S g := by
     rw [ProbabilityTheory.empiricalExpectation_def]
     exact mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg _))

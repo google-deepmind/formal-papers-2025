@@ -1,18 +1,20 @@
-# A Sketch-and-Project Analysis of Subsampled Natural Gradient Algorithms (`arXiv:2508.21022v1`)
+# A Sketch-and-Project Analysis of Subsampled Natural Gradient Algorithms (`arXiv:2508.21022v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Gil Goldshlager, Jiang Hu, and Lin Lin, *"A Sketch-and-Project Analysis of
-Subsampled Natural Gradient Algorithms"*, `arXiv:2508.21022v1` (2026). Two literal unguarded
+Subsampled Natural Gradient Algorithms"*, `arXiv:2508.21022v3` (2026). Two literal unguarded
 statements in the preprint are formally disproved (`not_expectedWeight_svsPMF_eq_fullSVD_lam_zero`
 for Lemma C.1 at `λ = 0`, and `not_conj_spring_unguarded_lam_pos` for Conjecture 6.2 at `λ > 0`)
 alongside their verified repairs preserving all downstream claims; see `## Formalization Notes`
-and `## Refuted Key Results` below.
+below.
 
 ## Source & Attribution
 
 - **Title**: *A Sketch-and-Project Analysis of Subsampled Natural Gradient Algorithms*
 - **Author(s)**: Gil Goldshlager, Jiang Hu, Lin Lin
 - **Copyright**: Copyright © 2026 Gil Goldshlager, Jiang Hu, Lin Lin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.21022 (`arXiv:2508.21022v1`); arXiv cs.LG (2026)
+- **Source**: https://arxiv.org/abs/2508.21022 (`arXiv:2508.21022v3`); arXiv cs.LG (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -39,7 +41,7 @@ and `## Refuted Key Results` below.
 ## Scope & Formalization Notes
 
 - **Formalized scope**: All mathematical definitions, lemmas, propositions, theorems, and
-  corollaries from Sections 2–6 and Appendices A–H of `arXiv:2508.21022v1` (including
+  corollaries from Sections 2–6 and Appendices A–H of `arXiv:2508.21022v3` (including
   `ker_expectedProj_svsPMF_eq` and `expectedProj_svsPMF_mulVec_eq_zero_iff` in `SVSBounds.lean`)
   are formalized in Lean 4.
 - **Numerical illustrations**: Empirical experiments and simulation plots (Figures 2–7, Appendix I,
@@ -48,34 +50,21 @@ and `## Refuted Key Results` below.
 
 ## Formalization Notes
 
-1. **Appendix C, Lemma C.1 (`\label{lemma:W}`, `main.tex:587-602`, `arXiv:2508.21022v1`)**:
+1. **Appendix C, Lemma C.1 (`\label{lemma:W}`, `main.tex:587-602`, `arXiv:2508.21022v3`)**:
    Lemma C.1 states that for any matrix $J \in \mathbb{R}^{m \times n}$ with full SVD $J = \mathbf{U}\mathbf{\Sigma}\mathbf{V}^\top$ and $S \sim \mathrm{SVS}(J, k, \lambda)$,
    $$\overline{W} = \mathbb{E}_S[I_S^\top (J_S J_S^\top + \lambda I)^+ I_S] = \mathbf{U}\mathbf{D}\mathbf{U}^\top, \qquad \mathbf{D} = \frac{\mathrm{diag}(p_{k-1}(q_{-1}), \dots, p_{k-1}(q_{-m}))}{p_k(q)},$$
    without requiring $\lambda > 0$ (or nonsingularity of every $k$-row submatrix Gram operator $J_S J_S^\top + \lambda I$).
    - **Behavior at $\lambda = 0$ on $\ker(J^\top)$**: When $\lambda = 0$ and $k \le \mathrm{rank}(J)$, $p_k(q) = \sum_{|S|=k} \det(J_S J_S^\top) > 0$, so $\mathrm{SVS}(J, k, 0)$ is a well-defined probability distribution. However, any singular $k$-row submatrix $J_S$ has $\det(J_S J_S^\top) = 0$ and contributes weight $0$ to $\overline{W}$, whereas indices $i > \mathrm{rank}(J)$ have $q_i = 0$ and can still have $p_{k-1}(q_{-i}) > 0$, yielding nonzero diagonal entries in $\mathbf{D}$ along $\ker(J^\top)$.
    - **Verified counterexample**: In `Papers/arxiv_2508_21022/SVSExpectation.lean`, `Papers.arxiv_2508_21022.errataCounterexampleJ` defines the explicit $3 \times 2$ full-column-rank matrix with rows $(1, 0), (1, 0), (0, 1)$, and `Papers.arxiv_2508_21022.not_expectedWeight_svsPMF_eq_fullSVD_lam_zero` proves at $k = 2$, $\lambda = 0$ that `errataCounterexampleJ.rank = 2`, every row is nonzero, `svsPartition errataCounterexampleJ 2 0 = 2 > 0`, $\mathrm{Tr}(\overline{W}) = 2$, and $\mathrm{Tr}(\mathbf{U}\mathbf{D}\mathbf{U}^\top) = 3$ for every full SVD of $J$, so $\overline{W} \neq \mathbf{U}\mathbf{D}\mathbf{U}^\top$.
-   - **Verified repairs preserving all downstream claims**: Under $\forall S,\; 0 < \det(J_S J_S^\top + \lambda I)$ (and in particular whenever $\lambda > 0$), the $m \times m$ identity holds verbatim (`expectedWeight_svsPMF_eq_fullSVD`, `expectedWeight_svsPMF_eq_fullSVD_of_lam_pos`). For all $\lambda \ge 0$, left-multiplying by $J^\top$ annihilates $\ker(J^\top)$, so $J^\top \overline{W} = J^\top (\mathbf{U}\mathbf{D}\mathbf{U}^\top)$ holds unconditionally (`transpose_mul_expectedWeight_svsPMF_eq_fullSVD`), preserving Corollary C.2 (`sngPrecond_svsPMF_eq_compactSVD`), Lemma 4.1 (`integral_svsPMF_regPinv_subVec_eq`), and every downstream theorem.
+   - **Verified repairs preserving all downstream claims**: Under $\forall S,\; 0 < \det(J_S J_S^\top + \lambda I)$ (and in particular whenever $\lambda > 0$), the $m \times m$ identity holds verbatim (`expectedWeight_svsPMF_eq_fullSVD`, `expectedWeight_svsPMF_eq_fullSVD_of_lam_pos`). For all $\lambda \ge 0$, left-multiplying by $J^\top$ annihilates $\ker(J^\top)$, so $J^\top \overline{W} = J^\top (\mathbf{U}\mathbf{D}\mathbf{U}^\top)$ holds unconditionally (`transpose_mul_expectedWeight_svsPMF_eq_fullSVD`), preserving Corollary C.2 (`sngPrecond_svsPMF_eq_compactSVD`), Lemma 4.1 (`integral_svsPMF_regPinv_subVec_eq`), and every downstream theorem (all dependent claims are formalized in full).
 
-2. **Section 6, Conjecture 6.2 (`\label{conj:spring}`, `main.tex:504-511`, `arXiv:2508.21022v1`)**:
+2. **Section 6, Conjecture 6.2 (`\label{conj:spring}`, `main.tex:504-511`, `arXiv:2508.21022v3`)**:
    Conjecture 6.2 states that for any consistent linear least-quadratics instance with $\theta_0 \in \mathrm{range}(J^\top)$ and $S \sim \mathrm{SVS}(J, k, \lambda)$, suitable $\eta$ and $\mu$ yield
    $$\mathbb{E}\|\theta_t - \theta^*\|^2 = \mathcal{O}\bigl((1 - \kappa^{-1}(H) \cdot \sqrt{\alpha / \beta}\,/\,\gamma)^t\bigr)\|\theta_0 - \theta^*\|^2$$
    without restricting $\lambda$ or clamping the contraction base.
    - **Behavior when $\lambda > 0$**: As $\lambda \to \infty$, $\alpha = \Theta((1 + \lambda)^{-1})$ and $\gamma = \Theta((1 + \lambda)^{-1})$ while $\beta = \Theta(1)$, so $\sqrt{\alpha / \beta}\,/\,\gamma = \Theta(\sqrt{1 + \lambda}) \to \infty$ and drives the contraction base $1 - c_0 \kappa(H)^{-1}\sqrt{\alpha / \beta}\,/\,\gamma$ negative (and $\max(0, \cdot) = 0$).
    - **Verified counterexample**: In `Papers/arxiv_2508_21022/Acceleration.lean`, `Papers.arxiv_2508_21022.not_conj_spring_unguarded_lam_pos` analyzes $H = \mathrm{diag}(1, 2)$, $J = I_2$, $k = 2$, $b = 0$, $\theta_0 = (1, 1)^\top$ ($\kappa(H) = 2$, $\theta^* = 0$) and proves $\mathbb{E}\|\theta_1 - \theta^*\|^2 \ge \frac{1}{5} > 0$ for all $\lambda > 0$ and $\eta, \mu \in \mathbb{R}$, while $\lambda = 4$ makes the literal $c_0 = 1$ base $1 - \frac{\sqrt{5}}{2} < 0$ and $\lambda = (2 / c_0)^2 > 0$ refutes both the unguarded $\lambda \ge 0$ statement and its $\max(0, \cdot)$-clamped variant for every $c_0 > 0$.
-   - **Scoped formalization**: Matching the paper's numerical setup (`\label{fig:spring}`, `main.tex:520`: *"The regularization is set to $\lambda = 0$ for simplicity"*), `SVSSpringLLQConjecture` scopes the open conjecture to $\lambda = 0$, $0 < c_0 \le \frac{1}{2}$, and contraction base $1 - c_0 \kappa(H)^{-1} \min(1, \sqrt{\alpha / \beta}\,/\,\gamma)$.
-
-## Refuted Key Results
-
-- **Appendix C, Lemma C.1 (`\label{lemma:W}`, `main.tex:587-602`,
-  `arXiv:2508.21022v1`)**: Disproved at `λ = 0` in
-  `Papers.arxiv_2508_21022.not_expectedWeight_svsPMF_eq_fullSVD_lam_zero` (with `3 × 2` full
-  column-rank witness `Papers.arxiv_2508_21022.errataCounterexampleJ`). Both the `0 < λ`
-  `m × m` identity and the `0 ≤ λ` range-projected identity `Jᵀ W̄ = Jᵀ (U D Uᵀ)` hold
-  unconditionally and preserve all downstream results (all dependent claims are formalized in full).
-- **Section 6, Conjecture 6.2 (`\label{conj:spring}`, `main.tex:504-511`,
-  `arXiv:2508.21022v1`)**: Unguarded `λ ≥ 0` formula disproved in
-  `Papers.arxiv_2508_21022.not_conj_spring_unguarded_lam_pos`. Scoped to `λ = 0` in
-  `Papers.arxiv_2508_21022.SVSSpringLLQConjecture`, with all paper theorems formalized in full.
+   - **Scoped formalization**: Matching the paper's numerical setup (`\label{fig:spring}`, `main.tex:520`: *"The regularization is set to $\lambda = 0$ for simplicity"*), `Papers.arxiv_2508_21022.SVSSpringLLQConjecture` scopes the open conjecture to $\lambda = 0$, $0 < c_0 \le \frac{1}{2}$, and contraction base $1 - c_0 \kappa(H)^{-1} \min(1, \sqrt{\alpha / \beta}\,/\,\gamma)$, with all paper theorems formalized in full.
 
 ## Module Map
 
@@ -126,7 +115,7 @@ and `## Refuted Key Results` below.
 
 ## Source-to-Lean Correspondence
 
-| Source Reference (`arXiv:2508.21022v1`) | Lean Declaration(s) |
+| Source Reference (`arXiv:2508.21022v3`) | Lean Declaration(s) |
 | :--- | :--- |
 | Problem 2.1 | `llqLoss`, `llqResidual`, `IsConsistentLLQ`, `llqOptParam` |
 | Section 3 | `ngdObj`, `ngdStep`, `isLeast_ngdObj_ngdStep`, `sngStep`, `regProj`, `expectedProj`, `sketchRate` |

@@ -1,20 +1,22 @@
-# On Bilateral Multiple Sums and Rogers–Ramanujan Type Identities (`arXiv:2510.17209v1`)
+# On Bilateral Multiple Sums and Rogers–Ramanujan Type Identities (`arXiv:2510.17209v5`)
+
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Dandan Chen and Tianjian Xu, *"On Bilateral Multiple Sums and
 Rogers–Ramanujan Type Identities"*, *SIGMA* **22** (2026), 038, 12 pages
-([`arXiv:2510.17209v1`](https://arxiv.org/abs/2510.17209v1);
+([`arXiv:2510.17209v5`](https://arxiv.org/abs/2510.17209v5);
 DOI: [`10.3842/SIGMA.2026.038`](https://doi.org/10.3842/SIGMA.2026.038)).
 
 ## Formalization Notes
 
 - **Paper**: Dandan Chen and Tianjian Xu, *"On Bilateral Multiple Sums and Rogers–Ramanujan Type
-  Identities"*, *SIGMA* **22** (2026), 038, 12 pages (`arXiv:2510.17209v1`;
+  Identities"*, *SIGMA* **22** (2026), 038, 12 pages (`arXiv:2510.17209v5`;
   DOI: `10.3842/SIGMA.2026.038`).
 
 ### 1. Theorem 2.2(ii) (`sigma26-038.tex`, lines 249–257)
 
 - **Location**: Section 2.2, Theorem 2.2(ii) (`sigma26-038.tex:253-255`
-  in `arXiv:2510.17209v1`).
+  in `arXiv:2510.17209v5`).
 - **Note**: Theorem 2.2(ii) describes a complete set of inequivalent cusps
   $\mathcal{S} = \{y_{c, j} / x_{c, j}\}$ of $\Gamma_1(N)$ indexed by positive divisors
   $0 < c \mid N$ and unit classes $0 < s_{c, i}, a_{c, j} \le N$ with
@@ -68,7 +70,7 @@ DOI: [`10.3842/SIGMA.2026.038`](https://doi.org/10.3842/SIGMA.2026.038)).
 - **Title**: On Bilateral Multiple Sums and Rogers-Ramanujan Type Identities
 - **Author(s)**: Dandan Chen, Tianjian Xu
 - **Copyright**: Copyright (c) 2026 Dandan Chen, Tianjian Xu (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2510.17209 (`arXiv:2510.17209v1`) (SIGMA 22 (2026), 038, 12 pages; DOI: https://doi.org/10.3842/SIGMA.2026.038 (10.3842/SIGMA.2026.038))
+- **Source**: https://arxiv.org/abs/2510.17209 (`arXiv:2510.17209v5`) (SIGMA 22 (2026), 038, 12 pages; DOI: https://doi.org/10.3842/SIGMA.2026.038 (10.3842/SIGMA.2026.038))
 - **Source Paper License**: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/; full legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided without warranties of any kind (Section 5 of CC BY 4.0; https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and accompanying `README.md` are an AI-generated formalization adapted from the source e-print; mathematical statements and proofs were translated and formalized in Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.

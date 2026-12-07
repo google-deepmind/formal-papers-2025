@@ -1,5 +1,7 @@
 # `arXiv:2501.11799v1` — Normative Conflict Resolution via Argumentation and Graph Colouring
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Johnny Joyce, *"Policy-Adaptable Methods For Resolving Normative Conflicts
 Through Argumentation and Graph Colouring"* (`arXiv:2501.11799v1`), proving every mathematical
 definition, example, algorithm property, proposition, counterexample, and complexity bound in

@@ -1,5 +1,7 @@
 # A stronger Sylvester's criterion for positive semidefinite matrices (`arXiv:2501.00894v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Mingrui Zhang and Peng Ding, *"A stronger Sylvester's criterion for positive semidefinite matrices"* (`arXiv:2501.00894v1`). All definitions, theorems, propositions, lemmas, and examples are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2501_00894`.
 
 ## Formalization Notes

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert Dougherty-Bliss, Natalya Ter-Saakov,
-   Doron Zeilberger, "Cutting 4 by $n$ grids into two congruent pieces", arXiv:2510.16153,
+   Doron Zeilberger, "Cutting 4 by $n$ grids into two congruent pieces", arXiv:2510.16153 (v2),
    https://arxiv.org/abs/2510.16153. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -40,11 +40,11 @@ under standard Lean axioms.
   monochrome-connectivity invariant, base/step induction, and seam gluing for valid walks.
 
 ## Source correspondence
-- `decoupage.tex`: Subsection "How did we find this beautiful
-  generating function?" (lines 275–319) and Section "The grammar" (lines 321–502).
+- `decoupage.tex` (`arXiv:2510.16153v2`): Subsection "How did we find this beautiful
+  generating function?" (lines 284–327) and Section "The grammar" (lines 331–511).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_16153
 
@@ -54,7 +54,7 @@ open scoped Finset Matrix
 section MatrixReconstruction
 
 /-- Column `j` of a $4 \times (t + 1)$ $\{0, 1\}$-matrix as a vector `Fin 4 → Fin 2`. -/
-def colOfMatrix {t : ℕ} (M : Matrix (Fin 4) (Fin (t + 1)) (Fin 2)) (j : Fin (t + 1)) :
+@[expose] def colOfMatrix {t : ℕ} (M : Matrix (Fin 4) (Fin (t + 1)) (Fin 2)) (j : Fin (t + 1)) :
     Fin 4 → Fin 2 := fun i ↦ M i j
 
 /-- Definitional unfolding of `colOfMatrix`. -/
@@ -66,7 +66,7 @@ lemma colOfMatrix_def {t : ℕ} (M : Matrix (Fin 4) (Fin (t + 1)) (Fin 2)) (j : 
     (j : Fin (t + 1)) (i : Fin 4) : colOfMatrix M j i = M i j := rfl
 
 /-- Append a column vector `c : Fin 4 → Fin 2` to the right of a $4 \times (t + 1)$ matrix. -/
-def snocCol {t : ℕ} (M : Matrix (Fin 4) (Fin (t + 1)) (Fin 2)) (c : Fin 4 → Fin 2) :
+@[expose] def snocCol {t : ℕ} (M : Matrix (Fin 4) (Fin (t + 1)) (Fin 2)) (c : Fin 4 → Fin 2) :
     Matrix (Fin 4) (Fin (t + 2)) (Fin 2) :=
   Matrix.of fun (i : Fin 4) (j : Fin (t + 2)) ↦ Fin.lastCases (c i) (fun j₀ ↦ M i j₀) j
 
@@ -85,7 +85,7 @@ lemma snocCol_def {t : ℕ} (M : Matrix (Fin 4) (Fin (t + 1)) (Fin 2)) (c : Fin 
     snocCol M c i (Fin.last (t + 1)) = c i := by simp [snocCol_def]
 
 /-- Leading $4 \times (t + 1)$ prefix submatrix of a $4 \times (n + 1)$ matrix for $t \le n$. -/
-def prefixMatrix {n : ℕ} (t : ℕ) (ht : t ≤ n) (M : Matrix (Fin 4) (Fin (n + 1)) (Fin 2)) :
+@[expose] def prefixMatrix {n : ℕ} (t : ℕ) (ht : t ≤ n) (M : Matrix (Fin 4) (Fin (n + 1)) (Fin 2)) :
     Matrix (Fin 4) (Fin (t + 1)) (Fin 2) :=
   Matrix.of fun (i : Fin 4) (j : Fin (t + 1)) ↦ M i ⟨(j : ℕ), by omega⟩
 
@@ -107,7 +107,8 @@ private lemma prefixMatrix_succ {n t : ℕ} (ht : t + 1 ≤ n)
 /-- Reconstruct a $4 \times (n + 1)$ $\{0, 1\}$-matrix from a left-half state sequence
 `w : Fin (n / 2 + 1) → Fin 9` by decoding `stateCol (w j)` on columns $j \le n / 2$ and
 applying $180^\circ$ complement symmetry on columns $j > n / 2$. -/
-def matrixOfWalk (n : ℕ) (w : Fin (n / 2 + 1) → Fin 9) : Matrix (Fin 4) (Fin (n + 1)) (Fin 2) :=
+@[expose] def matrixOfWalk (n : ℕ) (w : Fin (n / 2 + 1) → Fin 9) :
+    Matrix (Fin 4) (Fin (n + 1)) (Fin 2) :=
   Matrix.of fun (i : Fin 4) (j : Fin (n + 1)) ↦
     if h : (j : ℕ) ≤ n / 2 then stateCol (w ⟨(j : ℕ), Nat.lt_succ_of_le h⟩) i
     else 1 - stateCol (w ⟨n - (j : ℕ), by omega⟩) i.rev
@@ -220,7 +221,8 @@ abbrev ReachesLastColAnchors (t : ℕ) (S : Finset (Fin 4 × Fin (t + 1))) (r₁
 
 /-- Exact monochrome-connectivity invariant maintained on the leading $4 \times (t + 1)$ prefix
 matrix `M` after reading automaton state `s : Fin 9`. -/
-def PrefixStateInv (t : ℕ) (M : Matrix (Fin 4) (Fin (t + 1)) (Fin 2)) (s : Fin 9) : Prop :=
+@[expose] def PrefixStateInv (t : ℕ) (M : Matrix (Fin 4) (Fin (t + 1)) (Fin 2))
+    (s : Fin 9) : Prop :=
   colOfMatrix M (Fin.last t) = stateCol s ∧ match (s : ℕ) with
     | 0 => ∀ i : Fin 4, ∀ j : Fin (t + 1), M i j = 0
     | 7 => ((rectGridGraph 4 (t + 1)).induce (oneCells M : Set _)).Connected ∧

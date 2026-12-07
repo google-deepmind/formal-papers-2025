@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Atsushi Miki, Toshiyasu Matsushima,
    "Necessary and Sufficient Conditions for Capacity-Achieving Private Information Retrieval
-   with Adversarial Servers", arXiv:2511.06003 (v1), https://arxiv.org/abs/2511.06003. Original
+   with Adversarial Servers", arXiv:2511.06003 (v4), https://arxiv.org/abs/2511.06003. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,18 +12,18 @@ module
 -/
 
 public import PaperLib.InformationTheory.Entropy.Conditional
-public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Papers.arxiv_2511_06003.Defs
 public import Papers.arxiv_2511_06003.Privacy
 
+import Mathlib.FieldTheory.Finiteness
 import Mathlib.Tactic
 
 /-!
 # Matrix-Rank Submodularity, Han's Inequality, and Conditional Response Entropy
 
 Provides structural linear-algebraic, combinatorial, and information-theoretic tools for the
-capacity analysis of linear PIR schemes in Miki–Matsushima (`arXiv:2511.06003v1`):
+capacity analysis of linear PIR schemes in Miki–Matsushima (`arXiv:2511.06003v4`):
 
 - **Row spaces and submodularity of query-submatrix ranks** (`LinearPIRQuery.rowSpace`,
   `LinearPIRQuery.rank_subsetSubmatrix_submodular`, `LinearPIRQuery.rank_subsetSubmatrix_mono`,

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Yinchao Yang, Yahao Ding, Zhaohui Yang,
    Chongwen Huang, Zhaoyang Zhang, Dusit Niyato, Mohammad Shikh-Bahaei, "Toward Efficient and
    Privacy-Aware eHealth Systems: An Integrated Sensing, Computing, and Semantic Communication
-   Approach", arXiv:2510.11514 (v1), https://arxiv.org/abs/2510.11514. Original paper copyright
+   Approach", arXiv:2510.11514 (v2), https://arxiv.org/abs/2510.11514. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,11 +19,11 @@ public import Papers.arxiv_2510_11514.Indicators
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
 /-!
-# Robust Beamforming Reformulation and Sub-problem 1 (`arXiv:2510.11514v1`, Section V.A–V.B.1)
+# Robust Beamforming Reformulation and Sub-problem 1 (`arXiv:2510.11514v2`, Section V.A–V.B.1)
 
 This module formalizes Section V.A and Section V.B.1 (`\eqref{eq40}`–`\eqref{eq51}`) of Yang et al.,
 *"Toward Efficient and Privacy-Aware eHealth Systems: An Integrated Sensing, Computing, and Semantic
-Communication Approach"* (`arXiv:2510.11514v1`):
+Communication Approach"* (`arXiv:2510.11514v2`):
 
 - Epigraph reformulation (`\eqref{eq40}`, `\eqref{eq41}`): matrix-argument SINR matching
   `sinrDevUncorr`/`sinrPatUncorr` on rank-one matrices, feasibility and objective predicates for

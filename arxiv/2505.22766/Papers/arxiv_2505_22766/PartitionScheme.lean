@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paula M. S. Fialho, Aldo Procacci, "On the
-   independent set polynomial of graphs and claw-free graphs", arXiv:2505.22766 (v1),
+   independent set polynomial of graphs and claw-free graphs", arXiv:2505.22766 (v2),
    https://arxiv.org/abs/2505.22766. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Data.Nat.Choose.Sum
 
 Formalization of edge-set representations of connected subgraphs, trees, forests, partition
 schemes, and the Penrose identity for finite simple graphs, following Fialho and Procacci
-(arXiv:2505.22766v1). Main results include unique connected edge-component decomposition
+(arXiv:2505.22766v2). Main results include unique connected edge-component decomposition
 (`edgeComponents_biUnion_eq`), Euler's formula for forests
 (`card_edgeVertices_eq_add_forestComponentCount`), the Penrose identity (`penrose_identity`,
 `penrose_identity_complex`), and existence of partition schemes for every finite simple graph

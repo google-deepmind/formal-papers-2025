@@ -78,7 +78,7 @@ obstructions used in the proofs of Lemma 2.1 and Theorem 1.2 of Marius Tărnăuc
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped IsMulCommutative Pointwise
 
@@ -90,7 +90,7 @@ section NonNormalizerSetAPI
 
 /-- The set $L(G) \setminus N_G$ of subgroups of $G$ that do not occur as the normalizer
 $N_G(H)$ of any subgroup $H \le G$. -/
-def nonNormalizerSet (G : Type*) [Group G] : Set (Subgroup G) :=
+@[expose] def nonNormalizerSet (G : Type*) [Group G] : Set (Subgroup G) :=
   {H | H ∉ normalizerSet G}
 
 /-- Definitional unfolding of `nonNormalizerSet`. -/
@@ -155,13 +155,15 @@ def subgroupEquivOfMulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
 /-- Forward evaluation of `subgroupEquivOfMulEquiv`. -/
 @[simp]
 theorem subgroupEquivOfMulEquiv_apply {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (K : Subgroup G) : subgroupEquivOfMulEquiv e K = K.map e.toMonoidHom :=
+    (K : Subgroup G) : subgroupEquivOfMulEquiv e K = K.map e.toMonoidHom := by
+  unfold subgroupEquivOfMulEquiv
   rfl
 
 /-- Inverse evaluation of `subgroupEquivOfMulEquiv`. -/
 @[simp]
 theorem subgroupEquivOfMulEquiv_symm_apply {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (K : Subgroup H) : (subgroupEquivOfMulEquiv e).symm K = K.map e.symm.toMonoidHom :=
+    (K : Subgroup H) : (subgroupEquivOfMulEquiv e).symm K = K.map e.symm.toMonoidHom := by
+  unfold subgroupEquivOfMulEquiv
   rfl
 
 /-- Bijection between normalizer sets induced by a group isomorphism. -/
@@ -180,14 +182,16 @@ def normalizerSetEquivOfMulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H
 @[simp]
 theorem normalizerSetEquivOfMulEquiv_apply_coe {G H : Type*} [Group G] [Group H] (e : G ≃* H)
     (S : normalizerSet G) :
-    (normalizerSetEquivOfMulEquiv e S : Subgroup H) = S.1.map e.toMonoidHom :=
+    (normalizerSetEquivOfMulEquiv e S : Subgroup H) = S.1.map e.toMonoidHom := by
+  unfold normalizerSetEquivOfMulEquiv
   rfl
 
 /-- Underlying subgroup of `(normalizerSetEquivOfMulEquiv e).symm T`. -/
 @[simp]
 theorem normalizerSetEquivOfMulEquiv_symm_apply_coe {G H : Type*} [Group G] [Group H] (e : G ≃* H)
     (T : normalizerSet H) :
-    ((normalizerSetEquivOfMulEquiv e).symm T : Subgroup G) = T.1.map e.symm.toMonoidHom :=
+    ((normalizerSetEquivOfMulEquiv e).symm T : Subgroup G) = T.1.map e.symm.toMonoidHom := by
+  unfold normalizerSetEquivOfMulEquiv
   rfl
 
 /-- Transport of `nonNormalizerSet` across a group isomorphism. -/
@@ -212,14 +216,16 @@ def nonNormalizerSetEquivOfMulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃
 @[simp]
 theorem nonNormalizerSetEquivOfMulEquiv_apply_coe {G H : Type*} [Group G] [Group H] (e : G ≃* H)
     (S : nonNormalizerSet G) :
-    (nonNormalizerSetEquivOfMulEquiv e S : Subgroup H) = S.1.map e.toMonoidHom :=
+    (nonNormalizerSetEquivOfMulEquiv e S : Subgroup H) = S.1.map e.toMonoidHom := by
+  unfold nonNormalizerSetEquivOfMulEquiv
   rfl
 
 /-- Underlying subgroup of `(nonNormalizerSetEquivOfMulEquiv e).symm T`. -/
 @[simp]
 theorem nonNormalizerSetEquivOfMulEquiv_symm_apply_coe {G H : Type*} [Group G] [Group H]
     (e : G ≃* H) (T : nonNormalizerSet H) :
-    ((nonNormalizerSetEquivOfMulEquiv e).symm T : Subgroup G) = T.1.map e.symm.toMonoidHom :=
+    ((nonNormalizerSetEquivOfMulEquiv e).symm T : Subgroup G) = T.1.map e.symm.toMonoidHom := by
+  unfold nonNormalizerSetEquivOfMulEquiv
   rfl
 
 /-- Isomorphic groups have equal numbers of subgroups. -/

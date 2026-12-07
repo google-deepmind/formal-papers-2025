@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marzia Mazzotta, Paola Stefanelli,
    Magdalena Wiertel, "Quasi racks, quasi bijective and quasi non-degenerate set-theoretic
-   solutions of the Yang-Baxter equation", arXiv:2512.04215 (v1),
+   solutions of the Yang-Baxter equation", arXiv:2512.04215 (v2),
    https://arxiv.org/abs/2512.04215, DOI: https://doi.org/10.1142/s0219498827501982. Original
    paper copyright (c) 2026 Marzia Mazzotta, Paola Stefanelli, Magdalena Wiertel, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -17,9 +17,9 @@ public import PaperLib.Algebra.YangBaxter.DualWeakBrace
 /-!
 # Preliminaries on Weak Braces, Dual Weak Braces, and Quasi Bijective Braid Solutions
 
-This module formalizes Section 1.1 (`\label{sec:preliminaries}`, *Basics on weak braces*) of
+This module formalizes Section 1.1 (*Basics on weak braces*, lines 346–442) of
 Mazzotta, Stefanelli, and Wiertel, *Quasi racks, quasi bijective and quasi non-degenerate
-set-theoretic solutions of the Yang--Baxter equation* (`arXiv:2512.04215v1`).
+set-theoretic solutions of the Yang--Baxter equation* (`arXiv:2512.04215v2`).
 
 ## Main declarations
 
@@ -57,22 +57,22 @@ set-theoretic solutions of the Yang--Baxter equation* (`arXiv:2512.04215v1`).
 
 ## Source correspondence
 
-- `arXiv:2512.04215v1`, Section 1.1 (`Basics on weak braces`, lines 346–442):
+- `arXiv:2512.04215v2`, Section 1.1 (`Basics on weak braces`, lines 346–442):
   - Line 372 (skew brace when $|E(S)| = 1$):
     `skewLeftBraceOfSubsingletonIdempotents`, `exists_skewLeftBrace_iff_existsUnique_idempotent`.
   - Line 374 (opposite trivial dual weak brace $x + y = y \circ x$ on a Clifford semigroup):
     `dualWeakBraceOp`, `trivialDualWeakBrace_val_val_add_op`,
     `trivialDualWeakBrace_val_val_mul_op`.
-  - Theorem 1.2 (`\label{teo_quasi_bij}`, lines 400–409) & line 414:
+  - Theorem 1.2 (lines 400–409) & line 414:
     `isYBESolution_toBraidSolution`, `isRelInv_toBraidSolution_op`, `relInv_toBraidSolution`,
     `isQuasiBijective_toBraidSolution`, `skewBrace_leftInverse_toBraidSolutionOp`,
     `skewBrace_rightInverse_toBraidSolutionOp`, `skewBrace_bijective_toBraidSolution`,
     `skewBrace_invFun_toBraidSolution`, `skewBrace_isNondegenerateYBESolution_toBraidSolution`.
-  - Proposition 1.3 (`\label{unique_lam_rho}`, lines 418–432):
+  - Proposition 1.3 (lines 418–432):
     `isClifford_lambdaSubsemigroup`, `mem_idempotents_lambdaSubsemigroup_iff`,
     `idempotents_lambdaSubsemigroup`, `isClifford_rhoSubsemigroup`,
     `mem_idempotents_rhoSubsemigroup_iff`, `idempotents_rhoSubsemigroup`.
-  - Corollary 1.4 (`\label{cor:Gray-Mitchell}`, lines 438–441):
+  - Corollary 1.4 (lines 438–441):
     `bijOn_range_lambdaFun`, `bijOn_range_rhoFun`, `bijOn_range_lambdaFun_of_finite`,
     `bijOn_range_rhoFun_of_finite`.
 
@@ -80,7 +80,7 @@ set-theoretic solutions of the Yang--Baxter equation* (`arXiv:2512.04215v1`).
 
 None in Section 1.1. Note that Corollary 1.4 holds for arbitrary (not necessarily finite) dual weak
 braces (`bijOn_range_lambdaFun`, `bijOn_range_rhoFun`); the finite specialization matching the
-statement in `arXiv:2512.04215v1` is recorded as `bijOn_range_lambdaFun_of_finite` and
+statement in `arXiv:2512.04215v2` is recorded as `bijOn_range_lambdaFun_of_finite` and
 `bijOn_range_rhoFun_of_finite`.
 -/
 
@@ -97,7 +97,7 @@ variable {S : Type*} [WeakBrace S]
 
 /-- A nonempty weak brace $S$ whose set of idempotents $E(S)$ is a subsingleton carries a canonical
 `SkewLeftBrace` structure with the same addition, negation, and multiplication, and with
-multiplicative inversion given by `star` (`arXiv:2512.04215v1`, line 372). -/
+multiplicative inversion given by `star` (`arXiv:2512.04215v2`, line 372). -/
 @[instance_reducible]
 noncomputable def skewLeftBraceOfSubsingletonIdempotents [Nonempty S]
     (hE : (InverseSemigroup.idempotents S).Subsingleton) : SkewLeftBrace S :=
@@ -230,7 +230,7 @@ theorem trivialDualWeakBrace_val_val_mul_op
 
 /-- Any Clifford semigroup $(S, \cdot)$ determines a second trivial dual weak brace on
 `WeakBrace.AddOp (TrivialDualWeakBrace S)` with reversed addition $x + y = y \cdot x$ and
-unchanged multiplication $x \cdot y$ (`arXiv:2512.04215v1`, line 374). -/
+unchanged multiplication $x \cdot y$ (`arXiv:2512.04215v2`, line 374). -/
 @[instance_reducible]
 def dualWeakBraceOp (hC : Semigroup.IsCliffordSemigroup S) :
     DualWeakBrace (WeakBrace.AddOp (TrivialDualWeakBrace S)) :=
@@ -306,7 +306,7 @@ theorem skewBrace_rightInverse_toBraidSolutionOp :
   rw [inv_mul_cancel, one_mul]
 
 /-- On `SkewLeftBraceAsWeakBrace A`, `WeakBrace.toBraidSolution` is bijective with two-sided
-inverse `WeakBrace.toBraidSolutionOp` (`arXiv:2512.04215v1`, line 414). -/
+inverse `WeakBrace.toBraidSolutionOp` (`arXiv:2512.04215v2`, line 414). -/
 theorem skewBrace_bijective_toBraidSolution :
     Function.Bijective (WeakBrace.toBraidSolution (SkewLeftBraceAsWeakBrace A)) :=
   ⟨skewBrace_leftInverse_toBraidSolutionOp.injective,
@@ -317,7 +317,7 @@ local instance instNonemptySkewLeftBraceAsWeakBrace :
 
 /-- On `SkewLeftBraceAsWeakBrace A`, the set-theoretic inverse `Function.invFun` of
 `WeakBrace.toBraidSolution` equals `WeakBrace.toBraidSolutionOp` ($r^{-1} = r^{\mathrm{op}}$,
-`arXiv:2512.04215v1`, line 414). -/
+`arXiv:2512.04215v2`, line 414). -/
 theorem skewBrace_invFun_toBraidSolution :
     Function.invFun (WeakBrace.toBraidSolution (SkewLeftBraceAsWeakBrace A)) =
       WeakBrace.toBraidSolutionOp (SkewLeftBraceAsWeakBrace A) := by
@@ -325,7 +325,7 @@ theorem skewBrace_invFun_toBraidSolution :
     relInv_toBraidSolution]
 
 /-- On `SkewLeftBraceAsWeakBrace A`, `WeakBrace.toBraidSolution` is a non-degenerate set-theoretic
-solution of the Yang--Baxter equation (`arXiv:2512.04215v1`, line 414). -/
+solution of the Yang--Baxter equation (`arXiv:2512.04215v2`, line 414). -/
 theorem skewBrace_isNondegenerateYBESolution_toBraidSolution :
     IsNondegenerateYBESolution (WeakBrace.toBraidSolution (SkewLeftBraceAsWeakBrace A)) := by
   refine ⟨WeakBrace.isYBESolution_toBraidSolution, fun x ↦ ?_, fun y ↦ ?_⟩
@@ -365,7 +365,7 @@ theorem isClifford_lambdaSubsemigroup :
   DualWeakBrace.isCliffordSemigroup_lambdaSubsemigroup
 
 /-- An element of `DualWeakBrace.LambdaSubsemigroup S` is idempotent if and only if it is of the
-form $\lambda_e$ for some idempotent $e \in E(S)$ (`\label{unique_lam_rho}`, line 425). -/
+form $\lambda_e$ for some idempotent $e \in E(S)$ (Proposition 1.3, line 425). -/
 theorem mem_idempotents_lambdaSubsemigroup_iff {f : DualWeakBrace.LambdaSubsemigroup S} :
     f ∈ InverseSemigroup.idempotents (DualWeakBrace.LambdaSubsemigroup S) ↔
       ∃ e ∈ InverseSemigroup.idempotents S,
@@ -394,7 +394,7 @@ theorem mem_idempotents_lambdaSubsemigroup_iff {f : DualWeakBrace.LambdaSubsemig
 
 variable (S) in
 /-- Explicit description $E(\Lambda(S)) = \{\lambda_e \mid e \in E(S)\}$ of the idempotents of
-`DualWeakBrace.LambdaSubsemigroup S` (`\label{unique_lam_rho}`, line 425). -/
+`DualWeakBrace.LambdaSubsemigroup S` (Proposition 1.3, line 425). -/
 theorem idempotents_lambdaSubsemigroup :
     InverseSemigroup.idempotents (DualWeakBrace.LambdaSubsemigroup S) =
       {f : DualWeakBrace.LambdaSubsemigroup S |
@@ -410,7 +410,7 @@ theorem isClifford_rhoSubsemigroup :
   DualWeakBrace.isCliffordSemigroup_rhoSubsemigroup
 
 /-- An element of `DualWeakBrace.RhoSubsemigroup S` is idempotent if and only if it is of the form
-$\rho_e$ for some idempotent $e \in E(S)$ (`\label{unique_lam_rho}`, line 430). -/
+$\rho_e$ for some idempotent $e \in E(S)$ (Proposition 1.3, line 430). -/
 theorem mem_idempotents_rhoSubsemigroup_iff {f : DualWeakBrace.RhoSubsemigroup S} :
     f ∈ InverseSemigroup.idempotents (DualWeakBrace.RhoSubsemigroup S) ↔
       ∃ e ∈ InverseSemigroup.idempotents S,
@@ -439,7 +439,7 @@ theorem mem_idempotents_rhoSubsemigroup_iff {f : DualWeakBrace.RhoSubsemigroup S
 
 variable (S) in
 /-- Explicit description $E(\varrho(S)) = \{\rho_e \mid e \in E(S)\}$ of the idempotents of
-`DualWeakBrace.RhoSubsemigroup S` (`\label{unique_lam_rho}`, line 430). -/
+`DualWeakBrace.RhoSubsemigroup S` (Proposition 1.3, line 430). -/
 theorem idempotents_rhoSubsemigroup :
     InverseSemigroup.idempotents (DualWeakBrace.RhoSubsemigroup S) =
       {f : DualWeakBrace.RhoSubsemigroup S |

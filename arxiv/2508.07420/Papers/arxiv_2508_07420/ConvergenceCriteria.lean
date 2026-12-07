@@ -40,7 +40,17 @@ double-splitting L-scheme (Theorem 3.1 and Remark 3.2) from Section 3 of Javed, 
 
 ## Formalization Notes
 
-None.
+* `tendsto_of_convergence_criteria` (Lemma 3.6) and global `lScheme_convergence` (Theorem 3.1)
+  replace global `StrictMono B` on $\mathbb{R}$ with `(hΦ : IsDiffusionPhi ω Φ)` and
+  `(hz_nonneg : 0 ≤ᵐ[DomainMeasure Ω] zS z)` (discharged unconditionally for nonnegative data by
+  `ae_nonneg_of_isTimeDiscreteWeakSolution`), using `IsSplittingPair.strictMonoOn_B_nonneg` on
+  $[0, \infty)$ together with $L^2$-weak/$L^1$-integral control of the negative part. Thus both
+  results apply directly to constant-$0$ negative extensions such as
+  `(paperToySmallB, paperToyCapB)`. An auxiliary `tendsto_of_convergence_criteria_of_strictMono` is
+  retained for general sign-changing solutions when `StrictMono B` holds (used by
+  `mScheme_convergence_decomp`). The single-degenerate bounds (`lScheme_linear_*`,
+  `lScheme_iterated_contraction`) assume $\ell_B \le B'$, which already implies strict
+  monotonicity.
 -/
 
 public section
@@ -454,6 +464,72 @@ theorem tendsto_toL1_of_tendsto_liftL2Scalar_strictMono
     rw [← norm_toL1_eq_integral_abs hΩ_bdd gm]; exact hφ_ge (ψ m₀)
   linarith [(le_abs_self (∫ x, F_trunc m₀ x ∂DomainMeasure Ω)).trans_lt hlt]
 
+/-- Strong $L^2(\Omega)$ convergence of $B(s_i) \to B(s)$ for nonnegative $L^2(\Omega)$ functions
+when $B$ is strictly increasing on $[0, \infty)$, Lipschitz, and $B(0) = 0$, with bounded
+$\|s_i - s\|_{L^2}$, implies $s_i \to s$ in $L^1(\Omega)$. -/
+theorem tendsto_toL1_of_tendsto_liftL2Scalar_strictMonoOn_nonneg
+    (hΩ_bdd : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d)))) {K : ℝ≥0}
+    (hB_lip : LipschitzWith K B) (hB0 : B 0 = 0) (hB_mono : StrictMonoOn B (Ici 0))
+    {sSeq : ℕ → L2Space Ω} {s : L2Space Ω}
+    (hsSeq_nonneg : ∀ i, 0 ≤ᵐ[DomainMeasure Ω] sSeq i)
+    (hs_nonneg : 0 ≤ᵐ[DomainMeasure Ω] s)
+    (hB_conv : Tendsto (fun i ↦ liftL2Scalar B (sSeq i)) atTop (nhds (liftL2Scalar B s)))
+    {M₀ : ℝ} (hbdd : ∀ i, ‖sSeq i - s‖ ≤ M₀) :
+    Tendsto (fun i ↦ ‖toL1 hΩ_bdd (sSeq i - s)‖) atTop (nhds 0) := by
+  let Bext : ℝ → ℝ := fun r ↦ if 0 ≤ r then B r else B 0 + r
+  have hBext0 : Bext 0 = 0 := by simp [Bext, hB0]
+  have hBext_mono : StrictMono Bext := by
+    intro x y hxy
+    rcases le_or_gt 0 x with hx | hx <;> rcases le_or_gt 0 y with hy | hy
+    · simpa [Bext, hx, hy] using hB_mono hx hy hxy
+    · linarith
+    · simp only [Bext, hx.not_ge, hy, ↓reduceIte]
+      calc B 0 + x < B 0 := by linarith
+        _ ≤ B y := by
+          rcases eq_or_lt_of_le hy with rfl | hy_pos
+          · exact le_rfl
+          · exact (hB_mono le_rfl hy hy_pos).le
+    · simp only [Bext, hx.not_ge, hy.not_ge, ↓reduceIte]; linarith
+  have hBext_lip : LipschitzWith (max K 1) Bext := by
+    refine LipschitzWith.of_dist_le_mul fun x y ↦ ?_
+    have hBext_eq (r : ℝ) : Bext r = B (max r 0) + min r 0 := by
+      rcases le_or_gt 0 r with hr | hr
+      · simp [Bext, hr]
+      · simp [Bext, hr.not_ge, max_eq_right hr.le, min_eq_left hr.le]
+    have hsplit_abs : |max x 0 - max y 0| + |min x 0 - min y 0| = |x - y| := by
+      rcases le_total 0 x with hx | hx <;> rcases le_total 0 y with hy | hy
+      · simp [hx, hy]
+      · rw [max_eq_left hx, max_eq_right hy, min_eq_right hx, min_eq_left hy, sub_zero, zero_sub,
+          abs_neg, abs_of_nonneg hx, abs_of_nonpos hy, abs_of_nonneg (by linarith)]; ring
+      · rw [max_eq_right hx, max_eq_left hy, min_eq_left hx, min_eq_right hy, zero_sub, sub_zero,
+          abs_neg, abs_of_nonneg hy, abs_of_nonpos hx, abs_of_nonpos (by linarith)]; ring
+      · simp [hx, hy]
+    rw [Real.dist_eq, Real.dist_eq, hBext_eq x, hBext_eq y,
+      show B (max x 0) + min x 0 - (B (max y 0) + min y 0) =
+        (B (max x 0) - B (max y 0)) + (min x 0 - min y 0) by ring]
+    have hB_xy := hB_lip.dist_le_mul (max x 0) (max y 0)
+    rw [Real.dist_eq, Real.dist_eq] at hB_xy
+    have hK : (K : ℝ) ≤ ((max K 1 : ℝ≥0) : ℝ) := le_max_left _ _
+    have h1 : (1 : ℝ) ≤ ((max K 1 : ℝ≥0) : ℝ) := le_max_right _ _
+    calc |(B (max x 0) - B (max y 0)) + (min x 0 - min y 0)|
+        ≤ |B (max x 0) - B (max y 0)| + |min x 0 - min y 0| := abs_add_le _ _
+      _ ≤ (K : ℝ) * |max x 0 - max y 0| + 1 * |min x 0 - min y 0| := by linarith
+      _ ≤ ((max K 1 : ℝ≥0) : ℝ) * (|max x 0 - max y 0| + |min x 0 - min y 0|) := by
+          nlinarith [abs_nonneg (max x 0 - max y 0), abs_nonneg (min x 0 - min y 0)]
+      _ = ((max K 1 : ℝ≥0) : ℝ) * |x - y| := by rw [hsplit_abs]
+  have hExt_eq {u : L2Space Ω} (hu : 0 ≤ᵐ[DomainMeasure Ω] u) :
+      liftL2Scalar Bext u = liftL2Scalar B u := by
+    ext1
+    filter_upwards [coeFn_liftL2Scalar_of_lipschitz_zero hBext_lip hBext0 u,
+      coeFn_liftL2Scalar_of_lipschitz_zero hB_lip hB0 u, hu] with x h1 h2 hx
+    change 0 ≤ u x at hx; rw [h1, h2]; simp [Bext, hx]
+  have hBext_conv : Tendsto (fun i ↦ liftL2Scalar Bext (sSeq i)) atTop
+      (nhds (liftL2Scalar Bext s)) := by
+    rw [hExt_eq hs_nonneg]
+    exact hB_conv.congr fun i ↦ (hExt_eq (hsSeq_nonneg i)).symm
+  exact tendsto_toL1_of_tendsto_liftL2Scalar_strictMono hΩ_bdd hBext_lip hBext0 hBext_mono
+    hBext_conv hbdd
+
 private lemma norm_toL1_liftL2Scalar_sub_le
     (hΩ_bdd : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
     (hb_lip : LipschitzWith 1 b) (hb0 : b 0 = 0) (s₁ s₂ : L2Space Ω) :
@@ -466,11 +542,12 @@ private lemma norm_toL1_liftL2Scalar_sub_le
   rw [h1, Pi.sub_apply, h2, h3, h4, Pi.sub_apply, abs_sub_comm]
   simpa [Real.dist_eq] using hb_lip.dist_le_mul (s₂ x) (s₁ x)
 
-/-- **Sufficient condition for convergence of double-splitting schemes** (`lemma:criteria`,
-`eq:conv-criteria`, `main.tex:810-820`). -/
-theorem tendsto_of_convergence_criteria [NeZero d]
+/-- Auxiliary strict-monotonicity variant of Lemma 3.6 (`lemma:criteria`, `eq:conv-criteria`) for
+general sign-changing data when `B` is globally strictly monotone. -/
+theorem tendsto_of_convergence_criteria_of_strictMono [NeZero d]
     (hΩ_bdd : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
-    (hsplit : IsSplittingPair ω Φ b B) (hF : IsAdvectionFlux ω Φ b B F L_F) (hτ : 0 < τ)
+    (hsplit : IsSplittingPair ω Φ b B) (hB_mono : StrictMono B)
+    (hF : IsAdvectionFlux ω Φ b B F L_F) (hτ : 0 < τ)
     (hz : IsTimeDiscreteWeakSolution b B F f uPrev τ z)
     {c_b c_B : ℕ → ℝ} {L_b L_B : ℕ → EuclideanSpace ℝ (Fin d) → ℝ}
     (hLb : ∀ i, IsPosBoundedWeight Ω (c_b i) L (L_b i))
@@ -523,7 +600,433 @@ theorem tendsto_of_convergence_criteria [NeZero d]
     exact (norm_add_le _ _).trans (by
       rw [norm_neg]; exact add_le_add (norm_mulWeightL2_le (hLB i) _) (norm_h10Value_le _))
   have hs_l1 := tendsto_toL1_of_tendsto_liftL2Scalar_strictMono hΩ_bdd hsplit.lipschitzWith_B
-    hsplit.B_zero hsplit.strictMono_B hB_tendsto hs_bdd
+    hsplit.B_zero hB_mono hB_tendsto hs_bdd
+  have hu_succ : Tendsto (fun i ↦ ‖toL1 hΩ_bdd (zU (zSeq (i + 1)) - zU z)‖) atTop (nhds 0) := by
+    let cMeas : ℝ := ((DomainMeasure Ω Set.univ).toReal) ^ (1 / 2 : ℝ)
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
+      (by simpa using (hdiff_tendsto.const_mul (cMeas * L)).add hs_l1)
+      (fun _ ↦ norm_nonneg _) fun i ↦ ?_
+    rw [show zU (zSeq (i + 1)) - zU z = mulWeightL2 (L_b i) (zS (zSeq (i + 1)) - zS (zSeq i)) -
+        (liftL2Scalar b (zS z) - liftL2Scalar b (zS (zSeq i))) by
+      rw [← (hzi i).zU_sub_eq, hz.zU_eq, sub_sub_sub_cancel_right], toL1_sub]
+    refine (norm_sub_le _ _).trans (add_le_add ((norm_toL1_le_mul_norm hΩ_bdd _).trans ?_)
+      (norm_toL1_liftL2Scalar_sub_le hΩ_bdd hsplit.lipschitzWith_b hsplit.b_zero _ _))
+    exact (mul_le_mul_of_nonneg_left (norm_mulWeightL2_le (hLb i) _)
+      (by positivity)).trans_eq (by ring)
+  have hu := (tendsto_add_atTop_iff_nat (f := fun i ↦ ‖toL1 hΩ_bdd (zU (zSeq i) - zU z)‖) 1).mp
+    hu_succ
+  simpa using (hs_l1.add hu).add
+    ((tendsto_add_atTop_iff_nat (f := fun i ↦ ‖zW (zSeq i) - zW z‖) 1).mp hw_succ)
+
+private lemma lipschitzWith_max_zero : LipschitzWith 1 (fun r : ℝ ↦ max r 0) :=
+  LipschitzWith.of_dist_le_mul fun a b ↦ by
+    simpa [Real.dist_eq] using abs_max_sub_max_le_abs a b 0
+
+private lemma lipschitzWith_min_zero : LipschitzWith 1 (fun r : ℝ ↦ min r 0) :=
+  LipschitzWith.of_dist_le_mul fun a b ↦ by
+    rw [NNReal.coe_one, one_mul, Real.dist_eq, Real.dist_eq]
+    rcases le_total a 0 with ha | ha <;> rcases le_total b 0 with hb | hb
+    · rw [min_eq_left ha, min_eq_left hb]
+    · rw [min_eq_left ha, min_eq_right hb, sub_zero, abs_of_nonpos ha, abs_of_nonpos (by linarith)]
+      linarith
+    · rw [min_eq_right ha, min_eq_left hb, zero_sub, abs_neg, abs_of_nonpos hb,
+        abs_of_nonneg (by linarith)]
+      linarith
+    · rw [min_eq_right ha, min_eq_right hb, sub_self, abs_zero]; exact abs_nonneg _
+
+private lemma norm_le_of_ae_abs_le {u v : L2Space Ω}
+    (h : ∀ᵐ x ∂DomainMeasure Ω, |u x| ≤ |v x|) : ‖u‖ ≤ ‖v‖ := by
+  rw [Lp.norm_def, Lp.norm_def]
+  refine ENNReal.toReal_mono (Lp.eLpNorm_ne_top _)
+    (eLpNorm_mono_ae (Lp.aestronglyMeasurable u) ?_)
+  filter_upwards [h] with x hx; simpa [Real.norm_eq_abs] using hx
+
+private lemma tendsto_flux_of_tendsto_B
+    (hΩ_bdd : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
+    (hsplit : IsSplittingPair ω Φ b B) (hF : IsAdvectionFlux ω Φ b B F L_F)
+    {sSeq : ℕ → L2Space Ω} {s : L2Space Ω} {M₀ : ℝ} (hs_bdd : ∀ i, ‖sSeq i - s‖ ≤ M₀)
+    (hB_norm_zero : Tendsto (fun i ↦ ‖liftL2Scalar B (sSeq i) - liftL2Scalar B s‖)
+      atTop (nhds 0)) :
+    Tendsto (fun i ↦ ‖liftL2Vec (fun r ↦ F (b r)) (sSeq i) -
+      liftL2Vec (fun r ↦ F (b r)) s‖) atTop (nhds 0) := by
+  have : IsFiniteMeasure (DomainMeasure Ω) := isFiniteMeasure_domainMeasure hΩ_bdd
+  have hLipF := hF.lipschitzWith_comp_b hsplit
+  have hsq_tendsto : Tendsto (fun i ↦ ‖liftL2Vec (fun r ↦ F (b r)) (sSeq i) -
+      liftL2Vec (fun r ↦ F (b r)) s‖ ^ 2) atTop (nhds 0) := by
+    refine squeeze_zero (fun _ ↦ sq_nonneg _) (fun i ↦ ?_)
+      (by simpa [mul_zero] using hB_norm_zero.const_mul (L_F * M₀))
+    let db := liftL2Scalar b (sSeq i) - liftL2Scalar b s
+    let dB := liftL2Scalar B (sSeq i) - liftL2Scalar B s
+    let dF := liftL2Vec (fun r ↦ F (b r)) (sSeq i) - liftL2Vec (fun r ↦ F (b r)) s
+    have hle_int : ‖dF‖ ^ 2 ≤ L_F * ⟪db, dB⟫_ℝ := by
+      rw [norm_vec_sq_eq_integral_norm_sq, L2.inner_def, ← integral_const_mul]
+      refine integral_mono_ae (integrable_l2Vec_norm_sq dF)
+        ((L2.integrable_inner (𝕜 := ℝ) db dB).const_mul L_F) ?_
+      filter_upwards [Lp.coeFn_sub (liftL2Vec (fun r ↦ F (b r)) (sSeq i))
+          (liftL2Vec (fun r ↦ F (b r)) s),
+        coeFn_liftL2Vec_of_lipschitz_bdd hΩ_bdd hLipF (sSeq i),
+        coeFn_liftL2Vec_of_lipschitz_bdd hΩ_bdd hLipF s,
+        Lp.coeFn_sub (liftL2Scalar b (sSeq i)) (liftL2Scalar b s),
+        coeFn_liftL2Scalar_of_lipschitz_zero hsplit.lipschitzWith_b hsplit.b_zero (sSeq i),
+        coeFn_liftL2Scalar_of_lipschitz_zero hsplit.lipschitzWith_b hsplit.b_zero s,
+        Lp.coeFn_sub (liftL2Scalar B (sSeq i)) (liftL2Scalar B s),
+        coeFn_liftL2Scalar_of_lipschitz_zero hsplit.lipschitzWith_B hsplit.B_zero (sSeq i),
+        coeFn_liftL2Scalar_of_lipschitz_zero hsplit.lipschitzWith_B hsplit.B_zero s]
+        with x hsubF hF1 hF2 hsubb hb1 hb2 hsubB hB1 hB2
+      rw [show dF x = F (b (sSeq i x)) - F (b (s x)) by rw [hsubF, Pi.sub_apply, hF1, hF2],
+        RCLike.inner_apply, conj_trivial,
+        show dB x = B (sSeq i x) - B (s x) by rw [hsubB, Pi.sub_apply, hB1, hB2],
+        show db x = b (sSeq i x) - b (s x) by rw [hsubb, Pi.sub_apply, hb1, hb2]]
+      have hsign : |b (sSeq i x) - b (s x)| * |B (sSeq i x) - B (s x)| =
+          (B (sSeq i x) - B (s x)) * (b (sSeq i x) - b (s x)) := by
+        rcases le_or_gt (sSeq i x) (s x) with h | h
+        · rw [abs_of_nonpos (sub_nonpos.mpr (hsplit.monotone_b h)),
+            abs_of_nonpos (sub_nonpos.mpr (hsplit.monotone_B h))]; ring
+        · rw [abs_of_nonneg (sub_nonneg.mpr (hsplit.monotone_b h.le)),
+            abs_of_nonneg (sub_nonneg.mpr (hsplit.monotone_B h.le))]; ring
+      exact (hF.norm_comp_b_sub_sq_le _ _).trans_eq (by rw [mul_assoc, hsign])
+    have hdb_bdd : ‖db‖ ≤ M₀ :=
+      (norm_liftL2Scalar_sub_le hsplit.lipschitzWith_b hsplit.b_zero _ _).trans
+        (by simpa using hs_bdd i)
+    have hcs : L_F * ⟪db, dB⟫_ℝ ≤ L_F * M₀ * ‖dB‖ := by
+      have h1 := real_inner_le_norm db dB
+      nlinarith [hF.L_F_pos, norm_nonneg dB, mul_le_mul_of_nonneg_right hdb_bdd (norm_nonneg dB)]
+    exact hle_int.trans hcs
+  simpa [Function.comp_def, Real.sqrt_sq (norm_nonneg _)] using
+    (Real.continuous_sqrt.tendsto 0).comp hsq_tendsto
+
+private lemma tendsto_b_weak_of_convergence_data
+    (hτ : 0 < τ) (hz : IsTimeDiscreteWeakSolution b B F f uPrev τ z)
+    {c_b : ℕ → ℝ} {L_b L_B : ℕ → EuclideanSpace ℝ (Fin d) → ℝ}
+    (hLb : ∀ i, IsPosBoundedWeight Ω (c_b i) L (L_b i))
+    (hzi : ∀ i, IsLinearizedWeakSolution b B F f uPrev (zS (zSeq i)) (L_b i) (L_B i) τ
+      (zSeq (i + 1)))
+    (hdiff_tendsto : Tendsto (fun i ↦ ‖zS (zSeq (i + 1)) - zS (zSeq i)‖) atTop (nhds 0))
+    (hgrad_tendsto : Tendsto (fun i ↦ ‖h10Grad (zW (zSeq (i + 1)) - zW z)‖) atTop (nhds 0))
+    (hF_tendsto : Tendsto (fun i ↦ ‖liftL2Vec (fun r ↦ F (b r)) (zS (zSeq i)) -
+      liftL2Vec (fun r ↦ F (b r)) (zS z)‖) atTop (nhds 0))
+    (φ : H10Space Ω) :
+    Tendsto (fun i ↦ ⟪liftL2Scalar b (zS (zSeq i)) - liftL2Scalar b (zS z), h10Value φ⟫_ℝ)
+      atTop (nhds 0) := by
+  have hU_succ_weak : Tendsto (fun i ↦ ⟪zU (zSeq (i + 1)) - zU z, h10Value φ⟫_ℝ)
+      atTop (nhds 0) := by
+    have hident (i : ℕ) : ⟪zU (zSeq (i + 1)) - zU z, h10Value φ⟫_ℝ =
+        τ * (-⟪h10Grad (zW (zSeq (i + 1)) - zW z), h10Grad φ⟫_ℝ +
+          ⟪liftL2Vec (fun r ↦ F (b r)) (zS (zSeq i)) - liftL2Vec (fun r ↦ F (b r)) (zS z),
+            h10Grad φ⟫_ℝ) := by
+      have e1 := ((isLinearizedWeakSolution_iff _ _ _ _ _ _ _ _ _ _).mp (hzi i)).1 φ
+      have e2 := ((isTimeDiscreteWeakSolution_iff _ _ _ _ _ _ _).mp hz).1 φ
+      have hs1 : ⟪(1 / τ : ℝ) • (zU (zSeq (i + 1)) - uPrev), h10Value φ⟫_ℝ -
+          ⟪(1 / τ : ℝ) • (zU z - uPrev), h10Value φ⟫_ℝ =
+          (1 / τ) * ⟪zU (zSeq (i + 1)) - zU z, h10Value φ⟫_ℝ := by
+        rw [← inner_sub_left, ← smul_sub, sub_sub_sub_cancel_right, real_inner_smul_left]
+      have hg1 : ⟪h10Grad (zW (zSeq (i + 1)) - zW z), h10Grad φ⟫_ℝ =
+          ⟪h10Grad (zW (zSeq (i + 1))), h10Grad φ⟫_ℝ - ⟪h10Grad (zW z), h10Grad φ⟫_ℝ := by
+        rw [h10Grad_sub, inner_sub_left]
+      have hf1 : ⟪liftL2Vec (fun r ↦ F (b r)) (zS (zSeq i)) -
+            liftL2Vec (fun r ↦ F (b r)) (zS z), h10Grad φ⟫_ℝ =
+          ⟪liftL2Vec (fun r ↦ F (b r)) (zS (zSeq i)), h10Grad φ⟫_ℝ -
+            ⟪liftL2Vec (fun r ↦ F (b r)) (zS z), h10Grad φ⟫_ℝ :=
+        inner_sub_left _ _ _
+      have h1 : (1 / τ) * ⟪zU (zSeq (i + 1)) - zU z, h10Value φ⟫_ℝ =
+          -⟪h10Grad (zW (zSeq (i + 1)) - zW z), h10Grad φ⟫_ℝ +
+            ⟪liftL2Vec (fun r ↦ F (b r)) (zS (zSeq i)) - liftL2Vec (fun r ↦ F (b r)) (zS z),
+              h10Grad φ⟫_ℝ := by
+        linarith [e1, e2, hs1, hg1, hf1]
+      have h2 := congrArg (τ * ·) h1
+      rw [← mul_assoc, mul_one_div_cancel hτ.ne', one_mul] at h2
+      exact h2
+    have hterm1 : Tendsto (fun i ↦ -⟪h10Grad (zW (zSeq (i + 1)) - zW z), h10Grad φ⟫_ℝ)
+        atTop (nhds 0) := by
+      have h0 : Tendsto (fun i ↦ ⟪h10Grad (zW (zSeq (i + 1)) - zW z), h10Grad φ⟫_ℝ)
+          atTop (nhds 0) := by
+        refine squeeze_zero_norm (fun i ↦ ?_)
+          (by simpa only [zero_mul] using hgrad_tendsto.mul_const ‖h10Grad φ‖)
+        rw [Real.norm_eq_abs]; exact abs_real_inner_le_norm _ _
+      simpa only [neg_zero] using h0.neg
+    have hterm2 : Tendsto (fun i ↦ ⟪liftL2Vec (fun r ↦ F (b r)) (zS (zSeq i)) -
+        liftL2Vec (fun r ↦ F (b r)) (zS z), h10Grad φ⟫_ℝ) atTop (nhds 0) := by
+      refine squeeze_zero_norm (fun i ↦ ?_)
+        (by simpa [zero_mul] using hF_tendsto.mul_const ‖h10Grad φ‖)
+      rw [Real.norm_eq_abs]; exact abs_real_inner_le_norm _ _
+    simpa [hident, mul_zero] using (hterm1.add hterm2).const_mul τ
+  have hU_diff : Tendsto (fun i ↦
+      ⟪zU (zSeq (i + 1)) - liftL2Scalar b (zS (zSeq i)), h10Value φ⟫_ℝ) atTop (nhds 0) := by
+    refine squeeze_zero_norm (fun i ↦ ?_)
+      (by simpa [zero_mul] using ((hdiff_tendsto.const_mul L).mul_const ‖h10Value φ‖))
+    rw [Real.norm_eq_abs, (hzi i).zU_sub_eq]
+    exact (abs_real_inner_le_norm _ _).trans
+      (mul_le_mul_of_nonneg_right (norm_mulWeightL2_le (hLb i) _) (norm_nonneg _))
+  simpa only [sub_self] using (hU_succ_weak.sub hU_diff).congr fun i ↦ by
+    rw [← inner_sub_left, sub_sub_sub_cancel_left, hz.zU_eq]
+
+private lemma tendsto_sNeg_toL1_zero
+    (hΩ_bdd : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
+    (hsplit : IsSplittingPair ω Φ b B) {sSeq : ℕ → L2Space Ω} {s : L2Space Ω} {M₀ : ℝ}
+    (hs_bdd : ∀ i, ‖sSeq i - s‖ ≤ M₀)
+    (hsPos_l1 : Tendsto (fun i ↦
+      ‖toL1 hΩ_bdd (liftL2Scalar (fun r ↦ max r 0) (sSeq i) - s)‖) atTop (nhds 0))
+    (hBsNeg_zero : Tendsto (fun i ↦
+      ‖liftL2Scalar B (liftL2Scalar (fun r ↦ min r 0) (sSeq i))‖) atTop (nhds 0))
+    (hb_weak : ∀ φ : H10Space Ω,
+      Tendsto (fun i ↦ ⟪liftL2Scalar b (sSeq i) - liftL2Scalar b s, h10Value φ⟫_ℝ)
+        atTop (nhds 0)) :
+    Tendsto (fun i ↦ ‖toL1 hΩ_bdd (liftL2Scalar (fun r ↦ min r 0) (sSeq i))‖) atTop (nhds 0) := by
+  have : IsFiniteMeasure (DomainMeasure Ω) := isFiniteMeasure_domainMeasure hΩ_bdd
+  let sPos : ℕ → L2Space Ω := fun i ↦ liftL2Scalar (fun r ↦ max r 0) (sSeq i)
+  let sNeg : ℕ → L2Space Ω := fun i ↦ liftL2Scalar (fun r ↦ min r 0) (sSeq i)
+  have hsNeg_np (i : ℕ) : ∀ᵐ x ∂DomainMeasure Ω, sNeg i x ≤ 0 := by
+    filter_upwards [coeFn_liftL2Scalar_of_lipschitz_zero lipschitzWith_min_zero (by simp)
+      (sSeq i)] with x hx
+    rw [hx]; exact min_le_right _ _
+  have hb_int_zero : Tendsto (fun i ↦ ∫ x, (b (sSeq i x) - b (s x)) ∂DomainMeasure Ω)
+      atTop (nhds 0) := by
+    have hweak_one := tendsto_inner_of_norm_le_of_forall_h10Value
+      (bSeq := fun i ↦ liftL2Scalar b (sSeq i) - liftL2Scalar b s)
+      (fun i ↦ (norm_liftL2Scalar_sub_le hsplit.lipschitzWith_b hsplit.b_zero _ _).trans
+        (by simpa using hs_bdd i))
+      hb_weak (Lp.const 2 (DomainMeasure Ω) (1 : ℝ))
+    refine hweak_one.congr fun i ↦ ?_
+    rw [L2.inner_def]
+    refine integral_congr_ae ?_
+    filter_upwards [Lp.coeFn_sub (liftL2Scalar b (sSeq i)) (liftL2Scalar b s),
+      coeFn_liftL2Scalar_of_lipschitz_zero hsplit.lipschitzWith_b hsplit.b_zero (sSeq i),
+      coeFn_liftL2Scalar_of_lipschitz_zero hsplit.lipschitzWith_b hsplit.b_zero s,
+      Lp.coeFn_const 2 (DomainMeasure Ω) (1 : ℝ)] with x hsub h1 h2 hc
+    rw [RCLike.inner_apply, conj_trivial, hsub, Pi.sub_apply, h1, h2, hc,
+      Function.const_apply, one_mul]
+  have hbPos_int_zero : Tendsto (fun i ↦ ∫ x, (b (sPos i x) - b (s x)) ∂DomainMeasure Ω)
+      atTop (nhds 0) := by
+    have htoL1 : Tendsto (fun i ↦ ‖toL1 hΩ_bdd (liftL2Scalar b (sPos i) - liftL2Scalar b s)‖)
+        atTop (nhds 0) :=
+      squeeze_zero (fun _ ↦ norm_nonneg _)
+        (fun i ↦ by
+          refine (norm_toL1_liftL2Scalar_sub_le hΩ_bdd hsplit.lipschitzWith_b hsplit.b_zero
+            (sPos i) s).trans_eq ?_
+          rw [toL1_sub, norm_sub_rev, ← toL1_sub])
+        hsPos_l1
+    refine squeeze_zero_norm (fun i ↦ ?_) htoL1
+    rw [Real.norm_eq_abs, norm_toL1_eq_integral_abs]
+    refine abs_integral_le_integral_abs.trans (le_of_eq (integral_congr_ae ?_))
+    filter_upwards [Lp.coeFn_sub (liftL2Scalar b (sPos i)) (liftL2Scalar b s),
+      coeFn_liftL2Scalar_of_lipschitz_zero hsplit.lipschitzWith_b hsplit.b_zero (sPos i),
+      coeFn_liftL2Scalar_of_lipschitz_zero hsplit.lipschitzWith_b hsplit.b_zero s]
+      with x hsub h1 h2
+    rw [hsub, Pi.sub_apply, h1, h2]
+  have hbNeg_int_zero : Tendsto (fun i ↦ ∫ x, (-b (sNeg i x)) ∂DomainMeasure Ω)
+      atTop (nhds 0) := by
+    refine (hbPos_int_zero.sub hb_int_zero).congr' (Eventually.of_forall fun i ↦ ?_) |>.trans
+      (by simp)
+    have hint1 : Integrable (fun x ↦ b (sPos i x) - b (s x)) (DomainMeasure Ω) := by
+      refine ((Lp.memLp (liftL2Scalar b (sPos i) - liftL2Scalar b s)).integrable
+        one_le_two).congr ?_
+      filter_upwards [Lp.coeFn_sub (liftL2Scalar b (sPos i)) (liftL2Scalar b s),
+        coeFn_liftL2Scalar_of_lipschitz_zero hsplit.lipschitzWith_b hsplit.b_zero (sPos i),
+        coeFn_liftL2Scalar_of_lipschitz_zero hsplit.lipschitzWith_b hsplit.b_zero s]
+        with x hsub h1 h2
+      rw [hsub, Pi.sub_apply, h1, h2]
+    have hint2 : Integrable (fun x ↦ b (sSeq i x) - b (s x)) (DomainMeasure Ω) := by
+      refine ((Lp.memLp (liftL2Scalar b (sSeq i) - liftL2Scalar b s)).integrable
+        one_le_two).congr ?_
+      filter_upwards [Lp.coeFn_sub (liftL2Scalar b (sSeq i)) (liftL2Scalar b s),
+        coeFn_liftL2Scalar_of_lipschitz_zero hsplit.lipschitzWith_b hsplit.b_zero (sSeq i),
+        coeFn_liftL2Scalar_of_lipschitz_zero hsplit.lipschitzWith_b hsplit.b_zero s]
+        with x hsub h1 h2
+      rw [hsub, Pi.sub_apply, h1, h2]
+    rw [← integral_sub hint1 hint2]
+    refine integral_congr_ae ?_
+    filter_upwards [coeFn_liftL2Scalar_of_lipschitz_zero lipschitzWith_max_zero (by simp) (sSeq i),
+      coeFn_liftL2Scalar_of_lipschitz_zero lipschitzWith_min_zero (by simp) (sSeq i)]
+      with x hp hn
+    rw [hp, hn]
+    rcases le_or_gt 0 (sSeq i x) with h | h
+    · rw [max_eq_left h, min_eq_right h, hsplit.b_zero]; ring
+    · rw [max_eq_right h.le, min_eq_left h.le, hsplit.b_zero]; ring
+  have hBNeg_int_zero :
+      Tendsto (fun i ↦ ∫ x, (-B (sNeg i x)) ∂DomainMeasure Ω) atTop (nhds 0) := by
+    let cMeas : ℝ := ((DomainMeasure Ω Set.univ).toReal) ^ (1 / 2 : ℝ)
+    refine squeeze_zero_norm (fun i ↦ ?_)
+      (by simpa [mul_zero] using hBsNeg_zero.const_mul cMeas)
+    rw [integral_neg, norm_neg]
+    refine (norm_integral_le_integral_norm _).trans ?_
+    calc ∫ x, ‖B (sNeg i x)‖ ∂DomainMeasure Ω
+        = ‖toL1 hΩ_bdd (liftL2Scalar B (sNeg i))‖ := by
+          rw [norm_toL1_eq_integral_abs]
+          exact integral_congr_ae ((coeFn_liftL2Scalar_of_lipschitz_zero
+            hsplit.lipschitzWith_B hsplit.B_zero (sNeg i)).mono fun x hx ↦ by
+              dsimp only; rw [Real.norm_eq_abs, hx])
+      _ ≤ cMeas * ‖liftL2Scalar B (sNeg i)‖ := norm_toL1_le_mul_norm hΩ_bdd _
+  have hnorm_bB := hbNeg_int_zero.add hBNeg_int_zero
+  rw [add_zero] at hnorm_bB
+  refine squeeze_zero (fun _ ↦ norm_nonneg _) (fun i ↦ ?_) hnorm_bB
+  rw [norm_toL1_eq_integral_abs]
+  have hintb : Integrable (fun x ↦ -b (sNeg i x)) (DomainMeasure Ω) := by
+    refine ((Lp.memLp (liftL2Scalar b (sNeg i))).integrable one_le_two).neg.congr ?_
+    filter_upwards [coeFn_liftL2Scalar_of_lipschitz_zero hsplit.lipschitzWith_b hsplit.b_zero
+      (sNeg i)] with x hx
+    rw [Pi.neg_apply, hx]
+  have hintB : Integrable (fun x ↦ -B (sNeg i x)) (DomainMeasure Ω) := by
+    refine ((Lp.memLp (liftL2Scalar B (sNeg i))).integrable one_le_two).neg.congr ?_
+    filter_upwards [coeFn_liftL2Scalar_of_lipschitz_zero hsplit.lipschitzWith_B hsplit.B_zero
+      (sNeg i)] with x hx
+    rw [Pi.neg_apply, hx]
+  rw [← integral_add hintb hintB]
+  refine integral_mono_ae (integrable_abs_l2 hΩ_bdd (sNeg i)) (hintb.add hintB) ?_
+  filter_upwards [hsNeg_np i] with x hx_le
+  rw [abs_of_nonpos hx_le]
+  rcases eq_or_lt_of_le hx_le with h0' | hlt
+  · simp [h0', hsplit.b_zero, hsplit.B_zero]
+  · have hq := hsplit.one_le_diffQuot_b_add_diffQuot_B (sNeg i x) 0
+    rw [diffQuot_of_ne b hlt.ne, diffQuot_of_ne B hlt.ne, hsplit.b_zero, hsplit.B_zero] at hq
+    have hmul := mul_le_mul_of_nonneg_right hq (by linarith : 0 ≤ -sNeg i x)
+    have hl : (b (sNeg i x) - 0) / (sNeg i x - 0) * -sNeg i x = -b (sNeg i x) := by
+      field_simp [hlt.ne]; ring
+    have hr : (B (sNeg i x) - 0) / (sNeg i x - 0) * -sNeg i x = -B (sNeg i x) := by
+      field_simp [hlt.ne]; ring
+    linarith [hq, hmul, hl, hr]
+
+/-- **Sufficient condition for convergence of double-splitting schemes** (`lemma:criteria`,
+`eq:conv-criteria`, `main.tex:810-820`), without assuming global strict monotonicity of $B$ on
+$(-\infty, 0]$. -/
+theorem tendsto_of_convergence_criteria [NeZero d]
+    (hΩ_bdd : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
+    (hΦ : IsDiffusionPhi ω Φ) (hsplit : IsSplittingPair ω Φ b B)
+    (hF : IsAdvectionFlux ω Φ b B F L_F) (hτ : 0 < τ)
+    (hz : IsTimeDiscreteWeakSolution b B F f uPrev τ z)
+    (hz_nonneg : 0 ≤ᵐ[DomainMeasure Ω] zS z)
+    {c_b c_B : ℕ → ℝ} {L_b L_B : ℕ → EuclideanSpace ℝ (Fin d) → ℝ}
+    (hLb : ∀ i, IsPosBoundedWeight Ω (c_b i) L (L_b i))
+    (hLB : ∀ i, IsPosBoundedWeight Ω (c_B i) L (L_B i))
+    (hzi : ∀ i, IsLinearizedWeakSolution b B F f uPrev (zS (zSeq i)) (L_b i) (L_B i) τ
+      (zSeq (i + 1))) (hC : 0 < C) (hξ : 0 < ξ)
+    (hG3 : ∀ i, ∀ᵐ x ∂DomainMeasure Ω,
+      coeffG3 b B (L_b i) (L_B i) τ L_F (zS (zSeq i)) (zS z) x ≤ C)
+    (hG1 : ∀ i, ∀ᵐ x ∂DomainMeasure Ω, C ≤ coeffG1 b B (L_b i) (L_B i) (zS (zSeq i)) (zS z) x)
+    (hG2 : ∀ i, ∀ᵐ x ∂DomainMeasure Ω, ξ ≤ coeffG2 b B (L_b i) (L_B i) (zS (zSeq i)) (zS z) x) :
+    Tendsto (fun i ↦ ‖toL1 hΩ_bdd (zS (zSeq i) - zS z)‖ +
+        ‖toL1 hΩ_bdd (zU (zSeq i) - zU z)‖ + ‖zW (zSeq i) - zW z‖) atTop (nhds 0) := by
+  have : IsFiniteMeasure (DomainMeasure Ω) := isFiniteMeasure_domainMeasure hΩ_bdd
+  let eSq i := ‖zS (zSeq i) - zS z‖ ^ 2; let dSq i := ‖zS (zSeq (i + 1)) - zS (zSeq i)‖ ^ 2
+  let gSq i := ‖h10Grad (zW (zSeq (i + 1)) - zW z)‖ ^ 2
+  have hstep : ∀ i, C * eSq (i + 1) + τ * gSq i + ξ * dSq i ≤ C * eSq i := fun i ↦
+    energy_step_of_ae_bounds hΩ_bdd hsplit hF (hLb i) (hLB i) hτ hz (hzi i) (hG1 i) (hG2 i) (hG3 i)
+  have htele : ∀ k, C * eSq k + ξ * (∑ i ∈ Finset.range k, dSq i) +
+      τ * (∑ i ∈ Finset.range k, gSq i) ≤ C * eSq 0 := fun k ↦ by
+    induction k with | zero => simp | succ k ih =>
+      rw [Finset.sum_range_succ, Finset.sum_range_succ]; linarith [hstep k]
+  have hd_sum (k : ℕ) : 0 ≤ ∑ i ∈ Finset.range k, dSq i := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+  have hg_sum (k : ℕ) : 0 ≤ ∑ i ∈ Finset.range k, gSq i := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+  have hs_bdd : ∀ k, ‖zS (zSeq k) - zS z‖ ≤ ‖zS (zSeq 0) - zS z‖ := fun k ↦
+    le_of_sq_le_sq (le_of_mul_le_mul_left
+      (by linarith [htele k, mul_nonneg hξ.le (hd_sum k), mul_nonneg hτ.le (hg_sum k)]) hC)
+      (norm_nonneg _)
+  have hdiff_tendsto : Tendsto (fun i ↦ ‖zS (zSeq (i + 1)) - zS (zSeq i)‖) atTop (nhds 0) :=
+    tendsto_zero_of_sq_summable (fun _ ↦ norm_nonneg _) (B₀ := C * eSq 0 / ξ) fun k ↦ by
+      rw [le_div_iff₀ hξ]; change (∑ i ∈ Finset.range k, dSq i) * ξ ≤ C * eSq 0
+      linarith [htele k, mul_nonneg hC.le (sq_nonneg ‖zS (zSeq k) - zS z‖),
+        mul_nonneg hτ.le (hg_sum k)]
+  have hgrad_tendsto : Tendsto (fun i ↦ ‖h10Grad (zW (zSeq (i + 1)) - zW z)‖) atTop (nhds 0) :=
+    tendsto_zero_of_sq_summable (fun _ ↦ norm_nonneg _) (B₀ := C * eSq 0 / τ) fun k ↦ by
+      rw [le_div_iff₀ hτ]; change (∑ i ∈ Finset.range k, gSq i) * τ ≤ C * eSq 0
+      linarith [htele k, mul_nonneg hC.le (sq_nonneg ‖zS (zSeq k) - zS z‖),
+        mul_nonneg hξ.le (hd_sum k)]
+  have hw_succ : Tendsto (fun i ↦ ‖zW (zSeq (i + 1)) - zW z‖) atTop (nhds 0) :=
+    tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
+      (by simpa [mul_zero] using hgrad_tendsto.const_mul (Real.sqrt (domainDiam Ω ^ 2 + 1)))
+      (fun _ ↦ norm_nonneg _) fun i ↦ norm_h10_le_mul_norm_grad hΩ_bdd (zW (zSeq (i + 1)) - zW z)
+  have hB_tendsto : Tendsto (fun i ↦ liftL2Scalar B (zS (zSeq i))) atTop
+      (nhds (liftL2Scalar B (zS z))) := by
+    rw [tendsto_iff_norm_sub_tendsto_zero]; refine tendsto_of_tendsto_of_tendsto_of_le_of_le
+      tendsto_const_nhds (by simpa using (hdiff_tendsto.const_mul L).add hw_succ)
+      (fun _ ↦ norm_nonneg _) fun i ↦ ?_
+    rw [show liftL2Scalar B (zS (zSeq i)) - liftL2Scalar B (zS z) =
+        -mulWeightL2 (L_B i) (zS (zSeq (i + 1)) - zS (zSeq i)) +
+          h10Value (zW (zSeq (i + 1)) - zW z) by
+      rw [h10Value_sub, ← (hzi i).zW_sub_eq, ← hz.zW_value_eq, neg_sub, sub_add_sub_cancel]]
+    exact (norm_add_le _ _).trans (by
+      rw [norm_neg]; exact add_le_add (norm_mulWeightL2_le (hLB i) _) (norm_h10Value_le _))
+  let sPos : ℕ → L2Space Ω := fun i ↦ liftL2Scalar (fun r ↦ max r 0) (zS (zSeq i))
+  let sNeg : ℕ → L2Space Ω := fun i ↦ liftL2Scalar (fun r ↦ min r 0) (zS (zSeq i))
+  have hs_split (i : ℕ) : zS (zSeq i) = sPos i + sNeg i := by
+    ext1
+    filter_upwards [Lp.coeFn_add (sPos i) (sNeg i),
+      coeFn_liftL2Scalar_of_lipschitz_zero lipschitzWith_max_zero (by simp) (zS (zSeq i)),
+      coeFn_liftL2Scalar_of_lipschitz_zero lipschitzWith_min_zero (by simp) (zS (zSeq i))]
+      with x ha hp hn
+    rw [ha, Pi.add_apply, hp, hn]; linarith [max_add_min (zS (zSeq i) x) (0 : ℝ)]
+  have hsPos_nn (i : ℕ) : 0 ≤ᵐ[DomainMeasure Ω] sPos i := by
+    filter_upwards [coeFn_liftL2Scalar_of_lipschitz_zero lipschitzWith_max_zero (by simp)
+      (zS (zSeq i))] with x hx
+    change 0 ≤ sPos i x; rw [hx]; exact le_max_right _ _
+  have hsPos_bdd (i : ℕ) : ‖sPos i - zS z‖ ≤ ‖zS (zSeq 0) - zS z‖ := by
+    refine (norm_le_of_ae_abs_le ?_).trans (hs_bdd i)
+    filter_upwards [Lp.coeFn_sub (sPos i) (zS z), Lp.coeFn_sub (zS (zSeq i)) (zS z),
+      coeFn_liftL2Scalar_of_lipschitz_zero lipschitzWith_max_zero (by simp) (zS (zSeq i)),
+      hz_nonneg] with x hsub1 hsub2 hp hz0
+    change 0 ≤ zS z x at hz0; rw [hsub1, Pi.sub_apply, hsub2, Pi.sub_apply, hp]
+    rcases le_or_gt 0 (zS (zSeq i) x) with hr | hr
+    · rw [max_eq_left hr]
+    · rw [max_eq_right hr.le, zero_sub, abs_neg, abs_of_nonneg hz0, abs_of_nonpos (by linarith)]
+      linarith
+  have hB_norm_zero : Tendsto (fun i ↦ ‖liftL2Scalar B (zS (zSeq i)) - liftL2Scalar B (zS z)‖)
+      atTop (nhds 0) := tendsto_iff_norm_sub_tendsto_zero.mp hB_tendsto
+  have hBsPos_tendsto : Tendsto (fun i ↦ liftL2Scalar B (sPos i)) atTop
+      (nhds (liftL2Scalar B (zS z))) := by
+    rw [tendsto_iff_norm_sub_tendsto_zero]
+    refine squeeze_zero (fun _ ↦ norm_nonneg _) (fun i ↦ norm_le_of_ae_abs_le ?_) hB_norm_zero
+    filter_upwards [Lp.coeFn_sub (liftL2Scalar B (sPos i)) (liftL2Scalar B (zS z)),
+      Lp.coeFn_sub (liftL2Scalar B (zS (zSeq i))) (liftL2Scalar B (zS z)),
+      coeFn_liftL2Scalar_of_lipschitz_zero hsplit.lipschitzWith_B hsplit.B_zero (sPos i),
+      coeFn_liftL2Scalar_of_lipschitz_zero hsplit.lipschitzWith_B hsplit.B_zero (zS (zSeq i)),
+      coeFn_liftL2Scalar_of_lipschitz_zero hsplit.lipschitzWith_B hsplit.B_zero (zS z),
+      coeFn_liftL2Scalar_of_lipschitz_zero lipschitzWith_max_zero (by simp) (zS (zSeq i)),
+      hz_nonneg] with x h1 h2 hB1 hB2 hBz hp hz0
+    change 0 ≤ zS z x at hz0; rw [h1, Pi.sub_apply, h2, Pi.sub_apply, hB1, hB2, hBz, hp]
+    rcases le_or_gt 0 (zS (zSeq i) x) with hr | hr
+    · rw [max_eq_left hr]
+    · have hB_le : B (zS (zSeq i) x) ≤ B 0 := hsplit.monotone_B hr.le
+      have hBz_ge : B 0 ≤ B (zS z x) := hsplit.monotone_B hz0
+      rw [max_eq_right hr.le, abs_sub_comm, abs_sub_comm (B (zS (zSeq i) x)),
+        abs_of_nonneg (sub_nonneg.mpr hBz_ge), abs_of_nonneg (sub_nonneg.mpr (hB_le.trans hBz_ge))]
+      linarith
+  have hsPos_l1 : Tendsto (fun i ↦ ‖toL1 hΩ_bdd (sPos i - zS z)‖) atTop (nhds 0) :=
+    tendsto_toL1_of_tendsto_liftL2Scalar_strictMonoOn_nonneg hΩ_bdd hsplit.lipschitzWith_B
+      hsplit.B_zero (hsplit.strictMonoOn_B_nonneg hΦ) hsPos_nn hz_nonneg hBsPos_tendsto hsPos_bdd
+  have hBsNeg_zero : Tendsto (fun i ↦ ‖liftL2Scalar B (sNeg i)‖) atTop (nhds 0) := by
+    refine squeeze_zero (fun _ ↦ norm_nonneg _) (fun i ↦ norm_le_of_ae_abs_le ?_) hB_norm_zero
+    filter_upwards [Lp.coeFn_sub (liftL2Scalar B (zS (zSeq i))) (liftL2Scalar B (zS z)),
+      coeFn_liftL2Scalar_of_lipschitz_zero hsplit.lipschitzWith_B hsplit.B_zero (sNeg i),
+      coeFn_liftL2Scalar_of_lipschitz_zero hsplit.lipschitzWith_B hsplit.B_zero (zS (zSeq i)),
+      coeFn_liftL2Scalar_of_lipschitz_zero hsplit.lipschitzWith_B hsplit.B_zero (zS z),
+      coeFn_liftL2Scalar_of_lipschitz_zero lipschitzWith_min_zero (by simp) (zS (zSeq i)),
+      hz_nonneg] with x h1 hBn hB2 hBz hn hz0
+    change 0 ≤ zS z x at hz0; rw [h1, Pi.sub_apply, hBn, hB2, hBz, hn]
+    rcases le_or_gt 0 (zS (zSeq i) x) with hr | hr
+    · rw [min_eq_right hr, hsplit.B_zero, abs_zero]; exact abs_nonneg _
+    · have hB_le : B (zS (zSeq i) x) ≤ B 0 := hsplit.monotone_B hr.le
+      have hBz_ge : B 0 ≤ B (zS z x) := hsplit.monotone_B hz0
+      rw [min_eq_left hr.le, abs_of_nonpos (hsplit.B_zero ▸ hB_le), abs_sub_comm,
+        abs_of_nonneg (sub_nonneg.mpr (hB_le.trans hBz_ge))]
+      linarith [hsplit.B_zero]
+  have hF_tendsto := tendsto_flux_of_tendsto_B hΩ_bdd hsplit hF hs_bdd hB_norm_zero
+  have hb_weak := tendsto_b_weak_of_convergence_data hτ hz hLb hzi
+    hdiff_tendsto hgrad_tendsto hF_tendsto
+  have hsNeg_l1 := tendsto_sNeg_toL1_zero hΩ_bdd hsplit hs_bdd hsPos_l1 hBsNeg_zero hb_weak
+  have hs_l1 : Tendsto (fun i ↦ ‖toL1 hΩ_bdd (zS (zSeq i) - zS z)‖) atTop (nhds 0) := by
+    refine squeeze_zero (fun _ ↦ norm_nonneg _) (fun i ↦ ?_)
+      (by simpa using hsPos_l1.add hsNeg_l1)
+    have hadd : toL1 hΩ_bdd (sPos i - zS z + sNeg i) =
+        toL1 hΩ_bdd (sPos i - zS z) + toL1 hΩ_bdd (sNeg i) := by
+      ext1
+      filter_upwards [coeFn_toL1 hΩ_bdd (sPos i - zS z + sNeg i),
+        Lp.coeFn_add (sPos i - zS z) (sNeg i),
+        Lp.coeFn_add (toL1 hΩ_bdd (sPos i - zS z)) (toL1 hΩ_bdd (sNeg i)),
+        coeFn_toL1 hΩ_bdd (sPos i - zS z), coeFn_toL1 hΩ_bdd (sNeg i)] with x h1 h2 h3 h4 h5
+      rw [h1, h2, Pi.add_apply, h3, Pi.add_apply, h4, h5]
+    calc ‖toL1 hΩ_bdd (zS (zSeq i) - zS z)‖
+        = ‖toL1 hΩ_bdd (sPos i - zS z) + toL1 hΩ_bdd (sNeg i)‖ := by
+          rw [hs_split i, add_sub_right_comm, hadd]
+      _ ≤ ‖toL1 hΩ_bdd (sPos i - zS z)‖ + ‖toL1 hΩ_bdd (sNeg i)‖ := norm_add_le _ _
   have hu_succ : Tendsto (fun i ↦ ‖toL1 hΩ_bdd (zU (zSeq (i + 1)) - zU z)‖) atTop (nhds 0) := by
     let cMeas : ℝ := ((DomainMeasure Ω Set.univ).toReal) ^ (1 / 2 : ℝ)
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
@@ -582,18 +1085,21 @@ private lemma isPosBoundedWeight_lSchemeWeight (h1ε : 0 < 1 + ε) :
   rw [show (lSchemeWeight ε : EuclideanSpace ℝ (Fin d) → ℝ) = fun _ ↦ 1 + ε from
     funext (lSchemeWeight_apply ε)]; exact isPosBoundedWeight_const h1ε
 
-/-- **Global convergence of the double-splitting L-scheme** (`theo:LS`, `eq:conv-LS`). -/
+/-- **Global convergence of the double-splitting L-scheme** (`theo:LS`, `eq:conv-LS`), without
+assuming global strict monotonicity of $B$ on $(-\infty, 0]$. -/
 theorem lScheme_convergence [NeZero d] (hΩ_bdd : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
-    (hsplit : IsSplittingPair ω Φ b B) (hF : IsAdvectionFlux ω Φ b B F L_F)
-    (hτ : 0 < τ) (hε_pos : 0 < ε) (hε_lt : ε < 1 - τ * L_F)
-    (hz : IsTimeDiscreteWeakSolution b B F f uPrev τ z) {zSeq : ℕ → ZSpace Ω}
+    (hΦ : IsDiffusionPhi ω Φ) (hsplit : IsSplittingPair ω Φ b B)
+    (hF : IsAdvectionFlux ω Φ b B F L_F) (hτ : 0 < τ) (hε_pos : 0 < ε) (hε_lt : ε < 1 - τ * L_F)
+    (hz : IsTimeDiscreteWeakSolution b B F f uPrev τ z)
+    (hz_nonneg : 0 ≤ᵐ[DomainMeasure Ω] zS z) {zSeq : ℕ → ZSpace Ω}
     (hzi : ∀ i, IsLinearizedWeakSolution b B F f uPrev (zS (zSeq i))
       (lSchemeWeight ε) (lSchemeWeight ε) τ (zSeq (i + 1))) :
     Tendsto (fun i ↦ ‖toL1 hΩ_bdd (zS (zSeq i) - zS z)‖ +
         ‖toL1 hΩ_bdd (zU (zSeq i) - zU z)‖ + ‖zW (zSeq i) - zW z‖) atTop (nhds 0) := by
   have h1ε : 0 < 1 + ε := by linarith
   have hw := isPosBoundedWeight_lSchemeWeight (Ω := Ω) h1ε
-  exact tendsto_of_convergence_criteria hΩ_bdd hsplit hF hτ hz (fun _ ↦ hw) (fun _ ↦ hw)
+  exact tendsto_of_convergence_criteria hΩ_bdd hΦ hsplit hF hτ hz hz_nonneg
+    (fun _ ↦ hw) (fun _ ↦ hw)
     hzi h1ε (by positivity : 0 < 2 * ε * (1 + ε))
     (fun _ ↦ Eventually.of_forall fun x ↦ lScheme_coeffG3_le hsplit (by linarith) hε_lt.le _ _ x)
     (fun _ ↦ Eventually.of_forall fun x ↦ lScheme_coeffG1_ge hsplit (by linarith) _ _ x)

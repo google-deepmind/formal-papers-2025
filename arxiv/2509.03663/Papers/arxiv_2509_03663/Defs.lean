@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rudi Brits, Muhammad Hassen, Cheick Toure,
    "The Multiplicative Kowalski-Slodkowski Theorem for Hermitian Algebras", arXiv:2509.03663,
-   https://arxiv.org/abs/2509.03663v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2509.03663v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,11 +16,11 @@ public import Mathlib.Analysis.Complex.Circle
 import Mathlib.Analysis.Normed.Algebra.Spectrum
 
 /-!
-# Definitions and Preliminaries for `arXiv:2509.03663v1`
+# Definitions and Preliminaries for `arXiv:2509.03663v2`
 
 This module formalizes the foundational definitions and Section 2 preliminaries of Rudi Brits,
 Muhammad Hassen, and Cheick Touré, *"The Multiplicative Kowalski-Słodkowski Theorem for Hermitian
-Algebras"* (`arXiv:2509.03663v1`), stated on canonical `Mathlib` and `PaperLib` Banach-algebra
+Algebras"* (`arXiv:2509.03663v2`), stated on canonical `Mathlib` and `PaperLib` Banach-algebra
 and Hermitian `⋆`-algebra carriers:
 
 * `Papers.arxiv_2509_03663.identityComponent`: the connected component `G_1(A)` of the unit group
@@ -276,7 +276,7 @@ theorem IsCharacter.isSpectrallyMultiplicative {A : Type*} [Ring A] [Algebra ℂ
     (hφ : IsCharacter φ) : IsSpectrallyMultiplicative φ :=
   hφ.isMultiplicativeFunc.isSpectrallyMultiplicative hφ.mem_spectrum
 
-/-- Converse noted in the abstract of `arXiv:2509.03663v1`: if either `φ` or `-φ` is a character
+/-- Converse noted in the abstract of `arXiv:2509.03663v2`: if either `φ` or `-φ` is a character
 of a unital complex Banach algebra `A`, then `φ` is continuous and spectrally multiplicative. -/
 theorem continuous_and_isSpectrallyMultiplicative_of_isCharacter_or_neg {A : Type*} [NormedRing A]
     [NormedAlgebra ℂ A] [CompleteSpace A] {φ : A → ℂ}

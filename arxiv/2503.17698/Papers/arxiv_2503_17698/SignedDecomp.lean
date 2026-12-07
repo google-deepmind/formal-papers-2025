@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from: Kai
    Liang, "Solving Tiling Enumeration Problems by Tensor Network Contractions", arXiv:2503.17698
-   (v1), https://arxiv.org/abs/2503.17698. Original paper copyright (c) 2026 the author(s),
+   (v4), https://arxiv.org/abs/2503.17698. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,7 +17,7 @@ import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 /-!
 # Signed `ℤ`-Wang Decompositions of Tetrominoes and Pentominoes
 
-This module formalizes Subsections 4.3 and 4.4 of `arXiv:2503.17698v1` (`TilEnumbyTNC_prepv1.tex`):
+This module formalizes Subsections 4.3 and 4.4 of `arXiv:2503.17698v4` (`TilEnumbyTNC_prepv1.tex`):
 1. General directed-flow conservation and unique-root cardinality theorem for connected
    `RegionWangTiling` components, together with a verified backtracking evaluator
    `evalIrreducibleSum` for `irreducibleWangSum` over `ℤ`.
@@ -50,7 +50,7 @@ This module formalizes Subsections 4.3 and 4.4 of `arXiv:2503.17698v1` (`TilEnum
 
 ## Source correspondence
 
-* `TilEnumbyTNC_prepv1.tex` (`arXiv:2503.17698v1`):
+* `TilEnumbyTNC_prepv1.tex` (`arXiv:2503.17698v4`):
   Subsection 4.3 (lines 1451–1560) and Subsection 4.4 (lines 1561–1760).
 
 ## Formalization Notes

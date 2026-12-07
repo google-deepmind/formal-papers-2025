@@ -57,7 +57,7 @@ Section III-B (Lemma 1, lines 401--407), and Section IV (`Numerical Example`,
 lines 517--564).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_02743
 
@@ -107,7 +107,7 @@ structure CondIIDHypothesisSpec (S_A S_B : Type*) [Fintype S_A] [Fintype S_B] wh
 namespace CondIIDHypothesisSpec
 
 /-- Bernoulli coin PMF on `Bool` (`true` with probability `α`, `false` with probability `1 - α`). -/
-noncomputable def coinPMF (α : ℝ) (h0 : 0 ≤ α) (h1 : α ≤ 1) : PMF Bool :=
+@[expose] noncomputable def coinPMF (α : ℝ) (h0 : 0 ≤ α) (h1 : α ≤ 1) : PMF Bool :=
   PMF.ofFintype (fun b ↦ if b then ENNReal.ofReal α else ENNReal.ofReal (1 - α)) (by
     rw [Fintype.sum_bool]
     simp only [↓reduceIte, Bool.false_eq_true, ← ENNReal.ofReal_add h0 (sub_nonneg.mpr h1),
@@ -142,7 +142,7 @@ variable {S_A S_B : Type*} [Fintype S_A] [Fintype S_B]
 
 /-- State-conditional product probability measure $Q_k$ given $\theta = \theta^k$ on
 `SampleOmega S_A S_B`. -/
-noncomputable def condMeasureGivenState (k : State) :
+@[expose] noncomputable def condMeasureGivenState (k : State) :
     Measure (SampleOmega S_A S_B) :=
   let mA : Measure (ℕ → S_A) :=
     Measure.infinitePi (fun _ ↦
@@ -180,7 +180,7 @@ instance instIsProbCondMeasure (k : State) :
 
 /-- Canonical `CompetitiveHypothesisSpace` realized on `SampleOmega S_A S_B` via the mixture
 $\mathbb{P} = p_0 Q_0 + p_1 Q_1$. -/
-noncomputable def toSpace :
+@[expose] noncomputable def toSpace :
     CompetitiveHypothesisSpace (SampleOmega S_A S_B) S_A S_B where
   P := ENNReal.ofReal spec.prior0 • spec.condMeasureGivenState State.theta0 +
     ENNReal.ofReal spec.prior1 • spec.condMeasureGivenState State.theta1

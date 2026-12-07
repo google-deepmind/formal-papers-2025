@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tim S. G. van Eck, Pieter Kleer, Johan S.
    H. van Leeuwaarden, "Robust Optimality of Bundling Goods Beyond Finite Variance",
-   arXiv:2510.04343 (v1), https://arxiv.org/abs/2510.04343v1. Original paper copyright (c) 2026
+   arXiv:2510.04343 (v2), https://arxiv.org/abs/2510.04343v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Data.Nat.Choose.Bounds
 # Minimax Analysis for i.i.d. Two-Point Mean–MAD Distributions
 
 This module formalizes Appendix A of van Eck, Kleer, and
-van Leeuwaarden (`arXiv:2510.04343v1`), establishing the strict asymptotic minimax gap
+van Leeuwaarden (`arXiv:2510.04343v2`), establishing the strict asymptotic minimax gap
 `μ - d / 2 + ξ` over i.i.d. two-point mean–MAD product distributions when `0 < μ < d < 2 * μ`
 (Proposition ) and proving that the strict positive slack `ξ > 0`
 fails at the boundary `d = μ` for every `μ > 0`.
@@ -45,12 +45,12 @@ fails at the boundary `d = μ` for every `μ > 0`.
 
 ## Source correspondence
 
-- `Main.tex` (`arXiv:2510.04343v1`), Appendix A
+- `Main.tex` (`arXiv:2510.04343v2`), Appendix A
   (, Proposition ).
 
 ## Formalization Notes
 
-- In `arXiv:2510.04343v1`, Proposition  is stated for
+- In `arXiv:2510.04343v2`, Proposition  is stated for
   `μ ≤ d < 2 * μ`. At `d = μ`, the strict gap `ξ > 0` fails: along `α(m) = 1 - m⁻²`, the
   supremum of normalized bundling revenue converges to `μ / 2 = μ - d / 2` as `m → ∞`.
 -/

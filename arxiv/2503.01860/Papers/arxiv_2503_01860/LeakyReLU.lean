@@ -34,10 +34,14 @@ All results in this module are proved under standard Lean axioms (`propext`, `Cl
   `Papers.arxiv_2503_01860.hasQuasidifferentialAt_maxDeviation_leakyRelu_of_pos`: exact and
   strict-sign active-set Demyanov–Rubinov quasidifferential of `maxDeviation (leakyRelu α) T f`.
 - `Papers.arxiv_2503_01860.isInfStationaryAt_maxDeviation_leakyRelu_iff_zero_mem_cone_hull`,
-  `Papers.arxiv_2503_01860.thm_leakyReLU`, `Papers.arxiv_2503_01860.thm_leakyReLU_same_weights`:
+  `Papers.arxiv_2503_01860.thm_leakyReLU`,
+  `Papers.arxiv_2503_01860.thm_leakyReLU_of_pos_maxDeviation`,
+  `Papers.arxiv_2503_01860.thm_leakyReLU_same_weights`:
   inf-stationarity characterization via active signed augmented feature hulls and active-set
   stationarity transfer (`Theorem 5.2`).
 - `Papers.arxiv_2503_01860.bisectionFeasible`, `Papers.arxiv_2503_01860.leakyReluOrderIso`,
+  `Papers.arxiv_2503_01860.bisectionFeasible_iff_inv_bounds_of_strictMono`,
+  `Papers.arxiv_2503_01860.bisectionFeasible_iff_linear_bounds_of_strictMono_continuous`,
   `Papers.arxiv_2503_01860.bisectionFeasible_iff_inv_bounds`,
   `Papers.arxiv_2503_01860.bisectionBracket`,
   `Papers.arxiv_2503_01860.bisection_terminates_within_eps`,
@@ -371,14 +375,12 @@ end MinimaxLeaky
 
 /-! ### Necessary and Sufficient Inf-Stationarity Condition (Theorem 5.2) -/
 
-/-- Inf-stationarity characterization for Leaky ReLU uniform approximation when `0 < N`,
-`0 < α`, and `0 < maxDeviation (leakyRelu α) T f W`: `W` is inf-stationary if and only if `0`
-lies in the convex hull of `{augFeature (T i) | i ∈ posActiveSet} ∪ {-augFeature (T j) | j ∈
-negActiveSet}`. -/
+/-- Inf-stationarity characterization for Leaky ReLU uniform approximation when `0 < N` and
+`0 < α`: `W` is inf-stationary if and only if `0` lies in the convex hull of
+`{augFeature (T i) | i ∈ posActiveSet} ∪ {-augFeature (T j) | j ∈ negActiveSet}`. -/
 theorem isInfStationaryAt_maxDeviation_leakyRelu_iff_zero_mem_cone_hull {N d : ℕ}
     (hN : 0 < N) {α : ℝ} (hα : 0 < α) (T : Fin N → EuclideanSpace ℝ (Fin d)) (f : Fin N → ℝ)
-    (W : EuclideanSpace ℝ (Fin (d + 1)))
-    (hpos : 0 < maxDeviation (leakyRelu α) T f W) :
+    (W : EuclideanSpace ℝ (Fin (d + 1))) :
     Optimization.IsInfStationaryAt Set.univ (maxDeviation (leakyRelu α) T f) W ↔
       (0 : EuclideanSpace ℝ (Fin (d + 1))) ∈
         convexHull ℝ
@@ -391,7 +393,6 @@ theorem isInfStationaryAt_maxDeviation_leakyRelu_iff_zero_mem_cone_hull {N d : �
   set S : Fin N → Set (EuclideanSpace ℝ (Fin (d + 1))) := fun k ↦ leakySubgradSet α W (T k)
   set G : Set (EuclideanSpace ℝ (Fin (d + 1))) :=
     ((fun i ↦ E i) '' (P : Set (Fin N))) ∪ ((fun j ↦ -E j) '' (Q : Set (Fin N)))
-  have hdisj : Disjoint P Q := disjoint_posActiveSet_negActiveSet_of_pos (leakyRelu α) T f W hpos
   rw [hq.isInfStationaryAt_iff, neg_neg]
   constructor
   · intro hsub
@@ -642,22 +643,40 @@ theorem isInfStationaryAt_maxDeviation_leakyRelu_iff_zero_mem_cone_hull {N d : �
         nlinarith
       linarith
 
-/-- Active-set equivalence of inf-stationarity for Leaky ReLU uniform approximation: for
-`0 < N` and `0 < α`, if `W₁` and `W₂` attain strictly positive maximal deviations for targets
-`f₁` and `f₂` with identical signed active index sets `posActiveSet` and `negActiveSet`, then
-`W₁` is inf-stationary for `f₁` if and only if `W₂` is inf-stationary for `f₂`. -/
+/-- **Theorem 5.2** (active-set equivalence of inf-stationarity for Leaky ReLU uniform
+approximation): for `0 < N` and `0 < α`, if `W₁` and `W₂` have identical signed active index sets
+`posActiveSet` and `negActiveSet` for targets `f₁` and `f₂`, then `W₁` is inf-stationary for
+`f₁` if and only if `W₂` is inf-stationary for `f₂`. -/
 theorem thm_leakyReLU {N d : ℕ} (hN : 0 < N) {α : ℝ} (hα : 0 < α)
     (T : Fin N → EuclideanSpace ℝ (Fin d)) (f₁ f₂ : Fin N → ℝ)
     (W₁ W₂ : EuclideanSpace ℝ (Fin (d + 1)))
-    (hpos₁ : 0 < maxDeviation (leakyRelu α) T f₁ W₁)
-    (hpos₂ : 0 < maxDeviation (leakyRelu α) T f₂ W₂)
     (hpos_eq : posActiveSet (leakyRelu α) T f₁ W₁ = posActiveSet (leakyRelu α) T f₂ W₂)
     (hneg_eq : negActiveSet (leakyRelu α) T f₁ W₁ = negActiveSet (leakyRelu α) T f₂ W₂) :
     Optimization.IsInfStationaryAt Set.univ (maxDeviation (leakyRelu α) T f₁) W₁ ↔
       Optimization.IsInfStationaryAt Set.univ (maxDeviation (leakyRelu α) T f₂) W₂ := by
-  rw [isInfStationaryAt_maxDeviation_leakyRelu_iff_zero_mem_cone_hull hN hα T f₁ W₁ hpos₁,
-    isInfStationaryAt_maxDeviation_leakyRelu_iff_zero_mem_cone_hull hN hα T f₂ W₂ hpos₂,
+  rw [isInfStationaryAt_maxDeviation_leakyRelu_iff_zero_mem_cone_hull hN hα T f₁ W₁,
+    isInfStationaryAt_maxDeviation_leakyRelu_iff_zero_mem_cone_hull hN hα T f₂ W₂,
     hpos_eq, hneg_eq]
+
+/-- Strict-sign active-set specialization of `thm_leakyReLU` when both maximal deviations are
+strictly positive (`0 < maxDeviation`), where `posActiveSet` and `negActiveSet` coincide with
+`posActiveStrictSet` and `negActiveStrictSet`. -/
+theorem thm_leakyReLU_of_pos_maxDeviation {N d : ℕ} (hN : 0 < N) {α : ℝ} (hα : 0 < α)
+    (T : Fin N → EuclideanSpace ℝ (Fin d)) (f₁ f₂ : Fin N → ℝ)
+    (W₁ W₂ : EuclideanSpace ℝ (Fin (d + 1)))
+    (hpos₁ : 0 < maxDeviation (leakyRelu α) T f₁ W₁)
+    (hpos₂ : 0 < maxDeviation (leakyRelu α) T f₂ W₂)
+    (hpos_eq : posActiveStrictSet (leakyRelu α) T f₁ W₁ =
+      posActiveStrictSet (leakyRelu α) T f₂ W₂)
+    (hneg_eq : negActiveStrictSet (leakyRelu α) T f₁ W₁ =
+      negActiveStrictSet (leakyRelu α) T f₂ W₂) :
+    Optimization.IsInfStationaryAt Set.univ (maxDeviation (leakyRelu α) T f₁) W₁ ↔
+      Optimization.IsInfStationaryAt Set.univ (maxDeviation (leakyRelu α) T f₂) W₂ := by
+  refine thm_leakyReLU hN hα T f₁ f₂ W₁ W₂ ?_ ?_
+  · rwa [posActiveSet_eq_posActiveStrictSet_of_pos _ _ _ _ hpos₁,
+      posActiveSet_eq_posActiveStrictSet_of_pos _ _ _ _ hpos₂]
+  · rwa [negActiveSet_eq_negActiveStrictSet_of_pos _ _ _ _ hpos₁,
+      negActiveSet_eq_negActiveStrictSet_of_pos _ _ _ _ hpos₂]
 
 /-- Same-weights active-set invariance of inf-stationarity for ANY `α : ℝ` (including `α ≤ 0` and
 `maxDeviation = 0`): when `f₁` and `f₂` share the same `posActiveSet` and `negActiveSet` at `W`,
@@ -733,6 +752,115 @@ noncomputable def leakyReluOrderIso {α : ℝ} (hα : 0 < α) : ℝ ≃o ℝ whe
       have hmul : α * y ≤ y := by linarith [(le_div_iff₀ hα).1 hyα]
       exact max_eq_right hmul
   map_rel_iff' := (strictMono_leakyRelu hα).le_iff_le
+
+/-- Forward evaluation of `leakyReluOrderIso`. -/
+@[simp]
+theorem leakyReluOrderIso_apply {α : ℝ} (hα : 0 < α) (x : ℝ) :
+    leakyReluOrderIso hα x = leakyRelu α x := by
+  unfold leakyReluOrderIso; rfl
+
+/-- Inverse evaluation of `leakyReluOrderIso`. -/
+@[simp]
+theorem leakyReluOrderIso_symm_apply {α : ℝ} (hα : 0 < α) (y : ℝ) :
+    (leakyReluOrderIso hα).symm y = min (y / α) y := by
+  unfold leakyReluOrderIso; rfl
+
+/-- General linear feasibility reformulation of `bisectionFeasible` (`main.tex:455-458`) for any
+strictly increasing activation `σ : ℝ → ℝ` whenever the shifted targets `f j - L` and `f j + L`
+lie in `Set.range σ` (e.g. for any unbounded strictly increasing `σ`, or for bounded sigmoids once
+`f j ± L` enter the range of `σ`). -/
+theorem bisectionFeasible_iff_inv_bounds_of_strictMono {N d : ℕ} {σ : ℝ → ℝ}
+    (hσ : StrictMono σ) (T : Fin N → EuclideanSpace ℝ (Fin d)) (f : Fin N → ℝ) {L : ℝ}
+    (hL : 0 ≤ L) (hrange : ∀ j : Fin N, f j - L ∈ Set.range σ ∧ f j + L ∈ Set.range σ) :
+    bisectionFeasible σ T f L ↔
+      ∃ W : EuclideanSpace ℝ (Fin (d + 1)),
+        ∀ j : Fin N,
+          Function.invFun σ (f j - L) ≤ ⟪W, augFeature (T j)⟫ ∧
+            ⟪W, augFeature (T j)⟫ ≤ Function.invFun σ (f j + L) := by
+  classical
+  rw [bisectionFeasible_iff]
+  refine exists_congr fun W ↦ ?_
+  rw [maxDeviation_le_iff σ T f W hL]
+  refine forall_congr' fun j ↦ ?_
+  rw [deviation_apply, abs_le]
+  have hlow : σ (Function.invFun σ (f j - L)) = f j - L :=
+    Function.invFun_eq (hrange j).1
+  have hhigh : σ (Function.invFun σ (f j + L)) = f j + L :=
+    Function.invFun_eq (hrange j).2
+  constructor
+  · rintro ⟨h1, h2⟩
+    refine ⟨hσ.le_iff_le.1 ?_, hσ.le_iff_le.1 ?_⟩
+    · rw [hlow]; linarith
+    · rw [hhigh]; linarith
+  · rintro ⟨h1, h2⟩
+    have h1' : f j - L ≤ σ ⟪W, augFeature (T j)⟫ := by
+      rw [← hlow]; exact hσ.monotone h1
+    have h2' : σ ⟪W, augFeature (T j)⟫ ≤ f j + L := by
+      rw [← hhigh]; exact hσ.monotone h2
+    exact ⟨by linarith, by linarith⟩
+
+/-- Unconditional linear feasibility reformulation of `bisectionFeasible` for ANY continuous
+strictly increasing activation `σ : ℝ → ℝ` (covering both unbounded activations such as Leaky ReLU
+and bounded smooth activations such as sigmoids from Section 4): feasibility holds if and only if
+every target interval `[f j - L, f j + L]` meets `Set.range σ` (no shifted lower bound exceeds
+`range σ` and no shifted upper bound falls below `range σ`) and there exists `W` satisfying all
+active linear inequalities `σ⁻¹(f j - L) ≤ ⟪W, augFeature (T j)⟫` and
+`⟪W, augFeature (T j)⟫ ≤ σ⁻¹(f j + L)` for bounds lying in `Set.range σ`. -/
+theorem bisectionFeasible_iff_linear_bounds_of_strictMono_continuous {N d : ℕ} {σ : ℝ → ℝ}
+    (hσ : StrictMono σ) (hcont : Continuous σ) (T : Fin N → EuclideanSpace ℝ (Fin d))
+    (f : Fin N → ℝ) {L : ℝ} (hL : 0 ≤ L) :
+    bisectionFeasible σ T f L ↔
+      (∀ j : Fin N, (∃ x : ℝ, f j - L ≤ σ x) ∧ (∃ x : ℝ, σ x ≤ f j + L)) ∧
+      ∃ W : EuclideanSpace ℝ (Fin (d + 1)),
+        ∀ j : Fin N,
+          (f j - L ∈ Set.range σ → Function.invFun σ (f j - L) ≤ ⟪W, augFeature (T j)⟫) ∧
+            (f j + L ∈ Set.range σ →
+              ⟪W, augFeature (T j)⟫ ≤ Function.invFun σ (f j + L)) := by
+  classical
+  rw [bisectionFeasible_iff]
+  constructor
+  · rintro ⟨W, hW⟩
+    rw [maxDeviation_le_iff σ T f W hL] at hW
+    refine ⟨fun j ↦ ?_, W, fun j ↦ ?_⟩
+    · have hj := abs_le.1 (hW j)
+      rw [deviation_apply] at hj
+      exact ⟨⟨⟪W, augFeature (T j)⟫, by linarith⟩, ⟨⟪W, augFeature (T j)⟫, by linarith⟩⟩
+    · have hj := abs_le.1 (hW j)
+      rw [deviation_apply] at hj
+      refine ⟨fun hmem ↦ ?_, fun hmem ↦ ?_⟩
+      · have hlow : σ (Function.invFun σ (f j - L)) = f j - L := Function.invFun_eq hmem
+        exact hσ.le_iff_le.1 (by rw [hlow]; linarith)
+      · have hhigh : σ (Function.invFun σ (f j + L)) = f j + L := Function.invFun_eq hmem
+        exact hσ.le_iff_le.1 (by rw [hhigh]; linarith)
+  · rintro ⟨hrange_ok, W, hW⟩
+    refine ⟨W, (maxDeviation_le_iff σ T f W hL).2 fun j ↦ ?_⟩
+    rw [deviation_apply, abs_le]
+    set z : ℝ := ⟪W, augFeature (T j)⟫
+    have hlower : f j - L ≤ σ z := by
+      by_cases hmem : f j - L ∈ Set.range σ
+      · rw [← Function.invFun_eq hmem]
+        exact hσ.monotone ((hW j).1 hmem)
+      · obtain ⟨x, hx⟩ := (hrange_ok j).1
+        by_contra hlt
+        push Not at hlt
+        rcases le_total z x with hzx | hxz
+        · obtain ⟨c, _, hc⟩ := intermediate_value_Icc hzx hcont.continuousOn ⟨hlt.le, hx⟩
+          exact hmem ⟨c, hc⟩
+        · have hx_lt : σ x ≤ σ z := hσ.monotone hxz
+          linarith
+    have hupper : σ z ≤ f j + L := by
+      by_cases hmem : f j + L ∈ Set.range σ
+      · rw [← Function.invFun_eq hmem]
+        exact hσ.monotone ((hW j).2 hmem)
+      · obtain ⟨x, hx⟩ := (hrange_ok j).2
+        by_contra hlt
+        push Not at hlt
+        rcases le_total x z with hxz | hzx
+        · obtain ⟨c, _, hc⟩ := intermediate_value_Icc hxz hcont.continuousOn ⟨hx, hlt.le⟩
+          exact hmem ⟨c, hc⟩
+        · have hz_le : σ z ≤ σ x := hσ.monotone hzx
+          linarith
+    exact ⟨by linarith, by linarith⟩
 
 /-- Linear feasibility reformulation of `bisectionFeasible` for any order-isomorphic activation
 `σ : ℝ ≃o ℝ` and `0 ≤ L`: `maxDeviation σ T f W ≤ L` holds if and only if
@@ -935,31 +1063,27 @@ theorem cor_stepbystep_residual_transfer {N d : ℕ} (hN : 0 < N) (α : ℝ)
   (thm_leakyReLU_same_weights hN α T f₁ f₂ W₁ hpos_eq hneg_eq).1
     (cor_stepbystep_exact hN α T f₁ W₁ hmin)
 
-/-- Positive-slope step-by-step residual transfer: for `0 < α` and strictly positive maximal
-deviations, if `W₁` is a local minimizer of `maxDeviation (leakyRelu α) T f₁` and `W₂` has the
-same signed active sets for `f₂` as `W₁` has for `f₁`, then `W₂` is inf-stationary for
-`maxDeviation (leakyRelu α) T f₂`. -/
+/-- Positive-slope step-by-step residual transfer: for `0 < α`, if `W₁` is a local minimizer of
+`maxDeviation (leakyRelu α) T f₁` and `W₂` has the same signed active sets for `f₂` as `W₁` has
+for `f₁`, then `W₂` is inf-stationary for `maxDeviation (leakyRelu α) T f₂`. -/
 theorem cor_stepbystep_residual_transfer_of_pos {N d : ℕ} (hN : 0 < N) {α : ℝ} (hα : 0 < α)
     (T : Fin N → EuclideanSpace ℝ (Fin d)) (f₁ f₂ : Fin N → ℝ)
     (W₁ W₂ : EuclideanSpace ℝ (Fin (d + 1)))
     (hmin : IsLocalMin (maxDeviation (leakyRelu α) T f₁) W₁)
-    (hpos₁ : 0 < maxDeviation (leakyRelu α) T f₁ W₁)
-    (hpos₂ : 0 < maxDeviation (leakyRelu α) T f₂ W₂)
     (hpos_eq : posActiveSet (leakyRelu α) T f₁ W₁ = posActiveSet (leakyRelu α) T f₂ W₂)
     (hneg_eq : negActiveSet (leakyRelu α) T f₁ W₁ = negActiveSet (leakyRelu α) T f₂ W₂) :
     Optimization.IsInfStationaryAt Set.univ (maxDeviation (leakyRelu α) T f₂) W₂ :=
-  (thm_leakyReLU hN hα T f₁ f₂ W₁ W₂ hpos₁ hpos₂ hpos_eq hneg_eq).1
+  (thm_leakyReLU hN hα T f₁ f₂ W₁ W₂ hpos_eq hneg_eq).1
     (cor_stepbystep_exact hN α T f₁ W₁ hmin)
 
-/-- Zero-initialized step-by-step residual stationarity: for `0 < α` and
-`0 < maxDeviation (leakyRelu α) T f₁ W₁`, if `W₁` is a local minimizer of
-`maxDeviation (leakyRelu α) T f₁`, then `0` is already an inf-stationary starting point for the
-residual objective `maxDeviation (leakyRelu α) T (stepResidual (leakyRelu α) T f₁ W₁)`. -/
+/-- Zero-initialized step-by-step residual stationarity: for `0 < α`, if `W₁` is a local
+minimizer of `maxDeviation (leakyRelu α) T f₁`, then `0` is already an inf-stationary starting
+point for the residual objective
+`maxDeviation (leakyRelu α) T (stepResidual (leakyRelu α) T f₁ W₁)`. -/
 theorem cor_stepbystep_zero_residual {N d : ℕ} (hN : 0 < N) {α : ℝ} (hα : 0 < α)
     (T : Fin N → EuclideanSpace ℝ (Fin d)) (f₁ : Fin N → ℝ)
     (W₁ : EuclideanSpace ℝ (Fin (d + 1)))
-    (hmin : IsLocalMin (maxDeviation (leakyRelu α) T f₁) W₁)
-    (hpos₁ : 0 < maxDeviation (leakyRelu α) T f₁ W₁) :
+    (hmin : IsLocalMin (maxDeviation (leakyRelu α) T f₁) W₁) :
     Optimization.IsInfStationaryAt Set.univ
       (maxDeviation (leakyRelu α) T (stepResidual (leakyRelu α) T f₁ W₁)) 0 := by
   have hdev : ∀ j : Fin N,
@@ -981,6 +1105,6 @@ theorem cor_stepbystep_zero_residual {N d : ℕ} (hN : 0 < N) {α : ℝ} (hα : 
     ext j
     simp only [mem_negActiveSet_iff, hdev, hmax]
   exact cor_stepbystep_residual_transfer_of_pos hN hα T f₁
-    (stepResidual (leakyRelu α) T f₁ W₁) W₁ 0 hmin hpos₁ (hmax.symm ▸ hpos₁) hpos_eq hneg_eq
+    (stepResidual (leakyRelu α) T f₁ W₁) W₁ 0 hmin hpos_eq hneg_eq
 
 end Papers.arxiv_2503_01860

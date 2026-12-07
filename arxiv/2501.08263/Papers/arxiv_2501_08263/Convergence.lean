@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 # Convergence Guarantees for Constant Step-Size PEARL-SGD
 
 This module establishes the constant step-size convergence theorems of Yoon–Choudhury–Loizou
-(`arXiv:2501.08263v1`):
+(`arXiv:2501.08263v2`):
 
 - `Papers.arxiv_2501_08263.theorem_stochastic_local_GDA`: **Theorem 2**
   (`theorem:stochastic-local-GDA`, `1_arxiv.tex:452-461`), linear convergence to a neighborhood

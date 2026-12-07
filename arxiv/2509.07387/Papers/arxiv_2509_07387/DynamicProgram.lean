@@ -41,7 +41,7 @@ Sample Robust Optimization Approach* (`arXiv:2509.07387`,
 ## Source correspondence
 
 - `Nurse_transshipment_problem_2.tex`, Section 3.3–3.4
-  (L757–788, `\label{eq:SO}` L946–956): `dpRec`, `dpRec_terminal`,
+  (L757–788, Eq. (16) L946–956): `dpRec`, `dpRec_terminal`,
   `plannedCost_add_dpRec_zero_le_stochasticObj`.
 
 ## Formalization Notes
@@ -52,7 +52,7 @@ Sample Robust Optimization Approach* (`arXiv:2509.07387`,
 Zero `sorry`s, standard Lean axioms only.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_07387
 
@@ -63,7 +63,7 @@ variable {L T : ℕ}
 /-- Backward dynamic-programming Bellman value `dpRec spec a w ξ t bHist ξHist` for a finite
 scenario tree `(w, ξ)` over `Ω`, given planned schedule `a`, day index `t : ℕ`, prior deployment
 prefix `bHist`, and realized demand prefix `ξHist`. -/
-noncomputable def dpRec {Ω : Type*} [Fintype Ω] (spec : NetworkSpec L T)
+@[expose] noncomputable def dpRec {Ω : Type*} [Fintype Ω] (spec : NetworkSpec L T)
     (a : TransferSchedule L T) (w : Ω → ℝ) (ξ : Ω → DemandMatrix L T) :
     (t : ℕ) → TransferSchedule L T → DemandMatrix L T → ℝ
   | t, bHist, ξHist =>
@@ -92,11 +92,11 @@ lemma dpRec_terminal {Ω : Type*} [Fintype Ω] (spec : NetworkSpec L T)
     (a : TransferSchedule L T) (w : Ω → ℝ) (ξ : Ω → DemandMatrix L T)
     (bHist : TransferSchedule L T) (ξHist : DemandMatrix L T) :
     dpRec spec a w ξ T bHist ξHist = 0 := by
-  rw [dpRec]
+  rw [dpRec.eq_1 (spec := spec)]
   simp
 
 /-- Single-step feasible day-`t` deployment decision set given prior deployment history `bHist`. -/
-def dpStepFeasibleSet (spec : NetworkSpec L T) (bHist : TransferSchedule L T)
+@[expose] def dpStepFeasibleSet (spec : NetworkSpec L T) (bHist : TransferSchedule L T)
     (t : ℕ) : Set (Fin L → Fin L → ℝ) :=
   {bToday : Fin L → Fin L → ℝ |
     (∀ i j, 0 ≤ bToday i j) ∧ (∀ i, bToday i i = 0) ∧
@@ -113,7 +113,7 @@ lemma dpStepFeasibleSet_def (spec : NetworkSpec L T) (bHist : TransferSchedule L
             ∑ j : Fin L, ∑ k ∈ Finset.Ico 1 (maxMinStay spec),
               secondmentState spec bHist t i j k} := rfl
 
-@[simp, grind =]
+@[grind =]
 lemma mem_dpStepFeasibleSet_iff {spec : NetworkSpec L T} {bHist : TransferSchedule L T}
     {t : ℕ} {bToday : Fin L → Fin L → ℝ} :
     bToday ∈ dpStepFeasibleSet spec bHist t ↔
@@ -542,7 +542,7 @@ lemma dpRec_step_bddBelow {Ω : Type*} [Fintype Ω] (spec : NetworkSpec L T)
       dpStepFeasibleSet spec bHist t) :=
   dpRec_step_bddBelow_at spec a w hw ξ t ht bHist ξHist (ξ ω ⟨t, ht⟩)
 
-/-- **Bellman DP lower bound vs. multi-stage stochastic program `\label{eq:SO}`**: for any
+/-- **Bellman DP lower bound vs. multi-stage stochastic program Eq. (16)**: for any
 non-anticipative deploy-feasible policy `π` and nonnegative scenario weights `w` with unit total
 mass, the Bellman DP value at day `t = 0` lower-bounds the expected deployment cost of `π`. -/
 theorem dpRec_zero_le_sum_deployCost {Ω : Type*} [Fintype Ω]

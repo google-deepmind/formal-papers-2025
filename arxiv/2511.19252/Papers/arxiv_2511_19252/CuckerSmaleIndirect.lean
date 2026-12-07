@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Angela Monti, Fasma Diele, "Exponential
-   Consensus through Z-Control in High-Order Multi-Agent Systems", arXiv:2511.19252 (v1),
-   https://arxiv.org/abs/2511.19252v1. Original paper copyright (c) 2025 the author(s), licensed
+   Consensus through Z-Control in High-Order Multi-Agent Systems", arXiv:2511.19252 (v2),
+   https://arxiv.org/abs/2511.19252v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -60,7 +60,7 @@ Cucker–Smale multi-agent flocking systems:
 
 ## Source correspondence
 
-Corresponds to `arXiv:2511.19252v1`, Sections 4.2.2, 4.3.2, 4.3.3, and 5:
+Corresponds to `arXiv:2511.19252v2`, Sections 4.2.2, 4.3.2, 4.3.3, and 5:
 - Section 4.2.2 (`\eqref{eq:error}`, Remark 2, `\eqref{eq:R_iuno}`, `\eqref{eq:syst1}`) and
   Section 5 Theorem 3: `cs2PosIndirectRHS` through
   `cuckerSmale2_posIndirect_consensus`.
@@ -74,7 +74,7 @@ Corresponds to `arXiv:2511.19252v1`, Sections 4.2.2, 4.3.2, 4.3.3, and 5:
 ## Formalization Notes
 
 1. **Sign of the triple-sum factor in Section 4.3.3 `\eqref{eq:dddotz}` and `\eqref{eq:R_itre}`
-   (lines 1533 and 1584, `arXiv:2511.19252v1`)**: Differentiating `\eqref{eq:ddotz-pre}` and
+   (lines 1533 and 1584, `arXiv:2511.19252v2`)**: Differentiating `\eqref{eq:ddotz-pre}` and
    substituting `\dot{z}_k = \sum_{\ell=1}^N a_{k\ell}(x)(z_\ell - z_k)` into
    `(a_{jk}(x) - a_{ik}(x))\dot{z}_k` yields `(z_\ell - z_k)` (`cs3VelIndirectRHS`) rather than
    `(z_k - z_\ell)` (`cs3VelIndirectRHSPaper`). Both satisfy zero-sum compatibility

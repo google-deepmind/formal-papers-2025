@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yifeng Xiong, Junsheng Mu, Shuangyang Li,
    Marco Lops, Jianhua Zhang, "Masked Modulation: High-Throughput Half-Duplex ISAC Transmission
-   Waveform Design", arXiv:2502.08996 (v1), https://arxiv.org/abs/2502.08996. Original paper
+   Waveform Design", arXiv:2502.08996 (v2), https://arxiv.org/abs/2502.08996. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Probability.Independence.Integration
 
 This module formalizes the expected ARGI of i.i.d. Bernoulli random transmission masks
 (`prop:random_masks`, corrected `\eqref{eirgi_data2}`, `main.tex:443-453`, `882-913`) of Xiong,
-Mu, Li, Lops, and Zhang (`arXiv:2502.08996v1`) under standard Lean axioms.
+Mu, Li, Lops, and Zhang (`arXiv:2502.08996v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -37,7 +37,7 @@ Mu, Li, Lops, and Zhang (`arXiv:2502.08996v1`) under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2502.08996v1`):
+- `main.tex` (`arXiv:2502.08996v2`):
   - Proposition 4 (`\label{prop:random_masks}`, `main.tex:443-453`, `882-913`):
     `IsBernoulliMaskFamily`, `isBernoulliMaskFamily_pi`, `expected_argi_random_bernoulli_mask`.
   - Note on `\eqref{eirgi_data2}` (`main.tex:445-449`): the paper omits the parity split in

@@ -45,8 +45,8 @@ $\partial p(\mathbf{x}, t)/\partial n$.
 ## Source correspondence
 
 * `Manuscript.tex`:
-  - `\eqref{equ:kirchhoff}`: `kirchhoffIntegrand`, `kirchhoffSphereIntegral`.
-  - `\eqref{equ:kirchhoff:normal}`: `kirchhoffNormalIntegrand`,
+  - Eq. (1) (`Manuscript.tex:164–184`): `kirchhoffIntegrand`, `kirchhoffSphereIntegral`.
+  - Eq. (2) (`Manuscript.tex:205–237`): `kirchhoffNormalIntegrand`,
     `kirchhoffNormalSphereIntegral`, `hasDerivAt_kirchhoffIntegrand_line`,
     `hasDerivAt_kirchhoffSphereIntegral_line`.
   - Interior normal sign observation:
@@ -55,11 +55,11 @@ $\partial p(\mathbf{x}, t)/\partial n$.
 ## Formalization notes
 
 None for the continuous Kirchhoff--Helmholtz formulas in Section 2; see
-`Papers/arxiv_2506_04809/README.md` (`## Formalization Notes`) for notes on Section 2.2
+`README.md` (`## Formalization Notes`) for notes on Section 2.1, Section 2.2,
 and Appendix A.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -94,7 +94,7 @@ theorem inner_unitDir_sub (x y : E3) : inner ℝ (unitDir x y) (x - y) = dispDis
 /-- Integrand of the time-domain Kirchhoff--Helmholtz boundary integral:
 $\hat{\mathbf{r}}\cdot\hat{\mathbf{n}}_1 \left(\frac{\dot{p}_1}{Rc} + \frac{p_1}{R^2}\right)
 - \frac{1}{R}\frac{\partial p_1}{\partial n_1}$ evaluated at retarded time $\tau = t - R/c$. -/
-def kirchhoffIntegrand (c : ℝ) (p dpdt dpdn : E3 → ℝ → ℝ) (n₁ x y : E3) (t : ℝ) : ℝ :=
+@[expose] def kirchhoffIntegrand (c : ℝ) (p dpdt dpdn : E3 → ℝ → ℝ) (n₁ x y : E3) (t : ℝ) : ℝ :=
   let rhat := unitDir x y
   let R := dispDist x y
   let τ := retardedTime c x y t
@@ -111,7 +111,8 @@ theorem kirchhoffIntegrand_def (c : ℝ) (p dpdt dpdn : E3 → ℝ → ℝ) (n�
 origin, parameterized via `(volume : Measure E3).toSphere` on the unit sphere $\mathbb{S}^2$
 with outward unit normal $\hat{\mathbf{n}}_1 = \mathbf{u}$ and surface element
 $dS = a^2\,d\sigma(\mathbf{u})$. -/
-def kirchhoffSphereIntegral (a c : ℝ) (p dpdt dpdn : E3 → ℝ → ℝ) (x : E3) (t : ℝ) : ℝ :=
+@[expose] def kirchhoffSphereIntegral (a c : ℝ) (p dpdt dpdn : E3 → ℝ → ℝ) (x : E3) (t : ℝ) :
+    ℝ :=
   (a ^ 2 / (4 * Real.pi)) *
     ∫ u : S2, kirchhoffIntegrand c p dpdt dpdn (u : E3) x (a • (u : E3)) t
       ∂(volume : Measure E3).toSphere
@@ -130,7 +131,7 @@ $\left(\frac{\dot{p}_1}{R^2 c} + \frac{p_1}{R^3}\right)\hat{\mathbf{n}}\cdot\hat
 + \left(\frac{1}{R^2}\frac{\partial p_1}{\partial n_1}
   + \frac{1}{Rc}\frac{\partial \dot{p}_1}{\partial n_1}\right)
   \hat{\mathbf{r}}\cdot\hat{\mathbf{n}}$. -/
-def kirchhoffNormalIntegrand (c : ℝ) (p dpdt d2pdt2 dpdn d2pdtdn : E3 → ℝ → ℝ)
+@[expose] def kirchhoffNormalIntegrand (c : ℝ) (p dpdt d2pdt2 dpdn d2pdtdn : E3 → ℝ → ℝ)
     (n₁ n x y : E3) (t : ℝ) : ℝ :=
   let rhat := unitDir x y
   let R := dispDist x y
@@ -155,7 +156,7 @@ theorem kirchhoffNormalIntegrand_def (c : ℝ) (p dpdt d2pdt2 dpdn d2pdtdn : E3 
 
 /-- Normal derivative of the time-domain Kirchhoff--Helmholtz integral over the sphere of
 radius `a` centered at the origin. -/
-def kirchhoffNormalSphereIntegral (a c : ℝ) (p dpdt d2pdt2 dpdn d2pdtdn : E3 → ℝ → ℝ)
+@[expose] def kirchhoffNormalSphereIntegral (a c : ℝ) (p dpdt d2pdt2 dpdn d2pdtdn : E3 → ℝ → ℝ)
     (n x : E3) (t : ℝ) : ℝ :=
   (a ^ 2 / (4 * Real.pi)) *
     ∫ u : S2, kirchhoffNormalIntegrand c p dpdt d2pdt2 dpdn d2pdtdn (u : E3) n x (a • (u : E3)) t
@@ -238,8 +239,8 @@ private lemma hasDerivAt_inner_unitDir_line {x y n n₁ : E3} (hxy : x ≠ y) :
   field_simp [hRpos.ne']
 
 /-- Exact directional derivative of `kirchhoffIntegrand` along $\mathbf{x} + s\hat{\mathbf{n}}$
-at $s = 0$, deriving the normal-derivative kernel (`\eqref{equ:kirchhoff:normal}`) from the
-pressure kernel (`\eqref{equ:kirchhoff}`). -/
+at $s = 0$, deriving the normal-derivative kernel (Eq. (2), `Manuscript.tex:205-237`) from the
+pressure kernel (Eq. (1), `Manuscript.tex:164-184`). -/
 theorem hasDerivAt_kirchhoffIntegrand_line {c : ℝ} (hc : c ≠ 0)
     {p dpdt d2pdt2 dpdn d2pdtdn : E3 → ℝ → ℝ} {n₁ n x y : E3} (hxy : x ≠ y) {t : ℝ}
     (hp : HasDerivAt (p y) (dpdt y (retardedTime c x y t)) (retardedTime c x y t))
@@ -471,7 +472,7 @@ private lemma continuousOn_kirchhoffNormalIntegrand_prod {a c : ℝ} (hc : c ≠
 $\mathbf{x} + s\hat{\mathbf{n}}$ at $s = 0$: for any field point $\mathbf{x}$ off the sphere
 of radius $a > 0$ and continuously twice-differentiable surface data, differentiating under the
 spherical surface integral yields `kirchhoffNormalSphereIntegral`
-(`\eqref{equ:kirchhoff:normal}`). -/
+(Eq. (2), `Manuscript.tex:205-237`). -/
 theorem hasDerivAt_kirchhoffSphereIntegral_line {a c : ℝ} (ha : 0 < a) (hc : c ≠ 0)
     {p dpdt d2pdt2 dpdn d2pdtdn : E3 → ℝ → ℝ} {n x : E3} (hx : ‖x‖ ≠ a) {t : ℝ}
     (hp : ∀ u : S2, ∀ τ : ℝ, HasDerivAt (p (a • (u : E3))) (dpdt (a • (u : E3)) τ) τ)

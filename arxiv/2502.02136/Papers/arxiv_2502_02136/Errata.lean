@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Mouhamad Al Sayed Ali, Stéphane Balac,
    Germain Bourcier, Gabriel Caloz, Monique Dauge, Arnaud Fernandez, Olivier Llopis, Fabrice
    Mahé, "Numerical simulation of Lugiato-Lefever equation for Kerr combs generation in
-   Fabry-Perot resonators", arXiv:2502.02136 (v1), https://arxiv.org/abs/2502.02136v1. Original
+   Fabry-Perot resonators", arXiv:2502.02136 (v2), https://arxiv.org/abs/2502.02136v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,12 +18,12 @@ public import Papers.arxiv_2502_02136.BifurcationSpectrum
 public import Papers.arxiv_2502_02136.TrivialityBand
 
 /-!
-# Concrete Counterexamples and Repaired Statements for `arXiv:2502.02136v1`
+# Concrete Counterexamples and Repaired Statements for `arXiv:2502.02136v2`
 
 This module formalizes concrete counterexamples on genuine mathematical objects for the four minor
 sign/coefficient discrepancies documented under `## Formalization Notes` in
 `Papers/arxiv_2502_02136/README.md` for `article_1.tex`
-(`arXiv:2502.02136v1`).
+(`arXiv:2502.02136v2`).
 -/
 
 public section

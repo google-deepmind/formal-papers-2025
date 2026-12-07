@@ -23,7 +23,7 @@ for System I with an integer base `γ ≥ 2` (`2 ≤ γ`), proving:
   is an integer; and on any `IsInteriorBall P` free of order-`m` vertices, `(systemIMap γ)^[m]` is
   strictly affine `x ↦ γ ^ m * x - k` of slope `γ ^ m` and diameter `γ ^ m * (2 * P.radius)`.
 - Constant selection (`exists_sysIConstants`) repairing the sign/threshold discrepancy in
-  `main-4.tex:380, 410-413, 465-466` (documented in `Papers/arxiv-2512.04236/README.md` under
+  `main-4.tex:380, 410-413, 465-466` (documented in `README.md` under
   `## Formalization Notes`): using the scale-free Type II /
   Type III threshold `(β / 2) / γ`, doubly exponential growth of `γ ^ (2 ^ k)` over `(1 / β) ^ k`
   yields `(ρ, λ)` (`λ = 2 ^ k`) satisfying both the Case III projection bound

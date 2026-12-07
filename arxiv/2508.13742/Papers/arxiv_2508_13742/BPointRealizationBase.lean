@@ -23,7 +23,7 @@ import PaperLib.Analysis.OperatorDilation.SchurAglerRealization
 
 Formalizes Lemma 4.1, Proposition 4.2, Remark 4.3, and Corollary 4.4 from Section 4 of
 Agler--Evans--Lykova--Young, *Boundary behavior of functions
-in the Schur-Agler class of the polydisc* (`arXiv:2508.13742v1`), under standard Lean axioms:
+in the Schur-Agler class of the polydisc* (`arXiv:2508.13742v2`), under standard Lean axioms:
 
 * `\label{limit-mod}` (Lemma 4.1): `tendsto_norm_phi_one_of_juliaQuotient_bdd_seq`,
   `tendsto_norm_phi_one_on_ntApproach`.

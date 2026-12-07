@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Alice C. Quillen, Nathan Skerrett,
 Damian R. Sowinski, and Abobakar Sediq Miakhel, "Notions of Adiabatic Drift in the Quantized
-Harper model", arXiv:2507.11696 (v1), https://arxiv.org/abs/2507.11696.
+Harper model", arXiv:2507.11696 (v2), https://arxiv.org/abs/2507.11696.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -25,7 +25,7 @@ This module formalizes Molinari's transfer-matrix determinant identity for perio
 tridiagonal matrices over an arbitrary commutative ring and derives its characteristic
 polynomial and determinant specializations for the quantized shifted Harper operator
 `ĥ(1, b, ε)` and general diagonal perturbations of `cos(p̂ - b)` from Quillen, Skerrett,
-Sowinski, and Miakhel (arXiv:2507.11696v1).
+Sowinski, and Miakhel (arXiv:2507.11696v2).
 
 ## Main declarations
 

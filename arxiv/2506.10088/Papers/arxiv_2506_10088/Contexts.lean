@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laurenţiu Leuştean, "Notes on applicative
-   matching logic", arXiv:2506.10088 (v1), https://arxiv.org/abs/2506.10088. Original paper
+   matching logic", arXiv:2506.10088 (v3), https://arxiv.org/abs/2506.10088. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Data.Set.Insert
 
 This module formalizes the syntax, induction principle, unique readability, and recursion
 principle for applicative matching logic (AML) contexts from Section 2.9 of Laurenţiu Leuştean,
-*Notes on applicative matching logic* (`arXiv:2506.10088v1`), under standard Lean axioms.
+*Notes on applicative matching logic* (`arXiv:2506.10088v3`), under standard Lean axioms.
 `Papers.arxiv_2506_10088.ContextsAndDerived` re-exports this module alongside context
 substitution, context free variables, and derived connectives.
 

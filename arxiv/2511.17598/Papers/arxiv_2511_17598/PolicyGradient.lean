@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhizuo Chen, Theodore T. Allen,
    "Non-stationary and Varying-discounting Markov Decision Processes for Reinforcement
-   Learning", arXiv:2511.17598 (v1), https://arxiv.org/abs/2511.17598. Original paper copyright
+   Learning", arXiv:2511.17598 (v2), https://arxiv.org/abs/2511.17598. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 This module formalizes the Policy Gradient Theorem (Theorem 4.1)
 from Section 4 and Appendix `\label{sec:apndx-proofs}` of Zhizuo Chen
 and Theodore T. Allen, *Non-stationary and Varying-discounting Markov Decision Processes for
-Reinforcement Learning* (`arXiv:2511.17598v1`), under standard Lean axioms
+Reinforcement Learning* (`arXiv:2511.17598v2`), under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Policy derivative matrices and baseline cancellation**: `policyDerivMat`,
@@ -55,7 +55,7 @@ Reinforcement Learning* (`arXiv:2511.17598v1`), under standard Lean axioms
 
 ## Source correspondence
 
-* `NVMDP.tex` (`arXiv:2511.17598v1`, Section 4.1 and Appendix):
+* `NVMDP.tex` (`arXiv:2511.17598v2`, Section 4.1 and Appendix):
   * `\label{vs-grd-iter-ex}`: `hasDerivAt_stateValue_bellman`,
     `hasDerivAt_stateValue_eq_sum_range_add`.
   * `\label{svderiv-selfiter-nvmdp-mat}`: `hasDerivAt_stateValueVec_selfiter`.

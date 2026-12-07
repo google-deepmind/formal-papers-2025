@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ziyu Li, Chen Fei, Weiyin Fei, "Research on
    Optimal Control Problem Based on Reinforcement Learning under Knightian Uncertainty",
-   arXiv:2506.13207v1, https://arxiv.org/abs/2506.13207v1. Original paper copyright (c) 2026 the
+   arXiv:2506.13207v2, https://arxiv.org/abs/2506.13207v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 This module constructs the closed-loop Gaussian randomized and deterministic linear feedback
 policies, their canonical strong $G$-SDE state realizations, open-loop state identification, and
-full admissibility proofs under closed-loop discount dominance for `arXiv:2506.13207v1`, proved
+full admissibility proofs under closed-loop discount dominance for `arXiv:2506.13207v2`, proved
 under standard Lean axioms:
 
 1. **Closed-loop policies and strong $G$-SDE states**:
@@ -39,7 +39,7 @@ under standard Lean axioms:
 
 Formalizes the closed-loop feedback realizations and admissibility proofs of Section IV
 (`\label{eq:21}`, proof of Proposition 1), Section V-A, Section V-B (Proposition 2), and
-Appendix A of `document.tex` (`arXiv:2506.13207v1`).
+Appendix A of `document.tex` (`arXiv:2506.13207v2`).
 
 ## Formalization Notes
 

@@ -1347,4 +1347,119 @@ theorem exists_layers_for_funRouting {r D : ℕ} (f : Fin (2 ^ r) → Fin (2 ^ r
   congr 1; ext i c; simp only [Matrix.of_apply]
   rw [hπ₂ _ (segHead_eq_of_eq g (segHead_spec g (σ₁⁻¹ i))), segHead_spec g (σ₁⁻¹ i)]; simp [g, σ₁]
 
+/-- Realizes a monotone segmented prefix-sum on block `0` of `state32 x sA sB` using `2 * r`
+cyclic `BaseConv` layers with `(BB^*)^1_2` weights: slots with `isAdd i = true` compute
+`∑ k ∈ [segHead seg i .. i], x k c`, while slots with `isAdd i = false` remain `x i c`. -/
+theorem exists_layers_for_segmentedSum {r D : ℕ} (isAdd : Fin (2 ^ r) → Bool)
+    (seg : Fin (2 ^ r) → Fin (2 ^ r)) (hseg : Monotone seg)
+    (hconst : ∀ a b, seg a = seg b → isAdd a = isAdd b) :
+    ∃ ls : List (CyclicBaseConvLayer (32 * 2 ^ r) D),
+      ls.length = 2 * r ∧ (∀ L ∈ ls, InKaleidoscope 1 2 L.W) ∧
+      ∀ (x sA sB : Matrix (Fin (2 ^ r)) (Fin D) ℝ),
+        evalCyclicLayerList ls (state32 x sA sB) =
+          state32 (Matrix.of fun i c ↦
+            if isAdd i then
+              ∑ k : Fin (2 ^ r), if (segHead seg i).1 ≤ k.1 ∧ k.1 ≤ i.1 then x k c else 0
+            else x i c) sA sB := by
+  have hpow_pos : 1 ≤ 2 ^ r := Nat.one_le_pow r 2 (by decide)
+  have hprefix : ∀ (m : ℕ) (hm : m ≤ r),
+      ∃ ls : List (CyclicBaseConvLayer (32 * 2 ^ r) D),
+        ls.length = 2 * m ∧ (∀ L ∈ ls, InKaleidoscope 1 2 L.W) ∧
+        ∀ (x sA sB : Matrix (Fin (2 ^ r)) (Fin D) ℝ),
+          ∃ y : Matrix (Fin (2 ^ r)) (Fin D) ℝ,
+            evalCyclicLayerList ls (state32 x sA sB) = state32 y sA sB ∧
+            ∀ j c, y j c = if isAdd j then
+              ∑ k : Fin (2 ^ r),
+                if max (segHead seg j).1 (j.1 + 1 - 2 ^ m) ≤ k.1 ∧ k.1 ≤ j.1 then x k c else 0
+              else x j c := by
+    intro m; induction m with
+    | zero =>
+        intro _; refine ⟨[], rfl, fun _ h ↦ False.elim (List.not_mem_nil h), fun x sA sB ↦
+          ⟨x, rfl, fun j c ↦ ?_⟩⟩
+        by_cases hadd : isAdd j = true
+        · have hle := segHead_le seg j
+          have hmax : max (segHead seg j).1 (j.1 + 1 - 2 ^ 0) = j.1 := by simp; omega
+          simp only [hadd, ↓reduceIte, hmax]
+          rw [Finset.sum_eq_single j]
+          · simp
+          · intro k _ hk; rw [ite_eq_right]; intro ⟨h1, h2⟩
+            exact hk (Fin.ext (by omega))
+          · intro h; exact absurd (Finset.mem_univ _) h
+        · simp [hadd]
+    | succ m ih =>
+        intro hm
+        obtain ⟨ls0, hlen0, hK0, hEval0⟩ := ih (Nat.le_of_succ_le hm)
+        have hs1 : 1 ≤ 2 ^ m := Nat.one_le_pow m 2 (by decide)
+        have hsP : 2 ^ m < 2 ^ r := Nat.pow_lt_pow_right (by decide : 1 < 2) hm
+        let dDown : Fin (2 ^ r) → ℝ := fun j ↦
+          if h : 2 ^ m ≤ j.1 ∧ isAdd j = true ∧ seg ⟨j.1 - 2 ^ m, by omega⟩ = seg j
+          then 1 else 0
+        let lsStep := twoLayerLocalLayers (D := D) (2 ^ m) (fun _ ↦ 1) dDown 0
+        refine ⟨ls0 ++ lsStep, by simp [lsStep, twoLayerLocalLayers, hlen0]; ring,
+          fun L hL ↦ (List.mem_append.mp hL).elim (hK0 L)
+            (twoLayerLocalLayers_inKaleidoscope _ _ _ _ L), fun x sA sB ↦ ?_⟩
+        obtain ⟨y, hyEval, hySpec⟩ := hEval0 x sA sB
+        let yNext : Matrix (Fin (2 ^ r)) (Fin D) ℝ := Matrix.of fun i j ↦
+          (1 : ℝ) * y i j + (if 2 ^ m ≤ i.1 then dDown i * y ⟨i.1 - 2 ^ m, by omega⟩ j else 0) +
+            (if hs' : i.1 + 2 ^ m < 2 ^ r then (0 : Fin (2 ^ r) → ℝ) i * y ⟨i.1 + 2 ^ m, hs'⟩ j
+              else 0)
+        refine ⟨yNext, ?_, fun j c ↦ ?_⟩
+        · rw [evalCyclicLayerList_append, hyEval,
+            evalCyclicLayerList_twoLayerLocalLayers hpow_pos hs1 hsP]
+        · simp only [yNext, Matrix.of_apply, one_mul, Pi.zero_apply, zero_mul]
+          have hd0 : (if hs' : j.1 + 2 ^ m < 2 ^ r then (0 : ℝ) else 0) = 0 := by split_ifs <;> rfl
+          rw [hd0, add_zero]
+          by_cases hadd : isAdd j = true
+          · simp only [hadd, ↓reduceIte]
+            by_cases hcond : 2 ^ m ≤ j.1 ∧ seg ⟨j.1 - 2 ^ m, by omega⟩ = seg j
+            · have hmj : 2 ^ m ≤ j.1 := hcond.1
+              have hadd' : isAdd ⟨j.1 - 2 ^ m, by omega⟩ = true :=
+                (hconst _ _ hcond.2).trans hadd
+              have hhead' : segHead seg ⟨j.1 - 2 ^ m, by omega⟩ = segHead seg j :=
+                segHead_eq_of_eq seg hcond.2
+              have hhead_le : (segHead seg j).1 ≤ j.1 - 2 ^ m := by
+                rw [← hhead']; exact segHead_le seg ⟨j.1 - 2 ^ m, by omega⟩
+              rw [hySpec j c, hySpec ⟨j.1 - 2 ^ m, by omega⟩ c]
+              simp only [dDown, hmj, hadd, hcond.2, and_self, ↓reduceDIte, one_mul, ↓reduceIte,
+                hadd', hhead']
+              rw [← Finset.sum_add_distrib]
+              refine Finset.sum_congr rfl fun k _ ↦ ?_
+              have hpow_succ : 2 ^ (m + 1) = 2 ^ m + 2 ^ m := by ring
+              rw [hpow_succ]
+              split_ifs <;> first | (exfalso; omega) | ring
+            · have hhead_gt : j.1 + 1 - 2 ^ m ≤ (segHead seg j).1 := by
+                by_contra hlt; push Not at hlt
+                have hmj : 2 ^ m ≤ j.1 := by omega
+                have h1 : seg (segHead seg j) ≤ seg ⟨j.1 - 2 ^ m, by omega⟩ :=
+                  hseg (show segHead seg j ≤ ⟨j.1 - 2 ^ m, by omega⟩ from Nat.le_of_lt_succ (by
+                    change (segHead seg j).1 < j.1 - 2 ^ m + 1; omega))
+                have h2 : seg ⟨j.1 - 2 ^ m, by omega⟩ ≤ seg j :=
+                  hseg (show (⟨j.1 - 2 ^ m, by omega⟩ : Fin (2 ^ r)) ≤ j from by
+                    change j.1 - 2 ^ m ≤ j.1; omega)
+                rw [segHead_spec seg j] at h1
+                exact hcond ⟨hmj, le_antisymm h2 h1⟩
+              have hpow_succ : 2 ^ (m + 1) = 2 ^ m + 2 ^ m := by ring
+              have hnot : ¬ (2 ^ m ≤ j.1 ∧ isAdd j = true ∧
+                  seg ⟨j.1 - 2 ^ m, by omega⟩ = seg j) := fun h ↦ hcond ⟨h.1, h.2.2⟩
+              rw [hySpec j c]
+              have hd : dDown j = 0 := by simp only [dDown, hnot, ↓reduceDIte]
+              simp only [hd, zero_mul, ite_self, add_zero, hadd, ↓reduceIte]
+              refine Finset.sum_congr rfl fun k _ ↦ ?_
+              have hm1 : max (segHead seg j).1 (j.1 + 1 - 2 ^ m) = (segHead seg j).1 := by omega
+              have hm2 : max (segHead seg j).1 (j.1 + 1 - 2 ^ (m + 1)) = (segHead seg j).1 := by
+                rw [hpow_succ]; omega
+              rw [hm1, hm2]
+          · have hnot : ¬ (2 ^ m ≤ j.1 ∧ isAdd j = true ∧
+                seg ⟨j.1 - 2 ^ m, by omega⟩ = seg j) := fun h ↦ hadd h.2.1
+            have hd : dDown j = 0 := by simp only [dDown, hnot, ↓reduceDIte]
+            rw [hySpec j c]
+            simp [hd, hadd]
+  obtain ⟨ls, hlen, hK, hEval⟩ := hprefix r le_rfl
+  refine ⟨ls, hlen, hK, fun x sA sB ↦ ?_⟩
+  obtain ⟨y, hyEval, hySpec⟩ := hEval x sA sB
+  rw [hyEval]; congr 1; ext i c
+  rw [Matrix.of_apply, hySpec]
+  have hi_bd : i.1 + 1 - 2 ^ r = 0 := by have := i.isLt; omega
+  simp [hi_bd]
+
 end Papers.arxiv_2503_12295

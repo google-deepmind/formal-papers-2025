@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhizuo Chen, Theodore T. Allen,
    "Non-stationary and Varying-discounting Markov Decision Processes for Reinforcement
-   Learning", arXiv:2511.17598 (v1), https://arxiv.org/abs/2511.17598. Original paper copyright
+   Learning", arXiv:2511.17598 (v2), https://arxiv.org/abs/2511.17598. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 This module formalizes Lemma 2.3, Section 2.3, Section 2.4, and Section 2.5 of Zhizuo Chen and
 Theodore T. Allen,
 *Non-stationary and Varying-discounting Markov Decision Processes for Reinforcement Learning*
-(`arXiv:2511.17598v1`), in Lean with standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2511.17598v2`), in Lean with standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`):
 
 1. **Optimal value functions and optimality predicates**: `optimalStateValue` ($V^*_t(s)$),
@@ -88,7 +88,7 @@ Corollary 2.5; Theorem 2.6)**: `exists_deterministic_optimalPolicy`,
 
 ## Source correspondence
 
-* `NVMDP.tex` (`arXiv:2511.17598v1`):
+* `NVMDP.tex` (`arXiv:2511.17598v2`):
   * `\label{thm:val-cns-nvmdp}`: `actionValue_eq_of_policy_eq_ge`, `stateValue_eq_of_policy_eq_ge`.
   * `\label{thm:optim-pol-nvmdp}`: `optimalStateValue`, `optimalActionValue`, `IsOptimalPolicy`,
     `exists_deterministic_optimalPolicy`.
@@ -116,7 +116,7 @@ Corollary 2.5; Theorem 2.6)**: `exists_deterministic_optimalPolicy`,
 ## Formalization notes
 
 * **Corollary 2.7 (`\label{thm:reward-shaping-nvmdp}`,
-  `NVMDP.tex:605–611`, `arXiv:2511.17598v1`)**:
+  `NVMDP.tex:605–611`, `arXiv:2511.17598v2`)**:
   The statement assumes only that the shaped rewards $\widetilde{r}_t(s, a, s')$ are bounded in
   absolute value, omitting a growth or boundary-decay condition on the potential $\Phi_t(s)$.
   In the proof, applying Theorem 2.6(2) to $Q^{\pi^*}_t(s, a) - \Phi_t(s)$ requires

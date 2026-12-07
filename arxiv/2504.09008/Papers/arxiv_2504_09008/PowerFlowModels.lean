@@ -80,12 +80,11 @@ standard Lean axioms:
 ## Source correspondence
 
 Anchored to `arxiv_main.tex`:
-- `\label{sec:modeling-framework}`,
-  `\label{eq:acopf-welfare-obective}`–`\label{eq:acopf-welfare-power-flow-region}`: `PowerNetwork`,
+- Section II (Modeling Framework, lines 150–170), Eq. (1a)–(1g): `PowerNetwork`,
   `GenCommitment`, `IsBinaryCommitment`, `IsRelaxedCommitment`,
   `convexHull_isBinaryCommitment_eq_isRelaxedCommitment`, `welfareObjective`,
   `IsActivePowerBalance`, `IsReactivePowerBalance`, `IsWelfareFeasible`, `optimalWelfareValue`.
-- `\label{eq:Q_AC}` and branch admittance matrix $Y_{km}$ (Section II.A): `BranchParams`,
+- Eq. (2) and branch admittance matrix $Y_{km}$ (Section II.A): `BranchParams`,
   `BranchParams.admittanceMatrix`, `IsACPolarWitness`, `acFlowRegion`, `isBounded_acFlowRegion`,
   `not_convex_acFlowRegion_twoBusNet`.
 - Section II.B ($\mathcal{Q}^{\text{Jabr}}$ and $\mathrm{Rel}(\mathcal{Q}^{\text{Jabr}})$):
@@ -101,7 +100,7 @@ Anchored to `arxiv_main.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_09008
 
@@ -118,51 +117,51 @@ namespace BranchFlow
 variable {E : Type*}
 
 /-- Constructs a `BranchFlow E` from sending/receiving active and reactive branch flow vectors. -/
-def mkFlow (pFwd pRev qFwd qRev : E → ℝ) : BranchFlow E :=
+@[expose] def mkFlow (pFwd pRev qFwd qRev : E → ℝ) : BranchFlow E :=
   fun e ↦ (pFwd e, pRev e, qFwd e, qRev e)
 
 lemma mkFlow_def (pFwd pRev qFwd qRev : E → ℝ) :
-    mkFlow pFwd pRev qFwd qRev = fun e ↦ (pFwd e, pRev e, qFwd e, qRev e) := rfl
+    mkFlow pFwd pRev qFwd qRev = fun e ↦ (pFwd e, pRev e, qFwd e, qRev e) := by rfl
 
 @[simp, grind =] lemma mkFlow_apply (pFwd pRev qFwd qRev : E → ℝ) (e : E) :
-    mkFlow pFwd pRev qFwd qRev e = (pFwd e, pRev e, qFwd e, qRev e) := rfl
+    mkFlow pFwd pRev qFwd qRev e = (pFwd e, pRev e, qFwd e, qRev e) := by rfl
 
 /-- Sending-end active power flow $P_{km}$ on branch `e`. -/
-def pFwd (f : BranchFlow E) (e : E) : ℝ := (f e).1
+@[expose] def pFwd (f : BranchFlow E) (e : E) : ℝ := (f e).1
 /-- Receiving-end active power flow $P_{mk}$ on branch `e`. -/
-def pRev (f : BranchFlow E) (e : E) : ℝ := (f e).2.1
+@[expose] def pRev (f : BranchFlow E) (e : E) : ℝ := (f e).2.1
 /-- Sending-end reactive power flow $Q_{km}$ on branch `e`. -/
-def qFwd (f : BranchFlow E) (e : E) : ℝ := (f e).2.2.1
+@[expose] def qFwd (f : BranchFlow E) (e : E) : ℝ := (f e).2.2.1
 /-- Receiving-end reactive power flow $Q_{mk}$ on branch `e`. -/
-def qRev (f : BranchFlow E) (e : E) : ℝ := (f e).2.2.2
+@[expose] def qRev (f : BranchFlow E) (e : E) : ℝ := (f e).2.2.2
 
 @[simp, grind =] lemma pFwd_mkFlow (p₁ p₂ q₁ q₂ : E → ℝ) (e : E) :
-    pFwd (mkFlow p₁ p₂ q₁ q₂) e = p₁ e := rfl
+    pFwd (mkFlow p₁ p₂ q₁ q₂) e = p₁ e := by rfl
 @[simp, grind =] lemma pRev_mkFlow (p₁ p₂ q₁ q₂ : E → ℝ) (e : E) :
-    pRev (mkFlow p₁ p₂ q₁ q₂) e = p₂ e := rfl
+    pRev (mkFlow p₁ p₂ q₁ q₂) e = p₂ e := by rfl
 @[simp, grind =] lemma qFwd_mkFlow (p₁ p₂ q₁ q₂ : E → ℝ) (e : E) :
-    qFwd (mkFlow p₁ p₂ q₁ q₂) e = q₁ e := rfl
+    qFwd (mkFlow p₁ p₂ q₁ q₂) e = q₁ e := by rfl
 @[simp, grind =] lemma qRev_mkFlow (p₁ p₂ q₁ q₂ : E → ℝ) (e : E) :
-    qRev (mkFlow p₁ p₂ q₁ q₂) e = q₂ e := rfl
+    qRev (mkFlow p₁ p₂ q₁ q₂) e = q₂ e := by rfl
 
-@[simp] lemma pFwd_zero (e : E) : pFwd (0 : BranchFlow E) e = 0 := rfl
-@[simp] lemma pRev_zero (e : E) : pRev (0 : BranchFlow E) e = 0 := rfl
-@[simp] lemma qFwd_zero (e : E) : qFwd (0 : BranchFlow E) e = 0 := rfl
-@[simp] lemma qRev_zero (e : E) : qRev (0 : BranchFlow E) e = 0 := rfl
+@[simp] lemma pFwd_zero (e : E) : pFwd (0 : BranchFlow E) e = 0 := by rfl
+@[simp] lemma pRev_zero (e : E) : pRev (0 : BranchFlow E) e = 0 := by rfl
+@[simp] lemma qFwd_zero (e : E) : qFwd (0 : BranchFlow E) e = 0 := by rfl
+@[simp] lemma qRev_zero (e : E) : qRev (0 : BranchFlow E) e = 0 := by rfl
 
 @[simp] lemma pFwd_add (f₁ f₂ : BranchFlow E) (e : E) :
-    pFwd (f₁ + f₂) e = pFwd f₁ e + pFwd f₂ e := rfl
+    pFwd (f₁ + f₂) e = pFwd f₁ e + pFwd f₂ e := by rfl
 @[simp] lemma pRev_add (f₁ f₂ : BranchFlow E) (e : E) :
-    pRev (f₁ + f₂) e = pRev f₁ e + pRev f₂ e := rfl
+    pRev (f₁ + f₂) e = pRev f₁ e + pRev f₂ e := by rfl
 @[simp] lemma qFwd_add (f₁ f₂ : BranchFlow E) (e : E) :
-    qFwd (f₁ + f₂) e = qFwd f₁ e + qFwd f₂ e := rfl
+    qFwd (f₁ + f₂) e = qFwd f₁ e + qFwd f₂ e := by rfl
 @[simp] lemma qRev_add (f₁ f₂ : BranchFlow E) (e : E) :
-    qRev (f₁ + f₂) e = qRev f₁ e + qRev f₂ e := rfl
+    qRev (f₁ + f₂) e = qRev f₁ e + qRev f₂ e := by rfl
 
-@[simp] lemma pFwd_smul (a : ℝ) (f : BranchFlow E) (e : E) : pFwd (a • f) e = a * pFwd f e := rfl
-@[simp] lemma pRev_smul (a : ℝ) (f : BranchFlow E) (e : E) : pRev (a • f) e = a * pRev f e := rfl
-@[simp] lemma qFwd_smul (a : ℝ) (f : BranchFlow E) (e : E) : qFwd (a • f) e = a * qFwd f e := rfl
-@[simp] lemma qRev_smul (a : ℝ) (f : BranchFlow E) (e : E) : qRev (a • f) e = a * qRev f e := rfl
+@[simp] lemma pFwd_smul (a : ℝ) (f : BranchFlow E) (e : E) : pFwd (a • f) e = a * pFwd f e := by rfl
+@[simp] lemma pRev_smul (a : ℝ) (f : BranchFlow E) (e : E) : pRev (a • f) e = a * pRev f e := by rfl
+@[simp] lemma qFwd_smul (a : ℝ) (f : BranchFlow E) (e : E) : qFwd (a • f) e = a * qFwd f e := by rfl
+@[simp] lemma qRev_smul (a : ℝ) (f : BranchFlow E) (e : E) : qRev (a • f) e = a * qRev f e := by rfl
 
 /-- Componentwise extensionality for `BranchFlow E`. -/
 theorem ext {f₁ f₂ : BranchFlow E}
@@ -208,16 +207,16 @@ lemma admittanceMatrix_def (bp : BranchParams) :
       | 0, 0 => (bp.gFF : ℂ) + Complex.I * (bp.bFF : ℂ)
       | 0, 1 => (bp.gFT : ℂ) + Complex.I * (bp.bFT : ℂ)
       | 1, 0 => (bp.gTF : ℂ) + Complex.I * (bp.bTF : ℂ)
-      | 1, 1 => (bp.gTT : ℂ) + Complex.I * (bp.bTT : ℂ) := rfl
+      | 1, 1 => (bp.gTT : ℂ) + Complex.I * (bp.bTT : ℂ) := by rfl
 
 @[simp, grind =] lemma admittanceMatrix_zero_zero (bp : BranchParams) :
-    bp.admittanceMatrix 0 0 = (bp.gFF : ℂ) + Complex.I * (bp.bFF : ℂ) := rfl
+    bp.admittanceMatrix 0 0 = (bp.gFF : ℂ) + Complex.I * (bp.bFF : ℂ) := by rfl
 @[simp, grind =] lemma admittanceMatrix_zero_one (bp : BranchParams) :
-    bp.admittanceMatrix 0 1 = (bp.gFT : ℂ) + Complex.I * (bp.bFT : ℂ) := rfl
+    bp.admittanceMatrix 0 1 = (bp.gFT : ℂ) + Complex.I * (bp.bFT : ℂ) := by rfl
 @[simp, grind =] lemma admittanceMatrix_one_zero (bp : BranchParams) :
-    bp.admittanceMatrix 1 0 = (bp.gTF : ℂ) + Complex.I * (bp.bTF : ℂ) := rfl
+    bp.admittanceMatrix 1 0 = (bp.gTF : ℂ) + Complex.I * (bp.bTF : ℂ) := by rfl
 @[simp, grind =] lemma admittanceMatrix_one_one (bp : BranchParams) :
-    bp.admittanceMatrix 1 1 = (bp.gTT : ℂ) + Complex.I * (bp.bTT : ℂ) := rfl
+    bp.admittanceMatrix 1 1 = (bp.gTT : ℂ) + Complex.I * (bp.bTT : ℂ) := by rfl
 
 end BranchParams
 
@@ -243,17 +242,17 @@ variable {B E G L : Type*}
 
 /-- Canonical constructor setting $v_k^{(2),\min} = (V_k^{\min})^2$ and
 $v_k^{(2),\max} = (V_k^{\max})^2$ from polar voltage-magnitude bounds. -/
-def ofPolarBounds (src dst : E → B) (genBus : G → B) (loadBus : L → B)
+@[expose] def ofPolarBounds (src dst : E → B) (genBus : G → B) (loadBus : L → B)
     (vMin vMax : B → ℝ) (branch : E → BranchParams) : PowerNetwork B E G L :=
   ⟨src, dst, genBus, loadBus, vMin, vMax, fun k ↦ (vMin k) ^ 2, fun k ↦ (vMax k) ^ 2, branch⟩
 
 @[simp, grind =] lemma vSqMin_ofPolarBounds (src dst : E → B) (genBus : G → B) (loadBus : L → B)
     (vMin vMax : B → ℝ) (branch : E → BranchParams) (k : B) :
-    (ofPolarBounds src dst genBus loadBus vMin vMax branch).vSqMin k = (vMin k) ^ 2 := rfl
+    (ofPolarBounds src dst genBus loadBus vMin vMax branch).vSqMin k = (vMin k) ^ 2 := by rfl
 
 @[simp, grind =] lemma vSqMax_ofPolarBounds (src dst : E → B) (genBus : G → B) (loadBus : L → B)
     (vMin vMax : B → ℝ) (branch : E → BranchParams) (k : B) :
-    (ofPolarBounds src dst genBus loadBus vMin vMax branch).vSqMax k = (vMax k) ^ 2 := rfl
+    (ofPolarBounds src dst genBus loadBus vMin vMax branch).vSqMax k = (vMax k) ^ 2 := by rfl
 
 /-- Set $\mathcal{G}_k = \{g \in \mathcal{G} \mid \mathrm{genBus}(g) = k\}$ of generators attached
 to bus `k`. -/
@@ -279,12 +278,12 @@ def nodalActiveFlow [Fintype E] [DecidableEq B] (net : PowerNetwork B E G L)
 lemma nodalActiveFlow_def [Fintype E] [DecidableEq B] (net : PowerNetwork B E G L)
     (f : BranchFlow E) (k : B) :
     net.nodalActiveFlow f k =
-      (∑ e : E with net.src e = k, f.pFwd e) + (∑ e : E with net.dst e = k, f.pRev e) := rfl
+      (∑ e : E with net.src e = k, f.pFwd e) + (∑ e : E with net.dst e = k, f.pRev e) := by rfl
 
 @[simp, grind =] lemma nodalActiveFlow_apply [Fintype E] [DecidableEq B]
     (net : PowerNetwork B E G L) (f : BranchFlow E) (k : B) :
     net.nodalActiveFlow f k =
-      (∑ e : E with net.src e = k, f.pFwd e) + (∑ e : E with net.dst e = k, f.pRev e) := rfl
+      (∑ e : E with net.src e = k, f.pFwd e) + (∑ e : E with net.dst e = k, f.pRev e) := by rfl
 
 /-- Total outgoing reactive branch power $\sum_{km \in \delta(k)} Q_{km}$ at bus `k`, summing
 sending-end flow $Q_{km}$ over branches with `src e = k` and receiving-end flow $Q_{mk}$ over
@@ -296,18 +295,18 @@ def nodalReactiveFlow [Fintype E] [DecidableEq B] (net : PowerNetwork B E G L)
 lemma nodalReactiveFlow_def [Fintype E] [DecidableEq B] (net : PowerNetwork B E G L)
     (f : BranchFlow E) (k : B) :
     net.nodalReactiveFlow f k =
-      (∑ e : E with net.src e = k, f.qFwd e) + (∑ e : E with net.dst e = k, f.qRev e) := rfl
+      (∑ e : E with net.src e = k, f.qFwd e) + (∑ e : E with net.dst e = k, f.qRev e) := by rfl
 
 @[simp, grind =] lemma nodalReactiveFlow_apply [Fintype E] [DecidableEq B]
     (net : PowerNetwork B E G L) (f : BranchFlow E) (k : B) :
     net.nodalReactiveFlow f k =
-      (∑ e : E with net.src e = k, f.qFwd e) + (∑ e : E with net.dst e = k, f.qRev e) := rfl
+      (∑ e : E with net.src e = k, f.qFwd e) + (∑ e : E with net.dst e = k, f.qRev e) := by rfl
 
 lemma nodalActiveFlow_zero [Fintype E] [DecidableEq B] (net : PowerNetwork B E G L)
-    (k : B) : net.nodalActiveFlow 0 k = 0 := by simp
+    (k : B) : net.nodalActiveFlow 0 k = 0 := by rw [nodalActiveFlow_def net]; simp
 
 lemma nodalReactiveFlow_zero [Fintype E] [DecidableEq B] (net : PowerNetwork B E G L)
-    (k : B) : net.nodalReactiveFlow 0 k = 0 := by simp
+    (k : B) : net.nodalReactiveFlow 0 k = 0 := by rw [nodalReactiveFlow_def net]; simp
 
 /-- **Global active branch-flow conservation**: summing outgoing nodal active flows over all buses
 equals the sum of branch active power losses $P_{km} + P_{mk}$ across all branches. -/
@@ -347,27 +346,27 @@ namespace GenCommitment
 variable {G : Type*}
 
 /-- Constructs a `GenCommitment G` from on/off, start-up, and shut-down vectors. -/
-def mkCommit (xOn xSu xSd : G → ℝ) : GenCommitment G := fun g ↦ (xOn g, xSu g, xSd g)
+@[expose] def mkCommit (xOn xSu xSd : G → ℝ) : GenCommitment G := fun g ↦ (xOn g, xSu g, xSd g)
 
 @[simp, grind =] lemma mkCommit_apply (xOn xSu xSd : G → ℝ) (g : G) :
-    mkCommit xOn xSu xSd g = (xOn g, xSu g, xSd g) := rfl
+    mkCommit xOn xSu xSd g = (xOn g, xSu g, xSd g) := by rfl
 
 /-- On/off commitment variable $x_g^{\mathrm{on}}$. -/
-def xOn (x : GenCommitment G) (g : G) : ℝ := (x g).1
+@[expose] def xOn (x : GenCommitment G) (g : G) : ℝ := (x g).1
 /-- Start-up commitment variable $x_g^{\mathrm{su}}$. -/
-def xSu (x : GenCommitment G) (g : G) : ℝ := (x g).2.1
+@[expose] def xSu (x : GenCommitment G) (g : G) : ℝ := (x g).2.1
 /-- Shut-down commitment variable $x_g^{\mathrm{sd}}$. -/
-def xSd (x : GenCommitment G) (g : G) : ℝ := (x g).2.2
+@[expose] def xSd (x : GenCommitment G) (g : G) : ℝ := (x g).2.2
 
-@[simp, grind =] lemma xOn_mkCommit (a b c : G → ℝ) (g : G) : xOn (mkCommit a b c) g = a g := rfl
-@[simp, grind =] lemma xSu_mkCommit (a b c : G → ℝ) (g : G) : xSu (mkCommit a b c) g = b g := rfl
-@[simp, grind =] lemma xSd_mkCommit (a b c : G → ℝ) (g : G) : xSd (mkCommit a b c) g = c g := rfl
-@[simp] lemma xOn_add (x y : GenCommitment G) (g : G) : xOn (x + y) g = xOn x g + xOn y g := rfl
-@[simp] lemma xSu_add (x y : GenCommitment G) (g : G) : xSu (x + y) g = xSu x g + xSu y g := rfl
-@[simp] lemma xSd_add (x y : GenCommitment G) (g : G) : xSd (x + y) g = xSd x g + xSd y g := rfl
-@[simp] lemma xOn_smul (a : ℝ) (x : GenCommitment G) (g : G) : xOn (a • x) g = a * xOn x g := rfl
-@[simp] lemma xSu_smul (a : ℝ) (x : GenCommitment G) (g : G) : xSu (a • x) g = a * xSu x g := rfl
-@[simp] lemma xSd_smul (a : ℝ) (x : GenCommitment G) (g : G) : xSd (a • x) g = a * xSd x g := rfl
+@[simp, grind =] lemma xOn_mkCommit (a b c : G → ℝ) (g : G) : xOn (mkCommit a b c) g = a g := by rfl
+@[simp, grind =] lemma xSu_mkCommit (a b c : G → ℝ) (g : G) : xSu (mkCommit a b c) g = b g := by rfl
+@[simp, grind =] lemma xSd_mkCommit (a b c : G → ℝ) (g : G) : xSd (mkCommit a b c) g = c g := by rfl
+@[simp] lemma xOn_add (x y : GenCommitment G) (g : G) : xOn (x + y) g = xOn x g + xOn y g := by rfl
+@[simp] lemma xSu_add (x y : GenCommitment G) (g : G) : xSu (x + y) g = xSu x g + xSu y g := by rfl
+@[simp] lemma xSd_add (x y : GenCommitment G) (g : G) : xSd (x + y) g = xSd x g + xSd y g := by rfl
+@[simp] lemma xOn_smul (a : ℝ) (x : GenCommitment G) (g : G) : xOn (a • x) g = a * xOn x g := by rfl
+@[simp] lemma xSu_smul (a : ℝ) (x : GenCommitment G) (g : G) : xSu (a • x) g = a * xSu x g := by rfl
+@[simp] lemma xSd_smul (a : ℝ) (x : GenCommitment G) (g : G) : xSd (a • x) g = a * xSd x g := by rfl
 
 /-- Componentwise extensionality for `GenCommitment G`. -/
 theorem ext {x y : GenCommitment G}
@@ -385,7 +384,7 @@ def IsBinaryCommitment {G : Type*} (x : GenCommitment G) : Prop :=
 lemma isBinaryCommitment_def {G : Type*} (x : GenCommitment G) :
     IsBinaryCommitment x =
       (∀ g : G, (x.xOn g = 0 ∨ x.xOn g = 1) ∧
-        (x.xSu g = 0 ∨ x.xSu g = 1) ∧ (x.xSd g = 0 ∨ x.xSd g = 1)) := rfl
+        (x.xSu g = 0 ∨ x.xSu g = 1) ∧ (x.xSd g = 0 ∨ x.xSd g = 1)) := by rfl
 
 @[simp, grind =] lemma isBinaryCommitment_iff {G : Type*} (x : GenCommitment G) :
     IsBinaryCommitment x ↔
@@ -399,7 +398,7 @@ def IsRelaxedCommitment {G : Type*} (x : GenCommitment G) : Prop :=
 
 lemma isRelaxedCommitment_def {G : Type*} (x : GenCommitment G) :
     IsRelaxedCommitment x =
-      (∀ g : G, x.xOn g ∈ Set.Icc 0 1 ∧ x.xSu g ∈ Set.Icc 0 1 ∧ x.xSd g ∈ Set.Icc 0 1) := rfl
+      (∀ g : G, x.xOn g ∈ Set.Icc 0 1 ∧ x.xSu g ∈ Set.Icc 0 1 ∧ x.xSd g ∈ Set.Icc 0 1) := by rfl
 
 @[simp, grind =] lemma isRelaxedCommitment_iff {G : Type*} (x : GenCommitment G) :
     IsRelaxedCommitment x ↔
@@ -484,13 +483,13 @@ abbrev GenDispatch (G : Type*) : Type _ := G → ℝ × ℝ
 namespace GenDispatch
 variable {G : Type*}
 /-- Constructs a `GenDispatch G` from active and reactive generation vectors. -/
-def mkGen (pGen qGen : G → ℝ) : GenDispatch G := fun g ↦ (pGen g, qGen g)
+@[expose] def mkGen (pGen qGen : G → ℝ) : GenDispatch G := fun g ↦ (pGen g, qGen g)
 /-- Active power output $p_g$ of generator `g`. -/
-def pGen (d : GenDispatch G) (g : G) : ℝ := (d g).1
+@[expose] def pGen (d : GenDispatch G) (g : G) : ℝ := (d g).1
 /-- Reactive power output $q_g$ of generator `g`. -/
-def qGen (d : GenDispatch G) (g : G) : ℝ := (d g).2
-@[simp, grind =] lemma pGen_mkGen (p q : G → ℝ) (g : G) : pGen (mkGen p q) g = p g := rfl
-@[simp, grind =] lemma qGen_mkGen (p q : G → ℝ) (g : G) : qGen (mkGen p q) g = q g := rfl
+@[expose] def qGen (d : GenDispatch G) (g : G) : ℝ := (d g).2
+@[simp, grind =] lemma pGen_mkGen (p q : G → ℝ) (g : G) : pGen (mkGen p q) g = p g := by rfl
+@[simp, grind =] lemma qGen_mkGen (p q : G → ℝ) (g : G) : qGen (mkGen p q) g = q g := by rfl
 end GenDispatch
 
 /-- Load active and reactive consumption vector $(p_\ell, q_\ell)_{\ell \in \mathcal{L}}$. -/
@@ -499,13 +498,13 @@ abbrev LoadDispatch (L : Type*) : Type _ := L → ℝ × ℝ
 namespace LoadDispatch
 variable {L : Type*}
 /-- Constructs a `LoadDispatch L` from active and reactive load vectors. -/
-def mkLoad (pLoad qLoad : L → ℝ) : LoadDispatch L := fun l ↦ (pLoad l, qLoad l)
+@[expose] def mkLoad (pLoad qLoad : L → ℝ) : LoadDispatch L := fun l ↦ (pLoad l, qLoad l)
 /-- Active power consumption $p_\ell$ of load `l`. -/
-def pLoad (d : LoadDispatch L) (l : L) : ℝ := (d l).1
+@[expose] def pLoad (d : LoadDispatch L) (l : L) : ℝ := (d l).1
 /-- Reactive power consumption $q_\ell$ of load `l`. -/
-def qLoad (d : LoadDispatch L) (l : L) : ℝ := (d l).2
-@[simp, grind =] lemma pLoad_mkLoad (p q : L → ℝ) (l : L) : pLoad (mkLoad p q) l = p l := rfl
-@[simp, grind =] lemma qLoad_mkLoad (p q : L → ℝ) (l : L) : qLoad (mkLoad p q) l = q l := rfl
+@[expose] def qLoad (d : LoadDispatch L) (l : L) : ℝ := (d l).2
+@[simp, grind =] lemma pLoad_mkLoad (p q : L → ℝ) (l : L) : pLoad (mkLoad p q) l = p l := by rfl
+@[simp, grind =] lemma qLoad_mkLoad (p q : L → ℝ) (l : L) : qLoad (mkLoad p q) l = q l := by rfl
 end LoadDispatch
 
 /-- Joint market allocation $(f, d_G, d_L, x)$ combining branch flows, generator dispatch, load
@@ -526,13 +525,13 @@ lemma welfareObjective_def {E G L : Type*} [Fintype G] [Fintype L]
     (πL : L → ℝ → ℝ) (πG : G → ℝ × ℝ × ℝ × ℝ → ℝ) (alloc : MarketAllocation E G L) :
     welfareObjective πL πG alloc = (∑ l : L, πL l (alloc.2.2.1.pLoad l)) +
       (∑ g : G, πG g (alloc.2.1.pGen g, alloc.2.2.2.xOn g,
-        alloc.2.2.2.xSu g, alloc.2.2.2.xSd g)) := rfl
+        alloc.2.2.2.xSu g, alloc.2.2.2.xSd g)) := by rfl
 
 @[simp, grind =] lemma welfareObjective_apply {E G L : Type*} [Fintype G] [Fintype L]
     (πL : L → ℝ → ℝ) (πG : G → ℝ × ℝ × ℝ × ℝ → ℝ)
     (f : BranchFlow E) (dG : GenDispatch G) (dL : LoadDispatch L) (x : GenCommitment G) :
     welfareObjective πL πG (f, dG, dL, x) = (∑ l : L, πL l (dL.pLoad l)) +
-      (∑ g : G, πG g (dG.pGen g, x.xOn g, x.xSu g, x.xSd g)) := rfl
+      (∑ g : G, πG g (dG.pGen g, x.xOn g, x.xSu g, x.xSd g)) := by rfl
 
 /-- Nodal active power balance
 $\sum_{km \in \delta(k)} P_{km} = \sum_{g \in \mathcal{G}_k} p_g - \sum_{\ell \in \mathcal{L}_k}
@@ -662,7 +661,7 @@ lemma optimalWelfareValue_def {B E G L : Type*} [Fintype E] [Fintype G] [Fintype
     (PL : Set (LoadDispatch L)) (PG : GenCommitment G → Set (GenDispatch G))
     (πL : L → ℝ → ℝ) (πG : G → ℝ × ℝ × ℝ × ℝ → ℝ) :
     optimalWelfareValue net Q PL PG πL πG =
-      sSup (welfareObjective πL πG '' {alloc | IsWelfareFeasible net Q PL PG alloc}) := rfl
+      sSup (welfareObjective πL πG '' {alloc | IsWelfareFeasible net Q PL PG alloc}) := by rfl
 
 /-- **Optimal welfare monotonicity under power-flow relaxation**: if $Q_1 \subseteq Q_2$, the
 $Q_1$-problem is feasible (`Nonempty`), and the $Q_2$-welfare objective image is bounded above
@@ -693,16 +692,16 @@ noncomputable def acReactiveRev (bp : BranchParams) (vk vm θk θm : ℝ) : ℝ 
 
 @[simp, grind =] lemma acActiveFwd_apply (bp : BranchParams) (vk vm θk θm : ℝ) :
     acActiveFwd bp vk vm θk θm = bp.gFF * vk ^ 2 + bp.gFT * vk * vm * Real.cos (θk - θm) +
-      bp.bFT * vk * vm * Real.sin (θk - θm) := rfl
+      bp.bFT * vk * vm * Real.sin (θk - θm) := by rfl
 @[simp, grind =] lemma acActiveRev_apply (bp : BranchParams) (vk vm θk θm : ℝ) :
     acActiveRev bp vk vm θk θm = bp.gTT * vm ^ 2 + bp.gTF * vk * vm * Real.cos (θk - θm) -
-      bp.bTF * vk * vm * Real.sin (θk - θm) := rfl
+      bp.bTF * vk * vm * Real.sin (θk - θm) := by rfl
 @[simp, grind =] lemma acReactiveFwd_apply (bp : BranchParams) (vk vm θk θm : ℝ) :
     acReactiveFwd bp vk vm θk θm = -bp.bFF * vk ^ 2 + bp.bFT * vk * vm * Real.cos (θk - θm) -
-      bp.gFT * vk * vm * Real.sin (θk - θm) := rfl
+      bp.gFT * vk * vm * Real.sin (θk - θm) := by rfl
 @[simp, grind =] lemma acReactiveRev_apply (bp : BranchParams) (vk vm θk θm : ℝ) :
     acReactiveRev bp vk vm θk θm = -bp.bTT * vm ^ 2 + bp.bTF * vk * vm * Real.cos (θk - θm) +
-      bp.gTF * vk * vm * Real.sin (θk - θm) := rfl
+      bp.gTF * vk * vm * Real.sin (θk - θm) := by rfl
 
 /-- Polar AC-OPF witness predicate: voltage magnitudes $|V_k|$ and phase angles $\theta_k$ satisfy
 bus voltage limits, branch phase-angle difference bounds, exact polar power-flow equations, and
@@ -736,7 +735,7 @@ def acFlowRegion {B E G L : Type*} (net : PowerNetwork B E G L) : Set (BranchFlo
   {f | ∃ v θ : B → ℝ, IsACPolarWitness net v θ f}
 
 lemma acFlowRegion_def {B E G L : Type*} (net : PowerNetwork B E G L) :
-    acFlowRegion net = {f | ∃ v θ : B → ℝ, IsACPolarWitness net v θ f} := rfl
+    acFlowRegion net = {f | ∃ v θ : B → ℝ, IsACPolarWitness net v θ f} := by rfl
 
 @[simp, grind =] lemma mem_acFlowRegion_iff {B E G L : Type*} (net : PowerNetwork B E G L)
     (f : BranchFlow E) :
@@ -797,23 +796,23 @@ theorem isBounded_acFlowRegion {B E G L : Type*} [Finite E]
 /-- Concrete non-degenerate two-bus, single-branch lossless inductive power network (`Fin 2` buses,
 `Unit` branch from `0` to `1`, unit voltage magnitude `vMin = vMax = 1`, susceptances `1`,
 phase-angle limit `π / 2`, and current-squared limit `4`). -/
-noncomputable def twoBusNet : PowerNetwork (Fin 2) Unit Empty Empty :=
+@[expose] noncomputable def twoBusNet : PowerNetwork (Fin 2) Unit Empty Empty :=
   PowerNetwork.ofPolarBounds (fun _ ↦ 0) (fun _ ↦ 1) Empty.elim Empty.elim (fun _ ↦ 1) (fun _ ↦ 1)
     (fun _ ↦
       { gFF := 0, gFT := 0, gTF := 0, gTT := 0, bFF := 1, bFT := 1, bTF := 1, bTT := 1
         maxAngleDiff := Real.pi / 2, maxCurrentSq := 4 })
 
 /-- Zero-angle AC-feasible branch flow `(0, 0, 0, 0)` on `twoBusNet`. -/
-def twoBusZeroFlow : BranchFlow Unit :=
+@[expose] def twoBusZeroFlow : BranchFlow Unit :=
   BranchFlow.mkFlow (fun _ ↦ 0) (fun _ ↦ 0) (fun _ ↦ 0) (fun _ ↦ 0)
 
 /-- Quarter-turn (`θ₀ - θ₁ = π / 2`) AC-feasible branch flow `(1, -1, -1, -1)` on `twoBusNet`. -/
-def twoBusQuarterTurnFlow : BranchFlow Unit :=
+@[expose] def twoBusQuarterTurnFlow : BranchFlow Unit :=
   BranchFlow.mkFlow (fun _ ↦ 1) (fun _ ↦ -1) (fun _ ↦ -1) (fun _ ↦ -1)
 
 /-- Midpoint branch flow `(1/2, -1/2, -1/2, -1/2)` between `twoBusZeroFlow` and
 `twoBusQuarterTurnFlow`. -/
-noncomputable def twoBusMidFlow : BranchFlow Unit :=
+@[expose] noncomputable def twoBusMidFlow : BranchFlow Unit :=
   (1 / 2 : ℝ) • twoBusZeroFlow + (1 / 2 : ℝ) • twoBusQuarterTurnFlow
 
 /-- `twoBusZeroFlow` belongs to `acFlowRegion twoBusNet`. -/
@@ -874,22 +873,22 @@ abbrev JabrLiftedState (B E : Type*) : Type _ :=
 namespace JabrLiftedState
 variable {B E : Type*}
 /-- Branch flow component $f$ of a lifted Jabr state. -/
-def flow (w : JabrLiftedState B E) : BranchFlow E := w.1
+@[expose] def flow (w : JabrLiftedState B E) : BranchFlow E := w.1
 /-- Squared-voltage vector $v^{(2)}$ of a lifted Jabr state. -/
-def vSq (w : JabrLiftedState B E) : B → ℝ := w.2.1
+@[expose] def vSq (w : JabrLiftedState B E) : B → ℝ := w.2.1
 /-- Cosine lifting vector $c$ of a lifted Jabr state. -/
-def cLift (w : JabrLiftedState B E) : E → ℝ := w.2.2.1
+@[expose] def cLift (w : JabrLiftedState B E) : E → ℝ := w.2.2.1
 /-- Sine lifting vector $s$ of a lifted Jabr state. -/
-def sLift (w : JabrLiftedState B E) : E → ℝ := w.2.2.2
+@[expose] def sLift (w : JabrLiftedState B E) : E → ℝ := w.2.2.2
 
 @[simp, grind =] lemma flow_mk (f : BranchFlow E) (vSq : B → ℝ) (c s : E → ℝ) :
-    flow (f, vSq, c, s) = f := rfl
+    flow (f, vSq, c, s) = f := by rfl
 @[simp, grind =] lemma vSq_mk (f : BranchFlow E) (vSq : B → ℝ) (c s : E → ℝ) :
-    JabrLiftedState.vSq (f, vSq, c, s) = vSq := rfl
+    JabrLiftedState.vSq (f, vSq, c, s) = vSq := by rfl
 @[simp, grind =] lemma cLift_mk (f : BranchFlow E) (vSq : B → ℝ) (c s : E → ℝ) :
-    cLift (f, vSq, c, s) = c := rfl
+    cLift (f, vSq, c, s) = c := by rfl
 @[simp, grind =] lemma sLift_mk (f : BranchFlow E) (vSq : B → ℝ) (c s : E → ℝ) :
-    sLift (f, vSq, c, s) = s := rfl
+    sLift (f, vSq, c, s) = s := by rfl
 end JabrLiftedState
 
 /-- Linear Jabr sending-end active power flow $P_{km}$. -/
@@ -904,13 +903,13 @@ def jabrReactiveRev (bp : BranchParams) (vSqM c s : ℝ) : ℝ :=
   -bp.bTT * vSqM + bp.bTF * c + bp.gTF * s
 
 @[simp, grind =] lemma jabrActiveFwd_apply (bp : BranchParams) (vSqK c s : ℝ) :
-    jabrActiveFwd bp vSqK c s = bp.gFF * vSqK + bp.gFT * c + bp.bFT * s := rfl
+    jabrActiveFwd bp vSqK c s = bp.gFF * vSqK + bp.gFT * c + bp.bFT * s := by rfl
 @[simp, grind =] lemma jabrActiveRev_apply (bp : BranchParams) (vSqM c s : ℝ) :
-    jabrActiveRev bp vSqM c s = bp.gTT * vSqM + bp.gTF * c - bp.bTF * s := rfl
+    jabrActiveRev bp vSqM c s = bp.gTT * vSqM + bp.gTF * c - bp.bTF * s := by rfl
 @[simp, grind =] lemma jabrReactiveFwd_apply (bp : BranchParams) (vSqK c s : ℝ) :
-    jabrReactiveFwd bp vSqK c s = -bp.bFF * vSqK + bp.bFT * c - bp.gFT * s := rfl
+    jabrReactiveFwd bp vSqK c s = -bp.bFF * vSqK + bp.bFT * c - bp.gFT * s := by rfl
 @[simp, grind =] lemma jabrReactiveRev_apply (bp : BranchParams) (vSqM c s : ℝ) :
-    jabrReactiveRev bp vSqM c s = -bp.bTT * vSqM + bp.bTF * c + bp.gTF * s := rfl
+    jabrReactiveRev bp vSqM c s = -bp.bTT * vSqM + bp.bTF * c + bp.gTF * s := by rfl
 
 /-- Exact bridge between the polar AC equations and the linear Jabr equations under the polar-lift
 maps `ProperCone.polarLiftDiag`, `ProperCone.polarLiftCos`, and `-ProperCone.polarLiftSin`. -/
@@ -1003,7 +1002,7 @@ def jabrFlowRegion {B E G L : Type*} (net : PowerNetwork B E G L) : Set (BranchF
   JabrLiftedState.flow '' jabrLiftedRegion net
 
 lemma jabrFlowRegion_def {B E G L : Type*} (net : PowerNetwork B E G L) :
-    jabrFlowRegion net = JabrLiftedState.flow '' jabrLiftedRegion net := rfl
+    jabrFlowRegion net = JabrLiftedState.flow '' jabrLiftedRegion net := by rfl
 
 @[simp, grind =] lemma mem_jabrFlowRegion_iff {B E G L : Type*} (net : PowerNetwork B E G L)
     (f : BranchFlow E) :
@@ -1026,7 +1025,8 @@ def jabrLinearRelaxRegion {B E G L : Type*} (net : PowerNetwork B E G L) :
 /-- `jabrLiftedRegion net` is contained in its linear relaxation `jabrLinearRelaxRegion net`. -/
 theorem jabrLiftedRegion_subset_jabrLinearRelaxRegion {B E G L : Type*}
     (net : PowerNetwork B E G L) :
-    jabrLiftedRegion net ⊆ jabrLinearRelaxRegion net := fun _ hw ↦ hw.1
+    jabrLiftedRegion net ⊆ jabrLinearRelaxRegion net := fun w hw ↦
+  (mem_jabrLinearRelaxRegion_iff net w).mpr hw.1
 
 /-- **Exact relaxation inclusion $\mathcal{Q}^{\text{AC}} \subseteq \mathcal{Q}^{\text{Jabr}}$**:
 when $v_k^{(2),\min} \le (V_k^{\min})^2$, $(V_k^{\max})^2 \le v_k^{(2),\max}$, and
@@ -1250,7 +1250,7 @@ def dcFlowRegion {B E G L : Type*} (net : PowerNetwork B E G L) : Set (BranchFlo
   {f | ∃ θ : B → ℝ, IsDCWitness net θ f}
 
 lemma dcFlowRegion_def {B E G L : Type*} (net : PowerNetwork B E G L) :
-    dcFlowRegion net = {f | ∃ θ : B → ℝ, IsDCWitness net θ f} := rfl
+    dcFlowRegion net = {f | ∃ θ : B → ℝ, IsDCWitness net θ f} := by rfl
 
 @[simp, grind =] lemma mem_dcFlowRegion_iff {B E G L : Type*} (net : PowerNetwork B E G L)
     (f : BranchFlow E) :

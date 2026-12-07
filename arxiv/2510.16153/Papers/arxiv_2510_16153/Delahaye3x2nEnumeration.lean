@@ -30,11 +30,13 @@ Establishes:
    `gfDenominatorPoly_mul_congruentCutSeries_ne`).
 2. Complete proof of Delahaye's formula $2^{n + 1} - n - 1$ for $3 \times 2n$ cuts ($n \ge 1$,
    `rectSymCongruentCutCount_three_even`, `gridAutCongruentCutCount_three_even`,
-   `rectSymCongruentCutCount_three_six`), proved under standard Lean axioms.
+   `rectSymCongruentCutCount_three_six`), together with the $n = 0$ boundary separation
+   (`rectSymCongruentCutCount_three_zero_ne`, `gridAutCongruentCutCount_three_zero_ne`), proved
+   under standard Lean axioms.
 
 ## Source correspondence
 - `decoupage.tex` (`arXiv:2510.16153v2`): Introduction (lines
-  70–82, Delahaye's formula; lines 213–238, Theorem and OEIS terms) and "The grammar" (331–358).
+  75–81, Delahaye's formula; lines 213–238, Theorem 1 and OEIS terms) and "The grammar" (331–358).
 -/
 
 public section
@@ -227,31 +229,13 @@ lemma graham3RectSymCutCount_def (n : ℕ) :
 private lemma grahamCut_eq_iff3 {m n : ℕ} (M₁ M₂ : Matrix (Fin m) (Fin n) (Fin 2)) :
     grahamCut M₁ = grahamCut M₂ ↔ M₁ = M₂ ∨ M₁ = complementMatrix M₂ := by
   simp only [grahamCut_def, Sym2.eq_iff]
-  constructor
-  · rintro (⟨h0, _⟩ | ⟨h0, _⟩)
-    · left; ext i j
-      rcases fin2_cases'' (M₁ i j) with h1 | h1 <;> rcases fin2_cases'' (M₂ i j) with h2 | h2
-      · rw [h1, h2]
-      · have hm := Finset.ext_iff.mp h0 (i, j)
-        simp only [mem_zeroCells, h1, h2, true_iff] at hm
-        cases hm
-      · have hm := Finset.ext_iff.mp h0 (i, j)
-        simp only [mem_zeroCells, h1, h2, iff_true] at hm
-        cases hm
-      · rw [h1, h2]
-    · right; ext i j
-      rcases fin2_cases'' (M₁ i j) with h1 | h1 <;> rcases fin2_cases'' (M₂ i j) with h2 | h2
-      · have hm := Finset.ext_iff.mp h0 (i, j)
-        simp only [mem_zeroCells, mem_oneCells, h1, h2, true_iff] at hm
-        cases hm
-      · simp [h1, h2]
-      · simp [h1, h2]
-      · have hm := Finset.ext_iff.mp h0 (i, j)
-        simp only [mem_zeroCells, mem_oneCells, h1, h2, iff_true] at hm
-        cases hm
-  · rintro (rfl | rfl)
-    · exact Or.inl ⟨rfl, rfl⟩
-    · exact Or.inr ⟨zeroCells_complementMatrix M₂, oneCells_complementMatrix M₂⟩
+  refine ⟨?_, fun h ↦ h.elim (fun e ↦ e ▸ Or.inl ⟨rfl, rfl⟩) fun e ↦
+    e ▸ Or.inr ⟨zeroCells_complementMatrix M₂, oneCells_complementMatrix M₂⟩⟩
+  rintro (⟨h0, _⟩ | ⟨h0, _⟩) <;> [left; right] <;> ext i j <;>
+    have hm := (Finset.ext_iff.mp h0 (i, j)).symm <;>
+    simp only [mem_zeroCells, mem_oneCells] at hm <;>
+    (rcases fin2_cases'' (M₁ i j) with h1 | h1 <;> rcases fin2_cases'' (M₂ i j) with h2 | h2 <;>
+      simp_all [complementMatrix_apply])
 
 private lemma mapCutIso_grahamCut3 {m n : ℕ} (σ : rectGridGraph m n ≃g rectGridGraph m n)
     (M : Matrix (Fin m) (Fin n) (Fin 2)) :
@@ -1462,7 +1446,7 @@ theorem graham3RectSymCutCount_eq {n : ℕ} (hn : 0 < n) :
        obtain ⟨c, hc⟩ := exists_graham3RectSym_canonMatrix hn M
        exact ⟨c, (Quotient.sound hc).symm⟩⟩)).symm
 
-/-- **Delahaye's $3 \times 2n$ Formula** (`decoupage.tex`, lines 72–79): for every $n \ge 1$, the
+/-- **Delahaye's $3 \times 2n$ Formula** (`decoupage.tex`, lines 75–81): for every $n \ge 1$, the
 number of connected congruent cuts of a $3 \times 2n$ grid modulo rectangle dihedral symmetries is
 $2^{n + 1} - n - 1$. -/
 theorem rectSymCongruentCutCount_three_even {n : ℕ} (hn : 0 < n) :
@@ -1477,6 +1461,29 @@ theorem gridAutCongruentCutCount_three_even {n : ℕ} (hn : 0 < n) :
   rw [gridAutCongruentCutCount_three_eq_rectSymCongruentCutCount,
     rectSymCongruentCutCount_three_even hn]
 
+/-- At $n = 0$, the $3 \times 0$ grid is empty and admits $0$ congruent connected cuts modulo
+rectangle dihedral symmetries, whereas Delahaye's expression $2^{n+1} - n - 1$ evaluates to $1$
+(`decoupage.tex`, lines 75–81), showing that the positivity hypothesis `0 < n` is necessary. -/
+theorem rectSymCongruentCutCount_three_zero_ne :
+    rectSymCongruentCutCount 3 (2 * 0) = 0 ∧
+      rectSymCongruentCutCount 3 (2 * 0) ≠ 2 ^ (0 + 1) - 0 - 1 := by
+  have hempty : IsEmpty (congruentGridCuts 3 0) := ⟨fun P ↦ by
+    have hcard : #(congruentGridCuts 3 0) = 0 :=
+      (congruentCutCount_def 3 0).symm.trans (congruentCutCount_zero_right 3)
+    rw [Finset.card_eq_zero] at hcard; exact (Finset.eq_empty_iff_forall_notMem.mp hcard P.1) P.2⟩
+  have hqempty : IsEmpty (Quotient (rectSymSetoid 3 0)) :=
+    ⟨fun q ↦ Quotient.inductionOn q hempty.false⟩
+  have hzero : rectSymCongruentCutCount 3 (2 * 0) = 0 := by
+    simp [rectSymCongruentCutCount_def]
+  exact ⟨hzero, by rw [hzero]; decide⟩
+
+/-- At $n = 0$, `gridAutCongruentCutCount 3 (2 * 0) = 0`, whereas $2^{0+1} - 0 - 1 = 1$. -/
+theorem gridAutCongruentCutCount_three_zero_ne :
+    gridAutCongruentCutCount 3 (2 * 0) = 0 ∧
+      gridAutCongruentCutCount 3 (2 * 0) ≠ 2 ^ (0 + 1) - 0 - 1 := by
+  rw [gridAutCongruentCutCount_three_eq_rectSymCongruentCutCount]
+  exact rectSymCongruentCutCount_three_zero_ne
+
 /-- At $3 \times 6$ ($n = 3$), there are exactly $12$ symmetry classes of connected congruent grid
 cuts (`rectSymCongruentCutCount 3 6 = 12`). -/
 theorem rectSymCongruentCutCount_three_six : rectSymCongruentCutCount 3 6 = 12 := by
@@ -1485,4 +1492,3 @@ theorem rectSymCongruentCutCount_three_six : rectSymCongruentCutCount 3 6 = 12 :
 end DelahayeThreeByTwoN
 
 end Papers.arxiv_2510_16153
-

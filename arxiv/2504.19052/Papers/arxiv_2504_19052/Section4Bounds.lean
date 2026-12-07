@@ -39,8 +39,8 @@ Formalizes Section 4.2 (`main.tex` lines 588–726) of Herbert Batte,
 ## Source correspondence
 
 From `main.tex` (`arXiv:2504.19052v1`), Section 4.2 (lines 588–726):
-Lemma 4.1 (`\label{lem4.1p}`) and linear forms $\tau_1$, $\tau_2$
-(`\eqref{eq4.1p}`–`\eqref{eq4.3p}`).
+Lemma 4.1 and linear forms $\tau_1$, $\tau_2$
+(equations (4.2)–(4.4)).
 
 ## Formalization notes
 

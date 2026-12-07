@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gregory Wheeler, "Function-coherent
-   gambles", arXiv:2503.01855 (v1), https://arxiv.org/abs/2503.01855. Original paper copyright
+   gambles", arXiv:2503.01855 (v2), https://arxiv.org/abs/2503.01855. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ public import Papers.arxiv_2503_01855.Representation
 # Function-Coherent Intertemporal Discounting
 
 This module formalizes Section 6 of Gregory Wheeler, *"Function-coherent gambles"*
-(`arXiv:2503.01855v1`), covering effective utility `v(x, t) = u(D(t) x)`, preservation of
+(`arXiv:2503.01855v2`), covering effective utility `v(x, t) = u(D(t) x)`, preservation of
 monotonicity and function-coherence under positive discount factors, time-translation invariance
 of exponential discounting, and the six discounting regimes with their worked preference-reversal
 and business-cycle examples:
@@ -73,7 +73,7 @@ and business-cycle examples:
 
 ## Source correspondence
 
-Corresponds to `wheeler28.tex` (`arXiv:2503.01855v1`), Section 6:
+Corresponds to `wheeler28.tex` (`arXiv:2503.01855v2`), Section 6:
 
 - General effective utility `v(x, t) = u(D(t) x)` and `D_t` (`wheeler28.tex:266-286`):
   `effectiveUtility`, `strictMono_effectiveUtility_of_pos`,

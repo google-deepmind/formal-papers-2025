@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaetano Agazzotti, Jean-Philippe Aguilar,
    "Fast and explicit European option pricing under tempered stable processes", arXiv:2510.01211
-   (v1), https://arxiv.org/abs/2510.01211. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2510.01211. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ import TauCeti.MeasureTheory.Measure.WithDensity
 # Double-Sided Tempered Stable Distributions, Continuity, and Particular Cases
 
 Formalization of Sections 2.2.2, 2.3, and 2.4 (`sections/2_ts_distributions.tex`) of Agazzotti
-and Aguilar (`arXiv:2510.01211v1`) under standard Lean axioms, building on the one-sided tempered
+and Aguilar (`arXiv:2510.01211v2`) under standard Lean axioms, building on the one-sided tempered
 stable theory and cosine integral bounds in `Papers.arxiv_2510_01211.OneSidedDistributions`:
 
 - **Double-sided tempered stable laws** (`tsMeasure`, `tsProcess`, `tsDensity`): convolution
@@ -59,7 +59,7 @@ stable theory and cosine integral bounds in `Papers.arxiv_2510_01211.OneSidedDis
 
 ## Formalization Notes
 
-- In `sections/2_ts_distributions.tex` (`\eqref{eq:char_BG}`, line 370, `arXiv:2510.01211v1`), the
+- In `sections/2_ts_distributions.tex` (`\eqref{eq:char_BG}`, line 370, `arXiv:2510.01211v2`), the
   displayed bilateral gamma characteristic function prints $(\lambda_- / (\lambda_+ + \mathrm{i}
   u))^{\alpha_-}$ in the second factor rather than $(\lambda_- / (\lambda_- + \mathrm{i}
   u))^{\alpha_-}$. `charFun_bgMeasure` establishes the true formula, and

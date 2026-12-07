@@ -1,5 +1,7 @@
 # Explore-then-Commit for Nonstationary Linear Bandits with Latent Dynamics
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of the mathematical definitions, lemmas, propositions, claims,
 corollaries, and main theorems of Sunmook Choi, Yahya Sattar, Yassir Jedra, Maryam Fazel, and
 Sarah Dean, *Explore-then-Commit for Nonstationary Linear Bandits with Latent Dynamics*

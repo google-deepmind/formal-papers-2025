@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ray Li, Nikhil Shagrithaya, "Near-Optimal
-   List-Recovery of Linear Code Families", arXiv:2502.13877 (v1),
+   List-Recovery of Linear Code Families", arXiv:2502.13877 (v2),
    https://arxiv.org/abs/2502.13877. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import TauCeti.InformationTheory.Coding.Matrix
 # Section 3: List-Recovery of Random Linear Codes
 
 This module formalizes Section 3 and Theorem 1.1 of Ray Li and Nikhil Shagrithaya, *Near-Optimal
-List-Recovery of Linear Code Families* (`arXiv:2502.13877v1`, lines 82–102 and 247–317):
+List-Recovery of Linear Code Families* (`arXiv:2502.13877v2`, lines 82–102 and 247–317):
 
 1. Subspace list-recovery output list-size bound (Lemma 3.2 `\label{lem:tamo23}`, lines 258–262):
    `lemma_3_2_tamo_subspace_list_size` and `isListRecoverable_of_subspace_dim_le`.
@@ -67,7 +67,7 @@ List-Recovery of Linear Code Families* (`arXiv:2502.13877v1`, lines 82–102 and
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2502.13877v1`), Theorem 1.1
+* `main.tex` (`arXiv:2502.13877v2`), Theorem 1.1
   (`\label{thm:main-1}`, lines 88–91) and Section 3 (`\label{sec:list-rec-rlcs}`, lines 247–317):
   Theorem 3.1,
   Lemma 3.2,

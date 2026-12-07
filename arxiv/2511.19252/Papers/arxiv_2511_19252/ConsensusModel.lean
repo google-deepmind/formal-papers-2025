@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Angela Monti, Fasma Diele, "Exponential
-   Consensus through Z-Control in High-Order Multi-Agent Systems", arXiv:2511.19252 (v1),
-   https://arxiv.org/abs/2511.19252v1. Original paper copyright (c) 2025 the author(s), licensed
+   Consensus through Z-Control in High-Order Multi-Agent Systems", arXiv:2511.19252 (v2),
+   https://arxiv.org/abs/2511.19252v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -57,7 +57,7 @@ In particular, `k = 0` models first-order systems, `k = 1` models second-order s
 
 ## Source correspondence
 
-Corresponds to `arXiv:2511.19252v1`, Section 2 and Section 3.1:
+Corresponds to `arXiv:2511.19252v2`, Section 2 and Section 3.1:
 - Section 2, Equation `(2.1)` (`\eqref{k-order_system}`) and weight-balanced Laplacian discussion
   (p. 3): `IsKthOrderConsensusSol`, `sum_interaction_eq_zero_of_isWeightBalanced`,
   `sum_neg_outLaplacian_smul_sub_eq`, `isWeightBalanced_iff_neg_outLaplacian_row_col_sum`.

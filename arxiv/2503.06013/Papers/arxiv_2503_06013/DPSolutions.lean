@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nobutaka Nakazono, "Solutions to an
    autonomous discrete KdV equation via Painlevé-type ordinary difference equations",
-   arXiv:2503.06013 (v1), https://arxiv.org/abs/2503.06013v1. Original paper copyright (c) 2026
+   arXiv:2503.06013 (v4), https://arxiv.org/abs/2503.06013v4. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 # Discrete Painlevé Transcendent Solutions to the Autonomous Discrete KdV Equation
 
 This module formalizes Theorem 2.2 of Nobutaka Nakazono's paper
-(`arXiv:2503.06013v1`), constructing discrete Painlevé transcendent (dP) solutions to the
+(`arXiv:2503.06013v4`), constructing discrete Painlevé transcendent (dP) solutions to the
 autonomous discrete KdV equation `isAutonomousDKdV (ε_half ^ 2)` from $A_6^{(1)}$- and
 $A_5^{(1)}$-surface type $q$-Painlevé systems and exhibiting explicit complex witnesses confirming
 joint non-vacuity. All results are proved unconditionally under standard Lean axioms.

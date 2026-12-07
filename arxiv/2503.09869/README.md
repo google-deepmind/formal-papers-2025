@@ -1,5 +1,7 @@
 # Computing the Saturation Throughput for Heterogeneous p-CSMA in a General Wireless Network (`arXiv:2503.09869v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, lemmas, theorems, algorithmic analysis,
 worked 3-node conflict-graph derivation, and network utility optimization framework from
 Faezeh Dehghan Tarzjani and Bhaskar Krishnamachari, *"Computing the Saturation Throughput for

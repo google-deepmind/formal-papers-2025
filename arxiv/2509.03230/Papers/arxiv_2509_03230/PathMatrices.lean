@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Silvia Noschese, Lothar Reichel, "Network
-   connectivity analysis via shortest paths", arXiv:2509.03230 (v1),
+   connectivity analysis via shortest paths", arXiv:2509.03230 (v2),
    https://arxiv.org/abs/2509.03230. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Order
 
 This module formalizes Sections 1–2 of
 Silvia Noschese and Lothar Reichel, *"Network connectivity analysis via shortest paths"*
-(`arXiv:2509.03230v1`), on finite directed graphs (`Digraph V`) using canonical `Mathlib`,
+(`arXiv:2509.03230v2`), on finite directed graphs (`Digraph V`) using canonical `Mathlib`,
 `TauCeti`, and `PaperLib` carriers:
 
 1. **Adjacency matrices, irreducibility, walk counts, communicability, and shortest paths**:
@@ -52,7 +52,7 @@ Silvia Noschese and Lothar Reichel, *"Network connectivity analysis via shortest
 
 ## Source correspondence
 
-- `paperR5_after_galley_proof.tex` (`arXiv:2509.03230v1`):
+- `paperR5_after_galley_proof.tex` (`arXiv:2509.03230v2`):
   `\label{s1}` (lines 95–170), `\label{d_G}` (lines 215–230), `\label{fnnz}` (lines 275–295),
   `\label{fnnz2}` (lines 297–305), `\label{fnnz3}` (lines 309–324), `\label{fnnz5}`
   (lines 329–338), and `\label{rmk_1}` (lines 400–408).

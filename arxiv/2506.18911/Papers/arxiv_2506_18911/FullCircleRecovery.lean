@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: I. V. Anikin,
-   "Complexity of Radon transforms", arXiv:2506.18911 (v2),
+   "Complexity of Radon transforms", arXiv:2506.18911 (v3),
    https://arxiv.org/abs/2506.18911 (DOI: 10.54546/NaturalSciRev.100501).
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
 This module formalizes full-circle inversion recovery, component decomposition, and restricted-angle
 antisymmetric nonvanishing from Sections 2 and 5 of I. V. Anikin, *Complexity of Radon transforms*
-(`arXiv:2506.18911v2`, *Natural Sci.Rev.* 2 (2025) 5, 100501):
+(`arXiv:2506.18911v3`, *Natural Sci.Rev.* 2 (2025) 5, 100501):
 1. Antipodal derivative oddness (`deriv_radonTransform2D_add_pi`) and exact cancellation of the
    antisymmetric boundary term over the full angular range $\varphi \in [0, 2\pi)$
    (`radonInvAntiSymm_fullAngleMeasure`).
@@ -487,7 +487,7 @@ private lemma integrable_hadamardFpInvSq_radon
   exact (integrable_const Bfp).mono' (aestronglyMeasurable_hadamardFpInvSq_radon f x μ)
     (Eventually.of_forall fun φ ↦ hBfp φ ⟪radonDir φ, x⟫_ℝ)
 
-/-- Real part of `radonInvSymm` (lines 617–619 of `arXiv:2506.18911v2`):
+/-- Real part of `radonInvSymm` (lines 617–619 of `arXiv:2506.18911v3`):
 $\mathrm{Re} F_S(x)$ is determined solely by $\mathrm{Re} \mathcal{R}[f]$. -/
 theorem re_radonInvSymm_eq
     (f : 𝓢(EuclideanSpace ℝ (Fin 2), ℂ)) (μ : Measure ℝ) [IsFiniteMeasure μ]
@@ -512,7 +512,7 @@ theorem re_radonInvSymm_eq
   simp_rw [← hs_pt]
   exact re_hadamardFpInvSq_of_contDiff (s.smooth 2) s.integrable
 
-/-- Imaginary part of `radonInvSymm` (lines 617–619 of `arXiv:2506.18911v2`):
+/-- Imaginary part of `radonInvSymm` (lines 617–619 of `arXiv:2506.18911v3`):
 $\mathrm{Im} F_S(x)$ is determined solely by $\mathrm{Im} \mathcal{R}[f]$. -/
 theorem im_radonInvSymm_eq
     (f : 𝓢(EuclideanSpace ℝ (Fin 2), ℂ)) (μ : Measure ℝ) [IsFiniteMeasure μ]
@@ -547,7 +547,7 @@ private lemma deriv_complex_im_eq {g : ℝ → ℂ} (hg : Differentiable ℝ g) 
   change deriv (Complex.imCLM ∘ g) t = (deriv g t).im
   simpa using ((Complex.imCLM.hasFDerivAt.comp t (hg t).hasDerivAt.hasFDerivAt).hasDerivAt).deriv
 
-/-- Real part of `radonInvAntiSymm` (lines 617–619 of `arXiv:2506.18911v2`):
+/-- Real part of `radonInvAntiSymm` (lines 617–619 of `arXiv:2506.18911v3`):
 $\mathrm{Re} F_A(x)$ depends solely on $\partial_\tau \mathrm{Im} \mathcal{R}[f]$. -/
 theorem re_radonInvAntiSymm_eq
     (f : 𝓢(EuclideanSpace ℝ (Fin 2), ℂ)) (μ : Measure ℝ) [IsFiniteMeasure μ]
@@ -582,7 +582,7 @@ theorem re_radonInvAntiSymm_eq
         (contDiff_radonTransform2D_slice f φ).differentiable (by simp)
       exact (deriv_complex_im_eq hg ⟪radonDir φ, x⟫_ℝ).symm))
 
-/-- Imaginary part of `radonInvAntiSymm` (lines 617–619 of `arXiv:2506.18911v2`):
+/-- Imaginary part of `radonInvAntiSymm` (lines 617–619 of `arXiv:2506.18911v3`):
 $\mathrm{Im} F_A(x)$ depends solely on $\partial_\tau \mathrm{Re} \mathcal{R}[f]$. -/
 theorem im_radonInvAntiSymm_eq
     (f : 𝓢(EuclideanSpace ℝ (Fin 2), ℂ)) (μ : Measure ℝ) [IsFiniteMeasure μ]

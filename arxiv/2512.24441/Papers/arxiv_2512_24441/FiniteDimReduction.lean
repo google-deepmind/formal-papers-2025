@@ -46,7 +46,7 @@ Corollary 3.3 (`cor:3.3`).
 * Section 3 (`lem:3.2`, `prop:3.1`, `cor:3.3`, lines 310–369)
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set Topology
 open scoped BoundedContinuousFunction ENNReal NNReal
@@ -58,11 +58,12 @@ attribute [local instance] seqComplexMetricSpace
 /-! ### Finite-dimensional projections on `ℕ → ℂ` -/
 
 /-- The projection `π_l : (ℕ → ℂ) → (Fin l → ℂ)` onto the first `l` coordinates. -/
+@[expose]
 def finProj (l : ℕ) (t : ℕ → ℂ) : Fin l → ℂ :=
   fun i ↦ t i.1
 
 @[simp]
-lemma finProj_apply (l : ℕ) (t : ℕ → ℂ) (i : Fin l) : finProj l t i = t i.1 := rfl
+lemma finProj_apply (l : ℕ) (t : ℕ → ℂ) (i : Fin l) : finProj l t i = t i.1 := by rfl
 
 lemma continuous_finProj (l : ℕ) : Continuous (finProj l) :=
   continuous_pi fun i ↦ continuous_apply i.1
@@ -76,7 +77,7 @@ noncomputable def finProjMeasure (l : ℕ) (η : ProbabilityMeasure (ℕ → ℂ
   η.map (finProj l)
 
 lemma finProjMeasure_def (l : ℕ) (η : ProbabilityMeasure (ℕ → ℂ)) :
-    finProjMeasure l η = η.map (finProj l) := rfl
+    finProjMeasure l η = η.map (finProj l) := by rfl
 
 lemma continuous_finProjMeasure (l : ℕ) : Continuous (finProjMeasure l) :=
   ProbabilityMeasure.continuous_map (continuous_finProj l)
@@ -90,7 +91,7 @@ def finProjRestrict {m l : ℕ} (hml : m ≤ l) (x : Fin l → ℂ) : Fin m → 
   fun i ↦ x ⟨i.1, lt_of_lt_of_le i.2 hml⟩
 
 lemma finProjRestrict_comp_finProj {m l : ℕ} (hml : m ≤ l) (t : ℕ → ℂ) :
-    finProjRestrict hml (finProj l t) = finProj m t := rfl
+    finProjRestrict hml (finProj l t) = finProj m t := by rfl
 
 lemma finProjRestrict_lipschitz {m l : ℕ} (hml : m ≤ l) :
     LipschitzWith 1 (finProjRestrict hml) := by
@@ -359,7 +360,7 @@ noncomputable def finProjBorelMap {W : Type*} [TopologicalSpace W] [MeasurableSp
 @[simp]
 lemma finProjBorelMap_apply {W : Type*} [TopologicalSpace W] [MeasurableSpace W]
     {𝔑 : Set (ProbabilityMeasure W)} (l : ℕ) (h : BorelMeasureMap 𝔑 (ℕ → ℂ)) (η : 𝔑) :
-    finProjBorelMap l h η = finProjMeasure l (h η) := rfl
+    finProjBorelMap l h η = finProjMeasure l (h η) := by rfl
 
 lemma measurable_continuous_to_probabilityMeasure {α : Type*} [TopologicalSpace α]
     [MeasurableSpace α] [OpensMeasurableSpace α]

@@ -50,20 +50,20 @@ Calculus with Application to Interval Differential Equations* (`arXiv:2511.21696
 
 Corresponds to `New_interval_operator.tex` (L142–569):
 - L144–159: `RI`, `RI.c`, `RI.w`, `RI.ofCR`, `RI.singleton_notMem_range_toRealInterval`.
-- `\label{TOrder}` (L164–213): `RI.instLinearOrder`, `RI.phi`, `RI.le_iff_phi_nonpos`,
+- Definition 2.1 (L164–213): `RI.instLinearOrder`, `RI.phi`, `RI.le_iff_phi_nonpos`,
   `example_orderings_phi`.
-- `\label{defpreceq}`–L252: `RI.preceq`, `RI.prec`, `RI.preceq_le`, `RI.exists_le_not_preceq`,
+- Definition 2.4–L252: `RI.preceq`, `RI.prec`, `RI.preceq_le`, `RI.exists_le_not_preceq`,
   `RI.subinterval`, `RI.ssubinterval`, `RI.eq_tfae`.
-- `\label{d2}`–`\label{prob2.12}` (L260–388): addition, `RI.existsUnique_endpoints_add`,
+- Definition 2.9–Proposition 2.12 (L260–388): addition, `RI.existsUnique_endpoints_add`,
   `RI.existsUnique_zero`, `RI.existsUnique_neg`, `RI.add_vs_mooreAdd`, `example_add_moore`.
-- `\label{d21}`–`\label{exSM}` (L392–563): scalar multiplication, `RI.existsUnique_endpoints_smul`,
+- Definition 2.14–Example 2.20 (L392–563): scalar multiplication, `RI.existsUnique_endpoints_smul`,
   `RI.instModuleReal`, `RI.smul_le_smul_of_nonneg`, `RI.smul_le_smul_of_nonpos`,
   `RI.neg_eq_neg_one_smul`, `RI.finset_linearCombination`, `RI.smul_vs_mooreSmul`,
   `example_smul_moore`.
 
 ## Formalization Notes
 
-None in Subsections 2.1–2.2.2 (`arXiv:2511.21696v1`). (Note that Proposition `\label{p2}` (5)
+None in Subsections 2.1–2.2.2 (`arXiv:2511.21696v1`). (Note that Proposition 2.16 (5)
 uses strict `k < 0` for order reversal and `k ≥ 0` for order preservation, with equality at
 `k = 0` giving `0 • a = 0 = 0 • b`.)
 -/
@@ -141,10 +141,10 @@ theorem w_pos (a : RI) : 0 < a.w := by
 theorem w_ne_zero (a : RI) : a.w ≠ 0 := a.w_pos.ne'
 
 theorem lo_eq_c_sub_w (a : RI) : a.lo = a.c - a.w := by
-  rw [c_def, w_def]; ring
+  rw [a.c_def, a.w_def]; ring
 
 theorem hi_eq_c_add_w (a : RI) : a.hi = a.c + a.w := by
-  rw [c_def, w_def]; ring
+  rw [a.c_def, a.w_def]; ring
 
 /-- Construct an interval `⟨c; w⟩ = [c - w, c + w]` from center `c` and positive radius `w`. -/
 @[expose]
@@ -318,13 +318,13 @@ theorem preceq_trans {a b c : RI} (hab : a ≼ b) (hbc : b ≼ c) : a ≼ c :=
 theorem preceq_antisymm {a b : RI} (hab : a ≼ b) (hba : b ≼ a) : a = b :=
   ext_cr (le_antisymm hab.1 hba.1) (le_antisymm hab.2 hba.2)
 
-/-- Lemma `\label{lem2.8}`: `a ≼ b` implies `a ≤ b`. -/
+/-- Lemma 2.5: `a ≼ b` implies `a ≤ b`. -/
 theorem preceq_le {a b : RI} (h : a ≼ b) : a ≤ b := by
   rcases h.1.lt_or_eq with hlt | heq
   · exact Or.inl hlt
   · exact Or.inr ⟨heq, h.2⟩
 
-/-- Strictness witness for Lemma `\label{lem2.8}`: `[0, 4] ≤ [2, 3]` yet
+/-- Strictness witness for Lemma 2.5: `[0, 4] ≤ [2, 3]` yet
 `¬ ([0, 4] ≼ [2, 3])`. -/
 theorem exists_le_not_preceq : ∃ a b : RI, a ≤ b ∧ ¬ (a ≼ b) := by
   refine ⟨⟨0, 4, by norm_num⟩, ⟨2, 3, by norm_num⟩, ?_, ?_⟩
@@ -415,10 +415,10 @@ theorem add_c (a b : RI) : (a + b).c = a.c + b.c := ofCR_c _ _ _
 theorem add_w (a b : RI) : (a + b).w = a.w * b.w := ofCR_w _ _ _
 
 @[simp]
-theorem zero_c : (0 : RI).c = 0 := ofCR_c _ _ _
+theorem zero_c : (0 : RI).c = 0 := ofCR_c 0 1 zero_lt_one
 
 @[simp]
-theorem zero_w : (0 : RI).w = 1 := ofCR_w _ _ _
+theorem zero_w : (0 : RI).w = 1 := ofCR_w 0 1 zero_lt_one
 
 @[simp]
 theorem zero_lo : (0 : RI).lo = -1 := by rw [lo_eq_c_sub_w, zero_c, zero_w]; norm_num
@@ -427,10 +427,10 @@ theorem zero_lo : (0 : RI).lo = -1 := by rw [lo_eq_c_sub_w, zero_c, zero_w]; nor
 theorem zero_hi : (0 : RI).hi = 1 := by rw [hi_eq_c_add_w, zero_c, zero_w]; norm_num
 
 @[simp]
-theorem neg_c (a : RI) : (-a).c = -a.c := ofCR_c _ _ _
+theorem neg_c (a : RI) : (-a).c = -a.c := ofCR_c (-a.c) a.w⁻¹ (inv_pos.mpr a.w_pos)
 
 @[simp]
-theorem neg_w (a : RI) : (-a).w = a.w⁻¹ := ofCR_w _ _ _
+theorem neg_w (a : RI) : (-a).w = a.w⁻¹ := ofCR_w (-a.c) a.w⁻¹ (inv_pos.mpr a.w_pos)
 
 @[simp]
 theorem sub_c (a b : RI) : (a - b).c = a.c - b.c := ofCR_c _ _ _
@@ -439,10 +439,12 @@ theorem sub_c (a b : RI) : (a - b).c = a.c - b.c := ofCR_c _ _ _
 theorem sub_w (a b : RI) : (a - b).w = a.w / b.w := ofCR_w _ _ _
 
 @[simp]
-theorem smul_c (k : ℝ) (a : RI) : (k • a).c = k * a.c := ofCR_c _ _ _
+theorem smul_c (k : ℝ) (a : RI) : (k • a).c = k * a.c :=
+  ofCR_c (k * a.c) (a.w ^ k) (Real.rpow_pos_of_pos a.w_pos k)
 
 @[simp]
-theorem smul_w (k : ℝ) (a : RI) : (k • a).w = a.w ^ k := ofCR_w _ _ _
+theorem smul_w (k : ℝ) (a : RI) : (k • a).w = a.w ^ k :=
+  ofCR_w (k * a.c) (a.w ^ k) (Real.rpow_pos_of_pos a.w_pos k)
 
 theorem add_def (a b : RI) : a + b = ofCR (a.c + b.c) (a.w * b.w) (mul_pos a.w_pos b.w_pos) :=
   rfl
@@ -451,7 +453,7 @@ theorem smul_def (k : ℝ) (a : RI) :
     k • a = ofCR (k * a.c) (a.w ^ k) (Real.rpow_pos_of_pos a.w_pos k) :=
   rfl
 
-/-- Explicit endpoint formula for `a + b` (Lemma following `\label{d2}`). -/
+/-- Explicit endpoint formula for `a + b` (Lemma following Definition 2.9). -/
 theorem existsUnique_endpoints_add (a b : RI) :
     ∃! c : RI, c = a + b ∧
       c.lo = (2 * (a.lo + a.hi + b.lo + b.hi) - (a.hi - a.lo) * (b.hi - b.lo)) / 4 ∧
@@ -495,7 +497,7 @@ noncomputable instance instAddCommGroup : AddCommGroup RI where
     · simp only [smul_w, neg_w]
       rw [Int.cast_negSucc, Real.rpow_neg a.w_pos.le]; push_cast; rfl
 
-/-- Ordered additive group instance (`\label{p1}` (5)–(6)). -/
+/-- Ordered additive group instance (Proposition 2.11 (5)–(6)). -/
 instance instIsOrderedAddMonoid : IsOrderedAddMonoid RI where
   add_le_add_left a b hab c := by
     rcases hab with hlt | ⟨heq, hw⟩
@@ -503,21 +505,26 @@ instance instIsOrderedAddMonoid : IsOrderedAddMonoid RI where
     · exact Or.inr ⟨by simp [heq], by
         simpa [add_w] using mul_le_mul_of_nonneg_right hw c.w_pos.le⟩
 
-/-- Proposition `\label{p1}` (3): unique additive identity `⟨0; 1⟩ = [-1, 1]`. -/
+/-- Proposition 2.11 (3): unique additive identity `⟨0; 1⟩ = [-1, 1]`. -/
 theorem existsUnique_zero :
-    ∃! z : RI, z = ofCR 0 1 zero_lt_one ∧ ∀ a : RI, a + z = a :=
-  ⟨0, ⟨rfl, add_zero⟩, fun _ h ↦ h.1⟩
+    (∃! z : RI, ∀ a : RI, a + z = a) ∧
+      (0 : RI) = ofCR 0 1 zero_lt_one ∧ (0 : RI) = ⟨-1, 1, by norm_num⟩ ∧
+      ∀ a : RI, a + (0 : RI) = a :=
+  ⟨⟨0, add_zero, fun z hz ↦ (zero_add z).symm.trans (hz 0)⟩,
+    rfl, RI.ext (by simp) (by simp), add_zero⟩
 
-/-- Proposition `\label{p1}` (4): unique additive inverse `-a = ⟨-a_c; a_w⁻¹⟩`. -/
+/-- Proposition 2.11 (4): unique additive inverse `-a = ⟨-a_c; a_w⁻¹⟩`. -/
 theorem existsUnique_neg (a : RI) :
-    ∃! e : RI, a + e = 0 ∧ e = ofCR (-a.c) a.w⁻¹ (inv_pos.mpr a.w_pos) :=
-  ⟨-a, ⟨add_neg_cancel a, rfl⟩, fun _ he ↦ he.2⟩
+    (∃! e : RI, a + e = 0) ∧ a + (-a) = 0 ∧
+      -a = ofCR (-a.c) a.w⁻¹ (inv_pos.mpr a.w_pos) :=
+  ⟨⟨-a, add_neg_cancel a, fun _ he ↦ eq_neg_of_add_eq_zero_right he⟩,
+    add_neg_cancel a, rfl⟩
 
-/-- Proposition `\label{p1}` (5): `a + c ≤ b + c ↔ a ≤ b`. -/
+/-- Proposition 2.11 (5): `a + c ≤ b + c ↔ a ≤ b`. -/
 theorem add_le_add_iff_right_p1 (a b c : RI) : a + c ≤ b + c ↔ a ≤ b :=
   add_le_add_iff_right c
 
-/-- Proposition `\label{p1}` (6): `a ≤ b → c ≤ d → a + c ≤ b + d`. -/
+/-- Proposition 2.11 (6): `a ≤ b → c ≤ d → a + c ≤ b + d`. -/
 theorem add_le_add_p1 {a b c d : RI} (hab : a ≤ b) (hcd : c ≤ d) : a + c ≤ b + d :=
   add_le_add hab hcd
 
@@ -551,7 +558,7 @@ private theorem realIntervalSSubset_of_mid_eq_rad_lt {I J : RealInterval}
   · rw [I.lo_eq_mid_sub_rad, J.lo_eq_mid_sub_rad, hmid]; linarith
   · rw [I.hi_eq_mid_add_rad, J.hi_eq_mid_add_rad, hmid]; linarith
 
-/-- Proposition `\label{prob2.12}` comparing `c = a + b` with Moore addition `d = a ⊕ b`
+/-- Proposition 2.12 comparing `c = a + b` with Moore addition `d = a ⊕ b`
 (`RealInterval.add`). -/
 theorem add_vs_mooreAdd (a b : RI) :
     let c := (a + b).toRealInterval
@@ -587,7 +594,7 @@ theorem add_vs_mooreAdd (a b : RI) :
       mul_pos (sub_pos.mpr hgt) (mul_pos haw hbw)
     linarith
 
-/-- Numerical example following Proposition `\label{prob2.12}`. -/
+/-- Numerical example following Proposition 2.12. -/
 theorem example_add_moore :
     let a : RI := ⟨-5, -1, by norm_num⟩
     let b₁ : RI := ⟨1, 3, by norm_num⟩
@@ -614,7 +621,7 @@ theorem example_add_moore :
   · ext <;> simp [RealInterval.add_lo, RealInterval.add_hi] <;> norm_num
   · ext <;> simp [RealInterval.add_lo, RealInterval.add_hi] <;> norm_num
 
-/-- Explicit endpoint formula for `k • a` (Lemma following `\label{d21}`). -/
+/-- Explicit endpoint formula for `k • a` (Lemma following Definition 2.14). -/
 theorem existsUnique_endpoints_smul (k : ℝ) (a : RI) :
     ∃! c : RI, c = k • a ∧ c.lo = k * a.c - a.w ^ k ∧ c.hi = k * a.c + a.w ^ k :=
   ⟨k • a, ⟨rfl, rfl, rfl⟩, fun _ hc ↦ hc.1⟩
@@ -637,7 +644,7 @@ noncomputable instance instModuleReal : Module ℝ RI where
     · simp [Real.rpow_add a.w_pos]
   zero_smul a := by apply ext_cr <;> simp
 
-/-- Proposition `\label{p2}` (5), non-negative scalar case. -/
+/-- Proposition 2.16 (5), non-negative scalar case. -/
 theorem smul_le_smul_of_nonneg {k : ℝ} (hk : 0 ≤ k) {a b : RI} (hab : a ≤ b) :
     k • a ≤ k • b := by
   rcases hab with hlt | ⟨heq, hw⟩
@@ -647,7 +654,7 @@ theorem smul_le_smul_of_nonneg {k : ℝ} (hk : 0 ≤ k) {a b : RI} (hab : a ≤ 
   · exact Or.inr ⟨by simp [heq], by
       simpa [smul_w] using Real.rpow_le_rpow a.w_pos.le hw hk⟩
 
-/-- Proposition `\label{p2}` (5), negative scalar case. -/
+/-- Proposition 2.16 (5), negative scalar case. -/
 theorem smul_le_smul_of_nonpos {k : ℝ} (hk : k < 0) {a b : RI} (hab : a ≤ b) :
     k • b ≤ k • a := by
   rcases hab with hlt | ⟨heq, hw⟩
@@ -658,12 +665,12 @@ theorem smul_le_smul_of_nonpos {k : ℝ} (hk : k < 0) {a b : RI} (hab : a ≤ b)
     exact inv_anti₀ (Real.rpow_pos_of_pos a.w_pos _)
       (Real.rpow_le_rpow a.w_pos.le hw (neg_pos.mpr hk).le)
 
-/-- Remark `\label{rem1}`: `-a = (-1 : ℝ) • a`. -/
+/-- Remark 2.17: `-a = (-1 : ℝ) • a`. -/
 theorem neg_eq_neg_one_smul (a : RI) : -a = (-1 : ℝ) • a := by
-  apply ext_cr <;> simp
+  apply ext_cr <;> simp [neg_c a, neg_w a]
 
 /-- Finite linear combination formula `\sum_{i \in s} k_i \bar a_i` (Proposition following
-`\label{rem1}`). -/
+Remark 2.17). -/
 theorem finset_linearCombination {ι : Type*} (s : Finset ι) (k : ι → ℝ) (a : ι → RI) :
     ∑ i ∈ s, k i • a i =
       ofCR (∑ i ∈ s, k i * (a i).c) (∏ i ∈ s, (a i).w ^ k i)
@@ -675,7 +682,7 @@ theorem finset_linearCombination {ι : Type*} (s : Finset ι) (k : ι → ℝ) (
       rw [Finset.sum_insert hi, ih]
       apply ext_cr <;> simp [Finset.sum_insert hi, Finset.prod_insert hi]
 
-/-- Proposition `\label{prop2.20}` comparing `c = k • a` with Moore scalar multiplication
+/-- Proposition 2.19 comparing `c = k • a` with Moore scalar multiplication
 `d = k ⊙ a` (`RealInterval.smul`). -/
 theorem smul_vs_mooreSmul (k : ℝ) (a : RI) :
     let c := (k • a).toRealInterval
@@ -698,7 +705,7 @@ theorem smul_vs_mooreSmul (k : ℝ) (a : RI) :
   · refine realIntervalSSubset_of_mid_eq_rad_lt (hmid_c.trans hmid_d.symm) ?_
     rwa [hrad_c, hrad_d]
 
-/-- Numerical verification of all 34 cases in Example `\label{exSM}` for `a₁ = [-2, -1]`,
+/-- Numerical verification of all 34 cases in Example 2.20 for `a₁ = [-2, -1]`,
 `a₂ = [1, 5]`, and `a₃ = [1, 9]`. -/
 theorem example_smul_moore :
     let a₁ : RI := ⟨-2, -1, by norm_num⟩

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikolai Antonov, Prěmysl Šůcha, Mikoláš
    Janota, Jan Hůla, "Minimizing the Weighted Number of Tardy Jobs: Data-Driven Heuristic for
-   Single-Machine Scheduling", arXiv:2508.13703 (v1), https://arxiv.org/abs/2508.13703, DOI:
+   Single-Machine Scheduling", arXiv:2508.13703 (v2), https://arxiv.org/abs/2508.13703, DOI:
    https://doi.org/10.1016/j.cor.2025.107281. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 Formalizes completion-time list agreement, tardy-weight duality, Pinedo's optimal EDD theorem
 (Section 4, lines 244–245), Case-1 counterexamples and optimal-weight equivalences for Theorem 1
 (`\label{the:reduction_theorem}`), iterated multi-job problem reduction, and Algorithm 2
-(`\label{alg:ILP}`, `Refine`, Section 4.2, lines 307–324) of Antonov et al. (`arXiv:2508.13703v1`).
+(`\label{alg:ILP}`, `Refine`, Section 4.2, lines 307–324) of Antonov et al. (`arXiv:2508.13703v2`).
 See `Papers/arxiv-2508.13703/README.md` (`## Formalization Notes`) for Theorem 1.
 -/
 

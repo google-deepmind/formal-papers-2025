@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tommaso Lando, Mohammed Es-Salih Benjrada,
    "A new class of tests for convex-ordered families based on expected order statistics",
-   arXiv:2501.14075 (v1), https://arxiv.org/abs/2501.14075,
+   arXiv:2501.14075 (v2), https://arxiv.org/abs/2501.14075,
    DOI: https://doi.org/10.1214/25-EJS2398.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -31,11 +31,11 @@ import TauCeti.Probability.Distributions.Weibull.Quantile
 import TauCeti.Probability.Quantile
 
 /-!
-# Formal Counterexamples to Statement Discrepancies in `arXiv:2501.14075v1`
+# Formal Counterexamples to Statement Discrepancies in `arXiv:2501.14075v2`
 
 This module formalizes four mathematical counterexamples on genuine continuous probability
 measures (and sharp amended statements where applicable) corresponding to the four statement
-discrepancies identified in `manuscript.tex` (`arXiv:2501.14075v1`):
+discrepancies identified in `manuscript.tex` (`arXiv:2501.14075v2`):
 
 1. **Erratum 1 (`manuscript.tex:361`, Theorem 2 part 2):** The monotonicity inequality for the
    lower test $T_{m,p}^{G-}$ is stated with the inequality reversed ($P(T^-(\mathbb{F}_n) \ge c^-)

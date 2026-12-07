@@ -1,19 +1,21 @@
 # Online Reinforcement Learning via Sparse Gaussian Mixture Model Q-Functions
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of the mathematical definitions, proposition,
 variational identities, Riemannian geometry and gradient structure, algorithmic update schemes,
 and analytical benchmark parameter comparisons of:
 
 - **Authors**: Minh Vu, Konstantinos Slavakis
 - **Title**: *Online Reinforcement Learning via Sparse Gaussian Mixture Model Q-Functions*
-- **Version**: `arXiv:2509.14585v1`
+- **Version**: `arXiv:2509.14585v3`
 
 ## Source & Attribution
 
 - **Title**: *Online reinforcement learning via sparse Gaussian mixture model Q-functions*
 - **Author(s)**: Minh Vu, Konstantinos Slavakis
 - **Copyright**: Copyright © 2026 Minh Vu, Konstantinos Slavakis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.14585 (`arXiv:2509.14585v1`); arXiv cs.LG (2026)
+- **Source**: https://arxiv.org/abs/2509.14585 (`arXiv:2509.14585v3`); arXiv cs.LG (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

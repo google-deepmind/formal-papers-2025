@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yongsheng Chen, Wei Guo, Qi Tang, Xinghui
    Zhong, "Reduced-Order Modeling of Hamiltonian Dynamics Based on Symplectic Neural Networks",
-   arXiv:2508.11911, https://arxiv.org/abs/2508.11911, DOI: https://doi.org/10.1137/25m1791238.
-   Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   arXiv:2508.11911v2, https://arxiv.org/abs/2508.11911, DOI: https://doi.org/10.1137/25m1791238.
+   Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,9 +19,9 @@ import TauCeti.Analysis.Calculus.Gradient
 /-!
 # Unified Symplectic ROM Training Losses, Multi-Step Unrolling, and Noise Stability
 
-Formalization of Section 4.3 (lines 1317–1427, `\label{eq:loss-rom}`–`\label{eq:loss-ham-new}`) of
+Formalization of Section 4.3 (lines 1317–1427, equations `(4.9)`–`(4.15)`) of
 Yongsheng Chen, Wei Guo, Qi Tang, and Xinghui Zhong, *Reduced-Order Modeling of Hamiltonian
-Dynamics Based on Symplectic Neural Networks* (`arXiv:2508.11911`,
+Dynamics Based on Symplectic Neural Networks* (`arXiv:2508.11911v2`,
 `ex_article.tex`) under standard Lean axioms, together with
 global Lipschitz perturbation bounds for HénonNets, symplectic autoencoders, and multi-step losses
 under additive input noise, plus a joint intended-domain non-vacuity witness.
@@ -46,6 +46,8 @@ under additive input noise, plus a joint intended-domain non-vacuity witness.
   `Papers.arxiv_2508_11911.romMultiStepLoss_eq_printedRomMultiStepLoss_add`,
   `Papers.arxiv_2508_11911.not_printedRomMultiStepLoss_one_eq_romOneStepLoss`.
 - **Lipschitz noise stability & intended-domain witness**:
+  `Papers.arxiv_2508_11911.lipschitzWith_henonLayer`,
+  `Papers.arxiv_2508_11911.lipschitzWith_henonLayerInv`,
   `Papers.arxiv_2508_11911.lipschitzWith_henonComp`,
   `Papers.arxiv_2508_11911.lipschitzWith_henonCompInv`,
   `Papers.arxiv_2508_11911.lipschitzWith_symplecticEncoder`,
@@ -58,7 +60,7 @@ under additive input noise, plus a joint intended-domain non-vacuity witness.
 
 ## Source correspondence
 
-- Section 4.3 (lines 1317–1427, `\label{eq:loss-rom}`–`\label{eq:loss-ham-new}`):
+- Section 4.3 (lines 1317–1427, equations `(4.9)`–`(4.15)`):
   `Papers.arxiv_2508_11911.romOneStepLoss`,
   `Papers.arxiv_2508_11911.hamiltonianConservationLoss`,
   `Papers.arxiv_2508_11911.romTotalLoss`,
@@ -80,9 +82,9 @@ under additive input noise, plus a joint intended-domain non-vacuity witness.
   `Papers.arxiv_2508_11911.not_printedRomMultiStepLoss_one_eq_romOneStepLoss`) and
   complete-horizon losses (`Papers.arxiv_2508_11911.romMultiStepLoss`,
   `Papers.arxiv_2508_11911.hamiltonianMultiStepLoss`) are formalized.
-- **Hamiltonian notation (lines 1354–1358)**: `\label{eq:loss-ham}` alternates `\tilde{H}` and `H`
+- **Hamiltonian notation (lines 1354–1358)**: `(4.10)` alternates `\tilde{H}` and `H`
   for the full-order Hamiltonian `H : ℝ^{2n} → ℝ`.
-- **Unnormalized norms (lines 1345–1387)**: `\label{eq:loss-rom}`–`\label{eq:loss-ham-new}` sum
+- **Unnormalized norms (lines 1345–1387)**: `(4.9)`–`(4.15)` sum
   unsquared Euclidean norms `‖·‖_2` without `1 / (T + 1)` or `1 / T` normalization factors.
 -/
 
@@ -209,7 +211,7 @@ theorem romTotalLoss_nonneg [Fintype ι] (H : EuclideanSpace ℝ ι → ℝ) {la
     0 ≤ romTotalLoss f_enc f_dec f_flow H lam1 lam2 T x :=
   add_nonneg (mul_nonneg h1 (romOneStepLoss_nonneg _ _ _ T x))
     (mul_nonneg h2 (hamiltonianConservationLoss_nonneg _ _ _ H T x))
-@[simp, grind =] theorem romOneStepLoss_eq_zero_iff [Fintype ι] {T : ℕ}
+@[grind =] theorem romOneStepLoss_eq_zero_iff [Fintype ι] {T : ℕ}
     {x : Fin (T + 1) → EuclideanSpace ℝ ι} : romOneStepLoss f_enc f_dec f_flow T x = 0 ↔
       (∀ i : Fin (T + 1), f_dec (f_enc (x i)) = x i) ∧
         (∀ i : Fin T, f_dec (f_flow (f_enc (x i.castSucc))) = x i.succ) := by
@@ -217,7 +219,7 @@ theorem romTotalLoss_nonneg [Fintype ι] (H : EuclideanSpace ℝ ι → ℝ) {la
     (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _) (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _),
     sum_norm_sub_eq_zero_iff, sum_norm_sub_eq_zero_iff]
   exact and_congr ⟨fun h i ↦ (h i).symm, fun h i ↦ (h i).symm⟩ Iff.rfl
-@[simp, grind =] theorem hamiltonianConservationLoss_eq_zero_iff {H : EuclideanSpace ℝ ι → ℝ}
+@[grind =] theorem hamiltonianConservationLoss_eq_zero_iff {H : EuclideanSpace ℝ ι → ℝ}
     {T : ℕ} {x : Fin (T + 1) → EuclideanSpace ℝ ι} :
     hamiltonianConservationLoss f_enc f_dec f_flow H T x = 0 ↔
       (∀ i : Fin (T + 1), H (f_dec (f_enc (x i))) = H (x 0)) ∧

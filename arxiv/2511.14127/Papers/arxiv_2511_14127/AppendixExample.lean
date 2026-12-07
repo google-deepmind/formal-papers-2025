@@ -26,18 +26,18 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Example Towards the Exact Characterization (Example 1.2 & Appendix A)
+# Example Towards the Exact Characterization (Example 1.3 & Appendix A)
 
-This module formalizes Example 1.2 (`ex:conj`) and both claims of Appendix A (`clm:conj_exp` and
+This module formalizes Example 1.3 (`ex:conj`) and both claims of Appendix A (`clm:conj_exp` and
 the 3-local exact sampling claim): the symmetric distribution
 `P = U_{1/4}^n + 2^{-(n+1)} D_even - 2^{-(n+1)} D_odd`
-is not a mixture of `D_even`, `D_odd`, and dyadic product distributions `U_{a/2^d}^n` (for
-`n ≥ max 2 (2^d)`), yet can be sampled exactly by a 3-local function via the bitwise AND of
-`D_even` and `U^n`.
+is not a mixture of `D_even`, `D_odd`, and dyadic product distributions `U_{a/2^d}^n` (`a ≠ 2^(d-1)`
+when `d ≥ 1`, for `n ≥ max 3 (2^d + 1)`), yet can be sampled exactly by a 3-local function via the
+bitwise AND of `D_even` and `U^n`.
 
 ## Main definitions
 
-- `conjExampleDist`: the signed-perturbation distribution `P` of Example 1.2.
+- `conjExampleDist`: the signed-perturbation distribution `P` of Example 1.3.
 - `conjExampleSampler`: an explicit 3-local map sampling `conjExampleDist` exactly from `2n`
   uniform random bits.
 
@@ -786,11 +786,11 @@ private theorem sum_oddUniform_mul_chi_univ {n : ℕ} (hn : 1 ≤ n) :
 
 /-- Claim A.1 (`clm:conj_exp`): for `n ≥ max 3 (2^d + 1)`, the distribution `conjExampleDist n`
 cannot be written as a convex combination of `D_even`, `D_odd`, and dyadic product distributions
-`U_{a/2^d}^n` (`a ∈ {0, ..., 2^d}`, `a ≠ 2^{d-1}`). -/
+`U_{a/2^d}^n` (`a ∈ {0, ..., 2^d}`, `a ≠ 2^{d-1}` when `d ≥ 1`). -/
 theorem conjExampleDist_ne_mainMixture {d n : ℕ} (hn : max 3 (2 ^ d + 1) ≤ n)
     (c : Fin (2 ^ d + 1) → ℝ) (ce co : ℝ)
     (hc_nonneg : ∀ a, 0 ≤ c a) (hce : 0 ≤ ce) (hco : 0 ≤ co)
-    (hmid : ∀ h : 2 ^ (d - 1) < 2 ^ d + 1, c ⟨2 ^ (d - 1), h⟩ = 0)
+    (hmid : 1 ≤ d → ∀ h : 2 ^ (d - 1) < 2 ^ d + 1, c ⟨2 ^ (d - 1), h⟩ = 0)
     (hsum1 : (∑ a : Fin (2 ^ d + 1), c a) + ce + co = 1) :
     ∃ x : BitString n, (conjExampleDist n x).toReal ≠
       (∑ a : Fin (2 ^ d + 1), c a *
@@ -867,17 +867,17 @@ theorem conjExampleDist_ne_mainMixture {d n : ℕ} (hn : max 3 (2 ^ d + 1) ≤ n
   · subst hd0
     have hm1 := hmoment 1 (by omega) (by omega)
     have hm2 := hmoment 2 (by omega) (by omega)
-    have h0 : c 1 = 0 := hmid (by norm_num : 2 ^ (0 - 1) < 2 ^ 0 + 1)
+    have hc1 : 0 ≤ c 1 := hc_nonneg 1
     change ∑ a : Fin 2, c a * (1 - 2 * ((a : ℝ) / (2 : ℝ) ^ 0)) ^ 1 = (1 / 2 : ℝ) ^ 1 at hm1
     change ∑ a : Fin 2, c a * (1 - 2 * ((a : ℝ) / (2 : ℝ) ^ 0)) ^ 2 = (1 / 2 : ℝ) ^ 2 at hm2
-    simp only [Fin.sum_univ_two, h0] at hm1 hm2
+    simp only [Fin.sum_univ_two] at hm1 hm2
     norm_num at hm1 hm2
     linarith
   · by_cases hd1 : d = 1
     · subst hd1
       have hm1 := hmoment 1 (by omega) (by omega)
       have hm2 := hmoment 2 (by omega) (by omega)
-      have hmid_val : c 1 = 0 := hmid (by norm_num : 2 ^ (1 - 1) < 2 ^ 1 + 1)
+      have hmid_val : c 1 = 0 := hmid le_rfl (by norm_num : 2 ^ (1 - 1) < 2 ^ 1 + 1)
       change ∑ a : Fin 3, c a * (1 - 2 * ((a : ℝ) / (2 : ℝ) ^ 1)) ^ 1 = (1 / 2 : ℝ) ^ 1 at hm1
       change ∑ a : Fin 3, c a * (1 - 2 * ((a : ℝ) / (2 : ℝ) ^ 1)) ^ 2 = (1 / 2 : ℝ) ^ 2 at hm2
       simp only [Fin.sum_univ_three, hmid_val] at hm1 hm2
@@ -944,7 +944,7 @@ theorem conjExampleDist_ne_mainMixture {d n : ℕ} (hn : max 3 (2 ^ d + 1) ≤ n
               rw [hrest]
               simp only [w, Function.update_self]
               ring
-            rw [hsum_w, hmid midIdx.isLt]
+            rw [hsum_w, hmid (by omega) midIdx.isLt]
             linarith
           · have hk1 : 1 ≤ (k : ℕ) := by omega
             have hkn : (k : ℕ) < n := by
@@ -979,7 +979,7 @@ theorem conjExampleDist_ne_mainMixture {d n : ℕ} (hn : max 3 (2 ^ d + 1) ≤ n
         by_cases ha : a = midIdx
         · subst ha
           rw [ite_eq_right_iff.mpr (fun hc => absurd hc hmid_ne_qtr)]
-          exact hmid midIdx.isLt
+          exact hmid (by omega) midIdx.isLt
         · have := congrFun hw_eq a
           simpa [w, Function.update_of_ne ha, e_qtr] using this
       -- Now evaluate `chi Finset.univ` to get the contradiction `1/2^n = 1/2^(n-1)`.

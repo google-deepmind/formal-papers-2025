@@ -27,6 +27,7 @@ sources:
     url: "https://arxiv.org/abs/2503.20203"
     source_category: "arxiv"
     arxiv: "2503.20203"
+    arxiv_version: "v1"
     doi: "10.1103/98q1-3yv8"
     language: "en"
     note: "arXiv open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)."

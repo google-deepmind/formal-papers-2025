@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Qingyu Song, Wei Lin, and Hong Xu, "Learning Provably Improves the Convergence of Gradient
-Descent", arXiv:2501.18092 (v1), https://arxiv.org/abs/2501.18092v1. Original paper copyright (c)
+Descent", arXiv:2501.18092 (v6), https://arxiv.org/abs/2501.18092v6. Original paper copyright (c)
 2025 Qingyu Song, Wei Lin, and Hong Xu, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -18,7 +18,7 @@ Problem formulation, coordinate-wise $L$-layer Math-L2O network, unrolled optimi
 detached Back-Propagation-Through-Time (BPTT) gradients, gradient descent training updates, and
 Section 4.1 convergence quantities from Sections 2 and 4.1 and Appendix A of Qingyu Song, Wei Lin,
 and Hong Xu, *"Learning Provably Improves the Convergence of Gradient Descent"*
-(`arXiv:2501.18092v1`).
+(`arXiv:2501.18092v6`).
 
 ## Main declarations
 

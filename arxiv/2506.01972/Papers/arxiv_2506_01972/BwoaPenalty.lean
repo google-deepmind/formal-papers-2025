@@ -18,8 +18,7 @@ public import Papers.arxiv_2506_01972.PrimalDecomp
 /-!
 # Penalty Reformulation P5 and Binary Whale Optimization Algorithm (BWOA, Algorithm 2)
 
-Formalization of Section IV-D (`\label{subsection-8}`,
-`\label{update-X1}`–`\label{update-D''}`, Algorithm 2 `\label{alg2:BWOA}`) of `arXiv:2506.01972v1`:
+Formalization of Section IV-D (Eqs. (43)–(54), Algorithm 2) of `arXiv:2506.01972v1`:
 - Penalty step function $H(x)$, the seven constraint violation families of Problem **P5**, the
   unscaled quadratic penalty sum `bwoaPenaltySum`, and the penalized fitness function `bwoaFitness`
   bridged to `Optimization.penalizedObj` and `Optimization.penaltyFeasibleSet` from
@@ -63,12 +62,12 @@ Formalization of Section IV-D (`\label{subsection-8}`,
 
 ## Source correspondence
 
-- `final.tex`, Section IV-D, `\label{update-X1}`–`\label{update-D''}`,
+- `final.tex`, Section IV-D, Eqs. (43)–(54),
   Algorithm 2. Note that `final.tex` line 438 writes `\lambda_m^n E_m^h`
   for `\lambda_m^n E_{m,n}^h` and line 439 writes `\sum_n \sum_m \lambda_m^n E_m^{ch}`; on
   binary flow-conserved offloading matrices these agree with `violUavEnergy` and `violHapEnergy`
   (`violUavEnergy_eq_literal_h2`, `violHapEnergy_eq_literal_h3`), directly reflecting constraints
-  `(\ref{c3})` and `(\ref{c4})` of **P4**.
+  Eqs. (24c) and (24d) of **P4**.
 
 ## Formalization Notes
 
@@ -464,14 +463,27 @@ theorem isP4Feasible_of_mem_penaltyFeasibleSet {B_u p_u n_0 p_h ε_h F_max_h E_m
   exact ⟨hobj m, by linarith, he m, hz m, hsoc m⟩
 
 /-- Sharpness witness for `violSocpLinear ≤ 0` vs `violSocpLinear < 0`: on the linear boundary
-`violSocpLinear = 0`, `bwoaPenaltySum` vanishes (`h_{m,7} = 0 ≤ 0`) while `IsP4Feasible`
-fails due to the strict inequality `0 < e - θ^0 + β + q - Θ μ - z` in Lemma 1.
--/
+`violSocpLinear = 0`, under strictly positive physical parameters, valid `δ`, positive `f`,
+and all four `λ`-independent SOCP conditions of `isP4Feasible_of_mem_penaltyFeasibleSet`,
+`bwoaPenaltySum` vanishes (`h_{m,7} = 0 ≤ 0`) while `IsP4Feasible` fails due to the strict
+inequality `0 < e - θ^0 + β + q - Θ μ - z` in Lemma 1. -/
 theorem exists_bwoaPenaltySum_eq_zero_not_isP4Feasible :
     ∃ (B_u p_u n_0 p_h ε_h F_max_h E_max_h H : ℝ)
       (gBar_u : Fin 1 → ℝ) (r_h ε_uav F_max_uav E_max_uav : Fin 1 → ℝ)
       (c L T_max α μ σ : Fin 1 → ℝ) (δ lam : Fin 1 → Fin 1 → ℝ) (f β e q z s : Fin 1 → ℝ),
-      IsBinaryMatrix lam ∧
+      0 < B_u ∧ 0 < p_u ∧ 0 < n_0 ∧ 0 < p_h ∧ 0 < ε_h ∧
+      0 < F_max_h ∧ 0 < E_max_h ∧ 0 < H ∧
+      (∀ m, 0 < gBar_u m) ∧ (∀ n, 0 < r_h n) ∧ (∀ n, 0 < ε_uav n) ∧
+      (∀ n, 0 < F_max_uav n) ∧ (∀ n, 0 < E_max_uav n) ∧
+      (∀ m, 0 < c m) ∧ (∀ m, 0 < L m) ∧ (∀ m, 0 < T_max m) ∧
+      (∀ m, 0 < α m ∧ α m < 1) ∧ (∀ m, 0 < σ m) ∧
+      IsBinaryMatrix δ ∧ IsSingleUavAssigned δ ∧ IsBinaryMatrix lam ∧ (∀ m, 0 < f m) ∧
+      (∀ m, cvarSocpObj (α m) (β m) (e m) (s m) ≤ 0) ∧
+      (∀ m, 0 ≤ e m) ∧
+      (∀ m, 0 < z m) ∧
+      (∀ m, cvarSocVector (q m) (lossTheta B_u p_u n_0 gBar_u L f m) (σ m) (z m) (s m) ∈
+        ProperCone.secondOrderCone (EuclideanSpace ℝ (Fin 3))) ∧
+      (∀ m, violSocpLinear B_u p_u n_0 gBar_u lam r_h c L f T_max μ β e q z m = 0) ∧
       bwoaPenaltySum B_u p_u n_0 p_h ε_h F_max_h E_max_h H gBar_u r_h ε_uav F_max_uav E_max_uav
         c L T_max μ δ lam f β e q z = 0 ∧
       ¬ IsP4Feasible B_u p_u n_0 p_h ε_h F_max_h E_max_h H gBar_u r_h ε_uav F_max_uav E_max_uav
@@ -485,29 +497,89 @@ theorem exists_bwoaPenaltySum_eq_zero_not_isP4Feasible :
   let s : Fin 1 → ℝ := fun _ ↦ 1
   let gBar_u : Fin 1 → ℝ := fun _ ↦ 1
   let r_h : Fin 1 → ℝ := fun _ ↦ 1
+  let ε_uav : Fin 1 → ℝ := fun _ ↦ 1
+  let F_max_uav : Fin 1 → ℝ := fun _ ↦ 100
+  let E_max_uav : Fin 1 → ℝ := fun _ ↦ 100
   let c : Fin 1 → ℝ := fun _ ↦ 1
   let L : Fin 1 → ℝ := fun _ ↦ 1
   let T_max : Fin 1 → ℝ := fun _ ↦ 100
   let α : Fin 1 → ℝ := fun _ ↦ 1 / 2
   let μ : Fin 1 → ℝ := fun _ ↦ 0
-  let σ : Fin 1 → ℝ := fun _ ↦ 0
+  let σ : Fin 1 → ℝ := fun _ ↦ 1
   let θ0 : Fin 1 → ℝ := lossThetaZero 1 1 1 gBar_u lam r_h c L f T_max
   let β : Fin 1 → ℝ := fun m ↦ θ0 m + 1
-  refine ⟨1, 1, 1, 1, 0, 100, 100, 10, gBar_u, r_h, fun _ ↦ 0, fun _ ↦ 100, fun _ ↦ 100,
-    c, L, T_max, α, μ, σ, δ, lam, f, β, e, q, z, s, ?_, ?_, ?_⟩
+  have hlog2_gt : (1 / 2 : ℝ) < Real.log 2 := by
+    have h := Real.add_one_lt_exp (show (-(1 / 2 : ℝ)) ≠ 0 by norm_num)
+    rw [Real.exp_neg] at h
+    have h1 : (1 / 2 : ℝ) < (Real.exp (1 / 2 : ℝ))⁻¹ := by linarith only [h]
+    have h2 : Real.exp (1 / 2 : ℝ) < 2 := by
+      have hmul := mul_lt_mul_of_pos_left h1 (Real.exp_pos (1 / 2 : ℝ))
+      rw [mul_inv_cancel₀ (Real.exp_pos _).ne'] at hmul
+      linarith only [hmul]
+    exact (Real.lt_log_iff_exp_lt (by norm_num)).mpr h2
+  have hθ0_val : ∀ m : Fin 1, θ0 m = -98 := fun m ↦ by
+    dsimp [θ0]
+    rw [lossThetaZero_def]
+    have hlam0 : (∑ n : Fin 1, lam m n * L m * f m / r_h n) = 0 := by
+      simp [lam]
+    have hlogb : Real.logb 2 (1 + 1 * gBar_u m / (1 * 1)) = 1 := by
+      have : 1 + 1 * gBar_u m / (1 * 1) = (2 : ℝ) := by dsimp [gBar_u]; norm_num
+      rw [this, Real.logb_self_eq_one (by norm_num)]
+    rw [hlam0, hlogb]
+    dsimp [L, f, c, T_max]
+    norm_num
+  have hviol0 : ∀ m : Fin 1,
+      violSocpLinear 1 1 1 gBar_u lam r_h c L f T_max μ β e q z m = 0 := fun m ↦ by
+    rw [violSocpLinear_def]
+    change -e m + θ0 m - β m - q m + lossTheta 1 1 1 gBar_u L f m * μ m + z m = 0
+    dsimp [e, β, q, μ, z]
+    ring
+  refine ⟨1, 1, 1, 1, 1, 100, 100, 10, gBar_u, r_h, ε_uav, F_max_uav, E_max_uav,
+    c, L, T_max, α, μ, σ, δ, lam, f, β, e, q, z, s,
+    by norm_num, by norm_num, by norm_num, by norm_num, by norm_num,
+    by norm_num, by norm_num, by norm_num,
+    fun _ ↦ by norm_num, fun _ ↦ by norm_num, fun _ ↦ by norm_num,
+    fun _ ↦ by norm_num, fun _ ↦ by norm_num,
+    fun _ ↦ by norm_num, fun _ ↦ by norm_num, fun _ ↦ by norm_num,
+    fun _ ↦ ⟨by norm_num, by norm_num⟩, fun _ ↦ by norm_num,
+    ?_, ?_, ?_, fun _ ↦ by norm_num, ?_, fun _ ↦ le_rfl, fun _ ↦ by norm_num,
+    ?_, hviol0, ?_, ?_⟩
+  · rw [isBinaryMatrix_iff]; intro _ _; right; rfl
+  · rw [isSingleUavAssigned_iff]; intro _; simp [δ]
   · rw [isBinaryMatrix_iff]; intro _ _; left; rfl
+  · intro m
+    rw [cvarSocpObj_def]
+    dsimp [α, β, e, s]
+    rw [hθ0_val m]
+    norm_num
+  · intro m
+    rw [cvarSocVector_mem_secondOrderCone_iff,
+      ← hyperbolic_le_iff_socp (by norm_num : (0 : ℝ) < z m)]
+    have hΘ_eq : lossTheta 1 1 1 gBar_u L f m = -1 / (2 * Real.log 2) := by
+      rw [lossTheta_def]
+      dsimp [gBar_u, L, f]
+      have harg : (1 : ℝ) + 1 * 1 / (1 * 1) = 2 := by norm_num
+      have hlog_ne : Real.log 2 ≠ 0 := (by linarith : (0 : ℝ) < Real.log 2).ne'
+      rw [harg]
+      field_simp [hlog_ne]
+      ring
+    dsimp [q, σ, z, s]
+    rw [hΘ_eq]
+    have hden : 1 < 2 * Real.log 2 := by linarith
+    have hfrac_sq : (-1 / (2 * Real.log 2)) ^ 2 ≤ 1 := by
+      rw [neg_div, neg_sq, one_div_pow, div_le_one (by positivity)]
+      nlinarith
+    linarith
   · rw [bwoaPenaltySum_eq_zero_iff, isFlowConserved_iff, isUavFreqFeasible_iff,
       isHapFreqFeasible_iff, isHapCapacityFeasible_iff]
     refine ⟨fun _ _ ↦ by norm_num [δ, lam], fun n ↦ ?_, ?_, fun n ↦ ?_, ?_, ?_, fun m ↦ ?_⟩
-    · simp [uavProjectedEnergy_def, u2hEnergy_def, u2hDelay_def, uavTaskCompEnergy_def, lam]
+    · simp [uavProjectedEnergy_def, u2hEnergy_def, u2hDelay_def, uavTaskCompEnergy_def,
+        δ, lam, ε_uav, c, L, f, E_max_uav]
     · simp [hapTotalEnergy_def, hapTaskCompEnergy_def, lam]
-    · simp [δ, lam, f]
+    · simp [δ, lam, f, F_max_uav]
     · simp [lam]
     · simp [lam]
-    · rw [violSocpLinear_def]
-      change -e m + θ0 m - β m - q m + lossTheta 1 1 1 gBar_u L f m * μ m + z m ≤ 0
-      dsimp [e, β, q, μ, z]
-      linarith
+    · rw [hviol0 m]
   · intro hP4
     rw [isP4Feasible_def] at hP4
     rcases hP4 with ⟨_, _, _, _, _, _, _, hmisocp⟩
@@ -681,9 +753,9 @@ theorem bwoaBitUpdate_mem_zero_one (P_bwoa τ : ℝ) {x : ℝ} (hx : x = 0 ∨ x
   · exact bwoaComplement_mem_zero_one hx
   · exact hx
 
-/-- Elementwise Algorithm 2 (`\label{alg2:BWOA}`, `\label{update-ep}`–`\label{update-D''}`)
-single-agent position update using entrywise coefficient matrices `A C : Fin M → Fin N → ℝ` and
-branch threshold `A_ctrl : ℝ` (`|A_ctrl| ≥ 1`, Algorithm 2 line 9). -/
+/-- Elementwise Algorithm 2 (Eqs. (44)–(54)) single-agent position update using entrywise
+coefficient matrices `A C : Fin M → Fin N → ℝ` and branch threshold `A_ctrl : ℝ` (`|A_ctrl| ≥ 1`,
+Algorithm 2 line 9). -/
 noncomputable def bwoaElementwiseAgentStep (P_rand A_ctrl : ℝ)
     (A C P_bwoa X_star X_rand X : Fin M → Fin N → ℝ) (m : Fin M) (n : Fin N) : ℝ :=
   if (1 / 2 : ℝ) ≤ P_rand then
@@ -765,8 +837,8 @@ theorem isBinaryMatrix_bwoaAgentStep (P_rand A C : ℝ) (P_bwoa : Fin M → Fin 
   rw [bwoaAgentStep_def]
   split_ifs <;> exact bwoaBitUpdate_mem_zero_one _ _ (hX m n)
 
-/-- Best search agent `X^*` among the `K` agents in Algorithm 2 (`\label{alg2:BWOA}`, lines 2 and
-19), attaining the minimum fitness over the population. -/
+/-- Best search agent `X^*` among the `K` agents in Algorithm 2 (lines 2 and 19), attaining
+the minimum fitness over the population. -/
 noncomputable def bwoaBestAgent {K : ℕ} [NeZero K] (fit : (Fin M → Fin N → ℝ) → ℝ)
     (pop : Fin K → Fin M → Fin N → ℝ) : Fin M → Fin N → ℝ := by
   classical
@@ -805,9 +877,9 @@ theorem isBinaryMatrix_bwoaBestAgent {K : ℕ} [NeZero K] (fit : (Fin M → Fin 
   change IsBinaryMatrix (pop _)
   exact hpop _
 
-/-- Population-level Algorithm 2 (`\label{alg2:BWOA}`, lines 4–18) update: updates every agent
-`k : Fin K` using per-agent random draws `(P_rand k, A k, C k, P_bwoa k, randIdx k)` relative to
-incumbent `X_star`. -/
+/-- Population-level Algorithm 2 (lines 4–18) update: updates every agent `k : Fin K` using
+per-agent random draws `(P_rand k, A k, C k, P_bwoa k, randIdx k)` relative to incumbent
+`X_star`. -/
 noncomputable def bwoaPopulationStep {K : ℕ} (P_rand A C : Fin K → ℝ)
     (P_bwoa : Fin K → Fin M → Fin N → ℝ) (randIdx : Fin K → Fin K)
     (X_star : Fin M → Fin N → ℝ) (pop : Fin K → Fin M → Fin N → ℝ) :

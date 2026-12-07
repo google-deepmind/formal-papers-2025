@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dhaval Pujara, Ankur Sinha, "A Review of
    Bilevel Optimization: Methods, Emerging Applications, and Recent Advancements",
-   arXiv:2511.03448 (v1), https://arxiv.org/abs/2511.03448v1. Original paper copyright (c) 2026
+   arXiv:2511.03448 (v2), https://arxiv.org/abs/2511.03448v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,11 +29,11 @@ import Mathlib.Topology.Order.Compact
 import Mathlib.Topology.Semicontinuity.Hemicontinuity
 
 /-!
-# BOBD Instance, Non-Vacuity Witnesses, and Smooth Counterexamples (`arXiv:2511.03448v1`)
+# BOBD Instance, Non-Vacuity Witnesses, and Smooth Counterexamples (`arXiv:2511.03448v2`)
 
 Concrete worked instances, joint non-vacuity witnesses, and smooth polynomial counterexamples for
 Dhaval Pujara and Ankur Sinha, *"A Review of Bilevel Optimization: Methods, Emerging Applications,
-and Recent Advancements"* (`arXiv:2511.03448v1`), proved under standard Lean axioms:
+and Recent Advancements"* (`arXiv:2511.03448v2`), proved under standard Lean axioms:
 
 1. **BOBD 3-Variable Nonconvex Polynomial Instance (`main.tex:481-512`, Figure 3 `AutoOpt.PNG`)**:
    `bobdExampleSingle`, `bobdExampleDecomp`, upper-only constraints, slice reaction set

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Taizo Sadahiro, "A quotient-lifting
    approach to the Hamiltonicity of the cylindrical 5-puzzle graph", arXiv:2507.03926,
-   https://arxiv.org/abs/2507.03926v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2507.03926v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import Mathlib.Combinatorics.SimpleGraph.Paths
 
 This module formalizes Theorem 2 and Table 2 of
 Taizo Sadahiro's *"A quotient-lifting approach to the Hamiltonicity of the cylindrical 5-puzzle
-graph"* (`arXiv:2507.03926v1`, `hamiltonrevise.tex`, Section 4,
+graph"* (`arXiv:2507.03926v3`, `hamiltonrevise.tex`, Section 4,
 lines 495–593):
 
 1. **48-move word $c$, monodromy $g_{48}$ of order 15, and orbit representatives

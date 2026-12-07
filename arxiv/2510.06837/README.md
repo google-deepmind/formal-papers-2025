@@ -1,6 +1,8 @@
 # A Quantum Linear Systems Pathway for Solving Differential Equations (`arXiv:2510.06837`)
 
-Lean 4 (`v4.36.0`) formalization of Abhishek Setty, *A Quantum Linear Systems Pathway for Solving Differential Equations* (`arXiv:2510.06837v1`, DOI `10.1088/1751-8121/ae5cef`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`) formalization of Abhishek Setty, *A Quantum Linear Systems Pathway for Solving Differential Equations* (`arXiv:2510.06837v2`, DOI `10.1088/1751-8121/ae5cef`).
 
 Every definition, theorem, discretization identity, stability criterion, Carleman linearization hierarchy, shift-delete-insert block-encoding construction, and concrete benchmark matrix assembly in the paper is formalized and proved unconditionally under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) in namespace `Papers.arxiv_2510_06837`, with zero `sorry`, zero custom axioms, and zero megatheorem axioms. Three minor discrepancies in the compiled source are documented with compiling disproofs and sharp repairs in [Formalization Notes](#formalization-notes).
 
@@ -9,7 +11,7 @@ Every definition, theorem, discretization identity, stability criterion, Carlema
 - **Title**: *A Quantum Linear Systems Pathway for Solving Differential Equations*
 - **Author(s)**: Abhishek Setty
 - **Copyright**: Copyright © 2025 Abhishek Setty (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.06837 (`arXiv:2510.06837v1`); DOI: https://doi.org/10.1088/1751-8121/ae5cef
+- **Source**: https://arxiv.org/abs/2510.06837 (`arXiv:2510.06837v2`); DOI: https://doi.org/10.1088/1751-8121/ae5cef
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -56,19 +58,19 @@ All declarations live in `namespace Papers.arxiv_2510_06837`.
 
 ## Formalization Notes
 
-During formalization of `arXiv:2510.06837v1`, three minor notation/sign discrepancies were observed in the compiled TeX source (`main.tex`). In each case, the literal source expression is refuted by a compiling counterexample theorem under standard Lean axioms, and the intended mathematical statement is formalized and used in all downstream results:
+During formalization of `arXiv:2510.06837v2`, three minor notation/sign discrepancies were observed in the compiled TeX source (`main.tex`). In each case, the literal source expression is refuted by a compiling counterexample theorem under standard Lean axioms, and the intended mathematical statement is formalized and used in all downstream results:
 
-1. **Global phase in Appendix A.2 QSP convention conversion (`main.tex:427`, `arXiv:2510.06837v1`)**:
+1. **Global phase in Appendix A.2 QSP convention conversion (`main.tex:427`, `arXiv:2510.06837v2`)**:
    The display equation at `main.tex:427` equates $U_{\mathrm{Reflection}}(\vec{\phi})(a)$ and $U_{W_X}(\vec{\phi}')(a)$ without a global phase factor. Because $\det R(a) = -1$ while $\det W_X(a) = 1$, every reflection-convention sequence of odd degree $d$ has $\det U_{\mathrm{Reflection}}(\vec{\phi})(a) = (-1)^d = -1 \ne 1 = \det U_{W_X}(\vec{\phi}')(a)$, so literal matrix equality cannot hold for any odd $d$ and any phase vectors $\vec{\phi}, \vec{\phi}'$.
    - **Disproof**: `Papers.arxiv_2510_06837.qspReflection_ne_qspWX_of_odd`.
    - **Repair**: `Papers.arxiv_2510_06837.qspReflection_eq_neg_I_pow_mul_qspWX` proves the exact conversion identity $U_{\mathrm{Reflection}}(\vec{\phi})(a) = (-i)^d U_{W_X}(\vec{\phi}')(a)$ for all $d \in \mathbb{N}$ (defined by `Papers.arxiv_2510_06837.reflectionToWXPhases`: $\phi'_0 = \phi_0 + \pi/4$, $\phi'_d = \phi_d + \pi/4$, and $\phi'_k = \phi_k + \pi/2$ for $0 < k < d$ when $d \ge 1$, and $\phi'_0 = \phi_0$ when $d = 0$), and `Papers.arxiv_2510_06837.exists_qspReflection_eq_qspWX_of_even` confirms exact equality without global phase for even $d$.
 
-2. **Even-degree indexing and row projector in Appendix C, Theorem 2 (`main.tex:531` and `main.tex:535`, `arXiv:2510.06837v1`)**:
+2. **Even-degree indexing and row projector in Appendix C, Theorem 2 (`main.tex:531` and `main.tex:535`, `arXiv:2510.06837v2`)**:
    In the even-$d$ branch of Theorem 2, the product upper limit is written $k = 0 \dots d/2$ (`main.tex:531`), which expands to $d/2 + 1$ factor pairs ($d + 2$ calls to $U_A / U_A^\dagger$ and out-of-range phase index $\phi_{d+1}$), and the block-matrix array (`main.tex:535`) labels the row projector $\widetilde{\Pi}$ rather than $\Pi$ (even though the accompanying text at `main.tex:543`–`545` correctly specifies right singular vectors $|v_k\rangle\langle v_k|$ on both input and output).
    - **Disproofs**: `Papers.arxiv_2510_06837.qsvt_even_literal_index_overflow` (for `main.tex:531`) and `Papers.arxiv_2510_06837.qsvt_even_literal_row_projector_counterexample` (a concrete $2\times 2$ block encoding with $S \ne T$ and $d = 0$, $\vec{\phi} = (0)$, where $\widetilde{\Pi} U_{\vec{\phi}} \Pi = 0$ while $\Pi U_{\vec{\phi}} \Pi$ realizes the constant polynomial $\mathrm{Poly}(\sigma) = 1$).
    - **Repair**: `Papers.arxiv_2510_06837.qsvtEvenProduct` takes the product over $k = 0, \dots, d/2 - 1$ (matching `qsvtUnitary`), and `Papers.arxiv_2510_06837.theorem_qsvt_even` proves $\Pi U_{\vec{\phi}} \Pi = \sum_k \mathrm{Poly}(\sigma_k) |v_k\rangle\langle v_k|$ for all even $d$.
 
-3. **Sign convention of $F_2$ in Appendix F (`main.tex:672` and `main.tex:689`–`698`, `arXiv:2510.06837v1`)**:
+3. **Sign convention of $F_2$ in Appendix F (`main.tex:672` and `main.tex:689`–`698`, `arXiv:2510.06837v2`)**:
    Appendix F defines $\lambda_2 = -\frac{1}{2\Delta x}$ (`main.tex:672`) and writes $F_2 = \lambda_2 [\cdots\; 1\; 0\; {-1} \;\cdots]$ (`main.tex:689`–`698`), whose product $(F_2 u^{\otimes 2})_i = +\frac{1}{2\Delta x} u_i(u_{i+1} - u_{i-1})$ carries the opposite sign to both the discretized Burgers' ODE (`eq:Burgers_quadratic_ODE`, `main.tex:666`–`670`) and the numerical Table 1 entries (`a_6 = +0.3, a_7 = -0.3`, `main.tex:332`–`333`).
    - **Disproof**: `Papers.arxiv_2510_06837.burgersF2_literal_sign_mismatch`.
    - **Repair**: `Papers.arxiv_2510_06837.burgersF2` uses entries $+1$ at $(i, i+1)$ and $-1$ at $(i, i-1)$ multiplied by $\lambda_2 = -\frac{1}{2\Delta x}$, simultaneously satisfying `burgers_spatial_discretization_eq` (`eq:Burgers_quadratic_ODE`) and matching every entry of Table 1 (`burgersTable1_assembles_blockDiag_L_transpose`).

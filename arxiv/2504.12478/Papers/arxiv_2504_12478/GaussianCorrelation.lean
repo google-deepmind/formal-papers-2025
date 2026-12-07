@@ -26,7 +26,7 @@ import TauCeti.Probability.Distributions.Gaussian.Multivariate
 This module formalizes Pearson correlation and the covariance/correlation comparison along the
 Gaussian interpolation path `W(t) = √t • X + √(1 - t) • Y` from Subsection 2.2
 (`\label{sect02}`, `\eqref{inneqq}`) of Simona Diaconu, *Moment Inequalities for Suprema of
-Gaussian Random Processes* (`arXiv:2504.12478v1`), under standard Lean axioms.
+Gaussian Random Processes* (`arXiv:2504.12478v2`), under standard Lean axioms.
 
 ## Main declarations
 

@@ -1,18 +1,20 @@
-# Formalization of *Analyzing Smoothness and Dynamics in an $\mathrm{SEIR}^{\mathrm{T}}\mathrm{R}^{\mathrm{P}}\mathrm{D}$ Endemic Model with Distributed Delays* (`arXiv:2511.11246v1`)
+# Formalization of *Analyzing Smoothness and Dynamics in an $\mathrm{SEIR}^{\mathrm{T}}\mathrm{R}^{\mathrm{P}}\mathrm{D}$ Endemic Model with Distributed Delays* (`arXiv:2511.11246v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Analyzing Smoothness and Dynamics in an SEIR$^{\text{T}}$R$^{\text{P}}$D Endemic Model with Distributed Delays*
 - **Author(s)**: Tin Nwe Aye, Linus Carlsson
 - **Copyright**: Copyright © 2025 Tin Nwe Aye, Linus Carlsson (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.11246 (`arXiv:2511.11246v1`); arXiv math.NA (2025)
+- **Source**: https://arxiv.org/abs/2511.11246 (`arXiv:2511.11246v2`); arXiv math.NA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Mathematical Scope
 
-This repository contains a Lean 4 formalization of the analytical results and discrete-lag constructions in `paper.tex` (`arXiv:2511.11246v1`), proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+This repository contains a Lean 4 formalization of the analytical results and discrete-lag constructions in `paper.tex` (`arXiv:2511.11246v2`), proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### Scope Notes
 
@@ -36,11 +38,11 @@ All Lean declarations reside in `namespace Papers.arxiv_2511_11246` and are re-e
 
 ## Formalization Notes
 
-The following notes record discrepancies identified while formalizing the compiled TeX source `paper.tex` (`arXiv:2511.11246v1`).
+The following notes record discrepancies identified while formalizing the compiled TeX source `paper.tex` (`arXiv:2511.11246v2`).
 
 ### 1. Contact-Rate History Hypothesis and Parameter Range in Theorem `\ref{Thm:Non-negativity}`
 
-* **Location**: `paper.tex` (`arXiv:2511.11246v1`), lines 354, 372--380 (`\ref{Thm:Non-negativity}`), 446--454, and Appendix A.1 lines 1277--1311.
+* **Location**: `paper.tex` (`arXiv:2511.11246v2`), lines 354, 372--380 (`\ref{Thm:Non-negativity}`), 446--454, and Appendix A.1 lines 1277--1311.
 * **Description**:
   1. Equation `\eqref{eq:Es}` sets $E(0) = \beta_0 c_I c_S \int_\theta^L \Psi(\tau)\tau\,\mathrm{d}\tau$ for a constant $\beta_0$, whereas Theorem `\ref{Thm:Non-negativity}` only assumes that $\beta(t)$ is smooth and non-negative for all $t \in \mathbb{R}$. In the proof (lines 448--453), the negative-time integral $\int_{-\tau}^0 \beta(s) I(s) S(s)\,\mathrm{d}s$ is evaluated as $\beta_0 c_I c_S \tau$ and cancelled against $E(0)$. If $\beta(s)$ exceeds $\beta_0$ on $[-L, 0]$, that cancellation fails and $E(t)$ can become strictly negative for $t > 0$.
   2. In the statement of Theorem `\ref{Thm:Non-negativity}`, the proportional immunity parameter $p$ is not explicitly constrained to $[0, 1]$, although Section 2 (line 314) describes $p$ as a proportion and Appendix A.1 (line 1277) assumes $p \in (0, 1]$ to conclude non-negativity of $R^{\mathrm{T}}(t)$ and $R^{\mathrm{P}}(t)$.
@@ -51,14 +53,14 @@ The following notes record discrepancies identified while formalizing the compil
 
 ### 2. Smoothing Step Rate in Theorem `\ref{the:smoothness}`
 
-* **Location**: `paper.tex` (`arXiv:2511.11246v1`), lines 631--644 (`\ref{the:smoothness}`) and proof lines 649, 914--947.
+* **Location**: `paper.tex` (`arXiv:2511.11246v2`), lines 631--644 (`\ref{the:smoothness}`) and proof lines 649, 914--947.
 * **Description**: The statement of Theorem `\ref{the:smoothness}` asserts the existence of some $r > 0$ such that the solution functions are $r$-increasingly smooth, and its proof (line 649) claims that $r = L$ holds unconditionally, where $\mathrm{supp}(\Psi) \subset [\theta, L]$. However, the differential equation for $S(t)$ couples to $I(t - \rho)$ through the temporary-immunity kernel $\Phi$ with $\mathrm{supp}(\Phi) \subset [\varepsilon, M]$. When $M > L$, singularities of $I$ at $t = 0$ propagate into $S$ across $t = M$, which can lie strictly to the right of $(n - 1)L$.
 * **Counterexample**: Formalized in `Papers.arxiv_2511_11246.not_always_L_increasinglySmooth` and `Papers.arxiv_2511_11246.not_forall_L_increasinglySmooth` (`Papers/arxiv_2511_11246/Smoothness.lean`). Taking $\beta \equiv 1$, strictly positive interior parameters $p = 1/2$, $\gamma = 1$, $\mu = 1$, $c_S = 3$, $c_I = 1$, continuous triangular kernels $\Psi$ supported on $[1, 2]$ ($L = 2$) and $\Phi$ supported on $[3, 7]$ ($M = 7$), and $D(0) = 0$, all hypotheses of Theorem `\ref{the:smoothness}` hold, yet $I'(0)$ does not exist and consequently $S$ fails to be $2$-increasingly smooth (`¬ IsIncreasinglySmooth 2 S`).
 * **Resolution**: `Papers.arxiv_2511_11246.isIncreasinglySmooth_max_of_isSEIRTRPDEqs` proves that every solution is $\max(L, M)$-increasingly smooth, `Papers.arxiv_2511_11246.isIncreasinglySmooth_L_of_le` recovers $r = L$ when $M \le L$, and `Papers.arxiv_2511_11246.exists_increasinglySmooth_of_constHistory` establishes the existential statement of Theorem `\ref{the:smoothness}` with witness $r = \max(L, M) > 0$.
 
 ### 3. Integration Limits in Equation `\eqref{eqn:Integral_g}`
 
-* **Location**: `paper.tex` (`arXiv:2511.11246v1`), line 1095 (`\eqref{eqn:Integral_g}`).
+* **Location**: `paper.tex` (`arXiv:2511.11246v2`), line 1095 (`\eqref{eqn:Integral_g}`).
 * **Description**: When splitting $g(t) = \int_{200}^{250} I(t - \rho)\Phi(\rho)\,\mathrm{d}\rho$ according to the piecewise definition of $\Phi(\rho)$ in `\eqref{eq:conKernelRho}`, the second integral in `\eqref{eqn:Integral_g}` prints limits $\int_{200}^{225} I(t - \rho)(250 - \rho)\,\mathrm{d}\rho$ instead of $\int_{225}^{250} I(t - \rho)(250 - \rho)\,\mathrm{d}\rho$.
 * **Counterexample**: Formalized in `Papers.arxiv_2511_11246.simG_ne_printed_split` (`Papers/arxiv_2511_11246/DiscreteLag.lean`), showing that for constant $I \equiv 1$ and every $t \in \mathbb{R}$, $g(t) = 1$ whereas the printed expression with both integrals over $[200, 225]$ evaluates to $2 \neq 1$.
 * **Resolution**: Formalized with the corrected interval $[225, 250]$ in `Papers.arxiv_2511_11246.simG_eq_split` (`Papers/arxiv_2511_11246/DiscreteLag.lean`).

@@ -54,15 +54,15 @@ for Kinetic Equations that Model Social Phenomena"* (`arXiv:2512.10027v1`).
 
 ## Source correspondence
 
-* Section 2.3, condition `\eqref{eq:trans_condition}` —
+* Section 2.3, condition Equation (2) —
   `forall_sum_integral_routedDiracMeasure_eq_one_iff`,
   `forall_sum_integral_routedDiracMeasure_eq_one_iff_mapsTo`.
-* Section 3, Proposition 1 (`\label{prop:deltamasspreserve}`) —
+* Section 3, Proposition 1 —
   `integral_diracTransitionMeasure_eq_ite`, `measureReal_diracTransitionMeasure_eq_ite`,
   `integral_diracTransitionKernel_eq_ite`, `forall_integral_diracTransitionMeasure_eq_one_iff`,
   `forall_integral_diracTransitionMeasure_eq_one_iff_mapsTo`,
   `forall_integral_diracTransitionKernel_eq_one_iff`.
-* Section 3.1 and Table 1 (`\label{tab:phitab}`) — `phiLeft`, `phiRight`, `phiAway`, `phiToward`,
+* Section 3.1 and Table 1 — `phiLeft`, `phiRight`, `phiAway`, `phiToward`,
   `image_phiLeft_unitSquare_subset_iff`, `image_phiRight_unitSquare_subset_iff`,
   `image_phiAway_unitSquare_subset_of_mem_Icc`, `image_phiAway_unitSquare_subset_iff`,
   `forall_image_phiAway_unitSquare_subset_iff`,
@@ -70,7 +70,7 @@ for Kinetic Equations that Model Social Phenomena"* (`arXiv:2512.10027v1`).
   `image_phiToward_subintervals_subset_iff`, `forall_image_phiToward_unitSquare_subset_iff`,
   `forall_integral_phiLeft_eq_one_iff`, `forall_integral_phiRight_eq_one_iff`,
   `forall_integral_phiAway_eq_one_iff`, `forall_integral_phiToward_eq_one_iff`.
-* Appendix G (`\label{app:evalcoeff}`) — `phiLeftGradNormSq`, `hasFDerivAt_phiLeft`,
+* Appendix G — `phiLeftGradNormSq`, `hasFDerivAt_phiLeft`,
   `phiLeftGradNormSq_ne_paperFormula`, `setIntegral_phiLeft_pullback`,
   `setIntegral_phiLeft_pullback_continuousOn`, `repairedPhiLeftGainCoeff`,
   `repairedPhiLeftLagrangeGainCoeff`, `paperUnweightedPhiLeftGainCoeff`,
@@ -82,7 +82,7 @@ for Kinetic Equations that Model Social Phenomena"* (`arXiv:2512.10027v1`).
 
 ## Domain and Convention Notes
 
-* Section 3.1 prose vs. Table 1 (`\label{tab:phitab}`): in the prose headers of Examples 3 and 4
+* Section 3.1 prose vs. Table 1: in the prose headers of Examples 3 and 4
   (lines 333 and 344), the symbols $\phi_T$ and $\phi_A$ are transposed relative to Table 1,
   Figures 3–4, Section 5, and Appendix B, and Example 4 (line 354) prints
   $\phi_A(1, y) = \gamma(1 - a)(1 - y)$ at $x = 1 > a$, whereas Example 4's displayed attractive
@@ -90,7 +90,7 @@ for Kinetic Equations that Model Social Phenomena"* (`arXiv:2512.10027v1`).
   branch $x + \gamma(1 - x)(1 - y)$ gives $1$ (`phiAway_one_left_of_lt`). Following Table 1,
   Section 5, and Appendix B, `phiAway` denotes the repulsive away-from-$a$ rule and `phiToward`
   denotes the attractive toward-$a$ rule.
-* Appendix G (`\label{app:evalcoeff}`): in the worked example $\phi_L(x, y) = x - \gamma x y$,
+* Appendix G: in the worked example $\phi_L(x, y) = x - \gamma x y$,
   the display writes $|\nabla(x - \gamma x y - u)| = \sqrt{(x - \gamma)^2 + \gamma^2}$ instead of
   $\sqrt{(1 - \gamma y)^2 + (-\gamma x)^2}$ (`phiLeftGradNormSq_ne_paperFormula`) and omits the
   horizontal Jacobian factor $(1 - \gamma y)^{-1}$ when parameterizing the level set

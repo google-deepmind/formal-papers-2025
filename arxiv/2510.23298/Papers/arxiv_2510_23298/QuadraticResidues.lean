@@ -69,23 +69,23 @@ modulo `p` used in the Galois-group classification of Apéry-like series modulo 
 `apery.tex`:
 * Introduction (L215): unique index-2 subgroup `S` (`squaresSubgroup` and cardinality/index
   lemmas).
-* `\label{lem:sigmaH}` proof (L389–405): `g27Coeff`, `g27Poly`, `sum_choose_mul_choose_eq`,
+* Lemma 7 proof (L389–405): `g27Coeff`, `g27Poly`, `sum_choose_mul_choose_eq`,
   `choose_p_sub_one_modEq_neg_one_pow`, and the evaluations `eval_one_g27Poly_of_mod_six_eq_one` /
   `eval_one_g27Poly_of_mod_six_eq_five`.
-* `\label{prop:Galh}` and `\label{thm:apery}` (L443–475): `isSquare_neg_one_iff`,
+* Proposition 10 and Theorem 1 (L443–475): `isSquare_neg_one_iff`,
   `isSquare_two_iff`, `isSquare_eight_div_nine_iff`, `isSquare_neg_eight_div_nine_iff`,
   `prime_mod_24_cases`.
-* `\label{ssec:domb}` (L508–516): `isSquare_one_div_nine`, `isSquare_neg_one_div_nine_iff`,
+* Section 3.1 (L508–516): `isSquare_one_div_nine`, `isSquare_neg_one_div_nine_iff`,
   `prime_mod_12_cases`.
-* `\label{ssec:AZ}` (L531–538): `isSquare_eight_iff`, `isSquare_neg_eight_iff`,
+* Section 3.2 (L531–538): `isSquare_eight_iff`, `isSquare_neg_eight_iff`,
   `prime_mod_8_cases`.
 
 ## Formalization notes
 
-* `\label{ssec:AZ}` (L531): the source claims `IsSquare (-1 : ZMod p) ↔ p % 5 = 1 ∨ p % 5 = 3`,
+* Section 3.2 (L531): the source claims `IsSquare (-1 : ZMod p) ↔ p % 5 = 1 ∨ p % 5 = 3`,
   confusing `mod 4` with `mod 5`. The true criterion for odd primes is `p % 4 = 1`
   (`isSquare_neg_one_iff`), and the mod-5 claim is refuted explicitly at `p = 3, 5, 11`.
-* `\label{lem:sigmaH}` proof (L403): in the case `p ≡ 2 (mod 3)` (i.e. `p % 6 = 5`), the source
+* Lemma 7 proof (L403): in the case `p ≡ 2 (mod 3)` (i.e. `p % 6 = 5`), the source
   writes `(p - 1).choose ((p - 1) / 3)` where `(p - 1) / 3` is not an integer; the actual
   Chu–Vandermonde binomial coefficient is `(p - 1).choose ((2 * p - 1) / 3)` (equivalently
   `(p - 1).choose ((p - 2) / 3)`), which equals `-1` in `ZMod p`.

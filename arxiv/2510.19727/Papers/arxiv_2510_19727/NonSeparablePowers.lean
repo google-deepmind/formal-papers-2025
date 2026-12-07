@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Stijn Cambie and Wouter van Doorn,
 "Resolution of two conjectures by Erdős and Hall concerning separable numbers",
-arXiv:2510.19727 (v1), https://arxiv.org/abs/2510.19727.
+arXiv:2510.19727 (v2), https://arxiv.org/abs/2510.19727.
 Original paper copyright (c) 2025-2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -41,10 +41,10 @@ small-exponent sharpness witnesses showing that $2 ^ 1 = 2$ and $2 ^ 2 = 4$ are 
 
 ## Source correspondence
 
-* Abstract (`arXiv:2510.19727v1`, line 73) and Section 2 (line 105):
+* Abstract (`arXiv:2510.19727v2`, line 73) and Section 2 (line 105):
   `one_third_le_lowerAsymptoticDensity_not_isSeparable_two_pow`,
   `lowerAsymptoticDensity_not_isSeparable_two_pow_pos`.
-* Section 2, Theorem 2 (`\label{thm:2^k_separable}`, lines 107–119):
+* Section 2, Theorem 2 (lines 107–119):
   `not_isSeparable_two_pow_of_mod_twelve`.
 
 ## Formalization notes

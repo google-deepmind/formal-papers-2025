@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chris Camaño, Ethan N. Epperly, Joel A.
    Tropp, "Successive randomized compression: A randomized algorithm for the compressed MPO-MPS
-   product", arXiv:2504.06475 (v1), https://arxiv.org/abs/2504.06475, DOI:
+   product", arXiv:2504.06475 (v2), https://arxiv.org/abs/2504.06475, DOI:
    https://doi.org/10.22331/q-2026-03-10-2022. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,10 +28,10 @@ import TauCeti.Probability.Distributions.Wishart.Agreement
 import TauCeti.Probability.Distributions.Wishart.Inverse.Moments
 
 /-!
-# Theorem 1: Gaussian Randomized QB Approximation (`arXiv:2504.06475v1`)
+# Theorem 1: Gaussian Randomized QB Approximation (`arXiv:2504.06475v2`)
 
 This module formalizes Theorem 1 (`thm:gaussian`) of Camaño–Epperly–Tropp (*Successive randomized
-compression: A randomized algorithm for the compressed MPO-MPS product*, `arXiv:2504.06475v1`,
+compression: A randomized algorithm for the compressed MPO-MPS product*, `arXiv:2504.06475v2`,
 Section 2.1, citing Halko–Martinsson–Tropp Theorem 10.5 and Tropp–Yurtsever–Udell–Cevher Fact A.2)
 under standard Lean axioms:
 

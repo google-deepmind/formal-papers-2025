@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2503.17466"
-  description: "Lean 4 formalization of \"Global hypoellipticity and solvability with loss of derivatives on the torus\" (arXiv:2503.17466v2)."
+  description: "Lean 4 formalization of \"Global hypoellipticity and solvability with loss of derivatives on the torus\" (arXiv:2503.17466v3)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -13,17 +13,17 @@ sources:
     authors:
       - "André Kowacs"
       - "Alexandre Kirilov"
-    id: "https://arxiv.org/abs/2503.17466v2"
+    id: "https://arxiv.org/abs/2503.17466v3"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2025
-    url: "https://arxiv.org/abs/2503.17466v2"
+    url: "https://arxiv.org/abs/2503.17466v3"
     source_category: "arxiv"
     arxiv: "2503.17466"
-    arxiv_version: "v2"
+    arxiv_version: "v3"
     doi: "10.1016/j.jfa.2025.111231"
 
 related_formalizations:

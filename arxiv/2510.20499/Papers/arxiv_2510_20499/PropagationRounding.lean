@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Akif Çördük, Piotr Sielski,
    Alice Boucher, and Kumar Aatish, "GPU-Accelerated Primal Heuristics for Mixed
-   Integer Programming", arXiv:2510.20499 (v1), https://arxiv.org/abs/2510.20499v1.
+   Integer Programming", arXiv:2510.20499 (v2), https://arxiv.org/abs/2510.20499v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ public import Papers.arxiv_2510_20499.LocalSearch
 
 Formalizes `PROPAGATION-ROUND`, probing-cache prioritization, single-variable bound-shift repair,
 and dynamic implied-slack sorting from Sections 2.2, 2.3, and Appendix Algorithm 1 of
-`arXiv:2510.20499v1`.
+`arXiv:2510.20499v2`.
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ and dynamic implied-slack sorting from Sections 2.2, 2.3, and Appendix Algorithm
 
 ## Source correspondence
 
-Formalizes `main.tex` (`arXiv:2510.20499v1`):
+Formalizes `main.tex` (`arXiv:2510.20499v2`):
 - Section 2.2, lines 169–170: `Optimization.minActiveUnitSlack`,
   `Optimization.probingPriorityKey`, `Optimization.probingHigherPriority`,
   `Optimization.probingHigherPriority_of_pos_flipMaxViolation`,

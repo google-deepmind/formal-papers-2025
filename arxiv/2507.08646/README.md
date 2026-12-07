@@ -1,5 +1,7 @@
 # Additive Sumset Sizes with Tetrahedral Differences (`arXiv:2507.08646`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 See [Formalization Notes](#formalization-notes) and [`Errata.lean`](Papers/arxiv_2507_08646/Errata.lean) for four minor statement and proof-index discrepancies observed when formalizing `arXiv:2507.08646`.
@@ -42,7 +44,7 @@ All references below refer to the compiled LaTeX source `Nathanson-Tetrahedral_d
 
 - **Title**: Additive sumset sizes with tetrahedral differences
 - **Author**: Melvyn B. Nathanson (Department of Mathematics, Lehman College (CUNY))
-- **Source**: [`arXiv:2507.08646`](https://arxiv.org/abs/2507.08646) (`Nathanson-Tetrahedral_differences.tex`, manuscript dated August 27, 2025; arXiv publication date August 28, 2025)
+- **Source**: [`arXiv:2507.08646v2`](https://arxiv.org/abs/2507.08646) (`Nathanson-Tetrahedral_differences.tex`, manuscript dated August 27, 2025; arXiv publication date August 28, 2025)
 - **Copyright**: Copyright © 2025 Melvyn B. Nathanson (retained under the source license)
 - **Source Paper License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) ([legal code](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source work and this adapted formalization are provided as-is without warranties of any kind (see Section 5 of CC BY 4.0 at https://creativecommons.org/licenses/by/4.0/legalcode).

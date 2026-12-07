@@ -14,6 +14,7 @@ module
 public import Mathlib.Data.Matrix.Basic
 public import Papers.arxiv_2503_04575.SpectralMatrices
 
+import Mathlib.Analysis.Convex.Continuous
 import PaperLib.Analysis.RadonTransform.AbelFunkInversion
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Integral
@@ -37,20 +38,24 @@ Fractional Brownian Motion* (`arXiv:2503.04575v3`,
   `approxKernelMatrixA_of_lt_half`, `approxKernelMatrixB_of_gt_half`,
   `approxKernelMatrixA_half`, `approxKernelMatrixB_half`,
   `approxKernelMatrixA_half_eq_approxKernelMatrixB_half`,
-  `approxKernelMatrix_ne_truncMatrix_witness`.
+  `approxKernelMatrix_ne_truncMatrix_witness`, `approxKernelMatrix_ne_truncMatrix_witness_of_pos`,
+  `approxKernelMatrix_eq_truncMatrix_zero`, `exists_approxKernelMatrix_eq_truncMatrix_of_ne_half`.
 - **Frobenius squared norm & `T^{2H + 1}` scaling**: `frobeniusNormSq`, `frobeniusNormSq_apply`,
   `frobeniusNormSq_nonneg`, `frobeniusNormSq_eq_zero_iff`, `frobeniusNormSq_sub_comm`,
   `mulPowerMatrix_mul_scale`, `rlFracMatrix_mul_scale`, `approxKernelMatrix_mul_scale`,
+  `approxKernelMatrixA_mul_scale`, `approxKernelMatrixB_mul_scale`,
   `frobeniusNormSq_truncMatrix_fbmKernelMatrix_mul_scale`,
   `frobeniusNormSq_approxKernelMatrix_mul_scale`,
-  `frobeniusNormSq_trunc_sub_approx_mul_scale`.
+  `frobeniusNormSq_approxKernelMatrixA_mul_scale`,
+  `frobeniusNormSq_approxKernelMatrixB_mul_scale`,
+  `frobeniusNormSq_trunc_sub_approx_mul_scale`,
+  `frobeniusNormSq_trunc_sub_approxA_mul_scale`,
+  `frobeniusNormSq_trunc_sub_approxB_mul_scale`.
 
 ## Source correspondence
 
 Read against `Rybakov_arXiv_v3.tex` (`arXiv:2503.04575v3`):
-Section 5 (`\label{secSpFBM}`,
-`\label{eqSpFBMFiniteOperApprox}`–`\label{eqSpFBMFiniteOperApproxB}`, lines 433–445, 466, 537,
-and 563–575).
+Section 5 (Eqs. (25)–(28), lines 433–445, 466, 537, and 563–575).
 -/
 
 public section
@@ -67,7 +72,7 @@ open scoped BigOperators ENNReal Nat NNReal Topology
 section TruncatedMatrices
 
 /-- Leading `L × L` finite truncation `M̄` of an infinite matrix `M : ℕ → ℕ → ℝ`
-(`\label{secSpFBM}`, line 435). -/
+(Section 5, line 435). -/
 @[expose] def truncMatrix (M : ℕ → ℕ → ℝ) (L : ℕ) : Matrix (Fin L) (Fin L) ℝ :=
   Matrix.of fun i j ↦ M i.1 j.1
 
@@ -87,7 +92,7 @@ private lemma truncMatrix_one_of_kronecker {M : ℕ → ℕ → ℝ}
     truncMatrix M L = 1 := by
   ext i j; simp [hM i.1 j.1, Matrix.one_apply, Fin.ext_iff]
 
-/-- Approximate `L × L` spectral kernel matrix `K̃^H` (`\label{eqSpFBMFiniteOperApprox}`,
+/-- Approximate `L × L` spectral kernel matrix `K̃^H` (Eq. (25),
 lines 436–444). -/
 @[expose] def approxKernelMatrix (H T : ℝ) (L : ℕ) : Matrix (Fin L) (Fin L) ℝ :=
   if H < 1 / 2 then
@@ -123,7 +128,7 @@ theorem approxKernelMatrix_def (H T : ℝ) (L : ℕ) :
       else
         truncMatrix (rlFracMatrix 1 T) L := rfl
 
-/-- Evaluation of `approxKernelMatrix` for `H < 1 / 2` (`\label{eqSpFBMFiniteOperApprox}`). -/
+/-- Evaluation of `approxKernelMatrix` for `H < 1 / 2` (Eq. (25)). -/
 theorem approxKernelMatrix_of_lt_half {H : ℝ} (hH : H < 1 / 2) (T : ℝ) (L : ℕ) :
     approxKernelMatrix H T L =
       fbmKernelConst H •
@@ -138,7 +143,7 @@ theorem approxKernelMatrix_half (T : ℝ) (L : ℕ) :
     approxKernelMatrix (1 / 2) T L = truncMatrix (rlFracMatrix 1 T) L := by
   simp [approxKernelMatrix_def]
 
-/-- Evaluation of `approxKernelMatrix` for `1 / 2 < H` (`\label{eqSpFBMFiniteOperApprox}`). -/
+/-- Evaluation of `approxKernelMatrix` for `1 / 2 < H` (Eq. (25)). -/
 theorem approxKernelMatrix_of_gt_half {H : ℝ} (hH : 1 / 2 < H) (T : ℝ) (L : ℕ) :
     approxKernelMatrix H T L =
       fbmKernelConst H •
@@ -158,7 +163,7 @@ theorem approxKernelMatrix_half_eq_truncMatrix {T : ℝ} (hT : 0 < T) (L : ℕ) 
 
 /-- Unified extended approximate kernel matrix
 `K̃^H = a_H P̄^{-2H} Ā^{1/2-H} P̄^{-(1/2-H)} Ā^{H-1/2}` for all `H ∈ (0, 1)`
-(`\label{eqSpFBMFiniteOperApproxA}`, line 566). -/
+(Eq. (27), line 566). -/
 @[expose] def approxKernelMatrixA (H T : ℝ) (L : ℕ) : Matrix (Fin L) (Fin L) ℝ :=
   fbmKernelConst H •
     (truncMatrix (rlFracMatrix (2 * H) T) L *
@@ -177,7 +182,7 @@ theorem approxKernelMatrixA_def (H T : ℝ) (L : ℕ) :
 
 /-- Unified extended approximate kernel matrix
 `K̃^H = a_H P̄^{-1} Ā^{H-1/2} P̄^{-(H-1/2)} Ā^{1/2-H}` for all `H ∈ (0, 1)`
-(`\label{eqSpFBMFiniteOperApproxB}`, line 570). -/
+(Eq. (28), line 570). -/
 @[expose] def approxKernelMatrixB (H T : ℝ) (L : ℕ) : Matrix (Fin L) (Fin L) ℝ :=
   fbmKernelConst H •
     (truncMatrix (rlFracMatrix 1 T) L *
@@ -388,7 +393,7 @@ private lemma gamma_three_halves_mul_gamma_five_fourths_sq_lt :
     _ < 56 / 75 := by nlinarith [hpi]
 
 /-- Concrete witness that `K̃^H ≠ K̄^H` at `H = 1 / 4`, `T = 1`, `L = 1`
-(`\label{secSpFBM}`, line 444). -/
+(Section 5, line 444). -/
 theorem approxKernelMatrix_ne_truncMatrix_witness :
     approxKernelMatrix (1 / 4) 1 1 ≠ truncMatrix (fbmKernelMatrix (1 / 4) 1) 1 := by
   intro heq
@@ -448,7 +453,7 @@ end TruncatedMatrices
 section FrobeniusScaling
 
 /-- Squared Euclidean (Frobenius) norm `‖M‖² = ∑_{i, j} M_{ij}²` of an `L × L` real matrix
-(`\label{secSpFBM}`, line 466). -/
+(Section 5, line 466). -/
 @[expose] def frobeniusNormSq {L : ℕ} (M : Matrix (Fin L) (Fin L) ℝ) : ℝ :=
   ∑ i : Fin L, ∑ j : Fin L, (M i j) ^ 2
 
@@ -575,7 +580,7 @@ private lemma rpow_half_sq {T : ℝ} (hT : 0 < T) (H : ℝ) :
   rw [← Real.rpow_natCast (T ^ (H + 1 / 2)) 2, ← Real.rpow_mul hT.le, Nat.cast_ofNat]
   congr 1; ring
 
-/-- **`T^{2H + 1}` scaling of `‖K̄^H‖²`** (`\label{secSpFBM}`, line 537):
+/-- **`T^{2H + 1}` scaling of `‖K̄^H‖²`** (Section 5, line 537):
 for `H ∈ (0, 1)` and `0 < T`, `‖K̄^H(T)‖² = T^{2H + 1} ‖K̄^H(1)‖²`. -/
 theorem frobeniusNormSq_truncMatrix_fbmKernelMatrix_mul_scale {H T : ℝ}
     (hH0 : 0 < H) (hH1 : H < 1) (hT : 0 < T) (L : ℕ) :
@@ -584,7 +589,7 @@ theorem frobeniusNormSq_truncMatrix_fbmKernelMatrix_mul_scale {H T : ℝ}
   rw [truncMatrix_fbmKernelMatrix_mul_scale hH0 hH1 hT L, frobeniusNormSq_smul,
     rpow_half_sq hT H]
 
-/-- **`T^{2H + 1}` scaling of `‖K̃^H‖²`** (`\label{secSpFBM}`, line 537):
+/-- **`T^{2H + 1}` scaling of `‖K̃^H‖²`** (Section 5, line 537):
 for `H ∈ (0, 1)` and `0 < T`, `‖K̃^H(T)‖² = T^{2H + 1} ‖K̃^H(1)‖²`. -/
 theorem frobeniusNormSq_approxKernelMatrix_mul_scale {H T : ℝ}
     (hH0 : 0 < H) (hH1 : H < 1) (hT : 0 < T) (L : ℕ) :
@@ -592,7 +597,7 @@ theorem frobeniusNormSq_approxKernelMatrix_mul_scale {H T : ℝ}
       T ^ (2 * H + 1) * frobeniusNormSq (approxKernelMatrix H 1 L) := by
   rw [approxKernelMatrix_mul_scale hH0 hH1 hT L, frobeniusNormSq_smul, rpow_half_sq hT H]
 
-/-- **`T^{2H + 1}` scaling of `‖K̄^H - K̃^H‖²`** (`\label{secSpFBM}`, line 537):
+/-- **`T^{2H + 1}` scaling of `‖K̄^H - K̃^H‖²`** (Section 5, line 537):
 for `H ∈ (0, 1)` and `0 < T`, `‖K̄^H(T) - K̃^H(T)‖² = T^{2H + 1} ‖K̄^H(1) - K̃^H(1)‖²`. -/
 theorem frobeniusNormSq_trunc_sub_approx_mul_scale {H T : ℝ}
     (hH0 : 0 < H) (hH1 : H < 1) (hT : 0 < T) (L : ℕ) :
@@ -602,6 +607,205 @@ theorem frobeniusNormSq_trunc_sub_approx_mul_scale {H T : ℝ}
   rw [truncMatrix_fbmKernelMatrix_mul_scale hH0 hH1 hT L,
     approxKernelMatrix_mul_scale hH0 hH1 hT L, ← smul_sub, frobeniusNormSq_smul,
     rpow_half_sq hT H]
+
+/-- Time-scaling law `K̃_A^H(T) = T^{H + 1 / 2} K̃_A^H(1)` for `H ∈ (0, 1)` and `0 < T`
+(Eq. (27), line 566). -/
+theorem approxKernelMatrixA_mul_scale {H T : ℝ} (hH0 : 0 < H) (hH1 : H < 1) (hT : 0 < T)
+    (L : ℕ) :
+    approxKernelMatrixA H T L = T ^ (H + 1 / 2) • approxKernelMatrixA H 1 L := by
+  rw [approxKernelMatrixA_def, approxKernelMatrixA_def,
+    truncMatrix_rlFrac_scale (by linarith) hT L,
+    truncMatrix_mulPower_scale (by linarith) hT L,
+    truncMatrix_rlFrac_scale (by linarith) hT L,
+    truncMatrix_mulPower_scale (by linarith) hT L]
+  have hexp : T ^ (2 * H) * T ^ (1 / 2 - H) * T ^ (1 / 2 - H) * T ^ (H - 1 / 2) =
+      T ^ (H + 1 / 2) := by
+    rw [← Real.rpow_add hT, ← Real.rpow_add hT, ← Real.rpow_add hT]; congr 1; ring
+  simp only [Matrix.smul_mul, Matrix.mul_smul, smul_smul]; congr 1; rw [← hexp]; ring
+
+/-- Time-scaling law `K̃_B^H(T) = T^{H + 1 / 2} K̃_B^H(1)` for `H ∈ (0, 1)` and `0 < T`
+(Eq. (28), line 570). -/
+theorem approxKernelMatrixB_mul_scale {H T : ℝ} (hH0 : 0 < H) (hH1 : H < 1) (hT : 0 < T)
+    (L : ℕ) :
+    approxKernelMatrixB H T L = T ^ (H + 1 / 2) • approxKernelMatrixB H 1 L := by
+  rw [approxKernelMatrixB_def, approxKernelMatrixB_def,
+    truncMatrix_rlFrac_scale (by norm_num) hT L,
+    truncMatrix_mulPower_scale (by linarith) hT L,
+    truncMatrix_rlFrac_scale (by linarith) hT L,
+    truncMatrix_mulPower_scale (by linarith) hT L]
+  have hexp : T ^ (1 : ℝ) * T ^ (H - 1 / 2) * T ^ (H - 1 / 2) * T ^ (1 / 2 - H) =
+      T ^ (H + 1 / 2) := by
+    rw [← Real.rpow_add hT, ← Real.rpow_add hT, ← Real.rpow_add hT]; congr 1; ring
+  simp only [Matrix.smul_mul, Matrix.mul_smul, smul_smul]; congr 1; rw [← hexp]; ring
+
+/-- **`T^{2H + 1}` scaling of `‖K̃_A^H‖²`** (Eq. (27), line 537). -/
+theorem frobeniusNormSq_approxKernelMatrixA_mul_scale {H T : ℝ}
+    (hH0 : 0 < H) (hH1 : H < 1) (hT : 0 < T) (L : ℕ) :
+    frobeniusNormSq (approxKernelMatrixA H T L) =
+      T ^ (2 * H + 1) * frobeniusNormSq (approxKernelMatrixA H 1 L) := by
+  rw [approxKernelMatrixA_mul_scale hH0 hH1 hT L, frobeniusNormSq_smul, rpow_half_sq hT H]
+
+/-- **`T^{2H + 1}` scaling of `‖K̃_B^H‖²`** (Eq. (28), line 537). -/
+theorem frobeniusNormSq_approxKernelMatrixB_mul_scale {H T : ℝ}
+    (hH0 : 0 < H) (hH1 : H < 1) (hT : 0 < T) (L : ℕ) :
+    frobeniusNormSq (approxKernelMatrixB H T L) =
+      T ^ (2 * H + 1) * frobeniusNormSq (approxKernelMatrixB H 1 L) := by
+  rw [approxKernelMatrixB_mul_scale hH0 hH1 hT L, frobeniusNormSq_smul, rpow_half_sq hT H]
+
+/-- **`T^{2H + 1}` scaling of `‖K̄^H - K̃_A^H‖²`** (Eq. (27)). -/
+theorem frobeniusNormSq_trunc_sub_approxA_mul_scale {H T : ℝ}
+    (hH0 : 0 < H) (hH1 : H < 1) (hT : 0 < T) (L : ℕ) :
+    frobeniusNormSq (truncMatrix (fbmKernelMatrix H T) L - approxKernelMatrixA H T L) =
+      T ^ (2 * H + 1) *
+        frobeniusNormSq (truncMatrix (fbmKernelMatrix H 1) L - approxKernelMatrixA H 1 L) := by
+  rw [truncMatrix_fbmKernelMatrix_mul_scale hH0 hH1 hT L,
+    approxKernelMatrixA_mul_scale hH0 hH1 hT L, ← smul_sub, frobeniusNormSq_smul,
+    rpow_half_sq hT H]
+
+/-- **`T^{2H + 1}` scaling of `‖K̄^H - K̃_B^H‖²`** (Eq. (28)). -/
+theorem frobeniusNormSq_trunc_sub_approxB_mul_scale {H T : ℝ}
+    (hH0 : 0 < H) (hH1 : H < 1) (hT : 0 < T) (L : ℕ) :
+    frobeniusNormSq (truncMatrix (fbmKernelMatrix H T) L - approxKernelMatrixB H T L) =
+      T ^ (2 * H + 1) *
+        frobeniusNormSq (truncMatrix (fbmKernelMatrix H 1) L - approxKernelMatrixB H 1 L) := by
+  rw [truncMatrix_fbmKernelMatrix_mul_scale hH0 hH1 hT L,
+    approxKernelMatrixB_mul_scale hH0 hH1 hT L, ← smul_sub, frobeniusNormSq_smul,
+    rpow_half_sq hT H]
+
+/-- Concrete witness that `K̃^H ≠ K̄^H` at `(H, L) = (1 / 4, 1)` for every `0 < T`
+(Section 5, line 444). -/
+theorem approxKernelMatrix_ne_truncMatrix_witness_of_pos {T : ℝ} (hT : 0 < T) :
+    approxKernelMatrix (1 / 4) T 1 ≠ truncMatrix (fbmKernelMatrix (1 / 4) T) 1 := by
+  rw [approxKernelMatrix_mul_scale (by norm_num) (by norm_num) hT 1,
+    truncMatrix_fbmKernelMatrix_mul_scale (by norm_num) (by norm_num) hT 1]
+  intro h
+  apply approxKernelMatrix_ne_truncMatrix_witness
+  have hc : T ^ ((1 / 4 : ℝ) + 1 / 2) ≠ 0 := (Real.rpow_pos_of_pos hT _).ne'
+  exact smul_right_injective (Matrix (Fin 1) (Fin 1) ℝ) hc h
+
+/-- Degenerate `L = 0` equality `K̃^H = K̄^H` for all `H` and `T`. -/
+theorem approxKernelMatrix_eq_truncMatrix_zero (H T : ℝ) :
+    approxKernelMatrix H T 0 = truncMatrix (fbmKernelMatrix H T) 0 := by
+  ext i; exact Fin.elim0 i
+
+/-- **Counterexample to universal `K̃^H ≠ K̄^H` for `H ≠ 1 / 2`**: at `L = 1`, for every `0 < T`
+there exists `H ∈ (0, 1 / 2)` (hence `H ≠ 1 / 2`) with `K̃^H = K̃_A^H = K̄^H`
+(`Rybakov_arXiv_v3.tex`, line 444). -/
+theorem exists_approxKernelMatrix_eq_truncMatrix_of_ne_half {T : ℝ} (hT : 0 < T) :
+    ∃ H : ℝ, 0 < H ∧ H < 1 / 2 ∧
+      approxKernelMatrix H T 1 = truncMatrix (fbmKernelMatrix H T) 1 ∧
+      approxKernelMatrixA H T 1 = truncMatrix (fbmKernelMatrix H T) 1 := by
+  let g : ℝ → ℝ := fun H ↦
+    Real.Gamma (2 * H + 2) * Real.Gamma (5 / 2 - H) ^ 2 - (H + 3 / 2)
+  have hg_cont : ContinuousOn g (Set.Icc 0 (1 / 4)) := by
+    have hG : ContinuousOn Real.Gamma (Set.Ioi 0) :=
+      ConvexOn.continuousOn isOpen_Ioi Real.convexOn_Gamma
+    have h1 : ContinuousOn (fun H : ℝ ↦ Real.Gamma (2 * H + 2)) (Set.Icc 0 (1 / 4)) :=
+      hG.comp (by fun_prop) fun H hH ↦ Set.mem_Ioi.mpr (by linarith [hH.1])
+    have h2 : ContinuousOn (fun H : ℝ ↦ Real.Gamma (5 / 2 - H)) (Set.Icc 0 (1 / 4)) :=
+      hG.comp (by fun_prop) fun H hH ↦ Set.mem_Ioi.mpr (by linarith [hH.2])
+    exact (h1.mul (h2.pow 2)).sub (by fun_prop)
+  have hg_zero : 0 < g 0 := by
+    dsimp [g]
+    have hG2 : Real.Gamma 2 = 1 := by
+      rw [show (2 : ℝ) = ((1 : ℕ) : ℝ) + 1 by norm_num, Real.Gamma_nat_eq_factorial]; simp
+    have hG52 : Real.Gamma (5 / 2) = (3 / 4) * Real.sqrt Real.pi := by
+      rw [show (5 / 2 : ℝ) = 3 / 2 + 1 by norm_num, Real.Gamma_add_one (by norm_num),
+        show (3 / 2 : ℝ) = 1 / 2 + 1 by norm_num, Real.Gamma_add_one (by norm_num),
+        Real.Gamma_one_half_eq]
+      ring
+    have hpi : (3 : ℝ) < Real.pi := Real.pi_gt_three
+    rw [mul_zero, zero_add, sub_zero, hG2, hG52, one_mul, mul_pow,
+      Real.sq_sqrt Real.pi_pos.le]
+    linarith
+  have hg_quarter : g (1 / 4) < 0 := by
+    dsimp [g]
+    have hG52 : Real.Gamma (5 / 2) = (3 / 2) * Real.Gamma (3 / 2) := by
+      rw [show (5 / 2 : ℝ) = 3 / 2 + 1 by norm_num, Real.Gamma_add_one (by norm_num)]
+    have hG94 : Real.Gamma (9 / 4) = (5 / 4) * Real.Gamma (5 / 4) := by
+      rw [show (9 / 4 : ℝ) = 5 / 4 + 1 by norm_num, Real.Gamma_add_one (by norm_num)]
+    rw [show 2 * (1 / 4 : ℝ) + 2 = 5 / 2 by norm_num,
+      show (5 / 2 : ℝ) - 1 / 4 = 9 / 4 by norm_num,
+      show (1 / 4 : ℝ) + 3 / 2 = 7 / 4 by norm_num, hG52, hG94]
+    have hbound := gamma_three_halves_mul_gamma_five_fourths_sq_lt
+    nlinarith
+  obtain ⟨H, hH_mem, hgH⟩ := intermediate_value_Icc' (by norm_num : (0 : ℝ) ≤ 1 / 4)
+    hg_cont ⟨hg_quarter.le, hg_zero.le⟩
+  have hH0 : 0 < H := lt_of_le_of_ne hH_mem.1 (fun h0 ↦ by rw [← h0] at hgH; linarith)
+  have hH_half : H < 1 / 2 := lt_of_le_of_lt hH_mem.2 (by norm_num)
+  have hH1 : H < 1 := lt_trans hH_half (by norm_num)
+  have hpow (α : ℝ) (hα : -1 < α) : mulPowerMatrix α 1 0 0 = 1 / (α + 1) := by
+    rw [mulPowerMatrix_eq_sum hα zero_lt_one 0 0, Nat.zero_add, Finset.range_one,
+      Finset.sum_singleton]
+    simp only [Nat.cast_zero, add_zero, powerLegendreCoeff_eq_sum hα zero_lt_one 0,
+      Nat.zero_add, Finset.range_one, Finset.sum_singleton, hatLegendreCoeff_def]
+    norm_num
+  have hrl (β : ℝ) (hβ : -1 < β) :
+      rlFracMatrix β 1 0 0 = 1 / (Real.Gamma (β + 1) * (β + 1)) := by
+    rw [rlFracMatrix_eq_sum hβ zero_lt_one 0 0, Nat.zero_add, Finset.range_one,
+      Finset.sum_singleton]
+    simp only [Nat.cast_zero, add_zero, powerLegendreCoeff_eq_sum hβ zero_lt_one 0,
+      Nat.zero_add, Finset.range_one, Finset.sum_singleton, hatLegendreCoeff_def]
+    norm_num; ring
+  have h1_00 : approxKernelMatrix H 1 1 0 0 = truncMatrix (fbmKernelMatrix H 1) 1 0 0 := by
+    have hG2H : Real.Gamma (2 * H + 1) * (2 * H + 1) = Real.Gamma (2 * H + 2) := by
+      conv_rhs =>
+        rw [show 2 * H + 2 = (2 * H + 1) + 1 by ring, Real.Gamma_add_one (by linarith)]
+      ring
+    have hG32H : (3 / 2 - H) * Real.Gamma (3 / 2 - H) = Real.Gamma (5 / 2 - H) := by
+      conv_rhs =>
+        rw [show (5 / 2 : ℝ) - H = (3 / 2 - H) + 1 by ring, Real.Gamma_add_one (by linarith)]
+    have hG12H : Real.Gamma (1 / 2 - H + 1) * (1 / 2 - H + 1) = Real.Gamma (5 / 2 - H) := by
+      rw [show (1 / 2 : ℝ) - H + 1 = 3 / 2 - H by ring, mul_comm, hG32H]
+    have hlhs : approxKernelMatrix H 1 1 0 0 =
+        fbmKernelConst H /
+          (Real.Gamma (2 * H + 2) * Real.Gamma (5 / 2 - H) * (3 / 2 - H) * (H + 1 / 2)) := by
+      rw [approxKernelMatrix_of_lt_half hH_half 1 1]
+      simp only [Matrix.smul_apply, Matrix.mul_apply, Finset.univ_unique, Fin.default_eq_zero,
+        Finset.sum_singleton, truncMatrix_apply, Fin.val_zero, smul_eq_mul]
+      rw [hrl (2 * H) (by linarith), hpow (1 / 2 - H) (by linarith),
+        hrl (1 / 2 - H) (by linarith), hpow (H - 1 / 2) (by linarith),
+        hG2H, hG12H, show (1 / 2 : ℝ) - H + 1 = 3 / 2 - H by ring,
+        show H - 1 / 2 + 1 = H + 1 / 2 by ring]
+      simp only [div_eq_mul_inv, mul_inv]; ring
+    have hrhs : truncMatrix (fbmKernelMatrix H 1) 1 0 0 =
+        fbmKernelConst H * Real.Gamma (3 / 2 - H) / ((H + 1 / 2) * (H + 3 / 2)) := by
+      simp only [truncMatrix_apply, Fin.val_zero]
+      rw [fbmKernelMatrix_eq_sum hH0 hH1 zero_lt_one 0 0, Nat.zero_add, Finset.range_one,
+        Finset.sum_singleton]
+      simp only [Nat.cast_zero, add_zero,
+        powerLegendreCoeff_eq_sum (by linarith : (-1 : ℝ) < H + 1 / 2) zero_lt_one 0,
+        Nat.zero_add, Finset.range_one, Finset.sum_singleton, hatLegendreCoeff_def,
+        Nat.choose_self, Nat.cast_one, pow_zero, one_mul, mul_one,
+        Nat.factorial_zero, risingFactorial_zero, Real.one_rpow, div_one]
+      have hsqrt1 : Real.sqrt (2 * (0 : ℝ) + 1) = 1 := by norm_num
+      rw [hsqrt1, tsub_self, pow_zero, show H + 1 / 2 + 1 = H + 3 / 2 by ring]
+      simp only [div_eq_mul_inv, mul_inv]; ring
+    have hg_eq : Real.Gamma (2 * H + 2) * Real.Gamma (5 / 2 - H) ^ 2 = H + 3 / 2 :=
+      sub_eq_zero.mp hgH
+    have hden1 : Real.Gamma (2 * H + 2) * Real.Gamma (5 / 2 - H) * (3 / 2 - H) * (H + 1 / 2) ≠ 0 :=
+      mul_ne_zero (mul_ne_zero (mul_ne_zero (Real.Gamma_pos_of_pos (by linarith)).ne'
+        (Real.Gamma_pos_of_pos (by linarith)).ne') (by linarith)) (by linarith)
+    have hden2 : (H + 1 / 2) * (H + 3 / 2) ≠ 0 := mul_ne_zero (by linarith) (by linarith)
+    rw [hlhs, hrhs, div_eq_div_iff hden1 hden2]
+    calc fbmKernelConst H * ((H + 1 / 2) * (H + 3 / 2))
+        = fbmKernelConst H * (H + 1 / 2) *
+            (Real.Gamma (2 * H + 2) * Real.Gamma (5 / 2 - H) ^ 2) := by rw [hg_eq]; ring
+      _ = fbmKernelConst H * (H + 1 / 2) *
+            (Real.Gamma (2 * H + 2) * Real.Gamma (5 / 2 - H) *
+              ((3 / 2 - H) * Real.Gamma (3 / 2 - H))) := by rw [← hG32H]; ring
+      _ = fbmKernelConst H * Real.Gamma (3 / 2 - H) *
+            (Real.Gamma (2 * H + 2) * Real.Gamma (5 / 2 - H) *
+              (3 / 2 - H) * (H + 1 / 2)) := by ring
+  have h1 : approxKernelMatrix H 1 1 = truncMatrix (fbmKernelMatrix H 1) 1 := by
+    ext i j
+    fin_cases i; fin_cases j
+    exact h1_00
+  have hT_eq : approxKernelMatrix H T 1 = truncMatrix (fbmKernelMatrix H T) 1 := by
+    rw [approxKernelMatrix_mul_scale hH0 hH1 hT 1,
+      truncMatrix_fbmKernelMatrix_mul_scale hH0 hH1 hT 1, h1]
+  refine ⟨H, hH0, hH_half, hT_eq, ?_⟩
+  rw [approxKernelMatrixA_of_lt_half hH_half T 1, hT_eq]
 
 end FrobeniusScaling
 

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2506.16847v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *A Hybrid Zernike–Lyapunov Framework for Aberration-Based Statistical Wavefront Reconstruction of Chaotic Optical Surfaces* by Netzer Moriya (`ACH_16.tex`, `arXiv:2506.16847v1`).
 
 ## Formalization Notes

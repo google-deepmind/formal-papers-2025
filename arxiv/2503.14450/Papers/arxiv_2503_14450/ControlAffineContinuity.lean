@@ -37,7 +37,7 @@ This module formalizes under standard Lean axioms the realization of finite prod
 autonomous generator flows by piecewise-constant controls in $L^2([0, 1], \mathbb{R}^3)$, explicit
 pure-rotation flow formulas, and weak-$L^2$ to uniform-$C^1(\mathbb{T})$ (hence strong-$L^2$
 half-density) continuity for Eugenio Pozzoli and Alessandro Scagliotti, *Approximation of
-diffeomorphisms for quantum state transfers* (`arXiv:2503.14450`).
+diffeomorphisms for quantum state transfers* (`arXiv:2503.14450v3`).
 
 ## Main declarations
 
@@ -56,8 +56,8 @@ diffeomorphisms for quantum state transfers* (`arXiv:2503.14450`).
 
 ## Source correspondence
 
-* `main.tex`, Section 3 (`\label{sec:Ensemble_OC}`, lines 283–289)
-  and Section 4.1 (line 424).
+* `main.tex`, Section 3 (lines 300–308)
+  and Section 4.1 (line 453).
 -/
 
 public section

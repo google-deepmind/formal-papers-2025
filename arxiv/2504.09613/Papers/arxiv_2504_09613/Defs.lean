@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Borinsky, Mathijs Fraaije,
-   "Tropical sampling from Feynman measures", arXiv:2504.09613 (v1),
+   "Tropical sampling from Feynman measures", arXiv:2504.09613 (v2),
    https://arxiv.org/abs/2504.09613, DOI: https://doi.org/10.1016/j.cpc.2025.109846. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 # Euclidean Feynman Integrals, Mass-Momentum Spanning Subgraphs, and Hepp Bounds
 
 Formalizes Sections 1, 2.1, and 2.2 of `feynsamp.tex`
-(`arXiv:2504.09613v1`) under standard Lean axioms:
+(`arXiv:2504.09613v2`) under standard Lean axioms:
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ Formalizes Sections 1, 2.1, and 2.2 of `feynsamp.tex`
 
 ## Implementation notes
 
-- Erratum 1 (`feynsamp.tex:129`, `arXiv:2504.09613v1`): line 129 prints
+- Erratum 1 (`feynsamp.tex:129`, `arXiv:2504.09613v2`): line 129 prints
   `ω₀ = ∑_{e ∈ γ} ν_e - D L_G / 2` with `e ∈ γ` instead of `e ∈ E(G)` (making `ω₀` vary
   with `γ`). The literal formula `literalSourceOmega0` is refuted against `superficialDeg` in
   `exists_literalSourceOmega0_ne_superficialDeg`.

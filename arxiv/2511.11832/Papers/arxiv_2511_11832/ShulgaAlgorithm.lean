@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 # Laurent-Series Analogue of Shulga's Algorithm
 
 This module proves Theorem `\ref{laurent_prop}` of Gayfulin–Nesharim
-(`arXiv:2511.11832v1`, Section 4) on top of `Papers.arxiv_2511_11832.ShulgaAlgorithmDefs` and
+(`arXiv:2511.11832v2`, Section 4) on top of `Papers.arxiv_2511_11832.ShulgaAlgorithmDefs` and
 `Papers.arxiv_2511_11832.ShulgaAlgorithmClaim`, establishing for every formal Laurent series
 $\alpha \in K((t^{-1}))$ with $a_0(\alpha) = 0$:
 
@@ -44,7 +44,7 @@ $\alpha \in K((t^{-1}))$ with $a_0(\alpha) = 0$:
 
 ## Source correspondence
 
-In `shulga_analogue.tex` (`arXiv:2511.11832v1`, Section 4):
+In `shulga_analogue.tex` (`arXiv:2511.11832v2`, Section 4):
 
 * Theorem `\ref{laurent_prop}` (items (1), (2), and (3)): `shulgaLaurent_prop`,
   `shulgaLaurent_isCfIndex_of_BIndex`, `shulgaLaurent_isCfIndex_of_CIndex`,

@@ -45,14 +45,14 @@ Control Lyapunov Functions* (`arXiv:2512.11256v2`), under standard Lean axioms (
 
 ## Source correspondence
 
-In `CLF.tex` (`arXiv:2512.11256v2`, Section 2 `\label{sec::OC}`):
-- `\label{eq::sys}`: `DisturbedControlSystem`, `DisturbedControlSystem.step`,
+In `CLF.tex` (`arXiv:2512.11256v2`, Section 2):
+- Eq. (1): `DisturbedControlSystem`, `DisturbedControlSystem.step`,
   `DisturbedControlSystem.closedLoopStep`, `DisturbedControlSystem.openLoopTraj`,
   `DisturbedControlSystem.closedLoopTraj`, `DisturbedControlSystem.closedLoopTraj_feasible`.
-- `\label{ass::f}`: `HasSimplexJensenErrorBound`, `hasSimplexJensenErrorBound_def`,
+- Assumption 1: `HasSimplexJensenErrorBound`, `hasSimplexJensenErrorBound_def`,
   `hasSimplexJensenErrorBound_of_linear`, `hasSimplexJensenErrorBound_of_lipschitz`,
   `hasSimplexJensenErrorBound_of_lipschitz_fderiv`, `hasSimplexJensenErrorBound_of_contDiff`.
-- `\label{ass::L}`: `HasStageCostConcavityDefectBound`, `hasStageCostConcavityDefectBound_def`,
+- Assumption 2: `HasStageCostConcavityDefectBound`, `hasStageCostConcavityDefectBound_def`,
   `hasStageCostConcavityDefectBound_of_convex`, `hasStageCostConcavityDefectBound_of_lipschitz`,
   `hasStageCostConcavityDefectBound_of_lipschitz_fderiv`,
   `hasStageCostConcavityDefectBound_of_contDiff`.

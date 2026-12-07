@@ -99,7 +99,7 @@ Specifically, we formalize:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_22881
 
@@ -112,7 +112,7 @@ open scoped ENNReal BigOperators
 $s(\mathbf{x}, \mathbf{a}) = \|\mathbf{a} - \hat{g}(\mathbf{x})\|_2$ measuring the discrepancy
 between the observed constraint parameter $\mathbf{a} \in \mathbb{R}^m$ and the point prediction
 $\hat{g}(\mathbf{x}) \in \mathbb{R}^m$. -/
-noncomputable def conformalScore {p m : ℕ}
+@[expose] noncomputable def conformalScore {p m : ℕ}
     (gHat : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin m))
     (x : EuclideanSpace ℝ (Fin p)) (a : EuclideanSpace ℝ (Fin m)) : ℝ :=
   ‖a - gHat x‖
@@ -151,7 +151,7 @@ theorem conformalScore_eq_dist {p m : ℕ}
 
 /-- The target order-statistic rank $k = \lceil (n_c + 1)(1 - \alpha) \rceil$ in split conformal
 prediction with $n_c$ calibration samples and miscoverage level $\alpha$. -/
-noncomputable def conformalRank (n_c : ℕ) (α : ℝ) : ℕ :=
+@[expose] noncomputable def conformalRank (n_c : ℕ) (α : ℝ) : ℕ :=
   Nat.ceil (((n_c + 1 : ℕ) : ℝ) * (1 - α))
 
 /-- Definitional unfolding of `conformalRank`. -/
@@ -189,6 +189,7 @@ theorem conformalRank_le (n_c : ℕ) {α : ℝ} (hα : (((n_c + 1 : ℕ) : ℝ))
 
 /-- The finset of sample indices $j \in \mathrm{Fin}\,n_c$ for which at least $k$ sample values
 satisfy $s_i \le s_j$. -/
+@[expose]
 noncomputable def qualifyingIndices {n_c : ℕ} (s : Fin n_c → ℝ) (k : ℕ) : Finset (Fin n_c) :=
   Finset.univ.filter fun j : Fin n_c ↦
     k ≤ (Finset.univ.filter fun i : Fin n_c ↦ s i ≤ s j).card
@@ -222,7 +223,7 @@ theorem qualifyingIndices_nonempty {n_c : ℕ} (s : Fin n_c → ℝ) {k : ℕ}
 /-- The $k$-th smallest empirical order statistic of a sample tuple
 $s : \mathrm{Fin}\,n_c \to \mathbb{R}$, defined as the minimum of $s_j$ over
 `qualifyingIndices s k` when nonempty and $0$ otherwise. -/
-noncomputable def empiricalOrderStat {n_c : ℕ} (s : Fin n_c → ℝ) (k : ℕ) : ℝ :=
+@[expose] noncomputable def empiricalOrderStat {n_c : ℕ} (s : Fin n_c → ℝ) (k : ℕ) : ℝ :=
   if h : (qualifyingIndices s k).Nonempty then
     ((qualifyingIndices s k).image s).min' (h.image s)
   else 0
@@ -332,7 +333,7 @@ theorem empiricalOrderStat_nonneg {n_c : ℕ} {s : Fin n_c → ℝ} (hs : ∀ i,
 
 /-- The split conformal quantile threshold $Q^{1-\alpha}$, defined as the
 $\lceil (n_c + 1)(1 - \alpha) \rceil$-th smallest calibration non-conformity score. -/
-noncomputable def conformalQuantile {p m n_c : ℕ}
+@[expose] noncomputable def conformalQuantile {p m n_c : ℕ}
     (gHat : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin m))
     (cal : Fin n_c → EuclideanSpace ℝ (Fin p) × EuclideanSpace ℝ (Fin m)) (α : ℝ) : ℝ :=
   empiricalOrderStat (fun i : Fin n_c ↦ conformalScore gHat (cal i).1 (cal i).2)
@@ -357,7 +358,7 @@ theorem conformalQuantile_nonneg {p m n_c : ℕ}
 /-- The split conformal uncertainty set
 $\mathcal{U}(\mathbf{x}) = \{\tilde{\mathbf{a}} \in \mathbb{R}^m :
 \|\tilde{\mathbf{a}} - \hat{g}(\mathbf{x})\|_2 \le Q^{1-\alpha}\}$. -/
-noncomputable def conformalUncertaintySet {p m n_c : ℕ}
+@[expose] noncomputable def conformalUncertaintySet {p m n_c : ℕ}
     (gHat : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin m))
     (cal : Fin n_c → EuclideanSpace ℝ (Fin p) × EuclideanSpace ℝ (Fin m))
     (α : ℝ) (x : EuclideanSpace ℝ (Fin p)) : Set (EuclideanSpace ℝ (Fin m)) :=
@@ -419,6 +420,7 @@ theorem isCompact_conformalUncertaintySet {p m n_c : ℕ}
   exact isCompact_closedBall (gHat x) (conformalQuantile gHat cal α)
 
 /-- The leave-one-out subtuple obtained by omitting entry $j$ from an $(n_c + 1)$-tuple $S$. -/
+@[expose]
 def leaveOut {n_c : ℕ} {α : Type*} (S : Fin (n_c + 1) → α) (j : Fin (n_c + 1)) : Fin n_c → α :=
   fun i : Fin n_c ↦ S (j.succAbove i)
 
@@ -745,7 +747,7 @@ theorem integral_truncated_cond_cost_eq {p d m : ℕ}
 /-- The context-dependent acceptance probability
 $p_{\mathcal{U}}(\mathbf{x}) = \mathbb{P}(\mathbf{a} \in \mathcal{U}(\mathbf{x}) \mid \mathbf{x})$
 under the conditional parameter distribution $\kappa_a(\mathbf{x})$. -/
-noncomputable def truncationAcceptanceProb {p m : ℕ}
+@[expose] noncomputable def truncationAcceptanceProb {p m : ℕ}
     (κa : EuclideanSpace ℝ (Fin p) → Measure (EuclideanSpace ℝ (Fin m)))
     (U : EuclideanSpace ℝ (Fin p) → Set (EuclideanSpace ℝ (Fin m)))
     (x : EuclideanSpace ℝ (Fin p)) : ℝ :=
@@ -769,7 +771,7 @@ theorem truncationAcceptanceProb_apply {p m : ℕ}
 /-- The truncated context marginal $\tilde{\mathcal{D}}_{\mathbf{x}}$, obtained by reweighting the
 context measure $\mu_x$ by the normalized acceptance density
 $p_{\mathcal{U}}(\mathbf{x}) / \int p_{\mathcal{U}}\,\mathrm{d}\mu_x$. -/
-noncomputable def truncatedContextMeasure {p m : ℕ}
+@[expose] noncomputable def truncatedContextMeasure {p m : ℕ}
     (μx : Measure (EuclideanSpace ℝ (Fin p)))
     (κa : EuclideanSpace ℝ (Fin p) → Measure (EuclideanSpace ℝ (Fin m)))
     (U : EuclideanSpace ℝ (Fin p) → Set (EuclideanSpace ℝ (Fin m))) :
@@ -792,7 +794,7 @@ $\beta(\mathbf{x}) =
 \frac{\mathbb{P}_{\mathcal{D}}(\mathbf{x})}{\mathbb{P}_{\tilde{\mathcal{D}}}(\mathbf{x})}$,
 equal to $\left(\int p_{\mathcal{U}}(\mathbf{x}')\,\mathrm{d}\mu_x(\mathbf{x}')\right) /
 p_{\mathcal{U}}(\mathbf{x})$. -/
-noncomputable def importanceWeight {p m : ℕ}
+@[expose] noncomputable def importanceWeight {p m : ℕ}
     (μx : Measure (EuclideanSpace ℝ (Fin p)))
     (κa : EuclideanSpace ℝ (Fin p) → Measure (EuclideanSpace ℝ (Fin m)))
     (U : EuclideanSpace ℝ (Fin p) → Set (EuclideanSpace ℝ (Fin m)))
@@ -885,7 +887,7 @@ theorem covariate_shift_reweighting_integral_eq {p d m : ℕ}
 
 /-- The Kernel Mean Matching (KMM) source kernel matrix $\mathbf{K} \in \mathbb{R}^{n_s \times n_s}$
 with entries $\mathbf{K}_{ij} = k(\tilde{\mathbf{x}}_i, \tilde{\mathbf{x}}_j)$. -/
-def kmmKernelMatrix {p n_s : ℕ}
+@[expose] def kmmKernelMatrix {p n_s : ℕ}
     (k : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p) → ℝ)
     (xSource : Fin n_s → EuclideanSpace ℝ (Fin p)) : Matrix (Fin n_s) (Fin n_s) ℝ :=
   Matrix.of fun i j ↦ k (xSource i) (xSource j)
@@ -906,7 +908,7 @@ theorem kmmKernelMatrix_apply {p n_s : ℕ}
 /-- The Kernel Mean Matching (KMM) cross-similarity vector
 $\boldsymbol{\kappa} \in \mathbb{R}^{n_s}$ with entries
 $\kappa_i = \frac{n_s}{n_t} \sum_{j=1}^{n_t} k(\tilde{\mathbf{x}}_i, \mathbf{x}_j)$. -/
-noncomputable def kmmKappaVector {p n_s n_t : ℕ}
+@[expose] noncomputable def kmmKappaVector {p n_s n_t : ℕ}
     (k : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p) → ℝ)
     (xSource : Fin n_s → EuclideanSpace ℝ (Fin p))
     (xTarget : Fin n_t → EuclideanSpace ℝ (Fin p)) : Fin n_s → ℝ :=
@@ -932,7 +934,7 @@ theorem kmmKappaVector_apply {p n_s n_t : ℕ}
 /-- The Kernel Mean Matching (KMM) quadratic objective
 $\frac{1}{2}\boldsymbol{\beta}^\top \mathbf{K}\boldsymbol{\beta} -
 \boldsymbol{\kappa}^\top \boldsymbol{\beta}$. -/
-noncomputable def kmmObjective {n_s : ℕ}
+@[expose] noncomputable def kmmObjective {n_s : ℕ}
     (K : Matrix (Fin n_s) (Fin n_s) ℝ) (κ : Fin n_s → ℝ) (β : Fin n_s → ℝ) : ℝ :=
   (1 / 2 : ℝ) * (∑ i : Fin n_s, ∑ j : Fin n_s, β i * K i j * β j) -
     ∑ i : Fin n_s, κ i * β i
@@ -962,7 +964,7 @@ theorem continuous_kmmObjective {n_s : ℕ}
 $\{\boldsymbol{\beta} \in \mathbb{R}^{n_s} :
 |\sum_{i=1}^{n_s} \beta_i - n_s| \le n_s \epsilon \text{ and }
 0 \le \beta_i \le B \;\forall i\}$. -/
-def kmmFeasibleSet (n_s : ℕ) (B ε : ℝ) : Set (Fin n_s → ℝ) :=
+@[expose] def kmmFeasibleSet (n_s : ℕ) (B ε : ℝ) : Set (Fin n_s → ℝ) :=
   {β : Fin n_s → ℝ |
     |∑ i : Fin n_s, β i - (n_s : ℝ)| ≤ (n_s : ℝ) * ε ∧ ∀ i : Fin n_s, β i ∈ Set.Icc 0 B}
 
@@ -1053,7 +1055,7 @@ theorem exists_isMinOn_kmmObjective {n_s : ℕ}
 /-- The truncated sample index set
 $\mathcal{I} = \{i \in \mathrm{Fin}\,n_1 : \mathbf{a}_i^1 \in \mathcal{U}(\mathbf{x}_i^1)\}$
 constructed in the data-truncation step of the SPO-RC+ learning algorithm. -/
-noncomputable def truncatedIndexFinset {p m n₁ : ℕ}
+@[expose] noncomputable def truncatedIndexFinset {p m n₁ : ℕ}
     (U : EuclideanSpace ℝ (Fin p) → Set (EuclideanSpace ℝ (Fin m)))
     (aSample : Fin n₁ → EuclideanSpace ℝ (Fin p) × EuclideanSpace ℝ (Fin m)) :
     Finset (Fin n₁) := by
@@ -1079,7 +1081,7 @@ theorem mem_truncatedIndexFinset_iff {p m n₁ : ℕ}
 /-- The importance-reweighted truncated empirical objective
 $\frac{1}{|\mathcal{I}|} \sum_{i \in \mathcal{I}} \hat{\beta}_i L_i$ minimized in the SPO-RC+
 learning algorithm. -/
-noncomputable def reweightedTruncatedEmpiricalObj {n₁ : ℕ}
+@[expose] noncomputable def reweightedTruncatedEmpiricalObj {n₁ : ℕ}
     (I : Finset (Fin n₁)) (βHat : Fin n₁ → ℝ) (L : Fin n₁ → ℝ) : ℝ :=
   (I.card : ℝ)⁻¹ * ∑ i ∈ I, βHat i * L i
 

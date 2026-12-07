@@ -37,14 +37,14 @@ enclosures and certificate checkers for the constants in Section 4 of Herbert Ba
 
 ## Source correspondence
 
-Supports Section 4 (`\label{Sec4}`) of `arXiv:2504.19052v1`.
+Supports Section 4 of `arXiv:2504.19052v1`.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_19052
 
@@ -53,7 +53,7 @@ open Int Real
 /-! ### Fixed-Point Division and Square Root -/
 
 /-- Fixed-point quotient lower bound `⌊xLo * 2^sh / yHi⌋` for `x / y`. -/
-def divFixedLo (sh xLo yHi : ℕ) : ℕ := Nat.div (Nat.shiftLeft xLo sh) yHi
+@[expose] def divFixedLo (sh xLo yHi : ℕ) : ℕ := Nat.div (Nat.shiftLeft xLo sh) yHi
 
 /-- Definitional formula for `divFixedLo`. -/
 theorem divFixedLo_def (sh xLo yHi : ℕ) :
@@ -61,7 +61,7 @@ theorem divFixedLo_def (sh xLo yHi : ℕ) :
   rfl
 
 /-- Fixed-point quotient upper bound `⌊xHi * 2^sh / yLo⌋ + 1` for `x / y`. -/
-def divFixedHi (sh xHi yLo : ℕ) : ℕ := Nat.add (Nat.div (Nat.shiftLeft xHi sh) yLo) 1
+@[expose] def divFixedHi (sh xHi yLo : ℕ) : ℕ := Nat.add (Nat.div (Nat.shiftLeft xHi sh) yLo) 1
 
 /-- Definitional formula for `divFixedHi`. -/
 theorem divFixedHi_def (sh xHi yLo : ℕ) :
@@ -146,17 +146,17 @@ private lemma le_nat_sub_div (sh a b : ℕ) {z : ℝ}
   rw [nat_sub_eq, Nat.cast_sub hab, sub_div]; exact hle
 
 /-- One pure-`Nat` Newton step `⌊(x + ⌊target / x⌋) / 2⌋` for integer square root. -/
-def sqrtNewtonStep (target x : ℕ) : ℕ :=
+@[expose] def sqrtNewtonStep (target x : ℕ) : ℕ :=
   if Nat.beq x 0 then 0 else Nat.shiftRight (Nat.add x (Nat.div target x)) 1
 
 /-- Structurally recursive Newton iteration for integer square root (`O(log log target)` depth). -/
-def sqrtNewton (target : ℕ) : ℕ → ℕ → ℕ
+@[expose] def sqrtNewton (target : ℕ) : ℕ → ℕ → ℕ
   | 0, x => x
   | Nat.succ fuel, x => sqrtNewton target fuel (sqrtNewtonStep target x)
 
 /-- Kernel-reducible integer square root `⌊√target⌋` starting from `init` with `fuel` Newton steps,
 verified by a constant-time check. -/
-def sqrtNatWith (target init fuel : ℕ) : ℕ :=
+@[expose] def sqrtNatWith (target init fuel : ℕ) : ℕ :=
   if Nat.beq target 0 then 0
   else
     let x := sqrtNewton target fuel init
@@ -194,7 +194,7 @@ private lemma sqrtNatWith_bounds (target init fuel : ℕ) :
       exact ⟨Nat.sqrt_le target, Nat.lt_succ_sqrt target⟩
 
 /-- Fixed-point square root lower bound `⌊√n * 2^sh⌋`. -/
-def sqrtFixedLo (sh n : ℕ) : ℕ :=
+@[expose] def sqrtFixedLo (sh n : ℕ) : ℕ :=
   sqrtNatWith (Nat.shiftLeft n (Nat.mul 2 sh)) (Nat.shiftLeft (Nat.add n 1) sh) 20
 
 /-- Definitional formula for `sqrtFixedLo`. -/
@@ -203,7 +203,7 @@ theorem sqrtFixedLo_def (sh n : ℕ) :
       sqrtNatWith (Nat.shiftLeft n (Nat.mul 2 sh)) (Nat.shiftLeft (Nat.add n 1) sh) 20 := rfl
 
 /-- Fixed-point square root upper bound `⌊√n * 2^sh⌋ + 1`. -/
-def sqrtFixedHi (sh n : ℕ) : ℕ := Nat.add (sqrtFixedLo sh n) 1
+@[expose] def sqrtFixedHi (sh n : ℕ) : ℕ := Nat.add (sqrtFixedLo sh n) 1
 
 /-- Definitional formula for `sqrtFixedHi`. -/
 theorem sqrtFixedHi_def (sh n : ℕ) :
@@ -231,12 +231,12 @@ theorem sqrtFixed_enclosure (sh n : ℕ) :
 /-! ### Machin-Type Prime Logarithm Enclosures -/
 
 /-- Certified lower bound on `atanh(1 / a)` at fixed-point shift `sh` and depth `depth`. -/
-def atanhInvLo (sh depth a : ℕ) : ℕ :=
+@[expose] def atanhInvLo (sh depth a : ℕ) : ℕ :=
   let uLo := Nat.div (Nat.shiftLeft 1 sh) a
   atanhNatLo sh depth uLo (Nat.add uLo 1)
 
 /-- Certified upper bound on `atanh(1 / a)` at fixed-point shift `sh` and depth `depth`. -/
-def atanhInvHi (sh depth a : ℕ) : ℕ :=
+@[expose] def atanhInvHi (sh depth a : ℕ) : ℕ :=
   atanhNatHi sh depth (Nat.add (Nat.div (Nat.shiftLeft 1 sh) a) 1)
 
 /-- Certified enclosure of `(1 / 2) * log ((1 + 1 / a) / (1 - 1 / a))`
@@ -313,43 +313,43 @@ private lemma machin_L97_eq :
   norm_num; ring
 
 /-- Certified lower bound for `2^sh * Real.log 2`. -/
-def log2Lo (sh depth : ℕ) : ℕ :=
+@[expose] def log2Lo (sh depth : ℕ) : ℕ :=
   Nat.add (Nat.add (Nat.mul 14 (atanhInvLo sh depth 31))
     (Nat.mul 10 (atanhInvLo sh depth 49))) (Nat.mul 6 (atanhInvLo sh depth 161))
 
 /-- Certified upper bound for `2^sh * Real.log 2`. -/
-def log2Hi (sh depth : ℕ) : ℕ :=
+@[expose] def log2Hi (sh depth : ℕ) : ℕ :=
   Nat.add (Nat.add (Nat.mul 14 (atanhInvHi sh depth 31))
     (Nat.mul 10 (atanhInvHi sh depth 49))) (Nat.mul 6 (atanhInvHi sh depth 161))
 
 /-- Certified lower bound for `2^sh * Real.log 3`. -/
-def log3Lo (sh depth : ℕ) : ℕ :=
+@[expose] def log3Lo (sh depth : ℕ) : ℕ :=
   Nat.add (Nat.add (Nat.mul 22 (atanhInvLo sh depth 31))
     (Nat.mul 16 (atanhInvLo sh depth 49))) (Nat.mul 10 (atanhInvLo sh depth 161))
 
 /-- Certified upper bound for `2^sh * Real.log 3`. -/
-def log3Hi (sh depth : ℕ) : ℕ :=
+@[expose] def log3Hi (sh depth : ℕ) : ℕ :=
   Nat.add (Nat.add (Nat.mul 22 (atanhInvHi sh depth 31))
     (Nat.mul 16 (atanhInvHi sh depth 49))) (Nat.mul 10 (atanhInvHi sh depth 161))
 
 /-- Certified lower bound for `2^sh * Real.log 5`. -/
-def log5Lo (sh depth : ℕ) : ℕ :=
+@[expose] def log5Lo (sh depth : ℕ) : ℕ :=
   Nat.add (Nat.add (Nat.mul 32 (atanhInvLo sh depth 31))
     (Nat.mul 24 (atanhInvLo sh depth 49))) (Nat.mul 14 (atanhInvLo sh depth 161))
 
 /-- Certified upper bound for `2^sh * Real.log 5`. -/
-def log5Hi (sh depth : ℕ) : ℕ :=
+@[expose] def log5Hi (sh depth : ℕ) : ℕ :=
   Nat.add (Nat.add (Nat.mul 32 (atanhInvHi sh depth 31))
     (Nat.mul 24 (atanhInvHi sh depth 49))) (Nat.mul 14 (atanhInvHi sh depth 161))
 
 /-- Certified lower bound for `2^sh * Real.log 7`. -/
-def log7Lo (sh depth : ℕ) : ℕ :=
+@[expose] def log7Lo (sh depth : ℕ) : ℕ :=
   Nat.add (Nat.add (Nat.add (Nat.mul 39 (atanhInvLo sh depth 31))
     (Nat.mul 28 (atanhInvLo sh depth 49))) (Nat.mul 17 (atanhInvLo sh depth 161)))
     (atanhInvLo sh depth 97)
 
 /-- Certified upper bound for `2^sh * Real.log 7`. -/
-def log7Hi (sh depth : ℕ) : ℕ :=
+@[expose] def log7Hi (sh depth : ℕ) : ℕ :=
   Nat.add (Nat.add (Nat.add (Nat.mul 39 (atanhInvHi sh depth 31))
     (Nat.mul 28 (atanhInvHi sh depth 49))) (Nat.mul 17 (atanhInvHi sh depth 161)))
     (atanhInvHi sh depth 97)
@@ -424,7 +424,7 @@ theorem log7_enclosure (sh depth : ℕ) (hsh : 1 ≤ sh) :
 /-! ### Golden Ratio Constants and $\tau_2 / \log \varphi$ Checker -/
 
 /-- Certified lower bound for `2^sh * Real.log Real.goldenRatio`. -/
-def logPhiLo (sh depth : ℕ) : ℕ :=
+@[expose] def logPhiLo (sh depth : ℕ) : ℕ :=
   let s5Lo := sqrtFixedLo sh 5
   let s5Hi := Nat.add s5Lo 1
   let numLo := Nat.sub s5Lo (Nat.shiftLeft 2 sh)
@@ -435,7 +435,7 @@ def logPhiLo (sh depth : ℕ) : ℕ :=
     (Nat.mul 2 (atanhNatLo sh depth (divFixedLo sh numLo denHi) (divFixedHi sh numHi denLo)))) 3
 
 /-- Certified upper bound for `2^sh * Real.log Real.goldenRatio`. -/
-def logPhiHi (sh depth : ℕ) : ℕ :=
+@[expose] def logPhiHi (sh depth : ℕ) : ℕ :=
   let s5Lo := sqrtFixedLo sh 5
   let s5Hi := Nat.add s5Lo 1
   let numHi := Nat.sub s5Hi (Nat.shiftLeft 2 sh)
@@ -576,11 +576,11 @@ private lemma log_ten_div_five_sub_sqrt_five_eq :
   ring
 
 /-- Certified lower bound for `2^sh * Real.log (10 / (5 - Real.sqrt 5))`. -/
-def logTenDivLo (sh depth : ℕ) : ℕ :=
+@[expose] def logTenDivLo (sh depth : ℕ) : ℕ :=
   Nat.add (Nat.shiftRight (log5Lo sh depth) 1) (logPhiLo sh depth)
 
 /-- Certified upper bound for `2^sh * Real.log (10 / (5 - Real.sqrt 5))`. -/
-def logTenDivHi (sh depth : ℕ) : ℕ :=
+@[expose] def logTenDivHi (sh depth : ℕ) : ℕ :=
   Nat.add (Nat.add (Nat.shiftRight (log5Hi sh depth) 1) 1) (logPhiHi sh depth)
 
 /-- Certified enclosure of `Real.log (10 / (5 - Real.sqrt 5))` for `1 ≤ sh`. -/
@@ -598,10 +598,11 @@ theorem logTenDiv_enclosure (sh depth : ℕ) (hsh : 1 ≤ sh) :
     exact add_le_add (le_shiftRight_one_hi sh _ (by linarith [h5.2])) hphi.2
 
 /-- Certified lower bound for `2^sh * (Real.goldenRatio ^ 2)⁻¹`. -/
+@[expose]
 def rPhiLo (sh : ℕ) : ℕ := Nat.shiftRight (Nat.sub (Nat.shiftLeft 3 sh) (sqrtFixedHi sh 5)) 1
 
 /-- Certified upper bound for `2^sh * (Real.goldenRatio ^ 2)⁻¹`. -/
-def rPhiHi (sh : ℕ) : ℕ :=
+@[expose] def rPhiHi (sh : ℕ) : ℕ :=
   Nat.add (Nat.shiftRight (Nat.sub (Nat.shiftLeft 3 sh) (sqrtFixedLo sh 5)) 1) 1
 
 private lemma goldenRatio_sq_inv_eq : (goldenRatio ^ 2)⁻¹ = (3 - Real.sqrt 5) / 2 := by
@@ -631,10 +632,11 @@ theorem rPhi_enclosure (sh : ℕ) (hsh : 1 ≤ sh) :
     linarith [(div_le_iff₀ h2).mp hs5.1]
 
 /-- Certified lower bound for `2^sh * (10 / (5 - Real.sqrt 5))`. -/
+@[expose]
 def invFPhiLo (sh : ℕ) : ℕ := Nat.shiftRight (Nat.add (Nat.shiftLeft 5 sh) (sqrtFixedLo sh 5)) 1
 
 /-- Certified upper bound for `2^sh * (10 / (5 - Real.sqrt 5))`. -/
-def invFPhiHi (sh : ℕ) : ℕ :=
+@[expose] def invFPhiHi (sh : ℕ) : ℕ :=
   Nat.add (Nat.shiftRight (Nat.add (Nat.shiftLeft 5 sh) (sqrtFixedHi sh 5)) 1) 1
 
 private lemma ten_div_five_sub_sqrt_five_eq_five_add :
@@ -665,7 +667,7 @@ private lemma invFPhiLo_pos (sh : ℕ) : 0 < invFPhiLo sh := by
   omega
 
 /-- Pure-`Nat` certificate checker for a 4-variable ratio-normalized inhomogeneous linear form. -/
-def checkDivLogInhomogCert (sh abcdBits c3Num twoPowExp
+@[expose] def checkDivLogInhomogCert (sh abcdBits c3Num twoPowExp
     l2Lo l2Hi l3Lo l3Hi l5Lo l5Hi l7Lo l7Hi dLo dHi inhLo inhHi q : ℕ) : Bool :=
   if Nat.ble 1 sh && Nat.ble 1 dLo then
     let one := Nat.shiftLeft 1 sh
@@ -766,7 +768,7 @@ private lemma le_abs_div_inhomog_of_checkDivLogInhomogCert
   · simp only [hcond, Bool.false_eq_true, ↓reduceIte] at hcert
 
 /-- Pure-`Nat` certificate checker for `τ₂ / log φ`. -/
-def checkTau2DivLogPhiCert (sh abcdBits c3Num twoPowExp
+@[expose] def checkTau2DivLogPhiCert (sh abcdBits c3Num twoPowExp
     l2Lo l2Hi l3Lo l3Hi l5Lo l5Hi l7Lo l7Hi lPhiLo lPhiHi lInhPhiLo lInhPhiHi q : ℕ) : Bool :=
   checkDivLogInhomogCert sh abcdBits c3Num twoPowExp
     l2Lo l2Hi l3Lo l3Hi l5Lo l5Hi l7Lo l7Hi lPhiLo lPhiHi lInhPhiLo lInhPhiHi q
@@ -898,7 +900,7 @@ private lemma hKPell_strictAnti {k : ℕ} (hk : 2 ≤ k) {x y : ℝ}
 
 /-- Pure-`Nat` checker verifying that `[rLo / 2^sh, rHi / 2^sh] ⊆ [1/3, 1/2]` strictly encloses
 `r = (Int.kPellRoot k)⁻¹` via `h_k(rLo) > 0 > h_k(rHi)`. -/
-def checkKPellInvRootBracket (sh k rLo rHi : ℕ) : Bool :=
+@[expose] def checkKPellInvRootBracket (sh k rLo rHi : ℕ) : Bool :=
   if Nat.ble 2 k && Nat.ble 1 sh then
     let one := Nat.shiftLeft 1 sh
     let fuel := Nat.add (Nat.log2 (Nat.add k 1)) 2
@@ -994,7 +996,7 @@ theorem kPellInvRoot_enclosure_of_checkKPellInvRootBracket {sh k rLo rHi : ℕ}
   · simp only [hcond, Bool.false_eq_true, ↓reduceIte] at hcert
 
 /-- One pure-`Nat` fixed-point Newton step for `h_k(r) = 1 - 3r + r^2 + r^(k+1) = 0`. -/
-def approxKPellInvRootStep (sh k r : ℕ) : ℕ :=
+@[expose] def approxKPellInvRootStep (sh k r : ℕ) : ℕ :=
   let one := Nat.shiftLeft 1 sh
   let fuel := Nat.add (Nat.log2 (Nat.add k 1)) 2
   let r2 := sqShLo sh r
@@ -1011,12 +1013,12 @@ def approxKPellInvRootStep (sh k r : ℕ) : ℕ :=
     else Nat.sub r (Nat.div (Nat.shiftLeft (Nat.sub neg pos) sh) den)
 
 /-- Pure-`Nat` Newton iteration for `(Int.kPellRoot k)⁻¹` at shift `sh`. -/
-def approxKPellInvRoot (sh k rInit : ℕ) : ℕ → ℕ
+@[expose] def approxKPellInvRoot (sh k rInit : ℕ) : ℕ → ℕ
   | 0 => rInit
   | Nat.succ iters => approxKPellInvRoot sh k (approxKPellInvRootStep sh k rInit) iters
 
 /-- Pure-`Nat` root bracket `(rLo, rHi)` around the Newton iterate for `(Int.kPellRoot k)⁻¹`. -/
-def kPellInvRootBracket (sh k rPhiLo : ℕ) : ℕ × ℕ :=
+@[expose] def kPellInvRootBracket (sh k rPhiLo : ℕ) : ℕ × ℕ :=
   let rInit := if Nat.ble k 3 then Nat.div (Nat.shiftLeft 41 sh) 100 else rPhiLo
   let iters := Nat.add (Nat.log2 (Nat.add sh 2)) 4
   let rEst := approxKPellInvRoot sh k rInit iters
@@ -1024,24 +1026,24 @@ def kPellInvRootBracket (sh k rPhiLo : ℕ) : ℕ × ℕ :=
   (Nat.sub rEst pad, Nat.add rEst pad)
 
 /-- Adaptive `atanh` depth sufficient for `sh` bits at order `k`. -/
-def kPellAtanhDepth (sh k : ℕ) : ℕ :=
+@[expose] def kPellAtanhDepth (sh k : ℕ) : ℕ :=
   let needTerms := Nat.div (Nat.add sh 32) (Nat.mul 2 (Nat.add k 1))
   if Nat.beq needTerms 0 then 0 else Nat.add (Nat.log2 needTerms) 1
 
 /-- Lower bound for `2^sh * w` where `w = (r - rφ) / (r + rφ)`. -/
-def kPellWLo (sh rLo rHi rPhiHi : ℕ) : ℕ :=
+@[expose] def kPellWLo (sh rLo rHi rPhiHi : ℕ) : ℕ :=
   divFixedLo sh (Nat.sub rLo rPhiHi) (Nat.add rHi rPhiHi)
 
 /-- Upper bound for `2^sh * w` where `w = (r - rφ) / (r + rφ)`. -/
-def kPellWHi (sh rLo rHi rPhiLo : ℕ) : ℕ :=
+@[expose] def kPellWHi (sh rLo rHi rPhiLo : ℕ) : ℕ :=
   divFixedHi sh (Nat.sub rHi rPhiLo) (Nat.add rLo rPhiLo)
 
 /-- Certified lower bound for `2^sh * Real.log (Int.kPellRoot k)`. -/
-def kPellLogAlphaLo (sh depth rLo rHi lPhiLo rPhiLo : ℕ) : ℕ :=
+@[expose] def kPellLogAlphaLo (sh depth rLo rHi lPhiLo rPhiLo : ℕ) : ℕ :=
   Nat.sub (Nat.mul 2 lPhiLo) (Nat.mul 2 (atanhNatHi sh depth (kPellWHi sh rLo rHi rPhiLo)))
 
 /-- Certified upper bound for `2^sh * Real.log (Int.kPellRoot k)`. -/
-def kPellLogAlphaHi (sh depth rLo rHi lPhiHi rPhiLo rPhiHi : ℕ) : ℕ :=
+@[expose] def kPellLogAlphaHi (sh depth rLo rHi lPhiHi rPhiLo rPhiHi : ℕ) : ℕ :=
   Nat.sub (Nat.mul 2 lPhiHi)
     (Nat.mul 2 (atanhNatLo sh depth (kPellWLo sh rLo rHi rPhiHi) (kPellWHi sh rLo rHi rPhiLo)))
 
@@ -1146,7 +1148,7 @@ private lemma inv_kPellBinetCoeff_eq {k : ℕ} (hk : 2 ≤ k) :
   exact h_cross
 
 /-- Lower bound for `2^sh * (kPellBinetCoeff k (kPellRoot k))⁻¹`. -/
-def kPellInvFLo (sh k rHi : ℕ) : ℕ :=
+@[expose] def kPellInvFLo (sh k rHi : ℕ) : ℕ :=
   let one := Nat.shiftLeft 1 sh
   let fuel := Nat.add (Nat.log2 (Nat.add k 1)) 2
   let invRLo := divFixedLo sh one rHi
@@ -1155,7 +1157,7 @@ def kPellInvFLo (sh k rHi : ℕ) : ℕ :=
   Nat.sub (Nat.add one invRLo) tailHi
 
 /-- Upper bound for `2^sh * (kPellBinetCoeff k (kPellRoot k))⁻¹`. -/
-def kPellInvFHi (sh k rLo : ℕ) : ℕ :=
+@[expose] def kPellInvFHi (sh k rLo : ℕ) : ℕ :=
   let one := Nat.shiftLeft 1 sh
   let fuel := Nat.add (Nat.log2 (Nat.add k 1)) 2
   let invRHi := divFixedHi sh one rLo
@@ -1164,21 +1166,21 @@ def kPellInvFHi (sh k rLo : ℕ) : ℕ :=
   Nat.sub (Nat.add one invRHi) tailLo
 
 /-- Lower bound for `2^sh * z` where `z = (invFPhi - invF) / (invFPhi + invF)`. -/
-def kPellZLo (sh k rLo : ℕ) : ℕ :=
+@[expose] def kPellZLo (sh k rLo : ℕ) : ℕ :=
   let invFHi := kPellInvFHi sh k rLo
   divFixedLo sh (Nat.sub (invFPhiLo sh) invFHi) (Nat.add (invFPhiHi sh) invFHi)
 
 /-- Upper bound for `2^sh * z` where `z = (invFPhi - invF) / (invFPhi + invF)`. -/
-def kPellZHi (sh k rHi : ℕ) : ℕ :=
+@[expose] def kPellZHi (sh k rHi : ℕ) : ℕ :=
   let invFLo := kPellInvFLo sh k rHi
   divFixedHi sh (Nat.sub (invFPhiHi sh) invFLo) (Nat.add (invFPhiLo sh) invFLo)
 
 /-- Certified lower bound for `2^sh * (-Real.log (kPellBinetCoeff k (kPellRoot k)))`. -/
-def kPellNegLogBinetLo (sh depth k rHi lInhPhiLo : ℕ) : ℕ :=
+@[expose] def kPellNegLogBinetLo (sh depth k rHi lInhPhiLo : ℕ) : ℕ :=
   Nat.sub lInhPhiLo (Nat.mul 2 (atanhNatHi sh depth (kPellZHi sh k rHi)))
 
 /-- Certified upper bound for `2^sh * (-Real.log (kPellBinetCoeff k (kPellRoot k)))`. -/
-def kPellNegLogBinetHi (sh depth k rLo rHi lInhPhiHi : ℕ) : ℕ :=
+@[expose] def kPellNegLogBinetHi (sh depth k rLo rHi lInhPhiHi : ℕ) : ℕ :=
   Nat.sub lInhPhiHi
     (Nat.mul 2 (atanhNatLo sh depth (kPellZLo sh k rLo) (kPellZHi sh k rHi)))
 
@@ -1310,7 +1312,7 @@ theorem kPellNegLogBinet_enclosure (sh depth k rLo rHi lInhPhiLo lInhPhiHi : ℕ
 
 /-- Pure-`Nat` certificate checker for `τ₁(k) / log α(k)`, computing and rigorously certifying the
 inverse root `r = (Int.kPellRoot k)⁻¹` inside Lean's kernel. -/
-def checkKPellTau1Cert (sh abcdBits c3Num twoPowExp
+@[expose] def checkKPellTau1Cert (sh abcdBits c3Num twoPowExp
     l2Lo l2Hi l3Lo l3Hi l5Lo l5Hi l7Lo l7Hi
     lPhiLo lPhiHi lInhPhiLo lInhPhiHi rPhiLo rPhiHi : ℕ) (k q : ℕ) : Bool :=
   if Nat.ble 2 k && Nat.ble 1 sh && Nat.ble 1 rPhiLo then
@@ -1424,7 +1426,7 @@ theorem le_abs_tau1_div_log_alpha_of_checkKPellTau1Cert
   · simp only [hcond1, Bool.false_eq_true, ↓reduceIte] at hcert
 
 /-- Batch pure-`Nat` checker verifying `checkKPellTau1Cert` for every `(k, q)` in `entries`. -/
-def checkKPellTau1Batch (sh abcdBits c3Num twoPowExp
+@[expose] def checkKPellTau1Batch (sh abcdBits c3Num twoPowExp
     l2Lo l2Hi l3Lo l3Hi l5Lo l5Hi l7Lo l7Hi
     lPhiLo lPhiHi lInhPhiLo lInhPhiHi rPhiLo rPhiHi : ℕ)
     (entries : List (ℕ × ℕ)) : Bool :=

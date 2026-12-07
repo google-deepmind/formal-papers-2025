@@ -44,7 +44,7 @@ convergent infinite four-matrix product factorizations of `K^H` from Konstantin 
 ## Source correspondence
 
 Read against `Rybakov_arXiv_v3.tex` (`arXiv:2503.04575v3`):
-Section 3 (`\label{eqSpFBMFiniteOper}`, lines 182–190); Section 5 (Kronecker-delta reductions
+Section 3 (Eq. (10), lines 182–190); Section 5 (Kronecker-delta reductions
 `A^0 = I` and `P^0 = I`, line 564).
 -/
 
@@ -61,12 +61,12 @@ open scoped BigOperators ENNReal Nat NNReal Topology
 
 section ZeroOrderIdentities
 
-/-- Zero-order power multiplication matrix `A_{ij}^0 = δ_{ij}` (`\label{secSpFBM}`, line 564). -/
+/-- Zero-order power multiplication matrix `A_{ij}^0 = δ_{ij}` (Section 5, line 564). -/
 theorem mulPowerMatrix_zero_alpha {T : ℝ} (hT : 0 < T) (i j : ℕ) :
     mulPowerMatrix 0 T i j = if i = j then 1 else 0 :=
   mulPowerMatrix_zero hT i j
 
-/-- Zero-order Riemann–Liouville matrix `P_{ij}^0 = δ_{ij}` (`\label{secSpFBM}`, line 564). -/
+/-- Zero-order Riemann–Liouville matrix `P_{ij}^0 = δ_{ij}` (Section 5, line 564). -/
 theorem rlFracMatrix_zero_beta {T : ℝ} (hT : 0 < T) (i j : ℕ) :
     rlFracMatrix 0 T i j = if i = j then 1 else 0 :=
   rlFracMatrix_zero hT i j
@@ -913,7 +913,7 @@ theorem summable_tsum_prod_lt_half_outer {H T : ℝ} (hH0 : 0 < H) (hH : H < 1 /
   (fbmKernelMatrix_eq_tsum_prod_lt_half_core hH0 hH hT 0 i j).2.1
 
 /-- **Infinite matrix product factorization of `K^H` for `0 < H < 1 / 2`**
-(`\label{eqSpFBMFiniteOper}`, lines 182–188):
+(Eq. (10), lines 182–188):
 `K_{ij}^H = a_H (P^{-2H} A^{1/2 - H} P^{-(1/2 - H)} A^{H - 1/2})_{ij}`. -/
 theorem fbmKernelMatrix_eq_tsum_prod_lt_half {H T : ℝ} (hH0 : 0 < H) (hH : H < 1 / 2) (hT : 0 < T)
     (i j : ℕ) :
@@ -939,7 +939,7 @@ theorem summable_tsum_prod_gt_half_outer {H T : ℝ} (hH : 1 / 2 < H) (hH1 : H <
   (fbmKernelMatrix_eq_tsum_prod_gt_half_core hH hH1 hT 0 i j).2.1
 
 /-- **Infinite matrix product factorization of `K^H` for `1 / 2 < H < 1`**
-(`\label{eqSpFBMFiniteOper}`, lines 182–188):
+(Eq. (10), lines 182–188):
 `K_{ij}^H = a_H (P^{-1} A^{H - 1/2} P^{-(H - 1/2)} A^{1/2 - H})_{ij}`. -/
 theorem fbmKernelMatrix_eq_tsum_prod_gt_half {H T : ℝ} (hH : 1 / 2 < H) (hH1 : H < 1) (hT : 0 < T)
     (i j : ℕ) :

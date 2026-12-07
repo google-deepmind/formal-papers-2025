@@ -28,7 +28,7 @@ import Mathlib.Topology.MetricSpace.Perfect
 # Applications to Functions of Two Variables and Borel Class $\alpha$
 
 This module formalizes Section 3.3 of Balcerzak, Holá, Karlova, and Szuca,
-*"Borel 1 type mappings and the respective equi-families"* (`arXiv:2512.15912v1`), under standard
+*"Borel 1 type mappings and the respective equi-families"* (`arXiv:2512.15912v3`), under standard
 Lean axioms:
 
 1. **Separate equicontinuity and Corollary 3.13**:
@@ -48,7 +48,7 @@ Lean axioms:
 
 ## Source correspondence
 
-- `Equi_properties.tex` (`arXiv:2512.15912v1`, Section 3.3):
+- `Equi_properties.tex` (`arXiv:2512.15912v3`, Section 3.3):
   - Corollary 3.13: `IsSeparatelyEquicontinuous`,
     `isWeaklySeparated_of_separately_continuous`, `corollary_3_13`, `corollary_3_13_metric`.
   - Problem 3.11: `bernsteinDiagIndicator`,

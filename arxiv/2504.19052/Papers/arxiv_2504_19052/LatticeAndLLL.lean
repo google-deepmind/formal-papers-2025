@@ -60,7 +60,7 @@ Corresponds to Section 2.3 (lines 215–263) of `arXiv:2504.19052v1`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_19052
 
@@ -72,7 +72,7 @@ open scoped Matrix
 
 /-- The `j`-th column of a square real matrix `B : Matrix (Fin k) (Fin k) ℝ` viewed in
 `EuclideanSpace ℝ (Fin k)`. -/
-def euclidColVec {k : ℕ} (B : Matrix (Fin k) (Fin k) ℝ) (j : Fin k) :
+@[expose] def euclidColVec {k : ℕ} (B : Matrix (Fin k) (Fin k) ℝ) (j : Fin k) :
     EuclideanSpace ℝ (Fin k) :=
   WithLp.toLp 2 (B.col j)
 
@@ -104,7 +104,7 @@ theorem euclidColVec_mul {k : ℕ} (B C : Matrix (Fin k) (Fin k) ℝ) (j : Fin k
 
 /-- The additive subgroup of `EuclideanSpace ℝ (Fin k)` generated over `ℤ` by the columns of `B`.
 -/
-def euclidColLattice {k : ℕ} (B : Matrix (Fin k) (Fin k) ℝ) :
+@[expose] def euclidColLattice {k : ℕ} (B : Matrix (Fin k) (Fin k) ℝ) :
     AddSubgroup (EuclideanSpace ℝ (Fin k)) where
   carrier := {x | ∃ z : Fin k → ℤ, ∑ j : Fin k, (z j : ℝ) • (euclidColVec B) j = x}
   add_mem' := fun ⟨z₁, h₁⟩ ⟨z₂, h₂⟩ ↦ ⟨z₁ + z₂, by
@@ -306,7 +306,7 @@ end ReducedEquivalence
 
 /-- The Euclidean distance `l(L, y)` from `y` to the nearest distinct point of an additive subgroup
 `L` of `EuclideanSpace ℝ (Fin k)`. -/
-noncomputable def latticeDist {k : ℕ} (L : AddSubgroup (EuclideanSpace ℝ (Fin k)))
+@[expose] noncomputable def latticeDist {k : ℕ} (L : AddSubgroup (EuclideanSpace ℝ (Fin k)))
     (y : EuclideanSpace ℝ (Fin k)) : ℝ :=
   sInf ((fun x ↦ ‖x - y‖) '' {x : EuclideanSpace ℝ (Fin k) | x ∈ L ∧ x ≠ y})
 
@@ -531,7 +531,7 @@ theorem lllSigma_nonneg {k : ℕ} (B : Matrix (Fin k) (Fin k) ℝ)
   · norm_num
 
 /-- The Gram–Schmidt norm ratio `c₁ = max_{j} (‖b₀‖ / ‖bⱼ*‖)` for `B` in dimension `k ≥ 1`. -/
-noncomputable def lllC1 {k : ℕ} (hk : 1 ≤ k) (B : Matrix (Fin k) (Fin k) ℝ) : ℝ :=
+@[expose] noncomputable def lllC1 {k : ℕ} (hk : 1 ≤ k) (B : Matrix (Fin k) (Fin k) ℝ) : ℝ :=
   Finset.univ.sup' ⟨⟨0, hk⟩, Finset.mem_univ _⟩ fun j : Fin k ↦
     ‖(euclidColVec B) ⟨0, hk⟩‖ / ‖(gsoVec (euclidColVec B)) j‖
 
@@ -570,7 +570,7 @@ theorem lllC1_pos {k : ℕ} (hk : 1 ≤ k) {B : Matrix (Fin k) (Fin k) ℝ}
   exact div_pos (norm_pos_iff.mpr (hB.ne_zero ⟨0, hk⟩)) (norm_pos_iff.mpr (gsoVec_ne_zero hB j₀))
 
 /-- The LLL lattice-distance lower bound quantity `c₂ = c₁⁻¹ σ ‖b₀‖`. -/
-noncomputable def lllC2 {k : ℕ} (hk : 1 ≤ k) (B : Matrix (Fin k) (Fin k) ℝ)
+@[expose] noncomputable def lllC2 {k : ℕ} (hk : 1 ≤ k) (B : Matrix (Fin k) (Fin k) ℝ)
     (y : EuclideanSpace ℝ (Fin k)) : ℝ :=
   (lllC1 hk B)⁻¹ * lllSigma B y * ‖(euclidColVec B) ⟨0, hk⟩‖
 

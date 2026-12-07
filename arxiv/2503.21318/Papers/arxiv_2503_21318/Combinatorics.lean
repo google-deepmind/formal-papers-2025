@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fabia Bayer, Remco I. Leine, "Explicit
    error bounds and guaranteed convergence of the Koopman-Hill projection stability method for
-   linear time-periodic dynamics", arXiv:2503.21318v1, https://arxiv.org/abs/2503.21318, DOI:
+   linear time-periodic dynamics", arXiv:2503.21318v2, https://arxiv.org/abs/2503.21318, DOI:
    https://doi.org/10.1007/s00332-026-10287-3. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import TauCeti.Analysis.Analytic.Binomial
 # Combinatorial and Power-Series Preliminaries for Koopman-Hill Error Bounds
 
 Combinatorial and analytic preliminaries for Koopman-Hill truncation error bounds
-(`arXiv:2503.21318v1`).
+(`arXiv:2503.21318v2`).
 
 ## Main declarations
 

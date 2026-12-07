@@ -20,12 +20,12 @@ import Mathlib.GroupTheory.OrderOfElement
 /-!
 # Ashikhmin–Barg Minimality Conditions (Lemma 1 and Remark 2)
 
-Formalizes Lemma 1 (`main.tex:138–140`) and all three parts of Remark 2 (`\label{Re1}`,
-`main.tex:947–953`) of `main.tex`:
+Formalizes Lemma 1 (`main.tex:138–140`) and all three parts of Remark 2
+(`main.tex:947–953`) of `main.tex`:
 
 1. **Lemma 1 (`isMinimalCode_of_min_div_max_gt_real`)**: bridges the real-valued Ashikhmin–Barg
    ratio `(q - 1) / q < w_min / w_max` to `TauCeti.LinearCode.isMinimalCode_one_of_rat_div_gt`.
-2. **Remark 2 (`\label{Re1}`, `main.tex:947–953`)**: exact `hammingMinDist` and
+2. **Remark 2 (`main.tex:947–953`)**: exact `hammingMinDist` and
    `hammingMaxWeight` formulas (in `ℕ` and `ℝ`) together with the Ashikhmin–Barg minimality
    criterion for $\mathcal{C}_{D_u}$ in Cases `(4)`, `(5)` ($k > 1$), and `(6)` of Theorem `Th1`.
 3. **Unconditional `GaloisField` non-vacuity (`nonvacuity_remark2_minimality`)**: simultaneously
@@ -35,12 +35,12 @@ Formalizes Lemma 1 (`main.tex:138–140`) and all three parts of Remark 2 (`\lab
 ## Source correspondence
 
 * `main.tex`:
-  * Lines 138–140 (`Lemma 1`): `isMinimalCode_of_min_div_max_gt_real`.
-  * Lines 947–948 (`\label{Re1}`, Case `(4)`): `remark2_case4_min_max_weights`,
+  * Lines 138–140 (Lemma 1): `isMinimalCode_of_min_div_max_gt_real`.
+  * Lines 947–948 (Remark 2, Case `(4)`): `remark2_case4_min_max_weights`,
     `remark2_case4_minimal`.
-  * Line 950 (`\label{Re1}`, Case `(5)`): `remark2_case5_min_max_weights`,
+  * Line 950 (Remark 2, Case `(5)`): `remark2_case5_min_max_weights`,
     `remark2_case5_minimal`.
-  * Line 952 (`\label{Re1}`, Case `(6)`): `remark2_case6_min_max_weights`,
+  * Line 952 (Remark 2, Case `(6)`): `remark2_case6_min_max_weights`,
     `remark2_case6_minimal`.
 -/
 
@@ -271,7 +271,7 @@ private lemma remark2_minimal_of_weights {p ℓ k : ℕ} [Fact p.Prime] (hℓ : 
 
 end Helpers
 
-/-! ### 3. Remark 2 (`\label{Re1}`, `main.tex:947–953`) -/
+/-! ### 3. Remark 2 (`main.tex:947–953`) -/
 
 section Remark2
 

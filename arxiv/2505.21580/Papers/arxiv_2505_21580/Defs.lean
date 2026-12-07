@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anum Fatima, Gesine Reinert, "A Pure
    Hypothesis Test for Inhomogeneous Random Graph Models Based on a Kernelised Stein
-   Discrepancy", arXiv:2505.21580 (v1), https://arxiv.org/abs/2505.21580. Original paper
+   Discrepancy", arXiv:2505.21580 (v3), https://arxiv.org/abs/2505.21580. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ This module formalizes the foundational inhomogeneous random graph (IRG), Erdős
 (ERMM), and Poissonised degree-corrected stochastic blockmodel (DCSBM) distributions together with
 single-edge Glauber graph perturbations and discrete difference seminorms from Anum Fatima and
 Gesine Reinert, *A Pure Hypothesis Test for Inhomogeneous Random Graph Models Based on a
-Kernelised Stein Discrepancy* (`arXiv:2505.21580v1`).
+Kernelised Stein Discrepancy* (`arXiv:2505.21580v3`).
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ Kernelised Stein Discrepancy* (`arXiv:2505.21580v1`).
 
 ## Source correspondence
 
-`Paper_arXiv.tex` (`arXiv:2505.21580v1`):
+`Paper_arXiv.tex` (`arXiv:2505.21580v3`):
 - Section 2.1 (`\label{sec:irg}`, `\eqref{eq:irg}`, `\eqref{eq:dcsbm}`) and Section E
   (`N_{i,j}` block-pair counts): `inhomogeneousWeight_eq_prod_odds`, `ermmEdgeProb`,
   `ermmMeasure`, `ermmGroupSize`, `ermmPairCount`, `sum_nonDiagSym2Finset_comp_group_eq`,

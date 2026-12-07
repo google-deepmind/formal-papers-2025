@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yonathan Efroni, Ben Kretzu, Daniel Jiang,
    Jalaj Bhandari, Zheqing, Zhu, Karen Ullrich, "Aligned Multi Objective Optimization",
-   arXiv:2502.14096 (v1), https://arxiv.org/abs/2502.14096v1. Original paper copyright (c) 2025
+   arXiv:2502.14096 (v2), https://arxiv.org/abs/2502.14096v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 
 /-!
-# Multi-Objective Non-Quadratic Benchmark Witness (`arXiv:2502.14096v1`)
+# Multi-Objective Non-Quadratic Benchmark Witness (`arXiv:2502.14096v2`)
 
 Concrete two-objective, two-dimensional, genuinely non-quadratic (`D³ f_i ≠ 0`), globally
 `2`-smooth, `1`-self-concordant benchmark family on `ℝ²` satisfying `0 < μ_G = 1 < 3 / 2 = μ_L =
@@ -42,7 +42,7 @@ jointly inhabiting every hypothesis of the exact and approximate convergence the
 ## Source correspondence
 
 Complements `Papers/arxiv_2502_14096/Camoo.lean` and `Papers/arxiv_2502_14096/Pamoo.lean`
-(`arXiv:2502.14096v1`) by establishing joint satisfiability of the hypotheses of
+(`arXiv:2502.14096v2`) by establishing joint satisfiability of the hypotheses of
 `\label{thm:exact_amoo_convergence}`, and `\label{thm:epsilon_pamoo_convergence}` on a
 non-quadratic multi-objective instance with strictly separated `μ_G < μ_L`.
 

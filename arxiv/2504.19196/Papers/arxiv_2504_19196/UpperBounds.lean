@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarosh Adenwalla, "On a Generalisation of a
-   Function of Ron Graham's", arXiv:2504.19196 (v1), https://arxiv.org/abs/2504.19196v1. Original
+   Function of Ron Graham's", arXiv:2504.19196 (v2), https://arxiv.org/abs/2504.19196v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Papers.arxiv_2504_19196.Appendix
 # Characterization of $g_2(n) = 2n$ and Upper Bounds for $g_m(n)$
 
 This module formalizes Sections 3 and 4 of Sarosh Adenwalla, *On a Generalisation of a Function of
-Ron Graham's* (`arXiv:2504.19196v1`), proved under standard Lean axioms.
+Ron Graham's* (`arXiv:2504.19196v2`), proved under standard Lean axioms.
 
 Section 3 resolves the conjecture of Kagey and Rajesh characterizing all $n \in \mathbb{N}$ for
 which Graham's original function satisfies $g_2(n) = 2n$: this holds if and only if $n > 3$ is
@@ -103,7 +103,7 @@ all exponents $m \ge 2$:
 
 ## Formalization Notes
 
-- In Theorem 4.13 (`arXiv:2504.19196v1`, Section 4, line 347), the statement is printed as:
+- In Theorem 4.13 (`arXiv:2504.19196v2`, Section 4, line 347), the statement is printed as:
   "For all $m \ge 2$ and all primes $p$, we have $g_{2m}(p) = 2p$ if and only if $n$ is prime,
   $n = 0$ or $(2m, n) = (6, 6)$", mixing the prime binder $p$ on the left-hand side with the
   general natural-number argument $n$ on the right-hand side. As written, $g_{2m}(p) = 2p$ holds
@@ -917,7 +917,7 @@ theorem g_prime_eq_two_mul_iff {m p : ℕ} (hm : 2 ≤ m) (hp : p.Prime) :
     exact le_antisymm ((g_le_two_mul_iff hm p).mpr ⟨h1, h2, hne34⟩) hge
 
 /-- Conjectured complete characterization of all pairs $(m, n)$ with $m \ge 2$ satisfying
-$g_m(n) = 2n$ (Adenwalla, `arXiv:2504.19196v1`). -/
+$g_m(n) = 2n$ (Adenwalla, `arXiv:2504.19196v2`). -/
 def DoubleFixedConjecture : Prop :=
   ∀ m : ℕ, 2 ≤ m → ∀ n : ℕ,
     g m n = 2 * n ↔

@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elisa Continelli, "A note on the
-   Cucker-Smale model with time delay and communication failures", arXiv:2501.17743v1,
+   Cucker-Smale model with time delay and communication failures", arXiv:2501.17743v2,
    https://arxiv.org/abs/2501.17743, DOI: https://doi.org/10.1007/s40574-025-00495-2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 # Shared Analytical, Kinematic, and Lyapunov Flocking Engine
 
 Shared analytical, scalar-invariance, kinematic lag, and Lyapunov-based uniform-in-$N$ flocking
-theorems for the delayed Cucker-Smale systems studied in `arXiv:2501.17743v1`.
+theorems for the delayed Cucker-Smale systems studied in `arXiv:2501.17743v2`.
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ theorems for the delayed Cucker-Smale systems studied in `arXiv:2501.17743v1`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2501.17743v1`):
+* `main.tex` (`arXiv:2501.17743v2`):
   * Section 3: Lemma 3.2 (`\eqref{distgen}`), Remark 3.3 (`\eqref{dx}`,
     `\eqref{d_v}`, `\eqref{decgen}`), Lemma 3.4 (`\label{L3}`, `\eqref{boundsol}`, `\eqref{C0}`),
     Lemma 3.6 (`\eqref{dist}`, `\eqref{MX}`), and the Lyapunov proof of Theorem 2.1 (`\label{uf}`,

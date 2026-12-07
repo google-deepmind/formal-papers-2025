@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Preeti Kumari, P. Muthukumar, Jaydeb
-   Sarkar, "New norm estimate for composition operators", arXiv:2509.14655,
+   Sarkar, "New norm estimate for composition operators", arXiv:2509.14655 (v2),
    https://arxiv.org/abs/2509.14655. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2509_14655.RKHSComposition
 /-!
 # Composition Operators from $H^2(\mathbb{D})$ to the Multivariable Hardy Space $H^2(\mathbb{B}^n)$
 
-Formalizes Section 4, Corollary 4.2 (`bddCO.tex:656-685`) of `arXiv:2509.14655v1`:
+Formalizes Section 4, Corollary 4.2 (`bddCO.tex:656-685`) of `arXiv:2509.14655v2`:
 1. **Multivariable Hardy space $H^2(\mathbb{B}^n)$ (`BallHardySpace n`) and Szegő kernel
    (`ballSzegoKernel`)**:
    - Combinatorial Taylor monomial norm weights
@@ -1145,5 +1145,255 @@ theorem ballHardy_compositionOp_bounded_and_norm_le
           (ballNewNormEstimate n φ / Real.sqrt (1 - ‖φ 0‖ ^ 2)) :=
         mul_le_mul_of_nonneg_left hmult_le hsqrt_pos.le
     _ = ballNewNormEstimate n φ := mul_div_cancel₀ _ hsqrt_pos.ne'
+
+/-- Explicit non-constant map `z ↦ (1 + z 0) / 3` from `ℂ^2` to `ℂ` witnessing `IsBallToDiscMap 2`
+and Corollary 4.2 on a higher-dimensional ball (`n = 2`). -/
+noncomputable def ballCoordAddOneDivThree (z : EuclideanSpace ℂ (Fin 2)) : ℂ :=
+  (1 + z 0) / 3
+
+/-- Definitional equation for `ballCoordAddOneDivThree`. -/
+theorem ballCoordAddOneDivThree_def (z : EuclideanSpace ℂ (Fin 2)) :
+    ballCoordAddOneDivThree z = (1 + z 0) / 3 := by
+  rfl
+
+/-- Evaluation of `ballCoordAddOneDivThree`. -/
+@[simp, grind =]
+theorem ballCoordAddOneDivThree_apply (z : EuclideanSpace ℂ (Fin 2)) :
+    ballCoordAddOneDivThree z = (1 + z 0) / 3 := by
+  rfl
+
+/-- Value of `ballCoordAddOneDivThree` at `0 : EuclideanSpace ℂ (Fin 2)`. -/
+@[grind =]
+theorem ballCoordAddOneDivThree_zero :
+    ballCoordAddOneDivThree 0 = 1 / 3 := by
+  simp [ballCoordAddOneDivThree_apply]
+
+/-- The map `ballCoordAddOneDivThree` is an analytic map `𝔹^2 → 𝔻`. -/
+theorem isBallToDiscMap_ballCoordAddOneDivThree :
+    IsBallToDiscMap 2 ballCoordAddOneDivThree := by
+  refine ⟨?_, fun z hz ↦ ?_⟩
+  · have hlin : Differentiable ℂ (fun z : EuclideanSpace ℂ (Fin 2) ↦ z 0) :=
+      (EuclideanSpace.proj (𝕜 := ℂ) (0 : Fin 2)).differentiable
+    have hfun : ballCoordAddOneDivThree =
+        fun z : EuclideanSpace ℂ (Fin 2) ↦ (1 + z 0) * (3 : ℂ)⁻¹ := by
+      ext z
+      rw [ballCoordAddOneDivThree_apply, div_eq_mul_inv]
+    rw [hfun]
+    exact ((hlin.const_add (1 : ℂ)).mul_const ((3 : ℂ)⁻¹)).differentiableOn
+  · have hz1 : ‖z‖ < 1 := by
+      rw [Complex.unitBall_def, mem_ball_zero_iff] at hz
+      exact hz
+    have hz0 : ‖z 0‖ < 1 := (PiLp.norm_apply_le z 0).trans_lt hz1
+    rw [mem_ball_zero_iff, ballCoordAddOneDivThree_apply, norm_div, Complex.norm_ofNat]
+    have hnum : ‖(1 : ℂ) + z 0‖ < 2 :=
+      (norm_add_le (1 : ℂ) (z 0)).trans_lt (by rw [norm_one]; linarith)
+    linarith
+
+/-- Exact nonzero evaluation `ballNewNormEstimate 2 ballCoordAddOneDivThree = 6 * √2 / 7`. -/
+theorem ballNewNormEstimate_ballCoordAddOneDivThree :
+    ballNewNormEstimate 2 ballCoordAddOneDivThree = 6 * Real.sqrt 2 / 7 := by
+  have hsqrt : Real.sqrt (1 - ‖ballCoordAddOneDivThree 0‖ ^ 2) = 2 * Real.sqrt 2 / 3 := by
+    rw [ballCoordAddOneDivThree_zero]
+    have hnorm3 : ‖(1 / 3 : ℂ)‖ = 1 / 3 := by norm_num
+    rw [hnorm3]
+    have hnum : (1 : ℝ) - (1 / 3) ^ 2 = (2 / 3) ^ 2 * 2 := by ring
+    rw [hnum, Real.sqrt_mul (by positivity), Real.sqrt_sq (by norm_num)]
+    ring
+  have hden : ∀ z : EuclideanSpace ℂ (Fin 2),
+      1 - starRingEnd ℂ (ballCoordAddOneDivThree 0) * ballCoordAddOneDivThree z =
+        (8 / 9 : ℂ) - (1 / 9 : ℂ) * z 0 := by
+    intro z
+    rw [ballCoordAddOneDivThree_zero, ballCoordAddOneDivThree_apply]
+    have hconj : starRingEnd ℂ (1 / 3 : ℂ) = 1 / 3 := by
+      rw [show (1 / 3 : ℂ) = ((1 / 3 : ℝ) : ℂ) by norm_num, Complex.conj_ofReal]
+    rw [hconj]
+    ring
+  have hle : ballNewNormEstimate 2 ballCoordAddOneDivThree ≤ 6 * Real.sqrt 2 / 7 := by
+    rw [ballNewNormEstimate_def]
+    refine csSup_le ⟨ballNewNormEstimateFun 2 ballCoordAddOneDivThree 0,
+      ⟨0, Complex.zero_mem_unitBall 2, rfl⟩⟩ ?_
+    rintro _ ⟨z, hz, rfl⟩
+    rw [ballNewNormEstimateFun_apply, hsqrt, hden z]
+    have hz1 : ‖z‖ < 1 := by
+      rw [Complex.unitBall_def, mem_ball_zero_iff] at hz
+      exact hz
+    have hz0 : ‖z 0‖ < 1 := (PiLp.norm_apply_le z 0).trans_lt hz1
+    have hlow : (7 / 9 : ℝ) ≤ ‖(8 / 9 : ℂ) - (1 / 9 : ℂ) * z 0‖ := by
+      have htri := norm_sub_norm_le (8 / 9 : ℂ) ((1 / 9 : ℂ) * z 0)
+      have h89 : ‖(8 / 9 : ℂ)‖ = 8 / 9 := by norm_num
+      have h19 : ‖(1 / 9 : ℂ)‖ = 1 / 9 := by norm_num
+      rw [h89, norm_mul, h19] at htri
+      linarith
+    have hdiv := div_le_div_of_nonneg_left (by positivity : 0 ≤ 2 * Real.sqrt 2 / 3)
+      (by norm_num : (0 : ℝ) < 7 / 9) hlow
+    have heq : (2 * Real.sqrt 2 / 3) / (7 / 9) = 6 * Real.sqrt 2 / 7 := by ring
+    exact hdiv.trans_eq heq
+  have hge : 6 * Real.sqrt 2 / 7 ≤ ballNewNormEstimate 2 ballCoordAddOneDivThree := by
+    refine le_of_forall_pos_le_add fun ε hε ↦ ?_
+    let δ : ℝ := min (ε / (Real.sqrt 2 + 1)) (1 / 2)
+    have hδ_pos : 0 < δ := lt_min (div_pos hε (by positivity)) (by norm_num)
+    have hδ_le_half : δ ≤ 1 / 2 := min_le_right _ _
+    have hδ_le_eps : δ ≤ ε / (Real.sqrt 2 + 1) := min_le_left _ _
+    let r : ℝ := 1 - δ
+    have hr0 : 0 < r := by dsimp only [r]; linarith
+    have hr1 : r < 1 := by dsimp only [r]; linarith
+    let z : EuclideanSpace ℂ (Fin 2) := (EuclideanSpace.equiv (Fin 2) ℂ).symm ![(r : ℂ), 0]
+    have hz_mem : z ∈ Complex.unitBall 2 := by
+      rw [Complex.unitBall_def, mem_ball_zero_iff]
+      have hsq : ‖z‖ ^ 2 = r ^ 2 := by
+        dsimp only [z]
+        rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]
+        simp [Complex.norm_real, Real.norm_of_nonneg hr0.le]
+      have hlt : ‖z‖ ^ 2 < 1 ^ 2 := by rw [hsq]; nlinarith
+      nlinarith [norm_nonneg z]
+    have hz0 : z 0 = (r : ℂ) := rfl
+    have hmem_sup :=
+      isBallToDiscMap_ballCoordAddOneDivThree.ballNewNormEstimateFun_le_ballNewNormEstimate
+        hz_mem
+    rw [ballNewNormEstimateFun_apply, hsqrt, hden z, hz0] at hmem_sup
+    have hnorm_den : ‖(8 / 9 : ℂ) - (1 / 9 : ℂ) * (r : ℂ)‖ = (7 + δ) / 9 := by
+      have hc : (8 / 9 : ℂ) - (1 / 9 : ℂ) * (r : ℂ) = (((7 + δ) / 9 : ℝ) : ℂ) := by
+        dsimp only [r]
+        push_cast
+        ring
+      rw [hc, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+    rw [hnorm_den] at hmem_sup
+    have hsqrt2 : 0 ≤ Real.sqrt 2 := Real.sqrt_nonneg 2
+    have hgap : 6 * Real.sqrt 2 / 7 ≤
+        (2 * Real.sqrt 2 / 3) / ((7 + δ) / 9) + ε := by
+      have hdiff : 6 * Real.sqrt 2 / 7 - (2 * Real.sqrt 2 / 3) / ((7 + δ) / 9) =
+          6 * Real.sqrt 2 * δ / (7 * (7 + δ)) := by
+        have h7δ : (7 + δ) ≠ 0 := by linarith
+        field_simp [h7δ]
+        ring
+      have hbound : 6 * Real.sqrt 2 * δ / (7 * (7 + δ)) ≤ ε := by
+        have h7δ : 0 < 7 * (7 + δ) := by positivity
+        have h649 : 6 * Real.sqrt 2 * δ / (7 * (7 + δ)) ≤ Real.sqrt 2 * δ := by
+          rw [div_le_iff₀ h7δ]
+          have hcoef : (6 : ℝ) ≤ 7 * (7 + δ) := by linarith
+          have hsd : 0 ≤ Real.sqrt 2 * δ := mul_nonneg hsqrt2 hδ_pos.le
+          calc 6 * Real.sqrt 2 * δ = 6 * (Real.sqrt 2 * δ) := by ring
+            _ ≤ 7 * (7 + δ) * (Real.sqrt 2 * δ) := mul_le_mul_of_nonneg_right hcoef hsd
+            _ = Real.sqrt 2 * δ * (7 * (7 + δ)) := by ring
+        have hmul : Real.sqrt 2 * δ ≤ Real.sqrt 2 * (ε / (Real.sqrt 2 + 1)) :=
+          mul_le_mul_of_nonneg_left hδ_le_eps hsqrt2
+        have hfrac : Real.sqrt 2 * (ε / (Real.sqrt 2 + 1)) ≤ ε := by
+          rw [mul_div_assoc', div_le_iff₀ (by positivity)]
+          nlinarith
+        exact h649.trans (hmul.trans hfrac)
+      linarith
+    linarith
+  exact le_antisymm hle hge
+
+/-- Unconditional concrete non-vacuity and non-collapse witness for Corollary 4.2 on `𝔹^2`:
+`ballCoordAddOneDivThree` induces a bounded composition operator `H^2(𝔻) →L[ℂ] H^2(𝔹^2)`
+with exact nonzero norm estimate `6 * √2 / 7`. -/
+theorem ballHardy_compositionOp_bounded_and_norm_le_witness :
+    ∃ hcomp : IsRKHSCompositionBounded TauCeti.HardySpace (BallHardySpace 2)
+        (isBallToDiscMap_ballCoordAddOneDivThree.mapsTo.restrict
+          ballCoordAddOneDivThree (Complex.unitBall 2) (Metric.ball (0 : ℂ) 1)),
+      ‖rkhsCompositionOp TauCeti.HardySpace (BallHardySpace 2) hcomp‖ ≤
+        6 * Real.sqrt 2 / 7 ∧
+      ballNewNormEstimate 2 ballCoordAddOneDivThree = 6 * Real.sqrt 2 / 7 := by
+  obtain ⟨hcomp, hle⟩ :=
+    ballHardy_compositionOp_bounded_and_norm_le isBallToDiscMap_ballCoordAddOneDivThree
+  rw [ballNewNormEstimate_ballCoordAddOneDivThree] at hle
+  exact ⟨hcomp, hle, ballNewNormEstimate_ballCoordAddOneDivThree⟩
+
+/-- Concrete non-vacuity witness for two-RKHS multipliers (`IsRKHSMultiplierBetween`) between two
+distinct scalar RKHSs on `𝔹^2`: the constant function `1` maps `Complex.DruryArvesonSpace 2`
+contractively into `BallHardySpace 2` with operator norm `1`. -/
+theorem isRKHSMultiplierBetween_druryArveson_ballHardy :
+    ∃ hψ : IsRKHSMultiplierBetween (Complex.DruryArvesonSpace 2) (BallHardySpace 2)
+        (fun _ : Complex.unitBall 2 ↦ (1 : ℂ)),
+      ‖rkhsMultiplierOp (Complex.DruryArvesonSpace 2) (BallHardySpace 2) hψ‖ = 1 := by
+  have hweight_le : ∀ α : Fin 2 → ℕ, ballHardyWeight 2 α ≤ Complex.druryArvesonWeight 2 α := by
+    intro α
+    rw [ballHardyWeight_eq_div, Complex.druryArvesonWeight_def]
+    simp only [Nat.reduceSub, Nat.factorial_one, Nat.cast_one, one_mul, Nat.add_comm 1]
+    have hfac : ((∑ i : Fin 2, α i) + 1).factorial =
+        ((∑ i : Fin 2, α i) + 1) * (∑ i : Fin 2, α i).factorial :=
+      Nat.factorial_succ (∑ i : Fin 2, α i)
+    rw [hfac, Nat.cast_mul]
+    have hprod_nn : (0 : ℝ) ≤ ∏ i : Fin 2, ((α i).factorial : ℝ) := by positivity
+    have hsum_pos : (0 : ℝ) < ((∑ i : Fin 2, α i).factorial : ℝ) :=
+      Nat.cast_pos.mpr (Nat.factorial_pos _)
+    have hge1 : (1 : ℝ) ≤ (((∑ i : Fin 2, α i) + 1 : ℕ) : ℝ) := by
+      exact_mod_cast Nat.succ_le_succ (Nat.zero_le _)
+    have hden_le : ((∑ i : Fin 2, α i).factorial : ℝ) ≤
+        (((∑ i : Fin 2, α i) + 1 : ℕ) : ℝ) * ((∑ i : Fin 2, α i).factorial : ℝ) :=
+      le_mul_of_one_le_left hsum_pos.le hge1
+    simpa only [Nat.cast_prod] using div_le_div_of_nonneg_left hprod_nn hsum_pos hden_le
+  have hmap : ∀ f : Complex.DruryArvesonSpace 2,
+      ∃ g : BallHardySpace 2,
+        (∀ z : Complex.unitBall 2, (g : Complex.unitBall 2 → ℂ) z = (1 : ℂ) * f z) ∧
+          ‖g‖ ≤ ‖f‖ := by
+    intro f
+    let c : (Fin 2 → ℕ) → ℂ := Complex.ballTaylorCoeff (Complex.DruryArvesonSpace.evalFun f)
+    have hfc_sum : Summable (fun α : Fin 2 → ℕ ↦
+        ‖c α‖ ^ 2 * Complex.druryArvesonWeight 2 α) := by
+      have heq : (fun α : Fin 2 → ℕ ↦ ‖c α‖ ^ 2 * Complex.druryArvesonWeight 2 α) =
+          fun α : Fin 2 → ℕ ↦ ‖f.toLp α‖ ^ 2 := by
+        funext α
+        dsimp only [c]
+        rw [Complex.DruryArvesonSpace.ballTaylorCoeff_evalFun]
+        have hw := Complex.druryArvesonWeight_pos 2 α
+        rw [norm_div, Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _), div_pow,
+          Real.sq_sqrt hw.le, div_mul_cancel₀ _ hw.ne']
+      rw [heq]
+      exact (ballHardy_memℓp_two_iff _).mp (lp.memℓp f.toLp)
+    have hgc_sum : Summable (fun α : Fin 2 → ℕ ↦ ‖c α‖ ^ 2 * ballHardyWeight 2 α) :=
+      Summable.of_nonneg_of_le
+        (fun α ↦ mul_nonneg (sq_nonneg _) (ballHardyWeight_pos 2 α).le)
+        (fun α ↦ mul_le_mul_of_nonneg_left (hweight_le α) (sq_nonneg _))
+        hfc_sum
+    let g : BallHardySpace 2 := ballHardyOfTaylor c hgc_sum
+    refine ⟨g, fun z ↦ ?_, ?_⟩
+    · rw [one_mul, Complex.DruryArvesonSpace.coe_apply, ballHardyOfTaylor_apply,
+        (Complex.DruryArvesonSpace.hasSum_evalFun f z.2).tsum_eq]
+    · have hsq : ‖g‖ ^ 2 ≤ ‖f‖ ^ 2 := by
+        rw [norm_sq_ballHardyOfTaylor, Complex.DruryArvesonSpace.norm_sq_eq_tsum]
+        refine hgc_sum.tsum_le_tsum (fun α ↦ ?_) ?_
+        · rw [mul_comm (Complex.druryArvesonWeight 2 α)]
+          exact mul_le_mul_of_nonneg_left (hweight_le α) (sq_nonneg _)
+        · simpa only [mul_comm] using hfc_sum
+      exact (sq_le_sq₀ (norm_nonneg g) (norm_nonneg f)).mp hsq
+  have hψ : IsRKHSMultiplierBetween (Complex.DruryArvesonSpace 2) (BallHardySpace 2)
+      (fun _ : Complex.unitBall 2 ↦ (1 : ℂ)) :=
+    isRKHSMultiplierBetween_iff.mpr fun f ↦ ⟨(hmap f).choose, (hmap f).choose_spec.1⟩
+  refine ⟨hψ, le_antisymm ?_ ?_⟩
+  · refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun f ↦ ?_
+    obtain ⟨g, hg_eval, hg_norm⟩ := hmap f
+    have heq : rkhsMultiplierOp (Complex.DruryArvesonSpace 2) (BallHardySpace 2) hψ f = g := by
+      refine RKHS.ext fun z ↦ ?_
+      rw [rkhsMultiplierOp_apply_eval, hg_eval z]
+    simpa [heq] using hg_norm
+  · let z0 : Complex.unitBall 2 := ⟨0, Complex.zero_mem_unitBall 2⟩
+    let k0 : Complex.DruryArvesonSpace 2 := RKHS.scalarKerFun (Complex.DruryArvesonSpace 2) z0
+    let k0' : BallHardySpace 2 := RKHS.scalarKerFun (BallHardySpace 2) z0
+    have hk0_norm : ‖k0‖ = 1 := by
+      have hsq : ‖k0‖ ^ 2 = 1 := by
+        rw [RKHS.norm_scalarKerFun_sq, Complex.DruryArvesonSpace.kernel_apply_one]
+        simp [z0]
+      nlinarith [norm_nonneg k0]
+    have hk0'_norm : ‖k0'‖ = 1 := by
+      have hsq : ‖k0'‖ ^ 2 = 1 := by
+        rw [RKHS.norm_scalarKerFun_sq, ballHardySpace_kernel_apply_one, ballSzegoKernel_zero_right]
+        norm_num
+      nlinarith [norm_nonneg k0']
+    have heval : ‖⟪k0',
+        rkhsMultiplierOp (Complex.DruryArvesonSpace 2) (BallHardySpace 2) hψ k0⟫_ℂ‖ = 1 := by
+      rw [RKHS.inner_scalarKerFun_left, rkhsMultiplierOp_apply_eval, one_mul,
+        RKHS.scalarKerFun_apply, Complex.DruryArvesonSpace.kernel_apply_one]
+      simp [z0]
+    have hcs : ‖⟪k0', rkhsMultiplierOp (Complex.DruryArvesonSpace 2)
+          (BallHardySpace 2) hψ k0⟫_ℂ‖ ≤
+        ‖k0'‖ * ‖rkhsMultiplierOp (Complex.DruryArvesonSpace 2) (BallHardySpace 2) hψ k0‖ :=
+      norm_inner_le_norm _ _
+    have hop :=
+      (rkhsMultiplierOp (Complex.DruryArvesonSpace 2) (BallHardySpace 2) hψ).le_opNorm k0
+    rw [heval, hk0'_norm, one_mul] at hcs
+    rw [hk0_norm, mul_one] at hop
+    exact hcs.trans hop
 
 end Papers.arxiv_2509_14655

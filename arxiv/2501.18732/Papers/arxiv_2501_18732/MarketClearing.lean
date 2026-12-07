@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Dongwei Zhao, Stefanos Delikaraoglou, Vladimir Dvorkin, Alberto J. Lamadrid L., and Audun
    Botterud, "Optimizing Bidding Curves for Renewable Energy in Two-Settlement Electricity
-   Markets", arXiv:2501.18732 (v1), https://arxiv.org/abs/2501.18732, DOI:
+   Markets", arXiv:2501.18732 (v2), https://arxiv.org/abs/2501.18732, DOI:
    10.1109/PMAPS70385.2026.11762301. Original paper copyright (c) 2026 the authors, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,13 +16,13 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Day-Ahead and Real-Time Market Clearing Models (`arXiv:2501.18732v1`, Section 2)
+# Day-Ahead and Real-Time Market Clearing Models (`arXiv:2501.18732v2`, Section 2)
 
 Formalizes the deterministic day-ahead market (DAM) clearing problem,
 scenario-indexed real-time market (RTM) re-dispatch problem, expected
 two-settlement system cost, non-VRE dispatch invariance lemmas, and global nodal power conservation
 across symmetric DC transmission networks from Section 2.2--2.3 of Zhao, Delikaraoglou, Dvorkin,
-Lamadrid L., and Botterud (`arXiv:2501.18732v1`).
+Lamadrid L., and Botterud (`arXiv:2501.18732v2`).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ Lamadrid L., and Botterud (`arXiv:2501.18732v1`).
 
 ## Source correspondence
 
-- `Main_text.tex` (`arXiv:2501.18732v1`):
+- `Main_text.tex` (`arXiv:2501.18732v2`):
   - Section 2.2 (`\label{prob:DA}`, `\eqref{eq:dabalance}`--`\eqref{eq:darp_b}`):
     `DayAheadDispatch`, `daBidCost`, `daActualCost`, `IsDayAheadFeasible`, `IsDayAheadOptimal`.
   - Section 2.3 (`\label{prob:RT}`, `\eqref{eq:rtbalance}`--`\eqref{eq:rtlost}`):

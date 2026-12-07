@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Dor Tsur, Carol Xuan Long, Claudio Mayrink
    Verdun, Hsiang Hsu, Chen-Fu Chen, Haim Permuter, Sajani Vithana, Flavio P. Calmon,
    "HeavyWater and SimplexWater: Distortion-Free LLM Watermarks for Low-Entropy Next-Token
-   Predictions", arXiv:2506.06409 (v1), https://arxiv.org/abs/2506.06409v1. Original paper
+   Predictions", arXiv:2506.06409 (v2), https://arxiv.org/abs/2506.06409v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -52,7 +52,7 @@ for arbitrary real-valued score functions $f : \mathcal{X} \times \mathcal{S} \t
 None in this module (see `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_06409
 
@@ -80,7 +80,7 @@ noncomputable def mixTransportMatrix {p₁ p₂ : PMF ι} {q : PMF κ} {a b : �
 
 lemma mixTransportMatrix_apply {p₁ p₂ : PMF ι} {q : PMF κ} {a b : ℝ≥0} (hab : a + b = 1)
     (A : TransportMatrix p₁ q) (B : TransportMatrix p₂ q) (i : ι) (j : κ) :
-    mixTransportMatrix hab A B i j = (a : ℝ≥0∞) * A i j + (b : ℝ≥0∞) * B i j := rfl
+    mixTransportMatrix hab A B i j = (a : ℝ≥0∞) * A i j + (b : ℝ≥0∞) * B i j := (rfl)
 
 lemma mixTransportMatrix_toRealFun {p₁ p₂ : PMF ι} {q : PMF κ} {a b : ℝ≥0} (hab : a + b = 1)
     (A : TransportMatrix p₁ q) (B : TransportMatrix p₂ q) (z : ι × κ) :
@@ -147,7 +147,7 @@ variable {ι : Type*}
 noncomputable def pmfVec (p : PMF ι) : ι → ℝ :=
   fun x ↦ (p x).toReal
 
-lemma pmfVec_apply (p : PMF ι) (x : ι) : pmfVec p x = (p x).toReal := rfl
+lemma pmfVec_apply (p : PMF ι) (x : ι) : pmfVec p x = (p x).toReal := (rfl)
 
 lemma pmfVec_mix {a b : ℝ≥0} (hab : a + b = 1) (p₁ p₂ : PMF ι) :
     pmfVec (p₁.mix hab p₂) = (a : ℝ) • pmfVec p₁ + (b : ℝ) • pmfVec p₂ := by
@@ -177,6 +177,8 @@ private lemma mem_spikeSet_of_freeCount_le_one [Nontrivial ι] {lam : ℝ}
     (hlo : (1 / 2 : ℝ) ≤ lam) (hhi : lam ≤ 1) {p : PMF ι} (hp : p ∈ lowEntropySet ι lam)
     (hfree : freeCount p lam ≤ 1) : p ∈ spikeSet ι lam := by
   classical
+  rw [mem_lowEntropySet_iff] at hp
+  rw [mem_spikeSet_iff]
   set Sfree := Finset.univ.filter fun x : ι ↦ 0 < (p x).toReal ∧ (p x).toReal < lam
   set Smax := Finset.univ.filter fun x : ι ↦ (p x).toReal = lam
   have hpart : ∀ x : ι, (p x).toReal = 0 ∨ x ∈ Sfree ∨ x ∈ Smax := by
@@ -328,6 +330,7 @@ private lemma split_of_two_le_freeCount {lam : ℝ} {p : PMF ι} (hp : p ∈ low
       freeCount p₁ lam < freeCount p lam ∧ freeCount p₂ lam < freeCount p lam ∧
       p = p₁.mix hab p₂ := by
   classical
+  rw [mem_lowEntropySet_iff] at hp
   set Sfree := Finset.univ.filter fun x : ι ↦ 0 < (p x).toReal ∧ (p x).toReal < lam
   have hcard : 1 < Sfree.card := hfree
   obtain ⟨u, hu, v, hv, huv⟩ := Finset.one_lt_card.mp hcard
@@ -476,8 +479,8 @@ private lemma split_of_two_le_freeCount {lam : ℝ} {p : PMF ι} (hp : p ∈ low
     · by_cases hxv : x = v
       · subst hxv; simp only [huv.symm, ↓reduceIte]; field_simp; ring
       · simp only [hxu, hxv, ↓reduceIte]; field_simp; ring
-  exact ⟨a, b, hab, p₁, p₂, fun x ↦ (hp₁ x).le.trans (hw₁_le x),
-    fun x ↦ (hp₂ x).le.trans (hw₂_le x), hfc₁, hfc₂, hmix⟩
+  exact ⟨a, b, hab, p₁, p₂, mem_lowEntropySet_iff.mpr fun x ↦ (hp₁ x).le.trans (hw₁_le x),
+    mem_lowEntropySet_iff.mpr fun x ↦ (hp₂ x).le.trans (hw₂_le x), hfc₁, hfc₂, hmix⟩
 
 /-- Every distribution $P \in \mathcal{P}_\lambda$ ($\lambda \in [1/2, 1]$, $|\mathcal{X}| \ge 2$)
 lies in the convex hull of the two-token spike distributions $\mathcal{P}_{\mathsf{spike},\lambda}$
@@ -598,8 +601,10 @@ theorem exists_spike_eq_worstCaseDetectionGap {κ : Type*} [Fintype κ] [Nonempt
   have heq : worstCaseDetectionGap f lam = g z := by
     rw [worstCaseDetectionGap_eq_inf_spike f hlo hhi]
     refine IsLeast.csInf_eq ⟨⟨spikeDist z.1 z.2 hne_z lam (by linarith) hhi,
-      ⟨z.1, z.2, hne_z, by linarith, hhi, rfl⟩, hval_z.symm⟩, ?_⟩
-    rintro _ ⟨q, ⟨i', j', hij', _, _, rfl⟩, rfl⟩
+      mem_spikeSet_iff.mpr ⟨z.1, z.2, hne_z, by linarith, hhi, rfl⟩, hval_z.symm⟩, ?_⟩
+    rintro _ ⟨q, hq, rfl⟩
+    rw [mem_spikeSet_iff] at hq
+    rcases hq with ⟨i', j', hij', _, _, rfl⟩
     exact hle_all i' j' hij'
   refine ⟨z.1, z.2, hne_z, ?_, fun i' j' hij' ↦ heq ▸ hle_all i' j' hij'⟩
   rw [heq, hval_z]

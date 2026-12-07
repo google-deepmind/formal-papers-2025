@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Youssef Lazar, "A lattice point counting
    approach for the study of the number of self-avoiding walks on $\mathbb{Z}^{d}$",
-   arXiv:2504.13093v1, https://arxiv.org/abs/2504.13093. Original paper copyright (c) 2025 the
+   arXiv:2504.13093v2, https://arxiv.org/abs/2504.13093. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 
 Formalization under standard Lean axioms of Theorems `\ref{main}` ($d = 2$) and `\ref{maind}`
 (general dimension $d \ge 2$), Sections 3.4 and 4.2–4.3, and the closed-form Section 5
-mean-squared-displacement bridge of Youssef Lazar's preprint `arXiv:2504.13093v1` (*"A lattice point
+mean-squared-displacement bridge of Youssef Lazar's preprint `arXiv:2504.13093v2` (*"A lattice point
 counting approach for the study of the number of self-avoiding walks on $\mathbb{Z}^{d}$"*).
 
 ## Main declarations
@@ -78,7 +78,7 @@ counting approach for the study of the number of self-avoiding walks on $\mathbb
 
 ## Formalization Notes
 
-- In `arXiv:2504.13093v1`, the Remark following Theorem `\ref{main}` (p. 4) and Section 4.3
+- In `arXiv:2504.13093v2`, the Remark following Theorem `\ref{main}` (p. 4) and Section 4.3
   (pp. 10–11) state that the $v = 0$ Poisson volume term $I_n(0)$ gives the leading asymptotic
   $c_n \sim I_n(0)$ on $\mathbb{Z}^2$. Here `volumeTermI_two_zero_div_sawCount_tendsto_zero`,
   `volumeTermI_two_div_sawCount_tendsto_zero`, and
@@ -86,7 +86,7 @@ counting approach for the study of the number of self-avoiding walks on $\mathbb
   $I_{3(m+1)}(0) / c_{3(m+1)} \to 0$ exponentially fast as $m \to \infty$ at $\delta = 0$, for
   every fixed $0 \le \delta \le 1 / 100$, and along every admissible sequence
   $0 \le \delta_n < \sqrt{n^2 + 1} - n$.
-- In Section 3.4 (p. 9) and Section 4.2 (p. 10) of `arXiv:2504.13093v1`, the displayed pair
+- In Section 3.4 (p. 9) and Section 4.2 (p. 10) of `arXiv:2504.13093v2`, the displayed pair
   sums and products restrict to $1 \le j < k \le n - 1$ and $1 \le j \le n - 2$ (yielding
   $(n - 2)(n + 1) / 2$ variables), omitting the $j = 0$ pairs from $0 \le j < k \le n$. Including
   $j = 0$ gives $n(n + 1) / 2 - 1$ convolution variables, split into $n(n - 1) / 2$ pairs in

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Malte Henkel, Stoimen Stoimenov, "Critical
-   ageing correlators from Schrödinger-invariance", arXiv:2505.22301 (v1),
+   ageing correlators from Schrödinger-invariance", arXiv:2505.22301 (v2),
    https://arxiv.org/abs/2505.22301, DOI: https://doi.org/10.1088/1751-8121/ae2075. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -35,7 +35,7 @@ Formalizes invariance of the 1D free Schrödinger / heat operator $(2 \mathcal{M
 \partial_r^2) \varphi = 0$ under $\mathfrak{sch}(1)$ (Section 2.2, lines 407–409) and the
 far-from-equilibrium time-power change of representation $e^{\xi \ln t} G e^{-\xi \ln t}$
 (Section 2.3, Equations `(2.9)` and `(2.10)`, lines 454–468) from Malte Henkel and Stoimen
-Stoimenov, *Critical ageing correlators from Schrödinger-invariance* (`arXiv:2505.22301v1`), under
+Stoimenov, *Critical ageing correlators from Schrödinger-invariance* (`arXiv:2505.22301v2`), under
 standard Lean axioms.
 
 ## Main declarations

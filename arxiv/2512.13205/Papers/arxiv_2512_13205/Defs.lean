@@ -44,8 +44,8 @@ surfaces, density-temperature separable fluids, and reduced molecular units.
 
 ## Source correspondence
 
-- `NSF-scaling-submitted-arXiv.tex` (`arXiv:2512.13205v1`), lines 119-156, Eqs. `\eqref{NSF1}`-
-  `\eqref{rhoThd}`, and Appendix lines 202-204.
+- `NSF-scaling-submitted-arXiv.tex` (`arXiv:2512.13205v1`), lines 119-156, Eqs. (1)-(8),
+  and Appendix lines 202-204.
 
 ## Formalization Notes
 
@@ -57,7 +57,7 @@ namespace Papers.arxiv_2512_13205
 
 noncomputable section
 
-@[expose] public section
+public section
 
 /-- Divergence-form stationary uniaxial compressible Navier-Stokes-Fourier (NSF) equations on an
 interval `I ⊆ ℝ` for density `ρ`, transverse velocity `v`, and temperature `T`, with local pressure
@@ -112,7 +112,7 @@ structure IsIsobaricTemperature
   hasDeriv : ∀ r ∈ J_ρ, HasDerivAt τ_P (dτ_P r) r
 
 /-- Isobaric thermal conductivity `κ_P(ρ) = κ(ρ, τ_P(ρ))`. -/
-def isobaricConductivity (κ : ℝ → ℝ → ℝ) (τ_P : ℝ → ℝ) (r : ℝ) : ℝ :=
+@[expose] def isobaricConductivity (κ : ℝ → ℝ → ℝ) (τ_P : ℝ → ℝ) (r : ℝ) : ℝ :=
   κ r (τ_P r)
 
 lemma isobaricConductivity_def (κ : ℝ → ℝ → ℝ) (τ_P : ℝ → ℝ) :
@@ -125,7 +125,7 @@ lemma isobaricConductivity_apply (κ : ℝ → ℝ → ℝ) (τ_P : ℝ → ℝ)
   rfl
 
 /-- Isobaric shear viscosity `η_P(ρ) = η(ρ, τ_P(ρ))`. -/
-def isobaricViscosity (η : ℝ → ℝ → ℝ) (τ_P : ℝ → ℝ) (r : ℝ) : ℝ :=
+@[expose] def isobaricViscosity (η : ℝ → ℝ → ℝ) (τ_P : ℝ → ℝ) (r : ℝ) : ℝ :=
   η r (τ_P r)
 
 lemma isobaricViscosity_def (η : ℝ → ℝ → ℝ) (τ_P : ℝ → ℝ) :
@@ -139,7 +139,7 @@ lemma isobaricViscosity_apply (η : ℝ → ℝ → ℝ) (τ_P : ℝ → ℝ) (r
 
 /-- Local kinetic field `ω(x) = (1 / 2) * (v(x) + J / σ) ^ 2` measuring the quadratic excess
 velocity relative to the ratio of heat current to shear stress. -/
-def kineticField (v : ℝ → ℝ) (J σ x : ℝ) : ℝ :=
+@[expose] def kineticField (v : ℝ → ℝ) (J σ x : ℝ) : ℝ :=
   (1 / 2 : ℝ) * (v x + J / σ) ^ 2
 
 lemma kineticField_def (v : ℝ → ℝ) (J σ : ℝ) :
@@ -152,7 +152,7 @@ lemma kineticField_apply (v : ℝ → ℝ) (J σ x : ℝ) :
   rfl
 
 /-- A primitive `𝒢_P` on `J_ρ` satisfying `𝒢'_P(ρ) = -κ_P(ρ) * τ'_P(ρ) / η_P(ρ)`. -/
-def IsIsobaricDensityPrimitive
+@[expose] def IsIsobaricDensityPrimitive
     (κ_P η_P dτ_P : ℝ → ℝ) (J_ρ : Set ℝ) (G_P : ℝ → ℝ) : Prop :=
   ∀ r ∈ J_ρ, η_P r ≠ 0 ∧ HasDerivAt G_P (-(κ_P r * dτ_P r) / η_P r) r
 
@@ -170,7 +170,7 @@ lemma isIsobaricDensityPrimitive_iff
   Iff.rfl
 
 /-- A primitive `ℋ_{P,ξ}` on `J_ω` satisfying `ℋ'_{P,ξ}(ω) = (2 * ω) ^ (-1/2) * η_P(ℛ_P(ω + ξ))`. -/
-def IsSpatialKineticPrimitive
+@[expose] def IsSpatialKineticPrimitive
     (η_P R_P : ℝ → ℝ) (ξ : ℝ) (J_ω : Set ℝ) (H_Pξ : ℝ → ℝ) : Prop :=
   ∀ w ∈ J_ω, 0 < w ∧ HasDerivAt H_Pξ ((Real.sqrt (2 * w))⁻¹ * η_P (R_P (w + ξ))) w
 
@@ -188,7 +188,7 @@ lemma isSpatialKineticPrimitive_iff
   Iff.rfl
 
 /-- Master temperature curve `𝒯_P(u) = τ_P(ℛ_P(u))`. -/
-def masterTemperatureCurve (τ_P R_P : ℝ → ℝ) (u : ℝ) : ℝ :=
+@[expose] def masterTemperatureCurve (τ_P R_P : ℝ → ℝ) (u : ℝ) : ℝ :=
   τ_P (R_P u)
 
 lemma masterTemperatureCurve_def (τ_P R_P : ℝ → ℝ) :
@@ -202,7 +202,7 @@ lemma masterTemperatureCurve_apply (τ_P R_P : ℝ → ℝ) (u : ℝ) :
 
 /-- Biparametric master density surface `ℛ̄_P(u₁, u₂) = ℛ_P(u₂)` evaluated along the manifold
 `u₂ = 𝒲_{P,ξ}(u₁) + ξ`. -/
-def masterDensitySurface (R_P : ℝ → ℝ) (_u₁ u₂ : ℝ) : ℝ :=
+@[expose] def masterDensitySurface (R_P : ℝ → ℝ) (_u₁ u₂ : ℝ) : ℝ :=
   R_P u₂
 
 lemma masterDensitySurface_def (R_P : ℝ → ℝ) :
@@ -216,7 +216,7 @@ lemma masterDensitySurface_apply (R_P : ℝ → ℝ) (u₁ u₂ : ℝ) :
 
 /-- Biparametric master temperature surface `𝒯̄_P(u₁, u₂) = τ_P(ℛ_P(u₂))` evaluated along the
 manifold `u₂ = 𝒲_{P,ξ}(u₁) + ξ`. -/
-def masterTemperatureSurface (τ_P R_P : ℝ → ℝ) (_u₁ u₂ : ℝ) : ℝ :=
+@[expose] def masterTemperatureSurface (τ_P R_P : ℝ → ℝ) (_u₁ u₂ : ℝ) : ℝ :=
   τ_P (R_P u₂)
 
 lemma masterTemperatureSurface_def (τ_P R_P : ℝ → ℝ) :
@@ -259,7 +259,7 @@ structure IsIPLSeparable
 /-- Particle diameter `ℓ(N) = 2 * [φ * L_⊥ ^ (d - 1) * Γ(d / 2 + 1) / (N * π ^ (d / 2))] ^ (1 / d)`
 for `N` hard spheres/disks at volume fraction `φ` in a box with `L_‖ = 1` and transverse width
 `L_⊥` (Appendix, line 202). -/
-def hardParticleDiameter (d φ L_perp N : ℝ) : ℝ :=
+@[expose] def hardParticleDiameter (d φ L_perp N : ℝ) : ℝ :=
   2 * ((φ * L_perp ^ (d - 1) * Real.Gamma (d / 2 + 1)) / (N * Real.pi ^ (d / 2))) ^ (1 / d)
 
 lemma hardParticleDiameter_def (d φ L_perp N : ℝ) :
@@ -268,7 +268,7 @@ lemma hardParticleDiameter_def (d φ L_perp N : ℝ) :
   rfl
 
 /-- Standard 6-12 Lennard-Jones pair potential `V_LJ(r) = 4 * ε * ((ℓ / r) ^ 12 - (ℓ / r) ^ 6)`. -/
-def lennardJonesPotential (ε ℓ r : ℝ) : ℝ :=
+@[expose] def lennardJonesPotential (ε ℓ r : ℝ) : ℝ :=
   4 * ε * ((ℓ / r) ^ 12 - (ℓ / r) ^ 6)
 
 lemma lennardJonesPotential_def (ε ℓ r : ℝ) :
@@ -277,7 +277,7 @@ lemma lennardJonesPotential_def (ε ℓ r : ℝ) :
 
 /-- Radial derivative `V'_LJ(r) = 4 * ε * (-12 * ℓ ^ 12 / r ^ 13 + 6 * ℓ ^ 6 / r ^ 7)` of the
 6-12 Lennard-Jones potential. -/
-def lennardJonesDeriv (ε ℓ r : ℝ) : ℝ :=
+@[expose] def lennardJonesDeriv (ε ℓ r : ℝ) : ℝ :=
   4 * ε * (-12 * ℓ ^ 12 / r ^ 13 + 6 * ℓ ^ 6 / r ^ 7)
 
 lemma lennardJonesDeriv_def (ε ℓ r : ℝ) :
@@ -286,7 +286,7 @@ lemma lennardJonesDeriv_def (ε ℓ r : ℝ) :
 
 /-- Truncated and linearly-shifted 6-12 Lennard-Jones potential at cutoff distance `ℓ_c`
 (Appendix, line 202, where `ℓ_c = 2.5 * ℓ`). -/
-def truncatedShiftedLJ (ε ℓ ℓ_c r : ℝ) : ℝ :=
+@[expose] def truncatedShiftedLJ (ε ℓ ℓ_c r : ℝ) : ℝ :=
   if r < ℓ_c then
     lennardJonesPotential ε ℓ r - lennardJonesPotential ε ℓ ℓ_c -
       (r - ℓ_c) * lennardJonesDeriv ε ℓ ℓ_c
@@ -298,6 +298,17 @@ lemma truncatedShiftedLJ_def (ε ℓ ℓ_c r : ℝ) :
         lennardJonesPotential ε ℓ r - lennardJonesPotential ε ℓ ℓ_c -
           (r - ℓ_c) * lennardJonesDeriv ε ℓ ℓ_c
       else 0 :=
+  rfl
+
+/-- Radial derivative (negative force) of the truncated and linearly-shifted 6-12 Lennard-Jones
+potential at cutoff distance `ℓ_c`:
+`V'_{LJ,c}(r) = V'_LJ(r) - V'_LJ(ℓ_c)` for `r < ℓ_c`, and `0` for `ℓ_c ≤ r`. -/
+@[expose] def truncatedShiftedLJDeriv (ε ℓ ℓ_c r : ℝ) : ℝ :=
+  if r < ℓ_c then lennardJonesDeriv ε ℓ r - lennardJonesDeriv ε ℓ ℓ_c else 0
+
+lemma truncatedShiftedLJDeriv_def (ε ℓ ℓ_c r : ℝ) :
+    truncatedShiftedLJDeriv ε ℓ ℓ_c r =
+      if r < ℓ_c then lennardJonesDeriv ε ℓ r - lennardJonesDeriv ε ℓ ℓ_c else 0 :=
   rfl
 
 /-- Dimensionless reduced-unit rescaling parameters `(ℓ, ε, m, k_B)` (Appendix, line 204). -/
@@ -319,29 +330,98 @@ structure ReducedUnits where
   /-- Positivity of `k_B`. -/
   boltzmannConst_pos : 0 < boltzmannConst
 
+/-- Dimensionless reduced spatial coordinate `x* = x / ℓ`. -/
+@[expose] def ReducedUnits.position (u : ReducedUnits) (x : ℝ) : ℝ :=
+  x / u.lengthScale
+
+lemma ReducedUnits.position_def (u : ReducedUnits) :
+    u.position = fun x ↦ x / u.lengthScale :=
+  rfl
+
+@[simp]
+lemma ReducedUnits.position_apply (u : ReducedUnits) (x : ℝ) :
+    u.position x = x / u.lengthScale :=
+  rfl
+
 /-- Reduced density `ρ* = ρ * ℓ ^ d`. -/
-def ReducedUnits.density (u : ReducedUnits) (d ρ : ℝ) : ℝ :=
+@[expose] def ReducedUnits.density (u : ReducedUnits) (d ρ : ℝ) : ℝ :=
   ρ * u.lengthScale ^ d
 
+lemma ReducedUnits.density_def (u : ReducedUnits) (d : ℝ) :
+    u.density d = fun ρ ↦ ρ * u.lengthScale ^ d :=
+  rfl
+
+@[simp]
+lemma ReducedUnits.density_apply (u : ReducedUnits) (d ρ : ℝ) :
+    u.density d ρ = ρ * u.lengthScale ^ d :=
+  rfl
+
 /-- Dimensionally consistent reduced velocity `v* = v * √(m / ε)`. -/
-def ReducedUnits.velocity (u : ReducedUnits) (v : ℝ) : ℝ :=
+@[expose] def ReducedUnits.velocity (u : ReducedUnits) (v : ℝ) : ℝ :=
   v * Real.sqrt (u.particleMass / u.energyScale)
 
+lemma ReducedUnits.velocity_def (u : ReducedUnits) :
+    u.velocity = fun v ↦ v * Real.sqrt (u.particleMass / u.energyScale) :=
+  rfl
+
+@[simp]
+lemma ReducedUnits.velocity_apply (u : ReducedUnits) (v : ℝ) :
+    u.velocity v = v * Real.sqrt (u.particleMass / u.energyScale) :=
+  rfl
+
 /-- Reduced temperature `T* = k_B * T / ε`. -/
-def ReducedUnits.temperature (u : ReducedUnits) (T : ℝ) : ℝ :=
+@[expose] def ReducedUnits.temperature (u : ReducedUnits) (T : ℝ) : ℝ :=
   u.boltzmannConst * T / u.energyScale
 
+lemma ReducedUnits.temperature_def (u : ReducedUnits) :
+    u.temperature = fun T ↦ u.boltzmannConst * T / u.energyScale :=
+  rfl
+
+@[simp]
+lemma ReducedUnits.temperature_apply (u : ReducedUnits) (T : ℝ) :
+    u.temperature T = u.boltzmannConst * T / u.energyScale :=
+  rfl
+
 /-- Reduced pressure `P* = P * ℓ ^ d / ε`. -/
-def ReducedUnits.pressure (u : ReducedUnits) (d P : ℝ) : ℝ :=
+@[expose] def ReducedUnits.pressure (u : ReducedUnits) (d P : ℝ) : ℝ :=
   P * u.lengthScale ^ d / u.energyScale
 
+lemma ReducedUnits.pressure_def (u : ReducedUnits) (d : ℝ) :
+    u.pressure d = fun P ↦ P * u.lengthScale ^ d / u.energyScale :=
+  rfl
+
+@[simp]
+lemma ReducedUnits.pressure_apply (u : ReducedUnits) (d P : ℝ) :
+    u.pressure d P = P * u.lengthScale ^ d / u.energyScale :=
+  rfl
+
 /-- Reduced shear stress `σ* = σ * ℓ ^ d / ε`. -/
-def ReducedUnits.shearStress (u : ReducedUnits) (d σ : ℝ) : ℝ :=
+@[expose] def ReducedUnits.shearStress (u : ReducedUnits) (d σ : ℝ) : ℝ :=
   σ * u.lengthScale ^ d / u.energyScale
 
+lemma ReducedUnits.shearStress_def (u : ReducedUnits) (d : ℝ) :
+    u.shearStress d = fun σ ↦ σ * u.lengthScale ^ d / u.energyScale :=
+  rfl
+
+@[simp]
+lemma ReducedUnits.shearStress_apply (u : ReducedUnits) (d σ : ℝ) :
+    u.shearStress d σ = σ * u.lengthScale ^ d / u.energyScale :=
+  rfl
+
 /-- Reduced heat current `J* = J * ℓ ^ d * √m / ε ^ (3 / 2)`. -/
-def ReducedUnits.heatCurrent (u : ReducedUnits) (d J : ℝ) : ℝ :=
+@[expose] def ReducedUnits.heatCurrent (u : ReducedUnits) (d J : ℝ) : ℝ :=
   J * u.lengthScale ^ d * Real.sqrt u.particleMass / u.energyScale ^ (3 / 2 : ℝ)
+
+lemma ReducedUnits.heatCurrent_def (u : ReducedUnits) (d : ℝ) :
+    u.heatCurrent d = fun J ↦
+      J * u.lengthScale ^ d * Real.sqrt u.particleMass / u.energyScale ^ (3 / 2 : ℝ) :=
+  rfl
+
+@[simp]
+lemma ReducedUnits.heatCurrent_apply (u : ReducedUnits) (d J : ℝ) :
+    u.heatCurrent d J =
+      J * u.lengthScale ^ d * Real.sqrt u.particleMass / u.energyScale ^ (3 / 2 : ℝ) :=
+  rfl
 
 end
 

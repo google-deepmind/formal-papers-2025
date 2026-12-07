@@ -36,7 +36,7 @@ This module establishes the critical-height axial decomposition of cylindrical n
   `I_m` (`IsPosConstructibleFrom`, strictly positive rescalings `0 < a`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_19275
 

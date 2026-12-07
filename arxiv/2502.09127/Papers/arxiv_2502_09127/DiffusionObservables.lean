@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Suvam Pal, Leonardo Dagdug, Dibakar Ghosh,
    Denis Boyer, Arnab Pal, "Universal criterion for selective outcomes under stochastic
-   resetting", arXiv:2502.09127 (v1), https://arxiv.org/abs/2502.09127, DOI:
+   resetting", arXiv:2502.09127 (v2), https://arxiv.org/abs/2502.09127, DOI:
    https://doi.org/10.1103/p3yc-kmt1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 Unconditional and conditional first-passage moments, coefficients of variation (`CV`, `CV⁺`,
 `CV⁻`), resetting thresholds (`Λ⁺`, `Λ⁻`), reflection symmetries, algebraic moment-to-CV
 identities, and the Section 3 unconditional optimization domain `(0, u₋) ∪ (u₊, 1)` for 1D
-Brownian diffusion on `[0, l]` (`arXiv:2502.09127v1`).
+Brownian diffusion on `[0, l]` (`arXiv:2502.09127v2`).
 
 ## Main declarations
 

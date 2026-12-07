@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Riccardo Cescon, Andrea Martin, Giancarlo
    Ferrari-Trecate, "On the Global Optimality of Linear Policies for Sinkhorn Distributionally
-   Robust Linear Quadratic Control", arXiv:2509.00956 (v1), https://arxiv.org/abs/2509.00956.
+   Robust Linear Quadratic Control", arXiv:2509.00956 (v2), https://arxiv.org/abs/2509.00956.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,9 +21,9 @@ import TauCeti.Analysis.Matrix.PosSemidef.Determinant
 import TauCeti.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Sqrt
 
 /-!
-# Formalization Notes and Explicit Counterexamples for arXiv:2509.00956v1
+# Formalization Notes and Explicit Counterexamples for arXiv:2509.00956v2
 
-This module formalizes explicit counterexamples to claims in `arXiv:2509.00956v1` and documents
+This module formalizes explicit counterexamples to claims in `arXiv:2509.00956v2` and documents
 their repaired versions established in `GelbrichAmbiguity.lean` and `GelbrichGeometry.lean`:
 
 1. **Minimum ambiguity radius (Eq. (3))**: The source preprint states that

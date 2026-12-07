@@ -54,7 +54,7 @@ See `README.md#formalization-notes` regarding Proposition 2.1 (`prop:2.1`) and t
 $2$-relaxed triangle inequality of the series distance `probDist` on line 156.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set Topology
 open scoped BoundedContinuousFunction ENNReal NNReal
@@ -64,9 +64,10 @@ namespace Papers.arxiv_2512_24441
 /-! ### Auxiliary bounded-ratio and geometric-series inequalities -/
 
 /-- The concave increasing function `u ↦ u / (1 + u)` on `[0, ∞)`. -/
+@[expose]
 noncomputable def ratioOneAdd (u : ℝ) : ℝ := u / (1 + u)
 
-lemma ratioOneAdd_def (u : ℝ) : ratioOneAdd u = u / (1 + u) := rfl
+lemma ratioOneAdd_def (u : ℝ) : ratioOneAdd u = u / (1 + u) := by rfl
 
 lemma ratioOneAdd_nonneg {u : ℝ} (hu : 0 ≤ u) : 0 ≤ ratioOneAdd u := by
   unfold ratioOneAdd
@@ -124,7 +125,7 @@ noncomputable def seqComplexDist (t₁ t₂ : ℕ → ℂ) : ℝ :=
   ∑' l : ℕ, (2 : ℝ)⁻¹ ^ (l + 1) * ratioOneAdd ‖t₁ l - t₂ l‖
 
 lemma seqComplexDist_def (t₁ t₂ : ℕ → ℂ) :
-    seqComplexDist t₁ t₂ = ∑' l : ℕ, (2 : ℝ)⁻¹ ^ (l + 1) * ratioOneAdd ‖t₁ l - t₂ l‖ := rfl
+    seqComplexDist t₁ t₂ = ∑' l : ℕ, (2 : ℝ)⁻¹ ^ (l + 1) * ratioOneAdd ‖t₁ l - t₂ l‖ := by rfl
 
 lemma seqComplexDist_term_nonneg (t₁ t₂ : ℕ → ℂ) (l : ℕ) :
     0 ≤ (2 : ℝ)⁻¹ ^ (l + 1) * ratioOneAdd ‖t₁ l - t₂ l‖ :=
@@ -295,7 +296,7 @@ lemma seqComplexDist_uniformity_eq_pi (M : PseudoMetricSpace (ℕ → ℂ))
 
 /-- `MetricSpace` structure on `ℕ → ℂ` with distance `seqComplexDist`, whose `UniformSpace`
 and `TopologicalSpace` agree with the Tychonoff product structures. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def seqComplexMetricSpace : MetricSpace (ℕ → ℂ) :=
   let Mpi : MetricSpace (ℕ → ℂ) := PiCountable.metricSpace
   let Maux : PseudoMetricSpace (ℕ → ℂ) :=
@@ -377,7 +378,7 @@ noncomputable def restrictToSubtype {W : Type*} [MeasurableSpace W] {V : Set W}
 
 lemma restrictToSubtype_toMeasure {W : Type*} [MeasurableSpace W] {V : Set W}
     (hV : MeasurableSet V) (η : ProbabilityMeasure W) (hη : (η : Measure W) V = 1) :
-    (restrictToSubtype hV η hη : Measure V) = (η : Measure W).comap Subtype.val := rfl
+    (restrictToSubtype hV η hη : Measure V) = (η : Measure W).comap Subtype.val := by rfl
 
 lemma restrictToSubtype_apply {W : Type*} [MeasurableSpace W] {V : Set W}
     (hV : MeasurableSet V) (η : ProbabilityMeasure W) (hη : (η : Measure W) V = 1)
@@ -398,7 +399,7 @@ lemma pushforwardMap_def {W : Type*} [TopologicalSpace W] [MeasurableSpace W]
     {𝔑 : Set (ProbabilityMeasure W)} {V : Set W} (hV : MeasurableSet V)
     (h𝔑V : ∀ η ∈ 𝔑, (η : Measure W) V = 1)
     {Y : Type*} [MeasurableSpace Y] (g : BorelKernelMap 𝔑 V Y) (η : 𝔑) :
-    pushforwardMap hV h𝔑V g η = (restrictToSubtype hV η.1 (h𝔑V η.1 η.2)).map (g η) := rfl
+    pushforwardMap hV h𝔑V g η = (restrictToSubtype hV η.1 (h𝔑V η.1 η.2)).map (g η) := by rfl
 
 lemma pushforwardMap_apply {W : Type*} [TopologicalSpace W] [MeasurableSpace W]
     {𝔑 : Set (ProbabilityMeasure W)} {V : Set W} (hV : MeasurableSet V)
@@ -556,7 +557,7 @@ lemma probSupTail_def {W : Type*} [TopologicalSpace W] [MeasurableSpace W]
     (g₁ g₂ : BorelKernelMap 𝔑 V Y) (ε : ℝ) :
     probSupTail hV h𝔑V g₁ g₂ ε =
       ⨆ η : 𝔑, (restrictToSubtype hV η.1 (h𝔑V η.1 η.2) : Measure V).real
-        {v : V | ε < dist (g₁ η v) (g₂ η v)} := rfl
+        {v : V | ε < dist (g₁ η v) (g₂ η v)} := by rfl
 
 lemma probSupTail_nonneg {W : Type*} [TopologicalSpace W] [MeasurableSpace W]
     {𝔑 : Set (ProbabilityMeasure W)} {V : Set W} (hV : MeasurableSet V)
@@ -786,27 +787,29 @@ theorem probDist_triangle_two {W : Type*} [TopologicalSpace W] [MeasurableSpace 
     _ ≤ 2 * ((∑' l : ℕ, f12 l) + ∑' l : ℕ, f23 l) := by linarith
 
 /-- Explicit counterexample showing that the series distance `probDist` (line 156) does not satisfy
-the strict triangle inequality `d(g₁, g₃) ≤ d(g₁, g₂) + d(g₂, g₃)`: taking `W = ℝ`, `𝔑 = univ`,
-`V = univ`, and constant maps `0, 3/8, 9/16 : ℝ` yields `d(g₁, g₂) + d(g₂, g₃) = 1/4 + 1/8 =
-3/8 < 1/2 = d(g₁, g₃)`. -/
+the strict triangle inequality `d(g₁, g₃) ≤ d(g₁, g₂) + d(g₂, g₃)` even on a compact set `𝔑`:
+taking `W = ℝ`, `𝔑 = {δ₀}`, `V = univ`, and constant maps `0, 3/8, 9/16 : ℝ` yields
+`d(g₁, g₂) + d(g₂, g₃) = 1/4 + 1/8 = 3/8 < 1/2 = d(g₁, g₃)`. -/
 theorem probDist_not_triangle :
-    ∃ (𝔑 : Set (ProbabilityMeasure ℝ)) (V : Set ℝ) (hV : MeasurableSet V)
+    ∃ (𝔑 : Set (ProbabilityMeasure ℝ)) (_ : IsCompact 𝔑) (V : Set ℝ) (hV : MeasurableSet V)
       (h𝔑V : ∀ η ∈ 𝔑, (η : Measure ℝ) V = 1)
       (g₁ g₂ g₃ : BorelKernelMap 𝔑 V ℝ),
       probDist hV h𝔑V g₁ g₂ + probDist hV h𝔑V g₂ g₃ < probDist hV h𝔑V g₁ g₃ := by
-  let 𝔑 : Set (ProbabilityMeasure ℝ) := Set.univ
+  let δ₀ : ProbabilityMeasure ℝ := ⟨Measure.dirac 0, inferInstance⟩
+  let 𝔑 : Set (ProbabilityMeasure ℝ) := {δ₀}
+  have h𝔑_cpt : IsCompact 𝔑 := isCompact_singleton
   let V : Set ℝ := Set.univ
   have hV : MeasurableSet V := MeasurableSet.univ
   have h𝔑V : ∀ η ∈ 𝔑, (η : Measure ℝ) V = 1 := fun η _ ↦ by simp [V]
   let g₁ : BorelKernelMap 𝔑 V ℝ := ⟨fun _ _ ↦ 0, measurable_const⟩
   let g₂ : BorelKernelMap 𝔑 V ℝ := ⟨fun _ _ ↦ 3 / 8, measurable_const⟩
   let g₃ : BorelKernelMap 𝔑 V ℝ := ⟨fun _ _ ↦ 9 / 16, measurable_const⟩
-  refine ⟨𝔑, V, hV, h𝔑V, g₁, g₂, g₃, ?_⟩
+  refine ⟨𝔑, h𝔑_cpt, V, hV, h𝔑V, g₁, g₂, g₃, ?_⟩
   have hsup_const : ∀ (c : ℝ) (a b : BorelKernelMap 𝔑 V ℝ),
       (∀ η v, dist (a η v) (b η v) = c) →
       ∀ ε : ℝ, probSupTail hV h𝔑V a b ε = if ε < c then 1 else 0 := by
     intro c a b hab ε
-    have hne : Nonempty 𝔑 := ⟨⟨⟨Measure.dirac 0, inferInstance⟩, trivial⟩⟩
+    have hne : Nonempty 𝔑 := ⟨⟨δ₀, rfl⟩⟩
     unfold probSupTail
     split_ifs with hε
     · have hset : ∀ η : 𝔑, {v : V | ε < dist (a η v) (b η v)} = Set.univ := by
@@ -889,6 +892,7 @@ theorem probDist_not_triangle :
 /-- The Ky Fan pseudometric of uniform convergence in probability on
 $\mathscr{B}(\mathfrak{N} \times V, Y)$, inducing the same topology $\mathfrak{T}_{\mathrm{prob}}$
 as `probDist` while satisfying the exact triangle inequality. -/
+@[expose]
 noncomputable def kyFanDist {W : Type*} [TopologicalSpace W] [MeasurableSpace W]
     {𝔑 : Set (ProbabilityMeasure W)} {V : Set W} (hV : MeasurableSet V)
     (h𝔑V : ∀ η ∈ 𝔑, (η : Measure W) V = 1)
@@ -972,7 +976,7 @@ lemma probSupTail_le_of_kyFanDist_lt {W : Type*} [TopologicalSpace W] [Measurabl
   exact (probSupTail_anti hV h𝔑V g₁ g₂ hε_lt.le).trans (hε_mem.2.trans hε_lt.le)
 
 /-- The `PseudoMetricSpace` structure on `BorelKernelMap 𝔑 V Y` induced by `kyFanDist`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def probPseudoMetricSpace {W : Type*} [TopologicalSpace W] [MeasurableSpace W]
     {𝔑 : Set (ProbabilityMeasure W)} {V : Set W} (hV : MeasurableSet V)
     (h𝔑V : ∀ η ∈ 𝔑, (η : Measure W) V = 1)
@@ -1164,6 +1168,7 @@ lemma measurable (h : BorelMeasureMap 𝔑 Y) : Measurable h := h.measurable_toF
 end BorelMeasureMap
 
 /-- The Borel measure-valued map `g_* ∈ ℬ(𝔑, 𝔐₁(Y))` induced by `g ∈ ℬ(𝔑 × V, Y)`. -/
+@[expose]
 noncomputable def pushforwardBorelMap {W : Type*} [TopologicalSpace W] [MeasurableSpace W]
     {𝔑 : Set (ProbabilityMeasure W)} {V : Set W} (hV : MeasurableSet V)
     (h𝔑V : ∀ η ∈ 𝔑, (η : Measure W) V = 1)
@@ -1178,7 +1183,7 @@ lemma pushforwardBorelMap_apply {W : Type*} [TopologicalSpace W] [MeasurableSpac
     (h𝔑V : ∀ η ∈ 𝔑, (η : Measure W) V = 1)
     {Y : Type*} [TopologicalSpace Y] [MeasurableSpace Y]
     (g : BorelKernelMap 𝔑 V Y) (η : 𝔑) :
-    pushforwardBorelMap hV h𝔑V g η = pushforwardMap hV h𝔑V g η := rfl
+    pushforwardBorelMap hV h𝔑V g η = pushforwardMap hV h𝔑V g η := by rfl
 
 /-- The Tchebycheff uniform metric on $\mathscr{B}(\mathfrak{N}, \mathfrak{M}_1(Y))$ with respect
 to the Lévy–Prokhorov distance (`d(h₁, h₂) = sup_{η ∈ 𝔑} d_LP(h₁ η, h₂ η)`). -/
@@ -1263,7 +1268,7 @@ lemma chebyshevLPDist_triangle {W : Type*} [TopologicalSpace W] [MeasurableSpace
         add_le_add (chebyshevLPDist_apply_le h₁ h₂ η) (chebyshevLPDist_apply_le h₂ h₃ η)
 
 /-- `MetricSpace` structure on `BorelMeasureMap 𝔑 Y` induced by `chebyshevLPDist`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def borelMeasureMapMetricSpace {W : Type*} [TopologicalSpace W] [MeasurableSpace W]
     {𝔑 : Set (ProbabilityMeasure W)} {Y : Type*} [PseudoEMetricSpace Y]
     [MeasurableSpace Y] [OpensMeasurableSpace Y] [BorelSpace Y] :
@@ -1289,6 +1294,7 @@ noncomputable def borelMeasureMapMetricSpace {W : Type*} [TopologicalSpace W] [M
 /-- The target-restricted subspace $\mathscr{B}(\mathfrak{N}, K) \subset
 \mathscr{B}(\mathfrak{N}, \mathfrak{M}_1(Y))$ of Borel maps taking values in $K$
 (Section 1, line 168). -/
+@[expose]
 def BorelTargetMeasureMap {W : Type*} [TopologicalSpace W] [MeasurableSpace W]
     (𝔑 : Set (ProbabilityMeasure W)) {Y : Type*} [TopologicalSpace Y] [MeasurableSpace Y]
     (K : Set (ProbabilityMeasure Y)) : Set (BorelMeasureMap 𝔑 Y) :=
@@ -1297,6 +1303,7 @@ def BorelTargetMeasureMap {W : Type*} [TopologicalSpace W] [MeasurableSpace W]
 /-- The target-restricted subspace $\mathscr{B}_{K}(\mathfrak{N} \times V, Y)
 \subset \mathscr{B}(\mathfrak{N} \times V, Y)$ of Borel kernels whose pushforwards land in $K$
 (Section 1, line 172). -/
+@[expose]
 def BorelTargetKernelMap {W : Type*} [TopologicalSpace W] [MeasurableSpace W]
     {𝔑 : Set (ProbabilityMeasure W)} {V : Set W} (hV : MeasurableSet V)
     (h𝔑V : ∀ η ∈ 𝔑, (η : Measure W) V = 1)

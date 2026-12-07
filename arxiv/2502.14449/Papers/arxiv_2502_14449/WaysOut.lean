@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert C. Helling, "Bohmian Mechanics fails
-   to compute multi-time correlations", arXiv:2502.14449 (v1), https://arxiv.org/abs/2502.14449v1.
+   to compute multi-time correlations", arXiv:2502.14449 (v2), https://arxiv.org/abs/2502.14449v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Papers.arxiv_2502_14449.BohmianNoGo
 /-!
 # Ways Out, Wavefunction Collapse, and Single-Time Gelfand–Riesz Representation
 
-Section 4 (`GHZbohm.tex`, L516–662, `arXiv:2502.14449v1`) and Fig. 4–5 comparisons (`L474–500`),
+Section 4 (`GHZbohm.tex`, L516–662, `arXiv:2502.14449v2`) and Fig. 4–5 comparisons (`L474–500`),
 proved under standard Lean axioms.
 
 ## Main declarations
@@ -53,7 +53,7 @@ proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `GHZbohm.tex` (`arXiv:2502.14449v1`, Section 4, L516–662, and Figs. 4–5, L474–500): collapse
+* `GHZbohm.tex` (`arXiv:2502.14449v2`, Section 4, L516–662, and Figs. 4–5, L474–500): collapse
   `P Ψ_GHZ / ‖P Ψ_GHZ‖` (`L608`), two-time curve (`L566–572`, `L614–619`), non-feedback
   (`L579–588`), and single-time Gelfand probability representation (`L648–653`).
 -/

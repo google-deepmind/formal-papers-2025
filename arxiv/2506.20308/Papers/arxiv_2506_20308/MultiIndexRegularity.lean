@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wei Cai, Shuixin Fang, Tao Zhou, "Deep
    random difference method for high-dimensional quasilinear parabolic partial differential
-   equations", arXiv:2506.20308 (v1), https://arxiv.org/abs/2506.20308v1. Original paper copyright
+   equations", arXiv:2506.20308 (v2), https://arxiv.org/abs/2506.20308v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,10 +20,10 @@ import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import TauCeti.Analysis.Calculus.IteratedFDeriv.DirectionList
 
 /-!
-# Moment Bounds and Anisotropic `C^{2,4}` Regularity Helpers (`arXiv:2506.20308v1`)
+# Moment Bounds and Anisotropic `C^{2,4}` Regularity Helpers (`arXiv:2506.20308v2`)
 
 This module formalizes reusable convexity, noise-moment, shifted-integrability, and anisotropic
-`C^{2,4}` chain-rule estimates for Appendix A.1 of `arXiv:2506.20308v1` under standard Lean axioms.
+`C^{2,4}` chain-rule estimates for Appendix A.1 of `arXiv:2506.20308v2` under standard Lean axioms.
 These bounds support the local truncation error analysis (`Theorem 1` and `Corollary 2`) in
 `LocalTruncation.lean`.
 

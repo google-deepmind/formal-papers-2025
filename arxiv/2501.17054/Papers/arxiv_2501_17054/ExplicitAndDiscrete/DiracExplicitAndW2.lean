@@ -22,9 +22,8 @@ import TauCeti.Probability.Distributions.Gaussian.Multivariate
 /-!
 # Explicit Dirac Reverse SDE Solution and Quadratic Wasserstein Convergence
 
-Formalization in Lean 4 under standard Lean axioms of Section 4.2 (,
-Theorem `\ref{thm:3}`, `\eqref{eq:explicit_SDE_soln}`, `\eqref{eq:W2_convergence}`--
-`\eqref{eq:wasserstein_rho_0}`) of `reverse_diff.tex`:
+Formalization in Lean 4 under standard Lean axioms of Section 4.2 (Simplified case: $\rho_0$
+Dirac, Theorem 2, Eq. (4.12), Eq. (4.17)--Eq. (4.18)) of `reverse_diff.tex`:
 
 1. Expected origin of a Dirac initial distribution (`ouExpectedOrigin_dirac`).
 2. Integrating-factor construction of the explicit reverse SDE process (`ouReverseDiracNoise`,
@@ -55,19 +54,23 @@ Theorem `\ref{thm:3}`, `\eqref{eq:explicit_SDE_soln}`, `\eqref{eq:W2_convergence
 ## Source correspondence
 
 `reverse_diff.tex`:
-* :
-  *  (`\eqref{eq:explicit_SDE_soln}`): `ouReverseDiracProcess`,
+* Section 4.2 (Simplified case: $\rho_0$ Dirac):
+  * Theorem 2 (Eq. (4.12)): `ouReverseDiracProcess`,
     `isMultiLocalItoProcess_ouReverseDiracCoord`, `hasLaw_ouReverseDiracNoise`,
     `hasLaw_ouReverseDiracProcess`.
-  * `\eqref{eq:W2_convergence}`--`\eqref{eq:wasserstein_rho_0}`: `ouReverseDiracLaw`,
+  * Eq. (4.17)--Eq. (4.18): `ouReverseDiracLaw`,
     `wassersteinEDist_sq_ouReverseDiracLaw_dirac`, `tendsto_wassersteinEDist_ouReverseDiracLaw`.
 
 ## Formalization Notes
 
-None.
+* Because `IsMultiLocalItoProcess` models processes defined globally on $[0, \infty)$ while the
+  Dirac reverse drift $\mathrm{csch}(T_* - s)$ blows up at $s = T_*$, `ouReverseDiracProcess`
+  smoothly clamps $T_* - s$ past an arbitrary horizon $T_1 < T_*$ via `smoothClampRem` (matching
+  Eq. (4.12) on $[0, T_1]$ via `ouReverseDiracProcess_eq_of_le`), while `ouReverseDiracLaw` and
+  $W_2$ convergence (`tendsto_wassersteinEDist_ouReverseDiracLaw`) hold over all of $[0, T_*]$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -78,7 +81,7 @@ namespace Papers.arxiv_2501_17054
 
 local notation3 "Euc(" k ")" => EuclideanSpace ℝ (Fin k)
 
-/-! ### 3. Explicit Dirac Reverse SDE Solution (Theorem 3) and $W_2$ Convergence -/
+/-! ### 3. Explicit Dirac Reverse SDE Solution (Theorem 2) and $W_2$ Convergence -/
 
 section DiracExplicitAndW2
 
@@ -93,7 +96,7 @@ theorem ouExpectedOrigin_dirac {d : ℕ} (x₀ : Euc(d)) {t : ℝ} (ht : 0 < t) 
 /-- Brownian stochastic integral noise process
 $$Z_s^{\mathrm{dirac}}(\omega) = \sqrt{2}\,\sinh(\theta(s))
 \int_0^s \frac{\mathrm{d}B_r}{\sinh(\theta(r))}$$
-(smoothly clamped beyond $T_1 < T_*$) entering `\eqref{eq:explicit_SDE_soln}`. -/
+(smoothly clamped beyond $T_1 < T_*$) entering Eq. (4.12). -/
 def ouReverseDiracNoise {d : ℕ} (T_star : ℝ) (T₁ s : ℝ≥0)
     (ω : MultiWienerSpace (Fin d)) : Euc(d) :=
   WithLp.toLp 2 fun k : Fin d ↦
@@ -101,7 +104,7 @@ def ouReverseDiracNoise {d : ℕ} (T_star : ℝ) (T₁ s : ℝ≥0)
       (isFilteredPreBrownianReal_multiWienerCoord k).itoIntegral
         (fun r _ ↦ (Real.sinh (smoothClampRem T_star (T₁ : ℝ) (r : ℝ)))⁻¹) s ω
 
-/-- Explicit solution process (`\eqref{eq:explicit_SDE_soln}`) for $\rho_0 = \delta_{x_0}$:
+/-- Explicit solution process (Eq. (4.12)) for $\rho_0 = \delta_{x_0}$:
 $$\cev{X}_s(\omega) = \frac{\sinh(T_* - s)}{\sinh T_*}\,y_0 + \frac{\sinh s}{\sinh T_*}\,x_0 +
 Z_s^{\mathrm{dirac}}(\omega)$$
 for $0 \le s \le T_1 < T_*$ (smoothly clamped via `smoothClampRem` beyond $T_1$). -/
@@ -116,7 +119,7 @@ def ouReverseDiracCoord {d : ℕ} (T_star : ℝ) (T₁ : ℝ≥0) (x₀ y₀ : E
     (s : ℝ≥0) (ω : MultiWienerSpace (Fin d)) : ℝ :=
   ouReverseDiracProcess T_star T₁ x₀ y₀ s ω k
 
-/-- Explicit formula `\eqref{eq:explicit_SDE_soln}` on $0 \le s \le T_1 < T_*$. -/
+/-- Explicit formula Eq. (4.12) on $0 \le s \le T_1 < T_*$. -/
 theorem ouReverseDiracProcess_eq_of_le {d : ℕ} {T_star : ℝ} {T₁ s : ℝ≥0}
     (hT : (T₁ : ℝ) < T_star) (hs : s ≤ T₁) (x₀ y₀ : Euc(d)) (ω : MultiWienerSpace (Fin d)) :
     ouReverseDiracProcess T_star T₁ x₀ y₀ s ω =
@@ -139,7 +142,7 @@ private lemma sinh_nonneg_of_nonneg {u : ℝ} (hu : 0 ≤ u) : 0 ≤ Real.sinh u
   have hle : Real.exp (-u) ≤ Real.exp u := Real.exp_le_exp.mpr (by linarith)
   linarith
 
-/-- **SDE verification for Theorem `\ref{thm:3}` (`\eqref{eq:explicit_SDE_soln}`)**: each
+/-- **SDE verification for Theorem 2 (Eq. (4.12))**: each
 coordinate of `ouReverseDiracProcess` is a multi-Brownian Itô process starting at `y₀ k` whose
 drift on $0 \le s \le T_1 < T_*$ equals `(ouReverseDrift (Measure.dirac x₀) T_star s (X s ω)) k`
 and whose diffusion matrix is $\sqrt{2}\,\mathrm{Id}$. -/
@@ -400,7 +403,7 @@ theorem hasLaw_ouReverseDiracNoise {d : ℕ} {T_star : ℝ} (hT_pos : 0 < T_star
     field_simp [hsh_s_pos.ne', hsh_T_pos.ne']
   rwa [hcov_eq] at hcomp
 
-/-- **Theorem `\ref{thm:3}` (`\eqref{eq:explicit_SDE_soln}`)** (deterministic starting point):
+/-- **Theorem 2 (Eq. (4.12))** (deterministic starting point):
 for $0 \le s \le T_1 < T_*$,
 $$\cev{X}_s \sim \mathcal{N}\!\left(\frac{\sinh(T_* - s)}{\sinh T_*}\,y_0 +
 \frac{\sinh s}{\sinh T_*}\,x_0,\; 2\sinh(T_* - s)\frac{\sinh s}{\sinh T_*}\,\mathrm{Id}\right).$$
@@ -696,7 +699,7 @@ private lemma integrable_norm_sq_stdGaussian (d : ℕ) :
   rw [hnorm_sq]
   exact integrable_finsetSum Finset.univ fun k _ ↦ hint k
 
-/-- **Exact squared $W_2$ distance (`\eqref{eq:wasserstein_rho_0}`)**: for any probability measure
+/-- **Exact squared $W_2$ distance (Eq. (4.18))**: for any probability measure
 $q_0$ on $\mathbb{R}^d$ with finite second moment and any $s \in [0, T_*]$,
 $$W_2^2\big(q(\cdot, s), \delta_{x_0}\big) = \int \left\|
 \frac{\sinh(T_* - s)}{\sinh T_*}\,y_0 + \left(\frac{\sinh s}{\sinh T_*} - 1\right) x_0
@@ -809,7 +812,7 @@ theorem wassersteinEDist_sq_ouReverseDiracLaw_dirac {d : ℕ} (q₀ : Measure (E
   rw [integral_add hm_int (integrable_const _), integral_const, probReal_univ, smul_eq_mul,
     one_mul]
 
-/-- **Upper bound (`\eqref{eq:wasserstein_rho_0}`) and convergence (`\eqref{eq:W2_convergence}`)**:
+/-- **Upper bound (Eq. (4.18)) and convergence (Eq. (4.17))**:
 for any probability measure $q_0$ on $\mathbb{R}^d$ with finite second moment,
 $$W_2\big(\mathrm{ouReverseDiracLaw}\;q_0\;T_*\;x_0\;s,\;\delta_{x_0}\big)
 \xrightarrow{s \to T_*} 0$$

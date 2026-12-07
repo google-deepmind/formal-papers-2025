@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2503.05334v4`
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ziyang Ye, Josef Dick, and Xiaoqun Wang, *"A median QMC method for
 unbounded integrands over $\mathbb{R}^{s}$ in weighted unanchored Sobolev spaces"*
 (`arXiv:2503.05334v4`, `median_main.tex`), **under standard Lean

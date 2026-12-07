@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tommaso Lando, Mohammed Es-Salih Benjrada,
    "A new class of tests for convex-ordered families based on expected order statistics",
-   arXiv:2501.14075 (v1), https://arxiv.org/abs/2501.14075,
+   arXiv:2501.14075 (v2), https://arxiv.org/abs/2501.14075,
    DOI: https://doi.org/10.1214/25-EJS2398.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -32,7 +32,7 @@ import TauCeti.Probability.Quantile.Map
 
 Formalization of Sections 2.2 and 3 of
 *A new class of tests for convex-ordered families based on expected order statistics*
-(`arXiv:2501.14075v1`), inside `namespace Papers.«arxiv-2501.14075»` on canonical `Mathlib`,
+(`arXiv:2501.14075v2`), inside `namespace Papers.«arxiv-2501.14075»` on canonical `Mathlib`,
 `TauCeti`, and `PaperLib` carriers.
 
 ## Main declarations

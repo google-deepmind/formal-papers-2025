@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sudip Halder, Jaume de Haro, Supriya Pan,
    Tapan Saha, Subenoy Chakraborty, "Matter Creation Cosmologies and Accelerated Expansion",
-   arXiv:2502.03256 (v1), https://arxiv.org/abs/2502.03256v1, DOI:
+   arXiv:2502.03256 (v2), https://arxiv.org/abs/2502.03256v2, DOI:
    https://doi.org/10.1007/s10714-025-03499-7. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 # Model 6 (`ξ < 0`): Regularized Subdomains, Phase Space, and Section 3.6 Errata
 
 Section 3.6 (`\label{model-6}`, `\ref{RG1-DS-6-new}`, `\ref{RG2-DS-6-new}`) and Table 6
-(`\label{six-table}`, `ξ < 0`) of `arXiv:2502.03256v1`: `model6LeftDomain`
+(`\label{six-table}`, `ξ < 0`) of `arXiv:2502.03256v2`: `model6LeftDomain`
 (`model6LeftDomain_def`), `model6RightDomain` (`model6RightDomain_def`), `model6RegLeft`
 (`model6RegLeft_def`), `model6RegRight` (`model6RegRight_def`), `model6P₁`–`model6P₇`
 (`model6P₁_def`, `model6P₂_def`, `model6P₃_def`, `model6P₄_def`, `model6P₅_def`, `model6P₆_def`,

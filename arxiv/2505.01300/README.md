@@ -1,5 +1,7 @@
 # Differentiation Theorems for BV Functions of Several Variables, and Applications
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, `module` system) of multivariate differentiation theorems for Hardy–Krause bounded variation, jointly monotone, and jointly absolutely continuous functions on closed rectangles `[a, b] ⊆ ℝⁿ`.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Formalization in Lean 4 (`v4.36.0`, `module` system) of multivariate differentia
 - **Title**: *Differentiation theorems for BV functions of several variables, and applications*
 - **Author**: Xianrui Zhang (Department of Mathematics, Sun Yat-sen University)
 - **Copyright**: Copyright © 2025 Xianrui Zhang (retained under the Creative Commons Attribution 4.0 International License)
-- **Source**: [arXiv:2505.01300](https://arxiv.org/abs/2505.01300) (`arXiv:2505.01300`, October 2025 revision, publication date `2025-10-19`)
+- **Source**: [arXiv:2505.01300v2](https://arxiv.org/abs/2505.01300) (`arXiv:2505.01300`, October 2025 revision, publication date `2025-10-19`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), full legal code at <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Disclaimer of Warranties**: The source work and this adapted formalization are provided as-is without warranties of any kind (see Section 5 of the [CC BY 4.0 legal code](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: This Lean 4 formalization, together with `README.md`, is an AI-generated adaptation translated from the compiled LaTeX preprint (`main.tex`). All theorem statements, definitions, and proofs were translated into Lean 4 using canonical Mathlib types (`Fin n → ℝ`, `MeasureTheory.volume`, `MeasureTheory.IntegrableOn`, `BoxIntegral.Prepartition`). No endorsement by or affiliation with the original author is implied.

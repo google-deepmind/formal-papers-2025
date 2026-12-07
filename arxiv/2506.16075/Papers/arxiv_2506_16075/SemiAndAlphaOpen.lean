@@ -20,7 +20,7 @@ public import PaperLib.Topology.Sets.RegularClosed
 
 This module interfaces Definition 1.1(2),(4), the $s$-closure and $s$-interior operators, and the
 semi-closed / $\alpha$-closed implications in Remark 1.4 of Neeraj Kumar Tomar, M. C. Sharma, and
-Amit Ujlayan, *H\*-Normal Spaces and Some Related Functions* (`arXiv:2506.16075v1`).
+Amit Ujlayan, *H\*-Normal Spaces and Some Related Functions* (`arXiv:2506.16075v2`).
 
 The canonical carriers `TopologicalSpace.IsSemiOpen`, `TopologicalSpace.IsSemiClosed`,
 `TopologicalSpace.semiClosure`, `TopologicalSpace.semiInterior`, `TopologicalSpace.IsAlphaOpen`,
@@ -45,11 +45,11 @@ regularity, and closure/interior helper lemmas used in the rest of the formaliza
 
 ## Source correspondence
 
-- `arXiv:2506.16075v1`, Section 1, Definition 1.1(2),(4) (`main.tex` lines 119, 121, 134, 144,
+- `arXiv:2506.16075v2`, Section 1, Definition 1.1(2),(4) (`main.tex` lines 119, 121, 134, 144,
   149): canonical carriers `TopologicalSpace.IsSemiOpen`, `TopologicalSpace.IsSemiClosed`,
   `TopologicalSpace.semiClosure`, `TopologicalSpace.semiInterior`, `TopologicalSpace.IsAlphaOpen`,
   `TopologicalSpace.IsAlphaClosed`.
-- `arXiv:2506.16075v1`, Section 1, Remark 1.4 (`main.tex` lines 199–204):
+- `arXiv:2506.16075v2`, Section 1, Remark 1.4 (`main.tex` lines 199–204):
   `IsClosed.isAlphaClosed`, `TopologicalSpace.IsAlphaClosed.isSemiClosed`.
 -/
 

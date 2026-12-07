@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Daniel Fadel, Henrique N. Sá Earp, Tomás S. R. Silva, "The exterior derivative and the mean value
-equality in \mathbb{R}^n", arXiv:2510.00999 (dated 2026-03-24), https://arxiv.org/abs/2510.00999.
+equality in \mathbb{R}^n", arXiv:2510.00999v3 (dated 2026-03-24), https://arxiv.org/abs/2510.00999.
 Original paper copyright (c) 2025-2026 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -46,11 +46,13 @@ discontinuities, and the point-discontinuity $1$-form witness on $\mathbb{R}^2$.
 ## Source correspondence
 
 Corresponds to `sections/exterior-derivative.tex`:
-- `\label{rem:flux-null}` (L103–157): `IsDimNull`, `isDimNull_iff_hausdorffMeasure_zero`,
-  `isDimNull_image_of_lipschitzOnWith`, `isDimNull_preimage_maximalRank_of_contDiffOn`,
-  `IsLocallyBoundedOn`, `isFluxIntegrableAt_of_locallyBounded_isDimNull`.
-- Point-discontinuity remark (L188–196): `point_discontinuity_oneForm_derivable`.
-- `\label{ex:constant-null}` (L198–221):
+- Remark 4 (`sections/exterior-derivative.tex:103–157`): `IsDimNull`,
+  `isDimNull_iff_hausdorffMeasure_zero`, `isDimNull_image_of_lipschitzOnWith`,
+  `isDimNull_preimage_maximalRank_of_contDiffOn`, `IsLocallyBoundedOn`,
+  `isFluxIntegrableAt_of_locallyBounded_isDimNull`.
+- Point-discontinuity remark (`sections/exterior-derivative.tex:190–197`):
+  `point_discontinuity_oneForm_derivable`.
+- Example 2 (`sections/exterior-derivative.tex:200–223`):
   `boundaryBlockIntegral_eq_zero_of_almostConstant_isDimNull`,
   `hasFluxExtDerivAt_zero_of_almostConstant_isDimNull`,
   `hasFluxExtDerivAt_zero_of_almostConstant_isClosed_isDimNull`.

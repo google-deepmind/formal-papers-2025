@@ -20,18 +20,19 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 /-!
 # QuantumBoost: Monadic Execution, Generalization Error, and Overall Runtime
 
-This module completes the formalization of Section 3 of `arXiv:2510.05089` on top of
-`Papers.«arxiv-2510.05089».QuantumBoost` and `Papers.«arxiv-2510.05089».ApproxProjection`:
+This module completes the formalization of Section 3 of `arXiv:2510.05089v1` on top of
+`Papers.arxiv_2510_05089.QuantumBoost` and `Papers.arxiv_2510_05089.ApproxProjection`:
 
 - **Monadic execution of Algorithm 2 (`alg:lqb`, `main.tex:481-503`)**: `quantumBoostLoopPMF`,
   `quantumBoostPMF`, and end-to-end probabilistic empirical error `quantumBoostPMF_empirical_error`.
-- **Corollary 15 (`cor:generror`, `main.tex:624-633`)**:
+- **Corollary 21 (`cor:generror`, `main.tex:624-633`)**:
   - Public counterexample (`generror_literal_d_counterexample`) proving that the literal
     `d`-only sample-size formula `m = Θ((d log (d / (δ ε)) + log (1 / δ)) / ε²)` fails for every
     constant `C : ℝ`, even for arbitrary randomized boosters.
-  - Sharp repaired generalization bound (`quantumBoost_generalization_error`) using
-    `d̄ = vcDim (majClass H T) ≤ ⌊3 T d log (3 T)⌋₊` and `qbSampleSize d̄ ε δ`.
-- **Theorem 17 (`main.tex:654-676`)**: density maintenance `density M^t ≥ exp (-3) * (ε / 2)`,
+  - Sharp repaired generalization bounds (`quantumBoost_generalization_error` and
+    `quantumBoostPMF_generalization_error`) using `d̄ = vcDim (majClass H T) ≤ ⌊3 T d log (3 T)⌋₊`
+    and `qbSampleSize d̄ ε δ`.
+- **Theorem 23 (`main.tex:654-676`)**: density maintenance `density M^t ≥ exp (-3) * (ε / 2)`,
   universal projection-scaling bound `c_t ≤ 21` (`ρ = 20`), and aggregate `Õ(W / (√ε γ⁴))`
   runtime bound (`quantumBoost_runtime`).
 
@@ -44,9 +45,10 @@ This module completes the formalization of Section 3 of `arXiv:2510.05089` on to
 ## Main results
 
 - `quantumBoostPMF_empirical_error`: end-to-end probabilistic empirical error `< ε` of Algorithm 2.
-- `vc_bound_le_half_delta`, `quantumBoost_generalization_error`: **Repaired Corollary 15**.
+- `vc_bound_le_half_delta`, `quantumBoost_generalization_error`,
+  `quantumBoostPMF_generalization_error`: **Repaired Corollary 21**.
 - `generror_literal_d_counterexample`: counterexample to the literal `d`-only sample-size formula.
-- `quantumBoost_runtime`: **Theorem 17 (`main.tex:654-676`)**.
+- `quantumBoost_runtime`: **Theorem 23 (`main.tex:654-676`)**.
 -/
 
 public section
@@ -382,18 +384,18 @@ theorem quantumBoostPMF_empirical_error {α : Type*} {m : ℕ} (hm : 0 < m)
 
 end MonadicExecution
 
-/-! ### Generalization Error (Corollary 15, `cor:generror`) and Counterexample -/
+/-! ### Generalization Error (Corollary 21, `cor:generror`) and Counterexample -/
 
 section GeneralizationAndDisproof
 
-/-- Repaired sample complexity `m` for Corollary 15 (`cor:generror`): for ensemble VC-dimension
+/-- Repaired sample complexity `m` for Corollary 21 (`cor:generror`): for ensemble VC-dimension
 `dbar`, accuracy `ε ∈ (0, 1)`, and confidence `δ ∈ (0, 1)`,
 `m = max dbar (⌈256 * (dbar * log (256 / ε²) + log (16 / δ)) / ε²⌉₊ + 1)`
 guarantees `8 * (e m / dbar)^dbar * exp (-m (ε/2)² / 32) ≤ δ / 2`. -/
 noncomputable def qbSampleSize (dbar : ℕ) (ε δ : ℝ) : ℕ :=
   max dbar (⌈256 * ((dbar : ℝ) * Real.log (256 / ε ^ 2) + Real.log (16 / δ)) / ε ^ 2⌉₊ + 1)
 
-/-- Explicit sample-size algebra: for `m ≥ qbSampleSize dbar ε δ`, Claim 11's uniform-convergence
+/-- Explicit sample-size algebra: for `m ≥ qbSampleSize dbar ε δ`, Claim 13's uniform-convergence
 bound at `η = ε / 2` is at most `δ / 2`. -/
 theorem vc_bound_le_half_delta {dbar m : ℕ} {ε δ : ℝ}
     (hε0 : 0 < ε) (hε1 : ε < 1) (hδ0 : 0 < δ) (hδ1 : δ < 1)
@@ -465,15 +467,16 @@ theorem vc_bound_le_half_delta {dbar m : ℕ} {ε δ : ℝ}
       _ = 8 * (δ / 16) := by rw [Real.exp_log (by positivity)]
       _ = δ / 2 := by ring
 
-/-- **Repaired Corollary 15 (`cor:generror`, `main.tex:624-633`)**:
+/-- **Repaired Corollary 21 (`cor:generror`, `main.tex:624-633`)**:
 Let `H` have finite VC-dimension `d`, `T = qbIterations (ε / 2) γ`, and
-`dbar = vcDim (majClass H T) ≤ ⌊3 T d log (3 T)⌋₊`. For any distribution `D` on `α × Bool` and
-sample size `m ≥ qbSampleSize dbar ε δ`, whenever a booster (such as QuantumBoost run with
+`dbar = vcDim (majClass H T) ≤ ⌊3 T d log (3 T)⌋₊`. For any distribution `D` on `α × Bool` (with
+`[Countable α]` for VC uniform-convergence measurability, covering finite and bitstring domains)
+and sample size `m ≥ qbSampleSize dbar ε δ`, whenever a booster (such as QuantumBoost run with
 empirical-error target `ε / 2`) outputs on every sample `S` a hypothesis `H_out ∈ majClass H T`
 whose empirical error is `< ε / 2` with internal failure probability at most `δ / 2`, the
-generalization error satisfies `Pr_{S ~ D^m}[∃ H ∈ majClass H T, err(H) - err̂(H) > ε / 2] ≤ δ / 2`
-and the joint failure probability over `(S, internal randomness)` satisfies
-`Pr_{S, H_out}[err(H_out) > ε] ≤ δ`. -/
+generalization error satisfies `Pr_{S ~ D^m}[∃ H ∈ majClass H T, err(H) - err̂(H) > ε / 2] ≤ δ / 2`,
+the conditional error probability on good samples is `≤ δ / 2`, and the joint failure probability
+over `(S, internal randomness)` satisfies `Pr_{S ~ D^m, H_out ~ B(S)}[err(H_out) > ε] ≤ δ`. -/
 theorem quantumBoost_generalization_error {α : Type*} [MeasurableSpace α]
     [MeasurableSingletonClass α] [Countable α]
     (D : Measure (α × Bool)) [IsProbabilityMeasure D]
@@ -495,7 +498,14 @@ theorem quantumBoost_generalization_error {α : Type*} [MeasurableSpace α]
         ∀ S : LabeledSample α Bool m,
           S ∉ {S : LabeledSample α Bool m | ∃ h ∈ majClass H T,
             (error D h).toReal - (empiricalMiscount h S : ℝ) / m > ε / 2} →
-          ((B S).toOuterMeasure {h | ε < (error D h).toReal}).toReal ≤ δ / 2) := by
+          ((B S).toOuterMeasure {h | ε < (error D h).toReal}).toReal ≤ δ / 2) ∧
+      (∀ (B : LabeledSample α Bool m → PMF (α → Bool)),
+        (∀ S : LabeledSample α Bool m,
+          ((B S).toOuterMeasure {h | ¬ (h ∈ majClass H T ∧
+            (empiricalMiscount h S : ℝ) / m < ε / 2)}).toReal ≤ δ / 2) →
+        (∫⁻ S : LabeledSample α Bool m,
+          (B S).toOuterMeasure {h | ε < (error D h).toReal}
+          ∂Measure.pi (fun _ : Fin m => D)) ≤ ENNReal.ofReal δ) := by
   intro T dbar
   obtain ⟨hfin_maj, hvc_maj⟩ := vcDim_majClass_le hH T
   have hshat : ∀ W : Finset α, SetShatters (majClass H T) ↑W → W.card ≤ dbar :=
@@ -503,19 +513,99 @@ theorem quantumBoost_generalization_error {α : Type*} [MeasurableSpace α]
   have hm_ge_d : dbar ≤ m := (le_max_left _ _).trans hm
   have huc := vc_generalization_empirical_bound D hshat hm_ge_d (by positivity : 0 < ε / 2)
   have hle_half := vc_bound_le_half_delta hε0 hε1 hδ0 hδ1 hm
-  refine ⟨hvc_maj, huc.trans (ENNReal.ofReal_le_ofReal hle_half), fun B hB S hS => ?_⟩
-  have hsub : {h : α → Bool | ε < (error D h).toReal} ⊆
-      {h : α → Bool | ¬ (h ∈ majClass H T ∧ (empiricalMiscount h S : ℝ) / m < ε / 2)} := by
-    intro h hh ⟨hmem, hemp⟩
-    simp only [Set.mem_ofPred_eq, not_exists, not_and, not_lt] at hS
-    have hdiff : (error D h).toReal - (empiricalMiscount h S : ℝ) / m ≤ ε / 2 := hS h hmem
-    simp only [Set.mem_ofPred_eq] at hh
-    linarith
-  exact (ENNReal.toReal_mono (Cslib.Probability.PMF.toOuterMeasure_ne_top _ _)
-    ((B S).toOuterMeasure.mono hsub)).trans (hB S)
+  have hbad : Measure.pi (fun _ : Fin m => D)
+      {S : LabeledSample α Bool m | ∃ h ∈ majClass H T,
+        (error D h).toReal - (empiricalMiscount h S : ℝ) / m > ε / 2} ≤
+      ENNReal.ofReal (δ / 2) :=
+    huc.trans (ENNReal.ofReal_le_ofReal hle_half)
+  have hcond : ∀ (B : LabeledSample α Bool m → PMF (α → Bool)),
+      (∀ S : LabeledSample α Bool m,
+        ((B S).toOuterMeasure {h | ¬ (h ∈ majClass H T ∧
+          (empiricalMiscount h S : ℝ) / m < ε / 2)}).toReal ≤ δ / 2) →
+      ∀ S : LabeledSample α Bool m,
+        S ∉ {S : LabeledSample α Bool m | ∃ h ∈ majClass H T,
+          (error D h).toReal - (empiricalMiscount h S : ℝ) / m > ε / 2} →
+        ((B S).toOuterMeasure {h | ε < (error D h).toReal}).toReal ≤ δ / 2 := by
+    intro B hB S hS
+    have hsub : {h : α → Bool | ε < (error D h).toReal} ⊆
+        {h : α → Bool | ¬ (h ∈ majClass H T ∧ (empiricalMiscount h S : ℝ) / m < ε / 2)} := by
+      intro h hh ⟨hmem, hemp⟩
+      simp only [Set.mem_ofPred_eq, not_exists, not_and, not_lt] at hS
+      have hdiff : (error D h).toReal - (empiricalMiscount h S : ℝ) / m ≤ ε / 2 := hS h hmem
+      simp only [Set.mem_ofPred_eq] at hh
+      linarith
+    exact (ENNReal.toReal_mono (Cslib.Probability.PMF.toOuterMeasure_ne_top _ _)
+      ((B S).toOuterMeasure.mono hsub)).trans (hB S)
+  refine ⟨hvc_maj, hbad, hcond, fun B hB => ?_⟩
+  let ν : Measure (LabeledSample α Bool m) := Measure.pi (fun _ : Fin m => D)
+  let E : Set (LabeledSample α Bool m) :=
+    {S : LabeledSample α Bool m | ∃ h ∈ majClass H T,
+      (error D h).toReal - (empiricalMiscount h S : ℝ) / m > ε / 2}
+  let f : LabeledSample α Bool m → ℝ≥0∞ :=
+    fun S => (B S).toOuterMeasure {h : α → Bool | ε < (error D h).toReal}
+  have hE : MeasurableSet E := .of_discrete
+  have hf_le_one : ∀ S, f S ≤ 1 := fun S => Cslib.Probability.PMF.toOuterMeasure_le_one _ _
+  have hsplit : ∫⁻ S, f S ∂ν = (∫⁻ S in E, f S ∂ν) + ∫⁻ S in Eᶜ, f S ∂ν :=
+    (lintegral_add_compl f hE).symm
+  have hpart1 : (∫⁻ S in E, f S ∂ν) ≤ ENNReal.ofReal (δ / 2) := by
+    calc (∫⁻ S in E, f S ∂ν)
+        ≤ ∫⁻ _S in E, (1 : ℝ≥0∞) ∂ν := setLIntegral_mono' hE fun S _ => hf_le_one S
+      _ = ν E := by simp
+      _ ≤ ENNReal.ofReal (δ / 2) := hbad
+  have hpart2 : (∫⁻ S in Eᶜ, f S ∂ν) ≤ ENNReal.ofReal (δ / 2) := by
+    have hgood : ∀ S ∈ Eᶜ, f S ≤ ENNReal.ofReal (δ / 2) := fun S hS => by
+      have hreal : (f S).toReal ≤ δ / 2 := hcond B hB S hS
+      dsimp only [f] at hreal ⊢
+      rw [← ENNReal.ofReal_toReal (Cslib.Probability.PMF.toOuterMeasure_ne_top _ _)]
+      exact ENNReal.ofReal_le_ofReal hreal
+    calc (∫⁻ S in Eᶜ, f S ∂ν)
+        ≤ ∫⁻ _S in Eᶜ, ENNReal.ofReal (δ / 2) ∂ν := setLIntegral_mono' hE.compl hgood
+      _ = ENNReal.ofReal (δ / 2) * ν Eᶜ := setLIntegral_const _ _
+      _ ≤ ENNReal.ofReal (δ / 2) * 1 := mul_le_mul_of_nonneg_left prob_le_one (by positivity)
+      _ = ENNReal.ofReal (δ / 2) := mul_one _
+  calc (∫⁻ S, f S ∂ν)
+      = (∫⁻ S in E, f S ∂ν) + ∫⁻ S in Eᶜ, f S ∂ν := hsplit
+    _ ≤ ENNReal.ofReal (δ / 2) + ENNReal.ofReal (δ / 2) := add_le_add hpart1 hpart2
+    _ = ENNReal.ofReal (δ / 2 + δ / 2) :=
+        (ENNReal.ofReal_add (by positivity) (by positivity)).symm
+    _ = ENNReal.ofReal δ := by congr 1; ring
 
-/-- **Counterexample to the literal `d`-only sample-size formula in Corollary 15
-(`cor:generror`, `main.tex:624-633`, also Theorem 17 `main.tex:655`)**:
+/-- **End-to-end Corollary 21 (`cor:generror`, `main.tex:624-633`) for `quantumBoostPMF`**:
+With sample size `m ≥ qbSampleSize (vcDim (majClass H (qbIterations (ε / 2) γ))) ε δ`,
+running `quantumBoostPMF` with empirical target `ε / 2` and failure budget
+`T * δ_w + R * δ_p ≤ δ / 2` achieves joint generalization failure probability at most `δ`
+over `(S ~ D^m, internal randomness of QuantumBoost)`. -/
+theorem quantumBoostPMF_generalization_error {α : Type*} [MeasurableSpace α]
+    [MeasurableSingletonClass α] [Countable α]
+    (D : Measure (α × Bool)) [IsProbabilityMeasure D]
+    {H : ConceptClass α Bool} (hH : HasFiniteVCDim H)
+    {ε δ γ δ_w δ_p : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) (hδ0 : 0 < δ) (hδ1 : δ < 1)
+    (hγ0 : 0 < γ) (hγ1 : γ < 1 / 2) (hδw : 0 ≤ δ_w) (hδp0 : 0 < δ_p) (hδp1 : δ_p < 1)
+    {m : ℕ} (hm : qbSampleSize (vcDim (majClass H (qbIterations (ε / 2) γ))) ε δ ≤ m)
+    (weakLearner : LabeledSample α Bool m → (Fin m → ℝ) → PMF (α → Bool))
+    (hW : ∀ S : LabeledSample α Bool m, ∀ Dw : Fin m → ℝ, IsDistribution Dw →
+      (weakLearner S Dw).toOuterMeasure
+        {h : α → Bool | ¬ (h ∈ H ∧ (1 / 2 : ℝ) + γ ≤ innerDist Dw (lossReal (lossVec S h)))} ≤
+        ENNReal.ofReal δ_w)
+    (hfail : (qbIterations (ε / 2) γ : ℝ) * δ_w +
+      (projCount (qbIterations (ε / 2) γ) (qbInterval γ) : ℝ) * δ_p ≤ δ / 2) :
+    have hm_pos : 0 < m := by
+      have : 0 < qbSampleSize (vcDim (majClass H (qbIterations (ε / 2) γ))) ε δ := by
+        simp only [qbSampleSize]; positivity
+      exact lt_of_lt_of_le this hm
+    (∫⁻ S : LabeledSample α Bool m,
+      (quantumBoostPMF hm_pos S (weakLearner S) (ε / 2) γ δ_p).toOuterMeasure
+        {h | ε < (error D h).toReal}
+      ∂Measure.pi (fun _ : Fin m => D)) ≤ ENNReal.ofReal δ := by
+  intro hm_pos
+  obtain ⟨-, -, -, hjoint⟩ := quantumBoost_generalization_error D hH hε0 hε1 hδ0 hδ1 hm
+  refine hjoint (fun S => quantumBoostPMF hm_pos S (weakLearner S) (ε / 2) γ δ_p) (fun S => ?_)
+  have hemp := quantumBoostPMF_empirical_error hm_pos S (weakLearner S) (by positivity : 0 < ε / 2)
+    (by linarith) hγ0 hγ1 hδw hδp0 hδp1 (hW S)
+  exact hemp.trans hfail
+
+/-- **Counterexample to the literal `d`-only sample-size formula in Corollary 21
+(`cor:generror`, `main.tex:624-633`, also Theorem 23 `main.tex:655`)**:
 For EVERY universal constant `C : ℝ`, let `d = 3`, `ε = 1 / 8`, `δ = 1 / 16`, and let `m` equal
 the literal formula `⌈C * (d * log (d / (δ * ε)) + log (1 / δ)) / ε²⌉₊` depending only on
 `d = vcDim H` (and not on `T` / `γ`). Then there exists a finite domain `Fin N`, a hypothesis
@@ -565,14 +655,14 @@ theorem generror_literal_d_counterexample (C : ℝ) :
 
 end GeneralizationAndDisproof
 
-/-! ### Overall Runtime of QuantumBoost (Theorem 17, `main.tex:654-676`) -/
+/-! ### Overall Runtime of QuantumBoost (Theorem 23, `main.tex:654-676`) -/
 
 section RuntimeBound
 
-/-- **Theorem 17 (`Runtime of QuantumBoost`, `main.tex:654-676`)**:
+/-- **Theorem 23 (`Runtime of QuantumBoost`, `main.tex:654-676`)**:
 With `γ ∈ (0, 1/2)`, `ε ∈ (0, 1)`, `δ ∈ (0, 1)`, `W ≥ 1` (weak-learner runtime/sample count),
 `K = qbInterval γ = ⌈1 / γ⌉₊`, `ζ = γ / 4`, `T = qbIterations (ε / 2) γ`, and `R = projCount T K`:
-1. At every iteration `t < T`, `density (M^t) ≥ exp (-3) * (ε / 2)`, so Theorem 13
+1. At every iteration `t < T`, `density (M^t) ≥ exp (-3) * (ε / 2)`, so Theorem 15
    (`state_preparation`) prepares each copy of `|D^t⟩` in expected `≤ 51 / √ε + 4` queries to `M^t`
    (each costing `t + 1` elementary operations via `implicitMeasure`), and at every projection step
    `K ∣ (t + 1)` the exact Bregman projection scaling factor satisfies `1 ≤ c_t ≤ 21` (`ρ = 20`);
@@ -581,7 +671,7 @@ With `γ ∈ (0, 1/2)`, `ε ∈ (0, 1)`, `δ ∈ (0, 1)`, `W ≥ 1` (weak-learne
 3. The aggregate state-preparation + weak-learner runtime across all `T` rounds is bounded by
    `W * T * (T + 1) * (51 / √ε + 5) = O(W * log² (1 / ε) / (√ε * γ⁴))`;
 4. The aggregate quantum approximate Bregman projection runtime across all `R` projections (via
-   Theorem 16 `approx_bregman_quantum` with `ρ = 20`, `ζ = γ / 4`, `δ_p = δ / (4 * max 1 R)`) is
+   Theorem 22 `approx_bregman_quantum` with `ρ = 20`, `ζ = γ / 4`, `δ_p = δ / (4 * max 1 R)`) is
    bounded by `Õ(1 / (√ε * γ⁴))`, so the combined total runtime is `Õ(W / (√ε * γ⁴))`. -/
 theorem quantumBoost_runtime {m : ℕ} (hm : 0 < m) {ε δ γ W : ℝ}
     (hε0 : 0 < ε) (hε1 : ε < 1) (hδ0 : 0 < δ) (hδ1 : δ < 1)

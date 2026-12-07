@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pio Ong, Haejoon Lee, Tamas G. Molnar,
    Dimitra Panagou, Aaron D. Ames, "Combinatorial Control Barrier Functions: Nested Boolean and
-   p-choose-r Compositions of Safety Constraints", arXiv:2509.10716 (v1),
+   p-choose-r Compositions of Safety Constraints", arXiv:2509.10716 (v2),
    https://arxiv.org/abs/2509.10716, DOI: https://doi.org/10.1109/LCSYS.2025.3640191. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ public import Papers.arxiv_2509_10716.CombinatorialSafety
 # Section III (Part 4): Theorem 1 Errata Counterexample ($j > r$) and Multi-Agent Surveillance
 
 Formalizes the remaining Section III results of Ong, Lee, Molnar, Panagou, and Ames
-(`arXiv:2509.10716v1`, p. 3):
+(`arXiv:2509.10716v2`, p. 3):
 
 1. **Full-Hypothesis Errata Counterexample for $j > r$ in Theorem 1, Eq. (17)**:
    - `counterexample_thm1_eq17_j_gt_r` refutes the differential inequality (17) for inactive
@@ -71,7 +71,7 @@ private lemma singleIntegrator_ctrlAffineSys {p : ℕ}
     Pi.smul_apply, smul_eq_mul, EuclideanSpace.single, PiLp.ofLp_single, Pi.single_apply,
     mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
 
-/-- **Counterexample to $j \ge r$ in Theorem 1, Eq. (17) (`arXiv:2509.10716v1`, p. 3,
+/-- **Counterexample to $j \ge r$ in Theorem 1, Eq. (17) (`arXiv:2509.10716v2`, p. 3,
 `version_journal.tex` lines 437–440 and 457–461)**:
 For $n = 2, m = 2, p = 2, r = 1$ (0-indexed `r = 0 : Fin 2`, $2$-choose-$1$ CBF), consider the
 planar single-integrator system $\dot{\mathbf{x}} = \mathbf{u}$ ($\mathbf{f} = 0$,

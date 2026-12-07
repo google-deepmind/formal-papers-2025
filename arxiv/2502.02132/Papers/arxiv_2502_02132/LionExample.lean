@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matias D. Cattaneo, Boris Shigida, "How
-   Memory in Optimization Algorithms Implicitly Modifies the Loss", arXiv:2502.02132 (v1),
-   https://arxiv.org/abs/2502.02132v1. Original paper copyright (c) 2026 the author(s), licensed
+   Memory in Optimization Algorithms Implicitly Modifies the Loss", arXiv:2502.02132 (v3),
+   https://arxiv.org/abs/2502.02132v3. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ import Mathlib.Analysis.SpecificLimits.Normed
 Formalization of Example 1.5 (`ex:lion-K`), the Heavy-Ball specialization up to step-size
 rescaling `(1 - β)`, Lemma I.3 (`lionK_isMemoryDecaying`, `lionK_global_error_bound`), and the
 uniform convergence to the Section D asymptotic correction formula
-(`lionK_correctionTerm_uniform_tendsto`) of Cattaneo and Shigida (`arXiv:2502.02132v1`) under
+(`lionK_correctionTerm_uniform_tendsto`) of Cattaneo and Shigida (`arXiv:2502.02132v3`) under
 standard Lean axioms.
 
 ## Main declarations

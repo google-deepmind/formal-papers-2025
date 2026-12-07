@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Helmut Linde, "An improved bound for the
-   ground state of a Schrödinger operator on a loop", arXiv:2504.20229 (v1),
+   ground state of a Schrödinger operator on a loop", arXiv:2504.20229 (v2),
    https://arxiv.org/abs/2504.20229. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ import Mathlib.Topology.Order.MonotoneContinuity
 This module connects the arc-length loop formalism of `Papers.arxiv_2504_20229` to canonical
 support-parametrized strictly convex planar curves `Geometry.SupportConvexCurve` and supplies
 explicit intended-domain non-vacuity witnesses for Helmut Linde's paper *An improved bound for the
-ground state energy of a Schrödinger operator on a loop* (`arXiv:2504.20229v1`):
+ground state energy of a Schrödinger operator on a loop* (`arXiv:2504.20229v2`):
 
 1. **Support-function bridge** (`exists_loop_of_supportConvexCurve`): every $C^\infty$
    `Geometry.SupportConvexCurve` of perimeter $2\pi$ reparametrizes by arc length to a smooth
@@ -70,7 +70,7 @@ ground state energy of a Schrödinger operator on a loop* (`arXiv:2504.20229v1`)
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2504.20229v1`):
+* `main.tex` (`arXiv:2504.20229v2`):
   * Section 1 (`eq:HGamma`): unit-circle benchmark $\lambda_{\mathbb{S}^1} = 1$ and smooth
     strictly convex loop admissibility.
 

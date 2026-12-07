@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luca Cassia, Kiril Hristov, "Constant maps
-   in equivariant topological strings and geometric modeling of fluxes", arXiv:2502.20444 (v1),
-   https://arxiv.org/abs/2502.20444v1, DOI: https://doi.org/10.1088/1751-8121/ae22ac. Original
+   in equivariant topological strings and geometric modeling of fluxes", arXiv:2502.20444 (v4),
+   https://arxiv.org/abs/2502.20444v4, DOI: https://doi.org/10.1088/1751-8121/ae22ac. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2502_20444.ConstantMaps
 # Rank-Two Calabi–Yau Toric Resolutions
 
 Formalizes Sections 4.4–4.6 of Luca Cassia and Kiril Hristov, *Constant maps in equivariant
-topological strings and geometric modeling of fluxes* (`arXiv:2502.20444v1`):
+topological strings and geometric modeling of fluxes* (`arXiv:2502.20444v4`):
 
 - **$A_2$ geometry** (Section 4.4): minimal resolution of $\mathbb{C}^2 / \mathbb{Z}_3$, its
   Jeffrey–Kirwan poles, equivariant volume, generating function, mesonic collapse, fan matrix, and
@@ -44,13 +44,13 @@ topological strings and geometric modeling of fluxes* (`arXiv:2502.20444v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2502.20444v1`, Sections 4.4–4.6): Section 4.4
+- `main.tex` (`arXiv:2502.20444v4`, Sections 4.4–4.6): Section 4.4
   (`(4.31)`–`(4.38)`), Section 4.5 (`(4.39)`–`(4.45)`), and Section 4.6
   (`(4.46)`–`(4.50)`).
 
 ## Formalization Notes
 
-- In `main.tex` line 1523 (`arXiv:2502.20444v1`, Section 4.5,
+- In `main.tex` line 1523 (`arXiv:2502.20444v4`, Section 4.5,
   equation `(4.42)`), the numerator of $\mathbb{V}(\lambda_{\mathrm{mes.}}, \epsilon)$ for local
   $\mathbb{P}^1 \times \mathbb{P}^1$ is printed with a subscript typo as
   $8\,\mathrm{e}^{\epsilon_i \lambda^i} \sum_{i=1}^5 \epsilon_5$ instead of

@@ -62,7 +62,7 @@ finite-dimensionality, and univariate slice bounds on `[0, 1]`.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_20188
 
@@ -76,11 +76,11 @@ attribute [local instance] EmbeddedPolytopeCell.entityFintype EmbeddedPolytopeCe
 section AmbientSpaces
 
 /-- Natural polynomial space of degree `k` on the reference interval. -/
-def intervalPolySpace (k : ℕ) : Submodule ℝ ((Fin 1 → ℝ) → ℝ) :=
+@[expose] def intervalPolySpace (k : ℕ) : Submodule ℝ ((Fin 1 → ℝ) → ℝ) :=
   Submodule.span ℝ {f | ∃ p₀ ≤ k, f = fun x ↦ (x 0) ^ p₀}
 
 /-- Natural polynomial space of degree `k` on the reference triangle. -/
-def trianglePolySpace (k : ℕ) : Submodule ℝ ((Fin 2 → ℝ) → ℝ) :=
+@[expose] def trianglePolySpace (k : ℕ) : Submodule ℝ ((Fin 2 → ℝ) → ℝ) :=
   Submodule.span ℝ {f | ∃ p₀ p₁, p₀ + p₁ ≤ k ∧ f = fun x ↦ (x 0) ^ p₀ * (x 1) ^ p₁}
 
 theorem trianglePolySpace_def (k : ℕ) :
@@ -88,36 +88,37 @@ theorem trianglePolySpace_def (k : ℕ) :
       Submodule.span ℝ {f | ∃ p₀ p₁, p₀ + p₁ ≤ k ∧ f = fun x ↦ (x 0) ^ p₀ * (x 1) ^ p₁} := rfl
 
 /-- Natural polynomial space of degree `k` on the reference quadrilateral. -/
-def quadPolySpace (k : ℕ) : Submodule ℝ ((Fin 2 → ℝ) → ℝ) :=
+@[expose] def quadPolySpace (k : ℕ) : Submodule ℝ ((Fin 2 → ℝ) → ℝ) :=
   Submodule.span ℝ {f | ∃ p₀ p₁, p₀ ≤ k ∧ p₁ ≤ k ∧ f = fun x ↦ (x 0) ^ p₀ * (x 1) ^ p₁}
 
 /-- Natural polynomial space of degree `k` on the reference tetrahedron. -/
-def tetrahedronPolySpace (k : ℕ) : Submodule ℝ ((Fin 3 → ℝ) → ℝ) :=
+@[expose] def tetrahedronPolySpace (k : ℕ) : Submodule ℝ ((Fin 3 → ℝ) → ℝ) :=
   Submodule.span ℝ
     {f | ∃ p₀ p₁ p₂, p₀ + p₁ + p₂ ≤ k ∧ f = fun x ↦ (x 0) ^ p₀ * (x 1) ^ p₁ * (x 2) ^ p₂}
 
 /-- Natural polynomial space of degree `k` on the reference hexahedron. -/
-def hexahedronPolySpace (k : ℕ) : Submodule ℝ ((Fin 3 → ℝ) → ℝ) :=
+@[expose] def hexahedronPolySpace (k : ℕ) : Submodule ℝ ((Fin 3 → ℝ) → ℝ) :=
   Submodule.span ℝ {f | ∃ p₀ p₁ p₂, p₀ ≤ k ∧ p₁ ≤ k ∧ p₂ ≤ k ∧
     f = fun x ↦ (x 0) ^ p₀ * (x 1) ^ p₁ * (x 2) ^ p₂}
 
 /-- Natural polynomial space of degree `k` on the reference prism. -/
-def prismPolySpace (k : ℕ) : Submodule ℝ ((Fin 3 → ℝ) → ℝ) :=
+@[expose] def prismPolySpace (k : ℕ) : Submodule ℝ ((Fin 3 → ℝ) → ℝ) :=
   Submodule.span ℝ
     {f | ∃ p₀ p₁ p₂, p₀ + p₁ ≤ k ∧ p₂ ≤ k ∧ f = fun x ↦ (x 0) ^ p₀ * (x 1) ^ p₁ * (x 2) ^ p₂}
 
 /-- Natural rationomial space of degree `k` on the reference pyramid. -/
-def pyramidRationomialSpace (k : ℕ) : Submodule ℝ ((Fin 3 → ℝ) → ℝ) :=
+@[expose] def pyramidRationomialSpace (k : ℕ) : Submodule ℝ ((Fin 3 → ℝ) → ℝ) :=
   Submodule.span ℝ {f | ∃ p₀ p₁ p₂, p₀ ≤ k ∧ p₁ ≤ k ∧ p₂ ≤ k ∧
     f = fun x ↦ ((x 0) ^ p₀ * (x 1) ^ p₁ * (x 2) ^ p₂) / (1 - x 2) ^ (p₀ + p₁)}
 
 /-- Degree-`k` Lagrange rationomial space on the reference pyramid. -/
-def pyramidLagrangeSpace (k : ℕ) : Submodule ℝ ((Fin 3 → ℝ) → ℝ) :=
+@[expose] def pyramidLagrangeSpace (k : ℕ) : Submodule ℝ ((Fin 3 → ℝ) → ℝ) :=
   Submodule.span ℝ {f | ∃ p₀ p₁ p₂, p₀ + p₂ ≤ k ∧ p₁ + p₂ ≤ k ∧
     f = fun x ↦ ((x 0) ^ p₀ * (x 1) ^ p₁ * (x 2) ^ p₂) / (1 - x 2) ^ (min p₀ p₁)}
 
 /-- Natural polynomial (or on a pyramid, rationomial) space of degree `k` on cell `c`. -/
-@[simp, grind =] def naturalPolySpace : (c : CellType) → ℕ → Submodule ℝ ((Fin c.topDim → ℝ) → ℝ)
+@[expose, simp, grind =]
+def naturalPolySpace : (c : CellType) → ℕ → Submodule ℝ ((Fin c.topDim → ℝ) → ℝ)
   | .interval => intervalPolySpace
   | .triangle => trianglePolySpace
   | .quadrilateral => quadPolySpace
@@ -127,7 +128,8 @@ def pyramidLagrangeSpace (k : ℕ) : Submodule ℝ ((Fin 3 → ℝ) → ℝ) :=
   | .pyramid => pyramidRationomialSpace
 
 /-- Complete polynomial space of total degree `k` on cell `c` (depending only on `c.topDim`). -/
-@[simp, grind =] def completePolySpace : (c : CellType) → ℕ → Submodule ℝ ((Fin c.topDim → ℝ) → ℝ)
+@[expose, simp, grind =]
+def completePolySpace : (c : CellType) → ℕ → Submodule ℝ ((Fin c.topDim → ℝ) → ℝ)
   | .interval => intervalPolySpace
   | .triangle | .quadrilateral => trianglePolySpace
   | .tetrahedron | .hexahedron | .prism | .pyramid => tetrahedronPolySpace
@@ -380,7 +382,7 @@ end CanonicalPolyBridge
 section CellRestrictedSpaces
 
 /-- Linear restriction of an ambient function space `V` to a subset `S : Set (Fin d → ℝ)`. -/
-def cellSpaceOn {d : ℕ} (S : Set (Fin d → ℝ))
+@[expose] def cellSpaceOn {d : ℕ} (S : Set (Fin d → ℝ))
     (V : Submodule ℝ ((Fin d → ℝ) → ℝ)) : Submodule ℝ (S → ℝ) :=
   V.map ({ toFun := S.domRestrict, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl } :
     ((Fin d → ℝ) → ℝ) →ₗ[ℝ] (S → ℝ))

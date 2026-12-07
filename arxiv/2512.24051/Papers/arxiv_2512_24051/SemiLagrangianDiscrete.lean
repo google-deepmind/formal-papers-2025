@@ -23,7 +23,7 @@ dynamic programming equivalence, compact attainment without closedness of `lagra
 Lemma 3.1 (`\label{lemma:prop_semilag}`), sharp $O(\Delta t)$ control comparison, and
 Theorem 3.2 (`\label{stima_Linfty_semilag}`) for Alessio Basti and Fabio Camilli, *"$L^p$ error
 estimates for numerical approximation of convex Hamilton–Jacobi equations"*
-(`arXiv:2512.24051v1`), proved under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2512.24051v2`), proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 ## Main declarations
@@ -42,7 +42,7 @@ estimates for numerical approximation of convex Hamilton–Jacobi equations"*
 
 ## Source correspondence
 
-- `error_et_adjoint_6.tex` (`arXiv:2512.24051v1`), lines 635–684:
+- `error_et_adjoint_6.tex` (`arXiv:2512.24051v2`), lines 635–684:
   - Equations `\eqref{dynh}`–`\eqref{HJh}` (lines 635–660): `slDiscreteAdmissible`,
     `slDiscreteTraj`, `slDiscreteCost`, `slValue`, `slStep`, `slScheme`, `slValue_eq_slScheme`,
     `exists_slDiscreteCost_min`.

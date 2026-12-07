@@ -10,10 +10,11 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2510_12952.CLUM
 public import Papers.arxiv_2510_12952.IntervalTree
 public import Mathlib.Data.Nat.Fib.Basic
 public import Mathlib.Data.Nat.Log
+public import Mathlib.Basic.Real.Basic
+import Papers.arxiv_2510_12952.CLUM
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -322,6 +323,15 @@ theorem intervalPrice_query_complexity_ge_N {N : ℕ} (hN : 2 ≤ N) {C₀ : ℝ
       linarith
     linarith [hsame d]
 
+/-- **Sharpness of `2 ≤ N` in Proposition 4 (`main.tex:741-743`)**: when `N = 1`, the only
+nonempty interval security `J = {0}` covers all outcomes and hence has constant CLUM price `1`, so
+a zero-query algorithm prices it exactly (`0 < 1 = N`). -/
+theorem intervalPrice_N_one_zero_queries {C₀ : ℝ} (hC₀ : 0 < C₀) :
+    ∃ alg : QueryAlgorithm 1 ℝ,
+      (∀ q : Fin 1 → ℝ, alg.eval q = intervalPrice C₀ q 0 0) ∧
+      (∀ q : Fin 1 → ℝ, alg.queriesOn q = 0) :=
+  ⟨.leaf 1, fun q ↦ (intervalPrice_all_outcomes_eq_one one_pos hC₀ q).symm, fun _ ↦ rfl⟩
+
 /-- Non-vacuity witness for `QueryAlgorithm`: reading all `N` coordinates in order computes any
 function `f : (Fin N → ℝ) → α` in exactly `N` queries. -/
 def readAllAlgorithm {N : ℕ} {α : Type*} (f : (Fin N → ℝ) → α) : QueryAlgorithm N α :=
@@ -550,7 +560,7 @@ theorem segsMax_eq_max_and_count {N : ℕ} (hN : 0 < N) {s : List (ℕ × ℕ ×
       | nil =>
         have heq : e = hi := contiguous_nil.mp hrest
         subst heq
-        refine ⟨v, e - k, by simp [segsMax_cons, segsMax_nil, optCombineMax_none_right], ?_, ?_, ?_⟩
+        refine ⟨v, e - k, segsMax_singleton k e v, ?_, ?_, ?_⟩
         · intro x hx1 hx2; simp [evalSegs, hx1, hx2]
         · exact ⟨k, le_rfl, hke, by simp [evalSegs, hke]⟩
         · have hfilt : (Finset.Ico k e).filter (fun x ↦ evalSegs [(k, e, v)] x = v) =

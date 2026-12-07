@@ -1,5 +1,7 @@
 # A Weakly Nonlinear Theory for Pattern Formation in Structured Models with Localized Solutions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Wesley J. M. Ridgway, Mohit P. Dalwadi, Philip Pearce, and S. Jonathan
 Chapman, *"A Weakly Nonlinear Theory for Pattern Formation in Structured Models with Localized
 Solutions"* (`arXiv:2510.20781v1`, October 23, 2025).
@@ -11,9 +13,9 @@ verified with zero `sorry`s under standard Lean axioms (`propext`, `Classical.ch
 ## Formalization Notes
 
 All notes below refer to `main.tex` in `arXiv:2510.20781v1` (`2025-10-23`). Each records a minor
-notation alignment or local typographical/algebraic slip in Sections 3.2, 4.1, or 4.2 that is
-cleanly resolved by following the surrounding derivation in the paper, preserving all downstream
-results in Sections 4.3 and 5 under standard Lean axioms.
+notation alignment or local typographical/algebraic slip in Sections 3.2, 4.1, 4.2, or Appendix A
+that is cleanly resolved by following the surrounding derivation in the paper, preserving all
+downstream results in Sections 4.3 and 5 under standard Lean axioms.
 
 ### 1. Notation Alignment in the Linear Stability Dispersion Relation
 
@@ -58,15 +60,18 @@ results in Sections 4.3 and 5 under standard Lean axioms.
   restore $(u - u^*)$ in the subsequent hierarchy Eq. (4.37) at line 522.
 - **Disproof witnesses**:
   - `Papers.arxiv_2510_20781.wkbjEta22_ode_unrepaired_ne`
-    ([SecondOrderHarmonic.lean](Papers/arxiv_2510_20781/SecondOrderHarmonic.lean)) proves that whenever $\rho^* \neq 0$
-    and $g_*' c_{22} + g_*'' / 4 \neq 0$, no exact solution of Eq. (4.31a) can satisfy literal
-    Eq. (4.35) at any $u \neq u^* + 1$.
+    ([SecondOrderHarmonic.lean](Papers/arxiv_2510_20781/SecondOrderHarmonic.lean)) proves for arbitrary
+    $\mathcal{D}_0 : \mathbb{R} \to \mathbb{R}$ (including bifurcation-consistent profiles satisfying
+    Eq. (3.8)) that whenever $\rho^* \neq 0$ and $g_*' c_{22} + g_*'' / 4 \neq 0$, no exact solution
+    of Eq. (4.31a) can satisfy literal Eq. (4.35) at any $u \neq u^* + 1$.
   - `Papers.arxiv_2510_20781.exists_unrepaired_s_ode_counterexample`
-    ([ErrataCounterexamples.lean](Papers/arxiv_2510_20781/ErrataCounterexamples.lean)) constructs an explicit parameter
-    tuple satisfying all standing positivity and uniform-stability hypotheses together with exact
-    polynomial WKBJ profiles solving both the first-order ODE and Eq. (4.31a) for every
-    $\varepsilon > 0$ and $u \in \mathbb{R}$, while failing literal Eq. (4.35) at all
-    $u \neq u^* + 1$.
+    ([ErrataCounterexamples.lean](Papers/arxiv_2510_20781/ErrataCounterexamples.lean)) specializes to
+    constant motility $\mathcal{D}_0 \equiv D_{0*}$ ($\mathcal{D}_0'(u^*) = 0$, outside Eq. (3.8))
+    and constructs an explicit parameter tuple satisfying all positivity and uniform-stability
+    hypotheses ($0 < g_*' < \lambda\beta/(\alpha_0 \rho^*)$) together with smooth, polynomially
+    bounded polynomial WKBJ profiles satisfying the state-space no-flux boundary conditions and
+    solving both the first-order ODE and Eq. (4.31a) for every $\varepsilon > 0$ and
+    $u \in \mathbb{R}$, while failing literal Eq. (4.35) at all $u \neq u^* + 1$.
 - **Formalization**: `Papers.arxiv_2510_20781.wkbjEta22_ode_iff` restores the factor $(u - u^*)$ in
   the forcing term, matching Eq. (4.37) (`main.tex:522`).
 
@@ -88,9 +93,11 @@ results in Sections 4.3 and 5 under standard Lean axioms.
   - `Papers.arxiv_2510_20781.sCoeffUnrepaired` and
     `Papers.arxiv_2510_20781.exists_unrepaired_sCoeff_counterexample`
     ([ErrataCounterexamples.lean](Papers/arxiv_2510_20781/ErrataCounterexamples.lean)) formalize the literal published
-    recurrence and exhibit standing-assumption discrepancies at $(0, 2)$, $(1, 0)$ (where the
-    unmodified formula also breaks the leading-order cancellation
-    $s_0^{(2)} / \lambda + s_1^{(0)} = 0$ required for $I_5 = \mathcal{O}(1)$), and $(1, 1)$.
+    recurrence and exhibit discrepancies on a single uniform-stability and bifurcation-consistent
+    diffusivity jet ($\mathcal{D}_{0*}' = \text{critDiffusivitySlope} < 0$,
+    $0 < g_*' < \lambda\beta/(\alpha_0 \rho^*)$) at $(0, 2)$, $(1, 0)$ (where the unmodified
+    formula also breaks the leading-order cancellation $s_0^{(2)} / \lambda + s_1^{(0)} = 0$
+    required for $I_5 = \mathcal{O}(1)$), and $(1, 1)$.
 - **Formalization**: `Papers.arxiv_2510_20781.sCoeff` implements the exact Taylor recurrence
   derived from Eq. (4.37) in `Papers.arxiv_2510_20781.iteratedDeriv_eq_sCoeff`, restoring
   `sCoeff_zero_two_div_lam_add_one_zero` and the downstream `ampInt5_isBigO` expansion.
@@ -109,17 +116,44 @@ results in Sections 4.3 and 5 under standard Lean axioms.
 - **Disproof witnesses**:
   - `Papers.arxiv_2510_20781.secondHarmonic_unprimed_integral_ne` and
     `Papers.arxiv_2510_20781.exists_secondHarmonic_unprimed_counterexample`
-    ([SecondHarmonicSignal.lean](Papers/arxiv_2510_20781/SecondHarmonicSignal.lean)) solve the exact $\varepsilon$-dependent
-    ODEs on $\mathbb{R}$ at constant positive diffusivity and prove that the unprimed right-hand
-    side converges to a distinct $\varepsilon \to 0^+$ limit from
-    $\alpha_0 \int_0^\infty u \eta_{22}\,\mathrm{d}u$.
+    ([SecondHarmonicSignal.lean](Papers/arxiv_2510_20781/SecondHarmonicSignal.lean)) solve the exact
+    $\varepsilon$-dependent ODEs on $\mathbb{R}$ in the constant-motility specialization
+    $\mathcal{D}_0 \equiv D_{0*}$ ($\mathcal{D}_0'(u^*) = 0$, outside Eq. (3.8)) using smooth,
+    polynomially bounded WKBJ profiles satisfying the state-space no-flux boundary conditions and
+    integrability on $(0, \infty)$, and prove that the unprimed right-hand side converges to a
+    distinct finite $\varepsilon \to 0^+$ limit from $\alpha_0 \int_0^\infty u \eta_{22}\,\mathrm{d}u$.
   - `Papers.arxiv_2510_20781.exists_concrete_secondHarmonic_unprimed_counterexample`
-    ([ErrataCounterexamples.lean](Papers/arxiv_2510_20781/ErrataCounterexamples.lean)) instantiates this refutation on a
-    concrete positive Michaelis–Menten steady state (`mmKinetics 1 1 1`) and constant-motility
-    limit (`concreteDiffusivity 1 1 0 (3 / 2)`).
+    ([ErrataCounterexamples.lean](Papers/arxiv_2510_20781/ErrataCounterexamples.lean)) instantiates
+    the same smooth, integrable, distinct-limit refutation on a concrete positive Michaelis–Menten
+    steady state (`mmKinetics 1 1 1`) and constant-motility limit (`concreteDiffusivity 1 1 0 (3 / 2)`).
 - **Formalization**: `Papers.arxiv_2510_20781.secondHarmonic_adjoint_integral_eq` and
   `Papers.arxiv_2510_20781.isExpSmall_secondHarmonic_adjoint_integral` retain
   $\mathrm{d}\tilde{W}/\mathrm{d}u$, recovering Eq. (4.41) in `c22_laplace_isBigO`.
+
+### 6. Inner Derivative Variable, Phase Factor, and Outer $\mathrm{erf}$ Sign in Appendix A
+
+- **Source location**: Appendix A, Eqs. (A.25) and (A.27), `main.tex` lines 882 and 894
+  (`arXiv:2510.20781v1`).
+- **Note**:
+  1. Substituting $\theta = \pi/2 + \sqrt{\varepsilon}\,\tilde{\theta}$ and
+     $S = \tilde{S}/\varepsilon^{h_0 - 1/2}$ from Eq. (A.24) into the Stokes switching ODE Eq. (A.23)
+     ($\mathrm{d}S/\mathrm{d}u = -i e^{-i\theta} r^{-1}\,\mathrm{d}S/\mathrm{d}\theta$) differentiates
+     with respect to the inner coordinate $\tilde{\theta}$ (whose $\varepsilon^{-1/2}$ chain-rule
+     factor cancels the $\varepsilon^{1/2}$ exponent shift) and multiplies by the Jacobian factor
+     $i r e^{i\pi/2} = -r$, yielding $\mathrm{d}\tilde{S}/\mathrm{d}\tilde{\theta} \sim
+     -Q_{\mathrm{eff}} r e^{-i\pi h_0} e^{-\lambda r^2 \tilde{\theta}^2}$. Line 882 prints
+     $\mathrm{d}\tilde{S}/\mathrm{d}\theta$ in place of $\mathrm{d}\tilde{S}/\mathrm{d}\tilde{\theta}$
+     and writes $e^{i\pi(h_0 - 1/2)}$ in the denominator rather than $e^{i\pi h_0}$ (an omitted
+     factor of $i$ in the phase before constant prefactors are absorbed into $Q$ on line 885).
+  2. Line 894 displays $\mathrm{erf}(\sqrt{\lambda/\varepsilon}\,r(\pi/2 - \theta))$ with reversed
+     argument sign relative to $\tilde{\theta} = (\theta - \pi/2)/\sqrt{\varepsilon}$ in Eq. (A.26);
+     this only flips the sign of the arbitrary integration constant $\mathcal{S}$.
+- **Formalization**: `Papers.arxiv_2510_20781.stokesInnerSwitch_matched_asymptotic`
+  ([StokesRegularity.lean](Papers/arxiv_2510_20781/StokesRegularity.lean)) certifies the exact
+  $\varepsilon \to 0^+$ limit of $i r e^{i\theta} \varepsilon^{h_0} \cdot \text{Eq.\ (A.23)}$ with the
+  exact phase $-e^{-i\pi h_0}$, while `stokesInnerSwitch` and `stokesRealSwitchedRemainder` keep
+  the Eq. (A.26) sign orientation throughout `stokesObstruction_matched_asymptotics`.
+
 
 ## Source & Attribution
 
@@ -134,60 +168,77 @@ results in Sections 4.3 and 5 under standard Lean axioms.
 ## Scope & Formalization Summary
 
 The formalization covers all analytical sections and results of `main.tex`
-(`arXiv:2510.20781v1`, Sections 2–6 and Appendix A) under standard Lean axioms:
+(`arXiv:2510.20781v1`, Sections 2–6 and Appendix A) across 17 standalone modules under standard
+Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
-- **Sections 2 & 3.1 (`ModelSteadyState`, `LaplaceAsymptotics`)**:
+- **Sections 2 & 3.1 (`LaplaceAsymptotics`, `LaplaceFamilies`, `ModelSteadyState`)**:
   Exponentially small remainders (`IsExpSmall`), polynomial growth bounds (`IsPolyBoundedOnIoi`),
-  and rigorous Jet-Laplace asymptotic expansion theorems on $(0, \infty)$ at scales
-  $\varepsilon^{-1/2}$, $\varepsilon^{-3/2}$, and $\varepsilon^{-5/2}$ (`LaplaceAsymptotics`);
-  governing chemically structured cell-density and autoinducer PDE operators, spatial and
-  state-space no-flux boundary conditions, global cell-density conservation, spatial reflection
-  symmetry $x \mapsto L - x$, spatially homogeneous Gaussian steady state $n^*(u)$, Dirac-delta
-  concentration as $\varepsilon \to 0^+$, and positive steady-state existence
-  (`exists_pos_steadyState`, `exists_pos_steadyState_on_Ici`).
+  uniform-in-$u$ $\mathcal{O}(\varepsilon^p)$ family remainders (`IsPolyBoundedOrderOnIoi`),
+  real-shifted Stirling asymptotics (`tendsto_Gamma_add_stirling`), and rigorous Jet-Laplace
+  asymptotic expansion theorems on $(0, \infty)$ at scales $\varepsilon^{-1/2}$, $\varepsilon^{-3/2}$,
+  and $\varepsilon^{-5/2}$ for both explicit truncated ansätze (`LaplaceAsymptotics`) and arbitrary
+  $\varepsilon$-dependent WKBJ families (`LaplaceFamilies`); governing chemically structured
+  cell-density and autoinducer PDE operators, spatial and state-space no-flux boundary conditions,
+  global cell-density conservation, spatial reflection symmetry $x \mapsto L - x$, spatially
+  homogeneous Gaussian steady state $n^*(u)$, Dirac-delta concentration as $\varepsilon \to 0^+$,
+  and positive steady-state existence (`exists_pos_steadyState`, `exists_pos_steadyState_on_Ici`).
 - **Section 3.2 & Section 6 (`LinearStability`)**:
   Allowed Neumann wavenumbers $k_n = n \pi / L$ and exact Fourier moment integrals, WKBJ/Laplace
-  derivation of the dispersion relation (`dispersion_wkbj_isBigO`), uniform ($k = 0$) stability
-  equivalence (`uniformStability_iff`), critical diffusivity slope `critDiffusivitySlope` with
-  monotonicity showing $n = 1$ ($k = \pi / L$) is critical (`critDiffusivitySlope_lt_fundamental`),
-  and the logistic-growth steady-state and dispersion extension (`logisticDispersion_wkbj_isBigO`).
+  derivation of the dispersion relation for arbitrary $\varepsilon$-dependent WKBJ families and
+  truncated ansätze (`dispersion_wkbj_family_isBigO`, `dispersion_wkbj_isBigO`), uniform ($k = 0$)
+  stability equivalence (`uniformStability_iff`), critical diffusivity slope `critDiffusivitySlope`
+  with monotonicity showing $n = 1$ ($k = \pi / L$) is critical (`critDiffusivitySlope_lt_fundamental`),
+  and the logistic-growth steady-state and dispersion extension solving for an unspecified leading
+  density perturbation $\hat{\rho}_0$ from the self-consistent integral constraint
+  (`logisticDensityPerturbation_wkbj_family_isBigO`, `logisticDispersion_wkbj_family_isBigO`,
+  `logisticDispersion_wkbj_isBigO`).
 - **Appendix A (`StokesDivergence`, `StokesRegularity`)**:
-  Outer WKBJ singularity structure at $u = u^*$, late-term factorial-over-power divergence of
-  $q_j(u) \varepsilon^j$ (`stokesPoleTerm_recurrence_and_divergence`), optimal-truncation
-  remainder ODE (`stokesRemainder_ode`), inner error-function Stokes smoothing built on
-  `TauCeti.Analysis.SpecialFunctions.Erf`, and Stokes obstruction theorems forcing the Stokes
-  multiplier $Q = 0$ under algebraic/polynomial boundedness (`stokesObstruction_eps_tendsto_zero`,
+  Outer WKBJ singularity structure at $u = u^*$, late-term factorial-over-power divergence for both
+  constant diffusivity (`stokesPoleTerm_recurrence_and_divergence`) and general non-constant
+  diffusivity $\mathcal{D}(u)$ (`stokesLateTerm_nonconst_ode_isBigO`, `stokesLateTerm_divergence`,
+  `stokesNonconstODE_leadingSingularity_recurrence`), optimal-truncation remainder ODE
+  (`stokesRemainder_ode`), Stirling matched-asymptotic transition from the truncated outer sum to
+  the complex switching forcing and inner Gaussian layer (`stokesInnerSwitch_matched_asymptotic`),
+  inner error-function Stokes smoothing built on `TauCeti.Analysis.SpecialFunctions.Erf`, and
+  end-to-end Stokes obstruction theorems forcing $Q = 0$ under algebraic/polynomial boundedness
+  (`stokesObstruction_matched_asymptotics`, `stokesObstruction_eps_tendsto_zero`,
   `stokesObstruction_farField_atTop`).
 - **Section 4 & 4.1 (`FirstOrderWKBJ`)**:
   Slow-time $\delta$-jet expansion on $\tau = \delta^2 t$, linearized operator $\mathcal{L}$,
   separable cosine reduction, first-order WKBJ ansatz $\eta(u) = \varepsilon^{-3/2} q(u)
   K_\varepsilon(u)$, recursive inner power-series hierarchy `qCoeff`, golden cancellation identity
   (`qCoeff_golden_identity`), smooth Taylor jet uniqueness (`iteratedDeriv_eq_qCoeff`), and
-  two-term Laplace recovery of the bifurcation condition (`integral_mul_wkbjEta_isBigO`).
+  family-level plus truncated Laplace recovery of the bifurcation condition
+  (`integral_wkbjEta_golden_family_isBigO`, `integral_mul_wkbjEta_family_isBigO`,
+  `integral_mul_wkbjEta_isBigO`).
 - **Section 4.2 (`AdjointOperator`, `SecondOrderMeanMode`, `SecondOrderHarmonic`, `SecondHarmonicSignal`, `ErrataCounterexamples`)**:
   Coupled $L^2$ inner product, formal adjoint $\mathcal{L}^*$, Green–Lagrange duality, `(1, 0)` and
   `(W cos kx, cos kx)` adjoint nullmodes, `wCoeff` recurrence and jet uniqueness, Fredholm
   solvability conditions and their $\mathcal{O}(\delta^2)$ satisfaction, second-order harmonic
   decomposition with homogeneous-mode superposition, exact Gaussian mean mode $\eta_{20}$ with
-  zero-mass constant `exactRBar` and Laplace derivation of $c_{20}$ (`c20_laplace_isBigO`),
-  second-harmonic WKBJ hierarchy `sCoeff`, adjoint integral elimination with strict bifurcation
-  denominator positivity (`c22Lead_denom_pos_at_bifurcation`), and Laplace derivation of $c_{22}$
-  (`c22_laplace_at_bifurcation_isBigO`). Three local algebraic/typographical discrepancies in
+  zero-mass constant `exactRBar` and Laplace derivation of $c_{20}$ (`c20_laplace_family_isBigO`,
+  `c20_laplace_isBigO`), second-harmonic WKBJ hierarchy `sCoeff`, adjoint integral elimination with
+  strict bifurcation denominator positivity (`c22Lead_denom_pos_at_bifurcation`), and Laplace
+  derivation of $c_{22}$ (`c22_laplace_family_isBigO`, `c22_laplace_at_bifurcation_family_isBigO`,
+  `c22_laplace_at_bifurcation_isBigO`). Three local algebraic/typographical discrepancies in
   Equations (4.35), (4.39), and (4.40) are formally shown not to hold as stated via counterexample
   and repaired so all downstream derivations hold; see `## Formalization Notes`.
 - **Sections 4.3 & 5 (`AmplitudeIntegrals`, `PitchforkBifurcation`, `RationalCubicCoeff`, `ConcreteModel`, `RegimeRealizations`)**:
   State-space overlap integrals $I_0, \dots, I_5$ and their $\mathcal{O}(\varepsilon)$ Laplace
-  expansions (`ampInt0_isBigO`–`ampInt5_isBigO`), third-order solvability (including
-  homogeneous-mode invariance), Stuart–Landau cubic ODE reduction, pitchfork bifurcation unfolding
-  via `PaperLib.Analysis.Bifurcation.{Basic,ScalarNormalForm}` (`exists_supercritical_pitchfork_amplitude`,
-  `exists_subcritical_pitchfork_amplitude`), linear stability dichotomy
-  (`pitchfork_nontrivial_stability_dichotomy`), nontrivial density profiles `bifurcatingDensityLead`,
+  expansions for both arbitrary $\varepsilon$-dependent WKBJ families and truncated ansätze
+  (`ampInt0_family_isBigO`–`ampInt5_family_isBigO`, `ampInt0_isBigO`–`ampInt5_isBigO`),
+  third-order solvability (including homogeneous-mode invariance), Stuart–Landau cubic ODE
+  reduction, positivity (`eventually_ampInt0_family_pos`, `eventually_ampInt0_pos`), pitchfork
+  bifurcation unfolding via `PaperLib.Analysis.Bifurcation.{Basic,ScalarNormalForm}`
+  (`exists_supercritical_pitchfork_amplitude`, `exists_subcritical_pitchfork_amplitude`), linear
+  stability dichotomy (`pitchfork_nontrivial_stability_dichotomy`), nontrivial density profiles
+  `bifurcatingDensityLead` (`bifurcatingDensity_wkbj_family_isBigO`, `bifurcatingDensity_wkbj_isBigO`),
   normalized order-parameter square-root scaling $\Delta\rho / \rho^* = b \sqrt{|\mathcal{D}_*' -
-  \mathcal{D}_{0*}'|}$ (`densityOrderParam_wkbj_isBigO`), rational reduction
-  `pitchforkCubicCoeffRat`, the concrete hyperbolic-tangent motility and Michaelis–Menten model
-  via `TauCeti.Analysis.SpecialFunctions.Hyperbolic` (`ConcreteModel`), and joint-satisfiability
-  witnesses on $\Omega = (0, \pi)$ across supercritical, subcritical, and tricritical ($\mu = 0$)
-  regimes (`RegimeRealizations`).
+  \mathcal{D}_{0*}'|}$ (`densityOrderParam_wkbj_family_isBigO`, `densityOrderParam_wkbj_isBigO`),
+  rational reduction `pitchforkCubicCoeffRat`, the concrete hyperbolic-tangent motility and
+  Michaelis–Menten model via `TauCeti.Analysis.SpecialFunctions.Hyperbolic` (`ConcreteModel`), and
+  joint-satisfiability witnesses on $\Omega = (0, \pi)$ across supercritical, subcritical, and
+  tricritical ($\mu = 0$) regimes (`RegimeRealizations`).
 
 *Note on numerical plots (Figures 1–3 of Section 5)*: the paper's finite-element and
 pseudo-arclength continuation curves (`oomph-lib` calculations in `fig12_combined.eps`,
@@ -199,12 +250,12 @@ formally proved.
 
 ## Module Map
 
-- [Papers/arxiv_2510_20781.lean](Papers/arxiv_2510_20781/) — Top-level umbrella importing all 16 leaf modules.
 - [LaplaceAsymptotics.lean](Papers/arxiv_2510_20781/LaplaceAsymptotics.lean) — Exponentially small remainders, polynomial bounds, Gaussian moments, and Jet-Laplace asymptotics on $(0, \infty)$.
+- [LaplaceFamilies.lean](Papers/arxiv_2510_20781/LaplaceFamilies.lean) — Uniform-polynomial $\mathcal{O}(\varepsilon^p)$ remainder calculus, $\varepsilon$-dependent Jet-Laplace family expansions, and real-shifted Stirling asymptotics.
 - [ModelSteadyState.lean](Papers/arxiv_2510_20781/ModelSteadyState.lean) — Chemically structured PDEs, boundary conditions, global conservation, reflection symmetry, and Gaussian steady states.
-- [StokesDivergence.lean](Papers/arxiv_2510_20781/StokesDivergence.lean) — Outer WKBJ singularities and factorial-over-power divergence (Appendix A).
-- [StokesRegularity.lean](Papers/arxiv_2510_20781/StokesRegularity.lean) — Optimal truncation, inner error-function Stokes switching, and Stokes regularity obstruction (Appendix A).
-- [LinearStability.lean](Papers/arxiv_2510_20781/LinearStability.lean) — Neumann wavenumbers, WKBJ dispersion relation, uniform stability, Turing threshold, and logistic growth.
+- [StokesDivergence.lean](Papers/arxiv_2510_20781/StokesDivergence.lean) — Outer WKBJ singularities and factorial-over-power divergence for constant and non-constant diffusivity (Appendix A).
+- [StokesRegularity.lean](Papers/arxiv_2510_20781/StokesRegularity.lean) — Optimal truncation, Stirling matched-asymptotic Stokes switching, error-function inner layer, and Stokes regularity obstruction (Appendix A).
+- [LinearStability.lean](Papers/arxiv_2510_20781/LinearStability.lean) — Neumann wavenumbers, WKBJ dispersion relation, uniform stability, Turing threshold, and self-consistent logistic growth.
 - [FirstOrderWKBJ.lean](Papers/arxiv_2510_20781/FirstOrderWKBJ.lean) — Slow-time $\delta$-jet expansion, first-order WKBJ amplitude ODE, `qCoeff`, and jet uniqueness.
 - [AdjointOperator.lean](Papers/arxiv_2510_20781/AdjointOperator.lean) — Inner product, formal adjoint $\mathcal{L}^*$, Green–Lagrange duality, `wCoeff`, and Fredholm solvability.
 - [SecondOrderMeanMode.lean](Papers/arxiv_2510_20781/SecondOrderMeanMode.lean) — Second-order harmonic decomposition, mean mode $\eta_{20}$, `exactRBar`, and $c_{20}$ asymptotics.

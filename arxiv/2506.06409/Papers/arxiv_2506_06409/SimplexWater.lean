@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Dor Tsur, Carol Xuan Long, Claudio Mayrink
    Verdun, Hsiang Hsu, Chen-Fu Chen, Haim Permuter, Sajani Vithana, Flavio P. Calmon,
    "HeavyWater and SimplexWater: Distortion-Free LLM Watermarks for Low-Entropy Next-Token
-   Predictions", arXiv:2506.06409 (v1), https://arxiv.org/abs/2506.06409v1. Original paper
+   Predictions", arXiv:2506.06409 (v2), https://arxiv.org/abs/2506.06409v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -65,10 +65,12 @@ monotonicity of binary tilting (`eq:tilt_binary`).
 See `README.md#formalization-notes` and `Papers/arxiv_2506_06409/ErrataCounterexamples.lean`:
 the raw binary Simplex code includes the all-zero codeword and therefore has worst-case gap
 $(1 - \lambda)\frac{2^r - 2}{2(2^r - 1)}$; complement doubling (`balancedSimplexScore`)
-restores minimax optimality across all $\lambda \in [1/2, 1]$.
+restores minimax optimality across all $\lambda \in [1/2, 1]$. For $q$-ary scores,
+`qarySimplexScore` uses the canonical projective length $(q^r - 1)/(q - 1)$ matching Roth (2006)
+and `TauCeti.simplexCode`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_06409
 
@@ -91,7 +93,7 @@ def dotDual (r : ℕ) (x : Fin r → F) : Module.Dual F (Fin r → F) where
     ring
 
 lemma dotDual_apply (r : ℕ) (x v : Fin r → F) :
-    dotDual r x v = ∑ i : Fin r, x i * v i := rfl
+    dotDual r x v = ∑ i : Fin r, x i * v i := (rfl)
 
 lemma dotDual_zero (r : ℕ) : dotDual (F := F) r 0 = 0 := by
   ext v
@@ -151,7 +153,7 @@ def simplexCodeScore (r : ℕ) (x : Fin r → ZMod 2)
 
 lemma simplexCodeScore_def (r : ℕ) (x : Fin r → ZMod 2)
     (s : {v : Fin r → ZMod 2 // v ≠ 0}) :
-    simplexCodeScore r x s = decide (∑ i : Fin r, x i * s.1 i = 1) := rfl
+    simplexCodeScore r x s = decide (∑ i : Fin r, x i * s.1 i = 1) := (rfl)
 
 @[simp]
 lemma simplexCodeScore_eq_true_iff (r : ℕ) (x : Fin r → ZMod 2)
@@ -169,7 +171,7 @@ def natBitsZMod2 (r n : ℕ) : Fin r → ZMod 2 :=
   fun i ↦ if n.testBit i.1 then 1 else 0
 
 lemma natBitsZMod2_def (r n : ℕ) :
-    natBitsZMod2 r n = fun i ↦ if n.testBit i.1 then 1 else 0 := rfl
+    natBitsZMod2 r n = fun i ↦ if n.testBit i.1 then 1 else 0 := (rfl)
 
 lemma natBitsZMod2_zero (r : ℕ) : natBitsZMod2 r 0 = 0 := by
   funext i
@@ -196,7 +198,7 @@ def simplexScoreFin (r : ℕ) (x : Fin (2 ^ r)) (s : Fin (2 ^ r - 1)) : Bool :=
 
 lemma simplexScoreFin_def (r : ℕ) (x : Fin (2 ^ r)) (s : Fin (2 ^ r - 1)) :
     simplexScoreFin r x s =
-      decide (∑ i : Fin r, natBitsZMod2 r x.1 i * natBitsZMod2 r (s.1 + 1) i = 1) := rfl
+      decide (∑ i : Fin r, natBitsZMod2 r x.1 i * natBitsZMod2 r (s.1 + 1) i = 1) := (rfl)
 
 /-- Cardinality of nonzero bit-vectors of length `r`: $|\mathbb{F}_2^r \setminus \{0\}| = 2^r - 1$.
 -/
@@ -211,6 +213,9 @@ noncomputable def finPowTwoEquivBitVec (r : ℕ) : Fin (2 ^ r) ≃ (Fin r → ZM
     rw [Fintype.bijective_iff_injective_and_card]
     refine ⟨fun x y hxy ↦ Fin.ext (eq_of_natBitsZMod2_eq x.2 y.2 hxy), ?_⟩
     simp [ZMod.card]
+
+lemma finPowTwoEquivBitVec_apply (r : ℕ) (x : Fin (2 ^ r)) :
+    finPowTwoEquivBitVec r x = natBitsZMod2 r x.1 := (rfl)
 
 /-- Bijection between `Fin (2 ^ r - 1)` and `{v : Fin r → ZMod 2 // v ≠ 0}` via `s ↦ s + 1`
 and `natBitsZMod2`. -/
@@ -232,11 +237,14 @@ noncomputable def finPowTwoSubOneEquivNonzeroBitVec (r : ℕ) :
       (by omega : t.1 + 1 < 2 ^ r) hval
     exact Fin.ext (by omega)
 
+lemma finPowTwoSubOneEquivNonzeroBitVec_apply (r : ℕ) (s : Fin (2 ^ r - 1)) :
+    (finPowTwoSubOneEquivNonzeroBitVec r s).1 = natBitsZMod2 r (s.1 + 1) := (rfl)
+
 /-- Exact equivalence between the `Fin (2 ^ r)` × `Fin (2 ^ r - 1)` bit-representation form
 `simplexScoreFin` and the `ZMod 2` vector form `simplexCodeScore`. -/
 theorem simplexScoreFin_eq_simplexCodeScore (r : ℕ) (x : Fin (2 ^ r)) (s : Fin (2 ^ r - 1)) :
     simplexScoreFin r x s =
-      simplexCodeScore r (finPowTwoEquivBitVec r x) (finPowTwoSubOneEquivNonzeroBitVec r s) := rfl
+      simplexCodeScore r (finPowTwoEquivBitVec r x) (finPowTwoSubOneEquivNonzeroBitVec r s) := (rfl)
 
 /-- Nonemptiness of nonzero binary vectors of length `r ≥ 1`, scoped to this paper's namespace. -/
 scoped instance instNonemptyNonzeroBitVec (r : ℕ) [NeZero r] :
@@ -255,6 +263,9 @@ noncomputable def equivProjectivizationZMod2 (r : ℕ) :
     have ha1 : (a : ZMod 2) = 1 := zmod_two_unit_eq_one a
     simpa [Units.smul_def, ha1] using ha.symm
   right_inv p := Projectivization.mk_rep p
+
+lemma equivProjectivizationZMod2_apply (r : ℕ) (s : {v : Fin r → ZMod 2 // v ≠ 0}) :
+    equivProjectivizationZMod2 r s = Projectivization.mk (ZMod 2) s.1 s.2 := (rfl)
 
 lemma equivProjectivizationZMod2_rep (r : ℕ) (s : {v : Fin r → ZMod 2 // v ≠ 0}) :
     (equivProjectivizationZMod2 r s).rep = s.1 := by
@@ -523,7 +534,7 @@ def balancedSimplexScore (r : ℕ) (x : Fin r → ZMod 2)
 
 lemma balancedSimplexScore_def (r : ℕ) (x : Fin r → ZMod 2)
     (sb : {v : Fin r → ZMod 2 // v ≠ 0} × Bool) :
-    balancedSimplexScore r x sb = xor (simplexCodeScore r x sb.1) sb.2 := rfl
+    balancedSimplexScore r x sb = xor (simplexCodeScore r x sb.1) sb.2 := (rfl)
 
 /-- For any binary codebook `f`, complement-doubling equalizes `posDiffCount` and `negDiffCount`
 to `hammingDist (f i) (f j)` on every pair `(i, j)`. -/
@@ -649,7 +660,7 @@ noncomputable def qarySimplexScore (q r : ℕ) [Fact (Nat.Prime q)]
 lemma qarySimplexScore_def (q r : ℕ) [Fact (Nat.Prime q)]
     (x : Fin r → ZMod q) (s : Projectivization (ZMod q) (Fin r → ZMod q)) :
     qarySimplexScore q r x s =
-      TauCeti.projectiveEvalLinearMap (ZMod q) (Fin r → ZMod q) (dotDual r x) s := rfl
+      TauCeti.projectiveEvalLinearMap (ZMod q) (Fin r → ZMod q) (dotDual r x) s := (rfl)
 
 theorem qarySimplexScore_mem_simplexCode (q r : ℕ) [Fact (Nat.Prime q)] (x : Fin r → ZMod q) :
     qarySimplexScore q r x ∈ TauCeti.simplexCode (ZMod q) (Fin r → ZMod q) :=
@@ -714,7 +725,7 @@ noncomputable def normalizedBinaryTilt (p : ι → ℝ) (f : ι → κ → Bool)
 
 lemma normalizedBinaryTilt_def (p : ι → ℝ) (f : ι → κ → Bool) (s : κ) (δ : ℝ) (x : ι) :
     normalizedBinaryTilt p f s δ x =
-      binaryTilt p f s δ x / ∑ y : ι, binaryTilt p f s δ y := rfl
+      binaryTilt p f s δ x / ∑ y : ι, binaryTilt p f s δ y := (rfl)
 
 lemma binaryTilt_sum_pos {p : ι → ℝ} (hp0 : ∀ x, 0 ≤ p x) (hp1 : ∑ x : ι, p x = 1)
     (f : ι → κ → Bool) (s : κ) {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) :
@@ -787,6 +798,13 @@ theorem binaryTilt_expectation_ge {p : ι → ℝ} (hp0 : ∀ x, 0 ≤ p x) (hp1
   have hnonneg : 0 ≤ 2 * δ * p₁ * (1 - p₁) :=
     mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hδ0) hp₁_nonneg) (sub_nonneg.mpr hp₁_le_one)
   linarith
+
+/-- Nonzero evaluation witness for `normalizedBinaryTilt` on `Fin 2`. -/
+theorem normalizedBinaryTilt_fin2_eval :
+    normalizedBinaryTilt (fun _ : Fin 2 ↦ (1 / 2 : ℝ)) (fun x (_ : Fin 1) ↦ decide (x = 0))
+      0 (1 / 2) 0 = 3 / 4 := by
+  simp [normalizedBinaryTilt_def, binaryTilt_apply, Fin.sum_univ_two]
+  norm_num
 
 end BinaryTilt
 

@@ -56,20 +56,26 @@ standard Lean axioms:
 ## Source correspondence
 
 - `tFAC_sESAV_MBP.tex` (`arXiv:2508.19965`):
-  - Section 4 Lemma 4.1 (`\label{lem:L21_DC}`, L1399–1417): `lem_L21_DC`.
-  - Section 4 Lemma 4.2 (`\label{lem:L21_DC_positive}`, L1419–1432):
+  - Section 4 Lemma 4.1 (L1399–1417): `lem_L21_DC`.
+  - Section 4 Lemma 4.2 (L1419–1432):
     `l21GridEnergyFunctional`, `lem_L21_DC_positive_2D`, `lem_L21_DC_positive_2D_sum_nonneg`.
-  - Section 4.1 Remark 5 & Theorem 4.3 / Appendix B (`\label{lem:L21_iter}`,
-    `\eqref{sch:L21_non_2}`, `\eqref{sch:L21_non_3}`, `\eqref{MBP:L21_inner_tau}`,
-    `\eqref{Cover:L21_tau}`, L1467–1489, L2137–2176): `isL21PredIterSeq_iff_weightedIterate`,
+  - Section 4.1 Remark 5 & Theorem 4.3 / Appendix B (Eq. (4.3), Eqs. (4.8)–(4.10),
+    L1467–1489, L2137–2176): `isL21PredIterSeq_iff_weightedIterate`,
     `isL21PredSolution_iff_isFixedPt`, `l21PredIterMap_mem_closedBall`, `l21PredIterSeq_mbp`,
     `l21PredIterMap_lipschitz`, `lem_L21_iter`, `l21PredSolution_mbp_of_isPotentialMonotone`.
 
 ## Formalization Notes
 
-- Lemma `\ref{lem:L21_DC}`(i): the off-diagonal lower bound uses local interval `[t (k - 1), t k]`
+- Lemma 4.1(i): the off-diagonal lower bound uses local interval `[t (k - 1), t k]`
   and step `gridStep t k` rather than `[t (n - 1), t n]` and `gridStep t n`
   (see `NumericalAnalysis.l21Kernel_uniform_offdiag_lt_four_elevenths_diag`).
+- Lemma 4.2 (`tFAC_sESAV_MBP.tex` L1419–1432): states
+  $r_k \ge r_*(\alpha)$ with $r_*(\alpha) \in (0.3865, 0.4037)$ for $\alpha \in (0, 1)$ (without
+  an explicit root equation in the staged `arXiv:2508.19965v2` source). `lem_L21_DC_positive_1D`
+  proves the existential statement using the uniform constant `l21RatioThreshold = 4036 / 10000`
+  from `PaperLib.NumericalAnalysis.TimeIntegration.CaputoL21Sigma`, and
+  `lem_L21_DC_positive_2D` uses `l21RatioThreshold` directly (sufficient for Theorems 4.4–4.7,
+  which also invoke Theorem 4.3's $4 / 7$ mesh-ratio condition).
 -/
 
 public section
@@ -328,7 +334,7 @@ private lemma l21Pred_step_iff_map (M : ℕ) [NeZero M] {α h m ε κ : ℝ} {t 
       Pi.smul_apply, smul_eq_mul] at hp
     simp only [Pi.smul_apply, Pi.sub_apply, Pi.add_apply, smul_eq_mul]; rw [hpt p]; linarith
 
-/-- Equivalence between `IsL21PredIterSeq` (`\eqref{sch:L21_non_2}`) and iterates of
+/-- Equivalence between `IsL21PredIterSeq` (Eq. (4.8)) and iterates of
 `l21PredIterMap` on the offset-weighted state `w s = (1 - σ) • ψseq s + σ • φ₀`. -/
 theorem isL21PredIterSeq_iff_weightedIterate (M : ℕ) [NeZero M] {α h m ε κ : ℝ} {t : ℕ → ℝ}
     (hlam : 0 < l21Kernel α t 1 1 / (1 - l21Sigma α) + κ * m) (hc : 0 ≤ m * ε ^ 2)
@@ -354,7 +360,7 @@ theorem isL21PredIterSeq_iff_weightedIterate (M : ℕ) [NeZero M] {α h m ε κ 
   · exact (l21Pred_step_iff_map M hlam hc hh hα2 f φ₀ _ _).mpr
       (by rw [hiter (s + 1), hiter s, Function.iterate_succ_apply'])
 
-/-- Equivalence between `IsL21PredSolution` (`\eqref{sch:L21_non_3}`) and being a fixed point of
+/-- Equivalence between `IsL21PredSolution` (Eq. (4.3)) and being a fixed point of
 `l21PredIterMap` at the offset-weighted state `(1 - σ) • ψ + σ • φ₀`. -/
 theorem isL21PredSolution_iff_isFixedPt (M : ℕ) [NeZero M] {α h m ε κ : ℝ} {t : ℕ → ℝ}
     (hlam : 0 < l21Kernel α t 1 1 / (1 - l21Sigma α) + κ * m) (hc : 0 ≤ m * ε ^ 2)
@@ -393,8 +399,8 @@ theorem l21PredIterMap_mem_closedBall (M : ℕ) [NeZero M] {α h m ε κ β : �
       lem_MBP_right hf_neg hf_pos hdiff hκ (abs_le.mp ((abs_le_gridSupNorm M v p).trans hv))
   exact le_of_mul_le_mul_left (by linarith [hcoerc.trans (gridSupNorm_add_le M _ _)]) hlam
 
-/-- First-step MBP invariance for the predictor iteration: under `\eqref{MBP:L21_inner_tau}`, every
-iterate `ψseq s` of `\eqref{sch:L21_non_2}` and its offset-weighted state satisfy
+/-- First-step MBP invariance for the predictor iteration: under Eq. (4.9), every
+iterate `ψseq s` of Eq. (4.8) and its offset-weighted state satisfy
 `‖ψseq s‖_∞ ≤ β` and `‖(1 - σ) • ψseq s + σ • φ₀‖_∞ ≤ β`. -/
 theorem l21PredIterSeq_mbp (M : ℕ) [NeZero M] {α h m ε κ β : ℝ} {t : ℕ → ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) (ht : StrictMono t) (hh : h ≠ 0) (hm : 0 < m) (hε : 0 < ε)
@@ -495,9 +501,9 @@ theorem l21PredIterMap_lipschitz (M : ℕ) [NeZero M] {α h m ε κ β : ℝ} {t
   rw [div_mul_eq_mul_div, le_div_iff₀' hlam]; exact hcoerc.trans hrhs
 
 /-- Well-posedness, MBP invariance, and convergence of the first-step nonlinear predictor iteration:
-under `\eqref{MBP:L21_inner_tau}` and `\eqref{Cover:L21_tau}`, `\eqref{sch:L21_non_3}` admits a
+under Eq. (4.9) and Eq. (4.10), Eq. (4.3) admits a
 unique solution $\hat{\phi}^1$ in the closed ball `‖(1 - σ) ψ + σ φ₀‖_∞ ≤ β`, satisfying
-`‖\hat{\phi}^1‖_∞ ≤ β`, and every iterative sequence `ψseq` solving `\eqref{sch:L21_non_2}`
+`‖\hat{\phi}^1‖_∞ ≤ β`, and every iterative sequence `ψseq` solving Eq. (4.8)
 stays inside `[-β, β]` and converges to $\hat{\phi}^1$ in `gridSupNorm`. -/
 theorem lem_L21_iter (M : ℕ) [NeZero M] {α h m ε κ β : ℝ} {t : ℕ → ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) (ht : StrictMono t) (hh : h ≠ 0) (hm : 0 < m) (hε : 0 < ε)

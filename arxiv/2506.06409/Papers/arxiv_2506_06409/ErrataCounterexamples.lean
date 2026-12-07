@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Dor Tsur, Carol Xuan Long, Claudio Mayrink
    Verdun, Hsiang Hsu, Chen-Fu Chen, Haim Permuter, Sajani Vithana, Flavio P. Calmon,
    "HeavyWater and SimplexWater: Distortion-Free LLM Watermarks for Low-Entropy Next-Token
-   Predictions", arXiv:2506.06409 (v1), https://arxiv.org/abs/2506.06409v1. Original paper
+   Predictions", arXiv:2506.06409 (v2), https://arxiv.org/abs/2506.06409v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,12 +19,12 @@ public import Papers.arxiv_2506_06409.SpikeReduction
 public import TauCeti.Probability.Quantile
 
 /-!
-# Counterexamples for Source Discrepancies in `arXiv:2506.06409v1`
+# Counterexamples for Source Discrepancies in `arXiv:2506.06409v2`
 
 This module provides compiling, `sorry`-free counterexamples on canonical carriers (`Fin`, `ZMod 2`,
 `PMF`, `TauCeti.TransportMatrix`, `MeasureTheory.Measure`, `ProbabilityTheory.cdf`, and
 `MeasureTheory.Measure.quantile`) witnessing five discrepancies in the verbatim compiled statements
-of Tsur et al., `arXiv:2506.06409v1`, documented in `README.md#formalization-notes`.
+of Tsur et al., `arXiv:2506.06409v2`, documented in `README.md#formalization-notes`.
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ of Tsur et al., `arXiv:2506.06409v1`, documented in `README.md#formalization-not
 - `appendix.tex` Section B.1.1 (`edge_case`, lines 328–358) and Section B.5 (line 895).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_06409
 
@@ -117,6 +117,7 @@ theorem prop1_counterexample_lt :
       intro i j hij
       have hPN : posDiffCount balancedScore23 i j = 1 ∧
           negDiffCount balancedScore23 i j = 1 := by
+        rw [posDiffCount_def, negDiffCount_def]
         fin_cases i <;> fin_cases j <;> first | exact absurd rfl hij | decide
       rw [hPN.1, hPN.2, Fintype.card_fin, binaryPairGap_def]
       norm_num
@@ -136,7 +137,7 @@ section Thm1Counterexample
 def idScore3 : Fin 3 → Fin 3 → Bool :=
   fun i s ↦ decide (i = s)
 
-lemma idScore3_def : idScore3 = fun i s : Fin 3 ↦ decide (i = s) := rfl
+lemma idScore3_def : idScore3 = fun i s : Fin 3 ↦ decide (i = s) := (rfl)
 
 /-- Counterexample to verbatim Theorem 1 (`eq:ub_binary`, `neurips_2025.tex:976-981`) for
 $\lambda = 3/4 > 1/2$ and to Proposition 1 (`equivalent`) in the opposite direction:
@@ -154,6 +155,7 @@ theorem thm1_and_prop1_counterexample_gt :
     rw [le_worstCaseDetectionGap_binary_iff idScore3 (by norm_num) (by norm_num)]
     intro i j hij
     have hPN : posDiffCount idScore3 i j = 1 ∧ negDiffCount idScore3 i j = 1 := by
+      rw [posDiffCount_def, negDiffCount_def]
       fin_cases i <;> fin_cases j <;> first | exact absurd rfl hij | decide
     rw [hPN.1, hPN.2, Fintype.card_fin, binaryPairGap_def]
     norm_num
@@ -213,7 +215,7 @@ def edgeCase1Score : Fin 2 → Fin 3 → Bool :=
 
 lemma edgeCase1Score_def :
     edgeCase1Score = fun i : Fin 2 ↦ fun s : Fin 3 ↦
-      if i = 0 then decide (s.1 < 2) else decide (s.1 = 2) := rfl
+      if i = 0 then decide (s.1 < 2) else decide (s.1 = 2) := (rfl)
 
 /-- Counterexample to Appendix B.1.1 Case 1 (`appendix.tex:328-343`): `edgeCase1Score` satisfies
 $m_+^{0,1} = 2 > k \lambda = 3/2$ at $(m, k, \lambda) = (2, 3, 1/2)$, yet its detection gap at
@@ -224,8 +226,8 @@ theorem appendix_edge_case1_nonzero :
       detectionGapAt (boolScore edgeCase1Score)
         (spikeDist (0 : Fin 2) 1 (by decide) (1 / 2) (by norm_num) (by norm_num)) = 1 / 3 ∧
       (1 / 3 : ℝ) ≠ 0 := by
-  have hP : posDiffCount edgeCase1Score 0 1 = 2 := by decide
-  have hN : negDiffCount edgeCase1Score 0 1 = 1 := by decide
+  have hP : posDiffCount edgeCase1Score 0 1 = 2 := by rw [posDiffCount_def]; decide
+  have hN : negDiffCount edgeCase1Score 0 1 = 1 := by rw [negDiffCount_def]; decide
   refine ⟨hP, ?_, ?_, by norm_num⟩
   · rw [hP, Fintype.card_fin]
     norm_num
@@ -244,8 +246,8 @@ theorem appendix_edge_case2_nonzero :
       detectionGapAt (boolScore edgeCase1Score)
         (spikeDist (1 : Fin 2) 0 (by decide) (1 / 2) (by norm_num) (by norm_num)) = 1 / 3 ∧
       (1 / 3 : ℝ) ≠ 0 := by
-  have hP : posDiffCount edgeCase1Score 1 0 = 1 := by decide
-  have hN : negDiffCount edgeCase1Score 1 0 = 2 := by decide
+  have hP : posDiffCount edgeCase1Score 1 0 = 1 := by rw [posDiffCount_def]; decide
+  have hN : negDiffCount edgeCase1Score 1 0 = 2 := by rw [negDiffCount_def]; decide
   refine ⟨hP, ?_, ?_, ?_, by norm_num⟩
   · rw [hP, Fintype.card_fin]
     norm_num

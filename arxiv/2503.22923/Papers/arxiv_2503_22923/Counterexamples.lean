@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yufeng Yang, Yi Zhou, Zhaosong Lu, "Nested
    Stochastic Algorithm for Generalized Sinkhorn distance-Regularized Distributionally Robust
-   Optimization", arXiv:2503.22923v1, https://arxiv.org/abs/2503.22923v1. Original paper
+   Optimization", arXiv:2503.22923v2, https://arxiv.org/abs/2503.22923v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import TauCeti.Probability.Moments.SampleMean
 # Parametric Nonconvex DRO Witness and Counterexamples to Unrepaired Source Claims
 
 Parametric two-dimensional (`EuclideanSpace ℝ (Fin 2)`) nonconvex trigonometric generalized
-Sinkhorn DRO model over `Bool` (`arXiv:2503.22923v1`), joint intended-domain non-vacuity
+Sinkhorn DRO model over `Bool` (`arXiv:2503.22923v2`), joint intended-domain non-vacuity
 verification, and five counterexamples on genuine carriers under standard Lean axioms.
 
 ## Main declarations
@@ -61,7 +61,7 @@ verification, and five counterexamples on genuine carriers under standard Lean a
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2503.22923v1`):
+From `main.tex` (`arXiv:2503.22923v2`):
 
 * Joint witness for Theorem `\ref{thm: dual formulation}`, Assumptions `\ref{assum1}` and
   `\ref{assum2}`, Algorithm `\ref{alg1}`, Algorithm `\ref{alg2}`, and Theorem

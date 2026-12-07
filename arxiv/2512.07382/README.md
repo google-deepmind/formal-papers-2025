@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2512.07382v2` (Polyanin)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Andrei D. Polyanin, *Two-dimensional nonlinear Schrödinger equations with
 potential and dispersion given by arbitrary functions: Reductions and exact solutions*
 (`arXiv:2512.07382v2`; published in *Open Journal of Mathematical Sciences* 10 (2026), 173–194,
@@ -117,11 +119,11 @@ transformations, reductions, qualitative soliton statements, power-law elementar
 Weierstrass elliptic solutions, Bessel/modified-Bessel closed-form solutions, and exact quadrature
 solutions in Sections 2, 3, and 4 of `Polyanin_arXiv_2026.03.02v2.tex` (`arXiv:2512.07382v2`).
 
-- `Papers/arxiv_2512_07382.lean`: Root import module exporting the entire paper formalization.
 - `Papers/arxiv_2512_07382/Defs.lean`: Partial derivative operators (`pdx`, `pdy`, `pdt`),
   `laplacian2D`, `Δ` bridge on `EuclideanSpace ℝ (Fin 2)`, `radialOp`, `polarWave`, and global
-  and domain-restricted PDE solution predicates for `(eq00a)`, `(eq00b)`, `(eq04)`, `(eq04ab)`,
-  `(eq01b)`, `(eq01c)`, and `(eq04b)`.
+  and domain-restricted PDE solution predicates (each bundling pointwise `t`-differentiability and
+  spatial `C^2` regularity) for `(eq00a)`, `(eq00b)`, `(eq04)`, `(eq04ab)`, `(eq01b)`, `(eq01c)`,
+  and `(eq04b)`.
 - `Papers/arxiv_2512_07382/SymmetriesAndTransform.lean`: Section 2.1 Euclidean formulation,
   parametric semi-inverse setup `(eqxx)`, symmetries `(eq00c)` (`w₁`, `w₂`) and `(eq00cc)` (`w₃`),
   Section 2.2 polar-wave transformation `(eq02)`–`(eq04)`, and Remark 2 conservation law.
@@ -141,10 +143,12 @@ solutions in Sections 2, 3, and 4 of `Polyanin_arXiv_2026.03.02v2.tex` (`arXiv:2
   Examples 7–8 traveling-profile solitons (`(nn01)`–`(nn02)`, `(e100)`), and Remark 5 `(new05)`.
 - `Papers/arxiv_2512_07382/CartesianTimeDep.lean`: Section 3.5 generalized separable quadratic-phase
   solutions `(eqq02)`–`(ad06)` (all four cases `1°`–`4°`), Section 3.6 functional separation
-  `(x02)`–`(x07)`, and Section 3.7 traveling-wave ODE reduction `(new10)`–`(new12)`.
+  `(x02)`–`(x07)`, and Section 3.7 traveling-wave ODE reduction `(new10)`–`(new12)` (with
+  pointwise differentiability/`C^2` regularity bundled in `SolvesQuadPhaseODEOn` and
+  `SolvesTravelingWaveODEOn`).
 - `Papers/arxiv_2512_07382/PolarTransform.lean`: Section 4.1 polar coordinate transformation
   `(eq04ab)`, Section 4.2 radial reductions `(eq01b)`, `(eq01c)`, `(eq04b)` and Cartesian lifting,
-  and Section 4.7 two-dimensional reductions `(new07)`–`(new09)`.
+  and Section 4.7 two-dimensional reductions `(new07)`–`(new09)` (with matching regularity).
 - `Papers/arxiv_2512_07382/PolarStationary.lean`: Section 4.3 `(e01)`–`(e02)`, counterexamples and
   repaired solutions for `(eq91*)`, Example 9 `(eq93xx)`, and Example 10 `(eq93)`, Example 11
   Bessel/modified-Bessel solutions (`J₀`, `Y₀`, `I₀`, `K₀`), Section 4.6 `(nn20)`–`(nn21)`,
@@ -152,4 +156,5 @@ solutions in Sections 2, 3, and 4 of `Polyanin_arXiv_2026.03.02v2.tex` (`arXiv:2
   `C₂ = ±n`), Remark 7 `(nn22)` angular periodicity and rotation invariance, and Remark 8
   `(nn23)`–`(nn24)`.
 - `Papers/arxiv_2512_07382/PolarRadialNonstationary.lean`: Sections 4.4 and 4.5 nonstationary radial
-  solutions `(eq05b)`–`(eq08b)`, Remark 6, and `(eq09b)`–`(eq10f)`.
+  solutions `(eq05b)`–`(eq08b)`, Remark 6, and `(eq09b)`–`(eq10f)` (with pointwise
+  differentiability bundled in `SolvesRadialQuadPhaseODEOn`).

@@ -1,5 +1,7 @@
 # Critical edge sets in vertex-critical graphs (`arXiv:2508.08703`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ema Skottova and Raphael Steiner, *Critical edge sets in vertex-critical graphs* (`arXiv:2508.08703`, staged 2025-08-12 source snapshot in `main.tex`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Ema Skottova and Raphael Steiner, *Critical edge sets in
 - **Title**: *Critical edge sets in vertex-critical graphs*
 - **Author(s)**: Ema Skottova, Raphael Steiner
 - **Copyright**: Copyright © 2025 Ema Skottova, Raphael Steiner (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.08703 (`arXiv:2508.08703`, 2025-08-12 snapshot); arXiv math.CO (2025)
+- **Source**: https://arxiv.org/abs/2508.08703 (`arXiv:2508.08703v1`, 2025-08-12 snapshot); arXiv math.CO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

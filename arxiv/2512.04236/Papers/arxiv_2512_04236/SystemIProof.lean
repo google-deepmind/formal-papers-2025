@@ -47,7 +47,7 @@ Infinite-play analysis of Alice's System I McMullen strategy `sysIStrategy` for 
 
 - Branch order in Statement 2 (`sysI_statement_ih2`) and exit-ball / play-intersection scope in
   Proposition 5 (`sysI_resultprop`) follow the repaired formulations documented in
-  `Papers/arxiv-2512.04236/README.md` (`## Formalization Notes`) and witnessed in `Errata.lean`.
+  `README.md` (`## Formalization Notes`) and witnessed in `Errata.lean`.
 -/
 
 public section

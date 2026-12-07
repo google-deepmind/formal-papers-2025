@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyed Mohammad Azimi-Abarghouyi, Carlo
    Fischione, "A Generalized Hierarchical Federated Learning Framework with Theoretical
-   Guarantees", arXiv:2505.08145 (v1), https://arxiv.org/abs/2505.08145v1. Public domain
+   Guarantees", arXiv:2505.08145 (v2), https://arxiv.org/abs/2505.08145v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -20,7 +20,7 @@ import Mathlib.Topology.Order.MonotoneConvergence
 This module formalizes the arithmetic-geometric mean approximation (AGMA) condensation weights,
 weighted AM-GM inner-approximation bound, expansion-point tangency, monotonic objective descent and
 convergence across sequential geometric programming iterations, and standard-form
-`Optimization.GeometricProgram` subproblem representations for `arXiv:2505.08145v1` under standard
+`Optimization.GeometricProgram` subproblem representations for `arXiv:2505.08145v2` under standard
 Lean axioms.
 
 ## Main declarations
@@ -38,7 +38,7 @@ Lean axioms.
 
 ## Source correspondence
 
-* Section V, Eqs. `\label{Jtilde}`, and
+* Section V, Eq. (34) (`QMLHFL_Revised2.tex:618–659`), and
   Algorithm 2: `agmaBeta0`, `agmaBetaLayer`,
   `agmaBeta0_add_sum_agmaBetaLayer`, `agmaDenom`, `agmaRatio`, `agmaDenom_le_cgpMinus_add`,
   `cgpRatio_le_agmaRatio`, `agmaDenom_self`, `agmaRatio_self`, `agma_opt_step_descent`,
@@ -49,7 +49,7 @@ Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -98,6 +98,7 @@ variable {N : ℕ}
 /-- Zeroth AGMA condensation weight
 $\beta_0^{l+1} = (1 - \alpha + \delta^l) / (J^-(\boldsymbol{\tau}^l) + \delta^l)$ evaluated at
 iterate `(τPrev, δPrev)`. -/
+@[expose]
 noncomputable def agmaBeta0 (α : ℝ) (H : Hierarchy N) (q τPrev : Fin N → ℝ) (δPrev : ℝ) : ℝ :=
   (1 - α + δPrev) / (cgpMinus α H q τPrev + δPrev)
 
@@ -107,6 +108,7 @@ theorem agmaBeta0_def (α : ℝ) (H : Hierarchy N) (q τPrev : Fin N → ℝ) (�
 
 /-- Layer-`k` AGMA condensation weight dividing `cgpMinusTerm α H q τPrev k` by
 `cgpMinus α H q τPrev + δPrev` at iterate `(τPrev, δPrev)`. -/
+@[expose]
 noncomputable def agmaBetaLayer (α : ℝ) (H : Hierarchy N) (q τPrev : Fin N → ℝ)
     (δPrev : ℝ) (k : Fin N) : ℝ :=
   cgpMinusTerm α H q τPrev k / (cgpMinus α H q τPrev + δPrev)
@@ -147,6 +149,7 @@ theorem agmaBeta0_add_sum_agmaBetaLayer [NeZero N] {α : ℝ} (H : Hierarchy N)
 
 /-- Condensed AGMA denominator combining `((1 - α + δ) / β₀) ^ β₀` with the weighted geometric
 product of `(cgpMinusTerm α H q τ k / β k) ^ (β k)` across layers `k ≠ 0`. -/
+@[expose]
 noncomputable def agmaDenom [NeZero N] (β₀ : ℝ) (β : Fin N → ℝ) (α : ℝ) (H : Hierarchy N)
     (q τ : Fin N → ℝ) (δ : ℝ) : ℝ :=
   ((1 - α + δ) / β₀) ^ β₀ *
@@ -171,6 +174,7 @@ theorem agmaDenom_pos [NeZero N] {β₀ : ℝ} {β : Fin N → ℝ} {α : ℝ} (
   exact Real.rpow_pos_of_pos (div_pos (cgpMinusTerm_pos H hα1 hq hτ k) (hβ k hk)) (β k)
 
 /-- Condensed AGMA surrogate ratio dividing `cgpPlus α H q τ` by `agmaDenom β₀ β α H q τ δ`. -/
+@[expose]
 noncomputable def agmaRatio [NeZero N] (β₀ : ℝ) (β : Fin N → ℝ) (α : ℝ) (H : Hierarchy N)
     (q τ : Fin N → ℝ) (δ : ℝ) : ℝ :=
   cgpPlus α H q τ / agmaDenom β₀ β α H q τ δ
@@ -473,6 +477,7 @@ theorem IsAgmaTrace.tendsto_delta [NeZero N] {T deadline tCP : ℝ} {tComm : Fin
 /-! #### Standard-Form Posynomial and Geometric Program Representations on `Option (Fin N)` -/
 
 /-- Augmented decision vector on `Option (Fin N)` placing `δVal` at `none` and `τ m` at `some m`. -/
+@[expose]
 def augVec (δVal : ℝ) (τ : Fin N → ℝ) : Option (Fin N) → ℝ
   | none => δVal
   | some m => τ m

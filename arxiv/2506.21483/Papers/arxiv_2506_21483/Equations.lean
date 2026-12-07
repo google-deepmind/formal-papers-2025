@@ -93,7 +93,7 @@ lemma lawsC1On_iff (laws : ColumnLaws C) (Ufvle : Set (ℝ × ℝ × (Fin C → 
       (∀ i, ContDiffOn ℝ 1 (fun q : ℝ × ℝ × (Fin C → ℝ) ↦ laws.fvle i q.1 q.2.1 q.2.2) Ufvle) ∧
       ContDiffOn ℝ 1 (fun q : ℝ × (Fin C → ℝ) ↦ laws.fhl q.1 q.2) Ufhl ∧
       ContDiffOn ℝ 1 (fun q : ℝ × (Fin C → ℝ) ↦ laws.fhv q.1 q.2) Ufhv ∧
-      ContDiffOn ℝ 1 laws.fhold Ufhold := Iff.rfl
+      ContDiffOn ℝ 1 laws.fhold Ufhold := by rfl
 
 lemma partialPvle_def (laws : ColumnLaws C) (i : Fin C) (P T : ℝ) (x : Fin C → ℝ) :
     partialPvle laws i P T x = deriv (fun p ↦ laws.fvle i p T x) P := rfl
@@ -369,13 +369,15 @@ end SubmodelCalculus
 def effluxRate (ctrl : ColumnControls) (Vhead t : ℝ) : ℝ := ctrl.eps t * Vhead
 
 lemma effluxRate_def (ctrl : ColumnControls) (Vhead t : ℝ) :
-    effluxRate ctrl Vhead t = ctrl.eps t * Vhead := by unfold effluxRate; rfl
+    effluxRate ctrl Vhead t = ctrl.eps t * Vhead := by
+  unfold effluxRate; exact Eq.refl (ctrl.eps t * Vhead)
 
 /-- Reflux flowrate `F = L^S = (1 - ε) V^S` (`sec:setting`). -/
 def refluxRate (ctrl : ColumnControls) (Vhead t : ℝ) : ℝ := (1 - ctrl.eps t) * Vhead
 
 lemma refluxRate_def (ctrl : ColumnControls) (Vhead t : ℝ) :
-    refluxRate ctrl Vhead t = (1 - ctrl.eps t) * Vhead := by unfold refluxRate; rfl
+    refluxRate ctrl Vhead t = (1 - ctrl.eps t) * Vhead := by
+  unfold refluxRate; exact Eq.refl ((1 - ctrl.eps t) * Vhead)
 
 /-- Reflux ratio `R = (1 - ε) / ε` as a function of efflux ratio `ε` (`eq:efflux-and-reflux-ratio`).
 Defined only for `ε ≠ 0`; `ε = 0` corresponds to infinite reflux. -/
@@ -616,7 +618,7 @@ lemma enthVal_pot (hS : 2 ≤ S) (laws : ColumnLaws C) (eps Q Tcond : ℝ) (L : 
     enthVal laws eps Q Tcond L V x y T ⟨0, by omega⟩ =
       L ⟨0, by omega⟩ * laws.fhl (T ⟨1, by omega⟩) (x ⟨1, by omega⟩) -
         V ⟨0, by omega⟩ * laws.fhv (T ⟨0, by omega⟩) (y ⟨0, by omega⟩) + Q := by
-  rw [enthVal_def]; dsimp only; split_ifs <;> first | rfl | omega
+  rw [enthVal_def laws]; dsimp only; split_ifs <;> first | rfl | omega
 
 lemma enthVal_mid {j : Fin S} (hj0 : 0 < j.val) (hjS : j.val + 1 < S)
     (laws : ColumnLaws C) (eps Q Tcond : ℝ) (L : Fin (S - 1) → ℝ) (V : Fin S → ℝ)
@@ -636,7 +638,7 @@ lemma enthVal_head (hS : 2 ≤ S) (laws : ColumnLaws C) (eps Q Tcond : ℝ)
         V ⟨S - 1, by omega⟩ * laws.fhv (T ⟨S - 1, by omega⟩) (y ⟨S - 1, by omega⟩) -
         L ⟨S - 2, by omega⟩ * laws.fhl (T ⟨S - 1, by omega⟩) (x ⟨S - 1, by omega⟩) +
         V ⟨S - 2, by omega⟩ * laws.fhv (T ⟨S - 2, by omega⟩) (y ⟨S - 2, by omega⟩) := by
-  rw [enthVal_def]; dsimp only; split_ifs <;> try omega
+  rw [enthVal_def laws]; dsimp only; split_ifs <;> try omega
   have hsub : S - 1 - 1 = S - 2 := by omega
   simp_rw [hsub]
 

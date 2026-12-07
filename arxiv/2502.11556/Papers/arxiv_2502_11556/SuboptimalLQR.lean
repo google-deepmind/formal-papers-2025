@@ -32,7 +32,7 @@ import TauCeti.Analysis.Matrix.Sqrt
 This module formalizes the suboptimal infinite-horizon linear-quadratic regulation (LQR) cost
 characterization and linear matrix inequality (LMI) synthesis theory from Section 3.2 and Section 4
 of Avinash Kumar, *"Lyapunov-like Stability Inequality with an Asymmetric Matrix and application to
-Suboptimal Linear Quadratic Control"* (`arXiv:2502.11556v5`), under standard Lean axioms:
+Suboptimal Linear Quadratic Control"* (`arXiv:2502.11556v7`), under standard Lean axioms:
 
 1. **Closed-loop LQR cost Lyapunov equation (repaired Lemma 2)**:
    - `Papers.arxiv_2502_11556.closedLoopLyapunov_eq_costLyapunov`: algebraic equivalence
@@ -120,7 +120,7 @@ Suboptimal Linear Quadratic Control"* (`arXiv:2502.11556v5`), under standard Lea
 
 ## Source correspondence
 
-- Source file: `v5.tex` (`arXiv:2502.11556v5`).
+- Source file: `v5.tex` (`arXiv:2502.11556v7`).
 - Section 3.2, Lemma 2 (Eq. (12)): `closedLoopLyapunov_eq_costLyapunov`,
   `existsUnique_costLyapunov_and_lqrCost_eq`, `costLyapunovMatrix`, `costLyapunovMatrix_def`,
   `costLyapunovMatrix_eq`, `posSemidef_costLyapunovMatrix`, `integrableOn_lqrStageCost_closedLoop`,

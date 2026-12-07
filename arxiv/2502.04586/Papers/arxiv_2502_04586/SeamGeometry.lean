@@ -51,12 +51,12 @@ parallel seam staggering, and double-overlap rhombus Lebesgue area from Garner a
 ## Source correspondence
 
 * `method.tex` (`arXiv:2502.04586v1`):
-  - Lines 11–18, 65, 77 (`\label{eq:max_ply_width}`, Eq. (1)): parametric seam lines, ply-origin
+  - Lines 11–18, 65, 77 (Eq. (1)): parametric seam lines, ply-origin
     offsets, standard-form line parameters, sub-ply width $x_{i+1}^j - x_i^j + w_l \le w_s$, and
     adjacent slab overlap strips.
   - Lines 28–39 (Eqs. (2)–(3)): laminate thickness variation $\delta = (t_{\max} - t_{\min}) /
     t_{\min} = N / M$ and bundle size $m = \lceil M n / N \rceil$.
-  - Lines 39–45, 85 (`\label{eq:lap_stacking_parallel}`, Eq. (4)): parallel overlap disjointness
+  - Lines 39–45, 85 (Eq. (4)): parallel overlap disjointness
     $|x_j^* - x_i^*| \ge w_l$ and single-orientation seam staggering across a bundle.
 * `results.tex` (`arXiv:2502.04586v1`):
   - Line 26: double-overlap rhombus area $w_l^2 / |\det(n_1, n_2)|$ and minimization by

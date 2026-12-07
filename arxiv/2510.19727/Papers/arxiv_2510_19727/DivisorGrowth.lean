@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Stijn Cambie and Wouter van Doorn,
 "Resolution of two conjectures by Erdős and Hall concerning separable numbers",
-arXiv:2510.19727 (v1), https://arxiv.org/abs/2510.19727.
+arXiv:2510.19727 (v2), https://arxiv.org/abs/2510.19727.
 Original paper copyright (c) 2025-2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -21,7 +21,7 @@ import Mathlib.Data.Finset.NatDivisors
 # Consecutive-Divisor Growth Sets and Positive Density Bounds
 
 This module formalizes Lemma 4 and Lemma 5 of Section 2 of Cambie and van Doorn
-(`arXiv:2510.19727v1`, lines 129–161). Using the explicit Selberg-sieve upper bound on integers
+(`arXiv:2510.19727v2`, lines 129–161). Using the explicit Selberg-sieve upper bound on integers
 avoiding divisors in $[y, z]$, we define the set $S$ of positive integers $n$ whose ordered
 divisors $1 = d_1 < \dots < d_{\tau(n)} = n$ satisfy $d_j \le \exp(\max(C, d_{j - 1}))$ for
 $C = \log 2 \cdot 2^{t - 2}$, and prove that $|S(x)| > x / 2$ for every integer $x \ge 1$.
@@ -47,7 +47,7 @@ $C = \log 2 \cdot 2^{t - 2}$, and prove that $|S(x)| > x / 2$ for every integer 
 
 ## Source correspondence
 
-* Section 2, Lemma 4 (`\label{lem:tenenbaum}`, lines 129–131):
+* Section 2, Lemma 4 (lines 129–131):
   `exists_const_card_no_divisor_Icc_le` (via `Nat.exists_const_card_intervalDivisorFreeFinset_le`
   and `Nat.card_intervalDivisorFreeFinset_le`).
 * Section 2, definitions of $t$, $C$, $S$, and $S(x)$ (line 133):
@@ -55,7 +55,7 @@ $C = \log 2 \cdot 2^{t - 2}$, and prove that $|S(x)| > x / 2$ for every integer 
   `mem_divisorExpBoundedSet_iff_consecutive`, `divisorExpBoundedFinset`,
   `separableExpShift`, `separableExpShift_eq_fifty`, `separableExpShift_cast_eq_max`,
   `separableCutoffC`, `separableBaseSet`, `separableBaseFinset`.
-* Section 2, Lemma 5 (`\label{lem:rela_consec_divisors}`, lines 135–161):
+* Section 2, Lemma 5 (lines 135–161):
   `half_lt_card_divisorExpBoundedFinset_of_bound`, `half_lt_card_separableBaseFinset`.
 
 ## Formalization notes
@@ -164,12 +164,15 @@ theorem mem_divisorExpBoundedSet_of_le_exp {C : ℝ} {n : ℕ} (hn : 0 < n)
     exact_mod_cast Nat.le_of_dvd hn (Nat.dvd_of_mem_divisors hd₂)
   exact hd₂_le.trans (hle.trans (Real.exp_le_exp.mpr (le_max_left C (d₁ : ℝ))))
 
-open scoped Classical in
+/-- Noncomputable decidability of membership in `divisorExpBoundedSet`. -/
+noncomputable instance instDecidableMemDivisorExpBoundedSet (C : ℝ) (n : ℕ) :
+    Decidable (n ∈ divisorExpBoundedSet C) :=
+  Classical.propDecidable _
+
 /-- Finite prefix subset $\{1 \le n \le x : n \in \mathrm{divisorExpBoundedSet}\ C\}$. -/
 @[expose] noncomputable def divisorExpBoundedFinset (C : ℝ) (x : ℕ) : Finset ℕ :=
   (Finset.Icc 1 x).filter (· ∈ divisorExpBoundedSet C)
 
-open scoped Classical in
 /-- Definitional unfolding of `divisorExpBoundedFinset`. -/
 theorem divisorExpBoundedFinset_def (C : ℝ) (x : ℕ) :
     divisorExpBoundedFinset C x = (Finset.Icc 1 x).filter (· ∈ divisorExpBoundedSet C) := rfl
@@ -178,7 +181,6 @@ theorem divisorExpBoundedFinset_def (C : ℝ) (x : ℕ) :
 @[simp, grind =]
 theorem mem_divisorExpBoundedFinset_iff {C : ℝ} {x n : ℕ} :
     n ∈ divisorExpBoundedFinset C x ↔ (1 ≤ n ∧ n ≤ x) ∧ n ∈ divisorExpBoundedSet C := by
-  classical
   rw [divisorExpBoundedFinset_def, Finset.mem_filter, Finset.mem_Icc]
 
 /-- Canonical exponent shift $t := \max(\lceil 5 + 3 \log c_0 \rceil_+, 50)$, where $c_0$ is the

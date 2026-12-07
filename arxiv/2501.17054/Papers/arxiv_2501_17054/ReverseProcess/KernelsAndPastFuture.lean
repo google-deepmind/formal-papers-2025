@@ -38,9 +38,9 @@ future of $q$") of `reverse_diff.tex` (`arXiv:2501.17054`):
    vs. witness of non-homogeneity for `ouReverseKernel` (`ouReverseKernel_not_time_homogeneous`).
 3. Reverse past expectation `ouReversePastExpectation` ($a(y, s) = \mathbb{E}[\varphi(X_{t_1})
    \mid X_{T_* - s} = y]$), its reverse Kolmogorov backward PDE
-   (`hasDerivAt_ouReversePastExpectation`, `\eqref{eq:pde_a}`), terminal limit
+   (`hasDerivAt_ouReversePastExpectation`, Eq. (3.9)), terminal limit
    (`tendsto_ouReversePastExpectation_terminal`), and past--future duality (`past_future_duality`,
-   `\eqref{eq:past_future}`). Uniqueness of the backward PDE is in
+   Eq. (3.4)). Uniqueness of the backward PDE is in
    `Papers.arxiv_2501_17054.ReverseProcess.DoobTimeReversal`, and the PDE/kernel proof of
    Theorem 1 is completed in this module.
 
@@ -77,10 +77,10 @@ future of $q$") of `reverse_diff.tex` (`arXiv:2501.17054`):
 ## Source correspondence
 
 `reverse_diff.tex`:
-*  (Section 3.1):
-  * Remark (`\eqref{eq:R}` time-dependency): `ouTransitionKernel_time_homogeneous`,
+* Section 3.1 ("The past of $\rho$ is the future of $q$"):
+  * Remark 2 (Eq. (2.35) time-dependency): `ouTransitionKernel_time_homogeneous`,
     `ouReverseKernel_not_time_homogeneous`.
-  * Theorem 1 (, `\eqref{eq:past_future}`, `\eqref{eq:pde_a}`):
+  * Theorem 1 (Eq. (3.4), Eq. (3.9)):
     `compProd_ouBackwardCondKernel_eq_map_swap`, `ouDoobWeight`, `ouSemigroupOp_ouDoobWeight`,
     `integral_ouReverseKernel_eq_doobInhomogOp`, `ouReverseKernel_eq_ouBackwardCondKernel`,
     `ouReversePastExpectation`, `hasDerivAt_ouReversePastExpectation`,
@@ -91,7 +91,7 @@ future of $q$") of `reverse_diff.tex` (`arXiv:2501.17054`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -117,7 +117,8 @@ def ouBackwardCondDensity {d : ℕ} (μ₀ : Measure (Euc(d))) (t₁ t₂ : ℝ)
 theorem ouBackwardCondDensity_def {d : ℕ} (μ₀ : Measure (Euc(d))) (t₁ t₂ : ℝ) (y x : Euc(d)) :
     ouBackwardCondDensity μ₀ t₁ t₂ y x =
       ouForwardDensity μ₀ t₁ x * ouTransitionDensity (t₂ - t₁) x y /
-        ouForwardDensity μ₀ t₂ y := rfl
+        ouForwardDensity μ₀ t₂ y := by
+  unfold ouBackwardCondDensity; rfl
 
 /-- Nonnegativity of `ouBackwardCondDensity`. -/
 theorem ouBackwardCondDensity_nonneg {d : ℕ} (μ₀ : Measure (Euc(d))) (t₁ t₂ : ℝ)
@@ -158,8 +159,10 @@ def ouBackwardCondKernel {d : ℕ} (μ₀ : Measure (Euc(d))) [IsFiniteMeasure �
       ENNReal.ofReal (ouTransitionDensity (t₂ - t₁) x y / ouForwardDensity μ₀ t₂ y),
     Measure.measurable_of_measurable_coe _ fun s hs ↦ by
       classical
-      have hm_den : Measurable (ouForwardDensity μ₀ t₂) :=
-        (measurable_ouTransitionDensity_pair t₂).stronglyMeasurable.integral_prod_left.measurable
+      have hm_den : Measurable (ouForwardDensity μ₀ t₂) := by
+        rw [ouForwardDensity_def]
+        exact (measurable_ouTransitionDensity_pair t₂).stronglyMeasurable
+          |>.integral_prod_left.measurable
       have hm : Measurable (fun p : Euc(d) × Euc(d) ↦ if p.1 ∈ s then ENNReal.ofReal
           (ouTransitionDensity (t₂ - t₁) p.1 p.2 / ouForwardDensity μ₀ t₂ p.2) else 0) :=
         Measurable.ite (hs.preimage measurable_fst)
@@ -178,7 +181,8 @@ theorem ouBackwardCondKernel_apply {d : ℕ} (μ₀ : Measure (Euc(d))) [IsFinit
     (t₁ t₂ : ℝ) (y : Euc(d)) :
     ouBackwardCondKernel μ₀ t₁ t₂ y =
       (ouForwardMeasure μ₀ t₁).withDensity fun x ↦
-        ENNReal.ofReal (ouTransitionDensity (t₂ - t₁) x y / ouForwardDensity μ₀ t₂ y) := rfl
+        ENNReal.ofReal (ouTransitionDensity (t₂ - t₁) x y / ouForwardDensity μ₀ t₂ y) := by
+  unfold ouBackwardCondKernel; rfl
 
 /-- `ouBackwardCondKernel μ₀ t₁ t₂` is a Markov kernel for `0 ≤ t₁ < t₂` and `μ₀ ≠ 0`. -/
 theorem isMarkovKernel_ouBackwardCondKernel {d : ℕ} (μ₀ : Measure (Euc(d))) [IsFiniteMeasure μ₀]
@@ -400,7 +404,8 @@ def ouDoobWeight {d : ℕ} (μ₀ : Measure (Euc(d))) (T_star s : ℝ) (z : Euc(
 /-- Definitional unfolding of `ouDoobWeight`. -/
 theorem ouDoobWeight_def {d : ℕ} (μ₀ : Measure (Euc(d))) (T_star s : ℝ) (z : Euc(d)) :
     ouDoobWeight μ₀ T_star s z =
-      ouForwardDensity μ₀ (T_star - s) z / multivariateGaussianPDFReal (0 : Euc(d)) 1 z := rfl
+      ouForwardDensity μ₀ (T_star - s) z / multivariateGaussianPDFReal (0 : Euc(d)) 1 z := by
+  unfold ouDoobWeight; rfl
 
 /-- Space-time harmonicity of `ouDoobWeight` under the forward Ornstein--Uhlenbeck semigroup
 `ouSemigroupOp` for `s₁ ≤ s₂ < T_star`:
@@ -444,7 +449,8 @@ theorem ouReverseCondDensity_def {d : ℕ} (μ₀ : Measure (Euc(d))) (T_star s�
       if 0 ≤ s₁ ∧ s₁ < s₂ ∧ s₂ ≤ T_star then
         (ouDoobWeight μ₀ T_star s₂ x / ouDoobWeight μ₀ T_star s₁ y) *
           ouTransitionDensity (s₂ - s₁) y x
-      else 0 := rfl
+      else 0 := by
+  unfold ouReverseCondDensity; rfl
 
 /-- Evaluation of `ouReverseCondDensity` on the reverse-time simplex `0 ≤ s₁ < s₂ ≤ T_star`. -/
 theorem ouReverseCondDensity_of_lt {d : ℕ} (μ₀ : Measure (Euc(d))) {T_star s₁ s₂ : ℝ}
@@ -486,8 +492,9 @@ def ouReverseKernel {d : ℕ} (μ₀ : Measure (Euc(d))) [IsFiniteMeasure μ₀]
         classical
         have hm_F : Measurable (multivariateGaussianPDFReal (0 : Euc(d)) 1) :=
           measurable_multivariateGaussianPDFReal (0 : Euc(d)) 1
-        have hm_den : Measurable (ouForwardDensity μ₀ (T_star - s₁)) :=
-          (measurable_ouTransitionDensity_pair (T_star - s₁)).stronglyMeasurable
+        have hm_den : Measurable (ouForwardDensity μ₀ (T_star - s₁)) := by
+          rw [ouForwardDensity_def]
+          exact (measurable_ouTransitionDensity_pair (T_star - s₁)).stronglyMeasurable
             |>.integral_prod_left.measurable
         have hm_td : Measurable (fun p : Euc(d) × Euc(d) ↦
             ouTransitionDensity (s₂ - s₁) p.2 p.1) := by

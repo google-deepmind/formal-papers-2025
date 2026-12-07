@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # One-Sided KKT Cone Monotonicity (`inn_pd_ineq`)
 
-Formalization of Lemma `\label{inn_pd_ineq}` from Kumar & Haupt, `arXiv:2502.15952v1`.
+Formalization of Lemma `\label{inn_pd_ineq}` from Kumar & Haupt, `arXiv:2502.15952v3`.
 
 ## Main declarations
 

@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Frank E. Curtis, Shima Dezfulian, Andreas
    Waechter, "An interior-point algorithm for continuous nonlinearly constrained optimization
-   with noisy function and derivative evaluations", arXiv:2502.11302,
+   with noisy function and derivative evaluations", arXiv:2502.11302 (v1),
    https://arxiv.org/abs/2502.11302, DOI: https://doi.org/10.1007/s10107-026-02433-2. Original
-   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import Papers.arxiv_2502_11302.ErrorBounds
 
 Formalizes the continuous normal-step perturbation formula `epsVFormula` and the per-step
 variational bound `norm_vBar_sub_v_le_of_bounds` covering all four zero/nonzero combinations of
-`J_k^T c_k` and `J̄_k^T c̄_k` (`Lemma \ref{lemma.ub_epskv}`, `\eqref{eq.eps_v}`).
+`J_k^T c_k` and `J̄_k^T c̄_k` (`Lemma 4.5`, `body.tex:506-511`).
 
 ## Main declarations
 
@@ -28,8 +28,8 @@ variational bound `norm_vBar_sub_v_le_of_bounds` covering all four zero/nonzero 
 
 ## Source correspondence
 
-* `body.tex`, `Lemma \ref{lemma.ub_epskv}` (`\eqref{eq.ub_epskv}`,
-  `\eqref{eq.eps_v}`, `body.tex:409-513`).
+* `body.tex`, `Lemma 4.5` (`(30)`,
+  `body.tex:506-511`, `body.tex:409-513`).
 
 ## Formalization notes
 
@@ -37,7 +37,7 @@ variational bound `norm_vBar_sub_v_le_of_bounds` covering all four zero/nonzero 
   `epsVFormula` takes `max` with `ω * (JSup * epsC + (cISup + sSup + epsC) * epsJ)`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set
 open scoped BigOperators InnerProductSpace Matrix.Norms.L2Operator MatrixOrder Topology
@@ -175,7 +175,7 @@ private lemma norm_sub_div_mul_norm_le {E : Type*} [NormedAddCommGroup E] (x y :
 
 end Helpers
 
-/-! ### 2. `epsVFormula` and Uniform Normal-Step Perturbation (`Lemma \ref{lemma.ub_epskv}`) -/
+/-! ### 2. `epsVFormula` and Uniform Normal-Step Perturbation (`Lemma 4.5`) -/
 
 section NormalStepPerturbation
 
@@ -205,7 +205,7 @@ theorem epsVFormula_def (ω cISup sSup JSup σBarJ σJ epsC epsJ : ℝ) :
       let epsT2 := ω * Real.sqrt σBarJ *
         (gErr + (JSup * cBarSup + gErr) * Real.sqrt σJ * Real.sqrt gramErr)
       max (epsJ * ω * Real.sqrt σBarJ * (JSup * cBarSup) + (JSup + epsJ) * (epsT1 + epsT2))
-        (ω * gErr) := rfl
+        (ω * gErr) := by rfl
 
 /-- Nonnegativity of `epsVFormula` when all parameters are nonnegative. -/
 theorem epsVFormula_nonneg {ω cISup sSup JSup σBarJ σJ epsC epsJ : ℝ}

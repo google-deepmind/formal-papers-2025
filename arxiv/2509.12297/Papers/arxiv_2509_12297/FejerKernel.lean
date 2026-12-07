@@ -54,7 +54,7 @@ vertical strip bounds.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_12297
 
@@ -66,7 +66,7 @@ open scoped Topology
 /-- The Fejér divisor-filter kernel $F(z, i) = \sum_{|k| < i} (i - |k|) e^{2\pi i k z / i}$,
 yielding `0` at `i = 0`, `1` at `i = 1`, and $i + 2\sum_{k=1}^{i-1} (i - k)\cos(2\pi k z / i)$
 for $i \ge 2$. -/
-noncomputable def fejerKernel (z : ℂ) (i : ℕ) : ℂ :=
+@[expose] noncomputable def fejerKernel (z : ℂ) (i : ℕ) : ℂ :=
   ∑ k ∈ Finset.Ioo (-(i : ℤ)) i,
     (((i - k.natAbs : ℕ) : ℝ) : ℂ) * Complex.exp (2 * (π : ℂ) * I * (k : ℂ) * z / (i : ℂ))
 
@@ -79,7 +79,7 @@ theorem fejerKernel_def (z : ℂ) (i : ℕ) :
 
 /-- The normalized Fejér divisor filter $\phi_i(z) = F(z, i) / i^2$ (taking value `0` at
 `i = 0` and `1` at `i = 1`). -/
-noncomputable def fejerTerm (z : ℂ) (i : ℕ) : ℂ :=
+@[expose] noncomputable def fejerTerm (z : ℂ) (i : ℕ) : ℂ :=
   fejerKernel z i / (i : ℂ) ^ 2
 
 /-- Definitional unfolding of `fejerTerm`. -/
@@ -88,7 +88,7 @@ theorem fejerTerm_def (z : ℂ) (i : ℕ) :
 
 /-- The limiting baseline kernel $\phi_\infty(z) = (\mathrm{sinc}(\pi z))^2$, with
 $\phi_\infty(0) = 1$. -/
-noncomputable def fejerInf (z : ℂ) : ℂ :=
+@[expose] noncomputable def fejerInf (z : ℂ) : ℂ :=
   (PaperLib.Complex.sinc ((π : ℂ) * z)) ^ 2
 
 /-- Definitional unfolding of `fejerInf`. -/

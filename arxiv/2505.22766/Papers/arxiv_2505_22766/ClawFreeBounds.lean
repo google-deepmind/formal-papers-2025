@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paula M. S. Fialho, Aldo Procacci, "On the
-   independent set polynomial of graphs and claw-free graphs", arXiv:2505.22766 (v1),
+   independent set polynomial of graphs and claw-free graphs", arXiv:2505.22766 (v2),
    https://arxiv.org/abs/2505.22766. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ specialization (Corollary 2.1), the triangle-free specialization, the claw-free 
 and root bounds in terms of the maximum neighborhood independent-pair count `Φ` (Theorem 2.2),
 the Mantel-based maximum-degree bound (Corollary 2.3), and the parameter comparison with the
 Leake–Ryder bound from Paula M. S. Fialho and Aldo Procacci, *"On the independent set polynomial
-of graphs and claw-free graphs"* (arXiv:2505.22766v1), under standard Lean axioms.
+of graphs and claw-free graphs"* (arXiv:2505.22766v2), under standard Lean axioms.
 
 It also includes the counterexample on `K₂` (`⊤ : SimpleGraph (Fin 2)`) demonstrating that when
 `Φ = 0`, the closed-disk bound `|z| ≤ 1 / (Δ + 1 + 2 √Φ)` fails on the boundary `z = -1/2`

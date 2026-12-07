@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2505.06360`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Further remarks on $z$-ideals of semirings** by Ahmed Maatallah and
 Amartya Goswami.
 
@@ -7,7 +9,7 @@ Amartya Goswami.
 
 - **Title**: Further remarks on $z$-ideals of semirings
 - **Authors**: Ahmed Maatallah, Amartya Goswami
-- **Source**: [arXiv:2505.06360](https://arxiv.org/abs/2505.06360) (`arXiv:2505.06360`, dated
+- **Source**: [arXiv:2505.06360v1](https://arxiv.org/abs/2505.06360) (`arXiv:2505.06360`, dated
   2025-05-09, `paper.tex`, as recorded in
   `SOURCE_LICENSE.txt`)
 - **Copyright**: Copyright © 2025 Ahmed Maatallah, Amartya Goswami (retained under the source

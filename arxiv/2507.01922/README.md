@@ -1,5 +1,7 @@
 # Efficient Stochastic Simulation of Gene Regulatory Networks Using Hybrid Models of Transcriptional Bursting (`arXiv:2507.01922v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete, `sorry`-free Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the mathematical model, exact thinning simulation algorithm, Dyson expansion, Markov transition semigroup, and infinitesimal generator identification in:
 
 > Mathilde Gaillard, Ulysse Herbach, *Efficient stochastic simulation of gene regulatory networks using hybrid models of transcriptional bursting*, `arXiv:2507.01922v3` ([https://arxiv.org/abs/2507.01922](https://arxiv.org/abs/2507.01922)), DOI: [10.1007/978-3-032-01436-8_7](https://doi.org/10.1007/978-3-032-01436-8_7).

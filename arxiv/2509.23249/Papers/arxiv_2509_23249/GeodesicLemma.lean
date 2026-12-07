@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir Fanaskov, Vladislav Trifonov,
    Alexander Rudikov, Ekaterina Muravleva, Ivan Oseledets, "Deep Learning for Subspace
-   Regression", arXiv:2509.23249 (v1), https://arxiv.org/abs/2509.23249. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Regression", arXiv:2509.23249 (v4), https://arxiv.org/abs/2509.23249. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -38,12 +38,12 @@ literal `"unless ‖A'(t)‖_F^2 ≠ 0"` wording in `subreg.tex:432`.
 
 ## Source correspondence
 
-* Appendix B (`subreg.tex:429-473`, Lemma 1 `\label{le:geodesic_embedding}`):
+* Appendix B (`subreg.tex:429-473`, Lemma 1):
   `exists_orthonormal_compl_cols`, `lemma1_geodesic_embedding`.
 
 ## Formalization notes
 
-* `subreg.tex:432` (`arXiv:2509.23249v1`) writes `"inequality is strict unless ‖A'(t)‖_F^2 ≠ 0"`
+* `subreg.tex:432` (`arXiv:2509.23249v4`) writes `"inequality is strict unless ‖A'(t)‖_F^2 ≠ 0"`
   where `"if ‖A'(t)‖_F^2 ≠ 0"` (or `"unless ‖A'(t)‖_F^2 = 0"`) is intended. When
   `‖A'(t)‖_F^2 = 0` (`lemma1_constant_curve_counterexample`), `‖B'(t)‖_F^2 < 0` is impossible.
 -/

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luca Cassia, Kiril Hristov, "Constant maps
-   in equivariant topological strings and geometric modeling of fluxes", arXiv:2502.20444 (v1),
-   https://arxiv.org/abs/2502.20444v1, DOI: https://doi.org/10.1088/1751-8121/ae22ac. Original
+   in equivariant topological strings and geometric modeling of fluxes", arXiv:2502.20444 (v4),
+   https://arxiv.org/abs/2502.20444v4, DOI: https://doi.org/10.1088/1751-8121/ae22ac. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
 /-! # Calabi–Yau Cones and Resolutions: Local $\mathbb{P}^{n-1}$, Conifold, and $M^{1,1,1}$
 
 Formalizes Sections 4.1–4.3 of Luca Cassia and Kiril Hristov, *Constant maps in equivariant
-topological strings and geometric modeling of fluxes* (`arXiv:2502.20444v1`): local
+topological strings and geometric modeling of fluxes* (`arXiv:2502.20444v4`): local
 $\mathbb{P}^{n-1}$ ($K_{\mathbb{P}^{n-1}}$, positive and negative chambers, fan cokernel, Lagrange
 collapse to $\frac{1}{n}\mathbb{V}_{\mathbb{C}^n}$, chamber independence, mesonic constraint
 $\epsilon_{n+1}=0$, and constant maps with exceptions at $(n=2,\mathfrak{g}=1)$ and
@@ -46,7 +46,7 @@ $(n=3,\mathfrak{g}\ge 2)$), the resolved conifold, and the cone over $M^{1,1,1}$
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2502.20444v1`, Sections 4.1–4.3, lines
+- `main.tex` (`arXiv:2502.20444v4`, Sections 4.1–4.3, lines
   1173–1419): `\label{eq:locPnreducedvars}`,
   `\label{eq:conifoldmesonic}`.
 

@@ -1,11 +1,13 @@
-# Formalization of `arXiv:2511.07684v1` — Nemytskii Neural Operator
+# Formalization of `arXiv:2511.07684v2` — Nemytskii Neural Operator
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Nemytskii neural operator: a nonlinear model reduction method for parametrized partial differential equations*
 - **Author(s)**: Jingye Li, Alex Bespalov, Jinglai Li
 - **Copyright**: Copyright © 2026 Jingye Li, Alex Bespalov, Jinglai Li (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.07684 (`arXiv:2511.07684`, pinned version `arXiv:2511.07684v1`, submitted `2026-03-02`); arXiv math.NA (2026)
+- **Source**: https://arxiv.org/abs/2511.07684 (`arXiv:2511.07684`, pinned version `arXiv:2511.07684v2`, submitted `2026-03-02`); arXiv math.NA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -24,7 +26,7 @@ All declarations in `Papers/arxiv-2511.07684/` live inside `namespace Papers.arx
 
 ## Source-to-Lean Correspondence
 
-| Paper Reference (`arXiv:2511.07684v1`) | Lean Declaration(s) | Module |
+| Paper Reference (`arXiv:2511.07684v2`) | Lean Declaration(s) | Module |
 | :--- | :--- | :--- |
 | §2.1, Eqs. `(2.1)`–`(2.5)` (Weak PDE & Galerkin) | `IsWeakSolution`, `galerkinAnsatz`, `galerkin_iff_basis_test` | `Preliminaries.lean` |
 | §2.2–§2.3, Eqs. `(2.6)`–`(2.13)`, $L_{\mathrm{RB}}$ | `solutionManifold`, `snapshotMatrix`, `podBasis`, `rbAnsatz`, `IsRbGalerkinSolution`, `nonIntrusiveRbLoss` | `Preliminaries.lean` |
@@ -41,9 +43,9 @@ All declarations in `Papers/arxiv-2511.07684/` live inside `namespace Papers.arx
 
 ## Formalization Notes
 
-### Clarified Source Hypotheses and Discrepancies (`arXiv:2511.07684v1`)
+### Clarified Source Hypotheses and Discrepancies (`arXiv:2511.07684v2`)
 
-This section documents three boundary hypotheses and a printed benchmark formula discrepancy identified in the compiled LaTeX source of Jingye Li, Alex Bespalov, and Jinglai Li, *Nemytskii neural operator: a nonlinear model reduction method for parametrized partial differential equations* (`arXiv:2511.07684v1`, submitted `2026-03-02`), together with the repaired hypotheses used in the Lean 4 formalization and compiling counterexample witnesses in `namespace Papers.arxiv_2511_07684`.
+This section documents three boundary hypotheses and a printed benchmark formula discrepancy identified in the compiled LaTeX source of Jingye Li, Alex Bespalov, and Jinglai Li, *Nemytskii neural operator: a nonlinear model reduction method for parametrized partial differential equations* (`arXiv:2511.07684v2`, submitted `2026-03-02`), together with the repaired hypotheses used in the Lean 4 formalization and compiling counterexample witnesses in `namespace Papers.arxiv_2511_07684`.
 
 ---
 

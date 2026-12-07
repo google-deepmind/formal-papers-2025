@@ -277,7 +277,7 @@ theorem mem_pixelSquare_iff (d : Discretization) (i j : Fin d.Nx)
     x ∈ d.pixelSquare i j ↔
       |x.ofLp 0 - (d.pixelCenter i j).ofLp 0| ≤ d.δx / 2 ∧
       |x.ofLp 1 - (d.pixelCenter i j).ofLp 1| ≤ d.δx / 2 := by
-  rw [pixelSquare_def]; exact Iff.rfl
+  rw [pixelSquare_def d]; exact Iff.rfl
 
 /-- Open interior of the spatial pixel $X_{ij}$. -/
 noncomputable def pixelOpenSquare (d : Discretization) (i j : Fin d.Nx) :
@@ -296,7 +296,7 @@ theorem mem_pixelOpenSquare_iff (d : Discretization) (i j : Fin d.Nx)
     x ∈ d.pixelOpenSquare i j ↔
       |x.ofLp 0 - (d.pixelCenter i j).ofLp 0| < d.δx / 2 ∧
       |x.ofLp 1 - (d.pixelCenter i j).ofLp 1| < d.δx / 2 := by
-  rw [pixelOpenSquare_def]; exact Iff.rfl
+  rw [pixelOpenSquare_def d]; exact Iff.rfl
 
 /-- Pixel basis function $u_{ij} = \chi_{X_{ij}} - \frac{1}{2}\chi_{\partial X_{ij}}$. -/
 noncomputable def pixelBasis (d : Discretization) (i j : Fin d.Nx)
@@ -503,15 +503,15 @@ lemma pixelWeight_def (d : Discretization) (t : ℝ) :
 @[simp]
 theorem pixelWeight_neg (d : Discretization) (t : ℝ) :
     pixelWeight d (-t) = pixelWeight d t := by
-  simp [pixelWeight_def]
+  simp [pixelWeight_def d]
 
 theorem pixelWeight_nonneg (d : Discretization) (t : ℝ) :
     0 ≤ pixelWeight d t := by
-  rw [pixelWeight_def]; exact mul_nonneg (by positivity) (le_max_right _ _)
+  rw [pixelWeight_def d]; exact mul_nonneg (by positivity) (le_max_right _ _)
 
 theorem pixelWeight_eq_zero_of_le_abs (d : Discretization) {t : ℝ} (ht : d.δs ≤ |t|) :
     pixelWeight d t = 0 := by
-  rw [pixelWeight_def, max_eq_right (by linarith), mul_zero]
+  rw [pixelWeight_def d, max_eq_right (by linarith), mul_zero]
 
 /-! ### Definition 2: Convolutional Radon transform and backprojection (point-level) -/
 

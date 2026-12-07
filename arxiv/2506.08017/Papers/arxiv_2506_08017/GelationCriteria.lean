@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Criteria for Gelation in the Smoluchowski Coagulation Equation
 
 This module formalizes Theorems 6.1 and 6.2 of Section 6 ("Criteria for gelation") of Kimura and
-Miyata (`arXiv:2506.08017v2`), establishing sufficient conditions for finite-time mass loss
+Miyata (`arXiv:2506.08017v1`), establishing sufficient conditions for finite-time mass loss
 (gelation) of weak solutions via the generalized moment method, both for general $\mu \ge 0$ and
 with the explicit gelation-time bound when $\mu = 0$.
 

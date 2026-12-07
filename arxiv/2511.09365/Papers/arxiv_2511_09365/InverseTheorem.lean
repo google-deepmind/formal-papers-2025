@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ben Green, Mehtaab Sawhney, "Bounds for
-   monochromatic solutions to $\{x+y,xy\}$", arXiv:2511.09365, https://arxiv.org/abs/2511.09365v1.
+   monochromatic solutions to $\{x+y,xy\}$", arXiv:2511.09365, https://arxiv.org/abs/2511.09365v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Positivity
 # Inverse Theorem for Bilinear-Product Correlations (Proposition 5.1)
 
 This module proves Proposition 5.1 (`\label{main-sec3}`, lines 532–535) of Green and Sawhney
-(`arXiv:2511.09365v1`) under standard Lean axioms, combining the Section 5.2 reduction steps
+(`arXiv:2511.09365v2`) under standard Lean axioms, combining the Section 5.2 reduction steps
 (`InverseTheoremReduction`), the refutation of Case 1 `\label{eq304a}` via `lem4point3` and Claim
 `\label{gen-avg-tau}` (`InverseTheoremClaim`), and the deduction of the local logarithmic
 $U^1$-norm bound in Case 2 `\label{eq304b}` (`InverseTheoremCaseB`).
@@ -34,7 +34,7 @@ $U^1$-norm bound in Case 2 `\label{eq304b}` (`InverseTheoremCaseB`).
 
 ## Source correspondence
 
-`sums-products-main.tex` (`arXiv:2511.09365v1`), Section 5
+`sums-products-main.tex` (`arXiv:2511.09365v2`), Section 5
 (`Proposition 5.1`, lines 532–732): `main_sec3`.
 
 ## Formalization Notes

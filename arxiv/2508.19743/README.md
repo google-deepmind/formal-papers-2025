@@ -1,6 +1,8 @@
-# Superoptimal Continued Fractions (`arXiv:2508.19743v1`)
+# Superoptimal Continued Fractions (`arXiv:2508.19743v2`)
 
-Lean 4 formalization of Slade Sanderson, *Superoptimal continued fractions*, `arXiv:2508.19743v1`,
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Slade Sanderson, *Superoptimal continued fractions*, `arXiv:2508.19743v2`,
 DOI [`10.1090/proc/17626`](https://doi.org/10.1090/proc/17626), *Proceedings of the American
 Mathematical Society*.
 
@@ -8,7 +10,7 @@ Mathematical Society*.
 
 The following notes record two exact statement discrepancies identified while formalizing the
 compiled source (`superoptimal_continued_fractions.tex`,
-`arXiv:2508.19743v1`), together with compiling counterexamples satisfying all standing assumptions
+`arXiv:2508.19743v2`), together with compiling counterexamples satisfying all standing assumptions
 of the paper and adjusted formulations in Lean 4.
 
 ### 1. Contraction Initial Convention (Definition 2.1, Theorem 2.2, line 215)
@@ -58,7 +60,7 @@ of the paper and adjusted formulations in Lean 4.
 - **Title**: *Superoptimal continued fractions*
 - **Author(s)**: Slade Sanderson
 - **Copyright**: Copyright © 2026 Slade Sanderson (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.19743 (`arXiv:2508.19743v1`); DOI:
+- **Source**: https://arxiv.org/abs/2508.19743 (`arXiv:2508.19743v2`); DOI:
   https://doi.org/10.1090/proc/17626; *Proceedings of the American Mathematical Society*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
@@ -73,7 +75,7 @@ of the paper and adjusted formulations in Lean 4.
 
 All definitions, propositions, theorems, corollaries, and worked numerical examples in the compiled
 source (`superoptimal_continued_fractions.tex`, lines 1–693,
-formalized from `arXiv:2508.19743v1`) are proved under standard Lean axioms (`propext`,
+formalized from `arXiv:2508.19743v2`) are proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), with no custom axioms or unproved hypotheses. Two compiled
 statement discrepancies (together with compiling counterexamples on genuine continued-fraction and
 Nakada-extension objects) are documented and amended in `## Formalization Notes`. No

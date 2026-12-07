@@ -1,5 +1,7 @@
 # De Bruijn Tori Without Zeros: A Field-Theoretic Perspective
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Ming Hsuan Kang and Yu Hsuan Hsieh, *De Bruijn Tori Without Zeros: A Field-Theoretic Perspective* (`arXiv:2506.19605v1`), covering all definitions, constructions, examples, lemmas, theorems, and corollaries compiled in `DeBruijn_Torus.tex`.
 
 ## Formalization Notes

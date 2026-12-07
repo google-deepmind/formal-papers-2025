@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pascal Bergsträßer, Ryan Cotterell, Anthony
-   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v1),
+   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v3),
    https://arxiv.org/abs/2510.19315. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Linarith
 /-!
 # Exponential-Space Membership of the `2^n`-Tiling Problem
 
-This module proves the upper bound of Proposition 7 (`prop:tiling`) of `arXiv:2510.19315v1`:
+This module proves the upper bound of Proposition 7 (`prop:tiling`) of `arXiv:2510.19315v3`:
 `ExpTilingProblem ∈ Cslib.Complexity.EXPSPACE encExpTilingInstance`.
 
 A row of `W = 2^n` tiles from `inst.tiles` is represented as a fixed-width bitstring of length

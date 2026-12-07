@@ -1,5 +1,7 @@
 # Improved Sublinear-time Moment Estimation using Weighted Sampling (`arXiv:2502.15333`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Improved Sublinear-time Moment Estimation using Weighted Sampling* by Anup
 Bhattacharya and Pinki Pradhan (`arXiv:2502.15333v1`), verified under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
@@ -31,15 +33,10 @@ proportional-sampling estimator achieving
 `t > 1`, which strictly improves on `Ω(n^(1 - 1/t) · ln (1 / δ) / ε²)` (uniformly over all
 `n ≥ 1` whenever `t ≥ 2`).
 
-## Refuted Key Results
-
-- **Theorem 1.2 (`main.tex:152`, `arXiv:2502.15333`) and Theorem 4.1 (`main.tex:291`, `arXiv:2502.15333`)** — claimed `Ω(n^(1 - 1/t) · ln (1 / δ) / ε²)` proportional-sampling lower bound for `t > 1`, formally refuted by `Papers.arxiv_2502_15333.refute_theorem_lower_proportional_t_ge_two` (uniform over all `n ≥ max (N₀ ε) 1` for every `t ≥ 2`) and `Papers.arxiv_2502_15333.refute_theorem_lower_proportional` (for all `t > 1`), with parameter diagnostic `Papers.arxiv_2502_15333.paper_lower_bound_n2_lt_one` (`0 < n₂ < 1` in `main.tex:307`) and standing-hypothesis non-vacuity witness `Papers.arxiv_2502_15333.nonvacuity_standing_hypotheses`. Downstream results not formalized (depend on refuted Theorem 1.2 / Theorem 4.1): the prose tightness claim `Θ(n^(1 - 1/t) · ln (1 / δ) / ε²)` for `t ≥ 2` (`main.tex:110, 150, 170`).
-- **Theorem 1.7 (`main.tex:198`, `arXiv:2502.15333`) and Theorem 5.1 (`main.tex:347`, `arXiv:2502.15333`)** — claimed `Ω(n^(1 - 1/t) · ln (1 / δ) / ε²)` hybrid-sampling lower bound for `t > 1`, formally refuted by `Papers.arxiv_2502_15333.refute_theorem_lower_hybrid_t_ge_two` (uniform over all `n ≥ max (N₀ ε) 1` for every `t ≥ 2`) and `Papers.arxiv_2502_15333.refute_theorem_lower_hybrid` (for all `t > 1`), with standing-hypothesis non-vacuity witness `Papers.arxiv_2502_15333.nonvacuity_standing_hypotheses`. Downstream results not formalized (depend on refuted Theorem 1.7 / Theorem 5.1): None.
-
 ## Formalization Notes
 
-1. **Refutation of Theorems 1.2 / 4.1 (`main.tex:152, 291`) and Theorems 1.7 / 5.1 (`main.tex:198, 347`, `arXiv:2502.15333`)**:
-   In the Section 4 lower-bound construction (`main.tex:305-308`), the count of weight-`d₂` elements
+1. **Theorems 1.2 / 4.1 (`main.tex:152, 291`) and Theorems 1.7 / 5.1 (`main.tex:198, 347`, `arXiv:2502.15333`)**:
+   In the Section 4 lower-bound construction (`main.tex:305-308`, `main.tex:307`), the count of weight-`d₂` elements
    is set to `n₂ = n · ε^((2t - 1)/(t - 1)) / (n + ε^((2t - 1)/(t - 1)))`. Because
    `(2t - 1)/(t - 1) > 2 > 0` for all `t > 1` and `ε ∈ (0, 1)`, this parameter satisfies
    `0 < n₂ < 1` (`Papers.arxiv_2502_15333.paper_lower_bound_n2_lt_one`) and cannot be realized as
@@ -53,13 +50,15 @@ proportional-sampling estimator achieving
    samples, and estimates the truncated light contribution (`w(a) < τ`) via median-of-means in
    `O((n^(1 - 1/t) / ε^(2/t)) · ln (1 / δ))` samples. Combined with `O((√n / ε) · ln (1 / δ))`
    samples for `W̃`, this yields `o(n^(1 - 1/t) · ln (1 / δ) / ε²)` proportional (and hence also
-   hybrid) samples, formally refuting both Theorem 1.2 / 4.1
-   (`Papers.arxiv_2502_15333.refute_theorem_lower_proportional_t_ge_two`,
-   `Papers.arxiv_2502_15333.refute_theorem_lower_proportional`) and Theorem 1.7 / 5.1
-   (`Papers.arxiv_2502_15333.refute_theorem_lower_hybrid_t_ge_two`,
-   `Papers.arxiv_2502_15333.refute_theorem_lower_hybrid`), alongside the unconditional
+   hybrid) samples, formally negating both Theorem 1.2 / 4.1
+   (`Papers.arxiv_2502_15333.refute_theorem_lower_proportional_t_ge_two`, uniform over all `n ≥ max (N₀ ε) 1` for every `t ≥ 2`, and
+   `Papers.arxiv_2502_15333.refute_theorem_lower_proportional`, for all `t > 1`) and Theorem 1.7 / 5.1
+   (`Papers.arxiv_2502_15333.refute_theorem_lower_hybrid_t_ge_two`, uniform over all `n ≥ max (N₀ ε) 1` for every `t ≥ 2`, and
+   `Papers.arxiv_2502_15333.refute_theorem_lower_hybrid`, for all `t > 1`), alongside the unconditional
    standing-hypothesis non-vacuity witness
    `Papers.arxiv_2502_15333.nonvacuity_standing_hypotheses`.
+   Downstream results not formalized (depend on Theorem 1.2 / Theorem 4.1): the prose tightness claim `Θ(n^(1 - 1/t) · ln (1 / δ) / ε²)` for `t ≥ 2` (`main.tex:110, 150, 170`).
+   Downstream results not formalized (depend on Theorem 1.7 / Theorem 5.1): None.
 2. **Valid integer construction for Theorem 1.6 / Theorem 6.2 (`main.tex:191, 374, 380-381`, `arXiv:2502.15333`)**:
    The Section 6 proof (`main.tex:380-381`) likewise sets
    `n₂ = n · (3ε)^((2t - 1)/(t - 1)) / (n + (3ε)^((2t - 1)/(t - 1)))`, which satisfies

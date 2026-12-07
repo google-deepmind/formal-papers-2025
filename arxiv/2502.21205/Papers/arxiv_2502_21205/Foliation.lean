@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Gian Paolo Leonardi and Giacomo Vianello, "Stability of axial free-boundary hyperplanes in
-circular cones", arXiv:2502.21205, https://arxiv.org/abs/2502.21205 (DOI:
+circular cones", arXiv:2502.21205v3, https://arxiv.org/abs/2502.21205 (DOI:
 https://doi.org/10.1007/s00526-025-03145-9). Original paper copyright (c) 2025 the authors,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,7 +17,7 @@ import TauCeti.Analysis.InnerProductSpace.NormDet
 import TauCeti.MeasureTheory.Measure.Haar.Lipschitz
 
 /-!
-# Foliation Curves, Deformation Flow, Area Formula, and Lower-Right Variations (`arXiv:2502.21205`)
+# Foliation Curves, Deformation Flow, Area Formula, and Variations (`arXiv:2502.21205v3`)
 
 Constructs the parametric foliation curves `Γ_x` of a Lipschitz epigraph `Ω` (`foliationCurve`),
 proves their foliation, disjointness, boundary invariance, and Lipschitz properties, defines the
@@ -64,20 +64,20 @@ first and second lower-right variation identities relating `A[f](t)` and `𝒜[f
 ## Source correspondence
 
 * `ArXiv_resub_14_09_25.tex`:
-  * Section 2.1, `\label{lem:propGamma}`:
+  * Section 2.1, Lemma 2.1 (`ArXiv_resub_14_09_25.tex:234–242`):
     `Papers.arxiv_2502_21205.foliationCurve`, `Papers.arxiv_2502_21205.foliationCurve_zero`,
     `Papers.arxiv_2502_21205.foliationCurve_mem_closure_epigraph`,
     `Papers.arxiv_2502_21205.foliationCurve_disjoint`,
     `Papers.arxiv_2502_21205.foliationCurve_mem_frontier_iff`,
     `Papers.arxiv_2502_21205.lipschitzWith_foliationCurve`,
     `Papers.arxiv_2502_21205.biUnion_range_foliationCurve`.
-  * Section 2.2, `\label{eq:area_Jac}`:
+  * Section 2.2, Eq. (2.5) (`ArXiv_resub_14_09_25.tex:293–295`):
     `Papers.arxiv_2502_21205.deformationFlow`,
     `Papers.arxiv_2502_21205.flowJacobian_zero_time`,
     `Papers.arxiv_2502_21205.deformedSlice`, `Papers.arxiv_2502_21205.deformedArea`,
     `Papers.arxiv_2502_21205.deformedArea_eq_integral`,
     `Papers.arxiv_2502_21205.deformedArea_eq_integral_sliceSupport`.
-  * Section 2.2 & Section 3 (`\lowD`, `\lowDd`, `\lowDs`, `\cA[f]`):
+  * Section 2.2 & Section 3 (lower-right first and second variations, `𝒜[f]`):
     `Papers.arxiv_2502_21205.lowerRightDeriv`,
     `Papers.arxiv_2502_21205.lowerRightSecondDeriv`,
     `Papers.arxiv_2502_21205.squaredArea`,
@@ -88,7 +88,7 @@ first and second lower-right variation identities relating `A[f](t)` and `𝒜[f
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Measure Set TopologicalSpace Filter Function Module
 open scoped NNReal ENNReal Topology
@@ -110,7 +110,7 @@ def foliationCurve (ω : EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
 theorem foliationCurve_def (ω : EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
     (x : EuclideanSpace ℝ (Fin (d + 1))) (t : ℝ) :
     foliationCurve ω x t =
-      mkAmbient (sliceHoriz x) (sliceVert x + ω (sliceHoriz x) t - ω (sliceHoriz x) 0) t :=
+      mkAmbient (sliceHoriz x) (sliceVert x + ω (sliceHoriz x) t - ω (sliceHoriz x) 0) t := by
   rfl
 
 @[simp, grind =]
@@ -389,7 +389,7 @@ section DeformationFlow
 
 variable {d : ℕ}
 
-/-! ### Deformation flow `Φ[f]`, Jacobian, and area formula (`eq:Phi`–`eq:area_Jac`) -/
+/-! ### Deformation flow `Φ[f]`, Jacobian, and area formula (Eqs. (2.3)–(2.5)) -/
 
 /-- One-parameter deformation flow `Φ[f](x, t) = Γ_x(t f(x))`. -/
 def deformationFlow (ω : EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
@@ -401,7 +401,7 @@ def deformationFlow (ω : EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
 theorem deformationFlow_def (ω : EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
     (f : EuclideanSpace ℝ (Fin (d + 1)) → ℝ)
     (x : EuclideanSpace ℝ (Fin (d + 1))) (t : ℝ) :
-    deformationFlow ω f x t = foliationCurve ω x (t * f x) :=
+    deformationFlow ω f x t = foliationCurve ω x (t * f x) := by
   rfl
 
 @[simp, grind =]
@@ -538,7 +538,7 @@ noncomputable def flowJacobian (ω : EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
 theorem flowJacobian_def (ω : EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
     (f : EuclideanSpace ℝ (Fin (d + 1)) → ℝ)
     (x : EuclideanSpace ℝ (Fin (d + 1))) (t : ℝ) :
-    flowJacobian ω f x t = (fderiv ℝ (fun y ↦ deformationFlow ω f y t) x).normDet :=
+    flowJacobian ω f x t = (fderiv ℝ (fun y ↦ deformationFlow ω f y t) x).normDet := by
   rfl
 
 theorem flowJacobian_nonneg (ω : EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
@@ -559,7 +559,8 @@ theorem flowJacobian_eq_sqrt_det_gram (ω : EuclideanSpace ℝ (Fin d) → ℝ �
   rw [← Real.sqrt_sq (flowJacobian_nonneg ω f x t), flowJacobian_def]
   exact congrArg Real.sqrt hsq
 
-/-- Identity `\label{eq:idJA}`: at `t = 0`, `J[f](x, 0) = 1` for all `x`. -/
+/-- Identity (2.4) (`ArXiv_resub_14_09_25.tex:285–286`):
+at `t = 0`, `J[f](x, 0) = 1` for all `x`. -/
 @[simp]
 theorem flowJacobian_zero_time (ω : EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
     (f : EuclideanSpace ℝ (Fin (d + 1)) → ℝ)
@@ -568,7 +569,8 @@ theorem flowJacobian_zero_time (ω : EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
   have hfn : (fun y ↦ deformationFlow ω f y 0) = embedSliceL d := by
     ext y
     simp
-  rw [flowJacobian_def, hfn, (embedSliceL d).hasFDerivAt.fderiv]
+  have hlin : (embedSliceL d).toLinearMap = (embedSliceₗᵢ d).toLinearMap := by ext x; simp
+  rw [flowJacobian_def, hfn, (embedSliceL d).hasFDerivAt.fderiv, hlin]
   exact (embedSliceₗᵢ d).normDet_eq_one
 
 /-- Outside `sliceSupport ω f` inside the open slice `axialSlice ω`, `J[f](x, t) = 1`. -/
@@ -579,7 +581,8 @@ theorem flowJacobian_eq_one_of_notMem_sliceSupport {ω : EuclideanSpace ℝ (Fin
   have hev : (fun y ↦ deformationFlow ω f y t) =ᶠ[𝓝 x] embedSliceL d := by
     filter_upwards [eventuallyEq_zero_of_notMem_sliceSupport hω hx] with y hy
     rw [deformationFlow_eq_of_eq_zero hy t, embedSliceL_apply]
-  rw [flowJacobian_def, Filter.EventuallyEq.fderiv_eq hev, (embedSliceL d).hasFDerivAt.fderiv]
+  have hlin : (embedSliceL d).toLinearMap = (embedSliceₗᵢ d).toLinearMap := by ext x; simp
+  rw [flowJacobian_def, Filter.EventuallyEq.fderiv_eq hev, (embedSliceL d).hasFDerivAt.fderiv, hlin]
   exact (embedSliceₗᵢ d).normDet_eq_one
 
 /-- The deformed slice `Σ_t[f] = Φ[f](Σ, t)`. -/
@@ -591,7 +594,7 @@ def deformedSlice (ω : EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
 /-- Definitional equation for `deformedSlice`. -/
 theorem deformedSlice_def (ω : EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
     (f : EuclideanSpace ℝ (Fin (d + 1)) → ℝ) (t : ℝ) :
-    deformedSlice ω f t = (fun x ↦ deformationFlow ω f x t) '' axialSlice ω :=
+    deformedSlice ω f t = (fun x ↦ deformationFlow ω f x t) '' axialSlice ω := by
   rfl
 
 /-- Deformed area `A[f](t) = ℋ^n(Φ[f](Σ ∩ spt(f), t))`. -/
@@ -604,7 +607,7 @@ noncomputable def deformedArea (ω : EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
 theorem deformedArea_def (ω : EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
     (f : EuclideanSpace ℝ (Fin (d + 1)) → ℝ) (t : ℝ) :
     deformedArea ω f t = (μHE[d + 1] ((fun x ↦ deformationFlow ω f x t) ''
-      (axialSlice ω ∩ sliceSupport ω f))).toReal :=
+      (axialSlice ω ∩ sliceSupport ω f))).toReal := by
   rfl
 
 private theorem continuous_uncurry_of_lipschitzWith {ω : EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
@@ -697,7 +700,8 @@ theorem euclideanHausdorffMeasure_deformedSlice_inter_support_eq_lintegral
       ∫⁻ x in axialSlice ω ∩ sliceSupport ω f, ENNReal.ofReal (flowJacobian ω f x t) :=
   (areaFormula_aux hω hf_lip hf_supp t).2
 
-/-- Area formula `\label{eq:area_Jac}` on `axialSlice ω ∩ sliceSupport ω f`:
+/-- Area formula (2.5) (`ArXiv_resub_14_09_25.tex:293–295`) on
+`axialSlice ω ∩ sliceSupport ω f`:
 `A[f](t) = ∫ x in axialSlice ω ∩ sliceSupport ω f, J[f](x, t)`. -/
 theorem deformedArea_eq_integral {ω : EuclideanSpace ℝ (Fin d) → ℝ → ℝ} {K L : ℝ≥0}
     (hω : LipschitzWith K
@@ -725,7 +729,7 @@ theorem deformedArea_zero (ω : EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
   rw [deformedArea_def, himg, isometry_embedSlice.euclideanHausdorffMeasure_image,
     EuclideanSpace.euclideanHausdorffMeasure_eq_volume, measureReal_def]
 
-/-- Area formula `\label{eq:area_Jac}` on `sliceSupport ω f`:
+/-- Area formula (2.5) (`ArXiv_resub_14_09_25.tex:293–295`) on `sliceSupport ω f`:
 `A[f](t) = ∫ x in sliceSupport ω f, J[f](x, t)`. -/
 theorem deformedArea_eq_integral_sliceSupport {ω : EuclideanSpace ℝ (Fin d) → ℝ → ℝ} {K L : ℝ≥0}
     (hω : LipschitzWith K
@@ -774,19 +778,19 @@ noncomputable def squaredArea (ω : EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
 /-- Definitional equation for `lowerRightDeriv`. -/
 theorem lowerRightDeriv_def (g : ℝ → ℝ) :
     lowerRightDeriv g =
-      Filter.liminf (fun t ↦ (((g t - g 0) / t : ℝ) : EReal)) (𝓝[>] (0 : ℝ)) :=
+      Filter.liminf (fun t ↦ (((g t - g 0) / t : ℝ) : EReal)) (𝓝[>] (0 : ℝ)) := by
   rfl
 
 /-- Definitional equation for `lowerRightSecondDeriv`. -/
 theorem lowerRightSecondDeriv_def (g : ℝ → ℝ) :
     lowerRightSecondDeriv g =
-      (2 : EReal) * Filter.liminf (fun t ↦ (((g t - g 0) / t ^ 2 : ℝ) : EReal)) (𝓝[>] (0 : ℝ)) :=
+      (2 : EReal) * Filter.liminf (fun t ↦ (((g t - g 0) / t ^ 2 : ℝ) : EReal)) (𝓝[>] (0 : ℝ)) := by
   rfl
 
 /-- Definitional equation for `squaredArea`. -/
 theorem squaredArea_def (ω : EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
     (f : EuclideanSpace ℝ (Fin (d + 1)) → ℝ) (s : ℝ) :
-    squaredArea ω f s = deformedArea ω f (Real.sqrt s) :=
+    squaredArea ω f s = deformedArea ω f (Real.sqrt s) := by
   rfl
 
 @[simp]
@@ -839,7 +843,7 @@ theorem lowerRightSecondDeriv_eq_two_mul_lowerRightDeriv_sqrt (g : ℝ → ℝ) 
     lowerRightSecondDeriv g = (2 : EReal) * lowerRightDeriv (fun s ↦ g (Real.sqrt s)) := by
   rw [lowerRightSecondDeriv_def, liminf_sq_eq_liminf_sqrt]
 
-/-- Identity `\underline{\partial_t}^2 A[f](0⁺) = 2 \underline{\partial_s} 𝒜[f](0⁺)`. -/
+/-- Identity `∂_t^{2,+} A[f](0⁺) = 2 ∂_s⁺ 𝒜[f](0⁺)`. -/
 theorem lowerRightSecondDeriv_deformedArea_eq_two_mul_lowerRightDeriv_squaredArea
     (ω : EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
     (f : EuclideanSpace ℝ (Fin (d + 1)) → ℝ) :

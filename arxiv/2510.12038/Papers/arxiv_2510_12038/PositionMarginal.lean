@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-Pierre Fouque, Tomoyuki Ichiba, Ka Lok
-   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v1),
+   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v2),
    https://arxiv.org/abs/2510.12038. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,7 +36,7 @@ joint probabilities of the Markov additive pair `(S_n, T_n)`, proved under stand
 
 ## Source correspondence
 
-Formalizes Section 3.1 (up to the probability-difference representation) of `arXiv:2510.12038v1`:
+Formalizes Section 3.1 (up to the probability-difference representation) of `arXiv:2510.12038v2`:
 * Section 3.1 (`\label{eq: Psin}`, `\label{eqns: quantum_walk_cdf}`, `Section3.tex` lines 5–32):
   `posPMF`, `xiLaw`, `xiLaw_real_singleton`, `sum_Ioc_eq_mul_intervalIntegral_ceil`,
   `xiLaw_real_Ioc_eq_sum`, `xiLaw_real_Ioc_eq_intervalIntegral`.

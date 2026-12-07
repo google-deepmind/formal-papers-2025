@@ -1,7 +1,9 @@
 # A Practical Algorithm for $2$-Admissibility
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Christine Awofeso, Patrick Greaves, Oded Lachish, and Felix Reidl,
-*A practical algorithm for $2$-admissibility* (`arXiv:2505.03419v1`, 2025-05-07), verified under
+*A practical algorithm for $2$-admissibility* (`arXiv:2505.03419v2`, 2025-05-07), verified under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 Every mathematical definition, algorithm (`Main`, `Update`, `Augmenting`), claim, lemma
@@ -14,7 +16,7 @@ theorems.
 ## Formalization Notes
 
 Formalization notes for Christine Awofeso, Patrick Greaves, Oded Lachish, and Felix Reidl,
-*A practical algorithm for $2$-admissibility* (`arXiv:2505.03419v1`, 2025-05-07; compiled source
+*A practical algorithm for $2$-admissibility* (`arXiv:2505.03419v2`, 2025-05-07; compiled source
 `main.tex`).
 
 ### 1. Display Formula for $T^2_L(v)$ in Section 2 (`main.tex`, line 433)
@@ -117,7 +119,7 @@ Formalization notes for Christine Awofeso, Patrick Greaves, Oded Lachish, and Fe
 - **Title**: *A practical algorithm for $2$-admissibility*
 - **Author(s)**: Christine Awofeso, Patrick Greaves, Oded Lachish, Felix Reidl
 - **Copyright**: Copyright © 2025 Christine Awofeso, Patrick Greaves, Oded Lachish, Felix Reidl (`\Copyright{Christine Awofeso, Patrick Greaves, Oded Lachish, Felix Reidl}`, retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2505.03419 (`arXiv:2505.03419v1`, submitted 2025-05-07); arXiv `cs.DS`, `math.CO` (2025)
+- **Source**: https://arxiv.org/abs/2505.03419 (`arXiv:2505.03419v2`, submitted 2025-05-07); arXiv `cs.DS`, `math.CO` (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2505_03419.lean` and `Papers/arxiv_2505_03419/*.lean`) and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

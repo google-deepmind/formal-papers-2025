@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikolaos Bousias, Stefanos Pertigkiozoglou,
    Kostas Daniilidis, George Pappas, "Symmetries-enhanced Multi-Agent Reinforcement Learning",
-   arXiv:2501.01136 (v1), https://arxiv.org/abs/2501.01136. Original paper copyright (c) 2025
+   arXiv:2501.01136 (v2), https://arxiv.org/abs/2501.01136. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ public import Papers.arxiv_2501_01136.PeterWeylIsotypic
 This module formalizes Part 3 of the Peter-Weyl Theorem from Appendix IV
 (`files/Appendix.tex:264-267`) of Nikolaos Bousias, Stefanos Pertigkiozoglou, Kostas
 Daniilidis, and George Pappas, *Symmetries-enhanced Multi-Agent Reinforcement Learning*,
-`arXiv:2501.01136v1`, under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+`arXiv:2501.01136v2`, under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 the `L²(G)` block decomposition, regular multiplicity `d_ρ`, and the explicit orthonormal
 Hilbert basis `{√d_ρ ρ_{ij}}`. Matrix coefficients and Parts 1--2 of the Peter-Weyl Theorem
 are formalized in `Papers.arxiv_2501_01136.PeterWeylIsotypic`.
@@ -36,7 +36,7 @@ are formalized in `Papers.arxiv_2501_01136.PeterWeylIsotypic`.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2501.01136v1`, `files/Appendix.tex:264-267`:
+Corresponds to `arXiv:2501.01136v2`, `files/Appendix.tex:264-267`:
 * `files/Appendix.tex:264-267` (Theorem `Peter-Weyl` Part 3): `peterWeylBlockColumn`,
   `peterWeyl_part3_L2_block_hilbertSum`, `peterWeyl_part3_regular_multiplicity`,
   `peterWeyl_part3_orthonormalBasis_formula`.

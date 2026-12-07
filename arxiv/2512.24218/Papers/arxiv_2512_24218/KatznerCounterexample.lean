@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Yuhki Hosoya, "An Equivalence Result on the
-Order of Differentiability in Frobenius' Theorem", arXiv:2512.24218 (v1),
+Order of Differentiability in Frobenius' Theorem", arXiv:2512.24218 (v3),
 https://arxiv.org/abs/2512.24218 (DOI: 10.23952/cot.2027.11). Original paper copyright (c)
 2025-2026 Yuhki Hosoya, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -33,7 +33,7 @@ import TauCeti.Analysis.Calculus.Gradient
 # Katzner Counterexample (Appendix A.3)
 
 Formalization of Appendix A.3 of Yuhki Hosoya's "An Equivalence Result on the Order of
-Differentiability in Frobenius' Theorem" (`arXiv:2512.24218v1`): an explicit smooth nowhere-zero
+Differentiability in Frobenius' Theorem" (`arXiv:2512.24218v3`): an explicit smooth nowhere-zero
 Jacobi-integrable vector field `g` on `ℝ^2_{++}` whose regular solutions on convex subdomains are
 strictly quasiconvex (in particular `u(x₁, x₂) = -(x₁^3 x₂ + x₁ x₂^3)` is a strictly quasiconvex
 regular solution, and `g` satisfies local strict semimonotonicity and strict quasiconvexity of
@@ -59,7 +59,7 @@ all regular solutions), while the positive tangential `limsup` condition fails a
 
 ## Source correspondence
 
-Read against `LI4.tex` (`arXiv:2512.24218v1`):
+Read against `LI4.tex` (`arXiv:2512.24218v3`):
 - Appendix A.3 (lines 803-820) and Section 4, Proposition 3 (`\label{QC2}`, lines 619-659):
   counterexample showing that conditions `(I)` and `(III)` of Proposition 3 hold for
   `katznerField` on `ℝ^2_{++}` whereas condition `(II)` (`HasPosTangentialLimsup`) fails at

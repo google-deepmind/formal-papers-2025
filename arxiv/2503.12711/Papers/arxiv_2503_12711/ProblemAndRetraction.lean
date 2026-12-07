@@ -46,11 +46,11 @@ Optimization on Smooth Manifolds* (`arXiv:2503.12711`):
 
 ## Source correspondence
 
-* Section II (`\label{problem-statment}`), Equations (`\ref{eq:traj-cost}`), (`\ref{eq:OCP}`).
-* Section III (`\label{background}`), Equation (`\ref{eq:diff}`) and retraction definitions.
+* Section II (Problem Statement), Eq. (1) and Problem (2).
+* Section III (Background), Eq. (3) and retraction definitions.
 -/
 
-@[expose] public section
+public section
 
 open Bundle Filter Manifold Set Topology
 open scoped ContDiff Manifold
@@ -68,7 +68,7 @@ variable {M U : Type*}
 /-- The cumulative discrete-time trajectory cost over horizon `N` with stage cost `φ`, terminal
 cost `h`, state trajectory `x : Fin (N + 1) → M`, and control trajectory `u : Fin N → U`:
 `∑ i : Fin N, φ (x i.castSucc, u i) + h (x (Fin.last N))`. -/
-def trajectoryCost {N : ℕ} (φ : M × U → ℝ) (h : M → ℝ)
+@[expose] def trajectoryCost {N : ℕ} (φ : M × U → ℝ) (h : M → ℝ)
     (x : Fin (N + 1) → M) (u : Fin N → U) : ℝ :=
   (∑ i : Fin N, φ (x i.castSucc, u i)) + h (x (Fin.last N))
 
@@ -83,14 +83,13 @@ theorem trajectoryCost_def {N : ℕ} (φ : M × U → ℝ) (h : M → ℝ)
 discrete-time dynamics `f : M × U → M`, and path inequality constraints `s : M × U → Fin nₛ → ℝ`
 when `x 0 = x₀`, `x (i.succ) = f (x i.castSucc, u i)`, and `s (x i.castSucc, u i) j ≤ 0` for all
 stage indices `i : Fin N` and constraint components `j : Fin nₛ`. -/
-def IsFeasibleTrajectory {N nₛ : ℕ} (f : M × U → M) (s : M × U → Fin nₛ → ℝ)
+@[expose] def IsFeasibleTrajectory {N nₛ : ℕ} (f : M × U → M) (s : M × U → Fin nₛ → ℝ)
     (x₀ : M) (x : Fin (N + 1) → M) (u : Fin N → U) : Prop :=
   x 0 = x₀ ∧
     (∀ i : Fin N, x i.succ = f (x i.castSucc, u i)) ∧
     (∀ (i : Fin N) (j : Fin nₛ), s (x i.castSucc, u i) j ≤ 0)
 
 /-- Characterization of `IsFeasibleTrajectory`. -/
-@[simp]
 theorem isFeasibleTrajectory_iff {N nₛ : ℕ} (f : M × U → M) (s : M × U → Fin nₛ → ℝ)
     (x₀ : M) (x : Fin (N + 1) → M) (u : Fin N → U) :
     IsFeasibleTrajectory f s x₀ x u ↔
@@ -107,6 +106,17 @@ def IsOptimalTrajectory {N nₛ : ℕ} (φ : M × U → ℝ) (h : M → ℝ)
   IsFeasibleTrajectory f s x₀ xStar uStar ∧
     ∀ (x : Fin (N + 1) → M) (u : Fin N → U),
       IsFeasibleTrajectory f s x₀ x u → trajectoryCost φ h xStar uStar ≤ trajectoryCost φ h x u
+
+/-- Characterization of `IsOptimalTrajectory`. -/
+theorem isOptimalTrajectory_iff {N nₛ : ℕ} (φ : M × U → ℝ) (h : M → ℝ)
+    (f : M × U → M) (s : M × U → Fin nₛ → ℝ) (x₀ : M)
+    (xStar : Fin (N + 1) → M) (uStar : Fin N → U) :
+    IsOptimalTrajectory φ h f s x₀ xStar uStar ↔
+      IsFeasibleTrajectory f s x₀ xStar uStar ∧
+        ∀ (x : Fin (N + 1) → M) (u : Fin N → U),
+          IsFeasibleTrajectory f s x₀ x u →
+            trajectoryCost φ h xStar uStar ≤ trajectoryCost φ h x u := by
+  exact Iff.rfl
 
 end OptimalControlProblem
 
@@ -134,7 +144,7 @@ theorem differential_eq_curve_deriv {f : M → N} {γ : ℝ → M} {x : M}
 
 /-- Partial differential of `g : M × U → N` with respect to the state variable at `(x, u)`:
 `d_x g_{(x, u)} : TangentSpace I x →L[ℝ] TangentSpace I' (g (x, u))`. -/
-def partialDiffState {U : Type*} (I : ModelWithCorners ℝ E H)
+@[expose] def partialDiffState {U : Type*} (I : ModelWithCorners ℝ E H)
     (I' : ModelWithCorners ℝ E' H') (g : M × U → N) (x : M) (u : U) :
     TangentSpace I x →L[ℝ] TangentSpace I' (g (x, u)) :=
   mfderiv I I' (fun y ↦ g (y, u)) x
@@ -149,7 +159,7 @@ omit [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H] [Topologica
   [ChartedSpace H M] in
 /-- Partial differential of `g : M × U → N` with respect to the control variable at `(x, u)`:
 `d_u g_{(x, u)} : TangentSpace IU u →L[ℝ] TangentSpace I' (g (x, u))`. -/
-def partialDiffControl
+@[expose] def partialDiffControl
     {EU : Type*} [NormedAddCommGroup EU] [NormedSpace ℝ EU]
     {HU : Type*} [TopologicalSpace HU] (IU : ModelWithCorners ℝ EU HU)
     {U : Type*} [TopologicalSpace U] [ChartedSpace HU U]
@@ -341,7 +351,7 @@ theorem LocalInverseRetraction.mfderiv_self_apply {R : SmoothRetraction I M} {x 
   simpa [v₀] using h2'
 
 /-- Canonical retraction `R_x(v) = x + v` on a normed vector space `F`. -/
-def euclideanRetraction (F : Type*) [NormedAddCommGroup F] [NormedSpace ℝ F] :
+@[expose] def euclideanRetraction (F : Type*) [NormedAddCommGroup F] [NormedSpace ℝ F] :
     SmoothRetraction 𝓘(ℝ, F) F where
   toFun x v := x + tangentSpaceCastModel 𝓘(ℝ, F) x v
   map_zero' x := by simp
@@ -370,7 +380,8 @@ theorem euclideanRetraction_apply (F : Type*) [NormedAddCommGroup F] [NormedSpac
   rfl
 
 /-- Global canonical inverse retraction `R_x⁻¹(y) = y - x` on a normed vector space `F`. -/
-def euclideanLocalInverseRetraction (F : Type*) [NormedAddCommGroup F] [NormedSpace ℝ F] (x : F) :
+@[expose] def euclideanLocalInverseRetraction (F : Type*) [NormedAddCommGroup F]
+    [NormedSpace ℝ F] (x : F) :
     LocalInverseRetraction (euclideanRetraction F) x where
   invFun y := (tangentSpaceCastModel 𝓘(ℝ, F) x).symm (y - x)
   domain := Set.univ
@@ -397,7 +408,7 @@ theorem euclideanLocalInverseRetraction_apply (F : Type*) [NormedAddCommGroup F]
   rfl
 
 /-- Coordinatewise product retraction on trajectory spaces `ι → M`. -/
-def trajRetraction {ι : Type*} (R : SmoothRetraction I M)
+@[expose] def trajRetraction {ι : Type*} (R : SmoothRetraction I M)
     (x : ι → M) (η : ∀ i : ι, TangentSpace I (x i)) : ι → M :=
   fun i ↦ R.toFun (x i) (η i)
 
@@ -411,7 +422,7 @@ theorem trajRetraction_apply {ι : Type*} (R : SmoothRetraction I M)
 theorem trajRetraction_zero {ι : Type*} (R : SmoothRetraction I M) (x : ι → M) :
     trajRetraction R x 0 = x := by
   ext i
-  simp
+  exact R.map_zero' (x i)
 
 end Retractions
 

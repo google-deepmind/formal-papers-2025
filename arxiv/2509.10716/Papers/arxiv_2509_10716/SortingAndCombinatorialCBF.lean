@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pio Ong, Haejoon Lee, Tamas G. Molnar,
    Dimitra Panagou, Aaron D. Ames, "Combinatorial Control Barrier Functions: Nested Boolean and
-   p-choose-r Compositions of Safety Constraints", arXiv:2509.10716 (v1),
+   p-choose-r Compositions of Safety Constraints", arXiv:2509.10716 (v2),
    https://arxiv.org/abs/2509.10716, DOI: https://doi.org/10.1109/LCSYS.2025.3640191. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ public import TauCeti.Data.Fin.Tuple.OrderStatistic
 # Section III (Part 1): $p$-choose-$r$ Sorting Operators, Safe Sets, and Combinatorial CBFs
 
 Formalizes the sorting operators, safe-set characterizations, Example 1, and Definition 4 of
-Section III of Ong, Lee, Molnar, Panagou, and Ames (`arXiv:2509.10716v1`):
+Section III of Ong, Lee, Molnar, Panagou, and Ames (`arXiv:2509.10716v2`):
 
 1. **Order-statistic sorting operators $\max^r$ and $\min^{p-r+1}$ (Eq. (11))**:
    - `maxR r h x` ($\max^{r+1} \{h_k(\mathbf{x})\}_{k=1}^p$ in 0-indexed `r : Fin p`) defined via

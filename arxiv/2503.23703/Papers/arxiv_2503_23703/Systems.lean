@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dima Grigoriev, Cristhian Garay López,
-   "Minimal solutions of tropical linear differential systems", arXiv:2503.23703,
+   "Minimal solutions of tropical linear differential systems", arXiv:2503.23703v1,
    https://arxiv.org/abs/2503.23703. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,10 +27,10 @@ import Mathlib.Tactic.Linarith
 # Systems of Tropical Linear Differential Equations
 
 This module formalizes Section 4 (introduction) of Grigoriev and Garay López, *Minimal solutions
-of tropical linear differential systems* (`arXiv:2503.23703`), together with existence of regular
+of tropical linear differential systems* (`arXiv:2503.23703v1`), together with existence of regular
 strongly-generic systems satisfying the Section 5 lower-bound coefficient inequalities:
 
-- Underdetermined non-holonomicity (Proposition `\label{several}` (i)): any system of $m$ TLDEs
+- Underdetermined non-holonomicity (Proposition 4.1 (i)): any system of $m$ TLDEs
   in $n$ unknowns with $m < n$ is non-holonomic (`not_isHolonomic_of_lt`).
 - Tropical determinant and weak vanishing characterization of system genericity
   (`tropDet`, `TropDetWeaklyVanishes`, `sysIsGeneric_iff_tropDet`).

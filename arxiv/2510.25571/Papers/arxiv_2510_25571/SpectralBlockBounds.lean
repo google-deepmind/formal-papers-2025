@@ -25,18 +25,19 @@ and Nisheeth K. Vishnoi, *"Perturbation Bounds for Low-Rank Inverse Approximatio
    on the inner vertical integral `M_1`, yielding
    `4 * π * ((I_r.card : ℝ)^2 * x / λ_k^2) + 12 * π * ‖E‖ / (λ_k * σ_bound)`
    (plus its negative-edge and positive-definite specializations).
-3. **`repaired_lemma_M3` (`\label{lemma: M3}`, see `README.md`, `## Formalization Notes`)**:
+3. **`repaired_lemma_M3` (Lemma 5.4, see `README.md`, `## Formalization Notes`)**:
    sharp corrected vertical outer-edge bound with the `(1 + Real.log (T / (δ_{k - k_1} / 2)))`
    factor on the mixed-scale cross term via `integral_inv_sqrt_prod_three_le_log`.
 
 ## Main declarations
 
-- `eigenbasis₀`, `specProj`, `specProjCompl`: eigenbasis and spectral-block projectors.
+- `eigenbasis₀`, `eigenbasis₀_def`, `specProj`, `specProjCompl`: eigenbasis and spectral-block
+  projectors.
 - `norm_firstOrderIntegrand_specProj_le`: entrywise spectral-block integrand bound.
 - `vertFirstOrderM_block_split_le`, `vertFirstOrderM_decay_inner_le`,
   `vertFirstOrderM_decay_neg_inner_le`, `vertFirstOrderM_posDef_decay_inner_le`: vertical inner
   block estimates.
-- `repaired_lemma_M3` (`\label{lemma: M3}`, see `README.md`, `## Formalization Notes`): sharp
+- `repaired_lemma_M3` (Lemma 5.4, see `README.md`, `## Formalization Notes`): sharp
   outer vertical edge bound.
 
 ## Source correspondence
@@ -45,7 +46,7 @@ and Nisheeth K. Vishnoi, *"Perturbation Bounds for Low-Rank Inverse Approximatio
 
 ## Formalization notes
 
-- **Lemma `\label{lemma: M3}` (see `README.md`, `## Formalization Notes`)**: the mixed-scale
+- **Lemma 5.4 (see `README.md`, `## Formalization Notes`)**: the mixed-scale
   cross term on `Γ_3` requires a logarithmic factor `1 + log(T / (δ_{k - k_1} / 2))` when
   `δ_{k - k_1} ≪ a_1 ≪ σ_{n - r}`.
 -/
@@ -258,49 +259,34 @@ theorem toComplex_specProjCompl_mul_complexResolvent {A : Matrix ι ι ℝ} (hA 
 
 theorem norm_complexResolvent_mul_specProj_le {A : Matrix ι ι ℝ} (hA : A.IsHermitian)
     (I : Finset (Fin (Fintype.card ι))) {a t d : ℝ} (hd : 0 < d)
+    (hz : ∀ i : ι, (a : ℂ) + (t : ℂ) * Complex.I ≠ (hA.eigenvalues i : ℂ))
     (hdist : ∀ i ∈ I, d ≤ |a - hA.eigenvalues₀ i|) :
     ‖complexResolvent A ((a : ℂ) + (t : ℂ) * Complex.I) * (specProj hA I).toComplex‖ ≤
       (Real.sqrt (d ^ 2 + t ^ 2))⁻¹ := by
   let z : ℂ := (a : ℂ) + (t : ℂ) * Complex.I
   let e := Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card ι))
-  by_cases hz : ∀ i : ι, z ≠ (hA.eigenvalues i : ℂ)
-  · rw [complexResolvent_mul_toComplex_specProj hA I hz, unitary_conj_norm_eq hA,
-      Matrix.l2_opNorm_diagonal, pi_norm_le_iff_of_nonneg (by positivity)]
-    intro k; change ‖if e.symm k ∈ I then (z - (hA.eigenvalues k : ℂ))⁻¹ else 0‖ ≤ _
-    by_cases hk : e.symm k ∈ I
-    · rw [ite_eq_left_iff.mpr (fun h ↦ absurd hk h), norm_inv]
-      refine inv_anti₀ (Real.sqrt_pos.mpr (by positivity)) ?_
-      have hsq := pow_le_pow_left₀ hd.le (hdist (e.symm k) hk) 2
-      rw [Complex.norm_def, Complex.normSq_apply, eig_eq₀ hA k]
-      simp only [z, sub_re, add_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one,
-        sub_self, add_zero, sub_im, add_im, mul_im, zero_add, sub_zero]
-      exact Real.sqrt_le_sqrt (by nlinarith [sq_abs (a - hA.eigenvalues₀ (e.symm k)), hsq])
-    · rw [ite_eq_right_iff.mpr (fun h ↦ absurd h hk), norm_zero]; positivity
-  · push Not at hz; obtain ⟨i₀, hi₀⟩ := hz
-    have hnu : ¬ IsUnit (z • (1 : Matrix ι ι ℂ) - A.toComplex).det := fun hu ↦ by
-      have hmem := hA.eigenvalues_mem_spectrum_real i₀
-      rw [spectrum.mem_iff, Algebra.algebraMap_eq_smul_one] at hmem; apply hmem
-      let M := hA.eigenvalues i₀ • (1 : Matrix ι ι ℝ) - A
-      have hMc : M.toComplex = z • (1 : Matrix ι ι ℂ) - A.toComplex := by
-        ext r c; by_cases hrc : r = c <;> simp [M, hi₀, Matrix.toComplex_apply, hrc]
-      have hdet_eq : M.toComplex.det = (M.det : ℂ) := by
-        have hmap : M.toComplex = (Complex.ofRealHom : ℝ →+* ℂ).mapMatrix M := by
-          ext r c; simp [Matrix.toComplex_apply]
-        rw [hmap, ← RingHom.map_det]; rfl
-      have hdet0 : IsUnit (M.det : ℂ) := hdet_eq ▸ (hMc ▸ hu)
-      exact (Matrix.isUnit_iff_isUnit_det M).mpr
-        (isUnit_iff_ne_zero.mpr fun h0 ↦ by simp [h0] at hdet0)
-    rw [complexResolvent_def, Matrix.nonsing_inv_apply_not_isUnit _ hnu,
-      Matrix.zero_mul, norm_zero]
-    positivity
+  rw [complexResolvent_mul_toComplex_specProj hA I hz, unitary_conj_norm_eq hA,
+    Matrix.l2_opNorm_diagonal, pi_norm_le_iff_of_nonneg (by positivity)]
+  intro k; change ‖if e.symm k ∈ I then (z - (hA.eigenvalues k : ℂ))⁻¹ else 0‖ ≤ _
+  by_cases hk : e.symm k ∈ I
+  · rw [ite_eq_left_iff.mpr (fun h ↦ absurd hk h), norm_inv]
+    refine inv_anti₀ (Real.sqrt_pos.mpr (by positivity)) ?_
+    have hsq := pow_le_pow_left₀ hd.le (hdist (e.symm k) hk) 2
+    rw [Complex.norm_def, Complex.normSq_apply, eig_eq₀ hA k]
+    simp only [z, sub_re, add_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one,
+      sub_self, add_zero, sub_im, add_im, mul_im, zero_add, sub_zero]
+    exact Real.sqrt_le_sqrt (by nlinarith [sq_abs (a - hA.eigenvalues₀ (e.symm k)), hsq])
+  · rw [ite_eq_right_iff.mpr (fun h ↦ absurd h hk), norm_zero]; positivity
 
 theorem norm_complexResolvent_mul_specProjCompl_le {A : Matrix ι ι ℝ} (hA : A.IsHermitian)
     (I : Finset (Fin (Fintype.card ι))) {a t d : ℝ} (hd : 0 < d)
+    (hz : ∀ i : ι, (a : ℂ) + (t : ℂ) * Complex.I ≠ (hA.eigenvalues i : ℂ))
     (hdist : ∀ j ∉ I, d ≤ |a - hA.eigenvalues₀ j|) :
     ‖complexResolvent A ((a : ℂ) + (t : ℂ) * Complex.I) * (specProjCompl hA I).toComplex‖ ≤
       (Real.sqrt (d ^ 2 + t ^ 2))⁻¹ := by
   rw [specProjCompl_eq_specProj_compl]
-  exact norm_complexResolvent_mul_specProj_le hA Iᶜ hd fun j hj ↦ hdist j (Finset.mem_compl.mp hj)
+  exact norm_complexResolvent_mul_specProj_le hA Iᶜ hd hz fun j hj ↦
+    hdist j (Finset.mem_compl.mp hj)
 
 private lemma eigenbasis_inner_eq_entry {A : Matrix ι ι ℝ} (hA : A.IsHermitian)
     (E : Matrix ι ι ℝ) (i j : Fin (Fintype.card ι)) :
@@ -462,7 +448,7 @@ theorem norm_firstOrderIntegrand_specProj_le {A E : Matrix ι ι ℝ} (hA : A.Is
 
 end SpectralBlockProjectors
 
-/-! ### 2. Vertical Spectral-Block Estimates (`lemma: M_1` and Repaired `lemma: M3`) -/
+/-! ### 2. Vertical Spectral-Block Estimates (Lemma 5.3 and Repaired Lemma 5.4) -/
 
 section VerticalBlockBounds
 
@@ -636,8 +622,8 @@ private lemma vertFirstOrderM_split_three_le {A : Matrix ι ι ℝ} (hA : A.IsHe
           integral_mono_on (by linarith) (hint _) (hint_t d_out d_out hd_out hd_out ‖E‖) fun t _ ↦
             norm_firstOrder_LR_vert_le hd_out.le hd_out.le
               (toComplex_specProjCompl_mul_complexResolvent hA I (hzA t))
-              (norm_complexResolvent_mul_specProjCompl_le hA I hd_out hout)
-              (norm_complexResolvent_mul_specProjCompl_le hA I hd_out hout)
+              (norm_complexResolvent_mul_specProjCompl_le hA I hd_out (hzA t) hout)
+              (norm_complexResolvent_mul_specProjCompl_le hA I hd_out (hzA t) hout)
       _ = ‖E‖ * ∫ t : ℝ in (-T)..T,
             (Real.sqrt ((t ^ 2 + |a| ^ 2) * (t ^ 2 + d_out ^ 2) * (t ^ 2 + d_out ^ 2)))⁻¹ :=
           intervalIntegral.integral_const_mul _ _
@@ -670,12 +656,12 @@ private lemma vertFirstOrderM_split_three_le {A : Matrix ι ι ℝ} (hA : A.IsHe
       (intervalIntegral.integral_const_mul _ _)
     have hb1 := norm_firstOrder_LR_vert_le (E := E) hd_in.le hd_out.le
       (toComplex_specProjCompl_mul_complexResolvent hA I (hzA t))
-      (norm_complexResolvent_mul_specProj_le hA I hd_in hin)
-      (norm_complexResolvent_mul_specProjCompl_le hA I hd_out hout)
+      (norm_complexResolvent_mul_specProj_le hA I hd_in (hzA t) hin)
+      (norm_complexResolvent_mul_specProjCompl_le hA I hd_out (hzA t) hout)
     have hb2 := norm_firstOrder_LR_vert_le (E := E) hd_out.le hd_in.le
       (toComplex_specProj_mul_complexResolvent hA I (hzA t))
-      (norm_complexResolvent_mul_specProjCompl_le hA I hd_out hout)
-      (norm_complexResolvent_mul_specProj_le hA I hd_in hin)
+      (norm_complexResolvent_mul_specProjCompl_le hA I hd_out (hzA t) hout)
+      (norm_complexResolvent_mul_specProj_le hA I hd_in (hzA t) hin)
     rw [show Real.sqrt ((t ^ 2 + |a| ^ 2) * (t ^ 2 + d_out ^ 2) * (t ^ 2 + d_in ^ 2)) =
         Real.sqrt ((t ^ 2 + |a| ^ 2) * (t ^ 2 + d_in ^ 2) * (t ^ 2 + d_out ^ 2)) from by
       congr 1; ring] at hb2
@@ -760,7 +746,7 @@ theorem abs_outerNeg_sub_eigenvalues₀_ge {A : Matrix ι ι ℝ} (hA : A.IsHerm
     · have := hA.eigenvalues₀_antitone (Fin.mk_le_mk.mpr (by omega) : ⟨k + p - k₁, hkpk1⟩ ≤ j)
       rw [abs_of_nonneg (by linarith)]; linarith
 
-/-- **Lemma `\label{lemma: M_1}`** (`inverse-arxiv.tex`, lines 1008–1010 & 1063–1146):
+/-- **Lemma 5.3** (`inverse-arxiv.tex`, lines 1008–1010 & 1063–1146):
 unconditional spectral-block bound on the inner vertical integral `M₁` at `a₀ = λ_k / 2`,
 yielding `4π (|I_r|^2 x / λ_k^2) + 12π ‖E‖ / (λ_k σ_bound)`. -/
 theorem vertFirstOrderM_decay_inner_le {A : Matrix ι ι ℝ} (hA : A.IsHermitian)
@@ -794,7 +780,7 @@ theorem vertFirstOrderM_decay_inner_le {A : Matrix ι ι ℝ} (hA : A.IsHermitia
   rw [abs_of_pos ha₀_pos, hmax] at hbase
   refine hbase.trans_eq ?_; dsimp only [a₀]; field_simp [hlamK_pos.ne', hσ.ne']; ring
 
-/-- Negative inner vertical block bound (analogous to `\label{lemma: M_1}` on `b₀ = λ_{k+1}/2`). -/
+/-- Negative inner vertical block bound (analogous to Lemma 5.3 on `b₀ = λ_{k+1}/2`). -/
 theorem vertFirstOrderM_decay_neg_inner_le {A : Matrix ι ι ℝ} (hA : A.IsHermitian)
     (E : Matrix ι ι ℝ) (I_r : Finset (Fin (Fintype.card ι)))
     {k : ℕ} (hk_lt : k < Fintype.card ι)
@@ -828,7 +814,7 @@ theorem vertFirstOrderM_decay_neg_inner_le {A : Matrix ι ι ℝ} (hA : A.IsHerm
   rw [hmax, hb₀_abs] at hbase
   refine hbase.trans_eq ?_; field_simp [(abs_pos.mpr hlam_neg.ne).ne', hσ.ne']; ring
 
-/-- Positive-definite specialization of `\label{lemma: M_1}` on `I_r = {i | n - r ≤ i}`. -/
+/-- Positive-definite specialization of Lemma 5.3 on `I_r = {i | n - r ≤ i}`. -/
 theorem vertFirstOrderM_posDef_decay_inner_le [Nonempty ι] {A : Matrix ι ι ℝ} (hA : A.PosDef)
     (E : Matrix ι ι ℝ) {p r : ℕ} (hp1 : 1 ≤ p) (hpr : p ≤ r) (hr_lt : r < Fintype.card ι)
     (hdoub : 2 * hA.isHermitian.eigenvalues₀ ⟨Fintype.card ι - p, by omega⟩ ≤
@@ -866,7 +852,7 @@ theorem vertFirstOrderM_posDef_decay_inner_le [Nonempty ι] {A : Matrix ι ι �
     simpa [I_r] using card_filter_ge_perm n r hr_lt.le (Equiv.refl _)
   rwa [← hmin_eq, hcard] at hm1
 
-/-- **Repaired Lemma `\label{lemma: M3}`** (`inverse-arxiv.tex`, lines 1011–1013; see
+/-- **Repaired Lemma 5.4** (`inverse-arxiv.tex`, lines 1011–1013; see
 `README.md`, `## Formalization Notes`): for the positive outer vertical edge
 `a₁ = (λ_{k-k₁} + λ_{k-k₁+1}) / 2` with `T ≥ δ_{k-k₁} / 2`, the mixed-scale cross terms satisfy
 a sharp bound with the `(1 + log(T / (δ_{k-k₁} / 2)))` factor via

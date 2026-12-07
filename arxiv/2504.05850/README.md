@@ -1,10 +1,12 @@
-# Graphical Functions with Spin (`arXiv:2504.05850v1`) — Lean 4 Formalization
+# Graphical Functions with Spin (`arXiv:2504.05850v2`) — Lean 4 Formalization
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Formalization in Lean 4 (`v4.36.0`, `module` system) of Oliver Schnetz, *"Graphical functions with spin"*, verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-All entries below document typographical or mathematical discrepancies found in the compiled source text `gft2.tex` (`arXiv:2504.05850v1`). Each item is witnessed by a compiling counterexample under all standing assumptions in `Papers/arxiv-2504.05850/Errata.lean` and paired with the adjusted formulation verified under standard Lean axioms.
+All entries below document typographical or mathematical discrepancies found in the compiled source text `gft2.tex` (`arXiv:2504.05850v2`). Each item is witnessed by a compiling counterexample under all standing assumptions in `Papers/arxiv-2504.05850/Errata.lean` and paired with the adjusted formulation verified under standard Lean axioms.
 
 1. **Closing edge weight `nu01` (Section 5, Equation (31))**
    - **Printed statement**: Equation (31) prints
@@ -46,7 +48,7 @@ All entries below document typographical or mathematical discrepancies found in 
 - **Title**: *Graphical functions with spin*
 - **Author(s)**: Oliver Schnetz
 - **Copyright**: Copyright © 2025 Oliver Schnetz (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.05850 (`arXiv:2504.05850v1`); arXiv hep-th (2025)
+- **Source**: https://arxiv.org/abs/2504.05850 (`arXiv:2504.05850v2`); arXiv hep-th (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -54,11 +56,11 @@ All entries below document typographical or mathematical discrepancies found in 
 ## Scope & Disclosures
 
 - **Axioms**: Every declaration across `Papers/arxiv-2504.05850.lean` and all 39 submodules under `Papers/arxiv-2504.05850/` compiles cleanly under standard Lean axioms only (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms or external `megatheorem` axioms.
-- **Compiled source version**: Pinned to `gft2.tex` (`arXiv:2504.05850v1`), including the source figures referenced in Sections 8–11 (`axofig1.pdf`, `axofig4.pdf`, `axofig7.pdf`, `Yukawaphi4.pdf`, `Y4completion.pdf`, `Y4ids1.pdf`, `Y4ids2.pdf`, `Y4factor.pdf`, `Y4examples.pdf`, `G8_614.pdf`, and inline TikZ figures).
+- **Compiled source version**: Pinned to `gft2.tex` (`arXiv:2504.05850v2`), including the source figures referenced in Sections 8–11 (`axofig1.pdf`, `axofig4.pdf`, `axofig7.pdf`, `Yukawaphi4.pdf`, `Y4completion.pdf`, `Y4ids1.pdf`, `Y4ids2.pdf`, `Y4factor.pdf`, `Y4examples.pdf`, `G8_614.pdf`, and inline TikZ figures).
 - **Open Section 8.3 asymptotic conjectures**: The three well-tested asymptotic-expansion conjectures at $z = 0, 1, \infty$ for log-divergent graphical functions with spin (`\label{0asympt}`, `\label{1asympt}`, `\label{inftyasympt}`, `gft2.tex:1364--1381`) are stated explicitly as `Prop` definitions (`AsymptoticExpansionAtZeroConjecture`, `AsymptoticExpansionAtOneConjecture`, `AsymptoticExpansionAtInftyConjecture`) in `StringAndIntegrateZ.lean` using canonical induced and contracted two-point subgraphs (`inducedTwoPtGraph`, `contractedTwoPtGraph`, `evalCanonicalCutSum`) and are not asserted as axioms.
 - **CAS calculations in Section 11**: For the 8-loop Yukawa-$\phi^4$ completed graph `yukawaG8_614` (`\label{P8}`, `gft2.tex:2143--2148`, evaluated in the preprint by `HyperlogProcedures`), `YukawaTheory.lean` formalizes the exact 18-vertex, 27-edge graph, proves `IsYukawaValid` and completed/decompleted loop counts (`yukawaG8_614_structure`), constructs the exact $\pi$/zeta/multiple-zeta expression `g8_614PeriodRHS`, and states the matching predicate `G8_614PeriodFormula` without axiomatizing external CAS output. Similarly, for the 8 small graphs `yukawaG1`–`yukawaG8` (`Y4examples.pdf`), validity and internal weight-5 connectivity are proved for all 8 and `yukawaG2_decompleted_period_eq_one` evaluates $\overline{G_2}$ directly; the CAS-computed periods of the remaining small graphs are not asserted as axioms.
 - **Dimension setting**: Position-space Feynman integrals are formalized over `EuclideanSpace ℝ (Fin D)` with dimension parameter `lambdaDim D = ((D : ℝ) - 2) / 2` (`D ≥ 2`, `3`, or `4` as required by convergence and stabilizer projections), alongside polynomial/rational-function spaces (`Polynomial ℚ`, `RatFunc ℚ`, `FractionRing (MvPolynomial (Fin 3) ℚ)`) for symbolic Gram determinants, dual partitions, and algebraic inversion formulas.
-- **Repaired formalization notes**: Five compiled statement discrepancies in `arXiv:2504.05850v1` (`gft2.tex:592, 600, 610, 632, 2115`) are formally repaired and disproved via compiling counterexamples in `Papers/arxiv-2504.05850/Errata.lean`; see `## Formalization Notes`.
+- **Repaired formalization notes**: Five compiled statement discrepancies in `arXiv:2504.05850v2` (`gft2.tex:592, 600, 610, 632, 2115`) are formally repaired and disproved via compiling counterexamples in `Papers/arxiv-2504.05850/Errata.lean`; see `## Formalization Notes`.
 
 ## Upstream Canonical Carriers Reused
 

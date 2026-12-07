@@ -1,12 +1,14 @@
 # Solvability of Some Integro-Differential Equations with the Bi-Laplacian and Transport
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of Vitali Vougalter's paper *"Solvability of some integro-differential equations with the bi-Laplacian and transport"* (`arXiv:2509.11515`, DOI: `10.1007/s44007-026-00194-0`). All definitions, intermediate lemmas, propositions, and main theorems (Theorems 1–4, Remarks 1–3, and Appendix Lemmas A1–A4) are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms or unproved placeholders.
 
 ## Formalization Notes
 
 - **Title**: *Solvability of some integro-differential equations with the bi-Laplacian and transport*
 - **Author**: Vitali Vougalter
-- **Source**: `arXiv:2509.11515` (https://arxiv.org/abs/2509.11515; DOI: https://doi.org/10.1007/s44007-026-00194-0)
+- **Source**: `arXiv:2509.11515v1` (https://arxiv.org/abs/2509.11515; DOI: https://doi.org/10.1007/s44007-026-00194-0)
 
 None.
 

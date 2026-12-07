@@ -1,7 +1,9 @@
-# Time-Delayed Opinion Dynamics with Leader-Follower Interactions (`arXiv:2508.08157v2`)
+# Time-Delayed Opinion Dynamics with Leader-Follower Interactions (`arXiv:2508.08157v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of every compiled definition, lemma, remark, and theorem of
-`arXiv:2508.08157v2` (`Notes_11_08_2025-v2.tex`, updated
+`arXiv:2508.08157v1` (`Notes_11_08_2025-v2.tex`, updated
 2026-03-31; `v1` submitted 2025-08-11), verified under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2508_08157`.
 
@@ -10,7 +12,7 @@ Lean 4 formalization of every compiled definition, lemma, remark, and theorem of
 - **Title**: *Time-delayed opinion dynamics with leader-follower interactions: consensus, stability, and mean-field limits*
 - **Author(s)**: Young-Pil Choi, Chiara Cicolani, Cristina Pignotti
 - **Copyright**: Copyright © 2025 Young-Pil Choi, Chiara Cicolani, Cristina Pignotti (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.08157 (`arXiv:2508.08157v2`, updated 2026-03-31; `v1` submitted 2025-08-11); DOI: https://doi.org/10.4310/CMS.260326190826; *Communications in Mathematical Sciences* (International Press)
+- **Source**: https://arxiv.org/abs/2508.08157 (`arXiv:2508.08157v1`, updated 2026-03-31; `v1` submitted 2025-08-11); DOI: https://doi.org/10.4310/CMS.260326190826; *Communications in Mathematical Sciences* (International Press)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -30,7 +32,7 @@ megatheorems are used.
 
 | Module | Contents |
 | :--- | :--- |
-| `Papers/arxiv-2508.08157.lean` | Top-level umbrella re-exporting all modules for `arXiv:2508.08157v2` |
+| `Papers/arxiv-2508.08157.lean` | Top-level umbrella re-exporting all modules for `arXiv:2508.08157v1` |
 | `Papers/arxiv-2508.08157/Defs.lean` | Weight kernels, delayed particle ODE (System (1.1)), diameters (Definition 1.1), mean-field velocities (fluxes (1.7), (1.10)–(1.11)), weak continuity formulation (Definition 1.4), and `TauCeti.IsContinuityEquation` bridges |
 | `Papers/arxiv-2508.08157/Supports.lean` | Bounded-support measures, uniform compact support, `W_∞`-continuity (`IsWInftyContinuousOn`), support diameters ($d^\nu$, $d^{\mu,\nu}$, $D_0^\nu$, $D_0^{\mu,\nu}$), and empirical-measure bridges |
 | `Papers/arxiv-2508.08157/ParticleODE.lean` | Global particle and leader ODE well-posedness, `C¹` leader regularity, uniform norm bounds (Lemma 2.4), and concrete particle witness |
@@ -69,7 +71,7 @@ megatheorems are used.
 
 ## Formalization Notes
 
-- **Remark 2.5 (`\label{2.5}`, `Notes_11_08_2025-v2.tex`, line 602, `arXiv:2508.08157v2`)**:
+- **Remark 2.5 (`\label{2.5}`, `Notes_11_08_2025-v2.tex`, line 602, `arXiv:2508.08157v1`)**:
   In the compiled source (lines 600–605), the lower bound for the follower-follower interaction weight
   $\phi(x_i(t), x_j(t - \tau_2))$ on the closed ball $|z_1|, |z_2| \le C_0$ is written as
   `\phi(x_i(t), x_j(t-\tau_2)) \ge \phi_0 := \min_{|z_1|,|z_2| \le C_0} \psi(z_1, z_2) > 0`, with
@@ -84,18 +86,18 @@ megatheorems are used.
   `0 < τ₂`, and `IsLipWeightKernel` on all three kernels) alongside the intended lower bounds
   `Papers.arxiv_2508_08157.ballKernelMin_le_particleWeights` and
   `Papers.arxiv_2508_08157.kernelMinBound_le_particleWeights` (`ParticleProjections.lean`).
-- **Lemma 2.8 (`\label{6}`, `Notes_11_08_2025-v2.tex`, line 727, `arXiv:2508.08157v2`)**:
+- **Lemma 2.8 (`\label{6}`, `Notes_11_08_2025-v2.tex`, line 727, `arXiv:2508.08157v1`)**:
   The one-step contraction factor $C = 1 - \frac{\Lambda}{2K}(1 - e^{-K\tau}) \in (0, 1)$ requires
   strictly positive maximal delay $\tau = \max\{\tau_1, \tau_2\} > 0$, as confirmed by
   `Papers.arxiv_2508_08157.not_lemma6_zero_delay` (`ParticleConsensus.lean`). Theorem 1.2
   (`particle_consensus_decay`, `exists_uniform_consensus_decay`) is proved unconditionally for all
   $\tau_1, \tau_2 \ge 0$, handling $\tau = 0$ directly via `particleDiam_zero_delay_decay`.
-- **Definition 4.1 (`Notes_11_08_2025-v2.tex`, line 1285, `arXiv:2508.08157v2`)**: In the display
+- **Definition 4.1 (`Notes_11_08_2025-v2.tex`, line 1285, `arXiv:2508.08157v1`)**: In the display
   formula recalling the $p$-Wasserstein distance for $1 \le p < \infty$, the integrand is written as
   $|x - y|$ rather than $|x - y|^p$ (whereas lines 1314, 1323, 1327, 1331, and 1389 in the proof of
   Lemma 4.2 write $|x - y|^p$). All Wasserstein statements are formalized using the canonical
   $p$-Wasserstein extended distance `TauCeti.wassersteinEDist`.
-- **Optimal transport couplings and mean-field consensus passage (`Notes_11_08_2025-v2.tex`, lines 1312–1315, 1461–1468, and 1501–1508, `arXiv:2508.08157v2`)**: The proof of Lemma 4.2 in the
+- **Optimal transport couplings and mean-field consensus passage (`Notes_11_08_2025-v2.tex`, lines 1312–1315, 1461–1468, and 1501–1508, `arXiv:2508.08157v1`)**: The proof of Lemma 4.2 in the
   source assumes an optimal Monge transport map $\mathcal{S}_0$, and Section 4.2 passes to the
   mean-field consensus limit via $d_\infty(g_s, g_s^N) \to 0$ for equal-weight empirical measures
   $g_s^N$ (which holds for atomless measures on intervals/balls, whereas general atomic measures in

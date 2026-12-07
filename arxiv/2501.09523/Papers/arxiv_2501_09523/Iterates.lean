@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paulo Firmino, Laurentiu Leustean, "Rates
    of (T-)asymptotic regularity of the generalized Krasnoselskii-Mann-type iteration",
-   arXiv:2501.09523, https://arxiv.org/abs/2501.09523v1. Original paper copyright (c) 2025 the
+   arXiv:2501.09523, https://arxiv.org/abs/2501.09523v2. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import PaperLib.Probability.GenericChaining.UniformConvexity
 
 Formalizes Sections 1, 2, and 2.1 of Paulo Firmino and Laurențiu Leuștean,
 "Rates of ($T$-)asymptotic regularity of the generalized Krasnoselskii-Mann-type iteration"
-(`arXiv:2501.09523v1`):
+(`arXiv:2501.09523v2`):
 
 - **Regularity predicates (Section 1)**: `IsTAsymptoticallyRegular`,
   `IsRateOfTAsymptoticRegularity`, and bridges to `IsAsymptoticallyRegular` and
@@ -61,7 +61,7 @@ Formalizes Sections 1, 2, and 2.1 of Paulo Firmino and Laurențiu Leuștean,
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2501.09523v1`, Sections 1, 2, 2.1):
+Anchored to `main.tex` (`arXiv:2501.09523v2`, Sections 1, 2, 2.1):
 - Section 1 ($T$-asymptotic regularity and rates): `IsTAsymptoticallyRegular`,
   `IsRateOfTAsymptoticRegularity`, `isTAsymptoticallyRegular_of_isRateOfTAsymptoticRegularity`,
   `isRateOfAsymptoticRegularity_iff_norm_succ_sub`, `isAsymptoticallyRegular_iff_norm_succ_sub`

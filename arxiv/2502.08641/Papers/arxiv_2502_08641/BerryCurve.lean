@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hanwen Zhang, "Constructing optimal Wannier
    functions via potential theory: isolated single band for matrix models", arXiv:2502.08641
-   (v1), https://arxiv.org/abs/2502.08641v1. Original paper copyright (c) 2025 the author(s),
+   (v3), https://arxiv.org/abs/2502.08641v3. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,7 +24,7 @@ import Mathlib.Tactic.FinCases
 
 This file formalizes Berry phase equivalence along analytic curves (`eq:oden`, `eq:odekn1`) from
 Section 3.5 of Hanwen Zhang, *"Constructing optimal Wannier functions via potential theory:
-isolated single band for matrix models"* (`arXiv:2502.08641v1`):
+isolated single band for matrix models"* (`arXiv:2502.08641v3`):
 
 * `katoCurve_mul_berryPhase_eq_hasBerryTransport`: multiplying a Kato parallel-transport solution
   along an analytic curve `γ : ℝ → U` by `exp (-i ∫_{t₀}^t ⟨A(γ), γ'⟩)` solves the

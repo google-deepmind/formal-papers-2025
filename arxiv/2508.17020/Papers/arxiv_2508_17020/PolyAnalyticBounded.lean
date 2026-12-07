@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vasudevarao Allu, Raju Biswas, Rajib
    Mandal, Hiroshi Yanagihara, "Landau-type theorems for certain bounded poly-analytic and
-   reduced poly-analytic functions", arXiv:2508.17020, https://arxiv.org/abs/2508.17020v1.
+   reduced poly-analytic functions", arXiv:2508.17020, https://arxiv.org/abs/2508.17020v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import TauCeti.Analysis.Complex.Wirtinger.Holomorphic
 # Landau-Type Theorem for Bounded Poly-Analytic Functions Without Derivative Normalizations
 
 This module formalizes Theorem 3.2 and Remark 3.3 of Allu, Biswas, Mandal, and Yanagihara
-(`arXiv:2508.17020v1`) under standard Lean axioms, establishing the univalence radius `r_2 ∈ (0, 1)`
+(`arXiv:2508.17020v2`) under standard Lean axioms, establishing the univalence radius `r_2 ∈ (0, 1)`
 and schlicht-disk radius for bounded poly-analytic functions `F(z) = ∑_{k=0}^{m-1} \bar{z}^k f_k(z)`
 without requiring `f_k'(0) = 1` for `k ≥ 1`. It also formalizes the sharp non-degeneracy
 counterexamples (`counterexample_theorem_3_2_unit_case` and
@@ -61,7 +61,7 @@ non-holomorphic bi-analytic map with `f_1'(0) = 0` (`bianalytic_landau_of_bounde
 ## Source correspondence
 
 Corresponds to Section 3 of `P9_Allu_Biswas_Mandal_Yanagihara.tex`
-(`arXiv:2508.17020v1`):
+(`arXiv:2508.17020v2`):
 - Theorem 3.2 (, lines 256–260): `theorem_3_2_polyAnalytic_landau`,
   `counterexample_theorem_3_2_unit_case`, `counterexample_theorem_3_2_negative_radius`,
   `bianalytic_landau_of_bounded_components`.

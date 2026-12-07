@@ -1,6 +1,8 @@
-# Boundary Schwarz Lemmas for Holomorphic and Conformal Minimal Disks (`arXiv:2509.09471v1`)
+# Boundary Schwarz Lemmas for Holomorphic and Conformal Minimal Disks (`arXiv:2509.09471v4`)
 
-Lean 4 formalization of David Kalaj, *The Schwarz lemma for holomorphic and minimal disks at the boundary* (compiled manuscript title: *Boundary Schwarz lemmas for holomorphic and conformal minimal disks*), `arXiv:2509.09471v1` (`main.tex`; `SOURCE_LICENSE.txt` omits the `vN` suffix).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of David Kalaj, *The Schwarz lemma for holomorphic and minimal disks at the boundary* (compiled manuscript title: *Boundary Schwarz lemmas for holomorphic and conformal minimal disks*), `arXiv:2509.09471v4` (`main.tex`; `SOURCE_LICENSE.txt` omits the `vN` suffix).
 
 ## Source & Attribution
 
@@ -14,7 +16,7 @@ Lean 4 formalization of David Kalaj, *The Schwarz lemma for holomorphic and mini
 
 ## Scope
 
-- **Scope**: Every numbered theorem, proposition, lemma, and corollary (12 items) as well as Remark 2.5 in `main.tex` (`arXiv:2509.09471v1`) is formalized in `Papers/arxiv_2509_09471/` inside `namespace Papers.arxiv_2509_09471` (the `Funding`, `Data availability`, and `Ethics declarations` statements contain no mathematical claims).
+- **Scope**: Every numbered theorem, proposition, lemma, and corollary (12 items) as well as Remark 2.5 in `main.tex` (`arXiv:2509.09471v4`) is formalized in `Papers/arxiv_2509_09471/` inside `namespace Papers.arxiv_2509_09471` (the `Funding`, `Data availability`, and `Ethics declarations` statements contain no mathematical claims).
 - **Canonical carriers**: Complex balls use `EuclideanSpace ℂ (Fin m)`, `Metric.ball (0 : ℂ) 1`, and `Complex.unitBallMobius`; vector-valued angular derivatives build on `Complex.stolzRegion` and `Complex.HasAngularDerivAt`; minimal surfaces use `EuclideanSpace ℝ (Fin n)`, `InnerProductSpace.HarmonicOnNhd`, `ConformalAt`, `Complex.scaledDiskAut`, `TauCeti.KleinBall`, `TauCeti.kleinBallMetric`, `TauCeti.hyperbolicDist`, and `TauCeti.densityLength`.
 - **Statement discrepancies**: Two localized discrepancies in the source text (the final all-pairs equality clause of Theorem 3.1 and the third-component sign of the Enneper–Weierstrass unit-normal display at `main.tex:909-911`) are documented in [Formalization Notes](#formalization-notes) alongside compiling counterexamples and exact sharp formulations.
 
@@ -60,7 +62,7 @@ lake exe axioms --module Papers.arxiv_2509_09471
 
 ## Formalization Notes
 
-This section records localized mathematical discrepancies found during the formalization of David Kalaj, *The Schwarz lemma for holomorphic and minimal disks at the boundary* (`arXiv:2509.09471v1`, `main.tex`), together with compiled counterexamples and sharp repaired formulations.
+This section records localized mathematical discrepancies found during the formalization of David Kalaj, *The Schwarz lemma for holomorphic and minimal disks at the boundary* (`arXiv:2509.09471v4`, `main.tex`), together with compiled counterexamples and sharp repaired formulations.
 
 ### 1. All-pairs equality clause in Theorem 3.1 (`main.tex:687`)
 

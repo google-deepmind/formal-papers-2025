@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Steffen Schotthöfer, H. Lexie Yang, Stefan
    Schnake, "Dynamical Low-Rank Compression of Neural Networks with Robustness under Adversarial
-   Attacks", arXiv:2505.08022 (v1), https://arxiv.org/abs/2505.08022. Original paper copyright
+   Attacks", arXiv:2505.08022 (v3), https://arxiv.org/abs/2505.08022. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ This module formalizes Proposition 3 (`\label{prop:stability_estimate}`,
 `\label{eqn:stability_estimate}`) and the associated differential inequality proof
 (`\label{eqn:stability_estimate:1}`–`\label{eqn:stability_estimate:5}`,
 `output.tex:330-338,1011-1049`) from Section 4 and Appendix C of Schotthöfer, Yang, and Schnake
-(`arXiv:2505.08022v1`).
+(`arXiv:2505.08022v3`).
 
 Given a target matrix $M \in \mathbb{R}^{r \times r}$ (`W` in the proof) and regularization weight
 $\beta \ge 0$, any differentiable matrix trajectory $S : \mathbb{R} \to \mathbb{R}^{r \times r}$
@@ -69,7 +69,7 @@ record the typo in `README.md#formalization-notes`.
 
 ## Source correspondence
 
-- `output.tex` (`arXiv:2505.08022v1`):
+- `output.tex` (`arXiv:2505.08022v3`):
   - Section 4, Objective $\mathcal{J}$ (line 331): `objectiveJ`, `hasGradientAt_objectiveJ`,
     `gradient_objectiveJ_eq`.
   - Section 4, Proposition 3 / Equation (5) (`\label{prop:stability_estimate}`, lines 332–337) and

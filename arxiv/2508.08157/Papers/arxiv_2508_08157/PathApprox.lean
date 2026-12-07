@@ -29,7 +29,7 @@ import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Infinity.Basic
 
 Path-space empirical approximation, support-proximity transfer, right-continuity of the
 consensus decay rate, and initial radius/diameter transfer bounds for the time-delayed
-Hegselmann--Krause leader-follower models on `EuclideanSpace ℝ (Fin d)` (`arXiv:2508.08157v2`):
+Hegselmann--Krause leader-follower models on `EuclideanSpace ℝ (Fin d)` (`arXiv:2508.08157v1`):
 
 1. **Support proximity under `W_∞` and Markov proximity under `W_1`**:
    `exists_mem_support_of_wassersteinEDist_top_le`,

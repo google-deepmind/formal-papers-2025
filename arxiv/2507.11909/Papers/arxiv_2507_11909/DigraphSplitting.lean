@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: V. A. Buslov, "Splitting a graph by a
    given partition of the set of vertices based on the minimum weight of the induced trees",
-   arXiv:2507.11909 (v1) (2025-09-21), https://arxiv.org/abs/2507.11909v1. Original paper
+   arXiv:2507.11909 (v2) (2025-09-21), https://arxiv.org/abs/2507.11909v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ Formalization of Subsections 2.1–2.2 (partition-arc trees `T_{XY}`, weight ide
 tree-divisibility, splitting digraph `Ψ|ℵ`, splitting arc weights `Eq. wei` / `Eq. vxy`,
 unweighted unit weights, and weight inequalities `Eq. leq`) from V. A. Buslov, *Splitting a graph
 by a given partition of the set of vertices based on the minimum weight of the induced trees*
-(`Splitting.tex`, `arXiv:2507.11909v1`).
+(`Splitting.tex`, `arXiv:2507.11909v2`).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ by a given partition of the set of vertices based on the minimum weight of the i
 None in the sections formalized here.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function Relation Digraph
 
@@ -63,7 +63,7 @@ namespace Subdigraph
 
 /-- `T ∈ T_{XY}(Ψ)`: `X` and `Y` are disjoint vertex sets, `T ∈ T_X^∘(Ψ)`, and the unique vertex
 of `T` outside `X` belongs to `Y` (§2.1 lines 206–207). -/
-def IsPartitionArcTree {Ψ : Digraph V} (T : Subdigraph Ψ) (X Y : Set V) : Prop :=
+@[expose] def IsPartitionArcTree {Ψ : Digraph V} (T : Subdigraph Ψ) (X Y : Set V) : Prop :=
   Disjoint X Y ∧ T.IsOutRootedSubsetTree X ∧ T.verts \ X ⊆ Y
 
 lemma isPartitionArcTree_def {Ψ : Digraph V} (T : Subdigraph Ψ) (X Y : Set V) :
@@ -177,7 +177,7 @@ theorem mem_partitionArcTreeFinset {Ψ : Digraph V} {X Y : Set V} {T : Subdigrap
   classical simp [partitionArcTreeFinset]
 
 /-- Minimum weight `λ_{XY}(Ψ) = inf_{T ∈ T_{XY}} Υ^T` in `WithTop ℝ` (§2.1 Eq. `lxy`). -/
-noncomputable def partitionArcTreeWeight (Ψ : Digraph V) (w : V → V → ℝ) (X Y : Set V) :
+@[expose] noncomputable def partitionArcTreeWeight (Ψ : Digraph V) (w : V → V → ℝ) (X Y : Set V) :
     WithTop ℝ :=
   (partitionArcTreeFinset Ψ X Y).inf fun T ↦ (T.totalWeight w : WithTop ℝ)
 
@@ -207,7 +207,7 @@ theorem exists_isPartitionArcTree_totalWeight_eq {Ψ : Digraph V} {w : V → V �
   exact ⟨T, mem_partitionArcTreeFinset.mp hT, hTeq⟩
 
 /-- Minimal partition-arc tree `T ∈ tilde T_{XY}(Ψ)` (§2.1 line 213). -/
-def Subdigraph.IsMinPartitionArcTree {Ψ : Digraph V} (w : V → V → ℝ) (T : Subdigraph Ψ)
+@[expose] def Subdigraph.IsMinPartitionArcTree {Ψ : Digraph V} (w : V → V → ℝ) (T : Subdigraph Ψ)
     (X Y : Set V) : Prop :=
   T.IsPartitionArcTree X Y ∧ (T.totalWeight w : WithTop ℝ) = partitionArcTreeWeight Ψ w X Y
 
@@ -234,18 +234,18 @@ theorem attachOutArc_isPartitionArcTree {Ψ : Digraph V} (w : V → V → ℝ) {
   have hrX : r ∉ X := fun hrX ↦ Set.disjoint_left.mp hdisj hrX hrY
   let T : Subdigraph Ψ :=
     { verts := insert r X
-      Adj u v := T₀.Adj u v ∨ (u = q ∧ v = r)
-      adj_sub := by rintro u v (h | ⟨rfl, rfl⟩); exacts [T₀.adj_sub h, hqr]
-      fst_mem := by
-        rintro u v (h | ⟨h1, _⟩)
+      arcs := {p | T₀.Adj p.1 p.2 ∨ (p.1 = q ∧ p.2 = r)}
+      adj_sub' := by rintro u v (h | ⟨rfl, rfl⟩); exacts [T₀.adj_sub h, hqr]
+      fst_mem' := by
+        rintro u v (h | ⟨h1, _⟩) <;> dsimp at *
         · exact Set.mem_insert_of_mem r (hT₀.1 ▸ T₀.fst_mem h)
         · exact h1 ▸ Set.mem_insert_of_mem r hqX
-      snd_mem := by
-        rintro u v (h | ⟨_, h2⟩)
+      snd_mem' := by
+        rintro u v (h | ⟨_, h2⟩) <;> dsimp at *
         · exact Set.mem_insert_of_mem r (hT₀.1 ▸ T₀.snd_mem h)
         · exact h2 ▸ Set.mem_insert r X }
   have hr_sink : ∀ y, ¬ T.Adj r y := by
-    rintro y (h | ⟨hrq, _⟩)
+    rintro y (h | ⟨hrq, _⟩) <;> dsimp at *
     · exact hrX (hT₀.1 ▸ T₀.fst_mem h)
     · exact hrX (hrq ▸ hqX)
   have hT_forest : Papers.arxiv_2507_11909.IsEnteringForest T.toDigraph := by
@@ -369,7 +369,8 @@ theorem attachOutArc_isPartitionArcTree {Ψ : Digraph V} (w : V → V → ℝ) {
         (Classical.decPred _) Finset.univ) ∪ {(q, r)} := by
     ext ⟨u, v⟩
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union,
-      Finset.mem_singleton, Prod.mk.injEq, Subdigraph.toDigraph_adj, Set.mem_univ, T]
+      Finset.mem_singleton, Prod.mk.injEq, Subdigraph.toDigraph_adj, Set.mem_univ, T,
+      Subdigraph.adj_mk]; rfl
   rw [hunion, Finset.sum_union hdisj_arcs, Finset.sum_singleton]
 
 /-- **Equation `lxy` (Part 1)** (§2.1 line 216): for `X ∈ P.parts`,
@@ -477,19 +478,19 @@ section SubdigraphLE
 variable {V : Type*}
 
 /-- Lift a subdigraph `T : Subdigraph Ψ₁` to `Subdigraph Ψ₂` along `Ψ₁ ≤ Ψ₂`. -/
-def Subdigraph.mapOfLE {Ψ₁ Ψ₂ : Digraph V} (hle : Ψ₁ ≤ Ψ₂) (T : Subdigraph Ψ₁) :
+@[expose] def Subdigraph.mapOfLE {Ψ₁ Ψ₂ : Digraph V} (hle : Ψ₁ ≤ Ψ₂) (T : Subdigraph Ψ₁) :
     Subdigraph Ψ₂ where
   verts := T.verts
-  Adj := T.Adj
-  adj_sub h := hle (T.adj_sub h)
-  fst_mem h := T.fst_mem h
-  snd_mem h := T.snd_mem h
+  arcs := T.arcs
+  adj_sub' h := hle (T.adj_sub' h)
+  fst_mem' h := T.fst_mem' h
+  snd_mem' h := T.snd_mem' h
 
 @[simp] theorem Subdigraph.mapOfLE_verts {Ψ₁ Ψ₂ : Digraph V} (hle : Ψ₁ ≤ Ψ₂) (T : Subdigraph Ψ₁) :
     (T.mapOfLE hle).verts = T.verts := rfl
 
 @[simp, grind =] theorem Subdigraph.mapOfLE_adj {Ψ₁ Ψ₂ : Digraph V} (hle : Ψ₁ ≤ Ψ₂)
-    (T : Subdigraph Ψ₁) (u v : V) : (T.mapOfLE hle).Adj u v ↔ T.Adj u v := .rfl
+    (T : Subdigraph Ψ₁) (u v : V) : (T.mapOfLE hle).Adj u v ↔ T.Adj u v := by rfl
 
 @[simp] theorem Subdigraph.mapOfLE_toDigraph {Ψ₁ Ψ₂ : Digraph V} (hle : Ψ₁ ≤ Ψ₂)
     (T : Subdigraph Ψ₁) : (T.mapOfLE hle).toDigraph = T.toDigraph := rfl
@@ -531,7 +532,8 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- A digraph `Ψ` is *tree-divisible* by a partition `P` of `Finset.univ` if `T_X^•(Ψ) ≠ ∅` for
 every part `X ∈ P.parts` (§2.2 line 225). -/
-def IsTreeDivisibleBy (Ψ : Digraph V) (P : Finpartition (Finset.univ : Finset V)) : Prop :=
+@[expose] def IsTreeDivisibleBy (Ψ : Digraph V)
+    (P : Finpartition (Finset.univ : Finset V)) : Prop :=
   ∀ X ∈ P.parts, ∃ T : Subdigraph Ψ, T.IsSubsetTree (X : Set V)
 
 lemma isTreeDivisibleBy_def (Ψ : Digraph V) (P : Finpartition (Finset.univ : Finset V)) :
@@ -554,7 +556,7 @@ theorem IsTreeDivisibleBy.mono {Ψ₁ Ψ₂ : Digraph V} (hle : Ψ₁ ≤ Ψ₂)
 
 /-- The *splitting digraph* `Ψ^ℵ = Ψ|ℵ` on vertex set `P.parts`: `(X, Y)` is an arc iff `X ≠ Y`
 and `T_{XY}(Ψ) ≠ ∅` (§2.2 line 225). -/
-def splittingDigraph (Ψ : Digraph V) (P : Finpartition (Finset.univ : Finset V)) :
+@[expose] def splittingDigraph (Ψ : Digraph V) (P : Finpartition (Finset.univ : Finset V)) :
     Digraph P.parts where
   Adj X Y := X ≠ Y ∧ ∃ T : Subdigraph Ψ, T.IsPartitionArcTree (X.1 : Set V) (Y.1 : Set V)
 
@@ -600,7 +602,7 @@ theorem subsetTreeWeight_ne_top_of_splittingDigraph_adj {Ψ : Digraph V}
 
 /-- Weight `ψ^ℵ_{XY} = λ_{XY} - λ_X^•` of an arc `(X, Y)` of the splitting digraph `Ψ|ℵ`
 (§2.2 Eqs. `wei`, `vxy`, lines 237, 249). -/
-noncomputable def splittingWeight (Ψ : Digraph V) (w : V → V → ℝ)
+@[expose] noncomputable def splittingWeight (Ψ : Digraph V) (w : V → V → ℝ)
     (P : Finpartition (Finset.univ : Finset V)) (X Y : P.parts) : ℝ :=
   @dite _ ((splittingDigraph Ψ P).Adj X Y) (Classical.dec _)
     (fun hadj ↦

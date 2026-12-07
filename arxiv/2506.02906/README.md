@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2506.02906v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Power Enhancement of Permutation-Augmented Partial-Correlation Tests via
 Fixed-Row Permutations* by Tianyi Wang, Guanghui Wang, Zhaojun Wang, and Changliang Zou
 (`arXiv:2506.02906v1`).

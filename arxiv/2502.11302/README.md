@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2502.11302v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, algorithm specification, intermediate
 perturbation and merit-function lemmas, main convergence theorem, and appendix infeasibility
 stationarity theorem from Frank E. Curtis, Shima Dezfulian, and Andreas Waechter, *"An
@@ -34,11 +36,11 @@ the discrepancy under the paper's standing assumptions, points to a compiling co
   constraint component; equivalence holds when `s` is existentially quantified (selecting
   `s = \max\{-\bar{c}_I(x), 0\}`).
 - **Compiling counterexample**: `Papers.arxiv_2502_11302.exists_isInfeasStationary_not_slack_witness_fin2`
-  (`Papers/arxiv-2502.11302/Assumptions.lean`).
+  (`Papers/arxiv_2502_11302/Assumptions.lean`).
 - **Amended statements**: `Papers.arxiv_2502_11302.NlpProblem.IsSlackInfeasStationary.isInfeasStationary`
   (fixed-`s` forward implication) and
   `Papers.arxiv_2502_11302.NlpProblem.isInfeasStationary_iff_exists_isSlackInfeasStationary`
-  (existential-`s` equivalence) in `Papers/arxiv-2502.11302/Problem.lean`.
+  (existential-`s` equivalence) in `Papers/arxiv_2502_11302/Problem.lean`.
 
 ### 2. Strict Positivity of Slack Iterates `s_0 > 0` (`s_k > 0`) vs. `s_0 ≥ 0` (`body.tex:98, 215, 291, 320`)
 
@@ -54,25 +56,25 @@ the discrepancy under the paper's standing assumptions, points to a compiling co
   restores strict positivity `s_1^{(i)} > 0`. Requiring strict initialization `s_0 > 0` preserves
   `s_k > 0` inductively for all `k ∈ ℕ`.
 - **Compiling counterexample**: `Papers.arxiv_2502_11302.erratum1_nonpositive_slack_counterexample`
-  (`Papers/arxiv-2502.11302/ProblemCounterexamples.lean`).
+  (`Papers/arxiv_2502_11302/ProblemCounterexamples.lean`).
 - **Amended statements**: `IsAlgoRun.init_s_pos`, `IsAlgoRun.s_pos`, and `wellPosed_algo_step` in
-  `Papers/arxiv-2502.11302/Algorithm.lean`.
+  `Papers/arxiv_2502_11302/Algorithm.lean`.
 
 ### 3. Closed Interval `[0, ω]` vs. Half-Open `[0, ω)` in Cauchy Minimization (`body.tex:370`, `Lemma 4.3`)
 
 - **Compiled source**: While `(26)` (`body.tex:314`) minimizes the scalar Cauchy
   model over the closed interval `[0, \omega]`, `Lemma 4.3` (`body.tex:370`)
   writes `z_* ∈ \arg\min_{z ∈ [0, \omega)} \Phi(z)` for `\Phi(z) = \frac{1}{2} a z^2 - b z` with
-  `(a, b) ∈ ℝ × (0, \infty)` and `\omega ∈ (0, \infty)`.
+  `(a, b) ∈ ℝ × [0, \infty)` and `\omega ∈ (0, \infty)`.
 - **Note**: Because `a ∈ ℝ` is unconstrained in `Lemma 4.3`, whenever
   `a ≤ 0` and `b > 0` the function `\Phi` is strictly decreasing on `[0, \omega]` and attains no
   minimum on the half-open interval `[0, \omega)`; on the closed interval `[0, \omega]`, a
   minimizer always exists and satisfies `\Phi(z_*) ≤ -(b / 2) \min\{b / |a|, \omega\}` (interpreted
   as `-(b / 2) \omega` when `a = 0`).
 - **Compiling counterexample**: `Papers.arxiv_2502_11302.erratum2_prelimQuad_half_open_counterexample`
-  (`Papers/arxiv-2502.11302/ProblemCounterexamples.lean`).
+  (`Papers/arxiv_2502_11302/ProblemCounterexamples.lean`).
 - **Formalized statement**: `Papers.arxiv_2502_11302.exists_isMinOn_prelimQuad_le`
-  (`Papers/arxiv-2502.11302/Assumptions.lean`).
+  (`Papers/arxiv_2502_11302/Assumptions.lean`).
 
 ### 4. Missing Transpose in `Assumption 4.4` and Non-Vanishing `‖\bar{P}_k‖` (`body.tex:573, 625, 629-631`)
 
@@ -96,11 +98,11 @@ the discrepancy under the paper's standing assumptions, points to a compiling co
   `\|\bar{P}_k\|` multiplies `\|\Gamma_k^{-1}(g_k + W_k v_k) - \bar{\Gamma}_k^{-1}(\bar{g}_k + W_k
   \bar{v}_k)\|`, which vanishes as `(\epsilon_c, \epsilon_J, \epsilon_g) \searrow (0, 0, 0)`.
 - **Compiling counterexample**: `Papers.arxiv_2502_11302.erratum3_oblique_proj_nonvanishing_counterexample`
-  (`Papers/arxiv-2502.11302/ProblemCounterexamples.lean`).
+  (`Papers/arxiv_2502_11302/ProblemCounterexamples.lean`).
 - **Amended statements**: `Papers.arxiv_2502_11302.AssumptionNoiseLevel`
-  (`Papers/arxiv-2502.11302/NoiseLevel.lean`) and `Papers.arxiv_2502_11302.exists_ub_epsku` /
+  (`Papers/arxiv_2502_11302/NoiseLevel.lean`) and `Papers.arxiv_2502_11302.exists_ub_epsku` /
   `Papers.arxiv_2502_11302.tendsto_epsUFormula_zero_within`
-  (`Papers/arxiv-2502.11302/TangentialStep.lean`).
+  (`Papers/arxiv_2502_11302/TangentialStep.lean`).
 
 ### 5. Trial-Segment Containment in the Open Convex Domain `X` (`body.tex:55, 765, 794, 919, 985`; `appendix.tex:3`)
 
@@ -120,18 +122,18 @@ the discrepancy under the paper's standing assumptions, points to a compiling co
   (`x_k + [0, \alpha_k^{\max}] d_k^x \subseteq \mathcal{X}`) supplies the domain hypothesis needed
   on the full trial segment.
 - **Compiling counterexample**: `Papers.arxiv_2502_11302.erratum4_trial_segment_domain_counterexample`
-  (`Papers/arxiv-2502.11302/AlgorithmCounterexamples.lean`).
+  (`Papers/arxiv_2502_11302/AlgorithmCounterexamples.lean`).
 - **Amended statements**: `Papers.arxiv_2502_11302.TrialSegInDomain`
-  (`Papers/arxiv-2502.11302/Assumptions.lean`), `dec_phi_delta_m_of_trialSeg`
-  (`Papers/arxiv-2502.11302/MeritDecrease.lean`), `lb_on_alpha_hat_of_lipschitz` and `lb_on_alpha_bar`
-  (`Papers/arxiv-2502.11302/StepSizeBounds.lean`), `thm_main1`
-  (`Papers/arxiv-2502.11302/MainConvergence.lean`), and `thm_Jc`
-  (`Papers/arxiv-2502.11302/InfeasibilityConvergence.lean`).
+  (`Papers/arxiv_2502_11302/Assumptions.lean`), `dec_phi_delta_m_of_trialSeg`
+  (`Papers/arxiv_2502_11302/MeritDecrease.lean`), `lb_on_alpha_hat_of_lipschitz` and `lb_on_alpha_bar`
+  (`Papers/arxiv_2502_11302/StepSizeBounds.lean`), `thm_main1`
+  (`Papers/arxiv_2502_11302/MainConvergence.lean`), and `thm_Jc`
+  (`Papers/arxiv_2502_11302/InfeasibilityConvergence.lean`).
 
 ### 6. Noiseless Multiplier `\bar{y}_{k+1}` vs. Noisy Multiplier `y_{k+1}` in `Lemma 4.10` (`body.tex:667`)
 
-- **Compiled source**: Item (2) of `Lemma 4.10` (`body.tex:667`) states
-  that if `(x_k, y_{k+1})` is not an infeasible stationary point, then `\Delta\bar{m}_k(\bar{d}_k,
+- **Compiled source**: The concluding sentence of `Lemma 4.10` (`body.tex:667`) states
+  that if `x_k` is not an infeasible stationary point, then `\Delta\bar{m}_k(\bar{d}_k,
   \bar{\tau}_k) = 0` if and only if `(x_k, y_{k+1})` satisfies the first-order optimality conditions
   `(8)` for the noiseless barrier problem `(7)`, whereas the
   proof (`body.tex:673`) establishes `\bar{g}_k + \bar{J}_k^T \bar{y}_{k+1} = 0` for the noiseless
@@ -141,10 +143,10 @@ the discrepancy under the paper's standing assumptions, points to a compiling co
   while the noisy Newton multiplier `y_{k+1}` solves `W_k d_k + J_k^T y_{k+1} = -g_k` and need not
   satisfy `(8)` for the noiseless barrier problem.
 - **Compiling counterexample**: `Papers.arxiv_2502_11302.erratum5a_noisy_multiplier_kkt_counterexample`
-  (`Papers/arxiv-2502.11302/AlgorithmCounterexamples.lean`).
+  (`Papers/arxiv_2502_11302/AlgorithmCounterexamples.lean`).
 - **Amended statements**: `Papers.arxiv_2502_11302.delta_m_stat_meas_iff` and
   `Papers.arxiv_2502_11302.delta_m_stat_meas`
-  (`Papers/arxiv-2502.11302/ModelReductionErrors.lean`).
+  (`Papers/arxiv_2502_11302/ModelReductionErrors.lean`).
 
 ### 7. `\xi_2(\tau_k)` vs. `\xi_2(\bar{\tau})` inside `\rho_{k,3}` in `Theorem 1` (`body.tex:997`)
 
@@ -160,10 +162,10 @@ the discrepancy under the paper's standing assumptions, points to a compiling co
   `\rho_{k,3}(\bar{\tau})` strictly smaller than `4(4 + 2\zeta)\varepsilon_k / (\bar{\alpha}_k
   \eta_\phi)`. Defining `\rho_{k,3}` with `\xi_2(\tau_k)` makes the algebraic identity exact.
 - **Compiling counterexample**: `Papers.arxiv_2502_11302.erratum5b_thm_main1_xiTwo_tauBar_counterexample`
-  (`Papers/arxiv-2502.11302/StepThresholdCounterexample.lean`).
+  (`Papers/arxiv_2502_11302/StepThresholdCounterexample.lean`).
 - **Amended statements**: `Papers.arxiv_2502_11302.rhoThreeFormula`,
   `Papers.arxiv_2502_11302.rhoThree_div_eq_rhoThreeFormula`, and
-  `Papers.arxiv_2502_11302.thm_main1` (`Papers/arxiv-2502.11302/MainConvergence.lean`).
+  `Papers.arxiv_2502_11302.thm_main1` (`Papers/arxiv_2502_11302/MainConvergence.lean`).
 
 ### 8. `\max\{\tau_0, \bar{\tau}_0\} g_{\sup}` vs. `\tau_0 g_{\sup}` in `Corollary 4.3` (`body.tex:908, 913`)
 
@@ -180,11 +182,11 @@ the discrepancy under the paper's standing assumptions, points to a compiling co
   \tau_{-1}`, one has `|\tau_k - \bar{\tau}_k| ≤ \max\{\tau_0, \bar{\tau}_0\} ≤ \tau_{-1}` for all
   `k ∈ ℕ`, repairing `c_2^{m,2}` to `\max\{\tau_0, \bar{\tau}_0\} g_{\sup}` (or `\tau_{-1} g_{\sup}`).
 - **Compiling counterexample**: `Papers.arxiv_2502_11302.erratum6_cor_m1_m2_tau0_counterexample`
-  (`Papers/arxiv-2502.11302/MeritBoundCounterexample.lean`).
+  (`Papers/arxiv_2502_11302/MeritBoundCounterexample.lean`).
 - **Amended statements**: `Papers.arxiv_2502_11302.emTwoTwoFormula`,
   `Papers.arxiv_2502_11302.cor_m1_m2_bound`, and
   `Papers.arxiv_2502_11302.cor_m1_m2_bound_tauNegOne`
-  (`Papers/arxiv-2502.11302/BoundedSteps.lean`).
+  (`Papers/arxiv_2502_11302/BoundedSteps.lean`).
 
 ### 9. `\max\{1, \eta_s^{-1} \|d_k^s\|\}` vs. `\eta_s^{-1} \|d_k^s\|` for `(\alpha_k^{\max})^{-1}` (`body.tex:1043`)
 
@@ -197,11 +199,11 @@ the discrepancy under the paper's standing assumptions, points to a compiling co
   \eta_s^{-1} \|d_k^s\|`. Accounting for the `\alpha_k^{\max} = 1` branch yields the sharp bound
   `(\alpha_k^{\max})^{-1} ≤ \max\{1, \eta_s^{-1} \|d_k^s\|\} ≤ \max\{1, \eta_s^{-1} d_{\sup}^s\}`.
 - **Compiling counterexample**: `Papers.arxiv_2502_11302.erratum7_inv_alphaMax_zero_ds_counterexample`
-  (`Papers/arxiv-2502.11302/MeritBoundCounterexample.lean`).
+  (`Papers/arxiv_2502_11302/MeritBoundCounterexample.lean`).
 - **Amended statements**: `Papers.arxiv_2502_11302.inv_fracToBoundaryBound_le`
-  (`Papers/arxiv-2502.11302/AlgorithmSteps.lean`) and
+  (`Papers/arxiv_2502_11302/AlgorithmSteps.lean`) and
   `Papers.arxiv_2502_11302.exists_inv_alphaMaxSeq_le`
-  (`Papers/arxiv-2502.11302/StationarityConsequences.lean`).
+  (`Papers/arxiv_2502_11302/StationarityConsequences.lean`).
 
 ## Source & Attribution
 
@@ -211,7 +213,7 @@ the discrepancy under the paper's standing assumptions, points to a compiling co
 - **Source**: https://arxiv.org/abs/2502.11302 (`arXiv:2502.11302v1`, CORAL/ISE Technical Report `25T-002`, rev. 0, February 16, 2025); DOI: https://doi.org/10.1007/s10107-026-02433-2; *Mathematical Programming*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
@@ -224,21 +226,24 @@ the discrepancy under the paper's standing assumptions, points to a compiling co
   `\Delta\bar{m}_k(\bar{d}_k, \bar{\tau}_k)^{1/2}`, `\|d_k\|`, and `(\alpha_k^{\max})^{-1}`, and
   Appendix `Theorem 2`, together with non-degenerate `Fin 2` witnesses and compiling
   counterexamples for all items in `## Formalization Notes`.
-- **Non-theorem empirical section**: Section 5 (`body.tex:1049-1150`) and its eight performance
-  profile figures report Matlab/CUTE/AMPL numerical experiments and contain no mathematical
-  definitions, lemmas, propositions, or theorems.
+- **Non-theorem empirical and concluding sections**: Section 5 (`body.tex:1049-1150`) and its eight
+  performance profile figures report Matlab/CUTE/AMPL numerical experiments, and Section 6
+  (`Conclusion and Future Work`, `body.tex:1154-1158`) summarizes future extensions in prose;
+  neither section contains mathematical definitions, lemmas, propositions, or theorems.
 - **Formalization conventions**: Standard vector-scalar shorthand such as `\alpha d_k^s \geq -\eta_s`
   is written coordinatewise (`\forall i, -\eta_s \leq \alpha * d_k^s i`). In `prelimBound`, the
   linear case `a = 0` explicitly returns `-(b / 2) * \omega` rather than relying on totalized
   division by zero; in step-size ratio formulas (`hatAlphaSeq`, `barAlphaSeq`, `checkAlphaSeq`),
   the proofs establish strict positivity of all denominators before applying algebraic division
-  identities. Statement discrepancies and their compiling counterexamples are documented in
-  `## Formalization Notes`.
+  identities. In convergence theorems with derived uniform constants (`lb_on_alpha_bar`,
+  `thm_main1`, `thm_Jc`), conclusions both witness positive valid constants and quantify universally
+  over all valid Lipschitz and step-equivalence constants. Statement discrepancies and their
+  compiling counterexamples are documented in `## Formalization Notes`.
 
 ## Module Map
 
-All paper-specific declarations live inside `namespace Papers.arxiv_2502_11302` and are exported
-by `Papers/arxiv-2502.11302.lean`:
+All paper-specific declarations live inside `namespace Papers.arxiv_2502_11302` across the concrete
+modules under `Papers/arxiv_2502_11302/`:
 
 | Module | Contents |
 |:--- |:--- |

@@ -572,7 +572,7 @@ theorem exists_isWeaklyConvexOn_neg_firstStageObj_of_assumptionA {M K S : ℕ} {
 
 end WeakConvexityAssumptionA
 
-/-! ### Case-1 Counterexample (`izosga_icassp.tex:266`) and Non-Constant Moreau Gradient -/
+/-! ### Uncoupled Weak-Convexity Counterexample (`izosga_icassp.tex:266`) and Non-Zero Gradient -/
 
 section CounterexampleAndNonConstantGradient
 

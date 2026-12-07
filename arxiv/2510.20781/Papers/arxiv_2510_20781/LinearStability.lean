@@ -11,6 +11,7 @@ module
 -/
 
 public import Mathlib.Basic.Complex.Basic
+public import Papers.arxiv_2510_20781.LaplaceFamilies
 public import Papers.arxiv_2510_20781.ModelSteadyState
 
 import Mathlib.Analysis.Asymptotics.Lemmas
@@ -48,6 +49,7 @@ monotonicity, and the logistic-growth dispersion relation of Ridgway, Dalwadi, P
 - `Papers.arxiv_2510_20781.dispersionRationalLHS`,
   `Papers.arxiv_2510_20781.dispersionCubicPoly`,
   `Papers.arxiv_2510_20781.dispersionRationalLHS_eq_zero_iff`,
+  `Papers.arxiv_2510_20781.dispersion_wkbj_family_isBigO`,
   `Papers.arxiv_2510_20781.dispersion_wkbj_isBigO`,
   `Papers.arxiv_2510_20781.uniformStability_iff`:
   dispersion relation derived from the localized WKBJ expansion and Laplace's method, and the
@@ -66,6 +68,8 @@ monotonicity, and the logistic-growth dispersion relation of Ridgway, Dalwadi, P
   `Papers.arxiv_2510_20781.logisticCellDensityResidual_steadyDensity_exactNormFactor_eq_zero`,
   `Papers.arxiv_2510_20781.logisticDispersionRationalLHS`,
   `Papers.arxiv_2510_20781.logisticDispersionRationalLHS_zero_rStar`,
+  `Papers.arxiv_2510_20781.logisticDensityPerturbation_wkbj_family_isBigO`,
+  `Papers.arxiv_2510_20781.logisticDispersion_wkbj_family_isBigO`,
   `Papers.arxiv_2510_20781.logisticDensityPerturbation_wkbj_isBigO`,
   `Papers.arxiv_2510_20781.logisticDispersion_wkbj_isBigO`:
   logistic-growth PDE residual, exact satisfaction by the normalized Gaussian steady state, and
@@ -73,18 +77,18 @@ monotonicity, and the logistic-growth dispersion relation of Ridgway, Dalwadi, P
 
 ## Source correspondence
 
-- `\label{sec:prelim}` (`main.tex`, lines 154–195):
-  `\label{eqn:eigenvalue_problem}`, and allowed Neumann wavenumbers
+- Section 3 (`main.tex`, lines 154–195):
+  Eq. (3.4), and allowed Neumann wavenumbers
   $k = n \pi / L$ (line 161).
-- `\label{sec:discussion}` (`main.tex`, lines 709–715):
-  logistic growth extension and `\label{eqn:eigenvalue_problem_logistic}`.
+- Section 6 (`main.tex`, lines 709–715):
+  logistic growth extension and Eq. (6.1).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -100,10 +104,10 @@ spatial domain $(0, L)$. -/
 def neumannWavenumber (L : ℝ) (n : ℕ) : ℝ := (n : ℝ) * Real.pi / L
 
 theorem neumannWavenumber_def (L : ℝ) (n : ℕ) :
-    neumannWavenumber L n = (n : ℝ) * Real.pi / L := rfl
+    neumannWavenumber L n = (n : ℝ) * Real.pi / L := by rfl
 @[simp, grind =]
 theorem neumannWavenumber_apply (L : ℝ) (n : ℕ) :
-    neumannWavenumber L n = (n : ℝ) * Real.pi / L := rfl
+    neumannWavenumber L n = (n : ℝ) * Real.pi / L := by rfl
 
 private lemma mul_neumannWavenumber (m : ℕ) (L : ℝ) (n : ℕ) :
     (m : ℝ) * neumannWavenumber L n = neumannWavenumber L (m * n) := by
@@ -304,13 +308,13 @@ theorem dispersionRationalLHS_def (Dc beta alpha0 gp rhoStar DStar DStar' uStar 
     dispersionRationalLHS Dc beta alpha0 gp rhoStar DStar DStar' uStar lam k σ =
       σ + Dc * k ^ 2 + beta -
         alpha0 * gp * rhoStar * (σ + (DStar - uStar * DStar') * k ^ 2) /
-          ((σ + DStar * k ^ 2) * (σ + DStar * k ^ 2 + lam)) := rfl
+          ((σ + DStar * k ^ 2) * (σ + DStar * k ^ 2 + lam)) := by rfl
 @[simp, grind =]
 theorem dispersionRationalLHS_apply (Dc beta alpha0 gp rhoStar DStar DStar' uStar lam k σ : ℝ) :
     dispersionRationalLHS Dc beta alpha0 gp rhoStar DStar DStar' uStar lam k σ =
       σ + Dc * k ^ 2 + beta -
         alpha0 * gp * rhoStar * (σ + (DStar - uStar * DStar') * k ^ 2) /
-          ((σ + DStar * k ^ 2) * (σ + DStar * k ^ 2 + lam)) := rfl
+          ((σ + DStar * k ^ 2) * (σ + DStar * k ^ 2 + lam)) := by rfl
 
 /-- Cleared-denominator cubic polynomial associated with the linear stability dispersion relation:
 $(\sigma + D_c k^2 + \beta)(\sigma + \mathcal{D}_* k^2)(\sigma + \mathcal{D}_* k^2 + \lambda)
@@ -322,12 +326,12 @@ def dispersionCubicPoly (Dc beta alpha0 gp rhoStar DStar DStar' uStar lam k σ :
 theorem dispersionCubicPoly_def (Dc beta alpha0 gp rhoStar DStar DStar' uStar lam k σ : ℝ) :
     dispersionCubicPoly Dc beta alpha0 gp rhoStar DStar DStar' uStar lam k σ =
       (σ + Dc * k ^ 2 + beta) * (σ + DStar * k ^ 2) * (σ + DStar * k ^ 2 + lam) -
-        alpha0 * gp * rhoStar * (σ + (DStar - uStar * DStar') * k ^ 2) := rfl
+        alpha0 * gp * rhoStar * (σ + (DStar - uStar * DStar') * k ^ 2) := by rfl
 @[simp, grind =]
 theorem dispersionCubicPoly_apply (Dc beta alpha0 gp rhoStar DStar DStar' uStar lam k σ : ℝ) :
     dispersionCubicPoly Dc beta alpha0 gp rhoStar DStar DStar' uStar lam k σ =
       (σ + Dc * k ^ 2 + beta) * (σ + DStar * k ^ 2) * (σ + DStar * k ^ 2 + lam) -
-        alpha0 * gp * rhoStar * (σ + (DStar - uStar * DStar') * k ^ 2) := rfl
+        alpha0 * gp * rhoStar * (σ + (DStar - uStar * DStar') * k ^ 2) := by rfl
 
 /-- When $(\sigma + \mathcal{D}_* k^2)(\sigma + \mathcal{D}_* k^2 + \lambda) \neq 0$, vanishing
 of `dispersionRationalLHS` is equivalent to vanishing of `dispersionCubicPoly`. -/
@@ -513,69 +517,73 @@ private lemma sqrt_two_pi_div_eq_lam_mul {lam : ℝ} (hlam : 0 < lam) :
   rw [show 2 * Real.pi / lam = lam ^ 2 * (2 * Real.pi / lam ^ 3) by
     field_simp [hlam.ne'], Real.sqrt_mul (by positivity), Real.sqrt_sq hlam.le]
 
-private lemma laplace_id_mul_wkbj_isBigO {uStar lam : ℝ} {q0 q1 : ℝ → ℝ}
-    (hlam : 0 < lam) (huStar : 0 < uStar)
+private lemma laplace_id_mul_wkbj_family_isBigO {uStar lam : ℝ} {q : ℝ → ℝ → ℝ}
+    {q0 q1 : ℝ → ℝ} (hlam : 0 < lam) (huStar : 0 < uStar)
+    (hq_meas : ∀ᶠ ε in 𝓝[>] (0 : ℝ), AEStronglyMeasurable (q ε) (volume.restrict (Ioi (0 : ℝ))))
     (hq0_cd : ContDiffAt ℝ 4 q0 uStar) (hq1_cd : ContDiffAt ℝ 2 q1 uStar)
     (hq0_meas : AEStronglyMeasurable q0 (volume.restrict (Ioi (0 : ℝ))))
     (hq1_meas : AEStronglyMeasurable q1 (volume.restrict (Ioi (0 : ℝ))))
     (hq0_poly : IsPolyBoundedOnIoi q0 uStar) (hq1_poly : IsPolyBoundedOnIoi q1 uStar)
+    (hq_rem : IsPolyBoundedOrderOnIoi (fun ε u ↦ q ε u - (q0 u + ε * q1 u)) uStar 2)
     (hq0_0 : q0 uStar = 0) :
     (fun ε ↦ (∫ u in Ioi (0 : ℝ),
-        u * (ε ^ (-(3 / 2 : ℝ)) * (q0 u + ε * q1 u) * gaussKernel lam uStar ε u)) -
+        u * (ε ^ (-(3 / 2 : ℝ)) * q ε u * gaussKernel lam uStar ε u)) -
       (Real.sqrt (2 * Real.pi / lam ^ 3) * deriv q0 uStar +
         uStar * (Real.sqrt (2 * Real.pi / lam ^ 3) * (iteratedDeriv 2 q0 uStar / 2) +
           Real.sqrt (2 * Real.pi / lam) * q1 uStar))) =O[𝓝[>] (0 : ℝ)] id := by
+  let ϕ : ℝ → ℝ → ℝ := fun ε u ↦ u * q ε u
   let ϕ₀ : ℝ → ℝ := fun u ↦ u * q0 u
   let ϕ₁ : ℝ → ℝ := fun u ↦ u * q1 u
-  have hϕ₀_cd : ContDiffAt ℝ 4 ϕ₀ uStar :=
-    (contDiffAt_id : ContDiffAt ℝ 4 (fun u : ℝ ↦ u) uStar).mul hq0_cd
-  have hϕ₁_cd : ContDiffAt ℝ 2 ϕ₁ uStar :=
-    (contDiffAt_id : ContDiffAt ℝ 2 (fun u : ℝ ↦ u) uStar).mul hq1_cd
-  have hϕ₀_meas : AEStronglyMeasurable ϕ₀ (volume.restrict (Ioi (0 : ℝ))) :=
-    continuous_id.aestronglyMeasurable.mul hq0_meas
-  have hϕ₁_meas : AEStronglyMeasurable ϕ₁ (volume.restrict (Ioi (0 : ℝ))) :=
-    continuous_id.aestronglyMeasurable.mul hq1_meas
-  have hϕ₀_poly : IsPolyBoundedOnIoi ϕ₀ uStar := (IsPolyBoundedOnIoi.id uStar).mul hq0_poly
-  have hϕ₁_poly : IsPolyBoundedOnIoi ϕ₁ uStar := (IsPolyBoundedOnIoi.id uStar).mul hq1_poly
-  have hϕ₀_zero : ϕ₀ uStar = 0 := by simp [ϕ₀, hq0_0]
-  have hlap := laplace_Ioi_rpow_neg_three_halves hlam huStar hϕ₀_cd hϕ₁_cd hϕ₀_meas hϕ₁_meas
-    hϕ₀_poly hϕ₁_poly hϕ₀_zero
+  have hϕ_meas : ∀ᶠ ε in 𝓝[>] (0 : ℝ),
+      AEStronglyMeasurable (ϕ ε) (volume.restrict (Ioi (0 : ℝ))) :=
+    hq_meas.mono fun _ h ↦ continuous_id.aestronglyMeasurable.mul h
+  have hϕ_rem : IsPolyBoundedOrderOnIoi (fun ε u ↦ ϕ ε u - (ϕ₀ u + ε * ϕ₁ u)) uStar 2 :=
+    (hq_rem.mul_left_poly (IsPolyBoundedOnIoi.id uStar)).congr
+      (Eventually.of_forall fun _ _ _ ↦ by dsimp only [ϕ, ϕ₀, ϕ₁]; ring)
+  have hlap := laplace_Ioi_rpow_neg_three_halves_family (ϕ := ϕ) (ϕ₀ := ϕ₀) (ϕ₁ := ϕ₁) hlam huStar
+    ((contDiff_id.contDiffAt : ContDiffAt ℝ 4 (fun u : ℝ ↦ u) uStar).mul hq0_cd)
+    ((contDiff_id.contDiffAt : ContDiffAt ℝ 2 (fun u : ℝ ↦ u) uStar).mul hq1_cd)
+    hϕ_meas (continuous_id.aestronglyMeasurable.mul hq0_meas)
+    (continuous_id.aestronglyMeasurable.mul hq1_meas)
+    ((IsPolyBoundedOnIoi.id uStar).mul hq0_poly) ((IsPolyBoundedOnIoi.id uStar).mul hq1_poly)
+    hϕ_rem (by dsimp only [ϕ₀]; rw [hq0_0, mul_zero])
   have hϕ₀_2 : iteratedDeriv 2 ϕ₀ uStar =
       2 * deriv q0 uStar + uStar * iteratedDeriv 2 q0 uStar :=
     iteratedDeriv_two_id_mul (hq0_cd.of_le (by norm_num))
   refine hlap.congr' ?_ EventuallyEq.rfl
   filter_upwards [self_mem_nhdsWithin] with ε _
   have hint_eq : (∫ u in Ioi (0 : ℝ),
-        u * (ε ^ (-(3 / 2 : ℝ)) * (q0 u + ε * q1 u) * gaussKernel lam uStar ε u)) =
-      ε ^ (-(3 / 2 : ℝ)) * ∫ u in Ioi (0 : ℝ), (ϕ₀ u + ε * ϕ₁ u) * gaussKernel lam uStar ε u := by
+        u * (ε ^ (-(3 / 2 : ℝ)) * q ε u * gaussKernel lam uStar ε u)) =
+      ε ^ (-(3 / 2 : ℝ)) * ∫ u in Ioi (0 : ℝ), ϕ ε u * gaussKernel lam uStar ε u := by
     rw [← integral_const_mul]
-    refine setIntegral_congr_fun measurableSet_Ioi fun u _ ↦ ?_
-    dsimp only [ϕ₀, ϕ₁]; ring
+    exact setIntegral_congr_fun measurableSet_Ioi fun u _ ↦ by dsimp only [ϕ]; ring
   rw [hint_eq, hϕ₀_2, show ϕ₁ uStar = uStar * q1 uStar from rfl]
   ring
 
-/-- WKBJ and Laplace derivation of the linear stability dispersion relation: for any regular
-polynomially bounded solution $(q_0, q_1)$ of the $\sigma$-dependent outer WKBJ amplitude
-equations near $u^* > 0$, substituting the localized perturbation
-$\hat{\eta}(\varepsilon, u) = \varepsilon^{-3/2}(q_0(u) + \varepsilon q_1(u)) K_\varepsilon(u)$
-into the linearized signal equation yields `dispersionRationalLHS` up to $\mathcal{O}(\varepsilon)$
-as $\varepsilon \to 0^+$. -/
-theorem dispersion_wkbj_isBigO (Dc beta alpha0 : ℝ) {gp rhoStar uStar lam k σ : ℝ}
-    {D q0 q1 : ℝ → ℝ}
+/-- WKBJ and Laplace derivation of the linear stability dispersion relation for any arbitrary
+$\varepsilon$-dependent outer WKBJ family $q_\varepsilon(u) = q_0(u) + \varepsilon q_1(u) +
+\mathcal{O}(\varepsilon^2 (1 + |u - u^*|^N))$: substituting the localized perturbation
+$\hat{\eta}_\varepsilon(u) = \varepsilon^{-3/2} q_\varepsilon(u) K_\varepsilon(u)$ into the
+linearized signal equation yields `dispersionRationalLHS` up to $\mathcal{O}(\varepsilon)$ as
+$\varepsilon \to 0^+$. -/
+theorem dispersion_wkbj_family_isBigO (Dc beta alpha0 : ℝ) {gp rhoStar uStar lam k σ : ℝ}
+    {q : ℝ → ℝ → ℝ} {D q0 q1 : ℝ → ℝ}
     (hlam : 0 < lam) (huStar : 0 < uStar) (hD_cd : ContDiffAt ℝ 2 D uStar)
     (ha0 : σ + D uStar * k ^ 2 ≠ 0) (ha1 : σ + D uStar * k ^ 2 + lam ≠ 0)
     (ha2 : σ + D uStar * k ^ 2 + 2 * lam ≠ 0)
+    (hq_meas : ∀ᶠ ε in 𝓝[>] (0 : ℝ), AEStronglyMeasurable (q ε) (volume.restrict (Ioi (0 : ℝ))))
     (hq0_cd : ContDiffAt ℝ 4 q0 uStar) (hq1_cd : ContDiffAt ℝ 2 q1 uStar)
     (hq0_meas : AEStronglyMeasurable q0 (volume.restrict (Ioi (0 : ℝ))))
     (hq1_meas : AEStronglyMeasurable q1 (volume.restrict (Ioi (0 : ℝ))))
     (hq0_poly : IsPolyBoundedOnIoi q0 uStar) (hq1_poly : IsPolyBoundedOnIoi q1 uStar)
+    (hq_rem : IsPolyBoundedOrderOnIoi (fun ε u ↦ q ε u - (q0 u + ε * q1 u)) uStar 2)
     (hq0_ode : ∀ᶠ u in 𝓝 uStar,
       lam * (u - uStar) * deriv q0 u + (σ + D u * k ^ 2) * q0 u =
         rhoStar * gp * Real.sqrt (lam ^ 3 / (2 * Real.pi)) * (u - uStar))
     (hq1_ode : ∀ᶠ u in 𝓝 uStar,
       lam * (u - uStar) * deriv q1 u + (σ + D u * k ^ 2) * q1 u = iteratedDeriv 2 q0 u) :
     (fun ε ↦ (σ + Dc * k ^ 2 + beta - alpha0 * ∫ u in Ioi (0 : ℝ),
-        u * (ε ^ (-(3 / 2 : ℝ)) * (q0 u + ε * q1 u) * gaussKernel lam uStar ε u)) -
+        u * (ε ^ (-(3 / 2 : ℝ)) * q ε u * gaussKernel lam uStar ε u)) -
       dispersionRationalLHS Dc beta alpha0 gp rhoStar (D uStar) (deriv D uStar) uStar lam k σ)
       =O[𝓝[>] (0 : ℝ)] id := by
   let A : ℝ := rhoStar * gp * Real.sqrt (lam ^ 3 / (2 * Real.pi))
@@ -585,8 +593,8 @@ theorem dispersion_wkbj_isBigO (Dc beta alpha0 : ℝ) {gp rhoStar uStar lam k σ
     have h1 := hq1_ode.self_of_nhds
     rw [sub_self, mul_zero, zero_mul, zero_add] at h1
     exact (eq_div_iff ha0).mpr (by linear_combination h1)
-  have hlap := (laplace_id_mul_wkbj_isBigO hlam huStar hq0_cd hq1_cd hq0_meas hq1_meas
-    hq0_poly hq1_poly hq0_0).const_mul_left (-alpha0)
+  have hlap := (laplace_id_mul_wkbj_family_isBigO hlam huStar hq_meas hq0_cd hq1_cd hq0_meas
+    hq1_meas hq0_poly hq1_poly hq_rem hq0_0).const_mul_left (-alpha0)
   have hs_prod := sqrt_two_pi_div_pow_three_mul hlam
   have hs_lam := sqrt_two_pi_div_eq_lam_mul hlam
   have hlim : Real.sqrt (2 * Real.pi / lam ^ 3) * deriv q0 uStar +
@@ -641,6 +649,37 @@ theorem dispersion_wkbj_isBigO (Dc beta alpha0 : ℝ) {gp rhoStar uStar lam k σ
   filter_upwards [self_mem_nhdsWithin] with ε _
   rw [hlim, dispersionRationalLHS_def]
   ring
+
+/-- WKBJ and Laplace derivation of the linear stability dispersion relation: for any regular
+polynomially bounded solution $(q_0, q_1)$ of the $\sigma$-dependent outer WKBJ amplitude
+equations near $u^* > 0$, substituting the localized perturbation
+$\hat{\eta}(\varepsilon, u) = \varepsilon^{-3/2}(q_0(u) + \varepsilon q_1(u)) K_\varepsilon(u)$
+into the linearized signal equation yields `dispersionRationalLHS` up to $\mathcal{O}(\varepsilon)$
+as $\varepsilon \to 0^+$. -/
+theorem dispersion_wkbj_isBigO (Dc beta alpha0 : ℝ) {gp rhoStar uStar lam k σ : ℝ}
+    {D q0 q1 : ℝ → ℝ}
+    (hlam : 0 < lam) (huStar : 0 < uStar) (hD_cd : ContDiffAt ℝ 2 D uStar)
+    (ha0 : σ + D uStar * k ^ 2 ≠ 0) (ha1 : σ + D uStar * k ^ 2 + lam ≠ 0)
+    (ha2 : σ + D uStar * k ^ 2 + 2 * lam ≠ 0)
+    (hq0_cd : ContDiffAt ℝ 4 q0 uStar) (hq1_cd : ContDiffAt ℝ 2 q1 uStar)
+    (hq0_meas : AEStronglyMeasurable q0 (volume.restrict (Ioi (0 : ℝ))))
+    (hq1_meas : AEStronglyMeasurable q1 (volume.restrict (Ioi (0 : ℝ))))
+    (hq0_poly : IsPolyBoundedOnIoi q0 uStar) (hq1_poly : IsPolyBoundedOnIoi q1 uStar)
+    (hq0_ode : ∀ᶠ u in 𝓝 uStar,
+      lam * (u - uStar) * deriv q0 u + (σ + D u * k ^ 2) * q0 u =
+        rhoStar * gp * Real.sqrt (lam ^ 3 / (2 * Real.pi)) * (u - uStar))
+    (hq1_ode : ∀ᶠ u in 𝓝 uStar,
+      lam * (u - uStar) * deriv q1 u + (σ + D u * k ^ 2) * q1 u = iteratedDeriv 2 q0 u) :
+    (fun ε ↦ (σ + Dc * k ^ 2 + beta - alpha0 * ∫ u in Ioi (0 : ℝ),
+        u * (ε ^ (-(3 / 2 : ℝ)) * (q0 u + ε * q1 u) * gaussKernel lam uStar ε u)) -
+      dispersionRationalLHS Dc beta alpha0 gp rhoStar (D uStar) (deriv D uStar) uStar lam k σ)
+      =O[𝓝[>] (0 : ℝ)] id :=
+  dispersion_wkbj_family_isBigO Dc beta alpha0 (q := fun ε u ↦ q0 u + ε * q1 u)
+    hlam huStar hD_cd ha0 ha1 ha2
+    (Eventually.of_forall fun ε ↦ hq0_meas.add (hq1_meas.const_mul ε))
+    hq0_cd hq1_cd hq0_meas hq1_meas hq0_poly hq1_poly
+    (by simpa only [sub_self] using IsPolyBoundedOrderOnIoi.zero uStar 2)
+    hq0_ode hq1_ode
 
 /-- Uniform ($k = 0$) stability criterion: every root $z \in \mathbb{C}$ of the $k = 0$
 characteristic quadratic $(z + \beta)(z + \lambda) - \alpha_0 g_*' \rho^* = 0$ satisfies
@@ -711,12 +750,12 @@ def critDiffusivitySlope (Dc beta alpha0 rhoStar gp D0Star uStar lam k : ℝ) : 
 theorem critDiffusivitySlope_def (Dc beta alpha0 rhoStar gp D0Star uStar lam k : ℝ) :
     critDiffusivitySlope Dc beta alpha0 rhoStar gp D0Star uStar lam k =
       -(D0Star / uStar) *
-        ((Dc * k ^ 2 + beta) * (D0Star * k ^ 2 + lam) / (alpha0 * rhoStar * gp) - 1) := rfl
+        ((Dc * k ^ 2 + beta) * (D0Star * k ^ 2 + lam) / (alpha0 * rhoStar * gp) - 1) := by rfl
 @[simp, grind =]
 theorem critDiffusivitySlope_apply (Dc beta alpha0 rhoStar gp D0Star uStar lam k : ℝ) :
     critDiffusivitySlope Dc beta alpha0 rhoStar gp D0Star uStar lam k =
       -(D0Star / uStar) *
-        ((Dc * k ^ 2 + beta) * (D0Star * k ^ 2 + lam) / (alpha0 * rhoStar * gp) - 1) := rfl
+        ((Dc * k ^ 2 + beta) * (D0Star * k ^ 2 + lam) / (alpha0 * rhoStar * gp) - 1) := by rfl
 
 /-- Under the uniform ($k = 0$) stability constraint $g_*' < \lambda \beta / (\alpha_0 \rho^*)$,
 the critical diffusivity slope is strictly negative for any nonzero wavenumber $k \neq 0$. -/
@@ -911,13 +950,13 @@ theorem logisticCellDensityPDERHS_def (D : ℝ → ℝ) (ε : ℝ) (f : ℝ → 
     (rhoc : ℝ) (n : ℝ → ℝ → ℝ → ℝ) (c : ℝ → ℝ → ℝ) (x u t : ℝ) :
     logisticCellDensityPDERHS D ε f r rhoc n c x u t =
       cellDensityPDERHS D ε f n c x u t +
-        r u * (1 - localCellDensity n x t / rhoc) * n x u t := rfl
+        r u * (1 - localCellDensity n x t / rhoc) * n x u t := by rfl
 @[simp, grind =]
 theorem logisticCellDensityPDERHS_apply (D : ℝ → ℝ) (ε : ℝ) (f : ℝ → ℝ → ℝ) (r : ℝ → ℝ)
     (rhoc : ℝ) (n : ℝ → ℝ → ℝ → ℝ) (c : ℝ → ℝ → ℝ) (x u t : ℝ) :
     logisticCellDensityPDERHS D ε f r rhoc n c x u t =
       cellDensityPDERHS D ε f n c x u t +
-        r u * (1 - localCellDensity n x t / rhoc) * n x u t := rfl
+        r u * (1 - localCellDensity n x t / rhoc) * n x u t := by rfl
 
 /-- Residual $\partial_t n - \mathrm{RHS}_{\mathrm{logistic}}$ of the logistic-growth
 structured cell-density PDE. -/
@@ -928,12 +967,12 @@ def logisticCellDensityResidual (D : ℝ → ℝ) (ε : ℝ) (f : ℝ → ℝ �
 theorem logisticCellDensityResidual_def (D : ℝ → ℝ) (ε : ℝ) (f : ℝ → ℝ → ℝ) (r : ℝ → ℝ)
     (rhoc : ℝ) (n : ℝ → ℝ → ℝ → ℝ) (c : ℝ → ℝ → ℝ) (x u t : ℝ) :
     logisticCellDensityResidual D ε f r rhoc n c x u t =
-      deriv (fun t' ↦ n x u t') t - logisticCellDensityPDERHS D ε f r rhoc n c x u t := rfl
+      deriv (fun t' ↦ n x u t') t - logisticCellDensityPDERHS D ε f r rhoc n c x u t := by rfl
 @[simp, grind =]
 theorem logisticCellDensityResidual_apply (D : ℝ → ℝ) (ε : ℝ) (f : ℝ → ℝ → ℝ) (r : ℝ → ℝ)
     (rhoc : ℝ) (n : ℝ → ℝ → ℝ → ℝ) (c : ℝ → ℝ → ℝ) (x u t : ℝ) :
     logisticCellDensityResidual D ε f r rhoc n c x u t =
-      deriv (fun t' ↦ n x u t') t - logisticCellDensityPDERHS D ε f r rhoc n c x u t := rfl
+      deriv (fun t' ↦ n x u t') t - logisticCellDensityPDERHS D ε f r rhoc n c x u t := by rfl
 
 /-- Exact local cell density $\rho(x, t) = \rho_c$ for the spatially uniform Gaussian steady
 state with exact normalization factor `exactNormFactor rhoc lam uStar ε`. -/
@@ -977,14 +1016,14 @@ theorem logisticDispersionRationalLHS_def
     logisticDispersionRationalLHS Dc beta alpha0 gp rhoc DStar DStar' uStar rStar lam k σ =
       σ + Dc * k ^ 2 + beta -
         alpha0 * gp * rhoc * (σ + (DStar - uStar * DStar') * k ^ 2 + rStar) /
-          ((σ + DStar * k ^ 2 + rStar) * (σ + DStar * k ^ 2 + lam)) := rfl
+          ((σ + DStar * k ^ 2 + rStar) * (σ + DStar * k ^ 2 + lam)) := by rfl
 @[simp, grind =]
 theorem logisticDispersionRationalLHS_apply
     (Dc beta alpha0 gp rhoc DStar DStar' uStar rStar lam k σ : ℝ) :
     logisticDispersionRationalLHS Dc beta alpha0 gp rhoc DStar DStar' uStar rStar lam k σ =
       σ + Dc * k ^ 2 + beta -
         alpha0 * gp * rhoc * (σ + (DStar - uStar * DStar') * k ^ 2 + rStar) /
-          ((σ + DStar * k ^ 2 + rStar) * (σ + DStar * k ^ 2 + lam)) := rfl
+          ((σ + DStar * k ^ 2 + rStar) * (σ + DStar * k ^ 2 + lam)) := by rfl
 
 /-- Specialization of `logisticDispersionRationalLHS` at vanishing growth rate $r(u^*) = 0$
 recovers `dispersionRationalLHS` with $\rho^* = \rho_c$. -/
@@ -994,20 +1033,16 @@ theorem logisticDispersionRationalLHS_zero_rStar
       dispersionRationalLHS Dc beta alpha0 gp rhoc DStar DStar' uStar lam k σ := by
   simp only [logisticDispersionRationalLHS_def, dispersionRationalLHS_def, add_zero]
 
-private lemma logistic_q_values {rhoc gp uStar lam k σ : ℝ} {D r q0 q1 : ℝ → ℝ}
-    (hlam : 0 < lam) (hD_cd : ContDiffAt ℝ 2 D uStar)
-    (ha0 : σ + D uStar * k ^ 2 ≠ 0) (har : σ + D uStar * k ^ 2 + r uStar ≠ 0)
-    (ha1 : σ + D uStar * k ^ 2 + lam ≠ 0) (ha2 : σ + D uStar * k ^ 2 + 2 * lam ≠ 0)
-    (hq0_cd : ContDiffAt ℝ 4 q0 uStar)
+private lemma logistic_q_values_of_rhoHat {rhoc gp uStar lam k σ rhoHat0 : ℝ}
+    {D r q0 q1 : ℝ → ℝ} (hlam : 0 < lam) (hD_cd : ContDiffAt ℝ 2 D uStar)
+    (ha0 : σ + D uStar * k ^ 2 ≠ 0) (ha1 : σ + D uStar * k ^ 2 + lam ≠ 0)
+    (ha2 : σ + D uStar * k ^ 2 + 2 * lam ≠ 0) (hq0_cd : ContDiffAt ℝ 4 q0 uStar)
     (hq0_ode : ∀ᶠ u in 𝓝 uStar,
       lam * (u - uStar) * deriv q0 u + (σ + D u * k ^ 2) * q0 u =
         rhoc * gp * Real.sqrt (lam ^ 3 / (2 * Real.pi)) * (u - uStar))
     (hq1_ode : ∀ᶠ u in 𝓝 uStar,
       lam * (u - uStar) * deriv q1 u + (σ + D u * k ^ 2) * q1 u =
-        iteratedDeriv 2 q0 u -
-          (-deriv D uStar * k ^ 2 * rhoc * gp /
-            ((σ + D uStar * k ^ 2 + r uStar) * (σ + D uStar * k ^ 2 + lam))) *
-            r u * Real.sqrt (lam / (2 * Real.pi))) :
+        iteratedDeriv 2 q0 u - rhoHat0 * r u * Real.sqrt (lam / (2 * Real.pi))) :
     q0 uStar = 0 ∧
       deriv q0 uStar =
         rhoc * gp * Real.sqrt (lam ^ 3 / (2 * Real.pi)) / (σ + D uStar * k ^ 2 + lam) ∧
@@ -1017,14 +1052,12 @@ private lemma logistic_q_values {rhoc gp uStar lam k σ : ℝ} {D r q0 q1 : ℝ 
       Real.sqrt (2 * Real.pi / lam ^ 3) * (iteratedDeriv 2 q0 uStar / 2) +
           Real.sqrt (2 * Real.pi / lam) * q1 uStar =
         -deriv D uStar * k ^ 2 * rhoc * gp /
-          ((σ + D uStar * k ^ 2 + r uStar) * (σ + D uStar * k ^ 2 + lam)) := by
-  let rhoHatLead : ℝ := -deriv D uStar * k ^ 2 * rhoc * gp /
-    ((σ + D uStar * k ^ 2 + r uStar) * (σ + D uStar * k ^ 2 + lam))
+            ((σ + D uStar * k ^ 2) * (σ + D uStar * k ^ 2 + lam)) -
+          rhoHat0 * r uStar / (σ + D uStar * k ^ 2) := by
   let A : ℝ := rhoc * gp * Real.sqrt (lam ^ 3 / (2 * Real.pi))
-  obtain ⟨hq0_0, hq0_1, hq0_2⟩ :=
-    q0_jet_of_local_ode hD_cd hq0_cd ha0 ha1 ha2 hq0_ode
+  obtain ⟨hq0_0, hq0_1, hq0_2⟩ := q0_jet_of_local_ode hD_cd hq0_cd ha0 ha1 ha2 hq0_ode
   have hq1_val : q1 uStar =
-      (iteratedDeriv 2 q0 uStar - rhoHatLead * r uStar * Real.sqrt (lam / (2 * Real.pi))) /
+      (iteratedDeriv 2 q0 uStar - rhoHat0 * r uStar * Real.sqrt (lam / (2 * Real.pi))) /
         (σ + D uStar * k ^ 2) := by
     have h1 := hq1_ode.self_of_nhds
     rw [sub_self, mul_zero, zero_mul, zero_add] at h1
@@ -1037,60 +1070,173 @@ private lemma logistic_q_values {rhoc gp uStar lam k σ : ℝ} {D r q0 q1 : ℝ 
     rw [mul_comm (Real.sqrt (2 * Real.pi / lam ^ 3)), mul_assoc (rhoc * gp),
       mul_comm (Real.sqrt (lam ^ 3 / (2 * Real.pi))), hs_prod, mul_one]
   let d0 : ℝ := σ + D uStar * k ^ 2
-  let dr : ℝ := d0 + r uStar
   let d1 : ℝ := d0 + lam
   let d2 : ℝ := d0 + 2 * lam
-  have hd0 : d0 ≠ 0 := ha0
-  have hdr : dr ≠ 0 := har
-  have hd1 : d1 ≠ 0 := ha1
-  have hd2 : d2 ≠ 0 := ha2
-  have hrho_eq : Real.sqrt (2 * Real.pi / lam ^ 3) * (iteratedDeriv 2 q0 uStar / 2) +
-        Real.sqrt (2 * Real.pi / lam) * q1 uStar = rhoHatLead := by
-    have hpart1 : Real.sqrt (2 * Real.pi / lam ^ 3) * (iteratedDeriv 2 q0 uStar / 2) +
-          Real.sqrt (2 * Real.pi / lam) *
-            (iteratedDeriv 2 q0 uStar / (σ + D uStar * k ^ 2)) =
-        -deriv D uStar * k ^ 2 * rhoc * gp / (d0 * d1) := by
-      have hfactor : Real.sqrt (2 * Real.pi / lam ^ 3) * (iteratedDeriv 2 q0 uStar / 2) +
-            Real.sqrt (2 * Real.pi / lam) *
-              (iteratedDeriv 2 q0 uStar / (σ + D uStar * k ^ 2)) =
-          Real.sqrt (2 * Real.pi / lam ^ 3) *
-            ((1 / 2 + lam / d0) * iteratedDeriv 2 q0 uStar) := by
-        rw [hs_lam]; dsimp only [d0]; ring
-      have hhalf : 1 / 2 + lam / d0 = d2 / (2 * d0) := by
-        dsimp only [d2]; field_simp [hd0]
-      have halg : (1 / 2 + lam / d0) * iteratedDeriv 2 q0 uStar =
-          A * (-deriv D uStar * k ^ 2 / (d0 * d1)) := by
-        rw [hq0_2]
-        change (1 / 2 + lam / d0) * (-2 * deriv D uStar * k ^ 2 * A / (d1 * d2)) = _
-        rw [hhalf, div_mul_div_comm, mul_div_assoc',
-          div_eq_div_iff (mul_ne_zero (mul_ne_zero two_ne_zero hd0) (mul_ne_zero hd1 hd2))
-            (mul_ne_zero hd0 hd1)]
-        ring
-      rw [hfactor, halg, ← mul_assoc, hsA]; ring
-    have hsplit : Real.sqrt (2 * Real.pi / lam ^ 3) * (iteratedDeriv 2 q0 uStar / 2) +
-          Real.sqrt (2 * Real.pi / lam) * q1 uStar =
-        (Real.sqrt (2 * Real.pi / lam ^ 3) * (iteratedDeriv 2 q0 uStar / 2) +
-          Real.sqrt (2 * Real.pi / lam) *
-            (iteratedDeriv 2 q0 uStar / (σ + D uStar * k ^ 2))) -
-          (Real.sqrt (2 * Real.pi / lam) * Real.sqrt (lam / (2 * Real.pi))) *
-            (rhoHatLead * r uStar / d0) := by
-      rw [hq1_val]; dsimp only [d0]; ring
-    rw [hsplit, hpart1, hs_inv, one_mul]
-    change -deriv D uStar * k ^ 2 * rhoc * gp / (d0 * d1) -
-        (-deriv D uStar * k ^ 2 * rhoc * gp / (dr * d1)) * r uStar / d0 =
-      -deriv D uStar * k ^ 2 * rhoc * gp / (dr * d1)
-    have hnum : d0 * d1 * dr ≠ 0 := mul_ne_zero (mul_ne_zero hd0 hd1) hdr
-    apply mul_right_cancel₀ hnum
-    have hdr_eq : dr - r uStar = d0 := by dsimp only [dr]; ring
-    calc
-      (-deriv D uStar * k ^ 2 * rhoc * gp / (d0 * d1) -
-          (-deriv D uStar * k ^ 2 * rhoc * gp / (dr * d1)) * r uStar / d0) * (d0 * d1 * dr) =
-        (-deriv D uStar * k ^ 2 * rhoc * gp) * (dr - r uStar) := by
-          field_simp [hd0, hdr, hd1]; ring
-      _ = (-deriv D uStar * k ^ 2 * rhoc * gp) * d0 := by rw [hdr_eq]
-      _ = (-deriv D uStar * k ^ 2 * rhoc * gp / (dr * d1)) * (d0 * d1 * dr) := by
-          field_simp [hdr, hd1]
-  exact ⟨hq0_0, hq0_1, hq0_2, hrho_eq⟩
+  have hpart1 : Real.sqrt (2 * Real.pi / lam ^ 3) * (iteratedDeriv 2 q0 uStar / 2) +
+        Real.sqrt (2 * Real.pi / lam) * (iteratedDeriv 2 q0 uStar / d0) =
+      -deriv D uStar * k ^ 2 * rhoc * gp / (d0 * d1) := by
+    have hfactor : Real.sqrt (2 * Real.pi / lam ^ 3) * (iteratedDeriv 2 q0 uStar / 2) +
+          Real.sqrt (2 * Real.pi / lam) * (iteratedDeriv 2 q0 uStar / d0) =
+        Real.sqrt (2 * Real.pi / lam ^ 3) * ((1 / 2 + lam / d0) * iteratedDeriv 2 q0 uStar) := by
+      rw [hs_lam]; ring
+    have hhalf : 1 / 2 + lam / d0 = d2 / (2 * d0) := by
+      dsimp only [d2, d0]; field_simp [ha0]
+    have halg : (1 / 2 + lam / d0) * iteratedDeriv 2 q0 uStar =
+        A * (-deriv D uStar * k ^ 2 / (d0 * d1)) := by
+      rw [hq0_2]
+      change (1 / 2 + lam / d0) * (-2 * deriv D uStar * k ^ 2 * A / (d1 * d2)) = _
+      rw [hhalf, div_mul_div_comm, mul_div_assoc',
+        div_eq_div_iff (mul_ne_zero (mul_ne_zero two_ne_zero ha0) (mul_ne_zero ha1 ha2))
+          (mul_ne_zero ha0 ha1)]
+      ring
+    rw [hfactor, halg, ← mul_assoc, hsA]; ring
+  have hsplit : Real.sqrt (2 * Real.pi / lam ^ 3) * (iteratedDeriv 2 q0 uStar / 2) +
+        Real.sqrt (2 * Real.pi / lam) * q1 uStar =
+      (Real.sqrt (2 * Real.pi / lam ^ 3) * (iteratedDeriv 2 q0 uStar / 2) +
+        Real.sqrt (2 * Real.pi / lam) * (iteratedDeriv 2 q0 uStar / d0)) -
+        (Real.sqrt (2 * Real.pi / lam) * Real.sqrt (lam / (2 * Real.pi))) *
+          (rhoHat0 * r uStar / d0) := by
+    rw [hq1_val]; dsimp only [d0]; ring
+  rw [hsplit, hpart1, hs_inv, one_mul]
+  exact ⟨hq0_0, hq0_1, hq0_2, rfl⟩
+
+private lemma logistic_rhoHat_unique_of_constraint {rhoc gp uStar lam k σ rhoHat0 : ℝ}
+    {D r : ℝ → ℝ} {q : ℝ → ℝ → ℝ} {q0 q1 : ℝ → ℝ}
+    (hlam : 0 < lam) (huStar : 0 < uStar) (hD_cd : ContDiffAt ℝ 2 D uStar)
+    (ha0 : σ + D uStar * k ^ 2 ≠ 0) (har : σ + D uStar * k ^ 2 + r uStar ≠ 0)
+    (ha1 : σ + D uStar * k ^ 2 + lam ≠ 0) (ha2 : σ + D uStar * k ^ 2 + 2 * lam ≠ 0)
+    (hq_meas : ∀ᶠ ε in 𝓝[>] (0 : ℝ), AEStronglyMeasurable (q ε) (volume.restrict (Ioi (0 : ℝ))))
+    (hq0_cd : ContDiffAt ℝ 4 q0 uStar) (hq1_cd : ContDiffAt ℝ 2 q1 uStar)
+    (hq0_meas : AEStronglyMeasurable q0 (volume.restrict (Ioi (0 : ℝ))))
+    (hq1_meas : AEStronglyMeasurable q1 (volume.restrict (Ioi (0 : ℝ))))
+    (hq0_poly : IsPolyBoundedOnIoi q0 uStar) (hq1_poly : IsPolyBoundedOnIoi q1 uStar)
+    (hq_rem : IsPolyBoundedOrderOnIoi (fun ε u ↦ q ε u - (q0 u + ε * q1 u)) uStar 2)
+    (hq0_ode : ∀ᶠ u in 𝓝 uStar,
+      lam * (u - uStar) * deriv q0 u + (σ + D u * k ^ 2) * q0 u =
+        rhoc * gp * Real.sqrt (lam ^ 3 / (2 * Real.pi)) * (u - uStar))
+    (hq1_ode : ∀ᶠ u in 𝓝 uStar,
+      lam * (u - uStar) * deriv q1 u + (σ + D u * k ^ 2) * q1 u =
+        iteratedDeriv 2 q0 u - rhoHat0 * r u * Real.sqrt (lam / (2 * Real.pi)))
+    (hrho_int : Tendsto (fun ε ↦ ∫ u in Ioi (0 : ℝ),
+        ε ^ (-(3 / 2 : ℝ)) * q ε u * gaussKernel lam uStar ε u) (𝓝[>] (0 : ℝ)) (𝓝 rhoHat0)) :
+    q0 uStar = 0 ∧
+      deriv q0 uStar =
+        rhoc * gp * Real.sqrt (lam ^ 3 / (2 * Real.pi)) / (σ + D uStar * k ^ 2 + lam) ∧
+      rhoHat0 = -deriv D uStar * k ^ 2 * rhoc * gp /
+        ((σ + D uStar * k ^ 2 + r uStar) * (σ + D uStar * k ^ 2 + lam)) ∧
+      Real.sqrt (2 * Real.pi / lam ^ 3) * (iteratedDeriv 2 q0 uStar / 2) +
+          Real.sqrt (2 * Real.pi / lam) * q1 uStar = rhoHat0 := by
+  obtain ⟨hq0_0, hq0_1, _, hrho_expr⟩ :=
+    logistic_q_values_of_rhoHat hlam hD_cd ha0 ha1 ha2 hq0_cd hq0_ode hq1_ode
+  have hlap := laplace_Ioi_rpow_neg_three_halves_family hlam huStar hq0_cd
+    (hq1_cd.of_le (by norm_num)) hq_meas hq0_meas hq1_meas hq0_poly hq1_poly hq_rem hq0_0
+  have htend_lap : Tendsto (fun ε ↦ ∫ u in Ioi (0 : ℝ),
+        ε ^ (-(3 / 2 : ℝ)) * q ε u * gaussKernel lam uStar ε u)
+      (𝓝[>] (0 : ℝ))
+      (𝓝 (Real.sqrt (2 * Real.pi / lam ^ 3) * (iteratedDeriv 2 q0 uStar / 2) +
+        Real.sqrt (2 * Real.pi / lam) * q1 uStar)) := by
+    have h0 := (hlap.trans_tendsto (tendsto_id.mono_left nhdsWithin_le_nhds)).add_const
+      (Real.sqrt (2 * Real.pi / lam ^ 3) * (iteratedDeriv 2 q0 uStar / 2) +
+        Real.sqrt (2 * Real.pi / lam) * q1 uStar)
+    simp only [zero_add] at h0
+    refine h0.congr' (Eventually.of_forall fun ε ↦ ?_)
+    have hint_eq : (∫ u in Ioi (0 : ℝ), ε ^ (-(3 / 2 : ℝ)) * q ε u * gaussKernel lam uStar ε u) =
+        ε ^ (-(3 / 2 : ℝ)) * ∫ u in Ioi (0 : ℝ), q ε u * gaussKernel lam uStar ε u := by
+      rw [← integral_const_mul]
+      exact setIntegral_congr_fun measurableSet_Ioi fun u _ ↦ by ring
+    dsimp only; rw [hint_eq, sub_add_cancel]
+  have h_lim_eq : Real.sqrt (2 * Real.pi / lam ^ 3) * (iteratedDeriv 2 q0 uStar / 2) +
+      Real.sqrt (2 * Real.pi / lam) * q1 uStar = rhoHat0 :=
+    tendsto_nhds_unique htend_lap hrho_int
+  have hrho_eq : rhoHat0 = -deriv D uStar * k ^ 2 * rhoc * gp /
+      ((σ + D uStar * k ^ 2 + r uStar) * (σ + D uStar * k ^ 2 + lam)) := by
+    have hrel : rhoHat0 = -deriv D uStar * k ^ 2 * rhoc * gp /
+          ((σ + D uStar * k ^ 2) * (σ + D uStar * k ^ 2 + lam)) -
+        rhoHat0 * r uStar / (σ + D uStar * k ^ 2) := h_lim_eq.symm.trans hrho_expr
+    have hdr_eq : (σ + D uStar * k ^ 2 + r uStar) * (σ + D uStar * k ^ 2 + lam) *
+        (σ + D uStar * k ^ 2) ≠ 0 := mul_ne_zero (mul_ne_zero har ha1) ha0
+    apply mul_right_cancel₀ hdr_eq
+    have h1 : (rhoHat0 + rhoHat0 * r uStar / (σ + D uStar * k ^ 2)) *
+        ((σ + D uStar * k ^ 2) * (σ + D uStar * k ^ 2 + lam)) =
+        rhoHat0 * ((σ + D uStar * k ^ 2 + r uStar) * (σ + D uStar * k ^ 2 + lam)) := by
+      rw [add_mul, ← mul_assoc (rhoHat0 * r uStar / (σ + D uStar * k ^ 2)),
+        div_mul_cancel₀ _ ha0]; ring
+    have h2 : (-deriv D uStar * k ^ 2 * rhoc * gp /
+          ((σ + D uStar * k ^ 2) * (σ + D uStar * k ^ 2 + lam))) *
+        ((σ + D uStar * k ^ 2) * (σ + D uStar * k ^ 2 + lam)) =
+        -deriv D uStar * k ^ 2 * rhoc * gp :=
+      div_mul_cancel₀ _ (mul_ne_zero ha0 ha1)
+    have hrel' : rhoHat0 + rhoHat0 * r uStar / (σ + D uStar * k ^ 2) =
+        -deriv D uStar * k ^ 2 * rhoc * gp /
+          ((σ + D uStar * k ^ 2) * (σ + D uStar * k ^ 2 + lam)) := by linear_combination hrel
+    have h3 : rhoHat0 * ((σ + D uStar * k ^ 2 + r uStar) * (σ + D uStar * k ^ 2 + lam)) *
+        (σ + D uStar * k ^ 2) = -deriv D uStar * k ^ 2 * rhoc * gp * (σ + D uStar * k ^ 2) := by
+      calc rhoHat0 * ((σ + D uStar * k ^ 2 + r uStar) * (σ + D uStar * k ^ 2 + lam)) *
+            (σ + D uStar * k ^ 2) =
+          (rhoHat0 + rhoHat0 * r uStar / (σ + D uStar * k ^ 2)) *
+            ((σ + D uStar * k ^ 2) * (σ + D uStar * k ^ 2 + lam)) *
+            (σ + D uStar * k ^ 2) := by rw [h1]
+        _ = -deriv D uStar * k ^ 2 * rhoc * gp * (σ + D uStar * k ^ 2) := by rw [hrel', h2]
+    have h4 : (-deriv D uStar * k ^ 2 * rhoc * gp /
+          ((σ + D uStar * k ^ 2 + r uStar) * (σ + D uStar * k ^ 2 + lam))) *
+        ((σ + D uStar * k ^ 2 + r uStar) * (σ + D uStar * k ^ 2 + lam)) =
+        -deriv D uStar * k ^ 2 * rhoc * gp :=
+      div_mul_cancel₀ _ (mul_ne_zero har ha1)
+    calc rhoHat0 * ((σ + D uStar * k ^ 2 + r uStar) * (σ + D uStar * k ^ 2 + lam) *
+          (σ + D uStar * k ^ 2)) =
+        rhoHat0 * ((σ + D uStar * k ^ 2 + r uStar) * (σ + D uStar * k ^ 2 + lam)) *
+          (σ + D uStar * k ^ 2) := by ring
+      _ = -deriv D uStar * k ^ 2 * rhoc * gp * (σ + D uStar * k ^ 2) := h3
+      _ = (-deriv D uStar * k ^ 2 * rhoc * gp /
+            ((σ + D uStar * k ^ 2 + r uStar) * (σ + D uStar * k ^ 2 + lam))) *
+          ((σ + D uStar * k ^ 2 + r uStar) * (σ + D uStar * k ^ 2 + lam) *
+            (σ + D uStar * k ^ 2)) := by
+        rw [← mul_assoc _ _ (σ + D uStar * k ^ 2), h4]
+  exact ⟨hq0_0, hq0_1, hrho_eq, h_lim_eq⟩
+
+/-- Self-consistent density perturbation in the logistic-growth WKBJ/Laplace expansion for an
+arbitrary $\varepsilon$-dependent WKBJ family $q(\varepsilon, u)$ and unspecified leading density
+amplitude $\hat{\rho}_0$: the integral constraint uniquely solves $\hat{\rho}_0$ and gives
+$\hat{\rho}(\varepsilon) = \hat{\rho}_0 + \mathcal{O}(\varepsilon)$ as $\varepsilon \to 0^+$. -/
+theorem logisticDensityPerturbation_wkbj_family_isBigO {rhoc gp uStar lam k σ rhoHat0 : ℝ}
+    {D r : ℝ → ℝ} {q : ℝ → ℝ → ℝ} {q0 q1 : ℝ → ℝ}
+    (hlam : 0 < lam) (huStar : 0 < uStar) (hD_cd : ContDiffAt ℝ 2 D uStar)
+    (ha0 : σ + D uStar * k ^ 2 ≠ 0) (har : σ + D uStar * k ^ 2 + r uStar ≠ 0)
+    (ha1 : σ + D uStar * k ^ 2 + lam ≠ 0) (ha2 : σ + D uStar * k ^ 2 + 2 * lam ≠ 0)
+    (hq_meas : ∀ᶠ ε in 𝓝[>] (0 : ℝ), AEStronglyMeasurable (q ε) (volume.restrict (Ioi (0 : ℝ))))
+    (hq0_cd : ContDiffAt ℝ 4 q0 uStar) (hq1_cd : ContDiffAt ℝ 2 q1 uStar)
+    (hq0_meas : AEStronglyMeasurable q0 (volume.restrict (Ioi (0 : ℝ))))
+    (hq1_meas : AEStronglyMeasurable q1 (volume.restrict (Ioi (0 : ℝ))))
+    (hq0_poly : IsPolyBoundedOnIoi q0 uStar) (hq1_poly : IsPolyBoundedOnIoi q1 uStar)
+    (hq_rem : IsPolyBoundedOrderOnIoi (fun ε u ↦ q ε u - (q0 u + ε * q1 u)) uStar 2)
+    (hq0_ode : ∀ᶠ u in 𝓝 uStar,
+      lam * (u - uStar) * deriv q0 u + (σ + D u * k ^ 2) * q0 u =
+        rhoc * gp * Real.sqrt (lam ^ 3 / (2 * Real.pi)) * (u - uStar))
+    (hq1_ode : ∀ᶠ u in 𝓝 uStar,
+      lam * (u - uStar) * deriv q1 u + (σ + D u * k ^ 2) * q1 u =
+        iteratedDeriv 2 q0 u - rhoHat0 * r u * Real.sqrt (lam / (2 * Real.pi)))
+    (hrho_int : Tendsto (fun ε ↦ ∫ u in Ioi (0 : ℝ),
+        ε ^ (-(3 / 2 : ℝ)) * q ε u * gaussKernel lam uStar ε u) (𝓝[>] (0 : ℝ)) (𝓝 rhoHat0)) :
+    rhoHat0 = -deriv D uStar * k ^ 2 * rhoc * gp /
+        ((σ + D uStar * k ^ 2 + r uStar) * (σ + D uStar * k ^ 2 + lam)) ∧
+      (fun ε ↦ (∫ u in Ioi (0 : ℝ),
+          ε ^ (-(3 / 2 : ℝ)) * q ε u * gaussKernel lam uStar ε u) -
+        (-deriv D uStar * k ^ 2 * rhoc * gp /
+          ((σ + D uStar * k ^ 2 + r uStar) * (σ + D uStar * k ^ 2 + lam)))) =O[𝓝[>] (0 : ℝ)]
+        id := by
+  obtain ⟨hq0_0, _, hrho_eq, hlim⟩ := logistic_rhoHat_unique_of_constraint hlam huStar hD_cd ha0 har
+    ha1 ha2 hq_meas hq0_cd hq1_cd hq0_meas hq1_meas hq0_poly hq1_poly hq_rem hq0_ode hq1_ode
+    hrho_int
+  refine ⟨hrho_eq, ?_⟩
+  have hlap := laplace_Ioi_rpow_neg_three_halves_family hlam huStar hq0_cd
+    (hq1_cd.of_le (by norm_num)) hq_meas hq0_meas hq1_meas hq0_poly hq1_poly hq_rem hq0_0
+  refine hlap.congr' ?_ EventuallyEq.rfl
+  filter_upwards [self_mem_nhdsWithin] with ε _
+  have hint_eq : (∫ u in Ioi (0 : ℝ), ε ^ (-(3 / 2 : ℝ)) * q ε u * gaussKernel lam uStar ε u) =
+      ε ^ (-(3 / 2 : ℝ)) * ∫ u in Ioi (0 : ℝ), q ε u * gaussKernel lam uStar ε u := by
+    rw [← integral_const_mul]
+    exact setIntegral_congr_fun measurableSet_Ioi fun u _ ↦ by ring
+  rw [← hint_eq, hlim, hrho_eq]
 
 /-- Self-consistent density perturbation in the logistic-growth WKBJ/Laplace expansion: the state
 integral of $\hat{\eta}(\varepsilon, u) = \varepsilon^{-3/2}(q_0(u) + \varepsilon q_1(u))
@@ -1118,19 +1264,107 @@ theorem logisticDensityPerturbation_wkbj_isBigO {rhoc gp uStar lam k σ : ℝ} {
       (-deriv D uStar * k ^ 2 * rhoc * gp /
         ((σ + D uStar * k ^ 2 + r uStar) * (σ + D uStar * k ^ 2 + lam)))) =O[𝓝[>] (0 : ℝ)]
       id := by
-  obtain ⟨hq0_0, _, _, hrho_eq⟩ :=
-    logistic_q_values hlam hD_cd ha0 har ha1 ha2 hq0_cd hq0_ode hq1_ode
-  have hlap := laplace_Ioi_rpow_neg_three_halves hlam huStar hq0_cd (hq1_cd.of_le (by norm_num))
-    hq0_meas hq1_meas hq0_poly hq1_poly hq0_0
+  let rhoHatLead : ℝ := -deriv D uStar * k ^ 2 * rhoc * gp /
+    ((σ + D uStar * k ^ 2 + r uStar) * (σ + D uStar * k ^ 2 + lam))
+  obtain ⟨hq0_0, _, _, hrho_expr⟩ :=
+    logistic_q_values_of_rhoHat hlam hD_cd ha0 ha1 ha2 hq0_cd hq0_ode hq1_ode
+  have hrho_eq : Real.sqrt (2 * Real.pi / lam ^ 3) * (iteratedDeriv 2 q0 uStar / 2) +
+      Real.sqrt (2 * Real.pi / lam) * q1 uStar = rhoHatLead := by
+    rw [hrho_expr]
+    let d0 : ℝ := σ + D uStar * k ^ 2; let dr : ℝ := d0 + r uStar; let d1 : ℝ := d0 + lam
+    apply mul_right_cancel₀ (mul_ne_zero (mul_ne_zero ha0 ha1) har)
+    have h1 : (-deriv D uStar * k ^ 2 * rhoc * gp / (d0 * d1) -
+          rhoHatLead * r uStar / d0) * (d0 * d1) =
+        -deriv D uStar * k ^ 2 * rhoc * gp - rhoHatLead * r uStar * d1 := by
+      dsimp only [d0, d1]
+      rw [sub_mul, div_mul_cancel₀ _ (mul_ne_zero ha0 ha1),
+        ← mul_assoc (rhoHatLead * r uStar / (σ + D uStar * k ^ 2)), div_mul_cancel₀ _ ha0]
+    have h2 : rhoHatLead * (dr * d1) = -deriv D uStar * k ^ 2 * rhoc * gp := by
+      dsimp only [rhoHatLead, dr, d1, d0]; exact div_mul_cancel₀ _ (mul_ne_zero har ha1)
+    calc (-deriv D uStar * k ^ 2 * rhoc * gp / (d0 * d1) -
+          rhoHatLead * r uStar / d0) * (d0 * d1 * dr) =
+        ((-deriv D uStar * k ^ 2 * rhoc * gp / (d0 * d1) -
+          rhoHatLead * r uStar / d0) * (d0 * d1)) * dr := by ring
+      _ = (-deriv D uStar * k ^ 2 * rhoc * gp - rhoHatLead * r uStar * d1) * dr := by rw [h1]
+      _ = (rhoHatLead * (dr * d1) - rhoHatLead * r uStar * d1) * dr := by rw [h2]
+      _ = rhoHatLead * (dr * d1) * d0 := by dsimp only [dr]; ring
+      _ = rhoHatLead * (d0 * d1 * dr) := by ring
+  have hlap := laplace_Ioi_rpow_neg_three_halves_family (ϕ := fun ε u ↦ q0 u + ε * q1 u)
+    hlam huStar hq0_cd (hq1_cd.of_le (by norm_num))
+    (Eventually.of_forall fun ε ↦ hq0_meas.add (hq1_meas.const_mul ε)) hq0_meas hq1_meas
+    hq0_poly hq1_poly ((IsPolyBoundedOrderOnIoi.zero uStar 2).congr
+      (Eventually.of_forall fun _ _ _ ↦ by simp only [sub_self])) hq0_0
   refine hlap.congr' ?_ EventuallyEq.rfl
   filter_upwards [self_mem_nhdsWithin] with ε _
   have hint_eq : (∫ u in Ioi (0 : ℝ),
         ε ^ (-(3 / 2 : ℝ)) * (q0 u + ε * q1 u) * gaussKernel lam uStar ε u) =
       ε ^ (-(3 / 2 : ℝ)) * ∫ u in Ioi (0 : ℝ), (q0 u + ε * q1 u) * gaussKernel lam uStar ε u := by
     rw [← integral_const_mul]
-    refine setIntegral_congr_fun measurableSet_Ioi fun u _ ↦ ?_
-    ring
+    exact setIntegral_congr_fun measurableSet_Ioi fun u _ ↦ by ring
   rw [← hint_eq, hrho_eq]
+
+/-- WKBJ and Laplace derivation of the logistic-growth linear stability dispersion relation for an
+arbitrary $\varepsilon$-dependent WKBJ family $q(\varepsilon, u)$ and unspecified leading density
+perturbation $\hat{\rho}_0$: the integral constraint uniquely determines $\hat{\rho}_0$, and
+evaluating the linearized signal equation yields `logisticDispersionRationalLHS` up to
+$\mathcal{O}(\varepsilon)$ as $\varepsilon \to 0^+$. -/
+theorem logisticDispersion_wkbj_family_isBigO (Dc beta alpha0 : ℝ)
+    {rhoc gp uStar lam k σ rhoHat0 : ℝ} {D r : ℝ → ℝ} {q : ℝ → ℝ → ℝ} {q0 q1 : ℝ → ℝ}
+    (hlam : 0 < lam) (huStar : 0 < uStar) (hD_cd : ContDiffAt ℝ 2 D uStar)
+    (ha0 : σ + D uStar * k ^ 2 ≠ 0) (har : σ + D uStar * k ^ 2 + r uStar ≠ 0)
+    (ha1 : σ + D uStar * k ^ 2 + lam ≠ 0) (ha2 : σ + D uStar * k ^ 2 + 2 * lam ≠ 0)
+    (hq_meas : ∀ᶠ ε in 𝓝[>] (0 : ℝ), AEStronglyMeasurable (q ε) (volume.restrict (Ioi (0 : ℝ))))
+    (hq0_cd : ContDiffAt ℝ 4 q0 uStar) (hq1_cd : ContDiffAt ℝ 2 q1 uStar)
+    (hq0_meas : AEStronglyMeasurable q0 (volume.restrict (Ioi (0 : ℝ))))
+    (hq1_meas : AEStronglyMeasurable q1 (volume.restrict (Ioi (0 : ℝ))))
+    (hq0_poly : IsPolyBoundedOnIoi q0 uStar) (hq1_poly : IsPolyBoundedOnIoi q1 uStar)
+    (hq_rem : IsPolyBoundedOrderOnIoi (fun ε u ↦ q ε u - (q0 u + ε * q1 u)) uStar 2)
+    (hq0_ode : ∀ᶠ u in 𝓝 uStar,
+      lam * (u - uStar) * deriv q0 u + (σ + D u * k ^ 2) * q0 u =
+        rhoc * gp * Real.sqrt (lam ^ 3 / (2 * Real.pi)) * (u - uStar))
+    (hq1_ode : ∀ᶠ u in 𝓝 uStar,
+      lam * (u - uStar) * deriv q1 u + (σ + D u * k ^ 2) * q1 u =
+        iteratedDeriv 2 q0 u - rhoHat0 * r u * Real.sqrt (lam / (2 * Real.pi)))
+    (hrho_int : Tendsto (fun ε ↦ ∫ u in Ioi (0 : ℝ),
+        ε ^ (-(3 / 2 : ℝ)) * q ε u * gaussKernel lam uStar ε u) (𝓝[>] (0 : ℝ)) (𝓝 rhoHat0)) :
+    (fun ε ↦ (σ + Dc * k ^ 2 + beta - alpha0 * ∫ u in Ioi (0 : ℝ),
+        u * (ε ^ (-(3 / 2 : ℝ)) * q ε u * gaussKernel lam uStar ε u)) -
+      logisticDispersionRationalLHS Dc beta alpha0 gp rhoc (D uStar) (deriv D uStar) uStar
+        (r uStar) lam k σ) =O[𝓝[>] (0 : ℝ)] id := by
+  obtain ⟨hq0_0, hq0_1, hrho_eq, hlim_rho⟩ := logistic_rhoHat_unique_of_constraint hlam huStar
+    hD_cd ha0 har ha1 ha2 hq_meas hq0_cd hq1_cd hq0_meas hq1_meas hq0_poly hq1_poly hq_rem
+    hq0_ode hq1_ode hrho_int
+  have hlap := (laplace_id_mul_wkbj_family_isBigO hlam huStar hq_meas hq0_cd hq1_cd hq0_meas
+    hq1_meas hq0_poly hq1_poly hq_rem hq0_0).const_mul_left (-alpha0)
+  have hs_prod := sqrt_two_pi_div_pow_three_mul hlam
+  have hlim : Real.sqrt (2 * Real.pi / lam ^ 3) * deriv q0 uStar +
+        uStar * (Real.sqrt (2 * Real.pi / lam ^ 3) * (iteratedDeriv 2 q0 uStar / 2) +
+          Real.sqrt (2 * Real.pi / lam) * q1 uStar) =
+      gp * rhoc * (σ + (D uStar - uStar * deriv D uStar) * k ^ 2 + r uStar) /
+        ((σ + D uStar * k ^ 2 + r uStar) * (σ + D uStar * k ^ 2 + lam)) := by
+    have hterm1 : Real.sqrt (2 * Real.pi / lam ^ 3) * deriv q0 uStar =
+        rhoc * gp / (σ + D uStar * k ^ 2 + lam) := by
+      rw [hq0_1, ← mul_div_assoc, show Real.sqrt (2 * Real.pi / lam ^ 3) *
+          (rhoc * gp * Real.sqrt (lam ^ 3 / (2 * Real.pi))) = rhoc * gp by
+        rw [mul_comm (Real.sqrt (2 * Real.pi / lam ^ 3)), mul_assoc (rhoc * gp),
+          mul_comm (Real.sqrt (lam ^ 3 / (2 * Real.pi))), hs_prod, mul_one]]
+    let a0 : ℝ := σ + D uStar * k ^ 2; let ar : ℝ := a0 + r uStar; let a1 : ℝ := a0 + lam
+    rw [hterm1, hlim_rho, hrho_eq]
+    change rhoc * gp / a1 + uStar * (-deriv D uStar * k ^ 2 * rhoc * gp / (ar * a1)) =
+      gp * rhoc * (σ + (D uStar - uStar * deriv D uStar) * k ^ 2 + r uStar) / (ar * a1)
+    apply mul_right_cancel₀ (mul_ne_zero har ha1)
+    have h1 : (rhoc * gp / a1 + uStar * (-deriv D uStar * k ^ 2 * rhoc * gp / (ar * a1))) *
+        (ar * a1) = rhoc * gp * ar + uStar * (-deriv D uStar * k ^ 2 * rhoc * gp) := by
+      rw [add_mul, mul_comm ar a1, ← mul_assoc (rhoc * gp / a1) a1 ar,
+        div_mul_cancel₀ _ ha1, mul_comm a1 ar, mul_assoc uStar _ (ar * a1),
+        div_mul_cancel₀ _ (mul_ne_zero har ha1)]
+    have h2 : (gp * rhoc * (σ + (D uStar - uStar * deriv D uStar) * k ^ 2 + r uStar) / (ar * a1)) *
+        (ar * a1) = gp * rhoc * (σ + (D uStar - uStar * deriv D uStar) * k ^ 2 + r uStar) :=
+      div_mul_cancel₀ _ (mul_ne_zero har ha1)
+    rw [h1, h2]; dsimp only [ar, a0]; ring
+  refine hlap.congr' ?_ EventuallyEq.rfl
+  filter_upwards [self_mem_nhdsWithin] with ε _
+  rw [hlim, logisticDispersionRationalLHS_def]; ring
 
 /-- WKBJ and Laplace derivation of the logistic-growth linear stability dispersion relation: under
 the coupled regular outer WKBJ amplitude equations with self-consistent density perturbation
@@ -1158,43 +1392,18 @@ theorem logisticDispersion_wkbj_isBigO (Dc beta alpha0 : ℝ) {rhoc gp uStar lam
         u * (ε ^ (-(3 / 2 : ℝ)) * (q0 u + ε * q1 u) * gaussKernel lam uStar ε u)) -
       logisticDispersionRationalLHS Dc beta alpha0 gp rhoc (D uStar) (deriv D uStar) uStar
         (r uStar) lam k σ) =O[𝓝[>] (0 : ℝ)] id := by
-  obtain ⟨hq0_0, hq0_1, _, hrho_eq⟩ :=
-    logistic_q_values hlam hD_cd ha0 har ha1 ha2 hq0_cd hq0_ode hq1_ode
-  have hlap := (laplace_id_mul_wkbj_isBigO hlam huStar hq0_cd hq1_cd hq0_meas hq1_meas
-    hq0_poly hq1_poly hq0_0).const_mul_left (-alpha0)
-  have hs_prod := sqrt_two_pi_div_pow_three_mul hlam
-  have hlim : Real.sqrt (2 * Real.pi / lam ^ 3) * deriv q0 uStar +
-        uStar * (Real.sqrt (2 * Real.pi / lam ^ 3) * (iteratedDeriv 2 q0 uStar / 2) +
-          Real.sqrt (2 * Real.pi / lam) * q1 uStar) =
-      gp * rhoc * (σ + (D uStar - uStar * deriv D uStar) * k ^ 2 + r uStar) /
-        ((σ + D uStar * k ^ 2 + r uStar) * (σ + D uStar * k ^ 2 + lam)) := by
-    have hterm1 : Real.sqrt (2 * Real.pi / lam ^ 3) * deriv q0 uStar =
-        rhoc * gp / (σ + D uStar * k ^ 2 + lam) := by
-      rw [hq0_1, ← mul_div_assoc, show Real.sqrt (2 * Real.pi / lam ^ 3) *
-          (rhoc * gp * Real.sqrt (lam ^ 3 / (2 * Real.pi))) = rhoc * gp by
-        rw [mul_comm (Real.sqrt (2 * Real.pi / lam ^ 3)), mul_assoc (rhoc * gp),
-          mul_comm (Real.sqrt (lam ^ 3 / (2 * Real.pi))), hs_prod, mul_one]]
-    let a0 : ℝ := σ + D uStar * k ^ 2
-    let ar : ℝ := a0 + r uStar
-    let a1 : ℝ := a0 + lam
-    have har' : ar ≠ 0 := har
-    have ha1' : a1 ≠ 0 := ha1
-    rw [hterm1, hrho_eq]
-    change rhoc * gp / a1 + uStar * (-deriv D uStar * k ^ 2 * rhoc * gp / (ar * a1)) =
-      gp * rhoc * (σ + (D uStar - uStar * deriv D uStar) * k ^ 2 + r uStar) / (ar * a1)
-    apply mul_right_cancel₀ (mul_ne_zero har' ha1')
-    calc
-      (rhoc * gp / a1 + uStar * (-deriv D uStar * k ^ 2 * rhoc * gp / (ar * a1))) * (ar * a1) =
-        rhoc * gp * ar + uStar * (-deriv D uStar * k ^ 2 * rhoc * gp) := by
-          field_simp [har', ha1']
-      _ = gp * rhoc * (σ + (D uStar - uStar * deriv D uStar) * k ^ 2 + r uStar) := by
-          dsimp only [ar, a0]; ring
-      _ = (gp * rhoc * (σ + (D uStar - uStar * deriv D uStar) * k ^ 2 + r uStar) / (ar * a1)) *
-            (ar * a1) := by
-          field_simp [har', ha1']
-  refine hlap.congr' ?_ EventuallyEq.rfl
-  filter_upwards [self_mem_nhdsWithin] with ε _
-  rw [hlim, logisticDispersionRationalLHS_def]
-  ring
+  have hrho := logisticDensityPerturbation_wkbj_isBigO hlam huStar hD_cd ha0 har ha1 ha2
+    hq0_cd hq1_cd hq0_meas hq1_meas hq0_poly hq1_poly hq0_ode hq1_ode
+  have hrho_int := (hrho.trans_tendsto (tendsto_id.mono_left nhdsWithin_le_nhds)).add_const
+    (-deriv D uStar * k ^ 2 * rhoc * gp /
+      ((σ + D uStar * k ^ 2 + r uStar) * (σ + D uStar * k ^ 2 + lam)))
+  simpa only [sub_add_cancel, zero_add] using
+    logisticDispersion_wkbj_family_isBigO Dc beta alpha0 hlam huStar hD_cd ha0 har ha1 ha2
+      (q := fun ε u ↦ q0 u + ε * q1 u)
+      (Eventually.of_forall fun ε ↦ hq0_meas.add (hq1_meas.const_mul ε))
+      hq0_cd hq1_cd hq0_meas hq1_meas hq0_poly hq1_poly
+      ((IsPolyBoundedOrderOnIoi.zero uStar 2).congr
+        (Eventually.of_forall fun _ _ _ ↦ by simp only [sub_self]))
+      hq0_ode hq1_ode (by simpa only [sub_add_cancel, zero_add] using hrho_int)
 
 end Papers.arxiv_2510_20781

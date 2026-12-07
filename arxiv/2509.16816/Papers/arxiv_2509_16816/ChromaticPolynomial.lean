@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mehul Bafna, Shaghik Amirian, "Computation
    of Graph Polynomials via Tree Decomposition: Theory, Algorithms, and Python Implementation",
-   arXiv:2509.16816 (v1), https://arxiv.org/abs/2509.16816. Original paper copyright (c) 2025
+   arXiv:2509.16816 (v2), https://arxiv.org/abs/2509.16816. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Chromatic Polynomial via Composition Order
 
-Formalizes Section 4.2 of Bafna and Amirian (`arXiv:2509.16816v1`) under standard Lean axioms,
+Formalizes Section 4.2 of Bafna and Amirian (`arXiv:2509.16816v2`) under standard Lean axioms,
 expressed on `SimpleGraph.chromaticPolynomial` (`P(G, x)`):
 
 1. **Definitions 10–11 & Lemma 12**: `chromaticPolynomial_eq_sum_finpartition`,

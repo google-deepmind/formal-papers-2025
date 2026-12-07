@@ -1,5 +1,7 @@
 # Paired Domination in Graphs with Minimum Degree Four (`arxiv-2505.01815`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 > Csilla Bujtás and Michael A. Henning, *Paired domination in graphs with minimum degree four*, Discrete Mathematics (2026), `arXiv:2505.01815v1`, DOI: https://doi.org/10.1016/j.disc.2025.114923.

@@ -1,5 +1,7 @@
 # Formalization of *A Decision Diagram Approach for the Parallel Machine Scheduling Problem with Chance Constraints* (`arXiv:2504.20889v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of the mathematical formulations, decomposition valid inequalities, decision diagram (`DD-LJ`, `DD-JS`, `BDD-CAP`, `MDD-CAP`) constructions, cut-generation algorithms (`No-Good`, `IIS`, and Lozano–Smith Benders cuts), node-count analyses, metric-space setup triangle inequality, and worked examples from:
 
 > Nicolás Casassus, Margarita Castro, and Gustavo Angulo, *"A Decision Diagram Approach for the Parallel Machine Scheduling Problem with Chance Constraints"*, `arXiv:2504.20889v1` (submitted 2025-04-29).

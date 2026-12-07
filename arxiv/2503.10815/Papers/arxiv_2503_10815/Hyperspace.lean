@@ -39,16 +39,16 @@ characterizations of the Pompeiu--Hausdorff distance from Section 1.1 of Earnest
 
 ## Source correspondence
 
-- `main.tex` (Section 1.1, lines 120–157):
-  - `\label{UnordMapEq}` (`unorderingMap`, `unorderingQuotTopology`)
-  - `\label{IndCloSubEq}` (`indexedCloseds`)
-  - `\label{IndBCloSubEq}` (`indexedBoundedCloseds`)
-  - `\label{HausDistDef}` (`hausdorffDist_eq_max_iSup_infDist`,
+- `SvMetricsGenHausDist.tex` (Section 1.1, lines 123–157):
+  - `Eq. (1.1) (UnordMapEq)` (`unorderingMap`, `unorderingQuotTopology`)
+  - `Eq. (1.2) (IndCloSubEq)` (`indexedCloseds`)
+  - `Eq. (1.3) (IndBCloSubEq)` (`indexedBoundedCloseds`)
+  - `Eq. (1.4) (HausDistDef)` (`hausdorffDist_eq_max_iSup_infDist`,
     `hausdorffDist_eq_sInf_closedInfDistBall`, `hausdorffDist_eq_iSup_union_abs_infDist_sub`,
     `hausdorffDist_eq_iSup_abs_infDist_sub`)
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_10815
 
@@ -96,7 +96,7 @@ theorem mem_mk {s : Set X} {hc : IsClosed s} {hn : s.Nonempty} {x : X} :
     x ∈ (⟨s, hc, hn⟩ : NonemptyCloseds X) ↔ x ∈ s := Iff.rfl
 
 /-- Forgetful map from `NonemptyCloseds X` into `TopologicalSpace.Closeds X`. -/
-def toCloseds (s : NonemptyCloseds X) : Closeds X := ⟨s, s.isClosed⟩
+@[expose] def toCloseds (s : NonemptyCloseds X) : Closeds X := ⟨s, s.isClosed⟩
 
 /-- Definitional unfolding of `NonemptyCloseds.toCloseds`. -/
 theorem toCloseds_def (s : NonemptyCloseds X) : s.toCloseds = ⟨s, s.isClosed⟩ := rfl
@@ -128,7 +128,7 @@ theorem singleton_injective [T1Space X] :
 
 variable (X) in
 /-- The singleton family $\mathrm{Singlt}(X) = \{\{x\} : x \in X\}$ in `NonemptyCloseds X`. -/
-def singletons [T1Space X] : Set (NonemptyCloseds X) :=
+@[expose] def singletons [T1Space X] : Set (NonemptyCloseds X) :=
   Set.range (fun x : X ↦ ({x} : NonemptyCloseds X))
 
 variable (X) in
@@ -141,7 +141,7 @@ theorem mem_singletons_iff [T1Space X] {s : NonemptyCloseds X} :
     s ∈ singletons X ↔ ∃ x : X, ({x} : NonemptyCloseds X) = s := Iff.rfl
 
 /-- Image-closure map sending a nonempty subset to its closure in `NonemptyCloseds X`. -/
-def closureOfNonempty {s : Set X} (hs : s.Nonempty) : NonemptyCloseds X :=
+@[expose] def closureOfNonempty {s : Set X} (hs : s.Nonempty) : NonemptyCloseds X :=
   ⟨closure s, isClosed_closure, hs.closure⟩
 
 @[simp, grind =]
@@ -220,7 +220,7 @@ theorem mem_mk {s : Set X} {hc : IsClosed s} {hb : IsBounded s} {hn : s.Nonempty
     x ∈ (⟨s, hc, hb, hn⟩ : BoundedCloseds X) ↔ x ∈ s := Iff.rfl
 
 /-- Forgetful embedding of `BoundedCloseds X` into `NonemptyCloseds X`. -/
-def toNonemptyCloseds (s : BoundedCloseds X) : NonemptyCloseds X :=
+@[expose] def toNonemptyCloseds (s : BoundedCloseds X) : NonemptyCloseds X :=
   ⟨s, s.isClosed, s.nonempty⟩
 
 /-- Definitional unfolding of `BoundedCloseds.toNonemptyCloseds`. -/
@@ -234,7 +234,7 @@ theorem toNonemptyCloseds_injective : Function.Injective (toNonemptyCloseds (X :
   fun _ _ h ↦ SetLike.coe_injective (congrArg (fun C : NonemptyCloseds X ↦ (C : Set X)) h)
 
 /-- Forgetful embedding of `BoundedCloseds X` into `TopologicalSpace.Closeds X`. -/
-def toCloseds (s : BoundedCloseds X) : Closeds X := ⟨s, s.isClosed⟩
+@[expose] def toCloseds (s : BoundedCloseds X) : Closeds X := ⟨s, s.isClosed⟩
 
 /-- Definitional unfolding of `BoundedCloseds.toCloseds`. -/
 theorem toCloseds_def (s : BoundedCloseds X) : s.toCloseds = ⟨s, s.isClosed⟩ := rfl
@@ -255,7 +255,8 @@ theorem coe_sup (s t : BoundedCloseds X) :
     ((s ⊔ t : BoundedCloseds X) : Set X) = (s : Set X) ∪ t := rfl
 
 /-- Closure of a nonempty bounded subset, as an element of `BoundedCloseds X`. -/
-def closureOfBounded {s : Set X} (hb : IsBounded s) (hn : s.Nonempty) : BoundedCloseds X :=
+@[expose] def closureOfBounded {s : Set X} (hb : IsBounded s) (hn : s.Nonempty) :
+    BoundedCloseds X :=
   ⟨closure s, isClosed_closure, hb.closure, hn.closure⟩
 
 @[simp, grind =]
@@ -316,7 +317,7 @@ section NonemptyCompactsBridge
 variable {X : Type*} [MetricSpace X]
 
 /-- Canonical isometric embedding of `NonemptyCompacts X` into `BoundedCloseds X`. -/
-def nonemptyCompactsToBoundedCloseds (K : NonemptyCompacts X) : BoundedCloseds X :=
+@[expose] def nonemptyCompactsToBoundedCloseds (K : NonemptyCompacts X) : BoundedCloseds X :=
   ⟨K, K.isCompact.isClosed, K.isCompact.isBounded, K.nonempty⟩
 
 /-- Definitional unfolding of `nonemptyCompactsToBoundedCloseds`. -/
@@ -350,7 +351,7 @@ variable {X Y : Type*} [TopologicalSpace X]
 
 /-- The unordering map (image-closure assignment) $q(f) = \overline{f(Y)}$ on a family
 $\mathcal{F} \subseteq X^Y$, valued in `Closeds X`. -/
-def unorderingMap (ℱ : Set (Y → X)) (f : ℱ) : Closeds X :=
+@[expose] def unorderingMap (ℱ : Set (Y → X)) (f : ℱ) : Closeds X :=
   Closeds.closure (Set.range f.1)
 
 /-- Definitional unfolding of `unorderingMap`. -/
@@ -362,7 +363,8 @@ theorem coe_unorderingMap (ℱ : Set (Y → X)) (f : ℱ) :
     (unorderingMap ℱ f : Set X) = closure (Set.range f.1) := rfl
 
 /-- When $Y$ is nonempty, `unorderingMap` lands in `NonemptyCloseds X`. -/
-def unorderingNonemptyMap [Nonempty Y] (ℱ : Set (Y → X)) (f : ℱ) : NonemptyCloseds X :=
+@[expose] def unorderingNonemptyMap [Nonempty Y] (ℱ : Set (Y → X)) (f : ℱ) :
+    NonemptyCloseds X :=
   NonemptyCloseds.closureOfNonempty (Set.range_nonempty f.1)
 
 @[simp, grind =]
@@ -370,7 +372,7 @@ theorem coe_unorderingNonemptyMap [Nonempty Y] (ℱ : Set (Y → X)) (f : ℱ) :
     (unorderingNonemptyMap ℱ f : Set X) = closure (Set.range f.1) := rfl
 
 /-- The $Y$-indexed closed subsets $Cl_Y(X) = q(\mathcal{F})$ inside `Closeds X`. -/
-def indexedCloseds (ℱ : Set (Y → X)) : Set (Closeds X) :=
+@[expose] def indexedCloseds (ℱ : Set (Y → X)) : Set (Closeds X) :=
   Set.range (unorderingMap ℱ)
 
 /-- Definitional unfolding of `indexedCloseds`. -/
@@ -383,7 +385,7 @@ theorem mem_indexedCloseds_iff {ℱ : Set (Y → X)} {C : Closeds X} :
   simp only [indexedCloseds, mem_range, Subtype.exists, unorderingMap_def, exists_prop]
 
 /-- Surjective restriction $q : \mathcal{F} \to Cl_Y(X)$ of the unordering map. -/
-def unorderingQuotMap (ℱ : Set (Y → X)) (f : ℱ) : indexedCloseds ℱ :=
+@[expose] def unorderingQuotMap (ℱ : Set (Y → X)) (f : ℱ) : indexedCloseds ℱ :=
   ⟨unorderingMap ℱ f, mem_range_self f⟩
 
 @[simp, grind =]
@@ -397,7 +399,7 @@ theorem surjective_unorderingQuotMap (ℱ : Set (Y → X)) :
 
 /-- The quotient topology $\tau_{\pi q}$ on $Cl_Y(X)$ induced by a topology $\tau_\pi$ on
 $\mathcal{F} \subseteq X^Y$. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def unorderingQuotTopology (ℱ : Set (Y → X)) [TopologicalSpace ℱ] :
     TopologicalSpace (indexedCloseds ℱ) :=
   TopologicalSpace.coinduced (unorderingQuotMap ℱ) inferInstance
@@ -426,7 +428,7 @@ variable {X Y : Type*} [PseudoMetricSpace X]
 
 /-- The $Y$-indexed bounded closed subsets $BCl_Y(X) = Cl_Y(X) \cap BCl(X)$, stored as elements
 of `BoundedCloseds X` whose underlying closed set lies in $Cl_Y(X)$. -/
-def indexedBoundedCloseds (ℱ : Set (Y → X)) : Set (BoundedCloseds X) :=
+@[expose] def indexedBoundedCloseds (ℱ : Set (Y → X)) : Set (BoundedCloseds X) :=
   {C | C.toCloseds ∈ indexedCloseds ℱ}
 
 /-- Definitional unfolding of `indexedBoundedCloseds`. -/
@@ -442,7 +444,7 @@ theorem mem_indexedBoundedCloseds_iff {ℱ : Set (Y → X)} {C : BoundedCloseds 
 variable (X Y) in
 /-- Functions in $X^Y$ whose image closure is bounded (when $Y$ is nonempty, this is
 $q^{-1}(BCl_Y(X))$). -/
-def boundedParamFunctions : Set (Y → X) :=
+@[expose] def boundedParamFunctions : Set (Y → X) :=
   {f | IsBounded (Set.range f)}
 
 /-- Definitional unfolding of `boundedParamFunctions`. -/
@@ -454,7 +456,7 @@ theorem mem_boundedParamFunctions_iff {f : Y → X} :
     f ∈ boundedParamFunctions X Y ↔ IsBounded (Set.range f) := Iff.rfl
 
 /-- Mapping a bounded function `f : Y → X` (with `[Nonempty Y]`) into `BoundedCloseds X`. -/
-def BoundedCloseds.ofParam [Nonempty Y] (f : Y → X) (hf : IsBounded (Set.range f)) :
+@[expose] def BoundedCloseds.ofParam [Nonempty Y] (f : Y → X) (hf : IsBounded (Set.range f)) :
     BoundedCloseds X :=
   BoundedCloseds.closureOfBounded hf (Set.range_nonempty f)
 
@@ -476,7 +478,7 @@ section Neighborhoods
 variable {X : Type*} [PseudoMetricSpace X]
 
 /-- Open $r$-neighborhood $N_r(A) := \{x \in X \mid \mathrm{dist}(x, A) < r\}$. -/
-def openInfDistBall (r : ℝ) (A : Set X) : Set X := {x | infDist x A < r}
+@[expose] def openInfDistBall (r : ℝ) (A : Set X) : Set X := {x | infDist x A < r}
 
 /-- Definitional unfolding of `openInfDistBall`. -/
 theorem openInfDistBall_def (r : ℝ) (A : Set X) :
@@ -487,7 +489,7 @@ theorem mem_openInfDistBall {r : ℝ} {A : Set X} {x : X} :
     x ∈ openInfDistBall r A ↔ infDist x A < r := Iff.rfl
 
 /-- Closed $r$-neighborhood $\overline{N}_r(A) := \{x \in X \mid \mathrm{dist}(x, A) \le r\}$. -/
-def closedInfDistBall (r : ℝ) (A : Set X) : Set X := {x | infDist x A ≤ r}
+@[expose] def closedInfDistBall (r : ℝ) (A : Set X) : Set X := {x | infDist x A ≤ r}
 
 /-- Definitional unfolding of `closedInfDistBall`. -/
 theorem closedInfDistBall_def (r : ℝ) (A : Set X) :

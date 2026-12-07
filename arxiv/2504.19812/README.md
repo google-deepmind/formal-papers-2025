@@ -1,5 +1,7 @@
 # Hyper-Differential Sensitivity Analysis with Respect to Model Discrepancy: Prior Distributions
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory in **arXiv:2504.19812** (staged LaTeX source dated 2025-10-08).
 
 ## Formalization Notes
@@ -41,7 +43,7 @@ The four main theorem statements (Theorems 1–4) in `main.tex` (`arXiv:2504.198
 - **Title**: *Hyper-differential sensitivity analysis with respect to model discrepancy: Prior distributions*
 - **Author(s)**: Joseph Hart, Bart van Bloemen Waanders, Jixian Li, Timbwaoga A. J. Ouermi, and Chris R. Johnson
 - **Copyright**: Copyright © 2025 Joseph Hart, Bart van Bloemen Waanders, Jixian Li, Timbwaoga A. J. Ouermi, and Chris R. Johnson (retained under CC BY 4.0, together with the U.S. Government / NTESS rights notice in the acknowledgements of `main.tex`).
-- **Source**: https://arxiv.org/abs/2504.19812 (`arXiv:2504.19812`); arXiv `math.NA` (2025; staged source `main.tex` dated 2025-10-08).
+- **Source**: https://arxiv.org/abs/2504.19812 (`arXiv:2504.19812v2`); arXiv `math.NA` (2025; staged source `main.tex` dated 2025-10-08).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), https://creativecommons.org/licenses/by/4.0/ (legal code: https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2504_19812/` (and `Papers/arxiv_2504_19812.lean`) together with companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint, translating its definitions, derivations, theorems, and proofs into Lean 4. No endorsement by or affiliation with the original authors, Sandia National Laboratories / NTESS, the University of Utah, or the U.S. Government is implied.

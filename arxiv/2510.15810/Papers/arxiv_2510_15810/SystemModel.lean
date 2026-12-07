@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luis F. Abanto-Leon, Setareh Maghsudi,
    "Resilient Full-Duplex ISAC in the Face of Imperfect SI Cancellation: Globally Optimal
-   Timeslot Allocation and Beam Selection", arXiv:2510.15810 (v1),
-   https://arxiv.org/abs/2510.15810v1. Original paper copyright (c) 2025 the author(s), licensed
+   Timeslot Allocation and Beam Selection", arXiv:2510.15810 (v2),
+   https://arxiv.org/abs/2510.15810v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 # System Model and Semi-Infinite MINLP Formulation for Full-Duplex ISAC
 
 Formalizes Section II (`sec:system-model-problem-formulation`) of
-`arXiv:2510.15810v1` (Abanto-Leon and Maghsudi, 2025), modeling joint timeslot allocation
+`arXiv:2510.15810v2` (Abanto-Leon and Maghsudi, 2025), modeling joint timeslot allocation
 and transmit/receive beam selection for a full-duplex integrated sensing and communication
 (ISAC) base station subject to bounded residual self-interference uncertainty.
 

@@ -1,5 +1,7 @@
 # On fast Lyapunov spectra for Markov-Rényi maps (`arXiv:2506.16291v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *On fast Lyapunov spectra for Markov-Rényi maps* by Lulu Fang, Carlos Gustavo Moreira, Zhichao Wang, and Yiwei Zhang (`arXiv:2506.16291v1`). All formalized theorems, sharp boundary repairs, and counterexamples are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no external axioms or `sorry`s (see `## Formalization Notes` for the two statement-level clarifications in Definition 1.1 / $\alpha = 0$ and Equation (5)).
 
 ## Source & Attribution

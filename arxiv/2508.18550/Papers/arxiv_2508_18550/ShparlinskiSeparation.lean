@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zijie Gu, "A Generalization of Diophantine
-   Tuples", arXiv:2508.18550 (v2), https://arxiv.org/abs/2508.18550. Original paper copyright
+   Tuples", arXiv:2508.18550 (v5), https://arxiv.org/abs/2508.18550. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2508_18550.SquareLocus
 
 This module formalizes Shparlinski's variable-separation method for higher-weight character sums
 $R(\varepsilon)$ ($\mathrm{wt}(\varepsilon) > 1$) in Zijie Gu's *A Generalisation of Diophantine
-Tuples* (`arXiv:2508.18550v2`, staged revision dated `2025-12-02`):
+Tuples* (`arXiv:2508.18550v5`, staged revision dated `2025-12-02`):
 
 1. **Odd-characteristic cardinality & separating coordinate**:
    `three_le_card_of_ringChar_ne_two` and `exists_separating_coord_of_one_lt_hammingWt`.

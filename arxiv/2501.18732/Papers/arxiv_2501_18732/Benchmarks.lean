@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Dongwei Zhao, Stefanos Delikaraoglou, Vladimir Dvorkin, Alberto J. Lamadrid L., and Audun
    Botterud, "Optimizing Bidding Curves for Renewable Energy in Two-Settlement Electricity
-   Markets", arXiv:2501.18732 (v1), https://arxiv.org/abs/2501.18732, DOI:
+   Markets", arXiv:2501.18732 (v2), https://arxiv.org/abs/2501.18732, DOI:
    10.1109/PMAPS70385.2026.11762301. Original paper copyright (c) 2026 the authors, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,10 +15,10 @@ public import Papers.arxiv_2501_18732.SingleSegmentEquiv
 import Mathlib.Tactic.Linarith
 
 /-!
-# Market Coordination Benchmarks: Myopic and Stochastic Dispatch (`arXiv:2501.18732v1`, Sec. 5.3)
+# Market Coordination Benchmarks: Myopic and Stochastic Dispatch (`arXiv:2501.18732v2`, Sec. 5.3)
 
 Formalizes the two benchmark market-clearing formulations from Section 5.3 of Zhao,
-Delikaraoglou, Dvorkin, Lamadrid L., and Botterud (`arXiv:2501.18732v1`) and proves the universal
+Delikaraoglou, Dvorkin, Lamadrid L., and Botterud (`arXiv:2501.18732v2`) and proves the universal
 system-cost ordering `S^{StD} ≤ S^{BiD} ≤ S^{MyD}`:
 
 1. **Myopic Dispatch (`MyD`, Section 5.3)**: each VRE producer submits a single-segment bidding
@@ -66,7 +66,7 @@ system-cost ordering `S^{StD} ≤ S^{BiD} ≤ S^{MyD}`:
 
 ## Source correspondence
 
-- `Main_text.tex` (`arXiv:2501.18732v1`):
+- `Main_text.tex` (`arXiv:2501.18732v2`):
   - Section 5.3, Benchmark [1] (*Myopic dispatch (MyD)*): `expectedVreForecast`,
     `IsMyDFeasibleWithPrice`, `IsMyDFeasible`, `mydCostSet`, `mydOptVal`, `IsMyDOptimal`.
   - Section 5.3, Benchmark [2] (*Stochastic dispatch (StD)*): `IsStDFeasible`, `stdCostSet`,

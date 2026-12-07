@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benoit Cloitre, "A study of a family of
-   self-referential sequences", arXiv:2506.18103 (v1), https://arxiv.org/abs/2506.18103.
+   self-referential sequences", arXiv:2506.18103 (v2), https://arxiv.org/abs/2506.18103.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ Formalizes Remark 2.3 (characteristic polynomial of the morphic adjacency matrix
 at `slopeRoot y z`), Section 6.2 (the complete characterization of $S(1, 2, 4)$ as the positions of
 `0` in the infinite fixed point of $0 \mapsto 01, 1 \mapsto 1101$), and Appendix A Table 1 (initial
 values of all 26 OEIS hiccup sequences via `hiccupSeq`) from Benoit Cloitre, *A study of a family
-of self-referential sequences* (`arXiv:2506.18103v1`). The Section 6.1 Ruskey–Deugau complete
+of self-referential sequences* (`arXiv:2506.18103v2`). The Section 6.1 Ruskey–Deugau complete
 $k$-ary tree forest identity is formalized in `KaryTreeForest`.
 -/
 
@@ -635,7 +635,7 @@ private lemma map_hiccupSeq_one_five (x y z : ℤ) :
   rfl
 
 /-- Initial values (`k = 1..5`) for all 26 $(j, x, y, z)$-hiccup sequences cataloged in
-Appendix A Table 1 of `arXiv:2506.18103v1`, verified directly against `hiccupSeq`. -/
+Appendix A Table 1 of `arXiv:2506.18103v2`, verified directly against `hiccupSeq`. -/
 theorem oeis_compendium_initial_values :
     ([1, 2, 3, 4, 5].map (hiccupSeq 1 1 2 1) = [1, 3, 4, 6, 8]) ∧
     ([1, 2, 3, 4, 5].map (hiccupSeq 1 1 3 1) = [1, 4, 5, 6, 9]) ∧

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yingying Yu, Yashu Liu, Jiaxuan Li, Xin Li,
    Ye Ji, Chungang Zhu, "Regularity analysis and verification of Coons volume mappings",
-   arXiv:2512.21656, https://arxiv.org/abs/2512.21656. Original paper copyright (c) 2025 the
+   arXiv:2512.21656v1, https://arxiv.org/abs/2512.21656. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,8 +27,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Coons Volume Mappings, Blending Pairs, and Boundary Compatibility
 
-Formalizes Section 2.1 (Eqs. (1)–(6) and (8)–(9)) of `arXiv:2512.21656`: Euclidean vector carriers
-`Vec3`, `3 × 3` Jacobian determinant `det3` with Hadamard's bound, blending function pairs
+Formalizes Section 2.1 (Eqs. (1)–(6) and (8)–(9)) of `arXiv:2512.21656v1`: Euclidean vector
+carriers `Vec3`, `3 × 3` Jacobian determinant `det3` with Hadamard's bound, blending function pairs
 `BlendingPair` (including linear and cubic Bézier blending and Eq. (6) Bernstein representation),
 compatible hexahedral boundary surfaces `BoundarySurfaces`, the transfinite Coons volume mapping
 `coonsMap` (Eq. (2)) with its six boundary-face interpolation theorems (Eq. (4)), the deviation
@@ -52,12 +52,12 @@ and constructive counterexamples witnessing source typos in Eqs. (1) and (5).
 
 ## Source correspondence
 
-From `manuscript_elsevier.tex` (`arXiv:2512.21656`):
+From `manuscript_elsevier.tex` (`arXiv:2512.21656v1`):
 - Section 2.1: Eqs. (1)–(6), (8)–(9).
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for verified discrepancies in `arXiv:2512.21656`:
+See `README.md#formalization-notes` for verified discrepancies in `arXiv:2512.21656v1`:
 1. Boundary compatibility indexing in Eq. (1) vs Eq. (4) (`S₅` vs `S₆` swap).
 2. Swapped linear blending formula `F₀(t) = t, F₁(t) = 1 - t` in Eq. (5) vs Eq. (3).
 3. Swapped `S₅` and `S₆` partial derivatives in `φ₂` and `φ₃` in Eq. (9).
@@ -295,7 +295,7 @@ theorem cubicBezierBlending_eq_bernstein (t : ℝ) :
   norm_num [Nat.choose]
   constructor <;> ring
 
-/-- Counterexample recording the swapped linear blending typo in Eq. (5) of `arXiv:2512.21656`:
+/-- Counterexample recording the swapped linear blending typo in Eq. (5) of `arXiv:2512.21656v1`:
 `F₀(t) = t, F₁(t) = 1 - t` violates the Kronecker-delta endpoint conditions `F₀(0) = 1`,
 `F₁(1) = 1` of Eq. (3). -/
 theorem linear_blending_typo_counterexample :
@@ -305,7 +305,7 @@ theorem linear_blending_typo_counterexample :
   norm_num
 
 /-- Six compatible boundary surfaces of a hexahedral Coons volume, indexed consistently with
-Eq. (4) of `arXiv:2512.21656`:
+Eq. (4) of `arXiv:2512.21656v1`:
 - `S₁(u, v) = T(u, v, 0)` (bottom face `w = 0`),
 - `S₂(u, v) = T(u, v, 1)` (top face `w = 1`),
 - `S₃(u, w) = T(u, 0, w)` (front face `v = 0`),
@@ -352,7 +352,7 @@ structure BoundarySurfaces where
   /-- Shared edge `u = 1, v = 1`: `S₄(1, w) = S₅(1, w)`. -/
   compat_S₄_S₅ : ∀ w, S₄ 1 w = S₅ 1 w
 
-/-- Witness showing that the literal edge-compatibility indices in Eq. (1) of `arXiv:2512.21656`
+/-- Witness showing that the literal edge-compatibility indices in Eq. (1) of `arXiv:2512.21656v1`
 (`S₁(0, v) = S₅(v, 0)`, `S₁(1, v) = S₆(v, 1)`, etc.) are inconsistent with the face assignments in
 Eq. (4) (`S₁(u, v) = T(u, v, 0)`, `S₅(v, w) = T(1, v, w)`, `S₆(v, w) = T(0, v, w)`) even on the
 identity unit cube `T(u, v, w) = (u, v, w)`. -/

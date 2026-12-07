@@ -1,5 +1,14 @@
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Yoav Segev, "Two axes in non-associative
+   algebras with a Frobenius form", arXiv:2506.11303v6, https://arxiv.org/abs/2506.11303v6.
+   Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
+   provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import Papers.arxiv_2506_11303.IdentityHalfHalf
 public import Papers.arxiv_2506_11303.Derivations
 
@@ -13,38 +22,38 @@ algebra equipped with a Frobenius bilinear form over a field of characteristic $
 Peirce $1/2$-component $b_{1/2}$ satisfies the $A_{1/2}(a) \times A_0(a)$ derivation identity
 whenever $B(a, b) \notin \{1, 4^{-1}\}$, and hence the left-multiplication commutator $[L_a, L_b]$
 is a derivation of the algebra, proved under standard Lean axioms. This module formalizes Section 7
-and part (2) together with the derivation conclusion of the introductory theorem (`\label{2thms}`)
-of Yoav Segev, *Two axes in non-associative algebras with a Frobenius form* (`arXiv:2506.11303`,
-`Yoav261final.tex`, https://arxiv.org/abs/2506.11303).
+and part (2) together with the derivation conclusion of Theorem 1.5 of Yoav Segev, *Two axes in
+non-associative algebras with a Frobenius form* (`arXiv:2506.11303v6`, `Yoav261final.tex`,
+https://arxiv.org/abs/2506.11303v6).
 
 ## Main declarations
 
-- Proposition 7.2 (`\label{importantprop1}` / `\eqref{importanteq}`): `importantprop1`
-- Lemma 7.3 (`\label{eq2x120b-120c}`): `eq2x120b_120c`
-- Proposition 7.4 (`\label{prop120a}`): `prop120a_part1`, `prop120a_part2`
-- Lemma 7.5 (`\label{important}`): `important_part1`, `important_part2a`, `important_part2b`,
+- Proposition 7.2 / Equation (7.1): `importantprop1`
+- Lemma 7.3 / Equation (7.4): `eq2x120b_120c`
+- Proposition 7.4: `prop120a_part1`, `prop120a_part2`
+- Lemma 7.5: `important_part1`, `important_part2a`, `important_part2b`,
   `important_part3a`, `important_part3b`
-- Corollary 7.6 (`\label{cor120}`): `cor120_part1`, `cor120_part2`
-- Corollary 7.7 (`\label{cor120a}`): `cor120a`
-- Proposition 7.8 (`\label{prop120b}`): `prop120b_part1`, `prop120b_part2`
-- Theorem 7.1 (`\label{thm120}` / Intro Theorem `\label{2thms}`(2)): `thm_120`
-- Intro Theorem `\label{2thms}` derivation conclusion: `thm_2thms_derivation`
+- Corollary 7.6: `cor120_part1`, `cor120_part2`
+- Corollary 7.7: `cor120a`
+- Proposition 7.8: `prop120b_part1`, `prop120b_part2`
+- Theorem 7.1 / Theorem 1.5(2): `thm_120`
+- Theorem 1.5 derivation conclusion: `thm_2thms_derivation`
 
 ## Source correspondence
 
 - `Yoav261final.tex`:
-  - Section 7, Proposition 7.2 (`\label{importantprop1}`, lines 5416–5461) — `importantprop1`
-  - Section 7, Lemma 7.3 (`\label{eq2x120b-120c}`, lines 5494–5521) — `eq2x120b_120c`
-  - Section 7, Proposition 7.4 (`\label{prop120a}`, lines 5524–5558) — `prop120a_part1`,
+  - Section 7, Proposition 7.2 (lines 5416–5461) — `importantprop1`
+  - Section 7, Lemma 7.3 (lines 5494–5521) — `eq2x120b_120c`
+  - Section 7, Proposition 7.4 (lines 5524–5558) — `prop120a_part1`,
     `prop120a_part2`
-  - Section 7, Lemma 7.5 (`\label{important}`, lines 5561–5679) — `important_part1`,
+  - Section 7, Lemma 7.5 (lines 5561–5679) — `important_part1`,
     `important_part2a`, `important_part2b`, `important_part3a`, `important_part3b`
-  - Section 7, Corollary 7.6 (`\label{cor120}`, lines 5682–5746) — `cor120_part1`, `cor120_part2`
-  - Section 7, Corollary 7.7 (`\label{cor120a}`, lines 5749–5760) — `cor120a`
-  - Section 7, Proposition 7.8 (`\label{prop120b}`, lines 5765–5798) — `prop120b_part1`,
+  - Section 7, Corollary 7.6 (lines 5682–5746) — `cor120_part1`, `cor120_part2`
+  - Section 7, Corollary 7.7 (lines 5749–5760) — `cor120a`
+  - Section 7, Proposition 7.8 (lines 5765–5798) — `prop120b_part1`,
     `prop120b_part2`
-  - Section 7, Theorem 7.1 (`\label{thm120}`, lines 5409–5413, 5803–5814) and Section 1, Theorem
-    `\label{2thms}`(2) (lines 405–417) — `thm_120`, `thm_2thms_derivation`
+  - Section 7, Theorem 7.1 (lines 5409–5413, 5803–5814) and Section 1, Theorem 1.5(2)
+    (lines 405–417) — `thm_120`, `thm_2thms_derivation`
 -/
 
 public section

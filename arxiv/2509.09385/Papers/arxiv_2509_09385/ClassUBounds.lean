@@ -10,9 +10,12 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2509_09385.ClassULemmas
+public import PaperLib.Analysis.Complex.SchlichtSubclasses.RootTransform
+public import PaperLib.Analysis.Complex.SchlichtSubclasses.Subclasses
 
 import PaperLib.Analysis.UnivalentFunctions.SchlichtCoefficients
+import Papers.arxiv_2509_09385.Defs
+import Papers.arxiv_2509_09385.ClassULemmas
 import Papers.arxiv_2509_09385.Extremals
 import Papers.arxiv_2509_09385.SchlichtBounds
 

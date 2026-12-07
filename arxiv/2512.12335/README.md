@@ -1,18 +1,20 @@
-# Formalization of `arXiv:2512.12335v1` — Hulls of Free Linear Codes over a Non-Unital Ring
+# Formalization of `arXiv:2512.12335v2` — Hulls of Free Linear Codes over a Non-Unital Ring
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Hulls of Free Linear Codes over a Non-Unital Ring*
 - **Author(s)**: Anup Kushwaha, Om Prakash
 - **Copyright**: Copyright © 2025 Anup Kushwaha, Om Prakash (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2512.12335 (`arXiv:2512.12335v1`); arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2512.12335 (`arXiv:2512.12335v2`); arXiv cs.IT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This directory provides a complete, self-contained Lean 4 formalization (`namespace Papers.arxiv_2512_12335`) of Anup Kushwaha and Om Prakash, *Hulls of Free Linear Codes over a Non-Unital Ring* (`arXiv:2512.12335v1`), covering Sections 1–4 and all 117 entries across Tables 2–11 (`2 ≤ n ≤ 8`).
+This directory provides a complete, self-contained Lean 4 formalization (`namespace Papers.arxiv_2512_12335`) of Anup Kushwaha and Om Prakash, *Hulls of Free Linear Codes over a Non-Unital Ring* (`arXiv:2512.12335v2`), covering Sections 1–4 and all 117 entries across Tables 2–11 (`2 ≤ n ≤ 8`).
 
 Every theorem, lemma, proposition, corollary, construction, example, table entry, permutation-inequivalence classification, and erratum refutation/repair is proved strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or `megatheorem`s.
 
@@ -42,9 +44,9 @@ General, paper-independent foundations over Fine's non-unital ring $E = \{0, \ka
 
 ## Formalization Notes
 
-Minor local discrepancies observed in `arXiv:2512.12335v1` (boundary/typographical omissions in Section 2, repeated-row notation in Construction III and index typo in Example 4 in Section 3, and 8 generator-matrix / duplicate-class transcriptions across Tables 2–9a in Section 4) are documented alongside verified standard-Lean-axiom counterexamples and sharp repairs in [Formalization Notes](#formalization-notes).
+Minor local discrepancies observed in `arXiv:2512.12335v2` (boundary/typographical omissions in Section 2, repeated-row notation in Construction III and index typo in Example 4 in Section 3, and 8 generator-matrix / duplicate-class transcriptions across Tables 2–9a in Section 4) are documented alongside verified standard-Lean-axiom counterexamples and sharp repairs in [Formalization Notes](#formalization-notes).
 
-This note documents minor mathematical and typographical discrepancies identified during the Lean 4 formalization of Anup Kushwaha and Om Prakash, *Hulls of Free Linear Codes over a Non-Unital Ring* (`Hulls_of_free_linear_codes_over_a_non-unital_ring.tex`, `arXiv:2512.12335v1`). Every counterexample, refutation, and repair below is proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+This note documents minor mathematical and typographical discrepancies identified during the Lean 4 formalization of Anup Kushwaha and Om Prakash, *Hulls of Free Linear Codes over a Non-Unital Ring* (`Hulls_of_free_linear_codes_over_a_non-unital_ring.tex`, `arXiv:2512.12335v2`). Every counterexample, refutation, and repair below is proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 

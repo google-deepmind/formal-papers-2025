@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yahya Sattar, Sunmook Choi, Yassir Jedra,
    Maryam Fazel, Sarah Dean, "Sub-optimality of the Separation Principle for Quadratic Control
-   from Bilinear Observations", arXiv:2504.11555, https://arxiv.org/abs/2504.11555. Original
+   from Bilinear Observations", arXiv:2504.11555v2, https://arxiv.org/abs/2504.11555. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,15 +20,15 @@ import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 /-!
 # Optimality and Gaussian Posterior of the Bilinear-Observation Kalman Filter
 
-Formalization of Lemma 1 (`\label{lemma:optimality of KF}`, Section 2.2) of
-`newfile.tex` (`arXiv:2504.11555`) on canonical `EuclideanSpace`,
+Formalization of Lemma 1 (Section 2.2, `newfile.tex:1293-1298`) of
+`newfile.tex` (`arXiv:2504.11555v2`) on canonical `EuclideanSpace`,
 `ProbabilityTheory.multivariateGaussian`, and `ProbabilityTheory.condDistrib` carriers:
 
 1. **Single-step linear-Gaussian conditioning**: characteristic-function proof of the conditional
    Gaussian disintegration `(y, x') = (H x + z, A x + b + w)` matching
    `ProbabilityTheory.predictorKalmanGain`, `ProbabilityTheory.kalmanInnovCov`, and
    `ProbabilityTheory.kalmanCovarianceStep`.
-2. **Lemma 1 (`\label{lemma:optimality of KF}`)**:
+2. **Lemma 1 (`newfile.tex:1293-1298`)**:
    - `kalmanPosteriorKernel`: Markov kernel mapping an information history $h \in \mathcal{I}_t$
      to the Gaussian Kalman posterior $\mathcal{N}(\hat{x}_{t|t-1}(h), \Sigma_{t|t-1}(h))$.
    - `map_ldsboHistory_ldsboState_eq_compProd`: joint law disintegration of `(ldsboHistory,
@@ -45,17 +45,17 @@ Formalization of Lemma 1 (`\label{lemma:optimality of KF}`, Section 2.2) of
 
 ## Main declarations
 
-- `Papers.«arxiv-2504.11555».kalmanPosteriorKernel`,
-  `Papers.«arxiv-2504.11555».isMarkovKernel_kalmanPosteriorKernel`,
-  `Papers.«arxiv-2504.11555».map_ldsboHistory_ldsboState_eq_compProd`,
-  `Papers.«arxiv-2504.11555».condDistrib_ldsboState_ae_eq_multivariateGaussian`,
-  `Papers.«arxiv-2504.11555».condExp_ldsboState_ae_eq_bilinearKalmanState`,
-  `Papers.«arxiv-2504.11555».integral_quad_ldsboState_eq`.
+- `Papers.arxiv_2504_11555.kalmanPosteriorKernel`,
+  `Papers.arxiv_2504_11555.isMarkovKernel_kalmanPosteriorKernel`,
+  `Papers.arxiv_2504_11555.map_ldsboHistory_ldsboState_eq_compProd`,
+  `Papers.arxiv_2504_11555.condDistrib_ldsboState_ae_eq_multivariateGaussian`,
+  `Papers.arxiv_2504_11555.condExp_ldsboState_ae_eq_bilinearKalmanState`,
+  `Papers.arxiv_2504_11555.integral_quad_ldsboState_eq`.
 
 ## Source correspondence
 
-Formalized from `newfile.tex` (`arXiv:2504.11555`):
-- `\label{lemma:optimality of KF}` (a), (b): `kalmanPosteriorKernel`,
+Formalized from `newfile.tex` (`arXiv:2504.11555v2`):
+- Lemma 1(a), (b) (`newfile.tex:1293-1298`): `kalmanPosteriorKernel`,
   `map_ldsboHistory_ldsboState_eq_compProd`, `condDistrib_ldsboState_ae_eq_multivariateGaussian`,
   `condExp_ldsboState_ae_eq_bilinearKalmanState`, `integral_quad_ldsboState_eq`.
 -/
@@ -479,7 +479,7 @@ private theorem singleStep_gaussian_compProd {m n : Type*} [Fintype n] [Fintype 
 
 end SingleStepGaussianConditioning
 
-/-! ### Section 2: Proof of Lemma 1 (`\label{lemma:optimality of KF}`) -/
+/-! ### Section 2: Proof of Lemma 1 (`newfile.tex:1293-1298`) -/
 
 section Lemma1OptimalityOfKF
 
@@ -828,7 +828,7 @@ theorem map_ldsboHistory_ldsboState_eq_compProd.{u} {m n : Type u} {p Ω : Type*
         rw [h_eq_fst, h_comp_eq, Measure.fst_compProd]
       rw [h_comp_eq, h_fst]
 
-/-- **Lemma 1(b) (`\label{lemma:optimality of KF}`)**: under `IsGaussianLDSBORealization` and
+/-- **Lemma 1(b) (`newfile.tex:1293-1298`)**: under `IsGaussianLDSBORealization` and
 `IsWellPosedNoiseCov`, for any measurable admissible policy `μ`, the regular conditional
 distribution of `WithLp.toLp 2 (ldsboState ... t)` given `ldsboHistory ... t` is
 `P.map (ldsboHistory ... t)`-almost-everywhere equal to the Gaussian Kalman posterior
@@ -859,7 +859,7 @@ theorem condDistrib_ldsboState_ae_eq_multivariateGaussian.{u} {m n : Type u} {p 
         hReal.measurable_z hμ t))
     (map_ldsboHistory_ldsboState_eq_compProd A B C₀ C hCov xhat₀ hReal hμ t)
 
-/-- **Lemma 1(a) (`\label{lemma:optimality of KF}`)**: almost surely, the conditional expectation
+/-- **Lemma 1(a) (`newfile.tex:1293-1298`)**: almost surely, the conditional expectation
 of the state $x_t$ given the information history $\mathcal{I}_t$ equals the bilinear Kalman
 filter estimate $\hat{x}_{t|t-1}$. -/
 theorem condExp_ldsboState_ae_eq_bilinearKalmanState.{u} {m n : Type u} {p Ω : Type*}

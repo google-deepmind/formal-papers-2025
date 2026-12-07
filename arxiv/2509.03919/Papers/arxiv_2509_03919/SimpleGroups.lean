@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sudip Bera, Peter J. Cameron, "On the
    difference of the intersection power graph and the power graph of a finite group",
-   arXiv:2509.03919, https://arxiv.org/abs/2509.03919, DOI:
-   https://doi.org/10.1016/j.disc.2026.115387. Original paper copyright (c) 2026 the author(s),
+   arXiv:2509.03919v2, https://arxiv.org/abs/2509.03919v2, DOI:
+   https://doi.org/10.1016/j.disc.2026.115387. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -28,14 +28,14 @@ import TauCeti.LinearAlgebra.Projectivization.PSL.Simple
 /-!
 # Finite Non-Abelian Simple Groups with Empty Difference Graph
 
-Section 7 (`\label{sec:simple-grp}`, lines 1098–1194) of S. Bera and P. J. Cameron, *"On the
+Section 7 (lines 1098–1194) of S. Bera and P. J. Cameron, *"On the
 difference of the intersection power graph and the power graph of a finite group"*
-(`arXiv:2509.03919`), formalized on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
+(`arXiv:2509.03919v2`), formalized on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
 
-1. **Dihedral difference graphs** (lines 1112–1121): `isIsolated_undeletedDiffGraph_dihedral_sr`,
-   `dihedralRotationsDiffGraphIso`, `dihedralDiffGraphIso`, and
-   `isEmpty_diffGraphVertex_dihedralGroup_iff`.
-2. **Projective special linear groups $\mathrm{PSL}(2, q)$** (`\label{Prop:null-diff-simple-grp}`,
+1. **Dihedral difference graphs** (Lemma 7.1, lines 1112–1121):
+   `isIsolated_undeletedDiffGraph_dihedral_sr`, `dihedralRotationsDiffGraphIso`,
+   `dihedralDiffGraphIso`, and `isEmpty_diffGraphVertex_dihedralGroup_iff`.
+2. **Projective special linear groups $\mathrm{PSL}(2, q)$** (Proposition 7.2,
    lines 1123–1161, proved under standard Lean axioms): `isEmpty_diffGraphVertex_psl2_iff`,
    `isEmpty_diffGraphVertex_psl2_of_four_le_iff`,
    `isEmpty_diffGraphVertex_psl2_iff_isPSL2CographParam`, and
@@ -45,16 +45,17 @@ difference of the intersection power graph and the power graph of a finite group
    `not_exists_subgroup_mulEquiv_quaternionGroup_suzukiGroup`,
    `not_exists_subgroup_mulEquiv_quaternionGroup_suzukiGroup_one`,
    `nonempty_diffGraphVertex_suzukiGroup`, and `nonempty_diffGraphVertex_psl3_four`.
-4. **Classification for finite non-abelian simple groups** (`\label{t:null-diff-graph-simple-grp}`,
+4. **Classification for finite non-abelian simple groups** (Theorem 7.4,
    lines 1190–1193): `isEmpty_diffGraphVertex_of_isNonabelianSimple_iff` (via
    `Group.isCMMCographSimpleFamily_of_isCograph_powerGraph`), with non-abelian simple witnesses on
    $\mathrm{PSL}(2, 5)$, $\mathrm{PSL}(2, 7)$, and $\mathrm{PSL}(2, 23)$.
 
 ## Source correspondence (`Diff-R2_DM_-Unmarked.tex`)
 
-- Lines 1112–1121: `isIsolated_undeletedDiffGraph_dihedral_sr`, `dihedralRotationsDiffGraphIso`,
-  `dihedralDiffGraphIso`, `isEmpty_diffGraphVertex_dihedralGroup_iff`.
-- Lines 1123–1161 (`\label{Prop:null-diff-simple-grp}` and Remark):
+- Lines 1112–1121 (Lemma 7.1): `isIsolated_undeletedDiffGraph_dihedral_sr`,
+  `dihedralRotationsDiffGraphIso`, `dihedralDiffGraphIso`,
+  `isEmpty_diffGraphVertex_dihedralGroup_iff`.
+- Lines 1123–1161 (Proposition 7.2 and Remark 7.3):
   `isEmpty_diffGraphVertex_psl2_iff`, `isEmpty_diffGraphVertex_psl2_of_four_le_iff`,
   `isEmpty_diffGraphVertex_psl2_iff_isPSL2CographParam`,
   `isEmpty_diffGraphVertex_psl2_iff_isCograph_powerGraph`.
@@ -62,7 +63,7 @@ difference of the intersection power graph and the power graph of a finite group
   `not_exists_subgroup_mulEquiv_quaternionGroup_suzukiGroup`,
   `not_exists_subgroup_mulEquiv_quaternionGroup_suzukiGroup_one`,
   `nonempty_diffGraphVertex_suzukiGroup`, `nonempty_diffGraphVertex_psl3_four`.
-- Lines 1190–1193:
+- Lines 1190–1193 (Theorem 7.4):
   `isEmpty_diffGraphVertex_of_isNonabelianSimple_iff`,
   `isNonabelianSimple_and_isEmpty_diffGraphVertex_psl2_five`,
   `isNonabelianSimple_and_isEmpty_diffGraphVertex_psl2_seven`,
@@ -70,7 +71,7 @@ difference of the intersection power graph and the power graph of a finite group
 
 ## Formalization Notes
 
-In Section 7 (lines 1168–1177 of `arXiv:2509.03919`), the proof for $\mathrm{Sz}(q)$
+In Section 7 (lines 1168–1177 of `arXiv:2509.03919v2`), the proof for $\mathrm{Sz}(q)$
 ($q = 2^{2m+1} > 2$) asserts that order-$4$ elements $x, y$ in a Sylow $2$-subgroup with
 $x^2 = y^2 = z \neq 1$ generate $Q_8$, so that $\mathrm{Sz}(q)$ contains $Q_8$. In fact, any
 $x, y$ in `TauCeti.Suzuki.unipotentSubgroupOf m` with $x^2 = y^2 \neq 1$ commute

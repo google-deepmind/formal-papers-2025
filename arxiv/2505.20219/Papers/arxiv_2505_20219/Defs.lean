@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesco Orabona, Ryan D'Orazio, "New
    Perspectives on the Polyak Stepsize: Surrogate Functions and Negative Results",
-   arXiv:2505.20219 (v1), https://arxiv.org/abs/2505.20219v1. Original paper copyright (c) 2026
+   arXiv:2505.20219 (v2), https://arxiv.org/abs/2505.20219v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -47,7 +47,7 @@ inner-product, subdifferential, smoothness, and Polyak/SPS stepsize carriers.
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2505.20219v1`):
+Read against `main.tex` (`arXiv:2505.20219v2`):
 
 * Section 3 (`main.tex:202-227`): `HasSharpMin`, `IsSelfBounded`, subgradient/smoothness bridges.
 * Section 4 (`main.tex:228-255`): `polyakSurrogate`, `HasLSUCAt`, `HasLSUCAtSubgrad`.

@@ -1,5 +1,7 @@
 # Enhanced dissipation and Taylor dispersion by a parallel shear flow in an infinite cylinder with unbounded cross section (`arXiv:2510.13097v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 This note documents a mathematical domain discrepancy found during formalization of Te Li and Le Zhang, *"Enhanced dissipation and Taylor dispersion by a parallel shear flow in an infinite cylinder with unbounded cross section"* (`arXiv:2510.13097v1`, `Enhanced_dissipation_and_Taylor_dispersion_by_a_parallel_shear_flow_in_an_infinite_cylinder_with_unbounded_cross_section.tex`).

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pio Ong, Haejoon Lee, Tamas G. Molnar,
    Dimitra Panagou, Aaron D. Ames, "Combinatorial Control Barrier Functions: Nested Boolean and
-   p-choose-r Compositions of Safety Constraints", arXiv:2509.10716 (v1),
+   p-choose-r Compositions of Safety Constraints", arXiv:2509.10716 (v2),
    https://arxiv.org/abs/2509.10716, DOI: https://doi.org/10.1109/LCSYS.2025.3640191. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ public import Papers.arxiv_2509_10716.CombinatorialSafety
 Formalizes the minimum-norm combinatorial CBF-QP controller (Eq. (18)), the open Slater
 strictly-feasible neighborhood $\mathcal{D} \supseteq \mathcal{C}$, continuity of the CBF-QP
 controller on $\mathcal{D}$, and the full Theorem 1 CBF-QP control-invariance package from
-Section III of Ong, Lee, Molnar, Panagou, and Ames (`arXiv:2509.10716v1`), proved under standard
+Section III of Ong, Lee, Molnar, Panagou, and Ames (`arXiv:2509.10716v2`), proved under standard
 Lean axioms:
 
 1. **Feasible Set Geometry**:

@@ -33,12 +33,12 @@ megatheorem dependencies) for the five formalization discrepancies identified in
 with the sharp repaired theorems proved in `Cusps.lean`, `SiegelUnits.lean`, `DivisorMatrix.lean`,
 `Basis.lean`, and `CuspidalOrders.lean`:
 
-1. **Erratum 1 (`Proposition \ref{cuspsX1p}`, `main.tex:524-528`)**: The statement that cusps of
+1. **Erratum 1 (Proposition 4, `main.tex:524-528`)**: The statement that cusps of
    $X_1(N)$ with a fixed value of $\pm y \bmod N$ form a single Galois orbit fails whenever
    $\gcd(y, N) > 1$. For every prime $p \ge 5$, the distinct infinity cusps $P_0 \ne P_1$ on
    $X_1(p)$ share bottom-row coordinate $y = p \equiv 0 \pmod{p}$, yet every
    $\sigma \in \mathrm{Gal}(\mathbb{Q}(\zeta_p)/\mathbb{Q})$ fixes $P_0$ (`galActCusp_P`).
-2. **Erratum 2 (`Lemma \ref{dets}`, `main.tex:804-814`)**: The literal determinant formula
+2. **Erratum 2 (Lemma 16, `main.tex:804-814`)**: The literal determinant formula
    $\det(N) = \frac{-n}{24}\prod_{\chi \ne \chi_0} B_{2,\chi}$ omits the anti-circulant sign
    $(-1)^{\lfloor(n-1)/2\rfloor}$, uses $-n/24$ instead of $-n/6$ for the principal eigenvalue,
    and omits $(1/4)^{n-1}$ on the non-principal eigenvalues. It fails for every prime $p \ge 7$;
@@ -54,7 +54,7 @@ with the sharp repaired theorems proved in `Cusps.lean`, `SiegelUnits.lean`, `Di
    and the congruence criterion predicts order $6 \ne 1$, whereas the repaired formula
    (`PrimeData.expEP0Q0`, `PrimeData.expFP0Q0` in `CuspidalOrders.lean`) solves the system and
    yields the true order $1$.
-5. **Erratum 5 (`Theorem \ref{KLthm}`, `main.tex:579-593`)**: The literal Kubert--Lang converse
+5. **Erratum 5 (Theorem 8, `main.tex:579-593`)**: The literal Kubert--Lang converse
    claim that every modular unit on $X(N)$ for $\gcd(N, 6) = 1$ is (up to scaling) a product of
    level-$N$ Siegel functions fails when $N$ is neither $1$ nor a prime power (Kubert--Lang 1981,
    Ch. 4, Thm. 1.3, p. 83; cf. Ch. 4, Ex., pp. 86--87). At $N = 35$, an explicit holomorphic
@@ -120,7 +120,7 @@ def errataEleven : PrimeData where
 @[simp] theorem errataEleven_p : errataEleven.p = 11 := by rfl
 @[simp] theorem errataEleven_alpha : errataEleven.α = 2 := by rfl
 
-/-! ### 1. Erratum 1: `Proposition \ref{cuspsX1p}` (`main.tex:524-528`) -/
+/-! ### 1. Erratum 1: Proposition 4 (`main.tex:524-528`) -/
 
 /-- **Erratum 1 (general prime level `p ≥ 5`)**: the distinct cusps `P_0` and `P_1` on `X₁(p)` have
 identical bottom-row residue `y ≡ 0 (mod p)` (hence identical `±y mod p`), yet are not conjugate
@@ -156,9 +156,9 @@ theorem erratum1_eleven_witness :
   obtain ⟨hne, hy0, hy1, hnot⟩ := erratum1_not_cuspsX1p_fixed_pm_y_conjugate errataEleven
   exact ⟨_, _, hne, ⟨0, ⟨1, errataEleven.two_le_n⟩, rfl, rfl, hy0.trans hy1.symm⟩, hnot⟩
 
-/-! ### 2. Erratum 2: `Lemma \ref{dets}` (`main.tex:804-814`) -/
+/-! ### 2. Erratum 2: Lemma 16 (`main.tex:804-814`) -/
 
-/-- Literal right-hand side `(-n / 24) * ∏_{χ ≠ 1 even} B_{2, χ}` stated in `Lemma \ref{dets}`
+/-- Literal right-hand side `(-n / 24) * ∏_{χ ≠ 1 even} B_{2, χ}` stated in Lemma 16
 (`main.tex:808`). -/
 noncomputable def detsLiteralFormula (d : PrimeData) : ℂ :=
   (-(d.n : ℂ) / 24) *
@@ -263,7 +263,7 @@ theorem erratum2_seven_det_matN_and_literal :
   refine ⟨hdet_q, hlit, ?_⟩
   rw [hdet_c, hlit]; norm_num
 
-/-- **Erratum 2 (all primes `p ≥ 7`)**: `Lemma \ref{dets}` fails for every `d : PrimeData` with
+/-- **Erratum 2 (all primes `p ≥ 7`)**: Lemma 16 fails for every `d : PrimeData` with
 `7 ≤ d.p`. -/
 theorem erratum2_not_dets_literal_of_seven_le (d : PrimeData) (hp7 : 7 ≤ d.p) :
     (d.matN.map (algebraMap ℚ ℂ)).det ≠ detsLiteralFormula d := by
@@ -463,7 +463,7 @@ theorem erratum4_not_order_P0_sub_Q0_literal_exponents :
   · rw [← e2.symm.sum_comp, Fin.sum_univ_two, errataFive_p]
     decide
 
-/-! ### 5. Erratum 5: `Theorem \ref{KLthm}` (`main.tex:579-593`) -/
+/-! ### 5. Erratum 5: Theorem 8 (`main.tex:579-593`) -/
 
 section Erratum5
 
@@ -895,7 +895,7 @@ theorem erratum5_not_KLthm_thirtyfive :
   rw [hK3] at hK_even
   omega
 
-/-- **Erratum 5 (`Theorem \ref{KLthm}`, `main.tex:579-593`)**: the literal converse claim
+/-- **Erratum 5 (Theorem 8, `main.tex:579-593`)**: the literal converse claim
 for all `N` coprime to `6` (omitting `N = 1 ∨ IsPrimePow N`) is false, refuted by
 `erratum5_not_KLthm_thirtyfive` under standard Lean axioms. -/
 theorem erratum5_not_KLthm_literal :

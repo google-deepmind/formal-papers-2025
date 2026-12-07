@@ -18,7 +18,7 @@ import Mathlib.Data.Finset.Sort
 # Pentagon Appendix B.1: Explicit Non-Master Polygonal Functions
 
 Formalizes the eight non-master pentagon ordered triples of Appendix B.1
-in Alkalaev and Mandrygin (`arXiv:2507.01904v1`) belonging to the two $\mathbb{Z}_5$-orbits:
+in Alkalaev and Mandrygin (`arXiv:2507.01904v2`) belonging to the two $\mathbb{Z}_5$-orbits:
 * Orbit $\{\mathbb{Z}_5 \circ \langle 123 \rangle\}$: $\langle 234 \rangle$, $\langle 345 \rangle$,
   $\langle 145 \rangle$, $\langle 125 \rangle$.
 * Orbit $\{\mathbb{Z}_5 \circ \langle 124 \rangle\}$: $\langle 235 \rangle$, $\langle 134 \rangle$,
@@ -31,7 +31,7 @@ polygonal series, all under standard Lean axioms.
 
 ## Source correspondence
 
-* `Arxiv_1.tex` (`arXiv:2507.01904v1`), Appendix B.1:
+* `Arxiv_1.tex` (`arXiv:2507.01904v2`), Appendix B.1:
   - Orbit $\{\mathbb{Z}_5 \circ \langle 123 \rangle\}$: `\eqref{V5_234}`–`\eqref{cross_5_125}`.
   - Orbit $\{\mathbb{Z}_5 \circ \langle 124 \rangle\}$: `\eqref{V5_235}`–`\eqref{cross_5_135}`.
 -/

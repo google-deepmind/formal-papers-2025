@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Felipe Arenas-Uribe, Hasan A. Poonawala,
    Jesse B. Hoagg, "Geometric Conditions for Lossless Convexification in Linear Optimal Control
    with Discrete-Valued Inputs: Real-Time Implementation for Spacecraft Rendezvous",
-   arXiv:2511.07711 (v1), https://arxiv.org/abs/2511.07711v1. Original paper copyright (c) 2026
+   arXiv:2511.07711 (v3), https://arxiv.org/abs/2511.07711v3. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Linter.Style
 # Polytope Structure of $\tilde{\mathcal{U}}_e$ and Actuator Set Examples
 
 Formalizes Fact 1 and Examples 1–2 of
-`main.tex` (`arXiv:2511.07711v1`, Sections 2 and 4):
+`main.tex` (`arXiv:2511.07711v3`, Sections 2 and 4):
 
 - **Polytope characterization (`fact:augmented_set_polytope`)**: for any finite nonempty input set
   $\mathcal{U}$ in a finite-dimensional real normed space and any polyhedral convex cost
@@ -48,7 +48,7 @@ Formalizes Fact 1 and Examples 1–2 of
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2511.07711v1`):
+`main.tex` (`arXiv:2511.07711v3`):
 - Section 2: `boxInputSet`, `boxInputSet_satisfies_A1`.
 - Section 2: `axisInputSet`, `axisInputSet_satisfies_A1`.
 - Section 4: `relaxedAugmentedSet_isCompactPolyhedron`,

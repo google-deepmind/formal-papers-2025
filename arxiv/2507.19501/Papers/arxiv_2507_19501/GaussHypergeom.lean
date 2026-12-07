@@ -27,7 +27,7 @@ and formalization-note counterexamples continue in `GaussHypergeomIntegral` and
 ## Main declarations
 
 * `Papers.«arxiv-2507.19501».dualGauss`:
-  `{}_2F_1(\widehat{a}_1, \widehat{a}_2; \widehat{b}_1; \widehat{x})` (`\label{5.3}`), with
+  `{}_2F_1(\widehat{a}_1, \widehat{a}_2; \widehat{b}_1; \widehat{x})` (Eq. (7.3)), with
   `dualGauss_def`, `dualGauss_fst`, `dualGauss_snd`, `dualGauss_zero`, `dualGauss_comm`, and
   `dualGauss_isDualPowerSeriesConvOn`.
 * `Papers.«arxiv-2507.19501».dualGauss_absConv_of_lt`,
@@ -53,7 +53,7 @@ and formalization-note counterexamples continue in `GaussHypergeomIntegral` and
   relations (L657–665).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_19501
 
@@ -80,8 +80,8 @@ private lemma dualThetaProd_cons (c : DualNumber ℝ) (cs : List (DualNumber ℝ
 /-! ### 1. Definition, Symmetry, and Regions of Convergence -/
 
 /-- Dual-valued Gauss hypergeometric function
-`{}_2F_1(\widehat{a}_1, \widehat{a}_2; \widehat{b}_1; \widehat{x})` (Eq. (7.3), `\label{5.3}`). -/
-noncomputable def dualGauss (a₁ a₂ b₁ x : DualNumber ℝ) : DualNumber ℝ :=
+`{}_2F_1(\widehat{a}_1, \widehat{a}_2; \widehat{b}_1; \widehat{x})` (Eq. (7.3)). -/
+@[expose] noncomputable def dualGauss (a₁ a₂ b₁ x : DualNumber ℝ) : DualNumber ℝ :=
   dualHypergeom ![a₁, a₂] ![b₁] x
 
 theorem dualGauss_def (a₁ a₂ b₁ x : DualNumber ℝ) :

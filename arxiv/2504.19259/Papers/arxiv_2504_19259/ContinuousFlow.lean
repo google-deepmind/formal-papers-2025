@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adwait Datar, Nihat Ay, "Convergence
-   Properties of Natural Gradient Descent for Minimizing KL Divergence", arXiv:2504.19259 (v1),
+   Properties of Natural Gradient Descent for Minimizing KL Divergence", arXiv:2504.19259 (v2),
    https://arxiv.org/abs/2504.19259. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Topology.MetricSpace.Thickening
 import TauCeti.Analysis.Calculus.Gradient
 /-! # Continuous-Time Gradient Flows and Exponential Convergence
 Euclidean and Fisher–Rao natural gradient flows for KL divergence on `openSimplex n` from
-`arXiv:2504.19259v1` under standard Lean axioms (`conv_analysis`, `num_exp`, `proofs`), including
+`arXiv:2504.19259v2` under standard Lean axioms (`conv_analysis`, `num_exp`, `proofs`), including
 global ODE existence/uniqueness, Theorem 3 (`theom_conv_analysis`), local curvature bounds, and
 `prop1_literal_counterexample` witnessing sublevel convexity in `prop_exp_decay_rate_gen`. -/
 public section

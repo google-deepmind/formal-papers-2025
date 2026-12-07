@@ -11,9 +11,9 @@ module
 -/
 
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Papers.arxiv_2502_03154.SeriesAux
 
 import Mathlib.Analysis.PSeries
+import Papers.arxiv_2502_03154.SeriesAux
 
 /-!
 # Iterated-Logarithm Series Bounds and Weighted Product Jumps
@@ -37,14 +37,14 @@ Løkkegaard Laursen (`arXiv:2502.03154v1`), verified under standard Lean axioms.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2502.03154v1`, Section 2):
-  - : `tsum_rpow_lt_of_rpow_le`.
-  - : `tsum_rpow_lt_of_two_pow_lt`.
-  - : `infinite_jump_and_prod_lt_of_limsup_eq_top`.
-  - : `sum_Icc_rpow_lt_of_two_pow_lt`,
+  - Lemma 10 (`lem:bound_series_general`): `tsum_rpow_lt_of_rpow_le`.
+  - Lemma 11 (`lem:bound_series_an>2n`): `tsum_rpow_lt_of_two_pow_lt`.
+  - Lemma 12 (`lem:bound_prod_an_huge`): `infinite_jump_and_prod_lt_of_limsup_eq_top`.
+  - Corollary 13 (`cor:bound_series_an>2n`): `sum_Icc_rpow_lt_of_two_pow_lt`,
     `eventually_sum_Icc_rpow_lt_of_disjoint`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_03154
 

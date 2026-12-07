@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sudip Bera, Peter J. Cameron, "On the
    difference of the intersection power graph and the power graph of a finite group",
-   arXiv:2509.03919, https://arxiv.org/abs/2509.03919, DOI:
-   https://doi.org/10.1016/j.disc.2026.115387. Original paper copyright (c) 2026 the author(s),
+   arXiv:2509.03919v2, https://arxiv.org/abs/2509.03919v2, DOI:
+   https://doi.org/10.1016/j.disc.2026.115387. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ import Mathlib.GroupTheory.Index
 # Difference Graphs of Finite $p$-Groups and Groups with a Unique Involution
 
 This module formalizes Section 5 and Section 8 of S. Bera and P. J. Cameron, *"On the difference
-of the intersection power graph and the power graph of a finite group"* (`arXiv:2509.03919`),
+of the intersection power graph and the power graph of a finite group"* (`arXiv:2509.03919v2`),
 under standard Lean axioms on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
 
 1. **Generalized quaternion groups**: counterexamples on
@@ -62,7 +62,7 @@ under standard Lean axioms on canonical `Mathlib`, `TauCeti`, and `PaperLib` car
 
 ## Formalization Notes
 
-1. **`\label{t:gq}` (lines 807–813)**: `QuaternionGroup 2` ($Q_8$, $n = 3$) has three cyclic
+1. **Lemma 5.2 (lines 807–813)**: `QuaternionGroup 2` ($Q_8$, $n = 3$) has three cyclic
    subgroups of index $2$ (`quaternionGroup_two_three_cyclic_index_two_subgroups`), and $h = 1$
    has $\mathrm{o}(h) \neq 2$ yet is isolated
    (`not_undeletedDiffGraph_adj_one_quaternionGroup_two`); requiring $H$ cyclic of index $2$ and

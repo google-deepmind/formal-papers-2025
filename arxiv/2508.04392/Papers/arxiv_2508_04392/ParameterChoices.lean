@@ -31,7 +31,7 @@ import Mathlib.Topology.Order.Basic
 Formalization of the explicit optimal parameter choices `nuStar`, `tailSumStar`, and `lambdaStar`,
 their admissibility and closed-form formula (Theorem 3.1), and their non-asymptotic bounds and
 small-`h` asymptotics (Corollary 3.1) from Section 3.2 of *Explicit Construction of Approximate
-Kolmogorov Superpositions with C2 Smoothness* (`arXiv:2508.04392v1`).
+Kolmogorov Superpositions with C2 Smoothness* (`arXiv:2508.04392v2`).
 
 ## Main declarations
 

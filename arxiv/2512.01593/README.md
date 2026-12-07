@@ -1,5 +1,7 @@
 # Constant Curvature Curves in Dual Affine and Dual Lorentz-Minkowski Planes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All locations below refer to the compiled LaTeX source
@@ -178,7 +180,7 @@ this formalization.
 - **Author(s)**: Muhittin Evren Aydın, Nursemin Çavdar, Mahmut Ergüt
 - **Copyright**: Copyright © 2025 Muhittin Evren Aydın, Nursemin Çavdar, Mahmut Ergüt (retained
   under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2512.01593 (`arXiv:2512.01593`, dated 2025-12-01,
+- **Source**: https://arxiv.org/abs/2512.01593 (`arXiv:2512.01593v1`, dated 2025-12-01,
   `dualcurves.tex`); arXiv math.DG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:

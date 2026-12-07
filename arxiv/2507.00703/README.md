@@ -1,10 +1,12 @@
-# Variational Principles for BS Dimension under Amenable Group Actions (`arXiv:2507.00703v1`)
+# Variational Principles for BS Dimension under Amenable Group Actions (`arXiv:2507.00703v2`)
 
-Lean 4 formalization of Zhongxuan Yang, *Variational principles for BS dimension under amenable group actions* (`1.tex`, `arXiv:2507.00703v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) across 15 modular files under `Papers/arxiv_2507_00703/` and exported by `Papers/arxiv_2507_00703.lean`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Zhongxuan Yang, *Variational principles for BS dimension under amenable group actions* (`1.tex`, `arXiv:2507.00703v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) across 15 modular files under `Papers/arxiv_2507_00703/` and exported by `Papers/arxiv_2507_00703.lean`.
 
 ## Formalization Notes
 
-All discrepancies below concern compiled statements and proofs in Zhongxuan Yang, *Variational principles for BS dimension under amenable group actions* (`1.tex`, `arXiv:2507.00703v1`). Every item is proved under standard Lean axioms, together with explicit compact dynamical counterexamples on canonical shift spaces showing why the omitted hypotheses or repairs are necessary.
+All discrepancies below concern compiled statements and proofs in Zhongxuan Yang, *Variational principles for BS dimension under amenable group actions* (`1.tex`, `arXiv:2507.00703v2`). Every item is proved under standard Lean axioms, together with explicit compact dynamical counterexamples on canonical shift spaces showing why the omitted hypotheses or repairs are necessary.
 
 ### 1. Statement Discrepancies and Adjusted formulations
 
@@ -57,14 +59,14 @@ All discrepancies below concern compiled statements and proofs in Zhongxuan Yang
 
 - **Title**: *Variational principles for BS dimension under amenable group actions*
 - **Author**: Zhongxuan Yang (College of Mathematics and Statistics, Chongqing University)
-- **Source**: [https://arxiv.org/abs/2507.00703](https://arxiv.org/abs/2507.00703) (`arXiv:2507.00703v1`, `math.DS`, 2025-07-07)
+- **Source**: [https://arxiv.org/abs/2507.00703](https://arxiv.org/abs/2507.00703) (`arXiv:2507.00703v2`, `math.DS`, 2025-07-07)
 - **Source Paper License**: CC0 1.0 Universal (Public Domain Dedication) — [https://creativecommons.org/publicdomain/zero/1.0/](https://creativecommons.org/publicdomain/zero/1.0/) ([legalcode](https://creativecommons.org/publicdomain/zero/1.0/legalcode)). No copyright restrictions are retained by the original author on the source manuscript.
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (see Section 4(b) of CC0 1.0 Universal, [https://creativecommons.org/publicdomain/zero/1.0/legalcode](https://creativecommons.org/publicdomain/zero/1.0/legalcode)).
-- **Modifications / Adaptation Notice**: The Lean 4 formalization in `Papers/arxiv_2507_00703.lean` and `Papers/arxiv_2507_00703/*.lean`, together with `README.md`, is an AI-generated adaptation derived from `arXiv:2507.00703v1`. No endorsement by or affiliation with the original author is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 formalization in `Papers/arxiv_2507_00703.lean` and `Papers/arxiv_2507_00703/*.lean`, together with `README.md`, is an AI-generated adaptation derived from `arXiv:2507.00703v2`. No endorsement by or affiliation with the original author is implied.
 
 ## Scope and Repaired Statement Conditions
 
-All definitions, propositions, lemmas, and theorems in `1.tex` (`arXiv:2507.00703v1`) are formalized under standard Lean axioms, incorporating the sharp missing hypotheses documented with explicit compact shift counterexamples in `## Formalization Notes`:
+All definitions, propositions, lemmas, and theorems in `1.tex` (`arXiv:2507.00703v2`) are formalized under standard Lean axioms, incorporating the sharp missing hypotheses documented with explicit compact shift counterexamples in `## Formalization Notes`:
 
 - **Bowen's equations (`Theorem \ref{bowen}`, `Theorem \ref{packing}`)**: formalized as full root characterizations (`pesinPitskelPressure_neg_smul_eq_zero_iff`, `packingPressure_neg_smul_eq_zero_iff`) and unique existence under `H.Nonempty` and finite dimension (`< ⊤`).
 - **Fixed-scale vs. scale-limit Katok threshold (`Remark \ref{rem2.8}(2)`)**: disproved at fixed scale `ε = 3 / 4` (`exists_fixedScale_counterexample_rem28`), amended in the `ε → 0⁺` limit (`katokBSDim_eq_iSup_altKatokBSScaleThreshold`), and avoided in `Proposition \ref{prop 2.5}` (`lowerMeasureBSDim_le_katokBSDim`).

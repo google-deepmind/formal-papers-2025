@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anup Kushwaha, Om Prakash, "Hulls of Free
-   Linear Codes over a Non-Unital Ring", arXiv:2512.12335 (v1),
+   Linear Codes over a Non-Unital Ring", arXiv:2512.12335 (v2),
    https://arxiv.org/abs/2512.12335. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,10 +16,10 @@ import PaperLib.LinearAlgebra.Matrix.SchurComplement
 import TauCeti.LinearAlgebra.Matrix.Rank
 
 /-!
-# Section 3: Build-Up Constructions (`arXiv:2512.12335v1`)
+# Section 3: Build-Up Constructions (`arXiv:2512.12335v2`)
 
 Formalizes Section 3 (`L469–L585`, `L647–L758`, `L814–L944`, `L984–L1067`) of Anup Kushwaha and
-Om Prakash, *Hulls of Free Linear Codes over a Non-Unital Ring* (`arXiv:2512.12335v1`), under
+Om Prakash, *Hulls of Free Linear Codes over a Non-Unital Ring* (`arXiv:2512.12335v2`), under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations

@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muhammad Bilal, "Network-Optimised Spiking
-   Neural Network for Event-Driven Networking", arXiv:2509.23516 (v1),
-   https://arxiv.org/abs/2509.23516v1. Original paper copyright (c) 2026 the author(s), licensed
+   Neural Network for Event-Driven Networking", arXiv:2509.23516 (v4),
+   https://arxiv.org/abs/2509.23516v4. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -40,7 +40,10 @@ standard Lean axioms.
   `tendsto_norm_nosTransferV_zero_atTop`, `nosTransferV_zero_re_strictMono_dBar`,
   `nosTransferV_zero_nosDamping_lt_of_lam_lt`, `nosTransferV_zero_nosDamping_lt_of_chi_lt`,
   `nosTransferV_zero_nosDamping_lt_of_kappa_lt`, `nosLinearOutputVar`,
-  `integrable_nosLinearOutputVar`, `nosLinearOutputVar_pos`, `nosLinearOutputVar_lt_of_dBar_lt`.
+  `integrable_nosLinearOutputVar`, `nosLinearOutputVar_pos`, `nosLinearOutputVar_eq_closedForm`,
+  `nosLinearOutputVar_lt_of_dBar_lt`, `nosLinearOutputVar_nosDamping_lt_of_lam_lt`,
+  `nosLinearOutputVar_nosDamping_lt_of_chi_lt`, `nosLinearOutputVar_nosDamping_lt_of_kappa_lt`,
+  `tendsto_nosLinearOutputVar_atTop`, `tendsto_nosLinearOutputVar_b_atTop`.
 - `paretoTailCdf`, `paretoTailCdf_of_lt`, `paretoTailCdf_of_le`, `paretoPDFReal_eq_of_le`,
   `paretoLogLikelihood`, `sum_log_paretoPDFReal_eq_paretoLogLikelihood`, `paretoMle`,
   `paretoLogLikelihood_eq_paretoMle_iff`, `paretoMle_unique_max_of_forall_lt`,
@@ -48,13 +51,12 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- `references.tex` (`arXiv:2509.23516v1`): Sections
-  `\ref{subsec:nos-noise}`, `\ref{noise_avalanche}`, and `\ref{app:nos-stochastic}`.
+- `references.tex` (`arXiv:2509.23516v4`): Appendices G (`L1065`), G.1 (`L1146`), and I (`L1250`).
 
 ## Formalization notes
 
-See `## Formalization Notes` in `Papers/arxiv_2509_23516/README.md` for Item 4 (Parseval
-discrepancy and Wiener--Khinchin repair for `\eqref{eq:shot_psd}`).
+See `## Formalization Notes` in `README.md` for Item 4 (Parseval discrepancy and
+Wiener--Khinchin repair for Equation (36), `L1089`).
 -/
 
 public section
@@ -254,7 +256,7 @@ theorem exists_compoundShotNoise_pos_moments {ν τs A₀ : ℝ}
 
 /-- Single-shot threshold excursion ratio
 $\epsilon = A\,\tau_s / (v_{\mathrm{th}} - v_{\mathrm{rest}})$
-(`references.tex`, Section `\ref{app:nos-stochastic}`). -/
+(`references.tex`, Appendix I). -/
 noncomputable def singleShotExcursionRatio (A τs vTh vRest : ℝ) : ℝ :=
   A * τs / (vTh - vRest)
 
@@ -604,148 +606,681 @@ theorem nosLinearOutputVar_pos {dBar a b μ ν m2 τs : ℝ}
     (Filter.Eventually.of_forall fun ω ↦ by dsimp [f]; rw [shotPsdRepaired_eq]; positivity)
   linarith
 
-private theorem nosTransferDenom_imag_eq_poly (dBar a b μ ω : ℝ) :
-    (nosNodeDet dBar a b μ - ω ^ 2) ^ 2 + (nosNodeTrace dBar a μ) ^ 2 * ω ^ 2 =
-      (nosNodeDet dBar a b μ) ^ 2 + (dBar ^ 2 + (a + μ) ^ 2 - 2 * a * b) * ω ^ 2 + ω ^ 4 := by
-  rw [nosNodeDet_eq, nosNodeTrace_eq]; ring
+private noncomputable def lorentzDenom2 (a₁ a₂ ω : ℝ) : ℝ :=
+  (a₂ - ω ^ 2) ^ 2 + a₁ ^ 2 * ω ^ 2
 
-private theorem nosTransferDenom_imag_le_max (dBar a b μ : ℝ) {ω : ℝ}
-    (hω : ω ∈ Set.Icc (1 : ℝ) 2) :
-    (nosNodeDet dBar a b μ - ω ^ 2) ^ 2 + (nosNodeTrace dBar a μ) ^ 2 * ω ^ 2 ≤
-      (|nosNodeDet dBar a b μ| + 4) ^ 2 + 4 * (nosNodeTrace dBar a μ) ^ 2 + 1 := by
-  rcases hω with ⟨hω1, hω2⟩
-  have hω_sq4 : ω ^ 2 ≤ 4 := by nlinarith
-  have habs : |nosNodeDet dBar a b μ - ω ^ 2| ≤ |nosNodeDet dBar a b μ| + 4 :=
-    (abs_sub _ _).trans (by rw [abs_of_nonneg (sq_nonneg ω)]; linarith)
-  have hsq : (nosNodeDet dBar a b μ - ω ^ 2) ^ 2 ≤ (|nosNodeDet dBar a b μ| + 4) ^ 2 :=
-    sq_abs (nosNodeDet dBar a b μ - ω ^ 2) ▸ pow_le_pow_left₀ (abs_nonneg _) habs 2
-  have hT_le : (nosNodeTrace dBar a μ) ^ 2 * ω ^ 2 ≤ 4 * (nosNodeTrace dBar a μ) ^ 2 := by
-    calc (nosNodeTrace dBar a μ) ^ 2 * ω ^ 2
-        ≤ (nosNodeTrace dBar a μ) ^ 2 * 4 := mul_le_mul_of_nonneg_left hω_sq4 (sq_nonneg _)
-      _ = 4 * (nosNodeTrace dBar a μ) ^ 2 := mul_comm _ _
+private theorem lorentzDenom2_pos {a₁ a₂ : ℝ} (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (ω : ℝ) :
+    0 < lorentzDenom2 a₁ a₂ ω := by
+  dsimp [lorentzDenom2]
+  by_cases hω : ω = 0
+  · subst hω; nlinarith [sq_pos_of_pos ha₂]
+  · nlinarith [sq_nonneg (a₂ - ω ^ 2), mul_pos (sq_pos_of_pos ha₁) (sq_pos_of_ne_zero hω)]
+
+private noncomputable def lorentzAntideriv (a₁ a₂ ω : ℝ) : ℝ :=
+  if ω = 0 then -(Real.pi / (2 * a₁)) else (1 / a₁) * Real.arctan ((ω - a₂ / ω) / a₁)
+
+private theorem continuousWithinAt_lorentzAntideriv {a₁ a₂ : ℝ}
+    (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) :
+    ContinuousWithinAt (lorentzAntideriv a₁ a₂) (Set.Ici 0) 0 := by
+  have hici : Set.Ici (0 : ℝ) = insert 0 (Set.Ioi 0) := by
+    ext x; simp [le_iff_lt_or_eq, eq_comm]
+  rw [hici, continuousWithinAt_insert_self]
+  change Tendsto (lorentzAntideriv a₁ a₂) (𝓝[>] 0) (𝓝 (lorentzAntideriv a₁ a₂ 0))
+  have hinv : Tendsto (fun ω : ℝ ↦ a₂ * ω⁻¹) (𝓝[>] 0) atTop :=
+    tendsto_inv_nhdsGT_zero.const_mul_atTop ha₂
+  have hneg : Tendsto (fun ω : ℝ ↦ -(a₂ * ω⁻¹)) (𝓝[>] 0) atBot :=
+    Filter.tendsto_neg_atTop_atBot.comp hinv
+  have hid : Tendsto (fun ω : ℝ ↦ ω) (𝓝[>] 0) (𝓝 0) :=
+    tendsto_id.mono_left nhdsWithin_le_nhds
+  have hsub : Tendsto (fun ω : ℝ ↦ ω - a₂ / ω) (𝓝[>] 0) atBot := by
+    simpa [sub_eq_add_neg, div_eq_mul_inv] using hid.add_atBot hneg
+  have hdiv : Tendsto (fun ω : ℝ ↦ (ω - a₂ / ω) / a₁) (𝓝[>] 0) atBot :=
+    hsub.atBot_div_const ha₁
+  have harctan : Tendsto (fun ω : ℝ ↦ Real.arctan ((ω - a₂ / ω) / a₁)) (𝓝[>] 0)
+      (𝓝 (-(Real.pi / 2))) :=
+    (Real.tendsto_arctan_atBot.mono_right nhdsWithin_le_nhds).comp hdiv
+  have hmul : Tendsto (fun ω : ℝ ↦ (1 / a₁) * Real.arctan ((ω - a₂ / ω) / a₁)) (𝓝[>] 0)
+      (𝓝 ((1 / a₁) * -(Real.pi / 2))) :=
+    harctan.const_mul (1 / a₁)
+  have hval : (1 / a₁) * -(Real.pi / 2) = lorentzAntideriv a₁ a₂ 0 := by
+    simp [lorentzAntideriv]; ring
+  rw [hval] at hmul
+  refine hmul.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with ω (hω : 0 < ω)
+  simp [lorentzAntideriv, hω.ne']
+
+private theorem hasDerivAt_lorentzAntideriv {a₁ a₂ ω : ℝ}
+    (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (hω : ω ∈ Set.Ioi (0 : ℝ)) :
+    HasDerivAt (lorentzAntideriv a₁ a₂)
+      ((ω ^ 2 + a₂) / lorentzDenom2 a₁ a₂ ω) ω := by
+  have hω0 : ω ≠ 0 := ne_of_gt hω
+  have ha₁0 : a₁ ≠ 0 := ha₁.ne'
+  have hden_pos : 0 < lorentzDenom2 a₁ a₂ ω := lorentzDenom2_pos ha₁ ha₂ ω
+  have hsub : HasDerivAt (fun x : ℝ ↦ x - a₂ / x) (1 + a₂ / ω ^ 2) ω := by
+    have hinv := (hasDerivAt_inv hω0).const_mul a₂
+    simpa [div_eq_mul_inv, sub_eq_add_neg] using (hasDerivAt_id ω).fun_sub hinv
+  have harg : HasDerivAt (fun x : ℝ ↦ (x - a₂ / x) / a₁) ((1 + a₂ / ω ^ 2) / a₁) ω :=
+    hsub.div_const a₁
+  have harc : HasDerivAt (fun x : ℝ ↦ (1 / a₁) * Real.arctan ((x - a₂ / x) / a₁))
+      ((1 / a₁) * ((1 / (1 + ((ω - a₂ / ω) / a₁) ^ 2)) * ((1 + a₂ / ω ^ 2) / a₁))) ω :=
+    ((Real.hasDerivAt_arctan _).comp ω harg).const_mul (1 / a₁)
+  have harc' : HasDerivAt (fun x : ℝ ↦ (1 / a₁) * Real.arctan ((x - a₂ / x) / a₁))
+      ((ω ^ 2 + a₂) / lorentzDenom2 a₁ a₂ ω) ω := by
+    refine harc.congr_deriv ?_
+    have hne1 : 1 + ((ω - a₂ / ω) / a₁) ^ 2 ≠ 0 := by positivity
+    dsimp [lorentzDenom2] at hden_pos ⊢
+    field_simp
+    ring
+  refine harc'.congr_of_eventuallyEq ?_
+  filter_upwards [Ioi_mem_nhds hω] with x (hx : 0 < x)
+  simp [lorentzAntideriv, hx.ne']
+
+private theorem tendsto_lorentzAntideriv_atTop {a₁ a₂ : ℝ} (ha₁ : 0 < a₁) :
+    Tendsto (lorentzAntideriv a₁ a₂) atTop (𝓝 (Real.pi / (2 * a₁))) := by
+  have hinv : Tendsto (fun ω : ℝ ↦ a₂ / ω) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop tendsto_id
+  have hsub : Tendsto (fun ω : ℝ ↦ ω - a₂ / ω) atTop atTop := by
+    rw [tendsto_atTop]
+    intro b
+    have h1 : ∀ᶠ ω : ℝ in atTop, a₂ / ω < 1 := (tendsto_order.mp hinv).2 1 zero_lt_one
+    filter_upwards [h1, Filter.eventually_ge_atTop (b + 1)] with ω hω1 hωb
+    linarith
+  have hdiv : Tendsto (fun ω : ℝ ↦ (ω - a₂ / ω) / a₁) atTop atTop :=
+    hsub.atTop_div_const ha₁
+  have harctan : Tendsto (fun ω : ℝ ↦ Real.arctan ((ω - a₂ / ω) / a₁)) atTop
+      (𝓝 (Real.pi / 2)) :=
+    (Real.tendsto_arctan_atTop.mono_right nhdsWithin_le_nhds).comp hdiv
+  have hmul : Tendsto (fun ω : ℝ ↦ (1 / a₁) * Real.arctan ((ω - a₂ / ω) / a₁)) atTop
+      (𝓝 ((1 / a₁) * (Real.pi / 2))) :=
+    harctan.const_mul (1 / a₁)
+  have hval : (1 / a₁) * (Real.pi / 2) = Real.pi / (2 * a₁) := by ring
+  rw [hval] at hmul
+  refine hmul.congr' ?_
+  filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with ω hω
+  simp [lorentzAntideriv, hω.ne']
+
+private theorem integral_Ioi_lorentzSum {a₁ a₂ : ℝ} (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) :
+    IntegrableOn (fun ω : ℝ ↦ (ω ^ 2 + a₂) / lorentzDenom2 a₁ a₂ ω) (Set.Ioi 0) ∧
+      ∫ ω in Set.Ioi (0 : ℝ), (ω ^ 2 + a₂) / lorentzDenom2 a₁ a₂ ω = Real.pi / a₁ := by
+  have hcont := continuousWithinAt_lorentzAntideriv ha₁ ha₂ (a₂ := a₂)
+  have hderiv : ∀ ω ∈ Set.Ioi (0 : ℝ),
+      HasDerivAt (lorentzAntideriv a₁ a₂) ((ω ^ 2 + a₂) / lorentzDenom2 a₁ a₂ ω) ω :=
+    fun ω hω ↦ hasDerivAt_lorentzAntideriv ha₁ ha₂ hω
+  have hnn : ∀ ω ∈ Set.Ioi (0 : ℝ), 0 ≤ (ω ^ 2 + a₂) / lorentzDenom2 a₁ a₂ ω := fun ω _ ↦
+    div_nonneg (by positivity) (lorentzDenom2_pos ha₁ ha₂ ω).le
+  have htop := tendsto_lorentzAntideriv_atTop ha₁ (a₂ := a₂)
+  have hint := integrableOn_Ioi_deriv_of_nonneg hcont hderiv hnn htop
+  have heq := integral_Ioi_of_hasDerivAt_of_nonneg hcont hderiv hnn htop
+  have hsub : Real.pi / (2 * a₁) - lorentzAntideriv a₁ a₂ 0 = Real.pi / a₁ := by
+    simp [lorentzAntideriv]; ring
+  exact ⟨hint, heq.trans hsub⟩
+
+private theorem integrableOn_Iic_of_even {f : ℝ → ℝ}
+    (hf : IntegrableOn f (Set.Ioi 0)) (heven : ∀ x : ℝ, f (-x) = f x) :
+    IntegrableOn f (Set.Iic 0) := by
+  have hmp := (Measure.measurePreserving_neg (volume : Measure ℝ)).integrableOn_comp_preimage
+    (MeasurableEquiv.neg ℝ).measurableEmbedding (f := f) (s := Set.Ioi 0) |>.mpr hf
+  rw [show Neg.neg ⁻¹' Set.Ioi (0 : ℝ) = Set.Iio 0 by ext x; simp] at hmp
+  exact (hmp.congr_fun (fun ω _ ↦ heven ω) measurableSet_Iio).congr_set_ae Iio_ae_eq_Iic.symm
+
+private theorem integral_of_even_half {f : ℝ → ℝ} (hf : Integrable f)
+    (heven : ∀ x : ℝ, f (-x) = f x) :
+    ∫ x : ℝ, f x = 2 * ∫ x in Set.Ioi (0 : ℝ), f x := by
+  have hs := integral_add_compl (measurableSet_Ioi (a := (0 : ℝ))) hf
+  have hneg : ∫ x in Set.Iic (0 : ℝ), f x = ∫ x in Set.Ioi (0 : ℝ), f x := by
+    have h : ∫ x in Set.Iic (0 : ℝ), f x = ∫ x in Set.Ioi (0 : ℝ), f (-x) := by
+      simpa only [neg_zero] using (integral_comp_neg_Ioi (0 : ℝ) f).symm
+    exact h.trans (setIntegral_congr_fun measurableSet_Ioi fun x _ ↦ heven x)
+  rw [Set.compl_Ioi, hneg] at hs
   linarith
 
-private theorem nosTransferV_psd_le_of_dBar_lt {dBar₁ dBar₂ a b μ ν m2 τs : ℝ}
-    (haμ : 0 < a + μ) (hd_sq : dBar₁ ^ 2 < dBar₂ ^ 2)
-    (hΔ_sq : (nosNodeDet dBar₁ a b μ) ^ 2 < (nosNodeDet dBar₂ a b μ) ^ 2)
-    (hT₁ : nosNodeTrace dBar₁ a μ < 0) (hΔ₁ : 0 < nosNodeDet dBar₁ a b μ)
-    (hν : 0 < ν) (hm2 : 0 < m2) (hτ : 0 < τs) (ω : ℝ) :
-    ‖nosTransferV dBar₂ a b μ (Complex.I * (ω : ℂ))‖ ^ 2 * shotPsdRepaired ν m2 τs ω ≤
-      ‖nosTransferV dBar₁ a b μ (Complex.I * (ω : ℂ))‖ ^ 2 * shotPsdRepaired ν m2 τs ω := by
-  rw [norm_sq_nosTransferV_imag, norm_sq_nosTransferV_imag]
-  have hden₁ : 0 < (nosNodeDet dBar₁ a b μ - ω ^ 2) ^ 2 +
-      (nosNodeTrace dBar₁ a μ) ^ 2 * ω ^ 2 :=
-    norm_sq_nosTransferDenom_imag_pos hT₁ hΔ₁ ω
-  have hden_lt : (nosNodeDet dBar₁ a b μ - ω ^ 2) ^ 2 + (nosNodeTrace dBar₁ a μ) ^ 2 * ω ^ 2 <
-      (nosNodeDet dBar₂ a b μ - ω ^ 2) ^ 2 + (nosNodeTrace dBar₂ a μ) ^ 2 * ω ^ 2 := by
-    rw [nosTransferDenom_imag_eq_poly dBar₁, nosTransferDenom_imag_eq_poly dBar₂]
-    nlinarith [sq_nonneg ω]
-  have htf_lt : ((a + μ) ^ 2 + ω ^ 2) /
-      ((nosNodeDet dBar₂ a b μ - ω ^ 2) ^ 2 + (nosNodeTrace dBar₂ a μ) ^ 2 * ω ^ 2) <
-      ((a + μ) ^ 2 + ω ^ 2) /
-      ((nosNodeDet dBar₁ a b μ - ω ^ 2) ^ 2 + (nosNodeTrace dBar₁ a μ) ^ 2 * ω ^ 2) :=
-    div_lt_div_of_pos_left (by positivity) hden₁ hden_lt
-  have hpsd_pos : 0 < shotPsdRepaired ν m2 τs ω := by
-    rw [shotPsdRepaired_eq]; positivity
-  exact (mul_lt_mul_of_pos_right htf_lt hpsd_pos).le
+private theorem integrable_lorentz0_and_2 {a₁ a₂ : ℝ} (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) :
+    Integrable (fun ω : ℝ ↦ 1 / lorentzDenom2 a₁ a₂ ω) ∧
+      Integrable (fun ω : ℝ ↦ ω ^ 2 / lorentzDenom2 a₁ a₂ ω) := by
+  obtain ⟨hsum_int, _⟩ := integral_Ioi_lorentzSum ha₁ ha₂
+  have hc0 : Continuous (fun ω : ℝ ↦ 1 / lorentzDenom2 a₁ a₂ ω) :=
+    Continuous.div continuous_const (by unfold lorentzDenom2; fun_prop)
+      fun ω ↦ (lorentzDenom2_pos ha₁ ha₂ ω).ne'
+  have hc2 : Continuous (fun ω : ℝ ↦ ω ^ 2 / lorentzDenom2 a₁ a₂ ω) :=
+    Continuous.div (by fun_prop) (by unfold lorentzDenom2; fun_prop)
+      fun ω ↦ (lorentzDenom2_pos ha₁ ha₂ ω).ne'
+  have h0_Ioi : IntegrableOn (fun ω : ℝ ↦ 1 / lorentzDenom2 a₁ a₂ ω) (Set.Ioi 0) := by
+    have hle : IntegrableOn (fun ω : ℝ ↦ a₂ * (1 / lorentzDenom2 a₁ a₂ ω)) (Set.Ioi 0) := by
+      refine hsum_int.mono' (hc0.const_mul a₂).aestronglyMeasurable ?_
+      filter_upwards [ae_restrict_mem measurableSet_Ioi] with ω _
+      rw [Real.norm_of_nonneg (mul_nonneg ha₂.le (div_nonneg zero_le_one
+        (lorentzDenom2_pos ha₁ ha₂ ω).le))]
+      have hmul_eq : a₂ * (1 / lorentzDenom2 a₁ a₂ ω) = a₂ / lorentzDenom2 a₁ a₂ ω := by ring
+      rw [hmul_eq]
+      exact div_le_div_of_nonneg_right (by linarith [sq_nonneg ω])
+        (lorentzDenom2_pos ha₁ ha₂ ω).le
+    exact (hle.const_mul a₂⁻¹).congr (Filter.Eventually.of_forall fun ω ↦ by
+      field_simp [ha₂.ne'])
+  have h2_Ioi : IntegrableOn (fun ω : ℝ ↦ ω ^ 2 / lorentzDenom2 a₁ a₂ ω) (Set.Ioi 0) := by
+    refine hsum_int.mono' hc2.aestronglyMeasurable ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with ω _
+    rw [Real.norm_of_nonneg (div_nonneg (sq_nonneg ω) (lorentzDenom2_pos ha₁ ha₂ ω).le)]
+    exact div_le_div_of_nonneg_right (by linarith) (lorentzDenom2_pos ha₁ ha₂ ω).le
+  have h0_Iic : IntegrableOn (fun ω : ℝ ↦ 1 / lorentzDenom2 a₁ a₂ ω) (Set.Iic 0) :=
+    integrableOn_Iic_of_even h0_Ioi fun ω ↦ by simp [lorentzDenom2]
+  have h2_Iic : IntegrableOn (fun ω : ℝ ↦ ω ^ 2 / lorentzDenom2 a₁ a₂ ω) (Set.Iic 0) :=
+    integrableOn_Iic_of_even h2_Ioi fun ω ↦ by simp [lorentzDenom2]
+  exact ⟨by rw [← integrableOn_univ, ← Set.Iic_union_Ioi (a := (0 : ℝ))]; exact h0_Iic.union h0_Ioi,
+    by rw [← integrableOn_univ, ← Set.Iic_union_Ioi (a := (0 : ℝ))]; exact h2_Iic.union h2_Ioi⟩
 
-private theorem nosTransferV_psd_sub_lb_of_dBar_lt {dBar₁ dBar₂ a b μ ν m2 τs : ℝ}
-    (hd_sq : dBar₁ ^ 2 < dBar₂ ^ 2)
-    (hΔ_sq : (nosNodeDet dBar₁ a b μ) ^ 2 < (nosNodeDet dBar₂ a b μ) ^ 2)
-    (hT₁ : nosNodeTrace dBar₁ a μ < 0) (hΔ₁ : 0 < nosNodeDet dBar₁ a b μ)
-    (hT₂ : nosNodeTrace dBar₂ a μ < 0) (hΔ₂ : 0 < nosNodeDet dBar₂ a b μ)
-    (hν : 0 < ν) (hm2 : 0 < m2) (hτ : 0 < τs) {ω : ℝ} (hω : ω ∈ Set.Icc (1 : ℝ) 2) :
-    ((a + μ) ^ 2 * ((nosNodeDet dBar₂ a b μ) ^ 2 - (nosNodeDet dBar₁ a b μ) ^ 2)) /
-        (((|nosNodeDet dBar₁ a b μ| + 4) ^ 2 + 4 * (nosNodeTrace dBar₁ a μ) ^ 2 + 1) *
-          ((|nosNodeDet dBar₂ a b μ| + 4) ^ 2 + 4 * (nosNodeTrace dBar₂ a μ) ^ 2 + 1)) *
-        (ν * m2 * τs ^ 2 / (1 + 4 * τs ^ 2)) ≤
-      ‖nosTransferV dBar₁ a b μ (Complex.I * (ω : ℂ))‖ ^ 2 * shotPsdRepaired ν m2 τs ω -
-        ‖nosTransferV dBar₂ a b μ (Complex.I * (ω : ℂ))‖ ^ 2 * shotPsdRepaired ν m2 τs ω := by
-  rw [norm_sq_nosTransferV_imag, norm_sq_nosTransferV_imag, ← sub_mul, shotPsdRepaired_eq]
-  rcases hω with ⟨hω1, hω2⟩
-  have hω_sq4 : ω ^ 2 ≤ 4 := by nlinarith
-  set Δ₁ := nosNodeDet dBar₁ a b μ; set T₁ := nosNodeTrace dBar₁ a μ
-  set Δ₂ := nosNodeDet dBar₂ a b μ; set T₂ := nosNodeTrace dBar₂ a μ
-  set D₁max : ℝ := (|Δ₁| + 4) ^ 2 + 4 * T₁ ^ 2 + 1
-  set D₂max : ℝ := (|Δ₂| + 4) ^ 2 + 4 * T₂ ^ 2 + 1
-  set d₁ : ℝ := (Δ₁ - ω ^ 2) ^ 2 + T₁ ^ 2 * ω ^ 2
-  set d₂ : ℝ := (Δ₂ - ω ^ 2) ^ 2 + T₂ ^ 2 * ω ^ 2
-  set num : ℝ := (a + μ) ^ 2 + ω ^ 2
-  have hden₁_pos : 0 < d₁ := norm_sq_nosTransferDenom_imag_pos hT₁ hΔ₁ ω
-  have hden₂_pos : 0 < d₂ := norm_sq_nosTransferDenom_imag_pos hT₂ hΔ₂ ω
-  have hden₁_le : d₁ ≤ D₁max := nosTransferDenom_imag_le_max dBar₁ a b μ ⟨hω1, hω2⟩
-  have hden₂_le : d₂ ≤ D₂max := nosTransferDenom_imag_le_max dBar₂ a b μ ⟨hω1, hω2⟩
-  have hsub_eq : num / d₁ - num / d₂ = (num * (d₂ - d₁)) / (d₁ * d₂) := by
-    field_simp [hden₁_pos.ne', hden₂_pos.ne']
-  have hnum_ge : (a + μ) ^ 2 * (Δ₂ ^ 2 - Δ₁ ^ 2) ≤ num * (d₂ - d₁) := by
-    have hdiff_den : d₂ - d₁ = (Δ₂ ^ 2 - Δ₁ ^ 2) + (dBar₂ ^ 2 - dBar₁ ^ 2) * ω ^ 2 := by
-      dsimp [d₁, d₂]
-      rw [nosTransferDenom_imag_eq_poly dBar₂, nosTransferDenom_imag_eq_poly dBar₁]; ring
-    rw [hdiff_den]
-    have h1 : Δ₂ ^ 2 - Δ₁ ^ 2 ≤ (Δ₂ ^ 2 - Δ₁ ^ 2) + (dBar₂ ^ 2 - dBar₁ ^ 2) * ω ^ 2 :=
-      le_add_of_nonneg_right (mul_nonneg (sub_nonneg.mpr hd_sq.le) (sq_nonneg ω))
-    have h2 : (a + μ) ^ 2 ≤ num := le_add_of_nonneg_right (sq_nonneg ω)
-    exact mul_le_mul h2 h1 (sub_nonneg.mpr hΔ_sq.le) (by dsimp [num]; positivity)
-  have hprod_pos : 0 < d₁ * d₂ := mul_pos hden₁_pos hden₂_pos
-  have hprod_le : d₁ * d₂ ≤ D₁max * D₂max :=
-    mul_le_mul hden₁_le hden₂_le hden₂_pos.le (by positivity)
-  have htf_nn : 0 ≤ ((a + μ) ^ 2 * (Δ₂ ^ 2 - Δ₁ ^ 2)) / (D₁max * D₂max) :=
-    div_nonneg (mul_nonneg (sq_nonneg _) (sub_nonneg.mpr hΔ_sq.le)) (by positivity)
-  have htf_lb : ((a + μ) ^ 2 * (Δ₂ ^ 2 - Δ₁ ^ 2)) / (D₁max * D₂max) ≤
-      num / d₁ - num / d₂ := by
-    rw [hsub_eq]
-    exact div_le_div₀ ((mul_nonneg (sq_nonneg _) (sub_nonneg.mpr hΔ_sq.le)).trans hnum_ge)
-      hnum_ge hprod_pos hprod_le
-  have hpsd_lb : ν * m2 * τs ^ 2 / (1 + 4 * τs ^ 2) ≤
-      ν * m2 * τs ^ 2 / (1 + ω ^ 2 * τs ^ 2) :=
-    div_le_div_of_nonneg_left (by positivity) (by positivity)
-      (add_le_add le_rfl (mul_le_mul_of_nonneg_right hω_sq4 (sq_nonneg τs)))
-  exact mul_le_mul htf_lb hpsd_lb (by positivity) (htf_nn.trans htf_lb)
+private theorem integral_lorentz0_and_2 {a₁ a₂ : ℝ} (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) :
+    ∫ ω : ℝ, 1 / lorentzDenom2 a₁ a₂ ω = Real.pi / (a₁ * a₂) ∧
+      ∫ ω : ℝ, ω ^ 2 / lorentzDenom2 a₁ a₂ ω = Real.pi / a₁ := by
+  obtain ⟨hsum_int, hsum_val⟩ := integral_Ioi_lorentzSum ha₁ ha₂
+  obtain ⟨h0_all, h2_all⟩ := integrable_lorentz0_and_2 ha₁ ha₂
+  have h0_Ioi := h0_all.integrableOn (s := Set.Ioi 0)
+  have h2_Ioi := h2_all.integrableOn (s := Set.Ioi 0)
+  have hinv_sym : ∫ ω in Set.Ioi (0 : ℝ), ω ^ 2 / lorentzDenom2 a₁ a₂ ω =
+      a₂ * ∫ ω in Set.Ioi (0 : ℝ), 1 / lorentzDenom2 a₁ a₂ ω := by
+    have h1 := integral_comp_rpow_Ioi
+      (fun y : ℝ ↦ 1 / lorentzDenom2 a₁ a₂ (a₂ * y)) (p := -1) (by norm_num)
+    have h2 := integral_comp_mul_left_Ioi
+      (fun u : ℝ ↦ 1 / lorentzDenom2 a₁ a₂ u) 0 ha₂
+    rw [mul_zero] at h2
+    have hLHS : ∫ x in Set.Ioi (0 : ℝ),
+        (|(-1 : ℝ)| * x ^ ((-1 : ℝ) - 1)) • (1 / lorentzDenom2 a₁ a₂ (a₂ * x ^ (-1 : ℝ))) =
+        (a₂ ^ 2)⁻¹ * ∫ x in Set.Ioi (0 : ℝ), x ^ 2 / lorentzDenom2 a₁ a₂ x := by
+      rw [← integral_const_mul]
+      refine setIntegral_congr_fun measurableSet_Ioi fun x (hx : 0 < x) ↦ ?_
+      rw [smul_eq_mul, abs_neg, abs_one, one_mul, show (-1 : ℝ) - 1 = -2 by norm_num,
+        Real.rpow_neg hx.le, Real.rpow_neg hx.le, Real.rpow_one, Real.rpow_two]
+      have hx0 : x ≠ 0 := hx.ne'
+      have ha₂0 : a₂ ≠ 0 := ha₂.ne'
+      have hdx : lorentzDenom2 a₁ a₂ x ≠ 0 := (lorentzDenom2_pos ha₁ ha₂ x).ne'
+      have hda : lorentzDenom2 a₁ a₂ (a₂ * x⁻¹) ≠ 0 :=
+        (lorentzDenom2_pos ha₁ ha₂ (a₂ * x⁻¹)).ne'
+      dsimp [lorentzDenom2] at hdx hda ⊢
+      field_simp
+      ring
+    rw [hLHS, h2, smul_eq_mul] at h1
+    have h3 : (∫ x in Set.Ioi (0 : ℝ), x ^ 2 / lorentzDenom2 a₁ a₂ x) =
+        a₂ ^ 2 * (a₂⁻¹ * ∫ u in Set.Ioi (0 : ℝ), 1 / lorentzDenom2 a₁ a₂ u) := by
+      have ha₂0 : a₂ ≠ 0 := ha₂.ne'
+      calc (∫ x in Set.Ioi (0 : ℝ), x ^ 2 / lorentzDenom2 a₁ a₂ x)
+          = a₂ ^ 2 * ((a₂ ^ 2)⁻¹ * ∫ x in Set.Ioi (0 : ℝ), x ^ 2 / lorentzDenom2 a₁ a₂ x) := by
+              field_simp
+        _ = a₂ ^ 2 * (a₂⁻¹ * ∫ u in Set.Ioi (0 : ℝ), 1 / lorentzDenom2 a₁ a₂ u) := by rw [h1]
+    rw [h3]
+    have ha₂0 : a₂ ≠ 0 := ha₂.ne'
+    field_simp
+  have hsum_split : (∫ ω in Set.Ioi (0 : ℝ), ω ^ 2 / lorentzDenom2 a₁ a₂ ω) +
+      a₂ * (∫ ω in Set.Ioi (0 : ℝ), 1 / lorentzDenom2 a₁ a₂ ω) = Real.pi / a₁ := by
+    rw [← integral_const_mul, ← integral_add h2_Ioi (h0_Ioi.const_mul a₂)]
+    refine (setIntegral_congr_fun measurableSet_Ioi fun ω _ ↦ ?_).trans hsum_val
+    ring
+  have h2_two : 2 * ∫ ω in Set.Ioi (0 : ℝ), ω ^ 2 / lorentzDenom2 a₁ a₂ ω = Real.pi / a₁ := by
+    linarith [hinv_sym, hsum_split]
+  have h2_val : ∫ ω in Set.Ioi (0 : ℝ), ω ^ 2 / lorentzDenom2 a₁ a₂ ω = Real.pi / (2 * a₁) := by
+    have hdiv := congrArg (· / 2) h2_two
+    simpa [mul_div_cancel_left₀ _ (by norm_num : (2 : ℝ) ≠ 0), div_div, mul_comm] using hdiv
+  have h0_val : ∫ ω in Set.Ioi (0 : ℝ), 1 / lorentzDenom2 a₁ a₂ ω = Real.pi / (2 * a₁ * a₂) := by
+    have ha₂0 : a₂ ≠ 0 := ha₂.ne'
+    have hmul : a₂ * ∫ ω in Set.Ioi (0 : ℝ), 1 / lorentzDenom2 a₁ a₂ ω = Real.pi / (2 * a₁) := by
+      linarith [hinv_sym, h2_val]
+    calc ∫ ω in Set.Ioi (0 : ℝ), 1 / lorentzDenom2 a₁ a₂ ω
+        = a₂⁻¹ * (a₂ * ∫ ω in Set.Ioi (0 : ℝ), 1 / lorentzDenom2 a₁ a₂ ω) := by field_simp
+      _ = a₂⁻¹ * (Real.pi / (2 * a₁)) := by rw [hmul]
+      _ = Real.pi / (2 * a₁ * a₂) := by field_simp
+  have h0_even : ∫ ω : ℝ, 1 / lorentzDenom2 a₁ a₂ ω =
+      2 * ∫ ω in Set.Ioi (0 : ℝ), 1 / lorentzDenom2 a₁ a₂ ω :=
+    integral_of_even_half h0_all fun ω ↦ by simp [lorentzDenom2]
+  have h2_even : ∫ ω : ℝ, ω ^ 2 / lorentzDenom2 a₁ a₂ ω =
+      2 * ∫ ω in Set.Ioi (0 : ℝ), ω ^ 2 / lorentzDenom2 a₁ a₂ ω :=
+    integral_of_even_half h2_all fun ω ↦ by simp [lorentzDenom2]
+  have ha₁0 : a₁ ≠ 0 := ha₁.ne'
+  have ha₂0 : a₂ ≠ 0 := ha₂.ne'
+  exact ⟨by rw [h0_even, h0_val]; field_simp, by rw [h2_even, h2_val]; field_simp⟩
+
+private theorem integrable_inv_sq_add_sq {α₀ : ℝ} (hα₀ : 0 < α₀) :
+    Integrable (fun ω : ℝ ↦ (ω ^ 2 + α₀ ^ 2)⁻¹) := by
+  have heq : (fun ω : ℝ ↦ (ω ^ 2 + α₀ ^ 2)⁻¹) =
+      fun ω ↦ (α₀ ^ 2)⁻¹ * (1 + ω ^ 2 * (1 / α₀) ^ 2)⁻¹ := by
+    ext ω; have hα₀0 : α₀ ≠ 0 := hα₀.ne'; field_simp; ring
+  rw [heq]
+  exact (integrable_inv_one_add_sq_mul_sq (one_div_pos.mpr hα₀)).const_mul _
+
+private theorem integral_inv_sq_add_sq {α₀ : ℝ} (hα₀ : 0 < α₀) :
+    ∫ ω : ℝ, 1 / (ω ^ 2 + α₀ ^ 2) = Real.pi / α₀ := by
+  have heq : (fun ω : ℝ ↦ 1 / (ω ^ 2 + α₀ ^ 2)) =
+      fun ω ↦ (α₀ ^ 2)⁻¹ * (1 + ω ^ 2 * (1 / α₀) ^ 2)⁻¹ := by
+    ext ω; have hα₀0 : α₀ ≠ 0 := hα₀.ne'; field_simp; ring
+  rw [heq, integral_const_mul, integral_inv_one_add_sq_mul_sq (one_div_pos.mpr hα₀)]
+  have hα₀0 : α₀ ≠ 0 := hα₀.ne'; field_simp
+
+private theorem integral_lorentz3_of_ne {a₁ a₂ α₀ : ℝ}
+    (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (hα₀ : 0 < α₀)
+    (hDt : a₂ - a₁ * α₀ + α₀ ^ 2 ≠ 0) (r : ℝ) :
+    ∫ ω : ℝ, (ω ^ 2 + r ^ 2) / (lorentzDenom2 a₁ a₂ ω * (ω ^ 2 + α₀ ^ 2)) =
+      Real.pi * (1 / (a₁ * (a₂ + a₁ * α₀ + α₀ ^ 2)) +
+        r ^ 2 / (α₀ * a₂ * (a₂ + a₁ * α₀ + α₀ ^ 2)) +
+        r ^ 2 / (a₁ * a₂ * (a₂ + a₁ * α₀ + α₀ ^ 2))) := by
+  set D : ℝ := a₂ + a₁ * α₀ + α₀ ^ 2
+  set Dt : ℝ := a₂ - a₁ * α₀ + α₀ ^ 2
+  have hD0 : D ≠ 0 := (by dsimp [D]; positivity : 0 < D).ne'
+  have hDt0 : Dt ≠ 0 := hDt
+  let A : ℝ := (r ^ 2 - α₀ ^ 2) / (D * Dt)
+  let B : ℝ := -A
+  let C : ℝ := (r ^ 2 - A * a₂ ^ 2) / α₀ ^ 2
+  have hpf : ∀ ω : ℝ,
+      (ω ^ 2 + r ^ 2) / (lorentzDenom2 a₁ a₂ ω * (ω ^ 2 + α₀ ^ 2)) =
+        A * (1 / (ω ^ 2 + α₀ ^ 2)) +
+          B * (ω ^ 2 / lorentzDenom2 a₁ a₂ ω) +
+          C * (1 / lorentzDenom2 a₁ a₂ ω) := fun ω ↦ by
+    have hα0 : α₀ ≠ 0 := hα₀.ne'
+    have hden1 : lorentzDenom2 a₁ a₂ ω ≠ 0 := (lorentzDenom2_pos ha₁ ha₂ ω).ne'
+    have hden2 : ω ^ 2 + α₀ ^ 2 ≠ 0 := by positivity
+    dsimp [A, B, C]
+    field_simp [hD0, hDt0, hα0, hden1, hden2]
+    dsimp [D, Dt, lorentzDenom2]
+    ring
+  simp_rw [hpf]
+  have hint_α : Integrable (fun ω : ℝ ↦ 1 / (ω ^ 2 + α₀ ^ 2)) := by
+    simpa [one_div] using integrable_inv_sq_add_sq hα₀
+  obtain ⟨hint0, hint2⟩ := integrable_lorentz0_and_2 ha₁ ha₂
+  have hint12 : Integrable (fun ω : ℝ ↦
+      A * (1 / (ω ^ 2 + α₀ ^ 2)) + B * (ω ^ 2 / lorentzDenom2 a₁ a₂ ω)) :=
+    (hint_α.const_mul A).add (hint2.const_mul B)
+  rw [integral_add hint12 (hint0.const_mul C),
+    integral_add (hint_α.const_mul A) (hint2.const_mul B),
+    integral_const_mul, integral_const_mul, integral_const_mul,
+    integral_inv_sq_add_sq hα₀, (integral_lorentz0_and_2 ha₁ ha₂).2,
+    (integral_lorentz0_and_2 ha₁ ha₂).1]
+  have ha₁0 : a₁ ≠ 0 := ha₁.ne'
+  have ha₂0 : a₂ ≠ 0 := ha₂.ne'
+  have hα0 : α₀ ≠ 0 := hα₀.ne'
+  dsimp [A, B, C]
+  field_simp [hD0, hDt0, ha₁0, ha₂0, hα0]
+  dsimp [D, Dt]
+  ring
+
+private theorem integrable_lorentz3 {a₁ a₂ α₀ : ℝ}
+    (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (hα₀ : 0 < α₀) (r : ℝ) :
+    Integrable (fun ω : ℝ ↦
+      (ω ^ 2 + r ^ 2) / (lorentzDenom2 a₁ a₂ ω * (ω ^ 2 + α₀ ^ 2))) := by
+  obtain ⟨hint0, hint2⟩ := integrable_lorentz0_and_2 ha₁ ha₂
+  have hmaj : Integrable (fun ω : ℝ ↦
+      (α₀ ^ 2)⁻¹ * (ω ^ 2 / lorentzDenom2 a₁ a₂ ω + r ^ 2 * (1 / lorentzDenom2 a₁ a₂ ω))) :=
+    (hint2.add (hint0.const_mul (r ^ 2))).const_mul (α₀ ^ 2)⁻¹
+  have hcont : Continuous (fun ω : ℝ ↦
+      (ω ^ 2 + r ^ 2) / (lorentzDenom2 a₁ a₂ ω * (ω ^ 2 + α₀ ^ 2))) :=
+    Continuous.div (by fun_prop)
+      (Continuous.mul (by unfold lorentzDenom2; fun_prop) (by fun_prop))
+      fun ω ↦ mul_ne_zero (lorentzDenom2_pos ha₁ ha₂ ω).ne' (by positivity)
+  refine hmaj.mono' hcont.aestronglyMeasurable ?_
+  filter_upwards with ω
+  have hden1 : 0 < lorentzDenom2 a₁ a₂ ω := lorentzDenom2_pos ha₁ ha₂ ω
+  have hden2 : 0 < ω ^ 2 + α₀ ^ 2 := by positivity
+  rw [Real.norm_of_nonneg (div_nonneg (by positivity) (mul_pos hden1 hden2).le)]
+  have h1 : (ω ^ 2 + r ^ 2) / (lorentzDenom2 a₁ a₂ ω * (ω ^ 2 + α₀ ^ 2)) ≤
+      (ω ^ 2 + r ^ 2) / (lorentzDenom2 a₁ a₂ ω * α₀ ^ 2) :=
+    div_le_div_of_nonneg_left (by positivity) (mul_pos hden1 (sq_pos_of_pos hα₀))
+      (mul_le_mul_of_nonneg_left (by linarith [sq_nonneg ω]) hden1.le)
+  refine h1.trans_eq ?_
+  field_simp
+
+private theorem integral_lorentz3 {a₁ a₂ α₀ : ℝ}
+    (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (hα₀ : 0 < α₀) (r : ℝ) :
+    ∫ ω : ℝ, (ω ^ 2 + r ^ 2) / (lorentzDenom2 a₁ a₂ ω * (ω ^ 2 + α₀ ^ 2)) =
+      Real.pi * (1 / (a₁ * (a₂ + a₁ * α₀ + α₀ ^ 2)) +
+        r ^ 2 / (α₀ * a₂ * (a₂ + a₁ * α₀ + α₀ ^ 2)) +
+        r ^ 2 / (a₁ * a₂ * (a₂ + a₁ * α₀ + α₀ ^ 2))) := by
+  by_cases hDt : a₂ - a₁ * α₀ + α₀ ^ 2 ≠ 0
+  · exact integral_lorentz3_of_ne ha₁ ha₂ hα₀ hDt r
+  · push Not at hDt
+    set α : ℕ → ℝ := fun n ↦ α₀ + 1 / ((n : ℝ) + 1)
+    have hα_pos : ∀ n : ℕ, 0 < α n := fun n ↦ by positivity
+    have hα_lim : Tendsto α atTop (𝓝 α₀) := by
+      simpa [α] using tendsto_const_nhds.add (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
+    have hDt_ev : ∀ᶠ n : ℕ in atTop, a₂ - a₁ * α n + α n ^ 2 ≠ 0 := by
+      have hne : ∀ᶠ n : ℕ in atTop, 1 / ((n : ℝ) + 1) ≠ a₁ - 2 * α₀ := by
+        by_cases hc : a₁ - 2 * α₀ ≤ 0
+        · refine Filter.Eventually.of_forall fun n ↦ ne_of_gt (lt_of_le_of_lt hc (by positivity))
+        · push Not at hc
+          filter_upwards [(tendsto_order.mp
+            (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))).2
+            (a₁ - 2 * α₀) hc] with n hn
+          exact ne_of_lt hn
+      filter_upwards [hne] with n hn
+      have hfac : a₂ - a₁ * α n + α n ^ 2 =
+          (1 / ((n : ℝ) + 1)) * (1 / ((n : ℝ) + 1) - (a₁ - 2 * α₀)) := by
+        dsimp [α]; linear_combination hDt
+      rw [hfac]
+      exact mul_ne_zero (by positivity) (sub_ne_zero.mpr hn)
+    set F : ℕ → ℝ → ℝ := fun n ω ↦
+      (ω ^ 2 + r ^ 2) / (lorentzDenom2 a₁ a₂ ω * (ω ^ 2 + α n ^ 2))
+    set f : ℝ → ℝ := fun ω ↦
+      (ω ^ 2 + r ^ 2) / (lorentzDenom2 a₁ a₂ ω * (ω ^ 2 + α₀ ^ 2))
+    have hLHS_lim : Tendsto (fun n : ℕ ↦ ∫ ω : ℝ, F n ω) atTop (𝓝 (∫ ω : ℝ, f ω)) := by
+      refine tendsto_integral_of_dominated_convergence f
+        (fun n ↦ ?_) (integrable_lorentz3 ha₁ ha₂ hα₀ r) (fun n ↦ ?_) ?_
+      · refine (Continuous.div (by fun_prop)
+          (Continuous.mul (by unfold lorentzDenom2; fun_prop)
+            ((continuous_pow 2).add (continuous_const (y := α n ^ 2))))
+          fun ω ↦ mul_ne_zero (lorentzDenom2_pos ha₁ ha₂ ω).ne'
+            (add_pos_of_nonneg_of_pos (sq_nonneg ω)
+              (sq_pos_of_pos (hα_pos n))).ne').aestronglyMeasurable
+      · filter_upwards with ω
+        have hden1 : 0 < lorentzDenom2 a₁ a₂ ω := lorentzDenom2_pos ha₁ ha₂ ω
+        have hden_n : 0 < ω ^ 2 + α n ^ 2 :=
+          add_pos_of_nonneg_of_pos (sq_nonneg ω) (sq_pos_of_pos (hα_pos n))
+        have hle_α : α₀ ^ 2 ≤ α n ^ 2 := by
+          have hnn : (0 : ℝ) ≤ 1 / ((n : ℝ) + 1) := by positivity
+          exact pow_le_pow_left₀ hα₀.le (by linarith) 2
+        rw [Real.norm_of_nonneg (div_nonneg (by positivity) (mul_pos hden1 hden_n).le)]
+        exact div_le_div_of_nonneg_left (by positivity) (mul_pos hden1 (by positivity))
+          (mul_le_mul_of_nonneg_left (by linarith) hden1.le)
+      · filter_upwards with ω
+        have hcont : ContinuousAt (fun t : ℝ ↦
+            (ω ^ 2 + r ^ 2) / (lorentzDenom2 a₁ a₂ ω * (ω ^ 2 + t ^ 2))) α₀ :=
+          ContinuousAt.div continuousAt_const
+            (ContinuousAt.mul continuousAt_const (by fun_prop))
+            (mul_ne_zero (lorentzDenom2_pos ha₁ ha₂ ω).ne' (by positivity))
+        exact hcont.tendsto.comp hα_lim
+    have hRHS_lim : Tendsto (fun n : ℕ ↦
+        Real.pi * (1 / (a₁ * (a₂ + a₁ * α n + α n ^ 2)) +
+          r ^ 2 / (α n * a₂ * (a₂ + a₁ * α n + α n ^ 2)) +
+          r ^ 2 / (a₁ * a₂ * (a₂ + a₁ * α n + α n ^ 2)))) atTop
+        (𝓝 (Real.pi * (1 / (a₁ * (a₂ + a₁ * α₀ + α₀ ^ 2)) +
+          r ^ 2 / (α₀ * a₂ * (a₂ + a₁ * α₀ + α₀ ^ 2)) +
+          r ^ 2 / (a₁ * a₂ * (a₂ + a₁ * α₀ + α₀ ^ 2))))) := by
+      have hD₀ : a₂ + a₁ * α₀ + α₀ ^ 2 ≠ 0 := (by positivity : 0 < a₂ + a₁ * α₀ + α₀ ^ 2).ne'
+      have hcont : ContinuousAt (fun t : ℝ ↦
+          Real.pi * (1 / (a₁ * (a₂ + a₁ * t + t ^ 2)) +
+            r ^ 2 / (t * a₂ * (a₂ + a₁ * t + t ^ 2)) +
+            r ^ 2 / (a₁ * a₂ * (a₂ + a₁ * t + t ^ 2)))) α₀ := by
+        refine ContinuousAt.mul continuousAt_const ?_
+        refine ContinuousAt.add (ContinuousAt.add ?_ ?_) ?_
+        · exact ContinuousAt.div continuousAt_const (by fun_prop) (mul_ne_zero ha₁.ne' hD₀)
+        · exact ContinuousAt.div continuousAt_const (by fun_prop)
+            (mul_ne_zero (mul_ne_zero hα₀.ne' ha₂.ne') hD₀)
+        · exact ContinuousAt.div continuousAt_const (by fun_prop)
+            (mul_ne_zero (mul_ne_zero ha₁.ne' ha₂.ne') hD₀)
+      exact hcont.tendsto.comp hα_lim
+    have hev : (fun n : ℕ ↦ ∫ ω : ℝ, F n ω) =ᶠ[atTop] fun n : ℕ ↦
+        Real.pi * (1 / (a₁ * (a₂ + a₁ * α n + α n ^ 2)) +
+          r ^ 2 / (α n * a₂ * (a₂ + a₁ * α n + α n ^ 2)) +
+          r ^ 2 / (a₁ * a₂ * (a₂ + a₁ * α n + α n ^ 2))) := by
+      filter_upwards [hDt_ev] with n hn
+      exact integral_lorentz3_of_ne ha₁ ha₂ (hα_pos n) hn r
+    exact tendsto_nhds_unique (hLHS_lim.congr' hev) hRHS_lim
+
+/-- Exact closed-form $H_2$ variance identity for `nosLinearOutputVar` on the full Hurwitz
+stability region ($T_i = \bar d - (a + \mu) < 0$, $\Delta_i = ab - \bar d(a + \mu) > 0$,
+$\tau_s > 0$): letting $a_1 = -T_i > 0$, $a_2 = \Delta_i > 0$, $\alpha_0 = 1/\tau_s > 0$,
+$r = a + \mu$, and $D = a_2 + a_1 \alpha_0 + \alpha_0^2$,
+$$\sigma_v^2 = \frac{\nu m_2}{2}\left(\frac{1}{a_1 D} + \frac{r^2}{\alpha_0 a_2 D} +
+\frac{r^2}{a_1 a_2 D}\right).$$ -/
+theorem nosLinearOutputVar_eq_closedForm {dBar a b μ ν m2 τs : ℝ}
+    (hT : nosNodeTrace dBar a μ < 0) (hΔ : 0 < nosNodeDet dBar a b μ) (hτ : 0 < τs) :
+    nosLinearOutputVar dBar a b μ ν m2 τs =
+      (ν * m2 / 2) *
+        (1 / ((-nosNodeTrace dBar a μ) *
+            (nosNodeDet dBar a b μ + (-nosNodeTrace dBar a μ) * (1 / τs) + (1 / τs) ^ 2)) +
+          (a + μ) ^ 2 / ((1 / τs) * nosNodeDet dBar a b μ *
+            (nosNodeDet dBar a b μ + (-nosNodeTrace dBar a μ) * (1 / τs) + (1 / τs) ^ 2)) +
+          (a + μ) ^ 2 / ((-nosNodeTrace dBar a μ) * nosNodeDet dBar a b μ *
+            (nosNodeDet dBar a b μ + (-nosNodeTrace dBar a μ) * (1 / τs) + (1 / τs) ^ 2))) := by
+  set a₁ : ℝ := -nosNodeTrace dBar a μ
+  set a₂ : ℝ := nosNodeDet dBar a b μ
+  set α₀ : ℝ := 1 / τs
+  have ha₁ : 0 < a₁ := neg_pos.mpr hT
+  have hα₀ : 0 < α₀ := one_div_pos.mpr hτ
+  have heq : (fun ω : ℝ ↦
+      ‖nosTransferV dBar a b μ (Complex.I * (ω : ℂ))‖ ^ 2 * shotPsdRepaired ν m2 τs ω) =
+      fun ω ↦ (ν * m2) *
+        ((ω ^ 2 + (a + μ) ^ 2) / (lorentzDenom2 a₁ a₂ ω * (ω ^ 2 + α₀ ^ 2))) := by
+    ext ω
+    rw [norm_sq_nosTransferV_imag, shotPsdRepaired_eq]
+    have hτ0 : τs ≠ 0 := hτ.ne'
+    have hden1 : lorentzDenom2 a₁ a₂ ω ≠ 0 := (lorentzDenom2_pos ha₁ hΔ ω).ne'
+    have hden2 : 1 + ω ^ 2 * τs ^ 2 ≠ 0 := by positivity
+    have hden3 : ω ^ 2 + α₀ ^ 2 ≠ 0 := by positivity
+    have ha₁_sq : a₁ ^ 2 = (nosNodeTrace dBar a μ) ^ 2 := by dsimp [a₁]; ring
+    dsimp [lorentzDenom2, a₂, α₀] at hden1 hden3 ⊢
+    rw [ha₁_sq]
+    field_simp
+    ring
+  rw [nosLinearOutputVar_eq, heq, integral_const_mul, integral_lorentz3 ha₁ hΔ hα₀ (a + μ)]
+  have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
+  have hD0 : a₂ + a₁ * α₀ + α₀ ^ 2 ≠ 0 := (by positivity : 0 < a₂ + a₁ * α₀ + α₀ ^ 2).ne'
+  field_simp [hpi, ha₁.ne', hΔ.ne', hα₀.ne', hD0]
 
 /-- Strict monotonicity of the linearised output variance $\sigma_v^2$ with respect to effective
-damping $\bar d$: reducing $\bar d_2 < \bar d_1 \le 0$ (with $a + \mu > 0$, $\Delta_1 > 0$, and
-$\nu, m_2, \tau_s > 0$) strictly reduces $\sigma_v^2$. -/
+damping $\bar d$ across the full Hurwitz stability region: reducing $\bar d_2 < \bar d_1$ (with
+$T_1 = \bar d_1 - (a + \mu) < 0$, $a + \mu > 0$, $\Delta_1 > 0$, and $\nu, m_2, \tau_s > 0$)
+strictly reduces $\sigma_v^2$. -/
 theorem nosLinearOutputVar_lt_of_dBar_lt {dBar₁ dBar₂ a b μ ν m2 τs : ℝ}
-    (hd : dBar₂ < dBar₁) (hd₁ : dBar₁ ≤ 0) (haμ : 0 < a + μ)
+    (hd : dBar₂ < dBar₁) (hT₁ : nosNodeTrace dBar₁ a μ < 0) (haμ : 0 < a + μ)
     (hΔ₁ : 0 < nosNodeDet dBar₁ a b μ) (hν : 0 < ν) (hm2 : 0 < m2) (hτ : 0 < τs) :
     nosLinearOutputVar dBar₂ a b μ ν m2 τs < nosLinearOutputVar dBar₁ a b μ ν m2 τs := by
-  have hT₁ : nosNodeTrace dBar₁ a μ < 0 := by rw [nosNodeTrace_eq]; linarith
-  have hT₂ : nosNodeTrace dBar₂ a μ < 0 := by rw [nosNodeTrace_eq]; linarith
+  have hT_lt : nosNodeTrace dBar₂ a μ < nosNodeTrace dBar₁ a μ := by
+    rw [nosNodeTrace_eq, nosNodeTrace_eq]; linarith
+  have hT₂ : nosNodeTrace dBar₂ a μ < 0 := lt_trans hT_lt hT₁
   have hΔ_lt : nosNodeDet dBar₁ a b μ < nosNodeDet dBar₂ a b μ := by
     rw [nosNodeDet_eq, nosNodeDet_eq]; nlinarith
   have hΔ₂ : 0 < nosNodeDet dBar₂ a b μ := lt_trans hΔ₁ hΔ_lt
-  have hd_sq : dBar₁ ^ 2 < dBar₂ ^ 2 := by nlinarith
-  have hΔ_sq : (nosNodeDet dBar₁ a b μ) ^ 2 < (nosNodeDet dBar₂ a b μ) ^ 2 := by nlinarith
-  set f₁ : ℝ → ℝ := fun ω ↦
-    ‖nosTransferV dBar₁ a b μ (Complex.I * (ω : ℂ))‖ ^ 2 * shotPsdRepaired ν m2 τs ω
-  set f₂ : ℝ → ℝ := fun ω ↦
-    ‖nosTransferV dBar₂ a b μ (Complex.I * (ω : ℂ))‖ ^ 2 * shotPsdRepaired ν m2 τs ω
-  have hf₁_int : Integrable f₁ := integrable_nosLinearOutputVar ν m2 hT₁ hΔ₁ hτ
-  have hf₂_int : Integrable f₂ := integrable_nosLinearOutputVar ν m2 hT₂ hΔ₂ hτ
-  set Δ₁ := nosNodeDet dBar₁ a b μ; set T₁ := nosNodeTrace dBar₁ a μ
-  set Δ₂ := nosNodeDet dBar₂ a b μ; set T₂ := nosNodeTrace dBar₂ a μ
-  set D₁max : ℝ := (|Δ₁| + 4) ^ 2 + 4 * T₁ ^ 2 + 1
-  set D₂max : ℝ := (|Δ₂| + 4) ^ 2 + 4 * T₂ ^ 2 + 1
-  set c : ℝ :=
-    ((a + μ) ^ 2 * (Δ₂ ^ 2 - Δ₁ ^ 2)) / (D₁max * D₂max) * (ν * m2 * τs ^ 2 / (1 + 4 * τs ^ 2))
-  have hc_pos : 0 < c :=
-    mul_pos (div_pos (mul_pos (sq_pos_of_pos haμ) (sub_pos.mpr hΔ_sq)) (by positivity))
-      (by positivity)
-  have hf_diff_lb : ∀ ω ∈ Set.Icc (1 : ℝ) 2, c ≤ f₁ ω - f₂ ω := fun ω hω ↦
-    nosTransferV_psd_sub_lb_of_dBar_lt hd_sq hΔ_sq hT₁ hΔ₁ hT₂ hΔ₂ hν hm2 hτ hω
-  have hset_le := setIntegral_mono_on
-    (integrableOn_const (hs := by rw [Real.volume_Icc]; exact ENNReal.ofReal_ne_top))
-    (hf₁_int.sub hf₂_int).integrableOn measurableSet_Icc hf_diff_lb
-  have hset_val : ∫ ω in Set.Icc (1 : ℝ) 2, c = c := by
-    rw [setIntegral_const, Measure.real, Real.volume_Icc]; norm_num
-  have hint_le := setIntegral_le_integral (s := Set.Icc (1 : ℝ) 2) (hf₁_int.sub hf₂_int)
-    (Filter.Eventually.of_forall fun ω ↦ sub_nonneg.mpr
-      (nosTransferV_psd_le_of_dBar_lt haμ hd_sq hΔ_sq hT₁ hΔ₁ hν hm2 hτ ω))
-  have hsub_pos : 0 < ∫ ω : ℝ, (f₁ ω - f₂ ω) :=
-    hc_pos.trans_le ((hset_val.symm.trans_le hset_le).trans hint_le)
-  rw [integral_sub hf₁_int hf₂_int] at hsub_pos
-  rw [nosLinearOutputVar_eq, nosLinearOutputVar_eq]
-  exact mul_lt_mul_of_pos_left (sub_pos.mp hsub_pos) (by positivity)
+  rw [nosLinearOutputVar_eq_closedForm hT₁ hΔ₁ hτ, nosLinearOutputVar_eq_closedForm hT₂ hΔ₂ hτ]
+  set a₁₁ : ℝ := -nosNodeTrace dBar₁ a μ
+  set a₁₂ : ℝ := -nosNodeTrace dBar₂ a μ
+  set a₂₁ : ℝ := nosNodeDet dBar₁ a b μ
+  set a₂₂ : ℝ := nosNodeDet dBar₂ a b μ
+  set α₀ : ℝ := 1 / τs
+  set D₁ : ℝ := a₂₁ + a₁₁ * α₀ + α₀ ^ 2
+  set D₂ : ℝ := a₂₂ + a₁₂ * α₀ + α₀ ^ 2
+  have ha₁₁ : 0 < a₁₁ := neg_pos.mpr hT₁
+  have ha₁_lt : a₁₁ < a₁₂ := neg_lt_neg hT_lt
+  have hα₀ : 0 < α₀ := one_div_pos.mpr hτ
+  have hD₁ : 0 < D₁ := by dsimp [D₁]; positivity
+  have hD_lt : D₁ < D₂ := by
+    dsimp [D₁, D₂]
+    nlinarith
+  have hterm1 : 1 / (a₁₂ * D₂) < 1 / (a₁₁ * D₁) :=
+    div_lt_div_of_pos_left zero_lt_one (mul_pos ha₁₁ hD₁) (mul_lt_mul'' ha₁_lt hD_lt ha₁₁.le hD₁.le)
+  have hterm2 : (a + μ) ^ 2 / (α₀ * a₂₂ * D₂) < (a + μ) ^ 2 / (α₀ * a₂₁ * D₁) :=
+    div_lt_div_of_pos_left (sq_pos_of_pos haμ) (mul_pos (mul_pos hα₀ hΔ₁) hD₁)
+      (mul_lt_mul'' (mul_lt_mul_of_pos_left hΔ_lt hα₀) hD_lt (mul_pos hα₀ hΔ₁).le hD₁.le)
+  have hterm3 : (a + μ) ^ 2 / (a₁₂ * a₂₂ * D₂) < (a + μ) ^ 2 / (a₁₁ * a₂₁ * D₁) :=
+    div_lt_div_of_pos_left (sq_pos_of_pos haμ) (mul_pos (mul_pos ha₁₁ hΔ₁) hD₁)
+      (mul_lt_mul'' (mul_lt_mul'' ha₁_lt hΔ_lt ha₁₁.le hΔ₁.le) hD_lt
+        (mul_pos ha₁₁ hΔ₁).le hD₁.le)
+  exact mul_lt_mul_of_pos_left (add_lt_add (add_lt_add hterm1 hterm2) hterm3) (by positivity)
+
+/-- Increasing service rate $\lambda_1 < \lambda_2$ strictly decreases the linearised output
+variance $\sigma_v^2$ on the full Hurwitz region ($T_1 < 0 < \Delta_1$, $a + \mu > 0$,
+$\nu, m_2, \tau_s > 0$). -/
+theorem nosLinearOutputVar_nosDamping_lt_of_lam_lt {fDeriv β lam₁ lam₂ χ a b μ ν m2 τs : ℝ}
+    (hlam : lam₁ < lam₂) (hT₁ : nosNodeTrace (nosDamping fDeriv β lam₁ χ) a μ < 0)
+    (haμ : 0 < a + μ) (hΔ₁ : 0 < nosNodeDet (nosDamping fDeriv β lam₁ χ) a b μ)
+    (hν : 0 < ν) (hm2 : 0 < m2) (hτ : 0 < τs) :
+    nosLinearOutputVar (nosDamping fDeriv β lam₂ χ) a b μ ν m2 τs <
+      nosLinearOutputVar (nosDamping fDeriv β lam₁ χ) a b μ ν m2 τs :=
+  nosLinearOutputVar_lt_of_dBar_lt
+    (by rw [nosDamping_eq, nosDamping_eq]; linarith) hT₁ haμ hΔ₁ hν hm2 hτ
+
+/-- Increasing subthreshold damping $\chi_1 < \chi_2$ strictly decreases the linearised output
+variance $\sigma_v^2$ on the full Hurwitz region ($T_1 < 0 < \Delta_1$, $a + \mu > 0$,
+$\nu, m_2, \tau_s > 0$). -/
+theorem nosLinearOutputVar_nosDamping_lt_of_chi_lt {fDeriv β lam χ₁ χ₂ a b μ ν m2 τs : ℝ}
+    (hχ : χ₁ < χ₂) (hT₁ : nosNodeTrace (nosDamping fDeriv β lam χ₁) a μ < 0)
+    (haμ : 0 < a + μ) (hΔ₁ : 0 < nosNodeDet (nosDamping fDeriv β lam χ₁) a b μ)
+    (hν : 0 < ν) (hm2 : 0 < m2) (hτ : 0 < τs) :
+    nosLinearOutputVar (nosDamping fDeriv β lam χ₂) a b μ ν m2 τs <
+      nosLinearOutputVar (nosDamping fDeriv β lam χ₁) a b μ ν m2 τs :=
+  nosLinearOutputVar_lt_of_dBar_lt
+    (by rw [nosDamping_eq, nosDamping_eq]; linarith) hT₁ haμ hΔ₁ hν hm2 hτ
+
+/-- Increasing saturation parameter $\kappa_1 < \kappa_2$ ($\kappa_1 \ge 0$) at $v^* > 0$,
+$\alpha > 0$ strictly decreases the linearised output variance $\sigma_v^2$ on the full Hurwitz
+region ($T_1 < 0 < \Delta_1$, $a + \mu > 0$, $\nu, m_2, \tau_s > 0$). -/
+theorem nosLinearOutputVar_nosDamping_lt_of_kappa_lt
+    {α κ₁ κ₂ vStar β lam χ a b μ ν m2 τs : ℝ}
+    (hα : 0 < α) (hκ₁ : 0 ≤ κ₁) (hκ : κ₁ < κ₂) (hv : 0 < vStar)
+    (hT₁ : nosNodeTrace (nosDamping (fSatDeriv α κ₁ vStar) β lam χ) a μ < 0)
+    (haμ : 0 < a + μ)
+    (hΔ₁ : 0 < nosNodeDet (nosDamping (fSatDeriv α κ₁ vStar) β lam χ) a b μ)
+    (hν : 0 < ν) (hm2 : 0 < m2) (hτ : 0 < τs) :
+    nosLinearOutputVar (nosDamping (fSatDeriv α κ₂ vStar) β lam χ) a b μ ν m2 τs <
+      nosLinearOutputVar (nosDamping (fSatDeriv α κ₁ vStar) β lam χ) a b μ ν m2 τs := by
+  have hf : fSatDeriv α κ₂ vStar < fSatDeriv α κ₁ vStar := by
+    rw [fSatDeriv_eq, fSatDeriv_eq]
+    have hnum : 0 < 2 * α * vStar := by positivity
+    have hv2 : 0 < vStar ^ 2 := sq_pos_of_pos hv
+    have h1 : 0 < 1 + κ₁ * vStar ^ 2 := by positivity
+    have h12 : 1 + κ₁ * vStar ^ 2 < 1 + κ₂ * vStar ^ 2 := by nlinarith
+    have hsq1 : 0 < (1 + κ₁ * vStar ^ 2) ^ 2 := sq_pos_of_pos h1
+    have hsq12 : (1 + κ₁ * vStar ^ 2) ^ 2 < (1 + κ₂ * vStar ^ 2) ^ 2 := by nlinarith
+    exact div_lt_div_of_pos_left hnum hsq1 hsq12
+  exact nosLinearOutputVar_lt_of_dBar_lt
+    (by rw [nosDamping_eq, nosDamping_eq]; linarith) hT₁ haμ hΔ₁ hν hm2 hτ
+
+/-- Near-margin blowup of linearised output variance: $\sigma_v^2 \to +\infty$ as effective
+damping $\bar d$ approaches the Hurwitz stability boundary $\min(a + \mu,\, ab/(a + \mu))$ from
+below ($a + \mu > 0$, $\nu, m_2, \tau_s > 0$). -/
+theorem tendsto_nosLinearOutputVar_atTop {a b μ ν m2 τs : ℝ}
+    (haμ : 0 < a + μ) (hν : 0 < ν) (hm2 : 0 < m2) (hτ : 0 < τs) :
+    Tendsto (fun dBar : ℝ ↦ nosLinearOutputVar dBar a b μ ν m2 τs)
+      (𝓝[<] min (a + μ) (a * b / (a + μ))) atTop := by
+  set c : ℝ := min (a + μ) (a * b / (a + μ))
+  set α₀ : ℝ := 1 / τs
+  have hα₀ : 0 < α₀ := one_div_pos.mpr hτ
+  set Dmax : ℝ :=
+    (a * b - (c - 1) * (a + μ)) + ((a + μ) - (c - 1)) * α₀ + α₀ ^ 2
+  have hc_le1 : c ≤ a + μ := min_le_left _ _
+  have hc_le2 : c ≤ a * b / (a + μ) := min_le_right _ _
+  have hDmax : 0 < Dmax := by
+    have h1 : 0 < a * b - (c - 1) * (a + μ) := by
+      have : c * (a + μ) ≤ a * b := (le_div_iff₀ haμ).mp hc_le2
+      nlinarith
+    have h2 : 0 < (a + μ) - (c - 1) := by linarith
+    dsimp [Dmax]
+    positivity
+  set k : ℝ := (ν * m2 / 2) * (min 1 ((a + μ) / α₀) / Dmax)
+  have hk : 0 < k := by
+    have hm : 0 < min 1 ((a + μ) / α₀) := lt_min zero_lt_one (div_pos haμ hα₀)
+    dsimp [k]; positivity
+  have hsub_gt : Tendsto (fun dBar : ℝ ↦ c - dBar) (𝓝[<] c) (𝓝[>] 0) := by
+    refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
+    · have hc : ContinuousAt (fun dBar : ℝ ↦ c - dBar) c := by fun_prop
+      simpa using hc.tendsto.mono_left nhdsWithin_le_nhds
+    · filter_upwards [self_mem_nhdsWithin] with dBar (hd : dBar < c)
+      exact sub_pos.mpr hd
+  have hlim : Tendsto (fun dBar : ℝ ↦ k * (c - dBar)⁻¹) (𝓝[<] c) atTop :=
+    (tendsto_inv_nhdsGT_zero.comp hsub_gt).const_mul_atTop hk
+  refine tendsto_atTop_mono' _ ?_ hlim
+  have hIoo : Set.Ioo (c - 1) c ∈ 𝓝[<] c :=
+    Ioo_mem_nhdsLT (by linarith : c - 1 < c)
+  filter_upwards [hIoo] with dBar ⟨hd_lo, hd_hi⟩
+  have hT : nosNodeTrace dBar a μ < 0 := by
+    rw [nosNodeTrace_eq]; linarith
+  have hΔ : 0 < nosNodeDet dBar a b μ := by
+    rw [nosNodeDet_eq]
+    have hlt : dBar * (a + μ) < c * (a + μ) := mul_lt_mul_of_pos_right hd_hi haμ
+    have hle : c * (a + μ) ≤ a * b := (le_div_iff₀ haμ).mp hc_le2
+    linarith
+  rw [nosLinearOutputVar_eq_closedForm hT hΔ hτ]
+  set a₁ : ℝ := -nosNodeTrace dBar a μ
+  set a₂ : ℝ := nosNodeDet dBar a b μ
+  set D : ℝ := a₂ + a₁ * α₀ + α₀ ^ 2
+  have ha₁ : 0 < a₁ := neg_pos.mpr hT
+  have hD : 0 < D := by dsimp [D]; positivity
+  have hD_le : D ≤ Dmax := by
+    dsimp [D, Dmax, a₁, a₂]; rw [nosNodeDet_eq, nosNodeTrace_eq]; nlinarith
+  have hcd_pos : 0 < c - dBar := sub_pos.mpr hd_hi
+  have hcore : min 1 ((a + μ) / α₀) * (c - dBar)⁻¹ ≤
+      1 / a₁ + (a + μ) ^ 2 / (α₀ * a₂) := by
+    rcases le_total (a + μ) (a * b / (a + μ)) with hle | hle
+    · have hc_eq : c = a + μ := min_eq_left hle
+      have ha₁_eq : a₁ = c - dBar := by dsimp [a₁]; rw [nosNodeTrace_eq, hc_eq]; ring
+      have h1 : min 1 ((a + μ) / α₀) * (c - dBar)⁻¹ ≤ 1 / a₁ := by
+        rw [ha₁_eq, one_div]
+        exact mul_le_of_le_one_left (inv_nonneg.mpr hcd_pos.le) (min_le_left _ _)
+      exact h1.trans (le_add_of_nonneg_right (by positivity))
+    · have hc_eq : c = a * b / (a + μ) := min_eq_right hle
+      have ha₂_eq : a₂ = (a + μ) * (c - dBar) := by
+        have haμ0 : a + μ ≠ 0 := haμ.ne'
+        dsimp [a₂]; rw [nosNodeDet_eq, hc_eq]; field_simp
+      have h2 : min 1 ((a + μ) / α₀) * (c - dBar)⁻¹ ≤ (a + μ) ^ 2 / (α₀ * a₂) := by
+        have hstep : ((a + μ) / α₀) * (c - dBar)⁻¹ = (a + μ) ^ 2 / (α₀ * a₂) := by
+          rw [ha₂_eq]; have haμ0 : a + μ ≠ 0 := haμ.ne'; field_simp
+        rw [← hstep]
+        exact mul_le_mul_of_nonneg_right (min_le_right _ _) (inv_nonneg.mpr hcd_pos.le)
+      exact h2.trans (le_add_of_nonneg_left (by positivity))
+  have hdivD : (min 1 ((a + μ) / α₀) / Dmax) * (c - dBar)⁻¹ ≤
+      1 / (a₁ * D) + (a + μ) ^ 2 / (α₀ * a₂ * D) := by
+    have h1 : (min 1 ((a + μ) / α₀) / Dmax) * (c - dBar)⁻¹ =
+        (min 1 ((a + μ) / α₀) * (c - dBar)⁻¹) / Dmax := by ring
+    have h2 : 1 / (a₁ * D) + (a + μ) ^ 2 / (α₀ * a₂ * D) =
+        (1 / a₁ + (a + μ) ^ 2 / (α₀ * a₂)) / D := by
+      rw [add_div, div_div, div_div]
+    rw [h1, h2]
+    exact div_le_div₀ (by positivity) hcore hD hD_le
+  have hsum_le : (min 1 ((a + μ) / α₀) / Dmax) * (c - dBar)⁻¹ ≤
+      1 / (a₁ * D) + (a + μ) ^ 2 / (α₀ * a₂ * D) + (a + μ) ^ 2 / (a₁ * a₂ * D) :=
+    hdivD.trans (le_add_of_nonneg_right (by positivity))
+  calc k * (c - dBar)⁻¹
+      = (ν * m2 / 2) * ((min 1 ((a + μ) / α₀) / Dmax) * (c - dBar)⁻¹) := by dsimp [k]; ring
+    _ ≤ (ν * m2 / 2) *
+          (1 / (a₁ * D) + (a + μ) ^ 2 / (α₀ * a₂ * D) + (a + μ) ^ 2 / (a₁ * a₂ * D)) :=
+        mul_le_mul_of_nonneg_left hsum_le (by positivity)
+
+/-- Near-margin blowup of linearised output variance as $b$ approaches $(a + \mu)\bar d / a$
+from above ($ab \downarrow (a + \mu)\bar d$ in `references.tex:1119`), for $a > 0$, $a + \mu > 0$,
+$T_i < 0$, and $\nu, m_2, \tau_s > 0$. -/
+theorem tendsto_nosLinearOutputVar_b_atTop {dBar a μ ν m2 τs : ℝ}
+    (ha : 0 < a) (haμ : 0 < a + μ) (hT : nosNodeTrace dBar a μ < 0)
+    (hν : 0 < ν) (hm2 : 0 < m2) (hτ : 0 < τs) :
+    Tendsto (fun b : ℝ ↦ nosLinearOutputVar dBar a b μ ν m2 τs)
+      (𝓝[>] ((a + μ) * dBar / a)) atTop := by
+  set b₀ : ℝ := (a + μ) * dBar / a
+  set a₁ : ℝ := -nosNodeTrace dBar a μ
+  set α₀ : ℝ := 1 / τs
+  have ha₁ : 0 < a₁ := neg_pos.mpr hT
+  have hα₀ : 0 < α₀ := one_div_pos.mpr hτ
+  set Dmax : ℝ := a * 1 + a₁ * α₀ + α₀ ^ 2
+  have hDmax : 0 < Dmax := by dsimp [Dmax]; positivity
+  set k : ℝ := (ν * m2 / 2) * ((a + μ) ^ 2 / (α₀ * a * Dmax))
+  have hk : 0 < k := by dsimp [k]; positivity
+  have hsub_gt : Tendsto (fun b : ℝ ↦ b - b₀) (𝓝[>] b₀) (𝓝[>] 0) := by
+    refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
+    · have hc : ContinuousAt (fun b : ℝ ↦ b - b₀) b₀ := by fun_prop
+      simpa using hc.tendsto.mono_left nhdsWithin_le_nhds
+    · filter_upwards [self_mem_nhdsWithin] with b (hb : b₀ < b)
+      exact sub_pos.mpr hb
+  have hlim : Tendsto (fun b : ℝ ↦ k * (b - b₀)⁻¹) (𝓝[>] b₀) atTop :=
+    (tendsto_inv_nhdsGT_zero.comp hsub_gt).const_mul_atTop hk
+  refine tendsto_atTop_mono' _ ?_ hlim
+  have hIoo : Set.Ioo b₀ (b₀ + 1) ∈ 𝓝[>] b₀ :=
+    Ioo_mem_nhdsGT (by linarith : b₀ < b₀ + 1)
+  filter_upwards [hIoo] with b ⟨hb_lo, hb_hi⟩
+  have hΔ_eq : nosNodeDet dBar a b μ = a * (b - b₀) := by
+    rw [nosNodeDet_eq]; dsimp [b₀]; have ha0 : a ≠ 0 := ha.ne'; field_simp
+  have hΔ : 0 < nosNodeDet dBar a b μ := hΔ_eq ▸ mul_pos ha (sub_pos.mpr hb_lo)
+  rw [nosLinearOutputVar_eq_closedForm hT hΔ hτ]
+  set a₂ : ℝ := nosNodeDet dBar a b μ
+  set D : ℝ := a₂ + a₁ * α₀ + α₀ ^ 2
+  have hD : 0 < D := by dsimp [D]; positivity
+  have hD_le : D ≤ Dmax := by
+    dsimp [D, Dmax]; rw [hΔ_eq]; nlinarith [show b - b₀ < 1 by linarith]
+  have hterm2 : k * (b - b₀)⁻¹ ≤
+      (ν * m2 / 2) * ((a + μ) ^ 2 / (α₀ * a₂ * D)) := by
+    have hkeq : k * (b - b₀)⁻¹ = (ν * m2 / 2) * ((a + μ) ^ 2 / (α₀ * a₂ * Dmax)) := by
+      dsimp [k]; rw [hΔ_eq]; have ha0 : a ≠ 0 := ha.ne'; field_simp
+    rw [hkeq]
+    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+    exact div_le_div_of_nonneg_left (sq_nonneg _) (mul_pos (mul_pos hα₀ hΔ) hD)
+      (mul_le_mul_of_nonneg_left hD_le (mul_pos hα₀ hΔ).le)
+  have hfull : (ν * m2 / 2) * ((a + μ) ^ 2 / (α₀ * a₂ * D)) ≤
+      (ν * m2 / 2) *
+        (1 / (a₁ * D) + (a + μ) ^ 2 / (α₀ * a₂ * D) + (a + μ) ^ 2 / (a₁ * a₂ * D)) := by
+    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+    linarith [show 0 ≤ 1 / (a₁ * D) by positivity,
+      show 0 ≤ (a + μ) ^ 2 / (a₁ * a₂ * D) by positivity]
+  exact hterm2.trans hfull
 
 /-! ### Truncated continuous Pareto distribution and maximum-likelihood estimation -/
 

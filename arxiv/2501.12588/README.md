@@ -1,4 +1,6 @@
-# Fundamental Limits of Non-Adaptive Group Testing with Markovian Correlation (`arXiv:2501.12588v1`)
+# Fundamental Limits of Non-Adaptive Group Testing with Markovian Correlation (`arXiv:2501.12588v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, lemmas, and theorems in:
 
@@ -9,21 +11,21 @@ Lean 4 formalization of the mathematical definitions, lemmas, and theorems in:
 
 ## Formalization Notes
 
-During formalization of [`arXiv:2501.12588v1`](https://arxiv.org/abs/2501.12588), three intermediate arguments in Section IV-B and Appendices A-B required local repairs while leaving both main theorems (Theorem 2 and Theorem 3) intact:
+During formalization of [`arXiv:2501.12588v3`](https://arxiv.org/abs/2501.12588), three intermediate arguments in Section IV-B and Appendices A-B required local repairs while leaving both main theorems (Theorem 2 and Theorem 3) intact:
 
-1. **Lemma 1 (`Proof_of_thm_1/proof.tex:278-290` and `Appendix/FPupperbound.tex:138-151`, `arXiv:2501.12588v1`)**:
+1. **Lemma 1 (`Proof_of_thm_1/proof.tex:278-290` and `Appendix/FPupperbound.tex:138-151`, `arXiv:2501.12588v3`)**:
    - Lemma 1 asserts $f(\gamma) := \Pr(\tilde{u}_1 = 1 \mid X_1 = \gamma, U_1 = 0) \le r_n^\gamma$ for all $\gamma \ge 1$, applying Jensen's inequality to the concave function $\Phi(A) = 1 - 2^A$ at $\gamma = 1$ and raising both sides to the $\gamma$-th power ($f(\gamma) = \mathbb{E}[g(U^n)^\gamma \mid U_1 = 0]$ rather than $\mathbb{E}[g(U^n) \mid U_1 = 0]^\gamma$, and $A \mapsto (1 - 2^A)^\gamma$ is not concave on $(-\infty, 0)$ for $\gamma \ge 2$).
    - **Counterexample & resolution**: Part 1 (monotonicity in $\gamma$) and Part 2 at $\gamma = 1$ are proved unconditionally (`condCompMaskProb_antitone`, `condCompMaskProb_one_le`), and an explicit finite counterexample for $\gamma = 2$ ($m = 2$, $C = 2$, $p_1 = p_2 = \beta = 1/2$, $k' = 1/500$) is proved in [`FalsePositiveBound.lean`](Papers/arxiv_2501_12588/FalsePositiveBound.lean) (`Papers.arxiv_2501_12588.lem_nonIncreasing_part2_counterexample`). The achievability proof bypasses the $\gamma \ge 2$ step via block-level selection ($p_2 = 1$) in Phase 1 (`prob_twoStageDecoder_true_of_uninfectedBlock_le`).
-2. **Lemma 2 rate threshold (`Proof_of_thm_1/proof.tex:325` and `Appendix/testlowerbound.tex:77,150`, `arXiv:2501.12588v1`)**:
+2. **Lemma 2 rate threshold (`Proof_of_thm_1/proof.tex:325` and `Appendix/testlowerbound.tex:77,150`, `arXiv:2501.12588v3`)**:
    - In `Appendix/testlowerbound.tex:77`, dividing by $k = k'/\beta$ gives the asymptotic threshold $(k' + (k - k')/C)/(k(-\nu \log(1 - e^{-\nu}))) = (\beta + (1 - \beta)/C)/(-\nu \log(1 - e^{-\nu}))$. However, `Proof_of_thm_1/proof.tex:325` omits the $1/k$ factor in the second term, writing $-\beta / (\nu \log(1 - e^{-\nu})) + (k' - k)/(C \nu \log(1 - e^{-\nu}))$, and `Appendix/testlowerbound.tex:150` both omits $1/k$ and reverses the numerator sign ($+(k - k')/(\cdots)$).
    - **Counterexample & resolution**: When $k < 1$, rates strictly above the literal `proof.tex:325` and `testlowerbound.tex:150` formulas make `paperErrorUpperBound` diverge to $+\infty$ for every $\varepsilon \in [0, 1)$ (`tendsto_atTop_paperErrorUpperBound_of_lt` and `lemma2_threshold_omits_inv_k_counterexample` at $k' = 1/4, \beta = 1/2, C = 2, \nu = \ln 2, \tau = (11/16)/\ln 2$ in [`AsymptoticLimits.lean`](Papers/arxiv_2501_12588/AsymptoticLimits.lean)). Accordingly, `tendsto_paperErrorUpperBound` and `exists_eps_tendsto_paperErrorUpperBound` formalize the repaired `testlowerbound.tex:77` threshold $\beta + (1 - \beta)/C$.
-3. **Lemma 2 single-phase $p_2 = 1 - 1/n$ (`Proof_of_thm_1/proof.tex:317-328` and `Appendix/testlowerbound.tex:59-61`, `arXiv:2501.12588v1`)**:
+3. **Lemma 2 single-phase $p_2 = 1 - 1/n$ (`Proof_of_thm_1/proof.tex:317-328` and `Appendix/testlowerbound.tex:59-61`, `arXiv:2501.12588v3`)**:
    - Lemma 2 sets $p_1 = \nu C / (n\tilde{q})$ and $p_2 = 1 - 1/n$ in a single-phase two-stage test matrix and concludes $\Pr(\mathcal{E}) \to 0$. For fixed $C \ge 2$, whenever an uninfected item $i_0$ shares a block with an infected item $i_1$ (an event whose probability under `markovInfectionPMF` converges to $1$ by `tendsto_prob_exists_inBlockBurstStart` in [`MarkovConcentration.lean`](Papers/arxiv_2501_12588/MarkovConcentration.lean)), setting $p_2 = 1 - 1/n$ implies that across $T = O(\log^2 n)$ tests every test containing $i_0$ also contains $i_1$ with probability at least $p_2^T = (1 - 1/n)^T \to 1$ (`tendsto_one_sub_inv_pow_of_le_log_sq`). Hence the conditional false-positive probability given an infected blockmate, and thus the total single-phase error probability $\Pr(\mathcal{E})$, converges to $1$ rather than $0$.
    - **Disproof, counterexample & resolution**: Both the full asymptotic disproof under Lemma 2's parameter schedule and `markovInfectionPMF` prior (`tendsto_randomGroupTestErrorProb_lemma2SinglePhase_one`, `not_tendsto_randomGroupTestErrorProb_lemma2SinglePhase_zero` for all $k' > 0$, $0 < \beta < 1$, $C \ge 2$, $\nu > 0$, $0 < \varepsilon < 1$, $\tau > 0$) and an explicit finite counterexample ($m = 2$, $C = 2$, $T = 2$, $p_1 = 1/2$, $p_2 = 3/4$, $\varepsilon = 1/2$, $u = (0,1,0,0)$, conditional false-positive probability $\ge 9/64$) are proved in [`SinglePhaseCounterexample.lean`](Papers/arxiv_2501_12588/SinglePhaseCounterexample.lean) (`Papers.arxiv_2501_12588.singlePhase_p2_one_sub_inv_counterexample`). Theorem 3 (Achievability) is proved via a repaired non-adaptive two-phase per-item design (`twoPhaseMatrixPMF`, `twoPhaseDecoder` in [`TwoPhaseScheme.lean`](Papers/arxiv_2501_12588/TwoPhaseScheme.lean)): Phase 1 runs block-level selection ($p_2 = 1$) for $T_1 \sim \tau n q_n \log_2 n$ tests to screen out uninfected blocks, and Phase 2 runs $T_2 = \lceil \ln^{3/2} n \rceil = o(\log^2 n)$ independent $\mathrm{Bernoulli}(p_2')$ COMP tests across all $n$ items (`isPerItemAchievableRate_of_gt_nu` in [`Achievability.lean`](Papers/arxiv_2501_12588/Achievability.lean), `achievability_minGroupTestingRate` in [`MainResults.lean`](Papers/arxiv_2501_12588/MainResults.lean)).
 
 ## Scope & Overview
 
-This formalization covers all compiled mathematical definitions, intermediate lemmas, converse and achievability proofs, and appendix arguments from `arXiv:2501.12588v1` (up to `\end{document}` across `isit_main_spatial.tex` and its active `\input`/`\include` files):
+This formalization covers all compiled mathematical definitions, intermediate lemmas, converse and achievability proofs, and appendix arguments from `arXiv:2501.12588v3` (up to `\end{document}` across `isit_main_spatial.tex` and its active `\input`/`\include` files):
 
 1. **Markovian Infection Model & Achievable Rates (Section II, Definition 1)**:
    - Stationary 2-state Markov infection process $U^n \in \{0,1\}^n$ with transition rates $p_{0,1} = \alpha_n = k' \log_2 n / n$ and $p_{1,0} = \beta \in (0, 1)$, stationary defective probability $q_n = \alpha_n / (\alpha_n + \beta) \sim (k'/\beta) \log_2 n / n$, and very-sparse scaling $n q_n = o(n^\theta)$ for every $\theta > 0$ (Section II).
@@ -60,7 +62,7 @@ Reusable paper-independent infrastructure is factored into `PaperLib.Information
 - **Title**: *Fundamental Limits of Non-Adaptive Group Testing with Markovian Correlation*
 - **Author(s)**: Aditya Narayan Ravi, Ilan Shomorony
 - **Copyright**: Copyright © 2025 Aditya Narayan Ravi, Ilan Shomorony (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.12588 (`arXiv:2501.12588v1`); arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2501.12588 (`arXiv:2501.12588v3`); arXiv cs.IT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

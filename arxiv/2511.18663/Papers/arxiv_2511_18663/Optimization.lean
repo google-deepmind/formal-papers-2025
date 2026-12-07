@@ -46,7 +46,7 @@ axioms.
     `Papers.«arxiv-2511.18663».conventionalRisConfig_le_of_isGlobalMax`,
     `Papers.«arxiv-2511.18663».exists_global_max_subareaGrid`,
     `Papers.«arxiv-2511.18663».exists_global_max_receivedSNR_subareaGrid`,
-    `Papers.«arxiv-2511.18663».receivedSNR_epsoSequentialSelect_le_global_max`: existence of a
+    `Papers.«arxiv-2511.18663».epsoFullAlgorithm_le_of_isGlobalMax`: existence of a
     global maximizer for Problem (P1) whenever the feasible set is nonempty, dominance over the
     fixed Conventional RIS benchmark, and optimality bound for Algorithm 1's output.
 * **Problem (P2) & Distributed Alternating Optimization (Algorithm 2)**:
@@ -86,10 +86,10 @@ axioms.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2511.18663v1`):
-  - Section 3.1, Eq. (4) (`\eqref{eq:opt_problem}`): `feasiblePositionConfigs`,
+  - Section 3.1, Eq. (4): `feasiblePositionConfigs`,
     `finite_feasiblePositionConfig`, `exists_global_max_positionConfig`,
     `conventionalRisConfig_le_of_isGlobalMax`, `exists_global_max_subareaGrid`.
-  - Section 3.2.2, Eq. (7) (`\eqref{eq:joint_opt}`) and Algorithm 2 (`\label{alg:distributed}`):
+  - Section 3.2.2, Eq. (7) and Algorithm 2:
     `optimalPhaseShift`, `optimalPhaseShiftMod2Pi`, `receivedSNR_le_optimalPhaseShift`,
     `coupledChannelVec`, `mrtBeamformer`, `receivedSNR_le_mrtBeamformer`, `altOptInitW`,
     `altOptStep`, `altOptIter`, `altOptIter_snr_monotone`, `altOptIter_snr_le_frobenius`,
@@ -98,15 +98,15 @@ axioms.
 
 ## Formalization notes
 
-* Section 3.2.2, Problem (P2) (`\eqref{eq:joint_opt_c1}`, `main.tex:298`) vs. Algorithm 2
-  (`\label{alg:distributed}`, `main.tex:334, 342`): Problem (P2) formulates the transmit power
+* Section 3.2.2, Problem (P2) (Eq. (7b), `main.tex:298`) vs. Algorithm 2
+  (`main.tex:334, 342`): Problem (P2) formulates the transmit power
   budget as `‖w‖² ≤ P_max`, whereas Algorithm 2 initializes `w^{(1)} = 1_L / √L` and normalizes
   `w^{(k+1)}` to unit Euclidean norm (`P_max = 1`), violating `‖w‖² ≤ P_max` when `P_max < 1`
   (`altOptInitW_not_feasible_of_lt_one`) and achieving strictly lower SNR than `mrtBeamformer P_max`
   when `P_max > 1` (`receivedSNR_mrtBeamformer_one_lt_of_one_lt`). General power budgets
   `P_max ≥ 0` are recovered via `w ↦ √P_max · w`, which scales received SNR by `P_max`
   (`altOptIter_scaled_snr_eq`).
-* Section 3.2.1, Eq. (6) (`\eqref{eq:pso_position}`, `main.tex:259`): additive Gaussian mutation
+* Section 3.2.1, Eq. (6) (`main.tex:259`): additive Gaussian mutation
   `ℰ(z) = z + ξ` is written after projection `𝒵(·)`, which can exit subarea `𝒮_m` when `ξ ≠ 0`
   (`exists_mutation_not_mem_subarea`) unless followed by a feasibility projection
   (`epsoFeasiblePositionUpdate`) and inter-element spacing repair (`epsoSequentialSelect`).
@@ -963,6 +963,17 @@ def altOptIsConverged {M L : ℕ} (γBar : ℝ) (h : Fin M → ℂ)
       (receivedSNR γBar h (altOptIter h G k).1 G (altOptIter h G k).2 = 0 ∨
         (0 < receivedSNR γBar h (altOptIter h G (k - 1)).1 G (altOptIter h G (k - 1)).2 ∧
           altOptFractionalIncrease γBar h G k < ε)))
+
+/-- Unfolding lemma for `altOptIsConverged`. -/
+lemma altOptIsConverged_iff {M L : ℕ} (γBar : ℝ) (h : Fin M → ℂ)
+    (G : Matrix (Fin M) (Fin L) ℂ) (ε : ℝ) (K_max k : ℕ) :
+    altOptIsConverged γBar h G ε K_max k ↔
+      (K_max ≤ k ∨
+        (1 ≤ k ∧
+          (receivedSNR γBar h (altOptIter h G k).1 G (altOptIter h G k).2 = 0 ∨
+            (0 < receivedSNR γBar h (altOptIter h G (k - 1)).1 G (altOptIter h G (k - 1)).2 ∧
+              altOptFractionalIncrease γBar h G k < ε)))) := by
+  rfl
 
 /-- Whenever `0 ≤ γ̄`, `0 < ε`, and the received SNR is strictly positive at some iteration `k₀`,
 the fractional SNR increase `altOptFractionalIncrease` eventually drops strictly below `ε`. -/

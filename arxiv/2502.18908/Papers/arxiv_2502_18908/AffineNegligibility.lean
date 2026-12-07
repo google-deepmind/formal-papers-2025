@@ -17,6 +17,7 @@ public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 import Mathlib.Algebra.Polynomial.Roots
+import Mathlib.Analysis.Normed.Module.HahnBanach
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Topology.UniformSpace.UniformConvergence
 
@@ -30,7 +31,7 @@ counterexample to the literal wording in Appendix B (`article.tex`, line 309):
    `Measure.pi (fun _ : Fin (k + 1) ↦ Q)` as the pushforward of `(Measure.pi ...) × Q` along
    `Fin.snoc`.
 2. **Appendix B (`measure_pi_eq_zero_of_finiteDimensional_affineSubspace`)**: if `Q` is a
-   `σ`-finite measure on a second-countable real normed space `H` assigning measure zero to every
+   `σ`-finite Borel measure on a real normed space `H` assigning measure zero to every
    finite-dimensional affine subspace of `H`, then for every `k ≥ 1`, `Q^{\otimes k}(A) = 0` for
    every finite-dimensional affine subspace `A` of `Fin k → H`.
 3. **Appendix B erratum counterexample (`appendixB_literal_counterexample`)**: in `article.tex`
@@ -40,9 +41,13 @@ counterexample to the literal wording in Appendix B (`article.tex`, line 309):
    measure `Q` supported on a moment curve in a closed hyperplane `{x | x 0 = 0}`, prove
    `Q(F) = 0` for every finite-dimensional affine subspace `F` of `H`, and exhibit a strict
    affine subspace `A` of `Fin k → H` for every `k ≥ 1` with `Q^{\otimes k}(A) = 1`.
-4. **Appendix C (`measure_pi_eq_zero_of_strict_affineSubspace`)**: if `Q` assigns measure zero to
-   every strict affine subspace of `H`, then for every `k ≥ 1`, `Q^{\otimes k}(A) = 0` for
-   every measurable strict affine subspace `A` of `Fin k → H`.
+4. **Appendix C (`measure_pi_eq_zero_of_strict_affineSubspace`)**: if `Q` is a `σ`-finite Borel
+   measure on a real normed space `H` assigning measure zero to every strict affine subspace of
+   `H`, then for every `k ≥ 1`, `Q^{\otimes k}(A) = 0` for every strict affine subspace `A` of
+   `Fin k → H` (without requiring a separate `MeasurableSet A` hypothesis; we also prove the
+   general measurable-space version `measure_pi_eq_zero_of_strict_affineSubspace_of_measurable`
+   and show via `measure_eq_zero_of_strict_affineSubspace_eq_zero` that `¬ FiniteDimensional ℝ H`
+   forces `Q = 0`).
 
 ## Main declarations
 
@@ -56,8 +61,12 @@ counterexample to the literal wording in Appendix B (`article.tex`, line 309):
   vanishes on every finite-dimensional affine subspace of `lp (fun _ : ℕ ↦ ℝ) 2`.
 - `Papers.arxiv_2502_18908.appendixB_literal_counterexample`: counterexample to the literal
   strict-subspace claim at `article.tex` line 309.
-- `Papers.arxiv_2502_18908.measure_pi_eq_zero_of_strict_affineSubspace`: Appendix C theorem for
-  measurable strict affine subspaces of `Fin k → H`.
+- `Papers.arxiv_2502_18908.measure_pi_eq_zero_of_strict_affineSubspace_of_measurable`: abstract
+  measurable-space version of Appendix C.
+- `Papers.arxiv_2502_18908.measure_eq_zero_of_strict_affineSubspace_eq_zero`: in infinite
+  dimensions, vanishing on all strict affine subspaces forces `Q = 0`.
+- `Papers.arxiv_2502_18908.measure_pi_eq_zero_of_strict_affineSubspace`: Appendix C theorem on
+  real normed Borel spaces without an explicit `MeasurableSet A` hypothesis.
 -/
 
 namespace Papers.arxiv_2502_18908
@@ -202,12 +211,100 @@ private lemma snocRightLinear_injective {H : Type*} [AddCommGroup H] [Module ℝ
   have hj := congr_fun h j.castSucc
   simpa [snocRightAffineMap] using hj
 
-/-- **Appendix B (repaired statement)** of `arXiv:2502.18908`: if `Q` is a `σ`-finite measure on a
-second-countable real normed space `H` assigning measure zero to every finite-dimensional affine
+/-- Any finite-dimensional affine subspace of `Fin k → H` is measurable in the product
+`σ`-algebra `MeasurableSpace.pi` on any real normed space `H` with `[BorelSpace H]`, without
+requiring second-countability of `H`. -/
+private lemma measurableSet_of_finiteDimensional_affineSubspace
+    {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
+    [MeasurableSpace H] [BorelSpace H] {k : ℕ}
+    (A : AffineSubspace ℝ (Fin k → H)) [FiniteDimensional ℝ A.direction] :
+    MeasurableSet (A : Set (Fin k → H)) := by
+  by_cases hne : (A : Set (Fin k → H)).Nonempty
+  · obtain ⟨p, hp⟩ := hne
+    let d : ℕ := Module.finrank ℝ A.direction
+    let b : Module.Basis (Fin d) ℝ A.direction := Module.finBasis ℝ A.direction
+    let coords : Set H := Set.range p ∪ ⋃ r : Fin d, Set.range (b r).1
+    have hcoords_fin : coords.Finite :=
+      (Set.finite_range p).union (Set.finite_iUnion fun r ↦ Set.finite_range (b r).1)
+    let E₀ : Submodule ℝ H := Submodule.span ℝ coords
+    have _ : FiniteDimensional ℝ E₀ := FiniteDimensional.span_of_finite ℝ hcoords_fin
+    have hA_sub : ∀ x ∈ (A : Set (Fin k → H)), ∀ i : Fin k, x i ∈ E₀ := by
+      intro x hx i
+      have hv : x -ᵥ p ∈ A.direction := AffineSubspace.vsub_mem_direction hx hp
+      have hrepr : (∑ r : Fin d, b.repr ⟨x -ᵥ p, hv⟩ r • (b r).1) = x - p := by
+        have hval := congr_arg Subtype.val (b.sum_repr ⟨x -ᵥ p, hv⟩)
+        simpa only [Submodule.coe_sum, SetLike.val_smul, vsub_eq_sub] using hval
+      have hxi : x i = p i + ∑ r : Fin d, b.repr ⟨x -ᵥ p, hv⟩ r • (b r).1 i := by
+        have hi : ∑ r : Fin d, b.repr ⟨x -ᵥ p, hv⟩ r • (b r).1 i = x i - p i := by
+          simpa [Finset.sum_apply, Pi.smul_apply] using congr_fun hrepr i
+        rw [hi]
+        abel
+      rw [hxi]
+      refine E₀.add_mem (Submodule.subset_span (Or.inl ⟨i, rfl⟩)) ?_
+      refine E₀.sum_mem fun r _ ↦ E₀.smul_mem _ ?_
+      exact Submodule.subset_span (Or.inr (Set.mem_iUnion.mpr ⟨r, i, rfl⟩))
+    let m : ℕ := Module.finrank ℝ E₀
+    let u : Module.Basis (Fin m) ℝ E₀ := Module.finBasis ℝ E₀
+    have hex : ∀ j : Fin m, ∃ g : StrongDual ℝ H, ∀ y : E₀, g y = u.coord j y := by
+      intro j
+      let f : StrongDual ℝ E₀ :=
+        { toLinearMap := u.coord j
+          cont := (u.coord j).continuous_of_finiteDimensional }
+      obtain ⟨g, hg, _⟩ := exists_extension_norm_eq E₀ f
+      exact ⟨g, hg⟩
+    choose g hg using hex
+    let Φ : H →ₗ[ℝ] (Fin m → ℝ) := LinearMap.pi fun j ↦ (g j).toLinearMap
+    have hΦ_cont : Continuous Φ := continuous_pi fun j ↦ (g j).continuous
+    have hΦ_meas : Measurable Φ := hΦ_cont.measurable
+    let Φ_pi : (Fin k → H) →ₗ[ℝ] (Fin k → Fin m → ℝ) :=
+      LinearMap.pi fun i ↦ Φ.comp (LinearMap.proj i)
+    have hΦ_pi_meas : Measurable Φ_pi :=
+      measurable_pi_iff.mpr fun i ↦ hΦ_meas.comp (measurable_pi_apply i)
+    let A' : AffineSubspace ℝ (Fin k → Fin m → ℝ) := A.map Φ_pi.toAffineMap
+    have _ : FiniteDimensional ℝ A'.direction := by
+      dsimp [A']
+      rw [AffineSubspace.map_direction]
+      exact inferInstanceAs (FiniteDimensional ℝ (A.direction.map Φ_pi))
+    have hA'_meas : MeasurableSet (A' : Set (Fin k → Fin m → ℝ)) :=
+      (AffineSubspace.isClosed_of_finiteDimensional A').measurableSet
+    have hE₀_meas : MeasurableSet (E₀ : Set H) :=
+      (Submodule.isClosed_of_finiteDimensional E₀).measurableSet
+    have hpiE₀_meas : MeasurableSet (Set.univ.pi fun _ : Fin k ↦ (E₀ : Set H)) :=
+      MeasurableSet.univ_pi fun _ ↦ hE₀_meas
+    have hEq : (A : Set (Fin k → H)) =
+        (Set.univ.pi fun _ : Fin k ↦ (E₀ : Set H)) ∩
+          Φ_pi ⁻¹' (A' : Set (Fin k → Fin m → ℝ)) := by
+      ext x
+      refine ⟨fun hx ↦ ⟨fun i _ ↦ hA_sub x hx i, ⟨x, hx, rfl⟩⟩, ?_⟩
+      rintro ⟨hxE, ⟨y, hyA, hyx⟩⟩
+      have hxy : x = y := by
+        ext i
+        have hxi : x i ∈ E₀ := hxE i trivial
+        have hyi : y i ∈ E₀ := hA_sub y hyA i
+        have hcoord : ∀ j : Fin m, u.coord j ⟨x i, hxi⟩ = u.coord j ⟨y i, hyi⟩ := by
+          intro j
+          have hij : g j (y i) = g j (x i) := by
+            simpa [Φ_pi, Φ] using congr_fun (congr_fun hyx i) j
+          exact (hg j ⟨x i, hxi⟩).symm.trans (hij.symm.trans (hg j ⟨y i, hyi⟩))
+        have hsub : (⟨x i, hxi⟩ : E₀) = ⟨y i, hyi⟩ := by
+          rw [← u.sum_repr ⟨x i, hxi⟩, ← u.sum_repr ⟨y i, hyi⟩]
+          refine Finset.sum_congr rfl fun j _ ↦ ?_
+          change u.coord j ⟨x i, hxi⟩ • u j = u.coord j ⟨y i, hyi⟩ • u j
+          rw [hcoord j]
+        exact congr_arg Subtype.val hsub
+      rwa [hxy]
+    rw [hEq]
+    exact hpiE₀_meas.inter (hΦ_pi_meas hA'_meas)
+  · rw [Set.not_nonempty_iff_eq_empty] at hne
+    rw [hne]
+    exact MeasurableSet.empty
+
+/-- **Appendix B (repaired statement)** of `arXiv:2502.18908`: if `Q` is a `σ`-finite Borel
+measure on a real normed space `H` assigning measure zero to every finite-dimensional affine
 subspace of `H`, then for every `k ≥ 1` and every finite-dimensional affine subspace `A` of
 `Fin k → H`, `(Measure.pi (fun _ : Fin k ↦ Q)) A = 0`. -/
 theorem measure_pi_eq_zero_of_finiteDimensional_affineSubspace
-    {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H] [SecondCountableTopology H]
+    {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
     [MeasurableSpace H] [BorelSpace H]
     (Q : Measure H) [SigmaFinite Q]
     (hQ : ∀ F : AffineSubspace ℝ H, FiniteDimensional ℝ F.direction → Q (F : Set H) = 0) :
@@ -215,7 +312,7 @@ theorem measure_pi_eq_zero_of_finiteDimensional_affineSubspace
       FiniteDimensional ℝ A.direction →
       Measure.pi (fun _ : Fin k ↦ Q) (A : Set (Fin k → H)) = 0
   | 0, hk, _, _ => by omega
-  | 1, _, A, _ => by
+  | 1, _, A, hA_fin => by
     rw [measure_pi_fin_one_eq_map]
     let constMap : H →ᵃ[ℝ] (Fin 1 → H) :=
       { toFun := fun (x : H) (_ : Fin 1) ↦ x
@@ -225,7 +322,7 @@ theorem measure_pi_eq_zero_of_finiteDimensional_affineSubspace
       measurable_pi_iff.mpr fun _ ↦ measurable_id
     let F : AffineSubspace ℝ H := A.comap constMap
     have hpre : ((fun (x : H) (_ : Fin 1) ↦ x) ⁻¹' (A : Set (Fin 1 → H))) = (F : Set H) := rfl
-    rw [Measure.map_apply hmeas (AffineSubspace.isClosed_of_finiteDimensional A).measurableSet,
+    rw [Measure.map_apply hmeas (measurableSet_of_finiteDimensional_affineSubspace A),
       hpre]
     have hF_dir : F.direction ≤ A.direction.comap constMap.linear := by
       intro v hv
@@ -249,10 +346,8 @@ theorem measure_pi_eq_zero_of_finiteDimensional_affineSubspace
           fun c ↦ hF_dir c.2)
         (fun a b hab ↦ Subtype.ext (hinj (congr_arg Subtype.val hab)))
     exact hQ F hfinF
-  | k + 2, _, A, _ => by
-    have hclosed : IsClosed (A : Set (Fin (k + 2) → H)) :=
-      AffineSubspace.isClosed_of_finiteDimensional A
-    rw [measure_pi_finSucc_apply Q hclosed.measurableSet]
+  | k + 2, _, A, hA_fin => by
+    rw [measure_pi_finSucc_apply Q (measurableSet_of_finiteDimensional_affineSubspace A)]
     have hslice : ∀ y : H,
         Measure.pi (fun _ : Fin (k + 1) ↦ Q)
           {x : Fin (k + 1) → H | Fin.snoc x y ∈ (A : Set (Fin (k + 2) → H))} = 0 := by
@@ -269,11 +364,11 @@ theorem measure_pi_eq_zero_of_finiteDimensional_affineSubspace
     rw [lintegral_congr fun y ↦ hslice y]
     exact lintegral_zero
 
-/-- **Appendix C** of `arXiv:2502.18908`: if `Q` is a `σ`-finite measure on a real vector space `H`
-assigning measure zero to every strict affine subspace of `H`, then for every `k ≥ 1` and every
-measurable strict affine subspace `A` of `Fin k → H`,
+/-- **Appendix C (abstract measurable-space version)**: if `Q` is a `σ`-finite measure on a real
+vector space `H` assigning measure zero to every strict affine subspace of `H`, then for every
+`k ≥ 1` and every measurable strict affine subspace `A` of `Fin k → H`,
 `(Measure.pi (fun _ : Fin k ↦ Q)) A = 0`. -/
-theorem measure_pi_eq_zero_of_strict_affineSubspace
+theorem measure_pi_eq_zero_of_strict_affineSubspace_of_measurable
     {H : Type*} [AddCommGroup H] [Module ℝ H] [MeasurableSpace H]
     (Q : Measure H) [SigmaFinite Q]
     (hQ : ∀ F : AffineSubspace ℝ H, F ≠ ⊤ → Q (F : Set H) = 0) :
@@ -333,9 +428,85 @@ theorem measure_pi_eq_zero_of_strict_affineSubspace
       have hmeas_y : MeasurableSet ((A.comap (snocRightAffineMap y) :
           AffineSubspace ℝ (Fin (k + 1) → H)) : Set (Fin (k + 1) → H)) :=
         (measurable_snocProd.comp (measurable_id.prodMk measurable_const)) hA_meas
-      exact measure_pi_eq_zero_of_strict_affineSubspace Q hQ (by omega)
+      exact measure_pi_eq_zero_of_strict_affineSubspace_of_measurable Q hQ (by omega)
         (A.comap (snocRightAffineMap y)) hmeas_y hy_ne
     exact lintegral_eq_zero_of_ae_eq_zero hae
+
+/-- On any infinite-dimensional real vector space `H`, any measure `Q` vanishing on every strict
+affine subspace of `H` must be the zero measure `Q = 0` (via a countable ascending union of
+proper subspaces obtained by omitting tails of a countably infinite subset of a Hamel basis). -/
+theorem measure_eq_zero_of_strict_affineSubspace_eq_zero
+    {H : Type*} [AddCommGroup H] [Module ℝ H] [MeasurableSpace H]
+    (hH : ¬ FiniteDimensional ℝ H)
+    (Q : Measure H)
+    (hQ : ∀ F : AffineSubspace ℝ H, F ≠ ⊤ → Q (F : Set H) = 0) :
+    Q = 0 := by
+  let b := Module.Basis.ofVectorSpace ℝ H
+  have hinf : Infinite (Module.Basis.ofVectorSpaceIndex ℝ H) := by
+    by_contra hnot
+    have : Finite (Module.Basis.ofVectorSpaceIndex ℝ H) := not_infinite_iff_finite.mp hnot
+    let : Fintype (Module.Basis.ofVectorSpaceIndex ℝ H) := Fintype.ofFinite _
+    exact hH (Module.Finite.of_basis b)
+  let f : ℕ ↪ Module.Basis.ofVectorSpaceIndex ℝ H := Infinite.natEmbedding _
+  let S : ℕ → Set (Module.Basis.ofVectorSpaceIndex ℝ H) :=
+    fun n ↦ {i | ∀ m : ℕ, n ≤ m → i ≠ f m}
+  let W : ℕ → Submodule ℝ H := fun n ↦ Submodule.span ℝ (b '' S n)
+  have hW_ne : ∀ n : ℕ, (W n).toAffineSubspace ≠ ⊤ := by
+    intro n htop
+    have hmem : b (f n) ∈ W n := by
+      change b (f n) ∈ (W n).toAffineSubspace
+      rw [htop]
+      trivial
+    have hnot : b (f n) ∉ W n := by
+      refine b.linearIndependent.notMem_span_image ?_
+      intro hmemS
+      exact hmemS n le_rfl rfl
+    exact hnot hmem
+  have hcover : (⋃ n : ℕ, (W n : Set H)) = Set.univ := by
+    refine Set.eq_univ_of_forall fun x ↦ ?_
+    let s := (b.repr x).support
+    let t := s.preimage f (fun a _ c _ h ↦ f.injective h)
+    let N : ℕ := t.sup id + 1
+    refine Set.mem_iUnion.mpr ⟨N, ?_⟩
+    rw [← b.linearCombination_repr x, Finsupp.linearCombination_apply, Finsupp.sum]
+    refine Submodule.sum_mem (W N) fun i hi ↦ Submodule.smul_mem (W N) _ ?_
+    refine Submodule.subset_span ⟨i, ?_, rfl⟩
+    intro m hm him
+    have hfm : f m ∈ s := him ▸ hi
+    have hm_mem : m ∈ t := Finset.mem_preimage.mpr hfm
+    have hm_le : m ≤ t.sup id := Finset.le_sup (f := id) hm_mem
+    omega
+  have hQ_univ : Q Set.univ = 0 := by
+    rw [← hcover]
+    exact measure_iUnion_null fun n ↦ hQ (W n).toAffineSubspace (hW_ne n)
+  exact Measure.measure_univ_eq_zero.mp hQ_univ
+
+/-- **Appendix C** of `arXiv:2502.18908`: if `Q` is a `σ`-finite Borel measure on a real normed
+space `H` assigning measure zero to every strict affine subspace of `H`, then for every `k ≥ 1`
+and every strict affine subspace `A` of `Fin k → H`, `(Measure.pi (fun _ : Fin k ↦ Q)) A = 0`
+(without any extra `MeasurableSet A` hypothesis). -/
+theorem measure_pi_eq_zero_of_strict_affineSubspace
+    {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
+    [MeasurableSpace H] [BorelSpace H]
+    (Q : Measure H) [SigmaFinite Q]
+    (hQ : ∀ F : AffineSubspace ℝ H, F ≠ ⊤ → Q (F : Set H) = 0) :
+    ∀ {k : ℕ}, 1 ≤ k → ∀ A : AffineSubspace ℝ (Fin k → H),
+      A ≠ ⊤ →
+      Measure.pi (fun _ : Fin k ↦ Q) (A : Set (Fin k → H)) = 0 := by
+  intro k hk A hA_ne
+  by_cases hH : FiniteDimensional ℝ H
+  · have : FiniteDimensional ℝ H := hH
+    have : FiniteDimensional ℝ (Fin k → H) := inferInstance
+    have : FiniteDimensional ℝ A.direction := inferInstance
+    exact measure_pi_eq_zero_of_strict_affineSubspace_of_measurable Q hQ hk A
+      (measurableSet_of_finiteDimensional_affineSubspace A) hA_ne
+  · have hQ0 : Q = 0 := measure_eq_zero_of_strict_affineSubspace_eq_zero hH Q hQ
+    subst hQ0
+    have : Nonempty (Fin k) := ⟨⟨0, hk⟩⟩
+    have hpi_univ : Measure.pi (fun _ : Fin k ↦ (0 : Measure H)) Set.univ = 0 := by
+      rw [Measure.pi_univ]
+      exact Finset.prod_eq_zero (Finset.mem_univ (⟨0, hk⟩ : Fin k)) (by simp)
+    exact measure_mono_null (Set.subset_univ _) hpi_univ
 
 end AffineSlices
 
@@ -516,6 +687,11 @@ noncomputable def l2MomentMeasure (shift : ℕ) :
     @Measure (lp (fun _ : ℕ ↦ ℝ) 2) (borel (lp (fun _ : ℕ ↦ ℝ) 2)) :=
   @Measure.map ℝ (lp (fun _ : ℕ ↦ ℝ) 2) _ (borel _) (l2MomentVec shift)
     (volume.restrict (Set.Icc (0 : ℝ) 1))
+
+theorem l2MomentMeasure_eq_map (shift : ℕ) :
+    let : MeasurableSpace (lp (fun _ : ℕ ↦ ℝ) 2) := borel _
+    l2MomentMeasure shift =
+      Measure.map (l2MomentVec shift) (volume.restrict (Set.Icc (0 : ℝ) 1)) := by rfl
 
 theorem isProbabilityMeasure_l2MomentMeasure (shift : ℕ) :
     @IsProbabilityMeasure _ (borel _) (l2MomentMeasure shift) := by
@@ -751,6 +927,52 @@ theorem appendixB_literal_counterexample {k : ℕ} (hk : 1 ≤ k) :
           measure_mono hsub
 
 end AppendixBCounterexample
+
+section AppendixCWitness
+
+open MeasureTheory
+
+private example :
+    let Q : Measure ℝ := volume.restrict (Set.Icc (0 : ℝ) 1)
+    let A : AffineSubspace ℝ (Fin 2 → ℝ) :=
+      (LinearMap.ker ((LinearMap.proj 0 : (Fin 2 → ℝ) →ₗ[ℝ] ℝ) -
+        LinearMap.proj 1)).toAffineSubspace
+    IsProbabilityMeasure Q ∧ A ≠ ⊤ ∧
+      Measure.pi (fun _ : Fin 2 ↦ Q) (A : Set (Fin 2 → ℝ)) = 0 := by
+  intro Q A
+  have hQ_prob : IsProbabilityMeasure Q := ⟨by simp [Q]⟩
+  have hQ_strict : ∀ F : AffineSubspace ℝ ℝ, F ≠ ⊤ → Q (F : Set ℝ) = 0 := by
+    intro F hF_ne
+    by_cases hne : (F : Set ℝ).Nonempty
+    · obtain ⟨x₀, hx₀⟩ := hne
+      have hdir : F.direction = ⊥ := by
+        by_contra hbot
+        have hne0 : Module.finrank ℝ F.direction ≠ 0 :=
+          fun hz ↦ hbot (Submodule.finrank_eq_zero.mp hz)
+        have hle : Module.finrank ℝ F.direction ≤ 1 := by
+          simpa [Module.finrank_self] using Submodule.finrank_le F.direction
+        have htop_dir : F.direction = ⊤ :=
+          Submodule.eq_top_of_finrank_eq (by rw [Module.finrank_self]; omega)
+        apply hF_ne
+        rw [AffineSubspace.ext_iff, AffineSubspace.top_coe]
+        exact Set.eq_univ_of_forall fun y ↦ by
+          have hy : y -ᵥ x₀ ∈ F.direction := by rw [htop_dir]; trivial
+          simpa using AffineSubspace.vadd_mem_of_mem_direction hy hx₀
+      have hsub : (F : Set ℝ) ⊆ {x₀} := fun y hy ↦ by
+        have hmem : y -ᵥ x₀ ∈ F.direction := AffineSubspace.vsub_mem_direction hy hx₀
+        rw [hdir, Submodule.mem_bot, vsub_eq_zero_iff_eq] at hmem
+        simp [hmem]
+      exact measure_mono_null hsub (by simp [Q])
+    · rw [Set.not_nonempty_iff_eq_empty] at hne
+      rw [hne, measure_empty]
+  have hA_ne : A ≠ ⊤ := by
+    intro htop
+    have hmem : (![1, 0] : Fin 2 → ℝ) ∈ A := by rw [htop]; trivial
+    simp [A] at hmem
+  exact ⟨hQ_prob, hA_ne,
+    measure_pi_eq_zero_of_strict_affineSubspace Q hQ_strict (by omega) A hA_ne⟩
+
+end AppendixCWitness
 
 end
 

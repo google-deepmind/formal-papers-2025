@@ -71,7 +71,7 @@ Bhat, Khan, and Mursaleen (`arXiv:2505.06229v2`), establishing:
 ## Source correspondence
 
 - `AA_AK_MI_Fractal_2026.tex` (`arXiv:2505.06229v2`, Section 6,
-  lines 723–791; note that the kernel $\xi$ from Eq. (`\ref{xi}`) is denoted $\psi$ on
+  lines 723–791; note that the kernel $\xi$ from Eq. (1) is denoted $\psi$ on
   lines 739–743): `Papers.arxiv_2505_06229.uniformPartition` (reused from
   `SigmoidalKernel.lean`), `Papers.arxiv_2505_06229.hermiteKernel`,
   `Papers.arxiv_2505_06229.hermiteWeight`, `Papers.arxiv_2505_06229.fourLayerNNInterpEval`,
@@ -86,7 +86,7 @@ Bhat, Khan, and Mursaleen (`arXiv:2505.06229v2`), establishing:
 
 - **Section 6, Theorem 6.2** (`AA_AK_MI_Fractal_2026.tex`, `arXiv:2505.06229v2`, lines
   742–749): The source states "Let $f, \psi \in C^r[a, b]$ ..." (where $\psi$ denotes the kernel
-  $\xi$ from Eq. (`\ref{xi}`)) without requiring $\xi$ to be $C^r$ at the boundary points
+  $\xi$ from Eq. (1)) without requiring $\xi$ to be $C^r$ at the boundary points
   $\pm 2m$ where $\xi$ is evaluated on $\mathbb{R}$. Because $S_{n,r,\rho}(f, x)$ shifts and
   rescales $\xi$ across $[a, b]$, if $\xi$ is only $C^r$ on $[a, b]$ (for instance, supported on
   $[-2m, 2m]$ with a jump or kink at $\pm 2m$, and $[a, b]$ is disjoint from $[-2m, 2m]$ or does

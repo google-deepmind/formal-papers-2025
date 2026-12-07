@@ -45,12 +45,12 @@ batch budget `M`:
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.03708v1`):
+From `main.tex` (`arXiv:2511.03708v2`):
 
 - Section 3.5 (lines 645–662): monotonicity of `ψ_M^\star` in `d` and `β` via inclusion of the
   allowable `γ`-intervals.
-- Section 6.2 (`\label{prop:monot}`, lines 1941–1952) and Appendix B.2.3
-  (`\label{sec:monot-proof}`, lines 2628–2693): strict decrease `ψ_{M+1}^\star < ψ_M^\star` for
+- Section 6.2 (`Proposition 7`, lines 1941–1952) and Appendix B.2.3
+  (lines 2628–2693): strict decrease `ψ_{M+1}^\star < ψ_M^\star` for
   `M ≤ 4`.
 
 ## Formalization Notes
@@ -59,7 +59,7 @@ From `main.tex` (`arXiv:2511.03708v1`):
   (defined earlier in Appendix B.2 as the inverse-power sum `\sum_{k=0}^{n-1} \gamma_{\max}^{-k}`)
   where the positive-power geometric sum `geomPoly` (`\sum_{k=0}^{n-1} \gamma_{\max}^k`) is
   intended (with `S_{M-2}(\gamma_{\max})` at line 2669 corresponding to
-  `geomPoly (M - 1) (gMax d β)`). Proposition `\ref{prop:monot}` itself holds as stated for all
+  `geomPoly (M - 1) (gMax d β)`). Proposition 7 itself holds as stated for all
   `1 ≤ M ≤ 4`.
 -/
 

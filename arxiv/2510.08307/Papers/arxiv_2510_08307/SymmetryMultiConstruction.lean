@@ -15,9 +15,9 @@ public import Papers.arxiv_2510_08307.SymmetryHamiltonian
 import TauCeti.LinearAlgebra.ExteriorPower.Basic
 
 /-!
-# Multi-Quasi-Hamiltonian Family from `s ≥ 6` Symmetries (`\label{T3}`)
+# Multi-Quasi-Hamiltonian Family from `s ≥ 6` Symmetries (Theorem 3.3)
 
-Formalization of Theorem 3.3 (`\label{T3}`, `main.tex:638-653`) from Section 3 of C. Sardón and
+Formalization of Theorem 3.3 (`main.tex:638-653`) from Section 3 of C. Sardón and
 X. Zhao, *(Quasi) Hamiltonian Systems and Non-Decomposable Poisson Geometry* (`arXiv:2510.08307v1`),
 proved under standard Lean axioms.
 
@@ -34,13 +34,13 @@ nowhere vanishing.
   `removedSymmetryMultiplier`, `rescaledRemovedSymmetryMultivector`.
 - `not_isDecomposable_and_not_isNambuPoisson_removedSymmetryMultivector`,
   `isGeneralizedPoisson_removedSymmetryMultivector`, `lieDeriv_removedSymmetryMultivector`,
+  `hamiltonianVectorFieldOf_and_isConstantOfMotion_removedSymmetryMultivector`,
   `isQuasiGeneralizedHamiltonian_removedSymmetryMultivector`,
   `isGeneralizedPoisson_and_hamiltonian_rescaledRemovedSymmetryMultivector`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2510.08307v1`, Section 3, Theorem 3.3
-  `\label{T3}` `main.tex:638-653`).
+- `main.tex` (`arXiv:2510.08307v1`, Section 3, Theorem 3.3, `main.tex:638-653`).
 -/
 
 public section
@@ -63,8 +63,8 @@ section Definitions
 variable [IsManifold I ∞ M]
 
 /-- The `i`-th reduced `(s - 2)`-multivector field `𝒩_i` (`s = k + 6 ≥ 6`, `i : Fin (k + 2)`
-corresponding to `1 ≤ i ≤ s - 4`, order `k + 4 = s - 2`) of Theorem 3.3 (`\label{T3}`,
-`main.tex:641`), obtained by removing `X_i` from the common prefix `X₁, …, X_{s-4}`. -/
+corresponding to `1 ≤ i ≤ s - 4`, order `k + 4 = s - 2`) of Theorem 3.3 (`main.tex:638-641`),
+obtained by removing `X_i` from the common prefix `X₁, …, X_{s-4}`. -/
 def removedSymmetryMultivector {k : ℕ}
     (Γ : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯)
     (X : Fin (k + 6) → Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯)
@@ -129,7 +129,7 @@ theorem removedSymmetryMultiplier_apply {k : ℕ}
       symmetryMultiplier ((Fin.castAdd 4 i).removeNth X) ((Fin.castAdd 2 i).removeNth h) x := by
   rfl
 
-/-- The rescaled `(s - 2)`-multivector field `𝒥_i` of Theorem 3.3 (`\label{T3}`, `main.tex:649`)
+/-- The rescaled `(s - 2)`-multivector field `𝒥_i` of Theorem 3.3 (`main.tex:649`)
 for `s = k + 6 ≥ 6` and `i : Fin (k + 2)` when `removedSymmetryMultiplier X h i` is nowhere
 vanishing. -/
 def rescaledRemovedSymmetryMultivector {k : ℕ}
@@ -190,7 +190,7 @@ private lemma wedge_cons_removeNth_ne_zero {k : ℕ}
         Fin.removeNth]
   rw [hcomp]; exact hx₀.comp _ Fin.succAbove_right_injective
 
-/-- **Theorem 3.3, non-decomposability (`\label{T3}`, `main.tex:644`)**: for `s = k + 6 ≥ 6` and
+/-- **Theorem 3.3, non-decomposability (`main.tex:644`)**: for `s = k + 6 ≥ 6` and
 `i : Fin (k + 2)`, if `Γ ∧ X₁ ∧ ⋯ ∧ X_s ≢ 0`, then `removedSymmetryMultivector Γ X i` is
 non-decomposable and not Nambu–Poisson. -/
 theorem not_isDecomposable_and_not_isNambuPoisson_removedSymmetryMultivector {k : ℕ}
@@ -205,7 +205,7 @@ theorem not_isDecomposable_and_not_isNambuPoisson_removedSymmetryMultivector {k 
   exact ⟨not_isDecomposable_symmetryMultivector ⟨x₀, hi⟩,
     not_isNambuPoisson_symmetryMultivector ⟨x₀, hi⟩⟩
 
-/-- **Theorem 3.3, generalized `(s - 2)`-Poisson property (`\label{T3}`, `main.tex:639-644`)**:
+/-- **Theorem 3.3, generalized `(s - 2)`-Poisson property (`main.tex:639-644`)**:
 for `s = k + 6 ≥ 6` and every `i : Fin (k + 2)` (`1 ≤ i ≤ s - 4`), under commuting symmetries of
 `Γ`, `removedSymmetryMultivector Γ X i` defines a generalized `(k + 4)`-Poisson structure on `M`. -/
 theorem isGeneralizedPoisson_removedSymmetryMultivector {k : ℕ}
@@ -218,7 +218,7 @@ theorem isGeneralizedPoisson_removedSymmetryMultivector {k : ℕ}
   exact isGeneralizedPoisson_symmetryMultivector
     (IsRelaxedSymmetryFamily.of_commuting (fun _ ↦ hΓ _) (fun _ _ ↦ hXX _ _))
 
-/-- Flow invariance `L_Γ (removedSymmetryMultivector Γ X i) = 0` (`\label{T3}`). -/
+/-- Flow invariance `L_Γ (removedSymmetryMultivector Γ X i) = 0` (`main.tex:638-650`). -/
 theorem lieDeriv_removedSymmetryMultivector {k : ℕ}
     {Γ : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯}
     {X : Fin (k + 6) → Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯}
@@ -226,11 +226,11 @@ theorem lieDeriv_removedSymmetryMultivector {k : ℕ}
     (removedSymmetryMultivector Γ X i).lieDeriv Γ = 0 := by
   rw [removedSymmetryMultivector_def]; exact lieDeriv_symmetryMultivector fun _ ↦ hΓ _
 
-/-- **Theorem 3.3, multi-quasi-Hamiltonian dynamics (`\label{T3}`, `main.tex:643-645`)**: for every
-`i : Fin (k + 2)`, `Γ` is quasi-generalized Hamiltonian with respect to
-`removedSymmetryMultivector Γ X i` and `(h₁, …, ĥ_i, …, h_{s-2})`, and
-`removedSymmetryMultiplier X h i` is a constant of motion of `Γ`. -/
-theorem isQuasiGeneralizedHamiltonian_removedSymmetryMultivector {k : ℕ}
+/-- **Theorem 3.3, contraction and conserved multiplier (`main.tex:643-645`)**:
+for every `i : Fin (k + 2)`, `hamiltonianVectorFieldOf` of `(h₁, …, ĥ_i, …, h_{s-2})` with respect
+to `removedSymmetryMultivector Γ X i` equals `((-1)^{k+3} • removedSymmetryMultiplier X h i) • Γ`,
+and `removedSymmetryMultiplier X h i` is a constant of motion of `Γ`. -/
+theorem hamiltonianVectorFieldOf_and_isConstantOfMotion_removedSymmetryMultivector {k : ℕ}
     {Γ : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯}
     {X : Fin (k + 6) → Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯}
     (hΓ : ∀ j : Fin (k + 6), VectorField.mlieBracket I (X j) Γ = 0)
@@ -238,16 +238,36 @@ theorem isQuasiGeneralizedHamiltonian_removedSymmetryMultivector {k : ℕ}
     (i : Fin (k + 2)) :
     (removedSymmetryMultivector Γ X i).hamiltonianVectorFieldOf ((Fin.castAdd 2 i).removeNth h) =
         (((-1 : ℝ) ^ (k + 3)) • removedSymmetryMultiplier X h i) • Γ ∧
-      (removedSymmetryMultivector Γ X i).IsQuasiGeneralizedHamiltonian Γ ∧
       IsConstantOfMotion Γ (removedSymmetryMultiplier X h i) := by
   rw [removedSymmetryMultivector_def, removedSymmetryMultiplier_def]
   exact ⟨hamiltonianVectorFieldOf_symmetryMultivector Γ _ (fun _ ↦ hh _),
-    isQuasiGeneralizedHamiltonian_symmetryMultivector Γ _
-      (h := (Fin.castAdd 2 i).removeNth h) (fun _ ↦ hh _),
     isConstantOfMotion_symmetryMultiplier (fun _ ↦ hΓ _)
       (h := (Fin.castAdd 2 i).removeNth h) (fun _ ↦ hh _)⟩
 
-/-- **Repaired Theorem 3.3 rescaling (`\label{T3}`, `main.tex:649`)**: for `s = k + 6 ≥ 6` and
+/-- **Theorem 3.3, multi-quasi-Hamiltonian dynamics (`main.tex:643-645`)**: for every
+`i : Fin (k + 2)` such that `removedSymmetryMultiplier X h i` is nonvanishing on an open dense
+subset of the nonempty manifold `M`, `Γ` is quasi-generalized Hamiltonian with respect to
+`removedSymmetryMultivector Γ X i` and `(h₁, …, ĥ_i, …, h_{s-2})`, and
+`removedSymmetryMultiplier X h i` is a constant of motion of `Γ`. -/
+theorem isQuasiGeneralizedHamiltonian_removedSymmetryMultivector [Nonempty M] {k : ℕ}
+    {Γ : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯}
+    {X : Fin (k + 6) → Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯}
+    (hΓ : ∀ j : Fin (k + 6), VectorField.mlieBracket I (X j) Γ = 0)
+    {h : Fin (k + 4) → C^∞⟮I, M; ℝ⟯} (hh : ∀ r : Fin (k + 4), IsConstantOfMotion Γ (h r))
+    (i : Fin (k + 2)) (hdense : Dense {x : M | removedSymmetryMultiplier X h i x ≠ 0}) :
+    (removedSymmetryMultivector Γ X i).hamiltonianVectorFieldOf ((Fin.castAdd 2 i).removeNth h) =
+        (((-1 : ℝ) ^ (k + 3)) • removedSymmetryMultiplier X h i) • Γ ∧
+      (removedSymmetryMultivector Γ X i).IsQuasiGeneralizedHamiltonian Γ ∧
+      IsConstantOfMotion Γ (removedSymmetryMultiplier X h i) := by
+  have hpair :=
+    hamiltonianVectorFieldOf_and_isConstantOfMotion_removedSymmetryMultivector hΓ hh i
+  refine ⟨hpair.1, ?_, hpair.2⟩
+  rw [removedSymmetryMultivector_def]
+  exact isQuasiGeneralizedHamiltonian_symmetryMultivector Γ _
+    (h := (Fin.castAdd 2 i).removeNth h) (fun _ ↦ hh _)
+    (by simpa only [removedSymmetryMultiplier_apply] using hdense)
+
+/-- **Repaired Theorem 3.3 rescaling (`main.tex:649`)**: for `s = k + 6 ≥ 6` and
 `i : Fin (k + 2)`, wherever `removedSymmetryMultiplier X h i` is nowhere vanishing,
 `rescaledRemovedSymmetryMultivector Γ X h i hne` is a non-decomposable generalized `(s - 2)`-Poisson
 structure under which `Γ` is the Hamiltonian vector field of `(h₁, …, ĥ_i, …, h_{s-2})`. -/

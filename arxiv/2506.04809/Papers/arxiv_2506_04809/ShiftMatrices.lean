@@ -284,7 +284,8 @@ theorem paperAlg4WBarS_def {nPsi nW : ℕ} (K : ℕ) (dt c a ρ ny : ℝ) (ψ : 
       (ny * Real.sin (ψ i) + 3 * c₀ * c₂) * lagrangeDeriv1Weights K dt x k / R ^ 3
   else 0 else 0 := rfl
 
-/-- Repaired $\overline{W}^{(0)}_{j,i}$ matching `\eqref{equ:kirchhoff:normal:1}` ($w_k/R_i^3$). -/
+/-- Repaired $\overline{W}^{(0)}_{j,i}$ matching Eq. (15) ($w_k/R_i^3$,
+`Manuscript.tex:501-563`). -/
 @[expose] def repairedAlg4WBar0 {nPsi nW : ℕ} (K : ℕ) (dt c a ρ nz : ℝ) (ψ : Fin nPsi → ℝ)
     (nShift : Fin nPsi → ℕ) : Matrix (Fin nW) (Fin nPsi) ℝ := Matrix.of fun j i ↦
   if nShift i ≤ j.1 then if h2 : j.1 - nShift i ≤ K then
@@ -305,7 +306,8 @@ theorem repairedAlg4WBar0_def {nPsi nW : ℕ} (K : ℕ) (dt c a ρ nz : ℝ) (ψ
       (nz * Real.cos (ψ i) + 3 * c₀ * c₃) * lagrangeDeriv1Weights K dt x k / (R ^ 2 * c) +
       (nz * Real.cos (ψ i) + 3 * c₀ * c₃) * lagrangeInterpWeights K x k / R ^ 3
   else 0 else 0 := rfl
-/-- Repaired $\overline{W}^{(C)}_{j,i}$ matching `\eqref{equ:kirchhoff:normal:1}` ($w_k/R_i^3$). -/
+/-- Repaired $\overline{W}^{(C)}_{j,i}$ matching Eq. (15) ($w_k/R_i^3$,
+`Manuscript.tex:501-563`). -/
 @[expose] def repairedAlg4WBarC {nPsi nW : ℕ} (K : ℕ) (dt c a ρ nx : ℝ) (ψ : Fin nPsi → ℝ)
     (nShift : Fin nPsi → ℕ) : Matrix (Fin nW) (Fin nPsi) ℝ := Matrix.of fun j i ↦
   if nShift i ≤ j.1 then if h2 : j.1 - nShift i ≤ K then
@@ -326,7 +328,8 @@ theorem repairedAlg4WBarC_def {nPsi nW : ℕ} (K : ℕ) (dt c a ρ nx : ℝ) (ψ
       (nx * Real.sin (ψ i) + 3 * c₀ * c₁) * lagrangeDeriv1Weights K dt x k / (R ^ 2 * c) +
       (nx * Real.sin (ψ i) + 3 * c₀ * c₁) * lagrangeInterpWeights K x k / R ^ 3
   else 0 else 0 := rfl
-/-- Repaired $\overline{W}^{(S)}_{j,i}$ matching `\eqref{equ:kirchhoff:normal:1}` ($w_k/R_i^3$). -/
+/-- Repaired $\overline{W}^{(S)}_{j,i}$ matching Eq. (15) ($w_k/R_i^3$,
+`Manuscript.tex:501-563`). -/
 @[expose] def repairedAlg4WBarS {nPsi nW : ℕ} (K : ℕ) (dt c a ρ ny : ℝ) (ψ : Fin nPsi → ℝ)
     (nShift : Fin nPsi → ℕ) : Matrix (Fin nW) (Fin nPsi) ℝ := Matrix.of fun j i ↦
   if nShift i ≤ j.1 then if h2 : j.1 - nShift i ≤ K then
@@ -400,7 +403,8 @@ theorem paperAlg4VBarS_def {nPsi nW : ℕ} (K : ℕ) (dt c a ρ ny : ℝ) (ψ : 
     (-(c₂ * lagrangeDeriv1Weights K dt x k / (R * c) + c₂ * lagrangeInterpWeights K x k / R ^ 3))
   else 0 else 0 := rfl
 
-/-- Repaired $\overline{V}^{(0)}_{j,i}$ matching `\eqref{equ:kirchhoff:normal:1}` ($1/R_i^2$). -/
+/-- Repaired $\overline{V}^{(0)}_{j,i}$ matching Eq. (15) ($1/R_i^2$,
+`Manuscript.tex:501-563`). -/
 @[expose] def repairedAlg4VBar0 {nPsi nW : ℕ} (K : ℕ) (dt c a ρ nz : ℝ) (ψ : Fin nPsi → ℝ)
     (nShift : Fin nPsi → ℕ) : Matrix (Fin nW) (Fin nPsi) ℝ := Matrix.of fun j i ↦
   if nShift i ≤ j.1 then if h2 : j.1 - nShift i ≤ K then
@@ -417,7 +421,8 @@ theorem repairedAlg4VBar0_def {nPsi nW : ℕ} (K : ℕ) (dt c a ρ nz : ℝ) (ψ
     let c₃ := geomFactorF3 a ρ nz (ψ i)
     (-(c₃ * lagrangeDeriv1Weights K dt x k / (R * c) + c₃ * lagrangeInterpWeights K x k / R ^ 2))
   else 0 else 0 := rfl
-/-- Repaired $\overline{V}^{(C)}_{j,i}$ matching `\eqref{equ:kirchhoff:normal:1}` ($1/R_i^2$). -/
+/-- Repaired $\overline{V}^{(C)}_{j,i}$ matching Eq. (15) ($1/R_i^2$,
+`Manuscript.tex:501-563`). -/
 @[expose] def repairedAlg4VBarC {nPsi nW : ℕ} (K : ℕ) (dt c a ρ nx : ℝ) (ψ : Fin nPsi → ℝ)
     (nShift : Fin nPsi → ℕ) : Matrix (Fin nW) (Fin nPsi) ℝ := Matrix.of fun j i ↦
   if nShift i ≤ j.1 then if h2 : j.1 - nShift i ≤ K then
@@ -434,7 +439,8 @@ theorem repairedAlg4VBarC_def {nPsi nW : ℕ} (K : ℕ) (dt c a ρ nx : ℝ) (ψ
     let c₁ := geomFactorF1 a ρ nx (ψ i)
     (-(c₁ * lagrangeDeriv1Weights K dt x k / (R * c) + c₁ * lagrangeInterpWeights K x k / R ^ 2))
   else 0 else 0 := rfl
-/-- Repaired $\overline{V}^{(S)}_{j,i}$ matching `\eqref{equ:kirchhoff:normal:1}` ($1/R_i^2$). -/
+/-- Repaired $\overline{V}^{(S)}_{j,i}$ matching Eq. (15) ($1/R_i^2$,
+`Manuscript.tex:501-563`). -/
 @[expose] def repairedAlg4VBarS {nPsi nW : ℕ} (K : ℕ) (dt c a ρ ny : ℝ) (ψ : Fin nPsi → ℝ)
     (nShift : Fin nPsi → ℕ) : Matrix (Fin nW) (Fin nPsi) ℝ := Matrix.of fun j i ↦
   if nShift i ≤ j.1 then if h2 : j.1 - nShift i ≤ K then
@@ -477,7 +483,7 @@ abbrev alg4VBarS {nPsi nW : ℕ} (K : ℕ) (dt c a ρ ny : ℝ) (ψ : Fin nPsi �
     (nShift : Fin nPsi → ℕ) : Matrix (Fin nW) (Fin nPsi) ℝ :=
   repairedAlg4VBarS K dt c a ρ ny ψ nShift
 
-/-- Counterexample to Algorithm 4 (`\label{alg:matrices}`, lines 1071, 1076, 1081): static
+/-- Counterexample to Algorithm 4 (`Manuscript.tex:1071, 1076, 1081`): static
 unit source $1/R^3$ sum with $\dot{w}_k$ vanishes while repaired $w_k$ gives $(n_z\cos\psi +
 3 c_0 c_3)/R^3 \ne 0$. -/
 theorem errata_alg4_static_source_counterexample (K : ℕ) (dt x R nz ψ c₀ c₃ : ℝ)
@@ -523,7 +529,7 @@ private theorem lagrange_basis_two_rev_zero_deriv2_eval :
     Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_add]
   norm_num
 
-/-- Matrix-level counterexample for Algorithm 4 (`\label{alg:matrices}`, line 1071): at $a = 1$,
+/-- Matrix-level counterexample for Algorithm 4 (`Manuscript.tex:1071`): at $a = 1$,
 $\rho = 2$, $n_z = 1$, $\psi_0 = 0$, $K = 2, \Delta t = c = 1$, row `0` gives `-3` vs. `-2`. -/
 theorem errata_alg4_matrix_static_counterexample :
     (paperAlg4WBar0 (nPsi := 1) (nW := 1) 2 1 1 1 2 1 (fun _ ↦ 0) (fun _ ↦ 0)).mulVec
@@ -559,7 +565,7 @@ theorem errata_alg4_matrix_static_counterexample :
   refine ⟨hpaper, hrep, fun heq ↦ ?_⟩
   have h0 := congrFun heq 0; rw [hpaper, hrep] at h0; norm_num at h0
 
-/-- Counterexample to Algorithm 4 (`\label{alg:matrices}`, lines 1083–1085): printed
+/-- Counterexample to Algorithm 4 (`Manuscript.tex:1083-1085`): printed
 $\overline{V}^{(0,C,S)}_{ji}$ divides $w_k$ by $R_i^3$ instead of $R_i^2$, yielding $-c_3/R^3$
 vs. $-c_3/R^2$ (at $a = 1, \rho = 2, \psi = \pi, n_z = 1$, $1/27 \ne 1/9$). -/
 theorem errata_alg4_vbar_power_counterexample (K : ℕ) (x R c₃ : ℝ)

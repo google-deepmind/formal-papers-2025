@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benoit Cloitre, "A study of a family of
-   self-referential sequences", arXiv:2506.18103 (v1), https://arxiv.org/abs/2506.18103.
+   self-referential sequences", arXiv:2506.18103 (v2), https://arxiv.org/abs/2506.18103.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Algebra.BigOperators.Fin
 # Complete $k$-ary Tree Forests and the Ruskey–Deugau Formula (Section 6.1)
 
 Formalizes Section 6.1 (`ruskey-deugau`) of Benoit Cloitre, *A study of a family of
-self-referential sequences* (`arXiv:2506.18103v1`), proving the Ruskey–Deugau identity
+self-referential sequences* (`arXiv:2506.18103v2`), proving the Ruskey–Deugau identity
 $$S(k + 1, 1, k + 1)(n) = n + k \cdot a_{0,k}(n) \qquad (k \ge 2,\; n \ge 1),$$
 where $a_{0,k}(n)$ is the number of leaves in the canonical greedy forest `greedyKaryForest k n`
 of complete $k$-ary trees with $n$ total nodes. We also prove `canonical_leaves_eq_ruskeyLeafCount`,

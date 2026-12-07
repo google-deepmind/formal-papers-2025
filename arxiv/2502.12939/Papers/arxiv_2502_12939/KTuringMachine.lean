@@ -32,8 +32,11 @@ and a Turing machine over an arbitrary (unordered or ordered) semiring `K`, equi
   supporting writing symbols of `Γ`, constants of `K`, keeping the current cell unchanged (`id`),
   and in-place semiring arithmetic (`a + reg r`, `a * reg r`), storing the current `K`-cell into
   a subset of registers, and shifting the tape left (`σ_l`), right (`σ_r`), or staying in place.
-* Input map `g_I`, output map `g_O`, deterministic execution, halting, time, and space complexity
-  (including the contiguous-interval invariant on visited tape coordinates).
+* Input alphabet `Σ ⊆ (Γ \ {b}) ∪ K` (`inputAlphabet` with `blank_notMem_inputAlphabet`,
+  defaulting to `Σ = K` as used in `lemma:turing` and Section 3), general `Σ`-alphabet input/output
+  and complexity (`inputTapeSigma`, `HasSigmaOutput`, `HaltsWithSigma`, `spaceUsedSigma`,
+  `ComputesSigmaInTimeAndSpace`), plus the `Σ = K` specializations (`inputTape`, `outputMap`,
+  `HaltsWith`, `spaceUsed`, `ComputesInTimeAndSpace`, including the contiguous-interval invariant).
 -/
 
 public section
@@ -140,8 +143,9 @@ end KTMShift
 /-! ### `K`-Turing Machine Definition (`def:KTM`) -/
 
 /-- A `K`-Turing machine (`def:KTM`, `main.tex:558-633`) over semiring `K` with branching mode
-`bo : BranchOrder K`. The tape holds elements of `Γ ⊕ K` (ensuring `Γ ∩ K = ∅`), and the head
-reads and writes coordinate `1` while shifts act on the tape via `σ_l` / `σ_r` / `id`. -/
+`bo : BranchOrder K`. The tape holds elements of `Γ ⊕ K` (ensuring `Γ ∩ K = ∅`), the input
+alphabet `Σ` is an arbitrary subset of `(Γ \ {b}) ∪ K` (defaulting to `K`), and the head reads and
+writes coordinate `1` while shifts act on the tape via `σ_l` / `σ_r` / `id`. -/
 structure KTuringMachine (K : Type u) [Semiring K] (bo : BranchOrder K) where
   /-- Finite set of control states `Q`. -/
   Q : Type
@@ -169,6 +173,12 @@ structure KTuringMachine (K : Type u) [Semiring K] (bo : BranchOrder K) where
   [decEqΓ : DecidableEq Γ]
   /-- Blank symbol `b ∈ Γ`. -/
   blank : Γ
+  /-- Input alphabet `Σ ⊆ (Γ \ {b}) ∪ K` (`main.tex:571`), defaulting to `K`. -/
+  inputAlphabet : Set (Γ ⊕ K) := Set.range Sum.inr
+  /-- The blank symbol `b` is excluded from `Σ` (`main.tex:571`). -/
+  blank_notMem_inputAlphabet : .inl blank ∉ inputAlphabet := by
+    rintro ⟨_, h⟩
+    exact Sum.inr_ne_inl h
   /-- Partial transition function `δ : Q × (Γ ⊕ Bool) ⇀ Q × write × 𝒫(R) × shift`. -/
   delta : Q → (Γ ⊕ Bool) → Option (Q × KTMWrite Γ K R × Finset R × KTMShift)
 
@@ -198,6 +208,7 @@ def inputTape (M : KTuringMachine K bo) (xs : List K) : M.Tape :=
 theorem inputTape_apply_pos (M : KTuringMachine K bo) (xs : List K) {k : ℕ} (hk : k < xs.length) :
     M.inputTape xs ((k : ℤ) + 1) = .inr (xs[k]'hk) := by
   have h1 : 1 ≤ (k : ℤ) + 1 ∧ (k : ℤ) + 1 ≤ (xs.length : ℤ) := by omega
+  let _ := M
   simp only [inputTape, h1, and_self, ↓reduceDIte]
   congr 1
   have hk' : ((k : ℤ) + 1 - 1).toNat = k := by omega
@@ -206,11 +217,13 @@ theorem inputTape_apply_pos (M : KTuringMachine K bo) (xs : List K) {k : ℕ} (h
 theorem inputTape_apply_le_zero (M : KTuringMachine K bo) (xs : List K) {i : ℤ} (hi : i ≤ 0) :
     M.inputTape xs i = .inl M.blank := by
   have h : ¬ (1 ≤ i ∧ i ≤ (xs.length : ℤ)) := by omega
+  let _ := M
   simp only [inputTape, h, ↓reduceDIte]
 
 theorem inputTape_apply_gt (M : KTuringMachine K bo) (xs : List K) {i : ℤ}
     (hi : (xs.length : ℤ) < i) : M.inputTape xs i = .inl M.blank := by
   have h : ¬ (1 ≤ i ∧ i ≤ (xs.length : ℤ)) := by omega
+  let _ := M
   simp only [inputTape, h, ↓reduceDIte]
 
 /-- Length of the output prefix on a `K`-TM tape (`main.tex:630-631`): the number of leading
@@ -246,8 +259,7 @@ def HasKOutput (M : KTuringMachine K bo) (t : M.Tape) (ys : List K) : Prop :=
 theorem hasKOutput_iff (M : KTuringMachine K bo) {t : M.Tape} {ys : List K} :
     M.HasKOutput t ys ↔
       (∀ k : ℕ, (hk : k < ys.length) → t ((k : ℤ) + 1) = .inr (ys[k]'hk)) ∧
-      t ((ys.length : ℤ) + 1) = .inl M.blank :=
-  Iff.rfl
+      t ((ys.length : ℤ) + 1) = .inl M.blank := by rfl
 
 theorem outputLength_of_hasKOutput (M : KTuringMachine K bo) {t : M.Tape} {ys : List K}
     (h : M.HasKOutput t ys) : M.outputLength t = ys.length := by
@@ -371,15 +383,11 @@ noncomputable def stepDelta (M : KTuringMachine K bo) (cfg : M.Config) : ℤ := 
 
 @[simp]
 theorem step_halted (M : KTuringMachine K bo) (regs : M.R → K) (tape : M.Tape) :
-    M.step ⟨none, regs, tape⟩ = ⟨none, regs, tape⟩ := by
-  classical
-  rfl
+    M.step ⟨none, regs, tape⟩ = ⟨none, regs, tape⟩ := by rfl
 
 @[simp]
 theorem stepDelta_halted (M : KTuringMachine K bo) (regs : M.R → K) (tape : M.Tape) :
-    M.stepDelta ⟨none, regs, tape⟩ = 0 := by
-  classical
-  rfl
+    M.stepDelta ⟨none, regs, tape⟩ = 0 := by rfl
 
 theorem step_some_inl (M : KTuringMachine K bo) (cfg : M.Config) {q : M.Q} {g : M.Γ}
     (hq : cfg.state = some q) (hcell : cfg.tape 1 = .inl g) :
@@ -399,6 +407,7 @@ theorem step_some_inl (M : KTuringMachine K bo) (cfg : M.Config) {q : M.Q} {g : 
           | .keep =>
             { state := some q', regs := cfg.regs, tape := sh.apply cfg.tape } := by
   classical
+  let _ := M
   unfold step; rw [hq, hcell]; rfl
 
 theorem stepDelta_some_inl (M : KTuringMachine K bo) (cfg : M.Config) {q : M.Q} {g : M.Γ}
@@ -412,6 +421,7 @@ theorem stepDelta_some_inl (M : KTuringMachine K bo) (cfg : M.Config) {q : M.Q} 
           | .arith _ _ => 0
           | _ => sh.delta := by
   classical
+  let _ := M
   unfold stepDelta; rw [hq, hcell]; rfl
 
 theorem step_some_inr (M : KTuringMachine K bo) (cfg : M.Config) {q : M.Q} {a : K}
@@ -481,13 +491,14 @@ theorem run_succ (M : KTuringMachine K bo) (t : ℕ) (cfg : M.Config) :
 
 theorem run_add (M : KTuringMachine K bo) (t₁ t₂ : ℕ) (cfg : M.Config) :
     M.run (t₁ + t₂) cfg = M.run t₂ (M.run t₁ cfg) := by
+  let _ := M
   unfold run; rw [add_comm, Function.iterate_add_apply]
 
 theorem run_halted (M : KTuringMachine K bo) (t : ℕ) (regs : M.R → K) (tape : M.Tape) :
     M.run t ⟨none, regs, tape⟩ = ⟨none, regs, tape⟩ := by
   induction t with
   | zero => rfl
-  | succ t ih => rw [run_succ, step_halted, ih]
+  | succ t ih => rw [M.run_succ, M.step_halted, ih]
 
 /-! ### Space Tracking and Contiguous-Interval Bounds -/
 
@@ -517,6 +528,7 @@ theorem traceCells_succ (M : KTuringMachine K bo) (t : ℕ) (cfg : M.Config) (po
 
 theorem start_mem_traceCells (M : KTuringMachine K bo) (t : ℕ) (cfg : M.Config) (pos : ℤ) :
     pos + 1 ∈ M.traceCells t cfg pos := by
+  let _ := M
   cases t <;> simp [traceCells]
 
 theorem end_mem_traceCells (M : KTuringMachine K bo) (t : ℕ) (cfg : M.Config) (pos : ℤ) :
@@ -658,8 +670,7 @@ def HaltsWith (M : KTuringMachine K bo) (xs ys : List K) (t : ℕ) : Prop :=
 theorem haltsWith_iff (M : KTuringMachine K bo) {xs ys : List K} {t : ℕ} :
     M.HaltsWith xs ys t ↔
       (M.run t (M.initConfig xs)).state = none ∧
-      M.HasKOutput (M.run t (M.initConfig xs)).tape ys :=
-  Iff.rfl
+      M.HasKOutput (M.run t (M.initConfig xs)).tape ys := by rfl
 
 theorem spaceUsed_le_of_traceCells_subset (M : KTuringMachine K bo) (xs : List K) {t : ℕ}
     {lo hi : ℤ} (hsub : M.traceCells t (M.initConfig xs) 0 ⊆ Finset.Icc lo hi) :
@@ -713,9 +724,253 @@ theorem computesInTimeAndSpace_iff (M : KTuringMachine K bo) {f : List K → Lis
     {t s : ℕ → ℕ} :
     M.ComputesInTimeAndSpace f t s ↔
       ∀ xs : List K,
-        M.HaltsWith xs (f xs) (t xs.length) ∧ M.spaceUsed xs (t xs.length) ≤ s xs.length :=
-  Iff.rfl
+        M.HaltsWith xs (f xs) (t xs.length) ∧ M.spaceUsed xs (t xs.length) ≤ s xs.length := by rfl
+
+/-! ### General Input Alphabet `Σ ⊆ (Γ \ {b}) ∪ K` (`main.tex:571, 628-637`) -/
+
+/-- Type of input symbols `Σ ⊆ (Γ \ {b}) ∪ K` of a `K`-Turing machine (`main.tex:571`). -/
+abbrev InputSym (M : KTuringMachine K bo) : Type u :=
+  { s : M.Γ ⊕ K // s ∈ M.inputAlphabet }
+
+/-- General input tape `g_I(x_1, ..., x_n) = (..., b . x_1, ..., x_n, b, ...)` for `xs : Σ^*`
+(`main.tex:628-629`). -/
+@[expose] def inputTapeSigma (M : KTuringMachine K bo) (xs : List M.InputSym) : M.Tape :=
+  fun i =>
+    if h : 1 ≤ i ∧ i ≤ (xs.length : ℤ) then
+      (xs[(i - 1).toNat]'(by omega)).1
+    else
+      .inl M.blank
+
+theorem inputTapeSigma_apply_pos (M : KTuringMachine K bo) (xs : List M.InputSym) {k : ℕ}
+    (hk : k < xs.length) :
+    M.inputTapeSigma xs ((k : ℤ) + 1) = (xs[k]'hk).1 := by
+  have h1 : 1 ≤ (k : ℤ) + 1 ∧ (k : ℤ) + 1 ≤ (xs.length : ℤ) := by omega
+  let _ := M
+  simp only [inputTapeSigma, h1, and_self, ↓reduceDIte]
+  congr 1
+  have hk' : ((k : ℤ) + 1 - 1).toNat = k := by omega
+  simp only [hk']
+
+theorem inputTapeSigma_apply_le_zero (M : KTuringMachine K bo) (xs : List M.InputSym) {i : ℤ}
+    (hi : i ≤ 0) :
+    M.inputTapeSigma xs i = .inl M.blank := by
+  have h : ¬ (1 ≤ i ∧ i ≤ (xs.length : ℤ)) := by omega
+  let _ := M
+  simp only [inputTapeSigma, h, ↓reduceDIte]
+
+theorem inputTapeSigma_apply_gt (M : KTuringMachine K bo) (xs : List M.InputSym) {i : ℤ}
+    (hi : (xs.length : ℤ) < i) :
+    M.inputTapeSigma xs i = .inl M.blank := by
+  have h : ¬ (1 ≤ i ∧ i ≤ (xs.length : ℤ)) := by omega
+  let _ := M
+  simp only [inputTapeSigma, h, ↓reduceDIte]
+
+/-- Initial configuration on an arbitrary `Σ^*` input (`main.tex:565, 628-629`). -/
+@[expose] def initConfigSigma (M : KTuringMachine K bo) (xs : List M.InputSym) : M.Config where
+  state := some M.q₀
+  regs := fun _ => 0
+  tape := M.inputTapeSigma xs
+
+/-- Predicate stating that a tape's output prefix consists of `Σ`-symbols matching `ys : Σ^*`
+followed by `M.blank` at coordinate `|ys| + 1` (`main.tex:630-632`). -/
+@[expose] def HasSigmaOutput (M : KTuringMachine K bo) (t : M.Tape) (ys : List M.InputSym) :
+    Prop :=
+  (∀ k : ℕ, (hk : k < ys.length) → t ((k : ℤ) + 1) = (ys[k]'hk).1) ∧
+  t ((ys.length : ℤ) + 1) = .inl M.blank
+
+theorem hasSigmaOutput_iff (M : KTuringMachine K bo) {t : M.Tape} {ys : List M.InputSym} :
+    M.HasSigmaOutput t ys ↔
+      (∀ k : ℕ, (hk : k < ys.length) → t ((k : ℤ) + 1) = (ys[k]'hk).1) ∧
+      t ((ys.length : ℤ) + 1) = .inl M.blank := by rfl
+
+theorem outputLength_of_hasSigmaOutput (M : KTuringMachine K bo) {t : M.Tape}
+    {ys : List M.InputSym} (h : M.HasSigmaOutput t ys) :
+    M.outputLength t = ys.length := by
+  rw [M.outputLength_eq_iff ⟨ys.length, h.2⟩]
+  refine ⟨fun k hk => ?_, h.2⟩
+  rw [h.1 k hk]
+  intro heq
+  exact M.blank_notMem_inputAlphabet (heq ▸ (ys[k]'hk).2)
+
+theorem outputSymbols_of_hasSigmaOutput (M : KTuringMachine K bo) {t : M.Tape}
+    {ys : List M.InputSym} (h : M.HasSigmaOutput t ys) :
+    M.outputSymbols t = ys.map Subtype.val := by
+  apply List.ext_getElem
+  · simp [outputSymbols, M.outputLength_of_hasSigmaOutput h]
+  · intro i hi1 hi2
+    simp only [outputSymbols, List.getElem_ofFn, List.getElem_map]
+    exact h.1 i (by simpa using hi2)
+
+/-- Total set of absolute tape coordinates used on `Σ^*` input `xs` within `t` steps. -/
+@[expose] noncomputable def usedCellsSigma (M : KTuringMachine K bo) (xs : List M.InputSym)
+    (t : ℕ) : Finset ℤ :=
+  let finalCfg := M.run t (M.initConfigSigma xs)
+  let finalPos := M.tracePos t (M.initConfigSigma xs) 0
+  let outLen : ℤ := (M.outputLength finalCfg.tape : ℤ)
+  Finset.Icc 1 (xs.length : ℤ) ∪
+    M.traceCells t (M.initConfigSigma xs) 0 ∪
+    Finset.Icc (finalPos + 1) (finalPos + outLen)
+
+theorem usedCellsSigma_eq (M : KTuringMachine K bo) (xs : List M.InputSym) (t : ℕ) :
+    M.usedCellsSigma xs t =
+      Finset.Icc 1 (xs.length : ℤ) ∪
+        M.traceCells t (M.initConfigSigma xs) 0 ∪
+        Finset.Icc (M.tracePos t (M.initConfigSigma xs) 0 + 1)
+          (M.tracePos t (M.initConfigSigma xs) 0 +
+            (M.outputLength (M.run t (M.initConfigSigma xs)).tape : ℤ)) := by rfl
+
+/-- Space used by `M` on `Σ^*` input `xs` within `t` steps (`main.tex:636-637`). -/
+@[expose] noncomputable def spaceUsedSigma (M : KTuringMachine K bo) (xs : List M.InputSym)
+    (t : ℕ) : ℕ :=
+  (M.usedCellsSigma xs t).card
+
+theorem spaceUsedSigma_eq (M : KTuringMachine K bo) (xs : List M.InputSym) (t : ℕ) :
+    M.spaceUsedSigma xs t = (M.usedCellsSigma xs t).card := by rfl
+
+/-- `M` halts on `xs : Σ^*` within `t` steps with `Σ^*`-valued output `ys`. -/
+@[expose] def HaltsWithSigma (M : KTuringMachine K bo) (xs ys : List M.InputSym) (t : ℕ) : Prop :=
+  (M.run t (M.initConfigSigma xs)).state = none ∧
+  M.HasSigmaOutput (M.run t (M.initConfigSigma xs)).tape ys
+
+theorem haltsWithSigma_iff (M : KTuringMachine K bo) {xs ys : List M.InputSym} {t : ℕ} :
+    M.HaltsWithSigma xs ys t ↔
+      (M.run t (M.initConfigSigma xs)).state = none ∧
+      M.HasSigmaOutput (M.run t (M.initConfigSigma xs)).tape ys := by rfl
+
+theorem HaltsWithSigma.mono {M : KTuringMachine K bo} {xs ys : List M.InputSym} {t₁ t₂ : ℕ}
+    (h : M.HaltsWithSigma xs ys t₁) (hle : t₁ ≤ t₂) : M.HaltsWithSigma xs ys t₂ := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hle
+  obtain ⟨hs, ho⟩ := h
+  have hrun : M.run (t₁ + k) (M.initConfigSigma xs) = M.run t₁ (M.initConfigSigma xs) := by
+    rw [run_add]
+    have hcfg : M.run t₁ (M.initConfigSigma xs) =
+        ⟨none, (M.run t₁ (M.initConfigSigma xs)).regs,
+          (M.run t₁ (M.initConfigSigma xs)).tape⟩ :=
+      Config.ext hs rfl rfl
+    rw [hcfg, run_halted]
+  exact ⟨hrun ▸ hs, hrun ▸ ho⟩
+
+/-- `M` computes `f : Σ^* → Σ^*` within time bound `t` and space bound `s`
+(`main.tex:635-637`). -/
+@[expose] def ComputesSigmaInTimeAndSpace (M : KTuringMachine K bo)
+    (f : List M.InputSym → List M.InputSym) (t s : ℕ → ℕ) : Prop :=
+  ∀ xs : List M.InputSym,
+    M.HaltsWithSigma xs (f xs) (t xs.length) ∧
+    M.spaceUsedSigma xs (t xs.length) ≤ s xs.length
+
+theorem computesSigmaInTimeAndSpace_iff (M : KTuringMachine K bo)
+    {f : List M.InputSym → List M.InputSym} {t s : ℕ → ℕ} :
+    M.ComputesSigmaInTimeAndSpace f t s ↔
+      ∀ xs : List M.InputSym,
+        M.HaltsWithSigma xs (f xs) (t xs.length) ∧
+        M.spaceUsedSigma xs (t xs.length) ≤ s xs.length := by rfl
+
+/-- Embed `xs : List K` into `List M.InputSym` whenever `K ⊆ Σ`. -/
+@[expose] def liftKList (M : KTuringMachine K bo) (hK : Set.range Sum.inr ⊆ M.inputAlphabet)
+    (xs : List K) : List M.InputSym :=
+  xs.map fun a => ⟨.inr a, hK ⟨a, rfl⟩⟩
+
+theorem liftKList_eq (M : KTuringMachine K bo) (hK : Set.range Sum.inr ⊆ M.inputAlphabet)
+    (xs : List K) :
+    M.liftKList hK xs = xs.map fun a => ⟨.inr a, hK ⟨a, rfl⟩⟩ := by rfl
+
+@[simp]
+theorem liftKList_length (M : KTuringMachine K bo) (hK : Set.range Sum.inr ⊆ M.inputAlphabet)
+    (xs : List K) : (M.liftKList hK xs).length = xs.length := by
+  let _ := M
+  exact List.length_map _
+
+theorem inputTapeSigma_liftKList (M : KTuringMachine K bo)
+    (hK : Set.range Sum.inr ⊆ M.inputAlphabet) (xs : List K) :
+    M.inputTapeSigma (M.liftKList hK xs) = M.inputTape xs := by
+  let _ := M
+  funext i
+  simp only [inputTapeSigma, inputTape, liftKList, List.length_map]
+  split_ifs with h <;> simp
+
+theorem initConfigSigma_liftKList (M : KTuringMachine K bo)
+    (hK : Set.range Sum.inr ⊆ M.inputAlphabet) (xs : List K) :
+    M.initConfigSigma (M.liftKList hK xs) = M.initConfig xs := by
+  let _ := M
+  ext <;> simp [initConfigSigma, initConfig, inputTapeSigma_liftKList]
+
+theorem hasSigmaOutput_liftKList_iff (M : KTuringMachine K bo)
+    (hK : Set.range Sum.inr ⊆ M.inputAlphabet) (t : M.Tape) (ys : List K) :
+    M.HasSigmaOutput t (M.liftKList hK ys) ↔ M.HasKOutput t ys := by
+  let _ := M
+  simp [HasSigmaOutput, HasKOutput, liftKList]
+
+theorem haltsWithSigma_liftKList_iff (M : KTuringMachine K bo)
+    (hK : Set.range Sum.inr ⊆ M.inputAlphabet) (xs ys : List K) (t : ℕ) :
+    M.HaltsWithSigma (M.liftKList hK xs) (M.liftKList hK ys) t ↔ M.HaltsWith xs ys t := by
+  let _ := M
+  simp [HaltsWithSigma, HaltsWith, initConfigSigma_liftKList, hasSigmaOutput_liftKList_iff]
+
+theorem spaceUsedSigma_liftKList (M : KTuringMachine K bo)
+    (hK : Set.range Sum.inr ⊆ M.inputAlphabet) (xs : List K) (t : ℕ) :
+    M.spaceUsedSigma (M.liftKList hK xs) t = M.spaceUsed xs t := by
+  let _ := M
+  simp [spaceUsedSigma, usedCellsSigma, spaceUsed, usedCells, initConfigSigma_liftKList]
 
 end KTuringMachine
+
+/-- Non-vacuity witness of a `K`-TM with mixed input alphabet `Σ ⊆ (Γ \ {b}) ∪ K` containing a
+non-blank symbol of `Γ \ {b}` (`true : Bool`) alongside `K = ℕ`, computing the identity on `Σ^*`. -/
+example :
+    ∃ (M : KTuringMachine ℕ .unordered),
+      (∃ g : M.Γ, g ≠ M.blank ∧ .inl g ∈ M.inputAlphabet) ∧
+      (.inr 0 ∈ M.inputAlphabet) ∧
+      M.ComputesSigmaInTimeAndSpace id (fun _ => 1) (fun n => max n 1) := by
+  let M : KTuringMachine ℕ .unordered :=
+    { Q := Unit
+      q₀ := ()
+      R := Unit
+      branchPred := fun _ => (.eq, ())
+      branchPred_allowed := fun _ => by simp
+      Γ := Bool
+      blank := false
+      inputAlphabet := {.inl true} ∪ Set.range Sum.inr
+      blank_notMem_inputAlphabet := by
+        rintro (h | ⟨_, h⟩)
+        · exact Bool.false_ne_true (Sum.inl.inj h)
+        · exact Sum.inr_ne_inl h
+      delta := fun _ _ => none }
+  refine ⟨M, ⟨true, by decide, Or.inl rfl⟩, Or.inr ⟨0, rfl⟩, fun xs => ?_⟩
+  have hrun : M.run 1 (M.initConfigSigma xs) =
+      ⟨none, fun _ => 0, M.inputTapeSigma xs⟩ := by
+    rw [KTuringMachine.run_succ, KTuringMachine.run_zero]
+    rcases h1 : M.inputTapeSigma xs 1 with g | a
+    · rw [M.step_some_inl _ rfl h1]; rfl
+    · rw [M.step_some_inr _ rfl h1]; rfl
+  have hpos : M.tracePos 1 (M.initConfigSigma xs) 0 = 0 := by
+    rw [KTuringMachine.tracePos_succ, KTuringMachine.tracePos_zero]
+    rcases h1 : M.inputTapeSigma xs 1 with g | a
+    · rw [M.stepDelta_some_inl _ rfl h1]; rfl
+    · rw [M.stepDelta_some_inr _ rfl h1]; rfl
+  have hcells : M.traceCells 1 (M.initConfigSigma xs) 0 = {1} := by
+    rw [KTuringMachine.traceCells_succ, KTuringMachine.traceCells_zero]
+    rcases h1 : M.inputTapeSigma xs 1 with g | a
+    · rw [M.stepDelta_some_inl _ rfl h1]
+      simp [M]
+    · rw [M.stepDelta_some_inr _ rfl h1]
+      simp [M]
+  have hout : M.HasSigmaOutput (M.inputTapeSigma xs) xs := by
+    refine ⟨fun k hk => ?_, ?_⟩
+    · have h : 1 ≤ (k : ℤ) + 1 ∧ (k : ℤ) + 1 ≤ (xs.length : ℤ) := by omega
+      simp [KTuringMachine.inputTapeSigma, h]
+    · simp [KTuringMachine.inputTapeSigma]
+  refine ⟨⟨by simp [hrun], by simp [hrun, hout]⟩, ?_⟩
+  have houtLen : M.outputLength (M.inputTapeSigma xs) = xs.length :=
+    M.outputLength_of_hasSigmaOutput hout
+  have hsub : M.usedCellsSigma xs 1 ⊆ Finset.Icc 1 (max (xs.length : ℤ) 1) := by
+    intro z hz
+    simp only [KTuringMachine.usedCellsSigma, hrun, hpos, houtLen, hcells,
+      Finset.mem_union, Finset.mem_Icc, Finset.mem_singleton] at hz ⊢
+    rcases hz with (⟨h1, h2⟩ | rfl) | ⟨h1, h2⟩ <;> omega
+  have hcard : (M.usedCellsSigma xs 1).card ≤ (Finset.Icc 1 (max (xs.length : ℤ) 1)).card :=
+    Finset.card_le_card hsub
+  rw [Int.card_Icc] at hcard
+  change (M.usedCellsSigma xs 1).card ≤ max xs.length 1
+  omega
 
 end Papers.arxiv_2502_12939

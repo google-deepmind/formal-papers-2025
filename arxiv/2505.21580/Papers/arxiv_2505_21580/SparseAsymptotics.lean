@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anum Fatima, Gesine Reinert, "A Pure
    Hypothesis Test for Inhomogeneous Random Graph Models Based on a Kernelised Stein
-   Discrepancy", arXiv:2505.21580 (v1), https://arxiv.org/abs/2505.21580. Original paper
+   Discrepancy", arXiv:2505.21580 (v3), https://arxiv.org/abs/2505.21580. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ asymptotic normality of the standardized `IRG-gKSS²` statistic across sparse (`
 dense regimes as the expected number of edges diverges, and the Kolmogorov–Smirnov normal
 approximation bounds and convergence from Anum Fatima and Gesine Reinert, *A Pure Hypothesis Test
 for Inhomogeneous Random Graph Models Based on a Kernelised Stein Discrepancy*
-(`arXiv:2505.21580v1`).
+(`arXiv:2505.21580v3`).
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ for Inhomogeneous Random Graph Models Based on a Kernelised Stein Discrepancy*
 
 ## Source correspondence
 
-`Paper_arXiv.tex` (`arXiv:2505.21580v1`):
+`Paper_arXiv.tex` (`arXiv:2505.21580v3`):
 - Section 5 Remark 5.3(1) (`\label{rem:sssparse}`, line 437) and Section A Remark A.1
   (`\label{rem:sparsetoo}`, lines 651–664):
   `wassersteinEDist_irgStandardizedGKSSSq_sparse_le_of_bounds`,

@@ -32,7 +32,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Quantile Identity, Inverse Bijection, Regularity, and PDEs for Limiting Radial Laws
 
 Formalization of Theorem `\label{main}` Parts 2–5 from
-`Dynamicsofrootsets.tex` (`arXiv:2506.06263v1`):
+`Dynamicsofrootsets.tex` (`arXiv:2506.06263v2`):
 
 - **Part 2** (`limitingRadialLaw_scaled_quantile_eq`, `\eqref{eqquantiles}`):
   $q_{(1-t)\nu_t}(x) = x \, q_{\nu_0}(x + t) / (x + t)$ for $0 \le t < 1$ and $0 \le x \le 1 - t$.

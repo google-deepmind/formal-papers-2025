@@ -73,10 +73,12 @@ simulation of `M`. -/
   2 * (10 + Fintype.card M.Γ + Fintype.card M.R)
 
 theorem simBlockWidth_ge (M : KTuringMachine K bo) : 20 ≤ simBlockWidth M := by
-  unfold simBlockWidth; omega
+  rw [show simBlockWidth M = 2 * (10 + Fintype.card M.Γ + Fintype.card M.R) from rfl]
+  omega
 
 theorem simBlockWidth_even (M : KTuringMachine K bo) : simBlockWidth M % 2 = 0 := by
-  unfold simBlockWidth; omega
+  rw [show simBlockWidth M = 2 * (10 + Fintype.card M.Γ + Fintype.card M.R) from rfl]
+  omega
 
 /-- Relative offset `6 + k` of the one-hot indicator for symbol `k : Fin |Γ|`. -/
 @[expose] def symOff (k : ℕ) : ℤ := (6 + k : ℕ)
@@ -125,6 +127,7 @@ theorem blockCellVal_of_ge (M : KTuringMachine K bo) (cfg : M.Config) (j : ℤ) 
     (ho : 6 + Fintype.card M.Γ + Fintype.card M.R ≤ o) :
     blockCellVal M cfg j o = 0 := by
   classical
+  let _ := M
   unfold blockCellVal
   split_ifs <;> first | rfl | omega
 
@@ -134,6 +137,7 @@ theorem blockCellVal_of_tape_inr (M : KTuringMachine K bo) (cfg : M.Config) (j :
       o < 6 + Fintype.card M.Γ + Fintype.card M.R)) :
     blockCellVal M cfg j o = if o = 3 ∨ o = 4 then 1 else if o = 5 then a else 0 := by
   classical
+  let _ := M
   unfold blockCellVal; rw [h]
   split_ifs <;> first | rfl | omega
 
@@ -143,6 +147,7 @@ theorem blockCellVal_of_tape_blank (M : KTuringMachine K bo) (cfg : M.Config) (j
       o < 6 + Fintype.card M.Γ + Fintype.card M.R)) :
     blockCellVal M cfg j o = 0 := by
   classical
+  let _ := M
   unfold blockCellVal; rw [h]
   simp only [ne_eq, not_true_eq_false, false_and, ↓reduceIte]
   split_ifs <;> first | rfl | omega
@@ -151,6 +156,7 @@ theorem blockCellVal_of_regs_zero_inr (M : KTuringMachine K bo) (cfg : M.Config)
     (h : cfg.tape j = .inr a) (hregs : ∀ r, cfg.regs r = 0) (o : ℕ) :
     blockCellVal M cfg j o = if o = 3 ∨ o = 4 then 1 else if o = 5 then a else 0 := by
   classical
+  let _ := M
   unfold blockCellVal; rw [h]
   split_ifs <;> first | rfl | omega | simp [hregs]
 
@@ -158,17 +164,22 @@ theorem blockCellVal_of_regs_zero_blank (M : KTuringMachine K bo) (cfg : M.Confi
     (h : cfg.tape j = .inl M.blank) (hregs : ∀ r, cfg.regs r = 0) (o : ℕ) :
     blockCellVal M cfg j o = 0 := by
   classical
+  let _ := M
   unfold blockCellVal; rw [h]
   simp only [ne_eq, not_true_eq_false, false_and, ↓reduceIte]
   split_ifs <;> simp [hregs]
 
 theorem blockCellVal_four (M : KTuringMachine K bo) (cfg : M.Config) (j : ℤ) :
     blockCellVal M cfg j 4 = match cfg.tape j with | .inl _ => 0 | .inr _ => 1 := by
-  classical simp [blockCellVal]
+  classical
+  let _ := M
+  simp [blockCellVal]
 
 theorem blockCellVal_five (M : KTuringMachine K bo) (cfg : M.Config) (j : ℤ) :
     blockCellVal M cfg j 5 = match cfg.tape j with | .inl _ => 0 | .inr a => a := by
-  classical simp [blockCellVal]
+  classical
+  let _ := M
+  simp [blockCellVal]
 
 theorem blockCellVal_sym (M : KTuringMachine K bo) (cfg : M.Config) (j : ℤ) {o : ℕ}
     (h1 : 6 ≤ o) (h2 : o < 6 + Fintype.card M.Γ) :
@@ -216,7 +227,8 @@ blocks (block `j` occupies coordinates `B * (j - 1) + 1 .. B * (j - 1) + B`). -/
 theorem simTape_cell1 (M : KTuringMachine K bo) {cfg : M.Config} {x : Tape K}
     (hx : SimTape M cfg x) {o : ℕ} (ho1 : 1 ≤ o) (ho2 : o ≤ simBlockWidth M) :
     x (o : ℤ) = blockCellVal M cfg 1 o := by
-  simpa using hx 1 o ho1 ho2
+  simpa using
+    (hx 1 o ho1 ho2 : x ((simBlockWidth M : ℤ) * (1 - 1) + (o : ℤ)) = blockCellVal M cfg 1 o)
 
 theorem simTape_scr1 (M : KTuringMachine K bo) {cfg : M.Config} {x : Tape K}
     (hx : SimTape M cfg x) : x 1 = 0 := by
@@ -722,6 +734,7 @@ private theorem foldCompOps_regShiftOps_move (M : KTuringMachine K bo) (d : ℤ)
 theorem ktmNextCell_arith_inr (M : KTuringMachine K bo) (cfg : M.Config) (aop : KTMArithOp)
     (rArg : M.R) {a : K} (h : cfg.tape 1 = .inr a) :
     ktmNextCell M cfg (.arith aop rArg) = .inr (aop.apply a (cfg.regs rArg)) := by
+  let _ := M
   simp [ktmNextCell, h]
 
 /-- Register valuation produced by `regSet` on top of `cfg`. -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yufeng Yang, Yi Zhou, Zhaosong Lu, "Nested
    Stochastic Algorithm for Generalized Sinkhorn distance-Regularized Distributionally Robust
-   Optimization", arXiv:2503.22923v1, https://arxiv.org/abs/2503.22923v1. Original paper
+   Optimization", arXiv:2503.22923v2, https://arxiv.org/abs/2503.22923v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.MeasureTheory.OptimalTransport.Disintegration
 # Kernel Disintegration and Weak Duality for Generalized Sinkhorn DRO
 
 Measure disintegration tools for `InformationTheory.fDiv`, Radon–Nikodym density calculus,
-Fenchel–Young bounds, and inner and outer weak duality (`arXiv:2503.22923v1`, Theorem
+Fenchel–Young bounds, and inner and outer weak duality (`arXiv:2503.22923v2`, Theorem
 `\ref{thm: dual formulation}`, Eq. `\eqref{dual2}`) under standard Lean axioms.
 
 ## Main declarations
@@ -47,7 +47,7 @@ Fenchel–Young bounds, and inner and outer weak duality (`arXiv:2503.22923v1`, 
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2503.22923v1`):
+From `main.tex` (`arXiv:2503.22923v2`):
 
 * Theorem `\ref{thm: dual formulation}`, Eq. `\eqref{dual2}` (weak duality direction):
   `innerPrimalSup_le_dualPsi`, `sinkhornPrimalValue_le_dualOuterObj`.

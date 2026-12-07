@@ -1,5 +1,7 @@
 # Secant Line Search for Frank-Wolfe Algorithms (`arXiv:2501.18775`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The following statement discrepancies were identified in `secant_linesearch.tex` (`arXiv:2501.18775`, dated 2025-06-10) during formalization. Each entry includes a compiling Lean counterexample on genuine carriers satisfying the paper's stated assumptions and the corresponding repaired formalization.
@@ -37,7 +39,7 @@ The following statement discrepancies were identified in `secant_linesearch.tex`
 - **Title**: *Secant Line Search for Frank-Wolfe Algorithms*
 - **Authors**: Deborah Hendrych, Sebastian Pokutta, Mathieu Besançon, and David Martínez-Rubio
 - **Copyright**: Copyright © 2025 the author(s), retained under CC BY 4.0
-- **Source**: [`https://arxiv.org/abs/2501.18775`](https://arxiv.org/abs/2501.18775) (`arXiv:2501.18775`, dated 2025-06-10; compiled source `secant_linesearch.tex`)
+- **Source**: [`https://arxiv.org/abs/2501.18775`](https://arxiv.org/abs/2501.18775) (`arXiv:2501.18775v2`, dated 2025-06-10; compiled source `secant_linesearch.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), [`https://creativecommons.org/licenses/by/4.0/`](https://creativecommons.org/licenses/by/4.0/) (legal code: [`https://creativecommons.org/licenses/by/4.0/legalcode`](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source work and this adaptation are provided as-is without warranties of any kind (see Section 5 of CC BY 4.0 at [`https://creativecommons.org/licenses/by/4.0/legalcode`](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: This Lean 4 formalization ([`Papers/arxiv-2501.18775.lean`](Papers/arxiv_2501_18775/), the Lean modules under `Papers/arxiv-2501.18775/`, and `README.md`) is an AI-generated adapted work translating the mathematical definitions, theorem statements, and proofs of the source preprint into Lean 4, including explicit repairs and counterexamples documented in `## Formalization Notes`. No endorsement by or affiliation with the original authors or copyright holders is implied.

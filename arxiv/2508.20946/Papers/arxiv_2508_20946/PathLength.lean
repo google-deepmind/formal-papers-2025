@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rajat Adak, L. Sunil Chandran,
-   "Localization: A Framework to Generalize Extremal Graph Problems", arXiv:2508.20946v2,
+   "Localization: A Framework to Generalize Extremal Graph Problems", arXiv:2508.20946v4,
    https://arxiv.org/abs/2508.20946. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -70,11 +70,11 @@ edge-bounded clique theorem (Theorem 5) together with a concrete counterexample 
 Corresponds to Section 1 (Theorem 5), Section 2 (`p(e)` and Theorem 10), Section 2.1
 ("From Theorem 10 to Theorem 5"), and Section 3.5 (Lemma 3, Claims 1–4, and the inductive proof
 of Theorem 10) of Rajat Adak and L. Sunil Chandran, *Localization: A Framework to Generalize
-Extremal Graph Problems*, `arXiv:2508.20946v2`.
+Extremal Graph Problems*, `arXiv:2508.20946v4`.
 
 ## Formalization notes
 
-1. In Theorem 5 (`arXiv:2508.20946v2`), the bound requires $2 \le r$ so $\binom{r}{2} \ne 0$,
+1. In Theorem 5 (`arXiv:2508.20946v4`), the bound requires $2 \le r$ so $\binom{r}{2} \ne 0$,
    and the equality characterization omits the $r < t$ regime: when $r < t$, both $N(G, K_t)$ and
    $\frac{m}{\binom{r}{2}}\binom{r}{t}$ vanish for every $P_{r+1}$-free graph, so equality holds
    without $G$ being a disjoint union of copies of $K_r$ and isolated vertices

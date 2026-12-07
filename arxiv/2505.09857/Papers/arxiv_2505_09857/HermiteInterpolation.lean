@@ -22,11 +22,11 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 # Two-Point Obreshkov–Hermite Interpolation, Quadrature, and Remainder Theory
 
 Obreshkov–Hermite coefficients `c_j^{pq} = \binom{p}{j} / \binom{p + q}{j}` and their exact bridge
-to `Polynomial.padeExpOmega`, the Darboux–Obreshkov Peano integral remainder identity, polynomial
-exactness through degree `p + q`, the Euler Beta integral and sharp `O(|Δt|^{p+q+1})` local
-truncation error bound, and explicit two-point generalized Lagrange (Hermite) basis polynomials
-`\lagP_{0,j}, \lagP_{1,j}` on `[0, 1]` and `[t₀, t₀ + Δt]` with uniqueness in
-`Polynomial.degreeLT ℝ (p + q)` and exact quadrature weights.
+to `PaperLib.NumericalAnalysis.Approximation.padeExpOmega`, the Darboux–Obreshkov Peano integral
+remainder identity, polynomial exactness through degree `p + q`, the Euler Beta integral and sharp
+`O(|Δt|^{p+q+1})` local truncation error bound, and explicit two-point generalized Lagrange
+(Hermite) basis polynomials `\lagP_{0,j}, \lagP_{1,j}` on `[0, 1]` and `[t₀, t₀ + Δt]` with
+uniqueness in `Polynomial.degreeLT ℝ (p + q)` and exact quadrature weights.
 
 ## Main declarations
 * `hermiteCoeff`, `hermiteCoeff_eq_factorial_div`, `hermiteCoeff_div_factorial_eq_padeExpOmega`:
@@ -42,7 +42,7 @@ truncation error bound, and explicit two-point generalized Lagrange (Hermite) ba
   integrals.
 
 ## Source correspondence
-Corresponds to Section 3.1 (`\label{eq:the_method}`, lines 379–402) of `arXiv:2505.09857`
+Corresponds to Section 3.1 (Eq. (12), lines 379–402) of `arXiv:2505.09857`
 (`revised_manuscript.tex`):
 * `hermiteCoeff`, `hermiteCoeff_pos`, `hermiteCoeff_eq_factorial_div`,
   `hermiteCoeff_div_factorial_eq_padeExpOmega`.
@@ -53,7 +53,7 @@ Corresponds to Section 3.1 (`\label{eq:the_method}`, lines 379–402) of `arXiv:
   `hermite_interpolant_unique`, `integral_hermiteBasisLeft`, `integral_hermiteBasisRight`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open scoped Nat Polynomial
@@ -67,7 +67,7 @@ def hermiteCoeff (p q j : ℕ) : ℝ := (p.choose j : ℝ) / ((p + q).choose j :
 
 /-- Definitional expansion of `hermiteCoeff`. -/
 theorem hermiteCoeff_def (p q j : ℕ) :
-    hermiteCoeff p q j = (p.choose j : ℝ) / ((p + q).choose j : ℝ) := rfl
+    hermiteCoeff p q j = (p.choose j : ℝ) / ((p + q).choose j : ℝ) := by rfl
 
 @[simp, grind =] theorem hermiteCoeff_zero_right (p q : ℕ) : hermiteCoeff p q 0 = 1 := by
   simp [hermiteCoeff_def]
@@ -98,10 +98,11 @@ theorem hermiteCoeff_eq_factorial_div {p q j : ℕ} (hj : j ≤ p) :
   have hf2 : ((p - j)! : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
   rw [hermiteCoeff_def]; push_cast; field_simp [hch, hf1, hf2]; rw [← hp, ← hpq]; ring
 
-/-- Exact bridge `c_j^{pq} / j! = Polynomial.padeExpOmega q p j` for all `p, q, j : ℕ`. -/
+/-- Exact bridge `c_j^{pq} / j! = PaperLib.NumericalAnalysis.Approximation.padeExpOmega q p j`. -/
 theorem hermiteCoeff_div_factorial_eq_padeExpOmega (p q j : ℕ) :
-    hermiteCoeff p q j / (j ! : ℝ) = (Polynomial.padeExpOmega q p j : ℝ) := by
-  rw [Polynomial.padeExpOmega_def]
+    hermiteCoeff p q j / (j ! : ℝ) =
+      (PaperLib.NumericalAnalysis.Approximation.padeExpOmega q p j : ℝ) := by
+  rw [PaperLib.NumericalAnalysis.Approximation.padeExpOmega_def]
   split_ifs with hj
   · have hp : (p.choose j : ℝ) * (j ! : ℝ) * ((p - j)! : ℝ) = (p ! : ℝ) := by
       exact_mod_cast Nat.choose_mul_factorial_mul_factorial hj
@@ -262,7 +263,8 @@ lemma darboux_kernel_eval_zero (p q j : ℕ) (hj : j ≤ p + q) :
       rw [← pow_add, show p + q - j + (p - j) = 2 * (p - j) + q by omega, pow_add, pow_mul]
       norm_num
     rw [show p + q - j - q = p - j by omega, Nat.choose_symm hjp,
-      hermiteCoeff_div_factorial_eq_padeExpOmega, Polynomial.padeExpOmega_def, ite_eq_left hjp,
+      hermiteCoeff_div_factorial_eq_padeExpOmega,
+      PaperLib.NumericalAnalysis.Approximation.padeExpOmega_def, ite_eq_left hjp,
       show q + p = p + q by omega]
     push_cast; rw [← hsign]; ring
   · rw [ite_eq_right (by omega), ite_eq_right hjp]; ring
@@ -568,7 +570,7 @@ def unitHermiteBasisLeft (p q j : ℕ) : ℝ[X] :=
 theorem unitHermiteBasisLeft_def (p q j : ℕ) :
     unitHermiteBasisLeft p q j =
       Polynomial.C ((j ! : ℝ)⁻¹) * Polynomial.X ^ j * (1 - Polynomial.X) ^ q *
-        polyTruncLT (p - j) ((∑ k ∈ Finset.range (p - j), (Polynomial.X : ℝ[X]) ^ k) ^ q) := rfl
+        polyTruncLT (p - j) ((∑ k ∈ Finset.range (p - j), (Polynomial.X : ℝ[X]) ^ k) ^ q) := by rfl
 
 /-- Right generalized Lagrange (two-point Hermite) basis polynomial `\lagP_{1,j}` on `[0, 1]` of
 degree `< p + q`. -/
@@ -578,7 +580,7 @@ def unitHermiteBasisRight (p q j : ℕ) : ℝ[X] :=
 /-- Definitional expansion of `unitHermiteBasisRight`. -/
 theorem unitHermiteBasisRight_def (p q j : ℕ) :
     unitHermiteBasisRight p q j =
-      Polynomial.C ((-1 : ℝ) ^ j) * (unitHermiteBasisLeft q p j).comp (1 - Polynomial.X) := rfl
+      Polynomial.C ((-1 : ℝ) ^ j) * (unitHermiteBasisLeft q p j).comp (1 - Polynomial.X) := by rfl
 
 /-- `unitHermiteBasisLeft p q j` belongs to `Polynomial.degreeLT ℝ (p + q)`. -/
 theorem unitHermiteBasisLeft_mem_degreeLT (p q j : ℕ) :
@@ -587,7 +589,7 @@ theorem unitHermiteBasisLeft_mem_degreeLT (p q j : ℕ) :
   by_cases hjp : j < p
   · set T := polyTruncLT (p - j) ((∑ m ∈ Finset.range (p - j), (Polynomial.X : ℝ[X]) ^ m) ^ q)
     have hL_eq : unitHermiteBasisLeft p q j =
-        Polynomial.C ((j ! : ℝ)⁻¹) * Polynomial.X ^ j * (1 - Polynomial.X) ^ q * T := rfl
+        Polynomial.C ((j ! : ℝ)⁻¹) * Polynomial.X ^ j * (1 - Polynomial.X) ^ q * T := by rfl
     rw [hL_eq]
     have hT : T.degree < ((p - j : ℕ) : WithBot ℕ) := degree_polyTruncLT_lt (p - j) _
     have hpref : (Polynomial.C ((j ! : ℝ)⁻¹) * Polynomial.X ^ j *
@@ -787,7 +789,7 @@ def hermiteBasisLeft (p q j : ℕ) (t₀ Δt : ℝ) : ℝ[X] :=
 theorem hermiteBasisLeft_def (p q j : ℕ) (t₀ Δt : ℝ) :
     hermiteBasisLeft p q j t₀ Δt =
       Polynomial.C (Δt ^ j) * (unitHermiteBasisLeft p q j).comp
-        (Polynomial.C (-t₀ / Δt) + Polynomial.C Δt⁻¹ * Polynomial.X) := rfl
+        (Polynomial.C (-t₀ / Δt) + Polynomial.C Δt⁻¹ * Polynomial.X) := by rfl
 
 /-- Affine-rescaled right generalized Lagrange polynomial `\lagP_{1,j}` on `[t₀, t₀ + Δt]`. -/
 def hermiteBasisRight (p q j : ℕ) (t₀ Δt : ℝ) : ℝ[X] :=
@@ -798,7 +800,7 @@ def hermiteBasisRight (p q j : ℕ) (t₀ Δt : ℝ) : ℝ[X] :=
 theorem hermiteBasisRight_def (p q j : ℕ) (t₀ Δt : ℝ) :
     hermiteBasisRight p q j t₀ Δt =
       Polynomial.C (Δt ^ j) * (unitHermiteBasisRight p q j).comp
-        (Polynomial.C (-t₀ / Δt) + Polynomial.C Δt⁻¹ * Polynomial.X) := rfl
+        (Polynomial.C (-t₀ / Δt) + Polynomial.C Δt⁻¹ * Polynomial.X) := by rfl
 
 /-- `hermiteBasisLeft p q j t₀ Δt` has degree `< p + q`. -/
 theorem hermiteBasisLeft_mem_degreeLT (p q j : ℕ) (t₀ Δt : ℝ) :

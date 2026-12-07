@@ -41,11 +41,11 @@ and trivial nebentypus `f.χ = 1`.
 Formalizes Section 5 (even indices $n = 0, 2, 4$) of Creech, Hamieh, Khunger, Sinha, Streipel,
 and Tsang (`arXiv:2509.20873v1`):
 
-- `\label{lem: j_f0(sigma,0) bound}`: `stechkinDiff_zero_bound` (standard Lean axioms).
-- `\label{lem: j_f2(sigma,mt) bound}`: `stechkinDiff_two_zero_bound`,
+- Lemma 5.1: `stechkinDiff_zero_bound` (standard Lean axioms).
+- Lemma 5.3: `stechkinDiff_two_zero_bound`,
   `stechkinDiff_two_two_lt_bound`, `stechkinDiff_two_two_ge_bound`.
-- `\label{eqn:jf2mt-bound-error-sigma-phi}`: `stechkinDiff_two_zero_phi_bound`.
-- `\label{lem: j_f4(sigma,mt) bound}`: `stechkinDiff_four_zero_bound`,
+- Remark 5.4: `stechkinDiff_two_zero_phi_bound`.
+- Lemma 5.7: `stechkinDiff_four_zero_bound`,
   `stechkinDiff_four_two_lt_bound`, `stechkinDiff_four_two_ge_bound`,
   `stechkinDiff_four_four_lt_bound`, `stechkinDiff_four_four_ge_bound`.
 

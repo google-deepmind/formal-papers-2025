@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mauro Bernardi, Antonio Canale, Marco
    Stefanucci, "Degrees of Freedom in Penalized Regression: Model Selection with Adaptive
-   Penalties", arXiv:2511.21595 (v1), https://arxiv.org/abs/2511.21595. Original paper copyright
+   Penalties", arXiv:2511.21595 (v3), https://arxiv.org/abs/2511.21595. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -46,7 +46,7 @@ import TauCeti.Probability.Distributions.Gaussian.IntegrationByParts
 Formalization of Section 2.1 (`secs/2_theory.tex`, Theorem 1) and Appendix A
 (`secs/5_appendix_A.tex`, proof of Theorem 1) of Mauro Bernardi, Antonio Canale, and Marco
 Stefanucci, *"Degrees of Freedom in Penalized Regression: Model Selection with Adaptive
-Penalties"*, `arXiv:2511.21595v1`, proved under standard Lean axioms. Corollaries 1--3 and
+Penalties"*, `arXiv:2511.21595v3`, proved under standard Lean axioms. Corollaries 1--3 and
 Appendix B Corollaries 9--10 live in `Papers.«arxiv-2511.21595».AdaptiveLassoCorollaries`.
 
 ## Main declarations

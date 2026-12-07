@@ -46,7 +46,7 @@ leaving `W` unconstrained.
 * `Scheme.signNormalize_isSignNormalized`, `Scheme.signNormalize_idempotent`: `signNormalize`
   produces a sign-normalized scheme and is idempotent.
 * `ne_neg_of_isSignNormalizedVec`, `eq_or_eq_neg_iff_eq_of_isSignNormalizedMat`: any two
-  non-zero sign-normalized factor matrices satisfy `(M₁ = M₂ ∨ M₁ = -M₂) ↔ M₁ = M₂`, proving that
+  sign-normalized factor matrices satisfy `(M₁ = M₂ ∨ M₁ = -M₂) ↔ M₁ = M₂`, proving that
   inverse-equality checks are redundant on `U` and `V` (`main.tex:483–485, 563`).
 -/
 
@@ -263,12 +263,15 @@ theorem ne_neg_of_isSignNormalizedVec {k : ℕ} {v₁ v₂ : Fin k → ℤ}
     simp only [Pi.neg_apply] at hEq₀
     omega
 
-/-- For non-zero sign-normalized vectors, equality up to sign (`v₁ = ±v₂`) reduces strictly to
+/-- For sign-normalized vectors, equality up to sign (`v₁ = ±v₂`) reduces strictly to
 exact equality (`v₁ = v₂`). -/
 theorem eq_or_eq_neg_iff_eq_of_isSignNormalizedVec {k : ℕ} {v₁ v₂ : Fin k → ℤ}
-    (hv₁ : v₁ ≠ 0) (hn₁ : IsSignNormalizedVec v₁) (hn₂ : IsSignNormalizedVec v₂) :
-    (v₁ = v₂ ∨ v₁ = -v₂) ↔ v₁ = v₂ :=
-  ⟨fun h ↦ h.resolve_right (ne_neg_of_isSignNormalizedVec hv₁ hn₁ hn₂), Or.inl⟩
+    (hn₁ : IsSignNormalizedVec v₁) (hn₂ : IsSignNormalizedVec v₂) :
+    (v₁ = v₂ ∨ v₁ = -v₂) ↔ v₁ = v₂ := by
+  by_cases hv₁ : v₁ = 0
+  · subst hv₁
+    exact ⟨fun h ↦ h.elim id (fun hneg ↦ by simp at hneg; exact hneg.symm), Or.inl⟩
+  · exact ⟨fun h ↦ h.resolve_right (ne_neg_of_isSignNormalizedVec hv₁ hn₁ hn₂), Or.inl⟩
 
 /-- A matrix `M : Matrix (Fin m) (Fin n) ℤ` is sign-normalized if its row-major flattening has
 positive first non-zero entry (`main.tex:485, 556–558`). -/
@@ -280,15 +283,18 @@ theorem isSignNormalizedMat_iff_firstNonzeroSign {m n : ℕ} (M : Matrix (Fin m)
     IsSignNormalizedMat M ↔ firstNonzeroSign (flattenMat M) = 1 :=
   isSignNormalizedVec_iff_firstNonzeroSign (flattenMat M)
 
-/-- For non-zero sign-normalized matrices, `(A = B ∨ A = -B) ↔ A = B`. -/
+/-- For sign-normalized matrices, `(A = B ∨ A = -B) ↔ A = B`. -/
 theorem eq_or_eq_neg_iff_eq_of_isSignNormalizedMat {m n : ℕ} {A B : Matrix (Fin m) (Fin n) ℤ}
-    (hA : A ≠ 0) (hnA : IsSignNormalizedMat A) (hnB : IsSignNormalizedMat B) :
+    (hnA : IsSignNormalizedMat A) (hnB : IsSignNormalizedMat B) :
     (A = B ∨ A = -B) ↔ A = B := by
-  refine ⟨fun h ↦ h.resolve_right fun hneg ↦ ?_, Or.inl⟩
-  have hflatA : flattenMat A ≠ 0 := fun h0 ↦ hA (flattenMat_injective (by simpa using h0))
-  have hflatNeg : flattenMat A = -flattenMat B := by
-    rw [hneg, flattenMat_neg]
-  exact ne_neg_of_isSignNormalizedVec hflatA hnA hnB hflatNeg
+  by_cases hA : A = 0
+  · subst hA
+    exact ⟨fun h ↦ h.elim id (fun hneg ↦ by simp at hneg; exact hneg.symm), Or.inl⟩
+  · refine ⟨fun h ↦ h.resolve_right fun hneg ↦ ?_, Or.inl⟩
+    have hflatA : flattenMat A ≠ 0 := fun h0 ↦ hA (flattenMat_injective (by simpa using h0))
+    have hflatNeg : flattenMat A = -flattenMat B := by
+      rw [hneg, flattenMat_neg]
+    exact ne_neg_of_isSignNormalizedVec hflatA hnA hnB hflatNeg
 
 end VectorSignNormalization
 
@@ -306,8 +312,10 @@ def IsSignNormalized (S : Scheme ℤ (Fin m) (Fin n) (Fin p) r) : Prop :=
 
 /-- Characterization of `Scheme.IsSignNormalized` by `U` and `V` component normalization. -/
 theorem isSignNormalized_iff (S : Scheme ℤ (Fin m) (Fin n) (Fin p) r) :
-    S.IsSignNormalized ↔ (∀ l, IsSignNormalizedMat (S.U l)) ∧ (∀ l, IsSignNormalizedMat (S.V l)) :=
-  Iff.rfl
+    S.IsSignNormalized ↔
+      (∀ l, IsSignNormalizedMat (S.U l)) ∧ (∀ l, IsSignNormalizedMat (S.V l)) := by
+  rcases S with ⟨U, V, W⟩
+  rfl
 
 /-- Canonical sign-symmetry-breaking normalization (`main.tex:485–565`): rescales each component
 `(U l, V l, W l)` by `(α l, β l, α l * β l)` where `α l = firstNonzeroSign (flattenMat (U l))`
@@ -423,21 +431,21 @@ theorem signNormalize_idempotent (S : Scheme ℤ (Fin m) (Fin n) (Fin p) r) :
     S.signNormalize.signNormalize = S.signNormalize :=
   signNormalize_eq_self_of_isSignNormalized (signNormalize_isSignNormalized S)
 
-/-- In any sign-normalized scheme, non-zero `U`-components cannot be negatives of each other:
+/-- In any sign-normalized scheme, `U`-components satisfy
 `(U i = U j ∨ U i = -U j) ↔ U i = U j` (`main.tex:483–485, 563`). -/
 theorem eq_or_eq_neg_U_iff_eq_of_isSignNormalized {S : Scheme ℤ (Fin m) (Fin n) (Fin p) r}
-    (h : S.IsSignNormalized) {i j : Fin r} (hi : S.U i ≠ 0) :
+    (h : S.IsSignNormalized) {i j : Fin r} :
     (S.U i = S.U j ∨ S.U i = -S.U j) ↔ S.U i = S.U j := by
   rw [isSignNormalized_iff] at h
-  exact eq_or_eq_neg_iff_eq_of_isSignNormalizedMat hi (h.1 i) (h.1 j)
+  exact eq_or_eq_neg_iff_eq_of_isSignNormalizedMat (h.1 i) (h.1 j)
 
-/-- In any sign-normalized scheme, non-zero `V`-components cannot be negatives of each other:
+/-- In any sign-normalized scheme, `V`-components satisfy
 `(V i = V j ∨ V i = -V j) ↔ V i = V j` (`main.tex:483–485, 563`). -/
 theorem eq_or_eq_neg_V_iff_eq_of_isSignNormalized {S : Scheme ℤ (Fin m) (Fin n) (Fin p) r}
-    (h : S.IsSignNormalized) {i j : Fin r} (hi : S.V i ≠ 0) :
+    (h : S.IsSignNormalized) {i j : Fin r} :
     (S.V i = S.V j ∨ S.V i = -S.V j) ↔ S.V i = S.V j := by
   rw [isSignNormalized_iff] at h
-  exact eq_or_eq_neg_iff_eq_of_isSignNormalizedMat hi (h.2 i) (h.2 j)
+  exact eq_or_eq_neg_iff_eq_of_isSignNormalizedMat (h.2 i) (h.2 j)
 
 end SchemeSignSymmetry
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrea Martin, Ian R. Manchester, Luca
    Furieri, "Learning to optimize with guarantees: a complete characterization of linearly
-   convergent algorithms", arXiv:2508.00775 (v1), https://arxiv.org/abs/2508.00775. Original
+   convergent algorithms", arXiv:2508.00775 (v2), https://arxiv.org/abs/2508.00775. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ inclusions, the nonconvex restricted secant witness, Polyak–Łojasiewicz quadr
 function-value convergence, and the baseline linear convergence theory for gradient descent and
 Nesterov's accelerated gradient (NAG) method from Andrea Martin, Ian R. Manchester, and Luca
 Furieri, *Learning to Optimize with Guarantees: A Complete Characterization of Linearly Convergent
-Algorithms* (`arXiv:2508.00775v1`, Section 3.1), under standard Lean axioms.
+Algorithms* (`arXiv:2508.00775v2`, Section 3.1), under standard Lean axioms.
 
 ## Main declarations
 

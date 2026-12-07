@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wei Chen, Giacomo Dimarco, Lorenzo
    Pareschi, "Structure and asymptotic preserving deep neural surrogates for uncertainty
-   quantification in multiscale kinetic equations", arXiv:2506.10636,
+   quantification in multiscale kinetic equations", arXiv:2506.10636 (v2),
    https://arxiv.org/abs/2506.10636. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,11 +25,11 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 # Two-Control-Variate Specializations and Gram-Schmidt Orthogonalization
 
 Formalizes the two-control-variate homogeneous weights $(f^0, M)$, initial-time and long-time
-asymptotic limits, $L^2(\mu)$ Gram-Schmidt orthogonalization of control variates, Lemma 4
+asymptotic limits, $L^2(\mu)$ Gram-Schmidt orthogonalization of control variates, Lemma 3.4
 optimal weights, and finite-sample multiple-control-variate mixed-norm error estimates from
 Section 3.2 of Wei Chen, Giacomo Dimarco, and Lorenzo Pareschi, *Structure and asymptotic
 preserving deep neural surrogates for uncertainty quantification in multiscale kinetic equations*
-(`arXiv:2506.10636`).
+(`arXiv:2506.10636v2`).
 
 ## Main declarations
 
@@ -48,37 +48,39 @@ preserving deep neural surrogates for uncertainty quantification in multiscale k
   `Papers.arxiv_2506_10636.variance_mmscvOrthog_optimal`, &
   `Papers.arxiv_2506_10636.sum_mscvCorrelation_sq_le_one`: orthogonal optimal weights
   $\tilde{\gamma}_k = \mathrm{Cov}(f^{\mathrm{HF}}, g_k) / \mathrm{Var}(g_k)$, minimal variance
-  formula (Lemma 4), and Bessel-type correlation bound.
+  formula (Lemma 3.4), and Bessel-type correlation bound.
 * `Papers.arxiv_2506_10636.variance_mmscvFiniteEstimator_indep`,
-  `Papers.arxiv_2506_10636.mmscvFiniteEstimator_mixedNorm_error`, &
+  `Papers.arxiv_2506_10636.mmscvFiniteEstimator_mixedNorm_error`,
+  `Papers.arxiv_2506_10636.mmscvFiniteEstimator_optimal_mixedNorm_error`, &
   `Papers.arxiv_2506_10636.detWeightedLpNorm_sqrt_le_sqrt_mul_sqrt`: finite-sample variance
-  splitting, mixed-norm $L^1_w(Y; L^2(\Omega))$ error bound, and weighted Cauchy-Schwarz
-  inequality.
+  splitting, general and optimal mixed-norm $L^1_w(Y; L^2(\Omega))$ error bounds, and weighted
+  Cauchy-Schwarz inequality.
 
 ## Source correspondence
 
 * `ex_article.tex`, eq. `lambda12` & lines 421–450: `mmscvTwoDet`, `mmscvTwoLambda1`,
   `mmscvTwoLambda2`, `mmscvCovMatrix_finTwo_det`, `mmscvOptimalLambdaVec_finTwo_eq`,
   `mmscvTwo_at_initial`, `tendsto_mmscvTwo_longTime`.
-* `ex_article.tex`, Lemma 4 & lines 458–494: `mmscvOrthogLp`, `mmscvOrthog`,
+* `ex_article.tex`, Lemma 3.4 & lines 458–494: `mmscvOrthogLp`, `mmscvOrthog`,
   `memLp_mmscvOrthog`, `integral_mmscvOrthog_eq_zero`,
   `inner_mmscvOrthogLp_eq_covariance`, `covariance_mmscvOrthog_eq_zero`,
   `mmscvOrthog_recursive_ae`, `mmscvOrthogOptimalGamma`,
   `mmscvCovMatrix_eq_diagonal`, `mmscvOptimalLambdaVec_of_pairwise_uncorrelated`,
   `mmscvOrthogOptimalGamma_minimizes_variance`, `variance_mmscvOrthog_optimal`,
   `sum_mscvCorrelation_sq_le_one`, `variance_mmscvFiniteEstimator_indep`,
-  `mmscvFiniteEstimator_mixedNorm_error`, `detWeightedLpNorm_sqrt_le_sqrt_mul_sqrt`.
+  `mmscvFiniteEstimator_mixedNorm_error`, `mmscvFiniteEstimator_optimal_mixedNorm_error`,
+  `detWeightedLpNorm_sqrt_le_sqrt_mul_sqrt`.
 
 ## Formalization notes
 
 * `ex_article.tex`, Section 3.2 (line 493): the display defines
   $\sigma^2_{f^{\tilde{\Gamma}}} = \lVert (1 - \sum_{k=1}^I \rho_{f^{\mathrm{HF}}, g_k}^2)
   \mathrm{Var}(f^{\mathrm{HF}}) \rVert_{L^1_2}$ (taking the $L^1_2$ norm of the variance rather
-  than of its pointwise square root, cf. line 355). We prove the sharp $L^1_w$ error bound
-  `mmscvFiniteEstimator_mixedNorm_error` unconditionally in terms of the pointwise square-root
-  norms, and also prove `detWeightedLpNorm_sqrt_le_sqrt_mul_sqrt` bounding the pointwise
-  square-root $L^1_w$ norm by $\sqrt{\int w\,d\nu} \sqrt{\lVert \cdot \rVert_{L^1_w}}$ when
-  $w \in L^1(\nu)$.
+  than of its pointwise square root, cf. line 355). We prove the sharp $L^1_w$ error bounds
+  `mmscvFiniteEstimator_mixedNorm_error` and `mmscvFiniteEstimator_optimal_mixedNorm_error`
+  unconditionally in terms of the pointwise square-root norms, and also prove
+  `detWeightedLpNorm_sqrt_le_sqrt_mul_sqrt` bounding the pointwise square-root $L^1_w$ norm by
+  $\sqrt{\int w\,d\nu} \sqrt{\lVert \cdot \rVert_{L^1_w}}$ when $w \in L^1(\nu)$.
 -/
 
 public section
@@ -314,7 +316,7 @@ theorem tendsto_mmscvTwo_longTime {ι : Type*} {l : Filter ι}
 
 end TwoControlVariates
 
-section GramSchmidtAndLemmaFour
+section GramSchmidtAndLemmaThreeFour
 
 variable {Ω : Type*} [MeasurableSpace Ω]
 
@@ -545,7 +547,7 @@ theorem mmscvOptimalLambdaVec_of_pairwise_uncorrelated {I : ℕ} {μ : Measure �
     Matrix.nonsing_inv_mul _ hunit, Matrix.one_mulVec]
 
 /-- Global optimality of $\tilde{\gamma}_k = \mathrm{Cov}(f^{\mathrm{HF}}, g_k) /
-\mathrm{Var}(g_k)$ (Lemma 4, `ex_article.tex`, lines 469–478). -/
+\mathrm{Var}(g_k)$ (Lemma 3.4, `ex_article.tex`, lines 469–478). -/
 theorem mmscvOrthogOptimalGamma_minimizes_variance {I : ℕ} {μ : Measure Ω}
     [IsProbabilityMeasure μ] {fHF : Ω → ℝ} {g : Fin I → Ω → ℝ}
     (hHF : MemLp fHF 2 μ) (hg : ∀ k, MemLp (g k) 2 μ)
@@ -564,7 +566,7 @@ theorem mmscvOrthogOptimalGamma_minimizes_variance {I : ℕ} {μ : Measure Ω}
   rw [← h_opt]
   exact mmscvOptimalLambdaVec_minimizes_variance hHF hg hdet gam
 
-/-- Minimal variance formula for pairwise uncorrelated control variates (Lemma 4,
+/-- Minimal variance formula for pairwise uncorrelated control variates (Lemma 3.4,
 `ex_article.tex`, eq. on line 480):
 $\mathrm{Var}(f^{\tilde{\Gamma}}) = \left(1 - \sum_{k=0}^{I-1}
 \rho_{f^{\mathrm{HF}}, g_k}^2\right) \mathrm{Var}(f^{\mathrm{HF}})$. -/
@@ -923,6 +925,293 @@ theorem mmscvFiniteEstimator_mixedNorm_error {I : ℕ} {Y : Type*} [MeasurableSp
   rw [h_mse, sq_abs, Real.sq_sqrt (variance_nonneg _ _), Real.sq_sqrt (variance_nonneg _ _)]
   ring
 
+/-- Optimal phase-space mixed-norm $L^1_w(Y; L^2(\Omega))$ error estimate for the finite-sample
+multiple MSCV estimator $E_{K,L}^{\tilde{\Gamma}(y)}[f]$ with pairwise uncorrelated control
+variates (`ex_article.tex`, eq. on line 491): specializing `mmscvFiniteEstimator_mixedNorm_error`
+to the optimal orthogonal weight vector $\tilde{\gamma}_i(y) =
+\mathrm{Cov}(f^{\mathrm{HF}}_0(\cdot, y), g_{i,0}(\cdot, y)) / \mathrm{Var}(g_{i,0}(\cdot, y))$
+(`mmscvOrthogOptimalGamma`) yields
+$\lVert m_{\mathrm{exact}} - E_{K,L}^{\tilde{\Gamma}}[f] \rVert_{L^1_w(Y; L^2(\Omega))} \le
+\lVert m_{\mathrm{exact}} - m_{\mathrm{num}} \rVert_{L^1_w(Y)} +
+\lVert (1 - \sum_{i=0}^{I-1} \rho_{f^{\mathrm{HF}}, g_i}^2)^{1/2}
+\mathrm{Var}(f^{\mathrm{HF}})^{1/2} \rVert_{L^1_w(Y)} K^{-1/2} +
+\lVert (\sum_{i=0}^{I-1} \rho_{f^{\mathrm{HF}}, g_i}^2)^{1/2}
+\mathrm{Var}(f^{\mathrm{HF}})^{1/2} \rVert_{L^1_w(Y)} L^{-1/2}$. -/
+theorem mmscvFiniteEstimator_optimal_mixedNorm_error {I : ℕ} {Y : Type*} [MeasurableSpace Y]
+    {μ : Measure Ω} [IsProbabilityMeasure μ] {ν : Measure Y}
+    {w : Y → ℝ} (hw : ∀ y, 0 ≤ w y) {K L : ℕ} (hK : 1 ≤ K) (hL : 1 ≤ L)
+    {fHF : ℕ → Ω → Y → ℝ} {g gTilde : Fin I → ℕ → Ω → Y → ℝ}
+    {mExact mNum : Y → ℝ} {meanG : Fin I → Y → ℝ}
+    {VHF : Y → ℝ} {Vg CovHFg : Fin I → Y → ℝ}
+    (hL2HF : ∀ y, ∀ k < K, MemLp (fun ω ↦ fHF k ω y) 2 μ)
+    (hL2g : ∀ y, ∀ i, ∀ k < K, MemLp (fun ω ↦ g i k ω y) 2 μ)
+    (hL2gT : ∀ y, ∀ i, ∀ k < L, MemLp (fun ω ↦ gTilde i k ω y) 2 μ)
+    (hmeanHF : ∀ y, ∀ k < K, ∫ ω, fHF k ω y ∂μ = mNum y)
+    (hmeang : ∀ y, ∀ i, ∀ k < K, ∫ ω, g i k ω y ∂μ = meanG i y)
+    (hmeangT : ∀ y, ∀ i, ∀ k < L, ∫ ω, gTilde i k ω y ∂μ = meanG i y)
+    (hvarHF : ∀ y, ∀ k < K, variance (fun ω ↦ fHF k ω y) μ = VHF y)
+    (hvarg : ∀ y, ∀ i, ∀ k < K, variance (fun ω ↦ g i k ω y) μ = Vg i y)
+    (hvargT : ∀ y, ∀ i, ∀ k < L, variance (fun ω ↦ gTilde i k ω y) μ = Vg i y)
+    (hVg_ne : ∀ y i, Vg i y ≠ 0)
+    (hcovHFg : ∀ y, ∀ i, ∀ k < K, cov[fun ω ↦ fHF k ω y, fun ω ↦ g i k ω y; μ] = CovHFg i y)
+    (horthog : ∀ y, ∀ k < K, ∀ i j, i ≠ j →
+      cov[fun ω ↦ g i k ω y, fun ω ↦ g j k ω y; μ] = 0)
+    (horthogT : ∀ y, ∀ k < L, ∀ i j, i ≠ j →
+      cov[fun ω ↦ gTilde i k ω y, fun ω ↦ gTilde j k ω y; μ] = 0)
+    (hcovHF : ∀ y, ∀ k₁ < K, ∀ k₂ < K, k₁ ≠ k₂ →
+      cov[fun ω ↦ fHF k₁ ω y, fun ω ↦ fHF k₂ ω y; μ] = 0)
+    (hcovg : ∀ y, ∀ i j, ∀ k₁ < K, ∀ k₂ < K, k₁ ≠ k₂ →
+      cov[fun ω ↦ g i k₁ ω y, fun ω ↦ g j k₂ ω y; μ] = 0)
+    (hcovHFg_cross : ∀ y, ∀ i, ∀ k₁ < K, ∀ k₂ < K, k₁ ≠ k₂ →
+      cov[fun ω ↦ fHF k₁ ω y, fun ω ↦ g i k₂ ω y; μ] = 0)
+    (hcovgT : ∀ y, ∀ i j, ∀ k₁ < L, ∀ k₂ < L, k₁ ≠ k₂ →
+      cov[fun ω ↦ gTilde i k₁ ω y, fun ω ↦ gTilde j k₂ ω y; μ] = 0)
+    (hcrossHFgT : ∀ y, ∀ i, ∀ k₁ < K, ∀ k₂ < L,
+      cov[fun ω ↦ fHF k₁ ω y, fun ω ↦ gTilde i k₂ ω y; μ] = 0)
+    (hcrossggT : ∀ y, ∀ i j, ∀ k₁ < K, ∀ k₂ < L,
+      cov[fun ω ↦ g i k₁ ω y, fun ω ↦ gTilde j k₂ ω y; μ] = 0)
+    (h_det_int : Integrable (fun y ↦ |mExact y - mNum y| * w y) ν)
+    (h_sigma_int : Integrable (fun y ↦
+      Real.sqrt (1 - ∑ i : Fin I,
+        mscvCorrelation (fun ω ↦ fHF 0 ω y) (fun ω ↦ g i 0 ω y) μ ^ 2) *
+        Real.sqrt (VHF y) * w y) ν)
+    (h_tau_int : Integrable (fun y ↦
+      Real.sqrt (∑ i : Fin I,
+        mscvCorrelation (fun ω ↦ fHF 0 ω y) (fun ω ↦ g i 0 ω y) μ ^ 2) *
+        Real.sqrt (VHF y) * w y) ν) :
+    let gamOpt : Y → Fin I → ℝ := fun y ↦
+      mmscvOrthogOptimalGamma (fun ω ↦ fHF 0 ω y) (fun i ω ↦ g i 0 ω y) μ
+    let rho : Y → Fin I → ℝ := fun y i ↦
+      mscvCorrelation (fun ω ↦ fHF 0 ω y) (fun ω ↦ g i 0 ω y) μ
+    mixedPhaseStochL2Norm μ ν w 1
+        (fun ω y ↦ mExact y - mmscvFiniteEstimator K L (gamOpt y)
+          (fun k ↦ fHF k ω y) (fun i k ↦ g i k ω y) (fun i k ↦ gTilde i k ω y)) ≤
+      detWeightedLpNorm ν w 1 (fun y ↦ mExact y - mNum y) +
+        detWeightedLpNorm ν w 1
+          (fun y ↦ Real.sqrt (1 - ∑ i : Fin I, rho y i ^ 2) * Real.sqrt (VHF y)) *
+          (K : ℝ) ^ (-(1 / 2 : ℝ)) +
+        detWeightedLpNorm ν w 1
+          (fun y ↦ Real.sqrt (∑ i : Fin I, rho y i ^ 2) * Real.sqrt (VHF y)) *
+          (L : ℝ) ^ (-(1 / 2 : ℝ)) := by
+  intro gamOpt rho
+  have hVHF_nn : ∀ y, 0 ≤ VHF y := fun y ↦ by
+    rw [← hvarHF y 0 (by omega)]; exact variance_nonneg _ _
+  have hVg_pos : ∀ y i, 0 < Vg i y := fun y i ↦
+    lt_of_le_of_ne (by rw [← hvarg y i 0 (by omega)]; exact variance_nonneg _ _)
+      (Ne.symm (hVg_ne y i))
+  have h_cov_zero_of_VHF0 : ∀ y, VHF y = 0 → ∀ i, CovHFg i y = 0 := by
+    intro y hV0 i
+    have h_cs := covariance_sq_le_variance_mul_variance
+      (hL2HF y 0 (by omega)) (hL2g y i 0 (by omega))
+    rw [hcovHFg y i 0 (by omega), hvarHF y 0 (by omega), hV0, zero_mul] at h_cs
+    exact sq_eq_zero_iff.mp (le_antisymm h_cs (sq_nonneg _))
+  have h_varDiff_k : ∀ y, ∀ k < K,
+      variance (fun ω ↦ fHF k ω y - ∑ i : Fin I, gamOpt y i * g i k ω y) μ =
+        VHF y + ∑ i : Fin I, gamOpt y i ^ 2 * Vg i y -
+          2 * ∑ i : Fin I, gamOpt y i * CovHFg i y := by
+    intro y k hk
+    have h_shift :
+        (fun ω ↦ fHF k ω y - ∑ i : Fin I, gamOpt y i * g i k ω y) =
+          fun ω ↦ mmscvControlVar (gamOpt y) (fun ω' ↦ fHF k ω' y)
+            (fun i ω' ↦ g i k ω' y) μ ω - ∑ i : Fin I, gamOpt y i * ∫ ω', g i k ω' y ∂μ := by
+      ext ω
+      rw [mmscvControlVar_apply]
+      have h_sub : ∑ i : Fin I, gamOpt y i * (g i k ω y - ∫ ω', g i k ω' y ∂μ) =
+          ∑ i : Fin I, gamOpt y i * g i k ω y -
+            ∑ i : Fin I, gamOpt y i * ∫ ω', g i k ω' y ∂μ := by
+        calc ∑ i : Fin I, gamOpt y i * (g i k ω y - ∫ ω', g i k ω' y ∂μ)
+            = ∑ i : Fin I, (gamOpt y i * g i k ω y -
+                gamOpt y i * ∫ ω', g i k ω' y ∂μ) :=
+              Finset.sum_congr rfl fun i _ ↦ mul_sub _ _ _
+          _ = ∑ i : Fin I, gamOpt y i * g i k ω y -
+                ∑ i : Fin I, gamOpt y i * ∫ ω', g i k ω' y ∂μ := by
+              rw [Finset.sum_sub_distrib]
+      linarith
+    have h_mem_cv : MemLp (mmscvControlVar (gamOpt y) (fun ω' ↦ fHF k ω' y)
+        (fun i ω' ↦ g i k ω' y) μ) 2 μ :=
+      (hL2HF y k hk).sub (memLp_finsetSum univ fun i _ ↦
+        ((hL2g y i k hk).sub (memLp_const _)).const_mul _)
+    rw [h_shift, variance_sub_const h_mem_cv.aestronglyMeasurable,
+      variance_mmscvControlVar _ (hL2HF y k hk) (fun i ↦ hL2g y i k hk),
+      mmscvCovMatrix_eq_diagonal (fun i ↦ (hL2g y i k hk).aemeasurable) (horthog y k hk),
+      hvarHF y k hk]
+    simp only [dotProduct, Matrix.mulVec_diagonal, mmscvCovVector_apply]
+    have h1 : ∑ i : Fin I, gamOpt y i * (variance (fun ω ↦ g i k ω y) μ * gamOpt y i) =
+        ∑ i : Fin I, gamOpt y i ^ 2 * Vg i y :=
+      Finset.sum_congr rfl fun i _ ↦ by rw [hvarg y i k hk]; ring
+    have h2 : ∑ i : Fin I, gamOpt y i * cov[fun ω ↦ fHF k ω y, fun ω ↦ g i k ω y; μ] =
+        ∑ i : Fin I, gamOpt y i * CovHFg i y :=
+      Finset.sum_congr rfl fun i _ ↦ by rw [hcovHFg y i k hk]
+    rw [h1, h2]
+  have h_varLFT_k : ∀ y, ∀ k < L,
+      variance (fun ω ↦ ∑ i : Fin I, gamOpt y i * gTilde i k ω y) μ =
+        ∑ i : Fin I, gamOpt y i ^ 2 * Vg i y := by
+    intro y k hk
+    have h_sum_eq : (fun ω ↦ ∑ i : Fin I, gamOpt y i * gTilde i k ω y) =
+        ((∑ i : Fin I, gamOpt y i • fun ω ↦ gTilde i k ω y) : Ω → ℝ) := by
+      ext ω; simp
+    rw [h_sum_eq, ← dotProduct_mmscvCovMatrix_mulVec (fun i ↦ hL2gT y i k hk) (gamOpt y),
+      mmscvCovMatrix_eq_diagonal (fun i ↦ (hL2gT y i k hk).aemeasurable) (horthogT y k hk)]
+    simp only [dotProduct, Matrix.mulVec_diagonal]
+    exact Finset.sum_congr rfl fun i _ ↦ by rw [hvargT y i k hk]; ring
+  have h_sigma_eq : ∀ y,
+      Real.sqrt (variance (fun ω ↦ fHF 0 ω y - ∑ i : Fin I, gamOpt y i * g i 0 ω y) μ) =
+        Real.sqrt (1 - ∑ i : Fin I, rho y i ^ 2) * Real.sqrt (VHF y) := by
+    intro y
+    by_cases hV0 : VHF y = 0
+    · have hCov0 : ∀ i, CovHFg i y = 0 := h_cov_zero_of_VHF0 y hV0
+      have hgam0 : ∀ i, gamOpt y i = 0 := fun i ↦ by
+        simp only [gamOpt, mmscvOrthogOptimalGamma_apply, hcovHFg y i 0 (by omega), hCov0 i,
+          zero_div]
+      rw [h_varDiff_k y 0 (by omega)]
+      simp [hV0, hgam0, hCov0]
+    · have hV_pos : 0 < VHF y := lt_of_le_of_ne (hVHF_nn y) (Ne.symm hV0)
+      have h_shift :
+          (fun ω ↦ fHF 0 ω y - ∑ i : Fin I, gamOpt y i * g i 0 ω y) =
+            fun ω ↦ mmscvControlVar (gamOpt y) (fun ω' ↦ fHF 0 ω' y)
+              (fun i ω' ↦ g i 0 ω' y) μ ω - ∑ i : Fin I, gamOpt y i * ∫ ω', g i 0 ω' y ∂μ := by
+        ext ω
+        rw [mmscvControlVar_apply]
+        have h_sub : ∑ i : Fin I, gamOpt y i * (g i 0 ω y - ∫ ω', g i 0 ω' y ∂μ) =
+            ∑ i : Fin I, gamOpt y i * g i 0 ω y -
+              ∑ i : Fin I, gamOpt y i * ∫ ω', g i 0 ω' y ∂μ := by
+          calc ∑ i : Fin I, gamOpt y i * (g i 0 ω y - ∫ ω', g i 0 ω' y ∂μ)
+              = ∑ i : Fin I, (gamOpt y i * g i 0 ω y -
+                  gamOpt y i * ∫ ω', g i 0 ω' y ∂μ) :=
+                Finset.sum_congr rfl fun i _ ↦ mul_sub _ _ _
+            _ = ∑ i : Fin I, gamOpt y i * g i 0 ω y -
+                  ∑ i : Fin I, gamOpt y i * ∫ ω', g i 0 ω' y ∂μ := by
+                rw [Finset.sum_sub_distrib]
+        linarith
+      have h_mem_cv : MemLp (mmscvControlVar (gamOpt y) (fun ω' ↦ fHF 0 ω' y)
+          (fun i ω' ↦ g i 0 ω' y) μ) 2 μ :=
+        (hL2HF y 0 (by omega)).sub (memLp_finsetSum univ fun i _ ↦
+          ((hL2g y i 0 (by omega)).sub (memLp_const _)).const_mul _)
+      have hvar_g0 : ∀ i, variance (fun ω ↦ g i 0 ω y) μ ≠ 0 := fun i ↦ by
+        rw [hvarg y i 0 (by omega)]; exact hVg_ne y i
+      have hvar_hf0 : variance (fun ω ↦ fHF 0 ω y) μ ≠ 0 := by
+        rw [hvarHF y 0 (by omega)]; exact hV0
+      rw [h_shift, variance_sub_const h_mem_cv.aestronglyMeasurable,
+        variance_mmscvOrthog_optimal (hL2HF y 0 (by omega)) (fun i ↦ hL2g y i 0 (by omega))
+          hvar_g0 hvar_hf0 (horthog y 0 (by omega)), hvarHF y 0 (by omega)]
+      have h_bessel : ∑ i : Fin I, rho y i ^ 2 ≤ 1 :=
+        sum_mscvCorrelation_sq_le_one (hL2HF y 0 (by omega)) (fun i ↦ hL2g y i 0 (by omega))
+          hvar_g0 hvar_hf0 (horthog y 0 (by omega))
+      exact Real.sqrt_mul (sub_nonneg.mpr h_bessel) (VHF y)
+  have h_tau_eq : ∀ y,
+      Real.sqrt (variance (fun ω ↦ ∑ i : Fin I, gamOpt y i * gTilde i 0 ω y) μ) =
+        Real.sqrt (∑ i : Fin I, rho y i ^ 2) * Real.sqrt (VHF y) := by
+    intro y
+    rw [h_varLFT_k y 0 (by omega)]
+    by_cases hV0 : VHF y = 0
+    · have hCov0 : ∀ i, CovHFg i y = 0 := h_cov_zero_of_VHF0 y hV0
+      have hgam0 : ∀ i, gamOpt y i = 0 := fun i ↦ by
+        simp only [gamOpt, mmscvOrthogOptimalGamma_apply, hcovHFg y i 0 (by omega), hCov0 i,
+          zero_div]
+      simp [hV0, hgam0]
+    · have hV_pos : 0 < VHF y := lt_of_le_of_ne (hVHF_nn y) (Ne.symm hV0)
+      have h_sum_eq :
+          ∑ i : Fin I, gamOpt y i ^ 2 * Vg i y = (∑ i : Fin I, rho y i ^ 2) * VHF y := by
+        rw [Finset.sum_mul]
+        refine Finset.sum_congr rfl fun i _ ↦ ?_
+        simp only [gamOpt, rho, mmscvOrthogOptimalGamma_apply, mscvCorrelation_def,
+          hcovHFg y i 0 (by omega), hvarg y i 0 (by omega), hvarHF y 0 (by omega)]
+        have h_nn : 0 ≤ Vg i y * VHF y := mul_nonneg (hVg_pos y i).le hV_pos.le
+        rw [div_pow, div_pow, Real.sq_sqrt h_nn]
+        have hVi := hVg_ne y i
+        field_simp [hVi, hV0]
+      rw [h_sum_eq]
+      exact Real.sqrt_mul (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) (VHF y)
+  have hcovDiff : ∀ y, ∀ k₁ < K, ∀ k₂ < K, k₁ ≠ k₂ →
+      cov[fun ω ↦ fHF k₁ ω y - ∑ i : Fin I, gamOpt y i * g i k₁ ω y,
+        fun ω ↦ fHF k₂ ω y - ∑ i : Fin I, gamOpt y i * g i k₂ ω y; μ] = 0 := by
+    intro y k₁ hk₁ k₂ hk₂ hne
+    have hL2_s1 : MemLp (fun ω ↦ ∑ i : Fin I, gamOpt y i * g i k₁ ω y) 2 μ :=
+      memLp_finsetSum univ fun i _ ↦ (hL2g y i k₁ hk₁).const_mul _
+    have hL2_s2 : MemLp (fun ω ↦ ∑ i : Fin I, gamOpt y i * g i k₂ ω y) 2 μ :=
+      memLp_finsetSum univ fun i _ ↦ (hL2g y i k₂ hk₂).const_mul _
+    rw [covariance_fun_sub_fun_sub (hL2HF y k₁ hk₁) hL2_s1 (hL2HF y k₂ hk₂) hL2_s2,
+      hcovHF y k₁ hk₁ k₂ hk₂ hne]
+    have h1 : cov[fun ω ↦ fHF k₁ ω y, fun ω ↦ ∑ i : Fin I, gamOpt y i * g i k₂ ω y; μ] = 0 := by
+      rw [covariance_fun_sum_right (fun i ↦ (hL2g y i k₂ hk₂).const_mul _) (hL2HF y k₁ hk₁)]
+      exact Finset.sum_eq_zero fun i _ ↦ by
+        rw [covariance_const_mul_right, hcovHFg_cross y i k₁ hk₁ k₂ hk₂ hne, mul_zero]
+    have h2 : cov[fun ω ↦ ∑ i : Fin I, gamOpt y i * g i k₁ ω y, fun ω ↦ fHF k₂ ω y; μ] = 0 := by
+      rw [covariance_fun_sum_left (fun i ↦ (hL2g y i k₁ hk₁).const_mul _) (hL2HF y k₂ hk₂)]
+      exact Finset.sum_eq_zero fun i _ ↦ by
+        rw [covariance_const_mul_left, covariance_comm, hcovHFg_cross y i k₂ hk₂ k₁ hk₁ hne.symm,
+          mul_zero]
+    have h3 : cov[fun ω ↦ ∑ i : Fin I, gamOpt y i * g i k₁ ω y,
+        fun ω ↦ ∑ j : Fin I, gamOpt y j * g j k₂ ω y; μ] = 0 := by
+      rw [covariance_fun_sum_fun_sum (fun i ↦ (hL2g y i k₁ hk₁).const_mul _)
+        (fun j ↦ (hL2g y j k₂ hk₂).const_mul _)]
+      exact Finset.sum_eq_zero fun i _ ↦ Finset.sum_eq_zero fun j _ ↦ by
+        rw [covariance_const_mul_left, covariance_const_mul_right,
+          hcovg y i j k₁ hk₁ k₂ hk₂ hne, mul_zero, mul_zero]
+    linarith
+  have hcovLFT : ∀ y, ∀ k₁ < L, ∀ k₂ < L, k₁ ≠ k₂ →
+      cov[fun ω ↦ ∑ i : Fin I, gamOpt y i * gTilde i k₁ ω y,
+        fun ω ↦ ∑ i : Fin I, gamOpt y i * gTilde i k₂ ω y; μ] = 0 := by
+    intro y k₁ hk₁ k₂ hk₂ hne
+    rw [covariance_fun_sum_fun_sum (fun i ↦ (hL2gT y i k₁ hk₁).const_mul _)
+      (fun j ↦ (hL2gT y j k₂ hk₂).const_mul _)]
+    exact Finset.sum_eq_zero fun i _ ↦ Finset.sum_eq_zero fun j _ ↦ by
+      rw [covariance_const_mul_left, covariance_const_mul_right,
+        hcovgT y i j k₁ hk₁ k₂ hk₂ hne, mul_zero, mul_zero]
+  have hcross : ∀ y, ∀ k₁ < K, ∀ k₂ < L,
+      cov[fun ω ↦ fHF k₁ ω y - ∑ i : Fin I, gamOpt y i * g i k₁ ω y,
+        fun ω ↦ ∑ i : Fin I, gamOpt y i * gTilde i k₂ ω y; μ] = 0 := by
+    intro y k₁ hk₁ k₂ hk₂
+    have hL2_s1 : MemLp (fun ω ↦ ∑ i : Fin I, gamOpt y i * g i k₁ ω y) 2 μ :=
+      memLp_finsetSum univ fun i _ ↦ (hL2g y i k₁ hk₁).const_mul _
+    have hL2_s2 : MemLp (fun ω ↦ ∑ i : Fin I, gamOpt y i * gTilde i k₂ ω y) 2 μ :=
+      memLp_finsetSum univ fun i _ ↦ (hL2gT y i k₂ hk₂).const_mul _
+    rw [covariance_fun_sub_left (hL2HF y k₁ hk₁) hL2_s1 hL2_s2]
+    have h1 : cov[fun ω ↦ fHF k₁ ω y,
+        fun ω ↦ ∑ i : Fin I, gamOpt y i * gTilde i k₂ ω y; μ] = 0 := by
+      rw [covariance_fun_sum_right (fun i ↦ (hL2gT y i k₂ hk₂).const_mul _) (hL2HF y k₁ hk₁)]
+      exact Finset.sum_eq_zero fun i _ ↦ by
+        rw [covariance_const_mul_right, hcrossHFgT y i k₁ hk₁ k₂ hk₂, mul_zero]
+    have h2 : cov[fun ω ↦ ∑ i : Fin I, gamOpt y i * g i k₁ ω y,
+        fun ω ↦ ∑ j : Fin I, gamOpt y j * gTilde j k₂ ω y; μ] = 0 := by
+      rw [covariance_fun_sum_fun_sum (fun i ↦ (hL2g y i k₁ hk₁).const_mul _)
+        (fun j ↦ (hL2gT y j k₂ hk₂).const_mul _)]
+      exact Finset.sum_eq_zero fun i _ ↦ Finset.sum_eq_zero fun j _ ↦ by
+        rw [covariance_const_mul_left, covariance_const_mul_right,
+          hcrossggT y i j k₁ hk₁ k₂ hk₂, mul_zero, mul_zero]
+    linarith
+  have h_diff_int : Integrable
+      (fun y ↦ Real.sqrt (variance (fun ω ↦ fHF 0 ω y - ∑ i : Fin I, gamOpt y i * g i 0 ω y) μ) *
+        w y) ν := by
+    have h_fn : (fun y ↦ Real.sqrt
+        (variance (fun ω ↦ fHF 0 ω y - ∑ i : Fin I, gamOpt y i * g i 0 ω y) μ) * w y) =
+        fun y ↦ Real.sqrt (1 - ∑ i : Fin I, rho y i ^ 2) * Real.sqrt (VHF y) * w y := by
+      ext y; rw [h_sigma_eq y]
+    rw [h_fn]; exact h_sigma_int
+  have h_lft_int : Integrable
+      (fun y ↦ Real.sqrt (variance (fun ω ↦ ∑ i : Fin I, gamOpt y i * gTilde i 0 ω y) μ) *
+        w y) ν := by
+    have h_fn : (fun y ↦ Real.sqrt
+        (variance (fun ω ↦ ∑ i : Fin I, gamOpt y i * gTilde i 0 ω y) μ) * w y) =
+        fun y ↦ Real.sqrt (∑ i : Fin I, rho y i ^ 2) * Real.sqrt (VHF y) * w y := by
+      ext y; rw [h_tau_eq y]
+    rw [h_fn]; exact h_tau_int
+  have h_main := mmscvFiniteEstimator_mixedNorm_error hw hK hL gamOpt
+    hL2HF hL2g hL2gT hmeanHF hmeang hmeangT
+    (fun y k hk ↦ h_varDiff_k y k hk) hcovDiff
+    (fun y k hk ↦ h_varLFT_k y k hk) hcovLFT hcross
+    h_det_int h_diff_int h_lft_int
+  have h_fn1 :
+      (fun y ↦ Real.sqrt (variance (fun ω ↦ fHF 0 ω y - ∑ i : Fin I, gamOpt y i * g i 0 ω y) μ)) =
+        fun y ↦ Real.sqrt (1 - ∑ i : Fin I, rho y i ^ 2) * Real.sqrt (VHF y) :=
+    funext h_sigma_eq
+  have h_fn2 :
+      (fun y ↦ Real.sqrt (variance (fun ω ↦ ∑ i : Fin I, gamOpt y i * gTilde i 0 ω y) μ)) =
+        fun y ↦ Real.sqrt (∑ i : Fin I, rho y i ^ 2) * Real.sqrt (VHF y) :=
+    funext h_tau_eq
+  rw [h_fn1, h_fn2] at h_main
+  exact h_main
+
 /-- Cauchy-Schwarz relation between the pointwise square-root weighted $L^1_w$ norm and the
 weighted $L^1_w$ norm of $g \ge 0$ (`ex_article.tex`, line 493):
 $\lVert \sqrt{g} \rVert_{L^1_w(Y)} \le \sqrt{\int_Y w \, d\nu} \sqrt{\lVert g \rVert_{L^1_w(Y)}}$
@@ -1024,6 +1313,6 @@ theorem detWeightedLpNorm_sqrt_le_sqrt_mul_sqrt {Y : Type*} [MeasurableSpace Y]
   rw [← Real.sqrt_mul hA_nn B, Real.le_sqrt hI_nn (mul_nonneg hA_nn hB_nn)]
   exact h_sq
 
-end GramSchmidtAndLemmaFour
+end GramSchmidtAndLemmaThreeFour
 
 end Papers.arxiv_2506_10636

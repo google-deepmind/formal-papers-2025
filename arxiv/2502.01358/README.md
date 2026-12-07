@@ -1,11 +1,13 @@
 # Diffusion at Absolute Zero: Langevin Sampling Using Successive Moreau Envelopes
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, regularity estimates, total-variation
 consistency bounds, and zero-temperature diffusion limits from:
 
 > Andreas Habring, Alexander Falk, and Thomas Pock,
 > *Diffusion at Absolute Zero: Langevin Sampling Using Successive Moreau Envelopes [conference paper]*,
-> `arXiv:2502.01358` (2025-04-03), <https://arxiv.org/abs/2502.01358>.
+> `arXiv:2502.01358v2` (2025-04-03), <https://arxiv.org/abs/2502.01358>.
 
 All declarations live in `namespace Papers.arxiv_2502_01358` and are proved completely under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero

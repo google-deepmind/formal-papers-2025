@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Duy Ho, Trygve Johnsen, "On the
-   hull-variation problem of equivalent vector rank metric codes", arXiv:2505.08506 (v1),
-   https://arxiv.org/abs/2505.08506v1, DOI: https://doi.org/10.3934/amc.2026005. Original paper
+   hull-variation problem of equivalent vector rank metric codes", arXiv:2505.08506 (v2),
+   https://arxiv.org/abs/2505.08506v2, DOI: https://doi.org/10.3934/amc.2026005. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the worked finite-field examples, the rank-metric versus Hamming-metric
 hull-variation contrast, and joint intended-domain non-vacuity checks from Sections 3 and 4 of
 Duy Ho and Trygve Johnsen, *On the hull-variation problem of equivalent vector rank-metric codes*
-(`arXiv:2505.08506v1`), under standard Lean axioms:
+(`arXiv:2505.08506v2`), under standard Lean axioms:
 
 1. **Worked `[4, 2]_{2^2/2}` hull-`2` to LCD example**: `example1Code` (`C.hullDim = 2`) mapped via
    `M = \mathrm{diag}(Z_2, I_2)` to the equivalent LCD code `example1Code'`.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammed Djameleddine Belgoumri, Mohamed
    Reda Bouadjenek, Hakim Hacid, Imran Razzak, Sunil Aryal, "Rolling Ball Optimizer: Learning by
-   ironing out loss landscape wrinkles", arXiv:2505.19527 (v1),
+   ironing out loss landscape wrinkles", arXiv:2505.19527 (v3),
    https://arxiv.org/abs/2505.19527. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Topology.Homeomorph.Lemmas
 This module formalizes Proposition `prop:linear-ironing` (together with its compiling
 counterexample on the un-shifted statement and its exact repaired limits), the Householder affine
 isometry flattening an affine hyperplane `θ ↦ ⟪a, θ⟫ + b` onto `ℝ^d × {0}`, the bounded-thickening
-remark, and a non-degenerate `d = 2` oscillatory witness for `arXiv:2505.19527v1` under standard
+remark, and a non-degenerate `d = 2` oscillatory witness for `arXiv:2505.19527v3` under standard
 Lean axioms.
 
 ## Main declarations

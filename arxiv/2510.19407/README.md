@@ -1,8 +1,10 @@
 # A Radius of Robust Feasibility Approach to Directional Sensors in Uncertain Terrain
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-The notes below record three mathematical discrepancies identified in the compiled text of Vanshika Datta and C. Nahak, *A Radius of Robust Feasibility Approach to Directional Sensors in Uncertain Terrain* (`arXiv:2510.19407v1`, `main.tex`), together with compiling Lean counterexamples on concrete configurations satisfying all standing assumptions of the preprint and the amended theorems proved in the formalization.
+The notes below record three mathematical discrepancies identified in the compiled text of Vanshika Datta and C. Nahak, *A Radius of Robust Feasibility Approach to Directional Sensors in Uncertain Terrain* (`arXiv:2510.19407v2`, `main.tex`), together with compiling Lean counterexamples on concrete configurations satisfying all standing assumptions of the preprint and the amended theorems proved in the formalization.
 
 ---
 
@@ -56,14 +58,14 @@ The notes below record three mathematical discrepancies identified in the compil
 - **Title**: *A Radius of Robust Feasibility Approach to Directional Sensors in Uncertain Terrain*
 - **Author(s)**: Vanshika Datta, C. Nahak
 - **Copyright**: Copyright © 2025 Vanshika Datta, C. Nahak (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.19407 (`arXiv:2510.19407v1`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2510.19407 (`arXiv:2510.19407v2`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This formalization covers the analytical, geometric, and algorithmic theory of Vanshika Datta and C. Nahak's preprint *A Radius of Robust Feasibility Approach to Directional Sensors in Uncertain Terrain* (`arXiv:2510.19407v1`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, and `Quot.sound`) inside `namespace Papers.arxiv_2510_19407`.
+This formalization covers the analytical, geometric, and algorithmic theory of Vanshika Datta and C. Nahak's preprint *A Radius of Robust Feasibility Approach to Directional Sensors in Uncertain Terrain* (`arXiv:2510.19407v2`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, and `Quot.sound`) inside `namespace Papers.arxiv_2510_19407`.
 
 All theoretical results in Sections 2–5 and the performance metric and deployment configurations of Section 6 are formalized in Lean 4, including amended statements and compiling counterexamples for three statement discrepancies documented in `## Formalization Notes`. The empirical Python simulation tables and plots in Section 6 (which evaluate randomized 500-trial numerical runs in Spyder) are not re-executed in Lean; instead, Section 6's normalized performance metric, boundary constraints, and concrete `[0, 1000] × [0, 1000]` multi-sensor deployments are proved analytically.
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleg I. Morozov, "Nonlocal conservation
-   laws for the two-dimensional Euler equation in vorticity form", arXiv:2507.22578v2,
+   laws for the two-dimensional Euler equation in vorticity form", arXiv:2507.22578v1,
    https://arxiv.org/abs/2507.22578, DOI: https://doi.org/10.1016/j.geomphys.2025.105722.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 Starting from the fiber-affine representation `contactSymmetry_fiber_affine`
 (`\Phi = b(t) u_t + \alpha(t, x) u_x + \beta(t, y) u_y + \phi_0(t, x, y, u)`), this module
 evaluates the linearized PDE condition `\ell_F(\Phi[u]) = 0` on polynomial and exponential test
-solutions (`arXiv:2507.22578v2`, Proposition 3, lines 288–314) to establish the separated
+solutions (`arXiv:2507.22578v1`, Proposition 3, lines 288–314) to establish the separated
 polynomial normal form `contactSymmetry_polynomial_normal_form`:
 * `\phi_0(t, x, y, u) = c_0 u + c_4 x y + g_1(t, x) + g_2(t, y) + f_0(t)`,
 * `\alpha(t, x) = \alpha_1(t) x + \alpha_0(t)` and `\beta(t, y) = \beta_1(t) y + \beta_0(t)`.

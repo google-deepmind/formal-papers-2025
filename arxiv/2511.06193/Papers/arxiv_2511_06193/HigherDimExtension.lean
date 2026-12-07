@@ -11,9 +11,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2511_06193.PlanarAndLongArcs
+public import PaperLib.Combinatorics.Design.ProjectiveArc.Basic
 public import Mathlib.FieldTheory.Finite.GaloisField
 
+import Papers.arxiv_2511_06193.PlanarAndLongArcs
 import PaperLib.Combinatorics.Design.ProjectiveArc.Barlotti
 import PaperLib.Combinatorics.Design.ProjectiveArc.Denniston
 import PaperLib.Combinatorics.Design.ProjectiveArc.PlanarIncidence
@@ -786,7 +787,7 @@ theorem exists_unique_secant_avoiding_extension {F : Type*} [Field F] [Finite F]
   exact ⟨X, ⟨hXK, hXsec, (isMaximalProjectiveArc_insert_iff_forall_secant hk hK hXK).mpr hXsec,
     hYuniq⟩, fun Y ⟨hYK, _, hYm, _⟩ ↦ hYuniq Y hYK hYm⟩
 
-/-- **Lemma 4 (`\label{lem: main result}`)**: let `K` be an `((s + 1)(q + 1) + k - 3, k + s - 1)`-
+/-- **Lemma 4**: let `K` be an `((s + 1)(q + 1) + k - 3, k + s - 1)`-
 arc in `ℙ F (Fin k → F)` with `3 ≤ k`, `0 < s < q - 2`, and `(s + 2) ∣ q`. Then there exists a
 unique point `X ∉ K` incident with all tangents to `K` and avoiding all secants of `K`, and
 `insert X K` is the unique maximal arc extending `K`. -/
@@ -817,7 +818,7 @@ theorem lem_main_result {F : Type*} [Field F] [Finite F] {k s : ℕ} (hk : 3 ≤
   · obtain ⟨X, ⟨-, -, hmax, -⟩, -⟩ := exists_unique_secant_avoiding_extension hk hdvd hK
     exact False.elim (not_isMaximalProjectiveArc_of_four_le hk4 hs_pos hs_lt hmax)
 
-/-- **Corollary 1 (`\label{cor: Barlotti bound on m^s(k,q)}`, repaired antecedent)**: if `3 ≤ k`,
+/-- **Corollary 1 (repaired antecedent)**: if `3 ≤ k`,
 `0 < s < q - 2`, `(s + 2) ∣ q`, and `m^s(k, q) ≥ (s + 1)(q + 1) + k - 3`, then
 `m^s(k, q) = (s + 1)(q + 1) + k - 2`. -/
 theorem cor_barlotti_bound_on_maxProjectiveArcSize {F : Type*} [Field F] [Finite F] {k s : ℕ}

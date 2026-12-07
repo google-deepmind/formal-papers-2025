@@ -1,5 +1,7 @@
 # Fluid Limits for Time-Varying Many-Server Loss Systems via Discontinuous Volterra Equations (`arXiv:2511.07650v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mingrui Wang and Prakash Chakraborty, *"Fluid Limits for Time-Varying
 Many-Server Loss Systems via Discontinuous Volterra Equations"* (`arXiv:2511.07650v2`, compiled
 source `queue_loss_v2.tex`).

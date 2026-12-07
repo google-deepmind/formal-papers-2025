@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleg I. Morozov, "Nonlocal conservation
-   laws for the two-dimensional Euler equation in vorticity form", arXiv:2507.22578v2,
+   laws for the two-dimensional Euler equation in vorticity form", arXiv:2507.22578v1,
    https://arxiv.org/abs/2507.22578, DOI: https://doi.org/10.1016/j.geomphys.2025.105722.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ public import Papers.arxiv_2507_22578.ContactSymmetries
 
 This module completes the real-variable nonlocal conservation law construction from the closing
 section of Oleg I. Morozov, *Nonlocal conservation laws for the two-dimensional Euler equation in
-vorticity form* (`arXiv:2507.22578v2`, lines 568–600):
+vorticity form* (`arXiv:2507.22578v1`, lines 568–600):
 
 * Closedness `realCanonicalCL_nonlocalCosym_closed` of the canonical conservation law
   `realCanonicalCL u q (realNonlocalCosym lam mu eps u s)` and closedness

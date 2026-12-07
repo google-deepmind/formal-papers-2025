@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arian L. von Blanckenburg, Domenico
    Giulini, Philip K. Schwartz, "The trace-free Einstein tensor is not variational for the
-   metric as field variable", arXiv:2509.02490 (v1), https://arxiv.org/abs/2509.02490v1, DOI:
+   metric as field variable", arXiv:2509.02490 (v2), https://arxiv.org/abs/2509.02490v2, DOI:
    https://doi.org/10.1088/1361-6382/ae4709. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import Mathlib.Basic.Real.Basic
 # Finite-Order Jet Spaces, Local Operators, and Variationality Predicates
 
 Foundational finite-order jet bundle and local-functional infrastructure for the inverse calculus
-of variations framework in von Blanckenburg, Giulini, and Schwartz (`arXiv:2509.02490v1`,
+of variations framework in von Blanckenburg, Giulini, and Schwartz (`arXiv:2509.02490v2`,
 `trace-free_Einstein_not_variational.tex`).
 
 ## Main declarations
@@ -45,7 +45,7 @@ of variations framework in von Blanckenburg, Giulini, and Schwartz (`arXiv:2509.
 
 ## Source correspondence
 
-* `arXiv:2509.02490v1`, `trace-free_Einstein_not_variational.tex`, lines 208--211 and 271--286:
+* `arXiv:2509.02490v2`, `trace-free_Einstein_not_variational.tex`, lines 208--211 and 271--286:
   local functionals, local differential operators, and scaling rays.
 
 ## Formalization Notes

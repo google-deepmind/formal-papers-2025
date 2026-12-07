@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Omer Luxembourg, Haim Permuter, Eliya
    Nachmani, "Plan for Speed: Dilated Scheduling for Masked Diffusion Language Models",
-   arXiv:2506.19037 (v1), https://arxiv.org/abs/2506.19037v1. Original paper copyright (c) 2026
+   arXiv:2506.19037 (v5), https://arxiv.org/abs/2506.19037v5. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -33,7 +33,7 @@ import TauCeti.Probability.Kernel.Matrix.Basic
 
 This module formalizes Assumption `assump:fast_mixing_vlmc` and Lemma `lemma:mi_bound`
 (`eq:mi_sparse_block_main`, Appendix `app:mi_decay`) from Luxembourg, Permuter, and Nachmani
-(`arXiv:2506.19037v1`):
+(`arXiv:2506.19037v5`):
 
 1. **One-sided and two-sided Markov mutual information decay**: uniform geometric decay of
    `I(C_j ; C_W)` for right, left, and arbitrary two-sided separated finite blocks `W : Finset ℤ`
@@ -55,7 +55,7 @@ This module formalizes Assumption `assump:fast_mixing_vlmc` and Lemma `lemma:mi_
 ## Source correspondence
 
 - `assump:fast_mixing_vlmc`, `lemma:mi_bound` (`eq:mi_sparse_block_main`), and Appendix
-  `app:mi_decay` (`arXiv:2506.19037v1`, lines 473–480, 917–977).
+  `app:mi_decay` (`arXiv:2506.19037v5`, lines 473–480, 917–977).
 
 ## Formalization Notes
 

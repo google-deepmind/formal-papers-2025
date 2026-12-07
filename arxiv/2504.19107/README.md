@@ -1,5 +1,7 @@
 # Slicing Method for Nonlinear Integral Inequalities Related to Critical Nonlinear Wave Equations (`arXiv:2504.19107`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the nonlinear integral inequality lifespan theorem and
 its critical-wave specialization from Takiko Sasaki, Kerun Shao, and Hiroyuki Takamura,
 *Slicing method for nonlinear integral inequalities related to critical nonlinear wave equations*
@@ -111,7 +113,7 @@ the paper's exact `R_∞` and exact `D`.
 - **Authors**: Takiko Sasaki, Kerun Shao, Hiroyuki Takamura
 - **Copyright**: Copyright © 2025 Takiko Sasaki, Kerun Shao, Hiroyuki Takamura (retained under
   the source license)
-- **Source**: <https://arxiv.org/abs/2504.19107> (`arXiv:2504.19107`; published in *AIMS
+- **Source**: <https://arxiv.org/abs/2504.19107> (`arXiv:2504.19107v2`; published in *AIMS
   Mathematics*, 10(7) (2025), 16796–16803, DOI: `10.3934/math.2025754`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) —
   <https://creativecommons.org/licenses/by/4.0/> (legal code:

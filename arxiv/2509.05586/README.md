@@ -1,5 +1,7 @@
 # Fixed Parameter Tractable Linearizability Monitoring (`arXiv:2509.05586`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of all mathematical definitions, algorithms, lemmas, propositions,
 corollaries, and theorems in Sections 2–6 and Appendices A–C of *Fixed Parameter Tractable
 Linearizability Monitoring* by Lee Zheng Han and Umang Mathur (`arXiv:2509.05586`, PLDI 2026,
@@ -12,7 +14,7 @@ which are outside the mathematical formalization scope.
 - **Title**: *Fixed Parameter Tractable Linearizability Monitoring*
 - **Author(s)**: Lee Zheng Han, Umang Mathur
 - **Copyright**: Copyright © 2026 Lee Zheng Han, Umang Mathur (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.05586 (`arXiv:2509.05586`); DOI: https://doi.org/10.1145/3808315; Proc. ACM Program. Lang. 10, PLDI, Article 237 (June 2026)
+- **Source**: https://arxiv.org/abs/2509.05586 (`arXiv:2509.05586v4`); DOI: https://doi.org/10.1145/3808315; Proc. ACM Program. Lang. 10, PLDI, Article 237 (June 2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

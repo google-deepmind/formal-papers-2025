@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. L. Kozlov, A. G. Leiderman, "On two
    methods of constructing compactifications of topological groups", arXiv:2507.10353,
-   https://arxiv.org/abs/2507.10353v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2507.10353v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ public import Papers.arxiv_2507_10353.Defs
 
 This module formalizes the uniform-space, equivariant-topology, function-space topology, and
 Vietoris hyperspace results from K. L. Kozlov and A. G. Leiderman, *"On two methods of
-constructing compactifications of topological groups"* (`arXiv:2507.10353v1`), under standard
+constructing compactifications of topological groups"* (`arXiv:2507.10353v2`), under standard
 Lean axioms.
 
 ## Main declarations
@@ -64,7 +64,7 @@ Lean axioms.
 
 ## Source correspondence
 
-- `versionArchivKozLiedII.tex` (`arXiv:2507.10353v1`):
+- `versionArchivKozLiedII.tex` (`arXiv:2507.10353v2`):
   - Introduction: `continuousAt_iff_image_ball`,
     `continuous_iff_forall_image_ball`, `subset_entourage_image_of_subset_closure`,
     `subset_entourage_image_of_dense_subtype`.
@@ -92,7 +92,7 @@ Lean axioms.
 
 ## Formalization Notes
 
-- In Proposition `\label{maphyperF}` (`arXiv:2507.10353v1`, lines 409–424), the preamble writes
+- In Proposition `\label{maphyperF}` (`arXiv:2507.10353v2`, lines 409–424), the preamble writes
   $\varphi : Y \to X$ while parts (A)–(D) and their proofs (lines 427–435) evaluate $\varphi$ on
   elements of $A \subseteq X$ with values in $Y$, commute $\varphi \circ s_X = s_Y \circ \varphi$,
   and form the forward hyperspace map $H_\varphi : 2^X \to 2^Y$, $A \mapsto \varphi(A)$; moreover,

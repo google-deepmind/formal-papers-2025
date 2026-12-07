@@ -1,5 +1,7 @@
 # Multiplicative Modular Nim (MuM) — Lean 4 Formalization
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (with standard axioms `propext`, `Classical.choice`, `Quot.sound`) of Satyam Tyagi's preprint *Multiplicative Modular Nim (MuM)* (`arXiv:2507.08830v1`), covering Sections 3–6, Figures 1–2, Tables 1–2, and Appendix Tables 3–4.
 
 ## Source & Attribution

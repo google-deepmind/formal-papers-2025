@@ -1,5 +1,14 @@
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Yoav Segev, "Two axes in non-associative
+   algebras with a Frobenius form", arXiv:2506.11303v6, https://arxiv.org/abs/2506.11303v6.
+   Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
+   provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import Papers.arxiv_2506_11303.HalfHalfIdentities
 public import Papers.arxiv_2506_11303.IdentityZeroZero
 
@@ -12,22 +21,22 @@ Proof that for two primitive axes `a` and `b` of Jordan type $1/2$ in a commutat
 algebra equipped with a Frobenius bilinear form over a field of characteristic $\ne 2$, the
 Peirce $1/2$-component $b_{1/2}$ satisfies the $A_{1/2}(a) \times A_{1/2}(a)$ derivation identity
 whenever $B(a, b) \notin \{1, 4^{-1}\}$, proved under standard Lean axioms. This module formalizes
-Section 6 (`\label{lem121212}`, `\label{121212}`) and part (1) of the introductory theorem
-(`\label{2thms}`) of Yoav Segev, *Two axes in non-associative algebras with a Frobenius form*
-(`arXiv:2506.11303`, `Yoav261final.tex`, https://arxiv.org/abs/2506.11303).
+Section 6 (lines 5232–5396) and Theorem 1.5(1) of Yoav Segev, *Two axes in non-associative
+algebras with a Frobenius form* (`arXiv:2506.11303v6`, `Yoav261final.tex`,
+https://arxiv.org/abs/2506.11303v6).
 
 ## Main declarations
 
-- Lemma 6.2 (`\label{lem121212}`): `lem121212_part1`, `lem121212_part2`, `lem121212_part3`
-- Theorem 6.1 (`\label{121212}` / Intro Theorem `\label{2thms}`(1)): `thm_121212`
+- Lemma 6.2: `lem121212_part1`, `lem121212_part2`, `lem121212_part3`
+- Theorem 6.1 / Theorem 1.5(1): `thm_121212`
 
 ## Source correspondence
 
 - `Yoav261final.tex`:
-  - Section 6, Lemma 6.2 (`\label{lem121212}`, lines 5254–5377) — `lem121212_part1`,
+  - Section 6, Lemma 6.2 (lines 5254–5377) — `lem121212_part1`,
     `lem121212_part2`, `lem121212_part3`
-  - Section 6, Theorem 6.1 (`\label{121212}`, lines 5242–5249, 5378–5396) and Section 1, Theorem
-    `\label{2thms}`(1) (lines 405–411) — `thm_121212`
+  - Section 6, Theorem 6.1 (lines 5242–5249, 5378–5396) and Section 1, Theorem 1.5(1)
+    (lines 405–411) — `thm_121212`
 
 ## Formalization notes
 

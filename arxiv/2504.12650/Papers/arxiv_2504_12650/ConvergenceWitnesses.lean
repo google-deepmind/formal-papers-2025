@@ -28,7 +28,7 @@ non-degenerate $\mathrm{SO}(3)$ ($n = 3, d = 3$) SDEs from Section V of Xi Wang 
    `eq:sgd-s`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

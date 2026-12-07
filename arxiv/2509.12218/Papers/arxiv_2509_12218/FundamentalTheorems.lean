@@ -57,19 +57,19 @@ Calculus: Nonlocal Operators Acting on Function with Respect to Another Function
 ## Source correspondence
 
 * `+Parametric_GFC_ARXIV.tex` (`arXiv:2509.12218v1`):
-  - Section 4.1, Theorem 1 (`\label{FT-1-RL}`, L1267–1284):
+  - Section 4.1, Theorem 1 (L1267–1284):
     `first_fundamental_theorem_rl_left`, `first_fundamental_theorem_rl_right`.
-  - Section 4.1, Theorem 2 (`\label{FT-1-C}`, L1332–1349):
+  - Section 4.1, Theorem 2 (L1332–1349):
     `first_fundamental_theorem_caputo_left`, `first_fundamental_theorem_caputo_right`.
-  - Section 4.2, Theorem 3 (`\label{FT-2-RL}`, L1397–1414):
+  - Section 4.2, Theorem 3 (L1397–1414):
     `second_fundamental_theorem_rl_left`, `second_fundamental_theorem_rl_right`.
-  - Section 4.2, Theorem 4 (`\label{FT-2-C}`, L1455–1474):
+  - Section 4.2, Theorem 4 (L1455–1474):
     `second_fundamental_theorem_caputo_left`, `second_fundamental_theorem_caputo_right`,
     `second_ft_caputo_right_literal_counterexample`.
 
 ## Formalization Notes
 
-Theorem 4 (`\label{FT-2-C}`, L1469–1470) prints
+Theorem 4 (L1469–1470) prints
 $(I_{b-, g}^{(M)} D_{b-, g}^{(K),*} f)(x) = f(b) - f(x)$ with reversed sign, contradicting
 Definition 7 (L646–647), Proposition 7, and Theorem 3. The literal printed formula is refuted
 under all standing hypotheses in `second_ft_caputo_right_literal_counterexample`, and the sharp
@@ -431,7 +431,7 @@ theorem second_fundamental_theorem_caputo_left {M K g f : ℝ → ℝ} {a b x : 
   rw [hcongr, leftGFI_leftGFDCaputo hMK_on hf_inv hgx_cc,
     substInvOp_apply, substInvOp_apply, hg.invFun_apply hx, hg.invFun_left]
 
-/-- **Theorem 4** (right-sided, sharp repair of `\label{FT-2-C}`, L1468–1474):
+/-- **Theorem 4** (right-sided, sharp repair, L1468–1474):
 for $(M, K) \in \mathcal{L}_1(\mathbb{R}_+)$, $g \in \mathrm{IsPsiScale}(a, b)$,
 $f \in C^1_{-1, g}[a, b)$, and $x \in [a, b]$,
 $(I_{b-, g}^{(M)} D_{b-, g}^{(K),*} f)(x) = f(x) - f(b)$
@@ -456,7 +456,7 @@ theorem second_fundamental_theorem_caputo_right {M K g f : ℝ → ℝ} {a b x :
     substInvOp_apply, substInvOp_apply, hg.invFun_apply hx, hg.invFun_right]
 
 /-- Genuine-carrier counterexample refuting the literal printed right-sided formula
-$(I_{b-, g}^{(M)} D_{b-, g}^{(K),*} f)(x) = f(b) - f(x)$ in Theorem 4 (`\label{FT-2-C}`,
+$(I_{b-, g}^{(M)} D_{b-, g}^{(K),*} f)(x) = f(b) - f(x)$ in Theorem 4 (Section 4.2,
 L1469–1470) under all standing hypotheses: $M = K = h_{1/2}$, $g(x) = x + 1$, $f(x) = x$ on
 $[0, 1]$ at interior point $x = 1/2$, where the LHS equals $-1/2$ and the printed RHS is $+1/2$. -/
 theorem second_ft_caputo_right_literal_counterexample :

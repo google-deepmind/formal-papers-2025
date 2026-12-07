@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Norbert Hegyvari, Janos Pach, Thang Pham,
    "Polynomial extensions of Raimi's theorem", arXiv:2511.06650,
-   https://arxiv.org/abs/2511.06650v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2511.06650v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -33,7 +33,7 @@ import Mathlib.Tactic.Ring
 # Quantitative Raimi Partitions for Finite Abelian Groups
 
 This module formalizes Section 4 of Norbert Hegyvari, Janos Pach, and Thang Pham,
-*"Polynomial extensions of Raimi's theorem"* (`arXiv:2511.06650v1`), establishing quantitative
+*"Polynomial extensions of Raimi's theorem"* (`arXiv:2511.06650v3`), establishing quantitative
 Raimi-type partition intersection bounds for finite cyclic groups and general finite abelian
 groups (both additive and multiplicative) under standard Lean axioms.
 
@@ -59,7 +59,7 @@ groups (both additive and multiplicative) under standard Lean axioms.
 
 ## Source correspondence
 
-- `Submitted_version__1_.tex` (`arXiv:2511.06650v1`),
+- `Submitted_version__1_.tex` (`arXiv:2511.06650v3`),
   Section 1 (`Theorem \ref{thm3.1}`, lines 270--281; multiplicative remark, line 284) and
   Section 4 (`Finite abelian groups -- Proof of Theorem \ref{thm3.1}`, lines 810--925).
 

@@ -12,6 +12,7 @@ module
 
 public import PaperLib.Analysis.PDE.KineticHopfLax
 public import Papers.arxiv_2509_10323.DiscreteRepresentation
+import Papers.arxiv_2509_10323.KineticPaths
 
 /-!
 # Viscosity Bridge, Time-Discrete Action Reduction, and Semi-Discrete Convergence
@@ -50,7 +51,7 @@ Sections 4.2, 5.1, and 5.2).
 
 ## Formalization Notes
 
-- In `\label{lem:ActionReducDisc}`, the paper claims that over real
+- In Lemma 5.2, the paper claims that over real
   velocities $\mathbb{R}^{\llbracket 0, N_t \rrbracket}$ a minimizer exists, reduces to at most
   two jumps, and satisfies $|w^0|, |w^1| \le |v_j|$. Over ungridded real velocities with
   $0 < |w| < \sqrt{2 \Delta t}$, alternating jumps with $0$ ("step-surfing") strictly beat all

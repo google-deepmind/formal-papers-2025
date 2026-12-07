@@ -38,11 +38,11 @@ Reachability for Systems with Control Barrier Function-Based Safe Controllers*
 ## Source correspondence
 
 - `main.tex` (`arXiv:2504.08249v1`), Section 2.2 (lines 174–201):
-  - Assumptions 1 and 2 (`\label{as:origin}`, `\label{as:regularity}`), Mangasarian–Fromovitz
+  - Assumptions 1 and 2 (lines 174–182), Mangasarian–Fromovitz
     constraint qualification (MFCQ), and constant-rank constraint qualification (CRCQ):
     `SatisfiesAssumption1`, `activeConstraintSet`, `constraintGradTheta`, `SatisfiesMFCQAt`,
     `SatisfiesCRCQAt`, `SatisfiesAssumption2`.
-  - Forward invariance of $\mathcal{S}$ under Eq. (`\label{eq:general-system-1}`), undesirable
+  - Forward invariance of $\mathcal{S}$ under Eq. (2), undesirable
     equilibria $x_{\mathrm{unde}}^*$, and reachable sets
     $\mathcal{R}_{\mathrm{fs}}(t, \mathcal{X}_0)$:
     `isForwardInvariant_cbfSafeSet`, `isForwardInvariant_cbfSafeSet_of_assumption2`,
@@ -75,7 +75,7 @@ theorem satisfiesAssumption1_def {n N : ℕ} (h : Fin N → (Fin n → ℝ) → 
         (cbfSafeSet h).Nonempty ∧
         (0 : Fin n → ℝ) ∈ interior (cbfSafeSet h)) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem satisfiesAssumption1_iff {n N : ℕ} {h : Fin N → (Fin n → ℝ) → ℝ} :
     SatisfiesAssumption1 h ↔
       (∀ i : Fin N, ∀ x ∈ frontier {x | 0 ≤ h i x}, fderiv ℝ (h i) x ≠ 0) ∧
@@ -205,7 +205,7 @@ theorem satisfiesMFCQAt_def (θ : Fin m → ℝ) (x : Fin n → ℝ) :
       (∃ d : Fin m → ℝ, ∀ k ∈ activeConstraintSet sys κ h α ℓ θ x,
         constraintGradTheta sys κ h α ℓ k θ x d < 0) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem satisfiesMFCQAt_iff {sys : ControlAffineSystem n m}
     {κ : (Fin n → ℝ) → (Fin m → ℝ)} {h : Fin N → (Fin n → ℝ) → ℝ}
     {α : Fin N → ℝ → ℝ} {ℓ : Fin L → (Fin m → ℝ) → (Fin n → ℝ) → ℝ}
@@ -238,7 +238,7 @@ theorem satisfiesCRCQAt_def (θ : Fin m → ℝ) (x : Fin n → ℝ) :
             (Submodule.span ℝ (Set.range fun k : J ↦ constraintGradTheta sys κ h α ℓ k θ x))) :=
   by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem satisfiesCRCQAt_iff {sys : ControlAffineSystem n m}
     {κ : (Fin n → ℝ) → (Fin m → ℝ)} {h : Fin N → (Fin n → ℝ) → ℝ}
     {α : Fin N → ℝ → ℝ} {ℓ : Fin L → (Fin m → ℝ) → (Fin n → ℝ) → ℝ}
@@ -271,7 +271,7 @@ theorem satisfiesAssumption2_def :
         ∀ θ : Fin m → ℝ, WithLp.toLp 2 θ ∈ cbfFeasibleSet sys κ h α ℓ x →
           SatisfiesMFCQAt sys κ h α ℓ θ x ∧ SatisfiesCRCQAt sys κ h α ℓ θ x) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem satisfiesAssumption2_iff {sys : ControlAffineSystem n m}
     {κ : (Fin n → ℝ) → (Fin m → ℝ)} {h : Fin N → (Fin n → ℝ) → ℝ}
     {α : Fin N → ℝ → ℝ} {ℓ : Fin L → (Fin m → ℝ) → (Fin n → ℝ) → ℝ} :
@@ -461,7 +461,7 @@ theorem isUndesirableEquilibrium_def (xStar : Fin n → ℝ) :
     IsUndesirableEquilibrium sys κ h α ℓ xStar =
       (filteredField sys κ h α ℓ xStar = 0 ∧ sys.nominalField κ xStar ≠ 0) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isUndesirableEquilibrium_iff {sys : ControlAffineSystem n m}
     {κ : (Fin n → ℝ) → (Fin m → ℝ)} {h : Fin N → (Fin n → ℝ) → ℝ}
     {α : Fin N → ℝ → ℝ} {ℓ : Fin L → (Fin m → ℝ) → (Fin n → ℝ) → ℝ}
@@ -506,7 +506,7 @@ theorem filteredReachSet_def {n : ℕ} (φ : ℝ → (Fin n → ℝ) → (Fin n 
     (X₀ : Set (Fin n → ℝ)) :
     filteredReachSet φ t X₀ = ODE.reachSetAt φ t X₀ := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_filteredReachSet_iff {n : ℕ} {φ : ℝ → (Fin n → ℝ) → (Fin n → ℝ)} {t : ℝ}
     {X₀ : Set (Fin n → ℝ)} {y : Fin n → ℝ} :
     y ∈ filteredReachSet φ t X₀ ↔ ∃ x₀ ∈ X₀, φ t x₀ = y :=

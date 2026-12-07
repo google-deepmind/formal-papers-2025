@@ -17,6 +17,7 @@ public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.MeasureTheory.Group.Convolution
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import PaperLib.InformationTheory.QuantumEntropy.Multipartite
 public import TauCeti.RepresentationTheory.Compact.Haar
 public import TauCeti.Topology.Algebra.UnitaryGroup
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
@@ -34,8 +35,8 @@ This file formalizes the Preliminary section of Yada, Suzuki, Mitsuhashi, and Yo
 
 * `opNormMat`: the `L^2` operator norm `\|A\|` on `Matrix n n ℂ`, defined via
   `Matrix.toEuclideanCLM` (definitionally equal to the `Matrix.Norms.L2Operator` norm).
-* `tensorPowerMat` and `momentKernel`: the tensor-power matrix `U^{\otimes t}` and the
-  `t`-th moment kernel `U^{\otimes t, t} = U^{\otimes t} \otimes U^{*\otimes t}`.
+* `momentKernel`: the `t`-th moment kernel `U^{\otimes t, t} = U^{\otimes t} \otimes U^{*\otimes t}`
+  using `Matrix.piKronecker` from `PaperLib.InformationTheory.QuantumEntropy.Multipartite`.
 * `haarProbUnitary` and `haarMomentOp`: the normalized Haar probability measure on `U(q)`
   (via `TauCeti.haarProb`) and its moment operator `M_{\mathrm{Haar}}^{(t)} = P^{(t)}`,
   proved to equal the orthogonal projection onto the invariant subspace
@@ -68,6 +69,10 @@ noncomputable def opNormMat (A : Matrix n n ℂ) : ℝ :=
 lemma opNormMat_eq_l2OpNorm (A : Matrix n n ℂ) :
     open scoped Matrix.Norms.L2Operator in
     opNormMat A = ‖A‖ := by
+  rfl
+
+lemma opNormMat_eq_norm_toEuclideanCLM (A : Matrix n n ℂ) :
+    opNormMat A = ‖Matrix.toEuclideanCLM (𝕜 := ℂ) A‖ := by
   rfl
 
 lemma opNormMat_nonneg (A : Matrix n n ℂ) : 0 ≤ opNormMat A :=
@@ -236,75 +241,40 @@ end OperatorNormAPI
 
 section TensorPowerAndKernel
 
-/-- The `t`-fold tensor power `U^{\otimes t}` of a matrix `U : Matrix ι ι ℂ`, indexed by
-`Fin t → ι`. -/
-def tensorPowerMat {ι : Type*} (U : Matrix ι ι ℂ) (t : ℕ) :
-    Matrix (Fin t → ι) (Fin t → ι) ℂ :=
-  Matrix.of fun a b ↦ ∏ k : Fin t, U (a k) (b k)
-
-@[simp]
-lemma tensorPowerMat_apply {ι : Type*} (U : Matrix ι ι ℂ) (t : ℕ) (a b : Fin t → ι) :
-    tensorPowerMat U t a b = ∏ k : Fin t, U (a k) (b k) := by
-  rfl
-
-lemma tensorPowerMat_one {ι : Type*} [DecidableEq ι] (t : ℕ) :
-    tensorPowerMat (1 : Matrix ι ι ℂ) t = 1 := by
+lemma piKronecker_const_map_star {ι : Type*} (U : Matrix ι ι ℂ) (t : ℕ) :
+    Matrix.piKronecker (fun _ : Fin t ↦ U.map star) =
+      (Matrix.piKronecker (fun _ : Fin t ↦ U)).map star := by
   ext a b
-  by_cases h : a = b
-  · subst h
-    simp [tensorPowerMat]
-  · rw [tensorPowerMat_apply, Matrix.one_apply_ne h]
-    have hne : ∃ k : Fin t, a k ≠ b k := by
-      by_contra hall
-      push Not at hall
-      exact h (funext hall)
-    obtain ⟨k, hk⟩ := hne
-    exact Finset.prod_eq_zero (Finset.mem_univ k) (Matrix.one_apply_ne hk)
+  simp [Matrix.piKronecker_apply, map_prod]
 
-lemma tensorPowerMat_mul {ι : Type*} [Fintype ι] (U V : Matrix ι ι ℂ) (t : ℕ) :
-    tensorPowerMat (U * V) t = tensorPowerMat U t * tensorPowerMat V t := by
-  ext a c
-  simp only [tensorPowerMat_apply, Matrix.mul_apply]
-  rw [Fintype.prod_sum]
-  refine Finset.sum_congr rfl fun b _ ↦ ?_
-  rw [Finset.prod_mul_distrib]
-
-lemma tensorPowerMat_map_star {ι : Type*} (U : Matrix ι ι ℂ) (t : ℕ) :
-    tensorPowerMat (U.map star) t = (tensorPowerMat U t).map star := by
-  ext a b
-  simp [tensorPowerMat, map_prod]
-
-lemma tensorPowerMat_conjTranspose {ι : Type*} (U : Matrix ι ι ℂ) (t : ℕ) :
-    tensorPowerMat Uᴴ t = (tensorPowerMat U t)ᴴ := by
-  ext a b
-  simp [tensorPowerMat, Matrix.conjTranspose_apply]
-
-lemma tensorPowerMat_mem_unitaryGroup {ι : Type*} [Fintype ι] [DecidableEq ι]
+lemma piKronecker_const_mem_unitaryGroup {ι : Type*} [Fintype ι] [DecidableEq ι]
     {U : Matrix ι ι ℂ} (hU : U ∈ Matrix.unitaryGroup ι ℂ) (t : ℕ) :
-    tensorPowerMat U t ∈ Matrix.unitaryGroup (Fin t → ι) ℂ := by
+    Matrix.piKronecker (fun _ : Fin t ↦ U) ∈ Matrix.unitaryGroup (Fin t → ι) ℂ := by
   rw [Matrix.mem_unitaryGroup_iff'] at hU ⊢
   rw [Matrix.star_eq_conjTranspose] at hU ⊢
-  rw [← tensorPowerMat_conjTranspose, ← tensorPowerMat_mul, hU, tensorPowerMat_one]
+  rw [Matrix.piKronecker_conjTranspose (fun _ : Fin t ↦ U), Matrix.piKronecker_mul]
+  simp [hU]
 
 @[fun_prop]
-lemma continuous_tensorPowerMat {ι : Type*} (t : ℕ) :
-    Continuous (fun U : Matrix ι ι ℂ ↦ tensorPowerMat U t) := by
+lemma continuous_piKronecker_const {ι : Type*} (t : ℕ) :
+    Continuous (fun U : Matrix ι ι ℂ ↦ Matrix.piKronecker (fun _ : Fin t ↦ U)) := by
   refine continuous_matrix fun a b ↦ ?_
-  simp only [tensorPowerMat_apply]
+  simp only [Matrix.piKronecker_apply]
   fun_prop
 
 /-- The `t`-th moment kernel `U^{\otimes t, t} = U^{\otimes t} \otimes U^{*\otimes t}` acting on
 `((Fin t → ι) × (Fin t → ι))`. -/
 def momentKernel {ι : Type*} (U : Matrix ι ι ℂ) (t : ℕ) :
     Matrix ((Fin t → ι) × (Fin t → ι)) ((Fin t → ι) × (Fin t → ι)) ℂ :=
-  tensorPowerMat U t ⊗ₖ (tensorPowerMat U t).map star
+  Matrix.piKronecker (fun _ : Fin t ↦ U) ⊗ₖ
+    (Matrix.piKronecker (fun _ : Fin t ↦ U)).map star
 
 @[simp]
 lemma momentKernel_apply {ι : Type*} (U : Matrix ι ι ℂ) (t : ℕ)
     (p q : (Fin t → ι) × (Fin t → ι)) :
     momentKernel U t p q =
       (∏ k : Fin t, U (p.1 k) (q.1 k)) * star (∏ k : Fin t, U (p.2 k) (q.2 k)) := by
-  simp [momentKernel, tensorPowerMat_apply]
+  simp [momentKernel, Matrix.piKronecker_apply]
 
 lemma momentKernel_one {ι : Type*} [DecidableEq ι] (t : ℕ) :
     momentKernel (1 : Matrix ι ι ℂ) t = 1 := by
@@ -335,17 +305,23 @@ lemma momentKernel_one {ι : Type*} [DecidableEq ι] (t : ℕ) :
 
 lemma momentKernel_mul {ι : Type*} [Fintype ι] (U V : Matrix ι ι ℂ) (t : ℕ) :
     momentKernel (U * V) t = momentKernel U t * momentKernel V t := by
-  have hmap : (tensorPowerMat (U * V) t).map star =
-      (tensorPowerMat U t).map star * (tensorPowerMat V t).map star := by
-    rw [← tensorPowerMat_map_star, ← tensorPowerMat_map_star, ← tensorPowerMat_map_star,
-      ← tensorPowerMat_mul]
-    congr 1
+  have hmul_star : (U * V).map star = U.map star * V.map star := by
     ext i j
     simp [Matrix.mul_apply]
-  change tensorPowerMat (U * V) t ⊗ₖ (tensorPowerMat (U * V) t).map star =
-    (tensorPowerMat U t ⊗ₖ (tensorPowerMat U t).map star) *
-      (tensorPowerMat V t ⊗ₖ (tensorPowerMat V t).map star)
-  rw [hmap, tensorPowerMat_mul, Matrix.mul_kronecker_mul]
+  have hmap : (Matrix.piKronecker (fun _ : Fin t ↦ U * V)).map star =
+      (Matrix.piKronecker (fun _ : Fin t ↦ U)).map star *
+        (Matrix.piKronecker (fun _ : Fin t ↦ V)).map star := by
+    rw [← piKronecker_const_map_star, ← piKronecker_const_map_star,
+      ← piKronecker_const_map_star, hmul_star,
+      ← Matrix.piKronecker_mul (fun _ : Fin t ↦ U.map star) (fun _ : Fin t ↦ V.map star)]
+  change Matrix.piKronecker (fun _ : Fin t ↦ U * V) ⊗ₖ
+      (Matrix.piKronecker (fun _ : Fin t ↦ U * V)).map star =
+    (Matrix.piKronecker (fun _ : Fin t ↦ U) ⊗ₖ
+      (Matrix.piKronecker (fun _ : Fin t ↦ U)).map star) *
+    (Matrix.piKronecker (fun _ : Fin t ↦ V) ⊗ₖ
+      (Matrix.piKronecker (fun _ : Fin t ↦ V)).map star)
+  rw [hmap, ← Matrix.piKronecker_mul (fun _ : Fin t ↦ U) (fun _ : Fin t ↦ V),
+    Matrix.mul_kronecker_mul]
 
 lemma momentKernel_conjTranspose {ι : Type*} (U : Matrix ι ι ℂ) (t : ℕ) :
     momentKernel Uᴴ t = (momentKernel U t)ᴴ := by
@@ -697,6 +673,13 @@ def momentInvariantSubspace (ι : Type*) [Fintype ι] [DecidableEq ι] (t : ℕ)
   zero_mem' := fun U ↦ by simp
   add_mem' := fun {x y} hx hy U ↦ by simp [hx U, hy U]
   smul_mem' := fun c {x} hx U ↦ by simp [hx U]
+
+lemma mem_momentInvariantSubspace_iff {ι : Type*} [Fintype ι] [DecidableEq ι] {t : ℕ}
+    {v : EuclideanSpace ℂ ((Fin t → ι) × (Fin t → ι))} :
+    v ∈ momentInvariantSubspace ι t ↔
+      ∀ U : Matrix.unitaryGroup ι ℂ,
+        Matrix.toEuclideanCLM (𝕜 := ℂ) (momentKernel (U : Matrix ι ι ℂ) t) v = v :=
+  Iff.rfl
 
 section ResidualAndGap
 

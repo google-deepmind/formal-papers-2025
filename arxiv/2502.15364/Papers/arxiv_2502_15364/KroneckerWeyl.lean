@@ -31,35 +31,35 @@ and Łukasz Pańkowski (`arXiv:2502.15364v1`, *Universality of the zeta function
 
 * **Linear independence of normalized prime logarithms**: for any injective family of primes
   $p_1, \dots, p_n$, the frequencies $\frac{\log p_i}{2\pi}$ are linearly independent over
-  $\mathbb{Q}$ (`Papers.«arxiv-2502.15364».linearIndependent_prime_log_div_two_pi`).
+  $\mathbb{Q}$ (`Papers.arxiv_2502_15364.linearIndependent_prime_log_div_two_pi`).
 * **Short-interval uniform distribution of linear flows**: for $\alpha_1, \dots, \alpha_n \in
   \mathbb{R}$ linearly independent over $\mathbb{Q}$ and any window function $H(T) \to \infty$ as
   $T \to \infty$, the linear flow $\tau \mapsto (\tau \alpha_1, \dots, \tau \alpha_n)$ is
   uniformly distributed modulo $1$ in short intervals of length $H(T)$
-  (`Papers.«arxiv-2502.15364».isUnifDistModOneShort_linear`,
-  `Papers.«arxiv-2502.15364».eventually_pos_of_isUnifDistModOneShort`).
+  (`Papers.arxiv_2502_15364.isUnifDistModOneShort_linear`,
+  `Papers.arxiv_2502_15364.eventually_pos_of_isUnifDistModOneShort`).
 * **Asymptotic measure of prime phase-alignment sets**: Jordan measurability and exact volume
-  $\delta^n$ of `Papers.«arxiv-2502.15364».phaseTorusSet`, yielding
+  $\delta^n$ of `Papers.arxiv_2502_15364.phaseTorusSet`, yielding
   $H(T)^{-1}\,\mu(C(\delta, M, T)) \to \delta^{|M|}$ for every finite set of primes $M$ and
-  $\delta \in (0, 1]$ (`Papers.«arxiv-2502.15364».isJordanMeasurable_phaseTorusSet`,
-  `Papers.«arxiv-2502.15364».volume_real_phaseTorusSet`,
-  `Papers.«arxiv-2502.15364».tendsto_shortInterval_phaseAlignSet`).
+  $\delta \in (0, 1]$ (`Papers.arxiv_2502_15364.isJordanMeasurable_phaseTorusSet`,
+  `Papers.arxiv_2502_15364.volume_real_phaseTorusSet`,
+  `Papers.arxiv_2502_15364.tendsto_shortInterval_phaseAlignSet`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2502.15364».linearIndependent_prime_log_div_two_pi`
-* `Papers.«arxiv-2502.15364».isUnifDistModOneShort_linear`,
-  `Papers.«arxiv-2502.15364».eventually_pos_of_isUnifDistModOneShort`
-* `Papers.«arxiv-2502.15364».isJordanMeasurable_phaseTorusSet`,
-  `Papers.«arxiv-2502.15364».volume_real_phaseTorusSet`,
-  `Papers.«arxiv-2502.15364».tendsto_shortInterval_phaseAlignSet`
+* `Papers.arxiv_2502_15364.linearIndependent_prime_log_div_two_pi`
+* `Papers.arxiv_2502_15364.isUnifDistModOneShort_linear`,
+  `Papers.arxiv_2502_15364.eventually_pos_of_isUnifDistModOneShort`
+* `Papers.arxiv_2502_15364.isJordanMeasurable_phaseTorusSet`,
+  `Papers.arxiv_2502_15364.volume_real_phaseTorusSet`,
+  `Papers.arxiv_2502_15364.tendsto_shortInterval_phaseAlignSet`
 
 ## Source correspondence
 
-* `main.tex`, Section 2 (`\eqref{eqn:C delta asymp}`, lines
+* `main.tex`, Section 2 (Eq. (6), lines
   189–191): `isJordanMeasurable_phaseTorusSet`, `volume_real_phaseTorusSet`, and
   `tendsto_shortInterval_phaseAlignSet`.
-* `main.tex`, Section 2 (`\label{lem:KroneckerWeyl}`, lines
+* `main.tex`, Section 2 (Lemma 2.5, lines
   194–199, and lines 210–214): `linearIndependent_prime_log_div_two_pi` and
   `isUnifDistModOneShort_linear`.
 -/
@@ -720,7 +720,7 @@ private lemma volume_frontier_Icc_distInt_lt (α r : ℝ) :
   exact measure_mono_null hsub (measure_union_null volume_frontier_Icc_zero_one
     (measure_iUnion_null fun _ ↦ Set.Finite.measure_zero (by simp) _))
 
-/-- Every finite-coordinate torus phase neighborhood `Papers.«arxiv-2502.15364».phaseTorusSet`
+/-- Every finite-coordinate torus phase neighborhood `Papers.arxiv_2502_15364.phaseTorusSet`
 is Jordan measurable in $\mathbb{R}^n$. -/
 theorem isJordanMeasurable_phaseTorusSet {n : ℕ} (δ : ℝ) (S : Set (Fin n)) (θ : Fin n → ℝ) :
     IsJordanMeasurable (phaseTorusSet δ S θ) := by
@@ -779,7 +779,7 @@ private lemma volume_Icc_distInt_lt {δ : ℝ} (hδ1 : δ ≤ 1) (α : ℝ) :
   rw [h2, min_eq_right hδ1]
 
 /-- For $\delta \in (0, 1]$ and any target phase vector $\theta \in \mathbb{R}^n$, the full-index
-torus phase neighborhood `Papers.«arxiv-2502.15364».phaseTorusSet δ Set.univ θ` has Lebesgue
+torus phase neighborhood `Papers.arxiv_2502_15364.phaseTorusSet δ Set.univ θ` has Lebesgue
 volume $\delta^n$. -/
 theorem volume_real_phaseTorusSet {n : ℕ} {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1)
     (θ : Fin n → ℝ) :

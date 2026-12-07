@@ -15,16 +15,16 @@ public import Papers.arxiv_2512_23946.ShiftedOperatorPrimitives
 /-!
 # $H^4((-1, 1))$ Regularity of the Shifted Operator $Y_\nu$ (Proposition 3.1(iii))
 
-Formalizes Proposition 3.1(iii) (`\label{PropOpe_P}`, lines 334–356 of
+Formalizes Proposition 3.1(iii) (lines 334–356 of
 `Navier-revision.tex`): for every $k \in \mathbb{R}$,
 $\mu > 0$, $\nu \ge \mathrm{shiftedBilinearShift}\,\mu\,\Xi$, and $f \in L^2((-1, 1))$,
 the shifted equation $Y_\nu \phi = f$ admits a unique solution $\phi \in H^4((-1, 1))$
-satisfying the Navier–slip boundary conditions `\eqref{BoundOde}`.
+satisfying the Navier–slip boundary conditions Eq. (2.8).
 
 ## Main declarations
 
 * `Papers.arxiv_2512_23946.existsUnique_opYnu_h4_sol`: unique $H^4((-1, 1))$
-  solvability of $Y_\nu \phi = f$ under `\eqref{BoundOde}` (Prop. 3.1(iii)).
+  solvability of $Y_\nu \phi = f$ under Eq. (2.8) (Prop. 3.1(iii)).
 * `Papers.arxiv_2512_23946.exists_nu_threshold_opYnu_h4_sol`: uniform-in-$k$ threshold
   version over $\nu \ge \nu_0(\mu, \Xi) > 0$.
 -/
@@ -38,9 +38,9 @@ namespace Papers.arxiv_2512_23946
 open MeasureTheory Set
 open scoped InnerProductSpace
 
-/-- **Proposition 3.1(iii) (`\label{PropOpe_P}`)**: for $k \in \mathbb{R}$, $\mu > 0$,
+/-- **Proposition 3.1(iii)**: for $k \in \mathbb{R}$, $\mu > 0$,
 $\nu \ge \mathrm{shiftedBilinearShift}\,\mu\,\Xi$, and $f \in L^2((-1, 1))$, $Y_\nu \phi = f$
-admits a unique $H^4((-1, 1))$ solution satisfying `\eqref{BoundOde}`. -/
+admits a unique $H^4((-1, 1))$ solution satisfying Eq. (2.8). -/
 theorem existsUnique_opYnu_h4_sol {k μ ν : ℝ} {Ξ : ℝ × ℝ}
     (hμ : 0 < μ) (hν : shiftedBilinearShift μ Ξ ≤ ν) (f : L2Slab1D) :
     ∃! ϕ : H4Slab,
@@ -157,9 +157,9 @@ theorem existsUnique_opYnu_h4_sol {k μ ν : ℝ} {Ξ : ℝ × ℝ}
     opYnu_h4_sol_uniq hμ hν hψ ⟨(hϕ_prop (by norm_num)).1.trans u.val_neg_one,
       (hϕ_prop (by norm_num)).1.trans u.val_one, hbc1, hbcm1, h_ode⟩⟩
 
-/-- Threshold version of Proposition 3.1(iii) (`\label{PropOpe_P}`): for $\mu > 0$ and
+/-- Threshold version of Proposition 3.1(iii): for $\mu > 0$ and
 $\Xi \in \mathbb{R}^2$, there is $\nu_0 > 0$ such that $Y_\nu \phi = f$ has a unique
-$H^4((-1, 1))$ solution under `\eqref{BoundOde}` for all $k \in \mathbb{R}$ and $\nu \ge \nu_0$. -/
+$H^4((-1, 1))$ solution under Eq. (2.8) for all $k \in \mathbb{R}$ and $\nu \ge \nu_0$. -/
 theorem exists_nu_threshold_opYnu_h4_sol (μ : ℝ) (hμ : 0 < μ) (Ξ : ℝ × ℝ) :
     ∃ ν₀ : ℝ, 0 < ν₀ ∧ ∀ {k ν : ℝ}, ν₀ ≤ ν → ∀ f : L2Slab1D,
       ∃! ϕ : H4Slab,

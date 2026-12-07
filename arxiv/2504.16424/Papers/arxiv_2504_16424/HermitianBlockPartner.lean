@@ -46,7 +46,7 @@ values of $H$ with nonnegative eigenvalues of $\mathbb{H}$ for $N < \infty$ and 
 
 ## Source correspondence
 
-M. Znojil, `arXiv:2504.16424v1` (Phys. Lett. A 551, 2025, 130604): Subsection 3.2 and Section 4
+M. Znojil, `arXiv:2504.16424v2` (Phys. Lett. A 551, 2025, 130604): Subsection 3.2 and Section 4
 (`\label{ch4}`, Lemma 1).
 
 ## Formalization Notes

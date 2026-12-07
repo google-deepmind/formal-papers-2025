@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Johannes Lederer, Anne Sabourin, Mahsa
    Taheri, "Adaptive tail index estimation: minimal assumptions and non-asymptotic guarantees",
-   arXiv:2505.22371 (v1), https://arxiv.org/abs/2505.22371. Original paper copyright (c) 2025
+   arXiv:2505.22371 (v2), https://arxiv.org/abs/2505.22371. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ Formalizes the pure and shifted Pareto tail-quantile models, the Fréchet maximu
 attraction entry point to non-asymptotic Hill bias-variance decomposition, the almost-sure
 positive-bias lower bound on the Hill estimator under nonnegative von Mises integrands, and the
 end-to-end adaptive validation (EAV) guarantees for the Perturbed Pareto and support-hole Pareto
-distributions of `arXiv:2505.22371v1` under standard Lean axioms.
+distributions of `arXiv:2505.22371v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ distributions of `arXiv:2505.22371v1` under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2505.22371v1` (`Introduction.tex` `\eqref{eq:rv-definition}`,
+Corresponds to `arXiv:2505.22371v2` (`Introduction.tex` `\eqref{eq:rv-definition}`,
 `SectionHill.tex` `\label{thm:main}` and `\label{cor:hatk}`, `SecondOrder.tex`
 `\label{cond:vonMises}`, `\eqref{eq:secondorderClassical}`, and `\eqref{eq:carpentierK_assum}`,
 and `Appendix.tex` `\label{sec:xt}` and `\label{sec:counterExample}`).

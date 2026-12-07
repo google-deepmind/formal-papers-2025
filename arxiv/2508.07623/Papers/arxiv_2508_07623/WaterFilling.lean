@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhun Gou, Nan-Jing Huang, Jian-Hao Kang,
    Jen-Chih Yao, "Nash Equilibria of Noncooperative/Mixed Differential Games with Density
-   Constraints in Infinite Dimensions", arXiv:2508.07623 (v1), https://arxiv.org/abs/2508.07623.
+   Constraints in Infinite Dimensions", arXiv:2508.07623 (v2), https://arxiv.org/abs/2508.07623.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,34 +28,34 @@ differential games with density constraints, formalized under standard Lean axio
 
 ## Main declarations
 
-- `Papers.«arxiv-2508.07623».densityThresholdFn`, `Papers.«arxiv-2508.07623».densityThreshold`,
-  `Papers.«arxiv-2508.07623».existsUnique_densityThreshold_eq`,
-  `Papers.«arxiv-2508.07623».existsUnique_densityThreshold`,
-  `Papers.«arxiv-2508.07623».continuous_densityThreshold`:
+- `Papers.arxiv_2508_07623.densityThresholdFn`, `Papers.arxiv_2508_07623.densityThreshold`,
+  `Papers.arxiv_2508_07623.existsUnique_densityThreshold_eq`,
+  `Papers.arxiv_2508_07623.existsUnique_densityThreshold`,
+  `Papers.arxiv_2508_07623.continuous_densityThreshold`:
   water-filling threshold integral, unique threshold existence, and continuity on `SpatialL2`.
-- `Papers.«arxiv-2508.07623».orthantProj`,
-  `Papers.«arxiv-2508.07623».orthantProj_eq_hilbertProjection`,
-  `Papers.«arxiv-2508.07623».marketProjection_eq_orthantProj`,
-  `Papers.«arxiv-2508.07623».marketProjection_eq_orthantProj_explicit`:
+- `Papers.arxiv_2508_07623.orthantProj`,
+  `Papers.arxiv_2508_07623.orthantProj_eq_hilbertProjection`,
+  `Papers.arxiv_2508_07623.marketProjection_eq_orthantProj`,
+  `Papers.arxiv_2508_07623.marketProjection_eq_orthantProj_explicit`:
   explicit nonnegative orthant projection formula and unique water-filling multiplier theorem.
-- `Papers.«arxiv-2508.07623».projAffineLagrangeSeq`,
-  `Papers.«arxiv-2508.07623».projAffineIterSeq_succ_eq_waterFilling`,
-  `Papers.«arxiv-2508.07623».tendsto_projAffineLagrangeSeq`,
-  `Papers.«arxiv-2508.07623».nneLagrangeSeq`,
-  `Papers.«arxiv-2508.07623».nneIterSeq_succ_eq_waterFilling`,
-  `Papers.«arxiv-2508.07623».tendsto_nneLagrangeSeq`:
+- `Papers.arxiv_2508_07623.projAffineLagrangeSeq`,
+  `Papers.arxiv_2508_07623.projAffineIterSeq_succ_eq_waterFilling`,
+  `Papers.arxiv_2508_07623.tendsto_projAffineLagrangeSeq`,
+  `Papers.arxiv_2508_07623.nneLagrangeSeq`,
+  `Papers.arxiv_2508_07623.nneIterSeq_succ_eq_waterFilling`,
+  `Papers.arxiv_2508_07623.tendsto_nneLagrangeSeq`:
   water-filling multiplier iterates and convergence to the equilibrium Lagrange multipliers.
-- `Papers.«arxiv-2508.07623».linearPayoffBCF`, `Papers.«arxiv-2508.07623».linearPayoffL2`,
-  `Papers.«arxiv-2508.07623».nneSignErratumGame`,
-  `Papers.«arxiv-2508.07623».not_exists_lagrange_add_const_eq_nneStepMap`:
+- `Papers.arxiv_2508_07623.linearPayoffBCF`, `Papers.arxiv_2508_07623.linearPayoffL2`,
+  `Papers.arxiv_2508_07623.nneSignErratumGame`,
+  `Papers.arxiv_2508_07623.not_exists_lagrange_add_const_eq_nneStepMap`:
   explicit differential game with non-constant `Q` showing the necessity of subtracting `ε₀ • Q`
   and `λ^{(m)}` in the pointwise multiplier equation.
 
 ## Source correspondence
 
-Anchored to `Gou-2025_Cournot_game.tex` (`arXiv:2508.07623v1`):
+Anchored to `Gou-2025_Cournot_game.tex` (`arXiv:2508.07623v2`):
 
-- Lemma 3.1 (`\label{24}`), Theorem 3.6 (`\label{18}`), and Theorem 3.7 (`\label{49}`):
+- Lemma 3.1, Theorem 3.6, and Theorem 3.7:
   `densityThresholdFn`, `existsUnique_densityThreshold_eq`, `existsUnique_densityThreshold`,
   `densityThreshold`, `continuous_densityThreshold`, `orthantProj`,
   `marketProjection_eq_orthantProj`, `projAffineLagrangeSeq`, `nneLagrangeSeq`,
@@ -64,13 +64,13 @@ Anchored to `Gou-2025_Cournot_game.tex` (`arXiv:2508.07623v1`):
 
 ## Formalization notes
 
-- Theorem 3.6 (`\label{18}`): line 429 defines `u^{(m)}_\lambda` with `+ \epsilon_0 Q + \lambda`
-  whereas line 471 and Theorem 3.7 (`\label{49}`, line 486) subtract `\epsilon_0 Q` and `\lambda`;
+- Theorem 3.6: line 429 defines `u^{(m)}_\lambda` with `+ \epsilon_0 Q + \lambda`
+  whereas line 471 and Theorem 3.7 (line 486) subtract `\epsilon_0 Q` and `\lambda`;
   `nneSignErratumGame` constructs an explicit non-constant `Q` where the additive sign fails to
   represent the metric projection.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set Filter Topology
 open scoped InnerProductSpace RealInnerProductSpace ENNReal NNReal
@@ -81,6 +81,7 @@ namespace Papers.arxiv_2508_07623
 
 /-- Water-filling threshold integral `g_θ(σ) = ∫ x in Icc a b, max (θ x - σ) 0` for
 `θ : SpatialL2 a b` and threshold `σ : ℝ`. -/
+@[expose]
 noncomputable def densityThresholdFn (a b : ℝ) (θ : SpatialL2 a b) (σ : ℝ) : ℝ :=
   ∫ x in Icc a b, max (θ x - σ) 0
 
@@ -290,6 +291,7 @@ theorem existsUnique_densityThreshold {a b : ℝ} (hab : a < b) (θ : SpatialL2 
 
 /-- Canonical water-filling threshold `λ(θ) : ℝ` satisfying `densityThresholdFn a b θ (λ(θ)) = 1`
 when `a < b`. -/
+@[expose]
 noncomputable def densityThreshold {a b : ℝ} (hab : a < b) (θ : SpatialL2 a b) : ℝ :=
   (existsUnique_densityThreshold hab θ).choose
 
@@ -426,6 +428,7 @@ theorem continuous_densityThreshold {a b : ℝ} (hab : a < b) :
 
 /-- Pointwise coordinatewise nonnegative orthant projection `P_{\mathbb{R}^n_+}` on
 `EuclideanSpace ℝ (Fin n)`. -/
+@[expose]
 noncomputable def orthantProj {n : ℕ} (v : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun i ↦ max (v i) 0)
 
@@ -598,6 +601,7 @@ theorem marketProjection_eq_orthantProj_explicit {a b : ℝ} (hab : a < b) (n : 
   exact hlam i
 
 /-- Water-filling Lagrange multiplier vector `λ^{(m)} ∈ ℝ^n` at step `m` of `projAffineIterSeq`. -/
+@[expose]
 noncomputable def projAffineLagrangeSeq {a b : ℝ} (hab : a < b) {n : ℕ}
     (P : MarketL2 a b n →L[ℝ] MarketL2 a b n) (Q : MarketL2 a b n) (ε₀ : ℝ)
     (u₀ : MarketL2 a b n) (m : ℕ) : EuclideanSpace ℝ (Fin n) :=
@@ -700,6 +704,7 @@ theorem tendsto_projAffineLagrangeSeq {a b : ℝ} (hab : a < b) {n : ℕ} [NeZer
         (hu_proj ▸ marketProjection_mem hab n (u - ε₀ • (P u + Q))) i).1
 
 /-- Water-filling Lagrange multiplier sequence `λ^{(m)} ∈ ℝ^n` for the noncooperative game `G`. -/
+@[expose]
 noncomputable def nneLagrangeSeq {a b s T : ℝ} (hab : a < b) {n : ℕ}
     (G : DifferentialGame a b s T n) (hsT : s ≤ T) (ε₀ : ℝ) (m : ℕ) : EuclideanSpace ℝ (Fin n) :=
   projAffineLagrangeSeq hab (nneGameOperator G hsT) (gamePayoffConst G hsT) ε₀
@@ -750,6 +755,7 @@ theorem tendsto_nneLagrangeSeq {a b s T : ℝ} (hab : a < b) {n : ℕ} [NeZero n
 /-! ### Errata Item 2: Sign of `ε₀ • Q` and `λ^{(m)}` in the Water-Filling Formula -/
 
 /-- Bounded continuous representative of `x ↦ 4x - 2` clamped to `[-2, 2]`. -/
+@[expose]
 noncomputable def linearPayoffBCF : BoundedContinuousFunction ℝ ℝ :=
   ⟨⟨fun x : ℝ ↦ max (-2 : ℝ) (min 2 (4 * x - 2)), by fun_prop⟩, 4, fun x y ↦ by
     rw [Real.dist_eq]
@@ -760,6 +766,7 @@ noncomputable def linearPayoffBCF : BoundedContinuousFunction ℝ ℝ :=
     linarith [abs_sub (max (-2 : ℝ) (min 2 (4 * x - 2))) (max (-2 : ℝ) (min 2 (4 * y - 2)))]⟩
 
 /-- Spatial payoff `x ↦ 4x - 2` embedded in `SpatialL2 0 1` for `nneSignErratumGame`. -/
+@[expose]
 noncomputable def linearPayoffL2 : SpatialL2 0 1 :=
   BoundedContinuousFunction.toLp 2 (spatialMeasure 0 1) ℝ linearPayoffBCF
 
@@ -777,6 +784,7 @@ private lemma linearPayoffL2_coeFn :
 
 /-- One-market game with non-constant `Q(x) = 4x - 2` on `[0, 1]` and `P = id`, demonstrating the
 necessity of subtracting `ε₀ • Q` and `λ^{(m)}` in the water-filling projection formula. -/
+@[expose]
 noncomputable def nneSignErratumGame : DifferentialGame 0 1 0 1 1 where
   stateOp := fun _ ↦ ContinuousMap.const _ 0
   controlOp := fun _ _ ↦ ContinuousMap.const _ 0

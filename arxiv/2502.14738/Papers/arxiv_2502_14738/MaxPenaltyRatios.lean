@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jayanth Bhargav, Shreyas Sundaram, Mahsa
    Ghasemi, "Robust Information Selection for Hypothesis Testing with Misclassification
-   Penalties", arXiv:2502.14738 (v1), https://arxiv.org/abs/2502.14738. Original paper copyright
+   Penalties", arXiv:2502.14738 (v2), https://arxiv.org/abs/2502.14738. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ This module formalizes the set-function ratio characterizations of the per-hypot
 Section 3.1 of:
 
 * Jayanth Bhargav, Shreyas Sundaram, and Mahsa Ghasemi, *"Robust Information Selection for
-  Hypothesis Testing with Misclassification Penalties"*, `arXiv:2502.14738v1`.
+  Hypothesis Testing with Misclassification Penalties"*, `arXiv:2502.14738v2`.
 
 ## Source Correspondence
 
@@ -52,7 +52,7 @@ Section 3.1 of:
 
 ## Formalization Notes Summary
 
-Section 3.1 of `arXiv:2502.14738v1` exhibits four statement discrepancies, all witnessed on a
+Section 3.1 of `arXiv:2502.14738v2` exhibits four statement discrepancies, all witnessed on a
 single three-hypothesis (`Fin 3`), two-sensor (`Fin 2`), binary-observation `ObservationModel`
 (`twoSensorObsModel`) and penalty matrix (`threeHypPenaltyMatrix`) satisfying all standing
 assumptions (`IsPenaltyMatrix`, `HasUniquePenalties`, and Remark 2's penalty condition):

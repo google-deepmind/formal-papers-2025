@@ -28,7 +28,7 @@ import Mathlib.Topology.Algebra.Polynomial
 
 This module develops the deterministic finite-difference and signed-measure foundations on `ℝ` for
 Jongwook Kim, *Random Processes with Stationary Increments and Intrinsic Random Functions on the
-Real Line* (`arXiv:2501.15680v1`, `arXiv:2501.15680`):
+Real Line* (`arXiv:2501.15680v2`, `arXiv:2501.15680`):
 
 1. **Backward finite-difference operator (`backDiff`)**: the `d`-th order backward difference
    `Δ_ι^d f(t) = ∑_{k=0}^d (-1)^k (d.choose k) f(t - k ι)` on Banach- and `ℝ`-module-valued

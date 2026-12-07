@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rudi Brits, Muhammad Hassen, Cheick Toure,
    "The Multiplicative Kowalski-Slodkowski Theorem for Hermitian Algebras", arXiv:2509.03663,
-   https://arxiv.org/abs/2509.03663v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2509.03663v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -13,11 +13,11 @@ module
 public import Papers.arxiv_2509_03663.Section3Lemmas
 
 /-!
-# The Multiplicative Kowalski-Słodkowski Theorem for Hermitian Algebras (`arXiv:2509.03663v1`)
+# The Multiplicative Kowalski-Słodkowski Theorem for Hermitian Algebras (`arXiv:2509.03663v2`)
 
 This module completes the formalization of Section 1 and Section 3 of Rudi Brits, Muhammad Hassen,
 and Cheick Touré, *"The Multiplicative Kowalski-Słodkowski Theorem for Hermitian Algebras"*
-(`arXiv:2509.03663v1`), on general unital Hermitian complex Banach `⋆`-algebras without assuming
+(`arXiv:2509.03663v2`), on general unital Hermitian complex Banach `⋆`-algebras without assuming
 continuity of the involution (`[ContinuousStar A]`):
 
 * `Papers.arxiv_2509_03663.lie_trotter_formula`: Lie–Trotter product formula recalled in the

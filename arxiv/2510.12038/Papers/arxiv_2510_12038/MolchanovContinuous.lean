@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-Pierre Fouque, Tomoyuki Ichiba, Ka Lok
-   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v1),
+   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v2),
    https://arxiv.org/abs/2510.12038. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -50,7 +50,7 @@ constructs a canonical probability-space realization of `(N, ξ)`.
 ## Source correspondence
 
 Formalizes the continuous-time portion of Section 5.4 (`\subsection{Yet another walk}`) of
-`arXiv:2510.12038v1`:
+`arXiv:2510.12038v2`:
 * `Section5.tex`, Proposition (`\label{Molchanov}`, `\label{eq:Molchanov}`, lines 291–318):
   `molchanov_memℓp`, `molchanov_eq_exp`, `molchanov_hasDerivAt_schrodinger`,
   `molchanov_schrodinger_pde`, `exists_continuous_molchanov_process`.

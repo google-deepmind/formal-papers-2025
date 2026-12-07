@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 Formalization of the 1D inner-function increments, the corner and center image sequences `E_q` and
 `A_q`, hypercube separation under admissible weights (Lemma 3.1 and Theorem 3.1), and the relaxed
 center-monotonicity criterion (Remark 3.1) from Section 3.2 of *Explicit Construction of
-Approximate Kolmogorov Superpositions with C2 Smoothness* (`arXiv:2508.04392v1`) under standard
+Approximate Kolmogorov Superpositions with C2 Smoothness* (`arXiv:2508.04392v2`) under standard
 Lean axioms.
 
 ## Main declarations

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nobutaka Nakazono, "Solutions to an
    autonomous discrete KdV equation via Painlevé-type ordinary difference equations",
-   arXiv:2503.06013 (v1), https://arxiv.org/abs/2503.06013v1. Original paper copyright (c) 2026
+   arXiv:2503.06013 (v4), https://arxiv.org/abs/2503.06013v4. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ This module formalizes the coordinate ring and the seven birational generators
 $s_0, s_1, s_2, \pi, w_0, w_1, r$ of the extended affine Weyl group
 $\widetilde{W}((A_2 + A_1)^{(1)})$ acting on $\mathbb{C}(a_0, a_1, c, q, f_0, f_1)$
 from Section 3.2 (`\label{subsection:proof_A5}`, Equations (3.23)–(3.26) and unnumbered
-generator actions) of Nobutaka Nakazono's paper (`arXiv:2503.06013v1`). All results are proved
+generator actions) of Nobutaka Nakazono's paper (`arXiv:2503.06013v4`). All results are proved
 unconditionally under standard Lean axioms.
 
 ## Main declarations

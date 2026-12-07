@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mattes Mollenhauer, Nicole Mücke, Dimitri
    Meunier, Arthur Gretton, "Regularized least squares learning with heavy-tailed noise is
-   minimax optimal", arXiv:2505.14214 (v1), https://arxiv.org/abs/2505.14214. Original paper
+   minimax optimal", arXiv:2505.14214 (v3), https://arxiv.org/abs/2505.14214. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 # Effective Dimension Decay Under Eigenvalue Decay
 
 This module formalizes the exact singular-value series representation and polynomial
-eigenvalue-decay upper bound for the kernel effective dimension `N(α)` from `arXiv:2505.14214v1`.
+eigenvalue-decay upper bound for the kernel effective dimension `N(α)` from `arXiv:2505.14214v3`.
 
 ## Main declarations
 
@@ -32,7 +32,7 @@ eigenvalue-decay upper bound for the kernel effective dimension `N(α)` from `ar
   `exists_effectiveDim_le_of_eigenvalueDecay`: exact singular-value series formula and polynomial
   decay upper bound for the effective dimension `N(α)`.
 
-## Source correspondence (`arXiv:2505.14214v1`)
+## Source correspondence (`arXiv:2505.14214v3`)
 
 - `\label{lem:evd_new}` (`appendix.tex:719–734`): `evdEffDimConst`, `evdEffDimConst_pos`,
   `effectiveDim_eq_tsum_singularValue`, `effectiveDim_le_of_eigenvalueDecay`,

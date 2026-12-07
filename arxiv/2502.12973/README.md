@@ -1,5 +1,7 @@
 # Optimizing Social Network Interventions via Hypergradient-Based Recommender System Design
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical foundations, sensitivity calculus, optimization algorithms, and analytical case studies from Marino Kühne, Panagiotis D. Grontas, Giulia De Pasquale, Giuseppe Belgioioso, Florian Dörfler, and John Lygeros, *Optimizing Social Network Interventions via Hypergradient-Based Recommender System Design* (`arXiv:2502.12973v1`).
 
 ## Source & Attribution

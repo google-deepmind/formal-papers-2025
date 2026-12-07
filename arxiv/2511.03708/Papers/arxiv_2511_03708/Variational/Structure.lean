@@ -47,7 +47,7 @@ to `marginKnowledgeSet d β`:
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.03708v1`):
+From `main.tex` (`arXiv:2511.03708v2`):
 
 - Section 3.3: convexity, interiority of minimizers, positive
   optimal value, and non-increasing active margin sequence `{α_i}`.

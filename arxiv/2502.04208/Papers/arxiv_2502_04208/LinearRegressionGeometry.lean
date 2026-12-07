@@ -36,7 +36,7 @@ import TauCeti.Probability.Distributions.Gaussian.Projection
 This module formalizes the Euclidean geometry, matrix pseudoinverse projection identity,
 zero-padding nestedness across sample sizes, and Gaussian/Cochran/noncentral-`t` distribution
 theory for Appendix B.2 ("Linear Regression", lines 410–535 of
-`arxivsubmission.tex`, `arXiv:2502.04208v1`) in Lean with standard
+`arxivsubmission.tex`, `arXiv:2502.04208v2`) in Lean with standard
 Lean axioms:
 
 1. **Nuisance subspace, residual subspace, and compression matrix `A_n`**:
@@ -84,7 +84,7 @@ Lean axioms:
 
 ## Source correspondence
 
-From `arxivsubmission.tex` (`arXiv:2502.04208v1`, Appendix B.2):
+From `arxivsubmission.tex` (`arXiv:2502.04208v2`, Appendix B.2):
 
 - Lines 433–444 (coarsening `M_n = (U_n, X^n, Z_n)` and projection identities
   `A_n A_n^T = I_k`, `A_n^T A_n = I_n - Z_n (Z_n^T Z_n)^† Z_n^T`):

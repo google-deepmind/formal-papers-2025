@@ -43,7 +43,7 @@ slowly varying at $0^+$.
 ## Source correspondence
 
 - `main.tex`:
-  - `\label{prop_var}`: `prop_var`, `prop_var_isEquivalent`, `prop_var_tendsto_div_one`,
+  - Proposition 2.2: `prop_var`, `prop_var_isEquivalent`, `prop_var_tendsto_div_one`,
     `prop_var_of_hasCharFunRadialAsymptotic`.
 - `Papers/arxiv_2503_02627/Cumulants.lean`: builds on `cor_expec_var_variance` and
   `integrable_norm_sq_fourierPaperReal`.

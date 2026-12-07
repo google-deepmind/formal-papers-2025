@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaetano Agazzotti, Jean-Philippe Aguilar,
    "Fast and explicit European option pricing under tempered stable processes", arXiv:2510.01211
-   (v1), https://arxiv.org/abs/2510.01211. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2510.01211. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -31,7 +31,7 @@ import TauCeti.Probability.Distributions.Gamma.CharFun
 # Bilateral Gamma Option Pricing Framework and Mellin–Barnes Representation
 
 Formalization of Section 5.3 up to Proposition 5.1 (`sections/6_particular_cases.tex`,
-lines 51–178) of Agazzotti and Aguilar (`arXiv:2510.01211v1`) under standard Lean axioms:
+lines 51–178) of Agazzotti and Aguilar (`arXiv:2510.01211v2`) under standard Lean axioms:
 
 - **BG parameters, compensator, density, and Mellin–Barnes representation**:
   `bgLamUnder`, `bgLamOver`, `bgAlphaUnder`, `bgAlphaOver`, `bgMultiplier`, `bgCompensator`,
@@ -1168,7 +1168,7 @@ private lemma bgCNPrice_pos {S₀ K r q αPos lamPos αNeg lamNeg T : ℝ}
 
 /-- Counterexample refuting the omitted $T$ in $\lambda_+^{s_1 - s_2 - \underline{\alpha}}$ of
 Proposition 5.1 (`\eqref{eq:MB-digital-BG}`, `sections/6_particular_cases.tex`, line 141,
-`arXiv:2510.01211v1`) at $\alpha_+ = \alpha_- = 1$, $\lambda_+ = 3$, $\lambda_- = 1$, $T = 1/2$,
+`arXiv:2510.01211v2`) at $\alpha_+ = \alpha_- = 1$, $\lambda_+ = 3$, $\lambda_- = 1$, $T = 1/2$,
 $K = 1$, $r = q = 0$, $S_0 = 1/10$, and $\bm{c} = (-1/4, 1)^\top$. -/
 theorem bgCNPrice_mellinBarnes_ne_source_omitted_T :
     let S₀ : ℝ := 1 / 10

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuchen Ding, Honghu Liu, Zi Wang, "Note on
-   a theorem of Birch--Erdős and m-ary partitions", arXiv:2503.11676v2,
+   a theorem of Birch--Erdős and m-ary partitions", arXiv:2503.11676v3,
    https://arxiv.org/abs/2503.11676. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # Log-Asymptotic Formula for $f_{p,q}(n)$ and Corollaries 1–3
 
 This module formalizes Theorem 1 and Corollaries 1–3 (Sections 1 and 2) of Ding, Liu, and Wang,
-*Note on a theorem of Birch--Erdős and $m$-ary partitions* (`arXiv:2503.11676v2`):
+*Note on a theorem of Birch--Erdős and $m$-ary partitions* (`arXiv:2503.11676v3`):
 
 * **Theorem 1** (`\label{thm1}`): for coprime integers $p, q > 1$,
   $$f_{p,q}(n) = 2^{\frac{(\log n)^2}{2 \log p \log q} \big(1 + O(\log \log n / \log n)\big)}.$$

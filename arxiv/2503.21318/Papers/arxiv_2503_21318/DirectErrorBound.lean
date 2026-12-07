@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fabia Bayer, Remco I. Leine, "Explicit
    error bounds and guaranteed convergence of the Koopman-Hill projection stability method for
-   linear time-periodic dynamics", arXiv:2503.21318v1, https://arxiv.org/abs/2503.21318, DOI:
+   linear time-periodic dynamics", arXiv:2503.21318v2, https://arxiv.org/abs/2503.21318, DOI:
    https://doi.org/10.1007/s00332-026-10287-3. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ public import Papers.arxiv_2503_21318.FundMatSeries
 Formalizes the truncation error series (`\label{eq:conv:E_def}`), the closed-form exponential error
 bound (`\label{eq:conv:bound}`), convergence as the truncation order tends to infinity, and the
 minimum truncation order formula (`\label{eq:conv:Nmin}`) for the direct Koopman-Hill projection
-(`arXiv:2503.21318v1`, Section 3). Also provides parameterized tail-subtraction and inner-rhombus
+(`arXiv:2503.21318v2`, Section 3). Also provides parameterized tail-subtraction and inner-rhombus
 bounding lemmas (`dysonSeriesLeft_sub_tsum_subtype`, `tsum_compl_rhombus_lpOp_le`) for reuse by
 the subharmonic error analysis.
 

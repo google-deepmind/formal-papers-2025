@@ -1,11 +1,13 @@
-# Formalization of `arXiv:2502.08641v1`: Constructing Optimal Wannier Functions via Potential Theory
+# Formalization of `arXiv:2502.08641v3`: Constructing Optimal Wannier Functions via Potential Theory
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Constructing optimal Wannier functions via potential theory: isolated single band for matrix models*
 - **Author(s)**: Hanwen Zhang
 - **Copyright**: Copyright © 2025 Hanwen Zhang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.08641 (`arXiv:2502.08641v1`); arXiv math-ph (2025)
+- **Source**: https://arxiv.org/abs/2502.08641 (`arXiv:2502.08641v3`); arXiv math-ph (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -15,7 +17,7 @@
 This directory contains a complete, `sorry`-free Lean 4 formalization of every mathematical
 definition, construction, lemma, proposition, theorem, corollary, numerical-analysis convergence
 bound, and tight-binding model in Hanwen Zhang, *"Constructing optimal Wannier functions via
-potential theory: isolated single band for matrix models"* (`arXiv:2502.08641v1`,
+potential theory: isolated single band for matrix models"* (`arXiv:2502.08641v3`,
 `main.tex`).
 
 All theorems in `Papers.arxiv_2502_08641` and its supporting `PaperLib` modules are proved
@@ -32,7 +34,7 @@ exclusively under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sou
   empirical benchmark outputs rather than mathematical theorems; the mathematical theorems behind
   them (RK4 stability, `O(h^6)` Richardson accuracy, spectral/quadrature exponential convergence,
   and the exact invariants/frames of Examples 1–3) are proved rigorously.
-- **Compiled source discrepancies**: Eight statement discrepancies in `arXiv:2502.08641v1` (in
+- **Compiled source discrepancies**: Eight statement discrepancies in `arXiv:2502.08641v3` (in
   particular, the omitted orientation sign `sgn(det(a₁, a₂))` in `eq:chernt`, under which
   Example 3's left-handed honeycomb basis `haldaneLattice.det = -√3/2 < 0` yields
   `firstChernNumber12 example3Model = 1` in `(κ₁, κ₂)` coordinates versus
@@ -76,7 +78,7 @@ Umbrella module: [`Papers/arxiv_2502_08641.lean`](Papers/arxiv_2502_08641/).
 
 ## Formalization Notes
 
-During formalization of `arXiv:2502.08641v1` (`main.tex`), eight minor repairable statement discrepancies were identified, verified via formalized counterexamples in [`ErrataCounterexamples.lean`](Papers/arxiv_2502_08641/ErrataCounterexamples.lean) and [`ExamplesHaldaneChern.lean`](Papers/arxiv_2502_08641/ExamplesHaldaneChern.lean) under standard Lean axioms, and repaired in the main formalization:
+During formalization of `arXiv:2502.08641v3` (`main.tex`), eight minor repairable statement discrepancies were identified, verified via formalized counterexamples in [`ErrataCounterexamples.lean`](Papers/arxiv_2502_08641/ErrataCounterexamples.lean) and [`ExamplesHaldaneChern.lean`](Papers/arxiv_2502_08641/ExamplesHaldaneChern.lean) under standard Lean axioms, and repaired in the main formalization:
 
 1. **Inverted Brillouin-zone volume prefactor in Wannier orbital definition** (`main.tex:453`, Section 3.2 `sec:wannier`): The printed prefactor `(2π)^2 / V_puc` is inverted relative to the Parseval/Fourier normalization `V_bz = (2π)^2 / V_puc` used in `eq:copy` and `eq:wannn` (`main.tex:464, 469`). Counterexample: `Papers.arxiv_2502_08641.erratum_wannier_prefactor`; repaired in `wannierFunction_def` (`Defs.lean`) using `V_puc / (2π)^2`.
 2. **Repeated index typo in the 2D discrete Fourier transform** (`eq:dft`, `main.tex:979`, Section 4.2 `sec:dft`): The second exponential repeats `m_1 j_1` instead of `m_2 j_2`, making the transform independent of `m_2` and non-invertible. Counterexample: `Papers.arxiv_2502_08641.erratum_dft2d_index_typo`; repaired in `dft2D_def` and `idft2D_dft2D` (`DiscreteFourier.lean`).

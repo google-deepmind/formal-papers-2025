@@ -1,5 +1,7 @@
 # Lean 4 Formalization of `arXiv:2508.19817`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Y. O. Tijani, I. Ghosh, S. D. Oloniiju, and H. O. Fatoyinbo, *"Disrupting the scammer lifecycle: A dynamically-consistent numerical analysis of a compartment model for scam-victim dynamics"* (`arXiv:2508.19817`), built on `Mathlib`, `TauCeti`, and `PaperLib` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Module Map
@@ -56,7 +58,7 @@ The notes below record mathematical discrepancies identified in the compiled LaT
 - **Title**: *Disrupting the scammer lifecycle: A dynamically-consistent numerical analysis of a compartment model for scam-victim dynamics*
 - **Author(s)**: Y. O. Tijani, I. Ghosh, S. D. Oloniiju, H. O. Fatoyinbo
 - **Copyright**: Copyright © 2025 Y. O. Tijani, I. Ghosh, S. D. Oloniiju, H. O. Fatoyinbo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.19817 (`arXiv:2508.19817`); arXiv math.DS (2025)
+- **Source**: https://arxiv.org/abs/2508.19817 (`arXiv:2508.19817v1`); arXiv math.DS (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

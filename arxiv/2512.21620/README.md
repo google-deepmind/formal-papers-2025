@@ -1,5 +1,7 @@
 # A Mathematical Model to Predict Growth and Treatment for UPS Cancer
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sumit Roy, *A mathematical model to predict growth and treatment for UPS cancer* (`arXiv:2512.21620v3`, compiled source `FINAL_afterreview2_unmarked_.tex`).
 
 ## Source & Attribution

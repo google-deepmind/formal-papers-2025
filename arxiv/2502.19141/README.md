@@ -1,5 +1,7 @@
 # Iterating Additive Polynomials Over Finite Fields (`arxiv-2502.19141`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All references below are to the compiled text of `main.tex` (`arXiv:2502.19141` v2; lines 1–594 before `\end{document}`).
@@ -35,7 +37,7 @@ All references below are to the compiled text of `main.tex` (`arXiv:2502.19141` 
 - **Title**: *Iterating additive polynomials over finite fields*
 - **Author(s)**: Lucas Reis
 - **Copyright**: Copyright © 2025 Lucas Reis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.19141 (`arXiv:2502.19141`); DOI: https://doi.org/10.1017/S0013091525000173; Proceedings of the Edinburgh Mathematical Society 68 (2025) 795-810
+- **Source**: https://arxiv.org/abs/2502.19141 (`arXiv:2502.19141v1`); DOI: https://doi.org/10.1017/S0013091525000173; Proceedings of the Edinburgh Mathematical Society 68 (2025) 795-810
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

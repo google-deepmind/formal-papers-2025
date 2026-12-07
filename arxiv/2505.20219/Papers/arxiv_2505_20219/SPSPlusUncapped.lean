@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesco Orabona, Ryan D'Orazio, "New
    Perspectives on the Polyak Stepsize: Surrogate Functions and Negative Results",
-   arXiv:2505.20219 (v1), https://arxiv.org/abs/2505.20219v1. Original paper copyright (c) 2026
+   arXiv:2505.20219 (v2), https://arxiv.org/abs/2505.20219v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Convex.SubgradientImage
 # Positive-Part Subdifferential Trichotomy and Uncapped `SPS_+` Convergence (Corollary 1)
 
 Formalizes the first half of Appendix D (`sec:more_results`, `main.tex:1232-1289`) of Orabona and
-D'Orazio (`arXiv:2505.20219v1`):
+D'Orazio (`arXiv:2505.20219v2`):
 * Subdifferential trichotomy of `y ↦ max (f y - c) 0` (`main.tex:1252-1260`) and the resulting
   `L`-self-bounded subgradient norm bound `‖g_h‖ ^ 2 ≤ 2 * L * (h(x, ξ) + f(xStar, ξ) - f*(ξ))`
   for `SPS_+` (`main.tex:1261-1266`).
@@ -50,7 +50,7 @@ D'Orazio (`arXiv:2505.20219v1`):
 
 ## Source correspondence & notes
 
-Read against `main.tex` (`arXiv:2505.20219v1`, lines 1232–1289).
+Read against `main.tex` (`arXiv:2505.20219v2`, lines 1232–1289).
 In Corollary 1 (`main.tex:1240`), `\E[\sqrt{2L(F(\bx^\star)-\E[\inf_{\bx} f(\bx,\bxi)])}` has an
 unclosed outer `\E[` macro around a deterministic constant (already integrated over `\bxi`, cf.
 `main.tex:1280-1283`); the mathematical constant is

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu-Han Huang, Venugopal V. Veeravalli,
    "Sequential Change Detection for Learning in Piecewise Stationary Bandit Environments",
-   arXiv:2501.10974 (v1), https://arxiv.org/abs/2501.10974v1. Original paper copyright (c) 2025
+   arXiv:2501.10974 (v3), https://arxiv.org/abs/2501.10974v3. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 This module establishes closed-form representations for the CuSum and Shiryaev–Roberts recursions
 and Kullback–Leibler identities for the GLR and GSR statistics (Section 3 and Lemmas 1 and 4 of
-`arXiv:2501.10974v1`), together with quadratic projection and two-sample reduction identities,
+`arXiv:2501.10974v3`), together with quadratic projection and two-sample reduction identities,
 dominance between GLR and GSR alarm times, and `IsStoppingTime` measurability with respect to the
 natural filtration.
 
@@ -50,7 +50,7 @@ natural filtration.
 
 ## Source correspondence
 
-From `arxiv.tex` (`arXiv:2501.10974v1`):
+From `arxiv.tex` (`arXiv:2501.10974v3`):
 
 - Section 3: `\eqref{eq:CuSum_statistic}` (`cusumStat_eq_sup'`),
   `\eqref{eq:SR_statistic}` (`srStat_eq_sum_prod`).

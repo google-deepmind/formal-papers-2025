@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2510_08307.SymmetryMultiConstruction
 
+import Papers.arxiv_2510_08307.NambuStructures
 import TauCeti.LinearAlgebra.ExteriorPower.Basic
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinFour
 
@@ -38,8 +39,8 @@ proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2510.08307v1`, Section 3, Theorem 3.1
-  `\label{T1}` `main.tex:370, 480` and Theorem 3.3 `\label{T3}` `main.tex:639-649`).
+- `main.tex` (`arXiv:2510.08307v1`, Section 3, Theorem 3.1 `main.tex:370, 480` and Theorem 3.3
+  `main.tex:639-649`).
 
 ## Formalization notes
 

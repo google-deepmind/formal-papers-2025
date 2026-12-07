@@ -31,16 +31,16 @@ import Mathlib.Tactic.Ring
 /-!
 # Face-Flip Mixing on Square Twist Tessellations and Square Grids
 
-Formalizes Sections 3.1 (`\label{sec:sqtwist}`) and 3.2 (`\label{thm:mixing-square-grid}`) of
+Formalizes Sections 3.1 and 3.2 (Theorems 17 and 19) of
 Hull, Michelen, and Yap (`arXiv:2502.04279`):
 
-- **Square twist tessellations (`\label{sec:sqtwist}`)**: single-vertex flat-foldability at
+- **Square twist tessellations (Section 3.1)**: single-vertex flat-foldability at
   `(90°, 45°, 90°, 135°)` (`isFoldableFlatVertex_squareTwistAngles_iff`), general square twist
   patterns (`SquareTwistPattern`) and the `1 × 1` witness (`unitSquareTwist`), hypercube flip-graph
   isomorphism (`SquareTwistPattern.flipGraphIsoHypercube`), conjugacy with `coordFlipLazyMatrix`
   (`SquareTwistPattern.coordFlipLazyMatrix_configEquivHypercube`), and `O(n log n)` mixing
-  (`mixingTime_squareTwist_le`, `\label{thm:mixing-square-twist}`).
-- **Square grid (`S_{m,n}`, `\label{thm:mixing-square-grid}`)**: cell boundary creases
+  (`mixingTime_squareTwist_le`, Theorem 17).
+- **Square grid (`S_{m,n}`, Section 3.2)**: cell boundary creases
   (`stampFaceBoundary`), universal face flippability (`isFlippableFace_stampGrid`), 2-to-1
   antipodal fiber characterization and surjectivity (`stampPhi_eq_iff`, `surjective_stampPhi`,
   `exists_stampMultiFlip_eq`), face-flip commutativity (`faceFlip_stampFaceBoundary_comm`),
@@ -62,13 +62,13 @@ Hull, Michelen, and Yap (`arXiv:2502.04279`):
 
 ## Source correspondence
 
-- `\label{sec:sqtwist}` Proposition: `SquareTwistPattern.flipGraphIsoHypercube`,
+- Proposition 16 (Section 3.1): `SquareTwistPattern.flipGraphIsoHypercube`,
   `SquareTwistPattern.nonempty_flipGraphIsoHypercube`
-- `\label{thm:mixing-square-twist}`: `mixingTime_squareTwist_le`
-- `\label{thm:mixing-square-grid}` observations & Proposition: `isFlippableFace_stampGrid`,
+- Theorem 17: `mixingTime_squareTwist_le`
+- Section 3.2 observations & Proposition 18: `isFlippableFace_stampGrid`,
   `exists_stampMultiFlip_eq`, `faceFlip_stampFaceBoundary_comm`, `stampFlipGraphIsoCayley`,
   `nonempty_stampFlipGraphIsoCayley`
-- `\label{thm:mixing-square-grid}`: `mixingTime_squareGrid_le`
+- Theorem 19: `mixingTime_squareGrid_le`
 
 ## Formalization notes
 
@@ -84,7 +84,7 @@ namespace Papers.arxiv_2502_04279
 open Combinatorics.Grid Finset Matrix OrigamiFlatFold ProbabilityTheory
 open scoped BigOperators
 
-/-! ### 3.1 Square twist tessellations (`\label{sec:sqtwist}`) -/
+/-! ### 3.1 Square twist tessellations (Section 3.1) -/
 
 /-- Cyclic sector angle sequence `(90, 45, 90, 135)` at each interior square-twist vertex. -/
 def squareTwistAngles : Fin (2 * 2) → ℤ := ![90, 45, 90, 135]
@@ -103,7 +103,7 @@ lemma isPositiveAngleSeq_squareTwistAngles : IsPositiveAngleSeq squareTwistAngle
 lemma satisfiesKawasaki_squareTwistAngles : SatisfiesKawasaki squareTwistAngles := by
   rw [satisfiesKawasaki_iff, alternatingAngleSum_def, Fin.sum_univ_four]; simp
 
-/-- **Local flat-foldability at a square-twist vertex** (`\label{sec:sqtwist}`): around
+/-- **Local flat-foldability at a square-twist vertex** (Section 3.1): around
 `(90°, 45°, 90°, 135°)`, `big_little_big` forces `τ 1 ≠ τ 2` at `45°` and `maekawa_sum_toInt`
 forces `τ 3 = τ 0` at `135°`. -/
 theorem isFoldableFlatVertex_squareTwistAngles_iff (τ : MVAssignment (Fin (2 * 2))) :
@@ -130,7 +130,7 @@ theorem isFoldableFlatVertex_squareTwistAngles_iff (τ : MVAssignment (Fin (2 * 
     all_goals first | exact absurd rfl h12 | exact absurd h30 (by decide) |
       (rw [squareTwistAngles_def]; decide)
 
-/-- Valid MV assignments on an interior `4`-crease parallelogram face (`\label{fig:sqtwist}`). -/
+/-- Valid MV assignments on an interior `4`-crease parallelogram face (Figure 2). -/
 theorem parallelogram_valid_pair (τ : MVAssignment (Fin 4)) :
     (τ 0 ≠ τ 1 ∧ τ 1 = τ 2 ∧ τ 2 ≠ τ 3 ∧ τ 3 = τ 0) ↔
       τ = ![.mountain, .valley, .valley, .mountain] ∨
@@ -138,7 +138,7 @@ theorem parallelogram_valid_pair (τ : MVAssignment (Fin 4)) :
   rw [show τ = ![τ 0, τ 1, τ 2, τ 3] from funext fun i ↦ by fin_cases i <;> rfl]
   cases τ 0 <;> cases τ 1 <;> cases τ 2 <;> cases τ 3 <;> decide
 
-/-- Valid MV assignments on an interior `4`-crease trapezoid face (`\label{fig:sqtwist}`). -/
+/-- Valid MV assignments on an interior `4`-crease trapezoid face (Figure 2). -/
 theorem trapezoid_valid_pair (τ : MVAssignment (Fin 4)) :
     (τ 0 ≠ τ 1 ∧ τ 1 ≠ τ 2 ∧ τ 2 = τ 3 ∧ τ 3 = τ 0) ↔
       τ = ![.mountain, .valley, .mountain, .mountain] ∨
@@ -146,7 +146,7 @@ theorem trapezoid_valid_pair (τ : MVAssignment (Fin 4)) :
   rw [show τ = ![τ 0, τ 1, τ 2, τ 3] from funext fun i ↦ by fin_cases i <;> rfl]
   cases τ 0 <;> cases τ 1 <;> cases τ 2 <;> cases τ 3 <;> decide
 
-/-- Degree-4 crease pattern of a square twist tessellation (`\label{sec:sqtwist}`) with proper
+/-- Degree-4 crease pattern of a square twist tessellation (Section 3.1) with proper
 2-face-coloring `F_rect ⊕ F_nonrect` and cyclic vertex sector angles `(90°, 45°, 90°, 135°)`. -/
 structure SquareTwistPattern (E V F_rect F_nonrect : Type*) where
   /-- Four incident creases around `v : V` in cyclic order of `(90°, 45°, 90°, 135°)`. -/
@@ -213,7 +213,7 @@ instance instDecidablePredIsValid [Fintype V] (T : SquareTwistPattern E V F_rect
     DecidablePred T.IsValid :=
   fun σ ↦ decidable_of_iff _ (T.isValid_iff σ).symm
 
-/-- View `T` as a finite crease pattern `FinCreasePattern E V` (`\label{subsec:gibbs}`). -/
+/-- View `T` as a finite crease pattern `FinCreasePattern E V` (Section 2.3). -/
 def toFinCreasePattern [DecidableEq E] (T : SquareTwistPattern E V F_rect F_nonrect) :
     FinCreasePattern E V where
   incEdges v := Finset.univ.image (T.vertexCrease v)
@@ -239,7 +239,7 @@ theorem isValid_iff_corners (T : SquareTwistPattern E V F_rect F_nonrect) (σ : 
         σ (T.vertexCrease v 3) = σ (T.vertexCrease v 0) := by
   simp only [isValid_iff, isFoldableFlatVertex_squareTwistAngles_iff]
 
-/-- **Rectangular faces are never flippable** (`\label{sec:sqtwist}`): flipping a rectangular face
+/-- **Rectangular faces are never flippable** (Section 3.1): flipping a rectangular face
 reverses exactly one crease of an adjacent `45°` corner, violating `big_little_big`. -/
 theorem not_isFlippableFace_inl [DecidableEq E] (T : SquareTwistPattern E V F_rect F_nonrect)
     {σ : MVAssignment E} (hσ : T.IsValid σ) (g : F_rect) :
@@ -257,7 +257,7 @@ theorem not_isFlippableFace_inl [DecidableEq E] (T : SquareTwistPattern E V F_re
     simp only [faceFlip_apply, h1, h2, ↓reduceIte] at hfl12
     exact hfl12 (CreaseSign.eq_flip_of_ne h12)
 
-/-- **Non-rectangular faces are always flippable** (`\label{sec:sqtwist}`). -/
+/-- **Non-rectangular faces are always flippable** (Section 3.1). -/
 theorem isFlippableFace_inr [DecidableEq E] (T : SquareTwistPattern E V F_rect F_nonrect)
     {σ : MVAssignment E} (hσ : T.IsValid σ) (f : F_nonrect) :
     IsFlippableFace T.IsValid T.boundary σ (.inr f) := by
@@ -318,7 +318,7 @@ private lemma eq_baseConfig_iff_of_corner (T : SquareTwistPattern E V F_rect F_n
   · rw [hσ30, hb30]
   · rw [hσ30, hb30]
 
-/-- **Flippable-pair dichotomy** (`\label{sec:sqtwist}`): on each non-rectangular face `f`, any
+/-- **Flippable-pair dichotomy** (Section 3.1): on each non-rectangular face `f`, any
 valid `σ` either agrees with `T.baseConfig` or equals `(T.baseConfig ·).flip`. -/
 theorem eq_or_eq_flip_on_nonrect (T : SquareTwistPattern E V F_rect F_nonrect)
     {σ : MVAssignment E} (hσ : T.IsValid σ) (f : F_nonrect) :
@@ -430,7 +430,7 @@ private lemma configEquivHypercube_symm_flipBoolAt [DecidableEq E] [Fintype F_no
   · simp [Function.update_of_ne hf, flipBoolAt_apply,
       show eF f ≠ i from fun h ↦ hf (eF.eq_symm_apply.mpr h)]
 
-/-- **Proposition (`\label{sec:sqtwist}`)**: the origami flip graph of `T` is isomorphic to the
+/-- **Proposition 16 (Section 3.1)**: the origami flip graph of `T` is isomorphic to the
 `d`-dimensional hypercube `SimpleGraph.hypercubeGraph (Fintype.card F_nonrect)`. -/
 noncomputable def flipGraphIsoHypercube [DecidableEq E] [Fintype F_nonrect]
     (T : SquareTwistPattern E V F_rect F_nonrect) :
@@ -460,14 +460,14 @@ noncomputable def flipGraphIsoHypercube [DecidableEq E] [Fintype F_nonrect]
         rw [(Fintype.equivFin F_nonrect).symm_apply_apply f] at hflip
         exact hF₀.symm.trans hflip.symm
 
-/-- Nonempty graph-isomorphism form of the hypercube isomorphism (`\label{sec:sqtwist}`). -/
+/-- Nonempty graph-isomorphism form of the hypercube isomorphism (Proposition 16). -/
 theorem nonempty_flipGraphIsoHypercube [DecidableEq E] [Fintype F_nonrect]
     (T : SquareTwistPattern E V F_rect F_nonrect) :
     Nonempty (origamiFlipGraph T.IsValid T.boundary ≃g
       SimpleGraph.hypercubeGraph (Fintype.card F_nonrect)) :=
   ⟨T.flipGraphIsoHypercube⟩
 
-/-- **Markov chain equivalence conjugacy** (`\label{sec:sqtwist}`): `faceFlipMatrix` on `T` is
+/-- **Markov chain equivalence conjugacy** (Section 3.1): `faceFlipMatrix` on `T` is
 conjugate via `T.configEquivHypercube` to `coordFlipLazyMatrix n d`. -/
 theorem coordFlipLazyMatrix_configEquivHypercube [DecidableEq E] [Fintype V]
     [Fintype F_rect] [Fintype F_nonrect] [Nonempty (F_rect ⊕ F_nonrect)]
@@ -525,7 +525,7 @@ theorem coordFlipLazyMatrix_configEquivHypercube [DecidableEq E] [Fintype V]
 
 end SquareTwistPattern
 
-/-- **Square-twist mixing bound** (`\label{thm:mixing-square-twist}`): for a square twist
+/-- **Square-twist mixing bound** (Theorem 17): for a square twist
 tessellation `T` with `n = Fintype.card (F_rect ⊕ F_nonrect) ≥ 2` faces, the `1 / 4`-mixing time
 of the lazy face-flip Markov chain is at most `5 * n * Real.log n`. -/
 theorem mixingTime_squareTwist_le {E V F_rect F_nonrect : Type*}
@@ -595,7 +595,7 @@ private lemma unitTwist_corner_connected (f : Fin 4) (e : Fin 12)
       exact .single ⟨2, by decide⟩ | exact .single ⟨3, by decide⟩
   exact (h1 e he).trans (h2 e' he')
 
-/-- Canonical `1 × 1` square twist (`\label{fig:sqtwist}`): `4` vertices, `12` creases, `5`
+/-- Canonical `1 × 1` square twist (Figure 2): `4` vertices, `12` creases, `5`
 rectangular faces, and `4` non-rectangular trapezoid faces. -/
 def unitSquareTwist : SquareTwistPattern (Fin 12) (Fin 4) (Fin 5) (Fin 4) where
   vertexCrease := unitTwistVertexCrease
@@ -620,7 +620,7 @@ theorem card_isValid_unitSquareTwist :
     Fintype.card_bool, Fintype.card_fin]
   norm_num
 
-/-! ### 3.2 Square grid (`S_{m,n}`, `\label{thm:mixing-square-grid}`) -/
+/-! ### 3.2 Square grid (`S_{m,n}`, Section 3.2) -/
 
 /-- Boundary crease finset of cell `p = (r, c)` in the `m × n` square grid `S_{m,n}`. -/
 def stampFaceBoundary (m n : ℕ) (p : Fin m × Fin n) : Finset (StampCrease m n) :=
@@ -711,14 +711,14 @@ theorem isLocallyMaekawaGrid_faceFlip_iff {m n : ℕ} (f : MVAssignment (StampCr
   change _ = (-1 : ℤ) ↔ _
   rw [mul_four_unit _ _ _ _ hsign]
 
-/-- **Universal square-grid face flippability** (`\label{thm:mixing-square-grid}`): every square
+/-- **Universal square-grid face flippability** (Section 3.2): every square
 face `p` of `S_{m,n}` is flippable from any locally flat-foldable configuration. -/
 theorem isFlippableFace_stampGrid {m n : ℕ} {f : MVAssignment (StampCrease m n)}
     (hf : IsLocallyMaekawaGrid f) (p : Fin m × Fin n) :
     IsFlippableFace IsLocallyMaekawaGrid (stampFaceBoundary m n) f p :=
   (isLocallyMaekawaGrid_faceFlip_iff f p).mpr hf
 
-/-- **Commutativity of square-grid face flips** (`\label{thm:mixing-square-grid}`). -/
+/-- **Commutativity of square-grid face flips** (Section 3.2). -/
 theorem faceFlip_stampFaceBoundary_comm {m n : ℕ} (p q : Fin m × Fin n)
     (f : MVAssignment (StampCrease m n)) :
     faceFlip (stampFaceBoundary m n) p (faceFlip (stampFaceBoundary m n) q f) =
@@ -984,7 +984,7 @@ private lemma card_fiber_stampPhi {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n)
     Finset.card_pair]
   exact fun h ↦ Bool.not_ne_self _ (congrFun h (⟨0, hm⟩, ⟨0, hn⟩)).symm
 
-/-- **Surjectivity of `stampPhi m n`** (`\label{thm:mixing-square-grid}`). -/
+/-- **Surjectivity of `stampPhi m n`** (Proposition 18). -/
 theorem surjective_stampPhi {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) :
     Function.Surjective (stampPhi m n) := by
   let img := Finset.univ.image (stampPhi m n)
@@ -1009,7 +1009,7 @@ theorem surjective_stampPhi {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) :
   exact ⟨u, hu⟩
 
 /-- **Existence and antipodal uniqueness of square-grid multi-face flips**
-(`\label{thm:mixing-square-grid}`): between any two locally valid configurations `σ, τ` on
+(Proposition 18): between any two locally valid configurations `σ, τ` on
 `S_{m,n}` (`1 ≤ m`, `1 ≤ n`), there exists a face indicator `u` transforming `σ` into `τ`, unique
 up to complementation. -/
 theorem exists_stampMultiFlip_eq {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n)
@@ -1133,7 +1133,7 @@ private lemma stampQuotEquiv_mk {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n)
     (u : Fin m × Fin n → ZMod 2) :
     stampQuotEquiv hm hn (Submodule.Quotient.mk u) = stampPhi m n (zmodVecToBool u) := by rfl
 
-/-- **Quotient Cayley graph isomorphism for the square grid** (`\label{thm:mixing-square-grid}`):
+/-- **Quotient Cayley graph isomorphism for the square grid** (Proposition 18):
 for `1 ≤ m` and `1 ≤ n`, the origami flip graph of `S_{m,n}` is isomorphic to the Cayley graph of
 `(Fin m × Fin n → ZMod 2) ⧸ ⟨(1, …, 1)⟩` generated by the standard basis vectors. -/
 noncomputable def stampFlipGraphIsoCayley {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) :
@@ -1175,7 +1175,7 @@ theorem nonempty_stampFlipGraphIsoCayley {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ 
       SimpleGraph.addCayley (stampCayleyGenerators m n)) :=
   ⟨stampFlipGraphIsoCayley hm hn⟩
 
-/-! #### Strong Markov lumping and mixing bound (`\label{thm:mixing-square-grid}`) -/
+/-! #### Strong Markov lumping and mixing bound (Theorem 19) -/
 
 /-- Flattened 2-to-1 covering map `(Fin (m * n) → Bool) → Subtype IsLocallyMaekawaGrid`. -/
 def stampLumpingMap (m n : ℕ) (w : Fin (m * n) → Bool) :
@@ -1208,7 +1208,7 @@ private lemma stampLumpingMap_flipBoolAt {m n : ℕ} (w : Fin (m * n) → Bool)
   · subst hqp; simp [flipBoolAt_apply]
   · simp [Function.update_of_ne hqp, flipBoolAt_apply, finProdFinEquiv.injective.ne hqp]
 
-/-- **Strong Markov lumping** (`\label{thm:mixing-square-grid}`): `stampLumpingMap m n` lumps
+/-- **Strong Markov lumping** (Theorem 19): `stampLumpingMap m n` lumps
 `coordFlipLazyMatrix (m * n) (m * n)` onto the square-grid `faceFlipMatrix`. -/
 theorem isMarkovLumping_stampGrid {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) :
     IsMarkovLumping (coordFlipLazyMatrix (m * n) (m * n))
@@ -1277,7 +1277,7 @@ theorem pushforwardDist_stampLumpingMap_uniformDist {m n : ℕ} (hm : 1 ≤ m) (
     conv_lhs => rw [show m * n = 1 + (m * n - 1) by omega, pow_add, pow_one]]
   field_simp
 
-/-- **Square-grid mixing bound** (`\label{thm:mixing-square-grid}`): for the `m × n` square grid
+/-- **Square-grid mixing bound** (Theorem 19): for the `m × n` square grid
 `S_{m,n}` with `1 ≤ m`, `1 ≤ n`, and `2 ≤ m * n`, the `1 / 4`-mixing time of the lazy face-flip
 Markov chain is at most `5 * (m * n) * Real.log (m * n)`. -/
 theorem mixingTime_squareGrid_le {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) (hmn : 2 ≤ m * n) :

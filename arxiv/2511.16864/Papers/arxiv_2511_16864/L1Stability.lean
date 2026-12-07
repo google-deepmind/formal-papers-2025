@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leighton Barnes, Alex Dytso, "Functional
-   uniqueness and stability of Gaussian priors in optimal L1 estimation", arXiv:2511.16864 (v1),
+   uniqueness and stability of Gaussian priors in optimal L1 estimation", arXiv:2511.16864 (v2),
    https://arxiv.org/abs/2511.16864. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ public import Papers.arxiv_2511_16864.L1Estimates
 
 This module formalizes Section 3.2 (Theorem 2, Corollary 1) and Appendix A (Proposition 6) of
 Barnes and Dytso, *Functional uniqueness and stability of Gaussian priors in optimal $L^1$
-estimation* (`arXiv:2511.16864v1`), together with concrete intended-domain verification on the
+estimation* (`arXiv:2511.16864v2`), together with concrete intended-domain verification on the
 equilibrium Gaussian prior $\mathcal{N}(0, \frac{a}{1 - a})$, under standard Lean axioms:
 
 1. **Absolute Integrability & Adjoint Interchange (Appendix A, Proposition 6)**: tilted Gaussian

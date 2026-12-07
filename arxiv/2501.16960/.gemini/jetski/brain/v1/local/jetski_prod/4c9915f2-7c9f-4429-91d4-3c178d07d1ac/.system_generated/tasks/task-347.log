@@ -1,7 +1,0 @@
-✔ [9886/9888] Built Papers.arxiv_2501_16960.TriangleGraph (4.7s)
-Build completed successfully (9888 jobs).
-duplicate-declarations: checked 7 local modules and 7352 dependency modules; no duplicate declarations.
-axioms: audited 1106 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 0 valid PaperLib megatheorem(s).
-axioms-used: ["propext","Classical.choice","Quot.sound"]
-[«arxiv-2501-16960»/Papers_arxiv_2501_16960:default] Axiom audit: 8692 declarations checked; axioms used: [Quot.sound, Classical.choice, _private.PaperLib.Combinatorics.StructuralDecomposition.StringGraph.0.SimpleGraph.schaeferSedgwickStefankovic_inNP.megatheoremAx, propext]
--- Linting passed for «arxiv-2501-16960»/Papers_arxiv_2501_16960:default.

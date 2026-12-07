@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 Formalizes Section 4 (`\label{SECHAT}`, `main.tex:1123–1493`) and the popularity characterization
 theorems of Section 2.3 (`\label{THMgraphHAT}`, `main.tex:577–609`) of
 Yuga Kanaya and Kenjiro Takazawa, *On the Equivalence of the Graph-Structural and
-Optimization-Based Characterizations of Popular Matchings* (`arXiv:2508.00349v1`), under standard
+Optimization-Based Characterizations of Popular Matchings* (`arXiv:2508.00349v2`), under standard
 Lean axioms:
 
 1. **Subsection 4.1 (`GraphChar → OptChar`)**: applicant partition `(firstApplicants,

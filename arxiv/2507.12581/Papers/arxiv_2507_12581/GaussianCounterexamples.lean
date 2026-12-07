@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juraj Bodik, Yaxuan Huang, Bin Yu,
    "Cross-World Assumption and Refining Prediction Intervals for Individual Treatment Effects",
-   arXiv:2507.12581 (v1), https://arxiv.org/abs/2507.12581. Original paper copyright (c) 2026
+   arXiv:2507.12581 (v2), https://arxiv.org/abs/2507.12581. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,36 +18,36 @@ import Mathlib.Analysis.Real.Pi.Bounds
 # Gaussian Coverage and Sub-Gaussian Sum Counterexamples
 
 Explicit bivariate Gaussian and bias-slack counterexamples delineating the sharp boundary of
-`\label{lemma_subGauss}`, `\label{theorem_general_gaussian}`, and Observations 1–2 in Bodik,
-Huang, and Yu, *Cross-World Assumption and Refining Prediction Intervals for Individual Treatment
-Effects* (`arXiv:2507.12581v1`).
+`lemma_subGauss`, Theorem 2 (`theorem_general_gaussian`), and Observations 1–2 in Bodik, Huang,
+and Yu, *Cross-World Assumption and Refining Prediction Intervals for Individual Treatment Effects*
+(`arXiv:2507.12581v2`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2507.12581».lemma_subGauss_counterexample_pos_unordered`,
-  `Papers.«arxiv-2507.12581».lemma_subGauss_counterexample_neg`: bivariate Gaussian counterexamples
+* `Papers.arxiv_2507_12581.lemma_subGauss_counterexample_pos_unordered`,
+  `Papers.arxiv_2507_12581.lemma_subGauss_counterexample_neg`: bivariate Gaussian counterexamples
   when quantiles are unordered ($r \in (0, 1)$) or correlation is negative ($r \in (-1, 0)$).
-* `Papers.«arxiv-2507.12581».exists_crossWorldCorr_eq_one_nonconst_var_ratio`: refutation of the
+* `Papers.arxiv_2507_12581.exists_crossWorldCorr_eq_one_nonconst_var_ratio`: refutation of the
   Observation 1 claim (`sections/Theorem_general_rho.tex:71`) that $\rho = \pm 1$ implies a
   constant conditional variance ratio across positive-probability strata.
-* `Papers.«arxiv-2507.12581».observation2_neg_one_bias_counterexample`: refutation of the
+* `Papers.arxiv_2507_12581.observation2_neg_one_bias_counterexample`: refutation of the
   unrestricted Observation 2 identity and bias inequality (`sections/Theorem_general_rho.tex:74-78`)
   when $l_0 + u_1 < e_0 + e_1$.
-* `Papers.«arxiv-2507.12581».theorem_general_gaussian_source_weight_counterexample`: bivariate
+* `Papers.arxiv_2507_12581.theorem_general_gaussian_source_weight_counterexample`: bivariate
   Gaussian counterexample at $\rho = 199 / 200$ showing both `cwVarWeight` failure and failure of
   `sections/4.tex:32` (`φ_t ≥ 0.9`) when `cwTangentWeight ∉ [0, 1]`.
-* `Papers.«arxiv-2507.12581».theorem_general_gaussian_missing_median_counterexample`: two-stratum
+* `Papers.arxiv_2507_12581.theorem_general_gaussian_missing_median_counterexample`: two-stratum
   Gaussian mixture at $\rho = \tilde\rho = -1$ showing that conditional median coverage
   $1/2 \le \varphi_0(x), \varphi_1(x)$ is necessary in `theorem_general_gaussian_tangent` and
   `theorem_general_gaussian_nonpos_corr`.
 
 ## Source correspondence
 
-* `\label{lemma_subGauss}`, `\label{eq43576}` (`sections/Theorem_general_rho.tex:85-160`):
+* `lemma_subGauss`, `eq43576` (`sections/Theorem_general_rho.tex:85-160`):
   `lemma_subGauss_counterexample_pos_unordered`, `lemma_subGauss_counterexample_neg`.
 * `sections/Theorem_general_rho.tex:71, 74-78` (Observations 1–2):
   `exists_crossWorldCorr_eq_one_nonconst_var_ratio`, `observation2_neg_one_bias_counterexample`.
-* `\label{theorem_general_gaussian}` (`sections/4.tex:9-36`,
+* Theorem 2 / `theorem_general_gaussian` (`sections/4.tex:9-36`,
   `sections/Theorem_general_rho.tex:1-56`): `theorem_general_gaussian_source_weight_counterexample`,
   `theorem_general_gaussian_missing_median_counterexample`.
 

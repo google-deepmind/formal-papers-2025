@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Taizo Sadahiro, "A quotient-lifting
    approach to the Hamiltonicity of the cylindrical 5-puzzle graph", arXiv:2507.03926,
-   https://arxiv.org/abs/2507.03926v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2507.03926v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import Mathlib.Combinatorics.SimpleGraph.Paths
 
 This module formalizes Theorem 1 of Taizo Sadahiro's
 *"A quotient-lifting approach to the Hamiltonicity of the cylindrical 5-puzzle graph"*
-(`arXiv:2507.03926v1`, `hamiltonrevise.tex`, Section 4,
+(`arXiv:2507.03926v3`, `hamiltonrevise.tex`, Section 4,
 lines 388–493):
 
 1. **Two-cycle cover $C_0, C_1$ of length 360 (`hamiltonrevise.tex` lines 428–461)**:
@@ -59,7 +59,7 @@ lines 388–493):
 
 ## Formalization notes
 
-Theorem 1 itself holds verbatim. Inside its proof prose (`arXiv:2507.03926v1`),
+Theorem 1 itself holds verbatim. Inside its proof prose (`arXiv:2507.03926v3`),
 `hamiltonrevise.tex:421-424` swaps the $\mathbb{Z}/3\mathbb{Z}$-components $2$ and $1 \pmod{3}$,
 lines `445,448` write $C_1, C_2$ for $C_0, C_1$, and `hamiltonrevise.tex:472` writes
 $(12453, 0, 1) = (g_1, 0, 1)$ whereas $12453 = \rho_1$ in Table 1 (`hamiltonrevise.tex:302`).

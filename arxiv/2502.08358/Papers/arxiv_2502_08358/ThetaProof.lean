@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Markus Faulhuber, "Operator-isomorphism
-   pairs and Zak transform methods for the study of Gabor systems", arXiv:2502.08358 (v1),
+   pairs and Zak transform methods for the study of Gabor systems", arXiv:2502.08358 (v2),
    https://arxiv.org/abs/2502.08358. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import PaperLib.NumberTheory.ModularForms.JacobiTheta.RealTheta
 # Jacobi Theta Proof for the Second Hermite Function `h₂`
 
 Formalization of Subsection 6.2 of Markus Faulhuber, *Operator-isomorphism pairs and Zak
-transform methods for the study of Gabor systems* (`arXiv:2502.08358v1`, 2025): the explicit
+transform methods for the study of Gabor systems* (`arXiv:2502.08358v2`, 2025): the explicit
 formula `h₂(t) = 2^{-1/4}(-1 + 4π t²) e^{-π t²}`, the Jacobi theta-3 function `ϑ₃(z; τ)` and
 `θ₃(α) = ϑ₃(0; iα)`, the Jacobi modular identity `√α θ₃(α) = θ₃(1/α)` and its logarithmic
 derivative, the evaluation `2^{1/4}(Z h₂)(0, 0) = -θ₃(1) - 4 θ₃'(1) = 0`, and the resulting
@@ -38,7 +38,7 @@ independent proof that `G(h₂, (1/√2) R_r ℤ²)` is not a Gabor frame for `L
 
 ## Source correspondence
 
-From `Zak_SampTA_Faulhuber.tex` (`arXiv:2502.08358v1`,
+From `Zak_SampTA_Faulhuber.tex` (`arXiv:2502.08358v2`,
 Subsection 6.2):
 - Equation (368) (`line 368`): `hermiteFun_two_explicit`.
 - Equation (374) (`line 374`): `zak_hermiteFun_two_explicit`.

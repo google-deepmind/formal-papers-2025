@@ -121,17 +121,17 @@ inductive RefExM'''State : Type where
 def KripkeModel.refinementExM : KripkeModel (Fin 4) PUnit where
   State := Fin 4
   nonempty := ⟨0⟩
-  rel _ x y := (x = 0 ∧ y = 1) ∨ (x = 1 ∧ y = 2) ∨ (x = 2 ∧ y = 3)
+  rel _ x := { y | (x = 0 ∧ y = 1) ∨ (x = 1 ∧ y = 2) ∨ (x = 2 ∧ y = 3) }
   val i := {i}
 
 theorem KripkeModel.refinementExM_def :
     KripkeModel.refinementExM =
-      ⟨Fin 4, ⟨0⟩, fun _ x y ↦ (x = 0 ∧ y = 1) ∨ (x = 1 ∧ y = 2) ∨ (x = 2 ∧ y = 3),
+      ⟨Fin 4, ⟨0⟩, fun _ x ↦ { y | (x = 0 ∧ y = 1) ∨ (x = 1 ∧ y = 2) ∨ (x = 2 ∧ y = 3) },
         fun i ↦ {i}⟩ := rfl
 
 @[simp, grind =]
 theorem KripkeModel.refinementExM_rel (a : PUnit) (x y : Fin 4) :
-    KripkeModel.refinementExM.rel a x y ↔
+    y ∈ KripkeModel.refinementExM.rel a x ↔
       (x = 0 ∧ y = 1) ∨ (x = 1 ∧ y = 2) ∨ (x = 2 ∧ y = 3) := Iff.rfl
 
 @[simp, grind =]
@@ -143,17 +143,17 @@ theorem KripkeModel.refinementExM_val (i : Fin 4) :
 def KripkeModel.refinementExM' : KripkeModel (Fin 4) PUnit where
   State := Fin 3
   nonempty := ⟨0⟩
-  rel _ x y := (x = 0 ∧ y = 1) ∨ (x = 1 ∧ y = 2)
+  rel _ x := { y | (x = 0 ∧ y = 1) ∨ (x = 1 ∧ y = 2) }
   val i := {i.castSucc}
 
 theorem KripkeModel.refinementExM'_def :
     KripkeModel.refinementExM' =
-      ⟨Fin 3, ⟨0⟩, fun _ x y ↦ (x = 0 ∧ y = 1) ∨ (x = 1 ∧ y = 2),
+      ⟨Fin 3, ⟨0⟩, fun _ x ↦ { y | (x = 0 ∧ y = 1) ∨ (x = 1 ∧ y = 2) },
         fun i ↦ {i.castSucc}⟩ := rfl
 
 @[simp, grind =]
 theorem KripkeModel.refinementExM'_rel (a : PUnit) (x y : Fin 3) :
-    KripkeModel.refinementExM'.rel a x y ↔ (x = 0 ∧ y = 1) ∨ (x = 1 ∧ y = 2) := Iff.rfl
+    y ∈ KripkeModel.refinementExM'.rel a x ↔ (x = 0 ∧ y = 1) ∨ (x = 1 ∧ y = 2) := Iff.rfl
 
 @[simp, grind =]
 theorem KripkeModel.refinementExM'_val (i : Fin 3) :
@@ -165,7 +165,7 @@ Section 2, Example 1, which is not a submodel of $M$. -/
 def KripkeModel.refinementExM'' : KripkeModel (Fin 4) PUnit where
   State := RefExM''State
   nonempty := ⟨.zero⟩
-  rel _ x y := (x = .zero ∧ y = .neg1) ∨ (x = .zero ∧ y = .pos1) ∨ (x = .pos1 ∧ y = .pos2)
+  rel _ x := { y | (x = .zero ∧ y = .neg1) ∨ (x = .zero ∧ y = .pos1) ∨ (x = .pos1 ∧ y = .pos2) }
   val
     | .zero => {0}
     | .neg1 => {1}
@@ -174,7 +174,7 @@ def KripkeModel.refinementExM'' : KripkeModel (Fin 4) PUnit where
 
 @[simp, grind =]
 theorem KripkeModel.refinementExM''_rel (a : PUnit) (x y : RefExM''State) :
-    KripkeModel.refinementExM''.rel a x y ↔
+    y ∈ KripkeModel.refinementExM''.rel a x ↔
       (x = .zero ∧ y = .neg1) ∨ (x = .zero ∧ y = .pos1) ∨ (x = .pos1 ∧ y = .pos2) := Iff.rfl
 
 /-- The seven-state two-branch bisimilar copy $M'''$ ($0 \to -1 \to -2 \to -3$ and
@@ -183,9 +183,9 @@ $0 \to 1 \to 2 \to 3$) of $M$ from Section 2, Example 1. -/
 def KripkeModel.refinementExM''' : KripkeModel (Fin 4) PUnit where
   State := RefExM'''State
   nonempty := ⟨.zero⟩
-  rel _ x y :=
+  rel _ x := { y |
     (x = .zero ∧ y = .neg1) ∨ (x = .neg1 ∧ y = .neg2) ∨ (x = .neg2 ∧ y = .neg3) ∨
-      (x = .zero ∧ y = .pos1) ∨ (x = .pos1 ∧ y = .pos2) ∨ (x = .pos2 ∧ y = .pos3)
+      (x = .zero ∧ y = .pos1) ∨ (x = .pos1 ∧ y = .pos2) ∨ (x = .pos2 ∧ y = .pos3) }
   val
     | .zero => {0}
     | .neg1 => {1}
@@ -197,7 +197,7 @@ def KripkeModel.refinementExM''' : KripkeModel (Fin 4) PUnit where
 
 @[simp, grind =]
 theorem KripkeModel.refinementExM'''_rel (a : PUnit) (x y : RefExM'''State) :
-    KripkeModel.refinementExM'''.rel a x y ↔
+    y ∈ KripkeModel.refinementExM'''.rel a x ↔
       (x = .zero ∧ y = .neg1) ∨ (x = .neg1 ∧ y = .neg2) ∨ (x = .neg2 ∧ y = .neg3) ∨
         (x = .zero ∧ y = .pos1) ∨ (x = .pos1 ∧ y = .pos2) ∨ (x = .pos2 ∧ y = .pos3) := Iff.rfl
 
@@ -231,7 +231,7 @@ theorem refinementExM_refines_M'' :
   refine ⟨by cases y <;> rfl, fun _ (t' : RefExM''State) hrel ↦ ?_⟩
   cases y <;> rcases hrel with ⟨h, rfl⟩ | ⟨h, rfl⟩ | ⟨h, rfl⟩ <;> first
     | (exfalso; revert h; decide)
-    | exact ⟨_, by simp [refExM''Index], rfl⟩
+    | (refine ⟨_, ?_, rfl⟩; simp [KripkeModel.refinementExM, refExM''Index]; rfl)
 
 /-- By simulation-refinement duality, $M_0$ is a simulation of $M''_0$. -/
 theorem refinementExM''_simulates_M :
@@ -247,16 +247,21 @@ theorem refinementExM_bisimilar_M''' :
     refine ⟨by cases y <;> rfl, fun _ (t : Fin 4) hrel ↦ ?_⟩
     cases y
     · rcases hrel with ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ <;> contradiction
-    · rcases hrel with ⟨h, _⟩ | ⟨h, _⟩ | ⟨_, rfl⟩ <;>
-        first | contradiction | exact ⟨.neg3, by simp, rfl⟩
-    · rcases hrel with ⟨h, _⟩ | ⟨_, rfl⟩ | ⟨h, _⟩ <;>
-        first | contradiction | exact ⟨.neg2, by simp, rfl⟩
-    · rcases hrel with ⟨_, rfl⟩ | ⟨h, _⟩ | ⟨h, _⟩ <;>
-        first | contradiction | exact ⟨.pos1, by simp, rfl⟩
-    · rcases hrel with ⟨h, _⟩ | ⟨_, rfl⟩ | ⟨h, _⟩ <;>
-        first | contradiction | exact ⟨.pos2, by simp, rfl⟩
-    · rcases hrel with ⟨h, _⟩ | ⟨h, _⟩ | ⟨_, rfl⟩ <;>
-        first | contradiction | exact ⟨.pos3, by simp, rfl⟩
+    · rcases hrel with ⟨h, _⟩ | ⟨h, _⟩ | ⟨_, rfl⟩ <;> first
+        | contradiction
+        | (refine ⟨.neg3, ?_, rfl⟩; simp [KripkeModel.refinementExM''']; rfl)
+    · rcases hrel with ⟨h, _⟩ | ⟨_, rfl⟩ | ⟨h, _⟩ <;> first
+        | contradiction
+        | (refine ⟨.neg2, ?_, rfl⟩; simp [KripkeModel.refinementExM''']; rfl)
+    · rcases hrel with ⟨_, rfl⟩ | ⟨h, _⟩ | ⟨h, _⟩ <;> first
+        | contradiction
+        | exact ⟨.pos1, Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))), rfl⟩
+    · rcases hrel with ⟨h, _⟩ | ⟨_, rfl⟩ | ⟨h, _⟩ <;> first
+        | contradiction
+        | (refine ⟨.pos2, ?_, rfl⟩; simp [KripkeModel.refinementExM''']; rfl)
+    · rcases hrel with ⟨h, _⟩ | ⟨h, _⟩ | ⟨_, rfl⟩ <;> first
+        | contradiction
+        | (refine ⟨.pos3, ?_, rfl⟩; simp [KripkeModel.refinementExM''']; rfl)
     · rcases hrel with ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ <;> contradiction
   · rintro _ (y : RefExM'''State) rfl
     refine ⟨by cases y <;> rfl, fun _ (t' : RefExM'''State) hrel ↦ ?_⟩
@@ -264,7 +269,7 @@ theorem refinementExM_bisimilar_M''' :
       rcases hrel with ⟨h, rfl⟩ | ⟨h, rfl⟩ | ⟨h, rfl⟩ | ⟨h, rfl⟩ | ⟨h, rfl⟩ | ⟨h, rfl⟩ <;>
       first
         | (exfalso; revert h; decide)
-        | exact ⟨_, by simp [refExM'''Index], rfl⟩
+        | (refine ⟨_, ?_, rfl⟩; simp [KripkeModel.refinementExM, refExM'''Index]; rfl)
 
 /-- The four-state branching model $M''_0$ is a refinement of the bisimilar copy $M'''_0$ of
 $M_0$. -/
@@ -277,12 +282,12 @@ into $M$ sending `.zero` to `0`, since `.zero` has two distinct successors in $M
 has only one successor in $M$. -/
 theorem not_submodel_refinementExM''_M :
     ¬ ∃ f : RefExM''State → Fin 4, Function.Injective f ∧ f .zero = 0 ∧
-      (∀ x y, KripkeModel.refinementExM''.rel PUnit.unit x y →
-        KripkeModel.refinementExM.rel PUnit.unit (f x) (f y)) := by
+      (∀ x y, y ∈ KripkeModel.refinementExM''.rel PUnit.unit x →
+        f y ∈ KripkeModel.refinementExM.rel PUnit.unit (f x)) := by
   rintro ⟨f, hinj, hzero, hrel⟩
-  have h1 : KripkeModel.refinementExM.rel PUnit.unit (0 : Fin 4) (f .neg1) := by
+  have h1 : f .neg1 ∈ KripkeModel.refinementExM.rel PUnit.unit (0 : Fin 4) := by
     simpa [hzero] using hrel .zero .neg1 (Or.inl ⟨rfl, rfl⟩)
-  have h2 : KripkeModel.refinementExM.rel PUnit.unit (0 : Fin 4) (f .pos1) := by
+  have h2 : f .pos1 ∈ KripkeModel.refinementExM.rel PUnit.unit (0 : Fin 4) := by
     simpa [hzero] using hrel .zero .pos1 (Or.inr (Or.inl ⟨rfl, rfl⟩))
   have hf1 : f .neg1 = 1 := by
     rcases h1 with ⟨_, h⟩ | ⟨h, _⟩ | ⟨h, _⟩ <;> first | exact h | contradiction
@@ -341,16 +346,17 @@ Section 2, Example 2. -/
 def KripkeModel.twoAgentOriginCopyModel : KripkeModel PUnit.{1} Bool where
   State := Fin 5
   nonempty := ⟨2⟩
-  rel _ _ _ := True
+  rel _ _ := Set.univ
   val x := if x = 0 ∨ x = 4 then ∅ else {PUnit.unit}
 
 theorem KripkeModel.twoAgentOriginCopyModel_def :
     KripkeModel.twoAgentOriginCopyModel =
-      ⟨Fin 5, ⟨2⟩, fun _ _ _ ↦ True, fun x ↦ if x = 0 ∨ x = 4 then ∅ else {PUnit.unit}⟩ := rfl
+      ⟨Fin 5, ⟨2⟩, fun _ _ ↦ Set.univ, fun x ↦ if x = 0 ∨ x = 4 then ∅ else {PUnit.unit}⟩ := rfl
 
 @[simp, grind =]
 theorem KripkeModel.twoAgentOriginCopyModel_rel (a : Bool) (x y : Fin 5) :
-    KripkeModel.twoAgentOriginCopyModel.rel a x y ↔ True := Iff.rfl
+    y ∈ KripkeModel.twoAgentOriginCopyModel.rel a x ↔ True :=
+  ⟨fun _ ↦ trivial, fun _ ↦ Set.mem_univ y⟩
 
 @[simp, grind =]
 theorem KripkeModel.twoAgentOriginCopyModel_val (x : Fin 5) :
@@ -424,7 +430,7 @@ theorem not_derivesROSML_bot [Nonempty P] [Fintype A] :
 /-- Explicit nontrivial standing-hypothesis witnesses over `P = Bool` and `A = Bool`
 (inhabiting `Nontrivial Bool`, `Countable Bool`, and `Fintype Bool`): non-trivial derivability and
 consistency for all five proof systems (`DerivesML`, `DerivesRML`, `DerivesOML`, `DerivesSML`,
-`DerivesROSML`), together with the finite 1-state refutation witness for the unrestricted
+`DerivesROSML`), together with the finite 4-state $M^\circ$ refutation witness for the unrestricted
 simulation McKinsey schema (`propSIMform`, item 4). -/
 theorem exists_nontrivial_proofSystem_witnesses :
     (DerivesML (Formula.box false (Formula.top : Formula Bool Bool)) ∧
@@ -438,7 +444,7 @@ theorem exists_nontrivial_proofSystem_witnesses :
     (DerivesROSML
       ((Formula.dia false (Formula.atom true : Formula Bool Bool).rmlDia).originBox) ∧
       ¬ DerivesROSML (Formula.bot : Formula Bool Bool)) ∧
-    ¬ Satisfies (KripkeModel.isolatedModel (∅ : Set Bool) : KripkeModel Bool Bool) PUnit.unit
+    ¬ Satisfies (KripkeModel.originModel Bool Bool) (∅ : Set Bool)
       (((Formula.box false
           (Formula.dia false (Formula.top : Formula Bool Bool))).smlDia.smlBox).imp
         ((Formula.box false
@@ -452,11 +458,10 @@ theorem exists_nontrivial_proofSystem_witnesses :
       not_derivesOML_bot⟩,
     ⟨DerivesSML.complete (by simp) (valid_sml_T (Formula.atom true)), not_derivesSML_bot⟩,
     ⟨DerivesROSML.complete (fun _ _ h ↦ h ({true} : Set Bool) trivial
-      ((satisfies_rmlDia _ _ _).mpr ⟨KripkeModel.isolatedModel ({true} : Set Bool), PUnit.unit,
-        originModel_refines (KripkeModel.isolatedModel ({true} : Set Bool)) PUnit.unit, rfl⟩)),
+      ((satisfies_rmlDia _ _ _).mpr ⟨KripkeModel.originModel Bool Bool, ({true} : Set Bool),
+        Refines.refl _ _, rfl⟩)),
       not_derivesROSML_bot⟩,
-    not_satisfies_sml_MK_box_dia_top false
-      (KripkeModel.isolatedModel (∅ : Set Bool) : KripkeModel Bool Bool) PUnit.unit⟩
+    not_satisfies_sml_MK_box_dia_top false (KripkeModel.originModel Bool Bool) (∅ : Set Bool)⟩
 
 end ConsistencyAndWitnesses
 

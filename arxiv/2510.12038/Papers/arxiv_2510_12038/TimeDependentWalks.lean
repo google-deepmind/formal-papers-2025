@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-Pierre Fouque, Tomoyuki Ichiba, Ka Lok
-   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v1),
+   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v2),
    https://arxiv.org/abs/2510.12038. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Probability.Independence.InfinitePi
 /-!
 # Time-Dependent Quantum Walks: Discrete-Time Feynman Formulae
 
-This file formalizes the discrete-time Feynman formulae of Section 5.3 of `arXiv:2510.12038v1` for
+This file formalizes the discrete-time Feynman formulae of Section 5.3 of `arXiv:2510.12038v2` for
 time-inhomogeneous quantum walks on `ℓ²(ℤ × ℤˣ, ℂ)` (the hyperbolic scaling limit of Section 5.3.1
 is formalized in `Papers.«arxiv-2510.12038».TimeDependentScaling`).
 
@@ -48,7 +48,7 @@ is formalized in `Papers.«arxiv-2510.12038».TimeDependentScaling`).
 ## Source correspondence
 
 Formalizes the discrete-time theorems in Section 5.3 (`\subsection{Time-dependent coins}`) of
-`arXiv:2510.12038v1`:
+`arXiv:2510.12038v2`:
 * Section 5.3.1, Theorem (`Section5.tex` lines 217–232).
 * Section 5.3.2, Theorem (`Section5.tex` lines 248–266).
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Gian Paolo Leonardi and Giacomo Vianello, "Stability of axial free-boundary hyperplanes in
-circular cones", arXiv:2502.21205, https://arxiv.org/abs/2502.21205 (DOI:
+circular cones", arXiv:2502.21205v3, https://arxiv.org/abs/2502.21205 (DOI:
 https://doi.org/10.1007/s00526-025-03145-9). Original paper copyright (c) 2025 the authors,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 import Mathlib.MeasureTheory.Integral.Lebesgue.Add
 
 /-!
-# First and Second Lower-Right Variations of Area (`arXiv:2502.21205`)
+# First and Second Lower-Right Variations of Area (`arXiv:2502.21205v3`)
 
 Establishes the exact first and second lower-right variation formulas for the deformed surface
 area `A[f](t)` and its `s = t²` reparametrization `𝒜[f](s) = A[f](√s)` along the
@@ -34,18 +34,15 @@ free-boundary-preserving flow `Φ[f]` inside the `(n + 1)`-dimensional circular 
    Fubini's theorem across the horizontal/axial splitting, the 1D fundamental theorem of calculus
    for Lipschitz functions, and Beppo Levi's monotone convergence theorem in `ℝ≥0∞` to pass to
    the `s → 0⁺` limit in `EReal`.
-3. **Theorem 3.2**: proves the exact
-   `EReal` second-variation formula for `lowerRightDeriv (squaredArea (coneProfile lam) f)`,
-   deduces the vanishing of the first lower-right variation
-   `lowerRightDeriv (deformedArea (coneProfile lam) f) = 0` and the explicit formula
-   `\lowDs 𝒜[f](0⁺) = (1 / 2) (∫_Σ ‖∇f‖² - λ ∫_{ℝ^{n-1}} f(x', λ|x'|)² / |x'| dx')` whenever
-   the boundary trace kernel is integrable, and characterizes nonnegativity of the second
-   variation via the functional inequality `\label{eq:funcineq}`.
-4. **Theorem 3.3**: proves universal instability in slice dimension `n = 2`
-   (`d = 1`): whenever `f ∈ C^{0,1}_c(closure Σ)` satisfies `f(0) ≠ 0`, the boundary trace integral
+3. **Theorem 3.3 (`ArXiv_resub_14_09_25.tex:460–554`)**: proves the exact `EReal`
+   second-variation formula for `lowerRightDeriv (squaredArea (coneProfile lam) f)`, unconditional
+   vanishing `lowerRightDeriv (deformedArea (coneProfile lam) f) = 0` for all `n ≥ 2` (including
+   `n = 2` with `f(0) ≠ 0`), the integrable formula for `∂_s⁺ 𝒜[f](0⁺)`, and the functional
+   stability equivalence (`ArXiv_resub_14_09_25.tex:552`).
+4. **Theorem 3.4 (`ArXiv_resub_14_09_25.tex:558–571`)**: proves universal instability for `n = 2`
+   (`d = 1`): whenever `f ∈ C^{0,1}_c(closure Σ)` has `f(0) ≠ 0`, the boundary trace integral
    diverges to `+∞`, yielding `lowerRightDeriv (squaredArea (coneProfile lam) f) = ⊥ < 0` and
-   `lowerRightSecondDeriv (deformedArea (coneProfile lam) f) < 0`, accompanied by a concrete
-   active `n = 2` instability witness.
+   `lowerRightSecondDeriv (deformedArea (coneProfile lam) f) < 0`, with an active `n = 2` witness.
 
 ## Main declarations
 
@@ -57,44 +54,47 @@ free-boundary-preserving flow `Φ[f]` inside the `(n + 1)`-dimensional circular 
   integration by parts along `x_n` reducing the axial derivative integral to a boundary kernel.
 * `Papers.arxiv_2502_21205.tendsto_lintegral_coneBoundary_regularized_kernel`:
   Beppo Levi monotone limit of the regularized boundary kernel in `ℝ≥0∞`.
-* `Papers.arxiv_2502_21205.lowerRightDeriv_squaredArea_cone_eq_ereal`,
+* `Papers.arxiv_2502_21205.tendsto_deformedArea_slope_cone_eq_zero`,
+  `Papers.arxiv_2502_21205.lowerRightDeriv_deformedArea_cone_eq_zero`,
+  `Papers.arxiv_2502_21205.lowerRightDeriv_squaredArea_cone_eq_ereal`,
   `Papers.arxiv_2502_21205.lowerRightDeriv_squaredArea_cone_eq_of_integrable`,
   `Papers.arxiv_2502_21205.lowerRightDeriv_deformedArea_cone_eq_zero_of_integrable`,
   `Papers.arxiv_2502_21205.lowerRightSecondDeriv_deformedArea_cone_eq_of_integrable`,
   `Papers.arxiv_2502_21205.lowerRightDeriv_squaredArea_cone_nonneg_iff`:
-  Theorem 3.2.
+  unconditional first-variation vanishing and Theorem 3.3.
 * `Papers.arxiv_2502_21205.lintegral_coneBoundary_sq_div_norm_eq_top_of_dim_one`,
   `Papers.arxiv_2502_21205.lowerRightDeriv_squaredArea_cone_eq_bot_of_dim_one`,
   `Papers.arxiv_2502_21205.lowerRightDeriv_squaredArea_cone_lt_zero_of_dim_one`,
   `Papers.arxiv_2502_21205.lowerRightSecondDeriv_deformedArea_cone_lt_zero_of_dim_one`,
   `Papers.arxiv_2502_21205.exists_coneSlice_dim_two_instability_witness`:
-  Theorem 3.3 and active `n = 2` instability witness.
+  Theorem 3.4 and active `n = 2` instability witness.
 
 ## Source correspondence
 
 * `ArXiv_resub_14_09_25.tex`:
-  * Section 3, `\label{eq:funcineq}`:
-    `Papers.arxiv_2502_21205.squaredArea_sub_div_eq_integral_squaredJacobianSlope`,
-    `Papers.arxiv_2502_21205.tendsto_integral_squaredJacobianSlope_remainder`,
-    `Papers.arxiv_2502_21205.setIntegral_axial_deriv_sqrt_eq_neg_lam_mul`,
-    `Papers.arxiv_2502_21205.lowerRightDeriv_squaredArea_cone_eq_ereal`,
-    `Papers.arxiv_2502_21205.lowerRightDeriv_squaredArea_cone_eq_of_integrable`,
-    `Papers.arxiv_2502_21205.lowerRightDeriv_deformedArea_cone_eq_zero_of_integrable`,
-    `Papers.arxiv_2502_21205.lowerRightSecondDeriv_deformedArea_cone_eq_of_integrable`,
-    `Papers.arxiv_2502_21205.lowerRightDeriv_squaredArea_cone_nonneg_iff`.
-  * Section 3.1, `\label{eq:d+A3}`:
-    `Papers.arxiv_2502_21205.lintegral_coneBoundary_sq_div_norm_eq_top_of_dim_one`,
-    `Papers.arxiv_2502_21205.lowerRightDeriv_squaredArea_cone_eq_bot_of_dim_one`,
-    `Papers.arxiv_2502_21205.lowerRightDeriv_squaredArea_cone_lt_zero_of_dim_one`,
-    `Papers.arxiv_2502_21205.lowerRightSecondDeriv_deformedArea_cone_lt_zero_of_dim_one`,
-    `Papers.arxiv_2502_21205.exists_coneSlice_dim_two_instability_witness`.
+  * Section 3, Theorem 3.3 (`ArXiv_resub_14_09_25.tex:460–554`):
+    `squaredArea_sub_div_eq_integral_squaredJacobianSlope`,
+    `tendsto_integral_squaredJacobianSlope_remainder`,
+    `setIntegral_axial_deriv_sqrt_eq_neg_lam_mul`,
+    `tendsto_deformedArea_slope_cone_eq_zero`, `lowerRightDeriv_deformedArea_cone_eq_zero`,
+    `lowerRightDeriv_squaredArea_cone_eq_ereal`,
+    `lowerRightDeriv_squaredArea_cone_eq_of_integrable`,
+    `lowerRightDeriv_deformedArea_cone_eq_zero_of_integrable`,
+    `lowerRightSecondDeriv_deformedArea_cone_eq_of_integrable`,
+    `lowerRightDeriv_squaredArea_cone_nonneg_iff` (all under `Papers.arxiv_2502_21205`).
+  * Section 3.1, Theorem 3.4 (`ArXiv_resub_14_09_25.tex:558–571`):
+    `lintegral_coneBoundary_sq_div_norm_eq_top_of_dim_one`,
+    `lowerRightDeriv_squaredArea_cone_eq_bot_of_dim_one`,
+    `lowerRightDeriv_squaredArea_cone_lt_zero_of_dim_one`,
+    `lowerRightSecondDeriv_deformedArea_cone_lt_zero_of_dim_one`,
+    `exists_coneSlice_dim_two_instability_witness` (all under `Papers.arxiv_2502_21205`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Measure Set TopologicalSpace Filter Function
 open scoped NNReal ENNReal Topology Gradient Interval
@@ -176,7 +176,8 @@ private lemma integrableOn_squaredJacobianSlope_inter_sliceSupport (hd : 1 ≤ d
     (measurable_squaredJacobianSlope lam f s).aestronglyMeasurable C ?_
   filter_upwards [hae_slice, hae_diff] with x hx_slice ⟨hf_diff, hx'⟩
   rw [Real.norm_eq_abs, le_div_iff₀' hsqrt_pos, ← abs_of_pos hsqrt_pos, ← abs_mul]
-  exact abs_sqrt_mul_squaredJacobianSlope_le hf_lip (Or.inl ⟨hx_slice, hx', hf_diff⟩) hs0 hs1
+  exact abs_sqrt_mul_squaredJacobianSlope_le hf_lip
+    ((flowDiffSet_def lam f).symm ▸ Or.inl ⟨hx_slice, hx', hf_diff⟩) hs0 hs1
 
 /-- Difference quotient `(𝒜[f](s) - 𝒜[f](0)) / s` expressed as an integral over
 `coneSlice d lam ∩ sliceSupport (coneProfile lam) f`. -/
@@ -191,7 +192,9 @@ theorem squaredArea_sub_div_eq_integral_squaredJacobianSlope {lam : ℝ} (hlam :
   let S := coneSlice d lam ∩ sliceSupport (coneProfile lam) f
   have hS_meas : MeasurableSet S := measurableSet_coneSlice_inter_sliceSupport lam f
   have hS_fin : volume S < ⊤ := volume_coneSlice_inter_sliceSupport_lt_top lam hf_supp
-  have hω_lip := lipschitzWith_coneProfileMap (d := d) hlam.le
+  have hω_lip : LipschitzWith ⟨lam, hlam.le⟩
+      (fun p : WithLp 2 (EuclideanSpace ℝ (Fin d) × ℝ) ↦ coneProfile lam p.fst p.snd) :=
+    (funext (coneProfileMap_def lam)) ▸ lipschitzWith_coneProfileMap (d := d) hlam.le
   rw [squaredArea_def, squaredArea_zero,
     deformedArea_eq_integral hω_lip hf_lip hf_supp (Real.sqrt s),
     deformedArea_zero, ← coneSlice_def]
@@ -227,11 +230,7 @@ theorem abs_sqrt_one_add_sub_one_add_half_div_le {s g : ℝ} (hs : 0 < s) (hnonn
   calc |a - b|
       ≤ (1 / 2 : ℝ) * (s * g) ^ 2 := habs_diff
     _ = (1 / 2 : ℝ) * (Real.sqrt s * g) ^ 2 * s := by
-          have hs_sq : Real.sqrt s ^ 2 = s := Real.sq_sqrt hs.le
-          calc (1 / 2 : ℝ) * (s * g) ^ 2
-              = (1 / 2 : ℝ) * (s * g ^ 2) * s := by ring
-            _ = (1 / 2 : ℝ) * (Real.sqrt s ^ 2 * g ^ 2) * s := by rw [hs_sq]
-            _ = (1 / 2 : ℝ) * (Real.sqrt s * g) ^ 2 * s := by ring
+          rw [mul_pow, mul_pow, Real.sq_sqrt hs.le]; ring
 
 /-- Vanishing of the Taylor remainder integral `ℐ¹_s` as `s → 0⁺`. -/
 theorem tendsto_integral_squaredJacobianSlope_remainder (hd : 1 ≤ d) (lam : ℝ)
@@ -258,54 +257,40 @@ theorem tendsto_integral_squaredJacobianSlope_remainder (hd : 1 ≤ d) (lam : �
       Tendsto (fun s ↦ Real.sqrt s * squaredJacobianSlope lam f x s) (𝓝[>] 0) (𝓝 0) :=
     ae_restrict_of_ae_restrict_of_subset inter_subset_left
       (ae_tendsto_sqrt_mul_squaredJacobianSlope hd lam hf_lip)
-  have hmeas : ∀ᶠ s in 𝓝[>] (0 : ℝ),
-      AEStronglyMeasurable
-        (fun x ↦ (Real.sqrt (1 + s * squaredJacobianSlope lam f x s) -
-          (1 + s * (squaredJacobianSlope lam f x s / 2))) / s)
-        (volume.restrict S) := by
-    refine Eventually.of_forall fun s ↦ ?_
-    have hm : Measurable (fun x ↦ squaredJacobianSlope lam f x s) :=
-      measurable_squaredJacobianSlope lam f s
-    exact (by fun_prop : Measurable fun x ↦
-      (Real.sqrt (1 + s * squaredJacobianSlope lam f x s) -
+  have hmeas : ∀ᶠ s in 𝓝[>] (0 : ℝ), AEStronglyMeasurable
+      (fun x ↦ (Real.sqrt (1 + s * squaredJacobianSlope lam f x s) -
+        (1 + s * (squaredJacobianSlope lam f x s / 2))) / s) (volume.restrict S) :=
+    Eventually.of_forall fun s ↦
+      have hm := measurable_squaredJacobianSlope lam f s
+      (by fun_prop : Measurable fun x ↦ (Real.sqrt (1 + s * squaredJacobianSlope lam f x s) -
         (1 + s * (squaredJacobianSlope lam f x s / 2))) / s).aestronglyMeasurable
+  have hnonneg_of : ∀ {s : ℝ} {x}, s ≠ 0 → 0 ≤ 1 + s * squaredJacobianSlope lam f x s :=
+    fun {s x} hs ↦ by
+      rw [← (flowJacobian_sqrt_eq (lam := lam) (f := f) (x := x) hs).1]; exact sq_nonneg _
   have hdom : ∀ᶠ s in 𝓝[>] (0 : ℝ), ∀ᵐ x ∂volume.restrict S,
       ‖(Real.sqrt (1 + s * squaredJacobianSlope lam f x s) -
         (1 + s * (squaredJacobianSlope lam f x s / 2))) / s‖ ≤ bound x := by
     filter_upwards [Ioo_mem_nhdsGT (zero_lt_one : (0 : ℝ) < 1)] with s ⟨hs0, hs1⟩
     filter_upwards [hae_slice, hae_diff] with x hx_slice ⟨hf_diff, hx'⟩
-    have hnonneg : 0 ≤ 1 + s * squaredJacobianSlope lam f x s := by
-      rw [← (flowJacobian_sqrt_eq (lam := lam) (f := f) (x := x) hs0.ne').1]
-      exact sq_nonneg _
     have hsqrt_le : |Real.sqrt s * squaredJacobianSlope lam f x s| ≤ C0 :=
-      abs_sqrt_mul_squaredJacobianSlope_le hf_lip (Or.inl ⟨hx_slice, hx', hf_diff⟩) hs0 hs1.le
+      abs_sqrt_mul_squaredJacobianSlope_le hf_lip
+        ((flowDiffSet_def lam f).symm ▸ Or.inl ⟨hx_slice, hx', hf_diff⟩) hs0 hs1.le
     have hsq_le : (Real.sqrt s * squaredJacobianSlope lam f x s) ^ 2 ≤ C0 ^ 2 := by
-      have := sq_le_sq₀ (abs_nonneg _) (by positivity : 0 ≤ C0) |>.2 hsqrt_le
-      simpa [mul_pow, Real.sq_sqrt hs0.le] using this
+      simpa [mul_pow, Real.sq_sqrt hs0.le] using
+        (sq_le_sq₀ (abs_nonneg _) (by positivity : 0 ≤ C0)).2 hsqrt_le
     rw [Real.norm_eq_abs]
-    calc |(Real.sqrt (1 + s * squaredJacobianSlope lam f x s) -
-            (1 + s * (squaredJacobianSlope lam f x s / 2))) / s|
-        ≤ (1 / 2 : ℝ) * (Real.sqrt s * squaredJacobianSlope lam f x s) ^ 2 :=
-          abs_sqrt_one_add_sub_one_add_half_div_le hs0 hnonneg
-      _ ≤ (1 / 2 : ℝ) * C0 ^ 2 := by gcongr
-  have hpt : ∀ᵐ x ∂volume.restrict S,
-      Tendsto
-        (fun s ↦ (Real.sqrt (1 + s * squaredJacobianSlope lam f x s) -
-          (1 + s * (squaredJacobianSlope lam f x s / 2))) / s)
-        (𝓝[>] 0) (𝓝 0) := by
-    filter_upwards [hae_slice, hae_diff, hae_lim] with x hx_slice ⟨hf_diff, hx'⟩ hlim
-    refine tendsto_zero_iff_norm_tendsto_zero.2
-      (squeeze_zero_norm'
-        (a := fun s : ℝ ↦ (1 / 2 : ℝ) * (Real.sqrt s * squaredJacobianSlope lam f x s) ^ 2) ?_ ?_)
-    · filter_upwards [self_mem_nhdsWithin] with s (hs0 : 0 < s)
-      have hnonneg : 0 ≤ 1 + s * squaredJacobianSlope lam f x s := by
-        rw [← (flowJacobian_sqrt_eq (lam := lam) (f := f) (x := x) hs0.ne').1]
-        exact sq_nonneg _
-      rw [norm_norm, Real.norm_eq_abs]
-      exact abs_sqrt_one_add_sub_one_add_half_div_le hs0 hnonneg
-    · simpa using (tendsto_const_nhds.mul (hlim.pow 2) :
-        Tendsto (fun s ↦ (1 / 2 : ℝ) * (Real.sqrt s * squaredJacobianSlope lam f x s) ^ 2)
-          (𝓝[>] 0) (𝓝 ((1 / 2 : ℝ) * 0 ^ 2)))
+    dsimp only [bound]
+    exact (abs_sqrt_one_add_sub_one_add_half_div_le hs0 (hnonneg_of hs0.ne')).trans (by gcongr)
+  have hpt : ∀ᵐ x ∂volume.restrict S, Tendsto (fun s ↦
+      (Real.sqrt (1 + s * squaredJacobianSlope lam f x s) -
+        (1 + s * (squaredJacobianSlope lam f x s / 2))) / s) (𝓝[>] 0) (𝓝 0) := by
+    filter_upwards [hae_slice, hae_diff, hae_lim] with x _ _ hlim
+    refine tendsto_zero_iff_norm_tendsto_zero.2 <| squeeze_zero_norm'
+      (a := fun s : ℝ ↦ (1 / 2 : ℝ) * (Real.sqrt s * squaredJacobianSlope lam f x s) ^ 2) ?_
+      (by simpa using tendsto_const_nhds.mul (hlim.pow 2))
+    filter_upwards [self_mem_nhdsWithin] with s (hs0 : 0 < s)
+    rw [norm_norm, Real.norm_eq_abs]
+    exact abs_sqrt_one_add_sub_one_add_half_div_le hs0 (hnonneg_of hs0.ne')
   simpa using tendsto_integral_filter_of_dominated_convergence bound hmeas hdom hbound_int hpt
 
 end RemainderLimit
@@ -382,9 +367,7 @@ private lemma exists_compactlySupported_lipschitz_extension {lam : ℝ} {L : ℝ
     refine LipschitzWith.of_dist_le_mul fun x y ↦ ?_
     simp only [χ, Real.dist_eq, NNReal.coe_one, one_mul]
     have hmax : ∀ a b : ℝ, |max 0 a - max 0 b| ≤ |a - b| := fun a b ↦ by
-      rcases le_total 0 a <;> rcases le_total 0 b <;>
-        simp only [max_eq_left, max_eq_right, *] <;>
-        rw [abs_le] <;> constructor <;> linarith [le_abs_self (a - b), neg_le_abs (a - b)]
+      simpa using abs_max_sub_max_le_max 0 a 0 b
     have hmin : ∀ a b : ℝ, |min 1 a - min 1 b| ≤ |a - b| := fun a b ↦ by
       rcases le_total 1 a <;> rcases le_total 1 b <;>
         simp only [min_eq_left, min_eq_right, *] <;>
@@ -392,8 +375,8 @@ private lemma exists_compactlySupported_lipschitz_extension {lam : ℝ} {L : ℝ
     calc |max 0 (min 1 (R1 + 1 - ‖x‖)) - max 0 (min 1 (R1 + 1 - ‖y‖))|
         ≤ |min 1 (R1 + 1 - ‖x‖) - min 1 (R1 + 1 - ‖y‖)| := hmax _ _
       _ ≤ |(R1 + 1 - ‖x‖) - (R1 + 1 - ‖y‖)| := hmin _ _
-      _ = |‖y‖ - ‖x‖| := by ring_nf
-      _ = |‖x‖ - ‖y‖| := abs_sub_comm _ _
+      _ = |‖x‖ - ‖y‖| := by
+          rw [show (R1 + 1 - ‖x‖) - (R1 + 1 - ‖y‖) = -(‖x‖ - ‖y‖) by ring, abs_neg]
       _ ≤ dist x y := abs_norm_sub_norm_le x y
   have hχ_nn : ∀ x, 0 ≤ χ x := fun _ ↦ le_max_left 0 _
   have hχ_le1 : ∀ x, χ x ≤ 1 := fun _ ↦ max_le zero_le_one (min_le_left 1 _)
@@ -406,62 +389,42 @@ private lemma exists_compactlySupported_lipschitz_extension {lam : ℝ} {L : ℝ
   have hf_bound : ∀ x, ‖x‖ ≤ R1 + 1 → |f_ext x| ≤ Mf := fun x hx ↦ by
     have hdist : |f_ext x - f_ext 0| ≤ (L : ℝ) * ‖x‖ := by
       simpa [Real.dist_eq, dist_zero_right] using hf_ext_lip.dist_le_mul x 0
-    have h1 : |f_ext x| ≤ |f_ext 0| + |f_ext x - f_ext 0| := by
-      simpa using abs_add_le (f_ext 0) (f_ext x - f_ext 0)
+    have h1 := abs_add_le (f_ext 0) (f_ext x - f_ext 0)
+    rw [add_sub_cancel] at h1
     have h2 : (L : ℝ) * ‖x‖ ≤ (L : ℝ) * (R1 + 1) := mul_le_mul_of_nonneg_left hx L.coe_nonneg
-    dsimp [Mf]
-    linarith
+    dsimp [Mf]; linarith
   let Lt : ℝ≥0 := L + ⟨Mf, by positivity⟩
   have hft_lip : LipschitzWith Lt ft := by
     refine LipschitzWith.of_dist_le_mul fun x y ↦ ?_
     simp only [ft, Real.dist_eq, Lt]
-    by_cases hx : ‖x‖ ≤ R1 + 1
-    · by_cases hy : ‖y‖ ≤ R1 + 1
-      · have hsplit : χ x * f_ext x - χ y * f_ext y =
-            χ x * (f_ext x - f_ext y) + (χ x - χ y) * f_ext y := by ring
-        have h1 : |χ x * (f_ext x - f_ext y)| ≤ (L : ℝ) * dist x y := by
-          rw [abs_mul, abs_of_nonneg (hχ_nn x)]
-          have hdf : |f_ext x - f_ext y| ≤ (L : ℝ) * dist x y := by
-            simpa [Real.dist_eq] using hf_ext_lip.dist_le_mul x y
-          calc χ x * |f_ext x - f_ext y| ≤ 1 * ((L : ℝ) * dist x y) :=
-                mul_le_mul (hχ_le1 x) hdf (abs_nonneg _) zero_le_one
-            _ = (L : ℝ) * dist x y := one_mul _
-        have h2 : |(χ x - χ y) * f_ext y| ≤ Mf * dist x y := by
-          rw [abs_mul]
-          have hdχ : |χ x - χ y| ≤ dist x y := by
-            simpa [Real.dist_eq] using hχ_lip.dist_le_mul x y
-          calc |χ x - χ y| * |f_ext y| ≤ dist x y * Mf :=
-                mul_le_mul hdχ (hf_bound y hy) (abs_nonneg _) dist_nonneg
-            _ = Mf * dist x y := mul_comm _ _
-        rw [hsplit]
-        calc |χ x * (f_ext x - f_ext y) + (χ x - χ y) * f_ext y|
-            ≤ |χ x * (f_ext x - f_ext y)| + |(χ x - χ y) * f_ext y| := abs_add_le _ _
-          _ ≤ (L : ℝ) * dist x y + Mf * dist x y := add_le_add h1 h2
-          _ = ((L : ℝ) + Mf) * dist x y := by ring
-      · push Not at hy
-        have hdχ : |χ x - χ y| ≤ dist x y := by simpa [Real.dist_eq] using hχ_lip.dist_le_mul x y
-        have hχx_le : χ x ≤ dist x y := by
-          have : |χ x| ≤ dist x y := by simpa [hχ_zero y hy.le] using hdχ
-          rwa [abs_of_nonneg (hχ_nn x)] at this
-        rw [hχ_zero y hy.le, zero_mul, sub_zero, abs_mul, abs_of_nonneg (hχ_nn x)]
-        calc χ x * |f_ext x| ≤ dist x y * Mf :=
-              mul_le_mul hχx_le (hf_bound x hx) (abs_nonneg _) dist_nonneg
-          _ ≤ ((L : ℝ) + Mf) * dist x y := by
-                nlinarith [L.coe_nonneg, dist_nonneg (x := x) (y := y)]
+    wlog hx : ‖x‖ ≤ R1 + 1 generalizing x y
     · push Not at hx
       by_cases hy : ‖y‖ ≤ R1 + 1
-      · have hdχ : |χ x - χ y| ≤ dist x y := by simpa [Real.dist_eq] using hχ_lip.dist_le_mul x y
-        have hχy_le : χ y ≤ dist x y := by
-          have : |χ y| ≤ dist x y := by simpa [hχ_zero x hx.le] using hdχ
-          rwa [abs_of_nonneg (hχ_nn y)] at this
-        rw [hχ_zero x hx.le, zero_mul, zero_sub, abs_neg, abs_mul, abs_of_nonneg (hχ_nn y)]
-        calc χ y * |f_ext y| ≤ dist x y * Mf :=
-              mul_le_mul hχy_le (hf_bound y hy) (abs_nonneg _) dist_nonneg
-          _ ≤ ((L : ℝ) + Mf) * dist x y := by
-                nlinarith [L.coe_nonneg, dist_nonneg (x := x) (y := y)]
+      · simpa only [abs_sub_comm, dist_comm] using this y x hy
       · push Not at hy
-        rw [hχ_zero x hx.le, hχ_zero y hy.le, zero_mul, zero_mul, sub_self, abs_zero]
+        simp only [hχ_zero x hx.le, hχ_zero y hy.le, zero_mul, sub_self, abs_zero]
         exact mul_nonneg (by positivity) dist_nonneg
+    have hdχ : |χ x - χ y| ≤ dist x y := by simpa [Real.dist_eq] using hχ_lip.dist_le_mul x y
+    by_cases hy : ‖y‖ ≤ R1 + 1
+    · have hdf : |f_ext x - f_ext y| ≤ (L : ℝ) * dist x y := by
+        simpa [Real.dist_eq] using hf_ext_lip.dist_le_mul x y
+      have h1 : |χ x * (f_ext x - f_ext y)| ≤ (L : ℝ) * dist x y := by
+        rw [abs_mul, abs_of_nonneg (hχ_nn x)]
+        exact (mul_le_mul (hχ_le1 x) hdf (abs_nonneg _) zero_le_one).trans_eq (one_mul _)
+      have h2 : |(χ x - χ y) * f_ext y| ≤ Mf * dist x y := by
+        rw [abs_mul]
+        exact (mul_le_mul hdχ (hf_bound y hy) (abs_nonneg _) dist_nonneg).trans_eq (mul_comm _ _)
+      calc |χ x * f_ext x - χ y * f_ext y|
+          = |χ x * (f_ext x - f_ext y) + (χ x - χ y) * f_ext y| := by ring_nf
+        _ ≤ |χ x * (f_ext x - f_ext y)| + |(χ x - χ y) * f_ext y| := abs_add_le _ _
+        _ ≤ ((L : ℝ) + Mf) * dist x y := by linarith
+    · push Not at hy
+      have hχx_le : χ x ≤ dist x y := by
+        simpa [hχ_zero y hy.le, abs_of_nonneg (hχ_nn x)] using hdχ
+      rw [hχ_zero y hy.le, zero_mul, sub_zero, abs_mul, abs_of_nonneg (hχ_nn x)]
+      calc χ x * |f_ext x| ≤ dist x y * Mf :=
+            mul_le_mul hχx_le (hf_bound x hx) (abs_nonneg _) dist_nonneg
+        _ ≤ ((L : ℝ) + Mf) * dist x y := by nlinarith [L.coe_nonneg, dist_nonneg (x := x) (y := y)]
   refine ⟨ft, Lt, R1 + 1, hft_lip, fun x hx ↦ ?_, fun x hx ↦ by simp [ft, hχ_zero x hx]⟩
   by_cases hxK : x ∈ sliceSupport (coneProfile lam) f
   · have hx_norm : ‖x‖ ≤ R1 := by
@@ -567,26 +530,22 @@ private lemma fiber_integral_axial_deriv_sqrt {ft : EuclideanSpace ℝ (Fin (d +
         Real.sqrt (‖x'‖ ^ 2 + u₂ ^ 2) := by dsimp [u₂]; rw [mul_pow, Real.sq_sqrt hs.le]
     rw [hsq1, hsq2]
     have h1d : |Real.sqrt (‖x'‖ ^ 2 + u₁ ^ 2) - Real.sqrt (‖x'‖ ^ 2 + u₂ ^ 2)| ≤ |u₁ - u₂| := by
-      let p₁ : WithLp 2 (ℝ × ℝ) := WithLp.toLp 2 (‖x'‖, u₁)
-      let p₂ : WithLp 2 (ℝ × ℝ) := WithLp.toLp 2 (‖x'‖, u₂)
-      have hp1 : ‖p₁‖ = Real.sqrt (‖x'‖ ^ 2 + u₁ ^ 2) := by
-        have hsq : ‖p₁‖ ^ 2 = ‖x'‖ ^ 2 + u₁ ^ 2 := by
-          simpa [p₁, Real.norm_eq_abs, sq_abs] using WithLp.prod_norm_sq_eq_of_L2 p₁
-        rw [← hsq, Real.sqrt_sq (norm_nonneg p₁)]
-      have hp2 : ‖p₂‖ = Real.sqrt (‖x'‖ ^ 2 + u₂ ^ 2) := by
-        have hsq : ‖p₂‖ ^ 2 = ‖x'‖ ^ 2 + u₂ ^ 2 := by
-          simpa [p₂, Real.norm_eq_abs, sq_abs] using WithLp.prod_norm_sq_eq_of_L2 p₂
-        rw [← hsq, Real.sqrt_sq (norm_nonneg p₂)]
-      have hsubp : p₁ - p₂ = WithLp.toLp 2 ((0 : ℝ), u₁ - u₂) := by
-        apply (WithLp.ext_iff 2).2
-        ext <;> simp [p₁, p₂]
-      have hnormp : ‖p₁ - p₂‖ = |u₁ - u₂| := by
-        have hsq : ‖p₁ - p₂‖ ^ 2 = (u₁ - u₂) ^ 2 := by
-          rw [hsubp]
-          simp [Real.norm_eq_abs, sq_abs]
-        rw [← Real.sqrt_sq (norm_nonneg _), hsq, Real.sqrt_sq_eq_abs]
-      rw [← hp1, ← hp2, ← hnormp]
-      exact abs_norm_sub_norm_le p₁ p₂
+      let r₁ := Real.sqrt (‖x'‖ ^ 2 + u₁ ^ 2)
+      let r₂ := Real.sqrt (‖x'‖ ^ 2 + u₂ ^ 2)
+      have hr : 0 < r₁ + r₂ := by positivity
+      have hsq : (r₁ - r₂) * (r₁ + r₂) = (u₁ - u₂) * (u₁ + u₂) := by
+        have h1 : r₁ ^ 2 = ‖x'‖ ^ 2 + u₁ ^ 2 := Real.sq_sqrt (by positivity)
+        have h2 : r₂ ^ 2 = ‖x'‖ ^ 2 + u₂ ^ 2 := Real.sq_sqrt (by positivity)
+        calc (r₁ - r₂) * (r₁ + r₂) = r₁ ^ 2 - r₂ ^ 2 := by ring
+          _ = (u₁ - u₂) * (u₁ + u₂) := by rw [h1, h2]; ring
+      have hsum : |u₁ + u₂| ≤ r₁ + r₂ := by
+        have hb₁ : |u₁| ≤ r₁ := by
+          rw [← Real.sqrt_sq_eq_abs u₁]; exact Real.sqrt_le_sqrt (by linarith [sq_nonneg ‖x'‖])
+        have hb₂ : |u₂| ≤ r₂ := by
+          rw [← Real.sqrt_sq_eq_abs u₂]; exact Real.sqrt_le_sqrt (by linarith [sq_nonneg ‖x'‖])
+        exact (abs_add_le u₁ u₂).trans (add_le_add hb₁ hb₂)
+      rw [eq_div_of_mul_eq hr.ne' hsq, abs_div, abs_mul, abs_of_pos hr, div_le_iff₀ hr]
+      exact mul_le_mul_of_nonneg_left hsum (abs_nonneg _)
     have hu_diff : |u₁ - u₂| ≤ Real.sqrt s * ((Lt : ℝ) * dist y₁ y₂) := by
       dsimp [u₁, u₂]
       rw [← mul_sub, abs_mul, abs_of_nonneg (Real.sqrt_nonneg s)]
@@ -736,19 +695,23 @@ theorem setIntegral_axial_deriv_sqrt_eq_neg_lam_mul (hd : 1 ≤ d) {lam : ℝ} (
       · simp [indicator_of_mem hx_slice, hft_vanish x hge]
       · simp [indicator_of_notMem hx_slice]
   let e := prodToSliceMeasurableEquiv d
+  have he_eq : ∀ p : ℝ × EuclideanSpace ℝ (Fin d), e p = mkSlice p.2 p.1 :=
+    fun p ↦ by simp [e, prodToSliceMeasurableEquiv]
   have hmp : MeasurePreserving e (volume.prod volume) volume := measurePreserving_prodToSlice d
   have hprod_int : Integrable (fun p : ℝ × EuclideanSpace ℝ (Fin d) ↦ Ψ (mkSlice p.2 p.1))
-      (volume.prod volume) :=
-    (hmp.integrable_comp_emb e.measurableEmbedding).2 hΨ_int
+      (volume.prod volume) := by
+    simpa only [Function.comp_def, he_eq] using
+      (hmp.integrable_comp_emb e.measurableEmbedding).2 hΨ_int
   have hfub : ∫ x, Ψ x =
       ∫ x' : EuclideanSpace ℝ (Fin d), ∫ y : ℝ, Ψ (mkSlice x' y) := by
     rw [← hmp.integral_comp' Ψ]
-    exact integral_prod_symm _ hprod_int
+    simpa only [he_eq] using integral_prod_symm (fun p ↦ Ψ (e p))
+      ((hmp.integrable_comp_emb e.measurableEmbedding).2 hΨ_int)
   have hae_ft_diff : ∀ᵐ x : EuclideanSpace ℝ (Fin (d + 1)), DifferentiableAt ℝ ft x :=
     hft_lip.ae_differentiableAt
   have hae_prod_diff : ∀ᵐ p : ℝ × EuclideanSpace ℝ (Fin d) ∂volume.prod volume,
-      DifferentiableAt ℝ ft (mkSlice p.2 p.1) :=
-    hmp.quasiMeasurePreserving.ae hae_ft_diff
+      DifferentiableAt ℝ ft (mkSlice p.2 p.1) := by
+    simpa only [he_eq] using hmp.quasiMeasurePreserving.ae hae_ft_diff
   have hae_fiber_diff : ∀ᵐ x' : EuclideanSpace ℝ (Fin d),
       ∀ᵐ y : ℝ, DifferentiableAt ℝ ft (mkSlice x' y) :=
     Measure.ae_ae_of_ae_prod
@@ -840,9 +803,7 @@ theorem tendsto_lintegral_coneBoundary_regularized_kernel (hd : 1 ≤ d) (lam : 
         ENNReal.ofReal (f (mkSlice x' (lam * ‖x'‖)) ^ 2 /
           (‖x'‖ + Real.sqrt (‖x'‖ ^ 2 + t * f (mkSlice x' (lam * ‖x'‖)) ^ 2)))) (𝓝 0)
         (𝓝 (ENNReal.ofReal (f (mkSlice x' (lam * ‖x'‖)) ^ 2 / (2 * ‖x'‖)))) := by
-      convert hcont.tendsto using 3
-      simp [Real.sqrt_sq hx'_pos.le]
-      ring
+      convert hcont.tendsto using 3; simp [Real.sqrt_sq hx'_pos.le]; ring
     exact tendsto_nhds_unique (tendsto_atTop_iSup fun a b hab ↦ hu_mono hab x')
       (htend0.comp hs_tendsto)
   have hseq_lim : Tendsto (fun k : ℕ ↦ I (sSeq k)) atTop (𝓝 L_lim) := by
@@ -855,10 +816,8 @@ theorem tendsto_lintegral_coneBoundary_regularized_kernel (hd : 1 ≤ d) (lam : 
                 (measurable_const.mul (hcomp_cont.measurable.pow_const 2))))))
     have h1 := lintegral_iSup' (f := u) (fun k ↦ (hu_meas k).aemeasurable)
       (ae_of_all volume fun x' a b hab ↦ hu_mono hab x')
-    rw [lintegral_congr_ae hae_iSup] at h1
-    change L_lim = ⨆ k, I (sSeq k) at h1
-    rw [h1]
-    exact tendsto_atTop_iSup fun a b hab ↦ lintegral_mono (hu_mono hab)
+    rw [lintegral_congr_ae hae_iSup] at h1; change L_lim = ⨆ k, I (sSeq k) at h1
+    rw [h1]; exact tendsto_atTop_iSup fun a b hab ↦ lintegral_mono (hu_mono hab)
   have hI_le_L : ∀ s : ℝ, 0 < s → I s ≤ L_lim := fun s hs ↦ by
     refine lintegral_mono_ae ?_
     filter_upwards [ae_sliceHoriz_ne_zero hd] with x' hx'
@@ -882,6 +841,50 @@ theorem tendsto_lintegral_coneBoundary_regularized_kernel (hd : 1 ≤ d) (lam : 
   · filter_upwards [self_mem_nhdsWithin] with s (hs : 0 < s)
     exact (hI_le_L s hs).trans_lt hb
 
+private lemma hasCompactSupport_coneBoundary_trace {lam : ℝ}
+    {f : EuclideanSpace ℝ (Fin (d + 1)) → ℝ}
+    (hf_supp : HasCompactSupport (fun x : closure (coneSlice d lam) ↦ f x)) :
+    HasCompactSupport (fun x' : EuclideanSpace ℝ (Fin d) ↦ |f (mkSlice x' (lam * ‖x'‖))|) := by
+  refine HasCompactSupport.of_support_subset_isCompact
+    ((isCompact_sliceSupport hf_supp).image continuous_sliceHoriz) fun x' hx' ↦ ?_
+  rw [Function.mem_support] at hx'
+  have hfx_ne : f (mkSlice x' (lam * ‖x'‖)) ≠ 0 := fun h0 ↦ hx' (by simp [h0])
+  have hx_supp : mkSlice x' (lam * ‖x'‖) ∈ sliceSupport (coneProfile lam) f := by
+    by_contra hnot
+    exact hfx_ne (eq_zero_of_notMem_sliceSupport (mkSlice_coneBoundary_mem_closure lam x') hnot)
+  exact ⟨mkSlice x' (lam * ‖x'‖), hx_supp, sliceHoriz_mkSlice _ _⟩
+
+private lemma coneBoundary_regularized_mul_le (lam : ℝ)
+    (f : EuclideanSpace ℝ (Fin (d + 1)) → ℝ) {t : ℝ} (ht : 0 < t)
+    (x' : EuclideanSpace ℝ (Fin d)) :
+    0 ≤ t * (f (mkSlice x' (lam * ‖x'‖)) ^ 2 /
+        (‖x'‖ + Real.sqrt (‖x'‖ ^ 2 + t ^ 2 * f (mkSlice x' (lam * ‖x'‖)) ^ 2))) ∧
+      t * (f (mkSlice x' (lam * ‖x'‖)) ^ 2 /
+          (‖x'‖ + Real.sqrt (‖x'‖ ^ 2 + t ^ 2 * f (mkSlice x' (lam * ‖x'‖)) ^ 2))) ≤
+        |f (mkSlice x' (lam * ‖x'‖))| := by
+  refine ⟨mul_nonneg ht.le (div_nonneg (sq_nonneg _) (by positivity)), ?_⟩
+  by_cases hfx : f (mkSlice x' (lam * ‖x'‖)) = 0
+  · simp [hfx]
+  · have habs_pos : 0 < |f (mkSlice x' (lam * ‖x'‖))| := abs_pos.2 hfx
+    have hden_ge : t * |f (mkSlice x' (lam * ‖x'‖))| ≤
+        ‖x'‖ + Real.sqrt (‖x'‖ ^ 2 + t ^ 2 * f (mkSlice x' (lam * ‖x'‖)) ^ 2) := by
+      have hsq_le : (t * |f (mkSlice x' (lam * ‖x'‖))|) ^ 2 ≤
+          Real.sqrt (‖x'‖ ^ 2 + t ^ 2 * f (mkSlice x' (lam * ‖x'‖)) ^ 2) ^ 2 := by
+        rw [mul_pow, sq_abs, Real.sq_sqrt (by positivity)]; linarith [sq_nonneg ‖x'‖]
+      have h1 : t * |f (mkSlice x' (lam * ‖x'‖))| ≤
+          Real.sqrt (‖x'‖ ^ 2 + t ^ 2 * f (mkSlice x' (lam * ‖x'‖)) ^ 2) := by
+        simpa [abs_of_nonneg (mul_nonneg ht.le (abs_nonneg _)),
+          abs_of_nonneg (Real.sqrt_nonneg _)] using
+          (sq_le_sq₀ (mul_nonneg ht.le (abs_nonneg _)) (Real.sqrt_nonneg _)).1 hsq_le
+      linarith [norm_nonneg x']
+    calc t * (f (mkSlice x' (lam * ‖x'‖)) ^ 2 /
+            (‖x'‖ + Real.sqrt (‖x'‖ ^ 2 + t ^ 2 * f (mkSlice x' (lam * ‖x'‖)) ^ 2)))
+        ≤ t * (f (mkSlice x' (lam * ‖x'‖)) ^ 2 / (t * |f (mkSlice x' (lam * ‖x'‖))|)) :=
+          mul_le_mul_of_nonneg_left
+            (div_le_div_of_nonneg_left (sq_nonneg _) (mul_pos ht habs_pos) hden_ge) ht.le
+      _ = |f (mkSlice x' (lam * ‖x'‖))| := by
+          rw [← sq_abs]; field_simp [ht.ne', habs_pos.ne']
+
 private lemma integrable_coneBoundary_regularized_kernel {lam : ℝ}
     {f : EuclideanSpace ℝ (Fin (d + 1)) → ℝ}
     (hf_cont : ContinuousOn f (closure (coneSlice d lam)))
@@ -892,61 +895,29 @@ private lemma integrable_coneBoundary_regularized_kernel {lam : ℝ}
         f (mkSlice x' (lam * ‖x'‖)) ^ 2 /
           (‖x'‖ + Real.sqrt (‖x'‖ ^ 2 + s * f (mkSlice x' (lam * ‖x'‖)) ^ 2)))
       volume := by
-  let g : EuclideanSpace ℝ (Fin d) → ℝ := fun x' ↦
-    f (mkSlice x' (lam * ‖x'‖)) ^ 2 /
-      (‖x'‖ + Real.sqrt (‖x'‖ ^ 2 + s * f (mkSlice x' (lam * ‖x'‖)) ^ 2))
   have hcomp_cont : Continuous (fun x' : EuclideanSpace ℝ (Fin d) ↦ f (mkSlice x' (lam * ‖x'‖))) :=
     hf_cont.domRestrict.comp
       (Continuous.subtype_mk (continuous_mkSlice.comp (continuous_id.prodMk (by fun_prop)))
         (mkSlice_coneBoundary_mem_closure lam))
-  have hg_meas : Measurable g :=
+  have hg_meas : Measurable (fun x' : EuclideanSpace ℝ (Fin d) ↦
+      f (mkSlice x' (lam * ‖x'‖)) ^ 2 /
+        (‖x'‖ + Real.sqrt (‖x'‖ ^ 2 + s * f (mkSlice x' (lam * ‖x'‖)) ^ 2))) :=
     (hcomp_cont.measurable.pow_const 2).div
-      (continuous_norm.measurable.add
-        (Real.continuous_sqrt.measurable.comp
-          ((continuous_norm.measurable.pow_const 2).add
-            (measurable_const.mul (hcomp_cont.measurable.pow_const 2)))))
-  have hdom_cont : Continuous (fun x' : EuclideanSpace ℝ (Fin d) ↦
-      |f (mkSlice x' (lam * ‖x'‖))| / Real.sqrt s) :=
-    hcomp_cont.abs.div_const (Real.sqrt s)
-  have hdom_supp : HasCompactSupport (fun x' : EuclideanSpace ℝ (Fin d) ↦
-      |f (mkSlice x' (lam * ‖x'‖))| / Real.sqrt s) := by
-    refine HasCompactSupport.of_support_subset_isCompact
-      ((isCompact_sliceSupport hf_supp).image continuous_sliceHoriz) fun x' hx' ↦ ?_
-    rw [Function.mem_support] at hx'
-    have hfx_ne : f (mkSlice x' (lam * ‖x'‖)) ≠ 0 := fun h0 ↦ hx' (by simp [h0])
-    have hx_supp : mkSlice x' (lam * ‖x'‖) ∈ sliceSupport (coneProfile lam) f := by
-      by_contra hnot
-      exact hfx_ne (eq_zero_of_notMem_sliceSupport (mkSlice_coneBoundary_mem_closure lam x') hnot)
-    exact ⟨mkSlice x' (lam * ‖x'‖), hx_supp, sliceHoriz_mkSlice _ _⟩
-  refine (hdom_cont.integrable_of_hasCompactSupport hdom_supp).mono hg_meas.aestronglyMeasurable
-    (Eventually.of_forall fun x' ↦ ?_)
-  have hg_nn : 0 ≤ g x' := div_nonneg (sq_nonneg _) (by positivity)
-  rw [Real.norm_eq_abs, abs_of_nonneg hg_nn]
-  dsimp [g]
-  by_cases hfx : f (mkSlice x' (lam * ‖x'‖)) = 0
-  · simp [hfx]
-  · have habs_pos : 0 < |f (mkSlice x' (lam * ‖x'‖))| := abs_pos.2 hfx
-    have hden_ge : Real.sqrt s * |f (mkSlice x' (lam * ‖x'‖))| ≤
-        ‖x'‖ + Real.sqrt (‖x'‖ ^ 2 + s * f (mkSlice x' (lam * ‖x'‖)) ^ 2) := by
-      have hsq_le : (Real.sqrt s * |f (mkSlice x' (lam * ‖x'‖))|) ^ 2 ≤
-          Real.sqrt (‖x'‖ ^ 2 + s * f (mkSlice x' (lam * ‖x'‖)) ^ 2) ^ 2 := by
-        rw [mul_pow, sq_abs, Real.sq_sqrt hs.le, Real.sq_sqrt (by positivity)]
-        linarith [sq_nonneg ‖x'‖]
-      have h1 : Real.sqrt s * |f (mkSlice x' (lam * ‖x'‖))| ≤
-          Real.sqrt (‖x'‖ ^ 2 + s * f (mkSlice x' (lam * ‖x'‖)) ^ 2) := by
-        simpa [abs_of_nonneg (by positivity : 0 ≤ Real.sqrt s * |f (mkSlice x' (lam * ‖x'‖))|),
-          abs_of_nonneg (Real.sqrt_nonneg _)] using
-          (sq_le_sq₀ (by positivity) (Real.sqrt_nonneg _)).1 hsq_le
-      linarith [norm_nonneg x']
-    calc f (mkSlice x' (lam * ‖x'‖)) ^ 2 /
-          (‖x'‖ + Real.sqrt (‖x'‖ ^ 2 + s * f (mkSlice x' (lam * ‖x'‖)) ^ 2))
-        ≤ f (mkSlice x' (lam * ‖x'‖)) ^ 2 /
-            (Real.sqrt s * |f (mkSlice x' (lam * ‖x'‖))|) :=
-          div_le_div_of_nonneg_left (sq_nonneg _) (mul_pos (Real.sqrt_pos.2 hs) habs_pos) hden_ge
-      _ = |f (mkSlice x' (lam * ‖x'‖))| / Real.sqrt s := by
-          rw [← sq_abs]
-          field_simp [(Real.sqrt_pos.2 hs).ne', habs_pos.ne']
-      _ ≤ ‖|f (mkSlice x' (lam * ‖x'‖))| / Real.sqrt s‖ := le_abs_self _
+      (continuous_norm.measurable.add (Real.continuous_sqrt.measurable.comp
+        ((continuous_norm.measurable.pow_const 2).add
+          (measurable_const.mul (hcomp_cont.measurable.pow_const 2)))))
+  have hdom_int : Integrable (fun x' : EuclideanSpace ℝ (Fin d) ↦
+      |f (mkSlice x' (lam * ‖x'‖))| / Real.sqrt s) volume :=
+    (hcomp_cont.abs.div_const (Real.sqrt s)).integrable_of_hasCompactSupport
+      ((hasCompactSupport_coneBoundary_trace hf_supp).comp_left (g := fun y ↦ y / Real.sqrt s)
+        (zero_div _))
+  refine hdom_int.mono hg_meas.aestronglyMeasurable (Eventually.of_forall fun x' ↦ ?_)
+  have hsqrt : 0 < Real.sqrt s := Real.sqrt_pos.2 hs
+  obtain ⟨h0, hle⟩ := coneBoundary_regularized_mul_le lam f hsqrt x'
+  rw [Real.sq_sqrt hs.le] at h0 hle
+  rw [Real.norm_eq_abs, abs_of_nonneg (div_nonneg (sq_nonneg _) (by positivity)),
+    Real.norm_eq_abs, abs_of_nonneg (div_nonneg (abs_nonneg _) hsqrt.le)]
+  exact (le_div_iff₀' hsqrt).2 hle
 
 end PrincipalPartAndBeppoLevi
 
@@ -954,7 +925,102 @@ section SecondVariationTheorem
 
 variable {d : ℕ}
 
-/-! ### 3. Theorem 3.2 -/
+/-! ### 3. Theorem 3.3 -/
+
+private lemma squaredArea_slope_eq_decomp (hd : 1 ≤ d) {lam : ℝ} (hlam : 0 < lam) {L : ℝ≥0}
+    {f : EuclideanSpace ℝ (Fin (d + 1)) → ℝ}
+    (hf_lip : LipschitzOnWith L f (closure (coneSlice d lam)))
+    (hf_supp : HasCompactSupport (fun x : closure (coneSlice d lam) ↦ f x))
+    {s : ℝ} (hs0 : 0 < s) (hs1 : s ≤ 1) :
+    (squaredArea (coneProfile lam) f s - squaredArea (coneProfile lam) f 0) / s =
+      (∫ x in coneSlice d lam ∩ sliceSupport (coneProfile lam) f,
+          (Real.sqrt (1 + s * squaredJacobianSlope lam f x s) -
+            (1 + s * (squaredJacobianSlope lam f x s / 2))) / s) +
+        (1 / 2 : ℝ) * (∫ x in coneSlice d lam, ‖∇ f x‖ ^ 2) +
+        (1 / 2 : ℝ) * (∫ x in coneSlice d lam ∩ sliceSupport (coneProfile lam) f,
+          flowRemainder lam f x (Real.sqrt s) / s) -
+      lam * ∫ x' : EuclideanSpace ℝ (Fin d),
+        f (mkSlice x' (lam * ‖x'‖)) ^ 2 /
+          (‖x'‖ + Real.sqrt (‖x'‖ ^ 2 + s * f (mkSlice x' (lam * ‖x'‖)) ^ 2)) := by
+  let S := coneSlice d lam ∩ sliceSupport (coneProfile lam) f
+  have hS_meas : MeasurableSet S := measurableSet_coneSlice_inter_sliceSupport lam f
+  have hS_fin : volume S < ⊤ := volume_coneSlice_inter_sliceSupport_lt_top lam hf_supp
+  have hω_lip : LipschitzWith ⟨lam, hlam.le⟩
+      (fun p : WithLp 2 (EuclideanSpace ℝ (Fin d) × ℝ) ↦ coneProfile lam p.fst p.snd) :=
+    (funext (coneProfileMap_def lam)) ▸ lipschitzWith_coneProfileMap (d := d) hlam.le
+  have hint_jac := integrableOn_flowJacobian hω_lip hf_lip hf_supp (Real.sqrt s)
+  have hint_one : IntegrableOn (fun _ : EuclideanSpace ℝ (Fin (d + 1)) ↦ (1 : ℝ)) S volume :=
+    integrableOn_const hS_fin.ne
+  have hint_G := integrableOn_squaredJacobianSlope_inter_sliceSupport hd hf_lip hf_supp hs0 hs1
+  have hint_rem1 : IntegrableOn
+      (fun x ↦ (Real.sqrt (1 + s * squaredJacobianSlope lam f x s) -
+        (1 + s * (squaredJacobianSlope lam f x s / 2))) / s) S volume := by
+    have heq : (fun x ↦ (Real.sqrt (1 + s * squaredJacobianSlope lam f x s) -
+        (1 + s * (squaredJacobianSlope lam f x s / 2))) / s) =
+        fun x ↦ (flowJacobian (coneProfile lam) f x (Real.sqrt s) - 1) / s -
+          squaredJacobianSlope lam f x s / 2 := by
+      ext x; rw [(flowJacobian_sqrt_eq (lam := lam) (f := f) (x := x) hs0.ne').2]
+      field_simp [hs0.ne']; ring
+    rw [heq]; exact ((hint_jac.sub hint_one).div_const s).sub (hint_G.div_const 2)
+  have hsplit1 : (squaredArea (coneProfile lam) f s - squaredArea (coneProfile lam) f 0) / s =
+      (∫ x in S, (Real.sqrt (1 + s * squaredJacobianSlope lam f x s) -
+        (1 + s * (squaredJacobianSlope lam f x s / 2))) / s) +
+      (1 / 2 : ℝ) * ∫ x in S, squaredJacobianSlope lam f x s := by
+    rw [squaredArea_sub_div_eq_integral_squaredJacobianSlope hlam hf_lip hf_supp hs0]
+    have hadd : (fun x ↦ (Real.sqrt (1 + s * squaredJacobianSlope lam f x s) - 1) / s) =
+        fun x ↦ (Real.sqrt (1 + s * squaredJacobianSlope lam f x s) -
+          (1 + s * (squaredJacobianSlope lam f x s / 2))) / s +
+          (1 / 2 : ℝ) * squaredJacobianSlope lam f x s := by
+      ext x; field_simp [hs0.ne']; ring
+    rw [hadd, integral_add hint_rem1 (hint_G.const_mul (1 / 2)), integral_const_mul]
+  have hae_slice : ∀ᵐ x ∂volume.restrict S, x ∈ coneSlice d lam :=
+    ae_restrict_of_ae_restrict_of_subset inter_subset_left
+      (ae_restrict_mem (isOpen_coneSlice d lam).measurableSet)
+  have hint_grad : IntegrableOn (fun x ↦ ‖∇ f x‖ ^ 2) S volume := by
+    refine IntegrableOn.of_bound hS_fin
+      ((measurable_gradient_slice f).norm.pow_const 2).aestronglyMeasurable ((L : ℝ) ^ 2) ?_
+    filter_upwards [hae_slice] with x hx_slice
+    rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+    exact (sq_le_sq₀ (norm_nonneg _) L.coe_nonneg).2 (norm_gradient_le_of_lipschitzOnWith
+      (Filter.mem_of_superset ((isOpen_coneSlice d lam).mem_nhds hx_slice) subset_closure) hf_lip)
+  have hint_rem2 : IntegrableOn (fun x ↦ flowRemainder lam f x (Real.sqrt s) / s) S volume := by
+    refine IntegrableOn.of_bound hS_fin
+      (by simpa only [div_eq_mul_inv] using
+        (aestronglyMeasurable_flowRemainder_restrict lam hf_lip
+          (inter_subset_right.trans (sliceSupport_subset_closure (coneProfile lam) f))
+          (Real.sqrt s)).mul_const s⁻¹) ((3 * lam ^ 2 + 1) * (L : ℝ) ^ 2) ?_
+    filter_upwards [hae_slice] with x hx_slice
+    rw [Real.norm_eq_abs]; exact abs_flowRemainder_sqrt_div_le lam hf_lip hx_slice hs0.le
+  have hae_G : (fun x ↦ squaredJacobianSlope lam f x s) =ᶠ[ae (volume.restrict S)]
+      fun x ↦ ‖∇ f x‖ ^ 2 +
+        (2 * lam * f x * partialDerivSlice f (Fin.last d) x /
+          Real.sqrt (‖sliceHoriz x‖ ^ 2 + s * f x ^ 2)) +
+        flowRemainder lam f x (Real.sqrt s) / s := by
+    filter_upwards [hae_slice, ae_restrict_of_ae_restrict_of_subset inter_subset_left
+        (ae_differentiableAt_and_sliceHoriz_ne_zero hd lam hf_lip)] with x hx_slice ⟨hf_diff, hx'⟩
+    exact squaredJacobianSlope_eq_of_mem_flowDiffSet
+      ((flowDiffSet_def lam f).symm ▸ Or.inl ⟨hx_slice, hx', hf_diff⟩) hs0
+  have hint_ax : IntegrableOn (fun x ↦ 2 * lam * f x * partialDerivSlice f (Fin.last d) x /
+      Real.sqrt (‖sliceHoriz x‖ ^ 2 + s * f x ^ 2)) S volume := by
+    have heq_ae : (fun x ↦ 2 * lam * f x * partialDerivSlice f (Fin.last d) x /
+        Real.sqrt (‖sliceHoriz x‖ ^ 2 + s * f x ^ 2)) =ᶠ[ae (volume.restrict S)]
+        fun x ↦ squaredJacobianSlope lam f x s - ‖∇ f x‖ ^ 2 -
+          flowRemainder lam f x (Real.sqrt s) / s :=
+      hae_G.mono fun x hx ↦ by dsimp only at hx ⊢; rw [hx]; ring
+    exact ((hint_G.sub hint_grad).sub hint_rem2).congr_fun_ae heq_ae.symm
+  have hsplit2 : ∫ x in S, squaredJacobianSlope lam f x s =
+      (∫ x in coneSlice d lam, ‖∇ f x‖ ^ 2) +
+      (2 * ∫ x in S, lam * f x * partialDerivSlice f (Fin.last d) x /
+        Real.sqrt (‖sliceHoriz x‖ ^ 2 + s * f x ^ 2)) +
+      ∫ x in S, flowRemainder lam f x (Real.sqrt s) / s := by
+    have hint_12 : IntegrableOn (fun x ↦ ‖∇ f x‖ ^ 2 +
+        2 * lam * f x * partialDerivSlice f (Fin.last d) x /
+          Real.sqrt (‖sliceHoriz x‖ ^ 2 + s * f x ^ 2)) S volume := hint_grad.add hint_ax
+    rw [integral_congr_ae hae_G, integral_add hint_12 hint_rem2,
+      integral_add hint_grad hint_ax, setIntegral_norm_gradient_inter_sliceSupport_eq lam f]
+    rw [← integral_const_mul]; congr 2; exact setIntegral_congr_fun hS_meas fun x _ ↦ by ring
+  rw [hsplit1, hsplit2, setIntegral_axial_deriv_sqrt_eq_neg_lam_mul hd hlam hf_lip hf_supp hs0]
+  ring
 
 /-- Exact `s → 0⁺` convergence in `EReal` of the `s = t²` difference quotient
 `(𝒜[f](s) - 𝒜[f](0)) / s` for `1 ≤ d` (`n = d + 1 ≥ 2`), `0 < lam`, and any compactly
@@ -973,8 +1039,6 @@ theorem tendsto_squaredArea_slope_ereal (hd : 1 ≤ d) {lam : ℝ} (hlam : 0 < l
           (∫⁻ x' : EuclideanSpace ℝ (Fin d),
             ENNReal.ofReal (f (mkSlice x' (lam * ‖x'‖)) ^ 2 / ‖x'‖)).toEReal))) := by
   let S := coneSlice d lam ∩ sliceSupport (coneProfile lam) f
-  have hS_meas : MeasurableSet S := measurableSet_coneSlice_inter_sliceSupport lam f
-  have hS_fin : volume S < ⊤ := volume_coneSlice_inter_sliceSupport_lt_top lam hf_supp
   let I : ℝ → ℝ≥0∞ := fun s ↦ ∫⁻ x' : EuclideanSpace ℝ (Fin d),
     ENNReal.ofReal (f (mkSlice x' (lam * ‖x'‖)) ^ 2 /
       (‖x'‖ + Real.sqrt (‖x'‖ ^ 2 + s * f (mkSlice x' (lam * ‖x'‖)) ^ 2)))
@@ -995,191 +1059,179 @@ theorem tendsto_squaredArea_slope_ereal (hd : 1 ≤ d) {lam : ℝ} (hlam : 0 < l
         (1 / 2 : ℝ) * ∫ x in S, flowRemainder lam f x (Real.sqrt s) / s : ℝ) : EReal) -
       ((lam : EReal) * (I s).toEReal) := by
     filter_upwards [Ioo_mem_nhdsGT (zero_lt_one : (0 : ℝ) < 1)] with s ⟨hs0, hs1⟩
-    have hω_lip := lipschitzWith_coneProfileMap (d := d) hlam.le
-    have hint_jac :
-        IntegrableOn (fun x ↦ flowJacobian (coneProfile lam) f x (Real.sqrt s)) S volume :=
-      integrableOn_flowJacobian hω_lip hf_lip hf_supp (Real.sqrt s)
-    have hint_one : IntegrableOn (fun _ : EuclideanSpace ℝ (Fin (d + 1)) ↦ (1 : ℝ)) S volume :=
-      integrableOn_const hS_fin.ne
-    have hint_G : IntegrableOn (fun x ↦ squaredJacobianSlope lam f x s) S volume :=
-      integrableOn_squaredJacobianSlope_inter_sliceSupport hd hf_lip hf_supp hs0 hs1.le
-    have hint_rem1 : IntegrableOn
-        (fun x ↦ (Real.sqrt (1 + s * squaredJacobianSlope lam f x s) -
-          (1 + s * (squaredJacobianSlope lam f x s / 2))) / s) S volume := by
-      have heq : (fun x ↦ (Real.sqrt (1 + s * squaredJacobianSlope lam f x s) -
-          (1 + s * (squaredJacobianSlope lam f x s / 2))) / s) =
-          fun x ↦ (Real.sqrt (1 + s * squaredJacobianSlope lam f x s) - 1) / s -
-            squaredJacobianSlope lam f x s / 2 := by
-        ext x; field_simp [hs0.ne']; ring
-      rw [heq]
-      refine Integrable.sub ?_ (hint_G.div_const 2)
-      have hjac_sqrt : (fun x ↦ (Real.sqrt (1 + s * squaredJacobianSlope lam f x s) - 1) / s) =
-          fun x ↦ (flowJacobian (coneProfile lam) f x (Real.sqrt s) - 1) / s := by
-        ext x; rw [(flowJacobian_sqrt_eq (lam := lam) (f := f) (x := x) hs0.ne').2]
-      rw [hjac_sqrt]
-      exact (hint_jac.sub hint_one).div_const s
-    have hsplit1 : (squaredArea (coneProfile lam) f s - squaredArea (coneProfile lam) f 0) / s =
-        (∫ x in S, (Real.sqrt (1 + s * squaredJacobianSlope lam f x s) -
-          (1 + s * (squaredJacobianSlope lam f x s / 2))) / s) +
-        (1 / 2 : ℝ) * ∫ x in S, squaredJacobianSlope lam f x s := by
-      rw [squaredArea_sub_div_eq_integral_squaredJacobianSlope hlam hf_lip hf_supp hs0]
-      have hadd : (fun x ↦ (Real.sqrt (1 + s * squaredJacobianSlope lam f x s) - 1) / s) =
-          fun x ↦ (Real.sqrt (1 + s * squaredJacobianSlope lam f x s) -
-            (1 + s * (squaredJacobianSlope lam f x s / 2))) / s +
-            (1 / 2 : ℝ) * squaredJacobianSlope lam f x s := by
-        ext x; field_simp [hs0.ne']; ring
-      rw [hadd, integral_add hint_rem1 (hint_G.const_mul (1 / 2)), integral_const_mul]
-    have hint_grad : IntegrableOn (fun x ↦ ‖∇ f x‖ ^ 2) S volume := by
-      refine IntegrableOn.of_bound hS_fin
-        ((measurable_gradient_slice f).norm.pow_const 2).aestronglyMeasurable ((L : ℝ) ^ 2) ?_
-      filter_upwards [ae_restrict_of_ae_restrict_of_subset inter_subset_left
-        (ae_restrict_mem (isOpen_coneSlice d lam).measurableSet)] with x hx_slice
-      rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
-      have hnhds : closure (coneSlice d lam) ∈ 𝓝 x :=
-        Filter.mem_of_superset ((isOpen_coneSlice d lam).mem_nhds hx_slice) subset_closure
-      exact sq_le_sq₀ (norm_nonneg _) L.coe_nonneg |>.2
-        (norm_gradient_le_of_lipschitzOnWith hnhds hf_lip)
-    have hS_sub_clos : S ⊆ closure (coneSlice d lam) :=
-      inter_subset_right.trans (sliceSupport_subset_closure (coneProfile lam) f)
-    have hint_rem2 : IntegrableOn (fun x ↦ flowRemainder lam f x (Real.sqrt s) / s) S volume := by
-      have hm : AEStronglyMeasurable (fun x ↦ flowRemainder lam f x (Real.sqrt s) / s)
-          (volume.restrict S) := by
-        simpa only [div_eq_mul_inv] using
-          (aestronglyMeasurable_flowRemainder_restrict lam hf_lip hS_sub_clos
-            (Real.sqrt s)).mul_const s⁻¹
-      refine IntegrableOn.of_bound hS_fin hm ((3 * lam ^ 2 + 1) * (L : ℝ) ^ 2) ?_
-      filter_upwards [ae_restrict_of_ae_restrict_of_subset inter_subset_left
-        (ae_restrict_mem (isOpen_coneSlice d lam).measurableSet)] with x hx_slice
-      rw [Real.norm_eq_abs]
-      exact abs_flowRemainder_sqrt_div_le lam hf_lip hx_slice hs0.le
-    have hae_G : (fun x ↦ squaredJacobianSlope lam f x s) =ᶠ[ae (volume.restrict S)]
-        fun x ↦ ‖∇ f x‖ ^ 2 +
-          (2 * lam * f x * partialDerivSlice f (Fin.last d) x /
-            Real.sqrt (‖sliceHoriz x‖ ^ 2 + s * f x ^ 2)) +
-          flowRemainder lam f x (Real.sqrt s) / s := by
-      filter_upwards [ae_restrict_of_ae_restrict_of_subset inter_subset_left
-        (ae_restrict_mem (isOpen_coneSlice d lam).measurableSet),
-        ae_restrict_of_ae_restrict_of_subset inter_subset_left
-          (ae_differentiableAt_and_sliceHoriz_ne_zero hd lam hf_lip)] with x hx_slice ⟨hf_diff, hx'⟩
-      exact squaredJacobianSlope_eq_of_mem_flowDiffSet (Or.inl ⟨hx_slice, hx', hf_diff⟩) hs0
-    have hint_ax : IntegrableOn (fun x ↦ 2 * lam * f x * partialDerivSlice f (Fin.last d) x /
-        Real.sqrt (‖sliceHoriz x‖ ^ 2 + s * f x ^ 2)) S volume := by
-      have heq_ae : (fun x ↦ 2 * lam * f x * partialDerivSlice f (Fin.last d) x /
-          Real.sqrt (‖sliceHoriz x‖ ^ 2 + s * f x ^ 2)) =ᶠ[ae (volume.restrict S)]
-          fun x ↦ squaredJacobianSlope lam f x s - ‖∇ f x‖ ^ 2 -
-            flowRemainder lam f x (Real.sqrt s) / s :=
-        hae_G.mono fun x hx ↦ by dsimp only at hx ⊢; rw [hx]; ring
-      exact ((hint_G.sub hint_grad).sub hint_rem2).congr_fun_ae heq_ae.symm
-    have hsplit2 : ∫ x in S, squaredJacobianSlope lam f x s =
-        (∫ x in coneSlice d lam, ‖∇ f x‖ ^ 2) +
-        (2 * ∫ x in S, lam * f x * partialDerivSlice f (Fin.last d) x /
-          Real.sqrt (‖sliceHoriz x‖ ^ 2 + s * f x ^ 2)) +
-        ∫ x in S, flowRemainder lam f x (Real.sqrt s) / s := by
-      have hint_12 : IntegrableOn (fun x ↦ ‖∇ f x‖ ^ 2 +
-          2 * lam * f x * partialDerivSlice f (Fin.last d) x /
-            Real.sqrt (‖sliceHoriz x‖ ^ 2 + s * f x ^ 2)) S volume :=
-        hint_grad.add hint_ax
-      rw [integral_congr_ae hae_G, integral_add hint_12 hint_rem2,
-        integral_add hint_grad hint_ax, setIntegral_norm_gradient_inter_sliceSupport_eq lam f]
-      have h2 : ∫ x in S, 2 * lam * f x * partialDerivSlice f (Fin.last d) x /
-          Real.sqrt (‖sliceHoriz x‖ ^ 2 + s * f x ^ 2) =
-          2 * ∫ x in S, lam * f x * partialDerivSlice f (Fin.last d) x /
-            Real.sqrt (‖sliceHoriz x‖ ^ 2 + s * f x ^ 2) := by
-        rw [← integral_const_mul]
-        refine setIntegral_congr_fun hS_meas fun x _ ↦ by ring
-      rw [h2]
     have hI_int := integrable_coneBoundary_regularized_kernel hf_lip.continuousOn hf_supp hs0
     have hI_eq : ∫ x' : EuclideanSpace ℝ (Fin d),
         f (mkSlice x' (lam * ‖x'‖)) ^ 2 /
-          (‖x'‖ + Real.sqrt (‖x'‖ ^ 2 + s * f (mkSlice x' (lam * ‖x'‖)) ^ 2)) =
-        (I s).toReal :=
+          (‖x'‖ + Real.sqrt (‖x'‖ ^ 2 + s * f (mkSlice x' (lam * ‖x'‖)) ^ 2)) = (I s).toReal :=
       integral_eq_lintegral_of_nonneg_ae
-        (Eventually.of_forall fun x' ↦ div_nonneg (sq_nonneg _) (by positivity))
+        (Eventually.of_forall fun _ ↦ div_nonneg (sq_nonneg _) (by positivity))
         hI_int.aestronglyMeasurable
     have hI_ne_top : I s ≠ ⊤ := by
       have hof := ofReal_integral_eq_lintegral_ofReal hI_int
-        (Eventually.of_forall fun x' ↦ div_nonneg (sq_nonneg _) (by positivity))
+        (Eventually.of_forall fun _ ↦ div_nonneg (sq_nonneg _) (by positivity))
       dsimp [I]; rw [← hof]; exact ENNReal.ofReal_ne_top
-    rw [hsplit1, hsplit2, setIntegral_axial_deriv_sqrt_eq_neg_lam_mul hd hlam hf_lip hf_supp hs0,
-      hI_eq]
-    let A1 := ∫ x in S, (Real.sqrt (1 + s * squaredJacobianSlope lam f x s) -
-      (1 + s * (squaredJacobianSlope lam f x s / 2))) / s
-    let A2 := ∫ x in coneSlice d lam, ‖∇ f x‖ ^ 2
-    let A3 := ∫ x in S, flowRemainder lam f x (Real.sqrt s) / s
-    have hreal_alg : A1 + (1 / 2 : ℝ) * (A2 + 2 * (-lam * (I s).toReal) + A3) =
-        (A1 + (1 / 2 : ℝ) * A2 + (1 / 2 : ℝ) * A3) - lam * (I s).toReal := by ring
-    change (((A1 + (1 / 2 : ℝ) * (A2 + 2 * (-lam * (I s).toReal) + A3) : ℝ)) : EReal) =
-      (((A1 + (1 / 2 : ℝ) * A2 + (1 / 2 : ℝ) * A3 : ℝ)) : EReal) - ((lam : EReal) * (I s).toEReal)
-    rw [hreal_alg, EReal.coe_sub, EReal.coe_mul, EReal.coe_ennreal_toReal hI_ne_top]
-  have hfin_lim : Tendsto
-      (fun s : ℝ ↦
-        (∫ x in S, (Real.sqrt (1 + s * squaredJacobianSlope lam f x s) -
-          (1 + s * (squaredJacobianSlope lam f x s / 2))) / s) +
-        cGrad +
-        (1 / 2 : ℝ) * ∫ x in S, flowRemainder lam f x (Real.sqrt s) / s)
-      (𝓝[>] 0) (𝓝 cGrad) := by
+    rw [squaredArea_slope_eq_decomp hd hlam hf_lip hf_supp hs0 hs1.le, hI_eq,
+      EReal.coe_sub, EReal.coe_mul, EReal.coe_ennreal_toReal hI_ne_top]
+  have hfin_ereal : Tendsto (fun s : ℝ ↦
+        (((∫ x in S, (Real.sqrt (1 + s * squaredJacobianSlope lam f x s) -
+            (1 + s * (squaredJacobianSlope lam f x s / 2))) / s) +
+          cGrad + (1 / 2 : ℝ) * ∫ x in S, flowRemainder lam f x (Real.sqrt s) / s : ℝ) : EReal))
+      (𝓝[>] 0) (𝓝 (cGrad : EReal)) := EReal.tendsto_coe.2 <| by
     have h1 := tendsto_integral_squaredJacobianSlope_remainder hd lam hf_lip hf_supp
     have h3 : Tendsto (fun s : ℝ ↦ (1 / 2 : ℝ) * ∫ x in S, flowRemainder lam f x (Real.sqrt s) / s)
         (𝓝[>] 0) (𝓝 0) := by
-      simpa using (tendsto_const_nhds.mul
-        (tendsto_integral_flowRemainder_sqrt_div hd lam hf_lip hf_supp) :
-        Tendsto (fun s : ℝ ↦ (1 / 2 : ℝ) * ∫ x in S, flowRemainder lam f x (Real.sqrt s) / s)
-          (𝓝[>] 0) (𝓝 ((1 / 2 : ℝ) * 0)))
+      simpa using
+        tendsto_const_nhds.mul (tendsto_integral_flowRemainder_sqrt_div hd lam hf_lip hf_supp)
     simpa [cGrad] using (h1.add tendsto_const_nhds).add h3
-  have hfin_ereal : Tendsto
-      (fun s : ℝ ↦
-        (((∫ x in S, (Real.sqrt (1 + s * squaredJacobianSlope lam f x s) -
-          (1 + s * (squaredJacobianSlope lam f x s / 2))) / s) +
-          cGrad +
-          (1 / 2 : ℝ) * ∫ x in S, flowRemainder lam f x (Real.sqrt s) / s : ℝ) : EReal))
-      (𝓝[>] 0) (𝓝 (cGrad : EReal)) :=
-    EReal.tendsto_coe.2 hfin_lim
-  have hI_ereal : Tendsto (fun s : ℝ ↦ (I s).toEReal) (𝓝[>] 0) (𝓝 L_lim.toEReal) :=
-    (continuous_coe_ennreal_ereal.tendsto L_lim).comp
-      (tendsto_lintegral_coneBoundary_regularized_kernel hd lam hf_lip.continuousOn)
-  have hlam_I_ereal : Tendsto (fun s : ℝ ↦ ((lam : EReal) * (I s).toEReal))
-      (𝓝[>] 0) (𝓝 ((lam : EReal) * L_lim.toEReal)) :=
-    EReal.Tendsto.const_mul hI_ereal
-      (Or.inl (EReal.coe_ne_bot lam)) (Or.inl (EReal.coe_ne_top lam))
   have hneg : Tendsto (fun s : ℝ ↦ -((lam : EReal) * (I s).toEReal))
       (𝓝[>] 0) (𝓝 (-((lam : EReal) * L_lim.toEReal))) :=
-    (Continuous.neg continuous_id).tendsto _ |>.comp hlam_I_ereal
-  have hadd_at : ContinuousAt (fun p : EReal × EReal ↦ p.1 + p.2)
-      ((cGrad : EReal), -((lam : EReal) * L_lim.toEReal)) :=
-    EReal.continuousAt_add (Or.inl (EReal.coe_ne_top cGrad)) (Or.inl (EReal.coe_ne_bot cGrad))
-  have hsub_ereal : Tendsto
-      (fun s : ℝ ↦
+    (Continuous.neg continuous_id).tendsto _ |>.comp <| EReal.Tendsto.const_mul
+      ((continuous_coe_ennreal_ereal.tendsto L_lim).comp
+        (tendsto_lintegral_coneBoundary_regularized_kernel hd lam hf_lip.continuousOn))
+      (Or.inl (EReal.coe_ne_bot lam)) (Or.inl (EReal.coe_ne_top lam))
+  have hsub_ereal : Tendsto (fun s : ℝ ↦
         (((∫ x in S, (Real.sqrt (1 + s * squaredJacobianSlope lam f x s) -
-          (1 + s * (squaredJacobianSlope lam f x s / 2))) / s) +
-          cGrad +
-          (1 / 2 : ℝ) * ∫ x in S, flowRemainder lam f x (Real.sqrt s) / s : ℝ) : EReal) -
+            (1 + s * (squaredJacobianSlope lam f x s / 2))) / s) +
+          cGrad + (1 / 2 : ℝ) * ∫ x in S, flowRemainder lam f x (Real.sqrt s) / s : ℝ) : EReal) -
         ((lam : EReal) * (I s).toEReal))
       (𝓝[>] 0) (𝓝 ((cGrad : EReal) - ((lam : EReal) * L_lim.toEReal))) := by
     simp only [sub_eq_add_neg]
-    exact hadd_at.tendsto.comp (hfin_ereal.prodMk_nhds hneg)
+    exact (EReal.continuousAt_add (Or.inl (EReal.coe_ne_top cGrad))
+      (Or.inl (EReal.coe_ne_bot cGrad))).tendsto.comp (hfin_ereal.prodMk_nhds hneg)
   have hJ_meas : Measurable (fun x' : EuclideanSpace ℝ (Fin d) ↦
       ENNReal.ofReal (f (mkSlice x' (lam * ‖x'‖)) ^ 2 / ‖x'‖)) :=
     ENNReal.measurable_ofReal.comp
       ((hcomp_cont.measurable.pow_const 2).div continuous_norm.measurable)
   have hL_eq : L_lim = ENNReal.ofReal (1 / 2 : ℝ) * J_lim := by
-    dsimp [L_lim, J_lim]
-    rw [← lintegral_const_mul _ hJ_meas]
+    dsimp [L_lim, J_lim]; rw [← lintegral_const_mul _ hJ_meas]
     refine lintegral_congr fun x' ↦ ?_
-    have hdiv : f (mkSlice x' (lam * ‖x'‖)) ^ 2 / (2 * ‖x'‖) =
-        (1 / 2 : ℝ) * (f (mkSlice x' (lam * ‖x'‖)) ^ 2 / ‖x'‖) := by ring
-    rw [hdiv, ENNReal.ofReal_mul (by positivity)]
+    rw [show f (mkSlice x' (lam * ‖x'‖)) ^ 2 / (2 * ‖x'‖) =
+        (1 / 2 : ℝ) * (f (mkSlice x' (lam * ‖x'‖)) ^ 2 / ‖x'‖) by ring,
+      ENNReal.ofReal_mul (by positivity)]
   have hlim_eq : (cGrad : EReal) - ((lam : EReal) * L_lim.toEReal) =
       (((1 / 2 : ℝ) * ∫ x in coneSlice d lam, ‖∇ f x‖ ^ 2 : ℝ) : EReal) -
         (((lam / 2 : ℝ) : EReal) * J_lim.toEReal) := by
-    have hhalf_coe : (ENNReal.ofReal (1 / 2 : ℝ)).toEReal = ((1 / 2 : ℝ) : EReal) := by
+    have hhalf : (ENNReal.ofReal (1 / 2 : ℝ)).toEReal = ((1 / 2 : ℝ) : EReal) := by
       rw [EReal.coe_ennreal_ofReal, max_eq_left (by positivity)]
-    rw [hL_eq, EReal.coe_ennreal_mul, hhalf_coe, ← mul_assoc, ← EReal.coe_mul]
-    have hlam_half : lam * (1 / 2 : ℝ) = lam / 2 := by ring
-    rw [hlam_half]
+    rw [hL_eq, EReal.coe_ennreal_mul, hhalf, ← mul_assoc, ← EReal.coe_mul,
+      show lam * (1 / 2 : ℝ) = lam / 2 by ring]
   rw [← hlim_eq]
   exact hsub_ereal.congr' (hslope_eq.mono fun s hs ↦ hs.symm)
 
-/-- **Lower-right second variation formula (`\label{thm:d+}`, general `EReal` form).**
+/-- Unconditional convergence of the first-variation difference quotient
+`(A[f](t) - A[f](0)) / t → 0` as `t → 0⁺` for all `1 ≤ d` (`n = d + 1 ≥ 2`), `0 < lam`, and
+every compactly supported Lipschitz deformation `f` on `closure (coneSlice d lam)` (including
+`n = 2` with `f 0 ≠ 0`). -/
+theorem tendsto_deformedArea_slope_cone_eq_zero (hd : 1 ≤ d) {lam : ℝ} (hlam : 0 < lam)
+    {L : ℝ≥0} {f : EuclideanSpace ℝ (Fin (d + 1)) → ℝ}
+    (hf_lip : LipschitzOnWith L f (closure (coneSlice d lam)))
+    (hf_supp : HasCompactSupport (fun x : closure (coneSlice d lam) ↦ f x)) :
+    Tendsto
+      (fun t : ℝ ↦ (deformedArea (coneProfile lam) f t - deformedArea (coneProfile lam) f 0) / t)
+      (𝓝[>] 0) (𝓝 0) := by
+  let S := coneSlice d lam ∩ sliceSupport (coneProfile lam) f
+  let cGrad : ℝ := (1 / 2 : ℝ) * ∫ x in coneSlice d lam, ‖∇ f x‖ ^ 2
+  let F : ℝ → EuclideanSpace ℝ (Fin d) → ℝ := fun t x' ↦
+    t * (f (mkSlice x' (lam * ‖x'‖)) ^ 2 /
+      (‖x'‖ + Real.sqrt (‖x'‖ ^ 2 + t ^ 2 * f (mkSlice x' (lam * ‖x'‖)) ^ 2)))
+  have hcomp_cont : Continuous (fun x' : EuclideanSpace ℝ (Fin d) ↦ f (mkSlice x' (lam * ‖x'‖))) :=
+    hf_lip.continuousOn.domRestrict.comp
+      (Continuous.subtype_mk (continuous_mkSlice.comp (continuous_id.prodMk (by fun_prop)))
+        (mkSlice_coneBoundary_mem_closure lam))
+  have hslope_eq : ∀ᶠ t in 𝓝[>] (0 : ℝ),
+      (deformedArea (coneProfile lam) f t - deformedArea (coneProfile lam) f 0) / t =
+        t * ((∫ x in S, (Real.sqrt (1 + t ^ 2 * squaredJacobianSlope lam f x (t ^ 2)) -
+            (1 + t ^ 2 * (squaredJacobianSlope lam f x (t ^ 2) / 2))) / t ^ 2) +
+          cGrad +
+          (1 / 2 : ℝ) * ∫ x in S, flowRemainder lam f x t / t ^ 2) -
+        lam * ∫ x' : EuclideanSpace ℝ (Fin d), F t x' := by
+    filter_upwards [Ioo_mem_nhdsGT (zero_lt_one : (0 : ℝ) < 1)] with t ⟨ht0, ht1⟩
+    have hsq0 : 0 < t ^ 2 := sq_pos_of_pos ht0
+    have hsq1 : t ^ 2 ≤ 1 := by nlinarith
+    have hdeform_sq :
+        squaredArea (coneProfile lam) f (t ^ 2) = deformedArea (coneProfile lam) f t := by
+      rw [squaredArea_def, Real.sqrt_sq ht0.le]
+    have hmul_div : (deformedArea (coneProfile lam) f t - deformedArea (coneProfile lam) f 0) / t =
+        t * ((squaredArea (coneProfile lam) f (t ^ 2) -
+          squaredArea (coneProfile lam) f 0) / t ^ 2) := by
+      rw [hdeform_sq, squaredArea_zero]; field_simp [ht0.ne']
+    have hF_int : ∫ x' : EuclideanSpace ℝ (Fin d), F t x' = t * ∫ x' : EuclideanSpace ℝ (Fin d),
+        f (mkSlice x' (lam * ‖x'‖)) ^ 2 /
+          (‖x'‖ + Real.sqrt (‖x'‖ ^ 2 + t ^ 2 * f (mkSlice x' (lam * ‖x'‖)) ^ 2)) :=
+      integral_const_mul t _
+    rw [hmul_div, squaredArea_slope_eq_decomp hd hlam hf_lip hf_supp hsq0 hsq1,
+      Real.sqrt_sq ht0.le]
+    dsimp [S, cGrad]; rw [hF_int]; ring
+  have hsq_tendsto : Tendsto (fun t : ℝ ↦ t ^ 2) (𝓝[>] (0 : ℝ)) (𝓝[>] 0) :=
+    tendsto_nhdsWithin_iff.2
+      ⟨(by simpa using (continuous_pow 2).tendsto (0 : ℝ) :
+          Tendsto (fun t : ℝ ↦ t ^ 2) (𝓝 0) (𝓝 0)).mono_left nhdsWithin_le_nhds,
+        eventually_nhdsWithin_of_forall fun _ ht ↦ sq_pos_of_pos ht⟩
+  have hbulk : Tendsto (fun t : ℝ ↦
+      t * ((∫ x in S, (Real.sqrt (1 + t ^ 2 * squaredJacobianSlope lam f x (t ^ 2)) -
+          (1 + t ^ 2 * (squaredJacobianSlope lam f x (t ^ 2) / 2))) / t ^ 2) +
+        cGrad +
+        (1 / 2 : ℝ) * ∫ x in S, flowRemainder lam f x t / t ^ 2)) (𝓝[>] 0) (𝓝 0) := by
+    have h1 := (tendsto_integral_squaredJacobianSlope_remainder hd lam hf_lip hf_supp).comp
+      hsq_tendsto
+    have h3 : Tendsto (fun t : ℝ ↦ (1 / 2 : ℝ) * ∫ x in S, flowRemainder lam f x t / t ^ 2)
+        (𝓝[>] 0) (𝓝 0) := by
+      have ht3 := ((tendsto_const_nhds (x := (1 / 2 : ℝ))).mul
+        (tendsto_integral_flowRemainder_sqrt_div hd lam hf_lip hf_supp)).comp hsq_tendsto
+      have hcongr : (fun t : ℝ ↦ (1 / 2 : ℝ) * ∫ x in S, flowRemainder lam f x t / t ^ 2) =ᶠ[𝓝[>] 0]
+          fun t : ℝ ↦
+            (1 / 2 : ℝ) * ∫ x in S, flowRemainder lam f x (Real.sqrt (t ^ 2)) / t ^ 2 := by
+        filter_upwards [self_mem_nhdsWithin] with t (ht : 0 < t)
+        rw [Real.sqrt_sq ht.le]
+      simpa using ht3.congr' hcongr.symm
+    have hsum := (h1.add (tendsto_const_nhds (x := cGrad))).add h3
+    simpa [cGrad] using (continuousWithinAt_id (x := (0 : ℝ)) (s := Ioi 0)).tendsto.mul hsum
+  have hF_meas : ∀ᶠ t in 𝓝[>] (0 : ℝ), AEStronglyMeasurable (F t) volume :=
+    Eventually.of_forall fun t ↦
+      (measurable_const.mul ((hcomp_cont.measurable.pow_const 2).div
+        (continuous_norm.measurable.add (Real.continuous_sqrt.measurable.comp
+          ((continuous_norm.measurable.pow_const 2).add
+            (measurable_const.mul (hcomp_cont.measurable.pow_const 2))))))).aestronglyMeasurable
+  have hF_bound : ∀ᶠ t in 𝓝[>] (0 : ℝ),
+      ∀ᵐ x' ∂volume, ‖F t x'‖ ≤ |f (mkSlice x' (lam * ‖x'‖))| := by
+    filter_upwards [self_mem_nhdsWithin] with t (ht : 0 < t)
+    filter_upwards with x'
+    obtain ⟨h0, hle⟩ := coneBoundary_regularized_mul_le lam f ht x'
+    rwa [Real.norm_eq_abs, abs_of_nonneg h0]
+  have hbound_int : Integrable (fun x' : EuclideanSpace ℝ (Fin d) ↦
+      |f (mkSlice x' (lam * ‖x'‖))|) volume :=
+    hcomp_cont.abs.integrable_of_hasCompactSupport (hasCompactSupport_coneBoundary_trace hf_supp)
+  have hF_lim : ∀ᵐ x' ∂volume, Tendsto (fun t ↦ F t x') (𝓝[>] 0) (𝓝 0) := by
+    filter_upwards [ae_sliceHoriz_ne_zero hd] with x' hx'
+    have hx'_pos : 0 < ‖x'‖ := norm_pos_iff.2 hx'
+    have hden0 :
+        ‖x'‖ + Real.sqrt (‖x'‖ ^ 2 + (0 : ℝ) ^ 2 * f (mkSlice x' (lam * ‖x'‖)) ^ 2) ≠ 0 := by
+      positivity
+    have hcont : ContinuousAt (fun t : ℝ ↦ F t x') 0 := by
+      dsimp [F]; fun_prop (disch := assumption)
+    simpa [F] using hcont.tendsto.mono_left nhdsWithin_le_nhds
+  have hbd_lim : Tendsto (fun t : ℝ ↦ lam * ∫ x' : EuclideanSpace ℝ (Fin d), F t x')
+      (𝓝[>] 0) (𝓝 0) := by
+    have hint_lim := tendsto_integral_filter_of_dominated_convergence
+      (fun x' ↦ |f (mkSlice x' (lam * ‖x'‖))|) hF_meas hF_bound hbound_int hF_lim
+    simpa using tendsto_const_nhds.mul hint_lim
+  simpa using (hbulk.sub hbd_lim).congr' (hslope_eq.mono fun t ht ↦ ht.symm)
+
+/-- **Unconditional vanishing of the first lower-right variation `∂_t⁺ A[f](0⁺) = 0`.**
+For every `1 ≤ d` (`n = d + 1 ≥ 2`), `0 < lam`, and every compactly supported Lipschitz
+deformation `f` on `closure (coneSlice d lam)` (including `n = 2` with `f 0 ≠ 0`),
+`lowerRightDeriv (deformedArea (coneProfile lam) f) = 0`. -/
+theorem lowerRightDeriv_deformedArea_cone_eq_zero (hd : 1 ≤ d) {lam : ℝ} (hlam : 0 < lam)
+    {L : ℝ≥0} {f : EuclideanSpace ℝ (Fin (d + 1)) → ℝ}
+    (hf_lip : LipschitzOnWith L f (closure (coneSlice d lam)))
+    (hf_supp : HasCompactSupport (fun x : closure (coneSlice d lam) ↦ f x)) :
+    lowerRightDeriv (deformedArea (coneProfile lam) f) = 0 := by
+  rw [lowerRightDeriv_def]
+  exact (EReal.tendsto_coe.2
+    (tendsto_deformedArea_slope_cone_eq_zero hd hlam hf_lip hf_supp)).liminf_eq
+
+/-- **Lower-right second variation formula (Theorem 3.3, `ArXiv_resub_14_09_25.tex:462–468`,
+general `EReal` form).**
 For `1 ≤ d` (`n = d + 1 ≥ 2`), `0 < lam`, and every compactly supported Lipschitz deformation `f`
 on `closure (coneSlice d lam)`, `lowerRightDeriv (squaredArea (coneProfile lam) f)` equals the
 `EReal` difference of the Dirichlet energy and boundary trace integrals. -/
@@ -1199,7 +1251,7 @@ theorem lowerRightDeriv_squaredArea_cone_eq_ereal (hd : 1 ≤ d) {lam : ℝ} (hl
 Whenever the boundary trace quotient `x' ↦ f (mkSlice x' (lam * ‖x'‖)) ^ 2 / ‖x'‖` is integrable
 on `EuclideanSpace ℝ (Fin d)` (which holds unconditionally for `2 ≤ d`, and for `d = 1` when
 `f 0 = 0`),
-`\lowDs 𝒜[f](0⁺) = (1 / 2) * (∫_Σ ‖∇ f x‖² dx - lam * ∫_{ℝ^d} f(x', lam ‖x'‖)² / ‖x'‖ dx')`. -/
+`∂_s⁺ 𝒜[f](0⁺) = (1 / 2) * (∫_Σ ‖∇ f x‖² dx - lam * ∫_{ℝ^d} f(x', lam ‖x'‖)² / ‖x'‖ dx')`. -/
 theorem lowerRightDeriv_squaredArea_cone_eq_of_integrable (hd : 1 ≤ d) {lam : ℝ} (hlam : 0 < lam)
     {L : ℝ≥0} {f : EuclideanSpace ℝ (Fin (d + 1)) → ℝ}
     (hf_lip : LipschitzOnWith L f (closure (coneSlice d lam)))
@@ -1212,34 +1264,25 @@ theorem lowerRightDeriv_squaredArea_cone_eq_of_integrable (hd : 1 ≤ d) {lam : 
           lam * ∫ x' : EuclideanSpace ℝ (Fin d),
             f (mkSlice x' (lam * ‖x'‖)) ^ 2 / ‖x'‖) : ℝ) : EReal) := by
   rw [lowerRightDeriv_squaredArea_cone_eq_ereal hd hlam hf_lip hf_supp]
-  have hnonneg : ∀ x' : EuclideanSpace ℝ (Fin d),
-      0 ≤ f (mkSlice x' (lam * ‖x'‖)) ^ 2 / ‖x'‖ := fun x' ↦
-    div_nonneg (sq_nonneg _) (norm_nonneg _)
-  have hof : ENNReal.ofReal
-      (∫ x' : EuclideanSpace ℝ (Fin d), f (mkSlice x' (lam * ‖x'‖)) ^ 2 / ‖x'‖) =
-      ∫⁻ x' : EuclideanSpace ℝ (Fin d),
-        ENNReal.ofReal (f (mkSlice x' (lam * ‖x'‖)) ^ 2 / ‖x'‖) :=
-    ofReal_integral_eq_lintegral_ofReal hint (Eventually.of_forall hnonneg)
-  have hint_nn : 0 ≤ ∫ x' : EuclideanSpace ℝ (Fin d),
-      f (mkSlice x' (lam * ‖x'‖)) ^ 2 / ‖x'‖ :=
-    integral_nonneg hnonneg
+  have hnonneg : ∀ x' : EuclideanSpace ℝ (Fin d), 0 ≤ f (mkSlice x' (lam * ‖x'‖)) ^ 2 / ‖x'‖ :=
+    fun _ ↦ div_nonneg (sq_nonneg _) (norm_nonneg _)
+  have hof := ofReal_integral_eq_lintegral_ofReal hint (Eventually.of_forall hnonneg)
+  have hint_nn : 0 ≤ ∫ x', f (mkSlice x' (lam * ‖x'‖)) ^ 2 / ‖x'‖ := integral_nonneg hnonneg
   rw [← hof, EReal.coe_ennreal_ofReal, max_eq_left hint_nn, ← EReal.coe_mul, ← EReal.coe_sub]
   congr 1; ring
 
-/-- Vanishing of the first lower-right variation `\lowD A[f](0⁺) = 0` whenever the boundary
-trace quotient `x' ↦ f (mkSlice x' (lam * ‖x'‖)) ^ 2 / ‖x'‖` is integrable (`1 ≤ d`, `0 < lam`). -/
+/-- Backwards-compatible specialization of `lowerRightDeriv_deformedArea_cone_eq_zero` assuming
+boundary-trace integrability (`1 ≤ d`, `0 < lam`). -/
 theorem lowerRightDeriv_deformedArea_cone_eq_zero_of_integrable (hd : 1 ≤ d) {lam : ℝ}
     (hlam : 0 < lam) {L : ℝ≥0} {f : EuclideanSpace ℝ (Fin (d + 1)) → ℝ}
     (hf_lip : LipschitzOnWith L f (closure (coneSlice d lam)))
     (hf_supp : HasCompactSupport (fun x : closure (coneSlice d lam) ↦ f x))
-    (hint : Integrable
+    (_ : Integrable
       (fun x' : EuclideanSpace ℝ (Fin d) ↦ f (mkSlice x' (lam * ‖x'‖)) ^ 2 / ‖x'‖) volume) :
-    lowerRightDeriv (deformedArea (coneProfile lam) f) = 0 := by
-  have heq := lowerRightDeriv_squaredArea_cone_eq_of_integrable hd hlam hf_lip hf_supp hint
-  exact lowerRightDeriv_deformedArea_eq_zero_of_ne_top_ne_bot
-    (heq ▸ EReal.coe_ne_top _) (heq ▸ EReal.coe_ne_bot _)
+    lowerRightDeriv (deformedArea (coneProfile lam) f) = 0 :=
+  lowerRightDeriv_deformedArea_cone_eq_zero hd hlam hf_lip hf_supp
 
-/-- Explicit lower-right second variation `\lowDd A[f](0⁺) = 2 \lowDs 𝒜[f](0⁺)` whenever the
+/-- Explicit lower-right second variation `∂_t^{2,+} A[f](0⁺) = 2 ∂_s⁺ 𝒜[f](0⁺)` whenever the
 boundary trace quotient is integrable (`1 ≤ d`, `0 < lam`). -/
 theorem lowerRightSecondDeriv_deformedArea_cone_eq_of_integrable (hd : 1 ≤ d) {lam : ℝ}
     (hlam : 0 < lam) {L : ℝ≥0} {f : EuclideanSpace ℝ (Fin (d + 1)) → ℝ}
@@ -1257,7 +1300,7 @@ theorem lowerRightSecondDeriv_deformedArea_cone_eq_of_integrable (hd : 1 ≤ d) 
   congr 1; ring
 
 /-- Equivalence between nonnegativity of the second variation
-`0 ≤ \lowDs 𝒜[f](0⁺)` and the boundary-trace gradient inequality
+`0 ≤ ∂_s⁺ 𝒜[f](0⁺)` and the boundary-trace gradient inequality
 `lam * ∫_{ℝ^d} f(x', lam ‖x'‖)² / ‖x'‖ dx' ≤ ∫_Σ ‖∇ f x‖² dx` when the boundary trace quotient
 is integrable. -/
 theorem lowerRightDeriv_squaredArea_cone_nonneg_iff (hd : 1 ≤ d) {lam : ℝ} (hlam : 0 < lam)
@@ -1277,74 +1320,44 @@ end SecondVariationTheorem
 
 section DimensionTwoInstability
 
-/-! ### 4. Theorem 3.3: universal instability when `dim Σ = 2` (`d = 1`) -/
+/-! ### 4. Theorem 3.4: universal instability when `dim Σ = 2` (`d = 1`) -/
 
 private lemma lintegral_one_div_Ioo_eq_top {δ : ℝ} (hδ : 0 < δ) :
     ∫⁻ t : ℝ in Ioo 0 δ, ENNReal.ofReal (1 / t) = ⊤ := by
-  rw [eq_top_iff]
-  refine le_of_forall_lt fun r hr ↦ ?_
-  let I : ℕ → Set ℝ := fun k ↦ Ioc (δ / ((k : ℝ) + 3)) (δ / ((k : ℝ) + 2))
-  have hI_meas : ∀ k : ℕ, MeasurableSet (I k) := fun _ ↦ measurableSet_Ioc
-  have hI_sub : ∀ k : ℕ, I k ⊆ Ioo 0 δ := fun k t ht ↦ by
-    have hk2 : (2 : ℝ) ≤ (k : ℝ) + 2 := by linarith [Nat.cast_nonneg (α := ℝ) k]
-    exact ⟨(by positivity : 0 < δ / ((k : ℝ) + 3)).trans ht.1,
-      ht.2.trans_lt (div_lt_self hδ (by linarith))⟩
+  rw [eq_top_iff]; refine le_of_forall_lt fun r hr ↦ ?_
+  let I : ℕ → Set ℝ := fun k ↦ Ioc (δ / 2 ^ (k + 2)) (δ / 2 ^ (k + 1))
+  have hI_sub : ∀ k : ℕ, I k ⊆ Ioo 0 δ := fun k t ⟨ht1, ht2⟩ ↦
+    ⟨lt_trans (by positivity) ht1, lt_of_le_of_lt ht2
+      (div_lt_self hδ (one_lt_pow₀ one_lt_two (Nat.succ_ne_zero k)))⟩
   have hI_disj : Pairwise (Disjoint on I) := by
     intro a b hab
     wlog hlt : a < b generalizing a b
     · exact (this hab.symm (by omega)).symm
-    change Disjoint (I a) (I b)
-    rw [disjoint_left]
-    intro t hta htb
-    have hab1 : (a : ℝ) + 3 ≤ (b : ℝ) + 2 := by
-      have : a + 1 ≤ b := hlt; exact_mod_cast (by omega : a + 3 ≤ b + 2)
-    have hmid : δ / ((b : ℝ) + 2) ≤ δ / ((a : ℝ) + 3) :=
-      div_le_div_of_nonneg_left hδ.le (by positivity) hab1
-    linarith [hta.1, htb.2]
-  have hterm_ge : ∀ k : ℕ,
-      ENNReal.ofReal (1 / ((k : ℝ) + 3)) ≤ ∫⁻ t : ℝ in I k, ENNReal.ofReal (1 / t) := fun k ↦ by
-    have hle_on : ∀ t ∈ I k, ENNReal.ofReal (((k : ℝ) + 2) / δ) ≤ ENNReal.ofReal (1 / t) := by
-      intro t ht
-      refine ENNReal.ofReal_le_ofReal ?_
-      rw [div_le_div_iff₀ (by positivity) (hI_sub k ht).1, one_mul]
-      linarith [(le_div_iff₀ (by positivity)).1 ht.2]
-    have hvol : volume (I k) = ENNReal.ofReal (δ / ((k : ℝ) + 2) - δ / ((k : ℝ) + 3)) := by
-      dsimp [I]; rw [Real.volume_Ioc]
-    calc ENNReal.ofReal (1 / ((k : ℝ) + 3))
-        = ENNReal.ofReal ((((k : ℝ) + 2) / δ) * (δ / ((k : ℝ) + 2) - δ / ((k : ℝ) + 3))) := by
-            congr 1; have hk2 : (k : ℝ) + 2 ≠ 0 := by positivity
-            have hk3 : (k : ℝ) + 3 ≠ 0 := by positivity
-            field_simp [hδ.ne', hk2, hk3]; ring
-      _ = ENNReal.ofReal (((k : ℝ) + 2) / δ) * volume (I k) := by
-            rw [hvol, ENNReal.ofReal_mul (by positivity)]
-      _ = ∫⁻ _ : ℝ in I k, ENNReal.ofReal (((k : ℝ) + 2) / δ) := by rw [setLIntegral_const]
-      _ ≤ ∫⁻ t : ℝ in I k, ENNReal.ofReal (1 / t) := setLIntegral_mono' (hI_meas k) hle_on
-  have hsum_tendsto : Tendsto (fun N : ℕ ↦ ∑ k ∈ Finset.range N, 1 / ((k : ℝ) + 3))
-      atTop atTop := by
-    have hshift : ∀ N : ℕ,
-        ∑ k ∈ Finset.range (N + 2), 1 / ((k : ℝ) + 1) =
-          (1 + 1 / 2 : ℝ) + ∑ k ∈ Finset.range N, 1 / ((k : ℝ) + 3) := fun N ↦ by
-      induction N with
-      | zero => norm_num [Finset.sum_range_succ]
-      | succ n ih => rw [Finset.sum_range_succ, ih, Finset.sum_range_succ]; push_cast; ring
-    have hcomp : Tendsto (fun N : ℕ ↦ (1 + 1 / 2 : ℝ) + ∑ k ∈ Finset.range N, 1 / ((k : ℝ) + 3))
-        atTop atTop :=
-      (Real.tendsto_sum_range_one_div_nat_succ_atTop.comp (tendsto_add_atTop_nat 2)).congr hshift
-    have hsub : Tendsto (fun y : ℝ ↦ y - (1 + 1 / 2 : ℝ)) atTop atTop :=
-      tendsto_id.atTop_add tendsto_const_nhds
-    simpa only [Function.comp_def, add_sub_cancel_left] using hsub.comp hcomp
-  obtain ⟨N, hN⟩ := (tendsto_atTop.1 hsum_tendsto (r.toReal + 1)).exists
-  have hlt1 : r < ENNReal.ofReal (r.toReal + 1) :=
-    (ENNReal.lt_ofReal_iff_toReal_lt hr.ne).2 (by linarith)
-  calc r
-      < ENNReal.ofReal (∑ k ∈ Finset.range N, 1 / ((k : ℝ) + 3)) :=
-        hlt1.trans_le (ENNReal.ofReal_le_ofReal hN)
-    _ = ∑ k ∈ Finset.range N, ENNReal.ofReal (1 / ((k : ℝ) + 3)) :=
-        ENNReal.ofReal_sum_of_nonneg fun k _ ↦ by positivity
+    rw [Function.onFun, disjoint_left]; intro t hta htb
+    have hpow : (2 : ℝ) ^ (a + 2) ≤ 2 ^ (b + 1) := by
+      exact_mod_cast Nat.pow_le_pow_right two_pos (by omega)
+    exact not_lt_of_ge (htb.2.trans (div_le_div_of_nonneg_left hδ.le (by positivity) hpow)) hta.1
+  have hterm_ge :
+      ∀ k : ℕ, ENNReal.ofReal (1 / 2) ≤ ∫⁻ t : ℝ in I k, ENNReal.ofReal (1 / t) := fun k ↦ by
+    have hvol : volume (I k) = ENNReal.ofReal (δ / 2 ^ (k + 2)) := by
+      rw [Real.volume_Ioc]; congr 1; ring
+    calc ENNReal.ofReal (1 / 2 : ℝ)
+        = ENNReal.ofReal (2 ^ (k + 1) / δ) * volume (I k) := by
+            rw [hvol, ← ENNReal.ofReal_mul (by positivity)]; congr 1; field_simp [hδ.ne']; ring
+      _ = ∫⁻ _ : ℝ in I k, ENNReal.ofReal (2 ^ (k + 1) / δ) := (setLIntegral_const _ _).symm
+      _ ≤ ∫⁻ t : ℝ in I k, ENNReal.ofReal (1 / t) := setLIntegral_mono' measurableSet_Ioc fun t ht ↦
+            ENNReal.ofReal_le_ofReal <| (div_le_div_iff₀ (by positivity) (hI_sub k ht).1).2
+              (by linarith [(le_div_iff₀ (by positivity)).1 ht.2])
+  obtain ⟨N, hN⟩ := exists_nat_gt (2 * r.toReal)
+  calc r < ENNReal.ofReal ((N : ℝ) * (1 / 2)) :=
+        (ENNReal.lt_ofReal_iff_toReal_lt hr.ne).2 (by linarith)
+    _ = ∑ _ ∈ Finset.range N, ENNReal.ofReal (1 / 2) := by
+        rw [← nsmul_eq_mul, ENNReal.ofReal_nsmul, Finset.sum_const, Finset.card_range]
     _ ≤ ∑ k ∈ Finset.range N, ∫⁻ t : ℝ in I k, ENNReal.ofReal (1 / t) :=
         Finset.sum_le_sum fun k _ ↦ hterm_ge k
     _ = ∫⁻ t : ℝ in ⋃ k ∈ Finset.range N, I k, ENNReal.ofReal (1 / t) :=
-        (lintegral_biUnion_finset (fun a _ b _ hab ↦ hI_disj hab) (fun k _ ↦ hI_meas k) _).symm
+        (lintegral_biUnion_finset (fun _ _ _ _ hab ↦ hI_disj hab)
+          (fun _ _ ↦ measurableSet_Ioc) _).symm
     _ ≤ ∫⁻ t : ℝ in Ioo 0 δ, ENNReal.ofReal (1 / t) :=
         lintegral_mono_set (iUnion₂_subset fun k _ ↦ hI_sub k)
 
@@ -1363,54 +1376,39 @@ theorem lintegral_coneBoundary_sq_div_norm_eq_top_of_dim_one {lam : ℝ}
     (hf_cont.domRestrict.comp
       (Continuous.subtype_mk (continuous_mkSlice.comp (continuous_id.prodMk (by fun_prop)))
         (mkSlice_coneBoundary_mem_closure lam))).pow 2
-  have h0_val :
-      f (mkSlice (0 : EuclideanSpace ℝ (Fin 1)) (lam * ‖(0 : EuclideanSpace ℝ (Fin 1))‖)) ^ 2 =
-        f 0 ^ 2 := by
-    have hmk0 : mkSlice (0 : EuclideanSpace ℝ (Fin 1)) 0 = 0 := by
-      ext j; fin_cases j <;> simp
-    simp [hmk0]
   let c : ℝ := f 0 ^ 2 / 2
   have hc_pos : 0 < c := by have := sq_pos_of_ne_zero hf0; dsimp [c]; linarith
-  have hnhds : {x' : EuclideanSpace ℝ (Fin 1) | c < f (mkSlice x' (lam * ‖x'‖)) ^ 2} ∈ 𝓝 0 := by
-    refine hcomp_cont.continuousAt.eventually (Ioi_mem_nhds ?_)
-    have h0_lt : c < f 0 ^ 2 := by have := sq_pos_of_ne_zero hf0; dsimp [c]; linarith
-    change c < f (mkSlice 0 (lam * ‖(0 : EuclideanSpace ℝ (Fin 1))‖)) ^ 2
-    rw [h0_val]; exact h0_lt
-  obtain ⟨δ, hδ_pos, hδ_ball⟩ := Metric.mem_nhds_iff.1 hnhds
+  have hc_lt : c < (fun x' : EuclideanSpace ℝ (Fin 1) ↦ f (mkSlice x' (lam * ‖x'‖)) ^ 2) 0 := by
+    have h0 : mkSlice (0 : EuclideanSpace ℝ (Fin 1)) (lam * ‖(0 : EuclideanSpace ℝ (Fin 1))‖) =
+        0 := by ext j; fin_cases j <;> simp
+    dsimp only; rw [h0]; dsimp [c]; nlinarith [sq_pos_of_ne_zero hf0]
+  obtain ⟨δ, hδ_pos, hδ_ball⟩ :=
+    Metric.mem_nhds_iff.1 (hcomp_cont.continuousAt.eventually (Ioi_mem_nhds hc_lt))
   let e1 : ℝ ≃ᵐ EuclideanSpace ℝ (Fin 1) :=
     (MeasurableEquiv.funUnique (Fin 1) ℝ).symm.trans (MeasurableEquiv.toLp 2 (Fin 1 → ℝ))
   have hmp : MeasurePreserving e1 volume volume :=
     (EuclideanSpace.volume_preserving_symm_measurableEquiv_toLp (Fin 1)).symm.comp
       (volume_preserving_funUnique (Fin 1) ℝ).symm
   have hnorm_e1 : ∀ t : ℝ, ‖e1 t‖ = |t| := fun t ↦ by
-    have hsq : ‖e1 t‖ ^ 2 = |t| ^ 2 := by
-      rw [EuclideanSpace.real_norm_sq_eq]; simp [e1, sq_abs]
+    have hsq : ‖e1 t‖ ^ 2 = |t| ^ 2 := by rw [EuclideanSpace.real_norm_sq_eq]; simp [e1, sq_abs]
     rw [← Real.sqrt_sq (norm_nonneg _), hsq, Real.sqrt_sq (abs_nonneg t)]
   rw [← hmp.lintegral_comp_emb e1.measurableEmbedding]
   have hge_Ioo : ∫⁻ t : ℝ in Ioo 0 δ, ENNReal.ofReal c * ENNReal.ofReal (1 / t) ≤
       ∫⁻ t : ℝ, ENNReal.ofReal (f (mkSlice (e1 t) (lam * ‖e1 t‖)) ^ 2 / ‖e1 t‖) := by
-    calc ∫⁻ t : ℝ in Ioo 0 δ, ENNReal.ofReal c * ENNReal.ofReal (1 / t)
-        ≤ ∫⁻ t : ℝ in Ioo 0 δ,
-            ENNReal.ofReal (f (mkSlice (e1 t) (lam * ‖e1 t‖)) ^ 2 / ‖e1 t‖) := by
-          refine setLIntegral_mono' measurableSet_Ioo fun t ⟨ht0, htd⟩ ↦ ?_
-          have hnorm_t : ‖e1 t‖ = t := by rw [hnorm_e1 t, abs_of_pos ht0]
-          have hmem_ball : e1 t ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin 1)) δ := by
-            rw [Metric.mem_ball, dist_zero_right, hnorm_t]; exact htd
-          have hc_le : c ≤ f (mkSlice (e1 t) (lam * ‖e1 t‖)) ^ 2 := (hδ_ball hmem_ball).le
-          rw [← ENNReal.ofReal_mul hc_pos.le]
-          nth_rw 2 [hnorm_t]
-          rw [one_div, div_eq_mul_inv]
-          exact ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right hc_le (inv_nonneg.2 ht0.le))
-      _ ≤ ∫⁻ t : ℝ, ENNReal.ofReal (f (mkSlice (e1 t) (lam * ‖e1 t‖)) ^ 2 / ‖e1 t‖) :=
-          setLIntegral_le_lintegral _ _
-  have hmeas_inv : Measurable (fun t : ℝ ↦ ENNReal.ofReal (1 / t)) :=
-    ENNReal.measurable_ofReal.comp (measurable_const.div measurable_id)
-  rw [lintegral_const_mul _ hmeas_inv,
+    refine (setLIntegral_mono' measurableSet_Ioo fun t ⟨ht0, htd⟩ ↦ ?_).trans
+      (setLIntegral_le_lintegral _ _)
+    have hnorm_t : ‖e1 t‖ = t := by rw [hnorm_e1 t, abs_of_pos ht0]
+    have hc_le : c ≤ f (mkSlice (e1 t) (lam * ‖e1 t‖)) ^ 2 :=
+      (hδ_ball (by rw [Metric.mem_ball, dist_zero_right, hnorm_t]; exact htd)).le
+    rw [← ENNReal.ofReal_mul hc_pos.le]; nth_rw 2 [hnorm_t]; rw [one_div, div_eq_mul_inv]
+    exact ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right hc_le (inv_nonneg.2 ht0.le))
+  rw [lintegral_const_mul _ (by fun_prop : Measurable (fun t : ℝ ↦ ENNReal.ofReal (1 / t))),
     lintegral_one_div_Ioo_eq_top hδ_pos,
     ENNReal.mul_top (ENNReal.ofReal_pos.2 hc_pos).ne'] at hge_Ioo
   exact top_unique hge_Ioo
 
-/-- **Universal instability in slice dimension `n = 2` (`\label{thm:d+<0}`, `EReal` value `⊥`).**
+/-- **Universal instability in slice dimension `n = 2` (Theorem 3.4,
+`ArXiv_resub_14_09_25.tex:558–564`, `EReal` value `⊥`).**
 In slice dimension `n = 2` (`d = 1`), for every `0 < lam` and every compactly supported Lipschitz
 deformation `f` on `closure (coneSlice 1 lam)` with `f 0 ≠ 0`,
 `lowerRightDeriv (squaredArea (coneProfile lam) f) = ⊥`. -/

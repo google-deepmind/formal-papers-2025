@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Dimitrios Tyrovolas, Sotiris A. Tegos, Yue
    Xiao, Panagiotis D. Diamantoulakis, Sotiris Ioannidis, Christos Liaskos, George K.
    Karagiannidis, Stylianos D. Asimonis, "Ergodic Rate Analysis of Two-State Pinching-Antenna
-   Systems", arXiv:2511.01798 (v1), https://arxiv.org/abs/2511.01798. Original paper copyright
+   Systems", arXiv:2511.01798 (v2), https://arxiv.org/abs/2511.01798. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Topology.Order.Basic
 
 This module connects the deterministic integral evaluations of
 `Papers.arxiv_2511_01798.RateAnalysis` to the canonical measure-theoretic probability model of
-*Ergodic Rate Analysis of Two-State Pinching-Antenna Systems* (`arXiv:2511.01798v1`), and
+*Ergodic Rate Analysis of Two-State Pinching-Antenna Systems* (`arXiv:2511.01798v2`), and
 establishes the quantitative convergence and comparative statics underlying Section IV.
 
 Specifically, we prove:
@@ -72,7 +72,7 @@ Specifically, we prove:
 
 * `main.tex`, Section II (line 285), Section III (Eqs. (6), (9),
   Proposition 1, lines 293–300, 369–398), and Section IV (lines 400, 604, 699, Figs. 2–3)
-  (`arXiv:2511.01798v1`).
+  (`arXiv:2511.01798v2`).
 -/
 
 public section

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Suvam Pal, Leonardo Dagdug, Dibakar Ghosh,
    Denis Boyer, Arnab Pal, "Universal criterion for selective outcomes under stochastic
-   resetting", arXiv:2502.09127 (v1), https://arxiv.org/abs/2502.09127, DOI:
+   resetting", arXiv:2502.09127 (v2), https://arxiv.org/abs/2502.09127, DOI:
    https://doi.org/10.1103/p3yc-kmt1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import TauCeti.Probability.Independence.InfinitePi
 This module constructs the canonical Poisson-resetting renewal process on `ℕ → Ω₀ × ℝ≥0` via
 `Measure.infinitePi` and `TauCeti.Probability.nnrealExpMeasure`, proving the Laplace-domain
 current, splitting-probability, and conditional first-passage renewal identities (`Eqs. (4)`,
-`(8)`, `(9)`) of Pal, Dagdug, Ghosh, Boyer, and Pal (`arXiv:2502.09127v1`).
+`(8)`, `(9)`) of Pal, Dagdug, Ghosh, Boyer, and Pal (`arXiv:2502.09127v2`).
 
 All proofs use standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/

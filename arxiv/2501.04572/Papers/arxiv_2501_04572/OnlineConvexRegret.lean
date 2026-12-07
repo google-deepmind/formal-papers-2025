@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Travis E. Gibson, Sawal Acharya, "Regret
-   Analysis: a control perspective", arXiv:2501.04572 (v1), https://arxiv.org/abs/2501.04572v1.
+   Analysis: a control perspective", arXiv:2501.04572 (v3), https://arxiv.org/abs/2501.04572v3.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 # Online Convex Optimization Regret Bounds for Projected Gradient Descent
 
 Formalization of the online convex optimization regret analysis from Section 2 of Gibson and
-Acharya (`arXiv:2501.04572v1`), proved under standard Lean axioms:
+Acharya (`arXiv:2501.04572v3`), proved under standard Lean axioms:
 
 1. **Square-root harmonic sum bound**: inductive upper bound
    $\sum_{t=1}^T t^{-1/2} \le 2\sqrt{T}$ (`sum_Icc_one_div_sqrt_le`).

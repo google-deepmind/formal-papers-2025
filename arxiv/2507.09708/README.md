@@ -1,5 +1,7 @@
 # Formalization of *A Study Of Sudoku Solving Algorithms: Backtracking and Heuristic* (`arXiv:2507.09708`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms of the Sudoku problem specification, all eleven
 algorithms (Figs. 1–11), and the heuristic cost function from Apekshya Bhattarai, Dinisha Uprety,
 Pooja Pathak, Safal Narshing Shrestha, Salina Narkarmi, and Sanjog Sigdel, *"A Study Of Sudoku
@@ -10,7 +12,7 @@ Solving Algorithms: Backtracking and Heuristic"* (`arXiv:2507.09708`).
 - **Title**: *A Study Of Sudoku Solving Algorithms: Backtracking and Heuristic*
 - **Author(s)**: Apekshya Bhattarai, Dinisha Uprety, Pooja Pathak, Safal Narshing Shrestha, Salina Narkarmi, Sanjog Sigdel
 - **Copyright**: Copyright © 2025 Apekshya Bhattarai, Dinisha Uprety, Pooja Pathak, Safal Narshing Shrestha, Salina Narkarmi, Sanjog Sigdel (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.09708 (`arXiv:2507.09708`)
+- **Source**: https://arxiv.org/abs/2507.09708 (`arXiv:2507.09708v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

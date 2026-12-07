@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Run Zheng, Nung-Sing Sze, Zejun Huang, "The
    dimension and Bose distance of some BCH codes of length $\frac{q^{m}-1}λ$", arXiv:2510.02020
-   (v1), https://arxiv.org/abs/2510.02020. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2510.02020. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,7 +23,7 @@ import Mathlib.Tactic
 # Auxiliary Floor-Sum Lemmas (Section 4)
 
 Formalizes the auxiliary counting and floor-sum identities used in the dimension and Bose distance
-analysis of BCH codes of length $(q^m - 1)/\lambda$ over $\mathbb{F}_q$ (`arXiv:2510.02020v1`,
+analysis of BCH codes of length $(q^m - 1)/\lambda$ over $\mathbb{F}_q$ (`arXiv:2510.02020v2`,
 Section 4 and Appendices A–H), under standard Lean axioms.
 
 ## Main declarations
@@ -40,7 +40,7 @@ Section 4 and Appendices A–H), under standard Lean axioms.
 - `le5_eq1`, `le5_eq1_nat`, `le5_eq15`, `le5_eq15_nat`: floor-difference sums with $q^{2i-1}$,
   $q^{2i-2}$, and $q^{2i}$ shifts.
 
-## Source correspondence (`arXiv:2510.02020v1`)
+## Source correspondence (`arXiv:2510.02020v2`)
 - `le1` ↔ Lemma `le1` (Appendix A).
 - `lll8` ↔ Lemma `lll8` (Appendix B).
 - `le0` ↔ Lemma `le0` (Appendix C).

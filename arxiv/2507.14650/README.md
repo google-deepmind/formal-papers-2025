@@ -1,5 +1,7 @@
 # A Proof System with Causal Labels (Part I): checking Individual Fairness and Intersectionality
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Leonardo Ceragioli and Giuseppe Primiero, *"A Proof System with Causal Labels (Part I): checking Individual Fairness and Intersectionality"* (`arXiv:2507.14650`).
 
 Every compiled definition, observation, table, equation, graphical criterion, and worked example in the source paper is formalized without `sorry` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), including an unconditional proof of Pearl's Global Markov / d-separation soundness theorem for finite causal Bayesian networks, soundness and completeness of the repaired causal-label path calculus, and an end-to-end certification theorem from causal Weakening* to intersectional Individual Fairness. See [Formalization Notes](#formalization-notes) below for three minor technical discrepancies identified in Table 2 and Equation (4) together with compiling counterexamples and sharp repairs.
@@ -9,7 +11,7 @@ Every compiled definition, observation, table, equation, graphical criterion, an
 - **Title**: *A Proof System with Causal Labels (Part I): checking Individual Fairness and Intersectionality*
 - **Author(s)**: Leonardo Ceragioli, Giuseppe Primiero
 - **Copyright**: Copyright © 2025 Leonardo Ceragioli, Giuseppe Primiero (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.14650 (`arXiv:2507.14650`)
+- **Source**: https://arxiv.org/abs/2507.14650 (`arXiv:2507.14650v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

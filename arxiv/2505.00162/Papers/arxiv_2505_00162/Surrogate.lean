@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nuojin Cheng, Alireza Doostan, Stephen
    Becker, "Stochastic Subspace Descent Accelerated via Bi-fidelity Line Search",
-   arXiv:2505.00162 (v1), https://arxiv.org/abs/2505.00162. Original paper copyright (c) 2025
+   arXiv:2505.00162 (v2), https://arxiv.org/abs/2505.00162. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -55,7 +55,7 @@ canonical high-fidelity sample-count selection, and surrogate accuracy guarantee
 
 ## Source correspondence
 
-Read against `main.tex` (arXiv:2505.00162v1):
+Read against `main.tex` (arXiv:2505.00162v2):
 
 * `\label{eq:iterative_scheme}`,
   `\label{eq:linear-inter}`:
@@ -71,7 +71,7 @@ Read against `main.tex` (arXiv:2505.00162v1):
 
 ## Formalization Notes
 
-In `main.tex` (arXiv:2505.00162v1), `\label{asp:nk-bound}`
+In `main.tex` (arXiv:2505.00162v2), `\label{asp:nk-bound}`
 (Equation `\label{eq:nk-bound}`, line 308) states the sample-count lower bound with denominator
 `c * β * ‖v_k‖ ^ 2`, whereas its proof in Appendix `\label{apdx:lmm-pf}` (line 1077) assumes
 `‖v_k‖ = 1` (matching Algorithm `\label{alg:bf-ssd}`, line 613) so that the 1D residual slice

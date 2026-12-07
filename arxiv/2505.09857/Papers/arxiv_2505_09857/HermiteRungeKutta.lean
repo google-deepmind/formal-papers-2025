@@ -42,13 +42,13 @@ Hermitian drift preconditioners.
 Corresponds to Section 3 preamble, Section 3.1 (stability), Section 3.2, and Section 3.5 of
 `arXiv:2505.09857` (`revised_manuscript.tex`, with coefficients, Darboux remainder, and two-point
 Hermite basis polynomials formalized in `HermiteInterpolation.lean`):
-* `\label{sec:numerical_methods}`, `\label{eq:real_schrodinger}`, `\label{eq:adjoint_state_diffeq}`:
+* Section 3 preamble, Eqs. (10)–(11):
   `complexToRealVec`, `sum_sq_complexToRealVec`, `realSchrodingerMatrix`,
   `realSchrodingerMatrix_mulVec`, `isHermitian_iff_re_isSymm_and_im_transpose_eq_neg`,
   `realSchrodingerMatrix_transpose_eq_neg_iff`, `IsRealLinearODEOn`, `IsRealLinearODE`,
   `isSchrodingerStateOn_iff_isRealLinearODEOn`, `isSchrodingerState_iff_isRealLinearODE`,
   `sum_sq_eq_of_isRealLinearODEOn_Icc`, `uniformGrid`, `uniformGrid_div_self`.
-* `\label{eq:the_method}` (stability, lines 397–402): `hermiteStabilityNum`,
+* Section 3.1 (Eq. (12) stability, lines 397–402): `hermiteStabilityNum`,
   `hermiteStabilityDenom`, `hermiteStabilityFun`, `hermite_method_scalar_test_eq`,
   `not_eval_hermiteStabilityNum_and_denom_eq_zero`,
   `hermiteStabilityDenom_eval_ne_zero_of_re_le_zero`,
@@ -56,10 +56,7 @@ Hermite basis polynomials formalized in `HermiteInterpolation.lean`):
   `norm_hermiteStabilityFun_eq_one_of_re_eq_zero`,
   `norm_hermiteStabilityFun_lt_one_of_re_lt_zero`,
   `tendsto_hermiteStabilityFun_cobounded_zero_iff`.
-* `\label{sec:computing_higher_order_derivatives}`, `\label{eq:recursion}`,
-  `\label{eq:linear_derivative_matrix}`, `\label{eq:the_method_multi_mat}`,
-  `\label{eq:timestep_matrices}`, `\label{eq:the_method_single_mat}`,
-  `\label{alg:forward_timestep}`: `derivMatrix`, `contDiff_of_isRealLinearODE`,
+* Section 3.2, Eqs. (13)–(17), Algorithm 1: `derivMatrix`, `contDiff_of_isRealLinearODE`,
   `iteratedDeriv_succ_of_isRealLinearODE`, `iteratedDeriv_eq_derivMatrix_mulVec`, `hermiteLeftOp`,
   `hermiteRightOp`, `one_sub_hermiteLeftOp_eq_sum`, `one_add_hermiteRightOp_eq_sum`,
   `hermite_timestep_iff_one_sub_mulVec`, `scaledStateDeriv`,
@@ -72,7 +69,7 @@ Hermite basis polynomials formalized in `HermiteInterpolation.lean`):
   `sum_sq_eq_of_const_hermite_step_skewSymm`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open scoped Matrix Nat Polynomial
@@ -91,13 +88,13 @@ def complexToRealVec (ι : Type*) : (ι → ℂ) ≃ₗ[ℝ] (ι ⊕ ι → ℝ)
   right_inv _ := by ext (i | i) <;> rfl
 /-- Definitional expansion of `complexToRealVec`. -/
 theorem complexToRealVec_def (ι : Type*) (ψ : ι → ℂ) :
-    complexToRealVec ι ψ = Sum.elim (fun i ↦ (ψ i).re) (fun i ↦ (ψ i).im) := rfl
+    complexToRealVec ι ψ = Sum.elim (fun i ↦ (ψ i).re) (fun i ↦ (ψ i).im) := by rfl
 @[simp, grind =] theorem complexToRealVec_apply_inl {ι : Type*} (ψ : ι → ℂ) (i : ι) :
-    complexToRealVec ι ψ (Sum.inl i) = (ψ i).re := rfl
+    complexToRealVec ι ψ (Sum.inl i) = (ψ i).re := by rfl
 @[simp, grind =] theorem complexToRealVec_apply_inr {ι : Type*} (ψ : ι → ℂ) (i : ι) :
-    complexToRealVec ι ψ (Sum.inr i) = (ψ i).im := rfl
+    complexToRealVec ι ψ (Sum.inr i) = (ψ i).im := by rfl
 @[simp, grind =] theorem complexToRealVec_symm_apply {ι : Type*} (w : ι ⊕ ι → ℝ) (i : ι) :
-    (complexToRealVec ι).symm w i = ⟨w (Sum.inl i), w (Sum.inr i)⟩ := rfl
+    (complexToRealVec ι).symm w i = ⟨w (Sum.inl i), w (Sum.inr i)⟩ := by rfl
 /-- Euclidean squared-norm preservation under `complexToRealVec`. -/
 theorem sum_sq_complexToRealVec {ι : Type*} [Fintype ι] (ψ : ι → ℂ) :
     ∑ k : ι ⊕ ι, (complexToRealVec ι ψ k) ^ 2 = ∑ i : ι, Complex.normSq (ψ i) := by
@@ -152,15 +149,15 @@ def realSchrodingerMatrix {ι : Type*} (H : Matrix ι ι ℂ) : Matrix (ι ⊕ �
 /-- Definitional expansion of `realSchrodingerMatrix`. -/
 theorem realSchrodingerMatrix_def {ι : Type*} (H : Matrix ι ι ℂ) :
     realSchrodingerMatrix H = Matrix.fromBlocks (H.map Complex.im) (H.map Complex.re)
-      (-H.map Complex.re) (H.map Complex.im) := rfl
+      (-H.map Complex.re) (H.map Complex.im) := by rfl
 @[simp, grind =] theorem realSchrodingerMatrix_inl_inl {ι : Type*} (H : Matrix ι ι ℂ) (i j : ι) :
-    realSchrodingerMatrix H (Sum.inl i) (Sum.inl j) = (H i j).im := rfl
+    realSchrodingerMatrix H (Sum.inl i) (Sum.inl j) = (H i j).im := by rfl
 @[simp, grind =] theorem realSchrodingerMatrix_inl_inr {ι : Type*} (H : Matrix ι ι ℂ) (i j : ι) :
-    realSchrodingerMatrix H (Sum.inl i) (Sum.inr j) = (H i j).re := rfl
+    realSchrodingerMatrix H (Sum.inl i) (Sum.inr j) = (H i j).re := by rfl
 @[simp, grind =] theorem realSchrodingerMatrix_inr_inl {ι : Type*} (H : Matrix ι ι ℂ) (i j : ι) :
-    realSchrodingerMatrix H (Sum.inr i) (Sum.inl j) = -(H i j).re := rfl
+    realSchrodingerMatrix H (Sum.inr i) (Sum.inl j) = -(H i j).re := by rfl
 @[simp, grind =] theorem realSchrodingerMatrix_inr_inr {ι : Type*} (H : Matrix ι ι ℂ) (i j : ι) :
-    realSchrodingerMatrix H (Sum.inr i) (Sum.inr j) = (H i j).im := rfl
+    realSchrodingerMatrix H (Sum.inr i) (Sum.inr j) = (H i j).im := by rfl
 private lemma realSchrodingerMatrix_eq_realBlockOfComplex {ι : Type*} (H : Matrix ι ι ℂ) :
     realSchrodingerMatrix H = realBlockOfComplex ((-Complex.I) • H) := by
   ext (i | i) (j | j) <;> simp [realBlockOfComplex]
@@ -225,21 +222,22 @@ def IsRealLinearODEOn {α : Type*} [Fintype α] (A : ℝ → Matrix α α ℝ) (
     (S : Set ℝ) : Prop := ∀ t ∈ S, HasDerivAt w (A t *ᵥ w t) t
 /-- Definitional expansion of `IsRealLinearODEOn`. -/
 theorem isRealLinearODEOn_def {α : Type*} [Fintype α] (A : ℝ → Matrix α α ℝ) (w : ℝ → (α → ℝ))
-    (S : Set ℝ) : IsRealLinearODEOn A w S = ∀ t ∈ S, HasDerivAt w (A t *ᵥ w t) t := rfl
-@[simp, grind =] theorem isRealLinearODEOn_iff {α : Type*} [Fintype α] (A : ℝ → Matrix α α ℝ)
+    (S : Set ℝ) : IsRealLinearODEOn A w S = ∀ t ∈ S, HasDerivAt w (A t *ᵥ w t) t := by rfl
+@[grind =] theorem isRealLinearODEOn_iff {α : Type*} [Fintype α] (A : ℝ → Matrix α α ℝ)
     (w : ℝ → (α → ℝ)) (S : Set ℝ) :
-    IsRealLinearODEOn A w S ↔ ∀ t ∈ S, HasDerivAt w (A t *ᵥ w t) t := Iff.rfl
+    IsRealLinearODEOn A w S ↔ ∀ t ∈ S, HasDerivAt w (A t *ᵥ w t) t := by exact Iff.rfl
 /-- Global real variable-coefficient linear ODE `dw/dt = A(t) w(t)` for all `t : ℝ`. -/
 def IsRealLinearODE {α : Type*} [Fintype α] (A : ℝ → Matrix α α ℝ) (w : ℝ → (α → ℝ)) : Prop :=
   ∀ t, HasDerivAt w (A t *ᵥ w t) t
 /-- Definitional expansion of `IsRealLinearODE`. -/
 theorem isRealLinearODE_def {α : Type*} [Fintype α] (A : ℝ → Matrix α α ℝ) (w : ℝ → (α → ℝ)) :
-    IsRealLinearODE A w = ∀ t, HasDerivAt w (A t *ᵥ w t) t := rfl
-@[simp, grind =] theorem isRealLinearODE_iff {α : Type*} [Fintype α] (A : ℝ → Matrix α α ℝ)
-    (w : ℝ → (α → ℝ)) : IsRealLinearODE A w ↔ ∀ t, HasDerivAt w (A t *ᵥ w t) t := Iff.rfl
+    IsRealLinearODE A w = ∀ t, HasDerivAt w (A t *ᵥ w t) t := by rfl
+@[grind =] theorem isRealLinearODE_iff {α : Type*} [Fintype α] (A : ℝ → Matrix α α ℝ)
+    (w : ℝ → (α → ℝ)) : IsRealLinearODE A w ↔ ∀ t, HasDerivAt w (A t *ᵥ w t) t := by exact Iff.rfl
 /-- Real linear ODE evolution on `Set.univ` coincides with global evolution. -/
 theorem isRealLinearODEOn_univ_iff {α : Type*} [Fintype α] (A : ℝ → Matrix α α ℝ)
-    (w : ℝ → (α → ℝ)) : IsRealLinearODEOn A w Set.univ ↔ IsRealLinearODE A w := by simp
+    (w : ℝ → (α → ℝ)) : IsRealLinearODEOn A w Set.univ ↔ IsRealLinearODE A w := by
+  simp [isRealLinearODEOn_iff, isRealLinearODE_iff]
 /-- Global real linear ODE evolution restricts to any subset `S ⊆ ℝ`. -/
 theorem IsRealLinearODE.isRealLinearODEOn {α : Type*} [Fintype α] {A : ℝ → Matrix α α ℝ}
     {w : ℝ → (α → ℝ)} (h : IsRealLinearODE A w) (S : Set ℝ) : IsRealLinearODEOn A w S :=
@@ -332,7 +330,7 @@ theorem sum_sq_eq_of_isRealLinearODE {α : Type*} [Fintype α]
 /-- Equidistant time grid `t_n = n Δt` for uniform one-step time integration. -/
 def uniformGrid (Δt : ℝ) (n : ℕ) : ℝ := (n : ℝ) * Δt
 /-- Definitional expansion of `uniformGrid`. -/
-theorem uniformGrid_def (Δt : ℝ) (n : ℕ) : uniformGrid Δt n = (n : ℝ) * Δt := rfl
+theorem uniformGrid_def (Δt : ℝ) (n : ℕ) : uniformGrid Δt n = (n : ℝ) * Δt := by rfl
 @[simp, grind =] theorem uniformGrid_zero (Δt : ℝ) : uniformGrid Δt 0 = 0 := by
   simp [uniformGrid_def]
 @[simp, grind =] theorem uniformGrid_one (Δt : ℝ) : uniformGrid Δt 1 = Δt := by
@@ -349,33 +347,36 @@ end RealLinearODE
 
 /-! ### 2. Padé stability function, Birkhoff–Varga `A`-stability, and `L`-stability -/
 section Stability
+open PaperLib.NumericalAnalysis.Approximation (padeExpNum padeExpDenom coeff_padeExpNum
+  coeff_padeExpDenom natDegree_padeExpNum natDegree_padeExpDenom padeExpNum_ne_zero
+  padeExpDenom_ne_zero)
 /-- Numerator polynomial `p_{p,q}(z) ∈ ℂ[X]` of the `(p, q)` Hermite Runge–Kutta stability
 function. -/
-def hermiteStabilityNum (p q : ℕ) : ℂ[X] := (Polynomial.padeExpNum p q).map (algebraMap ℚ ℂ)
+def hermiteStabilityNum (p q : ℕ) : ℂ[X] := (padeExpNum p q).map (algebraMap ℚ ℂ)
 /-- Definitional expansion of `hermiteStabilityNum`. -/
 theorem hermiteStabilityNum_def (p q : ℕ) :
-    hermiteStabilityNum p q = (Polynomial.padeExpNum p q).map (algebraMap ℚ ℂ) := rfl
+    hermiteStabilityNum p q = (padeExpNum p q).map (algebraMap ℚ ℂ) := by rfl
 /-- Denominator polynomial `q_{p,q}(z) ∈ ℂ[X]` of the `(p, q)` Hermite Runge–Kutta stability
 function. -/
-def hermiteStabilityDenom (p q : ℕ) : ℂ[X] := (Polynomial.padeExpDenom p q).map (algebraMap ℚ ℂ)
+def hermiteStabilityDenom (p q : ℕ) : ℂ[X] := (padeExpDenom p q).map (algebraMap ℚ ℂ)
 /-- Definitional expansion of `hermiteStabilityDenom`. -/
 theorem hermiteStabilityDenom_def (p q : ℕ) :
-    hermiteStabilityDenom p q = (Polynomial.padeExpDenom p q).map (algebraMap ℚ ℂ) := rfl
+    hermiteStabilityDenom p q = (padeExpDenom p q).map (algebraMap ℚ ℂ) := by rfl
 /-- Rational stability function `R_{p,q}(z) = p_{p,q}(z) / q_{p,q}(z)` on `ℂ`. -/
 def hermiteStabilityFun (p q : ℕ) (z : ℂ) : ℂ :=
   (hermiteStabilityNum p q).eval z / (hermiteStabilityDenom p q).eval z
 /-- Definitional expansion of `hermiteStabilityFun`. -/
 theorem hermiteStabilityFun_def (p q : ℕ) (z : ℂ) :
     hermiteStabilityFun p q z =
-      (hermiteStabilityNum p q).eval z / (hermiteStabilityDenom p q).eval z := rfl
+      (hermiteStabilityNum p q).eval z / (hermiteStabilityDenom p q).eval z := by rfl
 @[simp, grind =] theorem coeff_hermiteStabilityNum (p q j : ℕ) :
     (hermiteStabilityNum p q).coeff j = ((hermiteCoeff p q j / (j ! : ℝ) : ℝ) : ℂ) := by
-  rw [hermiteStabilityNum_def, Polynomial.coeff_map, Polynomial.coeff_padeExpNum,
+  rw [hermiteStabilityNum_def, Polynomial.coeff_map, coeff_padeExpNum,
     hermiteCoeff_div_factorial_eq_padeExpOmega]; simp
 @[simp, grind =] theorem coeff_hermiteStabilityDenom (p q j : ℕ) :
     (hermiteStabilityDenom p q).coeff j =
       (-1 : ℂ) ^ j * ((hermiteCoeff q p j / (j ! : ℝ) : ℝ) : ℂ) := by
-  rw [hermiteStabilityDenom_def, Polynomial.coeff_map, Polynomial.coeff_padeExpDenom,
+  rw [hermiteStabilityDenom_def, Polynomial.coeff_map, coeff_padeExpDenom,
     hermiteCoeff_div_factorial_eq_padeExpOmega]; simp
 @[simp] theorem eval_zero_hermiteStabilityNum (p q : ℕ) : (hermiteStabilityNum p q).eval 0 = 1 := by
   rw [← Polynomial.coeff_zero_eq_eval_zero, coeff_hermiteStabilityNum]; simp
@@ -387,17 +388,17 @@ theorem hermiteStabilityFun_def (p q : ℕ) (z : ℂ) :
 @[simp] theorem natDegree_hermiteStabilityNum (p q : ℕ) :
     (hermiteStabilityNum p q).natDegree = p := by
   rw [hermiteStabilityNum_def, Polynomial.natDegree_map_eq_of_injective
-    (algebraMap ℚ ℂ).injective, Polynomial.natDegree_padeExpNum]
+    (algebraMap ℚ ℂ).injective, natDegree_padeExpNum]
 @[simp] theorem natDegree_hermiteStabilityDenom (p q : ℕ) :
     (hermiteStabilityDenom p q).natDegree = q := by
   rw [hermiteStabilityDenom_def, Polynomial.natDegree_map_eq_of_injective
-    (algebraMap ℚ ℂ).injective, Polynomial.natDegree_padeExpDenom]
+    (algebraMap ℚ ℂ).injective, natDegree_padeExpDenom]
 /-- `hermiteStabilityNum p q` is never the zero polynomial. -/
 theorem hermiteStabilityNum_ne_zero (p q : ℕ) : hermiteStabilityNum p q ≠ 0 :=
-  Polynomial.map_ne_zero (Polynomial.padeExpNum_ne_zero p q)
+  Polynomial.map_ne_zero (padeExpNum_ne_zero p q)
 /-- `hermiteStabilityDenom p q` is never the zero polynomial. -/
 theorem hermiteStabilityDenom_ne_zero (p q : ℕ) : hermiteStabilityDenom p q ≠ 0 :=
-  Polynomial.map_ne_zero (Polynomial.padeExpDenom_ne_zero p q)
+  Polynomial.map_ne_zero (padeExpDenom_ne_zero p q)
 /-- On Dahlquist's scalar test equation `w'(t) = λ w(t)`, the `(p, q)` Hermite Runge–Kutta step
 reduces to `q_{p,q}(λ Δt) w_{n+1} = p_{p,q}(λ Δt) w_n`. -/
 theorem hermite_method_scalar_test_eq (p q : ℕ) (lam : ℂ) (Δt : ℝ) (w_curr w_next : ℂ) :
@@ -881,16 +882,16 @@ theorem norm_hermiteStabilityFun_lt_one_of_re_lt_zero {p : ℕ} {z : ℂ} (hp : 
 if and only if `p < q`. -/
 theorem tendsto_hermiteStabilityFun_cobounded_zero_iff (p q : ℕ) :
     Filter.Tendsto (hermiteStabilityFun p q) (Bornology.cobounded ℂ) (nhds 0) ↔ p < q := by
-  let Nr : ℝ[X] := (Polynomial.padeExpNum p q).map (algebraMap ℚ ℝ)
-  let Dr : ℝ[X] := (Polynomial.padeExpDenom p q).map (algebraMap ℚ ℝ)
-  have hNr0 : Nr ≠ 0 := Polynomial.map_ne_zero (Polynomial.padeExpNum_ne_zero p q)
-  have hDr0 : Dr ≠ 0 := Polynomial.map_ne_zero (Polynomial.padeExpDenom_ne_zero p q)
+  let Nr : ℝ[X] := (padeExpNum p q).map (algebraMap ℚ ℝ)
+  let Dr : ℝ[X] := (padeExpDenom p q).map (algebraMap ℚ ℝ)
+  have hNr0 : Nr ≠ 0 := Polynomial.map_ne_zero (padeExpNum_ne_zero p q)
+  have hDr0 : Dr ≠ 0 := Polynomial.map_ne_zero (padeExpDenom_ne_zero p q)
   have hN_deg : Nr.natDegree = p := by
     dsimp [Nr]; rw [Polynomial.natDegree_map_eq_of_injective (algebraMap ℚ ℝ).injective,
-      Polynomial.natDegree_padeExpNum]
+      natDegree_padeExpNum]
   have hD_deg : Dr.natDegree = q := by
     dsimp [Dr]; rw [Polynomial.natDegree_map_eq_of_injective (algebraMap ℚ ℝ).injective,
-      Polynomial.natDegree_padeExpDenom]
+      natDegree_padeExpDenom]
   have heq : hermiteStabilityFun p q =
       fun z : ℂ ↦ Polynomial.aeval z Nr / Polynomial.aeval z Dr := by
     ext z
@@ -1046,7 +1047,7 @@ def hermiteLeftOp {α : Type*} [Fintype α] [DecidableEq α] (p q : ℕ) (Δt : 
 theorem hermiteLeftOp_def {α : Type*} [Fintype α] [DecidableEq α] (p q : ℕ) (Δt : ℝ)
     (A_deriv : ℕ → Matrix α α ℝ) :
     hermiteLeftOp p q Δt A_deriv = -∑ j ∈ Finset.Icc 1 q,
-      ((-1 : ℝ) ^ j * (hermiteCoeff q p j / (j ! : ℝ)) * Δt ^ j) • derivMatrix A_deriv j := rfl
+      ((-1 : ℝ) ^ j * (hermiteCoeff q p j / (j ! : ℝ)) * Δt ^ j) • derivMatrix A_deriv j := by rfl
 /-- Explicit right Hermite Runge–Kutta timestepping operator `R_{n,p}`. -/
 def hermiteRightOp {α : Type*} [Fintype α] [DecidableEq α] (p q : ℕ) (Δt : ℝ)
     (A_deriv : ℕ → Matrix α α ℝ) : Matrix α α ℝ :=
@@ -1056,7 +1057,7 @@ def hermiteRightOp {α : Type*} [Fintype α] [DecidableEq α] (p q : ℕ) (Δt :
 theorem hermiteRightOp_def {α : Type*} [Fintype α] [DecidableEq α] (p q : ℕ) (Δt : ℝ)
     (A_deriv : ℕ → Matrix α α ℝ) :
     hermiteRightOp p q Δt A_deriv = ∑ j ∈ Finset.Icc 1 p,
-      ((hermiteCoeff p q j / (j ! : ℝ)) * Δt ^ j) • derivMatrix A_deriv j := rfl
+      ((hermiteCoeff p q j / (j ! : ℝ)) * Δt ^ j) • derivMatrix A_deriv j := by rfl
 /-- Transpose formula for `hermiteLeftOp`. -/
 theorem hermiteLeftOp_transpose {α : Type*} [Fintype α] [DecidableEq α] (p q : ℕ) (Δt : ℝ)
     (A_deriv : ℕ → Matrix α α ℝ) :
@@ -1177,9 +1178,9 @@ def constMatrixDeriv {α R : Type*} [Zero R] (A_d : Matrix α α R) : ℕ → Ma
   | 0 => A_d
   | _ + 1 => 0
 @[simp, grind =] theorem constMatrixDeriv_zero {α R : Type*} [Zero R] (A_d : Matrix α α R) :
-    constMatrixDeriv A_d 0 = A_d := rfl
+    constMatrixDeriv A_d 0 = A_d := by rfl
 @[simp, grind =] theorem constMatrixDeriv_succ {α R : Type*} [Zero R] (A_d : Matrix α α R) (k : ℕ) :
-    constMatrixDeriv A_d (k + 1) = 0 := rfl
+    constMatrixDeriv A_d (k + 1) = 0 := by rfl
 /-- For a time-independent matrix `A_d`, `derivMatrix (constMatrixDeriv A_d) j = A_d ^ j`. -/
 @[simp, grind =] theorem derivMatrix_constMatrixDeriv {α R : Type*} [Fintype α] [DecidableEq α]
     [Semiring R] (A_d : Matrix α α R) (j : ℕ) :
@@ -1208,7 +1209,7 @@ theorem diagDriftPreconditionerInv_def {ι : Type*} [DecidableEq ι] (p : ℕ) (
       let invD : ι → ℂ := fun i ↦ ((hermiteStabilityDenom p p).eval (-Complex.I * Δt * d i))⁻¹
       Matrix.fromBlocks (Matrix.diagonal fun i ↦ (invD i).re)
         (-Matrix.diagonal fun i ↦ (invD i).im)
-        (Matrix.diagonal fun i ↦ (invD i).im) (Matrix.diagonal fun i ↦ (invD i).re) := rfl
+        (Matrix.diagonal fun i ↦ (invD i).im) (Matrix.diagonal fun i ↦ (invD i).re) := by rfl
 private lemma diagDriftPreconditioner_eq_realBlock {ι : Type*} [Fintype ι] [DecidableEq ι]
     (p : ℕ) (Δt : ℝ) (d : ι → ℝ) :
     1 - hermiteLeftOp p p Δt

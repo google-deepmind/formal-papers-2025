@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Youngjun Song, Youngsik Hwang, Jonghun Lee,
    Heechang Lee, Dong-Young Lim, "DGSAM: Domain Generalization via Individual Sharpness-Aware
-   Minimization", arXiv:2503.23430 (v1), https://arxiv.org/abs/2503.23430. Original paper
+   Minimization", arXiv:2503.23430 (v2), https://arxiv.org/abs/2503.23430. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 Formalization of Appendix D.1 (`def:subsampling`, `ass:smoothness`, `ass:ER`, `cor:ER`, and
 `Eq:young_ineq_1`–`Eq:young_ineq_4`) of Song, Hwang, Lee, Lee, and Lim,
-*DGSAM: Domain Generalization via Individual Sharpness-Aware Minimization*, `arXiv:2503.23430v1`:
+*DGSAM: Domain Generalization via Individual Sharpness-Aware Minimization*, `arXiv:2503.23430v2`:
 Young's and Cauchy–Schwarz inequalities, two-level domain-wise subsampling and permutation symmetry,
 equal-domain-size indicator sampling (`v_i^Q`), batch `L`-smoothness (`BatchLSmooth`), Expected
 Residual (`ExpectedResidual`), repaired `Corollary \ref{cor:ER}`, and witnesses.

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laurenţiu Leuştean, Dafina Trufaş,
-   "Matching logic -- a new axiomatization", arXiv:2506.13801 (v1),
-   https://arxiv.org/abs/2506.13801v1. Original paper copyright (c) 2025 the author(s), licensed
+   "Matching logic -- a new axiomatization", arXiv:2506.13801 (v3),
+   https://arxiv.org/abs/2506.13801v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -13,11 +13,11 @@ module
 public import Papers.arxiv_2506_13801.Defs
 
 /-!
-# Theorems and Derived Rules in `ℋ` and Deductive Inclusion `𝒢ᶜ ≲ ℋ` (`arXiv:2506.13801v1`)
+# Theorems and Derived Rules in `ℋ` and Deductive Inclusion `𝒢ᶜ ≲ ℋ` (`arXiv:2506.13801v3`)
 
 Formalizes all propositional and first-order theorems and derived rules of the standard Hilbert
 proof system `ℋ` (`hCalculus`) for applicative matching logic from Laurenţiu Leuştean and Dafina
-Trufaş, *"Matching logic -- a new axiomatization"* (`arXiv:2506.13801v1`, Section 1.2), together
+Trufaş, *"Matching logic -- a new axiomatization"* (`arXiv:2506.13801v3`, Section 1.2), together
 with the deductive inclusion `gcCalculus.IsWeakerThan hCalculus`, proved under standard Lean
 axioms.
 

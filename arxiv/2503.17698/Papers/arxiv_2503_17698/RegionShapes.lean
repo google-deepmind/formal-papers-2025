@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from: Kai
    Liang, "Solving Tiling Enumeration Problems by Tensor Network Contractions", arXiv:2503.17698
-   (v1), https://arxiv.org/abs/2503.17698. Original paper copyright (c) 2026 the author(s),
+   (v4), https://arxiv.org/abs/2503.17698. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -16,7 +16,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Wang Tilings in Irregular Regions, Cylinders, and Tori
 
-This module formalizes Subsection 3.3 of `arXiv:2503.17698v1`, reducing Wang tiling enumeration
+This module formalizes Subsection 3.3 of `arXiv:2503.17698v4`, reducing Wang tiling enumeration
 on irregular planar regions, vertically and horizontally oriented `l × h` cylinders, and `l × h`
 tori to helicoid tensor network contractions under standard Lean axioms.
 
@@ -37,12 +37,12 @@ tori to helicoid tensor network contractions under standard Lean axioms.
 
 ## Source correspondence
 
-* `TilEnumbyTNC_prepv1.tex` (`arXiv:2503.17698v1`):
+* `TilEnumbyTNC_prepv1.tex` (`arXiv:2503.17698v4`):
   Subsection 3.3, Examples 3.1–3.3 (lines 809–968).
 
 ## Formalization Notes
 
-* In `arXiv:2503.17698v1`, Subsection 3.3, Example 3.3 (lines 963 and 967), the torus state tensor
+* In `arXiv:2503.17698v4`, Subsection 3.3, Example 3.3 (lines 963 and 967), the torus state tensor
   size is stated as `θ^2 σ^(2h)` (and `θ^(2l) σ^2` after transposition, claiming transposition
   shrinks the tensor when `σ^(2h - 2) > θ^(2l - 2)`). Because the helicoid circumference equals
   the horizontal width `l` while `h` is the layer count, the true frontier `Θ × Θ × (Fin l → S × S)`

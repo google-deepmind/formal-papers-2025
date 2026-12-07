@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giacomo Albi, Giacomo Dimarco, Federica
    Ferrarese, Lorenzo Pareschi, "Robust feedback control of collisional plasma dynamics in
-   presence of uncertainties", arXiv:2505.19992 (v1), https://arxiv.org/abs/2505.19992. Original
+   presence of uncertainties", arXiv:2505.19992 (v2), https://arxiv.org/abs/2505.19992. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Probability.Moments.Variance
 Formalization of the Poisson field relation (`\eqref{eq:Poisson}`), the stochastic collocation
 framework in Section 2.2 (`\label{sec:num_methods}`), and the spectral collocation accuracy
 diagnostic (`\eqref{eq:error}`) from Albi, Dimarco, Ferrarese, and Pareschi
-(`arXiv:2505.19992v1`):
+(`arXiv:2505.19992v2`):
 
 1. **Electrostatic Poisson coupling**: continuous potential/field relation `E = -∇_x φ` and
    `-Δ_x φ = ρ - 1`, proving Gauss's divergence law `div E = ρ - 1`.
@@ -56,7 +56,7 @@ diagnostic (`\eqref{eq:error}`) from Albi, Dimarco, Ferrarese, and Pareschi
 
 ## Source correspondence
 
-* `ADFP.tex` (`arXiv:2505.19992v1`):
+* `ADFP.tex` (`arXiv:2505.19992v2`):
   `\eqref{eq:Poisson}` (`\label{sec:problem_setting}`), `\label{sec:num_methods}`
   (`\eqref{eq:mean}`–`\eqref{eq:var}`, `\ref{alg:MC_2}`), and `\eqref{eq:error}`
   (`\label{app:gauss_legendre}`).

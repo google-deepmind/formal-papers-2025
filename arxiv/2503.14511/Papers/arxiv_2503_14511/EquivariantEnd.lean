@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ramón H. Ruiz-Medina, Victor M. Lara-Gómez,
-   "Green relations over finite monoids of $G$-equivariant functions", arXiv:2503.14511v1,
-   https://arxiv.org/abs/2503.14511v1. Public domain dedication under CC0 1.0
+   "Green relations over finite monoids of $G$-equivariant functions", arXiv:2503.14511v2,
+   https://arxiv.org/abs/2503.14511v2. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -73,7 +73,7 @@ $\mathrm{End}_G(X)$ of $G$-equivariant self-maps of a $G$-set $X$ under standard
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2503.14511v1`), Sections 1 and 2:
+- `main.tex` (`arXiv:2503.14511v2`), Sections 1 and 2:
   - Section 1: definitions of $\mathrm{End}_G(X)$, $\mathrm{Aut}_G(X)$, $[H]$, $\mathcal{B}_H$,
     $\mathcal{B}_{[H]}$, $\ker(f)$, Green's relations, Lemma 1
     (`exists_equivariantEnd_apply_eq_iff`, `exists_bijective_equivariantEnd_apply_eq_iff`),

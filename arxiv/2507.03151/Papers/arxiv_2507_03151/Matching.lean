@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikhil S. Mande, Swagato Sanyal, Viktor
    Zamaraev, "Complexity of learning matchings and half graphs via edge queries",
-   arXiv:2507.03151 (v1), https://arxiv.org/abs/2507.03151. Original paper copyright (c) 2026
+   arXiv:2507.03151 (v2), https://arxiv.org/abs/2507.03151. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 # Query Complexity of Learning Matchings via Edge Queries
 
 This module formalizes Section 3 (`\label{sec:matching}`) and Theorem 1.1 (`\label{thm-matching}`)
-of Mande, Sanyal, and Zamaraev (`arXiv:2507.03151v1`) under standard Lean axioms, establishing
+of Mande, Sanyal, and Zamaraev (`arXiv:2507.03151v2`) under standard Lean axioms, establishing
 exact and asymptotically tight deterministic, randomized, and quantum edge-query complexities for
 learning hidden matchings $\mathcal{M}_n$.
 
@@ -59,7 +59,7 @@ learning hidden matchings $\mathcal{M}_n$.
 
 ## Source correspondence
 
-Anchored to `main-journal.tex` (`arXiv:2507.03151v1`):
+Anchored to `main-journal.tex` (`arXiv:2507.03151v2`):
 
 - Theorem 1.1 (`\label{thm-matching}`, lines 215–223): `thm_matching`.
 - Lemma 3.1 (`\label{lem:matchingub-det}`, lines 391–398): `matchingGreedyTree`,

@@ -29,7 +29,7 @@ import Papers.arxiv_2508_14736.LogLipschitz
 
 This module formalizes Remark 3.1 (lines 461–467) and the uniform compactness consequences of
 Proposition 3.2 (`\label{log lipschitz regularity}`) in Section 3 of *Borderline regularity in
-singular free boundary problems* (`arXiv:2508.14736v2`, `ASTU4-FINAL.tex`), under standard Lean
+singular free boundary problems* (`arXiv:2508.14736v1`, `ASTU4-FINAL.tex`), under standard Lean
 axioms.
 
 From the interior Log-Lipschitz bounds of `LogLipschitz`, we prove uniform equicontinuity and
@@ -57,7 +57,7 @@ Alt–Phillips functional uniformly in the singular exponent `γ ∈ (0, 1)` (in
 ## Source correspondence
 
 Corresponds to Section 3, Remark 3.1 (`lines 461–467`) and the compactness input to Section 4,
-Lemma 4.1 (`lines 527–541`) of `ASTU4-FINAL.tex` (`arXiv:2508.14736v2`).
+Lemma 4.1 (`lines 527–541`) of `ASTU4-FINAL.tex` (`arXiv:2508.14736v1`).
 
 ## Formalization notes
 

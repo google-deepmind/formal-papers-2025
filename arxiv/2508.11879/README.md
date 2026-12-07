@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2508.11879`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Hugh Dennin's *"Derivatives of padded Schubert polynomials through pipe dreams"* (`arXiv:2508.11879`). All declarations live in `namespace Papers.arxiv_2508_11879`, use canonical `Mathlib` and `PaperLib` carriers (`SymmInf`, `PipeDream`, `IsDominant`, `lehmerCode`, `coxeterLength`, `inversionFinset`, `codeDiagram`, `schubertPoly`, `LeftWeakLE`/`RightWeakLE`, `IsSl2Triple`, `MvPolynomial`), and compile with zero `sorry`s under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems and zero conjecture axioms.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Hugh Dennin's *"Derivatives of padded Schubert polynomia
 - **Title**: *Derivatives of padded Schubert polynomials through pipe dreams*
 - **Author(s)**: Hugh Dennin
 - **Copyright**: Copyright © 2025 Hugh Dennin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.11879 (`arXiv:2508.11879`); arXiv math.CO (2025)
+- **Source**: https://arxiv.org/abs/2508.11879 (`arXiv:2508.11879v1`); arXiv math.CO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

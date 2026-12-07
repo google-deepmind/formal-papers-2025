@@ -34,22 +34,20 @@ penalties for open-loop quantum optimal control.
   leakage penalty (`guardPenalty_eq_zero_iff`).
 
 ## Source correspondence
-Corresponds to Section 2 (`\label{sec:problem_description}`) of `arXiv:2505.09857`
-(`revised_manuscript.tex`):
-* `\label{eq:schrodinger}`, `\label{eq:schrodinger_with_parameters}`,
-  `\label{eq:drift_and_control_hamiltonians}`: `IsSchrodingerStateOn`, `IsSchrodingerState`,
+Corresponds to Section 2 of `arXiv:2505.09857` (`revised_manuscript.tex`):
+* Eqs. (1)–(3): `IsSchrodingerStateOn`, `IsSchrodingerState`,
   `hamiltonianWithControl`, `hamiltonianWithControl_isHermitian`,
   `sum_normSq_eq_of_isSchrodingerStateOn_Icc`, `sum_normSq_eq_of_isSchrodingerState`.
-* `\label{eq:dispersive_hamiltonian_model}`: `quditLoweringReal`, `quditLowering`,
+* Eq. (4): `quditLoweringReal`, `quditLowering`,
   `subsystemLowering`, `card_quditBasis`, `dispersiveDriftHamiltonian`,
   `dispersiveDriftHamiltonian_eq_diagonal`, `dispersiveDriftHamiltonian_isHermitian`.
-* `\label{eq:schrodinger_gate}`: `IsSchrodingerGateOn`, `IsSchrodingerGate`,
+* Eq. (5): `IsSchrodingerGateOn`, `IsSchrodingerGate`,
   `isSchrodingerGateOn_iff_forall_col`, `isSchrodingerGateOn_col_unit_iff`,
   `isSchrodingerGate_col_unit_iff`,
   `hasDerivAt_conjTranspose_mul_self_of_isSchrodingerGateOn`,
   `conjTranspose_mul_self_eq_of_isSchrodingerGateOn_Icc`,
   `conjTranspose_mul_self_eq_of_isSchrodingerGate`.
-* `\label{eq:fidelity}`, `\label{eq:infidelity}`, `\label{eq:generalized_infidelity}`:
+* Eqs. (6)–(8):
   `frobInner`, `frobNormSq`, `traceFidelity`, `traceFidelity_nonneg`, `traceFidelity_le_one`,
   `traceFidelity_self_eq_one`, `traceFidelity_eq_one_iff`,
   `traceFidelity_eq_zero_of_orthogonal_cols`, `convexOn_traceFidelity`,
@@ -58,14 +56,14 @@ Corresponds to Section 2 (`\label{sec:problem_description}`) of `arXiv:2505.0985
   `generalizedInfidelity_eq_traceInfidelity_of_isometry`, `generalizedInfidelity_nonneg`,
   `convexOn_generalizedInfidelity`, `generalizedInfidelity_eq_zero_iff`,
   `l2_opNorm_le_sqrt_frobNormSq`, `l2_opNorm_sq_le_frobNormSq`.
-* `\label{subsec:fidelity_error_analysis}`, `\label{eq:guard_penalty}`:
+* Section 2.4, Eq. (9):
   `generalizedInfidelity_smul_target_add`, `generalizedInfidelity_smul_target_add_le`,
   `traceInfidelity_le_frobNormSq_sub_phase_div`, `guardPenalty`,
   `im_frobInner_mul_eq_zero_of_isHermitian`, `re_frobInner_mul_nonneg`,
   `guardPenalty_diagonal_eq`, `guardPenalty_nonneg`, `guardPenalty_eq_zero_iff`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open scoped ComplexOrder InnerProductSpace Matrix
@@ -81,10 +79,10 @@ def hamiltonianWithControl (H_d : Matrix ι ι ℂ) (H_c : ℝ → P → Matrix 
     Matrix ι ι ℂ := H_d + H_c t θ
 /-- Definitional expansion of `hamiltonianWithControl`. -/
 theorem hamiltonianWithControl_def (H_d : Matrix ι ι ℂ) (H_c : ℝ → P → Matrix ι ι ℂ) (t : ℝ)
-    (θ : P) : hamiltonianWithControl H_d H_c t θ = H_d + H_c t θ := rfl
+    (θ : P) : hamiltonianWithControl H_d H_c t θ = H_d + H_c t θ := by rfl
 @[simp, grind =] theorem hamiltonianWithControl_apply (H_d : Matrix ι ι ℂ)
     (H_c : ℝ → P → Matrix ι ι ℂ) (t : ℝ) (θ : P) (i j : ι) :
-    hamiltonianWithControl H_d H_c t θ i j = H_d i j + H_c t θ i j := rfl
+    hamiltonianWithControl H_d H_c t θ i j = H_d i j + H_c t θ i j := by rfl
 /-- If `H_d` and `H_c t θ` are Hermitian, then `hamiltonianWithControl H_d H_c t θ` is Hermitian. -/
 theorem hamiltonianWithControl_isHermitian {H_d : Matrix ι ι ℂ} {H_c : ℝ → P → Matrix ι ι ℂ}
     {t : ℝ} {θ : P} (hd : H_d.IsHermitian) (hc : (H_c t θ).IsHermitian) :
@@ -98,21 +96,23 @@ def IsSchrodingerStateOn (H : ℝ → Matrix ι ι ℂ) (ψ : ℝ → (ι → �
   ∀ t ∈ S, HasDerivAt ψ ((-Complex.I) • (H t *ᵥ ψ t)) t
 /-- Definitional expansion of `IsSchrodingerStateOn`. -/
 theorem isSchrodingerStateOn_def (H : ℝ → Matrix ι ι ℂ) (ψ : ℝ → (ι → ℂ)) (S : Set ℝ) :
-    IsSchrodingerStateOn H ψ S = ∀ t ∈ S, HasDerivAt ψ ((-Complex.I) • (H t *ᵥ ψ t)) t := rfl
-@[simp, grind =] theorem isSchrodingerStateOn_iff (H : ℝ → Matrix ι ι ℂ) (ψ : ℝ → (ι → ℂ))
+    IsSchrodingerStateOn H ψ S = ∀ t ∈ S, HasDerivAt ψ ((-Complex.I) • (H t *ᵥ ψ t)) t := by rfl
+@[grind =] theorem isSchrodingerStateOn_iff (H : ℝ → Matrix ι ι ℂ) (ψ : ℝ → (ι → ℂ))
     (S : Set ℝ) :
-    IsSchrodingerStateOn H ψ S ↔ ∀ t ∈ S, HasDerivAt ψ ((-Complex.I) • (H t *ᵥ ψ t)) t := Iff.rfl
+    IsSchrodingerStateOn H ψ S ↔ ∀ t ∈ S, HasDerivAt ψ ((-Complex.I) • (H t *ᵥ ψ t)) t := by
+  exact Iff.rfl
 /-- Global closed-system Schrödinger state evolution `dψ/dt = -i H(t) ψ(t)` for all `t : ℝ`. -/
 def IsSchrodingerState (H : ℝ → Matrix ι ι ℂ) (ψ : ℝ → (ι → ℂ)) : Prop :=
   ∀ t, HasDerivAt ψ ((-Complex.I) • (H t *ᵥ ψ t)) t
 /-- Definitional expansion of `IsSchrodingerState`. -/
 theorem isSchrodingerState_def (H : ℝ → Matrix ι ι ℂ) (ψ : ℝ → (ι → ℂ)) :
-    IsSchrodingerState H ψ = ∀ t, HasDerivAt ψ ((-Complex.I) • (H t *ᵥ ψ t)) t := rfl
-@[simp, grind =] theorem isSchrodingerState_iff (H : ℝ → Matrix ι ι ℂ) (ψ : ℝ → (ι → ℂ)) :
-    IsSchrodingerState H ψ ↔ ∀ t, HasDerivAt ψ ((-Complex.I) • (H t *ᵥ ψ t)) t := Iff.rfl
+    IsSchrodingerState H ψ = ∀ t, HasDerivAt ψ ((-Complex.I) • (H t *ᵥ ψ t)) t := by rfl
+@[grind =] theorem isSchrodingerState_iff (H : ℝ → Matrix ι ι ℂ) (ψ : ℝ → (ι → ℂ)) :
+    IsSchrodingerState H ψ ↔ ∀ t, HasDerivAt ψ ((-Complex.I) • (H t *ᵥ ψ t)) t := by exact Iff.rfl
 /-- Schrödinger state evolution on `Set.univ` coincides with global Schrödinger state evolution. -/
 theorem isSchrodingerStateOn_univ_iff (H : ℝ → Matrix ι ι ℂ) (ψ : ℝ → (ι → ℂ)) :
-    IsSchrodingerStateOn H ψ Set.univ ↔ IsSchrodingerState H ψ := by simp
+    IsSchrodingerStateOn H ψ Set.univ ↔ IsSchrodingerState H ψ := by
+  simp [isSchrodingerStateOn_iff, isSchrodingerState_iff]
 /-- Global Schrödinger state evolution restricts to any time subset `S ⊆ ℝ`. -/
 theorem IsSchrodingerState.isSchrodingerStateOn {H : ℝ → Matrix ι ι ℂ} {ψ : ℝ → (ι → ℂ)}
     (h : IsSchrodingerState H ψ) (S : Set ℝ) : IsSchrodingerStateOn H ψ S := fun t _ ↦ h t
@@ -122,21 +122,23 @@ def IsSchrodingerGateOn (H : ℝ → Matrix ι ι ℂ) (U : ℝ → Matrix ι κ
   ∀ t ∈ S, HasDerivAt U ((-Complex.I) • (H t * U t)) t
 /-- Definitional expansion of `IsSchrodingerGateOn`. -/
 theorem isSchrodingerGateOn_def (H : ℝ → Matrix ι ι ℂ) (U : ℝ → Matrix ι κ ℂ) (S : Set ℝ) :
-    IsSchrodingerGateOn H U S = ∀ t ∈ S, HasDerivAt U ((-Complex.I) • (H t * U t)) t := rfl
-@[simp, grind =] theorem isSchrodingerGateOn_iff (H : ℝ → Matrix ι ι ℂ) (U : ℝ → Matrix ι κ ℂ)
+    IsSchrodingerGateOn H U S = ∀ t ∈ S, HasDerivAt U ((-Complex.I) • (H t * U t)) t := by rfl
+@[grind =] theorem isSchrodingerGateOn_iff (H : ℝ → Matrix ι ι ℂ) (U : ℝ → Matrix ι κ ℂ)
     (S : Set ℝ) :
-    IsSchrodingerGateOn H U S ↔ ∀ t ∈ S, HasDerivAt U ((-Complex.I) • (H t * U t)) t := Iff.rfl
+    IsSchrodingerGateOn H U S ↔ ∀ t ∈ S, HasDerivAt U ((-Complex.I) • (H t * U t)) t := by
+  exact Iff.rfl
 /-- Global closed-system Schrödinger gate evolution `dU/dt = -i H(t) U(t)` for all `t : ℝ`. -/
 def IsSchrodingerGate (H : ℝ → Matrix ι ι ℂ) (U : ℝ → Matrix ι κ ℂ) : Prop :=
   ∀ t, HasDerivAt U ((-Complex.I) • (H t * U t)) t
 /-- Definitional expansion of `IsSchrodingerGate`. -/
 theorem isSchrodingerGate_def (H : ℝ → Matrix ι ι ℂ) (U : ℝ → Matrix ι κ ℂ) :
-    IsSchrodingerGate H U = ∀ t, HasDerivAt U ((-Complex.I) • (H t * U t)) t := rfl
-@[simp, grind =] theorem isSchrodingerGate_iff (H : ℝ → Matrix ι ι ℂ) (U : ℝ → Matrix ι κ ℂ) :
-    IsSchrodingerGate H U ↔ ∀ t, HasDerivAt U ((-Complex.I) • (H t * U t)) t := Iff.rfl
+    IsSchrodingerGate H U = ∀ t, HasDerivAt U ((-Complex.I) • (H t * U t)) t := by rfl
+@[grind =] theorem isSchrodingerGate_iff (H : ℝ → Matrix ι ι ℂ) (U : ℝ → Matrix ι κ ℂ) :
+    IsSchrodingerGate H U ↔ ∀ t, HasDerivAt U ((-Complex.I) • (H t * U t)) t := by exact Iff.rfl
 /-- Schrödinger gate evolution on `Set.univ` coincides with global Schrödinger gate evolution. -/
 theorem isSchrodingerGateOn_univ_iff (H : ℝ → Matrix ι ι ℂ) (U : ℝ → Matrix ι κ ℂ) :
-    IsSchrodingerGateOn H U Set.univ ↔ IsSchrodingerGate H U := by simp
+    IsSchrodingerGateOn H U Set.univ ↔ IsSchrodingerGate H U := by
+  simp [isSchrodingerGateOn_iff, isSchrodingerGate_iff]
 /-- Global Schrödinger gate evolution restricts to any time subset `S ⊆ ℝ`. -/
 theorem IsSchrodingerGate.isSchrodingerGateOn {H : ℝ → Matrix ι ι ℂ} {U : ℝ → Matrix ι κ ℂ}
     (h : IsSchrodingerGate H U) (S : Set ℝ) : IsSchrodingerGateOn H U S := fun t _ ↦ h t
@@ -178,7 +180,8 @@ Schrödinger equation. -/
 theorem isSchrodingerGate_iff_forall_col [Finite κ] (H : ℝ → Matrix ι ι ℂ)
     (U : ℝ → Matrix ι κ ℂ) :
     IsSchrodingerGate H U ↔ ∀ j : κ, IsSchrodingerState H (fun t i ↦ U t i j) := by
-  rw [← isSchrodingerGateOn_univ_iff, isSchrodingerGateOn_iff_forall_col]; simp
+  rw [← isSchrodingerGateOn_univ_iff, isSchrodingerGateOn_iff_forall_col]
+  simp only [isSchrodingerStateOn_univ_iff]
 /-- State-to-state Schrödinger evolution on `S` is equivalent to single-column (`κ = Unit`, `E = 1`)
 gate evolution. -/
 theorem isSchrodingerGateOn_col_unit_iff (H : ℝ → Matrix ι ι ℂ) (ψ : ℝ → (ι → ℂ))
@@ -295,14 +298,14 @@ def quditLoweringReal (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦ if i.val + 1 = j.val then Real.sqrt (i.val + 1) else 0
 /-- Definitional expansion of `quditLoweringReal`. -/
 theorem quditLoweringReal_def (n : ℕ) : quditLoweringReal n =
-    Matrix.of fun i j ↦ if i.val + 1 = j.val then Real.sqrt (i.val + 1) else 0 := rfl
+    Matrix.of fun i j ↦ if i.val + 1 = j.val then Real.sqrt (i.val + 1) else 0 := by rfl
 @[simp, grind =] theorem quditLoweringReal_apply (n : ℕ) (i j : Fin n) :
-    quditLoweringReal n i j = if i.val + 1 = j.val then Real.sqrt (i.val + 1) else 0 := rfl
+    quditLoweringReal n i j = if i.val + 1 = j.val then Real.sqrt (i.val + 1) else 0 := by rfl
 /-- Complex `n × n` lowering operator `a` for a single `n`-level qudit. -/
 def quditLowering (n : ℕ) : Matrix (Fin n) (Fin n) ℂ := (quditLoweringReal n).map Complex.ofReal
 /-- Definitional expansion of `quditLowering`. -/
 theorem quditLowering_def (n : ℕ) :
-    quditLowering n = (quditLoweringReal n).map Complex.ofReal := rfl
+    quditLowering n = (quditLoweringReal n).map Complex.ofReal := by rfl
 @[simp, grind =] theorem quditLowering_apply (n : ℕ) (i j : Fin n) : quditLowering n i j =
     if i.val + 1 = j.val then ((Real.sqrt (i.val + 1) : ℝ) : ℂ) else 0 := by
   simp only [quditLowering_def, Matrix.map_apply, quditLoweringReal_apply]; split_ifs <;> simp
@@ -368,7 +371,7 @@ def subsystemLowering (n : ι → ℕ) (q : ι) : Matrix (∀ r, Fin (n r)) (∀
   Matrix.subsystemLift q (quditLowering (n q))
 /-- Definitional expansion of `subsystemLowering`. -/
 theorem subsystemLowering_def (n : ι → ℕ) (q : ι) :
-    subsystemLowering n q = Matrix.subsystemLift q (quditLowering (n q)) := rfl
+    subsystemLowering n q = Matrix.subsystemLift q (quditLowering (n q)) := by rfl
 @[simp, grind =] theorem subsystemLowering_apply (n : ι → ℕ) (q : ι) (σ τ : ∀ r, Fin (n r)) :
     subsystemLowering n q σ τ =
       if ∀ r, r ≠ q → σ r = τ r then quditLowering (n q) (σ q) (τ q) else 0 := by
@@ -432,7 +435,7 @@ theorem dispersiveDriftHamiltonian_def : dispersiveDriftHamiltonian n ω ξ ξ_c
         subsystemLowering n q * subsystemLowering n q) -
       ∑ p ∈ Finset.univ.filter (fun p ↦ q < p), (ξ_cross p q : ℂ) •
         (((subsystemLowering n p)ᴴ * subsystemLowering n p) *
-          ((subsystemLowering n q)ᴴ * subsystemLowering n q))) := rfl
+          ((subsystemLowering n q)ᴴ * subsystemLowering n q))) := by rfl
 /-- Exact diagonal eigenvalue representation of the dispersive transmon drift Hamiltonian. -/
 theorem dispersiveDriftHamiltonian_eq_diagonal : dispersiveDriftHamiltonian n ω ξ ξ_cross =
     Matrix.diagonal fun σ : ∀ q, Fin (n q) ↦
@@ -462,7 +465,7 @@ variable {m n : Type*} [Fintype m] [Fintype n]
 /-- Frobenius (Hilbert–Schmidt) inner product `⟨A, B⟩_F = Tr(Aᴴ B)` on complex `m × n` matrices. -/
 def frobInner (A B : Matrix m n ℂ) : ℂ := (Aᴴ * B).trace
 /-- Definitional expansion of `frobInner`. -/
-theorem frobInner_def (A B : Matrix m n ℂ) : frobInner A B = (Aᴴ * B).trace := rfl
+theorem frobInner_def (A B : Matrix m n ℂ) : frobInner A B = (Aᴴ * B).trace := by rfl
 /-- Entrywise expansion `⟨A, B⟩_F = ∑ i, ∑ j, conj(A_{i,j}) * B_{i,j}`. -/
 theorem frobInner_eq_sum (A B : Matrix m n ℂ) :
     frobInner A B = ∑ i, ∑ j, star (A i j) * B i j := by
@@ -495,7 +498,7 @@ theorem frobInner_smul_right (c : ℂ) (A B : Matrix m n ℂ) :
 def frobNormSq (A : Matrix m n ℂ) : ℝ := ∑ i, ∑ j, Complex.normSq (A i j)
 /-- Definitional expansion of `frobNormSq`. -/
 theorem frobNormSq_def (A : Matrix m n ℂ) :
-    frobNormSq A = ∑ i, ∑ j, Complex.normSq (A i j) := rfl
+    frobNormSq A = ∑ i, ∑ j, Complex.normSq (A i j) := by rfl
 @[simp] theorem frobNormSq_zero : frobNormSq (0 : Matrix m n ℂ) = 0 := by simp [frobNormSq_def]
 /-- The squared Frobenius norm is nonnegative. -/
 theorem frobNormSq_nonneg (A : Matrix m n ℂ) : 0 ≤ frobNormSq A :=
@@ -533,7 +536,7 @@ def traceFidelity (U U_target : Matrix m n ℂ) : ℝ :=
   Complex.normSq (frobInner U U_target) / ((Fintype.card n : ℝ) ^ 2)
 /-- Definitional expansion of `traceFidelity`. -/
 theorem traceFidelity_def (U U_target : Matrix m n ℂ) : traceFidelity U U_target =
-    Complex.normSq (frobInner U U_target) / ((Fintype.card n : ℝ) ^ 2) := rfl
+    Complex.normSq (frobInner U U_target) / ((Fintype.card n : ℝ) ^ 2) := by rfl
 /-- Trace fidelity is nonnegative for all matrices `U` and `U_target`. -/
 theorem traceFidelity_nonneg (U U_target : Matrix m n ℂ) :
     0 ≤ traceFidelity U U_target := div_nonneg (Complex.normSq_nonneg _) (sq_nonneg _)
@@ -571,7 +574,7 @@ theorem convexOn_traceFidelity (U_target : Matrix m n ℂ) :
 def traceInfidelity (U U_target : Matrix m n ℂ) : ℝ := 1 - traceFidelity U U_target
 /-- Definitional expansion of `traceInfidelity`. -/
 theorem traceInfidelity_def (U U_target : Matrix m n ℂ) :
-    traceInfidelity U U_target = 1 - traceFidelity U U_target := rfl
+    traceInfidelity U U_target = 1 - traceFidelity U U_target := by rfl
 /-- Trace infidelity `U ↦ traceInfidelity U U_target` is concave on `Matrix m n ℂ` over `ℝ`. -/
 theorem concaveOn_traceInfidelity (U_target : Matrix m n ℂ) :
     ConcaveOn ℝ Set.univ (fun U : Matrix m n ℂ ↦ traceInfidelity U U_target) :=
@@ -596,7 +599,7 @@ def generalizedInfidelity (U U_target : Matrix m n ℂ) : ℝ :=
   frobNormSq U / (Fintype.card n : ℝ) - traceFidelity U U_target
 /-- Definitional expansion of `generalizedInfidelity`. -/
 theorem generalizedInfidelity_def (U U_target : Matrix m n ℂ) : generalizedInfidelity U U_target =
-    frobNormSq U / (Fintype.card n : ℝ) - traceFidelity U U_target := rfl
+    frobNormSq U / (Fintype.card n : ℝ) - traceFidelity U U_target := by rfl
 /-- Generalized infidelity is nonnegative for every `U` whenever
 `frobNormSq U_target ≤ Fintype.card n`. -/
 theorem generalizedInfidelity_nonneg_of_frobNormSq_le {U U_target : Matrix m n ℂ}
@@ -825,7 +828,7 @@ def guardPenalty (T : ℝ) (W : Matrix m m ℂ) (U : ℝ → Matrix m n ℂ) : �
   T⁻¹ * ∫ t in (0 : ℝ)..T, (frobInner (U t) (W * U t)).re
 /-- Definitional expansion of `guardPenalty`. -/
 theorem guardPenalty_def (T : ℝ) (W : Matrix m m ℂ) (U : ℝ → Matrix m n ℂ) :
-    guardPenalty T W U = T⁻¹ * ∫ t in (0 : ℝ)..T, (frobInner (U t) (W * U t)).re := rfl
+    guardPenalty T W U = T⁻¹ * ∫ t in (0 : ℝ)..T, (frobInner (U t) (W * U t)).re := by rfl
 /-- When the guard weight matrix `W` is Hermitian, `⟨A, W A⟩_F` has zero imaginary part. -/
 theorem im_frobInner_mul_eq_zero_of_isHermitian {W : Matrix m m ℂ} (hW : W.IsHermitian)
     (A : Matrix m n ℂ) : (frobInner A (W * A)).im = 0 := by

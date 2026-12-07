@@ -617,10 +617,9 @@ theorem restrictLpToSet_mem_componentSpace_of_subset {n : ℕ} {μ : Measure (Fi
     with x hx1 hx2 hx3
   rw [hx1, hx2, hx3]
 
-/-- Hypotheses of Theorem 3 (`\label{thm:variable-alpert-bases}`, `main.tex` lines 323–327) on a
-variable collection $\{U_Q\}_{Q \in D}$ of finite subsets of $L^2_{\mathrm{loc}}(\mu)$: 1. $1 \in
-U_Q$ for every $Q \in D$. 2. $U_Q \subseteq U_{Q'}$ for every $Q \in D$ and every $Q' \in C(Q)$.
--/
+/-- Hypotheses of Theorem 3 (`main.tex` lines 323–327) on a variable collection
+$\{U_Q\}_{Q \in D}$ of finite subsets of $L^2_{\mathrm{loc}}(\mu)$: 1. $1 \in U_Q$ for every
+$Q \in D$. 2. $U_Q \subseteq U_{Q'}$ for every $Q \in D$ and every $Q' \in C(Q)$. -/
 structure IsVariableAlpertFamily {n : ℕ} (μ : Measure (Fin n → ℝ)) (D : Set (Set (Fin n → ℝ))) (U
     : Set (Fin n → ℝ) → Set ((Fin n → ℝ) → ℝ)) : Prop where
   finite : ∀ Q ∈ D, (U Q).Finite
@@ -688,7 +687,7 @@ theorem alpertProj_setIntegral_mul_eq_zero {n : ℕ} (μ : Measure (Fin n → �
   rw [← inner_restrictToLp _ hQcube.measurableSet (hploc.memLp_indicator_cube hQcube)]
   exact alpertProj_inner_restrictToLp_eq_zero μ D Q (U Q) (U Q) f hp
 
-/-- Theorem 3 orthogonality condition (`\label{thm:variable-alpert-bases}`, `main.tex` line 335):
+/-- Theorem 3 orthogonality condition (`main.tex` line 335):
 $\int_{\mathbb{R}^n} \triangle^\mu_{Q, U_Q, U_Q} f(x)\, p(x)\, d\mu(x) = 0$ for all $Q \in D$ and
 $p \in U_Q$. -/
 theorem alpertProj_integral_mul_eq_zero {n : ℕ} (μ : Measure (Fin n → ℝ)) {D : Set (Set (Fin n →
@@ -850,7 +849,7 @@ theorem variable_alpert_chained_telescoping {n : ℕ} {μ : Measure (Fin n → �
       (componentProj μ Sm1 (U Sm1) f)), ih, hrest]
     abel
 
-/-- Theorem 3 Telescoping Identity (`\label{thm:variable-alpert-bases}`, `main.tex` line 333): for
+/-- Theorem 3 Telescoping Identity (`main.tex` line 333): for
 $R = P^{(m)}(Q) \in \Gamma(Q)$ with $U_Q = U_R$, all intermediate difference projections vanish
 and $\mathbf{1}_Q \sum_{j=0}^{m-1} \triangle^\mu_{P^{(j+1)}(Q), U_{P^{(j+1)}(Q)},
 U_{P^{(j+1)}(Q)}} f = \mathbb{E}^\mu_{Q, U_Q} f - \mathbf{1}_Q \mathbb{E}^\mu_{R, U_R} f$. -/
@@ -976,8 +975,8 @@ theorem finite_between_cubes {n : ℕ} {D : Set (Set (Fin n → ℝ))} (hD : IsD
   rw [himg]
   exact (Finset.range m).finite_toSet.image _
 
-/-- Literal set-based Theorem 3 telescoping identity (`\label{thm:variable-alpert-bases}`,
-`main.tex` line 333): for $Q \subsetneqq R \in D$ with $U_Q = U_R$,
+/-- Literal set-based Theorem 3 telescoping identity (`main.tex` line 333): for
+$Q \subsetneqq R \in D$ with $U_Q = U_R$,
 $\mathbf{1}_Q \sum_{P : Q \subsetneqq P \subseteq R} \triangle^\mu_{P, U_P, U_P} f =
 \mathbb{E}^\mu_{Q, U_Q} f - \mathbf{1}_Q \mathbb{E}^\mu_{R, U_R} f$. -/
 theorem variable_alpert_telescoping_set {n : ℕ} {μ : Measure (Fin n → ℝ)}

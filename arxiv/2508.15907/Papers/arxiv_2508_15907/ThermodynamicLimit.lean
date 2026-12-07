@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arka Adhikari, Joscha Henheik, Marius Lemm,
    Tom Wessel, "Uniform-in-temperature locality estimates for weakly interacting quantum
-   systems", arXiv:2508.15907 (v1), https://arxiv.org/abs/2508.15907v1. Original paper copyright
+   systems", arXiv:2508.15907 (v2), https://arxiv.org/abs/2508.15907v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ Construction of the unique thermodynamic-limit Gibbs state `ω_{ℤ^D}^β` on th
 $C^*$-algebra `CStarAlgebra.QuasiLocalSpinAlgebra (Lattice D) (Fin q)` as the weak-* limit of
 finite-volume Gibbs states along `Λ ↗ ℤ^D`, together with thermodynamic-limit local
 indistinguishability (LI), decay of correlations (DoC), and the `(τ^{ℤ^D}, β)`-KMS property,
-formalizing items (i)–(iv) of the thermodynamic-limit corollary of `arXiv:2508.15907v1`
+formalizing items (i)–(iv) of the thermodynamic-limit corollary of `arXiv:2508.15907v2`
 (Section 2.2) under standard Lean axioms.
 
 ## Main declarations
@@ -49,7 +49,7 @@ formalizing items (i)–(iv) of the thermodynamic-limit corollary of `arXiv:2508
 
 ## Source correspondence
 
-Formalizes `arXiv:2508.15907v1`:
+Formalizes `arXiv:2508.15907v2`:
 * Section 2.2, Corollary (DoC and LI in the thermodynamic limit), items (i)–(iv).
 
 ## Formalization Notes
@@ -410,7 +410,7 @@ private lemma limitLocalState_compat {X Y : Finset (Lattice D)} (hXY : X ⊆ Y) 
   change limitLocalFun R h v hh hfb β Y (inclusion hXY A) = limitLocalFun R h v hh hfb β X A
   simp only [limitLocalFun, CStarAlgebra.embedLocalSpin_inclusion]
 
-/-- **Thermodynamic-limit Gibbs state `ω_{ℤ^D}^β`** (Corollary (ii), `arXiv:2508.15907v1`):
+/-- **Thermodynamic-limit Gibbs state `ω_{ℤ^D}^β`** (Corollary (ii), `arXiv:2508.15907v2`):
 the unique state on `CStarAlgebra.QuasiLocalSpinAlgebra (Lattice D) (Fin q)` obtained by extending
 the local limits `lim_{Λ ↗ ℤ^D} Tr[A ρ_Λ^β]` from `𝒜_loc` to the quasi-local $C^*$-algebra. -/
 noncomputable def thermodynamicLimitState :
@@ -544,7 +544,7 @@ variable [NeZero q] (R : ℕ)
   (hh : ∀ x, IsGappedOnSite (h x)) (hfb : IsRelFormBounded R h v (liA D q R))
   (β : ℝ) (hβ : 0 ≤ β)
 
-/-- **Thermodynamic-limit local indistinguishability** (Corollary (ii), `arXiv:2508.15907v1`):
+/-- **Thermodynamic-limit local indistinguishability** (Corollary (ii), `arXiv:2508.15907v2`):
 for every finite volume `Λ' ⊂ ℤ^D`, every `R`-connected `Y ⊆ Λ'`, and every `B ∈ LocalAlg Y q`,
 `|ω_{ℤ^D}^β(B) - Tr[B ρ_{Λ'}^β]| ≤ liC1 * ‖B‖ * exp(liC2 * |Y|) * exp(-d(Y, ℤ^D \ Λ') / liXi)`. -/
 theorem thermodynamicLimitState_LI (Λ' Y : Finset (Lattice D)) (hY : Y ⊆ Λ')
@@ -598,7 +598,7 @@ theorem thermodynamicLimitState_LI (Λ' Y : Finset (Lattice D)) (hY : Y ⊆ Λ')
         Matrix.trace_smul, smul_eq_mul, ← Z_def, mul_div_cancel_right₀ c (Z_ne_zero hh' hv Λ' β)]
     rw [h1, h2, sub_self, norm_zero]; positivity
 
-/-- **Thermodynamic-limit decay of correlations** (Corollary (iii), `arXiv:2508.15907v1`):
+/-- **Thermodynamic-limit decay of correlations** (Corollary (iii), `arXiv:2508.15907v2`):
 for all `R`-connected finite regions `X, Y ⊂ ℤ^D` and all `A ∈ LocalAlg X q`, `B ∈ LocalAlg Y q`,
 `|ω_{ℤ^D}^β(A B) - ω_{ℤ^D}^β(A) ω_{ℤ^D}^β(B)| ≤
   docC1 * ‖A‖ * ‖B‖ * exp(docC2 * (|X| + |Y|)) * exp(-d(X, Y) / docXi)`. -/
@@ -646,7 +646,7 @@ variable {D q : ℕ} [NeZero q] (R : ℕ)
   (β : ℝ) (hβ : 0 ≤ β)
 
 /-- **KMS property of the thermodynamic-limit Gibbs state** (Corollary (iv),
-`arXiv:2508.15907v1`): `thermodynamicLimitState` is a `(τ^{ℤ^D}, β)`-KMS state for the
+`arXiv:2508.15907v2`): `thermodynamicLimitState` is a `(τ^{ℤ^D}, β)`-KMS state for the
 thermodynamic-limit $C^*$-dynamics `infiniteVolumeAction`. -/
 theorem isKMSState_thermodynamicLimitState :
     (infiniteVolumeAction R h (fun x ↦ (hh x).isHermitian) v hfb.isHermitian
@@ -668,7 +668,7 @@ theorem isKMSState_thermodynamicLimitState :
     (tendsto_gibbsQuasiLocalState_of_exhaustion R h v hh hfb β hβ
       tendsto_latticeBall_zero_atTop)
 
-/-- Explicit-constant form of the **Thermodynamic-Limit Corollary** (`arXiv:2508.15907v1`,
+/-- Explicit-constant form of the **Thermodynamic-Limit Corollary** (`arXiv:2508.15907v2`,
 Section 2.2, items (i)–(iv)), bundling strong convergence of `τ_t^Λ` to `infiniteVolumeAction`,
 weak-* convergence of finite-volume Gibbs states to `thermodynamicLimitState`, thermodynamic-limit
 LI with `(liC1, liC2, liXi)`, thermodynamic-limit DoC with `(docC1, docC2, docXi)`, and the
@@ -709,7 +709,7 @@ theorem cor_thermodynamic_limit_explicit :
 
 end FixedParams
 
-/-- **Corollary (DoC and LI in the thermodynamic limit)** (`arXiv:2508.15907v1`, Section 2.2,
+/-- **Corollary (DoC and LI in the thermodynamic limit)** (`arXiv:2508.15907v2`, Section 2.2,
 items (i)–(iv)): under the conditions of `thm:DoC` and `thm:LI`, the finite-volume dynamics
 `τ_t^Λ` and finite-volume Gibbs states `ρ_Λ^β` converge along `Λ ↗ ℤ^D` (and hence along every
 exhausting sequence independently of the exhaustion) to a strongly continuous one-parameter

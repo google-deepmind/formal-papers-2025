@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaetano Agazzotti, Jean-Philippe Aguilar,
    "Fast and explicit European option pricing under tempered stable processes", arXiv:2510.01211
-   (v1), https://arxiv.org/abs/2510.01211. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2510.01211. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 # Double-Sided Tempered Stable Option Pricing: Unconditional Triple-Series Expansions
 
 Continuation of `OptionPricingSeries.lean` for Section 4 (`sections/4_option_pricing_ts.tex`,
-Propositions 4.3–4.5 and Remarks 6–7) of Agazzotti and Aguilar (`arXiv:2510.01211v1`) under
+Propositions 4.3–4.5 and Remarks 6–7) of Agazzotti and Aguilar (`arXiv:2510.01211v2`) under
 standard Lean axioms.
 
 Under `IsDiophantineBetaPair βPos βNeg`, the triple series over `(n₁, n₂, n₃) ∈ ℕ³` converges
@@ -1286,7 +1286,7 @@ theorem tsEURPrice_pos_moneyness_eq_tsum_triple
 /-! ### Part 5: Discrepancy witness for the extraneous outer `(-1)^{n₁} / n₁!` factor -/
 
 /-- **Compiled source discrepancy** (`sections/4_option_pricing_ts.tex`, lines 613, 645, 710;
-`sections/6_particular_cases.tex`, lines 18, 43; `arXiv:2510.01211v1`): Eq. `(4.13)` already
+`sections/6_particular_cases.tex`, lines 18, 43; `arXiv:2510.01211v2`): Eq. `(4.13)` already
 incorporates `(-1)^{n₁}/n₁!` inside `c_{\bm{n}}` on `c^{(1)} + c^{(2)}` while leaving `c^{(3)}`
 unmultiplied. Multiplying `c_{\bm{n}}` by an extra outer `(-1)^{n₁}/n₁!` corrupts the `n₁`-sum
 already on the `(n₂, n₃) = (0, 1)` fiber for every `0 < βNeg < 1` and `0 < x₂ < ubarLam`:

@@ -1,5 +1,7 @@
 # Extensions of the Standard Representation of the Braid Group to the Singular Braid Group (`arXiv:2504.09256v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete, `sorry`-free Lean 4 formalization under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) of Mohamad N. Nasser's paper *On extensions of the
 standard representation of the braid group to the Singular Braid group* (`arXiv:2504.09256v1`).

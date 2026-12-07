@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # NCF Gradient Flow Rate Estimates for Deep Homogeneous Networks (`rate_ineq`)
 
-Formalization of Lemma `\label{rate_ineq}` for $L > 2$ from Kumar & Haupt, `arXiv:2502.15952v1`.
+Formalization of Lemma `\label{rate_ineq}` for $L > 2$ from Kumar & Haupt, `arXiv:2502.15952v3`.
 
 ## Main declarations
 

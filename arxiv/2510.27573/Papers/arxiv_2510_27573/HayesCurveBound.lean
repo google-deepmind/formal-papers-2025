@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandra Kowalska, "Sárközy's theorem
-   in $\mathbf{F}_2[x]$", arXiv:2510.27573, https://arxiv.org/abs/2510.27573. Original paper
-   copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   in $\mathbf{F}_2[x]$", arXiv:2510.27573v1, https://arxiv.org/abs/2510.27573v1. Original paper
+   copyright (c) 2025 Aleksandra Kowalska, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import TauCeti.GroupTheory.FiniteAbelian.Duality
 # Hayes's Prime-Polynomial Exponential Sum Bound via Curve Riemann Hypothesis
 
 Unconditional proof of Hayes's exponential sum bound over irreducible polynomials in
-$\mathbf{F}_2[x]$ (`\label{grhlemma}` in Kowalska `arXiv:2510.27573`; Hayes 1966 Thm. 5.3 /
+$\mathbf{F}_2[x]$ (Lemma 6.2 in Kowalska `arXiv:2510.27573v1`; Hayes 1966 Thm. 5.3 /
 Lem. 7.1):
 
 1. **Artin/Galois zeta polynomial divisibility**:
@@ -34,10 +34,10 @@ Lem. 7.1):
 2. **Curve Riemann Hypothesis bound on ray-character trace sums**:
    `norm_eq_inv_sqrt_of_aeval_zetaPolynomial_eq_zero` yields `norm_monicTraceSum_rayWeight_le`.
 3. **Major-arc prime exponential sum bound**:
-   `hayes_prime_exp_sum_bound` (`\label{grhlemma}`).
+   `hayes_prime_exp_sum_bound` (Lemma 6.2).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators IntermediateField LaurentSeries Polynomial PowerSeries
 open TauCeti
@@ -711,7 +711,7 @@ private lemma rayLPoly_dvd_zeta {s : F2X} (hs : s ≠ 0) (ℓ : ℕ)
   exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_right
     (dvd_prod_of_mem _ (mem_erase.mpr ⟨hχ, mem_univ _⟩)) _) _
 
-/-- Curve Riemann Hypothesis bound on character trace sums (`\label{grhlemma}`): for $s \ne 0$,
+/-- Curve Riemann Hypothesis bound on character trace sums (Lemma 6.2): for $s \ne 0$,
 $\ell \in \mathbb{N}$, and any nontrivial character
 $\chi : \mathrm{RayGroup}(s, \ell) \to^* \mathbb{C}^\times$,
 $$ \left\| \sum_{\deg q \mid k} (\deg q)\, w_\chi(q)^{k / \deg q} \right\|
@@ -798,7 +798,7 @@ theorem norm_monicTraceSum_rayWeight_le {s : F2X} (hs : s ≠ 0) (ℓ : ℕ)
 
 end RayCompositumRH
 
-/-! ### 2. Hayes's Prime-Polynomial Exponential Sum Bound (`\label{grhlemma}`) -/
+/-! ### 2. Hayes's Prime-Polynomial Exponential Sum Bound (Lemma 6.2) -/
 
 section HayesBound
 
@@ -994,7 +994,7 @@ private lemma hayes_numeric_bound {k M D : ℕ} (hk : 1 ≤ k) (hM : M ≤ (k + 
       ring
     linarith
 
-/-- Lemma `\label{grhlemma}` (Hayes 1966 Theorem 5.3 / Lemma 7.1): for every $k \ge 1$,
+/-- Lemma 6.2 (Hayes 1966 Theorem 5.3 / Lemma 7.1): for every $k \ge 1$,
 coprime $u', s' \in \mathbf{F}_2[x]$ with $s' \ne 0$ and $\deg s' \le k / 2$, and
 $\eta' \in \mathbf{K}_\infty$ with $|\eta'|_\infty < 2^{-\deg s' - \lfloor k/2 \rfloor}$,
 $$ \left| \sum_{\deg f = k} \Lambda'(f)\, e\!\left(f\left(\frac{u'}{s'} + \eta'\right)\right)

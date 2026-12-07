@@ -418,10 +418,12 @@ theorem integral_simpleFunc_real_eq_sum_of_partition (μ : Measure T) [IsFiniteM
   have hsum := SimpleFunc.integral_eq_sum d hd_int
   have hpart := simpleLIntegral_eq_sum_of_partition (ConvexifyingOperator.id ℝ) μ hA_meas hA_disj
     hA_cov hvd
+  have hR : (isSimpleFunction_of_simpleFunc d).rangeToFinset = d.range :=
+    Finset.ext fun x ↦ by simp [IsSimpleFunction.mem_rangeToFinset_iff, SimpleFunc.mem_range]
   have heq : simpleLIntegral (ConvexifyingOperator.id ℝ) μ d =
       ∑ x ∈ d.range, μ.real (d ⁻¹' {x}) • x := by
-    rw [simpleLIntegral_eq_sum (ConvexifyingOperator.id ℝ) μ (isSimpleFunction_of_simpleFunc d)]
-    rfl
+    rw [simpleLIntegral_eq_sum (ConvexifyingOperator.id ℝ) μ (isSimpleFunction_of_simpleFunc d), hR]
+    simp [ConvexifyingOperator.id_apply]
   exact hsum.trans (heq.symm.trans (by simpa using hpart))
 
 /-- Distance between `simpleLIntegral`s of two simple maps is bounded by `∫ dist(s₁, s₂) dμ`. -/
@@ -450,8 +452,13 @@ theorem simpleLIntegral_id_eq_integral {E : Type*} [NormedAddCommGroup E] [Norme
     [CompleteSpace E] (μ : Measure T) {s : T → E} (hs : IsSimpleFunction s)
     (hint : Integrable (toSimpleFunc hs) μ) :
     simpleLIntegral (ConvexifyingOperator.id E) μ s = ∫ t, s t ∂μ := by
-  simpa using (simpleLIntegral_eq_sum (ConvexifyingOperator.id E) μ hs).trans
-    (SimpleFunc.integral_eq_sum (toSimpleFunc hs) hint).symm
+  have hR : hs.rangeToFinset = (toSimpleFunc hs).range :=
+    Finset.ext fun x ↦ by simp [IsSimpleFunction.mem_rangeToFinset_iff, SimpleFunc.mem_range]
+  have h1 := simpleLIntegral_eq_sum (ConvexifyingOperator.id E) μ hs
+  simp only [ConvexifyingOperator.id_apply, hR] at h1
+  have h2 := SimpleFunc.integral_eq_sum (toSimpleFunc hs) hint
+  simp only [coe_toSimpleFunc] at h2
+  exact h1.trans h2.symm
 
 end SimpleLIntegralLSpace
 

@@ -1,5 +1,7 @@
 # Quantum Circuits for Elementary Cellular Automata (`arXiv:2501.06648`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of Dmytro Fedoriaka, *Quantum Circuits for Elementary Cellular Automata* (`arXiv:2501.06648`).
 
 The formalization builds directly on the canonical quantum circuit model in `Cslib.Quantum` (`CslibFrontier.Computability.Circuit.Quantum.{Basic,Parallel}` and `CslibFrontier.Foundations.Quantum.Measurement`) and proves every claim of the paper — including full elementary `{1-qubit, CNOT}` circuit synthesis for the Section 3 reversibility lemma, all 22 explicit `O(N)` quantum circuits of Section 4 and Table 1, gate-count and gate-arity complexity bounds (Section 5.2), and the complete classification of all 256 Elementary Cellular Automata (ECA) rules for every lattice size $N \ge 4$ under both periodic and fixed boundary conditions (Sections 3 and 5.1).
@@ -9,7 +11,7 @@ The formalization builds directly on the canonical quantum circuit model in `Csl
 - **Title**: *Quantum Circuits for Elementary Cellular Automata*
 - **Author(s)**: Dmytro Fedoriaka
 - **Copyright**: Copyright © 2025 Dmytro Fedoriaka (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.06648 (`arXiv:2501.06648`)
+- **Source**: https://arxiv.org/abs/2501.06648 (`arXiv:2501.06648v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

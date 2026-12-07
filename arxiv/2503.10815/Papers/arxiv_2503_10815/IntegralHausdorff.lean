@@ -41,18 +41,18 @@ Akofor, *Set-valued metrics and generalized Hausdorff distances* (`arXiv:2503.10
 
 ## Source correspondence
 
-- `main.tex` (Section 3.2, lines 510–543):
-  - `lines 510–512` (`TopologicalSpace.pullback_quotientMetric_iff`)
-  - `lines 514–528` (`Metric.hausdorffDist_ofParam_eq`, `Metric.uniformParamDist`,
+- `SvMetricsGenHausDist.tex` (Section 3.2, lines 557–590):
+  - `Remark 3.8 (lines 557–559)` (`TopologicalSpace.pullback_quotientMetric_iff`)
+  - `lines 561–575` (`Metric.hausdorffDist_ofParam_eq`, `Metric.uniformParamDist`,
     `Metric.isMetricDist_uniformParamDist`)
-  - `\label{HDRrmk4}`, `\label{AvgHausDist}`, `\label{PracGHDistEq1}`
+  - `Remark 3.9 (HDRremark4)`, `Example 6 (AvgHausDist)`, `Eq. (3.4) (PracGHDistEq1)`
     (`Metric.lpWeightedHausdorffDist`, `Metric.isMetricDist_lpWeightedHausdorffDist`,
     `Metric.lpWeightedHausdorffDist_le_bounds`, `Metric.lpWeightedHausdorffDist_le_iSup_param`,
     `Metric.lpWeightedHausdorffDist_top_eq_hausdorffDist`,
     `Metric.lpWeightedHausdorffDist_real_gaussian_isMetricDist`)
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_10815
 
@@ -66,6 +66,7 @@ section QuotientPullback
 variable {X Y : Type*} [TopologicalSpace X]
 
 /-- Pull back a distance `d` on `indexedCloseds ℱ` along `unorderingQuotMap ℱ`. -/
+@[expose]
 def pullbackParamPseudometric (ℱ : Set (Y → X))
     (d : indexedCloseds ℱ → indexedCloseds ℱ → ℝ) (f g : ℱ) : ℝ :=
   d (unorderingQuotMap ℱ f) (unorderingQuotMap ℱ g)
@@ -77,6 +78,7 @@ theorem pullbackParamPseudometric_def (ℱ : Set (Y → X))
 
 /-- Descend a `q`-invariant distance `d'` on `ℱ` to `indexedCloseds ℱ` via right inverse of
 `unorderingQuotMap ℱ`. -/
+@[expose]
 noncomputable def quotientMetricOfParam (ℱ : Set (Y → X)) (d' : ℱ → ℱ → ℝ)
     (A B : indexedCloseds ℱ) : ℝ :=
   d' (Function.surjInv (surjective_unorderingQuotMap ℱ) A)
@@ -216,6 +218,7 @@ theorem hausdorffDist_ofParam_eq [Nonempty Y] {f g : Y → X}
   rw [h1, h2]
 
 /-- Uniform distance $d_u(f, g) := \sup_{y \in Y} d(f(y), g(y))$ (`line 527`). -/
+@[expose]
 noncomputable def uniformParamDist (f g : Y → X) : ℝ :=
   ⨆ y : Y, dist (f y) (g y)
 
@@ -291,6 +294,7 @@ section WeightedMeasure
 variable {X : Type*}
 
 /-- Globally weighted measure $\nu_\rho := \rho \, d\nu$ repairing `Example AvgHausDist`. -/
+@[expose]
 noncomputable def weightedMeasure [MeasurableSpace X] (ν : Measure X) (ρ : X → ℝ) : Measure X :=
   ν.withDensity fun x ↦ ENNReal.ofReal (ρ x)
 
@@ -300,6 +304,7 @@ theorem weightedMeasure_def [MeasurableSpace X] (ν : Measure X) (ρ : X → ℝ
 
 /-- Normalization factor $\Lambda(p) := \left(\int_X \rho(x)\,d\nu_x\right)^{1/p}$
 (`line 523`). -/
+@[expose]
 noncomputable def lpHausdorffWeight [MeasurableSpace X] (ν : Measure X) (ρ : X → ℝ)
     (p : ℝ) : ℝ :=
   ((weightedMeasure ν ρ Set.univ).toReal) ^ (1 / p)
@@ -341,6 +346,7 @@ for $1 \le p \le \infty$ (`p : ℝ≥0∞`),
 $d_{p, \nu}(A, B) := \left(\int_X |\mathrm{dist}(x, A) - \mathrm{dist}(x, B)|^p
 \rho(x)\,d\nu_x\right)^{1/p}$ (and $\mathrm{ess\,sup}_X |\mathrm{dist}(x, A) - \mathrm{dist}(x, B)|
 = d_H(A, B)$ at $p = \infty$). -/
+@[expose]
 noncomputable def lpWeightedHausdorffDist (ν : Measure X) (ρ : X → ℝ) (p : ℝ≥0∞)
     (A B : BoundedCloseds X) : ℝ :=
   (eLpNorm (fun x : X ↦ |infDist x (A : Set X) - infDist x B|) p (weightedMeasure ν ρ)).toReal
@@ -360,7 +366,8 @@ theorem lpWeightedHausdorffDist_nonneg (ν : Measure X) (ρ : X → ℝ) (p : �
 /-- Vanishing on the diagonal for `lpWeightedHausdorffDist`. -/
 theorem lpWeightedHausdorffDist_self (ν : Measure X) (ρ : X → ℝ) (p : ℝ≥0∞)
     (A : BoundedCloseds X) : lpWeightedHausdorffDist ν ρ p A A = 0 := by
-  simp [lpWeightedHausdorffDist]
+  rw [lpWeightedHausdorffDist_def ν ρ p A A]
+  simp
 
 /-- Symmetry of `lpWeightedHausdorffDist`. -/
 theorem lpWeightedHausdorffDist_comm (ν : Measure X) (ρ : X → ℝ) (p : ℝ≥0∞)
@@ -702,6 +709,7 @@ section MeasureTheoreticalFamily
 
 /-- Measure-theoretical symmetric-difference distance (`Question A`, `line 186`):
 $d_\mu(A, B) := \mu(\Delta(A, B))$ for a measure $\mu$ on $X$. -/
+@[expose]
 noncomputable def measureSymmDiffDist {X : Type*} [MeasurableSpace X] (μ : Measure X)
     (A B : Set X) : ℝ :=
   (μ (symmDiff A B)).toReal

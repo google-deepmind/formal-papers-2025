@@ -1,5 +1,7 @@
 # Optimal Bounds for Dissatisfaction in Perpetual Voting (`arXiv:2501.01969`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Optimal bounds for dissatisfaction in perpetual voting* by Alexander Kozachinskiy, Alexander Shen, and Tomasz Steifer (`arXiv:2501.01969`). Every compiled result in `main.tex` is formalized in `namespace Papers.arxiv_2501_01969` and verified unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of *Optimal bounds for dissatisfaction in perpetual voting*
 - **Title**: *Optimal bounds for dissatisfaction in perpetual voting*
 - **Author(s)**: Alexander Kozachinskiy, Alexander Shen, Tomasz Steifer
 - **Copyright**: Copyright © 2025 Alexander Kozachinskiy, Alexander Shen, Tomasz Steifer (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.01969 (`arXiv:2501.01969`)
+- **Source**: https://arxiv.org/abs/2501.01969 (`arXiv:2501.01969v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

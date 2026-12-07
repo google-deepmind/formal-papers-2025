@@ -40,12 +40,12 @@ bridging $\theta_k$ directly to the canonical `TauCeti.nesterovWeight`.
 * `Papers.arxiv_2505_11670.barEpsilon`: relaxation threshold $\bar{\epsilon}_N$
   (`eq:epsilon_bar`).
 * Monotonicity, asymptotic limits (`lem:theta_properties`), step-coefficient inequalities
-  (`adaNAG_step_coeff_mono`), and verified rational enclosures for `Table 3`.
+  (`adaNAG_step_coeff_mono`), and verified rational enclosures for `Table 6`.
 
 All theorems are proved under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -59,7 +59,7 @@ namespace Papers.arxiv_2505_11670
 def thetaSeq : ℕ → ℝ := TauCeti.nesterovWeight
 
 /-- Definitional unfolding of `thetaSeq`. -/
-theorem thetaSeq_def : thetaSeq = TauCeti.nesterovWeight := rfl
+theorem thetaSeq_def : thetaSeq = TauCeti.nesterovWeight := by rfl
 
 /-- `thetaSeq 0 = 1`. -/
 @[simp]
@@ -114,13 +114,13 @@ theorem tendsto_thetaSeq_atTop : Tendsto thetaSeq atTop atTop := by
 def alphaPos (k : ℕ) : ℝ := (1 - 1 / thetaSeq (k + 2)) / 2
 
 /-- Definitional unfolding of `alphaPos`. -/
-theorem alphaPos_def (k : ℕ) : alphaPos k = (1 - 1 / thetaSeq (k + 2)) / 2 := rfl
+theorem alphaPos_def (k : ℕ) : alphaPos k = (1 - 1 / thetaSeq (k + 2)) / 2 := by rfl
 
 /-- `tilde{alpha}_0 = (1 - 1 / thetaSeq 2) / 2` from `eq:A_B_AdaNAG`. -/
 def alphaTilde0 : ℝ := alphaPos 0
 
 /-- Definitional unfolding of `alphaTilde0`. -/
-theorem alphaTilde0_def : alphaTilde0 = (1 - 1 / thetaSeq 2) / 2 := rfl
+theorem alphaTilde0_def : alphaTilde0 = (1 - 1 / thetaSeq 2) / 2 := by rfl
 
 /-- AdaNAG parameter `alpha_k` from `eq:theta`. -/
 def alphaSeq : ℕ → ℝ
@@ -130,12 +130,12 @@ def alphaSeq : ℕ → ℝ
 
 /-- At `k + 1`, `alphaSeq (k + 1) = (1 - 1 / thetaSeq (k + 3)) / 2`. -/
 @[simp]
-theorem alphaSeq_succ (k : ℕ) : alphaSeq (k + 1) = (1 - 1 / thetaSeq (k + 3)) / 2 := rfl
+theorem alphaSeq_succ (k : ℕ) : alphaSeq (k + 1) = (1 - 1 / thetaSeq (k + 3)) / 2 := by rfl
 
 /-- Unfolding `alphaSeq 0` in terms of `alphaSeq 1, 2, 3`. -/
 theorem alphaSeq_zero_eq :
     alphaSeq 0 = (2 * thetaSeq 2 / (thetaSeq 2 - 1)) *
-      (1 / alphaSeq 3 + 1 / alphaSeq 2 ^ 2 - 1 / alphaSeq 1)⁻¹ := rfl
+      (1 / alphaSeq 3 + 1 / alphaSeq 2 ^ 2 - 1 / alphaSeq 1)⁻¹ := by rfl
 
 /-- `alphaPos` is strictly increasing. -/
 theorem alphaPos_strictMono : StrictMono alphaPos := by
@@ -176,7 +176,7 @@ theorem tendsto_alphaSeq_half : Tendsto alphaSeq atTop (𝓝 (1 / 2 : ℝ)) := b
   rw [← tendsto_add_atTop_iff_nat 1]
   simpa [alphaSeq_succ] using hshift
 
-/-! ### Explicit rational enclosures for `thetaSeq 1..5` and `Table 3` -/
+/-! ### Explicit rational enclosures for `thetaSeq 1..5` and `Table 6` -/
 
 private theorem sqrt_mem_Ioo {a b x : ℝ} (ha : 0 ≤ a) (hb : 0 < b)
     (h1 : a ^ 2 < x) (h2 : x < b ^ 2) :
@@ -341,7 +341,7 @@ def adaNAGConst : ℝ := alphaSeq 2 ^ 2 * alphaSeq 3 / (alphaSeq 3 + alphaSeq 2 
 
 /-- Definitional unfolding of `adaNAGConst`. -/
 theorem adaNAGConst_def :
-    adaNAGConst = alphaSeq 2 ^ 2 * alphaSeq 3 / (alphaSeq 3 + alphaSeq 2 ^ 2) := rfl
+    adaNAGConst = alphaSeq 2 ^ 2 * alphaSeq 3 / (alphaSeq 3 + alphaSeq 2 ^ 2) := by rfl
 
 /-- Rational enclosure `0.09131076 < adaNAGConst < 0.09131083`. -/
 theorem adaNAGConst_bounds : (0.09131076 : ℝ) < adaNAGConst ∧ adaNAGConst < 0.09131083 := by
@@ -390,7 +390,7 @@ def adaNAGR0 : ℝ :=
 /-- Definitional unfolding of `adaNAGR0`. -/
 theorem adaNAGR0_def :
     adaNAGR0 = (thetaSeq 3 * (thetaSeq 3 - 1) / thetaSeq 2) * (1 / alphaSeq 0) * adaNAGConst :=
-  rfl
+  by rfl
 
 /-- `0.42549 < adaNAGR0 < 0.4255` (`r₀ ≈ 0.4254988 < 0.4255`). -/
 theorem adaNAGR0_bounds : (0.42549 : ℝ) < adaNAGR0 ∧ adaNAGR0 < 0.4255 := by
@@ -478,7 +478,7 @@ def adaNAGA (k : ℕ) : ℝ := alphaSeq (k + 1) * thetaSeq (k + 3) * (thetaSeq (
 
 /-- Definitional unfolding of `adaNAGA`. -/
 theorem adaNAGA_def (k : ℕ) :
-    adaNAGA k = alphaSeq (k + 1) * thetaSeq (k + 3) * (thetaSeq (k + 3) - 1) := rfl
+    adaNAGA k = alphaSeq (k + 1) * thetaSeq (k + 3) * (thetaSeq (k + 3) - 1) := by rfl
 
 /-- Equivalent form `adaNAGA k = alphaSeq (k + 1) * thetaSeq (k + 2) ^ 2`. -/
 theorem adaNAGA_eq (k : ℕ) : adaNAGA k = alphaSeq (k + 1) * thetaSeq (k + 2) ^ 2 := by
@@ -496,12 +496,12 @@ def adaNAGB : ℕ → ℝ
 
 /-- At `k = 0`, `adaNAGB 0 = alphaTilde0 * alphaSeq 0 * thetaSeq 2 ^ 2`. -/
 @[simp]
-theorem adaNAGB_zero : adaNAGB 0 = alphaTilde0 * alphaSeq 0 * thetaSeq 2 ^ 2 := rfl
+theorem adaNAGB_zero : adaNAGB 0 = alphaTilde0 * alphaSeq 0 * thetaSeq 2 ^ 2 := by rfl
 
 /-- At `k + 1`, `adaNAGB (k + 1) = alphaSeq (k + 1) ^ 2 * thetaSeq (k + 3) ^ 2`. -/
 @[simp]
 theorem adaNAGB_succ (k : ℕ) :
-    adaNAGB (k + 1) = alphaSeq (k + 1) ^ 2 * thetaSeq (k + 3) ^ 2 := rfl
+    adaNAGB (k + 1) = alphaSeq (k + 1) ^ 2 * thetaSeq (k + 3) ^ 2 := by rfl
 
 /-- `0 < adaNAGB k` for all `k`. -/
 theorem adaNAGB_pos (k : ℕ) : 0 < adaNAGB k := by
@@ -523,8 +523,8 @@ theorem adaNAG_rho_eq_one (k : ℕ) :
   have ht1 : thetaSeq (k + 3) - 1 ≠ 0 := by
     have := one_lt_thetaSeq_of_pos (show 1 ≤ k + 3 by omega)
     linarith
-  have hA : adaNAGA k = alphaSeq (k + 1) * thetaSeq (k + 3) * (thetaSeq (k + 3) - 1) := rfl
-  have hB : adaNAGB (k + 1) = alphaSeq (k + 1) ^ 2 * thetaSeq (k + 3) ^ 2 := rfl
+  have hA : adaNAGA k = alphaSeq (k + 1) * thetaSeq (k + 3) * (thetaSeq (k + 3) - 1) := by rfl
+  have hB : adaNAGB (k + 1) = alphaSeq (k + 1) ^ 2 * thetaSeq (k + 3) ^ 2 := by rfl
   have hrel : 2 * alphaSeq (k + 1) = 1 - 1 / thetaSeq (k + 3) := by
     rw [alphaSeq_succ]
     ring
@@ -781,7 +781,7 @@ def barEpsilon (N : ℕ) : ℝ :=
 /-- Definitional unfolding of `barEpsilon`. -/
 theorem barEpsilon_def (N : ℕ) :
     barEpsilon N = (1 / alphaSeq 2 ^ 2 + 1 / alphaSeq 3 - 1 / alphaSeq N ^ 2) *
-      alphaSeq (N + 1) - 1 := rfl
+      alphaSeq (N + 1) - 1 := by rfl
 
 /-- Exact characterization of `barEpsilon N` via `adaNAGConst`:
 `α_N² α_{N+1} / (α_{N+1} + α_N² (1 + barEpsilon N)) = adaNAGConst`. -/

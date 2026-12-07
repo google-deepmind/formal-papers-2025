@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Gian Paolo Leonardi and Giacomo Vianello, "Stability of axial free-boundary hyperplanes in
-circular cones", arXiv:2502.21205, https://arxiv.org/abs/2502.21205 (DOI:
+circular cones", arXiv:2502.21205v3, https://arxiv.org/abs/2502.21205 (DOI:
 https://doi.org/10.1007/s00526-025-03145-9). Original paper copyright (c) 2025 the authors,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -12,7 +12,7 @@ original authors is implied. See README.md. -/
 public import Mathlib.Analysis.InnerProductSpace.NormDet
 
 /-!
-# Flow Jacobian Determinant and Remainder Decomposition (`arXiv:2502.21205`)
+# Flow Jacobian Determinant and Remainder Decomposition (`arXiv:2502.21205v3`)
 
 Linear-algebraic computation of the squared Jacobian determinant for the axial-cone deformation
 flow in `EuclideanSpace ℝ (Fin (d + 1)) → EuclideanSpace ℝ (Fin (d + 2))` and its algebraic
@@ -42,11 +42,12 @@ remainder decomposition.
 ## Source correspondence
 
 * `ArXiv_resub_14_09_25.tex`:
-  * `\label{eq:expr_de}`, `\label{eq:det}`:
+  * Section 3, Lemma 3.2 and Eqs. (3.5), (3.8) (`ArXiv_resub_14_09_25.tex:357, 376, 425`):
     `Papers.arxiv_2502_21205.det_gram_flowColumns`,
     `Papers.arxiv_2502_21205.normDet_sq_eq_of_columns`,
     `Papers.arxiv_2502_21205.clm_normDet_sq_eq_of_columns`.
-  * `\label{lem:J^2}`: `Papers.arxiv_2502_21205.jacobianRemainderExpr`,
+  * Section 3, proof of Lemma 3.1 (`ArXiv_resub_14_09_25.tex:399–416`):
+    `Papers.arxiv_2502_21205.jacobianRemainderExpr`,
     `Papers.arxiv_2502_21205.jacobianRemainderExpr_def`,
     `Papers.arxiv_2502_21205.jacobian_sq_decomp_eq`,
     `Papers.arxiv_2502_21205.normDet_sq_eq_one_add_two_alpha_add_sum_sq_add_remainder`,
@@ -57,7 +58,7 @@ remainder decomposition.
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix RealInnerProductSpace
 
@@ -241,8 +242,8 @@ theorem jacobianRemainderExpr_def {d : ℕ} (α' β' : Fin (d + 1) → ℝ) :
         2 * α' (Fin.last d) * ∑ i : Fin d, β' i.castSucc ^ 2 +
         β' (Fin.last d) ^ 2 * ∑ i : Fin d, α' i.castSucc ^ 2 -
         2 * (1 + α' (Fin.last d)) * β' (Fin.last d) *
-          ∑ i : Fin d, α' i.castSucc * β' i.castSucc :=
-  rfl
+          ∑ i : Fin d, α' i.castSucc * β' i.castSucc := by
+  rw [jacobianRemainderExpr]
 
 /-- Algebraic decomposition of the squared flow Jacobian into its leading quadratic terms plus
 `Papers.arxiv_2502_21205.jacobianRemainderExpr`. -/

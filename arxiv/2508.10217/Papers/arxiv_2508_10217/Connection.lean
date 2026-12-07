@@ -51,7 +51,7 @@ Ciss, and Diallo (`arXiv:2508.10217`).
 * Section 2 of Diatta, Ciss, and Diallo (`arXiv:2508.10217`):
   - Strict Walker characterization (`f = f(x, y)`):
     `leviCivitaConnection_dt_eq_zero_of_partialT_eq_zero`, `leviCivitaConnection_dt_eq_zero_iff`.
-  - `\label{eq2.2}`: `walkerChristoffelCLM`, `leviCivitaConnection_dt_dy`,
+  - Equation (2.2): `walkerChristoffelCLM`, `leviCivitaConnection_dt_dy`,
     `leviCivitaConnection_dx_dy`, `leviCivitaConnection_dy_dy`, and vanishing frame derivatives.
 
 ## Formalization Notes

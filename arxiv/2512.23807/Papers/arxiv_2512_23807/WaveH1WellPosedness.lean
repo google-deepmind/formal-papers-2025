@@ -3,7 +3,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Marco Zank, "A note on the space-time
 variational formulation for the wave equation with source term in $L^2(Q)$", arXiv:2512.23807
-(arXiv:2512.23807v1), https://arxiv.org/abs/2512.23807. Original paper copyright (c) 2026 Marco
+(arXiv:2512.23807v2), https://arxiv.org/abs/2512.23807. Original paper copyright (c) 2026 Marco
 Zank, licensed under Creative Commons Attribution 4.0 International (CC BY 4.0,
 https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -21,7 +21,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 
 This module formalizes the standard $H^1(Q)$ space-time variational well-posedness, stability,
 $H^1_{0;0,}(Q;\square)$ regularity, and temporal continuity theorems of Marco Zank
-(`arXiv:2512.23807v1`, Section 1, lines 64–74, and Section 3, lines 124–130):
+(`arXiv:2512.23807v2`, Section 1, lines 64–74, and Section 3, lines 124–130):
 
 1. **Spectral Duhamel synthesis (`exists_waveBox_solution_with_stability`)**: constructs for every
    source term $f \in L^2(Q)$ a solution $u \in H^1_{0;0,}(Q;\square)$ with $\square u = f$,
@@ -53,7 +53,7 @@ $H^1_{0;0,}(Q;\square)$ regularity, and temporal continuity theorems of Marco Za
 
 ## Source correspondence
 
-Corresponds to `zank.tex` (`arXiv:2512.23807v1`):
+Corresponds to `zank.tex` (`arXiv:2512.23807v2`):
 * Section 1, `zank:einf:VFH1`, `zank:einf:stab`, and temporal regularity (lines 64–74)
 * Section 3, regularity of `zank:einf:VFH1` solutions into $H^1_{0;0,}(Q;\square)$ (lines 124–130)
 

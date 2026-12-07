@@ -45,8 +45,7 @@ and (13) of Garner and Mirzendehdel (`arXiv:2502.04586v1`), proved under standar
 
 ## Source correspondence
 
-* `method.tex` (`arXiv:2502.04586v1`), lines 54–86 and 174
-  (`\label{eq:lap_stacking_non_parallel}`, Eqs. (5)–(7) and Eq. (13)).
+* `method.tex` (`arXiv:2502.04586v1`), lines 54–86 and 174 (Eqs. (5)–(7) and Eq. (13)).
 
 ## Formalization Notes
 

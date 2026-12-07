@@ -67,7 +67,7 @@ Section 5.4 (`a(n) = n^{-2}` and `a(n) = \chi_4(n) n^{-2}`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_12297
 
@@ -80,7 +80,7 @@ open scoped ArithmeticFunction.Moebius
 /-- The general Fejér--Dirichlet lift
 $\mathcal{T}_a(z) = \sum_{i=1}^{\infty} a(i)\, F(z,i) / i^2$.
 Since `fejerTerm z 0 = 0`, index `0` drops automatically. -/
-noncomputable def fdLift (a : ℕ → ℂ) (z : ℂ) : ℂ :=
+@[expose] noncomputable def fdLift (a : ℕ → ℂ) (z : ℂ) : ℂ :=
   ∑' i : ℕ, a i * fejerTerm z i
 
 /-- Definitional unfolding of `fdLift`. -/
@@ -425,11 +425,11 @@ theorem sum_divisors_log_eq_sigma_zero_mul_vonMangoldt {n : ℕ} (_hn : 1 ≤ n)
 /-! ### Section 5.4 Examples: Euler-Factor Design and Sample Numerics -/
 
 /-- Weight sequence $a_1(n) = n^{-2}$ for Example 1 (`a_1(0) = 0`). -/
-noncomputable def weightInvSq (n : ℕ) : ℂ :=
+@[expose] noncomputable def weightInvSq (n : ℕ) : ℂ :=
   if n = 0 then 0 else ((n : ℂ) ^ 2)⁻¹
 
 /-- Weight sequence $a_2(n) = \chi_4(n) n^{-2}$ for Example 2 (`a_2(0) = 0`). -/
-noncomputable def weightChi4InvSq (n : ℕ) : ℂ :=
+@[expose] noncomputable def weightChi4InvSq (n : ℕ) : ℂ :=
   if n = 0 then 0 else (ZMod.χ₄ n : ℂ) / (n : ℂ) ^ 2
 
 private noncomputable def weightInvSqAF : ArithmeticFunction ℂ :=
@@ -461,7 +461,7 @@ private lemma isMultiplicative_weightChi4InvSqAF : weightChi4InvSqAF.IsMultiplic
   ring
 
 /-- The primitive character mod 4 lifted to a complex `DirichletCharacter ℂ 4`. -/
-noncomputable def chi4Complex : DirichletCharacter ℂ 4 :=
+@[expose] noncomputable def chi4Complex : DirichletCharacter ℂ 4 :=
   ZMod.χ₄.ringHomComp (Int.castRingHom ℂ)
 
 @[simp] theorem chi4Complex_natCast (n : ℕ) : chi4Complex n = (ZMod.χ₄ n : ℂ) := rfl

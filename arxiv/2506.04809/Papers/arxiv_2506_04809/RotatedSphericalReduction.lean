@@ -22,19 +22,19 @@ reusing `RotatedSphereFrame`, `rotatedUnitVec`, `rotatedSpherePoint`,
 1. Latitude-circle distance invariance $R(\psi) = \sqrt{\rho^2 + a^2 - 2\rho a \cos\psi}$
    (`dispDist_rotatedSpherePoint`) and geometric inner-product decompositions
    (`inner_unitDir_rotatedUnitVec_eq_f0`, `inner_unitDir_obsNormal_eq`,
-   `inner_obsNormal_rotatedUnitVec_eq`, `\eqref{equ:azimuthal}`).
+   `inner_obsNormal_rotatedUnitVec_eq`, Eqs. (16a)-(16c), `Manuscript.tex:567-611`).
 2. Azimuthal Fourier moments (`azimuthalMoment0`, `azimuthalMomentC`, `azimuthalMomentS`),
    reduced 1D elevation integrals (`kirchhoffReducedIntegral`, `kirchhoffNormalReducedIntegral`),
    and literal outer-derivative formulations (`kirchhoffReducedOuterDeriv`,
-   `kirchhoffNormalReducedOuterDeriv`) for `\eqref{equ:kirchhoff:spherical}` and
-   `\eqref{equ:kirchhoff:normal:1}`.
+   `kirchhoffNormalReducedOuterDeriv`) for Eq. (14) (`Manuscript.tex:479-499`) and
+   Eq. (15) (`Manuscript.tex:501-563`).
 3. Exact azimuthal reduction identities `kirchhoffIntegrand_azimuthal_eq` and
    `kirchhoffNormalIntegrand_azimuthal_eq`.
 
 ## Formalization notes
 
-None for Section 2.3; see `Papers/arxiv_2506_04809/README.md` (`## Formalization Notes`) for
-discrepancies in Section 2.2 and Algorithms 4--5.
+None for Section 2.3; see `README.md` (`## Formalization Notes`) for discrepancies in Section 2.2
+and Algorithms 4--5.
 -/
 
 public section
@@ -87,7 +87,7 @@ theorem inner_e₃_rotatedUnitVec {x : E3} (F : RotatedSphereFrame x) (ψ γ : �
 
 /-- Distance invariance along latitude circles: for any azimuthal angle $\gamma \in \mathbb{R}$,
 $\|\mathbf{x} - \mathbf{x}_1(\psi, \gamma)\| = \sqrt{\rho^2 + a^2 - 2\rho a\cos\psi}$ is
-independent of $\gamma$ (`\eqref{equ:kirchhoff:spherical}`). -/
+independent of $\gamma$ (Eq. (14), `Manuscript.tex:479-499`). -/
 theorem dispDist_rotatedSpherePoint {x : E3} (F : RotatedSphereFrame x) (a ψ γ : ℝ) :
     dispDist x (rotatedSpherePoint F a ψ γ) = rotatedDist a F.ρ ψ := by
   rw [dispDist_apply, rotatedDist_def, ← Real.sqrt_sq (norm_nonneg _)]
@@ -103,7 +103,7 @@ theorem dispDist_rotatedSpherePoint {x : E3} (F : RotatedSphereFrame x) (a ψ γ
 /-! ### Geometric direction factors $f_0, f_1, f_2, f_3$ and azimuthal Fourier moments -/
 
 /-- Exact identity $\hat{\mathbf{r}}\cdot\hat{\mathbf{n}}_1 = f_0(\psi)$ in rotated spherical
-coordinates (`\eqref{equ:azimuthal}`). -/
+coordinates (Eqs. (16a)-(16c), `Manuscript.tex:567-611`). -/
 theorem inner_unitDir_rotatedUnitVec_eq_f0 {x : E3} (F : RotatedSphereFrame x) (a ψ γ : ℝ) :
     inner ℝ (unitDir x (rotatedSpherePoint F a ψ γ)) (rotatedUnitVec F ψ γ) =
       geomFactorF0 a F.ρ ψ := by
@@ -149,7 +149,7 @@ theorem inner_obsNormal_rotatedUnitVec_eq {x : E3} (F : RotatedSphereFrame x) (�
   ring
 
 /-- Zeroth azimuthal Fourier moment $Q_0(\psi, \tau) = \int_0^{2\pi} g(\psi, \gamma, \tau)\,d\gamma$
-(`\eqref{equ:azimuthal}`). -/
+(Eqs. (16a)-(16c), `Manuscript.tex:567-611`). -/
 def azimuthalMoment0 (g : ℝ → ℝ → ℝ → ℝ) (ψ τ : ℝ) : ℝ :=
   ∫ γ in (0 : ℝ)..(2 * Real.pi), g ψ γ τ
 
@@ -157,7 +157,7 @@ theorem azimuthalMoment0_def (g : ℝ → ℝ → ℝ → ℝ) (ψ τ : ℝ) :
     azimuthalMoment0 g ψ τ = ∫ γ in (0 : ℝ)..(2 * Real.pi), g ψ γ τ := by rfl
 
 /-- Cosine azimuthal Fourier moment $Q_C(\psi, \tau) = \int_0^{2\pi} g(\psi, \gamma, \tau)
-\cos\gamma\,d\gamma$ (`\eqref{equ:azimuthal}`). -/
+\cos\gamma\,d\gamma$ (Eqs. (16a)-(16c), `Manuscript.tex:567-611`). -/
 def azimuthalMomentC (g : ℝ → ℝ → ℝ → ℝ) (ψ τ : ℝ) : ℝ :=
   ∫ γ in (0 : ℝ)..(2 * Real.pi), g ψ γ τ * Real.cos γ
 
@@ -165,18 +165,17 @@ theorem azimuthalMomentC_def (g : ℝ → ℝ → ℝ → ℝ) (ψ τ : ℝ) :
     azimuthalMomentC g ψ τ = ∫ γ in (0 : ℝ)..(2 * Real.pi), g ψ γ τ * Real.cos γ := by rfl
 
 /-- Sine azimuthal Fourier moment $Q_S(\psi, \tau) = \int_0^{2\pi} g(\psi, \gamma, \tau)
-\sin\gamma\,d\gamma$ (`\eqref{equ:azimuthal}`). -/
+\sin\gamma\,d\gamma$ (Eqs. (16a)-(16c), `Manuscript.tex:567-611`). -/
 def azimuthalMomentS (g : ℝ → ℝ → ℝ → ℝ) (ψ τ : ℝ) : ℝ :=
   ∫ γ in (0 : ℝ)..(2 * Real.pi), g ψ γ τ * Real.sin γ
 
 theorem azimuthalMomentS_def (g : ℝ → ℝ → ℝ → ℝ) (ψ τ : ℝ) :
     azimuthalMomentS g ψ τ = ∫ γ in (0 : ℝ)..(2 * Real.pi), g ψ γ τ * Real.sin γ := by rfl
 
-/-! ### Reduced 1D elevation integrals (`\eqref{equ:kirchhoff:spherical}`,
-`\eqref{equ:kirchhoff:normal:1}`) -/
+/-! ### Reduced 1D elevation integrals (Eqs. (14)-(15), `Manuscript.tex:479-563`) -/
 
 /-- Reduced 1D elevation integral for the acoustic pressure $p(\mathbf{x}, t)$ in rotated
-spherical coordinates (`\eqref{equ:kirchhoff:spherical}`). -/
+spherical coordinates (Eq. (14), `Manuscript.tex:479-499`). -/
 def kirchhoffReducedIntegral (a c ρ : ℝ) (P₀ dP₀dt N₀ : ℝ → ℝ → ℝ) (t : ℝ) : ℝ :=
   (a ^ 2 / (4 * Real.pi)) *
     ∫ ψ in (0 : ℝ)..Real.pi,
@@ -195,7 +194,7 @@ theorem kirchhoffReducedIntegral_def (a c ρ : ℝ) (P₀ dP₀dt N₀ : ℝ →
            (f₀ / (R * c) * dP₀dt ψ τ + f₀ / R ^ 2 * P₀ ψ τ - N₀ ψ τ / R) * Real.sin ψ) := by rfl
 
 /-- Reduced 1D elevation integral for the normal derivative $\partial p(\mathbf{x}, t)/\partial n$
-in rotated spherical coordinates (`\eqref{equ:kirchhoff:normal:1}`). -/
+in rotated spherical coordinates (Eq. (15), `Manuscript.tex:501-563`). -/
 def kirchhoffNormalReducedIntegral (a c ρ nx ny nz : ℝ)
     (P₀ P_C P_S dP₀dt dP_Cdt dP_Sdt d2P₀dt2 d2P_Cdt2 d2P_Sdt2
      N₀ N_C N_S dN₀dt dN_Cdt dN_Sdt : ℝ → ℝ → ℝ) (t : ℝ) : ℝ :=
@@ -242,7 +241,7 @@ theorem kirchhoffNormalReducedIntegral_def (a c ρ nx ny nz : ℝ)
              1 / R ^ 2 * Nlin) * Real.sin ψ) := by rfl
 
 /-- Reduced 1D elevation integral for the acoustic pressure $p(\mathbf{x}, t)$ with the outer
-temporal derivative $\partial / \partial t$ matching `\eqref{equ:kirchhoff:spherical}`. -/
+temporal derivative $\partial / \partial t$ matching Eq. (14) (`Manuscript.tex:479-499`). -/
 def kirchhoffReducedOuterDeriv (a c ρ : ℝ) (P₀ N₀ : ℝ → ℝ → ℝ) (t : ℝ) : ℝ :=
   (a ^ 2 / (4 * Real.pi)) *
     (deriv (fun s : ℝ ↦
@@ -266,7 +265,7 @@ theorem kirchhoffReducedOuterDeriv_def (a c ρ : ℝ) (P₀ N₀ : ℝ → ℝ �
 
 /-- Reduced 1D elevation integral for $\partial p(\mathbf{x}, t)/\partial n$ with outer
 temporal derivatives $\partial^2 / \partial t^2$ and $\partial / \partial t$ matching all seven
-terms of `\eqref{equ:kirchhoff:normal:1}`. -/
+terms of Eq. (15) (`Manuscript.tex:501-563`). -/
 def kirchhoffNormalReducedOuterDeriv (a c ρ nx ny nz : ℝ)
     (P₀ P_C P_S N₀ N_C N_S : ℝ → ℝ → ℝ) (t : ℝ) : ℝ :=
   let Plin (ψ τ : ℝ) := geomFactorF1 a ρ nx ψ * P_C ψ τ + geomFactorF2 a ρ ny ψ * P_S ψ τ +
@@ -316,7 +315,7 @@ theorem kirchhoffNormalReducedOuterDeriv_def (a c ρ nx ny nz : ℝ)
 
 /-- Azimuthal reduction theorem for the Kirchhoff--Helmholtz pressure integrand: integrating
 `kirchhoffIntegrand` over $\gamma \in [0, 2\pi]$ at fixed elevation $\psi$ yields the exact
-integrand of `\eqref{equ:kirchhoff:spherical}` in terms of $P_0, \dot{P}_0, N_0$. -/
+integrand of Eq. (14) (`Manuscript.tex:479-499`) in terms of $P_0, \dot{P}_0, N_0$. -/
 theorem kirchhoffIntegrand_azimuthal_eq {x : E3} (F : RotatedSphereFrame x) (a c ψ t : ℝ)
     {p dpdt dpdn : E3 → ℝ → ℝ}
     {pRot dpdtRot dpdnRot : ℝ → ℝ → ℝ → ℝ}
@@ -396,9 +395,9 @@ private lemma intervalIntegral_azimuthal_linComb (c₀ c₁ c₂ : ℝ) (g : ℝ
 
 /-- Azimuthal reduction theorem for the Kirchhoff--Helmholtz normal-derivative integrand:
 integrating `kirchhoffNormalIntegrand` over $\gamma \in [0, 2\pi]$ at fixed elevation $\psi$ yields
-the exact integrand of `\eqref{equ:kirchhoff:normal:1}` in terms of the azimuthal Fourier moments
-$P_0, P_C, P_S, \dot{P}_0, \dot{P}_C, \dot{P}_S, \ddot{P}_0, \ddot{P}_C, \ddot{P}_S, N_0, N_C, N_S,
-\dot{N}_0, \dot{N}_C, \dot{N}_S$. -/
+the exact integrand of Eq. (15) (`Manuscript.tex:501-563`) in terms of the azimuthal Fourier
+moments $P_0, P_C, P_S, \dot{P}_0, \dot{P}_C, \dot{P}_S, \ddot{P}_0, \ddot{P}_C, \ddot{P}_S, N_0,
+N_C, N_S, \dot{N}_0, \dot{N}_C, \dot{N}_S$. -/
 theorem kirchhoffNormalIntegrand_azimuthal_eq {x : E3} (F : RotatedSphereFrame x) (a c ψ t : ℝ)
     (n : E3) {p dpdt d2pdt2 dpdn d2pdtdn : E3 → ℝ → ℝ}
     {pRot dpdtRot d2pdt2Rot dpdnRot d2pdtdnRot : ℝ → ℝ → ℝ → ℝ}

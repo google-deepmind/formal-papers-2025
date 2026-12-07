@@ -26,7 +26,7 @@ Formalization under standard Lean axioms of Definitions 2.1–2.2, the base Cran
 of Theorem 2.6 (`thm:crandall`), and the complex-cone holomorphic extension of Corollary 2.7
 (`cor:holomorphy`) from Andreas A. Buchheit, Jonathan K. Busse, Torsten Keßler, and
 Filipp N. Rybakov, *Zeta expansion for long-range interactions under periodic boundary conditions
-with applications to micromagnetics* (`arXiv:2509.26274v1`).
+with applications to micromagnetics* (`arXiv:2509.26274v3`).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ with applications to micromagnetics* (`arXiv:2509.26274v1`).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2509.26274v1`):
+Corresponds to `main.tex` (`arXiv:2509.26274v3`):
 - Definition 2.1 (lines 211–218), Definition 2.2 (lines 221–240).
 - Theorem 2.6 (`thm:crandall`, lines 405–422, holomorphic Crandall series `crandallZeta`;
   Dirichlet-series agreement, multi-index derivatives, and Erratum 3 counterexamples are in

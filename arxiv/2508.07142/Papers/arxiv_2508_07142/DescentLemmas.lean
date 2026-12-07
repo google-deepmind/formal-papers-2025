@@ -13,7 +13,7 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 # One-Step Descent Lemmas for Low-Precision SGD
 
 Formalization of Lemma 1 and Lemma 2 from "Why Does
-Stochastic Gradient Descent Slow Down in Low-Precision Training?" (`arXiv:2508.07142v1`, Section 4
+Stochastic Gradient Descent Slow Down in Low-Precision Training?" (`arXiv:2508.07142v4`, Section 4
 and Appendix).
 
 ## Main declarations
@@ -34,7 +34,7 @@ and Appendix).
 ## Source correspondence
 
 From `contents/4-theory.tex` and
-`contents/appendix.tex` (`arXiv:2508.07142v1`):
+`contents/appendix.tex` (`arXiv:2508.07142v4`):
 
 * `contents/appendix.tex` `\label{eq3}`, `\label{eq4}`: `pathwise_descent_step`.
 * `contents/4-theory.tex` `\label{Lemma1}` and `contents/appendix.tex`

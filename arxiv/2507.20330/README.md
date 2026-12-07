@@ -1,7 +1,9 @@
 # Improved Berezin–Li–Yau Inequality and Kröger Inequality and Consequences
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Zaihui Gan, Renjin Jiang, and Fanghua Lin**, *Improved Berezin-Li-Yau
-inequality and Kröger inequality and consequences* (`arXiv:2507.20330v1`, 2025). Every definition,
+inequality and Kröger inequality and consequences* (`arXiv:2507.20330v2`, 2025). Every definition,
 lemma, remark, theorem, and corollary in the preprint is formalized on canonical Euclidean,
 Sobolev, and variational spectral carriers and proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), with two repairable numerical constant discrepancies in
@@ -10,7 +12,7 @@ Sections 1–2 documented with counterexamples and adjusted formulations in `## 
 ## Formalization Notes
 
 Two repairable numerical constant discrepancies were identified in Sections 1–2 of
-`arXiv:2507.20330v1` (`BLYK_2025_.tex`). Both arise from elementary constant evaluations, admit
+`arXiv:2507.20330v2` (`BLYK_2025_.tex`). Both arise from elementary constant evaluations, admit
 sharp closed-form repairs proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`), and leave the qualitative and asymptotic conclusions of the paper intact. Section 3
 (Theorem 1.3, Theorem 3.1, and Corollary 1.4) contains no discrepancies.
@@ -32,7 +34,7 @@ sharp closed-form repairs proved under standard Lean axioms (`propext`, `Classic
 
 ### 1. Moment-of-Inertia Diameter Constant in Eq. (1.12)
 
-- **Location in `arXiv:2507.20330v1`**: `BLYK_2025_.tex:283-288` (Eq. (1.12))
+- **Location in `arXiv:2507.20330v2`**: `BLYK_2025_.tex:283-288` (Eq. (1.12))
   and `BLYK_2025_.tex:445`.
 - **Source statement**: For a bounded nonempty open set $\Omega \subseteq \mathbb{R}^n$, Eq. (1.12)
   writes
@@ -65,14 +67,14 @@ sharp closed-form repairs proved under standard Lean axioms (`propext`, `Classic
     $I(\Omega) \le \frac{1}{2}\,\mathrm{diam}(\Omega)^2\,|\Omega|$ in
     `Papers.arxiv_2507_20330.momentOfInertia_le_half_diam_sq` (`GeometryAndSpectral.lean`).
 - **Downstream impact**: None of the numbered lemmas, theorems, or corollaries in
-  `arXiv:2507.20330v1` invoke the diameter inequality of Eq. (1.12); all spectral bounds are stated
+  `arXiv:2507.20330v2` invoke the diameter inequality of Eq. (1.12); all spectral bounds are stated
   directly in terms of $J_1(\Omega)$.
 
 ---
 
 ### 2. Beta-Integral Prefactor on Line 962 and Constant $C_1(n)$ in Eq. (1.14)
 
-- **Location in `arXiv:2507.20330v1`**: `BLYK_2025_.tex:960-962` and `BLYK_2025_.tex:301-306`
+- **Location in `arXiv:2507.20330v2`**: `BLYK_2025_.tex:960-962` and `BLYK_2025_.tex:301-306`
   (Eq. (1.14), referenced in Theorem 1.1 and Theorem 2.8).
 - **Source statement**: In the $n \ge 3$ derivation of Theorem 1.1 from the implicit-shift bound of
   Theorem 2.4, `BLYK_2025_.tex:960-962` bounds $r^{n-1}$ from below on
@@ -129,14 +131,14 @@ sharp closed-form repairs proved under standard Lean axioms (`propext`, `Classic
     Remark 2.6 (`dirichletGammaFactor_gt_one`, `tendsto_dirichletGammaFactor_atTop`), Corollary 2.7
     (`dirichlet_eigenvalue_lower_bound_improved`, `dirichlet_eigenvalue_dim_two_melas_improved`),
     Corollary 1.2 (`infinitely_many_dirichlet_polya`), and all Neumann results in Section 3 hold
-    verbatim as stated in `arXiv:2507.20330v1`.
+    verbatim as stated in `arXiv:2507.20330v2`.
 
 ## Source & Attribution
 
 - **Title**: *Improved Berezin-Li-Yau inequality and Kröger inequality and consequences*
 - **Author(s)**: Zaihui Gan, Renjin Jiang, Fanghua Lin
 - **Copyright**: Copyright © 2025 Zaihui Gan, Renjin Jiang, Fanghua Lin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.20330 (`arXiv:2507.20330v1`); arXiv math.SP (2025)
+- **Source**: https://arxiv.org/abs/2507.20330 (`arXiv:2507.20330v2`); arXiv math.SP (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion documentation are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -172,7 +174,7 @@ All declarations reside in `namespace Papers.arxiv_2507_20330` across the follow
    Neumann Pólya intervals (`Theorem 3.1`), infinitude of Pólya Neumann eigenvalues for $n \ge 5$
    (`Corollary 1.4`), and Rellich–Kondrachov compactness witnesses on Euclidean balls.
 
-## Source-to-Lean Correspondence (`BLYK_2025_.tex`, `arXiv:2507.20330v1`)
+## Source-to-Lean Correspondence (`BLYK_2025_.tex`, `arXiv:2507.20330v2`)
 
 | Source item (`BLYK_2025_.tex`) | Lean declaration(s) in `Papers.arxiv_2507_20330` | Module |
 |:--- |:--- |:--- |

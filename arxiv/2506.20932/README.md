@@ -1,5 +1,7 @@
 # Thinning to Improve Two-Sample Discrepancy (`arXiv:2506.20932`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Gleb Smirnov and Roman Vershynin, *Thinning to improve two-sample discrepancy* (`arXiv:2506.20932`). All results in this formalization are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no external axioms, no unproved conjecture hypotheses, and no `sorry`s.
 
 ## Source & Attribution

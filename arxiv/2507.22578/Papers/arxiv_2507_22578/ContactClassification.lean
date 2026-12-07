@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleg I. Morozov, "Nonlocal conservation
-   laws for the two-dimensional Euler equation in vorticity form", arXiv:2507.22578v2,
+   laws for the two-dimensional Euler equation in vorticity form", arXiv:2507.22578v1,
    https://arxiv.org/abs/2507.22578, DOI: https://doi.org/10.1016/j.geomphys.2025.105722.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 # Classification of Infinitesimal Contact Symmetries of the Rotated 2D Euler Equation
 
 This module completes Proposition 3 of Oleg I. Morozov, *Nonlocal conservation laws for the
-two-dimensional Euler equation in vorticity form* (`arXiv:2507.22578v2`, lines 288–314),
+two-dimensional Euler equation in vorticity form* (`arXiv:2507.22578v1`, lines 288–314),
   establishing:
 
 * The counterexample `printedSymPhi4_not_contactSymmetry` showing that the verbatim printed fourth
@@ -46,7 +46,7 @@ two-dimensional Euler equation in vorticity form* (`arXiv:2507.22578v2`, lines 2
 
 ## Formalization Notes
 
-* Line 300 of `Morozov_ncls_for_Euler_eq.tex` (`arXiv:2507.22578v2`) prints
+* Line 300 of `Morozov_ncls_for_Euler_eq.tex` (`arXiv:2507.22578v1`) prints
   `\varphi_4 = -t x u_x + t y u + x y` (`printedSymPhi4`), which evaluates on `u(t, x, y) = x y`
   to `\ell_F(\varphi_4^{\mathrm{printed}}[u])(0, 1, 1) = 1 \neq 0`
   (`printedSymPhi4_not_contactSymmetry`). Replacing `t y u` by `t y u_y` yields `symPhi4`, which is

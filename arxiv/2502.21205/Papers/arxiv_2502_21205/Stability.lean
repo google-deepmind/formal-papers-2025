@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Gian Paolo Leonardi and Giacomo Vianello, "Stability of axial free-boundary hyperplanes in
-circular cones", arXiv:2502.21205, https://arxiv.org/abs/2502.21205 (DOI:
+circular cones", arXiv:2502.21205v3, https://arxiv.org/abs/2502.21205 (DOI:
 https://doi.org/10.1007/s00526-025-03145-9). Original paper copyright (c) 2025 the authors,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Sobolev.Trace.Continuous
 import TauCeti.Analysis.Sobolev.WeakDeriv.Lipschitz
 
 /-!
-# Kato's Inequality and Strict Stability in Dimensions `n ≥ 3` (`arXiv:2502.21205`)
+# Kato's Inequality and Strict Stability in Dimensions `n ≥ 3` (`arXiv:2502.21205v3`)
 
 For an axial hyperplane slice `Σ = coneSlice d lam` (`n = d + 1 ≥ 3`) inside the circular cone
 `Ω_λ` (`λ ≥ 0`), this module:
@@ -42,7 +42,7 @@ For an axial hyperplane slice `Σ = coneSlice d lam` (`n = d + 1 ≥ 3`) inside 
    `3 ≤ n`) solving `λ* (1 + λ*)² = MeasureTheory.katoTraceConst n`, proves uniqueness and sublevel
    equivalence `lam ≤ katoTraceConst n / (1 + lam) ^ 2 ↔ lam ≤ apertureThreshold n`, derives the
    functional stability inequality and its strict form for nonzero deformations throughout
-   `0 < lam ≤ apertureThreshold (d + 1)`, proves Theorem 3.4
+   `0 < lam ≤ apertureThreshold (d + 1)`, proves Theorem 3.5
    for the lower-right variations of `squaredArea` and `deformedArea`, and exhibits a concrete
    active four-dimensional slice witness (`d = 3`, `n = 4`, `lam = 1 / 4 < apertureThreshold 4`).
 
@@ -81,7 +81,6 @@ For an axial hyperplane slice `Σ = coneSlice d lam` (`n = d + 1 ≥ 3`) inside 
   `Papers.arxiv_2502_21205.coneSlice_quadratic_variation_nonneg`,
   `Papers.arxiv_2502_21205.coneSlice_quadratic_variation_pos`,
   `Papers.arxiv_2502_21205.lowerRightDeriv_squaredArea_cone_eq`,
-  `Papers.arxiv_2502_21205.lowerRightDeriv_deformedArea_cone_eq_zero`,
   `Papers.arxiv_2502_21205.lowerRightSecondDeriv_deformedArea_cone_eq`,
   `Papers.arxiv_2502_21205.lowerRightDeriv_squaredArea_cone_nonneg`,
   `Papers.arxiv_2502_21205.lowerRightDeriv_squaredArea_cone_pos`,
@@ -89,19 +88,20 @@ For an axial hyperplane slice `Σ = coneSlice d lam` (`n = d + 1 ≥ 3`) inside 
   `Papers.arxiv_2502_21205.lowerRightSecondDeriv_deformedArea_cone_pos`,
   `Papers.arxiv_2502_21205.exists_coneSlice_strict_stability_witness`,
   `Papers.arxiv_2502_21205.exists_coneSlice_strict_area_stability_witness`:
-  functional stability and Theorem 3.4 area-variation stability theorems
+  functional stability and Theorem 3.5 area-variation stability theorems
   for `0 < lam ≤ apertureThreshold (d + 1)` and concrete `n = 4` active witness.
 
 ## Source correspondence
 
 * `ArXiv_resub_14_09_25.tex`:
-  * Section 3, `\label{eq:funcineq}`: `Papers.arxiv_2502_21205.coneSlice_functional_stability`,
+  * Section 3, functional inequality (`ArXiv_resub_14_09_25.tex:552`):
+    `Papers.arxiv_2502_21205.coneSlice_functional_stability`,
     `Papers.arxiv_2502_21205.strict_coneSlice_functional_stability`.
-  * Section 3.2, `\label{eq:Kato}`:
+  * Section 3.2, Lemma 3.6 (`ArXiv_resub_14_09_25.tex:584–590`):
     `Papers.arxiv_2502_21205.integrable_coneSliceTrace_sq_div_norm`,
     `Papers.arxiv_2502_21205.kato_coneSlice_inequality`,
     `Papers.arxiv_2502_21205.kato_coneSlice_of_lipschitz`.
-  * Section 3.2, `\label{eq:d+4}`:
+  * Section 3.2, Theorem 3.5 (`ArXiv_resub_14_09_25.tex:576–582`):
     `Papers.arxiv_2502_21205.apertureThreshold`,
     `Papers.arxiv_2502_21205.apertureThreshold_pos`,
     `Papers.arxiv_2502_21205.apertureThreshold_spec`,
@@ -1209,7 +1209,7 @@ theorem exists_coneSlice_strict_stability_witness :
 dimensions `n ≥ 3` (`2 ≤ d`).** For `2 ≤ d`, `0 < lam`, and every compactly supported Lipschitz
 deformation `f` on `closure (coneSlice d lam)`, the weighted boundary trace quotient is
 automatically integrable by Kato's inequality and
-`\lowDs 𝒜[f](0⁺) = (1 / 2) * (∫_Σ ‖∇ f‖² - lam * ∫_{ℝ^d} f(x', lam ‖x'‖)² / ‖x'‖)`. -/
+`∂_s⁺ 𝒜[f](0⁺) = (1 / 2) * (∫_Σ ‖∇ f‖² - lam * ∫_{ℝ^d} f(x', lam ‖x'‖)² / ‖x'‖)`. -/
 theorem lowerRightDeriv_squaredArea_cone_eq {d : ℕ} (hd : 2 ≤ d) {lam : ℝ} (hlam : 0 < lam)
     {L : ℝ≥0} {f : EuclideanSpace ℝ (Fin (d + 1)) → ℝ}
     (hf_lip : LipschitzOnWith L f (closure (coneSlice d lam)))
@@ -1222,21 +1222,10 @@ theorem lowerRightDeriv_squaredArea_cone_eq {d : ℕ} (hd : 2 ≤ d) {lam : ℝ}
   lowerRightDeriv_squaredArea_cone_eq_of_integrable (by omega) hlam hf_lip hf_supp
     (integrable_boundary_of_lipschitz_coneSlice hd hlam.le hf_lip hf_supp)
 
-/-- **Vanishing of the first lower-right variation `\lowD A[f](0⁺) = 0` (`2 ≤ d`, `0 < lam`).**
-For `2 ≤ d` (`n = d + 1 ≥ 3`), `0 < lam`, and every compactly supported Lipschitz deformation `f`
-on `closure (coneSlice d lam)`, `lowerRightDeriv (deformedArea (coneProfile lam) f) = 0`. -/
-theorem lowerRightDeriv_deformedArea_cone_eq_zero {d : ℕ} (hd : 2 ≤ d) {lam : ℝ} (hlam : 0 < lam)
-    {L : ℝ≥0} {f : EuclideanSpace ℝ (Fin (d + 1)) → ℝ}
-    (hf_lip : LipschitzOnWith L f (closure (coneSlice d lam)))
-    (hf_supp : HasCompactSupport (fun x : closure (coneSlice d lam) ↦ f x)) :
-    lowerRightDeriv (deformedArea (coneProfile lam) f) = 0 :=
-  lowerRightDeriv_deformedArea_cone_eq_zero_of_integrable (by omega) hlam hf_lip hf_supp
-    (integrable_boundary_of_lipschitz_coneSlice hd hlam.le hf_lip hf_supp)
-
-/-- **Explicit lower-right second variation `\lowDd A[f](0⁺)` (`2 ≤ d`, `0 < lam`).**
+/-- **Explicit lower-right second variation `∂_t^{2,+} A[f](0⁺)` (`2 ≤ d`, `0 < lam`).**
 For `2 ≤ d` (`n = d + 1 ≥ 3`), `0 < lam`, and every compactly supported Lipschitz deformation `f`
 on `closure (coneSlice d lam)`,
-`\lowDd A[f](0⁺) = ∫_Σ ‖∇ f‖² - lam * ∫_{ℝ^d} f(x', lam ‖x'‖)² / ‖x'‖`. -/
+`∂_t^{2,+} A[f](0⁺) = ∫_Σ ‖∇ f‖² - lam * ∫_{ℝ^d} f(x', lam ‖x'‖)² / ‖x'‖`. -/
 theorem lowerRightSecondDeriv_deformedArea_cone_eq {d : ℕ} (hd : 2 ≤ d) {lam : ℝ} (hlam : 0 < lam)
     {L : ℝ≥0} {f : EuclideanSpace ℝ (Fin (d + 1)) → ℝ}
     (hf_lip : LipschitzOnWith L f (closure (coneSlice d lam)))

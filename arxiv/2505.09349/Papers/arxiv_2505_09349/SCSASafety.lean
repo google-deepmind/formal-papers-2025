@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Ilnura Usmanova and Kfir Yehuda Levy, "Safe Primal-Dual Optimization with a Single Smooth
-Constraint", arXiv:2505.09349, https://arxiv.org/abs/2505.09349. Original paper copyright
+Constraint", arXiv:2505.09349v1, https://arxiv.org/abs/2505.09349. Original paper copyright
 (c) 2025 Ilnura Usmanova and Kfir Yehuda Levy, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -60,17 +60,17 @@ deterministic and probabilistic multi-step safety theorems for the Strongly-Conv
 ## Source correspondence
 
 From `Ilnura Usmanova and Kfir Yehuda Levy, Safe Primal-Dual Optimization with a Single Smooth`
-`Constraint, arXiv:2505.09349`:
+`Constraint, arXiv:2505.09349v1`:
 
-* `\label{alg:base}` (Step 3): `Papers.arxiv_2505_09349.scsaDualStep`.
-* `\label{lemma:dual_upd}`, `\label{proof:lemma:dual_upd}`:
+* Algorithm 1 (`main.tex:878-917`, Step 3): `Papers.arxiv_2505_09349.scsaDualStep`.
+* Lemma 11 (`main.tex:1089-1098`, Appendix proof `main.tex:1913`):
   `Papers.arxiv_2505_09349.lamStar_le_scsaDualStep`,
   `Papers.arxiv_2505_09349.norm_primalOpt_next_sub_le_of_eta_curr`,
   `Papers.arxiv_2505_09349.norm_primalOpt_scsaDualStep_sub_le_of_eta_curr`.
-* Unnumbered constraint-estimate sandwich lemma in `\label{proof:theorem:str_cvx_conv}`:
+* Lemma 22 (constraint-estimate sandwich lemma, `main.tex:2072-2081`):
   `Papers.arxiv_2505_09349.neg_gHat_sandwich_of_prev`,
   `Papers.arxiv_2505_09349.scsa_inductive_safety_step`.
-* Unnumbered SCSA safety theorem in Section Safety:
+* Theorem 12 (`main.tex:1104-1111`, SCSA safety theorem):
   `Papers.arxiv_2505_09349.scsa_deterministic_safety`,
   `Papers.arxiv_2505_09349.scsa_prob_safety`.
 
@@ -78,11 +78,11 @@ From `Ilnura Usmanova and Kfir Yehuda Levy, Safe Primal-Dual Optimization with a
 
 See `Papers/arxiv_2505_09349/Errata.lean` for the minibatch UCB factor
 `8 * σ^2 / ε^2 * log (2T/δ)` used in `scsa_prob_safety` and the counterexample to `1 / 32` in
-`\label{lemma:dual_upd}` (whereas Algorithm 1 / Theorem 2's exact factor `1 / 128` closes the
+Lemma 11 (`main.tex:1093`, whereas Algorithm 1 / Theorem 13's exact factor `1 / 128` closes the
 half-radius induction in `scsa_inductive_safety_step`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -97,6 +97,7 @@ section SCSADualStep
 
 /-- Projected dual gradient ascent step with step size `μ_f / (8 * L_g ^ 2)`:
 `max (lam + (μ_f / (8 * L_g ^ 2)) * gHat) 0`. -/
+@[expose]
 def scsaDualStep (μ_f L_g lam gHat : ℝ) : ℝ :=
   max (lam + (μ_f / (8 * L_g ^ 2)) * gHat) 0
 
@@ -437,7 +438,7 @@ theorem neg_gHat_sandwich_of_prev {μ_f L_g lam gHatPrev gHat η ε : ℝ} {f g 
 
 /-- **Single-step inductive safety closure for SCSA (exact `1 / 128` constant)**:
 from the previous-iterate half-radius invariant
-`primalOpt f g lam ∈ approxSafetySetHalf gHatPrev L_g xPrev`, Algorithm 1 / Theorem 2's primal
+`primalOpt f g lam ∈ approxSafetySetHalf gHatPrev L_g xPrev`, Algorithm 1 / Theorem 13's primal
 accuracy `η ≤ μ_f * (-gHatPrev) ^ 2 / (128 * L_g ^ 2)`, UCB accuracy `ε ≤ -gHatPrev / 8`, and
 `x ∈ approxSafetySet gHatPrev L_g xPrev`, the next iterate `(x, gHat)` and dual update
 `lamNext = scsaDualStep μ_f L_g lam gHat` satisfy:

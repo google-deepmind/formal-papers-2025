@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yun Yang, "Geometric flows and
-   space-periodic solitons on the light-cone", arXiv:2502.06035,
+   space-periodic solitons on the light-cone", arXiv:2502.06035v1,
    https://arxiv.org/abs/2502.06035, DOI: https://doi.org/10.1016/j.jde.2026.114666. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -33,18 +33,18 @@ import Mathlib.Order.Bounds.Basic
 import Mathlib.Topology.Order.IntermediateValue
 
 /-!
-# Remark 4.13 and Hyperbolic Boost Iteration for Space-Like Light-Cone Solitons
+# Remark 4.18 and Hyperbolic Boost Iteration for Space-Like Light-Cone Solitons
 
 This module develops the explicit `cosh` / `legendrePi` / `jacobiAm` representation before the
-first curvature zero (Remark 4.13) and the `n`-cycle hyperbolic boost iteration on `LC*`, serving
-as the foundation for `Papers.arxiv_2502_06035.SpacelikeSolitonBounds` (Proposition 4.13 and
-Corollary 4.14).
+first curvature zero (Remark 4.18) and the `n`-cycle hyperbolic boost iteration on `LC*`, serving
+as the foundation for `Papers.arxiv_2502_06035.SpacelikeSolitonBounds` (Proposition 4.19 and
+Corollary 4.20).
 
 ## Main declarations
 
 * `Papers.arxiv_2502_06035.spacelikeFirstZero`: first positive curvature zero `s₁` of a
   `μ < 0` space-like soliton profile.
-* `Papers.arxiv_2502_06035.spacelikeSoliton_remark413`: Remark 4.13, establishing the three
+* `Papers.arxiv_2502_06035.spacelikeSoliton_remark413`: Remark 4.18, establishing the three
   equivalent `cosh` representations (arc-length integral, cubic `x`-integral, and incomplete
   elliptic integral of the third kind `legendrePi`) on `[0, s₁)`.
 * `Papers.arxiv_2502_06035.spacelike_rot_iterate`,
@@ -54,8 +54,8 @@ Corollary 4.14).
 
 ## Source correspondence
 
-* `cfc250204.tex` (`arXiv:2502.06035`): Section 4.3, lines
-  1210–1245 (Remark 4.13 and the boost iteration step of Proposition 4.13 `\label{prop-b-space}`).
+* `cfc250204.tex` (`arXiv:2502.06035v1`): Section 4.3, lines
+  1210–1245 (Remark 4.18 and the boost iteration step of Proposition 4.19 `prop-b-space`).
 -/
 
 public section
@@ -65,7 +65,7 @@ namespace Papers.arxiv_2502_06035
 open Filter Matrix MeasureTheory Real Set TauCeti.Real
 open scoped Interval Topology
 
-/-! ### 1. Remark 4.13: explicit `cosh` / `legendrePi` / `jacobiAm` representation on `[0, s₁)` -/
+/-! ### 1. Remark 4.18: explicit `cosh` / `legendrePi` / `jacobiAm` representation on `[0, s₁)` -/
 
 /-- First positive zero `s₁ = (2 / √(x₃ - x₁)) F(arcsin √(-x₁ / (x₂ - x₁)), k)` of the
 `μ < 0` space-like soliton curvature profile. -/
@@ -550,7 +550,7 @@ private lemma spacelikeSoliton_xint_eq_legendrePi {lam μ : ℝ} (hμ : μ < 0)
     rw [hL, hcov, hcongr, MeasureTheory.integral_const_mul, hR]
     ring
 
-/-- Remark 4.13 (`cfc250204.tex`, lines 1210–1231): for `μ < 0` and `HasThreeRealCubicRoots lam μ`,
+/-- Remark 4.18 (`cfc250204.tex`, lines 1220–1231): for `μ < 0` and `HasThreeRealCubicRoots lam μ`,
 the canonical radial profile `ψ = spacelikeSolitonPsi lam μ` solves the second-order radial soliton
 ODE with `ψ(0) = -x₁ / √(-μ)` and `ψ'(0) = 0`, satisfies the global implicit identity
 `ψ(s) sin (∫₀ˢ (ψ t)⁻¹ dt + π / 2) = -k_g(s) / √(-μ)`, and on `[0, s₁)` before the first positive
@@ -639,7 +639,7 @@ theorem spacelike_soliton_iterate_polar {r : ℝ → Fin 3 → ℝ} {ψ θ : ℝ
     vec3_zero, vec3_one, vec3_two] at h0 h1 h2
   refine ⟨by linarith, by linarith, by linarith⟩
 
-/-- General Proposition 4.13 mechanism: if `r` has polar lift `(ψ, θ)`, satisfies hyperbolic boost
+/-- General Proposition 4.19 mechanism: if `r` has polar lift `(ψ, θ)`, satisfies hyperbolic boost
 periodicity `r(s + T) = spacelikeRotMatrix w *ᵥ r s` with `w ≠ 0`, and attains both `cos θ = -1`
 and `cos θ = 1`, then `ψ` is unbounded above and its infimum is `0`. -/
 theorem spacelike_soliton_unbounded_and_inf_zero_of_rot {r : ℝ → Fin 3 → ℝ} {ψ θ : ℝ → ℝ}

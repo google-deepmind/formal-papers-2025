@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Franciszek Kobus, "Certain Representation
-   of the Rationals With Bounded Partial Quotients", arXiv:2504.07970 (v1),
+   of the Rationals With Bounded Partial Quotients", arXiv:2504.07970 (v4),
    https://arxiv.org/abs/2504.07970. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.NumberTheory.Padics.PadicValRat
 # Odd-Numerator Odd-Denominator Rationals and the Collatz Representation
 
 This module formalizes Section 2 of *Collatz Representations With Bounded Partial Quotients*
-(`arXiv:2504.07970v1`), defining the set $\mathbb{Q}^{\mathrm{odd}}$ of rational numbers with
+(`arXiv:2504.07970v4`), defining the set $\mathbb{Q}^{\mathrm{odd}}$ of rational numbers with
 odd reduced numerator and odd denominator, the accelerated rational Collatz step, the Collatz
 representation $C$, periodicity notions, and concrete examples.
 

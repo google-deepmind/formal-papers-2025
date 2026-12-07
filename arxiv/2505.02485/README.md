@@ -1,5 +1,7 @@
 # Integrating Column Generation and Large Neighborhood Search for Bus Driver Scheduling with Complex Break Constraints
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, regulatory shift model, Branch-and-Price
 master problem, Resource-Constrained Shortest Path Problem (RCSPP) pricing network and label-setting
 dominance theory, subproblem dimensionality reductions, and Adaptive Large Neighborhood Search

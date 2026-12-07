@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jialin Liu, Lisang Ding, Stanley Osher,
    Wotao Yin, "Expressive Power of Implicit Models: Rich Equilibria and Test-Time Scaling",
-   arXiv:2510.03638 (v1), https://arxiv.org/abs/2510.03638. Original paper copyright (c) 2026
+   arXiv:2510.03638 (v4), https://arxiv.org/abs/2510.03638. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ public import Mathlib.Topology.MetricSpace.Lipschitz
 
 This module formalizes the foundational definitions and motivating constructions from Sections 1
 and 2 of Jialin Liu, Lisang Ding, Stanley Osher, and Wotao Yin, *"Expressive Power of Implicit
-Models: Rich Equilibria and Test-Time Scaling"* (`arXiv:2510.03638v1`):
+Models: Rich Equilibria and Test-Time Scaling"* (`arXiv:2510.03638v4`):
 
 * `implicitIterate`: Picard fixed-point iteration `y_{t+1}(x) = G(y_t(x), x)`
   (`eq:implicit-iterate`), together with first-iterate Lipschitz equivalence and asymptotic

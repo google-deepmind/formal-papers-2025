@@ -62,14 +62,14 @@ lock-in dichotomy, and the counterexamples in Appendix Section C.1 of `arXiv:250
 
 ## Formalization Notes
 
-1. `mainPRL.tex` `\label{eq:1234}` (ll. 664–666): `i h Ω̄ ± s - C̄ / 2` gives double damping when
+1. `mainPRL.tex` Eq. (53) (ll. 664–666): `i h Ω̄ ± s - C̄ / 2` gives double damping when
    `s` is the damped exponent (`source_erratum_damped_ansatz_double_damping`) and disagrees with
    `star`.
 2. `mainPRL.tex` l. 671: *"when we have frequency lock-in, max(Re(s) - C̄) is positive"* fails
    for `lockInCounterexamplePendulum` (`source_erratum_damped_lockIn_threshold`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped ComplexConjugate Matrix Matrix.Norms.Operator Real Topology
@@ -79,6 +79,7 @@ namespace Papers.arxiv_2509_01805
 /-! ### 1. Liouville Damping Transformation and Conjugation -/
 
 /-- Scalar second-order ODE coefficient vector `![τ ↦ 1 - C̄² / 4 + Ā cos (Ω̄ τ), _ ↦ 0]`. -/
+@[expose]
 noncomputable def liouvilleCoeff (p : InvertedPendulum) : Fin 2 → ℝ → ℝ :=
   ![fun τ ↦ 1 - p.cBar ^ 2 / 4 + p.aBar * Real.cos (p.omegaBar * τ), fun _ ↦ 0]
 
@@ -93,6 +94,7 @@ theorem liouvilleCoeff_def (p : InvertedPendulum) : liouvilleCoeff p =
   fin_cases j <;> rfl
 
 /-- Trace-free `2 × 2` companion matrix `ODE.realCompanionMatrix 2 (liouvilleCoeff p) τ`. -/
+@[expose]
 noncomputable def liouvilleJ (p : InvertedPendulum) (τ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   ODE.realCompanionMatrix 2 (liouvilleCoeff p) τ
 
@@ -753,6 +755,7 @@ private noncomputable def counterForce (u : ℝ → ℝ) (τ : ℝ) : ℝ :=
   (1 / 25600 - (1 / 20 : ℝ) * Real.cos (2 * τ)) * u τ
 
 /-- Fundamental vector trajectory of the Liouville-transformed `lockInCounterexamplePendulum`. -/
+@[expose]
 noncomputable def liouvilleFundVec (τ : ℝ) (v : Fin 2 → ℝ) : Fin 2 → ℝ :=
   TauCeti.dysonSeriesLeft (liouvilleJ lockInCounterexamplePendulum) τ *ᵥ v
 /-- Unfolded propagator formula for `liouvilleFundVec`. -/

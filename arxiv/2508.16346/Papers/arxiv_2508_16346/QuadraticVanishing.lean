@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. C. Ajeyakashi, H. S. Sumanth Bharadwaj,
    S. Chandankumar, "Extending Recent Congruence Results on $t$-Schur overpartitions",
-   arXiv:2508.16346, https://arxiv.org/abs/2508.16346. Original paper copyright (c) 2025 the
+   arXiv:2508.16346 (v1), https://arxiv.org/abs/2508.16346. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ and the $p$-dissection coefficient vanishing theorems (`coeff_E1_E3_vanish_p`,
 `coeff_psi_mul_E_vanish_p`, `coeff_E_mul_psi3_vanish_p`, `coeff_E1_cube_vanish_p`,
 `coeff_psi_mul_E1_cube_vanish_p`) used in Sections 3 and 4 of K. C. Ajeyakashi, H. S. Sumanth
 Bharadwaj, and S. Chandankumar, *Extending Recent Congruence Results on $t$-Schur Overpartitions*
-(`arXiv:2508.16346`), under standard Lean axioms.
+(`arXiv:2508.16346v1`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -57,9 +57,8 @@ Bharadwaj, and S. Chandankumar, *Extending Recent Congruence Results on $t$-Schu
 ## Source correspondence
 
 - `t-_Schur_Overpartions.tex`, Sections 3 and 4:
-  quadratic-form congruence arguments and $p$-dissection extractions across Theorems `mains9`,
-  `4a1`, `44b1`, `4s94b1`, `reff`, `d141p1`, `d141p`, `c4121`, `c412`, `c4121a`, `a41`, and
-  lines 1058–1071, 1254–1263.
+  quadratic-form congruence arguments and $p$-dissection extractions across Theorems 3.4–3.9,
+  4.4–4.10, and lines 1058–1071, 1254–1263.
 
 ## Formalization Notes
 
@@ -554,7 +553,7 @@ private theorem coeff_E_mul_E_vanish_p {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0)
   simpa only [one_mul] using
     coeff_vanish_iter_of_extract hp.pos _ hrec hvan hD hcd α n i hi1 hip
 
-/-- `f_1 * f_3` vanishing theorem (used in `\eqref{44a1}` / `mains9`). -/
+/-- `f_1 * f_3` vanishing theorem (used in Theorem 3.4, Eq. (3.21)). -/
 theorem coeff_E1_E3_vanish_p {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p)
     (hleg : legendreSym p (-3) = -1) (α n i : ℕ) (hi1 : 1 ≤ i) (hip : i < p) :
     PowerSeries.coeff (p ^ (2 * α + 2) * n + p ^ (2 * α + 1) * i + (p ^ (2 * α + 2) - 1) / 6)
@@ -572,7 +571,7 @@ theorem coeff_E1_E2_vanish_p {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p)
     coeff_E_mul_E_vanish_p one_ne_zero (NeZero.ne 2) hp5 (by simpa using hleg)
       (D := 8) (by decide) (by decide) α n i hi1 hip
 
-/-- `ψ(q) * ψ(q^3)` vanishing theorem (used in `\eqref{4a1}`). -/
+/-- `ψ(q) * ψ(q^3)` vanishing theorem (used in Eq. (3.34)). -/
 theorem coeff_psi1_psi3_vanish_p {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p)
     (hleg : legendreSym p (-3) = -1) (α n i : ℕ) (hi1 : 1 ≤ i) (hip : i < p) :
     PowerSeries.coeff (p ^ (2 * α + 2) * n + p ^ (2 * α + 1) * i + (p ^ (2 * α + 2) - 1) / 2)
@@ -682,7 +681,7 @@ theorem coeff_E_mul_psi3_vanish_p {d : ℕ} (hd : d ≠ 0) {p : ℕ} [Fact p.Pri
     α n i hi1 hip
   rw [mul_comm (expand d hd _), show d + 9 = 3 * 3 + d by omega]; exact h
 
-/-- `f_1^3` vanishing theorem (used in `\eqref{c4121a}`): holds for any odd prime `p`. -/
+/-- `f_1^3` vanishing theorem (used in Eq. (4.101)): holds for any odd prime `p`. -/
 theorem coeff_E1_cube_vanish_p {p : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p)
     (α n i : ℕ) (hi1 : 1 ≤ i) (hip : i < p) :
     PowerSeries.coeff (p ^ (2 * α + 2) * n + p ^ (2 * α + 1) * i + (p ^ (2 * α + 2) - 1) / 8)
@@ -755,8 +754,8 @@ theorem coeff_psi_mul_E1_cube_vanish_p {p : ℕ} [Fact p.Prime] (hp3 : 3 ≤ p)
   simpa only [one_mul, PowerSeries.expand_one, AlgHom.coe_id, id_eq] using
     coeff_vanish_iter_of_extract hp.pos _ hrec hvan (D := 4) (by decide) hcd α n i hi1 hip
 
-/-- `f_2^2` vanishing theorem under `legendreSym p (-3) = -1` (used in `\eqref{44b1}` at line
-531): via `f_2^2 = φ(-q^2) * f_4`, exponents satisfy `2m^2 + 4 * pentagonal k ≡ (p^2-1)/6`. -/
+/-- `f_2^2` vanishing theorem under `legendreSym p (-3) = -1` (used in Theorem 3.7, Eq. (3.38) at
+line 531): via `f_2^2 = φ(-q^2) * f_4`, exponents satisfy `2m^2 + 4 * pentagonal k ≡ (p^2-1)/6`. -/
 theorem coeff_E2_sq_vanish_p {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p)
     (hleg : legendreSym p (-3) = -1) (α n i : ℕ) (hi1 : 1 ≤ i) (hip : i < p) :
     PowerSeries.coeff (p ^ (2 * α + 2) * n + p ^ (2 * α + 1) * i + (p ^ (2 * α + 2) - 1) / 6)

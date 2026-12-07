@@ -1,5 +1,7 @@
 # Batte–Luca (`arXiv:2504.02514v1`): $|\mathrm{Disc}(g_k)|$ Is Not a $k$-Generalized Lucas Number
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record two minor statement discrepancies encountered in the compiled LaTeX source of Herbert Batte and Florian Luca, *The Discriminant of the Characteristic Polynomial of the $k$th Fibonacci sequence is not a member of the $k$th Lucas sequence* (`arXiv:2504.02514v1`, `main.tex`), together with the formal counterexamples and amended statements proved in Lean 4. Neither discrepancy affects Theorem 1.1 (`Papers.arxiv_2504_02514.theorem_main`), which holds unconditionally as stated.

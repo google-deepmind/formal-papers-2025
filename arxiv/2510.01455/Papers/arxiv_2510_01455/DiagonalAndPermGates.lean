@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Steven Bleiler, Shanyan Chen, Emma O'Neil,
    J. Eliot Reich, Julia Rezvani, Elijah Whitham-Powell, Ali Al-Bayaty, Jerzy Jegier, Sonia
    Yang, Marek Perkowski, "Visualizing the state space and transformations of higher order
-   quantum logics via toric geometry", arXiv:2510.01455 (v1), https://arxiv.org/abs/2510.01455v1.
+   quantum logics via toric geometry", arXiv:2510.01455 (v3), https://arxiv.org/abs/2510.01455v3.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes the diagonal and permutative unitary gate theory from Section 1.3.1 (including
 Remark 1.10 and Figures 11–12) and the cube-root diagonal Cayley subgraph from Section 2.1
-(Figure 18) of Bleiler et al. (`arXiv:2510.01455v1`), under standard Lean axioms.
+(Figure 18) of Bleiler et al. (`arXiv:2510.01455v3`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -77,7 +77,7 @@ Remark 1.10 and Figures 11–12) and the cube-root diagonal Cayley subgraph from
 
 ## Formalization Notes
 
-* In Section 2.1 (`manuscript.tex`, line 628, `arXiv:2510.01455v1`), the global-phase example
+* In Section 2.1 (`manuscript.tex`, line 628, `arXiv:2510.01455v3`), the global-phase example
   accompanying Figure 18 is printed as `D₁ · D₁ = ω D₂₃`.
   Evaluating the `(0, 0)` entry of `D₁ = Diag(ω, 1, 1)` and `D₂₃ = Diag(1, ω, ω)` gives
   `(D₁ · D₁)₀₀ = ω² ≠ ω = (ω D₂₃)₀₀` (`d1Unitary_mul_self_ne_omega_smul_d23`). Multiplying
@@ -1284,19 +1284,22 @@ theorem diagUnitary_mul_permUnitary_normalizedVec {n : ℕ}
 theorem mem_closure_diag_perm_torusHomeomorph
     {U : Matrix.unitaryGroup (Fin 3) ℂ}
     (hU : U ∈ Subgroup.closure
-      (Set.range (diagUnitary (n := 2)) ∪ Set.range (permUnitary (n := 2))))
-    (x : Fin 3 → ℝ) (q : Circle × Circle) :
-    ∃ (c : Circle) (t : Circle × Circle) (A : GL (Fin 2) ℤ) (σ : Equiv.Perm (Fin 3)),
-      let q' : Circle × Circle := (t.1 * (A.torusHomeomorph q).1, t.2 * (A.torusHomeomorph q).2)
-      (U : Matrix (Fin 3) (Fin 3) ℂ) *ᵥ ![(x 0 : ℂ), (q.1 : ℂ) * x 1, (q.2 : ℂ) * x 2] =
-        (c : ℂ) • ![(x (σ⁻¹ 0) : ℂ), (q'.1 : ℂ) * x (σ⁻¹ 1), (q'.2 : ℂ) * x (σ⁻¹ 2)] := by
+      (Set.range (diagUnitary (n := 2)) ∪ Set.range (permUnitary (n := 2)))) :
+    ∃ (t : Circle × Circle) (A : GL (Fin 2) ℤ) (σ : Equiv.Perm (Fin 3)),
+      ∀ (x : Fin 3 → ℝ) (q : Circle × Circle), ∃ c : Circle,
+        let q' : Circle × Circle :=
+          (t.1 * (A.torusHomeomorph q).1, t.2 * (A.torusHomeomorph q).2)
+        (U : Matrix (Fin 3) (Fin 3) ℂ) *ᵥ
+            ![(x 0 : ℂ), (q.1 : ℂ) * x 1, (q.2 : ℂ) * x 2] =
+          (c : ℂ) • ![(x (σ⁻¹ 0) : ℂ), (q'.1 : ℂ) * x (σ⁻¹ 1), (q'.2 : ℂ) * x (σ⁻¹ 2)] := by
   obtain ⟨⟨d, σ⟩, rfl, -⟩ := exists_diag_mul_perm_of_mem_closure hU
+  refine ⟨((d 0)⁻¹ * d 1, (d 0)⁻¹ * d 2), permTorusGL 2 σ, σ, fun x q ↦ ?_⟩
   let qFun : Fin 2 → Circle := ![q.1, q.2]
   obtain ⟨c, hc⟩ := diagUnitary_mul_permUnitary_normalizedVec d σ x qFun
   have hnorm : normalizedVec x qFun = ![(x 0 : ℂ), (q.1 : ℂ) * x 1, (q.2 : ℂ) * x 2] := by
     ext i; fin_cases i <;> rfl
   rw [hnorm] at hc
-  refine ⟨c, ((d 0)⁻¹ * d 1, (d 0)⁻¹ * d 2), permTorusGL 2 σ, σ, ?_⟩
+  refine ⟨c, ?_⟩
   rw [hc]; congr 1; ext i; fin_cases i
   · rfl
   · change normalizedVec (x ∘ σ.symm) _ (Fin.succ 0) = _

@@ -49,15 +49,15 @@ observable-diameter bounds under normal and exponential concentration under stan
 
 ## Source correspondence
 
-- `arXiv:2512.00703`, §4, eq. `\label{obdia}`: `irrevEDiam`, `partialEDiam`, `observableEDiam`,
+- `arXiv:2512.00703`, §4, eq. (4.1): `irrevEDiam`, `partialEDiam`, `observableEDiam`,
   `observableDiam`, `observableEDiam_eq_iSup_iInf_ediam`,
   `observableEDiam_eq_iSup_iInf_ediam_set`.
-- `arXiv:2512.00703`, §4, eq. `\label{inverse}`: `concentrationEInv`, `concentrationInv`,
+- `arXiv:2512.00703`, §4, eq. (4.2): `concentrationEInv`, `concentrationInv`,
   `concentrationInv_eq_csInf`.
-- `arXiv:2512.00703`, §4, Theorem 4.1 (`\label{osb-alpha}`, eq. `\label{esObs}`):
+- `arXiv:2512.00703`, §4, Theorem 4.1 (eq. (4.3)):
   `observableEDiam_le_two_mul_concentrationEInv`, `observableDiam_le_two_mul_concentrationInv`,
   `observableEDiam_lt_top`.
-- `arXiv:2512.00703`, §4, eqs. `\label{Ob-nor}`, `\label{Ob-ex}`:
+- `arXiv:2512.00703`, §4, eqs. (4.4)–(4.5):
   `log_two_mul_div_nonneg`,
   `observableEDiam_le_of_hasNormalConcentrationWith`,
   `observableDiam_le_of_hasNormalConcentrationWith`,
@@ -69,7 +69,7 @@ observable-diameter bounds under normal and exponential concentration under stan
 
 ## Formalization Notes (`arXiv:2512.00703v1`)
 
-In `arXiv:2512.00703v1`, §4, eqs. (4.4)–(4.5) (`\label{Ob-nor}`, lines 604–611)
+In `arXiv:2512.00703v1`, §4, eqs. (4.4)–(4.5) (lines 604–611)
 state `ObsDiam_μ(X; ε) ≤ 2 √((1 / c) log (2 C / ε))` and `ObsDiam_μ(X; ε) ≤ (2 / c) log (2 C / ε)`
 for all `0 < ε < 1` under `(3.2)`/`(3.3)` without constraining `C` or `ε`. Whenever
 `0 < C < 1 / 2` and `2 * C < ε < 1`, `log (2 * C / ε) < 0` makes eq. (4.5) strictly negative

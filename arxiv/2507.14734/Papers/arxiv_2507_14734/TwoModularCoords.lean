@@ -38,7 +38,7 @@ the inverse coordinate builder `TwoModGraph.ofCoords` together with coordinate e
 ## Source correspondence
 
 Supports Section 9 (`eq:9.1`–`eq:9.16`, `thm:9`–`thm:13`) of K. Alladi, *Basis partitions and
-their signature* (`arXiv:2507.14734v1`).
+their signature* (`arXiv:2507.14734v2`).
 
 ## Formalization notes
 

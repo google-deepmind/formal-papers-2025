@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Koppány István Encz, Monaldo Mastrolilli,
    Eleonora Vercesi, "Branch-and-Bound Algorithms as Polynomial-time Approximation Schemes",
-   arXiv:2504.15885 (v1), https://arxiv.org/abs/2504.15885. Original paper copyright (c) 2026
+   arXiv:2504.15885 (v3), https://arxiv.org/abs/2504.15885. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 Formalization in Lean with standard axioms of the $m^{\lfloor m^2 / \varepsilon \rfloor}$
 processed-node bounds for $A^{\mathrm{unrel}}_\varepsilon$ (best-first selection) and
 $A^{\mathrm{BFS\text{-}unrel}}_\varepsilon$ (breadth-first selection) from Encz, Mastrolilli,
-and Vercesi (`arXiv:2504.15885v1`, Section 3.2 and Section 7).
+and Vercesi (`arXiv:2504.15885v3`, Section 3.2 and Section 7).
 
 ## Main declarations
 

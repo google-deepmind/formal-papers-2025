@@ -1,5 +1,7 @@
 # Curvature-Weighted Contact Networks (`arXiv:2512.10331`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Curvature-Weighted Contact Networks: Spectral Reduction and Global Stability in a Markovian SIR Model* (`arXiv:2512.10331`).
 
 ## Formalization Notes
@@ -58,7 +60,7 @@ Source document: `elsarticle-template-num.tex` (Marcílio Ferreira dos Santos, *
 - **Title**: *Curvature-Weighted Contact Networks: Spectral Reduction and Global Stability in a Markovian SIR Model*
 - **Author(s)**: Marcílio Ferreira dos Santos
 - **Copyright**: Copyright © 2025 Marcílio Ferreira dos Santos (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2512.10331 (`arXiv:2512.10331`, submitted `2025-12-25`, updated `2025-12-29`; source TeX `elsarticle-template-num.tex`); arXiv math.DS, math.PR, q-bio.PE (2025)
+- **Source**: https://arxiv.org/abs/2512.10331 (`arXiv:2512.10331v2`, submitted `2025-12-25`, updated `2025-12-29`; source TeX `elsarticle-template-num.tex`); arXiv math.DS, math.PR, q-bio.PE (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

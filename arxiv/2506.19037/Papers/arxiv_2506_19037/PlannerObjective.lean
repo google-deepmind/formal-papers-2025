@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Omer Luxembourg, Haim Permuter, Eliya
    Nachmani, "Plan for Speed: Dilated Scheduling for Masked Diffusion Language Models",
-   arXiv:2506.19037 (v1), https://arxiv.org/abs/2506.19037v1. Original paper copyright (c) 2026
+   arXiv:2506.19037 (v5), https://arxiv.org/abs/2506.19037v5. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,8 +19,8 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 /-!
 # Planner Objective, Parallel Sampling Bounds, Entropy Gap, and MDLM ELBO
 
-Formalizes Section 3.1–3.3 and Appendix A.2 / B.1 of *Plan for Speed: Dilated Scheduling for
-Masked Diffusion Language Models* (`arXiv:2506.19037v1`):
+Formalizes Section 3.1–3.4 and Appendix A.2 / C.1 of *Plan for Speed: Dilated Scheduling for
+Masked Diffusion Language Models* (`arXiv:2506.19037v5`):
 
 - True conditional PMFs `condMarginPMF`, fiberwise entropy decomposition, denoiser
   `expectedCondCrossEntropy`, `IsOptimalEstimator`, Gibbs lower bound, and optimality equality
@@ -55,8 +55,11 @@ Masked Diffusion Language Models* (`arXiv:2506.19037v1`):
 
 ## Source correspondence
 
-- `main_rebuttal.tex`: `\label{sec:notation}`,
-  `\label{eq:mdlm_loss}`.
+- `main_rebuttal.tex`: §3.1 (`sec:notation`, lines 262–284), §3.3 (`sec:detailed_formulation`,
+  Assumption 3.1, Assumption 3.2, Lemma 3.3, Corollary 3.4, `eq:planner_entropy_bound`, lines
+  292–380), §3.4 (lines 400–406), Appendix A.2 (`app:mdlm_formalization`, Eq. (10) /
+  `eq:forward_process`, `eq:mdlm_loss`, lines 635–657), and Appendix C.1 (`app:entropy_gap`,
+  lines 815–861).
 
 ## Formalization Notes
 

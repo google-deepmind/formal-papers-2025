@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kashvi Srivastava, Justin Eilertsen,
    Victoria Booth, Santiago Schnell, "Accuracy versus Predominance: Reassessing the validity of
-   the quasi-steady-state approximation", arXiv:2501.06406 (v1),
+   the quasi-steady-state approximation", arXiv:2501.06406 (v2),
    https://arxiv.org/abs/2501.06406. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Prod
 
 Definitions and algebraic/analytic API for Kashvi Srivastava, Justin Eilertsen, Victoria Booth,
 and Santiago Schnell, *"Accuracy versus Predominance: Reassessing the validity of the
-quasi-steady-state approximation"* (`arXiv:2501.06406v1`):
+quasi-steady-state approximation"* (`arXiv:2501.06406v2`):
 
 1. **Kinetic constants (`ksConst`, `vanSlykeConst`, `kmConst`, `epsRS`)**: equilibrium constant
    $K_S = k_{-1}/k_1$, Van Slyke--Cullen constant $K = k_2/k_1$, Michaelis constant

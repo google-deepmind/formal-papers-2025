@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Stijn Cambie and Wouter van Doorn,
 "Resolution of two conjectures by Erdős and Hall concerning separable numbers",
-arXiv:2510.19727 (v1), https://arxiv.org/abs/2510.19727.
+arXiv:2510.19727 (v2), https://arxiv.org/abs/2510.19727.
 Original paper copyright (c) 2025-2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -22,8 +22,8 @@ import Mathlib.Topology.Algebra.Order.LiminfLimsup
 /-!
 # Positive Lower Density of Separable Powers of Two
 
-This module formalizes Theorem 6 (`\label{thm:posdens_2^kseparable}`, lines 165–211) of Section 2
-of Cambie and van Doorn (`arXiv:2510.19727v1`), proving that the set of positive integers $k$ for
+This module formalizes Theorem 6 (lines 165–211) of Section 2
+of Cambie and van Doorn (`arXiv:2510.19727v2`), proving that the set of positive integers $k$ for
 which $2 ^ k$ is separable has strictly positive lower asymptotic natural density at least
 $1 / 2 ^ {t + 1}$.
 
@@ -51,17 +51,17 @@ the lower asymptotic density bound.
 
 ## Source correspondence
 
-* Abstract (`arXiv:2510.19727v1`, line 73) and Section 2 (lines 121, 163):
+* Abstract (`arXiv:2510.19727v2`, line 73) and Section 2 (lines 121, 163):
   `lowerAsymptoticDensity_isSeparable_two_pow_pos`.
-* Section 2, Lemma 3 (`\label{lem:bhp}`, lines 123–125): see
+* Section 2, Lemma 3 (lines 123–125): see
   `Papers.arxiv_2510_19727.PrimeGapBounds`.
-* Section 2, Lemma 4 (`\label{lem:tenenbaum}`, lines 129–131) and Lemma 5
-  (`\label{lem:rela_consec_divisors}`, lines 133–161): see
+* Section 2, Lemma 4 (lines 129–131) and Lemma 5
+  (lines 133–161): see
   `Papers.arxiv_2510_19727.DivisorGrowth`.
-* Section 2, Claim 7 (`\label{claim:est_ej}`, lines 176–182) and Claim 8
-  (`\label{claim:pi_lower_bound}`, lines 186–200): see
+* Section 2, Claim 7 (lines 176–182) and Claim 8
+  (lines 186–200): see
   `Papers.arxiv_2510_19727.PrimeGapBounds`.
-* Section 2, Theorem 6 (`\label{thm:posdens_2^kseparable}`, lines 165–211):
+* Section 2, Theorem 6 (lines 165–211):
   `isSeparable_two_pow_of_mem_divisorExpBoundedSet`,
   `isSeparable_two_pow_of_mem_separableBaseSet`,
   `isSeparable_two_pow_of_mem_two_pow_smul`,

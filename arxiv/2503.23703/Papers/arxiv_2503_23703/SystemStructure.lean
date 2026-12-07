@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dima Grigoriev, Cristhian Garay López,
-   "Minimal solutions of tropical linear differential systems", arXiv:2503.23703,
+   "Minimal solutions of tropical linear differential systems", arXiv:2503.23703v1,
    https://arxiv.org/abs/2503.23703. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2503_23703.LinearPolys
 
 This module develops the structural and graph-theoretic prerequisites for Section 5 of
 Grigoriev and Garay López, *Minimal solutions of tropical linear differential systems*
-(`arXiv:2503.23703`):
+(`arXiv:2503.23703v1`):
 
 - Low/high exponent decomposition (`lowPart`, `lowFinset`, `highPartSet`) and active monomial
   predicates (`activeHigh`, `activeLow`, `activeSlice`, modeling $S_{u_j, l}$).
@@ -47,11 +47,11 @@ Grigoriev and Garay López, *Minimal solutions of tropical linear differential s
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2503.23703`), Section 5
-preparatory structure for Lemma `\label{unique_extended}`.
+Corresponds to `main.tex` (`arXiv:2503.23703v1`), Section 5
+preparatory structure for Lemma 5.3.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_23703
 
@@ -60,6 +60,7 @@ namespace Papers.arxiv_2503_23703
 section ActiveMonomials
 
 /-- The set of low exponents `(j, α)` with `α < k j` present in a tuple `S : Fin n → Set ℕ`. -/
+@[expose]
 def lowPart {n : ℕ} (k : Fin n → ℕ) (S : Fin n → Set ℕ) : Set (Σ j : Fin n, Fin (k j)) :=
   {x | x.2.1 ∈ S x.1}
 
@@ -69,6 +70,7 @@ theorem mem_lowPart_iff {n : ℕ} {k : Fin n → ℕ} {S : Fin n → Set ℕ}
     {x : Σ j : Fin n, Fin (k j)} : x ∈ lowPart k S ↔ x.2.1 ∈ S x.1 := Iff.rfl
 
 /-- The finite set of low exponents `(j, α)` with `α < k j` present in `S : Fin n → Set ℕ`. -/
+@[expose]
 noncomputable def lowFinset {n : ℕ} (k : Fin n → ℕ) (S : Fin n → Set ℕ) :
     Finset (Σ j : Fin n, Fin (k j)) :=
   let _ := Classical.decPred (fun x : Σ j : Fin n, Fin (k j) ↦ x.2.1 ∈ S x.1)
@@ -92,6 +94,7 @@ theorem lowFinset_eq_iff_lowPart_eq {n : ℕ} {k : Fin n → ℕ} {S S' : Fin n 
   rw [← Finset.coe_inj, coe_lowFinset, coe_lowFinset]
 
 /-- The set of high exponents `q ≥ k j` belonging to `S j`. -/
+@[expose]
 def highPartSet {n : ℕ} (k : Fin n → ℕ) (S : Fin n → Set ℕ) (j : Fin n) : Set ℕ :=
   {q ∈ S j | k j ≤ q}
 
@@ -101,6 +104,7 @@ theorem mem_highPartSet_iff {n : ℕ} {k : Fin n → ℕ} {S : Fin n → Set ℕ
     q ∈ highPartSet k S j ↔ q ∈ S j ∧ k j ≤ q := Iff.rfl
 
 /-- Variable `j` has a high exponent `q ≥ k j` in `S j` attaining `tropEval (sys l) S`. -/
+@[expose]
 def activeHigh {n : ℕ} {k : Fin n → ℕ} (sys : TLDESystem n k) (S : Fin n → Set ℕ)
     (l j : Fin n) : Prop :=
   ∃ q ≥ k j, q ∈ S j ∧ ((evalA (sys l) j q : ℤ) : WithTop ℤ) = tropEval (sys l) S
@@ -113,6 +117,7 @@ theorem activeHigh_def {n : ℕ} {k : Fin n → ℕ} (sys : TLDESystem n k) (S :
   Iff.rfl
 
 /-- Low monomial `x = (j, α)` (`α < k j`) is in `S` and attains `tropEval (sys l) S`. -/
+@[expose]
 def activeLow {n : ℕ} {k : Fin n → ℕ} (sys : TLDESystem n k) (S : Fin n → Set ℕ)
     (l : Fin n) (x : Σ j : Fin n, Fin (k j)) : Prop :=
   x.2.1 ∈ S x.1 ∧ ((evalA (sys l) x.1 x.2.1 : ℤ) : WithTop ℤ) = tropEval (sys l) S
@@ -126,6 +131,7 @@ theorem activeLow_def {n : ℕ} {k : Fin n → ℕ} (sys : TLDESystem n k) (S : 
 
 /-- The active slice $S_{u_j, l} = \{\alpha \in S_j \mid A_{\alpha, j}(P_l) =
 \mathrm{trop}_{P_l}(S)\}$ of coordinate `j` in equation `l`. -/
+@[expose]
 def activeSlice {m n : ℕ} {k : Fin n → ℕ} (sys : TLDESystem m k) (S : Fin n → Set ℕ)
     (l : Fin m) (j : Fin n) : Set ℕ :=
   {α ∈ S j | ((evalA (sys l) j α : ℤ) : WithTop ℤ) = tropEval (sys l) S}
@@ -378,6 +384,7 @@ section BipartiteForest
 
 /-- A bipartite adjacency relation `adj : Fin n → Fin n → Prop` has no simple alternating cycle
 of length `2r` (`r ≥ 2`). -/
+@[expose]
 def NoAltCycle {n : ℕ} (adj : Fin n → Fin n → Prop) : Prop :=
   ∀ (r : ℕ) (hr : 2 ≤ r) (l j : Fin r → Fin n),
     Function.Injective l → Function.Injective j →
@@ -673,6 +680,7 @@ theorem card_edges_le_of_noAltCycle {n : ℕ} {adj : Fin n → Fin n → Prop}
 
 /-- Left-side two-step adjacency in a bipartite graph: distinct `l₁, l₂` share a common
 right neighbor `j`. -/
+@[expose]
 def leftAdj {n : ℕ} (adj : Fin n → Fin n → Prop) (l₁ l₂ : Fin n) : Prop :=
   l₁ ≠ l₂ ∧ ∃ j : Fin n, adj l₁ j ∧ adj l₂ j
 

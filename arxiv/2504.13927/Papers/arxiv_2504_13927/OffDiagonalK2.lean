@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Herrera, U. A. Rozikov, M. V. Velasco,
    "Ising Models with Hidden Markov Structure: Applications to Probabilistic Inference in
-   Machine Learning", arXiv:2504.13927 (v1), https://arxiv.org/abs/2504.13927. Original paper
+   Machine Learning", arXiv:2504.13927 (v2), https://arxiv.org/abs/2504.13927. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 /-!
 # General $k = 2$ Off-Diagonal Reduction, Bridges, and Invariant-Plane Exhaustion
 
-Extends Section 4 of F. Herrera, U. A. Rozikov, and M. V. Velasco (`arXiv:2504.13927v1`):
+Extends Section 4 of F. Herrera, U. A. Rozikov, and M. V. Velasco (`arXiv:2504.13927v2`):
 unified $k = 2$ scaled-root coordinates, prefactor discrepancy, involutions, diagonal and $k = 1$
 symmetric-channel SGM bridges, closed-form $k = 2$ invariant-plane fixed points, uniform-channel
 remark conjecture for $k = 2$, and general $k = 2$ off-diagonal reduction, uniqueness ($\le 3$

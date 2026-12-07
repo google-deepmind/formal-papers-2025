@@ -27,8 +27,8 @@ the repaired four-term high-mode vorticity advection identity
 
 ## Source correspondence
 
-- `arXiv:2509.12220` (`2026-03-13` revision): Appendix A (`\label{sec:stmem-details}`,
-  `main.tex:2824--2829`).
+- `arXiv:2509.12220` (`2026-03-13` revision): Appendix A (`main.tex:2816--2842`,
+  display at `main.tex:2824--2829`).
 -/
 
 public section

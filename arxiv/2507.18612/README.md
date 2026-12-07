@@ -1,5 +1,7 @@
 # Approximate SMT Counting Beyond Discrete Domains (`arXiv:2507.18612`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of *"Approximate SMT Counting Beyond Discrete Domains"* by Arijit Shaw and Kuldeep S. Meel (`arXiv:2507.18612`), formalizing the projected model counting problem for hybrid SMT formulas (`Definition 1`), the `pact` algorithm and subroutines (`Algorithms 1–3`), all three pairwise independent bitvector hash families (`ℋ_xor`, `ℋ_shift`, `ℋ_prime`), and the main correctness and query-complexity guarantee (`Theorem 1`), together with concrete `QF_BVLRA` witnesses.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 (`v4.36.0`) formalization of *"Approximate SMT Counting Beyond Discrete D
 - **Title**: *Approximate SMT Counting Beyond Discrete Domains*
 - **Author(s)**: Arijit Shaw, Kuldeep S. Meel
 - **Copyright**: Copyright © 2025 Arijit Shaw, Kuldeep S. Meel (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.18612 (`arXiv:2507.18612`); DOI: https://doi.org/10.1109/DAC63849.2025.11133351
+- **Source**: https://arxiv.org/abs/2507.18612 (`arXiv:2507.18612v2`); DOI: https://doi.org/10.1109/DAC63849.2025.11133351
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

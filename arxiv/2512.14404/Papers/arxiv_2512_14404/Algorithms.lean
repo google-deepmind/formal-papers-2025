@@ -16,10 +16,10 @@ public import Papers.arxiv_2512_14404.ScoresAndGramSchmidt
 /-!
 # Ideal-Case Data Patterns, `ℓ⁰`-Minimization, and STLS Deletion
 
-Formalizes the ideal-case ESR data pattern and mutual-incoherence lower bound (`sec:3.2.3`,
-`sec:data-pattern`), a concrete 3-column suboptimality witness for GBSR (`sec:3.2.3`), `ℓ⁰`
-objective monotonicity for STLS (`sec:2.2`) and GBSR (Proposition `\ref{thm_l0min}`), and
-Proposition `\ref{P1.1}` on first-step STLS deletion from `arXiv:2512.14404v1`.
+Formalizes the ideal-case ESR data pattern and mutual-incoherence lower bound (Sections 3.2.2
+and 4.2), a concrete 3-column suboptimality witness for GBSR (Section 3.2.2), `ℓ⁰` objective
+monotonicity for STLS (Section 2.2) and GBSR (Proposition 1), and Proposition 2 on first-step STLS
+deletion from `arXiv:2512.14404v1`.
 
 ## Main declarations
 
@@ -33,21 +33,21 @@ Proposition `\ref{P1.1}` on first-step STLS deletion from `arXiv:2512.14404v1`.
   `esrMinScore D y 2`.
 * `norm_colVec_le_opNorm`, `l0Obj_stlsSeq_succ_le`, `l0_one_step_decrease_of_small_score`,
   `l0Obj_gbsr_step_le`, `l0Obj_gbsr_antitone`: `ℓ⁰`-penalized objective decrease for STLS and
-  GBSR (Proposition `\ref{thm_l0min}`).
+  GBSR (Proposition 1).
 * `fullColumnRank_of_colResidual_pos`, `stls_first_drop_of_dictScore_le`,
-  `stls_first_drop_of_dictScore_lt`: Proposition `\ref{P1.1}`.
+  `stls_first_drop_of_dictScore_lt`: Proposition 2.
 
 ## Source correspondence
 
 * Section 2.2 (line 328): `l0Obj_stlsSeq_succ_le`.
-* Section 3.2.3 (lines 558–566) & Section 4.2 (`sec:data-pattern`, lines 639–668):
+* Section 3.2.2 (lines 558–566) & Section 4.2 (lines 639–668):
   `exists_gbsr_strictly_suboptimal`, `dictScore_eq_zero_of_subset_compl`,
   `esrMinScore_eq_zero_of_le_card_compl`, `isEsrRemovalSet_ideal_iff`,
   `dictScore_pos_of_card_gt_compl`, `esrMinScore_pos_of_card_gt_compl`,
   `norm_projDiff_ideal_erase_one`, `norm_projDiff_ideal_erase_one_ge_of_incoherence`.
-* Section 4.1 (`sec:l0-minimization`, Proposition `\ref{thm_l0min}`, lines 619–635):
+* Section 4.1 (Proposition 1, lines 619–635):
   `l0_one_step_decrease_of_small_score`, `l0Obj_gbsr_step_le`, `l0Obj_gbsr_antitone`.
-* Section 4.3 (Proposition `\ref{P1.1}`, `\eqref{S-6}`, lines 679–685; proof lines 1257–1268):
+* Section 4.3 (Proposition 2, Eq. (4.2), lines 679–685; proof lines 1257–1268):
   `fullColumnRank_of_colResidual_pos`, `stls_first_drop_of_dictScore_le`,
   `stls_first_drop_of_dictScore_lt`.
 -/
@@ -792,7 +792,7 @@ private lemma sdiff_compl_union_singleton (A : Finset n) {ℓ : n} (_hℓ : ℓ 
   simp only [Finset.mem_sdiff, Finset.mem_univ, true_and, Finset.mem_union,
     Finset.mem_singleton, not_or, not_not]
 
-/-- **Proposition 1 (`\label{thm_l0min}`, lines 628–635)**: along a `(k + 1)`-step GBSR run
+/-- **Proposition 1 (lines 628–635)**: along a `(k + 1)`-step GBSR run
 with `FullColumnRank D` and `‖D‖_op ≤ 1`, taking `α = max_{i ≤ k} |x_i(s_i)|`, every step
 `i ≤ k` decreases `l0Obj D y α (x ·)`. -/
 theorem l0Obj_gbsr_step_le {D : Matrix m n ℝ} (hD : FullColumnRank D)
@@ -955,7 +955,7 @@ theorem l0Obj_gbsr_step_le {D : Matrix m n ℝ} (hD : FullColumnRank D)
       rw [l0Obj_def, l0Obj_def]
       linarith
 
-/-- **Proposition 1 (`\label{thm_l0min}`, antitone form)**: `i ↦ l0Obj D y α (x i)` is
+/-- **Proposition 1 (antitone form)**: `i ↦ l0Obj D y α (x i)` is
 antitone on `{i | i ≤ k + 1}`. -/
 theorem l0Obj_gbsr_antitone {D : Matrix m n ℝ} (hD : FullColumnRank D)
     (hnorm : ‖D.toEuclideanLin.toContinuousLinearMap‖ ≤ 1) {y : EuclideanSpace ℝ m}
@@ -1020,7 +1020,7 @@ theorem fullColumnRank_of_colResidual_pos {D : Matrix m n ℝ} {ω : ℝ} (hω0 
   rw [hfix, sub_self, norm_zero] at hlt
   linarith
 
-/-- **Proposition 2 (`\label{P1.1}`, `S-6`, lines 679–685; proof lines 1257–1268)**:
+/-- **Proposition 2 (Eq. (4.2), lines 679–685; proof lines 1257–1268)**:
 if `∀ i, ω < ‖d_i - P_{D_{[n]\{i}}} d_i‖` (`0 < ω`), `0 < lam`, and
 `‖y‖ * dictScore D S y ≤ lam * ω`, then every `i ∈ S` is dropped in the first STLS step. -/
 theorem stls_first_drop_of_dictScore_le {D : Matrix m n ℝ} {ω lam : ℝ} (hω0 : 0 < ω)
@@ -1046,7 +1046,7 @@ theorem stls_first_drop_of_dictScore_le {D : Matrix m n ℝ} {ω lam : ℝ} (hω
     mul_lt_mul_of_pos_left (hω i) hlam
   exact lt_of_le_of_lt hnum hstrict
 
-/-- Strict-inequality corollary of Proposition `\ref{P1.1}` matching line 1259 when `y ≠ 0`:
+/-- Strict-inequality corollary of Proposition 2 matching line 1259 when `y ≠ 0`:
 `dictScore D S y < lam * ω / ‖y‖` implies every `i ∈ S` is dropped in the first STLS step. -/
 theorem stls_first_drop_of_dictScore_lt {D : Matrix m n ℝ} {ω lam : ℝ} (hω0 : 0 < ω)
     (hω : ∀ i : n, ω < ‖colVec D i - dictProj D (Finset.univ \ {i}) (colVec D i)‖)

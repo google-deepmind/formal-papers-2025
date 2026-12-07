@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arka Adhikari, Joscha Henheik, Marius Lemm,
    Tom Wessel, "Uniform-in-temperature locality estimates for weakly interacting quantum
-   systems", arXiv:2508.15907 (v1), https://arxiv.org/abs/2508.15907v1. Original paper copyright
+   systems", arXiv:2508.15907 (v2), https://arxiv.org/abs/2508.15907v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ Partition function ratio bounds via Loewner monotonicity of the trace exponentia
 (`lem:ratiopartition` and its LPPL perturbation variant), exponential upper bounds on the number
 of rooted $R$-connected subsets of $\mathbb{Z}^D$ (`lem:counting`), and the combinatorial
 inner sum and geometric cluster series used in the proofs of decay of correlations, local
-indistinguishability, and LPPL in `arXiv:2508.15907v1`.
+indistinguishability, and LPPL in `arXiv:2508.15907v2`.
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ indistinguishability, and LPPL in `arXiv:2508.15907v1`.
 
 ## Source correspondence
 
-Formalizes `arXiv:2508.15907v1`:
+Formalizes `arXiv:2508.15907v2`:
 * Section 3.4 (`sec:partfun`, `lem:ratiopartition`) and Section 4.1 (`sec:proof-LPPL` partition
   function ratio bound);
 * Section 3.5 (`sec:pfmain`, `lem:counting`, inner combinatorial sum, geometric cluster series),
@@ -226,7 +226,7 @@ private lemma mul_div_mul_div_cancel {a b c d : ℝ} (hc : c ≠ 0) :
     (c * a / b) * (d / c) = (d * a) / b := by
   field_simp [hc]
 
-/-- **Lemma `lem:ratiopartition`** (`arXiv:2508.15907v1`, Section 3.4): for non-positive
+/-- **Lemma `lem:ratiopartition`** (`arXiv:2508.15907v2`, Section 3.4): for non-positive
 interactions `v_x ≤ 0` and inverse temperature `β ≥ 0`, the ratio of partition functions equals
 `Z_{Λ \ \overline{S}} Z^0_{\overline{S}} / Z_Λ` and is bounded above by `1`. -/
 theorem lem_ratiopartition [NeZero q] {R : ℕ}
@@ -264,7 +264,7 @@ theorem norm_ratiopartition_le [NeZero q] {R : ℕ}
     (Z_pos hh hv_h (Λ \ regionClosure R Λ S) β) (Z0_pos hh (Λ \ regionClosure R Λ S) β)
     (lem_ratiopartition hh hv Λ S hβ).2
 
-/-- LPPL variant of `lem:ratiopartition` (`arXiv:2508.15907v1`, Section 4.1): when the
+/-- LPPL variant of `lem:ratiopartition` (`arXiv:2508.15907v2`, Section 4.1): when the
 perturbation `W` is supported inside `X ⊆ \overline{S}`, the perturbed partition function ratio
 is bounded above by `1`. -/
 theorem lem_ratiopartition_perturbed [NeZero q] {R : ℕ}
@@ -422,7 +422,7 @@ theorem card_rConn_subsets_le (R : ℕ) [DecidablePred (IsRConnected (D := D) R)
       (finite_rConn_subsets R v₁ k)
   exact (Nat.cast_le.mpr hle).trans (ncard_rConn_subsets_le R v₁ k)
 
-/-- **Lemma `lem:counting`** (`arXiv:2508.15907v1`, Section 3.5): there exists `C > 0` depending
+/-- **Lemma `lem:counting`** (`arXiv:2508.15907v2`, Section 3.5): there exists `C > 0` depending
 only on `D` and `R` such that for every `v₁ ∈ ℤ^D` and `k ∈ ℕ`, at most `C ^ k` finite
 `R`-connected subsets of `ℤ^D` of size `k` contain `v₁`. -/
 theorem lem_counting (D R : ℕ) :

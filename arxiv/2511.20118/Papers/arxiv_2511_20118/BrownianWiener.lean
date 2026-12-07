@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rémy Degenne, David Ledvinka, Etienne
-   Marion, Peter Pfaffelhuber, "Formalization of Brownian motion in Lean", arXiv:2511.20118v1,
+   Marion, Peter Pfaffelhuber, "Formalization of Brownian motion in Lean", arXiv:2511.20118v2,
    https://arxiv.org/abs/2511.20118. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ paths for all `γ ∈ (0, 1 / 2)`, establish time-inversion invariance `t ↦ t 
 almost-sure strong law `B t / t → 0` at infinity, specialize the fourth-moment Kolmogorov–Chentsov
 bound on `[0, 1]`, and construct Wiener measure on `C(ℝ≥0, ℝ)` (identifying it with
 `canonicalWienerMeasure`) from Sections 1, 2.3–2.4, and 5 of Rémy Degenne, David Ledvinka, Etienne
-Marion, and Peter Pfaffelhuber, *"Formalization of Brownian motion in Lean"* (`arXiv:2511.20118v1`),
+Marion, and Peter Pfaffelhuber, *"Formalization of Brownian motion in Lean"* (`arXiv:2511.20118v2`),
 verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Samir M. Perlaza, Gaetan Bisson,
    "Variations on the Expectation due to Changes in the Probability Measure", arXiv:2502.02887
-   (v1), https://arxiv.org/abs/2502.02887v1. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2502.02887v2. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ import Mathlib.Probability.Kernel.WithDensity
 # Gibbs Measures, Variational Optimality, and Pythagorean Geometry
 
 This module formalizes Section 2 of Samir M. Perlaza and Gaetan Bisson,
-*"Variations on the Expectation due to Changes in the Probability Measure"* (`arXiv:2502.02887v1`),
+*"Variations on the Expectation due to Changes in the Probability Measure"* (`arXiv:2502.02887v2`),
 defining the cumulant generating function $\mathsf{K}_{h,Q,x}(t)$ via `ProbabilityTheory.cgf`,
 $(h, Q, \lambda)$-Gibbs probability and conditional probability measures via
 `MeasureTheory.gibbsMeasure` (exponential tilting `Measure.tilted`), and proving unweakened
@@ -71,7 +71,7 @@ variation identity (Lemma 3), and the right-triangle Euclidean construction (Fig
 
 ## Source correspondence
 
-* `V2-PerlazaBisson-Arxiv.tex` (`arXiv:2502.02887v1`), Section 2:
+* `V2-PerlazaBisson-Arxiv.tex` (`arXiv:2502.02887v2`), Section 2:
   Eq. (7), Definition 2 with Eqs. (8)–(9),
   sufficient-condition remark (line 240), Eqs. (10)–(11), Lemma 1,
   Lemma 2 (Eqs. (12)–(15): `\label{EqDecember19at14h36in2024Nice}`), Lemma 3 (Eqs. (16)–(21)), and

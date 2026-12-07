@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaston Nieuviarts, "Emergence of Lorentz
-   symmetry from an almost-commutative twisted spectral triple", arXiv:2502.18105 (v1),
+   symmetry from an almost-commutative twisted spectral triple", arXiv:2502.18105 (v3),
    https://arxiv.org/abs/2502.18105. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import TauCeti.LinearAlgebra.CliffordAlgebra.OrthogonalBasis
 
 Formalization of the `Pin(V_f, g)` realization results in Section 3.3 of Gaston Nieuviarts,
 *Emergence of Lorentz symmetry from an almost-commutative twisted spectral triple*
-(`arXiv:2502.18105v1`), under standard Lean axioms:
+(`arXiv:2502.18105v3`), under standard Lean axioms:
 
 1. Ordered Clifford products `orderedBasisProd` and matrix basis products `matrixBasisProd`.
 2. General `Pin(V_f, g)` conjugation lemma (`orderedBasisProd_conj_basis`) and explicit
@@ -41,7 +41,7 @@ Formalization of the `Pin(V_f, g)` realization results in Section 3.3 of Gaston 
 ## Source correspondence
 
 * `Emergence_of_Lorentz_symmetry_from_an_almost-commutative_twisted_spectral_triple.tex`
-  (`arXiv:2502.18105v1`), §3.3 (`L1309–1370`, `Prop L1316`).
+  (`arXiv:2502.18105v3`), §3.3 (`L1309–1370`, `Prop L1316`).
 
 ## Formalization Notes
 

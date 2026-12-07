@@ -1,5 +1,7 @@
 # Packing Chromatic Number of Unitary Cayley Graphs of $\mathbb{Z}_n$ and Algorithmic Approaches (`arXiv:2505.06099v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zahra Hamed-Labbafian, Mostafa Tavakoli, Mojgan Afkhami, and Sandi Klavžar, *"Packing chromatic number of unitary Cayley graphs of $\mathbb{Z}_n$ and algorithmic approaches to it"*, `arXiv:2505.06099v1` (`arXiv:2505.06099v1`).
 
 ## Formalization Notes

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rina Foygel Barber, Ashwin Pananjady,
    "Predictive inference for time series: why is split conformal effective despite temporal
-   dependence?", arXiv:2510.02471 (v1), https://arxiv.org/abs/2510.02471. Original paper
+   dependence?", arXiv:2510.02471 (v2), https://arxiv.org/abs/2510.02471. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ This module formalizes the moving-average regression process `\mathsf{MA}(t; \ma
 absolute residual scores, its stationarity, finite-lag `\beta`-mixing vanishing, coverage
 guarantee, and almost-sure score distinctness, together with intended-domain witnesses for
 lag-`L` iid conformal prediction and split conformal prediction from Barber and Pananjady
-(`arXiv:2510.02471v1`, Section 1.2 and Section 3.1).
+(`arXiv:2510.02471v2`, Section 1.2 and Section 3.1).
 
 ## Main declarations
 

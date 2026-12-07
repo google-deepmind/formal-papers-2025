@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masao Jinzenji, Ken Kuwata, "Elliptic
    Virtual Structure Constants and Gromov-Witten Invariants for Complete Intersections in
-   Weighted Projective Space", arXiv:2504.14273v2, https://arxiv.org/abs/2504.14273, DOI:
+   Weighted Projective Space", arXiv:2504.14273v5, https://arxiv.org/abs/2504.14273, DOI:
    https://doi.org/10.3842/SIGMA.2026.023. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -39,7 +39,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-In `sigma26-023.tex` (`arXiv:2504.14273v2`, SIGMA 22 (2026), 023):
+In `sigma26-023.tex` (`arXiv:2504.14273v5`, SIGMA 22 (2026), 023):
 - Section 5.4, lines 826–862, Table 8: $P(1, 1, 1, 1, 2 \mid 2, 2)$ (biholomorphic to a quadric
   hypersurface in $\mathbb{CP}^3$; model `wciP11112_22` and `isQuasiSmoothOnCone_wciP11112_22`
   in `WeightedCompleteIntersection`).

@@ -19,7 +19,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 Purely real-analytic dyadic affine approximation bridges supporting the interior Log-Lipschitz
 regularity results in Section 3 of `ASTU4-FINAL.tex`
-(`arXiv:2508.14736v2`), together with the sharp boundary-separation counterexample for
+(`arXiv:2508.14736v1`), together with the sharp boundary-separation counterexample for
 Proposition 3.2 on $B_{1/2}$.
 
 All declarations in this module are proved under standard Lean axioms.
@@ -38,7 +38,7 @@ All declarations in this module are proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `ASTU4-FINAL.tex` (`arXiv:2508.14736v2`):
+- `ASTU4-FINAL.tex` (`arXiv:2508.14736v1`):
   - Section 3 (`\label{log lipschitz regularity}`, `\label{control of coefs}`):
     `logLipschitz_of_dyadic_affine_approx_of_dist_lt`,
     `logLipschitz_of_dyadic_affine_approx_half`,
@@ -48,7 +48,7 @@ All declarations in this module are proved under standard Lean axioms.
 
 ## Formalization notes
 
-1. **Proposition 3.2 (`\label{log lipschitz regularity}`, `arXiv:2508.14736v2`, line 420)**:
+1. **Proposition 3.2 (`\label{log lipschitz regularity}`, `arXiv:2508.14736v1`, line 420)**:
    The literal inequality $|u(x) - u(y)| \le C \|u\|_{L^2(B_1)} |x - y| \ln(|x - y|^{-1})$ on
    all of $B_{1/2}$ fails as $|x - y| \to 1^-$; e.g., the affine harmonic minimizer
    $u(x) = \langle v, x \rangle$ with $\|v\| = 1$ ($\sigma \equiv 0$) violates it for every $C$

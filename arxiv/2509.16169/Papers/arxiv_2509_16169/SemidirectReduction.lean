@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Viacheslav Goncharov, "An easier way to
-   compute 2-cocycles coming from a reduction for semidirect products", arXiv:2509.16169,
+   compute 2-cocycles coming from a reduction for semidirect products", arXiv:2509.16169v2,
    https://arxiv.org/abs/2509.16169, DOI: https://doi.org/10.1016/j.geomphys.2026.105878.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,19 +24,22 @@ public import TauCeti.Geometry.Lie.Functor
 public import TauCeti.Geometry.Symplectic.Coadjoint
 public import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Reduction
+import Mathlib.Analysis.Normed.Operator.Banach
 import Mathlib.Geometry.Manifold.LocalDiffeomorph
 import Mathlib.Topology.Algebra.OpenSubgroup
 import Mathlib.Topology.Covering.Quotient
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Monoid
 import TauCeti.Topology.Homotopy.Covering
 
 /-!
 # Hamiltonian Reduction for Semidirect Products and Residual 2-Cocycles
 
-This module formalizes Section 2 (`\label{Sec2}`, files `2.1_The_setup.tex`,
+This module formalizes Section 2 (`main.tex`, files `2.1_The_setup.tex`,
 `2.2_The_problem.tex`, `2.3.1_Intmed_res.tex`, and `2.3.2_The_theorem.tex`) of Viacheslav
 Goncharov, *"An easier way to compute 2-cocycles coming from a reduction for semidirect products"*
-(`arXiv:2509.16169`).
+(`arXiv:2509.16169v2`).
 
 ## Main declarations
 
@@ -67,36 +70,36 @@ Goncharov, *"An easier way to compute 2-cocycles coming from a reduction for sem
   `Papers.arxiv_2509_16169.groupFactorization_of_quotientBijective`, and
   `Papers.arxiv_2509_16169.orbit_eq_of_factorization`: Lie-theoretic and group-theoretic
   factorization `G = G_{(\eta, a)} H = H G_{(\eta, a)}` and equality of coadjoint orbits
-  `\mathcal{O}^G_{(\eta, a)} = \mathcal{O}^H_{(\eta, a)}` (Section 2.3.1, unlabelled Lemma).
+  `\mathcal{O}^G_{(\eta, a)} = \mathcal{O}^H_{(\eta, a)}` (Section 2.3.1, Lemma 1).
 * `Papers.arxiv_2509_16169.kksSymplecticForm_orbitEquiv`: linear symplectomorphism between the
   KKS symplectic forms on the tangent models of `\mathcal{O}^H_{(\eta, a)}` and
-  `\mathcal{O}^G_{(\eta, a)}` (Proposition `\label{SympOfOrbs}`).
+  `\mathcal{O}^G_{(\eta, a)}` (Proposition 1).
 * `Papers.arxiv_2509_16169.residualCocycle_eq_stabCocycle_sub`,
   `Papers.arxiv_2509_16169.residualCocycle_cohomologous_stabCocycle`,
   `Papers.arxiv_2509_16169.residualCocycle_eq_stabCocycle`, and
   `Papers.arxiv_2509_16169.residualCocycle_eq_stabCocycle_of_reductionDiagram`: exact comparison,
-  cohomology equivalence, and reduction-diagram derivation for Theorem `\label{MainTh}`.
+  cohomology equivalence, and reduction-diagram derivation for Theorem 1.
 
 ## Source correspondence
 
-* Section 2.1 (`Paper/Sec2/2.1_The_setup/2.1_The_setup.tex`), Eq. `\label{DefOfCocycle}`:
+* Section 2.1 (`Paper/Sec2/2.1_The_setup/2.1_The_setup.tex`), Eq. (2.3):
   `realTwoCochainEval`, `momentCocycle_eq_of_preconnected`, `momentCocycle_mem_twoCocycle`,
   `centralExtensionIncl`, `mem_ker_centralExtensionProj_iff`, `AreCohomologousTwoCocycles`.
 * Section 2.2 (`Paper/Sec2/2.2_The_problem/2.2_The_problem.tex`):
   `quotientMulAction`, `residualMomentMap_isMomentMap`.
-* Section 2.3.1 (`Paper/Sec2/2.3_The_solution/2.3.1_Intmed_res.tex`), Eq. `\label{TheCond}`,
-  unlabelled Lemma, and Proposition `\label{SympOfOrbs}`:
+* Section 2.3.1 (`Paper/Sec2/2.3_The_solution/2.3.1_Intmed_res.tex`), Eq. (2.8),
+  Lemma 1, and Proposition 1:
   `affineCoadjointStabilizer`, `lieGroupFactorization_of_lieMap_bijective`,
   `groupFactorization_of_quotientBijective`, `orbit_eq_of_factorization`,
   `kksSymplecticForm_orbitEquiv`.
-* Section 2.3.2 (`Paper/Sec2/2.3_The_solution/2.3.2_The_theorem.tex`), Theorem `\label{MainTh}`:
+* Section 2.3.2 (`Paper/Sec2/2.3_The_solution/2.3.2_The_theorem.tex`), Theorem 1:
   `residualCocycle_eq_stabCocycle_sub`, `residualCocycle_cohomologous_stabCocycle`,
   `residualCocycle_eq_stabCocycle`, `residualCocycle_eq_stabCocycle_sub_of_reductionDiagram`,
   `residualCocycle_eq_stabCocycle_of_reductionDiagram`.
 
 ## Formalization Notes
 
-In Section 2.3.2 (Theorem `\label{MainTh}`, `2.3.2_The_theorem.tex`, lines 51–66), the diagram
+In Section 2.3.2 (Theorem 1, `2.3.2_The_theorem.tex`, lines 51–66), the diagram
 identifies `pr^* \circ \overline{\mu} \circ p` with `\mu \circ i` on `\mu_H^{-1}(\eta)` rather
 than `(\mu - \eta) \circ i`, omitting the orbit shift term `-a \gamma_{\mathfrak{g}}(x, y) =
 \eta([x, y])`. `residualCocycle_eq_stabCocycle_sub` establishes the exact identity
@@ -388,7 +391,7 @@ theorem ker_centralExtensionProj_le_center (γ : twoCocycle ℝ 𝔤 (TrivialLie
   obtain ⟨t, rfl⟩ := (mem_ker_centralExtensionProj_iff γ v).1 hv
   exact centralExtensionIncl_mem_center γ t
 
-/-- **Section 2.1 (`2.1_The_setup.tex`, Eq. (4), line 31)**: explicit Lie bracket formula
+/-- **Section 2.1 (`2.1_The_setup.tex`, Eq. (2.5), line 31)**: explicit Lie bracket formula
 `[(x, t_1), (y, t_2)]_{\widehat{\mathfrak{g}}} = ([x, y]_{\mathfrak{g}}, c(x, y))` on the
 central extension. -/
 theorem bracket_ofProd_real (γ : twoCocycle ℝ 𝔤 (TrivialLieModule ℝ 𝔤 ℝ))
@@ -743,6 +746,125 @@ theorem lieGroupFactorization_of_lieMap_bijective
       rwa [ContMDiffMonoidMorphism.coe_comp, Function.comp_apply] at hs
     exact mul_inv_eq_one.2 hcomp.symm
 
+/-- Banach Lie group generalization of `lieGroupMorphism_bijective_of_lieMap_bijective`
+(`2.3.1_Intmed_res.tex`, lines 15–31): any smooth homomorphism `φ : S →* F` from a path-connected
+Banach real Lie group `S` to a simply connected Banach real Lie group `F` whose tangent Lie
+algebra differential `φ.groupLieAlgebraLieHom` is bijective is a covering map and a bijection. -/
+theorem lieGroupMorphism_bijective_of_groupLieAlgebraLieHom_bijective
+    {ES HS S EF HF F : Type*}
+    [NormedAddCommGroup ES] [NormedSpace ℝ ES] [CompleteSpace ES] [TopologicalSpace HS]
+    {IS : ModelWithCorners ℝ ES HS} [TopologicalSpace S] [ChartedSpace HS S]
+    [Group S] [LieGroup IS ∞ S] [PathConnectedSpace S]
+    [NormedAddCommGroup EF] [NormedSpace ℝ EF] [CompleteSpace EF] [TopologicalSpace HF]
+    {IF : ModelWithCorners ℝ EF HF} [TopologicalSpace F] [ChartedSpace HF F]
+    [Group F] [LieGroup IF ∞ F] [SimplyConnectedSpace F]
+    (φ : ContMDiffMonoidMorphism IS IF ∞ S F)
+    (hφ : Function.Bijective φ.groupLieAlgebraLieHom) :
+    Function.Bijective φ := by
+  have : BoundarylessManifold IS S := ContMDiffMul.boundarylessManifold
+  let fCLM : ES →L[ℝ] EF :=
+    (tangentSpaceCastModel IF (1 : F)).toContinuousLinearMap.comp
+      ((φ.toMonoidHom.groupLieAlgebraMap IS IF).comp
+        (tangentSpaceCastModel IS (1 : S)).symm.toContinuousLinearMap)
+  have hbij_f : Function.Bijective fCLM := by
+    have h1 : Function.Bijective (φ.toMonoidHom.groupLieAlgebraMap IS IF) := by
+      simpa [ContMDiffMonoidMorphism.coe_groupLieAlgebraLieHom] using hφ
+    exact (tangentSpaceCastModel IF (1 : F)).bijective.comp
+      (h1.comp (tangentSpaceCastModel IS (1 : S)).symm.bijective)
+  let e0 : ES ≃L[ℝ] EF :=
+    ContinuousLinearEquiv.ofBijective fCLM
+      (LinearMap.ker_eq_bot.mpr hbij_f.1) (LinearMap.range_eq_top.mpr hbij_f.2)
+  let e : TangentSpace IS (1 : S) ≃L[ℝ] TangentSpace IF (φ 1) :=
+    (tangentSpaceCastModel IS (1 : S)).trans
+      (e0.trans (tangentSpaceCastModel IF (φ 1)).symm)
+  have hmf : (e : TangentSpace IS (1 : S) →L[ℝ] TangentSpace IF (φ 1)) = mfderiv IS IF φ 1 := by
+    ext v
+    change (tangentSpaceCastModel IF (φ 1)).symm
+        (e0 (tangentSpaceCastModel IS (1 : S) v)) = mfderiv IS IF φ 1 v
+    dsimp only [e0]
+    rw [ContinuousLinearEquiv.coeFn_ofBijective]
+    exact φ.toMonoidHom.groupLieAlgebraMap_apply IS v
+  have hloc1 : IsLocalDiffeomorphAt IS IF ∞ φ 1 :=
+    TauCeti.isLocalDiffeomorphAt_of_mfderiv_eq φ.contMDiff_toFun.contMDiffOn isOpen_univ
+      (Set.mem_univ 1) BoundarylessManifold.isInteriorPoint (by simp) hmf
+  have hloc : IsLocalHomeomorph φ :=
+    ((φ.toMonoidHom.isLocalDiffeomorph_iff_isLocalDiffeomorphAt 1).2 hloc1).isLocalHomeomorph
+  have hopen : IsOpenMap φ := hloc.isOpenMap
+  let _ : IsTopologicalGroup F := topologicalGroup_of_lieGroup IF ∞
+  let R : OpenSubgroup F := ⟨MonoidHom.range φ.toMonoidHom, hopen.isOpen_range⟩
+  have hne : (R : Set F).Nonempty := ⟨1, 1, map_one _⟩
+  have hsurj : Function.Surjective φ := fun y ↦ by
+    have hy : y ∈ (R : Set F) := (R.isClopen.eq_univ hne).symm ▸ Set.mem_univ y
+    exact hy
+  have hdisc : IsDiscrete (φ.toMonoidHom.ker : Set S) := by
+    rw [isDiscrete_iff_forall_mem_exists_isOpen]
+    intro y hy
+    refine ⟨(hloc.localInverseAt y).target, (hloc.localInverseAt y).open_target, ?_⟩
+    ext z
+    simp only [Set.mem_inter_iff, SetLike.mem_coe, MonoidHom.mem_ker, Set.mem_singleton_iff]
+    constructor
+    · rintro ⟨hzU, hzker⟩
+      exact hloc.injOn_localInverseAt_target hzU hloc.self_mem_localInverseAt_target
+        (hzker.trans hy.symm)
+    · rintro rfl
+      exact ⟨hloc.self_mem_localInverseAt_target, hy⟩
+  let _ : IsTopologicalGroup S := topologicalGroup_of_lieGroup IS ∞
+  have hcov : IsCoveringMap φ :=
+    ((hopen.isQuotientMap hloc.continuous
+      hsurj).isQuotientCoveringMap_of_isDiscrete_ker_monoidHom hdisc).isCoveringMap
+  exact ⟨hcov.injective, hsurj⟩
+
+/-- Banach Lie group generalization of `lieGroupFactorization_of_lieMap_bijective`
+(`2.3.1_Intmed_res.tex`, lines 15–31): given Banach smooth real Lie groups `S` (path-connected),
+`G`, and `F` (simply connected), without assuming finite-dimensionality, if
+`(π.comp ι).groupLieAlgebraLieHom` is bijective, then `π.comp ι : S →* F` is bijective,
+`(range ι) ⊓ H = ⊥`, and `G = (range ι) * H = H * (range ι)`. -/
+theorem lieGroupFactorization_of_groupLieAlgebraLieHom_bijective
+    {ES HS S EG HG G EF HF F : Type*}
+    [NormedAddCommGroup ES] [NormedSpace ℝ ES] [CompleteSpace ES] [TopologicalSpace HS]
+    {IS : ModelWithCorners ℝ ES HS} [TopologicalSpace S] [ChartedSpace HS S]
+    [Group S] [LieGroup IS ∞ S] [PathConnectedSpace S]
+    [NormedAddCommGroup EG] [NormedSpace ℝ EG] [TopologicalSpace HG]
+    {IG : ModelWithCorners ℝ EG HG} [TopologicalSpace G] [ChartedSpace HG G]
+    [Group G]
+    [NormedAddCommGroup EF] [NormedSpace ℝ EF] [CompleteSpace EF] [TopologicalSpace HF]
+    {IF : ModelWithCorners ℝ EF HF} [TopologicalSpace F] [ChartedSpace HF F]
+    [Group F] [LieGroup IF ∞ F] [SimplyConnectedSpace F]
+    (π : ContMDiffMonoidMorphism IG IF ∞ G F)
+    (ι : ContMDiffMonoidMorphism IS IG ∞ S G)
+    (H : Subgroup G) (hH : π.toMonoidHom.ker = H)
+    (hlie : Function.Bijective (π.comp ι).groupLieAlgebraLieHom) :
+    Function.Bijective (π.comp ι) ∧
+      Disjoint (MonoidHom.range ι.toMonoidHom) H ∧
+      (∀ g : G, ∃ (s : S) (h : G), h ∈ H ∧ g = ι s * h) ∧
+      (∀ g : G, ∃ (h : G) (s : S), h ∈ H ∧ g = h * ι s) := by
+  have hbij : Function.Bijective (π.comp ι) :=
+    lieGroupMorphism_bijective_of_groupLieAlgebraLieHom_bijective (π.comp ι) hlie
+  refine ⟨hbij, ?_, ?_, ?_⟩
+  · rw [Subgroup.disjoint_def]
+    rintro g ⟨s, rfl⟩ hgH
+    rw [← hH, MonoidHom.mem_ker] at hgH
+    have hs1 : s = 1 := hbij.1 (by
+      rw [ContMDiffMonoidMorphism.coe_comp, Function.comp_apply, Function.comp_apply,
+        map_one, map_one]
+      exact hgH)
+    subst hs1
+    exact map_one ι
+  · intro g
+    obtain ⟨s, hs⟩ := hbij.2 (π g)
+    refine ⟨s, (ι s)⁻¹ * g, ?_, by simp⟩
+    rw [← hH, MonoidHom.mem_ker, map_mul, map_inv]
+    have hcomp : π (ι s) = π g := by
+      rwa [ContMDiffMonoidMorphism.coe_comp, Function.comp_apply] at hs
+    exact inv_mul_eq_one.2 hcomp
+  · intro g
+    obtain ⟨s, hs⟩ := hbij.2 (π g)
+    refine ⟨g * (ι s)⁻¹, s, ?_, by simp⟩
+    rw [← hH, MonoidHom.mem_ker, map_mul, map_inv]
+    have hcomp : π (ι s) = π g := by
+      rwa [ContMDiffMonoidMorphism.coe_comp, Function.comp_apply] at hs
+    exact mul_inv_eq_one.2 hcomp.symm
+
 /-- **Section 2.3.1 (Unlabelled Lemma, `2.3.1_Intmed_res.tex`, lines 15–31)**: if
 `H \trianglelefteq G` is a normal subgroup and `S \le G` is a subgroup whose projection onto
 `G/H` is bijective (as obtained by Lie integration of `\mathfrak{g}_{(\eta, a)} \simeq \mathfrak{f}`
@@ -796,7 +918,7 @@ variable (γg : twoCocycle ℝ 𝔤 (TrivialLieModule ℝ 𝔤 ℝ))
   (η : Dual ℝ 𝔤) (a : ℝ)
 
 /-- Restriction of the `2`-cocycle `\gamma_{\mathfrak{g}}` to `\mathfrak{h} \times \mathfrak{h}`
-agrees with `\gamma_{\mathfrak{h}}` (`2.3.1_Intmed_res.tex`, Proposition `\label{SympOfOrbs}`). -/
+agrees with `\gamma_{\mathfrak{h}}` (`2.3.1_Intmed_res.tex`, Proposition 1). -/
 @[expose] def CocycleRestrictsTo : Prop :=
   ∀ x y : 𝔥, realTwoCochainEval γg.1 x y = realTwoCochainEval γh.1 x y
 
@@ -955,7 +1077,7 @@ theorem subalgebraOrbitTangentModelEquiv_apply
       Submodule.Quotient.mk (LieAlgebra.ofProd γh (y, 0)) :=
   rfl
 
-/-- **Section 2.3.1, Proposition `\label{SympOfOrbs}` (`2.3.1_Intmed_res.tex`, lines 41–86)**:
+/-- **Section 2.3.1, Proposition 1 (`2.3.1_Intmed_res.tex`, lines 41–86)**:
 under `\mathfrak{g}_{(\eta, a)} \oplus \mathfrak{h} = \mathfrak{g}` and
 `\gamma_{\mathfrak{g}}|_{\mathfrak{h} \times \mathfrak{h}} = \gamma_{\mathfrak{h}}`, the canonical
 linear isomorphism between the algebraic tangent model of `\mathcal{O}^H_{(\eta, a)}` and that of
@@ -982,6 +1104,26 @@ theorem kksSymplecticForm_orbitEquiv
   rw [add_zero, sub_zero, add_zero, sub_zero, h1]
   exact congrArg (fun r ↦ η.comp 𝔥.toSubmodule.subtype ⁅x, y⁆ + a * r) h2
 
+/-- Direct symplectomorphism between
+`(extendedFunctional γh (η|_{\mathfrak{h}}) a).kksSymplecticForm` and
+`(extendedFunctional γg η a).kksSymplecticForm` along the canonical equivalence of algebraic
+tangent models (`2.3.1_Intmed_res.tex`, Proposition 1, lines 41–86). -/
+theorem kksSymplecticForm_orbitEquiv_direct
+    (hcompl : IsCompl (affineCoadjointStabilizer γg η a).toSubmodule 𝔥.toSubmodule)
+    (hres : CocycleRestrictsTo 𝔥 γg γh) :
+    SymplecticForm.IsSymplectomorphism
+      (extendedFunctional γh (η.comp 𝔥.toSubmodule.subtype) a).kksSymplecticForm
+      (extendedFunctional γg η a).kksSymplecticForm
+      ((subalgebraOrbitTangentModelEquiv 𝔥 γg γh η a hcompl hres).symm.trans
+        (orbitTangentModelEquiv 𝔥 γg η a hcompl)) := by
+  rw [SymplecticForm.isSymplectomorphism_iff]
+  intro q₁ q₂
+  have h := (SymplecticForm.isSymplectomorphism_iff.1
+    (kksSymplecticForm_orbitEquiv 𝔥 γg γh η a hcompl hres))
+    ((subalgebraOrbitTangentModelEquiv 𝔥 γg γh η a hcompl hres).symm q₁)
+    ((subalgebraOrbitTangentModelEquiv 𝔥 γg γh η a hcompl hres).symm q₂)
+  simpa using h
+
 end SympOfOrbs
 
 end IntermediateResults
@@ -998,7 +1140,7 @@ variable {E H M E' H' Q : Type*}
   {𝔤 : Type*} [LieRing 𝔤] [LieAlgebra ℝ 𝔤] (𝔥 : LieIdeal ℝ 𝔤)
   (γg : twoCocycle ℝ 𝔤 (TrivialLieModule ℝ 𝔤 ℝ)) (η : Dual ℝ 𝔤) (a : ℝ)
 
-/-- **Section 2.3.2, Theorem `\label{MainTh}` (exact identity with shifting-trick orbit term)**:
+/-- **Section 2.3.2, Theorem 1 (exact identity with shifting-trick orbit term)**:
 let `(\mathcal{M}, \sigma)` carry a Hamiltonian action of `\mathfrak{g}` with moment map
 `\mu : \mathcal{M} \to \mathfrak{g}^*`, and let `\mathcal{M}' = \mu_H^{-1}(\eta)/H` carry the
 residual Hamiltonian action of `\mathfrak{g}/\mathfrak{h}` with residual moment map
@@ -1037,7 +1179,7 @@ theorem residualCocycle_eq_stabCocycle_sub
     apply_lie_eq_neg_mul_of_mem_stabilizer y.2
   linarith
 
-/-- **Section 2.3.2, Theorem `\label{MainTh}` (`2.3.2_The_theorem.tex`, lines 7–24)**:
+/-- **Section 2.3.2, Theorem 1 (`2.3.2_The_theorem.tex`, lines 7–24)**:
 when the central extension cocycle `\gamma_{\mathfrak{g}}` vanishes on
 `\mathfrak{g}_{(\eta, a)} \times \mathfrak{g}_{(\eta, a)}` (as holds in Section 3,
 `3.0_Intro_The_gr_and_the_alg.tex`, line 176), the residual `2`-cocycle `c_{res}` on
@@ -1066,7 +1208,7 @@ theorem residualCocycle_eq_stabCocycle
   rw [residualCocycle_eq_stabCocycle_sub 𝔥 γg η a m q hform hmom x y, hγ_vanish x y,
     mul_zero, sub_zero]
 
-/-- **Section 2.3.2 (`2.3.2_The_theorem.tex`, Theorem `\label{MainTh}`)**: the difference
+/-- **Section 2.3.2 (`2.3.2_The_theorem.tex`, Theorem 1)**: the difference
 between `c_{res}(\mathrm{pr}(x), \mathrm{pr}(y))` and `c_{stab}(x, y)` on
 `\mathfrak{g}_{(\eta, a)}` is the exact coboundary `\eta([x, y])` of
 `\eta|_{\mathfrak{g}_{(\eta, a)}}`. -/
@@ -1171,7 +1313,7 @@ theorem residualCocycle_areCohomologousTwoCocycles
   rw [pullbackTwoCocycle_apply]
   exact residualCocycle_cohomologous_stabCocycle 𝔥 γg η a m q hform hmom x y
 
-/-- **Section 2.3.2, Theorem `\label{MainTh}` via the symplectic reduction diagram**:
+/-- **Section 2.3.2, Theorem 1 via the symplectic reduction diagram**:
 deriving the form compatibility `hform` directly from `p^* \sigma_{red} = i^* \sigma`
 (`hpi`) and tangent vector lifts `hlift` on the reduction level `Z`. -/
 theorem residualCocycle_eq_stabCocycle_sub_of_reductionDiagram
@@ -1220,7 +1362,7 @@ theorem residualCocycle_eq_stabCocycle_sub_of_reductionDiagram
     rwa [h1, h2] at heq
   exact residualCocycle_eq_stabCocycle_sub 𝔥 γg η a (i z) (p z) hform hmom x y
 
-/-- **Section 2.3.2, Theorem `\label{MainTh}` via the symplectic reduction diagram (vanishing
+/-- **Section 2.3.2, Theorem 1 via the symplectic reduction diagram (vanishing
 central cocycle case)**: when `\gamma_{\mathfrak{g}}` vanishes on
 `\mathfrak{g}_{(\eta, a)}`, `c_{res}` and `c_{stab}` coincide along the reduction diagram. -/
 theorem residualCocycle_eq_stabCocycle_of_reductionDiagram

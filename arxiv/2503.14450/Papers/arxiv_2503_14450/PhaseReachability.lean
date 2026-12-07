@@ -36,7 +36,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 This module develops under standard Lean axioms the phase-modulo reachability predicates on
 $\mathbb{T}$, $L^2$-limit and smooth-density reduction principles, and the smooth-ansatz Duhamel
 residual estimate for Eugenio Pozzoli and Alessandro Scagliotti, *Approximation of diffeomorphisms
-for quantum state transfers* (`arXiv:2503.14450v1`).
+for quantum state transfers* (`arXiv:2503.14450v3`).
 
 ## Main declarations
 
@@ -57,8 +57,7 @@ for quantum state transfers* (`arXiv:2503.14450v1`).
 
 ## Source correspondence
 
-* `main.tex`, Section 1.1 (lines 113–133) and Section 2
-  (`\eqref{eq:schro-simplified}`, lines 180–205).
+* `main.tex`, Section 1.1–1.2 (lines 113–133, 148–153) and Section 2 (lines 197–225).
 
 ## Formalization notes
 

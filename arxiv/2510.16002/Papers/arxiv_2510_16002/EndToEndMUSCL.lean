@@ -51,7 +51,7 @@ See `Papers/arxiv_2510_16002/README.md` (`## Formalization Notes`) for the fixed
 `p0a ≠ 0` and literal Step 1 remarks.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_16002
 
@@ -441,7 +441,7 @@ theorem awbOrder2_endToEnd_muscl_isBigO (P : SphericalParams) (Pvisc : Polynomia
 
 /-- End-to-end 2nd-order MUSCL well-balanced reconstruction tuple on cell `d` starting from
 midpoint 5-cell stencil averages of `awbState2 P hi ε u0 u1 u2 v0 v1 θ0 φ0`. -/
-noncomputable def musclAwb2WbRec (P : SphericalParams) (θ0 φ0 hi H0 u0 u1 u2 v0 v1 : ℝ)
+@[expose] noncomputable def musclAwb2WbRec (P : SphericalParams) (θ0 φ0 hi H0 u0 u1 u2 v0 v1 : ℝ)
     (d : CartesianCell2D) (ε : ℝ) :
     (ℝ × ℝ → ℝ) × (ℝ × ℝ → ℝ) × (ℝ × ℝ → ℝ) × (ℝ × ℝ → ℝ) × (ℝ × ℝ → ℝ) × (ℝ × ℝ → ℝ) :=
   let avg5 : Fin 5 → (ℝ × ℝ → ℝ) → ℝ := fun k f ↦ midpointCellRule.applyOn (stencil5 d k) f
@@ -464,6 +464,32 @@ noncomputable def musclAwb2WbRec (P : SphericalParams) (θ0 φ0 hi H0 u0 u1 u2 v
     localSigmaVelPhi2 coeffs.2.2.2.1 coeffs.2.2.2.2 coeffs.2.1 d.θc d.φc x.1 x.2
   wbReconstruct (musclRecon2D d.θc d.φc d.dθ d.dφ) ησRecStar QθRecStar QφRecStar hσBar ησBar
     QθBar QφBar 0 (fun k ↦ avg5 k ησRecStar) (fun k ↦ avg5 k QθRecStar) (fun k ↦ avg5 k QφRecStar)
+
+/-- Defining equation for `musclAwb2WbRec`. -/
+theorem musclAwb2WbRec_def (P : SphericalParams) (θ0 φ0 hi H0 u0 u1 u2 v0 v1 : ℝ)
+    (d : CartesianCell2D) (ε : ℝ) :
+    musclAwb2WbRec P θ0 φ0 hi H0 u0 u1 u2 v0 v1 d ε =
+      let avg5 : Fin 5 → (ℝ × ℝ → ℝ) → ℝ := fun k f ↦ midpointCellRule.applyOn (stencil5 d k) f
+      let w0 := awbState2 P hi ε u0 u1 u2 v0 v1 θ0 φ0
+      let hσBar := fun k ↦ avg5 k (fun x ↦ w0 x 0)
+      let ησBar := fun k ↦ hσBar k - avg5 k (fun x ↦ H0 * sigmaCoord x.2)
+      let QθBar := fun k ↦ avg5 k (fun x ↦ w0 x 1)
+      let QφBar := fun k ↦ avg5 k (fun x ↦ w0 x 2)
+      let uθBar := fun k ↦ QθBar k / hσBar k
+      let σuφBar := fun k ↦ avg5 k (fun x ↦ sigmaCoord x.2) * (QφBar k / hσBar k)
+      let coeffs := localCoeffs2 d.dθ d.dφ uθBar σuφBar
+      let CStar := localC2 (ησBar 0) d.φc
+      let ηRecStar := fun (x : ℝ × ℝ) ↦
+        localEta2 P CStar coeffs.1 coeffs.2.1 coeffs.2.2.1 coeffs.2.2.2.1 coeffs.2.2.2.2
+          d.θc d.φc x.1 x.2
+      let ησRecStar := fun (x : ℝ × ℝ) ↦ ηRecStar x * sigmaCoord x.2
+      let QθRecStar := fun (x : ℝ × ℝ) ↦ ((ηRecStar x + H0) * sigmaCoord x.2) *
+        localVelTheta2 coeffs.1 coeffs.2.1 coeffs.2.2.1 d.θc d.φc x.1 x.2
+      let QφRecStar := fun (x : ℝ × ℝ) ↦ (ηRecStar x + H0) *
+        localSigmaVelPhi2 coeffs.2.2.2.1 coeffs.2.2.2.2 coeffs.2.1 d.θc d.φc x.1 x.2
+      wbReconstruct (musclRecon2D d.θc d.φc d.dθ d.dφ) ησRecStar QθRecStar QφRecStar hσBar ησBar
+        QθBar QφBar 0 (fun k ↦ avg5 k ησRecStar) (fun k ↦ avg5 k QθRecStar)
+        (fun k ↦ avg5 k QφRecStar) := rfl
 
 /-- Joint intended-domain Earth mid-latitude non-vacuity witness for
 `awbOrder2_endToEnd_muscl_isBigO` on `earthParams` and `sampleMidlatCell`

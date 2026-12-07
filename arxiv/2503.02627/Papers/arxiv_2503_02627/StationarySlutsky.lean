@@ -23,7 +23,7 @@ Formalizes the Slutsky transfer theorems passing limit distributions from the no
 linear statistic $T_r^0$ to the stationary linear statistic $T_r^1$ under general $L^2$
 negligibility, standard-deviation normalization, and $1$-dimensional $\alpha$-stable scaling, as
 well as the counterexample (`README.md`) showing that non-degeneracy of the perturbation law is
-essential in `\label{lemma_diff_non_stat_stat}`, from Gabriel Mastrilli, *Asymptotic fluctuations
+essential in Lemma 5.2, from Gabriel Mastrilli, *Asymptotic fluctuations
 of smooth linear statistics of independently perturbed lattices*, `arXiv:2503.02627v1`, under
 standard Lean axioms.
 
@@ -43,7 +43,7 @@ standard Lean axioms.
 ## Source correspondence
 
 - `main.tex`:
-  - `\label{sec_stat}`, `\label{thm_cv_stat}`:
+  - Section 5, Theorem 5.1:
     `tendstoInDistribution_stat_of_L2_diff_zero`, `tendstoInDistribution_stat_of_var_norm`,
     `tendstoInDistribution_stat_of_rpow_norm`, `tendstoInDistribution_stat1D_of_rpow_norm`.
 - `Papers/arxiv_2503_02627/README.md` (`## Formalization Notes`):

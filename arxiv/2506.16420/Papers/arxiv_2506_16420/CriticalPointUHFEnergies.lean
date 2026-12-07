@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Laura Grazioli, Yukuan Hu, Eric Cancès,
    "Critical point search and linear response theory for computing electronic excitation
    energies of molecular systems. Part I: General framework, application to Hartree-Fock and
-   DFT", arXiv:2506.16420 (v1), https://arxiv.org/abs/2506.16420, DOI:
+   DFT", arXiv:2506.16420 (v2), https://arxiv.org/abs/2506.16420, DOI:
    https://doi.org/10.1063/5.0302841. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,13 +29,13 @@ import Mathlib.Tactic.Ring
 
 Formalizes the remainder of Section 4.2 (`CP-UHF` excitation energies and first-order
 HOMO–LUMO shift, lines 772–795) and Appendix A.2 (lines 1055–1079) of Laura Grazioli, Yukuan Hu,
-and Eric Cancès (`arXiv:2506.16420v1`) under standard Lean axioms, together with concrete
+and Eric Cancès (`arXiv:2506.16420v2`) under standard Lean axioms, together with concrete
 `Np = 1, Nb = 2` counterexamples to four typographical errata in lines 783, 1059, 1067, and
 1070–1072.
 
 ## Source correspondence
 
-* `LR_Kahler_v2.tex` (`arXiv:2506.16420v1`), Section 4.2
+* `LR_Kahler_v2.tex` (`arXiv:2506.16420v2`), Section 4.2
   (Eqs. `eq:CP_HF` and `eqn:UHF CP excitation energy first order`, lines 772–795) and
   Appendix A.2 (lines 1055–1079).
 

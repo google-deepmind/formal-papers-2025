@@ -1,5 +1,7 @@
 # Fixed-Point Quantum Continuous Search Algorithm with Optimal Query Complexity (`arXiv:2502.15556`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This package formalizes Shan Jin, Yuhan Huang, Shaojun Wu, Guanyu Zhou, Chang-Ling Zou, Luyan Sun,
 and Xiaoting Wang, *"Fixed-point quantum continuous search algorithm with optimal query complexity"*
 (`arXiv:2502.15556v1`, DOI `10.1007/s11433-024-2629-1`), in Lean 4 (`v4.36.0`) under namespace

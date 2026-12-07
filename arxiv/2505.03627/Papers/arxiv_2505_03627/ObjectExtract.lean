@@ -15,7 +15,7 @@ public import Papers.arxiv_2505_03627.ObjectDLS
 /-!
 # Two-Round Local Extraction for Consensus Object Lower Bounds
 
-Extracts deterministic Round-1 and Round-2 per-process traces, proposer `t = 0` event ordering,
+Extracts deterministic Round-1 and Round-2 per-process traces, proposer `tProp` event ordering,
 and `(src, localIdx)` packet delivery keys from solo-proposer `E`-faulty synchronous consensus
 object runs, together with replay lemmas used in Appendix B.2 (`main.tex:657-720`).
 
@@ -84,7 +84,7 @@ abbrev ObjLocal (P S M V : Type*) := S × List (TimedPacket P M) × Option V × 
     | _, cur, _ => cur
   (out.nextState, pkts ++ mkTimedPackets p t out.outgoing, prop, ret')
 
-/-- Deterministic effect of a `propose(v)` invocation at `t = 0` on `ObjLocal`. -/
+/-- Deterministic effect of a `propose(v)` invocation at time `t` on `ObjLocal`. -/
 @[expose] def objProposeLocal {P V S M : Type*} (π : ObjectProtocol P V S M) (p : P) (t : ℕ)
     (v : V) (loc : ObjLocal P S M V) : ObjLocal P S M V :=
   objApplyOutLocal p t (π.onPropose p t v loc.1) (loc.1, loc.2.1, some v, loc.2.2.2)
@@ -113,8 +113,7 @@ abbrev ObjLocal (P S M V : Type*) := S × List (TimedPacket P M) × Option V × 
     ObjLocal P S M V :=
   objTickRangeLocal π p 0 t (π.init p, [], none, none)
 
-/-- Local action pair of a solo proposer `p` at `t = 0` (`propFirst = true` means `propose` before
-`tick`; `false` means `tick` before `propose`). -/
+/-- Local action list of a solo proposer `p` at `t = 0` (`propFirst` order). -/
 @[expose] def objProposerAt0 {P V : Type*} (p : P) (v : V) (propFirst : Bool) :
     List (ObjectAction P V) :=
   if propFirst then [.propose p v, .tick p] else [.tick p, .propose p v]
@@ -126,10 +125,37 @@ abbrev ObjLocal (P S M V : Type*) := S × List (TimedPacket P M) × Option V × 
   if propFirst then objTickLocal π p 0 (objProposeLocal π p 0 v init0)
   else objProposeLocal π p 0 v (objTickLocal π p 0 init0)
 
-/-- Deterministic Round-1 trace of a solo proposer `p` over timestamps `0 .. t - 1` (`1 ≤ t`). -/
+/-- Local action list of a solo proposer `p` at timestamp `t`, given proposal timestamp `tProp`
+and order `propFirst` (`true` means `propose` before `tick`; `false` means `tick` before
+`propose`). -/
+@[expose] def objProposerAt {P V : Type*} (p : P) (v : V) (tProp : ℕ) (propFirst : Bool)
+    (t : ℕ) : List (ObjectAction P V) :=
+  if t = tProp then
+    if propFirst then [.propose p v, .tick p] else [.tick p, .propose p v]
+  else [.tick p]
+
+/-- Single-timestamp local transition of a solo proposer `p` at timestamp `t`, given proposal
+timestamp `tProp` and order `propFirst`. -/
+@[expose] def objStepSoloAt {P V S M : Type*} (π : ObjectProtocol P V S M) (p : P) (v : V)
+    (tProp : ℕ) (propFirst : Bool) (t : ℕ) (loc : ObjLocal P S M V) : ObjLocal P S M V :=
+  if t = tProp then
+    if propFirst then objTickLocal π p t (objProposeLocal π p t v loc)
+    else objProposeLocal π p t v (objTickLocal π p t loc)
+  else objTickLocal π p t loc
+
+/-- Local trace of a solo proposer `p` over timestamps `start, ..., start + k - 1`. -/
+@[expose] def objSoloTickRange {P V S M : Type*} (π : ObjectProtocol P V S M) (p : P) (v : V)
+    (tProp : ℕ) (propFirst : Bool) (start : ℕ) :
+    ℕ → ObjLocal P S M V → ObjLocal P S M V
+  | 0, acc => acc
+  | k + 1, acc =>
+    objStepSoloAt π p v tProp propFirst (start + k)
+      (objSoloTickRange π p v tProp propFirst start k acc)
+
+/-- Deterministic Round-1 trace of a solo proposer `p` over timestamps `0 .. t - 1`. -/
 @[expose] def objRound1Solo {P V S M : Type*} (π : ObjectProtocol P V S M) (p : P) (v : V)
-    (propFirst : Bool) (t : ℕ) : ObjLocal P S M V :=
-  objTickRangeLocal π p 1 (t - 1) (objInitSolo0 π p v propFirst)
+    (tProp : ℕ) (propFirst : Bool) (t : ℕ) : ObjLocal P S M V :=
+  objSoloTickRange π p v tProp propFirst 0 t (π.init p, [], none, none)
 
 /-- Characterization of `objApplyOutLocal`. -/
 theorem objApplyOutLocal_eq {P S M V : Type*} (p : P) (t : ℕ) (out : StepOut P S M V)
@@ -180,11 +206,58 @@ theorem objInitSolo0_eq {P V S M : Type*} (π : ObjectProtocol P V S M) (p : P) 
       if propFirst then objTickLocal π p 0 (objProposeLocal π p 0 v init0)
       else objProposeLocal π p 0 v (objTickLocal π p 0 init0) := rfl
 
+/-- Characterization of `objProposerAt`. -/
+theorem objProposerAt_eq {P V : Type*} (p : P) (v : V) (tProp : ℕ) (propFirst : Bool) (t : ℕ) :
+    objProposerAt p v tProp propFirst t =
+      if t = tProp then
+        if propFirst then [.propose p v, .tick p] else [.tick p, .propose p v]
+      else [.tick p] := rfl
+
+/-- Characterization of `objStepSoloAt`. -/
+theorem objStepSoloAt_eq {P V S M : Type*} (π : ObjectProtocol P V S M) (p : P) (v : V)
+    (tProp : ℕ) (propFirst : Bool) (t : ℕ) (loc : ObjLocal P S M V) :
+    objStepSoloAt π p v tProp propFirst t loc =
+      if t = tProp then
+        if propFirst then objTickLocal π p t (objProposeLocal π p t v loc)
+        else objProposeLocal π p t v (objTickLocal π p t loc)
+      else objTickLocal π p t loc := rfl
+
+/-- Base equation for `objSoloTickRange`. -/
+theorem objSoloTickRange_zero {P V S M : Type*} (π : ObjectProtocol P V S M) (p : P) (v : V)
+    (tProp : ℕ) (propFirst : Bool) (start : ℕ) (acc : ObjLocal P S M V) :
+    objSoloTickRange π p v tProp propFirst start 0 acc = acc := rfl
+
+/-- Step equation for `objSoloTickRange`. -/
+theorem objSoloTickRange_succ {P V S M : Type*} (π : ObjectProtocol P V S M) (p : P) (v : V)
+    (tProp : ℕ) (propFirst : Bool) (start k : ℕ) (acc : ObjLocal P S M V) :
+    objSoloTickRange π p v tProp propFirst start (k + 1) acc =
+      objStepSoloAt π p v tProp propFirst (start + k)
+        (objSoloTickRange π p v tProp propFirst start k acc) := rfl
+
 /-- Characterization of `objRound1Solo`. -/
 theorem objRound1Solo_eq {P V S M : Type*} (π : ObjectProtocol P V S M) (p : P) (v : V)
-    (propFirst : Bool) (t : ℕ) :
-    objRound1Solo π p v propFirst t =
-      objTickRangeLocal π p 1 (t - 1) (objInitSolo0 π p v propFirst) := rfl
+    (tProp : ℕ) (propFirst : Bool) (t : ℕ) :
+    objRound1Solo π p v tProp propFirst t =
+      objSoloTickRange π p v tProp propFirst 0 t (π.init p, [], none, none) := rfl
+
+/-- Before `tProp`, `objSoloTickRange` preserves `proposed = none`. -/
+theorem objSoloTickRange_proposed_none {P V S M : Type*} (π : ObjectProtocol P V S M) (p : P)
+    (v : V) (tProp : ℕ) (propFirst : Bool) (start k : ℕ) (acc : ObjLocal P S M V)
+    (hnone : acc.2.2.1 = none) (hlt : ∀ i < k, start + i ≠ tProp) :
+    (objSoloTickRange π p v tProp propFirst start k acc).2.2.1 = none := by
+  induction k with
+  | zero => exact hnone
+  | succ m ih =>
+    rw [objSoloTickRange_succ, objStepSoloAt_eq]
+    have hne : start + m ≠ tProp := hlt m (Nat.lt_succ_self m)
+    simp only [hne, ↓reduceIte]
+    exact ih (fun i hi => hlt i (Nat.lt_succ_of_lt hi))
+
+/-- For `t ≤ tProp`, `objRound1Solo` has `proposed = none`. -/
+theorem objRound1Solo_proposed_none {P V S M : Type*} (π : ObjectProtocol P V S M) (p : P) (v : V)
+    (tProp : ℕ) (propFirst : Bool) (t : ℕ) (hle : t ≤ tProp) :
+    (objRound1Solo π p v tProp propFirst t).2.2.1 = none :=
+  objSoloTickRange_proposed_none π p v tProp propFirst 0 t _ rfl (fun i hi => by omega)
 
 /-! ### Basic Properties of `E`-Faulty Synchronous Object Runs -/
 
@@ -271,6 +344,16 @@ private theorem obj_stepList_keep_proc {P V S M : Type*} [DecidableEq P]
         h1.2.2.1.trans (by simp [ObjectProtocol.stepAction_propose, hne]),
         h1.2.2.2.trans (by simp [ObjectProtocol.stepAction_propose, hne])⟩
 
+private theorem obj_stepAction_tick_ne {P V S M : Type*} [DecidableEq P]
+    (π : ObjectProtocol P V S M) (t : ℕ) (s : ObjectState P S M V) {p q : P} (hne : p ≠ q) :
+    (π.stepAction t s (.tick q)).proc p = s.proc p ∧
+    sentBy (π.stepAction t s (.tick q)).sent p = sentBy s.sent p ∧
+    (π.stepAction t s (.tick q)).proposed p = s.proposed p ∧
+    (π.stepAction t s (.tick q)).returned p = s.returned p :=
+  ⟨by simp [ObjectProtocol.stepAction_tick, hne],
+    obj_sentBy_applyOut_ne s hne t _, rfl,
+    by simp [ObjectProtocol.stepAction_tick, hne]⟩
+
 /-- Stepping a delivery-free action list with no `propose p _` and exactly one `tick p` applies
 `objTickLocal π p t` once to `p`'s local 4-tuple. -/
 theorem obj_stepList_tick_only_proc {P V S M : Type*} [DecidableEq P]
@@ -342,13 +425,7 @@ theorem obj_stepList_tick_only_proc {P V S M : Type*} [DecidableEq P]
         have hih := ih (s := π.stepAction t s (.tick q))
           (fun id hm => hnod id (List.mem_cons_of_mem _ hm))
           (fun w hm => hnop w (List.mem_cons_of_mem _ hm)) hcnt'
-        have hp_eq : (π.stepAction t s (.tick q)).proc p = s.proc p := by
-          simp [ObjectProtocol.stepAction_tick, hne]
-        have hs_eq : sentBy (π.stepAction t s (.tick q)).sent p = sentBy s.sent p :=
-          obj_sentBy_applyOut_ne s hne t _
-        have hpr_eq : (π.stepAction t s (.tick q)).proposed p = s.proposed p := rfl
-        have hrt_eq : (π.stepAction t s (.tick q)).returned p = s.returned p := by
-          simp [ObjectProtocol.stepAction_tick, hne]
+        obtain ⟨hp_eq, hs_eq, hpr_eq, hrt_eq⟩ := obj_stepAction_tick_ne π t s hne
         dsimp only [] at hih ⊢
         rw [ObjectProtocol.stepList_cons]
         rw [hp_eq, hs_eq, hpr_eq, hrt_eq] at hih
@@ -395,13 +472,7 @@ private theorem obj_stepList_propose_only_proc {P V S M : Type*} [DecidableEq P]
       have hih := ih hen.2 (fun id hm => hnod id (List.mem_cons_of_mem _ hm))
         (fun hm => hnot (List.mem_cons_of_mem _ hm)) hm'
         (fun q' w' hm => honly q' w' (List.mem_cons_of_mem _ hm))
-      have hp_eq : (π.stepAction t s (.tick q)).proc p = s.proc p := by
-        simp [ObjectProtocol.stepAction_tick, hne]
-      have hs_eq : sentBy (π.stepAction t s (.tick q)).sent p = sentBy s.sent p :=
-        obj_sentBy_applyOut_ne s hne t _
-      have hpr_eq : (π.stepAction t s (.tick q)).proposed p = s.proposed p := rfl
-      have hrt_eq : (π.stepAction t s (.tick q)).returned p = s.returned p := by
-        simp [ObjectProtocol.stepAction_tick, hne]
+      obtain ⟨hp_eq, hs_eq, hpr_eq, hrt_eq⟩ := obj_stepAction_tick_ne π t s hne
       dsimp only [] at hih ⊢
       rw [ObjectProtocol.stepList_cons]
       rw [hp_eq, hs_eq, hpr_eq, hrt_eq] at hih
@@ -424,22 +495,79 @@ private theorem obj_stepList_propose_only_proc {P V S M : Type*} [DecidableEq P]
           simp only [objProposeLocal, objApplyOutLocal, ite_true]
           cases s.returned q <;> cases (π.onPropose q t w (s.proc q)).decideVal <;> rfl⟩
 
-/-- Stepping a delivery-free `t = 0` action list where `p` executes exactly one `tick p` and
-`propose p v` (and no other `propose`) matches `objInitSolo0 π p v propFirst` for some
-`propFirst : Bool`. -/
-private theorem obj_stepList_solo_t0 {P V S M : Type*} [DecidableEq P]
-    (π : ObjectProtocol P V S M) (p : P) (v : V)
+private theorem obj_stepList_proposed_mono {P V S M : Type*} [DecidableEq P]
+    (π : ObjectProtocol P V S M) (t : ℕ) {s : ObjectState P S M V} {acts : List (ObjectAction P V)}
+    (hen : π.ListEnabled t s acts) {q : P} {v : V} (h : s.proposed q = some v) :
+    (π.stepList t s acts).proposed q = some v := by
+  induction acts generalizing s with
+  | nil => exact h
+  | cons a rest ih => exact ih hen.2 (obj_proposed_mono_stepAction π t hen.1 h)
+
+private theorem obj_stepList_proposed_of_mem {P V S M : Type*} [DecidableEq P]
+    (π : ObjectProtocol P V S M) (t : ℕ) (p : P) (v : V)
     {s : ObjectState P S M V} {acts : List (ObjectAction P V)}
-    (hinit : s.proc p = π.init p ∧ (sentBy s.sent p).map Prod.snd = [] ∧
-      s.proposed p = none ∧ s.returned p = none)
-    (hen : π.ListEnabled 0 s acts)
+    (hen : π.ListEnabled t s acts) (hmem : .propose p v ∈ acts) :
+    (π.stepList t s acts).proposed p = some v := by
+  induction acts generalizing s with
+  | nil => cases hmem
+  | cons a rest ih =>
+    rcases List.mem_cons.mp hmem with rfl | hrest
+    · exact obj_stepList_proposed_mono π t hen.2 (by simp [ObjectProtocol.stepAction_propose])
+    · exact ih hen.2 hrest
+
+private theorem obj_run_proposed_mono {P V S M : Type*} [DecidableEq P]
+    {π : ObjectProtocol P V S M} {r : ObjectRun P V}
+    (hen : ∀ t, π.ListEnabled t (r.stateBefore π t) (r.events t))
+    {t₁ t₂ : ℕ} (hle : t₁ ≤ t₂) {q : P} {v : V}
+    (h : (r.stateBefore π t₁).proposed q = some v) :
+    (r.stateBefore π t₂).proposed q = some v := by
+  induction hle with
+  | refl => exact h
+  | step _ ih => exact obj_stepList_proposed_mono π _ (hen _) ih
+
+private theorem obj_stepList_no_propose_preserves {P V S M : Type*} [DecidableEq P]
+    (π : ObjectProtocol P V S M) (t : ℕ) (p : P) (acts : List (ObjectAction P V))
+    (u : ObjectState P S M V) (hna : ∀ q w, .propose q w ∉ acts) :
+    (π.stepList t u acts).proposed p = u.proposed p := by
+  induction acts generalizing u with
+  | nil => rfl
+  | cons a rest ih =>
+    rw [ObjectProtocol.stepList_cons, ih _ (fun q w hm => hna q w (List.mem_cons_of_mem _ hm))]
+    cases a with
+    | tick _ | crash _ => rfl
+    | deliver id =>
+      cases hg : u.sent[id]? with
+      | none => rw [ObjectProtocol.stepAction_deliver_none π hg]
+      | some _ => rw [ObjectProtocol.stepAction_deliver_some π hg, ObjectState.applyOut_proposed]
+    | propose q w => exact False.elim (hna q w List.mem_cons_self)
+
+private theorem obj_run_no_propose_before {P V S M : Type*} [DecidableEq P]
+    (π : ObjectProtocol P V S M) (r : ObjectRun P V) (p : P) (t : ℕ)
+    (hnp : ∀ k < t, ∀ q w, .propose q w ∉ r.events k) :
+    (r.stateBefore π t).proposed p = none := by
+  induction t with
+  | zero => rfl
+  | succ k ih =>
+    rw [ObjectRun.stateBefore_succ,
+      obj_stepList_no_propose_preserves π k p _ _ (hnp k (Nat.lt_succ_self k))]
+    exact ih (fun j hj => hnp j (Nat.lt_succ_of_lt hj))
+
+/-- Stepping a delivery-free action list at timestamp `t` where `p` has `proposed p = none` and
+executes exactly one `tick p` and `propose p v` (and no other `propose`) matches
+`objStepSoloAt π p v t propFirst t` for some `propFirst : Bool`. -/
+private theorem obj_stepList_solo_at {P V S M : Type*} [DecidableEq P]
+    (π : ObjectProtocol P V S M) (t : ℕ) (p : P) (v : V)
+    {s : ObjectState P S M V} {acts : List (ObjectAction P V)}
+    (hprop_none : s.proposed p = none)
+    (hen : π.ListEnabled t s acts)
     (hnod : ∀ id, .deliver id ∉ acts)
     (hcnt : acts.countP (ObjectAction.isTick p) = 1)
     (hmem : .propose p v ∈ acts)
     (honly : ∀ q w, .propose q w ∈ acts → q = p ∧ w = v) :
     ∃ propFirst : Bool,
-      let s' := π.stepList 0 s acts
-      let loc := objInitSolo0 π p v propFirst
+      let s' := π.stepList t s acts
+      let loc0 := (s.proc p, (sentBy s.sent p).map Prod.snd, s.proposed p, s.returned p)
+      let loc := objStepSoloAt π p v t propFirst t loc0
       s'.proc p = loc.1 ∧ (sentBy s'.sent p).map Prod.snd = loc.2.1 ∧
       s'.proposed p = loc.2.2.1 ∧ s'.returned p = loc.2.2.2 := by
   induction acts generalizing s with
@@ -451,33 +579,38 @@ private theorem obj_stepList_solo_t0 {P V S M : Type*} [DecidableEq P]
       have hm' : .propose p v ∈ rest := List.mem_of_ne_of_mem (by intro h; cases h) hmem
       have hcnt' : rest.countP (ObjectAction.isTick p) = 1 := by
         simpa [List.countP_cons, ObjectAction.isTick_crash] using hcnt
-      exact ih hinit hen.2 (fun id hm => hnod id (List.mem_cons_of_mem _ hm)) hcnt' hm'
+      exact ih hprop_none hen.2 (fun id hm => hnod id (List.mem_cons_of_mem _ hm)) hcnt' hm'
         (fun q w hm => honly q w (List.mem_cons_of_mem _ hm))
     | propose q w =>
       obtain ⟨rfl, rfl⟩ := honly q w List.mem_cons_self
-      have hsome : (π.stepAction 0 s (.propose q w)).proposed q = some w := by
+      have hsome : (π.stepAction t s (.propose q w)).proposed q = some w := by
         simp [ObjectProtocol.stepAction_propose]
-      have hnop_rest := obj_stepList_no_propose_of_some π 0 q hen.2 ⟨w, hsome⟩
+      have hnop_rest := obj_stepList_no_propose_of_some π t q hen.2 ⟨w, hsome⟩
       have hcnt' : rest.countP (ObjectAction.isTick q) = 1 := by
         simpa [List.countP_cons, ObjectAction.isTick_propose] using hcnt
-      have htk := obj_stepList_tick_only_proc π 0 q (s := π.stepAction 0 s (.propose q w))
+      have htk := obj_stepList_tick_only_proc π t q (s := π.stepAction t s (.propose q w))
         (fun id hm => hnod id (List.mem_cons_of_mem _ hm)) hnop_rest hcnt'
       refine ⟨true, ?_⟩
       dsimp only [] at htk ⊢
-      rw [ObjectProtocol.stepList_cons]
-      have hp1 : (π.stepAction 0 s (.propose q w)).proc q =
-          (objProposeLocal π q 0 w (π.init q, [], none, none)).1 := by
-        simp [ObjectProtocol.stepAction_propose, objProposeLocal, objApplyOutLocal, hinit.1]
-      have hs1 : (sentBy (π.stepAction 0 s (.propose q w)).sent q).map Prod.snd =
-          (objProposeLocal π q 0 w (π.init q, [], none, none)).2.1 := by
-        rw [ObjectProtocol.stepAction_propose, obj_sentBy_applyOut_self, hinit.2.1, hinit.1]; rfl
-      have hpr1 : (π.stepAction 0 s (.propose q w)).proposed q =
-          (objProposeLocal π q 0 w (π.init q, [], none, none)).2.2.1 := hsome
-      have hrt1 : (π.stepAction 0 s (.propose q w)).returned q =
-          (objProposeLocal π q 0 w (π.init q, [], none, none)).2.2.2 := by
+      rw [ObjectProtocol.stepList_cons, objStepSoloAt_eq]
+      simp only [↓reduceIte]
+      have hp1 : (π.stepAction t s (.propose q w)).proc q =
+          (objProposeLocal π q t w
+            (s.proc q, (sentBy s.sent q).map Prod.snd, s.proposed q, s.returned q)).1 := by
+        simp [ObjectProtocol.stepAction_propose, objProposeLocal, objApplyOutLocal]
+      have hs1 : (sentBy (π.stepAction t s (.propose q w)).sent q).map Prod.snd =
+          (objProposeLocal π q t w
+            (s.proc q, (sentBy s.sent q).map Prod.snd, s.proposed q, s.returned q)).2.1 := by
+        rw [ObjectProtocol.stepAction_propose, obj_sentBy_applyOut_self]; rfl
+      have hpr1 : (π.stepAction t s (.propose q w)).proposed q =
+          (objProposeLocal π q t w
+            (s.proc q, (sentBy s.sent q).map Prod.snd, s.proposed q, s.returned q)).2.2.1 := hsome
+      have hrt1 : (π.stepAction t s (.propose q w)).returned q =
+          (objProposeLocal π q t w
+            (s.proc q, (sentBy s.sent q).map Prod.snd, s.proposed q, s.returned q)).2.2.2 := by
         rw [ObjectProtocol.stepAction_propose, ObjectState.applyOut_returned]
-        simp only [objProposeLocal, objApplyOutLocal, ite_true, hinit.1, hinit.2.2.2]
-        cases (π.onPropose q 0 w (π.init q)).decideVal <;> rfl
+        simp only [objProposeLocal, objApplyOutLocal, ite_true]
+        cases s.returned q <;> cases (π.onPropose q t w (s.proc q)).decideVal <;> rfl
       rw [hp1, hs1, hpr1, hrt1] at htk
       exact htk
     | tick q =>
@@ -491,24 +624,31 @@ private theorem obj_stepList_solo_t0 {P V S M : Type*} [DecidableEq P]
           have h0 := (List.countP_eq_zero.mp hzero) (.tick q) hm
           simp [ObjectAction.isTick_tick] at h0
         have hm' : .propose q v ∈ rest := List.mem_of_ne_of_mem (by intro h; cases h) hmem
-        have hpr := obj_stepList_propose_only_proc π 0 q v (s := π.stepAction 0 s (.tick q))
+        have hpr := obj_stepList_propose_only_proc π t q v (s := π.stepAction t s (.tick q))
           hen.2 (fun id hm => hnod id (List.mem_cons_of_mem _ hm)) hnot hm'
           (fun q' w' hm => honly q' w' (List.mem_cons_of_mem _ hm))
         refine ⟨false, ?_⟩
         dsimp only [] at hpr ⊢
-        rw [ObjectProtocol.stepList_cons]
-        have hp1 : (π.stepAction 0 s (.tick q)).proc q =
-            (objTickLocal π q 0 (π.init q, [], none, none)).1 := by
-          simp [ObjectProtocol.stepAction_tick, objTickLocal, objApplyOutLocal, hinit.1]
-        have hs1 : (sentBy (π.stepAction 0 s (.tick q)).sent q).map Prod.snd =
-            (objTickLocal π q 0 (π.init q, [], none, none)).2.1 := by
-          rw [ObjectProtocol.stepAction_tick, obj_sentBy_applyOut_self, hinit.2.1, hinit.1]; rfl
-        have hpr1 : (π.stepAction 0 s (.tick q)).proposed q =
-            (objTickLocal π q 0 (π.init q, [], none, none)).2.2.1 := hinit.2.2.1
-        have hrt1 : (π.stepAction 0 s (.tick q)).returned q =
-            (objTickLocal π q 0 (π.init q, [], none, none)).2.2.2 := by
-          simp [ObjectProtocol.stepAction_tick, objTickLocal, objApplyOutLocal,
-            hinit.1, hinit.2.2.1, hinit.2.2.2]
+        rw [ObjectProtocol.stepList_cons, objStepSoloAt_eq]
+        simp only [Bool.false_eq_true, ↓reduceIte]
+        have hp1 : (π.stepAction t s (.tick q)).proc q =
+            (objTickLocal π q t
+              (s.proc q, (sentBy s.sent q).map Prod.snd, s.proposed q, s.returned q)).1 := by
+          simp [ObjectProtocol.stepAction_tick, objTickLocal, objApplyOutLocal]
+        have hs1 : (sentBy (π.stepAction t s (.tick q)).sent q).map Prod.snd =
+            (objTickLocal π q t
+              (s.proc q, (sentBy s.sent q).map Prod.snd, s.proposed q, s.returned q)).2.1 := by
+          rw [ObjectProtocol.stepAction_tick, obj_sentBy_applyOut_self]; rfl
+        have hpr1 : (π.stepAction t s (.tick q)).proposed q =
+            (objTickLocal π q t
+              (s.proc q, (sentBy s.sent q).map Prod.snd, s.proposed q, s.returned q)).2.2.1 := rfl
+        have hrt1 : (π.stepAction t s (.tick q)).returned q =
+            (objTickLocal π q t
+              (s.proc q, (sentBy s.sent q).map Prod.snd, s.proposed q, s.returned q)).2.2.2 := by
+          rw [ObjectProtocol.stepAction_tick, ObjectState.applyOut_returned]
+          simp only [objTickLocal, objApplyOutLocal, ite_true]
+          cases s.proposed q <;> cases s.returned q <;>
+            cases (π.onTick q t (s.proc q)).decideVal <;> rfl
         rw [hp1, hs1, hpr1, hrt1] at hpr
         exact hpr
       · have hne : p ≠ q := Ne.symm hqp
@@ -517,16 +657,14 @@ private theorem obj_stepList_solo_t0 {P V S M : Type*} [DecidableEq P]
           simp only [List.countP_cons, ObjectAction.isTick_tick, hqp, decide_false,
             Bool.false_eq_true, ↓reduceIte] at hcnt
           exact hcnt
-        have hinit' : (π.stepAction 0 s (.tick q)).proc p = π.init p ∧
-            (sentBy (π.stepAction 0 s (.tick q)).sent p).map Prod.snd = [] ∧
-            (π.stepAction 0 s (.tick q)).proposed p = none ∧
-            (π.stepAction 0 s (.tick q)).returned p = none :=
-          ⟨by simp [ObjectProtocol.stepAction_tick, hne, hinit.1],
-           by rw [ObjectProtocol.stepAction_tick, obj_sentBy_applyOut_ne _ hne, hinit.2.1],
-           hinit.2.2.1,
-           by simp [ObjectProtocol.stepAction_tick, hne, hinit.2.2.2]⟩
-        exact ih hinit' hen.2 (fun id hm => hnod id (List.mem_cons_of_mem _ hm)) hcnt' hm'
+        have hprop' : (π.stepAction t s (.tick q)).proposed p = none := hprop_none
+        have hih := ih hprop' hen.2 (fun id hm => hnod id (List.mem_cons_of_mem _ hm)) hcnt' hm'
           (fun q' w' hm => honly q' w' (List.mem_cons_of_mem _ hm))
+        obtain ⟨hp_eq, hs_eq, hpr_eq, hrt_eq⟩ := obj_stepAction_tick_ne π t s hne
+        dsimp only [] at hih ⊢
+        rw [ObjectProtocol.stepList_cons]
+        rw [hp_eq, hs_eq, hpr_eq, hrt_eq] at hih
+        exact hih
 
 /-! ### Packet Key Extraction & Replay for Consensus Objects -/
 
@@ -910,14 +1048,15 @@ theorem obj_replayKeys_over_list {P V S M : Type*} [DecidableEq P]
 /-! ### Complete Two-Round Extraction for Solo-Proposer Object Runs -/
 
 /-- Complete two-round local summary of an `E`-faulty synchronous consensus object run in which
-only `pStar ∉ E` invokes `propose(vStar)` at `t = 0`. -/
+only `pStar ∉ E` invokes `propose(vStar)` at some timestamp `tProp`. -/
 theorem obj_eFaultySync_solo_twoRound_summary {P V S M : Type*} [DecidableEq P]
     {π : ObjectProtocol P V S M} {Δ : ℕ} (hΔ : 0 < Δ) {E : Finset P} {r : ObjectRun P V}
     {pStar : P} {vStar : V} (hpStar : pStar ∉ E)
     (hsync : r.IsEFaultySync π Δ E) (hsolo : r.OnlyProposes pStar vStar) :
-    ∃ (propFirst : Bool) (keys1 keys2 : P → List (P × ℕ)),
+    ∃ (tProp : ℕ) (propFirst : Bool) (keys1 keys2 : P → List (P × ℕ)),
       let loc1Of : P → ObjLocal P S M V := fun q =>
-        if q = pStar then objRound1Solo π pStar vStar propFirst Δ else objRound1Idle π q Δ
+        if q = pStar then objRound1Solo π pStar vStar tProp propFirst Δ
+        else objRound1Idle π q Δ
       (∀ q, q ∉ E →
         (keys1 q).Nodup ∧
         (∀ sj ∈ keys1 q, sj.1 ∉ E ∧
@@ -925,7 +1064,9 @@ theorem obj_eFaultySync_solo_twoRound_summary {P V S M : Type*} [DecidableEq P]
       (∀ q, q ∉ E →
         let locR := objRecvListLocal π q Δ (loc1Of q)
           ((keys1 q).filterMap fun sj => (loc1Of sj.1).2.1[sj.2]?)
-        let loc2 := objTickRangeLocal π q Δ Δ locR
+        let loc2 :=
+          if q = pStar then objSoloTickRange π pStar vStar tProp propFirst Δ Δ locR
+          else objTickRangeLocal π q Δ Δ locR
         (r.stateBefore π (2 * Δ)).proc q = loc2.1 ∧
         (sentBy (r.stateBefore π (2 * Δ)).sent q).map Prod.snd = loc2.2.1 ∧
         (r.stateBefore π (2 * Δ)).proposed q = loc2.2.2.1 ∧
@@ -940,148 +1081,221 @@ theorem obj_eFaultySync_solo_twoRound_summary {P V S M : Type*} [DecidableEq P]
           (r.stateBefore π (2 * Δ)).returned pStar)
        let loc2R := objRecvListLocal π pStar (2 * Δ) loc2
           (resolveKeyPkts (r.stateBefore π (2 * Δ)).sent (keys2 pStar))
-       (r.stateAfter π (2 * Δ)).returned pStar = (objTickLocal π pStar (2 * Δ) loc2R).2.2.2) := by
+       (r.stateAfter π (2 * Δ)).returned pStar =
+         (objStepSoloAt π pStar vStar tProp propFirst (2 * Δ) loc2R).2.2.2) := by
   have hcorr : ∀ p, p ∈ r.Correct π ↔ p ∉ E := by
     intro p; rw [ObjectRun.mem_correct_iff]; simp only [hsync.crashed_eq]
     exact ⟨fun h => h 0, fun hp _ => hp⟩
-  have hnod0 : ∀ id, .deliver id ∉ r.events 0 :=
-    obj_eFaultySync_no_deliver_of_not_mul hsync (by
-      rintro ⟨m, hm⟩; have hpos := Nat.mul_pos (Nat.succ_pos m) hΔ
-      rw [← hm] at hpos; exact Nat.lt_irrefl 0 hpos)
-  have hcnt0 : ∀ q, q ∉ E → (r.events 0).countP (ObjectAction.isTick q) = 1 := by
-    intro q hq
-    have hle := hsync.valid.tick_nodup 0 q
-    have hpos : 0 < (r.events 0).countP (ObjectAction.isTick q) :=
-      List.countP_pos_iff.mpr ⟨.tick q, hsync.valid.tick_live 0 q ((hcorr q).mpr hq),
+  obtain ⟨tProp, htProp_mem⟩ := hsolo.1
+  have hunique_prop : ∀ t q w, .propose q w ∈ r.events t →
+      t = tProp ∧ q = pStar ∧ w = vStar := by
+    intro t q w hm
+    obtain ⟨hq, hw⟩ := hsolo.2 t q w hm
+    refine ⟨?_, hq, hw⟩
+    subst hq hw
+    rcases lt_trichotomy t tProp with hlt | rfl | hgt
+    · have hs := obj_stepList_proposed_of_mem π t q w (hsync.valid.enabled t) hm
+      have hm' := obj_run_proposed_mono hsync.valid.enabled (by omega : t + 1 ≤ tProp) hs
+      exact False.elim (obj_stepList_no_propose_of_some π tProp q
+        (hsync.valid.enabled tProp) ⟨w, hm'⟩ w htProp_mem)
+    · rfl
+    · have hs := obj_stepList_proposed_of_mem π tProp q w
+        (hsync.valid.enabled tProp) htProp_mem
+      have hm' := obj_run_proposed_mono hsync.valid.enabled (by omega : tProp + 1 ≤ t) hs
+      exact False.elim (obj_stepList_no_propose_of_some π t q
+        (hsync.valid.enabled t) ⟨w, hm'⟩ w hm)
+  have hprop_none_tProp : (r.stateBefore π tProp).proposed pStar = none :=
+    obj_run_no_propose_before π r pStar tProp fun k hk q w hm => by
+      have := (hunique_prop k q w hm).1; omega
+  have hcnt_at : ∀ t q, q ∉ E → (r.events t).countP (ObjectAction.isTick q) = 1 := by
+    intro t q hq
+    have hle := hsync.valid.tick_nodup t q
+    have hpos : 0 < (r.events t).countP (ObjectAction.isTick q) :=
+      List.countP_pos_iff.mpr ⟨.tick q, hsync.valid.tick_live t q ((hcorr q).mpr hq),
         by simp [ObjectAction.isTick_tick]⟩
     omega
-  obtain ⟨propFirst, hp0_loc⟩ := obj_stepList_solo_t0 π pStar vStar
-    ⟨rfl, rfl, rfl, rfl⟩ (hsync.valid.enabled 0) hnod0 (hcnt0 pStar hpStar)
-    hsolo.1 (fun q w hm => ⟨(hsolo.2 0 q w hm).2.1, (hsolo.2 0 q w hm).2.2⟩)
-  -- Round 1 (`t = 1 .. Δ`) induction: `pStar` matches `objRound1Solo`, every `q ≠ pStar` matches
-  -- `objRound1Idle`, and every sent packet has `src ∉ E` and `sendTime < t`.
-  have hR1 : ∀ t, 1 ≤ t → t ≤ Δ →
+  have hnod_ltΔ : ∀ t, t < Δ → ∀ id, .deliver id ∉ r.events t := fun t ht =>
+    obj_eFaultySync_no_deliver_of_not_mul hsync (by
+      rintro ⟨m, hm⟩; have := Nat.le_mul_of_pos_left Δ (by omega : 0 < m + 1); omega)
+  have hnod_mid : ∀ t, Δ < t → t < 2 * Δ → ∀ id, .deliver id ∉ r.events t := fun t ht1 ht2 =>
+    obj_eFaultySync_no_deliver_of_not_mul hsync (by
+      rintro ⟨_ | m', hm⟩
+      · omega
+      · have := Nat.mul_le_mul_right Δ (by omega : 2 ≤ m' + 1 + 1); omega)
+  obtain ⟨ds1, ts1, hds1, hts1, hev1⟩ := hsync.deliver_before_local Δ
+  obtain ⟨ds2, ts2, hds2, hts2, hev2⟩ := hsync.deliver_before_local (2 * Δ)
+  have hts_nod : ∀ ts : List (ObjectAction P V),
+      (∀ a ∈ ts, (∃ q, a = .tick q) ∨ (∃ q w, a = .propose q w)) →
+      ∀ id, .deliver id ∉ ts := fun ts hts id hm => by
+    rcases hts _ hm with ⟨_, h⟩ | ⟨_, _, h⟩ <;> cases h
+  have hds_prop : ∀ (t : ℕ) (ds : List (ObjectAction P V)) (u : ObjectState P S M V),
+      (∀ a ∈ ds, (∃ id, a = .deliver id) ∨ (∃ q, a = .crash q)) →
+      (∀ q w, .propose q w ∉ ds) ∧ (π.stepList t u ds).proposed pStar = u.proposed pStar :=
+    fun t ds u hds =>
+      have hnp : ∀ q w, .propose q w ∉ ds := fun q w hm => by
+        rcases hds _ hm with ⟨_, h⟩ | ⟨_, h⟩ <;> cases h
+      ⟨hnp, obj_stepList_no_propose_preserves π t pStar ds u hnp⟩
+  have hds_tick0 : ∀ (ds : List (ObjectAction P V)) (q : P),
+      (∀ a ∈ ds, (∃ id, a = .deliver id) ∨ (∃ p, a = .crash p)) →
+      ds.countP (ObjectAction.isTick q) = 0 := fun ds q hds => by
+    rw [List.countP_eq_zero]; intro a ha
+    rcases hds a ha with ⟨_, rfl⟩ | ⟨_, rfl⟩ <;>
+      simp [ObjectAction.isTick_deliver, ObjectAction.isTick_crash]
+  have hts1_cnt : ∀ q, q ∉ E → ts1.countP (ObjectAction.isTick q) = 1 := fun q hq => by
+    have h1 := hcnt_at Δ q hq
+    rwa [hev1, List.countP_append, hds_tick0 ds1 q hds1, Nat.zero_add] at h1
+  have hts2_cnt : ∀ q, q ∉ E → ts2.countP (ObjectAction.isTick q) = 1 := fun q hq => by
+    have h2 := hcnt_at (2 * Δ) q hq
+    rwa [hev2, List.countP_append, hds_tick0 ds2 q hds2, Nat.zero_add] at h2
+  have hen1 := (ObjectProtocol.listEnabled_append (π := π)).mp (hev1 ▸ hsync.valid.enabled Δ)
+  have hen2 := (ObjectProtocol.listEnabled_append (π := π)).mp (hev2 ▸ hsync.valid.enabled (2 * Δ))
+  let SoloStep (t : ℕ) (s s' : ObjectState P S M V) (pf : Bool) : Prop :=
+    let loc := objStepSoloAt π pStar vStar tProp pf t
+      (s.proc pStar, (sentBy s.sent pStar).map Prod.snd, s.proposed pStar, s.returned pStar)
+    s'.proc pStar = loc.1 ∧ (sentBy s'.sent pStar).map Prod.snd = loc.2.1 ∧
+    s'.proposed pStar = loc.2.2.1 ∧ s'.returned pStar = loc.2.2.2
+  have hpf : ∃ pf : Bool,
+      (∀ t < Δ, t = tProp → SoloStep t (r.stateBefore π t) (r.stateBefore π (t + 1)) pf) ∧
+      (tProp = Δ → SoloStep Δ (π.stepList Δ (r.stateBefore π Δ) ds1)
+        (π.stepList Δ (π.stepList Δ (r.stateBefore π Δ) ds1) ts1) pf) ∧
+      (∀ t, Δ < t → t < 2 * Δ → t = tProp →
+        SoloStep t (r.stateBefore π t) (r.stateBefore π (t + 1)) pf) ∧
+      (tProp = 2 * Δ → SoloStep (2 * Δ) (π.stepList (2 * Δ) (r.stateBefore π (2 * Δ)) ds2)
+        (π.stepList (2 * Δ) (π.stepList (2 * Δ) (r.stateBefore π (2 * Δ)) ds2) ts2) pf) := by
+    by_cases h1 : tProp < Δ
+    · obtain ⟨pf, hpf1⟩ := obj_stepList_solo_at π tProp pStar vStar hprop_none_tProp
+        (hsync.valid.enabled tProp) (hnod_ltΔ tProp h1) (hcnt_at tProp pStar hpStar)
+        htProp_mem (fun q w hm => ⟨(hunique_prop tProp q w hm).2.1,
+          (hunique_prop tProp q w hm).2.2⟩)
+      exact ⟨pf, fun t _ ht => by cases ht; exact hpf1, fun _ => by omega,
+        fun _ _ _ _ => by omega, fun _ => by omega⟩
+    · by_cases h2 : tProp = Δ
+      · have hmem_ts1 : .propose pStar vStar ∈ ts1 :=
+          (List.mem_append.mp (hev1 ▸ h2 ▸ htProp_mem)).resolve_left
+            ((hds_prop Δ ds1 (r.stateBefore π Δ) hds1).1 pStar vStar)
+        have hnone_s : (π.stepList Δ (r.stateBefore π Δ) ds1).proposed pStar = none := by
+          rw [(hds_prop Δ ds1 (r.stateBefore π Δ) hds1).2, ← h2]; exact hprop_none_tProp
+        obtain ⟨pf, hpf2⟩ := obj_stepList_solo_at π Δ pStar vStar hnone_s
+          hen1.2 (hts_nod ts1 hts1) (hts1_cnt pStar hpStar) hmem_ts1
+          (fun q w hm => ⟨(hunique_prop Δ q w (hev1 ▸ List.mem_append_right ds1 hm)).2.1,
+            (hunique_prop Δ q w (hev1 ▸ List.mem_append_right ds1 hm)).2.2⟩)
+        exact ⟨pf, fun _ _ _ => by omega, fun _ => by simpa only [SoloStep, h2] using hpf2,
+          fun _ _ _ _ => by omega, fun _ => by omega⟩
+      · by_cases h3 : tProp < 2 * Δ
+        · obtain ⟨pf, hpf3⟩ := obj_stepList_solo_at π tProp pStar vStar hprop_none_tProp
+            (hsync.valid.enabled tProp) (hnod_mid tProp (by omega) h3) (hcnt_at tProp pStar hpStar)
+            htProp_mem (fun q w hm => ⟨(hunique_prop tProp q w hm).2.1,
+              (hunique_prop tProp q w hm).2.2⟩)
+          exact ⟨pf, fun _ _ _ => by omega, fun _ => by omega,
+            fun t _ _ ht => by cases ht; exact hpf3, fun _ => by omega⟩
+        · by_cases h4 : tProp = 2 * Δ
+          · have hmem_ts2 : .propose pStar vStar ∈ ts2 :=
+              (List.mem_append.mp (hev2 ▸ h4 ▸ htProp_mem)).resolve_left
+                ((hds_prop (2 * Δ) ds2 (r.stateBefore π (2 * Δ)) hds2).1 pStar vStar)
+            have hnone_s :
+                (π.stepList (2 * Δ) (r.stateBefore π (2 * Δ)) ds2).proposed pStar = none := by
+              rw [(hds_prop (2 * Δ) ds2 (r.stateBefore π (2 * Δ)) hds2).2, ← h4]
+              exact hprop_none_tProp
+            obtain ⟨pf, hpf4⟩ := obj_stepList_solo_at π (2 * Δ) pStar vStar hnone_s
+              hen2.2 (hts_nod ts2 hts2) (hts2_cnt pStar hpStar) hmem_ts2
+              (fun q w hm => ⟨(hunique_prop (2 * Δ) q w (hev2 ▸ List.mem_append_right ds2 hm)).2.1,
+                (hunique_prop (2 * Δ) q w (hev2 ▸ List.mem_append_right ds2 hm)).2.2⟩)
+            exact ⟨pf, fun _ _ _ => by omega, fun _ => by omega, fun _ _ _ _ => by omega,
+              fun _ => by simpa only [SoloStep, h4] using hpf4⟩
+          · exact ⟨true, fun _ _ _ => by omega, fun _ => by omega,
+              fun _ _ _ _ => by omega, fun _ => by omega⟩
+  obtain ⟨propFirst, hpf_ltΔ, hpf_eqΔ, hpf_mid, hpf_eq2Δ⟩ := hpf
+  have hstep_nodeliv : ∀ (t : ℕ) (hnod : ∀ id, .deliver id ∉ r.events t)
+      (hpf_t : t = tProp → SoloStep t (r.stateBefore π t) (r.stateBefore π (t + 1)) propFirst)
+      (q : P) (hq : q ∉ E),
+      let s := r.stateBefore π t; let s' := r.stateBefore π (t + 1)
+      let loc0 := (s.proc q, (sentBy s.sent q).map Prod.snd, s.proposed q, s.returned q)
+      let loc := if q = pStar then objStepSoloAt π pStar vStar tProp propFirst t loc0
+                 else objTickLocal π q t loc0
+      s'.proc q = loc.1 ∧ (sentBy s'.sent q).map Prod.snd = loc.2.1 ∧
+      s'.proposed q = loc.2.2.1 ∧ s'.returned q = loc.2.2.2 := by
+    intro t hnod hpf_t q hq
+    by_cases hqp : q = pStar
+    · by_cases ht : t = tProp
+      · simpa only [hqp, ↓reduceIte] using hpf_t ht
+      · have hnop : ∀ w, .propose q w ∉ r.events t := fun w hm =>
+          ht (hunique_prop t q w hm).1
+        have hstep := obj_stepList_tick_only_proc π t q (s := r.stateBefore π t)
+          hnod hnop (hcnt_at t q hq)
+        rw [← ObjectRun.stateBefore_succ] at hstep
+        simpa only [hqp, ↓reduceIte, objStepSoloAt_eq, ht] using hstep
+    · have hnop : ∀ w, .propose q w ∉ r.events t := fun w hm =>
+        hqp (hunique_prop t q w hm).2.1
+      have hstep := obj_stepList_tick_only_proc π t q (s := r.stateBefore π t)
+        hnod hnop (hcnt_at t q hq)
+      rw [← ObjectRun.stateBefore_succ] at hstep
+      simpa only [hqp, ↓reduceIte] using hstep
+  have hR1 : ∀ t, t ≤ Δ →
       (∀ q, q ∉ E →
-        let loc := if q = pStar then objRound1Solo π pStar vStar propFirst t
+        let loc := if q = pStar then objRound1Solo π pStar vStar tProp propFirst t
                    else objRound1Idle π q t
         (r.stateBefore π t).proc q = loc.1 ∧
         (sentBy (r.stateBefore π t).sent q).map Prod.snd = loc.2.1 ∧
         (r.stateBefore π t).proposed q = loc.2.2.1 ∧
         (r.stateBefore π t).returned q = loc.2.2.2) ∧
       (∀ pkt ∈ (r.stateBefore π t).sent, pkt.pkt.src ∉ E ∧ pkt.sendTime < t) := by
-    intro t ht1
+    intro t
     induction t with
-    | zero => omega
+    | zero =>
+      intro _
+      refine ⟨fun q _ => ?_, fun pkt hm => by simp [ObjectRun.stateBefore_zero] at hm⟩
+      by_cases hqp : q = pStar <;>
+        simp [hqp, ObjectRun.stateBefore_zero, ObjectProtocol.initState_proc,
+          ObjectProtocol.initState_sent, ObjectProtocol.initState_proposed,
+          ObjectProtocol.initState_returned, sentBy_eq, objRound1Solo_eq, objSoloTickRange_zero,
+          objRound1Idle_eq, objTickRangeLocal_zero]
     | succ k ih =>
       intro hkΔ
-      cases k with
-      | zero =>
-        refine ⟨fun q hq => ?_, ?_⟩
-        · by_cases hqp : q = pStar
-          · subst hqp
-            simp only [↓reduceIte, objRound1Solo, Nat.sub_self, objTickRangeLocal]
-            exact hp0_loc
-          · simp only [hqp, ↓reduceIte, objRound1Idle, objTickRangeLocal, Nat.add_zero]
-            have hnop : ∀ w, .propose q w ∉ r.events 0 := fun w hm =>
-              hqp (hsolo.2 0 q w hm).2.1
-            exact obj_stepList_tick_only_proc π 0 q (s := π.initState) hnod0 hnop (hcnt0 q hq)
-        · have hgo : ∀ (acts : List (ObjectAction P V)) (u : ObjectState P S M V),
-              (∀ id, .deliver id ∉ acts) →
-              (∀ p ∈ E, .tick p ∉ acts ∧ ∀ w, .propose p w ∉ acts) →
-              (∀ pkt ∈ u.sent, pkt.pkt.src ∉ E ∧ pkt.sendTime < 1) →
-              ∀ pkt ∈ (π.stepList 0 u acts).sent, pkt.pkt.src ∉ E ∧ pkt.sendTime < 1 := by
-            intro acts
-            induction acts with
-            | nil => intro u _ _ hu; exact hu
-            | cons a rest iha =>
-              intro u hnd hne hu
-              apply iha _ (fun id hm => hnd id (List.mem_cons_of_mem _ hm))
-                (fun p hp => ⟨fun hm => (hne p hp).1 (List.mem_cons_of_mem _ hm),
-                  fun w hm => (hne p hp).2 w (List.mem_cons_of_mem _ hm)⟩)
-              intro pkt hm
-              cases a with
-              | deliver id => exact False.elim (hnd id List.mem_cons_self)
-              | crash _ => exact hu pkt hm
-              | tick p =>
-                rw [ObjectProtocol.stepAction_tick, ObjectState.applyOut_sent] at hm
-                rcases List.mem_append.mp hm with h1 | h2
-                · exact hu pkt h1
-                · obtain ⟨_, _, rfl⟩ := List.mem_map.mp h2
-                  exact ⟨fun hpE => (hne p hpE).1 List.mem_cons_self, Nat.zero_lt_one⟩
-              | propose p w =>
-                rw [ObjectProtocol.stepAction_propose, ObjectState.applyOut_sent] at hm
-                rcases List.mem_append.mp hm with h1 | h2
-                · exact hu pkt h1
-                · obtain ⟨_, _, rfl⟩ := List.mem_map.mp h2
-                  exact ⟨fun hpE => (hne p hpE).2 w List.mem_cons_self, Nat.zero_lt_one⟩
-          exact hgo (r.events 0) π.initState hnod0 (fun p hp => hsync.no_step_faulty p hp 0)
-            (by simp)
-      | succ m =>
-        obtain ⟨hloc, hpkts⟩ := ih (by omega) (by omega)
-        have hnod : ∀ id, .deliver id ∉ r.events (m + 1) :=
-          obj_eFaultySync_no_deliver_of_not_mul hsync (by
-            rintro ⟨q, hq⟩
-            have : Δ ≤ (q + 1) * Δ := Nat.le_mul_of_pos_left Δ (Nat.succ_pos q)
-            omega)
-        have hnop_all : ∀ q w, .propose q w ∉ r.events (m + 1) := fun q w hm => by
-          have := (hsolo.2 (m + 1) q w hm).1; omega
-        refine ⟨fun q hq => ?_, ?_⟩
-        · have hcnt_le := hsync.valid.tick_nodup (m + 1) q
-          have hcnt_pos : 0 < (r.events (m + 1)).countP (ObjectAction.isTick q) :=
-            List.countP_pos_iff.mpr ⟨.tick q,
-              hsync.valid.tick_live (m + 1) q ((hcorr q).mpr hq),
-              by simp [ObjectAction.isTick_tick]⟩
-          have hstep := obj_stepList_tick_only_proc π (m + 1) q
-            (s := r.stateBefore π (m + 1)) hnod (hnop_all q) (by omega)
-          obtain ⟨hp1, hs1, hpr1, hrt1⟩ := hloc q hq
-          rw [ObjectRun.stateBefore_succ]
-          by_cases hqp : q = pStar
-          · subst hqp
-            simp only [↓reduceIte, objRound1Solo] at hp1 hs1 hpr1 hrt1 ⊢
-            have hsub : m + 1 + 1 - 1 = m + 1 := by omega
-            have hsub' : m + 1 - 1 = m := by omega
-            rw [hsub, objTickRangeLocal, show 1 + m = m + 1 by omega]
-            rw [hsub'] at hp1 hs1 hpr1 hrt1
-            refine ⟨hstep.1.trans (by rw [hp1, hs1, hpr1, hrt1]),
-              hstep.2.1.trans (by rw [hp1, hs1, hpr1, hrt1]),
-              hstep.2.2.1.trans (by rw [hp1, hs1, hpr1, hrt1]),
-              hstep.2.2.2.trans (by rw [hp1, hs1, hpr1, hrt1])⟩
-          · simp only [hqp, ↓reduceIte, objRound1Idle] at hp1 hs1 hpr1 hrt1 ⊢
-            rw [objTickRangeLocal, Nat.zero_add]
-            refine ⟨hstep.1.trans (by rw [hp1, hs1, hpr1, hrt1]),
-              hstep.2.1.trans (by rw [hp1, hs1, hpr1, hrt1]),
-              hstep.2.2.1.trans (by rw [hp1, hs1, hpr1, hrt1]),
-              hstep.2.2.2.trans (by rw [hp1, hs1, hpr1, hrt1])⟩
-        · have hgo : ∀ (acts : List (ObjectAction P V)) (u : ObjectState P S M V),
-              (∀ id, .deliver id ∉ acts) → (∀ q w, .propose q w ∉ acts) →
-              (∀ p ∈ E, .tick p ∉ acts) →
-              (∀ pkt ∈ u.sent, pkt.pkt.src ∉ E ∧ pkt.sendTime < m + 2) →
-              ∀ pkt ∈ (π.stepList (m + 1) u acts).sent, pkt.pkt.src ∉ E ∧ pkt.sendTime < m + 2 := by
-            intro acts
-            induction acts with
-            | nil => intro u _ _ _ hu; exact hu
-            | cons a rest iha =>
-              intro u hnd hnp hne hu
-              apply iha _ (fun id hm => hnd id (List.mem_cons_of_mem _ hm))
-                (fun q w hm => hnp q w (List.mem_cons_of_mem _ hm))
-                (fun p hp hm => hne p hp (List.mem_cons_of_mem _ hm))
-              intro pkt hm
-              cases a with
-              | deliver id => exact False.elim (hnd id List.mem_cons_self)
-              | propose q w => exact False.elim (hnp q w List.mem_cons_self)
-              | crash _ => exact hu pkt hm
-              | tick p =>
-                rw [ObjectProtocol.stepAction_tick, ObjectState.applyOut_sent] at hm
-                rcases List.mem_append.mp hm with h1 | h2
-                · exact hu pkt h1
-                · obtain ⟨_, _, rfl⟩ := List.mem_map.mp h2
-                  exact ⟨fun hpE => hne p hpE List.mem_cons_self, Nat.lt_succ_self (m + 1)⟩
-          exact hgo (r.events (m + 1)) (r.stateBefore π (m + 1)) hnod hnop_all
-            (fun p hp => (hsync.no_step_faulty p hp (m + 1)).1)
-            (fun pkt hm => ⟨(hpkts pkt hm).1, Nat.lt_succ_of_lt (hpkts pkt hm).2⟩)
-  obtain ⟨hr1_loc, hr1_pkts⟩ := hR1 Δ hΔ (Nat.le_refl Δ)
-  obtain ⟨ds1, ts1, hds1, hts1, hev1⟩ := hsync.deliver_before_local Δ
-  obtain ⟨ds2, ts2, hds2, hts2, hev2⟩ := hsync.deliver_before_local (2 * Δ)
+      obtain ⟨hloc, hpkts⟩ := ih (by omega)
+      refine ⟨fun q hq => ?_, ?_⟩
+      · have hstep := hstep_nodeliv k (hnod_ltΔ k (by omega))
+          (fun ht => hpf_ltΔ k (by omega) ht) q hq
+        obtain ⟨hp1, hs1, hpr1, hrt1⟩ := hloc q hq
+        by_cases hqp : q = pStar <;>
+          simp only [hqp, ↓reduceIte] at hstep hp1 hs1 hpr1 hrt1 ⊢ <;>
+          rw [hp1, hs1, hpr1, hrt1] at hstep
+        · rw [objRound1Solo_eq, objSoloTickRange_succ, Nat.zero_add, ← objRound1Solo_eq]
+          exact hstep
+        · rw [objRound1Idle_eq, objTickRangeLocal_succ, Nat.zero_add, ← objRound1Idle_eq]
+          exact hstep
+      · have hgo : ∀ (acts : List (ObjectAction P V)) (u : ObjectState P S M V),
+            (∀ id, .deliver id ∉ acts) →
+            (∀ p ∈ E, .tick p ∉ acts ∧ ∀ w, .propose p w ∉ acts) →
+            (∀ pkt ∈ u.sent, pkt.pkt.src ∉ E ∧ pkt.sendTime < k + 1) →
+            ∀ pkt ∈ (π.stepList k u acts).sent, pkt.pkt.src ∉ E ∧ pkt.sendTime < k + 1 := by
+          intro acts
+          induction acts with
+          | nil => intro u _ _ hu; exact hu
+          | cons a rest iha =>
+            intro u hnd hne hu
+            apply iha _ (fun id hm => hnd id (List.mem_cons_of_mem _ hm))
+              (fun p hp => ⟨fun hm => (hne p hp).1 (List.mem_cons_of_mem _ hm),
+                fun w hm => (hne p hp).2 w (List.mem_cons_of_mem _ hm)⟩)
+            intro pkt hm
+            cases a with
+            | deliver id => exact False.elim (hnd id List.mem_cons_self)
+            | crash _ => exact hu pkt hm
+            | tick p =>
+              rw [ObjectProtocol.stepAction_tick, ObjectState.applyOut_sent] at hm
+              rcases List.mem_append.mp hm with h1 | h2
+              · exact hu pkt h1
+              · obtain ⟨_, _, rfl⟩ := List.mem_map.mp h2
+                exact ⟨fun hpE => (hne p hpE).1 List.mem_cons_self, Nat.lt_succ_self k⟩
+            | propose p w =>
+              rw [ObjectProtocol.stepAction_propose, ObjectState.applyOut_sent] at hm
+              rcases List.mem_append.mp hm with h1 | h2
+              · exact hu pkt h1
+              · obtain ⟨_, _, rfl⟩ := List.mem_map.mp h2
+                exact ⟨fun hpE => (hne p hpE).2 w List.mem_cons_self, Nat.lt_succ_self k⟩
+        exact hgo (r.events k) (r.stateBefore π k) (hnod_ltΔ k (by omega))
+          (fun p hp => hsync.no_step_faulty p hp k)
+          (fun pkt hm => ⟨(hpkts pkt hm).1, Nat.lt_succ_of_lt (hpkts pkt hm).2⟩)
+  obtain ⟨hr1_loc, hr1_pkts⟩ := hR1 Δ (Nat.le_refl Δ)
   let keys1 : P → List (P × ℕ) := fun q => objExtractDelivKeys (r.stateBefore π Δ) q ds1
   let keys2 : P → List (P × ℕ) := fun q => objExtractDelivKeys (r.stateBefore π (2 * Δ)) q ds2
   have hpre1 : ∀ id, .deliver id ∈ ds1 → ∃ pkt, (r.stateBefore π Δ).sent[id]? = some pkt := by
@@ -1093,42 +1307,8 @@ theorem obj_eFaultySync_solo_twoRound_summary {P V S M : Type*} [DecidableEq P]
     intro id hm
     obtain ⟨pkt, hg, _⟩ := hsync.deliver_exact_round (2 * Δ) id (hev2 ▸ List.mem_append_left ts2 hm)
     exact ⟨pkt, hg⟩
-  have hen1 := (ObjectProtocol.listEnabled_append (π := π)).mp (hev1 ▸ hsync.valid.enabled Δ)
-  have hen2 := (ObjectProtocol.listEnabled_append (π := π)).mp (hev2 ▸ hsync.valid.enabled (2 * Δ))
-  have hts_nod : ∀ (ts : List (ObjectAction P V)),
-      (∀ a ∈ ts, (∃ q, a = .tick q) ∨ (∃ q w, a = .propose q w)) →
-      ∀ id, .deliver id ∉ ts := by
-    intro ts hts id hm; rcases hts _ hm with ⟨_, h⟩ | ⟨_, _, h⟩ <;> cases h
-  have hts1_nop : ∀ q w, .propose q w ∉ ts1 := fun q w hm => by
-    have := (hsolo.2 Δ q w (hev1 ▸ List.mem_append_right ds1 hm)).1; omega
-  have hts2_nop : ∀ q w, .propose q w ∉ ts2 := fun q w hm => by
-    have := (hsolo.2 (2 * Δ) q w (hev2 ▸ List.mem_append_right ds2 hm)).1; omega
-  have hts1_cnt : ∀ q, q ∉ E → ts1.countP (ObjectAction.isTick q) = 1 := by
-    intro q hq
-    have hle := hsync.valid.tick_nodup Δ q
-    have hpos : 0 < (r.events Δ).countP (ObjectAction.isTick q) :=
-      List.countP_pos_iff.mpr ⟨.tick q, hsync.valid.tick_live Δ q ((hcorr q).mpr hq),
-        by simp [ObjectAction.isTick_tick]⟩
-    rw [hev1, List.countP_append] at hle hpos
-    have hd0 : ds1.countP (ObjectAction.isTick q) = 0 := by
-      rw [List.countP_eq_zero]; intro a ha
-      rcases hds1 a ha with ⟨_, rfl⟩ | ⟨_, rfl⟩ <;>
-        simp [ObjectAction.isTick_deliver, ObjectAction.isTick_crash]
-    omega
-  have hts2_cnt : ∀ q, q ∉ E → ts2.countP (ObjectAction.isTick q) = 1 := by
-    intro q hq
-    have hle := hsync.valid.tick_nodup (2 * Δ) q
-    have hpos : 0 < (r.events (2 * Δ)).countP (ObjectAction.isTick q) :=
-      List.countP_pos_iff.mpr ⟨.tick q, hsync.valid.tick_live (2 * Δ) q ((hcorr q).mpr hq),
-        by simp [ObjectAction.isTick_tick]⟩
-    rw [hev2, List.countP_append] at hle hpos
-    have hd0 : ds2.countP (ObjectAction.isTick q) = 0 := by
-      rw [List.countP_eq_zero]; intro a ha
-      rcases hds2 a ha with ⟨_, rfl⟩ | ⟨_, rfl⟩ <;>
-        simp [ObjectAction.isTick_deliver, ObjectAction.isTick_crash]
-    omega
   let loc1Of : P → ObjLocal P S M V := fun q =>
-    if q = pStar then objRound1Solo π pStar vStar propFirst Δ else objRound1Idle π q Δ
+    if q = pStar then objRound1Solo π pStar vStar tProp propFirst Δ else objRound1Idle π q Δ
   have hkeys1_ok : ∀ q, q ∉ E →
       (keys1 q).Nodup ∧
       (∀ sj ∈ keys1 q, sj.1 ∉ E ∧
@@ -1137,9 +1317,8 @@ theorem obj_eFaultySync_solo_twoRound_summary {P V S M : Type*} [DecidableEq P]
         ((keys1 q).filterMap fun sj => (loc1Of sj.1).2.1[sj.2]?) := by
     intro q _
     have hloc1 := obj_stepList_delivCrash_local π Δ q hen1.1 hds1 hpre1
-    refine ⟨hloc1.2.2.2.2.1, ?_, ?_⟩
-    · intro sj hsj
-      obtain ⟨_, pkt, hby, hdest, _⟩ := hloc1.2.2.2.2.2 sj hsj
+    refine ⟨hloc1.2.2.2.2.1, fun sj hsj => ?_, ?_⟩
+    · obtain ⟨_, pkt, hby, hdest, _⟩ := hloc1.2.2.2.2.2 sj hsj
       obtain ⟨hget, hsrc⟩ := sentBy_getElem?_spec hby
       have hsrcE : sj.1 ∉ E := hsrc ▸ (hr1_pkts pkt (List.mem_of_getElem? hget)).1
       have hst : pkt.sendTime < Δ := (hr1_pkts pkt (List.mem_of_getElem? hget)).2
@@ -1155,7 +1334,9 @@ theorem obj_eFaultySync_solo_twoRound_summary {P V S M : Type*} [DecidableEq P]
   have hr2_go : ∀ m, m + 1 ≤ Δ → ∀ q, q ∉ E →
       let locR := objRecvListLocal π q Δ (loc1Of q)
         ((keys1 q).filterMap fun sj => (loc1Of sj.1).2.1[sj.2]?)
-      let locM := objTickRangeLocal π q Δ (m + 1) locR
+      let locM :=
+        if q = pStar then objSoloTickRange π pStar vStar tProp propFirst Δ (m + 1) locR
+        else objTickRangeLocal π q Δ (m + 1) locR
       (r.stateBefore π (Δ + (m + 1))).proc q = locM.1 ∧
       (sentBy (r.stateBefore π (Δ + (m + 1))).sent q).map Prod.snd = locM.2.1 ∧
       (r.stateBefore π (Δ + (m + 1))).proposed q = locM.2.2.1 ∧
@@ -1165,45 +1346,51 @@ theorem obj_eFaultySync_solo_twoRound_summary {P V S M : Type*} [DecidableEq P]
     | zero =>
       intro _ q hqE
       have hloc1 := obj_stepList_delivCrash_local π Δ q hen1.1 hds1 hpre1
-      have htk1 := obj_stepList_tick_only_proc π Δ q (s := π.stepList Δ (r.stateBefore π Δ) ds1)
-        (hts_nod ts1 hts1) (hts1_nop q) (hts1_cnt q hqE)
       obtain ⟨hp1, hs1, hpr1, hrt1⟩ := hr1_loc q hqE
       have hres1 := (hkeys1_ok q hqE).2.2
+      have htk_step :
+          let s := π.stepList Δ (r.stateBefore π Δ) ds1
+          let s' := π.stepList Δ s ts1
+          let loc0 := (s.proc q, (sentBy s.sent q).map Prod.snd, s.proposed q, s.returned q)
+          let loc := if q = pStar then objStepSoloAt π pStar vStar tProp propFirst Δ loc0
+                     else objTickLocal π q Δ loc0
+          s'.proc q = loc.1 ∧ (sentBy s'.sent q).map Prod.snd = loc.2.1 ∧
+          s'.proposed q = loc.2.2.1 ∧ s'.returned q = loc.2.2.2 := by
+        by_cases hqp : q = pStar
+        · by_cases ht : Δ = tProp
+          · simpa only [hqp, ↓reduceIte] using hpf_eqΔ ht.symm
+          · have hnop : ∀ w, .propose q w ∉ ts1 := fun w hm =>
+              ht (hunique_prop Δ q w (hev1 ▸ List.mem_append_right ds1 hm)).1
+            have htk := obj_stepList_tick_only_proc π Δ q
+              (s := π.stepList Δ (r.stateBefore π Δ) ds1)
+              (hts_nod ts1 hts1) hnop (hts1_cnt q hqE)
+            simpa only [hqp, ↓reduceIte, objStepSoloAt_eq, ht] using htk
+        · have hnop : ∀ w, .propose q w ∉ ts1 := fun w hm =>
+            hqp (hunique_prop Δ q w (hev1 ▸ List.mem_append_right ds1 hm)).2.1
+          have htk := obj_stepList_tick_only_proc π Δ q
+            (s := π.stepList Δ (r.stateBefore π Δ) ds1)
+            (hts_nod ts1 hts1) hnop (hts1_cnt q hqE)
+          simpa only [hqp, ↓reduceIte] using htk
       rw [ObjectRun.stateBefore_succ, hev1, ObjectProtocol.stepList_append]
-      refine ⟨?_, ?_, ?_, ?_⟩
-      · rw [htk1.1, hloc1.1, hloc1.2.1, hloc1.2.2.1, hloc1.2.2.2.1,
-          hp1, hs1, hpr1, hrt1, hres1]; rfl
-      · rw [htk1.2.1, hloc1.1, hloc1.2.1, hloc1.2.2.1, hloc1.2.2.2.1,
-          hp1, hs1, hpr1, hrt1, hres1]; rfl
-      · rw [htk1.2.2.1, hloc1.1, hloc1.2.1, hloc1.2.2.1, hloc1.2.2.2.1,
-          hp1, hs1, hpr1, hrt1, hres1]; rfl
-      · rw [htk1.2.2.2, hloc1.1, hloc1.2.1, hloc1.2.2.1, hloc1.2.2.2.1,
-          hp1, hs1, hpr1, hrt1, hres1]; rfl
+      dsimp only [loc1Of] at hres1 ⊢; dsimp only at hloc1 htk_step
+      by_cases hqp : q = pStar <;>
+        simp only [hqp, ↓reduceIte] at htk_step hloc1 hres1 hp1 hs1 hpr1 hrt1 ⊢ <;>
+        rw [hp1, hs1, hpr1, hrt1, hres1] at hloc1 <;>
+        rw [hloc1.1, hloc1.2.1, hloc1.2.2.1, hloc1.2.2.2.1] at htk_step
+      · rw [objSoloTickRange_succ, objSoloTickRange_zero, Nat.add_zero]; exact htk_step
+      · rw [objTickRangeLocal_succ, objTickRangeLocal_zero, Nat.add_zero]; exact htk_step
     | succ k ih =>
       intro hkΔ q hqE
       obtain ⟨hp_k, hs_k, hpr_k, hrt_k⟩ := ih (by omega) q hqE
-      have hnod : ∀ id, .deliver id ∉ r.events (Δ + (k + 1)) :=
-        obj_eFaultySync_no_deliver_of_not_mul hsync (by
-          rintro ⟨q', hq'⟩
-          rcases q' with _ | _ | q''
-          · omega
-          · omega
-          · have hge : 2 * Δ ≤ (q'' + 1 + 1 + 1) * Δ := Nat.mul_le_mul_right Δ (by omega)
-            omega)
-      have hnop : ∀ w, .propose q w ∉ r.events (Δ + (k + 1)) := fun w hm => by
-        have := (hsolo.2 (Δ + (k + 1)) q w hm).1; omega
-      have hcnt_le := hsync.valid.tick_nodup (Δ + (k + 1)) q
-      have hcnt_pos : 0 < (r.events (Δ + (k + 1))).countP (ObjectAction.isTick q) :=
-        List.countP_pos_iff.mpr ⟨.tick q,
-          hsync.valid.tick_live (Δ + (k + 1)) q ((hcorr q).mpr hqE),
-          by simp [ObjectAction.isTick_tick]⟩
-      have hstep := obj_stepList_tick_only_proc π (Δ + (k + 1)) q
-        (s := r.stateBefore π (Δ + (k + 1))) hnod hnop (by omega)
-      rw [show Δ + (k + 1 + 1) = (Δ + (k + 1)) + 1 by omega, ObjectRun.stateBefore_succ]
-      refine ⟨hstep.1.trans (by rw [hp_k, hs_k, hpr_k, hrt_k]; rfl),
-        hstep.2.1.trans (by rw [hp_k, hs_k, hpr_k, hrt_k]; rfl),
-        hstep.2.2.1.trans (by rw [hp_k, hs_k, hpr_k, hrt_k]; rfl),
-        hstep.2.2.2.trans (by rw [hp_k, hs_k, hpr_k, hrt_k]; rfl)⟩
+      have hstep := hstep_nodeliv (Δ + (k + 1)) (hnod_mid (Δ + (k + 1)) (by omega) (by omega))
+        (fun ht => hpf_mid (Δ + (k + 1)) (by omega) (by omega) ht) q hqE
+      rw [show Δ + (k + 1 + 1) = (Δ + (k + 1)) + 1 by omega]
+      dsimp only at hstep
+      by_cases hqp : q = pStar <;>
+        simp only [hqp, ↓reduceIte] at hstep hp_k hs_k hpr_k hrt_k ⊢ <;>
+        rw [hp_k, hs_k, hpr_k, hrt_k] at hstep
+      · rw [objSoloTickRange_succ]; exact hstep
+      · rw [objTickRangeLocal_succ]; exact hstep
   have hpkts2 : ∀ t, t ≤ 2 * Δ →
       ∀ pkt ∈ (r.stateBefore π t).sent, pkt.pkt.src ∉ E ∧ pkt.sendTime < t := by
     intro t
@@ -1252,16 +1439,25 @@ theorem obj_eFaultySync_solo_twoRound_summary {P V S M : Type*} [DecidableEq P]
         (fun id hm => obj_eFaultySync_deliver_dest_not_mem hΔ hsync k id hm)
         (fun pkt hm => ⟨(ih (by omega) pkt hm).1, Nat.lt_succ_of_lt (ih (by omega) pkt hm).2⟩)
   have hloc2 := obj_stepList_delivCrash_local π (2 * Δ) pStar hen2.1 hds2 hpre2
-  have htk2 := obj_stepList_tick_only_proc π (2 * Δ) pStar
-    (s := π.stepList (2 * Δ) (r.stateBefore π (2 * Δ)) ds2)
-    (hts_nod ts2 hts2) (hts2_nop pStar) (hts2_cnt pStar hpStar)
-  refine ⟨propFirst, keys1, keys2, fun q hq => ⟨(hkeys1_ok q hq).1, (hkeys1_ok q hq).2.1⟩,
+  have htk2_ret :
+      (π.stepList (2 * Δ) (π.stepList (2 * Δ) (r.stateBefore π (2 * Δ)) ds2) ts2).returned pStar =
+        (objStepSoloAt π pStar vStar tProp propFirst (2 * Δ)
+          (let s := π.stepList (2 * Δ) (r.stateBefore π (2 * Δ)) ds2
+           (s.proc pStar, (sentBy s.sent pStar).map Prod.snd, s.proposed pStar,
+             s.returned pStar))).2.2.2 := by
+    by_cases ht : 2 * Δ = tProp
+    · exact (hpf_eq2Δ ht.symm).2.2.2
+    · have hnop : ∀ w, .propose pStar w ∉ ts2 := fun w hm =>
+        ht (hunique_prop (2 * Δ) pStar w (hev2 ▸ List.mem_append_right ds2 hm)).1
+      have htk := obj_stepList_tick_only_proc π (2 * Δ) pStar
+        (s := π.stepList (2 * Δ) (r.stateBefore π (2 * Δ)) ds2)
+        (hts_nod ts2 hts2) hnop (hts2_cnt pStar hpStar)
+      simpa only [objStepSoloAt_eq, ht, ↓reduceIte] using htk.2.2.2
+  refine ⟨tProp, propFirst, keys1, keys2, fun q hq => ⟨(hkeys1_ok q hq).1, (hkeys1_ok q hq).2.1⟩,
     ?_, hloc2.2.2.2.2.1, ?_, ?_⟩
   · intro q hq
     have hm := hr2_go (Δ - 1) (by omega) q hq
-    have hΔ1 : Δ - 1 + 1 = Δ := by omega
-    rw [hΔ1, show Δ + Δ = 2 * Δ by omega] at hm
-    exact hm
+    rwa [show Δ - 1 + 1 = Δ by omega, show Δ + Δ = 2 * Δ by omega] at hm
   · intro sj hsj
     obtain ⟨id, pkt, hby, hdest, _⟩ := hloc2.2.2.2.2.2 sj hsj
     obtain ⟨hget, hsrc⟩ := sentBy_getElem?_spec hby
@@ -1270,9 +1466,8 @@ theorem obj_eFaultySync_solo_twoRound_summary {P V S M : Type*} [DecidableEq P]
     have hlt2 : pkt.sendTime < 2 * Δ :=
       (hpkts2 (2 * Δ) (Nat.le_refl _) pkt (List.mem_of_getElem? hget)).2
     have hid_mem : .deliver id ∈ r.events (2 * Δ) := by
-      have hmem_fm : sj ∈ objExtractDelivKeys (r.stateBefore π (2 * Δ)) pStar ds2 := hsj
-      rw [objExtractDelivKeys, List.mem_filterMap] at hmem_fm
-      obtain ⟨a, ha_ds, hmap⟩ := hmem_fm
+      obtain ⟨a, ha_ds, hmap⟩ := List.mem_filterMap.mp
+        (show sj ∈ objExtractDelivKeys (r.stateBefore π (2 * Δ)) pStar ds2 from hsj)
       cases a with
       | tick _ | crash _ | propose _ _ => simp at hmap
       | deliver id' =>
@@ -1282,8 +1477,7 @@ theorem obj_eFaultySync_solo_twoRound_summary {P V S M : Type*} [DecidableEq P]
           simp only [hg'] at hmap
           split at hmap
           · obtain ⟨j', hj'_idx, hj'_get⟩ := objFindIdIdx_sentBy_eq hg'
-            rw [hj'_idx] at hmap
-            simp only [Option.map_some, Option.some.injEq] at hmap
+            rw [hj'_idx] at hmap; simp only [Option.map_some, Option.some.injEq] at hmap
             have hby' : (sentBy (r.stateBefore π (2 * Δ)).sent sj.1)[sj.2]? =
                 some (id', pkt') := by rw [← hmap]; exact hj'_get
             rw [hby] at hby'; injection hby' with heq'; injection heq' with hid_eq _
@@ -1294,11 +1488,11 @@ theorem obj_eFaultySync_solo_twoRound_summary {P V S M : Type*} [DecidableEq P]
     have hround1 : roundOf Δ pkt.sendTime = 1 := by
       have h1 := Nat.eq_of_mul_eq_mul_right hΔ hmul.symm; omega
     have hgeΔ : Δ ≤ pkt.sendTime := by
-      have hq : pkt.sendTime / Δ = 1 := hround1
       have hdm := Nat.div_add_mod pkt.sendTime Δ
-      rw [hq, Nat.mul_one] at hdm; omega
+      rw [show pkt.sendTime / Δ = 1 from hround1, Nat.mul_one] at hdm; omega
     exact ⟨hsrcE, id, pkt, hby, hdest, hgeΔ, hlt2⟩
-  · rw [ObjectRun.stateAfter_eq, hev2, ObjectProtocol.stepList_append,
-      htk2.2.2.2, hloc2.1, hloc2.2.1, hloc2.2.2.1, hloc2.2.2.2.1]
+  · dsimp only at htk2_ret ⊢
+    rw [ObjectRun.stateAfter_eq, hev2, ObjectProtocol.stepList_append,
+      htk2_ret, hloc2.1, hloc2.2.1, hloc2.2.2.1, hloc2.2.2.2.1]
 
 end Papers.arxiv_2505_03627

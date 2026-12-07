@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aditya Narayan Ravi, Ilan Shomorony,
    "Fundamental Limits of Non-Adaptive Group Testing with Markovian Correlation",
-   arXiv:2501.12588 (v1), https://arxiv.org/abs/2501.12588. Original paper copyright (c) 2025
+   arXiv:2501.12588 (v3), https://arxiv.org/abs/2501.12588. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,12 +13,12 @@ public import Papers.arxiv_2501_12588.FalsePositiveBound
 public import Papers.arxiv_2501_12588.MarkovConcentration
 
 /-!
-# Two-Phase Non-Adaptive Block-Item Scheme and Error Decomposition (`arXiv:2501.12588v1`)
+# Two-Phase Non-Adaptive Block-Item Scheme and Error Decomposition (`arXiv:2501.12588v3`)
 
 Formalization of the two-phase non-adaptive group testing matrix ensemble `twoPhaseMatrixPMF`,
 its per-item decoder `twoPhaseDecoder`, and the non-asymptotic random-ensemble error probability
 upper bound from Aditya Narayan Ravi and Ilan Shomorony, *"Fundamental Limits of Non-Adaptive Group
-Testing with Markovian Correlation"* (`arXiv:2501.12588v1`, Section IV-A and Section IV-B).
+Testing with Markovian Correlation"* (`arXiv:2501.12588v3`, Section IV-A and Section IV-B).
 
 ## Main declarations
 

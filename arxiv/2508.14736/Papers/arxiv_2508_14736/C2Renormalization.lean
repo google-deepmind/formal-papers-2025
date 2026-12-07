@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 This module formalizes the uniform-in-normalization $\mathrm{o}(t)$ slope modulus, dyadic initial
 zoom scale, nonlinear $C^2$ renormalization sequence, and dyadic-to-pointwise quadratic decay
 bridge for the Section 5 $C^2$ proposition of *Borderline regularity in singular free boundary
-problems* (`arXiv:2508.14736v2`, `ASTU4-FINAL.tex`), under standard Lean axioms.
+problems* (`arXiv:2508.14736v1`, `ASTU4-FINAL.tex`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ problems* (`arXiv:2508.14736v2`, `ASTU4-FINAL.tex`), under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to Section 5 of `ASTU4-FINAL.tex` (`arXiv:2508.14736v2`):
+Corresponds to Section 5 of `ASTU4-FINAL.tex` (`arXiv:2508.14736v1`):
 * Section 5 $C^2$ proposition for $\sigma(t) = \mathrm{o}(t)$ (lines 755--769):
   `c2SlopeModulus`, `isModulusOfContinuity_c2SlopeModulus`, `div_sq_mul_le_c2SlopeModulus`,
   `exists_pow_half_c2SlopeModulus_le`, `c2RenormFactors`, `c2RenormProd`, `c2Modulus`,
@@ -51,7 +51,7 @@ Corresponds to Section 5 of `ASTU4-FINAL.tex` (`arXiv:2508.14736v2`):
 
 ## Formalization notes
 
-* **Section 5 $C^2$ proposition (`ASTU4-FINAL.tex`, `arXiv:2508.14736v2`, lines 755--769)**:
+* **Section 5 $C^2$ proposition (`ASTU4-FINAL.tex`, `arXiv:2508.14736v1`, lines 755--769)**:
   Setting $f(t) = t^{-2} 2^2 \sigma(2^{-2} t)$ directly from $\sigma(t) = \mathrm{o}(t)$ neither
   makes $\sigma(t) / t$ nondecreasing nor guarantees $f(1) \le \delta$ uniformly at unit scale
   after solution normalization. Passing to the monotone-ratio supremum majorant in

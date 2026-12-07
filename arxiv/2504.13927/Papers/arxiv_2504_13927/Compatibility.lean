@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Herrera, U. A. Rozikov, M. V. Velasco,
    "Ising Models with Hidden Markov Structure: Applications to Probabilistic Inference in
-   Machine Learning", arXiv:2504.13927 (v1), https://arxiv.org/abs/2504.13927. Original paper
+   Machine Learning", arXiv:2504.13927 (v2), https://arxiv.org/abs/2504.13927. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2504_13927.CayleyTreeModel
 This module formalizes Definition 1 and the Kolmogorov extension construction of
 splitting Gibbs measures (SGMs) from Section 3 of F. Herrera, U. A. Rozikov, and M. V. Velasco,
 *Ising Models with Hidden Markov Structure: Applications to Probabilistic Inference in Machine
-Learning* (`arXiv:2504.13927v1`):
+Learning* (`arXiv:2504.13927v2`):
 
 1. **Finite-volume compatibility (`extendBallSucc`, `AreMeasuresCompatibleAt`,
    `AreMeasuresCompatible`)**: marginalization of the finite-volume Gibbs distributions
@@ -47,7 +47,7 @@ Learning* (`arXiv:2504.13927v1`):
 
 ## Source correspondence
 
-Compiled source `HRV-GibbsML-revised.tex` (`arXiv:2504.13927v1`,
+Compiled source `HRV-GibbsML-revised.tex` (`arXiv:2504.13927v2`,
 Section 3):
 * Definition 1 (`\label{p**}`, lines 236–243): `extendBallSucc`, `AreMeasuresCompatibleAt`,
   `AreMeasuresCompatible`.

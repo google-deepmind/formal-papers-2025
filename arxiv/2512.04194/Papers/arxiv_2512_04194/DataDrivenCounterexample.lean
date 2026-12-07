@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matisse Teuwen, Mathijs Schuurmans,
    Panagiotis Patrinos, "Probabilistic Safety under Arbitrary Disturbance Distributions using
-   Piecewise-Affine Control Barrier Functions", arXiv:2512.04194,
+   Piecewise-Affine Control Barrier Functions", arXiv:2512.04194v1,
    https://arxiv.org/abs/2512.04194. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,11 +20,11 @@ import Mathlib.Probability.Independence.InfinitePi
 import TauCeti.MeasureTheory.Constructions.EuclideanSpace
 
 /-!
-# Counterexample to Proposition 4 (`prop:dd-guarantee-general`) in `arXiv:2512.04194`
+# Counterexample to Proposition 4.2 (`prop:dd-guarantee-general`) in `arXiv:2512.04194v1`
 
 This module constructs an explicit counterexample (`erratum_dd_guarantee_general_counterexample`)
-showing that Proposition 4 (`prop:dd-guarantee-general`) of Teuwen, Schuurmans, and Patrinos
-(`arXiv:2512.04194`) does not hold when a single dataset `𝒟 ~ Pξ^D` is reused across multiple
+showing that Proposition 4.2 (`prop:dd-guarantee-general`) of Teuwen, Schuurmans, and Patrinos
+(`arXiv:2512.04194v1`) does not hold when a single dataset `𝒟 ~ Pξ^D` is reused across multiple
 time steps on a continuous state space `S` with state-dependent disturbance `g(x, ξ)`.
 
 ## Construction summary
@@ -40,7 +40,7 @@ time steps on a continuous state space `S` with state-dependent disturbance `g(x
   at most 5 points appearing in dataset `m` and `-e₀(1)` on the remaining at least 11 points, so
   `q_{1/4}(⟪c_{00}, g(x, ξ)⟫) = -1` at every fixed `x`, yet `Z_{(0)}^{00}(x_{code(𝒟)}) = +1` for
   every dataset `𝒟 ∈ supp(Pξ^5)`.
-* Consequently, `κ_𝒟` satisfies Lemma 4 (`cor:conditions-dd`) everywhere and `B.barrier` is a
+* Consequently, `κ_𝒟` satisfies Lemma 4.2 (`cor:conditions-dd`) everywhere and `B.barrier` is a
   `(1/4, 1/4)`-pCBF (`IsHighConfProbCBF`), yet `P_2(0; κ_𝒟) ≥ 11 / 16 > 1 / 2 = ε` for
   `Pξ^5`-almost every dataset `𝒟`.
 -/
@@ -192,12 +192,12 @@ private lemma ceCodeOfDataset_eq_encode (a : Fin 5 → Fin 16) :
 
 end CounterexampleHelpers
 
-/-- **Counterexample to Proposition 4 (`prop:dd-guarantee-general`) in `arXiv:2512.04194`.**
+/-- **Counterexample to Proposition 4.2 (`prop:dd-guarantee-general`) in `arXiv:2512.04194v1`.**
 With `n = m = nXi = 1`, `d = 1`, `p = ![1]`, `B.barrier x = x 0`, `U = Set.univ`, `α = 0`,
 `N = 2`, `ε = 1 / 2`, `γ_tilde = 1 / 2`, `δ = 1 / 4`, `γ = 1 / 4`, `D = 5`, and a 16-point
 uniform disturbance distribution `Pξ` on `ℝ¹`, there exist measurable dynamics `f, g` and a
-measurable data-dependent controller `κ` satisfying all hypotheses of Lemma 4 (`cor:conditions-dd`)
-and making `B.barrier` a `(1 / 4, 1 / 4)`-pCBF (`IsHighConfProbCBF`), yet
+measurable data-dependent controller `κ` satisfying all hypotheses of Lemma 4.2
+(`cor:conditions-dd`) and making `B.barrier` a `(1 / 4, 1 / 4)`-pCBF (`IsHighConfProbCBF`), yet
 `(datasetMeasure Pξ 5).real {𝒟 | exitProbConst P f g ξ B.safeSet 2 0 (κ 𝒟) ≤ 1 / 2}`
 is `0 < 1 - 1 / 2`. -/
 theorem erratum_dd_guarantee_general_counterexample :
@@ -328,7 +328,8 @@ theorem erratum_dd_guarantee_general_counterexample :
         simp only [κ, ↓reduceIte, ceStateOfCode, e0]
         rw [EuclideanSpace.inner_single_left, PiLp.single_apply]
         simp
-      have hb0 : B.bTilde 0 0 ⟨0, by decide⟩ 0 = 0 := by simp [B]
+      have hb0 : B.bTilde 0 0 ⟨0, by decide⟩ 0 = 0 := by
+        simp [B, PiecewiseAffineBarrier.bTilde_def]
       rw [hq0, hinner0, hb0, neg_zero, sub_zero]
       positivity
     · have hinner : ⟪B.c 0 ⟨0, by decide⟩, f x (κ 𝒟 x)⟫_ℝ =
@@ -337,7 +338,8 @@ theorem erratum_dd_guarantee_general_counterexample :
         simp only [κ, hx, ↓reduceIte, e0]
         rw [real_inner_smul_right, EuclideanSpace.inner_single_left, PiLp.single_apply]
         simp
-      have hb : B.bTilde 0 0 ⟨0, by decide⟩ x = 0 := by simp [B]
+      have hb : B.bTilde 0 0 ⟨0, by decide⟩ x = 0 := by
+        simp [B, PiecewiseAffineBarrier.bTilde_def]
       rw [hinner, hb, sub_zero]
   have hhc : IsHighConfProbCBF Pξ f ceDisturbance Set.univ B.barrier 5 (1 / 4) (1 / 4) := by
     refine isHighConfProbCBF_of_dataDriven Pξ B f ceDisturbance
@@ -350,7 +352,7 @@ theorem erratum_dd_guarantee_general_counterexample :
     intro i _
     rw [B.polyBarrier_def, Finset.le_sup'_iff]
     refine ⟨⟨0, by decide⟩, Finset.mem_univ _, ?_⟩
-    simp [B]
+    simp [B, PiecewiseAffineBarrier.facetVal_def]
   let Valid : Set (Dataset 5 1) := {𝒟 | ∀ t : Fin 5, 𝒟 t ∈ Set.range pts}
   have hValid_compl_null : (datasetMeasure Pξ 5) Validᶜ = 0 := by
     have hcompl : Validᶜ = ⋃ t : Fin 5, (Function.eval t) ⁻¹' (Set.range pts)ᶜ := by

@@ -1,20 +1,22 @@
 # Optimizing Noise Distributions for Differential Privacy
 
-Lean 4 formalization of *Optimizing Noise Distributions for Differential Privacy* (`arXiv:2504.14730v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Optimizing Noise Distributions for Differential Privacy* (`arXiv:2504.14730v2`).
 
 ## Source & Attribution
 
 - **Title**: *Optimizing Noise Distributions for Differential Privacy*
 - **Author(s)**: Atefeh Gilani, Juan Felipe Gomez, Shahab Asoodeh, Flavio P. Calmon, Oliver Kosut, Lalitha Sankar
 - **Copyright**: Copyright © 2025 Atefeh Gilani, Juan Felipe Gomez, Shahab Asoodeh, Flavio P. Calmon, Oliver Kosut, Lalitha Sankar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.14730 (`arXiv:2504.14730v1`); arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2504.14730 (`arXiv:2504.14730v2`); arXiv cs.IT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All mathematical definitions, constructions, remarks, propositions, lemmas, theorems, and optimization algorithms in Sections 1–4 and Appendices A–C of `arXiv:2504.14730v1` are formalized inside `namespace Papers.arxiv_2504_14730` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero external `megatheorem` axioms and zero conditional conjecture hypotheses.
+All mathematical definitions, constructions, remarks, propositions, lemmas, theorems, and optimization algorithms in Sections 1–4 and Appendices A–C of `arXiv:2504.14730v2` are formalized inside `namespace Papers.arxiv_2504_14730` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero external `megatheorem` axioms and zero conditional conjecture hypotheses.
 
 Section 5 (*Numerical Results*) and Appendix D (*Additional Numerical Results*) present empirical benchmark evaluations and figures comparing numerically computed noise distributions against Gaussian, Laplace, Staircase, and Cactus mechanisms and contain no mathematical theorems or propositions to formalize.
 
@@ -29,7 +31,7 @@ The formalization states its definitions and theorems directly on shared upstrea
 
 ## Module Architecture & Section Mapping
 
-| Paper Section (`arXiv:2504.14730v1`) | Lean Module | Key Formalized Results |
+| Paper Section (`arXiv:2504.14730v2`) | Lean Module | Key Formalized Results |
 | :--- | :--- | :--- |
 | General Rényi DP composition & moments accountant | `PaperLib/InformationTheory/DifferentialPrivacy/RenyiDP.lean` | `IsMechanismApproxDP`, `bestApproxDP`, `IsMechanismRenyiDP`, `bestRenyiDP`, `IsMechanismRenyiDP.prod`, `bestRenyiDP_prod_le`, `IsMechanismRenyiDP.pi`, `bestRenyiDP_pi_le`, `IsMechanismRenyiDP.isMechanismApproxDP`, `bestApproxDP_le_iInf_renyiDP` |
 | Section 2: Preliminaries (Definitions 2.1–2.2, Propositions 2.3–2.4, additive mechanisms) | `Papers/arxiv_2504_14730/Preliminaries.lean` | `IsEpsilonDeltaDP`, `bestEpsilon`, `IsAlphaGammaRDP`, `bestGamma_eq_sInf`, `composition_rdp`, `pi_composition_rdp`, `moments_accountant_translation`, `moments_accountant_translation_ereal`, `hellingerIntegral_additiveMechanism_eq_shift`, `renyiDiv_additiveMechanism_eq_shift`, `hellingerIntegral_withDensity_pos`, `discreteGaussianMechanism`, `discreteLaplaceNoise_singleton` |
@@ -42,13 +44,13 @@ The formalization states its definitions and theorems directly on shared upstrea
 | Section 4: Linear equality constraints & Moore–Penrose preconditioning | `Papers/arxiv_2504_14730/ConstraintPreconditioning.lean` | `contConstraintMatrix`, `discConstraintMatrix`, `contConstraintMatrix_mulVec_eq_iff`, `discConstraintMatrix_mulVec_eq_iff`, `surjective_contConstraintMatrix`, `precondMatrix`, `posDef_transformedConstraintMatrix_mul_transpose`, `moorePenroseRightInverse`, `isMoorePenroseInverse_moorePenroseRightInverse` |
 | Section 1 (Algorithm 1) & Section 4 (Algorithm 3): Preconditioned projected GD & end-to-end DP guarantees | `Papers/arxiv_2504_14730/PreconditionedGD.lean` | `projectedGrad`, `mulVec_pgdCandidate_eq`, `dotProduct_grad_pgdCandidate_sub`, `stepSizeUB`, `pgdCandidate_pos`, `exists_pgdCandidate_eq_zero_at_stepSizeUB`, `backtrackingStep`, `algGDLoop_pos`, `mulVec_algGDLoop_eq`, `algOptimalNoise`, `algOptimalNoise_invariants`, `algOptimalNoise_continuous_dp`, `algOptimalNoise_discrete_dp` |
 
-See [Formalization Notes](#formalization-notes) for the shift-range condition $t \le 2N + 1$ in the objective formula of Theorem 3.6 relative to `arXiv:2504.14730v1`.
+See [Formalization Notes](#formalization-notes) for the shift-range condition $t \le 2N + 1$ in the objective formula of Theorem 3.6 relative to `arXiv:2504.14730v2`.
 
 ## Formalization Notes
 
 ### 1. Shift-Range Condition $t \le 2N + 1$ in Theorem 3.6 and Appendix C
 
-- **Source location (`arXiv:2504.14730v1`)**: Section 3.2, Theorem 3.6 and its objective formula for $g_\alpha(\mathbf{p}, t)$ (`main.tex`, lines 513–530), and Appendix C (Proof of Theorem 3.6, `main.tex`, lines 1101–1134).
+- **Source location (`arXiv:2504.14730v2`)**: Section 3.2, Theorem 3.6 and its objective formula for $g_\alpha(\mathbf{p}, t)$ (`main.tex`, lines 513–530), and Appendix C (Proof of Theorem 3.6, `main.tex`, lines 1101–1134).
 - **Statement discrepancy**: In Appendix C (`main.tex:1101`), the inner Hellinger integral at integer shift $t = |a| \ge 1$ is accurately reduced to the single finite sum (`gObjUnrestricted`)
   $$g_\alpha(\mathbf{p}, t) = \frac{p_N \, r}{1 - r}\bigl(r^{(1-\alpha)t} + r^{\alpha t}\bigr) + \sum_{j = -t - N}^{N} w_{t+j}^\alpha \, w_j^{1-\alpha},$$
   where $w_k = p_{|k|}$ for $|k| < N$ and $w_k = p_N r^{|k| - N}$ for $|k| \ge N$ (`pcWeight`). In `main.tex:1118-1121` and the Theorem 3.6 objective formula (`main.tex:526-528`), this sum over $j \in [-t - N, N]$ is split into three sub-sums over $[-t - N, -N - 1]$, $[-N, N - t]$, and $[N - t + 1, N]$ (`gObjFormula`), substituting $w_k = p_{|k|}$ whenever an index is treated as lying in $[-N, N]$.

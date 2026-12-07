@@ -22,15 +22,15 @@ import TauCeti.Analysis.SpecialFunctions.Integrals.Basic
 /-!
 # Continuity Estimates for Ruin Probabilities in Weighted Integral Metrics
 
-This module formalizes Section 3.1 Theorem 1 (`\label{LKdistance,metric-theorem}`, eq. 6),
-Remark 1 (lines 252–258), a compiling counterexample to the unedited display in eq. (6) and
-Remark 1, and Example 1 (`\label{LKdistance-table}`, lines 262–268) of Lazaros Kanellopoulos,
+This module formalizes Section 3.1 Theorem 1 (eq. 7),
+Remark 1 (lines 252–258), a compiling counterexample to the unedited display in eq. (7) and
+Remark 1, and Example 1 (Table 1, lines 262–268) of Lazaros Kanellopoulos,
 *"Some continuity estimates for ruin probability and other ruin-related quantities"*
 (`arXiv:2511.12218v1`), under standard Lean axioms:
 
 1. **Weighted continuity estimate (`weightedDist_strictRuinProb_le`)**:
-   Under finite `(γ + 2)`-th claim moments and contraction `lam₁ * weightedTailMoment γ μ₁ < c`
-   (and `lam₂ * weightedTailMoment γ μ₂ < c`), `weightedDist γ ψ₁ ψ₂` is bounded by
+   Under finite `(γ + 2)`-th claim moments, contraction `lam₁ * weightedTailMoment γ μ₁ < c`,
+   and net-profit `claimLoadRatio lam₂ μ₂ c < 1`, `weightedDist γ ψ₁ ψ₂` is bounded by
    `(c / (c - lam₁ * weightedTailMoment γ μ₁)) * ((lam₁ / c) *`
    `(weightedDist (γ + 1) ... / (γ + 1) + weightedDist γ ... * ruinWeightedMoment γ P₂ c N₂ X₂) +`
    `(|lam₁ - lam₂| / c) * weightedTailMoment (γ + 1) μ₂ * (1 + ruinWeightedMoment γ P₂ c N₂ X₂))`,
@@ -65,12 +65,12 @@ Remark 1, and Example 1 (`\label{LKdistance-table}`, lines 262–268) of Lazaros
 
 ## Source correspondence
 
-* Section 3.1, Theorem 1 (`\label{LKdistance,metric-theorem}`, eq. 6, lines 124–250):
+* Section 3.1, Theorem 1 (eq. 7, lines 124–250):
   `weightedDist_strictRuinProb_le`, `weightedDist_strictRuinProb_le_of_div_le_one`.
 * Section 3.1, Remark 1 (lines 252–258):
   `kantorovichDist_strictRuinProb_le`, `kantorovichDist_strictRuinProb_le_of_div_le_one`,
   `exists_counterexample_unedited_weighted_ruin_bound`.
-* Section 3.1, Example 1 (`\label{LKdistance-table}`, lines 262–338):
+* Section 3.1, Example 1 (Table 1, lines 262–338):
   `hyperexpExample1Law`, `isProbabilityMeasure_hyperexpExample1Law`,
   `moments_hyperexpExample1Law`, `weightedTailMoment_hyperexpExample1Law`,
   `weightedTailMoment_expMeasure_one`,
@@ -82,6 +82,7 @@ public section
 noncomputable section
 
 open Filter Function MeasureTheory ProbabilityTheory Set
+open PaperLib.MeasureTheory.Measure
 open scoped ENNReal Topology
 
 namespace Papers.arxiv_2511_12218
@@ -559,7 +560,7 @@ end Helpers
 
 section RuinContinuity
 
-/-- **Theorem 1** (`\label{LKdistance,metric-theorem}`, eq. 6): weighted `L¹((0, ∞), (1 + u)^γ du)`
+/-- **Theorem 1** (Section 3.1, eq. 7): weighted `L¹((0, ∞), (1 + u)^γ du)`
 continuity estimate between two Cramér–Lundberg ultimate ruin probabilities `ψ₁` and `ψ₂`,
 preserving the `(lam₁ / c)` factor multiplying the claim-tail perturbation integral. -/
 theorem weightedDist_strictRuinProb_le {Ω₁ Ω₂ : Type*} [MeasurableSpace Ω₁] [MeasurableSpace Ω₂]
@@ -631,6 +632,9 @@ theorem weightedDist_strictRuinProb_le {Ω₁ Ω₂ : Type*} [MeasurableSpace Ω
     exact weightedDist_triangle
       (integrableOn_weighted_abs_sub
         (integrableOn_weighted_ruinRenewalOp (lam := lam₁) (c := c) hγ h_mom₁ hψ₁_wint)
+        (integrableOn_weighted_ruinRenewalOp (lam := lam₂) (c := c) hγ h_mom₂ hψ₂_wint)).1
+      (integrableOn_weighted_abs_sub
+        (integrableOn_weighted_ruinRenewalOp (lam := lam₁) (c := c) hγ h_mom₁ hψ₁_wint)
         (integrableOn_weighted_ruinRenewalOp (lam := lam₁) (c := c) hγ h_mom₁ hψ₂_wint))
       (integrableOn_weighted_abs_sub
         (integrableOn_weighted_ruinRenewalOp (lam := lam₁) (c := c) hγ h_mom₁ hψ₂_wint)
@@ -645,7 +649,7 @@ theorem weightedDist_strictRuinProb_le {Ω₁ Ω₂ : Type*} [MeasurableSpace Ω
   rw [← h_scale]
   exact mul_le_mul_of_nonneg_left (by linarith [h_tri, h_contr_step, h_pert_step]) hc.le
 
-/-- Whenever `lam₁ / c ≤ 1`, the paper's unscaled eq. (6) without the `(lam₁ / c)` multiplier
+/-- Whenever `lam₁ / c ≤ 1`, the paper's unscaled eq. (7) without the `(lam₁ / c)` multiplier
 follows immediately from `weightedDist_strictRuinProb_le`. -/
 theorem weightedDist_strictRuinProb_le_of_div_le_one {Ω₁ Ω₂ : Type*} [MeasurableSpace Ω₁]
     [MeasurableSpace Ω₂] {P₁ : Measure Ω₁} [IsProbabilityMeasure P₁]
@@ -672,7 +676,7 @@ theorem weightedDist_strictRuinProb_le_of_div_le_one {Ω₁ Ω₂ : Type*} [Meas
     (h_mom₁ : Integrable (fun z : ℝ ↦ |z| ^ (γ + 2)) μ₁)
     (h_mom₂ : Integrable (fun z : ℝ ↦ |z| ^ (γ + 2)) μ₂)
     (h_contr₁ : lam₁ * weightedTailMoment γ μ₁ < c)
-    (h_contr₂ : lam₂ * weightedTailMoment γ μ₂ < c)
+    (h_net₂ : claimLoadRatio lam₂ μ₂ c < 1)
     (h_div : lam₁ / c ≤ 1) :
     weightedDist γ (fun u ↦ strictRuinProb P₁ u c N₁ X₁)
         (fun u ↦ strictRuinProb P₂ u c N₂ X₂) ≤
@@ -683,13 +687,6 @@ theorem weightedDist_strictRuinProb_le_of_div_le_one {Ω₁ Ω₂ : Type*} [Meas
             ruinWeightedMoment γ P₂ c N₂ X₂ +
           (|lam₁ - lam₂| / c) * weightedTailMoment (γ + 1) μ₂ *
             (1 + ruinWeightedMoment γ P₂ c N₂ X₂)) := by
-  let _ : IsProbabilityMeasure μ₂ := (hX₂_law 0).isProbabilityMeasure_iff.mp inferInstance
-  have hm₂_1 : Integrable (fun z : ℝ ↦ |z| ^ (γ + 1)) μ₂ :=
-    integrable_abs_rpow_of_le (by linarith) (by linarith) h_mom₂
-  have h_net₂ : claimLoadRatio lam₂ μ₂ c < 1 := by
-    rw [claimLoadRatio_apply, div_lt_one hc]
-    exact (mul_le_mul_of_nonneg_left (integral_le_weightedTailMoment h_supp₂ hγ hm₂_1)
-      hlam₂.le).trans_lt h_contr₂
   refine (weightedDist_strictRuinProb_le hlam₁ hlam₂ hT₁_meas h0₁ hΔ₁_indep hΔ₁_law hN₁
     hX₁_meas hX₁_indep hX₁_law h_indep₁ hT₂_meas h0₂ hΔ₂_indep hΔ₂_law hN₂
     hX₂_meas hX₂_indep hX₂_law h_indep₂ h_supp₁ h_supp₂ h_pos₁ h_pos₂ hc hγ
@@ -823,7 +820,7 @@ theorem kantorovichDist_strictRuinProb_le_of_div_le_one {Ω₁ Ω₂ : Type*} [M
 
 end RuinContinuity
 
-/-! ### Counterexample to the unedited display in eq. (6) and Remark 1 when `lam / c > 1` -/
+/-! ### Counterexample to the unedited display in eq. (7) and Remark 1 when `lam / c > 1` -/
 
 section UneditedBoundCounterexample
 
@@ -868,7 +865,7 @@ private lemma canonical_cl_props {lam : ℝ} {μ : Measure ℝ} [IsProbabilityMe
     simp only [measurePreserving_fst.map_eq, measurePreserving_snd.map_eq]
     exact infinitePi_prod_map_arrowProdEquivProdArrow _ _
 
-/-- **Counterexample to the unedited eq. (6) and Remark 1**: when `lam₁ / c > 1`
+/-- **Counterexample to the unedited eq. (7) and Remark 1**: when `lam₁ / c > 1`
 (`lam₁ = lam₂ = 10`, `c = 1`, `γ = 0`), omitting the `(lam₁ / c)` multiplier from `I₁` yields a
 strict violation against both `ruinWeightedMoment 0 P₁ c N₁ X₁` and
 `ruinWeightedMoment 0 P₂ c N₂ X₂`. -/
@@ -1016,10 +1013,10 @@ theorem exists_counterexample_unedited_weighted_ruin_bound :
       setIntegral_congr_fun measurableSet_Ioi
         (g := fun t ↦ μ₁.real (Set.Ioi t) - μ₂.real (Set.Ioi t))
         (fun t (ht : 0 < t) ↦ abs_of_nonneg (h_surv_diff t ht.le).2),
-      integral_sub (μ₁.integrableOn_Ioi_measureReal_Ioi h_int₁ 0)
-        (μ₂.integrableOn_Ioi_measureReal_Ioi h_int₂ 0),
-      μ₁.setIntegral_Ioi_zero_measureReal_Ioi h_supp₁ h_int₁,
-      μ₂.setIntegral_Ioi_zero_measureReal_Ioi h_supp₂ h_int₂, h_mean₁, h_mean₂]
+      integral_sub (integrableOn_Ioi_measureReal_Ioi h_int₁ 0)
+        (integrableOn_Ioi_measureReal_Ioi h_int₂ 0),
+      setIntegral_Ioi_zero_measureReal_Ioi h_supp₁ h_int₁,
+      setIntegral_Ioi_zero_measureReal_Ioi h_supp₂ h_int₂, h_mean₁, h_mean₂]
     norm_num
   have h_wdist1_le : weightedDist 1 (fun t ↦ μ₁.real (Set.Ioi t)) (fun t ↦ μ₂.real (Set.Ioi t)) ≤
       1 / 10 := by
@@ -1056,7 +1053,7 @@ theorem exists_counterexample_unedited_weighted_ruin_bound :
 
 end UneditedBoundCounterexample
 
-/-! ### Section 3.1, Example 1 (`\label{LKdistance-table}`, lines 262–338) -/
+/-! ### Section 3.1, Example 1 (Table 1, lines 262–338) -/
 
 section HyperexponentialExample1
 
@@ -1362,7 +1359,7 @@ theorem exists_crossing_hyperexpExample1_expMeasure_one :
       weightedTailMoment_expMeasure_one.2.1]
     simp only [Real.rpow_one, Δ]; ring
 
-/-- **Table 1 specialization** (`\label{LKdistance-table}`, lines 262–338): Theorem 1 instantiated
+/-- **Table 1 specialization** (Section 3.1, Example 1, lines 262–338): Theorem 1 instantiated
 to `μ₁ = hyperexpExample1Law`, `μ₂ = expMeasure 1`, and equal arrival intensities
 `lam₁ = lam₂ = lam` across all twelve parameter triples `(γ, lam, c)` with `γ ∈ {0, 1}`,
 `lam ∈ {5/6, 10/11}`, and `c ∈ {3, 5, 7}`. -/

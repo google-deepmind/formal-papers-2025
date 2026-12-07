@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yonathan Efroni, Ben Kretzu, Daniel Jiang,
    Jalaj Bhandari, Zheqing, Zhu, Karen Ullrich, "Aligned Multi Objective Optimization",
-   arXiv:2502.14096 (v1), https://arxiv.org/abs/2502.14096v1. Original paper copyright (c) 2025
+   arXiv:2502.14096 (v2), https://arxiv.org/abs/2502.14096v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,11 +18,11 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 
 /-!
-# Source Discrepancy Counterexamples (`arXiv:2502.14096v1`)
+# Source Discrepancy Counterexamples (`arXiv:2502.14096v2`)
 
 Compiling counterexamples on genuine Euclidean smooth self-concordant objectives satisfying every
 standing assumption of Yonathan Efroni, Ben Kretzu, Daniel Jiang, Jalaj Bhandari, Zheqing (Bill)
-Zhu, and Karen Ullrich, *"Aligned Multi Objective Optimization"* (`arXiv:2502.14096v1`),
+Zhu, and Karen Ullrich, *"Aligned Multi Objective Optimization"* (`arXiv:2502.14096v2`),
 documenting five statement-level discrepancies in the v1 manuscript.
 
 ## Main declarations
@@ -46,7 +46,7 @@ documenting five statement-level discrepancies in the v1 manuscript.
 ## Source correspondence
 
 Read against `main_paper.tex` and `appendix.tex`
-(`arXiv:2502.14096v1`):
+(`arXiv:2502.14096v2`):
 
 * `\label{lemma:self_con_consequences}` (`appendix.tex` line 223):
   `counterexample_lemma_self_con_omega_typo`.
@@ -62,7 +62,7 @@ Read against `main_paper.tex` and `appendix.tex`
 ## Formalization Notes
 
 Each theorem in this module provides a verified counterexample for the corresponding discrepancy in
-`arXiv:2502.14096v1`; see `README.md#formalization-notes`.
+`arXiv:2502.14096v2`; see `README.md#formalization-notes`.
 -/
 
 @[expose] public section
@@ -730,7 +730,7 @@ theorem counterexample_epsilon_pamoo_asymptotic_residual :
 /-! ### 5. Uniform-average formula and strong-convexity scaling in the Selection Example -/
 
 /-- Counterexample to the printed uniform-average formula and `O(1 / m)` strong-convexity claim
-for the Selection Example in `main_paper.tex:168–172` (`arXiv:2502.14096v1`): for `m + 1 ≥ 3`
+for the Selection Example in `main_paper.tex:168–172` (`arXiv:2502.14096v2`): for `m + 1 ≥ 3`
 objectives on `ℝ^(n + 2)` and any `Δ ∈ [0, 1 / 2]`, the family `selectExample m (n + 1) Δ` has
 common minimizer `0`, yet at `e₀ = EuclideanSpace.single 0 1` the uniform average strictly exceeds
 the printed value `(2 - Δ) / (m + 1)` (missing the multiplicity `m` on the first `m` objectives),

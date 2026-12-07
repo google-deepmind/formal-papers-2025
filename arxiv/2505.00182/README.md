@@ -1,5 +1,7 @@
 # Quantum Approaches to the Quadratic Assignment Problem (`arXiv:2505.00182`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Nathan Daly, Thomas Krauss, and Julia Shapiro, *"Quantum Approaches to the Quadratic Assignment Problem"* (`arXiv:2505.00182`). All definitions, theorems, worked examples, disproofs, sharp repairs, and joint non-vacuity witnesses live inside `namespace Papers.arxiv_2505_00182` and build unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`, `admit`, `native_decide`, or custom axioms.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Nathan Daly, Thomas Krauss, and Julia Shapiro, *"Quantum
 - **Title**: *Quantum Approaches to the Quadratic Assignment Problem*
 - **Author(s)**: Nathan Daly, Thomas Krauss, Julia Shapiro
 - **Copyright**: Copyright © 2025 Nathan Daly, Thomas Krauss, Julia Shapiro (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.00182 (`arXiv:2505.00182`)
+- **Source**: https://arxiv.org/abs/2505.00182 (`arXiv:2505.00182v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -1,10 +1,12 @@
 # On Derivations of Tensor Products of Perm Algebras and Associative Algebras
 
-Formalization of `arXiv:2510.23613v2` in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization of `arXiv:2510.23613v1` in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-Source: `On_Derivations_of_Tensor_Products.tex` (`arXiv:2510.23613v2`, submitted `2025-10-08`, updated `2025-10-29`).
+Source: `On_Derivations_of_Tensor_Products.tex` (`arXiv:2510.23613v1`, submitted `2025-10-08`, updated `2025-10-29`).
 
 Every counterexample referenced below is formally verified over $\mathbb{Q}$ (satisfying all standing hypotheses of the paper, including $\mathrm{char}(k) = 0$ and unital associativity of $\mathcal{A}$) in `Papers/arxiv_2510_23613/Errata.lean` and `Papers/arxiv_2510_23613/Diderivations.lean`.
 
@@ -44,7 +46,7 @@ Every counterexample referenced below is formally verified over $\mathbb{Q}$ (sa
 - **Title**: On Derivations of Tensor Products of Perm Algebras and Associative Algebras
 - **Authors**: José Gregorio Rodríguez-Nieto, Olga Patricia Salazar-Díaz, Andrés Sarrazola-Alzate, and Raúl Velásquez
 - **Copyright**: Copyright © 2025 the authors (retained under the Creative Commons Attribution 4.0 International license)
-- **Source**: [https://arxiv.org/abs/2510.23613v2](https://arxiv.org/abs/2510.23613v2) (`arXiv:2510.23613v2`, `math.RA`, submitted `2025-10-08`, updated `2025-10-29`; staged TeX source `On_Derivations_of_Tensor_Products.tex`)
+- **Source**: [https://arxiv.org/abs/2510.23613v1](https://arxiv.org/abs/2510.23613v1) (`arXiv:2510.23613v1`, `math.RA`, submitted `2025-10-08`, updated `2025-10-29`; staged TeX source `On_Derivations_of_Tensor_Products.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) ([legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source work and this formalization are provided without warranties, as set forth in Section 5 of the CC BY 4.0 license ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2510_23613.lean` and `Papers/arxiv_2510_23613/*.lean`) and companion documentation (`README.md`) are an AI-generated Lean 4 formalization adapted from the source preprint, translating and formalizing its mathematical definitions, examples, remarks, lemmas, and theorems, and supplying explicit repairs and formal counterexamples for the statement and proof-step discrepancies noted in `## Formalization Notes`. No endorsement by or affiliation with the original authors or copyright holders is implied.

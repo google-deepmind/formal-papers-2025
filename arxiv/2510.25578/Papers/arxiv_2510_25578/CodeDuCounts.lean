@@ -42,8 +42,8 @@ $N_{\gamma, \delta}^{(1)} = |\{(x, y) \in D_u : \mathrm{Tr}_1^e(\gamma x + \delt
 
 ## Source correspondence & formalization notes
 
-* `main.tex` §3 (`Sec3`): `\label{Le8}` (L604–623),
-  Eqs. `EQ5`–`EQ7` (L625–627, L725–756), `\label{EQ12}` (L632–722, L757–779).
+* `main.tex` §3: Lemma 9 (L604–623),
+  Eqs. `EQ5`–`EQ7` (L625–627, L725–756), Lemma 10 (L632–722, L757–779).
 * In `EQ12(b)` ($u, \delta \neq 0$), conditions depend on $u' = (-1)^s u$ where
   $s = (p^{e/2} + 1)/(2\ell^k)$, swapping `(ii) ↔ (iii)`, `(iv) ↔ (v)`, `(vi) ↔ (vii)` for
   odd $s$.

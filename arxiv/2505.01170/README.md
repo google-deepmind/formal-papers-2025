@@ -1,16 +1,18 @@
-# Realizing Fully-Connected Layers Over the Air via Reconfigurable Intelligent Surfaces (`arXiv:2505.01170v1`)
+# Realizing Fully-Connected Layers Over the Air via Reconfigurable Intelligent Surfaces (`arXiv:2505.01170v2`)
 
-Lean 4 formalization of the mathematical models, channel rank analysis, stochastic Gaussian noise reductions, optimization subproblems, and alternating optimization convergence guarantees of `arXiv:2505.01170v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical models, channel rank analysis, stochastic Gaussian noise reductions, optimization subproblems, and alternating optimization convergence guarantees of `arXiv:2505.01170v2` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The notes below record minor statement and formula discrepancies encountered while formalizing `arXiv:2505.01170v1` (*Realizing Fully-Connected Layers Over the Air via Reconfigurable Intelligent Surfaces* by Meng Hua, Chenghong Bian, Haotian Wu, and Deniz Gündüz) from `AirFC_Conference.tex`, together with the corresponding amended formulations and self-contained counterexamples in [`ErrataCounterexamples.lean`](Papers/arxiv_2505_01170/ErrataCounterexamples.lean).
+The notes below record minor statement and formula discrepancies encountered while formalizing `arXiv:2505.01170v2` (*Realizing Fully-Connected Layers Over the Air via Reconfigurable Intelligent Surfaces* by Meng Hua, Chenghong Bian, Haotian Wu, and Deniz Gündüz) from `AirFC_Conference.tex`, together with the corresponding amended formulations and self-contained counterexamples in [`ErrataCounterexamples.lean`](Papers/arxiv_2505_01170/ErrataCounterexamples.lean).
 
 ---
 
 ### 1. Single-RIS LoS Rank Equality Requires Overlapping Element Support (Section II.B, Eq. (2), `AirFC_Conference.tex:123–125`)
 
-- **Preprint statement (`arXiv:2505.01170v1`)**: For single-RIS line-of-sight (LoS) channels $H_1 \in \mathbb{C}^{M \times N}$ and $H_2 \in \mathbb{C}^{N \times M}$ of rank $1$ and diagonal unit-modulus phase-shift matrix $\Theta$, Eq. (2) writes
+- **Preprint statement (`arXiv:2505.01170v2`)**: For single-RIS line-of-sight (LoS) channels $H_1 \in \mathbb{C}^{M \times N}$ and $H_2 \in \mathbb{C}^{N \times M}$ of rank $1$ and diagonal unit-modulus phase-shift matrix $\Theta$, Eq. (2) writes
   $$\mathrm{rank}(H_2 \Theta H_1) = \min\{\mathrm{rank}(H_1), \mathrm{rank}(H_2)\} = 1.$$
 - **Note**: Submultiplicativity always yields the upper bound $\mathrm{rank}(H_2 \Theta H_1) \le \min\{\mathrm{rank}(H_1), \mathrm{rank}(H_2)\} = 1$, which already suffices for the preprint's rank-deficiency conclusion $\mathrm{rank}(H_2 \Theta H_1) \ll \mathrm{rank}(W)$. However, exact equality $\mathrm{rank}(H_2 \Theta H_1) = 1$ fails when the active reflecting-element supports of $H_2$ and $H_1$ are disjoint, in which case $H_2 \Theta H_1 = 0$ has rank $0$ for every diagonal $\Theta$.
 - **Formalized repair & counterexample**:
@@ -22,7 +24,7 @@ The notes below record minor statement and formula discrepancies encountered whi
 
 ### 2. Aggregated Block-Matrix Rank vs. Summed Per-Surface Channel Rank (Section II.B, Eqs. (4)–(5), `AirFC_Conference.tex:136–146`)
 
-- **Preprint statement (`arXiv:2505.01170v1`)**: After writing $H = \hat{H}\,\mathrm{diag}(\Theta_1, \dots, \Theta_L)\,\bar{H}$ with block-concatenated matrices $\hat{H} = [\hat{H}_1, \dots, \hat{H}_L]$ and $\bar{H} = [\bar{H}_1^T, \dots, \bar{H}_L^T]^T$ in Eq. (3), Eqs. (4)–(5) write elementwise sums $\sum_{i=1}^L \hat{H}_i$ and $\sum_{i=1}^L \bar{H}_i$:
+- **Preprint statement (`arXiv:2505.01170v2`)**: After writing $H = \hat{H}\,\mathrm{diag}(\Theta_1, \dots, \Theta_L)\,\bar{H}$ with block-concatenated matrices $\hat{H} = [\hat{H}_1, \dots, \hat{H}_L]$ and $\bar{H} = [\bar{H}_1^T, \dots, \bar{H}_L^T]^T$ in Eq. (3), Eqs. (4)–(5) write elementwise sums $\sum_{i=1}^L \hat{H}_i$ and $\sum_{i=1}^L \bar{H}_i$:
   $$\mathrm{rank}(H) \le \min\left\{\mathrm{rank}\left(\sum_{i=1}^L \hat{H}_i\right), \mathrm{rank}\left(\sum_{i=1}^L \bar{H}_i\right)\right\}, \qquad \mathrm{rank}\left(\sum_{i=1}^L \hat{H}_i\right) = \mathrm{rank}\left(\sum_{i=1}^L \bar{H}_i\right) = L.$$
 - **Note**: Even under equal surface sizes $m_i = M/L$ where the matrix sums are dimensionally defined, per-surface RIS array responses can cancel across surfaces in $\sum_{i=1}^L \hat{H}_i$ and $\sum_{i=1}^L \bar{H}_i$ while the phase-shifted sum $H(\theta) = \sum_{i=1}^L \hat{H}_i \Theta_i \bar{H}_i$ has strictly larger rank. As indicated by the text ("the ranks of the aggregated channel matrices"), the intended matrices in Eqs. (4)–(5) are the block-concatenated channels $\hat{H}$ and $\bar{H}$ from Eq. (3), and rank $L$ under rank-one LoS channels holds when the $L$ steering vectors are linearly independent and each RIS response vector is nonzero.
 - **Formalized repair & counterexample**:
@@ -34,7 +36,7 @@ The notes below record minor statement and formula discrepancies encountered whi
 
 ### 3. Matrix Factor Order in the Optimal Receive Combiner Formula (Section III.2, Eq. (18), `AirFC_Conference.tex:240–244`)
 
-- **Preprint statement (`arXiv:2505.01170v1`)**: Minimizing $\|F_2 \bar{\Upsilon} - W\|_F^2 + \sigma^2 \mathrm{tr}(F_2 F_2^H)$ with $\bar{\Upsilon} = \hat{H} \Theta \bar{H} F_1$, Eq. (18) writes
+- **Preprint statement (`arXiv:2505.01170v2`)**: Minimizing $\|F_2 \bar{\Upsilon} - W\|_F^2 + \sigma^2 \mathrm{tr}(F_2 F_2^H)$ with $\bar{\Upsilon} = \hat{H} \Theta \bar{H} F_1$, Eq. (18) writes
   $$F_2^{\mathrm{opt}} = (\bar{\Upsilon} \bar{\Upsilon}^H + \sigma^2 I_N)^{-1} W \bar{\Upsilon}^H$$
   (and line 240 refers to differentiating with respect to $F_1^*$ rather than $F_2^*$).
 - **Note**: Setting the Wirtinger derivative with respect to $F_2^*$ to zero yields the right-multiplied normal equation $F_2 (\bar{\Upsilon} \bar{\Upsilon}^H + \sigma^2 I_N) = W \bar{\Upsilon}^H$, whose unique solution for $\sigma^2 > 0$ places the inverse on the right:
@@ -48,7 +50,7 @@ The notes below record minor statement and formula discrepancies encountered whi
 
 ### 4. Linear-Term Sign in the RIS Majorization–Minimization Update (Section III.3, Eqs. (25)–(26), `AirFC_Conference.tex:288–297`)
 
-- **Preprint statement (`arXiv:2505.01170v1`)**: Substituting the quadratic upper bound $v^H \Omega v \le \lambda_{\max} M - 2\,\mathrm{Re}\{v^H (\lambda_{\max} I_M - \Omega) v^r\} + (v^r)^H (\lambda_{\max} I_M - \Omega) v^r$ (Eq. (24)) into $v^H \Omega v - 2\,\mathrm{Re}\{v^T \varphi\} + \mathrm{tr}(W W^H)$ (Eq. (23a)), Eqs. (25)–(26) write
+- **Preprint statement (`arXiv:2505.01170v2`)**: Substituting the quadratic upper bound $v^H \Omega v \le \lambda_{\max} M - 2\,\mathrm{Re}\{v^H (\lambda_{\max} I_M - \Omega) v^r\} + (v^r)^H (\lambda_{\max} I_M - \Omega) v^r$ (Eq. (24)) into $v^H \Omega v - 2\,\mathrm{Re}\{v^T \varphi\} + \mathrm{tr}(W W^H)$ (Eq. (23a)), Eqs. (25)–(26) write
   $$\min_v \; -2\,\mathrm{Re}\left\{v^H \left((\lambda_{\max} I_M - \Omega) v^r - \varphi^*\right)\right\}, \qquad v^{\mathrm{opt}} = e^{j \arg\left((\lambda_{\max} I_M - \Omega) v^r - \varphi^*\right)}$$
   (with constraint line (25b) cross-referencing Eq. (24) in place of the unit-modulus constraint $|v_i| = 1$, and Eq. (20) printing $H_1^H, H_2^H$ before correcting them to $\bar{H}^H, \hat{H}^H$ in Eq. (21)).
 - **Note**: Since $\mathrm{Re}(v^T \varphi) = \mathrm{Re}(v^H \varphi^*)$, adding $-2\,\mathrm{Re}(v^T \varphi)$ to $-2\,\mathrm{Re}\{v^H (\lambda_{\max} I_M - \Omega) v^r\}$ produces $+ \varphi^*$ inside the inner product:
@@ -69,14 +71,14 @@ Eq. (13) writes $\|(\Upsilon^H \Upsilon)^{-1} \Upsilon^H W\|_F^2 - P_{\max} < 0$
 - **Title**: *Realizing Fully-Connected Layers Over the Air via Reconfigurable Intelligent Surfaces*
 - **Author(s)**: Meng Hua, Chenghong Bian, Haotian Wu, Deniz Gündüz
 - **Copyright**: Copyright © 2025 Meng Hua, Chenghong Bian, Haotian Wu, Deniz Gündüz (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.01170 (`arXiv:2505.01170v1`); arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2505.01170 (`arXiv:2505.01170v2`); arXiv cs.IT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-All declarations in `Papers/arxiv_2505_01170/` reside in `namespace Papers.arxiv_2505_01170` and are verified under standard Lean axioms with zero custom axioms or external megatheorems. All analytical definitions, derivations, and algorithmic guarantees in Sections II–IV of `arXiv:2505.01170v1` are formalized; the empirical MNIST and Fashion-MNIST neural-network classification experiments in Section IV are numerical simulations rather than mathematical theorems, while the analytical Rician fading channel model (Eq. (27)) and real-to-complex / complex-to-real (`R2C`/`C2R`) Euclidean isometry layers introduced in Section IV are included. Four minor statement discrepancies in the preprint (repaired with explicit hypotheses or corrected matrix order/sign) are documented with concrete counterexamples in `## Formalization Notes` and `ErrataCounterexamples.lean`.
+All declarations in `Papers/arxiv_2505_01170/` reside in `namespace Papers.arxiv_2505_01170` and are verified under standard Lean axioms with zero custom axioms or external megatheorems. All analytical definitions, derivations, and algorithmic guarantees in Sections II–IV of `arXiv:2505.01170v2` are formalized; the empirical MNIST and Fashion-MNIST neural-network classification experiments in Section IV are numerical simulations rather than mathematical theorems, while the analytical Rician fading channel model (Eq. (27)) and real-to-complex / complex-to-real (`R2C`/`C2R`) Euclidean isometry layers introduced in Section IV are included. Four minor statement discrepancies in the preprint (repaired with explicit hypotheses or corrected matrix order/sign) are documented with concrete counterexamples in `## Formalization Notes` and `ErrataCounterexamples.lean`.
 
 ### Reusable Prerequisites in `PaperLib` and `TauCeti`
 

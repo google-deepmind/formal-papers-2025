@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiangtao Shi, Fanjie Xu, Na Li, "On an
-   extension of Shlyk's theorem", arXiv:2506.02885, https://arxiv.org/abs/2506.02885v1. Original
+   extension of Shlyk's theorem", arXiv:2506.02885, https://arxiv.org/abs/2506.02885v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Mathlib.GroupTheory.Frattini
 # Maximal-Subgroup and Sylow-Normalizer Intersections
 
 This module defines the five canonical subgroup intersections studied by Jiangtao Shi, Fanjie Xu,
-and Na Li in *"On an extension of Shlyk's theorem"* (`arXiv:2506.02885v1`), together with their
+and Na Li in *"On an extension of Shlyk's theorem"* (`arXiv:2506.02885v2`), together with their
 membership and lattice-order characterizations, isomorphism invariance, characteristic and normal
 subgroup instances, the non-normality of maximal subgroups containing a Sylow normalizer in finite
 groups, and the chain of subgroup inclusions relating these intersections to the Frattini subgroup

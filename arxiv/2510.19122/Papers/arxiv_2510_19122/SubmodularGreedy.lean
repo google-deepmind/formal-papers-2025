@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haoyue Liu, Sheng Liu, Mingyao Qi,
    "Recommend-to-Match with Random Supply Rejections: Formulation, Approximation, and Analysis",
-   arXiv:2510.19122 (v2), https://arxiv.org/abs/2510.19122v2. Original paper copyright (c) 2026
+   arXiv:2510.19122 (v3), https://arxiv.org/abs/2510.19122v3. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,7 +30,7 @@ import Papers.arxiv_2510_19122.ExactFormulations
 
 Formalization of Step 2 (Monte Carlo continuous-greedy over the down-monotone fractional polytope
 `P_θ`), Algorithm 1 (`capSWAlgorithm`, Cap-SW), and Proposition 6 (`prop_capSW`) of Liu, Liu, and
-Qi (`arXiv:2510.19122v2`, Sections 4.1.2, EC.1.14, EC.2.1) under standard Lean axioms:
+Qi (`arXiv:2510.19122v3`, Sections 4.1.2, EC.1.14, EC.2.1) under standard Lean axioms:
 
 1. **Exact LP linear oracle (`capSWLinearOracle`)**: using total unimodularity of the bipartite
    matching matrix (`isTotallyUnimodular_bipartiteInc`) and Hoffman–Kruskal integer-hull

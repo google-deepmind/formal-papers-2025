@@ -1,8 +1,10 @@
 # `arxiv-2510.26056` — The Strong Birthday Problem Revisited
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, with standard axioms: `propext`, `Classical.choice`, `Quot.sound`) formalization of:
 
-> Chijul B. Tripathy, *The Strong Birthday Problem Revisited*, `arXiv:2510.26056v1` (source: `StrongBirthday.tex`, dated `2026-03-17`).
+> Chijul B. Tripathy, *The Strong Birthday Problem Revisited*, `arXiv:2510.26056v2` (source: `StrongBirthday.tex`, dated `2026-03-17`).
 
 All paper-specific declarations reside in namespace `Papers.arxiv_2510_26056`, building on `ProbabilityTheory.uniformOn`, `ProbabilityTheory.iIndepFun`, `ProbabilityTheory.personMatchEvent`, `PaperLib.Probability.Birthday.Approx`, `Finpartition`, `Nat.stirlingSecond`, `Nat.stirlingSecondAssoc2`, and `Nat.stirlingSecondAssoc` (`PaperLib.Combinatorics.Enumerative.RestrictedStirling`).
 
@@ -60,7 +62,7 @@ All paper-specific declarations reside in namespace `Papers.arxiv_2510_26056`, b
 
 ## Formalization Notes
 
-Source file: `StrongBirthday.tex` (Chijul B. Tripathy, *The Strong Birthday Problem Revisited*, `arXiv:2510.26056v1`, dated `2026-03-17`).
+Source file: `StrongBirthday.tex` (Chijul B. Tripathy, *The Strong Birthday Problem Revisited*, `arXiv:2510.26056v2`, dated `2026-03-17`).
 
 ---
 

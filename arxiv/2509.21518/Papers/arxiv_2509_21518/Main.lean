@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vincent Nguyen, "Some series equivalent to
-   the extended Riemann hypothesis for Dedekind zeta functions", arXiv:2509.21518 (v1),
+   the extended Riemann hypothesis for Dedekind zeta functions", arXiv:2509.21518 (v3),
    https://arxiv.org/abs/2509.21518. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Order
 
 This module formalizes the headline results of Vincent Nguyen's preprint
 *"Some series equivalent to the extended Riemann hypothesis for Dedekind zeta functions"*
-(`arXiv:2509.21518v1`, dated `2025-10-21`):
+(`arXiv:2509.21518v3`, dated `2025-10-21`):
 
 * `Theorem \ref{MainResult}` (`main_result`, `main_result_sigma`, `main_result_dedekindZetaC`,
   `main_result_dedekindZetaC_sigma`, `riemannHypothesis_iff_tsum_inv_norm_sq_eq_scrX_re`): for any
@@ -46,7 +46,7 @@ This module formalizes the headline results of Vincent Nguyen's preprint
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2509.21518v1`, dated
+Corresponds to `main.tex` (`arXiv:2509.21518v3`, dated
 `2025-10-21`):
 
 * Eq. `\eqref{RiemannXi}`: `riemannXi_eq_formula`.
@@ -62,7 +62,7 @@ Corresponds to `main.tex` (`arXiv:2509.21518v1`, dated
 
 ## Formalization notes
 
-None (`arXiv:2509.21518v1`).
+None (`arXiv:2509.21518v3`).
 -/
 
 public section

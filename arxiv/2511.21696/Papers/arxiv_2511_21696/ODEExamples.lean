@@ -24,16 +24,16 @@ import Mathlib.Tactic.Positivity
 This module formalizes all nine differential equation examples in Section 6 of Liu, Ali, and An,
 *New Interval Calculus with Application to Interval Differential Equations* (`arXiv:2511.21696v1`):
 
-- Nonlinear interval IVP `\eqref{e1}` (`example_e1`) and its parametric classical ODE
-  `\eqref{e1-1}` (`example_e1_1`) on `[0, 4]`.
-- Nonlinear trigonometric interval IVP `\eqref{e2}` (`example_e2`) and its parametric classical ODE
-  `\eqref{e2-1}` (`example_e2_1`) on `[0, 4]`.
-- Linear interval IVP `\eqref{e3}` (`example_e3`), its parametric classical ODE `\eqref{e3-1}`
-  (`example_e3_1`), and its `gH`-differential counterpart `\eqref{e3-2}` (`example_e3_2`) on
+- Nonlinear interval IVP Eq. (6.8) (`example_e1`) and its parametric classical ODE
+  Eq. (6.9) (`example_e1_1`) on `[0, 4]`.
+- Nonlinear trigonometric interval IVP Eq. (6.10) (`example_e2`) and its parametric classical ODE
+  Eq. (6.11) (`example_e2_1`) on `[0, 4]`.
+- Linear interval IVP Eq. (6.12) (`example_e3`), its parametric classical ODE Eq. (6.13)
+  (`example_e3_1`), and its `gH`-differential counterpart Eq. (6.14) (`example_e3_2`) on
   `[0, 3]`, where `x₂` attains the degenerate singleton `[2 e⁻¹, 2 e⁻¹]` at `t = 1` and therefore
   solves the `gH`-ODE on `RealInterval` (`HasGHDerivWithinRealInterval`).
-- Multiplicative trigonometric interval IVP `\eqref{e4}` (`example_e4`), its parametric classical
-  ODE `\eqref{e4-1}` (`example_e4_1`), and all four `gH`-ODE solutions `x₁`–`x₄` of `\eqref{e4-2}`
+- Multiplicative trigonometric interval IVP Eq. (6.15) (`example_e4`), its parametric classical
+  ODE Eq. (6.16) (`example_e4_1`), and all four `gH`-ODE solutions `x₁`–`x₄` of Eq. (6.17)
   (`example_e4_2`) on `[0, 6]`, with switching at `t = π`.
 
 ## Main declarations
@@ -51,20 +51,20 @@ This module formalizes all nine differential equation examples in Section 6 of L
 ## Source correspondence
 
 Corresponds to `New_interval_operator.tex` (L2052–2276):
-- `\eqref{e1}` (L2053–2068): `example_e1`.
-- `\eqref{e1-1}` (L2084–2095): `example_e1_1`.
-- `\eqref{e2}` (L2106–2119): `example_e2`.
-- `\eqref{e2-1}` (L2137–2148): `example_e2_1`.
-- `\eqref{e3}`–`\eqref{e3-2}` (L2158–2201): `example_e3`, `example_e3_1`, `example_e3_2`.
-- `\eqref{e4}`–`\eqref{e4-2}` (L2213–2266): `example_e4`, `example_e4_1`, `example_e4_2`.
+- Eq. (6.8) (L2053–2068): `example_e1`.
+- Eq. (6.9) (L2084–2095): `example_e1_1`.
+- Eq. (6.10) (L2106–2119): `example_e2`.
+- Eq. (6.11) (L2137–2148): `example_e2_1`.
+- Eq. (6.12)–Eq. (6.14) (L2158–2201): `example_e3`, `example_e3_1`, `example_e3_2`.
+- Eq. (6.15)–Eq. (6.17) (L2213–2266): `example_e4`, `example_e4_1`, `example_e4_2`.
 
 ## Formalization Notes
 
-- Example `\eqref{e1}` (L2059–2060): the verification of `(H₃)` claiming
+- Example 6.4 (Eq. (6.8)) (L2059–2060): the verification of `(H₃)` claiming
   `0 ≼ ([1, 2] * RI.ofReal t) / (1 + y ^ 2) ≼ [1, 2] * RI.ofReal t` is false (disproved in
   `ErrataCounterexamples.lean`, `erratum_e1_H3`). Nevertheless, `1 + y ^ 2` is always invertible in
   `RI` and the explicit Cardano formula solves `IsIDESolution` on all of `[0, 4]` (L2063 and L2114
-  display `t ∈ [0, 1]` while `\eqref{e1}` and `\eqref{e2}` are posed on `[0, 4]`; both formulas
+  display `t ∈ [0, 1]` while Eq. (6.8) and Eq. (6.10) are posed on `[0, 4]`; both formulas
   are verified on the full interval `[0, 4]`).
 -/
 
@@ -435,9 +435,9 @@ private lemma ghDeriv_smul_sin_eq {y : RI} {l' r' t : ℝ}
   · ext <;> simp [mul_comm]
   · ext <;> simp [min_comm, max_comm, mul_comm]
 
-/-! ### Section 6 Examples: Nonlinear Cardano Equations `\eqref{e1}`–`\eqref{e2-1}` -/
+/-! ### Section 6 Examples: Nonlinear Cardano Equations Eq. (6.8)–Eq. (6.11) -/
 
-/-- Example `\eqref{e1}` (L2053–2068): `x'(t) = ([1, 2] * RI.ofReal t) / (1 + x(t) ^ 2)` on
+/-- Example 6.4 (Eq. (6.8)) (L2053–2068): `x'(t) = ([1, 2] * RI.ofReal t) / (1 + x(t) ^ 2)` on
 `[0, 4]` with `x(0) = [-1, 1]` has explicit solution
 `[ξ(t) - ξ(t)⁻¹ - exp(η(t) - η(t)⁻¹), ξ(t) - ξ(t)⁻¹ + exp(η(t) - η(t)⁻¹)]`, and `1 + y ^ 2` is
 invertible for every `y : RI`. -/
@@ -490,7 +490,7 @@ theorem example_e1 :
   rw [hx_eq]
   exact isIDESolution_one_add_sq continuousOn_id hKc hKv hx0
 
-/-- Example `\eqref{e1-1}` (L2084–2095): classical parametric ODE
+/-- Example 6.5 (Eq. (6.9)) (L2084–2095): classical parametric ODE
 `x'(t) = b * t / (1 + x(t) ^ 2)`, `x(0) = a`, solved on `[0, 4]` (stated for arbitrary real
 parameters `a, b`, specializing in particular to `a ∈ [-1, 1]` and `b ∈ [1, 2]`). -/
 theorem example_e1_1 (a b : ℝ) :
@@ -522,9 +522,9 @@ theorem example_e1_1 (a b : ℝ) :
   convert hd.hasDerivWithinAt using 1
   ring
 
-/-- Example `\eqref{e2}` (L2106–2119): `x'(t) = ([1, 2] * RI.ofReal (Real.sin t)) / (1 + x(t) ^ 2)`
-on `[0, 4]` with `x(0) = [1, 3]` has explicit solution
-`[ξ(t) - ξ(t)⁻¹ - exp(η(t) - η(t)⁻¹), ξ(t) - ξ(t)⁻¹ + exp(η(t) - η(t)⁻¹)]`. -/
+/-- Example 6.6 (Eq. (6.10)) (L2106–2119):
+`x'(t) = ([1, 2] * RI.ofReal (Real.sin t)) / (1 + x(t) ^ 2)` on `[0, 4]` with `x(0) = [1, 3]` has
+explicit solution `[ξ(t) - ξ(t)⁻¹ - exp(η(t) - η(t)⁻¹), ξ(t) - ξ(t)⁻¹ + exp(η(t) - η(t)⁻¹)]`. -/
 theorem example_e2 :
     let a : RI := ⟨1, 2, by norm_num⟩
     let f : ℝ → RI → RI := fun t y ↦ (a * RI.ofReal (Real.sin t)) / (1 + y ^ 2)
@@ -576,7 +576,7 @@ theorem example_e2 :
   rw [hx_eq]
   exact isIDESolution_one_add_sq Real.continuous_sin.continuousOn hKc hKv hx0
 
-/-- Example `\eqref{e2-1}` (L2137–2148): classical parametric ODE
+/-- Example 6.7 (Eq. (6.11)) (L2137–2148): classical parametric ODE
 `x'(t) = b * sin t / (1 + x(t) ^ 2)`, `x(0) = a`, solved on `[0, 4]` (stated for arbitrary real
 parameters `a, b`, specializing in particular to `a ∈ [1, 3]` and `b ∈ [1, 2]`). -/
 theorem example_e2_1 (a b : ℝ) :
@@ -604,9 +604,9 @@ theorem example_e2_1 (a b : ℝ) :
   convert hd.hasDerivWithinAt using 1
   ring
 
-/-! ### Section 6 Examples: Linear Equations `\eqref{e3}`–`\eqref{e3-2}` -/
+/-! ### Section 6 Examples: Linear Equations Eq. (6.12)–Eq. (6.14) -/
 
-/-- Example `\eqref{e3}` (L2159–2183): `x'(t) = -x(t) + [1, 2] * RI.ofReal t` on `[0, 3]` with
+/-- Example 6.8 (Eq. (6.12)) (L2159–2183): `x'(t) = -x(t) + [1, 2] * RI.ofReal t` on `[0, 3]` with
 `x(0) = [0, 1]` has explicit solution
 `[2 e⁻ᵗ + (3/2)(t - 1) - e^(-2 e⁻ᵗ log 2 - (t - 1) log 2), 2 e⁻ᵗ + (3/2)(t - 1) + ...]`. -/
 theorem example_e3 :
@@ -663,7 +663,7 @@ theorem example_e3 :
       simp [RI.w_def, Real.log_inv]
       ring
 
-/-- Example `\eqref{e3-1}` (L2166–2171, L2185): classical parametric ODE
+/-- Example 6.8 (Eq. (6.13)) (L2166–2171, L2185): classical parametric ODE
 `x'(t) = -x(t) + b * t`, `x(0) = a`, solved on `[0, 3]` (stated for arbitrary real parameters
 `a, b`, specializing in particular to `a ∈ [0, 1]` and `b ∈ [1, 2]`). -/
 theorem example_e3_1 (a b : ℝ) :
@@ -675,7 +675,7 @@ theorem example_e3_1 (a b : ℝ) :
   exact (hasDerivAt_eq (hasDerivAt_linExp b 0 0 (a + b) (-b) t)
     (fun s ↦ by dsimp [x]; ring) (by dsimp [x]; ring)).hasDerivWithinAt
 
-/-- Example `\eqref{e3-2}` (L2173–2201): both `gH`-ODE solutions `x₁` (in `RI`) and `x₂`
+/-- Example 6.8 (Eq. (6.14)) (L2173–2201): both `gH`-ODE solutions `x₁` (in `RI`) and `x₂`
 (in `RealInterval`, attaining the degenerate singleton `[2 e⁻¹, 2 e⁻¹]` at the switching point
 `t = 1`) satisfy `x'_{gH}(t) = -1 ⊙ x(t) + [1, 2] ⊙ t` on `[0, 3]` with `x(0) = [0, 1]`. -/
 theorem example_e3_2 :
@@ -800,9 +800,9 @@ theorem example_e3_2 :
     · rw [hrhs_lo t ht.1, hx2_gt1_hi t hgt]; dsimp [rB]; ring
     · rw [hrhs_hi t ht.1, hx2_gt1_lo t hgt]; dsimp [lB]; ring
 
-/-! ### Section 6 Examples: Multiplicative Trigonometric Equations `\eqref{e4}`–`\eqref{e4-2}` -/
+/-! ### Section 6 Examples: Multiplicative Trigonometric Equations Eq. (6.15)–Eq. (6.17) -/
 
-/-- Example `\eqref{e4}` (L2214–2235): `x'(t) = x(t) * RI.ofReal (Real.sin t)` on `[0, 6]` with
+/-- Example 6.9 (Eq. (6.15)) (L2214–2235): `x'(t) = x(t) * RI.ofReal (Real.sin t)` on `[0, 6]` with
 `x(0) = [1, 2]` has explicit solution
 `[(3/2) e^(1 - cos t) - 2^(-e^(1 - cos t)), (3/2) e^(1 - cos t) + 2^(-e^(1 - cos t))]`. -/
 theorem example_e4 :
@@ -847,7 +847,7 @@ theorem example_e4 :
     · rw [hxc 0]; simp [RI.c_def]; norm_num
     · rw [hxw 0]; simp [RI.w_def, Real.rpow_neg_one]; norm_num
 
-/-- Example `\eqref{e4-1}` (L2221–2226, L2237): classical parametric ODE
+/-- Example 6.9 (Eq. (6.16)) (L2221–2226, L2237): classical parametric ODE
 `x'(t) = x(t) * sin t`, `x(0) = a`, solved on `[0, 6]` (stated for arbitrary real `a`,
 specializing in particular to `a ∈ [1, 2]`). -/
 theorem example_e4_1 (a : ℝ) :
@@ -922,7 +922,7 @@ private lemma hasGHDerivWithinAt_piecewise_pi
       (s := s) hhi'.hasDerivWithinAt using 1
     exact ghDeriv_smul_sin_eq hcase
 
-/-- Example `\eqref{e4-2}` (L2228–2266): all four `gH`-ODE solutions `x₁`–`x₄` satisfy
+/-- Example 6.9 (Eq. (6.17)) (L2228–2266): all four `gH`-ODE solutions `x₁`–`x₄` satisfy
 `x'_{gH}(t) = x(t) ⊙ sin t` on `[0, 6]` with `x(0) = [1, 2]`, where `x₃` and `x₄` switch branches
 cleanly at `t = π`. -/
 theorem example_e4_2 :

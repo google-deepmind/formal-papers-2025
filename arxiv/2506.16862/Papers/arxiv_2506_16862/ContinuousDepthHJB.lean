@@ -79,12 +79,12 @@ both classically at differentiability points and in the Crandall–Lions viscosi
 
 Corresponds to Section 7 of
 `neurips_2025.tex` (`arXiv:2506.16862v1`):
-* `\eqref{eq:ode}`: `IsODEFlowOn`.
+* Eq. (13): `IsODEFlowOn`.
 * Continuation region $\mathcal{C}$, stopping region $\mathcal{S}$, and free boundary
   $\partial\mathcal{C}$: `continuationRegion`, `stoppingRegion`, `freeBoundary`,
   `contValueFn_eq_on_stopping`, `eq_on_freeBoundary`,
   `continuationRegion_union_stoppingRegion`, `disjoint_continuationRegion_stoppingRegion`.
-* Remark 7.1, `\eqref{eq:hjb_variational}`, and `\eqref{eq:hjb}`: `contValueFn`,
+* Remark 7.1, Eq. (14), and Eq. (15): `contValueFn`,
   `contValueFn_terminal`, `le_contValueFn`, `contValueFn_dpp`, `contValueFn_le_along_flow`,
   `contValueFn_eq_along_flow_of_continuation`, `hjb_ineq_of_differentiable`,
   `hjb_eq_on_continuation`, `hjb_variational_inequality_classical`,
@@ -295,26 +295,32 @@ theorem mem_freeBoundary_iff {V : E → ℝ → ℝ} {g : E → ℝ} {T : ℝ} {
   rfl
 
 /-- On the interior depth strip `E \times (0, T)`, any point `p` on the free boundary
-`\partial\mathcal{C}` satisfies `V p.1 p.2 = g p.1` whenever `V` and `g` are continuous. -/
-theorem eq_on_freeBoundary {V : E → ℝ → ℝ} {g : E → ℝ} {T : ℝ}
-    (hV : Continuous (Function.uncurry V)) (hg : Continuous g) {p : E × ℝ}
+`\partial\mathcal{C}` satisfies `V p.1 p.2 = g p.1` whenever `V` is continuous at `p` and `g` is
+continuous. -/
+theorem eq_on_freeBoundary {V : E → ℝ → ℝ} {g : E → ℝ} {T : ℝ} {p : E × ℝ}
+    (hV : ContinuousAt (Function.uncurry V) p) (hg : Continuous g)
     (hp : p ∈ freeBoundary V g T) (hp0 : 0 < p.2) (hpT : p.2 < T) :
     V p.1 p.2 = g p.1 := by
   rw [mem_freeBoundary_iff] at hp
-  have hclosed : IsClosed {q : E × ℝ | g q.1 ≤ V q.1 q.2} :=
-    isClosed_le (hg.comp continuous_fst) hV
+  have hdiff_cont : ContinuousAt (fun q : E × ℝ ↦ V q.1 q.2 - g q.1) p :=
+    hV.sub (hg.continuousAt.comp continuousAt_fst)
   have hle : g p.1 ≤ V p.1 p.2 := by
-    have hsub : continuationRegion V g T ⊆ {q : E × ℝ | g q.1 ≤ V q.1 q.2} :=
-      fun _ hq ↦ hq.2.2.le
-    exact hclosed.closure_subset_iff.mpr hsub hp.1
-  have hopen : IsOpen {q : E × ℝ | (0 < q.2 ∧ q.2 < T) ∧ g q.1 < V q.1 q.2} :=
-    (isOpen_Ioo.preimage continuous_snd).inter (isOpen_lt (hg.comp continuous_fst) hV)
+    by_contra! hlt
+    have hnhds : {q : E × ℝ | V q.1 q.2 - g q.1 < 0} ∈ 𝓝 p :=
+      hdiff_cont.eventually (Iio_mem_nhds (sub_neg.mpr hlt))
+    obtain ⟨q, hq_lt, hqC⟩ := mem_closure_iff_nhds.mp hp.1 _ hnhds
+    rw [mem_continuationRegion_iff] at hqC
+    exact not_lt_of_ge (sub_neg.mp hq_lt).le hqC.2.2
   have hge : V p.1 p.2 ≤ g p.1 := by
     by_contra! hlt
-    have hsub : {q : E × ℝ | (0 < q.2 ∧ q.2 < T) ∧ g q.1 < V q.1 q.2} ⊆
-        continuationRegion V g T :=
-      fun _ hq ↦ ⟨hq.1.1.le, hq.1.2.le, hq.2⟩
-    exact hp.2 (interior_maximal hsub hopen ⟨⟨hp0, hpT⟩, hlt⟩)
+    have h1 : ∀ᶠ q in 𝓝 p, 0 < V q.1 q.2 - g q.1 :=
+      hdiff_cont.eventually (Ioi_mem_nhds (sub_pos.mpr hlt))
+    have h2 : ∀ᶠ q in 𝓝 p, 0 < q.2 ∧ q.2 < T :=
+      (isOpen_Ioo.preimage continuous_snd).mem_nhds ⟨hp0, hpT⟩
+    have hsub : ∀ᶠ q in 𝓝 p, q ∈ continuationRegion V g T := by
+      filter_upwards [h1, h2] with q hq1 hq2
+      exact ⟨hq2.1.le, hq2.2.le, sub_pos.mp hq1⟩
+    exact hp.2 (mem_interior_iff_mem_nhds.mpr hsub)
   exact le_antisymm hge hle
 
 end Regions

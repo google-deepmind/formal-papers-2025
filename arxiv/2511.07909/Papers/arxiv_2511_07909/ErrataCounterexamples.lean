@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hengjun Xu, Takashi Goda, "Constructive
-   quasi-uniform sequences over triangles", arXiv:2511.07909 (v1),
-   https://arxiv.org/abs/2511.07909v1, DOI: https://doi.org/10.1090/mcom/4259.
+   quasi-uniform sequences over triangles", arXiv:2511.07909 (v2),
+   https://arxiv.org/abs/2511.07909v2, DOI: https://doi.org/10.1090/mcom/4259.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,11 +17,11 @@ public import Papers.arxiv_2511_07909.PreliminaryVoronoi
 public import Papers.arxiv_2511_07909.TriangularVanDerCorput
 
 /-!
-# Case-1 Errata Counterexamples and Sharp Repairs for `arXiv:2511.07909v1`
+# Case-1 Errata Counterexamples and Sharp Repairs for `arXiv:2511.07909v2`
 
 This module formalizes standard-Lean-axiom (`propext`, `Classical.choice`, `Quot.sound`)
 counterexamples and sharp repairs for the three repairable source discrepancies in Hengjun Xu and
-Takashi Goda, *"Constructive quasi-uniform sequences over triangles"* (`arXiv:2511.07909v1`,
+Takashi Goda, *"Constructive quasi-uniform sequences over triangles"* (`arXiv:2511.07909v2`,
 `mcom-l-template_for_arxiv_v2.tex`), documented in `README.md#formalization-notes`:
 
 1. **Heron threshold display (`mcom-l-template_for_arxiv_v2.tex:499-509`)**:

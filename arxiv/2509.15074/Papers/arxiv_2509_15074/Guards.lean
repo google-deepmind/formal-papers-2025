@@ -317,8 +317,8 @@ theorem accepts_inter (B₁ B₂ : FinDFA V) :
   dfa := B.dfaᶜ
 
 theorem accepts_compl (B : FinDFA V) :
-    B.compl.dfa.accepts = B.dfa.acceptsᶜ := by
-  simp [compl]
+    B.compl.dfa.accepts = B.dfa.acceptsᶜ :=
+  DFA.accepts_compl B.dfa
 
 end FinDFA
 

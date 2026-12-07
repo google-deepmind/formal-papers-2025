@@ -1,15 +1,17 @@
-# Formalization of `arXiv:2501.19105v1`
+# Formalization of `arXiv:2501.19105v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical theory in Abhijeet Mulgund and Chirag Pabbaraju,
 *Relating Misfit to Gain in Weak-to-Strong Generalization Beyond the Squared Loss*
-(`arXiv:2501.19105v1`).
+(`arXiv:2501.19105v2`).
 
 ## Source & Attribution
 
 - **Title**: *Relating Misfit to Gain in Weak-to-Strong Generalization Beyond the Squared Loss*
 - **Author(s)**: Abhijeet Mulgund, Chirag Pabbaraju
 - **Copyright**: Copyright © 2025 Abhijeet Mulgund, Chirag Pabbaraju (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.19105 (`arXiv:2501.19105v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2501.19105 (`arXiv:2501.19105v2`); arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -17,11 +19,11 @@ Lean 4 formalization of the mathematical theory in Abhijeet Mulgund and Chirag P
 ## Scope
 
 - Every compiled mathematical definition, fact, lemma, theorem, corollary, and Table 1 identity in
-  `arXiv:2501.19105v1` (Sections 3, 4, and Appendix Sections A.1–A.2, including the
+  `arXiv:2501.19105v2` (Sections 3, 4, and Appendix Sections A.1–A.2, including the
   coordinate-independent simplex chart invariance remark in Appendix Section A.2.3 and the
   closed-image exact minimizer claim at `arxiv/main-result.tex:57`) is formalized under standard
   Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
-- Two local discrepancies found in `arXiv:2501.19105v1` (a missing boundary/interior-closure
+- Two local discrepancies found in `arXiv:2501.19105v2` (a missing boundary/interior-closure
   hypothesis in Theorem 4.1 (`thm:main-result-conv-bg`) and sign errors in the Itakura–Saito row
   of Table 1) are documented with machine-checked counterexamples and sharp repairs in
   [Formalization Notes](#formalization-notes). All downstream classification theorems (Corollary 4.2
@@ -104,13 +106,13 @@ All Lean declarations below live in `namespace Papers.arxiv_2501_19105`.
 
 This section records discrepancies identified while formalizing Abhijeet Mulgund and Chirag Pabbaraju,
 *Relating Misfit to Gain in Weak-to-Strong Generalization Beyond the Squared Loss*
-(`arXiv:2501.19105v1`), together with machine-checked counterexamples and repairs proved under
+(`arXiv:2501.19105v2`), together with machine-checked counterexamples and repairs proved under
 standard Lean axioms.
 
 ### 1. Missing Boundary / Interior-Closure Hypothesis in Theorem 4.1 (`thm:main-result-conv-bg`)
 
 - **Source location**: Theorem 4.1 (`thm:main-result-conv-bg`, `arxiv/main-result.tex:7-26`, restated
-  in `arxiv/appendix.tex:46-61`, `arXiv:2501.19105v1`).
+  in `arxiv/appendix.tex:46-61`, `arXiv:2501.19105v2`).
 - **Issue**: The literal statement assumes only that $\psi$ is strictly convex, $C^1(U_\psi)$, and
   sequentially consistent on $U_\psi$, and that $\mathcal{F}$ is a convex class of functions
   $\mathbb{R}^{d_s} \to U_\psi$ realizing $g = f_* \circ h_s$. In the proof
@@ -151,7 +153,7 @@ standard Lean axioms.
 ### 2. Sign Errors in the Itakura–Saito Row of Table 1
 
 - **Source location**: Table 1 (`table:bg-ex`), row 4 (`arxiv/appendix.tex:14`,
-  `arXiv:2501.19105v1`).
+  `arXiv:2501.19105v2`).
 - **Issue**: For the Itakura–Saito generator $\psi(x) = -\log x$ on $(0, \infty)$, the table lists
   the dual map as $x^* = 1/x$ and the Legendre dual as $\psi^*(x^*) = 1 - \log x^*$. Since
   $\psi'(x) = -1/x$, the dual map is $x^* = -1/x < 0$ and the Legendre dual is

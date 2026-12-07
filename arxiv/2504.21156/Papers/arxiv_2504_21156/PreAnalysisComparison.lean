@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ravi Jagadeesan, Davide Viviano,
-   "Publication Design with Incentives in Mind", arXiv:2504.21156 (v1),
+   "Publication Design with Incentives in Mind", arXiv:2504.21156 (v2),
    https://arxiv.org/abs/2504.21156. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -17,7 +17,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 /-!
 # Incentive Costs and Pre-Specification Versus Manipulability
 
-This module formalizes Section 5 and Appendix C of `arXiv:2504.21156v1`:
+This module formalizes Section 5 and Appendix C of `arXiv:2504.21156v2`:
 
 1. Properties of `incentiveCost η c_a E = optimalDesignLoss η c_a E - optimalDesignLoss η c_a E'`
    (`nonneg`, zero on cheap designs, strict positivity when `tailProb < E.cost`, and monotonicity
@@ -60,7 +60,7 @@ This module formalizes Section 5 and Appendix C of `arXiv:2504.21156v1`:
 
 ## Source correspondence
 
-* `main_arxiv.tex` (`arXiv:2504.21156v1`):
+* `main_arxiv.tex` (`arXiv:2504.21156v2`):
   Section 5 (`\label{set:pre_analysis}`, Definition 6 at `main_arxiv.tex:1155–1156`,
   `\label{prop:comparison_pap}` at `main_arxiv.tex:1162–1170`), Section 6.1
   (`main_arxiv.tex:1208–1228`), and Appendix C (`\label{proof:pre_analysis}`,

@@ -43,7 +43,7 @@ irreducible subshift on a group"* (`arXiv:2501.14463`), under standard Lean axio
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2501.14463v1`):
+* `main.tex` (`arXiv:2501.14463v2`):
   * `subsec:shifts` (lines 299–322): `leftShift`, `restrictLeftShift`, `res`, `cyl`, `lang`,
     `eq_iff_lang_eq`, `IsNonTrivialSubshift`, `fixSubgroup`, `IsFaithful`.
   * Strong TMP (lines 323–341): `HasStrongTMPWith`, `HasStrongTMP`, `IsOfFiniteType.hasStrongTMP`.

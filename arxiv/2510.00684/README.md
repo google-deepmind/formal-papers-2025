@@ -1,6 +1,8 @@
 # A Unified Framework for Bohr-Type Inequalities Using Multiple Schwarz Functions (`arXiv:2510.00684v1`)
 
-Lean 4 formalization of Raju Biswas and Rajib Mandal, *A unified framework for Bohr-type inequalities using multiple Schwarz functions* (`arXiv:2510.00684v1`, `math.CV`). All sound definitions, background theorems, key lemmas, main inequalities, radius sharpness claims, remarks, and numerical tables are formally verified under standard Lean axioms; one secondary sharpness claim in the source paper—that the area coefficient $(1 - r_{p,k}^{2m})^2/(8 r_{p,k}^{2m})$ in Theorem 3.4 cannot be improved—is formally refuted for all $K > 1$ (`Papers.arxiv_2510_00684.theorem3_4_areaCoeff_not_sharp_of_one_lt_K`; see **Refuted Key Results** and **Formalization Notes** below).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Raju Biswas and Rajib Mandal, *A unified framework for Bohr-type inequalities using multiple Schwarz functions* (`arXiv:2510.00684v1`, `math.CV`). All sound definitions, background theorems, key lemmas, main inequalities, radius sharpness claims, remarks, and numerical tables are formally verified under standard Lean axioms; one secondary sharpness claim in the source paper—that the area coefficient $(1 - r_{p,k}^{2m})^2/(8 r_{p,k}^{2m})$ in Theorem 3.4 cannot be improved—is formally refuted for all $K > 1$ (`Papers.arxiv_2510_00684.theorem3_4_areaCoeff_not_sharp_of_one_lt_K`; see **Formalization Notes** below).
 
 ## Source & Attribution
 
@@ -16,7 +18,7 @@ Lean 4 formalization of Raju Biswas and Rajib Mandal, *A unified framework for B
 
 This formalization covers all mathematical definitions, background theorems (Classical Bohr, Theorem A, Lewy's theorem, Theorem B Parts 1–2, Theorem C), key lemmas (Lemmas 2.1–2.5), main theorems (Theorems 3.1–3.4), remarks (Remarks 3.1–3.5), and numerical radius tables (Tables 1–3) in `Biswas.tex`. Figures 1–3 (`fig0.pdf`, `fig00.pdf`, `fig1.pdf`, `fig2.pdf`) are illustrative numerical plots of root locations and are not used in any proof. All declarations live inside `namespace Papers.arxiv_2510_00684` and are built on canonical `Mathlib` and `PaperLib` carriers (`IsDiskSchur`, `IsBoundedHolomorphicOn`, `BoundedHolomorphicAlg.supNorm`, `taylorCoeffZero`, `subdiskAreaIntegral`, `IsKQuasiconformalHarmonicOn`, `beltramiEccentricity`).
 
-Note that three specific compiled statements in `arXiv:2510.00684v1` admit formal counterexamples (in particular, the claimed sharpness of the area coefficient in Theorem 3.4 when $K > 1$, the unscaled displays in Theorem B Part 2 and Theorem 3.4, and the strict inequality in Remark 3.1 at the boundary $m = p, K = 1$); see **Refuted Key Results** and **Formalization Notes** below for exact details, sharp repairs, and formal disproofs.
+Note that three specific compiled statements in `arXiv:2510.00684v1` admit formal counterexamples (in particular, the claimed sharpness of the area coefficient in Theorem 3.4 when $K > 1$, the unscaled displays in Theorem B Part 2 and Theorem 3.4, and the strict inequality in Remark 3.1 at the boundary $m = p, K = 1$); see **Formalization Notes** below for exact details, sharp repairs, and formal disproofs.
 
 ## Modules
 
@@ -28,10 +30,6 @@ Note that three specific compiled statements in `arXiv:2510.00684v1` admit forma
 | `Papers/arxiv_2510_00684/Theorem3_2.lean` | Theorem 3.2 (inequality, sharpness, non-vacuity), Remark 3.3, Table 2, Theorem B (Part 1) |
 | `Papers/arxiv_2510_00684/Theorem3_3.lean` | Theorem 3.3 (inequality, sharpness, non-vacuity), Remark 3.4, Table 3, Theorem B (Part 2 + unscaled counterexample) |
 | `Papers/arxiv_2510_00684/Theorem3_4.lean` | Theorem 3.4 (inequality, homogeneous form, unscaled counterexample, sharpness of $r_{p,k}$, sharpness of area coefficient at $K = 1$, non-sharpness of area coefficient for $K > 1$, non-vacuity), Remark 3.5 |
-
-## Refuted Key Results
-
-- **Theorem 3.4 (area-coefficient sharpness for $K > 1$) (`Biswas.tex:416`, `arXiv:2510.00684v1`)**: The source states that both $r_{p,k}$ and $(1 - r_{p,k}^{2m})^2/(8 r_{p,k}^{2m})$ cannot be improved. For every $p, m \ge 1$ and $K > 1$, the area-coefficient sharpness claim is refuted under standard Lean axioms by `Papers.arxiv_2510_00684.theorem3_4_areaCoeff_not_sharp_of_one_lt_K` (standing-hypothesis non-vacuity: `Papers.arxiv_2510_00684.theorem3_4_nonvacuity`), while the inequality itself, sharpness of $r_{p,k}$ for all $K \ge 1$, and sharpness of $(1 - r_{p,k}^{2m})^2/(8 r_{p,k}^{2m})$ at $K = 1$ remain true and are proved. No downstream results in the paper depend on this refuted sharpness claim.
 
 ## Formalization Map
 

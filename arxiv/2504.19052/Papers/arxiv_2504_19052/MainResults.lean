@@ -29,9 +29,9 @@ import Papers.arxiv_2504_19052.SmoothFibonacci
 /-!
 # Main Theorems (Theorems 1.1 and 1.2) for $k$-Generalized Pell Numbers
 
-Assembles the full proof of Theorem 1.2 (`\label{1.2p}`, `\eqref{eq1.1p}`), the power-of-two
-elimination corollary for $n \ge 4$ (eliminating the external `\cite{Bach}` citation), and
-Theorem 1.1 (`\label{1.1p}`) of Herbert Batte, *"On the Largest Prime factor of the $k$-generalized
+Assembles the full proof of Theorem 1.2 (equation (1.1)), the power-of-two
+elimination corollary for $n \ge 4$ (eliminating the external Bachabi–Togbe citation), and
+Theorem 1.1 of Herbert Batte, *"On the Largest Prime factor of the $k$-generalized
 Pell numbers"* (`arXiv:2504.19052v1`), proved under standard Lean axioms together with the
 `PaperLib` megatheorem `PaperLib.NumberField.matveev_reducedDegree_linearForm_log` (invoked via
 `PaperLib.Real.satisfiesMatveevBound_of_ne_zero`).
@@ -93,7 +93,7 @@ private theorem le_sixty_of_sevenSmooth {k n a b c d : ℕ} (hk : 2 ≤ k) (hn :
   have hkn : k + 1 < n := add_one_lt_of_kPellStdSeq_eq_sevenSmooth hn hprod
   exact ⟨by omega, hn60⟩
 
-/-- **Theorem 1.2** (`\label{1.2p}`, `\eqref{eq1.1p}`): if $k \ge 2$, $n \ge 4$, and
+/-- **Theorem 1.2** (equation (1.1)): if $k \ge 2$, $n \ge 4$, and
 $P_n^{(k)} = 2^a \cdot 3^b \cdot 5^c \cdot 7^d$ with $a, b, c, d \in \mathbb{N}$, then
 $(k, n, a, b, c, d)$ is one of $(2, 4, 2, 1, 0, 0)$ ($P_4^{(2)} = 12$),
 $(2, 6, 1, 0, 1, 1)$ ($P_6^{(2)} = 70$), $(3, 6, 2, 1, 0, 1)$ ($P_6^{(3)} = 84$), or
@@ -107,7 +107,7 @@ theorem theorem_1_2 {k n a b c d : ℕ} (hk : 2 ≤ k) (hn : 4 ≤ n)
   obtain ⟨hk60, hn60⟩ := le_sixty_of_sevenSmooth hk hn hprod
   exact kPellStdSeq_eq_sevenSmooth_of_le_sixty hk hk60 hn hn60 hprod
 
-/-- Biconditional form of **Theorem 1.2** (`\label{1.2p}`): for all $k \ge 2$ and $n \ge 4$,
+/-- Biconditional form of **Theorem 1.2**: for all $k \ge 2$ and $n \ge 4$,
 $P_n^{(k)} = 2^a \cdot 3^b \cdot 5^c \cdot 7^d$ if and only if $(k, n, a, b, c, d)$ is one of the
 four solutions corresponding to $P_4^{(2)} = 12$, $P_6^{(2)} = 70$, $P_6^{(3)} = 84$, and
 $P_{10}^{(5)} = 4116$. -/
@@ -199,7 +199,7 @@ theorem two_lt_maxPrimeFacConv_kPellStdSeq {k n : ℕ} (hk : 2 ≤ k) (hn : 4 �
   subst hb0; subst hc0; subst hd0
   exact kPellStdSeq_ne_two_pow hk hn a (by simpa using hprod)
 
-/-- **Theorem 1.1** (`\label{1.1p}`): for all $k \ge 2$ and $n \ge 4$,
+/-- **Theorem 1.1**: for all $k \ge 2$ and $n \ge 4$,
 $\mathcal{P}(P_n^{(k)}) > \frac{1}{104} \log \log n$. -/
 theorem theorem_1_1 {k n : ℕ} (hk : 2 ≤ k) (hn : 4 ≤ n) :
     (1 / 104 : ℝ) * Real.log (Real.log (n : ℝ)) <

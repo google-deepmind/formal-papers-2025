@@ -56,7 +56,7 @@ Corresponds to `main-cdc2025.tex`, Section III-C (`Conditional
 Probability of Error`, Proposition 3 and Remark 2, lines 468--490).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_02743
 
@@ -67,11 +67,10 @@ open scoped ENNReal NNReal MeasureTheory ProbabilityTheory
 
 section Proposition4
 
-/-- Terminal decision pair `(dA, dB)` at synchronized stopping (`\label{prop:prob-error}`,
-`\label{Algorithm 1}`): any agent whose local belief satisfies `π.minProb ≤ β` uses
-`stoppingAgentDecision β π` (`\eqref{Eq: Decision Policy Stopping Agent}`), while a non-initiating
-counterpart uses `alternateAgentDecision π` (`\eqref{Eq: Decision Policy Alternate Agent}`). -/
-noncomputable def sbhtTerminalDecisions (πA πB : BinaryBelief) (β : ℝ) :
+/-- Terminal decision pair `(dA, dB)` at synchronized stopping (Proposition 3, Algorithm 1):
+any agent whose local belief satisfies `π.minProb ≤ β` uses `stoppingAgentDecision β π`
+(Eq. (10)), while a non-initiating counterpart uses `alternateAgentDecision π` (Eq. (11)). -/
+@[expose] noncomputable def sbhtTerminalDecisions (πA πB : BinaryBelief) (β : ℝ) :
     Decision × Decision :=
   if πA.minProb ≤ β ∧ πB.minProb ≤ β then
     (stoppingAgentDecision β πA, stoppingAgentDecision β πB)
@@ -435,7 +434,7 @@ end CompetitiveHypothesisSpace
 
 end Proposition4
 
-/-! ### Stopping-time advantage of information sharing (`\label{Remark 2}`) -/
+/-! ### Stopping-time advantage of information sharing (Remark 2, lines 485--488) -/
 
 section Remark2
 
@@ -445,7 +444,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {S_A S_B : Type*}
   [MeasurableSpace S_A] [MeasurableSpace S_B]
   (H : CompetitiveHypothesisSpace Ω S_A S_B)
 
-/-- **Remark 2 (`\label{Remark 2}`, lines 485--488), pathwise bound**:
+/-- **Remark 2 (lines 485--488), pathwise bound**:
 for every sample path $\omega \in \Omega$, the synchronized stopping time $\tau(\omega) =
 \min(\tau^{\mathsf{A}}(\omega), \tau^{\mathsf{B}}(\omega))$ is less than or equal to each
 agent's individual stopping time $\tau^i(\omega)$. -/
@@ -456,7 +455,7 @@ theorem remark2_stopping_time_le (i : Agent) (β : ℝ) (ω : Ω) :
   · exact min_le_left _ _
   · exact min_le_right _ _
 
-/-- **Remark 2 (`\label{Remark 2}`), extended-real expectation bound**:
+/-- **Remark 2 (lines 485--488), extended-real expectation bound**:
 $$\mathbb{E}_{\mathbb{P}}[\tau] \le \mathbb{E}_{\mathbb{P}}[\tau^i] \quad \text{in }
 \mathbb{R}_{\ge 0}^\infty.$$ -/
 theorem remark2_lintegral_stopping_time_le (i : Agent) (β : ℝ) :
@@ -475,7 +474,7 @@ theorem remark2_lintegral_stopping_time_le (i : Agent) (β : ℝ) :
     rw [← hk, ← hm]
     exact Nat.cast_le.mpr hkm
 
-/-- **Remark 2 (`\label{Remark 2}`), Bochner real expectation bound**:
+/-- **Remark 2 (lines 485--488), Bochner real expectation bound**:
 whenever agent $i$'s individual stopping time has finite real expectation, so does the
 synchronized stopping time $\tau = \min(\tau^{\mathsf{A}}, \tau^{\mathsf{B}})$, and
 $\mathbb{E}_{\mathbb{P}}[\tau] \le \mathbb{E}_{\mathbb{P}}[\tau^i]$. -/

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muhittin Evren Aydin, Rafael López,
    "Extension of a problem of Euler in Lorentz-Minkowski plane", arXiv:2508.17314
-   (arXiv:2508.17314v5), https://arxiv.org/abs/2508.17314,
+   (arXiv:2508.17314v1), https://arxiv.org/abs/2508.17314,
    DOI: https://doi.org/10.1016/j.exmath.2026.125811. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 # Lorentz--Minkowski Plane Metric, Causal Cones, and Linear Isometries
 
 Foundational metric, causal-cone, and symmetry API on the Lorentz--Minkowski plane
-$\mathbb{L}^2 = (\mathbb{R} \times \mathbb{R}, dx^2 - dy^2)$ for `arXiv:2508.17314v5` under
+$\mathbb{L}^2 = (\mathbb{R} \times \mathbb{R}, dx^2 - dy^2)$ for `arXiv:2508.17314v1` under
 standard Lean axioms:
 
 - Lorentzian bilinear and quadratic forms bridged to `TauCeti.Manifold.minkowskiMetric2`,
@@ -52,7 +52,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-- `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v5`):
+- `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v1`):
   - Section 1 (lines 73--82): `lorentzPlaneBilin`, `lorentzPlaneQuad`, `lightlikeCone`,
     `negLorentzCone`, `posLorentzCone`, `upperNegCone`, `lowerNegCone`, `rightPosCone`,
     `leftPosCone`.
@@ -63,7 +63,7 @@ standard Lean axioms:
 
 ## Formalization Notes
 
-In Section 2 (lines 248--256 of `arXiv:2508.17314v5`), the literal shifted set
+In Section 2 (lines 248--256 of `arXiv:2508.17314v1`), the literal shifted set
 $\mathcal{C}_\delta = \{(x, y) : x^2 - (y - \delta)^2 < 0\}$ (`literalShiftedCone`) widens rather
 than narrows the lower timelike cone $y < 0$ when $\delta > 0$; `literalShiftedCone`, its upper
 component `upperShiftedCone` ($y \ge \delta$), and the reflection-symmetric locus

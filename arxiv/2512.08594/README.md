@@ -1,5 +1,7 @@
 # A Conceptual Model for Growth by Capital–Education Investments (`arXiv:2512.08594v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ferdinand Verhulst, *A conceptual model for growth by Capital-Education investments* (`arXiv:2512.08594v1`, `Econmodel.tex`, 2025-12-09).
 
 ## Formalization Notes

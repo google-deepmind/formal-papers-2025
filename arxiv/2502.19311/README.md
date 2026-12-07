@@ -1,7 +1,9 @@
-# Faithful Logic Embeddings in HOL -- Deep and Shallow (`arXiv:2502.19311v1`)
+# Faithful Logic Embeddings in HOL -- Deep and Shallow (`arXiv:2502.19311v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Formalization in Lean 4 of Christoph Benzmüller, *Faithful Logic Embeddings in HOL -- Deep and
-Shallow* (`arXiv:2502.19311v1`), all proved inside `namespace Papers.arxiv_2502_19311` under
+Shallow* (`arXiv:2502.19311v3`), all proved inside `namespace Papers.arxiv_2502_19311` under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no megatheorems or
 unproved hypotheses.
 
@@ -10,7 +12,7 @@ unproved hypotheses.
 - **Title**: *Faithful Logic Embeddings in HOL -- Deep and Shallow*
 - **Author(s)**: Christoph Benzmüller
 - **Copyright**: Copyright © 2025 Christoph Benzmüller (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.19311 (`arXiv:2502.19311v1`); arXiv cs.LO (2025)
+- **Source**: https://arxiv.org/abs/2502.19311 (`arXiv:2502.19311v3`); arXiv cs.LO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -26,7 +28,7 @@ The formalization covers all mathematical definitions, semantic and syntactic mo
 embedding translations, faithfulness and surjectivity theorems (together with their countermodels),
 Hilbert-calculus derivations, Sahlqvist correspondence theorems, Figure 5 and modal-cube
 countermodels, Löb-axiom characterizations, and the full 80-pair modal logic cube classification
-for $F_1$–$F_{10}$ from `final.tex` (`arXiv:2502.19311v1`) and the
+for $F_1$–$F_{10}$ from `final.tex` (`arXiv:2502.19311v3`) and the
 accompanying formal developments in `isabelle/`.
 
 Where canonical definitions exist upstream, the formalization bridges directly to them:
@@ -98,7 +100,7 @@ screenshot commentary in Sections 1 and 8–10 are outside the mathematical theo
 
 ## Source Typographical Notes
 
-No compiled mathematical claim in `arXiv:2502.19311v1` is false under its standing assumptions.
+No compiled mathematical claim in `arXiv:2502.19311v3` is false under its standing assumptions.
 Five minor typographical slips in `final.tex` are resolved cleanly according to surrounding
 mathematical context:
 

@@ -28,7 +28,7 @@ $S_{n, \rho}$ in v2) with Barnsley–Navascués $\alpha$-fractal interpolation f
    (`Papers.arxiv_2505_06229.nnAlphaFractalFun`,
    `Papers.arxiv_2505_06229.nnAlphaFractalMap`), the $\alpha$-fractal operator
    $\mathfrak{J}_\Delta^\alpha$ (`Papers.arxiv_2505_06229.nnAlphaFractalOp`,
-   `Papers.arxiv_2505_06229.nnAlphaFractalCLM`), uniform error estimate Eq. (`\ref{er}`) and
+   `Papers.arxiv_2505_06229.nnAlphaFractalCLM`), uniform error estimate Eq. (17) and
    uniform convergence $f_n^\alpha \to f$ as $|\alpha|_\infty \to 0$ (Theorem 3.1), quantitative
    modulus-of-continuity error bounds and uniform convergence
    $f_n^\alpha \to f$ as $n \to \infty$ (Theorem 3.2), and linearity, identity
@@ -38,7 +38,7 @@ $S_{n, \rho}$ in v2) with Barnsley–Navascués $\alpha$-fractal interpolation f
    (`Papers.arxiv_2505_06229.discreteNNAlphaFractalFun`,
    `Papers.arxiv_2505_06229.discreteNNAlphaFractalMap`) using height function
    $S_{N, \rho} f$ and base function $S_{n, \rho} f$, node interpolation, self-referential
-   functional equations, the joint modulus error bound Eq. (`\ref{omega}`), and double-sequence
+   functional equations, the joint modulus error bound Eq. (37), and double-sequence
    uniform convergence as $(n, N) \to (\infty, \infty)$ under a uniform vertical contraction
    factor $\kappa < 1$ (Theorem 5.1).
 
@@ -85,7 +85,7 @@ $S_{n, \rho}$ in v2) with Barnsley–Navascués $\alpha$-fractal interpolation f
 
 - `AA_AK_MI_Fractal_2026.tex` (`arXiv:2505.06229v2`):
   - Section 3, construction of $f_n^\alpha$ with sigmoidal activation $\rho$
-    and Eq. (`\ref{fif}`) (lines 220–269):
+    and Eq. (16) (lines 220–269):
     `Papers.arxiv_2505_06229.nnAlphaFractalFun`,
     `Papers.arxiv_2505_06229.nnAlphaFractalMap`,
     `Papers.arxiv_2505_06229.nnAlphaFractalFun_eq_on_Icc`,
@@ -93,13 +93,13 @@ $S_{n, \rho}$ in v2) with Barnsley–Navascués $\alpha$-fractal interpolation f
   - Section 3, Definition 3.1 ($\mathfrak{J}_\Delta^\alpha$, lines 279–286):
     `Papers.arxiv_2505_06229.nnAlphaFractalOp`,
     `Papers.arxiv_2505_06229.nnAlphaFractalCLM`.
-  - Section 3, Theorem 3.1 (`\label{Thm31}`, lines 290–303) and Eq. (`\ref{er}`)
+  - Section 3, Theorem 3.1 (lines 290–303) and Eq. (17)
     (line 300; see also `tendsto_alphaFractalMap_of_maxScale_tendsto_zero` in
     `FractalInterpolation.lean` for general base function $\ss$):
     `Papers.arxiv_2505_06229.norm_nnAlphaFractalMap_sub_le_nnInterpMap`,
     `Papers.arxiv_2505_06229.tendsto_nnAlphaFractalMap_of_maxScale_tendsto_zero`,
     `Papers.arxiv_2505_06229.tendstoUniformlyOn_nnAlphaFractalFun_of_maxScale_tendsto_zero`.
-  - Section 3, Theorem 3.2 (`\label{Thm3}`, lines 310–331):
+  - Section 3, Theorem 3.2 (lines 310–331):
     `Papers.arxiv_2505_06229.norm_nnAlphaFractalMap_sub_le`,
     `Papers.arxiv_2505_06229.abs_nnAlphaFractalFun_sub_le`,
     `Papers.arxiv_2505_06229.tendsto_nnAlphaFractalMap`,
@@ -112,8 +112,8 @@ $S_{n, \rho}$ in v2) with Barnsley–Navascués $\alpha$-fractal interpolation f
     `Papers.arxiv_2505_06229.nnAlphaFractalCLM_zero`,
     `Papers.arxiv_2505_06229.norm_nnAlphaFractalCLM_le`,
     `Papers.arxiv_2505_06229.norm_nnAlphaFractalCLM_le_div`.
-  - Section 5, Eq. (`\ref{fif2}`) (line 643), Eq. (`\ref{omega}`)
-    (lines 654–658), and Theorem 5.1 (`\label{Thm5}`, lines 660–666), using
+  - Section 5, Eq. (36) (line 643), Eq. (37)
+    (lines 654–658), and Theorem 5.1 (lines 660–666), using
     `Papers.arxiv_2505_06229.uniformPartition` from `SigmoidalKernel.lean`:
     `Papers.arxiv_2505_06229.discreteNNAlphaFractalFun`,
     `Papers.arxiv_2505_06229.discreteNNAlphaFractalMap`,
@@ -135,10 +135,10 @@ $S_{n, \rho}$ in v2) with Barnsley–Navascués $\alpha$-fractal interpolation f
   $\|(Id - S_{n, \rho}) f\|_\infty = \|f\|_\infty$), we prove boundedness directly via
   `norm_nnInterpCLM_le_one`, obtaining the explicit uniform bound
   $\|\mathfrak{J}_n^\alpha\| \le (1 + |\alpha|_\infty) / (1 - |\alpha|_\infty)$.
-- Theorem 5.1 (`\label{Thm5}`, `AA_AK_MI_Fractal_2026.tex:660-666`, `arXiv:2505.06229v2`)
+- Theorem 5.1 (`AA_AK_MI_Fractal_2026.tex:660-666`, `arXiv:2505.06229v2`)
   requires the uniform vertical contraction bound
   $\exists \kappa < 1,\, \forall N,\, \forall i \in \mathrm{Fin}\, N,\, |\alpha_i(N)| \le \kappa$
-  so that $(1 - |\alpha(N)|_\infty)^{-1}$ in Eq. (`\ref{omega}`) remains uniformly bounded as
+  so that $(1 - |\alpha(N)|_\infty)^{-1}$ in Eq. (37) remains uniformly bounded as
   $N \to \infty$; without uniform $\kappa < 1$, pointwise $|\alpha_i(N)| < 1$ is insufficient for
   uniform convergence (see `Papers/arxiv_2505_06229/README.md` and
   `Papers/arxiv_2505_06229/Counterexamples.lean`).
@@ -427,7 +427,7 @@ variable {m : ℝ} {σ : ℝ → ℝ} (hσ : InSigmoidalClass m σ) (hσc : Cont
 
 /-- Uniform error estimate $\|f_n^\alpha - f\|_\infty \le \frac{|\alpha|_\infty}{1 -
 |\alpha|_\infty} \|f - S_{n, \sigma} f\|_\infty$ for `nnAlphaFractalMap`
-(Eq. (`\ref{er}`)). -/
+(Eq. (17)). -/
 theorem norm_nnAlphaFractalMap_sub_le_nnInterpMap
     (f : C(Set.Icc (p 0) (p (Fin.last N)), ℝ)) :
     ‖nnAlphaFractalMap hσ hσc hp hα hn f - f‖ ≤

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ardian Selmonaj, Miroslav Strupl, Oleg
    Szehr, Alessandro Antonucci, "Understanding Action Effects through Instrumental Empowerment
-   in Multi-Agent Reinforcement Learning", arXiv:2508.15652 (v1),
+   in Multi-Agent Reinforcement Learning", arXiv:2508.15652 (v2),
    https://arxiv.org/abs/2508.15652. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,20 +13,21 @@ module
 
 public import PaperLib.InformationTheory.ChannelCapacity.Defs
 public import PaperLib.InformationTheory.Entropy.Shannon
-public import PaperLib.InformationTheory.KullbackLeibler.JointConvexity
-public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 public import Papers.arxiv_2508_15652.ActionAttribution
 public import Papers.arxiv_2508_15652.GameModel
+
+import PaperLib.InformationTheory.KullbackLeibler.JointConvexity
+import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
 /-!
 # Characteristic Functions, Instrumental Empowerment, and Main Propositions
 
 Formalizes Sections 4.3, 4.4, and Appendix B of Selmonaj, Štrupl, Szehr, and Antonucci
-(`arXiv:2508.15652v1`):
+(`arXiv:2508.15652v2`):
 - Value-based characteristic function $\nu_v$ (`charValue`).
-- Policy peakedness $\mathcal{H}$ (`peakedness`) and entropy/peak-based characteristic function
-  $\nu_p$ (`charPeak`), with non-negativity and upper bound
-  $\log |\mathcal{A}^j|$.
+- Base-2 Shannon entropy (`InformationTheory.pmfEntropyBase 2`), policy peakedness
+  $\mathcal{H}$ (`peakedness`), and entropy/peak-based characteristic function $\nu_p$
+  (`charPeak`), with non-negativity and upper bound $\log_2 |\mathcal{A}^j|$ (measured in bits).
 - Base-2 Jensen–Shannon divergence $\bar{\mathcal{J}}$ (`jsdBase2`),
   similarity $\mathcal{J} = 1 - \bar{\mathcal{J}}$ (`jsSimilarity`), and consensus/dissimilarity
   characteristic functions $\nu_{co}, \nu_{cs}, \nu_c, \nu_{do}, \nu_{ds}, \nu_d$.
@@ -38,12 +39,13 @@ Formalizes Sections 4.3, 4.4, and Appendix B of Selmonaj, Štrupl, Szehr, and An
   reduction, conditional mutual information, and instrumental empowerment.
 - Best response (`IsBestResponse`) and Proposition 3 relating
   consensus increase and consensus optimality to best responses.
-- Concrete intended-domain lock-and-key witness and counterexamples
-  documenting the two compiled-source discrepancies recorded in `README.md#formalization-notes`.
+- Concrete intended-domain lock-and-key witness, Proposition 2 non-vacuity witness, and
+  counterexamples documenting the compiled-source discrepancies recorded in
+  `README.md#formalization-notes`.
 
 ## Main declarations
 - `Papers.arxiv_2508_15652.charValue`: Value-based characteristic function $\nu_v$.
-- `Papers.arxiv_2508_15652.peakedness`: Policy decision certainty $\mathcal{H}$.
+- `Papers.arxiv_2508_15652.peakedness`: Policy decision certainty $\mathcal{H}$ (in bits).
 - `Papers.arxiv_2508_15652.charPeak`: Peak-based characteristic function $\nu_p$.
 - `Papers.arxiv_2508_15652.jsdBase2`, `jsSimilarity`: Base-2 JSD and similarity
   $\mathcal{J}$.
@@ -55,10 +57,13 @@ Formalizes Sections 4.3, 4.4, and Appendix B of Selmonaj, Štrupl, Szehr, and An
 - `Papers.arxiv_2508_15652.isBestResponse_charConsensus_of_maximizes_marginal`: Proposition 3.
 
 ## Source correspondence
-- `main.tex` `\label{def:v_v}`, `\label{def:v_c}`
-  (Section 4.3).
-- `main.tex` `\label{def:advantage_func}`, Propositions 1–3 (Section 4.4 and Appendix B).
-- `main.tex` `\label{fig:toy_env_concept}` (Section 1 lock-and-key witness).
+- `main.tex` Definition 10 (`main.tex:512-517`), Definition 11 (`main.tex:521-527`),
+  Definition 12 (`main.tex:542-549`) (Section 4.3).
+- `main.tex` Definition 13 (`main.tex:555-560`), Proposition 1 (`main.tex:562-565`),
+  Definition 14 (`main.tex:573-577`), Proposition 2 (`main.tex:579-584`),
+  Definition 15 (`main.tex:592-595`), Proposition 3 (`main.tex:597-599`), and Appendix B
+  (`main.tex:1484-1568`).
+- `main.tex` Figure 1 (`main.tex:121-180`, Section 1 lock-and-key witness).
 -/
 
 public section
@@ -89,40 +94,44 @@ theorem charValue_centralized {ι S : Type*} (V₀ : S → ℝ) (C : Finset ι) 
     charValue (fun _ ↦ V₀) C s = (C.card : ℝ) * V₀ s := by
   simp [charValue_def, nsmul_eq_mul]
 
-/-- Policy peakedness $\mathcal{H}(p) \coloneqq \log |\mathcal{A}| - H(p)$ measuring decision
-certainty relative to the uniform maximum-entropy bound. -/
+/-- Policy peakedness $\mathcal{H}(p) \coloneqq \log_2 |\mathcal{A}| - H_2(p)$ (in bits)
+measuring decision certainty relative to the uniform maximum-entropy bound. -/
 noncomputable def peakedness {α : Type*} [Fintype α] (p : PMF α) : ℝ :=
-  Real.log (Fintype.card α) - InformationTheory.pmfShannonEntropyReal p
+  Real.logb 2 (Fintype.card α) - InformationTheory.pmfEntropyBase 2 p
 
 lemma peakedness_def {α : Type*} [Fintype α] (p : PMF α) :
-    peakedness p = Real.log (Fintype.card α) - InformationTheory.pmfShannonEntropyReal p := by
+    peakedness p = Real.logb 2 (Fintype.card α) - InformationTheory.pmfEntropyBase 2 p := by
   unfold peakedness; rfl
 
 /-- Non-negativity of peakedness: $0 \le \mathcal{H}(p)$. -/
 theorem peakedness_nonneg {α : Type*} [Fintype α] (p : PMF α) :
     0 ≤ peakedness p := by
-  rw [peakedness_def, sub_nonneg]
-  exact InformationTheory.pmfShannonEntropyReal_le_log_card p
+  rw [peakedness_def, InformationTheory.pmfEntropyBase_def, Nat.cast_ofNat,
+    ← InformationTheory.pmfShannonEntropyReal_def]
+  simp only [Real.logb, ← sub_div]
+  exact div_nonneg (sub_nonneg.mpr (InformationTheory.pmfShannonEntropyReal_le_log_card p))
+    (Real.log_nonneg (by norm_num))
 
-/-- Upper bound on peakedness: $\mathcal{H}(p) \le \log |\mathcal{A}|$. -/
+/-- Upper bound on peakedness: $\mathcal{H}(p) \le \log_2 |\mathcal{A}|$. -/
 theorem peakedness_le_log_card {α : Type*} [Fintype α] (p : PMF α) :
-    peakedness p ≤ Real.log (Fintype.card α) := by
+    peakedness p ≤ Real.logb 2 (Fintype.card α) := by
   rw [peakedness_def]
-  exact sub_le_self _ (InformationTheory.pmfShannonEntropyReal_nonneg p)
+  exact sub_le_self _ (InformationTheory.pmfEntropyBase_nonneg 2 p)
 
-/-- A deterministic (Dirac) policy achieves maximal peakedness $\log |\mathcal{A}|$. -/
+/-- A deterministic (Dirac) policy achieves maximal peakedness $\log_2 |\mathcal{A}|$. -/
 @[simp]
 theorem peakedness_pure {α : Type*} [Fintype α] (a : α) :
-    peakedness (PMF.pure a) = Real.log (Fintype.card α) := by
-  rw [peakedness_def, InformationTheory.pmfShannonEntropyReal_pure, sub_zero]
+    peakedness (PMF.pure a) = Real.logb 2 (Fintype.card α) := by
+  rw [peakedness_def, InformationTheory.pmfEntropyBase_pure, sub_zero]
 
 /-- A uniform policy has zero peakedness. -/
 @[simp]
 theorem peakedness_uniformFintype (α : Type*) [Fintype α] [Nonempty α] :
     peakedness (PMF.uniformFintype α) = 0 := by
-  rw [peakedness_def,
-    (InformationTheory.pmfShannonEntropyReal_eq_log_card_iff (PMF.uniformFintype α)).mpr rfl,
-    sub_self]
+  rw [peakedness_def, InformationTheory.pmfEntropyBase_def, Nat.cast_ofNat,
+    ← InformationTheory.pmfShannonEntropyReal_def,
+    (InformationTheory.pmfShannonEntropyReal_eq_log_card_iff (PMF.uniformFintype α)).mpr rfl]
+  simp [Real.logb]
 
 /-- Peak-based characteristic function
 $\nu_p(\mathcal{C}, s) \coloneqq \sum_{j \in \mathcal{C}} \mathcal{H}(\pi^j(\cdot \mid s))$. -/
@@ -234,6 +243,13 @@ noncomputable def charOthersConsensus {ι S S_obs Act : Type*}
     (i : ι) (C : Finset ι) (s : S) : ℝ :=
   ∑ j ∈ C, jsSimilarity (π i (obs j s)) (π j (obs j s))
 
+lemma charOthersConsensus_def {ι S S_obs Act : Type*}
+    (π : ι → S_obs → PMF Act) (obs : ι → S → S_obs)
+    (i : ι) (C : Finset ι) (s : S) :
+    charOthersConsensus π obs i C s =
+      ∑ j ∈ C, jsSimilarity (π i (obs j s)) (π j (obs j s)) := by
+  unfold charOthersConsensus; rfl
+
 /-- Self-consensus characteristic function
 $\nu_{cs}(\mathcal{C}, s) \coloneqq \sum_{j \in \mathcal{C}}
 \mathcal{J}(\pi^i(\cdot \mid s^{(i)}) \| \pi^j(\cdot \mid s^{(i)}))$. -/
@@ -242,6 +258,13 @@ noncomputable def charSelfConsensus {ι S S_obs Act : Type*}
     (i : ι) (C : Finset ι) (s : S) : ℝ :=
   ∑ j ∈ C, jsSimilarity (π i (obs i s)) (π j (obs i s))
 
+lemma charSelfConsensus_def {ι S S_obs Act : Type*}
+    (π : ι → S_obs → PMF Act) (obs : ι → S → S_obs)
+    (i : ι) (C : Finset ι) (s : S) :
+    charSelfConsensus π obs i C s =
+      ∑ j ∈ C, jsSimilarity (π i (obs i s)) (π j (obs i s)) := by
+  unfold charSelfConsensus; rfl
+
 /-- Combined consensus characteristic function
 $\nu_c(\mathcal{C}, s) \coloneqq \nu_{co}(\mathcal{C}, s) + \nu_{cs}(\mathcal{C}, s)$. -/
 noncomputable def charConsensus {ι S S_obs Act : Type*}
@@ -249,11 +272,25 @@ noncomputable def charConsensus {ι S S_obs Act : Type*}
     (i : ι) (C : Finset ι) (s : S) : ℝ :=
   charOthersConsensus π obs i C s + charSelfConsensus π obs i C s
 
+lemma charConsensus_def {ι S S_obs Act : Type*}
+    (π : ι → S_obs → PMF Act) (obs : ι → S → S_obs)
+    (i : ι) (C : Finset ι) (s : S) :
+    charConsensus π obs i C s =
+      charOthersConsensus π obs i C s + charSelfConsensus π obs i C s := by
+  unfold charConsensus; rfl
+
 /-- Others-dissimilarity characteristic function $\nu_{do}$ using $\bar{\mathcal{J}}$. -/
 noncomputable def charOthersDissimilarity {ι S S_obs Act : Type*}
     (π : ι → S_obs → PMF Act) (obs : ι → S → S_obs)
     (i : ι) (C : Finset ι) (s : S) : ℝ :=
   ∑ j ∈ C, jsdBase2 (π i (obs j s)) (π j (obs j s))
+
+lemma charOthersDissimilarity_def {ι S S_obs Act : Type*}
+    (π : ι → S_obs → PMF Act) (obs : ι → S → S_obs)
+    (i : ι) (C : Finset ι) (s : S) :
+    charOthersDissimilarity π obs i C s =
+      ∑ j ∈ C, jsdBase2 (π i (obs j s)) (π j (obs j s)) := by
+  unfold charOthersDissimilarity; rfl
 
 /-- Self-dissimilarity characteristic function $\nu_{ds}$ using $\bar{\mathcal{J}}$. -/
 noncomputable def charSelfDissimilarity {ι S S_obs Act : Type*}
@@ -261,11 +298,25 @@ noncomputable def charSelfDissimilarity {ι S S_obs Act : Type*}
     (i : ι) (C : Finset ι) (s : S) : ℝ :=
   ∑ j ∈ C, jsdBase2 (π i (obs i s)) (π j (obs i s))
 
+lemma charSelfDissimilarity_def {ι S S_obs Act : Type*}
+    (π : ι → S_obs → PMF Act) (obs : ι → S → S_obs)
+    (i : ι) (C : Finset ι) (s : S) :
+    charSelfDissimilarity π obs i C s =
+      ∑ j ∈ C, jsdBase2 (π i (obs i s)) (π j (obs i s)) := by
+  unfold charSelfDissimilarity; rfl
+
 /-- Combined dissimilarity characteristic function $\nu_d = \nu_{do} + \nu_{ds}$. -/
 noncomputable def charDissimilarity {ι S S_obs Act : Type*}
     (π : ι → S_obs → PMF Act) (obs : ι → S → S_obs)
     (i : ι) (C : Finset ι) (s : S) : ℝ :=
   charOthersDissimilarity π obs i C s + charSelfDissimilarity π obs i C s
+
+lemma charDissimilarity_def {ι S S_obs Act : Type*}
+    (π : ι → S_obs → PMF Act) (obs : ι → S → S_obs)
+    (i : ι) (C : Finset ι) (s : S) :
+    charDissimilarity π obs i C s =
+      charOthersDissimilarity π obs i C s + charSelfDissimilarity π obs i C s := by
+  unfold charDissimilarity; rfl
 
 /-- Complementarity of consensus and dissimilarity:
 $\nu_c(\mathcal{C}, s) + \nu_d(\mathcal{C}, s) = 2 |\mathcal{C}|$. -/
@@ -292,6 +343,13 @@ noncomputable def advantage {ι S Act : Type*} [Fintype S]
     (P : S → Act → PMF S) (R : ι → S → Act → S → ℝ) (γ : ℝ)
     (V : ι → S → ℝ) (j : ι) (s : S) (a : Act) : ℝ :=
   (∑ s' : S, (P s a s').toReal * (R j s a s' + γ * V j s')) - V j s
+
+lemma advantage_def {ι S Act : Type*} [Fintype S]
+    (P : S → Act → PMF S) (R : ι → S → Act → S → ℝ) (γ : ℝ)
+    (V : ι → S → ℝ) (j : ι) (s : S) (a : Act) :
+    advantage P R γ V j s a =
+      (∑ s' : S, (P s a s').toReal * (R j s a s' + γ * V j s')) - V j s := by
+  unfold advantage; rfl
 
 /-- Sampled advantage $\hat{\boldsymbol{\Lambda}}^j(s, a, s') \coloneqq
 R^j(s, a, s') + \gamma V^j(s') - V^j(s)$. -/
@@ -345,8 +403,8 @@ theorem instrumentalEmpowerment_eq_infoCapacity {S A_i A_j : Type*} [Fintype A_i
 /-- **Proposition 2 (Part 1, realization level)**: When each
 succeeding agent $j \in \mathcal{C}_\sigma^i$ satisfies the Markov sufficiency relation
 $\pi^j(\cdot \mid s_{t,(k)}) = W_{i \to j}(s_{t,(k-1)})(a_t^i)$, the entropy-based marginal
-contribution $\Delta \nu_p$ equals the sum of pointwise policy entropy reductions
-$H(\pi^j(\cdot \mid s_{t,(k-1)})) - H(W_{i \to j}(s_{t,(k-1)})(a_t^i))$. -/
+contribution $\Delta \nu_p$ equals the sum of pointwise base-2 policy entropy reductions
+$H_2(\pi^j(\cdot \mid s_{t,(k-1)})) - H_2(W_{i \to j}(s_{t,(k-1)})(a_t^i))$. -/
 theorem marginal_charPeak_eq_sum_pointwise_entropy_diff {n : ℕ} {S : Type*}
     {A : Fin n → Type*} [∀ j, Fintype (A j)]
     (π : PolicyProfile (Fin n) S A) (σ : Equiv.Perm (Fin n)) (sPrev sCurr : S)
@@ -355,29 +413,31 @@ theorem marginal_charPeak_eq_sum_pointwise_entropy_diff {n : ℕ} {S : Type*}
     (hMarkov : ∀ j ∈ succeedingCoalition σ i, π j sCurr = W j sPrev a) :
     marginalContribution (charPeak π) σ sPrev sCurr i =
       ∑ j ∈ succeedingCoalition σ i,
-        (InformationTheory.pmfShannonEntropyReal (π j sPrev) -
-          InformationTheory.pmfShannonEntropyReal (W j sPrev a)) := by
+        (InformationTheory.pmfEntropyBase 2 (π j sPrev) -
+          InformationTheory.pmfEntropyBase 2 (W j sPrev a)) := by
   simp only [marginalContribution_def, charPeak_def, peakedness_def, ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun j hj ↦ ?_
   rw [hMarkov j hj]
   ring
 
 /-- **Proposition 2 (Part 2, expectation over acting policy)**:
-Averaging the realization-level entropy reduction over $a \sim \pi^i(\cdot \mid s_{t,(k-1)})$
-yields $(\log 2) \sum_{j \in \mathcal{C}_\sigma^i} \mathrm{I}(A^j ; A^i \mid s_{t,(k-1)})$
-whenever $\pi^j(\cdot \mid s_{t,(k-1)})$ is the marginal output of $W_{i \to j}(s_{t,(k-1)})$
-under $\pi^i(\cdot \mid s_{t,(k-1)})$. -/
+When the post-action state $s_{\mathrm{next}}(a)$ satisfies the Markov sufficiency relation
+$\pi^j(\cdot \mid s_{\mathrm{next}}(a)) = W_{i \to j}(s_{t,(k-1)})(a)$ and
+$\pi^j(\cdot \mid s_{t,(k-1)})$ is the marginal output of $W_{i \to j}(s_{t,(k-1)})$ under
+$\pi^i(\cdot \mid s_{t,(k-1)})$, averaging the entropy-based marginal contribution
+$\Delta \nu_p$ over $a \sim \pi^i(\cdot \mid s_{t,(k-1)})$ yields
+$\sum_{j \in \mathcal{C}_\sigma^i} \mathrm{I}(A^j ; A^i \mid s_{t,(k-1)})$ (in bits). -/
 theorem expected_marginal_charPeak_eq_sum_mutualInfo {n : ℕ} {S : Type*}
     {A : Fin n → Type*} [∀ j, Fintype (A j)]
     (π : PolicyProfile (Fin n) S A) (σ : Equiv.Perm (Fin n)) (sPrev : S)
-    (i : Fin n) (W : ∀ j : Fin n, S → InformationTheory.DiscreteChannel (A i) (A j))
+    (i : Fin n) (sNext : A i → S)
+    (W : ∀ j : Fin n, S → InformationTheory.DiscreteChannel (A i) (A j))
+    (hMarkov : ∀ a : A i, ∀ j ∈ succeedingCoalition σ i, π j (sNext a) = W j sPrev a)
     (hmarg : ∀ j ∈ succeedingCoalition σ i,
       π j sPrev = InformationTheory.channelOutputPMF (π i sPrev) (W j sPrev)) :
     (∑ a : A i, (π i sPrev a).toReal *
+      marginalContribution (charPeak π) σ sPrev (sNext a) i) =
       ∑ j ∈ succeedingCoalition σ i,
-        (InformationTheory.pmfShannonEntropyReal (π j sPrev) -
-          InformationTheory.pmfShannonEntropyReal (W j sPrev a))) =
-      Real.log 2 * ∑ j ∈ succeedingCoalition σ i,
         InformationTheory.channelMutualInfo (π i sPrev) (W j sPrev) := by
   have hsum_pmf : ∑ a : A i, (π i sPrev a).toReal = 1 := by
     have htsum : (∑' a : A i, (π i sPrev a).toReal) = 1 := by
@@ -385,48 +445,51 @@ theorem expected_marginal_charPeak_eq_sum_mutualInfo {n : ℕ} {S : Type*}
         PMF.tsum_coe, ENNReal.toReal_one]
     rwa [tsum_fintype] at htsum
   calc (∑ a : A i, (π i sPrev a).toReal *
+          marginalContribution (charPeak π) σ sPrev (sNext a) i)
+      = ∑ a : A i, (π i sPrev a).toReal *
           ∑ j ∈ succeedingCoalition σ i,
-            (InformationTheory.pmfShannonEntropyReal (π j sPrev) -
-              InformationTheory.pmfShannonEntropyReal (W j sPrev a)))
-      = ∑ j ∈ succeedingCoalition σ i, ∑ a : A i,
+            (InformationTheory.pmfEntropyBase 2 (π j sPrev) -
+              InformationTheory.pmfEntropyBase 2 (W j sPrev a)) := by
+          refine Finset.sum_congr rfl fun a _ ↦ ?_
+          rw [marginal_charPeak_eq_sum_pointwise_entropy_diff π σ sPrev (sNext a) i W a
+            (hMarkov a)]
+    _ = ∑ j ∈ succeedingCoalition σ i, ∑ a : A i,
           (π i sPrev a).toReal *
-            (InformationTheory.pmfShannonEntropyReal (π j sPrev) -
-              InformationTheory.pmfShannonEntropyReal (W j sPrev a)) := by
+            (InformationTheory.pmfEntropyBase 2 (π j sPrev) -
+              InformationTheory.pmfEntropyBase 2 (W j sPrev a)) := by
           simp_rw [Finset.mul_sum]
           rw [Finset.sum_comm]
     _ = ∑ j ∈ succeedingCoalition σ i,
-          (Real.log 2 * InformationTheory.channelMutualInfo (π i sPrev) (W j sPrev)) := by
-          refine Finset.sum_congr rfl fun j hj ↦ ?_
-          rw [InformationTheory.channelMutualInfo_def, mul_div_cancel₀ _
-            (Real.log_ne_zero_of_pos_of_ne_one (by norm_num) (by norm_num)), hmarg j hj]
-          simp_rw [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hsum_pmf, one_mul]
-    _ = Real.log 2 * ∑ j ∈ succeedingCoalition σ i,
           InformationTheory.channelMutualInfo (π i sPrev) (W j sPrev) := by
-          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun j hj ↦ ?_
+          rw [InformationTheory.channelMutualInfo_def, hmarg j hj]
+          simp_rw [InformationTheory.pmfEntropyBase_def, Nat.cast_ofNat,
+            ← InformationTheory.pmfShannonEntropyReal_def, ← sub_div, mul_div_assoc',
+            ← Finset.sum_div, mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hsum_pmf,
+            one_mul]
 
 /-- **Proposition 2 (Part 3, instrumental empowerment attainment)**:
-If the acting policy $\pi^i(\cdot \mid s_{t,(k-1)})$ maximizes each conditional mutual
-information $\mathrm{I}(A^j ; A^i \mid s_{t,(k-1)})$ for $j \in \mathcal{C}_\sigma^i$, then the
-expected entropy-based marginal contribution induces the sum of instrumental empowerments
-$(\log 2) \sum_{j \in \mathcal{C}_\sigma^i} \mathcal{E}^j(s_{t,(k-1)}, i)$. -/
+If in addition the acting policy $\pi^i(\cdot \mid s_{t,(k-1)})$ maximizes each conditional
+mutual information $\mathrm{I}(A^j ; A^i \mid s_{t,(k-1)})$ for $j \in \mathcal{C}_\sigma^i$,
+then the expected entropy-based marginal contribution induces the sum of instrumental
+empowerments $\sum_{j \in \mathcal{C}_\sigma^i} \mathcal{E}^j(s_{t,(k-1)}, i)$ (in bits). -/
 theorem expected_marginal_charPeak_eq_sum_instrumentalEmpowerment {n : ℕ} {S : Type*}
     {A : Fin n → Type*} [∀ j, Fintype (A j)]
     (π : PolicyProfile (Fin n) S A) (σ : Equiv.Perm (Fin n)) (sPrev : S)
-    (i : Fin n) (W : ∀ j : Fin n, S → InformationTheory.DiscreteChannel (A i) (A j))
+    (i : Fin n) (sNext : A i → S)
+    (W : ∀ j : Fin n, S → InformationTheory.DiscreteChannel (A i) (A j))
+    (hMarkov : ∀ a : A i, ∀ j ∈ succeedingCoalition σ i, π j (sNext a) = W j sPrev a)
     (hmarg : ∀ j ∈ succeedingCoalition σ i,
       π j sPrev = InformationTheory.channelOutputPMF (π i sPrev) (W j sPrev))
     (hmax : ∀ j ∈ succeedingCoalition σ i, ∀ p : PMF (A i),
       InformationTheory.channelMutualInfo p (W j sPrev) ≤
         InformationTheory.channelMutualInfo (π i sPrev) (W j sPrev)) :
     (∑ a : A i, (π i sPrev a).toReal *
+      marginalContribution (charPeak π) σ sPrev (sNext a) i) =
       ∑ j ∈ succeedingCoalition σ i,
-        (InformationTheory.pmfShannonEntropyReal (π j sPrev) -
-          InformationTheory.pmfShannonEntropyReal (W j sPrev a))) =
-      Real.log 2 * ∑ j ∈ succeedingCoalition σ i,
         instrumentalEmpowerment (W j) sPrev := by
   have : Nonempty (PMF (A i)) := ⟨π i sPrev⟩
-  rw [expected_marginal_charPeak_eq_sum_mutualInfo π σ sPrev i W hmarg]
-  congr 1
+  rw [expected_marginal_charPeak_eq_sum_mutualInfo π σ sPrev i sNext W hMarkov hmarg]
   refine Finset.sum_congr rfl fun j hj ↦ ?_
   rw [instrumentalEmpowerment_def]
   exact le_antisymm
@@ -472,7 +535,7 @@ theorem isBestResponse_charConsensus_of_maximizes_marginal {n : ℕ} {S S_obs Ac
 /-! ### Non-Vacuity Domain Witness and Errata Counterexamples -/
 
 /-- Player 2's pre-key action distribution `(0.1, 0.55, 0.3, 0.05)` over `{up, down, left, right}`
-from Figure 1 of `arXiv:2508.15652v1`. -/
+from Figure 1 of `arXiv:2508.15652v2`. -/
 noncomputable def lockKeyPolicyBefore : PMF (Fin 4) :=
   PMF.ofFintype (fun j : Fin 4 ↦ ENNReal.ofReal (![(1 / 10 : ℝ), 11 / 20, 3 / 10, 1 / 20] j)) (by
     rw [← ENNReal.toReal_eq_one_iff]
@@ -533,10 +596,106 @@ theorem lockKey_peakedness_strictly_increases :
       lockKeyPolicyAfter, PMF.ofFintype_apply, Real.negMulLog, Matrix.cons_val]
     norm_num
     ring
-  simp only [peakedness_def]
-  linarith
+  simp only [peakedness_def, InformationTheory.pmfEntropyBase_def, Nat.cast_ofNat,
+    ← InformationTheory.pmfShannonEntropyReal_def]
+  have hlt_nats :
+      InformationTheory.pmfShannonEntropyReal lockKeyPolicyAfter <
+        InformationTheory.pmfShannonEntropyReal lockKeyPolicyBefore := by
+    linarith
+  have hlog_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  linarith [div_lt_div_of_pos_right hlt_nats hlog_pos]
 
-/-- Erratum 1 counterexample (`main.tex` Eq. 3): for $n = 2$ players
+/-- Non-vacuity witness for Proposition 2: for $n = 2$ players with Boolean actions and state
+space `Option Bool`, taking $\sigma = \mathrm{id}$, acting agent $i = 0$ with uniform policy
+$\pi^0(\cdot \mid \mathrm{none})$, noiseless channel $W_{0 \to 1}(\mathrm{none})(a) = \delta_a$,
+and $\pi^1(\cdot \mid \mathrm{none}) = \mathrm{Unif}(\mathrm{Bool})$, $\pi^1(\cdot \mid
+\mathrm{some}\ a) = \delta_a$ satisfies `hMarkov`, `hmarg`, and `hmax` simultaneously, with
+expected marginal peakedness equal to $1$ bit. -/
+theorem prop2_empowerment_nonvacuous :
+    let π : PolicyProfile (Fin 2) (Option Bool) (fun _ ↦ Bool) :=
+      fun j s ↦
+        if j = 0 then PMF.uniformFintype Bool
+        else match s with
+          | none => PMF.uniformFintype Bool
+          | some a => PMF.pure a
+    let σ : Equiv.Perm (Fin 2) := Equiv.refl (Fin 2)
+    let sPrev : Option Bool := none
+    let sNext : Bool → Option Bool := some
+    let W : ∀ _j : Fin 2, Option Bool → InformationTheory.DiscreteChannel Bool Bool :=
+      fun _ _ a ↦ PMF.pure a
+    (∀ a : Bool, ∀ j ∈ succeedingCoalition σ 0, π j (sNext a) = W j sPrev a) ∧
+    (∀ j ∈ succeedingCoalition σ 0,
+      π j sPrev = InformationTheory.channelOutputPMF (π 0 sPrev) (W j sPrev)) ∧
+    (∀ j ∈ succeedingCoalition σ 0, ∀ p : PMF Bool,
+      InformationTheory.channelMutualInfo p (W j sPrev) ≤
+        InformationTheory.channelMutualInfo (π 0 sPrev) (W j sPrev)) ∧
+    (∑ a : Bool, (π 0 sPrev a).toReal *
+      marginalContribution (charPeak π) σ sPrev (sNext a) 0) = 1 := by
+  intro π σ sPrev sNext W
+  have hsuc : succeedingCoalition σ 0 = {1} := by
+    ext j
+    fin_cases j <;> simp [mem_succeedingCoalition_iff, σ]
+  have hMarkov : ∀ a : Bool, ∀ j ∈ succeedingCoalition σ 0, π j (sNext a) = W j sPrev a := by
+    intro a j hj
+    rw [hsuc, Finset.mem_singleton] at hj
+    subst hj
+    rfl
+  have hmarg : ∀ j ∈ succeedingCoalition σ 0,
+      π j sPrev = InformationTheory.channelOutputPMF (π 0 sPrev) (W j sPrev) := by
+    intro j hj
+    rw [hsuc, Finset.mem_singleton] at hj
+    subst hj
+    ext b
+    simp [π, sPrev, W, InformationTheory.channelOutputPMF_apply_fintype,
+      PMF.uniformFintype_apply, PMF.pure_apply]
+  have hmax : ∀ j ∈ succeedingCoalition σ 0, ∀ p : PMF Bool,
+      InformationTheory.channelMutualInfo p (W j sPrev) ≤
+        InformationTheory.channelMutualInfo (π 0 sPrev) (W j sPrev) := by
+    intro j hj p
+    rw [hsuc, Finset.mem_singleton] at hj
+    subst hj
+    have hlog_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
+    have hout : ∀ q : PMF Bool,
+        InformationTheory.channelOutputPMF q (W 1 sPrev) = q := by
+      intro q
+      ext b
+      simp [W, InformationTheory.channelOutputPMF_def]
+    rw [InformationTheory.channelMutualInfo_def, InformationTheory.channelMutualInfo_def,
+      hout p, hout (π 0 sPrev)]
+    have hzero : ∀ q : PMF Bool,
+        (∑ a : Bool, (q a).toReal *
+          InformationTheory.pmfShannonEntropyReal (W 1 sPrev a)) = 0 := by
+      intro q
+      simp [W, InformationTheory.pmfShannonEntropyReal_pure]
+    rw [hzero p, hzero (π 0 sPrev), sub_zero, sub_zero]
+    refine div_le_div_of_nonneg_right ?_ hlog_pos.le
+    have hcard : InformationTheory.pmfShannonEntropyReal p ≤ Real.log (Fintype.card Bool) :=
+      InformationTheory.pmfShannonEntropyReal_le_log_card p
+    have hunif :
+        InformationTheory.pmfShannonEntropyReal (π 0 sPrev) = Real.log (Fintype.card Bool) :=
+      (InformationTheory.pmfShannonEntropyReal_eq_log_card_iff
+        (PMF.uniformFintype Bool)).mpr rfl
+    linarith
+  refine ⟨hMarkov, hmarg, hmax, ?_⟩
+  rw [expected_marginal_charPeak_eq_sum_mutualInfo π σ sPrev 0 sNext W hMarkov hmarg, hsuc,
+    Finset.sum_singleton, InformationTheory.channelMutualInfo_def]
+  have hout : InformationTheory.channelOutputPMF (π 0 sPrev) (W 1 sPrev) = π 0 sPrev := by
+    ext b
+    simp [W, InformationTheory.channelOutputPMF_def]
+  have hzero :
+      (∑ a : Bool, (π 0 sPrev a).toReal *
+        InformationTheory.pmfShannonEntropyReal (W 1 sPrev a)) = 0 := by
+    simp [W, InformationTheory.pmfShannonEntropyReal_pure]
+  have hunif :
+      InformationTheory.pmfShannonEntropyReal (π 0 sPrev) = Real.log 2 := by
+    change InformationTheory.pmfShannonEntropyReal (PMF.uniformFintype Bool) = Real.log 2
+    simpa [Fintype.card_bool] using
+      (InformationTheory.pmfShannonEntropyReal_eq_log_card_iff
+        (PMF.uniformFintype Bool)).mpr rfl
+  rw [hout, hzero, sub_zero, hunif,
+    div_self (Real.log_ne_zero_of_pos_of_ne_one (by norm_num) (by norm_num))]
+
+/-- Discrepancy 1 counterexample (`main.tex` Eq. (3), `main.tex:389`): for $n = 2$ players
 with Boolean local states and deterministic transition flipping both bits, truncating the
 sub-step product at $n - 1 = 1$ leaves the second player's transition unconstrained and yields
 probability $1 \neq 0$ for an impossible target state $(true, false)$ from $(false, false)$. -/
@@ -571,19 +730,21 @@ theorem errata_mg_decomposition_truncated_product_ne :
   simp only [htrue, hfalse, ↓reduceIte, mul_zero] at h
   exact one_ne_zero h
 
-/-- Erratum 2 counterexample (`main.tex` Proposition 2): when
+/-- Discrepancy 2 counterexample (`main.tex` Proposition 2, `main.tex:579-584, 1554-1564`): when
 agent $0$ chooses uniformly between $a_0 = false$ (leaving agent $1$ uniform on `Bool`, entropy
-$\log 2$) and $a_0 = true$ (making agent $1$ deterministic on `Bool`, entropy $0$), the
-fixed-action entropy difference for $a_0 = false$ is $H(A^1) - H(A^1 \mid A^0 = false) < 0$,
+$1$ bit) and $a_0 = true$ (making agent $1$ deterministic on `Bool`, entropy $0$ bits), the
+fixed-action entropy difference for $a_0 = false$ is $H_2(A^1) - H_2(A^1 \mid A^0 = false) < 0$,
 whereas the conditional mutual information $\mathrm{I}(A^1; A^0) > 0$. -/
 theorem errata_pointwise_entropy_diff_ne_mutual_info :
     let p0 : PMF Bool := PMF.uniformFintype Bool
     let W : InformationTheory.DiscreteChannel Bool Bool :=
       fun a ↦ bif a then PMF.pure true else PMF.uniformFintype Bool
     let p1 : PMF Bool := InformationTheory.channelOutputPMF p0 W
-    InformationTheory.pmfShannonEntropyReal p1 - InformationTheory.pmfShannonEntropyReal (W false) ≠
-      Real.log 2 * InformationTheory.channelMutualInfo p0 W := by
+    InformationTheory.pmfEntropyBase 2 p1 - InformationTheory.pmfEntropyBase 2 (W false) ≠
+      InformationTheory.channelMutualInfo p0 W := by
   intro p0 W p1
+  have hlog_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hlog_ne : Real.log 2 ≠ 0 := Real.log_ne_zero_of_pos_of_ne_one (by norm_num) (by norm_num)
   have hWfalse : InformationTheory.pmfShannonEntropyReal (W false) = Real.log 2 := by
     simp only [W, Bool.cond_false]
     exact (InformationTheory.pmfShannonEntropyReal_eq_log_card_iff
@@ -592,15 +753,18 @@ theorem errata_pointwise_entropy_diff_ne_mutual_info :
     simp [W, InformationTheory.pmfShannonEntropyReal_pure]
   have hp1_le : InformationTheory.pmfShannonEntropyReal p1 ≤ Real.log 2 := by
     simpa [Fintype.card_bool] using InformationTheory.pmfShannonEntropyReal_le_log_card p1
-  have hmi : Real.log 2 * InformationTheory.channelMutualInfo p0 W =
-      InformationTheory.pmfShannonEntropyReal p1 - (1 / 2 : ℝ) * Real.log 2 := by
-    rw [InformationTheory.channelMutualInfo_def,
-      mul_div_cancel₀ _ (Real.log_ne_zero_of_pos_of_ne_one (by norm_num) (by norm_num))]
+  have hmi : InformationTheory.channelMutualInfo p0 W =
+      InformationTheory.pmfEntropyBase 2 p1 - (1 / 2 : ℝ) := by
+    rw [InformationTheory.channelMutualInfo_def, InformationTheory.pmfEntropyBase_def,
+      Nat.cast_ofNat, ← InformationTheory.pmfShannonEntropyReal_def]
     simp only [p1, p0, Fintype.sum_bool, PMF.uniformFintype_apply, Fintype.card_bool,
       Nat.cast_ofNat, ENNReal.toReal_inv, ENNReal.toReal_ofNat, hWfalse, hWtrue]
+    field_simp [hlog_ne]
     ring
-  rw [hWfalse, hmi]
-  have hlog_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hWfalse_b2 : InformationTheory.pmfEntropyBase 2 (W false) = 1 := by
+    rw [InformationTheory.pmfEntropyBase_def, Nat.cast_ofNat,
+      ← InformationTheory.pmfShannonEntropyReal_def, hWfalse, div_self hlog_ne]
+  rw [hWfalse_b2, hmi]
   linarith
 
 end Papers.arxiv_2508_15652

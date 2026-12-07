@@ -17,7 +17,7 @@ public import Papers.arxiv_2506_16075.HClosed
 
 This module formalizes Definitions 1.2–1.3, the $H^*$-level hierarchy implications in Remark 1.4,
 and Lemma 4.2 of Neeraj Kumar Tomar, M. C. Sharma, and Amit Ujlayan, *H\*-Normal Spaces and Some
-Related Functions* (`arXiv:2506.16075v1`):
+Related Functions* (`arXiv:2506.16075v2`):
 
 1. **$H^*$-closed and $H^*$-open sets, $H^*$-closure, and $H^*$-interior**: `IsHStarClosed`,
    `IsHStarOpen`, `hStarClosure`, `hStarInterior`, stability under arbitrary intersections and
@@ -48,15 +48,15 @@ Related Functions* (`arXiv:2506.16075v1`):
 
 ## Source correspondence
 
-- `arXiv:2506.16075v1`, Section 1, Definition 1.2 (`main.tex` lines 154–169):
+- `arXiv:2506.16075v2`, Section 1, Definition 1.2 (`main.tex` lines 154–169):
   `IsHStarClosed`, `IsHStarOpen`, `hStarClosure`, `hStarInterior`.
-- `arXiv:2506.16075v1`, Section 1, Definition 1.3(2)–(4) (`main.tex` lines 182–191):
+- `arXiv:2506.16075v2`, Section 1, Definition 1.3(2)–(4) (`main.tex` lines 182–191):
   `IsGHStarClosed`, `IsGHStarOpen`, `gHStarClosure`, `gHStarInterior`, `IsHStarGClosed`,
   `IsHStarGOpen`, `IsRegularHStarOpen`, `IsRegularHStarClosed`.
-- `arXiv:2506.16075v1`, Section 1, Remark 1.4 (`main.tex` lines 192–209):
+- `arXiv:2506.16075v2`, Section 1, Remark 1.4 (`main.tex` lines 192–209):
   `IsHClosed.isHStarClosed`, `IsHStarClosed.isGHClosed`, `IsHStarClosed.isGHStarClosed`,
   `IsGHStarClosed.isRGHStarClosed`, `IsGHClosed.isRGHStarClosed`, `IsRGHClosed.isRGHStarClosed`.
-- `arXiv:2506.16075v1`, Section 4, Lemma 4.2 (`main.tex` lines 669–671):
+- `arXiv:2506.16075v2`, Section 4, Lemma 4.2 (`main.tex` lines 669–671):
   `isGHStarOpen_iff_forall_isClosed_subset`, `isHStarOpen_iff_forall_isClosed_subset`.
 -/
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: William De Deyn, Michael Herty, Giovanni
    Samaey, "Mean-Field Model for Two-Layer Neural Networks Trained with Consensus-Based
-   Optimization", arXiv:2511.21466 (v1), https://arxiv.org/abs/2511.21466. Original paper
+   Optimization", arXiv:2511.21466 (v3), https://arxiv.org/abs/2511.21466. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Data.Nat.Choose.Basic
 Formalization of Section 3.1 and Section 3.2 (risk functionals, loss functions, full-batch
 gradient descent, and minibatch stochastic gradient descent) of De Deyn, Herty, and Samaey,
 *Mean-Field Model for Two-Layer Neural Networks Trained with Consensus-Based Optimization*
-(`arXiv:2511.21466v1`). All results are proved under standard Lean axioms.
+(`arXiv:2511.21466v3`). All results are proved under standard Lean axioms.
 
 ## Main declarations
 

@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Self-Similar Comparison Principles and Monotonicity Bounds
 
 Formalization of the analytical comparison lemmas, barrier arguments, global monotonicity bounds,
-and pre-inflection velocity bounds in Section 3.2 of Nedeljkov and Ružičić (`arXiv:2508.12492v2`,
+and pre-inflection velocity bounds in Section 3.2 of Nedeljkov and Ružičić (`arXiv:2508.12492v1`,
 `Gravitational_collapse_HE_v2.tex` lines 782–1091):
 
 1. **Comparison principles and early-layer decay**:

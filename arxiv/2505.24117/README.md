@@ -1,5 +1,7 @@
 # Bounds on the Excess Minimum Risk via Generalized Information Divergence Measures
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the paper *"Bounds on the Excess Minimum Risk via Generalized Information Divergence Measures"* (`arXiv:2505.24117v1`) by Ananya Omanwar, Fady Alajaji, and Tamás Linder.
 
 ## Formalization Notes

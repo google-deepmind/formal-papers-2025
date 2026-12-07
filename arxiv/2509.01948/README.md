@@ -1,10 +1,12 @@
 # Formalization of *Borel Kernels in Borel Directed Graphs* (`arXiv:2509.01948`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Borel Kernels in Borel Directed Graphs*
 - **Author**: Ruijun Wang
-- **Source**: https://arxiv.org/abs/2509.01948 (`arXiv:2509.01948`, `math.LO`, staged revision dated `2026-10-07`)
+- **Source**: https://arxiv.org/abs/2509.01948 (`arXiv:2509.01948v3`, `math.LO`, staged revision dated `2026-10-07`)
 - **Copyright**: Copyright © 2025–2026 Ruijun Wang, retained under the license below.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — https://creativecommons.org/licenses/by/4.0/ (full legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Pursuant to Section 5 (*Disclaimer of Warranties and Limitation of Liability*) of `CC BY 4.0` (https://creativecommons.org/licenses/by/4.0/legalcode), the original work is licensed "as-is" and "as-available", without warranties or conditions of any kind.

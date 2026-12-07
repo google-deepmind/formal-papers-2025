@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Swantje Mahncke, Malte Ott, Lars C.
    Reining, Thomas S. A. Wallis, "Ideal Observer for Segmentation of Dead Leaves Images",
-   arXiv:2512.05539 (v1), https://arxiv.org/abs/2512.05539. Original paper copyright (c) 2026
+   arXiv:2512.05539 (v3), https://arxiv.org/abs/2512.05539. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,21 +22,21 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 
 Formalization of the closed-form radius antiderivative `b(r; x_{ij±})` in terms of the Clausen
 function `Cl_2` (`Real.multipleClausen [2]`), the constructive leaf probability formula
-(`\label{prop:constructive computation}`, `prior.tex:1320-1621`), the singleton integral before
-the first critical radius (`\label{cor:area before first cr}`, `prior.tex:1626-1648`), and the
-interval-sum and powerset-sum building blocks of `\label{alg:prior}` (`prior.tex:1657-1717`; the
+(Proposition 1, `prior.tex:900-1144`), the singleton integral before
+the first critical radius (Corollary 1, `prior.tex:1149-1171`), and the
+interval-sum and powerset-sum building blocks of Algorithm 2 (`prior.tex:1178-1240`; the
 recursive `algPrior` definition and end-to-end correctness theorem `algPrior_eq_unorderedPrior`
 live in `PosteriorIdealObserver.lean`) of Mahncke, Ott, Reining, and Wallis, *"Ideal Observer for
-Segmentation of Dead Leaves Images"* (`arXiv:2512.05539v1`), proved under standard Lean axioms.
+Segmentation of Dead Leaves Images"* (`arXiv:2512.05539v3`), proved under standard Lean axioms.
 
 ## Formalization notes
-* `prior.tex:1326, 1345, 1347-1353, 1604, 1613` & `\label{alg:prior}` (`prior.tex:1703, 1708`):
+* `prior.tex:906, 925, 931-937, 1126, 1136` & Algorithm 2 (`prior.tex:1226, 1231`):
   (a) factor `2 / ‖x_i - x_j‖` corrected to `1 / ‖x_i - x_j‖` in the last term of `b(r; x_{ij±})`;
   (b) singular-point indicator `δ_{v, r}` and boundary orientation `c_v` evaluated at an interior
   midpoint `r_{l+1/2} = (r_l + r_{l+1}) / 2` rather than the left endpoint `r_l`;
   (c) full-circle wrap term `2π m_l log(r_{l+1} / r_l)` retained in the interval sum rather than
   discarded via `mod 2π log(r_{l+1} / r_l)`.
-* `prior.tex:1627-1630`: upper limit of the pre-critical singleton integral clamped at `r_max`
+* `prior.tex:1150-1152`: upper limit of the pre-critical singleton integral clamped at `r_max`
   (`min(r_i^*, r_max)`).
 -/
 
@@ -102,8 +102,8 @@ private lemma hasDerivAt_multipleClausen_two {θ : ℝ} (hθ : θ ∈ Set.Ioo (0
   rwa [hval] at him
 
 /-- Closed-form radius antiderivative `b(r; x_{ij±})` of `(2 * r ^ (-3 : ℤ)) * A(x_{ij±}; r)`
-expressed via `Cl_2(2β_{ij}(r) + π)` (`\label{prop:constructive computation}`,
-`prior.tex:1341-1346`, with the factor `2 / ‖x_i - x_j‖` repaired to `1 / ‖x_i - x_j‖`). -/
+expressed via `Cl_2(2β_{ij}(r) + π)` (Proposition 1,
+`prior.tex:920-926`, with the factor `2 / ‖x_i - x_j‖` repaired to `1 / ‖x_i - x_j‖`). -/
 @[expose] noncomputable def leafAntideriv (x y : EuclideanSpace ℝ (Fin 2)) (isPos : Bool)
     (r : ℝ) : ℝ :=
   paperAngle x y * Real.log r -
@@ -159,8 +159,9 @@ private lemma hasDerivAt_clausen_log_part {x y : EuclideanSpace ℝ (Fin 2)} (hn
   have hsin_eq : 2 * |Real.sin ((2 * β + Real.pi) / 2)| = dist x y / r := by
     have harg : (2 * β + Real.pi) / 2 = β + Real.pi / 2 := by ring
     rw [harg, Real.sin_add_pi_div_two]
-    have hcos_eq : Real.cos β = dist x y / (2 * r) :=
-      Real.cos_arccos (by linarith [div_nonneg hd_pos.le (by positivity : 0 ≤ 2 * r)])
+    have hcos_eq : Real.cos β = dist x y / (2 * r) := by
+      rw [show β = halfChordAngle x y r from rfl, halfChordAngle_def]
+      exact Real.cos_arccos (by linarith [div_nonneg hd_pos.le (by positivity : 0 ≤ 2 * r)])
         ((div_le_one (by positivity)).mpr hlt.le)
     rw [abs_of_pos (by rw [hcos_eq]; positivity), hcos_eq]
     field_simp [hr.ne']
@@ -188,7 +189,9 @@ private lemma hasDerivAt_sine_part {x y : EuclideanSpace ℝ (Fin 2)} (hne : x �
     have hsc := Real.sin_sq_add_cos_sq β
     linarith
   have hsin_sq : Real.sin β ^ 2 = (4 * r ^ 2 - dist x y ^ 2) / (4 * r ^ 2) := by
-    have hsin : Real.sin β = Real.sqrt (1 - (dist x y / (2 * r)) ^ 2) := Real.sin_arccos _
+    have hsin : Real.sin β = Real.sqrt (1 - (dist x y / (2 * r)) ^ 2) := by
+      rw [show β = halfChordAngle x y r from rfl, halfChordAngle_def]
+      exact Real.sin_arccos _
     rw [hsin, Real.sq_sqrt (by
       have hle1 : (dist x y / (2 * r)) ^ 2 ≤ 1 := by
         rw [sq_le_one_iff_abs_le_one, abs_of_nonneg (div_nonneg dist_nonneg (by positivity))]
@@ -211,7 +214,7 @@ private lemma hasDerivAt_sine_part {x y : EuclideanSpace ℝ (Fin 2)} (hne : x �
 
 /-- Fundamental Theorem of Calculus derivative identity for `leafAntideriv`:
 `(d/dr) leafAntideriv x y isPos r = (2 * r ^ (-3 : ℤ)) * arcAreaAntideriv x y isPos r`
-for `x ≠ y`, `0 < r`, and `dist x y < 2 * r` (`prior.tex:1555-1614`). -/
+for `x ≠ y`, `0 < r`, and `dist x y < 2 * r` (`prior.tex:1078-1137`). -/
 theorem hasDerivAt_leafAntideriv {x y : EuclideanSpace ℝ (Fin 2)} (hne : x ≠ y)
     (isPos : Bool) {r : ℝ} (hr : 0 < r) (hlt : dist x y < 2 * r) :
     HasDerivAt (leafAntideriv x y isPos)
@@ -321,7 +324,7 @@ private lemma intervalIntegrable_two_zpow_neg_three_mul_arcAreaAntideriv_lp
   exact hcont.intervalIntegrable_of_Icc hle
 
 /-- Exact evaluation of `∫ r in r_l..r_r, (2 * r ^ (-3 : ℤ)) * arcAreaAntideriv x y isPos r`
-as `leafAntideriv x y isPos r_r - leafAntideriv x y isPos r_l` (`prior.tex:1326, 1555-1614`). -/
+as `leafAntideriv x y isPos r_r - leafAntideriv x y isPos r_l` (`prior.tex:906, 1078-1137`). -/
 theorem integral_two_zpow_neg_three_mul_arcAreaAntideriv_eq_sub
     {x y : EuclideanSpace ℝ (Fin 2)} (hne : x ≠ y) (isPos : Bool)
     {r_l r_r : ℝ} (hr_l : 0 < r_l) (hle : r_l ≤ r_r) (hd_le : dist x y ≤ 2 * r_l) :
@@ -335,7 +338,7 @@ theorem integral_two_zpow_neg_three_mul_arcAreaAntideriv_eq_sub
 
 end ClausenAntiderivative
 
-/-! ### Constructive leaf probability formula (`\label{prop:constructive computation}`) -/
+/-! ### Constructive leaf probability formula (Proposition 1) -/
 
 section ConstructiveLeafProbability
 
@@ -395,7 +398,7 @@ private lemma adj_sortedCriticalRadii_props {a : Finset (EuclideanSpace ℝ (Fin
      by dsimp [critRadLeft, critRadRight]; linarith⟩, hdisj⟩
 
 /-- Constructive closed-form evaluation of `inclusionProb env 0 a v` for a power-law disk dead
-leaves environment (`\label{prop:constructive computation}`, `prior.tex:1320-1346`, repaired with
+leaves environment (Proposition 1, `prior.tex:900-926`, repaired with
 midpoint indicators and explicit full-circle wrap logarithms). -/
 theorem inclusionProb_constructive
     {Ω : Type*} [MeasurableSpace Ω] (env : DeadLeavesEnvironment Ω)
@@ -439,8 +442,8 @@ theorem inclusionProb_constructive
       hne isPos hr_l_pos hadj_lt.le hd_l]
 
 /-- Constructive closed-form evaluation of `(env.measure (leafHitNonempty env.leaf 0 a)).toReal`
-for a power-law disk dead leaves environment (`\label{prop:constructive computation}`,
-`prior.tex:1347-1353`, repaired with midpoint indicators and explicit branch-wrap logarithms). -/
+for a power-law disk dead leaves environment (Proposition 1,
+`prior.tex:931-937`, repaired with midpoint indicators and explicit branch-wrap logarithms). -/
 theorem prob_leafHitNonempty_constructive
     {Ω : Type*} [MeasurableSpace Ω] (env : DeadLeavesEnvironment Ω)
     {rad : Ω → ℝ} {rMin rMax : ℝ} (hrMin : 0 < rMin) (hrlt : rMin < rMax)
@@ -484,7 +487,7 @@ theorem prob_leafHitNonempty_constructive
 
 end ConstructiveLeafProbability
 
-/-! ### Pre-critical singleton integral (`\label{cor:area before first cr}`) and `alg:prior` -/
+/-! ### Pre-critical singleton integral (Corollary 1) and Algorithm 2 -/
 
 section SingletonBeforeCriticalAndPriorAlg
 
@@ -550,7 +553,7 @@ private lemma intervalIntegral_finset_sum_lp {ι : Type*} (s : Finset ι)
       ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)]
 
 /-- Clamped first critical radius `min(r_max, min_{y ∈ a \ {x}} r^*_{xy})` for a pixel `x ∈ a`
-(`\label{cor:area before first cr}`, `prior.tex:1627-1630`, repaired by clamping at `r_max`). -/
+(Corollary 1, `prior.tex:1150-1152`, repaired by clamping at `r_max`). -/
 @[expose] noncomputable def firstCriticalRadius (a : Finset (EuclideanSpace ℝ (Fin 2)))
     (x : EuclideanSpace ℝ (Fin 2)) (rMax : ℝ) : ℝ :=
   (a.erase x).fold min rMax (fun y ↦ pairCriticalRadius x y)
@@ -601,7 +604,7 @@ lemma possiblePos_singleton_eq_closedBall {a : Finset (EuclideanSpace ℝ (Fin 2
         _ = dist p x + dist p y := by rw [dist_comm]
     linarith
 
-/-- Pre-critical singleton integral (`\label{cor:area before first cr}`, `prior.tex:1626-1648`,
+/-- Pre-critical singleton integral (Corollary 1, `prior.tex:1149-1171`,
 repaired with upper bound `min(r_i^*, r_max)`). -/
 theorem singleton_before_first_critical_radius_integral
     {Ω : Type*} [MeasurableSpace Ω] (env : DeadLeavesEnvironment Ω)
@@ -642,7 +645,7 @@ theorem singleton_before_first_critical_radius_integral
   ring
 
 /-- Non-empty leaf probability via inclusion-exclusion / partition sum over non-empty subsets
-`\sum_{v ∈ P(a) \ {∅}} P(L_a = v)` (`\label{alg:prior}`, `prior.tex:1662, 1713`). -/
+`\sum_{v ∈ P(a) \ {∅}} P(L_a = v)` (Algorithm 2, `prior.tex:1185, 1236`). -/
 theorem prob_leafHitNonempty_eq_sum_powerset_erase_empty
     {Ω : Type*} [MeasurableSpace Ω] (env : DeadLeavesEnvironment Ω)
     (a : Finset (EuclideanSpace ℝ (Fin 2))) :
@@ -681,10 +684,10 @@ theorem prob_leafHitNonempty_eq_sum_powerset_erase_empty
     (fun v _ ↦ measurableSet_leafHitEq hm_leaf0 a v),
     ENNReal.toReal_sum (fun v _ ↦ measure_ne_top env.measure _)]
 
-/-- Unreduced critical-radius interval contribution in `\label{alg:prior}` (`prior.tex:1699-1708`):
+/-- Unreduced critical-radius interval contribution in Algorithm 2 (`prior.tex:1222-1231`):
 the exact interval integral of `2 * r ^ (-3 : ℤ) * volume.real (possiblePos a v r)` on `(r_l, r_r)`
 equals the sum of antiderivative differences plus the explicit full-circle branch-wrap term
-`2π m_l log(r_r / r_l)` (which `prior.tex:1708` erroneously reduced modulo `2π log(r_r / r_l)`). -/
+`2π m_l log(r_r / r_l)` (which `prior.tex:1231` erroneously reduced modulo `2π log(r_r / r_l)`). -/
 theorem interval_integral_possiblePos_eq_antideriv_sum_add_wrap
     {a v : Finset (EuclideanSpace ℝ (Fin 2))} (hv : v.Nonempty) (hva : v ⊆ a)
     {rMin rMax : ℝ} (hrMin : 0 < rMin) (hrlt : rMin < rMax)

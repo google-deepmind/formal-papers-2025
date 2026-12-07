@@ -26,7 +26,7 @@ import TauCeti.MeasureTheory.Measure.Lebesgue.Basic
 
 Formalization in Lean 4 under standard Lean axioms of the conditional-origin formulation of
 the Ornstein--Uhlenbeck reverse diffusion drift (`reverse_diff.tex`,
-Section 4.1, ):
+Section 4.1, lines 660--770):
 
 1. The expected initial position $\overline{\mathbf{x}}_0(x, t)$ (`ouExpectedOrigin`), its
    Bayes conditional-expectation characterization (`condExp_fst_ouJointLaw`), and the score
@@ -54,18 +54,16 @@ Section 4.1, ):
 ## Source correspondence
 
 `reverse_diff.tex`:
-* :
-  `\eqref{eq:rev_dynam}`, `\eqref{eq:exp_x0}`--`\eqref{eq:reverse_SDE_alternative_form}`,
-  , ,
-  `\eqref{eq:reverse_SDE_alternative1}`--`\eqref{eq:reverse_SDE_alternative2}`,
-  `\eqref{eq:reverse_SDE_simplified}`, `\eqref{eq:reverse_SDE_t0}`.
+* Section 4.1 (Explicit reverse SDE):
+  Eq. (4.1), Eq. (4.2)--Eq. (4.6), Lemma 4.1, Proposition 4.2,
+  Remark 5 (Eq. (4.10)--Eq. (4.11)), Remark 4 (Eq. (4.7), Eq. (4.8)).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -90,13 +88,15 @@ def ouExpectedOrigin {d : ℕ} (μ₀ : Measure (Euc(d))) (t : ℝ) (x : Euc(d))
 /-- Definitional unfolding of `ouExpectedOrigin`. -/
 theorem ouExpectedOrigin_def {d : ℕ} (μ₀ : Measure (Euc(d))) (t : ℝ) :
     ouExpectedOrigin μ₀ t = fun x ↦
-      (ouForwardDensity μ₀ t x)⁻¹ • ∫ y : Euc(d), ouTransitionDensity t y x • y ∂μ₀ := rfl
+      (ouForwardDensity μ₀ t x)⁻¹ • ∫ y : Euc(d), ouTransitionDensity t y x • y ∂μ₀ := by
+  unfold ouExpectedOrigin; rfl
 
 /-- Pointwise evaluation of `ouExpectedOrigin`. -/
 @[simp, grind =]
 theorem ouExpectedOrigin_apply {d : ℕ} (μ₀ : Measure (Euc(d))) (t : ℝ) (x : Euc(d)) :
     ouExpectedOrigin μ₀ t x =
-      (ouForwardDensity μ₀ t x)⁻¹ • ∫ y : Euc(d), ouTransitionDensity t y x • y ∂μ₀ := rfl
+      (ouForwardDensity μ₀ t x)⁻¹ • ∫ y : Euc(d), ouTransitionDensity t y x • y ∂μ₀ := by
+  unfold ouExpectedOrigin; rfl
 
 private lemma norm_exp_neg_half_sq_mul_le (u : ℝ) :
     u * Real.exp (-u ^ 2 / 2) ≤ 1 := by
@@ -202,7 +202,7 @@ theorem measurable_ouExpectedOrigin {d : ℕ} (μ₀ : Measure (Euc(d))) [IsFini
   exact ((continuous_ouForwardDensity μ₀ ht).measurable.inv).smul
     (continuous_integral_ouTransitionDensity_smul_id μ₀ ht).measurable
 
-/-- Explicit density integral formula (`\eqref{eq:exp_x0_explicit}`) when `μ₀` has Lebesgue density
+/-- Explicit density integral formula (Eq. (4.3)) when `μ₀` has Lebesgue density
 `ρ₀ ≥ 0`. -/
 theorem ouExpectedOrigin_withDensity {d : ℕ} {ρ₀ : Euc(d) → ℝ} (hρ₀_m : Measurable ρ₀)
     (hρ₀_nn : ∀ y, 0 ≤ ρ₀ y) (t : ℝ) (x : Euc(d)) :
@@ -247,8 +247,10 @@ theorem setIntegral_fst_ouJointLaw_eq_ouExpectedOrigin {d : ℕ} (μ₀ : Measur
     simpa only [Function.id_comp] using hid
   have hlhs : ∫ p in Prod.snd ⁻¹' A, p.1 ∂(ouJointLaw μ₀ t) =
       ∫ y : Euc(d), ∫ x in A, ouTransitionDensity t y x • y ∂volume ∂μ₀ := by
-    rw [hpre, ouJointLaw_def, Measure.setIntegral_compProd MeasurableSet.univ hA
-      hint_fst.integrableOn, Measure.restrict_univ]
+    rw [hpre]
+    rw [ouJointLaw_def] at hint_fst ⊢
+    rw [Measure.setIntegral_compProd MeasurableSet.univ hA hint_fst.integrableOn,
+      Measure.restrict_univ]
     refine integral_congr_ae (.of_forall fun y ↦ ?_)
     dsimp only
     rw [ouTransitionKernel_of_nonneg ht.le,
@@ -282,7 +284,7 @@ theorem setIntegral_fst_ouJointLaw_eq_ouExpectedOrigin {d : ℕ} (μ₀ : Measur
     · simp [hx]
   exact hlhs.trans (hswap.trans hrhs.symm)
 
-/-- **Conditional expectation characterization (`\eqref{eq:exp_x0}`)** of `ouExpectedOrigin`:
+/-- **Conditional expectation characterization (Eq. (4.2))** of `ouExpectedOrigin`:
 under `ouJointLaw μ₀ t`, $\mathbb{E}[X_0 \mid X_t] = \overline{\mathbf{x}}_0(X_t, t)$ almost
 surely. -/
 theorem condExp_fst_ouJointLaw {d : ℕ} (μ₀ : Measure (Euc(d))) [IsProbabilityMeasure μ₀]
@@ -405,7 +407,7 @@ theorem eucGrad_ouForwardDensity_eq {d : ℕ} (μ₀ : Measure (Euc(d))) [IsFini
     RCLike.conj_to_real, RCLike.conj_to_real]
   ring
 
-/-- **Score identity (`Lemma \ref{lem:x_hat}`, `\eqref{eq:exp_grad_ln_rho}`)**:
+/-- **Score identity (Lemma 4.1, Eq. (4.4))**:
 for any probability law `μ₀`, `t > 0`, and `x : Euc(d)`,
 $$\nabla_x \log \rho(x, t) = \frac{\mathrm{e}^{-t}\,\overline{\mathbf{x}}_0(x, t) - x}
 {1 - \mathrm{e}^{-2t}}.$$ -/
@@ -420,30 +422,32 @@ theorem eucGrad_log_ouForwardDensity_eq {d : ℕ} (μ₀ : Measure (Euc(d)))
     ← smul_smul, smul_sub, smul_smul, smul_smul, inv_mul_cancel₀ hpos.ne', one_smul,
     ouExpectedOrigin_apply, smul_smul, mul_comm (ouForwardDensity μ₀ t x)⁻¹]
 
-/-- Reverse SDE drift $x + 2\,\nabla_x \log \rho(x, T_* - s)$ from `\eqref{eq:rev_dynam}`. -/
+/-- Reverse SDE drift $x + 2\,\nabla_x \log \rho(x, T_* - s)$ from Eq. (4.1). -/
 def ouReverseDrift {d : ℕ} (μ₀ : Measure (Euc(d))) (T_star s : ℝ) (x : Euc(d)) : Euc(d) :=
   x + (2 : ℝ) • eucGrad (fun z ↦ Real.log (ouForwardDensity μ₀ (T_star - s) z)) x
 
 /-- Definitional unfolding of `ouReverseDrift`. -/
 theorem ouReverseDrift_def {d : ℕ} (μ₀ : Measure (Euc(d))) (T_star s : ℝ) :
     ouReverseDrift μ₀ T_star s = fun x ↦
-      x + (2 : ℝ) • eucGrad (fun z ↦ Real.log (ouForwardDensity μ₀ (T_star - s) z)) x := rfl
+      x + (2 : ℝ) • eucGrad (fun z ↦ Real.log (ouForwardDensity μ₀ (T_star - s) z)) x := by
+  unfold ouReverseDrift; rfl
 
 /-- Pointwise evaluation of `ouReverseDrift`. -/
 @[simp, grind =]
 theorem ouReverseDrift_apply {d : ℕ} (μ₀ : Measure (Euc(d))) (T_star s : ℝ) (x : Euc(d)) :
     ouReverseDrift μ₀ T_star s x =
-      x + (2 : ℝ) • eucGrad (fun z ↦ Real.log (ouForwardDensity μ₀ (T_star - s) z)) x := rfl
+      x + (2 : ℝ) • eucGrad (fun z ↦ Real.log (ouForwardDensity μ₀ (T_star - s) z)) x := by
+  unfold ouReverseDrift; rfl
 
-/-- Connection between `ouReverseDrift` and `reverseGenerator` (`\eqref{eq:R}`,
-`\eqref{eq:rev_dynam}`). -/
+/-- Connection between `ouReverseDrift` and `reverseGenerator` (Eq. (2.35), Eq. (4.1)). -/
 theorem reverseGenerator_ouForwardDensity_eq {d : ℕ} (μ₀ : Measure (Euc(d))) (T_star : ℝ)
     (φ : Euc(d) → ℝ) (s : ℝ) (x : Euc(d)) :
     reverseGenerator (fun y t ↦ ouForwardDensity μ₀ t y) T_star φ s x =
-      ⟪ouReverseDrift μ₀ T_star s x, eucGrad φ x⟫ + eucLaplacian φ x := rfl
+      ⟪ouReverseDrift μ₀ T_star s x, eucGrad φ x⟫ + eucLaplacian φ x := by
+  rw [reverseGenerator_apply, ouReverseDrift_apply]
 
-/-- **Explicit score form of the reverse drift (`Proposition \ref{prop:xhat_dynam}`,
-`\eqref{eq:reverse_SDE_alternative_form}`)**: for $s < T_*$ and $t = T_* - s$,
+/-- **Explicit score form of the reverse drift (Proposition 4.2, Eq. (4.6))**:
+for $s < T_*$ and $t = T_* - s$,
 $$x + 2\,\nabla_x \log \rho(x, t) =
 x + \frac{2}{1 - \mathrm{e}^{-2t}}\left(\mathrm{e}^{-t}\,\overline{\mathbf{x}}_0(x, t) - x\right).$$
 -/
@@ -455,7 +459,7 @@ theorem ouReverseDrift_eq_expectedOrigin {d : ℕ} (μ₀ : Measure (Euc(d)))
   rw [ouReverseDrift_apply, eucGrad_log_ouForwardDensity_eq μ₀ (sub_pos.mpr hs) x, smul_smul,
     div_eq_mul_inv]
 
-/-- First hyperbolic form (`\eqref{eq:reverse_SDE_alternative1}`) of the reverse drift for $t > 0$:
+/-- First hyperbolic form (Eq. (4.10)) of the reverse drift for $t > 0$:
 $x + \frac{2}{1 - \mathrm{e}^{-2t}}(\mathrm{e}^{-t}\overline{x}_0 - x)
 = \frac{1}{\tanh t}\left(\frac{\overline{x}_0}{\cosh t} - x\right)$. -/
 theorem reverseDrift_eq_tanh_cosh {d : ℕ} {t : ℝ} (ht : 0 < t) (xbar₀ x : Euc(d)) :
@@ -499,7 +503,7 @@ theorem reverseDrift_eq_tanh_cosh {d : ℕ} {t : ℝ} (ht : 0 < t) (xbar₀ x : 
     _ = ((Real.tanh t)⁻¹ * (Real.cosh t)⁻¹) • xbar₀ - (Real.tanh t)⁻¹ • x := by
         rw [hc1, hc2, neg_smul, sub_eq_add_neg]
 
-/-- Second hyperbolic form (`\eqref{eq:reverse_SDE_alternative2}`) of the reverse drift for $t > 0$:
+/-- Second hyperbolic form (Eq. (4.11)) of the reverse drift for $t > 0$:
 $x + \frac{2}{1 - \mathrm{e}^{-2t}}(\mathrm{e}^{-t}\overline{x}_0 - x)
 = -\tanh(t/2)\,x + \mathrm{csch}(t)\,(\overline{x}_0 - x)$. -/
 theorem reverseDrift_eq_tanh_half_csch {d : ℕ} {t : ℝ} (ht : 0 < t) (xbar₀ x : Euc(d)) :
@@ -546,7 +550,7 @@ theorem reverseDrift_eq_tanh_half_csch {d : ℕ} {t : ℝ} (ht : 0 < t) (xbar₀
     _ = (-Real.tanh (t / 2)) • x + ((Real.sinh t)⁻¹ • xbar₀ - (Real.sinh t)⁻¹ • x) := by
         rw [sub_smul]; abel
 
-/-- First hyperbolic form of `ouReverseDrift` (`\eqref{eq:reverse_SDE_alternative1}`). -/
+/-- First hyperbolic form of `ouReverseDrift` (Eq. (4.10)). -/
 theorem ouReverseDrift_eq_tanh_cosh {d : ℕ} (μ₀ : Measure (Euc(d))) [IsProbabilityMeasure μ₀]
     {T_star s : ℝ} (hs : s < T_star) (x : Euc(d)) :
     ouReverseDrift μ₀ T_star s x = (Real.tanh (T_star - s))⁻¹ •
@@ -554,7 +558,7 @@ theorem ouReverseDrift_eq_tanh_cosh {d : ℕ} (μ₀ : Measure (Euc(d))) [IsProb
   rw [ouReverseDrift_eq_expectedOrigin μ₀ hs x, ouVariance_apply]
   exact reverseDrift_eq_tanh_cosh (sub_pos.mpr hs) _ x
 
-/-- Second hyperbolic form of `ouReverseDrift` (`\eqref{eq:reverse_SDE_alternative2}`). -/
+/-- Second hyperbolic form of `ouReverseDrift` (Eq. (4.11)). -/
 theorem ouReverseDrift_eq_tanh_half_csch {d : ℕ} (μ₀ : Measure (Euc(d)))
     [IsProbabilityMeasure μ₀] {T_star s : ℝ} (hs : s < T_star) (x : Euc(d)) :
     ouReverseDrift μ₀ T_star s x =
@@ -570,14 +574,16 @@ def reverseDriftOfOrigin {d : ℕ} (t : ℝ) (xbar₀ x : Euc(d)) : Euc(d) :=
 
 /-- Definitional unfolding of `reverseDriftOfOrigin`. -/
 theorem reverseDriftOfOrigin_def {d : ℕ} (t : ℝ) (xbar₀ x : Euc(d)) :
-    reverseDriftOfOrigin t xbar₀ x = x + (2 / ouVariance t) • (Real.exp (-t) • xbar₀ - x) := rfl
+    reverseDriftOfOrigin t xbar₀ x = x + (2 / ouVariance t) • (Real.exp (-t) • xbar₀ - x) := by
+  unfold reverseDriftOfOrigin; rfl
 
 /-- Pointwise evaluation of `reverseDriftOfOrigin`. -/
 @[simp, grind =]
 theorem reverseDriftOfOrigin_apply {d : ℕ} (t : ℝ) (xbar₀ x : Euc(d)) :
-    reverseDriftOfOrigin t xbar₀ x = x + (2 / ouVariance t) • (Real.exp (-t) • xbar₀ - x) := rfl
+    reverseDriftOfOrigin t xbar₀ x = x + (2 / ouVariance t) • (Real.exp (-t) • xbar₀ - x) := by
+  unfold reverseDriftOfOrigin; rfl
 
-/-- **Large-$t$ asymptotic (`\eqref{eq:reverse_SDE_simplified}`)**: as $t = T_* - s \to +\infty$,
+/-- **Large-$t$ asymptotic (Eq. (4.7))**: as $t = T_* - s \to +\infty$,
 $x + \frac{2}{1 - \mathrm{e}^{-2t}}(\mathrm{e}^{-t}\overline{x}_0 - x) \to -x$. -/
 theorem tendsto_reverseDriftOfOrigin_atTop {d : ℕ} (xbar₀ x : Euc(d)) :
     Tendsto (fun t ↦ reverseDriftOfOrigin t xbar₀ x) atTop (𝓝 (-x)) := by
@@ -652,7 +658,7 @@ private lemma sinh_sub_self_le {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
         mul_le_mul_of_nonneg_left hc_bnd.2 ht0
     _ = (9 / 8 : ℝ) * t ^ 3 := by ring
 
-/-- **Small-$t$ asymptotic (`\eqref{eq:reverse_SDE_t0}`)**: as $t = T_* - s \to 0^+$,
+/-- **Small-$t$ asymptotic (Eq. (4.8))**: as $t = T_* - s \to 0^+$,
 $x + \frac{2}{1 - \mathrm{e}^{-2t}}(\mathrm{e}^{-t}\overline{x}_0 - x) -
 \frac{1}{t}(\overline{x}_0 - x) \to 0$. -/
 theorem tendsto_reverseDriftOfOrigin_sub_inv_mul {d : ℕ} (xbar₀ x : Euc(d)) :

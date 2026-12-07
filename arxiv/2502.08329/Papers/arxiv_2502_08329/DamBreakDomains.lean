@@ -38,7 +38,7 @@ dissipation and shallow water flow -- the dam-break problem* (`arXiv:2502.08329`
 ## Source correspondence
 
 Compiled source: `shallow_variable_2.tex` (`arXiv:2502.08329`).
-* Section 5, regularized energy rate (`\label{E}`, lines 980–1007):
+* Section 5, regularized energy rate (Eq. (18), `shallow_variable_2.tex:980-1007`):
   `swEnergyFlux_vacuum`, `tendsto_dam_total_shockEnergyProduction`.
 * Section 5, Theorem 5.1 domain compactness & minimizers (lines 1123–1226):
   `branchOneDomain_nonempty_iff`, `criticalJumpDepth_mem_branchOneDomain`,

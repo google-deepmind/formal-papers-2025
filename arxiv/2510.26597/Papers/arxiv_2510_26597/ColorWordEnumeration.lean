@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: El-Mehdi Mehiri, "Bijections Between
    Smirnov Words and Hamiltonian Cycles in Complete Multipartite Graphs", arXiv:2510.26597,
-   https://arxiv.org/abs/2510.26597v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2510.26597v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of Section 3 (`lem:rec`, `lem:symmetry`, `th:closed`), Section 6.1
 (`eq:IE-nonuniform`), and Table 1 (`tab:first_values_S`) of El-Mehdi Mehiri, *Bijections Between
-Smirnov Words and Hamiltonian Cycles in Complete Multipartite Graphs* (`arXiv:2510.26597v1`),
+Smirnov Words and Hamiltonian Cycles in Complete Multipartite Graphs* (`arXiv:2510.26597v2`),
 together with the Laguerre-Laplace polynomial identification and exact integer list evaluation.
 
 ## Main declarations
@@ -63,7 +63,7 @@ together with the Laguerre-Laplace polynomial identification and exact integer l
 
 ## Formalization Notes
 
-In `arXiv:2510.26597v1`, Theorem 1 only assumes `a_i ≥ 0` rather than
+In `arXiv:2510.26597v2`, Theorem 1 only assumes `a_i ≥ 0` rather than
 `a_i ≥ 1`: when some non-endpoint color has `a_i = 0`, the upper limit `a_i - 1 = -1` under
 standard mathematical convention makes the literal sum in Eq. (3) empty (`0`), whereas
 `F_m(a_1, ..., a_m; s → r)` can be nonzero (`th_closed_zero_count_counterexample` at `m = 3`,

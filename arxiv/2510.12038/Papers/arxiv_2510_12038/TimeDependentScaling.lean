@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-Pierre Fouque, Tomoyuki Ichiba, Ka Lok
-   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v1),
+   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v2),
    https://arxiv.org/abs/2510.12038. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Topology.ContinuousMap.ZeroAtInfty.Basic
 # Hyperbolic Scaling Limit for Time-Dependent Quantum Walks
 
 This file formalizes the continuous-time hyperbolic scaling limit of Section 5.3.1 of
-`arXiv:2510.12038v1` for discrete-time quantum walks driven by time-dependent rotation coins
+`arXiv:2510.12038v2` for discrete-time quantum walks driven by time-dependent rotation coins
 `exp(i ε λ(ε j) σ₁)` with continuous non-negative rate `λ : ℝ≥0 → ℝ`. Because
 `ψ_n = W_n ⋯ W_1 ψ_0` reverses the time order of the step coins, the limiting Feynman expectation
 `timeInhomScalingSol` is driven by an inhomogeneous càdlàg Poisson process `N` with the
@@ -49,7 +49,7 @@ time-reversed intensity `s ↦ λ(t - s)` on `[0, t]`.
 
 ## Source correspondence
 
-Formalizes the scaling-limit corollary in Section 5.3.1 of `arXiv:2510.12038v1`:
+Formalizes the scaling-limit corollary in Section 5.3.1 of `arXiv:2510.12038v2`:
 * Section 5.3.1, Corollary (`Section5.tex` lines 236–245): `timeInhomScalingSol`,
   `tendsto_timeInhom_scaling_limit`, `tendsto_timeInhomRot_scaling_limit`.
 

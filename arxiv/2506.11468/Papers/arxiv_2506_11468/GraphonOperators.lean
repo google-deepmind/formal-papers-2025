@@ -60,15 +60,16 @@ nonzero-sum differential game between two graphon teams (`arXiv:2506.11468v1`):
 ## Source correspondence
 
 Cites `LQSNDGBGFT.tex` (`arXiv:2506.11468v1`):
-* `\label{graphonoperator}`: `SignedGraphon`, `graphonOp`, `coeFn_graphonOp`,
+* Eq. (2) (`LQSNDGBGFT.tex:120–122`): `SignedGraphon`, `graphonOp`, `coeFn_graphonOp`,
   `isSelfAdjoint_graphonOp`, `isCompactOperator_graphonOp`, `norm_graphonOp_le_one`,
   `meanGraphonOp`, `coeFn_meanGraphonOp`.
-* `\label{4-2}`, `\label{4-3}`: `TeamGameParams`, `driftOp`, `controlOp₁`, `controlOp₂`,
-  `noiseOp`, `jointBasis`, `sqrtDiagOp`, `diagCovOp`, `jointSqrtCovOp`, `jointCovOp`.
+* Eq. (3), Eq. (4) (`LQSNDGBGFT.tex:126–179`): `TeamGameParams`, `driftOp`, `controlOp₁`,
+  `controlOp₂`, `noiseOp`, `jointBasis`, `sqrtDiagOp`, `diagCovOp`, `jointSqrtCovOp`,
+  `jointCovOp`.
 
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -110,7 +111,8 @@ section SignedGraphons
 
 /-- A signed graphon on `[0, 1]` is a symmetric, jointly measurable kernel taking values in
 `[-1, 1]`, extending `TauCeti.DenseGraphLimits.SymmKernel`. -/
-structure SignedGraphon extends TauCeti.DenseGraphLimits.SymmKernel I (volume : Measure I) where
+structure SignedGraphon extends
+    TauCeti.DenseGraphLimits.SymmKernel I (volume : Measure I) where
   /-- Pointwise range constraint `M(α, β) ∈ [-1, 1]`. -/
   memIcc' : ∀ x y : I, toFun x y ∈ Set.Icc (-1 : ℝ) 1
 
@@ -148,6 +150,7 @@ theorem abs_le_one (M : SignedGraphon) (x y : I) : |M x y| ≤ 1 := abs_le.mpr (
 end SignedGraphon
 
 /-- Constant signed graphon taking the value `c ∈ [-1, 1]` everywhere. -/
+@[expose]
 def constSignedGraphon (c : ℝ) (hc : c ∈ Set.Icc (-1 : ℝ) 1) : SignedGraphon where
   toFun _ _ := c; symm' _ _ := rfl; meas' := measurable_const
   bdd' := ⟨1, fun _ _ ↦ abs_le.mpr hc⟩; memIcc' _ _ := hc
@@ -157,18 +160,19 @@ theorem constSignedGraphon_apply (c : ℝ) (hc : c ∈ Set.Icc (-1 : ℝ) 1) (x 
     constSignedGraphon c hc x y = c := rfl
 
 /-- The constant-one mean graphon `M̄(α, β) = 1`. -/
-def meanGraphon : SignedGraphon := constSignedGraphon 1 ⟨by norm_num, le_rfl⟩
+@[expose] def meanGraphon : SignedGraphon := constSignedGraphon 1 ⟨by norm_num, le_rfl⟩
 
 @[simp, grind =]
 theorem meanGraphon_apply (x y : I) : meanGraphon x y = 1 := rfl
 
 /-- The identically zero signed graphon. -/
-def zeroSignedGraphon : SignedGraphon := constSignedGraphon 0 ⟨by norm_num, by norm_num⟩
+@[expose] def zeroSignedGraphon : SignedGraphon := constSignedGraphon 0 ⟨by norm_num, by norm_num⟩
 
 @[simp, grind =]
 theorem zeroSignedGraphon_apply (x y : I) : zeroSignedGraphon x y = 0 := rfl
 
 /-- Every `[0, 1]`-valued graphon embeds into `SignedGraphon`. -/
+@[expose]
 def ofGraphon (W : TauCeti.DenseGraphLimits.Graphon I (volume : Measure I)) : SignedGraphon where
   toSymmKernel := W.toSymmKernel
   memIcc' x y := ⟨(by norm_num : (-1 : ℝ) ≤ 0).trans (W.nonneg x y), W.le_one x y⟩
@@ -191,6 +195,7 @@ theorem isRegularKernelLp_signedGraphon (M : SignedGraphon) :
 
 /-- The bounded integral operator `T_M : L²([0, 1]) →L[ℝ] L²([0, 1])` associated with a signed
 graphon `M`, acting by `(T_M φ)(α) = ∫ β, M α β * φ β`. -/
+@[expose]
 def graphonOp (M : SignedGraphon) : TeamSpace →L[ℝ] TeamSpace :=
   regularKernelCLM (fun x y : I ↦ M x y) 2 (isRegularKernelLp_signedGraphon M)
 
@@ -253,7 +258,7 @@ theorem norm_graphonOp_le_one (M : SignedGraphon) : ‖graphonOp M‖ ≤ 1 := b
     (hconst_le.le.trans hL1_le_L2)
 
 /-- The mean-field averaging operator `M̄ : L²([0, 1]) →L[ℝ] L²([0, 1])`. -/
-def meanGraphonOp : TeamSpace →L[ℝ] TeamSpace := graphonOp meanGraphon
+@[expose] def meanGraphonOp : TeamSpace →L[ℝ] TeamSpace := graphonOp meanGraphon
 
 theorem meanGraphonOp_def : meanGraphonOp = graphonOp meanGraphon := rfl
 
@@ -330,66 +335,78 @@ structure TeamGameParams where
 
 /-- Standard well-posedness and convexity parameter regime: `T > 0`, `Q̄ᵢ ≥ 0`, `Q̄ᵢf ≥ 0`,
 and `Rᵢᵢ > 0` for `i = 1, 2`. -/
-def TeamGameParams.IsStandard (P : TeamGameParams) : Prop :=
+@[expose] def TeamGameParams.IsStandard (P : TeamGameParams) : Prop :=
   0 < P.T ∧ 0 ≤ P.Qbar₁ ∧ 0 ≤ P.Qbar₂ ∧ 0 ≤ P.Qbar₁f ∧ 0 ≤ P.Qbar₂f ∧ 0 < P.R₁₁ ∧ 0 < P.R₂₂
 
 theorem TeamGameParams.isStandard_def (P : TeamGameParams) :
     P.IsStandard = (0 < P.T ∧ 0 ≤ P.Qbar₁ ∧ 0 ≤ P.Qbar₂ ∧ 0 ≤ P.Qbar₁f ∧
       0 ≤ P.Qbar₂f ∧ 0 < P.R₁₁ ∧ 0 < P.R₂₂) := rfl
 
-@[simp, grind =]
+@[grind =]
 theorem TeamGameParams.isStandard_iff (P : TeamGameParams) :
     P.IsStandard ↔ 0 < P.T ∧ 0 ≤ P.Qbar₁ ∧ 0 ≤ P.Qbar₂ ∧ 0 ≤ P.Qbar₁f ∧
       0 ≤ P.Qbar₂f ∧ 0 < P.R₁₁ ∧ 0 < P.R₂₂ := Iff.rfl
 
 /-- Diagonal intra-team drift operator `A₁ I + D₁ M₁` for team 1. -/
+@[expose]
 def teamDriftOp₁ (P : TeamGameParams) : TeamSpace →L[ℝ] TeamSpace :=
   P.A₁ • ContinuousLinearMap.id ℝ TeamSpace + P.D₁ • graphonOp P.M₁
 
 /-- Diagonal intra-team drift operator `A₂ I + D₂ M₂` for team 2. -/
+@[expose]
 def teamDriftOp₂ (P : TeamGameParams) : TeamSpace →L[ℝ] TeamSpace :=
   P.A₂ • ContinuousLinearMap.id ℝ TeamSpace + P.D₂ • graphonOp P.M₂
 
 /-- Coupled `2 × 2` drift operator `A_ε = [[A₁ I + D₁ M₁, ε F₁ M̄], [ε F₂ M̄, A₂ I + D₂ M₂]]`
 on `JointStateSpace`. -/
+@[expose]
 def driftOp (P : TeamGameParams) (ε : ℝ) : JointStateSpace →L[ℝ] JointStateSpace :=
   blockOp (teamDriftOp₁ P) ((ε * P.F₁) • meanGraphonOp)
     ((ε * P.F₂) • meanGraphonOp) (teamDriftOp₂ P)
 
 /-- Team 1 control input operator `B₁ ι₁ : TeamSpace →L[ℝ] JointStateSpace`. -/
+@[expose]
 def controlOp₁ (P : TeamGameParams) : TeamSpace →L[ℝ] JointStateSpace :=
   P.B₁ • WithLp.inlL 2 ℝ TeamSpace TeamSpace
 
 /-- Team 2 control input operator `B₂ ι₂ : TeamSpace →L[ℝ] JointStateSpace`. -/
+@[expose]
 def controlOp₂ (P : TeamGameParams) : TeamSpace →L[ℝ] JointStateSpace :=
   P.B₂ • WithLp.inrL 2 ℝ TeamSpace TeamSpace
 
 /-- Joint noise dispersion operator `Σ = diag(σ₁ I, σ₂ I)` on `JointStateSpace`. -/
+@[expose]
 def noiseOp (P : TeamGameParams) : JointStateSpace →L[ℝ] JointStateSpace :=
   blockOp (P.σ₁ • ContinuousLinearMap.id ℝ TeamSpace) 0
     0 (P.σ₂ • ContinuousLinearMap.id ℝ TeamSpace)
 
 /-- Team 1 tracking operator `I - Γ₁ M₁` on `TeamSpace`. -/
+@[expose]
 def trackingOp₁ (P : TeamGameParams) : TeamSpace →L[ℝ] TeamSpace :=
   ContinuousLinearMap.id ℝ TeamSpace - P.Γ₁ • graphonOp P.M₁
 
 /-- Team 2 tracking operator `I - Γ₂ M₂` on `TeamSpace`. -/
+@[expose]
 def trackingOp₂ (P : TeamGameParams) : TeamSpace →L[ℝ] TeamSpace :=
   ContinuousLinearMap.id ℝ TeamSpace - P.Γ₂ • graphonOp P.M₂
 
 /-- Team 1 running state cost operator `(1/2) Q̄₁ ((I - Γ₁ M₁)² ⊕ 0)` on `JointStateSpace`. -/
+@[expose]
 def stateCostOp₁ (P : TeamGameParams) : JointStateSpace →L[ℝ] JointStateSpace :=
   blockOp (((1 / 2 : ℝ) * P.Qbar₁) • (trackingOp₁ P ∘L trackingOp₁ P)) 0 0 0
 
 /-- Team 2 running state cost operator `(1/2) Q̄₂ (0 ⊕ (I - Γ₂ M₂)²)` on `JointStateSpace`. -/
+@[expose]
 def stateCostOp₂ (P : TeamGameParams) : JointStateSpace →L[ℝ] JointStateSpace :=
   blockOp 0 0 0 (((1 / 2 : ℝ) * P.Qbar₂) • (trackingOp₂ P ∘L trackingOp₂ P))
 
 /-- Team 1 terminal state cost operator `(1/2) Q̄₁f (I ⊕ 0)` on `JointStateSpace`. -/
+@[expose]
 def termCostOp₁ (P : TeamGameParams) : JointStateSpace →L[ℝ] JointStateSpace :=
   blockOp (((1 / 2 : ℝ) * P.Qbar₁f) • ContinuousLinearMap.id ℝ TeamSpace) 0 0 0
 
 /-- Team 2 terminal state cost operator `(1/2) Q̄₂f (0 ⊕ I)` on `JointStateSpace`. -/
+@[expose]
 def termCostOp₂ (P : TeamGameParams) : JointStateSpace →L[ℝ] JointStateSpace :=
   blockOp 0 0 0 (((1 / 2 : ℝ) * P.Qbar₂f) • ContinuousLinearMap.id ℝ TeamSpace)
 
@@ -679,6 +696,7 @@ theorem memℓp_sqrt_smul {κ : Type*} (e : HilbertBasis κ ℝ TeamSpace) {lam 
 
 /-- Diagonal Hilbert–Schmidt square-root operator `Q^{1/2}` on `TeamSpace` mapping
 `e k ↦ √(lam k) • e k` for nonnegative summable eigenvalues `lam`. -/
+@[expose]
 def sqrtDiagOp {κ : Type*} (e : HilbertBasis κ ℝ TeamSpace) {lam : κ → ℝ}
     (hlam_nn : ∀ k, 0 ≤ lam k) (hlam_sum : Summable lam) : TeamSpace →L[ℝ] TeamSpace :=
   e.columnOperator ⟨fun k ↦ Real.sqrt (lam k) • e k, memℓp_sqrt_smul e hlam_nn hlam_sum⟩
@@ -725,6 +743,7 @@ theorem hilbertSchmidtNorm_sq_sqrtDiagOp {κ : Type*} (e : HilbertBasis κ ℝ T
       e.orthonormal.1 k, mul_one, Real.sq_sqrt (hlam_nn k)]
 
 /-- Trace-class diagonal covariance operator `Q = (Q^{1/2})† Q^{1/2}` on `TeamSpace`. -/
+@[expose]
 def diagCovOp {κ : Type*} (e : HilbertBasis κ ℝ TeamSpace) {lam : κ → ℝ}
     (hlam_nn : ∀ k, 0 ≤ lam k) (hlam_sum : Summable lam) : TeamSpace →L[ℝ] TeamSpace :=
   (sqrtDiagOp e hlam_nn hlam_sum).adjoint ∘L sqrtDiagOp e hlam_nn hlam_sum
@@ -759,6 +778,7 @@ theorem diagCovOp_nonneg {κ : Type*} (e : HilbertBasis κ ℝ TeamSpace) {lam :
 
 /-- Joint Hilbert–Schmidt square-root covariance operator `Q₁^{1/2} ⊕ Q₂^{1/2}` on
 `JointStateSpace`. -/
+@[expose]
 def jointSqrtCovOp {κ₁ κ₂ : Type*} (e₁ : HilbertBasis κ₁ ℝ TeamSpace) {lam₁ : κ₁ → ℝ}
     (hlam₁_nn : ∀ k, 0 ≤ lam₁ k) (hlam₁_sum : Summable lam₁)
     (e₂ : HilbertBasis κ₂ ℝ TeamSpace) {lam₂ : κ₂ → ℝ}
@@ -767,6 +787,7 @@ def jointSqrtCovOp {κ₁ κ₂ : Type*} (e₁ : HilbertBasis κ₁ ℝ TeamSpac
   blockOp (sqrtDiagOp e₁ hlam₁_nn hlam₁_sum) 0 0 (sqrtDiagOp e₂ hlam₂_nn hlam₂_sum)
 
 /-- Joint covariance operator `Q = Q₁ ⊕ Q₂` on `JointStateSpace`. -/
+@[expose]
 def jointCovOp {κ₁ κ₂ : Type*} (e₁ : HilbertBasis κ₁ ℝ TeamSpace) {lam₁ : κ₁ → ℝ}
     (hlam₁_nn : ∀ k, 0 ≤ lam₁ k) (hlam₁_sum : Summable lam₁)
     (e₂ : HilbertBasis κ₂ ℝ TeamSpace) {lam₂ : κ₂ → ℝ}

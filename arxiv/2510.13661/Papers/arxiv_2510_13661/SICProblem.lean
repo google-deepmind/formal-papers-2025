@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emmanouil M. Athanasakos, Nicholas
    Kalouptsidis, Hariprasad Manjunath, "Local Information-Theoretic Security via Euclidean
-   Geometry", arXiv:2510.13661 (v1), https://arxiv.org/abs/2510.13661. Original paper copyright
+   Geometry", arXiv:2510.13661 (v2), https://arxiv.org/abs/2510.13661. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ Formalization of the original Secret Information Coupling (SIC) problem, its Dat
 Inequality properties, compactness and extreme-value attainment, monotonicity, and Bayes-inversion
 structural equivalence with the Privacy–Utility Trade-off (PUT) problem for Emmanouil M.
 Athanasakos, Nicholas Kalouptsidis, and Hariprasad Manjunath, *Local Information-Theoretic Security
-via Euclidean Geometry* (`arXiv:2510.13661v1`), under standard Lean axioms.
+via Euclidean Geometry* (`arXiv:2510.13661v2`), under standard Lean axioms.
 
 ## Main declarations
 

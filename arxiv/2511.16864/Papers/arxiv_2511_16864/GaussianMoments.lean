@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leighton Barnes, Alex Dytso, "Functional
-   uniqueness and stability of Gaussian priors in optimal L1 estimation", arXiv:2511.16864 (v1),
+   uniqueness and stability of Gaussian priors in optimal L1 estimation", arXiv:2511.16864 (v2),
    https://arxiv.org/abs/2511.16864. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ functions (`hermiteVar`, `hermiteStd`, `hermiteNormConst`, `scaledHermite`), tog
 Gamma evaluation of Gaussian absolute moments $I_m$ (Eq. (30)) and the uniform
 $\mathcal{O}(n^{1/4})$ Gamma ratio bound (Eq. (33)) from Barnes and Dytso,
 *Functional uniqueness and stability of Gaussian priors in optimal $L^1$ estimation*
-(`arXiv:2511.16864v1`), under standard Lean axioms.
+(`arXiv:2511.16864v2`), under standard Lean axioms.
 
 ## Main declarations
 

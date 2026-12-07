@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: François Arnault, Philippe Gaborit, Nicolas
    Saussay, "(2,2)-GB Codes: Classification and Comparison With Weight-4 Surface Codes",
-   arXiv:2507.21237, https://arxiv.org/abs/2507.21237v2, DOI:
+   arXiv:2507.21237, https://arxiv.org/abs/2507.21237v1, DOI:
    https://doi.org/10.1109/tit.2026.3691161. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import PaperLib.Combinatorics.StructuralDecomposition.SignedMinor
 
 This module formalizes Section 4 (`L1086–1164`) and Whitney's 3-connected rigidity framework from
 Section 5 (`L1172–1205`) of Arnault, Gaborit, and Saussay, *"(2,2)-GB Codes: Classification and
-Comparison With Weight-4 Surface Codes"* (`arXiv:2507.21237v2`).
+Comparison With Weight-4 Surface Codes"* (`arXiv:2507.21237v1`).
 
 ## Main declarations
 

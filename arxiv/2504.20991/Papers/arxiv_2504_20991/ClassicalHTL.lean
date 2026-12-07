@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pau Colomer, Christian Deppe, Holger Boche,
    Andreas Winter, "Quantum Hypothesis Testing Lemma for Deterministic Identification over
-   Quantum Channels", arXiv:2504.20991 (v1), https://arxiv.org/abs/2504.20991v1. Original paper
+   Quantum Channels", arXiv:2504.20991 (v2), https://arxiv.org/abs/2504.20991v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 This module formalizes the base-$2$ typicality constants, product distribution entropy
 concentration, and the Classical Hypothesis Testing Lemma (Section I, Lemma I.1) from *Quantum
 Hypothesis Testing Lemma for Deterministic Identification over
-Quantum Channels* (`arXiv:2504.20991v1`), all proved under standard Lean axioms:
+Quantum Channels* (`arXiv:2504.20991v2`), all proved under standard Lean axioms:
 
 1. **Base-$2$ typicality constants**: $K(d) = (\log_2 \max\{d, 3\})^2$ (`typicalityConst`) and
    $\eta(d, \delta) = 2 \cdot 2^{-\delta^2 / (36 K(d))}$ (`typicalityError`).

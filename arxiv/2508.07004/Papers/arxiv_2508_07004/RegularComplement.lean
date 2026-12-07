@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kevin Fung, Johnny Lim, "On the spectrum
-   and energy of digraphs with self-loops", arXiv:2508.07004 (arXiv:2508.07004v1),
+   and energy of digraphs with self-loops", arXiv:2508.07004 (arXiv:2508.07004v2),
    https://arxiv.org/abs/2508.07004. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 # Regular Digraph Complement Spectrum, Energy Sum Formulas, and Complete Bipartite Example
 
 Regular-complement spectrum and energy theory from Section 5 of *On the Spectrum and Energy of
-Digraphs with Self-Loops* (`arXiv:2508.07004v1`) in `namespace Papers.«arxiv-2508.07004»`:
+Digraphs with Self-Loops* (`arXiv:2508.07004v2`) in `namespace Papers.«arxiv-2508.07004»`:
 - `\label{lambda_complement_regular}` (lines 1124–1147):
   `eigenvaluesC_selfLoopComplement_of_isRegularOfDegree`.
 - `\label{sum_of_E_and_E_comp}`, `\eqref{energy_sum_complement_1}`, and

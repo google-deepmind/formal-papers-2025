@@ -1,16 +1,18 @@
-# Slow Convergence of Ergodic Averages for Actions of Amenable Groups (`arXiv:2505.16987v1`)
+# Slow Convergence of Ergodic Averages for Actions of Amenable Groups (`arXiv:2505.16987v2`)
 
-Lean 4 formalization of **Valery V. Ryzhikov**, *"Slow convergence of ergodic averages for actions of amenable groups"* (`arXiv:2505.16987v1`, May 2025).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Valery V. Ryzhikov**, *"Slow convergence of ergodic averages for actions of amenable groups"* (`arXiv:2505.16987v2`, May 2025).
 
 ## Formalization Notes
 
-The notes below record four statement discrepancies encountered while formalizing the compiled text of Valery V. Ryzhikov, *"Slow convergence of ergodic averages for actions of amenable groups"* (`arXiv:2505.16987v1`, `main.tex`), together with compiling Lean 4 counterexamples on genuine probability-preserving dynamical systems and the corresponding sharp formalized statements in `namespace Papers.arxiv_2505_16987`.
+The notes below record four statement discrepancies encountered while formalizing the compiled text of Valery V. Ryzhikov, *"Slow convergence of ergodic averages for actions of amenable groups"* (`arXiv:2505.16987v2`, `main.tex`), together with compiling Lean 4 counterexamples on genuine probability-preserving dynamical systems and the corresponding sharp formalized statements in `namespace Papers.arxiv_2505_16987`.
 
 ---
 
 ### 1. Introductory Discrete Difference Ratio and Non-Constancy Hypothesis
 
-- **Compiled source location (`arXiv:2505.16987v1`)**: `main.tex`, lines 32–33 (English) and lines 122–123 (Russian):
+- **Compiled source location (`arXiv:2505.16987v2`)**: `main.tex`, lines 32–33 (English) and lines 122–123 (Russian):
   > *"If $f \neq 0$, then $\|P_N f - \int f\,\mathrm{d}m\|$ cannot be $o(1/N)$, since $\|(N+1) P_N f / N - P_{N+1} f\| = \|f\|/(N+1)$."*
 - **Observation**:
   1. For $P_N f = \frac{1}{N} \sum_{i=1}^N T^i f$, cancelling $\sum_{i=1}^N T^i f$ against $P_{N+1} f = \frac{1}{N+1} \sum_{i=1}^{N+1} T^i f$ requires multiplying $P_N f$ by $\frac{N}{N+1}$ rather than $\frac{N+1}{N}$:
@@ -27,7 +29,7 @@ The notes below record four statement discrepancies encountered while formalizin
 
 ### 2. Aperiodicity Hypothesis in Theorem 1
 
-- **Compiled source location (`arXiv:2505.16987v1`)**: `main.tex`, Theorem 1, lines 42–53 (English) and lines 133–145 (Russian).
+- **Compiled source location (`arXiv:2505.16987v2`)**: `main.tex`, Theorem 1, lines 42–53 (English) and lines 133–145 (Russian).
 - **Observation**: Theorem 1 is stated for an arbitrary ergodic measure-preserving flow $T_t$ on a probability space $(X, m)$ without assuming aperiodicity of the flow, whereas the proof (`main.tex`, line 48 / line 140) invokes Rudolph's special-flow representation theorem (`[KSF]`, Chapter 11), which requires an aperiodic flow. When all orbits have period $1$, uniform averages over integer-length intervals $[0, n+1]$ equal the space average identically for every measurable set $A$ and every $n \in \mathbb{N}$. (In addition, the proof sketch contains minor typographical slips on lines 47, 48, and 53: `[-L_n, L_n]` for `[-L_k, L_k]`, symmetric difference `Δ` where the intersection $\bigcap_{-L_k \le t \le L_k} T_t V_k$ itself has measure $> (1 - \varepsilon)\,m(V_k)$, and an omitted factor of $m(A)$ when integrating $|Q_k \mathbf{1}_A - m(A)| = m(A)$ over that intersection.)
 - **Lean counterexample**: `Papers.arxiv_2505_16987.exists_periodic_ergodic_flow_counterexample` in `Papers/arxiv_2505_16987/FlowSlowConvergence.lean`, using the atomless countably separated probability space $(\mathbb{R}/\mathbb{Z}, \mathrm{volume})$ with the ergodic unit-speed rotation flow $t +_v x = (t \bmod 1) + x$ and normalized Borel probability measures $\nu_n = \frac{1}{n+1}\,\mathrm{volume}|_{[0, n+1]}$, for which $P_{\nu_n} \mathbf{1}_A(x) = \mathrm{volume}(A)$ for every measurable $A \subseteq \mathbb{R}/\mathbb{Z}$, every $n \in \mathbb{N}$, and every $x \in \mathbb{R}/\mathbb{Z}$.
 - **Formalized statements**: `Papers.arxiv_2505_16987.exists_measurableSet_symmDiff_lt_infinite_weightedFlowAverage` and `Papers.arxiv_2505_16987.exists_measurableSet_symmDiff_lt_infinite_weightedFlowAverage_of_ergodicVAdd` in `Papers/arxiv_2505_16987/FlowSlowConvergence.lean` (adding `[MeasureTheory.IsAperiodicVAdd ℝ X m]`).
@@ -36,7 +38,7 @@ The notes below record four statement discrepancies encountered while formalizin
 
 ### 3. Eventual Index Threshold $k \ge N$ in the Lemma
 
-- **Compiled source location (`arXiv:2505.16987v1`)**: `main.tex`, Lemma, lines 63–68 vs. lines 71–72 (English) and lines 159–164 vs. lines 167–168 (Russian).
+- **Compiled source location (`arXiv:2505.16987v2`)**: `main.tex`, Lemma, lines 63–68 vs. lines 71–72 (English) and lines 159–164 vs. lines 167–168 (Russian).
 - **Observation**: The statement of the Lemma asserts
   \[
     \Bigl\lVert \sum_{g \in F_k} w_{g,k} T_g \mathbf{1}_A - m(A) \Bigr\rVert_{L^1(m)} > c\,m(V_k)\,m(A)
@@ -49,7 +51,7 @@ The notes below record four statement discrepancies encountered while formalizin
 
 ### 4. Atomlessness Hypothesis and Unused Parameter $A'$ in Theorem 3
 
-- **Compiled source location (`arXiv:2505.16987v1`)**: `main.tex`, Theorem 3, lines 92–94 (English) and lines 189–191 (Russian, where the heading is printed as *"Теорема 1"*).
+- **Compiled source location (`arXiv:2505.16987v2`)**: `main.tex`, Theorem 3, lines 92–94 (English) and lines 189–191 (Russian, where the heading is printed as *"Теорема 1"*).
 - **Observation**:
   1. Whereas the countable-group section specifies a standard probability space and an infinite acting group (`main.tex`, line 56), Theorem 3 states its assumptions for an ergodic automorphism $T$ of an arbitrary probability space $(X, m)$, while its proof (`main.tex`, lines 106–108) constructs Rokhlin towers $V_k = \bigsqcup_{i=1}^{h_k} T^i B_k$ of arbitrarily large height $h_k \gg n(k)$ and prescribed small measure $m(V_k) = 3 \varepsilon_k$. On a finite atomic ergodic probability space, no such subsets exist when $\varepsilon$ is smaller than the minimal atom mass.
   2. Line 92 (and line 189) includes *"and a set $A'$ of positive measure"*, carried over from Theorem 2 without appearing in the conclusion $m(Y) > 1 - \varepsilon$ or in the proof; this unused parameter is omitted from the formalized signature.
@@ -62,14 +64,14 @@ The notes below record four statement discrepancies encountered while formalizin
 - **Title**: *Slow convergence of ergodic averages for actions of amenable groups* (Russian parallel text: *Медленная сходимость эргодических средних для действий аменабельных групп*)
 - **Author**: Valery V. Ryzhikov
 - **Copyright**: Copyright © 2025 Valery V. Ryzhikov, retained under the license below.
-- **Source**: https://arxiv.org/abs/2505.16987 (formalized version: `arXiv:2505.16987v1`, posted May 26, 2025)
+- **Source**: https://arxiv.org/abs/2505.16987 (formalized version: `arXiv:2505.16987v2`, posted May 26, 2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, https://creativecommons.org/licenses/by/4.0/; full legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original preprint is licensed as-is and without warranties of any kind, as set forth in Section 5 of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2505_16987/`, the umbrella module `Papers/arxiv_2505_16987.lean`, and the accompanying `README.md` files constitute an AI-generated formalization adapted from the source preprint, translating and formalizing its mathematical definitions, statements, and proofs into Lean 4 (including explicit statement clarifications and counterexamples documented in `## Formalization Notes`). No endorsement by, or affiliation with, the original author is implied.
 
 ## Mathematical Scope
 
-Every formalizable definition, lemma, and theorem of the compiled preprint (`arXiv:2505.16987v1`, English text lines 21–113 and parallel Russian text lines 116–211 of `main.tex`) is formalized under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2505_16987`, with zero `sorry`s, zero external axioms or megatheorems, and zero conditional or callback hypotheses:
+Every formalizable definition, lemma, and theorem of the compiled preprint (`arXiv:2505.16987v2`, English text lines 21–113 and parallel Russian text lines 116–211 of `main.tex`) is formalized under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2505_16987`, with zero `sorry`s, zero external axioms or megatheorems, and zero conditional or callback hypotheses:
 
 - **Introductory discrete lower-bound rate & Kozlov–Treschev flow convergence** (`main.tex` lines 30–40 / 120–131): $L^1(m)$ mean ergodic convergence of $1$-indexed Birkhoff averages $P_N f = \frac{1}{N} \sum_{i=1}^N T^i f$, the exact difference identity $\frac{N}{N+1} P_N f - P_{N+1} f = -\frac{f \circ T^{N+1}}{N+1}$, impossibility of $o(1/N)$ norm convergence whenever $f$ is not $m$-almost-everywhere constant, and Kozlov–Treschev $L^1(m)$ convergence $\|P_t f - \int f\,\mathrm{d}m\|_{L^1(m)} \to 0$ as $t \to \infty$ for rescaled density-weighted averages $P_t f(x) = \int_{\mathbb{R}} h(r) f((r t) +_v x)\,\mathrm{d}r$ of ergodic measure-preserving $\mathbb{R}$-flows.
 - **Theorem 1 — Slow convergence of weighted flow averages** (`main.tex` lines 42–53 / 133–145): for any aperiodic probability-preserving $\mathbb{R}$-flow on a countably separated probability space $(X, m)$, any sequence of Borel probability measures $(\nu_n)_{n \in \mathbb{N}}$ on $\mathbb{R}$, any sequence $a_n \to 0$, any measurable $A' \subseteq X$ with $m(A') > 0$, and any $\varepsilon > 0$, existence of a measurable set $A \subseteq X$ with $m(A' \triangle A) < \varepsilon$ such that $\{n \in \mathbb{N} \mid \|P_{\nu_n} \mathbf{1}_A - m(A)\|_{L^1(m)} > a_n\}$ is infinite. Continuous-time Rokhlin cross-section towers (Lind's continuous Rokhlin tower theorem, substituting for Rudolph's special-flow representation) are proved under standard Lean axioms in `PaperLib.Dynamics.Ergodic.RokhlinAlpern.ContinuousAperiodic`.
@@ -86,4 +88,4 @@ Four statement clarifications and accompanying Lean counterexamples on genuine p
 | `Papers/arxiv_2505_16987/FlowSlowConvergence.lean` | Lines 30–53 / 120–145 | Shifted Birkhoff averages and non-$o(1/N)$ lower bound, Kozlov–Treschev $L^1$ flow ergodic theorem, **Theorem 1** (`Papers.arxiv_2505_16987.exists_measurableSet_symmDiff_lt_infinite_weightedFlowAverage` and `..._of_ergodicVAdd`), periodic circle-flow counterexample, and irrational $2$-torus linear-flow witness. |
 | `Papers/arxiv_2505_16987/AmenableSlowConvergence.lean` | Lines 56–86 / 151–183 | Weighted and uniform group averages, Følner $L^1$ mean ergodic theorem, **Lemma** (eventual $k \ge N$ and small-sum $\forall k$ forms + $k = 0$ counterexample), **Theorem 2** (`Papers.arxiv_2505_16987.exists_measurableSet_symmDiff_lt_infinite_weightedGroupAverage` and `..._of_ergodicSMul`), Følner slow-convergence corollary, and irrational circle-rotation witness. |
 | `Papers/arxiv_2505_16987/PointwiseSlowConvergence.lean` | Lines 89–110 / 186–208 | Automatic aperiodicity from ergodicity and atomlessness, **Theorem 3** (one-sided `Papers.arxiv_2505_16987.exists_measurableSet_measureReal_gt_ae_infinite_birkhoffAverage_gt` and two-sided absolute-value corollary), atomic two-point swap counterexample, and irrational circle-rotation witness. |
-| `Papers/arxiv_2505_16987.lean` | Full preprint (`arXiv:2505.16987v1`) | Top-level umbrella re-exporting all three paper modules and verifying joint intended-domain non-vacuity (`Papers.arxiv_2505_16987.exists_joint_slow_convergence_witnesses`). |
+| `Papers/arxiv_2505_16987.lean` | Full preprint (`arXiv:2505.16987v2`) | Top-level umbrella re-exporting all three paper modules and verifying joint intended-domain non-vacuity (`Papers.arxiv_2505_16987.exists_joint_slow_convergence_witnesses`). |

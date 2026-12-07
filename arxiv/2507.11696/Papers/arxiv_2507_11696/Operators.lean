@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Alice C. Quillen, Nathan Skerrett,
 Damian R. Sowinski, and Abobakar Sediq Miakhel, "Notions of Adiabatic Drift in the Quantized
-Harper model", arXiv:2507.11696 (v1), https://arxiv.org/abs/2507.11696.
+Harper model", arXiv:2507.11696 (v2), https://arxiv.org/abs/2507.11696.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Complex.Trigonometric
 
 This module formalizes the finite-dimensional Hilbert-space primitives for the quantized shifted
 Harper model from Appendix A.1 (`ap:defs`) of Quillen, Skerrett, Sowinski, and Miakhel
-(arXiv:2507.11696v1): the primitive root of unity `ω = exp(2πi / N)`, the unitary discrete Fourier
+(arXiv:2507.11696v2): the primitive root of unity `ω = exp(2πi / N)`, the unitary discrete Fourier
 transform `Q_FT`, the Fourier orthonormal basis `{|m⟩_F}`, the discrete angle and momentum
 operators `φ̂`, `p̂`, the Schwinger clock and shift operators `Ẑ`, `X̂`, and the discrete parity
 operator `P̂`, together with their unitarity, integer-power, Weyl-Heisenberg commutation, DFT

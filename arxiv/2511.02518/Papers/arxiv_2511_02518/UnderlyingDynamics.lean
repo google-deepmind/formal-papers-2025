@@ -3,7 +3,7 @@ module
 /-
 Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paulin Aubert, Etienne Chevalier, Vathana
-   Ly Vath, "Option market making with hedging-induced market impact", arXiv:2511.02518 (v1),
+   Ly Vath, "Option market making with hedging-induced market impact", arXiv:2511.02518 (v2),
    https://arxiv.org/abs/2511.02518, DOI: https://doi.org/10.1080/1350486X.2026.2671725.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 Formalization of the underlying mid-price, transient impact, and spread dynamics, Hawkes intensity
 subcriticality, and non-negativity preservation of bid and ask quotes from Paulin Aubert, Etienne
 Chevalier, and Vathana Ly Vath, *Option market making with hedging-induced market impact*
-(`main.tex`, `arXiv:2511.02518v1`, §2.1.3 & Lemma 2.2).
+(`main.tex`, `arXiv:2511.02518v2`, §2.1.3 & Lemma 2.2).
 
 ## Main declarations
 

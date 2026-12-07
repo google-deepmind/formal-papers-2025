@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Extremal Bounds for Albertson, Sigma, and Total Sigma Indices on Trees
 
 Formalization of **Lemma 2.4** and **Lemma 2.5 (`\label{lem2}`, repaired)** in
-Section 2 (`\section{Preliminaries}\label{sec2}`) of Hamoud and Kornosov (`arXiv:2506.08213v1`):
+Section 2 (`\section{Preliminaries}\label{sec2}`) of Hamoud and Kornosov (`arXiv:2506.08213v3`):
 
 1. **Lemma 2.4**: Exact Albertson index $\mathrm{irr}(S_n) = (n - 2)(n - 1)$
    of the star graph, sharp tree upper bound $\mathrm{irr}(T) \le (n - 2)(n - 1)$, and unique

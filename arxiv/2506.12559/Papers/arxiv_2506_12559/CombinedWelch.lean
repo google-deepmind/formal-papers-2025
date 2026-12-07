@@ -14,7 +14,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Runfeng Liu and Qi Wang,
 "On the cross-correlation properties of large-size families of Costas arrays",
-arXiv:2506.12559 (v1), https://arxiv.org/abs/2506.12559.
+arXiv:2506.12559 (v2), https://arxiv.org/abs/2506.12559.
 Original paper copyright (c) 2025 Runfeng Liu and Qi Wang, licensed under Creative Commons
 Attribution 4.0 International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see Section 5 of
@@ -33,7 +33,7 @@ import Mathlib.Data.Nat.Log
 # The Combined Welch Costas Family $\mathcal{W}_p^{el}$ and Its Cross-Correlation
 
 This module formalizes Section 3 (`\label{sec-wp}`) of Runfeng Liu and Qi Wang, *On the
-cross-correlation properties of large-size families of Costas arrays* (`arXiv:2506.12559v1`,
+cross-correlation properties of large-size families of Costas arrays* (`arXiv:2506.12559v2`,
 `fca-rev.tex`):
 * Construction 6 (`\label{const-wpel}`, `combinedWelchFamily`,
   `disjoint_expWelchFamily_logWelchFamily`, `card_combinedWelchFamily`,
@@ -78,7 +78,7 @@ cross-correlation properties of large-size families of Costas arrays* (`arXiv:25
 
 ## Source correspondence
 
-Section `\label{sec-wp}` of `fca-rev.tex` (`arXiv:2506.12559v1`):
+Section `\label{sec-wp}` of `fca-rev.tex` (`arXiv:2506.12559v2`):
 * Construction 6 (`\label{const-wpel}`, lines 281–291): `expWelchPerm_zero_ne_logWelchPerm_zero`,
   `disjoint_expWelchFamily_logWelchFamily`, `combinedWelchFamily`, `card_combinedWelchFamily`,
   `isCostas_of_mem_combinedWelchFamily`.

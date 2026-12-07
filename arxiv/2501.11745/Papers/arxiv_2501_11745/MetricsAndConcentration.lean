@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Krishnendu S. Tharakan, Hayssam Dahrouj,
    Nour Kouzayha, Hesham ElSawy, Tareq Y. Al-Naffouri, "Personalized Federated Learning for
-   Cellular VR: Online Learning and Dynamic Caching", arXiv:2501.11745 (v1),
+   Cellular VR: Online Learning and Dynamic Caching", arXiv:2501.11745 (v2),
    https://arxiv.org/abs/2501.11745. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2501_11745.SystemModel
 
 Formalizes Definitions 1–4 (Disparity, Divergence, Variance, and Regret), Definition 5
 (Projected Gradient), Lemma 1 (Supermartingale Azuma tail bound), and Lemma 2 (Projected
-gradient inner-product descent inequality) of `arXiv:2501.11745v1`.
+gradient inner-product descent inequality) of `arXiv:2501.11745v2`.
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ gradient inner-product descent inequality) of `arXiv:2501.11745v1`.
 
 ## Source correspondence
 
-* `single_main.tex` (`arXiv:2501.11745v1`), Section
+* `single_main.tex` (`arXiv:2501.11745v2`), Section
   `\label{sec:online_algo}` (Definitions 1–4, Eqs. (239)–(276)) and Section
   `\label{sec:theo_guarant}` (Definition 5 Eq. (406), Lemma `\label{lm:martingale}`, and
   Lemma `\label{lm:gradient}`).

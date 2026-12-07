@@ -24,13 +24,13 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Riemann Invariants and Diagonalization of the Two-Layer Anti-Surfactant System
 
-This module formalizes Section 4.1 (`eq: Rinvariants`–`Rtransformed`, Lemma 4.1 `\label{lemma}`)
+This module formalizes Section 4.1 (`eq: Rinvariants`–`Rtransformed`, Lemma 4.1)
 of Rahul Barthwal and Christian Rohde, *A hyperbolic model for two-layer thin film flow with a
 perfectly soluble anti-surfactant* (`arXiv:2502.17205`, DOI `10.1137/25m1736992`).
 
 ## Main declarations
 
-* `riemannInvK1_1`–`riemannInvK4_3`, `riemannInvK`: all twelve $k$-Riemann invariants
+* `riemannInvK11`–`riemannInvK43`, `riemannInvK`: all twelve $k$-Riemann invariants
   $\Gamma^k_1, \Gamma^k_2, \Gamma^k_3$ ($k = 1, \dots, 4$) (`eq: Rinvariants`) and orthogonality
   $\nabla_{\mathbf{U}} \Gamma^k_j(\mathbf{U}) \cdot \mathbf{r}_k(\mathbf{U}) = 0$ on
   $\mathcal{U}$ (`gradRiemannInvK_dot_rightEigenvector`).
@@ -60,84 +60,84 @@ open Matrix
 /-! ### Full family of twelve $k$-Riemann invariants (`eq: Rinvariants`) -/
 
 /-- First 1-Riemann invariant $\Gamma^1_1(\mathbf{U}) = g$. -/
-def riemannInvK1_1 (U : State) : ℝ := U 2
+def riemannInvK11 (U : State) : ℝ := U 2
 
 /-- Second 1-Riemann invariant $\Gamma^1_2(\mathbf{U}) = q$. -/
-def riemannInvK1_2 (U : State) : ℝ := U 3
+def riemannInvK12 (U : State) : ℝ := U 3
 
 /-- Third 1-Riemann invariant $\Gamma^1_3(\mathbf{U}) = f b$. -/
-def riemannInvK1_3 (U : State) : ℝ := U 0 * U 1
+def riemannInvK13 (U : State) : ℝ := U 0 * U 1
 
 /-- First 2-Riemann invariant $\Gamma^2_1(\mathbf{U}) = b / f$. -/
-def riemannInvK2_1 (U : State) : ℝ := U 1 / U 0
+def riemannInvK21 (U : State) : ℝ := U 1 / U 0
 
 /-- Second 2-Riemann invariant $\Gamma^2_2(\mathbf{U}) = q / g$. -/
-def riemannInvK2_2 (U : State) : ℝ := U 3 / U 2
+def riemannInvK22 (U : State) : ℝ := U 3 / U 2
 
 /-- Third 2-Riemann invariant $\Gamma^2_3(\mathbf{U}) = (f b + g q) / (g q)^{1/4}$. -/
-def riemannInvK2_3 (U : State) : ℝ :=
+def riemannInvK23 (U : State) : ℝ :=
   (U 0 * U 1 + U 2 * U 3) / (U 2 * U 3) ^ (1 / 4 : ℝ)
 
 /-- First 3-Riemann invariant $\Gamma^3_1(\mathbf{U}) = f$. -/
-def riemannInvK3_1 (U : State) : ℝ := U 0
+def riemannInvK31 (U : State) : ℝ := U 0
 
 /-- Second 3-Riemann invariant $\Gamma^3_2(\mathbf{U}) = b$. -/
-def riemannInvK3_2 (U : State) : ℝ := U 1
+def riemannInvK32 (U : State) : ℝ := U 1
 
 /-- Third 3-Riemann invariant $\Gamma^3_3(\mathbf{U}) = g q$. -/
-def riemannInvK3_3 (U : State) : ℝ := U 2 * U 3
+def riemannInvK33 (U : State) : ℝ := U 2 * U 3
 
 /-- First 4-Riemann invariant $\Gamma^4_1(\mathbf{U}) = f$. -/
-def riemannInvK4_1 (U : State) : ℝ := U 0
+def riemannInvK41 (U : State) : ℝ := U 0
 
 /-- Second 4-Riemann invariant $\Gamma^4_2(\mathbf{U}) = b$. -/
-def riemannInvK4_2 (U : State) : ℝ := U 1
+def riemannInvK42 (U : State) : ℝ := U 1
 
 /-- Third 4-Riemann invariant $\Gamma^4_3(\mathbf{U}) = q / g$. -/
-def riemannInvK4_3 (U : State) : ℝ := U 3 / U 2
+def riemannInvK43 (U : State) : ℝ := U 3 / U 2
 
 /-- Indexed family $\Gamma^k_j(\mathbf{U})$ ($k \in \{0, 1, 2, 3\}$, $j \in \{0, 1, 2\}$)
 of all twelve $k$-Riemann invariants (`eq: Rinvariants`). -/
 def riemannInvK (k : Fin 4) (j : Fin 3) (U : State) : ℝ :=
   match k, j with
-  | 0, 0 => riemannInvK1_1 U
-  | 0, 1 => riemannInvK1_2 U
-  | 0, 2 => riemannInvK1_3 U
-  | 1, 0 => riemannInvK2_1 U
-  | 1, 1 => riemannInvK2_2 U
-  | 1, 2 => riemannInvK2_3 U
-  | 2, 0 => riemannInvK3_1 U
-  | 2, 1 => riemannInvK3_2 U
-  | 2, 2 => riemannInvK3_3 U
-  | 3, 0 => riemannInvK4_1 U
-  | 3, 1 => riemannInvK4_2 U
-  | 3, 2 => riemannInvK4_3 U
+  | 0, 0 => riemannInvK11 U
+  | 0, 1 => riemannInvK12 U
+  | 0, 2 => riemannInvK13 U
+  | 1, 0 => riemannInvK21 U
+  | 1, 1 => riemannInvK22 U
+  | 1, 2 => riemannInvK23 U
+  | 2, 0 => riemannInvK31 U
+  | 2, 1 => riemannInvK32 U
+  | 2, 2 => riemannInvK33 U
+  | 3, 0 => riemannInvK41 U
+  | 3, 1 => riemannInvK42 U
+  | 3, 2 => riemannInvK43 U
 
-@[simp] lemma riemannInvK1_1_apply (U : State) : riemannInvK1_1 U = U 2 := by
-  unfold riemannInvK1_1; rfl
-@[simp] lemma riemannInvK1_2_apply (U : State) : riemannInvK1_2 U = U 3 := by
-  unfold riemannInvK1_2; rfl
-@[simp] lemma riemannInvK1_3_apply (U : State) : riemannInvK1_3 U = U 0 * U 1 := by
-  unfold riemannInvK1_3; rfl
-@[simp] lemma riemannInvK2_1_apply (U : State) : riemannInvK2_1 U = U 1 / U 0 := by
-  unfold riemannInvK2_1; rfl
-@[simp] lemma riemannInvK2_2_apply (U : State) : riemannInvK2_2 U = U 3 / U 2 := by
-  unfold riemannInvK2_2; rfl
-@[simp] lemma riemannInvK2_3_apply (U : State) :
-    riemannInvK2_3 U = (U 0 * U 1 + U 2 * U 3) / (U 2 * U 3) ^ (1 / 4 : ℝ) := by
-  unfold riemannInvK2_3; rfl
-@[simp] lemma riemannInvK3_1_apply (U : State) : riemannInvK3_1 U = U 0 := by
-  unfold riemannInvK3_1; rfl
-@[simp] lemma riemannInvK3_2_apply (U : State) : riemannInvK3_2 U = U 1 := by
-  unfold riemannInvK3_2; rfl
-@[simp] lemma riemannInvK3_3_apply (U : State) : riemannInvK3_3 U = U 2 * U 3 := by
-  unfold riemannInvK3_3; rfl
-@[simp] lemma riemannInvK4_1_apply (U : State) : riemannInvK4_1 U = U 0 := by
-  unfold riemannInvK4_1; rfl
-@[simp] lemma riemannInvK4_2_apply (U : State) : riemannInvK4_2 U = U 1 := by
-  unfold riemannInvK4_2; rfl
-@[simp] lemma riemannInvK4_3_apply (U : State) : riemannInvK4_3 U = U 3 / U 2 := by
-  unfold riemannInvK4_3; rfl
+@[simp] lemma riemannInvK11_apply (U : State) : riemannInvK11 U = U 2 := by
+  unfold riemannInvK11; rfl
+@[simp] lemma riemannInvK12_apply (U : State) : riemannInvK12 U = U 3 := by
+  unfold riemannInvK12; rfl
+@[simp] lemma riemannInvK13_apply (U : State) : riemannInvK13 U = U 0 * U 1 := by
+  unfold riemannInvK13; rfl
+@[simp] lemma riemannInvK21_apply (U : State) : riemannInvK21 U = U 1 / U 0 := by
+  unfold riemannInvK21; rfl
+@[simp] lemma riemannInvK22_apply (U : State) : riemannInvK22 U = U 3 / U 2 := by
+  unfold riemannInvK22; rfl
+@[simp] lemma riemannInvK23_apply (U : State) :
+    riemannInvK23 U = (U 0 * U 1 + U 2 * U 3) / (U 2 * U 3) ^ (1 / 4 : ℝ) := by
+  unfold riemannInvK23; rfl
+@[simp] lemma riemannInvK31_apply (U : State) : riemannInvK31 U = U 0 := by
+  unfold riemannInvK31; rfl
+@[simp] lemma riemannInvK32_apply (U : State) : riemannInvK32 U = U 1 := by
+  unfold riemannInvK32; rfl
+@[simp] lemma riemannInvK33_apply (U : State) : riemannInvK33 U = U 2 * U 3 := by
+  unfold riemannInvK33; rfl
+@[simp] lemma riemannInvK41_apply (U : State) : riemannInvK41 U = U 0 := by
+  unfold riemannInvK41; rfl
+@[simp] lemma riemannInvK42_apply (U : State) : riemannInvK42 U = U 1 := by
+  unfold riemannInvK42; rfl
+@[simp] lemma riemannInvK43_apply (U : State) : riemannInvK43 U = U 3 / U 2 := by
+  unfold riemannInvK43; rfl
 
 /-! ### Selected Riemann invariants and gradients (`eq: selectedinvariants`) -/
 

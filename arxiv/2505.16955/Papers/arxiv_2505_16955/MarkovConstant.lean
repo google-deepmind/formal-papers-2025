@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roger Casals, Kenton Ke, "Boundedness
-   criteria for real quivers of rank 3", arXiv:2505.16955 (v1),
+   criteria for real quivers of rank 3", arXiv:2505.16955 (v3),
    https://arxiv.org/abs/2505.16955, DOI: https://doi.org/10.5802/alco.481. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,7 @@ public import Papers.arxiv_2505_16955.Basic
 # The Markov Constant, Mutation Invariance, and the Markov Quiver
 
 Defines the cyclic and acyclic Markov polynomials and the Markov constant $C(B)$ of a rank-3 real
-quiver `B : Matrix (Fin 3) (Fin 3) ℝ` (`arXiv:2505.16955v1`, Section 1.2), proves its invariance
+quiver `B : Matrix (Fin 3) (Fin 3) ℝ` (`arXiv:2505.16955v3`, Section 1.2), proves its invariance
 under single-step mutation and across the entire mutation class, provides explicit mutation formulas
 for canonical cyclic and acyclic rank-3 quivers, and characterizes the Markov quiver $(2, 2, 2)$ and
 its mutation class.

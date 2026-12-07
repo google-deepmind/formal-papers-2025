@@ -47,13 +47,12 @@ with Control Barrier Function-Based Safe Controllers* (`arXiv:2504.08249v1`).
 ## Source correspondence
 
 - `main.tex` (`arXiv:2504.08249v1`), Section 3.2
-  (Assumption 3 `\label{eq:nnclose}`, lines 264–265, and Theorem 1 `\label{thm:closed}`,
-  Eqs. (`\label{eq:closeness}`)–(`\label{eq:condition}`), lines 269–302):
-  - Assumption 3 (`\label{eq:nnclose}`): `SatisfiesAssumption3`,
+  (Assumption 3, lines 264–265, and Theorem 1, Eqs. (9)–(10), lines 269–302):
+  - Assumption 3 (lines 264–265): `SatisfiesAssumption3`,
     `SatisfiesAssumption3.exists_bound`, `satisfiesAssumption3_of_continuous`.
   - Induced input-matrix norm supremum $\ell = \sup_{x \in \mathcal{C}} \|g(x)\|_i$:
     `inputMatrixNormSup`, `inducedMatrixNorm_le_inputMatrixNormSup`, `inputMatrixNormSup_nonneg`.
-  - Repaired Theorem 1 (`\label{thm:closed}`, Eq. (`\label{eq:closeness}`)): `closenessGain`,
+  - Repaired Theorem 1 (Eqs. (9)–(10)): `closenessGain`,
     `closeness_of_solutions_osLip`, `closeness_of_solutions_osLip_of_assumption3`,
     `closeness_of_solutions_nonneg`, `closeness_of_solutions_nonneg_of_assumption3`,
     `closeness_of_solutions_crown`, and `closeness_of_solutions_crown_zero_residual`.
@@ -93,7 +92,7 @@ theorem satisfiesAssumption3_def {n m N L : ℕ} (sys : ControlAffineSystem n m)
         IsCompact C →
         ∃ M_C : ℝ, 0 ≤ M_C ∧ ∀ x ∈ C, ‖eU (N_nn x - cbfFilter sys κ h α ℓ x)‖ ≤ M_C) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem satisfiesAssumption3_iff {n m N L : ℕ} {sys : ControlAffineSystem n m}
     {κ : (Fin n → ℝ) → (Fin m → ℝ)} {h : Fin N → (Fin n → ℝ) → ℝ}
     {α : Fin N → ℝ → ℝ} {ℓ : Fin L → (Fin m → ℝ) → (Fin n → ℝ) → ℝ}

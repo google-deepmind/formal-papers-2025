@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rui-Xi Wang, "$p$-adic alternated Julia
-   sets", arXiv:2507.02133, https://arxiv.org/abs/2507.02133v1. Original paper copyright (c) 2025
+   sets", arXiv:2507.02133, https://arxiv.org/abs/2507.02133v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -72,7 +72,7 @@ standard Lean axioms:
 ## Source correspondence
 
 Corresponds to Section 4 (`$p$-adic Mandelbrot sets and $p$-adic Julia sets`, lines 480–532) of
-Rui-Xi Wang, *$p$-adic alternated Julia sets*, `arXiv:2507.02133v1` (`Review.tex`):
+Rui-Xi Wang, *$p$-adic alternated Julia sets*, `arXiv:2507.02133v2` (`Review.tex`):
 
 - Definition 4.1 ($\mathbb{C}_p = \widehat{\overline{\mathbb{Q}_p}}$): modeled directly via
   Mathlib's canonical `ℂ_[p]` (`PadicComplex p = UniformSpace.Completion (PadicAlgCl p)`).
@@ -98,7 +98,7 @@ Rui-Xi Wang, *$p$-adic alternated Julia sets*, `arXiv:2507.02133v1` (`Review.tex
 
 ## Formalization Notes
 
-In `arXiv:2507.02133v1` (`Review.tex`, Theorem 4.5, line 512), the condition
+In `arXiv:2507.02133v2` (`Review.tex`, Theorem 4.5, line 512), the condition
 for $\mathcal{M}_p^n$ to coincide with the closed unit polydisk
 $\{(c_1, \dots, c_{n-1}) \in \mathbb{C}_p^{n-1} \mid |c_k|_p \le 1\}$ is stated as $p \ge n$,
 whereas the cited theorem of Silverman (`[MR3113229, Theorem 1]`) requires strict inequality

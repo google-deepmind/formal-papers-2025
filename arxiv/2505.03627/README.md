@@ -1,5 +1,7 @@
 # Revisiting Lower Bounds for Two-Step Consensus (`arXiv:2505.03627`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 (`v4.36.0`) formalization of Fedor Ryabinin, Alexey Gotsman, and Pierre Sutra,
 *"Revisiting Lower Bounds for Two-Step Consensus"* (`arXiv:2505.03627`, PODC '25).
 
@@ -12,15 +14,15 @@ All definitions, lemmas, protocols, lower bounds, upper bounds, and separation w
 - **Title**: *Revisiting Lower Bounds for Two-Step Consensus*
 - **Author(s)**: Fedor Ryabinin, Alexey Gotsman, Pierre Sutra
 - **Copyright**: Original paper copyright (c) 2025 the author(s)
-- **Source**: https://arxiv.org/abs/2505.03627 (`arXiv:2505.03627`)
+- **Source**: https://arxiv.org/abs/2505.03627 (`arXiv:2505.03627v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Main Results
 
-All declarations live in `namespace Papers.arxiv_2505_03627` and are exported through
-`Papers/arxiv_2505_03627.lean`.
+All declarations live in `namespace Papers.arxiv_2505_03627` (with top-level entry module
+`Papers/arxiv_2505_03627/Main.lean`).
 
 | Paper item (`main.tex`) | Lean declaration(s) | Module |
 | :--- | :--- | :--- |
@@ -96,7 +98,6 @@ helpers from `CslibFrontier` rather than duplicating them:
 | `ProtocolTwoStepTask.lean` | Explicit `E`-faulty synchronous task runs, `fastTask_isETwoStep`, `fastTask_isFResilient`, `task_upper_bound` |
 | `ProtocolTwoStep.lean` | Explicit `E`-faulty synchronous object runs, `fastObject_isETwoStep`, `fastObject_isFResilient`, `object_upper_bound` |
 | `Main.lean` | Combined Theorems 1 & 2 (`task_implementable_iff`, `object_implementable_iff`, `object_implementable_iff_item1`), `separation_5_2_2`, and witnesses |
-| `Papers/arxiv_2505_03627.lean` | Top-level umbrella re-exporting all submodules |
 
 ## Modeling & Implementation Notes
 
@@ -110,11 +111,11 @@ helpers from `CslibFrontier` rather than duplicating them:
   `n = 1, f = 1`, all processes may crash and consensus becomes vacuous).
 - **Internal `Ω` and slow-path wakeup**: To make Figure 1 completely self-contained in the
   partially synchronous message-passing model (`main.tex:225-228, 380, 463-467`), `Protocol.lean`
-  implements `Ω` internally via timestamped heartbeats with adaptive timeout windows
-  `timeout(t) = 2Δ + ⌊t / (2Δ)⌋` (proved to satisfy `Cslib`'s `IsEventuallyLeader` in
-  `ProtocolOmega.lean`), and includes a `wakeup(v)` broadcast on object `propose(v)` so that
-  non-proposing correct processes learn a proposed value `knownVal` before leading a slow ballot
-  and never violate object validity.
+  implements `Ω` internally via timestamped heartbeats (`heartbeat t` for `t ≥ 2Δ`) with a fixed
+  `2Δ` expiration check `t ≤ t₀ + 2Δ` relative to each peer's latest heard timestamp `t₀` (proved to
+  satisfy `Cslib`'s `IsEventuallyLeader` in `ProtocolOmega.lean`), and includes a `wakeup(v)`
+  broadcast on object `propose(v)` so that non-proposing correct processes learn a proposed value
+  `knownVal` before leading a slow ballot and never violate object validity.
 - **Immediate return on late `propose(v)`**: In `fastObjectProtocol`, if a process has already
   learned a decision `decided = some w` before calling `propose(v)`, `fastOnPropose` returns `w`
   immediately, ensuring wait-free termination for arbitrary late invocations.

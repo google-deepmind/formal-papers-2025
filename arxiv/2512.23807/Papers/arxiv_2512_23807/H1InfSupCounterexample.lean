@@ -3,7 +3,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Marco Zank, "A note on the space-time
 variational formulation for the wave equation with source term in $L^2(Q)$", arXiv:2512.23807
-(arXiv:2512.23807v1), https://arxiv.org/abs/2512.23807. Original paper copyright (c) 2026 Marco
+(arXiv:2512.23807v2), https://arxiv.org/abs/2512.23807. Original paper copyright (c) 2026 Marco
 Zank, licensed under Creative Commons Attribution 4.0 International (CC BY 4.0,
 https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -22,7 +22,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.Primitive
 # Failure of $H^1$ Dual Stability and Inf-Sup Condition
 
 This module formalizes the failure of dual stability and of the inf-sup condition for the standard
-$H^1(Q)$ wave bilinear form $a_{H^1}$ of Marco Zank (`arXiv:2512.23807v1`, Section 1,
+$H^1(Q)$ wave bilinear form $a_{H^1}$ of Marco Zank (`arXiv:2512.23807v2`, Section 1,
 `zank:einf:thm:InfSupH1`, lines 79–94, citing `SteinbachZank2022VF`, Thm. 1.1):
 
 Using the Dirichlet Laplacian eigenmodes $\phi_k$ with eigenvalues $\kappa_k \to \infty$ and the
@@ -46,7 +46,7 @@ $H^2$-non-regularity counterexample in `Counterexamples.lean`.
 
 ## Source correspondence
 
-Corresponds to `zank.tex` (`arXiv:2512.23807v1`):
+Corresponds to `zank.tex` (`arXiv:2512.23807v2`):
 * Section 1 (`zank:einf:thm:InfSupH1`, lines 79–94): `l2ToH11TermZeroDual`,
   `not_exists_aH1_dual_stability`, `not_exists_aH1_infSup`.
 

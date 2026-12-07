@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Atsushi Miki, Toshiyasu Matsushima,
    "Necessary and Sufficient Conditions for Capacity-Achieving Private Information Retrieval
-   with Adversarial Servers", arXiv:2511.06003 (v1), https://arxiv.org/abs/2511.06003. Original
+   with Adversarial Servers", arXiv:2511.06003 (v4), https://arxiv.org/abs/2511.06003. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,9 +11,10 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.FieldTheory.Finite.Basic
+public import Papers.arxiv_2511_06003.CapacityExtensions
 public import Papers.arxiv_2511_06003.SunTwoMsgPrivacy
 public import Papers.arxiv_2511_06003.Counterexamples
-public import Mathlib.FieldTheory.Finite.Basic
 
 import Mathlib.Tactic
 
@@ -30,7 +31,9 @@ Theorem 5 sufficiency:
 2. **Robust PIR (`U > 0`)**: `witness_robustCapacity_iff` (general $2 \le S, U > 0$ at $T = 1$,
    $N = S + U$, and concrete $(S = 2, U = 1, M = 2)$ over $\mathbb{F}_7$).
 3. **Byzantine PIR (`B > 0`)**: `witness_byzantineCapacity_iff` (general $2 \le S, B > 0$ at
-   $T = 1$, $N = S + 2B$, and concrete $(S = 2, B = 1, M = 2)$ over $\mathbb{F}_{11}$).
+   $T = 1$, $N = S + 2B$, and concrete $(S = 2, B = 1, M = 2)$ over $\mathbb{F}_{11}$), plus
+   `sunTwoMsgQuery_isByzantineCorrectable` and
+   `witness_byzantineCapacity_iff_of_isByzantineCorrectable` for `IsByzantineCorrectable`.
 4. **Injective-Constructor Disproof of Literal Theorem 5 Sufficiency**:
    `disproof_literal_theorem5_sufficiency_injective` (general $1 \le T$, $T + 2 \le S$, $M = 2$)
    and `concrete_disproof_literal_theorem5_sufficiency_injective` (concrete $(S = 4, T = 2,
@@ -536,6 +539,49 @@ theorem concrete_witness_byzantineCapacity_iff :
     hcap.2.2.2.1,
     linearQueryConstructor_sunTwoMsgQuery_injective
       (by decide : 1 < 2) (by decide : 2 ≤ 2 + 2 * 1) hz,
+    hcap.1, hcap.2.1, hcap.2.2⟩
+
+/-- Direct producer of `LinearPIRQuery.IsByzantineCorrectable` for the $T = 1$ Vandermonde-encoded
+2-message Sun–Jafar / Banawan–Ulukus scheme `sunTwoMsgQuery` across $S + 2B$ servers. -/
+theorem sunTwoMsgQuery_isByzantineCorrectable
+    {S B : ℕ} {K : Type*} [Field K] (hTS : 1 < S)
+    {z : Fin ((S + 2 * B) * S) → K} (hz : Function.Injective z)
+    (m : Fin 2) (f : SunTwoMsgFactor S 1 K) :
+    (sunTwoMsgQuery (N := S + 2 * B) (S := S) (T := 1) hTS z m f).IsByzantineCorrectable S B m :=
+  ((sunTwoMsgQuery (N := S + 2 * B) (S := S) (T := 1) hTS z m
+    f).isByzantineCorrectable_iff_forall_subset_correctness m).mpr
+    fun _ e ↦ sunTwoMsgQuery_restrictServers_satisfiesCorrectnessCondition le_rfl hTS hz e m f
+
+/-- **Unconditional Joint-Hypothesis Witness for Byzantine PIR under `IsByzantineCorrectable`**
+(`forall_byzantine_downloadRate_eq_byzantineCapacity_iff_of_isByzantineCorrectable`). -/
+theorem witness_byzantineCapacity_iff_of_isByzantineCorrectable
+    {S : ℕ} (hS : 2 ≤ S) (B : ℕ) :
+    ∃ (K : Type) (_ : Field K) (_ : Fintype K) (_ : DecidableEq K)
+      (F : Type) (_ : Fintype F) (_ : Nonempty F)
+      (Q : Fin 2 → F → LinearPIRQuery (S + 2 * B) 2 (S * S) (fun _ ↦ S + 1) K),
+      (∀ (m : Fin 2) (f : F), (Q m f).IsByzantineCorrectable S B m) ∧
+      (∀ (j : Fin (S + 2 * B)) (m m' : Fin 2)
+          (qj : Fin 2 → Matrix (Fin (S + 1)) (Fin (S * S)) K),
+        (feasibleFactorsSingle (linearQueryConstructor Q) m j qj).card =
+          (feasibleFactorsSingle (linearQueryConstructor Q) m' j qj).card) ∧
+      Function.Injective (linearQueryConstructor Q) ∧
+      (∀ m : Fin 2,
+        downloadRate ((S * S : ℕ) : ℝ) (expectedServerDownloadRank Q m) =
+          byzantineCapacity S B 2) ∧
+      (∀ (m : Fin 2) (f : F),
+        (Q m f).SatisfiesRepairedByzantineCapacityRankCondition (B := B) m) ∧
+      SatisfiesTable1Conditions S Q := by
+  obtain ⟨p, hp, _, hz⟩ := exists_prime_field_inj_eval ((S + 2 * B) * S)
+  let _ := hp
+  have hTS : 1 < S := by omega
+  have : Nonempty (SunTwoMsgFactor S 1 (ZMod p)) := sunTwoMsgFactor_nonempty hTS
+  let Q := sunTwoMsgQuery (T := 1) hTS (fun i : Fin ((S + 2 * B) * S) ↦ (i : ZMod p))
+  have hcap := sunTwoMsgQuery_byzantine_capacity_and_rank (B := B) hS hz
+  exact ⟨ZMod p, inferInstance, inferInstance, inferInstance,
+    SunTwoMsgFactor S 1 (ZMod p), inferInstance, inferInstance, Q,
+    fun m f ↦ sunTwoMsgQuery_isByzantineCorrectable hTS hz m f,
+    hcap.2.2.2.1,
+    linearQueryConstructor_sunTwoMsgQuery_injective hTS (Nat.le_add_right S (2 * B)) hz,
     hcap.1, hcap.2.1, hcap.2.2⟩
 
 end AdversarialCapacityWitnesses

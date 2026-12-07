@@ -1,13 +1,8 @@
 # A Frobenius-Optimal Projection for Enforcing Linear Conservation in Learned Dynamical Models
 
-Lean 4 formalization of John M. Mango and Ronald Katende, *"A Frobenius-Optimal Projection for
-Enforcing Linear Conservation in Learned Dynamical Models"* (`arXiv:2512.22084v1`). All numbered
-main results — Theorem 1 and Proposition 1 — as well as all continuous-time conservation
-characterizations (Equations (1.3)–(1.4)) and Section 4 structural properties are proved as stated;
-for Remark 2 (Section 3, lines 282–284) on discrete-time state-transition models, we prove both a
-universal refutation of the literal replacement $x_{k+1} = (P_C \widehat{A}) x_k$ on nontrivial
-invariant levels and the two sharp discrete-time formulations (see
-[Formalization Notes](#formalization-notes)).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of John M. Mango and Ronald Katende, *"A Frobenius-Optimal Projection for Enforcing Linear Conservation in Learned Dynamical Models"* (`arXiv:2512.22084v1`). All numbered main results — Theorem 1 and Proposition 1 — as well as all continuous-time conservation characterizations (Equations (1.3)–(1.4)) and Section 4 structural properties are proved as stated; for Remark 2 (Section 3, lines 282–284) on discrete-time state-transition models, we prove both a universal refutation of the literal replacement $x_{k+1} = (P_C \widehat{A}) x_k$ on nontrivial invariant levels and the two sharp discrete-time formulations (see [Formalization Notes](#formalization-notes)).
 
 ## Source & Attribution
 
@@ -18,13 +13,6 @@ invariant levels and the two sharp discrete-time formulations (see
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original preprint is provided "as-is" and without warranties of any kind, as set forth in Section 5 of the `CC BY 4.0` legal code ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2512_22084.lean` and `Papers/arxiv_2512_22084/*.lean`, together with `README.md`, constitute an AI-generated formalization adapted from the `arXiv:2512.22084v1` LaTeX preprint by translating its mathematical definitions, theorems, propositions, remarks, and illustrative benchmarks into machine-checked Lean 4 statements and proofs (including formal counterexamples and affine/increment repairs for Remark 2). No endorsement by, or affiliation with, the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-All numbered main results in `arXiv:2512.22084v1` — Theorem 1 and Proposition 1 — hold as stated. One unnumbered remark in Section 3 is refuted in its literal state-transition form:
-
-- **Remark 2 (`cond_preprint.tex:282-284`, `arXiv:2512.22084v1`, Section 3)**: States that replacing $\widehat{A}$ by $P_C \widehat{A}$ in discrete-time state-transition models $x_{k+1} = \widehat{A} x_k$ enforces $C^\top x_k$ constant in $k$. Refuted universally for every nonempty full-column-rank constraint matrix $C$ (`C.rank = Fintype.card κ`) and matrix $\widehat{A}$ by `Papers.arxiv_2512_22084.not_conservesDiscreteMatrix_conservationCorrection`, with standing-hypothesis non-vacuity and concrete counterexamples in `Papers.arxiv_2512_22084.remark2_markov_counterexample`, `Papers.arxiv_2512_22084.remark2_multi_constraint_nonvacuity_witness`, and `Papers.arxiv_2512_22084.exists_transpose_mulVec_conservationCorrection_ne` (and repaired discrete-time formulations in `Papers.arxiv_2512_22084.discreteConservationCorrection` and `Papers.arxiv_2512_22084.conservesDiscreteMatrix_one_add_smul_conservationCorrection`).
-  - *Downstream results not formalized (depend on refuted Remark 2)*: None — Remark 2 is an unnumbered remark in Section 3, and no numbered theorems, propositions, lemmas, corollaries, or downstream sections depend on it.
 
 ## Formalization Notes
 

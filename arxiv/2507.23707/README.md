@@ -1,20 +1,22 @@
 # Cellular, Cell-less, and Everything in Between: A Unified Framework for Utility Region Analysis in Wireless Networks
 
-Lean 4 formalization of **Renato Luis Garrido Cavalcante, Tomasz Piotrowski, and Sławomir Stańczak**, *"Cellular, Cell-less, and Everything in Between: A Unified Framework for Utility Region Analysis in Wireless Networks"*, `arXiv:2507.23707v1` (*IEEE Transactions on Signal Processing*, 2026).
+> This formalization is of v6 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Renato Luis Garrido Cavalcante, Tomasz Piotrowski, and Sławomir Stańczak**, *"Cellular, Cell-less, and Everything in Between: A Unified Framework for Utility Region Analysis in Wireless Networks"*, `arXiv:2507.23707v6` (*IEEE Transactions on Signal Processing*, 2026).
 
 ## Source & Attribution
 
 - **Title**: *Cellular, Cell-less, and Everything in Between: A Unified Framework for Utility Region Analysis in Wireless Networks*
 - **Author(s)**: Renato Luis Garrido Cavalcante, Tomasz Piotrowski, Slawomir Stanczak
 - **Copyright**: Copyright © 2026 Renato Luis Garrido Cavalcante, Tomasz Piotrowski, Slawomir Stanczak (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.23707 (`arXiv:2507.23707v1`); IEEE Transactions on Signal Processing, 2026
+- **Source**: https://arxiv.org/abs/2507.23707 (`arXiv:2507.23707v6`); IEEE Transactions on Signal Processing, 2026
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized version**: `arXiv:2507.23707v1` (matching the latest arXiv version).
+- **Formalized version**: `arXiv:2507.23707v6` (matching the latest arXiv version).
 - **Namespace**: All paper declarations reside in `namespace Papers.arxiv_2507_23707` across the modules in `Papers/arxiv_2507_23707/`.
 - **Shared mathematical prerequisites**: General matrix theory for inverse Z-matrices and inverse M-matrices — including the Fiedler–Pták / Johnson–Smith equivalence for nonnegative matrices (`Matrix.isInverseZMatrix_iff_isInverseMMatrix_of_nonneg`), `2 × 2` determinant criteria (`Matrix.isInverseZMatrix_finTwo_iff_det_pos`), complementary principal-minor positivity (`Matrix.IsInverseZMatrix.principalMinor_pos`, `Matrix.IsInverseZMatrix.det_submatrix_two_pos`), Neumann-series diagonal shifts (`Matrix.exists_pos_smul_add_isInverseZMatrix`), Sherman–Morrison nonnegative diagonal perturbations (`Matrix.IsInverseMMatrix.add_diagonal`), and Friedland's diagonal-scaling Perron-root convexity theorem (`Matrix.perronRoot_diagonal_mul_convexOn`) — is formalized in `PaperLib/LinearAlgebra/Matrix/InverseZMatrix.lean` and reused directly by the paper modules.
 

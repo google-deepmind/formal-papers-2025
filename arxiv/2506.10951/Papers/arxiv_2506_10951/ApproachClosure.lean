@@ -12,7 +12,8 @@ module
 
 public import PaperLib.Topology.ApproachSpace.ConvergenceApproach
 public import PaperLib.Topology.ApproachSpace.ConvergenceMetric
-public import Papers.arxiv_2506_10951.ClosureLattice
+public import Papers.arxiv_2506_10951.Defs
+import Papers.arxiv_2506_10951.ClosureLattice
 
 
 /-!
@@ -24,33 +25,33 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2506.10951».mem_grill_iff_unitLimsup_thetaLevel`,
-  `Papers.«arxiv-2506.10951».mem_grill_iff_unitLimsup_thetaLevel_gt`,
-  `Papers.«arxiv-2506.10951».mem_iff_unitLiminf_thetaLevel_gt`,
-  `Papers.«arxiv-2506.10951».mem_iff_unitLiminf_thetaLevel`,
-  `Papers.«arxiv-2506.10951».mem_grill_iff_unitLimsup_theta_eq_one`,
-  `Papers.«arxiv-2506.10951».mem_grill_iff_unitLimsup_theta_pos`,
-  `Papers.«arxiv-2506.10951».mem_iff_unitLiminf_theta_eq_one`,
-  `Papers.«arxiv-2506.10951».mem_iff_unitLiminf_theta_pos`: filter and grill membership
+- `Papers.arxiv_2506_10951.mem_grill_iff_unitLimsup_thetaLevel`,
+  `Papers.arxiv_2506_10951.mem_grill_iff_unitLimsup_thetaLevel_gt`,
+  `Papers.arxiv_2506_10951.mem_iff_unitLiminf_thetaLevel_gt`,
+  `Papers.arxiv_2506_10951.mem_iff_unitLiminf_thetaLevel`,
+  `Papers.arxiv_2506_10951.mem_grill_iff_unitLimsup_theta_eq_one`,
+  `Papers.arxiv_2506_10951.mem_grill_iff_unitLimsup_theta_pos`,
+  `Papers.arxiv_2506_10951.mem_iff_unitLiminf_theta_eq_one`,
+  `Papers.arxiv_2506_10951.mem_iff_unitLiminf_theta_pos`: filter and grill membership
   characterizations via level-$\varepsilon$ and indicator functions.
-- `Papers.«arxiv-2506.10951».isContraction_thetaLevel_iff_isClosed`,
-  `Papers.«arxiv-2506.10951».isContraction_approachClosure`,
-  `Papers.«arxiv-2506.10951».adhSet_le_approachClosure`,
-  `Papers.«arxiv-2506.10951».lowerHull_adhSet_eq_approachClosure`,
-  `Papers.«arxiv-2506.10951».isContraction_theta_iff_three`: $\tau_\varepsilon$-closedness,
+- `Papers.arxiv_2506_10951.isContraction_thetaLevel_iff_isClosed`,
+  `Papers.arxiv_2506_10951.isContraction_approachClosure`,
+  `Papers.arxiv_2506_10951.adhSet_le_approachClosure`,
+  `Papers.arxiv_2506_10951.lowerHull_adhSet_eq_approachClosure`,
+  `Papers.arxiv_2506_10951.isContraction_theta_iff_three`: $\tau_\varepsilon$-closedness,
   `lowerHull (adhSet A) = approachClosure A`, and $r(\lambda)$-closedness characterizations.
-- `Papers.«arxiv-2506.10951».approachClosure_empty_eq`,
-  `Papers.«arxiv-2506.10951».approachClosure_mono_le`,
-  `Papers.«arxiv-2506.10951».approachClosure_union_eq`,
-  `Papers.«arxiv-2506.10951».approachClosure_biUnion_finset`,
-  `Papers.«arxiv-2506.10951».approachClosure_level_one_eq`,
-  `Papers.«arxiv-2506.10951».isClosed_reflectLimit_iff_theta_eq_approachClosure`,
-  `Papers.«arxiv-2506.10951».approachClosure_le_theta_closure_reflectLimit`: Kuratowski-like
+- `Papers.arxiv_2506_10951.approachClosure_empty_eq`,
+  `Papers.arxiv_2506_10951.approachClosure_mono_le`,
+  `Papers.arxiv_2506_10951.approachClosure_union_eq`,
+  `Papers.arxiv_2506_10951.approachClosure_biUnion_finset`,
+  `Papers.arxiv_2506_10951.approachClosure_level_one_eq`,
+  `Papers.arxiv_2506_10951.isClosed_reflectLimit_iff_theta_eq_approachClosure`,
+  `Papers.arxiv_2506_10951.approachClosure_le_theta_closure_reflectLimit`: Kuratowski-like
   closure axioms for `approachClosure`.
-- `Papers.«arxiv-2506.10951».approachClosure_ofPseudoEMetricSpace`,
-  `Papers.«arxiv-2506.10951».approachClosure_Icc_real_eq`,
-  `Papers.«arxiv-2506.10951».approachClosure_Icc_real_at_four`,
-  `Papers.«arxiv-2506.10951».approachClosure_Icc_real_not_theta`: Euclidean `ℝ` witness showing
+- `Papers.arxiv_2506_10951.approachClosure_ofPseudoEMetricSpace`,
+  `Papers.arxiv_2506_10951.approachClosure_Icc_real_eq`,
+  `Papers.arxiv_2506_10951.approachClosure_Icc_real_at_four`,
+  `Papers.arxiv_2506_10951.approachClosure_Icc_real_not_theta`: Euclidean `ℝ` witness showing
   closure functions need not be indicator functions.
 
 ## Source correspondence
@@ -69,7 +70,7 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_10951
 

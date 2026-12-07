@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Onrina Chandra, Min-ge Xie, "Finite-Sample
    Valid Rank Confidence Sets for a Broad Class of Statistical and Machine Learning Models",
-   arXiv:2512.00316 (v1), https://arxiv.org/abs/2512.00316. Original paper copyright (c) 2025
+   arXiv:2512.00316 (v2), https://arxiv.org/abs/2512.00316. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,19 +29,19 @@ import Mathlib.Tactic.Ring
 # Expected-Size Auxiliary Probability and Matching Lemmas
 
 Probability, graph-theoretic, and combinatorial lemmas supporting the expected candidate-set size
-analysis for `arXiv:2512.00316v1` under standard Lean axioms.
+analysis for `arXiv:2512.00316v2` under standard Lean axioms.
 
 ## Source correspondence
 
-- `\label{lemma 4}` (`arXiv:2512.00316v1`, Appendix): `prob_exists_rankVector_eq_and_lt_le`,
+- `\label{lemma 4}` (`arXiv:2512.00316v2`, Appendix): `prob_exists_rankVector_eq_and_lt_le`,
   `prob_exists_rankVector_eq_and_lt_le_mul`, `prob_mem_candidateRankSet_le_mul`.
-- `\label{lem:good-gap-ord}` (`arXiv:2512.00316v1`, Appendix): `goodGapPairEvent`,
+- `\label{lem:good-gap-ord}` (`arXiv:2512.00316v2`, Appendix): `goodGapPairEvent`,
   `goodGapSetEvent`, `prob_compl_goodGapPairEvent_le`, `prob_compl_goodGapSetEvent_le`,
   `prob_compl_absGap_le`.
-- `\label{E upperbound}` (`arXiv:2512.00316v1`, Appendix):
+- `\label{E upperbound}` (`arXiv:2512.00316v2`, Appendix):
   `sign_flip_of_mem_mismatchSet_of_rankVector_eq`, `prob_candidate_single_le_sum_subsets`,
   `prob_candidate_single_le_sum_subsets_of_le`.
-- `\label{lem:matching-bound}` (`arXiv:2512.00316v1`, Appendix): `IsOrderedEdgeSet`,
+- `\label{lem:matching-bound}` (`arXiv:2512.00316v2`, Appendix): `IsOrderedEdgeSet`,
   `IsPairMatching`, `exists_matching_partition_of_orderedEdges`, `exists_matching_sq_bound`,
   `prob_mismatch_of_goodGap_le`, `prob_mismatch_prod_le`,
   `prob_mismatch_single_matching_telescoping_le`, `exists_equiv_card_mismatchSet_le`.

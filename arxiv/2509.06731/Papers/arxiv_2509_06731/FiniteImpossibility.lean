@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sutanoya Chakraborty and Arijit Ghosh,
    "No Infinite (p,q)-Theorem for Piercing Compact Convex Sets in R^3 with Lines",
-   arXiv:2509.06731 (v1), https://arxiv.org/abs/2509.06731v1. Original paper copyright (c) 2025
+   arXiv:2509.06731 (v2), https://arxiv.org/abs/2509.06731v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ $(p, q)$-theorem for piercing compact convex sets in $\mathbb{R}^3$ (and more ge
 $\mathbb{R}^d$ for $d \ge 3$) with lines, formalizing the background theorem of Alon, Kalai,
 Matoušek, and Meshulam (2002) stated in Section 1 of Sutanoya Chakraborty and Arijit Ghosh,
 *No Infinite $(p, q)$-Theorem for Piercing Compact Convex Sets in $\mathbb{R}^3$ with Lines*
-(`arXiv:2509.06731v1`).
+(`arXiv:2509.06731v2`).
 
 Specifically, for arbitrary natural numbers $n, m, t \in \mathbb{N}$ (with no positivity or
 ordering restrictions), there exists a finite family $\mathcal{F}$ of nonempty compact convex sets

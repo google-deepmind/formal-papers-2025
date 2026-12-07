@@ -24,7 +24,7 @@ This module formalizes the ring-theoretic results of Section 4 (Lemma 4.2 throug
 Proposition 4.11) of A. R. Aliabad and A. Taherifar, *An extension of $F$-spaces and its
 applications* (`arXiv:2509.07830`):
 
-- **Lemma 4.2 (`\label{nem}`)**: $C(X, \mathbb{R})$ is a McCoy ring
+- **Lemma 4.2**: $C(X, \mathbb{R})$ is a McCoy ring
   (`isMcCoyRing_continuousMap`), equivalence of $W$-rings and $WSA$-rings in reduced commutative
   $f$-rings (`isWRing_iff_isWSARing_of_isFRing`), and characterizations of $WED$-spaces and
   extremally disconnected spaces via $C(X, \mathbb{R})$ (`isWSARing_continuousMap_iff_isWEDSpace`,
@@ -32,23 +32,23 @@ applications* (`arXiv:2509.07830`):
 - **Remark 4.3**: principal-ideal family characterizations and basic implications among $W$-,
   $UW$-, $PW$-, and $UPW$-rings (`IsUWRing.isUPWRing`, `IsWRing.isPWRing`, `IsUWRing.isWRing`,
   `IsUPWRing.isPWRing`),
-- **Proposition 4.4 (`\label{has}`)**: preservation of $PW$- and $UPW$-rings under arbitrary
+- **Proposition 4.4**: preservation of $PW$- and $UPW$-rings under arbitrary
   direct products (`isPWRing_pi_iff`, `isUPWRing_pi_iff`),
 - **Proposition 4.6**: characterizations of $W$- and $UW$-rings in direct products via
   product-ideal families (`isWRing_pi_iff_isIdealFamilyWRing`, `isIdealFamilyWRing_pi_iff`,
   `isUWRing_pi_iff_isIdealFamilyUWRing`, `isIdealFamilyUWRing_pi_iff`),
-- **Lemma 4.7 (`\label{AR}`)**: characterization of formally real rings via $n$-realness
+- **Lemma 4.7**: characterization of formally real rings via $n$-realness
   (`isFormallyReal_iff_forall_isNRealRing`) and minimal-prime hulls
   (`isFormallyReal_iff_isReduced_and_hullMin_sum_sq`),
-- **Theorem 4.8 (`\label{AR1}`)**: annihilator-double-annihilator and $\mathrm{Min}(R)$
+- **Theorem 4.8**: annihilator-double-annihilator and $\mathrm{Min}(R)$
   separation characterizations of $W$- and $UW$-rings,
-- **Proposition 4.9 (`\label{dava}`)**: equivalences among reduced $UPW$-rings,
+- **Proposition 4.9**: equivalences among reduced $UPW$-rings,
   $\mathrm{Ann}(a) + \mathrm{Ann}(b) = \mathrm{Ann}(ab)$, and reducedness plus disjoint closures
   of disjoint basic opens (`isUPWRing_iff_annihilator_mul`,
   `isUPWRing_iff_disjoint_basicOpen_disjoint_closure`, `isReduced_and_isUPWRing_tfae`,
   `annihilator_add_eq_annihilator_mul_iff_disjoint_basicOpen_disjoint_closure`), together with the
   counterexample in $\mathbb{Z}/4\mathbb{Z}$ (`exists_isUPWRing_not_isReduced`),
-- **Corollary 4.10 (`\label{exa}`)**: $C(X, \mathbb{R})$ is a $UPW$-ring iff $X$ is an $F$-space
+- **Corollary 4.10**: $C(X, \mathbb{R})$ is a $UPW$-ring iff $X$ is an $F$-space
   (`isUPWRing_continuousMap_iff_isFSpace`),
 - **Proposition 4.11**: reduced $WSA$-rings with $s.a.c.$ are $PW$-rings (`IsWSARing.isPWRing`)
   alongside a counterexample without reducedness in $\mathbb{Z} \ltimes \mathbb{Z}/2\mathbb{Z}$
@@ -66,7 +66,7 @@ All theorems are proved under standard Lean axioms (`propext`, `Classical.choice
 
 ## Formalization notes
 
-- Proposition 4.9 (`\label{dava}`): the equivalence between $UPW$-rings and
+- Proposition 4.9: the equivalence between $UPW$-rings and
   $\mathrm{Ann}(a) + \mathrm{Ann}(b) = \mathrm{Ann}(ab)$ requires $R$ to be reduced; in
   $\mathbb{Z}/4\mathbb{Z}$, $R$ is a $UPW$-ring with
   $\mathrm{Ann}(2) + \mathrm{Ann}(2) \ne \mathrm{Ann}(4)$ (`exists_isUPWRing_not_isReduced`), while
@@ -269,7 +269,7 @@ end BasicHelpers
 
 section Lemma4_2
 
-/-- **Lemma 4.2(1) (`\label{nem}` part 1)**: In any reduced commutative $f$-ring $R$ (in
+/-- **Lemma 4.2(1) (part 1)**: In any reduced commutative $f$-ring $R$ (in
 particular, in any reduced McCoy commutative $f$-ring), $R$ is a $W$-ring if and only if $R$ is a
 $WSA$-ring. -/
 theorem isWRing_iff_isWSARing_of_isFRing {R : Type*} [CommRing R] [Lattice R]
@@ -302,7 +302,7 @@ theorem isWRing_iff_isWSARing_of_isFRing {R : Type*} [CommRing R] [Lattice R]
       (fun a haK ↦ ⟨a, haK, Ideal.mem_minimalPrimeInter_self a⟩) h1
     exact ⟨c, hcK, regular_of_one_mem_minimalPrimeInter hc1⟩
 
-/-- **Lemma 4.2(4) (`\label{nem}` part 4)**: For a Tychonoff space $X$, $C(X, \mathbb{R})$ is a
+/-- **Lemma 4.2(4) (part 4)**: For a Tychonoff space $X$, $C(X, \mathbb{R})$ is a
 $W$-ring if and only if $X$ is a $WED$-space. -/
 theorem isWRing_continuousMap_iff_isWEDSpace {X : Type*} [TopologicalSpace X] [T35Space X] :
     IsWRing C(X, ℝ) ↔ IsWEDSpace X := by
@@ -328,13 +328,13 @@ theorem isWRing_continuousMap_iff_isWEDSpace {X : Type*} [TopologicalSpace X] [T
     · rw [sq]; exact Ideal.mul_mem_left _ f₂
         (mem_annihilator_of_idealCozeroUnion_subset (hVZ₂.trans interior_subset))
 
-/-- **Lemma 4.2(2) (`\label{nem}` part 2)**: For a Tychonoff space $X$, $C(X, \mathbb{R})$ is a
+/-- **Lemma 4.2(2) (part 2)**: For a Tychonoff space $X$, $C(X, \mathbb{R})$ is a
 $WSA$-ring if and only if $X$ is a $WED$-space. -/
 theorem isWSARing_continuousMap_iff_isWEDSpace {X : Type*} [TopologicalSpace X] [T35Space X] :
     IsWSARing C(X, ℝ) ↔ IsWEDSpace X :=
   isWRing_iff_isWSARing_of_isFRing.symm.trans isWRing_continuousMap_iff_isWEDSpace
 
-/-- **Lemma 4.2(3) (`\label{nem}` part 3)**: For a Tychonoff space $X$, $C(X, \mathbb{R})$ is a
+/-- **Lemma 4.2(3) (part 3)**: For a Tychonoff space $X$, $C(X, \mathbb{R})$ is a
 $UW$-ring if and only if $X$ is extremally disconnected. -/
 theorem isUWRing_continuousMap_iff_extremallyDisconnected {X : Type*} [TopologicalSpace X]
     [T35Space X] : IsUWRing C(X, ℝ) ↔ ExtremallyDisconnected X := by
@@ -494,7 +494,7 @@ private lemma pi_elemAnnihilator_pred_iff {Λ : Type*} {R : Λ → Type*} [∀ i
       rw [mem_elemAnnihilator_iff] at hv ⊢; simpa using congrFun hv γ
     exact ⟨(u + v) γ, Submodule.add_mem_sup huγ hvγ, (hP _).mp hrP γ⟩
 
-/-- **Proposition 4.4(1) (`\label{has}`)**: A direct product $\prod_{\lambda \in \Lambda} R_\lambda$
+/-- **Proposition 4.4(1)**: A direct product $\prod_{\lambda \in \Lambda} R_\lambda$
 is a $PW$-ring if and only if each factor $R_\lambda$ is a $PW$-ring. -/
 theorem isPWRing_pi_iff {Λ : Type*} {R : Λ → Type*} [∀ i, CommRing (R i)] :
     (∀ i, IsPWRing (R i)) ↔ IsPWRing (∀ i, R i) := by
@@ -502,7 +502,7 @@ theorem isPWRing_pi_iff {Λ : Type*} {R : Λ → Type*} [∀ i, CommRing (R i)] 
   exact pi_elemAnnihilator_pred_iff (· ∈ nonZeroDivisors _) (fun i x ↦ x ∈ nonZeroDivisors (R i))
     mem_nonZeroDivisors_pi_iff
 
-/-- **Proposition 4.4(2) (`\label{has}`)**: A direct product $\prod_{\lambda \in \Lambda} R_\lambda$
+/-- **Proposition 4.4(2)**: A direct product $\prod_{\lambda \in \Lambda} R_\lambda$
 is a $UPW$-ring if and only if each factor $R_\lambda$ is a $UPW$-ring. -/
 theorem isUPWRing_pi_iff {Λ : Type*} {R : Λ → Type*} [∀ i, CommRing (R i)] :
     (∀ i, IsUPWRing (R i)) ↔ IsUPWRing (∀ i, R i) := by
@@ -683,7 +683,7 @@ theorem isFormallyReal_iff_forall_isNRealRing {R : Type*} [CommRing R] :
       simp only [Fin.append_left] at hi0
       simp [hi0]
 
-/-- **Lemma 4.7 (`\label{AR}`)**: A commutative ring $R$ is formally real if and only if $R$ is
+/-- **Lemma 4.7**: A commutative ring $R$ is formally real if and only if $R$ is
 reduced and $\bigcap_{i=1}^n h_m(a_i) = h_m(\sum_{i=1}^n a_i^2)$ for all $n \in \mathbb{N}$ and
 $a_1, \dots, a_n \in R$. -/
 theorem isFormallyReal_iff_isReduced_and_hullMin_sum_sq {R : Type*} [CommRing R] :
@@ -728,7 +728,7 @@ private lemma annihilator_annihilator_le_of_inf_eq_bot {R : Type*} [CommRing R] 
     rw [hIJ, Ideal.mem_bot] at hyx; exact hyx
   intro z hz; rw [mem_annihilator_iff] at hz ⊢; exact fun y hyJ ↦ hz y (hJ_le hyJ)
 
-/-- **Theorem 4.8(1a) (`\label{AR1}` part 1, $W$-ring)**: A reduced commutative ring $R$ is a
+/-- **Theorem 4.8(1a) (part 1, $W$-ring)**: A reduced commutative ring $R$ is a
 $W$-ring if and only if for every ideal $I$ of $R$, $\mathrm{Ann}(I) + \mathrm{Ann}^2(I)$
 contains a regular element. -/
 theorem isWRing_iff_annihilator_sup_annihilator_annihilator_regular {R : Type*} [CommRing R]
@@ -741,7 +741,7 @@ theorem isWRing_iff_annihilator_sup_annihilator_annihilator_regular {R : Type*} 
   obtain ⟨c, hc_mem, hc_reg⟩ := hall I
   exact ⟨c, sup_le_sup_left (annihilator_annihilator_le_of_inf_eq_bot hIJ) _ hc_mem, hc_reg⟩
 
-/-- **Theorem 4.8(1b) (`\label{AR1}` part 1, $UW$-ring)**: A reduced commutative ring $R$ is a
+/-- **Theorem 4.8(1b) (part 1, $UW$-ring)**: A reduced commutative ring $R$ is a
 $UW$-ring if and only if for every ideal $I$ of $R$, $\mathrm{Ann}(I) + \mathrm{Ann}^2(I)$
 contains a unit. -/
 theorem isUWRing_iff_annihilator_sup_annihilator_annihilator_unit {R : Type*} [CommRing R]
@@ -768,7 +768,7 @@ private lemma open_minSpec_eq_biUnion_compl_hullMin {R : Type*} [CommRing R]
   dsimp only; rw [SetLike.mem_coe, PrimeSpectrum.mem_basicOpen]
   exact fun haQ ↦ hQa ((mem_hullMin_iff R).mpr (Set.singleton_subset_iff.mpr haQ))
 
-/-- **Theorem 4.8(2) (`\label{AR1}` part 2)**: If $R$ is a reduced $W$-ring, then every two
+/-- **Theorem 4.8(2) (part 2)**: If $R$ is a reduced $W$-ring, then every two
 disjoint open subsets of $\mathrm{Min}(R)$ can be separated by two disjoint basic closed sets
 $h_m(a)$ and $h_m(b)$. -/
 theorem IsWRing.disjoint_open_minSpec_separated_by_hullMin {R : Type*} [CommRing R]
@@ -818,7 +818,7 @@ theorem IsWRing.disjoint_open_minSpec_separated_by_hullMin {R : Type*} [CommRing
     rw [mem_nonZeroDivisors_iff_right] at hc_reg
     exact hdP ((hc_reg d (by rw [mul_comm, hxyd])) ▸ P.1.asIdeal.zero_mem)
 
-/-- **Theorem 4.8(3) (`\label{AR1}` part 3)**: Conversely, if $R$ is a reduced $2$-real ring in
+/-- **Theorem 4.8(3) (part 3)**: Conversely, if $R$ is a reduced $2$-real ring in
 which every two disjoint open subsets of $\mathrm{Min}(R)$ are separated by disjoint basic closed
 sets $h_m(a)$ and $h_m(b)$, then $R$ is a $W$-ring. -/
 theorem isWRing_of_isNRealRing_two_of_disjoint_open_minSpec_separated_by_hullMin
@@ -882,7 +882,7 @@ end RealRingsAndTheorem4_8
 
 section Proposition4_9To4_11
 
-/-- **Proposition 4.9(1) (`\label{dava}` parts 1 & 2, sharp reduced version)**: In a reduced
+/-- **Proposition 4.9(1) (parts 1 & 2, sharp reduced version)**: In a reduced
 commutative ring $R$, $R$ is a $UPW$-ring if and only if
 $\mathrm{Ann}(a) + \mathrm{Ann}(b) = \mathrm{Ann}(ab)$ for all $a, b \in R$. -/
 theorem isUPWRing_iff_annihilator_mul {R : Type*} [CommRing R] [IsReduced R] :
@@ -942,7 +942,7 @@ private lemma closure_basicOpen_eq_zeroLocus_elemAnnihilator {R : Type*} [CommRi
     rw [Ideal.sInf_minimalPrimes, Ideal.radical_bot_of_isReduced, Ideal.mem_bot] at hca_nil
     exact hcP (hP (mem_elemAnnihilator_iff.mpr hca_nil))
 
-/-- **Proposition 4.9(2) (`\label{dava}` part 3, sharp reduced version)**: A reduced commutative
+/-- **Proposition 4.9(2) (part 3, sharp reduced version)**: A reduced commutative
 ring $R$ is a $UPW$-ring if and only if any two disjoint basic open subsets of $\mathrm{Spec}(R)$
 have disjoint closures. -/
 theorem isUPWRing_iff_disjoint_basicOpen_disjoint_closure {R : Type*} [CommRing R] [IsReduced R] :
@@ -1014,7 +1014,7 @@ private lemma isReduced_of_annihilator_mul {R : Type*} [CommRing R]
         exact ih x (hsq (x ^ (k + 1)) h2)
   refine ⟨fun a ⟨n, hn⟩ ↦ hpow n a hn⟩
 
-/-- **Proposition 4.9 (`\label{dava}`, unguarded TFAE)**: For any commutative ring $R$, the
+/-- **Proposition 4.9 (unguarded TFAE)**: For any commutative ring $R$, the
 following are equivalent:
 1. $R$ is reduced and a $UPW$-ring;
 2. $\mathrm{Ann}(a) + \mathrm{Ann}(b) = \mathrm{Ann}(ab)$ for all $a, b \in R$;
@@ -1040,7 +1040,7 @@ theorem isReduced_and_isUPWRing_tfae {R : Type*} [CommRing R] :
     ⟨hred, (@isUPWRing_iff_disjoint_basicOpen_disjoint_closure R _ hred).mpr hdisj⟩
   tfae_finish
 
-/-- **Proposition 4.9 (`\label{dava}`, $(2) \iff (3)$)**: In any commutative ring $R$,
+/-- **Proposition 4.9 ($(2) \iff (3)$)**: In any commutative ring $R$,
 $\mathrm{Ann}(a) + \mathrm{Ann}(b) = \mathrm{Ann}(ab)$ for all $a, b \in R$ if and only if $R$ is
 reduced and any two disjoint basic open subsets of $\mathrm{Spec}(R)$ have disjoint closures. -/
 theorem annihilator_add_eq_annihilator_mul_iff_disjoint_basicOpen_disjoint_closure
@@ -1053,7 +1053,7 @@ theorem annihilator_add_eq_annihilator_mul_iff_disjoint_basicOpen_disjoint_closu
           (closure (PrimeSpectrum.basicOpen b : Set (PrimeSpectrum R)))) :=
   (isReduced_and_isUPWRing_tfae (R := R)).out 2 3
 
-/-- **Counterexample to unguarded Proposition 4.9 (`\label{dava}`)**:
+/-- **Counterexample to unguarded Proposition 4.9**:
 In $R = \mathbb{Z}/4\mathbb{Z}$, $R$ is a $UPW$-ring, yet $R$ is not reduced and
 $\mathrm{Ann}(2) + \mathrm{Ann}(2) \ne \mathrm{Ann}(2 \cdot 2)$. -/
 theorem exists_isUPWRing_not_isReduced :
@@ -1113,7 +1113,7 @@ private lemma continuousMap_sep_of_isUPWRing {X : Type*} [TopologicalSpace X]
     change (h₁ x) ^ 2 / ((h₁ x) ^ 2 + (h₂ x) ^ 2) = 1
     rw [hh2x, zero_pow two_ne_zero, add_zero, div_self (pow_ne_zero 2 hh1x)]
 
-/-- **Corollary 4.10 (`\label{exa}`)**: For any topological space $X$, $C(X, \mathbb{R})$ is a
+/-- **Corollary 4.10**: For any topological space $X$, $C(X, \mathbb{R})$ is a
 $UPW$-ring if and only if $X$ is an $F$-space. -/
 theorem isUPWRing_continuousMap_iff_isFSpace {X : Type*} [TopologicalSpace X] :
     IsUPWRing C(X, ℝ) ↔ TopologicalSpace.IsFSpace X := by

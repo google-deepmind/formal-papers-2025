@@ -1,5 +1,7 @@
 # Dynamics for Affine Composition Operators on Weighted Bergman Spaces of a Half-Plane (`arXiv:2506.15822v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Artur Blois and Osmar R. Severiano, *Dynamics for affine composition
 operators on weighted Bergman space of a half plane* (`arXiv:2506.15822v1`), proved strictly under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external
@@ -31,19 +33,6 @@ Two mathematical discrepancies were identified in the compiled source (`main.tex
    characterizations for both positive expansivity and uniform positive expansivity.
 
 See [Formalization Notes](#formalization-notes) for full details.
-
-## Refuted Key Results
-
-- **Proposition 3.6 (`main.tex:329-339`, `arXiv:2506.15822v1`)**: Refuted in
-  `Papers.arxiv_2506_15822.not_prop36_literal` (with pointwise separation
-  `Papers.arxiv_2506_15822.isPositivelyExpansive_and_not_uniformly_of_lt_one_re_pos`, general
-  non-uniformity `Papers.arxiv_2506_15822.not_isUniformlyPositivelyExpansive_of_re_pos`, and
-  standing-hypothesis non-vacuity `Papers.arxiv_2506_15822.exists_prop36_standing_hypotheses`);
-  adjusted formulations proved in `Papers.arxiv_2506_15822.isPositivelyExpansive_affineCompOp_iff` and
-  `Papers.arxiv_2506_15822.isUniformlyPositivelyExpansive_affineCompOp_iff`. See
-  [Formalization Notes](#formalization-notes).
-
-Downstream results not formalized (depend on refuted Proposition 3.6): None.
 
 ## Module Structure
 

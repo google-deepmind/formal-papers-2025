@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 
 This module constructs genuine `2^n × 2^n` unitary matrix realizations of arbitrary linear
 reversible (`-CX-`, `|v⟩ ↦ |M v⟩`) and two-qubit `CNOT_{i → j}` operations (`arXiv:2510.13761`,
-`main.tex:95, 165-177`) inside `cliffordGroup n`, proves Eqs. (`eqSCNOT`) and (`eqSCX`), and
+`main.tex:95, 165-177`) inside `cliffordGroup n`, proves Eqs. (9) and (10), and
 proves `≤ n^2` `CNOT` universality for arbitrary `M ∈ GL (Fin n) (ZMod 2)` via Gaussian
 elimination.
 
@@ -35,8 +35,8 @@ elimination.
 
 ## Main results
 
-- `Papers.arxiv_2510_13761.symplecticHom_cxGate`: exact Eq. (`eqSCX`) (`main.tex:173-177`).
-- `Papers.arxiv_2510_13761.symplecticHom_cnotGate`: exact Eq. (`eqSCNOT`) (`main.tex:165-169`).
+- `Papers.arxiv_2510_13761.symplecticHom_cxGate`: exact Eq. (10) (`main.tex:173-177`).
+- `Papers.arxiv_2510_13761.symplecticHom_cnotGate`: exact Eq. (9) (`main.tex:165-169`).
 - `Papers.arxiv_2510_13761.exists_cnot_list_eq_gl`,
   `Papers.arxiv_2510_13761.exists_cnot_list_eq_cxGate`: every `M ∈ GL (Fin n) (ZMod 2)` and
   every `cxGate M` is a product of at most `n ^ 2` `CNOT` gates (`main.tex:95`).
@@ -214,7 +214,7 @@ theorem cxGate_mul {n : ℕ} (M₁ M₂ : GL (Fin n) (ZMod 2)) :
     cxGate (M₁ * M₂) = cxGate M₁ * cxGate M₂ := by
   ext u v; exact congrFun₂ (cxMat_mul M₁ M₂) u v
 
-/-- **Equation (`eqSCX`) (`main.tex:173-177`)**: `symplecticHom n (cxGate M) = sympCX M (Mᵀ)⁻¹`. -/
+/-- **Eq. (10) (`main.tex:173-177`)**: `symplecticHom n (cxGate M) = sympCX M (Mᵀ)⁻¹`. -/
 theorem symplecticHom_cxGate {n : ℕ} (M : GL (Fin n) (ZMod 2)) :
     (symplecticHom n (cxGate M) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (ZMod 2)) =
       sympCX (M : Matrix (Fin n) (Fin n) (ZMod 2)) ((M : Matrix (Fin n) (Fin n) (ZMod 2))ᵀ)⁻¹ := by
@@ -271,7 +271,7 @@ theorem cnotGate_eq_cxGate {n : ℕ} {i j : Fin n} (hij : i ≠ j) :
     cnotGate hij = cxGate (cnotGL hij) := by
   rfl
 
-/-- **Equation (`eqSCNOT`) (`main.tex:165-169`)**:
+/-- **Eq. (9) (`main.tex:165-169`)**:
 `symplecticHom n (cnotGate hij) = sympCNOT i j`. -/
 theorem symplecticHom_cnotGate {n : ℕ} {i j : Fin n} (hij : i ≠ j) :
     (symplecticHom n (cnotGate hij) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (ZMod 2)) =

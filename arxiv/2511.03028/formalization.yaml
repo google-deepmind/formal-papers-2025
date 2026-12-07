@@ -22,7 +22,8 @@ sources:
     year: 2025
     url: "https://arxiv.org/abs/2511.03028v1"
     source_category: "arxiv"
-    arxiv: "2511.03028v1"
+    arxiv: "2511.03028"
+    arxiv_version: "v1"
     doi: "10.1007/s00373-026-03080-2"
 
 related_formalizations:

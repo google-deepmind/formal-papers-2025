@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiaqi Wang, Rong Ma, "On a kind of
-   generalized multi-harmonic sums", arXiv:2511.23308v1, https://arxiv.org/abs/2511.23308.
+   generalized multi-harmonic sums", arXiv:2511.23308v2, https://arxiv.org/abs/2511.23308.
    Copyright (c) 2025 Jiaqi Wang, Rong Ma, licensed under Creative Commons Attribution 4.0
    International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -26,7 +26,7 @@ $d_1, d_2, d_3 \ge 1$ coprime to $p_1$ with $d_1 d_2 d_3 \mid K$
 (`divZSum_prime_modEq_bernoulli`) via the counting identities of `DiophantineCount`,
 `coprimeFloorHarmonic_three_modEq`, and `zSum_prime_modEq_bernoulli`, and lifts the congruence
 modulo $p_1^{r_1}$ (`divZSum_pow_modEq_bernoulli`) via `TripleLift`, for Jiaqi Wang and Rong Ma,
-*On a kind of generalized multiharmonic sums* (`arXiv:2511.23308v1`), proved under standard Lean
+*On a kind of generalized multiharmonic sums* (`arXiv:2511.23308v2`), proved under standard Lean
 axioms.
 
 ## Main declarations

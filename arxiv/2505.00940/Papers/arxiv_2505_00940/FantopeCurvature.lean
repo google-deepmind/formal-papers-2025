@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhenyu Wang, Molei Liu, Jing Lei, Francis
    Bach, Zijian Guo, "StablePCA: Distributionally Robust Learning of Shared Representations from
-   Multi-Source Data", arXiv:2505.00940 (v1), https://arxiv.org/abs/2505.00940. Original paper
+   Multi-Source Data", arXiv:2505.00940 (v3), https://arxiv.org/abs/2505.00940. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2505_00940.MirrorProxStablePCA
 
 This module formalizes the deterministic Fantope curvature inequality and nuclear-Frobenius
 projection discrepancy bound from Appendix B.6 of Wang, Liu, Lei, Bach, and Guo
-(`arXiv:2505.00940v1`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+(`arXiv:2505.00940v3`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Vu et al. Fantope curvature (Lemma 7)**:
    `vu_fantope_curvature` and `vu_fantope_curvature_eigengap`.
@@ -39,7 +39,7 @@ projection discrepancy bound from Appendix B.6 of Wang, Liu, Lei, Bach, and Guo
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2505.00940v1`), Appendix B.6 (Lemma 7 and nuclear-Frobenius discrepancy,
+- `main.tex` (`arXiv:2505.00940v3`), Appendix B.6 (Lemma 7 and nuclear-Frobenius discrepancy,
   lines 2241–2374): all declarations in this module.
 
 ## Formalization notes

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leonhard Grosse, Sara Saeidian, Tobias J.
    Oechtering, Mikael Skoglund, "Bounds on the privacy amplification of arbitrary channels via
-   the contraction of $f_α$-divergence", arXiv:2501.11473 (v1),
+   the contraction of $f_α$-divergence", arXiv:2501.11473 (v4),
    https://arxiv.org/abs/2501.11473. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ Formalization of preliminary divergence and data-processing bridges, the disjoin
 no-contraction criterion for discrete channels (via Hirschfeld–Gebelein–Rényi maximal correlation,
 Pearson $\chi^2$ contraction, and the constructive full-support perturbation limit on `Fin N`),
 the confusion-graph characterization, and block-diagonal / $k$-singular channel examples from
-`arXiv:2501.11473v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+`arXiv:2501.11473v4` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ the confusion-graph characterization, and block-diagonal / $k$-singular channel 
 
 ## Source correspondence
 
-From `arXiv:2501.11473v1`:
+From `arXiv:2501.11473v4`:
 * `sections/prelim.tex`: divergence formulas, DPI bounds, Rényi–$f_\alpha$ bridges.
 * `sections/generalcondition.tex`: disjoint-support no-contraction,
   maximal correlation, confusion graph equivalence, block-diagonal and $k$-singular examples.

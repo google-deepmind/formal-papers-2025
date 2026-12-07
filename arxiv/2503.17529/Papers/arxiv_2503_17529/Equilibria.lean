@@ -22,12 +22,12 @@ import Mathlib.LinearAlgebra.Matrix.PosDef
 /-!
 # Equilibria, Next-Generation Matrix, and Basic Reproduction Number $\mathcal{R}_0$
 
-This module formalizes Section 2 of Barman and Mishra
-(`arXiv:2503.17529v1`):
+This module formalizes the Equilibria subsection (compiled inside Section 1, `main.tex:196-293`)
+of Barman and Mishra (`arXiv:2503.17529v1`):
 
 1. **Disease-free equilibrium $\mathbf{D} = (S_0, V_0, 0, 0)$**: closed-form expressions
    `Papers.arxiv_2503_17529.dfeS`, `Papers.arxiv_2503_17529.dfeV`, verification of
-   `\label{disease_free_sys}`, strict positivity (`0 < S_0`, `0 < V_0`), conservation
+   Eq. (1.5) (`main.tex:202-210`), strict positivity (`0 < S_0`, `0 < V_0`), conservation
    `S_0 + V_0 = N`, and uniqueness among uniform equilibria.
 2. **Graph Laplacian matrix, next-generation matrix, and spectral radius $\mathcal{R}_0$**:
    real symmetric graph Laplacian matrix `Papers.arxiv_2503_17529.laplacianMatrix w`,
@@ -35,13 +35,14 @@ This module formalizes Section 2 of Barman and Mishra
    `Papers.arxiv_2503_17529.transitionMatrix P w = (μ + γ) I - ε L`, strict
    positive-definiteness and invertibility of `Σ`, exact smallest eigenvalue `μ + γ` of `Σ`, and
    the exact spectral radius identity
-   `ρ(T Σ⁻¹) = β (S_0 + σ V_0) / (μ + γ) = basicReproNum P` (`\label{r0_m}` and `\label{reprod}`).
+   `ρ(T Σ⁻¹) = β (S_0 + σ V_0) / (μ + γ) = basicReproNum P` (Eqs. (1.6)–(1.7),
+   `main.tex:240-247`).
 3. **Endemic equilibrium $\mathbf{E} = (S_*, V_*, I_*, R_*)$**: the corrected quadratic equation
    `a I² + b I + c = 0` (`Papers.arxiv_2503_17529.endemicQuadA`,
    `Papers.arxiv_2503_17529.endemicQuadB`, `Papers.arxiv_2503_17529.endemicQuadC`), existence
    and uniqueness of a positive endemic equilibrium whenever `R_0 > 1` (covering both the quadratic
    regime `σ > 0` and the linear boundary case `σ = 0`), and verification of the exact rational
-   formulas for `(S_*, V_*, I_*, R_*)` solving `\label{endemic_sys}`.
+   formulas for `(S_*, V_*, I_*, R_*)` solving Eq. (1.8) (`main.tex:249-258`).
 
 ## Main declarations
 
@@ -61,29 +62,27 @@ This module formalizes Section 2 of Barman and Mishra
 
 ## Source correspondence
 
-- `main.tex` (Section 2):
-  - Eq. `\label{disease_free_sys}`: `Papers.arxiv_2503_17529.dfeS`,
+- `main.tex` (Equilibria subsection compiled inside Section 1, `main.tex:196-293`):
+  - Eq. (1.5) (`main.tex:202-210`): `Papers.arxiv_2503_17529.dfeS`,
     `Papers.arxiv_2503_17529.dfeV`, `Papers.arxiv_2503_17529.dfe_solves_eqs`,
     `Papers.arxiv_2503_17529.dfe_unique`.
-  - Eqs. `\label{r0_m}` & `\label{reprod}`: `Papers.arxiv_2503_17529.laplacianMatrix`,
+  - Eqs. (1.6)–(1.7) (`main.tex:240-247`): `Papers.arxiv_2503_17529.laplacianMatrix`,
     `Papers.arxiv_2503_17529.transmissionMatrix`, `Papers.arxiv_2503_17529.transitionMatrix`,
     `Papers.arxiv_2503_17529.basicReproNum`,
     `Papers.arxiv_2503_17529.nextGenMatrix_realSpectralRadius_eq`.
-  - Eqs. `\label{endemic_sys}`, `\label{abc}`:
+  - Eqs. (1.8), (1.10), (1.12) (`main.tex:249-291`):
     `Papers.arxiv_2503_17529.IsUniformEndemicEq`, `Papers.arxiv_2503_17529.endemicQuadA`,
     `Papers.arxiv_2503_17529.endemicQuadB`, `Papers.arxiv_2503_17529.endemicQuadC`,
     `Papers.arxiv_2503_17529.endemic_existsUnique_of_R0_gt_one`.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for three algebraic/printing discrepancies in Section 2 of
-`arXiv:2503.17529v1` (the missing factor `I` in the denominators of `\label{SV}`, the missing
-factor `R` in the numerator of `S` in `\label{SV}`, and the typo `(\mu + \sigma)` for
-`(\mu + \xi)` in `b` of `\label{abc}`; also the degenerate `σ = 0` case where `a = 0` reduces the
-quadratic to a linear equation).
+See `README.md#formalization-notes` for the printing discrepancies in Eqs. (1.10) and (1.12)
+(`main.tex:269-292`, including the degenerate `σ = 0` linear case) and for the implicit `0 < μ`
+and `[Nonempty V]` hypotheses used in the equilibrium and spectral-radius theorems.
 -/
 
-@[expose] public section
+public section
 
 open Matrix WeightedGraph
 open scoped Matrix
@@ -93,11 +92,11 @@ namespace Papers.arxiv_2503_17529
 /-! ### 1. Disease-Free Equilibrium and Basic Reproduction Number -/
 
 /-- Disease-free equilibrium susceptible component `S_0 = (ξ + μ(1 - r)) / (μ + p + ξ) * N`. -/
-noncomputable def dfeS (P : Params) : ℝ :=
+@[expose] noncomputable def dfeS (P : Params) : ℝ :=
   (P.ξ + P.μ * (1 - P.r)) / (P.μ + P.p + P.ξ) * P.N
 
 /-- Disease-free equilibrium vaccinated component `V_0 = (p + μ r) / (μ + p + ξ) * N`. -/
-noncomputable def dfeV (P : Params) : ℝ :=
+@[expose] noncomputable def dfeV (P : Params) : ℝ :=
   (P.p + P.μ * P.r) / (P.μ + P.p + P.ξ) * P.N
 
 lemma dfeS_def (P : Params) :
@@ -108,13 +107,13 @@ lemma dfeV_def (P : Params) :
 
 /-- Basic reproduction number
 `\mathcal{R}_0 = β (S_0 + σ V_0) / (μ + γ)`. -/
-noncomputable def basicReproNum (P : Params) : ℝ :=
+@[expose] noncomputable def basicReproNum (P : Params) : ℝ :=
   P.β * (dfeS P + P.σ * dfeV P) / (P.μ + P.γ)
 
 lemma basicReproNum_def (P : Params) :
     basicReproNum P = P.β * (dfeS P + P.σ * dfeV P) / (P.μ + P.γ) := rfl
 
-/-- Explicit rational formula for `\mathcal{R}_0` matching Eq. `\label{reprod}`. -/
+/-- Explicit rational formula for `\mathcal{R}_0` matching Eq. (1.7) (`main.tex:246`). -/
 theorem basicReproNum_eq (P : Params) :
     basicReproNum P =
       P.β * ((P.ξ + (1 - P.r) * P.μ) + P.σ * (P.p + P.μ * P.r)) * P.N /
@@ -155,7 +154,7 @@ theorem dfeS_add_dfeV {P : Params} (hμ : 0 < P.μ) : dfeS P + dfeV P = P.N := b
   ring
 
 /-- The disease-free equilibrium `(S_0, V_0, 0, 0)` satisfies the algebraic system
-`\label{disease_free_sys}` (and `\label{disease_free_cond}`). -/
+Eq. (1.5) (`main.tex:202-210`) and Eq. (2.2) (`main.tex:347-354`). -/
 theorem dfe_solves_eqs {P : Params} (hμ : 0 < P.μ) :
     P.μ * (1 - P.r) * P.N - (P.μ + P.p) * dfeS P + P.ξ * dfeV P = 0 ∧
     P.μ * P.r * P.N + P.p * dfeS P - (P.μ + P.ξ) * dfeV P = 0 := by
@@ -164,7 +163,7 @@ theorem dfe_solves_eqs {P : Params} (hμ : 0 < P.μ) :
   constructor <;> (field_simp [hd]; ring)
 
 /-- Uniqueness of the disease-free equilibrium: any solution `(S, V, 0, R)` of
-`\label{disease_free_sys}` with `μ > 0` equals `(S_0, V_0, 0, 0)`. -/
+Eq. (1.5) (`main.tex:202-210`) with `μ > 0` equals `(S_0, V_0, 0, 0)`. -/
 theorem dfe_unique {P : Params} (hμ : 0 < P.μ) {S V_ R : ℝ}
     (h1 : P.μ * (1 - P.r) * P.N - (P.μ + P.p) * S + P.ξ * V_ + P.η * R = 0)
     (h2 : P.μ * P.r * P.N + P.p * S - (P.μ + P.ξ) * V_ = 0)
@@ -218,10 +217,10 @@ section NextGenMatrix
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-/-- The weighted graph Laplacian matrix `L` of Section 2:
+/-- The weighted graph Laplacian matrix `L` of the Equilibria subsection (`main.tex:227-233`):
 `L_{ij} = w(i, j)` for `j ≠ i`, and `L_{ii} = -∑_{k} w(i, k)` (assuming `w(i, i) = 0`),
 so that `(L *ᵥ u) i = graphLaplacian w u i`. -/
-noncomputable def laplacianMatrix (w : V → V → ℝ) : Matrix V V ℝ :=
+@[expose] noncomputable def laplacianMatrix (w : V → V → ℝ) : Matrix V V ℝ :=
   Matrix.of fun i j ↦ if i = j then -(∑ k : V, w i k) else w i j
 
 lemma laplacianMatrix_apply (w : V → V → ℝ) (i j : V) :
@@ -268,11 +267,11 @@ theorem dotProduct_neg_laplacianMatrix_nonneg {w : V → V → ℝ} (hw : IsGrap
   linarith [sum_mul_graphLaplacian_self_nonpos hw u]
 
 /-- The next-generation transmission matrix `T = (β S_0 + β σ V_0) I_n`. -/
-noncomputable def transmissionMatrix (P : Params) : Matrix V V ℝ :=
+@[expose] noncomputable def transmissionMatrix (P : Params) : Matrix V V ℝ :=
   (P.β * (dfeS P + P.σ * dfeV P)) • (1 : Matrix V V ℝ)
 
 /-- The next-generation transition matrix `Σ = (μ + γ) I_n - ε L`. -/
-noncomputable def transitionMatrix (P : Params) (w : V → V → ℝ) : Matrix V V ℝ :=
+@[expose] noncomputable def transitionMatrix (P : Params) (w : V → V → ℝ) : Matrix V V ℝ :=
   (P.μ + P.γ) • (1 : Matrix V V ℝ) - P.ε • laplacianMatrix w
 
 omit [Fintype V] in
@@ -330,7 +329,7 @@ theorem isUnit_transitionMatrix {P : Params} (hμγ : 0 < P.μ + P.γ) {w : V �
     IsUnit (transitionMatrix P w) :=
   (isPosDef_transitionMatrix hμγ hw).isUnit
 
-/-- The smallest eigenvalue of `Σ = (μ + γ) I_n - ε L` is exactly `μ + γ` (Section 2). -/
+/-- The smallest eigenvalue of `Σ = (μ + γ) I_n - ε L` is exactly `μ + γ` (`main.tex:243`). -/
 theorem transitionMatrix_minEigenvalue [Nonempty V] {P : Params} {w : V → V → ℝ}
     (hw : IsGraphWeight w) :
     (transitionMatrix_isSymm P hw.symm).minEigenvalue = P.μ + P.γ := by
@@ -345,9 +344,10 @@ theorem transitionMatrix_minEigenvalue [Nonempty V] {P : Params} {w : V → V �
     rw [heig, dotProduct_smul, smul_eq_mul, hv1, mul_one, mul_one] at hq
     exact hq
 
-/-- **Next-generation matrix spectral radius identity** (Eqs. `\label{r0_m}` and `\label{reprod}`
-of `arXiv:2503.17529v1`): for a nonempty finite weighted undirected graph with `μ > 0`, the real
-spectral radius of `T Σ⁻¹` equals `basicReproNum P = β (S_0 + σ V_0) / (μ + γ)`. -/
+/-- **Next-generation matrix spectral radius identity** (Eqs. (1.6) and (1.7) of
+`arXiv:2503.17529v1`, `main.tex:240-247`): for a nonempty finite weighted undirected graph with
+`μ > 0`, the real spectral radius of `T Σ⁻¹` equals
+`basicReproNum P = β (S_0 + σ V_0) / (μ + γ)`. -/
 theorem nextGenMatrix_realSpectralRadius_eq [Nonempty V] {P : Params} (hμ : 0 < P.μ)
     {w : V → V → ℝ} (hw : IsGraphWeight w) :
     (transmissionMatrix (V := V) P * (transitionMatrix P w)⁻¹).realSpectralRadius =
@@ -453,8 +453,8 @@ end NextGenMatrix
 /-! ### 3. Endemic Equilibrium: Quadratic Equation, Existence, and Uniqueness -/
 
 /-- A spatially uniform endemic equilibrium `(S, V, I, R)` with `S > 0, V > 0, I > 0, R ≥ 0`
-solving the algebraic endemic equilibrium system `\label{endemic_sys}`. -/
-def IsUniformEndemicEq (P : Params) (S V_ I R : ℝ) : Prop :=
+solving the algebraic endemic equilibrium system Eq. (1.8) (`main.tex:249-258`). -/
+@[expose] def IsUniformEndemicEq (P : Params) (S V_ I R : ℝ) : Prop :=
   0 < S ∧ 0 < V_ ∧ 0 < I ∧ 0 ≤ R ∧
   P.μ * (1 - P.r) * P.N - (P.μ + P.p) * S - P.β * S * I + P.ξ * V_ + P.η * R = 0 ∧
   P.μ * P.r * P.N + P.p * S - P.β * P.σ * V_ * I - (P.μ + P.ξ) * V_ = 0 ∧
@@ -499,19 +499,19 @@ theorem IsUniformEndemicEq.isFullSolution {V : Type*} [Fintype V] {P : Params} {
     linarith
 
 /-- Leading quadratic coefficient `a` for the endemic infection equation `a I² + b I + c = 0`
-(Eq. `\label{abc}`). -/
-noncomputable def endemicQuadA (P : Params) : ℝ :=
+(Eq. (1.12), `main.tex:282-291`). -/
+@[expose] noncomputable def endemicQuadA (P : Params) : ℝ :=
   P.β * P.σ * P.μ / (P.μ + P.η) * (P.μ + P.γ + P.η)
 
 /-- Linear quadratic coefficient `b` for the endemic infection equation `a I² + b I + c = 0`
-(corrected from the printing typo `(\mu + \sigma)` to `(\mu + \xi)` in Eq. `\label{abc}`). -/
-noncomputable def endemicQuadB (P : Params) : ℝ :=
+(corrected from `(\mu + \sigma)` to `(\mu + \xi)` in Eq. (1.12), `main.tex:286`). -/
+@[expose] noncomputable def endemicQuadB (P : Params) : ℝ :=
   (P.μ + P.γ) * (P.σ * (P.μ + P.p) + (P.μ + P.ξ)) - P.μ * P.σ * P.β * P.N -
     (P.μ + P.ξ + P.σ * P.p) * (P.γ * P.η / (P.μ + P.η))
 
 /-- Constant quadratic coefficient `c` for the endemic infection equation `a I² + b I + c = 0`
-(Eq. `\label{abc}`). -/
-noncomputable def endemicQuadC (P : Params) : ℝ :=
+(Eq. (1.12), `main.tex:282-291`). -/
+@[expose] noncomputable def endemicQuadC (P : Params) : ℝ :=
   P.μ * (P.μ + P.γ) * (P.μ + P.ξ + P.p) / P.β * (1 - basicReproNum P)
 
 lemma endemicQuadA_def (P : Params) :
@@ -525,7 +525,7 @@ lemma endemicQuadB_def (P : Params) :
 lemma endemicQuadC_def (P : Params) :
     endemicQuadC P = P.μ * (P.μ + P.γ) * (P.μ + P.ξ + P.p) / P.β * (1 - basicReproNum P) := rfl
 
-/-- Expanded formula for `endemicQuadC P` matching the first line of `c` in Eq. `\label{abc}`. -/
+/-- Expanded formula for `endemicQuadC P` matching the first line of `c` in Eq. (1.12). -/
 theorem endemicQuadC_eq {P : Params} (hμ : 0 < P.μ) (hβ : 0 < P.β) :
     endemicQuadC P =
       (P.μ + P.γ) / P.β * ((P.μ + P.p) * (P.μ + P.ξ) - P.ξ * P.p) -
@@ -537,21 +537,21 @@ theorem endemicQuadC_eq {P : Params} (hμ : 0 < P.μ) (hβ : 0 < P.β) :
   ring
 
 /-- Corrected rational formulas `(S(I), V(I), R(I))` expressing `(S, V, R)` in terms of `I`
-(correcting the printing omissions in Eq. `\label{SV}`). -/
-noncomputable def endemicDenom (P : Params) (I : ℝ) : ℝ :=
+(correcting the printing omissions in Eq. (1.10), `main.tex:269-275`). -/
+@[expose] noncomputable def endemicDenom (P : Params) (I : ℝ) : ℝ :=
   (P.μ + P.p + P.β * I) * (P.μ + P.ξ + P.β * P.σ * I) - P.ξ * P.p
 
 /-- Equilibrium recovered compartment `R(I) = γ I / (μ + η)` as a function of `I`. -/
-noncomputable def endemicR (P : Params) (I : ℝ) : ℝ :=
+@[expose] noncomputable def endemicR (P : Params) (I : ℝ) : ℝ :=
   P.γ * I / (P.μ + P.η)
 
-/-- Equilibrium susceptible compartment `S(I)` as a function of `I` (corrected Eq. `\label{SV}`). -/
-noncomputable def endemicS (P : Params) (I : ℝ) : ℝ :=
+/-- Equilibrium susceptible compartment `S(I)` as a function of `I` (corrected Eq. (1.10)). -/
+@[expose] noncomputable def endemicS (P : Params) (I : ℝ) : ℝ :=
   (P.μ * P.N * (P.ξ + (1 - P.r) * (P.μ + P.β * P.σ * I)) +
     (P.μ + P.ξ + P.β * P.σ * I) * P.η * endemicR P I) / endemicDenom P I
 
-/-- Equilibrium vaccinated compartment `V(I)` as a function of `I` (Eq. `\label{SV}`). -/
-noncomputable def endemicV (P : Params) (I : ℝ) : ℝ :=
+/-- Equilibrium vaccinated compartment `V(I)` as a function of `I` (Eq. (1.10)). -/
+@[expose] noncomputable def endemicV (P : Params) (I : ℝ) : ℝ :=
   (P.μ * P.N * (P.p + P.r * (P.μ + P.β * I)) + P.p * P.η * endemicR P I) / endemicDenom P I
 
 lemma endemicDenom_pos {P : Params} (hμ : 0 < P.μ) {I : ℝ} (hI : 0 ≤ I) :
@@ -662,8 +662,8 @@ theorem isUniformEndemicEq_iff_quad {P : Params} (hμ : 0 < P.μ) (hβ : 0 < P.�
     linarith
 
 /-- **Existence and uniqueness of the endemic equilibrium when `\mathcal{R}_0 > 1`**
-(Section 2 of `arXiv:2503.17529v1`, covering both `σ > 0` via the quadratic formula and the
-boundary case `σ = 0` where `a = 0` and `b > 0`). -/
+(Equilibria subsection compiled inside Section 1, `main.tex:248-292`, covering both `σ > 0`
+via the quadratic formula and the boundary case `σ = 0` where `a = 0` and `b > 0`). -/
 theorem endemic_existsUnique_of_R0_gt_one {P : Params} (hμ : 0 < P.μ)
     (hR0 : 1 < basicReproNum P) :
     ∃! E : ℝ × ℝ × ℝ × ℝ, IsUniformEndemicEq P E.1 E.2.1 E.2.2.1 E.2.2.2 := by

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paulo Firmino, Laurentiu Leustean, "Rates
    of (T-)asymptotic regularity of the generalized Krasnoselskii-Mann-type iteration",
-   arXiv:2501.09523, https://arxiv.org/abs/2501.09523v1. Original paper copyright (c) 2025 the
+   arXiv:2501.09523, https://arxiv.org/abs/2501.09523v2. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Normed.Group.Basic
 
 Formalizes the iterate upper bounds from Subsection 3.2 and Section 6 together with the moduli of
 liminf from Subsection 6.1 of Paulo Firmino and Laurențiu Leuștean, *Rates of ($T$-)asymptotic
-regularity of the generalized Krasnoselskii-Mann-type iteration* (`arXiv:2501.09523v1`):
+regularity of the generalized Krasnoselskii-Mann-type iteration* (`arXiv:2501.09523v2`):
 
 - **Uniform iterate bounds (Subsection 3.2 and Section 6)**: `norm_genKM_sub_le_of_series_bounds`,
   `norm_genKM_sub_le_M0`, `norm_genKM_le_M`, and `norm_genKM_sub_le_and_norm_le`.
@@ -41,7 +41,7 @@ regularity of the generalized Krasnoselskii-Mann-type iteration* (`arXiv:2501.09
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2501.09523v1`, Subsections 3.2, 6.1, and
+- `main.tex` (`arXiv:2501.09523v2`, Subsections 3.2, 6.1, and
   Section 6):
   - `\label{lemma-upper-bound-xnz}`: `norm_genKM_sub_le_of_series_bounds`.
   - `\label{def-Pk}`: `genKMOmega`.

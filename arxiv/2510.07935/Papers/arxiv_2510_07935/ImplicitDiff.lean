@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Diego García-Pérez, Emilio Parrado-Hernández,
 John Shawe-Taylor, "Some theoretical improvements on the tightness of PAC-Bayes risk certificates
-for neural networks", arXiv:2510.07935 (v1), https://arxiv.org/abs/2510.07935v1. Original paper
+for neural networks", arXiv:2510.07935 (v2), https://arxiv.org/abs/2510.07935v2. Original paper
 copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 This module formalizes Section 4 and Appendix B of Diego García-Pérez, Emilio Parrado-Hernández,
 and John Shawe-Taylor, *"Some theoretical improvements on the tightness of PAC-Bayes risk
-certificates for neural networks"* (`arXiv:2510.07935v1`):
+certificates for neural networks"* (`arXiv:2510.07935v2`):
 
 1. **Real-argument KL inverse and implicit constraint**:
    - `binaryKLInvReal p K` wrapping `binaryKLInv` via `Set.projIcc 0 1 zero_le_one p`, together

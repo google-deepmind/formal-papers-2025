@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Uwe D. Hanebeck, "Newton-Flow Particle
-   Filters based on Generalized Cramér Distance", arXiv:2509.00182 (v1),
+   Filters based on Generalized Cramér Distance", arXiv:2509.00182 (v2),
    https://arxiv.org/abs/2509.00182. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
 # End-to-End Particle Flow Synthesis
 
 Unifies Sections 2, 3, 4, 5, and Appendix A of Uwe D. Hanebeck, *Newton-Flow Particle Filters
-based on Generalized Cramér Distance* (`arXiv:2509.00182v1`):
+based on Generalized Cramér Distance* (`arXiv:2509.00182v2`):
 
 - **Section 2 (`ProbForm.tex`)**: Integration against `DiracMixture.toMeasure`, Radon–Nikodym
   density multiplication (`Measure.withDensity`) justifying `Eq_OneShotPosteriorDM`, and the

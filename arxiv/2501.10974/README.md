@@ -1,7 +1,9 @@
 # Sequential Change Detection for Learning in Piecewise Stationary Bandit Environments
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Yu-Han Huang and Venugopal V. Veeravalli**, *Sequential Change Detection
-for Learning in Piecewise Stationary Bandit Environments*, `arXiv:2501.10974v1` (cs.IT, 2025).
+for Learning in Piecewise Stationary Bandit Environments*, `arXiv:2501.10974v3` (cs.IT, 2025).
 
 ## Formalization Notes
 
@@ -36,14 +38,14 @@ for Learning in Piecewise Stationary Bandit Environments*, `arXiv:2501.10974v1` 
 - **Title**: *Sequential Change Detection for Learning in Piecewise Stationary Bandit Environments*
 - **Author(s)**: Yu-Han Huang, Venugopal V. Veeravalli
 - **Copyright**: Copyright © 2025 Yu-Han Huang, Venugopal V. Veeravalli (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.10974 (`arXiv:2501.10974v1`); arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2501.10974 (`arXiv:2501.10974v3`); arXiv cs.IT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All definitions, lemmas, theorems, corollaries, and proofs in `arXiv:2501.10974v1` (Sections 2–4
+All definitions, lemmas, theorems, corollaries, and proofs in `arXiv:2501.10974v3` (Sections 2–4
 and Appendices A–B) are formalized inside `namespace Papers.arxiv_2501_10974` and verified under
 **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom
 megatheorems and zero open-conjecture or preprint hypotheses. Section 5 (*Experimental Results*)
@@ -92,7 +94,7 @@ consists solely of Monte Carlo simulation descriptions and empirical latency plo
 
 ## Paper-to-Lean Correspondence
 
-| Source item (`arXiv:2501.10974v1`) | Lean declaration (`Papers.arxiv_2501_10974`) |
+| Source item (`arXiv:2501.10974v3`) | Lean declaration (`Papers.arxiv_2501_10974`) |
 | --- | --- |
 | Sec. 2 `(1)`–`(3)`, Property 1 | `IsPreChangeSeq`, `IsChangePointSeq`, `qcdLatency`, `IsFeasibleQCD`, `HasLogarithmicLatency`, `HasLogarithmicLatencyOfLe` |
 | Sec. 3 `(4)`–`(9)` (CuSum & SR) | `cusumStat`, `cusumStat_eq_sup'`, `tvtCusumThreshold`, `tvtCusumStoppingTime`, `srStat`, `srStat_eq_shiryaevRobertsProcess`, `srStat_eq_sum_prod` |

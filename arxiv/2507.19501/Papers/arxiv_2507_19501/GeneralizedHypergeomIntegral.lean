@@ -46,29 +46,29 @@ and Theorem 6.2 (Euler-type integral representations, Eqs. (6.25)–(6.27)).
 ## Source correspondence
 
 * Section 6.1 (`Contiguous function relations`, `arXiv:2507.19501v1`, TeX L487–517):
-  - Eq. `\label{eq6.2}`: `dualHypergeom_contig_up_up`.
-  - Eq. `\label{eq6.3}`: `dualHypergeom_contig_up_down`.
-  - Eqs. `\label{eq6.4}`, `\label{eq6.5}`, `\label{eq6.6}`: `dualHypergeomContigU`,
+  - Eq. (6.15): `dualHypergeom_contig_up_up`.
+  - Eq. (6.16): `dualHypergeom_contig_up_down`.
+  - Eqs. (6.17), (6.18), (6.19): `dualHypergeomContigU`,
     `dualHypergeom_contig_U_of_lt`, `dualHypergeom_contig_U_of_eq`,
     `dualHypergeom_contig_U_of_eq_succ`.
-  - Eqs. `\label{eq6.8}`, `\label{eq6.9}`: `dualHypergeomContigW`,
+  - Eqs. (6.20), (6.21): `dualHypergeomContigW`,
     `dualHypergeom_contig_W_of_le`, `dualHypergeom_contig_W_of_eq_succ`.
-* Section 6.1 (`Theorem 6.2`, `arXiv:2507.19501v1`, TeX `\label{t4.1}`, L519–540):
-  - Eq. `\label{4.16}`: `dualHypergeom_eq_integral_Ioo`.
-  - Eq. `\label{4.17}`: `dualHypergeom_eq_integral_Ioi`.
-  - Eq. `\label{4.18}`: `dualHypergeom_eq_integral_Ioi_scaled`.
+* Section 6.1 (`Theorem 6.2`, `arXiv:2507.19501v1`, TeX L519–540):
+  - Eq. (6.22): `dualHypergeom_eq_integral_Ioo`.
+  - Eq. (6.23): `dualHypergeom_eq_integral_Ioi`.
+  - Eq. (6.24): `dualHypergeom_eq_integral_Ioi_scaled`.
 
 ## Formalization notes
 
-* Section 6.1, Eqs. `\label{eq6.4}`–`\label{eq6.6}` (TeX L501): the definition of `U_j` carries a
+* Section 6.1, Eqs. (6.17)–(6.19) (TeX L501): the definition of `U_j` carries a
   single factor `(\widehat{b}_j)^{-1}` outside the `p`-fold product rather than
   `(\widehat{b}_j)^{-p}` inside.
-* Section 6.1, Theorem 6.2, Eqs. `\label{4.17}`–`\label{4.18}` (TeX L525, L527): the `(0, \infty)`
+* Section 6.1, Theorem 6.2, Eqs. (6.23)–(6.24) (TeX L525, L527): the `(0, \infty)`
   Euler integrals carry `(1 + u)^{-\widehat{b}_1}` and `(1 + bu)^{-\widehat{b}_1}` (with `b > 0`)
   rather than `-\widehat{a}_1 - \widehat{b}_1`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_19501
 
@@ -432,19 +432,34 @@ private lemma lagrange_A_sub_linear_B_of_eq_succ {p q : ℕ} (hpq : p = q + 1)
 /-! ### 3. Contiguous Function Relations (Section 6.1, Eqs. (6.16)–(6.22)) -/
 
 /-- Auxiliary rational coefficient `U_j` appearing in the contiguous relations
-Eqs. `\label{eq6.4}`–`\label{eq6.6}`:
+Eqs. (6.17)–(6.19):
 `U_j = (b_j)⁻¹ * (∏ s, (a_s - b_j)) * ∏_{s ≠ j} (b_s - b_j)⁻¹`. -/
+@[expose]
 noncomputable def dualHypergeomContigU {p q : ℕ} (a : Fin p → DualNumber ℝ)
     (b : Fin q → DualNumber ℝ) (j : Fin q) : DualNumber ℝ :=
   (b j)⁻¹ * (∏ s : Fin p, (a s - b j)) * ∏ s ∈ Finset.univ.erase j, (b s - b j)⁻¹
 
+theorem dualHypergeomContigU_def {p q : ℕ} (a : Fin p → DualNumber ℝ)
+    (b : Fin q → DualNumber ℝ) (j : Fin q) :
+    dualHypergeomContigU a b j =
+      (b j)⁻¹ * (∏ s : Fin p, (a s - b j)) * ∏ s ∈ Finset.univ.erase j, (b s - b j)⁻¹ :=
+  rfl
+
 /-- Auxiliary rational coefficient `W_{j,k}` appearing in the contiguous relations
-Eqs. `\label{eq6.8}`–`\label{eq6.9}`:
+Eqs. (6.20)–(6.21):
 `W_{j,k} = (b_j)⁻¹ * (∏_{s ≠ j} (b_s - b_j)⁻¹) * ∏_{s ≠ k} (a_s - b_j)`. -/
+@[expose]
 noncomputable def dualHypergeomContigW {p q : ℕ} (a : Fin p → DualNumber ℝ)
     (b : Fin q → DualNumber ℝ) (j : Fin q) (k : Fin p) : DualNumber ℝ :=
   (b j)⁻¹ * (∏ s ∈ Finset.univ.erase j, (b s - b j)⁻¹) *
     ∏ s ∈ Finset.univ.erase k, (a s - b j)
+
+theorem dualHypergeomContigW_def {p q : ℕ} (a : Fin p → DualNumber ℝ)
+    (b : Fin q → DualNumber ℝ) (j : Fin q) (k : Fin p) :
+    dualHypergeomContigW a b j k =
+      (b j)⁻¹ * (∏ s ∈ Finset.univ.erase j, (b s - b j)⁻¹) *
+        ∏ s ∈ Finset.univ.erase k, (a s - b j) :=
+  rfl
 
 private lemma ascPochhammer_succ_left_eval' (R : Type*) [CommSemiring R] (c : R) (k : ℕ) :
     (ascPochhammer R (k + 1)).eval c = c * (ascPochhammer R k).eval (c + 1) := by
@@ -538,7 +553,7 @@ private lemma dualHypergeomCoeff_update_b_sub_one {p q : ℕ} (a : Fin p → Dua
     fun _ _ _ ↦ by ring
   simp only [dualHypergeomCoeff_eq, hden_upd, hden_orig, hassoc, hinv_rel]; ring
 
-/-- First contiguous relation (Eq. `\label{eq6.2}`, TeX L491):
+/-- First contiguous relation (Eq. (6.15), TeX L491):
 `(\widehat{a}_i - \widehat{a}_k) F =
  \widehat{a}_i F(\widehat{a}_i+) - \widehat{a}_k F(\widehat{a}_k+)`. -/
 theorem dualHypergeom_contig_up_up {p q : ℕ} (a : Fin p → DualNumber ℝ)
@@ -558,7 +573,7 @@ theorem dualHypergeom_contig_up_up {p q : ℕ} (a : Fin p → DualNumber ℝ)
   rw [dualHypergeomCoeff_update_a_add_one, dualHypergeomCoeff_update_a_add_one, ← sub_mul]
   congr 1; ring
 
-/-- Second contiguous relation (Eq. `\label{eq6.3}`, TeX L492):
+/-- Second contiguous relation (Eq. (6.16), TeX L492):
 `(\widehat{a}_i - \widehat{b}_j + 1) F =
  \widehat{a}_i F(\widehat{a}_i+) - (\widehat{b}_j - 1) F(\widehat{b}_j-)`. -/
 theorem dualHypergeom_contig_up_down {p q : ℕ} (a : Fin p → DualNumber ℝ)
@@ -757,7 +772,7 @@ private lemma dualHypergeom_contig_U_aux {p q : ℕ} (a : Fin p → DualNumber �
     have hstep := contigU_succ_coeff_step a b i m
     rw [hsum, sub_mul]; linear_combination hstep
 
-/-- Third contiguous relation (Eq. `\label{eq6.4}`, TeX L496, for `p < q`):
+/-- Third contiguous relation (Eq. (6.17), TeX L496, for `p < q`):
 `\widehat{a}_i F =
  \widehat{a}_i F(\widehat{a}_i+) - \widehat{x} \sum_{j=1}^q U_j F(\widehat{b}_j+)`. -/
 theorem dualHypergeom_contig_U_of_lt {p q : ℕ} (hpq : p < q) (a : Fin p → DualNumber ℝ)
@@ -776,7 +791,7 @@ theorem dualHypergeom_contig_U_of_lt {p q : ℕ} (hpq : p < q) (a : Fin p → Du
     dualHypergeom_const_mul (a i) a b x hconv]
   congr 1; funext k; cases k <;> simp
 
-/-- Fourth contiguous relation (Eq. `\label{eq6.5}`, TeX L497, for `p = q`):
+/-- Fourth contiguous relation (Eq. (6.18), TeX L497, for `p = q`):
 `(\widehat{a}_i + \widehat{x}) F =
  \widehat{a}_i F(\widehat{a}_i+) - \widehat{x} \sum_{j=1}^q U_j F(\widehat{b}_j+)`. -/
 theorem dualHypergeom_contig_U_of_eq {p q : ℕ} (hpq : p = q) (a : Fin p → DualNumber ℝ)
@@ -804,7 +819,7 @@ theorem dualHypergeom_contig_U_of_eq {p q : ℕ} (hpq : p = q) (a : Fin p → Du
   | zero => simp
   | succ m => simp [dualHypergeomCoeff_eq_contigBase a b hb m]
 
-/-- Fifth contiguous relation (Eq. `\label{eq6.6}`, TeX L498–499, for `p = q + 1`):
+/-- Fifth contiguous relation (Eq. (6.19), TeX L498–499, for `p = q + 1`):
 `[(1 - \widehat{x})\widehat{a}_i + (\sum \widehat{a}_s - \sum \widehat{b}_r)\widehat{x}] F =
  (1 - \widehat{x})\widehat{a}_i F(\widehat{a}_i+) - \widehat{x} \sum_{j=1}^q U_j F(\widehat{b}_j+)`.
 -/
@@ -923,7 +938,7 @@ private lemma dualHypergeom_contig_W_aux {p q : ℕ} (a : Fin p → DualNumber �
     have hstep := contigW_succ_coeff_step a b k m
     rw [hsum, sub_mul]; linear_combination -hstep
 
-/-- Sixth contiguous relation (Eq. `\label{eq6.8}`, TeX L505, for `p ≤ q`):
+/-- Sixth contiguous relation (Eq. (6.20), TeX L505, for `p ≤ q`):
 `F = F(\widehat{a}_k-) + \widehat{x} \sum_{j=1}^q W_{j,k} F(\widehat{b}_j+)`.
 -/
 theorem dualHypergeom_contig_W_of_le {p q : ℕ} (hpq : p ≤ q) (a : Fin p → DualNumber ℝ)
@@ -945,7 +960,7 @@ theorem dualHypergeom_contig_W_of_le {p q : ℕ} (hpq : p ≤ q) (a : Fin p → 
   change dualPowerSeries (dualHypergeomCoeff a b) x = _
   congr 1; funext n; cases n <;> simp
 
-/-- Seventh contiguous relation (Eq. `\label{eq6.9}`, TeX L507, for `p = q + 1`):
+/-- Seventh contiguous relation (Eq. (6.21), TeX L507, for `p = q + 1`):
 `(1 - \widehat{x}) F = F(\widehat{a}_k-) + \widehat{x} \sum_{j=1}^q W_{j,k} F(\widehat{b}_j+)`.
 -/
 theorem dualHypergeom_contig_W_of_eq_succ {p q : ℕ} (hpq : p = q + 1)
@@ -1251,7 +1266,7 @@ private lemma euler_Ioo_snd_props {p q : ℕ} (hpq : p ≤ q + 1)
   exact setIntegral_congr_fun measurableSet_Ioo fun t _ ↦ by
     simp only [dual_snd_mul, dual_fst_mul, fst_inl, snd_inl]; ring
 
-/-- Theorem 6.2, first Euler-type integral representation on `(0, 1)` (Eq. `\label{4.16}`,
+/-- Theorem 6.2, first Euler-type integral representation on `(0, 1)` (Eq. (6.22),
 TeX L523) for `\Re(\widehat{a}_0), \Re(\widehat{b}_0 - \widehat{a}_0) > 0`. -/
 theorem dualHypergeom_eq_integral_Ioo {p q : ℕ} (hpq : p ≤ q + 1)
     (a : Fin (p + 1) → DualNumber ℝ) (b : Fin (q + 1) → DualNumber ℝ)
@@ -1394,7 +1409,7 @@ private lemma mobius_scaled_Ioi_props {s : ℝ} (hs : 0 < s) :
     rw [hne]; field_simp [hs.ne', ht1'.ne']
 
 /-- Theorem 6.2, third (scaled) Euler-type integral representation on `(0, ∞)`
-(Eq. `\label{4.18}`, TeX L527) for `\Re(\widehat{a}_0), \Re(\widehat{b}_0 - \widehat{a}_0) > 0`
+(Eq. (6.24), TeX L527) for `\Re(\widehat{a}_0), \Re(\widehat{b}_0 - \widehat{a}_0) > 0`
 and `0 < s`. -/
 theorem dualHypergeom_eq_integral_Ioi_scaled {p q : ℕ} (hpq : p ≤ q + 1)
     (a : Fin (p + 1) → DualNumber ℝ) (b : Fin (q + 1) → DualNumber ℝ)
@@ -1427,7 +1442,7 @@ theorem dualHypergeom_eq_integral_Ioi_scaled {p q : ℕ} (hpq : p ≤ q + 1)
       (eulerWeightIoo (a 0) (b 0 - a 0) ((s * u) / (1 + s * u)) * _) = _
   rw [← mul_assoc, rpowDual_subst_scaled hs hu (a 0) (b 0), mul_assoc]
 
-/-- Theorem 6.2, second Euler-type integral representation on `(0, ∞)` (Eq. `\label{4.17}`,
+/-- Theorem 6.2, second Euler-type integral representation on `(0, ∞)` (Eq. (6.23),
 TeX L525) for `\Re(\widehat{a}_0), \Re(\widehat{b}_0 - \widehat{a}_0) > 0`. -/
 theorem dualHypergeom_eq_integral_Ioi {p q : ℕ} (hpq : p ≤ q + 1)
     (a : Fin (p + 1) → DualNumber ℝ) (b : Fin (q + 1) → DualNumber ℝ)

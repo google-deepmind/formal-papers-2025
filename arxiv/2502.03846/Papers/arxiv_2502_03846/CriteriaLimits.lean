@@ -30,9 +30,10 @@ axioms:
   (`prop5_mean_convergence_of_seminorm`, `prop5_mean_convergence_of_linearEquiv`,
   `prop5_mean_convergence`) under asymptotic uniform integrability of any norm on `ℝ^p`.
 - Almost-sure convergence of `dicStat` (`prop3_dic_convergence_general`,
-  `prop3_dic_convergence_consistent`) under `Convex ℝ T` (and `Convex ℝ T ∨ θ₀ ∈ interior T` in
-  the consistent regime; see `Papers/arxiv_2502_03846/NonconvexErrata.lean` for counterexamples
-  when neither geometric hypothesis holds).
+  `prop3_dic_convergence_consistent`) under `Convex ℝ T ∨ posteriorMean π₀' ∈ interior T` (and
+  `Convex ℝ T ∨ θ₀ ∈ interior T` in the consistent regime; see
+  `Papers/arxiv_2502_03846/NonconvexErrata.lean` for counterexamples when neither geometric
+  hypothesis holds).
 
 ## Main declarations
 
@@ -60,7 +61,7 @@ axioms:
 ## Source correspondence
 
 - `main.tex` (`arXiv:2502.03846`):
-  - Section 2.1 (`\label{prop:-consistency-of-beta-posterior}`, L413–416):
+  - Section 2.1 (Proposition 1, lines 390–416):
     `prop1_assumesA6_dirac`.
   - Section 2.3 & Appendix A.3:
     `tendsto_integral_avgLogLik_powerPosterior`, `prop2_bpic_convergence`,
@@ -74,11 +75,11 @@ axioms:
 
 ## Formalization Notes
 
-- In `prop3_dic_convergence_general` (Section 2.4, L591–597) and
-  `prop3_dic_convergence_consistent` (L598–602), evaluating `avgLogLik` and `popLogLik` at the
-  posterior means `θ̄_n` and `θ̄_0` requires `θ̄_n ∈ T` (eventually) and `θ̄_0 ∈ T`. We add
-  `Convex ℝ T` to Part 1 and `Convex ℝ T ∨ θ₀ ∈ interior T` to Part 2; non-convex counterexamples
-  satisfying all stated assumptions `A1`–`A7` are proved in
+- In `prop3_dic_convergence_general` (Section 2.4, lines 591–597) and
+  `prop3_dic_convergence_consistent` (lines 598–602), evaluating `avgLogLik` and `popLogLik` at the
+  posterior means `θ̄_n` and `θ̄_0` requires `θ̄_n ∈ T` (eventually) and `θ̄_0 ∈ T`. We assume
+  `Convex ℝ T ∨ posteriorMean π₀' ∈ interior T` in Part 1 and `Convex ℝ T ∨ θ₀ ∈ interior T` in
+  Part 2; non-convex counterexamples satisfying all stated assumptions `A1`–`A7` are proved in
   `Papers/arxiv_2502_03846/NonconvexErrata.lean`.
 -/
 
@@ -548,12 +549,13 @@ theorem tendsto_avgLogLik_posteriorMean {E : Type*} [MeasurableSpace E]
   simp [θs_sub, hn]
 
 /-- Almost-sure convergence of `dicStat` to
-`-4 ∫_T popLogLik dπ₀' + 2 popLogLik(posteriorMean π₀')` on any convex locally closed parameter
-domain `T ⊆ EuclideanSpace ℝ (Fin pDim)` under `AssumesA1`, `AssumesA2`, and `AssumesA5`–`AssumesA7`
-at `β = 1`. -/
+`-4 ∫_T popLogLik dπ₀' + 2 popLogLik(posteriorMean π₀')` on any locally closed parameter domain
+`T ⊆ EuclideanSpace ℝ (Fin pDim)` under `AssumesA1`, `AssumesA2`, and `AssumesA5`–`AssumesA7` at
+`β = 1`, provided `Convex ℝ T ∨ posteriorMean π₀' ∈ interior T`. -/
 theorem prop3_dic_convergence_general {E : Type*} [MeasurableSpace E]
-    (hT : IsLocallyClosed T) (hT_conv : Convex ℝ T)
+    (hT : IsLocallyClosed T)
     {π₀ π₀' : Measure ↥T} [IsProbabilityMeasure π₀']
+    (hT_geom : Convex ℝ T ∨ posteriorMean π₀' ∈ interior T)
     {p : E → EuclideanSpace ℝ (Fin pDim) → ℝ} {X : ℕ → Ω → E}
     (hA1 : AssumesA1 T p) (hA2 : AssumesA2 P T p X)
     (hA5 : AssumesA5 P T π₀ p X (fun _ ↦ 1))
@@ -567,14 +569,19 @@ theorem prop3_dic_convergence_general {E : Type*} [MeasurableSpace E]
     ((assumesA6_iff P T π₀ p X (fun _ ↦ 1) π₀').mp hA6)
   obtain ⟨hInt₀, hInt_n, hmean_tend⟩ := tendsto_posteriorMean_of_assumesA6_assumesA7 hT hA6 hA7
   have hmem₀ : posteriorMean π₀' ∈ T := by
-    rw [posteriorMean_def]
-    exact integral_subtype_mem hT_conv hInt₀
+    rcases hT_geom with hT_conv | hmean_int
+    · rw [posteriorMean_def]
+      exact integral_subtype_mem hT_conv hInt₀
+    · exact interior_subset hmean_int
   have hmem_n : ∀ᵐ ω ∂P, ∀ᶠ n in atTop,
       posteriorMean (powerPosterior π₀ (fun x (θ : ↥T) ↦ p x θ) X (fun _ ↦ 1) n ω) ∈ T := by
-    filter_upwards [hprob_n, hInt_n] with ω hω_prob hω_int
-    filter_upwards [hω_prob, hω_int] with n hn_prob hn_int
-    rw [posteriorMean_def]
-    exact integral_subtype_mem hT_conv hn_int
+    rcases hT_geom with hT_conv | hmean_int
+    · filter_upwards [hprob_n, hInt_n] with ω hω_prob hω_int
+      filter_upwards [hω_prob, hω_int] with n hn_prob hn_int
+      rw [posteriorMean_def]
+      exact integral_subtype_mem hT_conv hn_int
+    · filter_upwards [hmean_tend] with ω hω_tend
+      exact hω_tend.eventually (mem_interior_iff_mem_nhds.mp hmean_int)
   have hplug := tendsto_avgLogLik_posteriorMean hmem₀ hmem_n hmean_tend hA1 hA2
   have hint_tend := (tendsto_integral_avgLogLik_powerPosterior hT hA1 hA2 hA5 hA6).2
   refine ⟨hmem₀, ?_⟩

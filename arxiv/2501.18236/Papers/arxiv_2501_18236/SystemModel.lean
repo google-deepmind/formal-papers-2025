@@ -9,14 +9,16 @@ module
    original authors is implied. See README.md.
 -/
 
+public import PaperLib.InformationTheory.KullbackLeibler.MutualInformation
+public import PaperLib.InformationTheory.Renyi.Divergence
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.Diagonal
 public import Mathlib.Probability.Kernel.Composition.ParallelComp
-public import Papers.arxiv_2501_18236.AuxiliaryResults
 public import Papers.arxiv_2501_18236.SemanticSecurity
 
 import PaperLib.InformationTheory.Renyi.DataProcessing
 import Mathlib.Probability.Kernel.Composition.AbsolutelyContinuous
+import Papers.arxiv_2501_18236.AuxiliaryResults
 import TauCeti.MeasureTheory.Constructions.Pi
 
 /-!
@@ -30,15 +32,14 @@ tensorization bridges from `arXiv:2501.18236v1` under standard Lean axioms.
 
 ## Source correspondence
 
-In `arXiv:2501.18236`:
-- `sections/3-System_Model.tex`, Subsection 3.1 (`\label{Subsec. Wireless}`), eqs. (8)–(12)
-  (`\eqref{eq.origRec}`, `\eqref{eq.origRecEve}`, `\eqref{eq.simpRec}`, `\eqref{eq.combineRec1}`,
-  `\eqref{eq.combineRec2}`): `effectiveRISMatrix`, `bobReceivedSignal`, `eveReceivedSignal`,
+In `arXiv:2501.18236v1`:
+- `sections/3-System_Model.tex:2-65`, Subsection 3.1, Eqs. (5)–(9):
+  `effectiveRISMatrix`, `bobReceivedSignal`, `eveReceivedSignal`,
   `bobReceivedSignal_eq_ssoc`, `combinerExtract`, `directLinkGain`, `risLinkGain`,
   `combinerExtract_bobReceivedSignal_direct`, `combinerExtract_bobReceivedSignal_ris`,
   `combinerExtract_bobReceivedSignal_ssoc`, `combiner_isotropic_covariance_orthog`,
   `exists_nondegenerate_wireless_ssoc`.
-- `sections/3-System_Model.tex`, Subsection 3.2 (`T_{\mathrm{RIS}}` and eq. (13)):
+- `sections/3-System_Model.tex:70-98`, Subsection 3.2 ($T_{\mathrm{RIS}}$ and Eq. (10)):
   `RISWiretapChannel`, `RISWiretapChannel.bobKernel`, `RISWiretapChannel.bobKernel_apply_prod`,
   `RISWiretapChannel.toWiretapChannel`, `RISWiretapChannel.bobMarginal`,
   `RISWiretapChannel.eveMarginal`, `blockMeasure`, `memorylessKernel_comp_blockMeasure`,
@@ -437,21 +438,21 @@ theorem risEveCondOutput_def (T : RISWiretapChannel Θ X Y d Z) (θ : Θ) (j : F
     (A : Set (Fin n → Z j)) :
     risEveCondOutput T θ j enc P_W m A =
       ∑ w : Fin L₁, P_W {w} * memorylessKernel n (T.eveKernel θ j) (enc m w) A := by
-  rw [risEveCondOutput_def, eveCondOutput_apply]
+  rw [risEveCondOutput_def T θ j, eveCondOutput_apply]
 /-- Real-valued evaluation of `risEveCondOutput` when `P_W` is a finite measure. -/
 theorem risEveCondOutput_real_apply (T : RISWiretapChannel Θ X Y d Z) (θ : Θ) (j : Fin d)
     {n L L₁ : ℕ} (enc : Fin L → Fin L₁ → (Fin n → X × X)) (P_W : Measure (Fin L₁))
     [IsFiniteMeasure P_W] (m : Fin L) (A : Set (Fin n → Z j)) :
     (risEveCondOutput T θ j enc P_W m).real A =
       ∑ w : Fin L₁, P_W.real {w} * (memorylessKernel n (T.eveKernel θ j) (enc m w)).real A := by
-  rw [risEveCondOutput_def, eveCondOutput_real_apply]
+  rw [risEveCondOutput_def T θ j, eveCondOutput_real_apply]
 /-- Evaluation of `risEveCondOutput` under uniform local randomness `unifFinMeasure L₁`. -/
 theorem risEveCondOutput_unif (T : RISWiretapChannel Θ X Y d Z) (θ : Θ) (j : Fin d)
     {n L L₁ : ℕ} [NeZero L₁] (enc : Fin L → Fin L₁ → (Fin n → X × X)) (m : Fin L)
     (A : Set (Fin n → Z j)) :
     (risEveCondOutput T θ j enc (unifFinMeasure L₁) m).real A =
       (L₁ : ℝ)⁻¹ * ∑ w : Fin L₁, (memorylessKernel n (T.eveKernel θ j) (enc m w)).real A := by
-  rw [risEveCondOutput_def, eveCondOutput_unif]
+  rw [risEveCondOutput_def T θ j, eveCondOutput_unif]
 /-- When `P_W` is a probability measure, `risEveCondOutput` is a probability measure. -/
 instance instIsProbabilityMeasureRISEveCondOutput (T : RISWiretapChannel Θ X Y d Z) (θ : Θ)
     (j : Fin d) {n L L₁ : ℕ} (enc : Fin L → Fin L₁ → (Fin n → X × X))
@@ -472,7 +473,8 @@ theorem exists_nondegenerate_risWiretapChannel :
       (measurable_fst.add (measurable_const.mul measurable_snd)) }, 1, 2, (0, 1), ?_, ?_⟩
   · intro h
     have hset := congrArg (fun μ : Measure (ℝ × ℝ) ↦ μ {(0, 2)}) h
-    simp [Kernel.id_apply, Kernel.deterministic_apply, Measure.prod_apply] at hset
+    simp only [RISWiretapChannel.bobKernel_apply, Kernel.id_apply, Kernel.deterministic_apply,
+      Measure.prod_apply, measurableSet_singleton] at hset
     norm_num at hset
   · intro h
     have hset := congrArg (fun μ : Measure ℝ ↦ μ {1}) h

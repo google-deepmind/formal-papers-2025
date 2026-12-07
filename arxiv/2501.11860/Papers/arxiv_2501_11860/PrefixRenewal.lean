@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Ali Zafari, Shirin Jalali,
-"Bayesian Despeckling of Structured Sources", arXiv:2501.11860 (v1),
+"Bayesian Despeckling of Structured Sources", arXiv:2501.11860 (v2),
 https://arxiv.org/abs/2501.11860. Original paper copyright (c) 2025 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import Papers.arxiv_2501_11860.GeometricTail
 This module establishes the finite-sample prefix renewal coupling between `Bernoulli(q_0)` coin
 flips and fixed-count i.i.d. positive-support `Geometric(q_0)` segment lengths, together with the
 Chernoff-truncated segment MSE lower bound used in Section 4 of *Bayesian Despeckling of
-Structured Sources* (`arXiv:2501.11860v1`).
+Structured Sources* (`arXiv:2501.11860v2`).
 
 ## Main declarations
 

@@ -49,26 +49,28 @@ closed-form forward and inverse PAIR surrogates, and their uncompressed limits
 
 ## Source correspondence
 
-* `article.tex`, Section 3.2.1:
+* `article.tex`, Section 3.2.1 (`article.tex:299-413`):
   * Fully linear PAIR forward and inverse surrogates: `LinearPAIR`, `LinearPAIR.forwardMatrix`,
     `LinearPAIR.inverseMatrix`, `LinearPAIR.forward`, `LinearPAIR.inverse`.
-  * Optimal linear latent mappings (`\label{thm:linmap}`, Eqs. `\ref{eq:linmap}` and
-    `\ref{eq:linmapInv}`): `bayesLatentForwardMap`, `bayesLatentInverseMap`,
-    `bayesLatentForwardMap_opt`, `bayesLatentInverseMap_opt`.
-  * Closed-form Bayes-optimal PAIR surrogates (`\label{thm:pair}`, Eqs. `\ref{eq:PAIR_forward}`
-    and `\ref{eq:PAIR-inverse}`): `bayesOptimalPAIR`, `bayesOptimalPAIR_forwardMatrix`,
+  * Optimal linear latent mappings (Theorem 3.2, `article.tex:309-321`, Eqs. (3.12)–(3.13)):
+    `bayesLatentForwardMap`, `bayesLatentInverseMap`, `bayesLatentForwardMap_opt`,
+    `bayesLatentInverseMap_opt`.
+  * Closed-form Bayes-optimal PAIR surrogates (Theorem 3.3, `article.tex:367-378`,
+    Eqs. (3.15)–(3.16)): `bayesOptimalPAIR`, `bayesOptimalPAIR_forwardMatrix`,
     `bayesOptimalPAIR_forwardMatrix_of_posDef`, `bayesOptimalPAIR_inverseMatrix`,
     `bayesOptimalPAIR_inverseMatrix_of_posDef`.
-  * Uncompressed recovery (`r_x = n`, `r_b = q`) and noiseless limit:
+  * Uncompressed recovery (`r_x = n`, `r_b = q`) and noiseless limit (`article.tex:408-410`):
     `bayesOptimalPAIR_forwardMatrix_uncompressed`, `bayesOptimalPAIR_inverseMatrix_uncompressed`,
     `bayesOptimalPAIR_inverseMatrix_uncompressed_noiseless`.
 
 ## Formalization Notes
 
-None.
+* Minor notational typos in `article.tex`: `D_b ∈ ℝ^{q × r_b}` is written as `ℝ^{q × r_q}` at
+  `article.tex:307`, and Theorem 3.3 (`article.tex:376`) writes `U_{L_{r_x}}ᵀ` for
+  `U_{L_x, r_x}ᵀ` (corrected in the proof at `article.tex:404`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -100,6 +102,7 @@ structure LinearPAIR (n q rX rB : ℕ) where
   MDag : Matrix (Fin rX) (Fin rB) ℝ
 
 /-- Forward surrogate matrix `P.DB * P.M * P.EX` of a fully linear PAIR architecture. -/
+@[expose]
 def LinearPAIR.forwardMatrix {n q rX rB : ℕ} (P : LinearPAIR n q rX rB) :
     Matrix (Fin q) (Fin n) ℝ :=
   P.DB * P.M * P.EX
@@ -115,6 +118,7 @@ theorem LinearPAIR.forwardMatrix_apply {n q rX rB : ℕ} (P : LinearPAIR n q rX 
     P.forwardMatrix i j = (P.DB * P.M * P.EX) i j := rfl
 
 /-- Inverse surrogate matrix `P.DX * P.MDag * P.EB` of a fully linear PAIR architecture. -/
+@[expose]
 def LinearPAIR.inverseMatrix {n q rX rB : ℕ} (P : LinearPAIR n q rX rB) :
     Matrix (Fin n) (Fin q) ℝ :=
   P.DX * P.MDag * P.EB
@@ -130,6 +134,7 @@ theorem LinearPAIR.inverseMatrix_apply {n q rX rB : ℕ} (P : LinearPAIR n q rX 
     P.inverseMatrix i j = (P.DX * P.MDag * P.EB) i j := rfl
 
 /-- Forward surrogate map `x ↦ P.DB (P.M (P.EX x))` on Euclidean spaces. -/
+@[expose]
 def LinearPAIR.forward {n q rX rB : ℕ} (P : LinearPAIR n q rX rB) :
     EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin q) :=
   pairForward P.DB.toEuclideanLin P.M.toEuclideanLin P.EX.toEuclideanLin
@@ -151,6 +156,7 @@ theorem LinearPAIR.forward_eq_toEuclideanLin {n q rX rB : ℕ} (P : LinearPAIR n
   pairForward_toEuclideanLin P.DB P.M P.EX x
 
 /-- Inverse surrogate map `b ↦ P.DX (P.MDag (P.EB b))` on Euclidean spaces. -/
+@[expose]
 def LinearPAIR.inverse {n q rX rB : ℕ} (P : LinearPAIR n q rX rB) :
     EuclideanSpace ℝ (Fin q) → EuclideanSpace ℝ (Fin n) :=
   pairInverse P.DX.toEuclideanLin P.MDag.toEuclideanLin P.EB.toEuclideanLin
@@ -215,6 +221,7 @@ private lemma posSemidef_exists_mul_transpose_self {n : ℕ} {Γ : Matrix (Fin n
 
 /-- Bayes-optimal linear forward latent map
 `E_b * A * Γ_x * E_xᵀ * (E_x * Γ_x * E_xᵀ)⁻¹`. -/
+@[expose]
 def bayesLatentForwardMap {rB q n rX : ℕ}
     (E_b : Matrix (Fin rB) (Fin q) ℝ) (A : Matrix (Fin q) (Fin n) ℝ)
     (Γ_x : Matrix (Fin n) (Fin n) ℝ) (E_x : Matrix (Fin rX) (Fin n) ℝ) :
@@ -239,6 +246,7 @@ theorem bayesLatentForwardMap_apply {rB q n rX : ℕ}
 
 /-- Bayes-optimal linear inverse latent map
 `E_x * Γ_xᵀ * Aᵀ * E_bᵀ * (E_b * Γ_b * E_bᵀ)⁻¹`. -/
+@[expose]
 def bayesLatentInverseMap {rX n q rB : ℕ}
     (E_x : Matrix (Fin rX) (Fin n) ℝ) (Γ_x : Matrix (Fin n) (Fin n) ℝ)
     (A : Matrix (Fin q) (Fin n) ℝ) (E_b : Matrix (Fin rB) (Fin q) ℝ)
@@ -494,6 +502,7 @@ private lemma forall_pos_singularValues_of_posDef_mul_transpose {n r : ℕ}
 /-- Bayes-optimal fully linear PAIR architecture constructed from truncated SVD factors of
 second-moment square roots `L_x` and `L_b` and invertible latent basis-change matrices `K_x` and
 `K_b`. -/
+@[expose]
 def bayesOptimalPAIR {n q rX rB : ℕ}
     (L_x : Matrix (Fin n) (Fin n) ℝ) (D_x : Matrix.FullSVD n n)
     (L_b : Matrix (Fin q) (Fin q) ℝ) (D_b : Matrix.FullSVD q q)

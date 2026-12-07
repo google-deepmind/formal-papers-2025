@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ramón H. Ruiz-Medina, Victor M. Lara-Gómez,
-   "Green relations over finite monoids of $G$-equivariant functions", arXiv:2503.14511v1,
-   https://arxiv.org/abs/2503.14511v1. Public domain dedication under CC0 1.0
+   "Green relations over finite monoids of $G$-equivariant functions", arXiv:2503.14511v2,
+   https://arxiv.org/abs/2503.14511v2. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -50,7 +50,7 @@ finite $G$-sets for the statement discrepancies in $\mathrm{End}_G(X)$ under sta
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2503.14511v1`):
+- `main.tex` (`arXiv:2503.14511v2`):
   - Section 1, Example 3: `Z2Fin4` and `card_equivariantEnd_z2Fin4`.
   - Section 2, Example 11: `example2_same_range_not_greenR`.
   - Section 3, Example 14: `example14_nonfixing_isElementaryCollapsing`.

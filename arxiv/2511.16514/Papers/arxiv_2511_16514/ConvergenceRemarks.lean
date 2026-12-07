@@ -37,9 +37,8 @@ Formalization of the Section 3 remarks from Tran T. A. Nghia, Nghia V. Vo, and K
    violating the non-degeneracy condition `-∇f(xBar) ∈ ri ∂g(xBar)` and having effective subspace
    `ℝ²` strictly larger than the active subspace `ℝ × {0}`, together with the general `ℝⁿ`
    inclusion between the active subspace and the effective subspace of the `ℓ₁` norm.
-2. **Remark 3.10 (`\label{1stchoice}`, `\label{2ndchoice}`)**: positivity, monotonicity, and
-   `(0, 1]`-range verification for the Liang–Luo–Tao and Chambolle–Dossal FISTA extrapolation
-   sequences.
+2. **Remark 3.10 (Section 3, Eqs. (46)–(47))**: positivity, monotonicity, and `(0, 1]`-range
+   verification for the Liang–Luo–Tao and Chambolle–Dossal FISTA extrapolation sequences.
 
 ## Main declarations
 
@@ -66,9 +65,9 @@ Formalization of the Section 3 remarks from Tran T. A. Nghia, Nghia V. Vo, and K
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2511.16514`):
+Read against `main.tex` (`arXiv:2511.16514v3`):
 
-- Remark after Corollary 3.3 (comparisons with active-submanifold Newton methods):
+- Remark 3.4 (comparisons with active-submanifold Newton methods):
   `nondegExampleF`, `nondegExampleG`, `nondegExampleXBar`, `isPolyhedralConvexFun_nondegExampleG`,
   `gradient_nondegExampleF`, `hessianOp_nondegExampleF`,
   `lipschitzOnWith_hessianOp_nondegExampleF`, `convexOn_and_contDiff_nondegExampleF`,
@@ -76,12 +75,12 @@ Read against `main.tex` (`arXiv:2511.16514`):
   `effectiveSubspace_nondegExample_eq_top`, `activeIndexSet`, `effectiveDualIndexSet`,
   `activeSubspace`, `effectiveDualIndexSet_subset_activeIndexSet`,
   `activeSubspace_le_effectiveSubspace_l1`.
-- Remark 3.10 (`\label{1stchoice}`, `\label{2ndchoice}`):
+- Remark 3.10 (Section 3, Eqs. (46)–(47)):
   `liangLuoTaoT`, `liangLuoTaoBeta`, `one_le_liangLuoTaoT`, `liangLuoTaoBeta_mem_Ioc`,
   `chambolleDossalT`, `chambolleDossalBeta`, `chambolleDossalBeta_eq_ratio`,
   `chambolleDossalBeta_mem_Ioc`.
-- Joint-hypothesis witnesses (`\label{theo:quad-poly}`, `\label{coro:PGN}`,
-  `\label{algo:poly-fista}`, Corollary 3.9): `witness_nondegExample_joint_hyps`,
+- Joint-hypothesis witnesses (Theorem 3.1, Corollary 3.3, Algorithm 4, Corollary 3.9):
+  `witness_nondegExample_joint_hyps`,
   `witness_nondegExample_ista_and_effectiveSubspaceNewtonSeq`,
   `witness_nondegExample_fistaNewtonSeq`.
 -/

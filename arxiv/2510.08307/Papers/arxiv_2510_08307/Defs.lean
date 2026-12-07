@@ -10,15 +10,16 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.LinearAlgebra.CliffordAlgebra.Contraction
 public import PaperLib.Geometry.Manifold.PoissonManifold.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Family
-public import TauCeti.LinearAlgebra.ExteriorAlgebra.Contraction
 public import TauCeti.LinearAlgebra.ExteriorPower.Decomposable
 
 import PaperLib.Geometry.Manifold.Bivector
 import PaperLib.Geometry.Manifold.CartanCalculus
 import TauCeti.Geometry.Manifold.ContMDiffMap.ExtChartAt
 import TauCeti.Geometry.Manifold.VectorField.CoordinateFrame
+import TauCeti.LinearAlgebra.ExteriorAlgebra.Contraction
 
 /-!
 # Multivector Fields, Nambu–Poisson Brackets, and Generalized Poisson Structures
@@ -67,16 +68,16 @@ Poisson Geometry* (`arXiv:2510.08307v1`, Section 2):
 
 - `main.tex` (`arXiv:2510.08307v1`, Section 2):
   - `main.tex:97-123`: Poisson bracket axioms and Hamiltonian dynamics.
-  - `main.tex:125-171` (`\label{fi1}`): Nambu–Poisson structure, `m`-ary bracket, skew-symmetry,
-    multilinearity, Leibniz rule, and Fundamental Identity.
-  - `main.tex:173-181` (`\label{GPo}`): generalized `m`-Poisson structure and generalized Jacobi
-    identity of order `m`.
+  - `main.tex:125-171` (Fundamental Identity, `main.tex:163`): Nambu–Poisson structure,
+    `m`-ary bracket, skew-symmetry, multilinearity, and Leibniz rule.
+  - `main.tex:173-181` (generalized Jacobi identity, `main.tex:178`): generalized `m`-Poisson
+    structure of order `m`.
   - `main.tex:238-244`: decomposable and non-decomposable multivector fields.
   - `main.tex:277-327`: Hamiltonian vector field `X_{f₁,…,f_{m-1}}`, constants of motion,
     generalized Hamiltonian and quasi-generalized Hamiltonian vector fields.
 -/
 
-@[expose] public section
+public section
 
 open Bundle Filter Manifold Matrix Module Set VectorField TauCeti
 open scoped ContDiff Manifold Topology
@@ -93,13 +94,14 @@ variable {R V : Type*} [CommRing R] [AddCommGroup V] [Module R V]
 
 /-- Pointwise evaluation of an `m`-multivector `θ ∈ ⋀[R]^m V` on an `m`-tuple of covectors
 `α : Fin m → Dual R V` via `exteriorPower.pairingDual`. -/
+@[expose]
 def multivectorEval (m : ℕ) (θ : ⋀[R]^m V) (α : Fin m → Dual R V) : R :=
   exteriorPower.pairingDual R V m (exteriorPower.ιMulti R m α) θ
 
 /-- Definitional unfolding of `multivectorEval`. -/
 theorem multivectorEval_def (m : ℕ) (θ : ⋀[R]^m V) (α : Fin m → Dual R V) :
     multivectorEval m θ α =
-      exteriorPower.pairingDual R V m (exteriorPower.ιMulti R m α) θ := rfl
+      exteriorPower.pairingDual R V m (exteriorPower.ιMulti R m α) θ := by rfl
 
 @[simp, grind =]
 theorem multivectorEval_zero (m : ℕ) (α : Fin m → Dual R V) :
@@ -166,7 +168,7 @@ def interiorCovector {r : ℕ} (α : Dual R V) (θ : ⋀[R]^(r + 1) V) : ⋀[R]^
 @[simp]
 theorem coe_interiorCovector {r : ℕ} (α : Dual R V) (θ : ⋀[R]^(r + 1) V) :
     (interiorCovector α θ : ExteriorAlgebra R V) =
-      CliffordAlgebra.contractLeft (Q := (0 : QuadraticForm R V)) α (θ : ExteriorAlgebra R V) :=
+      CliffordAlgebra.contractLeft (Q := (0 : QuadraticForm R V)) α (θ : ExteriorAlgebra R V) := by
   rfl
 
 /-- Contraction of a pure wedge `v₀ ∧ ⋯ ∧ vᵣ` by a covector `α`:
@@ -191,6 +193,7 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSp
 
 /-- Differential of a smooth real-valued function `f : C^∞⟮I, M; ℝ⟯` at `x : M` as an algebraic
 covector in `Module.Dual ℝ (TangentSpace I x)`. -/
+@[expose]
 def covectorOfFunction {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M]
     [ChartedSpace H M] (f : C^∞⟮I, M; ℝ⟯) (x : M) :
     Dual ℝ (TangentSpace I x) :=
@@ -199,7 +202,7 @@ def covectorOfFunction {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSp
 @[simp, grind =]
 theorem covectorOfFunction_apply {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M]
     [ChartedSpace H M] (f : C^∞⟮I, M; ℝ⟯) (x : M) (v : TangentSpace I x) :
-    covectorOfFunction f x v = mvfderiv I f x v := rfl
+    covectorOfFunction f x v = mvfderiv I f x v := by rfl
 
 variable (I : ModelWithCorners ℝ E H) (M : Type*) [TopologicalSpace M] [ChartedSpace H M]
 
@@ -228,13 +231,14 @@ theorem coe_mk {m : ℕ} (toFun : ∀ x : M, ⋀[ℝ]^m (TangentSpace I x)) (h) 
 
 /-- The `m`-ary bracket `{f₁, …, fₘ} = 𝒩(df₁, …, dfₘ) ∈ C^∞(M)` induced by a smooth
 `m`-multivector field `𝒩`. -/
+@[expose]
 def bracket {m : ℕ} (𝒩 : SmoothMultivector I M m) (f : Fin m → C^∞⟮I, M; ℝ⟯) : C^∞⟮I, M; ℝ⟯ :=
   ⟨fun x ↦ multivectorEval m (𝒩 x) (fun i ↦ covectorOfFunction (f i) x), 𝒩.smooth' f⟩
 
 /-- Pointwise evaluation formula `{f₁, …, fₘ}(x) = 𝒩_x(df₁(x), …, dfₘ(x))`. -/
 @[simp, grind =]
 theorem bracket_apply {m : ℕ} (𝒩 : SmoothMultivector I M m) (f : Fin m → C^∞⟮I, M; ℝ⟯) (x : M) :
-    𝒩.bracket f x = multivectorEval m (𝒩 x) (fun i ↦ covectorOfFunction (f i) x) := rfl
+    𝒩.bracket f x = multivectorEval m (𝒩 x) (fun i ↦ covectorOfFunction (f i) x) := by rfl
 
 instance instZero {m : ℕ} : Zero (SmoothMultivector I M m) where
   zero := ⟨fun _ ↦ 0, fun _ ↦ by
@@ -357,6 +361,7 @@ variable [IsManifold I ∞ M]
 
 /-- Pure wedge product `X₀ ∧ ⋯ ∧ X_{m-1}` of `m` smooth vector fields as a smooth
 `m`-multivector field. -/
+@[expose]
 def wedgeVectorFields {m : ℕ} (X : Fin m → Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :
     SmoothMultivector I M m where
   toFun x := exteriorPower.ιMulti ℝ m (fun j ↦ X j x)
@@ -390,7 +395,7 @@ def wedgeVectorFields {m : ℕ} (X : Fin m → Cₛ^∞⟮I; E, (TangentSpace I 
 @[simp, grind =]
 theorem wedgeVectorFields_apply {m : ℕ}
     (X : Fin m → Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) (x : M) :
-    wedgeVectorFields X x = exteriorPower.ιMulti ℝ m (fun j ↦ X j x) := rfl
+    wedgeVectorFields X x = exteriorPower.ιMulti ℝ m (fun j ↦ X j x) := by rfl
 
 /-- Evaluating `(wedgeVectorFields X).bracket f` at `x` yields the determinant
 `det (X_j(f_i)(x))`. -/
@@ -403,6 +408,7 @@ theorem bracket_wedgeVectorFields_apply {m : ℕ}
   simp [bracket_apply]
 
 /-- A single smooth vector field viewed as a smooth `1`-multivector field. -/
+@[expose]
 def ofVectorField (X : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :
     SmoothMultivector I M 1 :=
   wedgeVectorFields (fun _ ↦ X)
@@ -525,19 +531,21 @@ theorem bracket_update_mul {m : ℕ} (𝒩 : SmoothMultivector I M m) (f : Fin m
 
 /-! ### Nambu–Poisson and generalized `m`-Poisson structures -/
 
-/-- A smooth `m`-multivector field `𝒩` is a **Nambu–Poisson tensor** (`\label{fi1}`) if its
+/-- A smooth `m`-multivector field `𝒩` is a **Nambu–Poisson tensor** (`main.tex:163`) if its
 induced `m`-ary bracket satisfies Takhtajan's Fundamental Identity:
 `{f₁, …, f_{m-1}, {g_m, …, g_{2m-1}}} =`
 `∑_{j=m}^{2m-1} {g_m, …, {f₁, …, f_{m-1}, g_j}, …, g_{2m-1}}`. -/
+@[expose]
 def IsNambuPoisson {r : ℕ} (𝒩 : SmoothMultivector I M (r + 1)) : Prop :=
   ∀ (f : Fin r → C^∞⟮I, M; ℝ⟯) (g : Fin (r + 1) → C^∞⟮I, M; ℝ⟯),
     𝒩.bracket (Fin.snoc f (𝒩.bracket g)) =
       ∑ j : Fin (r + 1), 𝒩.bracket (Function.update g j (𝒩.bracket (Fin.snoc f (g j))))
 
 /-- A smooth `m`-multivector field `𝒩` defines a **generalized `m`-Poisson structure**
-(`\label{GPo}`) if its induced `m`-ary bracket satisfies the generalized Jacobi identity of order
+(`main.tex:178`) if its induced `m`-ary bracket satisfies the generalized Jacobi identity of order
 `m`:
 `∑_{σ ∈ S_{2m-1}} sgn(σ) {{f_{σ(1)}, …, f_{σ(m)}}, f_{σ(m+1)}, …, f_{σ(2m-1)}} = 0`. -/
+@[expose]
 def IsGeneralizedPoisson {r : ℕ} (𝒩 : SmoothMultivector I M (r + 1)) : Prop :=
   ∀ f : Fin (r + 1 + r) → C^∞⟮I, M; ℝ⟯,
     ∑ σ : Equiv.Perm (Fin (r + 1 + r)),
@@ -574,7 +582,7 @@ def toBiderivation (𝒩 : SmoothMultivector I M 2) :
 
 @[simp, grind =]
 theorem toBiderivation_apply (𝒩 : SmoothMultivector I M 2) (f g : C^∞⟮I, M; ℝ⟯) :
-    𝒩.toBiderivation f g = 𝒩.bracket ![f, g] := rfl
+    𝒩.toBiderivation f g = 𝒩.bracket ![f, g] := by rfl
 
 /-- `𝒩.toBiderivation` is an alternating `ℝ`-biderivation in the sense of
 `PaperLib.Geometry.Manifold.Bivector`. -/
@@ -706,6 +714,7 @@ theorem isGeneralizedPoisson_two_iff (𝒩 : SmoothMultivector I M 2) :
 
 /-- A multivector field `𝒩` is **pointwise decomposable** at `x : M` if `𝒩(x)` is a pure exterior
 product `v₁ ∧ ⋯ ∧ vₘ` of tangent vectors at `x`. -/
+@[expose]
 def IsPointwiseDecomposableAt {m : ℕ} (𝒩 : SmoothMultivector I M m) (x : M) : Prop :=
   𝒩 x ∈ Set.range (exteriorPower.ιMulti ℝ m)
 
@@ -715,6 +724,7 @@ variable [IsManifold I ∞ M]
 
 /-- A smooth `m`-multivector field `𝒩 ∈ 𝔛^m(M)` is **decomposable** (`main.tex:238-244`) if it
 can be written globally as the wedge product `X₁ ∧ ⋯ ∧ Xₘ` of `m` smooth vector fields. -/
+@[expose]
 def IsDecomposable {m : ℕ} (𝒩 : SmoothMultivector I M m) : Prop :=
   ∃ X : Fin m → Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯, 𝒩 = wedgeVectorFields X
 
@@ -838,7 +848,7 @@ def wedge {k l : ℕ} (P : SmoothMultivector I M k) (Q : SmoothMultivector I M l
 @[simp, grind =]
 theorem wedge_apply {k l : ℕ} (P : SmoothMultivector I M k) (Q : SmoothMultivector I M l)
     (x : M) :
-    (P.wedge Q) x = exteriorPower.wedge ℝ (TangentSpace I x) k l (P x) (Q x) := rfl
+    (P.wedge Q) x = exteriorPower.wedge ℝ (TangentSpace I x) k l (P x) (Q x) := by rfl
 
 end WedgeProduct
 
@@ -847,6 +857,7 @@ end WedgeProduct
 variable [IsManifold I ∞ M] in
 /-- A smooth function `f : C^∞⟮I, M; ℝ⟯` is a **constant of motion** (first integral) of a smooth
 vector field `X` if `X(f) = 0`. -/
+@[expose]
 def IsConstantOfMotion
     (X : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) (f : C^∞⟮I, M; ℝ⟯) : Prop :=
   vectorFieldDerivation X f = 0
@@ -872,7 +883,7 @@ def hamiltonianDerivationOf {r : ℕ} (𝒩 : SmoothMultivector I M (r + 1))
 @[simp, grind =]
 theorem hamiltonianDerivationOf_apply {r : ℕ} (𝒩 : SmoothMultivector I M (r + 1))
     (f : Fin r → C^∞⟮I, M; ℝ⟯) (g : C^∞⟮I, M; ℝ⟯) :
-    𝒩.hamiltonianDerivationOf f g = 𝒩.bracket (Fin.snoc f g) := rfl
+    𝒩.hamiltonianDerivationOf f g = 𝒩.bracket (Fin.snoc f g) := by rfl
 
 section Hamiltonian
 
@@ -908,19 +919,37 @@ theorem mvfderiv_hamiltonianVectorFieldOf {r : ℕ}
 /-- A smooth vector field `Γ` is a **generalized Hamiltonian vector field** with respect to a
 generalized `m`-Poisson tensor `𝒩` (`main.tex:319-327`) if there exist constants of motion
 `f₁, …, f_{m-1}` of `Γ` such that `Γ = X_{f₁, …, f_{m-1}}`. -/
+@[expose]
 def IsGeneralizedHamiltonian {r : ℕ} (𝒩 : SmoothMultivector I M (r + 1))
     (Γ : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) : Prop :=
   ∃ f : Fin r → C^∞⟮I, M; ℝ⟯,
     (∀ i : Fin r, IsConstantOfMotion Γ (f i)) ∧ Γ = 𝒩.hamiltonianVectorFieldOf f
 
 /-- A smooth vector field `Γ` is a **quasi-generalized Hamiltonian vector field** with respect to
-a generalized `m`-Poisson tensor `𝒩` (`main.tex:322-327`) if there exist a smooth multiplier
-function `g ∈ C^∞(M)` and constants of motion `f₁, …, f_{m-1}` of `Γ` such that
+a generalized `m`-Poisson tensor `𝒩` (`main.tex:322-327`, `362`) if there exist a smooth multiplier
+function `g ∈ C^∞(M)` nonvanishing on an open dense subset of `M` (`g ≠ 0` and
+`Dense {x : M | g x ≠ 0}`) and constants of motion `f₁, …, f_{m-1}` of `Γ` such that
 `g • Γ = X_{f₁, …, f_{m-1}}`. -/
+@[expose]
 def IsQuasiGeneralizedHamiltonian {r : ℕ} (𝒩 : SmoothMultivector I M (r + 1))
     (Γ : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) : Prop :=
   ∃ (g : C^∞⟮I, M; ℝ⟯) (f : Fin r → C^∞⟮I, M; ℝ⟯),
-    (∀ i : Fin r, IsConstantOfMotion Γ (f i)) ∧ g • Γ = 𝒩.hamiltonianVectorFieldOf f
+    g ≠ 0 ∧ Dense {x : M | g x ≠ 0} ∧
+      (∀ i : Fin r, IsConstantOfMotion Γ (f i)) ∧ g • Γ = 𝒩.hamiltonianVectorFieldOf f
+
+/-- Every generalized Hamiltonian vector field on a nonempty manifold is quasi-generalized
+Hamiltonian (with unit multiplier `g = 1`). -/
+theorem IsGeneralizedHamiltonian.isQuasiGeneralizedHamiltonian [Nonempty M] {r : ℕ}
+    {𝒩 : SmoothMultivector I M (r + 1)} {Γ : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯}
+    (h : 𝒩.IsGeneralizedHamiltonian Γ) : 𝒩.IsQuasiGeneralizedHamiltonian Γ := by
+  obtain ⟨f, hf, hΓ⟩ := h
+  refine ⟨1, f, ?_, ?_, hf, by simpa using hΓ⟩
+  · intro h0
+    obtain ⟨x₀⟩ := ‹Nonempty M›
+    have hx := DFunLike.congr_fun h0 x₀
+    simp at hx
+  · simpa only [ContMDiffMap.coe_one, Pi.one_apply, ne_eq, one_ne_zero, not_false_eq_true,
+      Set.ofPred_true] using dense_univ
 
 end Hamiltonian
 

@@ -1,13 +1,15 @@
 # Space-Time Variational Formulation for the Wave Equation with Source Term in $L^2(Q)$ (`arXiv:2512.23807`)
 
-A complete Lean 4 formalization, verified under standard Lean axioms, of Marco Zank's paper *"A note on the space-time variational formulation for the wave equation with source term in $L^2(Q)$"* (`arXiv:2512.23807v1`, `zank.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+A complete Lean 4 formalization, verified under standard Lean axioms, of Marco Zank's paper *"A note on the space-time variational formulation for the wave equation with source term in $L^2(Q)$"* (`arXiv:2512.23807v2`, `zank.tex`).
 
 ## Source & Attribution
 
 - **Title**: *A note on the space-time variational formulation for the wave equation with source term in $L^2(Q)$*
 - **Author(s)**: Marco Zank
 - **Copyright**: Copyright © 2026 Marco Zank (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2512.23807 (`arXiv:2512.23807v1`); arXiv math.NA (2026)
+- **Source**: https://arxiv.org/abs/2512.23807 (`arXiv:2512.23807v2`); arXiv math.NA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -18,7 +20,7 @@ A complete Lean 4 formalization, verified under standard Lean axioms, of Marco Z
 - **Geometric & Dimensional Generality**: Let $d \ge 1$ (`[NeZero d]`), let $\Omega \subset \mathbb{R}^d$ be a bounded nonempty open domain (`Bornology.IsBounded`, `Set.Nonempty`), and let $T > 0$ define the space-time cylinder $Q = \Omega \times (0, T) \subset \mathbb{R}^{d+1}$. Because Courant–Fischer variational max–min Dirichlet Laplacian eigenvalues and two-sided polynomial Weyl bounds $c_1 (j+1)^{2/d} \le \kappa_j \le c_2 (j+1)^{2/d}$ hold on arbitrary bounded nonempty open domains $\Omega \subset \mathbb{R}^d$ (`PaperLib.Analysis.Spectral.DirichletMaxMin.WeylBounds`), the entire variational well-posedness and counterexample theory holds without restricting $d$ to $\{1, 2, 3\}$ or requiring boundary Lipschitz smoothness.
 - **Unconditional Foundations & Explicit Hypotheses**: The space-time Sobolev spaces (`H11InitZero`, `H11TermZero`), Lions–Magenes homogeneous uniqueness (`eq_zero_of_hasZeroLateralTrace_hasZeroInitTrace_hasZeroInitVelocity_zero`), `H1BoxSpace`, `H1BoxWaveNormSpace`, `aWave`, `abs_aWave_le`, `aWaveCLM`, `norm_squareOp_le_norm_h1BoxSpace`, `infSup_aWave_eq`, and `l2ToH11TermZeroDual` are formulated completely unconditionally without `[Fact ...]` domain binders or unnecessary `[NeZero d]` hypotheses; spectral existence, stability, and counterexample theorems take explicit `[NeZero d]`, `Bornology.IsBounded`, `Set.Nonempty`, and `0 < T` hypotheses directly matching `zank.tex`.
 
-## Statement & Proof Correspondence (`arXiv:2512.23807v1`)
+## Statement & Proof Correspondence (`arXiv:2512.23807v2`)
 
 | Source item (`zank.tex`) | Lean declaration(s) | Module |
 | :--- | :--- | :--- |
@@ -57,4 +59,4 @@ A complete Lean 4 formalization, verified under standard Lean axioms, of Marco Z
 
 ## Formalization Notes
 
-Source: Marco Zank, *"A note on the space-time variational formulation for the wave equation with source term in $L^2(Q)$"*, `arXiv:2512.23807v1` (`zank.tex`).
+Source: Marco Zank, *"A note on the space-time variational formulation for the wave equation with source term in $L^2(Q)$"*, `arXiv:2512.23807v2` (`zank.tex`).

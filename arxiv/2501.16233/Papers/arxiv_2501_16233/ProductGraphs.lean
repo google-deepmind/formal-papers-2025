@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. Sunil Chandran, Jinia Ghosh,
-   "Boxicity and Cubicity of Divisor Graphs and Power Graphs", arXiv:2501.16233 (v1),
+   "Boxicity and Cubicity of Divisor Graphs and Power Graphs", arXiv:2501.16233 (v2),
    https://arxiv.org/abs/2501.16233. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Data.Nat.Prime.Nth
 
 Formalization of Section 1.4 of L. Sunil Chandran and Jinia Ghosh,
 *"Boxicity and Cubicity of Divisor Graphs and Power Graphs"*
-([arXiv:2501.16233v1](https://arxiv.org/abs/2501.16233)), covering comparability graphs,
+([arXiv:2501.16233v2](https://arxiv.org/abs/2501.16233)), covering comparability graphs,
 divisibility posets and divisor graphs $D(n)$, Cartesian products of complete graphs
 $C(a_1, \dots, a_s)$, their single-coordinate orientation $\prec$ and transitive closure
 $\mathrm{TCC}(a_1, \dots, a_s)$, hypercube specializations $\mathrm{TC}(H_s)$ and

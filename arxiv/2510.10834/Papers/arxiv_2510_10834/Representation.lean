@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffrey Shallit, "The Tribonacci constant
-   and finite automata", arXiv:2510.10834 (v1), https://arxiv.org/abs/2510.10834v1. Original paper
+   and finite automata", arXiv:2510.10834 (v2), https://arxiv.org/abs/2510.10834v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Data.Fintype.Pi
 
 This module formalizes the Carlitz–Scoville–Hoggatt Tribonacci numeration system, the smallest
 Tribonacci summand valuation $V'(n)$, and the validity automata used in Sections 3–5 of Jeffrey
-Shallit, *The Tribonacci constant and finite automata* (`arXiv:2510.10834v1`), building directly
+Shallit, *The Tribonacci constant and finite automata* (`arXiv:2510.10834v2`), building directly
 on the canonical `Bool`-word Tribonacci representation in `PaperLib.Data.Nat.Tribonacci`
 (`List.tribVal`, `List.No111`, `List.IsTribRep`, `Nat.tribRep`):
 
@@ -37,7 +37,7 @@ on the canonical `Bool`-word Tribonacci representation in `PaperLib.Data.Nat.Tri
 ## Source correspondence
 
 * `trib2.tex`, Section 3 (lines 134–146) and Section 5
-  (lines 284–293, `arXiv:2510.10834v1`).
+  (lines 284–293, `arXiv:2510.10834v2`).
 -/
 
 public section
@@ -264,7 +264,7 @@ theorem wordTribValuation_lt_tribonacci (v : List Bool) :
     split_ifs <;> omega
 
 /-- The smallest Tribonacci number $V'(n)$ appearing in the canonical Tribonacci representation of
-$n$ (Section 5, lines 287–289 of `arXiv:2510.10834v1`), with $V'(0) = 0$. -/
+$n$ (Section 5, lines 287–289 of `arXiv:2510.10834v2`), with $V'(0) = 0$. -/
 def tribValuation (n : ℕ) : ℕ := wordTribValuation (tribWord n)
 
 /-- Definitional unfolding of `tribValuation`. -/
@@ -372,7 +372,7 @@ theorem tribValuation_pos_iff {n : ℕ} : 0 < tribValuation n ↔ 0 < n := by
 
 /-- For every $n > 0$, `tribValuation n` is the smallest Tribonacci summand $T_i$ ($i \ge 2$)
 appearing with coefficient $1$ in the canonical Tribonacci representation `tribWord n`
-(Section 5, lines 287–289 of `arXiv:2510.10834v1`). -/
+(Section 5, lines 287–289 of `arXiv:2510.10834v2`). -/
 theorem tribValuation_is_least_summand {n : ℕ} (hn : 0 < n) :
     ∃ i : Fin (tribWord n).length,
       (tribWord n)[i] = true ∧

@@ -1,20 +1,22 @@
-# Algorithm for Constructing Related Spanning Directed Forests of Minimum Weight (`arXiv:2502.05946v1`)
+# Algorithm for Constructing Related Spanning Directed Forests of Minimum Weight (`arXiv:2502.05946v2`)
 
-Lean 4 formalization of Vasily Buslov's paper *Algorithm for Constructing Related Spanning Directed Forests of Minimum Weight* (`arXiv:2502.05946v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Vasily Buslov's paper *Algorithm for Constructing Related Spanning Directed Forests of Minimum Weight* (`arXiv:2502.05946v2`).
 
 ## Source & Attribution
 
 - **Title**: *Algorithm for Constructing Related Spanning Directed Forests of Minimum Weight*
 - **Author(s)**: Vasily Buslov
 - **Copyright**: Copyright © 2025 Vasily Buslov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.05946 (`arXiv:2502.05946v1`); arXiv math.CO (2025)
+- **Source**: https://arxiv.org/abs/2502.05946 (`arXiv:2502.05946v2`); arXiv math.CO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-All formal mathematical definitions, structural properties, theorems, algorithmic constructions, correctness proofs, and operation-count bounds in Sections 1–5 of `arXiv:2502.05946v1` are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems and no conditional conjecture assumptions:
+All formal mathematical definitions, structural properties, theorems, algorithmic constructions, correctness proofs, and operation-count bounds in Sections 1–5 of `arXiv:2502.05946v2` are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems and no conditional conjecture assumptions:
 
 - **Self-contained proofs of cited forest properties**: Properties 1–5 (cited in the paper from Buslov's 2020 and 2023 works on related and pseudo-related minimum-weight directed forests) and the cycle-contraction Chu–Liu–Edmonds subroutine (Section 3.3 and Section 6) are proved from scratch on `Digraph α` under standard Lean axioms.
 - **Qualitative commentary in Section 6**: Section 6 (*Analogy of the structure of algorithms with stochastic processes*) contains qualitative physical motivation comparing Chu–Liu–Edmonds cycle contractions and minimum-weight directed forest hierarchies with metastable Markov-chain approximations of small-noise diffusions, with no formal theorem statements; the underlying cycle-contraction Chu–Liu–Edmonds procedure itself is formalized in `ChuLiuEdmonds.lean`.
@@ -23,7 +25,7 @@ All formal mathematical definitions, structural properties, theorems, algorithmi
 
 All paper-specific declarations reside in `namespace Papers.arxiv_2502_05946` and are re-exported by [`Papers/arxiv_2502_05946.lean`](Papers/arxiv_2502_05946/):
 
-| Paper Section (`arXiv:2502.05946v1`) | Lean Module | Key Formalized Results |
+| Paper Section (`arXiv:2502.05946v2`) | Lean Module | Key Formalized Results |
 |:--- |:--- |:--- |
 | **Section 1** (*Basic notations and definitions*) & **Section 2** (*Objects and properties used*) | [`EnteringForest.lean`](Papers/arxiv_2502_05946/EnteringForest.lean) | Entering forests (`IsInForest`), roots (`inRootSet`, `inRoots`), component trees (`treeVerts`, `treeFinset`, `treeAt`, `IsInTree`, `IsInTreeRootedAt`); subset and digraph weights (`subsetWeight`, `digraphWeight`, Eq. (1) additivity and induced-subgraph reduction); minimum $k$-tree spanning forests (`spanningForests`, `minForestWeight`, `minSpanningForests`) and boundary values at $k = 0, N, N - 1$; arc replacement (`arcReplace`) with **Property 1** (`isInForest_arcReplace_of_wcc`, `isInForest_arcReplace_of_treeVerts`) and **Property 2** (`mem_minSpanningForests_arcReplace`); tree-like and forest-like subset minima (`treeMinRooted`, `treeMin`, `forestMinRooted`, `forestMin`, `outForestMin`, Eqs. (2), (3), (5)) and **Property 3** (`property_three_tree_and_forest_minima`, Eq. (4)). |
 | **Section 3.3** (*Place of the Chu–Liu–Edmonds algorithm*) & **Section 6** (cycle contraction) | [`ChuLiuEdmonds.lean`](Papers/arxiv_2502_05946/ChuLiuEdmonds.lean) | Recursive cycle-contraction Chu–Liu–Edmonds algorithm (`chuLiuEdmonds`) for minimum-weight spanning entering trees with prescribed root (`chuLiuEdmonds_eq_none_iff`, `chuLiuEdmonds_eq_some_spec`); complement-contracted digraph $W$ on $\mathcal{S} \cup \{*\}$ (`contractComplement`, `contractExitWeight`, `contractWeight`, Eq. (8)), forest restoration (`restoreOutForest`), exact equality `outForestMin_eq_treeMinRooted_contractComplement`, and subroutine `computeOutForestMin` (`computeOutForestMin_eq_some_spec`). |

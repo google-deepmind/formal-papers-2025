@@ -16,7 +16,7 @@ public import Papers.arxiv_2506_16075.HStarFunctions
 # Extensions of $H^*$-Closed and $H^*$-$gH^*$-Continuous Functions
 
 This module formalizes Section 3 of Neeraj Kumar Tomar, M. C. Sharma, and Amit Ujlayan,
-*H\*-Normal Spaces and Some Related Functions* (`arXiv:2506.16075v1`):
+*H\*-Normal Spaces and Some Related Functions* (`arXiv:2506.16075v2`):
 
 1. **Generalized closed and continuous map classes (Definition 3.1)**:
    `IsHStarClosedMap`, `IsHStarGClosedMap`, `IsGHStarClosedMap`, `IsQuasiHStarClosed`,
@@ -70,34 +70,34 @@ This module formalizes Section 3 of Neeraj Kumar Tomar, M. C. Sharma, and Amit U
 
 ## Source correspondence
 
-- `arXiv:2506.16075v1`, Section 3, Definition 3.1(1)–(9) (`main.tex` lines 488–500):
+- `arXiv:2506.16075v2`, Section 3, Definition 3.1(1)–(9) (`main.tex` lines 488–500):
   `IsHStarClosedMap`, `IsHStarGClosedMap`, `IsGHStarClosedMap`, `IsQuasiHStarClosed`,
   `IsHStarHStarGClosed`, `IsHStarGHStarClosed`, `IsAlmostGHStarClosed`,
   `IsHStarGHStarContinuous`, `IsHStarIrresolute`.
-- `arXiv:2506.16075v1`, Section 3, Theorem 3.2(1)–(3) (`main.tex` lines 502–511):
+- `arXiv:2506.16075v2`, Section 3, Theorem 3.2(1)–(3) (`main.tex` lines 502–511):
   `IsHStarGHStarClosed.comp_of_continuous`, `IsHStarGHStarClosed.comp_of_stronglyHStarClosed`,
   `IsHStarGHStarClosed.comp_of_quasiHStarClosed`.
-- `arXiv:2506.16075v1`, Section 3, Theorem 3.3 (`main.tex` lines 514–524):
+- `arXiv:2506.16075v2`, Section 3, Theorem 3.3 (`main.tex` lines 514–524):
   `IsHStarGHStarClosed.of_comp_surjective_isHStarIrresolute`.
-- `arXiv:2506.16075v1`, Section 3, Lemma 3.4 (`main.tex` lines 529–537):
+- `arXiv:2506.16075v2`, Section 3, Lemma 3.4 (`main.tex` lines 529–537):
   `isHStarGHStarClosed_iff`.
-- `arXiv:2506.16075v1`, Section 3, Theorem 3.5 (`main.tex` lines 541–555):
+- `arXiv:2506.16075v2`, Section 3, Theorem 3.5 (`main.tex` lines 541–555):
   `IsHStarGHStarClosed.image_isGHStarClosed_of_continuous`.
-- `arXiv:2506.16075v1`, Section 3, Remark 3.6 (`main.tex` lines 558–559):
+- `arXiv:2506.16075v2`, Section 3, Remark 3.6 (`main.tex` lines 558–559):
   `IsHStarIrresolute.isHStarGHStarContinuous`,
   `isHStarGHStarContinuous_iff_isHStarIrresolute`.
-- `arXiv:2506.16075v1`, Section 3, Theorem 3.7 (`main.tex` lines 562–563):
+- `arXiv:2506.16075v2`, Section 3, Theorem 3.7 (`main.tex` lines 562–563):
   `isHStarGHStarContinuous_iff_preimage_isGHStarOpen`.
-- `arXiv:2506.16075v1`, Section 3, Theorem 3.8 (`main.tex` lines 565–583):
+- `arXiv:2506.16075v2`, Section 3, Theorem 3.8 (`main.tex` lines 565–583):
   `IsHStarGHStarContinuous.preimage_isGHStarClosed`.
-- `arXiv:2506.16075v1`, Section 3, Corollary 3.9 (`main.tex` lines 587–588):
+- `arXiv:2506.16075v2`, Section 3, Corollary 3.9 (`main.tex` lines 587–588):
   `IsHStarGHStarContinuous.preimage_isGHStarClosed_of_isClosedMap`,
   `IsHStarIrresolute.preimage_isGHStarClosed_of_isClosedMap`.
-- `arXiv:2506.16075v1`, Section 3, Theorem 3.10 (`main.tex` lines 592–613):
+- `arXiv:2506.16075v2`, Section 3, Theorem 3.10 (`main.tex` lines 592–613):
   `IsHStarGHStarContinuous.preimage_isGHStarClosed_of_isOpenMap_bijective`.
-- `arXiv:2506.16075v1`, Section 3, Theorem 3.11 (`main.tex` lines 616–631):
+- `arXiv:2506.16075v2`, Section 3, Theorem 3.11 (`main.tex` lines 616–631):
   `IsHStarGHStarClosed.of_comp_isOpenMap_bijective_isHStarGHStarContinuous`.
-- `arXiv:2506.16075v1`, Section 3, Theorem 3.12 (`main.tex` lines 634–645):
+- `arXiv:2506.16075v2`, Section 3, Theorem 3.12 (`main.tex` lines 634–645):
   `IsHStarGHStarClosed.of_comp_isClosedMap_injective_isHStarGHStarContinuous`.
 -/
 

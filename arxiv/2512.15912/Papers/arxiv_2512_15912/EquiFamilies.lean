@@ -22,7 +22,7 @@ import Mathlib.Topology.Baire.Lemmas
 # Equi-Families of Borel 1 Type Mappings, Orbit Functions, and Pointwise Closures
 
 This module formalizes Sections 3.1 and 3.2 of Balcerzak, Holá, Karlova, and Szuca,
-*"Borel 1 type mappings and the respective equi-families"* (`arXiv:2512.15912v1`):
+*"Borel 1 type mappings and the respective equi-families"* (`arXiv:2512.15912v3`):
 
 1. **Equi-families (`defi`, `nowa`)**: equi-weakly separated (`IsEquiWeaklySeparated`),
    equi-Baire 1 (`IsEquiBaireOne`), equi-fragmentable (`IsEquiFragmentable`), equi-cliquish
@@ -69,7 +69,7 @@ This module formalizes Sections 3.1 and 3.2 of Balcerzak, Holá, Karlova, and Sz
 
 ## Source correspondence
 
-- `Equi_properties.tex` (`arXiv:2512.15912v1`, Sections 3.1–3.2):
+- `Equi_properties.tex` (`arXiv:2512.15912v3`, Sections 3.1–3.2):
   - Definition, Remark, Proposition,
     Remark, Propositions.
   - Section 3.2 pointwise-closure propositions (`EquicontinuousAt.closure_pi`,

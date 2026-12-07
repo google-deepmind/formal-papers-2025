@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Taisuke Hosaka, Etsuo Segawa, "Pulsation of
    quantum walk between two arbitrary graphs with weakly connected bridge", arXiv:2511.12872
-   (v1), https://arxiv.org/abs/2511.12872. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2511.12872. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -51,7 +51,7 @@ Formalizes the first-order random walk perturbation expansion on `bridgeGraph Hâ
 
 Corresponds to Section 5 (Eq. `(\ref{eq: e_vec of epsilon})` through the rank-1 spectrum of
 `W^{(1)}_tilde` before Lemma `\ref{lem: eigenpair of W}`) of
-`main.tex` (`arXiv:2511.12872v1`).
+`main.tex` (`arXiv:2511.12872v2`).
 -/
 
 @[expose] public section

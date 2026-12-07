@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Curt Healey, "On a comprehensive review of
-   a proof of Löwner's theorem", arXiv:2510.00121, https://arxiv.org/abs/2510.00121v1. Original
+   a proof of Löwner's theorem", arXiv:2510.00121, https://arxiv.org/abs/2510.00121v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,7 +14,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Curt Healey,
 "On a comprehensive review of a proof of Löwner's theorem",
-arXiv:2510.00121 (v1), https://arxiv.org/abs/2510.00121v1.
+arXiv:2510.00121 (v2), https://arxiv.org/abs/2510.00121v2.
 Original paper copyright (c) 2025 Curt Healey, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -43,7 +43,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.Continuous
 # Divided Differences, Hermite–Genocchi Integral Formulas, and Entrywise Matrix Calculus
 
 First part of Section 3.2 ("The Chain Rule and Divided Differences") of Curt Healey's review of
-Löwner's theorem (`arXiv:2510.00121v1`), establishing Hermite–Genocchi integral representations,
+Löwner's theorem (`arXiv:2510.00121v2`), establishing Hermite–Genocchi integral representations,
 joint continuity, full `S₃` permutation symmetry, and repeated-node limits for first and second
 divided differences, together with entrywise matrix differentiation, positive semidefiniteness of
 the Schur (Hadamard) product, unitary spectral conjugation, and monomial divided-difference
@@ -70,7 +70,7 @@ identities.
 ## Source correspondence
 
 Read against Section 3.2 (`loewner_theorem_review.tex`, lines 613–640 & 780–786,
-`arXiv:2510.00121v1`):
+`arXiv:2510.00121v2`):
 * Divided differences and repeated-node limits (lines 615–635,
   `\eqref{second-divided-difference-equation}`):
   `OperatorMonotone.firstDividedDiff_eq_integral`,

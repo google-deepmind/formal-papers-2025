@@ -37,7 +37,7 @@ expectation `𝔼[(a + b * ‖Z‖)^2]` of a zero-mean scalar proper complex Gau
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2512.03872v1`), Sections III and IV, equations
+- `main.tex` (`arXiv:2512.03872v2`), Sections III and IV, equations
   `\eqref{eq:E-same-DRIS}`, `\eqref{eq:E-oppo-DRIS}`, and `\eqref{eq:E-oppo-BDRIS}`:
   moments $\mathbb{E}[|Z|] = \sqrt{\pi v / 4}$ and $\mathbb{E}[|Z|^2] = v$ for
   $Z \sim \mathcal{CN}(0, v)$ (applied in the source with $v = N / 2$).

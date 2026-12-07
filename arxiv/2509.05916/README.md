@@ -1,5 +1,7 @@
 # Ground State Energies of Multipartite $p$-Spin Models — Partially Lifted RDT View
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mihailo Stojnic, *Ground state energies of multipartite $p$-spin models -- partially lifted RDT view* (`arXiv:2509.05916v1`).
 
 ## Source & Attribution

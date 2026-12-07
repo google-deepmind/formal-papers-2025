@@ -198,10 +198,12 @@ end Segments
 
 section Correctness
 
-variable {Q Symbol : Type*} [Fintype Q]
+variable {Q Symbol : Type*} [Fintype Q] [DecidableEq Q]
 
 /-- Every state in any node label at time `t` is reachable from `A.start` along `w[0..t)`. -/
-private lemma reachable_of_mem_label (A : NA.Buchi Q Symbol) (w : ωSequence Symbol) (t : ℕ) :
+private lemma reachable_of_mem_label (A : NA.Buchi Q Symbol)
+    [DecidablePred (· ∈ A.start)] [DecidablePred (· ∈ A.accept)]
+    [∀ q σ q', Decidable (A.Tr q σ q')] (w : ωSequence Symbol) (t : ℕ) :
     ∀ v q, q ∈ ((safraDRA A).run w t).label v → ∃ q₀ ∈ A.start, HasSeg A w 0 t q₀ q := by
   classical
   induction t with
@@ -237,7 +239,9 @@ private lemma reachable_of_mem_label (A : NA.Buchi Q Symbol) (w : ωSequence Sym
           exact ⟨q₀, hq₀, hasSeg_step (Nat.zero_le t) hseg htr⟩
 
 /-- Core green-to-green accepting segment lemma for Safra trees. -/
-private lemma green_to_green_accSeg {A : NA.Buchi Q Symbol} {w : ωSequence Symbol}
+private lemma green_to_green_accSeg {A : NA.Buchi Q Symbol}
+    [DecidablePred (· ∈ A.start)] [DecidablePred (· ∈ A.accept)]
+    [∀ q σ q', Decidable (A.Tr q σ q')] {w : ωSequence Symbol}
     {v : SafraNode Q} {a b : ℕ} (hab : a < b)
     (hactive : ∀ t, a ≤ t → t ≤ b → (((safraDRA A).run w t).label v).Nonempty)
     (hga : ((safraDRA A).run w a).green v = true)
@@ -343,7 +347,9 @@ private lemma green_to_green_accSeg {A : NA.Buchi Q Symbol} {w : ωSequence Symb
     obtain ⟨q₀, hq₀, hseg⟩ := ih1 q hqv
     exact ⟨q₀, hq₀, hasAccSeg_of_hasSeg_accept (by omega) hseg hqacc htr⟩
 
-private lemma nba_accepts_of_safra_accepts {A : NA.Buchi Q Symbol} {w : ωSequence Symbol}
+private lemma nba_accepts_of_safra_accepts {A : NA.Buchi Q Symbol}
+    [DecidablePred (· ∈ A.start)] [DecidablePred (· ∈ A.accept)]
+    [∀ q σ q', Decidable (A.Tr q σ q')] {w : ωSequence Symbol}
     (hacc : ωAcceptor.Accepts (safraDRA A) w) : ωAcceptor.Accepts A w := by
   classical
   set T := (safraDRA A).run w
@@ -454,7 +460,9 @@ private lemma nba_accepts_of_safra_accepts {A : NA.Buchi Q Symbol} {w : ωSequen
     exact hsacc
 
 /-- Along any run `ss` of `A` on `w`, `ss t` always belongs to `(T t).label (safraRoot Q)`. -/
-private lemma run_mem_root_label {A : NA.Buchi Q Symbol} {w : ωSequence Symbol}
+private lemma run_mem_root_label {A : NA.Buchi Q Symbol}
+    [DecidablePred (· ∈ A.start)] [DecidablePred (· ∈ A.accept)]
+    [∀ q σ q', Decidable (A.Tr q σ q')] {w : ωSequence Symbol}
     {ss : ωSequence Q} (hrun : A.Run w ss) (t : ℕ) :
     ss t ∈ ((safraDRA A).run w t).label (safraRoot Q) := by
   classical
@@ -495,7 +503,9 @@ private lemma run_mem_root_label {A : NA.Buchi Q Symbol} {w : ωSequence Symbol}
 
 /-- Helper for Direction 2: a node containing `ss t` permanently that is never green after `K`
 eventually has a fixed child containing `ss t` permanently. -/
-private lemma exists_stable_child {A : NA.Buchi Q Symbol} {w : ωSequence Symbol}
+private lemma exists_stable_child {A : NA.Buchi Q Symbol}
+    [DecidablePred (· ∈ A.start)] [DecidablePred (· ∈ A.accept)]
+    [∀ q σ q', Decidable (A.Tr q σ q')] {w : ωSequence Symbol}
     {ss : ωSequence Q} (hrun : A.Run w ss) (hacc : ∃ᶠ k in atTop, ss k ∈ A.accept)
     {v : SafraNode Q} {K : ℕ}
     (hv_mem : ∀ t ≥ K, ss t ∈ ((safraDRA A).run w t).label v)
@@ -704,7 +714,9 @@ private lemma exists_stable_child {A : NA.Buchi Q Symbol} {w : ωSequence Symbol
   rw [hdt, ← hceq]
   exact ⟨hch_par _, hch_mem _⟩
 
-private lemma safra_accepts_of_nba_accepts {A : NA.Buchi Q Symbol} {w : ωSequence Symbol}
+private lemma safra_accepts_of_nba_accepts {A : NA.Buchi Q Symbol}
+    [DecidablePred (· ∈ A.start)] [DecidablePred (· ∈ A.accept)]
+    [∀ q σ q', Decidable (A.Tr q σ q')] {w : ωSequence Symbol}
     (hacc : ωAcceptor.Accepts A w) : ωAcceptor.Accepts (safraDRA A) w := by
   classical
   obtain ⟨ss, hrun, hinf⟩ := hacc
@@ -805,7 +817,9 @@ private lemma safra_accepts_of_nba_accepts {A : NA.Buchi Q Symbol} {w : ωSequen
 
 /-- **Safra's determinization theorem**: `safraDRA A` recognizes the exact same ω-language as the
 finite nondeterministic Büchi automaton `A`. -/
-theorem safraDRA_language_eq (A : NA.Buchi Q Symbol) :
+theorem safraDRA_language_eq (A : NA.Buchi Q Symbol)
+    [DecidablePred (· ∈ A.start)] [DecidablePred (· ∈ A.accept)]
+    [∀ q σ q', Decidable (A.Tr q σ q')] :
     ωAcceptor.language (safraDRA A) = ωAcceptor.language A := by
   apply ωLanguage.mem_ext
   intro w
@@ -823,14 +837,14 @@ variable {AP S : Type*} [DecidableEq AP]
 /-- State space of the DRA constructed for an LTL formula `φ`. -/
 abbrev LTLState (φ : LTLFormula AP) := SafraState (VWState φ)
 
-/-- Effective construction of a finite DRA over `2^AP` recognizing `φ.wordLanguage`
-(`main.tex:397-399`). -/
-noncomputable def ltlToDRA (φ : LTLFormula AP) : DRA (LTLState φ) (Set AP) :=
+/-- Effective (computable) construction of a finite DRA over the finite alphabet `Finset AP`
+(`2^AP`) recognizing `φ.wordFinLanguage` (`main.tex:397-399`). -/
+def ltlToDRA (φ : LTLFormula AP) : DRA (LTLState φ) (Finset AP) :=
   safraDRA (vwNBA φ)
 
-/-- The DRA `ltlToDRA φ` recognizes `φ.wordLanguage` over `2^AP`. -/
+/-- The DRA `ltlToDRA φ` recognizes `φ.wordFinLanguage` over `Finset AP`. -/
 theorem ltlToDRA_wordLanguage_eq (φ : LTLFormula AP) :
-    ωAcceptor.language (ltlToDRA φ) = φ.wordLanguage := by
+    ωAcceptor.language (ltlToDRA φ) = φ.wordFinLanguage := by
   rw [ltlToDRA, safraDRA_language_eq, vwNBA_language_eq]
 
 /-- Doubly-exponential upper bound `2 ^ (2 ^ (10 * φ.length))` on the states of `ltlToDRA φ`. -/
@@ -867,12 +881,12 @@ theorem card_ltlState_le (φ : LTLFormula AP) :
 
 /-- **Theorem 1 (`main.tex:397-399`)**: For every LTL formula `φ` of length `n` over a finite set
 `AP` of atomic propositions (with interpretation `interp : AP → Set S`), `ltlToDRA φ` is an
-effectively constructed finite DRA over `2^AP` with at most `2 ^ (2 ^ (10 * n))` states such that
-`L(A) = L(φ)`. -/
-theorem thm_ltl_to_dra (φ : LTLFormula AP) (interp : AP → Set S) :
+effectively constructed computable finite DRA over the finite alphabet `Finset AP` (`2^AP`) with at
+most `2 ^ (2 ^ (10 * n))` states such that `L(A) = L(φ)`. -/
+theorem thm_ltl_to_dra [Fintype AP] (φ : LTLFormula AP) (interp : AP → Set S) :
     Fintype.card (LTLState φ) ≤ 2 ^ (2 ^ (10 * φ.length)) ∧
-    (ltlToDRA φ).traceLanguage interp = φ.language interp :=
-  ⟨card_ltlState_le φ, DRA.traceLanguage_eq_of_language_eq (ltlToDRA_wordLanguage_eq φ) interp⟩
+    (ltlToDRA φ).traceLanguageFin interp = φ.language interp :=
+  ⟨card_ltlState_le φ, DRA.traceLanguageFin_eq_of_language_eq (ltlToDRA_wordLanguage_eq φ) interp⟩
 
 end LTLToDRA
 

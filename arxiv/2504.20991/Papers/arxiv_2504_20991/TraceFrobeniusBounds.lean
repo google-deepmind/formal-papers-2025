@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pau Colomer, Christian Deppe, Holger Boche,
    Andreas Winter, "Quantum Hypothesis Testing Lemma for Deterministic Identification over
-   Quantum Channels", arXiv:2504.20991 (v1), https://arxiv.org/abs/2504.20991v1. Original paper
+   Quantum Channels", arXiv:2504.20991 (v2), https://arxiv.org/abs/2504.20991v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ Equations (9)–(10), `\label{eq:Trdist->Eucl}` and `\label{eq:Main_achiev_expon
 Gilbert–Varshamov / maximal Hamming-separated code cardinality bound (Section IV, Equation
 (11)), and the converse covering-number bounds required for the capacity theorems
 of *Quantum Hypothesis Testing Lemma for Deterministic Identification over Quantum Channels*
-(`arXiv:2504.20991v1`), all proved under standard Lean axioms:
+(`arXiv:2504.20991v2`), all proved under standard Lean axioms:
 
 1. **Powers–Størmer inequality and quantum affinity**:
    $\|A - B\|_2^2 \le \|A^2 - B^2\|_1$ (`frobenius_norm_sub_sq_le_traceNorm_sq_sub`),

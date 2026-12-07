@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Momin Abbas, Ali Falahati, Hossein Goli,
    Mohammad Mohammadi Amiri, "Medix: Out-of-Distribution Detection from Unlabeled Wild Data via
-   Robust Gradient Statistics", arXiv:2510.06505 (v1), https://arxiv.org/abs/2510.06505.
+   Robust Gradient Statistics", arXiv:2510.06505 (v2), https://arxiv.org/abs/2510.06505.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Mathlib.MeasureTheory.Measure.Real
 This module formalizes the foundational data setup, classifier and Stage-2 detector objectives,
 population OOD evaluation metrics, reference InD gradient, element-wise median (EWM) deviation
 objective, size-constrained ideal EWM filter, and inlier/outlier misclassification rates of Medix
-(`arXiv:2510.06505v1`, Sections 2–4 and Appendix A.11).
+(`arXiv:2510.06505v2`, Sections 2–4 and Appendix A.11).
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ objective, size-constrained ideal EWM filter, and inlier/outlier misclassificati
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2510.06505v1`):
+From `main.tex` (`arXiv:2510.06505v2`):
 
 - Section 2 (`\label{huber}`, lines 257–296): `huberMixture`, `falsePositiveRate`,
   `truePositiveRate`, `classificationAccuracy`.

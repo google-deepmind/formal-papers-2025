@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "Papers.arxiv_2506_12271"
-  description: "Lean 4 formalization of \"Oriented hypergraphs and generalizing the Harary-Sachs theorem to integer matrices\" (arXiv:2506.12271v2)."
+  description: "Lean 4 formalization of \"Oriented hypergraphs and generalizing the Harary-Sachs theorem to integer matrices\" (arXiv:2506.12271v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -21,10 +21,10 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2025
-    url: "https://arxiv.org/abs/2506.12271v2"
+    url: "https://arxiv.org/abs/2506.12271v1"
     source_category: "arxiv"
     arxiv: "2506.12271"
-    arxiv_version: "v2"
+    arxiv_version: "v1"
     submitted_date: "2025-08-26"
 
 classification:

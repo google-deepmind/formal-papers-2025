@@ -79,7 +79,17 @@ def segsMax : List (ℕ × ℕ × ℤ) → Option (ℤ × ℕ)
   | [] => none
   | (k, e, v) :: rest => optCombineMax (some (v, e - k)) (segsMax rest)
 
-@[simp] theorem segsMax_nil : segsMax [] = none := segsMax.eq_1
+@[simp] theorem segsMax_nil (s : List (ℕ × ℕ × ℤ)) :
+    segsMax s = Option.none ↔ s = List.nil := by
+  cases s with
+  | nil => simp [segsMax]
+  | cons seg rest =>
+    rcases seg with ⟨k, e, v⟩
+    cases h : segsMax rest <;> simp [segsMax, optCombineMax, h]
+
+theorem segsMax_singleton (k e : ℕ) (v : ℤ) :
+    segsMax [(k, e, v)] = some (v, e - k) := by
+  simp [segsMax, optCombineMax_none_right]
 
 @[simp] theorem segsMax_cons (k e : ℕ) (v : ℤ) (rest : List (ℕ × ℕ × ℤ)) :
     segsMax ((k, e, v) :: rest) = optCombineMax (some (v, e - k)) (segsMax rest) :=
@@ -273,7 +283,7 @@ theorem avlValid_addLazy {d : ℤ} {t : IntervalTree} (ht : t.AVLValid) :
 theorem avlValid_queryMax_eq_segsMax {t : IntervalTree} (ht : t.AVLValid) :
     t.queryMax = segsMax (t.toSegments 0) := by
   cases t with
-  | nil => simp [queryMax, toSegments]
+  | nil => simp [queryMax, toSegments, segsMax]
   | node k e v la mv mc h l r => exact ht.2.2.2.2.2
 
 theorem avlValid_mkNode {k e : ℕ} {v : ℤ} {l r : IntervalTree}

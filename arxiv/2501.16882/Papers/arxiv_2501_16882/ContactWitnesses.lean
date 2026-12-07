@@ -65,16 +65,16 @@ Sharp threshold counterexamples (`γ₀ = C₁ > 0` and the Case 1 tangential hy
 ## Source correspondence
 
 Corresponds to `contact-hybrid-arXiv.tex` (`arXiv:2501.16882v1`):
-* Section 2.1--2.2 (Remark 2.1, `\label{eq:signn}`, `\label{eq:S}`, lines 167--305):
+* Section 2.1--2.2 (Remark 2.1, eqs. (17), (23), lines 167--305):
   `leftRefTriangle2D`, `simplexOutwardNormal_leftRefTriangle2D_one_eq_neg`, `μContact`,
   `ClampedBodySpace`, `contactBodyBilin`, `contactBodyJump`, `contactBodyNormalStress`.
 * Section 3.2 (Proposition 3.1, Theorem 3.1, lines 441--588):
   `sharpInverseConst`, `stressSeminormSq_le_sharpInverseConst`.
-* Section 4.1 (`\label{sec:constants}`, 2D plane-strain Hertz problem, lines 650--675):
+* Section 4.1 (2D plane-strain Hertz problem, lines 650--675):
   `hertzLambda`, `hertzMu`, `hertz_two_triangle_contact_wellPosed`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -88,6 +88,7 @@ local notation "Euc2" => EuclideanSpace ℝ (Fin 2)
 /-! ### 1. Non-Overlapping 2D Triangles, Boundary Partitions, and Contact Surface Measure -/
 
 /-- Vertices `(0, 0)`, `(-1, 0)`, `(0, 1)` of the reflected left 2D right triangle. -/
+@[expose]
 def leftRefTriangle2DPoints : Fin 3 → Euc2 :=
   ![WithLp.toLp 2 ![0, 0], WithLp.toLp 2 ![-1, 0], WithLp.toLp 2 ![0, 1]]
 
@@ -98,6 +99,7 @@ theorem leftRefTriangle2DPoints_def :
 
 /-- Reflected left 2D right triangle `conv{(0, 0), (-1, 0), (0, 1)}` sharing the vertical edge
 `{0} × [0, 1]` with `FiniteElement.refTriangle2D`. -/
+@[expose]
 def leftRefTriangle2D : Affine.Simplex ℝ Euc2 2 where
   points := leftRefTriangle2DPoints
   independent := by
@@ -212,6 +214,7 @@ theorem disjoint_interior_refTriangle2D_leftRefTriangle2D :
 
 /-- Shared vertical contact interface `Ω₀ = {0} × [0, 1]`, realized as facet `1` of
 `FiniteElement.refTriangle2D`. -/
+@[expose]
 def contactInterface : Set Euc2 :=
   FiniteElement.simplexFace FiniteElement.refTriangle2D 1
 
@@ -308,6 +311,7 @@ theorem diam_closedInterior_leftRefTriangle2D :
 
 /-- Indexed family of two-body contact triangles: `0` is `refTriangle2D`, `1` is
 `leftRefTriangle2D`. -/
+@[expose]
 def contactBodySimplex : Fin 2 → Affine.Simplex ℝ Euc2 2 :=
   ![FiniteElement.refTriangle2D, leftRefTriangle2D]
 
@@ -316,6 +320,7 @@ theorem contactBodySimplex_def :
     contactBodySimplex = ![FiniteElement.refTriangle2D, leftRefTriangle2D] := rfl
 
 /-- Open elastic body domain `Ω_i = interior (contactBodySimplex i).closedInterior`. -/
+@[expose]
 def contactBodyDomain (i : Fin 2) : Set Euc2 :=
   interior (contactBodySimplex i).closedInterior
 
@@ -324,6 +329,7 @@ theorem contactBodyDomain_def (i : Fin 2) :
     contactBodyDomain i = interior (contactBodySimplex i).closedInterior := rfl
 
 /-- Singleton conforming mesh `{contactBodySimplex i}` on `contactBodyDomain i`. -/
+@[expose]
 def contactBodyMesh (i : Fin 2) : Finset (Affine.Simplex ℝ Euc2 2) :=
   {contactBodySimplex i}
 
@@ -339,6 +345,7 @@ theorem isConformingMesh_contactBody (i : Fin 2) :
   FiniteElement.isConformingMesh_singleton (contactBodySimplex i)
 
 /-- Clamped bottom Dirichlet facet `{(contactBodySimplex i, 2)}` (`y = 0`) of body `i`. -/
+@[expose]
 def dirichletFacets (i : Fin 2) : Finset (Affine.Simplex ℝ Euc2 2 × Fin 3) :=
   {(contactBodySimplex i, 2)}
 
@@ -348,6 +355,7 @@ theorem dirichletFacets_def (i : Fin 2) :
 
 /-- Complement boundary facets `{(T_i, 0), (T_i, 1)}` (free hypotenuse `0` and vertical contact
 facet `1`) of body `i`. -/
+@[expose]
 def neumannContactFacets (i : Fin 2) : Finset (Affine.Simplex ℝ Euc2 2 × Fin 3) :=
   Finset.disjUnion {(contactBodySimplex i, (0 : Fin 3))}
     {(contactBodySimplex i, (1 : Fin 3))}
@@ -401,6 +409,7 @@ theorem isBoundaryFacetPartition_contactBody (i : Fin 2) :
     · exact Or.inl rfl
 
 /-- Mesh size parameter `h_i = simplexMeshDiam (contactBodyMesh i)` for each body `i : Fin 2`. -/
+@[expose]
 def contactMeshSize (i : Fin 2) : ℝ :=
   FiniteElement.simplexMeshDiam (contactBodyMesh i)
 
@@ -499,6 +508,7 @@ theorem volume_contactBodyDomain_real (i : Fin 2) :
 
 /-- Restriction of the `1`-dimensional Hausdorff measure `μHE[1]` to the shared contact interface
 `contactInterface = {0} × [0, 1]`. -/
+@[expose]
 def μContact : Measure Euc2 :=
   (μHE[1] : Measure Euc2).restrict contactInterface
 theorem μContact_def : μContact = (μHE[1] : Measure Euc2).restrict contactInterface := rfl
@@ -517,6 +527,7 @@ scoped instance instIsFiniteMeasureMuContact : IsFiniteMeasure μContact :=
   rw [Measure.real, μContact_univ, ENNReal.toReal_one]
 
 /-- Continuous linear isometric embedding of constants `ℝ →L[ℝ] Lp ℝ 2 μContact`. -/
+@[expose]
 def constContactLp : ℝ →L[ℝ] Lp ℝ 2 μContact :=
   LinearMap.mkContinuous
     { toFun := fun c ↦ (memLp_const c (μ := μContact)).toLp (fun _ ↦ c)
@@ -568,6 +579,7 @@ theorem coeFn_constContactLp (c : ℝ) : constContactLp c =ᵐ[μContact] fun _ 
   (sq_eq_sq₀ (norm_nonneg _) (abs_nonneg _)).mp (by rw [norm_constContactLp_sq, sq_abs])
 
 /-- `1`-dimensional submodule of constant scalar hybrid functions in `Lp ℝ 2 μContact`. -/
+@[expose]
 def constContactSubmodule : Submodule ℝ (Lp ℝ 2 μContact) :=
   LinearMap.range constContactLp.toLinearMap
 theorem constContactSubmodule_def :
@@ -578,6 +590,7 @@ scoped instance instFiniteDimensionalConstContactSubmodule :
   Module.Finite.range constContactLp.toLinearMap
 
 /-- Continuous linear isometric embedding of constant `ℝ²` vectors into `Lp Euc2 2 μContact`. -/
+@[expose]
 def constContactVecLp : Euc2 →L[ℝ] Lp Euc2 2 μContact :=
   LinearMap.mkContinuous
     { toFun := fun w ↦ (memLp_const w (μ := μContact)).toLp (fun _ ↦ w)
@@ -623,6 +636,7 @@ theorem coeFn_constContactVecLp (w : Euc2) : constContactVecLp w =ᵐ[μContact]
 
 /-- `2`-dimensional submodule of constant `ℝ²`-valued hybrid displacements in
 `Lp Euc2 2 μContact`. -/
+@[expose]
 def constContactVecSubmodule : Submodule ℝ (Lp Euc2 2 μContact) :=
   LinearMap.range constContactVecLp.toLinearMap
 theorem constContactVecSubmodule_def :
@@ -714,6 +728,7 @@ abbrev ClampedBodySpace (i : Fin 2) : Type :=
   FiniteElement.zeroOnFacetsVecSubmodule (isConformingMesh_contactBody i) 1 (dirichletFacets i)
 
 /-- Auxiliary `P₁` vector Lagrange element `x ↦ (p.1 * x_1, p.2 * x_1)` on body `i`. -/
+@[expose]
 def linearYVecSubmoduleElem (i : Fin 2) (p : ℝ × ℝ) :
     FiniteElement.lagrangeVecSubmodule (contactBodyDomain i) (contactBodyMesh i) 1 :=
   ⟨fun x ↦ WithLp.toLp 2 ![p.1 * x.ofLp 1, p.2 * x.ofLp 1], fun c ↦ by
@@ -733,6 +748,7 @@ private theorem barycentricCoord_contactBody_two (i : Fin 2) (x : Euc2) :
 
 /-- Exact linear isomorphism `(ℝ × ℝ) ≃ₗ[ℝ] ClampedBodySpace i` sending `(β, δ)` to the clamped
 `P₁` displacement field `x ↦ (β x_1, δ x_1)` on `closure (contactBodyDomain i)`. -/
+@[expose]
 def clampedBodyEquiv (i : Fin 2) : (ℝ × ℝ) ≃ₗ[ℝ] ClampedBodySpace i where
   toFun p :=
     ⟨FiniteElement.toConformingVecFE (isConformingMesh_contactBody i)
@@ -882,6 +898,7 @@ theorem norm_clampedBodyEquiv_sq_le (i : Fin 2) (p : ℝ × ℝ) :
 
 /-- Canonical continuous linear Sobolev embedding
 `ClampedBodySpace i →L[ℝ] TauCeti.PDE.SobolevH1Vec ⟨contactBodyDomain i, _⟩`. -/
+@[expose]
 def clampedBodyToSobolevL (i : Fin 2) :
     ClampedBodySpace i →L[ℝ]
       TauCeti.PDE.SobolevH1Vec ⟨contactBodyDomain i, (isConformingMesh_contactBody i).isOpen⟩ :=
@@ -905,6 +922,7 @@ def clampedBodyToSobolevL (i : Fin 2) :
 
 /-- Genuine isotropic Hooke elastic bilinear form on `ClampedBodySpace i`, pulled back directly
 from `elasticBodyBilinearForm (lam i) (μ i)` on `TauCeti.PDE.SobolevH1Vec`. -/
+@[expose]
 def contactBodyBilin (lam μ : Fin 2 → ℝ) (i : Fin 2) :
     ClampedBodySpace i →L[ℝ] ClampedBodySpace i →L[ℝ] ℝ :=
   (((elasticBodyBilinearForm (lam i) (μ i)).comp (clampedBodyToSobolevL i)).flip.comp
@@ -1037,6 +1055,7 @@ theorem contactBodyBilin_nonneg {lam μ : Fin 2 → ℝ}
 
 /-- Normal vector `n_{i,0} = -n_i` on `contactInterface` pointing from `Ω₀` into `Ω_i` (`(1, 0)`
 for `i = 0`, `(-1, 0)` for `i = 1`). -/
+@[expose]
 def interfaceNormalToBody (i : Fin 2) : Euc2 :=
   -FiniteElement.simplexOutwardNormal (contactBodySimplex i) 1
 theorem interfaceNormalToBody_def (i : Fin 2) :
@@ -1081,6 +1100,7 @@ theorem memLp_contactBodyJump (i : Fin 2) (v : ClampedBodySpace i) :
 
 /-- Continuous linear normal boundary trace map `ClampedBodySpace i →L[ℝ] Lp ℝ 2 μContact`
 evaluating `x ↦ ⟪interfaceNormalToBody i, v(x)⟫_ℝ` on `contactInterface`. -/
+@[expose]
 def contactBodyJump (i : Fin 2) : ClampedBodySpace i →L[ℝ] Lp ℝ 2 μContact :=
   LinearMap.toContinuousLinearMap
     { toFun := fun v ↦
@@ -1120,6 +1140,7 @@ theorem coeFn_contactBodyJump (i : Fin 2) (v : ClampedBodySpace i) :
     rw [interfaceNormalToBody_apply.2, PiLp.inner_apply, Fin.sum_univ_two]; simp
 
 /-- Constant elementwise `2 × 2` Jacobian matrix of a `ClampedBodySpace i` field. -/
+@[expose]
 def p1GradMatrix (i : Fin 2) : ClampedBodySpace i →ₗ[ℝ] Matrix (Fin 2) (Fin 2) ℝ where
   toFun v r c :=
     (gradient (FiniteElement.localPolyRep (Finset.mem_singleton_self (contactBodySimplex i) :
@@ -1149,6 +1170,7 @@ def p1GradMatrix (i : Fin 2) : ClampedBodySpace i →ₗ[ℝ] Matrix (Fin 2) (Fi
 
 /-- Genuine linear normal surface stress operator `σ_n : ClampedBodySpace i →ₗ[ℝ] Lp ℝ 2 μContact`
 built from `scalarNormalStress (lam i) (μ i)` and the exterior unit normal on `contactInterface`. -/
+@[expose]
 def contactBodyNormalStress (lam μ : Fin 2 → ℝ) (i : Fin 2) :
     ClampedBodySpace i →ₗ[ℝ] Lp ℝ 2 μContact where
   toFun v := constContactLp
@@ -1190,6 +1212,7 @@ theorem contactBodyNormalStress_clampedBodyEquiv (lam μ : Fin 2 → ℝ) (i : F
 /-- Exact sharp discrete inverse constant
 `C₁ = max (2 * √2 * λ₀² / (λ₀ + 2 μ₀)) (2 * √2 * λ₁² / (λ₁ + 2 μ₁))` for the two-triangle
 clamped `P₁` contact system. -/
+@[expose]
 def sharpInverseConst (lam μ : Fin 2 → ℝ) : ℝ :=
   max (2 * Real.sqrt 2 * (lam 0) ^ 2 / (lam 0 + 2 * μ 0))
     (2 * Real.sqrt 2 * (lam 1) ^ 2 / (lam 1 + 2 * μ 1))
@@ -1277,11 +1300,13 @@ theorem stressSeminormSq_le_sharpInverseConst {V₀ : Type*}
 
 /-- Plane-strain Lamé parameters `λ_i` for the Hertz benchmark moduli
 `(E₁, ν₁) = (2000, 0.3)` and `(E₂, ν₂) = (7000, 0.3)`. -/
+@[expose]
 def hertzLambda : Fin 2 → ℝ := ![hertzSphereLambda, hertzBlockLambda]
 theorem hertzLambda_def : hertzLambda = ![hertzSphereLambda, hertzBlockLambda] := rfl
 
 /-- Plane-strain shear moduli `μ_i` for the Hertz benchmark moduli
 `(E₁, ν₁) = (2000, 0.3)` and `(E₂, ν₂) = (7000, 0.3)`. -/
+@[expose]
 def hertzMu : Fin 2 → ℝ := ![hertzSphereMu, hertzBlockMu]
 theorem hertzMu_def : hertzMu = ![hertzSphereMu, hertzBlockMu] := rfl
 
@@ -1299,6 +1324,7 @@ theorem hertzMu_pos (i : Fin 2) : 0 < hertzMu i := by
 
 /-- Scalar hybrid jump operator on `Lp ℝ 2 μContact` (`id` on body `0`, `-id` on body `1`,
 matching opposing normals across `contactInterface`). -/
+@[expose]
 def scalarHybridJump : Fin 2 → (Lp ℝ 2 μContact →L[ℝ] Lp ℝ 2 μContact) :=
   ![ContinuousLinearMap.id ℝ (Lp ℝ 2 μContact), -ContinuousLinearMap.id ℝ (Lp ℝ 2 μContact)]
 
@@ -1313,6 +1339,7 @@ theorem scalarHybridJump_zero_injective :
 
 /-- Coercive symmetric `L²(μContact)` bilinear form `a₀(u₀, v₀) = α₀ * ⟪u₀, v₀⟫_ℝ` for physical
 hybrid modeling (`HybridCase.case2`). -/
+@[expose]
 def scalarHybridBilin (α₀ : ℝ) : Lp ℝ 2 μContact →L[ℝ] Lp ℝ 2 μContact →L[ℝ] ℝ :=
   α₀ • LinearMap.mkContinuous₂
     { toFun := fun u₀ ↦

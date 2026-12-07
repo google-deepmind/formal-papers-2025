@@ -33,7 +33,7 @@ under standard Lean axioms.
 
 Cites `LQSNDGBGFT.tex` (`arXiv:2506.11468v1`):
 * Proposition 2.1, lines 231–239: convergence of dyadic Itô approximation sums used to prove
-  `\label{unknown9}`.
+  Eq. (5).
 
 -/
 

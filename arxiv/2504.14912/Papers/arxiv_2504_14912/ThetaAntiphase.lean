@@ -62,11 +62,11 @@ polynomial in both $(x, \theta)$ and $(\xi, \eta)$ coordinates, under standard L
 ## Source correspondence
 
 - `main_v2-arxiv.tex` (`arXiv:2504.14912v1`), Section III.A
-  (line 140) and Section III.B.6 (lines 494–526, Table `\ref{table2}`).
+  (line 140) and Section III.B.6 (lines 494–526, Table II).
 
 ## Formalization Notes
 
-None in this module; see `ThetaAntiphaseSpectrum.lean` for the Table `\ref{table2}` ($N = 3$)
+None in this module; see `ThetaAntiphaseSpectrum.lean` for the Table II ($N = 3$)
 sign discrepancy.
 -/
 

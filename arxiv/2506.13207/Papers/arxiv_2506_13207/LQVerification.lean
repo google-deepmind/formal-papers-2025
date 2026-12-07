@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ziyu Li, Chen Fei, Weiyin Fei, "Research on
    Optimal Control Problem Based on Reinforcement Learning under Knightian Uncertainty",
-   arXiv:2506.13207v1, https://arxiv.org/abs/2506.13207v1. Original paper copyright (c) 2026 the
+   arXiv:2506.13207v2, https://arxiv.org/abs/2506.13207v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 This module proves the infinite-horizon verification theorems for both the entropy-regularized
 exploratory linear-quadratic (LQ) problem and the
 non-exploratory LQ problem under Knightian volatility
-uncertainty in `arXiv:2506.13207v1`, under standard Lean axioms:
+uncertainty in `arXiv:2506.13207v2`, under standard Lean axioms:
 
 1. **Discounted quadratic Itô verification bridges**:
    `discQuadGen`, `integrable_discQuadGen_timeMeasure`, `integral_discQuadGen_timeMeasure`,
@@ -38,7 +38,7 @@ uncertainty in `arXiv:2506.13207v1`, under standard Lean axioms:
 
 Formalizes Section IV (Proposition 1 and its proof) and Section V-A
 (non-exploratory LQ verification) of `document.tex`
-(`arXiv:2506.13207v1`).
+(`arXiv:2506.13207v2`).
 
 ## Formalization Notes
 

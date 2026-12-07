@@ -35,7 +35,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2508.16909v1` (`Main-v6.tex`):
+Corresponds to `arXiv:2508.16909v2` (`Main-v6.tex`):
 - Section 4.3 (`Main-v6.tex:1239–1413`): `\label{eq436}`–`\label{solution u,v to Problem A'}`.
 - Section 4.4 (`Main-v6.tex:1480–1541`): `\label{hsd axis ODE of weight functions 3D}`–
   `\label{a axis Radon measure solution  to B'}`.

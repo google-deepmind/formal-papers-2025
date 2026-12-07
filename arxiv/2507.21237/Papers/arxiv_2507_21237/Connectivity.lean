@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: François Arnault, Philippe Gaborit, Nicolas
    Saussay, "(2,2)-GB Codes: Classification and Comparison With Weight-4 Surface Codes",
-   arXiv:2507.21237, https://arxiv.org/abs/2507.21237v2, DOI:
+   arXiv:2507.21237, https://arxiv.org/abs/2507.21237v1, DOI:
    https://doi.org/10.1109/tit.2026.3691161. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Mathlib.Data.ZMod.QuotientGroup
 
 This module formalizes the $3$-vertex-connectivity results of Section 5 and Section 6.1 of
 Arnault, Gaborit, and Saussay, *"(2,2)-GB Codes: Classification and Comparison With Weight-4 Surface
-Codes"* (`arXiv:2507.21237v2`).
+Codes"* (`arXiv:2507.21237v1`).
 
 ## Main declarations
 
@@ -63,7 +63,7 @@ Codes"* (`arXiv:2507.21237v2`).
 
 ## Formalization notes
 
-At `one-column.tex` `L2358` (`arXiv:2507.21237v2`), the prose states that $1 \le a < b \le n - 2$
+At `one-column.tex` `L2358` (`arXiv:2507.21237v1`), the prose states that $1 \le a < b \le n - 2$
 (together with $\gcd(a, b, n) = 1$) suffices for $(\mathbb{Z}/n\mathbb{Z}, \bar{a}, \bar{b})$ to be
 loopless and $3$-connected. When $a + b = n$ (for instance $n = 5, a = 2, b = 3$),
 $\bar{b} = -\bar{a}$ generates the same cyclic walks in the opposite direction, so the Cayley

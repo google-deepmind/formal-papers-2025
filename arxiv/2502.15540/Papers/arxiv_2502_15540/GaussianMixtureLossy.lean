@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milad Sefidgaran, Abdellatif Zaidi, Piotr
    Krasnowski, "Generalization Guarantees for Representation Learning via Data-Dependent
-   Gaussian Mixture Priors", arXiv:2502.15540 (v1), https://arxiv.org/abs/2502.15540. Original
+   Gaussian Mixture Priors", arXiv:2502.15540 (v2), https://arxiv.org/abs/2502.15540. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.InformationTheory.KullbackLeibler.ChainRule
 /-!
 # Lossy Gaussian Mixture Regularizer and Weighted Self-Attention
 
-Formalizes `arXiv:2502.15540v1` §4.2 and App. C.3 (part 1) under standard Lean axioms: (1) lossy
+Formalizes `arXiv:2502.15540v2` §4.2 and App. C.3 (part 1) under standard Lean axioms: (1) lossy
 encoder decomposition $\hat{U}_1 + \hat{U}_2$, independent/coupled priors, E-step optimality, and
 opposing-bound counterexamples; (2) repaired weighted self-attention and raw counterexample;
 (3) §4.2 `lossyDVar` M-step global optimality (`lossyOptVar`) and stochastic parameter updates with
@@ -40,7 +40,7 @@ variance-positivity repair.
 
 ## Source correspondence & errata
 
-* `arXiv:2502.15540v1` §4.2, App. C.3.
+* `arXiv:2502.15540v2` §4.2, App. C.3.
 * Errata: §4.2 omits factor $2$ and $+\varepsilon$ in weighted self-attention; App. C.3 splits
   `lossyIndepPrior` vs. `lossyCoupledPrior` (neither $D_{\mathrm{KL}}$ inequality reverses); raw
   stochastic Gaussian noise yields variance `≤ 0` (even `< -ε`) with strictly positive probability

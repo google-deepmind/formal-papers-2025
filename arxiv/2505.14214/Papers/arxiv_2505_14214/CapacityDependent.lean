@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mattes Mollenhauer, Nicole Mücke, Dimitri
    Meunier, Arthur Gretton, "Regularized least squares learning with heavy-tailed noise is
-   minimax optimal", arXiv:2505.14214 (v1), https://arxiv.org/abs/2505.14214. Original paper
+   minimax optimal", arXiv:2505.14214 (v3), https://arxiv.org/abs/2505.14214. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Capacity-Dependent Excess Risk Bounds and Optimal Convergence Rates
 
 This module formalizes the capacity-dependent excess risk bounds and optimal convergence rates
-from `arXiv:2505.14214v1`, together with a joint intended-domain non-vacuity witness.
+from `arXiv:2505.14214v3`, together with a joint intended-domain non-vacuity witness.
 
 ## Main Declarations
 
@@ -54,7 +54,7 @@ from `arXiv:2505.14214v1`, together with a joint intended-domain non-vacuity wit
 - `exists_joint_intended_domain_witness`: explicit infinite-dimensional separable Hilbert RKHS
   jointly satisfying all assumptions and parameter thresholds.
 
-## Source Correspondence (`arXiv:2505.14214v1`)
+## Source Correspondence (`arXiv:2505.14214v3`)
 
 - Section 4 (`\label{sec:capacity_dependent}`, `content.tex:903–1023`) and Appendix A.3–A.4
   (`appendix.tex:416–876`):

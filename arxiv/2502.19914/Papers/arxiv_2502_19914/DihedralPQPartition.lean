@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Basit Auyoob Mir, Fouzul Atik, Priti
    Prasanna Mondal, "On the Spectral Analysis of Power Graph of Dihedral Groups",
-   arXiv:2502.19914 (v1), https://arxiv.org/abs/2502.19914v1. Original paper copyright (c) 2025
+   arXiv:2502.19914 (v2), https://arxiv.org/abs/2502.19914v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -51,11 +51,11 @@ Laplacian, and signless Laplacian matrices of `dihedralPowerGraph (p * q)` into
 
 Formalizes the vertex partition, adjacency matrix block decomposition,
 degree matrix, Laplacian matrix, and signless Laplacian matrix in Section 4 of
-`main.tex` (`arXiv:2502.19914v1`).
+`main.tex` (`arXiv:2502.19914v2`).
 
 ## Formalization Notes
 
-In `main.tex` (`arXiv:2502.19914v1`), the displayed block Laplacian
+In `main.tex` (`arXiv:2502.19914v2`), the displayed block Laplacian
 matrix in Section 4 (line 428) omits the minus sign on the `(5, 1)` block (printing
 `J_{pq × 1}` instead of `-J_{pq × 1}`), whereas the subsequent quotient matrix `B` uses `-1` in
 entry `(5, 1)`. Here `dihedralPQLapInter` records the exact entry `-1`.

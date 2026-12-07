@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Onrina Chandra, Min-ge Xie, "Finite-Sample
    Valid Rank Confidence Sets for a Broad Class of Statistical and Machine Learning Models",
-   arXiv:2512.00316 (v1), https://arxiv.org/abs/2512.00316. Original paper copyright (c) 2025
+   arXiv:2512.00316 (v2), https://arxiv.org/abs/2512.00316. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -31,16 +31,16 @@ import Mathlib.Tactic.Ring
 # Finite-Sample Coverage and Discordance Bounds
 
 Formalization of the finite-sample coverage guarantees and discordance bounds for rank
-confidence sets under standard Lean axioms (`arXiv:2512.00316v1`, Section 2 and Appendix).
+confidence sets under standard Lean axioms (`arXiv:2512.00316v2`, Section 2 and Appendix).
 
 ## Source correspondence
 
-- `\label{thm_rank_confidence_jrssb}` and `\label{alg:construction}` (`arXiv:2512.00316v1`,
+- `\label{thm_rank_confidence_jrssb}` and `\label{alg:construction}` (`arXiv:2512.00316v2`,
   Section 2.1): `satisfiesRankBrackets_of_rankVector_eq`, `event_borel_subset_rankConfidenceSet`,
   `coverage_algoRankConfidenceSet`, `coverage_rankConfidenceSet`,
   `coverage_algoRankConfidenceSet_approx`, `coverage_rankConfidenceSet_approx`,
   `coverage_rankConfidenceSetFixed`, `coverage_rankConfidenceSetFixed_approx`.
-- `\label{thm:disc-markov-ordered}` and `\label{eq:disc-basic-ordered}` (`arXiv:2512.00316v1`,
+- `\label{thm:disc-markov-ordered}` and `\label{eq:disc-basic-ordered}` (`arXiv:2512.00316v2`,
   Section 2.2): `sign_flip_imp_gap_le`, `prob_discordanceCount_ge_le`,
   `prob_discordanceCount_lt_ge_of_markov`, `prob_pair_gap_le_of_variance`,
   `prob_discordanceCount_ge_le_of_variance`, `prob_discordanceCount_lt_ge_of_variance`,
@@ -49,10 +49,10 @@ confidence sets under standard Lean axioms (`arXiv:2512.00316v1`, Section 2 and 
   `prob_discordanceCount_lt_ge_of_subgaussian`,
   `prob_discordanceCount_ge_le_of_subgaussian_uniform`,
   `prob_discordanceCount_lt_ge_of_subgaussian_uniform`.
-- `\label{coverage-disc}` (`arXiv:2512.00316v1`, Section 2.2):
+- `\label{coverage-disc}` (`arXiv:2512.00316v2`, Section 2.2):
   `prob_not_mem_candidateRankSet_le_of_rank_eq`, `prob_not_mem_candidateRankSet_le`,
   `prob_not_mem_candidateRankSet_exp_le`.
-- `\label{subsec:refinedset}` and `\label{alg:candidate}` (`arXiv:2512.00316v1`, Section 2.2):
+- `\label{subsec:refinedset}` and `\label{alg:candidate}` (`arXiv:2512.00316v2`, Section 2.2):
   `coverage_refinedRankConfidenceSet_pow`, `coverage_refinedRankConfidenceSet`,
   `coverage_refinedRankConfidenceSet_approx_pow`, `coverage_refinedRankConfidenceSet_approx`,
   `coverage_refinedRankConfidenceSetFixed_pow`, `coverage_refinedRankConfidenceSetFixed`,
@@ -61,7 +61,7 @@ confidence sets under standard Lean axioms (`arXiv:2512.00316v1`, Section 2 and 
 
 ## Formalization Notes
 
-In `arXiv:2512.00316v1`, `\label{thm:disc-markov-ordered}`(a) omits zero-mean pairwise contrasts
+In `arXiv:2512.00316v2`, `\label{thm:disc-markov-ordered}`(a) omits zero-mean pairwise contrasts
 `E[δ_{ij}] = 0` before applying Chebyshev's inequality, and `\label{coverage-disc}` (and
 Corollary 1) applies a reversed convex Jensen step under unconditional `(A1)` (see
 `README.md#formalization-notes` and `Counterexamples.lean`). We formalize both centered-variance and

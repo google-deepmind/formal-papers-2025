@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Valentin Lafargue, Adriana Laurindo
    Monteiro, Emmanuelle Claeys, Laurent Risser, Jean-Michel Loubes, "Exposing the Illusion of
    Fairness: Auditing Vulnerabilities to Distributional Manipulation Attacks", arXiv:2507.20708
-   (v1), https://arxiv.org/abs/2507.20708. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2507.20708. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,7 +18,7 @@ public import Papers.arxiv_2507_20708.Defs
 
 Four-bin contingency table transitions, `Replace(S, Yhat)` greedy termination and overshoot
 bounds, deterministic `k`-fold oversampling (`app:eq:change_1`..`4`), constrained matching
-`W₂²` bounds, and Equality of Odds reduction (`arXiv:2507.20708v1`).
+`W₂²` bounds, and Equality of Odds reduction (`arXiv:2507.20708v3`).
 
 Note (`card_offDiagonal_binMoves` = 12 off-diagonal moves; `Alteration.tex` vs
 `app:alg:DI_W_miti`, `main_all.tex:1321`): `Alteration.tex` draws `(0,0)→(0,1)`, `(0,0)→(1,0)`,

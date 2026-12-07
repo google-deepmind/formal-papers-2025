@@ -315,16 +315,27 @@ theorem map_restrictAction_extractedPolicy [∀ i, Finite (A i)] (V_exec : ℝ) 
   exact map_restrict_partProdPMF (distPartition V_exec τ.currentState) _ hz
 
 /-- Definition 3 (`main.tex:270-272`): the Extended Cutoff Policy Class consists of all policies
-extracted from the first stage of `M.optCutoffPolicy (V_exec + ξ) (c + η)` via any valid extraction
-strategy $\rho$ for $\xi \ge 0$ and $\eta \in \mathbb N$. -/
+extracted from the first stage of any optimal finite-horizon proper Cutoff policy
+$\pi_{\mathrm{comp}}$ at extended visibility $V_{\mathrm{exec}} + \xi$ and horizon $c + \eta$
+via any valid extraction strategy $\rho$ for $\xi \ge 0$ and $\eta \in \mathbb N$. -/
 def GeneralizedLIMDP.ExtendedCutoffPolicyClass [Fintype X] [∀ i, Fintype (Y i)]
-    [∀ i, Fintype (A i)] [∀ i, Nonempty (A i)] (M : GeneralizedLIMDP N X Y A)
+    [∀ i, Fintype (A i)] (M : GeneralizedLIMDP N X Y A)
     (V_exec : ℝ) : Set (NonMarkovPolicy N X Y A) :=
-  { π_exec | ∃ (ξ : ℝ) (_ : 0 ≤ ξ) (η : ℕ)
+  { π_exec | ∃ (ξ : ℝ) (_ : 0 ≤ ξ) (η : ℕ) (π_comp : ProperCutoffHorizon N X Y A)
       (ρ : ExtractionStrategy N X Y (V_exec + ξ)),
+      M.IsOptimalCutoffPolicy (V_exec + ξ) (visBuffer V_exec M.R + η) π_comp ∧
       IsValidExtraction V_exec (V_exec + ξ) A ρ ∧
-      π_exec = extractedPolicy V_exec
-        (M.optCutoffPolicy (V_exec + ξ) (visBuffer V_exec M.R + η) 0) ρ }
+      π_exec = extractedPolicy V_exec (π_comp 0) ρ }
+
+theorem GeneralizedLIMDP.extractedPolicy_mem_extendedCutoffPolicyClass
+    [Fintype X] [∀ i, Fintype (Y i)] [∀ i, Fintype (A i)]
+    (M : GeneralizedLIMDP N X Y A) {V_exec ξ : ℝ} (hξ : 0 ≤ ξ) (η : ℕ)
+    {π_comp : ProperCutoffHorizon N X Y A}
+    (hopt : M.IsOptimalCutoffPolicy (V_exec + ξ) (visBuffer V_exec M.R + η) π_comp)
+    {ρ : ExtractionStrategy N X Y (V_exec + ξ)}
+    (hρ : IsValidExtraction V_exec (V_exec + ξ) A ρ) :
+    extractedPolicy V_exec (π_comp 0) ρ ∈ M.ExtendedCutoffPolicyClass V_exec :=
+  ⟨ξ, hξ, η, π_comp, ρ, hopt, hρ, rfl⟩
 
 /-- Canonical extracted optimal Cutoff policy $\pi^{\xi, \eta}_{\mathrm{exec}}$ (`main.tex:267`). -/
 def GeneralizedLIMDP.optExtractedPolicy [Fintype X] [∀ i, Fintype (Y i)]
@@ -337,8 +348,8 @@ lemma GeneralizedLIMDP.optExtractedPolicy_def [Fintype X] [∀ i, Fintype (Y i)]
     [∀ i, Fintype (A i)] [∀ i, Nonempty (A i)] (M : GeneralizedLIMDP N X Y A)
     (V_exec ξ : ℝ) (η : ℕ) (ρ : ExtractionStrategy N X Y (V_exec + ξ)) :
     M.optExtractedPolicy V_exec ξ η ρ =
-      extractedPolicy V_exec (M.optCutoffPolicy (V_exec + ξ) (visBuffer V_exec M.R + η) 0) ρ := by
-  rfl
+      extractedPolicy V_exec (M.optCutoffPolicy (V_exec + ξ) (visBuffer V_exec M.R + η) 0) ρ :=
+  by rfl
 
 theorem GeneralizedLIMDP.optExtractedPolicy_mem_extendedCutoffPolicyClass
     [Fintype X] [∀ i, Fintype (Y i)] [∀ i, Fintype (A i)] [∀ i, Nonempty (A i)]
@@ -346,7 +357,8 @@ theorem GeneralizedLIMDP.optExtractedPolicy_mem_extendedCutoffPolicyClass
     {ρ : ExtractionStrategy N X Y (V_exec + ξ)}
     (hρ : IsValidExtraction V_exec (V_exec + ξ) A ρ) :
     M.optExtractedPolicy V_exec ξ η ρ ∈ M.ExtendedCutoffPolicyClass V_exec :=
-  ⟨ξ, hξ, η, ρ, hρ, rfl⟩
+  ⟨ξ, hξ, η, M.optCutoffPolicy (V_exec + ξ) (visBuffer V_exec M.R + η), ρ,
+    M.isOptimalCutoffPolicy_optCutoffPolicy _ _, hρ, rfl⟩
 
 /-- Trivial-extraction Extended Cutoff policy family parameterized by $(\xi, \eta)$, encompassing
 First-Step Finite-Horizon Optimal ($\xi = 0, \eta = 0$), Finite-Horizon Cutoff ($\xi = 0$), Finite
@@ -360,8 +372,7 @@ lemma GeneralizedLIMDP.trivialExtendedPolicy_def [Fintype X] [∀ i, Fintype (Y 
     [∀ i, Fintype (A i)] [∀ i, Nonempty (A i)] (M : GeneralizedLIMDP N X Y A)
     (V_exec ξ : ℝ) (η : ℕ) :
     M.trivialExtendedPolicy V_exec ξ η =
-      M.optExtractedPolicy V_exec ξ η (trivialExtraction (V_exec + ξ)) := by
-  rfl
+      M.optExtractedPolicy V_exec ξ η (trivialExtraction (V_exec + ξ)) := by rfl
 
 theorem GeneralizedLIMDP.trivialExtendedPolicy_mem_extendedCutoffPolicyClass
     [Fintype X] [∀ i, Fintype (Y i)] [∀ i, Fintype (A i)] [∀ i, Nonempty (A i)]

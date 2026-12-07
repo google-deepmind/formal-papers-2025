@@ -1,5 +1,7 @@
 # Are all models wrong? Fundamental limits in distribution-free empirical model falsification
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the main text and appendix of Manuel M. Müller, Yuetian Luo, and Rina
 Foygel Barber, *Are all models wrong? Fundamental limits in distribution-free empirical model
 falsification* (`arXiv:2502.06765`).
@@ -11,7 +13,7 @@ falsification* (`arXiv:2502.06765`).
 - **Author(s)**: Manuel M. Müller, Yuetian Luo, Rina Foygel Barber
 - **Copyright**: Copyright © 2025 Manuel M. Müller, Yuetian Luo, Rina Foygel Barber (retained under
   CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.06765 (`arXiv:2502.06765`, dated 2025-06-05; `arXiv
+- **Source**: https://arxiv.org/abs/2502.06765 (`arXiv:2502.06765v2`, dated 2025-06-05; `arXiv
   math.ST (2025)`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:

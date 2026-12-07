@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Melvyn B. Nathanson, "Compression and
-   complexity for sumset sizes in additive number theory", arXiv:2505.20998 (v1),
-   https://arxiv.org/abs/2505.20998v1, DOI: https://doi.org/10.1016/j.jnt.2025.09.025. Original
+   complexity for sumset sizes in additive number theory", arXiv:2505.20998 (v2),
+   https://arxiv.org/abs/2505.20998v2, DOI: https://doi.org/10.1016/j.jnt.2025.09.025. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,13 +22,13 @@ import Mathlib.Tactic.NormNum
 import TauCeti.Data.ZMod.ValMinAbs
 
 /-!
-# Section 5 Modular Freiman Lemma and Kravitz–Nathanson Complexity Bound (`arXiv:2505.20998v1`)
+# Section 5 Modular Freiman Lemma and Kravitz–Nathanson Complexity Bound (`arXiv:2505.20998v2`)
 
 Formalization of Section 1's sumset-size complexity threshold characterization and small-value
 evaluations together with Section 5's modular Freiman isomorphism lemma (`N:lemma`), odd-prime
 modular `ℓ∞`-norm and box estimates, and the Kravitz–Nathanson upper bound
 `N(h, k) < 4 * (8 * h) ^ (k - 1)` for `h, k ≥ 3` (`compression:theorem:N(h,k)`) from
-*Compression and complexity for sumset sizes in additive number theory* (`arXiv:2505.20998v1`,
+*Compression and complexity for sumset sizes in additive number theory* (`arXiv:2505.20998v2`,
 `Compression_of_sumsets.tex`, lines 323–346 and 1117–1348).
 
 ## Main declarations

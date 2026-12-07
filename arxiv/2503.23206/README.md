@@ -1,5 +1,7 @@
 # Classical Simulation of Quantum CSP Strategies (`arXiv:2503.23206v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of the definitions, lemmas, propositions, examples,
 theorems, and corollaries of:
 
@@ -12,19 +14,18 @@ theorems, and corollaries of:
 
 This document records discrepancies encountered while formalizing Demian Banakh, Lorenzo Ciardo,
 Marcin Kozik, and Jan Tułowiecki, *Classical Simulation of Quantum CSP Strategies*
-(`arXiv:2503.23206v1`). Every item below concerns the compiled source text strictly before
-`\end{document}` and is accompanied by a compiling Lean 4 counterexample and a sharp repaired
-theorem proved under standard Lean axioms inside `namespace Papers.arxiv_2503_23206`.
+(`arXiv:2503.23206v1`). Every item below concerns the published preprint text and is accompanied by
+a compiling Lean 4 counterexample and a sharp repaired theorem proved under standard Lean axioms
+inside `namespace Papers.arxiv_2503_23206`.
 
 ---
 
 ### 1. Arbitrary-State Entangled Strategies in Section 2.2 / Theorem 2
 
-- **Source location**: `arXiv:2503.23206v1`, Section 2.2 (`\label{subsec_quantum_strategies}`,
-  lines 614–636 of `arXiv_NoComments.tex`).
+- **Source location**: `arXiv:2503.23206v1`, Section 2.2 ("Quantum strategies") and Theorem 2.
 - **Source claim**: The definition of a quantum strategy over a finite-dimensional Hilbert space
   $\mathbb{H}$ allows an arbitrary unit bipartite shared state $\psi \in \mathbb{H} \otimes
-  \mathbb{H}$ (`BipartiteQuantumStrategy`), and Theorem 2 (`\label{thm_quantum_csp_is_csp}`, citing
+  \mathbb{H}$ (`BipartiteQuantumStrategy`), and Theorem 2 (citing
   Abramsky et al. 2017) states $\mathrm{CSP}^{\mathbb{H}}(\mathbf{Y}) =
   \mathrm{CSP}(\mathbf{Y}^{\mathbb{H}})$ for each $\sigma$-structure $\mathbf{Y}$ and each
   Hilbert space $\mathbb{H}$.
@@ -62,9 +63,8 @@ theorem proved under standard Lean axioms inside `namespace Papers.arxiv_2503_23
 
 ### 2. Missing $n \ge 2$ / Arity / Universal-$n$ Guard in Appendix A, Proposition 34
 
-- **Source location**: `arXiv:2503.23206v1`, Appendix A
-  (`\label{appendix_large_cliques_in_bob_powers}`, lines 1506–1535 of
-  `arXiv_NoComments.tex`).
+- **Source location**: `arXiv:2503.23206v1`, Appendix A ("Large complete structures in Bob powers"),
+  Proposition 34.
 - **Source claim**: "For any $\sigma$-structure $\mathbf{Y}$ and any $n \in \mathbb{N}$, the
   following statements are equivalent: (i) there exists some $k \in \mathbb{N}$ such that
   $\mathbf{K}_{n, \mathrm{ptn}(\mathbf{Y})} \to \mathbf{Y}^{\leftarrow k}$; (ii) there exists
@@ -136,9 +136,18 @@ theorem proved under standard Lean axioms inside `namespace Papers.arxiv_2503_23
   `naeTwo_iso_induce_alicePower_two_oneInThree`), the unconditional polynomial-time promise
   reduction (`ex32_pcsp_oneInThree_alicePower_reducible_naeTwo`), asymptotic
   $\mathrm{PCSP}(\mathbf{K}_n, \mathbf{K}_n^{\to k})$ $\mathrm{NP}$-hardness
-  (`ex32_pcsp_completeGraph_alicePower_isPromiseNPHard`), and $\mathrm{PCSP}(\mathbf{1\text{-}in-}3,
+  (`ex32_pcsp_completeGraph_alicePower_isPromiseNPHard`, which relies on the external PaperLib
+  megatheorem axiom `PaperLib.Computability.khotHuangKowz_clique_pow_isPromiseNPHard` as recorded
+  in `formalization.yaml`), and $\mathrm{PCSP}(\mathbf{1\text{-}in-}3,
   \mathbf{1\text{-}in-}3^{\to 2})$ tractability (`ex32_pcsp_oneInThree_alicePower_promiseInP`,
   `ex32_oneInThree_alicePower_dichotomy_summary`).
+- **Axioms**: Every theorem in this formalization relies exclusively on the standard Lean axioms
+  (`propext`, `Classical.choice`, `Quot.sound`), except Example 31's asymptotic clique-coloring
+  hardness (`ex32_pcsp_completeGraph_alicePower_isPromiseNPHard` and its corollary
+  `ex32_pcsp_completeGraph_alicePower_inP_threeSAT_of_promiseInP` in `Section5PCSP.lean`), which
+  additionally depends on the PaperLib external megatheorem axiom
+  `PaperLib.Computability.khotHuangKowz_clique_pow_isPromiseNPHard` (matching `status.axioms` in
+  `formalization.yaml`).
 - Two source statement discrepancies in `arXiv:2503.23206v1` are documented with compiling Lean
   counterexamples and sharp amended theorems in `## Formalization Notes`.
 

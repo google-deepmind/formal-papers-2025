@@ -1,5 +1,7 @@
 # Formalization of Ce Xu, *On the Proof of the Genčev–Rucki Conjecture for Multiple Apéry-Like Series*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record two convergence-domain discrepancies in Section 4 of Ce Xu, *"On the Proof of the Genčev-Rucki Conjecture for Multiple Apéry-Like Series"* (`arXiv:2510.09052v1`, `ConjectureGPAperySeries20251010.tex`), together with compiling counterexamples in [`Errata.lean`](Papers/arxiv_2510_09052/Errata.lean) and sharp amended statements.

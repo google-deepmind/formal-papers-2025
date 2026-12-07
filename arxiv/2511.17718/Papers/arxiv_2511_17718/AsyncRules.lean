@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nazanin Mirhosseini, Jie Luo, "Unified
    Error Analysis for Synchronous and Asynchronous Two-User Random Access", arXiv:2511.17718
-   (v1), https://arxiv.org/abs/2511.17718. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2511.17718. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 Defines the weighted subset likelihood, optimal subset threshold, admissible candidate space,
 asynchronous sub-decoder rule `subDecoderDRule`, and repaired grouped/pairwise upper bounds
 (`asyncBoundGrouped`, `asyncBound`) for Section III-B (`Theorem 4`)
-and Appendix C of Mirhosseini and Luo (`arXiv:2511.17718v1`).
+and Appendix C of Mirhosseini and Luo (`arXiv:2511.17718v2`).
 
 ## Main declarations
 
@@ -34,7 +34,7 @@ and Appendix C of Mirhosseini and Luo (`arXiv:2511.17718v1`).
 
 ## Source correspondence
 
-In `ISIT2026_Arxiv_Version.tex` (`arXiv:2511.17718v1`):
+In `ISIT2026_Arxiv_Version.tex` (`arXiv:2511.17718v2`):
 - Section III-B (`Theorem 4`, lines 263–293): bound terms on
   `GEP_D`.
 - Appendix C (`\label{AppGEPD}`, lines 648–811): weighted likelihood, subset constraint sets,

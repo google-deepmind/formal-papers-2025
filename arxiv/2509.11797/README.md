@@ -1,8 +1,10 @@
-# Formalization of Cornillault–Belliard (`arXiv:2509.11797v1`)
+# Formalization of Cornillault–Belliard (`arXiv:2509.11797v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Matthieu Cornillault and Samuel Belliard, *"Modified rational six vertex
 model on a rectangular lattice: new formula, homogeneous and thermodynamic limits"*
-(`article_hiver_2024.tex`, `arXiv:2509.11797v1`, published as *SciPost Phys.* 20, 076 (2026)),
+(`article_hiver_2024.tex`, `arXiv:2509.11797v3`, published as *SciPost Phys.* 20, 076 (2026)),
 strictly inside namespace `Papers.arxiv_2509_11797` and verified under **standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -10,14 +12,14 @@ strictly inside namespace `Papers.arxiv_2509_11797` and verified under **standar
 
 This note documents mathematical discrepancies observed during the Lean 4 formalization of Matthieu
 Cornillault and Samuel Belliard, *"Modified rational six vertex model on a rectangular lattice:
-new formula, homogeneous and thermodynamic limits"* (`article_hiver_2024.tex`, `arXiv:2509.11797v1`,
+new formula, homogeneous and thermodynamic limits"* (`article_hiver_2024.tex`, `arXiv:2509.11797v3`,
 published as *SciPost Phys.* 20, 076 (2026)). All refutations and repairs below are formalized under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in namespace
 `Papers.arxiv_2509_11797`.
 
 ### 1. Semi-Infinite Remainder Bound (Section 2.3.1, Eqs `(631)`–`(637)`)
 
-- **Location**: `article_hiver_2024.tex:631-637` (`arXiv:2509.11797v1`).
+- **Location**: `article_hiver_2024.tex:631-637` (`arXiv:2509.11797v3`).
 - **Note**: For fixed $r = \min(n, m)$ and $d = |n - m| \to \infty$ with $c, x > 0$,
   Eq `(637)` writes the remainder of the column-normalized determinant
   $\det_{1 \le i,j \le r}\!\left(\binom{d + i + j - 2}{i - 1}\bigl(1 - \beta (x/(x+c))^{d+i+j-1}\bigr)\right)$
@@ -43,7 +45,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in namespace
 
 ### 2. Boundary Value $\tilde F(0)$ (Section 2.3.2, line 746)
 
-- **Location**: `article_hiver_2024.tex:746` (`arXiv:2509.11797v1`).
+- **Location**: `article_hiver_2024.tex:746` (`arXiv:2509.11797v3`).
 - **Note**: Line 746 states $\tilde F(0) = -1$ whereas Eq `(732)` (consistent with Eq `(685)`
   and Eq `(694)`) evaluates to $\tilde F(0) = \ln(1) = 0$.
 - **Refutation and repair (`ThermodynamicLimit.lean`)**:
@@ -54,7 +56,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in namespace
 
 ### 3. Large-$\tilde x$ Asymptotic Branch for $\tilde\beta > 0$ (Section 2.3.2, line 747)
 
-- **Location**: `article_hiver_2024.tex:747` (`arXiv:2509.11797v1`).
+- **Location**: `article_hiver_2024.tex:747` (`arXiv:2509.11797v3`).
 - **Note**: Line 747 states that for $\tilde\beta > 0$, $\tilde F(\tilde x)$ has a
   "parabolic branch of equation $y = \tilde\beta \tilde x$" as $\tilde x \to +\infty$. Since
   $\frac{\sinh(\sqrt{\tilde\beta}\,\tilde x)}{\sqrt{\tilde\beta}\,\tilde x (1 + \tilde x)}$ grows
@@ -71,7 +73,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in namespace
 
 ### 4. Second Temperature Derivative $\partial^2 F/\partial T^2$ and Energy Fluctuation (Section 2.3.2, lines 758–810)
 
-- **Location**: `article_hiver_2024.tex:758, 760, 767, 809` (`arXiv:2509.11797v1`).
+- **Location**: `article_hiver_2024.tex:758, 760, 767, 809` (`arXiv:2509.11797v3`).
 - **Note**: Differentiating
   $\frac{\partial F}{\partial T} = k_B \tilde F(\tilde x) - k_B \tilde x \ln\tilde x \, \tilde F'(\tilde x)$
   with respect to $T$ yields
@@ -99,7 +101,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in namespace
 
 ### 5. Diagonal First-Order Slope $F'(0)/(k_B T)$ (Appendix C.2, line 2073)
 
-- **Location**: `article_hiver_2024.tex:2073` (`arXiv:2509.11797v1`).
+- **Location**: `article_hiver_2024.tex:2073` (`arXiv:2509.11797v3`).
 - **Note**: In the $d = 0$ ($n = m$) calculation, line 2065 gives
   $Z_{nn}'(0)/Z_{nn}^0 = (n^2 - \beta n)/c$, which implies $F'(0)/(k_B T) = -1/c$ (matching
   Eq `(694)`), whereas line 2073 prints $F'(0)/(k_B T) = -1/c^2$.
@@ -111,7 +113,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in namespace
 
 ### 6. Vandermonde Determinant Index Range (Appendix D.2, line 2120)
 
-- **Location**: `article_hiver_2024.tex:2120` (`arXiv:2509.11797v1`).
+- **Location**: `article_hiver_2024.tex:2120` (`arXiv:2509.11797v3`).
 - **Note**: Line 2120 prints $\det(V(\bar x)) = \prod_{1 \le i,j \le N} (x_j - x_i)$ rather
   than $\prod_{1 \le i < j \le N} (x_j - x_i)$ (as in Eq `(276)`). Including $i = j$ makes the
   unrestricted product vanish for every $N \ge 1$.
@@ -135,7 +137,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in namespace
 - **Title**: *Modified rational six vertex model on a rectangular lattice : new formula, homogeneous and thermodynamic limits*
 - **Author(s)**: Matthieu Cornillault, Samuel Belliard
 - **Copyright**: Copyright © 2026 Matthieu Cornillault, Samuel Belliard (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.11797 (`arXiv:2509.11797v1`); DOI: https://doi.org/10.21468/SciPostPhys.20.3.076; SciPost Phys. 20, 076 (2026)
+- **Source**: https://arxiv.org/abs/2509.11797 (`arXiv:2509.11797v3`); DOI: https://doi.org/10.21468/SciPostPhys.20.3.076; SciPost Phys. 20, 076 (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -144,14 +146,14 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in namespace
 
 - **Coverage**: All compiled mathematical definitions, propositions, determinant identities,
   homogeneous and thermodynamic limits, and Appendices A–D of `article_hiver_2024.tex`
-  (`arXiv:2509.11797v1`, written in English) are formalized, including the lattice/vertex
+  (`arXiv:2509.11797v3`, written in English) are formalized, including the lattice/vertex
   correspondence and diagram schemas (`schema_R`, `schema_reseau_inhomogene`,
   `schema_six_vertex_qism`, `schema_reseau_bords_generaux`, `correspondance_3_formules_MID`,
   `schema_correspondance_qism`/`dipole`, and `schema_six_vertex_dipole`). Numerical plot figures
   (`graphe_F_*`, `graphe_E_*`, `graphe_S_*`, `graphe_VE_*`) are visual illustrations of the
   closed-form analytical expressions formalized in `ThermodynamicLimit.lean`.
 - **Formalization notes & Clarifications**: See [Formalization Notes](#formalization-notes) for six statement discrepancies in
-  `arXiv:2509.11797v1` (Section 2.3.1 semi-infinite remainder bound, Section 2.3.2 $\tilde F(0)$,
+  `arXiv:2509.11797v3` (Section 2.3.1 semi-infinite remainder bound, Section 2.3.2 $\tilde F(0)$,
   $\tilde\beta > 0$ asymptotic slope, $\partial^2 F/\partial T^2$ and $(\Delta E_\infty^c)^2$,
   Appendix C.2 $F'(0)/(k_B T)$ slope, and Appendix D.2 Vandermonde determinant index range), each
   accompanied by a standard-Lean-axioms counterexample and proved repair. In addition:

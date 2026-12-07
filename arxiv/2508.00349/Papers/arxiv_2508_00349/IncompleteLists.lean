@@ -18,7 +18,7 @@ public import Papers.arxiv_2508_00349.Defs
 
 Formalizes Section 2.4 (`main.tex:611–733`) of Yuga Kanaya and Kenjiro Takazawa, *On the
 Equivalence of the Graph-Structural and Optimization-Based Characterizations of Popular Matchings*
-(`arXiv:2508.00349v1`), under standard Lean axioms:
+(`arXiv:2508.00349v2`), under standard Lean axioms:
 
 - `EdgeSign` and `StableMatchingIncomplete`: two-sided strict-preference bipartite instance
   without last resorts.

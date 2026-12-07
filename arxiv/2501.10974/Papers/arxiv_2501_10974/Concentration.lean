@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu-Han Huang, Venugopal V. Veeravalli,
    "Sequential Change Detection for Learning in Piecewise Stationary Bandit Environments",
-   arXiv:2501.10974 (v1), https://arxiv.org/abs/2501.10974v1. Original paper copyright (c) 2025
+   arXiv:2501.10974 (v3), https://arxiv.org/abs/2501.10974v3. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Analysis.PSeries
 
 Building on `Papers.arxiv_2501_10974.MixtureMartingale`, this module establishes the convergent
 series and finite-block sub-Gaussian concentration bounds used in the false-alarm and latency
-proofs of `arXiv:2501.10974v1` under standard Lean axioms:
+proofs of `arXiv:2501.10974v3` under standard Lean axioms:
 
 - The convergent p-series bound `∑_{k=1}^∞ k^{-3/2} ≤ 3` via telescoping square-root differences.
 - Two-sided single-block sub-Gaussian empirical-mean concentration
@@ -45,7 +45,7 @@ proofs of `arXiv:2501.10974v1` under standard Lean axioms:
 
 ## Source correspondence
 
-From `arxiv.tex` (`arXiv:2501.10974v1`):
+From `arxiv.tex` (`arXiv:2501.10974v3`):
 
 - Appendix A: `\eqref{eq:FA_GLR_post_unknown}` and
   `\eqref{eq:proof_Latency_GLR_post_unknown_2}`.

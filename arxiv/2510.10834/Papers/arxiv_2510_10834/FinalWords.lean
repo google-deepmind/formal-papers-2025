@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffrey Shallit, "The Tribonacci constant
-   and finite automata", arXiv:2510.10834 (v1), https://arxiv.org/abs/2510.10834v1. Original paper
+   and finite automata", arXiv:2510.10834 (v2), https://arxiv.org/abs/2510.10834v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # Section 6: OEIS A352719/A352748, Sign Periodicity Contrast, and Tribonacci Word Zero Positions
 
 This module formalizes Section 6 ("Final words", lines 307–341) of Jeffrey Shallit,
-*The Tribonacci constant and finite automata* (`arXiv:2510.10834v1`):
+*The Tribonacci constant and finite automata* (`arXiv:2510.10834v2`):
 
 1. **OEIS A352719 and A352748** (`oeisA352719`, `oeisA352748`, `one_mem_oeisA352719`,
    `two_mem_oeisA352748`, `three_mem_oeisA352719`, `four_mem_oeisA352719`, `five_mem_oeisA352748`,
@@ -57,7 +57,7 @@ This module formalizes Section 6 ("Final words", lines 307–341) of Jeffrey Sha
 
 ## Source correspondence
 
-* `trib2.tex`, Section 6 (lines 307–341, `arXiv:2510.10834v1`).
+* `trib2.tex`, Section 6 (lines 307–341, `arXiv:2510.10834v2`).
 -/
 
 public section
@@ -67,12 +67,12 @@ namespace Papers.arxiv_2510_10834
 /-! ### 1. OEIS A352719 / A352748 -/
 
 /-- The set of positive integers $n \ge 1$ such that $T_n - \psi T_{n-1} > 0$, corresponding to
-OEIS sequence A352719 (Section 6, lines 310–313 of `arXiv:2510.10834v1`). -/
+OEIS sequence A352719 (Section 6, lines 310–313 of `arXiv:2510.10834v2`). -/
 def oeisA352719 : Set ℕ :=
   {n : ℕ | 1 ≤ n ∧ 0 < (tribonacci n : ℝ) - psi * (tribonacci (n - 1) : ℝ)}
 
 /-- The set of positive integers $n \ge 1$ such that $T_n - \psi T_{n-1} < 0$, corresponding to
-OEIS sequence A352748 (Section 6, lines 310–313 of `arXiv:2510.10834v1`). -/
+OEIS sequence A352748 (Section 6, lines 310–313 of `arXiv:2510.10834v2`). -/
 def oeisA352748 : Set ℕ :=
   {n : ℕ | 1 ≤ n ∧ (tribonacci n : ℝ) - psi * (tribonacci (n - 1) : ℝ) < 0}
 
@@ -210,7 +210,7 @@ theorem oeisA352748_infinite : oeisA352748.Infinite := by
 
 /-! ### 2. Fibonacci vs. Tribonacci Sign Periodicity and Source Erratum 3 (`trib2.tex:317`) -/
 
-/-- **Fibonacci Binet residual identity** (Section 6, line 316 of `arXiv:2510.10834v1`):
+/-- **Fibonacci Binet residual identity** (Section 6, line 316 of `arXiv:2510.10834v2`):
 $F_{n+1} - \varphi F_n = (-\varphi^{-1})^n$. -/
 theorem fib_succ_sub_goldenRatio_mul_fib (n : ℕ) :
     (Nat.fib (n + 1) : ℝ) - Real.goldenRatio * (Nat.fib n : ℝ) =
@@ -271,7 +271,7 @@ theorem tribonacci_succ_sub_psi_mul_neg_iff_cSeq_eq_one {n : ℕ} (hn : 5 ≤ n)
   rw [tribonacci_succ_sub_psi_mul_tribonacci, neg_lt_zero, ← cSeq_tribonacci_eq_one_iff hn]
 
 /-- **Non-periodicity of the Tribonacci residual sign** (Section 6, lines 315–317 of
-`arXiv:2510.10834v1`, repairing the $\varphi/\psi$ typo on line 317):
+`arXiv:2510.10834v2`, repairing the $\varphi/\psi$ typo on line 317):
 the sign of $T_{n+1} - \psi T_n$ is not eventually periodic for any period $d \ge 1$. -/
 theorem not_eventually_periodic_tribonacci_sign {d : ℕ} (hd : 1 ≤ d) :
     ¬ ∃ N : ℕ, ∀ m ≥ N,
@@ -300,7 +300,7 @@ private lemma goldenRatio_lt_seven_fourths : Real.goldenRatio < (7 : ℝ) / 4 :=
     norm_num
   linarith
 
-/-- **Source Erratum 3 (`trib2.tex:317`, `arXiv:2510.10834v1`)**:
+/-- **Source Erratum 3 (`trib2.tex:317`, `arXiv:2510.10834v2`)**:
 Line 317 prints "the sign of $T_{n+1} - \varphi T_n$ is not periodic" with the golden ratio
 $\varphi$ instead of the Tribonacci constant $\psi$. In fact, $T_{n+1} - \varphi T_n > 0$ for
 every $n \ge 2$. -/
@@ -379,7 +379,7 @@ theorem isTribonacciSynchronized_tribShift :
       (isTribTupleValid_iff.mp hval 0) (isTribTupleValid_iff.mp hval 1)).mpr heq
 
 /-- **Tribonacci-synchronizability of $A_n = \mathrm{List.tribZeroPos}\, n$** (Section 6,
-lines 322–329 of `arXiv:2510.10834v1`):
+lines 322–329 of `arXiv:2510.10834v2`):
 the sequence $A_n$ recording the $1$-indexed position of the $n$'th occurrence of $0$ in the
 infinite Tribonacci word ${\bf TR} = 0102010\cdots$ (`List.tribWord`) is Tribonacci-synchronized. -/
 theorem isTribonacciSynchronized_tribZeroPos :
@@ -697,7 +697,7 @@ theorem dekking_shallit_sloane_upper (n : ℕ) :
     omega
 
 /-- **Dekking–Shallit–Sloane approximation theorem (Section 6, line 332 of
-`arXiv:2510.10834v1`)**:
+`arXiv:2510.10834v2`)**:
 for every $n \in \mathbb{N}$,
 $\lfloor \psi n \rfloor - 1 \le A_n \le \lfloor \psi n \rfloor + 1$. -/
 theorem dekking_shallit_sloane_bounds (n : ℕ) :

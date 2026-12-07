@@ -42,18 +42,18 @@ Namioka–Phelps property. All results are proved under standard Lean axioms.
 
 - `l1ProdFstProj`, `isLProjection_l1ProdFstProj`, `isApproxTauCompact_range_of_isLProjection`,
   `isApproxTauCompact_l1ProdSlice`, `not_hasTauFSACP_l1ProdSlice_of_empty_restrictedCent` (Ex. 2.1).
-- `hasTauFSACP_iff_hasTauFPropertyP1_and_isCompactTau_restrictedCent` (Theorem 2.2 `\label{T2}`).
-- `hasTauFSACP_weak_of_surjective_inclusionInDoubleDual` (Theorem 2.3 `\label{T4}`).
-- `hasTauFSACP_weak_of_isCompactTau_weak` (Corollary 2.4 `\label{P2}`).
+- `hasTauFSACP_iff_hasTauFPropertyP1_and_isCompactTau_restrictedCent` (Theorem 2.2).
+- `hasTauFSACP_weak_of_surjective_inclusionInDoubleDual` (Theorem 2.3).
+- `hasTauFSACP_weak_of_isCompactTau_weak` (Corollary 2.4).
 - `hasTauFSACP_weak_bochnerLpSubset_of_isCompactTau`,
   `hasTauFSACP_weak_bochnerLpSubset_of_surjective_inclusionInDoubleDual` (Corollary 2.5).
-- `surjective_inclusionInDoubleDual_and_hasKadecKlee_iff_hasTauFSACP_norm` (Thm. 2.6 `\label{T6}`).
+- `surjective_inclusionInDoubleDual_and_hasKadecKlee_iff_hasTauFSACP_norm` (Theorem 2.6).
 - `exists_mem_nonemptyClosedConvexSets_hasTauFSACP_weak_and_not_norm` (Remark 2.7).
-- `hasKadecKlee_iff_weak_imp_norm_hasTauFSACP` (Proposition 2.9).
-- `hasTauFSACP_norm_strongDual_of_separable_of_hasNamiokaPhelps` (Theorem 2.11).
+- `hasKadecKlee_iff_weak_imp_norm_hasTauFSACP` (Proposition 2.8).
+- `hasTauFSACP_norm_strongDual_of_separable_of_hasNamiokaPhelps` (Theorem 2.9).
 -/
 
-@[expose] public section
+public section
 
 open Bornology Filter Metric Set Topology
 open scoped ENNReal NNReal Pointwise
@@ -840,14 +840,14 @@ private lemma surjective_inclusionInDoubleDual_of_forall_isApproxNormCompact [Co
 
 end InternalHelpers
 
-/-! ### Example 2.1 (`\label{E3}`): $L$-summand failing $\tau$-$\mathscr{F}_{cm}$-SACP -/
+/-! ### Example 2.1: $L$-summand failing $\tau$-$\mathscr{F}_{cm}$-SACP -/
 
 section Example21
 
 variable (Y' : Type*) [NormedAddCommGroup Y'] [NormedSpace ℝ Y']
 
 /-- Canonical $L$-projection of `WithLp 1 (Y' × ℝ)` onto its first summand `Y' × {0}`. -/
-noncomputable def l1ProdFstProj : WithLp 1 (Y' × ℝ) →L[ℝ] WithLp 1 (Y' × ℝ) :=
+@[expose] noncomputable def l1ProdFstProj : WithLp 1 (Y' × ℝ) →L[ℝ] WithLp 1 (Y' × ℝ) :=
   ((WithLp.prodContinuousLinearEquiv 1 ℝ Y' ℝ).symm.toContinuousLinearMap).comp
     ((ContinuousLinearMap.inl ℝ Y' ℝ).comp
       ((ContinuousLinearMap.fst ℝ Y' ℝ).comp
@@ -911,14 +911,14 @@ theorem isApproxTauCompact_range_of_isLProjection {E : Type*} [NormedAddCommGrou
   exact ⟨P x, ⟨x, rfl⟩, id, strictMono_id, tendstoTau_of_tendsto_norm mode
     (tendsto_iff_norm_sub_tendsto_zero.mpr (hnorm_zero.congr fun n ↦ norm_sub_rev _ _))⟩
 
-/-- **Example 2.1 (`\label{E3}`, first part)**: in $X = Y' \oplus_{\ell_1} \mathbb{R}$, the
+/-- **Example 2.1 (first part)**: in $X = Y' \oplus_{\ell_1} \mathbb{R}$, the
 copy $V = Y' \times \{0\}$ is approximatively $\tau$-compact for both norm and weak topologies. -/
 theorem isApproxTauCompact_l1ProdSlice (mode : TopologyMode) :
     IsApproxTauCompact mode {p : WithLp 1 (Y' × ℝ) | (WithLp.equiv 1 (Y' × ℝ) p).2 = 0} := by
   rw [← range_l1ProdFstProj Y']
   exact isApproxTauCompact_range_of_isLProjection (isLProjection_l1ProdFstProj Y') mode
 
-/-- **Example 2.1 (`\label{E3}`, second part)**: if $Y'$ admits a nonempty finite set $F_0$
+/-- **Example 2.1 (second part)**: if $Y'$ admits a nonempty finite set $F_0$
 and $f_0 \in \mathscr{F}_{cm}(F_0)$ with $\mathrm{Cent}_{Y'}^{f_0}(F_0) = \emptyset$ (as in
 Veselý 1997, Theorem 2.4 for a renormed non-reflexive space), then lifting $F_0$ to
 $V = Y' \times \{0\} \subseteq X = Y' \oplus_{\ell_1} \mathbb{R}$ gives $F \in \mathcal{F}(X)$
@@ -983,7 +983,7 @@ theorem not_hasTauFSACP_l1ProdSlice_of_empty_restrictedCent
 
 end Example21
 
-/-! ### Theorem 2.2 (`\label{T2}`): Property-$(P_1)$ and $\tau$-compact centers -/
+/-! ### Theorem 2.2: Property-$(P_1)$ and $\tau$-compact centers -/
 
 section Theorem22
 
@@ -1043,7 +1043,7 @@ private lemma isCompactTau_union_range_of_eventually_add {mode : TopologyMode}
       ⟨toWeakSpace ℝ X p, mem_image_of_mem _ hpK, toWeakSpace ℝ X w, hw, ?_⟩
     change (toWeakSpace ℝ X) p + (toWeakSpace ℝ X) w = (toWeakSpace ℝ X) (v n); rw [hrew, map_add]
 
-/-- **Theorem 2.2 (`\label{T2}`)**: for a `mode`-closed nonempty subset $V \subseteq X$ and
+/-- **Theorem 2.2**: for a `mode`-closed nonempty subset $V \subseteq X$ and
 $\mathcal{A} \subseteq \mathcal{F}(X)$, $(X, V, \mathcal{A})$ has
 $\tau$-$\mathscr{F}_{cm}$-SACP if and only if $(X, V, \mathcal{A})$ has
 $\tau$-$\mathscr{F}_{cm}$-property-$(P_1)$ and $\mathrm{Cent}_V^f(F)$ is $\tau$-compact for
@@ -1113,13 +1113,13 @@ theorem hasTauFSACP_iff_hasTauFPropertyP1_and_isCompactTau_restrictedCent
 
 end Theorem22
 
-/-! ### Theorem 2.3 (`\label{T4}`), Corollary 2.4 (`\label{P2}`), and Corollary 2.5 -/
+/-! ### Theorem 2.3, Corollary 2.4, and Corollary 2.5 -/
 
 section ReflexiveAndBochner
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
-/-- **Theorem 2.3 (`\label{T4}`)**: if `X` is reflexive, then for every $V \in \mathcal{CC}(X)$,
+/-- **Theorem 2.3**: if `X` is reflexive, then for every $V \in \mathcal{CC}(X)$,
 the triplet $(X, V, \mathcal{CB}(X))$ has weak-$\mathscr{F}_{cmc}$-SACP. -/
 theorem hasTauFSACP_weak_of_surjective_inclusionInDoubleDual
     (hrefl : Function.Surjective (NormedSpace.inclusionInDoubleDual ℝ X))
@@ -1135,7 +1135,7 @@ theorem hasTauFSACP_weak_of_surjective_inclusionInDoubleDual
     (isClosedTau_of_isClosed_of_convex .weak hV_closed hV_conv) (fun k ↦ hvV (φ k)) hφ_lim,
     φ, hφ, hφ_lim⟩
 
-/-- **Corollary 2.4 (`\label{P2}`)**: if $C \subseteq X$ is weakly compact, then
+/-- **Corollary 2.4**: if $C \subseteq X$ is weakly compact, then
 $(X, C, \mathcal{CB}(X))$ has weak-$\mathscr{F}_{cmc}$-SACP. -/
 theorem hasTauFSACP_weak_of_isCompactTau_weak {C : Set X} (hC : IsCompactTau .weak C) :
     HasTauFSACP .weak C (NonemptyClosedBoundedSets X) familyCmc :=
@@ -1176,13 +1176,13 @@ theorem hasTauFSACP_weak_bochnerLpSubset_of_surjective_inclusionInDoubleDual [No
 
 end BochnerLp
 
-/-! ### Theorem 2.6 (`\label{T6}`), Remark 2.7, Proposition 2.9, and Theorem 2.11 -/
+/-! ### Theorem 2.6, Remark 2.7, Proposition 2.8, and Theorem 2.9 -/
 
 section ReflexiveKadecKleeAndDual
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
-/-- **Theorem 2.6 (`\label{T6}`)**: for a Banach space `X`, `X` is reflexive and has the
+/-- **Theorem 2.6**: for a Banach space `X`, `X` is reflexive and has the
 Kadec–Klee property if and only if for every $V \in \mathcal{CC}(X)$, the triplet
 $(X, V, \mathcal{F}(X))$ has norm-$\mathscr{F}_{cwmc}$-SACP. -/
 theorem surjective_inclusionInDoubleDual_and_hasKadecKlee_iff_hasTauFSACP_norm
@@ -1226,7 +1226,7 @@ theorem exists_mem_nonemptyClosedConvexSets_hasTauFSACP_weak_and_not_norm [Compl
     nonemptyFiniteSets_subset_nonemptyClosedBoundedSets).mono_family
     fun _ ↦ familyCwmc_subset_familyCmc, hnot_norm⟩
 
-/-- **Proposition 2.9**: for a Banach space `X`, `X` has the Kadec–Klee property if and only if
+/-- **Proposition 2.8**: for a Banach space `X`, `X` has the Kadec–Klee property if and only if
 for every $V \in \mathcal{CC}(X)$, weak-$\mathscr{F}_{cwm}$-SACP for $(X, V, \mathcal{F}(X))$
 implies norm-$\mathscr{F}_{cwm}$-SACP for $(X, V, \mathcal{F}(X))$. -/
 theorem hasKadecKlee_iff_weak_imp_norm_hasTauFSACP [CompleteSpace X] :
@@ -1357,7 +1357,7 @@ theorem hasKadecKlee_iff_weak_imp_norm_hasTauFSACP [CompleteSpace X] :
         hφv, sub_self, mul_zero, tsum_zero, add_zero]
     exact ⟨V, hx'V, hvV, hφV, happrox_V⟩
 
-/-- **Theorem 2.11**: if `X` is a separable Banach space with the Namioka–Phelps property, then
+/-- **Theorem 2.9**: if `X` is a separable Banach space with the Namioka–Phelps property, then
 for every weak-$*$ closed subspace $Y \subseteq X^*$, the triplet $(X^*, Y, \mathcal{F}(X^*))$
 has norm-$\mathscr{F}_{cwmc}$-SACP. -/
 theorem hasTauFSACP_norm_strongDual_of_separable_of_hasNamiokaPhelps

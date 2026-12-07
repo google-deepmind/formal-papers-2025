@@ -48,21 +48,30 @@ axioms.
 ## Source correspondence
 
 Read against `brainlab.tex` (`arXiv:2509.04133`):
-* Line 102 and `\label{alg:rrextragrad}`, `\label{alg:soextragrad}` (lines 203–240):
+* Section 1 (`brainlab.tex:102`) and Algorithms 1–2 (`brainlab.tex:203–240`):
   `egHalfStep`, `egStep`, `egEpochIter`, `egEpoch`, `rrExtragradPMF`, `soExtragradPMF`,
   `cyclicExtragradDet`.
-* Lines 242–248: `shuffling_unbiased_epoch_start`, `biasExampleOp`, `shuffling_biased_midpoint`.
-* `\label{th:eg}` and Appendix `\label{C}` (`\label{t1:ineq5}`–`\label{t1:ineq3}`, lines 250–256,
-  512–690): `egStep_norm_sub_sq_le` through `soExtragrad_convergence`.
-* `\label{cor:eg}` (lines 258–263, 691–698) and `\label{rem:eg}` (lines 265–267):
+* Section 3.1 (`brainlab.tex:242–248`): `shuffling_unbiased_epoch_start`, `biasExampleOp`,
+  `shuffling_biased_midpoint`.
+* Theorem 1 and Appendix C (`brainlab.tex:250–256, 512–690`, Eqs. (8)–(13)):
+  `egStep_norm_sub_sq_le` through `soExtragrad_convergence`.
+* Corollary 1 (`brainlab.tex:258–263, 691–698`) and Remark 1 (`brainlab.tex:265–267`):
   `stichExtragradStepsize` through `tikhonov_extragrad_complexity`.
 
 ## Formalization Notes
 
-None.
+* In Corollary 1 (`brainlab.tex:258–263`), the Stich stepsize schedule
+  `stichExtragradStepsize` divides by $\sigma_*^2$ and $T = S n$, so `rrExtragrad_stich_rate` and
+  `soExtragrad_stich_rate` include explicit positivity guards `0 < σStar` and `0 < S`, and
+  `rrExtragrad_stich_complexity` and `soExtragrad_stich_complexity` include `0 < σStar` (while
+  deriving `0 < S` directly from the iteration budget). For $\sigma_* = 0$ (or $S = 0$), the
+  underlying convergence bounds `rrExtragrad_convergence` and `soExtragrad_convergence` hold
+  without positivity guards on $\sigma_*$ or $S$.
+* In Appendix C (`brainlab.tex:668`), the final coefficient check assumes $n > 3$; our proof
+  handles every $n \ge 1$ directly (`egEpoch_norm_sub_sq_le`).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 open Filter MeasureTheory Set Topology
 open scoped BigOperators ENNReal InnerProductSpace NNReal RealInnerProductSpace
@@ -74,7 +83,8 @@ section DeterministicPrimitives
 variable {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
 
 /-- Extragradient midpoint update $\mathrm{prox}_{\gamma g}(z - \gamma G(z))$. -/
-def egHalfStep (G : H → H) (g : H → EReal) (γ : ℝ) (z : H) : H := proxStep g γ (z - γ • G z)
+@[expose] def egHalfStep (G : H → H) (g : H → EReal) (γ : ℝ) (z : H) : H :=
+  proxStep g γ (z - γ • G z)
 /-- Defining formula for `egHalfStep`. -/
 theorem egHalfStep_def (G : H → H) (g : H → EReal) (γ : ℝ) (z : H) :
     egHalfStep G g γ z = proxStep g γ (z - γ • G z) := rfl
@@ -82,7 +92,7 @@ theorem egHalfStep_def (G : H → H) (g : H → EReal) (γ : ℝ) (z : H) :
 @[simp, grind =] theorem egHalfStep_zero_reg (G : H → H) (γ : ℝ) (z : H) :
     egHalfStep G 0 γ z = z - γ • G z := by simp [egHalfStep_def]
 /-- Full proximal Extragradient step $\mathrm{prox}_{\gamma g}(z - \gamma G(z_{1/2}))$. -/
-def egStep (G : H → H) (g : H → EReal) (γ : ℝ) (z : H) : H :=
+@[expose] def egStep (G : H → H) (g : H → EReal) (γ : ℝ) (z : H) : H :=
   proxStep g γ (z - γ • G (egHalfStep G g γ z))
 /-- Defining formula for `egStep`. -/
 theorem egStep_def (G : H → H) (g : H → EReal) (γ : ℝ) (z : H) :
@@ -94,7 +104,7 @@ theorem egStep_def (G : H → H) (g : H → EReal) (γ : ℝ) (z : H) :
 section EpochTrace
 variable {n : ℕ} (F : Fin n → H → H) (g : H → EReal) (γ : ℝ) (π : Equiv.Perm (Fin n)) (z₀ : H)
 /-- Intra-epoch Extragradient iterate trace along `π : Equiv.Perm (Fin n)` starting at `z₀`. -/
-def egEpochIter : ℕ → H
+@[expose] def egEpochIter : ℕ → H
   | 0 => z₀
   | t + 1 => if ht : t < n then egStep (F (π ⟨t, ht⟩)) g γ (egEpochIter t) else egEpochIter t
 /-- Initial point of `egEpochIter` is `z₀`. -/
@@ -112,12 +122,13 @@ theorem egEpochIter_succ_of_ge {t : ℕ} (ht : n ≤ t) :
     egEpochIter F g γ π z₀ (t.val + 1) = egStep (F (π t)) g γ (egEpochIter F g γ π z₀ t.val) :=
   egEpochIter_succ_of_lt F g γ π z₀ t.isLt
 /-- Extragradient midpoint $z_s^{t+1/2}$ at step `t : Fin n` of an epoch starting at `z₀`. -/
-def egHalfEpochIter (t : Fin n) : H := egHalfStep (F (π t)) g γ (egEpochIter F g γ π z₀ t.val)
+@[expose] def egHalfEpochIter (t : Fin n) : H :=
+  egHalfStep (F (π t)) g γ (egEpochIter F g γ π z₀ t.val)
 /-- Defining formula for `egHalfEpochIter`. -/
 theorem egHalfEpochIter_def (t : Fin n) :
     egHalfEpochIter F g γ π z₀ t = egHalfStep (F (π t)) g γ (egEpochIter F g γ π z₀ t.val) := rfl
 /-- Full single-epoch Extragradient map executing all `n` steps ordered by `π` from `z₀`. -/
-def egEpoch : H := egEpochIter F g γ π z₀ n
+@[expose] def egEpoch : H := egEpochIter F g γ π z₀ n
 /-- Defining formula for `egEpoch`. -/
 theorem egEpoch_def : egEpoch F g γ π z₀ = egEpochIter F g γ π z₀ n := rfl
 end EpochTrace
@@ -135,7 +146,7 @@ section MultiEpochDet
 variable {n : ℕ} (F : Fin n → H → H) (g : H → EReal) (γ : ℝ) (z₀ : H)
 /-- Deterministic multi-epoch Random Reshuffling trajectory along `πs : Fin S → Equiv.Perm (Fin n)`.
 -/
-def rrExtragradDet : (S : ℕ) → (Fin S → Equiv.Perm (Fin n)) → H
+@[expose] def rrExtragradDet : (S : ℕ) → (Fin S → Equiv.Perm (Fin n)) → H
   | 0, _ => z₀
   | S + 1, πs => egEpoch F g γ (πs (Fin.last S)) (rrExtragradDet S (Fin.init πs))
 /-- Zero-epoch `rrExtragradDet` output is `z₀`. -/
@@ -147,7 +158,7 @@ def rrExtragradDet : (S : ℕ) → (Fin S → Equiv.Perm (Fin n)) → H
       egEpoch F g γ (πs (Fin.last S)) (rrExtragradDet F g γ z₀ S (Fin.init πs)) := rfl
 /-- Deterministic Shuffle Once trajectory executing `S` epochs under a single fixed permutation `π`.
 -/
-def soExtragradDet (π : Equiv.Perm (Fin n)) : ℕ → H
+@[expose] def soExtragradDet (π : Equiv.Perm (Fin n)) : ℕ → H
   | 0 => z₀
   | S + 1 => egEpoch F g γ π (soExtragradDet π S)
 /-- Zero-epoch `soExtragradDet` output is `z₀`. -/
@@ -169,7 +180,8 @@ theorem soExtragradDet_eq_rrExtragradDet (π : Equiv.Perm (Fin n)) (S : ℕ) :
   | zero => rfl
   | succ S ih => exact congrArg (egEpoch F g γ π) ih
 /-- Deterministic cyclic Extragradient trajectory using `Equiv.refl (Fin n)` across `S` epochs. -/
-def cyclicExtragradDet (S : ℕ) : H := soExtragradDet F g γ z₀ (Equiv.refl (Fin n)) S
+@[expose] def cyclicExtragradDet (S : ℕ) : H :=
+  soExtragradDet F g γ z₀ (Equiv.refl (Fin n)) S
 /-- Defining formula for `cyclicExtragradDet`. -/
 theorem cyclicExtragradDet_def (S : ℕ) :
     cyclicExtragradDet F g γ z₀ S = soExtragradDet F g γ z₀ (Equiv.refl (Fin n)) S := rfl
@@ -183,7 +195,7 @@ end MultiEpochDet
 
 /-- Total number of component operator evaluations across `S` epochs of length `n` (`2` per step).
 -/
-def egOracleCalls (S n : ℕ) : ℕ := 2 * (S * n)
+@[expose] def egOracleCalls (S n : ℕ) : ℕ := 2 * (S * n)
 /-- Defining formula for `egOracleCalls`. -/
 theorem egOracleCalls_def (S n : ℕ) : egOracleCalls S n = 2 * (S * n) := rfl
 /-- Zero epochs require zero component operator evaluations. -/
@@ -195,7 +207,7 @@ end DeterministicPrimitives
 
 section ShufflingPMF
 /-- Joint `PMF` of `S` independent uniformly random permutations in `Equiv.Perm (Fin n)`. -/
-def rrSamplePMF (n : ℕ) : (S : ℕ) → PMF (Fin S → Equiv.Perm (Fin n))
+@[expose] def rrSamplePMF (n : ℕ) : (S : ℕ) → PMF (Fin S → Equiv.Perm (Fin n))
   | 0 => PMF.pure Fin.elim0
   | S + 1 => (rrSamplePMF n S).bind fun πs ↦ (uniformPermPMF n).map fun π ↦ Fin.snoc πs π
 /-- Zero-epoch sample distribution is `PMF.pure Fin.elim0`. -/
@@ -231,7 +243,7 @@ theorem rrSamplePMF_succ (n S : ℕ) : rrSamplePMF n (S + 1) =
 variable {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
 variable {n : ℕ} (F : Fin n → H → H) (g : H → EReal) (γ : ℝ) (z₀ : H)
 /-- Random Reshuffling Extragradient distribution on `H` after `S` epochs from `z₀`. -/
-def rrExtragradPMF : ℕ → PMF H
+@[expose] def rrExtragradPMF : ℕ → PMF H
   | 0 => PMF.pure z₀
   | S + 1 => (rrExtragradPMF S).bind fun z ↦ (uniformPermPMF n).map fun π ↦ egEpoch F g γ π z
 /-- Zero-epoch `rrExtragradPMF` is `PMF.pure z₀`. -/
@@ -254,7 +266,8 @@ theorem rrExtragradPMF_support_finite (S : ℕ) : (rrExtragradPMF F g γ z₀ S)
   rw [rrExtragradPMF_eq_map_rrSamplePMF, PMF.support_map]; exact (Set.toFinite _).image _
 
 /-- Shuffle Once Extragradient distribution on `H` after `S` epochs from `z₀`. -/
-def soExtragradPMF (S : ℕ) : PMF H := (uniformPermPMF n).map fun π ↦ soExtragradDet F g γ z₀ π S
+@[expose] def soExtragradPMF (S : ℕ) : PMF H :=
+  (uniformPermPMF n).map fun π ↦ soExtragradDet F g γ z₀ π S
 /-- Defining formula for `soExtragradPMF`. -/
 theorem soExtragradPMF_def (S : ℕ) :
     soExtragradPMF F g γ z₀ S = (uniformPermPMF n).map fun π ↦ soExtragradDet F g γ z₀ π S := rfl
@@ -270,7 +283,7 @@ theorem soExtragradPMF_support_finite (S : ℕ) : (soExtragradPMF F g γ z₀ S)
 
 /-- Expected value of `φ : H → ℝ` on the Random Reshuffling Extragradient output after `S` epochs.
 -/
-def rrExtragradExpect (S : ℕ) (φ : H → ℝ) : ℝ :=
+@[expose] def rrExtragradExpect (S : ℕ) (φ : H → ℝ) : ℝ :=
   pmfExpect (rrSamplePMF n S) (fun πs ↦ φ (rrExtragradDet F g γ z₀ S πs))
 /-- Defining formula for `rrExtragradExpect`. -/
 theorem rrExtragradExpect_def (S : ℕ) (φ : H → ℝ) : rrExtragradExpect F g γ z₀ S φ =
@@ -298,7 +311,7 @@ theorem rrExtragradExpect_eq_integral (S : ℕ) [MeasurableSpace (Fin S → Equi
   pmfExpect_eq_integral (rrSamplePMF n S) _
 
 /-- Expected value of `φ : H → ℝ` on the Shuffle Once Extragradient output after `S` epochs. -/
-def soExtragradExpect (S : ℕ) (φ : H → ℝ) : ℝ :=
+@[expose] def soExtragradExpect (S : ℕ) (φ : H → ℝ) : ℝ :=
   pmfExpect (uniformPermPMF n) (fun π ↦ φ (soExtragradDet F g γ z₀ π S))
 /-- Defining formula for `soExtragradExpect`. -/
 theorem soExtragradExpect_def (S : ℕ) (φ : H → ℝ) : soExtragradExpect F g γ z₀ S φ =
@@ -329,7 +342,7 @@ theorem shuffling_unbiased_epoch_start {H : Type*} [NormedAddCommGroup H] [Norme
       (fun π ↦ F (π ⟨0, hn⟩) (egEpochIter F g γ π z₀ 0)) = finiteSumOp F z₀ := by simp
 /-- Two-component strongly monotone, Lipschitz scalar operator family `0 ↦ (z + 1)`,
 `1 ↦ (2 * z - 1)` whose empirical average `(3 / 2) * z` vanishes uniquely at `zStar = 0`. -/
-def biasExampleOp : Fin 2 → ℝ → ℝ
+@[expose] def biasExampleOp : Fin 2 → ℝ → ℝ
   | ⟨0, _⟩ => fun z ↦ z + 1
   | ⟨1, _⟩ => fun z ↦ 2 * z - 1
 /-- Evaluation of `biasExampleOp` on index `0`. -/
@@ -928,7 +941,7 @@ end ConvergenceProof
 /-! ### Stich stepsize tuning and iteration/oracle complexity bounds -/
 section StichComplexity
 /-- Stich stepsize schedule for `T = S * n` total Extragradient iterations. -/
-def stichExtragradStepsize (n : ℕ) (L μ σStar R₀ : ℝ) (T : ℕ) : ℝ :=
+@[expose] def stichExtragradStepsize (n : ℕ) (L μ σStar R₀ : ℝ) (T : ℕ) : ℝ :=
   min (min (1 / (2 * μ * (n : ℝ))) (1 / (6 * L)))
     (2 * Real.log (max 2 (μ ^ 2 * R₀ ^ 2 * (T : ℝ) / (512 * (n : ℝ) ^ 2 * σStar ^ 2))) /
       (μ * (T : ℝ)))
@@ -1134,7 +1147,7 @@ private lemma det_stich_rate (hn : 0 < n) (hS : 0 < S) (hL : IsComponentLipschit
       (stichExtragradStepsize_le_min n L μ σStar R₀ T) z₀ S πs).trans
       (stich_algebraic_bound hn hL_pos hμ_pos hσ_pos hT (norm_nonneg _))
 
-private lemma det_stich_complexity (hn : 0 < n) (hS : 0 < S) {ε : ℝ}
+private lemma det_stich_complexity (hn : 0 < n) {ε : ℝ}
     (hL : IsComponentLipschitz F L) (hμ_pos : 0 < μ) (hμ : IsComponentStronglyMonotone F μ)
     (hσ_pos : 0 < σStar) (hσ : IsBoundedAtSol F zStar σStar)
     (hzStar : IsCompositeVISol (finiteSumOp F) g zStar) (hproper : TauCeti.IsProper g)
@@ -1152,7 +1165,19 @@ private lemma det_stich_complexity (hn : 0 < n) (hS : 0 < S) {ε : ℝ}
     exact hε.le
   · have hL_pos : 0 < L :=
       hμ_pos.trans_le (le_of_isComponentLipschitz_of_isComponentStronglyMonotone hn hL hμ)
-    have hT : 0 < S * n := Nat.mul_pos hS hn
+    have hlog₁ : 0 < Real.log (max 2 (2 * ‖z₀ - zStar‖ ^ 2 / ε)) :=
+      Real.log_pos ((by norm_num : (1 : ℝ) < 2).trans_le (le_max_left _ _))
+    have hlog₂ : 0 < Real.log (max 2 (4 * ‖z₀ - zStar‖ ^ 2 / ε)) :=
+      Real.log_pos ((by norm_num : (1 : ℝ) < 2).trans_le (le_max_left _ _))
+    have hκ : (0 : ℝ) < max (4 * (n : ℝ)) (12 * L / μ) :=
+      (by positivity : (0 : ℝ) < 4 * (n : ℝ)).trans_le (le_max_left _ _)
+    have hSn_pos : 0 < ((S * n : ℕ) : ℝ) := by
+      have hpos : 0 < max (4 * (n : ℝ)) (12 * L / μ) *
+          Real.log (max 2 (2 * ‖z₀ - zStar‖ ^ 2 / ε)) +
+          2048 * (n : ℝ) ^ 2 * σStar ^ 2 *
+            (1 + Real.log (max 2 (4 * ‖z₀ - zStar‖ ^ 2 / ε))) / (μ ^ 2 * ε) := by positivity
+      exact hpos.trans_le hbudget
+    have hT : 0 < S * n := Nat.cast_pos.1 hSn_pos
     exact (rrExtragradDet_norm_sq_le hn hL hμ_pos hμ hσ hzStar hproper hconv hlsc
       (stichExtragradStepsize_pos hn hL_pos hμ_pos hT)
       (stichExtragradStepsize_le_min n L μ σStar ‖z₀ - zStar‖ (S * n)) z₀ S πs).trans
@@ -1193,7 +1218,7 @@ theorem soExtragrad_stich_rate (hn : 0 < n) (hS : 0 < S) (hL : IsComponentLipsch
   exact det_stich_rate hn hS hL hμ_pos hμ hσ_pos hσ hzStar hproper hconv hlsc z₀ (fun _ ↦ π)
 
 /-- Iteration and oracle complexity bound for Random Reshuffling Extragradient. -/
-theorem rrExtragrad_stich_complexity (hn : 0 < n) (hS : 0 < S) {ε : ℝ}
+theorem rrExtragrad_stich_complexity (hn : 0 < n) {ε : ℝ}
     (hL : IsComponentLipschitz F L) (hμ_pos : 0 < μ) (hμ : IsComponentStronglyMonotone F μ)
     (hσ_pos : 0 < σStar) (hσ : IsBoundedAtSol F zStar σStar)
     (hzStar : IsCompositeVISol (finiteSumOp F) g zStar) (hproper : TauCeti.IsProper g)
@@ -1207,11 +1232,11 @@ theorem rrExtragrad_stich_complexity (hn : 0 < n) (hS : 0 < S) {ε : ℝ}
       egOracleCalls S n = 2 * (S * n) := by
   intro γ
   exact ⟨(pmfExpect_mono (rrSamplePMF n S) fun πs ↦
-    det_stich_complexity hn hS hL hμ_pos hμ hσ_pos hσ hzStar hproper hconv hlsc z₀ hε hbudget
+    det_stich_complexity hn hL hμ_pos hμ hσ_pos hσ hzStar hproper hconv hlsc z₀ hε hbudget
       πs).trans_eq (pmfExpect_const _ _), rfl⟩
 
 /-- Iteration and oracle complexity bound for Shuffle Once Extragradient. -/
-theorem soExtragrad_stich_complexity (hn : 0 < n) (hS : 0 < S) {ε : ℝ}
+theorem soExtragrad_stich_complexity (hn : 0 < n) {ε : ℝ}
     (hL : IsComponentLipschitz F L) (hμ_pos : 0 < μ) (hμ : IsComponentStronglyMonotone F μ)
     (hσ_pos : 0 < σStar) (hσ : IsBoundedAtSol F zStar σStar)
     (hzStar : IsCompositeVISol (finiteSumOp F) g zStar) (hproper : TauCeti.IsProper g)
@@ -1226,7 +1251,7 @@ theorem soExtragrad_stich_complexity (hn : 0 < n) (hS : 0 < S) {ε : ℝ}
   intro γ
   refine ⟨(pmfExpect_mono (uniformPermPMF n) fun π ↦ ?_).trans_eq (pmfExpect_const _ _), rfl⟩
   rw [soExtragradDet_eq_rrExtragradDet]
-  exact det_stich_complexity hn hS hL hμ_pos hμ hσ_pos hσ hzStar hproper hconv hlsc z₀ hε
+  exact det_stich_complexity hn hL hμ_pos hμ hσ_pos hσ hzStar hproper hconv hlsc z₀ hε
     hbudget (fun _ ↦ π)
 
 end StichConvergence
@@ -1353,7 +1378,7 @@ of `zStar` with variational residual `(ε / (2 * D)) * ‖u - z₀‖ ^ 2`, and 
 and Shuffle Once achieve `E[‖z_S^n - zMu‖ ^ 2] ≤ ε / 2` under the explicit
 $\widetilde{\mathcal{O}}((n + LD/\varepsilon)\log(D^2/\varepsilon) +
 D^2 n^2 \hat{\sigma}_*^2 / \varepsilon^3)$ iteration budget. -/
-theorem tikhonov_extragrad_complexity {S : ℕ} (hn : 0 < n) (hS : 0 < S) {D ε : ℝ}
+theorem tikhonov_extragrad_complexity {S : ℕ} (hn : 0 < n) {D ε : ℝ}
     (hmono : IsComponentMonotone F) (hL : IsComponentLipschitz F L)
     (hzStar : IsCompositeVISol (finiteSumOp F) g zStar) (hσ : IsBoundedAtSol F zStar σStar)
     (hproper : TauCeti.IsProper g) (hconv : Convex ℝ {p : H × ℝ | g p.1 ≤ p.2})
@@ -1440,10 +1465,10 @@ theorem tikhonov_extragrad_complexity {S : ℕ} (hn : 0 < n) (hS : 0 < S) {D ε 
         rw [Real.sq_sqrt hσHat_sq_pos.le]; simp only [μ]; field_simp [hε.ne', hD_pos.ne']; ring]
       gcongr
     exact (add_le_add ht1 ht2).trans hbudget
-  have hrr := rrExtragrad_stich_complexity hn hS (hL.tikhonovOp hμ_pos.le z₀) hμ_pos
+  have hrr := rrExtragrad_stich_complexity hn (hL.tikhonovOp hμ_pos.le z₀) hμ_pos
     (hmono.isComponentStronglyMonotone_tikhonovOp μ z₀) hσHat_pos hσ_D hzMu hproper hconv hlsc
     z₀ (half_pos hε) hbudget_mu
-  have hso := soExtragrad_stich_complexity hn hS (hL.tikhonovOp hμ_pos.le z₀) hμ_pos
+  have hso := soExtragrad_stich_complexity hn (hL.tikhonovOp hμ_pos.le z₀) hμ_pos
     (hmono.isComponentStronglyMonotone_tikhonovOp μ z₀) hσHat_pos hσ_D hzMu hproper hconv hlsc
     z₀ (half_pos hε) hbudget_mu
   exact ⟨hzMu, hdist_le, hres, hrr.1, hso.1, rfl⟩

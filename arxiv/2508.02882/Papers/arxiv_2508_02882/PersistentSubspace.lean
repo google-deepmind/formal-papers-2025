@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alex Massucco, Davide Murari,
    Carola-Bibiane Schönlieb, "Deep Network Trainability via Persistent Subspace Orthogonality",
-   arXiv:2508.02882 (v1), https://arxiv.org/abs/2508.02882. Original paper copyright (c) 2026
+   arXiv:2508.02882 (v2), https://arxiv.org/abs/2508.02882. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import TauCeti.MeasureTheory.Measure.Haar.InnerProductSpace
 
 Formalization of Section 4 (`\label{se:PSO}`, lines 396–533) of Alex Massucco, Davide Murari,
 and Carola-Bibiane Schönlieb, *Deep Network Trainability via Persistent Subspace Orthogonality*
-(`arXiv:2508.02882v1`), proved under standard Lean axioms.
+(`arXiv:2508.02882v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -61,7 +61,7 @@ and Carola-Bibiane Schönlieb, *Deep Network Trainability via Persistent Subspac
 
 ## Source correspondence
 
-* `mainArxiv_new.tex` (`arXiv:2508.02882v1`), `\label{se:PSO}`:
+* `mainArxiv_new.tex` (`arXiv:2508.02882v2`), `\label{se:PSO}`:
   line 403, Lemma `\ref{lem:first-construction}`, `\eqref{eq:projection}`,
   Lemma `\ref{lem:second-construction}`, Remark 4.4, `\eqref{eq:Wx}`, Definition `\ref{def:pso}`,
   Remark 4.6, Approach 1 (`\label{app1}`, `\eqref{eq:idempotent}`), and Approach 2
@@ -69,7 +69,7 @@ and Carola-Bibiane Schönlieb, *Deep Network Trainability via Persistent Subspac
 
 ## Formalization notes
 
-In `arXiv:2508.02882v1`, Section 4 (`\label{se:PSO}`):
+In `arXiv:2508.02882v2`, Section 4 (`\label{se:PSO}`):
 1. In Approach 1 (`\label{app1}`), when `α = 0` (ReLU) and `L ≥ 2`, inputs with `(Qx)_i < 0`
    map after layer 1 to `(Qx_2)_i = 0`, a ReLU non-differentiability hyperplane; PSO holds on
    `leakyReluActiveDomain Q 0` for `α ∈ (0, 1)` and on `{x | ∀ i, 0 < (Q.toEuclideanLin x) i}` for

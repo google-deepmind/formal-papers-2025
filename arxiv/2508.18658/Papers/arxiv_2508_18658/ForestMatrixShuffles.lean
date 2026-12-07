@@ -58,7 +58,7 @@ quasi-shuffle matrix sets in Lean with standard axioms.
     `IsQuasiShuffleMatrixMatch`, `quasiShuffleMatrices`, `mem_quasiShuffleMatrices_iff`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_18658
 
@@ -270,7 +270,7 @@ termination_by n _ => n
 decreasing_by all_goals omega
 
 /-- Constructive inverse from `ForestRepMatrix X Ω` to `DecoratedForest X Ω`. -/
-def ofForestMatrix {X Ω : Type*} (M : ForestRepMatrix X Ω) : DecoratedForest X Ω :=
+@[expose] def ofForestMatrix {X Ω : Type*} (M : ForestRepMatrix X Ω) : DecoratedForest X Ω :=
   ofForestMatrixN M.2
 
 /-- Definitional unfolding of `ofForestMatrix`. -/
@@ -491,7 +491,7 @@ private theorem ofForestMatrixN_concat_graft {X Ω : Type*} (ω : Ω) {m k : ℕ
 
 /-- Weight-graded equivalence between decorated planar rooted forests of weight `n` and
 `n × (n + 1)` forest-representable matrices `ForestRepMatrixN X Ω n`. -/
-def forestEquivMatrixWeight (X Ω : Type*) (n : ℕ) :
+@[expose] def forestEquivMatrixWeight (X Ω : Type*) (n : ℕ) :
     { F : DecoratedForest X Ω // F.weight = n } ≃ ForestRepMatrixN X Ω n where
   toFun F := (toForestMatrixN F.1).castWeight F.2
   invFun A := ⟨ofForestMatrixN A, weight_ofForestMatrixN A⟩
@@ -508,7 +508,7 @@ def forestEquivMatrixWeight (X Ω : Type*) (n : ℕ) :
 
 /-- Equivalence $F \mapsto M(F)$ between $\mathcal{F}(X, \Omega)$ (`DecoratedForest X Ω`) and
 $\mathcal{FM}(X, \Omega)$ (`ForestRepMatrix X Ω`). -/
-def forestEquivMatrix (X Ω : Type*) : DecoratedForest X Ω ≃ ForestRepMatrix X Ω where
+@[expose] def forestEquivMatrix (X Ω : Type*) : DecoratedForest X Ω ≃ ForestRepMatrix X Ω where
   toFun := toForestMatrix
   invFun := ofForestMatrix
   left_inv := ofForestMatrix_toForestMatrix
@@ -529,7 +529,7 @@ theorem toForestMatrix_bijective (X Ω : Type*) : Function.Bijective (@toForestM
 
 /-- A permutation `σ : Equiv.Perm (Fin (k + l))` is a `(k, l)`-shuffle if it is strictly increasing
 on `Fin.castAdd l` and strictly increasing on `Fin.natAdd k`. -/
-def IsShuffle (k l : ℕ) (σ : Equiv.Perm (Fin (k + l))) : Prop :=
+@[expose] def IsShuffle (k l : ℕ) (σ : Equiv.Perm (Fin (k + l))) : Prop :=
   (StrictMono fun i : Fin k ↦ σ (Fin.castAdd l i)) ∧
     (StrictMono fun j : Fin l ↦ σ (Fin.natAdd k j))
 
@@ -609,14 +609,11 @@ private theorem shuffleFunOfSubset_injective (k l : ℕ) (I : Finset (Fin (k + l
 /-- Reconstructs the unique `(k, l)`-shuffle permutation whose first `k` values form `I`. -/
 noncomputable def shufflePermOfSubset (k l : ℕ) (I : Finset (Fin (k + l)))
     (hI : I.card = k) : Equiv.Perm (Fin (k + l)) :=
+  let hIc : Iᶜ.card = l := by rw [Finset.card_compl, Fintype.card_fin, hI]; omega
   Equiv.ofBijective
     (fun u : Fin (k + l) ↦
-      (Fin.addCases (I.orderEmbOfFin hI)
-        (Iᶜ.orderEmbOfFin (by rw [Finset.card_compl, Fintype.card_fin, hI]; omega)) u :
-        Fin (k + l)))
-    (by
-      have hIc : Iᶜ.card = l := by rw [Finset.card_compl, Fintype.card_fin, hI]; omega
-      exact Finite.injective_iff_bijective.mp (shuffleFunOfSubset_injective k l I hI hIc))
+      (Fin.addCases (I.orderEmbOfFin hI) (Iᶜ.orderEmbOfFin hIc) u : Fin (k + l)))
+    (Finite.injective_iff_bijective.mp (shuffleFunOfSubset_injective k l I hI hIc))
 
 @[simp] private theorem shufflePermOfSubset_castAdd (k l : ℕ) (I : Finset (Fin (k + l)))
     (hI : I.card = k) (i : Fin k) :
@@ -637,7 +634,7 @@ noncomputable def shufflePermOfSubset (k l : ℕ) (I : Finset (Fin (k + l)))
 
 /-- Equivalence between `(k, l)`-shuffles and `k`-element subsets of `Fin (k + l)`, sending `σ` to
 `{σ(0), ..., σ(k - 1)}` and reconstructing `σ` via `Finset.orderEmbOfFin` on `I` and `Iᶜ`. -/
-noncomputable def shuffleEquivPowersetCard (k l : ℕ) :
+@[expose] noncomputable def shuffleEquivPowersetCard (k l : ℕ) :
     { σ : Equiv.Perm (Fin (k + l)) // IsShuffle k l σ } ≃
       { I : Finset (Fin (k + l)) // I.card = k } where
   toFun σ :=
@@ -691,7 +688,7 @@ noncomputable def shuffleEquivPowersetCard (k l : ℕ) :
     Finset.card_univ, Fintype.card_fin]
 
 /-- Shuffle matrix matching condition `C ∈ ℱℳ_σ(A, B)`. -/
-def IsShuffleMatrixMatch {X Ω : Type*} {k l : ℕ} (σ : Equiv.Perm (Fin (k + l)))
+@[expose] def IsShuffleMatrixMatch {X Ω : Type*} {k l : ℕ} (σ : Equiv.Perm (Fin (k + l)))
     (A : ForestRepMatrixN X Ω k) (B : ForestRepMatrixN X Ω l)
     (C : ForestRepMatrixN X Ω (k + l)) : Prop :=
   (∀ i : Fin k, C.1 (σ (Fin.castAdd l i)) 0 = A.1 i 0) ∧
@@ -806,7 +803,7 @@ def shuffleMatrices {X Ω : Type*} {k l : ℕ} (σ : Equiv.Perm (Fin (k + l)))
 
 /-- Predicate asserting that `f : Fin (k + l) → Fin n` is surjective and strictly increasing on
 both `Fin.castAdd l` and `Fin.natAdd k`. -/
-def IsQuasiShuffleMap {k l n : ℕ} (f : Fin (k + l) → Fin n) : Prop :=
+@[expose] def IsQuasiShuffleMap {k l n : ℕ} (f : Fin (k + l) → Fin n) : Prop :=
   Function.Surjective f ∧
     (StrictMono fun i : Fin k ↦ f (Fin.castAdd l i)) ∧
     (StrictMono fun j : Fin l ↦ f (Fin.natAdd k j))
@@ -849,8 +846,8 @@ instance instFintypeQuasiShuffle (k l : ℕ) : Fintype (QuasiShuffle k l) :=
       right_inv := fun ⟨_, _⟩ ↦ rfl }
 
 /-- Embedding of `(k, l)`-shuffles into `QuasiShuffle k l` with target size `k + l`. -/
-def QuasiShuffle.ofShuffle {k l : ℕ} (σ : Equiv.Perm (Fin (k + l))) (hσ : IsShuffle k l σ) :
-    QuasiShuffle k l :=
+@[expose] def QuasiShuffle.ofShuffle {k l : ℕ} (σ : Equiv.Perm (Fin (k + l)))
+    (hσ : IsShuffle k l σ) : QuasiShuffle k l :=
   ⟨k + l, ⟨σ, σ.surjective, hσ.1, hσ.2⟩⟩
 
 /-- A `(k, l)`-quasi-shuffle has target size `σ.1 = k + l` if and only if `σ.2.1` is bijective. -/
@@ -862,7 +859,7 @@ theorem QuasiShuffle.fst_eq_add_iff_bijective {k l : ℕ} (σ : QuasiShuffle k l
 
 /-- Quasi-shuffle matrix matching condition `C ∈ ℱℳ_σ(A, B)` for `σ : QuasiShuffle k l`,
 `A : ForestRepMatrixN X Ω k`, `B : ForestRepMatrixN X Ω l`, and `C : ForestRepMatrixN X Ω σ.1`. -/
-def IsQuasiShuffleMatrixMatch {X Ω : Type*} {k l : ℕ} (σ : QuasiShuffle k l)
+@[expose] def IsQuasiShuffleMatrixMatch {X Ω : Type*} {k l : ℕ} (σ : QuasiShuffle k l)
     (A : ForestRepMatrixN X Ω k) (B : ForestRepMatrixN X Ω l)
     (C : ForestRepMatrixN X Ω σ.1) : Prop :=
   (∀ i : Fin k, C.1 (σ.2.1 (Fin.castAdd l i)) 0 = A.1 i 0) ∧

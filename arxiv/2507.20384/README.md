@@ -1,10 +1,12 @@
 # A polynomial approach to Carlitz's $q$-Bernoulli numbers (`arXiv:2507.20384`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 ### 1. Lower Summation Index in the $q > 1$ Branch of the Jackson Integral
 
-- **Source location**: `A-new-apprach-Carlitz-q-Bernoulli.tex`, Section 1 (line 135), `arXiv:2507.20384v2`.
+- **Source location**: `A-new-apprach-Carlitz-q-Bernoulli.tex`, Section 1 (line 135), `arXiv:2507.20384v1`.
 - **Note**: For $q > 1$, the source writes the Jackson $q$-integral as
   $$\int_a^b f(t)\,d_q t := (q - 1) b \sum_{n=0}^{\infty} q^{-n} f(b q^{-n}) - (q - 1) a \sum_{n=0}^{\infty} q^{-n} f(a q^{-n}),$$
   starting the summation at $n = 0$ rather than $n = 1$ (cf. Kac and Cheung, *Quantum Calculus*, Ch. 19). Re-indexing $n \mapsto n - 1$ shows that this literal $n = 0$ expression equals $\int_{q a}^{q b} f(t)\,d_q t = F(q b) - F(q a)$ (where $D_q F = f$ and $F$ is continuous at $0$) rather than $F(b) - F(a)$ (`paperJacksonIntegralOn_eq_jacksonIntegralOn_mul`).
@@ -18,14 +20,14 @@
 - **Title**: *A polynomial approach to Carlitz's $q$-Bernoulli numbers*
 - **Author(s)**: Mohamed Mouzaia, Bakir Farhi
 - **Copyright**: Copyright © 2025 Mohamed Mouzaia, Bakir Farhi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.20384v2 (`arXiv:2507.20384v2`); arXiv math.NT (2025)
+- **Source**: https://arxiv.org/abs/2507.20384v1 (`arXiv:2507.20384v1`); arXiv math.NT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all definitions, propositions, theorems, corollaries, examples, and remarks in the compiled source `A-new-apprach-Carlitz-q-Bernoulli.tex` (`arXiv:2507.20384v2`, updated 2025-07-29), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside namespace `Papers.arxiv_2507_20384`.
+This formalization covers all definitions, propositions, theorems, corollaries, examples, and remarks in the compiled source `A-new-apprach-Carlitz-q-Bernoulli.tex` (`arXiv:2507.20384v1`, updated 2025-07-29), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside namespace `Papers.arxiv_2507_20384`.
 
 One typographical discrepancy in the source's $q > 1$ branch of the Jackson integral definition (starting the sum at $n = 0$ instead of $n = 1$) is repaired using the standard Kac–Cheung $n = 1$ convention (`jacksonIntegralOn`); see `## Formalization Notes` for details and machine-checked counterexamples.
 

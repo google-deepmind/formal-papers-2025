@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lorenzo Campos Venuti, Jovan Odavić,
    Alioscia Hamma, "Integrability and Chaos via fractal analysis of Spectral Form Factors:
-   Gaussian approximations and exact results", arXiv:2505.05199 (v1),
-   https://arxiv.org/abs/2505.05199v1, DOI: https://doi.org/10.1103/5xw1-x4kh. Original paper
+   Gaussian approximations and exact results", arXiv:2505.05199 (v3),
+   https://arxiv.org/abs/2505.05199v3, DOI: https://doi.org/10.1103/5xw1-x4kh. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Data.Matrix.Mul
 /-!
 # Spectral Form Factor Definitions and Spectral Resolution
 
-Core definitions for the formalization of Campos Venuti, Odavić, and Hamma (`arXiv:2505.05199v1`),
+Core definitions for the formalization of Campos Venuti, Odavić, and Hamma (`arXiv:2505.05199v3`),
 *Integrability and Chaos via fractal analysis of Spectral Form Factors: Gaussian approximations and
 exact results*.
 

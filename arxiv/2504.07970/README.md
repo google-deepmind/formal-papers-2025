@@ -1,13 +1,15 @@
 # Certain Representation of the Rationals With Bounded Partial Quotients
 
-Lean 4 formalization of **Franciszek Kobus**, *Certain Representation of the Rationals With Bounded Partial Quotients* (compiled LaTeX title: *Collatz Representations With Bounded Partial Quotients*), `arXiv:2504.07970v1`.
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Franciszek Kobus**, *Certain Representation of the Rationals With Bounded Partial Quotients* (compiled LaTeX title: *Collatz Representations With Bounded Partial Quotients*), `arXiv:2504.07970v4`.
 
 ## Scope
 
-Every definition, construction, lemma, proposition, theorem, corollary, remark, and numerical example in `main.tex` (`arXiv:2504.07970v1`) is formalized inside `namespace Papers.arxiv_2504_07970` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms and zero `megatheorem` dependencies.
+Every definition, construction, lemma, proposition, theorem, corollary, remark, and numerical example in `main.tex` (`arXiv:2504.07970v4`) is formalized inside `namespace Papers.arxiv_2504_07970` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms and zero `megatheorem` dependencies.
 
 - **Open-conjecture hypotheses**: Remark 4.6 (`FurtherResults.lean`) formalizes both the unconditional equivalence `weakCollatzConjecture_iff_absPeriodicRat` (`Nat.WeakCollatzConjecture ↔ ∀ n : ℕ, Odd n → (IsAbsPeriodicRat (n : ℚ) ↔ n = 1)`) and its corollary `weakCollatz_of_collatzConjecture` using `Nat.WeakCollatzConjecture` (`PaperLib.NumberTheory.Collatz.Cycles`).
-- **Formalization notes**: Mathematical discrepancies in `arXiv:2504.07970v1` (admissibility of $-1/3$ and its preimages, preperiod/period index order, root vertex degree and hypotenuse segments in $P_n$, the upper bound $-1$ vs. $1$ in Hypothesis 3, an omitted $2^{\mathrm{wordSum}(A)}$ factor in Theorem 3.6, non-strict boundary cases in the proof of Theorem 3.8, nonemptiness $A \neq []$ in Theorem 4.2, and same-sign/distinctness conditions in Remark 4.5) are documented in `## Formalization Notes` alongside machine-checked counterexamples and sharp amended theorems.
+- **Formalization notes**: Mathematical discrepancies in `arXiv:2504.07970v4` (admissibility of $-1/3$ and its preimages, preperiod/period index order, root vertex degree and hypotenuse segments in $P_n$, the upper bound $-1$ vs. $1$ in Hypothesis 3, an omitted $2^{\mathrm{wordSum}(A)}$ factor in Theorem 3.6, non-strict boundary cases in the proof of Theorem 3.8, nonemptiness $A \neq []$ in Theorem 4.2, and same-sign/distinctness conditions in Remark 4.5) are documented in `## Formalization Notes` alongside machine-checked counterexamples and sharp amended theorems.
 
 ## Module Map
 
@@ -22,7 +24,7 @@ Every definition, construction, lemma, proposition, theorem, corollary, remark, 
 
 ## Formalization Notes
 
-All line numbers below refer to `main.tex` in `arXiv:2504.07970v1`. Each item is accompanied by a machine-checked counterexample on the paper's canonical carriers and a sharp amended statement.
+All line numbers below refer to `main.tex` in `arXiv:2504.07970v4`. Each item is accompanied by a machine-checked counterexample on the paper's canonical carriers and a sharp amended statement.
 
 1. **Section 2, Remark (`main.tex:83–89`) — Singularity of $3a + 1 = 0$ on $\mathbb{Q}^{\mathrm{odd}}$**
    - **Source statement**: For every $a \in \mathbb{Q}^{\mathrm{odd}}$, the reduced numerator of $3a + 1$ is a nonzero even integer, so $a_1 = v_2(\mathrm{num}(3a+1)) \ge 1$, $B_1 = (3a+1)2^{-a_1} \in \mathbb{Q}^{\mathrm{odd}}$, and by induction $C : \mathbb{Q}^{\mathrm{odd}} \to S^{\mathrm{inf}}$ is total.
@@ -68,8 +70,8 @@ All line numbers below refer to `main.tex` in `arXiv:2504.07970v1`. Each item is
 
 - **Title**: *Certain Representation of the Rationals With Bounded Partial Quotients* (compiled LaTeX title: *Collatz Representations With Bounded Partial Quotients*)
 - **Author**: Franciszek Kobus (Department of Mathematics, University College London)
-- **Source**: `arXiv:2504.07970v1` — <https://arxiv.org/abs/2504.07970>
+- **Source**: `arXiv:2504.07970v4` — <https://arxiv.org/abs/2504.07970>
 - **Copyright**: Copyright © 2026 Franciszek Kobus
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — <https://creativecommons.org/licenses/by/4.0/> (full legal code, including the Section 5 disclaimer of warranties and limitation of liability: <https://creativecommons.org/licenses/by/4.0/legalcode>)
-- **Adaptation Notice**: This directory and `Papers/arxiv-2504.07970.lean` contain an AI-generated Lean 4 formalization and accompanying documentation adapted from the `arXiv:2504.07970v1` preprint. Mathematical definitions, theorems, and proofs were translated into Lean 4 syntax, with minor boundary repairs noted in `## Formalization Notes`.
+- **Adaptation Notice**: This directory and `Papers/arxiv-2504.07970.lean` contain an AI-generated Lean 4 formalization and accompanying documentation adapted from the `arXiv:2504.07970v4` preprint. Mathematical definitions, theorems, and proofs were translated into Lean 4 syntax, with minor boundary repairs noted in `## Formalization Notes`.
 - **Non-Endorsement**: Nothing in this repository implies that Franciszek Kobus or any licensor endorses this adaptation or its use.

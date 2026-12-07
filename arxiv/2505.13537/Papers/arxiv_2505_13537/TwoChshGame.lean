@@ -20,7 +20,7 @@ import TauCeti.Analysis.CStarAlgebra.MatrixOrder
 
 Formalization of the 4-qubit Alice–Bob vs. EPR-pair qubit permutation, tensor-product observable
 lifting, and the 2-CHSH parallel-repetition non-local game from `arXiv:2505.13537v1`
-(Sections II.C.2, IV.B.1, and V.A, Table 1), verified under standard Lean axioms.
+(Sections II.D.2, IV.A, and V.A, Table 1), verified under standard Lean axioms.
 
 ## Main declarations
 
@@ -37,9 +37,9 @@ lifting, and the 2-CHSH parallel-repetition non-local game from `arXiv:2505.1353
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2505.13537v1`, Secs. II.C.2, IV.B.1, V.A):
-  - 2-CHSH Game definition, `\label{def:2-chsh-strategy-score}`, and 2-CHSH Optimal Strategy &
-    Bounds.
+- `main.tex` (`arXiv:2505.13537v1`, Secs. II.D.2, IV.A, V.A):
+  - 2-CHSH Game definition (Definition II.28), General 2-CHSH Strategy & Score (Definition II.29),
+    and 2-CHSH Optimal Strategy & Bounds (Definition II.30, lines 405–432).
   - 4-qubit depolarized 2-CHSH score polynomial (Sec. V.A, Table 1).
 
 ## Formalization notes
@@ -47,7 +47,7 @@ lifting, and the 2-CHSH parallel-repetition non-local game from `arXiv:2505.1353
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_13537
 
@@ -60,7 +60,7 @@ section Permute4Qubit
 
 /-- Involution swapping Alice–Bob qubit grouping `((a₁, a₂), (b₁, b₂))` with EPR-pair qubit
 grouping `((a₁, b₁), (a₂, b₂))`. -/
-def eprToAliceBobEquiv :
+@[expose] def eprToAliceBobEquiv :
     (Fin 2 × Fin 2) × (Fin 2 × Fin 2) ≃ (Fin 2 × Fin 2) × (Fin 2 × Fin 2) where
   toFun p := ((p.1.1, p.2.1), (p.1.2, p.2.2))
   invFun p := ((p.1.1, p.2.1), (p.1.2, p.2.2))
@@ -69,19 +69,20 @@ def eprToAliceBobEquiv :
 
 /-- Pointwise evaluation of `eprToAliceBobEquiv`. -/
 @[simp] theorem eprToAliceBobEquiv_apply (a₁ a₂ b₁ b₂ : Fin 2) :
-    eprToAliceBobEquiv ((a₁, b₁), (a₂, b₂)) = ((a₁, a₂), (b₁, b₂)) := rfl
+    eprToAliceBobEquiv ((a₁, b₁), (a₂, b₂)) = ((a₁, a₂), (b₁, b₂)) := by rfl
 
 /-- `eprToAliceBobEquiv` is an involution (`eprToAliceBobEquiv.symm = eprToAliceBobEquiv`). -/
 @[simp] theorem eprToAliceBobEquiv_symm :
-    eprToAliceBobEquiv.symm = eprToAliceBobEquiv := rfl
+    eprToAliceBobEquiv.symm = eprToAliceBobEquiv := by rfl
 
 /-- Reindex a square `CStarMatrix` along a bijection `e : m ≃ n`. -/
-def reindexCStar {m n : Type*} (e : m ≃ n) (A : CStarMatrix m m ℂ) : CStarMatrix n n ℂ :=
+@[expose] def reindexCStar {m n : Type*} (e : m ≃ n) (A : CStarMatrix m m ℂ) :
+    CStarMatrix n n ℂ :=
   CStarMatrix.ofMatrix (Matrix.reindex e e (CStarMatrix.ofMatrix.symm A))
 
 /-- Entrywise evaluation of `reindexCStar`. -/
 @[simp] theorem reindexCStar_apply {m n : Type*} (e : m ≃ n) (A : CStarMatrix m m ℂ) (i j : n) :
-    reindexCStar e A i j = A (e.symm i) (e.symm j) := rfl
+    reindexCStar e A i j = A (e.symm i) (e.symm j) := by rfl
 
 /-- `reindexCStar e` preserves matrix multiplication. -/
 @[simp] theorem reindexCStar_mul {m n : Type*} [Fintype m] [Fintype n] (e : m ≃ n)
@@ -107,7 +108,7 @@ theorem isDensityMatrix_reindexCStar {m n : Type*} [Fintype m] [Fintype n] (e : 
   exact (CStarMatrix.nonneg_iff_posSemidef.mp hρ.nonneg).submatrix e.symm
 
 /-- Reorder a 4-qubit matrix between EPR-pair order and Alice–Bob order. -/
-def permute4Qubit (A : CStarMatrix ((Fin 2 × Fin 2) × (Fin 2 × Fin 2))
+@[expose] def permute4Qubit (A : CStarMatrix ((Fin 2 × Fin 2) × (Fin 2 × Fin 2))
     ((Fin 2 × Fin 2) × (Fin 2 × Fin 2)) ℂ) :
     CStarMatrix ((Fin 2 × Fin 2) × (Fin 2 × Fin 2))
       ((Fin 2 × Fin 2) × (Fin 2 × Fin 2)) ℂ :=
@@ -117,7 +118,7 @@ def permute4Qubit (A : CStarMatrix ((Fin 2 × Fin 2) × (Fin 2 × Fin 2))
 theorem permute4Qubit_def
     (A : CStarMatrix ((Fin 2 × Fin 2) × (Fin 2 × Fin 2))
       ((Fin 2 × Fin 2) × (Fin 2 × Fin 2)) ℂ) :
-    permute4Qubit A = reindexCStar eprToAliceBobEquiv A := rfl
+    permute4Qubit A = reindexCStar eprToAliceBobEquiv A := by rfl
 
 /-- `permute4Qubit` preserves the density-matrix property. -/
 theorem isDensityMatrix_permute4Qubit
@@ -146,14 +147,14 @@ theorem trace_permute4Qubit_kron_mul_kron
     ← reindexCStar_mul, trace_reindexCStar, kron_mul_kron, trace_kron]
 
 /-- Equivalence `Fin 2 × Fin 2 ≃ Fin 4`. -/
-def fin2ProdEquivFin4 : Fin 2 × Fin 2 ≃ Fin 4 where
+@[expose] def fin2ProdEquivFin4 : Fin 2 × Fin 2 ≃ Fin 4 where
   toFun p := ⟨2 * p.1.1 + p.2.1, by omega⟩
   invFun k := (⟨k.1 / 2, by omega⟩, ⟨k.1 % 2, by omega⟩)
   left_inv p := by rcases p with ⟨⟨i, hi⟩, ⟨j, hj⟩⟩; ext <;> simp <;> omega
   right_inv k := by rcases k with ⟨k, hk⟩; ext; simp; omega
 
 /-- Equivalence `((Fin 2 × Fin 2) × (Fin 2 × Fin 2)) ≃ (Fin 4 × Fin 4)`. -/
-def toFin4ProdEquiv : (Fin 2 × Fin 2) × (Fin 2 × Fin 2) ≃ Fin 4 × Fin 4 :=
+@[expose] def toFin4ProdEquiv : (Fin 2 × Fin 2) × (Fin 2 × Fin 2) ≃ Fin 4 × Fin 4 :=
   Equiv.prodCongr fin2ProdEquivFin4 fin2ProdEquivFin4
 
 /-- Reindex a `QuantumObservable m Ω` along `e : m ≃ n`. -/
@@ -187,13 +188,13 @@ def kronObservable {d₁ d₂ Ω₁ Ω₂ : Type*} [Fintype d₁] [Fintype d₂]
 /-- Pointwise evaluation of `reindexObservable`. -/
 @[simp] theorem reindexObservable_apply {m n Ω : Type*} [Fintype m] [Fintype n] [Fintype Ω]
     [DecidableEq m] [DecidableEq n] (e : m ≃ n) (M : QuantumObservable m Ω) (x : Ω) :
-    reindexObservable e M x = reindexCStar e (M x) := rfl
+    reindexObservable e M x = reindexCStar e (M x) := by rfl
 
 /-- Pointwise evaluation of `kronObservable`. -/
 @[simp] theorem kronObservable_apply {d₁ d₂ Ω₁ Ω₂ : Type*} [Fintype d₁] [Fintype d₂]
     [Fintype Ω₁] [Fintype Ω₂] [DecidableEq d₁] [DecidableEq d₂]
     (M₁ : QuantumObservable d₁ Ω₁) (M₂ : QuantumObservable d₂ Ω₂) (a : Ω₁ × Ω₂) :
-    kronObservable M₁ M₂ a = kron (M₁ a.1) (M₂ a.2) := rfl
+    kronObservable M₁ M₂ a = kron (M₁ a.1) (M₂ a.2) := by rfl
 
 private lemma trace_reindex_toFin4Prod_kron (ρ : CStarMatrix ((Fin 2 × Fin 2) × (Fin 2 × Fin 2))
     ((Fin 2 × Fin 2) × (Fin 2 × Fin 2)) ℂ)
@@ -224,12 +225,12 @@ noncomputable def twoChshGame :
 
 /-- Question probability of `twoChshGame` is uniform `1 / 16`. -/
 @[simp, grind =] theorem twoChshGame_pi (x y : Fin 2 × Fin 2) :
-    twoChshGame.pi x y = 1 / 16 := rfl
+    twoChshGame.pi x y = 1 / 16 := by rfl
 
 /-- Winning predicate of `twoChshGame` is the conjunction of the two constituent CHSH wins. -/
 @[simp, grind =] theorem twoChshGame_win (x y a b : Fin 2 × Fin 2) :
     twoChshGame.win x y a b =
-      (chshGame.win x.1 y.1 a.1 b.1 && chshGame.win x.2 y.2 a.2 b.2) := rfl
+      (chshGame.win x.1 y.1 a.1 b.1 && chshGame.win x.2 y.2 a.2 b.2) := by rfl
 
 private lemma chsh_sign_sum_le_two (f g : Fin 2 → Fin 2) (c : Fin 2) :
     (∑ x : Fin 2, ∑ y : Fin 2, if f x + g y == x * y + c then (1 : ℝ) else -1) ≤ 2 := by
@@ -680,7 +681,7 @@ noncomputable def twoChshOptAlice : (Fin 2 × Fin 2) → QuantumObservable (Fin 
 /-- Pointwise evaluation of `twoChshOptAlice`. -/
 @[simp] theorem twoChshOptAlice_apply (x a : Fin 2 × Fin 2) :
     twoChshOptAlice x a =
-      reindexCStar fin2ProdEquivFin4 (kron (chshOptAlice x.1 a.1) (chshOptAlice x.2 a.2)) := rfl
+      reindexCStar fin2ProdEquivFin4 (kron (chshOptAlice x.1 a.1) (chshOptAlice x.2 a.2)) := by rfl
 
 /-- Bob's optimal product strategy for 2-CHSH on `Fin 4`. -/
 noncomputable def twoChshOptBob : (Fin 2 × Fin 2) → QuantumObservable (Fin 4) (Fin 2 × Fin 2) :=
@@ -690,7 +691,7 @@ noncomputable def twoChshOptBob : (Fin 2 × Fin 2) → QuantumObservable (Fin 4)
 /-- Pointwise evaluation of `twoChshOptBob`. -/
 @[simp] theorem twoChshOptBob_apply (y b : Fin 2 × Fin 2) :
     twoChshOptBob y b =
-      reindexCStar fin2ProdEquivFin4 (kron (chshOptBob y.1 b.1) (chshOptBob y.2 b.2)) := rfl
+      reindexCStar fin2ProdEquivFin4 (kron (chshOptBob y.1 b.1) (chshOptBob y.2 b.2)) := by rfl
 
 private lemma gameScore_twoChsh_prod_state
     {ρ₁ ρ₂ : CStarMatrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ}
@@ -802,7 +803,7 @@ theorem twoChsh_quantumBound : quantumBound twoChshGame = (1 / 2 + Real.sqrt 2 /
 
 /-- 4-qubit depolarized EPR state `ε_η^{4-qubit}(eprState ⊗ eprState)` reindexed into Alice–Bob
 `Fin 4 × Fin 4` coordinates. -/
-noncomputable def twoChshDepolarizedState (η : ℝ) (hη0 : 0 ≤ η) (hη1 : η ≤ 1) :
+@[expose] noncomputable def twoChshDepolarizedState (η : ℝ) (hη0 : 0 ≤ η) (hη1 : η ≤ 1) :
     CStarMatrix (Fin 4 × Fin 4) (Fin 4 × Fin 4) ℂ :=
   reindexCStar toFin4ProdEquiv
     (permute4Qubit (depolarizing4Qubit η hη0 hη1 (kron eprState eprState)))
@@ -811,7 +812,7 @@ noncomputable def twoChshDepolarizedState (η : ℝ) (hη0 : 0 ≤ η) (hη1 : �
 theorem twoChshDepolarizedState_def (η : ℝ) (hη0 : 0 ≤ η) (hη1 : η ≤ 1) :
     twoChshDepolarizedState η hη0 hη1 =
       reindexCStar toFin4ProdEquiv
-        (permute4Qubit (depolarizing4Qubit η hη0 hη1 (kron eprState eprState))) := rfl
+        (permute4Qubit (depolarizing4Qubit η hη0 hη1 (kron eprState eprState))) := by rfl
 
 /-- `twoChshDepolarizedState` is a valid density matrix for every `η ∈ [0, 1]`. -/
 theorem isDensityMatrix_twoChshDepolarizedState {η : ℝ} (hη0 : 0 ≤ η) (hη1 : η ≤ 1) :

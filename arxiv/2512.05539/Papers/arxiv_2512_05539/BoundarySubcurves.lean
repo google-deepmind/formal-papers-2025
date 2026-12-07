@@ -20,7 +20,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # Boundary Subcurves and Cyclic Arc Constancy
 
 Formalization of the cyclic elementary boundary subcurve decomposition and constancy between
-critical radii (`\label{lem:constant number of subcurves}`) from Section 3.1.2 (`prior.tex`) of
+critical radii (Lemma 5) from Section 3.1.2 (`prior.tex`) of
 Mahncke, Ott, Reining, and Wallis, *"Ideal Observer for Segmentation of Dead Leaves Images"*
 (`arXiv:2512.05539v3`), proved under standard Lean axioms.
 
@@ -41,10 +41,10 @@ Mahncke, Ott, Reining, and Wallis, *"Ideal Observer for Segmentation of Dead Lea
 
 ## Source correspondence
 
-* Section 3.1.2 (`prior.tex`): `\label{lem:constant number of subcurves}`.
+* Section 3.1.2 (`prior.tex`): Lemma 5 (`prior.tex:753-765`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_05539
 
@@ -60,7 +60,7 @@ noncomputable def wrapAngleZeroTwoPi (θ : ℝ) : ℝ :=
   θ - (⌊θ / (2 * Real.pi)⌋ : ℝ) * (2 * Real.pi)
 
 lemma wrapAngleZeroTwoPi_def (θ : ℝ) :
-    wrapAngleZeroTwoPi θ = θ - (⌊θ / (2 * Real.pi)⌋ : ℝ) * (2 * Real.pi) := rfl
+    wrapAngleZeroTwoPi θ = θ - (⌊θ / (2 * Real.pi)⌋ : ℝ) * (2 * Real.pi) := by rfl
 
 lemma wrapAngleZeroTwoPi_mem_Ico (θ : ℝ) : wrapAngleZeroTwoPi θ ∈ Set.Ico 0 (2 * Real.pi) := by
   have h2pi : 0 < 2 * Real.pi := Real.two_pi_pos
@@ -100,7 +100,8 @@ noncomputable def activePartners (a : Finset (EuclideanSpace ℝ (Fin 2)))
 
 lemma activePartners_def (a : Finset (EuclideanSpace ℝ (Fin 2)))
     (x : EuclideanSpace ℝ (Fin 2)) (r : ℝ) :
-    activePartners a x r = by classical exact a.filter (fun y ↦ y ≠ x ∧ dist x y < 2 * r) := rfl
+    activePartners a x r =
+      by classical exact a.filter (fun y ↦ y ≠ x ∧ dist x y < 2 * r) := by rfl
 
 @[simp]
 lemma mem_activePartners_iff {a : Finset (EuclideanSpace ℝ (Fin 2))}
@@ -125,7 +126,7 @@ noncomputable def circleInterLabels (a : Finset (EuclideanSpace ℝ (Fin 2)))
 
 lemma circleInterLabels_def (a : Finset (EuclideanSpace ℝ (Fin 2)))
     (x : EuclideanSpace ℝ (Fin 2)) (r : ℝ) :
-    circleInterLabels a x r = activePartners a x r ×ˢ ({true, false} : Finset Bool) := rfl
+    circleInterLabels a x r = activePartners a x r ×ˢ ({true, false} : Finset Bool) := by rfl
 
 @[simp]
 lemma mem_circleInterLabels_iff {a : Finset (EuclideanSpace ℝ (Fin 2))}
@@ -148,7 +149,7 @@ noncomputable def interAngle (x : EuclideanSpace ℝ (Fin 2))
 lemma interAngle_def (x : EuclideanSpace ℝ (Fin 2))
     (l : EuclideanSpace ℝ (Fin 2) × Bool) (r : ℝ) :
     interAngle x l r =
-      if l.2 then circleInterAnglePos x l.1 r else circleInterAngleNeg x l.1 r := rfl
+      if l.2 then circleInterAnglePos x l.1 r else circleInterAngleNeg x l.1 r := by rfl
 
 /-- Intersection point `x_{xy±}(r)` on `Metric.sphere x r` labeled by `(y, isPos)`. -/
 noncomputable def interPoint (x : EuclideanSpace ℝ (Fin 2))
@@ -157,7 +158,7 @@ noncomputable def interPoint (x : EuclideanSpace ℝ (Fin 2))
 
 lemma interPoint_def (x : EuclideanSpace ℝ (Fin 2))
     (l : EuclideanSpace ℝ (Fin 2) × Bool) (r : ℝ) :
-    interPoint x l r = arcPoint x r (interAngle x l r) := rfl
+    interPoint x l r = arcPoint x r (interAngle x l r) := by rfl
 
 lemma continuousOn_interAngle (x : EuclideanSpace ℝ (Fin 2))
     (l : EuclideanSpace ℝ (Fin 2) × Bool) :
@@ -218,7 +219,8 @@ noncomputable def relInterAngle (x : EuclideanSpace ℝ (Fin 2))
 
 lemma relInterAngle_def (x : EuclideanSpace ℝ (Fin 2))
     (l₀ l : EuclideanSpace ℝ (Fin 2) × Bool) (r : ℝ) :
-    relInterAngle x l₀ l r = wrapAngleZeroTwoPi (interAngle x l r - interAngle x l₀ r) := rfl
+    relInterAngle x l₀ l r =
+      wrapAngleZeroTwoPi (interAngle x l r - interAngle x l₀ r) := by rfl
 
 lemma relInterAngle_self (x : EuclideanSpace ℝ (Fin 2))
     (l₀ : EuclideanSpace ℝ (Fin 2) × Bool) (r : ℝ) :
@@ -446,20 +448,20 @@ lemma arcStartAngle_def (a : Finset (EuclideanSpace ℝ (Fin 2)))
     arcStartAngle a x l₀ r k =
       if hk : k < (orderedInterLabels a x l₀ r).length then
         relInterAngle x l₀ ((orderedInterLabels a x l₀ r)[k]'hk) r
-      else 0 := rfl
+      else 0 := by rfl
 
 lemma arcEndAngle_def (a : Finset (EuclideanSpace ℝ (Fin 2)))
     (x : EuclideanSpace ℝ (Fin 2)) (l₀ : EuclideanSpace ℝ (Fin 2) × Bool) (r : ℝ) (k : ℕ) :
     arcEndAngle a x l₀ r k =
       if hk : k + 1 < (orderedInterLabels a x l₀ r).length then
         relInterAngle x l₀ ((orderedInterLabels a x l₀ r)[k + 1]'hk) r
-      else 2 * Real.pi := rfl
+      else 2 * Real.pi := by rfl
 
 lemma arcMidpoint_def (a : Finset (EuclideanSpace ℝ (Fin 2)))
     (x : EuclideanSpace ℝ (Fin 2)) (l₀ : EuclideanSpace ℝ (Fin 2) × Bool) (r : ℝ) (k : ℕ) :
     arcMidpoint a x l₀ r k =
       arcPoint x r
-        (interAngle x l₀ r + (arcStartAngle a x l₀ r k + arcEndAngle a x l₀ r k) / 2) := rfl
+        (interAngle x l₀ r + (arcStartAngle a x l₀ r k + arcEndAngle a x l₀ r k) / 2) := by rfl
 
 lemma arcStartAngle_lt_arcEndAngle {a : Finset (EuclideanSpace ℝ (Fin 2))}
     {x : EuclideanSpace ℝ (Fin 2)} {l₀ : EuclideanSpace ℝ (Fin 2) × Bool} {r : ℝ}
@@ -587,12 +589,12 @@ theorem arcPoint_mem_frontier_possiblePos_iff_arcMidpoint
     · have hne :=
         arcPoint_dist_ne_of_mem_openArc hrMin hlo hhi hdisj hx hr hinj hk hφ_m (hva hyv) hyx
       have hsub : dist (arcMidpoint a x l₀ r k) y - r < 0 :=
-        sub_neg.mpr (lt_of_le_of_ne (hrel.1 y hyv) hne)
+        sub_neg.mpr (lt_of_le_of_ne ((isRelevantPoint_iff.mp hrel).1 y hyv) hne)
       linarith [neg_of_sign_eq_of_neg (hsign_eq y (hva hyv) hyx).symm hsub]
     · have hya := (Finset.mem_sdiff.mp hyav).1
       have hne := arcPoint_dist_ne_of_mem_openArc hrMin hlo hhi hdisj hx hr hinj hk hφ_m hya hyx
       have hsub : 0 < dist (arcMidpoint a x l₀ r k) y - r :=
-        sub_pos.mpr (lt_of_le_of_ne (hrel.2 y hyav) hne.symm)
+        sub_pos.mpr (lt_of_le_of_ne ((isRelevantPoint_iff.mp hrel).2 y hyav) hne.symm)
       linarith [pos_of_sign_eq_of_pos (hsign_eq y hya hyx).symm hsub]
 
 theorem arcPoint_mem_frontier_nonEmptyPos_iff_arcMidpoint
@@ -623,6 +625,36 @@ noncomputable def nonEmptyActiveElementaryArcIndices (a : Finset (EuclideanSpace
   classical
   exact Finset.filter (fun k ↦ IsNonEmptyRelevantPoint a r (arcMidpoint a x l₀ r k))
     (Finset.range (orderedInterLabels a x l₀ r).length)
+
+lemma activeElementaryArcIndices_def (a v : Finset (EuclideanSpace ℝ (Fin 2)))
+    (x : EuclideanSpace ℝ (Fin 2)) (l₀ : EuclideanSpace ℝ (Fin 2) × Bool) (r : ℝ) :
+    activeElementaryArcIndices a v x l₀ r = by
+      classical
+      exact Finset.filter (fun k ↦ IsRelevantPoint a v r (arcMidpoint a x l₀ r k))
+        (Finset.range (orderedInterLabels a x l₀ r).length) := by rfl
+
+lemma mem_activeElementaryArcIndices_iff {a v : Finset (EuclideanSpace ℝ (Fin 2))}
+    {x : EuclideanSpace ℝ (Fin 2)} {l₀ : EuclideanSpace ℝ (Fin 2) × Bool} {r : ℝ} {k : ℕ} :
+    k ∈ activeElementaryArcIndices a v x l₀ r ↔
+      k < (orderedInterLabels a x l₀ r).length ∧
+        IsRelevantPoint a v r (arcMidpoint a x l₀ r k) := by
+  classical
+  simp [activeElementaryArcIndices]
+
+lemma nonEmptyActiveElementaryArcIndices_def (a : Finset (EuclideanSpace ℝ (Fin 2)))
+    (x : EuclideanSpace ℝ (Fin 2)) (l₀ : EuclideanSpace ℝ (Fin 2) × Bool) (r : ℝ) :
+    nonEmptyActiveElementaryArcIndices a x l₀ r = by
+      classical
+      exact Finset.filter (fun k ↦ IsNonEmptyRelevantPoint a r (arcMidpoint a x l₀ r k))
+        (Finset.range (orderedInterLabels a x l₀ r).length) := by rfl
+
+lemma mem_nonEmptyActiveElementaryArcIndices_iff {a : Finset (EuclideanSpace ℝ (Fin 2))}
+    {x : EuclideanSpace ℝ (Fin 2)} {l₀ : EuclideanSpace ℝ (Fin 2) × Bool} {r : ℝ} {k : ℕ} :
+    k ∈ nonEmptyActiveElementaryArcIndices a x l₀ r ↔
+      k < (orderedInterLabels a x l₀ r).length ∧
+        IsNonEmptyRelevantPoint a r (arcMidpoint a x l₀ r k) := by
+  classical
+  simp [nonEmptyActiveElementaryArcIndices]
 
 private lemma continuousOn_arcMidpoint_on_Ioo {a : Finset (EuclideanSpace ℝ (Fin 2))}
     {rMin rMax r_l r_r : ℝ} (hrMin : 0 ≤ rMin) (hlo : rMin ≤ r_l) (hhi : r_r ≤ rMax)
@@ -716,11 +748,13 @@ theorem nonEmptyActiveElementaryArcIndices_const_on_Ioo
   classical
   have h := activeElementaryArcIndices_const_on_Ioo (Finset.empty_subset a)
     hrMin hlo hhi hdisj hx hr₁ hr₂ hl₀
-  ext k; simp only [nonEmptyActiveElementaryArcIndices, Finset.mem_filter, Finset.mem_range]
+  ext k
+  simp only [nonEmptyActiveElementaryArcIndices, Finset.mem_filter, Finset.mem_range,
+    isNonEmptyRelevantPoint_iff]
   have hk := Finset.ext_iff.mp h k
   simp only [activeElementaryArcIndices, Finset.mem_filter, Finset.mem_range,
-    isRelevantPoint_iff, Finset.notMem_empty, false_implies, implies_true, Finset.sdiff_empty,
-    true_and] at hk
+    isRelevantPoint_iff, Finset.notMem_empty, false_implies,
+    implies_true, Finset.sdiff_empty, true_and] at hk
   exact hk
 
 /-- Total number of active elementary boundary subcurves of `possiblePos a v r`. -/
@@ -743,7 +777,7 @@ private lemma choose_eq_of_eq {α : Type*} {s₁ s₂ : Finset α} (hs : s₁ = 
   subst hs; rfl
 
 /-- On `(r_l, r_{l+1}) ⊆ [rMin, rMax]` disjoint from `criticalRadiusSet`,
-`boundarySubcurveCount a v r` is constant (`\label{lem:constant number of subcurves}`). -/
+`boundarySubcurveCount a v r` is constant (Lemma 5). -/
 theorem boundarySubcurveCount_const_on_Ioo
     {a v : Finset (EuclideanSpace ℝ (Fin 2))} (hva : v ⊆ a)
     {rMin rMax r_l r_r : ℝ} (hrMin : 0 ≤ rMin) (hlo : rMin ≤ r_l) (hhi : r_r ≤ rMax)
@@ -769,6 +803,7 @@ theorem boundarySubcurveCount_const_on_Ioo
         (dist_ne_two_mul_on_Ioo hlo hhi hdisj hx hy hyx.symm hr).symm
     have hchar : ∀ r : ℝ, 0 < r → r ∈ Set.Ioo r_l r_r →
         (IsRelevantPoint a v r (arcPoint x r 0) ↔ ∀ y ∈ v, y = x) := fun r hrpos hrI ↦ by
+      rw [isRelevantPoint_iff]
       refine ⟨fun hrel y hyv ↦ by_contra fun hyx ↦ ?_, fun hsub ↦ ⟨fun y hyv ↦ ?_, fun y hyav ↦ ?_⟩⟩
       · have h2r := hgt y (hva hyv) hyx r hrI
         have htri := dist_triangle x (arcPoint x r 0) y

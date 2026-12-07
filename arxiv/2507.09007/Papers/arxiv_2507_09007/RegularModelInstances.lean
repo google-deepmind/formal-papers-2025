@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryan Martin, "Possibilistic inferential
-   models: a review", arXiv:2507.09007, https://arxiv.org/abs/2507.09007, DOI:
-   https://doi.org/10.1080/01621459.2025.2606127. Original paper copyright (c) 2025 the
+   models: a review", arXiv:2507.09007 (v2), https://arxiv.org/abs/2507.09007, DOI:
+   https://doi.org/10.1080/01621459.2025.2606127. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,23 +25,22 @@ Concrete instantiation of the single-observation parametric regularity framework
 (`IsRegularIIDModel` and `HasTwiceDiffLikelihood`) on the multivariate Gaussian location family
 `{N_d(θ, Σ) : θ ∈ ℝ^d}` with positive-definite covariance `Σ`, together with the exact
 finite-sample possibilistic IM contour equality (`gaussianLoc_possibilisticIMContour_eq`) for
-`imreview.tex` (`arXiv:2507.09007`, `\label{SSS:efficiency}`,
-`\label{thm:bvm}`).
+`imreview.tex` (`arXiv:2507.09007v2`, Section 3.3.2, Theorem 3).
 
 ## Main declarations
 
-- `Papers.«arxiv-2507.09007».gaussianLocMeasure`,
-  `Papers.«arxiv-2507.09007».gaussianLocDensity`,
-  `Papers.«arxiv-2507.09007».gaussianLocScore`,
-  `Papers.«arxiv-2507.09007».gaussianLocFisherInfo`
-- `Papers.«arxiv-2507.09007».isRegularIIDModel_gaussianLoc`
-- `Papers.«arxiv-2507.09007».hasTwiceDiffLikelihood_gaussianLoc`
-- `Papers.«arxiv-2507.09007».gaussianLoc_possibilisticIMContour_eq`
+- `Papers.arxiv_2507_09007.gaussianLocMeasure`,
+  `Papers.arxiv_2507_09007.gaussianLocDensity`,
+  `Papers.arxiv_2507_09007.gaussianLocScore`,
+  `Papers.arxiv_2507_09007.gaussianLocFisherInfo`
+- `Papers.arxiv_2507_09007.isRegularIIDModel_gaussianLoc`
+- `Papers.arxiv_2507_09007.hasTwiceDiffLikelihood_gaussianLoc`
+- `Papers.arxiv_2507_09007.gaussianLoc_possibilisticIMContour_eq`
 
 ## Source correspondence
 
-Corresponds to `imreview.tex` (`arXiv:2507.09007`):
-- `\label{SSS:efficiency}`, `\label{thm:bvm}` (`imreview.tex:513-537`): concrete multivariate
+Corresponds to `imreview.tex` (`arXiv:2507.09007v2`):
+- Section 3.3.2, Theorem 3 (`imreview.tex:509-532`): concrete multivariate
   Gaussian location model satisfying both `IsRegularIIDModel` and `HasTwiceDiffLikelihood`, and
   exact finite-sample agreement between the relative-likelihood possibilistic IM contour and the
   sample-mean Gaussian possibility contour.

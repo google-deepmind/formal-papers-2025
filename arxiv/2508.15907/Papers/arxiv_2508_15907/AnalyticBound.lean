@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arka Adhikari, Joscha Henheik, Marius Lemm,
    Tom Wessel, "Uniform-in-temperature locality estimates for weakly interacting quantum
-   systems", arXiv:2508.15907 (v1), https://arxiv.org/abs/2508.15907v1. Original paper copyright
+   systems", arXiv:2508.15907 (v2), https://arxiv.org/abs/2508.15907v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ Inclusion-exclusion expansions of `exp(-β H_Λ)` and `exp(-β (H_Λ + W))` into
 semigroup norm bounds via quadratic forms, Yarotsky's multivariate Schwarz lemma on polydisks,
 operator-norm bounds for `T_op` (`lem:TInorm`) and `T_tilde_op` (`lem:LPPL-TInorm`), and
 trace-norm bounds for cluster weights, matching Sections 3.2, 3.3, 3.5, and 4.1 of
-`arXiv:2508.15907v1`.
+`arXiv:2508.15907v2`.
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ trace-norm bounds for cluster weights, matching Sections 3.2, 3.3, 3.5, and 4.1 
 
 ## Source correspondence
 
-Formalizes `arXiv:2508.15907v1`:
+Formalizes `arXiv:2508.15907v2`:
 * `sec:analytic` (inclusion-exclusion decomposition and `lem:TInorm`);
 * `sec:cluster` (Gibbs numerator cluster expansion over `Z0`);
 * `sec:pfmain` (trace-norm bound for unperturbed cluster weights);

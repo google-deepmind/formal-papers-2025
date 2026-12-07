@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2502.20716"
-  description: "Lean 4 formalization of \"Study of weaving frames in Krein spaces\" (arXiv:2502.20716)."
+  description: "Lean 4 formalization of \"Study of weaving frames in Krein spaces\" (arXiv:2502.20716v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -49,9 +49,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

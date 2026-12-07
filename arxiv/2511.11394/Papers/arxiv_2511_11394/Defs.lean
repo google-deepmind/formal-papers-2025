@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bruno Mera, Tomoki Ozawa, "Relaxation
-   toward an Ideal Chern Band through Coupling to a Markovian Bath", arXiv:2511.11394 (v1),
+   toward an Ideal Chern Band through Coupling to a Markovian Bath", arXiv:2511.11394 (v2),
    https://arxiv.org/abs/2511.11394, DOI: https://doi.org/10.1103/d766-sns5. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ public import TauCeti.LinearAlgebra.Matrix.Pauli
 # Definitions for Metriplectic Hartree-Fock Flow and Ideal Chern Band Relaxation
 
 This module defines the core mathematical objects of Bruno Mera and Tomoki Ozawa,
-*Relaxation toward an Ideal Chern Band through Coupling to a Markovian Bath* (`arXiv:2511.11394v1`):
+*Relaxation toward an Ideal Chern Band through Coupling to a Markovian Bath* (`arXiv:2511.11394v2`):
 
 1. **Slater projectors and Grassmannian tangent projection**: matrix commutator $[A, B]$,
    double-commutator tangent projection $\Pi_P(X) = [P, [P, X]]$, complementary projector

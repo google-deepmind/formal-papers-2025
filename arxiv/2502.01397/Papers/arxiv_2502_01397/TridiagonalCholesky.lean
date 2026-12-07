@@ -25,7 +25,7 @@ import Mathlib.Topology.Algebra.Order.Field
 /-!
 # Non-Locality of Bidiagonal Cholesky Factorization for Tridiagonal SPD Matrices
 
-Formalizes Section 2.1 of Trifonov, Muravleva, and Oseledets (`arXiv:2502.01397v1`):
+Formalizes Section 2.1 of Trifonov, Muravleva, and Oseledets (`arXiv:2502.01397v3`):
 1. Every tridiagonal symmetric positive definite `n × n` real matrix admits a lower bidiagonal
    Cholesky factorization `A = L * Lᵀ`, instantiated in particular on the 1D discrete Dirichlet
    Laplacian `Matrix.poissonTridiag n` (`gnn_benchmark.tex:153–163`).

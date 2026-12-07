@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sezen Ece Kayacık, Beste Basciftci, Albert
    H. Schrotenboer, Iris F. A. Vis, Evrim Ursavas, "Hydrogen Network Expansion Planning
-   considering the Chicken-and-egg Dilemma and Market Uncertainty", arXiv:2501.03744 (v1),
+   considering the Chicken-and-egg Dilemma and Market Uncertainty", arXiv:2501.03744 (v2),
    https://arxiv.org/abs/2501.03744. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,8 +15,8 @@ public import Papers.arxiv_2501_03744.Reformulations
 /-!
 # Classical and Accelerated Column-and-Constraint Generation Algorithms
 
-This module formalizes Sections 3 and 3.1 (and Remark 2) of `arXiv:2501.03744v1` under standard
-Lean axioms, building on `Papers.arxiv-2501.03744.Reformulations`:
+This module formalizes Sections 3 and 3.1 (and Remark 2) of `arXiv:2501.03744v2` under standard
+Lean axioms, building on `Papers.arxiv_2501_03744.Reformulations`:
 
 1. **Classical C&CG decomposition (Section 3, `(MP)` and `(SP)`)**:
    - `IsCCGMasterFeasible`, `ccgMaster_lower_bound`, `ccgMaster_le_robustObjective`,
@@ -62,19 +62,18 @@ Lean axioms, building on `Papers.arxiv-2501.03744.Reformulations`:
 
 ## Source correspondence
 
-Corresponds to `arXiv:2501.03744v1`:
-- Section 3: `(19)` `(MP)` (`\eqref{Master: obj}`–`\eqref{Master:
-  cut}`), `(20)` `(SP)` (`\eqref{SP:CCGA}`).
-- Section 3.1: `(21)` `\eqref{eq:Relative gap}`, multi-cut constraint `(22)`, Algorithm 1
-  (`\label{step_1}`–`\label{step_2}`), Remark 2 `(23)` (`\eqref{SP:Discrete}`).
+Corresponds to `arXiv:2501.03744v2`:
+- Section 3: `(19)` `(MP)` (`(19a)`–`(19b)`), `(20)` `(SP)`.
+- Section 3.1: `(21)` (`dynamicRelGap`), multi-cut constraint `(22)`, Algorithm 1 (steps 10–13),
+  Remark 2 `(23)` (`discreteCCGSubproblemVal`).
 
 ## Formalization Notes
 
 See `README.md#formalization-notes` regarding scenario-indexed recourse variables `(h^k, z^k,
-v^k)` and bipartite flow conservation in `(MP)` ((19)) and multi-cut constraint (22).
+v^k)` and bipartite flow conservation in `(MP)` (`(19)`) and multi-cut constraint `(22)`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set
 open scoped BigOperators Matrix
@@ -114,7 +113,7 @@ lemma isCCGMasterFeasible_def {Supply Port Demand Idx : Type*}
       (∀ j t, 0 ≤ β₁ j t ∧ β₁ j t ≤ validBetaBound P t) ∧
       (∀ j t, 0 ≤ β₂ j t ∧ β₂ j t ≤ validBetaBound P t) ∧
       IsMcCormickFeasible (validBetaBoundFn P) (validBetaBoundFn P) x β₁ β₂ Φ₁ Φ₂ ∧
-      IsDiscreteRecourseFeasible P S' ξ_S y α β₁ β₂ h z v) := rfl
+      IsDiscreteRecourseFeasible P S' ξ_S y α β₁ β₂ h z v) := by rfl
 
 @[simp, grind =]
 lemma isCCGMasterFeasible_iff {Supply Port Demand Idx : Type*}
@@ -146,7 +145,9 @@ theorem isCCGMasterFeasible_mono {Supply Port Demand Idx : Type*}
     {v : Idx → Port → Fin T → ℝ}
     (hf : IsCCGMasterFeasible P S₂ ξ_S x y α β₁ β₂ Φ₁ Φ₂ h z v) :
     IsCCGMasterFeasible P S₁ ξ_S x y α β₁ β₂ Φ₁ Φ₂ h z v :=
-  ⟨hf.1, hf.2.1, hf.2.2.1, hf.2.2.2.1, fun k hk ↦ hf.2.2.2.2 k (hsub hk)⟩
+  ⟨hf.1, hf.2.1, hf.2.2.1, hf.2.2.2.1,
+    isDiscreteRecourseFeasible_iff.mpr fun k hk ↦
+      isDiscreteRecourseFeasible_iff.mp hf.2.2.2.2 k (hsub hk)⟩
 
 lemma exists_ccg_dual_witness {Supply Port Demand : Type*}
     [Fintype Supply] [Fintype Port] [Fintype Demand] [Nonempty Port] {T : ℕ}
@@ -163,14 +164,18 @@ lemma exists_ccg_dual_witness {Supply Port Demand : Type*}
         robustObjective P (fun x _ ↦ unboundedLocMoment barMu lamL x) x y := by
   obtain ⟨α, β₁, β₂, hdual, hbd, heq_dual⟩ :=
     exists_momentDualObjective_eq_worstCaseExpectedCost hP hfeas.y_nonneg hne
+  rcases isMomentDualFeasible_iff.mp hdual with ⟨hdual1, hdual2, _⟩
   let Φ₁ : Supply → Demand → Fin T → ℝ := fun i j t ↦ x i t * β₁ j t
   let Φ₂ : Supply → Demand → Fin T → ℝ := fun i j t ↦ x i t * β₂ j t
-  have hb1 : ∀ j t, 0 ≤ β₁ j t ∧ β₁ j t ≤ validBetaBound P t := fun j t ↦ ⟨hdual.1 j t, (hbd j t).1⟩
+  have hb1 : ∀ j t, 0 ≤ β₁ j t ∧ β₁ j t ≤ validBetaBound P t :=
+    fun j t ↦ ⟨hdual1 j t, (hbd j t).1⟩
   have hb2 : ∀ j t, 0 ≤ β₂ j t ∧ β₂ j t ≤ validBetaBound P t :=
-    fun j t ↦ ⟨hdual.2.1 j t, (hbd j t).2⟩
+    fun j t ↦ ⟨hdual2 j t, (hbd j t).2⟩
   have hmc : IsMcCormickFeasible (validBetaBoundFn P) (validBetaBoundFn P) x β₁ β₂ Φ₁ Φ₂ :=
-    exists_isMcCormickFeasible_eq hfeas.x_isBinary (fun j t ↦ (hb1 j t).1)
-      (fun j t ↦ (hb1 j t).2) (fun j t ↦ (hb2 j t).1) (fun j t ↦ (hb2 j t).2)
+    exists_isMcCormickFeasible_eq
+      (βbar₁ := validBetaBoundFn P) (βbar₂ := validBetaBoundFn P) hfeas.x_isBinary
+      (fun j t ↦ (hb1 j t).1) (fun j t ↦ (validBetaBoundFn_apply P j t).symm ▸ (hb1 j t).2)
+      (fun j t ↦ (hb2 j t).1) (fun j t ↦ (validBetaBoundFn_apply P j t).symm ▸ (hb2 j t).2)
   refine ⟨α, β₁, β₂, Φ₁, Φ₂, hdual, hb1, hb2, hmc, ?_⟩
   rw [locationReformulationObj_eq_momentDualObjective P barMu lamL hfeas.x_isBinary hmc,
     heq_dual, robustObjective_apply]
@@ -197,7 +202,7 @@ theorem ccgMaster_lower_bound {Supply Port Demand Idx : Type*}
   obtain ⟨α, β₁, β₂, Φ₁, Φ₂, hdual, hb1, hb2, hmc, hobj_eq⟩ :=
     exists_ccg_dual_witness hP barMu lamL hfeas hne
   have hξ_nn : ∀ k ∈ S', ∀ j t, 0 ≤ ξ_S k j t :=
-    fun k hk j t ↦ (hP.demandLow_nonneg j t).trans (hS'_supp k hk j t).1
+    fun k hk j t ↦ (hP.demandLow_nonneg j t).trans (mem_demandSupport_iff.mp (hS'_supp k hk) j t).1
   have hex : ∀ k : Idx, ∃ q : SubproblemFlowTuple Supply Port Demand T,
       k ∈ S' → IsSubproblemFeasible y (ξ_S k) q.1 q.2.1 q.2.2 ∧
         subproblemObj P (ξ_S k) q.1 q.2.1 q.2.2 ≤
@@ -205,11 +210,12 @@ theorem ccgMaster_lower_bound {Supply Port Demand Idx : Type*}
     by_cases hk : k ∈ S'
     · obtain ⟨hk_h, hk_z, hk_v, hf_k, heq_k⟩ :=
         exists_feasible_recourseValue_eq P hfeas.y_nonneg (hξ_nn k hk)
-      exact ⟨(hk_h, hk_z, hk_v), fun _ ↦ ⟨hf_k, heq_k.le.trans (hdual.2.2 (ξ_S k) (hS'_supp k hk))⟩⟩
+      have hcut_k := (isMomentDualFeasible_iff.mp hdual).2.2 (ξ_S k) (hS'_supp k hk)
+      exact ⟨(hk_h, hk_z, hk_v), fun _ ↦ ⟨hf_k, heq_k.le.trans hcut_k⟩⟩
     · exact ⟨(0, 0, 0), fun hk' ↦ absurd hk' hk⟩
   choose q hq using hex
   exact ⟨α, β₁, β₂, Φ₁, Φ₂, fun k ↦ (q k).1, fun k ↦ (q k).2.1, fun k ↦ (q k).2.2,
-    ⟨hfeas, hb1, hb2, hmc, fun k hk ↦ hq k hk⟩, hobj_eq⟩
+    ⟨hfeas, hb1, hb2, hmc, isDiscreteRecourseFeasible_iff.mpr fun k hk ↦ hq k hk⟩, hobj_eq⟩
 
 /-- Any value `z_MP` lower-bounding all C&CG master-feasible points over `S'` satisfies
 `z_MP ≤ robustObjective ... x' y'` for every first-stage feasible `(x', y')` with nonempty
@@ -251,7 +257,7 @@ lemma ccgSubproblemVal_def {Supply Port Demand : Type*}
         ∃ h z v ν τ η ψ κ₁ κ₂ κ₃ κ₄ κ₅,
           IsKKTLinearFeasible P y ξ (validKKTBigM P) h z v ν τ η ψ κ₁ κ₂ κ₃ κ₄ κ₅ ∧
           val = kktSubproblemVal P ξ h z v -
-            ∑ t : Fin T, ∑ j : Demand, (β₁ j t - β₂ j t) * ξ j t} := rfl
+            ∑ t : Fin T, ∑ j : Demand, (β₁ j t - β₂ j t) * ξ j t} := by rfl
 
 private lemma continuousOn_ccgDualObj {Supply Port Demand : Type*}
     [Fintype Supply] [Fintype Port] [Fintype Demand] [Nonempty Port] {T : ℕ}
@@ -273,7 +279,7 @@ private lemma exists_mem_demandSupport_isMaxOn_recourse {Supply Port Demand : Ty
       IsMaxOn (fun ξ ↦ recourseValue P y ξ -
         ∑ t : Fin T, ∑ j : Demand, (β₁ j t - β₂ j t) * ξ j t) (demandSupport P) ξ_star := by
   have hsub : demandSupport P ⊆ {ξ : Demand → Fin T → ℝ | ∀ j t, 0 ≤ ξ j t} :=
-    fun ξ hξ j t ↦ (hP.demandLow_nonneg j t).trans (hξ j t).1
+    fun ξ hξ j t ↦ (hP.demandLow_nonneg j t).trans (mem_demandSupport_iff.mp hξ j t).1
   obtain ⟨ξ₀, hξ₀⟩ := demandSupport_nonempty hP.demandLow_le_demandHigh
   exact (isCompact_demandSupport P).exists_isMaxOn ⟨ξ₀, hξ₀⟩
     ((continuousOn_ccgDualObj P hy β₁ β₂).mono hsub)
@@ -294,9 +300,9 @@ theorem ccgSubproblemVal_eq_sSup_recourse {Supply Port Demand : Type*}
   let M_val : ℝ :=
     recourseValue P y ξ_star - ∑ t : Fin T, ∑ j : Demand, (β₁ j t - β₂ j t) * ξ_star j t
   have hξ_star_nn : ∀ j t, 0 ≤ ξ_star j t :=
-    fun j t ↦ (hP.demandLow_nonneg j t).trans (hξ_star_mem j t).1
+    fun j t ↦ (hP.demandLow_nonneg j t).trans (mem_demandSupport_iff.mp hξ_star_mem j t).1
   have hξ_star_hi : ∀ j t, ξ_star j t ≤ P.demandHigh j t :=
-    fun j t ↦ (hξ_star_mem j t).2
+    fun j t ↦ (mem_demandSupport_iff.mp hξ_star_mem j t).2
   choose ht zt vt νt τt ηt ψt κ₁ κ₂ κ₃ κ₄ κ₅ h_spec using fun t : Fin T ↦
     exists_isPeriodKKTLinearFeasible_eq_periodRecourseValue hP hy hy_cap t
       (fun j ↦ hξ_star_nn j t) (fun j ↦ hξ_star_hi j t)
@@ -304,7 +310,8 @@ theorem ccgSubproblemVal_eq_sSup_recourse {Supply Port Demand : Type*}
       (fun i t ↦ ht t i) (fun a b t ↦ zt t a b) (fun p t ↦ vt t p)
       (fun i t ↦ νt t i) (fun i t ↦ τt t i) (fun p t ↦ ηt t p) (fun j t ↦ ψt t j)
       (fun i t ↦ κ₁ t i) (fun i t ↦ κ₂ t i) (fun p t ↦ κ₃ t p)
-      (fun i j t ↦ κ₄ t i j) (fun p j t ↦ κ₅ t p j) := fun t ↦ (h_spec t).1
+      (fun i j t ↦ κ₄ t i j) (fun p j t ↦ κ₅ t p j) :=
+    isKKTLinearFeasible_iff.mpr fun t ↦ (h_spec t).1
   have heq_star : kktSubproblemVal P ξ_star (fun i t ↦ ht t i) (fun a b t ↦ zt t a b)
       (fun p t ↦ vt t p) = recourseValue P y ξ_star := by
     rw [kktSubproblemVal_def, subproblemObj_eq_sum_periodSubproblemObj,
@@ -318,13 +325,15 @@ theorem ccgSubproblemVal_eq_sSup_recourse {Supply Port Demand : Type*}
     refine ⟨⟨ξ_star, hξ_star_mem, _, _, _, _, _, _, _, _, _, _, _, _, hlin_star, ?_⟩, ?_⟩
     · simp only [M_val, heq_star]
     · rintro _ ⟨ξ, hξ, h, z, v, ν, τ, η, ψ, κ₁, κ₂, κ₃, κ₄, κ₅, hlin, rfl⟩
-      have hξ_nn : ∀ j t, 0 ≤ ξ j t := fun j t ↦ (hP.demandLow_nonneg j t).trans (hξ j t).1
+      have hξ_nn : ∀ j t, 0 ≤ ξ j t :=
+        fun j t ↦ (hP.demandLow_nonneg j t).trans (mem_demandSupport_iff.mp hξ j t).1
       have hkkt_eq : kktSubproblemVal P ξ h z v = recourseValue P y ξ := by
         rw [kktSubproblemVal_def, subproblemObj_eq_sum_periodSubproblemObj,
           recourseValue_eq_sum_periodRecourseValue P hy hξ_nn]
         exact Finset.sum_congr rfl fun t _ ↦
           periodSubproblemObj_eq_periodRecourseValue_of_isPeriodKKTExactFeasible
-            (isPeriodKKTExactFeasible_of_isPeriodKKTLinearFeasible (hlin t))
+            (isPeriodKKTExactFeasible_of_isPeriodKKTLinearFeasible
+              (isKKTLinearFeasible_iff.mp hlin t))
       rw [hkkt_eq]
       exact isMaxOn_iff.mp hξ_star_max ξ hξ
   have hG2 : IsGreatest ((fun ξ ↦ recourseValue P y ξ -
@@ -347,7 +356,7 @@ theorem exists_mem_demandSupport_eq_ccgSubproblemVal {Supply Port Demand : Type*
           ccgSubproblemVal P y β₁ β₂ := by
   obtain ⟨ξ_star, hξ_star_mem, hmax⟩ := exists_mem_demandSupport_isMaxOn_recourse hP hy β₁ β₂
   have hsub : demandSupport P ⊆ {ξ : Demand → Fin T → ℝ | ∀ j t, 0 ≤ ξ j t} :=
-    fun ξ hξ j t ↦ (hP.demandLow_nonneg j t).trans (hξ j t).1
+    fun ξ hξ j t ↦ (hP.demandLow_nonneg j t).trans (mem_demandSupport_iff.mp hξ j t).1
   have hbdd := (isCompact_demandSupport P).bddAbove_image
     ((continuousOn_ccgDualObj P hy β₁ β₂).mono hsub)
   have hG : IsGreatest ((fun ξ ↦ recourseValue P y ξ -
@@ -378,7 +387,7 @@ lemma ccgCandidateUB_def {Supply Port Demand : Type*}
     (x y : Supply → Fin T → ℝ) (β₁ β₂ : Demand → Fin T → ℝ)
     (Φ₁ Φ₂ : Supply → Demand → Fin T → ℝ) :
     ccgCandidateUB P barMu lamL x y β₁ β₂ Φ₁ Φ₂ =
-      locationReformulationObj P barMu lamL x y (ccgSubproblemVal P y β₁ β₂) β₁ β₂ Φ₁ Φ₂ := rfl
+      locationReformulationObj P barMu lamL x y (ccgSubproblemVal P y β₁ β₂) β₁ β₂ Φ₁ Φ₂ := by rfl
 
 /-- C&CG upper-bound validity: for any first-stage feasible `(x, y)` and McCormick-feasible
 `(β₁, β₂, Φ₁, Φ₂)`, `ccgCandidateUB` upper-bounds `robustObjective` at `(x, y)`. -/
@@ -399,7 +408,7 @@ theorem robustObjective_le_ccgCandidateUB {Supply Port Demand : Type*}
   obtain ⟨_, _, _, hle⟩ :=
     exists_mem_demandSupport_eq_ccgSubproblemVal hP hfeas.y_nonneg hy_cap β₁ β₂
   have hdual : IsMomentDualFeasible P y (ccgSubproblemVal P y β₁ β₂) β₁ β₂ :=
-    ⟨hβ₁, hβ₂, fun ξ hξ ↦ by linarith [hle ξ hξ]⟩
+    isMomentDualFeasible_iff.mpr ⟨hβ₁, hβ₂, fun ξ hξ ↦ by linarith [hle ξ hξ]⟩
   have hweak := worstCaseExpectedCost_le_momentDualObjective hP hfeas.y_nonneg hne hdual
   rw [ccgCandidateUB_def,
     locationReformulationObj_eq_momentDualObjective P barMu lamL hfeas.x_isBinary hmc,
@@ -430,7 +439,7 @@ theorem isRobustOptimal_of_ccg_zero_gap {Supply Port Demand Idx : Type*}
     (hgap : ccgCandidateUB P barMu lamL x y β₁ β₂ Φ₁ Φ₂ ≤
       locationReformulationObj P barMu lamL x y α β₁ β₂ Φ₁ Φ₂) :
     IsRobustOptimal P (fun x _ ↦ unboundedLocMoment barMu lamL x) x y := by
-  refine ⟨hmp.1, fun x' y' hfeas' ↦ ?_⟩
+  refine isRobustOptimal_iff.mpr ⟨hmp.1, fun x' y' hfeas' ↦ ?_⟩
   have hub := robustObjective_le_ccgCandidateUB hP barMu lamL hmp.1
     (fun j t ↦ (hmp.2.1 j t).1) (fun j t ↦ (hmp.2.2.1 j t).1) hmp.2.2.2.1 (h_ne x y hmp.1)
   have hlb := ccgMaster_le_robustObjective hP S' ξ_S hS'_supp barMu lamL
@@ -446,7 +455,7 @@ noncomputable def dynamicRelGap (δ_i δ_f f_pct LB UB : ℝ) : ℝ :=
   max (min δ_i (f_pct * ((UB - LB) / UB))) δ_f
 
 lemma dynamicRelGap_def (δ_i δ_f f_pct LB UB : ℝ) :
-    dynamicRelGap δ_i δ_f f_pct LB UB = max (min δ_i (f_pct * ((UB - LB) / UB))) δ_f := rfl
+    dynamicRelGap δ_i δ_f f_pct LB UB = max (min δ_i (f_pct * ((UB - LB) / UB))) δ_f := by rfl
 
 /-- When `δ_f ≤ δ_i`, `dynamicRelGap δ_i δ_f f_pct LB UB` lies between `δ_f` and `δ_i`. -/
 theorem dynamicRelGap_mem_Icc {δ_i δ_f f_pct LB UB : ℝ} (h : δ_f ≤ δ_i) :
@@ -503,7 +512,7 @@ lemma ccgPeriodSubproblemVal_def {Supply Port Demand : Type*}
     ccgPeriodSubproblemVal P y β₁ β₂ t =
       sSup ((fun ξ_t : Demand → ℝ ↦
         periodRecourseValue P y ξ_t t - ∑ j : Demand, (β₁ j t - β₂ j t) * ξ_t j) ''
-        Set.pi Set.univ fun j ↦ Set.Icc (P.demandLow j t) (P.demandHigh j t)) := rfl
+        Set.pi Set.univ fun j ↦ Set.Icc (P.demandLow j t) (P.demandHigh j t)) := by rfl
 
 private lemma continuousOn_periodRecourseValue_fixed_y {Supply Port Demand : Type*}
     [Fintype Supply] [Fintype Port] [Fintype Demand] [Nonempty Port] {T : ℕ}
@@ -618,13 +627,14 @@ theorem ccgSubproblemVal_eq_sum_period {Supply Port Demand : Type*}
   choose ξ_t hξ_t_spec using fun t : Fin T ↦
     exists_mem_periodBox_eq_ccgPeriodSubproblemVal hP hy β₁ β₂ t
   let ξ_full : Demand → Fin T → ℝ := fun j t ↦ ξ_t t j
-  have hξ_full_mem : ξ_full ∈ demandSupport P := fun j t ↦ (hξ_t_spec t).1 j trivial
+  have hξ_full_mem : ξ_full ∈ demandSupport P :=
+    mem_demandSupport_iff.mpr fun j t ↦ (hξ_t_spec t).1 j trivial
   have hξ_full_nn : ∀ j t, 0 ≤ ξ_full j t :=
-    fun j t ↦ (hP.demandLow_nonneg j t).trans (hξ_full_mem j t).1
+    fun j t ↦ (hP.demandLow_nonneg j t).trans (mem_demandSupport_iff.mp hξ_full_mem j t).1
   obtain ⟨ξ_star, hξ_star_mem, hξ_star_eq, hξ_star_le⟩ :=
     exists_mem_demandSupport_eq_ccgSubproblemVal hP hy hy_cap β₁ β₂
   have hξ_star_nn : ∀ j t, 0 ≤ ξ_star j t :=
-    fun j t ↦ (hP.demandLow_nonneg j t).trans (hξ_star_mem j t).1
+    fun j t ↦ (hP.demandLow_nonneg j t).trans (mem_demandSupport_iff.mp hξ_star_mem j t).1
   have hge : ∑ t : Fin T, ccgPeriodSubproblemVal P y β₁ β₂ t ≤ ccgSubproblemVal P y β₁ β₂ := by
     calc ∑ t : Fin T, ccgPeriodSubproblemVal P y β₁ β₂ t
         = ∑ t : Fin T, (periodRecourseValue P y (fun j ↦ ξ_full j t) t -
@@ -643,7 +653,7 @@ theorem ccgSubproblemVal_eq_sum_period {Supply Port Demand : Type*}
           rw [recourseValue_eq_sum_periodRecourseValue P hy hξ_star_nn, Finset.sum_sub_distrib]
       _ ≤ ∑ t : Fin T, ccgPeriodSubproblemVal P y β₁ β₂ t :=
           Finset.sum_le_sum fun t _ ↦ (hξ_t_spec t).2.2 (fun j ↦ ξ_star j t)
-            (fun j _ ↦ hξ_star_mem j t)
+            (fun j _ ↦ mem_demandSupport_iff.mp hξ_star_mem j t)
   exact le_antisymm hle hge
 
 /-- Multi-cut C&CG master problem feasibility with period-specific epigraph variables
@@ -687,7 +697,7 @@ lemma isCCGMultiCutMasterFeasible_def {Supply Port Demand Idx : Type*}
           (fun u w ↦ z k u w t) (fun p ↦ v k p t) ∧
         periodSubproblemObj P t (fun j ↦ ξ_S k j t) (fun i ↦ h k i t)
           (fun u w ↦ z k u w t) (fun p ↦ v k p t) -
-          ∑ j : Demand, (β₁ j t - β₂ j t) * ξ_S k j t ≤ α_vec t) := rfl
+          ∑ j : Demand, (β₁ j t - β₂ j t) * ξ_S k j t ≤ α_vec t) := by rfl
 
 /-- Multi-cut C&CG master problem objective replacing `α` with `∑ t, α_vec t`. -/
 def ccgMultiCutMasterObj {Supply Port Demand : Type*}
@@ -705,7 +715,7 @@ lemma ccgMultiCutMasterObj_def {Supply Port Demand : Type*}
     (x y : Supply → Fin T → ℝ) (α_vec : Fin T → ℝ) (β₁ β₂ : Demand → Fin T → ℝ)
     (Φ₁ Φ₂ : Supply → Demand → Fin T → ℝ) :
     ccgMultiCutMasterObj P barMu lamL x y α_vec β₁ β₂ Φ₁ Φ₂ =
-      locationReformulationObj P barMu lamL x y (∑ t : Fin T, α_vec t) β₁ β₂ Φ₁ Φ₂ := rfl
+      locationReformulationObj P barMu lamL x y (∑ t : Fin T, α_vec t) β₁ β₂ Φ₁ Φ₂ := by rfl
 
 /-- Multi-cut feasibility implies single-cut C&CG master feasibility with `α = ∑ t, α_vec t` and
 identical objective, proving the multi-cut master relaxation is at least as tight as the
@@ -721,7 +731,8 @@ theorem isCCGMasterFeasible_of_multiCut {Supply Port Demand Idx : Type*}
     {v : Idx → Port → Fin T → ℝ}
     (hm : IsCCGMultiCutMasterFeasible P S' ξ_S x y α_vec β₁ β₂ Φ₁ Φ₂ h z v) :
     IsCCGMasterFeasible P S' ξ_S x y (∑ t : Fin T, α_vec t) β₁ β₂ Φ₁ Φ₂ h z v := by
-  refine ⟨hm.1, hm.2.1, hm.2.2.1, hm.2.2.2.1, fun k hk ↦ ⟨?_, ?_⟩⟩
+  refine ⟨hm.1, hm.2.1, hm.2.2.1, hm.2.2.2.1,
+    isDiscreteRecourseFeasible_iff.mpr fun k hk ↦ ⟨?_, ?_⟩⟩
   · exact isSubproblemFeasible_iff_forall_period.mpr fun t ↦ (hm.2.2.2.2 k hk t).1
   · have hsum := Finset.sum_le_sum fun t (_ : t ∈ Finset.univ) ↦ (hm.2.2.2.2 k hk t).2
     rw [Finset.sum_sub_distrib, ← subproblemObj_eq_sum_periodSubproblemObj] at hsum
@@ -747,6 +758,7 @@ theorem ccgMultiCut_lower_bound {Supply Port Demand Idx : Type*}
   classical
   obtain ⟨α, β₁, β₂, Φ₁, Φ₂, hdual, hb1, hb2, hmc, hobj_eq⟩ :=
     exists_ccg_dual_witness hP barMu lamL hfeas hne
+  rcases isMomentDualFeasible_iff.mp hdual with ⟨hdual1, hdual2, hdual_cut⟩
   have hy_cap : ∀ i t, y i t ≤ max 0 (P.capLimit i t) :=
     fun i t ↦ (hfeas.y_le_capLimit hP.capLimit_nonneg i t).trans (le_max_right _ _)
   let α_vec : Fin T → ℝ := fun t ↦ ccgPeriodSubproblemVal P y β₁ β₂ t
@@ -756,10 +768,10 @@ theorem ccgMultiCut_lower_bound {Supply Port Demand Idx : Type*}
     obtain ⟨ξ_star, hξ_star_mem, hξ_star_eq, _⟩ :=
       exists_mem_demandSupport_eq_ccgSubproblemVal hP hfeas.y_nonneg hy_cap β₁ β₂
     rw [← hξ_star_eq]
-    linarith [hdual.2.2 ξ_star hξ_star_mem]
+    linarith [hdual_cut ξ_star hξ_star_mem]
   have hsum_α_ge : α ≤ ∑ t : Fin T, α_vec t := by
     have hdual_mc : IsMomentDualFeasible P y (∑ t : Fin T, α_vec t) β₁ β₂ := by
-      refine ⟨hdual.1, hdual.2.1, fun ξ hξ ↦ ?_⟩
+      refine isMomentDualFeasible_iff.mpr ⟨hdual1, hdual2, fun ξ hξ ↦ ?_⟩
       obtain ⟨_, _, _, hle⟩ :=
         exists_mem_demandSupport_eq_ccgSubproblemVal hP hfeas.y_nonneg hy_cap β₁ β₂
       have hsub_le := hle ξ hξ
@@ -775,7 +787,7 @@ theorem ccgMultiCut_lower_bound {Supply Port Demand Idx : Type*}
     linarith
   have hsum_eq : ∑ t : Fin T, α_vec t = α := le_antisymm hsum_α_le hsum_α_ge
   have hξ_nn : ∀ k ∈ S', ∀ j t, 0 ≤ ξ_S k j t :=
-    fun k hk j t ↦ (hP.demandLow_nonneg j t).trans (hS'_supp k hk j t).1
+    fun k hk j t ↦ (hP.demandLow_nonneg j t).trans (mem_demandSupport_iff.mp (hS'_supp k hk) j t).1
   have hex : ∀ k : Idx, ∃ q : SubproblemFlowTuple Supply Port Demand T,
       k ∈ S' → ∀ t : Fin T,
         IsPeriodSubproblemFeasible y t (fun j ↦ ξ_S k j t) (fun i ↦ q.1 i t)
@@ -807,7 +819,7 @@ theorem ccgMultiCut_lower_bound {Supply Port Demand Idx : Type*}
       rw [hper_eq]
       obtain ⟨_, _, _, hle_t⟩ :=
         exists_mem_periodBox_eq_ccgPeriodSubproblemVal hP hfeas.y_nonneg β₁ β₂ t
-      exact hle_t (fun j ↦ ξ_S k j t) (fun j _ ↦ hS'_supp k hk j t)
+      exact hle_t (fun j ↦ ξ_S k j t) (fun j _ ↦ mem_demandSupport_iff.mp (hS'_supp k hk) j t)
     · exact ⟨(0, 0, 0), fun hk' ↦ absurd hk' hk⟩
   choose q hq using hex
   refine ⟨α_vec, β₁, β₂, Φ₁, Φ₂, fun k ↦ (q k).1, fun k ↦ (q k).2.1, fun k ↦ (q k).2.2,
@@ -845,9 +857,9 @@ theorem exists_multiCut_strictly_tighter_than_singleCut :
   let β₂ : Unit → Fin 2 → ℝ := 0
   let Φ₁ : Unit → Unit → Fin 2 → ℝ := 0
   let Φ₂ : Unit → Unit → Fin 2 → ℝ := 0
-  have hP : IsWellPosedProgram P :=
+  have hP : IsWellPosedProgram P := isWellPosedProgram_iff.mpr
     ⟨fun _ _ ↦ by norm_num, fun _ _ ↦ le_rfl, fun _ _ ↦ by norm_num, fun _ _ ↦ le_rfl⟩
-  have hsupp : ∀ k, ξ_S k ∈ demandSupport P := fun k _ t ↦ by
+  have hsupp : ∀ k, ξ_S k ∈ demandSupport P := fun k ↦ mem_demandSupport_iff.mpr fun _ t ↦ by
     fin_cases k <;> fin_cases t <;> norm_num [P, ξ_S]
   have hfeas : IsFirstStageFeasible P x y := isFirstStageFeasible_zero P
   have hb1 : ∀ j t, 0 ≤ β₁ j t ∧ β₁ j t ≤ validBetaBound P t :=
@@ -855,21 +867,20 @@ theorem exists_multiCut_strictly_tighter_than_singleCut :
   have hb2 : ∀ j t, 0 ≤ β₂ j t ∧ β₂ j t ≤ validBetaBound P t :=
     fun j t ↦ ⟨le_rfl, (validBetaBound_pos P t).le⟩
   have hmc : IsMcCormickFeasible (validBetaBoundFn P) (validBetaBoundFn P) x β₁ β₂ Φ₁ Φ₂ := by
+    rw [isMcCormickFeasible_iff]
     refine ⟨fun i j t ↦ ?_, fun i j t ↦ ?_⟩
-    · have h0 : (0 : ℝ) ≤ validBetaBoundFn P j t := (validBetaBound_pos P t).le
+    · have h0 : (0 : ℝ) ≤ validBetaBoundFn P j t :=
+        (validBetaBoundFn_apply P j t).symm ▸ (validBetaBound_pos P t).le
       have hx0 : x i t = 0 := rfl
       have hb0 : β₁ j t = 0 := rfl
       have hf0 : Φ₁ i j t = 0 := rfl
-      change (0 : ℝ) ≤ Φ₁ i j t ∧ Φ₁ i j t ≤ validBetaBoundFn P j t * x i t ∧
-        Φ₁ i j t ≤ β₁ j t ∧ β₁ j t - validBetaBoundFn P j t * (1 - x i t) ≤ Φ₁ i j t
       rw [hx0, hb0, hf0]
       exact ⟨le_rfl, by simp, le_rfl, by simpa using h0⟩
-    · have h0 : (0 : ℝ) ≤ validBetaBoundFn P j t := (validBetaBound_pos P t).le
+    · have h0 : (0 : ℝ) ≤ validBetaBoundFn P j t :=
+        (validBetaBoundFn_apply P j t).symm ▸ (validBetaBound_pos P t).le
       have hx0 : x i t = 0 := rfl
       have hb0 : β₂ j t = 0 := rfl
       have hf0 : Φ₂ i j t = 0 := rfl
-      change (0 : ℝ) ≤ Φ₂ i j t ∧ Φ₂ i j t ≤ validBetaBoundFn P j t * x i t ∧
-        Φ₂ i j t ≤ β₂ j t ∧ β₂ j t - validBetaBoundFn P j t * (1 - x i t) ≤ Φ₂ i j t
       rw [hx0, hb0, hf0]
       exact ⟨le_rfl, by simp, le_rfl, by simpa using h0⟩
   let h_sc : Fin 2 → Unit → Fin 2 → ℝ := 0
@@ -879,7 +890,8 @@ theorem exists_multiCut_strictly_tighter_than_singleCut :
       | _, _ => 0
   let v_sc : Fin 2 → Unit → Fin 2 → ℝ := fun k _ t ↦ ξ_S k () t
   have hsc_feas : IsCCGMasterFeasible P Finset.univ ξ_S x y 2 β₁ β₂ Φ₁ Φ₂ h_sc z_sc v_sc := by
-    refine ⟨hfeas, hb1, hb2, hmc, fun k _ ↦ ⟨⟨fun _ _ ↦ by rw [cumCapacity_def]; simp [h_sc, y],
+    refine ⟨hfeas, hb1, hb2, hmc, isDiscreteRecourseFeasible_iff.mpr fun k _ ↦
+      ⟨isSubproblemFeasible_iff.mpr ⟨fun _ _ ↦ by rw [cumCapacity_def]; simp [h_sc, y],
       fun _ _ ↦ by
         rw [Finset.univ_unique, Finset.sum_singleton]
         simp [h_sc, z_sc, supplyNode_def, demandNode_def],
@@ -889,9 +901,12 @@ theorem exists_multiCut_strictly_tighter_than_singleCut :
       fun _ _ ↦ by
         simp [Finset.univ_unique, z_sc, supplyNode_def, portNode_def, demandNode_def],
       fun _ _ ↦ le_rfl, fun u w t ↦ ?_, fun _ t ↦ ?_⟩, ?_⟩⟩
-    · rcases u with ⟨⟩ | (⟨⟩ | ⟨⟩) <;> rcases w with ⟨⟩ | (⟨⟩ | ⟨⟩) <;>
-        first | exact le_rfl | exact (hP.demandLow_nonneg () t).trans (hsupp k () t).1
-    · exact (hP.demandLow_nonneg () t).trans (hsupp k () t).1
+    · rcases u with ⟨⟩ | (⟨⟩ | ⟨⟩) <;> rcases w with ⟨⟩ | (⟨⟩ | ⟨⟩)
+      all_goals dsimp only [z_sc]
+      all_goals first
+        | exact le_rfl
+        | exact ((hP.demandLow_nonneg () t).trans (mem_demandSupport_iff.mp (hsupp k) () t).1)
+    · exact (hP.demandLow_nonneg () t).trans (mem_demandSupport_iff.mp (hsupp k) () t).1
     · rw [subproblemObj_def]
       fin_cases k <;>
         norm_num [Fin.sum_univ_two, P, ξ_S, h_sc, v_sc, z_sc, supplyNode_def, portNode_def,
@@ -902,14 +917,15 @@ theorem exists_multiCut_strictly_tighter_than_singleCut :
   have hc1 := hmc_feas.2.2.2.2 1 (Finset.mem_univ 1) 1
   have hval0 : 1 ≤ α_vec 0 := by
     have hv : v_mc 0 () 0 = 1 := by
-      have h1 := hc0.1.1 ()
-      have h2 := hc0.1.2.1 ()
-      have h3 := hc0.1.2.2.1 ()
-      have h4 := hc0.1.2.2.2.1 ()
+      rcases isPeriodSubproblemFeasible_iff.mp hc0.1 with ⟨hf1, hf2, hf3, hf4, hf5, hf6, _⟩
+      have h1 := hf1 ()
+      have h2 := hf2 ()
+      have h3 := hf3 ()
+      have h4 := hf4 ()
       rw [cumCapacity_def] at h1
       have h1' : h_mc 0 () 0 ≤ 0 := by simpa [y] using h1
-      have hnn_h : 0 ≤ h_mc 0 () 0 := hc0.1.2.2.2.2.1 ()
-      have hnn_z : 0 ≤ z_mc 0 (supplyNode ()) (demandNode ()) 0 := hc0.1.2.2.2.2.2.1 _ _
+      have hnn_h : 0 ≤ h_mc 0 () 0 := hf5 ()
+      have hnn_z : 0 ≤ z_mc 0 (supplyNode ()) (demandNode ()) 0 := hf6 _ _
       simp only [Finset.univ_unique, Finset.sum_singleton] at h2 h3 h4
       have h4' : z_mc 0 (supplyNode ()) (demandNode ()) 0 +
           z_mc 0 (portNode ()) (demandNode ()) 0 = 1 := by
@@ -928,14 +944,15 @@ theorem exists_multiCut_strictly_tighter_than_singleCut :
     linarith [hc0.2]
   have hval1 : 2 ≤ α_vec 1 := by
     have hv : v_mc 1 () 1 = 1 := by
-      have h1 := hc1.1.1 ()
-      have h2 := hc1.1.2.1 ()
-      have h3 := hc1.1.2.2.1 ()
-      have h4 := hc1.1.2.2.2.1 ()
+      rcases isPeriodSubproblemFeasible_iff.mp hc1.1 with ⟨hf1, hf2, hf3, hf4, hf5, hf6, _⟩
+      have h1 := hf1 ()
+      have h2 := hf2 ()
+      have h3 := hf3 ()
+      have h4 := hf4 ()
       rw [cumCapacity_def] at h1
       have h1' : h_mc 1 () 1 ≤ 0 := by simpa [y] using h1
-      have hnn_h : 0 ≤ h_mc 1 () 1 := hc1.1.2.2.2.2.1 ()
-      have hnn_z : 0 ≤ z_mc 1 (supplyNode ()) (demandNode ()) 1 := hc1.1.2.2.2.2.2.1 _ _
+      have hnn_h : 0 ≤ h_mc 1 () 1 := hf5 ()
+      have hnn_z : 0 ≤ z_mc 1 (supplyNode ()) (demandNode ()) 1 := hf6 _ _
       simp only [Finset.univ_unique, Finset.sum_singleton] at h2 h3 h4
       have h4' : z_mc 1 (supplyNode ()) (demandNode ()) 1 +
           z_mc 1 (portNode ()) (demandNode ()) 1 = 1 := by
@@ -968,7 +985,7 @@ lemma singleSpikeScenario_def {Supply Port Demand : Type*} {T : ℕ}
     [DecidableEq Demand] (P : HydrogenExpansionProgram Supply Port Demand T)
     (j₀ : Demand) (t₀ : Fin T) (j : Demand) (t : Fin T) :
     singleSpikeScenario P j₀ t₀ j t =
-      if j = j₀ ∧ t = t₀ then P.demandHigh j t else P.demandLow j t := rfl
+      if j = j₀ ∧ t = t₀ then P.demandHigh j t else P.demandLow j t := by rfl
 
 /-- Every predetermined single-spike scenario `singleSpikeScenario P j₀ t₀` belongs to
 `demandSupport P` when `P` is well-posed. -/
@@ -976,6 +993,7 @@ theorem singleSpikeScenario_mem_demandSupport {Supply Port Demand : Type*} {T : 
     [DecidableEq Demand] {P : HydrogenExpansionProgram Supply Port Demand T}
     (hP : IsWellPosedProgram P) (j₀ : Demand) (t₀ : Fin T) :
     singleSpikeScenario P j₀ t₀ ∈ demandSupport P := by
+  rw [mem_demandSupport_iff]
   intro j t; dsimp [singleSpikeScenario]; split_ifs
   · exact ⟨hP.demandLow_le_demandHigh j t, le_rfl⟩
   · exact ⟨le_rfl, hP.demandLow_le_demandHigh j t⟩
@@ -1005,7 +1023,7 @@ theorem card_image_singleSpikeScenario {Supply Port Demand : Type*}
   rw [Finset.card_image_of_injective _ (singleSpikeScenario_injective hlt),
     Finset.card_univ, Fintype.card_prod, Fintype.card_fin]
 
-/-! ### 3. Remark 2: Discrete C&CG Decomposition (`\eqref{SP:Discrete}`) -/
+/-! ### 3. Remark 2: Discrete C&CG Decomposition ((23)) -/
 
 /-- Optimal value of the discrete-support C&CG worst-case scenario separation subproblem over
 finite support `(K, ξ)`. -/
@@ -1024,7 +1042,7 @@ lemma discreteCCGSubproblemVal_def {Supply Port Demand Idx : Type*}
     (y : Supply → Fin T → ℝ) (β₁ β₂ : Demand → Fin T → ℝ) :
     discreteCCGSubproblemVal P K ξ y β₁ β₂ =
       sSup ((fun k ↦ recourseValue P y (ξ k) -
-        ∑ t : Fin T, ∑ j : Demand, (β₁ j t - β₂ j t) * ξ k j t) '' (K : Set Idx)) := rfl
+        ∑ t : Fin T, ∑ j : Demand, (β₁ j t - β₂ j t) * ξ k j t) '' (K : Set Idx)) := by rfl
 
 /-- Attainment of `discreteCCGSubproblemVal` via `Finset.exists_max_image` when `K.Nonempty`. -/
 theorem exists_mem_eq_discreteCCGSubproblemVal {Supply Port Demand Idx : Type*}
@@ -1082,7 +1100,7 @@ lemma isDiscreteCCGMasterFeasible_def {Supply Port Demand Idx : Type*}
       (∀ j t, 0 ≤ β₂ j t ∧ β₂ j t ≤ validDiscreteBetaBound P K ξ) ∧
       IsMcCormickFeasible (validDiscreteBetaBoundFn P K ξ) (validDiscreteBetaBoundFn P K ξ)
         x β₁ β₂ Φ₁ Φ₂ ∧
-      IsDiscreteRecourseFeasible P S' ξ y α β₁ β₂ h z v) := rfl
+      IsDiscreteRecourseFeasible P S' ξ y α β₁ β₂ h z v) := by rfl
 
 @[simp, grind =]
 lemma isDiscreteCCGMasterFeasible_iff {Supply Port Demand Idx : Type*}
@@ -1115,7 +1133,9 @@ theorem isDiscreteCCGMasterFeasible_mono {Supply Port Demand Idx : Type*}
     {v : Idx → Port → Fin T → ℝ}
     (hf : IsDiscreteCCGMasterFeasible P K S₂ ξ x y α β₁ β₂ Φ₁ Φ₂ h z v) :
     IsDiscreteCCGMasterFeasible P K S₁ ξ x y α β₁ β₂ Φ₁ Φ₂ h z v :=
-  ⟨hf.1, hf.2.1, hf.2.2.1, hf.2.2.2.1, fun k hk ↦ hf.2.2.2.2 k (hsub hk)⟩
+  ⟨hf.1, hf.2.1, hf.2.2.1, hf.2.2.2.1,
+    isDiscreteRecourseFeasible_iff.mpr fun k hk ↦
+      isDiscreteRecourseFeasible_iff.mp hf.2.2.2.2 k (hsub hk)⟩
 
 /-- Unconditional discrete C&CG master lower-bound validity: for any subset `S' ⊆ K` of a discrete
 support `(K, ξ)` contained in `demandSupport P`, every first-stage feasible `(x, y)` with nonempty
@@ -1149,8 +1169,12 @@ theorem discreteCCGMaster_lower_bound {Supply Port Demand Idx : Type*}
   let Φ₂ : Supply → Demand → Fin T → ℝ := fun i j t ↦ x i t * β₂ j t
   have hmc : IsMcCormickFeasible (validDiscreteBetaBoundFn P K ξ) (validDiscreteBetaBoundFn P K ξ)
       x β₁ β₂ Φ₁ Φ₂ :=
-    exists_isMcCormickFeasible_eq hfeas.x_isBinary (fun j t ↦ (hb1 j t).1)
-      (fun j t ↦ (hb1 j t).2) (fun j t ↦ (hb2 j t).1) (fun j t ↦ (hb2 j t).2)
+    exists_isMcCormickFeasible_eq
+      (βbar₁ := validDiscreteBetaBoundFn P K ξ) (βbar₂ := validDiscreteBetaBoundFn P K ξ)
+      hfeas.x_isBinary (fun j t ↦ (hb1 j t).1)
+      (fun j t ↦ (validDiscreteBetaBoundFn_apply P K ξ j t).symm ▸ (hb1 j t).2)
+      (fun j t ↦ (hb2 j t).1)
+      (fun j t ↦ (validDiscreteBetaBoundFn_apply P K ξ j t).symm ▸ (hb2 j t).2)
   have hex_rec : ∀ k : Idx, ∃ q : SubproblemFlowTuple Supply Port Demand T,
       k ∈ S' → IsSubproblemFeasible y (ξ k) q.1 q.2.1 q.2.2 ∧
         subproblemObj P (ξ k) q.1 q.2.1 q.2.2 ≤
@@ -1158,14 +1182,15 @@ theorem discreteCCGMaster_lower_bound {Supply Port Demand Idx : Type*}
     by_cases hk : k ∈ S'
     · have hkK := hsub hk
       have hξ_nn : ∀ j t, 0 ≤ ξ k j t :=
-        fun j t ↦ (hP.demandLow_nonneg j t).trans (hK_supp k hkK j t).1
+        fun j t ↦ (hP.demandLow_nonneg j t).trans
+          (mem_demandSupport_iff.mp (hK_supp k hkK) j t).1
       obtain ⟨hk_h, hk_z, hk_v, hf_k, heq_k⟩ :=
         exists_feasible_recourseValue_eq P hfeas.y_nonneg hξ_nn
       exact ⟨(hk_h, hk_z, hk_v), fun _ ↦ ⟨hf_k, heq_k.le.trans (hcut k hkK)⟩⟩
     · exact ⟨(0, 0, 0), fun hk' ↦ absurd hk' hk⟩
   choose q hq using hex_rec
   refine ⟨α, β₁, β₂, Φ₁, Φ₂, fun k ↦ (q k).1, fun k ↦ (q k).2.1, fun k ↦ (q k).2.2,
-    ⟨hfeas, hb1, hb2, hmc, fun k hk ↦ hq k hk⟩, ?_⟩
+    ⟨hfeas, hb1, hb2, hmc, isDiscreteRecourseFeasible_iff.mpr fun k hk ↦ hq k hk⟩, ?_⟩
   rw [locationReformulationObj_eq_momentDualObjective P barMu lamL hfeas.x_isBinary hmc,
     heq_dual, discreteRobustObjective_def]
 
@@ -1265,7 +1290,9 @@ theorem discreteRobustObjective_le_of_isDiscreteCCGMasterFeasible_full
       locationReformulationObj P barMu lamL x y α β₁ β₂ Φ₁ Φ₂ :=
   discreteRobustObjective_le_locationReformulationObj_of_cut K ξ barMu lamL
     hmp.1.x_isBinary (fun j t ↦ (hmp.2.1 j t).1) (fun j t ↦ (hmp.2.2.1 j t).1) hmp.2.2.2.1
-    (fun k hk ↦ (recourseValue_le_of_feasible P (hmp.2.2.2.2 k hk).1).trans (hmp.2.2.2.2 k hk).2)
+    (fun k hk ↦ (recourseValue_le_of_feasible P
+      ((isDiscreteRecourseFeasible_iff.mp hmp.2.2.2.2) k hk).1).trans
+        ((isDiscreteRecourseFeasible_iff.mp hmp.2.2.2.2) k hk).2)
     hπ_ne
 
 /-- Candidate upper bound for discrete-support C&CG obtained by substituting
@@ -1289,7 +1316,7 @@ lemma discreteCCGCandidateUB_def {Supply Port Demand Idx : Type*}
     (Φ₁ Φ₂ : Supply → Demand → Fin T → ℝ) :
     discreteCCGCandidateUB P K ξ barMu lamL x y β₁ β₂ Φ₁ Φ₂ =
       locationReformulationObj P barMu lamL x y
-        (discreteCCGSubproblemVal P K ξ y β₁ β₂) β₁ β₂ Φ₁ Φ₂ := rfl
+        (discreteCCGSubproblemVal P K ξ y β₁ β₂) β₁ β₂ Φ₁ Φ₂ := by rfl
 
 /-- Discrete C&CG candidate upper-bound validity: for any first-stage feasible `(x, y)`,
 `β₁, β₂ ≥ 0`, and McCormick envelopes `(Φ₁, Φ₂)`, `discreteCCGCandidateUB` upper-bounds
@@ -1350,7 +1377,7 @@ theorem isDiscreteRobustOptimal_of_ccg_zero_gap {Supply Port Demand Idx : Type*}
     (hgap : discreteCCGCandidateUB P K ξ barMu lamL x y β₁ β₂ Φ₁ Φ₂ ≤
       locationReformulationObj P barMu lamL x y α β₁ β₂ Φ₁ Φ₂) :
     IsDiscreteRobustOptimal P K ξ (fun x _ ↦ unboundedLocMoment barMu lamL x) x y := by
-  refine ⟨hmp.1, fun x' y' hfeas' ↦ ?_⟩
+  refine isDiscreteRobustOptimal_iff.mpr ⟨hmp.1, fun x' y' hfeas' ↦ ?_⟩
   have hub := discreteRobustObjective_le_discreteCCGCandidateUB K ξ barMu lamL
     hmp.1 (fun j t ↦ (hmp.2.1 j t).1) (fun j t ↦ (hmp.2.2.1 j t).1) hmp.2.2.2.1
     (h_ne x y hmp.1)

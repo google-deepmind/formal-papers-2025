@@ -1,13 +1,15 @@
-# Zero-Shot Transferable Solution Method for Parametric Optimal Control Problems (`arXiv:2509.18404v1`)
+# Zero-Shot Transferable Solution Method for Parametric Optimal Control Problems (`arXiv:2509.18404v2`)
 
-Lean 4 formalization of the mathematical theory, algorithms, universal approximation guarantee (Theorem 1), finite-sample least-squares concentration bound (Theorem 2), and continuous-time benchmark dynamical systems from *Zero-Shot Transferable Solution Method for Parametric Optimal Control Problems* (`arXiv:2509.18404v1`, `2026-03-11`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical theory, algorithms, universal approximation guarantee (Theorem 1), finite-sample least-squares concentration bound (Theorem 2), and continuous-time benchmark dynamical systems from *Zero-Shot Transferable Solution Method for Parametric Optimal Control Problems* (`arXiv:2509.18404v2`, `2026-03-11`).
 
 ## Source & Attribution
 
 - **Title**: *Zero-Shot Transferable Solution Method for Parametric Optimal Control Problems*
 - **Author(s)**: Xingjian Li, Kelvin Kan, Deepanshu Verma, Krishna Kumar, Stanley Osher, Ján Drgoňa
 - **Copyright**: Copyright © 2026 Xingjian Li, Kelvin Kan, Deepanshu Verma, Krishna Kumar, Stanley Osher, Ján Drgoňa (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.18404 (`arXiv:2509.18404v1`, `2026-03-11`); arXiv math.OC (2026)
+- **Source**: https://arxiv.org/abs/2509.18404 (`arXiv:2509.18404v2`, `2026-03-11`); arXiv math.OC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -20,12 +22,12 @@ Lean 4 formalization of the mathematical theory, algorithms, universal approxima
 
 ## Formalization Notes
 
-1. **Nonzero target norm for strict relative `L²` approximation in Theorem 1 (`arxiv-ver.tex:201`, `arXiv:2509.18404v1`, Section 2, L199–206)**:
+1. **Nonzero target norm for strict relative `L²` approximation in Theorem 1 (`arxiv-ver.tex:201`, `arXiv:2509.18404v2`, Section 2, L199–206)**:
    - Theorem 1 (Section 2, L199–206) states that for every continuous function `h : K → ℝ^m` on a compact set `K` and every `ε > 0`, there exist neural network basis functions `φ_1, φ_2, …`, a positive integer `P`, and coefficients `c_1, …, c_P ∈ ℝ` satisfying the strict inequality `‖h - ∑_{j=1}^P c_j φ_j‖_ℋ < ε ‖h‖_ℋ`. When `h = 0` in `ℋ = L²(K, μ)`, the right-hand side `ε ‖h‖_ℋ` is `0` while the left-hand side `‖h - ∑_{j=1}^P c_j φ_j‖_ℋ` is nonnegative, so the strict inequality `< 0` cannot hold (whereas the non-strict inequality `≤ 0` holds with `c = 0`).
    - **Lean counterexample**: `Papers.arxiv_2509_18404.FunctionEncoder.not_strict_annBasis_l2_approx_at_zero` in `Papers/arxiv_2509_18404/UniversalApproximation.lean` constructs a compiling witness on `K = {0} ⊆ ℝ¹` with Dirac probability measure `μ = δ₀`, `h = 0`, and `ε = 1 / 2 > 0` where the strict inequality fails for every `P`, `φ`, and `c`.
    - **Repaired statements**: `Papers.arxiv_2509_18404.FunctionEncoder.exists_universal_annBasis_l2_approx_le` and `exists_annBasis_l2_approx_le` prove the non-strict bound `‖h - ∑_{j=1}^P c_j φ_j‖_{L²(μ)} ≤ ε ‖h‖_{L²(μ)}` for all continuous `h`, while `exists_universal_annBasis_l2_approx_lt`, `exists_annBasisSeq_l2_approx_lt`, `exists_annBasis_l2_approx_lt`, `exists_universal_annStateTimeBasis_l2_approx_lt`, and `exists_annStateTimeBasis_l2_approx_lt` prove the strict bound `< ε ‖h‖_{L²(μ)}` whenever `0 < ‖h‖_{L²(μ)}` (`h ≠ 0` in `L²(K, μ)`).
 
-2. **Basis-count regime (`p ≥ 2` vs. `p = 1`), union-bound confidence split, and sample-size threshold in Theorem 2 (`arxiv-ver.tex:301`, `arXiv:2509.18404v1`, Section 3, L301–309 & Appendix, L760–808)**:
+2. **Basis-count regime (`p ≥ 2` vs. `p = 1`), union-bound confidence split, and sample-size threshold in Theorem 2 (`arxiv-ver.tex:301`, `arXiv:2509.18404v2`, Section 3, L301–309 & Appendix, L760–808)**:
    - Theorem 2 (Section 3, L301–309) writes the high-probability bound with `√(ln(p/δ) / M)` where `σ₁, σ₂` depend only on the basis functions `φ` and target `u` (independent of `δ` and `M`). When `p = 1`, `ln(p/δ) = ln(1/δ) → 0` as `δ → 1⁻`, so for any fixed constants `σ₁, σ₂` independent of `δ` the right-hand side approaches `0`, whereas on a non-degenerate 1-dimensional Rademacher problem (`p = 1`, `M = 1`) the empirical least-squares error `|c_1(ω) - c_*| = 1` almost surely. For `p ≥ 2` and `δ ∈ (0, 1)`, `ln(4p/δ) = 2 ln 2 + ln(p/δ) ≤ 3 ln(p/δ)`, so the literal `√(ln(p/δ) / M)` bound holds; replacing `ln(p/δ)` by `ln(4p/δ)` gives a bound valid for all `p ≥ 1`.
    - In Appendix L805–806, combining the Matrix Bernstein tail bound Eq. (21) (prefactor `2p`) and the Rectangular Matrix Bernstein tail bound Eq. (22) (prefactor `p + 1`) via a union bound so that both hold simultaneously with probability at least `1 - δ` requires evaluating each tail inequality at failure probability `δ / 2`, replacing `ln(2p/δ)` and `ln((p+1)/δ)` with `ln(4p/δ)` and `ln(2(p+1)/δ)`.
    - Theorem 2 (L301–309) leaves implicit the sample-size condition Eq. (23) (`bernsteinRadius C₁ (ln(4p/δ)) M ≤ (1 / 2) λ_min(B_*)`, used in Appendix L771–774 to invert `B_M`) and `ln(4p/δ) ≤ M` (used in Appendix L805–807 to dominate the linear `O(ln(4p/δ) / M)` Bernstein term by `√(ln(4p/δ) / M)`).

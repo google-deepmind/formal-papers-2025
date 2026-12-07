@@ -17,7 +17,7 @@ public import Papers.arxiv_2509_20873.AuxBoundsOdd
 /-!
 # Zero-Free Region for Automorphic $L$-Functions in the Range $|t| \ge 1$
 
-This module formalizes Section 4's optimal quartic parameters and Section 6 (`sec: ZFR for t large`)
+This module formalizes Section 4's optimal quartic parameters and Section 6
 of Creech, Hamieh, Khunger, Sinha, Streipel, and Tsang (*Explicit zero-free regions for
 automorphic $L$-functions*, `arXiv:2509.20873v1`), establishing the shared ramified prime-sum bound
 and proving the explicit zero-free region

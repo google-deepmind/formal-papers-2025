@@ -1,5 +1,7 @@
 # Codimension Two Spacelike Submanifolds into Null Hypersurfaces of Generalized Robertson-Walker Spacetimes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Luis J. Alías, Josué Meléndez, Matías Navarro, and Didier A. Solis**, *"Codimension two spacelike submanifolds into null hypersurfaces of generalized Robertson-Walker spacetimes"* (`arXiv:2508.13852v1`).
 
 ## Formalization Notes

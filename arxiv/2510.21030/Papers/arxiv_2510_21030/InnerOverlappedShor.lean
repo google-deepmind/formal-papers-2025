@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: En-Jui Chang, "Overlapped-repetition Shor
-   codes achieving fourfold asymptotic rate", arXiv:2510.21030 (v1),
-   https://arxiv.org/abs/2510.21030v1. Original paper copyright (c) 2025 the author(s), licensed
+   codes achieving fourfold asymptotic rate", arXiv:2510.21030 (v2),
+   https://arxiv.org/abs/2510.21030v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Zify
 # Inner-Overlapped Shor Quantum CSS Codes
 
 This module formalizes the inner-code overlapped Shor construction from En-Jui Chang,
-*"Overlapped-repetition Shor codes achieving fourfold asymptotic rate"* (`arXiv:2510.21030v1`),
+*"Overlapped-repetition Shor codes achieving fourfold asymptotic rate"* (`arXiv:2510.21030v2`),
 Section III.B (, p. 4, lines 323–375, Eqs. (5)–(7)), under standard Lean
 axioms.
 
@@ -78,7 +78,7 @@ $[[((k + 1)d - 1)(d - \ell) + \ell, k, d]]$.
 
 ## Formalization notes
 
-* Section III.B, p. 4, Eq. (7) (lines 355–360 of `arXiv:2510.21030v1`): the printed subleading
+* Section III.B, p. 4, Eq. (7) (lines 355–360 of `arXiv:2510.21030v2`): the printed subleading
   ($k$-independent) terms in the numerator and denominator of $W_{\mathrm{inner}}$ are
   $2(d - \ell)(2d - 5) + 2d$ and $(d - 1)(d - \ell)\ell$, whereas summing the exact stabilizer
   weights and counts on line 353 yields $2(d - \ell)(2d - 4) + 2d$ in the numerator and

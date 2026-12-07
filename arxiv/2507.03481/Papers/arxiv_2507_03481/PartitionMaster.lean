@@ -13,11 +13,11 @@ module
 public import Papers.arxiv_2507_03481.ExpurgationLemma
 
 /-!
-# Partition Master Bound and Exponent Diagonalization (`arXiv:2507.03481v1`)
+# Partition Master Bound and Exponent Diagonalization (`arXiv:2507.03481v3`)
 
 Shared infrastructure connecting the simultaneous type-by-type expurgation lemma
 (`ExpurgationLemma.lean`) to the primal, dual, two-class, and single-class JSCC error-exponent
-theorems in Sections III–V of Moeini and Guillén i Fàbregas (`arXiv:2507.03481v1`):
+theorems in Sections III–V of Moeini and Guillén i Fàbregas (`arXiv:2507.03481v3`):
 
 * Fiberwise partition identities for `ClassPartition.types` and `ClassPartition.seqs`.
 * Diagonalization lemma `exists_achievable_code_of_forall_lt` (and

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhun Gou, Nan-Jing Huang, Jian-Hao Kang,
    Jen-Chih Yao, "Nash Equilibria of Noncooperative/Mixed Differential Games with Density
-   Constraints in Infinite Dimensions", arXiv:2508.07623 (v1), https://arxiv.org/abs/2508.07623.
+   Constraints in Infinite Dimensions", arXiv:2508.07623 (v2), https://arxiv.org/abs/2508.07623.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,49 +17,49 @@ public import Papers.arxiv_2508_07623.WaterFilling
 /-!
 # Piecewise Constant Density Differential Games
 
-This module formalizes Section 5 of Gou–Huang–Kang–Yao (`arXiv:2508.07623v1`), extending
+This module formalizes Section 5 of Gou–Huang–Kang–Yao (`arXiv:2508.07623v2`), extending
 noncooperative and mixed differential games with infinite-dimensional density constraints from
 time-invariant control densities to piecewise constant density curves on a finite partition
 `T_0 < T_1 < ... < T_l` of `[s, T]`, formalized under standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.«arxiv-2508.07623».TimePartition`,
-  `Papers.«arxiv-2508.07623».piecewiseDensityCurve`,
-  `Papers.«arxiv-2508.07623».piecewiseDensityCurve_apply_of_mem_Icc_zero`,
-  `Papers.«arxiv-2508.07623».piecewiseDensityCurve_apply_of_mem_Ioc`,
-  `Papers.«arxiv-2508.07623».piecewiseDensityCurve_subEnd`,
-  `Papers.«arxiv-2508.07623».piecewiseDensityCurve_mem_admissibleMarketSet`:
+- `Papers.arxiv_2508_07623.TimePartition`,
+  `Papers.arxiv_2508_07623.piecewiseDensityCurve`,
+  `Papers.arxiv_2508_07623.piecewiseDensityCurve_apply_of_mem_Icc_zero`,
+  `Papers.arxiv_2508_07623.piecewiseDensityCurve_apply_of_mem_Ioc`,
+  `Papers.arxiv_2508_07623.piecewiseDensityCurve_subEnd`,
+  `Papers.arxiv_2508_07623.piecewiseDensityCurve_mem_admissibleMarketSet`:
   strictly increasing time partitions `T_0 < T_1 < ... < T_l`, piecewise constant control curves
   `\widetilde{u}(t) = \widetilde{u}_1 \mathbb{I}_{[T_0, T_1]}(t) +`
   `\sum_{m=2}^l \widetilde{u}_m \mathbb{I}_{(T_{m-1}, T_m]}(t)`,
   sub-interval evaluation identities, and preservation of the admissible density constraint set.
-- `Papers.«arxiv-2508.07623».PiecewiseDifferentialGame`,
-  `Papers.«arxiv-2508.07623».piecewiseSubPayoff`,
-  `Papers.«arxiv-2508.07623».piecewiseTotalWAP`:
+- `Papers.arxiv_2508_07623.PiecewiseDifferentialGame`,
+  `Papers.arxiv_2508_07623.piecewiseSubPayoff`,
+  `Papers.arxiv_2508_07623.piecewiseTotalWAP`:
   multi-stage differential game data on `[T_{m-1}, T_m]`, sub-interval value functions
   `\widehat{\widetilde{V}}_{im}`, and total weighted aggregate payoff across `[s, T]`.
-- `Papers.«arxiv-2508.07623».IsPiecewiseNNE`,
-  `Papers.«arxiv-2508.07623».IsPiecewiseNNEVI`,
-  `Papers.«arxiv-2508.07623».isPiecewiseNNE_iff_forall_subgame`,
-  `Papers.«arxiv-2508.07623».IsPiecewiseMNE`,
-  `Papers.«arxiv-2508.07623».IsPiecewiseMNEVI`,
-  `Papers.«arxiv-2508.07623».isPiecewiseMNE_iff_forall_subgame`:
-  Problem 5.1 (`\label{82}`), Problem 5.2 (`\label{83}`), their variational inequality
+- `Papers.arxiv_2508_07623.IsPiecewiseNNE`,
+  `Papers.arxiv_2508_07623.IsPiecewiseNNEVI`,
+  `Papers.arxiv_2508_07623.isPiecewiseNNE_iff_forall_subgame`,
+  `Papers.arxiv_2508_07623.IsPiecewiseMNE`,
+  `Papers.arxiv_2508_07623.IsPiecewiseMNEVI`,
+  `Papers.arxiv_2508_07623.isPiecewiseMNE_iff_forall_subgame`:
+  Problem 5.1, Problem 5.2, their variational inequality
   formulations, and sub-interval decomposition theorems.
-- `Papers.«arxiv-2508.07623».existsUnique_isPiecewiseNNEVI`,
-  `Papers.«arxiv-2508.07623».existsUnique_isPiecewiseStrongNNE`,
-  `Papers.«arxiv-2508.07623».existsUnique_isPiecewiseMNEVI`,
-  `Papers.«arxiv-2508.07623».existsUnique_isPiecewiseMNE`,
-  `Papers.«arxiv-2508.07623».isPiecewiseNNEStable_of_forall_isCoerciveOperator`,
-  `Papers.«arxiv-2508.07623».isPiecewiseMNEStable_of_forall_isNegativeDefiniteOperator`:
+- `Papers.arxiv_2508_07623.existsUnique_isPiecewiseNNEVI`,
+  `Papers.arxiv_2508_07623.existsUnique_isPiecewiseStrongNNE`,
+  `Papers.arxiv_2508_07623.existsUnique_isPiecewiseMNEVI`,
+  `Papers.arxiv_2508_07623.existsUnique_isPiecewiseMNE`,
+  `Papers.arxiv_2508_07623.isPiecewiseNNEStable_of_forall_isCoerciveOperator`,
+  `Papers.arxiv_2508_07623.isPiecewiseMNEStable_of_forall_isNegativeDefiniteOperator`:
   unique existence and perturbation stability for piecewise constant NNE and MNE problems.
 
 ## Source correspondence
 
-Anchored to `Gou-2025_Cournot_game.tex` (`arXiv:2508.07623v1`):
+Anchored to `Gou-2025_Cournot_game.tex` (`arXiv:2508.07623v2`):
 
-- Section 5 setup, Problem 5.1 (`\label{82}`), Problem 5.2 (`\label{83}`), and Section 5
+- Section 5 setup, Problem 5.1, Problem 5.2, and Section 5
   existence, uniqueness, and stability results (lines 969–1002):
   `TimePartition`, `piecewiseDensityCurve`, `PiecewiseDifferentialGame`, `piecewiseSubPayoff`,
   `piecewiseTotalWAP`, `IsPiecewiseNNE`, `IsPiecewiseNNEVI`, `isPiecewiseNNE_iff_forall_subgame`,
@@ -91,16 +91,16 @@ structure TimePartition (l : ℕ) where
 namespace TimePartition
 
 /-- Initial horizon time `T_0`. -/
-def startTime {l : ℕ} (P : TimePartition l) : ℝ := P.breakpoint 0
+@[expose] def startTime {l : ℕ} (P : TimePartition l) : ℝ := P.breakpoint 0
 
 /-- Terminal horizon time `T_l`. -/
-def endTime {l : ℕ} (P : TimePartition l) : ℝ := P.breakpoint (Fin.last l)
+@[expose] def endTime {l : ℕ} (P : TimePartition l) : ℝ := P.breakpoint (Fin.last l)
 
 /-- Left endpoint `T_m` of the `m`-th sub-interval `(0 ≤ m < l)`. -/
-def subStart {l : ℕ} (P : TimePartition l) (m : Fin l) : ℝ := P.breakpoint m.castSucc
+@[expose] def subStart {l : ℕ} (P : TimePartition l) (m : Fin l) : ℝ := P.breakpoint m.castSucc
 
 /-- Right endpoint `T_{m+1}` of the `m`-th sub-interval `(0 ≤ m < l)`. -/
-def subEnd {l : ℕ} (P : TimePartition l) (m : Fin l) : ℝ := P.breakpoint m.succ
+@[expose] def subEnd {l : ℕ} (P : TimePartition l) (m : Fin l) : ℝ := P.breakpoint m.succ
 
 /-- Strict ordering `T_m < T_{m+1}` on each sub-interval. -/
 theorem sub_lt {l : ℕ} (P : TimePartition l) (m : Fin l) : P.subStart m < P.subEnd m :=
@@ -126,7 +126,7 @@ theorem subEnd_le_subStart_of_lt {l : ℕ} (P : TimePartition l) {m k : Fin l} (
   P.strictMono_breakpoint.monotone (Fin.succ_le_castSucc_iff.mpr hmk)
 
 /-- The `m`-th partition cell `[T_0, T_1]` (for `m = 0`) or `(T_m, T_{m+1}]` (for `m > 0`). -/
-def subCell {l : ℕ} (P : TimePartition l) (m : Fin l) : Set ℝ :=
+@[expose] def subCell {l : ℕ} (P : TimePartition l) (m : Fin l) : Set ℝ :=
   if m.1 = 0 then Icc (P.subStart m) (P.subEnd m) else Ioc (P.subStart m) (P.subEnd m)
 
 /-- Distinct partition cells `subCell P m` and `subCell P k` are disjoint. -/
@@ -305,7 +305,7 @@ theorem piecewiseTotalWAP_def {a b : ℝ} {n l : ℕ} (PG : PiecewiseDifferentia
     piecewiseTotalWAP PG u i = ∑ m : Fin l, ⟪u m i, piecewiseSubPayoff PG u m i⟫ :=
   rfl
 
-/-- Problem 5.1 (`\label{82}`): piecewise noncooperative Nash equilibrium (NNE) predicate for
+/-- Problem 5.1: piecewise noncooperative Nash equilibrium (NNE) predicate for
 piecewise constant densities `u : Fin l → MarketL2 a b n`. -/
 @[expose]
 def IsPiecewiseNNE {a b : ℝ} {n l : ℕ} (PG : PiecewiseDifferentialGame a b n l)
@@ -323,7 +323,7 @@ theorem isPiecewiseNNE_def {a b : ℝ} {n l : ℕ} (PG : PiecewiseDifferentialGa
           0 < u m i x → ⟪piecewiseSubPayoff PG u m i, u m i⟫ ≤ piecewiseSubPayoff PG u m i x) :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isPiecewiseNNE_iff {a b : ℝ} {n l : ℕ} {PG : PiecewiseDifferentialGame a b n l}
     {u : Fin l → MarketL2 a b n} :
     IsPiecewiseNNE PG u ↔
@@ -370,7 +370,7 @@ theorem IsPiecewiseNNEVI.isPiecewiseNNE {a b : ℝ} {n l : ℕ}
     ((isComponentwiseNNEVI_iff_isNNEVI (PG.subgame m) (PG.partition.sub_le m) (u m)).mpr
       (h m)).isNNE
 
-/-- Problem 5.2 (`\label{83}`): piecewise mixed Nash equilibrium (MNE) predicate requiring each
+/-- Problem 5.2: piecewise mixed Nash equilibrium (MNE) predicate requiring each
 market `i` to maximize its total weighted aggregate payoff across `[T_0, T_l]` over all piecewise
 constant admissible deviations `v : Fin l → SpatialL2 a b`. -/
 @[expose]
@@ -393,7 +393,7 @@ theorem isPiecewiseMNE_def {a b : ℝ} {n l : ℕ} (PG : PiecewiseDifferentialGa
             piecewiseTotalWAP PG u i) :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isPiecewiseMNE_iff {a b : ℝ} {n l : ℕ} {PG : PiecewiseDifferentialGame a b n l}
     {u : Fin l → MarketL2 a b n} :
     IsPiecewiseMNE PG u ↔

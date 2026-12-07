@@ -17,13 +17,13 @@ public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.Normed.Lp.ProdLp
 public import Mathlib.MeasureTheory.Function.LpSpace.Complete
 public import Papers.arxiv_2506_11468.GraphonOperators
-public import Papers.arxiv_2506_11468.Tikhonov
 public import TauCeti.Analysis.Normed.Lp.ProdLp
 
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.Normed.Algebra.Exponential
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Papers.arxiv_2506_11468.Tikhonov
 import TauCeti.Analysis.ODE.DysonSeries
 
 /-!
@@ -35,7 +35,7 @@ Riccati-type equations") in Lean with standard axioms:
 1. **Banach space of block-diagonal self-adjoint operators (Lemma 3.1)**: `FourTeamSpace`,
    `DiagSelfAdjointSubmodule`, `DiagSelfAdjointOp`, `isClosed_diagSelfAdjointSubmodule`, and
    `norm_diagSelfAdjointOp_eq_max`.
-2. **Block Riccati operators and `(4-9)` ↔ `(4-8)` equivalence**: `bigDriftOp`,
+2. **Block Riccati operators and Eq. (12) ↔ Eq. (10) equivalence**: `bigDriftOp`,
    `bigControlQuadOp`, `bigCrossControlOp`, `bigSwapOp`, `bigStateCostOp`, `bigTermCostOp`,
    `bigRiccatiRhs`, and `hasDerivWithinAt_bigRiccati_iff_coupled`.
 3. **Local existence and uniqueness at `ε = 1` (Theorem 3.1)**: `thm_localExistence_unitCoupling`.
@@ -46,11 +46,12 @@ Riccati-type equations") in Lean with standard axioms:
 ## Source correspondence
 
 Cites `LQSNDGBGFT.tex` (`arXiv:2506.11468v1`):
-* Lemma 3.1 (`\label{unknown6}`): `DiagSelfAdjointSubmodule`, `isClosed_diagSelfAdjointSubmodule`,
-  `norm_diagSelfAdjointOp_eq_max`.
-* `\label{4-8}`, `\label{4-9}`: `bigRiccatiRhs`, `hasDerivWithinAt_bigRiccati_iff_coupled`.
-* Theorem 3.1 (`\label{th3.1}`): `thm_localExistence_unitCoupling`.
-* Theorem 3.2 (`\label{existencethm}`): `exists_global_bigRiccati_zeroCoupling`,
+* Lemma 3.1 (Eq. (11), `LQSNDGBGFT.tex:327–340`): `DiagSelfAdjointSubmodule`,
+  `isClosed_diagSelfAdjointSubmodule`, `norm_diagSelfAdjointOp_eq_max`.
+* Eq. (10) & Eq. (12) (`LQSNDGBGFT.tex:307–321, 357–364`): `bigRiccatiRhs`,
+  `hasDerivWithinAt_bigRiccati_iff_coupled`.
+* Theorem 3.1 (`LQSNDGBGFT.tex:368–381`): `thm_localExistence_unitCoupling`.
+* Theorem 3.2 (`LQSNDGBGFT.tex:390–392`): `exists_global_bigRiccati_zeroCoupling`,
   `thm_exists_coupledRiccati_smallEps`.
 
 -/
@@ -87,7 +88,7 @@ theorem diagSelfAdjointSubmodule_def :
     (DiagSelfAdjointSubmodule : Set (FourTeamSpace →L[ℝ] FourTeamSpace)) =
       {T | ∃ (T₁ T₂ : JointStateSpace →L[ℝ] JointStateSpace),
         IsSelfAdjoint T₁ ∧ IsSelfAdjoint T₂ ∧ T = blockOp T₁ 0 0 T₂} := rfl
-@[simp, grind =]
+@[grind =]
 theorem mem_diagSelfAdjointSubmodule_iff (T : FourTeamSpace →L[ℝ] FourTeamSpace) :
     T ∈ DiagSelfAdjointSubmodule ↔
       ∃ (T₁ T₂ : JointStateSpace →L[ℝ] JointStateSpace),
@@ -209,7 +210,7 @@ theorem norm_diagSelfAdjointMk (T₁ T₂ : JointStateSpace →L[ℝ] JointState
     ‖diagSelfAdjointMk T₁ T₂ h₁ h₂‖ = max ‖T₁‖ ‖T₂‖ := norm_diagSelfAdjointOp_eq_max T₁ T₂
 end DiagSelfAdjointSpace
 
-/-! ### 2. Block operators on `FourTeamSpace` and equivalence of `(4-9)` and `(4-8)` -/
+/-! ### 2. Block operators on `FourTeamSpace` and equivalence of Eq. (12) and Eq. (10) -/
 section BigRiccatiOperators
 /-- Block drift operator `K_ε = diag(A_ε, A_ε)` on `FourTeamSpace`. -/
 @[expose] def bigDriftOp (P : TeamGameParams) (ε : ℝ) : FourTeamSpace →L[ℝ] FourTeamSpace :=
@@ -395,6 +396,15 @@ def bigRiccatiRaw (P : TeamGameParams) (ε : ℝ) (T : FourTeamSpace →L[ℝ] F
     bigSwapOp ∘L T ∘L bigControlQuadOp P ∘L bigSwapOp ∘L T +
     ε • (bigSwapOp ∘L T ∘L bigSwapOp ∘L bigCrossControlOp P ∘L bigSwapOp ∘L T ∘L bigSwapOp) +
     bigStateCostOp P)
+theorem bigRiccatiRaw_def (P : TeamGameParams) (ε : ℝ)
+    (T : FourTeamSpace →L[ℝ] FourTeamSpace) :
+    bigRiccatiRaw P ε T = -(T ∘L bigDriftOp P ε + (bigDriftOp P ε).adjoint ∘L T -
+      T ∘L bigControlQuadOp P ∘L T -
+      T ∘L bigSwapOp ∘L bigControlQuadOp P ∘L T ∘L bigSwapOp -
+      bigSwapOp ∘L T ∘L bigControlQuadOp P ∘L bigSwapOp ∘L T +
+      ε • (bigSwapOp ∘L T ∘L bigSwapOp ∘L bigCrossControlOp P ∘L bigSwapOp ∘L
+        T ∘L bigSwapOp) +
+      bigStateCostOp P) := by rfl
 theorem bigRiccatiRaw_blockOp (P : TeamGameParams) (ε : ℝ)
     (Pi₁ Pi₂ : JointStateSpace →L[ℝ] JointStateSpace) :
     bigRiccatiRaw P ε (blockOp Pi₁ 0 0 Pi₂) =
@@ -411,6 +421,12 @@ def bigRiccatiRhs (P : TeamGameParams) (ε : ℝ) (op : DiagSelfAdjointOp) : Dia
       (diagSelfAdjointOp_block1_selfAdjoint op) (diagSelfAdjointOp_block2_selfAdjoint op))
     (isSelfAdjoint_coupledRiccatiBlock₂ P ε
       (diagSelfAdjointOp_block1_selfAdjoint op) (diagSelfAdjointOp_block2_selfAdjoint op))
+theorem bigRiccatiRhs_def (P : TeamGameParams) (ε : ℝ) (op : DiagSelfAdjointOp) :
+    bigRiccatiRhs P ε op = diagSelfAdjointMk (coupledRiccatiBlock₁ P ε op.block1 op.block2)
+      (coupledRiccatiBlock₂ P ε op.block1 op.block2) (isSelfAdjoint_coupledRiccatiBlock₁ P ε
+        (diagSelfAdjointOp_block1_selfAdjoint op) (diagSelfAdjointOp_block2_selfAdjoint op))
+      (isSelfAdjoint_coupledRiccatiBlock₂ P ε (diagSelfAdjointOp_block1_selfAdjoint op)
+        (diagSelfAdjointOp_block2_selfAdjoint op)) := by rfl
 @[simp, grind =]
 theorem coe_bigRiccatiRhs (P : TeamGameParams) (ε : ℝ) (op : DiagSelfAdjointOp) :
     ((bigRiccatiRhs P ε op : DiagSelfAdjointOp) : FourTeamSpace →L[ℝ] FourTeamSpace) =
@@ -500,12 +516,7 @@ private lemma norm_bigRiccatiRaw_le_aux
       (hc.trans (by gcongr : _ ≤ ‖J‖ * r * (‖J‖ * ‖S₀‖ * ‖J‖) * r * ‖J‖)).trans_eq (by ring)
     exact (mul_le_mul_of_nonneg_left hi (abs_nonneg ε)).trans_eq (by ring)
   rw [norm_neg]
-  have htri : ‖T ∘L K + K.adjoint ∘L T - T ∘L S ∘L T - T ∘L J ∘L S ∘L T ∘L J -
-      J ∘L T ∘L S ∘L J ∘L T + ε • (J ∘L T ∘L J ∘L S₀ ∘L J ∘L T ∘L J) + Q‖ ≤
-      ‖T ∘L K‖ + ‖K.adjoint ∘L T‖ + ‖T ∘L S ∘L T‖ + ‖T ∘L J ∘L S ∘L T ∘L J‖ +
-      ‖J ∘L T ∘L S ∘L J ∘L T‖ + ‖ε • (J ∘L T ∘L J ∘L S₀ ∘L J ∘L T ∘L J)‖ + ‖Q‖ := by
-    grw [norm_add_le, norm_add_le, norm_sub_le, norm_sub_le, norm_sub_le, norm_add_le]
-  linarith
+  grw [norm_add_le, norm_add_le, norm_sub_le, norm_sub_le, norm_sub_le, norm_add_le]; linarith
 /-- Uniform norm bound on `bigRiccatiRhs P ε op` on a closed ball of radius `r`. -/
 theorem norm_bigRiccatiRhs_le (P : TeamGameParams) (ε : ℝ) {r : ℝ} (hr : 0 ≤ r)
     {op : DiagSelfAdjointOp} (hop : ‖op‖ ≤ r) :
@@ -839,6 +850,9 @@ instance instCompleteSpaceSelfAdjointOp (H : Type*) [NormedAddCommGroup H] [Inne
 def riccatiSingleRaw {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (A : H →L[ℝ] H) (c : ℝ) (Q X : H →L[ℝ] H) : H →L[ℝ] H :=
   -(X ∘L A + A ∘L X - c • (X ∘L X) + Q)
+theorem riccatiSingleRaw_def {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    (A : H →L[ℝ] H) (c : ℝ) (Q X : H →L[ℝ] H) :
+    riccatiSingleRaw A c Q X = -(X ∘L A + A ∘L X - c • (X ∘L X) + Q) := by rfl
 private lemma isSelfAdjoint_riccatiSingleRaw {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] {A Q X : H →L[ℝ] H}
     (hA : IsSelfAdjoint A) (hQ : IsSelfAdjoint Q) (hX : IsSelfAdjoint X) (c : ℝ) :
@@ -854,6 +868,11 @@ def riccatiSingleRhs {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H
     [CompleteSpace H] (A : H →L[ℝ] H) (hA : IsSelfAdjoint A) (c : ℝ)
     (Q : H →L[ℝ] H) (hQ : IsSelfAdjoint Q) (X : SelfAdjointOp H) : SelfAdjointOp H :=
   ⟨riccatiSingleRaw A c Q X, isSelfAdjoint_riccatiSingleRaw hA hQ X.2 c⟩
+@[grind =]
+theorem riccatiSingleRhs_eq {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    [CompleteSpace H] (A : H →L[ℝ] H) (hA : IsSelfAdjoint A) (c : ℝ)
+    (Q : H →L[ℝ] H) (hQ : IsSelfAdjoint Q) (X : SelfAdjointOp H) :
+    (riccatiSingleRhs A hA c Q hQ X : H →L[ℝ] H) = riccatiSingleRaw A c Q X := by rfl
 private lemma continuous_riccatiSingleRhs {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] (A : H →L[ℝ] H) (hA : IsSelfAdjoint A) (c : ℝ)
     (Q : H →L[ℝ] H) (hQ : IsSelfAdjoint Q) : Continuous (riccatiSingleRhs A hA c Q hQ) := by
@@ -883,11 +902,7 @@ private lemma norm_riccatiSingleRhs_le {H : Type*} [NormedAddCommGroup H]
     rw [norm_smul, Real.norm_of_nonneg hc]
     exact (mul_le_mul_of_nonneg_left
       ((opNorm_comp_le T T).trans (by gcongr : ‖T‖ * ‖T‖ ≤ R * R)) hc).trans_eq (by ring)
-  rw [norm_neg]
-  have htri : ‖T ∘L A + A ∘L T - c • (T ∘L T) + Q‖ ≤
-      ‖T ∘L A‖ + ‖A ∘L T‖ + ‖c • (T ∘L T)‖ + ‖Q‖ := by
-    grw [norm_add_le, norm_sub_le, norm_add_le]
-  linarith
+  rw [norm_neg]; grw [norm_add_le, norm_sub_le, norm_add_le]; linarith
 
 private lemma norm_riccatiSingleRhs_sub_le {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] (A : H →L[ℝ] H) (hA : IsSelfAdjoint A) {c : ℝ}
@@ -913,10 +928,7 @@ private lemma norm_riccatiSingleRhs_sub_le {H : Type*} [NormedAddCommGroup H]
   rw [show -(T₁ ∘L A + A ∘L T₁ - c • (T₁ ∘L T₁) + Q) - -(T₂ ∘L A + A ∘L T₂ - c • (T₂ ∘L T₂) + Q) =
       -((T₁ ∘L A - T₂ ∘L A) + (A ∘L T₁ - A ∘L T₂) - (c • (T₁ ∘L T₁) - c • (T₂ ∘L T₂))) by abel,
     norm_neg]
-  have htri : ‖(T₁ ∘L A - T₂ ∘L A) + (A ∘L T₁ - A ∘L T₂) -
-      (c • (T₁ ∘L T₁) - c • (T₂ ∘L T₂))‖ ≤
-      ‖T₁ ∘L A - T₂ ∘L A‖ + ‖A ∘L T₁ - A ∘L T₂‖ + ‖c • (T₁ ∘L T₁) - c • (T₂ ∘L T₂)‖ := by
-    grw [norm_sub_le, norm_add_le]
+  grw [norm_sub_le, norm_add_le]
   change _ ≤ (2 * ‖A‖ + 2 * c * R) * ‖T₁ - T₂‖; linarith
 
 private lemma hasDerivWithinAt_selfAdjoint_quadForm {H : Type*} [NormedAddCommGroup H]
@@ -1323,21 +1335,23 @@ private lemma exists_zeroCoupling_witness {P : TeamGameParams} (hP : P.IsStandar
   refine ⟨X₁, X₂, ?_, fun t ht ↦ ?_⟩
   · ext1; rw [zeroCouplingPair, coe_diagSelfAdjointMk, coe_bigTermCostOp, liftBlock11L_apply,
       liftBlock22L_apply, hX₁_T, hX₂_T, termCostOp₁_def, termCostOp₂_def]
-  · have hd1 : HasDerivWithinAt (fun u ↦ liftBlock11L (X₁ u : TeamSpace →L[ℝ] TeamSpace))
-        (coupledRiccatiBlock₁ P 0 (liftBlock11L (X₁ t : TeamSpace →L[ℝ] TeamSpace))
-          (liftBlock22L (X₂ t : TeamSpace →L[ℝ] TeamSpace))) (Icc (0 : ℝ) P.T) t :=
-      (liftBlock11L.hasFDerivAt.comp_hasDerivWithinAt (f := fun u ↦ (X₁ u : TeamSpace →L[ℝ]
-        TeamSpace)) t ((SelfAdjointOp TeamSpace).subtypeL.hasFDerivAt.comp_hasDerivWithinAt t
-        (hX₁_deriv t ht))).congr_deriv <| by
+  · let L₁ (u : ℝ) := liftBlock11L (X₁ u : TeamSpace →L[ℝ] TeamSpace)
+    let L₂ (u : ℝ) := liftBlock22L (X₂ u : TeamSpace →L[ℝ] TeamSpace)
+    have hd1 : HasDerivWithinAt L₁ (coupledRiccatiBlock₁ P 0 (L₁ t) (L₂ t))
+        (Icc (0 : ℝ) P.T) t :=
+      (liftBlock11L.hasFDerivAt.comp_hasDerivWithinAt
+        (f := fun u ↦ (X₁ u : TeamSpace →L[ℝ] TeamSpace)) t
+        ((SelfAdjointOp TeamSpace).subtypeL.hasFDerivAt.comp_hasDerivWithinAt t
+          (hX₁_deriv t ht))).congr_deriv <| by
         change liftBlock11L (riccatiSingleRaw _ _ _ (X₁ t)) = _
         rw [liftBlock11L_apply, ← coupledRiccatiBlock₁_zero_diag P (X₁ t) (X₂ t),
           ← liftBlock11L_apply, ← liftBlock22L_apply]
-    have hd2 : HasDerivWithinAt (fun u ↦ liftBlock22L (X₂ u : TeamSpace →L[ℝ] TeamSpace))
-        (coupledRiccatiBlock₂ P 0 (liftBlock11L (X₁ t : TeamSpace →L[ℝ] TeamSpace))
-          (liftBlock22L (X₂ t : TeamSpace →L[ℝ] TeamSpace))) (Icc (0 : ℝ) P.T) t :=
-      (liftBlock22L.hasFDerivAt.comp_hasDerivWithinAt (f := fun u ↦ (X₂ u : TeamSpace →L[ℝ]
-        TeamSpace)) t ((SelfAdjointOp TeamSpace).subtypeL.hasFDerivAt.comp_hasDerivWithinAt t
-        (hX₂_deriv t ht))).congr_deriv <| by
+    have hd2 : HasDerivWithinAt L₂ (coupledRiccatiBlock₂ P 0 (L₁ t) (L₂ t))
+        (Icc (0 : ℝ) P.T) t :=
+      (liftBlock22L.hasFDerivAt.comp_hasDerivWithinAt
+        (f := fun u ↦ (X₂ u : TeamSpace →L[ℝ] TeamSpace)) t
+        ((SelfAdjointOp TeamSpace).subtypeL.hasFDerivAt.comp_hasDerivWithinAt t
+          (hX₂_deriv t ht))).congr_deriv <| by
         change liftBlock22L (riccatiSingleRaw _ _ _ (X₂ t)) = _
         rw [liftBlock22L_apply, ← coupledRiccatiBlock₂_zero_diag P (X₁ t) (X₂ t),
           ← liftBlock11L_apply, ← liftBlock22L_apply]

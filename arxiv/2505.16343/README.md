@@ -1,5 +1,7 @@
 # Formalization of *Neural Field Equations with random data* (`arXiv:2505.16343`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of every compiled mathematical definition, assumption, problem, proposition, lemma, theorem, and corollary in Daniele Avitabile, Francesca Cavallini, Svetlana Dubinkina, and Gabriel J. Lord, *Neural Field Equations with random data* (`arXiv:2505.16343`, compiled `manuscript.tex`, Sections 2–6 and Appendix A). All results are proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 The motivating Monte Carlo illustration in Section 1 and the prose-only Conclusions (Section 7) contain no theorem statements; commented-out draft material in `manuscript.tex` (lines 3058–4768) is not part of the compiled manuscript.
@@ -47,7 +49,7 @@ The formalization follows the manuscript closely while incorporating a few minor
 - **Title**: *Neural Field Equations with random data*
 - **Author(s)**: Daniele Avitabile, Francesca Cavallini, Svetlana Dubinkina, Gabriel J. Lord
 - **Copyright**: Copyright © 2025 Daniele Avitabile, Francesca Cavallini, Svetlana Dubinkina, Gabriel J. Lord (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.16343 (`arXiv:2505.16343`); arXiv math.NA (2025)
+- **Source**: https://arxiv.org/abs/2505.16343 (`arXiv:2505.16343v3`); arXiv math.NA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

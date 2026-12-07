@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-Pierre Fouque, Tomoyuki Ichiba, Ka Lok
-   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v1),
+   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v2),
    https://arxiv.org/abs/2510.12038. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -42,7 +42,7 @@ canonical time-change realization on `canPoissonMeasure 1`.
 
 ## Source correspondence
 
-Supports the scaling-limit corollaries in Sections 5.2.1 and 5.3.1 of `arXiv:2510.12038v1`:
+Supports the scaling-limit corollaries in Sections 5.2.1 and 5.3.1 of `arXiv:2510.12038v2`:
 * `Section5.tex` lines 152–162 (`\label{eqns: site_dependent_global_phase_scaling_limit}`) and
   lines 236–245 (`\label{eqns: time_dependent_scaling_limit}`).
 -/

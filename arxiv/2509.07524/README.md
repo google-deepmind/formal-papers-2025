@@ -1,5 +1,7 @@
 # Nagell–Lutz Theorem for Imaginary Quadratic Fields and Class Groups (`arXiv:2509.07524v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Leena Mondal, Amrutha Chalil, and Kalyan Banerjee, *Nagell-Lutz Theorem
 for Imaginary Quadratic Fields and class groups of quadratic fields* (`arXiv:2509.07524v2`).
 
@@ -28,54 +30,15 @@ under all standing and local hypotheses and omits any further claims strictly de
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
-## Refuted Key Results
+## Formalization Notes
 
-All disproofs below retain all standing and local hypotheses of `arXiv:2509.07524v2` (including
-the v2 non-$2$-torsion guard `addOrderOf P ≠ 2` on the Nagell–Lutz claims) and rely exclusively
-on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
-
-### 1. $\mathbb{Z}[\sqrt{D}]$-Integrality Claims for $D \equiv 1 \pmod 4$
-
-For every radicand $D = -d$ with $d \in \{3, 7, 11, 19, 43, 67, 163\}$ ($D \equiv 1 \pmod 4$),
-setting $\alpha = \frac{1 + \sqrt{-d}}{2} \in \mathcal{O}_K \setminus \mathbb{Z}[\sqrt{-d}]$
-and $z = \alpha^2 = \alpha - \frac{1 + d}{4}$, the elliptic curve
-$$E_d : y^2 = x^3 + (6z - 27z^2)x + (z - 18z^2 + 54z^3)$$
-has coefficients $A, B \in \mathcal{O}_K$, nonzero discriminant $\Delta = -432 z^2 (1 - 4z) \neq 0$,
-and the non-$2$-torsion ($3$-torsion, `addOrderOf = 3`) point $P_d = (3z, \alpha)$ with both
-$x = 3z \notin \mathbb{Z}[\sqrt{-d}]$ and $y = \alpha \notin \mathbb{Z}[\sqrt{-d}]$.
-
-- `Claim` (`main.tex:420`, `arXiv:2509.07524v2`): Disproved by
-  `Papers.arxiv_2509_07524.claim_disproof` (with pointwise order-$3$ counterexamples for every
-  $d \in \{3, 7, 11\}$ in `Papers.arxiv_2509_07524.claim_counterexample_forall`). See
-  `## Formalization Notes`.
-- `Theorem 3` (`\label{thm1}`, `main.tex:491-493`, `arXiv:2509.07524v2`): Disproved across
-  $D \in \{-1, -2, -3, -7, -11\}$ by `Papers.arxiv_2509_07524.thm1_disproof` (holds when
-  restricted to $D \in \{-1, -2\}$ in `Papers.arxiv_2509_07524.extendedNagellLutz_modFourNeOne`).
-  See `## Formalization Notes`.
-- `Theorem 4` (`\label{thm2}`, `main.tex:762-764`, `arXiv:2509.07524v2`): Disproved across
-  $D \in \{-19, -43, -67, -163\}$ by `Papers.arxiv_2509_07524.thm2_disproof` (with pointwise
-  order-$3$ counterexamples for every $d \in \{19, 43, 67, 163\}$ in
-  `Papers.arxiv_2509_07524.thm2_counterexample_forall`). See `## Formalization Notes`.
-- `Theorem 1` (`\label{main thm}`, Extended Nagell-Lutz Theorem, `main.tex:132-134`,
-  `arXiv:2509.07524v2`): Disproved across all nine class-number-one imaginary quadratic fields by
-  `Papers.arxiv_2509_07524.main_thm_disproof` (with pointwise order-$3$ counterexamples for all
-  seven radicands $d \in \{3, 7, 11, 19, 43, 67, 163\}$ in
-  `Papers.arxiv_2509_07524.main_thm_counterexample_forall`; sound over $\mathcal{O}_K$ in
-  `Papers.arxiv_2509_07524.torsion_mem_ringOfIntegers` and over $\mathbb{Z}[\sqrt{D}]$ for
-  $D \in \{-1, -2\}$ in `Papers.arxiv_2509_07524.extendedNagellLutz_modFourNeOne`). See
-  `## Formalization Notes`.
-
-### 2. Subsection 3.1 Torsion Claim over $\mathbb{Q}(i)$
-
-- `Subsection 3.1` (`main.tex:817-930`, specifically `main.tex:924, 929`, `arXiv:2509.07524v2`):
-  The claim that $E : y^2 = x^3 + (a + i b) x$ ($a^2 + b^2 = p$ prime) over $\mathbb{Q}(i)$ has
-  a $\mathbb{Z}/3\mathbb{Z}$ (hence $\mathbb{Z}/6\mathbb{Z}$) torsion subgroup is disproved for
-  every nonzero $c \in \mathbb{Q}(i)$ by
-  `Papers.arxiv_2509_07524.subsection31_no_three_torsion`,
-  `Papers.arxiv_2509_07524.subsection31_no_zmod3_subgroup`,
-  `Papers.arxiv_2509_07524.subsection31_no_zmod6_subgroup`,
-  `Papers.arxiv_2509_07524.subsection31_disproof_forall`, and
-  `Papers.arxiv_2509_07524.subsection31_disproof_specific`. See `## Formalization Notes`.
+Formalization notes and statement discrepancies observed against the compiled LaTeX source
+`main.tex` (`arXiv:2509.07524v2`, Leena Mondal, Amrutha Chalil, and Kalyan Banerjee, *Nagell-Lutz
+Theorem for Imaginary Quadratic Fields and class groups of quadratic fields*). All counterexample,
+disproof, non-vacuity, and repair theorems listed below retain all standing and local hypotheses of
+`arXiv:2509.07524v2` (including the v2 non-$2$-torsion guard `addOrderOf P ≠ 2` on the Nagell–Lutz
+claims) and are verified in Lean 4 solely under standard Lean axioms (`propext`,
+`Classical.choice`, `Quot.sound`).
 
 **Standing-hypothesis non-vacuity**: Joint satisfiability of all standing and local hypotheses
 (including the v2 non-$2$-torsion condition `addOrderOf P ≠ 2` across all nine Heegner fields) is
@@ -84,15 +47,10 @@ witnessed by `Papers.arxiv_2509_07524.standing_hypotheses_nonvacuous`,
 `Papers.arxiv_2509_07524.subsection31_disproof_specific`, and
 `Papers.arxiv_2509_07524.theorem5_standing_hypotheses_nonvacuous`.
 
-**Omitted downstream results (depend on refuted `Claim`, `Theorem 3`, `Theorem 4`, `Theorem 1`, `Subsection 3.1`)**: None beyond the refuted $\mathbb{Z}[\sqrt{D}]$ assertions for $D \in \{-3, -7, -11, -19, -43, -67, -163\}$ and the refuted Subsection 3.1 $\mathbb{Z}/3\mathbb{Z}$ and $\mathbb{Z}/6\mathbb{Z}$ torsion assertions themselves (`Theorem 2` / `Theorem 5` in Section 4 is true and is proved unconditionally in `ClassGroupHom.lean`).
-
-## Formalization Notes
-
-Formalization notes and statement discrepancies observed against the compiled LaTeX source
-`main.tex` (`arXiv:2509.07524v2`, Leena Mondal, Amrutha Chalil, and Kalyan Banerjee, *Nagell-Lutz
-Theorem for Imaginary Quadratic Fields and class groups of quadratic fields*). All counterexample,
-disproof, non-vacuity, and repair theorems listed below are verified in Lean 4 solely under
-standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+**Omitted downstream results**: None beyond the $\mathbb{Z}[\sqrt{D}]$ assertions for
+$D \in \{-3, -7, -11, -19, -43, -67, -163\}$ and the Subsection 3.1 $\mathbb{Z}/3\mathbb{Z}$ and
+$\mathbb{Z}/6\mathbb{Z}$ torsion assertions themselves (`Theorem 2` / `Theorem 5` in Section 4 is
+true and is proved unconditionally in `ClassGroupHom.lean`).
 
 ### 1. Statement Discrepancies Refuting Key Claims
 

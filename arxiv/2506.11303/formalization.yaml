@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2506.11303"
-  description: "Lean 4 formalization of \"Two axes in non-associative algebras with a Frobenius form\" (arXiv:2506.11303v2)."
+  description: "Lean 4 formalization of \"Two axes in non-associative algebras with a Frobenius form\" (arXiv:2506.11303v6)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -13,16 +13,17 @@ sources:
   - title: "Two axes in non-associative algebras with a Frobenius form"
     authors:
       - "Yoav Segev"
-    id: "https://arxiv.org/abs/2506.11303v2"
+    id: "https://arxiv.org/abs/2506.11303v6"
     type: "article"
     relationship: "formalizes"
     license: "CC0-1.0"
     license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
     author_endorsement: "not-contacted"
     year: 2026
-    url: "https://arxiv.org/abs/2506.11303v2"
+    url: "https://arxiv.org/abs/2506.11303v6"
     source_category: "arxiv"
-    arxiv: "2506.11303v2"
+    arxiv: "2506.11303"
+    arxiv_version: "v6"
     submitted_date: "2026-01-28"
     updated_date: "2026-01-29"
 
@@ -47,9 +48,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeison Amorocho, Javier Camargo, Sergio
    Macías, "Orbit sets, transitivity, and sensitivity with upper semicontinuous maps",
-   arXiv:2507.12272, https://arxiv.org/abs/2507.12272. Original paper copyright (c) 2025 the
+   arXiv:2507.12272v1, https://arxiv.org/abs/2507.12272v1. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ This module defines the paper-specific continuum-theoretic notions (`IsDendrite`
 `TopologicalSpace.NonemptyCompacts`, `TopologicalSpace.IsTopologicallyHomogeneous`), together with
 set-valued map composition and iteration, orbit sets and finite orbit truncations, transitivity and
 dense-orbit properties, and strong/Hausdorff/weak/Li--Yorke sensitivity notions from Sections 2, 3,
-5, and 6 of `arXiv:2507.12272`.
+5, and 6 of `arXiv:2507.12272v1`.
 
 ## Main declarations
 
@@ -41,9 +41,8 @@ dense-orbit properties, and strong/Hausdorff/weak/Li--Yorke sensitivity notions 
 
 ## Source correspondence
 
-- `arXiv:2507.12272`, Section 2 (`\label{Def}`, `\label{defT}`), Section 3 (`\label{Orbits}`,
-  `\label{eq00}`, `\label{rem001}`), Section 5 (`\label{DensOrbTrans}`), and Section 6
-  (`\label{Sensitive}`).
+- `arXiv:2507.12272v1`, Section 2 (Eq. (2.1)), Section 3 (Eq. (3.2), Remark 3.13), Section 5, and
+  Section 6.
 
 ## Formalization notes
 

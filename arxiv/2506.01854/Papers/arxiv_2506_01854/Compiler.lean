@@ -15,8 +15,6 @@ public import Cslib.Probability.StatisticalDistance
 public import CslibFrontier.Languages.Probabilistic.Oracle.QueryCount
 public import Papers.arxiv_2506_01854.CompilerBase
 public import Papers.arxiv_2506_01854.Defs
-public import Papers.arxiv_2506_01854.Hypercontractivity
-public import Papers.arxiv_2506_01854.InformationTheory
 import CslibFrontier.Languages.Probabilistic.RandomOracle.Probabilistic
 import CslibFrontier.Probability.Conditioning
 import CslibFrontier.Probability.PMF.Bind
@@ -32,12 +30,13 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2506_01854.Hypercontractivity
+import Papers.arxiv_2506_01854.InformationTheory
 
 /-!
 # Random-Oracle Removal Compiler: Lemma 3 and Stateless Counterexample
 
-Completes **Lemma 3 (`\label{lem:ro-1}`, `04-prc-ro.tex:14-159`)** of Garg, Gunn, and Wang
-(`arXiv:2506.01854`):
+Completes **Lemma 3 (`04-prc-ro.tex:14-159`)** of Garg, Gunn, and Wang (`arXiv:2506.01854`):
 
 - `bad2_prob_le`: bounds the light-query intersection probability via conditional transcript
   coupling, statistical-distance replacement (`dist single unifSingle`), union bound over
@@ -1003,10 +1002,11 @@ theorem lemma_ro_1_finite {qLen ℓ n Q m : ℕ} (C : QueryFreeKeyGenROPRC qLen 
   have hlo := (abs_sub_le_iff.mp hdiff).1
   linarith
 
-/-- **Lemma 3 (unbounded-query form, `04-prc-ro.tex:14-25`)**: If `C` is
-`ε`-pseudorandom for every finite number of samples `m > 0`, then `compiledPRC C lam Q τ` satisfies
-the exact paper bound
-`δ' ≤ δ + 2^{-λ} * Q / τ + Q² * τ^{(1/2)(1-ρ²)/(1+ρ²)} + Q² * √(2 ε n)`. -/
+/-- **Lemma 3 (`ℓ'/m`-free unbounded-query form, `04-prc-ro.tex:14-25`)**: Assumes the stronger
+unbounded-sample pseudorandomness hypothesis (`∀ m > 0`) for the fixed finite scheme `C` in order
+to eliminate the `2 √ε / m + ℓ' / m` term from `lemma_ro_1_finite` and recover the exact paper
+bound `δ' ≤ δ + 2^{-λ} * Q / τ + Q² * τ^{(1/2)(1-ρ²)/(1+ρ²)} + Q² * √(2 ε n)`.
+For polynomial-query / single-`m` applications, use `lemma_ro_1_finite`. -/
 theorem lemma_ro_1 {qLen ℓ n Q : ℕ} (C : QueryFreeKeyGenROPRC qLen ℓ n)
     (lam : ℕ) {τ ρ δ ε : ℝ} (hτ : 0 < τ) (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1)
     (henc : ∀ sk, (C.enc sk).IsQueryBounded Q)

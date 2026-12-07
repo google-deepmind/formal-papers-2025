@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. C. Ajeyakashi, H. S. Sumanth Bharadwaj,
    S. Chandankumar, "Extending Recent Congruence Results on $t$-Schur overpartitions",
-   arXiv:2508.16346, https://arxiv.org/abs/2508.16346. Original paper copyright (c) 2025 the
+   arXiv:2508.16346 (v1), https://arxiv.org/abs/2508.16346. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,36 +17,37 @@ import Mathlib.Tactic
 /-!
 # Extended 2-Dissection Identities
 
-Formalization of the extended $2$-dissection identities (`\eqref{f9byf1}`, `\eqref{f3.2_f1.2}`,
-`\eqref{f3f1}`, `\eqref{f34f14}`, and repaired `\eqref{1byf12f32}`) together with the
-counterexample `inv_sq_mul_expand_three_sq_literal_false` showing the literal `\eqref{1byf12f32}`
+Formalization of the extended $2$-dissection identities (Eq. (2.8), Eq. (2.12),
+Eq. (2.11), Eq. (2.13), and repaired Eq. (2.15)) together with the
+counterexample `inv_sq_mul_expand_three_sq_literal_false` showing the literal Eq. (2.15)
 third numerator `f_{16}^4` fails at $q^{20}$, from Section 2 of K. C. Ajeyakashi, H. S. Sumanth
 Bharadwaj, and S. Chandankumar, *Extending Recent Congruence Results on $t$-Schur Overpartitions*
-(`arXiv:2508.16346`), under standard Lean axioms.
+(`arXiv:2508.16346v1`), under standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.arxiv_2508_16346.expand_nine_pentagonalSeries_mul_inv_dissect_two` (`\eqref{f9byf1}`).
+- `Papers.arxiv_2508_16346.expand_nine_pentagonalSeries_mul_inv_dissect_two` (Eq. (2.8)).
 - `Papers.arxiv_2508_16346.expand_three_pentagonalSeries_sq_mul_inv_sq_dissect_two`
-  (`\eqref{f3.2_f1.2}`).
-- `Papers.arxiv_2508_16346.expand_three_pentagonalSeries_mul_inv_dissect_two` (`\eqref{f3f1}`).
+  (Eq. (2.12)).
+- `Papers.arxiv_2508_16346.expand_three_pentagonalSeries_mul_inv_dissect_two` (Eq. (2.11)).
 - `Papers.arxiv_2508_16346.expand_three_pentagonalSeries_pow_four_mul_inv_dissect_two`
-  (`\eqref{f34f14}`).
+  (Eq. (2.13)).
 - `Papers.arxiv_2508_16346.ringInverse_sq_mul_expand_three_sq_dissect_two`
-  (repaired `\eqref{1byf12f32}`),
+  (repaired Eq. (2.15)),
   `Papers.arxiv_2508_16346.inv_sq_mul_expand_three_sq_literal_false`.
 
 ## Source correspondence
 
 - `t-_Schur_Overpartions.tex`, Section 2 (`Preliminaries`,
-  lines 205–209 and 237–256): `\eqref{f9byf1}`, `\eqref{f3f1}`, `\eqref{f3.2_f1.2}`,
-  `\eqref{f34f14}`, and `\eqref{1byf12f32}`.
+  lines 205–209 and 237–256): Eq. (2.8), Eq. (2.11), Eq. (2.12),
+  Eq. (2.13), and Eq. (2.15).
 
 ## Formalization Notes
 
-- `\eqref{1byf12f32}` (line 255) prints $f_{16}^4$ instead of $f_{16}^2$ in the third numerator
-  (`inv_sq_mul_expand_three_sq_literal_false` shows mismatch at $q^{20}$: $67948 \ne 67940$).
-  Repaired in `ringInverse_sq_mul_expand_three_sq_dissect_two`.
+- Eq. (2.15) (line 255) prints $f_{16}^4$ instead of $f_{16}^2$ in the third numerator
+  (`inv_sq_mul_expand_three_sq_literal_false` shows mismatch at $q^{20}$: cleared-denominator
+  $-551 \ne -559$, corresponding to uncleared $67948 \ne 67940$). Repaired in
+  `ringInverse_sq_mul_expand_three_sq_dissect_two`.
 -/
 
 public section
@@ -108,11 +109,11 @@ private lemma cc_inv_of_cc_one {R : Type*} [CommRing R] {u : R⟦X⟧} (hu : IsU
   have h := congrArg PowerSeries.constantCoeff (Ring.mul_inverse_cancel u hu)
   rw [map_mul, map_one, hcu, one_mul] at h; exact h
 
-/-! ### Extended `2`-Dissections (`\eqref{f9byf1}` through `\eqref{1byf12f32}`) -/
+/-! ### Extended `2`-Dissections (Eq. (2.8) through Eq. (2.15)) -/
 
 section ExtendedTwoDissections
 
-/-- `2`-dissection `\eqref{f9byf1}` for `f_9 / f_1`:
+/-- `2`-dissection Eq. (2.8) for `f_9 / f_1`:
 `f_9 f_1^{-1} = f_{12}^3 f_{18} (f_2^2 f_6 f_{36})^{-1}`
 `+ X f_4^2 f_6 f_{36} (f_2^3 f_{12})^{-1}`. -/
 theorem expand_nine_pentagonalSeries_mul_inv_dissect_two (R : Type*) [CommRing R] :
@@ -214,7 +215,7 @@ theorem expand_nine_pentagonalSeries_mul_inv_dissect_two (R : Type*) [CommRing R
     _ = E1 * (E2 * E12 ^ 4 * E18 + X * E4 ^ 2 * E6 ^ 2 * E36 ^ 2) * E2 ^ 2 := by rw [hmain]
     _ = _ := by ring
 
-/-- `2`-dissection `\eqref{f3.2_f1.2}` for `f_3^2 / f_1^2`:
+/-- `2`-dissection Eq. (2.12) for `f_3^2 / f_1^2`:
 `f_3^2 f_1^{-2} = f_4^4 f_6 f_{12}^2 (f_2^5 f_8 f_{24})^{-1}`
 `+ 2 X f_4 f_6^2 f_8 f_{24} (f_2^4 f_{12})^{-1}`. -/
 theorem expand_three_pentagonalSeries_sq_mul_inv_sq_dissect_two (R : Type*) [CommRing R] :
@@ -560,7 +561,7 @@ theorem expand_three_pentagonalSeries_sq_mul_inv_sq_dissect_two (R : Type*) [Com
     _ = _ := by
         dsimp only [A_t, B_t, E2, E4, E6, E8, E12, E24]; simp only [← pser_def, mul_assoc]
 
-/-- `2`-dissection `\eqref{f3f1}` for `f_3 / f_1`:
+/-- `2`-dissection Eq. (2.11) for `f_3 / f_1`:
 `f_3 f_1^{-1} = f_4 f_6 f_{16} f_{24}^2 (f_2^2 f_8 f_{12} f_{48})^{-1}`
 `+ X f_6 f_8^2 f_{48} (f_2^2 f_{16} f_{24})^{-1}`. -/
 theorem expand_three_pentagonalSeries_mul_inv_dissect_two (R : Type*) [CommRing R] :
@@ -745,7 +746,7 @@ theorem expand_three_pentagonalSeries_mul_inv_dissect_two (R : Type*) [CommRing 
       zero_mul, add_zero, hccG, hccE31, map_zero] at hcc
     norm_num at hcc
 
-/-- `2`-dissection `\eqref{f34f14}` for `f_3^4 / f_1^4`:
+/-- `2`-dissection Eq. (2.13) for `f_3^4 / f_1^4`:
 `f_3^4 f_1^{-4} = f_4^8 f_6^2 f_{12}^4 (f_2^{10} f_8^2 f_{24}^2)^{-1}`
 `+ 4 X f_4^5 f_6^3 f_{12} f_2^{-9} + 4 X^2 f_4^2 f_6^4 f_8^2 f_{24}^2 (f_2^8 f_{12}^2)^{-1}`. -/
 theorem expand_three_pentagonalSeries_pow_four_mul_inv_dissect_two (R : Type*) [CommRing R] :
@@ -819,7 +820,7 @@ theorem expand_three_pentagonalSeries_pow_four_mul_inv_dissect_two (R : Type*) [
           ring
     _ = _ := by rw [hA2, hAB, hB2]
 
-/-- Repaired `2`-dissection `\eqref{1byf12f32}` for `1 / (f_1^2 f_3^2)` (with `f_{16}^2` instead of
+/-- Repaired `2`-dissection Eq. (2.15) for `1 / (f_1^2 f_3^2)` (with `f_{16}^2` instead of
 `f_{16}^4` in the third numerator):
 `(f_1^2 f_3^2)^{-1} = f_8^5 f_{24}^5 (f_2^5 f_6^5 f_{16}^2 f_{48}^2)^{-1}`
 `+ 2 X f_4^4 f_{12}^4 (f_2^6 f_6^6)^{-1}`
@@ -1010,8 +1011,9 @@ theorem ringInverse_sq_mul_expand_three_sq_dissect_two (R : Type*) [CommRing R] 
             (2 * (X ^ 3 * E12 ^ 2 * E48 ^ 2 * Ring.inverse (E6 ^ 5 * E24))) := by ring
     _ = _ := by rw [hA1A3, hcross, hB1B3]
 
-/-- Counterexample showing the literal `\eqref{1byf12f32}` third numerator `f_{16}^4` (source line
-255) fails at `q^{20}` (`67948 ≠ 67940`). -/
+/-- Counterexample showing the literal Eq. (2.15) third numerator `f_{16}^4` (source line
+255) fails at `q^{20}`: the cleared-denominator polynomials have `q^{20}`-coefficients
+`-551 ≠ -559` (corresponding to `67948 ≠ 67940` in the uncleared Eq. (2.15)). -/
 theorem inv_sq_mul_expand_three_sq_literal_false :
     ∃ n : ℕ,
       (expand 2 (NeZero.ne 2) (pentagonalSeries ℤ) ^ 6 *

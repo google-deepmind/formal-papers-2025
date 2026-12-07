@@ -51,17 +51,15 @@ eigenvalue ODE (re-exporting the canonical 1D Sobolev spaces from
 
 ## Source correspondence
 
-- Formulation (`Navier-revision.tex`, Eqs. `\eqref{EqMain}`,
-  `\eqref{NavierBound}`, `\eqref{EqLinearized}`, `\eqref{NormalMode}`, `\eqref{SystemMode}`,
-  `\eqref{BoundMode}`, `\eqref{4thOrderEqPhi}`, `\eqref{BoundOde}`): geometry, PDEs, normal-mode
+- Formulation (`Navier-revision.tex`, Eqs. (2.1)–(2.8)): geometry, PDEs, normal-mode
   reductions, and 2D linearized PDE verification.
 
 ## Formalization notes
 
 - In `Navier-revision.tex` (`arXiv:2512.23946v2`, Section 2,
-  Eq. `\eqref{SystemMode}`, lines 202–208, and Section 4.1, line 518), the viscous terms are
+  Eq. (2.5), lines 202–208, and Section 4.1, line 518), the viscous terms are
   printed with minus signs $-\mu(k^2\psi - \psi'')$ and $-\mu(k^2\phi - \phi'')$. Substituting
-  `\eqref{NormalMode}` into $\partial_t u + \nabla q - \mu \Delta u = 0$ (`\eqref{EqLinearized}`)
+  Eq. (2.4) into $\partial_t u + \nabla q - \mu \Delta u = 0$ (Eq. (2.3))
   yields $+\mu(k^2\psi - \psi'')$ and $+\mu(k^2\phi - \phi'')$, proved in
   `IsNormalModeSystemSol`, `pressureProfileOfVertical`,
   `not_isPrintedNormalModeSystemSol_of_fourthOrder_ne_zero`, and

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jayanth Bhargav, Shreyas Sundaram, Mahsa
    Ghasemi, "Robust Information Selection for Hypothesis Testing with Misclassification
-   Penalties", arXiv:2502.14738 (v1), https://arxiv.org/abs/2502.14738. Original paper copyright
+   Penalties", arXiv:2502.14738 (v2), https://arxiv.org/abs/2502.14738. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ Selection (R-MPIS)
 problem from Section 3.2 of:
 
 * Jayanth Bhargav, Shreyas Sundaram, and Mahsa Ghasemi, *"Robust Information Selection for
-  Hypothesis Testing with Misclassification Penalties"*, `arXiv:2502.14738v1`.
+  Hypothesis Testing with Misclassification Penalties"*, `arXiv:2502.14738v2`.
 
 ## Source Correspondence
 
@@ -43,7 +43,7 @@ problem from Section 3.2 of:
 
 ## Formalization Notes Summary
 
-Theorem 2 in `arXiv:2502.14738v1` rewrites the Bogunovic–Zhao–Cevher
+Theorem 2 in `arXiv:2502.14738v2` rewrites the Bogunovic–Zhao–Cevher
 (2018) stage-count ratio $(K - \lceil \beta A \rceil) / (K - A)$ as $(1 - \beta c) / (1 - c)$ for
 any $c \in (0, 1)$ with $A = \lceil c K \rceil$. When $c K < \lceil c K \rceil$ (or $\beta A$ is
 non-integral), $(1 - \beta c) / (1 - c)$ exceeds $(K - \lceil \beta A \rceil) / (K - A)$ and can

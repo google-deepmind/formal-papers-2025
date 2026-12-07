@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anum Fatima, Gesine Reinert, "A Pure
    Hypothesis Test for Inhomogeneous Random Graph Models Based on a Kernelised Stein
-   Discrepancy", arXiv:2505.21580 (v1), https://arxiv.org/abs/2505.21580. Original paper
+   Discrepancy", arXiv:2505.21580 (v3), https://arxiv.org/abs/2505.21580. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ This module formalizes the cross-parameter Hoeffding decomposition, variance pos
 `1`-Wasserstein normal approximation of the null `IRG-gKSS²(p₀, X)` statistic evaluated under an
 independent-edge alternative model `X ~ IRG(p₁)` from Anum Fatima and Gesine Reinert, *A Pure
 Hypothesis Test for Inhomogeneous Random Graph Models Based on a Kernelised Stein Discrepancy*
-(`arXiv:2505.21580v1`).
+(`arXiv:2505.21580v3`).
 
 ## Main declarations
 
@@ -37,7 +37,7 @@ Hypothesis Test for Inhomogeneous Random Graph Models Based on a Kernelised Stei
 
 ## Source correspondence
 
-`Paper_arXiv.tex` (`arXiv:2505.21580v1`):
+`Paper_arXiv.tex` (`arXiv:2505.21580v3`):
 - Section 5 Remark 5.3(2) (`\label{rem:sssparse}`, line 439) and Section A Remark A.2
   (`\label{rem:power}`, `\eqref{power1}`, lines 941–946):
   `irgAltStandardizedGKSSSq`, `irgAltNormalApproxConst`, `variance_irgGKSSSq_alt_pos`,

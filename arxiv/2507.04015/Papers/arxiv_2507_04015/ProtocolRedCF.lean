@@ -20,7 +20,7 @@ Formalizes Protocol 5 (`protocol:RedRabinToCF`, `main.tex:559-570`), which reduc
 oblivious transfer protocol `P` to a balanced coin-flipping protocol `redRabinToCF P`, together
 with its completeness proof (`redRabinToCF_complete`) and reusable unitary-embedding and
 POVM-dilation helpers used in the cheating-Alice (`ProtocolRedCFAlice.lean`) and cheating-Bob /
-Theorem 1.8 (`KitaevLowerBound.lean`) analyses.
+Theorem 1.9 (`KitaevLowerBound.lean`) analyses.
 
 ## Main definitions
 

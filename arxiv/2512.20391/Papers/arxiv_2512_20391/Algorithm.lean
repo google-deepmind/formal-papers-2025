@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Georg Schildbach,
    "Contingency Model-based Control (CMC) for Communicationless Cooperative
-   Collision Avoidance in Robot Swarms", arXiv:2512.20391 (v1),
+   Collision Avoidance in Robot Swarms", arXiv:2512.20391 (v3),
    https://arxiv.org/abs/2512.20391. Original paper copyright (c) 2025
    Georg Schildbach, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -18,7 +18,7 @@ public import Papers.arxiv_2512_20391.FTOCP
 # Cooperative Model-Based Control: CMC Algorithm Cascade and Limited Sensor Range
 
 Formalization of Section V-D of Georg Schildbach, *Contingency Model-based Control (CMC) for
-Communicationless Cooperative Collision Avoidance in Robot Swarms* (`arXiv:2512.20391v1`), proved
+Communicationless Cooperative Collision Avoidance in Robot Swarms* (`arXiv:2512.20391v3`), proved
 under standard Lean axioms:
 
 1. **CMC algorithm cascade**: velocity-bounded candidate branches `IsFeasibleCMCBranch3a`,
@@ -53,7 +53,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-In `MultiAgentMPC_vf.tex` (`arXiv:2512.20391v1`):
+In `MultiAgentMPC_vf.tex` (`arXiv:2512.20391v3`):
 - Section V-D (`MultiAgentMPC_vf.tex:631-667`) and Assumption 4 (`MultiAgentMPC_vf.tex:323-325`):
   `IsFeasibleCMCBranch3a`, `IsFeasibleCMCBranch3b`, `IsFeasibleCMCBranch3c`,
   `convex_setOf_isFeasibleCMCBranch3a`, `convex_setOf_isFeasibleCMCBranch3b`,

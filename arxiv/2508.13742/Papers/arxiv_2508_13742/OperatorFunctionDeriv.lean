@@ -27,7 +27,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Mul
 # Fréchet Derivatives of Operator Pencils
 
 Formalizes Proposition 6.2 of Agler--Evans--Lykova--Young, *Boundary behavior of functions in the
-Schur-Agler class of the polydisc* (`arXiv:2508.13742v1`):
+Schur-Agler class of the polydisc* (`arXiv:2508.13742v2`):
 
 * **Section 6 (Proposition 6.2, `propforIbeinganalytic`)**: complex differentiability and explicit
   Fréchet derivatives of `z ↦ z_T`, `z ↦ (z⁻¹)_T`, `z ↦ ((z⁻¹)_T)⁻¹`, and

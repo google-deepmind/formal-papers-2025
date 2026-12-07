@@ -52,7 +52,7 @@ Formalization of the discrete quotient rule for the normalized rational integrat
 
 ## Source correspondence
 
-- Paper: `arXiv:2507.22609v2` (Section 4.1).
+- Paper: `arXiv:2507.22609v1` (Section 4.1).
 - Discrete quotient rule Theorem `\label{thm:Discrete_Quotient_Rule}` and
   `\label{eq:quotient_rule_Discrete}`: `Papers.arxiv_2507_22609.discrete_quotient_rule_step`,
   `Papers.arxiv_2507_22609.discrete_quotient_rule`,
@@ -310,7 +310,7 @@ theorem discrete_quotient_rule_step_of_contDiffAt_one {N : ℕ}
   ring
 
 /-- **One-step discrete quotient rule** (`thm:Discrete_Quotient_Rule`): `C²` form matching the
-hypotheses stated in `arXiv:2507.22609v2`. -/
+hypotheses stated in `arXiv:2507.22609v1`. -/
 theorem discrete_quotient_rule_step {N : ℕ}
     {f : EuclideanSpace ℝ (Fin N) → EuclideanSpace ℝ (Fin N)}
     (hf : ∀ ξ ∈ ODE.massSimplex (Fin N) 1, ContDiffAt ℝ 2 f ξ) (T : ℝ) :
@@ -350,7 +350,7 @@ theorem discrete_quotient_rule_of_contDiffAt_one {N : ℕ}
   exact ⟨hxn_j, hnext_j, err, herr_bd, by simpa only [rationalIterate_succ] using herr_eq⟩
 
 /-- **Discrete quotient rule** (`thm:Discrete_Quotient_Rule`, `(eq:quotient_rule_Discrete)`):
-`C²` form matching the theorem statement in `arXiv:2507.22609v2`. -/
+`C²` form matching the theorem statement in `arXiv:2507.22609v1`. -/
 theorem discrete_quotient_rule {N : ℕ}
     {f : EuclideanSpace ℝ (Fin N) → EuclideanSpace ℝ (Fin N)}
     (hf : ∀ ξ ∈ ODE.massSimplex (Fin N) 1, ContDiffAt ℝ 2 f ξ) (T : ℝ) :

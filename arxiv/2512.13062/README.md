@@ -1,8 +1,10 @@
-# Conservation Laws of Nonlinear PDEs Arising in Elasticity and Acoustics (`arXiv:2512.13062v1`)
+# Conservation Laws of Nonlinear PDEs Arising in Elasticity and Acoustics (`arXiv:2512.13062v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All formal discrepancies below refer to the compiled source `Hereman-Naz-OCNMP-Bluman-Issue-paper-17124-Dec23-2025.tex` of Willy Hereman and Rehana Naz (`arXiv:2512.13062v1`). Each discrepancy is verified with a compiling formal check or counterexample and paired with its adjusted formulation in `Papers/arxiv_2512_13062/Errata.lean` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All formal discrepancies below refer to the compiled source `Hereman-Naz-OCNMP-Bluman-Issue-paper-17124-Dec23-2025.tex` of Willy Hereman and Rehana Naz (`arXiv:2512.13062v2`). Each discrepancy is verified with a compiling formal check or counterexample and paired with its adjusted formulation in `Papers/arxiv_2512_13062/Errata.lean` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 1. **Section 3.1, line 637 (prose immediately before `(\ref{kam-(2.18)-(2.17)-weightssimple})`)**:
    - *Source text*: To obtain the simplest strictly positive weights, the prose states "we take $W(D_r) = 1$ and $W(D_t) = n$", before displaying `W(D_r) = n + 1`, `W(D_t) = 1`, `W(\sigma) = 1`, `W(u) = n`, `W(\beta) = 2` in `(\ref{kam-(2.18)-(2.17)-weightssimple})`.
@@ -27,14 +29,14 @@ All formal discrepancies below refer to the compiled source `Hereman-Naz-OCNMP-B
 - **Title**: *Conservation laws of nonlinear PDEs arising in elasticity and acoustics in Cartesian, cylindrical, and spherical geometries*
 - **Author(s)**: Willy Hereman, Rehana Naz
 - **Copyright**: The authors. Distributed under a Creative Commons Attribution 4.0 International License
-- **Source**: https://arxiv.org/abs/2512.13062 (`arXiv:2512.13062v1`); DOI: https://doi.org/10.46298/ocnmp.17124; *Open Communications in Nonlinear Mathematical Physics*, Special Issue in honour of George W Bluman (December 25, 2025) ocnmp:17124
+- **Source**: https://arxiv.org/abs/2512.13062 (`arXiv:2512.13062v2`); DOI: https://doi.org/10.46298/ocnmp.17124; *Open Communications in Nonlinear Mathematical Physics*, Special Issue in honour of George W Bluman (December 25, 2025) ocnmp:17124
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint (`Hereman-Naz-OCNMP-Bluman-Issue-paper-17124-Dec23-2025.tex`). No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers Sections 2–6 of `arXiv:2512.13062v1` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or external postulates:
+This formalization covers Sections 2–6 of `arXiv:2512.13062v2` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or external postulates:
 
 - **Section 2 (`CylindricalModels.lean`)**: The Kambapalli et al. (2014) and Magan et al. (2020) cylindrical shear-wave PDE systems, all six conservation laws (`(2.18)-(2.17)-conslaw1`–`3` and `(3.6)-(3.7)-conslaw1`–`3`), the eliminated stress wave equations, and explicit polynomial non-vacuity solutions.
 - **Section 3 (`ScalingHomogeneity.lean`, `Errata.lean`)**: Two-parameter scaling symmetry and weight system, candidate density construction (`Table 1`, `n = 1`), divergence-equivalence identity, on-system substitution, Euler operators (`\mathcal{E}_\sigma`, `\mathcal{E}_u`) and coefficient uniqueness (`c_1 = \dots = c_{11} = 0`), homotopy operator reconstruction (`(1+1)`-dimensional interval integral over `[0, 1]`), and the arbitrary-`n` conservation law. Verified source discrepancies from Section 3 are documented with compiling counterexamples and adjusted formulations in `## Formalization Notes` and `Errata.lean`.

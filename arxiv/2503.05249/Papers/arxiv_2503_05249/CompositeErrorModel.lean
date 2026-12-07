@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: En-Jui Chang, "Quantum dual extended
-   Hamming code immune to collective coherent errors", arXiv:2503.05249 (v1),
-   https://arxiv.org/abs/2503.05249v1, DOI: https://doi.org/10.1103/qzd2-b2mx. Original paper
+   Hamming code immune to collective coherent errors", arXiv:2503.05249 (v5),
+   https://arxiv.org/abs/2503.05249v5, DOI: https://doi.org/10.1103/qzd2-b2mx. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ Formalization of the composite collective-coherent (CC) and multi-qubit depolari
 ## Source correspondence
 
 - `arxiv.tex`, Section II.A (`Composite error model`, Eqs. (1)-(3),
-  lines 247-267) (formalized for `arXiv:2503.05249v1`).
+  lines 247-267) (formalized for `arXiv:2503.05249v5`).
 
 ## Formalization Notes
 

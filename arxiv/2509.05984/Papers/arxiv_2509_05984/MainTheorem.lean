@@ -148,7 +148,7 @@ theorem step3_reduction_ineq {n d₁ d₂ ℓ m : ℕ} (hn : 500 < n)
 /-! ### 2. Final Bound on `n` and Proof of Theorem 1 -/
 
 /-- Every solution `(n, d₁, d₂, ℓ, m)` with `n > 500` satisfies `n ≤ 651`, deduced from
-`ℓ ≤ 56`, `m ≤ 60`, and Lemma `\label{l4}`. -/
+`ℓ ≤ 56`, `m ≤ 60`, and Lemma 6. -/
 theorem bound_n_le_651 {n d₁ d₂ ℓ m : ℕ} (hn : 500 < n)
     (hd₁9 : d₁ ≤ 9) (hd₂9 : d₂ ≤ 9) (hd₁ : 1 ≤ d₁) (hd₁₂ : d₁ ≠ d₂) (hℓ : 1 ≤ ℓ) (hm : 1 ≤ m)
     (heq : tribonacciLucas n = palinRepdigitConcat d₁ d₂ ℓ m) : n ≤ 651 := by
@@ -170,7 +170,7 @@ theorem bound_n_le_651 {n d₁ d₂ ℓ m : ℕ} (hn : 500 < n)
   have hn_nat : n < 652 := by exact_mod_cast hn_lt652
   omega
 
-/-- There are no solutions `(n, d₁, d₂, ℓ, m)` to Eq. `\eqref{eq1}` with `n > 500`. -/
+/-- There are no solutions `(n, d₁, d₂, ℓ, m)` to Eq. (1) with `n > 500`. -/
 theorem no_solution_of_gt_500 {n d₁ d₂ ℓ m : ℕ} (hn : 500 < n)
     (hd₁9 : d₁ ≤ 9) (hd₂9 : d₂ ≤ 9) (hd₁ : 1 ≤ d₁) (hd₁₂ : d₁ ≠ d₂) (hℓ : 1 ≤ ℓ) (hm : 1 ≤ m)
     (heq : tribonacciLucas n = palinRepdigitConcat d₁ d₂ ℓ m) : False := by
@@ -179,7 +179,7 @@ theorem no_solution_of_gt_500 {n d₁ d₂ ℓ m : ℕ} (hn : 500 < n)
     hd₁9 hd₂9 hd₁ hd₁₂ hℓ hm).mp heq
   omega
 
-/-- **Theorem 1 (`\label{thm1x}`, parametric classification)**: the Diophantine equation
+/-- **Theorem 1 (parametric classification)**: the Diophantine equation
 `S_n = palinRepdigitConcat d₁ d₂ ℓ m` (`1 ≤ d₁ ≤ 9`, `0 ≤ d₂ ≤ 9`, `d₁ ≠ d₂`, `ℓ, m ≥ 1`) has the
 unique solution `(n, d₁, d₂, ℓ, m) = (8, 1, 3, 1, 1)`. -/
 theorem tribonacciLucas_eq_palinRepdigitConcat_iff {n d₁ d₂ ℓ m : ℕ}
@@ -204,7 +204,7 @@ theorem isPalinTwoDistinctRepdigits_tribonacciLucas_iff {n : ℕ} :
   · rintro rfl
     exact ⟨1, 3, 1, 1, by decide, by decide, by decide, by decide, by decide, by decide, by rfl⟩
 
-/-- **Theorem 1 (`\label{thm1x}`, value form)**: the unique Tribonacci-Lucas number that is a
+/-- **Theorem 1 (value form)**: the unique Tribonacci-Lucas number that is a
 palindromic concatenation of two distinct repdigits is `S₈ = 131`. -/
 theorem tribonacciLucas_palinTwoDistinctRepdigits_eq_131 {n : ℕ}
     (h : IsPalinTwoDistinctRepdigits (tribonacciLucas n)) :
@@ -231,7 +231,7 @@ theorem exists_tribonacciLucas_palinTwoDistinctRepdigits :
 /-! ### 3. Compiling Counterexamples for Source Discrepancies -/
 
 /-- **Source erratum counterexample (Section 3.2, `line 336`)**: the Step 1 numerical evaluation of
-Theorem `\label{thm1}` states `7.17 × 10¹³`, whereas the full Matveev factor (including
+Theorem 2 states `7.17 × 10¹³`, whereas the full Matveev factor (including
 `1 + log 3`) strictly exceeds `1.50 × 10¹⁴ > 7.17 × 10¹³`. -/
 theorem step1_matveev_const_counterexample :
     (7.17 * 10 ^ 13 : ℝ) <
@@ -269,7 +269,7 @@ theorem step1_matveev_const_counterexample :
   linarith
 
 /-- **Source erratum counterexample (Section 3.2, `line 448`)**: on the solution
-`S₈ = 131 = palinRepdigitConcat 1 3 1 1` (and for every solution of Eq. `\eqref{eq3}` with
+`S₈ = 131 = palinRepdigitConcat 1 3 1 1` (and for every solution of Eq. (8) with
 `d₁ ≠ d₂` and `m ≥ 1`), replacing the inner factor by the source paper's sign-inverted expression
 `d₁ 10^(ℓ+m) + (d₁ - d₂) 10^m - (d₁ - d₂)` violates both the equality at `line 448` and the bound
 `< 10` at `line 449`. -/

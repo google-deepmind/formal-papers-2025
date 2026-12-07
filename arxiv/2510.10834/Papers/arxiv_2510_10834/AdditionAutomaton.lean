@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffrey Shallit, "The Tribonacci constant
-   and finite automata", arXiv:2510.10834 (v1), https://arxiv.org/abs/2510.10834v1. Original paper
+   and finite automata", arXiv:2510.10834 (v2), https://arxiv.org/abs/2510.10834v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the Pisot carry finite automaton for Tribonacci addition and the Section 4
 first-order Büchi reductions of Jeffrey Shallit, *The Tribonacci constant and finite automata*
-(`arXiv:2510.10834v1`):
+(`arXiv:2510.10834v2`):
 
 1. **Pisot carry automaton for Tribonacci addition** (`addCarryStep`, `carryLpsi`, `carryLalpha`,
    `tribAddDFA`, `isTribonacciRecognizable_add`):
@@ -48,7 +48,7 @@ first-order Büchi reductions of Jeffrey Shallit, *The Tribonacci constant and f
 ## Source correspondence
 
 * `trib2.tex`, Section 3 (lines 134–159), Section 4
-  (lines 177–193), and Section 5 (lines 284–304, `arXiv:2510.10834v1`).
+  (lines 177–193), and Section 5 (lines 284–304, `arXiv:2510.10834v2`).
 -/
 
 public section
@@ -602,7 +602,7 @@ theorem isTribonacciAutomatic_cNatSeq_iff_cSeq :
     exact cNatSeq_def n
 
 /-- **Shift and recoding reduction from $b(n)$ to $c(n)$** (Section 4, lines 188–191 of
-`arXiv:2510.10834v1`):
+`arXiv:2510.10834v2`):
 Since $c(0) = 1$ and $c(m + 1) = b(m) + 1$, if $(b(n))_{n \ge 0}$ is Tribonacci-automatic then
 $(c(n))_{n \ge 0}$ is Tribonacci-automatic. -/
 theorem IsTribonacciAutomatic.isTribonacciAutomatic_cSeq_of_bSeq
@@ -642,7 +642,7 @@ theorem IsTribonacciAutomatic.isTribonacciAutomatic_cNatSeq_of_bNatSeq
     ((isTribonacciAutomatic_bNatSeq_iff_bSeq.mp hb).isTribonacciAutomatic_cSeq_of_bSeq)
 
 /-- **First-order Büchi reduction from $a(n) = \lfloor \psi n \rfloor$ to $b(n)$** (Section 4,
-lines 177–185 of `arXiv:2510.10834v1`):
+lines 177–185 of `arXiv:2510.10834v2`):
 If $a(n) = \lfloor \psi n \rfloor$ is Tribonacci-synchronized, then translating the first-order
 formula $\exists y, z\, (y = a(n + 2) \wedge z = a(n + 1) \wedge y = z + 2)$ shows that $b(n)$
 is Tribonacci-automatic. -/

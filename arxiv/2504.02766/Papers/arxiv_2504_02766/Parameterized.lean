@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yujun Huang, Marius Furter, Gioele Zardini,
-   "On Composable and Parametric Uncertainty in Systems Co-Design", arXiv:2504.02766 (v1),
+   "On Composable and Parametric Uncertainty in Systems Co-Design", arXiv:2504.02766 (v2),
    https://arxiv.org/abs/2504.02766. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,10 +15,10 @@ public import Mathlib.Probability.Kernel.Composition.ParallelComp
 public import Papers.arxiv_2504_02766.Distributional
 
 /-!
-# Parameterized and Uncertain Parameterized Co-Design (`arXiv:2504.02766v1`, Sections 3.2–3.4)
+# Parameterized and Uncertain Parameterized Co-Design (`arXiv:2504.02766v2`, Sections 3.2–3.4)
 
 This module formalizes Sections 3.2–3.4 (`chapters/uncertain_dp.tex:75-346`) of
-*On Composable and Parametric Uncertainty in Systems Co-Design* (`arXiv:2504.02766v1`):
+*On Composable and Parametric Uncertainty in Systems Co-Design* (`arXiv:2504.02766v2`):
 - **Deterministic parameterized design problems**:
   `ParamDP A F R`, elementwise lifted composition operations
   (`paramSeries`, `paramParallel`, `paramTrace`, `paramUnion`, `paramInter`), and
@@ -58,7 +58,7 @@ This module formalizes Sections 3.2–3.4 (`chapters/uncertain_dp.tex:75-346`) o
 
 ## Source correspondence
 
-Compiled source `chapters/uncertain_dp.tex` (`arXiv:2504.02766v1`):
+Compiled source `chapters/uncertain_dp.tex` (`arXiv:2504.02766v2`):
 - Section 3.2:
   `ParamDP`, `reparamDP`, `paramSeries`, `paramParallel`, `paramTrace`, `paramUnion`, `paramInter`,
   `reparamDP_paramSeries_apply`.

@@ -24,8 +24,8 @@ import TauCeti.MeasureTheory.Measure.LowerSemicontinuousLintegral
 /-!
 # Metric Derivatives, Semicontinuity, and Extreme Points (`arXiv:2507.10359`)
 
-This module formalizes Appendix A, Appendix B (Lemmas 1 and 2), and Errata 2 and 3 from
-Bertrand and Laville, *Dynamic off-the-grid untangling of curves by Riemannian metric*
+This module formalizes Appendix A, Appendix B (Lemmas 1 and 2), and Formalization Notes 2 and 3
+from Bertrand and Laville, *Dynamic off-the-grid untangling of curves by Riemannian metric*
 (`arXiv:2507.10359`), using only standard Lean axioms.
 
 ## Main results
@@ -36,12 +36,12 @@ Bertrand and Laville, *Dynamic off-the-grid untangling of curves by Riemannian m
   derivative with the norm of the velocity on normed spaces and smooth Riemannian manifolds
   (Appendix A, Lemma).
 * `erratum_geodesic_distance_sq`: counterexample on `ℝ` showing that the infimum of the squared
-  speed integral equals `dist(p, q)²` rather than `dist(p, q)` (Erratum 2).
+  speed integral equals `dist(p, q)²` rather than `dist(p, q)` (Formalization Note 2).
 * `lowerSemicontinuous_eVariationOn_curveSpace`, `lowerSemicontinuous_lengthWeight`,
   `lengthWeight_eq_integral_of_ac`, and `lowerSemicontinuous_actionWeight`: lower semicontinuity
   of the `L^1` length and `L^2` Benamou–Brenier action weights (Appendix B, Lemma 1).
 * `erratum_lsc_proof_partition_sup_diverges`: divergence of the divided-difference partition
-  supremum in the paper's proof sketch of Lemma 1 (Erratum 3).
+  supremum in the paper's proof sketch of Lemma 1 (Formalization Note 3).
 * `unitWeightBall`, `isClosed_unitWeightBall`, `convex_toWeakDualBC_unitWeightBall`, and
   `extremePoints_unitWeightBall`: closedness, convexity, and complete characterization of the
   extreme points of the weighted unit ball `D` (Appendix B, Lemma 2).
@@ -56,7 +56,7 @@ open scoped ContDiff ENNReal Manifold NNReal
 
 namespace Papers.arxiv_2507_10359
 
-/-! ### Appendix A: Metric derivative, Euclidean and Riemannian cases, and Erratum 2 -/
+/-! ### Appendix A: Metric derivative, Euclidean and Riemannian cases, and Formalization Note 2 -/
 
 /-- Optimality of the metric derivative on `[0, 1]` (Appendix A): for any absolutely continuous
 curve `γ` on `[0, 1]`, `TauCeti.metricDerivative γ` satisfies the integral distance bound and is
@@ -156,8 +156,8 @@ theorem metricDerivative_riemannian_eq
     rw [edist_comm (γ s) (γ t), ← hp_def, hed, hφ_t, edist_zero_right]
   exact TauCeti.metricDerivative_eq_of_tendsto (hφ_hasDeriv.tendsto_edist_div.congr' hev)
 
-/-- Erratum 2 (Section 3.2, geodesic distance equation): on `ℝ` with `p = 0` and `q = 2`, the
-infimum of the squared-speed integral `∫₀¹ |γ'|(t)² dt` over `AC([0, 1], ℝ)` curves joining `0`
+/-- Formalization Note 2 (Section 3.2, geodesic distance equation): on `ℝ` with `p = 0` and `q = 2`,
+the infimum of the squared-speed integral `∫₀¹ |γ'|(t)² dt` over `AC([0, 1], ℝ)` curves joining `0`
 to `2` equals `4 = edist 0 2 ^ 2`, which strictly differs from `edist 0 2 = 2`. -/
 theorem erratum_geodesic_distance_sq :
     (⨅ (γ : ℝ → ℝ) (_ : AbsolutelyContinuousOnInterval γ 0 1)
@@ -199,7 +199,7 @@ theorem erratum_geodesic_distance_sq :
         rw [← ENNReal.rpow_natCast]; norm_num] at hle
   exact ⟨hinf_eq, by rw [hinf_eq, hed2]; norm_num⟩
 
-/-! ### Appendix B, Lemma 1: Lower semicontinuity of `w₁` and `w₂`, and Erratum 3 -/
+/-! ### Appendix B, Lemma 1: Lower semicontinuity of `w₁` and `w₂`, and Formalization Note 3 -/
 
 /-- Total variation `γ ↦ eVariationOn (extendCurve γ) [0, 1]` is lower semicontinuous on
 `CurveSpace X` (Appendix B, Lemma 1). -/
@@ -354,9 +354,10 @@ theorem lowerSemicontinuous_actionWeight {X : Type*} [PseudoMetricSpace X] {α �
       exact TauCeti.isClosed_setOfPred_absolutelyContinuousOnInterval_and_curveAction_le
         zero_le_one (by norm_num : (1 : ℝ) < 2) hC_ne_top
 
-/-- Erratum 3 (Appendix B, proof of Lemma 1): for the unit-speed curve `γ(t) = t` on `[0, 1]`,
-the uniform-partition divided-difference sum `∑_{k=0}^{n-1} d(γ(t_{k+1}), γ(t_k)) / (t_{k+1} - t_k)`
-equals `n`, so its supremum over `n ≥ 1` diverges to `⊤`, whereas `lengthWeight 1 1 γ = 2 ≠ ⊤`. -/
+/-- Formalization Note 3 (Appendix B, proof of Lemma 1): for the unit-speed curve `γ(t) = t` on
+`[0, 1]`, the uniform-partition divided-difference sum `∑_{k=0}^{n-1} d(γ(t_{k+1}), γ(t_k)) /
+`(t_{k+1} - t_k)` equals `n`, so its supremum over `n ≥ 1` diverges to `⊤`, whereas
+`lengthWeight 1 1 γ = 2 ≠ ⊤`. -/
 theorem erratum_lsc_proof_partition_sup_diverges :
     let γ : CurveSpace ℝ := ⟨Subtype.val, continuous_subtype_val⟩
     (∀ n : ℕ, 0 < n →

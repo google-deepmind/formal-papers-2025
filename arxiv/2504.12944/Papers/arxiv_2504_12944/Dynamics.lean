@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luke Fairley, Rob Shone, Peter Jacko,
    Jefferson Huang, "A Bi-Objective Markov Decision Process Design approach to redundancy
-   allocation with dynamic maintenance for a parallel system", arXiv:2504.12944 (v1),
+   allocation with dynamic maintenance for a parallel system", arXiv:2504.12944 (v2),
    https://arxiv.org/abs/2504.12944. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -41,12 +41,12 @@ operational, failure, and penalty-scalarized cost rates.
 
 ## Source correspondence
 
-Corresponds to Section 2.1 of `arXiv:2504.12944v1`
+Corresponds to Section 2.1 of `arXiv:2504.12944v2`
 (`main_short.tex`).
 
 ## Formalization Notes
 
-Line 254 of `arXiv:2504.12944v1` writes `-\sum_i (s_{i1}(\tau_i + \alpha_i) + s_{i0}\alpha_i)`
+Line 254 of `arXiv:2504.12944v2` writes `-\sum_i (s_{i1}(\tau_i + \alpha_i) + s_{i0}\alpha_i)`
 on the zero-action diagonal, leaving an unmatched `-s_{i1}\alpha_i` term whose row sum fails to
 vanish whenever `s_{i1} > 0`; `dmpRate` uses the repaired diagonal
 `-\sum_i (s_{i1}\tau_i + s_{i0}\alpha_i)` so `isMarkovGenerator_dmpGenerator` holds for every

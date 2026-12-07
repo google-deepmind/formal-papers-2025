@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Schleppy, Emina Soljanin, "Winning
-   Rates of $(n,k)$ Quantum Coset Monogamy Games", arXiv:2501.17736 (v1),
-   https://arxiv.org/abs/2501.17736v1. Original paper copyright (c) 2025 the author(s), licensed
+   Rates of $(n,k)$ Quantum Coset Monogamy Games", arXiv:2501.17736 (v2),
+   https://arxiv.org/abs/2501.17736v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.FieldTheory.Finiteness
 
 This module formalizes the multi-qubit Hilbert space preliminaries, subspace and coset states,
 Hadamard duality, and coset projector norm estimates of Section 2 of Schleppy and Soljanin
-(`arXiv:2501.17736v1`):
+(`arXiv:2501.17736v2`):
 
 1. **Multi-qubit Hilbert space and Pauli operators**: `QubitVec n` as
    `EuclideanSpace ℂ (Fin n → ZMod 2)`, computational basis kets `compKet` and orthonormal basis
@@ -66,7 +66,7 @@ Hadamard duality, and coset projector norm estimates of Section 2 of Schleppy an
 
 ## Formalization Notes
 
-- `Allerton2025.tex:159` (`arXiv:2501.17736v1`): writes
+- `Allerton2025.tex:159` (`arXiv:2501.17736v2`): writes
   $H^{\otimes n}\ket{W_{x,z}} = \ket{W^\perp_{z,x}}$ without noting the global phase
   $(-1)^{x \cdot z}$ (which equals $-1$ when $x \cdot z = 1$; see
   `hadamardOp_cosetState_counterexample`). Formalized with the exact phase $(-1)^{x \cdot z}$ in

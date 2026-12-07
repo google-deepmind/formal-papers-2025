@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Valery V. Ryzhikov,
 "Slow convergence of ergodic averages for actions of amenable groups",
-arXiv:2505.16987 (v1), https://arxiv.org/abs/2505.16987. Original paper copyright (c) 2025
+arXiv:2505.16987 (v2), https://arxiv.org/abs/2505.16987. Original paper copyright (c) 2025
 Valery V. Ryzhikov, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,10 +16,10 @@ public import Papers.arxiv_2505_16987.FlowSlowConvergence
 public import Papers.arxiv_2505_16987.PointwiseSlowConvergence
 
 /-!
-# Slow Convergence of Ergodic Averages for Actions of Amenable Groups (`arXiv:2505.16987v1`)
+# Slow Convergence of Ergodic Averages for Actions of Amenable Groups (`arXiv:2505.16987v2`)
 
 Top-level umbrella module re-exporting the complete formalization of Valery V. Ryzhikov,
-*Slow convergence of ergodic averages for actions of amenable groups* (`arXiv:2505.16987v1`,
+*Slow convergence of ergodic averages for actions of amenable groups* (`arXiv:2505.16987v2`,
 `main.tex`), proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms:
 

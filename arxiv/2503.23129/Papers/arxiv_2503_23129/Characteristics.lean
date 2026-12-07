@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michaël Darche, Raphaël Assier, Sébastien
    Guenneau, Bruno Lombard, Marie Touboul, "Scattering of transient waves by an interface with
-   time-modulated jump conditions", arXiv:2503.23129 (v1), https://arxiv.org/abs/2503.23129.
+   time-modulated jump conditions", arXiv:2503.23129 (v2), https://arxiv.org/abs/2503.23129.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Topology.Order.OrderClosed
 Riemann invariants, method-of-characteristics scattering representations for modulated compliance/
 dissipation (`ℳ = 𝒬_M = 0`) and reciprocal modulated inertia/dissipation (`𝒞 = 𝒬_C = 0`)
 interfaces, interface ODEs, exact PDE/jump/Cauchy verification, and static-extreme dissipation
-envelope bounds for `arXiv:2503.23129v1` (*Scattering of transient waves by an interface with
+envelope bounds for `arXiv:2503.23129v2` (*Scattering of transient waves by an interface with
 time-modulated jump conditions*).
 
 ## Main declarations
@@ -60,9 +60,8 @@ time-modulated jump conditions*).
 
 ## Source correspondence
 
-- `crmeca-V2_clean.tex`, Section 2.3 and Appendix B (`\label{AppAnalytic}`,
-  `\eqref{Jrl}`, `\eqref{SUpm}`, `\eqref{U(x,t)}`, `\eqref{eq:eqdify}`, `\eqref{ODE}`,
-  `\eqref{V(x,t)}`, `\eqref{ODEM}`).
+- `crmeca-V2_clean.tex`, Section 2.3 (`Proposition 3`, lines 375–378) and Appendix B
+  (Eqs. (B.1)–(B.12), lines 1100–1260).
 
 ## Formalization Notes
 

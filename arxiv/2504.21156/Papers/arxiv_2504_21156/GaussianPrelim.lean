@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ravi Jagadeesan, Davide Viviano,
-   "Publication Design with Incentives in Mind", arXiv:2504.21156 (v1),
+   "Publication Design with Incentives in Mind", arXiv:2504.21156 (v2),
    https://arxiv.org/abs/2504.21156. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -68,7 +68,7 @@ sharp polynomial bounds of the truncated-normal variance gain function `upsilon`
 
 ## Source correspondence
 
-* `main_arxiv.tex` (`arXiv:2504.21156v1`):
+* `main_arxiv.tex` (`arXiv:2504.21156v2`):
   `\label{eqn:distribution1}`,
   `\label{lem:taylorUpsilon}`.
 

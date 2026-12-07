@@ -29,7 +29,7 @@ import Mathlib.Tactic
 # Third-Order Asymptotic Well-Balancing, Fixed-Mesh Discrepancy, and Sharp Repairs
 
 Formalization of Section 4.2.4 (Remark 2) and its connection to Section 4.2.3
-(`\label{localVelocityFieldThirdOrder}`--`\label{localEtaThirdOrder}`) in A. González del Pino,
+(`(4.10)`–`(4.11)`) in A. González del Pino,
 M. J. Castro Díaz, and J. Macías Sánchez, *"Asymptotically well-balanced geostrophic reconstruction
 finite volumes numerical schemes for the 2D rotating NLSWE in spherical coordinates"*
 (`arXiv:2510.16002v1`), under standard Lean axioms.
@@ -50,9 +50,8 @@ finite volumes numerical schemes for the 2D rotating NLSWE in spherical coordina
 ## Source correspondence
 
 - `review1_ex_article.tex`:
-  - Section 4.2.3: eqs. `\label{localVelocityFieldThirdOrder}`, and
-    `\label{DN_conditionsThirdOrder}`.
-  - Section 4.2.4: Remark 2 (lines 877--881) following `\label{theo:AWB}`.
+  - Section 4.2.3: eqs. `(4.10)`–`(4.12)`.
+  - Section 4.2.4: Remark 2 (lines 877--881) following Theorem 1.
 
 ## Formalization Notes
 
@@ -60,8 +59,8 @@ finite volumes numerical schemes for the 2D rotating NLSWE in spherical coordina
   (`review1_ex_article.tex`, `arXiv:2510.16002v1`, Section 4.2.4, lines 877--881):
   Remark 2 states that under the hypotheses of Theorem 1 (fixed spatial mesh $(\Delta\theta,
   \Delta\varphi)$ as $\epsilon \to 0$), the third-order approximated geostrophic equilibria
-  `\label{localVelocityFieldThirdOrder}`--`\label{localEtaThirdOrder}` satisfy
-  $w_i'(0) = \mathcal{O}(\epsilon^2)$. Because `\label{localEtaThirdOrder}` integrates the
+  `(4.10)`–`(4.11)` satisfy
+  $w_i'(0) = \mathcal{O}(\epsilon^2)$. Because `(4.11)` integrates the
   geostrophic gradient with frozen cell-center Coriolis parameter $f_i = 2\Omega\sin\varphi_i$,
   whereas `semidiscreteRHSOrder3` evaluates `sourcePhi1` at the $2 \times 2$ Gauss nodes
   $\varphi_\pm = \varphi_i \pm \Delta\varphi / \sqrt{12}$ where $f(\varphi_\pm) \neq f_i$, the
@@ -76,7 +75,7 @@ finite volumes numerical schemes for the 2D rotating NLSWE in spherical coordina
   `semidiscreteRHSOrder3` is $\mathcal{O}(\epsilon^2)$ (`awbOrder3_meshCoupled_isBigO`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_16002
 
@@ -93,8 +92,8 @@ private lemma fin3_ext {u v : Fin 3 → ℝ} (h0 : u 0 = v 0) (h1 : u 1 = v 1) (
 /-! ### 1. $\epsilon$-Scaled Third-Order Local Geostrophic Equilibrium State -/
 
 /-- $\epsilon$-scaled third-order local longitudinal velocity $u_\theta^*(\theta, \varphi)$ in the
-zero-mean $\mathbb{P}_2$ basis of `\label{localVelocityFieldThirdOrder}`. -/
-noncomputable def awbVelTheta3 (ε u0 u1 u2 u3 u4 u5 θi φi dθ dφ θ φ : ℝ) : ℝ :=
+zero-mean $\mathbb{P}_2$ basis of `(4.10)`. -/
+@[expose] noncomputable def awbVelTheta3 (ε u0 u1 u2 u3 u4 u5 θi φi dθ dφ θ φ : ℝ) : ℝ :=
   ε * localVelTheta3 u0 u1 u2 u3 u4 u5 θi φi dθ dφ θ φ
 
 theorem awbVelTheta3_def (ε u0 u1 u2 u3 u4 u5 θi φi dθ dφ θ φ : ℝ) :
@@ -106,7 +105,7 @@ theorem awbVelTheta3_def (ε u0 u1 u2 u3 u4 u5 θi φi dθ dφ θ φ : ℝ) :
 
 /-- $\epsilon$-scaled third-order local $\sigma$-weighted meridional velocity
 $(\sigma u_\varphi^*)(\theta, \varphi)$ enforcing $v_2 = -u_1$, $v_4 = -u_5 / 2$, $v_5 = -2 u_3$. -/
-noncomputable def awbSigmaVelPhi3 (ε v0 v1 u1 v3 u5 u3 θi φi dθ dφ θ φ : ℝ) : ℝ :=
+@[expose] noncomputable def awbSigmaVelPhi3 (ε v0 v1 u1 v3 u5 u3 θi φi dθ dφ θ φ : ℝ) : ℝ :=
   ε * localSigmaVelPhi3 v0 v1 u1 v3 u5 u3 θi φi dθ dφ θ φ
 
 theorem awbSigmaVelPhi3_def (ε v0 v1 u1 v3 u5 u3 θi φi dθ dφ θ φ : ℝ) :
@@ -118,8 +117,8 @@ theorem awbSigmaVelPhi3_def (ε v0 v1 u1 v3 u5 u3 θi φi dθ dφ θ φ : ℝ) :
   rw [awbSigmaVelPhi3_def, zero_mul]
 
 /-- $\epsilon$-scaled third-order local water depth $h^*(\theta, \varphi)$ around depth $h_i$ from
-`\label{localEtaThirdOrder}` with frozen Coriolis parameter $f_i = 2\Omega\sin\varphi_i$. -/
-noncomputable def awbHeight3 (P : SphericalParams)
+`(4.11)` with frozen Coriolis parameter $f_i = 2\Omega\sin\varphi_i$. -/
+@[expose] noncomputable def awbHeight3 (P : SphericalParams)
     (hi ε u0 u1 u2 u3 u4 u5 v0 v1 v3 θi φi dθ dφ θ φ : ℝ) : ℝ :=
   localEta3 P hi (ε * u0) (ε * u1) (ε * u2) (ε * u3) (ε * u4) (ε * u5)
     (ε * v0) (ε * v1) (ε * v3) θi φi dθ dφ θ φ
@@ -143,7 +142,7 @@ theorem awbHeight3_eq_add_mul (P : SphericalParams)
 
 /-- $\epsilon$-scaled third-order $\sigma$-weighted free surface
 $\eta_\sigma^*(\theta, \varphi) = (h^*(\theta, \varphi) - H_0) \cos\varphi$ over bottom $H_0$. -/
-noncomputable def awbEtaSigma3 (P : SphericalParams)
+@[expose] noncomputable def awbEtaSigma3 (P : SphericalParams)
     (hi H0 ε u0 u1 u2 u3 u4 u5 v0 v1 v3 θi φi dθ dφ : ℝ) (x : ℝ × ℝ) : ℝ :=
   (awbHeight3 P hi ε u0 u1 u2 u3 u4 u5 v0 v1 v3 θi φi dθ dφ x.1 x.2 - H0) * sigmaCoord x.2
 
@@ -162,7 +161,7 @@ theorem awbEtaSigma3_def (P : SphericalParams)
 $\widetilde{\eta_\sigma}^*(\theta, \varphi) =
 (h^*(\theta, \varphi) - H_0 + p_0^a / (\rho g)) \cos\varphi$ over flat bottom $H_0$ and pressure
 $p_0^a$. -/
-noncomputable def awbTildeEtaSigma3 (P : SphericalParams)
+@[expose] noncomputable def awbTildeEtaSigma3 (P : SphericalParams)
     (hi H0 p0a ε u0 u1 u2 u3 u4 u5 v0 v1 v3 θi φi dθ dφ : ℝ) (x : ℝ × ℝ) : ℝ :=
   tildeEtaSigma
     (awbHeight3 P hi ε u0 u1 u2 u3 u4 u5 v0 v1 v3 θi φi dθ dφ x.1 x.2 * sigmaCoord x.2)
@@ -190,7 +189,7 @@ theorem awbTildeEtaSigma3_eq (P : SphericalParams)
 
 /-- $\epsilon$-scaled third-order conserved state vector
 $w_0^*(\theta, \varphi) = (h_\sigma^*,\; h_\sigma^* u_\theta^*,\; h^* (\sigma u_\varphi^*))^T$. -/
-noncomputable def awbState3 (P : SphericalParams)
+@[expose] noncomputable def awbState3 (P : SphericalParams)
     (hi ε u0 u1 u2 u3 u4 u5 v0 v1 v3 θi φi dθ dφ : ℝ) (x : ℝ × ℝ) : Fin 3 → ℝ :=
   let hStar := awbHeight3 P hi ε u0 u1 u2 u3 u4 u5 v0 v1 v3 θi φi dθ dφ x.1 x.2
   let hσStar := hStar * sigmaCoord x.2
@@ -227,7 +226,7 @@ theorem awbState3_def (P : SphericalParams)
 @[simp] theorem awbState3_zero_eps (P : SphericalParams)
     (hi u0 u1 u2 u3 u4 u5 v0 v1 v3 θi φi dθ dφ : ℝ) (x : ℝ × ℝ) :
     awbState3 P hi 0 u0 u1 u2 u3 u4 u5 v0 v1 v3 θi φi dθ dφ x = ![hi * sigmaCoord x.2, 0, 0] := by
-  refine fin3_ext ?_ ?_ ?_ <;> simp
+  cases P; refine fin3_ext ?_ ?_ ?_ <;> simp
 
 /-- Compatibility of `awbVelTheta3` and `awbSigmaVelPhi3` with `evalQuadBasis2D` and
 `cwenoDivFreeCoeffs3` under `IsDivFreeCoeffs3`. -/
@@ -331,7 +330,7 @@ theorem awb3_gauss2x2_localC3_recovery (P : SphericalParams) (c : CartesianCell2
 /-- Cell interior non-conservative pressure and geometric source integrand separating the Coriolis
 metric derivative `dσdφCoriolis` (multiplying `sourcePhi1`) from `dσdφMetric` (multiplying
 `dimSourcePhi2`). -/
-noncomputable def semidiscreteVolumeIntegrandSplitCoriolis (P : SphericalParams)
+@[expose] noncomputable def semidiscreteVolumeIntegrandSplitCoriolis (P : SphericalParams)
     (σ dσdφCoriolis dσdφMetric : ℝ × ℝ → ℝ)
     (Pcell : ℝ × ℝ → Fin 3 → ℝ) (pησTilde dpησdθ dpησdφ : ℝ × ℝ → ℝ) (x : ℝ × ℝ) : Fin 3 → ℝ :=
   let W := augState4 (Pcell x) (σ x)
@@ -358,9 +357,9 @@ theorem semidiscreteVolumeIntegrand_eq_splitCoriolis (P : SphericalParams)
   dsimp only; rw [smul_add]; abel
 
 /-- Repaired third-order 2-point Gauss semidiscrete operator on cell `c` in which `sourcePhi1` uses
-the frozen cell-center derivative `-Real.sin c.φc` matching `\label{localEtaThirdOrder}`, while
+the frozen cell-center derivative `-Real.sin c.φc` matching `(4.11)`, while
 `dimSourcePhi2` retains `dσdφ` so hydrostatic pressure splitting cancels identically. -/
-noncomputable def semidiscreteRHSOrder3FrozenCoriolis (P : SphericalParams)
+@[expose] noncomputable def semidiscreteRHSOrder3FrozenCoriolis (P : SphericalParams)
     (Pvisc : Polynomial ℝ) (c : CartesianCell2D) (σ dσdφ : ℝ × ℝ → ℝ)
     (wMinus wPlus : NeighborDir → ℝ × ℝ → Fin 3 → ℝ)
     (ησMinus ησPlus : NeighborDir → ℝ × ℝ → ℝ)
@@ -389,7 +388,7 @@ theorem semidiscreteRHSOrder3FrozenCoriolis_def (P : SphericalParams)
 /-- Exact linear-in-$\epsilon$ coefficient of `semidiscreteRHSOrder3` on cell `c` for the
 third-order local geostrophic state, capturing the $2 \times 2$ Gauss mismatch between
 $f(\varphi_i \pm \Delta\varphi/\sqrt{12})$ and the frozen cell-center parameter $f_i$. -/
-noncomputable def awbOrder3LinearCoeff (P : SphericalParams) (c : CartesianCell2D)
+@[expose] noncomputable def awbOrder3LinearCoeff (P : SphericalParams) (c : CartesianCell2D)
     (hi u0 u1 u2 v0 : ℝ) : Fin 3 → ℝ :=
   let δφ := c.dφ / Real.sqrt 12
   let φPlus := c.φc + δφ; let φMinus := c.φc - δφ
@@ -1064,7 +1063,7 @@ theorem awbOrder3_mass_isBigO_fixedMesh (P : SphericalParams) (Pvisc : Polynomia
     awbOrder3LinearCoeff_zero, mul_zero, sub_zero] using hproj
 
 /-- **Sharp Repair (b) — Fixed-Mesh Frozen-Coriolis Well-Balancing**: When `sourcePhi1` uses the
-frozen cell-center derivative `-Real.sin c.φc` matching `\label{localEtaThirdOrder}` while
+frozen cell-center derivative `-Real.sin c.φc` matching `(4.11)` while
 `dimSourcePhi2` retains exact `-Real.sin x.2`, `semidiscreteRHSOrder3FrozenCoriolis` is
 $\mathcal{O}(\epsilon^2)$ at fixed mesh `(c.dθ, c.dφ)` for ALL third-order divergence-free velocity
 coefficients. -/
@@ -1116,7 +1115,7 @@ theorem awbOrder3_frozenCoriolis_isBigO_fixedMesh (P : SphericalParams) (Pvisc :
 
 /-- Cartesian cell centered at `(θi, φi)` whose mesh widths scale with the Rossby parameter as
 `dθ = cθ * |ε|` and `dφ = cφ * |ε|` for `ε ≠ 0` (and `(cθ, cφ)` at `ε = 0`). -/
-noncomputable def meshCoupledCell (θi φi cθ cφ : ℝ) (hcθ : 0 < cθ) (hcφ : 0 < cφ)
+@[expose] noncomputable def meshCoupledCell (θi φi cθ cφ : ℝ) (hcθ : 0 < cθ) (hcφ : 0 < cφ)
     (ε : ℝ) : CartesianCell2D where
   θc := θi
   φc := φi

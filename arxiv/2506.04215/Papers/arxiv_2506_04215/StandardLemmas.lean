@@ -415,7 +415,7 @@ private lemma abs_cutoffSubValue_inf_sub_le (S : StandardLIMDP N X Y A) {V_exec 
       S.γ ^ (vB V_exec S.R + 1 - δ - h) / (1 - S.γ) * S°.tildeRSub m :=
   S.coupled_to_visBuffer_bound _ δ h (S.abs_cutoffSubValue_sub_le_of_coupled V_comp π H h _
     (s_traj T) P_pol (coupledStd_inf hRV hV hs hT hδT hδc P hP'))
-/-- Lemma 6 (`\label{z_intersect}`, `appendix.tex:568`): partition-intersection value closeness
+/-- Lemma 6 (`appendix.tex:568`): partition-intersection value closeness
 $|V^{\pi_{\mathrm{comp}}}_h(s(T), \mathcal P \cap \mathcal P') - V^{\pi_{\mathrm{comp}}}_h(s(T),
 \mathcal P)| \le \gamma^{c - \delta - h + 1} \tilde r_m / (1 - \gamma)$ in a `StandardLIMDP`. -/
 theorem abs_cutoffValue_inf_sub_le (S : StandardLIMDP N X Y A) {V_exec V_comp : ℝ}
@@ -429,7 +429,7 @@ theorem abs_cutoffValue_inf_sub_le (S : StandardLIMDP N X Y A) {V_exec V_comp : 
       S.γ ^ (vB V_exec S.R + 1 - δ - h) / (1 - S.γ) * S°.tildeRSub m :=
   S.coupled_to_visBuffer_bound _ δ h (S.abs_cutoffValue_sub_of_coupled hcons (s_traj T) hP _ hh
     (coupledStd_inf hRV hV hs hT hδT hδc P hP'))
-/-- Lemma 6 (`\label{z_intersect}`, `appendix.tex:569`): mismatch partition-intersection bound. -/
+/-- Lemma 6 (`appendix.tex:569`): mismatch partition-intersection bound. -/
 theorem abs_cutoffMismatch_sub_cutoffValue_le (S : StandardLIMDP N X Y A) {V_exec V_comp : ℝ}
     (hRV : S.R ≤ V_exec) (hV : V_exec ≤ V_comp) (H h : ℕ) (π : PCH N X Y A) {m : Finset N}
     {calT : ℕ} {s_traj : ℕ → GS X Y m} (hs : IsGroupLocalMovementTraj m calT s_traj) {T δ : ℕ}
@@ -440,7 +440,7 @@ theorem abs_cutoffMismatch_sub_cutoffValue_le (S : StandardLIMDP N X Y A) {V_exe
       S.γ ^ (vB V_exec S.R + 1 - δ - h) / (1 - S.γ) * S°.tildeRSub m := by
   rw [S°.cutoffMismatchGroupValue_def, S°.cutoffValue_def, abs_sub_comm]
   exact S.abs_cutoffSubValue_inf_sub_le hRV hV H h π hs hT hδT hδc P hP' P
-/-- Lemma 6 (`\label{z_intersect}`, `appendix.tex:570`): reverse mismatch intersection bound. -/
+/-- Lemma 6 (`appendix.tex:570`): reverse mismatch intersection bound. -/
 theorem abs_cutoffValue_inf_sub_cutoffMismatch_le (S : StandardLIMDP N X Y A) {V_exec V_comp : ℝ}
     (hRV : S.R ≤ V_exec) (hV : V_exec ≤ V_comp) (H h : ℕ) (π : PCH N X Y A) {m : Finset N}
     {calT : ℕ} {s_traj : ℕ → GS X Y m} (hs : IsGroupLocalMovementTraj m calT s_traj) {T δ : ℕ}
@@ -484,7 +484,7 @@ private lemma cutoffGroupValue_sub_mismatch_nonneg_of_closed (S : StandardLIMDP 
       hhH, ↓reduceIte] at hle; exact sub_nonneg.2 hle
   · simp
 omit [Nonempty X] [∀ i, Nonempty (Y i)] [∀ i, Nonempty (A i)] in
-/-- Corollary 7 (`\label{make_coarser}`, `appendix.tex:636`): subgroup coarsening nonnegativity. -/
+/-- Corollary 7 (`appendix.tex:636`): subgroup coarsening nonnegativity. -/
 theorem cutoffGroupValue_sub_mismatch_nonneg (S : StandardLIMDP N X Y A) {V_exec V_comp : ℝ}
     {H : ℕ} {π : PCH N X Y A} (hcons : CPP S° V_comp H π) {m : Finset N} {s_T s_past : GS X Y m}
     {P : FP m} (hP : P ≤ gDP V_comp m s_T) {z : Finset N} (hz_mem : z ∈ (gDP V_exec m s_past).parts)
@@ -516,7 +516,7 @@ private lemma abs_cutoffGroupValue_sub_mismatch_of_coupled (S : StandardLIMDP N 
   rw [← S°.cutoffValue_def, ← S°.cutoffMismatchGroupValue_def] at hAB; rw [abs_of_nonneg hnonneg]
   linarith [show S.γ ^ r / (1 - S.γ) * S°.tildeRSub m + S.γ ^ r / (1 - S.γ) * S°.tildeRSub m =
     2 * S.γ ^ r / (1 - S.γ) * S°.tildeRSub m by ring]
-/-- Corollary 7 (`\label{make_coarser}`, `appendix.tex:619`): subgroup coarsening bound. -/
+/-- Corollary 7 (`appendix.tex:619`): subgroup coarsening bound. -/
 theorem abs_cutoffGroupValue_sub_mismatch_le (S : StandardLIMDP N X Y A) {V_exec V_comp : ℝ}
     (hRV : S.R ≤ V_exec) (hV : V_exec ≤ V_comp) {H : ℕ} {π : PCH N X Y A}
     (hcons : CPP S° V_comp H π) {m : Finset N} {calT : ℕ} {s_traj : ℕ → GS X Y m}
@@ -694,7 +694,7 @@ private lemma abs_stationaryValue_sub_cutoffStepsVal_le (S : StandardLIMDP N X Y
           rw [hc']; exact hc (u + 1) τ_s rfl hmov_cons (by omega)
       exact (mul_le_mul_of_nonneg_left hcont S.γ_nonneg).trans_eq
         (by rw [Nat.succ_min_succ, pow_succ']; ring)
-/-- Theorem 10 (`\label{same_policy}`, `appendix.tex:752-787`, unconditional form): for all
+/-- Theorem 10 (`appendix.tex:752-787`, unconditional form): for all
 horizons $H \in \mathbb N$, $|V^\pi(s) - V_0^\pi(s, Z_{\mathrm{comp}}(s))| \le
 \gamma^{\min(c' + 1, H + 1)} \tilde r / (1 - \gamma)$. -/
 theorem abs_stationaryValue_sub_cutoffStationaryValue_le_min (S : StandardLIMDP N X Y A)
@@ -706,7 +706,7 @@ theorem abs_stationaryValue_sub_cutoffStationaryValue_le_min (S : StandardLIMDP 
   exact S.abs_stationaryValue_sub_cutoffStepsVal_le V_comp π s _ fun u τ_s h0 hmov hu ↦
     groupDistPartition_le_iterGroupDistPartition hRV (by rw [distPartition_def, h0]) hmov hu.le
       (Nat.lt_succ_iff.1 hu)
-/-- Theorem 10 (`\label{same_policy}`, `appendix.tex:754`, `## Formalization Notes` Item 3): when
+/-- Theorem 10 (`appendix.tex:754`, `## Formalization Notes` Item 3): when
 $c' \le H$, $|V^\pi(s) - V_0^\pi(s, Z_{\mathrm{comp}}(s))| \le \gamma^{c'} \tilde r /
 (1 - \gamma)$. -/
 theorem abs_stationaryValue_sub_cutoffStationaryValue_le (S : StandardLIMDP N X Y A) {V_comp : ℝ}

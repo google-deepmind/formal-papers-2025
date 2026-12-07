@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yanhao Zhang, Zhihan Zhu, Yong Xia,
    "SPP-SBL: Space-Power Prior Sparse Bayesian Learning for Block Sparse Recovery",
-   arXiv:2505.08518 (v1), https://arxiv.org/abs/2505.08518, DOI:
+   arXiv:2505.08518 (v2), https://arxiv.org/abs/2505.08518, DOI:
    https://doi.org/10.1109/TSP.2026.3671631. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -76,7 +76,7 @@ Cardano complex root formulas, and Theorem 2 (strict upper bound `0 < β_i < c /
   `Papers.arxiv_2505_08518.beta_update_mem_Ioo_zero_c_div_d`: Theorem 2 upper bound `c / d`.
 
 ## Source correspondence
-* `SPP_SBL.tex` (`arXiv:2505.08518v1`):
+* `SPP_SBL.tex` (`arXiv:2505.08518v2`):
   eq. `\eqref{cubic}` (L592–593), Theorem 1 (`\label{Thm1}`, L598–622), eqs.
   `\eqref{original cubic}`–`\eqref{simplify}` (L605–610), Vieta product (L613), depressed cubic
   and Cardano equations `\eqref{kadan}`–`\eqref{posterior_beta}` (L631–656), and Theorem 2

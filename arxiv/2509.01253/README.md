@@ -1,5 +1,7 @@
 # Practical and Private Hybrid ML Inference with Fully Homomorphic Encryption (`arXiv:2509.01253`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the mathematical definitions, algebraic trace-extraction
 identities, linear-layer model-confidentiality analysis, and privacy-amplification-by-shuffling
 theorem from Sayan Biswas, Philippe Chartier, Akash Dhasade, Tom Jurien, David Kerriou,

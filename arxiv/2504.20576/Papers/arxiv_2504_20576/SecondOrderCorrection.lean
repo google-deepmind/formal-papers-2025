@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaia Marangon, Antonio Ponno, Lorenzo
    Zanelli, "From Klein-Gordon-Wave to Schrödinger-Wave: a Normal Form Approach",
-   arXiv:2504.20576 (v1), https://arxiv.org/abs/2504.20576, DOI:
+   arXiv:2504.20576 (v2), https://arxiv.org/abs/2504.20576, DOI:
    https://doi.org/10.1088/1751-8121/ae31c4. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import TauCeti.Analysis.Distribution.SchwartzSpace.Deriv
 This module formalizes the second-order Birkhoff normal-form forcing functional
 `F_2 = L_{G_1} H_1 + (1 / 2) L_{G_1}^2 H_0` and the second-order normal-form Hamiltonian
 correction `Z_2 = ⟨F_2⟩` for the rescaled Klein--Gordon--Wave (KGW) system on
-`BirkhoffPhaseSpace E` under standard Lean axioms (`arXiv:2504.20576v1`, Marangon, Ponno, and
+`BirkhoffPhaseSpace E` under standard Lean axioms (`arXiv:2504.20576v2`, Marangon, Ponno, and
 Zanelli):
 
 1. **Algebraic homological reduction of `F_2`**: using the first-order homological equation
@@ -61,7 +61,7 @@ Zanelli):
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2504.20576v1`):
+Corresponds to `main.tex` (`arXiv:2504.20576v2`):
 - Section 3, Theorem 1 (`\label{thm:normalForm}`, `\eqref{eq:Zdef_mainRes}`, lines 445--457) and
   Subsection 3.2 (`\label{sec:secondHamEq}`, lines 559--577): definitions of `F_2`, `Z_2`, explicit
   formula for `Z_2`, and variational derivatives of `Z_2`.

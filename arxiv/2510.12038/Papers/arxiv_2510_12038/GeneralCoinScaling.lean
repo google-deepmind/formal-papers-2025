@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-Pierre Fouque, Tomoyuki Ichiba, Ka Lok
-   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v1),
+   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v2),
    https://arxiv.org/abs/2510.12038. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -52,7 +52,7 @@ walk as `ε → 0⁺`, the coupled Dirac-type quantum transport PDE system with 
 
 ## Source correspondence
 
-Formalizes Theorem 5.4 and Remark 5.5 in Section 5.1 of `arXiv:2510.12038v1`:
+Formalizes Theorem 5.4 and Remark 5.5 in Section 5.1 of `arXiv:2510.12038v2`:
 * Section 5.1, Theorem (`\label{eqns: general_coin_pde}`, `Section5.tex`, lines 90–115):
   `generalQuantumScalingSol`, `generalQuantumScalingSol_zero`, `generalQuantumScalingSol_add`,
   `tendsto_generalCoin_scaling_limit`, `hasDerivAt_generalQuantumScalingSol_space`,

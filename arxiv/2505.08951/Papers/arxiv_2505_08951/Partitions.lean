@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sara Asensio, Yuval Filmus, Ignacio
-   García-Marco, Kolja Knauer, "Sensitivity and Hamming graphs", arXiv:2505.08951v2,
-   https://arxiv.org/abs/2505.08951v2, DOI: https://doi.org/10.1002/jgt.70034. Original paper
+   García-Marco, Kolja Knauer, "Sensitivity and Hamming graphs", arXiv:2505.08951v1,
+   https://arxiv.org/abs/2505.08951v1, DOI: https://doi.org/10.1002/jgt.70034. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2505_08951.Defs
 # Imbalanced Low-Degree Partitions and Sensitivity of Hamming Graphs
 
 This module formalizes Sections 1–2 of Asensio, Filmus, García-Marco, and Knauer, *Sensitivity and
-Hamming graphs* (`arXiv:2505.08951v2`): exact sensitivity of $H(n, m)$, the degree-$1$ balanced/odd
+Hamming graphs* (`arXiv:2505.08951v1`): exact sensitivity of $H(n, m)$, the degree-$1$ balanced/odd
 partition construction (`prop_firstConstruction`), Figure 1 $H(3, 4)$ verification, complete-graph
 partitions (`lm_complete`), the partition lifting lemma (`lm_lifting`), the main imbalanced
 partition theorem (`thm_imbalancedPartitions`), and counterexamples to the unrounded printed

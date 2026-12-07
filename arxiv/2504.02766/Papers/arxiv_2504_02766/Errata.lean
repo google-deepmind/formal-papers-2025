@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yujun Huang, Marius Furter, Gioele Zardini,
-   "On Composable and Parametric Uncertainty in Systems Co-Design", arXiv:2504.02766 (v1),
+   "On Composable and Parametric Uncertainty in Systems Co-Design", arXiv:2504.02766 (v2),
    https://arxiv.org/abs/2504.02766. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,10 +16,10 @@ public import PaperLib.Order.UpperLower.UpperSetSigma
 import Papers.arxiv_2504_02766.Distributional
 
 /-!
-# Compiled-Source Discrepancy Counterexamples and Repairs (`arXiv:2504.02766v1`)
+# Compiled-Source Discrepancy Counterexamples and Repairs (`arXiv:2504.02766v2`)
 
 This module provides compiling Lean 4 counterexamples on genuine carriers satisfying every standing
-and local assumption of `arXiv:2504.02766v1`, together with sharp repaired theorems, for the two
+and local assumption of `arXiv:2504.02766v2`, together with sharp repaired theorems, for the two
 discrepancies identified in the compiled source:
 1. **Query order direction (`chapters/dp_background.tex:221`, item 2)**:
    `q' : R → U(Fᵒᵈ)` is stated to be monotone into `U(Fᵒᵈ)` (ordered by reverse inclusion

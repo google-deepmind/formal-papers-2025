@@ -60,7 +60,7 @@ Industrial Refrigeration* (`arXiv:2510.03448v1`).
 
 ## Formalization notes
 
-See `Papers/arxiv_2510_03448/README.md` (`## Refuted Key Results` and `## Formalization Notes`)
+See `README.md` (`## Refuted Key Results` and `## Formalization Notes`)
 for the Algorithm 2 vs `LoadShift(μ, Δ, 0)` discrepancy in Theorem 3 and the intermediate
 Appendix C inequality (`acc_draft.tex`, line 733), with compiling counterexamples in
 `Papers/arxiv_2510_03448/Counterexamples.lean`.

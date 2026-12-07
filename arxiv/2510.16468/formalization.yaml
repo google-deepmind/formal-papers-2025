@@ -27,7 +27,7 @@ sources:
     arxiv: "2510.16468"
     arxiv_version: "v5"
     submitted_date: "2025-10-05"
-    updated_date: "2025-10-06"
+    updated_date: "2026-10-05"
     doi: "10.23952/jnva.10.2026.3.05"
     venue: "A. A. Vyguzov, F. S. Stonyakin, A. V. Gasnikov, Frank-Wolfe algorithms for (L_0, L_1)-smooth functions, J. Nonlinear Var. Anal. 10 (2026), 597-616"
     note: "source_tarball_sha256=db06a536e62f0611ad2dfc4b48685053321ac9bf4816b834d155903341715437"
@@ -52,9 +52,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

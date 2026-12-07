@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luke Fairley, Rob Shone, Peter Jacko,
    Jefferson Huang, "A Bi-Objective Markov Decision Process Design approach to redundancy
-   allocation with dynamic maintenance for a parallel system", arXiv:2504.12944 (v1),
+   allocation with dynamic maintenance for a parallel system", arXiv:2504.12944 (v2),
    https://arxiv.org/abs/2504.12944. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -52,7 +52,7 @@ component slots), and verifies the `6-20` benchmark parameters and mutual non-do
 ## Source correspondence
 
 Corresponds to Section 3.3 (`\label{paper1:methodology:dop}`, Eqs. 16–22), Section 4.2, and
-Section 4.3 of `arXiv:2504.12944v1`
+Section 4.3 of `arXiv:2504.12944v2`
 (`main_short.tex`).
 -/
 
@@ -815,7 +815,7 @@ private lemma canonicalProbChainZ_lt_prop {N K : ℕ} {P : DMPParams N}
 /-- Whenever `0 < δ`, usage costs are nondecreasing and nonnegative, and `0 < dopLastUsageCost P`
 when slots exist, any feasible probability-chain solution achieving `edopObjBin P δ sol.x` must
 satisfy `sol.z = canonicalProbChainZ P sol.x` and `sol.y = canonicalProbChainY P sol.x`
-(Equations 19–20 of `arXiv:2504.12944v1`). -/
+(Equations 19–20 of `arXiv:2504.12944v2`). -/
 theorem eq_canonicalProbChain_of_probChainObj_eq {N K : ℕ} (P : DMPParams N)
     (kc : KnapsackConstraint K N) {δ ε : ℝ}
     (hc_mono : Monotone P.usageCost) (hδ : 0 < δ) (hc_nonneg : ∀ i, 0 ≤ P.usageCost i)

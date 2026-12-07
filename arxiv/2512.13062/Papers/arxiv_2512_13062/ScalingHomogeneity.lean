@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Willy Hereman, Rehana Naz, "Conservation
    laws of nonlinear PDEs arising in elasticity and acoustics in Cartesian, cylindrical, and
-   spherical geometries", arXiv:2512.13062, https://arxiv.org/abs/2512.13062v1, DOI:
+   spherical geometries", arXiv:2512.13062, https://arxiv.org/abs/2512.13062v2, DOI:
    https://doi.org/10.46298/ocnmp.17124. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # Scaling Homogeneity and Algorithmic Construction of Conservation Laws
 
-Formalizes Section 3 of Hereman and Naz (`arXiv:2512.13062v1`), deriving the third conservation
+Formalizes Section 3 of Hereman and Naz (`arXiv:2512.13062v2`), deriving the third conservation
 law of the cylindrical shear-wave system due to Kambapalli, Kannan, and Rajagopal via
 scaling-homogeneity weights, variational Euler operators, and the homotopy operator.
 
@@ -63,13 +63,13 @@ scaling-homogeneity weights, variational Euler operators, and the homotopy opera
 
 ## Formalization Notes
 
-* Line 637 of `arXiv:2512.13062v1` prints `W(D_r) = 1` and `W(D_t) = n` in prose immediately
+* Line 637 of `arXiv:2512.13062v2` prints `W(D_r) = 1` and `W(D_t) = n` in prose immediately
   before Equation `(\ref{kam-(2.18)-(2.17)-weightssimple})`, which gives the true values
   `W(D_r) = n + 1` and `W(D_t) = 1` for `W(σ) = 1, W(u) = n`.
-* Lines 801 and 804 of `arXiv:2512.13062v1` in `(\ref{euleru-on-P})` print `c_1 / r` instead of
+* Lines 801 and 804 of `arXiv:2512.13062v2` in `(\ref{euleru-on-P})` print `c_1 / r` instead of
   `c_2 / r` and `4 δ c_8 σ u_{tt}` instead of `4 δ r c_8 σ u_{tt}`; both vanish once `c_1 = 0`
   and `c_8 = 0` are substituted from `(\ref{eulersigma-on-P})`.
-* Line 942 of `arXiv:2512.13062v1` in `(\ref{kam-(2.18)-(2.17)-conslaw3-Tt-n})` prints an extra
+* Line 942 of `arXiv:2512.13062v2` in `(\ref{kam-(2.18)-(2.17)-conslaw3-Tt-n})` prints an extra
   factor of `2` in `2 (n + 1) δ^2 (u_t^2 - 2 u u_{tt})`, whereas
   `(\ref{kam-(2.18)-(2.17)-conslaw3})` (line 494) has `(n + 1) δ^2 (u_t^2 - 2 u u_{tt})`. We prove
   the exact law with `(n + 1)`.

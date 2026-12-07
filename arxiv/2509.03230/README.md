@@ -1,11 +1,13 @@
-# Network connectivity analysis via shortest paths (`arXiv:2509.03230v1`)
+# Network connectivity analysis via shortest paths (`arXiv:2509.03230v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Network connectivity analysis via shortest paths*
 - **Author(s)**: Silvia Noschese, Lothar Reichel
 - **Copyright**: Copyright © 2025 Silvia Noschese, Lothar Reichel (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.03230 (`arXiv:2509.03230v1`); arXiv physics.soc-ph (2025)
+- **Source**: https://arxiv.org/abs/2509.03230 (`arXiv:2509.03230v2`); arXiv physics.soc-ph (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ None.
 
 ## Overview & Scope
 
-This formalization covers all definitions, propositions, algorithms, remarks, and the worked 5-node network examples in Sections 1–5 of `paperR5_after_galley_proof.tex` (`arXiv:2509.03230v1`) on finite directed graphs (`Digraph V`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+This formalization covers all definitions, propositions, algorithms, remarks, and the worked 5-node network examples in Sections 1–5 of `paperR5_after_galley_proof.tex` (`arXiv:2509.03230v2`) on finite directed graphs (`Digraph V`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Sections 1, 2, and 3 (`PathMatrices.lean`)**: Adjacency-matrix walk counts $A^k$, out-/in-degree sums, equivalence between strong connectivity and irreducibility of $A$ (`isStronglyConnected_iff_isIrreducible_adjMatrix`, `isStronglyConnected_iff_exists_pow_adjMatrix_pos`), modified matrix exponential $\exp_0(A) = \exp(A) - I = \sum_{k=1}^{\infty} A^k / k!$ via `NormedSpace.expTail 1`, $K$-path length matrix $L^{(K)}$ and $K$-path counter matrix $C^{(K)}$, full matrices $L = L^{(n-1)}$ and $C = C^{(n-1)}$, diameter $d_{\mathcal{G}}$ (Equation (3)), Propositions 1–4, a counterexample showing that $L^{(K)}$ need not satisfy the triangle inequality for $1 \le K < n - 1$, and Remark 1 on weighted graphs (`walkWeight`, `kWeightedPathLength`, `weightedDigraph_shortPath_nonmono`).
 - **Sections 2 and 4 (`Centrality.lean`)**: Global $K$-efficiency $e^{(K)}_{\mathcal{G}}$, global efficiency $e_{\mathcal{G}}$, global $K$-connectivity $c^{(K)}_{\mathcal{G}}$, global connectivity $c_{\mathcal{G}}$, harmonic centrality $h_i$ (`harmonicCentrality`), harmonic $K_{\rm out}$- / $K_{\rm in}$-centralities, connectivity $K_{\rm out}$- / $K_{\rm in}$-centralities (Definitions 1 and 2) and centers, edge $K$-connectivity centrality $\hat{h}_{i,j}^{(K)}$ (Definition 3), Propositions 5–9, and symmetry identities for undirected graphs (`D.IsSymmetric`).

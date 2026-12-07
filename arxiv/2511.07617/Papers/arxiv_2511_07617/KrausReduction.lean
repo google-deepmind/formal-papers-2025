@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Szilárd Szalay, "The three kinds of
-   three-qubit entanglement", arXiv:2511.07617 (v1), https://arxiv.org/abs/2511.07617v1, DOI:
+   three-qubit entanglement", arXiv:2511.07617 (v3), https://arxiv.org/abs/2511.07617v3, DOI:
    https://doi.org/10.22331/q-2026-10-22-2242. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -40,7 +40,7 @@ product-Kraus inequality.
 
 ## Source correspondence
 
-Corresponds to `3qbW.tex` (`arXiv:2511.07617v1`):
+Corresponds to `3qbW.tex` (`arXiv:2511.07617v3`):
 - Section 3 (lines 617--618): increasing concave functions of entanglement monotones.
 - Appendix A.1 (`\label{sec:Proofs.i}`, lines 921--945): `\eqref{eq:pureentmon}` and two-outcome
   single-qubit reduction.

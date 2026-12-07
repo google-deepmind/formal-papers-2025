@@ -58,7 +58,7 @@ for every $f \in \mathcal{H}^{0,\mu}([a,b])$ under $\sigma \in \mathcal{A}(m) \c
 
 - In `arXiv:2505.06229v2`, Theorem 4.2 (lines 583–601) asserts $\|f_n^\alpha - f\|_{0,\mu} \to 0$
   as $n \to \infty$ for arbitrary $f \in \mathcal{H}^{0,\mu}([a,b])$ via
-  $\|f - S_{n,\rho}(f)\|_{0,\mu} \to 0$ (Eq. (`\ref{110}`), line 597). Because
+  $\|f - S_{n,\rho}(f)\|_{0,\mu} \to 0$ (Eq. (31), line 597). Because
   piecewise-linear/sigmoidal interpolants at spacing $h = (b - a)/n$ retain $O(1)$ Hölder seminorm
   error on functions of exact regularity $\mathcal{H}^{0,\mu}$, the $\|\cdot\|_{0,\mu}$ error
   bound holds with combined factor $4 M'$ when $4 M' < 1$ (and in the weighted norm for all
@@ -174,7 +174,7 @@ private lemma sup_and_seminorm_varRBOp_self_sub_le {m : ℝ} {σ : ℝ → ℝ} 
   rw [hTsn] at hsup' hsem'
   exact ⟨hsup', hsem'⟩
 
-/-- Quantitative Hölder error estimate (repaired Eq. (`\ref{100}`) of Theorem 4.2):
+/-- Quantitative Hölder error estimate (repaired Eq. (30) of Theorem 4.2):
 $\|f_n^\alpha - f\|_{0,\mu} \le \frac{4 M'}{1 - 4 M'} \|f - S_{n,\sigma} f\|_{0,\mu}$
 whenever $4 M' < 1$. -/
 theorem holderPaperNorm_holderNNAlphaFractal_sub_le {m : ℝ} {σ : ℝ → ℝ} {Kσ μ : ℝ≥0}
@@ -720,7 +720,7 @@ private lemma card_active_uniformNodes_le_five {a b x : ℝ} {n : ℕ} (hn : 0 <
 
 /-- Convergence $\|f - S_{n,\sigma} f\|_{0,\mu} \to 0$ as $n \to \infty$ whenever
 $f \in \mathcal{H}^{0,\nu}([a,b])$ for strictly higher exponent $0 < \mu < \nu$ and
-$\sigma \in \mathcal{A}(m) \cap \mathcal{H}^{0,\mu}(\mathbb{R})$ (repaired Eq. (`\ref{110}`) of
+$\sigma \in \mathcal{A}(m) \cap \mathcal{H}^{0,\mu}(\mathbb{R})$ (repaired Eq. (31) of
 Theorem 4.2). -/
 theorem tendsto_holderPaperNorm_nnInterpHolder_of_strictly_higher_holder
     {m : ℝ} {σ : ℝ → ℝ} {Kσ μ ν : ℝ≥0}

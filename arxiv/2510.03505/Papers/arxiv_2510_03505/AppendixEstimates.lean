@@ -46,8 +46,7 @@ Grönwall estimates on `φ - φ̃`, and the algebraic decomposition of water-dep
 ## Source correspondence
 
 * `Inverse_p_SW.tex`, `arXiv:2510.03505v1`:
-  Appendix A `\label{sec:A}` (`\label{st1}`, `\label{st2}`, `\label{st3}`, `\label{Granwall}`,
-  L972–1039).
+  Appendix A (Equations (56)–(59), L972–1039).
 -/
 
 public section
@@ -638,7 +637,7 @@ theorem phi_l1Norm_le_gronwall {a₁ a₂ g β : ℝ} (hab : a₁ < a₂) (hg : 
     simp only [sub_self, mul_zero, Real.exp_zero]
     exact le_of_eq (by ring)
 
-/-- Exact Appendix A Grönwall `L¹` bound (`\eqref{Granwall}`) on `φ - φ̃` when `0 < C₂`. -/
+/-- Exact Appendix A Grönwall `L¹` bound (Equation (59)) on `φ - φ̃` when `0 < C₂`. -/
 theorem phi_l1Norm_le_gronwall_paper {a₁ a₂ g β : ℝ} (hab : a₁ < a₂) (hg : 0 ≤ g) (hβ : 0 < β)
     {b bTilde q qTilde qt qtTilde φ φTilde : TauCeti.W1p volume (channelOpens a₁ a₂) 1}
     {ζ ζTilde : TauCeti.W1p volume (channelOpens a₁ a₂) ⊤}

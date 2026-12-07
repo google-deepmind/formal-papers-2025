@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ulrich Langer, Richard Löscher, Olaf
    Steinbach, Huidong Yang, "State-based nested iteration solution of optimal control problems
-   with PDE constraints", arXiv:2505.19062, https://arxiv.org/abs/2505.19062. Original paper
+   with PDE constraints", arXiv:2505.19062v1, https://arxiv.org/abs/2505.19062. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -48,9 +48,23 @@ Lean axioms.
   `Papers.arxiv_2505_19062.poissonL2_regularization_bounds`,
   `Papers.arxiv_2505_19062.isCoupledBiLaplaceSolution_iff`,
   `Papers.arxiv_2505_19062.existsUnique_coupledBiLaplaceSolution`,
+  `Papers.arxiv_2505_19062.variableL2ControlOperator`,
+  `Papers.arxiv_2505_19062.poissonVariableL2State`,
+  `Papers.arxiv_2505_19062.existsUnique_poissonVariableL2State`,
+  `Papers.arxiv_2505_19062.poissonVariableL2_regularization_bounds`,
+  `Papers.arxiv_2505_19062.isCoupledVariableBiLaplaceSolution_iff`,
+  `Papers.arxiv_2505_19062.existsUnique_coupledVariableBiLaplaceSolution`,
   `Papers.arxiv_2505_19062.discreteBlockSystem_iff_schur`,
   `Papers.arxiv_2505_19062.discreteConstantL2System_iff_schur`: Sections 3.3–3.4 `L²`
-  regularization, BiLaplace problem, coupled mixed system, and discrete Schur complement.
+  and variable `L²` regularization, BiLaplace problems, coupled mixed systems, and discrete Schur
+  complement.
+
+## Formalization Notes
+
+1. In Section 3.4 (`LLSY2024MCRF.tex`, line 2771), eliminating `p_{ρh}` from the variable-`L²`
+   coupled block system `(M_{1/ρ_h,h} p + K_h y = 0, -K_h p + M_h y = yBar_h)` yields
+   `(M_h + K_h M_{1/ρ_h,h}⁻¹ K_h) y = yBar_h` (matching Section 3.6, line 3024); line 2771
+   prints a stray leading scalar `ρ` copied from the constant-`ρ` Schur complement.
 -/
 
 public section
@@ -95,7 +109,7 @@ theorem w1p0_valueL_denseRange :
     DenseRange (TauCeti.W1p0.valueL (mu := mu) (Omega := Omega) (p := 2)) :=
   TauCeti.W1p0.denseRange_valueL_two
 
-/-- Weak Dirichlet Laplacian `-Δ : H¹₀(Ω) →L[ℝ] H⁻¹(Ω)` (`\eqref{Eqn:Application:Poisson DBVP VF}`).
+/-- Weak Dirichlet Laplacian `-Δ : H¹₀(Ω) →L[ℝ] H⁻¹(Ω)` (Eq. (3.3)).
 -/
 def dirichletLaplacianOp :
     TauCeti.W1p0 mu Omega 2 →L[ℝ] StrongDual ℝ (TauCeti.W1p0 mu Omega 2) :=
@@ -184,7 +198,7 @@ theorem dualEnergyNorm_dirichletLaplacianOp (hLap : IsCoercive Δ₀) (u : Stron
     dualEnergyNorm Δ₀ hLap u = ‖grad₀ (hLap.solutionOfFunctional u)‖ := by
   rw [dualEnergyNorm_eq_energyNorm_solution, energyNorm_dirichletLaplacianOp]
 
-/-- Unique weak state solution `y_ρ ∈ H¹₀(Ω)` of `\eqref{Eqn:Application:VF}`. -/
+/-- Unique weak state solution `y_ρ ∈ H¹₀(Ω)` of Eq. (3.4). -/
 def poissonEnergyState (hLap : IsCoercive Δ₀) (ρ : ℝ) (hρ : 0 < ρ) (yBar : L2Ω) : W10 :=
   stateSolution val₀ Δ₀ hLap ρ hρ yBar
 
@@ -193,7 +207,7 @@ theorem poissonEnergyState_def (hLap : IsCoercive Δ₀) (ρ : ℝ) (hρ : 0 < �
     poissonEnergyState hLap ρ hρ yBar = stateSolution val₀ Δ₀ hLap ρ hρ yBar := by
   unfold poissonEnergyState; rfl
 
-/-- Variational equation `\eqref{Eqn:Application:VF}` satisfied by `poissonEnergyState`. -/
+/-- Variational equation Eq. (3.4) satisfied by `poissonEnergyState`. -/
 theorem poissonEnergyState_vf (hLap : IsCoercive Δ₀) (ρ : ℝ) (hρ : 0 < ρ)
     (yBar : L2Ω) (y : W10) :
     ⟪val₀ (poissonEnergyState hLap ρ hρ yBar), val₀ y⟫_ℝ +
@@ -201,7 +215,7 @@ theorem poissonEnergyState_vf (hLap : IsCoercive Δ₀) (ρ : ℝ) (hρ : 0 < ρ
   have h := stateSolution_vf val₀ Δ₀ hLap ρ hρ yBar y
   rwa [← poissonEnergyState_def, dirichletLaplacianOp_apply] at h
 
-/-- Existence and uniqueness of the weak solution to `\eqref{Eqn:Application:VF}`. -/
+/-- Existence and uniqueness of the weak solution to Eq. (3.4). -/
 theorem existsUnique_poissonEnergyState (hLap : IsCoercive Δ₀) (ρ : ℝ) (hρ : 0 < ρ)
     (yBar : L2Ω) :
     ∃! y_ρ : W10, ∀ y : W10,
@@ -238,7 +252,7 @@ theorem poissonEnergy_reg_error_H10Delta (hLap : IsCoercive Δ₀) {ρ : ℝ} (h
   rw [energyNorm_dirichletLaplacianOp] at h2
   exact ⟨h1, h2⟩
 
-/-- Discrete Galerkin solution `y_{ρh} ∈ Y_h` of `\eqref{Eqn:Application:FEM}`. -/
+/-- Discrete Galerkin solution `y_{ρh} ∈ Y_h` of Eq. (3.5). -/
 def poissonEnergyGalerkinState (hLap : IsCoercive Δ₀) (ρ : ℝ) (hρ : 0 < ρ)
     (Y_h : Submodule ℝ W10) [CompleteSpace Y_h] (yBar : L2Ω) : Y_h :=
   galerkinStateSolution val₀ Δ₀ hLap ρ hρ Y_h yBar
@@ -275,15 +289,14 @@ theorem poissonEnergy_fem_error_H10 (hLap : IsCoercive Δ₀) (Y_h : Submodule �
       (Real.sqrt (2 * c₁ ^ 2 + 4 + 2 * c₂ ^ 2) + 1) * h * ‖grad₀ yBar₀‖ := by
   have hr1 : h ^ (1 : ℝ) = h := Real.rpow_one h
   have hr2 : h ^ (2 * (1 : ℝ)) = h ^ 2 := by rw [mul_one, Real.rpow_two]
-  have hmain := targetError_optimal_Y val₀ hLap (dirichletLaplacianOp_symm mu Omega)
-    Y_h (α := 1) hh hP_mem
-    (fun y ↦ (hP_H y).trans_eq (by rw [hr1, energyNorm_dirichletLaplacianOp]))
+  have hmain := targetError_optimal_Y val₀ hLap (dirichletLaplacianOp_symm mu Omega) Y_h (α := 1)
+    hh hP_mem (fun y ↦ (hP_H y).trans_eq (by rw [hr1, energyNorm_dirichletLaplacianOp]))
     (fun y ↦ by simpa only [energyNorm_dirichletLaplacianOp] using hP_D y) yBar₀
   have heq := (poissonEnergyGalerkinState_def hLap (h ^ 2) (sq_pos_of_pos hh) Y_h
     (val₀ yBar₀)).trans (galerkinStateSolution_congr_param hLap Y_h
       (sq_pos_of_pos hh) (Real.rpow_pos_of_pos hh (2 * (1 : ℝ))) hr2.symm _)
-  have hlhs := congrArg (fun z : Y_h ↦ ‖val₀ z.1 - val₀ yBar₀‖) heq
-  exact (hlhs.trans_le hmain).trans_eq (by rw [hr1, energyNorm_dirichletLaplacianOp])
+  exact ((congrArg (fun z : Y_h ↦ ‖val₀ z.1 - val₀ yBar₀‖) heq).trans_le hmain).trans_eq
+    (by rw [hr1, energyNorm_dirichletLaplacianOp])
 
 /-- FEM target error bound on `H¹₀(Ω, Δ)` for `ρ = h²` (`α = 1`, L2349). -/
 theorem poissonEnergy_fem_error_H10Delta (hLap : IsCoercive Δ₀) (Y_h : Submodule ℝ W10)
@@ -305,10 +318,10 @@ theorem poissonEnergy_fem_error_H10Delta (hLap : IsCoercive Δ₀) (Y_h : Submod
   have heq := (poissonEnergyGalerkinState_def hLap (h ^ 2) (sq_pos_of_pos hh) Y_h
     (val₀ yBar₀)).trans (galerkinStateSolution_congr_param hLap Y_h
       (sq_pos_of_pos hh) (Real.rpow_pos_of_pos hh (2 * (1 : ℝ))) hr2.symm _)
-  have hlhs := congrArg (fun z : Y_h ↦ ‖val₀ z.1 - val₀ yBar₀‖) heq
-  exact (hlhs.trans_le hmain).trans_eq (by rw [hr2])
+  exact ((congrArg (fun z : Y_h ↦ ‖val₀ z.1 - val₀ yBar₀‖) heq).trans_le hmain).trans_eq
+    (by rw [hr2])
 
-/-- Real-interpolation target error estimate `\eqref{Eqn:Application:ErrorEstimateH^s}` on
+/-- Real-interpolation target error estimate Eq. (3.6) on
 `H^s_0(Ω) = [L²(Ω), H¹₀(Ω)]_{|s}` for `ρ = h²` (`α = 1`, `s ∈ (0, 1)`). -/
 theorem poissonEnergy_interpolation_bound (hLap : IsCoercive Δ₀) (Y_h : Submodule ℝ W10)
     [CompleteSpace Y_h] {h c₁ c₂ s : ℝ} (hh : 0 < h) (hs : s ∈ Set.Ioo (0 : ℝ) 1)
@@ -335,10 +348,10 @@ theorem poissonEnergy_interpolation_bound (hLap : IsCoercive Δ₀) (Y_h : Submo
       (TauCeti.CompatibleCouple.KMethodSpace.toSumₗ u))).trans
     (galerkinStateSolution_congr_param hLap Y_h
       (sq_pos_of_pos hh) (Real.rpow_pos_of_pos hh (2 * (1 : ℝ))) hr2.symm _)
-  have hlhs := congrArg (fun z : Y_h ↦
-    ‖val₀ z.1 - (gelfandCouple val₀ (w1p0_valueL_injective mu Omega)).sumSpaceEmbed
-      (TauCeti.CompatibleCouple.KMethodSpace.toSumₗ u)‖) heq
-  exact (hlhs.trans_le hmain).trans_eq (by rw [one_mul])
+  exact ((congrArg (fun z : Y_h ↦ ‖val₀ z.1 - (gelfandCouple val₀
+    (w1p0_valueL_injective mu Omega)).sumSpaceEmbed
+      (TauCeti.CompatibleCouple.KMethodSpace.toSumₗ u)‖) heq).trans_le hmain).trans_eq
+    (by rw [one_mul])
 
 end GeneralSolutions
 
@@ -418,7 +431,7 @@ theorem memLp_variableLaplacian_integrand {ρ_fn : Ed → ℝ} {ρ_max : ℝ}
     (fun _ _ ↦ by simp) (fun _ _ ↦ by simp)
 
 /-- Variable-weight Dirichlet operator `D_{ρ_h} : H¹₀(Ω) →L[ℝ] H⁻¹(Ω)`
-(`\eqref{Eqn:Application:Variable VF}`). -/
+(Eq. (3.8)). -/
 def variableLaplacianOp {ρ_fn : Ed → ℝ} {ρ_max : ℝ}
     (hρ_meas : AEStronglyMeasurable ρ_fn (volume.restrict Omega))
     (hρ_nonneg : ∀ x ∈ (Omega : Set Ed), 0 ≤ ρ_fn x)
@@ -494,7 +507,7 @@ theorem isCoercive_variableLaplacianOp_of_subset_ball {ρ_fn : Ed → ℝ} {ρ_m
 end VariableOpDef
 
 /-- Continuous regularization and Céa `√2 ‖yBar‖_{L²}` bounds for variable `H⁻¹` regularization
-`\eqref{Eqn:Application:Variable VF}`–`\eqref{Eqn:Application:Variable FEM}` (L2413–2460). -/
+Eq. (3.8)–Eq. (3.9) (L2413–2460). -/
 theorem variablePoisson_reg_bounds {D_ρh : W10v →L[ℝ] StrongDual ℝ W10v}
     (hD : IsCoercive D_ρh) (hDsym : ∀ u v, D_ρh u v = D_ρh v u)
     (Y_h : Submodule ℝ W10v) [CompleteSpace Y_h] :
@@ -547,31 +560,23 @@ private lemma variableOp_fem_error_bound_abstract {Y H_Y : Type*}
       (c₁ ^ 2 * (1 : ℝ) ^ (2 * (1 : ℝ)) + c₂ ^ 2 * 1) * energyNorm D y_ρ ^ 2 :=
     galerkinError_energy_le_state ι_Y hD hDsym one_pos Y_h (h := 1) (α := 1) one_pos
       hP_mem (fun y ↦ by simpa using hP_H y) hP_D (ι_Y yBar₀)
-  have hDtgt : energyNorm D y_ρ ≤ energyNorm D yBar₀ :=
-    energyNorm_stateSolution_le_target ι_Y hD hDsym one_pos yBar₀
   have h1 : energyNorm D y_ρ ^ 2 ≤ energyNorm D yBar₀ ^ 2 :=
-    pow_le_pow_left₀ (energyNorm_nonneg _ _) hDtgt 2
+    pow_le_pow_left₀ (energyNorm_nonneg _ _)
+      (energyNorm_stateSolution_le_target ι_Y hD hDsym one_pos yBar₀) 2
   have hc_nn : 0 ≤ c₁ ^ 2 + c₂ ^ 2 := add_nonneg (sq_nonneg c₁) (sq_nonneg c₂)
-  have hcoeff : c₁ ^ 2 * (1 : ℝ) ^ (2 * (1 : ℝ)) + c₂ ^ 2 * 1 = c₁ ^ 2 + c₂ ^ 2 := by
-    rw [Real.one_rpow, mul_one, mul_one]
   have h2 : (c₁ ^ 2 * (1 : ℝ) ^ (2 * (1 : ℝ)) + c₂ ^ 2 * 1) * energyNorm D y_ρ ^ 2 ≤
       (c₁ ^ 2 + c₂ ^ 2) * energyNorm D yBar₀ ^ 2 := by
-    rw [hcoeff]
-    exact mul_le_mul_of_nonneg_left h1 hc_nn
+    rw [Real.one_rpow, mul_one, mul_one]; exact mul_le_mul_of_nonneg_left h1 hc_nn
   have hpen : 0 ≤ 1 * energyNorm D (y_ρ - y_h) ^ 2 := mul_nonneg zero_le_one (sq_nonneg _)
   have hsr : (Real.sqrt (c₁ ^ 2 + c₂ ^ 2) * energyNorm D yBar₀) ^ 2 =
-      (c₁ ^ 2 + c₂ ^ 2) * energyNorm D yBar₀ ^ 2 := by
-    rw [mul_pow, Real.sq_sqrt hc_nn]
+      (c₁ ^ 2 + c₂ ^ 2) * energyNorm D yBar₀ ^ 2 := by rw [mul_pow, Real.sq_sqrt hc_nn]
   have hgal_sq : ‖ι_Y (y_ρ - y_h)‖ ^ 2 ≤
       (Real.sqrt (c₁ ^ 2 + c₂ ^ 2) * energyNorm D yBar₀) ^ 2 := by linarith
   have hgal : ‖ι_Y y_h - ι_Y y_ρ‖ ≤ Real.sqrt (c₁ ^ 2 + c₂ ^ 2) * energyNorm D yBar₀ := by
-    have hle := (sq_le_sq₀ (norm_nonneg _)
+    simpa only [map_sub, norm_sub_rev] using (sq_le_sq₀ (norm_nonneg _)
       (mul_nonneg (Real.sqrt_nonneg _) (energyNorm_nonneg _ _))).mp hgal_sq
-    simpa only [map_sub, norm_sub_rev] using hle
-  have hreg : ‖ι_Y y_ρ - ι_Y yBar₀‖ ≤ energyNorm D yBar₀ :=
-    regularizationError_variableOp_Y ι_Y hD hDsym yBar₀
-  have htri := norm_sub_le_norm_sub_add_norm_sub (ι_Y y_h) (ι_Y y_ρ) (ι_Y yBar₀)
-  exact htri.trans (by linarith)
+  have hreg := regularizationError_variableOp_Y ι_Y hD hDsym yBar₀
+  exact (norm_sub_le_norm_sub_add_norm_sub (ι_Y y_h) (ι_Y y_ρ) (ι_Y yBar₀)).trans (by linarith)
 
 /-- Combined discretization error bound `(√(c₁² + c₂²) + 1) ‖yBar₀‖_{D_{ρ_h}}` (L2474–2482). -/
 theorem variablePoisson_fem_error_bound {D_ρh : W10v →L[ℝ] StrongDual ℝ W10v}
@@ -713,7 +718,7 @@ theorem poissonL2ToStateL2_apply (hLap : IsCoercive Δ₀) (u : L2Ω) :
     poissonL2ToStateL2 hLap u = val₀ (dirichletPoissonSolver hLap u) := by
   unfold poissonL2ToStateL2; rfl
 
-/-- Unique weak solution `y_ρ ∈ H¹₀(Ω, Δ)` of `\eqref{Eqn:Application:VF L2}`. -/
+/-- Unique weak solution `y_ρ ∈ H¹₀(Ω, Δ)` of Eq. (3.12). -/
 def poissonL2State (hLap : IsCoercive Δ₀) (ρ : ℝ) (hρ : 0 < ρ) (yBar : L2Ω) :
     h10DeltaSubmodule hLap :=
   (h10DeltaNegLapEquiv hLap).symm (stateSolution (poissonL2ToStateL2 hLap)
@@ -735,7 +740,7 @@ theorem poissonL2State_coe (hLap : IsCoercive Δ₀) (ρ : ℝ) (hρ : 0 < ρ) (
         (l2ControlOperator mu Omega) (isCoercive_l2ControlOperator mu Omega) ρ hρ yBar) := by
   unfold poissonL2State; exact h10DeltaNegLapEquiv_symm_coe hLap _
 
-/-- BiLaplace variational equation `\eqref{Eqn:Application:VF L2}` for `poissonL2State`. -/
+/-- BiLaplace variational equation Eq. (3.12) for `poissonL2State`. -/
 theorem poissonL2State_vf (hLap : IsCoercive Δ₀) (ρ : ℝ) (hρ : 0 < ρ) (yBar : L2Ω)
     (y : h10DeltaSubmodule hLap) :
     ⟪val₀ (poissonL2State hLap ρ hρ yBar).1, val₀ y.1⟫_ℝ +
@@ -749,7 +754,7 @@ theorem poissonL2State_vf (hLap : IsCoercive Δ₀) (ρ : ℝ) (hρ : 0 < ρ) (y
   rw [hy]
   simpa only [poissonL2ToStateL2_apply, l2ControlOperator_apply] using hvf
 
-/-- Existence and uniqueness for the BiLaplace problem `\eqref{Eqn:Application:VF L2}`. -/
+/-- Existence and uniqueness for the BiLaplace problem Eq. (3.12). -/
 theorem existsUnique_poissonL2State (hLap : IsCoercive Δ₀) (ρ : ℝ) (hρ : 0 < ρ) (yBar : L2Ω) :
     ∃! y_ρ : h10DeltaSubmodule hLap, ∀ y : h10DeltaSubmodule hLap,
       ⟪val₀ y_ρ.1, val₀ y.1⟫_ℝ +
@@ -775,9 +780,8 @@ theorem poissonL2_regularization_bounds (hLap : IsCoercive Δ₀) {ρ : ℝ} (h�
         ‖h10DeltaNegLapEquiv hLap yBar₀‖) := by
   refine ⟨fun yBar ↦ ?_, fun yBar₀ ↦ ?_⟩
   · rw [poissonL2State_coe]
-    simpa only [poissonL2ToStateL2_apply] using
-      norm_stateSolution_sub_le (poissonL2ToStateL2 hLap)
-        (isCoercive_l2ControlOperator mu Omega) hρ yBar
+    simpa only [poissonL2ToStateL2_apply] using norm_stateSolution_sub_le
+      (poissonL2ToStateL2 hLap) (isCoercive_l2ControlOperator mu Omega) hρ yBar
   · set uBar := h10DeltaNegLapEquiv hLap yBar₀
     have hyBar : val₀ yBar₀.1 = poissonL2ToStateL2 hLap uBar := by
       simp only [poissonL2ToStateL2_apply, uBar, dirichletPoissonSolver_h10DeltaNegLapEquiv]
@@ -786,12 +790,10 @@ theorem poissonL2_regularization_bounds (hLap : IsCoercive Δ₀) {ρ : ℝ} (h�
     have h2 := energyNorm_stateSolution_sub_le (poissonL2ToStateL2 hLap)
       (isCoercive_l2ControlOperator mu Omega) (l2ControlOperator_symm mu Omega) hρ uBar
     simp only [energyNorm_l2ControlOperator] at h1 h2
-    refine ⟨?_, ?_⟩
-    · rw [poissonL2State_coe, hyBar]
-      simpa only [poissonL2ToStateL2_apply] using h1
-    · rw [map_sub, h10DeltaNegLapEquiv_poissonL2State, hyBar]; exact h2
+    exact ⟨by rw [poissonL2State_coe, hyBar]; simpa only [poissonL2ToStateL2_apply] using h1,
+      by rw [map_sub, h10DeltaNegLapEquiv_poissonL2State, hyBar]; exact h2⟩
 
-/-- Coupled `H¹₀(Ω) × H¹₀(Ω)` mixed formulation `\eqref{Eqn:Application:L2 System}`
+/-- Coupled `H¹₀(Ω) × H¹₀(Ω)` mixed formulation Eq. (3.15)
 (L2663–2669). -/
 def IsCoupledBiLaplaceSolution (ρ : ℝ) (yBar : L2Ω) (p_ρ y_ρ : W10) : Prop :=
   (∀ q : W10, (1 / ρ) * ⟪val₀ p_ρ, val₀ q⟫_ℝ + ⟪grad₀ y_ρ, grad₀ q⟫_ℝ = 0) ∧
@@ -889,19 +891,11 @@ private lemma isCoupledBiLaplaceSolution_mpr (hLap : IsCoercive Δ₀) {ρ : ℝ
     have hp_eq : p_ρ = dirichletPoissonSolver hLap (val₀ y_sol.1 - yBar) :=
       w1p0_valueL_injective mu Omega
         (hp_val.trans (valueL_adjoint_poissonL2State hLap hρ yBar).symm)
-    calc
-      ⟪grad₀ p_ρ, grad₀ y⟫_ℝ = ⟪grad₀ (dirichletPoissonSolver hLap (val₀ y_sol.1 - yBar)),
-          grad₀ y⟫_ℝ := congrArg (fun p ↦ ⟪grad₀ p, grad₀ y⟫_ℝ) hp_eq
-      _ = Δ₀ (dirichletPoissonSolver hLap (val₀ y_sol.1 - yBar)) y :=
-        (dirichletLaplacianOp_apply mu Omega _ y).symm
-      _ = (val₀).gelfandDual (val₀ y_sol.1 - yBar) y :=
-        congrArg (fun f : StrongDual ℝ W10 ↦ f y)
-          (dirichletLaplacianOp_dirichletPoissonSolver hLap (val₀ y_sol.1 - yBar))
-      _ = ⟪val₀ y_sol.1 - yBar, val₀ y⟫_ℝ :=
-        ContinuousLinearMap.gelfandDual_apply val₀ (val₀ y_sol.1 - yBar) y
+    rw [hp_eq, ← dirichletLaplacianOp_apply mu Omega,
+      dirichletLaplacianOp_dirichletPoissonSolver, ContinuousLinearMap.gelfandDual_apply]
 
 /-- Equivalence between the coupled `H¹₀(Ω) × H¹₀(Ω)` mixed system
-`\eqref{Eqn:Application:L2 System}` and the BiLaplace problem `\eqref{Eqn:Application:VF L2}`
+Eq. (3.15) and the BiLaplace problem Eq. (3.12)
 (L2648–2670). -/
 theorem isCoupledBiLaplaceSolution_iff (hLap : IsCoercive Δ₀) {ρ : ℝ} (hρ : 0 < ρ) (yBar : L2Ω)
     (p_ρ y_ρ : W10) :
@@ -938,21 +932,18 @@ theorem discreteBlockSystem_iff_schur {M : ℕ}
       (M_h + K_h * M_inv_ρ⁻¹ * K_h) *ᵥ y = yBar_h ∧ p = -(M_inv_ρ⁻¹ *ᵥ (K_h *ᵥ y)) := by
   constructor
   · rintro ⟨h1, h2⟩
-    have h1' : M_inv_ρ *ᵥ p = -(K_h *ᵥ y) := eq_neg_of_add_eq_zero_left h1
     have hp : p = -(M_inv_ρ⁻¹ *ᵥ (K_h *ᵥ y)) := by
-      have hp0 := congrArg (M_inv_ρ⁻¹ *ᵥ ·) h1'
+      have hp0 := congrArg (M_inv_ρ⁻¹ *ᵥ ·) (eq_neg_of_add_eq_zero_left h1)
       rwa [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hM, Matrix.one_mulVec,
         Matrix.mulVec_neg] at hp0
     have hk : (K_h * M_inv_ρ⁻¹ * K_h) *ᵥ y = -(K_h *ᵥ p) := by
       rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hp, Matrix.mulVec_neg, neg_neg]
-    refine ⟨?_, hp⟩
-    rw [Matrix.add_mulVec, hk, add_comm, h2]
+    exact ⟨by rw [Matrix.add_mulVec, hk, add_comm, h2], hp⟩
   · rintro ⟨hschur, rfl⟩
-    refine ⟨?_, ?_⟩
-    · rw [Matrix.mulVec_neg, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hM,
-        Matrix.one_mulVec, neg_add_cancel]
-    · rw [Matrix.mulVec_neg, neg_neg, ← hschur, Matrix.add_mulVec,
-        ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, add_comm]
+    exact ⟨by rw [Matrix.mulVec_neg, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hM,
+        Matrix.one_mulVec, neg_add_cancel],
+      by rw [Matrix.mulVec_neg, neg_neg, ← hschur, Matrix.add_mulVec, ← Matrix.mulVec_mulVec,
+        ← Matrix.mulVec_mulVec, add_comm]⟩
 
 /-- Specialization to constant `L²` regularization `M_inv_ρ = (1 / ρ) • M_h` (`ρ > 0`,
 L2680–2704). -/
@@ -961,17 +952,542 @@ theorem discreteConstantL2System_iff_schur {M : ℕ}
     {ρ : ℝ} (hρ : 0 < ρ) (yBar_h p y : Fin M → ℝ) :
     (((1 / ρ) • M_h) *ᵥ p + K_h *ᵥ y = 0 ∧ -(K_h *ᵥ p) + M_h *ᵥ y = yBar_h) ↔
       (M_h + ρ • (K_h * M_h⁻¹ * K_h)) *ᵥ y = yBar_h ∧ p = -ρ • (M_h⁻¹ *ᵥ (K_h *ᵥ y)) := by
-  have hunit_c : IsUnit (1 / ρ) := Ne.isUnit (one_div_ne_zero hρ.ne')
   have hdet_scaled : IsUnit (((1 / ρ) • M_h).det) := by
-    rw [Matrix.det_smul]; exact (hunit_c.pow _).mul hM
-  have hinv_scaled : ((1 / ρ) • M_h)⁻¹ = ρ • M_h⁻¹ :=
-    Matrix.inv_eq_right_inv (by
-      rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, one_div_mul_cancel hρ.ne', one_smul,
-        Matrix.mul_nonsing_inv _ hM])
+    rw [Matrix.det_smul]; exact ((Ne.isUnit (one_div_ne_zero hρ.ne')).pow _).mul hM
+  have hinv_scaled : ((1 / ρ) • M_h)⁻¹ = ρ • M_h⁻¹ := Matrix.inv_eq_right_inv (by
+    rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, one_div_mul_cancel hρ.ne', one_smul,
+      Matrix.mul_nonsing_inv _ hM])
   rw [discreteBlockSystem_iff_schur ((1 / ρ) • M_h) M_h K_h hdet_scaled yBar_h p y,
     hinv_scaled, Matrix.mul_smul, Matrix.smul_mul, Matrix.smul_mulVec, neg_smul]
 
 end DiscreteSchurComplement
+
+section VariableL2Op
+
+variable {E : Type*} [TopologicalSpace E] [MeasurableSpace E] [BorelSpace E]
+  {mu : Measure E} {Omega : Opens E}
+
+local notation "L2Ω" => Lp ℝ 2 (mu.restrict Omega)
+
+private lemma memLp_weight_mul {w : E → ℝ} {w_max : ℝ}
+    (hw_meas : AEStronglyMeasurable w (mu.restrict (Omega : Set E)))
+    (hw_bound : ∀ x ∈ (Omega : Set E), |w x| ≤ w_max) (hw_max : 0 ≤ w_max) (u : L2Ω) :
+    MemLp (fun x ↦ w x * u x) 2 (mu.restrict (Omega : Set E)) := by
+  refine ((Lp.memLp u).const_mul w_max).mono (hw_meas.mul (Lp.aestronglyMeasurable u)) ?_
+  filter_upwards [ae_restrict_mem Omega.isOpen.measurableSet] with x hx
+  simp only [Real.norm_eq_abs, abs_mul, abs_of_nonneg hw_max]
+  exact mul_le_mul_of_nonneg_right (hw_bound x hx) (abs_nonneg _)
+
+/-- Bounded linear multiplication operator `u ↦ w · u` on `L²(Ω)` for an essentially bounded
+measurable weight `w` on `Ω`. -/
+def lpMulWeight {w : E → ℝ} {w_max : ℝ}
+    (hw_meas : AEStronglyMeasurable w (mu.restrict (Omega : Set E)))
+    (hw_bound : ∀ x ∈ (Omega : Set E), |w x| ≤ w_max) (hw_max : 0 ≤ w_max) :
+    L2Ω →L[ℝ] L2Ω :=
+  LinearMap.mkContinuous
+    { toFun := fun u ↦ (memLp_weight_mul hw_meas hw_bound hw_max u).toLp (fun x ↦ w x * u x)
+      map_add' := fun u v ↦ by
+        rw [← (memLp_weight_mul hw_meas hw_bound hw_max u).toLp_add
+          (memLp_weight_mul hw_meas hw_bound hw_max v), MemLp.toLp_eq_toLp_iff]
+        filter_upwards [Lp.coeFn_add u v] with x hx
+        simp only [Pi.add_apply, hx, mul_add]
+      map_smul' := fun c u ↦ by
+        rw [RingHom.id_apply, ← (memLp_weight_mul hw_meas hw_bound hw_max u).toLp_const_smul c,
+          MemLp.toLp_eq_toLp_iff]
+        filter_upwards [Lp.coeFn_smul c u] with x hx
+        simp only [Pi.smul_apply, smul_eq_mul, hx]; ring }
+    w_max fun u ↦ by
+      change ‖(memLp_weight_mul hw_meas hw_bound hw_max u).toLp (fun x ↦ w x * u x)‖ ≤ w_max * ‖u‖
+      rw [Lp.norm_toLp, Lp.norm_def, ← ENNReal.toReal_ofReal hw_max, ← ENNReal.toReal_mul]
+      refine ENNReal.toReal_mono
+        (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (Lp.memLp u).eLpNorm_lt_top.ne) ?_
+      have hle : eLpNorm (fun x ↦ w x * u x) 2 (mu.restrict (Omega : Set E)) ≤
+          eLpNorm (w_max • (u : E → ℝ)) 2 (mu.restrict (Omega : Set E)) := by
+        refine eLpNorm_mono_ae (hw_meas.mul (Lp.aestronglyMeasurable u)) ?_
+        filter_upwards [ae_restrict_mem Omega.isOpen.measurableSet] with x hx
+        simp only [Pi.smul_apply, smul_eq_mul, Real.norm_eq_abs, abs_mul, abs_of_nonneg hw_max]
+        exact mul_le_mul_of_nonneg_right (hw_bound x hx) (abs_nonneg _)
+      exact hle.trans_eq <| by
+        rw [eLpNorm_const_smul, Real.eNorm_eq_ofReal_abs, abs_of_nonneg hw_max]
+
+/-- Almost-everywhere evaluation of `lpMulWeight`. -/
+theorem lpMulWeight_ae {w : E → ℝ} {w_max : ℝ}
+    (hw_meas : AEStronglyMeasurable w (mu.restrict (Omega : Set E)))
+    (hw_bound : ∀ x ∈ (Omega : Set E), |w x| ≤ w_max) (hw_max : 0 ≤ w_max) (u : L2Ω) :
+    (lpMulWeight hw_meas hw_bound hw_max u : E → ℝ) =ᵐ[mu.restrict (Omega : Set E)]
+      fun x ↦ w x * u x :=
+  (memLp_weight_mul hw_meas hw_bound hw_max u).coeFn_toLp
+
+private lemma lpMulWeight_inner {w : E → ℝ} {w_max : ℝ}
+    (hw_meas : AEStronglyMeasurable w (mu.restrict (Omega : Set E)))
+    (hw_bound : ∀ x ∈ (Omega : Set E), |w x| ≤ w_max) (hw_max : 0 ≤ w_max) (u v : L2Ω) :
+    ⟪lpMulWeight hw_meas hw_bound hw_max u, v⟫_ℝ =
+      ∫ x in (Omega : Set E), w x * (u x * v x) ∂mu := by
+  rw [L2.inner_def]
+  refine integral_congr_ae ?_
+  filter_upwards [lpMulWeight_ae hw_meas hw_bound hw_max u] with x hx
+  simp only [RCLike.inner_apply, conj_trivial, hx]; ring
+
+/-- Variable `L²(Ω)` control-weight operator `D_{ρ_h} : L²(Ω) →L[ℝ] (L²(Ω))*` induced by a
+bounded positive regularization function `ρ_fn` on `Ω` (Section 3.4, L2711–2722). -/
+def variableL2ControlOperator {ρ_fn : E → ℝ} {ρ_max : ℝ}
+    (hρ_meas : AEStronglyMeasurable ρ_fn (mu.restrict (Omega : Set E)))
+    (hρ_nonneg : ∀ x ∈ (Omega : Set E), 0 ≤ ρ_fn x)
+    (hρ_upper : ∀ x ∈ (Omega : Set E), ρ_fn x ≤ ρ_max) (hmax : 0 ≤ ρ_max) :
+    L2Ω →L[ℝ] StrongDual ℝ L2Ω :=
+  (innerSL ℝ).comp (lpMulWeight hρ_meas
+    (fun x hx ↦ (abs_of_nonneg (hρ_nonneg x hx)).symm ▸ hρ_upper x hx) hmax)
+
+/-- Integral evaluation `⟨D_{ρ_h} u, v⟩ = ∫_Ω ρ_fn(x) u(x) v(x) dx`. -/
+@[simp]
+theorem variableL2ControlOperator_apply {ρ_fn : E → ℝ} {ρ_max : ℝ}
+    (hρ_meas : AEStronglyMeasurable ρ_fn (mu.restrict (Omega : Set E)))
+    (hρ_nonneg : ∀ x ∈ (Omega : Set E), 0 ≤ ρ_fn x)
+    (hρ_upper : ∀ x ∈ (Omega : Set E), ρ_fn x ≤ ρ_max) (hmax : 0 ≤ ρ_max) (u v : L2Ω) :
+    variableL2ControlOperator hρ_meas hρ_nonneg hρ_upper hmax u v =
+      ∫ x in (Omega : Set E), ρ_fn x * (u x * v x) ∂mu := by
+  rw [variableL2ControlOperator, ContinuousLinearMap.comp_apply, innerSL_apply_apply]
+  exact lpMulWeight_inner hρ_meas
+    (fun x hx ↦ (abs_of_nonneg (hρ_nonneg x hx)).symm ▸ hρ_upper x hx) hmax u v
+
+/-- Symmetry of `variableL2ControlOperator`. -/
+theorem variableL2ControlOperator_symm {ρ_fn : E → ℝ} {ρ_max : ℝ}
+    (hρ_meas : AEStronglyMeasurable ρ_fn (mu.restrict (Omega : Set E)))
+    (hρ_nonneg : ∀ x ∈ (Omega : Set E), 0 ≤ ρ_fn x)
+    (hρ_upper : ∀ x ∈ (Omega : Set E), ρ_fn x ≤ ρ_max) (hmax : 0 ≤ ρ_max) (u v : L2Ω) :
+    variableL2ControlOperator hρ_meas hρ_nonneg hρ_upper hmax u v =
+      variableL2ControlOperator hρ_meas hρ_nonneg hρ_upper hmax v u := by
+  simp only [variableL2ControlOperator_apply]
+  refine integral_congr_ae (.of_forall fun x ↦ by ring)
+
+/-- Coercivity of `variableL2ControlOperator` when `0 < ρ_min ≤ ρ_fn x ≤ ρ_max` on `Ω`. -/
+theorem isCoercive_variableL2ControlOperator {ρ_fn : E → ℝ} {ρ_min ρ_max : ℝ}
+    (hmin : 0 < ρ_min) (hle : ρ_min ≤ ρ_max)
+    (hρ_meas : AEStronglyMeasurable ρ_fn (mu.restrict (Omega : Set E)))
+    (hρ_lower : ∀ x ∈ (Omega : Set E), ρ_min ≤ ρ_fn x)
+    (hρ_upper : ∀ x ∈ (Omega : Set E), ρ_fn x ≤ ρ_max) :
+    IsCoercive (variableL2ControlOperator hρ_meas
+      (fun x hx ↦ hmin.le.trans (hρ_lower x hx)) hρ_upper (hmin.le.trans hle)) := by
+  refine ⟨ρ_min, hmin, fun u ↦ ?_⟩
+  rw [variableL2ControlOperator_apply]
+  have hnorm : ‖u‖ ^ 2 = ∫ x in (Omega : Set E), u x * u x ∂mu := by
+    rw [← real_inner_self_eq_norm_sq, L2.inner_def]
+    exact integral_congr_ae (.of_forall fun x ↦ by simp [sq])
+  have hint_l : IntegrableOn (fun x ↦ ρ_min * (u x * u x)) (Omega : Set E) mu :=
+    ((Lp.memLp u).integrable_sq.const_mul ρ_min).congr (.of_forall fun x ↦ by simp [sq])
+  have hint_r : IntegrableOn (fun x ↦ ρ_fn x * (u x * u x)) (Omega : Set E) mu := by
+    have hb : ∀ x ∈ (Omega : Set E), |ρ_fn x| ≤ ρ_max :=
+      fun x hx ↦ (abs_of_nonneg (hmin.le.trans (hρ_lower x hx))).symm ▸ hρ_upper x hx
+    refine (L2.integrable_inner (𝕜 := ℝ)
+      (lpMulWeight hρ_meas hb (hmin.le.trans hle) u) u).congr ?_
+    filter_upwards [lpMulWeight_ae hρ_meas hb (hmin.le.trans hle) u] with x hx
+    simp only [RCLike.inner_apply, conj_trivial, hx]; ring
+  have hle_int : ∫ x in (Omega : Set E), ρ_min * (u x * u x) ∂mu ≤
+      ∫ x in (Omega : Set E), ρ_fn x * (u x * u x) ∂mu := by
+    refine integral_mono_ae hint_l hint_r ?_
+    filter_upwards [ae_restrict_mem Omega.isOpen.measurableSet] with x hx
+    exact mul_le_mul_of_nonneg_right (hρ_lower x hx) (mul_self_nonneg _)
+  calc ρ_min * ‖u‖ * ‖u‖ = ρ_min * ‖u‖ ^ 2 := by ring
+    _ = ∫ x in (Omega : Set E), ρ_min * (u x * u x) ∂mu := by rw [hnorm, ← integral_const_mul]
+    _ ≤ ∫ x in (Omega : Set E), ρ_fn x * (u x * u x) ∂mu := hle_int
+
+private lemma lpMulWeight_inv_cancel {ρ_fn : E → ℝ} {ρ_min ρ_max : ℝ}
+    (hmin : 0 < ρ_min) (hmax : 0 ≤ ρ_max)
+    (hρ_meas : AEStronglyMeasurable ρ_fn (mu.restrict (Omega : Set E)))
+    (hρ_lower : ∀ x ∈ (Omega : Set E), ρ_min ≤ ρ_fn x)
+    (hw_bound : ∀ x ∈ (Omega : Set E), |ρ_fn x| ≤ ρ_max)
+    (hw_inv_meas : AEStronglyMeasurable (fun x ↦ (ρ_fn x)⁻¹) (mu.restrict (Omega : Set E)))
+    (hw_inv_bound : ∀ x ∈ (Omega : Set E), |(ρ_fn x)⁻¹| ≤ ρ_min⁻¹) :
+    (∀ u : L2Ω, lpMulWeight hρ_meas hw_bound hmax
+      (lpMulWeight hw_inv_meas hw_inv_bound (inv_nonneg.mpr hmin.le) u) = u) ∧
+    (∀ u : L2Ω, lpMulWeight hw_inv_meas hw_inv_bound (inv_nonneg.mpr hmin.le)
+      (lpMulWeight hρ_meas hw_bound hmax u) = u) := by
+  refine ⟨fun u ↦ Lp.ext ?_, fun u ↦ Lp.ext ?_⟩
+  · filter_upwards [lpMulWeight_ae hρ_meas hw_bound hmax _,
+      lpMulWeight_ae hw_inv_meas hw_inv_bound (inv_nonneg.mpr hmin.le) u,
+      ae_restrict_mem Omega.isOpen.measurableSet] with x hx1 hx2 hxΩ
+    rw [hx1, hx2, ← mul_assoc, mul_inv_cancel₀ (hmin.trans_le (hρ_lower x hxΩ)).ne', one_mul]
+  · filter_upwards [lpMulWeight_ae hw_inv_meas hw_inv_bound (inv_nonneg.mpr hmin.le) _,
+      lpMulWeight_ae hρ_meas hw_bound hmax u,
+      ae_restrict_mem Omega.isOpen.measurableSet] with x hx1 hx2 hxΩ
+    rw [hx1, hx2, ← mul_assoc, inv_mul_cancel₀ (hmin.trans_le (hρ_lower x hxΩ)).ne', one_mul]
+
+private lemma lpMulWeight_inv_neg_fwd_inner {ρ_fn : E → ℝ} {ρ_min ρ_max : ℝ}
+    (hmin : 0 < ρ_min) (hmax : 0 ≤ ρ_max)
+    (hρ_meas : AEStronglyMeasurable ρ_fn (mu.restrict (Omega : Set E)))
+    (hρ_lower : ∀ x ∈ (Omega : Set E), ρ_min ≤ ρ_fn x)
+    (hw_bound : ∀ x ∈ (Omega : Set E), |ρ_fn x| ≤ ρ_max)
+    (hw_inv_meas : AEStronglyMeasurable (fun x ↦ (ρ_fn x)⁻¹) (mu.restrict (Omega : Set E)))
+    (hw_inv_bound : ∀ x ∈ (Omega : Set E), |(ρ_fn x)⁻¹| ≤ ρ_min⁻¹)
+    {p u q : L2Ω} (hp : p = -(lpMulWeight hρ_meas hw_bound hmax u)) :
+    ∫ x in (Omega : Set E), (ρ_fn x)⁻¹ * (p x * q x) ∂mu = -⟪u, q⟫_ℝ := by
+  have h1 := lpMulWeight_inner hw_inv_meas hw_inv_bound (inv_nonneg.mpr hmin.le) p q
+  have h2 := (lpMulWeight_inv_cancel hmin hmax hρ_meas hρ_lower hw_bound hw_inv_meas
+    hw_inv_bound).2 u
+  rw [← h1, hp, map_neg, h2, inner_neg_left]
+
+private lemma lpMulWeight_fwd_neg_inv_inner {ρ_fn : E → ℝ} {ρ_min ρ_max : ℝ}
+    (hmin : 0 < ρ_min) (hmax : 0 ≤ ρ_max)
+    (hρ_meas : AEStronglyMeasurable ρ_fn (mu.restrict (Omega : Set E)))
+    (hρ_lower : ∀ x ∈ (Omega : Set E), ρ_min ≤ ρ_fn x)
+    (hw_bound : ∀ x ∈ (Omega : Set E), |ρ_fn x| ≤ ρ_max)
+    (hw_inv_meas : AEStronglyMeasurable (fun x ↦ (ρ_fn x)⁻¹) (mu.restrict (Omega : Set E)))
+    (hw_inv_bound : ∀ x ∈ (Omega : Set E), |(ρ_fn x)⁻¹| ≤ ρ_min⁻¹)
+    {u p v : L2Ω} (hu : u = -(lpMulWeight hw_inv_meas hw_inv_bound (inv_nonneg.mpr hmin.le) p)) :
+    ∫ x in (Omega : Set E), ρ_fn x * (u x * v x) ∂mu = -⟪p, v⟫_ℝ := by
+  have h1 := lpMulWeight_inner hρ_meas hw_bound hmax u v
+  have h2 := (lpMulWeight_inv_cancel hmin hmax hρ_meas hρ_lower hw_bound hw_inv_meas
+    hw_inv_bound).1 p
+  rw [← h1, hu, map_neg, h2, inner_neg_left]
+
+end VariableL2Op
+
+section VariableL2RegularizationAndMixedSystem
+
+variable {E : Type*} [MeasurableSpace E] [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [BorelSpace E] {mu : Measure E} [mu.IsAddHaarMeasure]
+  {Omega : Opens E}
+
+local notation "W10" => TauCeti.W1p0 mu Omega 2
+local notation "L2Ω" => Lp ℝ 2 (mu.restrict Omega)
+local notation "val₀" => TauCeti.W1p0.valueL (mu := mu) (Omega := Omega) (p := 2)
+local notation "grad₀" => w1p0GradientL mu Omega
+local notation "Δ₀" => dirichletLaplacianOp mu Omega
+
+/-- Unique weak solution `y_{ρ_h} ∈ H¹₀(Ω, Δ)` of the variable `L²`-regularized BiLaplace
+problem (Section 3.4, L2711–2722). -/
+def poissonVariableL2State (hLap : IsCoercive Δ₀) {ρ_fn : E → ℝ} {ρ_min ρ_max : ℝ}
+    (hmin : 0 < ρ_min) (hle : ρ_min ≤ ρ_max)
+    (hρ_meas : AEStronglyMeasurable ρ_fn (mu.restrict (Omega : Set E)))
+    (hρ_lower : ∀ x ∈ (Omega : Set E), ρ_min ≤ ρ_fn x)
+    (hρ_upper : ∀ x ∈ (Omega : Set E), ρ_fn x ≤ ρ_max) (yBar : L2Ω) :
+    h10DeltaSubmodule hLap :=
+  (h10DeltaNegLapEquiv hLap).symm (stateSolution (poissonL2ToStateL2 hLap)
+    (variableL2ControlOperator hρ_meas
+      (fun x hx ↦ hmin.le.trans (hρ_lower x hx)) hρ_upper (hmin.le.trans hle))
+    (isCoercive_variableL2ControlOperator hmin hle hρ_meas hρ_lower hρ_upper) 1 one_pos yBar)
+
+/-- Applying `h10DeltaNegLapEquiv` to `poissonVariableL2State` recovers `-Δ y_{ρ_h}`. -/
+@[simp]
+theorem h10DeltaNegLapEquiv_poissonVariableL2State (hLap : IsCoercive Δ₀)
+    {ρ_fn : E → ℝ} {ρ_min ρ_max : ℝ} (hmin : 0 < ρ_min) (hle : ρ_min ≤ ρ_max)
+    (hρ_meas : AEStronglyMeasurable ρ_fn (mu.restrict (Omega : Set E)))
+    (hρ_lower : ∀ x ∈ (Omega : Set E), ρ_min ≤ ρ_fn x)
+    (hρ_upper : ∀ x ∈ (Omega : Set E), ρ_fn x ≤ ρ_max) (yBar : L2Ω) :
+    h10DeltaNegLapEquiv hLap
+        (poissonVariableL2State hLap hmin hle hρ_meas hρ_lower hρ_upper yBar) =
+      stateSolution (poissonL2ToStateL2 hLap)
+        (variableL2ControlOperator hρ_meas
+          (fun x hx ↦ hmin.le.trans (hρ_lower x hx)) hρ_upper (hmin.le.trans hle))
+        (isCoercive_variableL2ControlOperator hmin hle hρ_meas hρ_lower hρ_upper)
+        1 one_pos yBar := by
+  unfold poissonVariableL2State; exact LinearEquiv.apply_symm_apply _ _
+
+/-- Underlying `H¹₀(Ω)` element of `poissonVariableL2State`. -/
+theorem poissonVariableL2State_coe (hLap : IsCoercive Δ₀)
+    {ρ_fn : E → ℝ} {ρ_min ρ_max : ℝ} (hmin : 0 < ρ_min) (hle : ρ_min ≤ ρ_max)
+    (hρ_meas : AEStronglyMeasurable ρ_fn (mu.restrict (Omega : Set E)))
+    (hρ_lower : ∀ x ∈ (Omega : Set E), ρ_min ≤ ρ_fn x)
+    (hρ_upper : ∀ x ∈ (Omega : Set E), ρ_fn x ≤ ρ_max) (yBar : L2Ω) :
+    (poissonVariableL2State hLap hmin hle hρ_meas hρ_lower hρ_upper yBar : W10) =
+      dirichletPoissonSolver hLap (stateSolution (poissonL2ToStateL2 hLap)
+        (variableL2ControlOperator hρ_meas
+          (fun x hx ↦ hmin.le.trans (hρ_lower x hx)) hρ_upper (hmin.le.trans hle))
+        (isCoercive_variableL2ControlOperator hmin hle hρ_meas hρ_lower hρ_upper)
+        1 one_pos yBar) := by
+  unfold poissonVariableL2State; exact h10DeltaNegLapEquiv_symm_coe hLap _
+
+/-- Variational equation (L2713–2718) satisfied by `poissonVariableL2State` in `H¹₀(Ω, Δ)`. -/
+theorem poissonVariableL2State_vf (hLap : IsCoercive Δ₀) {ρ_fn : E → ℝ} {ρ_min ρ_max : ℝ}
+    (hmin : 0 < ρ_min) (hle : ρ_min ≤ ρ_max)
+    (hρ_meas : AEStronglyMeasurable ρ_fn (mu.restrict (Omega : Set E)))
+    (hρ_lower : ∀ x ∈ (Omega : Set E), ρ_min ≤ ρ_fn x)
+    (hρ_upper : ∀ x ∈ (Omega : Set E), ρ_fn x ≤ ρ_max) (yBar : L2Ω)
+    (y : h10DeltaSubmodule hLap) :
+    ⟪val₀ (poissonVariableL2State hLap hmin hle hρ_meas hρ_lower hρ_upper yBar).1,
+        val₀ y.1⟫_ℝ +
+      ∫ x in (Omega : Set E),
+        ρ_fn x * (h10DeltaNegLapEquiv hLap
+            (poissonVariableL2State hLap hmin hle hρ_meas hρ_lower hρ_upper yBar) x *
+          h10DeltaNegLapEquiv hLap y x) ∂mu =
+      ⟪yBar, val₀ y.1⟫_ℝ := by
+  have hvf := stateSolution_variableOp_vf (poissonL2ToStateL2 hLap)
+    (isCoercive_variableL2ControlOperator hmin hle hρ_meas hρ_lower hρ_upper)
+    yBar (h10DeltaNegLapEquiv hLap y)
+  have hy : val₀ y.1 = poissonL2ToStateL2 hLap (h10DeltaNegLapEquiv hLap y) := by
+    simp only [poissonL2ToStateL2_apply, dirichletPoissonSolver_h10DeltaNegLapEquiv]
+  rw [h10DeltaNegLapEquiv_poissonVariableL2State, poissonVariableL2State_coe, hy]
+  simpa only [poissonL2ToStateL2_apply, variableL2ControlOperator_apply] using hvf
+
+/-- Existence and uniqueness for the variable `L²`-regularized BiLaplace problem
+(Section 3.4, L2711–2718). -/
+theorem existsUnique_poissonVariableL2State (hLap : IsCoercive Δ₀)
+    {ρ_fn : E → ℝ} {ρ_min ρ_max : ℝ} (hmin : 0 < ρ_min) (hle : ρ_min ≤ ρ_max)
+    (hρ_meas : AEStronglyMeasurable ρ_fn (mu.restrict (Omega : Set E)))
+    (hρ_lower : ∀ x ∈ (Omega : Set E), ρ_min ≤ ρ_fn x)
+    (hρ_upper : ∀ x ∈ (Omega : Set E), ρ_fn x ≤ ρ_max) (yBar : L2Ω) :
+    ∃! y_ρ : h10DeltaSubmodule hLap, ∀ y : h10DeltaSubmodule hLap,
+      ⟪val₀ y_ρ.1, val₀ y.1⟫_ℝ +
+        ∫ x in (Omega : Set E),
+          ρ_fn x * (h10DeltaNegLapEquiv hLap y_ρ x * h10DeltaNegLapEquiv hLap y x) ∂mu =
+        ⟪yBar, val₀ y.1⟫_ℝ := by
+  refine ⟨poissonVariableL2State hLap hmin hle hρ_meas hρ_lower hρ_upper yBar,
+    poissonVariableL2State_vf hLap hmin hle hρ_meas hρ_lower hρ_upper yBar, fun y' hy' ↦ ?_⟩
+  apply (h10DeltaNegLapEquiv hLap).injective
+  rw [h10DeltaNegLapEquiv_poissonVariableL2State]
+  refine eq_stateSolution (poissonL2ToStateL2 hLap)
+    (variableL2ControlOperator hρ_meas
+      (fun x hx ↦ hmin.le.trans (hρ_lower x hx)) hρ_upper (hmin.le.trans hle))
+    (isCoercive_variableL2ControlOperator hmin hle hρ_meas hρ_lower hρ_upper)
+    1 one_pos fun u ↦ ?_
+  have hyu := hy' ((h10DeltaNegLapEquiv hLap).symm u)
+  rw [LinearEquiv.apply_symm_apply, h10DeltaNegLapEquiv_symm_coe] at hyu
+  simpa only [one_mul, poissonL2ToStateL2_apply, variableL2ControlOperator_apply,
+    dirichletPoissonSolver_h10DeltaNegLapEquiv] using hyu
+
+/-- Regularization error bounds for variable `L²`-regularized Poisson control (L2711–2718). -/
+theorem poissonVariableL2_regularization_bounds (hLap : IsCoercive Δ₀)
+    {ρ_fn : E → ℝ} {ρ_min ρ_max : ℝ} (hmin : 0 < ρ_min) (hle : ρ_min ≤ ρ_max)
+    (hρ_meas : AEStronglyMeasurable ρ_fn (mu.restrict (Omega : Set E)))
+    (hρ_lower : ∀ x ∈ (Omega : Set E), ρ_min ≤ ρ_fn x)
+    (hρ_upper : ∀ x ∈ (Omega : Set E), ρ_fn x ≤ ρ_max) :
+    (∀ yBar : L2Ω,
+      ‖val₀ (poissonVariableL2State hLap hmin hle hρ_meas hρ_lower hρ_upper yBar).1 - yBar‖ ≤
+        ‖yBar‖) ∧
+    (∀ yBar₀ : h10DeltaSubmodule hLap,
+      ‖val₀ (poissonVariableL2State hLap hmin hle hρ_meas hρ_lower hρ_upper
+          (val₀ yBar₀.1)).1 - val₀ yBar₀.1‖ ≤
+        Real.sqrt (∫ x in (Omega : Set E),
+          ρ_fn x * (h10DeltaNegLapEquiv hLap yBar₀ x *
+            h10DeltaNegLapEquiv hLap yBar₀ x) ∂mu)) := by
+  have hreg := regularizationError_variableOp (poissonL2ToStateL2 hLap)
+    (isCoercive_variableL2ControlOperator hmin hle hρ_meas hρ_lower hρ_upper)
+    (variableL2ControlOperator_symm hρ_meas
+      (fun x hx ↦ hmin.le.trans (hρ_lower x hx)) hρ_upper (hmin.le.trans hle))
+  refine ⟨fun yBar ↦ ?_, fun yBar₀ ↦ ?_⟩
+  · rw [poissonVariableL2State_coe]
+    simpa only [poissonL2ToStateL2_apply] using hreg.1 yBar
+  · set uBar := h10DeltaNegLapEquiv hLap yBar₀
+    have hyBar : val₀ yBar₀.1 = poissonL2ToStateL2 hLap uBar := by
+      simp only [poissonL2ToStateL2_apply, uBar, dirichletPoissonSolver_h10DeltaNegLapEquiv]
+    rw [poissonVariableL2State_coe, hyBar]
+    simpa only [poissonL2ToStateL2_apply, energyNorm_def,
+      variableL2ControlOperator_apply] using hreg.2 uBar
+
+/-- Coupled `H¹₀(Ω) × H¹₀(Ω)` mixed formulation for variable `L²` regularization
+(Section 3.4, L2724–2738):
+`∫_Ω ρ_fn(x)⁻¹ p_{ρh}(x) q(x) dx + ⟨∇y_{ρh}, ∇q⟩_{L²(Ω)} = 0` and
+`⟨∇p_{ρh}, ∇y⟩_{L²(Ω)} = ⟨y_{ρh} - ȳ, y⟩_{L²(Ω)}` for all `q, y ∈ H¹₀(Ω)`. -/
+def IsCoupledVariableBiLaplaceSolution (ρ_fn : E → ℝ) (yBar : L2Ω) (p_ρ y_ρ : W10) : Prop :=
+  (∀ q : W10,
+    ∫ x in (Omega : Set E), (ρ_fn x)⁻¹ * (val₀ p_ρ x * val₀ q x) ∂mu +
+      ⟪grad₀ y_ρ, grad₀ q⟫_ℝ = 0) ∧
+  (∀ y : W10, ⟪grad₀ p_ρ, grad₀ y⟫_ℝ = ⟪val₀ y_ρ - yBar, val₀ y⟫_ℝ)
+
+private lemma valueL_adjoint_poissonVariableL2State (hLap : IsCoercive Δ₀)
+    {ρ_fn : E → ℝ} {ρ_min ρ_max : ℝ} (hmin : 0 < ρ_min) (hle : ρ_min ≤ ρ_max)
+    (hρ_meas : AEStronglyMeasurable ρ_fn (mu.restrict (Omega : Set E)))
+    (hρ_lower : ∀ x ∈ (Omega : Set E), ρ_min ≤ ρ_fn x)
+    (hρ_upper : ∀ x ∈ (Omega : Set E), ρ_fn x ≤ ρ_max) (yBar : L2Ω) :
+    val₀ (dirichletPoissonSolver hLap
+        (val₀ (poissonVariableL2State hLap hmin hle hρ_meas hρ_lower hρ_upper yBar).1 - yBar)) =
+      -(lpMulWeight hρ_meas
+        (fun x hx ↦ (abs_of_nonneg (hmin.le.trans (hρ_lower x hx))).symm ▸ hρ_upper x hx)
+        (hmin.le.trans hle)
+        (h10DeltaNegLapEquiv hLap
+          (poissonVariableL2State hLap hmin hle hρ_meas hρ_lower hρ_upper yBar))) := by
+  have hw_b : ∀ x ∈ (Omega : Set E), |ρ_fn x| ≤ ρ_max :=
+    fun x hx ↦ (abs_of_nonneg (hmin.le.trans (hρ_lower x hx))).symm ▸ hρ_upper x hx
+  set y_sol := poissonVariableL2State hLap hmin hle hρ_meas hρ_lower hρ_upper yBar
+  set p_sol := dirichletPoissonSolver hLap (val₀ y_sol.1 - yBar)
+  apply ext_inner_right ℝ
+  intro v
+  let z : h10DeltaSubmodule hLap :=
+    ⟨dirichletPoissonSolver hLap v, dirichletPoissonSolver_mem_h10DeltaSubmodule hLap v⟩
+  have hz : h10DeltaNegLapEquiv hLap z = v := h10DeltaNegLapEquiv_solver hLap v
+  have hvf : ⟪val₀ y_sol.1, val₀ z.1⟫_ℝ +
+      ∫ x in (Omega : Set E), ρ_fn x * (h10DeltaNegLapEquiv hLap y_sol x * v x) ∂mu =
+      ⟪yBar, val₀ z.1⟫_ℝ :=
+    (congrArg (fun (w : L2Ω) ↦ ⟪val₀ y_sol.1, val₀ z.1⟫_ℝ +
+      ∫ x in (Omega : Set E), ρ_fn x * (h10DeltaNegLapEquiv hLap y_sol x * w x) ∂mu =
+      ⟪yBar, val₀ z.1⟫_ℝ) hz).mp
+      (poissonVariableL2State_vf hLap hmin hle hρ_meas hρ_lower hρ_upper yBar z)
+  have hL : Δ₀ z.1 p_sol = ⟪v, val₀ p_sol⟫_ℝ :=
+    (dirichletLaplacianOp_dirichletPoissonSolver hLap v).symm ▸
+      ContinuousLinearMap.gelfandDual_apply val₀ v p_sol
+  have hR : Δ₀ p_sol z.1 = ⟪val₀ y_sol.1 - yBar, val₀ z.1⟫_ℝ :=
+    (dirichletLaplacianOp_dirichletPoissonSolver hLap (val₀ y_sol.1 - yBar)).symm ▸
+      ContinuousLinearMap.gelfandDual_apply val₀ (val₀ y_sol.1 - yBar) z.1
+  have h1 : ⟪val₀ p_sol, v⟫_ℝ = ⟪val₀ y_sol.1, val₀ z.1⟫_ℝ - ⟪yBar, val₀ z.1⟫_ℝ :=
+    (real_inner_comm _ _).trans <| hL.symm.trans <|
+      (dirichletLaplacianOp_symm mu Omega z.1 p_sol).trans <| hR.trans (inner_sub_left _ _ _)
+  have h2 : ⟪-(lpMulWeight hρ_meas hw_b (hmin.le.trans hle)
+        (h10DeltaNegLapEquiv hLap y_sol)), v⟫_ℝ =
+      -(∫ x in (Omega : Set E), ρ_fn x * (h10DeltaNegLapEquiv hLap y_sol x * v x) ∂mu) :=
+    (inner_neg_left _ v).trans <| congrArg Neg.neg <|
+      lpMulWeight_inner hρ_meas hw_b (hmin.le.trans hle) (h10DeltaNegLapEquiv hLap y_sol) v
+  linarith only [h1, hvf, h2]
+
+private lemma isCoupledVariableBiLaplaceSolution_mp (hLap : IsCoercive Δ₀)
+    {ρ_fn : E → ℝ} {ρ_min ρ_max : ℝ} (hmin : 0 < ρ_min) (hle : ρ_min ≤ ρ_max)
+    (hρ_meas : AEStronglyMeasurable ρ_fn (mu.restrict (Omega : Set E)))
+    (hρ_lower : ∀ x ∈ (Omega : Set E), ρ_min ≤ ρ_fn x)
+    (hρ_upper : ∀ x ∈ (Omega : Set E), ρ_fn x ≤ ρ_max) (yBar : L2Ω) (p_ρ y_ρ : W10)
+    (hsol : IsCoupledVariableBiLaplaceSolution ρ_fn yBar p_ρ y_ρ) :
+    y_ρ = (poissonVariableL2State hLap hmin hle hρ_meas hρ_lower hρ_upper yBar).1 ∧
+      val₀ p_ρ = -(lpMulWeight hρ_meas
+        (fun x hx ↦ (abs_of_nonneg (hmin.le.trans (hρ_lower x hx))).symm ▸ hρ_upper x hx)
+        (hmin.le.trans hle)
+        (h10DeltaNegLapEquiv hLap
+          (poissonVariableL2State hLap hmin hle hρ_meas hρ_lower hρ_upper yBar))) := by
+  have hw_fwd_b : ∀ x ∈ (Omega : Set E), |ρ_fn x| ≤ ρ_max :=
+    fun x hx ↦ (abs_of_nonneg (hmin.le.trans (hρ_lower x hx))).symm ▸ hρ_upper x hx
+  have hw_inv_m : AEStronglyMeasurable (fun x ↦ (ρ_fn x)⁻¹) (mu.restrict (Omega : Set E)) :=
+    hρ_meas.aemeasurable.inv.aestronglyMeasurable
+  have hw_inv_b : ∀ x ∈ (Omega : Set E), |(ρ_fn x)⁻¹| ≤ ρ_min⁻¹ := fun x hx ↦ by
+    rw [abs_inv, abs_of_pos (hmin.trans_le (hρ_lower x hx))]
+    exact inv_anti₀ hmin (hρ_lower x hx)
+  rcases hsol with ⟨heq1, heq2⟩
+  let u_inv := -(lpMulWeight hw_inv_m hw_inv_b (inv_nonneg.mpr hmin.le) (val₀ p_ρ))
+  have hLap_y : Δ₀ y_ρ = (val₀).gelfandDual u_inv := by
+    ext q
+    have hL : Δ₀ y_ρ q = ⟪grad₀ y_ρ, grad₀ q⟫_ℝ := dirichletLaplacianOp_apply mu Omega y_ρ q
+    have hR : (val₀).gelfandDual u_inv q =
+        -⟪lpMulWeight hw_inv_m hw_inv_b (inv_nonneg.mpr hmin.le) (val₀ p_ρ), val₀ q⟫_ℝ :=
+      (ContinuousLinearMap.gelfandDual_apply val₀ _ q).trans (inner_neg_left _ _)
+    have hi := lpMulWeight_inner hw_inv_m hw_inv_b (inv_nonneg.mpr hmin.le) (val₀ p_ρ) (val₀ q)
+    linarith only [hL, hR, hi, heq1 q]
+  let y_sub : h10DeltaSubmodule hLap :=
+    ⟨y_ρ, (mem_h10DeltaSubmodule_iff hLap y_ρ).mpr ⟨u_inv, hLap_y⟩⟩
+  have hu_eq : h10DeltaNegLapEquiv hLap y_sub = u_inv :=
+    ContinuousLinearMap.gelfandDual_injective val₀ (w1p0_valueL_denseRange mu Omega)
+      ((dirichletLaplacianOp_eq_h10DeltaNegLapEquiv hLap y_sub).symm.trans hLap_y)
+  have hvf : ∀ y : h10DeltaSubmodule hLap,
+      ⟪val₀ y_sub.1, val₀ y.1⟫_ℝ +
+        ∫ x in (Omega : Set E),
+          ρ_fn x * (h10DeltaNegLapEquiv hLap y_sub x * h10DeltaNegLapEquiv hLap y x) ∂mu =
+        ⟪yBar, val₀ y.1⟫_ℝ := fun y ↦ by
+    have hpy : ⟪grad₀ p_ρ, grad₀ y.1⟫_ℝ = ⟪val₀ y_ρ, val₀ y.1⟫_ℝ - ⟪yBar, val₀ y.1⟫_ℝ :=
+      (heq2 y.1).trans (inner_sub_left _ _ _)
+    have hsym : ⟪grad₀ p_ρ, grad₀ y.1⟫_ℝ = ⟪h10DeltaNegLapEquiv hLap y, val₀ p_ρ⟫_ℝ :=
+      (real_inner_comm _ _).trans <| (dirichletLaplacianOp_apply mu Omega y.1 p_ρ).symm.trans <|
+        (congrArg (fun f : StrongDual ℝ W10 ↦ f p_ρ)
+          (dirichletLaplacianOp_eq_h10DeltaNegLapEquiv hLap y)).trans
+          (ContinuousLinearMap.gelfandDual_apply _ _ _)
+    have hterm : ∫ x in (Omega : Set E),
+          ρ_fn x * (h10DeltaNegLapEquiv hLap y_sub x * h10DeltaNegLapEquiv hLap y x) ∂mu =
+        -⟪h10DeltaNegLapEquiv hLap y, val₀ p_ρ⟫_ℝ :=
+      (lpMulWeight_fwd_neg_inv_inner hmin (hmin.le.trans hle) hρ_meas hρ_lower hw_fwd_b
+        hw_inv_m hw_inv_b hu_eq).trans (congrArg Neg.neg (real_inner_comm _ _))
+    have hsub1 : val₀ y_sub.1 = val₀ y_ρ := rfl
+    linarith only [hpy, hsym, hterm, hsub1]
+  have hy_sol : y_sub = poissonVariableL2State hLap hmin hle hρ_meas hρ_lower hρ_upper yBar :=
+    (existsUnique_poissonVariableL2State hLap hmin hle hρ_meas hρ_lower hρ_upper yBar).unique
+      hvf (poissonVariableL2State_vf hLap hmin hle hρ_meas hρ_lower hρ_upper yBar)
+  refine ⟨congrArg Subtype.val hy_sol, ?_⟩
+  have hinv_fwd := (lpMulWeight_inv_cancel hmin (hmin.le.trans hle) hρ_meas hρ_lower
+    hw_fwd_b hw_inv_m hw_inv_b).1 (val₀ p_ρ)
+  have hu_neg : lpMulWeight hw_inv_m hw_inv_b (inv_nonneg.mpr hmin.le) (val₀ p_ρ) =
+      -(h10DeltaNegLapEquiv hLap y_sub) := neg_eq_iff_eq_neg.mp hu_eq.symm
+  rw [← hinv_fwd, hu_neg, map_neg, hy_sol]
+
+private lemma isCoupledVariableBiLaplaceSolution_mpr (hLap : IsCoercive Δ₀)
+    {ρ_fn : E → ℝ} {ρ_min ρ_max : ℝ} (hmin : 0 < ρ_min) (hle : ρ_min ≤ ρ_max)
+    (hρ_meas : AEStronglyMeasurable ρ_fn (mu.restrict (Omega : Set E)))
+    (hρ_lower : ∀ x ∈ (Omega : Set E), ρ_min ≤ ρ_fn x)
+    (hρ_upper : ∀ x ∈ (Omega : Set E), ρ_fn x ≤ ρ_max) (yBar : L2Ω) (p_ρ y_ρ : W10)
+    (hy_eq : y_ρ = (poissonVariableL2State hLap hmin hle hρ_meas hρ_lower hρ_upper yBar).1)
+    (hp_val : val₀ p_ρ = -(lpMulWeight hρ_meas
+      (fun x hx ↦ (abs_of_nonneg (hmin.le.trans (hρ_lower x hx))).symm ▸ hρ_upper x hx)
+      (hmin.le.trans hle)
+      (h10DeltaNegLapEquiv hLap
+        (poissonVariableL2State hLap hmin hle hρ_meas hρ_lower hρ_upper yBar)))) :
+    IsCoupledVariableBiLaplaceSolution ρ_fn yBar p_ρ y_ρ := by
+  have hw_fwd_b : ∀ x ∈ (Omega : Set E), |ρ_fn x| ≤ ρ_max :=
+    fun x hx ↦ (abs_of_nonneg (hmin.le.trans (hρ_lower x hx))).symm ▸ hρ_upper x hx
+  have hw_inv_m : AEStronglyMeasurable (fun x ↦ (ρ_fn x)⁻¹) (mu.restrict (Omega : Set E)) :=
+    hρ_meas.aemeasurable.inv.aestronglyMeasurable
+  have hw_inv_b : ∀ x ∈ (Omega : Set E), |(ρ_fn x)⁻¹| ≤ ρ_min⁻¹ := fun x hx ↦ by
+    rw [abs_inv, abs_of_pos (hmin.trans_le (hρ_lower x hx))]
+    exact inv_anti₀ hmin (hρ_lower x hx)
+  subst hy_eq
+  set y_sol := poissonVariableL2State hLap hmin hle hρ_meas hρ_lower hρ_upper yBar
+  constructor
+  · intro q
+    have hq : ⟪grad₀ y_sol.1, grad₀ q⟫_ℝ = ⟪h10DeltaNegLapEquiv hLap y_sol, val₀ q⟫_ℝ :=
+      (dirichletLaplacianOp_apply mu Omega y_sol.1 q).symm.trans <|
+        (congrArg (fun f : StrongDual ℝ W10 ↦ f q)
+          (dirichletLaplacianOp_eq_h10DeltaNegLapEquiv hLap y_sol)).trans
+          (ContinuousLinearMap.gelfandDual_apply _ _ _)
+    have hp_in := lpMulWeight_inv_neg_fwd_inner hmin (hmin.le.trans hle) hρ_meas hρ_lower
+      hw_fwd_b hw_inv_m hw_inv_b (q := val₀ q) hp_val
+    linarith only [hp_in, hq]
+  · intro y
+    have hp_eq : p_ρ = dirichletPoissonSolver hLap (val₀ y_sol.1 - yBar) :=
+      w1p0_valueL_injective mu Omega
+        (hp_val.trans (valueL_adjoint_poissonVariableL2State hLap hmin hle hρ_meas hρ_lower
+          hρ_upper yBar).symm)
+    rw [hp_eq, ← dirichletLaplacianOp_apply mu Omega,
+      dirichletLaplacianOp_dirichletPoissonSolver, ContinuousLinearMap.gelfandDual_apply]
+
+/-- Equivalence between the variable `L²` coupled `H¹₀(Ω) × H¹₀(Ω)` mixed system
+(Section 3.4, L2724–2738) and the variable `L²` BiLaplace problem (L2711–2718). -/
+theorem isCoupledVariableBiLaplaceSolution_iff (hLap : IsCoercive Δ₀)
+    {ρ_fn : E → ℝ} {ρ_min ρ_max : ℝ} (hmin : 0 < ρ_min) (hle : ρ_min ≤ ρ_max)
+    (hρ_meas : AEStronglyMeasurable ρ_fn (mu.restrict (Omega : Set E)))
+    (hρ_lower : ∀ x ∈ (Omega : Set E), ρ_min ≤ ρ_fn x)
+    (hρ_upper : ∀ x ∈ (Omega : Set E), ρ_fn x ≤ ρ_max) (yBar : L2Ω) (p_ρ y_ρ : W10) :
+    IsCoupledVariableBiLaplaceSolution ρ_fn yBar p_ρ y_ρ ↔
+      y_ρ = (poissonVariableL2State hLap hmin hle hρ_meas hρ_lower hρ_upper yBar).1 ∧
+      val₀ p_ρ = -(lpMulWeight hρ_meas
+        (fun x hx ↦ (abs_of_nonneg (hmin.le.trans (hρ_lower x hx))).symm ▸ hρ_upper x hx)
+        (hmin.le.trans hle)
+        (h10DeltaNegLapEquiv hLap
+          (poissonVariableL2State hLap hmin hle hρ_meas hρ_lower hρ_upper yBar))) :=
+  ⟨isCoupledVariableBiLaplaceSolution_mp hLap hmin hle hρ_meas hρ_lower hρ_upper yBar p_ρ y_ρ,
+    fun h ↦ isCoupledVariableBiLaplaceSolution_mpr hLap hmin hle hρ_meas hρ_lower hρ_upper
+      yBar p_ρ y_ρ h.1 h.2⟩
+
+/-- Almost-everywhere identification `p_{ρ_h} = -ρ_fn · (-Δ y_{ρ_h}) = ρ_fn Δ y_{ρ_h}` (L2724)
+for any solution of `IsCoupledVariableBiLaplaceSolution`. -/
+theorem isCoupledVariableBiLaplaceSolution_ae_eq (hLap : IsCoercive Δ₀)
+    {ρ_fn : E → ℝ} {ρ_min ρ_max : ℝ} (hmin : 0 < ρ_min) (hle : ρ_min ≤ ρ_max)
+    (hρ_meas : AEStronglyMeasurable ρ_fn (mu.restrict (Omega : Set E)))
+    (hρ_lower : ∀ x ∈ (Omega : Set E), ρ_min ≤ ρ_fn x)
+    (hρ_upper : ∀ x ∈ (Omega : Set E), ρ_fn x ≤ ρ_max) {yBar : L2Ω} {p_ρ y_ρ : W10}
+    (hsol : IsCoupledVariableBiLaplaceSolution ρ_fn yBar p_ρ y_ρ) :
+    (val₀ p_ρ : E → ℝ) =ᵐ[mu.restrict (Omega : Set E)] fun x ↦
+      -(ρ_fn x * h10DeltaNegLapEquiv hLap
+        (poissonVariableL2State hLap hmin hle hρ_meas hρ_lower hρ_upper yBar) x) := by
+  have hb : ∀ x ∈ (Omega : Set E), |ρ_fn x| ≤ ρ_max :=
+    fun x hx ↦ (abs_of_nonneg (hmin.le.trans (hρ_lower x hx))).symm ▸ hρ_upper x hx
+  set u_sol := h10DeltaNegLapEquiv hLap
+    (poissonVariableL2State hLap hmin hle hρ_meas hρ_lower hρ_upper yBar)
+  have hp := ((isCoupledVariableBiLaplaceSolution_iff hLap hmin hle hρ_meas hρ_lower hρ_upper
+    yBar p_ρ y_ρ).mp hsol).2
+  rw [hp]
+  filter_upwards [Lp.coeFn_neg (lpMulWeight hρ_meas hb (hmin.le.trans hle) u_sol),
+    lpMulWeight_ae hρ_meas hb (hmin.le.trans hle) u_sol] with x hx1 hx2
+  simp only [Pi.neg_apply] at hx1; rw [hx1, hx2]
+
+/-- Existence and uniqueness of the variable `L²` coupled `H¹₀(Ω) × H¹₀(Ω)` mixed solution
+`(p_{ρ_h}, y_{ρ_h})` (Section 3.4, L2724–2738). -/
+theorem existsUnique_coupledVariableBiLaplaceSolution (hLap : IsCoercive Δ₀)
+    {ρ_fn : E → ℝ} {ρ_min ρ_max : ℝ} (hmin : 0 < ρ_min) (hle : ρ_min ≤ ρ_max)
+    (hρ_meas : AEStronglyMeasurable ρ_fn (mu.restrict (Omega : Set E)))
+    (hρ_lower : ∀ x ∈ (Omega : Set E), ρ_min ≤ ρ_fn x)
+    (hρ_upper : ∀ x ∈ (Omega : Set E), ρ_fn x ≤ ρ_max) (yBar : L2Ω) :
+    ∃! py : W10 × W10, IsCoupledVariableBiLaplaceSolution ρ_fn yBar py.1 py.2 := by
+  let y_sol := poissonVariableL2State hLap hmin hle hρ_meas hρ_lower hρ_upper yBar
+  let p_sol := dirichletPoissonSolver hLap (val₀ y_sol.1 - yBar)
+  have hp_val := valueL_adjoint_poissonVariableL2State hLap hmin hle hρ_meas hρ_lower hρ_upper yBar
+  refine ⟨(p_sol, y_sol.1), (isCoupledVariableBiLaplaceSolution_iff hLap hmin hle hρ_meas
+    hρ_lower hρ_upper yBar p_sol y_sol.1).mpr ⟨rfl, hp_val⟩, fun ⟨p', y'⟩ hpy ↦ ?_⟩
+  obtain ⟨hy', hp'⟩ := (isCoupledVariableBiLaplaceSolution_iff hLap hmin hle hρ_meas hρ_lower
+    hρ_upper yBar p' y').mp hpy
+  exact Prod.ext (w1p0_valueL_injective mu Omega (hp'.trans hp_val.symm)) hy'
+
+end VariableL2RegularizationAndMixedSystem
 
 end L2RegularizationAndMixedSystem
 

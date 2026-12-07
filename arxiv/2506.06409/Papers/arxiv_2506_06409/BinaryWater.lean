@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Dor Tsur, Carol Xuan Long, Claudio Mayrink
    Verdun, Hsiang Hsu, Chen-Fu Chen, Haim Permuter, Sajani Vithana, Flavio P. Calmon,
    "HeavyWater and SimplexWater: Distortion-Free LLM Watermarks for Low-Entropy Next-Token
-   Predictions", arXiv:2506.06409 (v1), https://arxiv.org/abs/2506.06409v1. Original paper
+   Predictions", arXiv:2506.06409 (v2), https://arxiv.org/abs/2506.06409v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,7 +12,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.InformationTheory.Coding.PlotkinGriesmer
+import PaperLib.InformationTheory.Coding.PlotkinGriesmer
 public import Mathlib.InformationTheory.Hamming
 public import Papers.arxiv_2506_06409.Defs
 public import Papers.arxiv_2506_06409.SpikeReduction
@@ -23,7 +23,7 @@ public import Papers.arxiv_2506_06409.SpikeReduction
 This module establishes the exact two-token optimal-transport detection gap for binary score
 functions $f : \mathcal{X} \times \mathcal{S} \to \{0, 1\}$, together with the repaired
 characterizations corresponding to Proposition 1 (`prop:simplified_HD`) and Theorem 1
-(`thm:converse_upperbound_binary`) of Tsur et al., `arXiv:2506.06409v1`.
+(`thm:converse_upperbound_binary`) of Tsur et al., `arXiv:2506.06409v2`.
 
 For distinct tokens $i \neq j$ and disagreement counts
 $m_+^{i,j} = |\{s : f(i, s) = 1 \wedge f(j, s) = 0\}|$ and
@@ -69,7 +69,7 @@ for the boundary refinements to Proposition 1, Theorem 1 ($\lambda > 1/2$), and 
 Edge Cases 1 and 2.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_06409
 
@@ -88,7 +88,7 @@ def posDiffCount (f : ι → κ → Bool) (i j : ι) : ℕ :=
   (Finset.univ.filter fun s ↦ f i s = true ∧ f j s = false).card
 
 lemma posDiffCount_def (f : ι → κ → Bool) (i j : ι) :
-    posDiffCount f i j = (Finset.univ.filter fun s ↦ f i s = true ∧ f j s = false).card := rfl
+    posDiffCount f i j = (Finset.univ.filter fun s ↦ f i s = true ∧ f j s = false).card := (rfl)
 
 /-- Number of side-information symbols `s` with `f i s = false` and `f j s = true`, denoted
 $m_-^{i,j}$ in `appendix.tex:296`. -/
@@ -96,7 +96,7 @@ def negDiffCount (f : ι → κ → Bool) (i j : ι) : ℕ :=
   (Finset.univ.filter fun s ↦ f i s = false ∧ f j s = true).card
 
 lemma negDiffCount_def (f : ι → κ → Bool) (i j : ι) :
-    negDiffCount f i j = (Finset.univ.filter fun s ↦ f i s = false ∧ f j s = true).card := rfl
+    negDiffCount f i j = (Finset.univ.filter fun s ↦ f i s = false ∧ f j s = true).card := (rfl)
 
 lemma posDiffCount_swap (f : ι → κ → Bool) (i j : ι) :
     posDiffCount f j i = negDiffCount f i j := by
@@ -146,7 +146,7 @@ lemma binaryPairGap_def (mPlus mMinus k : ℕ) (lam : ℝ) :
     binaryPairGap mPlus mMinus k lam =
       min (((1 - lam) * mPlus + lam * mMinus) / k)
         (min (lam * (1 - ((mPlus : ℝ) - mMinus) / k))
-          ((1 - lam) * (1 + ((mPlus : ℝ) - mMinus) / k))) := rfl
+          ((1 - lam) * (1 + ((mPlus : ℝ) - mMinus) / k))) := (rfl)
 
 section BinarySpikeGap
 
@@ -521,11 +521,14 @@ theorem worstCaseDetectionGap_binary_eq [Nontrivial ι] (f : ι → κ → Bool)
   congr 1
   ext r
   constructor
-  · rintro ⟨_, ⟨i, j, hij, h0, h1, rfl⟩, rfl⟩
+  · rintro ⟨w, hw, rfl⟩
+    rw [mem_spikeSet_iff] at hw
+    rcases hw with ⟨i, j, hij, h0, h1, rfl⟩
     exact ⟨i, j, hij, detectionGapAt_spike_binary f hij h0 h1⟩
   · rintro ⟨i, j, hij, rfl⟩
     exact ⟨spikeDist i j hij lam (by linarith) hhi,
-      ⟨i, j, hij, by linarith, hhi, rfl⟩, detectionGapAt_spike_binary f hij (by linarith) hhi⟩
+      mem_spikeSet_iff.mpr ⟨i, j, hij, by linarith, hhi, rfl⟩,
+      detectionGapAt_spike_binary f hij (by linarith) hhi⟩
 
 /-- Lower-bound characterization of `worstCaseDetectionGap (boolScore f) lam` via
 `binaryPairGap`. -/

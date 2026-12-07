@@ -20,16 +20,17 @@ import Papers.arxiv_2507_05966.DeterministicLemmas
 # Counterexamples for Corollary 3.2 and Corollary 3.3 Discrepancies (`arXiv:2507.05966v1`)
 
 Concrete, compiling counterexamples on genuine `EuclideanSpace ℝ (Fin d)` objectives and
-probability spaces demonstrating the necessity of the statement and proof-hypothesis repairs in
-Corollaries 3.2 and 3.3 (`README.md#formalization-notes` §§4–6):
+probability spaces demonstrating the Corollary 3.2 statement discrepancies and the Corollary 3.3
+refutations (`README.md#formalization-notes` §§4–6; see also `Corollary33Counterexamples.lean` for
+Corollary 3.3 Case 1):
 
 1. **`not_adam_convergence_without_conditions_unrepaired`** (`README.md#formalization-notes` §4):
-   In Corollary 3.2 (Eq. (464)), substituting `γ = C₂ / (T^{3/4} d^{1/2})` into
+   In Corollary 3.2 (Eq. (11), line 464), substituting `γ = C₂ / (T^{3/4} d^{1/2})` into
    `(F(x₀) - F*) / (γ T)` places `d^{1/2}` in the denominator instead of the numerator (and writes
-   `4 C₃` instead of `4 √C₃`). On a `16`-dimensional quadratic objective, the literal Eq. (464)
+   `4 C₃` instead of `4 √C₃`). On a `16`-dimensional quadratic objective, the literal Eq. (11)
    expression strictly underestimates the average expected gradient `ℓ₁`-norm.
 2. **`not_hasUncorrelatedUpdateGrad_of_conditions`** (`README.md#formalization-notes` §5):
-   In Appendix C, Eq. (1045) step `(i)` (line 1052), the proof of Corollary 3.3 equates
+   In Appendix C, Eq. (55) step `(i)` (lines 1045, 1052), the proof of Corollary 3.3 equates
    `𝔼[u_t^{(j)} |∇F(x_t^{(j)})|]` with `𝔼[u_t^{(j)}] 𝔼[|∇F(x_t^{(j)})|]` by claiming `u_t^{(j)}`
    and `|∇F(x_t^{(j)})|` are mutually independent under Assumptions A, B.3, C.3 and Conditions 1–3.
    Along a genuine two-step (`T = 2`) stochastic Adam trajectory satisfying all standing
@@ -39,10 +40,12 @@ Corollaries 3.2 and 3.3 (`README.md#formalization-notes` §§4–6):
    `𝔼[u_1 |∇F(x_1)|] < 𝔼[u_1] 𝔼[|∇F(x_1)|]`, refuting step `(i)` and `HasUncorrelatedUpdateGrad`.
 3. **`not_adam_convergence_with_conditions_optimal_unrepaired`** (`README.md#formalization-notes`
    §6):
-   In Corollary 3.3, Case 2 (Eqs. (497), (1097), and (1119)), dropping the factor `2` on
-   `512^{1/4}` and the `1/4` exponent on `F(x₀) - F*`, and writing
+   In Corollary 3.3, Case 2 (Eq. (13) line 497, Eq. (59) line 1097, and Eq. (62) line 1119),
+   dropping the factor `2` on `512^{1/4}` and the `1/4` exponent on `F(x₀) - F*`, and writing
    `(2 C₁ Ĉ₃ R ‖∇F(x₀)‖) / T^{3/4}` instead of `(4 R ‖∇F(x₀)‖) / (Ĉ₃ T^{1/2})`, strictly
-   underestimates the average expected gradient `ℓ₂`-norm when `F(x₀) - F*` is small.
+   underestimates the average expected gradient `ℓ₂`-norm under all literal hypotheses of
+   Corollary 3.3 Case 2 (including pathwise and expected Condition 1 and full Condition 2) when
+   `F(x₀) - F*` is small.
 
 ## Main declarations
 
@@ -53,11 +56,11 @@ Corollaries 3.2 and 3.3 (`README.md#formalization-notes` §§4–6):
 ## Source correspondence
 
 Anchored to `Adam_simple_proof.tex` (`arXiv:2507.05966v1`):
-- **Corollary 3.2, Eq. (464)** (line 464):
+- **Corollary 3.2, Eq. (11)** (line 464):
   `not_adam_convergence_without_conditions_unrepaired`.
-- **Corollary 3.3 / Appendix C, Eq. (1045) step `(i)`** (lines 475, 1045, and 1052):
+- **Corollary 3.3 / Appendix C, Eq. (55) step `(i)`** (lines 475, 1045, and 1052):
   `not_hasUncorrelatedUpdateGrad_of_conditions`.
-- **Corollary 3.3, Case 2, Eqs. (497), (1097), and (1119)** (lines 497, 1097, and 1119):
+- **Corollary 3.3, Case 2, Eq. (13), Eq. (59), and Eq. (62)** (lines 497, 1097, and 1119):
   `not_adam_convergence_with_conditions_optimal_unrepaired`.
 
 ## Formalization Notes
@@ -65,7 +68,7 @@ Anchored to `Adam_simple_proof.tex` (`arXiv:2507.05966v1`):
 See `README.md#formalization-notes` (Items 4, 5, and 6).
 -/
 
-@[expose] public section
+public section
 
 open Optimization Filter Finset MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal Topology InnerProductSpace
@@ -121,7 +124,7 @@ private lemma gradient_scaled_norm_sq {d : ℕ} (c : ℝ) (z : EuclideanSpace �
 
 end Helpers
 
-/-! ### Counterexample to unrepaired Corollary 3.2 (Eq. (464)) -/
+/-! ### Counterexample to unrepaired Corollary 3.2 (Eq. (11), line 464) -/
 
 section CexCorollary32
 
@@ -157,7 +160,7 @@ private lemma cex2Grad_eq (t : ℕ) (ω : Bool) :
   rfl
 
 /-- **Counterexample to unrepaired Corollary 3.2** (`README.md#formalization-notes` §4,
-Eq. (464)): placing `d^{1/2}` in the denominator of the `F(x₀) - F*` term
+Eq. (11), line 464): placing `d^{1/2}` in the denominator of the `F(x₀) - F*` term
 (`2 (F(x₀) - F*) / (C₂ T^{1/4} d^{1/2})`) and writing `4 C₃` instead of `4 √C₃` fails on a
 `16`-dimensional quadratic objective. -/
 theorem not_adam_convergence_without_conditions_unrepaired :
@@ -284,7 +287,7 @@ theorem not_adam_convergence_without_conditions_unrepaired :
         Integrable.of_finite]
       exact ae_of_all _ fun _ ↦ by dsimp only; rw [hgrad, cex2Grad_eq]
   have hbdd : HasBoundedVariance (1 / 100000) F (adamIterate cex2Cfg x₀ cex2Grad) cex2Grad :=
-    ⟨by norm_num, fun t ↦ by
+    ⟨by norm_num, fun _ ↦ Integrable.of_finite, fun t ↦ by
       rw [show (fun ω ↦ ‖cex2Grad t ω - gradient F (adamIterate cex2Cfg x₀ cex2Grad t ω)‖ ^ 2) =
         fun _ ↦ 0 from funext fun ω ↦ by rw [hgrad, cex2Grad_eq]; simp [x₀], integral_zero]
       norm_num⟩
@@ -461,7 +464,7 @@ theorem not_adam_convergence_without_conditions_unrepaired :
 
 end CexCorollary32
 
-/-! ### Counterexample to Appendix C Eq. (1045) step `(i)` (`HasUncorrelatedUpdateGrad`) -/
+/-! ### Counterexample to Appendix C Eq. (55) step `(i)` (`HasUncorrelatedUpdateGrad`) -/
 
 section CexUncorrelated
 
@@ -627,7 +630,7 @@ private noncomputable def cex4Filtration
   mono' i j hij := by cases i with | zero => exact bot_le | succ _ => cases j <;> [omega; rfl]
   le' i := by subst hm; cases i <;> simp
 
-/-- **Counterexample to Appendix C, Eq. (1045) step `(i)`** (`README.md#formalization-notes` §5,
+/-- **Counterexample to Appendix C, Eq. (55) step `(i)`** (`README.md#formalization-notes` §5,
 lines 1045 and 1052):
 along a coupled two-step (`T = 2`) stochastic Adam trajectory on `EuclideanSpace ℝ (Fin 2)` over a
 product probability space `Fin 2 → Bool` satisfying Assumptions A, B.3, and C.3 (`0 < L₀, L₁, q`,
@@ -635,7 +638,7 @@ product probability space `Fin 2 → Bool` satisfying Assumptions A, B.3, and C.
 non-vacuous coordinatewise mutual independence (`iIndepFun`) & identical distribution (Condition 2),
 and Condition 3 (`HasGradL1L2Ratio (6/5) 2`, with `1 ≤ 6/5 < √2`), the step-`1` coordinate update
 ratio `u_1^{(0)}` and gradient magnitude `|∇F(x_1)^{(0)}|` are strictly negatively correlated
-(`𝔼[u_1^{(0)} |∇F(x_1)^{(0)}|] < 𝔼[u_1^{(0)}] 𝔼[|∇F(x_1)^{(0)}|]`), violating both Eq. (1045)
+(`𝔼[u_1^{(0)} |∇F(x_1)^{(0)}|] < 𝔼[u_1^{(0)}] 𝔼[|∇F(x_1)^{(0)}|]`), violating both Eq. (55)
 step `(i)` and `HasUncorrelatedUpdateGrad`. -/
 theorem not_hasUncorrelatedUpdateGrad_of_conditions :
     ∃ (ms : MeasureSpace (Fin 2 → Bool)) (ℱ : Filtration ℕ ms.toMeasurableSpace)
@@ -652,10 +655,13 @@ theorem not_hasUncorrelatedUpdateGrad_of_conditions :
       (∀ x : EuclideanSpace ℝ (Fin 2), 0 ≤ F x) ∧
       IsGeneralizedPowerSmooth L₀ L₁ q F ∧
       IsStochasticGradient F (adamIterate cfg x₀ g) g ℱ ∧
+      HasConditionalBoundedVariance σ₀ F (adamIterate cfg x₀ g) g ℱ ∧
+      HasConditionalPAffineVariance σ₀ σ₁ p F (adamIterate cfg x₀ g) g ℱ ∧
       HasBoundedVariance σ₀ F (adamIterate cfg x₀ g) g ∧
       HasPAffineVariance σ₀ σ₁ p F (adamIterate cfg x₀ g) g ∧
-      HasPathwiseGradNormRatioBound 2 2 F (adamIterate cfg x₀ g) ∧
-      HasExpectedGradNormRatioBound 2 2 F (adamIterate cfg x₀ g) ∧
+      1 ≤ (6 / 5 : ℝ) ∧ (6 / 5 : ℝ) < Real.sqrt (2 : ℕ) ∧
+      HasPathwiseGradNormRatioBound (6 / 5) 2 F (adamIterate cfg x₀ g) ∧
+      HasExpectedGradNormRatioBound (6 / 5) 2 F (adamIterate cfg x₀ g) ∧
       (∀ t < 2,
         iIndepFun (fun (j : Fin 2) (ω : Fin 2 → Bool) ↦ adamIterateRatio cfg x₀ g t ω j)
           (@volume (Fin 2 → Bool) ms)) ∧
@@ -715,12 +721,14 @@ theorem not_hasUncorrelatedUpdateGrad_of_conditions :
         fun ω ↦ gradient F (adamIterate cex4Cfg x₀ cex4Grad (k + 1) ω)
       rw [condExp_of_stronglyMeasurable (ℱ.le _) (hsg_meas (k + 1)) Integrable.of_finite]
       exact ae_of_all _ fun _ ↦ by dsimp only; rw [hgrad, cex4Grad_succ]
-  have hbdd : HasBoundedVariance 2 F (adamIterate cex4Cfg x₀ cex4Grad) cex4Grad := by
-    refine ⟨by norm_num, fun t ↦ ?_⟩
+  have hcond_bdd :
+      HasConditionalBoundedVariance 2 F (adamIterate cex4Cfg x₀ cex4Grad) cex4Grad ℱ := by
+    refine ⟨by norm_num, fun _ ↦ Integrable.of_finite, fun t ↦ ?_⟩
     cases t with
     | zero =>
-      have hle : ∀ ω : Fin 2 → Bool,
-          ‖cex4Grad 0 ω - gradient F (adamIterate cex4Cfg x₀ cex4Grad 0 ω)‖ ^ 2 ≤ 2 := fun ω ↦ by
+      have hconst : (fun ω : Fin 2 → Bool ↦
+          ‖cex4Grad 0 ω - gradient F (adamIterate cex4Cfg x₀ cex4Grad 0 ω)‖ ^ 2) =
+          fun _ ↦ (2 : ℝ) := funext fun ω ↦ by
         rw [hgrad, adamIterate_zero, PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two]
         have hc : ∀ j : Fin 2, ‖(cex4Grad 0 ω - x₀) j‖ ^ 2 = 1 := fun j ↦ by
           rw [PiLp.sub_apply]
@@ -729,25 +737,26 @@ theorem not_hasUncorrelatedUpdateGrad_of_conditions :
           rw [hj, hg]
           cases ω j <;> simp; norm_num
         rw [hc 0, hc 1]; norm_num
-      have hint : ∫ ω, ‖cex4Grad 0 ω - gradient F (adamIterate cex4Cfg x₀ cex4Grad 0 ω)‖ ^ 2
-          ∂(Measure.pi cex4CoordMeasure) ≤ 2 := by
-        calc _ ≤ ∫ _ : Fin 2 → Bool, (2 : ℝ) ∂(Measure.pi cex4CoordMeasure) :=
-              integral_mono Integrable.of_finite Integrable.of_finite hle
-          _ = 2 := by rw [integral_const, probReal_univ, one_smul]
-      have hint' : ∫ ω, ‖cex4Grad 0 ω - gradient F (adamIterate cex4Cfg x₀ cex4Grad 0 ω)‖ ^ 2
-          ∂ℙ ≤ 2 := hint
-      linarith
+      rw [hconst, condExp_const (ℱ.le 0)]
+      exact ae_of_all _ fun _ ↦ by norm_num
     | succ k =>
-      rw [show (fun ω ↦
+      have hconst : (fun ω : Fin 2 → Bool ↦
           ‖cex4Grad (k + 1) ω - gradient F (adamIterate cex4Cfg x₀ cex4Grad (k + 1) ω)‖ ^ 2) =
-        fun _ ↦ 0 from funext fun ω ↦ by rw [hgrad, cex4Grad_succ]; simp [x₀], integral_zero]
-      norm_num
-  have hpaff : HasPAffineVariance 2 (1 / 1000) 1 F (adamIterate cex4Cfg x₀ cex4Grad) cex4Grad := by
-    refine ⟨by norm_num, by norm_num, zero_le_one, by norm_num, fun t ↦ ?_⟩
-    have hnn : 0 ≤ (1 / 1000 : ℝ) ^ 2 *
-        ∫ ω, ‖gradient F (adamIterate cex4Cfg x₀ cex4Grad t ω)‖ ^ (1 : ℝ) ∂ℙ :=
-      mul_nonneg (sq_nonneg _) (integral_nonneg fun _ ↦ Real.rpow_nonneg (norm_nonneg _) _)
-    exact (hbdd.2 t).trans (le_add_of_nonneg_right hnn)
+          fun _ ↦ (0 : ℝ) := funext fun ω ↦ by rw [hgrad, cex4Grad_succ]; simp [x₀]
+      rw [hconst, condExp_const (ℱ.le (k + 1))]
+      exact ae_of_all _ fun _ ↦ by norm_num
+  have hcond_paff :
+      HasConditionalPAffineVariance 2 (1 / 1000) 1 F
+        (adamIterate cex4Cfg x₀ cex4Grad) cex4Grad ℱ := by
+    refine ⟨by norm_num, by norm_num, zero_le_one, by norm_num, fun _ ↦ Integrable.of_finite,
+      fun _ ↦ Integrable.of_finite, fun t ↦ ?_⟩
+    filter_upwards [hcond_bdd.condExp_sq_le t] with ω hω
+    exact hω.trans (le_add_of_nonneg_right (mul_nonneg (sq_nonneg _)
+      (Real.rpow_nonneg (norm_nonneg _) _)))
+  have hbdd : HasBoundedVariance 2 F (adamIterate cex4Cfg x₀ cex4Grad) cex4Grad :=
+    hcond_bdd.hasBoundedVariance
+  have hpaff : HasPAffineVariance 2 (1 / 1000) 1 F (adamIterate cex4Cfg x₀ cex4Grad) cex4Grad :=
+    hcond_paff.hasPAffineVariance
   have hu_min : ∀ t ∈ Finset.range 2, ∀ j : Fin 2,
       (1 / 4 : ℝ) ≤ ∫ ω, adamIterateRatio cex4Cfg x₀ cex4Grad t ω j ∂ℙ := by
     intro t ht j
@@ -760,82 +769,77 @@ theorem not_hasUncorrelatedUpdateGrad_of_conditions :
     rcases Nat.lt_succ_iff_lt_or_eq.mp (Finset.mem_range.mp ht) with ht0 | rfl
     · rw [show t = 0 by omega, cex4ScalarRatio_zero_true, cex4ScalarRatio_zero_false]; norm_num
     · rw [cex4ScalarRatio_one_false]; linarith [cex4ScalarRatio_one_true_gt]
-  have hC1_path : HasPathwiseGradNormRatioBound 2 2 F (adamIterate cex4Cfg x₀ cex4Grad) := by
+  have hx_bounds : ∀ t < 2, ∀ (ω : Fin 2 → Bool) (j : Fin 2),
+      (3 / 4 : ℝ) ≤ (cex4State t ω).params j ∧ (cex4State t ω).params j ≤ 1 := by
+    intro t ht ω j
+    obtain ⟨hp, _, _⟩ := cex4State_eq_scalar t ω j
+    rw [hp]
+    rcases Nat.lt_succ_iff_lt_or_eq.mp ht with ht0 | rfl
+    · rw [show t = 0 by omega, cex4ScalarState_zero]; norm_num
+    · cases ω j
+      · rw [cex4ScalarState_one_false]; norm_num
+      · rw [cex4ScalarState_one_true]; norm_num
+  have hgnorm_hi : ∀ t < 2, ∀ ω : Fin 2 → Bool,
+      ‖gradient F (adamIterate cex4Cfg x₀ cex4Grad t ω)‖ ^ 2 ≤ 2 := fun t ht ω ↦ by
+    rw [hgrad, PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two]
+    have hc : ∀ j : Fin 2, ‖(adamIterate cex4Cfg x₀ cex4Grad t ω) j‖ ^ 2 ≤ 1 := fun j ↦ by
+      rw [adamIterate_apply, adamStateSeq_cex4]
+      obtain ⟨hlo, hup⟩ := hx_bounds t ht ω j
+      rw [Real.norm_eq_abs, sq_abs]; nlinarith
+    linarith [hc 0, hc 1]
+  have hgnorm0_lo : ∀ ω : Fin 2 → Bool,
+      (14 / 10 : ℝ) ≤ ‖gradient F (adamIterate cex4Cfg x₀ cex4Grad 0 ω)‖ := fun ω ↦ by
+    rw [hgrad, adamIterate_zero]
+    have hsq : (14 / 10 : ℝ) ^ 2 ≤ ‖x₀‖ ^ 2 := by
+      rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two]; norm_num [x₀]
+    nlinarith [norm_nonneg x₀]
+  have hgnorm1_lo : ∀ ω : Fin 2 → Bool,
+      (1 : ℝ) ≤ ‖gradient F (adamIterate cex4Cfg x₀ cex4Grad 1 ω)‖ := fun ω ↦ by
+    rw [hgrad]
+    have hsq : (1 : ℝ) ≤ ‖adamIterate cex4Cfg x₀ cex4Grad 1 ω‖ ^ 2 := by
+      have hp0 : (adamIterate cex4Cfg x₀ cex4Grad 1 ω).ofLp 0 = (cex4State 1 ω).params 0 := by
+        rw [adamIterate_def, adamStateSeq_cex4]
+      have hp1 : (adamIterate cex4Cfg x₀ cex4Grad 1 ω).ofLp 1 = (cex4State 1 ω).params 1 := by
+        rw [adamIterate_def, adamStateSeq_cex4]
+      rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two, hp0, hp1, Real.norm_eq_abs, Real.norm_eq_abs,
+        sq_abs, sq_abs]
+      have h0 := hx_bounds 1 (by omega) ω 0
+      have h1 := hx_bounds 1 (by omega) ω 1
+      nlinarith
+    nlinarith [norm_nonneg (adamIterate cex4Cfg x₀ cex4Grad 1 ω)]
+  have hC1_path : HasPathwiseGradNormRatioBound (6 / 5) 2 F (adamIterate cex4Cfg x₀ cex4Grad) := by
     refine ⟨by norm_num, fun ω ↦ ?_⟩
     set a₀ := ‖gradient F (adamIterate cex4Cfg x₀ cex4Grad 0 ω)‖
     set a₁ := ‖gradient F (adamIterate cex4Cfg x₀ cex4Grad 1 ω)‖
-    have ha₀ : 0 ≤ a₀ := norm_nonneg _
-    have ha₁ : 0 ≤ a₁ := norm_nonneg _
+    have ha₀_lo : (14 / 10 : ℝ) ≤ a₀ := hgnorm0_lo ω
+    have ha₁_lo : (1 : ℝ) ≤ a₁ := hgnorm1_lo ω
+    have ha₀_hi : a₀ ^ 2 ≤ 2 := hgnorm_hi 0 (by omega) ω
+    have ha₁_hi : a₁ ^ 2 ≤ 2 := hgnorm_hi 1 (by omega) ω
     rw [Finset.sum_range_succ, Finset.sum_range_one, Finset.sum_range_succ, Finset.sum_range_one]
     push_cast
-    rw [show (2 : ℝ) * (a₀ + a₁) / 2 = a₀ + a₁ by ring, Real.sqrt_le_left (by positivity)]
-    nlinarith [sq_nonneg (a₀ - a₁)]
-  have hC1_exp : HasExpectedGradNormRatioBound 2 2 F (adamIterate cex4Cfg x₀ cex4Grad) := by
+    rw [Real.sqrt_le_left (by positivity)]
+    nlinarith
+  have hC1_exp :
+      HasExpectedGradNormRatioBound (6 / 5) 2 F (adamIterate cex4Cfg x₀ cex4Grad) := by
     refine ⟨by norm_num, ?_⟩
-    set e2 := ∑ t ∈ Finset.range 2, ∫ ω, ‖gradient F (adamIterate cex4Cfg x₀ cex4Grad t ω)‖ ^ 2 ∂ℙ
-    set e1 := ∑ t ∈ Finset.range 2, ∫ ω, ‖gradient F (adamIterate cex4Cfg x₀ cex4Grad t ω)‖ ∂ℙ
-    have he1 : 0 ≤ e1 := Finset.sum_nonneg fun _ _ ↦ integral_nonneg fun _ ↦ norm_nonneg _
-    have hx_bounds : ∀ t < 2, ∀ (ω : Fin 2 → Bool) (j : Fin 2),
-        (3 / 4 : ℝ) ≤ (cex4State t ω).params j ∧ (cex4State t ω).params j ≤ 1 := by
-      intro t ht ω j
-      obtain ⟨hp, _, _⟩ := cex4State_eq_scalar t ω j
-      rw [hp]
-      rcases Nat.lt_succ_iff_lt_or_eq.mp ht with ht0 | rfl
-      · rw [show t = 0 by omega, cex4ScalarState_zero]; norm_num
-      · cases ω j
-        · rw [cex4ScalarState_one_false]; norm_num
-        · rw [cex4ScalarState_one_true]; norm_num
-    have hpt : ∀ t < 2, ∫ ω, ‖gradient F (adamIterate cex4Cfg x₀ cex4Grad t ω)‖ ^ 2 ∂ℙ ≤
-        2 * (∫ ω, ‖gradient F (adamIterate cex4Cfg x₀ cex4Grad t ω)‖ ∂ℙ) ^ 2 := fun t ht ↦ by
-      have hhi : ∀ ω : Fin 2 → Bool,
-          ‖gradient F (adamIterate cex4Cfg x₀ cex4Grad t ω)‖ ^ 2 ≤ 2 := fun ω ↦ by
-        rw [hgrad, PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two]
-        have hc : ∀ j : Fin 2, ‖(adamIterate cex4Cfg x₀ cex4Grad t ω) j‖ ^ 2 ≤ 1 := fun j ↦ by
-          rw [adamIterate_apply, adamStateSeq_cex4]
-          obtain ⟨hlo, hup⟩ := hx_bounds t ht ω j
-          rw [Real.norm_eq_abs, sq_abs]
-          nlinarith
-        linarith [hc 0, hc 1]
-      have hlo : ∀ ω : Fin 2 → Bool,
-          (1 : ℝ) ≤ ‖gradient F (adamIterate cex4Cfg x₀ cex4Grad t ω)‖ := fun ω ↦ by
-        rw [hgrad]
-        have hsq : (1 : ℝ) ≤ ‖adamIterate cex4Cfg x₀ cex4Grad t ω‖ ^ 2 := by
-          have hp0 : (adamIterate cex4Cfg x₀ cex4Grad t ω).ofLp 0 = (cex4State t ω).params 0 := by
-            rw [adamIterate_def, adamStateSeq_cex4]
-          have hp1 : (adamIterate cex4Cfg x₀ cex4Grad t ω).ofLp 1 = (cex4State t ω).params 1 := by
-            rw [adamIterate_def, adamStateSeq_cex4]
-          rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two, hp0, hp1, Real.norm_eq_abs, Real.norm_eq_abs,
-            sq_abs, sq_abs]
-          have h0 := hx_bounds t ht ω 0
-          have h1 := hx_bounds t ht ω 1
-          nlinarith
-        nlinarith [norm_nonneg (adamIterate cex4Cfg x₀ cex4Grad t ω)]
-      have hint_hi : ∫ ω, ‖gradient F (adamIterate cex4Cfg x₀ cex4Grad t ω)‖ ^ 2
-          ∂(Measure.pi cex4CoordMeasure) ≤ 2 := by
-        calc _ ≤ ∫ _ : Fin 2 → Bool, (2 : ℝ) ∂(Measure.pi cex4CoordMeasure) :=
-              integral_mono Integrable.of_finite Integrable.of_finite hhi
-          _ = 2 := by rw [integral_const, probReal_univ, one_smul]
-      have hint_lo : (1 : ℝ) ≤ ∫ ω, ‖gradient F (adamIterate cex4Cfg x₀ cex4Grad t ω)‖
-          ∂(Measure.pi cex4CoordMeasure) := by
-        calc (1 : ℝ) = ∫ _ : Fin 2 → Bool, (1 : ℝ) ∂(Measure.pi cex4CoordMeasure) := by
-              rw [integral_const, probReal_univ, one_smul]
-          _ ≤ _ := integral_mono Integrable.of_finite Integrable.of_finite hlo
-      change ∫ ω, ‖gradient F (adamIterate cex4Cfg x₀ cex4Grad t ω)‖ ^ 2
-          ∂(Measure.pi cex4CoordMeasure) ≤
-        2 * (∫ ω, ‖gradient F (adamIterate cex4Cfg x₀ cex4Grad t ω)‖
-          ∂(Measure.pi cex4CoordMeasure)) ^ 2
-      nlinarith
-    have hsum_le : e2 ≤ 2 * e1 ^ 2 := by
-      have h0 := hpt 0 (by omega); have h1 := hpt 1 (by omega)
-      have hi0 : 0 ≤ ∫ ω, ‖gradient F (adamIterate cex4Cfg x₀ cex4Grad 0 ω)‖ ∂ℙ :=
-        integral_nonneg fun _ ↦ norm_nonneg _
-      have hi1 : 0 ≤ ∫ ω, ‖gradient F (adamIterate cex4Cfg x₀ cex4Grad 1 ω)‖ ∂ℙ :=
-        integral_nonneg fun _ ↦ norm_nonneg _
-      simp only [e2, e1, Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
-      nlinarith
+    have he2_0 : ∫ ω, ‖gradient F (adamIterate cex4Cfg x₀ cex4Grad 0 ω)‖ ^ 2 ∂ℙ ≤ 2 :=
+      (integral_mono (μ := Measure.pi cex4CoordMeasure) Integrable.of_finite Integrable.of_finite
+        (hgnorm_hi 0 (by omega))).trans_eq (by rw [integral_const, probReal_univ, one_smul])
+    have he2_1 : ∫ ω, ‖gradient F (adamIterate cex4Cfg x₀ cex4Grad 1 ω)‖ ^ 2 ∂ℙ ≤ 2 :=
+      (integral_mono (μ := Measure.pi cex4CoordMeasure) Integrable.of_finite Integrable.of_finite
+        (hgnorm_hi 1 (by omega))).trans_eq (by rw [integral_const, probReal_univ, one_smul])
+    have he1_0 : (14 / 10 : ℝ) ≤ ∫ ω, ‖gradient F (adamIterate cex4Cfg x₀ cex4Grad 0 ω)‖ ∂ℙ :=
+      (by rw [integral_const, probReal_univ, one_smul] :
+        (14 / 10 : ℝ) = ∫ _ : Fin 2 → Bool, (14 / 10 : ℝ) ∂(Measure.pi cex4CoordMeasure)).trans_le
+        (integral_mono Integrable.of_finite Integrable.of_finite hgnorm0_lo)
+    have he1_1 : (1 : ℝ) ≤ ∫ ω, ‖gradient F (adamIterate cex4Cfg x₀ cex4Grad 1 ω)‖ ∂ℙ :=
+      (by rw [integral_const, probReal_univ, one_smul] :
+        (1 : ℝ) = ∫ _ : Fin 2 → Bool, (1 : ℝ) ∂(Measure.pi cex4CoordMeasure)).trans_le
+        (integral_mono Integrable.of_finite Integrable.of_finite hgnorm1_lo)
+    rw [Finset.sum_range_succ, Finset.sum_range_one, Finset.sum_range_succ, Finset.sum_range_one]
     push_cast
-    rw [show (2 : ℝ) * e1 / 2 = e1 by ring, Real.sqrt_le_left he1]
-    exact (div_le_div_of_nonneg_right hsum_le (by norm_num)).trans_eq (by ring)
+    rw [Real.sqrt_le_left (by linarith)]
+    nlinarith
   have hindep : ∀ t < 2,
       iIndepFun (fun (j : Fin 2) (ω : Fin 2 → Bool) ↦
         adamIterateRatio cex4Cfg x₀ cex4Grad t ω j) ℙ := by
@@ -945,15 +949,15 @@ theorem not_hasUncorrelatedUpdateGrad_of_conditions :
   exact ⟨ms, ℱ, cex4Cfg, x₀, cex4Grad, 1, 1 / 1000, 1, 2, 1 / 1000, 1, 6 / 5, F,
     inferInstance, by norm_num [cex4Cfg], by norm_num [cex4Cfg], by norm_num [cex4Cfg],
     by norm_num [cex4Cfg], by norm_num [cex4Cfg], by norm_num [cex4Cfg],
-    by norm_num, by norm_num, by norm_num, le_rfl,
-    by norm_num, by norm_num, by norm_num, by norm_num,
-    hu_min, fun z ↦ by dsimp [F]; positivity,
-    hF, hsg, hbdd, hpaff, hC1_path, hC1_exp, hindep, hC2_iid,
+    by norm_num, by norm_num, by norm_num, le_rfl, by norm_num, by norm_num, by norm_num,
+    by norm_num, hu_min, fun z ↦ by dsimp [F]; positivity,
+    hF, hsg, hcond_bdd, hcond_paff, hbdd, hpaff,
+    by norm_num, by rw [Real.lt_sqrt (by norm_num)]; norm_num, hC1_path, hC1_exp, hindep, hC2_iid,
     by norm_num, by rw [Real.lt_sqrt (by norm_num)]; norm_num, hC₃_ratio, hnot_uncorr⟩
 
 end CexUncorrelated
 
-/-! ### Counterexample to unrepaired Corollary 3.3 Case 2 (Eqs. (497), (1097), (1119)) -/
+/-! ### Counterexample to unrepaired Corollary 3.3 Case 2 (Eq. (13), Eq. (59), Eq. (62)) -/
 
 section CexCorollary33Case2
 
@@ -1081,7 +1085,7 @@ private lemma cex3_512_bound :
   linarith
 
 /-- **Counterexample to unrepaired Corollary 3.3, Case 2** (`README.md#formalization-notes` §6,
-Eqs. (497), (1097), and (1119)): dropping the factor `2` on
+Eq. (13) line 497, Eq. (59) line 1097, and Eq. (62) line 1119): dropping the factor `2` on
 `512^{1/4}` and the `1/4` exponent on `F(x₀) - F*`, and writing `(2 C₁ Ĉ₃ R ‖∇F(x₀)‖) / T^{3/4}`
 instead of `(4 R ‖∇F(x₀)‖) / (Ĉ₃ T^{1/2})`, underestimates the true convergence bound when
 `F(x₀) - F*` is small. -/
@@ -1112,10 +1116,13 @@ theorem not_adam_convergence_with_conditions_optimal_unrepaired :
       (∀ x : EuclideanSpace ℝ (Fin 2), F_star ≤ F x) ∧
       IsGeneralizedPowerSmooth L₀ L₁ q F ∧
       IsStochasticGradient F (adamIterate cfg x₀ g) g ℱ ∧
+      HasConditionalPAffineVariance σ₀ σ₁ p F (adamIterate cfg x₀ g) g ℱ ∧
       HasPAffineVariance σ₀ σ₁ p F (adamIterate cfg x₀ g) g ∧
+      HasPathwiseGradNormRatioBound C₀ T F (adamIterate cfg x₀ g) ∧
       HasExpectedGradNormRatioBound C₀ T F (adamIterate cfg x₀ g) ∧
+      (∀ t < T, iIndepFun (fun (j : Fin 2) ω ↦ adamIterateRatio cfg x₀ g t ω j)
+        (@volume Bool ms)) ∧
       HasIdenticallyDistributedCoords T (adamIterateRatio cfg x₀ g) ∧
-      HasUncorrelatedUpdateGrad T F (adamIterate cfg x₀ g) (adamIterateRatio cfg x₀ g) ∧
       HasGradL1L2Ratio C₁ T F (adamIterate cfg x₀ g) ∧
       0 < T ∧
       (let R := adamRatioBound cfg
@@ -1211,14 +1218,17 @@ theorem not_adam_convergence_with_conditions_optimal_unrepaired :
       rw [condExp_of_stronglyMeasurable le_rfl Measurable.of_discrete.stronglyMeasurable
         Integrable.of_finite]
       exact ae_of_all _ fun _ ↦ by dsimp only; rw [hgrad, cex3Grad_eq]
+  have hcond_paff :
+      HasConditionalPAffineVariance σ₀ σ₁ 2 F (adamIterate cex3Cfg x₀ cex3Grad) cex3Grad ℱ := by
+    refine ⟨by positivity, by positivity, zero_le_two, le_rfl,
+      fun _ ↦ Integrable.of_finite, fun _ ↦ Integrable.of_finite, fun t ↦ ?_⟩
+    rw [show (fun ω ↦ ‖cex3Grad t ω - gradient F (adamIterate cex3Cfg x₀ cex3Grad t ω)‖ ^ 2) =
+      fun _ ↦ (0 : ℝ) from funext fun ω ↦ by rw [hgrad, cex3Grad_eq]; simp [L₀, x₀],
+      condExp_const (ℱ.le t)]
+    exact ae_of_all _ fun _ ↦ add_nonneg (sq_nonneg _)
+      (mul_nonneg (sq_nonneg _) (Real.rpow_nonneg (norm_nonneg _) _))
   have hpaff : HasPAffineVariance σ₀ σ₁ 2 F (adamIterate cex3Cfg x₀ cex3Grad) cex3Grad :=
-    ⟨by positivity, by positivity, zero_le_two, le_rfl, fun t ↦ by
-      rw [show (fun ω ↦ ‖cex3Grad t ω - gradient F (adamIterate cex3Cfg x₀ cex3Grad t ω)‖ ^ 2) =
-        fun _ ↦ 0 from funext fun ω ↦ by rw [hgrad, cex3Grad_eq]; simp [L₀, x₀], integral_zero]
-      have hnn : 0 ≤ σ₁ ^ 2 * ∫ ω, ‖gradient F (adamIterate cex3Cfg x₀ cex3Grad t ω)‖ ^ (2 : ℝ)
-          ∂ℙ :=
-        mul_nonneg (sq_nonneg _) (integral_nonneg fun _ ↦ Real.rpow_nonneg (norm_nonneg _) _)
-      positivity⟩
+    hcond_paff.hasPAffineVariance
   have hu0 : ∀ ω : Bool, ∀ j : Fin 2,
       3 / 4 ≤ adamIterateRatio cex3Cfg x₀ cex3Grad 0 ω j := fun ω j ↦ by
     dsimp only [x₀]
@@ -1288,21 +1298,38 @@ theorem not_adam_convergence_with_conditions_optimal_unrepaired :
         fin_cases k <;> [rfl; exact hv.symm]
       rw [hm0, hm1, hv0, hv1]
     rw [heq]; exact IdentDistrib.refl Measurable.of_discrete.aemeasurable
-  have hUncorr : HasUncorrelatedUpdateGrad 1 F (adamIterate cex3Cfg x₀ cex3Grad)
-      (adamIterateRatio cex3Cfg x₀ cex3Grad) := by
-    intro t ht j; obtain rfl : t = 0 := by omega
-    have hgrad_const : ∀ ω : Bool,
-        |gradient F (adamIterate cex3Cfg x₀ cex3Grad 0 ω) j| = 2 / 1000000 := fun ω ↦ by
-      rw [adamIterate_zero, hgrad, PiLp.smul_apply, smul_eq_mul]
-      have hx0j : x₀ j = -(1 / 100 : ℝ) := by fin_cases j <;> rfl
-      rw [hx0j]; dsimp [L₀]; norm_num
-    change (∫ ω, adamIterateRatio cex3Cfg x₀ cex3Grad 0 ω j ∂cexCoinMeasure) *
-        (∫ ω, |gradient F (adamIterate cex3Cfg x₀ cex3Grad 0 ω) j| ∂cexCoinMeasure) ≤
-      ∫ ω, adamIterateRatio cex3Cfg x₀ cex3Grad 0 ω j *
-        |gradient F (adamIterate cex3Cfg x₀ cex3Grad 0 ω) j| ∂cexCoinMeasure
-    simp_rw [hgrad_const]
-    rw [integral_cexCoinMeasure, integral_cexCoinMeasure, integral_cexCoinMeasure]
-    simp only [smul_eq_mul]; linarith
+  have hC₀_path : HasPathwiseGradNormRatioBound 1 1 F (adamIterate cex3Cfg x₀ cex3Grad) := by
+    refine ⟨le_refl 1, fun ω ↦ ?_⟩
+    simp only [Nat.cast_one, div_one, one_mul, Finset.range_one, Finset.sum_singleton,
+      Real.sqrt_sq (norm_nonneg _)]
+    exact le_rfl
+  have hindep : ∀ t < 1,
+      iIndepFun (fun (j : Fin 2) ω ↦ adamIterateRatio cex3Cfg x₀ cex3Grad t ω j) ℙ := by
+    intro t ht; obtain rfl : t = 0 := by omega
+    rw [iIndepFun_iff (fun _ ↦ inferInstance)]
+    intro s f' H
+    have hconst : ∀ j : Fin 2, ∀ ω : Bool,
+        adamIterateRatio cex3Cfg x₀ cex3Grad 0 ω j =
+          adamIterateRatio cex3Cfg x₀ cex3Grad 0 true j := fun j ω ↦ by cases ω <;> rfl
+    have heither : ∀ j ∈ s, f' j = ∅ ∨ f' j = Set.univ := fun j hj ↦ by
+      obtain ⟨u, -, hpre⟩ := H j hj
+      by_cases hmem : adamIterateRatio cex3Cfg x₀ cex3Grad 0 true j ∈ u
+      · right; ext ω; rw [← hpre]; change adamIterateRatio cex3Cfg x₀ cex3Grad 0 ω j ∈ u ↔ _
+        rw [hconst j ω]; simp only [Set.mem_univ, iff_true]; exact hmem
+      · left; ext ω; rw [← hpre]; change adamIterateRatio cex3Cfg x₀ cex3Grad 0 ω j ∈ u ↔ _
+        rw [hconst j ω]; simp only [Set.mem_empty_iff_false, iff_false]; exact hmem
+    by_cases hempty : ∃ j ∈ s, f' j = ∅
+    · obtain ⟨j, hj, hfj⟩ := hempty
+      have he : (⋂ i ∈ s, f' i) = ∅ := Set.eq_empty_iff_forall_notMem.mpr fun ω hω ↦ by
+        have hm := Set.mem_iInter.mp (Set.mem_iInter.mp hω j) hj; rw [hfj] at hm; exact hm
+      rw [he, measure_empty]; exact (Finset.prod_eq_zero hj (by rw [hfj, measure_empty])).symm
+    · push Not at hempty
+      have hall : ∀ j ∈ s, f' j = Set.univ := fun j hj ↦
+        (heither j hj).resolve_left (hempty j hj).ne_empty
+      rw [show (⋂ i ∈ s, f' i) = Set.univ by
+          ext ω; simp only [Set.mem_iInter, Set.mem_univ, iff_true]
+          exact fun j hj ↦ (hall j hj).symm ▸ trivial,
+        measure_univ, Finset.prod_eq_one fun j hj ↦ by rw [hall j hj, measure_univ]]
   have hC₃_ratio : HasGradL1L2Ratio 1 1 F (adamIterate cex3Cfg x₀ cex3Grad) := by
     refine ⟨le_refl 1, fun t _ ω ↦ ?_⟩
     obtain ⟨hp, _, _⟩ := hdiag_all t ω
@@ -1330,8 +1357,7 @@ theorem not_adam_convergence_with_conditions_optimal_unrepaired :
       ((4 * 1 * 1 * C₃_hat ^ (1 / 2 : ℝ) * (2 : ℝ) ^ (1 / 2 : ℝ) * R * σ₁) / (3 / 4 : ℝ) +
         (4 * 1 * C₂_hat * R ^ 2 * 1 * L₁) / (C₃_hat * (3 / 4 : ℝ)) +
         ((1 * C₂_hat * R ^ 2 * 1 * L₁) / (3 / 4 : ℝ)) ^ (1 / 3 : ℝ)) ^ (4 : ℝ) ≤ (1 : ℕ)) := by
-    dsimp only
-    rw [hC₃_eq, hR_eq, hFx0, sub_zero]
+    dsimp only; rw [hC₃_eq, hR_eq, hFx0, sub_zero]
     have hR_pos : 0 < cex3R₀ := by linarith [hR_bounds.1]
     have ht1 : (4 * 1 * 1 * (1 / 100 : ℝ) ^ (1 / 2 : ℝ) * (2 : ℝ) ^ (1 / 2 : ℝ) * cex3R₀ * σ₁) /
         (3 / 4 : ℝ) ≤ 1 / 4 := by
@@ -1350,58 +1376,29 @@ theorem not_adam_convergence_with_conditions_optimal_unrepaired :
         nlinarith [Real.rpow_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 100) (1 / 2 : ℝ),
           Real.rpow_nonneg (by norm_num : (0 : ℝ) ≤ 2) (1 / 2 : ℝ)]
       nlinarith [hR_bounds.2]
-    have ht2 : (4 * 1 * ((2 / 100000000 : ℝ) ^ (3 / 4 : ℝ) /
-        ((2 : ℝ) ^ (1 / 4 : ℝ) * cex3R₀ * effectiveNoise σ₀ σ₁ 2 ^ (1 / 2 : ℝ) *
-          effectiveSmoothness L₀ L₁ 1 ^ (1 / 4 : ℝ))) * cex3R₀ ^ 2 * 1 * L₁) /
-        ((1 / 100 : ℝ) * (3 / 4 : ℝ)) ≤ 1 / 4 := by
-      have hrearr : (4 * 1 * ((2 / 100000000 : ℝ) ^ (3 / 4 : ℝ) /
-          ((2 : ℝ) ^ (1 / 4 : ℝ) * cex3R₀ * effectiveNoise σ₀ σ₁ 2 ^ (1 / 2 : ℝ) *
-            effectiveSmoothness L₀ L₁ 1 ^ (1 / 4 : ℝ))) * cex3R₀ ^ 2 * 1 * L₁) /
-          ((1 / 100 : ℝ) * (3 / 4 : ℝ)) =
-          (((2 / 100000000 : ℝ) ^ (3 / 4 : ℝ) /
-            ((2 : ℝ) ^ (1 / 4 : ℝ) * cex3R₀ * effectiveNoise σ₀ σ₁ 2 ^ (1 / 2 : ℝ) *
-              effectiveSmoothness L₀ L₁ 1 ^ (1 / 4 : ℝ))) * cex3R₀) *
-            (cex3R₀ * L₁ * (1600 / 3 : ℝ)) := by ring
-      rw [hrearr]
-      calc _ ≤ (1 / 1400 : ℝ) * 1 :=
-            mul_le_mul hC₂R_bound (by dsimp [L₁]; linarith [hR_bounds.2]) (by positivity)
-              (by norm_num)
-        _ ≤ 1 / 4 := by norm_num
-    have hcube : (1 * ((2 / 100000000 : ℝ) ^ (3 / 4 : ℝ) /
-        ((2 : ℝ) ^ (1 / 4 : ℝ) * cex3R₀ * effectiveNoise σ₀ σ₁ 2 ^ (1 / 2 : ℝ) *
-          effectiveSmoothness L₀ L₁ 1 ^ (1 / 4 : ℝ))) * cex3R₀ ^ 2 * 1 * L₁) /
-        (3 / 4 : ℝ) ≤ (1 / 2 : ℝ) ^ (3 : ℕ) := by
-      have hrearr : (1 * ((2 / 100000000 : ℝ) ^ (3 / 4 : ℝ) /
-          ((2 : ℝ) ^ (1 / 4 : ℝ) * cex3R₀ * effectiveNoise σ₀ σ₁ 2 ^ (1 / 2 : ℝ) *
-            effectiveSmoothness L₀ L₁ 1 ^ (1 / 4 : ℝ))) * cex3R₀ ^ 2 * 1 * L₁) /
-          (3 / 4 : ℝ) =
-          (((2 / 100000000 : ℝ) ^ (3 / 4 : ℝ) /
-            ((2 : ℝ) ^ (1 / 4 : ℝ) * cex3R₀ * effectiveNoise σ₀ σ₁ 2 ^ (1 / 2 : ℝ) *
-              effectiveSmoothness L₀ L₁ 1 ^ (1 / 4 : ℝ))) * cex3R₀) *
-            (cex3R₀ * L₁ * (4 / 3 : ℝ)) := by ring
-      rw [hrearr]
-      calc _ ≤ (1 / 1400 : ℝ) * 1 :=
-            mul_le_mul hC₂R_bound (by dsimp [L₁]; linarith [hR_bounds.2]) (by positivity)
-              (by norm_num)
-        _ ≤ (1 / 2 : ℝ) ^ (3 : ℕ) := by norm_num
-    have ht3 : ((1 * ((2 / 100000000 : ℝ) ^ (3 / 4 : ℝ) /
-        ((2 : ℝ) ^ (1 / 4 : ℝ) * cex3R₀ * effectiveNoise σ₀ σ₁ 2 ^ (1 / 2 : ℝ) *
-          effectiveSmoothness L₀ L₁ 1 ^ (1 / 4 : ℝ))) * cex3R₀ ^ 2 * 1 * L₁) /
-        (3 / 4 : ℝ)) ^ (1 / 3 : ℝ) ≤ 1 / 2 := by
+    set C₂₀ := (2 / 100000000 : ℝ) ^ (3 / 4 : ℝ) / ((2 : ℝ) ^ (1 / 4 : ℝ) * cex3R₀ *
+      effectiveNoise σ₀ σ₁ 2 ^ (1 / 2 : ℝ) * effectiveSmoothness L₀ L₁ 1 ^ (1 / 4 : ℝ))
+    have ht2 : (4 * 1 * C₂₀ * cex3R₀ ^ 2 * 1 * L₁) / ((1 / 100 : ℝ) * (3 / 4 : ℝ)) ≤ 1 / 4 := by
+      rw [show (4 * 1 * C₂₀ * cex3R₀ ^ 2 * 1 * L₁) / ((1 / 100 : ℝ) * (3 / 4 : ℝ)) =
+        (C₂₀ * cex3R₀) * (cex3R₀ * L₁ * (1600 / 3 : ℝ)) by ring]
+      exact (mul_le_mul hC₂R_bound
+        (by dsimp [L₁]; linarith [hR_bounds.2] : cex3R₀ * L₁ * (1600 / 3 : ℝ) ≤ 1)
+        (by positivity) (by norm_num)).trans (by norm_num)
+    have hcube : (1 * C₂₀ * cex3R₀ ^ 2 * 1 * L₁) / (3 / 4 : ℝ) ≤ (1 / 2 : ℝ) ^ (3 : ℕ) := by
+      rw [show (1 * C₂₀ * cex3R₀ ^ 2 * 1 * L₁) / (3 / 4 : ℝ) =
+        (C₂₀ * cex3R₀) * (cex3R₀ * L₁ * (4 / 3 : ℝ)) by ring]
+      exact (mul_le_mul hC₂R_bound
+        (by dsimp [L₁]; linarith [hR_bounds.2] : cex3R₀ * L₁ * (4 / 3 : ℝ) ≤ 1)
+        (by positivity) (by norm_num)).trans (by norm_num)
+    have ht3 : ((1 * C₂₀ * cex3R₀ ^ 2 * 1 * L₁) / (3 / 4 : ℝ)) ^ (1 / 3 : ℝ) ≤ 1 / 2 := by
       calc _ ≤ ((1 / 2 : ℝ) ^ (3 : ℕ)) ^ (1 / 3 : ℝ) :=
             Real.rpow_le_rpow (by positivity) hcube (by norm_num)
         _ = 1 / 2 := by
             rw [← Real.rpow_natCast (1 / 2 : ℝ) 3, ← Real.rpow_mul (by norm_num)]; norm_num
     have hbase_nn : 0 ≤ (4 * 1 * 1 * (1 / 100 : ℝ) ^ (1 / 2 : ℝ) * (2 : ℝ) ^ (1 / 2 : ℝ) *
-        cex3R₀ * σ₁) / (3 / 4 : ℝ) +
-      (4 * 1 * ((2 / 100000000 : ℝ) ^ (3 / 4 : ℝ) /
-        ((2 : ℝ) ^ (1 / 4 : ℝ) * cex3R₀ * effectiveNoise σ₀ σ₁ 2 ^ (1 / 2 : ℝ) *
-          effectiveSmoothness L₀ L₁ 1 ^ (1 / 4 : ℝ))) * cex3R₀ ^ 2 * 1 * L₁) /
+        cex3R₀ * σ₁) / (3 / 4 : ℝ) + (4 * 1 * C₂₀ * cex3R₀ ^ 2 * 1 * L₁) /
         ((1 / 100 : ℝ) * (3 / 4 : ℝ)) +
-      ((1 * ((2 / 100000000 : ℝ) ^ (3 / 4 : ℝ) /
-        ((2 : ℝ) ^ (1 / 4 : ℝ) * cex3R₀ * effectiveNoise σ₀ σ₁ 2 ^ (1 / 2 : ℝ) *
-          effectiveSmoothness L₀ L₁ 1 ^ (1 / 4 : ℝ))) * cex3R₀ ^ 2 * 1 * L₁) /
-        (3 / 4 : ℝ)) ^ (1 / 3 : ℝ) := by positivity
+        ((1 * C₂₀ * cex3R₀ ^ 2 * 1 * L₁) / (3 / 4 : ℝ)) ^ (1 / 3 : ℝ) := by positivity
     calc _ ≤ (1 : ℝ) ^ (4 : ℝ) := Real.rpow_le_rpow hbase_nn (by linarith) (by norm_num)
       _ = (1 : ℕ) := by norm_num
   refine ⟨ms, ℱ, cex3Cfg, x₀, cex3Grad, L₀, L₁, 1, σ₀, σ₁, 2, 1, 1, 3 / 4, 0, F, 1,
@@ -1412,8 +1409,8 @@ theorem not_adam_convergence_with_conditions_optimal_unrepaired :
     by norm_num [L₀], by norm_num [L₁], by norm_num, le_rfl,
     by dsimp [σ₀]; positivity, by norm_num [σ₁], by norm_num, le_rfl,
     by norm_num, hu_min,
-    fun x ↦ by dsimp [F]; positivity, hF, hsg, hpaff, hC₀, hC₂_iid, hUncorr, hC₃_ratio,
-    by norm_num, hT_ge, fun hcontra ↦ ?_⟩
+    fun x ↦ by dsimp [F]; positivity, hF, hsg, hcond_paff, hpaff, hC₀_path, hC₀, hindep, hC₂_iid,
+    hC₃_ratio, by norm_num, hT_ge, fun hcontra ↦ ?_⟩
   dsimp only at hcontra
   rw [hC₃_eq] at hcontra
   simp only [Nat.cast_one, div_one, one_mul, Finset.range_one, Finset.sum_singleton,
@@ -1435,16 +1432,14 @@ theorem not_adam_convergence_with_conditions_optimal_unrepaired :
     rw [hrearr]
     have hR_pos : 0 < cex3R₀ := by linarith [hR_bounds.1]
     have h1 : cex3R₀ * (2 / 100000000 : ℝ) < 16 / 100000000 := by linarith [hR_bounds.2]
-    have hprod := mul_le_mul h512_bound h1.le (mul_nonneg hR_pos.le (by norm_num)) (by norm_num)
-    linarith
+    linarith [mul_le_mul h512_bound h1.le (mul_nonneg hR_pos.le (by norm_num)) (by norm_num)]
   have hterm2 : 2 * 1 * (1 / 100 : ℝ) * cex3R₀ * (2 * Real.sqrt 2 / 1000000) <
       (8 / 25 : ℝ) * Real.sqrt 2 / 1000000 := by
-    have hsqrt2_pos : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
     have hR2 : 2 * 1 * (1 / 100 : ℝ) * cex3R₀ * 2 < 8 / 25 := by linarith [hR_bounds.2]
     calc 2 * 1 * (1 / 100 : ℝ) * cex3R₀ * (2 * Real.sqrt 2 / 1000000)
         = (2 * 1 * (1 / 100 : ℝ) * cex3R₀ * 2) * (Real.sqrt 2 / 1000000) := by ring
       _ < (8 / 25 : ℝ) * (Real.sqrt 2 / 1000000) :=
-          mul_lt_mul_of_pos_right hR2 (div_pos hsqrt2_pos (by norm_num))
+          mul_lt_mul_of_pos_right hR2 (div_pos (Real.sqrt_pos.mpr (by norm_num)) (by norm_num))
       _ = (8 / 25 : ℝ) * Real.sqrt 2 / 1000000 := by ring
   have hterm3 : ((2 / 100000000 : ℝ) ^ (3 / 4 : ℝ) /
       ((2 : ℝ) ^ (1 / 4 : ℝ) * cex3R₀ * effectiveNoise σ₀ σ₁ 2 ^ (1 / 2 : ℝ) *
@@ -1467,8 +1462,7 @@ theorem not_adam_convergence_with_conditions_optimal_unrepaired :
     have hprod := mul_le_mul hC₂R_bound hRL_bound.le hRL_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 1400)
     linarith
   have hsqrt2_gt : (141 / 100 : ℝ) < Real.sqrt 2 := by rw [Real.lt_sqrt (by norm_num)]; norm_num
-  change 2 * Real.sqrt 2 / 1000000 ≤ _ at hcontra
-  linarith
+  change 2 * Real.sqrt 2 / 1000000 ≤ _ at hcontra; linarith
 
 end CexCorollary33Case2
 

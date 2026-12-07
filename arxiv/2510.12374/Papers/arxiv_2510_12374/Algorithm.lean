@@ -9,16 +9,17 @@ https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathemati
 and proofs translated and formalized in Lean 4; no endorsement by the original authors is
 implied. See README.md. -/
 
-public import Papers.arxiv_2510_12374.Complementarity
+import Papers.arxiv_2510_12374.Complementarity
 public import Papers.arxiv_2510_12374.Subproblem
 
 /-!
-# Polyhedral Bundle Updates, Lemma 2 Verification, Rank Prediction, and Algorithm 5
+# Polyhedral Bundle Updates, Lemma 4.1 Verification, Rank Prediction, and Algorithm 5.1
 
-This module formalizes the polyhedral bundle update scheme (`eq:update1`–`eq:update5`), the
-verification of the three proximal-bundle approximation conditions in Lemma 2 (`lemma:2`), the
-heuristic bundle upper-bound schedule, the single-iteration rank prediction step (`alg:4`), and
-the random sparse SDP data generator (`alg:5`).
+This module formalizes the polyhedral bundle update scheme (3.1)–(3.5) (`jcm_template.tex:355–378`),
+the verification of the three proximal-bundle approximation conditions in Lemma 4.1
+(`jcm_template.tex:518–576`), the heuristic bundle upper-bound schedule, the single-iteration rank
+prediction step (Algorithm 3.2, `jcm_template.tex:445–470`), and the random sparse SDP data
+generator (Algorithm 5.1, `jcm_template.tex:623–635`).
 
 ## Main declarations
 
@@ -27,58 +28,62 @@ the random sparse SDP data generator (`alg:5`).
 - `Papers.arxiv_2510_12374.BundleState`, `Papers.arxiv_2510_12374.BundleState.IsConsistent`,
   `Papers.arxiv_2510_12374.selectBundlePartition`, `Papers.arxiv_2510_12374.BundleState.update`,
   `Papers.arxiv_2510_12374.BundleState.isConsistent_update`:
-  immutable bundle state and one update transition `eq:update1`–`eq:update5` preserving PSD,
+  immutable bundle state and one update transition (3.1)–(3.5) preserving PSD,
   trace $\le 1$, unit-norm columns, and exact affine consistency.
-- `Papers.arxiv_2510_12374.lowerApproxModel_step_eq_cond1_to_cond3` (Lemma 2, `lemma:2`):
-  proves `eq:cond1`, `eq:cond2`, and `eq:cond3` for the updated lower approximation model.
+- `Papers.arxiv_2510_12374.lowerApproxModel_step_eq_cond1_to_cond3` (Lemma 4.1,
+  `jcm_template.tex:518–576`): proves (2.4), (2.5), and (2.6) for the updated lower approximation
+  model.
 - `Papers.arxiv_2510_12374.lemma2_neg_eq_counterexample`: concrete `Fin 2` counterexample showing
   that line 547's equality $F_{\mathcal{W}_{4,k+1}}(y) = -b^T y$ can fail strictly when
-  $W_{k+1} \ne 0$, whereas the inequality $\ge$ required for `eq:cond2` always holds.
+  $W_{k+1} \ne 0$, whereas the inequality $\ge$ required for (2.5) always holds.
 - `Papers.arxiv_2510_12374.qp_reg_cond3_counterexample`: concrete `Fin 2` counterexample showing
-  why `eq:cond3` requires the unregularized QP (`eq:sub4`, $\xi = 0$) rather than regularized
-  `eq:sub5` ($\xi > 0$).
+  why (2.6) requires the unregularized QP ((2.13), $\xi = 0$) rather than regularized (2.14)
+  ($\xi > 0$).
 - `Papers.arxiv_2510_12374.RankPredState`, `Papers.arxiv_2510_12374.rankPredictStep`,
   `Papers.arxiv_2510_12374.argmaxGapPos_eq_of_unique_max`:
-  single-iteration rank prediction state update and exact gap recovery (`alg:4`).
-- `Papers.arxiv_2510_12374.randomSparseSDPOptimalPair`: constructive verification of Algorithm 5
-  (`alg:5`) producing feasible primal–dual optimal solutions satisfying strict complementarity.
+  single-iteration rank prediction state update and exact gap recovery (Algorithm 3.2,
+  `jcm_template.tex:445–470`).
+- `Papers.arxiv_2510_12374.randomSparseSDPOptimalPair`: constructive verification of Algorithm 5.1
+  (`jcm_template.tex:623–635`) producing feasible primal–dual optimal solutions satisfying strict
+  complementarity.
 
 ## Source correspondence
 
-Formalizes Section 1.3 (`l_max`), Section 3.1 (`\label{eq:update1}`–`\label{eq:update5}`),
-Section 3.3, Section 4, and Section 5.1.1
-of `arXiv:2510.12374v1`:
-- Section 1.3 / 5.1.3: `heuristicBundleMax`.
-- `\label{eq:update1}`–`\label{eq:update5}`: `BundleState`, `BundleState.update`,
+Formalizes Section 1.3 (`l_max`, `jcm_template.tex:131`), Section 3.1 ((3.1)–(3.5),
+`jcm_template.tex:355–378`), Section 3.3, Section 4, and Section 5.1.1 of `arXiv:2510.12374v1`:
+- Section 1.3 / 5.1.3 (`jcm_template.tex:131,667`): `heuristicBundleMax`.
+- Equations (3.1)–(3.5) (`jcm_template.tex:355–378`): `BundleState`, `BundleState.update`,
   `BundleState.isConsistent_update`, `card_retained_selectBundlePartition`.
-- `\label{lemma:2}`: `lowerApproxModel_step_eq_cond1_to_cond3`, `lemma2_neg_eq_counterexample`,
-  `qp_reg_cond3_counterexample`.
-- `\label{alg:4}`: `RankPredState`, `rankPredictStep`, `rankPredictStep_of_gt`,
-  `argmaxGapPos_eq_of_unique_max`.
-- `\label{alg:5}`: `randomSparseSDPOptimalPair`.
+- Lemma 4.1 (`jcm_template.tex:518–576`): `lowerApproxModel_step_eq_cond1_to_cond3`,
+  `lemma2_neg_eq_counterexample`, `qp_reg_cond3_counterexample`.
+- Algorithm 3.2 (`jcm_template.tex:445–470`): `RankPredState`, `rankPredictStep`,
+  `rankPredictStep_of_gt`, `argmaxGapPos_eq_of_unique_max`.
+- Algorithm 5.1 (`jcm_template.tex:623–635`): `randomSparseSDPOptimalPair`.
 
 ## Formalization Notes
 
-1. In Lemma 2 proof (`arXiv:2510.12374v1`, line 547), when
+1. In Lemma 4.1 proof (`arXiv:2510.12374v1`, `jcm_template.tex:547`), when
    $\lambda_{\max}(\mathcal{A}^T z_{k+1} - C) \le 0$, the paper writes
    $F_{\mathcal{W}_{4,k+1}}(y) = -b^T y$. Only the lower bound
    $F_{\mathcal{W}_{4,k+1}}(y) \ge -b^T y$ holds in general (since $\mathcal{W}_{4,k+1}$ also
-   contains nonzero matrices); we prove the true lower bound `≥` sufficient for `\ref{eq:cond2}`
-   and record `lemma2_neg_eq_counterexample` for `README.md#formalization-notes`.
-2. In Lemma 2 / Section 4 (`arXiv:2510.12374v1`), condition `\ref{eq:cond3}` is proved using the
-   optimal solution $u_k^\star$ of the unregularized subproblem `\ref{eq:sub4}` ($\xi = 0$),
-   whereas Algorithm 3 solves subproblem `\ref{eq:sub5}` ($\xi = 10^{-8} > 0$). We prove
-   `\ref{eq:cond3}` for $\xi = 0$ and record `qp_reg_cond3_counterexample` showing strict failure
-   when $\xi > 0$.
+   contains nonzero matrices); we prove the true lower bound `≥` sufficient for (2.5)
+   (`jcm_template.tex:175`) and record `lemma2_neg_eq_counterexample` for
+   `README.md#formalization-notes`.
+2. In Lemma 4.1 / Section 4 (`arXiv:2510.12374v1`, `jcm_template.tex:551,606–609`), condition
+   (2.6) (`jcm_template.tex:179`) is proved using the optimal solution $u_k^\star$ of the
+   unregularized subproblem (2.13) ($\xi = 0$, `jcm_template.tex:290`), whereas Algorithm 3.3
+   (`jcm_template.tex:490`) solves subproblem (2.14) ($\xi = 10^{-8} > 0$,
+   `jcm_template.tex:300`). We prove (2.6) for $\xi = 0$ and record `qp_reg_cond3_counterexample`
+   showing strict failure when $\xi > 0$.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix InnerProductSpace RealInnerProductSpace
 
 namespace Papers.arxiv_2510_12374
 
-/-! ### 1. Heuristic bundle upper bound and bundle state updates (eq:update1 - eq:update5) -/
+/-! ### 1. Heuristic bundle upper bound and bundle state updates ((3.1)–(3.5)) -/
 
 section BundleUpdate
 
@@ -91,7 +96,7 @@ def heuristicBundleMax (rStar : ℕ) : ℕ :=
 
 /-- Definitional formula for `Papers.arxiv_2510_12374.heuristicBundleMax`. -/
 lemma heuristicBundleMax_def (rStar : ℕ) :
-    heuristicBundleMax rStar = rStar * (rStar + 1) / 2 + rStar := rfl
+    heuristicBundleMax rStar = rStar * (rStar + 1) / 2 + rStar := by rfl
 
 lemma le_heuristicBundleMax_add_sub (rStar : ℕ) :
     rStar ≤ heuristicBundleMax rStar := by
@@ -122,7 +127,7 @@ structure BundleState (m n l : ℕ) where
 
 /-- Structural invariant on `BundleState`: PSD and sub-unit trace on `W`, unit-bounded columns of
 `P`, and exact affine consistency of `aBar`, `BBar`, `aHat`, `BHat` with `(A, C)`. -/
-def BundleState.IsConsistent {l : ℕ}
+@[expose] def BundleState.IsConsistent {l : ℕ}
     (A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m))
     (C : Matrix.SymmFrobenius (Fin n)) (st : BundleState m n l) : Prop :=
   st.W.toMatrix.PosSemidef ∧
@@ -144,7 +149,7 @@ lemma BundleState.isConsistent_iff {l : ℕ}
       st.aBar = ⟪C, st.W⟫_ℝ ∧
       st.BBar = A st.W ∧
       (∀ j : Fin l, st.aHat j = ⟪C, Matrix.SymmFrobenius.outerSelf (st.P j)⟫_ℝ) ∧
-      (∀ j : Fin l, st.BHat j = A (Matrix.SymmFrobenius.outerSelf (st.P j))) := .rfl
+      (∀ j : Fin l, st.BHat j = A (Matrix.SymmFrobenius.outerSelf (st.P j))) := by rfl
 
 /-- Total-key sorting list used for selecting the smallest-weight bundles when `l > lMax - rStar`.
 -/
@@ -222,18 +227,18 @@ noncomputable def retainedIndexFun {l : ℕ} (pHat : Finset (Fin l)) :
   fun j ↦ (pHat.sort (· ≤ ·)).get ⟨j.1, by rw [Finset.length_sort]; exact j.2⟩
 
 /-- Concatenating `pHat.card` retained columns with `rStar` new eigenvector columns `V` from
-`C - A.adjoint z_{k+1}` (`eq:update3`). -/
+`C - A.adjoint z_{k+1}` ((3.3)). -/
 noncomputable def combineColumns {n lHat rStar : ℕ}
     (PHat : Fin lHat → EuclideanSpace ℝ (Fin n)) (V : Fin rStar → EuclideanSpace ℝ (Fin n)) :
     Fin (lHat + rStar) → EuclideanSpace ℝ (Fin n) :=
   Fin.addCases PHat V
 
-/-- Concatenating retained scalar entries and new scalar entries (`eq:update4`). -/
+/-- Concatenating retained scalar entries and new scalar entries ((3.4)). -/
 def combineScalars {lHat rStar : ℕ} (aRet : Fin lHat → ℝ) (aNew : Fin rStar → ℝ) :
     Fin (lHat + rStar) → ℝ :=
   Fin.addCases aRet aNew
 
-/-- Concatenating retained constraint vectors and new constraint vectors (`eq:update5`). -/
+/-- Concatenating retained constraint vectors and new constraint vectors ((3.5)). -/
 def combineVectors {m lHat rStar : ℕ}
     (BRet : Fin lHat → EuclideanSpace ℝ (Fin m)) (BNew : Fin rStar → EuclideanSpace ℝ (Fin m)) :
     Fin (lHat + rStar) → EuclideanSpace ℝ (Fin m) :=
@@ -274,14 +279,14 @@ def combineVectors {m lHat rStar : ℕ}
   Fin.addCases_right j
 
 /-- Next bundle state length `lNext (l, pBar, rStar) = (Finset.univ \ pBar).card + rStar`. -/
-def nextBundleLen {l : ℕ} (pBar : Finset (Fin l)) (rStar : ℕ) : ℕ :=
+@[expose] def nextBundleLen {l : ℕ} (pBar : Finset (Fin l)) (rStar : ℕ) : ℕ :=
   (Finset.univ \ pBar).card + rStar
 
 /-- Definitional formula for `Papers.arxiv_2510_12374.nextBundleLen`. -/
 lemma nextBundleLen_def {l : ℕ} (pBar : Finset (Fin l)) (rStar : ℕ) :
-    nextBundleLen pBar rStar = (Finset.univ \ pBar).card + rStar := rfl
+    nextBundleLen pBar rStar = (Finset.univ \ pBar).card + rStar := by rfl
 
-/-- Bundle state update (`eq:update1`–`eq:update5`) from current state `st`, QP solution
+/-- Bundle state update ((3.1)–(3.5)) from current state `st`, QP solution
 `u = (η; x)`, aggregated index set `pBar`, new unit eigenvectors `V : Fin rStar → ℝ^n`, and
 problem data `(A, C)`. Handles the zero-denominator branch `η + ∑_{j ∈ pBar} x_j = 0` by setting
 `W_{k+1} = 0`, `aBar_{k+1} = 0`, `BBar_{k+1} = 0` as specified in Section 3.1. -/
@@ -327,7 +332,7 @@ lemma BundleState.update_W {l rStar : ℕ}
     (st.update A C η x pBar V).W =
       if η + ∑ j ∈ pBar, x j = 0 then 0
       else (1 / (η + ∑ j ∈ pBar, x j)) •
-        (η • st.W + ∑ j ∈ pBar, x j • Matrix.SymmFrobenius.outerSelf (st.P j)) := rfl
+        (η • st.W + ∑ j ∈ pBar, x j • Matrix.SymmFrobenius.outerSelf (st.P j)) := by rfl
 
 /-- Definitional `aBar` accessor for `BundleState.update`. -/
 lemma BundleState.update_aBar {l rStar : ℕ}
@@ -338,7 +343,7 @@ lemma BundleState.update_aBar {l rStar : ℕ}
     (V : Fin rStar → EuclideanSpace ℝ (Fin n)) :
     (st.update A C η x pBar V).aBar =
       if η + ∑ j ∈ pBar, x j = 0 then 0
-      else (η * st.aBar + ∑ j ∈ pBar, x j * st.aHat j) / (η + ∑ j ∈ pBar, x j) := rfl
+      else (η * st.aBar + ∑ j ∈ pBar, x j * st.aHat j) / (η + ∑ j ∈ pBar, x j) := by rfl
 
 /-- Definitional `BBar` accessor for `BundleState.update`. -/
 lemma BundleState.update_BBar {l rStar : ℕ}
@@ -349,7 +354,7 @@ lemma BundleState.update_BBar {l rStar : ℕ}
     (V : Fin rStar → EuclideanSpace ℝ (Fin n)) :
     (st.update A C η x pBar V).BBar =
       if η + ∑ j ∈ pBar, x j = 0 then 0
-      else (1 / (η + ∑ j ∈ pBar, x j)) • (η • st.BBar + ∑ j ∈ pBar, x j • st.BHat j) := rfl
+      else (1 / (η + ∑ j ∈ pBar, x j)) • (η • st.BBar + ∑ j ∈ pBar, x j • st.BHat j) := by rfl
 
 /-- Definitional `P` accessor for `BundleState.update`. -/
 lemma BundleState.update_P {l rStar : ℕ}
@@ -359,7 +364,7 @@ lemma BundleState.update_P {l rStar : ℕ}
     (η : ℝ) (x : Fin l → ℝ) (pBar : Finset (Fin l))
     (V : Fin rStar → EuclideanSpace ℝ (Fin n)) :
     (st.update A C η x pBar V).P =
-      combineColumns (fun j ↦ st.P (retainedIndexFun (Finset.univ \ pBar) j)) V := rfl
+      combineColumns (fun j ↦ st.P (retainedIndexFun (Finset.univ \ pBar) j)) V := by rfl
 
 /-- Definitional `aHat` accessor for `BundleState.update`. -/
 lemma BundleState.update_aHat {l rStar : ℕ}
@@ -370,7 +375,7 @@ lemma BundleState.update_aHat {l rStar : ℕ}
     (V : Fin rStar → EuclideanSpace ℝ (Fin n)) :
     (st.update A C η x pBar V).aHat =
       combineScalars (fun j ↦ st.aHat (retainedIndexFun (Finset.univ \ pBar) j))
-        (fun j ↦ ⟪C, Matrix.SymmFrobenius.outerSelf (V j)⟫_ℝ) := rfl
+        (fun j ↦ ⟪C, Matrix.SymmFrobenius.outerSelf (V j)⟫_ℝ) := by rfl
 
 /-- Definitional `BHat` accessor for `BundleState.update`. -/
 lemma BundleState.update_BHat {l rStar : ℕ}
@@ -381,11 +386,11 @@ lemma BundleState.update_BHat {l rStar : ℕ}
     (V : Fin rStar → EuclideanSpace ℝ (Fin n)) :
     (st.update A C η x pBar V).BHat =
       combineVectors (fun j ↦ st.BHat (retainedIndexFun (Finset.univ \ pBar) j))
-        (fun j ↦ A (Matrix.SymmFrobenius.outerSelf (V j))) := rfl
+        (fun j ↦ A (Matrix.SymmFrobenius.outerSelf (V j))) := by rfl
 
 /-- Preservation of consistency (`W_{k+1} ⪰ 0`, `trace W_{k+1} ≤ 1`, unit columns of `P_{k+1}`,
 and exact affine formulas for `aBar_{k+1}, BBar_{k+1}, aHat_{k+1}, BHat_{k+1}`) across
-`BundleState.update` (`eq:update1`–`eq:update5`). -/
+`BundleState.update` ((3.1)–(3.5)). -/
 theorem BundleState.isConsistent_update {l rStar : ℕ}
     {st : BundleState m n l}
     {A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m)}
@@ -475,7 +480,7 @@ theorem BundleState.isConsistent_update {l rStar : ℕ}
 
 end BundleUpdate
 
-/-! ### 2. Lemma 2: Verification of conditions (eq:cond1) - (eq:cond3) -/
+/-! ### 2. Lemma 4.1: Verification of conditions (2.4)–(2.6) -/
 
 section Lemma2
 
@@ -516,7 +521,7 @@ theorem le_lowerApproxModel_of_mem_polyhedralBundleSet4 {l : ℕ}
   rw [heq] at hsup
   linarith
 
-/-- Linearization identity used in Lemma 2:
+/-- Linearization identity used in Lemma 4.1:
 `-bᵀ y + ⟪X, Aᵀ y - C⟫ = (-bᵀ z + ⟪X, Aᵀ z - C⟫) + ⟪-b + A X, y - z⟫`. -/
 private lemma affine_cut_identity
     (A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m))
@@ -654,15 +659,15 @@ theorem bundleStar_mem_polyhedralBundleSet4_update {l rStar : ℕ}
   rw [polyhedralBundleMatrix_def, polyhedralBundleMatrix_def, hW_eq, hP_eq, hpart]
   abel
 
-/-- **Lemma 2 (`lemma:2`)**: Under consistency of `st`, `0 ≤ ρ`, `0 < t`, `rStar > 0` with `V`
-containing a unit eigenvector of `C - A.adjoint zNext` for its smallest eigenvalue (`maxEig` of
-`A.adjoint zNext - C`), and unregularized QP minimizer `uStar ∈ simplexBall (l + 1) ρ`
-(`ξ = 0`, `zNext = y + t (b - B uStar)`), the updated polyhedral model
-`F_{k+1} = lowerApproxModel A b C st'.W st'.P ρ` satisfies all three proximal bundle conditions:
-1. (`eq:cond1`): `F_{k+1}(y') ≤ F(y')` for all `y'`;
-2. (`eq:cond2`): `∃ g_{k+1} ∈ ∂F(z_{k+1})` such that
+/-- **Lemma 4.1 (`jcm_template.tex:518–576`)**: Under consistency of `st`, `0 ≤ ρ`, `0 < t`,
+`rStar > 0` with `V` containing a unit eigenvector of `C - A.adjoint zNext` for its smallest
+eigenvalue (`maxEig` of `A.adjoint zNext - C`), and unregularized QP minimizer
+`uStar ∈ simplexBall (l + 1) ρ` (`ξ = 0`, `zNext = y + t (b - B uStar)`), the updated polyhedral
+model `F_{k+1} = lowerApproxModel A b C st'.W st'.P ρ` satisfies all three bundle conditions:
+1. (2.4): `F_{k+1}(y') ≤ F(y')` for all `y'`;
+2. (2.5): `∃ g_{k+1} ∈ ∂F(z_{k+1})` such that
    `F(z_{k+1}) + ⟪g_{k+1}, y' - z_{k+1}⟫ ≤ F_{k+1}(y')`;
-3. (`eq:cond3`): `F_k(z_{k+1}) + ⟪(1 / t) • (y_k - z_{k+1}), y' - z_{k+1}⟫ ≤ F_{k+1}(y')`. -/
+3. (2.6): `F_k(z_{k+1}) + ⟪(1 / t) • (y_k - z_{k+1}), y' - z_{k+1}⟫ ≤ F_{k+1}(y')`. -/
 theorem lowerApproxModel_step_eq_cond1_to_cond3 [NeZero n] {l rStar : ℕ}
     {A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m)}
     {b : EuclideanSpace ℝ (Fin m)} {C : Matrix.SymmFrobenius (Fin n)}
@@ -796,11 +801,11 @@ theorem lowerApproxModel_step_eq_cond1_to_cond3 [NeZero n] {l rStar : ℕ}
     exact hcut
   exact ⟨hcond1, hcond2, hcond3⟩
 
-/-- Counterexample for Lemma 2 (`lemma:2`, line 547): when `λ_max(Aᵀ z_{k+1} - C) ≤ 0`, the paper
-writes $F_{\mathcal{W}_{4,k+1}}(y) = -b^T y$, whereas only `≥ -b^T y` holds in general whenever
-$\mathcal{W}_{4,k+1}$ contains a nonzero PSD atom. Here on a `Fin 2` SDP satisfying both Slater
-conditions (`as:1`, `as:2`) with `A(X) = X_{00}`, `b = 1`, `C = I`, `W = E_{00}`, `P = [e_0]`,
-`z = 0` (`maxEig (-C) = -1 ≤ 0`), and `y = 2`, we have
+/-- Counterexample for Lemma 4.1 (`jcm_template.tex:547`): when `λ_max(Aᵀ z_{k+1} - C) ≤ 0`, the
+paper writes $F_{\mathcal{W}_{4,k+1}}(y) = -b^T y$, whereas only `≥ -b^T y` holds in general
+whenever $\mathcal{W}_{4,k+1}$ contains a nonzero PSD atom. Here on a `Fin 2` SDP satisfying both
+Slater conditions (Assumptions 1.1–1.2) with `A(X) = X_{00}`, `b = 1`, `C = I`, `W = E_{00}`,
+`P = [e_0]`, `z = 0` (`maxEig (-C) = -1 ≤ 0`), and `y = 2`, we have
 `-⟪b, y⟫_ℝ = -2 < 0 ≤ lowerApproxModel A b C W P 2 y`. -/
 theorem lemma2_neg_eq_counterexample :
     let A0 : Matrix.SymmFrobenius (Fin 2) := Matrix.SymmFrobenius.symmSingle 0 0
@@ -874,16 +879,16 @@ theorem lemma2_neg_eq_counterexample :
     linarith
 
 /-- Concrete `Fin 2` counterexample on a strictly complementary, unique-primal-optimal SDP
-satisfying linear independence of constraints, both Slater conditions (`as:1`, `as:2`), and the
-exact penalty threshold $\rho = 2 > 1 = \sup_{X^\star \in P^\star} \mathrm{Tr}(X^\star)$, showing
-why Lemma 2 (`lemma:2`) requires the unregularized QP (`eq:sub4`, `ξ = 0`) for condition `eq:cond3`
-rather than regularized `eq:sub5` (`ξ > 0`): for `A(X) = X_{00}`, `b = 1`, `C = E_{11}`, consistent
+satisfying linear independence of constraints, both Slater conditions (Assumptions 1.1–1.2), and
+the exact penalty threshold $\rho = 2 > 1 = \sup_{X^\star \in P^\star} \mathrm{Tr}(X^\star)$,
+showing why Lemma 4.1 requires the unregularized QP ((2.13), `ξ = 0`) for condition (2.6) rather
+than regularized (2.14) (`ξ > 0`): for `A(X) = X_{00}`, `b = 1`, `C = E_{11}`, consistent
 `st : BundleState 1 2 1` (`W = E_{00}`, `P = [e_0]`), `ρ = 2`, `t = 1`, `y = 0`, and `ξ = 1`, the
-minimizer of `eq:sub5` on `simplexBall 2 2` is `uReg = (1/3, 1/3)` giving `zReg = 1/3`, unit top
+minimizer of (2.14) on `simplexBall 2 2` is `uReg = (1/3, 1/3)` giving `zReg = 1/3`, unit top
 eigenvector `e_0` of `A.adjoint zReg - C`, and for every aggregation subset `pBar` the updated
 bundle state `st' = st.update A C (uReg 0) (uReg ∘ Fin.succ) pBar (fun _ ↦ e_0)` stays consistent
 and satisfies `F_{k+1}(y) = 0 < 1/9 ≤ F_k(zReg) + ⟪(1/t)(y - zReg), y - zReg⟫`, strictly violating
-`eq:cond3`. -/
+(2.6). -/
 theorem qp_reg_cond3_counterexample :
     let A0 : Matrix.SymmFrobenius (Fin 2) := Matrix.SymmFrobenius.symmSingle 0 0
     let A : Matrix.SymmFrobenius (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 1) := sdpConstraintOp ![A0]
@@ -1147,11 +1152,12 @@ theorem qp_reg_cond3_counterexample :
 
 end Lemma2
 
-/-! ### 3. Rank prediction (Algorithm 4) and random sparse SDP generation (Algorithm 5) -/
+/-! ### 3. Rank prediction (Algorithm 3.2) and random sparse SDP generation (Algorithm 5.1) -/
 
 section Alg4AndAlg5
 
-/-- State of the single-iteration rank prediction procedure (`alg:4`). -/
+/-- State of the single-iteration rank prediction procedure (Algorithm 3.2,
+`jcm_template.tex:445–470`). -/
 structure RankPredState where
   /-- Current prior rank estimate `r`. -/
   rankCur : ℕ
@@ -1175,12 +1181,13 @@ noncomputable def argmaxGapPos (v : ℕ → ℝ) (r : ℕ) : ℕ :=
       (fun a b : Fin r ↦ if gaps b > gaps a then b else a) ⟨0, Nat.pos_of_ne_zero h⟩
     chosen.1 + 1
 
-/-- Single-iteration scalar rank-prediction state and step-size update of Algorithm 4 (`alg:4`),
-tracking `(rankCur, rankPrev, predCount, predCountMax, stepSize, rankStar)` (omitting the
-heuristic bundle-reset assignment in `alg:4` lines 15–16, which carries no theorem in the paper).
-When `predCount ≤ predCountMax`, sets `rk = max (argmaxGapPos σ r) (argmaxGapPos λ r)` and
-increments `predCount` if `rk = rankPrev` (otherwise resets to `0`). When
-`predCount > predCountMax`, halves `stepSize` and freezes `rankStar = rankPrev`. -/
+/-- Single-iteration scalar rank-prediction state and step-size update of Algorithm 3.2
+(`jcm_template.tex:445–470`), tracking `(rankCur, rankPrev, predCount, predCountMax, stepSize,
+rankStar)` (omitting the heuristic bundle-reset assignment in lines 15–16, which carries no
+theorem in the paper). When `predCount ≤ predCountMax`, sets
+`rk = max (argmaxGapPos σ r) (argmaxGapPos λ r)` and increments `predCount` if `rk = rankPrev`
+(otherwise resets to `0`). When `predCount > predCountMax`, halves `stepSize` and freezes
+`rankStar = rankPrev`. -/
 noncomputable def rankPredictStep (st : RankPredState) (σ lam : ℕ → ℝ) : RankPredState :=
   if st.predCount ≤ st.predCountMax then
     let rk := max (argmaxGapPos σ st.rankCur) (argmaxGapPos lam st.rankCur)
@@ -1199,7 +1206,7 @@ theorem rankPredictStep_of_gt {st : RankPredState} (h : st.predCountMax < st.pre
       (rankPredictStep st σ lam).rankStar = st.rankPrev := by
   simp [rankPredictStep, not_le.mpr h]
 
-/-- **Rank-gap recovery (Section 3.3, `alg:4`)**: if the `1`-indexed position `rStar`
+/-- **Rank-gap recovery (Section 3.3, Algorithm 3.2)**: if the `1`-indexed position `rStar`
 (`1 ≤ rStar ≤ r`) achieves a strictly largest gap `v (rStar - 1) - v rStar > v i - v (i + 1)` over
 all other `i ∈ {0, …, r - 1}`, then `argmaxGapPos v r = rStar`. -/
 theorem argmaxGapPos_eq_of_unique_max {v : ℕ → ℝ} {r rStar : ℕ}
@@ -1245,9 +1252,9 @@ theorem argmaxGapPos_eq_of_unique_max {v : ℕ → ℝ} {r rStar : ℕ}
   dsimp only [jStar]
   omega
 
-/-- **Algorithm 5 (`alg:5`) verification**: Given an orthogonal matrix `U` with `U * Uᵀ = 1`
-(split into `U₁ ∈ ℝ^{n×r}` and `U₂ ∈ ℝ^{n×(n-r)}`), diagonal positive definite matrices `Σ₁ ≻ 0`
-and `Σ₂ ≻ 0`, linear constraint operator `A`, and dual vector `yStar`, setting
+/-- **Algorithm 5.1 (`jcm_template.tex:623–635`) verification**: Given an orthogonal matrix `U` with
+`U * Uᵀ = 1` (split into `U₁ ∈ ℝ^{n×r}` and `U₂ ∈ ℝ^{n×(n-r)}`), diagonal positive definite
+matrices `Σ₁ ≻ 0` and `Σ₂ ≻ 0`, linear constraint operator `A`, and dual vector `yStar`, setting
 `XStar = U₁ Σ₁ U₁ᵀ`, `SStar = U₂ Σ₂ U₂ᵀ`, `C = SStar + Aᵀ yStar`, and `b = A XStar` produces
 primal–dual optimal KKT solutions `(XStar, yStar, SStar)` satisfying `rank XStar = r`,
 `rank SStar = n - r`, and strict complementarity `rank XStar + rank SStar = n`. -/

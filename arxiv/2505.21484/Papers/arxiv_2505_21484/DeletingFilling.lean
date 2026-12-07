@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: TOM HUTCHCROFT, NICOLAS MONOD, OMER TAMUZ,
    "A fixed-point theorem for face maps, or deletion-tolerant random finite sets",
-   arXiv:2505.21484v1 (arXiv:2505.21484), https://arxiv.org/abs/2505.21484, DOI:
+   arXiv:2505.21484v2 (arXiv:2505.21484), https://arxiv.org/abs/2505.21484, DOI:
    https://doi.org/10.1017/s0305004126101868. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Mathlib.Topology.Algebra.Order.Field
 
 Formalization of Section 3 (`\label{sec:up-down}`, lines 292--385) of Tom Hutchcroft, Nicolas
 Monod, and Omer Tamuz, *A fixed-point theorem for face maps, or deletion-tolerant random finite
-sets*, `arXiv:2505.21484v1` (`arXiv:2505.21484`; compiled source
+sets*, `arXiv:2505.21484v2` (`arXiv:2505.21484`; compiled source
 `sums.tex`).
 
 We define pin-headed finite subsets `IsPinHeaded` (`PinHeadedSet`) of `ℕ+`, construct the

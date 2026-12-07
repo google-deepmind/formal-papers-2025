@@ -1,5 +1,7 @@
 # $q$-Congruences for Z.-W. Sun's Generalized Polynomials $w_k^{(\alpha)}(x)$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of **Lin-Yue Li** and **Rong-Hua Wang**, *"$q$-Congruences for Z.-W. Sun's generalized polynomials $w_k^{(\alpha)}(x)$"* (`arXiv:2507.04653v1`, submitted 2025-07-07).
 
 All theorems, lemmas, and corollaries proved in the paper — together with the classical background identities recalled in Section 1 and the general $2\beta$-fold product congruence of Theorem 1.7 — are formalized and verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and no additional axioms. Two typographical discrepancies in intermediate formulas (a minus sign in Lemma 2.2 and a missing factor of $2$ in Section 4's reduced congruence) are recorded with compiling counterexamples and repaired proofs in `## Formalization Notes`.

@@ -11,7 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2502_07135.LocalLemmaBridge
+public import Papers.arxiv_2502_07135.MPLEMoments
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Complex.ExponentialBounds
@@ -35,8 +35,9 @@ axioms only:
    invariance, $O(n^{-1/2})$ accuracy after $O(\log(nB))$ steps, and logarithmic step bounds.
 4. **Repaired consistency and algorithmic theorems**: establishes the mean-value consistency lemma
    (`mpleEst_mvt_bound`), Chebyshev $O(n^{-1/2})$ probability bounds, $O(1/n)$ mean squared error
-   (MSE) bounds, fixed-$\varepsilon$ Markov corollaries for both the clamped MPLE and the binary
-   search estimator, and an explicit non-vacuity witness (`thm_algo_bound_nonvacuous`).
+   (MSE) bounds, fixed-$\varepsilon$ Markov corollaries for both the exact unclamped MPLE
+   (`mpleEst`) and the binary search estimator (`binarySearchMPLE`), and an explicit non-vacuity
+   witness (`thm_algo_bound_nonvacuous`).
 
 ## Main declarations
 
@@ -55,20 +56,21 @@ axioms only:
   `Papers.arxiv_2502_07135.thm_algo_bound_eps`,
   `Papers.arxiv_2502_07135.thm_algo_bound_nonvacuous`
 
-## Source correspondence & errata
+## Source correspondence
 
 - `arxiv_sub3.tex`:
-  - `§1.1` (`\label{thm: algo bound}`, `\eqref{eq:k/2 condition}`): `thm_algo_bound_chebyshev`,
+  - `§1.1` (Theorem 1.1 `thm: algo bound`, Eq. (2) `eq:k/2 condition`): `thm_algo_bound_chebyshev`,
     `thm_algo_bound_mse`, `thm_algo_bound_eps`, `thm_algo_bound_nonvacuous`.
-  - `§2.1` (`\label{sec: MPLE}`, `\eqref{eq: derivative F2}`): `mpleGradFast`,
+  - `§2.1` (`sec: MPLE`, Eq. (7) `eq: derivative F2`): `mpleGradFast`,
     `mpleGrad_eq_mpleGradFast`, `binarySearchStep`, `binarySearchMPLE`, `mpleSearchSteps`.
-  - `§2.2` (`\label{thm: consistent}`, `\eqref{eq: GKK bound 1}`, `\eqref{eq: GKK bound 2}`):
+  - `§2.2` (Theorem 2.1 `thm: consistent`, Eq. (10) `eq: GKK bound 1`, Eq. (11) `eq: GKK bound 2`):
     `gkk_first_deriv_second_moment_le`, `gkk_second_deriv_lower_bound`,
     `thm_consistent_chebyshev`, `thm_consistent_mse`, `thm_consistent_eps`.
-- Repairs: `(eq: GKK bound 2)` is restricted to compact $[-2B, 2B]$ with negated derivative
-  $-\partial_\beta^2 F$; `thm: consistent` and `thm: algo bound` are stated in their sound
-  Chebyshev ($1 - \delta - e^{-cn}$) and $O(1/n)$-MSE forms (see `MPLECounterexamples.lean`
-  for counterexamples to the literal unbounded/exponential-tail versions).
+- Repairs: Eq. (11) (`eq: GKK bound 2`) is restricted to compact $[-2B, 2B]$ with negated
+  derivative $-\partial_\beta^2 F$; Theorem 2.1 (`thm: consistent`) and Theorem 1.1
+  (`thm: algo bound`) are stated in their sound Chebyshev ($1 - \delta - e^{-cn}$) and
+  $O(1/n)$-MSE forms (see `MPLECounterexamples.lean` for counterexamples to the literal
+  unbounded/exponential-tail versions).
 -/
 
 public section
@@ -76,300 +78,6 @@ public section
 namespace Papers.arxiv_2502_07135
 
 open Finset BooleanFunction
-
-/-! ### 1. First-Derivative Second-Moment Bound -/
-
-private noncomputable def coordScore {n k : ℕ} (Φ : KSATFormula n k) (β : ℝ)
-    (σ : Fin n → Bool) (i : Fin n) : ℝ :=
-  (if σ i = true then 1 else 0) - mpleGradSummand Φ β σ i
-
-private lemma abs_coordScore_le_one {n k : ℕ} {Φ : KSATFormula n k} {σ : Fin n → Bool}
-    (hσ : Φ.Satisfies σ) (β : ℝ) (i : Fin n) : |coordScore Φ β σ i| ≤ 1 := by
-  have hm := mpleGradSummand_mem_Icc hσ β i
-  have hi : (if σ i = true then (1 : ℝ) else 0) ∈ Set.Icc 0 1 := by
-    split_ifs <;> norm_num
-  rw [coordScore, abs_le]
-  constructor <;> linarith [hm.1, hm.2, hi.1, hi.2]
-
-private lemma coordScore_eq_zero_of_not_isFlippable {n k : ℕ} {Φ : KSATFormula n k}
-    {σ : Fin n → Bool} (hσ : Φ.Satisfies σ) {j : Fin n} (hnf : ¬ Φ.IsFlippable σ j)
-    (β : ℝ) : coordScore Φ β σ j = 0 := by
-  have hself : Φ.Satisfies (Function.update σ j (σ j)) := by
-    rwa [Function.update_eq_self]
-  have hnflip : ¬ Φ.Satisfies (Function.update σ j (!σ j)) := fun h ↦
-    hnf (KSATFormula.isFlippable_iff.mpr ⟨hσ, by rw [flipVar_def]; exact h⟩)
-  rw [coordScore, mpleGradSummand_def]
-  cases h : σ j
-  · rw [h] at hnflip hself
-    simp only [Bool.not_false] at hnflip
-    have ht0 : coordSatInd Φ σ j true = 0 := by
-      rw [coordSatInd_def, ite_eq_right_of_eq_false _ _ (eq_false hnflip)]
-    have hf1 : coordSatInd Φ σ j false = 1 := by
-      rw [coordSatInd_def, ite_eq_left_of_eq_true _ _ (eq_true hself)]
-    rw [ht0, hf1]
-    simp
-  · rw [h] at hnflip hself
-    simp only [Bool.not_true] at hnflip
-    have ht1 : coordSatInd Φ σ j true = 1 := by
-      rw [coordSatInd_def, ite_eq_left_of_eq_true _ _ (eq_true hself)]
-    have hf0 : coordSatInd Φ σ j false = 0 := by
-      rw [coordSatInd_def, ite_eq_right_of_eq_false _ _ (eq_false hnflip)]
-    have hpos : Real.exp β ≠ 0 := (Real.exp_pos β).ne'
-    rw [ht1, hf0, mul_one, add_zero, div_self hpos]
-    simp
-
-private lemma coordScore_of_isFlippable {n k : ℕ} {Φ : KSATFormula n k} {σ : Fin n → Bool}
-    {j : Fin n} (hfl : Φ.IsFlippable σ j) (β : ℝ) :
-    coordScore Φ β σ j =
-      (if σ j = true then 1 else 0) - Real.exp β / (Real.exp β + 1) := by
-  have h1 := (KSATFormula.isFlippable_iff.mp hfl).1
-  have h2 := (KSATFormula.isFlippable_iff.mp hfl).2
-  rw [flipVar_def] at h2
-  have ht : Φ.Satisfies (Function.update σ j true) := by
-    cases h : σ j
-    · rwa [h] at h2
-    · rwa [← h, Function.update_eq_self]
-  have hf : Φ.Satisfies (Function.update σ j false) := by
-    cases h : σ j
-    · rwa [← h, Function.update_eq_self]
-    · rwa [h] at h2
-  rw [coordScore, mpleGradSummand_def, coordSatInd_def, coordSatInd_def,
-    ite_eq_left_of_eq_true _ _ (eq_true ht), ite_eq_left_of_eq_true _ _ (eq_true hf), mul_one]
-
-private lemma evalClause_eq_of_eqOn {n : ℕ} (c : Finset (Literal n)) {τ₁ τ₂ : Fin n → Bool}
-    (h : ∀ v ∈ clauseVars c, τ₁ v = τ₂ v) : evalClause c τ₁ = evalClause c τ₂ := by
-  simp only [evalClause_apply]
-  congr 1
-  exact propext (exists_congr fun l ↦ and_congr_right fun hl ↦ by
-    have hv : l.var ∈ clauseVars c := mem_clauseVars_iff.mpr ⟨l, hl, rfl⟩
-    simp only [Literal.eval_def, h l.var hv])
-
-private lemma coordScore_flipVar_eq_of_not_adj {n k : ℕ} {Φ : KSATFormula n k}
-    {σ : Fin n → Bool} {i j : Fin n} (hji : j ≠ i)
-    (hno : ∀ c ∈ Φ.clauses, ¬ (i ∈ clauseVars c ∧ j ∈ clauseVars c))
-    (hσ : Φ.Satisfies σ) (hσj : Φ.Satisfies (flipVar σ j)) (β : ℝ) :
-    coordScore Φ β (flipVar σ j) i = coordScore Φ β σ i := by
-  have hsat : ∀ b : Bool,
-      Φ.Satisfies (Function.update (flipVar σ j) i b) ↔
-        Φ.Satisfies (Function.update σ i b) := by
-    intro b
-    simp only [KSATFormula.satisfies_iff]
-    refine forall₂_congr fun c hc ↦ ?_
-    by_cases hi : i ∈ clauseVars c
-    · have hj : j ∉ clauseVars c := fun hj' ↦ hno c hc ⟨hi, hj'⟩
-      have heq : evalClause c (Function.update (flipVar σ j) i b) =
-          evalClause c (Function.update σ i b) := by
-        refine evalClause_eq_of_eqOn c fun v hv ↦ ?_
-        by_cases hvi : v = i
-        · subst hvi; simp
-        · have hvj : v ≠ j := fun h ↦ hj (h ▸ hv)
-          rw [Function.update_of_ne hvi, Function.update_of_ne hvi, flipVar_of_ne σ hvj]
-      rw [heq]
-    · have h1 : evalClause c (Function.update (flipVar σ j) i b) = true := by
-        rw [evalClause_eq_of_eqOn c (τ₂ := flipVar σ j) fun v hv ↦
-          Function.update_of_ne (fun h : v = i ↦ hi (h ▸ hv)) _ _]
-        exact KSATFormula.satisfies_iff.mp hσj c hc
-      have h2 : evalClause c (Function.update σ i b) = true := by
-        rw [evalClause_eq_of_eqOn c (τ₂ := σ) fun v hv ↦
-          Function.update_of_ne (fun h : v = i ↦ hi (h ▸ hv)) _ _]
-        exact KSATFormula.satisfies_iff.mp hσ c hc
-      simp [h1, h2]
-  have hflip_i : (flipVar σ j) i = σ i := flipVar_of_ne σ hji.symm
-  have hct : coordSatInd Φ (flipVar σ j) i true = coordSatInd Φ σ i true := by
-    rw [coordSatInd_def, coordSatInd_def]
-    exact if_congr (hsat true) rfl rfl
-  have hcf : coordSatInd Φ (flipVar σ j) i false = coordSatInd Φ σ i false := by
-    rw [coordSatInd_def, coordSatInd_def]
-    exact if_congr (hsat false) rfl rfl
-  rw [coordScore, coordScore, hflip_i, mpleGradSummand_def, mpleGradSummand_def, hct, hcf]
-
-private lemma trueCount_flipVar_of_eq_true {n : ℕ} {σ : Fin n → Bool} {j : Fin n}
-    (hj : σ j = true) : trueCount σ = trueCount (flipVar σ j) + 1 := by
-  rw [trueCount_def, trueCount_def]
-  have hjmem : j ∉ Finset.univ.filter (fun v : Fin n ↦ flipVar σ j v = true) := by
-    simp [hj]
-  have heq : Finset.univ.filter (fun v : Fin n ↦ σ v = true) =
-      insert j (Finset.univ.filter (fun v : Fin n ↦ flipVar σ j v = true)) := by
-    ext v
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert]
-    by_cases hv : v = j
-    · subst hv; simp [hj]
-    · simp [hv]
-  rw [heq, Finset.card_insert_of_notMem hjmem]
-
-private lemma gibbsExpectation_coordScore_mul_eq_zero {n k : ℕ} (Φ : KSATFormula n k) (β : ℝ)
-    {i j : Fin n} (hji : j ≠ i)
-    (hno : ∀ c ∈ Φ.clauses, ¬ (i ∈ clauseVars c ∧ j ∈ clauseVars c)) :
-    gibbsExpectation Φ β (fun σ ↦ coordScore Φ β σ i * coordScore Φ β σ j) = 0 := by
-  let F : (Fin n → Bool) → ℝ := fun σ ↦
-    gibbsProb Φ β σ * (coordScore Φ β σ i * coordScore Φ β σ j)
-  have hpair : ∀ σ : Fin n → Bool, F σ + F (flipVar σ j) = 0 := by
-    intro σ
-    by_cases h1 : Φ.Satisfies σ <;> by_cases h2 : Φ.Satisfies (flipVar σ j)
-    · have hpair_sat : ∀ τ : Fin n → Bool, Φ.Satisfies τ → Φ.Satisfies (flipVar τ j) →
-          τ j = true → F τ + F (flipVar τ j) = 0 := by
-        intro τ hτ hτj hτjt
-        have hfl1 : Φ.IsFlippable τ j := KSATFormula.isFlippable_iff.mpr ⟨hτ, hτj⟩
-        have hfl2 : Φ.IsFlippable (flipVar τ j) j :=
-          KSATFormula.isFlippable_iff.mpr ⟨hτj, by rw [flipVar_flipVar]; exact hτ⟩
-        have hci : coordScore Φ β (flipVar τ j) i = coordScore Φ β τ i :=
-          coordScore_flipVar_eq_of_not_adj hji hno hτ hτj β
-        have hcj1 : coordScore Φ β τ j = 1 / (Real.exp β + 1) := by
-          rw [coordScore_of_isFlippable hfl1 β, hτjt]
-          simp only [↓reduceIte]
-          have hden : Real.exp β + 1 ≠ 0 := by positivity
-          field_simp [hden]
-          ring
-        have hcj2 : coordScore Φ β (flipVar τ j) j = -(Real.exp β / (Real.exp β + 1)) := by
-          rw [coordScore_of_isFlippable hfl2 β, flipVar_same, hτjt]
-          simp
-        have hwt : gibbsWeight β τ = Real.exp β * gibbsWeight β (flipVar τ j) := by
-          rw [gibbsWeight_def, gibbsWeight_def, trueCount_flipVar_of_eq_true hτjt, Nat.cast_add,
-            Nat.cast_one, mul_add, mul_one, Real.exp_add, mul_comm (Real.exp β)]
-        have hp : gibbsProb Φ β τ = Real.exp β * gibbsProb Φ β (flipVar τ j) := by
-          rw [gibbsProb_of_satisfies hτ, gibbsProb_of_satisfies hτj, hwt, mul_div_assoc]
-        dsimp only [F]
-        rw [hci, hp, hcj1, hcj2]
-        have hden : Real.exp β + 1 ≠ 0 := by positivity
-        field_simp [hden]
-        ring
-      cases hjt : σ j
-      · have hτj : (flipVar σ j) j = true := by rw [flipVar_same, hjt]; rfl
-        have hsum := hpair_sat (flipVar σ j) h2 (by rw [flipVar_flipVar]; exact h1) hτj
-        rw [flipVar_flipVar, add_comm] at hsum
-        exact hsum
-      · exact hpair_sat σ h1 h2 hjt
-    · have hnf : ¬ Φ.IsFlippable σ j := fun h ↦ h2 (KSATFormula.isFlippable_iff.mp h).2
-      dsimp only [F]
-      rw [coordScore_eq_zero_of_not_isFlippable h1 hnf β, gibbsProb_of_not_satisfies h2]
-      simp
-    · have hnf : ¬ Φ.IsFlippable (flipVar σ j) j := fun h ↦
-        h1 (by simpa [flipVar_flipVar] using (KSATFormula.isFlippable_iff.mp h).2)
-      dsimp only [F]
-      rw [gibbsProb_of_not_satisfies h1, coordScore_eq_zero_of_not_isFlippable h2 hnf β]
-      simp
-    · dsimp only [F]
-      rw [gibbsProb_of_not_satisfies h1, gibbsProb_of_not_satisfies h2]
-      simp
-  have heq : ∑ σ : Fin n → Bool, F (flipVar σ j) = ∑ σ : Fin n → Bool, F σ :=
-    Finset.sum_equiv
-      ⟨fun σ ↦ flipVar σ j, fun σ ↦ flipVar σ j,
-        fun σ ↦ flipVar_flipVar σ j, fun σ ↦ flipVar_flipVar σ j⟩
-      (fun _ ↦ by simp) (fun _ _ ↦ rfl)
-  have htwo : 2 * ∑ σ : Fin n → Bool, F σ = 0 := by
-    calc 2 * ∑ σ : Fin n → Bool, F σ
-      _ = ∑ σ : Fin n → Bool, F σ + ∑ σ : Fin n → Bool, F (flipVar σ j) := by linarith
-      _ = ∑ σ : Fin n → Bool, (F σ + F (flipVar σ j)) := by rw [Finset.sum_add_distrib]
-      _ = 0 := Finset.sum_eq_zero fun σ _ ↦ hpair σ
-  rw [gibbsExpectation_def]
-  change ∑ σ : Fin n → Bool, F σ = 0
-  linarith
-
-private lemma card_insert_nbrVars_le {n k d : ℕ} {Φ : KSATFormula n k} (hΦ : Φ.InClass d)
-    (i : Fin n) : (insert i (nbrVars Φ i)).card ≤ (k - 1) * d + 1 := by
-  have hsub : nbrVars Φ i ⊆ (Φ.clauses.filter (fun c ↦ i ∈ clauseVars c)).biUnion
-      (fun c ↦ clauseVars c \ {i}) := fun w hw ↦ by
-    obtain ⟨hne, c, hc, hv, hw'⟩ := mem_nbrVars_iff.mp hw
-    exact Finset.mem_biUnion.mpr ⟨c, Finset.mem_filter.mpr ⟨hc, hv⟩,
-      Finset.mem_sdiff.mpr ⟨hw', Finset.notMem_singleton.mpr hne⟩⟩
-  have hnbr : (nbrVars Φ i).card ≤ d * (k - 1) := by
-    refine (Finset.card_le_card hsub).trans (Finset.card_biUnion_le.trans ?_)
-    refine (Finset.sum_le_sum (g := fun _ ↦ k - 1) fun c hc ↦ ?_).trans ?_
-    · rw [Finset.mem_filter] at hc
-      rw [Finset.sdiff_singleton_eq_erase, Finset.card_erase_of_mem hc.2,
-        Φ.card_clauseVars_eq hc.1]
-    · rw [Finset.sum_const, smul_eq_mul, ← Φ.varDegree_def]
-      exact Nat.mul_le_mul_right _ (KSATFormula.inClass_iff.mp hΦ i)
-  have hle : (insert i (nbrVars Φ i)).card ≤ (nbrVars Φ i).card + 1 :=
-    Finset.card_insert_le _ _
-  rw [mul_comm d (k - 1)] at hnbr
-  omega
-
-/-- Uniform linear upper bound on the second moment of the first derivative of the
-log-pseudo-likelihood function for any $d, k \ge 1$ and $\beta \in \mathbb{R}$. -/
-theorem gkk_first_deriv_second_moment_le {n k d : ℕ} (hd : 1 ≤ d) (hk : 1 ≤ k)
-    {Φ : KSATFormula n k} (hΦ : Φ.InClass d) (β : ℝ) :
-    gibbsExpectation Φ β (fun σ ↦ (mpleGrad Φ β σ) ^ 2) ≤ (k : ℝ) * (d : ℝ) * (n : ℝ) := by
-  have hsq : ∀ σ : Fin n → Bool,
-      (mpleGrad Φ β σ) ^ 2 =
-        ∑ i : Fin n, ∑ j : Fin n, coordScore Φ β σ i * coordScore Φ β σ j := by
-    intro σ
-    rw [mpleGrad_eq_sum]
-    change (∑ i : Fin n, coordScore Φ β σ i) ^ 2 = _
-    rw [sq, Finset.sum_mul_sum]
-  have hE : gibbsExpectation Φ β (fun σ ↦ (mpleGrad Φ β σ) ^ 2) =
-      ∑ i : Fin n, ∑ j : Fin n,
-        gibbsExpectation Φ β (fun σ ↦ coordScore Φ β σ i * coordScore Φ β σ j) := by
-    simp_rw [gibbsExpectation_def, hsq, Finset.mul_sum]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [Finset.sum_comm]
-  rw [hE]
-  have hpair_le : ∀ i j : Fin n,
-      gibbsExpectation Φ β (fun σ ↦ coordScore Φ β σ i * coordScore Φ β σ j) ≤ 1 := by
-    intro i j
-    by_cases hSat : Φ.IsSatisfiable
-    · rw [gibbsExpectation_def, ← sum_gibbsProb_eq_one hSat β]
-      refine Finset.sum_le_sum fun σ _ ↦ ?_
-      by_cases hσ : Φ.Satisfies σ
-      · have hmul : coordScore Φ β σ i * coordScore Φ β σ j ≤ 1 := by
-          have h1 := abs_coordScore_le_one hσ β i
-          have h2 := abs_coordScore_le_one hσ β j
-          calc coordScore Φ β σ i * coordScore Φ β σ j
-            _ ≤ |coordScore Φ β σ i * coordScore Φ β σ j| := le_abs_self _
-            _ = |coordScore Φ β σ i| * |coordScore Φ β σ j| := abs_mul _ _
-            _ ≤ 1 * 1 := mul_le_mul h1 h2 (abs_nonneg _) zero_le_one
-            _ = 1 := one_mul 1
-        simpa only [mul_one] using mul_le_mul_of_nonneg_left hmul (gibbsProb_nonneg Φ β σ)
-      · rw [gibbsProb_of_not_satisfies hσ, zero_mul]
-    · have hzero : gibbsExpectation Φ β (fun σ ↦ coordScore Φ β σ i * coordScore Φ β σ j) = 0 := by
-        rw [gibbsExpectation_def]
-        refine Finset.sum_eq_zero fun σ _ ↦ ?_
-        have hns : ¬ Φ.Satisfies σ := fun h ↦ hSat (KSATFormula.isSatisfiable_iff.mpr ⟨σ, h⟩)
-        rw [gibbsProb_of_not_satisfies hns, zero_mul]
-      linarith
-  have hrow : ∀ i : Fin n,
-      (∑ j : Fin n, gibbsExpectation Φ β (fun σ ↦ coordScore Φ β σ i * coordScore Φ β σ j)) ≤
-        (k : ℝ) * (d : ℝ) := by
-    intro i
-    have hsplit : (∑ j : Fin n,
-          gibbsExpectation Φ β (fun σ ↦ coordScore Φ β σ i * coordScore Φ β σ j)) =
-        ∑ j ∈ insert i (nbrVars Φ i),
-          gibbsExpectation Φ β (fun σ ↦ coordScore Φ β σ i * coordScore Φ β σ j) := by
-      rw [← Finset.sum_filter_add_sum_filter_not (Finset.univ : Finset (Fin n))
-        (fun j ↦ j ∈ insert i (nbrVars Φ i))]
-      have hzero : (∑ j ∈ Finset.univ.filter (fun j ↦ ¬ j ∈ insert i (nbrVars Φ i)),
-          gibbsExpectation Φ β (fun σ ↦ coordScore Φ β σ i * coordScore Φ β σ j)) = 0 := by
-        refine Finset.sum_eq_zero fun j hj ↦ ?_
-        rw [Finset.mem_filter, Finset.mem_insert, mem_nbrVars_iff] at hj
-        push Not at hj
-        have hji : j ≠ i := hj.2.1
-        have hno : ∀ c ∈ Φ.clauses, ¬ (i ∈ clauseVars c ∧ j ∈ clauseVars c) :=
-          fun c hc ⟨hi, hjc⟩ ↦ hj.2.2 hji c hc hi hjc
-        exact gibbsExpectation_coordScore_mul_eq_zero Φ β hji hno
-      have hfilt : Finset.univ.filter (fun j : Fin n ↦ j ∈ insert i (nbrVars Φ i)) =
-          insert i (nbrVars Φ i) := by
-        ext j; simp
-      rw [hzero, add_zero, hfilt]
-    rw [hsplit]
-    have hcard : (insert i (nbrVars Φ i)).card ≤ k * d := by
-      have hle := card_insert_nbrVars_le hΦ i
-      have hkd : (k - 1) * d + 1 ≤ k * d := by
-        nth_rw 2 [← Nat.sub_add_cancel hk]
-        rw [Nat.add_mul, Nat.one_mul]
-        omega
-      exact hle.trans hkd
-    calc ∑ j ∈ insert i (nbrVars Φ i),
-          gibbsExpectation Φ β (fun σ ↦ coordScore Φ β σ i * coordScore Φ β σ j)
-      _ ≤ ∑ _j ∈ insert i (nbrVars Φ i), (1 : ℝ) :=
-        Finset.sum_le_sum fun j _ ↦ hpair_le i j
-      _ = ((insert i (nbrVars Φ i)).card : ℝ) := by simp
-      _ ≤ (k : ℝ) * (d : ℝ) := by exact_mod_cast hcard
-  calc ∑ i : Fin n, ∑ j : Fin n,
-        gibbsExpectation Φ β (fun σ ↦ coordScore Φ β σ i * coordScore Φ β σ j)
-    _ ≤ ∑ _i : Fin n, (k : ℝ) * (d : ℝ) := Finset.sum_le_sum fun i _ ↦ hrow i
-    _ = (k : ℝ) * (d : ℝ) * (n : ℝ) := by
-        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; ring
 
 /-! ### 2. Repaired Second-Derivative Lower Bound -/
 
@@ -459,6 +167,15 @@ lemma binarySearchMPLE_zero {n k : ℕ} (Φ : KSATFormula n k) (B : ℝ) (σ : F
   rw [binarySearchMPLE_def]
   simp
 
+/-- Exact interval-halving iteration count `Nat.clog 2 (Nat.ceil (2 * B * Real.sqrt n))`
+before the stopping condition `hi - lo ≤ 2 / Real.sqrt n` holds. -/
+noncomputable def mpleStopSteps (B : ℝ) (n : ℕ) : ℕ :=
+  Nat.clog 2 (Nat.ceil (2 * B * Real.sqrt n))
+
+/-- Definitional unfolding of `mpleStopSteps`. -/
+lemma mpleStopSteps_def (B : ℝ) (n : ℕ) :
+    mpleStopSteps B n = Nat.clog 2 (Nat.ceil (2 * B * Real.sqrt n)) := by rfl
+
 /-- Number of binary search iterations sufficient for $n^{-1/2}$ precision on `[-2 * B, 2 * B]`. -/
 noncomputable def mpleSearchSteps (B : ℝ) (n : ℕ) : ℕ :=
   Nat.clog 2 (Nat.ceil (2 * B * Real.sqrt n) + 1)
@@ -467,7 +184,14 @@ noncomputable def mpleSearchSteps (B : ℝ) (n : ℕ) : ℕ :=
 lemma mpleSearchSteps_def (B : ℝ) (n : ℕ) :
     mpleSearchSteps B n = Nat.clog 2 (Nat.ceil (2 * B * Real.sqrt n) + 1) := by rfl
 
-private lemma binarySearchStep_invariant (nT nF : ℕ) {B : ℝ} (hB : 0 ≤ B) (N : ℕ) :
+/-- `mpleStopSteps B n` is at most `mpleSearchSteps B n`. -/
+lemma mpleStopSteps_le_mpleSearchSteps (B : ℝ) (n : ℕ) :
+    mpleStopSteps B n ≤ mpleSearchSteps B n :=
+  Nat.clog_mono_right 2 (Nat.le_succ _)
+
+/-- Loop invariant for `binarySearchStep`: after `N` steps from `(-2 * B, 2 * B)`, the interval
+stays within `[-2 * B, 2 * B]` and has width `4 * B / 2 ^ N`. -/
+lemma binarySearchStep_invariant (nT nF : ℕ) {B : ℝ} (hB : 0 ≤ B) (N : ℕ) :
     let p := Nat.iterate (binarySearchStep nT nF) N (-2 * B, 2 * B)
     (-2 * B ≤ p.1) ∧ p.1 ≤ p.2 ∧ p.2 ≤ 2 * B ∧ p.2 - p.1 = (4 * B) / (2 : ℝ) ^ N := by
   induction N with
@@ -635,6 +359,41 @@ theorem mpleSearchSteps_le_logb_mul {B : ℝ} {n : ℕ} (hB : 0 ≤ B) (hn : 1 �
               Real.logb_pow, Real.logb_self_eq_one (by norm_num)]; norm_num
           linarith
   exact (mpleSearchSteps_le_logb hB n).trans (by linarith)
+
+/-- Evaluating `binarySearchMPLE` for `mpleStopSteps B n` steps yields an error of at most
+`1 / Real.sqrt n` relative to `mpleEst Φ σ`. -/
+theorem abs_binarySearchMPLE_mpleStopSteps_sub_mpleEst_le {n k : ℕ} {Φ : KSATFormula n k}
+    {σ : Fin n → Bool} (hσ : Φ.Satisfies σ) (hu : HasUniqueMPLE Φ σ)
+    {B : ℝ} (hB : |mpleEst Φ σ| ≤ 2 * B) (hn : 1 ≤ n) :
+    |binarySearchMPLE Φ B (mpleStopSteps B n) σ - mpleEst Φ σ| ≤ 1 / Real.sqrt n := by
+  have hB0 : 0 ≤ B := by linarith [abs_nonneg (mpleEst Φ σ)]
+  have hpow : 2 * B * Real.sqrt n ≤ (2 : ℝ) ^ mpleStopSteps B n := by
+    have hnat : Nat.ceil (2 * B * Real.sqrt n) ≤ 2 ^ mpleStopSteps B n := by
+      rw [mpleStopSteps_def]
+      exact Nat.le_pow_clog (by decide) _
+    have h1 : 2 * B * Real.sqrt n ≤ (Nat.ceil (2 * B * Real.sqrt n) : ℝ) :=
+      Nat.le_ceil _
+    have h2 : (Nat.ceil (2 * B * Real.sqrt n) : ℝ) ≤ (2 : ℝ) ^ mpleStopSteps B n := by
+      exact_mod_cast hnat
+    exact h1.trans h2
+  have hsqn : 0 < Real.sqrt n := Real.sqrt_pos.mpr (by exact_mod_cast hn)
+  have hdiv : (2 * B) / (2 : ℝ) ^ mpleStopSteps B n ≤ 1 / Real.sqrt n := by
+    rw [div_le_div_iff₀ (by positivity) hsqn]
+    linarith [hpow]
+  exact (abs_binarySearchMPLE_sub_mpleEst_le hσ hu hB (mpleStopSteps B n)).trans hdiv
+
+/-- Logarithmic upper bound on `mpleStopSteps B n` for all `0 ≤ B` and `n : ℕ`. -/
+theorem mpleStopSteps_le_logb {B : ℝ} (hB : 0 ≤ B) (n : ℕ) :
+    (mpleStopSteps B n : ℝ) ≤ Real.logb 2 (2 * B * Real.sqrt n + 2) + 1 :=
+  (Nat.cast_le.mpr (mpleStopSteps_le_mpleSearchSteps B n)).trans (mpleSearchSteps_le_logb hB n)
+
+/-- Logarithmic upper bound `Real.logb 2 (n * B) + 3` on `mpleStopSteps B n` whenever
+`1 ≤ n` and `1 ≤ (n : ℝ) * B`. -/
+theorem mpleStopSteps_le_logb_mul {B : ℝ} {n : ℕ} (hB : 0 ≤ B) (hn : 1 ≤ n)
+    (hBn : 1 ≤ (n : ℝ) * B) :
+    (mpleStopSteps B n : ℝ) ≤ Real.logb 2 ((n : ℝ) * B) + 3 :=
+  (Nat.cast_le.mpr (mpleStopSteps_le_mpleSearchSteps B n)).trans
+    (mpleSearchSteps_le_logb_mul hB hn hBn)
 
 /-! ### 4. Mean-Value Consistency Lemma, Chebyshev & MSE Bounds, and Non-Vacuity -/
 
@@ -1198,56 +957,242 @@ theorem thm_consistent_chebyshev {k d : ℕ} (βstar : ℝ) (hd : 3 ≤ d) (hk :
         linarith
       exact (by linarith : 1 - δ - Real.exp (-c * n) ≤ 0).trans (gibbsEventProb_nonneg _ _ _)
 
-/-- Repaired MSE bound for the clamped MPLE: under `(eq:k/2 condition 2)`, there exists `C > 0`
-independent of `n` and `Φ` such that `E[(clampedMPLE Φ (|β*| + 1) σ - β*)^2] ≤ C / n`. -/
+private lemma abs_mpleEst_le_log {n k : ℕ} (Φ : KSATFormula n k) (hn : 1 ≤ n)
+    (σ : Fin n → Bool) : |mpleEst Φ σ| ≤ Real.log n := by
+  rw [mpleEst_def]
+  split_ifs with h
+  · have ht1 : (1 : ℝ) ≤ flippableTrueCount Φ σ := by exact_mod_cast h.1
+    have hf1 : (1 : ℝ) ≤ flippableFalseCount Φ σ := by exact_mod_cast h.2
+    have htn : (flippableTrueCount Φ σ : ℝ) ≤ n := by
+      exact_mod_cast (by
+        have := flippableTrueCount_add_flippableFalseCount Φ σ
+        have := flippableCount_le Φ σ; omega : flippableTrueCount Φ σ ≤ n)
+    have hfn : (flippableFalseCount Φ σ : ℝ) ≤ n := by
+      exact_mod_cast (by
+        have := flippableTrueCount_add_flippableFalseCount Φ σ
+        have := flippableCount_le Φ σ; omega : flippableFalseCount Φ σ ≤ n)
+    have hn_pos : (0 : ℝ) < n := by exact_mod_cast hn
+    have hlo : (1 : ℝ) / n ≤ (flippableTrueCount Φ σ : ℝ) / (flippableFalseCount Φ σ : ℝ) :=
+      div_le_div₀ (by positivity) ht1 (by positivity) hfn
+    have hhi : (flippableTrueCount Φ σ : ℝ) / (flippableFalseCount Φ σ : ℝ) ≤ n :=
+      (div_le_iff₀ (by positivity)).mpr (htn.trans (le_mul_of_one_le_right hn_pos.le hf1))
+    rw [abs_le]
+    refine ⟨?_, Real.log_le_log (by positivity) hhi⟩
+    have hlog := Real.log_le_log (by positivity) hlo
+    rw [one_div, Real.log_inv] at hlog
+    exact hlog
+  · rw [abs_zero]
+    exact Real.log_nonneg (by exact_mod_cast hn)
+
+private lemma abs_mpleEst_le_two_mul_sqrt {n k : ℕ} (Φ : KSATFormula n k) (hn : 1 ≤ n)
+    (σ : Fin n → Bool) : |mpleEst Φ σ| ≤ 2 * Real.sqrt n := by
+  have h1 : Real.log n ≤ 2 * Real.sqrt n := by
+    have hsq : 0 < Real.sqrt n := Real.sqrt_pos.mpr (by exact_mod_cast hn)
+    have heq : Real.log (n : ℝ) = 2 * Real.log (Real.sqrt n) := by
+      rw [Real.log_sqrt (Nat.cast_nonneg n)]; ring
+    linarith [Real.log_le_sub_one_of_pos hsq]
+  exact (abs_mpleEst_le_log Φ hn σ).trans h1
+
+private lemma abs_mpleEst_le_nat {n k : ℕ} (Φ : KSATFormula n k) (hn : 1 ≤ n)
+    (σ : Fin n → Bool) : |mpleEst Φ σ| ≤ (n : ℝ) :=
+  (abs_mpleEst_le_log Φ hn σ).trans
+    (by linarith [Real.log_le_sub_one_of_pos (by exact_mod_cast hn : (0 : ℝ) < n)])
+
+/-- Repaired MSE bound for the exact MPLE: under `(eq:k/2 condition 2)`, there exists `C > 0`
+independent of `n` and `Φ` such that `E[(mpleEst Φ σ - β*)^2] ≤ C / n`. -/
 theorem thm_consistent_mse {k d : ℕ} (βstar : ℝ) (hd : 3 ≤ d) (hk : 3 ≤ k)
     (hcond : (d : ℝ) ≤ (1 / (Real.exp 3 * Real.sqrt k)) *
       (1 + Real.exp (-|βstar|)) ^ ((k : ℝ) / 2)) :
     ∃ C > 0, ∀ {n : ℕ}, 1 ≤ n → ∀ (Φ : KSATFormula n k), Φ.InClass d →
       gibbsExpectation Φ βstar
-        (fun σ ↦ (clampedMPLE Φ (|βstar| + 1) σ - βstar) ^ 2) ≤ C / (n : ℝ) := by
+        (fun σ ↦ (mpleEst Φ σ - βstar) ^ 2) ≤ C / (n : ℝ) := by
   set B : ℝ := |βstar| + 1
   have hB : 0 < B := by dsimp [B]; positivity
   have hβ : |βstar| ≤ B := by dsimp [B]; linarith
   have hκpos : 0 < kappaBound B := kappaBound_pos B
   have hc₀pos : 0 < flipDensityConst d k := flipDensityConst_pos (by omega) (by omega)
   have hcpos : 0 < flipTailConst d k := flipTailConst_pos (by omega) (by omega)
-  set C : ℝ := 2 * (0 : ℝ) ^ 2 +
-    9 * (k : ℝ) * d / (kappaBound B * flipDensityConst d k) ^ 2 + 9 * B ^ 2 / flipTailConst d k
-  have hC : 0 < C := by dsimp [C]; positivity
+  set C₄ : ℝ := 3 * ((k : ℝ) * d) ^ 2 + 4 * ((k : ℝ) * d) ^ 3
+  set C : ℝ :=
+    (k : ℝ) * d / (kappaBound B * flipDensityConst d k) ^ 2 +
+      (8 + 2 * βstar ^ 2) * C₄ / (kappaBound B * flipDensityConst d k * B) ^ 4 +
+      27 * (2 + 2 * βstar ^ 2) / flipTailConst d k ^ 3
+  have hC : 0 < C := by dsimp [C, C₄]; positivity
   refine ⟨C, hC, fun {n} hn Φ hΦ ↦ ?_⟩
-  refine estimator_mse_core hd hk hB hβ hcond hΦ hn (clampedMPLE Φ B) (fun σ ↦ ?_)
-    (fun σ _ _ hb ↦ by rw [clampedMPLE_eq_of_abs_le hb, sub_self, abs_zero, zero_div])
-  have hmem := clampedMPLE_mem_Icc Φ hB.le σ
-  rw [abs_le]
-  exact ⟨by linarith [hmem.1, (abs_le.mp hβ).2], by linarith [hmem.2, (abs_le.mp hβ).1]⟩
+  have hn_pos : (0 : ℝ) < n := by exact_mod_cast hn
+  have hsat := lem_flippable_sat βstar hd hk hcond hΦ
+  let G₂ : Set (Fin n → Bool) :=
+    {σ | Φ.Satisfies σ ∧ flipDensityConst d k * (n : ℝ) ≤ (flippableCount Φ σ : ℝ)}
+  have hpt : ∀ σ : Fin n → Bool,
+      (mpleEst Φ σ - βstar) ^ 2 ≤
+        (mpleGrad Φ βstar σ) ^ 2 / (kappaBound B * flipDensityConst d k * (n : ℝ)) ^ 2 +
+          (8 + 2 * βstar ^ 2) * (n : ℝ) * (mpleGrad Φ βstar σ) ^ 4 /
+            (kappaBound B * flipDensityConst d k * B * (n : ℝ)) ^ 4 +
+          if σ ∈ G₂ then 0 else (2 + 2 * βstar ^ 2) * (n : ℝ) ^ 2 := by
+    intro σ
+    have hnn1 : 0 ≤ (mpleGrad Φ βstar σ) ^ 2 /
+        (kappaBound B * flipDensityConst d k * (n : ℝ)) ^ 2 := by positivity
+    have hnn2 : 0 ≤ (8 + 2 * βstar ^ 2) * (n : ℝ) * (mpleGrad Φ βstar σ) ^ 4 /
+        (kappaBound B * flipDensityConst d k * B * (n : ℝ)) ^ 4 := by positivity
+    by_cases hσ : σ ∈ G₂
+    · rw [ite_eq_left_of_eq_true _ _ (eq_true hσ), add_zero]
+      rcases Set.mem_ofPred_eq.mp hσ with ⟨hsatσ, hfl⟩
+      by_cases hg : |mpleGrad Φ βstar σ| < kappaBound B * (flippableCount Φ σ : ℝ) * B
+      · have hmvt := mpleEst_mvt_bound hsatσ hβ hB hc₀pos hn hfl
+          (by rw [← kappaBound_def]; exact hg)
+        rw [← kappaBound_def] at hmvt
+        have hsq : (mpleEst Φ σ - βstar) ^ 2 ≤
+            (mpleGrad Φ βstar σ) ^ 2 / (kappaBound B * flipDensityConst d k * (n : ℝ)) ^ 2 := by
+          rw [← sq_abs (mpleEst Φ σ - βstar), ← sq_abs (mpleGrad Φ βstar σ), ← div_pow]
+          exact pow_le_pow_left₀ (abs_nonneg _) hmvt.2.2 2
+        linarith
+      · push Not at hg
+        have h1 : kappaBound B * flipDensityConst d k * B * (n : ℝ) ≤ |mpleGrad Φ βstar σ| := by
+          have : kappaBound B * (flipDensityConst d k * (n : ℝ)) * B ≤
+              kappaBound B * (flippableCount Φ σ : ℝ) * B :=
+            mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hfl hκpos.le) hB.le
+          linarith
+        have h4 : 1 ≤ (mpleGrad Φ βstar σ) ^ 4 /
+            (kappaBound B * flipDensityConst d k * B * (n : ℝ)) ^ 4 := by
+          rw [one_le_div (by positivity)]
+          have hpow := pow_le_pow_left₀ (by positivity) h1 4
+          simpa only [show (4 : ℕ) = 2 * 2 by rfl, pow_mul, sq_abs] using hpow
+        have hm2 : (mpleEst Φ σ - βstar) ^ 2 ≤ (8 + 2 * βstar ^ 2) * (n : ℝ) := by
+          have htri : |mpleEst Φ σ - βstar| ≤ 2 * Real.sqrt n + |βstar| :=
+            (abs_sub _ _).trans (add_le_add (abs_mpleEst_le_two_mul_sqrt Φ hn σ) le_rfl)
+          have hsq := (sq_abs (mpleEst Φ σ - βstar)).symm.trans_le
+            (pow_le_pow_left₀ (abs_nonneg _) htri 2)
+          have h2ab : (2 * Real.sqrt n + |βstar|) ^ 2 ≤
+              2 * (2 * Real.sqrt n) ^ 2 + 2 * βstar ^ 2 := by
+            linarith [sq_nonneg (2 * Real.sqrt n - |βstar|), sq_abs βstar]
+          have hsqn : (2 * Real.sqrt n) ^ 2 = 4 * (n : ℝ) := by
+            rw [mul_pow, Real.sq_sqrt hn_pos.le]; norm_num
+          have h1n : (1 : ℝ) ≤ n := by exact_mod_cast hn
+          nlinarith [sq_nonneg βstar]
+        have hmul := mul_le_mul_of_nonneg_left h4 (by positivity : 0 ≤ (8 + 2 * βstar ^ 2) * n)
+        rw [mul_one, mul_div_assoc'] at hmul
+        linarith [hm2.trans hmul]
+    · rw [ite_eq_right_of_eq_false _ _ (eq_false hσ)]
+      have hm2 : (mpleEst Φ σ - βstar) ^ 2 ≤ (2 + 2 * βstar ^ 2) * (n : ℝ) ^ 2 := by
+        have htri : |mpleEst Φ σ - βstar| ≤ (n : ℝ) + |βstar| :=
+          (abs_sub _ _).trans (add_le_add (abs_mpleEst_le_nat Φ hn σ) le_rfl)
+        have hsq := (sq_abs (mpleEst Φ σ - βstar)).symm.trans_le
+          (pow_le_pow_left₀ (abs_nonneg _) htri 2)
+        have h2ab : ((n : ℝ) + |βstar|) ^ 2 ≤ 2 * (n : ℝ) ^ 2 + 2 * βstar ^ 2 := by
+          linarith [sq_nonneg ((n : ℝ) - |βstar|), sq_abs βstar]
+        have h1n : (1 : ℝ) ≤ (n : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast hn)
+        nlinarith [sq_nonneg βstar]
+      linarith
+  have hE_le := gibbsExpectation_le_gibbsExpectation (Φ := Φ) (β := βstar) hpt
+  rw [gibbsExpectation_add, gibbsExpectation_add] at hE_le
+  have h2m : gibbsExpectation Φ βstar (fun σ ↦ (mpleGrad Φ βstar σ) ^ 2 /
+        (kappaBound B * flipDensityConst d k * (n : ℝ)) ^ 2) ≤
+      (k : ℝ) * d / (kappaBound B * flipDensityConst d k) ^ 2 / (n : ℝ) := by
+    have heq : ∀ σ, gibbsProb Φ βstar σ *
+        ((mpleGrad Φ βstar σ) ^ 2 / (kappaBound B * flipDensityConst d k * (n : ℝ)) ^ 2) =
+        (1 / (kappaBound B * flipDensityConst d k * (n : ℝ)) ^ 2) *
+          (gibbsProb Φ βstar σ * (mpleGrad Φ βstar σ) ^ 2) := fun σ ↦ by ring
+    rw [gibbsExpectation_def]; simp_rw [heq, ← Finset.mul_sum, ← gibbsExpectation_def]
+    have hmul := mul_le_mul_of_nonneg_left
+      (gkk_first_deriv_second_moment_le (by omega) (by omega) hΦ βstar)
+      (by positivity : 0 ≤ 1 / (kappaBound B * flipDensityConst d k * (n : ℝ)) ^ 2)
+    refine hmul.trans_eq ?_; field_simp [hκpos.ne', hc₀pos.ne', hn_pos.ne']
+  have h4m : gibbsExpectation Φ βstar (fun σ ↦ (8 + 2 * βstar ^ 2) * (n : ℝ) *
+        (mpleGrad Φ βstar σ) ^ 4 / (kappaBound B * flipDensityConst d k * B * (n : ℝ)) ^ 4) ≤
+      (8 + 2 * βstar ^ 2) * C₄ / (kappaBound B * flipDensityConst d k * B) ^ 4 / (n : ℝ) := by
+    have heq : ∀ σ, gibbsProb Φ βstar σ *
+        ((8 + 2 * βstar ^ 2) * (n : ℝ) * (mpleGrad Φ βstar σ) ^ 4 /
+          (kappaBound B * flipDensityConst d k * B * (n : ℝ)) ^ 4) =
+        ((8 + 2 * βstar ^ 2) * (n : ℝ) /
+          (kappaBound B * flipDensityConst d k * B * (n : ℝ)) ^ 4) *
+          (gibbsProb Φ βstar σ * (mpleGrad Φ βstar σ) ^ 4) := fun σ ↦ by ring
+    rw [gibbsExpectation_def]; simp_rw [heq, ← Finset.mul_sum, ← gibbsExpectation_def]
+    have hmul := mul_le_mul_of_nonneg_left
+      (gkk_first_deriv_fourth_moment_le (by omega) (by omega) hΦ βstar)
+      (by positivity : 0 ≤ (8 + 2 * βstar ^ 2) * (n : ℝ) /
+        (kappaBound B * flipDensityConst d k * B * (n : ℝ)) ^ 4)
+    refine hmul.trans_eq ?_; dsimp [C₄]; field_simp [hκpos.ne', hc₀pos.ne', hB.ne', hn_pos.ne']
+  have htail : gibbsExpectation Φ βstar
+      (fun σ ↦ if σ ∈ G₂ then (0 : ℝ) else (2 + 2 * βstar ^ 2) * (n : ℝ) ^ 2) ≤
+      27 * (2 + 2 * βstar ^ 2) / flipTailConst d k ^ 3 / (n : ℝ) := by
+    classical
+    have heq : gibbsExpectation Φ βstar
+        (fun σ ↦ if σ ∈ G₂ then (0 : ℝ) else (2 + 2 * βstar ^ 2) * (n : ℝ) ^ 2) =
+        (2 + 2 * βstar ^ 2) * (n : ℝ) ^ 2 * gibbsEventProb Φ βstar G₂ᶜ := by
+      rw [gibbsExpectation_def, gibbsEventProb_def, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun σ _ ↦ ?_
+      by_cases hσ : σ ∈ G₂
+      · have hnc : ¬ σ ∈ G₂ᶜ := not_not_intro hσ
+        rw [ite_eq_left_of_eq_true _ _ (eq_true hσ),
+          ite_eq_right_of_eq_false _ _ (eq_false hnc), mul_zero, mul_zero]
+      · have hc : σ ∈ G₂ᶜ := hσ
+        rw [ite_eq_right_of_eq_false _ _ (eq_false hσ),
+          ite_eq_left_of_eq_true _ _ (eq_true hc)]; ring
+    have hfl := lem_flippable βstar hd hk hcond hΦ
+    rw [← gibbsEventProb_inter_satisfies] at hfl
+    have hG₂_eq : G₂ =
+        {σ | (n : ℝ) / (3 * (d : ℝ) ^ 2 * (k : ℝ) ^ 2) ≤ (flippableCount Φ σ : ℝ)} ∩
+          {σ | Φ.Satisfies σ} := by
+      ext σ; simp only [G₂, Set.mem_inter_iff, Set.mem_ofPred_eq, flipDensityConst_def,
+        one_div_mul_eq_div, and_comm]
+    have hprob : gibbsEventProb Φ βstar G₂ᶜ ≤ Real.exp (-flipTailConst d k * n) := by
+      rw [hG₂_eq, gibbsEventProb_compl hsat, show -flipTailConst d k * (n : ℝ) =
+        -(1 / (6 * (d : ℝ) ^ 2 * (k : ℝ) ^ 2)) * (n : ℝ) by rw [flipTailConst_def]]
+      linarith [hfl]
+    have hexp : Real.exp (-flipTailConst d k * n) ≤
+        27 / (flipTailConst d k ^ 3 * (n : ℝ) ^ 3) := by
+      have hx : 0 ≤ flipTailConst d k * (n : ℝ) := by positivity
+      have h1 : flipTailConst d k * (n : ℝ) / 3 ≤
+          Real.exp (flipTailConst d k * (n : ℝ) / 3) := by
+        linarith [Real.add_one_le_exp (flipTailConst d k * (n : ℝ) / 3)]
+      have h3 : (flipTailConst d k * (n : ℝ)) ^ 3 / 27 ≤ Real.exp (flipTailConst d k * n) := by
+        have hp := pow_le_pow_left₀ (by positivity) h1 3
+        rw [← Real.exp_nat_mul] at hp
+        simpa only [div_pow, show (3 : ℝ) ^ 3 = 27 by norm_num,
+          show (3 : ℕ) * (flipTailConst d k * (n : ℝ) / 3) = flipTailConst d k * n by ring]
+          using hp
+      rw [neg_mul, Real.exp_neg, inv_le_comm₀ (Real.exp_pos _) (by positivity), inv_div]
+      exact div_le_of_le_mul₀ (by positivity) (by positivity) (by linarith [h3])
+    rw [heq]
+    calc (2 + 2 * βstar ^ 2) * (n : ℝ) ^ 2 * gibbsEventProb Φ βstar G₂ᶜ
+      _ ≤ (2 + 2 * βstar ^ 2) * (n : ℝ) ^ 2 * (27 / (flipTailConst d k ^ 3 * (n : ℝ) ^ 3)) :=
+          mul_le_mul_of_nonneg_left (hprob.trans hexp) (by positivity)
+      _ = 27 * (2 + 2 * βstar ^ 2) / flipTailConst d k ^ 3 / (n : ℝ) := by
+          field_simp [hcpos.ne', hn_pos.ne']
+  calc gibbsExpectation Φ βstar (fun σ ↦ (mpleEst Φ σ - βstar) ^ 2)
+    _ ≤ _ := hE_le
+    _ ≤ (k : ℝ) * d / (kappaBound B * flipDensityConst d k) ^ 2 / (n : ℝ) +
+          (8 + 2 * βstar ^ 2) * C₄ / (kappaBound B * flipDensityConst d k * B) ^ 4 / (n : ℝ) +
+          27 * (2 + 2 * βstar ^ 2) / flipTailConst d k ^ 3 / (n : ℝ) :=
+        add_le_add (add_le_add h2m h4m) htail
+    _ = C / (n : ℝ) := by dsimp [C]; ring
 
-/-- Fixed-`ε` Markov corollary of `thm_consistent_mse` for the clamped MPLE. -/
+/-- Fixed-`ε` Markov corollary of `thm_consistent_mse` for the exact MPLE `mpleEst`. -/
 theorem thm_consistent_eps {k d : ℕ} (βstar : ℝ) (hd : 3 ≤ d) (hk : 3 ≤ k)
     (hcond : (d : ℝ) ≤ (1 / (Real.exp 3 * Real.sqrt k)) *
       (1 + Real.exp (-|βstar|)) ^ ((k : ℝ) / 2)) :
     ∃ C > 0, ∀ {n : ℕ}, 1 ≤ n → ∀ (Φ : KSATFormula n k), Φ.InClass d →
       ∀ {ε : ℝ}, 0 < ε →
         gibbsEventProb Φ βstar
-          {σ | |clampedMPLE Φ (|βstar| + 1) σ - βstar| ≤ ε} ≥
+          {σ | |mpleEst Φ σ - βstar| ≤ ε} ≥
           1 - C / ((n : ℝ) * ε ^ 2) := by
   obtain ⟨C, hC, hmse⟩ := thm_consistent_mse βstar hd hk hcond
   refine ⟨C, hC, fun {n} hn Φ hΦ {ε} hε ↦ ?_⟩
   exact eventProb_abs_le_of_mse (lem_flippable_sat βstar hd hk hcond hΦ) _
     (hmse hn Φ hΦ) hn hε
 
-/-- Repaired algorithmic Chebyshev theorem (`thm: algo bound`): for all `δ > 0`, there exist
-constants `c, C > 0` independent of `n`, `Φ`, and `β*` (`|β*| ≤ B`) such that
-`binarySearchMPLE Φ B (mpleSearchSteps B n) σ` is within `C / √n` of `β*` with probability
-at least `1 - δ - exp (-c * n)`. -/
-theorem thm_algo_bound_chebyshev {k d : ℕ} {B : ℝ} (hB : 0 < B) (hd : 3 ≤ d) (hk : 3 ≤ k)
+private lemma thm_algo_bound_chebyshev_of_steps {k d : ℕ} {B : ℝ} (hB : 0 < B)
+    (hd : 3 ≤ d) (hk : 3 ≤ k)
     (hcond : (d : ℝ) ≤ (1 / (Real.exp 3 * Real.sqrt k)) *
       (1 + Real.exp (-B)) ^ ((k : ℝ) / 2))
-    {δ : ℝ} (hδ : 0 < δ) :
+    {δ : ℝ} (hδ : 0 < δ) (steps : ℕ → ℕ)
+    (hclose : ∀ {n : ℕ} {Φ : KSATFormula n k} {σ : Fin n → Bool},
+      Φ.Satisfies σ → HasUniqueMPLE Φ σ → |mpleEst Φ σ| ≤ 2 * B → 1 ≤ n →
+        |binarySearchMPLE Φ B (steps n) σ - mpleEst Φ σ| ≤ 1 / Real.sqrt n) :
     ∃ c > 0, ∃ C > 0, ∀ {n : ℕ}, 1 ≤ n → ∀ (Φ : KSATFormula n k), Φ.InClass d →
       ∀ (βstar : ℝ), |βstar| ≤ B →
         gibbsEventProb Φ βstar
-          {σ | |binarySearchMPLE Φ B (mpleSearchSteps B n) σ - βstar| ≤ C / Real.sqrt n} ≥
+          {σ | |binarySearchMPLE Φ B (steps n) σ - βstar| ≤ C / Real.sqrt n} ≥
           1 - δ - Real.exp (-c * n) := by
   have hκpos : 0 < kappaBound B := kappaBound_pos B
   have hc₀pos : 0 < flipDensityConst d k := flipDensityConst_pos (by omega) (by omega)
@@ -1267,13 +1212,13 @@ theorem thm_algo_bound_chebyshev {k d : ℕ} {B : ℝ} (hB : 0 < B) (hd : 3 ≤ 
       have h2 : (Nat.ceil thr : ℝ) + 1 ≤ (n : ℝ) := by exact_mod_cast hn_ge
       linarith
     have hmain := estimator_chebyshev_large hd hk hB hβ hδ hcondβ hΦ hn hN0_lt
-      (fun σ ↦ binarySearchMPLE Φ B (mpleSearchSteps B n) σ)
-      (fun σ hsat hu hmb ↦ abs_binarySearchMPLE_mpleSearchSteps_sub_mpleEst_le hsat hu hmb hn)
+      (fun σ ↦ binarySearchMPLE Φ B (steps n) σ)
+      (fun σ hsat hu hmb ↦ hclose hsat hu hmb hn)
     have hsub : {σ | HasUniqueMPLE Φ σ ∧ |mpleEst Φ σ| ≤ 2 * B ∧
-          |binarySearchMPLE Φ B (mpleSearchSteps B n) σ - βstar| ≤
+          |binarySearchMPLE Φ B (steps n) σ - βstar| ≤
             (Real.sqrt ((k : ℝ) * d / δ) / (kappaBound B * flipDensityConst d k) + 1) /
               Real.sqrt n} ⊆
-        {σ | |binarySearchMPLE Φ B (mpleSearchSteps B n) σ - βstar| ≤ C / Real.sqrt n} := by
+        {σ | |binarySearchMPLE Φ B (steps n) σ - βstar| ≤ C / Real.sqrt n} := by
       intro σ hσ
       have hle : (Real.sqrt ((k : ℝ) * d / δ) / (kappaBound B * flipDensityConst d k) + 1) /
             Real.sqrt n ≤ C / Real.sqrt n :=
@@ -1284,12 +1229,12 @@ theorem thm_algo_bound_chebyshev {k d : ℕ} {B : ℝ} (hB : 0 < B) (hd : 3 ≤ 
     have hsat := lem_flippable_sat βstar hd hk hcondβ hΦ
     have hsqn_pos : 0 < Real.sqrt n := Real.sqrt_pos.mpr (by exact_mod_cast hn)
     have hsqn_le : Real.sqrt n ≤ Real.sqrt N₀ := Real.sqrt_le_sqrt (by exact_mod_cast hn_ge.le)
-    have hall : {σ | |binarySearchMPLE Φ B (mpleSearchSteps B n) σ - βstar| ≤ C / Real.sqrt n} =
+    have hall : {σ | |binarySearchMPLE Φ B (steps n) σ - βstar| ≤ C / Real.sqrt n} =
         Set.univ := by
       ext σ
       simp only [Set.mem_ofPred_eq, Set.mem_univ, iff_true]
-      have hmem := binarySearchMPLE_mem_Icc Φ hB.le (mpleSearchSteps B n) σ
-      have h3B : |binarySearchMPLE Φ B (mpleSearchSteps B n) σ - βstar| ≤ 3 * B := by
+      have hmem := binarySearchMPLE_mem_Icc Φ hB.le (steps n) σ
+      have h3B : |binarySearchMPLE Φ B (steps n) σ - βstar| ≤ 3 * B := by
         rw [abs_le]
         exact ⟨by linarith [hmem.1, (abs_le.mp hβ).2], by linarith [hmem.2, (abs_le.mp hβ).1]⟩
       have h3B_le : 3 * B ≤ C / Real.sqrt n := by
@@ -1308,15 +1253,18 @@ theorem thm_algo_bound_chebyshev {k d : ℕ} {B : ℝ} (hB : 0 < B) (hd : 3 ≤ 
     rw [hall, huniv]
     linarith [Real.exp_pos (-flipTailConst d k * n)]
 
-/-- Repaired MSE bound for `binarySearchMPLE`: there exists `C > 0` independent of `n`, `Φ`, and
-`β*` (`|β*| ≤ B`) such that `E[(binarySearchMPLE Φ B (mpleSearchSteps B n) σ - β*)^2] ≤ C / n`. -/
-theorem thm_algo_bound_mse {k d : ℕ} {B : ℝ} (hB : 0 < B) (hd : 3 ≤ d) (hk : 3 ≤ k)
+private lemma thm_algo_bound_mse_of_steps {k d : ℕ} {B : ℝ} (hB : 0 < B)
+    (hd : 3 ≤ d) (hk : 3 ≤ k)
     (hcond : (d : ℝ) ≤ (1 / (Real.exp 3 * Real.sqrt k)) *
-      (1 + Real.exp (-B)) ^ ((k : ℝ) / 2)) :
+      (1 + Real.exp (-B)) ^ ((k : ℝ) / 2))
+    (steps : ℕ → ℕ)
+    (hclose : ∀ {n : ℕ} {Φ : KSATFormula n k} {σ : Fin n → Bool},
+      Φ.Satisfies σ → HasUniqueMPLE Φ σ → |mpleEst Φ σ| ≤ 2 * B → 1 ≤ n →
+        |binarySearchMPLE Φ B (steps n) σ - mpleEst Φ σ| ≤ 1 / Real.sqrt n) :
     ∃ C > 0, ∀ {n : ℕ}, 1 ≤ n → ∀ (Φ : KSATFormula n k), Φ.InClass d →
       ∀ (βstar : ℝ), |βstar| ≤ B →
         gibbsExpectation Φ βstar
-          (fun σ ↦ (binarySearchMPLE Φ B (mpleSearchSteps B n) σ - βstar) ^ 2) ≤
+          (fun σ ↦ (binarySearchMPLE Φ B (steps n) σ - βstar) ^ 2) ≤
           C / (n : ℝ) := by
   have hκpos : 0 < kappaBound B := kappaBound_pos B
   have hc₀pos : 0 < flipDensityConst d k := flipDensityConst_pos (by omega) (by omega)
@@ -1326,11 +1274,40 @@ theorem thm_algo_bound_mse {k d : ℕ} {B : ℝ} (hB : 0 < B) (hd : 3 ≤ d) (hk
   have hC : 0 < C := by dsimp [C]; positivity
   refine ⟨C, hC, fun {n} hn Φ hΦ βstar hβ ↦ ?_⟩
   refine estimator_mse_core hd hk hB hβ (cond_of_abs_le hβ hcond) hΦ hn
-    (fun σ ↦ binarySearchMPLE Φ B (mpleSearchSteps B n) σ) (fun σ ↦ ?_)
-    (fun σ hsat hu hmb ↦ abs_binarySearchMPLE_mpleSearchSteps_sub_mpleEst_le hsat hu hmb hn)
-  have hmem := binarySearchMPLE_mem_Icc Φ hB.le (mpleSearchSteps B n) σ
+    (fun σ ↦ binarySearchMPLE Φ B (steps n) σ) (fun σ ↦ ?_)
+    (fun σ hsat hu hmb ↦ hclose hsat hu hmb hn)
+  have hmem := binarySearchMPLE_mem_Icc Φ hB.le (steps n) σ
   rw [abs_le]
   exact ⟨by linarith [hmem.1, (abs_le.mp hβ).2], by linarith [hmem.2, (abs_le.mp hβ).1]⟩
+
+/-- Repaired algorithmic Chebyshev theorem (`thm: algo bound`): for all `δ > 0`, there exist
+constants `c, C > 0` independent of `n`, `Φ`, and `β*` (`|β*| ≤ B`) such that
+`binarySearchMPLE Φ B (mpleSearchSteps B n) σ` is within `C / √n` of `β*` with probability
+at least `1 - δ - exp (-c * n)`. -/
+theorem thm_algo_bound_chebyshev {k d : ℕ} {B : ℝ} (hB : 0 < B) (hd : 3 ≤ d) (hk : 3 ≤ k)
+    (hcond : (d : ℝ) ≤ (1 / (Real.exp 3 * Real.sqrt k)) *
+      (1 + Real.exp (-B)) ^ ((k : ℝ) / 2))
+    {δ : ℝ} (hδ : 0 < δ) :
+    ∃ c > 0, ∃ C > 0, ∀ {n : ℕ}, 1 ≤ n → ∀ (Φ : KSATFormula n k), Φ.InClass d →
+      ∀ (βstar : ℝ), |βstar| ≤ B →
+        gibbsEventProb Φ βstar
+          {σ | |binarySearchMPLE Φ B (mpleSearchSteps B n) σ - βstar| ≤ C / Real.sqrt n} ≥
+          1 - δ - Real.exp (-c * n) :=
+  thm_algo_bound_chebyshev_of_steps hB hd hk hcond hδ (mpleSearchSteps B)
+    (fun hsat hu hmb hn ↦ abs_binarySearchMPLE_mpleSearchSteps_sub_mpleEst_le hsat hu hmb hn)
+
+/-- Repaired MSE bound for `binarySearchMPLE`: there exists `C > 0` independent of `n`, `Φ`, and
+`β*` (`|β*| ≤ B`) such that `E[(binarySearchMPLE Φ B (mpleSearchSteps B n) σ - β*)^2] ≤ C / n`. -/
+theorem thm_algo_bound_mse {k d : ℕ} {B : ℝ} (hB : 0 < B) (hd : 3 ≤ d) (hk : 3 ≤ k)
+    (hcond : (d : ℝ) ≤ (1 / (Real.exp 3 * Real.sqrt k)) *
+      (1 + Real.exp (-B)) ^ ((k : ℝ) / 2)) :
+    ∃ C > 0, ∀ {n : ℕ}, 1 ≤ n → ∀ (Φ : KSATFormula n k), Φ.InClass d →
+      ∀ (βstar : ℝ), |βstar| ≤ B →
+        gibbsExpectation Φ βstar
+          (fun σ ↦ (binarySearchMPLE Φ B (mpleSearchSteps B n) σ - βstar) ^ 2) ≤
+          C / (n : ℝ) :=
+  thm_algo_bound_mse_of_steps hB hd hk hcond (mpleSearchSteps B)
+    (fun hsat hu hmb hn ↦ abs_binarySearchMPLE_mpleSearchSteps_sub_mpleEst_le hsat hu hmb hn)
 
 /-- Fixed-`ε` Markov corollary of `thm_algo_bound_mse` for `binarySearchMPLE`. -/
 theorem thm_algo_bound_eps {k d : ℕ} {B : ℝ} (hB : 0 < B) (hd : 3 ≤ d) (hk : 3 ≤ k)
@@ -1342,6 +1319,46 @@ theorem thm_algo_bound_eps {k d : ℕ} {B : ℝ} (hB : 0 < B) (hd : 3 ≤ d) (hk
           {σ | |binarySearchMPLE Φ B (mpleSearchSteps B n) σ - βstar| ≤ ε} ≥
           1 - C / ((n : ℝ) * ε ^ 2) := by
   obtain ⟨C, hC, hmse⟩ := thm_algo_bound_mse hB hd hk hcond
+  refine ⟨C, hC, fun {n} hn Φ hΦ βstar hβ {ε} hε ↦ ?_⟩
+  exact eventProb_abs_le_of_mse (lem_flippable_sat βstar hd hk (cond_of_abs_le hβ hcond) hΦ) _
+    (hmse hn Φ hΦ βstar hβ) hn hε
+
+/-- Repaired algorithmic Chebyshev theorem for `mpleStopSteps B n` (the exact stopping step
+count of the `hi - lo ≤ 2 / √n` loop). -/
+theorem thm_algo_bound_stop_chebyshev {k d : ℕ} {B : ℝ} (hB : 0 < B) (hd : 3 ≤ d) (hk : 3 ≤ k)
+    (hcond : (d : ℝ) ≤ (1 / (Real.exp 3 * Real.sqrt k)) *
+      (1 + Real.exp (-B)) ^ ((k : ℝ) / 2))
+    {δ : ℝ} (hδ : 0 < δ) :
+    ∃ c > 0, ∃ C > 0, ∀ {n : ℕ}, 1 ≤ n → ∀ (Φ : KSATFormula n k), Φ.InClass d →
+      ∀ (βstar : ℝ), |βstar| ≤ B →
+        gibbsEventProb Φ βstar
+          {σ | |binarySearchMPLE Φ B (mpleStopSteps B n) σ - βstar| ≤ C / Real.sqrt n} ≥
+          1 - δ - Real.exp (-c * n) :=
+  thm_algo_bound_chebyshev_of_steps hB hd hk hcond hδ (mpleStopSteps B)
+    (fun hsat hu hmb hn ↦ abs_binarySearchMPLE_mpleStopSteps_sub_mpleEst_le hsat hu hmb hn)
+
+/-- Repaired MSE bound for `binarySearchMPLE Φ B (mpleStopSteps B n)`. -/
+theorem thm_algo_bound_stop_mse {k d : ℕ} {B : ℝ} (hB : 0 < B) (hd : 3 ≤ d) (hk : 3 ≤ k)
+    (hcond : (d : ℝ) ≤ (1 / (Real.exp 3 * Real.sqrt k)) *
+      (1 + Real.exp (-B)) ^ ((k : ℝ) / 2)) :
+    ∃ C > 0, ∀ {n : ℕ}, 1 ≤ n → ∀ (Φ : KSATFormula n k), Φ.InClass d →
+      ∀ (βstar : ℝ), |βstar| ≤ B →
+        gibbsExpectation Φ βstar
+          (fun σ ↦ (binarySearchMPLE Φ B (mpleStopSteps B n) σ - βstar) ^ 2) ≤
+          C / (n : ℝ) :=
+  thm_algo_bound_mse_of_steps hB hd hk hcond (mpleStopSteps B)
+    (fun hsat hu hmb hn ↦ abs_binarySearchMPLE_mpleStopSteps_sub_mpleEst_le hsat hu hmb hn)
+
+/-- Fixed-`ε` Markov corollary of `thm_algo_bound_stop_mse`. -/
+theorem thm_algo_bound_stop_eps {k d : ℕ} {B : ℝ} (hB : 0 < B) (hd : 3 ≤ d) (hk : 3 ≤ k)
+    (hcond : (d : ℝ) ≤ (1 / (Real.exp 3 * Real.sqrt k)) *
+      (1 + Real.exp (-B)) ^ ((k : ℝ) / 2)) :
+    ∃ C > 0, ∀ {n : ℕ}, 1 ≤ n → ∀ (Φ : KSATFormula n k), Φ.InClass d →
+      ∀ (βstar : ℝ), |βstar| ≤ B → ∀ {ε : ℝ}, 0 < ε →
+        gibbsEventProb Φ βstar
+          {σ | |binarySearchMPLE Φ B (mpleStopSteps B n) σ - βstar| ≤ ε} ≥
+          1 - C / ((n : ℝ) * ε ^ 2) := by
+  obtain ⟨C, hC, hmse⟩ := thm_algo_bound_stop_mse hB hd hk hcond
   refine ⟨C, hC, fun {n} hn Φ hΦ βstar hβ {ε} hε ↦ ?_⟩
   exact eventProb_abs_le_of_mse (lem_flippable_sat βstar hd hk (cond_of_abs_le hβ hcond) hΦ) _
     (hmse hn Φ hΦ βstar hβ) hn hε

@@ -1,5 +1,7 @@
 # Cardinalities in Proofreading (`arXiv:2506.11358`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of Martin Klazar's paper *"Cardinalities in proofreading"* (`arXiv:2506.11358v2`, `proofread2.tex`).
 
 ## Formalization Notes
@@ -9,7 +11,7 @@ Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, 
      $$\mathrm{Pr}(|X_0| > a) < \exp\left(-\frac{2a^2}{m}\right).$$
      This omits the factor of $2$ required for a two-sided deviation bound; the one-sided bounds $\mathrm{Pr}(X_0 > a) < \exp(-2a^2 / m)$ and $\mathrm{Pr}(X_0 < -a) < \exp(-2a^2 / m)$ combine via the union bound to give $2\exp(-2a^2 / m)$ (which matches Corollary A.1.7 in Alon–Spencer and is the bound actually applied with factor $2$ in Theorem 2.2, lines 518–530).
    - **Counterexample**: For $m = 1$, $p = 1/2$, and $a = 1/10 > 0$, a single fair centered Bernoulli random variable $X_1 \in \{1/2, -1/2\}$ satisfies $|X_0| = 1/2 > 1/10$ with probability $1$, whereas $\exp(-2(1/10)^2 / 1) = \exp(-1/50) < 1$. Formalized in `Papers.arxiv_2506_11358.thm_corInPM_counterexample` (`Papers/arxiv_2506_11358/Errata.lean`).
-   - **Formalized statement**: Formalized in `Papers.arxiv_2506_11358.alonSpencer_cor_A_1_7` (`Papers/arxiv_2506_11358/LargeDeviations.lean`) with the sharp two-sided upper bound $2\exp(-2a^2 / m)$.
+   - **Formalized statement**: Formalized in `Papers.arxiv_2506_11358.alonSpencer_cor_A_1_7` (`Papers/arxiv_2506_11358/LargeDeviations.lean`) as the strict two-sided upper bound $\mathrm{Pr}(|X_0| > a) < 2\exp(-2a^2 / m)$.
 
 ## Source & Attribution
 

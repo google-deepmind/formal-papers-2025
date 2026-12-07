@@ -58,7 +58,7 @@ binary words avoiding `1^k` under standard Lean axioms.
 
 ## Formalization notes
 
-- In `arXiv:2510.15923v1` (Section 1.2 and Section 2), projecting a vector with $J(\mathbf{v}) \le
+- In `arXiv:2510.15923v2` (Section 1.2 and Section 2), projecting a vector with $J(\mathbf{v}) \le
   j$ via $S_{j+1}$ maps scalar summands $x_{j+1-i}$ onto $\{1, \dots, j\}$, where $x_1 = x_2 = 1$
   collide: at $k = 3$, $\mathbf{v} = (0, 1) = \mathbf{X}_{-2}$, and $j = 2 = J(\mathbf{v})$,
   $S_3(0, 1) = 1 = x_2$ yields $\mathbf{X}_{-1} = (1, 0) \ne (0, 1)$
@@ -180,7 +180,8 @@ theorem isSatisfyingRepOf_unique {k : ℕ} (hk : 2 ≤ k) {v : Fin (k - 1) → �
   have e₂ := unreflectRep_greedy_proj_eq hk hc₂.1 hj₂
   rw [hc₁.2] at e₁; rw [hc₂.2] at e₂; exact e₁.symm.trans e₂
 
-private def BoundedState (k M : ℕ) (d : ℕ → ℕ) : Prop :=
+/-- Normalized-state invariant for bounded-horizon borrow-carry reduction on indices `1..M+k`. -/
+@[expose] def BoundedState (k M : ℕ) (d : ℕ → ℕ) : Prop :=
   (∀ i, d i ≠ 0 → 1 ≤ i ∧ i ≤ M + k) ∧ (∀ i, d i ≤ 2) ∧
   ((∀ i, d i ≤ 1) ∨
     ∃ L R, 1 ≤ L ∧ L ≤ R ∧ R ≤ M ∧ R - L + 1 ≤ k - 1 ∧
@@ -188,11 +189,17 @@ private def BoundedState (k M : ℕ) (d : ℕ → ℕ) : Prop :=
       ((∀ i, M < i → d i = 0) ∨
         ∃ s, 1 ≤ s ∧ s < L ∧ s ≤ M ∧ d s = 0 ∧ ∀ i, M < i → s + k < i → d i = 0))
 
-private def boundedPot (k M : ℕ) (d : ℕ → ℕ) : ℕ :=
+/-- Strictly decreasing potential function for terminating borrow-carry normalization. -/
+def boundedPot (k M : ℕ) (d : ℕ → ℕ) : ℕ :=
   ∑ i ∈ Finset.Icc 1 (M + k), d i * (2 * (M + k + 1) - i)
 
-private def boundedVecEval (k M : ℕ) (d : ℕ → ℕ) : Fin (k - 1) → ℤ :=
+/-- Vector sum represented by coefficient state `d` over indices `1..M+k`. -/
+def boundedVecEval (k M : ℕ) (d : ℕ → ℕ) : Fin (k - 1) → ℤ :=
   ∑ i ∈ Finset.Icc 1 (M + k), (d i : ℤ) • kbonacciVec k (-(i : ℤ))
+
+theorem boundedVecEval_def (k M : ℕ) (d : ℕ → ℕ) :
+    boundedVecEval k M d = ∑ i ∈ Finset.Icc 1 (M + k), (d i : ℤ) • kbonacciVec k (-(i : ℤ)) := by
+  rfl
 
 private theorem zsmul_add_vec {m : ℕ} (a b : ℤ) (v : Fin m → ℤ) :
     (a + b) • v = a • v + b • v := by ext r; simp [add_mul]
@@ -211,17 +218,23 @@ private theorem sum_ite_eq_of_mem {α : Type*} [AddCommMonoid α] {N q : ℕ}
   · intro b _ hne; simp [hne]
   · intro hnot; exact absurd (Finset.mem_Icc.mpr ⟨hq1, hqN⟩) hnot
 
-private def foldStep (k m : ℕ) (d : ℕ → ℕ) (i : ℕ) : ℕ :=
+/-- Single carry-fold step replacing a consecutive block `m..m+k-1` of ones by index `m - 1`. -/
+def foldStep (k m : ℕ) (d : ℕ → ℕ) (i : ℕ) : ℕ :=
   if 1 < m ∧ i = m - 1 then d i + 1 else if m ≤ i ∧ i < m + k then d i - 1 else d i
 
-private theorem foldStep_add {k m : ℕ} {d : ℕ → ℕ} (hall : ∀ j < k, 1 ≤ d (m + j)) (i : ℕ) :
+theorem foldStep_apply (k m : ℕ) (d : ℕ → ℕ) (i : ℕ) :
+    foldStep k m d i =
+      if 1 < m ∧ i = m - 1 then d i + 1 else if m ≤ i ∧ i < m + k then d i - 1 else d i := by
+  rfl
+
+theorem foldStep_add {k m : ℕ} {d : ℕ → ℕ} (hall : ∀ j < k, 1 ≤ d (m + j)) (i : ℕ) :
     foldStep k m d i + (if m ≤ i ∧ i < m + k then 1 else 0) =
       d i + (if 1 < m ∧ i = m - 1 then 1 else 0) := by
   dsimp [foldStep]; split_ifs
   all_goals try omega
   · have h := hall (i - m) (by omega); rw [show m + (i - m) = i by omega] at h; omega
 
-private theorem foldStep_boundedState {k M m : ℕ} (_hk : 2 ≤ k) (hm1 : 1 ≤ m) (hmM1 : m ≤ M + 1)
+theorem foldStep_boundedState {k M m : ℕ} (_hk : 2 ≤ k) (hm1 : 1 ≤ m) (hmM1 : m ≤ M + 1)
     {d : ℕ → ℕ} (hd : BoundedState k M d) (_hall : ∀ j < k, 1 ≤ d (m + j))
     (hdm1 : 1 < m → d (m - 1) = 0) : BoundedState k M (foldStep k m d) := by
   have hd'_le2 : ∀ i, foldStep k m d i ≤ 2 := fun i => by
@@ -279,7 +292,7 @@ private theorem foldStep_boundedState {k M m : ℕ} (_hk : 2 ≤ k) (hm1 : 1 ≤
                 · exact hsclean i hiM his
       · left; intro i; by_contra hgt; have := hd'_le2 i; exact hex2 ⟨i, by omega⟩
 
-private theorem foldStep_pot_lt {k M m : ℕ} (hk : 2 ≤ k) (hm1 : 1 ≤ m) (hmM1 : m ≤ M + 1)
+theorem foldStep_pot_lt {k M m : ℕ} (hk : 2 ≤ k) (hm1 : 1 ≤ m) (hmM1 : m ≤ M + 1)
     {d : ℕ → ℕ} (hall : ∀ j < k, 1 ≤ d (m + j)) :
     boundedPot k M (foldStep k m d) < boundedPot k M d := by
   let w : ℕ → ℕ := fun i => 2 * (M + k + 1) - i
@@ -310,7 +323,7 @@ private theorem foldStep_pot_lt {k M m : ℕ} (hk : 2 ≤ k) (hm1 : 1 ≤ m) (hm
         simp [hm_gt], add_zero] at hsum_eq
     dsimp [w] at htwo hsum_eq; omega
 
-private theorem foldStep_eval_eq {k M m : ℕ} (hk : 2 ≤ k) (hm1 : 1 ≤ m) (hmM1 : m ≤ M + 1)
+theorem foldStep_eval_eq {k M m : ℕ} (hk : 2 ≤ k) (hm1 : 1 ≤ m) (hmM1 : m ≤ M + 1)
     {d : ℕ → ℕ} (hall : ∀ j < k, 1 ≤ d (m + j)) :
     boundedVecEval k M (foldStep k m d) = boundedVecEval k M d := by
   have hsum_eq : boundedVecEval k M (foldStep k m d) +
@@ -341,14 +354,23 @@ private theorem foldStep_eval_eq {k M m : ℕ} (hk : 2 ≤ k) (hm1 : 1 ≤ m) (h
     · rw [show m = 1 by omega]; simp
   rw [hrec_sum] at hsum_eq; exact add_right_cancel hsum_eq
 
-private def teleStep (k a p : ℕ) (d : ℕ → ℕ) (i : ℕ) : ℕ :=
+/-- Borrow-carry telescoping step eliminating a `2` at `p` over run `a..p` (`p - a < k`). -/
+def teleStep (k a p : ℕ) (d : ℕ → ℕ) (i : ℕ) : ℕ :=
   if 1 < a ∧ i = a - 1 then d i + 1
   else if a ≤ i ∧ i < p then d i - 1
   else if i = p then d i - 2
   else if a + k ≤ i ∧ i ≤ p + k then d i + 1
   else d i
 
-private theorem teleStep_add {k a p : ℕ} {d : ℕ → ℕ} (hap : a ≤ p) (hpak : p < a + k)
+theorem teleStep_apply (k a p : ℕ) (d : ℕ → ℕ) (i : ℕ) :
+    teleStep k a p d i =
+      if 1 < a ∧ i = a - 1 then d i + 1
+      else if a ≤ i ∧ i < p then d i - 1
+      else if i = p then d i - 2
+      else if a + k ≤ i ∧ i ≤ p + k then d i + 1
+      else d i := by rfl
+
+theorem teleStep_add {k a p : ℕ} {d : ℕ → ℕ} (hap : a ≤ p) (hpak : p < a + k)
     (h1 : ∀ t, a ≤ t → t ≤ p → 1 ≤ d t) (hp2 : d p = 2) (i : ℕ) :
     teleStep k a p d i + (if a ≤ i ∧ i ≤ p then 1 else 0) + (if i = p then 1 else 0) =
       d i + (if 1 < a ∧ i = a - 1 then 1 else 0) + (if a + k ≤ i ∧ i ≤ p + k then 1 else 0) := by
@@ -382,7 +404,7 @@ private theorem sum_kbonacciVec_telescope {k a p : ℕ} (hk : 2 ≤ k) (ha : 1 �
     have hp_i := congrFun prev idx; have hs_i := congrFun hs idx
     simp only [Pi.add_apply] at hp_i hs_i ⊢; linarith
 
-private theorem teleStep_boundedState {k M a p : ℕ} (hk : 2 ≤ k) (ha1 : 1 ≤ a) (hap : a ≤ p)
+theorem teleStep_boundedState {k M a p : ℕ} (hk : 2 ≤ k) (ha1 : 1 ≤ a) (hap : a ≤ p)
     (hpM : p ≤ M) (hp_len : p - a + 1 ≤ k - 1) {d : ℕ → ℕ} (hd : BoundedState k M d)
     (_ha_on : ∀ t, a ≤ t → t ≤ p → 1 ≤ d t) (hda1 : 1 < a → d (a - 1) = 0)
     (hdp : d p = 2) (h2_ap : ∀ i, d i = 2 → a ≤ i ∧ i ≤ p)
@@ -447,7 +469,7 @@ private theorem teleStep_boundedState {k M a p : ℕ} (hk : 2 ≤ k) (ha1 : 1 �
       obtain ⟨hak, hpk, _⟩ := h2_only i hi2
       exact htwos' ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hak, hpk⟩, hi2⟩⟩
 
-private theorem teleStep_pot_lt {k M a p : ℕ} (hk : 2 ≤ k) (ha1 : 1 ≤ a) (hap : a ≤ p)
+theorem teleStep_pot_lt {k M a p : ℕ} (hk : 2 ≤ k) (ha1 : 1 ≤ a) (hap : a ≤ p)
     (hpM : p ≤ M) (hpak : p < a + k) {d : ℕ → ℕ}
     (ha_on : ∀ t, a ≤ t → t ≤ p → 1 ≤ d t) (hdp : d p = 2) :
     boundedPot k M (teleStep k a p d) < boundedPot k M d := by
@@ -477,7 +499,7 @@ private theorem teleStep_pot_lt {k M a p : ℕ} (hk : 2 ≤ k) (ha1 : 1 ≤ a) (
       hshift_w] at hsum_eq
     dsimp [w] at hsum_eq; omega
 
-private theorem teleStep_eval_eq {k M a p : ℕ} (hk : 2 ≤ k) (ha1 : 1 ≤ a) (hap : a ≤ p)
+theorem teleStep_eval_eq {k M a p : ℕ} (hk : 2 ≤ k) (ha1 : 1 ≤ a) (hap : a ≤ p)
     (hpM : p ≤ M) (hpak : p < a + k) {d : ℕ → ℕ}
     (ha_on : ∀ t, a ≤ t → t ≤ p → 1 ≤ d t) (hdp : d p = 2) :
     boundedVecEval k M (teleStep k a p d) = boundedVecEval k M d := by
@@ -504,9 +526,10 @@ private theorem teleStep_eval_eq {k M a p : ℕ} (hk : 2 ≤ k) (ha1 : 1 ≤ a) 
     · simp [ha_gt]
   rw [ha_vec, sum_kbonacciVec_telescope hk ha1 hap] at hsum_eq; exact add_right_cancel hsum_eq
 
-private theorem foldStep_sum_le {k M m : ℕ} (hk : 2 ≤ k) (hm1 : 1 ≤ m) (hmM1 : m ≤ M + 1)
+theorem foldStep_sum_add_le {k M m : ℕ} (hk : 2 ≤ k) (hm1 : 1 ≤ m) (hmM1 : m ≤ M + 1)
     {d : ℕ → ℕ} (hall : ∀ j < k, 1 ≤ d (m + j)) :
-    ∑ i ∈ Finset.Icc 1 (M + k), foldStep k m d i ≤ ∑ i ∈ Finset.Icc 1 (M + k), d i := by
+    (∑ i ∈ Finset.Icc 1 (M + k), foldStep k m d i) + (k - 1) ≤
+      ∑ i ∈ Finset.Icc 1 (M + k), d i := by
   have hsum_eq : (∑ i ∈ Finset.Icc 1 (M + k), foldStep k m d i) +
       ∑ i ∈ Finset.Icc 1 (M + k), (if m ≤ i ∧ i < m + k then (1 : ℕ) else 0) =
       (∑ i ∈ Finset.Icc 1 (M + k), d i) +
@@ -526,7 +549,12 @@ private theorem foldStep_sum_le {k M m : ℕ} (hk : 2 ≤ k) (hm1 : 1 ≤ m) (hm
     · simp [hm_gt]
   omega
 
-private theorem teleStep_sum_le {k M a p : ℕ} (ha1 : 1 ≤ a) (hap : a ≤ p)
+theorem foldStep_sum_le {k M m : ℕ} (hk : 2 ≤ k) (hm1 : 1 ≤ m) (hmM1 : m ≤ M + 1)
+    {d : ℕ → ℕ} (hall : ∀ j < k, 1 ≤ d (m + j)) :
+    ∑ i ∈ Finset.Icc 1 (M + k), foldStep k m d i ≤ ∑ i ∈ Finset.Icc 1 (M + k), d i :=
+  le_trans (Nat.le_add_right _ _) (foldStep_sum_add_le hk hm1 hmM1 hall)
+
+theorem teleStep_sum_le {k M a p : ℕ} (ha1 : 1 ≤ a) (hap : a ≤ p)
     (hpM : p ≤ M) (hpak : p < a + k) {d : ℕ → ℕ}
     (ha_on : ∀ t, a ≤ t → t ≤ p → 1 ≤ d t) (hdp : d p = 2) :
     ∑ i ∈ Finset.Icc 1 (M + k), teleStep k a p d i ≤ ∑ i ∈ Finset.Icc 1 (M + k), d i := by

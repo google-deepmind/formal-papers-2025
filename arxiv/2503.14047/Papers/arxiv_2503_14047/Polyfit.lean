@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Basheer Joudeh, Boris Škorić, "Numerical
-   evaluation of Gaussian mixture entropy", arXiv:2503.14047 (v1),
+   evaluation of Gaussian mixture entropy", arXiv:2503.14047 (v2),
    https://arxiv.org/abs/2503.14047. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 # General Weighted Least-Squares Polynomial Approximation (Polyfit)
 
 This module formalizes Section 2.3.1, Lemma 2, and Appendix D of Basheer Joudeh and Boris Škorić,
-*Numerical evaluation of Gaussian mixture entropy* (`arXiv:2503.14047v1`):
+*Numerical evaluation of Gaussian mixture entropy* (`arXiv:2503.14047v2`):
 * **General weighted Polyfit (Section 2.3.1, Lemma 2, Appendix D)**: `polyfitBasis`,
   `polyfitApprox`, `polyfitError`, `polyfitGramMatrix`, `polyfitMomentVec`, and
   `polyfitHessianMatrix`, with bridges to `MeasureTheory.l2Approx` and

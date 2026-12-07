@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu-Han Huang, Venugopal V. Veeravalli,
    "Sequential Change Detection for Learning in Piecewise Stationary Bandit Environments",
-   arXiv:2501.10974 (v1), https://arxiv.org/abs/2501.10974v1. Original paper copyright (c) 2025
+   arXiv:2501.10974 (v3), https://arxiv.org/abs/2501.10974v3. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import TauCeti.Probability.Moments.SubGaussian.Basic
 # Kaufmann–Koolen Mixture Martingale and Time-Uniform KL Concentration
 
 This module formalizes Lemma 3 (`\eqref{eq:mix_martin_include-1}`, Kaufmann and Koolen 2021,
-Lemma 13) and Lemma 2 (`\label{lem:mix_martin}`, `\eqref{eq:mix_mart}`) from `arXiv:2501.10974v1`
+Lemma 13) and Lemma 2 (`\label{lem:mix_martin}`, `\eqref{eq:mix_mart}`) from `arXiv:2501.10974v3`
 under standard Lean axioms: geometric-grid tilts `kkGridEta` and Basel weights `kkGridWeight` with
 `∑_{m=0}^∞ 2 w_m = 1`, bounds `10 / 3 < kkMixConst ≤ 11 / 2`, the infinite-series mixture
 supermartingale `kkMixtureSupermartingale`, the normalized MGF mixture martingale
@@ -55,7 +55,7 @@ supermartingale `kkMixtureSupermartingale`, the normalized MGF mixture martingal
 
 ## Source correspondence
 
-From `arxiv.tex` (`arXiv:2501.10974v1`): Appendix A, Lemma 2 (`\label{lem:mix_martin}`,
+From `arxiv.tex` (`arXiv:2501.10974v3`): Appendix A, Lemma 2 (`\label{lem:mix_martin}`,
 `\eqref{eq:mix_mart}`) and Lemma 3
 (`\eqref{eq:mix_martin_include-1}`).
 

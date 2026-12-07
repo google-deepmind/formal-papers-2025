@@ -1,5 +1,7 @@
 # Asymptotic Equivalence of Planar Markov Random Flight Marginals and the Goldstein–Kac Telegraph Process (`arXiv:2507.07525`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Alexander D. Kolesnik's paper *"Marginals of the planar symmetric Markov random flight on long time intervals behave like the Goldstein-Kac telegraph process"* (`arXiv:2507.07525v1`, source file `Telegraph-Projection2D.tex`).
 
 ## Formalization Notes

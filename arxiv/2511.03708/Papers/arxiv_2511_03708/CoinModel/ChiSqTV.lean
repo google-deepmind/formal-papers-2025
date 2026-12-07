@@ -27,7 +27,7 @@ Establishes conditional independence given `coinCount`, the second-moment `χ²`
 representation `chiSqDiv_coinAltLaw_coinNullLaw_eq`, multinomial negative association and
 hypergeometric MGF bounds, the Pearson `χ²`-divergence bound,
 the Pinsker total-variation bound, and explicit non-vacuity witnesses
-(`Section 5.3` of `arXiv:2511.03708v1`).
+(`Section 5.3` of `arXiv:2511.03708v2`).
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ the Pinsker total-variation bound, and explicit non-vacuity witnesses
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.03708v1`):
+From `main.tex` (`arXiv:2511.03708v2`):
 
 - Section 5.3.1: `chiSqDiv_coinAltLaw_coinNullLaw_le`.
 - Section 5.3.2: `probTvDist_coinNullLaw_coinAltLaw_le`.
@@ -52,7 +52,7 @@ From `main.tex` (`arXiv:2511.03708v1`):
 
 ## Formalization Notes
 
-- `\label{lemma:chi-square-bound}` assumes the asymptotic condition
+- `Lemma 5` (`main.tex:1633–1637`) assumes the asymptotic condition
   `$n \delta^2 z^{-1} < o(1)$`; here it is expressed by the explicit non-asymptotic guard
   `4 * (n : ℝ) * δ ^ 2 / z ≤ 1`.
 -/

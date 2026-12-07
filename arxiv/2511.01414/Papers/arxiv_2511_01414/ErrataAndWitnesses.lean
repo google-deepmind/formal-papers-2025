@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Angelos Gkekas, Nikos A. Mitsiou, Ioannis
    Souldatos, George K. Karagiannidis, "On the Computability of Finding Capacity-Achieving
-   Codes", arXiv:2511.01414 (v1), https://arxiv.org/abs/2511.01414v1. Original paper copyright (c)
+   Codes", arXiv:2511.01414 (v2), https://arxiv.org/abs/2511.01414v2. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ This module provides:
      `isCodeC_repCode3`.
 
 2. **Compiling counterexamples on genuine carriers for source discrepancies in
-`arXiv:2511.01414v1`**:
+`arXiv:2511.01414v2`**:
    - **Erratum 1 (`main.tex` lines 1522–1527, Eq. (200), `\FindCode`)**:
      `erratum1_index_zero_not_isCodeC` proves that returning the raw `0`-based index
      `AchievesError(C(...), c_H, BLB(c_ε))` instead of `classicalPrimeEncoding.proj (C(...)) (...)`

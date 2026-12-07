@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wei Chen, Giacomo Dimarco, Lorenzo
    Pareschi, "Structure and asymptotic preserving deep neural surrogates for uncertainty
-   quantification in multiscale kinetic equations", arXiv:2506.10636,
+   quantification in multiscale kinetic equations", arXiv:2506.10636 (v2),
    https://arxiv.org/abs/2506.10636. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 Formalizes the single-control-variate mixed-norm error estimate and the multiple multiscale
 control variate (MSCV) framework from Sections 3.1 and 3.2 of Wei Chen, Giacomo Dimarco, and
 Lorenzo Pareschi, *Structure and asymptotic preserving deep neural surrogates for uncertainty
-quantification in multiscale kinetic equations* (`arXiv:2506.10636`).
+quantification in multiscale kinetic equations* (`arXiv:2506.10636v2`).
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ quantification in multiscale kinetic equations* (`arXiv:2506.10636`).
 * `Papers.arxiv_2506_10636.variance_mmscvControlVar`,
   `Papers.arxiv_2506_10636.mmscvOptimalLambdaVec_minimizes_variance`, &
   `Papers.arxiv_2506_10636.variance_mmscvControlVar_optimal`: quadratic variance expansion and
-  global optimality of $\tilde{\Lambda} = C^{-1} b$ (Lemma 3).
+  global optimality of $\tilde{\Lambda} = C^{-1} b$ (Lemma 3.3).
 * `Papers.arxiv_2506_10636.variance_mmscvControlVar_zero_of_mem_span` &
   `Papers.arxiv_2506_10636.variance_mmscvControlVar_optimal_zero_of_mem_span`: vanishing
   variance when the centered high-fidelity observable lies in the span of the centered control
@@ -61,7 +61,7 @@ quantification in multiscale kinetic equations* (`arXiv:2506.10636`).
   `mmscvCovMatrix`, `mmscvCovMatrix_isSymm`, `mmscvCovMatrix_posSemidef`,
   `mmscvCovMatrix_posDef_of_det_ne_zero`, `mmscvEstimator_unbiased`,
   `mmscvFiniteEstimator_unbiased`, `variance_mmscvControlVar`.
-* `ex_article.tex`, Lemma 3 (`sLambda`, `varfLt`, lines 390–418) & line 457:
+* `ex_article.tex`, Lemma 3.3 (`sLambda`, `varfLt`, lines 390–418) & line 457:
   `mmscvOptimalLambdaVec`, `mmscvOptimalLambdaVec_minimizes_variance`,
   `variance_mmscvControlVar_optimal`, `variance_mmscvControlVar_zero_of_mem_span`,
   `variance_mmscvControlVar_optimal_zero_of_mem_span`.
@@ -690,7 +690,7 @@ theorem variance_mmscvControlVar {I : ℕ} {μ : Measure Ω} [IsProbabilityMeasu
 
 end MultipleControlVariates
 
-section LemmaThree
+section LemmaThreeThree
 
 variable {Ω : Type*} [MeasurableSpace Ω]
 
@@ -747,7 +747,7 @@ theorem variance_mmscvControlVar_eq_optimal_add_quad {I : ℕ} {μ : Measure Ω}
   rw [variance_mmscvControlVar lam hHF hLF, variance_mmscvControlVar lamOpt hHF hLF, h_quad]
   ring
 
-/-- Global optimality and uniqueness of $\tilde{\Lambda} = C^{-1} b$ (Lemma 3,
+/-- Global optimality and uniqueness of $\tilde{\Lambda} = C^{-1} b$ (Lemma 3.3,
 `ex_article.tex`, eq. `sLambda`): when $C$ is nonsingular, $\tilde{\Lambda}$ minimizes
 $\mathrm{Var}(f^\Lambda)$ over all $\Lambda \in \mathbb{R}^I$, with equality iff
 $\Lambda = \tilde{\Lambda}$. -/
@@ -781,7 +781,7 @@ theorem mmscvOptimalLambdaVec_minimizes_variance {I : ℕ} {μ : Measure Ω}
     · intro hlam
       rw [hlam, sub_self, Matrix.mulVec_zero, dotProduct_zero, add_zero]
 
-/-- Minimal variance formula (Lemma 3, `ex_article.tex`, eq. `varfLt`):
+/-- Minimal variance formula (Lemma 3.3, `ex_article.tex`, eq. `varfLt`):
 $\mathrm{Var}(f^{\tilde{\Lambda}}) = \mathrm{Var}(f^{\mathrm{HF}}) -
 b^\top (C^{-1})^\top b$. -/
 theorem variance_mmscvControlVar_optimal {I : ℕ} {μ : Measure Ω}
@@ -842,6 +842,6 @@ theorem variance_mmscvControlVar_optimal_zero_of_mem_span {I : ℕ} {μ : Measur
   rw [variance_mmscvControlVar_zero_of_mem_span c hspan] at hle
   exact le_antisymm hle (variance_nonneg _ _)
 
-end LemmaThree
+end LemmaThreeThree
 
 end Papers.arxiv_2506_10636

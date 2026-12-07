@@ -22,7 +22,7 @@ distance, monotonicity and zero-radius collapse of wild refits with respect to t
 scale, concavity and non-increasing slope of the wild complexity over convex function classes,
 signed-noise norm invariances, projected and idealized Rademacher complexities (together with their
 Lipschitz continuity in the noise vector), and the deterministic pilot-error bounds from Martin J.
-Wainwright, *"Wild refitting for black box prediction"* (`arXiv:2506.21460v1`).
+Wainwright, *"Wild refitting for black box prediction"* (`arXiv:2506.21460v2`).
 
 ## Main declarations
 
@@ -71,7 +71,7 @@ Wainwright, *"Wild refitting for black box prediction"* (`arXiv:2506.21460v1`).
 
 ## Source correspondence
 
-- `final_wild_refitting.tex` (`arXiv:2506.21460v1`):
+- `final_wild_refitting.tex` (`arXiv:2506.21460v2`):
   - Section 2.3: wild refitting residuals, wild
     noise, wild responses, and wild optimism.
   - Section 3.1.1: coordinatewise sign-symmetry representation of

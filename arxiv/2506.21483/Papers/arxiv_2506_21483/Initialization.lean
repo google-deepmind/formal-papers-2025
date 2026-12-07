@@ -217,8 +217,8 @@ lemma innerLoopStageEqs_iff {S C : ℕ} (laws : ColumnLaws C) (P₀ Q₀ Tcond�
       (∀ j, H j = n j * laws.fhl (T j) (x j)) := Iff.rfl
 lemma innerLoopBubbleSum_iff {S C : ℕ} (laws : ColumnLaws C) (P₀ : ℝ)
     (x : Fin S → Fin C → ℝ) (T : Fin S → ℝ) :
-    InnerLoopBubbleSum laws P₀ x T ↔ ∀ j, (∑ i : Fin C, laws.fvle i P₀ (T j) (x j)) = 1 :=
-  Iff.rfl
+    InnerLoopBubbleSum laws P₀ x T ↔
+      ∀ j, (∑ i : Fin C, laws.fvle i P₀ (T j) (x j)) = 1 := by rfl
 
 /-- Repaired `lm:stationary-solution-is-output-of-inner-algo`: every constant stationary solution of
 `SolvesUnpert` under infinite reflux (`ε ≡ 0`) satisfies all equations `InnerLoopStageEqs` and the

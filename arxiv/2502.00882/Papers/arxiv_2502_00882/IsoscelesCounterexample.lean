@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gil Goldshlager, Jiang Hu, Lin Lin, "Worth
    Their Weight: Randomized and Regularized Block Kaczmarz Algorithms without Preprocessing",
-   arXiv:2502.00882 (v1), https://arxiv.org/abs/2502.00882v1. Original paper copyright (c) 2025
+   arXiv:2502.00882 (v3), https://arxiv.org/abs/2502.00882v3. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 
 This module formalizes Example 3.3 / Theorem 3.4 (`prop:rbk_fail` / `thm:no-go`,
 `reblock_article.tex` lines 262–284) and the Section 5 ReBlocK Isosceles Corollary
-(`reblock_article.tex` lines 471–477) from Goldshlager, Hu, and Lin (`arXiv:2502.00882v1`):
+(`reblock_article.tex` lines 471–477) from Goldshlager, Hu, and Lin (`arXiv:2502.00882v3`):
 
 1. **Isosceles family and ordinary least squares (`eq:isosceles`)**: for `ε > 0`, the `3 × 2`
    system `(isoscelesMat ε, isoscelesRhs ε)` satisfies `Aᵀ A = diag(2, 1 + 2 ε^4)`,
@@ -68,7 +68,7 @@ This module formalizes Example 3.3 / Theorem 3.4 (`prop:rbk_fail` / `thm:no-go`,
 
 * `reblock_article.tex`: Section 3 (`\label{eq:isosceles}`, lines 262–284) and Section 5
   (ReBlocK isosceles
-  corollary, lines 471–477), `arXiv:2502.00882v1`.
+  corollary, lines 471–477), `arXiv:2502.00882v3`.
 
 ## Formalization Notes
 

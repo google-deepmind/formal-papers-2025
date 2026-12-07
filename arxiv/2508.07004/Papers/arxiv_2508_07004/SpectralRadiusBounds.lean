@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kevin Fung, Johnny Lim, "On the spectrum
-   and energy of digraphs with self-loops", arXiv:2508.07004 (arXiv:2508.07004v1),
+   and energy of digraphs with self-loops", arXiv:2508.07004 (arXiv:2508.07004v2),
    https://arxiv.org/abs/2508.07004. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 # Spectral Radius Bounds, Lower Energy Bound, and Extremal Families for Digraphs with Self-Loops
 
 First half of Section 5 of *On the Spectrum and Energy of Digraphs with Self-Loops*
-(`arXiv:2508.07004v1`, `v4_Digraph_loop.tex` lines 920–1103):
+(`arXiv:2508.07004v2`, `v4_Digraph_loop.tex` lines 920–1103):
 - `\label{A_diagonal similar_SA}` & `\label{lemmalowerbound_p}`: diagonal-similarity symmetry,
   $\rho(D_S) \ge (c_2 + \sigma)/n$, and equality characterizations.
 - `\label{lemma_lower_bound_E(D_S)_c_2}` & formalization notes (`README.md#formalization-notes`):

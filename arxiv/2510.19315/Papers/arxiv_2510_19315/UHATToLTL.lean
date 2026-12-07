@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pascal Bergsträßer, Ryan Cotterell, Anthony
-   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v1),
+   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v3),
    https://arxiv.org/abs/2510.19315. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Linarith
 
 This module constructs the explicit finite-grid translation `uhatToLTL : UHAT → LTLRecognizer`
 from Appendix A.3 of Pascal Bergsträßer, Ryan Cotterell, and Anthony W. Lin, *Transformers are
-Inherently Succinct* (`arXiv:2510.19315v1`), proving:
+Inherently Succinct* (`arXiv:2510.19315v3`), proving:
 
 * Exact language equivalence `language_uhatToLTL` for every well-formed `UHAT` across all six
   `(Mask, TieBreak)` combinations and ReLU layers.
@@ -91,7 +91,7 @@ with respect to query vector `u`. -/
   LTLFormula.bigOr ((prev.filter fun p ↦ decide (A.score u a ≤ A.score u p.1)).map Prod.snd)
 
 /-- Attention-layer LTL formula `φ_v^{ℓ+1}` for a single output vector `v`, implementing all six
-`(Mask, TieBreak)` cases of Appendix A.3 of `arXiv:2510.19315v1`. -/
+`(Mask, TieBreak)` cases of Appendix A.3 of `arXiv:2510.19315v3`. -/
 @[expose] def uhatAttnFormula (prev : List (List ℚ × LTLFormula ℕ)) (A : UHALayer)
     (v : List ℚ) : LTLFormula ℕ :=
   let zeroVec := List.replicate A.inDim (0 : ℚ)
@@ -332,7 +332,7 @@ theorem mem_uhatInitTable_iff (T : UHAT) (F : List ℚ) (p : List ℚ × LTLForm
   LTLFormula.bigOr ((tbl.filter fun p ↦ decide (0 < dotProd T.accept p.1)).map Prod.snd)
 
 /-- Explicit translation from a `UHAT` to an equivalent `LTLRecognizer` (Proposition 12,
-`prop:UHAT-LTL` of `arXiv:2510.19315v1`). Malformed inputs map to the empty recognizer `⊥`. -/
+`prop:UHAT-LTL` of `arXiv:2510.19315v3`). Malformed inputs map to the empty recognizer `⊥`. -/
 @[expose] def uhatToLTL (T : UHAT) : LTLRecognizer :=
   if T.isWellFormed then
     let F := uhatValueGrid T
@@ -1364,7 +1364,7 @@ private theorem isFutureOnly_disjScore {prev : List (List ℚ × LTLFormula ℕ)
     exact hprev p hp
 
 /-- Strict-future leftmost UHATs translate into the `P`-only LTL fragment (remark after
-Proposition 12 in `arXiv:2510.19315v1`). -/
+Proposition 12 in `arXiv:2510.19315v3`). -/
 theorem isPastOnly_uhatToLTL_of_strictFutureLeftmost (T : UHAT)
     (hMT : T.UsesOnlyMaskTie .strictFuture .leftmost) :
     (uhatToLTL T).formula.IsPastOnly := by
@@ -1418,7 +1418,7 @@ theorem isPastOnly_uhatToLTL_of_strictFutureLeftmost (T : UHAT)
   · trivial
 
 /-- Strict-past rightmost UHATs translate into the `F`-only LTL fragment (remark after
-Proposition 12 in `arXiv:2510.19315v1`). -/
+Proposition 12 in `arXiv:2510.19315v3`). -/
 theorem isFutureOnly_uhatToLTL_of_strictPastRightmost (T : UHAT)
     (hMT : T.UsesOnlyMaskTie .strictPast .rightmost) :
     (uhatToLTL T).formula.IsFutureOnly := by

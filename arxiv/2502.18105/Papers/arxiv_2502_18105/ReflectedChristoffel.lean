@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaston Nieuviarts, "Emergence of Lorentz
-   symmetry from an almost-commutative twisted spectral triple", arXiv:2502.18105 (v1),
+   symmetry from an almost-commutative twisted spectral triple", arXiv:2502.18105 (v3),
    https://arxiv.org/abs/2502.18105. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
 
 Formalization of the coordinate-basis, reflected-basis, and Christoffel-symbol portion of
 Section 4.2 of Gaston Nieuviarts, *Emergence of Lorentz symmetry from an almost-commutative
-twisted spectral triple* (`arXiv:2502.18105v1`):
+twisted spectral triple* (`arXiv:2502.18105v3`):
 
 1. **Coordinate partial derivatives and `{±1}` causal signs**:
    - Coordinate partial derivative `partialDeriv`, linearity/product rules, and vanishing
@@ -69,11 +69,11 @@ twisted spectral triple* (`arXiv:2502.18105v1`):
 ## Source correspondence
 
 * `Emergence_of_Lorentz_symmetry_from_an_almost-commutative_twisted_spectral_triple.tex`
-  (`arXiv:2502.18105v1`), §4.2 (`L1903–1968`, Remark `L1950–1968`).
+  (`arXiv:2502.18105v3`), §4.2 (`L1903–1968`, Remark `L1950–1968`).
 
 ## Formalization Notes
 
-* In `arXiv:2502.18105v1`, Proposition `\label{RelatChristos}` (`L1937`) and Remark (`L1953`)
+* In `arXiv:2502.18105v3`, Proposition `\label{RelatChristos}` (`L1937`) and Remark (`L1953`)
   treat the reflection matrix `r` as constant under coordinate differentiation (`∂_μ g_{rν κ} =
   ∂_μ g^R_{ν κ}`), omitting the `∂ r` terms `(∂_μ r^α_ν) g_{κ α} + (∂_κ r^α_ν) g_{μ α}` when `r`
   depends on `x`. `repaired_relatChristos` and `metricCompat_reflected_bridge` prove the exact

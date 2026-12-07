@@ -287,38 +287,57 @@ theorem norm_polarWave_of_nonneg {r φ : ℝ → ℝ → ℝ → ℝ} {x y t : �
   rw [norm_polarWave, abs_of_nonneg hr]
 
 /-- Two-dimensional nonlinear Schrödinger equation with arbitrary dispersion `f` and
-potential `g`: `i w_t + Δ[f(|w|) w] + g(|w|) w = 0`. -/
+potential `g`: `i w_t + Δ[f(|w|) w] + g(|w|) w = 0`, together with pointwise `t`-differentiability
+of `w` and spatial `C^2` regularity of `f(|w|) w` in `x` and `y`. -/
 def SolvesNLSE2D (f g : ℝ → ℝ) (w : ℝ → ℝ → ℝ → ℂ) : Prop :=
+  let H := fun x' y' t' ↦ (f ‖w x' y' t'‖ : ℂ) * w x' y' t'
   ∀ x y t : ℝ,
-    Complex.I * pdt w x y t +
-      laplacian2D (fun x' y' t' ↦ (f ‖w x' y' t'‖ : ℂ) * w x' y' t') x y t +
-      (g ‖w x y t‖ : ℂ) * w x y t = 0
+    DifferentiableAt ℝ (fun t' ↦ w x y t') t ∧
+    ContDiffAt ℝ 2 (fun x' ↦ H x' y t) x ∧
+    ContDiffAt ℝ 2 (fun y' ↦ H x y' t) y ∧
+    Complex.I * pdt w x y t + laplacian2D H x y t + (g ‖w x y t‖ : ℂ) * w x y t = 0
 
 theorem solvesNLSE2D_iff (f g : ℝ → ℝ) (w : ℝ → ℝ → ℝ → ℂ) :
     SolvesNLSE2D f g w ↔
+      let H := fun x' y' t' ↦ (f ‖w x' y' t'‖ : ℂ) * w x' y' t'
       ∀ x y t : ℝ,
-        Complex.I * pdt w x y t +
-          laplacian2D (fun x' y' t' ↦ (f ‖w x' y' t'‖ : ℂ) * w x' y' t') x y t +
-          (g ‖w x y t‖ : ℂ) * w x y t = 0 := by
+        DifferentiableAt ℝ (fun t' ↦ w x y t') t ∧
+        ContDiffAt ℝ 2 (fun x' ↦ H x' y t) x ∧
+        ContDiffAt ℝ 2 (fun y' ↦ H x y' t) y ∧
+        Complex.I * pdt w x y t + laplacian2D H x y t + (g ‖w x y t‖ : ℂ) * w x y t = 0 := by
   unfold SolvesNLSE2D; rfl
 
 /-- Standard two-dimensional nonlinear Schrödinger equation with unit dispersion:
-`i w_t + Δ w + g(|w|) w = 0`. -/
+`i w_t + Δ w + g(|w|) w = 0`, together with pointwise `t`-differentiability and spatial `C^2`
+regularity of `w` in `x` and `y`. -/
 def SolvesNLSE2DStandard (g : ℝ → ℝ) (w : ℝ → ℝ → ℝ → ℂ) : Prop :=
   ∀ x y t : ℝ,
+    DifferentiableAt ℝ (fun t' ↦ w x y t') t ∧
+    ContDiffAt ℝ 2 (fun x' ↦ w x' y t) x ∧
+    ContDiffAt ℝ 2 (fun y' ↦ w x y' t) y ∧
     Complex.I * pdt w x y t + laplacian2D w x y t + (g ‖w x y t‖ : ℂ) * w x y t = 0
 
 theorem solvesNLSE2DStandard_iff (g : ℝ → ℝ) (w : ℝ → ℝ → ℝ → ℂ) :
     SolvesNLSE2DStandard g w ↔
       ∀ x y t : ℝ,
+        DifferentiableAt ℝ (fun t' ↦ w x y t') t ∧
+        ContDiffAt ℝ 2 (fun x' ↦ w x' y t) x ∧
+        ContDiffAt ℝ 2 (fun y' ↦ w x y' t) y ∧
         Complex.I * pdt w x y t + laplacian2D w x y t + (g ‖w x y t‖ : ℂ) * w x y t = 0 := by
   unfold SolvesNLSE2DStandard; rfl
 
 /-- Equivalent real amplitude-phase PDE system in Cartesian coordinates `(x, y, t)`
-with `h = r f(r)`. -/
+with `h = r f(r)`, together with pointwise `t`-differentiability of `r, φ` and spatial `C^2`
+regularity of `h, φ` in `x` and `y`. -/
 def SolvesCartesianPolarSystem (f g : ℝ → ℝ) (r φ : ℝ → ℝ → ℝ → ℝ) : Prop :=
   let h := fun x y t ↦ r x y t * f (r x y t)
   ∀ x y t : ℝ,
+    DifferentiableAt ℝ (fun t' ↦ r x y t') t ∧
+    DifferentiableAt ℝ (fun t' ↦ φ x y t') t ∧
+    ContDiffAt ℝ 2 (fun x' ↦ h x' y t) x ∧
+    ContDiffAt ℝ 2 (fun y' ↦ h x y' t) y ∧
+    ContDiffAt ℝ 2 (fun x' ↦ φ x' y t) x ∧
+    ContDiffAt ℝ 2 (fun y' ↦ φ x y' t) y ∧
     -r x y t * pdt φ x y t + laplacian2D h x y t -
         h x y t * (pdx φ x y t ^ 2 + pdy φ x y t ^ 2) +
         r x y t * g (r x y t) = 0 ∧
@@ -329,6 +348,12 @@ theorem solvesCartesianPolarSystem_iff (f g : ℝ → ℝ) (r φ : ℝ → ℝ �
     SolvesCartesianPolarSystem f g r φ ↔
       let h := fun x y t ↦ r x y t * f (r x y t)
       ∀ x y t : ℝ,
+        DifferentiableAt ℝ (fun t' ↦ r x y t') t ∧
+        DifferentiableAt ℝ (fun t' ↦ φ x y t') t ∧
+        ContDiffAt ℝ 2 (fun x' ↦ h x' y t) x ∧
+        ContDiffAt ℝ 2 (fun y' ↦ h x y' t) y ∧
+        ContDiffAt ℝ 2 (fun x' ↦ φ x' y t) x ∧
+        ContDiffAt ℝ 2 (fun y' ↦ φ x y' t) y ∧
         -r x y t * pdt φ x y t + laplacian2D h x y t -
             h x y t * (pdx φ x y t ^ 2 + pdy φ x y t ^ 2) +
             r x y t * g (r x y t) = 0 ∧
@@ -336,11 +361,18 @@ theorem solvesCartesianPolarSystem_iff (f g : ℝ → ℝ) (r φ : ℝ → ℝ �
             h x y t * laplacian2D φ x y t = 0 := by
   unfold SolvesCartesianPolarSystem; rfl
 
-/-- Real amplitude-phase PDE system in polar coordinates `(ρ, θ, t)` for `ρ > 0`.
-Here `pdx` denotes `∂_ρ`, `pdy` denotes `∂_θ`, and `pdt` denotes `∂_t`. -/
+/-- Real amplitude-phase PDE system in polar coordinates `(ρ, θ, t)` for `ρ > 0`,
+together with pointwise `t`-differentiability of `r, φ` and spatial `C^2` regularity of `h, φ`
+in `ρ` and `θ`. Here `pdx` denotes `∂_ρ`, `pdy` denotes `∂_θ`, and `pdt` denotes `∂_t`. -/
 def SolvesPolarCoordSystem (f g : ℝ → ℝ) (r φ : ℝ → ℝ → ℝ → ℝ) : Prop :=
   let h := fun ρ θ t ↦ r ρ θ t * f (r ρ θ t)
   ∀ ρ θ t : ℝ, 0 < ρ →
+    DifferentiableAt ℝ (fun t' ↦ r ρ θ t') t ∧
+    DifferentiableAt ℝ (fun t' ↦ φ ρ θ t') t ∧
+    ContDiffAt ℝ 2 (fun ρ' ↦ h ρ' θ t) ρ ∧
+    ContDiffAt ℝ 2 (fun θ' ↦ h ρ θ' t) θ ∧
+    ContDiffAt ℝ 2 (fun ρ' ↦ φ ρ' θ t) ρ ∧
+    ContDiffAt ℝ 2 (fun θ' ↦ φ ρ θ' t) θ ∧
     -r ρ θ t * pdt φ ρ θ t + radialOp (fun ρ' ↦ h ρ' θ t) ρ +
         ρ⁻¹ ^ 2 * pdy (pdy h) ρ θ t -
         h ρ θ t * (pdx φ ρ θ t ^ 2 + ρ⁻¹ ^ 2 * pdy φ ρ θ t ^ 2) +
@@ -353,6 +385,12 @@ theorem solvesPolarCoordSystem_iff (f g : ℝ → ℝ) (r φ : ℝ → ℝ → �
     SolvesPolarCoordSystem f g r φ ↔
       let h := fun ρ θ t ↦ r ρ θ t * f (r ρ θ t)
       ∀ ρ θ t : ℝ, 0 < ρ →
+        DifferentiableAt ℝ (fun t' ↦ r ρ θ t') t ∧
+        DifferentiableAt ℝ (fun t' ↦ φ ρ θ t') t ∧
+        ContDiffAt ℝ 2 (fun ρ' ↦ h ρ' θ t) ρ ∧
+        ContDiffAt ℝ 2 (fun θ' ↦ h ρ θ' t) θ ∧
+        ContDiffAt ℝ 2 (fun ρ' ↦ φ ρ' θ t) ρ ∧
+        ContDiffAt ℝ 2 (fun θ' ↦ φ ρ θ' t) θ ∧
         -r ρ θ t * pdt φ ρ θ t + radialOp (fun ρ' ↦ h ρ' θ t) ρ +
             ρ⁻¹ ^ 2 * pdy (pdy h) ρ θ t -
             h ρ θ t * (pdx φ ρ θ t ^ 2 + ρ⁻¹ ^ 2 * pdy φ ρ θ t ^ 2) +
@@ -363,9 +401,12 @@ theorem solvesPolarCoordSystem_iff (f g : ℝ → ℝ) (r φ : ℝ → ℝ → �
   unfold SolvesPolarCoordSystem; rfl
 
 /-- Radially symmetric two-dimensional nonlinear Schrödinger equation with arbitrary dispersion
-`f` and potential `g` for `ρ > 0`. -/
+`f` and potential `g` for `ρ > 0`, together with pointwise `t`-differentiability of `w` and
+radial `C^2` regularity of `f(|w|) w`. -/
 def SolvesRadialNLSE2D (f g : ℝ → ℝ) (w : ℝ → ℝ → ℂ) : Prop :=
   ∀ ρ t : ℝ, 0 < ρ →
+    DifferentiableAt ℝ (fun t' ↦ w ρ t') t ∧
+    ContDiffAt ℝ 2 (fun ρ' ↦ (f ‖w ρ' t‖ : ℂ) * w ρ' t) ρ ∧
     Complex.I * deriv (fun t' ↦ w ρ t') t +
       ρ⁻¹ * deriv (fun ρ' ↦ ρ' * deriv (fun ρ'' ↦ (f ‖w ρ'' t‖ : ℂ) * w ρ'' t) ρ') ρ +
       (g ‖w ρ t‖ : ℂ) * w ρ t = 0
@@ -373,15 +414,20 @@ def SolvesRadialNLSE2D (f g : ℝ → ℝ) (w : ℝ → ℝ → ℂ) : Prop :=
 theorem solvesRadialNLSE2D_iff (f g : ℝ → ℝ) (w : ℝ → ℝ → ℂ) :
     SolvesRadialNLSE2D f g w ↔
       ∀ ρ t : ℝ, 0 < ρ →
+        DifferentiableAt ℝ (fun t' ↦ w ρ t') t ∧
+        ContDiffAt ℝ 2 (fun ρ' ↦ (f ‖w ρ' t‖ : ℂ) * w ρ' t) ρ ∧
         Complex.I * deriv (fun t' ↦ w ρ t') t +
           ρ⁻¹ * deriv (fun ρ' ↦ ρ' * deriv (fun ρ'' ↦ (f ‖w ρ'' t‖ : ℂ) * w ρ'' t) ρ') ρ +
           (g ‖w ρ t‖ : ℂ) * w ρ t = 0 := by
   unfold SolvesRadialNLSE2D; rfl
 
 /-- Standard radially symmetric two-dimensional nonlinear Schrödinger equation with unit
-dispersion for `ρ > 0`. -/
+dispersion for `ρ > 0`, together with pointwise `t`-differentiability and radial `C^2` regularity
+of `w`. -/
 def SolvesRadialNLSE2DStandard (g : ℝ → ℝ) (w : ℝ → ℝ → ℂ) : Prop :=
   ∀ ρ t : ℝ, 0 < ρ →
+    DifferentiableAt ℝ (fun t' ↦ w ρ t') t ∧
+    ContDiffAt ℝ 2 (fun ρ' ↦ w ρ' t) ρ ∧
     Complex.I * deriv (fun t' ↦ w ρ t') t +
       ρ⁻¹ * deriv (fun ρ' ↦ ρ' * deriv (fun ρ'' ↦ w ρ'' t) ρ') ρ +
       (g ‖w ρ t‖ : ℂ) * w ρ t = 0
@@ -389,15 +435,22 @@ def SolvesRadialNLSE2DStandard (g : ℝ → ℝ) (w : ℝ → ℝ → ℂ) : Pro
 theorem solvesRadialNLSE2DStandard_iff (g : ℝ → ℝ) (w : ℝ → ℝ → ℂ) :
     SolvesRadialNLSE2DStandard g w ↔
       ∀ ρ t : ℝ, 0 < ρ →
+        DifferentiableAt ℝ (fun t' ↦ w ρ t') t ∧
+        ContDiffAt ℝ 2 (fun ρ' ↦ w ρ' t) ρ ∧
         Complex.I * deriv (fun t' ↦ w ρ t') t +
           ρ⁻¹ * deriv (fun ρ' ↦ ρ' * deriv (fun ρ'' ↦ w ρ'' t) ρ') ρ +
           (g ‖w ρ t‖ : ℂ) * w ρ t = 0 := by
   unfold SolvesRadialNLSE2DStandard; rfl
 
-/-- Radially symmetric real amplitude-phase PDE system in `(ρ, t)` for `ρ > 0`. -/
+/-- Radially symmetric real amplitude-phase PDE system in `(ρ, t)` for `ρ > 0`, together with
+pointwise `t`-differentiability of `r, φ` and radial `C^2` regularity of `h, φ`. -/
 def SolvesRadialPolarSystem (f g : ℝ → ℝ) (r φ : ℝ → ℝ → ℝ) : Prop :=
   let h := fun ρ t ↦ r ρ t * f (r ρ t)
   ∀ ρ t : ℝ, 0 < ρ →
+    DifferentiableAt ℝ (fun t' ↦ r ρ t') t ∧
+    DifferentiableAt ℝ (fun t' ↦ φ ρ t') t ∧
+    ContDiffAt ℝ 2 (fun ρ' ↦ h ρ' t) ρ ∧
+    ContDiffAt ℝ 2 (fun ρ' ↦ φ ρ' t) ρ ∧
     -r ρ t * deriv (fun t' ↦ φ ρ t') t + radialOp (fun ρ' ↦ h ρ' t) ρ -
         h ρ t * deriv (fun ρ' ↦ φ ρ' t) ρ ^ 2 + r ρ t * g (r ρ t) = 0 ∧
       deriv (fun t' ↦ r ρ t') t +
@@ -408,6 +461,10 @@ theorem solvesRadialPolarSystem_iff (f g : ℝ → ℝ) (r φ : ℝ → ℝ → 
     SolvesRadialPolarSystem f g r φ ↔
       let h := fun ρ t ↦ r ρ t * f (r ρ t)
       ∀ ρ t : ℝ, 0 < ρ →
+        DifferentiableAt ℝ (fun t' ↦ r ρ t') t ∧
+        DifferentiableAt ℝ (fun t' ↦ φ ρ t') t ∧
+        ContDiffAt ℝ 2 (fun ρ' ↦ h ρ' t) ρ ∧
+        ContDiffAt ℝ 2 (fun ρ' ↦ φ ρ' t) ρ ∧
         -r ρ t * deriv (fun t' ↦ φ ρ t') t + radialOp (fun ρ' ↦ h ρ' t) ρ -
             h ρ t * deriv (fun ρ' ↦ φ ρ' t) ρ ^ 2 + r ρ t * g (r ρ t) = 0 ∧
           deriv (fun t' ↦ r ρ t') t +
@@ -416,19 +473,24 @@ theorem solvesRadialPolarSystem_iff (f g : ℝ → ℝ) (r φ : ℝ → ℝ → 
   unfold SolvesRadialPolarSystem; rfl
 
 /-- Domain-restricted solution predicate for the general two-dimensional nonlinear Schrödinger
-equation on a spacetime set `Ω ⊆ ℝ × ℝ × ℝ`. -/
+equation on a spacetime set `Ω ⊆ ℝ × ℝ × ℝ`, including pointwise `t`-differentiability of `w`
+and spatial `C^2` regularity of `f(|w|) w` in `x` and `y`. -/
 def SolvesNLSE2DOn (f g : ℝ → ℝ) (Ω : Set (ℝ × ℝ × ℝ)) (w : ℝ → ℝ → ℝ → ℂ) : Prop :=
+  let H := fun x' y' t' ↦ (f ‖w x' y' t'‖ : ℂ) * w x' y' t'
   ∀ x y t : ℝ, (x, y, t) ∈ Ω →
-    Complex.I * pdt w x y t +
-      laplacian2D (fun x' y' t' ↦ (f ‖w x' y' t'‖ : ℂ) * w x' y' t') x y t +
-      (g ‖w x y t‖ : ℂ) * w x y t = 0
+    DifferentiableAt ℝ (fun t' ↦ w x y t') t ∧
+    ContDiffAt ℝ 2 (fun x' ↦ H x' y t) x ∧
+    ContDiffAt ℝ 2 (fun y' ↦ H x y' t) y ∧
+    Complex.I * pdt w x y t + laplacian2D H x y t + (g ‖w x y t‖ : ℂ) * w x y t = 0
 
 theorem solvesNLSE2DOn_iff (f g : ℝ → ℝ) (Ω : Set (ℝ × ℝ × ℝ)) (w : ℝ → ℝ → ℝ → ℂ) :
     SolvesNLSE2DOn f g Ω w ↔
+      let H := fun x' y' t' ↦ (f ‖w x' y' t'‖ : ℂ) * w x' y' t'
       ∀ x y t : ℝ, (x, y, t) ∈ Ω →
-        Complex.I * pdt w x y t +
-          laplacian2D (fun x' y' t' ↦ (f ‖w x' y' t'‖ : ℂ) * w x' y' t') x y t +
-          (g ‖w x y t‖ : ℂ) * w x y t = 0 := by
+        DifferentiableAt ℝ (fun t' ↦ w x y t') t ∧
+        ContDiffAt ℝ 2 (fun x' ↦ H x' y t) x ∧
+        ContDiffAt ℝ 2 (fun y' ↦ H x y' t) y ∧
+        Complex.I * pdt w x y t + laplacian2D H x y t + (g ‖w x y t‖ : ℂ) * w x y t = 0 := by
   unfold SolvesNLSE2DOn; rfl
 
 theorem solvesNLSE2D_iff_on_univ (f g : ℝ → ℝ) (w : ℝ → ℝ → ℝ → ℂ) :
@@ -436,14 +498,21 @@ theorem solvesNLSE2D_iff_on_univ (f g : ℝ → ℝ) (w : ℝ → ℝ → ℝ �
   simp [solvesNLSE2D_iff, solvesNLSE2DOn_iff]
 
 /-- Domain-restricted solution predicate for the standard two-dimensional nonlinear Schrödinger
-equation (`f ≡ 1`) on `Ω ⊆ ℝ × ℝ × ℝ`. -/
+equation (`f ≡ 1`) on `Ω ⊆ ℝ × ℝ × ℝ`, including pointwise `t`-differentiability and spatial
+`C^2` regularity of `w` in `x` and `y`. -/
 def SolvesNLSE2DStandardOn (g : ℝ → ℝ) (Ω : Set (ℝ × ℝ × ℝ)) (w : ℝ → ℝ → ℝ → ℂ) : Prop :=
   ∀ x y t : ℝ, (x, y, t) ∈ Ω →
+    DifferentiableAt ℝ (fun t' ↦ w x y t') t ∧
+    ContDiffAt ℝ 2 (fun x' ↦ w x' y t) x ∧
+    ContDiffAt ℝ 2 (fun y' ↦ w x y' t) y ∧
     Complex.I * pdt w x y t + laplacian2D w x y t + (g ‖w x y t‖ : ℂ) * w x y t = 0
 
 theorem solvesNLSE2DStandardOn_iff (g : ℝ → ℝ) (Ω : Set (ℝ × ℝ × ℝ)) (w : ℝ → ℝ → ℝ → ℂ) :
     SolvesNLSE2DStandardOn g Ω w ↔
       ∀ x y t : ℝ, (x, y, t) ∈ Ω →
+        DifferentiableAt ℝ (fun t' ↦ w x y t') t ∧
+        ContDiffAt ℝ 2 (fun x' ↦ w x' y t) x ∧
+        ContDiffAt ℝ 2 (fun y' ↦ w x y' t) y ∧
         Complex.I * pdt w x y t + laplacian2D w x y t + (g ‖w x y t‖ : ℂ) * w x y t = 0 := by
   unfold SolvesNLSE2DStandardOn; rfl
 
@@ -459,11 +528,18 @@ theorem solvesNLSE2D_one_iff (g : ℝ → ℝ) (w : ℝ → ℝ → ℝ → ℂ)
     SolvesNLSE2D (fun _ ↦ 1) g w ↔ SolvesNLSE2DStandard g w := by
   simp [solvesNLSE2D_iff, solvesNLSE2DStandard_iff]
 
-/-- Domain-restricted Cartesian real amplitude-phase PDE system on `Ω ⊆ ℝ × ℝ × ℝ`. -/
+/-- Domain-restricted Cartesian real amplitude-phase PDE system on `Ω ⊆ ℝ × ℝ × ℝ`, including
+pointwise `t`-differentiability of `r, φ` and spatial `C^2` regularity of `h, φ`. -/
 def SolvesCartesianPolarSystemOn (f g : ℝ → ℝ) (Ω : Set (ℝ × ℝ × ℝ))
     (r φ : ℝ → ℝ → ℝ → ℝ) : Prop :=
   let h := fun x y t ↦ r x y t * f (r x y t)
   ∀ x y t : ℝ, (x, y, t) ∈ Ω →
+    DifferentiableAt ℝ (fun t' ↦ r x y t') t ∧
+    DifferentiableAt ℝ (fun t' ↦ φ x y t') t ∧
+    ContDiffAt ℝ 2 (fun x' ↦ h x' y t) x ∧
+    ContDiffAt ℝ 2 (fun y' ↦ h x y' t) y ∧
+    ContDiffAt ℝ 2 (fun x' ↦ φ x' y t) x ∧
+    ContDiffAt ℝ 2 (fun y' ↦ φ x y' t) y ∧
     -r x y t * pdt φ x y t + laplacian2D h x y t -
         h x y t * (pdx φ x y t ^ 2 + pdy φ x y t ^ 2) +
         r x y t * g (r x y t) = 0 ∧
@@ -475,6 +551,12 @@ theorem solvesCartesianPolarSystemOn_iff (f g : ℝ → ℝ) (Ω : Set (ℝ × �
     SolvesCartesianPolarSystemOn f g Ω r φ ↔
       let h := fun x y t ↦ r x y t * f (r x y t)
       ∀ x y t : ℝ, (x, y, t) ∈ Ω →
+        DifferentiableAt ℝ (fun t' ↦ r x y t') t ∧
+        DifferentiableAt ℝ (fun t' ↦ φ x y t') t ∧
+        ContDiffAt ℝ 2 (fun x' ↦ h x' y t) x ∧
+        ContDiffAt ℝ 2 (fun y' ↦ h x y' t) y ∧
+        ContDiffAt ℝ 2 (fun x' ↦ φ x' y t) x ∧
+        ContDiffAt ℝ 2 (fun y' ↦ φ x y' t) y ∧
         -r x y t * pdt φ x y t + laplacian2D h x y t -
             h x y t * (pdx φ x y t ^ 2 + pdy φ x y t ^ 2) +
             r x y t * g (r x y t) = 0 ∧
@@ -487,12 +569,19 @@ theorem solvesCartesianPolarSystem_iff_on_univ (f g : ℝ → ℝ) (r φ : ℝ �
   simp [solvesCartesianPolarSystem_iff, solvesCartesianPolarSystemOn_iff]
 
 /-- Domain-restricted polar-coordinate real amplitude-phase PDE system on `Ω ⊆ ℝ × ℝ × ℝ`
-(intersected with `ρ > 0`). Here `pdx` denotes `∂_ρ`, `pdy` denotes `∂_θ`, and `pdt`
+(intersected with `ρ > 0`), including pointwise `t`-differentiability of `r, φ` and spatial `C^2`
+regularity of `h, φ` in `ρ` and `θ`. Here `pdx` denotes `∂_ρ`, `pdy` denotes `∂_θ`, and `pdt`
 denotes `∂_t`. -/
 def SolvesPolarCoordSystemOn (f g : ℝ → ℝ) (Ω : Set (ℝ × ℝ × ℝ))
     (r φ : ℝ → ℝ → ℝ → ℝ) : Prop :=
   let h := fun ρ θ t ↦ r ρ θ t * f (r ρ θ t)
   ∀ ρ θ t : ℝ, 0 < ρ → (ρ, θ, t) ∈ Ω →
+    DifferentiableAt ℝ (fun t' ↦ r ρ θ t') t ∧
+    DifferentiableAt ℝ (fun t' ↦ φ ρ θ t') t ∧
+    ContDiffAt ℝ 2 (fun ρ' ↦ h ρ' θ t) ρ ∧
+    ContDiffAt ℝ 2 (fun θ' ↦ h ρ θ' t) θ ∧
+    ContDiffAt ℝ 2 (fun ρ' ↦ φ ρ' θ t) ρ ∧
+    ContDiffAt ℝ 2 (fun θ' ↦ φ ρ θ' t) θ ∧
     -r ρ θ t * pdt φ ρ θ t + radialOp (fun ρ' ↦ h ρ' θ t) ρ +
         ρ⁻¹ ^ 2 * pdy (pdy h) ρ θ t -
         h ρ θ t * (pdx φ ρ θ t ^ 2 + ρ⁻¹ ^ 2 * pdy φ ρ θ t ^ 2) +
@@ -506,6 +595,12 @@ theorem solvesPolarCoordSystemOn_iff (f g : ℝ → ℝ) (Ω : Set (ℝ × ℝ �
     SolvesPolarCoordSystemOn f g Ω r φ ↔
       let h := fun ρ θ t ↦ r ρ θ t * f (r ρ θ t)
       ∀ ρ θ t : ℝ, 0 < ρ → (ρ, θ, t) ∈ Ω →
+        DifferentiableAt ℝ (fun t' ↦ r ρ θ t') t ∧
+        DifferentiableAt ℝ (fun t' ↦ φ ρ θ t') t ∧
+        ContDiffAt ℝ 2 (fun ρ' ↦ h ρ' θ t) ρ ∧
+        ContDiffAt ℝ 2 (fun θ' ↦ h ρ θ' t) θ ∧
+        ContDiffAt ℝ 2 (fun ρ' ↦ φ ρ' θ t) ρ ∧
+        ContDiffAt ℝ 2 (fun θ' ↦ φ ρ θ' t) θ ∧
         -r ρ θ t * pdt φ ρ θ t + radialOp (fun ρ' ↦ h ρ' θ t) ρ +
             ρ⁻¹ ^ 2 * pdy (pdy h) ρ θ t -
             h ρ θ t * (pdx φ ρ θ t ^ 2 + ρ⁻¹ ^ 2 * pdy φ ρ θ t ^ 2) +
@@ -519,9 +614,12 @@ theorem solvesPolarCoordSystem_iff_on_univ (f g : ℝ → ℝ) (r φ : ℝ → �
     SolvesPolarCoordSystem f g r φ ↔ SolvesPolarCoordSystemOn f g Set.univ r φ := by
   simp [solvesPolarCoordSystem_iff, solvesPolarCoordSystemOn_iff]
 
-/-- Domain-restricted radially symmetric two-dimensional NLSE on `Ω ⊆ ℝ × ℝ` (with `ρ > 0`). -/
+/-- Domain-restricted radially symmetric two-dimensional NLSE on `Ω ⊆ ℝ × ℝ` (with `ρ > 0`),
+including pointwise `t`-differentiability of `w` and radial `C^2` regularity of `f(|w|) w`. -/
 def SolvesRadialNLSE2DOn (f g : ℝ → ℝ) (Ω : Set (ℝ × ℝ)) (w : ℝ → ℝ → ℂ) : Prop :=
   ∀ ρ t : ℝ, 0 < ρ → (ρ, t) ∈ Ω →
+    DifferentiableAt ℝ (fun t' ↦ w ρ t') t ∧
+    ContDiffAt ℝ 2 (fun ρ' ↦ (f ‖w ρ' t‖ : ℂ) * w ρ' t) ρ ∧
     Complex.I * deriv (fun t' ↦ w ρ t') t +
       ρ⁻¹ * deriv (fun ρ' ↦ ρ' * deriv (fun ρ'' ↦ (f ‖w ρ'' t‖ : ℂ) * w ρ'' t) ρ') ρ +
       (g ‖w ρ t‖ : ℂ) * w ρ t = 0
@@ -529,6 +627,8 @@ def SolvesRadialNLSE2DOn (f g : ℝ → ℝ) (Ω : Set (ℝ × ℝ)) (w : ℝ �
 theorem solvesRadialNLSE2DOn_iff (f g : ℝ → ℝ) (Ω : Set (ℝ × ℝ)) (w : ℝ → ℝ → ℂ) :
     SolvesRadialNLSE2DOn f g Ω w ↔
       ∀ ρ t : ℝ, 0 < ρ → (ρ, t) ∈ Ω →
+        DifferentiableAt ℝ (fun t' ↦ w ρ t') t ∧
+        ContDiffAt ℝ 2 (fun ρ' ↦ (f ‖w ρ' t‖ : ℂ) * w ρ' t) ρ ∧
         Complex.I * deriv (fun t' ↦ w ρ t') t +
           ρ⁻¹ * deriv (fun ρ' ↦ ρ' * deriv (fun ρ'' ↦ (f ‖w ρ'' t‖ : ℂ) * w ρ'' t) ρ') ρ +
           (g ‖w ρ t‖ : ℂ) * w ρ t = 0 := by
@@ -538,9 +638,12 @@ theorem solvesRadialNLSE2D_iff_on_univ (f g : ℝ → ℝ) (w : ℝ → ℝ → 
     SolvesRadialNLSE2D f g w ↔ SolvesRadialNLSE2DOn f g Set.univ w := by
   simp [solvesRadialNLSE2D_iff, solvesRadialNLSE2DOn_iff]
 
-/-- Domain-restricted standard radially symmetric two-dimensional NLSE (`f ≡ 1`) on `Ω ⊆ ℝ × ℝ`. -/
+/-- Domain-restricted standard radially symmetric two-dimensional NLSE (`f ≡ 1`) on `Ω ⊆ ℝ × ℝ`,
+including pointwise `t`-differentiability and radial `C^2` regularity of `w`. -/
 def SolvesRadialNLSE2DStandardOn (g : ℝ → ℝ) (Ω : Set (ℝ × ℝ)) (w : ℝ → ℝ → ℂ) : Prop :=
   ∀ ρ t : ℝ, 0 < ρ → (ρ, t) ∈ Ω →
+    DifferentiableAt ℝ (fun t' ↦ w ρ t') t ∧
+    ContDiffAt ℝ 2 (fun ρ' ↦ w ρ' t) ρ ∧
     Complex.I * deriv (fun t' ↦ w ρ t') t +
       ρ⁻¹ * deriv (fun ρ' ↦ ρ' * deriv (fun ρ'' ↦ w ρ'' t) ρ') ρ +
       (g ‖w ρ t‖ : ℂ) * w ρ t = 0
@@ -548,10 +651,16 @@ def SolvesRadialNLSE2DStandardOn (g : ℝ → ℝ) (Ω : Set (ℝ × ℝ)) (w : 
 theorem solvesRadialNLSE2DStandardOn_iff (g : ℝ → ℝ) (Ω : Set (ℝ × ℝ)) (w : ℝ → ℝ → ℂ) :
     SolvesRadialNLSE2DStandardOn g Ω w ↔
       ∀ ρ t : ℝ, 0 < ρ → (ρ, t) ∈ Ω →
+        DifferentiableAt ℝ (fun t' ↦ w ρ t') t ∧
+        ContDiffAt ℝ 2 (fun ρ' ↦ w ρ' t) ρ ∧
         Complex.I * deriv (fun t' ↦ w ρ t') t +
           ρ⁻¹ * deriv (fun ρ' ↦ ρ' * deriv (fun ρ'' ↦ w ρ'' t) ρ') ρ +
           (g ‖w ρ t‖ : ℂ) * w ρ t = 0 := by
   unfold SolvesRadialNLSE2DStandardOn; rfl
+
+theorem solvesRadialNLSE2DStandard_iff_on_univ (g : ℝ → ℝ) (w : ℝ → ℝ → ℂ) :
+    SolvesRadialNLSE2DStandard g w ↔ SolvesRadialNLSE2DStandardOn g Set.univ w := by
+  simp [solvesRadialNLSE2DStandard_iff, solvesRadialNLSE2DStandardOn_iff]
 
 theorem solvesRadialNLSE2DOn_one_iff (g : ℝ → ℝ) (Ω : Set (ℝ × ℝ)) (w : ℝ → ℝ → ℂ) :
     SolvesRadialNLSE2DOn (fun _ ↦ 1) g Ω w ↔ SolvesRadialNLSE2DStandardOn g Ω w := by
@@ -561,10 +670,15 @@ theorem solvesRadialNLSE2D_one_iff (g : ℝ → ℝ) (w : ℝ → ℝ → ℂ) :
     SolvesRadialNLSE2D (fun _ ↦ 1) g w ↔ SolvesRadialNLSE2DStandard g w := by
   simp [solvesRadialNLSE2D_iff, solvesRadialNLSE2DStandard_iff]
 
-/-- Domain-restricted radially symmetric real amplitude-phase PDE system on `Ω ⊆ ℝ × ℝ`. -/
+/-- Domain-restricted radially symmetric real amplitude-phase PDE system on `Ω ⊆ ℝ × ℝ`,
+including pointwise `t`-differentiability of `r, φ` and radial `C^2` regularity of `h, φ`. -/
 def SolvesRadialPolarSystemOn (f g : ℝ → ℝ) (Ω : Set (ℝ × ℝ)) (r φ : ℝ → ℝ → ℝ) : Prop :=
   let h := fun ρ t ↦ r ρ t * f (r ρ t)
   ∀ ρ t : ℝ, 0 < ρ → (ρ, t) ∈ Ω →
+    DifferentiableAt ℝ (fun t' ↦ r ρ t') t ∧
+    DifferentiableAt ℝ (fun t' ↦ φ ρ t') t ∧
+    ContDiffAt ℝ 2 (fun ρ' ↦ h ρ' t) ρ ∧
+    ContDiffAt ℝ 2 (fun ρ' ↦ φ ρ' t) ρ ∧
     -r ρ t * deriv (fun t' ↦ φ ρ t') t + radialOp (fun ρ' ↦ h ρ' t) ρ -
         h ρ t * deriv (fun ρ' ↦ φ ρ' t) ρ ^ 2 + r ρ t * g (r ρ t) = 0 ∧
       deriv (fun t' ↦ r ρ t') t +
@@ -575,6 +689,10 @@ theorem solvesRadialPolarSystemOn_iff (f g : ℝ → ℝ) (Ω : Set (ℝ × ℝ)
     SolvesRadialPolarSystemOn f g Ω r φ ↔
       let h := fun ρ t ↦ r ρ t * f (r ρ t)
       ∀ ρ t : ℝ, 0 < ρ → (ρ, t) ∈ Ω →
+        DifferentiableAt ℝ (fun t' ↦ r ρ t') t ∧
+        DifferentiableAt ℝ (fun t' ↦ φ ρ t') t ∧
+        ContDiffAt ℝ 2 (fun ρ' ↦ h ρ' t) ρ ∧
+        ContDiffAt ℝ 2 (fun ρ' ↦ φ ρ' t) ρ ∧
         -r ρ t * deriv (fun t' ↦ φ ρ t') t + radialOp (fun ρ' ↦ h ρ' t) ρ -
             h ρ t * deriv (fun ρ' ↦ φ ρ' t) ρ ^ 2 + r ρ t * g (r ρ t) = 0 ∧
           deriv (fun t' ↦ r ρ t') t +

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-Pierre Fouque, Tomoyuki Ichiba, Ka Lok
-   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v1),
+   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v2),
    https://arxiv.org/abs/2510.12038. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import TauCeti.Topology.ContinuousMap.ZeroAtInfty.Basic
 /-!
 # Site-Dependent Global Phases: Feynman Formula and Scaling Limit
 
-This file formalizes Section 5.2.1 of `arXiv:2510.12038v1` for the discrete-time quantum walk with
+This file formalizes Section 5.2.1 of `arXiv:2510.12038v2` for the discrete-time quantum walk with
 site-dependent global phase coin `exp(i V(x)) exp(i θ σ₁)` on `ℓ²(ℤ × ℤˣ, ℂ)`, proving the Feynman
 path series `sitePhaseQuantumWalk_eq_tsum_fin`, the probabilistic Feynman representation
 `feynman_formula_sitePhaseCoin`, and the hyperbolic scaling limit `tendsto_sitePhase_scaling_limit`
@@ -40,7 +40,7 @@ for every continuous potential `V : ℝ → ℝ`.
 ## Source correspondence
 
 Formalizes Section 5.2.1 (`\subsubsection{Rotation coin with site-dependent global phase}`) of
-`arXiv:2510.12038v1`:
+`arXiv:2510.12038v2`:
 * Section 5.2.1, Theorem (`\label{eqns: Feynman_formula_global_phase}`,
   `\label{eqns: global_phase_coin_expansion}`, `Section5.tex` lines 129–151): `sitePhaseCoin`,
   `sitePhaseQuantumWalk`, `sitePhaseQuantumWalk_eq_tsum_fin`, `feynman_formula_sitePhaseCoin`.

@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 # General Upper Bound for the Modified Total Sigma Index
 
 Complete proof of **Theorem 2.6 (`\label{paa}`, `\cite{m1}`)** in Section 2 of Hamoud and Kornosov
-(`arXiv:2506.08213v1`): for every finite simple graph $G$ on $n \ge 3$ vertices,
+(`arXiv:2506.08213v3`): for every finite simple graph $G$ on $n \ge 3$ vertices,
 $$\sigma_t(G) \le \mathrm{paperTotalSigmaBound}(n),$$
 where $\mathrm{paperTotalSigmaBound}(n)$ is the piecewise modulo-$4$ split-graph maximum
 attained by $K_k \vee \overline{K_{n-k}}$ at $k = \lfloor (n + 1) / 4 \rfloor$

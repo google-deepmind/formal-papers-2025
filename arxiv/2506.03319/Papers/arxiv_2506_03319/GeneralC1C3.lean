@@ -23,29 +23,29 @@ import Mathlib.Tactic.Ring
 # Bounding $\mathcal{C}_1$ and $\mathcal{C}_3$ and Neighborhood Complexity
 
 Formalizes Section 2.2 of Nicolas Bousquet and Daniel W. Cranston, *A Linear Kernel for Independent
-Set Reconfiguration in Planar Graphs* (`arXiv:2506.03319v2`), proved strictly under standard Lean
-axioms. All general $K_{3,r}$-minor-free bounds (including `clm:C1`, `clm:C3`, Corollary
-`general-complexity`, and the combined $|\mathcal{C}_1| + |\mathcal{C}_3|$ lemma), Euler
-planar-complexity bounds, and $5$-color planar bounds are unconditional; the sharp $4$-color planar
-bounds (`tokenJumpReachable_of_card_classC1_ge_four_mul_of_planar` and
-`card_classC1_add_classC3_le_twelve_mul_of_planar`) take an explicit $4$-colorability hypothesis
-`G.Colorable 4` (reflecting the Four Color Theorem without custom axioms).
+Set Reconfiguration in Planar Graphs* (`arXiv:2506.03319v2`). All general $K_{3,r}$-minor-free
+bounds (including Lemma 6 via Mader's $(4r+2)$-coloring bound, Lemma 7, Corollary 10, and Lemma 11),
+Euler planar-complexity bounds (Lemma 8), and $5$-color planar bounds are proved strictly under
+standard Lean axioms; the sharp $4$-color planar bounds
+(`tokenJumpReachable_of_card_classC1_ge_four_mul_of_planar` and
+`card_classC1_add_classC3_le_twelve_mul_of_planar`) additionally invoke the Four Color Theorem
+(`IsTopologicallyPlanar.colorable_four` from `PaperLib`).
 
 ## Main results
 
-- Lemma `clm:C1`: `tokenJumpReachable_of_card_classC1_ge_mul_of_colorable`,
+- Lemma 6: `tokenJumpReachable_of_card_classC1_ge_mul_of_colorable`,
   `card_classC1_lt_mul_of_not_tokenJumpReachable`,
   `tokenJumpReachable_of_card_classC1_ge_of_not_isMinor_K3r`,
   `tokenJumpReachable_of_card_classC1_ge_four_mul_of_planar`,
   `tokenJumpReachable_of_card_classC1_ge_five_mul_of_planar`.
-- Lemma `clm:C3`: `card_projClass_lt_of_not_isMinor_K3r`, `card_classC3_le`,
+- Lemma 7: `card_projClass_lt_of_not_isMinor_K3r`, `card_classC3_le`,
   `card_classC3_le_two_mul_of_planar`.
-- Lemma `planar-complexity`: `card_twoClassKeys_subset_le`,
+- Lemma 8: `card_twoClassKeys_subset_le`,
   `numTwoClasses_le_three_mul_of_planar`, `numGeThreeClasses_le_two_mul_of_planar`,
   `planar_complexity`.
-- Corollary `general-complexity`: `numTwoClasses_add_numGeThreeClasses_le_of_not_isMinor_K3r`,
+- Corollary 10: `numTwoClasses_add_numGeThreeClasses_le_of_not_isMinor_K3r`,
   `numTwoClasses_add_numGeThreeClasses_le_general_card`, `general_complexity`.
-- Combined Lemma (L451--462): `card_classC1_add_classC3_le_of_not_isMinor_K3r_linear`,
+- Lemma 11 (L451--462): `card_classC1_add_classC3_le_of_not_isMinor_K3r_linear`,
   `card_classC1_add_classC3_le_of_not_isMinor_K3r`,
   `card_classC1_add_classC3_le_twelve_mul_of_planar`,
   `card_classC1_add_classC3_le_thirteen_mul_of_planar`.
@@ -53,9 +53,8 @@ bounds (`tokenJumpReachable_of_card_classC1_ge_four_mul_of_planar` and
 ## Source correspondence
 
 Citing `linear-kernel-planar-SIDMA-revised2.tex`
-(`arXiv:2506.03319v2`), Section 2.2 (`subsec:C1C3`, `C1C3:sec`): Lemmas `clm:C1`/`clm1`,
-`clm:C3`/`clm2`, `planar-complexity`, Corollary `general-complexity`, and the combined
-$|\mathcal{C}_1| + |\mathcal{C}_3|$ lemma (L451--462).
+(`arXiv:2506.03319v2`), Section 2.2: Lemma 6, Lemma 7, Lemma 8, Corollary 10, and Lemma 11
+(L451--462).
 -/
 
 public section
@@ -64,7 +63,7 @@ namespace Papers.arxiv_2506_03319
 
 open PaperLib PaperLib.SimpleGraph _root_.SimpleGraph Finset
 
-/-! ### 1. Lemma `clm:C1`: Reachability from a Large $\mathcal{C}_1$ -/
+/-! ### 1. Lemma 6: Reachability from a Large $\mathcal{C}_1$ -/
 
 section ClassC1
 
@@ -207,16 +206,16 @@ theorem tokenJumpReachable_of_card_classC1_ge_of_not_isMinor_K3r
   tokenJumpReachable_of_card_classC1_ge_mul_of_colorable
     (colorable_of_not_isMinor_completeBipartiteGraph_fin3 hminor) hIs hIt hIs_card hIt_card hC1
 
-/-- Sharp planar specialization of Lemma `clm:C1` ($|\mathcal{C}_1| \ge 4 k$) given an explicit
-$4$-coloring of `G`. -/
+/-- Sharp planar specialization of Lemma 6 ($|\mathcal{C}_1| \ge 4 k$) via the Four Color
+Theorem (`IsTopologicallyPlanar.colorable_four`). -/
 theorem tokenJumpReachable_of_card_classC1_ge_four_mul_of_planar
     {G : SimpleGraph V} [DecidableRel G.Adj] {I_s I_t : Finset V} {k : ℕ}
-    (_hplanar : G.IsTopologicallyPlanar) (h4col : G.Colorable 4)
+    (hplanar : G.IsTopologicallyPlanar)
     (hIs : G.IsIndepSet (I_s : Set V)) (hIt : G.IsIndepSet (I_t : Set V))
     (hIs_card : I_s.card = k) (hIt_card : I_t.card = k)
     (hC1 : 4 * k ≤ (classC1 G (keyVertices I_s I_t)).card) : TokenJumpReachable G I_s I_t :=
   tokenJumpReachable_of_card_classC1_ge_mul_of_colorable
-    h4col hIs hIt hIs_card hIt_card hC1
+    hplanar.colorable_four hIs hIt hIs_card hIt_card hC1
 
 /-- Planar specialization of Lemma `clm:C1` ($|\mathcal{C}_1| \ge 5 k$) under standard Lean
 axioms via Thomassen's $5$-colorability theorem. -/
@@ -699,12 +698,12 @@ theorem card_classC1_add_classC3_le_of_not_isMinor_K3r
   rw [Nat.mul_comm]
   exact hbase.trans (Nat.mul_le_mul_right k hcoef)
 
-/-- **Combined Lemma (sharp planar case)**: if `G` is topologically planar and $4$-colorable, and
-`I_s, I_t` are non-reachable $k$-element independent sets, then
-$|\mathcal{C}_1| + |\mathcal{C}_3| \le 12 k$. -/
+/-- **Lemma 11 (sharp planar case)**: if `G` is topologically planar and `I_s, I_t` are
+non-reachable $k$-element independent sets, then $|\mathcal{C}_1| + |\mathcal{C}_3| \le 12 k$
+(via the Four Color Theorem `IsTopologicallyPlanar.colorable_four`). -/
 theorem card_classC1_add_classC3_le_twelve_mul_of_planar
     {G : SimpleGraph V} [DecidableRel G.Adj] {I_s I_t : Finset V} {k : ℕ}
-    (hplanar : G.IsTopologicallyPlanar) (h4col : G.Colorable 4)
+    (hplanar : G.IsTopologicallyPlanar)
     (hIs : G.IsIndepSet (I_s : Set V)) (hIt : G.IsIndepSet (I_t : Set V))
     (hIs_card : I_s.card = k) (hIt_card : I_t.card = k)
     (hnot : ¬ TokenJumpReachable G I_s I_t) :
@@ -712,7 +711,7 @@ theorem card_classC1_add_classC3_le_twelve_mul_of_planar
   set X := keyVertices I_s I_t
   have hC1 : (classC1 G X).card < 4 * k :=
     card_classC1_lt_mul_of_not_tokenJumpReachable
-      h4col hIs hIt hIs_card hIt_card hnot
+      hplanar.colorable_four hIs hIt hIs_card hIt_card hnot
   have hC3 : (classC3 G X).card ≤ 2 * numGeThreeClasses G X :=
     card_classC3_le_two_mul_of_planar hplanar
   have hN3 : numGeThreeClasses G X ≤ 4 * k := (planar_complexity hplanar hIs_card hIt_card).2.2.2

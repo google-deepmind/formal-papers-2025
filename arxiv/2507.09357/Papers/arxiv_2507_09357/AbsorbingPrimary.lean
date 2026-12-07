@@ -33,9 +33,8 @@ approximate primarity from a product ideal `N ×ˢ R₂` in `R₁ ×ˢ R₂` to 
 * `Papers.arxiv_2507_09357.IsApproxOneAbsorbingPrimaryIdeal.isApproxPrimeIdeal_approxRadical`,
   `Papers.arxiv_2507_09357.IsApproxOneAbsorbingPrimaryIdeal.isApproxSemiPrimaryIdeal`: under a
   ring homomorphism `Φ : X →+* Y` into an arbitrary ring `Y`, the radical `approxRadical R Q` of
-  a relatively saturated approximate `1`-absorbing primary ideal `Q` in a multiplicatively closed
-  approximate commutative ring `R` is an approximate prime ideal of `R`, making `Q` an approximate
-  semi-primary ideal.
+  a relatively saturated approximate `1`-absorbing primary ideal `Q` in an approximate commutative
+  ring `R` is an approximate prime ideal of `R`, making `Q` an approximate semi-primary ideal.
 * `IsApproxOneAbsorbingPrimaryIdeal.isApproxIrreducible_of_mul_mem_upperApprox`,
   `IsApproxOneAbsorbingPrimaryIdeal.exists_isApproxIrreducible_of_not_isApproxPrimaryIdeal`
   (in `Papers.arxiv_2507_09357`): in an approximate `1`-absorbing primary ideal `W`, any non-unit
@@ -78,10 +77,10 @@ axioms:
   `∀ ⦃a b⦄, a ∈ R → b ∈ R → a * b ∈ R`.
 * In Theorem 7 (`main.tex` line 430), ensuring that `approxRadical R Q` is an approximate ideal of
   `R`, pulling `a * b ∈ (ofFeature Φ).closure (approxRadical R Q)` back to `posPow (a * b) n ∈ Q`,
-  keeping positive powers in `R`, and covering unit factors `a` or `b` in `IsApproxPrimeIdeal`
-  (the proof in `main.tex` line 435 considers only non-unit elements `a, b ∈ R`) require a ring
-  homomorphism `Φ : X →+* Y`, multiplicative closure of `R`, and relative saturation
-  `(ofFeature Φ).closure Q ∩ R ⊆ Q`.
+  and covering unit factors `a` or `b` in `IsApproxPrimeIdeal` (the proof in `main.tex` line 435
+  considers only non-unit elements `a, b ∈ R`) require a ring homomorphism `Φ : X →+* Y` and
+  relative saturation `(ofFeature Φ).closure Q ∩ R ⊆ Q` (without assuming multiplicative closure
+  of `R`).
 * In Theorem 8 (`main.tex` line 442), the pointwise implication that `a` is approximately
   irreducible holds for any approximate `1`-absorbing primary ideal `W` without assuming
   `¬ IsApproxPrimaryIdeal Φ R W`
@@ -135,82 +134,216 @@ end Hierarchy
 
 section RadicalPrime
 
-private lemma mem_approxRadical_of_isApproxUnit_mul_posPow_mem
-    {X Y : Type*} [CommRing X] {Φ : X → Y} {R Q : Set X}
-    (hR_mul : ∀ ⦃a b⦄, a ∈ R → b ∈ R → a * b ∈ R)
-    (hQ : IsApproxIdeal Φ R Q)
+private lemma mem_approxRadical_of_posPow_mem_upperApprox_of_oneAbsorbing_aux
+    {X Y : Type*} [CommRing X] [Ring Y] (Φ : X →+* Y) {R Q : Set X}
+    (hR : IsApproxCommRing Φ R)
+    (hQ : IsApproxOneAbsorbingPrimaryIdeal Φ R Q)
     (hQ_sat : (ofFeature Φ).closure Q ∩ R ⊆ Q)
-    {a b : X} (hua : IsApproxUnit R a) (hb : b ∈ R) {n : ℕ+}
-    (habn : posPow (a * b) n ∈ Q) :
-    b ∈ approxRadical R Q := by
-  rcases (isApproxUnit_iff.mp hua).2.1 with ⟨u, huR, hua_eq⟩
-  have hub_upper : posPow u n * posPow (a * b) n ∈ (ofFeature Φ).closure Q :=
-    hQ.mul_mem_upperApprox (posPow_mem_of_mul_closed hR_mul huR n) habn
-  have hub_eq : posPow u n * posPow (a * b) n = posPow b n := by
-    rw [posPow_eq_pow, posPow_eq_pow, posPow_eq_pow, ← mul_pow, ← mul_assoc, hua_eq, one_mul]
-  rw [hub_eq] at hub_upper
-  exact mem_approxRadical_iff.mpr
-    ⟨hb, n, hQ_sat ⟨hub_upper, posPow_mem_of_mul_closed hR_mul hb n⟩⟩
+    {u : X} (huR : u ∈ R) :
+    ∀ k : ℕ, ∀ n : ℕ+, (n : ℕ) = k →
+      posPow u n ∈ (ofFeature Φ).closure Q → u ∈ approxRadical R Q := by
+  intro k
+  induction k using Nat.strong_induction_on with
+  | ind k ih =>
+    intro n hn hun
+    have hRcl_mul : ∀ ⦃x y⦄, x ∈ (ofFeature Φ).closure R → y ∈ (ofFeature Φ).closure R →
+        x * y ∈ (ofFeature Φ).closure R :=
+      isApproxMulGroupoid_closure_ofFeature_iff.mp hR.isApproxRing.upperApprox_isApproxMulGroupoid
+    by_cases hu_unit : IsApproxUnit R u
+    · rcases (isApproxUnit_iff.mp hu_unit).2.1 with ⟨v, hvR, hvu⟩
+      have hvn_cl : posPow v n ∈ (ofFeature Φ).closure R :=
+        posPow_mem_of_mul_closed hRcl_mul (subset_closure_ofFeature Φ R hvR) n
+      have hprod_cl : (u * posPow v n) * posPow u n ∈ (ofFeature Φ).closure Q :=
+        hQ.isApproxIdeal.upperApprox_mul_mem
+          (hRcl_mul (subset_closure_ofFeature Φ R huR) hvn_cl) hun
+      have heq : (u * posPow v n) * posPow u n = u := by
+        rw [posPow_eq_pow, posPow_eq_pow, mul_assoc, ← mul_pow, hvu, one_pow, mul_one]
+      rw [heq] at hprod_cl
+      exact subset_approxRadical hQ.isApproxIdeal.subset (hQ_sat ⟨hprod_cl, huR⟩)
+    · rcases Nat.lt_trichotomy k 2 with hk1 | rfl | hk2
+      · have hn1 : n = 1 := Subtype.ext (by
+          change (n : ℕ) = 1
+          have := n.pos
+          omega)
+        subst hn1
+        rw [posPow_one] at hun
+        exact subset_approxRadical hQ.isApproxIdeal.subset (hQ_sat ⟨hun, huR⟩)
+      · have hu3_cl : u * u * u ∈ (ofFeature Φ).closure Q := by
+          have h2 : n = 2 := Subtype.ext hn
+          subst h2
+          have hpow : u * (u * u) = u * posPow u 2 := by
+            rw [show (2 : ℕ+) = 1 + 1 from rfl, posPow_add_one, posPow_one]
+          rw [mul_assoc, hpow]
+          exact hQ.isApproxIdeal.upperApprox_mul_mem (subset_closure_ofFeature Φ R huR) hun
+        rcases hQ.mul_mem_or_mem_approxRadical huR hu_unit huR hu_unit huR hu_unit hu3_cl with
+          hu2Q | huRad
+        · exact mem_approxRadical_iff.mpr
+            ⟨huR, 2, by
+              rw [show (2 : ℕ+) = 1 + 1 from rfl, posPow_add_one, posPow_one]
+              exact hu2Q⟩
+        · exact huRad
+      · have hm_pos : 0 < k - 2 := Nat.sub_pos_of_lt hk2
+        let m : ℕ+ := ⟨k - 2, hm_pos⟩
+        have hm_eq : m + 2 = n := Subtype.ext (by change k - 2 + 2 = (n : ℕ); omega)
+        have hm_cl : posPow u m ∈ (ofFeature Φ).closure R :=
+          posPow_mem_of_mul_closed hRcl_mul (subset_closure_ofFeature Φ R huR) m
+        rcases mem_closure_ofFeature_iff_exists.mp hm_cl with ⟨v, hvR, hvu⟩
+        by_cases hv_unit : IsApproxUnit R v
+        · rcases (isApproxUnit_iff.mp hv_unit).2.1 with ⟨w, hwR, hwv⟩
+          have hwu_cl : w * posPow u n ∈ (ofFeature Φ).closure Q :=
+            hQ.isApproxIdeal.upperApprox_mul_mem (subset_closure_ofFeature Φ R hwR) hun
+          have hu2_cl : posPow u 2 ∈ (ofFeature Φ).closure Q := by
+            rcases mem_closure_ofFeature_iff_exists.mp hwu_cl with ⟨q, hqQ, hq_eq⟩
+            refine mem_closure_ofFeature_iff_exists.mpr ⟨q, hqQ, ?_⟩
+            rw [hq_eq, ← hm_eq, posPow_add, ← mul_assoc, map_mul, map_mul, ← hvu, ← map_mul, hwv,
+              map_one, one_mul]
+          exact ih 2 hk2 2 rfl hu2_cl
+        · have hvuu_cl : v * u * u ∈ (ofFeature Φ).closure Q := by
+            rcases mem_closure_ofFeature_iff_exists.mp hun with ⟨q, hqQ, hq_eq⟩
+            refine mem_closure_ofFeature_iff_exists.mpr ⟨q, hqQ, ?_⟩
+            rw [hq_eq, ← hm_eq, posPow_add, map_mul, ← hvu,
+              show posPow u 2 = u * u by
+                rw [show (2 : ℕ+) = 1 + 1 from rfl, posPow_add_one, posPow_one],
+              map_mul, ← mul_assoc, ← map_mul, ← map_mul]
+          rcases hQ.mul_mem_or_mem_approxRadical hvR hv_unit huR hu_unit huR hu_unit hvuu_cl with
+            hvuQ | huRad
+          · have hm1_cl : posPow u (m + 1) ∈ (ofFeature Φ).closure Q := by
+              refine mem_closure_ofFeature_iff_exists.mpr ⟨v * u, hvuQ, ?_⟩
+              rw [posPow_add_one, map_mul, map_mul, ← hvu]
+            have hlt : ((m + 1 : ℕ+) : ℕ) < k := by change (k - 2) + 1 < k; omega
+            exact ih _ hlt (m + 1) rfl hm1_cl
+          · exact huRad
 
-/-- Under a ring homomorphism `Φ`, if `R` is a multiplicatively closed approximate commutative ring
-and `Q` is an approximate `1`-absorbing primary ideal of `R` satisfying
-`(ofFeature Φ).closure Q ∩ R ⊆ Q`, then `approxRadical R Q` is an approximate prime ideal of `R`. -/
+private lemma mem_approxRadical_of_posPow_mem_upperApprox_of_oneAbsorbing
+    {X Y : Type*} [CommRing X] [Ring Y] (Φ : X →+* Y) {R Q : Set X}
+    (hR : IsApproxCommRing Φ R)
+    (hQ : IsApproxOneAbsorbingPrimaryIdeal Φ R Q)
+    (hQ_sat : (ofFeature Φ).closure Q ∩ R ⊆ Q)
+    {u : X} (huR : u ∈ R) (n : ℕ+)
+    (hun : posPow u n ∈ (ofFeature Φ).closure Q) :
+    u ∈ approxRadical R Q :=
+  mem_approxRadical_of_posPow_mem_upperApprox_of_oneAbsorbing_aux
+    Φ hR hQ hQ_sat huR n n rfl hun
+
+/-- Under a ring homomorphism `Φ`, if `R` is an approximate commutative ring and `Q` is an
+approximate `1`-absorbing primary ideal of `R` satisfying `(ofFeature Φ).closure Q ∩ R ⊆ Q`, then
+`approxRadical R Q` is an approximate prime ideal of `R`. -/
 theorem IsApproxOneAbsorbingPrimaryIdeal.isApproxPrimeIdeal_approxRadical
     {X Y : Type*} [CommRing X] [Ring Y] (Φ : X →+* Y) {R Q : Set X}
     (hR : IsApproxCommRing Φ R)
-    (hR_mul : ∀ ⦃a b⦄, a ∈ R → b ∈ R → a * b ∈ R)
     (hQ : IsApproxOneAbsorbingPrimaryIdeal Φ R Q)
     (hQ_sat : (ofFeature Φ).closure Q ∩ R ⊆ Q) :
     IsApproxPrimeIdeal Φ R (approxRadical R Q) := by
-  refine isApproxPrimeIdeal_iff.mpr
-    ⟨hQ.isApproxIdeal.isApproxIdeal_approxRadical hR hR_mul hQ_sat, ?_⟩
+  have hRcl_mul : ∀ ⦃x y⦄, x ∈ (ofFeature Φ).closure R → y ∈ (ofFeature Φ).closure R →
+      x * y ∈ (ofFeature Φ).closure R :=
+    isApproxMulGroupoid_closure_ofFeature_iff.mp hR.isApproxRing.upperApprox_isApproxMulGroupoid
+  have hideal : IsApproxIdeal Φ R (approxRadical R Q) := by
+    refine isApproxIdeal_iff.mpr ⟨approxRadical_subset_left R Q,
+      hQ.isApproxIdeal.nonempty.mono (subset_approxRadical hQ.isApproxIdeal.subset), ?_, ?_, ?_⟩
+    · intro s k hs hk
+      rcases mem_approxRadical_iff.mp hs with ⟨hsR, n, hsnQ⟩
+      rcases mem_approxRadical_iff.mp hk with ⟨hkR, m, hkmQ⟩
+      have hadd_cl : posPow (s + k) (n + m) ∈ (ofFeature Φ).closure Q :=
+        posPow_add_mem_upperApprox hQ.isApproxIdeal hsR hkR hsnQ hkmQ
+      rcases mem_closure_ofFeature_iff_exists.mp (hR.isApproxRing.add_mem_upperApprox hsR hkR) with
+        ⟨u, huR, husk⟩
+      have hu_cl : posPow u (n + m) ∈ (ofFeature Φ).closure Q := by
+        rcases mem_closure_ofFeature_iff_exists.mp hadd_cl with ⟨q, hqQ, hq_eq⟩
+        refine mem_closure_ofFeature_iff_exists.mpr ⟨q, hqQ, ?_⟩
+        rw [hq_eq, map_posPow, map_posPow, husk]
+      exact mem_closure_ofFeature_iff_exists.mpr
+        ⟨u, mem_approxRadical_of_posPow_mem_upperApprox_of_oneAbsorbing
+          Φ hR hQ hQ_sat huR (n + m) hu_cl, husk⟩
+    · intro s hs
+      exact neg_mem_approxRadical (fun _ hq ↦ hQ.isApproxIdeal.neg_mem hq)
+        (fun _ hr ↦ hR.isApproxRing.neg_mem hr) hs
+    · intro l s hlR hs
+      rcases mem_approxRadical_iff.mp hs with ⟨hsR, n, hsnQ⟩
+      have hl_cl : posPow l n ∈ (ofFeature Φ).closure R :=
+        posPow_mem_of_mul_closed hRcl_mul (subset_closure_ofFeature Φ R hlR) n
+      have hmul_cl : posPow (l * s) n ∈ (ofFeature Φ).closure Q := by
+        rw [posPow_mul_distrib]
+        exact hQ.isApproxIdeal.upperApprox_mul_mem hl_cl (subset_closure_ofFeature Φ Q hsnQ)
+      rcases mem_closure_ofFeature_iff_exists.mp (hR.isApproxRing.mul_mem_upperApprox hlR hsR) with
+        ⟨u, huR, huls⟩
+      have hu_cl : posPow u n ∈ (ofFeature Φ).closure Q := by
+        rcases mem_closure_ofFeature_iff_exists.mp hmul_cl with ⟨q, hqQ, hq_eq⟩
+        refine mem_closure_ofFeature_iff_exists.mpr ⟨q, hqQ, ?_⟩
+        rw [hq_eq, map_posPow, map_posPow, huls]
+      exact mem_closure_ofFeature_iff_exists.mpr
+        ⟨u, mem_approxRadical_of_posPow_mem_upperApprox_of_oneAbsorbing
+          Φ hR hQ hQ_sat huR n hu_cl, huls⟩
+  refine isApproxPrimeIdeal_iff.mpr ⟨hideal, ?_⟩
   intro a b ha hb habU
-  have habR : a * b ∈ R := hR_mul ha hb
-  have hab_rad : a * b ∈ approxRadical R Q :=
-    upperApprox_approxRadical_inter_subset hR_mul hQ_sat ⟨habU, habR⟩
-  rcases mem_approxRadical_iff.mp hab_rad with ⟨-, n, habnQ⟩
-  by_cases hua : IsApproxUnit R a
-  · exact Or.inr
-      (mem_approxRadical_of_isApproxUnit_mul_posPow_mem hR_mul hQ.isApproxIdeal hQ_sat hua hb habnQ)
-  · by_cases hub : IsApproxUnit R b
-    · rw [mul_comm] at habnQ
+  rcases mem_closure_ofFeature_iff_exists.mp habU with ⟨t, ht_rad, htab⟩
+  rcases mem_approxRadical_iff.mp ht_rad with ⟨-, n, htnQ⟩
+  have han_cl : posPow a n ∈ (ofFeature Φ).closure R :=
+    posPow_mem_of_mul_closed hRcl_mul (subset_closure_ofFeature Φ R ha) n
+  have hb2n_cl : posPow b (n + n) ∈ (ofFeature Φ).closure R :=
+    posPow_mem_of_mul_closed hRcl_mul (subset_closure_ofFeature Φ R hb) (n + n)
+  rcases mem_closure_ofFeature_iff_exists.mp han_cl with ⟨a', ha'R, ha'eq⟩
+  rcases mem_closure_ofFeature_iff_exists.mp hb2n_cl with ⟨b', hb'R, hb'eq⟩
+  have hab_pow_cl : posPow (a * b) n ∈ (ofFeature Φ).closure Q := by
+    refine mem_closure_ofFeature_iff_exists.mpr ⟨posPow t n, htnQ, ?_⟩
+    rw [map_posPow, htab, ← map_posPow]
+  have hab2n_cl : posPow (a * b) (n + n) ∈ (ofFeature Φ).closure Q := by
+    rw [posPow_add]
+    exact hQ.isApproxIdeal.upperApprox_mul_mem
+      (posPow_mem_of_mul_closed hRcl_mul (hR.isApproxRing.mul_mem_upperApprox ha hb) n) hab_pow_cl
+  by_cases ha'_unit : IsApproxUnit R a'
+  · rcases (isApproxUnit_iff.mp ha'_unit).2.1 with ⟨w, hwR, hwa'⟩
+    have hbn_cl : posPow b n ∈ (ofFeature Φ).closure Q := by
+      have hw_cl : w * posPow (a * b) n ∈ (ofFeature Φ).closure Q :=
+        hQ.isApproxIdeal.upperApprox_mul_mem (subset_closure_ofFeature Φ R hwR) hab_pow_cl
+      rcases mem_closure_ofFeature_iff_exists.mp hw_cl with ⟨q, hqQ, hq_eq⟩
+      refine mem_closure_ofFeature_iff_exists.mpr ⟨q, hqQ, ?_⟩
+      rw [hq_eq, posPow_mul_distrib, ← mul_assoc, map_mul, map_mul, ← ha'eq, ← map_mul, hwa',
+        map_one, one_mul]
+    exact Or.inr
+      (mem_approxRadical_of_posPow_mem_upperApprox_of_oneAbsorbing Φ hR hQ hQ_sat hb n hbn_cl)
+  · by_cases hb'_unit : IsApproxUnit R b'
+    · rcases (isApproxUnit_iff.mp hb'_unit).2.1 with ⟨w, hwR, hwb'⟩
+      have ha2n_cl : posPow a (n + n) ∈ (ofFeature Φ).closure Q := by
+        have hw_cl : w * posPow (a * b) (n + n) ∈ (ofFeature Φ).closure Q :=
+          hQ.isApproxIdeal.upperApprox_mul_mem (subset_closure_ofFeature Φ R hwR) hab2n_cl
+        rcases mem_closure_ofFeature_iff_exists.mp hw_cl with ⟨q, hqQ, hq_eq⟩
+        refine mem_closure_ofFeature_iff_exists.mpr ⟨q, hqQ, ?_⟩
+        rw [hq_eq, posPow_mul_distrib, mul_comm (posPow a (n + n)) (posPow b (n + n)),
+          ← mul_assoc, map_mul, map_mul, ← hb'eq, ← map_mul, hwb', map_one, one_mul]
       exact Or.inl
-        (mem_approxRadical_of_isApproxUnit_mul_posPow_mem
-          hR_mul hQ.isApproxIdeal hQ_sat hub ha habnQ)
-    · have hsq_upper : posPow (a * b) n * posPow (a * b) n ∈ (ofFeature Φ).closure Q :=
-        hQ.isApproxIdeal.mul_mem_upperApprox (posPow_mem_of_mul_closed hR_mul habR n) habnQ
-      have hsq_eq :
-          posPow (a * b) n * posPow (a * b) n =
-            posPow a n * posPow a n * posPow b (n + n) := by
-        rw [posPow_mul_distrib, posPow_add]
-        ac_rfl
-      rw [hsq_eq] at hsq_upper
-      have hanR : posPow a n ∈ R := posPow_mem_of_mul_closed hR_mul ha n
-      have hnan : ¬ IsApproxUnit R (posPow a n) :=
-        not_isApproxUnit_posPow_of_not_isApproxUnit hR_mul ha hua n
-      have hb2nR : posPow b (n + n) ∈ R := posPow_mem_of_mul_closed hR_mul hb (n + n)
-      have hnb2n : ¬ IsApproxUnit R (posPow b (n + n)) :=
-        not_isApproxUnit_posPow_of_not_isApproxUnit hR_mul hb hub (n + n)
-      rcases hQ.mul_mem_or_mem_approxRadical hanR hnan hanR hnan hb2nR hnb2n hsq_upper with
-        ha2nQ | hb2n_rad
-      · rw [← posPow_add] at ha2nQ
-        exact Or.inl (mem_approxRadical_iff.mpr ⟨ha, n + n, ha2nQ⟩)
-      · rcases mem_approxRadical_iff.mp hb2n_rad with ⟨-, k, hb2nkQ⟩
-        rw [← posPow_mul] at hb2nkQ
-        exact Or.inr (mem_approxRadical_iff.mpr ⟨hb, (n + n) * k, hb2nkQ⟩)
+        (mem_approxRadical_of_posPow_mem_upperApprox_of_oneAbsorbing
+          Φ hR hQ hQ_sat ha (n + n) ha2n_cl)
+    · have haab_cl : a' * a' * b' ∈ (ofFeature Φ).closure Q := by
+        rcases mem_closure_ofFeature_iff_exists.mp hab2n_cl with ⟨q, hqQ, hq_eq⟩
+        refine mem_closure_ofFeature_iff_exists.mpr ⟨q, hqQ, ?_⟩
+        rw [hq_eq, posPow_mul_distrib, posPow_add a n n, map_mul, map_mul, map_mul,
+          ← ha'eq, ← hb'eq, ← map_mul, ← map_mul]
+      rcases hQ.mul_mem_or_mem_approxRadical ha'R ha'_unit ha'R ha'_unit hb'R hb'_unit haab_cl with
+        ha'2Q | hb'Rad
+      · have ha2n_cl : posPow a (n + n) ∈ (ofFeature Φ).closure Q := by
+          refine mem_closure_ofFeature_iff_exists.mpr ⟨a' * a', ha'2Q, ?_⟩
+          rw [posPow_add, map_mul, map_mul, ← ha'eq]
+        exact Or.inl
+          (mem_approxRadical_of_posPow_mem_upperApprox_of_oneAbsorbing
+            Φ hR hQ hQ_sat ha (n + n) ha2n_cl)
+      · rcases mem_approxRadical_iff.mp hb'Rad with ⟨-, k, hb'kQ⟩
+        have hb_cl : posPow b ((n + n) * k) ∈ (ofFeature Φ).closure Q := by
+          refine mem_closure_ofFeature_iff_exists.mpr ⟨posPow b' k, hb'kQ, ?_⟩
+          rw [posPow_mul, map_posPow, map_posPow, ← hb'eq]
+        exact Or.inr
+          (mem_approxRadical_of_posPow_mem_upperApprox_of_oneAbsorbing
+            Φ hR hQ hQ_sat hb ((n + n) * k) hb_cl)
 
 /-- Under a ring homomorphism `Φ`, every relatively saturated approximate `1`-absorbing primary
-ideal of a multiplicatively closed approximate commutative ring `R` is an approximate semi-primary
-ideal of `R`. -/
+ideal of an approximate commutative ring `R` is an approximate semi-primary ideal of `R`. -/
 theorem IsApproxOneAbsorbingPrimaryIdeal.isApproxSemiPrimaryIdeal
     {X Y : Type*} [CommRing X] [Ring Y] (Φ : X →+* Y) {R Q : Set X}
     (hR : IsApproxCommRing Φ R)
-    (hR_mul : ∀ ⦃a b⦄, a ∈ R → b ∈ R → a * b ∈ R)
     (hQ : IsApproxOneAbsorbingPrimaryIdeal Φ R Q)
     (hQ_sat : (ofFeature Φ).closure Q ∩ R ⊆ Q) :
     IsApproxSemiPrimaryIdeal Φ R Q :=
   isApproxSemiPrimaryIdeal_iff.mpr
-    ⟨hQ.isApproxIdeal, hQ.isApproxPrimeIdeal_approxRadical Φ hR hR_mul hQ_sat⟩
+    ⟨hQ.isApproxIdeal, hQ.isApproxPrimeIdeal_approxRadical Φ hR hQ_sat⟩
 
 end RadicalPrime
 

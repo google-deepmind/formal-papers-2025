@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyed Mohammad Azimi-Abarghouyi, Carlo
    Fischione, "A Generalized Hierarchical Federated Learning Framework with Theoretical
-   Guarantees", arXiv:2505.08145 (v1), https://arxiv.org/abs/2505.08145v1. Public domain
+   Guarantees", arXiv:2505.08145 (v2), https://arxiv.org/abs/2505.08145v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -17,7 +17,7 @@ public import Papers.arxiv_2505_08145.SystemModel
 
 This module formalizes the computation-limited intra-layer iteration count optimization problem,
 proves a concrete two-layer counterexample demonstrating the off-by-one layer-index discrepancy in
-the literal formula of `arXiv:2505.08145v1`, and establishes the repaired closed-form global
+the literal formula of `arXiv:2505.08145v2`, and establishes the repaired closed-form global
 optimality theorem together with highest-layer selection under zero quantization under standard
 Lean axioms.
 
@@ -38,17 +38,17 @@ Lean axioms.
 
 ## Source correspondence
 
-* Section V, Eqs. `\label{alt_opt}` and `\label{selection}`: `compLimitedObj`,
+* Section V, Eqs. (39) and (41) (`QMLHFL_Revised2.tex:663–677`): `compLimitedObj`,
   `singleLayerSchedule`, `repairedLayerWeight`, `literalPaperLayerWeight`,
   `compLimitedObj_eq_sum_repairedLayerWeight`, `compLimitedObj_singleLayerSchedule_le`,
   `repairedLayerWeight_global_optimality`, `compLimitedObj_zero_quant_topLayer_optimal`.
 
 ## Formalization notes
 
-* Section V, Eq. `\label{selection}` (`arXiv:2505.08145v1`, p. 7): the computation-limited
-  objective in Eq. `\label{alt_opt}` expands telescopically with layer-`(n + 1)` coefficient
+* Section V, Eq. (41) (`arXiv:2505.08145v2`, p. 7): the computation-limited
+  objective in Eq. (39) expands telescopically with layer-`(n + 1)` coefficient
   $(C_n / N_{\mathrm{tot}}) \prod_{m=1}^n (1 + q_m)$ (with $C_0 = N_{\mathrm{tot}}$ and empty
-  product $1$ at layer $1$), whereas Eq. `\label{selection}` states the selection index as
+  product $1$ at layer $1$), whereas Eq. (41) states the selection index as
   $\arg\min_n (C_n / N_{\mathrm{tot}}) \prod_{m=1}^n (1 + q_m)$, shifting the layer index by one.
   On `compLimitedCounterexampleHierarchy : Hierarchy 2` ($N_{\mathrm{tot}} = 4, C_1 = 2, C_2 = 1$)
   with $q = (3, 0)$ and budget $P = 2$, the literal formula uniquely selects layer $2$
@@ -61,7 +61,7 @@ Lean axioms.
   (`compLimitedObj_zero_quant_topLayer_optimal`).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -92,6 +92,7 @@ variable {N : ℕ}
 
 /-- Computation-limited intra-layer optimization objective, coinciding with `errorBracket H q τ`
 when communication latencies vanish relative to local computation latency. -/
+@[expose]
 noncomputable def compLimitedObj (H : Hierarchy N) (q τ : Fin N → ℝ) : ℝ :=
   errorBracket H q τ
 
@@ -104,7 +105,7 @@ transformation of `compLimitedObj H q τ`. -/
 theorem optObjective_eq_on_prod_eq (α : ℝ) (H : Hierarchy N) (q : Fin N → ℝ)
     {τ : Fin N → ℝ} {P : ℝ} (hProd : ∏ m : Fin N, τ m = P) :
     optObjective α H q τ = α * P⁻¹ + (1 - α) * compLimitedObj H q τ := by
-  rw [optObjective_def, Finset.prod_inv_distrib, hProd, compLimitedObj_def]
+  rw [optObjective_def, Finset.prod_inv_distrib, hProd, compLimitedObj_def H]
 
 /-- When `α < 1`, comparing `optObjective α H q` between two schedules sharing the same total
 iteration product `P` is equivalent to comparing `compLimitedObj H q`. -/
@@ -128,6 +129,7 @@ theorem deadlineConstraint_zero_comm_le_one_iff {T deadline tCP : ℝ}
 
 /-- Single-active-layer schedule assigning the entire iteration budget `P` to layer `k` and `1` to
 all remaining layers. -/
+@[expose]
 def singleLayerSchedule (k : Fin N) (P : ℝ) : Fin N → ℝ :=
   fun m ↦ if m = k then P else 1
 
@@ -161,6 +163,7 @@ theorem prod_singleLayerSchedule (k : Fin N) (P : ℝ) :
 /-- Repaired computation-limited layer selection weight
 $(C_k / N_{\mathrm{tot}}) \prod_{m < k} (1 + q_m)$ for `0`-indexed layer `k` (corresponding to
 1-indexed layer `l = k + 1` with preceding server count $C_{l-1}$ and $C_0 = N_{\mathrm{tot}}$). -/
+@[expose]
 noncomputable def repairedLayerWeight (H : Hierarchy N) (q : Fin N → ℝ) (k : Fin N) : ℝ :=
   ((H.layerCard k.castSucc : ℝ) / (H.totalDevices : ℝ)) *
     ∏ m ∈ Finset.univ.filter (fun m : Fin N ↦ m < k), (1 + q m)
@@ -191,6 +194,7 @@ theorem repairedLayerWeight_pos (H : Hierarchy N) {q : Fin N → ℝ}
 /-- Literal layer selection weight $(C_{k+1} / N_{\mathrm{tot}}) \prod_{m \le k} (1 + q_m)$
 translating the un-shifted 1-indexed expression $(C_n / N_{\mathrm{tot}}) \prod_{m=1}^n (1 + q_m)$
 for `n = k + 1`. -/
+@[expose]
 noncomputable def literalPaperLayerWeight (H : Hierarchy N) (q : Fin N → ℝ) (k : Fin N) : ℝ :=
   ((H.layerCard k.succ : ℝ) / (H.totalDevices : ℝ)) *
     ∏ m ∈ Finset.univ.filter (fun m : Fin N ↦ m ≤ k), (1 + q m)
@@ -209,7 +213,7 @@ theorem compLimitedObj_eq_sum_repairedLayerWeight (H : Hierarchy N) (q τ : Fin 
         repairedLayerWeight H q k *
           ((∏ m ∈ Finset.univ.filter (fun m : Fin N ↦ m ≤ k), τ m) -
             (∏ m ∈ Finset.univ.filter (fun m : Fin N ↦ m < k), τ m)) := by
-  rw [compLimitedObj_def, errorBracket_def]
+  rw [compLimitedObj_def H, errorBracket_def]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [repairedLayerWeight_def, prod_filter_le_eq_mul_lt]
   ring
@@ -220,7 +224,7 @@ theorem compLimitedObj_eq_sum_repairedLayerWeight (H : Hierarchy N) (q τ : Fin 
 theorem compLimitedObj_singleLayerSchedule (H : Hierarchy N) (q : Fin N → ℝ)
     (k : Fin N) (P : ℝ) :
     compLimitedObj H q (singleLayerSchedule k P) = repairedLayerWeight H q k * (P - 1) := by
-  rw [compLimitedObj_def, errorBracket_def, Finset.sum_eq_single k]
+  rw [compLimitedObj_def H, errorBracket_def, Finset.sum_eq_single k]
   · rw [singleLayerSchedule_self, repairedLayerWeight_def]
     have hprod1 :
         ∏ m ∈ Finset.univ.filter (fun m : Fin N ↦ m < k), singleLayerSchedule k P m = 1 :=
@@ -401,7 +405,7 @@ theorem compLimitedObj_singleLayerSchedule_le (H : Hierarchy N) {q : Fin N → �
     {kOpt : Fin N} (hkOpt : ∀ k : Fin N, repairedLayerWeight H q kOpt ≤ repairedLayerWeight H q k)
     {τ : Fin N → ℝ} (hτ : ∀ m : Fin N, 1 ≤ τ m) (hProd : ∏ m : Fin N, τ m = P) :
     compLimitedObj H q (singleLayerSchedule kOpt P) ≤ compLimitedObj H q τ := by
-  rw [compLimitedObj_singleLayerSchedule, compLimitedObj_eq_sum_repairedLayerWeight, ← hProd,
+  rw [compLimitedObj_singleLayerSchedule H, compLimitedObj_eq_sum_repairedLayerWeight, ← hProd,
     ← sum_prefix_prod_diff_eq_prod_sub_one τ, Finset.mul_sum]
   refine Finset.sum_le_sum fun k _ ↦ mul_le_mul_of_nonneg_right (hkOpt k) ?_
   rw [prod_filter_le_eq_mul_lt k τ]
@@ -460,7 +464,7 @@ count `H.layerCard k.castSucc / H.totalDevices`. -/
 @[simp, grind =]
 theorem repairedLayerWeight_zero_quant (H : Hierarchy N) (k : Fin N) :
     repairedLayerWeight H 0 k = (H.layerCard k.castSucc : ℝ) / (H.totalDevices : ℝ) := by
-  simp [repairedLayerWeight_def]
+  simp [repairedLayerWeight_def H]
 
 /-- Without quantization (`q = 0`), `repairedLayerWeight H 0` is antitone across layers because
 server cardinalities decrease monotonically up the hierarchy. -/

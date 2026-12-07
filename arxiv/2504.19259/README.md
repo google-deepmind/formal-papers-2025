@@ -1,12 +1,14 @@
 # Convergence Properties of Natural Gradient Descent for Minimizing KL Divergence
 
-Lean 4 formalization of `arXiv:2504.19259v1` in `namespace Papers.arxiv_2504_19259`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2504.19259v2` in `namespace Papers.arxiv_2504_19259`.
 
 ## Formalization Notes
 
 The notes below record four statement discrepancies encountered while formalizing the compiled TeX
 source of Adwait Datar and Nihat Ay, *"Convergence Properties of Natural Gradient Descent for
-Minimizing KL Divergence"* (`arXiv:2504.19259v1`, main file `tmlr.tex`), together with the
+Minimizing KL Divergence"* (`arXiv:2504.19259v2`, main file `tmlr.tex`), together with the
 corresponding machine-checked counterexamples and adjusted formulations proved in
 `namespace Papers.arxiv_2504_19259` under standard Lean axioms.
 
@@ -116,14 +118,14 @@ corresponding machine-checked counterexamples and adjusted formulations proved i
 - **Title**: *Convergence Properties of Natural Gradient Descent for Minimizing KL Divergence*
 - **Author(s)**: Adwait Datar, Nihat Ay
 - **Copyright**: Copyright © 2025 Adwait Datar, Nihat Ay (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.19259 (`arXiv:2504.19259v1`); arXiv cs.LG (2025); accepted in *Transactions on Machine Learning Research* (TMLR, 2025), https://openreview.net/forum?id=h6hjjAF5Bj
+- **Source**: https://arxiv.org/abs/2504.19259 (`arXiv:2504.19259v2`); arXiv cs.LG (2025); accepted in *Transactions on Machine Learning Research* (TMLR, 2025), https://openreview.net/forum?id=h6hjjAF5Bj
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized version**: `arXiv:2504.19259v1` (staged TeX source with main file `tmlr.tex`).
+- **Formalized version**: `arXiv:2504.19259v2` (staged TeX source with main file `tmlr.tex`).
 - **Coverage & empirical boundary**: Every mathematical definition, chart, dual potential, Bregman–KL identity, Fisher–Rao metric representation, continuous-time gradient flow ODE (including global existence and uniqueness on `[0, ∞)`), proposition, lemma, and theorem across Sections 2–4 and Appendices A–C is formalized. For the numerical experiments in Sections 3 and 5 (`Figures 3–4, 6–12` and `Tables 1–3`), the underlying empirical relative-frequency distribution (`empiricalDist`), empirical KL divergence (`empiricalKL`), full-batch discrete-time iterations, and Robbins–Monro mini-batch stochastic gradient descent recurrences (`sgdStepRate`, `sgdEtaTraj`, `sgdThetaTraj`, `sgdNatGradTrajEta`) are formalized, as are the analytic geometric properties depicted in `Figure 1` (`phiMHomeomorph`, `phiEHomeomorph`), `Figure 2` (`not_convex_sublevel_lossLStarTheta_fig2`, `not_convexOn_lossLStarTheta_fig2`), and `Figure 5` (`local_curvature_sandwich_at_opt`), while randomized simulation plots and empirical convergence-time sweep tables remain numerical illustrations.
 - **Standing non-degeneracy conventions**: Results requiring a non-singleton sample space (`S_n` with `n ≥ 1`, so mixture coordinates live in `ℝ^n` with strict interior bounds `(0, 1)`) assume `[NeZero n]`; order-statistic condition-number bounds indexing the second-smallest or second-largest mixture coordinate assume `2 ≤ n`; and theorems asserting strictly positive exponential-decay prefactors `0 < c` (`D(q ‖ p₀) > 0`) assume non-equilibrium initialization `p₀ ≠ q` (respectively `q₀ ≠ p`). Four differences from the source statements verified with compiling counterexamples on canonical carriers are documented in `## Formalization Notes`.
 
@@ -141,7 +143,7 @@ corresponding machine-checked counterexamples and adjusted formulations proved i
 
 ## Source-to-Lean Correspondence
 
-| Source item (`arXiv:2504.19259v1`) | Lean declaration(s) |
+| Source item (`arXiv:2504.19259v2`) | Lean declaration(s) |
 |:--- |:--- |
 | Sec. 2.1–2.2 simplex, charts `φ_m, φ_e`, dual potentials `ψ, φ`, eq. (1) (`intro_inf_geom.tex:3–79`) | `openSimplex`, `simplexMeasure`, `phiMHomeomorph`, `phiEHomeomorph`, `psi`, `varphi`, `varphi_eq_max_legendre`, `psi_eq_max_legendre`, `hessianMat_varphi_eq_inv_hessianMat_psi` |
 | Sec. 2.2–2.3 Bregman–KL identity eqs. (2)–(4), coordinate gradients, Fisher–Rao metric, natural gradients (`intro_inf_geom.tex:80–148`) | `bregmanPsi_phiE_eq_simplexKL`, `bregmanVarphi_phiM_eq_simplexKL`, `klDiv_simplexMeasure_eq_ofReal_simplexKL`, `gradient_lossLqEta`, `gradient_lossLqTheta`, `fisherMetric_fderiv_phiMInv`, `fisherMetric_fderiv_phiEInv`, `natGradLqEta_eq_sub`, `natGradLStarTheta_eq_sub` |

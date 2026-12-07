@@ -14,7 +14,7 @@ module
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd
 public import Papers.arxiv_2508_17822.Defs
-public import Papers.arxiv_2508_17822.SensitivityBounds
+import Papers.arxiv_2508_17822.SensitivityBounds
 
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.FDeriv.Add
@@ -32,8 +32,8 @@ local and node-averaged sensitivity bounds from Rubin, Loomba, and Jones
 (`arXiv:2508.17822v1`), proved entirely under standard Lean axioms:
 
 1. **ReLU Euclidean operator bounds**:
-   - `norm_reluVec_sub_le`, `hasFDerivAt_reluVec`, `norm_fderiv_reluVec_le_one`, and
-     `norm_toEuclideanCLM_transpose`.
+   - `norm_reluVec_sub_le`, `hasFDerivAt_reluVec`, `norm_fderiv_reluVec_le_one`,
+     `norm_toEuclideanLin_clm_transpose`, and `norm_toEuclideanCLM_transpose`.
 2. **ReLU GCN specializations (`main.tex:611`)**:
    - `reluGcnMPNN_fderiv_bounds`, `reluGcnMPNN_differentiableAt`, and local/averaged sensitivity
      bounds `abs_*_reluGcnMPNN_le*` for layer-biased ReLU GCNs away from ReLU kinks at `X = 0`.
@@ -119,87 +119,91 @@ theorem norm_fderiv_reluVec_le_one {d : ℕ} {v : EuclideanSpace ℝ (Fin d)}
   have hsqrt := Real.sqrt_le_sqrt hsq
   rwa [Real.sqrt_sq (norm_nonneg _), Real.sqrt_sq (norm_nonneg _)] at hsqrt
 
+section
+open scoped Matrix.Norms.L2Operator
+
+/-- Real transpose preserves the Euclidean operator norm of
+`(Matrix.toEuclideanLin W).toContinuousLinearMap`. -/
+theorem norm_toEuclideanLin_clm_transpose {dIn dOut : ℕ} (W : Matrix (Fin dIn) (Fin dOut) ℝ) :
+    ‖(Matrix.toEuclideanLin (𝕜 := ℝ) Wᵀ).toContinuousLinearMap‖ =
+      ‖(Matrix.toEuclideanLin (𝕜 := ℝ) W).toContinuousLinearMap‖ := by
+  have hct : Wᵀ = Wᴴ := by ext i j; simp
+  change ‖((Matrix.toEuclideanLin (𝕜 := ℝ) (m := Fin dOut) (n := Fin dIn)).trans
+        LinearMap.toContinuousLinearMap) Wᵀ‖ =
+      ‖((Matrix.toEuclideanLin (𝕜 := ℝ) (m := Fin dIn) (n := Fin dOut)).trans
+        LinearMap.toContinuousLinearMap) W‖
+  rw [← Matrix.l2_opNorm_def (𝕜 := ℝ) Wᵀ, ← Matrix.l2_opNorm_def (𝕜 := ℝ) W,
+    hct, Matrix.l2_opNorm_conjTranspose]
+
+end
+
 /-- Real transpose preserves the Euclidean operator norm of `Matrix.toEuclideanCLM`. -/
 theorem norm_toEuclideanCLM_transpose {d : ℕ} (W : Matrix (Fin d) (Fin d) ℝ) :
     ‖Matrix.toEuclideanCLM (𝕜 := ℝ) Wᵀ‖ = ‖Matrix.toEuclideanCLM (𝕜 := ℝ) W‖ := by
-  have hle : ∀ M : Matrix (Fin d) (Fin d) ℝ,
-      ‖Matrix.toEuclideanCLM (𝕜 := ℝ) Mᵀ‖ ≤ ‖Matrix.toEuclideanCLM (𝕜 := ℝ) M‖ := by
-    intro M
-    have hct : Mᵀ = Mᴴ := by ext i j; simp
-    rw [hct, ← Matrix.adjoint_toEuclideanCLM]
-    refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun x ↦ ?_
-    let y := (Matrix.toEuclideanCLM (𝕜 := ℝ) M).adjoint x
-    by_cases hy : ‖y‖ = 0
-    · change ‖y‖ ≤ _
-      rw [hy]
-      positivity
-    · have hy_pos : 0 < ‖y‖ := (norm_nonneg y).lt_of_ne' hy
-      have hsq : ‖y‖ ^ 2 ≤ ‖Matrix.toEuclideanCLM (𝕜 := ℝ) M‖ * ‖x‖ * ‖y‖ := by
-        calc
-          ‖y‖ ^ 2 = @inner ℝ _ _ y y := (real_inner_self_eq_norm_sq y).symm
-          _ = @inner ℝ _ _ (Matrix.toEuclideanCLM (𝕜 := ℝ) M y) x := by
-            rw [ContinuousLinearMap.adjoint_inner_right]
-          _ ≤ ‖Matrix.toEuclideanCLM (𝕜 := ℝ) M y‖ * ‖x‖ := real_inner_le_norm _ _
-          _ ≤ (‖Matrix.toEuclideanCLM (𝕜 := ℝ) M‖ * ‖y‖) * ‖x‖ :=
-            mul_le_mul_of_nonneg_right (ContinuousLinearMap.le_opNorm _ _) (norm_nonneg _)
-          _ = ‖Matrix.toEuclideanCLM (𝕜 := ℝ) M‖ * ‖x‖ * ‖y‖ := by ring
-      exact le_of_mul_le_mul_right (by simpa [sq] using hsq) hy_pos
-  exact le_antisymm (hle W) (by simpa using hle Wᵀ)
+  rw [show Matrix.toEuclideanCLM (𝕜 := ℝ) Wᵀ =
+      (Matrix.toEuclideanLin (𝕜 := ℝ) Wᵀ).toContinuousLinearMap from by
+        ext x; simp [Matrix.toEuclideanCLM_apply],
+    show Matrix.toEuclideanCLM (𝕜 := ℝ) W =
+      (Matrix.toEuclideanLin (𝕜 := ℝ) W).toContinuousLinearMap from by
+        ext x; simp [Matrix.toEuclideanCLM_apply]]
+  exact norm_toEuclideanLin_clm_transpose W
 
 /-! ### 2. ReLU GCN Specialization (`main.tex:611`) -/
 
 section ReLUGcn
 
-private theorem reluGcnMPNN_updateFun_eq {V : Type*} {d : ℕ}
-    (Ahat : Matrix V V ℝ) (W : ℕ → Matrix (Fin d) (Fin d) ℝ)
-    (b : ℕ → EuclideanSpace ℝ (Fin d)) (r : ℕ) (h : EuclideanSpace ℝ (Fin d)) :
+private theorem reluGcnMPNN_updateFun_eq {V : Type*} {dims : ℕ → ℕ}
+    (Ahat : Matrix V V ℝ) (W : ∀ r : ℕ, Matrix (Fin (dims (r - 1))) (Fin (dims r)) ℝ)
+    (b : ∀ r : ℕ, EuclideanSpace ℝ (Fin (dims r))) (r : ℕ)
+    (h : EuclideanSpace ℝ (Fin (dims r))) :
     (fun m ↦ (reluGcnMPNN Ahat W b).updateFun (r + 1) h m) =
-      fun m ↦ reluVec (Matrix.toEuclideanCLM (𝕜 := ℝ) (W (r + 1))ᵀ m + b (r + 1)) := by
+      fun m ↦ reluVec
+        ((Matrix.toEuclideanLin (𝕜 := ℝ) (W (r + 1))ᵀ).toContinuousLinearMap m + b (r + 1)) := by
   ext m p
-  rw [reluGcnMPNN_updateFun, reluVec_apply, reluVec_apply, PiLp.add_apply,
-    Matrix.toEuclideanCLM_apply_apply]
-  simp [mul_comm]
+  rw [reluGcnMPNN_updateFun, reluVec_apply, reluVec_apply, PiLp.add_apply]
+  simp [Matrix.mulVec, dotProduct, mul_comm]
 
-private theorem reluGcnMPNN_updateFun_eq_comp {V : Type*} {d : ℕ}
-    (Ahat : Matrix V V ℝ) (W : ℕ → Matrix (Fin d) (Fin d) ℝ)
-    (b : ℕ → EuclideanSpace ℝ (Fin d)) (r : ℕ) :
+private theorem reluGcnMPNN_updateFun_eq_comp {V : Type*} {dims : ℕ → ℕ}
+    (Ahat : Matrix V V ℝ) (W : ∀ r : ℕ, Matrix (Fin (dims (r - 1))) (Fin (dims r)) ℝ)
+    (b : ∀ r : ℕ, EuclideanSpace ℝ (Fin (dims r))) (r : ℕ) :
     Function.uncurry ((reluGcnMPNN Ahat W b).updateFun (r + 1)) =
-      (fun m ↦ reluVec (Matrix.toEuclideanCLM (𝕜 := ℝ) (W (r + 1))ᵀ m + b (r + 1))) ∘
-        ContinuousLinearMap.snd ℝ (EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin d)) := by
+      (fun m ↦ reluVec
+        ((Matrix.toEuclideanLin (𝕜 := ℝ) (W (r + 1))ᵀ).toContinuousLinearMap m + b (r + 1))) ∘
+        ContinuousLinearMap.snd ℝ (EuclideanSpace ℝ (Fin (dims r)))
+          (EuclideanSpace ℝ (Fin (dims r))) := by
   ext ⟨h, m⟩ p
-  simp only [Function.uncurry_apply_pair, reluGcnMPNN_updateFun, Function.comp_apply,
-    ContinuousLinearMap.coe_snd', reluVec_apply, PiLp.add_apply,
-    Matrix.toEuclideanCLM_apply_apply]
-  simp [mul_comm]
+  simp [reluGcnMPNN_updateFun, Matrix.mulVec, dotProduct, mul_comm]
 
-private theorem reluGcnMPNN_agg_mul_eq {V : Type*} [Fintype V] {d : ℕ}
-    (Ahat : Matrix V V ℝ) (W : ℕ → Matrix (Fin d) (Fin d) ℝ)
-    (b : ℕ → EuclideanSpace ℝ (Fin d)) (r : ℕ) (i : V) (p : Fin d) :
-    (Matrix.toEuclideanCLM (𝕜 := ℝ) (W (r + 1))ᵀ
+private theorem reluGcnMPNN_agg_mul_eq {V : Type*} [Fintype V] {dims : ℕ → ℕ}
+    (Ahat : Matrix V V ℝ) (W : ∀ r : ℕ, Matrix (Fin (dims (r - 1))) (Fin (dims r)) ℝ)
+    (b : ∀ r : ℕ, EuclideanSpace ℝ (Fin (dims r))) (r : ℕ) (i : V)
+    (p : Fin (dims (r + 1))) :
+    ((Matrix.toEuclideanLin (𝕜 := ℝ) (W (r + 1))ᵀ).toContinuousLinearMap
         (∑ m : V, Ahat i m • mpnnEval (reluGcnMPNN Ahat W b) r 0 m) + b (r + 1)) p =
-      (∑ l : V, Ahat i l * ∑ q : Fin d,
+      (∑ l : V, Ahat i l * ∑ q : Fin (dims r),
         mpnnEval (reluGcnMPNN Ahat W b) r 0 l q * W (r + 1) q p) + b (r + 1) p := by
   rw [PiLp.add_apply]
   congr 1
-  rw [show Matrix.toEuclideanCLM (𝕜 := ℝ) (W (r + 1))ᵀ
+  rw [show (Matrix.toEuclideanLin (𝕜 := ℝ) (W (r + 1))ᵀ).toContinuousLinearMap
       (∑ m : V, Ahat i m • mpnnEval (reluGcnMPNN Ahat W b) r 0 m) p =
-      EuclideanSpace.proj p (Matrix.toEuclideanCLM (𝕜 := ℝ) (W (r + 1))ᵀ
-        (∑ m : V, Ahat i m • mpnnEval (reluGcnMPNN Ahat W b) r 0 m)) from rfl,
+      EuclideanSpace.proj p
+        ((Matrix.toEuclideanLin (𝕜 := ℝ) (W (r + 1))ᵀ).toContinuousLinearMap
+          (∑ m : V, Ahat i m • mpnnEval (reluGcnMPNN Ahat W b) r 0 m)) from rfl,
     map_sum, map_sum]
   refine Finset.sum_congr rfl fun l _ ↦ ?_
-  change (Matrix.toEuclideanCLM (𝕜 := ℝ) (W (r + 1))ᵀ
-    (Ahat i l • mpnnEval (reluGcnMPNN Ahat W b) r 0 l)) p = _
-  rw [map_smul, PiLp.smul_apply, smul_eq_mul, Matrix.toEuclideanCLM_apply_apply]
-  simp [mul_comm]
+  change (Matrix.toEuclideanLin (𝕜 := ℝ) (W (r + 1))ᵀ).toContinuousLinearMap
+    (Ahat i l • mpnnEval (reluGcnMPNN Ahat W b) r 0 l) p = _
+  rw [map_smul, PiLp.smul_apply, smul_eq_mul]
+  simp [Matrix.mulVec, dotProduct, mul_comm]
 
 /-- Layer differentiability and Jacobian bounds (`α₁ = 0`, `α₂ ≤ β`, `β₁ = 0`, `β₂ ≤ 1`) for
-`reluGcnMPNN` away from ReLU kinks at `X = 0`. -/
-theorem reluGcnMPNN_fderiv_bounds {V : Type*} [Fintype V] {d : ℕ}
-    (Ahat : Matrix V V ℝ) (W : ℕ → Matrix (Fin d) (Fin d) ℝ)
-    (b : ℕ → EuclideanSpace ℝ (Fin d)) (ℓ : ℕ) (β : ℝ)
-    (hW : ∀ r < ℓ, ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (W (r + 1))‖ ≤ β)
-    (hnz : ∀ r < ℓ, ∀ i : V, ∀ p : Fin d, (∑ l : V, Ahat i l *
-      ∑ q : Fin d, mpnnEval (reluGcnMPNN Ahat W b) r 0 l q * W (r + 1) q p) +
+`reluGcnMPNN` with arbitrary layer widths `dims` away from ReLU kinks at `X = 0`. -/
+theorem reluGcnMPNN_fderiv_bounds {V : Type*} [Fintype V] {dims : ℕ → ℕ}
+    (Ahat : Matrix V V ℝ) (W : ∀ r : ℕ, Matrix (Fin (dims (r - 1))) (Fin (dims r)) ℝ)
+    (b : ∀ r : ℕ, EuclideanSpace ℝ (Fin (dims r))) (ℓ : ℕ) (β : ℝ)
+    (hW : ∀ r < ℓ, ‖(Matrix.toEuclideanLin (𝕜 := ℝ) (W (r + 1))).toContinuousLinearMap‖ ≤ β)
+    (hnz : ∀ r < ℓ, ∀ i : V, ∀ p : Fin (dims (r + 1)), (∑ l : V, Ahat i l *
+      ∑ q : Fin (dims r), mpnnEval (reluGcnMPNN Ahat W b) r 0 l q * W (r + 1) q p) +
         b (r + 1) p ≠ 0) :
     (∀ r < ℓ, ∀ i : V,
       DifferentiableAt ℝ (Function.uncurry ((reluGcnMPNN Ahat W b).updateFun (r + 1)))
@@ -214,32 +218,35 @@ theorem reluGcnMPNN_fderiv_bounds {V : Type*} [Fintype V] {d : ℕ}
         (mpnnEval (reluGcnMPNN Ahat W b) r 0 i, ∑ m : V, (reluGcnMPNN Ahat W b).shift i m •
           (reluGcnMPNN Ahat W b).msgFun (r + 1) (mpnnEval (reluGcnMPNN Ahat W b) r 0 i)
             (mpnnEval (reluGcnMPNN Ahat W b) r 0 m))).comp
-        (ContinuousLinearMap.inl ℝ (EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin d)))‖ ≤ 0) ∧
+        (ContinuousLinearMap.inl ℝ (EuclideanSpace ℝ (Fin (dims r)))
+          (EuclideanSpace ℝ (Fin (dims r))))‖ ≤ 0) ∧
     (∀ r < ℓ, ∀ i : V,
       ‖(fderiv ℝ (Function.uncurry ((reluGcnMPNN Ahat W b).updateFun (r + 1)))
         (mpnnEval (reluGcnMPNN Ahat W b) r 0 i, ∑ m : V, (reluGcnMPNN Ahat W b).shift i m •
           (reluGcnMPNN Ahat W b).msgFun (r + 1) (mpnnEval (reluGcnMPNN Ahat W b) r 0 i)
             (mpnnEval (reluGcnMPNN Ahat W b) r 0 m))).comp
-        (ContinuousLinearMap.inr ℝ (EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin d)))‖ ≤ β) ∧
+        (ContinuousLinearMap.inr ℝ (EuclideanSpace ℝ (Fin (dims r)))
+          (EuclideanSpace ℝ (Fin (dims r))))‖ ≤ β) ∧
     (∀ r < ℓ, ∀ i l : V,
       ‖(fderiv ℝ (Function.uncurry ((reluGcnMPNN Ahat W b).msgFun (r + 1)))
         (mpnnEval (reluGcnMPNN Ahat W b) r 0 i, mpnnEval (reluGcnMPNN Ahat W b) r 0 l)).comp
-        (ContinuousLinearMap.inl ℝ (EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin d)))‖ ≤ 0) ∧
+        (ContinuousLinearMap.inl ℝ (EuclideanSpace ℝ (Fin (dims r)))
+          (EuclideanSpace ℝ (Fin (dims r))))‖ ≤ 0) ∧
     (∀ r < ℓ, ∀ i l : V,
       ‖(fderiv ℝ (Function.uncurry ((reluGcnMPNN Ahat W b).msgFun (r + 1)))
         (mpnnEval (reluGcnMPNN Ahat W b) r 0 i, mpnnEval (reluGcnMPNN Ahat W b) r 0 l)).comp
-        (ContinuousLinearMap.inr ℝ (EuclideanSpace ℝ (Fin d))
-          (EuclideanSpace ℝ (Fin d)))‖ ≤ 1) := by
+        (ContinuousLinearMap.inr ℝ (EuclideanSpace ℝ (Fin (dims r)))
+          (EuclideanSpace ℝ (Fin (dims r))))‖ ≤ 1) := by
   have hU_diff : ∀ r < ℓ, ∀ i : V,
       DifferentiableAt ℝ (Function.uncurry ((reluGcnMPNN Ahat W b).updateFun (r + 1)))
         (mpnnEval (reluGcnMPNN Ahat W b) r 0 i, ∑ m : V, (reluGcnMPNN Ahat W b).shift i m •
           (reluGcnMPNN Ahat W b).msgFun (r + 1) (mpnnEval (reluGcnMPNN Ahat W b) r 0 i)
             (mpnnEval (reluGcnMPNN Ahat W b) r 0 m)) := fun r hr i ↦ by
     simp only [reluGcnMPNN_shift, reluGcnMPNN_msgFun]
-    let E := EuclideanSpace ℝ (Fin d)
-    let L := Matrix.toEuclideanCLM (𝕜 := ℝ) (W (r + 1))ᵀ
+    let E := EuclideanSpace ℝ (Fin (dims r))
+    let L := (Matrix.toEuclideanLin (𝕜 := ℝ) (W (r + 1))ᵀ).toContinuousLinearMap
     rw [reluGcnMPNN_updateFun_eq_comp]
-    have hv : ∀ p : Fin d,
+    have hv : ∀ p : Fin (dims (r + 1)),
         (L (∑ m : V, Ahat i m • mpnnEval (reluGcnMPNN Ahat W b) r 0 m) + b (r + 1)) p ≠ 0 :=
       fun p ↦ by simpa only [L, reluGcnMPNN_agg_mul_eq] using hnz r hr i p
     have h1 : DifferentiableAt ℝ (fun m ↦ reluVec (L m + b (r + 1)))
@@ -255,14 +262,22 @@ theorem reluGcnMPNN_fderiv_bounds {V : Type*} [Fintype V] {d : ℕ}
     fun r _ _ _ ↦ differentiableAt_uncurry_snd (fun _ _ ↦ reluGcnMPNN_msgFun _ _ _ (r + 1) _ _)
       differentiableAt_id
   refine ⟨hU_diff, hM_diff, fun r hr i ↦ ?_, fun r hr i ↦ ?_, fun r hr i l ↦ ?_, fun r hr i l ↦ ?_⟩
-  · rw [fderiv_uncurry_comp_inl_eq_zero_of_const_fst (hU_diff r hr i)
-      (fun _ _ _ ↦ by simp [reluGcnMPNN_updateFun]), norm_zero]
-  · rw [fderiv_uncurry_comp_inr (hU_diff r hr i), reluGcnMPNN_updateFun_eq Ahat W b r _]
-    let m₀ : EuclideanSpace ℝ (Fin d) := ∑ m : V, (reluGcnMPNN Ahat W b).shift i m •
+  · rw [fderiv_uncurry_comp_inl_eq_zero_of_const_fst
+        (E := EuclideanSpace ℝ (Fin (dims r))) (F := EuclideanSpace ℝ (Fin (dims r)))
+        (hU_diff r hr i) (fun _ _ _ ↦ by simp [reluGcnMPNN_updateFun]), norm_zero]
+  · rw [fderiv_uncurry_comp_inr
+        (E := EuclideanSpace ℝ (Fin (dims r))) (F := EuclideanSpace ℝ (Fin (dims r)))
+        (hU_diff r hr i),
+      show (fun y : EuclideanSpace ℝ (Fin (dims r)) ↦
+          (reluGcnMPNN Ahat W b).updateFun (r + 1) (mpnnEval (reluGcnMPNN Ahat W b) r 0 i) y) =
+        fun m ↦ reluVec
+          ((Matrix.toEuclideanLin (𝕜 := ℝ) (W (r + 1))ᵀ).toContinuousLinearMap m + b (r + 1)) from
+        reluGcnMPNN_updateFun_eq Ahat W b r _]
+    let m₀ : EuclideanSpace ℝ (Fin (dims r)) := ∑ m : V, (reluGcnMPNN Ahat W b).shift i m •
       (reluGcnMPNN Ahat W b).msgFun (r + 1) (mpnnEval (reluGcnMPNN Ahat W b) r 0 i)
         (mpnnEval (reluGcnMPNN Ahat W b) r 0 m)
-    let L := Matrix.toEuclideanCLM (𝕜 := ℝ) (W (r + 1))ᵀ
-    have hv : ∀ p : Fin d, (L m₀ + b (r + 1)) p ≠ 0 := fun p ↦ by
+    let L := (Matrix.toEuclideanLin (𝕜 := ℝ) (W (r + 1))ᵀ).toContinuousLinearMap
+    have hv : ∀ p : Fin (dims (r + 1)), (L m₀ + b (r + 1)) p ≠ 0 := fun p ↦ by
       simpa only [L, m₀, reluGcnMPNN_shift, reluGcnMPNN_msgFun, reluGcnMPNN_agg_mul_eq] using
         hnz r hr i p
     have haff : HasFDerivAt (fun m ↦ L m + b (r + 1)) L m₀ :=
@@ -273,46 +288,52 @@ theorem reluGcnMPNN_fderiv_bounds {V : Type*} [Fintype V] {d : ℕ}
     calc
       ‖fderiv ℝ reluVec (L m₀ + b (r + 1))‖ * ‖L‖ ≤ 1 * ‖L‖ :=
         mul_le_mul_of_nonneg_right (norm_fderiv_reluVec_le_one hv) (norm_nonneg _)
-      _ = ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (W (r + 1))‖ := by
-        rw [one_mul]; exact norm_toEuclideanCLM_transpose (W (r + 1))
+      _ = ‖(Matrix.toEuclideanLin (𝕜 := ℝ) (W (r + 1))).toContinuousLinearMap‖ := by
+        rw [one_mul]; exact norm_toEuclideanLin_clm_transpose (W (r + 1))
       _ ≤ β := hW r hr
-  · rw [fderiv_uncurry_comp_inl_eq_zero_of_const_fst (hM_diff r hr i l)
-      (fun _ _ _ ↦ by simp [reluGcnMPNN_msgFun]), norm_zero]
-  · rw [fderiv_uncurry_comp_inr (hM_diff r hr i l)]
-    rw [show (fun y : EuclideanSpace ℝ (Fin d) ↦ (reluGcnMPNN Ahat W b).msgFun (r + 1)
+  · rw [fderiv_uncurry_comp_inl_eq_zero_of_const_fst
+        (E := EuclideanSpace ℝ (Fin (dims r))) (F := EuclideanSpace ℝ (Fin (dims r)))
+        (hM_diff r hr i l) (fun _ _ _ ↦ by simp [reluGcnMPNN_msgFun]), norm_zero]
+  · rw [fderiv_uncurry_comp_inr
+        (E := EuclideanSpace ℝ (Fin (dims r))) (F := EuclideanSpace ℝ (Fin (dims r)))
+        (hM_diff r hr i l)]
+    rw [show (fun y : EuclideanSpace ℝ (Fin (dims r)) ↦ (reluGcnMPNN Ahat W b).msgFun (r + 1)
         (mpnnEval (reluGcnMPNN Ahat W b) r 0 i) y) = ContinuousLinearMap.id ℝ _ from by
       ext y p; simp [reluGcnMPNN_msgFun], ContinuousLinearMap.fderiv]
     exact ContinuousLinearMap.norm_id_le
 
 /-- Differentiability at `X = 0` of `reluGcnMPNN` away from ReLU kinks. -/
-theorem reluGcnMPNN_differentiableAt {V : Type*} [Fintype V] {d : ℕ}
-    (Ahat : Matrix V V ℝ) (W : ℕ → Matrix (Fin d) (Fin d) ℝ)
-    (b : ℕ → EuclideanSpace ℝ (Fin d)) (ℓ : ℕ)
-    (hnz : ∀ r < ℓ, ∀ i : V, ∀ p : Fin d, (∑ l : V, Ahat i l *
-      ∑ q : Fin d, mpnnEval (reluGcnMPNN Ahat W b) r 0 l q * W (r + 1) q p) +
+theorem reluGcnMPNN_differentiableAt {V : Type*} [Fintype V] {dims : ℕ → ℕ}
+    (Ahat : Matrix V V ℝ) (W : ∀ r : ℕ, Matrix (Fin (dims (r - 1))) (Fin (dims r)) ℝ)
+    (b : ∀ r : ℕ, EuclideanSpace ℝ (Fin (dims r))) (ℓ : ℕ)
+    (hnz : ∀ r < ℓ, ∀ i : V, ∀ p : Fin (dims (r + 1)), (∑ l : V, Ahat i l *
+      ∑ q : Fin (dims r), mpnnEval (reluGcnMPNN Ahat W b) r 0 l q * W (r + 1) q p) +
         b (r + 1) p ≠ 0)
     {r : ℕ} (hr : r ≤ ℓ) (i : V) :
     DifferentiableAt ℝ (fun X ↦ mpnnEval (reluGcnMPNN Ahat W b) r X i) 0 := by
-  let β : ℝ := ∑ r' ∈ Finset.range ℓ, ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (W (r' + 1))‖
-  have hW : ∀ r' < ℓ, ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (W (r' + 1))‖ ≤ β := fun r' hr' ↦
-    Finset.single_le_sum (f := fun k ↦ ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (W (k + 1))‖)
+  let β : ℝ := ∑ r' ∈ Finset.range ℓ,
+    ‖(Matrix.toEuclideanLin (𝕜 := ℝ) (W (r' + 1))).toContinuousLinearMap‖
+  have hW : ∀ r' < ℓ,
+      ‖(Matrix.toEuclideanLin (𝕜 := ℝ) (W (r' + 1))).toContinuousLinearMap‖ ≤ β := fun r' hr' ↦
+    Finset.single_le_sum
+      (f := fun k ↦ ‖(Matrix.toEuclideanLin (𝕜 := ℝ) (W (k + 1))).toContinuousLinearMap‖)
       (fun k _ ↦ norm_nonneg _) (Finset.mem_range.mpr hr')
   have ⟨hU, hM, _⟩ := reluGcnMPNN_fderiv_bounds Ahat W b ℓ β hW hnz
   exact differentiableAt_mpnnEval (reluGcnMPNN Ahat W b) ℓ hU hM hr i
 
 /-- Nonnegative shift/weights together with strictly positive layer biases automatically guarantee
 nonzero ReLU pre-activations at `X = 0` for every layer `r < ℓ`, vertex `i`, and feature `p`. -/
-theorem reluGcnMPNN_pos_bias_hnz {V : Type*} [Fintype V] {d : ℕ}
-    (Ahat : Matrix V V ℝ) (W : ℕ → Matrix (Fin d) (Fin d) ℝ)
-    (b : ℕ → EuclideanSpace ℝ (Fin d)) (ℓ : ℕ)
+theorem reluGcnMPNN_pos_bias_hnz {V : Type*} [Fintype V] {dims : ℕ → ℕ}
+    (Ahat : Matrix V V ℝ) (W : ∀ r : ℕ, Matrix (Fin (dims (r - 1))) (Fin (dims r)) ℝ)
+    (b : ∀ r : ℕ, EuclideanSpace ℝ (Fin (dims r))) (ℓ : ℕ)
     (hAhat : ∀ i l : V, 0 ≤ Ahat i l)
-    (hW_nonneg : ∀ r < ℓ, ∀ q p : Fin d, 0 ≤ W (r + 1) q p)
-    (hb_pos : ∀ r < ℓ, ∀ p : Fin d, 0 < b (r + 1) p) :
-    ∀ r < ℓ, ∀ i : V, ∀ p : Fin d,
+    (hW_nonneg : ∀ r < ℓ, ∀ q : Fin (dims r), ∀ p : Fin (dims (r + 1)), 0 ≤ W (r + 1) q p)
+    (hb_pos : ∀ r < ℓ, ∀ p : Fin (dims (r + 1)), 0 < b (r + 1) p) :
+    ∀ r < ℓ, ∀ i : V, ∀ p : Fin (dims (r + 1)),
       (∑ l : V, Ahat i l *
-        ∑ q : Fin d, mpnnEval (reluGcnMPNN Ahat W b) r 0 l q * W (r + 1) q p) +
+        ∑ q : Fin (dims r), mpnnEval (reluGcnMPNN Ahat W b) r 0 l q * W (r + 1) q p) +
           b (r + 1) p ≠ 0 := by
-  have heval_nonneg : ∀ r : ℕ, ∀ l : V, ∀ q : Fin d,
+  have heval_nonneg : ∀ r : ℕ, ∀ l : V, ∀ q : Fin (dims r),
       0 ≤ mpnnEval (reluGcnMPNN Ahat W b) r 0 l q := fun r l q ↦ by
     cases r with
     | zero => simp [mpnnEval_zero]
@@ -322,19 +343,19 @@ theorem reluGcnMPNN_pos_bias_hnz {V : Type*} [Fintype V] {d : ℕ}
   intro r hr i p
   have hsum_nonneg :
       0 ≤ ∑ l : V, Ahat i l *
-        ∑ q : Fin d, mpnnEval (reluGcnMPNN Ahat W b) r 0 l q * W (r + 1) q p := by
+        ∑ q : Fin (dims r), mpnnEval (reluGcnMPNN Ahat W b) r 0 l q * W (r + 1) q p := by
     refine Finset.sum_nonneg fun l _ ↦ mul_nonneg (hAhat i l) ?_
     exact Finset.sum_nonneg fun q _ ↦ mul_nonneg (heval_nonneg r l q) (hW_nonneg r hr q p)
   exact (add_pos_of_nonneg_of_pos hsum_nonneg (hb_pos r hr p)).ne'
 
 /-- Concrete kink witness showing why bias-free ReLU GCNs fail Fréchet differentiability at
-`X = 0`: for `V = Fin 1`, `d = 1`, `Ahat = 1`, `W = fun _ ↦ 1`, and `b = fun _ ↦ 0`, the
-1-layer output restricts along `t ↦ t • e₀` to `t ↦ max 0 t`, which is not differentiable at
+`X = 0`: for `V = Fin 1`, `dims = fun _ ↦ 1`, `Ahat = 1`, `W = fun _ ↦ 1`, and `b = fun _ ↦ 0`,
+the 1-layer output restricts along `t ↦ t • e₀` to `t ↦ max 0 t`, which is not differentiable at
 `0`. -/
 theorem reluGcnMPNN_zero_bias_not_differentiableAt_zero :
     ¬ DifferentiableAt ℝ
       (fun X : Fin 1 → EuclideanSpace ℝ (Fin 1) ↦
-        mpnnEval (reluGcnMPNN (1 : Matrix (Fin 1) (Fin 1) ℝ)
+        mpnnEval (reluGcnMPNN (dims := fun _ ↦ 1) (1 : Matrix (Fin 1) (Fin 1) ℝ)
           (fun _ ↦ (1 : Matrix (Fin 1) (Fin 1) ℝ))
           (fun _ ↦ (0 : EuclideanSpace ℝ (Fin 1)))) 1 X 0)
       0 := by
@@ -346,7 +367,7 @@ theorem reluGcnMPNN_zero_bias_not_differentiableAt_zero :
   have hcomp :
       DifferentiableAt ℝ
         (fun t : ℝ ↦
-          proj (mpnnEval (reluGcnMPNN (1 : Matrix (Fin 1) (Fin 1) ℝ)
+          proj (mpnnEval (reluGcnMPNN (dims := fun _ ↦ 1) (1 : Matrix (Fin 1) (Fin 1) ℝ)
             (fun _ ↦ (1 : Matrix (Fin 1) (Fin 1) ℝ))
             (fun _ ↦ (0 : EuclideanSpace ℝ (Fin 1)))) 1 (γ t) 0))
         0 := by
@@ -354,7 +375,7 @@ theorem reluGcnMPNN_zero_bias_not_differentiableAt_zero :
     have hdiff0 :
         DifferentiableAt ℝ
           (fun X : Fin 1 → EuclideanSpace ℝ (Fin 1) ↦
-            mpnnEval (reluGcnMPNN (1 : Matrix (Fin 1) (Fin 1) ℝ)
+            mpnnEval (reluGcnMPNN (dims := fun _ ↦ 1) (1 : Matrix (Fin 1) (Fin 1) ℝ)
               (fun _ ↦ (1 : Matrix (Fin 1) (Fin 1) ℝ))
               (fun _ ↦ (0 : EuclideanSpace ℝ (Fin 1)))) 1 X 0)
           (γ 0) := by
@@ -362,12 +383,12 @@ theorem reluGcnMPNN_zero_bias_not_differentiableAt_zero :
     exact proj.differentiableAt.comp (0 : ℝ) (hdiff0.comp (0 : ℝ) γ.differentiableAt)
   have hfun :
       (fun t : ℝ ↦
-        proj (mpnnEval (reluGcnMPNN (1 : Matrix (Fin 1) (Fin 1) ℝ)
+        proj (mpnnEval (reluGcnMPNN (dims := fun _ ↦ 1) (1 : Matrix (Fin 1) (Fin 1) ℝ)
           (fun _ ↦ (1 : Matrix (Fin 1) (Fin 1) ℝ))
           (fun _ ↦ (0 : EuclideanSpace ℝ (Fin 1)))) 1 (γ t) 0)) =
       fun t : ℝ ↦ max 0 t := by
     ext t
-    change mpnnEval (reluGcnMPNN (1 : Matrix (Fin 1) (Fin 1) ℝ)
+    change mpnnEval (reluGcnMPNN (dims := fun _ ↦ 1) (1 : Matrix (Fin 1) (Fin 1) ℝ)
         (fun _ ↦ (1 : Matrix (Fin 1) (Fin 1) ℝ))
         (fun _ ↦ (0 : EuclideanSpace ℝ (Fin 1)))) 1 (γ t) 0 0 = max 0 t
     rw [mpnnEval_succ, mpnnEval_zero, mpnnStep_reluGcnMPNN, reluGcnStep_apply]
@@ -390,20 +411,22 @@ theorem reluGcnMPNN_zero_bias_not_differentiableAt_zero :
     tendsto_nhds_unique hleft tendsto_const_nhds
   linarith
 
-variable {V : Type*} [Fintype V] [DecidableEq V] {d : ℕ}
-  (Ahat : Matrix V V ℝ) (W : ℕ → Matrix (Fin d) (Fin d) ℝ)
-  (b : ℕ → EuclideanSpace ℝ (Fin d)) (ℓ : ℕ) (β : ℝ)
-  (hβ : 0 ≤ β) (hW : ∀ r < ℓ, ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (W (r + 1))‖ ≤ β)
+variable {V : Type*} [Fintype V] [DecidableEq V] {dims : ℕ → ℕ}
+  (Ahat : Matrix V V ℝ) (W : ∀ r : ℕ, Matrix (Fin (dims (r - 1))) (Fin (dims r)) ℝ)
+  (b : ∀ r : ℕ, EuclideanSpace ℝ (Fin (dims r))) (ℓ : ℕ) (β : ℝ)
+  (hβ : 0 ≤ β)
+  (hW : ∀ r < ℓ, ‖(Matrix.toEuclideanLin (𝕜 := ℝ) (W (r + 1))).toContinuousLinearMap‖ ≤ β)
   (hAhat : ∀ i l : V, 0 ≤ Ahat i l)
-  (hnz : ∀ r < ℓ, ∀ i : V, ∀ p : Fin d,
-    (∑ l : V, Ahat i l * ∑ q : Fin d, mpnnEval (reluGcnMPNN Ahat W b) r 0 l q * W (r + 1) q p) +
+  (hnz : ∀ r < ℓ, ∀ i : V, ∀ p : Fin (dims (r + 1)),
+    (∑ l : V, Ahat i l *
+      ∑ q : Fin (dims r), mpnnEval (reluGcnMPNN Ahat W b) r 0 l q * W (r + 1) q p) +
       b (r + 1) p ≠ 0)
 
 include hβ hW hAhat hnz
 
 /-- ReLU GCN local signal sensitivity bound (`main.tex:611`) away from ReLU kinks at `X = 0`. -/
 theorem abs_signalSensitivity_reluGcnMPNN_le {κ : Type*} [DecidableEq κ]
-    (y : V → κ) (i : V) (p q r : Fin d) :
+    (y : V → κ) (i : V) (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |signalSensitivity (mpnnEval (reluGcnMPNN Ahat W b) ℓ) y i p q r| ≤
       β ^ (2 * ℓ) * classBottleneckScore Ahat ℓ ℓ y i := by
   rcases reluGcnMPNN_fderiv_bounds Ahat W b ℓ β hW hnz with ⟨hU_d, hM_d, hU₁, hU₂, hM₁, hM₂⟩
@@ -413,7 +436,8 @@ theorem abs_signalSensitivity_reluGcnMPNN_le {κ : Type*} [DecidableEq κ]
       hU_d hM_d hU₂ hU₁ hM₁ hM₂ y i p q r
 
 /-- ReLU GCN local global-sensitivity bound (`main.tex:611`) away from ReLU kinks at `X = 0`. -/
-theorem abs_globalSensitivity_reluGcnMPNN_le (i : V) (p q r : Fin d) :
+theorem abs_globalSensitivity_reluGcnMPNN_le
+    (i : V) (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |globalSensitivity (mpnnEval (reluGcnMPNN Ahat W b) ℓ) i p q r| ≤
       β ^ (2 * ℓ) * totalBottleneckScore Ahat ℓ ℓ i := by
   rcases reluGcnMPNN_fderiv_bounds Ahat W b ℓ β hW hnz with ⟨hU_d, hM_d, hU₁, hU₂, hM₁, hM₂⟩
@@ -423,7 +447,8 @@ theorem abs_globalSensitivity_reluGcnMPNN_le (i : V) (p q r : Fin d) :
       hU_d hM_d hU₂ hU₁ hM₁ hM₂ i p q r
 
 /-- ReLU GCN local noise sensitivity bound (`main.tex:611`) away from ReLU kinks at `X = 0`. -/
-theorem abs_noiseSensitivity_reluGcnMPNN_le (i : V) (p q r : Fin d) :
+theorem abs_noiseSensitivity_reluGcnMPNN_le
+    (i : V) (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |noiseSensitivity (mpnnEval (reluGcnMPNN Ahat W b) ℓ) i p q r| ≤
       β ^ (2 * ℓ) * selfBottleneckScore Ahat ℓ ℓ i := by
   rcases reluGcnMPNN_fderiv_bounds Ahat W b ℓ β hW hnz with ⟨hU_d, hM_d, hU₁, hU₂, hM₁, hM₂⟩
@@ -434,7 +459,7 @@ theorem abs_noiseSensitivity_reluGcnMPNN_le (i : V) (p q r : Fin d) :
 
 /-- Symmetric-shift ReLU GCN average signal sensitivity bound away from ReLU kinks at `X = 0`. -/
 theorem abs_avgSignalSensitivity_reluGcnMPNN_le_of_isSymm {κ : Type*} [DecidableEq κ]
-    (hSymm : Ahat.IsSymm) (y : V → κ) (p q r : Fin d) :
+    (hSymm : Ahat.IsSymm) (y : V → κ) (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |avgSignalSensitivity (mpnnEval (reluGcnMPNN Ahat W b) ℓ) y p q r| ≤
       β ^ (2 * ℓ) * higherOrderHomophily Ahat (2 * ℓ) y := by
   rcases reluGcnMPNN_fderiv_bounds Ahat W b ℓ β hW hnz with ⟨hU_d, hM_d, hU₁, hU₂, hM₁, hM₂⟩
@@ -445,7 +470,7 @@ theorem abs_avgSignalSensitivity_reluGcnMPNN_le_of_isSymm {κ : Type*} [Decidabl
 
 /-- Symmetric-shift ReLU GCN average global sensitivity bound away from ReLU kinks at `X = 0`. -/
 theorem abs_avgGlobalSensitivity_reluGcnMPNN_le_of_isSymm
-    (hSymm : Ahat.IsSymm) (p q r : Fin d) :
+    (hSymm : Ahat.IsSymm) (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |avgGlobalSensitivity (mpnnEval (reluGcnMPNN Ahat W b) ℓ) p q r| ≤
       β ^ (2 * ℓ) * higherOrderTotalConn Ahat (2 * ℓ) := by
   rcases reluGcnMPNN_fderiv_bounds Ahat W b ℓ β hW hnz with ⟨hU_d, hM_d, hU₁, hU₂, hM₁, hM₂⟩
@@ -456,7 +481,7 @@ theorem abs_avgGlobalSensitivity_reluGcnMPNN_le_of_isSymm
 
 /-- Symmetric-shift ReLU GCN average noise sensitivity bound away from ReLU kinks at `X = 0`. -/
 theorem abs_avgNoiseSensitivity_reluGcnMPNN_le_of_isSymm
-    (hSymm : Ahat.IsSymm) (p q r : Fin d) :
+    (hSymm : Ahat.IsSymm) (p : Fin (dims ℓ)) (q r : Fin (dims 0)) :
     |avgNoiseSensitivity (mpnnEval (reluGcnMPNN Ahat W b) ℓ) p q r| ≤
       β ^ (2 * ℓ) * higherOrderSelfConn Ahat (2 * ℓ) := by
   rcases reluGcnMPNN_fderiv_bounds Ahat W b ℓ β hW hnz with ⟨hU_d, hM_d, hU₁, hU₂, hM₁, hM₂⟩
@@ -471,7 +496,8 @@ end ReLUGcn
 
 /-- Linear SGC viewed as an `MPNNModel` with `U_r(h, m) = m` and `M_r(h, h') = h' W`. -/
 def linearGcnMPNN {V : Type*} {d : ℕ}
-    (Ahat : Matrix V V ℝ) (W : Matrix (Fin d) (Fin d) ℝ) : MPNNModel V d where
+    (Ahat : Matrix V V ℝ) (W : Matrix (Fin d) (Fin d) ℝ) :
+    MPNNModel V (fun _ ↦ d) (fun _ ↦ d) where
   shift := Ahat
   updateFun _ _ m := m
   msgFun _ _ h' := WithLp.toLp 2 fun p ↦ ∑ q : Fin d, h' q * W q p

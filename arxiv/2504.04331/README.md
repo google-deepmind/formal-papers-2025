@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2504.04331v2` (Övgün–Fathi, Lorentz Gauge Theory Black Holes)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 > Ali Övgün and Mohsen Fathi, *Shedding Light on Gravity: Black Hole Shadows and Lensing Signatures in Lorentz Gauge Theory*, `arXiv:2504.04331v2` (resubmitted to NPB 30 July 2025), *Nuclear Physics B* **1018** (2025), 117063, DOI: `10.1016/j.nuclphysb.2025.117063`.

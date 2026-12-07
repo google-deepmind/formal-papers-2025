@@ -13,12 +13,16 @@ module
 
 public import Papers.arxiv_2509_12218.Defs
 
-/-!
-# Conjugation, Semigroup, and RL–Caputo Relations for Parametric GF Operators
+import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
+import PaperLib.Analysis.SpecialFunctions.CaputoLimit
 
-Formalizes Sections 3.3, 3.4, and 3.5 (Propositions 2–7) of Vasily E. Tarasov, *Parametric
-General Fractional Calculus: Nonlocal Operators Acting on Function with Respect to Another
-Function* (`arXiv:2509.12218v1`, Computational and Applied Mathematics 43 (2024) 183):
+/-!
+# Conjugation, Semigroup, RL–Caputo Relations, and Order Limits for Parametric GF Operators
+
+Formalizes Sections 3.2 (Example B order limits), 3.3, 3.4, and 3.5 (Propositions 2–7) of Vasily
+E. Tarasov, *Parametric General Fractional Calculus: Nonlocal Operators Acting on Function with
+Respect to Another Function* (`arXiv:2509.12218v1`, Computational and Applied Mathematics 43
+(2024) 183):
 
 - Section 3.3, Proposition 2: representation of finite-interval GFIs $I_{a+}^{(M)}$ and
   $I_{b-}^{(M)}$ via the $[0, b - a]$-GFI $I_{0+}^{(M)}$ and affine shift/reflection operators.
@@ -33,6 +37,8 @@ Function* (`arXiv:2509.12218v1`, Computational and Applied Mathematics 43 (2024)
 - Section 3.5, Proposition 7: sharp repaired RL–Caputo relation with
   boundary terms $K(g(x) - g(a)) f(a)$ and $K(g(b) - g(x)) f(b)$, together with genuine-carrier
   counterexamples refuting the literal printed boundary evaluations $f(g(a))$ and $f(g(b))$.
+- Section 3.2, Example B: order-$1^-$ limits $\lim_{\alpha \to 1^-} (D_{a+,g}^{(h_{1-\alpha})} f)(x)
+  = f'(x)/g'(x)$ and $\lim_{\alpha \to 1^-} (D_{b-,g}^{(h_{1-\alpha})} f)(x) = -f'(x)/g'(x)$.
 
 ## Main declarations
 
@@ -50,29 +56,33 @@ Function* (`arXiv:2509.12218v1`, Computational and Applied Mathematics 43 (2024)
   `Papers.arxiv_2509_12218.paramRightGFDRL_eq_paramRightGFDCaputo_add`
 - `Papers.arxiv_2509_12218.rl_caputo_left_literal_counterexample`,
   `Papers.arxiv_2509_12218.rl_caputo_right_literal_counterexample`
+- `Papers.arxiv_2509_12218.tendsto_paramLeftGFDRL_powerKernel_nhdsLT_one`,
+  `Papers.arxiv_2509_12218.tendsto_paramRightGFDRL_powerKernel_nhdsLT_one`
 
 ## Source correspondence
 
 * `+Parametric_GFC_ARXIV.tex` (`arXiv:2509.12218v1`):
+  - Section 3.2, Example B (L704–714): `tendsto_paramLeftGFDRL_powerKernel_nhdsLT_one`,
+    `tendsto_paramRightGFDRL_powerKernel_nhdsLT_one`.
   - Section 3.3, Proposition 2 (L778–800): `leftGFI_eq_substOp_leftGFI_zero`,
     `rightGFI_eq_substOp_leftGFI_zero`.
-  - Section 3.4, Proposition 3 (`\label{PGFI-GFIab}`, L858–878):
+  - Section 3.4, Proposition 3 (L858–878):
     `paramLeftGFI_eq_substOp_leftGFI`, `paramRightGFI_eq_substOp_rightGFI`.
   - Section 3.4, Proposition 4 (L946–964): `paramLeftGFI_paramLeftGFI`,
     `paramRightGFI_paramRightGFI`, `paramLeftGFI_paramLeftGFI_of_isLuchkoPair`,
     `paramRightGFI_paramRightGFI_of_isLuchkoPair`.
-  - Section 3.5, Proposition 5 (`\label{D-QDQ-RL}`, L1011–1030):
+  - Section 3.5, Proposition 5 (L1011–1030):
     `paramLeftGFDRL_eq_substOp_leftGFDRL`, `paramRightGFDRL_eq_substOp_rightGFDRL`.
-  - Section 3.5, Proposition 6 (`\label{D-QDQ-C}`, L1064–1083):
+  - Section 3.5, Proposition 6 (L1064–1083):
     `paramLeftGFDCaputo_eq_substOp_leftGFDCaputo`,
     `paramRightGFDCaputo_eq_substOp_rightGFDCaputo`.
-  - Section 3.5, Proposition 7 (`\label{RL-Caputo}`, L1128–1151):
+  - Section 3.5, Proposition 7 (L1128–1151):
     `paramLeftGFDRL_eq_paramLeftGFDCaputo_add`, `paramRightGFDRL_eq_paramRightGFDCaputo_add`,
     `rl_caputo_left_literal_counterexample`, `rl_caputo_right_literal_counterexample`.
 
 ## Formalization Notes
 
-Proposition 7 (`\label{RL-Caputo}`, L1138–1151) prints boundary values $f(g(a))$ and $f(g(b))$
+Proposition 7 (L1138–1151) prints boundary values $f(g(a))$ and $f(g(b))$
 instead of $f(a) = (Q_g^{-1} f)(g(a))$ and $f(b) = (Q_g^{-1} f)(g(b))$. Both literal statements
 are refuted under all standing hypotheses in `rl_caputo_left_literal_counterexample` and
 `rl_caputo_right_literal_counterexample`, and the sharp repaired identities are proved in
@@ -378,7 +388,7 @@ theorem paramRightGFDCaputo_eq_substOp_rightGFDCaputo {K g f : ℝ → ℝ} {a b
   rw [substInvOp_apply, heq_f.deriv_eq, hchain, substOp_apply,
     hg.apply_invFun (Ioo_subset_Icc_self hy_oo)]
 
-/-- **Proposition 7** (left-sided, sharp repair of `\label{RL-Caputo}`, L1138–1143):
+/-- **Proposition 7** (left-sided, sharp repair, L1138–1143):
 $(D_{a+, g}^{(K)} f)(x) = (D_{a+, g}^{(K),*} f)(x) + K(g(x) - g(a)) f(a)$ for
 $f \in C^1_{-1, g}(a, b]$ and $x \in (a, b)$. Note the boundary evaluation is $f(a) =
 (Q_g^{-1} f)(g(a))$, repairing the printed $f(g(a))$. -/
@@ -395,7 +405,7 @@ theorem paramLeftGFDRL_eq_paramLeftGFDCaputo_add {K g f : ℝ → ℝ} {a b x : 
     leftGFDRL_eq_leftGFDCaputo_add hK ((memParamLuchkoC1Left_iff_substInvOp hg).mp hf) hgx_oo,
     substInvOp_apply, hg.invFun_left, smul_eq_mul]
 
-/-- **Proposition 7** (right-sided, sharp repair of `\label{RL-Caputo}`, L1144–1151):
+/-- **Proposition 7** (right-sided, sharp repair, L1144–1151):
 $(D_{b-, g}^{(K)} f)(x) = (D_{b-, g}^{(K),*} f)(x) + K(g(b) - g(x)) f(b)$ for
 $f \in C^1_{-1, g}[a, b)$ and $x \in (a, b)$. Note the boundary evaluation is $f(b) =
 (Q_g^{-1} f)(g(b))$, repairing the printed $f(g(b))$. -/
@@ -440,7 +450,7 @@ private lemma memParamLuchkoC1Right_id_shift_one :
     continuousOn_const, fun _ _ ↦ by simp [deriv_id]⟩
 
 /-- Genuine-carrier counterexample refuting the literal left-sided boundary term $f(g(a))$ in
-Proposition 7 (`\label{RL-Caputo}`, L1138–1140) under all standing hypotheses:
+Proposition 7 (Section 3.5, L1138–1140) under all standing hypotheses:
 $M = K = h_{1/2}$, $g(x) = x + 1$, $f(x) = x$ on $[0, 1]$ at $x = 1/2$. -/
 theorem rl_caputo_left_literal_counterexample :
     ∃ (M K g f : ℝ → ℝ) (a b x : ℝ),
@@ -469,7 +479,7 @@ theorem rl_caputo_left_literal_counterexample :
   linarith
 
 /-- Genuine-carrier counterexample refuting the literal right-sided boundary term $f(g(b))$ in
-Proposition 7 (`\label{RL-Caputo}`, L1145–1147) under all standing hypotheses:
+Proposition 7 (Section 3.5, L1145–1147) under all standing hypotheses:
 $M = K = h_{1/2}$, $g(x) = x + 1$, $f(x) = x$ on $[0, 1]$ at $x = 1/2$. -/
 theorem rl_caputo_right_literal_counterexample :
     ∃ (M K g f : ℝ → ℝ) (a b x : ℝ),
@@ -498,5 +508,260 @@ theorem rl_caputo_right_literal_counterexample :
   linarith
 
 end Prop5To7
+
+/-! ### Section 3.2, Example B: Order-$1^-$ Limits -/
+
+section ExampleBLimits
+
+private lemma tendsto_inv_gamma_nhdsGT_zero :
+    Tendsto (fun ε : ℝ ↦ (Real.Gamma ε)⁻¹) (𝓝[>] 0) (𝓝 0) := by
+  have hcont : ContinuousAt Real.Gamma 1 :=
+    (Real.differentiableAt_Gamma fun m h ↦
+      by linarith [Nat.cast_nonneg (α := ℝ) m]).continuousAt
+  have hadd : Tendsto (fun ε : ℝ ↦ Real.Gamma (ε + 1)) (𝓝 0) (𝓝 1) := by
+    have h1 : Tendsto (fun ε : ℝ ↦ ε + 1) (𝓝 0) (𝓝 1) := by
+      simpa using (tendsto_id (x := 𝓝 (0 : ℝ))).add (tendsto_const_nhds (x := (1 : ℝ)))
+    simpa only [Real.Gamma_one, Function.comp_def] using hcont.tendsto.comp h1
+  have hdiv : Tendsto (fun ε : ℝ ↦ ε / Real.Gamma (ε + 1)) (𝓝[>] 0) (𝓝 (0 / 1)) :=
+    (tendsto_id.mono_left nhdsWithin_le_nhds).div (hadd.mono_left nhdsWithin_le_nhds) one_ne_zero
+  rw [zero_div] at hdiv
+  refine hdiv.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
+  rw [Real.Gamma_add_one hε.ne', div_mul_eq_div_div, div_self hε.ne', one_div]
+
+private lemma tendsto_one_sub_nhdsLT_one :
+    Tendsto (fun α : ℝ ↦ 1 - α) (𝓝[<] (1 : ℝ)) (𝓝[>] 0) := by
+  rw [tendsto_nhdsWithin_iff]
+  refine ⟨?_, ?_⟩
+  · have h0 : Tendsto (fun α : ℝ ↦ 1 - α) (𝓝 (1 : ℝ)) (𝓝 0) := by
+      simpa [sub_self] using (tendsto_const_nhds (x := (1 : ℝ))).sub (tendsto_id (x := 𝓝 (1 : ℝ)))
+    exact h0.mono_left nhdsWithin_le_nhds
+  · filter_upwards [self_mem_nhdsWithin] with α (hα : α < 1)
+    exact sub_pos.mpr hα
+
+private lemma tendsto_rpow_sub_one_div_gamma_nhdsGT_zero {d : ℝ} (hd : 0 < d) :
+    Tendsto (fun ε : ℝ ↦ d ^ (ε - 1) / Real.Gamma ε) (𝓝[>] 0) (𝓝 0) := by
+  have hrpow : Tendsto (fun ε : ℝ ↦ d ^ (ε - 1)) (𝓝[>] 0) (𝓝 (d ^ (-1 : ℝ))) := by
+    have hsub : Tendsto (fun ε : ℝ ↦ ε - 1) (𝓝 0) (𝓝 (-1 : ℝ)) := by
+      simpa using (tendsto_id (x := 𝓝 (0 : ℝ))).sub (tendsto_const_nhds (x := (1 : ℝ)))
+    have hcomp : Tendsto (fun ε : ℝ ↦ d ^ (ε - 1)) (𝓝 0) (𝓝 (d ^ (-1 : ℝ))) := by
+      simpa only [Function.comp_def] using
+        (Real.continuousAt_const_rpow (a := d) (b := (-1 : ℝ)) hd.ne').tendsto.comp hsub
+    exact hcomp.mono_left nhdsWithin_le_nhds
+  simpa [div_eq_mul_inv, mul_zero] using hrpow.mul tendsto_inv_gamma_nhdsGT_zero
+
+private lemma tendsto_soninPowerKernel_nhdsGT_zero {d : ℝ} (hd : 0 < d) :
+    Tendsto (fun ε : ℝ ↦ soninPowerKernel ε 1 d) (𝓝[>] 0) (𝓝 0) := by
+  simpa [soninPowerKernel_apply, one_mul] using tendsto_rpow_sub_one_div_gamma_nhdsGT_zero hd
+
+private lemma tendsto_left_split_nhdsGT_zero {a c y : ℝ} {φ : ℝ → ℝ}
+    (hac : a < c) (hcy : c < y) (hφ_mem : MemLuchkoLeft a y φ)
+    (hφ_cont : ContinuousOn φ (Icc c y)) :
+    Tendsto (fun ε : ℝ ↦ ∫ z in a..y, ((y - z) ^ (ε - 1) / Real.Gamma ε) * φ z)
+      (𝓝[>] 0) (𝓝 (φ y)) := by
+  have hint_φ : IntegrableOn φ (Ioo a c) :=
+    (intervalIntegrable_iff_integrableOn_Ioo_of_le hac.le).mp
+      (hφ_mem.intervalIntegrable ⟨hac.le, hcy.le⟩)
+  let C : ℝ := ∫ z in Ioo a c, ‖φ z‖
+  have hfar : Tendsto (fun ε : ℝ ↦ ∫ z in Ioo a c, ((y - z) ^ (ε - 1) / Real.Gamma ε) * φ z)
+      (𝓝[>] 0) (𝓝 0) := by
+    rw [tendsto_zero_iff_norm_tendsto_zero]
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+      (by simpa using
+        (tendsto_rpow_sub_one_div_gamma_nhdsGT_zero (sub_pos.mpr hcy)).mul_const C)
+      (Eventually.of_forall fun _ ↦ norm_nonneg _) ?_
+    filter_upwards [Ioo_mem_nhdsGT zero_lt_one] with ε hε
+    have hε0 : 0 < ε := hε.1
+    have hε1 : ε < 1 := hε.2
+    have hG : 0 < Real.Gamma ε := Real.Gamma_pos_of_pos hε0
+    have hdom : IntegrableOn (fun z ↦ ((y - c) ^ (ε - 1) / Real.Gamma ε) * ‖φ z‖)
+        (Ioo a c) := hint_φ.norm.const_mul _
+    calc ‖∫ z in Ioo a c, ((y - z) ^ (ε - 1) / Real.Gamma ε) * φ z‖
+        ≤ ∫ z in Ioo a c, ((y - c) ^ (ε - 1) / Real.Gamma ε) * ‖φ z‖ := by
+          refine norm_integral_le_of_norm_le hdom ?_
+          filter_upwards [ae_restrict_mem measurableSet_Ioo] with z hz
+          have hyz : y - c < y - z := by linarith [hz.2]
+          have hrpow : (y - z) ^ (ε - 1) ≤ (y - c) ^ (ε - 1) :=
+            Real.rpow_le_rpow_of_nonpos (sub_pos.mpr hcy) hyz.le (by linarith)
+          have hpow_pos : 0 < (y - z) ^ (ε - 1) := Real.rpow_pos_of_pos (by linarith) _
+          rw [norm_mul, Real.norm_eq_abs, abs_div, abs_of_pos hpow_pos, abs_of_pos hG]
+          gcongr
+      _ = ((y - c) ^ (ε - 1) / Real.Gamma ε) * C := integral_const_mul _ _
+  have hnear : Tendsto (fun ε : ℝ ↦ riemannLiouvilleIntegral ε c φ y) (𝓝[>] 0) (𝓝 (φ y)) :=
+    tendsto_riemannLiouvilleIntegral_nhdsGT_zero hcy hφ_cont
+  have hsum : Tendsto (fun ε : ℝ ↦
+      (∫ z in Ioo a c, ((y - z) ^ (ε - 1) / Real.Gamma ε) * φ z) +
+        riemannLiouvilleIntegral ε c φ y) (𝓝[>] 0) (𝓝 (0 + φ y)) := hfar.add hnear
+  rw [zero_add] at hsum
+  refine hsum.congr' ?_
+  filter_upwards [Ioo_mem_nhdsGT zero_lt_one] with ε hε
+  have hε0 : 0 < ε := hε.1
+  have hKε : MemLuchkoLeft 0 (y - a) (soninPowerKernel ε 1) :=
+    memLuchkoLeft_iff.mpr ⟨ε - 1, by linarith, fun _ ↦ (Real.Gamma ε)⁻¹, continuousOn_const,
+      fun z _ ↦ by
+        simp [soninPowerKernel_apply, div_eq_mul_inv, smul_eq_mul]⟩
+  have hint_full : IntegrableOn (fun z ↦ ((y - z) ^ (ε - 1) / Real.Gamma ε) * φ z)
+      (Ioo a y) := by
+    have hI := (intervalIntegrable_iff_integrableOn_Ioo_of_le (hac.trans hcy).le).mp
+      (intervalIntegrable_leftGFI hKε hφ_mem ⟨(hac.trans hcy).le, le_rfl⟩)
+    simpa [soninPowerKernel_apply, one_mul, smul_eq_mul] using hI
+  have hunion : Ioo a y = Ioo a c ∪ Ico c y := (Ioo_union_Ico_eq_Ioo hac hcy.le).symm
+  have hdisj : Disjoint (Ioo a c) (Ico c y) :=
+    disjoint_left.mpr fun t ht1 ht2 ↦ not_lt_of_ge ht2.1 ht1.2
+  rw [intervalIntegral.integral_of_le (hac.trans hcy).le, integral_Ioc_eq_integral_Ioo, hunion,
+    setIntegral_union hdisj measurableSet_Ico (hint_full.mono_set (Ioo_subset_Ioo_right hcy.le))
+      (hint_full.mono_set (Ico_subset_Ioo_left hac)),
+    integral_Ico_eq_integral_Ioo, riemannLiouvilleIntegral_def]
+  simp only [smul_eq_mul]
+
+/-- **Section 3.2, Example B** (left-sided order-$1^-$ limit, L704–709):
+for $g \in \mathrm{IsPsiScale}(a, b)$, $f \in C^1_{-1, g}(a, b]$, and $x \in (a, b)$,
+$\lim_{\alpha \to 1^-} (D_{a+, g}^{(h_{1-\alpha})} f)(x) = f'(x) / g'(x)$. -/
+theorem tendsto_paramLeftGFDRL_powerKernel_nhdsLT_one {a b x : ℝ} {g f : ℝ → ℝ}
+    (hg : IsPsiScale g a b) (hf : MemParamLuchkoC1Left g a b f) (hx : x ∈ Ioo a b) :
+    Tendsto (fun α ↦ paramLeftGFDRL (soninPowerKernel (1 - α) 1) a g f x)
+      (𝓝[<] (1 : ℝ)) (𝓝 (deriv f x / deriv g x)) := by
+  have hf_inv : MemLuchkoC1Left (g a) (g b) (substInvOp g a b f) :=
+    (memParamLuchkoC1Left_iff_substInvOp hg).mp hf
+  rcases (memLuchkoC1Left_iff).mp hf_inv with ⟨_, hdiff_inv, p, hp, v, hv, hφv⟩
+  have hgx_oo : g x ∈ Ioo (g a) (g b) :=
+    ⟨hg.strictMonoOn ⟨le_rfl, hg.lt.le⟩ (Ioo_subset_Icc_self hx) hx.1,
+      hg.strictMonoOn (Ioo_subset_Icc_self hx) ⟨hg.lt.le, le_rfl⟩ hx.2⟩
+  let φ : ℝ → ℝ := deriv (substInvOp g a b f)
+  have heq_f : f =ᶠ[𝓝 x] substOp g (substInvOp g a b f) := by
+    filter_upwards [Ioo_mem_nhds hx.1 hx.2] with u hu
+    exact (substOp_substInvOp hg (Ioo_subset_Icc_self hu) f).symm
+  have hchain := paramDeriv_substOp_eq_substOp_deriv hg hx (hdiff_inv (g x) hgx_oo)
+  have hφ_at : φ (g x) = deriv f x / deriv g x := by
+    rw [← substOp_apply g φ x, ← hchain, heq_f.deriv_eq, div_eq_inv_mul]
+  let c : ℝ := (g a + g x) / 2
+  have hac : g a < c := by dsimp [c]; linarith [hgx_oo.1]
+  have hcx : c < g x := by dsimp [c]; linarith [hgx_oo.1]
+  let w : ℝ → ℝ := fun z ↦ (z - g a) ^ p * v z
+  have hw_mem : MemLuchkoLeft (g a) (g x) w :=
+    memLuchkoLeft_iff.mpr
+      ⟨p, hp, v, hv.mono (Icc_subset_Icc_right hgx_oo.2.le), fun _ _ ↦ by simp [w, smul_eq_mul]⟩
+  have hφ_eqOn : EqOn φ w (Ioo (g a) (g x)) := fun z hz ↦ by
+    simpa [φ, w, smul_eq_mul] using hφv z ⟨hz.1, hz.2.trans hgx_oo.2⟩
+  have hw_cont : ContinuousOn w (Icc c (g x)) := by
+    refine ((continuousOn_id.sub continuousOn_const).rpow_const fun z hz ↦ Or.inl ?_).mul
+      (hv.mono fun z hz ↦ ⟨hac.le.trans hz.1, hz.2.trans hgx_oo.2.le⟩)
+    dsimp; linarith [hz.1]
+  have hmain : Tendsto (fun ε : ℝ ↦
+      ∫ z in (g a)..(g x), ((g x - z) ^ (ε - 1) / Real.Gamma ε) * w z)
+      (𝓝[>] 0) (𝓝 (w (g x))) :=
+    tendsto_left_split_nhdsGT_zero hac hcx hw_mem hw_cont
+  have hmain_α : Tendsto (fun α : ℝ ↦
+      ∫ z in (g a)..(g x), ((g x - z) ^ ((1 - α) - 1) / Real.Gamma (1 - α)) * w z)
+      (𝓝[<] (1 : ℝ)) (𝓝 (deriv f x / deriv g x)) := by
+    have hw_at : w (g x) = deriv f x / deriv g x := by
+      have h := hφv (g x) hgx_oo
+      simpa [φ, w, hφ_at, smul_eq_mul] using h.symm
+    rw [← hw_at]
+    exact hmain.comp tendsto_one_sub_nhdsLT_one
+  have hbd_α : Tendsto (fun α : ℝ ↦ soninPowerKernel (1 - α) 1 (g x - g a) * f a)
+      (𝓝[<] (1 : ℝ)) (𝓝 0) := by
+    have h0 := (tendsto_soninPowerKernel_nhdsGT_zero (sub_pos.mpr hgx_oo.1)).comp
+      tendsto_one_sub_nhdsLT_one
+    simpa using h0.mul_const (f a)
+  have htot := hmain_α.add hbd_α
+  rw [add_zero] at htot
+  refine htot.congr' ?_
+  filter_upwards [Ioo_mem_nhdsLT zero_lt_one] with α hα
+  have hε0 : 0 < 1 - α := sub_pos.mpr hα.2
+  have hK : MemLuchkoLeft 0 (g b - g a) (soninPowerKernel (1 - α) 1) :=
+    memLuchkoLeft_iff.mpr
+      ⟨(1 - α) - 1, by linarith, fun _ ↦ (Real.Gamma (1 - α))⁻¹, continuousOn_const,
+        fun z _ ↦ by simp [soninPowerKernel_apply, div_eq_mul_inv, smul_eq_mul]⟩
+  rw [paramLeftGFDRL_eq_paramLeftGFDCaputo_add hK hg hf hx,
+    paramLeftGFDCaputo_eq_substOp_leftGFDCaputo hg hf (Ioo_subset_Icc_self hx),
+    substOp_apply, leftGFDCaputo_apply]
+  congr 1
+  rw [intervalIntegral.integral_of_le hgx_oo.1.le, intervalIntegral.integral_of_le hgx_oo.1.le,
+    integral_Ioc_eq_integral_Ioo, integral_Ioc_eq_integral_Ioo]
+  refine setIntegral_congr_fun measurableSet_Ioo fun z hz ↦ ?_
+  simp only [soninPowerKernel_apply, one_mul, smul_eq_mul]
+  have hhz := hφ_eqOn hz; dsimp only [φ] at hhz; rw [hhz]
+
+/-- **Section 3.2, Example B** (right-sided order-$1^-$ limit, L710–715):
+for $g \in \mathrm{IsPsiScale}(a, b)$, $f \in C^1_{-1, g}[a, b)$, and $x \in (a, b)$,
+$\lim_{\alpha \to 1^-} (D_{b-, g}^{(h_{1-\alpha})} f)(x) = -f'(x) / g'(x)$. -/
+theorem tendsto_paramRightGFDRL_powerKernel_nhdsLT_one {a b x : ℝ} {g f : ℝ → ℝ}
+    (hg : IsPsiScale g a b) (hf : MemParamLuchkoC1Right g a b f) (hx : x ∈ Ioo a b) :
+    Tendsto (fun α ↦ paramRightGFDRL (soninPowerKernel (1 - α) 1) b g f x)
+      (𝓝[<] (1 : ℝ)) (𝓝 (-(deriv f x / deriv g x))) := by
+  have hf_inv : MemLuchkoC1Right (g a) (g b) (substInvOp g a b f) :=
+    (memParamLuchkoC1Right_iff_substInvOp hg).mp hf
+  rcases (memLuchkoC1Right_iff).mp hf_inv with ⟨_, hdiff_inv, q, hq, v, hv, hφv⟩
+  have hgx_oo : g x ∈ Ioo (g a) (g b) :=
+    ⟨hg.strictMonoOn ⟨le_rfl, hg.lt.le⟩ (Ioo_subset_Icc_self hx) hx.1,
+      hg.strictMonoOn (Ioo_subset_Icc_self hx) ⟨hg.lt.le, le_rfl⟩ hx.2⟩
+  let φ : ℝ → ℝ := deriv (substInvOp g a b f)
+  have heq_f : f =ᶠ[𝓝 x] substOp g (substInvOp g a b f) := by
+    filter_upwards [Ioo_mem_nhds hx.1 hx.2] with u hu
+    exact (substOp_substInvOp hg (Ioo_subset_Icc_self hu) f).symm
+  have hchain := paramDeriv_substOp_eq_substOp_deriv hg hx (hdiff_inv (g x) hgx_oo)
+  have hφ_at : φ (g x) = deriv f x / deriv g x := by
+    rw [← substOp_apply g φ x, ← hchain, heq_f.deriv_eq, div_eq_inv_mul]
+  let c : ℝ := (-g b + -g x) / 2
+  have hbc : -g b < c := by dsimp [c]; linarith [hgx_oo.2]
+  have hcx : c < -g x := by dsimp [c]; linarith [hgx_oo.2]
+  let w : ℝ → ℝ := fun z ↦ (z - (-g b)) ^ q * v (-z)
+  have hw_mem : MemLuchkoLeft (-g b) (-g x) w := by
+    refine memLuchkoLeft_iff.mpr ⟨q, hq, fun z ↦ v (-z), ?_, fun _ _ ↦ by simp [w, smul_eq_mul]⟩
+    exact hv.comp continuousOn_neg fun z hz ↦
+      ⟨by linarith [hgx_oo.1, hz.2], by linarith [hz.1]⟩
+  have hφ_eqOn : EqOn (fun z ↦ φ (-z)) w (Ioo (-g b) (-g x)) := fun z hz ↦ by
+    have hz' : -z ∈ Ioo (g a) (g b) := ⟨by linarith [hgx_oo.1, hz.2], by linarith [hz.1]⟩
+    simpa [φ, w, smul_eq_mul, sub_neg_eq_add, add_comm] using hφv (-z) hz'
+  have hw_cont : ContinuousOn w (Icc c (-g x)) := by
+    refine ((continuousOn_id.sub continuousOn_const).rpow_const fun z hz ↦ Or.inl ?_).mul ?_
+    · dsimp; linarith [hz.1]
+    · exact hv.comp continuousOn_neg fun z hz ↦
+        ⟨by linarith [hgx_oo.1, hz.2], by linarith [hbc, hz.1]⟩
+  have hmain : Tendsto (fun ε : ℝ ↦
+      ∫ z in (-g b)..(-g x), ((-g x - z) ^ (ε - 1) / Real.Gamma ε) * w z)
+      (𝓝[>] 0) (𝓝 (w (-g x))) :=
+    tendsto_left_split_nhdsGT_zero hbc hcx hw_mem hw_cont
+  have hmain_α : Tendsto (fun α : ℝ ↦
+      -(∫ z in (-g b)..(-g x),
+        ((-g x - z) ^ ((1 - α) - 1) / Real.Gamma (1 - α)) * w z))
+      (𝓝[<] (1 : ℝ)) (𝓝 (-(deriv f x / deriv g x))) := by
+    have hw_at : w (-g x) = deriv f x / deriv g x := by
+      dsimp only [w]
+      rw [neg_neg, show -g x - -g b = g b - g x by ring, ← smul_eq_mul,
+        ← hφv (g x) hgx_oo, ← hφ_at]
+    rw [← hw_at]
+    exact (hmain.comp tendsto_one_sub_nhdsLT_one).neg
+  have hbd_α : Tendsto (fun α : ℝ ↦ soninPowerKernel (1 - α) 1 (g b - g x) * f b)
+      (𝓝[<] (1 : ℝ)) (𝓝 0) := by
+    have h0 := (tendsto_soninPowerKernel_nhdsGT_zero (sub_pos.mpr hgx_oo.2)).comp
+      tendsto_one_sub_nhdsLT_one
+    simpa using h0.mul_const (f b)
+  have htot := hmain_α.add hbd_α
+  rw [add_zero] at htot
+  refine htot.congr' ?_
+  filter_upwards [Ioo_mem_nhdsLT zero_lt_one] with α hα
+  have hε0 : 0 < 1 - α := sub_pos.mpr hα.2
+  have hK : MemLuchkoLeft 0 (g b - g a) (soninPowerKernel (1 - α) 1) :=
+    memLuchkoLeft_iff.mpr
+      ⟨(1 - α) - 1, by linarith, fun _ ↦ (Real.Gamma (1 - α))⁻¹, continuousOn_const,
+        fun z _ ↦ by simp [soninPowerKernel_apply, div_eq_mul_inv, smul_eq_mul]⟩
+  rw [paramRightGFDRL_eq_paramRightGFDCaputo_add hK hg hf hx,
+    paramRightGFDCaputo_eq_substOp_rightGFDCaputo hg hf (Ioo_subset_Icc_self hx),
+    substOp_apply, rightGFDCaputo_apply]
+  congr 1
+  congr 1
+  have hcomp := intervalIntegral.integral_comp_neg (a := -g b) (b := -g x)
+    (fun y ↦ soninPowerKernel (1 - α) 1 (y - g x) * φ y)
+  simp only [neg_neg, smul_eq_mul] at hcomp ⊢
+  rw [← hcomp, intervalIntegral.integral_of_le (by linarith [hgx_oo.2] : -g b ≤ -g x),
+    intervalIntegral.integral_of_le (by linarith [hgx_oo.2] : -g b ≤ -g x),
+    integral_Ioc_eq_integral_Ioo, integral_Ioc_eq_integral_Ioo]
+  refine setIntegral_congr_fun measurableSet_Ioo fun z hz ↦ ?_
+  simp only [soninPowerKernel_apply, one_mul]
+  have hhz := hφ_eqOn hz; dsimp only at hhz; rw [show -z - g x = -g x - z by ring, hhz]
+
+end ExampleBLimits
 
 end Papers.arxiv_2509_12218

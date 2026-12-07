@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Deepalakshmi D, Lisa Mathew, "Hexagonal
-   Picture Scanning Automata", arXiv:2508.07779, https://arxiv.org/abs/2508.07779. Original
+   Picture Scanning Automata", arXiv:2508.07779v1, https://arxiv.org/abs/2508.07779. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,7 +11,7 @@ module
 -/
 
 public import Mathlib.Computability.NFA
-public import Mathlib.Logic.Relation
+import Mathlib.Logic.Relation
 public import Papers.arxiv_2508_07779.Scanning
 import Mathlib.Data.Fintype.Sum
 import Mathlib.Data.Fintype.Option
@@ -23,14 +23,14 @@ import Mathlib.Data.Fintype.Powerset
 
 This module formalizes Section 3 (General Hexagonal Boustrophedon Finite Automata, GHBFA and
 GHBDFA) and Section 4 (General Hexagonal Returning Finite Automata, GHRFA) of Deepalakshmi D and
-Lisa Mathew, *Hexagonal Picture Scanning Automata* (`arXiv:2508.07779`), together with the core
+Lisa Mathew, *Hexagonal Picture Scanning Automata* (`arXiv:2508.07779v1`), together with the core
 automaton constructions establishing Theorems 3 and 4, Lemma 1, and Corollary 2.
 
 ## Main definitions
 
 * `GHBFA α Q`: 8-tuple General Hexagonal Boustrophedon Finite Automaton with forward/backward
-  state partition `isForward` (`Q_f` / `Q_b`), transitions `trans` (`R_f`, `R_b`, `R_#`), initial
-  state `start ∈ Q_f`, final states `accept`, and scanning direction `dir : ScanDir`.
+  state partition `forwardStates` (`Q_f` / `Q_b`), transitions `trans` (`R_f`, `R_b`, `R_#`),
+  initial state `start ∈ Q_f`, final states `accept`, and scanning direction `dir : ScanDir`.
 * `GHBFA.IsDeterministic`: determinism predicate (`GHBDFA`, `main.tex` line 511).
 * `GHBFA.Config`, `GHBFA.Step` (`⊢_M`), `GHBFA.Steps` (`⊢*_M`), `GHBFA.Accepts`, `GHBFA.language`:
   erasing-configuration semantics (`main.tex` lines 339–349).
@@ -62,12 +62,12 @@ public section
 /-- A General Hexagonal Boustrophedon Finite Automaton `M = (Q, Σ, R, s, F, #, □, d)`
 (Section 3, `main.tex` line 290). Symbols in `Σ` are represented by `some a : Option α`, the
 border marker `#` is `none : Option α`, and the state set `Q` is partitioned into forward states
-`Q_f = {q | isForward q}` and backward states `Q_b = {q | ¬ isForward q}`. -/
+`Q_f = forwardStates` and backward states `Q_b = {q | q ∉ forwardStates}`. -/
 structure GHBFA (α Q : Type*) where
-  /-- Predicate selecting forward states `Q_f` (backward states are `Q_b = {q | ¬ isForward q}`). -/
-  isForward : Q → Prop
-  /-- Transition relation `R ⊆ Q × (Σ ∪ {#}) × Q`. -/
-  trans : Q → Option α → Q → Prop
+  /-- Set of forward states `Q_f ⊆ Q` (backward states are `Q_b = Q \ Q_f`). -/
+  forwardStates : Set Q
+  /-- Transition relation `R ⊆ Q × (Σ ∪ {#}) × Q`, given as successor sets `trans q x ⊆ Q`. -/
+  trans : Q → Option α → Set Q
   /-- Initial state `s ∈ Q_f`. -/
   start : Q
   /-- Set of accepting (final) states `F ⊆ Q`. -/
@@ -75,19 +75,21 @@ structure GHBFA (α Q : Type*) where
   /-- Scanning direction mode `d ∈ D`. -/
   dir : ScanDir
   /-- The initial state belongs to `Q_f`. -/
-  start_forward : isForward start
+  start_forward : start ∈ forwardStates
   /-- Forward symbol transitions (`R_f`) stay in `Q_f`. -/
-  trans_sym_forward : ∀ {q p : Q} {a : α}, isForward q → trans q (some a) p → isForward p
+  trans_sym_forward :
+    ∀ {q p : Q} {a : α}, q ∈ forwardStates → p ∈ trans q (some a) → p ∈ forwardStates
   /-- Backward symbol transitions (`R_b`) stay in `Q_b`. -/
-  trans_sym_backward : ∀ {q p : Q} {a : α}, ¬ isForward q → trans q (some a) p → ¬ isForward p
+  trans_sym_backward :
+    ∀ {q p : Q} {a : α}, q ∉ forwardStates → p ∈ trans q (some a) → p ∉ forwardStates
   /-- Border transitions (`R_#`) strictly alternate between `Q_f` and `Q_b`. -/
-  trans_border : ∀ {q p : Q}, trans q none p → (isForward q ↔ ¬ isForward p)
+  trans_border : ∀ {q p : Q}, p ∈ trans q none → (q ∈ forwardStates ↔ p ∉ forwardStates)
 
 /-- Determinism for a GHBFA (`GHBDFA`, `main.tex` line 511): for every state `p` and input
 `x ∈ Σ ∪ {#}`, there is at most one successor state `q` with `p x → q ∈ R`. -/
 @[expose]
 def GHBFA.IsDeterministic {α Q : Type*} (M : GHBFA α Q) : Prop :=
-  ∀ (p : Q) (x : Option α) (q₁ q₂ : Q), M.trans p x q₁ → M.trans p x q₂ → q₁ = q₂
+  ∀ (p : Q) (x : Option α) (q₁ q₂ : Q), q₁ ∈ M.trans p x → q₂ ∈ M.trans p x → q₁ = q₂
 
 /-- Replace the scanning direction mode of a GHBFA while keeping all other components identical
 (`main.tex` line 504). -/
@@ -98,13 +100,13 @@ def GHBFA.withDir {α Q : Type*} (M : GHBFA α Q) (d : ScanDir) : GHBFA α Q :=
 /-- Underlying Mathlib `NFA` over `Option α` associated to a `GHBFA`. -/
 @[expose]
 def GHBFA.toNFA {α Q : Type*} (M : GHBFA α Q) : NFA (Option α) Q where
-  step q x := { p | M.trans q x p }
+  step := M.trans
   start := { M.start }
   accept := M.accept
 
 /-- Transition relation of `M.toNFA`. -/
 @[simp] theorem GHBFA.mem_toNFA_step {α Q : Type*} (M : GHBFA α Q) (q : Q) (x : Option α)
-    (p : Q) : p ∈ M.toNFA.step q x ↔ M.trans q x p := Iff.rfl
+    (p : Q) : p ∈ M.toNFA.step q x ↔ p ∈ M.trans q x := by rfl
 
 /-- Start state set of `M.toNFA`. -/
 @[simp] theorem GHBFA.toNFA_start {α Q : Type*} (M : GHBFA α Q) :
@@ -117,8 +119,8 @@ def GHBFA.toNFA {α Q : Type*} (M : GHBFA α Q) : NFA (Option α) Q where
 /-- Reindex the state space of a `GHBFA` along an equivalence `e : Q ≃ Q'`. -/
 @[expose]
 def GHBFA.reindex {α Q Q' : Type*} (M : GHBFA α Q) (e : Q ≃ Q') : GHBFA α Q' where
-  isForward q' := M.isForward (e.symm q')
-  trans q' x p' := M.trans (e.symm q') x (e.symm p')
+  forwardStates := e.symm ⁻¹' M.forwardStates
+  trans q' x := e.symm ⁻¹' M.trans (e.symm q') x
   start := e M.start
   accept := e.symm ⁻¹' M.accept
   dir := M.dir
@@ -154,20 +156,20 @@ inductive GHBFA.Step {α Q : Type*} (M : GHBFA α Q) (P : HexPicture α) :
   /-- Forward symbol transition (`R_f`): erase the next cell to `□` and stay in phase `f`. -/
   | symForward {p q : Q} {grid : HexCell P.l P.m P.n → Option α}
       {pos : HexCell P.l P.m P.n} {rest : List (Option (HexCell P.l P.m P.n))} {a : α}
-      (hf : M.isForward p) (hcell : grid pos = some a) (ht : M.trans p (some a) q) :
+      (hf : p ∈ M.forwardStates) (hcell : grid pos = some a) (ht : q ∈ M.trans p (some a)) :
       GHBFA.Step M P
         ⟨p, grid, true, some pos :: rest⟩
         ⟨q, Function.update grid pos none, true, rest⟩
   /-- Backward symbol transition (`R_b`): erase the next cell to `□` and stay in phase `b`. -/
   | symBackward {p q : Q} {grid : HexCell P.l P.m P.n → Option α}
       {pos : HexCell P.l P.m P.n} {rest : List (Option (HexCell P.l P.m P.n))} {a : α}
-      (hb : ¬ M.isForward p) (hcell : grid pos = some a) (ht : M.trans p (some a) q) :
+      (hb : p ∉ M.forwardStates) (hcell : grid pos = some a) (ht : q ∈ M.trans p (some a)) :
       GHBFA.Step M P
         ⟨p, grid, false, some pos :: rest⟩
         ⟨q, Function.update grid pos none, false, rest⟩
   /-- Border transition (`R_#`): leave the grid unchanged and flip the phase `f ↔ b`. -/
   | border {p q : Q} {grid : HexCell P.l P.m P.n → Option α} {fwd : Bool}
-      {rest : List (Option (HexCell P.l P.m P.n))} (ht : M.trans p none q) :
+      {rest : List (Option (HexCell P.l P.m P.n))} (ht : q ∈ M.trans p none) :
       GHBFA.Step M P
         ⟨p, grid, fwd, none :: rest⟩
         ⟨q, grid, !fwd, rest⟩
@@ -177,14 +179,35 @@ def GHBFA.Steps {α Q : Type*} (M : GHBFA α Q) (P : HexPicture α) :
     M.Config P → M.Config P → Prop :=
   Relation.ReflTransGen (M.Step P)
 
+/-- Reflexivity of `GHBFA.Steps`. -/
+theorem GHBFA.steps_refl {α Q : Type*} (M : GHBFA α Q) (P : HexPicture α) (c : M.Config P) :
+    M.Steps P c c :=
+  @Relation.ReflTransGen.refl _ (M.Step P) c
+
+/-- Transitivity step of `GHBFA.Steps`. -/
+theorem GHBFA.steps_step {α Q : Type*} {M : GHBFA α Q} {P : HexPicture α}
+    {c₁ c₂ c₃ : M.Config P} (h₁ : M.Steps P c₁ c₂) (h₂ : M.Step P c₂ c₃) :
+    M.Steps P c₁ c₃ :=
+  Relation.ReflTransGen.tail h₁ h₂
+
 /-- Final configuration predicate: traversal is complete, every cell has been erased to `□`,
 and the automaton is in a final state `q ∈ F` (`main.tex` lines 339, 349). -/
 def GHBFA.IsFinalConfig {α Q : Type*} (M : GHBFA α Q) (P : HexPicture α) (c : M.Config P) : Prop :=
   c.remaining = [] ∧ (∀ pos, c.grid pos = none) ∧ c.state ∈ M.accept
 
+/-- Unfolding lemma for `GHBFA.IsFinalConfig`. -/
+theorem GHBFA.isFinalConfig_iff {α Q : Type*} (M : GHBFA α Q) (P : HexPicture α)
+    (c : M.Config P) :
+    M.IsFinalConfig P c ↔
+      c.remaining = [] ∧ (∀ pos, c.grid pos = none) ∧ c.state ∈ M.accept := by rfl
+
 /-- Acceptance of a non-empty hexagonal picture `P` by a GHBFA `M` (`main.tex` lines 346–349). -/
 def GHBFA.Accepts {α Q : Type*} (M : GHBFA α Q) (P : HexPicture α) : Prop :=
   ∃ c, M.Steps P (M.initConfig P) c ∧ M.IsFinalConfig P c
+
+/-- Unfolding lemma for `GHBFA.Accepts`. -/
+theorem GHBFA.accepts_iff {α Q : Type*} (M : GHBFA α Q) (P : HexPicture α) :
+    M.Accepts P ↔ ∃ c, M.Steps P (M.initConfig P) c ∧ M.IsFinalConfig P c := by rfl
 
 /-- Hexagonal picture language accepted by a GHBFA `M`. -/
 def GHBFA.language {α Q : Type*} (M : GHBFA α Q) : HexPictureLanguage α :=
@@ -196,8 +219,8 @@ def GHBFA.language {α Q : Type*} (M : GHBFA α Q) : HexPictureLanguage α :=
 (Section 4, `main.tex` lines 610–687). Every line is scanned in the same orientation, with `#`
 transitions separating consecutive lines. -/
 structure GHRFA (α Q : Type*) where
-  /-- Transition relation `R ⊆ Q × (Σ ∪ {#}) × Q`. -/
-  trans : Q → Option α → Q → Prop
+  /-- Transition relation `R ⊆ Q × (Σ ∪ {#}) × Q`, given as successor sets `trans q x ⊆ Q`. -/
+  trans : Q → Option α → Set Q
   /-- Initial state `s ∈ Q`. -/
   start : Q
   /-- Set of accepting (final) states `F ⊆ Q`. -/
@@ -213,9 +236,13 @@ def GHRFA.withDir {α Q : Type*} (M : GHRFA α Q) (d : ScanDir) : GHRFA α Q :=
 /-- Underlying Mathlib `NFA` over `Option α` associated to a `GHRFA`. -/
 @[expose]
 def GHRFA.toNFA {α Q : Type*} (M : GHRFA α Q) : NFA (Option α) Q where
-  step q x := { p | M.trans q x p }
+  step := M.trans
   start := { M.start }
   accept := M.accept
+
+/-- Transition relation of `M.toNFA` for a `GHRFA`. -/
+@[simp] theorem GHRFA.mem_toNFA_step {α Q : Type*} (M : GHRFA α Q) (q : Q) (x : Option α)
+    (p : Q) : p ∈ M.toNFA.step q x ↔ p ∈ M.trans q x := by rfl
 
 /-- Forget the forward/backward partition of a `GHBFA` to obtain a `GHRFA` with the same
 transitions. -/
@@ -229,7 +256,7 @@ def GHBFA.toGHRFA {α Q : Type*} (M : GHBFA α Q) (d : ScanDir) : GHRFA α Q whe
 /-- Reindex the state space of a `GHRFA` along an equivalence `e : Q ≃ Q'`. -/
 @[expose]
 def GHRFA.reindex {α Q Q' : Type*} (M : GHRFA α Q) (e : Q ≃ Q') : GHRFA α Q' where
-  trans q' x p' := M.trans (e.symm q') x (e.symm p')
+  trans q' x := e.symm ⁻¹' M.trans (e.symm q') x
   start := e M.start
   accept := e.symm ⁻¹' M.accept
   dir := M.dir
@@ -256,13 +283,13 @@ inductive GHRFA.Step {α Q : Type*} (M : GHRFA α Q) (P : HexPicture α) :
   /-- Symbol transition: erase the next cell to `□`. -/
   | sym {p q : Q} {grid : HexCell P.l P.m P.n → Option α}
       {pos : HexCell P.l P.m P.n} {rest : List (Option (HexCell P.l P.m P.n))} {a : α}
-      (hcell : grid pos = some a) (ht : M.trans p (some a) q) :
+      (hcell : grid pos = some a) (ht : q ∈ M.trans p (some a)) :
       GHRFA.Step M P
         ⟨p, grid, some pos :: rest⟩
         ⟨q, Function.update grid pos none, rest⟩
   /-- Border transition (`#`): move to the start of the next line leaving the grid unchanged. -/
   | border {p q : Q} {grid : HexCell P.l P.m P.n → Option α}
-      {rest : List (Option (HexCell P.l P.m P.n))} (ht : M.trans p none q) :
+      {rest : List (Option (HexCell P.l P.m P.n))} (ht : q ∈ M.trans p none) :
       GHRFA.Step M P
         ⟨p, grid, none :: rest⟩
         ⟨q, grid, rest⟩
@@ -272,13 +299,34 @@ def GHRFA.Steps {α Q : Type*} (M : GHRFA α Q) (P : HexPicture α) :
     M.Config P → M.Config P → Prop :=
   Relation.ReflTransGen (M.Step P)
 
+/-- Reflexivity of `GHRFA.Steps`. -/
+theorem GHRFA.steps_refl {α Q : Type*} (M : GHRFA α Q) (P : HexPicture α) (c : M.Config P) :
+    M.Steps P c c :=
+  @Relation.ReflTransGen.refl _ (M.Step P) c
+
+/-- Transitivity step of `GHRFA.Steps`. -/
+theorem GHRFA.steps_step {α Q : Type*} {M : GHRFA α Q} {P : HexPicture α}
+    {c₁ c₂ c₃ : M.Config P} (h₁ : M.Steps P c₁ c₂) (h₂ : M.Step P c₂ c₃) :
+    M.Steps P c₁ c₃ :=
+  Relation.ReflTransGen.tail h₁ h₂
+
 /-- Final configuration predicate for a GHRFA. -/
 def GHRFA.IsFinalConfig {α Q : Type*} (M : GHRFA α Q) (P : HexPicture α) (c : M.Config P) : Prop :=
   c.remaining = [] ∧ (∀ pos, c.grid pos = none) ∧ c.state ∈ M.accept
 
+/-- Unfolding lemma for `GHRFA.IsFinalConfig`. -/
+theorem GHRFA.isFinalConfig_iff {α Q : Type*} (M : GHRFA α Q) (P : HexPicture α)
+    (c : M.Config P) :
+    M.IsFinalConfig P c ↔
+      c.remaining = [] ∧ (∀ pos, c.grid pos = none) ∧ c.state ∈ M.accept := by rfl
+
 /-- Acceptance of a non-empty hexagonal picture `P` by a GHRFA `M`. -/
 def GHRFA.Accepts {α Q : Type*} (M : GHRFA α Q) (P : HexPicture α) : Prop :=
   ∃ c, M.Steps P (M.initConfig P) c ∧ M.IsFinalConfig P c
+
+/-- Unfolding lemma for `GHRFA.Accepts`. -/
+theorem GHRFA.accepts_iff {α Q : Type*} (M : GHRFA α Q) (P : HexPicture α) :
+    M.Accepts P ↔ ∃ c, M.Steps P (M.initConfig P) c ∧ M.IsFinalConfig P c := by rfl
 
 /-- Hexagonal picture language accepted by a GHRFA `M`. -/
 def GHRFA.language {α Q : Type*} (M : GHRFA α Q) : HexPictureLanguage α :=
@@ -338,7 +386,7 @@ private theorem ghbfa_steps_iff_nfa {α Q : Type*} (M : GHBFA α Q) (P : HexPict
     (rem : List (Option (HexCell P.l P.m P.n))) :
     ∀ (q : Q) (grid : HexCell P.l P.m P.n → Option α) (fwd : Bool),
       GridInvariant P grid rem →
-      (fwd = true ↔ M.isForward q) →
+      (fwd = true ↔ q ∈ M.forwardStates) →
       ((∃ c, M.Steps P ⟨q, grid, fwd, rem⟩ c ∧ M.IsFinalConfig P c) ↔
         rem.map (Option.map P.val) ∈ M.toNFA.acceptsFrom {q}) := by
   induction rem with
@@ -403,18 +451,18 @@ private theorem ghbfa_steps_iff_nfa {α Q : Type*} (M : GHBFA α Q) (P : HexPict
           NFA.mem_acceptsFrom.mpr ⟨s, hs, hs₁⟩
         cases fwd with
         | true =>
-          have hf : M.isForward q := hphase.mp rfl
-          have hphase' : true = true ↔ M.isForward q₁ := by
+          have hf : q ∈ M.forwardStates := hphase.mp rfl
+          have hphase' : true = true ↔ q₁ ∈ M.forwardStates := by
             simp [M.trans_sym_forward hf hq₁]
           rcases (ih q₁ (Function.update grid pos none) true hinv' hphase').mpr hmem' with
             ⟨c, hrest, hfin⟩
           exact ⟨c, Relation.ReflTransGen.head (GHBFA.Step.symForward hf hcell hq₁) hrest, hfin⟩
         | false =>
-          have hb : ¬ M.isForward q := by
+          have hb : q ∉ M.forwardStates := by
             intro h
             have := hphase.mpr h
             cases this
-          have hphase' : false = true ↔ M.isForward q₁ := by
+          have hphase' : false = true ↔ q₁ ∈ M.forwardStates := by
             simp [M.trans_sym_backward hb hq₁]
           rcases (ih q₁ (Function.update grid pos none) false hinv' hphase').mpr hmem' with
             ⟨c, hrest, hfin⟩
@@ -446,7 +494,7 @@ private theorem ghbfa_steps_iff_nfa {α Q : Type*} (M : GHBFA α Q) (P : HexPict
         rcases NFA.mem_evalFrom_iff_exists.mp hseval with ⟨q₁, hq₁, hs₁⟩
         have hmem' : rest.map (Option.map P.val) ∈ M.toNFA.acceptsFrom {q₁} :=
           NFA.mem_acceptsFrom.mpr ⟨s, hs, hs₁⟩
-        have hphase' : (!fwd) = true ↔ M.isForward q₁ := by
+        have hphase' : (!fwd) = true ↔ q₁ ∈ M.forwardStates := by
           have hb := M.trans_border hq₁
           cases fwd <;> simp_all
         rcases (ih q₁ grid (!fwd) hinv' hphase').mpr hmem' with ⟨c, hrest, hfin⟩
@@ -461,7 +509,7 @@ theorem GHBFA.mem_language_iff_nfa {α Q : Type*} (M : GHBFA α Q) (P : HexPictu
     refine ⟨scanBoustrophedonCells_filterMap_nodup M.dir P.l P.m P.n P.hl P.hm P.hn, fun pos ↦ ?_⟩
     exact ⟨fun _ ↦ rfl, fun hnot ↦ absurd (mem_scanBoustrophedonCells M.dir P.l P.m P.n
       P.hl P.hm P.hn pos) hnot⟩
-  have hphase : true = true ↔ M.isForward M.start := by simp [M.start_forward]
+  have hphase : true = true ↔ M.start ∈ M.forwardStates := by simp [M.start_forward]
   have h := ghbfa_steps_iff_nfa M P (scanBoustrophedonCells M.dir P.l P.m P.n P.hl P.hm P.hn)
     M.start (fun c ↦ some (P.val c)) true hinv hphase
   rw [scanBoustrophedon_eq_map_cells, NFA.accepts_eq_acceptsFrom_start]
@@ -707,13 +755,13 @@ deterministic `GHBFA α (Set Q ⊕ Set Q)`. Forward subsets live in `Sum.inl`, b
 in `Sum.inr`. -/
 @[expose]
 def GHBFA.toGHBDFA {α Q : Type*} (M : GHBFA α Q) : GHBFA α (Set Q ⊕ Set Q) where
-  isForward := fun x ↦ x.isLeft = true
-  trans
+  forwardStates := { x | x.isLeft = true }
+  trans q x := { p | match q, x, p with
     | Sum.inl S, some a, Sum.inl T => T = M.toNFA.stepSet S (some a)
     | Sum.inr S, some a, Sum.inr T => T = M.toNFA.stepSet S (some a)
     | Sum.inl S, none, Sum.inr T => T = M.toNFA.stepSet S none
     | Sum.inr S, none, Sum.inl T => T = M.toNFA.stepSet S none
-    | _, _, _ => False
+    | _, _, _ => False }
   start := Sum.inl {M.start}
   accept := { x | match x with
     | Sum.inl S => (S ∩ M.accept).Nonempty
@@ -734,6 +782,8 @@ def GHBFA.toGHBDFA {α Q : Type*} (M : GHBFA α Q) : GHBFA α (Set Q ⊕ Set Q) 
 theorem GHBFA.toGHBDFA_isDeterministic {α Q : Type*} (M : GHBFA α Q) :
     M.toGHBDFA.IsDeterministic := by
   intro p x q₁ q₂ h₁ h₂
+  change q₁ ∈ M.toGHBDFA.trans p x at h₁
+  change q₂ ∈ M.toGHBDFA.trans p x at h₂
   cases p <;> cases x <;> cases q₁ <;> cases q₂ <;> simp_all [GHBFA.toGHBDFA]
 
 private theorem toGHBDFA_evalFrom {α Q : Type*} (M : GHBFA α Q) (w : List (Option α)) :
@@ -807,8 +857,8 @@ on even-indexed lines (backward states `Sum.inr (c, q_entry, q_exit)`), it guess
 @[expose]
 def revEvenGHBFA {α Q : Type*} (A : NFA (Option α) Q) (s : Q) (d : ScanDir) :
     GHBFA α (Q ⊕ (Q × Q × Q)) where
-  isForward := fun x ↦ x.isLeft = true
-  trans
+  forwardStates := { x | x.isLeft = true }
+  trans q x := { p | match q, x, p with
     | Sum.inl p, some a, Sum.inl q => q ∈ A.step p (some a)
     | Sum.inl p, none, Sum.inr (c, q_entry, q_exit) =>
         c = q_exit ∧ q_entry ∈ A.step p none
@@ -816,7 +866,7 @@ def revEvenGHBFA {α Q : Type*} (A : NFA (Option α) Q) (s : Q) (d : ScanDir) :
         q_entry' = q_entry ∧ q_exit' = q_exit ∧ c ∈ A.step c' (some a)
     | Sum.inr (c, q_entry, q_exit), none, Sum.inl q_next =>
         c = q_entry ∧ q_next ∈ A.step q_exit none
-    | _, _, _ => False
+    | _, _, _ => False }
   start := Sum.inl s
   accept := { x | match x with
     | Sum.inl p => p ∈ A.accept
@@ -1040,14 +1090,14 @@ theorem theorem_4 (α : Type*) :
 non-empty line using triples `(q_entry, curr, q_exit)` plus a single initial state `none`. -/
 @[expose]
 def revAllGHRFA {α Q : Type*} (M : GHRFA α Q) : GHRFA α (Option (Q × Q × Q)) where
-  trans
+  trans q x := { p | match q, x, p with
     | none, some a, some (q_entry, c, q_exit) =>
-        q_entry = M.start ∧ M.trans c (some a) q_exit
+        q_entry = M.start ∧ q_exit ∈ M.trans c (some a)
     | some (q_entry, c, q_exit), some a, some (q_entry', c', q_exit') =>
-        q_entry' = q_entry ∧ q_exit' = q_exit ∧ M.trans c' (some a) c
+        q_entry' = q_entry ∧ q_exit' = q_exit ∧ c ∈ M.trans c' (some a)
     | some (q_entry, c, q_exit), none, some (q_next, c', q_exit') =>
-        c = q_entry ∧ c' = q_exit' ∧ M.trans q_exit none q_next
-    | _, _, _ => False
+        c = q_entry ∧ c' = q_exit' ∧ q_next ∈ M.trans q_exit none
+    | _, _, _ => False }
   start := none
   accept := { x | match x with
     | none => False
@@ -1234,10 +1284,10 @@ theorem ghrfaFamily_dHRFA_eq_opr0 (α : Type*) :
 /-- Whole-word reversal GHRFA over `Option Q`: reverses every non-empty word accepted by `M`. -/
 @[expose]
 def revWordGHRFA {α Q : Type*} (M : GHRFA α Q) : GHRFA α (Option Q) where
-  trans
-    | none, x, some q => ∃ f ∈ M.accept, M.trans q x f
-    | some q, x, some p => M.trans p x q
-    | _, _, _ => False
+  trans q x := { p | match q, x, p with
+    | none, x, some q => ∃ f ∈ M.accept, f ∈ M.trans q x
+    | some q, x, some p => q ∈ M.trans p x
+    | _, _, _ => False }
   start := none
   accept := { some M.start }
   dir := M.dir

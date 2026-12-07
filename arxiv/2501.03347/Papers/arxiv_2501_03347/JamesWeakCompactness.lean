@@ -42,7 +42,7 @@ to prove Diestel's Bochner–Lebesgue weak compactness theorem in `BochnerCompac
   Ülger (1991).
 -/
 
-@[expose] public section
+public section
 
 open Bornology Filter Metric Set TopologicalSpace Topology
 open scoped NNReal

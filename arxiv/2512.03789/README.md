@@ -1,5 +1,7 @@
 # Extremal Diameters of 3-Coloring Graphs of Trees (`arXiv:2512.03789`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Extremal diameters of 3-coloring graphs of trees* by Shamil Asgarli, Sara Krehbiel, Simon MacLean, and Gjergji Zaimi (`arXiv:2512.03789`, compiled source `3-coloring-diameter-v2.tex`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of *Extremal diameters of 3-coloring graphs of trees* by Sh
 - **Title**: *Extremal diameters of 3-coloring graphs of trees*
 - **Author(s)**: Shamil Asgarli, Sara Krehbiel, Simon MacLean, Gjergji Zaimi
 - **Copyright**: Copyright © 2026 Shamil Asgarli, Sara Krehbiel, Simon MacLean, Gjergji Zaimi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2512.03789 (`arXiv:2512.03789`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2512.03789 (`arXiv:2512.03789v2`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

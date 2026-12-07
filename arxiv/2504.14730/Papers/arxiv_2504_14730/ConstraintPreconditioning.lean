@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Atefeh Gilani, Juan Felipe Gomez, Shahab
    Asoodeh, Flavio P. Calmon, Oliver Kosut, Lalitha Sankar, "Optimizing Noise Distributions for
-   Differential Privacy", arXiv:2504.14730 (v1), https://arxiv.org/abs/2504.14730. Original
+   Differential Privacy", arXiv:2504.14730 (v2), https://arxiv.org/abs/2504.14730. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ encoding probability normalization and quadratic variance, the diagonal precondi
 transformation $\mathbf{M} = \mathrm{diag}(\mathbf{p})^{-1}$, positive-definiteness and
 invertibility of $\mathbf{B}\mathbf{B}^T$ for $\mathbf{B} = \mathbf{A}\mathbf{M}^{-1}$, and the
 Moore–Penrose right inverse $\mathbf{B}^+ = \mathbf{B}^T (\mathbf{B}\mathbf{B}^T)^{-1}$ in
-Section 4 of Gilani et al. (`arXiv:2504.14730v1`).
+Section 4 of Gilani et al. (`arXiv:2504.14730v2`).
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ Section 4 of Gilani et al. (`arXiv:2504.14730v1`).
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2504.14730v1`):
+From `main.tex` (`arXiv:2504.14730v2`):
 - Notation (`main.tex:231`): `precondMatrix`, `precondInvMatrix`, `moorePenroseRightInverse`,
   `isMoorePenroseInverse_moorePenroseRightInverse`.
 - Constraint system $\mathbf{A}\mathbf{p} = \mathbf{b}$ (`eq:cost-norm-cons1`,

@@ -20,11 +20,11 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 # Shifted Bilinear Form $\mathcal{B}_\nu$, Coercivity, and Operator $Y_\nu$
 
 Formalizes the shifted bilinear form $\mathcal{B}_\nu = -\mathcal{B}_k + \nu Q_k$
-(`shiftedBilinearForm`, `\eqref{BilinearForm}`, Prop. 3.1(i)–(ii) `\label{PropOpe_P}`), its
+(`shiftedBilinearForm`, Eq. (3.3), Proposition 3.1(i)–(ii)), its
 coercivity and continuity on $\tilde{H}^2((-1, 1))$ for $\nu \ge \mathrm{shiftedBilinearShift}$,
 the shifted fourth-order operator $Y_\nu\phi = \nu(k^2\phi - \phi'') +
 \mu(\phi^{(4)} - 2k^2\phi'' + k^4\phi)$ (`opYnu`), and $Q_k\phi = -\phi'' + k^2\phi$
-(Prop. 3.2 `\label{PropOpe_S}`), proving all Sobolev trace, Poincaré, and IBP bounds from
+(Proposition 3.2), proving all Sobolev trace, Poincaré, and IBP bounds from
 `TauCeti` under standard Lean axioms.
 
 ## Main declarations
@@ -39,8 +39,8 @@ the shifted fourth-order operator $Y_\nu\phi = \nu(k^2\phi - \phi'') +
 
 * Tien-Tai Nguyen, *A nonlinear instability result to the Navier-Stokes equations with Navier
   slip boundary conditions*, `Navier-revision.tex`
-  (`arXiv:2512.23946v2`), Proposition 3.1 (`\label{PropOpe_P}`, `\eqref{BilinearForm}`) and
-  Proposition 3.2 (`\label{PropOpe_S}`).
+  (`arXiv:2512.23946v2`), Proposition 3.1 (Eq. (3.3)) and
+  Proposition 3.2.
 -/
 
 public section
@@ -311,7 +311,7 @@ theorem H4Slab.deriv_toH2Zero (ϕ : H4Slab) (hm1 : ϕ.val (-1) = 0) (h1 : ϕ.val
 
 /-! ### Bilinear forms $\mathcal{B}_k$, Dirichlet form, and shifted coercive form -/
 
-/-- The bilinear form $\mathcal{B}_k$ on $\tilde{H}^2((-1, 1))$ from `\eqref{BilinearForm}`. -/
+/-- The bilinear form $\mathcal{B}_k$ on $\tilde{H}^2((-1, 1))$ from Eq. (3.3). -/
 def navierBilinearForm (k μ : ℝ) (Ξ : ℝ × ℝ) (ϑ ϱ : H2ZeroSlab) : ℝ :=
   Ξ.2 * ϑ.deriv 1 * ϱ.deriv 1 + Ξ.1 * ϑ.deriv (-1) * ϱ.deriv (-1) -
     μ * ∫ x in (-1 : ℝ)..1, ((ϑ.deriv2Lp : ℝ → ℝ) x * (ϱ.deriv2Lp : ℝ → ℝ) x +
@@ -429,7 +429,7 @@ theorem dirichletForm_pos_of_ne_zero (k : ℝ) {ϑ : H2ZeroSlab} (hϑ : ϑ ≠ 0
   linarith [mul_nonneg (sq_nonneg k) (ii_sq_nn ϑ.val)]
 
 /-- Shifted symmetric bilinear form $-\mathcal{B}_k + M \langle Q_k \cdot, \cdot \rangle$
-(`\eqref{BilinearForm}`, Prop. 3.1(i) with shift parameter $\nu = M$). -/
+(Eq. (3.3), Prop. 3.1(i) with shift parameter $\nu = M$). -/
 def shiftedBilinearForm (k μ : ℝ) (Ξ : ℝ × ℝ) (M : ℝ) (ϑ ϱ : H2ZeroSlab) : ℝ :=
   -navierBilinearForm k μ Ξ ϑ ϱ + M * dirichletForm k ϑ ϱ
 theorem shiftedBilinearForm_def (k μ : ℝ) (Ξ : ℝ × ℝ) (M : ℝ) (ϑ ϱ : H2ZeroSlab) :
@@ -586,7 +586,7 @@ theorem neg_navierBilinearForm_ge_of_deriv_eq_zero {k μ : ℝ} {Ξ : ℝ × ℝ
   linarith [mul_nonneg (by positivity : 0 ≤ 2 * k ^ 2) (ii_sq_nn ψ.deriv),
     mul_nonneg (by positivity : 0 ≤ k ^ 4) (ii_sq_nn ψ.val)]
 
-/-- Differential operator $Q_k \phi = -\phi'' + k^2 \phi$ from Prop. 3.2 (`\label{PropOpe_S}`). -/
+/-- Differential operator $Q_k \phi = -\phi'' + k^2 \phi$ from Proposition 3.2. -/
 def opQ (k : ℝ) (ϕ : H2ZeroSlab) (x : ℝ) : ℝ := -(ϕ.deriv2Lp : ℝ → ℝ) x + k ^ 2 * ϕ.val x
 theorem opQ_def (k : ℝ) (ϕ : H2ZeroSlab) (x : ℝ) :
     opQ k ϕ x = -(ϕ.deriv2Lp : ℝ → ℝ) x + k ^ 2 * ϕ.val x := by rfl
@@ -756,7 +756,7 @@ theorem navierBilinearForm_eq_fourthOrder_of_bc {k μ : ℝ} {Ξ : ℝ × ℝ} {
 
 /-- Shifted fourth-order differential operator
 $Y_\nu \phi = \nu(k^2\phi - \phi'') + \mu(\phi^{(4)} - 2k^2\phi'' + k^4\phi)$
-from Proposition 3.1(ii)–(iii) (`\label{PropOpe_P}`). -/
+from Proposition 3.1(ii)–(iii). -/
 def opYnu (k μ ν : ℝ) (ϕ : H4Slab) (x : ℝ) : ℝ :=
   ν * (k ^ 2 * ϕ.val x - ϕ.d2 x) +
     μ * ((ϕ.d4Lp : ℝ → ℝ) x - 2 * k ^ 2 * ϕ.d2 x + k ^ 4 * ϕ.val x)
@@ -766,8 +766,8 @@ theorem opYnu_def (k μ ν : ℝ) (ϕ : H4Slab) (x : ℝ) :
       μ * ((ϕ.d4Lp : ℝ → ℝ) x - 2 * k ^ 2 * ϕ.d2 x + k ^ 4 * ϕ.val x) := by rfl
 
 /-- Weak-strong representation $\mathcal{B}_\nu(\phi, \theta) = \langle Y_\nu \phi, \theta
-\rangle_{L^2((-1, 1))}$ for $\phi \in H^4((-1, 1))$ satisfying `\eqref{BoundOde}`
-(Proposition 3.1(ii), `\label{PropOpe_P}`). -/
+\rangle_{L^2((-1, 1))}$ for $\phi \in H^4((-1, 1))$ satisfying Eq. (2.8)
+(Proposition 3.1(ii)). -/
 theorem shiftedBilinearForm_eq_opYnu_of_bc {k μ ν : ℝ} {Ξ : ℝ × ℝ} {ϕ : H4Slab}
     (hm1 : ϕ.val (-1) = 0) (h1 : ϕ.val 1 = 0) (hbc1 : μ * ϕ.d2 1 = Ξ.2 * ϕ.d1 1)
     (hbcm1 : μ * ϕ.d2 (-1) = -Ξ.1 * ϕ.d1 (-1)) (θ : H2ZeroSlab) :

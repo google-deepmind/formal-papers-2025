@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muhittin Evren Aydin, Rafael López,
    "Extension of a problem of Euler in Lorentz-Minkowski plane", arXiv:2508.17314
-   (arXiv:2508.17314v5), https://arxiv.org/abs/2508.17314,
+   (arXiv:2508.17314v1), https://arxiv.org/abs/2508.17314,
    DOI: https://doi.org/10.1016/j.exmath.2026.125811. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 Variational derivation of the Euler--Lagrange equation for spacelike and timelike graphs
 $x \mapsto (x, y(x))$ in the Lorentz--Minkowski plane $\mathbb{L}^2$ via
 `TauCeti.lagrangianAction` and Hamilton's principle `TauCeti.isActionStationary_iff_eulerLagrange`
-for `arXiv:2508.17314v5` under standard Lean axioms.
+for `arXiv:2508.17314v1` under standard Lean axioms.
 
 ## Main declarations
 
@@ -48,14 +48,14 @@ for `arXiv:2508.17314v5` under standard Lean axioms.
 
 ## Source correspondence
 
-- `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v5`):
+- `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v1`):
   Section 1 (`\label{Eu1}`, lines 63--96) and Section 2 (`\label{ee}`,
   lines 114--146).
 
 ## Formalization Notes
 
 In Section 1 (`\label{ss}`, line 79) and Section 2 (`\label{eq0}`, lines 126--133, and
-lines 143--145 of `arXiv:2508.17314v5`), the Euler--Lagrange equation for
+lines 143--145 of `arXiv:2508.17314v1`), the Euler--Lagrange equation for
 $E_\alpha[\gamma] = \int_a^b |\langle \gamma, \gamma\rangle|^{\alpha/2} \sqrt{1 - y'^2}\,dx$ along
 a spacelike graph in $\mathcal{C}^-$ has the opposite sign in $\alpha$: critical points satisfy
 $\kappa = -\alpha \langle N, \gamma\rangle / \langle \gamma, \gamma\rangle =

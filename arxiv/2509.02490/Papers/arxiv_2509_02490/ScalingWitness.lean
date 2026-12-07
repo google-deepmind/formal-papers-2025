@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arian L. von Blanckenburg, Domenico
    Giulini, Philip K. Schwartz, "The trace-free Einstein tensor is not variational for the
-   metric as field variable", arXiv:2509.02490 (v1), https://arxiv.org/abs/2509.02490v1, DOI:
+   metric as field variable", arXiv:2509.02490 (v2), https://arxiv.org/abs/2509.02490v2, DOI:
    https://doi.org/10.1088/1361-6382/ae4709. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -62,12 +62,12 @@ tensor and its divergence do not vanish.
 
 ## Source correspondence
 
-* `arXiv:2509.02490v1`, `trace-free_Einstein_not_variational.tex`, lines 183--190, 329--352,
+* `arXiv:2509.02490v2`, `trace-free_Einstein_not_variational.tex`, lines 183--190, 329--352,
   and 378--389.
 
 ## Formalization Notes
 
-At lines 381--386 of `trace-free_Einstein_not_variational.tex` (`arXiv:2509.02490v1`), the
+At lines 381--386 of `trace-free_Einstein_not_variational.tex` (`arXiv:2509.02490v2`), the
 scaling factor for `\tilde{G}^{tf μν}` under `g_{μν} ↦ u g_{μν}` is written as `|u|^{n/2}`,
 omitting the `u^{-2}` factor from raising two indices; the exact factor is `|u|^{n/2 - 2}`,
 proved in `contravariantDensitisedTraceFreeEinsteinTensor_smul` and

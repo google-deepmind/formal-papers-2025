@@ -1,5 +1,7 @@
 # The nature of loops in programming (`arXiv:2504.08126`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Bertrand Meyer, *"The nature of loops in programming"* (`arXiv:2504.08126`). All definitions, theorems, loop correctness proofs, and counterexamples are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`.
 
 Because several literal statements in the source preprint require strengthened hypotheses or corrected definitions (detailed with compiling counterexamples and sharp repairs in [Formalization Notes](#formalization-notes) below), this formalization proves both explicit counterexamples to the literal formulations and the repaired general theory together with all five loop examples of Section 5 (plus concrete deterministic binary search from Section 1 / Section 5.3).

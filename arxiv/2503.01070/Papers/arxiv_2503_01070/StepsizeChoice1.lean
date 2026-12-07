@@ -10,9 +10,11 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2503_01070.StepAnalysis
+public import Papers.arxiv_2503_01070.Defs
 public import Papers.arxiv_2503_01070.StepsizeChoice1Roots
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+
+import Papers.arxiv_2503_01070.StepAnalysis
 
 /-!
 # Adaptive Forward-Backward-Forward Splitting: Stepsize Choice 1 and Convergence
@@ -59,51 +61,51 @@ Formalization of Subsections 4.2 and 4.2.1 of Chorobura, Necoara, and Pesquet
 ## Source correspondence
 
 Anchored to `MOR_feb25_vers1.tex` (`arXiv:2503.01070v1`):
-- `\label{eq:gamma}`, Remark 1 (lines 928–981): `afbfBarGamma1`,
+- Subsection 4.2, Eq. (38), Remark 3 (lines 928–981): `afbfBarGamma1`,
   `IsStepsizeChoice1`, `isStepsizeChoice1_exact`, `isStepsizeChoice1_clamp`,
   `isStepsizeChoice1_min`.
-- `\label{lem1}`, `\label{eq:19}` (lines 983–1037):
+- Lemma 1, Eq. (40) (lines 983–1037):
   `IsStepsizeChoice1.mul_sq_norm_forward_diff_le`, `IsStepsizeChoice1.gamma_le_stepsizeEta`,
   `IsStepsizeChoice1.gamma_lt_stepsizeEta_of_α_lt`,
   `IsStepsizeChoice1.gamma_lt_stepsizeEta_of_pos_coeff`,
   `stepsize1_boundary_eta_counterexample`.
-- `\label{eq:stepQCQP}` and fractional cubic reduction (lines 1039–1071): `afbfBarGamma1_qcqp_eq`,
+- Eq. (44) and fractional cubic reduction (lines 1039–1071): `afbfBarGamma1_qcqp_eq`,
   `afbfBarGamma1_qcqp_zero_eq`, `afbfBarGamma1_quadFrac_iff_cubic`,
   `existsUnique_pos_afbfBarGamma1_quadFrac_cubic`, `afbfBarGamma1_quadFrac_eq_sqrt`.
-- `\label{theo:1}` (lines 1089–1261): `isFejerMonotone_afbfIter_stepsize1`,
+- Theorem 1 (lines 1089–1261): `isFejerMonotone_afbfIter_stepsize1`,
   `summable_afbfStepsize1_sq_of_nonempty`, `exists_stepsize1MinBound_of_weakMinty_zero`,
   `afbfStepsize1_convergence`, `afbfStepsize1_convergence_euclideanSpace`.
-- `\label{eq:WeakMinty}`,
-  `\label{ineq1}` (lines 1267–1338): `afbfStepsize1_convergence_of_weakMinty_zero`,
+- Definition 5 (Eq. (59)), Remark 4(ii), Eq. (63) (lines 1267–1338):
+  `afbfStepsize1_convergence_of_weakMinty_zero`,
   `weakMinty_exponent_omission_counterexample`, `weakMinty_alphaMin_margin_counterexample`,
   `norm_afbfIter_succ_sub_sq_le_of_weakMinty_stepsize1`,
   `isFejerMonotone_and_summable_of_weakMinty_stepsize1`,
   `exists_pos_domain_envelope_bounds_of_isBounded`, `afbfStepsize1_weakMinty_convergence`,
   `exists_weakMinty_convergence_of_isBounded`,
   `afbfStepsize1_weakMinty_convergence_euclideanSpace`.
-- `\label{theo:2}` (lines 1341–1391): `window_rate_of_weakMinty_zero_stepsize1`,
+- Theorem 2 (lines 1341–1391): `window_rate_of_weakMinty_zero_stepsize1`,
   `afbfStepsize1_sublinear_rate_explicit`, `afbfStepsize1_sublinear_rate_of_weakMinty_zero`,
   `afbfStepsize1_sublinear_rate`, `afbfStepsize1_sublinear_rate_euclideanSpace`.
 
 ## Formalization Notes
 
-- **Boundary equality in `\eqref{eq:19}` (lines 993, 1036)**: Step 2(a) permits
+- **Boundary equality in Lemma 1, Eq. (40) (lines 993, 1036)**: Step 2(a) permits
   $\alpha_k \in [\alpha_{\min}, \alpha_{\max}]$ and the generalized Lipschitz condition permits
   $a = b = c = 0$, so at $\alpha_k = \alpha_{\max}$ the exact root attains $\gamma_0 = \eta$.
   `stepsize1_boundary_eta_counterexample` constructs an operator-level instance on
   `EuclideanSpace ℝ (Fin 1)` satisfying all standing hypotheses with $\gamma_0 = \eta = 1/2$; we
   prove $\gamma_k \le \eta$ unconditionally and $\gamma_k < \eta$ under each sharp condition.
 - **Envelope exponents and contraction margin in Weak Minty Remark (lines 1290, 1323, 1330)**:
-  `\eqref{eq:bound}` writes $b(z) d(z) \le R_b$ and $c(z) d(z) \le R_c$ without the exponents
+  Eq. (60) writes $b(z) d(z) \le R_b$ and $c(z) d(z) \le R_c$ without the exponents
   $\theta - 2$ and $\beta - 2$ needed on line 1323; `weakMinty_exponent_omission_counterexample`
-  exhibits a bounded-domain instance on `EuclideanSpace ℝ (Fin 1)` satisfying `\eqref{eq:bound}`
+  exhibits a bounded-domain instance on `EuclideanSpace ℝ (Fin 1)` satisfying Eq. (60)
   where $\bar{\gamma}_0$ falls strictly below the line-1323 radical. Line 1330 also writes
   $1 - \alpha_{\min}$ instead of $1 - \alpha_{\max}$, refuted in
   `weakMinty_alphaMin_margin_counterexample` and repaired in
   `afbfStepsize1_weakMinty_convergence`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_01070
 
@@ -125,12 +127,12 @@ noncomputable def afbfBarGamma1 {H : Type*} [NormedAddCommGroup H] (A B : H → 
 theorem afbfBarGamma1_def {H : Type*} [NormedAddCommGroup H] (A B : H → H) (LB ζ τ : ℝ)
     (a b c : H → ℝ) (θ β α : ℝ) :
     afbfBarGamma1 A B LB ζ τ a b c θ β α =
-      fun x ↦ stepsize1Root LB (a x) (b x) (c x) (afbfDirBound A B ζ τ x) θ β α := rfl
+      fun x ↦ stepsize1Root LB (a x) (b x) (c x) (afbfDirBound A B ζ τ x) θ β α := by rfl
 
 @[simp, grind =] theorem afbfBarGamma1_apply {H : Type*} [NormedAddCommGroup H] (A B : H → H)
     (LB ζ τ : ℝ) (a b c : H → ℝ) (θ β α : ℝ) (x : H) :
     afbfBarGamma1 A B LB ζ τ a b c θ β α x =
-      stepsize1Root LB (a x) (b x) (c x) (afbfDirBound A B ζ τ x) θ β α := rfl
+      stepsize1Root LB (a x) (b x) (c x) (afbfDirBound A B ζ τ x) θ β α := by rfl
 
 variable {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
 
@@ -414,6 +416,7 @@ theorem stepsize1_boundary_eta_counterexample :
       pos_ζ := zero_lt_one, pos_τ := zero_lt_one, resolvent_growth := hres
       pos_μ := zero_lt_two, μ_le_two := le_rfl, two_le_θ := le_rfl, two_le_β := le_rfl
       gen_lipschitz_A := by
+        rw [isGeneralizedLipschitzOn_iff]
         refine ⟨continuous_const, continuous_const, continuous_const,
           fun _ ↦ le_rfl, fun _ ↦ le_rfl, fun _ ↦ le_rfl, fun z₁ _ z₂ _ ↦ ?_⟩
         simp only [A, Pi.zero_apply, sub_zero, norm_zero, ne_eq, OfNat.ofNat_ne_zero,
@@ -606,7 +609,7 @@ end ConvergenceHelpers
 
 /-! ### Convergence Under Zero Weak Minty and Pseudo-Monotonicity -/
 
-section Theorem1AndRemark3i
+section Theorem1AndRemark4i
 
 section HilbertZeroWeakMinty
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
@@ -676,11 +679,13 @@ theorem summable_afbfZSeq_sub_afbfQSeq_sq_of_weakMinty_zero_stepsize1 {A B : H �
     summable_afbfIter_sub_afbfPSeq_sq_of_weakMinty_zero_stepsize1 hBase hwm hzBar hx₀ hstep
   have hαMax_nn : 0 ≤ αMax := hstep.pos_αMin.le.trans hstep.αMin_le_αMax
   have hpoint : ∀ k, ‖afbfZSeq A B C γ x₀ k - afbfQSeq A B C γ x₀ k‖ ^ 2 ≤
-      (1 + Real.sqrt αMax) ^ 2 * ‖afbfIter A B C γ x₀ k - afbfPSeq A B C γ x₀ k‖ ^ 2 := fun k ↦
-    by rw [afbfZSeq_apply, afbfQSeq_apply, afbfPSeq_apply]
-       exact norm_afbfForward_sub_afbfExtragrad_sq_le hαMax_nn
-         ((hstep.mul_sq_norm_forward_diff_le hBase hx₀ k).trans
-           (mul_le_mul_of_nonneg_right (hstep.α_mem k).2 (sq_nonneg _)))
+      (1 + Real.sqrt αMax) ^ 2 * ‖afbfIter A B C γ x₀ k - afbfPSeq A B C γ x₀ k‖ ^ 2 :=
+    fun k ↦ by
+      have hmul_k := hstep.mul_sq_norm_forward_diff_le hBase hx₀ k
+      rw [afbfPSeq_apply] at hmul_k
+      rw [afbfZSeq_apply, afbfQSeq_apply, afbfPSeq_apply]
+      exact norm_afbfForward_sub_afbfExtragrad_sq_le hαMax_nn
+        (hmul_k.trans (mul_le_mul_of_nonneg_right (hstep.α_mem k).2 (sq_nonneg _)))
   have hmul_summ := hsumm_xp.mul_left ((1 + Real.sqrt αMax) ^ 2)
   have hsumm_zq := hmul_summ.of_nonneg_of_le (fun _ ↦ sq_nonneg _) hpoint
   refine ⟨hsumm_zq, ?_⟩
@@ -764,6 +769,7 @@ theorem exists_stepsize1MinBound_of_weakMinty_zero {A B : H → H} {C : H → Se
     have hres := norm_afbfResidual_le_two_mul (hstep.gamma_pos hBase k)
       (hstep.α_pos k).le (hstep.α_lt_one k).le hlip
     have hinv : (γ k)⁻¹ ≤ γMin⁻¹ := inv_anti₀ hγMin_pos (hγ_lb k)
+    rw [afbfResidualSeq_apply, afbfPSeq_apply]
     exact hres.trans (mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg _))
   exact ⟨R₁, R₂, R₃, hR₁, hR₂, hR₃, fun k ↦ hR_bd _ (hx_mem k), hγMin_pos, hγ_lb, hu_bd⟩
 
@@ -836,7 +842,7 @@ theorem afbfStepsize1_convergence_euclideanSpace {n : ℕ}
         Tendsto (afbfResidualSeq A B C γ x₀) atTop (𝓝 0) :=
   afbfStepsize1_convergence hStand hne hx₀ hstep
 
-end Theorem1AndRemark3i
+end Theorem1AndRemark4i
 
 /-! ### Weak Minty Convergence Analysis and Remark Counterexamples -/
 
@@ -899,6 +905,7 @@ theorem weakMinty_exponent_omission_counterexample :
         le_rfl (by norm_num)
       pos_μ := zero_lt_two, μ_le_two := le_rfl, two_le_θ := by norm_num, two_le_β := by norm_num
       gen_lipschitz_A := by
+        rw [isGeneralizedLipschitzOn_iff]
         refine ⟨continuous_const, continuous_const, continuous_const,
           fun _ ↦ le_rfl, fun _ ↦ zero_le_one, fun _ ↦ le_rfl, fun z₁ _ z₂ _ ↦ ?_⟩
         simp only [A, Pi.zero_apply, sub_zero, norm_zero, ne_eq, OfNat.ofNat_ne_zero,
@@ -1112,6 +1119,7 @@ theorem isFejerMonotone_and_summable_of_weakMinty_stepsize1 {A B : H → H} {C :
   have hsum_bd : ∀ n : ℕ, ∑ k ∈ Finset.range n,
       ‖afbfIter A B C γ x₀ k - afbfPSeq A B C γ x₀ k‖ ^ 2 ≤ ‖x₀ - z₀‖ ^ 2 / cMargin := fun n ↦ by
     have htel := Finset.sum_range_sub' (fun k ↦ ‖afbfIter A B C γ x₀ k - z₀‖ ^ 2) n
+    rw [afbfIter_zero] at htel
     have hle : cMargin * ∑ k ∈ Finset.range n,
         ‖afbfIter A B C γ x₀ k - afbfPSeq A B C γ x₀ k‖ ^ 2 ≤ ‖x₀ - z₀‖ ^ 2 := by
       rw [Finset.mul_sum]
@@ -1124,11 +1132,13 @@ theorem isFejerMonotone_and_summable_of_weakMinty_stepsize1 {A B : H → H} {C :
     exact (le_div_iff₀' hcMargin_pos).mpr hle
   have hsumm_xp := summable_of_sum_range_le (fun _ ↦ sq_nonneg _) hsum_bd
   have hpoint_zq : ∀ k, ‖afbfZSeq A B C γ x₀ k - afbfQSeq A B C γ x₀ k‖ ^ 2 ≤
-      (1 + Real.sqrt αMax) ^ 2 * ‖afbfIter A B C γ x₀ k - afbfPSeq A B C γ x₀ k‖ ^ 2 := fun k ↦
-    by rw [afbfZSeq_apply, afbfQSeq_apply, afbfPSeq_apply]
-       exact norm_afbfForward_sub_afbfExtragrad_sq_le hαMax₀
-         ((hstep.mul_sq_norm_forward_diff_le hBase hx₀ k).trans
-           (mul_le_mul_of_nonneg_right (hstep.α_mem k).2 (sq_nonneg _)))
+      (1 + Real.sqrt αMax) ^ 2 * ‖afbfIter A B C γ x₀ k - afbfPSeq A B C γ x₀ k‖ ^ 2 :=
+    fun k ↦ by
+      have hmul_k := hstep.mul_sq_norm_forward_diff_le hBase hx₀ k
+      rw [afbfPSeq_apply] at hmul_k
+      rw [afbfZSeq_apply, afbfQSeq_apply, afbfPSeq_apply]
+      exact norm_afbfForward_sub_afbfExtragrad_sq_le hαMax₀
+        (hmul_k.trans (mul_le_mul_of_nonneg_right (hstep.α_mem k).2 (sq_nonneg _)))
   exact ⟨hFejer, hsumm_xp, (hsumm_xp.mul_left ((1 + Real.sqrt αMax) ^ 2)).of_nonneg_of_le
     (fun _ ↦ sq_nonneg _) hpoint_zq⟩
 
@@ -1297,9 +1307,11 @@ theorem window_rate_of_weakMinty_zero_stepsize1 {A B : H → H} {C : H → Set H
     exact mul_le_mul_of_nonneg_right (hγ_lb j) (norm_nonneg _)
   have hpt2 : ∀ j, ‖afbfIter A B C γ x₀ j - afbfHatSeq A B C γ x₀ j‖ ≤
       (1 + Real.sqrt αMax) * ‖afbfIter A B C γ x₀ j - afbfPSeq A B C γ x₀ j‖ := fun j ↦ by
+    have hmul_j := hstep.mul_sq_norm_forward_diff_le hBase hx₀ j
+    rw [afbfPSeq_apply] at hmul_j
     rw [afbfHatSeq_apply, afbfPSeq_apply]
-    exact norm_sub_afbfShadow_le hαMax_nn ((hstep.mul_sq_norm_forward_diff_le hBase hx₀ j).trans
-      (mul_le_mul_of_nonneg_right (hstep.α_mem j).2 (sq_nonneg _)))
+    exact norm_sub_afbfShadow_le hαMax_nn
+      (hmul_j.trans (mul_le_mul_of_nonneg_right (hstep.α_mem j).2 (sq_nonneg _)))
   have hinf1 : γMin * s.inf' hs (fun j ↦ ‖afbfResidualSeq A B C γ x₀ j‖) ≤
       s.inf' hs (fun j ↦ ‖afbfIter A B C γ x₀ j - afbfHatSeq A B C γ x₀ j‖) :=
     Finset.le_inf' hs _ fun j hj ↦

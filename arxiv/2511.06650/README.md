@@ -1,12 +1,14 @@
 # Polynomial Extensions of Raimi's Theorem
 
-Lean 4 formalization of Norbert Hegyvári, János Pach, and Thang Pham, *"Polynomial extensions of Raimi's theorem"* (`arXiv:2511.06650v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Norbert Hegyvári, János Pach, and Thang Pham, *"Polynomial extensions of Raimi's theorem"* (`arXiv:2511.06650v3`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The notes below record statement discrepancies observed while formalizing Norbert Hegyvári, János Pach, and Thang Pham, *"Polynomial extensions of Raimi's theorem"* (`arXiv:2511.06650v1`, `Submitted_version__1_.tex`).
+The notes below record statement discrepancies observed while formalizing Norbert Hegyvári, János Pach, and Thang Pham, *"Polynomial extensions of Raimi's theorem"* (`arXiv:2511.06650v3`, `Submitted_version__1_.tex`).
 
-### 1. Section 3, Lemma [Weyl] (lines 528–534 of `arXiv:2511.06650v1`)
+### 1. Section 3, Lemma [Weyl] (lines 528–534 of `arXiv:2511.06650v3`)
 
 - **Compiled source statement**:
   > Let $\beta \notin \mathbb{Q}$ and $P(x) \in \mathbb{Z}[x]$. Let $J \subseteq (0, 1)$ be a finite union of intervals. Then the asymptotic density of the set $H = \{n \in \mathbb{N} : \{\beta P(n)\} \in J\}$ exists and $d(H) = \mu(J)$. Here $\mu$ is the Lebesgue measure.
@@ -19,14 +21,14 @@ The notes below record statement discrepancies observed while formalizing Norber
 - **Title**: *Polynomial extensions of Raimi's theorem*
 - **Author(s)**: Norbert Hegyvari, Janos Pach, Thang Pham
 - **Copyright**: Copyright © 2025 Norbert Hegyvari, Janos Pach, Thang Pham (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.06650 (`arXiv:2511.06650v1`); arXiv math.CO (2025)
+- **Source**: https://arxiv.org/abs/2511.06650 (`arXiv:2511.06650v3`); arXiv math.CO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All formalizable definitions, lemmas, propositions, and theorems from compiled Sections 1–5 of `arXiv:2511.06650v1` (`Submitted_version__1_.tex`, lines 191–1146) are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with one statement discrepancy in Section 3 (Lemma [Weyl]) documented in `## Formalization Notes` alongside a compiling counterexample and amended statement.
+All formalizable definitions, lemmas, propositions, and theorems from compiled Sections 1–5 of `arXiv:2511.06650v3` (`Submitted_version__1_.tex`, lines 191–1146) are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with one statement discrepancy in Section 3 (Lemma [Weyl]) documented in `## Formalization Notes` alongside a compiling counterexample and amended statement.
 
 ### Statement Precision & Generalizations
 
@@ -42,7 +44,7 @@ All formalizable definitions, lemmas, propositions, and theorems from compiled S
 
 | Paper Section | Source Items | Lean Module |
 |:--- |:--- |:--- |
-| Top-level export | All compiled results (`arXiv:2511.06650v1`) | [`Papers/arxiv_2511_06650.lean`](Papers/arxiv_2511_06650/) |
+| Top-level export | All compiled results (`arXiv:2511.06650v3`) | [`Papers/arxiv_2511_06650.lean`](Papers/arxiv_2511_06650/) |
 | Sections 1 & 2 | `Theorem \ref{raimithm}`, `Theorem \ref{HD}`, $\alpha_i = \log_2 p_{i+1}$, bands $S_j$, tiles $T_{j,i}$, `Lemma \ref{lm2.1}`, `Lemma \ref{lm2.2}`, `Lemma \ref{lm2.3}` | [`DiagonalRaimi.lean`](Papers/arxiv_2511_06650/DiagonalRaimi.lean) |
 | Section 3 (prerequisites) | `Theorem \ref{pro31}` (1D Weyl), Section 3 Lemma [Weyl] counterexample & repair, `Proposition \ref{lem:annihilator-ker}` (Pontryagin annihilator biduality), `\eqref{WEC}` (subtorus Weyl criterion), Urysohn hitting density | [`TorusEquidistribution.lean`](Papers/arxiv_2511_06650/TorusEquidistribution.lean) |
 | Section 3 & Section 1 main theorem | `polyOrbit`, `relationLattice`, `relationSubtorus`, `orbitClosureSubgroup`, `Proposition \ref{lm3.11}`, `Lemma \ref{lem:H=Hprime}`, `Lemma \ref{prop:weyl-H}`, `Theorem \ref{lm2.2'}`, `Theorem \ref{thmpolynomial-main}` | [`PolynomialShifts.lean`](Papers/arxiv_2511_06650/PolynomialShifts.lean) |

@@ -367,12 +367,12 @@ theorem theorem_3_4_optimal_code {p m r : ℕ} [Fact (Nat.Prime p)] (hp : 5 ≤ 
     (hm4 : 4 ∣ m) (hr : r ≤ m - 1) (hr_cond : r = 0 ∨ Nat.Coprime r m)
     {E : Type*} [Field E] [Fintype E] [Algebra (ZMod p) E]
     (hcard : Fintype.card E = p ^ m) {β : E} (hβ : IsPrimitiveRoot β (p ^ m - 1)) :
-    let s : ZMod (p ^ m - 1) := (((p ^ m + 1) / 2 : ℕ) : ZMod (p ^ m - 1))
+    (let s : ZMod (p ^ m - 1) := (((p ^ m + 1) / 2 : ℕ) : ZMod (p ^ m - 1))
     let t : ZMod (p ^ m - 1) := (((p ^ m - 1) / 2 + p ^ r + 1 : ℕ) : ZMod (p ^ m - 1))
     let C := cyclicCodeOfZeroSet (p := p) β {0, s, t}
     Module.finrank (ZMod p) C = p ^ m - 2 * m - 2 ∧
       (C : Set (Fin (p ^ m - 1) → ZMod p)).hammingMinDist = 4 ∧
-      IsDistanceOptimal C := by
+      IsDistanceOptimal C) := by
   classical
   have hp_prime : Nat.Prime p := Fact.out
   have hp_odd : Odd p := prime_odd_of_ge_five hp_prime hp

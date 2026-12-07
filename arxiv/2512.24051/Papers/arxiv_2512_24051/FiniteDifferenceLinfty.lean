@@ -20,7 +20,7 @@ import Mathlib.Analysis.Calculus.Deriv.Inv
 
 Theorem 2.3 (`\label{thm:Linfty_estimate}`, lines 359–366) and convexity-free Remark 2.4
 (lines 367–369) for Alessio Basti and Fabio Camilli, *"$L^p$ error estimates for numerical
-approximation of convex Hamilton–Jacobi equations"* (`arXiv:2512.24051v1`), proved under standard
+approximation of convex Hamilton–Jacobi equations"* (`arXiv:2512.24051v2`), proved under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -31,7 +31,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-- `error_et_adjoint_6.tex` (`arXiv:2512.24051v1`):
+- `error_et_adjoint_6.tex` (`arXiv:2512.24051v2`):
   - Theorem 2.3 (`\label{thm:Linfty_estimate}`, lines 359–366) and Remark 2.4 (lines 367–369):
     `thm_Linfty_estimate`, `thm_Linfty_estimate_monotone`, `thm_Linfty_estimate_eLpNorm`.
 

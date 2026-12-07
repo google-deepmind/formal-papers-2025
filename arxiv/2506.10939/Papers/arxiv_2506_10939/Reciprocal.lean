@@ -53,7 +53,7 @@ transfinite iteration and closure properties.
 
 namespace Papers.arxiv_2506_10939
 
-@[expose] public section
+public section
 
 open Filter Set FilterConvergence
 open scoped Topology
@@ -66,7 +66,7 @@ variable {X Y : Type*}
 `L : Filter X → Set X`: for non-principal-ultrafilter filters `F`, `reciprocalModification L F`
 agrees with `L F`, while at a principal ultrafilter `pure x`,
 `t ∈ reciprocalModification L (pure x)` holds iff `t ∈ L (pure x)` or `x ∈ L (pure t)`. -/
-def reciprocalModification (L : Filter X → Set X) (F : Filter X) : Set X :=
+@[expose] def reciprocalModification (L : Filter X → Set X) (F : Filter X) : Set X :=
   {t : X | t ∈ L F ∨ ∃ x : X, F = pure x ∧ x ∈ L (pure t)}
 
 /-- Definitional unfolding of `reciprocalModification`. -/
@@ -221,7 +221,7 @@ variable {X : Type*}
 
 /-- Upper dual Alexandroff adherence operator `adh_{ξ*}` associated with a filter limit operator
 `L`: `t ∈ upperDualAdherence L A` iff `L (pure t)` meets `A`. -/
-def upperDualAdherence (L : Filter X → Set X) (A : Set X) : Set X :=
+@[expose] def upperDualAdherence (L : Filter X → Set X) (A : Set X) : Set X :=
   {t : X | (L (pure t) ∩ A).Nonempty}
 
 /-- Definitional unfolding of `upperDualAdherence`. -/
@@ -237,7 +237,7 @@ lemma mem_upperDualAdherence_iff {L : Filter X → Set X} {A : Set X} {t : X} :
 
 /-- Lower dual Alexandroff adherence operator `adh_{ξ•}` associated with a filter limit operator
 `L`: `lowerDualAdherence L A = ⋃ a ∈ A, L (pure a)`. -/
-def lowerDualAdherence (L : Filter X → Set X) (A : Set X) : Set X :=
+@[expose] def lowerDualAdherence (L : Filter X → Set X) (A : Set X) : Set X :=
   ⋃ a ∈ A, L (pure a)
 
 /-- Definitional unfolding of `lowerDualAdherence`. -/
@@ -252,7 +252,7 @@ lemma mem_lowerDualAdherence_iff {L : Filter X → Set X} {A : Set X} {t : X} :
   simp [lowerDualAdherence]
 
 /-- Upper dual Alexandroff pretopology `ξ*` induced by `upperDualAdherence L`. -/
-def upperDualLimit (L : Filter X → Set X) : Filter X → Set X :=
+@[expose] def upperDualLimit (L : Filter X → Set X) : Filter X → Set X :=
   adherenceLimit (upperDualAdherence L)
 
 /-- Definitional unfolding of `upperDualLimit`. -/
@@ -267,7 +267,7 @@ lemma mem_upperDualLimit_iff {L : Filter X → Set X} {F : Filter X} {x : X} :
   Iff.rfl
 
 /-- Lower dual Alexandroff pretopology `ξ•` induced by `lowerDualAdherence L`. -/
-def lowerDualLimit (L : Filter X → Set X) : Filter X → Set X :=
+@[expose] def lowerDualLimit (L : Filter X → Set X) : Filter X → Set X :=
   adherenceLimit (lowerDualAdherence L)
 
 /-- Definitional unfolding of `lowerDualLimit`. -/

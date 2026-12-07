@@ -23,7 +23,7 @@ import Mathlib.Analysis.InnerProductSpace.Adjoint
 This module formalizes the subspace Polyak–Juditsky / Duchi–Ruan central limit theorems
 (`duchi_subspace_clt_general`, `duchi_subspace_clt`, and `duchi_subspace_clt_iterates`) and the
 non-symmetric coercivity counterexample (`exists_nonsymmetric_coercive_not_posSemidef`) for
-*Stochastic Optimization with Optimal Importance Sampling* (`arXiv:2504.03560v2`), under standard
+*Stochastic Optimization with Optimal Importance Sampling* (`arXiv:2504.03560v3`), under standard
 Lean axioms.
 -/
 

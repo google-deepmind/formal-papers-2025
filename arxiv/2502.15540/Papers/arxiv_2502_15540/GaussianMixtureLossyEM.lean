@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milad Sefidgaran, Abdellatif Zaidi, Piotr
    Krasnowski, "Generalization Guarantees for Representation Learning via Data-Dependent
-   Gaussian Mixture Priors", arXiv:2502.15540 (v1), https://arxiv.org/abs/2502.15540. Original
+   Gaussian Mixture Priors", arXiv:2502.15540 (v2), https://arxiv.org/abs/2502.15540. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 /-!
 # Lossy $D_{\mathrm{prod}}$, $D_{\mathrm{est}}$, M-Step Optimality, and Counterexamples
 
-Formalizes `arXiv:2502.15540v1` App. C.3 (part 2) under standard Lean axioms: `lossyDProd`,
+Formalizes `arXiv:2502.15540v2` App. C.3 (part 2) under standard Lean axioms: `lossyDProd`,
 `lossyDEst`, `lossyEstSurrogate` ($\hat{\gamma} = (2\gamma + \beta)/3$ mean and
 $\varepsilon$-canceling variance optimality), a sharpness separation showing `lossyDProd` need not
 lower-bound KL against `lossyIndepPrior`, a counterexample to raw mean stationarity, and App. C.3
@@ -38,7 +38,7 @@ stochastic EM updates with `< -ε` variance positivity failure and clamped repai
 
 ## Source correspondence & errata
 
-* `arXiv:2502.15540v1` App. C.3.
+* `arXiv:2502.15540v2` App. C.3.
 * Errata: `\eqref{eq:optimal_updates_lossy_single}` uniquely minimizes the EM majorizer
   `lossyEstSurrogate`, whereas raw $D_{\mathrm{est}}$ fails mean stationarity at `lossyOptMean`. In
   `\eqref{eq:updates_lossy_single_app}`, unbounded Gaussian noise yields variance `≤ 0` (even

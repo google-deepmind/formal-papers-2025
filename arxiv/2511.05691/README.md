@@ -1,13 +1,15 @@
-# Network and Risk Analysis of Surety Bonds (`arXiv:2511.05691v1`)
+# Network and Risk Analysis of Surety Bonds (`arXiv:2511.05691v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical theory, examples, and appendix derivations of
-*Network and Risk Analysis of Surety Bonds* (`arXiv:2511.05691v1`).
+*Network and Risk Analysis of Surety Bonds* (`arXiv:2511.05691v2`).
 
 ## Formalization Notes
 
 The notes below record two statement discrepancies identified while formalizing Tamara Broderick, Ali
 Jadbabaie, Vanessa Lin, Manuel Quintero, Arnab Sarker, and Sean R. Sinclair, *"Network and Risk
-Analysis of Surety Bonds"*, `arXiv:2511.05691v1` (`https://arxiv.org/abs/2511.05691`), together with
+Analysis of Surety Bonds"*, `arXiv:2511.05691v2` (`https://arxiv.org/abs/2511.05691`), together with
 compiling counterexamples on genuine contractor networks satisfying all standing model assumptions
 and the sharp amended theorems proved in this formalization.
 
@@ -93,7 +95,7 @@ and the sharp amended theorems proved in this formalization.
 - **Title**: *Network and Risk Analysis of Surety Bonds*
 - **Author(s)**: Tamara Broderick, Ali Jadbabaie, Vanessa Lin, Manuel Quintero, Arnab Sarker, Sean R. Sinclair
 - **Copyright**: Copyright © 2026 Tamara Broderick, Ali Jadbabaie, Vanessa Lin, Manuel Quintero, Arnab Sarker, Sean R. Sinclair (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.05691 (`arXiv:2511.05691v1`); arXiv q-fin.RM (2026)
+- **Source**: https://arxiv.org/abs/2511.05691 (`arXiv:2511.05691v2`); arXiv q-fin.RM (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -101,7 +103,7 @@ and the sharp amended theorems proved in this formalization.
 ## Scope
 
 Every mathematical definition, construction, lemma, proposition, theorem, corollary, worked example,
-and analytical appendix derivation in the compiled `arXiv:2511.05691v1` source is formalized inside
+and analytical appendix derivation in the compiled `arXiv:2511.05691v2` source is formalized inside
 `namespace Papers.arxiv_2511_05691` (exported via `Papers/arxiv-2511.05691.lean`) under **standard
 Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems and
 zero unproved conjecture or preprint hypotheses.

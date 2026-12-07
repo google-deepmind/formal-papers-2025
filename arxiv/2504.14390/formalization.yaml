@@ -25,6 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2504.14390"
     source_category: "arxiv"
     arxiv: "2504.14390"
+    arxiv_version: "v1"
     submitted_date: "2025-04-19"
     doi: "10.4230/LIPIcs.MFCS.2025.35"
     venue: "Published (cs.CC, DOI 10.4230/LIPIcs.MFCS.2025.35)"

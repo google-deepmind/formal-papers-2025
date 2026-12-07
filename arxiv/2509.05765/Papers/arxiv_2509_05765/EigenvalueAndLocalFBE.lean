@@ -18,9 +18,9 @@ import TauCeti.Analysis.InnerProductSpace.CourantFischer
 /-!
 # Symmetric Eigenvalue Bounds and Local Forward-Backward Envelope Geometry
 
-Formalization of symmetric operator minimum-eigenvalue estimates (`\eqref{minieigen-Qk}`),
-local FBE minimality, projection attainment onto `𝒳*`, `\eqref{FBE-descent-lemma}`, and
-`\eqref{varphilam_quadgrowth}` from Section 5 of Yuqia Wu, Pengcheng Wu, Yaohua Hu, Shaohua Pan,
+Formalization of symmetric operator minimum-eigenvalue estimates (`Eq. (12)`),
+local FBE minimality, projection attainment onto `𝒳*`, `Eq. (23)`, and
+`Eq. (22)` from Section 5 of Yuqia Wu, Pengcheng Wu, Yaohua Hu, Shaohua Pan,
 and Xiaoqi Yang, *A Globalized Semismooth Newton Method for Prox-regular Optimization Problems*
 (`arXiv:2509.05765v1`), under standard Lean axioms.
 
@@ -29,20 +29,19 @@ and Xiaoqi Yang, *A Globalized Semismooth Newton Method for Prox-regular Optimiz
 - `minEigenval`, `minEigenval_mul_norm_sq_le_inner`, `nonneg_minEigenval_of_psd`,
   `abs_minEigenval_sub_le_norm`, `negPart_minEigenval_le_norm_of_psd`, `isSymmetric_hessianShift`,
   `hessianShift_minEigenval_ge`, `norm_le_one_add_div_mul_norm_hessianShift`: minimum eigenvalue
-  Rayleigh/Weyl bounds and curvature coercivity `\eqref{minieigen-Qk}`.
+  Rayleigh/Weyl bounds and curvature coercivity `Eq. (12)`.
 - `isBounded_range_of_tendsto`, `seqClusterSet_eq_singleton_of_tendsto`,
   `isClusterProxModulusBounded_iff_hasProxModulusLtAt_of_tendsto`,
   `toReal_compositeObj_eq_toReal_fbeStar_of_mem_stationarySetStar`,
   `isLocalMin_fbeStar_of_isLocalMin_compositeObj`, `exists_metricProj_stationarySetStar_closedBall`,
   `toReal_fbeStar_sub_le_lTilde_mul_infDist_sq`, `exists_quadGrowth_fbeStar_of_localRegime`:
-  local FBE minimality, projection onto `𝒳*`, `\eqref{FBE-descent-lemma}`, and
-  `\eqref{varphilam_quadgrowth}`.
+  local FBE minimality, projection onto `𝒳*`, `Eq. (23)`, and `Eq. (22)`.
 
 ## Source correspondence
 
-- Curvature eigenvalue coercivity `\eqref{minieigen-Qk}` (`Final_version.tex:753-755`).
-- Local FBE minimality and quadratic growth `\eqref{FBE-descent-lemma}`,
-  `\eqref{varphilam_quadgrowth}` (`Final_version.tex:829-883`).
+- Curvature eigenvalue coercivity `Eq. (12)` (`Final_version.tex:403, 753-755`).
+- Local FBE minimality and quadratic growth `Eq. (23)` and `Eq. (22)`
+  (`Final_version.tex:757-766, 829-883`).
 -/
 
 public section
@@ -52,7 +51,7 @@ namespace Papers.arxiv_2509_05765
 open Filter Set VariationalAnalysis
 open scoped Topology ENNReal NNReal RealInnerProductSpace
 
-/-! ### Minimum Eigenvalue and Curvature Operator Bounds (`\eqref{minieigen-Qk}`) -/
+/-! ### Minimum Eigenvalue and Curvature Operator Bounds (`Eq. (12)`) -/
 
 section EigenvalueBounds
 
@@ -165,7 +164,7 @@ theorem isSymmetric_hessianShift {n : ℕ} {O : Set (EuclideanSpace ℝ (Fin n))
         EuclideanSpace ℝ (Fin n) →ₗ[ℝ] EuclideanSpace ℝ (Fin n)) :=
   fun u v ↦ hessianShift_symm hO hf γ hx u v
 
-/-- Lower bound `2 α / (L + 2 α) ≤ λ_min(Q_*(x))` (`\eqref{minieigen-Qk}`) for `0 < n` and
+/-- Lower bound `2 α / (L + 2 α) ≤ λ_min(Q_*(x))` (`Eq. (12)`) for `0 < n` and
 `x ∈ O`. -/
 theorem hessianShift_minEigenval_ge {n : ℕ} (hn : 0 < n)
     {O : Set (EuclideanSpace ℝ (Fin n))} {f : EuclideanSpace ℝ (Fin n) → ℝ}
@@ -174,8 +173,7 @@ theorem hessianShift_minEigenval_ge {n : ℕ} (hn : 0 < n)
     {x : EuclideanSpace ℝ (Fin n)} (hx : x ∈ O) :
     2 * α / (L + 2 * α) ≤
       minEigenval (hessianShift f lTilde⁻¹ x)
-        (isSymmetric_hessianShift (isCompositeRegular_iff.1 hreg).1
-          (isCompositeRegular_iff.1 hreg).2.2.2.2.2.1 lTilde⁻¹ hx) := by
+        (isSymmetric_hessianShift hreg.isOpen hreg.contDiffOn lTilde⁻¹ hx) := by
   rcases isCompositeRegular_iff.1 hreg with ⟨hO, _, _, hL, _, hfc2, hlip, _, _, _, _⟩
   have hlTilde_pos : 0 < lTilde := by linarith
   have hsym := isSymmetric_hessianShift hO hfc2 lTilde⁻¹ hx
@@ -194,7 +192,7 @@ theorem hessianShift_minEigenval_ge {n : ℕ} (hn : 0 < n)
   have h_mul := mul_le_mul_of_nonneg_left hcs (inv_pos.2 hlTilde_pos).le
   linarith
 
-/-- Norm coercivity bound `‖v‖ ≤ (L / (2 α) + 1) ‖Q_*(x) v‖` (`\eqref{minieigen-Qk}`). -/
+/-- Norm coercivity bound `‖v‖ ≤ (L / (2 α) + 1) ‖Q_*(x) v‖` (`Eq. (12)`). -/
 theorem norm_le_one_add_div_mul_norm_hessianShift {n : ℕ}
     {O : Set (EuclideanSpace ℝ (Fin n))} {f : EuclideanSpace ℝ (Fin n) → ℝ}
     {g : EuclideanSpace ℝ (Fin n) → EReal} {L L₂ α lTilde : ℝ}
@@ -432,7 +430,7 @@ private lemma smooth_reverse_descent_on_convex
   linarith
 
 /-- FBE quadratic upper bound `(F_*(z)).toReal - (F_*(x*)).toReal ≤ L̃ dist(z, 𝒳*)²`
-(`\eqref{FBE-descent-lemma}`). -/
+(`Eq. (23)`). -/
 theorem toReal_fbeStar_sub_le_lTilde_mul_infDist_sq
     (hreg : IsCompositeRegular O f g L L₂) (hprox : IsProxRegularObjective g L)
     (hα : 0 < α) (hlTilde : lTilde = L + 2 * α)
@@ -465,7 +463,7 @@ theorem toReal_fbeStar_sub_le_lTilde_mul_infDist_sq
   exact hcomb.trans (by
     simpa [hdist_eq] using mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg ‖xBar - z‖))
 
-/-- Quadratic growth of `F_*` around `x*` under Assumption 4 (`\eqref{varphilam_quadgrowth}`). -/
+/-- Quadratic growth of `F_*` around `x*` under Assumption 4 (`Eq. (22)`). -/
 theorem exists_quadGrowth_fbeStar_of_localRegime
     (hreg : IsCompositeRegular O f g L L₂) (hprox : IsProxRegularObjective g L)
     (hrun : IsPGSSNRun O f g β α γBar L lTilde τ ϱ ςLow ςHigh σLow σHigh

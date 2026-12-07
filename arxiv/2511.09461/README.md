@@ -1,5 +1,7 @@
 # Shorter Width Truncated Taylor Series for Hamiltonian Dynamics Simulations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the mathematical constructions, circuit equivalences,
 qubit/gate complexity bounds, mid-circuit measurement runtime analysis, BLISS symmetry-shift
 invariance, and 1D transverse-field Ising model instantiations in Michelle Wynne Sze, David Zsolt

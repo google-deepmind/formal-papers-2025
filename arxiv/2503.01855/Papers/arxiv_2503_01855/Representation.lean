@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gregory Wheeler, "Function-coherent
-   gambles", arXiv:2503.01855 (v1), https://arxiv.org/abs/2503.01855. Original paper copyright
+   gambles", arXiv:2503.01855 (v2), https://arxiv.org/abs/2503.01855. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ public import Papers.arxiv_2503_01855.Defs
 # Representation Theorem and Risk-Measure Properties for Function-Coherent Gambles
 
 This module formalizes Sections 4 and 5 of Gregory Wheeler, *"Function-coherent gambles"*
-(`arXiv:2503.01855v1`), establishing Hahn–Banach separation and half-space representation results
+(`arXiv:2503.01855v2`), establishing Hahn–Banach separation and half-space representation results
 under regularity conditions (R1)–(R2), closure under sequential limits, risk-functional concavity
 and Föllmer–Schied convexity under negation, preference-belief decomposition, ordering invariance
 up to positive scaling, and the two-dimensional logarithmic risk example.
@@ -50,7 +50,7 @@ up to positive scaling, and the two-dimensional logarithmic risk example.
 
 ## Source correspondence
 
-Corresponds to `wheeler28.tex` (`arXiv:2503.01855v1`), Sections 4–5:
+Corresponds to `wheeler28.tex` (`arXiv:2503.01855v2`), Sections 4–5:
 
 - Regularity conditions (R1)–(R2) (`wheeler28.tex:185-188`): `RegularityConditions`.
 - Theorem 4.1 (Representation, `wheeler28.tex:193-197`): `exists_separating_functional_of_notMem`,

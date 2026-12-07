@@ -1,20 +1,22 @@
 # ATA: Adaptive Task Allocation for Efficient Resource Management in Distributed Machine Learning
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, algorithms, concentration inequalities,
 regret bounds, and expected runtime bounds from *ATA: Adaptive Task Allocation for Efficient
-Resource Management in Distributed Machine Learning* (`arXiv:2502.00775v1`).
+Resource Management in Distributed Machine Learning* (`arXiv:2502.00775v2`).
 
 ## Formalization Notes
 
 The notes below record two closely related statement discrepancies in the cumulative proxy-regret
 bounds of *ATA: Adaptive Task Allocation for Efficient Resource Management in Distributed Machine
-Learning* (`arXiv:2502.00775v1`), together with their Lean 4 counterexamples and amended bounds.
+Learning* (`arXiv:2502.00775v2`), together with their Lean 4 counterexamples and amended bounds.
 
 ---
 
 ### 1. Theorem 6.1 (Expected Proxy Regret of `ATA`)
 
-#### Compiled statement in `arXiv:2502.00775v1`
+#### Compiled statement in `arXiv:2502.00775v2`
 
 Under Assumption 3.1 (positive worker task times with centered sub-exponential norms
 $\|X_i - \mu_i\|_{\psi_1} \le \alpha$), Theorem 6.1 claims the existence of a universal
@@ -54,7 +56,7 @@ small-noise regime $\alpha \to 0^+$ rather than $O(\alpha^2 \ln K)$.
   For every real constant $c \in \mathbb{R}$, constructs $\alpha > 0$, $K \ge 2$, and a bounded,
   strictly positive, i.i.d. two-arm product-measure Rademacher instance ($n = 2$, $B = 1$,
   $\bm{\mu} = (10, 5)$, $\|X_{i,k}^{(u)} - \mu_i\|_{\psi_1} = \alpha$) satisfying all standing
-  assumptions of `arXiv:2502.00775v1` on which the expected proxy regret of `ATA` strictly exceeds
+  assumptions of `arXiv:2502.00775v2` on which the expected proxy regret of `ATA` strictly exceeds
   the un-repaired $\alpha^2$ right-hand side.
 - **General repair (`Papers.arxiv_2502_00775.thm_main_repaired` in `Papers/arxiv_2502_00775/RegretBounds.lean`)**:
   Replaces $\alpha^2$ in worker $i$'s summand by $\max(\alpha^2, \alpha \Delta_i)$ with explicit
@@ -68,7 +70,7 @@ small-noise regime $\alpha \to 0^+$ rather than $O(\alpha^2 \ln K)$.
 
 ### 2. Theorem 6.3 (Expected Proxy Regret of `ATA-Empirical`)
 
-#### Compiled statement in `arXiv:2502.00775v1`
+#### Compiled statement in `arXiv:2502.00775v2`
 
 Under Assumption 3.1, Theorem 6.3 claims the existence of a universal numerical constant $c$ such
 that for `ATA-Empirical` (Section 5) with inputs $(B, \eta)$ where
@@ -83,7 +85,7 @@ $$
 
 #### Source of the discrepancy
 
-Across `arXiv:2502.00775v1`, $\alpha_i$ is written as $\|X_i\|_{\psi_1}$ in Section 3.2, whereas
+Across `arXiv:2502.00775v2`, $\alpha_i$ is written as $\|X_i\|_{\psi_1}$ in Section 3.2, whereas
 Section 4.1 (noting $\eta \le 1$ and $\eta = 0$ for deterministic arms), Lemma 6.2, Lemma E.3
 (invoked in the proof of Theorem 6.3), and the proof of Theorem 4.2 define
 $\alpha_i := \|X_i - \mu_i\|_{\psi_1}$ so that $\eta = \max_{i \in [n]} \|X_i - \mu_i\|_{\psi_1} / \mu_i$.
@@ -123,7 +125,7 @@ suboptimal pulls rather than $O(\eta^2 \ln K)$.
 - **Title**: *ATA: Adaptive Task Allocation for Efficient Resource Management in Distributed Machine Learning*
 - **Author(s)**: Artavazd Maranjyan, El Mehdi Saad, Peter Richtárik, Francesco Orabona
 - **Copyright**: Copyright © 2025 Artavazd Maranjyan, El Mehdi Saad, Peter Richtárik, Francesco Orabona (`Copyright 2025 by the author(s).`, retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.00775 (`arXiv:2502.00775v1`); arXiv cs.LG (2025); *Proceedings of the 42nd International Conference on Machine Learning* (ICML 2025, PMLR 267)
+- **Source**: https://arxiv.org/abs/2502.00775 (`arXiv:2502.00775v2`); arXiv cs.LG (2025); *Proceedings of the 42nd International Conference on Machine Learning* (ICML 2025, PMLR 267)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -131,11 +133,11 @@ suboptimal pulls rather than $O(\eta^2 \ln K)$.
 ## Scope
 
 - **Mathematical coverage**: Formalizes the discrete task-allocation action space $\mathcal{A}$, round computation time $C(\bm{a})$ (Section 3.1), max-product proxy loss $\ell(\bm{a}, \bm{\mu})$ (Section 4.1), Recursive Allocation Selection (`RAS`, Appendix C) with optimality (Lemma C.2), minimal argmax cardinality (Lemma C.3), balancedness (Lemma D.1), over-allocation threshold $k_i \in \{1, 2\}$ (Section 6.1), and Borel measurability; sub-exponential $\psi_1$-Orlicz moment and MGF bounds (Section 3.2 and Lemma E.5), Boucheron–Lugosi–Massart positive-moment Bernstein concentration (Proposition E.2), centered and empirical multiplicative sub-exponential concentration (Lemma E.1, Lemma 6.2, and Lemma E.3), expected maximum bound (Lemma E.4), and stopped-sum martingale peeling concentration for random sample counts $K_{i,k}$; the `ATA` (Algorithm 1) and `ATA-Empirical` (Section 5) sequential allocation protocols; proxy/actual round-time equivalence (Section 4.1); cumulative proxy regret bounds (Theorems 6.1 and 6.3) together with small-noise coefficient repairs and counterexamples (see `## Formalization Notes`); total expected computation time bounds (Theorem 4.2) for both `ATA` and `ATA-Empirical`; and joint non-vacuity instantiation on a canonical infinite-product Rademacher probability space.
-- **Non-theorem sections in `arXiv:2502.00775v1`**: Numerical simulation plots and tables (Section 7 and Appendix A) and theorem-free optimization wrapper pseudocode templates (Appendix B: `SGD-ATA`, `SGD-GTA`, `ASGD-ATA`, `ASGD`, which illustrate Remark 4.1 without stating mathematical propositions or proofs) are outside formal theorem scope.
+- **Non-theorem sections in `arXiv:2502.00775v2`**: Numerical simulation plots and tables (Section 7 and Appendix A) and theorem-free optimization wrapper pseudocode templates (Appendix B: `SGD-ATA`, `SGD-GTA`, `ASGD-ATA`, `ASGD`, which illustrate Remark 4.1 without stating mathematical propositions or proofs) are outside formal theorem scope.
 
 ## Module Map
 
-| Module | Contents & Source Correspondence (`arXiv:2502.00775v1`) |
+| Module | Contents & Source Correspondence (`arXiv:2502.00775v2`) |
 |:--- |:--- |
 | `Papers/arxiv_2502_00775.lean` | Umbrella module re-exporting `Papers.arxiv_2502_00775`. |
 | `Papers/arxiv_2502_00775/RAS.lean` | `ActionSet`, `ActionFinset`, `proxyLoss` (Section 4.1), `argmaxSet`, `argmaxCard`, `RAS` (Appendix C), `ras_optimality` (Lemma C.2), `ras_minimal_cardinality` (Lemma C.3), `ras_balanced` (Lemma D.1), `overAllocStep` (Section 6.1), and `measurable_ras`. |

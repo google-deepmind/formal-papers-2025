@@ -14,7 +14,7 @@ public import Papers.arxiv_2511_13298.BarycentricTools
 public import Papers.arxiv_2511_13298.ProjectivePrelims
 
 /-!
-# Algebraic Pencil Projectivity for Circumconic Pencils (Lemma 2.7)
+# Algebraic Pencil Projectivity for Circumconic Pencils (Lemma 2.9)
 
 Formalization of the algebraic pencil projectivity in `arXiv:2511.13298v1`, Section 2.3:
 
@@ -39,7 +39,7 @@ Formalization of the algebraic pencil projectivity in `arXiv:2511.13298v1`, Sect
 
 ## Source correspondence
 * `A_Family_of_Eight-Point_Conics_arXiv.tex` (`arXiv:2511.13298v1`),
-  Section 2.3, `\label{lemks}`.
+  Section 2.3, Lemma 2.9.
 
 ## Formalization Notes
 None.
@@ -227,7 +227,7 @@ theorem lemksLinearMap_inj_on_line {a₂ b₂ c₂ x₀ y₀ z₀ u v w : ℝ}
     t * (u * a₂ * y₀ * z₀ + v * b₂ * z₀ * x₀ + w * c₂ * x₀ * y₀) = 0)).resolve_right hne
   simp [ht]
 
-/-- **Lemma 2.7, Linear Equivalence**: when `a₂, b₂, c₂, x₀, y₀, z₀ ≠ 0` and
+/-- **Lemma 2.9, Linear Equivalence**: when `a₂, b₂, c₂, x₀, y₀, z₀ ≠ 0` and
 `u * a₂ * y₀ * z₀ + v * b₂ * z₀ * x₀ + w * c₂ * x₀ * y₀ ≠ 0`, `lemksLinearMap` restricts to a
 linear equivalence `ProjLineSubmodule u v w ≃ₗ[ℝ] CircumconicPencil x₀ y₀ z₀`. -/
 noncomputable def lemksLinearEquiv {a₂ b₂ c₂ x₀ y₀ z₀ u v w : ℝ}
@@ -300,7 +300,7 @@ noncomputable def lemksLinearEquiv {a₂ b₂ c₂ x₀ y₀ z₀ u v w : ℝ}
       fin_cases i <;> fin_cases j <;>
         simp [lemksLinearMap_def, circumconicMatrix_def, h01, h02, h12] }
 
-/-- **Lemma 2.7, Projectivity**: induced projective equivalence between
+/-- **Lemma 2.9, Projectivity**: induced projective equivalence between
 `ℙ ℝ (ProjLineSubmodule u v w)` and `ℙ ℝ (CircumconicPencil x₀ y₀ z₀)`. -/
 noncomputable def lemksProjEquiv {a₂ b₂ c₂ x₀ y₀ z₀ u v w : ℝ}
     (ha : a₂ ≠ 0) (hb : b₂ ≠ 0) (hc : c₂ ≠ 0) (hx : x₀ ≠ 0) (hy : y₀ ≠ 0) (hz : z₀ ≠ 0)
@@ -320,7 +320,7 @@ noncomputable def lemksProjEquiv {a₂ b₂ c₂ x₀ y₀ z₀ u v w : ℝ}
         simp only [Projectivization.map_mk, Projectivization.mk_eq_mk_iff']
         exact ⟨1, by simp⟩ }
 
-/-- **Lemma 2.7, Claim 1 (Point at Infinity)**: whenever `X = (x₀, y₀, z₀)` lies on the
+/-- **Lemma 2.9, Claim 1 (Point at Infinity)**: whenever `X = (x₀, y₀, z₀)` lies on the
 circumcircle `a₂ * y₀ * z₀ + b₂ * z₀ * x₀ + c₂ * x₀ * y₀ = 0`, evaluating `lemksLinearMap` at the
 point at infinity `![v - w, w - u, u - v]` of `ℓ` yields
 `(u * a₂ * y₀ * z₀ + v * b₂ * z₀ * x₀ + w * c₂ * x₀ * y₀) • circumconicMatrix a₂ b₂ c₂`. -/
@@ -353,7 +353,7 @@ theorem lemksLinearMap_of_sum_eq_zero_circumcircle {a₂ b₂ c₂ x₀ y₀ z�
     by linear_combination b₂ * y₀ * a₂ * z₀ * hp - b₂ * p 0 * hcirc,
     by linear_combination -a₂ * x₀ * b₂ * z₀ * hp + a₂ * p 1 * hcirc, by ring]
 
-/-- **Lemma 2.7, Claim 2 (Circumcenter → Rectangular Hyperbola)**: evaluating `lemksLinearMap` at
+/-- **Lemma 2.9, Claim 2 (Circumcenter → Rectangular Hyperbola)**: evaluating `lemksLinearMap` at
 the circumcenter coordinates `![a₂ * S_A, b₂ * S_B, c₂ * S_C]` produces a circumconic whose
 coefficients satisfy the rectangular hyperbola condition `α * S_A + β * S_B + γ * S_C = 0`. -/
 theorem lemksLinearMap_at_circumcenter_rectangular (a₂ b₂ c₂ x₀ y₀ z₀ S_A S_B S_C : ℝ) :
@@ -363,7 +363,7 @@ theorem lemksLinearMap_at_circumcenter_rectangular (a₂ b₂ c₂ x₀ y₀ z�
 
 end PencilMap
 
-/-! ### Planar Euclidean Lift of Lemma 2.7 -/
+/-! ### Planar Euclidean Lift of Lemma 2.9 -/
 
 section EuclideanLift
 

@@ -1,20 +1,22 @@
 # Approximation Error of the Burst Approximation for a Stochastic Gene Expression Model
 
-Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the mathematical models, moment recurrences, functional-analytic error bounds, asymptotic analyses, and generating-function PDE solutions in `arXiv:2509.09122v1`.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the mathematical models, moment recurrences, functional-analytic error bounds, asymptotic analyses, and generating-function PDE solutions in `arXiv:2509.09122v3`.
 
 ## Source & Attribution
 
 - **Title**: *Approximation Error of the Burst Approximation for a Stochastic Gene Expression Model*
 - **Author(s)**: Yuntao Lu, Yunxin Zhang
 - **Copyright**: Copyright © 2026 Yuntao Lu, Yunxin Zhang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.09122 (`arXiv:2509.09122v1`); arXiv physics.bio-ph (2026)
+- **Source**: https://arxiv.org/abs/2509.09122 (`arXiv:2509.09122v3`); arXiv physics.bio-ph (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This formalization covers every mathematical theorem, recurrence, identity, asymptotic bound, and analytical solution in `arXiv:2509.09122v1` (Sections 2.1–2.2, 3.1–3.3, and 4; Appendices A–F; Theorem 1; Algorithm S.1; and the analytical parameter families and witnesses in Figures 1, 2, and 4) under standard Lean axioms:
+This formalization covers every mathematical theorem, recurrence, identity, asymptotic bound, and analytical solution in `arXiv:2509.09122v3` (Sections 2.1–2.2, 3.1–3.3, and 4; Appendices A–F; Theorem 1; Algorithm S.1; and the analytical parameter families and witnesses in Figures 1, 2, and 4) under standard Lean axioms:
 
 - Multi-state stochastic gene expression reaction system, rate matrices $D_0, D_1, D = D_0 + D_1$, Markov generator verification, matrix Chemical Master Equation (CME), bivariate matrix generating function $\mathcal{G}(z, w; t)$, bidirectional CME $\leftrightarrow$ generating function PDE equivalence, marginal mRNA PDE at $w = 1$, and concrete Figure 1 and 2-state Poisson–Markov CME witnesses (Sections 2.1–2.2, Appendix A, Figure 1).
 - Two-dimensional matrix binomial moments $\mathcal{B}_{p,q}(t)$, raw-moment linear-combination equivalence, Taylor expansion around $(z, w) = (1, 1)$, alternating binomial inversion reconstructing $\mathbb{P}(m, n)$ from $\{\mathcal{B}_{p,q}\}$, time-dependent ODE hierarchy (`HasDerivAt`) with concrete ODE and PMF-reconstruction witnesses, steady-state linear recurrence system, Levy–Desplanques / Varah $\ell_\infty$ inverse bound $\lVert C^{-1}\rVert_\infty \le \Theta^{-1}$ (Theorem 1) and resolvent bound $\lVert(\gamma I - D)^{-1}\rVert_\infty \le \gamma^{-1}$, and explicit layer-by-layer Algorithm S.1 and hierarchical solver with existence, uniqueness, and Figure 2 witness (Sections 3.1–3.2, Appendices B and F, Theorem 1, Algorithm S.1, Figure 2).
@@ -43,20 +45,20 @@ The remaining parts of the preprint consist of empirical `GillesPy2` SSA and FSP
 
 ## Formalization Notes
 
-Four minor source discrepancies in `arXiv:2509.09122v1` were identified and repaired during formalization; all main theorems and downstream bounds remain valid under standard Lean axioms:
+Four minor source discrepancies in `arXiv:2509.09122v3` were identified and repaired during formalization; all main theorems and downstream bounds remain valid under standard Lean axioms:
 
-1. **Section 3.1, Eq. (8) at `(p, q) = (0, 0)` (`main.tex:136-141`, `arXiv:2509.09122v1`)**:
+1. **Section 3.1, Eq. (8) at `(p, q) = (0, 0)` (`main.tex:136-141`, `arXiv:2509.09122v3`)**:
    - **Discrepancy**: Eq. (8) is stated for all $p, q \in \mathbb{N}$ alongside $\mathcal{B}_{0,0} = \bm{I}_N$ and $\mathcal{B}_{p,q} = 0$ for $p < 0$ or $q < 0$. At $(p, q) = (0, 0)$, this reduces to $\bm{I}_N D = D = 0$, which fails whenever $D \neq 0$.
    - **Formalization & Repair**: `Papers.arxiv_2509_09122.bmHierarchyEquation_zero_zero_ne_zero_of_B00_eq_one` and the concrete Figure 1/2 witness `Papers.arxiv_2509_09122.figOneRates_bmHierarchyEquation_zero_zero_ne_zero` prove this under standard Lean axioms. Restricting Eq. (8) to $p + q > 0$ with $\mathcal{B}_{0,0} = \bm{I}_N$ (matching Algorithm S.1) yields a unique solution (`Papers.arxiv_2509_09122.hierarchicalSolver_solves`, `Papers.arxiv_2509_09122.hierarchicalSolver_unique`). Alternatively, left-multiplying by the rank-one stationary projection $\Pi_{i,j} = \pi_j$ (`Papers.arxiv_2509_09122.stationaryProjMatrix`) solves Eq. (8) for all $(p, q) \in \mathbb{N} \times \mathbb{N}$ including $(0, 0)$ (`Papers.arxiv_2509_09122.stationaryProjMatrix_mul_hierarchicalSolver_solves_all`) while preserving all coarse-grained moments (`Papers.arxiv_2509_09122.stationaryProjMatrix_mul_coarse_moment_eq`).
 
-2. **Appendix D, intermediate resolvent norm bound, Eq. (26) (`main.tex:457-462`, `arXiv:2509.09122v1`)**:
+2. **Appendix D, intermediate resolvent norm bound, Eq. (26) (`main.tex:457-462`, `arXiv:2509.09122v3`)**:
    - **Discrepancy**: When simplifying $\bm{I}_N - \frac{1}{u}(u\bm{I}_N - D) = \frac{1}{u} D$, a factor of $u^{-1}$ was omitted on line 460, printing $\lVert(u\bm{I}_N - D)^{-1} - u^{-1}\bm{I}_N\rVert_\infty \le u^{-1}\lVert D\rVert_\infty$, which fails for $0 < u < 1$.
    - **Formalization & Repair**: `Papers.arxiv_2509_09122.appendixD_resolvent_diff_printed_bound_counterexample` exhibits a concrete 2-state model violating the printed intermediate inequality for $u = 1/10$. `Papers.arxiv_2509_09122.linfty_opNorm_inv_smul_one_sub_generator_sub_le` establishes the sharp bound $\lVert(u\bm{I}_N - D)^{-1} - u^{-1}\bm{I}_N\rVert_\infty \le u^{-2}\lVert D\rVert_\infty$ for all $u > 0$, yielding the sharper final bound `Papers.arxiv_2509_09122.burst_second_moment_error_bound_sharp` (with $u^3$ in the final denominator) and—via the exact two-term resolvent decomposition `Papers.arxiv_2509_09122.coarseBinomialMoment_zero_two_sub_burst_eq`—an unconditional proof of the paper's stated Eq. (14) (`Papers.arxiv_2509_09122.burst_second_moment_error_bound`) and variance error bound (`Papers.arxiv_2509_09122.burst_variance_error_bound`) for all $u, \delta > 0$.
 
-3. **Appendix E.3, Eq. (36) (`main.tex:558-565`, `arXiv:2509.09122v1`)**:
+3. **Appendix E.3, Eq. (36) (`main.tex:558-565`, `arXiv:2509.09122v3`)**:
    - **Discrepancy**: Appendix E consists of six subsections (E.1–E.6), with E.2 deriving the Peano–Baker series derivatives and E.3 computing $\partial_t h$. In the printed four-term product-rule expansion Eq. (36) of $\partial_t h(s; z, w; t)$ for $h = A(E z + M H)$ in Appendix E.3, the second summand retains $M H$ without $\partial_t$ and the third and fourth summands retain $E z$ without $\partial_t$, so the printed right-hand side exceeds $\partial_t h$ by $2 A E z + A M H$.
    - **Formalization & Repair**: `Papers.arxiv_2509_09122.dev1_typographical_discrepancy` proves this exact difference and `Papers.arxiv_2509_09122.dev1_printed_ne_deriv` exhibits a concrete counterexample on `figOneRates`; `Papers.arxiv_2509_09122.hasDerivAt_kernelH_t` proves the true derivative used in Eq. (35).
 
-4. **Appendix E.5, Eq. (39) (`main.tex:588-595`, `arXiv:2509.09122v1`)**:
+4. **Appendix E.5, Eq. (39) (`main.tex:588-595`, `arXiv:2509.09122v3`)**:
    - **Discrepancy**: In the analogous printed four-term product-rule expansion Eq. (39) of $\partial_w h(s; z, w; t)$ in Appendix E.5 (following E.4 for $\partial_z h$), the same non-differentiated terms are repeated, so the printed right-hand side exceeds $\partial_w h$ by $2 A E z + A M H$.
    - **Formalization & Repair**: `Papers.arxiv_2509_09122.dev3_typographical_discrepancy` proves this exact difference and `Papers.arxiv_2509_09122.dev3_printed_ne_deriv` exhibits a concrete counterexample on `figOneRates`; `Papers.arxiv_2509_09122.hasDerivAt_kernelH_w` proves the true derivative for $w < 1$ and $v > 0$, confirming that the transport PDE Eq. (35) and Peano–Baker solution Eq. (27) hold identically.

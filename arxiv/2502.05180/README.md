@@ -1,5 +1,7 @@
 # On a Conjecture with Implications for Multicriteria Decision Making (`arXiv:2502.05180`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of Anas Mifrani, *On a conjecture with
 implications for multicriteria decision making* (cataloged on arXiv as *Proof of Soland's
 conjecture on the efficient solutions to a multicriteria optimization problem*, `arXiv:2502.05180`;
@@ -24,7 +26,7 @@ None.
   problem*)
 - **Author**: Anas Mifrani
 - **Copyright**: Copyright © Anas Mifrani (retained under CC BY 4.0)
-- **Source**: <https://arxiv.org/abs/2502.05180> (`arXiv:2502.05180`)
+- **Source**: <https://arxiv.org/abs/2502.05180> (`arXiv:2502.05180v4`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0),
   <https://creativecommons.org/licenses/by/4.0/> (legal code:
   <https://creativecommons.org/licenses/by/4.0/legalcode>)

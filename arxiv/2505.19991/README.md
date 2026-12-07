@@ -1,5 +1,7 @@
 # Formalization of *From crank to congruences* (`arXiv:2505.19991v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Tewodros Amdeberhan and Mircea Merca, *From crank to congruences* (`arXiv:2505.19991v1`), inside `namespace Papers.arxiv_2505_19991`.
 
 All definitions, combinatorial interpretations, formal power-series identities, analytic $|q| < 1$ identities (over complete normed fields and $\mathbb{C}$), modular eta-quotient identities, congruence theorems, and Section 7 applications in `main.tex` are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms. Four typographical statement discrepancies in Section 7.1 (`Corollary 11 (b)` and `Corollary 12 (b)–(d)`) are formally disproved under standard Lean axioms and proved in their intended sharp forms as documented under `## Formalization Notes`.

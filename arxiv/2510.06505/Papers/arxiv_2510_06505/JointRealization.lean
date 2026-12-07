@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Momin Abbas, Ali Falahati, Hossein Goli,
    Mohammad Mohammadi Amiri, "Medix: Out-of-Distribution Detection from Unlabeled Wild Data via
-   Robust Gradient Statistics", arXiv:2510.06505 (v1), https://arxiv.org/abs/2510.06505.
+   Robust Gradient Statistics", arXiv:2510.06505 (v2), https://arxiv.org/abs/2510.06505.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ Constructs an explicit product Bernoulli probability space (`m = 6000`, `d = 2`,
 contamination indicators and non-constant Rademacher-perturbed InD and separated OOD gradient
 vectors, verifying joint satisfiability of all hypotheses of Theorems 4.2 and 4.4, Corollary 4.5,
 and directly instantiating both unconditional two-sided `idealEWMFilter` guarantees of
-`arXiv:2510.06505v1` with nontrivial probability lower bound `≥ 1 / 2` and error bounds `< 1`.
+`arXiv:2510.06505v2` with nontrivial probability lower bound `≥ 1 / 2` and error bounds `< 1`.
 
 ## Main declarations
 
@@ -36,7 +36,7 @@ and directly instantiating both unconditional two-sided `idealEWMFilter` guarant
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2510.06505v1`):
+From `main.tex` (`arXiv:2510.06505v2`):
 
 - Joint non-vacuity verification for Section 4 (`\label{ass:subgauss}`, `\label{ass:subgauss-out}`,
   `\label{thm:inlier_misclassification_bound}`, `\label{thm:outlier_misclassification_bound}`,

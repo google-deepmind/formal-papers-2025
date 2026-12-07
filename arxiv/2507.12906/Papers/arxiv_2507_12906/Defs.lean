@@ -61,31 +61,29 @@ reusing canonical `Nat.IsRepdigit` and `Nat.repunit` from `PaperLib.Data.Nat.Rep
 - Section 1 (`main.tex`, lines 124–196):
   - Thabit and Williams numbers in base $b$ (lines 126–131): `thabitWilliamsVal`, `thabitNumber`,
     `thabitNumber_two_init`, `thabitSecondKind`, `williamsFirstKind`, `williamsSecondKind`.
-  - Definition 1 (`\label{def:repdigit}`, lines 133–138): `IsRepdigit`, `IsDecimalRepdigit`,
+  - Definition 1 (lines 133–138): `IsRepdigit`, `IsDecimalRepdigit`,
     `repdigitVal`, `repdigitVal_eq_mul_pow_sub_one_div`, `isRepdigit_iff_exists_repdigitVal`.
-  - Diophantine equations (1) and (2) (`\label{eq:first_sum}`, `\label{eq:second_diff}`,
-    lines 140–147): `IsSumRepdigitSolution`, `IsDiffRepdigitSolution`.
-  - Proposition 1(a)–(e) and equations (3)–(5) (`\label{prop:infinitely_sum}`, `\label{eq:sum_mp}`,
-    `\label{eq:sum_mm}`, `\label{eq:sum_pm}`, lines 152–187):
+  - Diophantine equations (1) and (2) (lines 140–147): `IsSumRepdigitSolution`,
+    `IsDiffRepdigitSolution`.
+  - Proposition 1(a)–(e) and equations (3)–(5) (lines 152–187):
     `isSumRepdigitSolution_prop_{a,b,c,d,e}`, `infinite_sumRepdigitSolution_prop_{a,b,c,d,e}`,
     `IsProp12OrderedException`, `IsMulDepSubbaseException`, `IsSumOrderedException`,
     `IsSumException`.
-  - Proposition 2 and equation (6) (`\label{prop:infinitely_diff}`, `\label{eq:diff_mm}`,
-    lines 191–196): `isDiffRepdigitSolution_two_zero_mm`,
+  - Proposition 2 and equation (6) (lines 191–196): `isDiffRepdigitSolution_two_zero_mm`,
     `infinite_diffRepdigitSolution_two_zero_mm`.
 - Section 2 (`main.tex`, lines 309–322):
-  - Lemma 8 (`\label{lemma:g_2}`, lines 309–322):
+  - Lemma 8 (lines 309–322):
     `eq_zero_and_base_eq_of_isSumRepdigitSolution_two`,
     `eq_zero_and_base_eq_of_isDiffRepdigitSolution_two`.
 
 ## Formalization notes
 
-- All five infinite parametric families of Proposition 1(a)–(e) (`\label{prop:infinitely_sum}`)
-  lie in `IsSumOrderedException` (`isSumOrderedException_of_prop_{a,b,c,d,e}`), and every solution
-  in `IsMulDepSubbaseException` is shift-periodic along common-root bases $b = a^\gamma$,
-  $g = a^\delta$ (`isSumRepdigitSolution_shift_of_mulDepSubbaseException`).
-- Excluding Proposition 2 (`\label{prop:infinitely_diff}`) in the difference equation is
-  equivalent to $0 < (b + s_1) b^n + s_2$ (`thabitWilliamsVal_pos_iff`).
+- All five infinite parametric families of Proposition 1(a)–(e) lie in `IsSumOrderedException`
+  (`isSumOrderedException_of_prop_{a,b,c,d,e}`), and every solution in `IsMulDepSubbaseException`
+  is shift-periodic along common-root bases $b = a^\gamma$, $g = a^\delta$
+  (`isSumRepdigitSolution_shift_of_mulDepSubbaseException`).
+- Excluding Proposition 2 in the difference equation is equivalent to $0 < (b + s_1) b^n + s_2$
+  (`thabitWilliamsVal_pos_iff`).
 -/
 
 public section

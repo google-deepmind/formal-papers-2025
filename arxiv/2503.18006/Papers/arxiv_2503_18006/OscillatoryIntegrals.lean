@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Zuyev, Victoria Grushkovskaya,
    "On classical solutions in the stabilization problem for nonholonomic control systems with
-   time-varying feedback laws", arXiv:2503.18006 (v1), https://arxiv.org/abs/2503.18006, DOI:
+   time-varying feedback laws", arXiv:2503.18006 (v2), https://arxiv.org/abs/2503.18006, DOI:
    https://doi.org/10.1109/CDC57313.2025.11312233. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Exact single and double iterated interval integrals of `cos(k ω s)` and `sin(k ω s)` with
 `ω = 2π / ε` over `[0, ε]` and the simplex `0 ≤ s₂ ≤ s₁ ≤ ε`, used to evaluate the second-order
-Chen–Fliess series `(2.7)` in `arXiv:2503.18006v1`.
+Chen–Fliess series `(2.7)` in `arXiv:2503.18006v2`.
 
 ## Main declarations
 

@@ -13,7 +13,12 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Matrix.Block
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.LinearAlgebra.Matrix.Circulant
+public import Papers.arxiv_2506_16987.NavierStokesFilm
 
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NoncommRing
@@ -22,33 +27,45 @@ import Mathlib.Tactic.Ring
 /-!
 # Staggered Finite Differences and Cyclic Pentadiagonal Jacobian Schur Complement
 
-This module formalizes Appendix A (`sec:computational_cost`, equation `(A.1)` `\label{eqn:jacobian}`
+This module formalizes Appendix A (`sec:computational_cost`, equation `(A.1)` `eqn:jacobian`
 and `fig:jacobian_sparsity`, lines 443–459) of Oscar Holroyd, Radu Cimpeanu, and Susana N. Gomes,
 *Non-linear estimators for the observation and stabilisation of falling liquid films*
 (`arXiv:2506.16987v1`), in Lean with standard Lean axioms.
 
 ## Main declarations
 
-- `staggeredForwardDiff`, `staggeredBackwardDiff`, `periodicCentralDiff1`,
-  `periodicCentralDiff2`: uniform periodic grid (`ZMod n`) and half-grid staggered
-  finite-difference matrices (`Matrix.circulant`), proving `periodicCentralDiff2 =
-  staggeredBackwardDiff * staggeredForwardDiff` and transpose skew-symmetry/symmetry.
+- `staggeredForwardDiff`, `staggeredBackwardDiff`, `staggeredMidpointAvg`,
+  `periodicCentralDiff1`, `periodicCentralDiff2`, `staggeredThirdDiff`: uniform periodic grid
+  (`ZMod n`) and half-grid staggered finite-difference matrices (`Matrix.circulant`), proving
+  `periodicCentralDiff2 = staggeredBackwardDiff * staggeredForwardDiff`, the asymmetric 4-point
+  staggered third-derivative stencil `staggeredThirdDiff = staggeredForwardDiff *
+  periodicCentralDiff2`, and transpose skew-symmetry/symmetry.
 - `schurComplement`, `blockJacobianInvCandidate`, `fromBlocks_one₁₁_mul_inv_formula`,
   `isUnit_fromBlocks_one₁₁_iff`: Crank–Nicolson implicit Newton Jacobian
   `J = Matrix.fromBlocks 1 J_zw J_wz J_ww` (`eqn:jacobian`) with `J_zz = 1`, explicit blockwise
   inverse formula, and equivalence of invertibility with the Schur complement
   `S = J_ww - J_wz * J_zw`.
-- `IsCirculantZMod`, `HasCyclicBandwidth`, `isCirculantZMod_schurComplement`,
-  `hasCyclicBandwidth_schurComplement`: proof that when `J_zw` and `J_wz` have cyclic bandwidth
-  `≤ 1` and `J_ww` has cyclic bandwidth `≤ 2`, the Schur complement `S = J_ww - J_wz * J_zw` is
-  **cyclic, circulant, and pentadiagonal**, enabling `O(n)` inversion.
+- `IsCirculantZMod`, `HasCyclicBandwidth`, `HasOffsetSupport`, `isCirculantZMod_schurComplement`,
+  `hasCyclicBandwidth_schurComplement`, `hasOffsetSupport_schurComplement`: general circulant,
+  symmetric bandwidth, and asymmetric cyclic offset-support preservation for Schur complements.
+- `staggeredWRFluxRHS`, `staggeredWRJzw`, `staggeredWRJwz`, `staggeredWRJww`,
+  `hasDerivAt_staggeredWR_crankNicolson`, `hasOffsetSupport_staggeredWRJwz`,
+  `hasCyclicBandwidth_staggeredWR_schurComplement`,
+  `isCirculantZMod_staggeredWR_schurComplement_uniform`: instantiation on the actual nonlinear
+  Crank–Nicolson staggered weighted-residual estimator Jacobian (`eqn:wr_est_1`–`eqn:wr_est_2`),
+  proving that `J_wz` has the asymmetric 4-point `z_{xxx}` stencil `{-1, 0, 1, 2}`, `J_zw` has
+  stencil `{-1, 0}`, their product cancels asymmetry into `{-2, -1, 0, 1, 2}`, `S` is always
+  cyclic pentadiagonal (`HasCyclicBandwidth S 2`), and at uniform states (such as Nusselt) `S` is
+  both circulant and cyclic pentadiagonal.
 
 ## Source correspondence (`article-arxiv.tex`, Appendix A, lines 443–459)
 
 - `sec:computational_cost` (equation `(A.1)`): `staggeredForwardDiff`, `staggeredBackwardDiff`,
-  `periodicCentralDiff1`, `periodicCentralDiff2`, `schurComplement`,
-  `fromBlocks_one₁₁_mul_inv_formula`, `isUnit_fromBlocks_one₁₁_iff`,
-  `isCirculantZMod_schurComplement`, `hasCyclicBandwidth_schurComplement`.
+  `staggeredMidpointAvg`, `periodicCentralDiff1`, `periodicCentralDiff2`, `staggeredThirdDiff`,
+  `schurComplement`, `fromBlocks_one₁₁_mul_inv_formula`, `isUnit_fromBlocks_one₁₁_iff`,
+  `isCirculantZMod_schurComplement`, `hasCyclicBandwidth_schurComplement`,
+  `hasDerivAt_staggeredWR_crankNicolson`, `hasCyclicBandwidth_staggeredWR_schurComplement`,
+  `isCirculantZMod_staggeredWR_schurComplement_uniform`.
 -/
 
 public section
@@ -430,11 +447,13 @@ theorem hasCyclicBandwidth_iff {N : ℕ} {M : Matrix (ZMod N) (ZMod N) ℝ} {b :
     HasCyclicBandwidth M b ↔ ∀ i j : ZMod N, b < cyclicDist i j → M i j = 0 := by
   rfl
 
-/-- **Cyclic pentadiagonal sparsity of the Schur complement (`sec:computational_cost`, line 458):**
+/-- **Symmetric cyclic bandwidth preservation under Schur complement:**
 if `J_wz` has cyclic bandwidth `≤ b₁`, `J_zw` has cyclic bandwidth `≤ b₂`, and `J_ww` has cyclic
 bandwidth `≤ b₁ + b₂`, then `schurComplement J_zw J_wz J_ww` has cyclic bandwidth `≤ b₁ + b₂`.
-Specializing to `b₁ = 1, b₂ = 1` yields cyclic pentadiagonal bandwidth `2` (`5` nonzero cyclic
-diagonals), enabling the `O(n)` cyclic pentadiagonal solver. -/
+Note that in the nonlinear staggered weighted-residual Jacobian (`eqn:jacobian`), `J_wz` has the
+asymmetric 4-point `z_{xxx}` stencil `{-1, 0, 1, 2}` (symmetric bandwidth `2`) and `J_zw` has
+stencil `{-1, 0}` (symmetric bandwidth `1`), so cyclic pentadiagonality (`b = 2`) follows from
+asymmetric offset-support cancellation in `hasCyclicBandwidth_staggeredWR_schurComplement`. -/
 theorem hasCyclicBandwidth_schurComplement {N : ℕ} [NeZero N]
     {J_zw J_wz J_ww : Matrix (ZMod N) (ZMod N) ℝ} {b₁ b₂ : ℕ}
     (hwz : HasCyclicBandwidth J_wz b₁) (hzw : HasCyclicBandwidth J_zw b₂)
@@ -450,5 +469,614 @@ theorem hasCyclicBandwidth_schurComplement {N : ℕ} [NeZero N]
     rw [hzw k j hk2, mul_zero]
 
 end AppendixASchurComplement
+
+/-! ### 3. Staggered Weighted-Residual Crank–Nicolson Jacobian & 4-Point `z_{xxx}` Stencil -/
+
+section StaggeredWRNonlinearJacobian
+
+/-- Staggered midpoint interpolation matrix `(M z)_i = (z_i + z_{i+1}) / 2` mapping cell-centered
+heights `z_i` to half-grid locations `x_{i+1/2}` on `ZMod n`. -/
+def staggeredMidpointAvg (n : ℕ) : Matrix (ZMod n) (ZMod n) ℝ :=
+  Matrix.circulant fun k : ZMod n ↦
+    (if k = 0 then (1 / 2 : ℝ) else 0) + (if k = -1 then (1 / 2 : ℝ) else 0)
+
+theorem staggeredMidpointAvg_def (n : ℕ) :
+    staggeredMidpointAvg n = Matrix.circulant fun k : ZMod n ↦
+      (if k = 0 then (1 / 2 : ℝ) else 0) + (if k = -1 then (1 / 2 : ℝ) else 0) := by
+  rfl
+
+/-- Action of `staggeredMidpointAvg` on `z : ZMod n → ℝ`. -/
+theorem staggeredMidpointAvg_mulVec {n : ℕ} [NeZero n] (z : ZMod n → ℝ) (i : ZMod n) :
+    (staggeredMidpointAvg n).mulVec z i = (z i + z (i + 1)) / 2 := by
+  simp only [staggeredMidpointAvg, Matrix.circulant, Matrix.mulVec, dotProduct, Matrix.of_apply,
+    add_mul, Finset.sum_add_distrib]
+  have h0 : (∑ j : ZMod n, (if i - j = 0 then (1 / 2 : ℝ) else 0) * z j) = (1 / 2 : ℝ) * z i := by
+    rw [Finset.sum_eq_single_of_mem i (Finset.mem_univ _)]
+    · simp
+    · intro j _ hj
+      have hne : i - j ≠ 0 := sub_ne_zero.mpr (Ne.symm hj)
+      simp [hne]
+  have hm1 : (∑ j : ZMod n, (if i - j = -1 then (1 / 2 : ℝ) else 0) * z j) =
+      (1 / 2 : ℝ) * z (i + 1) := by
+    rw [Finset.sum_eq_single_of_mem (i + 1) (Finset.mem_univ _)]
+    · have : i - (i + 1) = -1 := by ring
+      simp [this]
+    · intro j _ hj
+      have hne : i - j ≠ -1 := by
+        intro heq
+        apply hj
+        linear_combination -heq
+      simp [hne]
+  rw [h0, hm1]
+  ring
+
+/-- Staggered third-derivative operator `D₃⁺ = δ⁺ * D₂` evaluating `z_{xxx}` at half-grid
+locations `x_{i+1/2}` via the asymmetric 4-point stencil
+`(z_{i+2} - 3 z_{i+1} + 3 z_i - z_{i-1}) / Δx^3`. -/
+def staggeredThirdDiff (n : ℕ) [NeZero n] (Δx : ℝ) : Matrix (ZMod n) (ZMod n) ℝ :=
+  staggeredForwardDiff n Δx * periodicCentralDiff2 n Δx
+
+theorem staggeredThirdDiff_def (n : ℕ) [NeZero n] (Δx : ℝ) :
+    staggeredThirdDiff n Δx = staggeredForwardDiff n Δx * periodicCentralDiff2 n Δx := by
+  rfl
+
+/-- Explicit 4-point stencil action of `staggeredThirdDiff` on any `ZMod n` with `1 < n`,
+summing the 4 offset positions `{i - 1, i, i + 1, i + 2}`. -/
+theorem staggeredThirdDiff_mulVec {n : ℕ} [NeZero n] (hn : 1 < n) (Δx : ℝ) (z : ZMod n → ℝ)
+    (i : ZMod n) :
+    (staggeredThirdDiff n Δx).mulVec z i =
+      (z (i + 2) - 3 * z (i + 1) + 3 * z i - z (i - 1)) / Δx ^ 3 := by
+  rw [staggeredThirdDiff_def, ← Matrix.mulVec_mulVec, staggeredForwardDiff_mulVec hn]
+  have hD2 : ∀ k : ZMod n, (periodicCentralDiff2 n Δx).mulVec z k =
+      (z (k + 1) - 2 * z k + z (k - 1)) / Δx ^ 2 := fun k ↦ by
+    have hfac := staggeredBackwardDiff_mul_staggeredForwardDiff hn Δx
+    rw [← hfac, ← Matrix.mulVec_mulVec, staggeredBackwardDiff_mulVec hn,
+      staggeredForwardDiff_mulVec hn, staggeredForwardDiff_mulVec hn]
+    have hsub : k - 1 + 1 = k := sub_add_cancel k 1
+    rw [hsub]
+    ring
+  rw [hD2 (i + 1), hD2 i]
+  have h1 : i + 1 + 1 = i + 2 := by ring
+  have h2 : i + 1 - 1 = i := by ring
+  rw [h1, h2]
+  ring
+
+/-- A matrix `M : Matrix (ZMod N) (ZMod N) ℝ` has **asymmetric cyclic offset support** inside
+`S : Finset (ZMod N)` if `M i j = 0` whenever `j - i ∉ S` (row `i` couples only to columns
+`i + s` for `s ∈ S`). -/
+def HasOffsetSupport {N : ℕ} (M : Matrix (ZMod N) (ZMod N) ℝ) (S : Finset (ZMod N)) : Prop :=
+  ∀ i j : ZMod N, (j - i) ∉ S → M i j = 0
+
+theorem HasOffsetSupport.mono {N : ℕ} {M : Matrix (ZMod N) (ZMod N) ℝ} {S₁ S₂ : Finset (ZMod N)}
+    (hsub : S₁ ⊆ S₂) (h : HasOffsetSupport M S₁) : HasOffsetSupport M S₂ :=
+  fun i j hj ↦ h i j (fun hmem ↦ hj (hsub hmem))
+
+theorem HasOffsetSupport.add {N : ℕ} {M₁ M₂ : Matrix (ZMod N) (ZMod N) ℝ}
+    {S : Finset (ZMod N)} (h₁ : HasOffsetSupport M₁ S) (h₂ : HasOffsetSupport M₂ S) :
+    HasOffsetSupport (M₁ + M₂) S := fun i j hj ↦ by
+  simp only [Matrix.add_apply, h₁ i j hj, h₂ i j hj, add_zero]
+
+theorem HasOffsetSupport.sub {N : ℕ} {M₁ M₂ : Matrix (ZMod N) (ZMod N) ℝ}
+    {S : Finset (ZMod N)} (h₁ : HasOffsetSupport M₁ S) (h₂ : HasOffsetSupport M₂ S) :
+    HasOffsetSupport (M₁ - M₂) S := fun i j hj ↦ by
+  simp only [Matrix.sub_apply, h₁ i j hj, h₂ i j hj, sub_zero]
+
+theorem HasOffsetSupport.smul {N : ℕ} (c : ℝ) {M : Matrix (ZMod N) (ZMod N) ℝ}
+    {S : Finset (ZMod N)} (h : HasOffsetSupport M S) :
+    HasOffsetSupport (c • M) S := fun i j hj ↦ by
+  simp only [Matrix.smul_apply, smul_eq_mul, h i j hj, mul_zero]
+
+theorem HasOffsetSupport.diagonal_mul {N : ℕ} [NeZero N] (d : ZMod N → ℝ)
+    {M : Matrix (ZMod N) (ZMod N) ℝ} {S : Finset (ZMod N)} (h : HasOffsetSupport M S) :
+    HasOffsetSupport (Matrix.diagonal d * M) S := fun i j hj ↦ by
+  rw [Matrix.diagonal_mul, h i j hj, mul_zero]
+
+theorem HasOffsetSupport.mul {N : ℕ} [NeZero N] {M₁ M₂ : Matrix (ZMod N) (ZMod N) ℝ}
+    {S₁ S₂ : Finset (ZMod N)} (h₁ : HasOffsetSupport M₁ S₁) (h₂ : HasOffsetSupport M₂ S₂) :
+    HasOffsetSupport (M₁ * M₂) (Finset.image₂ (· + ·) S₁ S₂) := fun i j hj ↦ by
+  rw [Matrix.mul_apply]
+  refine Finset.sum_eq_zero fun k _ ↦ ?_
+  by_cases hk1 : k - i ∈ S₁
+  · have hk2 : j - k ∉ S₂ := by
+      intro hmem
+      apply hj
+      refine Finset.mem_image₂.mpr ⟨k - i, hk1, j - k, hmem, ?_⟩
+      ring
+    rw [h₂ k j hk2, mul_zero]
+  · rw [h₁ i k hk1, zero_mul]
+
+/-- **Schur complement offset-support cancellation (`sec:computational_cost`).** If `J_wz` has
+offset support `S₁`, `J_zw` has offset support `S₂`, and `J_ww` has offset support
+`S₁ + S₂ := Finset.image₂ (· + ·) S₁ S₂`, then `schurComplement J_zw J_wz J_ww` has offset
+support `S₁ + S₂`. -/
+theorem hasOffsetSupport_schurComplement {N : ℕ} [NeZero N]
+    {J_zw J_wz J_ww : Matrix (ZMod N) (ZMod N) ℝ} {S₁ S₂ : Finset (ZMod N)}
+    (hwz : HasOffsetSupport J_wz S₁) (hzw : HasOffsetSupport J_zw S₂)
+    (hww : HasOffsetSupport J_ww (Finset.image₂ (· + ·) S₁ S₂)) :
+    HasOffsetSupport (schurComplement J_zw J_wz J_ww) (Finset.image₂ (· + ·) S₁ S₂) := by
+  rw [schurComplement_def]
+  exact hww.sub (hwz.mul hzw)
+
+/-- Every matrix supported on offsets `{-2, -1, 0, 1, 2}` has cyclic pentadiagonal bandwidth
+`≤ 2` (`HasCyclicBandwidth M 2`). -/
+theorem HasOffsetSupport.hasCyclicBandwidth_two {N : ℕ}
+    {M : Matrix (ZMod N) (ZMod N) ℝ}
+    (h : HasOffsetSupport M ({-2, -1, 0, 1, 2} : Finset (ZMod N))) :
+    HasCyclicBandwidth M 2 := by
+  intro i j hij
+  apply h i j
+  intro hmem
+  have hle2 : ∀ s : ZMod N, s ∈ ({-2, -1, 0, 1, 2} : Finset (ZMod N)) →
+      min (ZMod.val (-s)) (ZMod.val s) ≤ 2 := by
+    intro s hs
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hs
+    rcases hs with rfl | rfl | rfl | rfl | rfl
+    · refine (min_le_left _ _).trans ?_
+      rw [neg_neg]
+      exact (ZMod.val_natCast (n := N) 2 ▸ Nat.mod_le 2 N)
+    · refine (min_le_left _ _).trans ?_
+      rw [neg_neg, ← Nat.cast_one, ZMod.val_natCast]
+      exact (Nat.mod_le 1 N).trans (by norm_num)
+    · simp
+    · refine (min_le_right _ _).trans ?_
+      rw [← Nat.cast_one, ZMod.val_natCast]
+      exact (Nat.mod_le 1 N).trans (by norm_num)
+    · exact (min_le_right _ _).trans (ZMod.val_natCast (n := N) 2 ▸ Nat.mod_le 2 N)
+  have hd : cyclicDist i j = min (ZMod.val (-(j - i))) (ZMod.val (j - i)) := by
+    have hneg : -(j - i) = i - j := by ring
+    rw [cyclicDist, hneg]
+  have hbd := hle2 (j - i) hmem
+  omega
+
+theorem hasOffsetSupport_one {N : ℕ} [DecidableEq (ZMod N)] :
+    HasOffsetSupport (1 : Matrix (ZMod N) (ZMod N) ℝ) ({0} : Finset (ZMod N)) := fun i j hj ↦ by
+  have hne : i ≠ j := fun heq ↦ hj (by simp [heq])
+  simp [hne]
+
+theorem hasOffsetSupport_diagonal {N : ℕ} [DecidableEq (ZMod N)] (d : ZMod N → ℝ) :
+    HasOffsetSupport (Matrix.diagonal d) ({0} : Finset (ZMod N)) := fun i j hj ↦ by
+  have hne : i ≠ j := fun heq ↦ hj (by simp [heq])
+  simp [hne]
+
+theorem hasOffsetSupport_staggeredBackwardDiff (N : ℕ) (Δx : ℝ) :
+    HasOffsetSupport (staggeredBackwardDiff N Δx) ({-1, 0} : Finset (ZMod N)) := fun i j hj ↦ by
+  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hj
+  have h0 : i - j ≠ 0 := fun heq ↦ hj.2 (by linear_combination -heq)
+  have h1 : i - j ≠ 1 := fun heq ↦ hj.1 (by linear_combination -heq)
+  simp [staggeredBackwardDiff, Matrix.circulant, h0, h1]
+
+theorem hasOffsetSupport_staggeredForwardDiff (N : ℕ) (Δx : ℝ) :
+    HasOffsetSupport (staggeredForwardDiff N Δx) ({0, 1} : Finset (ZMod N)) := fun i j hj ↦ by
+  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hj
+  have h0 : i - j ≠ 0 := fun heq ↦ hj.1 (by linear_combination -heq)
+  have hm1 : i - j ≠ -1 := fun heq ↦ hj.2 (by linear_combination -heq)
+  simp [staggeredForwardDiff, Matrix.circulant, h0, hm1]
+
+theorem hasOffsetSupport_staggeredMidpointAvg (N : ℕ) :
+    HasOffsetSupport (staggeredMidpointAvg N) ({0, 1} : Finset (ZMod N)) := fun i j hj ↦ by
+  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hj
+  have h0 : i - j ≠ 0 := fun heq ↦ hj.1 (by linear_combination -heq)
+  have hm1 : i - j ≠ -1 := fun heq ↦ hj.2 (by linear_combination -heq)
+  simp [staggeredMidpointAvg, Matrix.circulant, h0, hm1]
+
+theorem hasOffsetSupport_periodicCentralDiff1 (N : ℕ) (Δx : ℝ) :
+    HasOffsetSupport (periodicCentralDiff1 N Δx) ({-1, 1} : Finset (ZMod N)) := fun i j hj ↦ by
+  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hj
+  have h1 : i - j ≠ 1 := fun heq ↦ hj.1 (by linear_combination -heq)
+  have hm1 : i - j ≠ -1 := fun heq ↦ hj.2 (by linear_combination -heq)
+  simp [periodicCentralDiff1, Matrix.circulant, h1, hm1]
+
+theorem hasOffsetSupport_periodicCentralDiff2 (N : ℕ) (Δx : ℝ) :
+    HasOffsetSupport (periodicCentralDiff2 N Δx) ({-1, 0, 1} : Finset (ZMod N)) :=
+  fun i j hj ↦ by
+  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hj
+  have h0 : i - j ≠ 0 := fun heq ↦ hj.2.1 (by linear_combination -heq)
+  have h1 : i - j ≠ 1 := fun heq ↦ hj.1 (by linear_combination -heq)
+  have hm1 : i - j ≠ -1 := fun heq ↦ hj.2.2 (by linear_combination -heq)
+  simp [periodicCentralDiff2, Matrix.circulant, h0, h1, hm1]
+
+/-- **Asymmetric 4-point stencil of `staggeredThirdDiff`:** `z_{xxx}` at `x_{i+1/2}` couples
+to `z_{i-1}, z_i, z_{i+1}, z_{i+2}` (offsets `{-1, 0, 1, 2}`). -/
+theorem hasOffsetSupport_staggeredThirdDiff (N : ℕ) [NeZero N] (Δx : ℝ) :
+    HasOffsetSupport (staggeredThirdDiff N Δx) ({-1, 0, 1, 2} : Finset (ZMod N)) := by
+  have him : Finset.image₂ (· + ·) ({0, 1} : Finset (ZMod N)) ({-1, 0, 1} : Finset (ZMod N)) ⊆
+      ({-1, 0, 1, 2} : Finset (ZMod N)) := by
+    intro s hs
+    rcases Finset.mem_image₂.mp hs with ⟨a, ha, b, hb, rfl⟩
+    simp only [Finset.mem_insert, Finset.mem_singleton] at ha hb ⊢
+    rcases ha with rfl | rfl <;> rcases hb with rfl | rfl | rfl
+    · simp
+    · simp
+    · simp
+    · simp
+    · simp
+    · right; right; right; ring
+  exact ((hasOffsetSupport_staggeredForwardDiff N Δx).mul
+    (hasOffsetSupport_periodicCentralDiff2 N Δx)).mono him
+
+/-- Discretized nonlinear weighted-residual flux right-hand side (`eqn:wr_est_2`, line 340)
+evaluated at half-grid point `x_{i+1/2}` using staggered midpoint height `zMid`, staggered
+derivatives `zx`, `zxxx`, and central flux derivative `wx`. -/
+def staggeredWRFluxRHS (P : ThinFilmParams) (N : ℕ) [NeZero N] (Δx : ℝ)
+    (fHalf g₂ z w : ZMod N → ℝ) (i : ZMod N) : ℝ :=
+  let zMid := (staggeredMidpointAvg N).mulVec z i;
+  let zx := (staggeredForwardDiff N Δx).mulVec z i;
+  let zxxx := (staggeredThirdDiff N Δx).mulVec z i;
+  let wx := (periodicCentralDiff1 N Δx).mulVec w i;
+  -(5 * w i / (2 * P.Re * zMid ^ 2)) +
+    (5 * zMid / (6 * P.Re)) * (2 - 2 * Real.cot P.θ * zx + zxxx / P.Ca) +
+    9 * w i ^ 2 * zx / (7 * zMid ^ 2) - 17 * w i * wx / (7 * zMid) +
+    fHalf i * w i / (2 * zMid) + g₂ i
+
+/-- Upper-right `N × N` Crank–Nicolson Newton Jacobian block `J_zw = (Δt / 2) • δ⁻` from the
+height equation `eqn:wr_est_1`. -/
+def staggeredWRJzw (N : ℕ) (Δx Δt : ℝ) : Matrix (ZMod N) (ZMod N) ℝ :=
+  (Δt / 2) • staggeredBackwardDiff N Δx
+
+/-- Lower-left `N × N` Crank–Nicolson Newton Jacobian block `J_wz` obtained by linearizing
+`-(Δt / 2) * staggeredWRFluxRHS` with respect to `z`. -/
+def staggeredWRJwz (P : ThinFilmParams) (N : ℕ) [NeZero N] (Δx Δt : ℝ)
+    (fHalf z w : ZMod N → ℝ) : Matrix (ZMod N) (ZMod N) ℝ :=
+  let zMid : ZMod N → ℝ := (staggeredMidpointAvg N).mulVec z;
+  let zx : ZMod N → ℝ := (staggeredForwardDiff N Δx).mulVec z;
+  let zxxx : ZMod N → ℝ := (staggeredThirdDiff N Δx).mulVec z;
+  let wx : ZMod N → ℝ := (periodicCentralDiff1 N Δx).mulVec w;
+  let α : ZMod N → ℝ := fun i ↦ -(Δt / 2) * (
+    5 * w i / (P.Re * zMid i ^ 3) +
+      (5 / (6 * P.Re)) * (2 - 2 * Real.cot P.θ * zx i + zxxx i / P.Ca) -
+      18 * w i ^ 2 * zx i / (7 * zMid i ^ 3) +
+      17 * w i * wx i / (7 * zMid i ^ 2) -
+      fHalf i * w i / (2 * zMid i ^ 2));
+  let β : ZMod N → ℝ := fun i ↦ -(Δt / 2) * (
+    -(5 * zMid i * Real.cot P.θ / (3 * P.Re)) + 9 * w i ^ 2 / (7 * zMid i ^ 2));
+  let γ : ZMod N → ℝ := fun i ↦ -(Δt / 2) * (5 * zMid i / (6 * P.Re * P.Ca));
+  Matrix.diagonal α * staggeredMidpointAvg N +
+    Matrix.diagonal β * staggeredForwardDiff N Δx +
+    Matrix.diagonal γ * staggeredThirdDiff N Δx
+
+/-- Lower-right `N × N` Crank–Nicolson Newton Jacobian block `J_ww` obtained by linearizing
+`w - wOld - (Δt / 2) * staggeredWRFluxRHS` with respect to `w`. -/
+def staggeredWRJww (P : ThinFilmParams) (N : ℕ) [NeZero N] (Δx Δt : ℝ)
+    (fHalf z w : ZMod N → ℝ) : Matrix (ZMod N) (ZMod N) ℝ :=
+  let zMid : ZMod N → ℝ := (staggeredMidpointAvg N).mulVec z;
+  let zx : ZMod N → ℝ := (staggeredForwardDiff N Δx).mulVec z;
+  let wx : ZMod N → ℝ := (periodicCentralDiff1 N Δx).mulVec w;
+  let μ : ZMod N → ℝ := fun i ↦ -(Δt / 2) * (
+    -(5 / (2 * P.Re * zMid i ^ 2)) +
+      18 * w i * zx i / (7 * zMid i ^ 2) -
+      17 * wx i / (7 * zMid i) +
+      fHalf i / (2 * zMid i));
+  let ν : ZMod N → ℝ := fun i ↦ -(Δt / 2) * (-(17 * w i / (7 * zMid i)));
+  1 + Matrix.diagonal μ + Matrix.diagonal ν * periodicCentralDiff1 N Δx
+
+/-- **Exact Fréchet/Gateaux Jacobian verification for the nonlinear Crank–Nicolson staggered
+weighted-residual step (`eqn:jacobian`, Appendix A).** At any state `(z, w)` with nonzero
+half-grid heights `(staggeredMidpointAvg N *ᵥ z) i ≠ 0`, differentiating the Crank–Nicolson
+height and flux residuals along any perturbation `(dz, dw)` recovers the `2N × 2N` block matrix
+`Matrix.fromBlocks 1 (staggeredWRJzw N Δx Δt) (staggeredWRJwz ...) (staggeredWRJww ...)`. -/
+theorem hasDerivAt_staggeredWR_crankNicolson (P : ThinFilmParams) (N : ℕ) [NeZero N]
+    (Δx Δt : ℝ) (fCell fHalf g₁ g₂ zOld wOld z w dz dw : ZMod N → ℝ)
+    (hzMid : ∀ i : ZMod N, (staggeredMidpointAvg N).mulVec z i ≠ 0) (i : ZMod N) :
+    HasDerivAt
+      (fun ε : ℝ ↦
+        (z i + ε * dz i) - zOld i -
+          (Δt / 2) * (fCell i - (staggeredBackwardDiff N Δx).mulVec (w + ε • dw) i + g₁ i))
+      (((1 : Matrix (ZMod N) (ZMod N) ℝ) *ᵥ dz + (staggeredWRJzw N Δx Δt) *ᵥ dw) i) 0 ∧
+    HasDerivAt
+      (fun ε : ℝ ↦
+        (w i + ε * dw i) - wOld i -
+          (Δt / 2) * staggeredWRFluxRHS P N Δx fHalf g₂ (z + ε • dz) (w + ε • dw) i)
+      (((staggeredWRJwz P N Δx Δt fHalf z w) *ᵥ dz +
+        (staggeredWRJww P N Δx Δt fHalf z w) *ᵥ dw) i) 0 := by
+  refine ⟨?_, ?_⟩
+  · have hbw : ∀ ε : ℝ, (staggeredBackwardDiff N Δx).mulVec (w + ε • dw) i =
+        (staggeredBackwardDiff N Δx).mulVec w i +
+          ε * (staggeredBackwardDiff N Δx).mulVec dw i := fun ε ↦ by
+      rw [Matrix.mulVec_add, Matrix.mulVec_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    simp_rw [hbw]
+    have hdz : HasDerivAt (fun ε : ℝ ↦ z i + ε * dz i - zOld i) (dz i) 0 := by
+      exact (((hasDerivAt_const 0 (z i)).add ((hasDerivAt_id 0).mul_const (dz i))).sub_const
+        (zOld i)).congr_deriv (by simp)
+    have hdw : HasDerivAt
+        (fun ε : ℝ ↦ (Δt / 2) *
+          (fCell i - ((staggeredBackwardDiff N Δx).mulVec w i +
+            ε * (staggeredBackwardDiff N Δx).mulVec dw i) + g₁ i))
+        (-((Δt / 2) * (staggeredBackwardDiff N Δx).mulVec dw i)) 0 := by
+      have hlin : HasDerivAt (fun ε : ℝ ↦
+          fCell i - ((staggeredBackwardDiff N Δx).mulVec w i +
+            ε * (staggeredBackwardDiff N Δx).mulVec dw i) + g₁ i)
+          (-((staggeredBackwardDiff N Δx).mulVec dw i)) 0 := by
+        have hm := (hasDerivAt_const 0 ((staggeredBackwardDiff N Δx).mulVec w i)).add
+          ((hasDerivAt_id 0).mul_const ((staggeredBackwardDiff N Δx).mulVec dw i))
+        exact (((hasDerivAt_const 0 (fCell i)).sub hm).add_const (g₁ i)).congr_deriv (by simp)
+      exact (hlin.const_mul (Δt / 2)).congr_deriv (by ring)
+    refine (hdz.sub hdw).congr_deriv ?_
+    rw [Pi.add_apply, Matrix.one_mulVec, staggeredWRJzw, Matrix.smul_mulVec, Pi.smul_apply,
+      smul_eq_mul]
+    ring
+  · have hlin_add : ∀ (M : Matrix (ZMod N) (ZMod N) ℝ) (u du : ZMod N → ℝ) (ε : ℝ),
+        M.mulVec (u + ε • du) i = M.mulVec u i + ε * M.mulVec du i := fun M u du ε ↦ by
+      rw [Matrix.mulVec_add, Matrix.mulVec_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    let zM := (staggeredMidpointAvg N).mulVec z i
+    let dzM := (staggeredMidpointAvg N).mulVec dz i
+    let zx := (staggeredForwardDiff N Δx).mulVec z i
+    let dzx := (staggeredForwardDiff N Δx).mulVec dz i
+    let z3 := (staggeredThirdDiff N Δx).mulVec z i
+    let dz3 := (staggeredThirdDiff N Δx).mulVec dz i
+    let wx := (periodicCentralDiff1 N Δx).mulVec w i
+    let dwx := (periodicCentralDiff1 N Δx).mulVec dw i
+    have hzm0 : zM ≠ 0 := hzMid i
+    have hre0 : P.Re ≠ 0 := P.re_pos.ne'
+    have h_zM : HasDerivAt (fun ε : ℝ ↦ zM + ε * dzM) dzM 0 :=
+      ((hasDerivAt_const 0 zM).add ((hasDerivAt_id 0).mul_const dzM)).congr_deriv (by simp)
+    have h_zx : HasDerivAt (fun ε : ℝ ↦ zx + ε * dzx) dzx 0 :=
+      ((hasDerivAt_const 0 zx).add ((hasDerivAt_id 0).mul_const dzx)).congr_deriv (by simp)
+    have h_z3 : HasDerivAt (fun ε : ℝ ↦ z3 + ε * dz3) dz3 0 :=
+      ((hasDerivAt_const 0 z3).add ((hasDerivAt_id 0).mul_const dz3)).congr_deriv (by simp)
+    have h_w : HasDerivAt (fun ε : ℝ ↦ w i + ε * dw i) (dw i) 0 :=
+      ((hasDerivAt_const 0 (w i)).add ((hasDerivAt_id 0).mul_const (dw i))).congr_deriv (by simp)
+    have h_wx : HasDerivAt (fun ε : ℝ ↦ wx + ε * dwx) dwx 0 :=
+      ((hasDerivAt_const 0 wx).add ((hasDerivAt_id 0).mul_const dwx)).congr_deriv (by simp)
+    have ht1 : HasDerivAt
+        (fun ε : ℝ ↦ -(5 * (w i + ε * dw i) / (2 * P.Re * (zM + ε * dzM) ^ 2)))
+        (-(5 * dw i / (2 * P.Re * zM ^ 2)) + 5 * w i * dzM / (P.Re * zM ^ 3)) 0 := by
+      have hd : HasDerivAt (fun ε : ℝ ↦ 2 * P.Re * (zM + ε * dzM) ^ 2)
+          (2 * P.Re * (2 * zM * dzM)) 0 :=
+        ((h_zM.pow 2).const_mul (2 * P.Re)).congr_deriv (by simp)
+      have hd0 : 2 * P.Re * (zM + (0 : ℝ) * dzM) ^ 2 ≠ 0 := by simp [hre0, hzm0]
+      have hdiv := ((h_w.const_mul (5 : ℝ)).div hd hd0).neg
+      refine hdiv.congr_deriv ?_
+      simp only [zero_mul, add_zero]
+      field_simp [hzm0, hre0]
+      ring
+    have ht2 : HasDerivAt
+        (fun ε : ℝ ↦ (5 * (zM + ε * dzM) / (6 * P.Re)) *
+          (2 - 2 * Real.cot P.θ * (zx + ε * dzx) + (z3 + ε * dz3) / P.Ca))
+        ((5 * dzM / (6 * P.Re)) * (2 - 2 * Real.cot P.θ * zx + z3 / P.Ca) +
+          (5 * zM / (6 * P.Re)) * (-(2 * Real.cot P.θ * dzx) + dz3 / P.Ca)) 0 := by
+      have hL := (h_zM.const_mul (5 : ℝ)).div_const (6 * P.Re)
+      have hR := ((hasDerivAt_const 0 (2 : ℝ)).sub (h_zx.const_mul (2 * Real.cot P.θ))).add
+        (h_z3.div_const P.Ca)
+      refine (hL.mul hR).congr_deriv ?_
+      simp only [Pi.add_apply, Pi.sub_apply, zero_mul, add_zero]
+      ring
+    have ht3 : HasDerivAt
+        (fun ε : ℝ ↦ 9 * (w i + ε * dw i) ^ 2 * (zx + ε * dzx) / (7 * (zM + ε * dzM) ^ 2))
+        (18 * w i * zx * dw i / (7 * zM ^ 2) + 9 * w i ^ 2 * dzx / (7 * zM ^ 2) -
+          18 * w i ^ 2 * zx * dzM / (7 * zM ^ 3)) 0 := by
+      have hnum := (((h_w.pow 2).const_mul (9 : ℝ)).mul h_zx)
+      have hden := (h_zM.pow 2).const_mul (7 : ℝ)
+      have hd0 : 7 * ((fun ε : ℝ ↦ zM + ε * dzM) ^ 2) 0 ≠ 0 := by simp [hzm0]
+      have hdiv := hnum.div hden hd0
+      refine hdiv.congr_deriv ?_
+      dsimp only [Pi.mul_def, Pi.pow_def]
+      simp only [zero_mul, add_zero]
+      field_simp [hzm0]
+      ring
+    have ht4 : HasDerivAt
+        (fun ε : ℝ ↦ -(17 * (w i + ε * dw i) * (wx + ε * dwx) / (7 * (zM + ε * dzM))))
+        (-(17 * wx * dw i / (7 * zM)) - 17 * w i * dwx / (7 * zM) +
+          17 * w i * wx * dzM / (7 * zM ^ 2)) 0 := by
+      have hnum := (h_w.const_mul (17 : ℝ)).mul h_wx
+      have hden := h_zM.const_mul (7 : ℝ)
+      have hd0 : 7 * (zM + (0 : ℝ) * dzM) ≠ 0 := by simp [hzm0]
+      have hdiv := (hnum.div hden hd0).neg
+      refine hdiv.congr_deriv ?_
+      dsimp only [Pi.mul_def]
+      simp only [zero_mul, add_zero]
+      field_simp [hzm0]
+      ring
+    have ht5 : HasDerivAt
+        (fun ε : ℝ ↦ fHalf i * (w i + ε * dw i) / (2 * (zM + ε * dzM)))
+        (fHalf i * dw i / (2 * zM) - fHalf i * w i * dzM / (2 * zM ^ 2)) 0 := by
+      have hnum := h_w.const_mul (fHalf i)
+      have hden := h_zM.const_mul (2 : ℝ)
+      have hd0 : 2 * (zM + (0 : ℝ) * dzM) ≠ 0 := by simp [hzm0]
+      have hdiv := hnum.div hden hd0
+      refine hdiv.congr_deriv ?_
+      simp only [zero_mul, add_zero]
+      field_simp [hzm0]
+    have hrhs_eq : ∀ ε : ℝ,
+        staggeredWRFluxRHS P N Δx fHalf g₂ (z + ε • dz) (w + ε • dw) i =
+          -(5 * (w i + ε * dw i) / (2 * P.Re * (zM + ε * dzM) ^ 2)) +
+            (5 * (zM + ε * dzM) / (6 * P.Re)) *
+              (2 - 2 * Real.cot P.θ * (zx + ε * dzx) + (z3 + ε * dz3) / P.Ca) +
+            9 * (w i + ε * dw i) ^ 2 * (zx + ε * dzx) / (7 * (zM + ε * dzM) ^ 2) +
+            -(17 * (w i + ε * dw i) * (wx + ε * dwx) / (7 * (zM + ε * dzM))) +
+            fHalf i * (w i + ε * dw i) / (2 * (zM + ε * dzM)) + g₂ i := fun ε ↦ by
+      simp only [staggeredWRFluxRHS, hlin_add, zM, dzM, zx, dzx, z3, dz3, wx, dwx,
+        Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+      ring
+    have hrhs := ((((ht1.add ht2).add ht3).add ht4).add ht5).add_const (g₂ i)
+    have hstep := (h_w.sub_const (wOld i)).sub (hrhs.const_mul (Δt / 2))
+    refine (hstep.congr_of_eventuallyEq (Filter.Eventually.of_forall fun ε ↦ ?_)).congr_deriv ?_
+    · rw [hrhs_eq]
+      simp only [Pi.sub_apply, Pi.add_apply]
+    · simp only [staggeredWRJwz, staggeredWRJww, Matrix.add_mulVec, Matrix.one_mulVec, Pi.add_apply]
+      simp only [← Matrix.mulVec_mulVec, Matrix.mulVec_diagonal, zM, dzM, zx, dzx, z3, dz3,
+        wx, dwx]
+      ring
+
+/-- `staggeredWRJzw` has 2-point lower-bidiagonal cyclic offset support `{-1, 0}`. -/
+theorem hasOffsetSupport_staggeredWRJzw (N : ℕ) (Δx Δt : ℝ) :
+    HasOffsetSupport (staggeredWRJzw N Δx Δt) ({-1, 0} : Finset (ZMod N)) :=
+  (hasOffsetSupport_staggeredBackwardDiff N Δx).smul (Δt / 2)
+
+/-- `staggeredWRJwz` has the **asymmetric 4-point `z_{xxx}` cyclic offset support**
+`{-1, 0, 1, 2}` at every state `(z, w)`. -/
+theorem hasOffsetSupport_staggeredWRJwz (P : ThinFilmParams) (N : ℕ) [NeZero N] (Δx Δt : ℝ)
+    (fHalf z w : ZMod N → ℝ) :
+    HasOffsetSupport (staggeredWRJwz P N Δx Δt fHalf z w) ({-1, 0, 1, 2} : Finset (ZMod N)) := by
+  have hsub01 : ({0, 1} : Finset (ZMod N)) ⊆ {-1, 0, 1, 2} := by
+    intro s hs
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hs ⊢
+    tauto
+  refine HasOffsetSupport.add (HasOffsetSupport.add ?_ ?_) ?_
+  · exact ((hasOffsetSupport_staggeredMidpointAvg N).diagonal_mul _).mono hsub01
+  · exact ((hasOffsetSupport_staggeredForwardDiff N Δx).diagonal_mul _).mono hsub01
+  · exact (hasOffsetSupport_staggeredThirdDiff N Δx).diagonal_mul
+      (fun i ↦ -(Δt / 2) * (5 * (staggeredMidpointAvg N *ᵥ z) i / (6 * P.Re * P.Ca)))
+
+/-- `staggeredWRJww` has symmetric tridiagonal cyclic offset support `{-1, 0, 1}` at every
+state `(z, w)`. -/
+theorem hasOffsetSupport_staggeredWRJww (P : ThinFilmParams) (N : ℕ) [NeZero N] (Δx Δt : ℝ)
+    (fHalf z w : ZMod N → ℝ) :
+    HasOffsetSupport (staggeredWRJww P N Δx Δt fHalf z w) ({-1, 0, 1} : Finset (ZMod N)) := by
+  have h0 : ({0} : Finset (ZMod N)) ⊆ {-1, 0, 1} := by intro s hs; simp_all
+  have h11 : ({-1, 1} : Finset (ZMod N)) ⊆ {-1, 0, 1} := by
+    intro s hs
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hs ⊢
+    tauto
+  refine ((hasOffsetSupport_one.mono h0).add ((hasOffsetSupport_diagonal
+    (fun i ↦ -(Δt / 2) * (-(5 / (2 * P.Re * (staggeredMidpointAvg N *ᵥ z) i ^ 2)) +
+      18 * w i * (staggeredForwardDiff N Δx *ᵥ z) i /
+        (7 * (staggeredMidpointAvg N *ᵥ z) i ^ 2) -
+      17 * (periodicCentralDiff1 N Δx *ᵥ w) i / (7 * (staggeredMidpointAvg N *ᵥ z) i) +
+      fHalf i / (2 * (staggeredMidpointAvg N *ᵥ z) i)))).mono h0)).add
+    (((hasOffsetSupport_periodicCentralDiff1 N Δx).diagonal_mul _).mono h11)
+
+/-- **Instantiated Appendix A cyclic pentadiagonal Schur complement (`eqn:jacobian`, line 458):**
+for the actual nonlinear staggered weighted-residual Crank–Nicolson Jacobian at ANY `(z, w)` with
+the asymmetric 4-point `z_{xxx}` stencil `J_wz` (`{-1, 0, 1, 2}`) and 2-point `δ⁻` stencil
+`J_zw` (`{-1, 0}`), the Schur complement `S = J_ww - J_wz * J_zw` is supported on
+`{-2, -1, 0, 1, 2}` and is therefore **cyclic pentadiagonal** (`HasCyclicBandwidth S 2`). -/
+theorem hasCyclicBandwidth_staggeredWR_schurComplement (P : ThinFilmParams) (N : ℕ) [NeZero N]
+    (Δx Δt : ℝ) (fHalf z w : ZMod N → ℝ) :
+    let J_zw := staggeredWRJzw N Δx Δt
+    let J_wz := staggeredWRJwz P N Δx Δt fHalf z w
+    let J_ww := staggeredWRJww P N Δx Δt fHalf z w
+    HasOffsetSupport (schurComplement J_zw J_wz J_ww) ({-2, -1, 0, 1, 2} : Finset (ZMod N)) ∧
+      HasCyclicBandwidth (schurComplement J_zw J_wz J_ww) 2 := by
+  intro J_zw J_wz J_ww
+  have him_eq : Finset.image₂ (· + ·) ({-1, 0, 1, 2} : Finset (ZMod N))
+      ({-1, 0} : Finset (ZMod N)) = ({-2, -1, 0, 1, 2} : Finset (ZMod N)) := by
+    ext s
+    simp only [Finset.mem_image₂, Finset.mem_insert, Finset.mem_singleton]
+    constructor
+    · rintro ⟨a, ha, b, hb, rfl⟩
+      rcases ha with rfl | rfl | rfl | rfl <;> rcases hb with rfl | rfl
+      · left; ring
+      · right; left; ring
+      · right; left; ring
+      · right; right; left; ring
+      · right; right; left; ring
+      · right; right; right; left; ring
+      · right; right; right; left; ring
+      · right; right; right; right; ring
+    · rintro (rfl | rfl | rfl | rfl | rfl)
+      · exact ⟨-1, Or.inl rfl, -1, Or.inl rfl, by ring⟩
+      · exact ⟨-1, Or.inl rfl, 0, Or.inr rfl, by ring⟩
+      · exact ⟨0, Or.inr (Or.inl rfl), 0, Or.inr rfl, by ring⟩
+      · exact ⟨1, Or.inr (Or.inr (Or.inl rfl)), 0, Or.inr rfl, by ring⟩
+      · exact ⟨2, Or.inr (Or.inr (Or.inr rfl)), 0, Or.inr rfl, by ring⟩
+  have hww_sub : ({-1, 0, 1} : Finset (ZMod N)) ⊆ ({-2, -1, 0, 1, 2} : Finset (ZMod N)) := by
+    intro s hs
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hs ⊢
+    tauto
+  have hsup : HasOffsetSupport (schurComplement J_zw J_wz J_ww)
+      ({-2, -1, 0, 1, 2} : Finset (ZMod N)) := by
+    rw [← him_eq]
+    exact hasOffsetSupport_schurComplement
+      (hasOffsetSupport_staggeredWRJwz P N Δx Δt fHalf z w)
+      (hasOffsetSupport_staggeredWRJzw N Δx Δt)
+      ((hasOffsetSupport_staggeredWRJww P N Δx Δt fHalf z w).mono (him_eq ▸ hww_sub))
+  exact ⟨hsup, hsup.hasCyclicBandwidth_two⟩
+
+/-- **Instantiated Appendix A circulant + cyclic pentadiagonal Schur complement at uniform states
+(`eqn:jacobian`, line 458):** whenever `(z, w, fHalf)` is spatially uniform (in particular at the
+Nusselt steady state `z ≡ 1, w ≡ 2/3, fHalf ≡ 0`), `J_zw`, `J_wz`, `J_ww`, and the Schur
+complement `S = schurComplement J_zw J_wz J_ww` are **cyclic, circulant, and pentadiagonal**. -/
+theorem isCirculantZMod_staggeredWR_schurComplement_uniform (P : ThinFilmParams) (N : ℕ)
+    [NeZero N] (Δx Δt z₀ w₀ f₀ : ℝ) :
+    let z : ZMod N → ℝ := fun _ ↦ z₀
+    let w : ZMod N → ℝ := fun _ ↦ w₀
+    let fHalf : ZMod N → ℝ := fun _ ↦ f₀
+    let J_zw := staggeredWRJzw N Δx Δt
+    let J_wz := staggeredWRJwz P N Δx Δt fHalf z w
+    let J_ww := staggeredWRJww P N Δx Δt fHalf z w
+    IsCirculantZMod (schurComplement J_zw J_wz J_ww) ∧
+      HasCyclicBandwidth (schurComplement J_zw J_wz J_ww) 2 := by
+  intro z w fHalf J_zw J_wz J_ww
+  refine ⟨?_, (hasCyclicBandwidth_staggeredWR_schurComplement P N Δx Δt fHalf z w).2⟩
+  have hconst_circ : ∀ (c : ℝ) (v : ZMod N → ℝ),
+      Matrix.diagonal (fun _ ↦ c) * Matrix.circulant v = Matrix.circulant (fun k ↦ c * v k) := by
+    intro c v
+    ext i j
+    simp [Matrix.diagonal_mul, Matrix.circulant]
+  have h_mul_circ : ∀ (v₁ v₂ : ZMod N → ℝ),
+      IsCirculantZMod (Matrix.circulant v₁ * Matrix.circulant v₂) := fun v₁ v₂ ↦
+    ⟨Matrix.circulant v₁ *ᵥ v₂, by rw [Matrix.circulant_mul]⟩
+  have h_add_circ : ∀ {A B : Matrix (ZMod N) (ZMod N) ℝ},
+      IsCirculantZMod A → IsCirculantZMod B → IsCirculantZMod (A + B) := by
+    rintro A B ⟨vA, rfl⟩ ⟨vB, rfl⟩
+    exact ⟨vA + vB, (Matrix.circulant_add vA vB).symm⟩
+  have h_smul_circ : ∀ (c : ℝ) {A : Matrix (ZMod N) (ZMod N) ℝ},
+      IsCirculantZMod A → IsCirculantZMod (c • A) := by
+    rintro c A ⟨vA, rfl⟩
+    exact ⟨c • vA, (Matrix.circulant_smul c vA).symm⟩
+  have h_diag_const_circ : ∀ c : ℝ, IsCirculantZMod (Matrix.diagonal (fun _ : ZMod N ↦ c)) := by
+    intro c
+    refine ⟨fun k ↦ if k = 0 then c else 0, ?_⟩
+    ext i j
+    simp [Matrix.diagonal_apply, Matrix.circulant, sub_eq_zero]
+  have hcirc_mulVec_const : ∀ {M : Matrix (ZMod N) (ZMod N) ℝ} (c : ℝ),
+      IsCirculantZMod M → ∃ c' : ℝ, M *ᵥ (fun _ ↦ c) = fun _ ↦ c' := by
+    rintro M c ⟨v, rfl⟩
+    refine ⟨(∑ k : ZMod N, v k) * c, ?_⟩
+    ext i
+    simp only [Matrix.mulVec, dotProduct, Matrix.circulant, Matrix.of_apply, ← Finset.sum_mul]
+    congr 1
+    exact Fintype.sum_equiv (Equiv.subLeft i) _ _ fun j ↦ rfl
+  have hdiag_mul_circ : ∀ (c : ℝ) {M : Matrix (ZMod N) (ZMod N) ℝ},
+      IsCirculantZMod M → IsCirculantZMod (Matrix.diagonal (fun _ ↦ c) * M) := by
+    rintro c M ⟨v, rfl⟩
+    exact ⟨fun k ↦ c * v k, hconst_circ c v⟩
+  have hJzw_circ : IsCirculantZMod J_zw :=
+    h_smul_circ (Δt / 2) ⟨_, rfl⟩
+  have hD3_circ : IsCirculantZMod (staggeredThirdDiff N Δx) := by
+    rw [staggeredThirdDiff_def]
+    exact h_mul_circ _ _
+  obtain ⟨czM, hczM⟩ := hcirc_mulVec_const (M := staggeredMidpointAvg N) z₀ ⟨_, rfl⟩
+  obtain ⟨czx, hczx⟩ := hcirc_mulVec_const (M := staggeredForwardDiff N Δx) z₀ ⟨_, rfl⟩
+  obtain ⟨cz3, hcz3⟩ := hcirc_mulVec_const (M := staggeredThirdDiff N Δx) z₀ hD3_circ
+  obtain ⟨cwx, hcwx⟩ := hcirc_mulVec_const (M := periodicCentralDiff1 N Δx) w₀ ⟨_, rfl⟩
+  have hJwz_circ : IsCirculantZMod J_wz := by
+    dsimp only [J_wz, staggeredWRJwz]
+    change IsCirculantZMod
+      (Matrix.diagonal (fun i ↦ -(Δt / 2) * (5 * w₀ / (P.Re * (staggeredMidpointAvg N *ᵥ z) i ^ 3) +
+          (5 / (6 * P.Re)) * (2 - 2 * Real.cot P.θ * (staggeredForwardDiff N Δx *ᵥ z) i +
+            (staggeredThirdDiff N Δx *ᵥ z) i / P.Ca) -
+          18 * w₀ ^ 2 * (staggeredForwardDiff N Δx *ᵥ z) i /
+            (7 * (staggeredMidpointAvg N *ᵥ z) i ^ 3) +
+          17 * w₀ * (periodicCentralDiff1 N Δx *ᵥ w) i /
+            (7 * (staggeredMidpointAvg N *ᵥ z) i ^ 2) -
+          f₀ * w₀ / (2 * (staggeredMidpointAvg N *ᵥ z) i ^ 2))) * staggeredMidpointAvg N +
+        Matrix.diagonal (fun i ↦ -(Δt / 2) * (-(5 * (staggeredMidpointAvg N *ᵥ z) i *
+          Real.cot P.θ / (3 * P.Re)) + 9 * w₀ ^ 2 / (7 * (staggeredMidpointAvg N *ᵥ z) i ^ 2))) *
+          staggeredForwardDiff N Δx +
+        Matrix.diagonal (fun i ↦ -(Δt / 2) * (5 * (staggeredMidpointAvg N *ᵥ z) i /
+          (6 * P.Re * P.Ca))) * staggeredThirdDiff N Δx)
+    dsimp only [z, w]
+    rw [hczM, hczx, hcz3, hcwx]
+    exact h_add_circ (h_add_circ (hdiag_mul_circ _ ⟨_, rfl⟩) (hdiag_mul_circ _ ⟨_, rfl⟩))
+      (hdiag_mul_circ _ hD3_circ)
+  have hJww_circ : IsCirculantZMod J_ww := by
+    dsimp only [J_ww, staggeredWRJww]
+    change IsCirculantZMod
+      (1 + Matrix.diagonal (fun i ↦ -(Δt / 2) * (-(5 / (2 * P.Re *
+          (staggeredMidpointAvg N *ᵥ z) i ^ 2)) + 18 * w₀ * (staggeredForwardDiff N Δx *ᵥ z) i /
+            (7 * (staggeredMidpointAvg N *ᵥ z) i ^ 2) -
+          17 * (periodicCentralDiff1 N Δx *ᵥ w) i / (7 * (staggeredMidpointAvg N *ᵥ z) i) +
+          f₀ / (2 * (staggeredMidpointAvg N *ᵥ z) i))) +
+        Matrix.diagonal (fun i ↦ -(Δt / 2) * (-(17 * w₀ /
+          (7 * (staggeredMidpointAvg N *ᵥ z) i)))) * periodicCentralDiff1 N Δx)
+    dsimp only [z, w]
+    rw [hczM, hczx, hcwx]
+    have h1_circ : IsCirculantZMod (1 : Matrix (ZMod N) (ZMod N) ℝ) :=
+      Matrix.diagonal_one (α := ℝ) (n := ZMod N) ▸ h_diag_const_circ 1
+    exact h_add_circ (h_add_circ h1_circ (h_diag_const_circ _)) (hdiag_mul_circ _ ⟨_, rfl⟩)
+  exact isCirculantZMod_schurComplement hJzw_circ hJwz_circ hJww_circ
+
+end StaggeredWRNonlinearJacobian
 
 end Papers.arxiv_2506_16987

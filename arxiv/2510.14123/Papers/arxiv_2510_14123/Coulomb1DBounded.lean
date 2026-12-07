@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: José A. Carrillo, Young-Pil Choi, Dowan Koo,
    Oliver Tse, "Exponential and algebraic decay in Euler--alignment system with nonlocal
-   interaction forces", arXiv:2510.14123, https://arxiv.org/abs/2510.14123v1. Original paper
+   interaction forces", arXiv:2510.14123, https://arxiv.org/abs/2510.14123v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -40,7 +40,7 @@ Dissipation inequalities and exponential flocking estimates for the one-dimensio
 Euler--alignment system with the repulsive--attractive Coulomb--quadratic interaction potential
 `W(x) = -|x| + x² / 2` and bounded radial communication weights, following Section 5.0–5.1 of
 José A. Carrillo, Young-Pil Choi, Dowan Koo, and Oliver Tse, *Exponential and algebraic decay in
-Euler--alignment system with nonlocal interaction forces* (`arXiv:2510.14123v1`).
+Euler--alignment system with nonlocal interaction forces* (`arXiv:2510.14123v2`).
 
 ## Main declarations
 
@@ -50,16 +50,16 @@ Euler--alignment system with nonlocal interaction forces* (`arXiv:2510.14123v1`)
 - `lem_aux_energy`: Lemma 5.1, establishing the two fundamental `L²`
   dissipation inequalities `(5.2)` and `(5.3)` (and the exact energy identity `(5.5)`) for the
   perturbation variables `(η̃, ω̃, v)`.
-- `prop_5_1_i`: Proposition 5.1(i) (`\label{thm_2}` (i)), establishing exponential decay of the
-  relative diameters `D_{η̃}(t) + D_{ω̃}(t) + D_v(t)` for bounded communication weights via the
-  two-step `L²`-to-`L^∞` hypocoercivity upgrade.
+- `prop_5_1_i`: Proposition 5.1(i) (`LT_hydro_final_v2.tex:1895-1916`), establishing
+  exponential decay of the relative diameters `D_{η̃}(t) + D_{ω̃}(t) + D_v(t)` for bounded
+  communication weights via the two-step `L²`-to-`L^∞` hypocoercivity upgrade.
 
 ## Source correspondence
 
-- `arXiv:2510.14123v1`, Proposition 3.1(ii): `coulombDiamBound`,
+- `arXiv:2510.14123v2`, Proposition 3.1(ii): `coulombDiamBound`,
   `diam_eta_le_coulombDiamBound`.
-- `arXiv:2510.14123v1`, Lemma 5.1: `lem_aux_energy`.
-- `arXiv:2510.14123v1`, Proposition 5.1(i): `prop_5_1_i`.
+- `arXiv:2510.14123v2`, Lemma 5.1: `lem_aux_energy`.
+- `arXiv:2510.14123v2`, Proposition 5.1(i): `prop_5_1_i`.
 -/
 
 open Filter MeasureTheory Set Topology
@@ -106,6 +106,31 @@ theorem two_le_coulombDiamBound (φ ρ₀ : ℝ → ℝ) (η v : ℝ → ℝ →
 theorem coulombDiamBound_pos (φ ρ₀ : ℝ → ℝ) (η v : ℝ → ℝ → ℝ) :
     0 < coulombDiamBound φ ρ₀ η v :=
   lt_of_lt_of_le two_pos (two_le_coulombDiamBound φ ρ₀ η v)
+
+/-- Eulerian initial-data support-diameter bound `D̄`, depending only on `(φ, ρ₀, u₀)`. -/
+noncomputable def coulombDiamBoundEulerian (φ ρ₀ u₀ : ℝ → ℝ) : ℝ :=
+  coulombDiamBound φ ρ₀ (fun _ x ↦ x) (fun _ x ↦ u₀ x)
+
+/-- Unfolding identity for `coulombDiamBoundEulerian`. -/
+theorem coulombDiamBoundEulerian_def (φ ρ₀ u₀ : ℝ → ℝ) :
+    coulombDiamBoundEulerian φ ρ₀ u₀ =
+      coulombDiamBound φ ρ₀ (fun _ x ↦ x) (fun _ x ↦ u₀ x) := by
+  rfl
+
+/-- `coulombDiamBound` agrees with `coulombDiamBoundEulerian` whenever `η 0 = id` and
+`v 0 = u₀`. -/
+theorem coulombDiamBound_eq_eulerian (φ ρ₀ u₀ : ℝ → ℝ) {η v : ℝ → ℝ → ℝ}
+    (hη0 : ∀ x, η 0 x = x) (hv0 : ∀ x, v 0 x = u₀ x) :
+    coulombDiamBound φ ρ₀ η v = coulombDiamBoundEulerian φ ρ₀ u₀ := by
+  have hω : auxOmega φ (densityMeasure ρ₀) η v 0 =
+      auxOmega φ (densityMeasure ρ₀) (fun _ x ↦ x) (fun _ x ↦ u₀ x) 0 := by
+    ext x; simp only [auxOmega_apply, hη0, hv0]
+  simp only [coulombDiamBoundEulerian, coulombDiamBound, hω]
+
+/-- `coulombDiamBoundEulerian` is bounded below by `2`. -/
+theorem two_le_coulombDiamBoundEulerian (φ ρ₀ u₀ : ℝ → ℝ) :
+    2 ≤ coulombDiamBoundEulerian φ ρ₀ u₀ :=
+  two_le_coulombDiamBound φ ρ₀ _ _
 
 /-! ### Internal continuity, measurability, and integration helpers -/
 
@@ -1388,9 +1413,10 @@ private lemma prop_5_1_i_pt_decay {φ ρ₀ : ℝ → ℝ} {η v : ℝ → ℝ �
     mul_nonneg (Real.sqrt_pos.2 hM_sq_pos).le (Real.exp_pos _).le
   exact ⟨by nlinarith [abs_nonneg (tEta t x)], by nlinarith [abs_nonneg (v t x - u_inf)]⟩
 
-/-- Proposition 5.1(i) (`\label{thm_2}` (i)): for a compactly supported 1D Coulomb--quadratic
-Lagrangian solution with a bounded communication weight `ψ_m ≤ φ ≤ ψ_M` on `(0, D̄]`, the relative
-position, auxiliary velocity, and velocity diameters decay exponentially as `t → ∞`. -/
+/-- Proposition 5.1(i) (`LT_hydro_final_v2.tex:1895-1916`): for a compactly supported 1D
+Coulomb--quadratic Lagrangian solution with a bounded communication weight `ψ_m ≤ φ ≤ ψ_M` on
+`(0, D̄]`, the relative position, auxiliary velocity, and velocity diameters decay exponentially
+as `t → ∞`. -/
 theorem prop_5_1_i {φ ρ₀ : ℝ → ℝ} {η v : ℝ → ℝ → ℝ} {ψ_m ψ_M : ℝ}
     (h : IsLagrangianSol1D coulombQuadDeriv φ ρ₀ η v) (hcomp : HasCompactSupport ρ₀)
     (hφ : IsCommWeight1D φ) (hψ_m : 0 < ψ_m)

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Beomhan Baek, Minhak Song, Chulhee Yun,
    "Implicit Bias of Per-sample Adam on Separable Data: Departure from the Full-batch Regime",
-   arXiv:2510.26303 (v1), https://arxiv.org/abs/2510.26303. Original paper copyright (c) 2026
+   arXiv:2510.26303 (v3), https://arxiv.org/abs/2510.26303. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ import Papers.arxiv_2510_26303.TechnicalLemmas
 # Source Discrepancy Counterexamples and Non-Vacuity Witnesses
 
 Compiling counterexamples on `EuclideanSpace ℝ (Fin d)` for all eight compiled-source discrepancies
-in `arXiv:2510.26303v1`, together with joint non-vacuity witnesses (`nonvacuity_sr_dataset`,
+in `arXiv:2510.26303v3`, together with joint non-vacuity witnesses (`nonvacuity_sr_dataset`,
 `nonvacuity_shiftedDiag_fixed_pt`, `nonvacuity_signum`) under standard Lean axioms.
 -/
 

@@ -1,14 +1,16 @@
-# Residual Subspace Evolution Strategies for Nonlinear Inverse Problems (`arXiv:2512.10325v1`)
+# Residual Subspace Evolution Strategies for Nonlinear Inverse Problems (`arXiv:2512.10325v2`)
 
-Lean 4 formalization of the deterministic methodology, subspace descent theory, adaptive ridge parameter selection bounds, and analytical benchmark model properties from Francesco Alemanno, *Residual subspace evolution strategies for nonlinear inverse problems* (`arXiv:2512.10325v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the deterministic methodology, subspace descent theory, adaptive ridge parameter selection bounds, and analytical benchmark model properties from Francesco Alemanno, *Residual subspace evolution strategies for nonlinear inverse problems* (`arXiv:2512.10325v2`).
 
 ## Formalization Notes
 
-The notes below record statement discrepancies and formalization notes encountered when formalizing Francesco Alemanno, *Residual subspace evolution strategies for nonlinear inverse problems* (`arXiv:2512.10325v1`).
+The notes below record statement discrepancies and formalization notes encountered when formalizing Francesco Alemanno, *Residual subspace evolution strategies for nonlinear inverse problems* (`arXiv:2512.10325v2`).
 
 ### 1. Fixed-Matrix vs. Worst-Case Operator Norm in Appendix B, Eq. (42)
 
-- **Source location**: `main.tex`, Appendix B, Eq. (42) (`eq:operator_norm`, line 519) in `arXiv:2512.10325v1`.
+- **Source location**: `main.tex`, Appendix B, Eq. (42) (`eq:operator_norm`, line 519) in `arXiv:2512.10325v2`.
 - **Source statement**: For a fixed matrix $\mathbf{B} \in \mathbb{R}^{m \times k}$ and $\lambda > 0$, Eq. (42) writes
   $$\|(\mathbf{B}^\top \mathbf{B} + \lambda I)^{-1} \mathbf{B}^\top\|_2 = \max_{\sigma \ge 0} \frac{\sigma}{\sigma^2 + \lambda}.$$
 - **Discrepancy and counterexample**: For a fixed matrix $\mathbf{B}$, the Euclidean operator norm $\|(\mathbf{B}^\top \mathbf{B} + \lambda I)^{-1} \mathbf{B}^\top\|_2$ equals $\max_i \frac{\sigma_i(\mathbf{B})}{\sigma_i(\mathbf{B})^2 + \lambda}$ taken over the singular values $\sigma_i(\mathbf{B})$ of $\mathbf{B}$ rather than over all $\sigma \ge 0$; the right-hand side $\max_{\sigma \ge 0} \frac{\sigma}{\sigma^2 + \lambda} = \frac{1}{2\sqrt{\lambda}}$ is the worst-case supremum over all matrices $\mathbf{B}$ (when $m, k \ge 1$). For instance, taking $\mathbf{B} = 0 \in \mathbb{R}^{m \times k}$ gives
@@ -28,7 +30,7 @@ The notes below record statement discrepancies and formalization notes encounter
 - **Title**: *Residual subspace evolution strategies for nonlinear inverse problems*
 - **Author(s)**: Francesco Alemanno
 - **Copyright**: Copyright © 2025 Francesco Alemanno (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2512.10325 (`arXiv:2512.10325v1`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2512.10325 (`arXiv:2512.10325v2`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -48,4 +50,4 @@ The notes below record statement discrepancies and formalization notes encounter
 - [`Papers/arxiv_2512_10325/Descent.lean`](Papers/arxiv_2512_10325/Descent.lean): Appendix A subspace descent lemma and RSES descent corollaries.
 - [`Papers/arxiv_2512_10325/RidgeBounds.lean`](Papers/arxiv_2512_10325/RidgeBounds.lean): Appendix B spectral operator-norm bound, rank-one sharpness witness, and adaptive ridge schedule bounds.
 - [`Papers/arxiv_2512_10325/Benchmarks.lean`](Papers/arxiv_2512_10325/Benchmarks.lean): Section 3 analytical benchmark model properties and concrete strict-descent witness.
-- `## Formalization Notes`: Formalization notes and statement discrepancies relative to `arXiv:2512.10325v1`.
+- `## Formalization Notes`: Formalization notes and statement discrepancies relative to `arXiv:2512.10325v2`.

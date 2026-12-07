@@ -25,7 +25,7 @@ import Mathlib.Tactic.Linarith
 
 This module formalizes Section 5 (lines 1303–1376) of Barbieri,
 Carrasco-Vargas, and Rivera-Burgos, *"The automorphism group of a strongly irreducible subshift
-on a group"* (`arXiv:2501.14463v1`), under standard Lean axioms.
+on a group"* (`arXiv:2501.14463v2`), under standard Lean axioms.
 (Note: Example 5.2 is formalized in
 `Papers/arxiv_2501_14463/Examples.lean`.)
 

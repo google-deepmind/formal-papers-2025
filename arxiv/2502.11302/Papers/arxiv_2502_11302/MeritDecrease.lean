@@ -3,25 +3,25 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Frank E. Curtis, Shima Dezfulian, Andreas
    Waechter, "An interior-point algorithm for continuous nonlinearly constrained optimization
-   with noisy function and derivative evaluations", arXiv:2502.11302,
+   with noisy function and derivative evaluations", arXiv:2502.11302 (v1),
    https://arxiv.org/abs/2502.11302, DOI: https://doi.org/10.1007/s10107-026-02433-2. Original
-   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Optimization.NonlinearProgramming.MeritFunction
 public import Papers.arxiv_2502_11302.ModelReductionErrors
 
+import PaperLib.Optimization.NonlinearProgramming.MeritFunction
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # True Merit Decrease and Model-Reduction Equivalence (`arxiv-2502.11302`)
 
-Formalizes `Lemma \ref{lemma.dec_phi_delta_m}`, `Lemma \ref{lemma.dec_phi_delta_m_2}`, and
-`Lemma \ref{lemma.delta_m_1}` (`body.tex:764-825`).
+Formalizes `Lemma 4.14`, `Lemma 4.15`, and
+`Lemma 4.16` (`body.tex:764-825`).
 
 ## Main declarations
 
@@ -34,8 +34,8 @@ Formalizes `Lemma \ref{lemma.dec_phi_delta_m}`, `Lemma \ref{lemma.dec_phi_delta_
 
 ## Source correspondence
 
-* `body.tex`, `body.tex:764-825` (`lemma.dec_phi_delta_m`,
-  `lemma.dec_phi_delta_m_2`, `lemma.delta_m_1`).
+* `body.tex`, `body.tex:764-825` (`Lemma 4.14`,
+  `Lemma 4.15`, `Lemma 4.16`).
 
 ## Formalization notes
 
@@ -44,7 +44,7 @@ Formalizes `Lemma \ref{lemma.dec_phi_delta_m}`, `Lemma \ref{lemma.dec_phi_delta_
   `∀ i, -p.etaS ≤ α * primalS (dSeq k) i`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set
 open scoped BigOperators InnerProductSpace Matrix.Norms.L2Operator MatrixOrder Topology
@@ -53,7 +53,7 @@ namespace Papers.arxiv_2502_11302
 
 noncomputable section
 
-/-! ### 3. True Merit Decrease (`Lemma \ref{lemma.dec_phi_delta_m}`, `dec_phi_delta_m_2`) -/
+/-! ### 3. True Merit Decrease (`Lemma 4.14`, `dec_phi_delta_m_2`) -/
 
 section MeritDecrease
 
@@ -65,7 +65,7 @@ def xiTwo (Lg LJ μ ηs τ : ℝ) : ℝ :=
   max ((1 / 2 : ℝ) * (τ * Lg + LJ)) (τ * μ / (1 - ηs))
 
 theorem xiTwo_def (Lg LJ μ ηs τ : ℝ) :
-    xiTwo Lg LJ μ ηs τ = max ((1 / 2 : ℝ) * (τ * Lg + LJ)) (τ * μ / (1 - ηs)) := rfl
+    xiTwo Lg LJ μ ηs τ = max ((1 / 2 : ℝ) * (τ * Lg + LJ)) (τ * μ / (1 - ηs)) := by rfl
 
 /-- Nonnegativity of `xiTwo` when `0 ≤ Lg`, `0 ≤ LJ`, and `0 ≤ τ`. -/
 theorem xiTwo_nonneg {Lg LJ μ ηs τ : ℝ} (hLg : 0 ≤ Lg) (hLJ : 0 ≤ LJ) (hτ : 0 ≤ τ) :
@@ -198,7 +198,7 @@ theorem norm_cBarI_add_sub_linear_le {P : NlpProblem n q}
     rw [hdx, ← hur]; simp only [f, r, inner_sub_right, inner_smul_right],
     abs_of_nonneg hr_pos.le] at hs
 
-/-- Pointwise true merit decrease (`Lemma \ref{lemma.dec_phi_delta_m}`, repaired per Erratum 4):
+/-- Pointwise true merit decrease (`Lemma 4.14`, repaired per Formalization Note 5):
 requires explicit segment containment `x + [0, α] d^x ⊆ S` and componentwise `α d^s ≥ -η_s`,
 without unused `AssumptionBounded` or `AssumptionSBounded` hypotheses. -/
 theorem dec_phi_delta_m_at {P : NlpProblem n q} {S : Set (EuclideanSpace ℝ (Fin n))}
@@ -326,7 +326,7 @@ variable {P : NlpProblem n q} {O : NoisyOracle n q} {ε : NoiseBounds} {p : Algo
   {ySeq yBarSeq : ℕ → EuclideanSpace ℝ (Fin q)} {tauSeq alphaMaxSeq alphaSeq tauBarSeq : ℕ → ℝ}
   {Lg LJ : ℝ}
 
-/-- `Lemma \ref{lemma.dec_phi_delta_m}` (`body.tex:764-789`, repaired per Erratum 4) along an
+/-- `Lemma 4.14` (`body.tex:764-789`, repaired per Formalization Note 5) along an
 `IsAlgoRun` under `AssumptionErr0`, with explicit segment containment and componentwise
 `∀ i, -p.etaS ≤ α * primalS (dSeq k) i` (unused `AssumptionBounded` and `AssumptionSBounded`
 are omitted). -/
@@ -369,7 +369,7 @@ theorem dec_phi_delta_m_of_trialSeg (hErr : AssumptionErr0 P O ε X (fun k ↦ p
       hRun.params_inRange.etaS_pos.le hα.1.le ((isFracToBoundary_iff hRun.params_inRange.etaS_pos
         (hRun.s_pos k) (primalS (dSeq k)) (alphaMaxSeq k)).mp (hRun.alpha_max_spec k) ▸ hα.2))
 
-/-- `Lemma \ref{lemma.dec_phi_delta_m_2}` (`body.tex:793-802`, repaired per Erratum 4):
+/-- `Lemma 4.15` (`body.tex:793-802`, repaired per Formalization Note 5):
 rewrites `dec_phi_delta_m` in terms of `Δm̄_k(d̄_k, τ̄_k)`, `E_k^{m,2}`, and `d̄_k + ε_k^d`. -/
 theorem dec_phi_delta_m_2 (hErr : AssumptionErr0 P O ε X (fun k ↦ primalX (zSeq k)))
     (hRun : IsAlgoRun P O ε p μ y0 zSeq vSeq WSeq dSeq ySeq tauSeq alphaMaxSeq alphaSeq
@@ -414,19 +414,19 @@ end RunMerit
 
 end MeritDecrease
 
-/-! ### 4. Model-Reduction vs Step-Norm Equivalence (`Lemma \ref{lemma.delta_m_1}`) -/
+/-! ### 4. Model-Reduction vs Step-Norm Equivalence (`Lemma 4.16`) -/
 
 section StepNormEquivalence
 
 variable {n q : ℕ}
 
-/-- Explicit lower constant `ξ₃(σ, σ_W, ω, cBarSup, JSup)` in `Lemma \ref{lemma.delta_m_1}`. -/
+/-- Explicit lower constant `ξ₃(σ, σ_W, ω, cBarSup, JSup)` in `Lemma 4.16`. -/
 def xiThreeFormula (σ σW ω cBarSup JSup : ℝ) : ℝ :=
   min ((1 / 2 : ℝ) * σW) (σ * ((1 / 2 : ℝ) * min ((JSup ^ 2)⁻¹) ω) / cBarSup)
 
 theorem xiThreeFormula_def (σ σW ω cBarSup JSup : ℝ) :
     xiThreeFormula σ σW ω cBarSup JSup =
-      min ((1 / 2 : ℝ) * σW) (σ * ((1 / 2 : ℝ) * min ((JSup ^ 2)⁻¹) ω) / cBarSup) := rfl
+      min ((1 / 2 : ℝ) * σW) (σ * ((1 / 2 : ℝ) * min ((JSup ^ 2)⁻¹) ω) / cBarSup) := by rfl
 
 /-- Strict positivity of `xiThreeFormula` under positive parameters. -/
 theorem xiThreeFormula_pos {σ σW ω cBarSup JSup : ℝ} (hσ : 0 < σ) (hσW : 0 < σW) (hω : 0 < ω)
@@ -435,16 +435,16 @@ theorem xiThreeFormula_pos {σ σW ω cBarSup JSup : ℝ} (hσ : 0 < σ) (hσW :
   exact lt_min (mul_pos (by positivity) hσW) (div_pos (mul_pos hσ (mul_pos (by positivity)
     (lt_min (inv_pos.mpr (sq_pos_of_pos hJ)) hω))) hc)
 
-/-- Explicit upper constant `ξ₄(ω) = 2 max(1, ω^2)` in `Lemma \ref{lemma.delta_m_1}`. -/
+/-- Explicit upper constant `ξ₄(ω) = 2 max(1, ω^2)` in `Lemma 4.16`. -/
 def xiFourFormula (ω : ℝ) : ℝ := 2 * max 1 (ω ^ 2)
 
-theorem xiFourFormula_def (ω : ℝ) : xiFourFormula ω = 2 * max 1 (ω ^ 2) := rfl
+theorem xiFourFormula_def (ω : ℝ) : xiFourFormula ω = 2 * max 1 (ω ^ 2) := by rfl
 
 /-- Strict positivity of `xiFourFormula` for all `ω : ℝ`. -/
 theorem xiFourFormula_pos (ω : ℝ) : 0 < xiFourFormula ω := by
   rw [xiFourFormula_def]; exact mul_pos two_pos (lt_max_of_lt_left zero_lt_one)
 
-/-- `Lemma \ref{lemma.delta_m_1}` (`body.tex:806-825`): uniform equivalence between
+/-- `Lemma 4.16` (`body.tex:806-825`): uniform equivalence between
 `Δm̄_k(d̄_k, τ̄_k)`, `‖d̄_k‖^2`, and `‖ū_k‖^2` + `‖J̄_k^T c̄_k‖^2`, guarding `‖c̄_k‖ = 0` cleanly
 without division by `‖c̄_k‖`. -/
 theorem delta_m_1 {P : NlpProblem n q} {O : NoisyOracle n q} {ε : NoiseBounds} {p : AlgoParams}
@@ -486,8 +486,10 @@ theorem delta_m_1 {P : NlpProblem n q} {O : NoisyOracle n q} {ε : NoiseBounds} 
     by_cases hjt : JBarᵀ.toEuclideanLin cBar = 0
     · rw [hjt, norm_zero, zero_pow two_ne_zero, mul_zero]; exact mul_nonneg hp.sigma_pos.le hprog_nn
     · have hJ_ne : JBar ≠ 0 := fun hJ0 ↦ hjt (by rw [hJ0, Matrix.transpose_zero]; simp)
-      have hc_le : ‖cBar‖ ≤ cBarSup := (norm_add_le (P.cBarI (primalX (zSeq k)))
-        (primalS (zSeq k))).trans (add_le_add (hcI _ (hErr.iter_mem k)) (hs k))
+      have hc_le : ‖cBar‖ ≤ cBarSup := by
+        dsimp only [cBar]; rw [NlpProblem.trueBarrierCon_def]
+        exact (norm_add_le (P.cBarI (primalX (zSeq k))) (primalS (zSeq k))).trans
+          (add_le_add (hcI _ (hErr.iter_mem k)) (hs k))
       have hprod : ((1 / 2 : ℝ) * min ((JSup ^ 2)⁻¹) p.omega) * ‖JBarᵀ.toEuclideanLin cBar‖ ^ 2 ≤
           cBarSup * (‖cBar‖ - ‖cBar + JBar.toEuclideanLin (vBarSeq k)‖) :=
         calc ((1 / 2 : ℝ) * min ((JSup ^ 2)⁻¹) p.omega) * ‖JBarᵀ.toEuclideanLin cBar‖ ^ 2

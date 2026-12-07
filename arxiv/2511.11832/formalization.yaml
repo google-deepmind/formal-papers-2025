@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2511.11832"
     source_category: "arxiv"
     arxiv: "2511.11832"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     doi: "10.2140/cnt.2026.15.9"
     venue: "Comb. Number Th. 15 (2026) 9-20"
     note: "source_tarball_sha256=bb9687f3f54717291f22a5a4927d9d7b2138201ca78afd2bd1e55dac65308896"

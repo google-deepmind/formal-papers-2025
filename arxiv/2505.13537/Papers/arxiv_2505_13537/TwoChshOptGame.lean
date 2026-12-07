@@ -27,19 +27,25 @@ Formalization of `2-CHSH-OPT` from `arXiv:2505.13537v1` under standard Lean axio
 - `twoChshOptProbMatrix`, `normalizeBellMatrix`, `twoChshOptScore`, `twoChshOptBellOp`,
   `twoChshOptScore_depolarized_eq`: probability matrix, affine Bell-matrix normalization, and
   4-qubit depolarizing Bernstein decomposition.
-- `twoChshOptLPFeasible`, `twoChshOptLocalBound`, `twoChshOptMaxDetScore`,
-  `twoChshOpt_localBound_eq_max_det`, `twoChshLPWitness`: linear-program feasibility,
-  deterministic local-bound characterization, and analytical separation witness.
+- `twoChshOptLPObjective`, `twoChshOptLPFeasible`, `twoChshOptLocalBound`, `twoChshOptMaxDetScore`,
+  `twoChshOpt_localBound_eq_max_det`, `twoChshLPWitness`: linear-program objective and
+  feasibility, deterministic local-bound characterization, and analytical separation witness.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2505.13537v1`, IV.B.2, V.A, Apps. A & C):
-  `\label{def:2-chsh-opt-strategy}`, `\label{def:2-CHSH-score}`, `\label{def:2-chsh-opt-bounds}`,
-  `\label{sec:LP}`, `\label{app:2-chsh-opt-score-deriv}`, `\label{app:2chsh-opt-local-bound}`.
+- `main.tex` (`arXiv:2505.13537v1`, Secs. IV.B.1–IV.B.2, V.A, Apps. A & C):
+  - 2-CHSH-OPT Strategy, Score, and Local/Quantum Bounds (Definitions IV.37–IV.39, Eqs. (23)–(24),
+    lines 788–825).
+  - Linear Program (Sec. IV.B.2, lines 827–836), score derivation (App. A, lines 1312–1334), and
+    local-bound algorithm (App. C, Algorithm 2, lines 1384–1424).
 
 ## Formalization notes
 
-None.
+- Because the numerical LP solver's tabulated `16 × 16` Bell matrices (`Sec. IV.B.2`,
+  `main.tex:827–836`) are generated externally by Python/MATLAB scripts and omitted from `main.tex`,
+  the LP framework, affine normalization, local-bound theorem, and depolarized score decomposition
+  are formalized parametrically over arbitrary `16 × 16` real matrices `B`, paired with the
+  explicit analytical LP-feasible separation witness `twoChshLPWitness`.
 -/
 
 public section
@@ -563,6 +569,16 @@ theorem twoChshOptDetScore_apply (B : Matrix (Fin 16) (Fin 16) ℝ) (s : Fin 16 
       normalizeBellMatrix B (fin16Equiv (x, (detStrategyEquiv s).1 x))
         (fin16Equiv (y, (detStrategyEquiv s).2 y)) := by rfl
 
+/-- Linear-program objective `-∑ i j, P i j * c i j` from Sec. IV.B.2 (`main.tex:831`). -/
+noncomputable def twoChshOptLPObjective (P c : Matrix (Fin 16) (Fin 16) ℝ) : ℝ :=
+  -∑ i : Fin 16, ∑ j : Fin 16, P i j * c i j
+/-- Definitional unfolding of `twoChshOptLPObjective`. -/
+theorem twoChshOptLPObjective_def : twoChshOptLPObjective =
+    fun P c ↦ -∑ i : Fin 16, ∑ j : Fin 16, P i j * c i j := by rfl
+/-- Evaluation of `twoChshOptLPObjective` at `(P, c)`. -/
+theorem twoChshOptLPObjective_apply (P c : Matrix (Fin 16) (Fin 16) ℝ) :
+    twoChshOptLPObjective P c = -∑ i : Fin 16, ∑ j : Fin 16, P i j * c i j := by rfl
+
 /-- Linear-program feasibility predicate on `16 × 16` Bell matrices. -/
 def twoChshOptLPFeasible (c : Matrix (Fin 16) (Fin 16) ℝ) : Prop :=
   (∀ s : Fin 16 → Fin 2, 1 ≤ ∑ x : Fin 2 × Fin 2, ∑ y : Fin 2 × Fin 2,
@@ -750,7 +766,7 @@ theorem twoChshOptCorrScore_depolarized {η : ℝ} (hη0 : 0 ≤ η) (hη1 : η 
   have hρ := isDensityMatrix_reindexCStar toFin4ProdEquiv (isDensityMatrix_permute4Qubit
     ((depolarizing4Qubit η hη0 hη1).map_isDensityMatrix
       (isDensityMatrix_kron isDensityMatrix_eprState isDensityMatrix_eprState)))
-  rw [← twoChshOptCorrScore_quantumCorrelation hρ B]; congr 1
+  rw [← twoChshOptCorrScore_quantumCorrelation hρ B]; rfl
 
 /-- Explicit Pauli decomposition of `chshBellOperator optAliceSingle optBobSingle`. -/
 theorem chshBellOperator_optSingle_eq : chshBellOperator optAliceSingle optBobSingle =
@@ -876,7 +892,7 @@ theorem normalizeBellMatrix_twoChshLPWitness_apply (i j : Fin 16) :
 theorem twoChshOptCorrScore_twoChshLPWitness
     (P : Correlation (Fin 2 × Fin 2) (Fin 2 × Fin 2) (Fin 2 × Fin 2) (Fin 2 × Fin 2)) :
     twoChshOptCorrScore twoChshLPWitness P = gameScore twoChshGame P := by
-  rw [twoChshOptCorrScore_apply, gameScore_def]
+  rw [twoChshOptCorrScore_apply twoChshLPWitness P, gameScore_def twoChshGame P]
   simp_rw [twoChshGame_pi, Finset.mul_sum, normalizeBellMatrix_twoChshLPWitness_apply,
     Equiv.symm_apply_apply]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦

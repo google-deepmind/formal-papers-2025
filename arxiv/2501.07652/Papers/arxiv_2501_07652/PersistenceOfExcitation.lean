@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yahya Sattar, Yassir Jedra, Maryam Fazel,
    Sarah Dean, "Finite Sample Identification of Partially Observed Bilinear Dynamical Systems",
-   arXiv:2501.07652 (v1), https://arxiv.org/abs/2501.07652. Original paper copyright (c) 2025
+   arXiv:2501.07652 (v2), https://arxiv.org/abs/2501.07652. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import TauCeti.Probability.Independence.DisjointBlocks
 
 Formalizes Section 4.1 (Theorem 2, `thm:persistence`, `main.tex:1506-1515`), Appendix B.3
 (`main.tex:1985-2088`), Remark B.1 (`main.tex:2090-2103`), and spherical Matrix Chernoff
-persistence for Theorem 1 (`thm:main`, `main.tex:1455`) of `arXiv:2501.07652v1` under
+persistence for Theorem 1 (`thm:main`, `main.tex:1455`) of `arXiv:2501.07652v2` under
 standard Lean axioms: mod-`(L + 1)` residue blocking (`residueBlock`), fixed-vector Bernstein
 tail (`measure_sum_inner_covariateVec_sq_le`), expected trace/Markov and `ε`-net persistence
 (`measure_lambdaMin_covariateGramMatrix_ge_exact` with `32` and

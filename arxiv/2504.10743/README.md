@@ -1,5 +1,7 @@
 # Robust Gittins for Stochastic Scheduling (`arXiv:2504.10743v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of *Robust Gittins for Stochastic Scheduling* (`arXiv:2504.10743v1`) by
 Benjamin Moseley, Heather Newman, Kirk Pruhs, and Rudy Zhou. All definitions, examples,
 intermediate lemmas, propositions, theorems, and corollaries compiled in the source LaTeX (plus a

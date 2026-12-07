@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yahya Sattar, Yassir Jedra, Maryam Fazel,
    Sarah Dean, "Finite Sample Identification of Partially Observed Bilinear Dynamical Systems",
-   arXiv:2501.07652 (v1), https://arxiv.org/abs/2501.07652. Original paper copyright (c) 2025
+   arXiv:2501.07652 (v2), https://arxiv.org/abs/2501.07652. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ public import TauCeti.Analysis.Matrix.L2OpNorm
 
 This module formalizes the augmented input vectors, iterated Kronecker covariate features,
 partition blocks, finite-window representation, design matrix, and empirical covariate Gram
-matrix for partially observed bilinear dynamical systems from `arXiv:2501.07652v1`
+matrix for partially observed bilinear dynamical systems from `arXiv:2501.07652v2`
 (`eqn:util_wtil_vec`, `eqn:util_vec`, `main.tex:1405-1435`,
 `main.tex:1751-1760`, `main.tex:2092-2095`), proved under standard Lean axioms.
 

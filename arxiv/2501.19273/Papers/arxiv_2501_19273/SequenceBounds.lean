@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Millen Kanabar, Michael Gastpar, "Model
    Non-Collapse: Minimax Bounds for Recursive Discrete Distribution Estimation",
-   arXiv:2501.19273, https://arxiv.org/abs/2501.19273, DOI:
+   arXiv:2501.19273v4, https://arxiv.org/abs/2501.19273v4, DOI:
    https://doi.org/10.1109/tit.2025.3649611. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,11 +21,11 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 Real-analytic sequence inequalities, telescopic quadratic prefix bounds, finite power-sum bounds,
 and polynomial sample-schedule validity theorems (proved under standard Lean axioms) for
 multi-stage self-consuming distribution estimation
-(`self-consumption_arxiv.tex`).
+(`self-consumption_final_arxiv.tex`, `arXiv:2501.19273v4`).
 
 ## Main declarations
 
-All declarations reside in `namespace Papers.«arxiv-2501.19273»`:
+All declarations reside in `namespace Papers.arxiv_2501_19273`:
 
 * `recursiveSqrtConst`, `recursiveSqrtConst_def`: explicit constant
   $1 + \sqrt{1 + \sup_{s \ge 1} a_s / \sum_{i < s} a_i}$ governing weighted inverse square-root
@@ -58,23 +58,22 @@ All declarations reside in `namespace Papers.«arxiv-2501.19273»`:
 
 ## Source correspondence
 
-Anchored to `self-consumption_arxiv.tex`:
+Anchored to `self-consumption_final_arxiv.tex` (`arXiv:2501.19273v4`):
 
-* Lemma `\label{lem:recursive-sqrt-sum}` (lines 547–554, 672–685): `recursiveSqrtConst`,
+* Lemma 12 (lines 613–621, 738–752): `recursiveSqrtConst`,
   `recursiveSqrtConst_def`, `bddAbove_range_div_prefix_sum`, `one_le_recursiveSqrtConst`,
   `recursiveSqrtConst_le`, `sum_div_sqrt_prefix_le`, `sum_div_sqrt_prefix_le_of_nonneg`.
-* Proposition `\label{prop:non-matching}`, Part 1 and positivity setup (lines 328–340, 559–585):
+* Proposition 3, Part 1 and positivity setup (lines 388–400, 624–652):
   `sum_sq_weight_le_mul_sqrt_sum`, `pos_initial_of_tendsto_of_prefix_bound`,
   `sum_range_pos_of_tendsto_of_prefix_bound`.
-* Theorem `\label{thm:upper-bound}` schedule hypothesis & Claims `\label{ex:matching}`,
-  `\label{ex:non-matching}` (lines 179–185, 237–286): `rpow_sum_lower_bound_of_nonneg`,
+* Theorem 2 schedule hypothesis & Claims 1–2 (lines 293–346): `rpow_sum_lower_bound_of_nonneg`,
   `rpow_sum_lower_bound`, `rpow_Icc_sum_upper_bound_of_nonpos`,
   `rpow_sub_one_Icc_sum_upper_bound`, `rpow_sum_upper_bound`, `rpow_le_sum_rpow_sub`,
   `exact_schedule_valid_of_beta_le_one`, `rounded_schedule_valid_of_beta_le_one`,
   `not_exact_schedule_valid_of_beta_gt_one`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_19273
 
@@ -83,7 +82,7 @@ namespace Papers.arxiv_2501_19273
 /-- The universal constant
 $1 + \sqrt{1 + \sup_{s \ge 1} \frac{a_s}{\sum_{i=0}^{s-1} a_i}}$ bounding weighted inverse
 square-root prefix sums of a nonnegative sequence `a`. -/
-noncomputable def recursiveSqrtConst (a : ℕ → ℝ) : ℝ :=
+@[expose] noncomputable def recursiveSqrtConst (a : ℕ → ℝ) : ℝ :=
   1 + Real.sqrt (1 + ⨆ s : {s : ℕ // 1 ≤ s}, a s.1 / ∑ i ∈ Finset.range s.1, a i)
 
 /-- Explicit formula for `recursiveSqrtConst`. -/

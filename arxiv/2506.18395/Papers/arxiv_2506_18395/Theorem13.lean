@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Ziwei, Zheng Zhiyong, "The second
-   moment of Ramanujan sums", arXiv:2506.18395, https://arxiv.org/abs/2506.18395. Original paper
+   moment of Ramanujan sums", arXiv:2506.18395v3, https://arxiv.org/abs/2506.18395. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,13 +13,13 @@ module
 public import Papers.arxiv_2506_18395.MainTheorem
 
 /-!
-# Theorem 1.3, Remark K (\tilde{κ}), and arXiv v3 Bounds
+# Theorem 1.3, Remark 3.1 (\tilde{κ}), and arXiv v3 Bounds
 
 This module formalizes the refined asymptotic expansion Theorem 1.3 of Hong and Zheng's paper
 *The second moment of Ramanujan sums* (`arXiv:2506.18395v3`), including the secondary coefficient
-`kappaTilde` ($\tilde{\kappa}(x, y, c_1)$) from Remark `\ref{K}`, its specialization at
-`y = 2x²`, the arXiv v3 Theorem 1.2 error-bound formulations, and a joint non-vacuity and
-main-term non-degeneracy witness, all proved under standard Lean axioms assuming
+`kappaTilde` ($\tilde{\kappa}(x, y, c_1)$) from Remark 3.1, its specialization at
+`y = 2x²`, the `arXiv:2506.18395v3` Theorem 1.2 error-bound formulations, and a joint non-vacuity
+and main-term non-degeneracy witness, all proved under standard Lean axioms assuming
 `RiemannHypothesis`.
 
 ## Main declarations
@@ -38,7 +38,7 @@ main-term non-degeneracy witness, all proved under standard Lean axioms assuming
 - `Papers.arxiv_2506_18395.smoothedSecondMoment_two_mul_x_sq_eq_of_rh`: specialization of
   Theorem 1.3 to `y = 2x²` with error `O(x^{3 + ε})`.
 - `Papers.arxiv_2506_18395.theorem_1_2_part1_v3_of_rh`,
-  `Papers.arxiv_2506_18395.theorem_1_2_v3_of_rh`: arXiv v3 Theorem 1.2 bounds with the
+  `Papers.arxiv_2506_18395.theorem_1_2_v3_of_rh`: `arXiv:2506.18395v3` Theorem 1.2 bounds with the
   `O(y^ε x^{3 - ε} + y^{3/2 - ε} x^{1 + 2ε})` Part 1 error term.
 - `Papers.arxiv_2506_18395.theorem_1_3_nonvacuity_of_rh`: joint non-vacuity and main-term
   non-degeneracy witness for `theorem_1_3_of_rh`.
@@ -46,19 +46,18 @@ main-term non-degeneracy witness, all proved under standard Lean axioms assuming
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2506.18395v3`):
-- Section 1 (`Main result`): eq. `\eqref{y<x^2}` (line 140) and Theorem 1.3 (lines 153–160).
+- Section 1 (`Main result`): Eq. (1.6) (line 140) and Theorem 1.3 (lines 153–160).
 - Section 1 (`Comparison`): the `y = 2x²` error-term improvement to `O(x^{3 + ε})` (lines 175–181).
-- Subsection 3.3 (`\label{discussion}`): eq. (3.4) `\eqref{eq:C_3}` (line 324) and Remark `\ref{K}`
-  (lines 326–336).
+- Subsection 3.3: Eq. (3.4) (line 324) and Remark 3.1 (lines 326–336).
 
 ## Formalization notes
 
-- Remark `\ref{K}` (`main.tex:329`) writes `(x²/y)^{Im(s₁)}` omitting the imaginary unit `i` when
-  pulling `(x²/y)^{c₁}` out of `(x²/y)^{s₁}` in eq. `(3.4)` `\eqref{eq:C_3}` (`main.tex:324`);
+- Remark 3.1 (`main.tex:329`) writes `(x²/y)^{Im(s₁)}` omitting the imaginary unit `i` when
+  pulling `(x²/y)^{c₁}` out of `(x²/y)^{s₁}` in Eq. (3.4) (`main.tex:324`);
   `kappaTilde` uses the intended factor `(x²/y)^{i Im(s₁)}` so that
   `(y^{2-c₁} x^{2c₁} / ζ(2)) κ̃(x,y,c₁) = termC3Res W x y c₁`.
-- `theorem_1_2_part1_v3_of_rh` and `theorem_1_2_v3_of_rh` deduce the exact arXiv v3 Theorem 1.2
-  Part 1 bound `O(y^ε x^{3-ε} + y^{3/2-ε} x^{1+2ε})` (`main.tex:140`) from
+- `theorem_1_2_part1_v3_of_rh` and `theorem_1_2_v3_of_rh` deduce the exact `arXiv:2506.18395v3`
+  Theorem 1.2 Part 1 bound `O(y^ε x^{3-ε} + y^{3/2-ε} x^{1+2ε})` (`main.tex:140`) from
   `theorem_1_2_part1_of_rh` and `theorem_1_2_of_rh` for `1 ≤ x ≤ y`.
 -/
 

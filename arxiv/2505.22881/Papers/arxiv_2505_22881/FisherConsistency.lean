@@ -77,7 +77,7 @@ consistency results of Section 3.2 from Hyungki Im, Wyame Benslimane, and Paul G
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_22881
 
@@ -94,7 +94,7 @@ variable {p d m l : ℕ} {S C : Set (EuclideanSpace ℝ (Fin d))}
 /-- The conditional mean cost vector $\bar{\mathbf{c}} = \mathbb{E}_{\mathbf{c}}[\mathbf{c} \mid
 \mathbf{x}_0] = \int \mathbf{c}\,\mathrm{d}\mu_c(\mathbf{c})$ under a conditional cost measure
 $\mu_c$ on $\mathbb{R}^d$. -/
-noncomputable def condMeanCost (μc : Measure (EuclideanSpace ℝ (Fin d))) :
+@[expose] noncomputable def condMeanCost (μc : Measure (EuclideanSpace ℝ (Fin d))) :
     EuclideanSpace ℝ (Fin d) := ∫ c, c ∂μc
 
 /-- Definitional unfolding of `condMeanCost`. -/
@@ -110,7 +110,7 @@ theorem inner_condMeanCost_eq (μc : Measure (EuclideanSpace ℝ (Fin d)))
 
 /-- The conditional decision cost risk $R_{\mathrm{cost}}(\hat{\mathbf{c}}) :=
 \mathbb{E}_{\mathbf{c}}[\mathrm{cost}(\hat{\mathbf{c}}, \mathbf{c}; \hat{\mathcal{U}}_0)]$. -/
-noncomputable def condCostRisk
+@[expose] noncomputable def condCostRisk
     (wStar : EuclideanSpace ℝ (Fin d) → Set (EuclideanSpace ℝ (Fin m)) → EuclideanSpace ℝ (Fin d))
     (μc : Measure (EuclideanSpace ℝ (Fin d))) (cHat : EuclideanSpace ℝ (Fin d))
     (U₀ : Set (EuclideanSpace ℝ (Fin m))) : ℝ := ∫ c, costMetric wStar cHat c U₀ ∂μc
@@ -147,7 +147,7 @@ theorem condCostRisk_eq_inner_condMeanCost
 
 /-- The conditional surrogate risk $R_{\mathrm{cost}_+}(\hat{\mathbf{c}}) :=
 \mathbb{E}_{\mathbf{c}}[\mathrm{cost}_+(\hat{\mathbf{c}}, \mathbf{c}; \hat{\mathcal{U}}_0)]$. -/
-noncomputable def condCostPlusRisk (S : Set (EuclideanSpace ℝ (Fin d)))
+@[expose] noncomputable def condCostPlusRisk (S : Set (EuclideanSpace ℝ (Fin d)))
     (h : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin m) → (Fin l → ℝ))
     (wStar : EuclideanSpace ℝ (Fin d) → Set (EuclideanSpace ℝ (Fin m)) → EuclideanSpace ℝ (Fin d))
     (μc : Measure (EuclideanSpace ℝ (Fin d))) (cHat : EuclideanSpace ℝ (Fin d))
@@ -174,7 +174,7 @@ theorem condCostRisk_le_condCostPlusRisk {cHat : EuclideanSpace ℝ (Fin d)}
 
 /-- The population decision cost risk $\mathbb{E}_{(\mathbf{x}, \mathbf{c})}[\mathrm{cost}(
 f(\mathbf{x}), \mathbf{c}; \mathcal{U}(\mathbf{x}))]$ of a predictor $f$. -/
-noncomputable def popCostRisk
+@[expose] noncomputable def popCostRisk
     (wStar : EuclideanSpace ℝ (Fin d) → Set (EuclideanSpace ℝ (Fin m)) → EuclideanSpace ℝ (Fin d))
     (μx : Measure (EuclideanSpace ℝ (Fin p)))
     (κc : EuclideanSpace ℝ (Fin p) → Measure (EuclideanSpace ℝ (Fin d)))
@@ -193,7 +193,7 @@ theorem popCostRisk_def
 
 /-- The population surrogate cost+ risk $\mathbb{E}_{(\mathbf{x}, \mathbf{c})}[\mathrm{cost}_+(
 f(\mathbf{x}), \mathbf{c}; \mathcal{U}(\mathbf{x}))]$ of a predictor $f$. -/
-noncomputable def popCostPlusRisk (S : Set (EuclideanSpace ℝ (Fin d)))
+@[expose] noncomputable def popCostPlusRisk (S : Set (EuclideanSpace ℝ (Fin d)))
     (h : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin m) → (Fin l → ℝ))
     (wStar : EuclideanSpace ℝ (Fin d) → Set (EuclideanSpace ℝ (Fin m)) → EuclideanSpace ℝ (Fin d))
     (μx : Measure (EuclideanSpace ℝ (Fin p)))
@@ -215,7 +215,7 @@ theorem popCostPlusRisk_def (S : Set (EuclideanSpace ℝ (Fin d)))
 
 /-- The true conditional expectation predictor $f^*(\mathbf{x}) = \mathbb{E}[\mathbf{c} \mid
 \mathbf{x}]$. -/
-noncomputable def condMeanPredictor
+@[expose] noncomputable def condMeanPredictor
     (κc : EuclideanSpace ℝ (Fin p) → Measure (EuclideanSpace ℝ (Fin d)))
     (x : EuclideanSpace ℝ (Fin p)) : EuclideanSpace ℝ (Fin d) := condMeanCost (κc x)
 
@@ -330,7 +330,7 @@ theorem isMin_condCostRisk_of_subsingleton_subset {cStar : EuclideanSpace ℝ (F
 
 /-- Reflection $\mathbf{c} \mapsto 2\bar{\mathbf{c}} - \mathbf{c}$ across $\bar{\mathbf{c}} =
 \mathrm{condMeanCost}(\mu_c)$. -/
-noncomputable def meanReflection (μc : Measure (EuclideanSpace ℝ (Fin d)))
+@[expose] noncomputable def meanReflection (μc : Measure (EuclideanSpace ℝ (Fin d)))
     (c : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) := (2 : ℝ) • condMeanCost μc - c
 
 /-- Definitional unfolding of `meanReflection`. -/
@@ -365,7 +365,7 @@ private noncomputable def meanReflectionMeasurableEquiv
   measurable_invFun := measurable_meanReflection μc
 
 /-- Central symmetry of a conditional cost measure $\mu_c$ about its mean $\bar{\mathbf{c}}$. -/
-def IsCentrallySymmetric (μc : Measure (EuclideanSpace ℝ (Fin d))) : Prop :=
+@[expose] def IsCentrallySymmetric (μc : Measure (EuclideanSpace ℝ (Fin d))) : Prop :=
   Measure.map (meanReflection μc) μc = μc
 
 /-- Definitional unfolding of `IsCentrallySymmetric`. -/
@@ -390,7 +390,7 @@ theorem IsCentrallySymmetric.integral_comp {E : Type*} [NormedAddCommGroup E] [N
 solution at the mean cost, centrally symmetric probability distribution with integrable identity
 and positive measure on nonempty open sets, and compact convex robust feasible set with nonempty
 interior. -/
-def SatisfiesPointwiseFisherAssumption (S : Set (EuclideanSpace ℝ (Fin d)))
+@[expose] def SatisfiesPointwiseFisherAssumption (S : Set (EuclideanSpace ℝ (Fin d)))
     (h : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin m) → (Fin l → ℝ))
     (μc : Measure (EuclideanSpace ℝ (Fin d))) (U₀ : Set (EuclideanSpace ℝ (Fin m))) : Prop :=
   (optimalSolutionSet S h (condMeanCost μc) U₀).Subsingleton ∧
@@ -471,7 +471,7 @@ theorem SatisfiesPointwiseFisherAssumption.feasible_nonempty
 
 /-- Contextual Fisher consistency assumption across a context domain $\mathcal{X} \subseteq
 \mathbb{R}^p$. -/
-def SatisfiesFisherAssumption (S : Set (EuclideanSpace ℝ (Fin d)))
+@[expose] def SatisfiesFisherAssumption (S : Set (EuclideanSpace ℝ (Fin d)))
     (h : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin m) → (Fin l → ℝ))
     (X : Set (EuclideanSpace ℝ (Fin p)))
     (κc : EuclideanSpace ℝ (Fin p) → Measure (EuclideanSpace ℝ (Fin d)))
@@ -902,7 +902,7 @@ theorem fisher_consistency_population {μx : Measure (EuclideanSpace ℝ (Fin p)
 
 /-- The conditional SPO-RC risk $\mathbb{E}_{\mathbf{c}}[\ell_{\mathrm{SPO-RC}}(\hat{\mathbf{c}},
 \mathbf{c}; \hat{\mathcal{U}}_0, \mathbf{a})]$ at a realized constraint parameter $\mathbf{a}$. -/
-noncomputable def condSporcRisk (S C : Set (EuclideanSpace ℝ (Fin d)))
+@[expose] noncomputable def condSporcRisk (S C : Set (EuclideanSpace ℝ (Fin d)))
     (wStar : EuclideanSpace ℝ (Fin d) → Set (EuclideanSpace ℝ (Fin m)) → EuclideanSpace ℝ (Fin d))
     (μc : Measure (EuclideanSpace ℝ (Fin d))) (cHat : EuclideanSpace ℝ (Fin d))
     (U₀ : Set (EuclideanSpace ℝ (Fin m))) (a : EuclideanSpace ℝ (Fin m)) : ℝ :=
@@ -918,7 +918,7 @@ theorem condSporcRisk_def (S C : Set (EuclideanSpace ℝ (Fin d)))
 /-- The conditional SPO-RC+ surrogate risk
 $\mathbb{E}_{\mathbf{c}}[\ell_{\mathrm{SPO-RC+}}(\hat{\mathbf{c}}, \mathbf{c};
 \hat{\mathcal{U}}_0, \mathbf{a})]$ at a realized constraint parameter $\mathbf{a}$. -/
-noncomputable def condSporcPlusRisk (S : Set (EuclideanSpace ℝ (Fin d)))
+@[expose] noncomputable def condSporcPlusRisk (S : Set (EuclideanSpace ℝ (Fin d)))
     (h : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin m) → (Fin l → ℝ))
     (wStar : EuclideanSpace ℝ (Fin d) → Set (EuclideanSpace ℝ (Fin m)) → EuclideanSpace ℝ (Fin d))
     (μc : Measure (EuclideanSpace ℝ (Fin d))) (cHat : EuclideanSpace ℝ (Fin d))
@@ -987,7 +987,7 @@ theorem isMin_condSporcRisk_condMeanCost {a : EuclideanSpace ℝ (Fin m)} (ha : 
 /-- The importance-reweighted truncated population decision cost risk
 $\mathbb{E}_{(\mathbf{x}, \mathbf{c}) \sim \tilde{\mathcal{D}}_{\mathbf{x}, \mathbf{c}}}
 [\beta(\mathbf{x})\,\mathrm{cost}(f(\mathbf{x}), \mathbf{c}; \mathcal{U}(\mathbf{x}))]$. -/
-noncomputable def reweightedTruncatedPopCostRisk
+@[expose] noncomputable def reweightedTruncatedPopCostRisk
     (wStar : EuclideanSpace ℝ (Fin d) → Set (EuclideanSpace ℝ (Fin m)) → EuclideanSpace ℝ (Fin d))
     (μx : Measure (EuclideanSpace ℝ (Fin p)))
     (κc : EuclideanSpace ℝ (Fin p) → Measure (EuclideanSpace ℝ (Fin d)))
@@ -1016,7 +1016,7 @@ theorem reweightedTruncatedPopCostRisk_def
 /-- The importance-reweighted truncated population surrogate cost+ risk
 $\mathbb{E}_{(\mathbf{x}, \mathbf{c}) \sim \tilde{\mathcal{D}}_{\mathbf{x}, \mathbf{c}}}
 [\beta(\mathbf{x})\,\mathrm{cost}_+(f(\mathbf{x}), \mathbf{c}; \mathcal{U}(\mathbf{x}))]$. -/
-noncomputable def reweightedTruncatedPopCostPlusRisk (S : Set (EuclideanSpace ℝ (Fin d)))
+@[expose] noncomputable def reweightedTruncatedPopCostPlusRisk (S : Set (EuclideanSpace ℝ (Fin d)))
     (h : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin m) → (Fin l → ℝ))
     (wStar : EuclideanSpace ℝ (Fin d) → Set (EuclideanSpace ℝ (Fin m)) → EuclideanSpace ℝ (Fin d))
     (μx : Measure (EuclideanSpace ℝ (Fin p)))

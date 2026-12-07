@@ -1,18 +1,20 @@
 # Low Sets and Closure Properties of Counting Function Classes (`arXiv:2507.04110`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Low Sets and Closure Properties of Counting Function Classes*
 - **Author(s)**: Yaroslav Ivanashev
 - **Copyright**: Copyright © 2025 Yaroslav Ivanashev (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.04110 (`arXiv:2507.04110v1`, 2025)
+- **Source**: https://arxiv.org/abs/2507.04110 (`arXiv:2507.04110v2`, 2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This package formalizes all definitions, lemmas, propositions, theorems, and corollaries of Yaroslav Ivanashev, *"Low Sets and Closure Properties of Counting Function Classes"* (`arXiv:2507.04110v1`) in Lean 4 on top of `Mathlib` and `CslibFrontier`, verified unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
+This package formalizes all definitions, lemmas, propositions, theorems, and corollaries of Yaroslav Ivanashev, *"Low Sets and Closure Properties of Counting Function Classes"* (`arXiv:2507.04110v2`) in Lean 4 on top of `Mathlib` and `CslibFrontier`, verified unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 All complexity classes (`P`, `NP`, `coNP`, `UP`, `coUP`, `SPP`, `PP`, `C_=P`, `PH`, `Σ^P_k`, `#P`, `GapP`) reuse canonical `CslibFrontier` carriers directly, while `TotP` is defined natively via nonblocking halting branch counts on `MultiTapeCTM` (and proved equivalent to pruned binary trees) and `SpanP`, `NPSV_t`, `UPSV_t`, `Low(C)`, `Low_f(C)`, and word-valued function oracles are formalized cleanly on top of `CslibFrontier`'s polynomial-time and oracle-machine models.
 

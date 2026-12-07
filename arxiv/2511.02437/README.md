@@ -1,5 +1,7 @@
 # Asymptotic Behavior for a General Class of Spreading Models (`arXiv:2511.02437v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of K. M. D. Chan, D. T. Crommelin, and M. R. H. Mandjes, *"Asymptotic behavior for a general class of spreading models"*, `arXiv:2511.02437v1` (2025).
 
 ## Scope

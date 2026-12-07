@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abraham Khan, Chao Chen, Vishwas Rao,
    Arvind K. Saibaba, "Parametric Hierarchical Matrix Approximations to Kernel Matrices",
-   arXiv:2511.03109v1, https://arxiv.org/abs/2511.03109. Original paper copyright (c) 2025 the
+   arXiv:2511.03109v2, https://arxiv.org/abs/2511.03109. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Papers.arxiv_2511_03109.PTTK
 /-!
 # Cluster Tree Estimates and Translation-Invariant Coupling Counts
 
-Formalization of `main_draft.tex` (`arXiv:2511.03109v1`,
+Formalization of `main_draft.tex` (`arXiv:2511.03109v2`,
 *Parametric Hierarchical Matrix Approximations to Kernel Matrices*), Section 3.3, Section 5.2,
 and Section 8.5.1, under standard Lean axioms:
 
@@ -58,7 +58,7 @@ and Section 8.5.1, under standard Lean axioms:
 
 ## Source correspondence
 
-Corresponds to `main_draft.tex` (`arXiv:2511.03109v1`):
+Corresponds to `main_draft.tex` (`arXiv:2511.03109v2`):
 * Section 3.3 (line 397) and Section 8.5.1: `leafBound`, `one_le_leafBound_of_leaf_occupancy`,
   `card_dyadicNode_le`, `sum_clusterSize_eq`, `sum_leaves_clusterSize_eq`,
   `sum_clusterSize_le_logb_two_pow`, `sum_clusterSize_le_logb_two`, `card_farField_fiber_le`,
@@ -71,7 +71,7 @@ Corresponds to `main_draft.tex` (`arXiv:2511.03109v1`):
 
 ## Formalization Notes
 
-In `main_draft.tex` (`arXiv:2511.03109v1`, line 1878), the proof of `\label{lem:ct_estimates}`
+In `main_draft.tex` (`arXiv:2511.03109v2`, line 1878), the proof of `\label{lem:ct_estimates}`
 writes the intermediate inequality $2^{d(l_{\max} + 1)} \le 2 n / C_{\mathrm{leaf}}$, which does
 not hold for $d \ge 2$ since $2 n / C_{\mathrm{leaf}} = 2 \cdot 2^{d l_{\max}}$; however,
 `\label{eq:ct_sum_1}` itself holds for all $d \ge 1$ via $(2^{d(l_{\max} + 1)} - 1) / (2^d - 1)

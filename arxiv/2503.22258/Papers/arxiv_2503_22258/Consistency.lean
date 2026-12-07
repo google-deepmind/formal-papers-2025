@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andreas Habring, Alexander Falk, Martin
    Zach, Thomas Pock, "Diffusion at Absolute Zero: Langevin Sampling using Successive Moreau
-   Envelopes [journal paper]", arXiv:2503.22258, https://arxiv.org/abs/2503.22258. Original
+   Envelopes [journal paper]", arXiv:2503.22258v3, https://arxiv.org/abs/2503.22258. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,41 +28,45 @@ import TauCeti.MeasureTheory.Integral.Exp.Decay
 import TauCeti.Probability.Distributions.Gaussian.Moments
 
 /-!
-# Consistency of Diffusion at Absolute Zero (`arXiv:2503.22258`, §4.3)
+# Consistency of Diffusion at Absolute Zero (`arXiv:2503.22258v3`, §4.2)
 
-Formalizes Section 4.3 (Consistency of DAZ) and Remark 4.22 of Habring, Falk, Zach, and Pock
+Formalizes Section 4.2 (Consistency of DAZ) and Remark 4.23 of Habring, Falk, Zach, and Pock
 (*Diffusion at Absolute Zero: Langevin Sampling using Successive Moreau Envelopes*,
-`arXiv:2503.22258`):
+`arXiv:2503.22258v3`):
 
-1. **Time differentiability & Hamilton–Jacobi PDE** (`lemma:moreau_diffble`,
+1. **Time differentiability & Hamilton–Jacobi PDE** (Lemma 4.18 and Remark 4.19,
    `main.tex:853-862`, `1782-1798`): $t \mapsto M_G^t(x)$ has derivative
    $-\frac{1}{2t^2}\|x - \mathrm{prox}_{tG}(x)\|^2$ on $(0, 1/\rho_G)$ and solves
    $\partial_t M_G^t(x) + \frac{1}{2}\|\nabla M_G^t(x)\|^2 = 0$.
-2. **Time Lipschitz continuity of $M_G^t$ and $Z_t$** (`prop:Moreau_cont`,
-   `cor:cont_normalization`, `main.tex:864-899`, `1799-1811`): $|M_G^t(x) - M_G^s(x)| \le
+2. **Time Lipschitz continuity of $M_G^t$ and $Z_t$** (Proposition 4.20, Corollary 4.21,
+   `main.tex:864-899`, `1799-1811`): $|M_G^t(x) - M_G^s(x)| \le
    \frac{1}{2}\phi(\|x\|)^2 |t - s|$ and $|Z_s - Z_t| \le \frac{\mathcal{I}}{2}|s - t|$ on
    $[0, t_{\max})$.
 3. **Total-variation Lipschitz and $W_p$-Hölder continuity of $(\pi^t)_{t \in [0, t_{\max})}$**
-   (`prop:curve_lipschitz`, `main.tex:900-925`).
-4. **Gaussian case study** (Remark 4.22, `main.tex:926-934`, correcting the paper's normalization
+   (Proposition 4.22, `main.tex:900-925`). Here Mathlib's `tvDist` uses the $L^1$ / signed-measure
+   normalization $2 \sup_A |\mu(A) - \nu(A)| = \int |\mathrm{d}(\mu - \nu)|$ matching
+   `main.tex:908` (hence strictly stronger by a factor of $2$ than $\sup_A |\mu(A) - \nu(A)|$ at
+   `main.tex:246`, made explicit in `gibbsMeasure_lipschitz_event_tv`).
+4. **Gaussian case study** (Remark 4.23, `main.tex:926-934`, correcting the paper's normalization
    exponent and second-moment arithmetic for $G(x) = \|x\|^2 / 2$).
 
 ## Main declarations
 
 * `Papers.«arxiv-2503.22258».moreauEnv_hasDerivAt_time`,
-  `Papers.«arxiv-2503.22258».moreauEnv_hamilton_jacobi` (`lemma:moreau_diffble` and Remark).
-* `Papers.«arxiv-2503.22258».moreauEnv_lipschitz_time` (`prop:Moreau_cont`).
-* `Papers.«arxiv-2503.22258».gibbsNormalizer_lipschitz_time` (`cor:cont_normalization`).
+  `Papers.«arxiv-2503.22258».moreauEnv_hamilton_jacobi` (Lemma 4.18 and Remark 4.19).
+* `Papers.«arxiv-2503.22258».moreauEnv_lipschitz_time` (Proposition 4.20).
+* `Papers.«arxiv-2503.22258».gibbsNormalizer_lipschitz_time` (Corollary 4.21).
 * `Papers.«arxiv-2503.22258».gibbsMeasure_lipschitz_tvDist`,
-  `Papers.«arxiv-2503.22258».gibbsMeasure_holder_generalWassersteinDist` (`prop:curve_lipschitz`).
+  `Papers.«arxiv-2503.22258».gibbsMeasure_lipschitz_event_tv`,
+  `Papers.«arxiv-2503.22258».gibbsMeasure_holder_generalWassersteinDist` (Proposition 4.22).
 * `Papers.«arxiv-2503.22258».moreauEnv_half_norm_sq`,
   `Papers.«arxiv-2503.22258».gibbsNormalizer_half_norm_sq`,
   `Papers.«arxiv-2503.22258».phiBound_half_norm_sq`,
   `Papers.«arxiv-2503.22258».integral_phiBound_sq_half_norm_sq`,
-  `Papers.«arxiv-2503.22258».lipschitzConstant_half_norm_sq` (Remark 4.22).
+  `Papers.«arxiv-2503.22258».lipschitzConstant_half_norm_sq` (Remark 4.23).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -425,9 +429,10 @@ private lemma integral_mul_abs_dazDensity_sub_le {d : ℕ} {F G : Euc(d) → ℝ
   simp only [integral_const_mul] at hadd
   exact (integral_mono hlhs_int hrhs_int hpt).trans_eq (by simpa only [Pi.add_apply] using hadd)
 
-/-- **Total-variation Lipschitz continuity of the regularized Gibbs curve** (`prop:curve_lipschitz`
+/-- **Total-variation Lipschitz continuity of the regularized Gibbs curve** (Proposition 4.22,
 Part 1, `main.tex:900-923`): under `StandingPotential` and `RegularAssumptions`,
-`t ↦ gibbsMeasure (dazPotential F G t)` is Lipschitz on `[0, tmax)` in `tvDist` with constant
+`t ↦ gibbsMeasure (dazPotential F G t)` is Lipschitz on `[0, tmax)` in Mathlib's `tvDist`
+($2\sup_A |\mu(A) - \nu(A)| = \int |\mathrm{d}(\mu - \nu)|$, matching `main.tex:908`) with constant
 $\frac{\mathcal{I}}{2 Z_0} \left(1 + \frac{Z_{t_{\max}}}{Z_0}\right)$. -/
 theorem gibbsMeasure_lipschitz_tvDist {d : ℕ} {F G : Euc(d) → ℝ} {ρG M tmax s t : ℝ}
     (hStand : StandingPotential F G) (hAss : RegularAssumptions F G ρG M tmax)
@@ -464,6 +469,44 @@ theorem gibbsMeasure_lipschitz_tvDist {d : ℕ} {F G : Euc(d) → ℝ} {ρG M tm
   rw [← gibbsNormalizer_def (dazPotential F G tmax)]
   have hZ0_ne := (gibbsNormalizer_dazPotential_pos hStand hAss le_rfl).ne'
   field_simp
+
+/-- **Eventwise ($\sup_A$) TV Lipschitz corollary of `gibbsMeasure_lipschitz_tvDist`**: under the
+$\sup_A |\mu(A) - \nu(A)|$ normalization of `main.tex:246`, the Lipschitz constant halves to
+$\frac{1}{2} \cdot \frac{\mathcal{I}}{2 Z_0} \left(1 + \frac{Z_{t_{\max}}}{Z_0}\right)$. -/
+theorem gibbsMeasure_lipschitz_event_tv {d : ℕ} {F G : Euc(d) → ℝ} {ρG M tmax s t : ℝ}
+    (hStand : StandingPotential F G) (hAss : RegularAssumptions F G ρG M tmax)
+    (hs : s ∈ Set.Ico (0 : ℝ) tmax) (ht : t ∈ Set.Ico (0 : ℝ) tmax)
+    {A : Set (Euc(d))} (hA : MeasurableSet A) :
+    |(gibbsMeasure (dazPotential F G s)).real A - (gibbsMeasure (dazPotential F G t)).real A| ≤
+      (1 / 2 : ℝ) *
+        (((∫ x, phiBound G tmax ‖x‖ ^ 2 * Real.exp (-dazPotential F G tmax x)) /
+            (2 * gibbsNormalizer (dazPotential F G 0))) *
+          (1 + gibbsNormalizer (dazPotential F G tmax) / gibbsNormalizer (dazPotential F G 0)) *
+          |s - t|) := by
+  have hps := isProbabilityMeasure_gibbsMeasure_dazPotential hStand hAss hs.1
+  have hpt := isProbabilityMeasure_gibbsMeasure_dazPotential hStand hAss ht.1
+  set μ := gibbsMeasure (dazPotential F G s)
+  set ν := gibbsMeasure (dazPotential F G t)
+  have hle : ∀ {p q : Measure (Euc(d))} [IsProbabilityMeasure p] [IsProbabilityMeasure q],
+      p.real A - q.real A ≤ tvDist p q / 2 := fun {p q} _ _ ↦ by
+    have h_eq : etvDist p q ≤ 2 * ENNReal.ofReal (tvDist p q / 2) := le_of_eq <| by
+      calc etvDist p q = ENNReal.ofReal (tvDist p q) := (ofReal_tvDist p q).symm
+        _ = ENNReal.ofReal (2 * (tvDist p q / 2)) := by ring_nf
+        _ = 2 * ENNReal.ofReal (tvDist p q / 2) := by
+          rw [ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_ofNat]
+    have hA_le := (etvDist_le_two_mul_iff (by simp : p univ = q univ)).1 h_eq A hA
+    have hreal : p.real A ≤ q.real A + tvDist p q / 2 := by
+      have h1 := ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨measure_ne_top q A,
+        ENNReal.ofReal_ne_top⟩) hA_le
+      rwa [ENNReal.toReal_add (measure_ne_top q A) ENNReal.ofReal_ne_top,
+        ENNReal.toReal_ofReal (div_nonneg tvDist_nonneg zero_le_two)] at h1
+    linarith
+  have h1 := hle (p := μ) (q := ν)
+  have h2 := hle (p := ν) (q := μ)
+  rw [tvDist_comm] at h2
+  have htv := gibbsMeasure_lipschitz_tvDist hStand hAss hs ht
+  rw [abs_le]
+  constructor <;> linarith
 
 private lemma totalVariation_withDensity_sub_le {d : ℕ} {μ ν : Measure (Euc(d))}
     [IsFiniteMeasure μ] [IsFiniteMeasure ν] {p' q' : Euc(d) → ℝ}
@@ -712,17 +755,17 @@ theorem gibbsMeasure_holder_generalWassersteinDist {d : ℕ} {F G : Euc(d) → �
 
 end CurveContinuity
 
-/-! ### 4. Gaussian Case Study (Remark 4.22) -/
+/-! ### 4. Gaussian Case Study (Remark 4.23) -/
 
 section GaussianCaseStudy
 
-/-- Explicit Moreau envelope of $G(x) = \frac{1}{2} \|x\|^2$ for $t \ge 0$ (Remark 4.22,
+/-- Explicit Moreau envelope of $G(x) = \frac{1}{2} \|x\|^2$ for $t \ge 0$ (Remark 4.23,
 `main.tex:929`): $M_G^t(x) = \frac{\|x\|^2}{2(1+t)}$. -/
 theorem moreauEnv_half_norm_sq {d : ℕ} {t : ℝ} (ht : 0 ≤ t) (x : Euc(d)) :
     moreauEnv (fun y : Euc(d) ↦ ‖y‖ ^ 2 / 2) t x = ‖x‖ ^ 2 / (2 * (1 + t)) := by
   rw [moreauEnv_def, TauCeti.moreauEnvelope_half_norm_sq, Real.coe_toNNReal t ht]
 
-/-- Exact Gibbs normalizer for $M_G^t(x) = \frac{\|x\|^2}{2(1+t)}$ (Remark 4.22,
+/-- Exact Gibbs normalizer for $M_G^t(x) = \frac{\|x\|^2}{2(1+t)}$ (Remark 4.23,
 `main.tex:929`, correcting $(2\pi(1+t)^2)^{d/2}$ to $(2\pi(1+t))^{d/2}$):
 $Z_t = (2 \pi (1 + t))^{d / 2}$ for all $d \in \mathbb{N}$ and $t \ge 0$. -/
 theorem gibbsNormalizer_half_norm_sq {d : ℕ} {t : ℝ} (ht : 0 ≤ t) :
@@ -824,7 +867,7 @@ theorem phiBound_half_norm_sq {d : ℕ} {tmax : ℝ} (htmax : 0 < tmax) (s : ℝ
         linarith
 
 /-- Exact consistency-integral constant $\mathcal{I} = \int_{\mathbb{R}^d} \phi(\|x\|)^2
-\exp(-M_G^{t_{\max}}(x))\,\mathrm{d}x$ for $G(x) = \frac{1}{2}\|x\|^2$ (Remark 4.22,
+\exp(-M_G^{t_{\max}}(x))\,\mathrm{d}x$ for $G(x) = \frac{1}{2}\|x\|^2$ (Remark 4.23,
 `main.tex:929`, correcting $\mathcal{I} = Z_{t_{\max}}$ to $\mathcal{I} = d (1 + t_{\max})
 Z_{t_{\max}}$). -/
 theorem integral_phiBound_sq_half_norm_sq {d : ℕ} {tmax : ℝ} (htmax : 0 < tmax) :
@@ -941,7 +984,7 @@ theorem integral_phiBound_sq_half_norm_sq {d : ℕ} {tmax : ℝ} (htmax : 0 < tm
     rw [show (1 / 2 : ℝ) * (d : ℝ) = (d : ℝ) / 2 by ring]
   simp_rw [hterm_val, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_assoc]
 
-/-- Exact TV Lipschitz constant in Remark 4.22 (`main.tex:929-931`, correcting the arithmetic to
+/-- Exact TV Lipschitz constant in Remark 4.23 (`main.tex:929-931`, correcting the arithmetic to
 $\frac{d}{2}(1+t_{\max})^{d/2+1}(1+(1+t_{\max})^{d/2})$) for $F \equiv 0$,
 $G(x) = \frac{1}{2}\|x\|^2$. -/
 theorem lipschitzConstant_half_norm_sq {d : ℕ} {tmax : ℝ} (htmax : 0 < tmax) :

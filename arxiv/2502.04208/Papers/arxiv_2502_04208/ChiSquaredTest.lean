@@ -25,7 +25,7 @@ import TauCeti.MeasureTheory.Measure.PiWithDensity
 # Translation-Invariant $\chi^2$-Test for Normal Variance with Nuisance Mean
 
 This module formalizes Appendix B.1 ("Variance of interest, translation nuisance ($\chi^2$-test)",
-`\label{eq:chi-test}`) of Grünwald and Koolen (`arXiv:2502.04208v1`) under standard Lean axioms:
+`\label{eq:chi-test}`) of Grünwald and Koolen (`arXiv:2502.04208v2`) under standard Lean axioms:
 
 1. **Translation-invariant coarsening and empirical variance `Q_n`**: `diffObs`, `diffObsProcess`,
    and `chiSqStat`, proving translation invariance (`diffObs_add_const`), equivalence with
@@ -72,7 +72,7 @@ This module formalizes Appendix B.1 ("Variance of interest, translation nuisance
 
 ## Source correspondence
 
-From `arxivsubmission.tex` (`arXiv:2502.04208v1`, Appendix B.1):
+From `arxivsubmission.tex` (`arXiv:2502.04208v2`, Appendix B.1):
 
 - Coarsening `U_i = Y_i - Y_1` and statistic `Q_n = ∑_{i=1}^n U_i^2 - (1/n)(∑_{i=1}^n U_i)^2`:
   `diffObs`, `diffObs_add_const`, `chiSqStat`, `chiSqStat_diffObs_eq_sampleSumSqDev`,

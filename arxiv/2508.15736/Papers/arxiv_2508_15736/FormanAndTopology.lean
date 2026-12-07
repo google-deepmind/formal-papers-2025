@@ -21,7 +21,7 @@ public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Cone
 # Alternative Proofs of Forman's Theorems and Topology of the Space of Morse Functions
 
 Formalization of Section 5 of Chong Zheng, *Connecting Discrete Morse Functions via Birth-Death
-Transitions* (`arXiv:2508.15736v1`):
+Transitions* (`arXiv:2508.15736v2`):
 
 1. **Theorem 5.1 and Remark 5.3**:
    Composing the chain homotopy equivalences along `BirthDeathSequence.onlyBirthToBot` with

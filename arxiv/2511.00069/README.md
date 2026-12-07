@@ -1,13 +1,15 @@
 # On a Power Series Distribution with Mean Parameterization
 
-Formalization in Lean 4 (`v4.36.0`) of *On a power series distribution with mean parameterization* by Oleksandr Volkov and Nataliia Voinalovych (`arXiv:2511.00069v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 (`v4.36.0`) of *On a power series distribution with mean parameterization* by Oleksandr Volkov and Nataliia Voinalovych (`arXiv:2511.00069v2`).
 
 ## Source & Attribution
 
 - **Title**: *On a power series distribution with mean parameterization*
 - **Author(s)**: Oleksandr Volkov, Nataliia Voinalovych
 - **Copyright**: Copyright © 2025 Oleksandr Volkov, Nataliia Voinalovych (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.00069 (`arXiv:2511.00069v1`); DOI: https://doi.org/10.24144/2616-7700.2025.47(2).22-27; arXiv math.GM (2025)
+- **Source**: https://arxiv.org/abs/2511.00069 (`arXiv:2511.00069v2`); DOI: https://doi.org/10.24144/2616-7700.2025.47(2).22-27; arXiv math.GM (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md`/`formalization.yaml` files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -24,13 +26,13 @@ $$y(x) = \frac{8x(2x + 1)}{(4x + 1)^2}, \qquad x > 0,$$
 
 establish the cubic variance function $v(x) = x(2x + 1)(4x + 1)$ and mean-parameterized probability distribution on $\mathbb{N}$, derive first-order partial differential equations for the probability-, moment-, central-moment-, and cumulant-generating functions, and prove differential recurrence relations and closed-form order $2$ and $3$ formulas for raw moments, central moments, and classical cumulants.
 
-All formalizable definitions, equations, examples, and theorems in the compiled English preprint (`Volkov-Voinalovych.tex`, `arXiv:2511.00069v1`, lines 1–193; lines 194–205 contain the parallel Ukrainian abstract, and lines 206–218 are `%`-commented bibliography entries) are formalized under namespace `Papers.arxiv_2511_00069` using standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom megatheorems or conditional assumptions. Four printed formula discrepancies in `arXiv:2511.00069v1` are repaired in the main modules and documented below under `## Formalization Notes` with compiling counterexamples in [`Counterexamples.lean`](Papers/arxiv_2511_00069/Counterexamples.lean).
+All formalizable definitions, equations, examples, and theorems in the compiled English preprint (`Volkov-Voinalovych.tex`, `arXiv:2511.00069v2`, lines 1–193; lines 194–205 contain the parallel Ukrainian abstract, and lines 206–218 are `%`-commented bibliography entries) are formalized under namespace `Papers.arxiv_2511_00069` using standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom megatheorems or conditional assumptions. Four printed formula discrepancies in `arXiv:2511.00069v2` are repaired in the main modules and documented below under `## Formalization Notes` with compiling counterexamples in [`Counterexamples.lean`](Papers/arxiv_2511_00069/Counterexamples.lean).
 
 ## Module Architecture & Section Correspondence
 
 The formalization is organized into reusable library modules for univariate power series distributions and mean parameterization under namespace `ProbabilityTheory`, together with paper-specific modules under namespace `Papers.arxiv_2511_00069` re-exported by [`Papers/arxiv_2511_00069.lean`](Papers/arxiv_2511_00069/):
 
-| Topic / Compiled Source Location (`arXiv:2511.00069v1`) | Lean Module | Key Declarations |
+| Topic / Compiled Source Location (`arXiv:2511.00069v2`) | Lean Module | Key Declarations |
 | :--- | :--- | :--- |
 | General power series PMFs, scalar power series measures, analytic termwise moment series, and variance monotonicity | [`PaperLib/Probability/PowerSeriesDistribution/Basic.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Probability/Distributions/PowerSeriesDistribution/Basic.lean) | `powerSeriesSum`, `powerSeriesPMF`, `scalarPowerSeriesMeasure`, `hasFPowerSeriesOnBall_natCast_pow_mul`, `variance_natCast_scalarPowerSeriesMeasure_pos`, `strictMonoOn_powerSeriesMean` |
 | General mean domain, analytic mean inversion, variance function, generating-function PDEs, and moment/cumulant recurrences | [`PaperLib/Probability/PowerSeriesDistribution/MeanParameterization.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Probability/Distributions/PowerSeriesDistribution/MeanParameterization.lean) | `meanDomain`, `powerSeriesMeanInv`, `powerSeriesVarianceFun`, `powerSeriesPGF_pde`, `powerSeriesMGF_pde`, `powerSeriesCentralMGF_pde`, `powerSeriesCGF_pde`, `moment_natCast_meanParam_succ`, `centralMoment_natCast_meanParam_succ`, `cumulant_natCast_meanParam_succ` |
@@ -53,11 +55,11 @@ lake exe axioms --module Papers.arxiv_2511_00069
 
 ## Formalization Notes
 
-Four formula discrepancies identified in the active compiled text of `Volkov-Voinalovych.tex` (*On a power series distribution with mean parameterization*, by Oleksandr Volkov and Nataliia Voinalovych, `arXiv:2511.00069v1`) are recorded below. Each discrepancy is accompanied by compiling Lean 4 counterexamples in [`Counterexamples.lean`](Papers/arxiv_2511_00069/Counterexamples.lean) and [`Distribution.lean`](Papers/arxiv_2511_00069/Distribution.lean), together with proved repaired statements under namespace `Papers.arxiv_2511_00069`.
+Four formula discrepancies identified in the active compiled text of `Volkov-Voinalovych.tex` (*On a power series distribution with mean parameterization*, by Oleksandr Volkov and Nataliia Voinalovych, `arXiv:2511.00069v2`) are recorded below. Each discrepancy is accompanied by compiling Lean 4 counterexamples in [`Counterexamples.lean`](Papers/arxiv_2511_00069/Counterexamples.lean) and [`Distribution.lean`](Papers/arxiv_2511_00069/Distribution.lean), together with proved repaired statements under namespace `Papers.arxiv_2511_00069`.
 
 ### 1. Generating function sign in the third classical example
 
-- **Source location (`arXiv:2511.00069v1`)**: `Volkov-Voinalovych.tex`, *Theoretical foundations of the study*, third bulleted example, line 100.
+- **Source location (`arXiv:2511.00069v2`)**: `Volkov-Voinalovych.tex`, *Theoretical foundations of the study*, third bulleted example, line 100.
 - **Printed statement**: The third example writes $w(y) = (y - 1)^{-1}$ for the generating function yielding variance function $v(x) = x(1 + x)$ ($x > 0$).
 - **Discrepancy**: By Definition 1 (`Volkov-Voinalovych.tex`, lines 64–69), the Maclaurin coefficients of $w(y) = \sum_{k=0}^\infty a_k y^k$ must be nonnegative. On $(-1, 1)$, $(y - 1)^{-1} = -\sum_{k=0}^\infty y^k$ has Maclaurin coefficients $a_k = -1 < 0$ for every $k \in \mathbb{N}$ and takes strictly negative values on $(0, 1)$. The intended geometric generating function with nonnegative coefficients $a_k = 1$ is $w(y) = (1 - y)^{-1}$, which yields variance function $v(x) = x(1 + x)$ on $(0, \infty)$.
 - **Formal counterexamples and repair**:
@@ -66,7 +68,7 @@ Four formula discrepancies identified in the active compiled text of `Volkov-Voi
 
 ### 2. Denominator factorial in the Maclaurin coefficients of $(1 + \sqrt{1 - y})^{-1/2}$
 
-- **Source location (`arXiv:2511.00069v1`)**: `Volkov-Voinalovych.tex`, *Abstract* (line 45), *The main result* (lines 115 and 118), and *Ukrainian abstract* (line 199).
+- **Source location (`arXiv:2511.00069v2`)**: `Volkov-Voinalovych.tex`, *Abstract* (line 45), *The main result* (lines 115 and 118), and *Ukrainian abstract* (line 199).
 - **Printed statement**: Writes the power series expansion as
   $$w(y) = (1 + \sqrt{1 - y})^{-1/2} = \sum_{m=0}^{\infty} \frac{(4m)! \, 16^{-m}}{(2m)!(2m + 1)\sqrt{2}} y^m.$$
 - **Discrepancy**: From line 114,
@@ -80,7 +82,7 @@ Four formula discrepancies identified in the active compiled text of `Volkov-Voi
 
 ### 3. Mean-parameterized probability mass function $p(k, x)$
 
-- **Source location (`arXiv:2511.00069v1`)**: `Volkov-Voinalovych.tex`, *Abstract* (line 46), *The main result* (line 131), and *Ukrainian abstract* (line 200).
+- **Source location (`arXiv:2511.00069v2`)**: `Volkov-Voinalovych.tex`, *Abstract* (line 46), *The main result* (line 131), and *Ukrainian abstract* (line 200).
 - **Printed statement**: Prints the mean-parameterized distribution as
   $$p_{\mathrm{src}}(k, x) = \binom{4k+1}{2k} 2^{-k} x^k (2k + 1)^{k + 1/2} (4k + 1)^{-2k - 3/2}, \qquad x > 0.$$
 - **Discrepancy**: Substituting $y(x) = \frac{8x(2x+1)}{(4x+1)^2}$ and $w(y(x)) = \frac{\sqrt{4x+1}}{\sqrt{2(2x+1)}}$ into $p_k(y(x)) = \frac{a_k y(x)^k}{w(y(x))}$ gives
@@ -92,7 +94,7 @@ Four formula discrepancies identified in the active compiled text of `Volkov-Voi
 
 ### 4. Variance factor in the central moment differential recurrence
 
-- **Source location (`arXiv:2511.00069v1`)**: `Volkov-Voinalovych.tex`, *Abstract* (line 47), *Theorem*, Equation (6) (line 158), and *Ukrainian abstract* (line 202).
+- **Source location (`arXiv:2511.00069v2`)**: `Volkov-Voinalovych.tex`, *Abstract* (line 47), *Theorem*, Equation (6) (line 158), and *Ukrainian abstract* (line 202).
 - **Printed statement**: States the central moment differential recurrence as
   $$\mu_{m+1} = m\mu_{m-1} + v(x)\frac{d\mu_m}{dx}, \qquad \mu_0 = 1, \quad \mu_1 = 0.$$
 - **Discrepancy**: Differentiating Equation (3) (`Volkov-Voinalovych.tex`, line 146),

@@ -1,5 +1,7 @@
 # Integrated Take-off Management and Trajectory Optimization for Merging Control in Urban Air Mobility Corridors (`arXiv:2508.15395v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the take-off airspace design, 6-DOF-to-planar attitude reduction, double-integrator control uplift, multi-layer corridor accessibility, observation-zone conflict management, tactical merging-pair scheduling, and operational optimal-control formulations from *Integrated Take-off Management and Trajectory Optimization for Merging Control in Urban Air Mobility Corridors* (`arXiv:2508.15395v1`, submitted 2025-08-21), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

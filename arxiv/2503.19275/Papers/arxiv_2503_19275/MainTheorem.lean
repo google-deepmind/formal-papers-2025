@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 This module completes the formalization of David Whiting, *Boundary measurements of positive
 networks on a cylinder of maximal rank 2 and 3* (`arXiv:2503.19275`), uniting Sections 2–5:
 
-- **Rank 3 odd-minor characterization (`Theorem 5.8`, `\label{Thm:main_3xn}`,
+- **Rank 3 odd-minor characterization (`Theorem 5.8`,
   `Theorem 1.1(ii)`)**: `Thm_main_3xn_nonneg` and `Thm_main_3xn_iff` extend `Thm_main_3xn` from
   strictly positive `3 × 3` minors to all nonnegative odd-dimensional minors (`HasNonnegOddMinors`)
   via `cor_3x3_pos_induction`.
@@ -30,10 +30,10 @@ networks on a cylinder of maximal rank 2 and 3* (`arXiv:2503.19275`), uniting Se
   `isPosConstructibleFrom_one_of_rank_three` upgrade constructibility from `I_m` to strictly
   positive rescalings (`IsPosConstructibleFrom`), yielding explicit cylindrical networks via
   `isBoundaryMeasurementMatrix_of_isPosConstructibleFrom_one` (united with `Theorem 1.1` in
-  `Papers.«arxiv-2503.19275».BoundaryClassification`).
+  `Papers.arxiv_2503_19275.BoundaryClassification`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_19275
 

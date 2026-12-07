@@ -1,5 +1,7 @@
 # Input-Sensitive Reconfiguration of Sliding Cubes (`arXiv:2507.04170`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Hugo Akitaya, Matias Korman, and Frederick Stock,
 *"Input-Sensitive Reconfiguration of Sliding Cubes"* (`arXiv:2507.04170`), under
 `namespace Papers.arxiv_2507_04170`.
@@ -19,32 +21,10 @@ dependent downstream claims (**Lemma 6**, **Lemma 7**, and **Theorem 1**) are om
 - **Title**: *Input-Sensitive Reconfiguration of Sliding Cubes*
 - **Author(s)**: Hugo Akitaya, Matias Korman, Frederick Stock
 - **Copyright**: Copyright © 2025 Hugo Akitaya, Matias Korman, Frederick Stock (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.04170 (`arXiv:2507.04170`)
+- **Source**: https://arxiv.org/abs/2507.04170 (`arXiv:2507.04170v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-The following compiled claims from `main.tex` (`arXiv:2507.04170`)
-are refuted under all standing and local hypotheses by public `0`-`sorry` theorems on standard
-Lean axioms in `Papers/arxiv_2507_04170/Refutations.lean`:
-
-- **Lemma 3 (`lem:melt`, `main.tex:479-483`, `arXiv:2507.04170`)** — refuted by
-  `Papers.arxiv_2507_04170.lem_melt_refuted`.
-- **Lemma 4 (`lem:fix-connected`, `main.tex:598-602`, `arXiv:2507.04170`)** — refuted by
-  `Papers.arxiv_2507_04170.lem_fix_connected_refuted_line529` (Algorithm 2 line 529 /
-  `main.tex:604`), `Papers.arxiv_2507_04170.lem_fix_connected_refuted_line532` (Algorithm 2
-  line 532 / `main.tex:613`), `Papers.arxiv_2507_04170.lem_fix_connected_refuted_line534`
-  (Algorithm 2 line 534), and the parametric obstruction family
-  `Papers.arxiv_2507_04170.fix_column_obstruction_family`.
-- **Lemma 5 (unlabeled, `main.tex:633-635`, Algorithm 1 `Compactify`, `main.tex:320-342`,
-  `arXiv:2507.04170`)** — refuted by `Papers.arxiv_2507_04170.lem_compactify_refuted`.
-
-Downstream results not formalized (depend on refuted Lemma 3 (`lem:melt`), Lemma 4
-(`lem:fix-connected`), and Lemma 5 / Algorithm 1 `Compactify`): Lemma 6 (`lem:2comp`,
-`main.tex:653-656`), Lemma 7 (`lem:runtime`, `main.tex:775-778`), Theorem 1 (`thm:main`,
-`main.tex:207-210`).
 
 ## Source-to-Lean Correspondence
 
@@ -99,10 +79,12 @@ Downstream results not formalized (depend on refuted Lemma 3 (`lem:melt`), Lemma
 
 During formalization of `arXiv:2507.04170` (`main.tex`), we
 identified three compiled claims whose stated conclusions do not hold under all standing and local
-hypotheses, together with exact positive boundaries where the corresponding steps do hold:
+hypotheses (proved as public `0`-`sorry` theorems on standard Lean axioms in
+`Papers/arxiv_2507_04170/Refutations.lean`), together with exact positive boundaries where the
+corresponding steps do hold:
 
-1. **Lemma 3 (`lem:melt`, `main.tex:479-483`) — Lowering all modules in `T` without lower neighbors
-   can disconnect the configuration (`lem_melt_refuted`)**:
+1. **Lemma 3 (`lem:melt`, `main.tex:479-483`, `arXiv:2507.04170`) — Lowering all modules in `T` without lower neighbors
+   can disconnect the configuration (`Papers.arxiv_2507_04170.lem_melt_refuted`)**:
    On the 6-module configuration `configMeltC5 = {(0,0,0), (0,0,1), (0,0,2), (0,1,2), (0,2,2),
    (0,3,2)}`, the top slice `z = 2` is an extremal cluster `S = {(0,0,2), (0,1,2), (0,2,2),
    (0,3,2)}` whose non-quasi-compact modules form the connected Steiner tree `T = {(0,2,2),
@@ -114,27 +96,27 @@ hypotheses, together with exact positive boundaries where the corresponding step
    `main.tex:482`. (In the prose procedure `Lower`, leaf `(0,3,2)` is instead placed below its
    parent at `(0,2,1)` while `(0,2,2)` stays as a straggler, which leads directly into item 2a.)
 
-2. **Lemma 4 (`lem:fix-connected`, `main.tex:598-602`) — Three distinct disconnection obstructions
+2. **Lemma 4 (`lem:fix-connected`, `main.tex:598-602`, `arXiv:2507.04170`) — Three distinct disconnection obstructions
    in Algorithm 2 `Fix`, and the exact Case (iii) soundness boundary**:
-   - *Line 529 / `main.tex:604` (`lem_fix_connected_refuted_line529`)*: On `configFixLine529 =
+   - *Line 529 / `main.tex:604` (`Papers.arxiv_2507_04170.lem_fix_connected_refuted_line529`)*: On `configFixLine529 =
      {(0,0,0), (0,0,1), (0,0,2), (0,1,2), (0,2,2), (0,2,1)}` (the post-`Lower` state from
      `configMeltC5`), the root straggler `m = (0,2,2)` is fixable, has lower neighbor `(0,2,1)`,
      satisfies `m.1 = 0`, and has its `-y` neighbor `(0,1,2)` occupied. However, `m` is an
      articulation point separating `(0,2,1)` from the rest of the configuration, contradicting
      `main.tex:604` and making Algorithm 2 line 529 disconnect `(0,2,1)`.
-   - *Line 532 / `main.tex:613` (`lem_fix_connected_refuted_line532`)*: On the 8-module
+   - *Line 532 / `main.tex:613` (`Papers.arxiv_2507_04170.lem_fix_connected_refuted_line532`)*: On the 8-module
      configuration `towerConfig 2 = {(0,0,0), (0,0,1), (1,0,1), (1,1,1), (0,0,2), (1,0,2),
      (0,1,2), (1,1,2)}`, `m = (1,1,2)` satisfies `FixCaseIiiSpec` with unique closest dominated
      empty cell `p = (0,1,1)` and `q = (0,0,1)`. Although `q` is compact, `q` is articulate (it
      separates `(0,0,0)` from the rest of the configuration), contradicting the proof step at
      `main.tex:613` (`"q is a compact nonarticulate module"`); executing line 532 (`q → p`)
      disconnects `(0,0,0)`.
-   - *Line 534 (`lem_fix_connected_refuted_line534`)*: Even when `z_p = 0` and `q = (0,0,0)` is
+   - *Line 534 (`Papers.arxiv_2507_04170.lem_fix_connected_refuted_line534`)*: Even when `z_p = 0` and `q = (0,0,0)` is
      nonarticulate so line 532 succeeds, on `configFixLine534 = {(0,0,0), (1,0,0), (1,1,0),
      (0,0,1), (1,0,1), (0,1,1), (1,1,1), (0,0,2)}` (`m = (1,1,1)`, `p = (0,1,0)`, `q = (0,0,0)`),
      line 532 produces a connected configuration `C₁`, and then line 534 (`i = 1`, sliding
      `(0,0,1) → (0,0,0)`) attempts to move an articulate module and disconnects `(0,0,2)`.
-   - *Parametric obstruction (`fix_column_obstruction_family`) and exact Case (iii) boundary
+   - *Parametric obstruction (`Papers.arxiv_2507_04170.fix_column_obstruction_family`) and exact Case (iii) boundary
      (`fix_case_iii_sound_of_ge_two`)*: For every `H ≥ 3`, `towerConfig H` has every interior
      column cell `(0, 0, z)` (`1 ≤ z < H`) both compact and articulate, showing that no local
      column shift along `(0, 0, ·)` fixes Case (iii) when `m.1 = 1 ∧ m.2.1 = 1`. Conversely,
@@ -142,8 +124,8 @@ hypotheses, together with exact positive boundaries where the corresponding step
      Case (iii) (lines 532–536) is unconditionally sound: it preserves connectivity, takes
      exactly `l1Dist m p + 2` valid moves, and leaves `(p.1, p.2.1, z₀)` quasi-compact.
 
-3. **Lemma 5 (`main.tex:633-635`) / Algorithm 1 `Compactify` (`main.tex:320-342`) — Full-algorithm
-   disconnection (`lem_compactify_refuted`) and post-loop soundness (`quasiCompact_slideDown_sound`)**:
+3. **Lemma 5 (unlabeled, `main.tex:633-635`, Algorithm 1 `Compactify`, `main.tex:320-342`, `arXiv:2507.04170`) — Full-algorithm
+   disconnection (`Papers.arxiv_2507_04170.lem_compactify_refuted`) and post-loop soundness (`quasiCompact_slideDown_sound`)**:
    On the 14-module configuration `towerConfig 8`, the 6 modules `M₆ = [(0,0,8), (0,0,7), (0,0,6),
    (0,0,5), (0,0,4), (0,0,3)]` are already compact and form a verified peelable 6-musketeer
    sequence (`IsPeelableMusketeers (towerConfig 8) M₆`) directly above the extremal cluster `S₈`
@@ -153,6 +135,11 @@ hypotheses, together with exact positive boundaries where the corresponding step
    disconnects `(0,0,0)`. By contrast, `quasiCompact_slideDown_sound` confirms that Algorithm 1's
    final slide-down loop (lines 335–337, `main.tex:646-648`) is unconditionally sound on any
    connected `HasOriginCorner` configuration that is already quasi-compact above `z = 0`.
+
+Downstream results not formalized (depend on Lemma 3 (`lem:melt`), Lemma 4
+(`lem:fix-connected`), and Lemma 5 / Algorithm 1 `Compactify`): Lemma 6 (`lem:2comp`,
+`main.tex:653-656`), Lemma 7 (`lem:runtime`, `main.tex:775-778`), Theorem 1 (`thm:main`,
+`main.tex:207-210`).
 
 ## Upstream Libraries Reused
 

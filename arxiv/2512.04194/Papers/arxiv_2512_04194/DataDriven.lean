@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matisse Teuwen, Mathijs Schuurmans,
    Panagiotis Patrinos, "Probabilistic Safety under Arbitrary Disturbance Distributions using
-   Piecewise-Affine Control Barrier Functions", arXiv:2512.04194,
+   Piecewise-Affine Control Barrier Functions", arXiv:2512.04194v1,
    https://arxiv.org/abs/2512.04194. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Probability.Quantile.Map
 /-!
 # Data-Driven High-Confidence Probabilistic Safety for Piecewise-Affine CBFs
 
-This module formalizes Section 4 of Teuwen, Schuurmans, and Patrinos (`arXiv:2512.04194`),
+This module formalizes Section 4 of Teuwen, Schuurmans, and Patrinos (`arXiv:2512.04194v1`),
 extending quantile-based piecewise-affine control barrier function (pCBF) verification to unknown
 disturbance distributions using finite-sample order-statistic quantile estimators.
 
@@ -41,7 +41,7 @@ disturbance distributions using finite-sample order-statistic quantile estimator
   empirical-quantile linear constraints on `supp(Pξ^D)` makes `B.barrier` a `(δ, γ)`-pCBF.
 * `exitProb_le_of_dataDriven_uniform`, `exitProb_le_of_dataDriven_finite_safeSet`,
   `annealed_exitProb_le_of_indep_datasets`: three sharp finite-horizon data-driven exit
-  probability bounds repairing Proposition 4 (`prop:dd-guarantee-general`).
+  probability bounds repairing Proposition 4.2 (`prop:dd-guarantee-general`).
 * `exitProb_le_of_dataDriven_indep`: improved state-independent disturbance guarantee
   (`g(x, ξ) = ξ`) requiring only confidence level `γ = γ_tilde` without horizon scaling `1 / N`.
 * `nonvacuity_dataDriven_1D`: concrete 1D non-Dirac stochastic witness satisfying all hypotheses
@@ -50,23 +50,23 @@ disturbance distributions using finite-sample order-statistic quantile estimator
 ## Source correspondence
 
 * Equation (17) (`eq:def-Zij`): `PiecewiseAffineBarrier.empSample`.
-* Lemma 3 (`lem:quantile-bound`): `Statistics.orderStatistic_quantile_confidence` in
+* Lemma 4.1 (`lem:quantile-bound`): `Statistics.orderStatistic_quantile_confidence` in
   `PaperLib.Statistics.Nonparametric.QuantileConfidence`.
-* Proposition 3 (`prop:data-driven-ij`): `dataDriven_quantile_confidence`.
-* Lemma 4 (`cor:conditions-dd`): `isHighConfProbCBF_of_dataDriven`.
-* Proposition 4 (`prop:dd-guarantee-general`, repaired): `exitProb_le_of_dataDriven_uniform`,
+* Proposition 4.1 (`prop:data-driven-ij`): `dataDriven_quantile_confidence`.
+* Lemma 4.2 (`cor:conditions-dd`): `isHighConfProbCBF_of_dataDriven`.
+* Proposition 4.2 (`prop:dd-guarantee-general`, repaired): `exitProb_le_of_dataDriven_uniform`,
   `exitProb_le_of_dataDriven_finite_safeSet`, and `annealed_exitProb_le_of_indep_datasets`.
-* Proposition 5 (`prop:data-driven-ij-indep`): `exitProb_le_of_dataDriven_indep`.
+* Proposition 4.3 (`prop:data-driven-ij-indep`): `exitProb_le_of_dataDriven_indep`.
 
 ## Formalization notes
 
-* In Proposition 4 (`prop:dd-guarantee-general`) of `arXiv:2512.04194`, the pointwise `(δ, γ)`-pCBF
-  guarantee at `γ ≤ γ_tilde / N` is claimed to imply `Pξ^D {P_N(x; κ_D) ≤ ε} ≥ 1 - γ_tilde`
-  when a single dataset `D` is reused across all steps on an uncountable state space `S`. This
-  fails when the state-dependent disturbance `g(x, ξ)` couples visited states `x_k` to `D`
-  (disproved in `erratum_dd_guarantee_general_counterexample`). The three sharp repairs
-  (`exitProb_le_of_dataDriven_uniform` for simultaneous uniform events on `S`,
-  `exitProb_le_of_dataDriven_finite_safeSet` for finite safe sets satisfying
+* In Proposition 4.2 (`prop:dd-guarantee-general`) of `arXiv:2512.04194v1`, the pointwise
+  `(δ, γ)`-pCBF guarantee at `γ ≤ γ_tilde / N` is claimed to imply
+  `Pξ^D {P_N(x; κ_D) ≤ ε} ≥ 1 - γ_tilde` when a single dataset `D` is reused across all steps on
+  an uncountable state space `S`. This fails when the state-dependent disturbance `g(x, ξ)` couples
+  visited states `x_k` to `D` (disproved in `erratum_dd_guarantee_general_counterexample`).
+  The three sharp repairs (`exitProb_le_of_dataDriven_uniform` for simultaneous uniform events
+  on `S`, `exitProb_le_of_dataDriven_finite_safeSet` for finite safe sets satisfying
   `(Sfin.card : ℝ) * γ ≤ γ_tilde`, and `annealed_exitProb_le_of_indep_datasets` for independent
   per-step datasets `D_0, ..., D_{N-1}`) recover valid finite-horizon guarantees.
 -/
@@ -88,7 +88,6 @@ variable {n d m nXi D : ℕ} {p : Fin d → ℕ}
 def totalFacets (p : Fin d → ℕ) : ℕ :=
   ∑ i : Fin d, p i
 
-@[simp]
 theorem totalFacets_def (p : Fin d → ℕ) :
     totalFacets p = ∑ i : Fin d, p i := by
   rfl
@@ -114,7 +113,6 @@ def PiecewiseAffineBarrier.empSample (B : PiecewiseAffineBarrier n d p)
     (𝒟 : Dataset D nXi) : Fin D → ℝ :=
   fun t ↦ ⟪B.c i j, g x (𝒟 t)⟫_ℝ
 
-@[simp]
 theorem PiecewiseAffineBarrier.empSample_def (B : PiecewiseAffineBarrier n d p)
     (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin nXi) → EuclideanSpace ℝ (Fin n))
     (i : Fin d) (j : Fin (p i)) (x : EuclideanSpace ℝ (Fin n))
@@ -122,7 +120,6 @@ theorem PiecewiseAffineBarrier.empSample_def (B : PiecewiseAffineBarrier n d p)
     B.empSample g i j x 𝒟 = fun t ↦ ⟪B.c i j, g x (𝒟 t)⟫_ℝ := by
   rfl
 
-@[simp]
 theorem PiecewiseAffineBarrier.empSample_apply (B : PiecewiseAffineBarrier n d p)
     (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin nXi) → EuclideanSpace ℝ (Fin n))
     (i : Fin d) (j : Fin (p i)) (x : EuclideanSpace ℝ (Fin n))
@@ -154,7 +151,6 @@ def PiecewiseAffineBarrier.empQuantile (B : PiecewiseAffineBarrier n d p)
     ⟨Statistics.binomialQuantileNat D (δi i) (γ / totalFacets p) - 1, hτ⟩
     (B.empSample g i j x 𝒟)
 
-@[simp]
 theorem PiecewiseAffineBarrier.empQuantile_def (B : PiecewiseAffineBarrier n d p)
     (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin nXi) → EuclideanSpace ℝ (Fin n))
     (δi : Fin d → ℝ) (γ : ℝ)
@@ -364,7 +360,7 @@ section DataDrivenExitBounds
 
 variable {n d m nXi D : ℕ} {p : Fin d → ℕ}
 
-/-- **Uniform-event repair of Proposition 4 (`prop:dd-guarantee-general`).**
+/-- **Uniform-event repair of Proposition 4.2 (`prop:dd-guarantee-general`).**
 If there is an event `E ⊆ supp(Pξ^D)` of probability at least `1 - γ_tilde` on which the
 empirical quantiles lower-bound the population quantiles simultaneously for all safe states
 `x ∈ B.safeSet` and facets `(i, j)`, then `P_N(x₀; κ_𝒟) ≤ ε` holds with probability at least
@@ -383,7 +379,7 @@ theorem exitProb_le_of_dataDriven_uniform [NeZero d] [∀ i, NeZero (p i)]
     (hf : Measurable (Function.uncurry f))
     (hg : Measurable (Function.uncurry g))
     (U : Set (EuclideanSpace ℝ (Fin m)))
-    (N : ℕ) (hN : 0 < N) {ε γ_tilde γ δ α : ℝ}
+    (N : ℕ) {ε γ_tilde γ δ α : ℝ}
     (hε : ε ∈ Set.Ioo (0 : ℝ) 1)
     (hδ : δ ∈ Set.Ioo (0 : ℝ) 1) (hγ : γ ∈ Set.Ioo (0 : ℝ) 1)
     (hα : α ∈ Set.Icc (0 : ℝ) 1)
@@ -412,21 +408,24 @@ theorem exitProb_le_of_dataDriven_uniform [NeZero d] [∀ i, NeZero (p i)]
   have hsub : E ⊆ {𝒟 | exitProbConst P f g ξ B.safeSet N x₀ (κ 𝒟) ≤ ε} := by
     intro 𝒟 h𝒟E
     obtain ⟨h𝒟_supp, h𝒟_q⟩ := hE_unif 𝒟 h𝒟E
-    have hquant : ∀ k < N, ∀ x ∈ B.safeSet, ∀ i : Fin d, ∃ j : Fin (p i),
-        -(Pξ.map (fun w ↦ ⟪B.c i j, g x w⟫_ℝ)).quantile (δi i) ≤
-          ⟪B.c i j, f x ((fun _ ↦ κ 𝒟) k x)⟫_ℝ - B.bTilde α i j x := by
-      intro _ _ x hx i
+    have hquant : ∀ k < N, ∀ x ∈ B.safeSet,
+        ∃ δi' : Fin d → ℝ, (∀ i, δi' i ∈ Set.Ioo (0 : ℝ) 1) ∧ ∑ i : Fin d, δi' i ≤ δ ∧
+          ∀ i : Fin d, ∃ j : Fin (p i),
+            -(Pξ.map (fun w ↦ ⟪B.c i j, g x w⟫_ℝ)).quantile (δi' i) ≤
+              ⟪B.c i j, f x ((fun _ ↦ κ 𝒟) k x)⟫_ℝ - B.bTilde α i j x := by
+      intro _ _ x hx
+      refine ⟨δi, hδi, hδ_sum, fun i ↦ ?_⟩
       obtain ⟨j, hj⟩ := hcond 𝒟 h𝒟_supp x hx i
       exact ⟨j, by linarith [h𝒟_q x hx i j]⟩
-    have hmain := isProbCBF_and_exitProb_le ℱ hξ_meas hξ_indep hξ_law B hf hg U N hN
-      hε hδ hα hδ_le δi hδi hδ_sum (fun _ ↦ κ 𝒟) (fun _ ↦ hκ_meas 𝒟 h𝒟_supp)
+    have hmain := isProbCBF_and_exitProb_le ℱ hξ_meas hξ_indep hξ_law B hf hg U N
+      hε hδ hα hδ_le (fun _ ↦ κ 𝒟) (fun _ ↦ hκ_meas 𝒟 h𝒟_supp)
       (fun _ _ x hx ↦ hκ_U 𝒟 h𝒟_supp x hx) hquant
     rw [Set.mem_ofPred_eq, exitProbConst_def]
     exact hmain.2 x₀ hx₀
   exact hE_prob.trans
     (ENNReal.toReal_mono (measure_ne_top (datasetMeasure Pξ D) _) (measure_mono hsub))
 
-/-- **Finite safe-set repair of Proposition 4 (`prop:dd-guarantee-general`).**
+/-- **Finite safe-set repair of Proposition 4.2 (`prop:dd-guarantee-general`).**
 When the safe set `B.safeSet` is contained in a finite set `Sfin` with
 `(Sfin.card : ℝ) * γ ≤ γ_tilde` (in particular, when `Sfin.card ≤ N` and `γ ≤ γ_tilde / N`),
 taking a union bound over `Sfin` guarantees `P_N(x₀; κ_𝒟) ≤ ε` with `Pξ^D`-probability at least
@@ -445,7 +444,7 @@ theorem exitProb_le_of_dataDriven_finite_safeSet [NeZero d] [∀ i, NeZero (p i)
     (hf : Measurable (Function.uncurry f))
     (hg : Measurable (Function.uncurry g))
     (U : Set (EuclideanSpace ℝ (Fin m)))
-    (N : ℕ) (hN : 0 < N) {ε γ_tilde γ δ α : ℝ}
+    (N : ℕ) {ε γ_tilde γ δ α : ℝ}
     (hε : ε ∈ Set.Ioo (0 : ℝ) 1)
     (hδ : δ ∈ Set.Ioo (0 : ℝ) 1) (hγ : γ ∈ Set.Ioo (0 : ℝ) 1)
     (hα : α ∈ Set.Icc (0 : ℝ) 1)
@@ -522,14 +521,14 @@ theorem exitProb_le_of_dataDriven_finite_safeSet [NeZero d] [∀ i, NeZero (p i)
     refine hEraw_prob.trans ?_
     rw [measureReal_def, ← hdiff, ← measureReal_def]
     exact ENNReal.toReal_mono (measure_ne_top (datasetMeasure Pξ D) _) (measure_mono hsub)
-  refine exitProb_le_of_dataDriven_uniform ℱ hξ_meas hξ_indep hξ_law B hf hg U N hN
+  refine exitProb_le_of_dataDriven_uniform ℱ hξ_meas hξ_indep hξ_law B hf hg U N
     hε hδ hγ hα hδ_le δi hδi hδ_sum hD κ hκ_meas hκ_U hcond E hE_prob ?_
   intro 𝒟 ⟨h𝒟_supp, h𝒟_inter⟩
   refine ⟨h𝒟_supp, fun x hx i j ↦ ?_⟩
   have hmem := (Set.mem_iInter₂.mp h𝒟_inter) x (hSfin hx)
   exact hmem i j
 
-/-- **Independent per-step datasets repair of Proposition 4 (`prop:dd-guarantee-general`).**
+/-- **Independent per-step datasets repair of Proposition 4.2 (`prop:dd-guarantee-general`).**
 When fresh independent datasets `𝒟_k ~ Pξ^D` are drawn at each step `k` independently of the
 history `ℱ k` and of the step disturbance `ξ_k ~ Pξ`, with `δ ≤ 1 - (1 - ε) ^ (1 / N)` and
 `γ ≤ γ_tilde / N`, the joint `N`-step exit probability satisfies
@@ -551,7 +550,7 @@ theorem annealed_exitProb_le_of_indep_datasets [NeZero d] [∀ i, NeZero (p i)]
     {g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin nXi) → EuclideanSpace ℝ (Fin n)}
     (hf : Measurable (Function.uncurry f))
     (hg : Measurable (Function.uncurry g))
-    (N : ℕ) (hN : 0 < N) {ε γ_tilde γ δ α : ℝ}
+    (N : ℕ) {ε γ_tilde γ δ α : ℝ}
     (hε : ε ∈ Set.Ioo (0 : ℝ) 1)
     (hγ_tilde : γ_tilde ∈ Set.Ioo (0 : ℝ) 1)
     (hδ : δ ∈ Set.Ioo (0 : ℝ) 1) (hγ : γ ∈ Set.Ioo (0 : ℝ) 1)
@@ -571,6 +570,12 @@ theorem annealed_exitProb_le_of_indep_datasets [NeZero d] [∀ i, NeZero (p i)]
         x₀ (fun k ω ↦ (𝒟 k ω, ξ k ω)) k ω ∉ B.safeSet} ≤
       1 - ((1 - δ) * (1 - γ)) ^ N ∧
     1 - ((1 - δ) * (1 - γ)) ^ N ≤ ε + γ_tilde := by
+  have hN : 0 < N := by
+    by_contra hN0
+    have hN_eq : N = 0 := Nat.eq_zero_of_not_pos hN0
+    subst hN_eq
+    simp only [Nat.cast_zero, inv_zero, Real.rpow_zero, sub_self] at hδ_le
+    linarith [hδ.1]
   have : IsProbabilityMeasure (datasetMeasure Pξ D) :=
     isProbabilityMeasure_datasetMeasure Pξ D
   let F : ℕ → EuclideanSpace ℝ (Fin n) → (Dataset D nXi × EuclideanSpace ℝ (Fin nXi)) →
@@ -714,7 +719,7 @@ theorem exitProb_le_of_dataDriven_indep [NeZero d] [∀ i, NeZero (p i)]
     {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n)}
     (hf : Measurable (Function.uncurry f))
     (U : Set (EuclideanSpace ℝ (Fin m)))
-    (N : ℕ) (hN : 0 < N) {ε γ_tilde δ α : ℝ}
+    (N : ℕ) {ε γ_tilde δ α : ℝ}
     (hε : ε ∈ Set.Ioo (0 : ℝ) 1)
     (hγ_tilde : γ_tilde ∈ Set.Ioo (0 : ℝ) 1)
     (hδ : δ ∈ Set.Ioo (0 : ℝ) 1)
@@ -744,7 +749,7 @@ theorem exitProb_le_of_dataDriven_indep [NeZero d] [∀ i, NeZero (p i)]
         (Pξ.map (fun w ↦ ⟪B.c i j, gIndep 0 w⟫_ℝ)).quantile (δi i)}
   have hE0_prob : 1 - γ_tilde ≤ (datasetMeasure Pξ D).real E0 :=
     dataDriven_quantile_confidence_support Pξ B gIndep 0 measurable_id hγ_tilde δi hδi hD
-  refine exitProb_le_of_dataDriven_uniform ℱ hξ_meas hξ_indep hξ_law B hf hgIndep U N hN
+  refine exitProb_le_of_dataDriven_uniform ℱ hξ_meas hξ_indep hξ_law B hf hgIndep U N
     hε hδ hγ_tilde hα hδ_le δi hδi hδ_sum hD κ hκ_meas hκ_U hcond E0 hE0_prob ?_
   intro 𝒟 ⟨h𝒟_supp, h𝒟_q⟩
   refine ⟨h𝒟_supp, fun x _ i j ↦ ?_⟩
@@ -892,14 +897,14 @@ theorem nonvacuity_dataDriven_1D :
     rw [hinner, hb]
     linarith
   have hmain := exitProb_le_of_dataDriven_indep ℱ hξ_meas hξ_indep hξ_law B hf
-    (Set.univ : Set (EuclideanSpace ℝ (Fin 1))) 2 (by norm_num)
+    (Set.univ : Set (EuclideanSpace ℝ (Fin 1))) 2
     hε hγ_tilde hδ hα hδ_le δi hδi hδ_sum hD κ hκ_meas hκ_U hcond
   have h0_safe : (0 : EuclideanSpace ℝ (Fin 1)) ∈ B.safeSet := by
     rw [B.mem_safeSet_iff, B.barrier_def, Finset.le_inf'_iff]
     intro i _
     rw [B.polyBarrier_def, Finset.le_sup'_iff]
     refine ⟨⟨0, by decide⟩, Finset.mem_univ _, ?_⟩
-    simp [B]
+    simp [B, PiecewiseAffineBarrier.facetVal_def]
   exact ⟨p, hp, by ext i; fin_cases i; rfl, B, Pξ, hPξ, f, κ, h0_safe, hmain 0 h0_safe⟩
 
 end DataDrivenNonVacuity

@@ -362,7 +362,7 @@ lemma DirectedWalk.unboundedBridgeGF_def (W : DirectedWalk) (z : ℂ) :
 
 lemma DirectedWalk.evalP_ofReal (W : DirectedWalk) (u : ℝ) :
     W.evalP (u : ℂ) = (W.evalPReal u : ℂ) := by
-  simp [evalP, evalPReal]
+  simp [W.evalP_def, W.evalPReal_def]
 
 lemma DirectedWalk.derivP_ofReal (W : DirectedWalk) (u : ℝ) :
     W.derivP (u : ℂ) = (W.derivPReal u : ℂ) := by

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiuyuan Cheng, Zheng Dong, Yao Xie, "Deep
-   spatio-temporal point processes: Advances and new directions", arXiv:2504.06364 (v1),
-   https://arxiv.org/abs/2504.06364v1. Original paper copyright (c) 2025 the author(s), licensed
+   spatio-temporal point processes: Advances and new directions", arXiv:2504.06364 (v2),
+   https://arxiv.org/abs/2504.06364v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,15 +25,15 @@ import Mathlib.Tactic.Ring
 /-!
 # Discrete Space-Time Bernoulli Time Series and Granger Causality
 
-Formalizes Section 3.7 (`\eqref{bern_model}`, lines 480–488) of Cheng, Dong, and Xie, *Deep
-Spatio-temporal Point Processes: Advances and New Directions* (`arXiv:2504.06364v1`):
+Formalizes Section 3.7 (Eq. (8), lines 480–488) of Cheng, Dong, and Xie, *Deep
+Spatio-temporal Point Processes: Advances and New Directions* (`arXiv:2504.06364v2`):
 
 1. **Binary space-time event history and Bernoulli autoregressive conditional probability**:
    - `IsBinaryHistory`: $\omega_{jk} \in \{0, 1\}$ over discrete times $j \in \mathbb{Z}$ and
      spatial locations $k \in \mathrm{Fin}\,K$.
    - `bernConditionalProb`:
      $\mathbb{P}\{\omega_{jk} = 1 \mid \mathcal{H}_j\} = \beta_0 + \sum_{\ell=1}^K \sum_{1 \le i
-     \le d} \beta_{k\ell i} \omega_{j-i,\ell}$ (`\eqref{bern_model}`).
+     \le d} \beta_{k\ell i} \omega_{j-i,\ell}$ (Eq. (8)).
 2. **Exact feasibility domain characterization**:
    - `IsFeasibleBernoulliParam`: $\beta_0 + \sum_{\ell,i} \min(\beta_{k\ell i}, 0) \ge 0$ and
      $\beta_0 + \sum_{\ell,i} \max(\beta_{k\ell i}, 0) \le 1$ for every $k$.
@@ -63,15 +63,15 @@ Spatio-temporal Point Processes: Advances and New Directions* (`arXiv:2504.06364
 
 ## Source correspondence
 
-- `final.tex` (`arXiv:2504.06364v1`):
-  - Section 3.7 (`\eqref{bern_model}`, lines 480–488).
+- `final.tex` (`arXiv:2504.06364v2`):
+  - Section 3.7 (Eq. (8), lines 480–488).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -89,8 +89,8 @@ def IsBinaryHistory {K : ℕ} (ω : ℤ → Fin K → ℝ) : Prop :=
 /-- Definitional characterization of `IsBinaryHistory`. -/
 @[simp, grind =]
 theorem isBinaryHistory_iff {K : ℕ} {ω : ℤ → Fin K → ℝ} :
-    IsBinaryHistory ω ↔ ∀ j : ℤ, ∀ k : Fin K, ω j k = 0 ∨ ω j k = 1 :=
-  Iff.rfl
+    IsBinaryHistory ω ↔ ∀ j : ℤ, ∀ k : Fin K, ω j k = 0 ∨ ω j k = 1 := by
+  exact Iff.rfl
 
 /-- Every entry of a binary history is nonnegative. -/
 theorem IsBinaryHistory.nonneg {K : ℕ} {ω : ℤ → Fin K → ℝ} (hω : IsBinaryHistory ω)
@@ -118,7 +118,7 @@ def bernConditionalProb {K d : ℕ} (β₀ : ℝ) (β : Fin K → Fin K → Fin 
 theorem bernConditionalProb_def {K d : ℕ} (β₀ : ℝ) (β : Fin K → Fin K → Fin d → ℝ)
     (ω : ℤ → Fin K → ℝ) :
     bernConditionalProb β₀ β ω = fun j k ↦
-      β₀ + ∑ l : Fin K, ∑ i : Fin d, β k l i * ω (j - ((i : ℕ) + 1 : ℤ)) l :=
+      β₀ + ∑ l : Fin K, ∑ i : Fin d, β k l i * ω (j - ((i : ℕ) + 1 : ℤ)) l := by
   rfl
 
 /-- Pointwise evaluation of `bernConditionalProb`. -/
@@ -126,10 +126,10 @@ theorem bernConditionalProb_def {K d : ℕ} (β₀ : ℝ) (β : Fin K → Fin K 
 theorem bernConditionalProb_apply {K d : ℕ} (β₀ : ℝ) (β : Fin K → Fin K → Fin d → ℝ)
     (ω : ℤ → Fin K → ℝ) (j : ℤ) (k : Fin K) :
     bernConditionalProb β₀ β ω j k =
-      β₀ + ∑ l : Fin K, ∑ i : Fin d, β k l i * ω (j - ((i : ℕ) + 1 : ℤ)) l :=
+      β₀ + ∑ l : Fin K, ∑ i : Fin d, β k l i * ω (j - ((i : ℕ) + 1 : ℤ)) l := by
   rfl
 
-/-- Discrete kernel interpretation of `\eqref{bern_model}`: when $\omega$ is a binary history,
+/-- Discrete kernel interpretation of Eq. (8): when $\omega$ is a binary history,
 `bernConditionalProb` equals baseline $\beta_0$ plus a sum over activated historical events
 `ω (j - (i + 1)) l = 1` weighted by the discretized kernel coefficients `β k l i`. -/
 theorem bernConditionalProb_eq_active_kernel_sum {K d : ℕ} (β₀ : ℝ)

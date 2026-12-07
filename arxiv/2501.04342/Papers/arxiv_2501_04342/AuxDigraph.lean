@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Attila Joó, "Hindrance from a wasteful
-   common independent set", arXiv:2501.04342v1, https://arxiv.org/abs/2501.04342v1. Original
+   common independent set", arXiv:2501.04342v3, https://arxiv.org/abs/2501.04342v3. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic.TautoSet
 
 This module formalizes Section 2.2 (`Digraphs`) and Claims 3.6–3.7 of Section 3.3
 (`A new auxiliary digraph`) of Attila Joó, *Hindrance from a wasteful common independent set*
-(`arXiv:2501.04342v1`):
+(`arXiv:2501.04342v3`):
 
 * **Auxiliary digraphs**: `auxDigraph`, `revDigraph`, `pairDigraph`, `outNeighbors`,
   `inNeighbors`, `induceDigraph`, and local finiteness of fundamental-circuit neighborhoods
@@ -71,7 +71,7 @@ This module formalizes Section 2.2 (`Digraphs`) and Claims 3.6–3.7 of Section 
 
 ## Formalization Notes
 
-* Claim 3.6 (`\label{clm: base exchange path}`, `arXiv:2501.04342v1`, `quasi_hindrance.tex:536`):
+* Claim 3.6 (`\label{clm: base exchange path}`, `arXiv:2501.04342v3`, `quasi_hindrance.tex:536`):
   The parenthetical remark says "(applying $D(B_N)$ instead of $D(B_M)$)", whereas its proof
   (`quasi_hindrance.tex:546`), Section 3.3 (`quasi_hindrance.tex:522-523`), and Claims
   4.14/4.17 require applying $D^{-1}(B_N)$ (adding heads and deleting tails along

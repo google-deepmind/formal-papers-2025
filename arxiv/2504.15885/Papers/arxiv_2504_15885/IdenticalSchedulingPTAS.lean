@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Koppány István Encz, Monaldo Mastrolilli,
    Eleonora Vercesi, "Branch-and-Bound Algorithms as Polynomial-time Approximation Schemes",
-   arXiv:2504.15885 (v1), https://arxiv.org/abs/2504.15885. Original paper copyright (c) 2026
+   arXiv:2504.15885 (v3), https://arxiv.org/abs/2504.15885. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # Identical Machine Scheduling PTAS (`A^{eq-prof}_ε`)
 
 Formalization in Lean with standard axioms of the identical-machine equivalence branch-and-bound
-PTAS (`arXiv:2504.15885v1`, Section 5): the big-job cardinality bound `d ≤ 2m / ε`, the
+PTAS (`arXiv:2504.15885v3`, Section 5): the big-job cardinality bound `d ≤ 2m / ε`, the
 `O(m^{f(ε)} / ε)` node-count bound of Theorem 4, the repaired optimal-shadow
 invariant `exists_eqProf_shadow_along_opt` for Lemma 11, the `(1 + ε)^2`-
 approximation guarantee of Theorem 4, and a non-degenerate benchmark witness. The rescaled literal

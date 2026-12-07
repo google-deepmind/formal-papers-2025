@@ -511,7 +511,9 @@ theorem rrefFreeVec_apply {F : Type*} [Field F] {R C : ℕ}
       | none => 0) := rfl
 
 theorem rrefFreeVec_self {F : Type*} [Field F] {R C : ℕ} (st : RrefState F R C) (cStar : Fin C) :
-    rrefFreeVec st cStar cStar = 1 := by simp [rrefFreeVec]
+    rrefFreeVec st cStar cStar = 1 := by
+  rw [rrefFreeVec_apply st]
+  simp
 
 theorem rrefFreeVec_other_free {F : Type*} [Field F] {R C : ℕ} {st : RrefState F R C}
     {c₁ c₂ : Fin C} (hne : c₂ ≠ c₁) (hfree : c₂ ∉ st.pivots.map Prod.snd) :

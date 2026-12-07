@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaetano Agazzotti, Jean-Philippe Aguilar,
    "Fast and explicit European option pricing under tempered stable processes", arXiv:2510.01211
-   (v1), https://arxiv.org/abs/2510.01211. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2510.01211. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ import TauCeti.Analysis.Contour.WorkedExamples.HalfDisc.SineIntegral
 # Appendix D: Change of Numéraire and Gil–Peláez Inversion Formula
 
 Formalization of Appendix D (`sections/10_appendix.tex`, lines 401–432) of Agazzotti and
-Aguilar (`arXiv:2510.01211v1`) under standard Lean axioms:
+Aguilar (`arXiv:2510.01211v2`) under standard Lean axioms:
 
 - `tiltedMeasure`, `isProbabilityMeasure_tiltedMeasure`, `tiltedMeasure_tsMeasure_eq`: Esscher /
   stock-numéraire tilted probability measure $\widetilde{\mathbb{P}}$.
@@ -33,7 +33,7 @@ Aguilar (`arXiv:2510.01211v1`) under standard Lean axioms:
 
 ## Formalization Notes
 
-- In `sections/10_appendix.tex` (`(D.3)`, lines 419–424, `arXiv:2510.01211v1`), the displayed
+- In `sections/10_appendix.tex` (`(D.3)`, lines 419–424, `arXiv:2510.01211v2`), the displayed
   Gil–Peláez integrands omit $\mathrm{Re}(\cdot)$ and print $\log(K / S_T)$ rather than
   $\log(K / S_0)$ (plus the missing $e^{-q T}$ factor when $q \ne 0$ in `(D.1)`–`(D.2)`).
   Without $\mathrm{Re}$, the complex integrand is never Lebesgue integrable on $(0, \infty)$

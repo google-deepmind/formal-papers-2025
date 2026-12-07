@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryu Sasaki, "Exactly solvable
-   multicomponent spinless fermions", arXiv:2502.05455 (v1), https://arxiv.org/abs/2502.05455v1.
+   multicomponent spinless fermions", arXiv:2502.05455 (v2), https://arxiv.org/abs/2502.05455v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -43,7 +43,7 @@ spinless fermion systems on the finite simplex lattice `Site n N`.
 ## Source correspondence
 
 Formalizes Section 2.1–2.2 (`lines 187–362`, equations `(2.1)`–`(2.19)` and `(I.3.13)`–`(I.3.18)`)
-of `arXiv:2502.05455v1`.
+of `arXiv:2502.05455v2`.
 -/
 
 namespace Papers.arxiv_2502_05455

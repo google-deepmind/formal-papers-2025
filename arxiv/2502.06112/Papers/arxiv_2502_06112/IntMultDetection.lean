@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Loncaric, Niels Jeppesen, Ben
-   Zinberg, "Pcodec: Better Compression for Numerical Sequences", arXiv:2502.06112 (v1),
-   https://arxiv.org/abs/2502.06112v1. Original paper copyright (c) 2025 the author(s), licensed
+   Zinberg, "Pcodec: Better Compression for Numerical Sequences", arXiv:2502.06112 (v2),
+   https://arxiv.org/abs/2502.06112v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -31,7 +31,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Pcodec `IntMult` Mode Detection and Residual Collision Entropy
 
 Formalization of Pcodec's automatic `IntMult` parameter detection and worst-case residual
-entropy estimation (Section 2.1.1 and Appendix B of `arXiv:2502.06112v1`):
+entropy estimation (Section 2.1.1 and Appendix B of `arXiv:2502.06112v2`):
 
 1. **Triple GCD Congruence Property**: For any integer triple `(x₁, x₂, x₃)`, letting
    `m = gcd(x₂ - x₁, x₃ - x₁)`, all three values are congruent modulo `m`:
@@ -75,35 +75,37 @@ entropy estimation (Section 2.1.1 and Appendix B of `arXiv:2502.06112v1`):
 - `Papers.arxiv_2502_06112.pmfEntropyBase_repairedResidualPMF`
 - `Papers.arxiv_2502_06112.pmfEntropyBase_repairedResidualPMF_eq_logb`
 - `Papers.arxiv_2502_06112.existsUnique_repairedResidual_root`
+- `Papers.arxiv_2502_06112.sum_cube_pmf_le_one`
+- `Papers.arxiv_2502_06112.inv_sq_le_sum_cube_pmf`
 - `Papers.arxiv_2502_06112.pmfEntropyBase_le_repairedResidualPMF`
 
 ## Source correspondence
 
-Formalizes Section 2.1.1 (`\subsubsection{Automatic Detection}`) and Appendix B
-(`\section{Derivation of \texttt{IntMult} Bit Cost Approximation}`) of Martin Loncaric, Niels
-Jeppesen, and Ben Zinberg,
-*Pcodec: Better Compression for Numerical Sequences* (`arXiv:2502.06112v1`), under standard
+Formalizes Section 2.1.1 ("Automatic Detection") and Appendix B ("Derivation of `IntMult` Bit
+Cost Approximation") of Martin Loncaric, Niels Jeppesen, and Ben Zinberg,
+*Pcodec: Better Compression for Numerical Sequences* (`arXiv:2502.06112v2`), under standard
 Lean axioms.
 
 ## Formalization Notes
 
-In Appendix B of `arXiv:2502.06112v1`, when maximizing
-the residual Shannon entropy subject to the collision-probability constraint
-$\sum_{r=0}^{m-1} P(R_m' = r)^3 = \alpha$, the secondary residues $r \neq 0$ should each receive
-normalized probability $(1 - p) / (m - 1)$ rather than $1 - p$. Using unnormalized weights
-$(p, 1 - p, \ldots, 1 - p)$ causes total probability mass $1 + (m - 2)(1 - p) > 1$ whenever
-$m \ge 3$ and $p < 1$ (`appendixB_residual_weights_sum_gt_one`), omits the factor $(m - 1)^{-1}$
-inside $\log_2$ in the entropy expression (`pmfEntropyBase_repairedResidualPMF_eq_logb`), and
-turns the cubic constraint into $p^3 + (m - 1)(1 - p)^3 = \alpha$, which for $m = 10$ is bounded
-below by $9 / 16$ (`appendixB_cubic_ge_nine_sixteenths`) and has no root $p \in [0, 1]$ at
-$\alpha = 1 / 2$ (`appendixB_cubic_no_root`). Normalizing the $m - 1$ secondary probabilities to
+In Appendix B of `arXiv:2502.06112v2`, when maximizing the residual Shannon entropy subject to
+the collision-probability constraint $\sum_{r=0}^{m-1} P(R_m' = r)^3 = \alpha$, the secondary
+residues $r \neq 0$ should each receive normalized probability $(1 - p) / (m - 1)$ rather than
+$1 - p$. Using unnormalized weights $(p, 1 - p, \ldots, 1 - p)$ causes total probability mass
+$1 + (m - 2)(1 - p) > 1$ whenever $m \ge 3$ and $p < 1$
+(`appendixB_residual_weights_sum_gt_one`), omits the factor $(m - 1)^{-1}$ inside $\log_2$ in
+the entropy expression (`pmfEntropyBase_repairedResidualPMF_eq_logb`), and turns the cubic
+constraint into $p^3 + (m - 1)(1 - p)^3 = \alpha$, which for $m = 10$ is bounded below by
+$9 / 16$ (`appendixB_cubic_ge_nine_sixteenths`) and has no root $p \in [0, 1]$ at $\alpha = 1 / 2$
+(`appendixB_cubic_no_root`). Normalizing the $m - 1$ secondary probabilities to
 $(1 - p) / (m - 1)$ yields the true cubic constraint $p^3 + (1 - p)^3 / (m - 1)^2 = \alpha$,
 which admits a unique root $p \in [1 / m, 1]$ for all $\alpha \in [1 / m^2, 1]$
-(`existsUnique_repairedResidual_root`) and uniquely maximizes base-2 Shannon entropy
+(`existsUnique_repairedResidual_root`; every `PMF (Fin m)` has cubic sum in `[1 / m^2, 1]` by
+`inv_sq_le_sum_cube_pmf` and `sum_cube_pmf_le_one`) and globally maximizes base-2 Shannon entropy
 (`pmfEntropyBase_le_repairedResidualPMF`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_06112
 
@@ -133,7 +135,7 @@ noncomputable def intMultQuotBitCostDiff (nInfreq m : ℕ) : ℝ :=
 
 /-- Definitional unfolding of `intMultQuotBitCostDiff`. -/
 theorem intMultQuotBitCostDiff_def (nInfreq m : ℕ) :
-    intMultQuotBitCostDiff nInfreq m = -(nInfreq : ℝ) * Real.logb 2 m := rfl
+    intMultQuotBitCostDiff nInfreq m = -(nInfreq : ℝ) * Real.logb 2 m := by rfl
 
 /-- For `1 ≤ m`, the estimated quotient relative bit cost `intMultQuotBitCostDiff nInfreq m` is
 nonpositive. -/
@@ -173,13 +175,13 @@ private lemma sum_fin_ite_zero {m : ℕ} (hm : 1 ≤ m) (a b : ℝ) :
 /-! ### Appendix B: Residual Collision Entropy Erratum Counterexamples -/
 
 /-- Literal residual weight profile `(p, 1 - p, ..., 1 - p)` written in Appendix B of
-`arXiv:2502.06112v1` before dividing the `m - 1` secondary weights by `m - 1`. -/
+`arXiv:2502.06112v2` before dividing the `m - 1` secondary weights by `m - 1`. -/
 def paperResidualWeights (m : ℕ) (p : ℝ) : Fin m → ℝ :=
   fun r ↦ if r.1 = 0 then p else 1 - p
 
 @[simp]
 theorem paperResidualWeights_apply (m : ℕ) (p : ℝ) (r : Fin m) :
-    paperResidualWeights m p r = if r.1 = 0 then p else 1 - p := rfl
+    paperResidualWeights m p r = if r.1 = 0 then p else 1 - p := by rfl
 
 /-- For `1 ≤ m`, the literal Appendix B weights `paperResidualWeights m p` sum to
 `1 + (m - 2) * (1 - p)`. -/
@@ -741,5 +743,48 @@ theorem pmfEntropyBase_le_repairedResidualPMF {m : ℕ} (hm : 2 ≤ m)
         field_simp
         ring
       linarith
+
+/-- Every probability mass function `q : PMF (Fin m)` has cubic collision probability at most
+`1`. -/
+theorem sum_cube_pmf_le_one {m : ℕ} (q : PMF (Fin m)) :
+    ∑ r : Fin m, (q r).toReal ^ 3 ≤ 1 := by
+  have hle : ∑ r : Fin m, (q r).toReal ^ 3 ≤ ∑ r : Fin m, (q r).toReal := by
+    refine Finset.sum_le_sum fun r _ ↦ ?_
+    have h0 : 0 ≤ (q r).toReal := ENNReal.toReal_nonneg
+    have h1 : (q r).toReal ≤ 1 := ENNReal.toReal_mono ENNReal.one_ne_top (q.coe_le_one r)
+    have hfac : (q r).toReal - (q r).toReal ^ 3 =
+        (q r).toReal * (1 - (q r).toReal) * (1 + (q r).toReal) := by ring
+    have hnn : 0 ≤ (q r).toReal * (1 - (q r).toReal) * (1 + (q r).toReal) := by positivity
+    linarith
+  exact hle.trans_eq q.sum_toReal_eq_one
+
+/-- Every probability mass function `q : PMF (Fin m)` (`1 ≤ m`) has cubic collision probability at
+least `1 / m ^ 2`, showing the lower endpoint of `existsUnique_repairedResidual_root` is sharp. -/
+theorem inv_sq_le_sum_cube_pmf {m : ℕ} (hm : 1 ≤ m) (q : PMF (Fin m)) :
+    1 / (m : ℝ) ^ 2 ≤ ∑ r : Fin m, (q r).toReal ^ 3 := by
+  have hm_pos : (0 : ℝ) < (m : ℝ) := by exact_mod_cast hm
+  let w : Fin m → ℝ := fun _ ↦ 1 / (m : ℝ)
+  have hw_nn : ∀ r ∈ (Finset.univ : Finset (Fin m)), 0 ≤ w r := fun _ _ ↦ by positivity
+  have hw_sum : ∑ r : Fin m, w r = 1 := by
+    simp only [w, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    exact mul_one_div_cancel hm_pos.ne'
+  have hq_mem : ∀ r ∈ (Finset.univ : Finset (Fin m)), (q r).toReal ∈ Set.Ici (0 : ℝ) :=
+    fun _ _ ↦ ENNReal.toReal_nonneg
+  have hjensen := (convexOn_pow 3).map_sum_le hw_nn hw_sum hq_mem
+  have havg : ∑ r : Fin m, w r • (q r).toReal = 1 / (m : ℝ) := by
+    simp only [w, smul_eq_mul]
+    rw [← Finset.mul_sum, q.sum_toReal_eq_one, mul_one]
+  have hrhs : ∑ r : Fin m, w r • ((q r).toReal ^ 3) =
+      (∑ r : Fin m, (q r).toReal ^ 3) / (m : ℝ) := by
+    simp only [w, smul_eq_mul]
+    rw [← Finset.mul_sum, one_div_mul_eq_div]
+  rw [havg, hrhs] at hjensen
+  have hmul := mul_le_mul_of_nonneg_left hjensen hm_pos.le
+  have h1 : (m : ℝ) * (1 / (m : ℝ)) ^ 3 = 1 / (m : ℝ) ^ 2 := by
+    field_simp
+  have h2 : (m : ℝ) * ((∑ r : Fin m, (q r).toReal ^ 3) / (m : ℝ)) =
+      ∑ r : Fin m, (q r).toReal ^ 3 :=
+    mul_div_cancel₀ _ hm_pos.ne'
+  linarith
 
 end Papers.arxiv_2502_06112

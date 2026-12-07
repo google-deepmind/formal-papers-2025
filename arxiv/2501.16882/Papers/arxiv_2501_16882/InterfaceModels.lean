@@ -54,12 +54,12 @@ Contact Problems* (`arXiv:2501.16882v1`), proved under standard Lean axioms.
 ## Source correspondence
 
 Corresponds to `contact-hybrid-arXiv.tex` (`arXiv:2501.16882v1`):
-* Section 4.1 (`\label{sec:constants}`, 2D Hertz benchmark parameters and equidistributed
+* Section 4.1 (2D Hertz benchmark parameters and equidistributed
   piecewise-constant hybrid spaces, lines 650--658):
   `planeStrainLambda`, `planeStrainMu`, `hertzSphereE`, `hertzBlockE`, `piecewiseConstFun`,
   `piecewiseConstSubmodule`, `hertzHybridSpace50`, `hertzHybridSpace100`, `hertzHybridSpace1000`,
   `piecewiseConstProj`, `setIntegral_sq_sub_piecewiseConstProj_le`.
-* Section 4.2.1 (`\label{eq:plate-stress-tensor}`--`\label{eq:mcCP}`, Kirchhoff plate model,
+* Section 4.2.1 (eqs. (94)--(96), Kirchhoff plate model,
   lines 709--748):
   `plateDisp3D`, `plateRigidity`, `plateMomentMat`, `plateStrainTensor`,
   `trace_plateStrainTensor_eq_laplacian`, `plateMomentMat_frobenius_coercive`,
@@ -67,7 +67,7 @@ Corresponds to `contact-hybrid-arXiv.tex` (`arXiv:2501.16882v1`):
   `plateBilinearForm`, `exists_pos_coercive_plateBilinearForm_wkp0`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -79,6 +79,7 @@ open scoped ContDiff Distributions ENNReal InnerProductSpace
 /-! ### Plane-strain Lamé parameters and Hertz contact benchmark -/
 
 /-- First Lamé parameter `λ = ν E / ((1 + ν)(1 - 2ν))` under two-dimensional plane strain. -/
+@[expose]
 def planeStrainLambda (E ν : ℝ) : ℝ := ν * E / ((1 + ν) * (1 - 2 * ν))
 
 /-- Unfolding equation for `planeStrainLambda`. -/
@@ -87,6 +88,7 @@ theorem planeStrainLambda_def (E ν : ℝ) :
     planeStrainLambda E ν = ν * E / ((1 + ν) * (1 - 2 * ν)) := rfl
 
 /-- Second Lamé parameter (shear modulus) `μ = E / (2(1 + ν))` under plane strain. -/
+@[expose]
 def planeStrainMu (E ν : ℝ) : ℝ := E / (2 * (1 + ν))
 
 /-- Unfolding equation for `planeStrainMu`. -/
@@ -121,25 +123,35 @@ theorem planeStrain_two_mu_add_two_lambda {E ν : ℝ} (hν₁ : 1 + ν ≠ 0) (
   rw [planeStrainMu_def, planeStrainLambda_def]; field_simp; ring
 
 /-- Hertz benchmark sphere Young's modulus (`E₁ = 2000`). -/
+@[expose]
 def hertzSphereE : ℝ := 2000
 /-- Hertz benchmark sphere Poisson ratio (`ν₁ = 0.3`). -/
+@[expose]
 def hertzSphereNu : ℝ := 0.3
 /-- Hertz benchmark sphere Nitsche parameter (`γ₁ = 10 E₁`). -/
+@[expose]
 def hertzSphereGamma : ℝ := 10 * hertzSphereE
 /-- Hertz benchmark sphere first Lamé parameter. -/
+@[expose]
 def hertzSphereLambda : ℝ := planeStrainLambda hertzSphereE hertzSphereNu
 /-- Hertz benchmark sphere shear modulus. -/
+@[expose]
 def hertzSphereMu : ℝ := planeStrainMu hertzSphereE hertzSphereNu
 
 /-- Hertz benchmark foundation block Young's modulus (`E₂ = 7000`). -/
+@[expose]
 def hertzBlockE : ℝ := 7000
 /-- Hertz benchmark foundation block Poisson ratio (`ν₂ = 0.3`). -/
+@[expose]
 def hertzBlockNu : ℝ := 0.3
 /-- Hertz benchmark foundation block Nitsche parameter (`γ₂ = 10 E₂`). -/
+@[expose]
 def hertzBlockGamma : ℝ := 10 * hertzBlockE
 /-- Hertz benchmark foundation block first Lamé parameter. -/
+@[expose]
 def hertzBlockLambda : ℝ := planeStrainLambda hertzBlockE hertzBlockNu
 /-- Hertz benchmark foundation block shear modulus. -/
+@[expose]
 def hertzBlockMu : ℝ := planeStrainMu hertzBlockE hertzBlockNu
 
 /-- Positivity of `hertzSphereLambda`. -/
@@ -169,6 +181,7 @@ theorem hertzBlockGamma_pos : 0 < hertzBlockGamma := by norm_num [hertzBlockGamm
 /-! ### Equidistributed piecewise-constant hybrid finite element space on `(a, b)` -/
 
 /-- Mesh step size `h_0 = (b - a) / N` of an `N`-cell equidistributed partition of `(a, b)`. -/
+@[expose]
 def piecewiseConstStep (a b : ℝ) (N : ℕ) : ℝ := (b - a) / N
 
 /-- Definitional unfolding of `piecewiseConstStep`. -/
@@ -181,6 +194,7 @@ theorem piecewiseConstStep_pos {a b : ℝ} {N : ℕ} (hab : a < b) (hN : 0 < N) 
     0 < piecewiseConstStep a b N := div_pos (sub_pos.mpr hab) (Nat.cast_pos.mpr hN)
 
 /-- Half-open subinterval `[a + j h_0, a + (j + 1) h_0)` of the `N`-cell partition of `(a, b)`. -/
+@[expose]
 def piecewiseConstCell (a b : ℝ) (N : ℕ) (j : Fin N) : Set ℝ :=
   Set.Ico (a + (j : ℝ) * piecewiseConstStep a b N)
     (a + (((j : ℕ) + 1 : ℕ) : ℝ) * piecewiseConstStep a b N)
@@ -264,6 +278,7 @@ theorem iUnion_piecewiseConstCell {a b : ℝ} {N : ℕ} (hab : a < b) (hN : 0 < 
   simpa [k, hcast] using (by linarith : x < a + ((k : ℝ) + 1) * piecewiseConstStep a b N)
 
 /-- Piecewise-constant function `∑ j, c_j 1_{I_j}` on the `N`-cell partition of `(a, b)`. -/
+@[expose]
 def piecewiseConstFun (a b : ℝ) (N : ℕ) (c : Fin N → ℝ) (x : ℝ) : ℝ :=
   ∑ j : Fin N, (piecewiseConstCell a b N j).indicator (fun _ ↦ c j) x
 
@@ -326,6 +341,7 @@ theorem memLp_piecewiseConstFun (a b : ℝ) (N : ℕ) (c : Fin N → ℝ) :
   exact hind Finset.univ
 
 /-- Linear embedding `(Fin N → ℝ) →ₗ[ℝ] L^2(a, b)` of equidistributed piecewise constants. -/
+@[expose]
 def piecewiseConstToLp (a b : ℝ) (N : ℕ) :
     (Fin N → ℝ) →ₗ[ℝ] Lp ℝ 2 (volume.restrict (Set.Ioo a b)) where
   toFun c := (memLp_piecewiseConstFun a b N c).toLp (piecewiseConstFun a b N c)
@@ -343,6 +359,7 @@ theorem piecewiseConstToLp_coeFn_ae (a b : ℝ) (N : ℕ) (c : Fin N → ℝ) :
   (memLp_piecewiseConstFun a b N c).coeFn_toLp
 
 /-- Finite-dimensional submodule `V_{h,0} ⊂ L^2(a, b)` of equidistributed piecewise constants. -/
+@[expose]
 def piecewiseConstSubmodule (a b : ℝ) (N : ℕ) :
     Submodule ℝ (Lp ℝ 2 (volume.restrict (Set.Ioo a b))) :=
   LinearMap.range (piecewiseConstToLp a b N)
@@ -453,10 +470,12 @@ theorem finrank_hertzHybridSpace1000 : Module.finrank ℝ hertzHybridSpace1000 =
   finrank_piecewiseConstSubmodule 1000 (by norm_num)
 
 /-- Cell-average functional `h_0⁻¹ ∫_{I_j} v` on cell `j` of the `N`-cell partition. -/
+@[expose]
 def piecewiseConstCellAvg (a b : ℝ) (N : ℕ) (v : ℝ → ℝ) (j : Fin N) : ℝ :=
   (piecewiseConstStep a b N)⁻¹ * ∫ x in piecewiseConstCell a b N j, v x
 
 /-- Cell-average piecewise-constant interpolation operator `π_{h,0}`. -/
+@[expose]
 def piecewiseConstProj (a b : ℝ) (N : ℕ) (v : ℝ → ℝ) : ℝ → ℝ :=
   piecewiseConstFun a b N (piecewiseConstCellAvg a b N v)
 
@@ -660,6 +679,7 @@ theorem setIntegral_sq_sub_piecewiseConstProj_le {a b : ℝ} {N : ℕ} (hab : a 
 /-! ### Kirchhoff plate hybrid model and `H^2_0(Ω_0)` coercivity -/
 
 /-- Out-of-plane three-dimensional displacement `(0, 0, u₀(x))` of a Kirchhoff plate. -/
+@[expose]
 def plateDisp3D (u₀ : EuclideanSpace ℝ (Fin 2) → ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![0, 0, u₀ x]
 
@@ -669,6 +689,7 @@ theorem plateDisp3D_def (u₀ : EuclideanSpace ℝ (Fin 2) → ℝ) (x : Euclide
     plateDisp3D u₀ x = WithLp.toLp 2 ![0, 0, u₀ x] := rfl
 
 /-- Flexural rigidity `D = E₀ t³ / (12 (1 + ν₀))` of a Kirchhoff plate of thickness `t`. -/
+@[expose]
 def plateRigidity (E₀ t ν₀ : ℝ) : ℝ := E₀ * t ^ 3 / (12 * (1 + ν₀))
 
 /-- Unfolding equation for `plateRigidity`. -/
@@ -681,6 +702,7 @@ theorem plateRigidity_pos {E₀ t ν₀ : ℝ} (hE : 0 < E₀) (ht : 0 < t) (hν
     0 < plateRigidity E₀ t ν₀ := div_pos (mul_pos hE (pow_pos ht 3)) (by linarith)
 
 /-- Constitutive bending-moment map `σ_p(H) = D (H + ν₀ (1 - ν₀)⁻¹ (tr H) I)`. -/
+@[expose]
 def plateMomentMat (D ν₀ : ℝ) (H : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   D • (H + (ν₀ * (1 - ν₀)⁻¹ * Matrix.trace H) • (1 : Matrix (Fin 2) (Fin 2) ℝ))
 
@@ -696,6 +718,7 @@ theorem plateMomentMat_isSymm (D ν₀ : ℝ) {H : Matrix (Fin 2) (Fin 2) ℝ} (
   fin_cases i <;> fin_cases j <;> simp [plateMomentMat, Matrix.transpose_apply, h01] <;> ring
 
 /-- Classical `2 × 2` plate curvature (Hessian) tensor `(∂_j ∂_i u₀(x))_{i,j}` on `ℝ^2`. -/
+@[expose]
 def plateStrainTensor (u₀ : EuclideanSpace ℝ (Fin 2) → ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦
@@ -842,6 +865,7 @@ theorem abs_plateMomentMat_frobenius_le (D ν₀ : ℝ) (H₁ H₂ : Matrix (Fin
     _ = |D| * (1 + 2 * |α|) * n₁ * n₂ := by ring
 
 /-- Benchmark Kirchhoff plate flexural rigidity `(E₀, t, ν₀) = (1000, 0.1, 0.5)`. -/
+@[expose]
 def plateBenchmarkRigidity : ℝ := plateRigidity 1000 0.1 0.5
 
 /-- Exact numerical evaluation `plateBenchmarkRigidity = 1 / 18` and strict positivity. -/
@@ -850,6 +874,7 @@ theorem plateBenchmarkRigidity_eq_and_pos :
   constructor <;> norm_num [plateBenchmarkRigidity, plateRigidity]
 
 /-- Planar domain `Ω₀ = (-2.5, 2.5) × (-2.5, 2.5) ⊂ ℝ^2` of the Kirchhoff plate benchmark. -/
+@[expose]
 def plateBenchmarkDomain : Opens (EuclideanSpace ℝ (Fin 2)) where
   carrier := {x | x 0 ∈ Set.Ioo (-2.5 : ℝ) 2.5 ∧ x 1 ∈ Set.Ioo (-2.5 : ℝ) 2.5}
   is_open' :=
@@ -871,6 +896,7 @@ theorem isBounded_plateBenchmarkDomain :
   nlinarith [norm_nonneg x]
 
 /-- Continuous extraction of the `(i, j)` weak second partial derivative entry in `L^2(Ω_0)`. -/
+@[expose]
 def weakHessianEntryCLM (Ω₀ : Opens (EuclideanSpace ℝ (Fin 2))) (i j : Fin 2) :
     TauCeti.Wkp volume Ω₀ 2 2 →L[ℝ]
       Lp ℝ 2 (volume.restrict (Ω₀ : Set (EuclideanSpace ℝ (Fin 2)))) :=
@@ -901,12 +927,14 @@ theorem weakHessianEntryCLM_coeFn_ae (Ω₀ : Opens (EuclideanSpace ℝ (Fin 2))
   rw [innerSL_apply_apply, real_inner_comm, TauCeti.Wkp.iteratedGradientL_apply]
 
 /-- Continuous extraction of the weak Laplacian `tr(D²u)` in `L^2(Ω_0)`. -/
+@[expose]
 def weakLaplacianCLM (Ω₀ : Opens (EuclideanSpace ℝ (Fin 2))) :
     TauCeti.Wkp volume Ω₀ 2 2 →L[ℝ]
       Lp ℝ 2 (volume.restrict (Ω₀ : Set (EuclideanSpace ℝ (Fin 2)))) :=
   weakHessianEntryCLM Ω₀ 0 0 + weakHessianEntryCLM Ω₀ 1 1
 
 /-- Auxiliary bilinear form on `W^{2,2}(Ω_0)` for a single Hessian entry `(i, j)`. -/
+@[expose]
 def hessianEntryBilinear (Ω₀ : Opens (EuclideanSpace ℝ (Fin 2))) (i j : Fin 2) :
     TauCeti.Wkp volume Ω₀ 2 2 →L[ℝ] TauCeti.Wkp volume Ω₀ 2 2 →L[ℝ] ℝ :=
   ((innerSL ℝ (E := Lp ℝ 2
@@ -920,6 +948,7 @@ private theorem hessianEntryBilinear_apply (Ω₀ : Opens (EuclideanSpace ℝ (F
   dsimp [hessianEntryBilinear]
 
 /-- Auxiliary bilinear form on `W^{2,2}(Ω_0)` for the weak Laplacian. -/
+@[expose]
 def laplacianBilinear (Ω₀ : Opens (EuclideanSpace ℝ (Fin 2))) :
     TauCeti.Wkp volume Ω₀ 2 2 →L[ℝ] TauCeti.Wkp volume Ω₀ 2 2 →L[ℝ] ℝ :=
   ((innerSL ℝ (E := Lp ℝ 2
@@ -933,6 +962,7 @@ private theorem laplacianBilinear_apply (Ω₀ : Opens (EuclideanSpace ℝ (Fin 
   dsimp [laplacianBilinear]
 
 /-- Continuous symmetric `H^2(Ω_0)` bilinear form `a_0(u_0, v) = (σ_p(∇u_0), ε_p(∇v))_{Ω_0}`. -/
+@[expose]
 def plateBilinearForm (Ω₀ : Opens (EuclideanSpace ℝ (Fin 2))) (E₀ t ν₀ : ℝ) :
     TauCeti.Wkp volume Ω₀ 2 2 →L[ℝ] TauCeti.Wkp volume Ω₀ 2 2 →L[ℝ] ℝ :=
   plateRigidity E₀ t ν₀ •

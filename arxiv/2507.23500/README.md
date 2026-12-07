@@ -1,5 +1,7 @@
 # Online Combinatorial Allocation with Interdependent Values (`arXiv:2507.23500`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Michal Feldman, Simon Mauras, Divyarthi Mohan, and Rebecca
 Reiffenhäuser, *Online Combinatorial Allocation with Interdependent Values* (`arXiv:2507.23500`,
 DOI: `10.1145/3736252.3742518`), verified entirely under standard Lean axioms (`propext`,
@@ -14,14 +16,14 @@ DOI: `10.1145/3736252.3742518`), verified entirely under standard Lean axioms (`
 > competitive-ratio claims of **Theorem 3** (`thm:secretary-e-rei19`) and **Theorem 4**
 > (`thm:secretary-truthful`) are formally refuted under standard Lean axioms for every valid
 > optimal-matching oracle, and the dependent **Informal Theorem 2** is omitted (see
-> [Refuted Key Results](#refuted-key-results) and [Formalization Notes](#formalization-notes)).
+> [Formalization Notes](#formalization-notes)).
 
 ## Source & Attribution
 
 - **Title**: *Online Combinatorial Allocation with Interdependent Values*
 - **Author(s)**: Michal Feldman, Simon Mauras, Divyarthi Mohan, Rebecca Reiffenhäuser
 - **Copyright**: Copyright © 2025 Michal Feldman, Simon Mauras, Divyarthi Mohan, Rebecca Reiffenhäuser (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.23500 (`arXiv:2507.23500`); DOI: https://doi.org/10.1145/3736252.3742518
+- **Source**: https://arxiv.org/abs/2507.23500 (`arXiv:2507.23500v1`); DOI: https://doi.org/10.1145/3736252.3742518
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -30,36 +32,6 @@ DOI: `10.1145/3736252.3742518`), verified entirely under standard Lean axioms (`
 
 Every theorem, lemma, disproof, and non-vacuity witness in `Papers.arxiv_2507_23500` depends
 strictly on standard Lean axioms.
-
-## Refuted Key Results
-
-Under all standing and local hypotheses of the paper, the literal online matching subroutine
-`Rei19-Allocation-Subroutine` (`main.tex:587-596`) and Algorithm 4 (`main.tex:608-634`) do not
-achieve their claimed constant competitive ratios for any valid deterministic optimal-matching
-oracle:
-
-- **Theorem 3 (`thm:secretary-e-rei19`, `main.tex:582-596`, `arXiv:2507.23500`)**:
-  Refuted unconditionally by `Papers.arxiv_2507_23500.disproof_thm_secretary_e_rei19`
-  (explicit 6-agent, 18-item classic weighted bipartite matching instance where
-  `E[ALG] < OPT / e` for every valid optimal-matching oracle) and
-  `Papers.arxiv_2507_23500.disproof_rei19_no_const_approx` (showing that for every `c > 0`,
-  there exists a valid unit-demand instance with `E[ALG] < OPT / c` for every valid
-  optimal-matching oracle).
-- **Theorem 4 (`thm:secretary-truthful`, `main.tex:673-675`, `arXiv:2507.23500`)**:
-  Refuted unconditionally by `Papers.arxiv_2507_23500.disproof_thm_secretary_truthful`
-  (explicit 60-agent, 180-item separable, subadditive-over-signals, unit-demand interdependent
-  instance where `E[ALG_4] < OPT / (4 * e)` for every valid optimal-matching oracle) and
-  `Papers.arxiv_2507_23500.disproof_alg4_no_const_approx` (showing that for every `c > 0`,
-  there exists a valid separable, subadditive-over-signals, unit-demand instance with
-  `E[ALG_4] < OPT / c` for every valid optimal-matching oracle).
-**Downstream results not formalized (depend on refuted Theorem 3 and Theorem 4):**
-Informal Theorem 2 (`main.tex:245-247`, `arXiv:2507.23500`).
-
-**Standing-hypothesis non-vacuity:** Joint satisfiability of all Section 2–4 model hypotheses
-(unit-demand, XOS over items, subadditive and XOS over signals, separable valuations, strictly
-positive `OPT`, and valid/local optimal oracles) is witnessed on a non-degenerate 3-agent,
-2-item instance by `Papers.arxiv_2507_23500.nonvacuity_section3_and_4` (and for Section 3.3
-by `Papers.arxiv_2507_23500.nonvacuity_framework`).
 
 ## Formalization Notes
 
@@ -77,12 +49,36 @@ by `Papers.arxiv_2507_23500.nonvacuity_framework`).
    `(A^t, J^t)` strictly prefers giving item `0` to the already-processed blocker `b₀` rather than
    to the newly arriving agent `i_t`. Consequently item `0` is never allocated at any step,
    yielding `E[ALG] ≤ 4 n^2 + (B + n) / (k₂ + 1)` while `OPT ≥ B`, which decays as `O(1 / n)`
-   regardless of tie-breaking (`blocker_twoPhase_expected_welfare_le`,
-   `disproof_thm_secretary_e_rei19`, `disproof_rei19_no_const_approx`,
-   `disproof_thm_secretary_truthful`, `disproof_alg4_no_const_approx`). Notably, Algorithm 4's
-   incentive compatibility proof (**Lemma 3**, `lem:truthful`, `main.tex:638-668`) does not depend
-   on the competitive ratio and holds verbatim under separability and any local optimal-matching
-   oracle (`lem_truthful`, `alg4_isIR`, `alg4_hasNonnegPayments`).
+   regardless of tie-breaking (`blocker_twoPhase_expected_welfare_le`).
+   - **Theorem 3 (`thm:secretary-e-rei19`, `main.tex:582-596`, `arXiv:2507.23500`)**:
+     Under all standing and local hypotheses, the literal `Rei19-Allocation-Subroutine` does not
+     achieve its claimed constant competitive ratio for any valid deterministic optimal-matching
+     oracle, as witnessed by `Papers.arxiv_2507_23500.disproof_thm_secretary_e_rei19` (explicit
+     6-agent, 18-item classic weighted bipartite matching instance where `E[ALG] < OPT / e` for
+     every valid optimal-matching oracle) and
+     `Papers.arxiv_2507_23500.disproof_rei19_no_const_approx` (showing that for every `c > 0`,
+     there exists a valid unit-demand instance with `E[ALG] < OPT / c` for every valid
+     optimal-matching oracle).
+   - **Theorem 4 (`thm:secretary-truthful`, `main.tex:673-675`, `arXiv:2507.23500`)**:
+     Algorithm 4 likewise does not achieve its claimed constant competitive ratio for any valid
+     deterministic optimal-matching oracle, as witnessed by
+     `Papers.arxiv_2507_23500.disproof_thm_secretary_truthful` (explicit 60-agent, 180-item
+     separable, subadditive-over-signals, unit-demand interdependent instance where
+     `E[ALG_4] < OPT / (4 * e)` for every valid optimal-matching oracle) and
+     `Papers.arxiv_2507_23500.disproof_alg4_no_const_approx` (showing that for every `c > 0`,
+     there exists a valid separable, subadditive-over-signals, unit-demand instance with
+     `E[ALG_4] < OPT / c` for every valid optimal-matching oracle).
+   - **Downstream results not formalized**: Informal Theorem 2 (`main.tex:245-247`,
+     `arXiv:2507.23500`), which depends on Theorem 3 and Theorem 4.
+   - **Standing-hypothesis non-vacuity**: Joint satisfiability of all Section 2–4 model
+     hypotheses (unit-demand, XOS over items, subadditive and XOS over signals, separable
+     valuations, strictly positive `OPT`, and valid/local optimal oracles) is witnessed on a
+     non-degenerate 3-agent, 2-item instance by `Papers.arxiv_2507_23500.nonvacuity_section3_and_4`
+     (and for Section 3.3 by `Papers.arxiv_2507_23500.nonvacuity_framework`).
+   - Notably, Algorithm 4's incentive compatibility proof (**Lemma 3**, `lem:truthful`,
+     `main.tex:638-668`) does not depend on the competitive ratio and holds verbatim under
+     separability and any local optimal-matching oracle (`lem_truthful`, `alg4_isIR`,
+     `alg4_hasNonnegPayments`).
 
 2. **Subadditivity index in the proof of Theorem 1 (`main.tex:433`, `arXiv:2507.23500`)**:
    In the proof of Theorem 1, line 433 writes `α_n ≤ α_t + α_{n - t}` for the conditional average

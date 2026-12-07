@@ -1,5 +1,7 @@
 # Time Reparametrization, Not Fractional Calculus: A Reassessment of the Conformable Derivative
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Time Reparametrization, Not Fractional Calculus: A Reassessment of the Conformable Derivative* (`arXiv:2512.22366v1`) by Aziz El Ghazouani, Fouad Ibrahim Abdou Amir, Khoulane Mohamed, and M'hamed Elomari.
 
 All declarations and proofs are verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

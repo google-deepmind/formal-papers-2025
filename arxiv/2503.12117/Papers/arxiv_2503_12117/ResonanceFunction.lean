@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: William Cook, "The Resonance Bias
-   Framework: Resonance, Structure, and Arithmetic in Quadrature Error", arXiv:2503.12117 (v1),
+   Framework: Resonance, Structure, and Arithmetic in Quadrature Error", arXiv:2503.12117 (v3),
    https://arxiv.org/abs/2503.12117. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 # The Complex and Real Resonance Functions $\tilde{\chi}_P(y)$ and $\chi_P(y)$
 
 This module formalizes Sections 4.1–4.5 of William Cook, *The Resonance Bias Framework: Resonance,
-Structure, and Arithmetic in Quadrature Error* (`arXiv:2503.12117v1`):
+Structure, and Arithmetic in Quadrature Error* (`arXiv:2503.12117v3`):
 
 1. **Resonance functions** (`complexResonance` and `realResonance`, Definition 4.1):
    $\tilde{\chi}_P(y) = \frac{1}{P} \sum_{j=0}^{P-1} e^{2\pi i y j}$ and
@@ -53,7 +53,7 @@ Structure, and Arithmetic in Quadrature Error* (`arXiv:2503.12117v1`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2503.12117v1`, Sections 4.1–4.5):
+* `main.tex` (`arXiv:2503.12117v3`, Sections 4.1–4.5):
   * `\label{def:resonance_functions}`, `\label{eq:def_chi_real}`:
     `complexResonance`, `realResonance`, `realResonance_eq_sum`.
   * `\label{prop:chi_properties}`: `complexResonance_add_one`, `complexResonance_int`,

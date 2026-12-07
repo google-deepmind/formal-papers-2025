@@ -15,7 +15,7 @@ public import Papers.arxiv_2511_13298.PencilProjectivity
 # Projective Commutative-Diagram Proof of the Eight-Point Conic Theorem
 
 Formalization of the Section 2.3 projective commutative-diagram (`\begin{tikzcd}`) proof of
-Theorem 2.4 in `arXiv:2511.13298v1`:
+Theorem 2.5 in `arXiv:2511.13298v1`:
 
 * Perspective projection between the Euler lines `OH_A` and `OH_D` from `∞_{H_A H_D}`
   (`H_A - H_D = D - A`).
@@ -25,13 +25,13 @@ Theorem 2.4 in `arXiv:2511.13298v1`:
 
 ## Main declarations
 * `eulerLinePoint`, `IsCyclicQuad.orthocenter_sub_orthocenter`,
-  `IsCyclicQuad.eulerLinePoint_sub_eq_smul`, `eulerPencilWeight`, `phiA_pencil`,
-  `phiD_pencil`, `phiA_pencil_linear`, `phiA_pencil_four_points`, `phiA_pencil_at_lam`,
+  `IsCyclicQuad.eulerLinePoint_sub_eq_smul`, `eulerPencilWeight`, `phiAPencil`,
+  `phiDPencil`, `phiA_pencil_linear`, `phiA_pencil_four_points`, `phiA_pencil_at_lam`,
   `phiD_pencil_at_lam`, `phiA_pencil_eq_smul_phiD_pencil`, `exists_conic_six_points_pencil`.
 
 ## Source correspondence
 * `A_Family_of_Eight-Point_Conics_arXiv.tex` (`arXiv:2511.13298v1`),
-  Section 2.3, `\begin{tikzcd}` proof of `\label{themG}`.
+  Section 2.3, `\begin{tikzcd}` proof of Theorem 2.5.
 
 ## Formalization Notes
 None.
@@ -48,7 +48,7 @@ local notation "P2" => EuclideanSpace ℝ (Fin 2)
 local notation "M3" => Matrix (Fin 3) (Fin 3) ℝ
 
 
-/-! ### Section 2.3 Commutative-Diagram Proof of Theorem 2.4 -/
+/-! ### Section 2.3 Commutative-Diagram Proof of Theorem 2.5 -/
 
 section DiagramProof
 
@@ -93,14 +93,14 @@ private noncomputable def triPencil {X Y Z : P2}
     (orthBaryCoord hXYZ 0 W) (orthBaryCoord hXYZ 1 W) (orthBaryCoord hXYZ 2 W)
     (eulerPencilWeight (dist Y Z) (dist Z X) (dist X Y) s t))
 
-/-- Projective pencil map `φ_A : OH_A → C(A, B, C, D)` obtained from Lemma 2.7 applied to
+/-- Projective pencil map `φ_A : OH_A → C(A, B, C, D)` obtained from Lemma 2.9 applied to
 triangle `△BCD`, point `A`, and Euler line `OH_A`. -/
-noncomputable def phiA_pencil {A B C D O : P2} {R : ℝ}
+noncomputable def phiAPencil {A B C D O : P2} {R : ℝ}
     (h : IsCyclicQuad A B C D O R) (s t : ℝ) : M3 := triPencil h.affineIndependent_BCD A s t
 
-/-- Projective pencil map `φ_D : OH_D → C(A, B, C, D)` obtained from Lemma 2.7 applied to
+/-- Projective pencil map `φ_D : OH_D → C(A, B, C, D)` obtained from Lemma 2.9 applied to
 triangle `△ABC`, point `D`, and Euler line `OH_D`. -/
-noncomputable def phiD_pencil {A B C D O : P2} {R : ℝ}
+noncomputable def phiDPencil {A B C D O : P2} {R : ℝ}
     (h : IsCyclicQuad A B C D O R) (s t : ℝ) : M3 := triPencil h.affineIndependent_ABC D s t
 
 private noncomputable def circleMatrix (O : P2) (R : ℝ) : M3 :=
@@ -270,35 +270,35 @@ private lemma triPencil_one_lam {X Y Z : P2}
     Matrix.mul_smul, Matrix.smul_mul, ← baryConicToCartesianMatrix_def, ← triPencil,
     smul_smul, mul_inv_cancel₀ (mul_ne_zero (by norm_num) hS2), one_smul]
 
-/-- Evaluation of `phiA_pencil h 1 lam` in terms of `euclideanLemksMap`. -/
+/-- Evaluation of `phiAPencil h 1 lam` in terms of `euclideanLemksMap`. -/
 theorem phiA_pencil_at_lam {A B C D O : P2} {R : ℝ} (h : IsCyclicQuad A B C D O R) (lam : ℝ) :
-    phiA_pencil h 1 lam =
+    phiAPencil h 1 lam =
       (2 * doubleAreaSq (dist C D) (dist D B) (dist B C)) •
         euclideanLemksMap h.affineIndependent_BCD A
           (eulerLinePoint (Affine.Simplex.mk ![B, C, D] h.affineIndependent_BCD).circumcenter
             (Affine.Triangle.orthocenter ⟨![B, C, D], h.affineIndependent_BCD⟩) lam) :=
   triPencil_one_lam h.affineIndependent_BCD A lam
 
-/-- Evaluation of `phiD_pencil h 1 lam` in terms of `euclideanLemksMap`. -/
+/-- Evaluation of `phiDPencil h 1 lam` in terms of `euclideanLemksMap`. -/
 theorem phiD_pencil_at_lam {A B C D O : P2} {R : ℝ} (h : IsCyclicQuad A B C D O R) (lam : ℝ) :
-    phiD_pencil h 1 lam =
+    phiDPencil h 1 lam =
       (2 * doubleAreaSq (dist B C) (dist C A) (dist A B)) •
         euclideanLemksMap h.affineIndependent_ABC D
           (eulerLinePoint (Affine.Simplex.mk ![A, B, C] h.affineIndependent_ABC).circumcenter
             (Affine.Triangle.orthocenter ⟨![A, B, C], h.affineIndependent_ABC⟩) lam) :=
   triPencil_one_lam h.affineIndependent_ABC D lam
 
-/-- Linearity of `phiA_pencil` in homogeneous Euler-line parameters `(s, t)`. -/
+/-- Linearity of `phiAPencil` in homogeneous Euler-line parameters `(s, t)`. -/
 theorem phiA_pencil_linear {A B C D O : P2} {R : ℝ} (h : IsCyclicQuad A B C D O R) (s t : ℝ) :
-    phiA_pencil h s t = s • phiA_pencil h 1 0 + t • phiA_pencil h 0 1 :=
+    phiAPencil h s t = s • phiAPencil h 1 0 + t • phiAPencil h 0 1 :=
   triPencil_linear h.affineIndependent_BCD A s t
 
-/-- Symmetry and incidence of `phiA_pencil h s t` on the four vertices `A, B, C, D`. -/
+/-- Symmetry and incidence of `phiAPencil h s t` on the four vertices `A, B, C, D`. -/
 theorem phiA_pencil_four_points {A B C D O : P2} {R : ℝ}
     (h : IsCyclicQuad A B C D O R) (s t : ℝ) :
-    (phiA_pencil h s t).IsSymm ∧
-      IsAffineOnConic (phiA_pencil h s t) A ∧ IsAffineOnConic (phiA_pencil h s t) B ∧
-      IsAffineOnConic (phiA_pencil h s t) C ∧ IsAffineOnConic (phiA_pencil h s t) D :=
+    (phiAPencil h s t).IsSymm ∧
+      IsAffineOnConic (phiAPencil h s t) A ∧ IsAffineOnConic (phiAPencil h s t) B ∧
+      IsAffineOnConic (phiAPencil h s t) C ∧ IsAffineOnConic (phiAPencil h s t) D :=
   triPencil_four_points h.affineIndependent_BCD A s t
 
 private lemma cyclic_triangle_bary_on_circumcircle {X Y Z W O : P2} {R : ℝ}
@@ -634,7 +634,7 @@ private lemma pullback_circumconic_of_four_points {A B C D : P2}
 line (`(s, t)`). -/
 theorem phiA_pencil_eq_smul_phiD_pencil {A B C D O : P2} {R : ℝ}
     (h : IsCyclicQuad A B C D O R) :
-    ∃ c : ℝ, c ≠ 0 ∧ ∀ s t : ℝ, phiA_pencil h s t = c • phiD_pencil h s t := by
+    ∃ c : ℝ, c ≠ 0 ∧ ∀ s t : ℝ, phiAPencil h s t = c • phiDPencil h s t := by
   obtain ⟨hR, hA, hB, hC, hD, hAB, hAC, hAD, hBC, hBD, hCD⟩ := (isCyclicQuad_iff).mp h
   have hAcoords := orthBaryCoord_cyclicQuad_ne_zero hA hB hC hD hR hAB hAC hAD hBC hBD hCD
   have hDcoords :=
@@ -645,9 +645,9 @@ theorem phiA_pencil_eq_smul_phiD_pencil {A B C D O : P2} {R : ℝ}
   have hDHD : D ≠ Affine.Triangle.orthocenter ⟨![A, B, C], h.affineIndependent_ABC⟩ := by
     rw [orthocenter_of_dist_eq hA hB hC h.affineIndependent_ABC]
     exact ne_orthocenter_of_cyclicQuad hD hA hB hC hR hAD.symm hBD.symm hCD.symm hAB hAC hBC
-  obtain ⟨kA, hkA⟩ : ∃ kA : ℝ, phiA_pencil h 0 1 = kA • circleMatrix O R :=
+  obtain ⟨kA, hkA⟩ : ∃ kA : ℝ, phiAPencil h 0 1 = kA • circleMatrix O R :=
     triPencil_at_inf h.affineIndependent_BCD hA hB hC hD
-  obtain ⟨kD, hkD⟩ : ∃ kD : ℝ, phiD_pencil h 0 1 = kD • circleMatrix O R :=
+  obtain ⟨kD, hkD⟩ : ∃ kD : ℝ, phiDPencil h 0 1 = kD • circleMatrix O R :=
     triPencil_at_inf h.affineIndependent_ABC hD hA hB hC
   obtain ⟨h11_A_ne, hO_on_11A⟩ :=
     triPencil_one_one_props h.affineIndependent_BCD hA hB hC hD hAcoords.1 hAcoords.2.1 hAcoords.2.2
@@ -657,7 +657,7 @@ theorem phiA_pencil_eq_smul_phiD_pencil {A B C D O : P2} {R : ℝ}
     triPencil_one_zero_rh h.affineIndependent_BCD hAcoords.1 hAcoords.2.1 hAcoords.2.2 hAHA
   have h10_D_rh :=
     triPencil_one_zero_rh h.affineIndependent_ABC hDcoords.1 hDcoords.2.1 hDcoords.2.2 hDHD
-  have h10_D_ne : phiD_pencil h 1 0 ≠ 0 := h10_D_rh.ne_zero
+  have h10_D_ne : phiDPencil h 1 0 ≠ 0 := h10_D_rh.ne_zero
   have hinvBCD : baryToProjMatrix B C D * projToBaryMatrix B C D = 1 := by
     rw [projToBaryMatrix_def]
     exact Matrix.mul_nonsing_inv _
@@ -701,7 +701,7 @@ theorem phiA_pencil_eq_smul_phiD_pencil {A B C D O : P2} {R : ℝ}
         N = circumconicMatrix (N 1 2) (N 0 2) (N 0 1) → N 1 2 * P₀ + N 0 2 * P₁ + N 0 1 * P₂ = 0) →
       (xA * (yA * P₁ - zA * P₂) ≠ 0 ∨ yA * (zA * P₂ - xA * P₀) ≠ 0 ∨
         zA * (xA * P₀ - yA * P₁) ≠ 0) →
-      ∃ c : ℝ, c ≠ 0 ∧ phiA_pencil h s t = c • phiD_pencil h s t := by
+      ∃ c : ℝ, c ≠ 0 ∧ phiAPencil h s t = c • phiDPencil h s t := by
     intro s t P₀ P₁ P₂ hMA_ne hMD_ne hP_eq hV
     have h4A := triPencil_four_points h.affineIndependent_BCD A s t
     have h4D := triPencil_four_points h.affineIndependent_ABC D s t
@@ -717,13 +717,13 @@ theorem phiA_pencil_eq_smul_phiD_pencil {A B C D O : P2} {R : ℝ}
       ⟨by linear_combination xA * yA * h2 - P₂ * h1,
        by linear_combination yA * zA * h2 - P₀ * h1,
        by linear_combination zA * xA * h2 - P₁ * h1⟩
-    obtain ⟨c, hc⟩ : ∃ c : ℝ, phiA_pencil h s t = c • phiD_pencil h s t :=
+    obtain ⟨c, hc⟩ : ∃ c : ℝ, phiAPencil h s t = c • phiDPencil h s t :=
       hpull_prop _ _ hMD_ne ⟨fA.1, fD.1,
         proportional_of_two_linear_constraints hV (hN_nz _ hMD_ne fD.1)
           (hlin2 _ _ _ fA.2 (hP_eq _ (Or.inl rfl) fA.1))
           (hlin2 _ _ _ fD.2 (hP_eq _ (Or.inr rfl) fD.1))⟩
-    refine ⟨c, fun hc0 ↦ hMA_ne ?_, hc⟩; rw [phiA_pencil] at hc; rw [hc, hc0, zero_smul]
-  obtain ⟨c₁, hc₁_ne, hc₁⟩ : ∃ c₁ : ℝ, c₁ ≠ 0 ∧ phiA_pencil h 1 1 = c₁ • phiD_pencil h 1 1 := by
+    refine ⟨c, fun hc0 ↦ hMA_ne ?_, hc⟩; rw [phiAPencil] at hc; rw [hc, hc0, zero_smul]
+  obtain ⟨c₁, hc₁_ne, hc₁⟩ : ∃ c₁ : ℝ, c₁ ≠ 0 ∧ phiAPencil h 1 1 = c₁ • phiDPencil h 1 1 := by
     set xO := orthBaryCoord h.affineIndependent_BCD 0 O
     set yO := orthBaryCoord h.affineIndependent_BCD 1 O
     set zO := orthBaryCoord h.affineIndependent_BCD 2 O
@@ -782,7 +782,7 @@ theorem phiA_pencil_eq_smul_phiD_pencil {A B C D O : P2} {R : ℝ}
         rw [hO, (baryPoint_orthBaryCoord_eq_self h.affineIndependent_BCD A).symm]
         change baryPoint B C D xO yO zO = baryPoint B C D xA yA zA; rw [hx_eq, hy_eq, hz_eq]
       rw [← hA, ← hOA, dist_self]
-  obtain ⟨c₀, hc₀_ne, hc₀⟩ : ∃ c₀ : ℝ, c₀ ≠ 0 ∧ phiA_pencil h 1 0 = c₀ • phiD_pencil h 1 0 := by
+  obtain ⟨c₀, hc₀_ne, hc₀⟩ : ∃ c₀ : ℝ, c₀ ≠ 0 ∧ phiAPencil h 1 0 = c₀ • phiDPencil h 1 0 := by
     set SA := halfConwaySA (dist C D) (dist D B) (dist B C)
     set SB := halfConwaySB (dist C D) (dist D B) (dist B C)
     set SC := halfConwaySC (dist C D) (dist D B) (dist B C)
@@ -819,45 +819,45 @@ theorem phiA_pencil_eq_smul_phiD_pencil {A B C D O : P2} {R : ℝ}
       exact hA_bary.trans hH_bary.symm
   have htr_circ : (circleMatrix O R) 0 0 + (circleMatrix O R) 1 1 ≠ 0 := by
     simp [circleMatrix, complexConicMatrix_def]
-  have hlinA : ∀ s t : ℝ, phiA_pencil h s t = s • phiA_pencil h 1 0 + t • phiA_pencil h 0 1 :=
+  have hlinA : ∀ s t : ℝ, phiAPencil h s t = s • phiAPencil h 1 0 + t • phiAPencil h 0 1 :=
     fun s t ↦ triPencil_linear h.affineIndependent_BCD A s t
-  have hlinD : ∀ s t : ℝ, phiD_pencil h s t = s • phiD_pencil h 1 0 + t • phiD_pencil h 0 1 :=
+  have hlinD : ∀ s t : ℝ, phiDPencil h s t = s • phiDPencil h 1 0 + t • phiDPencil h 0 1 :=
     fun s t ↦ triPencil_linear h.affineIndependent_ABC D s t
-  have hinfA : phiA_pencil h 0 1 = phiA_pencil h 1 1 - phiA_pencil h 1 0 := by
+  have hinfA : phiAPencil h 0 1 = phiAPencil h 1 1 - phiAPencil h 1 0 := by
     rw [hlinA 1 1, hlinA 1 0]; module
-  have hinfD : phiD_pencil h 0 1 = phiD_pencil h 1 1 - phiD_pencil h 1 0 := by
+  have hinfD : phiDPencil h 0 1 = phiDPencil h 1 1 - phiDPencil h 1 0 := by
     rw [hlinD 1 1, hlinD 1 0]; module
   have h10_D_tr := ((isRectangularHyperbolaMatrix_iff).mp h10_D_rh).2.1
   have hc0_eq_c1 : c₀ = c₁ := by
     by_cases hkD0 : kD = 0
-    · have hD_eq : phiD_pencil h 1 1 = phiD_pencil h 1 0 :=
+    · have hD_eq : phiDPencil h 1 1 = phiDPencil h 1 0 :=
         sub_eq_zero.mp (by rw [← hinfD, hkD, hkD0, zero_smul])
-      have hdiff : kA • circleMatrix O R = (c₁ - c₀) • phiD_pencil h 1 0 := by
+      have hdiff : kA • circleMatrix O R = (c₁ - c₀) • phiDPencil h 1 0 := by
         rw [← hkA, hinfA, hc₁, hc₀, hD_eq, sub_smul]
       have htr : kA * ((circleMatrix O R) 0 0 + (circleMatrix O R) 1 1) =
-          (c₁ - c₀) * ((phiD_pencil h 1 0) 0 0 + (phiD_pencil h 1 0) 1 1) := by
+          (c₁ - c₀) * ((phiDPencil h 1 0) 0 0 + (phiDPencil h 1 0) 1 1) := by
         simpa only [Matrix.smul_apply, smul_eq_mul, ← mul_add] using
           congrArg (fun M : M3 ↦ M 0 0 + M 1 1) hdiff
-      dsimp only [phiD_pencil] at htr; rw [h10_D_tr, mul_zero] at htr
+      dsimp only [phiDPencil] at htr; rw [h10_D_tr, mul_zero] at htr
       have hkA0 : kA = 0 := (mul_eq_zero.mp htr).resolve_right htr_circ
       rw [hkA0, zero_smul, eq_comm, smul_eq_zero] at hdiff
       exact (sub_eq_zero.mp (hdiff.resolve_right h10_D_ne)).symm
     · set μ := kA / kD
-      have hinf_rel : phiA_pencil h 0 1 = μ • phiD_pencil h 0 1 := by
+      have hinf_rel : phiAPencil h 0 1 = μ • phiDPencil h 0 1 := by
         rw [hkA, hkD, smul_smul]; congr 1; exact (div_mul_cancel₀ kA hkD0).symm
-      have hcomb : (c₁ - μ) • phiD_pencil h 1 1 = (c₀ - μ) • phiD_pencil h 1 0 := by
-        calc (c₁ - μ) • phiD_pencil h 1 1
-            = (phiA_pencil h 1 1 - phiA_pencil h 1 0) + c₀ • phiD_pencil h 1 0 -
-                μ • phiD_pencil h 1 1 := by rw [hc₁, hc₀, sub_smul]; module
-          _ = μ • (phiD_pencil h 1 1 - phiD_pencil h 1 0) + c₀ • phiD_pencil h 1 0 -
-                μ • phiD_pencil h 1 1 := by rw [← hinfA, hinf_rel, hinfD]
-          _ = (c₀ - μ) • phiD_pencil h 1 0 := by rw [smul_sub, sub_smul]; module
+      have hcomb : (c₁ - μ) • phiDPencil h 1 1 = (c₀ - μ) • phiDPencil h 1 0 := by
+        calc (c₁ - μ) • phiDPencil h 1 1
+            = (phiAPencil h 1 1 - phiAPencil h 1 0) + c₀ • phiDPencil h 1 0 -
+                μ • phiDPencil h 1 1 := by rw [hc₁, hc₀, sub_smul]; module
+          _ = μ • (phiDPencil h 1 1 - phiDPencil h 1 0) + c₀ • phiDPencil h 1 0 -
+                μ • phiDPencil h 1 1 := by rw [← hinfA, hinf_rel, hinfD]
+          _ = (c₀ - μ) • phiDPencil h 1 0 := by rw [smul_sub, sub_smul]; module
       have hc0μ : c₀ - μ = 0 := by
         by_contra hc0μ_ne
-        have h10_eq : phiD_pencil h 1 0 = ((c₁ - μ) / (c₀ - μ)) • phiD_pencil h 1 1 := by
+        have h10_eq : phiDPencil h 1 0 = ((c₁ - μ) / (c₀ - μ)) • phiDPencil h 1 1 := by
           rw [div_eq_inv_mul, mul_smul, hcomb, smul_smul, inv_mul_cancel₀ hc0μ_ne, one_smul]
         have hcirc_eq : kD • circleMatrix O R =
-            (1 - (c₁ - μ) / (c₀ - μ)) • phiD_pencil h 1 1 := by
+            (1 - (c₁ - μ) / (c₀ - μ)) • phiDPencil h 1 1 := by
           rw [← hkD, hinfD, h10_eq, sub_smul, one_smul]
         have hO_circ : IsAffineOnConic (kD • circleMatrix O R) O := by
           rw [hcirc_eq, isAffineOnConic_iff]
@@ -874,38 +874,38 @@ theorem phiA_pencil_eq_smul_phiD_pencil {A B C D O : P2} {R : ℝ}
   module
 
 /-- For every cyclic quadrilateral and Euler-line parameter `lam : ℝ`, the conic matrix
-`phiA_pencil h 1 lam` is nonzero. -/
+`phiAPencil h 1 lam` is nonzero. -/
 theorem phiA_pencil_ne_zero {A B C D O : P2} {R : ℝ}
     (h : IsCyclicQuad A B C D O R) (lam : ℝ) :
-    phiA_pencil h 1 lam ≠ 0 := by
+    phiAPencil h 1 lam ≠ 0 := by
   obtain ⟨hR, hA, hB, hC, hD, hAB, hAC, hAD, hBC, hBD, hCD⟩ := (isCyclicQuad_iff).mp h
   have hAcoords := orthBaryCoord_cyclicQuad_ne_zero hA hB hC hD hR hAB hAC hAD hBC hBD hCD
   have hAHA : A ≠ Affine.Triangle.orthocenter ⟨![B, C, D], h.affineIndependent_BCD⟩ := by
     rw [orthocenter_of_dist_eq hB hC hD h.affineIndependent_BCD]
     exact ne_orthocenter_of_cyclicQuad hA hB hC hD hR hAB hAC hAD hBC hBD hCD
-  have hlinA : ∀ s t : ℝ, phiA_pencil h s t = s • phiA_pencil h 1 0 + t • phiA_pencil h 0 1 :=
+  have hlinA : ∀ s t : ℝ, phiAPencil h s t = s • phiAPencil h 1 0 + t • phiAPencil h 0 1 :=
     fun s t ↦ triPencil_linear h.affineIndependent_BCD A s t
   intro h0
   have h10_rh :=
     triPencil_one_zero_rh h.affineIndependent_BCD hAcoords.1 hAcoords.2.1 hAcoords.2.2 hAHA
   obtain ⟨_, h10_tr, _⟩ := (isRectangularHyperbolaMatrix_iff).mp h10_rh
-  have htr_lam : (phiA_pencil h 1 lam) 0 0 + (phiA_pencil h 1 lam) 1 1 = 0 := by rw [h0]; simp
+  have htr_lam : (phiAPencil h 1 lam) 0 0 + (phiAPencil h 1 lam) 1 1 = 0 := by rw [h0]; simp
   rw [hlinA 1 lam, one_smul] at htr_lam
   simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul] at htr_lam
-  dsimp only [phiA_pencil] at htr_lam
-  have hlam01 : lam * ((phiA_pencil h 0 1) 0 0 + (phiA_pencil h 0 1) 1 1) = 0 := by
-    dsimp only [phiA_pencil]; linear_combination htr_lam - h10_tr
-  have heq0 : phiA_pencil h 1 0 + lam • phiA_pencil h 0 1 = 0 := by
-    rw [← one_smul ℝ (phiA_pencil h 1 0), ← hlinA 1 lam, h0]
+  dsimp only [phiAPencil] at htr_lam
+  have hlam01 : lam * ((phiAPencil h 0 1) 0 0 + (phiAPencil h 0 1) 1 1) = 0 := by
+    dsimp only [phiAPencil]; linear_combination htr_lam - h10_tr
+  have heq0 : phiAPencil h 1 0 + lam • phiAPencil h 0 1 = 0 := by
+    rw [← one_smul ℝ (phiAPencil h 1 0), ← hlinA 1 lam, h0]
   rcases mul_eq_zero.mp hlam01 with hlam0 | htr01
   · rw [hlam0, zero_smul, add_zero] at heq0; exact h10_rh.ne_zero heq0
   · obtain ⟨k, hk⟩ := triPencil_at_inf h.affineIndependent_BCD hA hB hC hD
-    dsimp only [phiA_pencil] at htr01 heq0; rw [hk] at htr01 heq0
+    dsimp only [phiAPencil] at htr01 heq0; rw [hk] at htr01 heq0
     simp only [Matrix.smul_apply, smul_eq_mul, ← mul_add, mul_eq_zero] at htr01
     have hk0 : k = 0 := htr01.resolve_right (by simp [circleMatrix, complexConicMatrix_def])
     rw [hk0, zero_smul, smul_zero, add_zero] at heq0; exact h10_rh.ne_zero heq0
 
-/-- **Section 2.3 Commutative-Diagram Proof of Theorem 2.4**: for every
+/-- **Section 2.3 Commutative-Diagram Proof of Theorem 2.5**: for every
 cyclic quadrilateral `IsCyclicQuad A B C D O R` and every Euler-line parameter `lam : ℝ` such that
 `P_A = O + lam • (H_A - O)` and `P_D = O + lam • (H_D - O)` do not lie on the circumcircle `(O, R)`,
 there exists a nonzero symmetric conic matrix `M` passing through all six points `A, B, C, D`,
@@ -938,13 +938,13 @@ theorem exists_conic_six_points_pencil {A B C D O : P2} {R : ℝ}
   have hhD : Affine.Triangle.orthocenter ⟨![A, B, C], h.affineIndependent_ABC⟩ =
       h.subTriangleD.orthocenter :=
     (orthocenter_of_dist_eq hA hB hC h.affineIndependent_ABC).trans h.subTriangleD_centers.2.2.symm
-  refine ⟨phiA_pencil h 1 lam, h4.1, phiA_pencil_ne_zero h lam,
+  refine ⟨phiAPencil h 1 lam, h4.1, phiA_pencil_ne_zero h lam,
     h4.2.1, h4.2.2.1, h4.2.2.2.1, h4.2.2.2.2, ?_, ?_⟩
-  · rw [phiA_pencil, triPencil_one_lam, hcA, hhA, isAffineOnConic_iff,
+  · rw [phiAPencil, triPencil_one_lam, hcA, hhA, isAffineOnConic_iff,
       isOnConic_smul_matrix_iff hS2A, ← isAffineOnConic_iff]
     exact euclideanLemksMap_isAffineOnConic_isogonalConjugate h.affineIndependent_BCD A _
       (by rw [hcA, hrA]; exact hPA)
-  · rw [heq 1 lam, isAffineOnConic_iff, isOnConic_smul_matrix_iff hc_ne, phiD_pencil,
+  · rw [heq 1 lam, isAffineOnConic_iff, isOnConic_smul_matrix_iff hc_ne, phiDPencil,
       triPencil_one_lam, hcD, hhD, isOnConic_smul_matrix_iff hS2D, ← isAffineOnConic_iff]
     exact euclideanLemksMap_isAffineOnConic_isogonalConjugate h.affineIndependent_ABC D _
       (by rw [hcD, hrD]; exact hPD)

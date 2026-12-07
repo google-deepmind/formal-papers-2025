@@ -1,22 +1,24 @@
 # Almost Unbiased Liu Type Estimator in Bell Regression Model
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Caner Tanış, Yasin Asar
 - **Title**: *Almost Unbiased Liu Type Estimator in Bell Regression Model: Theory, Simulation and Application*
-- **Source**: `arXiv:2505.20946v1` (`main.tex`)
+- **Source**: `arXiv:2505.20946v2` (`main.tex`)
 
 ## Scope
 
-This Lean 4 formalization covers the mathematical theory in **Sections 1–3** of `arXiv:2505.20946v1` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), without custom axioms or external megatheorems:
+This Lean 4 formalization covers the mathematical theory in **Sections 1–3** of `arXiv:2505.20946v2` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), without custom axioms or external megatheorems:
 
 - **Section 1 & Section 2 (`BellModel.lean`, `Estimators.lean`)**: Dobiński's identity, the Bell probability mass function (`PMF ℕ`), mean and variance formulas in terms of $\theta$ and $\mu = \theta e^{\theta}$ (`Real.lambertW`), overdispersion ($\mathrm{Var}(Y) > \mathbb{E}[Y]$ for $\mu > 0$), Bell regression log-likelihood, score vector, Fisher information matrix $V = X^\top W X$, IRLS / Fisher scoring iteration, MLE asymptotics, and the construction, bias, covariance, matrix MSE (MMSE), and scalar MSE spectral decompositions of the Bell Liu-type estimator (LTE), Almost Unbiased Liu-Type Estimator (AULTE), and Modified Almost Unbiased Liu-Type Estimator (MAULTE).
 - **Section 3 & Subsection 3.1 (`Comparisons.lean`)**: Exact spectral differences and repaired strict superiority theorems for squared bias (`\ref{sb:LTE:AULTE}`, `\ref{sb:LTE:MAULTE}`, `\ref{sb:AULTE:MAULTE}`), scalar variance superiority of AULTE over LTE (`\ref{var:LTE:AULTE}`), the Trenkler–Toutenburg (1990) positive-definite MMSE dominance criterion (`\ref{lemma: 3.1}`), necessary and sufficient MMSE dominance theorems (`\ref{MMSE:LTE:AULTE}`, `\ref{MMSE:LTE:MAULTE}`, `\ref{mmse:AULTE:MAULTE}`), the partial derivative $\partial \mathrm{MSE}(\hat{\beta}_{\mathrm{AULTE}})/\partial d$, exact stationarity of the componentwise minimizers $d_j$, the median estimator $d_{\mathrm{opt}}$ (`\ref{dopt}`), and the empirical LTE biasing parameter $d_{\mathrm{LTE}}$ (Eq. (38)).
-- **Non-Vacuity & Source Discrepancies (`Errata.lean`, `## Formalization Notes`)**: Concrete non-degenerate Bell regression models (`BellSpectralSetup`), joint intended-domain non-vacuity witnesses, and compiling counterexamples for five Section 3 theorem statements in `arXiv:2505.20946v1` where edge-case non-degeneracy conditions ($k + d \ne 0$, $d \ne \lambda_j$, $\beta \ne 0$) or root signs/intervals were misstated; the corresponding sharp amended statements are proved in `Comparisons.lean`.
+- **Non-Vacuity & Source Discrepancies (`Errata.lean`, `## Formalization Notes`)**: Concrete non-degenerate Bell regression models (`BellSpectralSetup`), joint intended-domain non-vacuity witnesses, and compiling counterexamples for five Section 3 theorem statements in `arXiv:2505.20946v2` where edge-case non-degeneracy conditions ($k + d \ne 0$, $d \ne \lambda_j$, $\beta \ne 0$) or root signs/intervals were misstated; the corresponding sharp amended statements are proved in `Comparisons.lean`.
 
-Sections 4 and 5 of `arXiv:2505.20946v1` report Monte Carlo simulation tables and empirical real-data regressions and are outside the scope of formal proof, except for the closed-form biasing parameter formulas Eq. (`\ref{dopt}`) and Eq. (38).
+Sections 4 and 5 of `arXiv:2505.20946v2` report Monte Carlo simulation tables and empirical real-data regressions and are outside the scope of formal proof, except for the closed-form biasing parameter formulas Eq. (`\ref{dopt}`) and Eq. (38).
 
 ## Section-to-Module Mapping
 
-| Source Section (`arXiv:2505.20946v1`) | Lean 4 Module | Key Declarations |
+| Source Section (`arXiv:2505.20946v2`) | Lean 4 Module | Key Declarations |
 | --- | --- | --- |
 | Sec. 1–2, Eqs. (1)–(8) (Bell PMF, moments, Lambert $W$, overdispersion, IRLS MLE, spectral setup) | `Papers/arxiv_2505_20946/BellModel.lean` | `dobinski_bell_eq`, `bellPMF`, `bellMeanOfMu`, `bellVarianceOfMu`, `bellMeanOfMu_lt_bellVarianceOfMu`, `fisherScoringStep`, `bellMleEstimate`, `BellSpectralSetup`, `BellSpectralSetup.mseMle_eq_sum` |
 | Subsec. 2.1, Eqs. (9)–(15) (Bell LTE, bias, covariance, MMSE, MSE) | `Papers/arxiv_2505_20946/Estimators.lean` | `vDMinus`, `vKPlus`, `lteMatrix`, `lteEstimate`, `lteCov`, `lteBias`, `lteMmse`, `lteMse_eq_sum` |
@@ -29,7 +31,7 @@ Sections 4 and 5 of `arXiv:2505.20946v1` report Monte Carlo simulation tables an
 
 ## Formalization Notes
 
-The following discrepancies occur in the compiled statements of five comparison theorems in Section 3 of `main.tex` (`arXiv:2505.20946v1`). Each item is accompanied by a compiling counterexample on a concrete non-degenerate `BellSpectralSetup` model in `Papers/arxiv_2505_20946/Errata.lean` and a sharp amended theorem in `Papers/arxiv_2505_20946/Comparisons.lean`.
+The following discrepancies occur in the compiled statements of five comparison theorems in Section 3 of `main.tex` (`arXiv:2505.20946v2`). Each item is accompanied by a compiling counterexample on a concrete non-degenerate `BellSpectralSetup` model in `Papers/arxiv_2505_20946/Errata.lean` and a sharp amended theorem in `Papers/arxiv_2505_20946/Comparisons.lean`.
 
 ---
 
@@ -84,8 +86,8 @@ The following discrepancies occur in the compiled statements of five comparison 
 - **Title**: *Almost Unbiased Liu Type Estimator in Bell Regression Model: Theory, Simulation and Application*
 - **Authors**: Caner Tanış, Yasin Asar
 - **Copyright**: Copyright © 2025 Caner Tanış and Yasin Asar, retained under the license.
-- **Source URL**: https://arxiv.org/abs/2505.20946 (`arXiv:2505.20946v1`)
+- **Source URL**: https://arxiv.org/abs/2505.20946 (`arXiv:2505.20946v2`)
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — https://creativecommons.org/licenses/by/4.0/ (legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The source work and this adapted formalization are provided without warranties of any kind, as set forth in Section 5 of the CC BY 4.0 license (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modification / Adaptation Notice**: The Lean 4 files in `Papers/arxiv_2505_20946/` and `Papers/arxiv_2505_20946.lean`, together with `README.md`, are an AI-generated Lean 4 formalization adapted from `arXiv:2505.20946v1`.
+- **Modification / Adaptation Notice**: The Lean 4 files in `Papers/arxiv_2505_20946/` and `Papers/arxiv_2505_20946.lean`, together with `README.md`, are an AI-generated Lean 4 formalization adapted from `arXiv:2505.20946v2`.
 - **Non-Endorsement Notice**: No endorsement of this formalization by Caner Tanış, Yasin Asar, or arXiv is implied.

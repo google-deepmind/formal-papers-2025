@@ -20,9 +20,10 @@ public import Papers.arxiv_2508_08062.PDHGState
 
 Formalization of the symmetric Chambolle–Pock PDHG metric operator, monotone-inclusion
 characterization, fixed-point / KKT solution equivalence, metric firm non-expansiveness, and
-vanilla PDHG residual convergence (Theorem `\ref{th:pdhg-residual-0}` and Supplementary Material
-`\label{appen:fix-res}`) from Section 3 of Zhou–Cipolla–Vuong, *"Anderson Accelerated
-Primal-Dual Hybrid Gradient for solving LP"* (`arXiv:2508.08062`, dated 2026-07-10).
+vanilla PDHG residual convergence (Theorem 1, `INFORMS-IJOC-Template.tex:489–496`, and
+Supplementary Material Section 0.3, `INFORMS-IJOC-Template.tex:1532–1555`) from Section 3 of
+Zhou–Cipolla–Vuong, *"Anderson Accelerated Primal-Dual Hybrid Gradient for solving LP"*
+(`arXiv:2508.08062`, dated 2026-07-10).
 
 ## Main declarations
 
@@ -33,19 +34,22 @@ Primal-Dual Hybrid Gradient for solving LP"* (`arXiv:2508.08062`, dated 2026-07-
 - **Monotone inclusion and firm non-expansiveness**: `LPBoxProblem.pdhgMonotoneOp`,
   `LPBoxProblem.pdhgOp_eq_iff_mem_pdhgMonotoneOp`, `LPBoxProblem.monotone_pdhgMonotoneOp`,
   `LPBoxProblem.isMetricFirmlyNonexpansive_pdhgOp`.
-- **KKT equivalence and Theorem `\ref{th:pdhg-residual-0}`**:
+- **KKT equivalence and Theorem 1**:
   `LPBoxProblem.mem_fixedPoints_pdhgOp_iff_exists_isKKTSolution`,
   `LPBoxProblem.tendsto_pdhg_residual_zero`.
 
 ## Formalization Notes
 
-In `\eqref{new-fixed-point}` (lines 372–381), the block matrix
+In Eq. (11) (`INFORMS-IJOC-Template.tex:359–381`), the block matrix
 `M = [[I, τ Kᵀ], [σ K, I]]` is unsymmetric and fails to be positive definite under
 `σ τ ‖K‖² < 1` when `τ ≠ σ`; the symmetric preconditioner
 `M̃ = diag(τ⁻¹ I, σ⁻¹ I) M = [[τ⁻¹ I, Kᵀ], [K, σ⁻¹ I]]` (`LPBoxProblem.pdhgMetricOp`) yields the
 exact same PDHG fixed-point operator `T`, is symmetric positive definite whenever `τ, σ > 0` and
 `σ τ ‖K‖² < 1`, and coincides with `τ⁻¹ M` when `τ = σ`. Similarly, the lower-right block of
-`\mathcal{A}` matching `\eqref{pdlp-y-update}` is `N_Y(y) - q = -B̄⁻¹(-y)`. See `Errata.lean` and
+the monotone operator matching Eq. (8b) (`INFORMS-IJOC-Template.tex:330`) is
+`N_Y(y) - q = -B̄⁻¹(-y)`. Theorems also state explicitly the paper's tacit standing assumptions
+`P.IsBoxWellPosed` (`X` nonempty), `0 < τ`, `0 < σ`, and
+`(Function.fixedPoints (P.pdhgOp τ σ)).Nonempty`. See `Errata.lean` and
 `README.md#formalization-notes`.
 -/
 

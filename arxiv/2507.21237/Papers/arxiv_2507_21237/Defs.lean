@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: François Arnault, Philippe Gaborit, Nicolas
    Saussay, "(2,2)-GB Codes: Classification and Comparison With Weight-4 Surface Codes",
-   arXiv:2507.21237, https://arxiv.org/abs/2507.21237v2, DOI:
+   arXiv:2507.21237, https://arxiv.org/abs/2507.21237v1, DOI:
    https://doi.org/10.1109/tit.2026.3691161. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ public import TauCeti.InformationTheory.Coding.MinimumDistance.Basic
 # Core Definitions: Canonical CSS Codes, Cayley Multigraphs, and Surface Lattices
 
 This module defines the foundational objects from Section 2 of *"(2,2)-GB Codes: Classification
-and Comparison With Weight-4 Surface Codes"* (`arXiv:2507.21237v2`) on canonical `Mathlib`,
+and Comparison With Weight-4 Surface Codes"* (`arXiv:2507.21237v1`) on canonical `Mathlib`,
 `TauCeti`, and `PaperLib` carriers:
 
 1. Canonical CSS code wrapper `cssCode` on `QuantumCoding.CSSCode`, together with `pauliXProd`,

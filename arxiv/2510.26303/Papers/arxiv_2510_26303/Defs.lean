@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Beomhan Baek, Minhak Song, Chulhee Yun,
    "Implicit Bias of Per-sample Adam on Separable Data: Departure from the Full-batch Regime",
-   arXiv:2510.26303 (v1), https://arxiv.org/abs/2510.26303. Original paper copyright (c) 2026
+   arXiv:2510.26303 (v3), https://arxiv.org/abs/2510.26303. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -33,7 +33,7 @@ import Mathlib.Analysis.Convex.Deriv
 Shared mathematical definitions, surrogate losses, vector norms, standing assumptions,
 first-order optimization recurrences (`Det-Adam`, `Inc-Adam`, `AdamProxy`, `Inc-Signum`),
 max-margin quantities, and the parametric Mahalanobis quadratic program
-$P_{\mathrm{Adam}}(\mathbf{c})$ used throughout the formalization of `arXiv:2510.26303v1`.
+$P_{\mathrm{Adam}}(\mathbf{c})$ used throughout the formalization of `arXiv:2510.26303v3`.
 
 All vector spaces use the canonical carrier `EuclideanSpace ℝ (Fin d)`, probability simplices use
 `Convex.probSimplex (Fin N)` from `PaperLib.Analysis.Convex.SemiconvexSmooth`, and the
@@ -62,7 +62,7 @@ parametric optimization problem $P_{\mathrm{Adam}}(\mathbf{c})$ is formulated di
 
 ## Source correspondence
 
-Anchored to `arXiv:2510.26303v1` (`0_main_iclr2026.tex`, `1_appendix.tex`):
+Anchored to `arXiv:2510.26303v3` (`0_main_iclr2026.tex`, `1_appendix.tex`):
 - Section 2 (`0_main_iclr2026.tex:131-215`): Algorithms 1–2 (`alg:det_adam`, `alg:inc_adam`),
   Assumptions 1–3 (`ass:linsep`, `ass:nonzero`, `ass:lr`), notation and empirical losses.
 - Section 3 (`0_main_iclr2026.tex:250-252`): Scaled Rademacher (SR) data definition.

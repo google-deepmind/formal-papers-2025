@@ -51,7 +51,7 @@ Zimmermann, *Diameter and Girth of Representation Graphs of Quadratic Forms*
   - Lemma 3.11: `(V_a + V_a) ∩ V_0 = {0}` in dimension `2` (`a ≠ 0`), whence `ediam(G_{ℍ, a}) ≥ 3`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_01721
 

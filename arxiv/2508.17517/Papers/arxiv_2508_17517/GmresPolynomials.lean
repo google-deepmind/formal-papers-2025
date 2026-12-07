@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. Dargaville, R. P. Smedley-Stevenson, P.
    N. Smith, C. C. Pain, "Solving advection equations with reduction multigrids on GPUs",
-   arXiv:2508.17517, https://arxiv.org/abs/2508.17517. Original paper copyright (c) 2025 the
+   arXiv:2508.17517v3, https://arxiv.org/abs/2508.17517. Original paper copyright (c) 2025 the
    author(s) (UK Ministry of Defence © Crown owned copyright 2025/AWE), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -21,7 +21,7 @@ public import PaperLib.NumericalAnalysis.LinearAlgebra.Splitting
 
 Formalization under standard Lean axioms of the GMRES inverse polynomial methods from
 Dargaville, Smedley-Stevenson, Smith, and Pain, "Solving advection equations with reduction
-multigrids on GPUs" (`arXiv:2508.17517`):
+multigrids on GPUs" (`arXiv:2508.17517v3`):
 
 1. **GMRES inverse polynomial and matrix-free Horner evaluation**: `gmresInversePoly`, degree
    bounds, minimal residual optimality over `Polynomial.degreeLT ℝ m`, exact inversion in at most
@@ -71,7 +71,7 @@ multigrids on GPUs" (`arXiv:2508.17517`):
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:2508.17517`):
+- `paper.tex` (`arXiv:2508.17517v3`):
   - Section 2 (`sec:reduction`, line 278): `lumpedMatrixDropBy`, `lumpedMatrixDrop`,
     `lumpedMatrixDrop_mulVec_one`, `supportPattern_lumpedMatrixDrop_subset`.
   - Section 2.2 (`sec:airg`, equations `eq:gmres_poly` and `eq:fixed_sparsity`):
@@ -86,7 +86,7 @@ multigrids on GPUs" (`arXiv:2508.17517`):
     `norm_sub_gmresInversePoly_mul_diagPart_inv_le_neumannPoly`.
 -/
 
-@[expose] public section
+public section
 
 open Polynomial
 
@@ -142,7 +142,7 @@ theorem gmresInversePoly_def (A : Matrix I I ℝ) (b : EuclideanSpace ℝ I) (m 
     gmresInversePoly A b m = by
       classical
       exact if hA : IsUnit A then Classical.choose (exists_degreeLT_aeval_eq_gmresIterate hA b m)
-        else 0 := rfl
+        else 0 := by rfl
 
 /-- When `A` is not invertible, `gmresInversePoly` evaluates to the fallback polynomial `0`. -/
 theorem gmresInversePoly_of_not_isUnit {A : Matrix I I ℝ} (hA : ¬ IsUnit A)
@@ -313,16 +313,16 @@ def hornerPolyMulVec {R : Type*} [Semiring R] (A : Matrix I I R) (coeffs : List 
 /-- Definitional expansion of `hornerPolyMulVec`. -/
 theorem hornerPolyMulVec_def {R : Type*} [Semiring R] (A : Matrix I I R) (coeffs : List R)
     (v : I → R) :
-    hornerPolyMulVec A coeffs v = coeffs.foldr (fun c acc ↦ c • v + A *ᵥ acc) 0 := rfl
+    hornerPolyMulVec A coeffs v = coeffs.foldr (fun c acc ↦ c • v + A *ᵥ acc) 0 := by rfl
 
 /-- Evaluating the empty coefficient list returns `0`. -/
 @[simp, grind =] theorem hornerPolyMulVec_nil {R : Type*} [Semiring R] (A : Matrix I I R)
-    (v : I → R) : hornerPolyMulVec A [] v = 0 := rfl
+    (v : I → R) : hornerPolyMulVec A [] v = 0 := by rfl
 
 /-- Horner recursion step on a cons list `c :: cs`. -/
 @[simp, grind =] theorem hornerPolyMulVec_cons {R : Type*} [Semiring R] (A : Matrix I I R)
     (c : R) (cs : List R) (v : I → R) :
-    hornerPolyMulVec A (c :: cs) v = c • v + A *ᵥ hornerPolyMulVec A cs v := rfl
+    hornerPolyMulVec A (c :: cs) v = c • v + A *ᵥ hornerPolyMulVec A cs v := by rfl
 
 /-- A single-coefficient polynomial `[c]` evaluates to `c • v` with zero matrix-vector
 products. -/
@@ -438,7 +438,7 @@ theorem fixedSparsityPolyApprox_def [Semiring R] (A : Matrix I I R) (q : R[X]) (
       exact if m = 0 then 0 else
         q.coeff 0 • (1 : Matrix I I R) + (if 1 < m then q.coeff 1 • A else 0) +
           ∑ k ∈ Finset.Ico 2 m,
-            q.coeff k • Matrix.sparsityProj (Matrix.supportPattern A) (A ^ k) := rfl
+            q.coeff k • Matrix.sparsityProj (Matrix.supportPattern A) (A ^ k) := by rfl
 
 @[simp, grind =] theorem fixedSparsityPolyApprox_zero [Semiring R] (A : Matrix I I R)
     (q : R[X]) : fixedSparsityPolyApprox A q 0 = 0 := by
@@ -598,7 +598,7 @@ theorem lumpedMatrixDropBy_def [AddCommMonoid R] (A : Matrix I I R)
       if i = j then
         A i i + ∑ k ∈ Finset.univ.erase i, if keepOffDiag i k then 0 else A i k
       else
-        if keepOffDiag i j then A i j else 0 := rfl
+        if keepOffDiag i j then A i j else 0 := by rfl
 
 @[simp, grind =] theorem lumpedMatrixDropBy_apply_eq [AddCommMonoid R] (A : Matrix I I R)
     (keepOffDiag : I → I → Bool) (i : I) :
@@ -666,7 +666,7 @@ noncomputable def lumpedMatrixDrop (A : Matrix I I ℝ) (τ : ℝ) : Matrix I I 
 theorem lumpedMatrixDrop_def (A : Matrix I I ℝ) (τ : ℝ) :
     lumpedMatrixDrop A τ = by
       classical
-      exact lumpedMatrixDropBy A (fun i j ↦ decide (τ * ‖A i i‖ ≤ ‖A i j‖)) := rfl
+      exact lumpedMatrixDropBy A (fun i j ↦ decide (τ * ‖A i i‖ ≤ ‖A i j‖)) := by rfl
 
 @[simp, grind =] theorem lumpedMatrixDrop_apply_eq (A : Matrix I I ℝ) (τ : ℝ) (i : I) :
     lumpedMatrixDrop A τ i i =
@@ -743,12 +743,12 @@ noncomputable def newtonResidualPoly (θ : List ℝ) : ℝ[X] :=
 
 /-- Definitional expansion of `newtonResidualPoly`. -/
 theorem newtonResidualPoly_def (θ : List ℝ) :
-    newtonResidualPoly θ = (θ.map fun r ↦ 1 - C r⁻¹ * X).prod := rfl
+    newtonResidualPoly θ = (θ.map fun r ↦ 1 - C r⁻¹ * X).prod := by rfl
 
-@[simp, grind =] theorem newtonResidualPoly_nil : newtonResidualPoly [] = 1 := rfl
+@[simp, grind =] theorem newtonResidualPoly_nil : newtonResidualPoly [] = 1 := by rfl
 
 @[simp, grind =] theorem newtonResidualPoly_cons (r : ℝ) (θ : List ℝ) :
-    newtonResidualPoly (r :: θ) = (1 - C r⁻¹ * X) * newtonResidualPoly θ := rfl
+    newtonResidualPoly (r :: θ) = (1 - C r⁻¹ * X) * newtonResidualPoly θ := by rfl
 
 /-- Evaluating `newtonResidualPoly θ` at `0` always yields `1`. -/
 @[simp, grind =] theorem newtonResidualPoly_eval_zero (θ : List ℝ) :
@@ -821,15 +821,15 @@ noncomputable def cyclicRichardsonApply (A : Matrix I I ℝ) (θ : List ℝ) (b 
 
 /-- Definitional expansion of `cyclicRichardsonApply`. -/
 theorem cyclicRichardsonApply_def (A : Matrix I I ℝ) (θ : List ℝ) (b x₀ : I → ℝ) :
-    cyclicRichardsonApply A θ b x₀ = θ.foldl (fun x r ↦ A.richardsonStep r⁻¹ b x) x₀ := rfl
+    cyclicRichardsonApply A θ b x₀ = θ.foldl (fun x r ↦ A.richardsonStep r⁻¹ b x) x₀ := by rfl
 
 @[simp, grind =] theorem cyclicRichardsonApply_nil (A : Matrix I I ℝ) (b x₀ : I → ℝ) :
-    cyclicRichardsonApply A [] b x₀ = x₀ := rfl
+    cyclicRichardsonApply A [] b x₀ = x₀ := by rfl
 
 @[simp, grind =] theorem cyclicRichardsonApply_cons (A : Matrix I I ℝ) (r : ℝ) (θ : List ℝ)
     (b x₀ : I → ℝ) :
     cyclicRichardsonApply A (r :: θ) b x₀ =
-      cyclicRichardsonApply A θ b (A.richardsonStep r⁻¹ b x₀) := rfl
+      cyclicRichardsonApply A θ b (A.richardsonStep r⁻¹ b x₀) := by rfl
 
 private lemma sub_mulVec_richardsonStep [DecidableEq I] (A : Matrix I I ℝ) (r : ℝ) (b x : I → ℝ) :
     b - A *ᵥ A.richardsonStep r⁻¹ b x =
@@ -989,7 +989,7 @@ noncomputable def neumannPoly (m : ℕ) : ℝ[X] :=
   ∑ k ∈ Finset.range m, (1 - X) ^ k
 
 /-- Definitional expansion of `neumannPoly`. -/
-theorem neumannPoly_def (m : ℕ) : neumannPoly m = ∑ k ∈ Finset.range m, (1 - X) ^ k := rfl
+theorem neumannPoly_def (m : ℕ) : neumannPoly m = ∑ k ∈ Finset.range m, (1 - X) ^ k := by rfl
 
 @[simp, grind =] theorem neumannPoly_zero : neumannPoly 0 = 0 := by simp [neumannPoly_def]
 

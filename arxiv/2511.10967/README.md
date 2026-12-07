@@ -1,30 +1,27 @@
-# Formalization of `arXiv:2511.10967v1`
+# Formalization of `arXiv:2511.10967v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a Lean 4 formalization of Jingyi Zhang and James C. Spall,
 *"Autocovariance and Optimal Design for Random Walk Metropolis-Hastings Algorithm"*
-(`arXiv:2511.10967v1`).
+(`arXiv:2511.10967v2`).
 
 All proofs use only **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 Every sound theoretical claim in Sections 2–4 and the density/ESS definitions in Section 5 are
 formalized. Two claims in the source preprint—**Theorem 4.3** (`root.tex:489-519`) and the
 **Section 1 counterexample claim** (`root.tex:71-78`)—are mathematically false as stated under
 their own hypotheses; both are formally **refuted** under standard Lean axioms (see
-[Refuted Key Results](#refuted-key-results) below and [Formalization Notes](#formalization-notes)).
+[Formalization Notes](#formalization-notes)).
 
 ## Source & Attribution
 
 - **Title**: *Autocovariance and Optimal Design for Random Walk Metropolis-Hastings Algorithm*
 - **Author(s)**: Jingyi Zhang, James C. Spall
 - **Copyright**: Copyright © 2026 Jingyi Zhang, James C. Spall (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.10967 (`arXiv:2511.10967v1`); arXiv stat.CO (2026)
+- **Source**: https://arxiv.org/abs/2511.10967 (`arXiv:2511.10967v2`); arXiv stat.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Theorem 4.3 (`\label{0.23}`, `root.tex:489-519`, `arXiv:2511.10967v1`)** — formally refuted by `Papers.arxiv_2511_10967.not_theorem43_diagonal_remainder` and `Papers.arxiv_2511_10967.not_theorem43_literal` (in `HighDimRefutation.lean`, standard Lean axioms only; see [Formalization Notes](#formalization-notes)). Without uniform regularity/moment control across coordinates $i$, the oscillating-Gaussian sequence $p_i(x) \propto \exp(-x^2/2 + \cos(1000 \cdot 2^i x) / (1000 \cdot 2^i))$ satisfies every stated hypothesis of Theorem 4.3 with $\bar m_d \to \bar m = 3/2$, yet its product density $\pi_d$ stays within $e^{\pm 1/250}$ of $\mathcal{N}(0, 1)^{\otimes d}$, forcing $d\,(R_d)_{00} \le -1/100$ for all sufficiently large $d$, contradicting $(R_d)_{00} = o(d^{-1})$. Joint non-vacuity of all stated hypotheses is proved in `Papers.arxiv_2511_10967.theorem43_hypotheses_nonvacuous`, the expansion is verified on i.i.d. standard Gaussian product targets in `Papers.arxiv_2511_10967.gaussian_satisfies_theorem43`, and positive definiteness holds unconditionally for all $d > \ell^2 / (2\sigma_{\min}^2)$ by `Papers.arxiv_2511_10967.eventually_posDef_mhProductUnitLagCovMatrix`. Downstream results not formalized (depend on refuted Theorem 4.3): None (no subsequent numbered theorem or corollary in `arXiv:2511.10967v1` depends on the refuted $o(d^{-1})$ diagonal remainder; all sound high-dimensional results in Section 4.2—Eq. (14), the Weyl perturbation lower bound, unconditional positive definiteness for large $d$, and the Roberts efficiency criterion maximization—are formalized).
-- **Section 1 Counterexample Claim (`root.tex:71-78`, `arXiv:2511.10967v1`)** — formally refuted by `Papers.arxiv_2511_10967.not_intro_cov_neg_for_all_c` (in `IntroCounterexample.lean`, standard Lean axioms only; see [Formalization Notes](#formalization-notes)). The introduction states that for $\pi = \mathcal{N}(0, 1)$ and $q_c(y \mid x) = \mathcal{N}(-cx, 2)$, $\mathrm{Cov}(X_t, X_{t+1}) < 0$ for all $c \in (0, 1)$. In fact, $c \mapsto \mathrm{Cov}(X_t, X_{t+1})$ is continuous on $\mathbb{R}$ (`Papers.arxiv_2511_10967.continuous_mhUnitLagCov_introProposal`) and strictly positive at $c = 0$ (`Papers.arxiv_2511_10967.mhUnitLagCov_introProposal_zero_pos`), so there exists $c \in (0, 1)$ with strictly positive unit-lag covariance. Downstream results not formalized (depend on refuted Section 1 counterexample): None.
 
 ## Module Map
 
@@ -55,7 +52,7 @@ their own hypotheses; both are formally **refuted** under standard Lean axioms (
 ## Formalization Notes
 
 Source pinned to: Jingyi Zhang and James C. Spall, *"Autocovariance and Optimal Design for
-Random Walk Metropolis-Hastings Algorithm"*, `arXiv:2511.10967v1`
+Random Walk Metropolis-Hastings Algorithm"*, `arXiv:2511.10967v2`
 (`root.tex`).
 
 All disproofs below are formalized in Lean 4 under standard Lean axioms (`propext`,
@@ -81,7 +78,7 @@ All disproofs below are formalized in Lean 4 under standard Lean axioms (`propex
   need not be $o(d^{-1})$.
 - **Counterexample**: Consider the oscillating-Gaussian sequence
   $$p_i(x) \propto \exp\!\left(-\frac{x^2}{2} + \frac{\cos(\omega_i x)}{\omega_i}\right), \qquad \omega_i = 1000 \cdot 2^i,$$
-  formalized as `Papers.arxiv_2511_10967.oscillatingGaussian 1000 i`, with $\ell = 2$.
+  formalized as `Papers.arxiv_2511_10967.oscillatingGaussian 1000 i` in `HighDimRefutation.lean`, with $\ell = 2$.
   Each $p_i$ is symmetric about $0$, strictly positive, and $C^\infty$, with variance bounded
   uniformly below by $e^{-2/1000} > 0$, finite score moments $\mathbb{E}_{p_i}[((\log p_i)')^2]$
   and $\mathbb{E}_{p_i}[|(\log p_i)'|^3]$, finite $\mathbb{E}_{p_i}[|(\log p_i)''|]$, and
@@ -99,6 +96,10 @@ All disproofs below are formalized in Lean 4 under standard Lean axioms (`propex
     `Papers.arxiv_2511_10967.gaussian_satisfies_theorem43`
   - Unconditional positive definiteness for $d > \ell^2 / (2\sigma_{\min}^2)$:
     `Papers.arxiv_2511_10967.eventually_posDef_mhProductUnitLagCovMatrix`
+- **Downstream results not formalized**: None (no subsequent numbered theorem or corollary in
+  `arXiv:2511.10967v2` depends on the $o(d^{-1})$ diagonal remainder; all sound high-dimensional
+  results in Section 4.2—Eq. (14), the Weyl perturbation lower bound, unconditional positive
+  definiteness for large $d$, and the Roberts efficiency criterion maximization—are formalized).
 
 ### 2. Section 1 Counterexample Claim (`root.tex:71-78`)
 
@@ -112,7 +113,8 @@ All disproofs below are formalized in Lean 4 under standard Lean axioms (`propex
   convergence, $c \mapsto \mathrm{Cov}_c(X_t, X_{t+1})$ is continuous on $\mathbb{R}$, so
   $\mathrm{Cov}_c(X_t, X_{t+1}) > 0$ for all sufficiently small $c \in (0, 1)$.
   (Negative correlation does occur for larger $c$ closer to $1$, but not for all $c \in (0, 1)$.)
-- **Formalized declarations**:
+- **Formalized declarations** (in `IntroCounterexample.lean`):
   - Disproof: `Papers.arxiv_2511_10967.not_intro_cov_neg_for_all_c`
   - Strict positivity at $c = 0$: `Papers.arxiv_2511_10967.mhUnitLagCov_introProposal_zero_pos`
   - Continuity in $c$: `Papers.arxiv_2511_10967.continuous_mhUnitLagCov_introProposal`
+- **Downstream results not formalized**: None.

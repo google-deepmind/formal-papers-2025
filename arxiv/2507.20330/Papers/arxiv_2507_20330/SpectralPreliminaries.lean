@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zaihui Gan, Renjin Jiang, Fanghua Lin,
    "Improved Berezin-Li-Yau inequality and Kröger inequality and consequences", arXiv:2507.20330
-   (v1), https://arxiv.org/abs/2507.20330. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2507.20330. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -29,7 +29,7 @@ import TauCeti.Analysis.Calculus.LineDeriv.IntegrationByParts
 
 This module establishes the geometric and spectral preliminaries connecting `Defs.lean`,
 `GeometryAndSpectral.lean`, and `SymmetrizationAndCalculus.lean` to the main Dirichlet and Neumann
-inequalities of Zaihui Gan, Renjin Jiang, and Fanghua Lin (`arXiv:2507.20330v1`):
+inequalities of Zaihui Gan, Renjin Jiang, and Fanghua Lin (`arXiv:2507.20330v2`):
 
 1. **Sharp Jung moment-of-inertia repair and Eq. (1.12) counterexample**:
    * `momentOfInertia_le_jung_diam_sq`: sharp dimension-dependent upper bound

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milad Sefidgaran, Abdellatif Zaidi, Piotr
    Krasnowski, "Generalization Guarantees for Representation Learning via Data-Dependent
-   Gaussian Mixture Priors", arXiv:2502.15540 (v1), https://arxiv.org/abs/2502.15540. Original
+   Gaussian Mixture Priors", arXiv:2502.15540 (v2), https://arxiv.org/abs/2502.15540. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -43,7 +43,7 @@ repaired $h_D$ generalization bounds, and continuous-feature witnesses/counterex
 
 ## Source correspondence & errata
 
-* `arXiv:2502.15540v1`, Appendices D.2 and G.4.
+* `arXiv:2502.15540v2`, Appendices D.2 and G.4.
 * Propositions 1 and 2 omit the $2 / \ln 2$ bit-to-nat conversion factor; refuted at $n = 10$.
 -/
 

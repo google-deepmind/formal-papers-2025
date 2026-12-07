@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaia Marangon, Antonio Ponno, Lorenzo
    Zanelli, "From Klein-Gordon-Wave to Schrödinger-Wave: a Normal Form Approach",
-   arXiv:2504.20576 (v1), https://arxiv.org/abs/2504.20576, DOI:
+   arXiv:2504.20576 (v2), https://arxiv.org/abs/2504.20576, DOI:
    https://doi.org/10.1088/1751-8121/ae31c4. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ This module formalizes the relativistic and non-relativistic PDE hierarchy on sm
 fields in Section 1 (together with a concrete three-dimensional Newtonian potential witness
 satisfying Poisson's equation and vanishing at infinity), the physical dark-matter dimensional
 reduction in Appendix A, and the orthonormal Schwartz mode decomposition and three-dimensional
-Hermite basis expansion in Subsection 3.3 under standard Lean axioms (`arXiv:2504.20576v1`,
+Hermite basis expansion in Subsection 3.3 under standard Lean axioms (`arXiv:2504.20576v2`,
 Marangon, Ponno, and Zanelli).
 
 ## Main declarations
@@ -53,7 +53,7 @@ Marangon, Ponno, and Zanelli).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2504.20576v1`): Section 1
+Corresponds to `main.tex` (`arXiv:2504.20576v2`): Section 1
 (lines 115--236), Section 2 (lines 273--288), Subsection 3.3 (lines 617--642), and Appendix A
 (lines 1015--1056).
 

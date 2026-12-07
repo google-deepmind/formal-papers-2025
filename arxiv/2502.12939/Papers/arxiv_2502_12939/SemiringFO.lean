@@ -1270,8 +1270,7 @@ theorem finPowEquiv_symm_succ_val (m k : ℕ) (args : Fin (k + 1) → Fin m) :
 theorem literalIndex_eq_of_zero (τ : RelVocab) (m : ℕ) (l : Literal τ (Fin m))
     (h0 : τ.arity l.rel = 0) :
     literalIndex τ m l = relOffset τ m l.rel + (if l.pos then 0 else m) := by
-  unfold literalIndex
-  simp [h0]
+  cases hl : l.pos <;> simp [literalIndex, h0, hl]
 
 /-- Explicit formula for `literalIndex` on a positive-arity relation symbol. -/
 theorem literalIndex_eq_of_ne_zero (τ : RelVocab) (m : ℕ) (l : Literal τ (Fin m))

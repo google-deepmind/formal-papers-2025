@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhenyu Wang, Molei Liu, Jing Lei, Francis
    Bach, Zijian Guo, "StablePCA: Distributionally Robust Learning of Shared Representations from
-   Multi-Source Data", arXiv:2505.00940 (v1), https://arxiv.org/abs/2505.00940. Original paper
+   Multi-Source Data", arXiv:2505.00940 (v3), https://arxiv.org/abs/2505.00940. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 This module formalizes the general $\mathcal{O}(T^{-1})$ Mirror-Prox convergence analysis for
 smooth convex-concave minimax problems on weighted product spaces from Appendix A.5 and
-Appendix C.4, C.7–C.8 of Wang, Liu, Lei, Bach, and Guo (`arXiv:2505.00940v1`) under standard Lean
+Appendix C.4, C.7–C.8 of Wang, Liu, Lei, Bach, and Guo (`arXiv:2505.00940v3`) under standard Lean
 axioms:
 
 1. **Product geometry and block smoothness**: `jointProductNorm`, `paperMirrorProxBeta`,
@@ -39,7 +39,7 @@ axioms:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2505.00940v1`):
+- `main.tex` (`arXiv:2505.00940v3`):
   - Appendix A.5 (saddle-point definition, Condition 2, Lemma 4), Appendix C.4 (Lemma 10,
     Lemma 11, proof of Lemma 4), and Appendix C.7–C.8 (proofs of Lemma 10 and Lemma 11).
 

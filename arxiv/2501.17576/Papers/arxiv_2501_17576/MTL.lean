@@ -171,14 +171,13 @@ theorem sat_negAtom_iff (w : TimedWord α) (i : ℕ) (a : α) :
     Sat w i (or φ₁ φ₂) ↔ Sat w i φ₁ ∨ Sat w i φ₂ := by rfl
 
 theorem sat_next_iff (w : TimedWord α) (i : ℕ) (I : Interval) (φ : MTLFormula α) :
-    Sat w i (next I φ) ↔ ∃ hi : i + 1 < w.length, I.mem (w[i + 1].1 : ℝ) ∧ Sat w (i + 1) φ := by
-  rfl
+    Sat w i (next I φ) ↔
+      ∃ hi : i + 1 < w.length, I.mem (w[i + 1].1 : ℝ) ∧ Sat w (i + 1) φ := by rfl
 
 theorem sat_untilOp_iff (w : TimedWord α) (i : ℕ) (I : Interval) (φ₁ φ₂ : MTLFormula α) :
     Sat w i (untilOp I φ₁ φ₂) ↔
       ∃ k, i ≤ k ∧ k < w.length ∧ I.mem (elapsedDelay w i k : ℝ) ∧
-        Sat w k φ₂ ∧ ∀ j, i ≤ j → j < k → Sat w j φ₁ := by
-  rfl
+        Sat w k φ₂ ∧ ∀ j, i ≤ j → j < k → Sat w j φ₁ := by rfl
 
 theorem elapsedDelay_eq_sum (w : TimedWord α) (i k : ℕ) :
     elapsedDelay w i k = (((w.drop (i + 1)).take (k - i)).map Prod.fst).sum := by rfl

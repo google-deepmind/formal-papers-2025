@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Ilnura Usmanova and Kfir Yehuda Levy, "Safe Primal-Dual Optimization with a Single Smooth
-Constraint", arXiv:2505.09349, https://arxiv.org/abs/2505.09349. Original paper copyright
+Constraint", arXiv:2505.09349v1, https://arxiv.org/abs/2505.09349. Original paper copyright
 (c) 2025 Ilnura Usmanova and Kfir Yehuda Levy, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -17,11 +17,11 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.Probability.Distributions.Bernoulli
-public import Papers.arxiv_2505_09349.Defs
 public import Papers.arxiv_2505_09349.NonConvexRegularized
 public import Papers.arxiv_2505_09349.SCSASafety
 public import Papers.arxiv_2505_09349.SafetySet
 
+import Papers.arxiv_2505_09349.Defs
 import PaperLib.Optimization.FirstOrder.StrongSmooth
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
@@ -33,8 +33,8 @@ import Mathlib.Probability.Moments.SubGaussian
 
 Formal counterexamples on canonical carriers (`Bool` with the uniform Bernoulli probability
 measure, its finite product `Measure.pi`, and `EuclideanSpace ℝ (Fin 2)`) documenting eight
-discrepancies in the compiled LaTeX source `main.tex`
-(`arXiv:2505.09349`). Each counterexample explicitly verifies all standing assumptions of the paper
+discrepancies in the compiled LaTeX source `main.tex` (`arXiv:2505.09349v1`).
+Each counterexample explicitly verifies all standing assumptions of the paper
 (`TauCeti.HasLipschitzGrad`, `HasLipschitzOn`, `StrongConvexOn` / `ConvexOn`, `HasSlaterPoint`,
 `HasExtendedMFCQ`, `HasSubgaussianMGF`, and `IsProbabilityMeasure`).
 
@@ -45,7 +45,7 @@ discrepancies in the compiled LaTeX source `main.tex`
   two-sided union factor fails both the two-sided bound (`main.tex:950`) and the one-sided UCB
   bound (`main.tex:893-895`).
 * `Papers.arxiv_2505_09349.erratum_dual_upd_prev_eta_32`: planar quadratic-linear counterexample
-  refuting `\label{lemma:dual_upd}` (`main.tex:1093`) when the primal accuracy uses the previous
+  refuting Lemma 11 (`main.tex:1093`) when the primal accuracy uses the previous
   iterate's constraint estimate `gHat(x_{t-1})` with factor `1 / 32`.
 * `Papers.arxiv_2505_09349.erratum_final_eta_missing_half`: planar counterexample refuting the
   final-step accuracy formula `μ_f * ε_p ^ 2 / M_L ^ 2` (`main.tex:1143, 2180-2182`) without the
@@ -55,23 +55,23 @@ discrepancies in the compiled LaTeX source `main.tex`
   `λ_T * (-g(x_T)) ≤ ε_c` without rescaling, even under exact primal minimization (`η = 0`) and
   valid UCB accuracy `ε ≤ -g / 8`.
 * `Papers.arxiv_2505_09349.erratum_nonconvex_mud_unregularized_smoothness`: planar counterexample
-  refuting `\label{lemma:mud_lb}` (`main.tex:2430-2439`) with unregularized smoothness constants
+  refuting Lemma 27 (`main.tex:2430-2439`) with unregularized smoothness constants
   `M_f + λ M_g` in the denominator, on an interval where the repaired regularized bound
   `strongConvexOn_neg_dualFun_reg_Icc` holds.
 * `Papers.arxiv_2505_09349.erratum_nonconvex_safety_first_lemma`: planar counterexample refuting
-  the first non-convex warm-start safety lemma (`main.tex:2525-2528, 2635`) using
+  the first non-convex warm-start safety lemma (Lemma 30, `main.tex:2525-2528, 2635`) using
   `(2 - μ_g / ρ_g) * λ_{k-1}`.
 * `Papers.arxiv_2505_09349.hSmooth`, `Papers.arxiv_2505_09349.hSmoothDeriv`,
   `Papers.arxiv_2505_09349.erratum_nonconvex_safety_second_lemma`: globally `1/2`-smooth,
   `1`-Lipschitz planar counterexample refuting the second non-convex warm-start safety lemma
-  (`main.tex:2641-2645`) with unit weight on `η_{k-1}` and `checkEta`.
+  (Lemma 31, `main.tex:2641-2645`) with unit weight on `η_{k-1}` and `checkEta`.
 * `Papers.arxiv_2505_09349.erratum_sgd_sample_complexity_mu_sq_and_convex_eps_five`: planar
-  i.i.d. Rademacher lower bound refuting Corollary 1's `1 / (μ_f * ε^2)` inner-loop SGD sample
-  complexity (`main.tex:1261`) and Theorem 3's `O(1 / ε^4)` convex total sample complexity
+  i.i.d. Rademacher lower bound refuting Corollary 14's `1 / (μ_f * ε^2)` inner-loop SGD sample
+  complexity (`main.tex:1261`) and Theorem 15's `O(1 / ε^4)` convex total sample complexity
   (`main.tex:1303, 2224`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -243,7 +243,7 @@ end Erratum1
 
 section Erratum2
 
-/-- **Counterexample to `\label{lemma:dual_upd}` (`main.tex:1093`) with previous-iterate accuracy
+/-- **Counterexample to Lemma 11 (`main.tex:1093`) with previous-iterate accuracy
 factor `1 / 32`**: on `EuclideanSpace ℝ (Fin 2)` with `f(x) = ‖x - (2, 0)‖^2 / 2` (`μ_f = M_f = 1`)
 and `g(x) = x₀ - 4` (`M_g = 0`, `L_g = 1`, Slater point `xPrev = 0` with margin `4`), taking
 `lam_t = 0`, `gHatPrev = g xPrev = -4`, `x_t = (3, 0)`, and exact measurement `gHat_t = g x_t = -1`
@@ -522,11 +522,11 @@ theorem erratum_stopping_compl_ucb_gap :
 
 end Erratum4
 
-/-! ### 5. Unregularized smoothness constants in `\label{lemma:mud_lb}` (`main.tex:2430-2439`) -/
+/-! ### 5. Unregularized smoothness constants in Lemma 27 (`main.tex:2430-2439`) -/
 
 section Erratum5
 
-/-- **Counterexample to `\label{lemma:mud_lb}` (`main.tex:2430-2439`) with unregularized smoothness
+/-- **Counterexample to Lemma 27 (`main.tex:2430-2439`) with unregularized smoothness
 constants `M_f + λ M_g`**: on `EuclideanSpace ℝ (Fin 2)` with `f(x) = (1 / 200) * ‖x‖^2`
 (`M_f = 1 / 100`), `g(x) = x₀ - 1 / 4` (`M_g = 0`, `L_g = 1`, Slater margin `1 / 4`, extended MFCQ
 everywhere), `ρ_f = 1`, `ρ_g = 1`, and anchor `z = 0`, we have `regSlaterMargin g 1 0 = 3 / 4`,
@@ -756,12 +756,14 @@ def hSmooth (t : ℝ) : ℝ :=
 
 /-- Definitional formula for `Papers.arxiv_2505_09349.hSmooth`. -/
 theorem hSmooth_def (t : ℝ) :
-    hSmooth t = if |t| ≤ 2 then -(t ^ 2) / 4 else -|t| + 1 := rfl
+    hSmooth t = if |t| ≤ 2 then -(t ^ 2) / 4 else -|t| + 1 := by
+  rw [hSmooth]
 
 /-- Evaluation simplification for `Papers.arxiv_2505_09349.hSmooth`. -/
 @[simp, grind =]
 theorem hSmooth_apply (t : ℝ) :
-    hSmooth t = if |t| ≤ 2 then -(t ^ 2) / 4 else -|t| + 1 := rfl
+    hSmooth t = if |t| ≤ 2 then -(t ^ 2) / 4 else -|t| + 1 := by
+  rw [hSmooth]
 
 /-- Exact global derivative `max (-1) (min 1 (-t / 2))` of `hSmooth`. -/
 def hSmoothDeriv (t : ℝ) : ℝ :=
@@ -769,12 +771,14 @@ def hSmoothDeriv (t : ℝ) : ℝ :=
 
 /-- Definitional formula for `Papers.arxiv_2505_09349.hSmoothDeriv`. -/
 theorem hSmoothDeriv_def (t : ℝ) :
-    hSmoothDeriv t = max (-1) (min 1 (-t / 2)) := rfl
+    hSmoothDeriv t = max (-1) (min 1 (-t / 2)) := by
+  rw [hSmoothDeriv]
 
 /-- Evaluation simplification for `Papers.arxiv_2505_09349.hSmoothDeriv`. -/
 @[simp, grind =]
 theorem hSmoothDeriv_apply (t : ℝ) :
-    hSmoothDeriv t = max (-1) (min 1 (-t / 2)) := rfl
+    hSmoothDeriv t = max (-1) (min 1 (-t / 2)) := by
+  rw [hSmoothDeriv]
 
 private lemma hSmooth_ge (t : ℝ) : -(t ^ 2) / 4 ≤ hSmooth t := by
   rw [hSmooth_apply]
@@ -1175,8 +1179,8 @@ private lemma strongConvexOn_scale_half_norm_sq {μ_f : ℝ} (hμ : 0 ≤ μ_f) 
   have hmul := mul_le_mul_of_nonneg_left h2 hμ
   linarith
 
-/-- **Counterexample to the SGD sample-complexity scaling of Corollary 1 (`main.tex:1261`) and
-Theorem 3 (`main.tex:1303, 2224`)**: on `EuclideanSpace ℝ (Fin 2)` with strongly convex objective
+/-- **Counterexample to the SGD sample-complexity scaling of Corollary 14 (`main.tex:1261`) and
+Theorem 15 (`main.tex:1303, 2224`)**: on `EuclideanSpace ℝ (Fin 2)` with strongly convex objective
 `f_μ(x) = (μ_f / 2) * ‖x‖^2`, affine constraint `g(x) = x₀ - 2` (`M_g = 0`, `L_g = 1`, Slater
 point `0` with margin `2`), and `N ≥ 1` i.i.d. uniform Rademacher gradient-noise vectors
 `ξ_i(ω) = (±σHat) • e₀` under `μPi = Measure.pi (fun _ : Fin N ↦ Ber(true, false, 1/2))`:
@@ -1185,7 +1189,7 @@ point `0` with margin `2`), and `N ≥ 1` i.i.d. uniform Rademacher gradient-noi
    expected excess risk `∫ ω, (f_μ (xBar ω) - f_μ 0) ∂μPi = σHat ^ 2 / (2 * μ_f * N)`. Hence
    reaching SCSA's intermediate inner accuracy `η = μ_f * ε ^ 2 / (128 * 1 ^ 2)` holds if and only
    if `N ≥ 64 * σHat ^ 2 / (μ_f ^ 2 * ε ^ 2)`, which for every constant `C > 0` strictly exceeds
-   Corollary 1's `C * (L + σHat) ^ 2 / (μ_f * ε ^ 2)` for sufficiently small `μ_f > 0`.
+   Corollary 14's `C * (L + σHat) ^ 2 / (μ_f * ε ^ 2)` for sufficiently small `μ_f > 0`.
 2. Under Algorithm 2's regularization `μ_f = ε / R ^ 2`, each inner round requires
    `N ≥ 64 * R ^ 4 * σHat ^ 2 / ε ^ 4`, while any SCSA dual trajectory `scsaDualStep (ε / R^2) 1`
    with `0 < -gHat_t ≤ B` moving from `lam 1 = checkLam` to `lam (T + 1) ≤ lamStar` requires

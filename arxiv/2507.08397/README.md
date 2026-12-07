@@ -1,5 +1,7 @@
 # Representation Theory of $\mathrm{UT}_3(\mathbb{F}_3)$ and its Applications to Equivariant Decomposition in Neural Architectures
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Bich Van Nguyen** and **Nguyen Cao Manh Thang**, *"Representation Theory of $UT_3(\mathbb{F}_3)$ and its Applications to Equivariant Decomposition in Neural Architectures"* (`arXiv:2507.08397v1`).
 
 All declarations reside in `namespace Papers.arxiv_2507_08397`, live in `Papers/arxiv_2507_08397/*.lean`, and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

@@ -32,18 +32,21 @@ element variants, and the closure-DOF-span characterization of element variants 
   `Papers.arxiv_2506_20188.AreEquivalentSameEntity`,
   `Papers.arxiv_2506_20188.AreEquivalentSameEntity.card_eq`,
   `Papers.arxiv_2506_20188.AreEquivalentSameEntity.refl`,
-  `Papers.arxiv_2506_20188.areEquivalentSameEntity_iff_exists_matrix`: geometric functional-set
-  equivalence across sub-entities and matrix characterization of same-sub-entity equivalence.
+  `Papers.arxiv_2506_20188.areEquivalentSameEntity_iff_exists_matrix`,
+  `Papers.arxiv_2506_20188.areEquivalentFunctionalSets_of_areEquivalentSameEntity`:
+  geometric functional-set equivalence across sub-entities and matrix characterization of
+  same-sub-entity equivalence.
 * `Papers.arxiv_2506_20188.areEquivalentSameEntity_of_span_eq`: two sets of functionals on the
   same sub-entity with equal dual spans are equivalent via `A⁻ᵀ`.
 * `Papers.arxiv_2506_20188.SatisfiesEntityEquivalence`,
   `Papers.arxiv_2506_20188.SatisfiesGeometricEntityEquivalence`,
   `Papers.arxiv_2506_20188.SatisfiesGeometricEntityEquivalence.to_satisfiesEntityEquivalence`,
   `Papers.arxiv_2506_20188.SatisfiesOrientationInvariance`,
+  `Papers.arxiv_2506_20188.SatisfiesCellOrientationInvariance`,
   `Papers.arxiv_2506_20188.AreCompatibleElements`,
   `Papers.arxiv_2506_20188.satisfiesEntityEquivalence_iff_compatible_self`: entity-type
-  equivalence, geometric pushforward entity equivalence, cell-preserving orientation invariance, and
-  geometric compatibility of Ciarlet finite elements.
+  equivalence, geometric pushforward entity equivalence, orientation invariance (and its
+  cell-preserving specialization), and geometric compatibility of Ciarlet finite elements.
 * `Papers.arxiv_2506_20188.IsVariantDual`, `Papers.arxiv_2506_20188.IsVariant`,
   `Papers.arxiv_2506_20188.IsVariantDual.refl`, `Papers.arxiv_2506_20188.IsVariant.refl`,
   `Papers.arxiv_2506_20188.strictLowerDofSpan_eq_of_closureDofSpan_eq`,
@@ -55,23 +58,26 @@ element variants, and the closure-DOF-span characterization of element variants 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2506.20188`):
-  * : `AreEquivalentFunctionalSets`, `AreEquivalentSameEntity`,
-    `AreEquivalentSameEntity.card_eq`, `AreEquivalentSameEntity.refl`,
-    `areEquivalentSameEntity_iff_exists_matrix`
-  * : `areEquivalentSameEntity_of_span_eq`
-  * : `SatisfiesEntityEquivalence`, `SatisfiesGeometricEntityEquivalence`,
+  * Definition 5 (equivalent sets of functionals, lines 433–442): `AreEquivalentFunctionalSets`,
+    `AreEquivalentSameEntity`, `AreEquivalentSameEntity.card_eq`,
+    `AreEquivalentSameEntity.refl`, `areEquivalentSameEntity_iff_exists_matrix`
+  * Lemma 1 (equal dual spans imply equivalence, lines 446–504):
+    `areEquivalentSameEntity_of_span_eq`
+  * Assumption 1 (entity-type equivalence, lines 510–512): `SatisfiesEntityEquivalence`,
+    `SatisfiesGeometricEntityEquivalence`,
     `SatisfiesGeometricEntityEquivalence.to_satisfiesEntityEquivalence`
-  * : `SatisfiesOrientationInvariance`
-  *  (compatible elements, lines 898–907):
+  * Assumption 2 (orientation invariance, lines 523–532): `SatisfiesOrientationInvariance`
+  * Definition 7 (compatible elements, lines 898–907):
     `AreCompatibleElements`, `satisfiesEntityEquivalence_iff_compatible_self`
-  * : `IsVariantDual`, `IsVariant`, `IsVariantDual.refl`, `IsVariant.refl`
-  *  (Lemma 9, repaired via closure DOF spans):
+  * Definition 15 (variant of an element, lines 1461–1474): `IsVariantDual`, `IsVariant`,
+    `IsVariantDual.refl`, `IsVariant.refl`
+  * Lemma 9 (repaired via closure DOF spans, lines 1820–1866):
     `strictLowerDofSpan_eq_of_closureDofSpan_eq`,
     `card_entityDofIndices_eq_of_closureDofSpan_eq`, `isVariantDual_of_closureDofSpan_eq`
 
 ## Formalization Notes
 
-* In Lemma 9 (, lines 1820–1866) of `arXiv:2506.20188`, the hypothesis is
+* In Lemma 9 (lines 1820–1866) of `arXiv:2506.20188`, the hypothesis is
   stated using equivalence of closure functional sets `L|_{cl(E)}` and `L̃|_{cl(E)}`, whereas the
   proof uses equality of their dual spans `span(L|_{cl(E)}) = span(L̃|_{cl(E)})` and deduces
   `span(L|_E) = span(L̃|_E)` from the direct-sum decomposition over `cl(E)`. Here
@@ -80,7 +86,7 @@ element variants, and the closure-DOF-span characterization of element variants 
   `card_entityDofIndices_eq_of_closureDofSpan_eq` without assuming it separately).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_20188
 
@@ -94,29 +100,33 @@ attribute [local instance] EmbeddedPolytopeCell.entityFintype EmbeddedPolytopeCe
 section EquivalentFunctionals
 
 /-- Two sub-entity functional sets on `e₁` (of `E₁`) and `e₂` (of `E₂`) in dimension `d` are
-**geometrically equivalent** relative to `pushforward` if there exist a DOF index bijection
+**equivalent** relative to `pushforward` if there exist a DOF index bijection
 `eqv : E₁.dual.entityDofIndices e₁ ≃ E₂.dual.entityDofIndices e₂`, an affine automorphism
 `g : (Fin d → ℝ) ≃ᵃ[ℝ] (Fin d → ℝ)` mapping `E₁.cell.entitySet e₁` onto `E₂.cell.entitySet e₂`,
-and a change-of-basis matrix
-`M : Matrix (E₁.dual.entityDofIndices e₁) (E₁.dual.entityDofIndices e₁) ℝ` such that pushing
-forward `∑ m, M j m • (E₁.dual.basisFun m.1).1` along `g` coincides on `E₂.cell.entitySet e₂`
-with `(E₂.dual.basisFun (eqv j).1).1` (so any matching representative in `E₂.space` pairs via
-Kronecker delta with `E₂.dual.dofs (eqv i).1`). -/
-def AreEquivalentFunctionalSets {d : ℕ} {W : Type*} [AddCommGroup W] [Module ℝ W]
+a change-of-basis matrix
+`M : Matrix (E₁.dual.entityDofIndices e₁) (E₁.dual.entityDofIndices e₁) ℝ`, and representatives
+`ψ : E₁.dual.entityDofIndices e₁ → E₂.space` coinciding on `E₂.cell.entitySet e₂` with the
+pushed-forward combinations `pushforward g (∑ m, M j m • (E₁.dual.basisFun m.1).1)` such that
+`E₂.dual.dofs (eqv i).1 (ψ j) = δ_{ij}`. (By `E₂.dual.dof_local`, the DOF pairing is
+independent of the representative `ψ j` agreeing on `E₂.cell.entitySet e₂`.) -/
+@[expose] def AreEquivalentFunctionalSets {d : ℕ} {W : Type*} [AddCommGroup W] [Module ℝ W]
     (E₁ E₂ : CiarletElement d W)
     (pushforward : ((Fin d → ℝ) ≃ᵃ[ℝ] (Fin d → ℝ)) →
       ((Fin d → ℝ) → W) →ₗ[ℝ] ((Fin d → ℝ) → W))
     (e₁ : E₁.cell.Entity) (e₂ : E₂.cell.Entity) : Prop :=
   ∃ (eqv : E₁.dual.entityDofIndices e₁ ≃ E₂.dual.entityDofIndices e₂)
     (g : (Fin d → ℝ) ≃ᵃ[ℝ] (Fin d → ℝ))
-    (M : Matrix (E₁.dual.entityDofIndices e₁) (E₁.dual.entityDofIndices e₁) ℝ),
+    (M : Matrix (E₁.dual.entityDofIndices e₁) (E₁.dual.entityDofIndices e₁) ℝ)
+    (ψ : E₁.dual.entityDofIndices e₁ → E₂.space),
     g '' E₁.cell.entitySet e₁ = E₂.cell.entitySet e₂ ∧
-      ∀ j : E₁.dual.entityDofIndices e₁,
+      (∀ j : E₁.dual.entityDofIndices e₁,
         Set.EqOn
           (pushforward g (∑ m : E₁.dual.entityDofIndices e₁,
             M j m • (E₁.dual.basisFun m.1).1))
-          (E₂.dual.basisFun (eqv j).1).1
-          (E₂.cell.entitySet e₂)
+          (ψ j).1
+          (E₂.cell.entitySet e₂)) ∧
+      ∀ i j : E₁.dual.entityDofIndices e₁,
+        E₂.dual.dofs (eqv i).1 (ψ j) = if i = j then 1 else 0
 
 theorem areEquivalentFunctionalSets_def {d : ℕ} {W : Type*} [AddCommGroup W] [Module ℝ W]
     (E₁ E₂ : CiarletElement d W)
@@ -126,16 +136,19 @@ theorem areEquivalentFunctionalSets_def {d : ℕ} {W : Type*} [AddCommGroup W] [
     AreEquivalentFunctionalSets E₁ E₂ pushforward e₁ e₂ =
       ∃ (eqv : E₁.dual.entityDofIndices e₁ ≃ E₂.dual.entityDofIndices e₂)
         (g : (Fin d → ℝ) ≃ᵃ[ℝ] (Fin d → ℝ))
-        (M : Matrix (E₁.dual.entityDofIndices e₁) (E₁.dual.entityDofIndices e₁) ℝ),
+        (M : Matrix (E₁.dual.entityDofIndices e₁) (E₁.dual.entityDofIndices e₁) ℝ)
+        (ψ : E₁.dual.entityDofIndices e₁ → E₂.space),
         g '' E₁.cell.entitySet e₁ = E₂.cell.entitySet e₂ ∧
-          ∀ j : E₁.dual.entityDofIndices e₁,
+          (∀ j : E₁.dual.entityDofIndices e₁,
             Set.EqOn
               (pushforward g (∑ m : E₁.dual.entityDofIndices e₁,
                 M j m • (E₁.dual.basisFun m.1).1))
-              (E₂.dual.basisFun (eqv j).1).1
-              (E₂.cell.entitySet e₂) := rfl
+              (ψ j).1
+              (E₂.cell.entitySet e₂)) ∧
+          ∀ i j : E₁.dual.entityDofIndices e₁,
+            E₂.dual.dofs (eqv i).1 (ψ j) = if i = j then 1 else 0 := rfl
 
-/-- Geometrically equivalent sub-entity functional sets have the same DOF cardinality. -/
+/-- Equivalent sub-entity functional sets have the same DOF cardinality. -/
 theorem AreEquivalentFunctionalSets.card_eq {d : ℕ} {W : Type*} [AddCommGroup W] [Module ℝ W]
     {E₁ E₂ : CiarletElement d W}
     {pushforward : ((Fin d → ℝ) ≃ᵃ[ℝ] (Fin d → ℝ)) →
@@ -143,7 +156,7 @@ theorem AreEquivalentFunctionalSets.card_eq {d : ℕ} {W : Type*} [AddCommGroup 
     {e₁ : E₁.cell.Entity} {e₂ : E₂.cell.Entity}
     (h : AreEquivalentFunctionalSets E₁ E₂ pushforward e₁ e₂) :
     (E₁.dual.entityDofIndices e₁).card = (E₂.dual.entityDofIndices e₂).card := by
-  rcases h with ⟨eqv, _, _, _, _⟩
+  rcases h with ⟨eqv, _, _, _, _, _, _⟩
   simpa only [Fintype.card_coe] using Fintype.card_congr eqv
 
 /-- Reflexivity of `AreEquivalentFunctionalSets` whenever `pushforward` fixes the identity affine
@@ -154,16 +167,22 @@ theorem AreEquivalentFunctionalSets.refl {d : ℕ} {W : Type*} [AddCommGroup W] 
       ((Fin d → ℝ) → W) →ₗ[ℝ] ((Fin d → ℝ) → W))
     (hrefl : pushforward (AffineEquiv.refl ℝ (Fin d → ℝ)) = LinearMap.id)
     (e : E.cell.Entity) : AreEquivalentFunctionalSets E E pushforward e e := by
-  refine ⟨Equiv.refl _, AffineEquiv.refl ℝ (Fin d → ℝ), 1, by simp, fun j x _ ↦ ?_⟩
-  simp only [hrefl, LinearMap.id_apply, Equiv.refl_apply]
-  have hsum : (∑ m : E.dual.entityDofIndices e,
-      (1 : Matrix _ _ ℝ) j m • (E.dual.basisFun m.1).1) = (E.dual.basisFun j.1).1 := by
-    simp [Matrix.one_apply]
-  rw [hsum]
+  refine ⟨Equiv.refl _, AffineEquiv.refl ℝ (Fin d → ℝ), 1,
+    fun j ↦ E.dual.basisFun j.1, by simp, ?_, ?_⟩
+  · intro j x _
+    simp only [hrefl, LinearMap.id_apply]
+    have hsum : (∑ m : E.dual.entityDofIndices e,
+        (1 : Matrix _ _ ℝ) j m • (E.dual.basisFun m.1).1) = (E.dual.basisFun j.1).1 := by
+      simp [Matrix.one_apply]
+    rw [hsum]
+  · intro i j
+    simp only [Equiv.refl_apply, E.dual.dofs_basisFun]
+    by_cases hij : i = j
+    · subst hij; simp
+    · have hne : i.1 ≠ j.1 := fun h ↦ hij (Subtype.ext h)
+      simp [hij, hne]
 
-/-- Geometric functional equivalence yields `E₂.space` representatives coinciding with the pushed
-forward linear combinations on `entitySet e₂` and satisfying Kronecker duality `δ_{ij}` against
-`E₂.dual.dofs`. -/
+/-- Equivalence of functional sets directly yields the Kronecker duality witness. -/
 theorem AreEquivalentFunctionalSets.exists_kronecker {d : ℕ} {W : Type*}
     [AddCommGroup W] [Module ℝ W] {E₁ E₂ : CiarletElement d W}
     {pushforward : ((Fin d → ℝ) ≃ᵃ[ℝ] (Fin d → ℝ)) →
@@ -179,20 +198,14 @@ theorem AreEquivalentFunctionalSets.exists_kronecker {d : ℕ} {W : Type*}
           (pushforward g (∑ m : E₁.dual.entityDofIndices e₁,
             M j m • (E₁.dual.basisFun m.1).1))
           (ψ j).1 (E₂.cell.entitySet e₂)) ∧
-        (∀ i j, E₂.dual.dofs (eqv i).1 (ψ j) = if i = j then 1 else 0) := by
-  rcases h with ⟨eqv, g, M, hg, hEq⟩
-  refine ⟨eqv, g, M, fun j ↦ E₂.dual.basisFun (eqv j).1, hg, hEq, fun i j ↦ ?_⟩
-  rw [E₂.dual.dofs_basisFun]
-  by_cases hij : i = j
-  · subst hij; simp
-  · have hne : (eqv i).1 ≠ (eqv j).1 := fun h ↦ hij (eqv.injective (Subtype.ext h))
-    simp [hij, hne]
+        (∀ i j, E₂.dual.dofs (eqv i).1 (ψ j) = if i = j then 1 else 0) :=
+  h
 
 /-- Two sets of functionals `I₁` of `L₁` and `I₂` of `L₂` on the same Ciarlet space are equivalent
 on the same sub-entity if there exist an index bijection `e : I₁ ≃ I₂` and a linear endomorphism
 `F` of the span of the `L₁`-basis functions indexed by `I₁` such that
 `L₂.dofs (e i) (F φ_j) = δ_{ij}`. -/
-def AreEquivalentSameEntity {d : ℕ} {W : Type*} [AddCommGroup W] [Module ℝ W]
+@[expose] def AreEquivalentSameEntity {d : ℕ} {W : Type*} [AddCommGroup W] [Module ℝ W]
     {cell : PolytopeCell d} {space : Submodule ℝ ((Fin d → ℝ) → W)}
     (L₁ L₂ : CiarletDualBasis cell space)
     (I₁ : Finset (Fin L₁.dim)) (I₂ : Finset (Fin L₂.dim)) : Prop :=
@@ -373,6 +386,29 @@ theorem areEquivalentSameEntity_of_span_eq
     _ = (A * B) i j := by rw [Matrix.mul_apply]
     _ = if i = j then 1 else 0 := by rw [hAB, Matrix.one_apply]
 
+/-- Same-entity functional equivalence implies geometric `AreEquivalentFunctionalSets` on the same
+cell and space whenever `pushforward` fixes the identity affine map. -/
+theorem areEquivalentFunctionalSets_of_areEquivalentSameEntity
+    {cell : PolytopeCell d} {space : Submodule ℝ ((Fin d → ℝ) → W)}
+    (L₁ L₂ : CiarletDualBasis cell space)
+    (pushforward : ((Fin d → ℝ) ≃ᵃ[ℝ] (Fin d → ℝ)) →
+      ((Fin d → ℝ) → W) →ₗ[ℝ] ((Fin d → ℝ) → W))
+    (hrefl : pushforward (AffineEquiv.refl ℝ (Fin d → ℝ)) = LinearMap.id)
+    (e : cell.Entity)
+    (h : AreEquivalentSameEntity L₁ L₂ (L₁.entityDofIndices e) (L₂.entityDofIndices e)) :
+    AreEquivalentFunctionalSets
+      ({ cell := cell, space := space, dual := L₁ } : CiarletElement d W)
+      ({ cell := cell, space := space, dual := L₂ } : CiarletElement d W)
+      pushforward e e := by
+  rw [areEquivalentSameEntity_iff_exists_matrix] at h
+  rcases h with ⟨eqv, M, hM⟩
+  refine ⟨eqv, AffineEquiv.refl ℝ (Fin d → ℝ), M,
+    fun j ↦ ∑ m : L₁.entityDofIndices e, M j m • L₁.basisFun m.1, by simp, ?_, ?_⟩
+  · intro j x _
+    simp only [hrefl, LinearMap.id_apply, Submodule.coe_sum, SetLike.val_smul]
+  · intro i j
+    exact hM i j
+
 end SameEntityProps
 
 end EquivalentFunctionals
@@ -386,7 +422,7 @@ variable {d : ℕ} {W : Type*} [AddCommGroup W] [Module ℝ W]
 /-- Entity-type equivalence assumption: for a pushforward family `pushforward` and a relation
 `sameType` classifying sub-entities of the same geometric type (e.g., triangles, edges), any two
 sub-entities of the same type carry geometrically equivalent sets of functionals. -/
-def SatisfiesEntityEquivalence (E : CiarletElement d W)
+@[expose] def SatisfiesEntityEquivalence (E : CiarletElement d W)
     (pushforward : ((Fin d → ℝ) ≃ᵃ[ℝ] (Fin d → ℝ)) →
       ((Fin d → ℝ) → W) →ₗ[ℝ] ((Fin d → ℝ) → W))
     (sameType : E.cell.Entity → E.cell.Entity → Prop) : Prop :=
@@ -407,7 +443,7 @@ mapping `entitySet e₁` onto `entitySet e₂`, and a change-of-basis matrix `M`
 forward each transformed `e₁`-basis function along `g` lands globally in `E.space`, coincides on
 `entitySet e₂` with `(E.dual.basisFun (eqv j).1).1`, and pairs via Kronecker delta with the
 `e₂`-DOFs. -/
-def SatisfiesGeometricEntityEquivalence (E : CiarletElement d W)
+@[expose] def SatisfiesGeometricEntityEquivalence (E : CiarletElement d W)
     (pushforward : ((Fin d → ℝ) ≃ᵃ[ℝ] (Fin d → ℝ)) →
       ((Fin d → ℝ) → W) →ₗ[ℝ] ((Fin d → ℝ) → W))
     (sameType : E.cell.Entity → E.cell.Entity → Prop) : Prop :=
@@ -465,18 +501,17 @@ theorem SatisfiesGeometricEntityEquivalence.to_satisfiesEntityEquivalence
     (h : SatisfiesGeometricEntityEquivalence E pushforward sameType) :
     SatisfiesEntityEquivalence E pushforward sameType := by
   intro e₁ e₂ hst
-  rcases h e₁ e₂ hst with ⟨eqv, g, M, _, hg, hEq, _⟩
-  exact ⟨eqv, g, M, hg, hEq⟩
+  rcases h e₁ e₂ hst with ⟨eqv, g, M, hmem, hg, _, hkron⟩
+  exact ⟨eqv, g, M, fun j ↦ ⟨_, hmem j⟩, hg, fun _ _ _ ↦ rfl, hkron⟩
 
-/-- Orientation-invariance assumption: for every sub-entity `e` and every cell-preserving affine
-automorphism `g` of `ℝ^d` (`g '' E.cell.refCell = E.cell.refCell`) that also preserves
-`E.cell.entitySet e`, the associated pushforward `pushforward g` preserves the span of the
-restrictions to `e` of the basis functions associated with `e`. -/
-def SatisfiesOrientationInvariance (E : CiarletElement d W)
+/-- Orientation-invariance assumption: for every sub-entity `e` and every affine automorphism
+`g` of `ℝ^d` preserving `E.cell.entitySet e` (`g '' E.cell.entitySet e = E.cell.entitySet e`),
+the associated pushforward `pushforward g` preserves the span of the restrictions to `e` of the
+basis functions associated with `e`. -/
+@[expose] def SatisfiesOrientationInvariance (E : CiarletElement d W)
     (pushforward : ((Fin d → ℝ) ≃ᵃ[ℝ] (Fin d → ℝ)) →
       ((Fin d → ℝ) → W) →ₗ[ℝ] ((Fin d → ℝ) → W)) : Prop :=
   ∀ (e : E.cell.Entity) (g : (Fin d → ℝ) ≃ᵃ[ℝ] (Fin d → ℝ)),
-    g '' E.cell.refCell = E.cell.refCell →
     g '' E.cell.entitySet e = E.cell.entitySet e →
     Submodule.span ℝ
       (Set.range (fun j : E.dual.entityDofIndices e ↦
@@ -490,6 +525,36 @@ theorem satisfiesOrientationInvariance_def (E : CiarletElement d W)
       ((Fin d → ℝ) → W) →ₗ[ℝ] ((Fin d → ℝ) → W)) :
     SatisfiesOrientationInvariance E pushforward =
       ∀ (e : E.cell.Entity) (g : (Fin d → ℝ) ≃ᵃ[ℝ] (Fin d → ℝ)),
+        g '' E.cell.entitySet e = E.cell.entitySet e →
+        Submodule.span ℝ
+          (Set.range (fun j : E.dual.entityDofIndices e ↦
+            (E.cell.entitySet e).domRestrict (pushforward g (E.dual.basisFun j.1).1))) =
+        Submodule.span ℝ
+          (Set.range (fun j : E.dual.entityDofIndices e ↦
+            (E.cell.entitySet e).domRestrict (E.dual.basisFun j.1).1)) := rfl
+
+/-- Cell-preserving orientation invariance: specialization of `SatisfiesOrientationInvariance` to
+ambient affine automorphisms `g` that preserve both `E.cell.refCell` and `E.cell.entitySet e`
+(appropriate for ambient Piola pushforwards whose action on a sub-entity depends on the full cell
+Jacobian). -/
+@[expose] def SatisfiesCellOrientationInvariance (E : CiarletElement d W)
+    (pushforward : ((Fin d → ℝ) ≃ᵃ[ℝ] (Fin d → ℝ)) →
+      ((Fin d → ℝ) → W) →ₗ[ℝ] ((Fin d → ℝ) → W)) : Prop :=
+  ∀ (e : E.cell.Entity) (g : (Fin d → ℝ) ≃ᵃ[ℝ] (Fin d → ℝ)),
+    g '' E.cell.refCell = E.cell.refCell →
+    g '' E.cell.entitySet e = E.cell.entitySet e →
+    Submodule.span ℝ
+      (Set.range (fun j : E.dual.entityDofIndices e ↦
+        (E.cell.entitySet e).domRestrict (pushforward g (E.dual.basisFun j.1).1))) =
+    Submodule.span ℝ
+      (Set.range (fun j : E.dual.entityDofIndices e ↦
+        (E.cell.entitySet e).domRestrict (E.dual.basisFun j.1).1))
+
+theorem satisfiesCellOrientationInvariance_def (E : CiarletElement d W)
+    (pushforward : ((Fin d → ℝ) ≃ᵃ[ℝ] (Fin d → ℝ)) →
+      ((Fin d → ℝ) → W) →ₗ[ℝ] ((Fin d → ℝ) → W)) :
+    SatisfiesCellOrientationInvariance E pushforward =
+      ∀ (e : E.cell.Entity) (g : (Fin d → ℝ) ≃ᵃ[ℝ] (Fin d → ℝ)),
         g '' E.cell.refCell = E.cell.refCell →
         g '' E.cell.entitySet e = E.cell.entitySet e →
         Submodule.span ℝ
@@ -499,10 +564,20 @@ theorem satisfiesOrientationInvariance_def (E : CiarletElement d W)
           (Set.range (fun j : E.dual.entityDofIndices e ↦
             (E.cell.entitySet e).domRestrict (E.dual.basisFun j.1).1)) := rfl
 
+/-- Full orientation invariance implies cell-preserving orientation invariance. -/
+theorem SatisfiesOrientationInvariance.to_cellOrientationInvariance
+    {E : CiarletElement d W}
+    {pushforward : ((Fin d → ℝ) ≃ᵃ[ℝ] (Fin d → ℝ)) →
+      ((Fin d → ℝ) → W) →ₗ[ℝ] ((Fin d → ℝ) → W)}
+    (h : SatisfiesOrientationInvariance E pushforward) :
+    SatisfiesCellOrientationInvariance E pushforward :=
+  fun e g _ hg ↦ h e g hg
+
 /-- Two Ciarlet finite elements `E₁` and `E₂` of topological dimensions `d₁` and `d₂` are
 **compatible** (with respect to a geometric pushforward `pushforward` and sub-entity type-matching
 relation `sameType`) if `d₁ = d₂` and all proper sub-entities (not of codimension `0`) of the same
 type carry geometrically equivalent sets of functionals under `pushforward`. -/
+@[expose]
 def AreCompatibleElements {d₁ d₂ : ℕ} (E₁ : CiarletElement d₁ W) (E₂ : CiarletElement d₂ W)
     (pushforward : ((Fin d₁ → ℝ) ≃ᵃ[ℝ] (Fin d₁ → ℝ)) →
       ((Fin d₁ → ℝ) → W) →ₗ[ℝ] ((Fin d₁ → ℝ) → W))
@@ -561,7 +636,7 @@ variable {d : ℕ} {W : Type*} [AddCommGroup W] [Module ℝ W]
 /-- Two Ciarlet dual bases `L₁` and `L₂` of the same function space on the same reference cell are
 **variants** if for every sub-entity `e`, their functional sets associated with `e` are
 equivalent. -/
-def IsVariantDual {cell : PolytopeCell d} {space : Submodule ℝ ((Fin d → ℝ) → W)}
+@[expose] def IsVariantDual {cell : PolytopeCell d} {space : Submodule ℝ ((Fin d → ℝ) → W)}
     (L₁ L₂ : CiarletDualBasis cell space) : Prop :=
   ∀ e : cell.Entity, AreEquivalentSameEntity L₁ L₂ (L₁.entityDofIndices e) (L₂.entityDofIndices e)
 
@@ -578,7 +653,7 @@ theorem IsVariantDual.refl {cell : PolytopeCell d} {space : Submodule ℝ ((Fin 
 
 /-- Two Ciarlet finite elements `E₁` and `E₂` are **variants** of each other if they have the same
 reference cell, the same local function space, and variant dual bases on every sub-entity. -/
-def IsVariant (E₁ E₂ : CiarletElement d W) : Prop :=
+@[expose] def IsVariant (E₁ E₂ : CiarletElement d W) : Prop :=
   ∃ (hc : E₁.cell = E₂.cell) (hs : E₁.space = E₂.space),
     IsVariantDual (hc ▸ hs ▸ E₁.dual) E₂.dual
 

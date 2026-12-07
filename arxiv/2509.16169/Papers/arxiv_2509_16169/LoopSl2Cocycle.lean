@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Viacheslav Goncharov, "An easier way to
-   compute 2-cocycles coming from a reduction for semidirect products", arXiv:2509.16169,
+   compute 2-cocycles coming from a reduction for semidirect products", arXiv:2509.16169v2,
    https://arxiv.org/abs/2509.16169, DOI: https://doi.org/10.1016/j.geomphys.2026.105878.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ Drinfeld–Sokolov Reduction
 This module formalizes Section 3.1 (`Paper/Sec3/3.1_Ex1/`, files `3.1.0_Intro.tex`,
 `3.1.1_Loop_group.tex`, `3.1.2_Diff.tex`, `3.1.3_Stab.tex`, and `3.1.4_DS.tex`) of Viacheslav
 Goncharov, *"An easier way to compute 2-cocycles coming from a reduction for semidirect products"*
-(`arXiv:2509.16169`) on canonical `LoopSl2Alg` (`≤ SmoothMatrixLoop 2`) and
+(`arXiv:2509.16169v2`) on canonical `LoopSl2Alg` (`≤ SmoothMatrixLoop 2`) and
 `SmoothMatrixLoopGroup 2`.
 
 ## Main declarations
@@ -58,12 +58,12 @@ Goncharov, *"An easier way to compute 2-cocycles coming from a reduction for sem
 
 ## Source correspondence
 
-* Section 3.1.1 (`Paper/Sec3/3.1_Ex1/3.1.1_Loop_group.tex`), Eq. `\label{LoopMM}` and Eq. (3.14):
+* Section 3.1.1 (`Paper/Sec3/3.1_Ex1/3.1.1_Loop_group.tex`), Eq. (3.14):
   `LoopSl2Alg.lowerPart`, `LoopSl2Alg.strictUpperPart`, `loopBorelMomentum`, `loopBorelCocycle`.
-* Section 3.1.2 (`Paper/Sec3/3.1_Ex1/3.1.2_Diff.tex`), Eqs. `\label{Mprime}`,
-  `\label{Diffcocycle}`: `IsInfinitesimalLift`, `diffMomentum`, `diffMomentumCocycle_eq_zero`.
-* Section 3.1.3 (`Paper/Sec3/3.1_Ex1/3.1.3_Stab.tex`), Eqs. `\label{2term}`,
-  `\label{FinalCoc}`: `loopSl2_stabilizerCocycle_right_eq_gelfandFuchs`,
+* Section 3.1.2 (`Paper/Sec3/3.1_Ex1/3.1.2_Diff.tex`), Eqs. (3.16) and (3.19):
+  `IsInfinitesimalLift`, `diffMomentum`, `diffMomentumCocycle_eq_zero`.
+* Section 3.1.3 (`Paper/Sec3/3.1_Ex1/3.1.3_Stab.tex`), Eqs. (3.21)–(3.23):
+  `loopSl2_stabilizerCocycle_right_eq_gelfandFuchs`,
   `loopSl2_stabilizerCocycle_left_eq_neg_gelfandFuchs`, `loopSl2_stabilizerCocycle_add_eq`.
 * Section 3.1.4 (`Paper/Sec3/3.1_Ex1/3.1.4_DS.tex`): `mem_loopBorelMomentum_fiber_iff`,
   `hillOperator`, `dsHyperplane`, `LoopLowerUnipotentGroup`, `dsProjection`, `dsLambda`,
@@ -285,7 +285,7 @@ theorem bracket_funMul_self (f : SmoothCircleVect) (A : LoopSl2Alg) :
   · simp [mulVect_comm (lower A) (diag A), mulVect_assoc]
 
 /-- Lower-triangular projection `A^- = \begin{pmatrix} a & 0 \\ c & -a \end{pmatrix}`
-(`3.1.1_Loop_group.tex`, Eq. `\label{LoopMM}`). -/
+(`3.1.1_Loop_group.tex`, Eq. (3.14)). -/
 @[expose] def lowerPart (A : LoopSl2Alg) : LoopSl2Alg :=
   mkSl2 (diag A) 0 (lower A)
 
@@ -437,7 +437,7 @@ theorem tracePairing_deriv_right (A B : LoopSl2Alg) :
   ring
 
 /-- Strictly upper-triangular loops pair to zero with Borel loops:
-`\int_{S^1} \mathrm{tr}(A^+ b)\,d\theta = 0` (`3.1.3_Stab.tex`, Eq. `\label{FinalCoc}`). -/
+`\int_{S^1} \mathrm{tr}(A^+ b)\,d\theta = 0` (`3.1.3_Stab.tex`, Eq. (3.23)). -/
 @[simp]
 theorem tracePairing_strictUpperPart_ofLoopBorel (A : LoopSl2Alg) (b : LoopBorelAlg) :
     tracePairing (strictUpperPart A) (ofLoopBorel b) = 0 := by
@@ -453,8 +453,8 @@ theorem tracePairing_ofLoopBorel_eq_lowerPart (A : LoopSl2Alg) (b : LoopBorelAlg
     rw [hdecomp, tracePairing_add_left, tracePairing_strictUpperPart_ofLoopBorel, add_zero]
 
 /-- The standard loop `2`-cocycle `C_1(A, B) = \int_{S^1} \mathrm{tr}(A'\,B)\,d\theta` on
-`L\mathfrak{sl}_2(\mathbb{R})` (`3.1.2_Diff.tex`, Eq. (3.12);
-`3.1.3_Stab.tex`, Eq. `\label{1term}`). -/
+`L\mathfrak{sl}_2(\mathbb{R})` (`3.1.2_Diff.tex`, Eq. (3.17);
+`3.1.3_Stab.tex`, Eq. (3.22)). -/
 @[expose] noncomputable def loopSl2Cocycle (A B : LoopSl2Alg) : ℝ :=
   tracePairing (derivLoopSl2 A) B
 
@@ -509,7 +509,7 @@ theorem loopSl2Cocycle_eq_neg_two_pi_mul_loopTraceCocycle (A B : LoopSl2Alg) :
   field_simp
 
 /-- On the Borel loop subalgebra `Lb`, `C_1(b_1, b_2) = -2 c_1(b_1, b_2)`
-(`3.1.3_Stab.tex`, Eq. `\label{FinalCoc}`). -/
+(`3.1.3_Stab.tex`, Eq. (3.23)). -/
 theorem loopSl2Cocycle_ofLoopBorel (b₁ b₂ : LoopBorelAlg) :
     loopSl2Cocycle (ofLoopBorel b₁) (ofLoopBorel b₂) =
       -2 * circleIntegral (SmoothCircleVect.mulVect (LoopBorelAlg.diag b₁)
@@ -552,7 +552,7 @@ theorem loopBorelCocycle_eq_two_mul_circleIntegral (b₁ b₂ : LoopBorelAlg) :
     add_zero, circleIntegral_smul]
 
 /-- Relation `c_{loop}(b_1, b_2) = 2 c_1(b_1, b_2)` with the first basis `2`-cocycle `cocycleC1`
-(`3.1.1_Loop_group.tex`, Eq. (3.14); `3.0_Intro_The_gr_and_the_alg.tex`, Eq. (3.8)). -/
+(`3.1.1_Loop_group.tex`, Eq. (3.14); `3.0_Intro_The_gr_and_the_alg.tex`, Eq. (3.9)). -/
 theorem loopBorelCocycle_eq_two_mul_cocycleC1 (b₁ b₂ : LoopBorelAlg) :
     loopBorelCocycle b₁ b₂ =
       2 * realTwoCochainEval cocycleC1.1
@@ -564,7 +564,7 @@ theorem loopBorelCocycle_eq_two_mul_cocycleC1 (b₁ b₂ : LoopBorelAlg) :
 /-! ### 2. Momentum Maps `\mu_{loop}` and `\mu_D` (`3.1.1` & `3.1.2`) -/
 
 /-- Momentum map `\mu_{loop}(A, 1)(b) = \int_{S^1} \mathrm{tr}(A^- b)\,d\theta` for the action
-`LB \curvearrowright \mathcal{O}_\ell^{L\bar{G}}` (`3.1.1_Loop_group.tex`, Eq. `\label{LoopMM}`). -/
+`LB \curvearrowright \mathcal{O}_\ell^{L\bar{G}}` (`3.1.1_Loop_group.tex`, Eq. (3.14)). -/
 @[expose] noncomputable def loopBorelMomentum (A : LoopSl2Alg) (b : LoopBorelAlg) : ℝ :=
   tracePairing (lowerPart A) (ofLoopBorel b)
 
@@ -582,7 +582,7 @@ theorem loopBorelMomentum_sub_right (A : LoopSl2Alg) (b₁ b₂ : LoopBorelAlg) 
 
 /-- Momentum map `\langle \mu_D(A, 1), f\partial_\theta \rangle = -\frac{1}{2}\int_{S^1}
 \mathrm{tr}(A^2) f\,d\theta` for `\widetilde{\mathrm{Diff}^+}(S^1) \curvearrowright
-\mathcal{O}_\ell^{L\bar{G}}` (`3.1.2_Diff.tex`, Eq. `\label{DiffMM}`). -/
+\mathcal{O}_\ell^{L\bar{G}}` (`3.1.2_Diff.tex`, Eq. (3.18)). -/
 @[expose] noncomputable def diffMomentum (A : LoopSl2Alg) (f : SmoothCircleVect) : ℝ :=
   -(1 / 2 : ℝ) * tracePairing A (funMul f A)
 
@@ -591,7 +591,7 @@ theorem diffMomentum_def (A : LoopSl2Alg) (f : SmoothCircleVect) :
   rfl
 
 /-- Infinitesimal lift relation `[r_f, A] - r_f' = (f A)'` relating `\mathfrak{X}(S^1)` to
-`L\mathfrak{sl}_2(\mathbb{R})` (`3.1.2_Diff.tex`, Eq. `\label{Mprime}`). -/
+`L\mathfrak{sl}_2(\mathbb{R})` (`3.1.2_Diff.tex`, Eq. (3.16)). -/
 @[expose] def IsInfinitesimalLift (A r_f : LoopSl2Alg) (f : SmoothCircleVect) : Prop :=
   ⁅r_f, A⁆ - derivLoopSl2 r_f = derivLoopSl2 (funMul f A)
 
@@ -648,7 +648,7 @@ private lemma deriv_two_mul_sq_add_two_mul (u v w : SmoothCircleVect) (θ : ℝ)
   rw [← hfn, hsum.deriv]
   ring
 
-/-- **Section 3.1.2 (`3.1.2_Diff.tex`, Eq. `\label{Diffcocycle}`)**: the `2`-cocycle of the
+/-- **Section 3.1.2 (`3.1.2_Diff.tex`, Eq. (3.19))**: the `2`-cocycle of the
 `\widetilde{\mathrm{Diff}^+}(S^1)` momentum map `\mu_D` vanishes identically:
 `c_D(f\partial_\theta, g\partial_\theta) = 0`. -/
 theorem diffMomentumCocycle_eq_zero {A r_f r_g : LoopSl2Alg} {f g : SmoothCircleVect}
@@ -730,7 +730,7 @@ theorem diffMomentumCocycle_eq_zero {A r_f r_g : LoopSl2Alg} {f g : SmoothCircle
   rw [h1, h2, h3, hibp]
   ring
 
-/-! ### 3. Stabilizer Cocycle Computation (`3.1.3_Stab.tex`, Eq. `\label{FinalCoc}`) -/
+/-! ### 3. Stabilizer Cocycle Computation (`3.1.3_Stab.tex`, Eq. (3.23)) -/
 
 /-- Sign-consistent right-action combined momentum map
 `\mu^R(A, 1)(b, f\partial_\theta) = \langle \mu_D(A, 1), f\partial_\theta \rangle -
@@ -746,7 +746,7 @@ theorem combinedRightMomentum_apply (A : LoopSl2Alg) (u : DiffBorelLieAlg) :
 /-- Sign-consistent left-action combined momentum map
 `\mu^L(A, 1)(b, f\partial_\theta) = -\langle \mu_D(A, 1), f\partial_\theta \rangle +
 \langle \mu_{loop}(A, 1), b \rangle` (`(\frac{1}{2}\mathrm{tr}\,A^2, A^-)`, matching Section 3.3
-Eq. (3.22)). -/
+Eq. (3.39)). -/
 @[expose] noncomputable def combinedLeftMomentum (A : LoopSl2Alg) (u : DiffBorelLieAlg) : ℝ :=
   -diffMomentum A u.right + loopBorelMomentum A u.left.unop
 
@@ -756,7 +756,7 @@ theorem combinedLeftMomentum_apply (A : LoopSl2Alg) (u : DiffBorelLieAlg) :
 
 /-- Paper combined momentum map `\mu(A, 1)(b, f\partial_\theta) = \langle \mu_D(A, 1),
 f\partial_\theta \rangle + \langle \mu_{loop}(A, 1), b \rangle` (`(-\frac{1}{2}\mathrm{tr}\,A^2,
-A^-)`, `3.1.3_Stab.tex`, Eq. (3.15)). -/
+A^-)`, `3.1.3_Stab.tex`, Eq. (3.20)). -/
 @[expose] noncomputable def combinedSl2Momentum (A : LoopSl2Alg) (u : DiffBorelLieAlg) : ℝ :=
   diffMomentum A u.right + loopBorelMomentum A u.left.unop
 
@@ -800,7 +800,7 @@ private theorem loopSl2Cocycle_stabilizer_eq_quarter_gelfandFuchs
     circleIntegral_mulVect_derivVect (SmoothCircleVect.derivVect f) (SmoothCircleVect.derivVect g)]
   ring
 
-/-- **Section 3.1.3 (`3.1.3_Stab.tex`, Eq. `\label{FinalCoc}`, right-action convention)**: for the
+/-- **Section 3.1.3 (`3.1.3_Stab.tex`, Eq. (3.23), right-action convention)**: for the
 homomorphism `(f\partial_\theta, b) \mapsto r_f - b` and `combinedRightMomentum`, the stabilizer
 `2`-cocycle equals `(1 / 4) * c_3(f\partial_\theta, g\partial_\theta)`. -/
 theorem loopSl2_stabilizerCocycle_right_eq_gelfandFuchs
@@ -854,7 +854,7 @@ theorem loopSl2_stabilizerCocycle_right_eq_gelfandFuchs
   have hcoc_gf := loopSl2Cocycle_stabilizer_eq_quarter_gelfandFuchs l₁ l₂ a f g
   linarith
 
-/-- **Section 3.1.3 (`3.1.3_Stab.tex`, Eq. `\label{FinalCoc}`, left-action convention)**: for the
+/-- **Section 3.1.3 (`3.1.3_Stab.tex`, Eq. (3.23), left-action convention)**: for the
 anti-homomorphism `(f\partial_\theta, b) \mapsto -r_f + b` and `combinedLeftMomentum`
 `(\frac{1}{2}\mathrm{tr}\,A^2, A^-)`, the stabilizer `2`-cocycle equals
 `-(1 / 4) * c_3(f\partial_\theta, g\partial_\theta)`. -/
@@ -1005,7 +1005,7 @@ theorem quarter_gelfandFuchsCocycle_eq_pi_mul_virasoro (l₁ l₂ a : ℝ) (f g 
 
 /-! ### 4. Section 3.1.4: Hill Operators and Drinfeld–Sokolov Reduction (`3.1.4_DS.tex`) -/
 
-/-- **Section 3.1.4 (`3.1.4_DS.tex`, Eq. (3.18))**: the level set `\mu_{loop}^{-1}(\eta)` of
+/-- **Section 3.1.4 (`3.1.4_DS.tex`, Eq. (3.24))**: the level set `\mu_{loop}^{-1}(\eta)` of
 the Borel momentum map consists precisely of loops of the form
 `A(\theta) = \begin{pmatrix} 0 & T(\theta) \\ 1 & 0 \end{pmatrix}` with `T \in C^\infty(S^1)`
 (the space of Hill operators). -/
@@ -1046,7 +1046,7 @@ theorem mem_loopBorelMomentum_fiber_iff (A : LoopSl2Alg) :
     simp [hdiag, hlower, hmul]
 
 /-- The Hill operator loop `A_T(\theta) = \begin{pmatrix} 0 & T(\theta) \\ 1 & 0 \end{pmatrix}`
-associated to a smooth periodic potential `T \in C^\infty(S^1)` (`3.1.4_DS.tex`, Eq. (3.18)). -/
+associated to a smooth periodic potential `T \in C^\infty(S^1)` (`3.1.4_DS.tex`, Eq. (3.24)). -/
 @[expose] def hillOperator (T : SmoothCircleVect) : LoopSl2Alg :=
   mkSl2 0 T (constCircleVect 1)
 

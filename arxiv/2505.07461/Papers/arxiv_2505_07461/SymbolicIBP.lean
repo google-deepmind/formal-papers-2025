@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Onur Ayberk Çakmak, Özgür Sarıoğlu,
-   "Chern-Simons potentials of higher-dimensional Pontryagin densities", arXiv:2505.07461 (v1),
+   "Chern-Simons potentials of higher-dimensional Pontryagin densities", arXiv:2505.07461 (v3),
    https://arxiv.org/abs/2505.07461. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -76,7 +76,7 @@ from `D = 4` to `D = 12`), and sector-wise odd-term nullspace elimination (`Sect
 
 ## Formalization Notes
 
-* Section 3, Table 2, row `D = 12, (\bar{4}, 2)` (`arXiv:2505.07461v1`,
+* Section 3, Table 2, row `D = 12, (\bar{4}, 2)` (`arXiv:2505.07461v3`,
   lines 500–501, Footnote 4): in sector `(n, a) = (6, 4)` (`\widetilde{m}^{\{\bar{4}, 2\}} = 12`),
   symbolic IBP generates `6` distinct cyclic `(2n - 1)`-form potential orbits (matching the
   6-component total-derivative vector in `\label{eq:D12_ex}`, lines 592–599), and the single

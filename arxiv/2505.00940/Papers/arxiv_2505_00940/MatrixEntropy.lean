@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhenyu Wang, Molei Liu, Jing Lei, Francis
    Bach, Zijian Guo, "StablePCA: Distributionally Robust Learning of Shared Representations from
-   Multi-Source Data", arXiv:2505.00940 (v1), https://arxiv.org/abs/2505.00940. Original paper
+   Multi-Source Data", arXiv:2505.00940 (v3), https://arxiv.org/abs/2505.00940. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ matrix Kullback-Leibler Bregman divergence $D_{\psi_1}$, its equivalence to
 `Matrix.vonNeumannEntropy` and `Matrix.relativeEntropy`, the Fantope range bound
 $R_{\mathcal{F}^k}^2 = k \log(d/k)$, and the block smoothness $(0, \rho_{\max}, \rho_{\max}, 0)$
 of `stablePcaMinimaxObj` from Section 3.2, Appendix A.4, Appendix B.8, and Appendix C.6
-(Lemma 8) of Wang, Liu, Lei, Bach, and Guo (`arXiv:2505.00940v1`):
+(Lemma 8) of Wang, Liu, Lei, Bach, and Guo (`arXiv:2505.00940v3`):
 
 1. **Matrix negative entropy and Fantope range**: `matrixNegEntropy`,
    `matrixNegEntropy_eq_neg_vonNeumannEntropy`, `convexOn_matrixNegEntropy`,

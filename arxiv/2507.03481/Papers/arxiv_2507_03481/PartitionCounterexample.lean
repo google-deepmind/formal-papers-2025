@@ -15,7 +15,7 @@ public import Papers.arxiv_2507_03481.PartitionCounterexampleBalanced
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
-# Counterexample to Fixed-Threshold `lem-partition` without `Z > 0` (`arXiv:2507.03481v1`)
+# Counterexample to Fixed-Threshold `lem-partition` without `Z > 0` (`arXiv:2507.03481v3`)
 
 Completes the sub-logarithmic (`0 < R₀ < log 2` with `σ 1 = 0`) erasure-masking lower bound and
 combines it with `PartitionCounterexampleBalanced` to prove

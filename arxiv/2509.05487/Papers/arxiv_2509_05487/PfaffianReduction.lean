@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christopher D. Sinclair, Jonathan M. Wells,
    "Hyperpfaffian Correlations for Beta-Ensembles: Beta an Even Square Integer",
-   arXiv:2509.05487 (v1), https://arxiv.org/abs/2509.05487. Original paper copyright (c) 2026
+   arXiv:2509.05487 (v2), https://arxiv.org/abs/2509.05487. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,9 +26,9 @@ import TauCeti.Algebra.Polynomial.Taylor
 
 Formalizes Section 4.1 (`\label{subsec:pfaffian_point}`, lines 630–984) of Christopher D. Sinclair
 and Jonathan M. Wells, *Hyperpfaffian Correlations for Beta-Ensembles: Beta an Even Square Integer*
-(`arXiv:2509.05487v1`).
+(`arXiv:2509.05487v2`).
 
-## Main declarations & source correspondence (`arXiv:2509.05487v1`, Section 4.1)
+## Main declarations & source correspondence (`arXiv:2509.05487v2`, Section 4.1)
 
 * **Skew inner product & partition Pfaffian (L633–708)**: `skewInnerPoly`, `realSkewInnerPoly`,
   `gramMatrix`, `realGramMatrix`, `gramVector_two_eq_matrixBivectorVec`,

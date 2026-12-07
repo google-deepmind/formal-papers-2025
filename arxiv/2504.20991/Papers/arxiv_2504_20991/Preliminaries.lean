@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pau Colomer, Christian Deppe, Holger Boche,
    Andreas Winter, "Quantum Hypothesis Testing Lemma for Deterministic Identification over
-   Quantum Channels", arXiv:2504.20991 (v1), https://arxiv.org/abs/2504.20991v1. Original paper
+   Quantum Channels", arXiv:2504.20991 (v2), https://arxiv.org/abs/2504.20991v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ public import TauCeti.Analysis.Matrix.Sqrt
 This module formalizes the classical-quantum channel definitions, entropy-typical projectors,
 truncated states, deterministic identification (DI) codes, and output state spaces from Sections I
 and II of *Quantum Hypothesis Testing Lemma for Deterministic Identification over Quantum Channels*
-(`arXiv:2504.20991v1`), using the canonical `Matrix.IsDensityMatrix`, `Matrix.vonNeumannEntropyTwo`,
+(`arXiv:2504.20991v2`), using the canonical `Matrix.IsDensityMatrix`, `Matrix.vonNeumannEntropyTwo`,
 and `QuantumInformation.IsPOVM` carriers (with quantum effects represented directly via
 `Matrix.PosSemidef`), all proved under standard Lean axioms:
 

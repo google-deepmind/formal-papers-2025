@@ -18,7 +18,7 @@ public import Papers.arxiv_2504_01363.VanishingVertex
 
 This module provides unconditional joint intended-domain non-vacuity witnesses on concrete
 sinkless rooted graphs from Roman Gorazd, *Embedding Higman-Thompson groups of unfolding trees
-into the Leavitt path algebras* (`arXiv:2504.01363v1`):
+into the Leavitt path algebras* (`arXiv:2504.01363v3`):
 
 1. **2-loop rose `R_2`** (`Rose2Vertex`): sinkless 1-vertex 2-loop graph (`HT(T(R_2, base))`
    is Thompson's group `V`), exhibiting a non-trivial swap `rose2SwapRep` whose unitary image

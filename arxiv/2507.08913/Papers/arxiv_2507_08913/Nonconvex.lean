@@ -35,32 +35,32 @@ standard Lean axioms:
 
 ## Main declarations
 
-- `Papers.«arxiv-2507.08913».expected_epoch_drift_sq_le`
-- `Papers.«arxiv-2507.08913».expected_sum_epoch_diff_sq_unweighted_le`
-- `Papers.«arxiv-2507.08913».expected_sum_epoch_diff_sq_le`
-- `Papers.«arxiv-2507.08913».expected_stopped_excess_add_grad_sq_le`
-- `Papers.«arxiv-2507.08913».expected_stopped_excess_le`
-- `Papers.«arxiv-2507.08913».prob_escape_le`
-- `Papers.«arxiv-2507.08913».nonconvex_random_reshuffling`
-- `Papers.«arxiv-2507.08913».sum_epoch_drift_sq_le`
-- `Papers.«arxiv-2507.08913».sum_epoch_drift_sq_le_of_hasLipschitzGrad`
-- `Papers.«arxiv-2507.08913».escapeTime_eq_of_arbitrary_shuffling`
-- `Papers.«arxiv-2507.08913».nonconvex_arbitrary_shuffling`
-- `Papers.«arxiv-2507.08913».nonconvex_hypotheses_nonempty`
+- `Papers.arxiv_2507_08913.expected_epoch_drift_sq_le`
+- `Papers.arxiv_2507_08913.expected_sum_epoch_diff_sq_unweighted_le`
+- `Papers.arxiv_2507_08913.expected_sum_epoch_diff_sq_le`
+- `Papers.arxiv_2507_08913.expected_stopped_excess_add_grad_sq_le`
+- `Papers.arxiv_2507_08913.expected_stopped_excess_le`
+- `Papers.arxiv_2507_08913.prob_escape_le`
+- `Papers.arxiv_2507_08913.nonconvex_random_reshuffling`
+- `Papers.arxiv_2507_08913.sum_epoch_drift_sq_le`
+- `Papers.arxiv_2507_08913.sum_epoch_drift_sq_le_of_hasLipschitzGrad`
+- `Papers.arxiv_2507_08913.escapeTime_eq_of_arbitrary_shuffling`
+- `Papers.arxiv_2507_08913.nonconvex_arbitrary_shuffling`
+- `Papers.arxiv_2507_08913.nonconvex_hypotheses_nonempty`
 
 ## Source correspondence
 
 From `icml_2025.tex` (`arXiv:2507.08913v1`):
-- Inequality `\label{ineq:wdiff}` (`icml_2025.tex:801`): `expected_epoch_drift_sq_le`,
+- Equation (8) (`icml_2025.tex:800-802`): `expected_epoch_drift_sq_le`,
   `expected_sum_epoch_diff_sq_unweighted_le`, `expected_sum_epoch_diff_sq_le`.
-- Equation `\label{eq:expectation}` and `\label{Lemma:Ftau}` (`icml_2025.tex:746-816`):
+- Lemma A.5 and stopped Lyapunov inequality (`icml_2025.tex:746-816`):
   `expected_stopped_excess_add_grad_sq_le`, `expected_stopped_excess_le`.
-- Lemma `\label{Lemma:poftau}` (`icml_2025.tex:820-831`): `prob_escape_le`.
-- Theorem `\label{theorem:originalassumption}` (`icml_2025.tex:311-316`, proof `836-861`):
+- Lemma A.6 (`icml_2025.tex:820-831`): `prob_escape_le`.
+- Theorem 4.4 (`icml_2025.tex:311-316`, proof `836-861`):
   `nonconvex_random_reshuffling`.
-- Lemma `\label{Lemma:sumofwdiff}` (`icml_2025.tex:897-901`): `sum_epoch_drift_sq_le`,
+- Lemma A.7 (`icml_2025.tex:897-901`): `sum_epoch_drift_sq_le`,
   `sum_epoch_drift_sq_le_of_hasLipschitzGrad`.
-- Theorem `\label{theorem:nonconvexallscheme}` (`icml_2025.tex:329-333`, proof `903-924`):
+- Theorem 4.6 (`icml_2025.tex:329-333`, proof `903-924`):
   `escapeTime_eq_of_arbitrary_shuffling`, `nonconvex_arbitrary_shuffling`.
 -/
 
@@ -366,8 +366,8 @@ end Helpers
 
 section RandomReshuffling
 
-/-- Per-epoch conditional expected drift bound (per-epoch form of `\label{ineq:wdiff}`):
-conditioning on `t < escapeTime` yields
+/-- Per-epoch conditional expected drift bound (per-epoch form of Equation (8),
+`icml_2025.tex:800-802`): conditioning on `t < escapeTime` yields
 `E[1_{t < τ₀} ∑_{j < n} ‖w_j^{(t)} - w_0^{(t)}‖^2] ≤ E[1_{t < τ₀} (2 η_t^2 σ^2 +
 2 n η_t^2 (A / n + 1) ‖∇ F(w_0^{(t)})‖^2)]`. -/
 theorem expected_epoch_drift_sq_le {d n T : ℕ} {ℓ : ℝ → ℝ} {A σ : ℝ}
@@ -505,7 +505,7 @@ theorem expected_epoch_drift_sq_le {d n T : ℕ} {ℓ : ℝ → ℝ} {A σ : ℝ
       dsimp only; split_ifs <;> ring
     linarith
 
-/-- Unweighted stopped drift sum bound (`\label{ineq:wdiff}`). -/
+/-- Unweighted stopped drift sum bound (Equation (8), `icml_2025.tex:800-802`). -/
 theorem expected_sum_epoch_diff_sq_unweighted_le {d n T : ℕ} {ℓ : ℝ → ℝ} {A σ : ℝ}
     {f : Fin n → EuclideanSpace ℝ (Fin d) → ℝ} (hn : 1 ≤ n)
     (hlow : BddBelow (Set.range (finiteSumObj f)))
@@ -539,7 +539,8 @@ theorem expected_sum_epoch_diff_sq_unweighted_le {d n T : ℕ} {ℓ : ℝ → �
     expected_epoch_drift_sq_le (w₀ := w₀) hn hlow hsmooth hvar t
       (hη t t.isLt).1 (hη t t.isLt).2
 
-/-- Stepsize-weighted stopped drift sum bound (`\label{ineq:wdiff}` weighted by `ηSeq t`). -/
+/-- Stepsize-weighted stopped drift sum bound
+(Equation (8), `icml_2025.tex:800-802`, weighted by `ηSeq t`). -/
 theorem expected_sum_epoch_diff_sq_le {d n T : ℕ} {ℓ : ℝ → ℝ} {A σ : ℝ}
     {f : Fin n → EuclideanSpace ℝ (Fin d) → ℝ} (hn : 1 ≤ n)
     (hlow : BddBelow (Set.range (finiteSumObj f)))
@@ -664,8 +665,9 @@ private lemma stopped_excess_pointwise_le {d n T : ℕ} {ℓ : ℝ → ℝ} {A �
         (finiteSumObj f (shufflingIterate f ηSeq π w₀ τ) - finiteSumObj f w₀) := by ring
   linarith [hobj_split, hdiff_tel, hsum_eq, hdesc, hsplit_ite]
 
-/-- Expected stopped objective excess plus gradient-norm sum (`\label{eq:expectation}`):
-for `0 ≤ H` and `0 ≤ η_t ≤ 1 / (2 L √(A/n + 1))`,
+/-- Expected stopped objective excess plus gradient-norm sum
+(stopped Lyapunov inequality, `icml_2025.tex:809`): for `0 ≤ H` and
+`0 ≤ η_t ≤ 1 / (2 L √(A/n + 1))`,
 `E[F(w_{τ₀}) - F^* + ∑_{t < τ₀} (η_t / 4) ‖∇ F(w_t)‖^2] ≤ Δ₁ + (L^2 σ^2 / n) ∑_{t < T} η_t^3`. -/
 theorem expected_stopped_excess_add_grad_sq_le {d n T : ℕ} {ℓ : ℝ → ℝ} {A σ : ℝ}
     {f : Fin n → EuclideanSpace ℝ (Fin d) → ℝ} (hn : 1 ≤ n)
@@ -778,7 +780,7 @@ theorem expected_stopped_excess_add_grad_sq_le {d n T : ℕ} {ℓ : ℝ → ℝ}
     · simpa [ht] using hterm0
   linarith [hint1, hdrift, hsum_le]
 
-/-- Expected stopped suboptimality bound (`\label{Lemma:Ftau}`):
+/-- Expected stopped suboptimality bound (Lemma A.5, `icml_2025.tex:746-750`):
 `E[F(w_{τ₀}) - F^*] ≤ 2 Δ₁` under `∑_{t < T} η_t^3 ≤ n Δ₁ / (L^2 σ^2)`. -/
 theorem expected_stopped_excess_le {d n T : ℕ} {ℓ : ℝ → ℝ} {A σ : ℝ}
     {f : Fin n → EuclideanSpace ℝ (Fin d) → ℝ} (hn : 1 ≤ n)
@@ -832,7 +834,7 @@ theorem expected_stopped_excess_le {d n T : ℕ} {ℓ : ℝ → ℝ} {A σ : ℝ
     refine hmul.trans_eq ?_; field_simp [hn_pos.ne', hL_pos.ne', hσ_pos.ne']
   linarith [hdrop, hexp, hcub_mul]
 
-/-- Escape-time probability bound (`\label{Lemma:poftau}`):
+/-- Escape-time probability bound (Lemma A.6, `icml_2025.tex:820-824`):
 `(rrMeasure T n).real {πSeq | escapeTime ... < T} ≤ δ / 2`. -/
 theorem prob_escape_le {d n T : ℕ} {ℓ : ℝ → ℝ} {A σ δ : ℝ}
     {f : Fin n → EuclideanSpace ℝ (Fin d) → ℝ} (hn : 1 ≤ n)
@@ -878,9 +880,9 @@ theorem prob_escape_le {d n T : ℕ} {ℓ : ℝ → ℝ} {A σ δ : ℝ}
     rw [div_le_div_iff₀ hH_pos (by norm_num)]; linarith
   exact hprob_le.trans hdiv_le
 
-/-- Nonconvex random reshuffling convergence theorem (`\label{theorem:originalassumption}`):
-with probability at least `1 - δ`, all outer iterates stay in the `G`-gradient region and satisfy
-`T⁻¹ ∑_{t < T} ‖∇ F(w_0^{(t)})‖^2 ≤ ε^2`. -/
+/-- Nonconvex random reshuffling convergence theorem
+(Theorem 4.4, `icml_2025.tex:311-316`): with probability at least `1 - δ`, all outer iterates
+stay in the `G`-gradient region and satisfy `T⁻¹ ∑_{t < T} ‖∇ F(w_0^{(t)})‖^2 ≤ ε^2`. -/
 theorem nonconvex_random_reshuffling {d n T : ℕ} {ℓ : ℝ → ℝ} {A σ δ ε : ℝ}
     {f : Fin n → EuclideanSpace ℝ (Fin d) → ℝ} {ηSeq : ℕ → ℝ} {w₀ : EuclideanSpace ℝ (Fin d)}
     (hn : 1 ≤ n) (hlow : BddBelow (Set.range (finiteSumObj f)))
@@ -1095,7 +1097,7 @@ private lemma norm_shufflingEpoch_sub_le_of_le_inv_sqrt_three {d n : ℕ} {ℓ :
     (show (1 + r) ^ k - 1 ≤ 1 by linarith [hpow_le_two k hk]) (by positivity : 0 ≤ G' / L)
   linarith [hgronwall k hk]
 
-/-- Pointwise epoch drift bound under generalized smoothness (`\label{Lemma:sumofwdiff}`):
+/-- Pointwise epoch drift bound under generalized smoothness (Lemma A.7, `icml_2025.tex:897-901`):
 for `0 ≤ η ≤ 1 / (L √3)` where `L = ℓ(2 G')`,
 `∑_{j < n} ‖w_j - w₀‖^2 ≤ n η^2 ((3 A + 2) ‖∇ F(w₀)‖^2 + 3 σ^2)`. -/
 theorem sum_epoch_drift_sq_le {d n : ℕ} {ℓ : ℝ → ℝ} {A σ : ℝ}
@@ -1116,7 +1118,7 @@ theorem sum_epoch_drift_sq_le {d n : ℕ} {ℓ : ℝ → ℝ} {A σ : ℝ}
       (by rwa [Metric.mem_closedBall, dist_eq_norm])
       (Metric.mem_closedBall_self (by positivity))
 
-/-- Global Lipschitz-gradient epoch drift bound (`\label{Lemma:sumofwdiff}`):
+/-- Global Lipschitz-gradient epoch drift bound (Lemma A.7, `icml_2025.tex:897-901`):
 for `0 ≤ η ≤ 1 / (L √3)` and `∀ i, TauCeti.HasLipschitzGrad L (f i) (∇ f_i)`,
 `∑_{j < n} ‖w_j - w₀‖^2 ≤ n η^2 ((3 A + 2) ‖∇ F(w₀)‖^2 + 3 σ^2)`. -/
 theorem sum_epoch_drift_sq_le_of_hasLipschitzGrad {d n : ℕ} {L A σ : ℝ}
@@ -1196,7 +1198,7 @@ private lemma arbitrary_shuffling_step_descent {d n T : ℕ} {ℓ : ℝ → ℝ}
     refine hed.trans ?_; gcongr; simpa only [epochIter_def] using hdrift
   linarith
 
-/-- Non-escape theorem for arbitrary shuffling (`\label{theorem:nonconvexallscheme}`):
+/-- Non-escape theorem for arbitrary shuffling (Theorem 4.6, `icml_2025.tex:329-333`):
 an arbitrary permutation sequence never escapes the `2 Δ₁` sublevel before `T`. -/
 theorem escapeTime_eq_of_arbitrary_shuffling {d n T : ℕ} {ℓ : ℝ → ℝ} {A σ : ℝ}
     {f : Fin n → EuclideanSpace ℝ (Fin d) → ℝ} (hn : 1 ≤ n)
@@ -1258,7 +1260,7 @@ theorem escapeTime_eq_of_arbitrary_shuffling {d n T : ℕ} {ℓ : ℝ → ℝ} {
         _ = Δ₁ := by dsimp only [H]; field_simp [hσ_pos.ne', hL_pos.ne']
     linarith
 
-/-- Nonconvex arbitrary shuffling convergence theorem (`\label{theorem:nonconvexallscheme}`):
+/-- Nonconvex arbitrary shuffling convergence theorem (Theorem 4.6, `icml_2025.tex:329-333`):
 for ANY permutation sequence `πSeq : ℕ → Equiv.Perm (Fin n)`, all outer iterates stay in the
 `G`-gradient region and satisfy `T⁻¹ ∑_{t < T} ‖∇ F(w_0^{(t)})‖^2 ≤ ε^2`. -/
 theorem nonconvex_arbitrary_shuffling {d n T : ℕ} {ℓ : ℝ → ℝ} {A σ ε : ℝ}

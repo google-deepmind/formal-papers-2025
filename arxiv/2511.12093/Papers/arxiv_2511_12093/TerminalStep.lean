@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lóránt Nagy, Miklós Rásonyi, "On the
-   utility problem in a market where price impact is transient", arXiv:2511.12093 (v1),
-   https://arxiv.org/abs/2511.12093v1. Original paper copyright (c) 2026 the author(s), licensed
+   utility problem in a market where price impact is transient", arXiv:2511.12093 (v2),
+   https://arxiv.org/abs/2511.12093v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 Formalizes the terminal boundary step (`\eqref{okt1}`–`\eqref{okt2}`), the action-independent
 penultimate upper envelope $\hat{G}_{T-1}$, and `Claim \ref{claim}` of Section 5
 in Lóránt Nagy and Miklós Rásonyi, *"On the utility problem in a market where price impact is
-transient"* (`arXiv:2511.12093v1`), under standard Lean axioms.
+transient"* (`arXiv:2511.12093v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ transient"* (`arXiv:2511.12093v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `impfin.tex` (`arXiv:2511.12093v1`), Section 5
+Corresponds to `impfin.tex` (`arXiv:2511.12093v2`), Section 5
 (`\label{dyna}`, lines 1339–1422 and 1579–1607):
 * `\eqref{okt1}` (lines 1339–1344): `terminalValue`, `measurable_terminalValue`,
   `continuous_terminalValue`, `monotone_terminalValue`.

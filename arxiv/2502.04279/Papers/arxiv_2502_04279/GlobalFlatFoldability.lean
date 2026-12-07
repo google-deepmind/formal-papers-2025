@@ -27,23 +27,22 @@ import Mathlib.Tactic.Ring
 /-!
 # Global vs. Local Flat-Foldability on the Square Grid
 
-Formalizes Section 5 (`\label{sec:global}`, `main.tex:634-726`) and Theorem
-`\label{thm:globalff-square}` (`main.tex:177-179`) of Hull, Michelen, and Yap
-(`arXiv:2502.04279v1`):
+Formalizes Section 5 (`main.tex:634-726`) and Theorem 2 (`main.tex:177-179`) of Hull, Michelen,
+and Yap (`arXiv:2502.04279v1`):
 
-- **Justin's `2 × 5` counterexample (`\label{fig:2x5}`)**: `justinPattern` is locally
+- **Justin's `2 × 5` counterexample (Figure 4)**: `justinPattern` is locally
   flat-foldable (`isLocallyMaekawaGrid_justinPattern`) yet not globally flat-foldable
   (`not_isFoldableStampGrid_justinPattern`).
-- **Subgrid restriction and neighborhood extension (`\label{lem:extendingLFF}`)**: restricting
+- **Subgrid restriction and neighborhood extension (Lemma 30)**: restricting
   an `m × n` MV assignment to an `a × b` subgrid preserves both `IsLocallyMaekawaGrid` and
   `IsFoldableStampGrid`, and any locally valid `τ` on `T` extends inside `N(T)` to match any
   locally valid `σ` outside `subgridNeighborCreases` (`extendingLFF`).
-- **Exponential upper bound (`\label{lem:globalff}`)**: via a bijective coordinate-shear map on
+- **Exponential upper bound (Lemma 31)**: via a bijective coordinate-shear map on
   `(Fin (m - 1) × Fin n) ⊕ Fin (n - 1)`, the fraction of globally flat-foldable configurations
   on `S_{m,n}` (`3 ≤ m`, `6 ≤ n`) is at most
   `(1 - 2 ^ (-9)) ^ ((m / 3) * (n / 6)) ≤ exp (-c * m * n)` for `c = 1 / 28160`
   (`prob_isFoldableStampGrid_le_exp`).
-- **Asymptotic limit (`\label{thm:globalff-square}`)**: seam-factor submultiplicativity
+- **Asymptotic limit (Theorem 2)**: seam-factor submultiplicativity
   (`stampGridFoldCount_add_left_le`, `stampGridFoldCount_add_right_le`), the boustrophedon lower
   bound (`one_le_stampGridFoldCount`), a two-dimensional Fekete lemma (`fekete_two_dim`), and
   existence of a positive exponential decay rate `c > 0` (`globalff_square_limit`).
@@ -69,15 +68,15 @@ Formalizes Section 5 (`\label{sec:global}`, `main.tex:634-726`) and Theorem
 
 ## Source correspondence
 
-- `\label{fig:2x5}` Remark (`main.tex:646-648`): `justinPattern`,
+- Remark 29 (Figure 4, `main.tex:646-648`): `justinPattern`,
   `isLocallyMaekawaGrid_justinPattern`, `not_isFoldableStampGrid_justinPattern`
-- `\label{lem:extendingLFF}`: `subgridNeighborCreases`, `extendingLFF`
-- `\label{lem:globalff}`: `prob_isFoldableStampGrid_le_exp`, `lem_globalff`
-- `\label{thm:globalff-square}`: `globalff_square_limit`, `thm_globalff_square`
+- Lemma 30: `subgridNeighborCreases`, `extendingLFF`
+- Lemma 31: `prob_isFoldableStampGrid_le_exp`, `lem_globalff`
+- Theorem 2: `globalff_square_limit`, `thm_globalff_square`
 
 ## Formalization notes
 
-- In `\label{lem:globalff}` (`main.tex:706-708`), the probability that a `2 × 5` subgrid of a
+- In Lemma 31 (`main.tex:706-708`), the probability that a `2 × 5` subgrid of a
   uniformly random locally flat-foldable configuration equals Justin's pattern is `2 ^ (-9)`
   (since `S_{2,5}` has `2 * 5 - 1 = 9` independent local Maekawa degrees of freedom), rather than
   `2 ^ (-10)` as printed in `main.tex:706`.
@@ -95,9 +94,9 @@ namespace Papers.arxiv_2502_04279
 open Finset Filter OrigamiFlatFold ProbabilityTheory
 open scoped Topology
 
-/-! ### 5.1 Justin's `2 × 5` locally flat-foldable, non-foldable pattern (`\label{fig:2x5}`) -/
+/-! ### 5.1 Justin's `2 × 5` locally flat-foldable, non-foldable pattern (Figure 4) -/
 
-/-- Justin's `2 × 5` mountain-valley assignment (`\label{fig:2x5}`): row `0` vertical creases are
+/-- Justin's `2 × 5` mountain-valley assignment (Figure 4): row `0` vertical creases are
 all valleys, the horizontal crease is mountain at column `2` and valley elsewhere, and row `1`
 vertical creases are mountain at columns `0, 3` and valley at columns `1, 2`. -/
 def justinPattern : MVAssignment (StampCrease 2 5)
@@ -119,7 +118,7 @@ lemma justinPattern_vert (r : Fin 2) (c : Fin 4) :
   rfl
 
 /-- Justin's `2 × 5` pattern satisfies the local Maekawa--Justin condition at all `4` interior
-vertices (`\label{fig:2x5}`). -/
+vertices (Figure 4). -/
 theorem isLocallyMaekawaGrid_justinPattern : IsLocallyMaekawaGrid justinPattern := by
   rw [isLocallyMaekawaGrid_iff]
   intro r c
@@ -136,7 +135,7 @@ private lemma intervalsCross_of_chain_fin {N : ℕ} {a b c d : Fin N}
     min_eq_left (h2.trans h3).le, max_eq_right (h2.trans h3).le]
   exact Or.inl ⟨h1, h2, h3⟩
 
-/-- Justin's `2 × 5` pattern is not globally flat-foldable (`\label{fig:2x5}`). -/
+/-- Justin's `2 × 5` pattern is not globally flat-foldable (Figure 4). -/
 theorem not_isFoldableStampGrid_justinPattern : ¬ IsFoldableStampGrid justinPattern := by
   rw [isFoldableStampGrid_iff]
   rintro ⟨σ, hσ⟩
@@ -205,7 +204,7 @@ theorem not_isFoldableStampGrid_justinPattern : ¬ IsFoldableStampGrid justinPat
         exact intervalsCross_symm (intervalsCross_of_chain_fin hb2b1 hb1b3 hb3b0)
       exact hnc_vb02 hcr
 
-/-! ### 5.2 Subgrid restriction and neighborhood extension (`\label{lem:extendingLFF}`) -/
+/-! ### 5.2 Subgrid restriction and neighborhood extension (Lemma 30) -/
 
 /-- Restrict an MV assignment `f` on `S_{m,n}` to the `a × b` subgrid anchored at `(r₀, c₀)`. -/
 def subgridCrease {m n a b : ℕ} (r₀ c₀ : ℕ) (hr : r₀ + a ≤ m) (hc : c₀ + b ≤ n)
@@ -433,7 +432,7 @@ theorem inSubgridNbhdFaces_of_mem_subgridNeighborCreases {m n : ℕ} {r₀ c₀ 
     rcases hpe with rfl | rfl <;> rcases hq with rfl | rfl <;> dsimp only at hp ⊢ <;>
       exact ⟨by omega, by omega, by omega, by omega⟩
 
-/-- **Local flat-foldability extension lemma** (`\label{lem:extendingLFF}`): for any `a × b`
+/-- **Local flat-foldability extension lemma** (Lemma 30): for any `a × b`
 subgrid `T` (`1 ≤ a`, `1 ≤ b`, `r₀ + a ≤ m`, `c₀ + b ≤ n`) and any locally valid assignments
 `σ` on `S_{m,n}` and `τ` on `S_{a,b}`, there exists a locally valid assignment `σ'` on `S_{m,n}`
 agreeing with `τ` on `T` and agreeing with `σ` on every crease outside `subgridNeighborCreases`
@@ -504,7 +503,7 @@ theorem extendingLFF {m n a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
       · simp [u, hp] at hup
     simp [hempty]
 
-/-! ### 5.3 Exponential upper bound on global flat-foldability (`\label{lem:globalff}`) -/
+/-! ### 5.3 Exponential upper bound on global flat-foldability (Lemma 31) -/
 
 private def isShearCoord (m n : ℕ) (r : Fin (m - 1)) (col : Fin n) : Bool :=
   decide ((r.1 + 1) % 3 = 0 ∧ r.1 + 1 < 3 * (m / 3) ∧
@@ -729,7 +728,7 @@ private lemma nat_le_eleven_mul_div_six {n : ℕ} (hn : 6 ≤ n) : n ≤ 11 * (n
   have : 1 ≤ n / 6 := Nat.div_pos hn (by decide)
   omega
 
-/-- **Exponential upper bound on global flat-foldability** (`\label{lem:globalff}`): for `3 ≤ m`
+/-- **Exponential upper bound on global flat-foldability** (Lemma 31): for `3 ≤ m`
 and `6 ≤ n`, the fraction of locally Maekawa configurations on `S_{m,n}` that are globally
 flat-foldable is at most `Real.exp (-(1 / 28160) * m * n)`. -/
 theorem prob_isFoldableStampGrid_le_exp {m n : ℕ} (hm : 3 ≤ m) (hn : 6 ≤ n) :
@@ -861,7 +860,7 @@ theorem prob_isFoldableStampGrid_le_exp {m n : ℕ} (hm : 3 ≤ m) (hn : 6 ≤ n
     linarith
   exact hratio.trans (hexp_k.trans hexp_mn)
 
-/-! ### 5.4 Submultiplicativity, 2D Fekete limit, and global rate (`\label{thm:globalff-square}`) -/
+/-! ### 5.4 Submultiplicativity, 2D Fekete limit, and global rate (Theorem 2) -/
 
 /-- Literal submultiplicativity `a_{m + m', n} ≤ a_{m, n} * a_{m', n}` (`main.tex:716`) fails at
 `m = m' = n = 1`, where `a_{2, 1} = 2 > 1 = a_{1, 1} * a_{1, 1}`. -/
@@ -1302,7 +1301,7 @@ theorem fekete_two_dim {h : ℕ → ℕ → ℝ}
   exact ⟨by linarith, by linarith⟩
 
 /-- **Asymptotic global flat-foldability probability on the square grid**
-(`\label{thm:globalff-square}`, `main.tex:177-179, 714-721`): there exists an absolute constant
+(Theorem 2, `main.tex:177-179, 714-721`): there exists an absolute constant
 `c > 0` such that `-Real.log p_{m,n} / (m * n) → c` as `m, n → ∞`, where
 `p_{m,n} = stampGridFoldCount m n / 2 ^ (m * n - 1)` is the probability that a uniformly random
 locally flat-foldable configuration on `S_{m,n}` is globally flat-foldable. -/
@@ -1442,7 +1441,7 @@ private lemma uniformDist_sum_isFoldableStampGrid (m n : ℕ) :
       (fun f hf ↦ ⟨⟨f, isLocallyMaekawaGrid_of_isFoldableStampGrid (Finset.mem_filter.mp hf).2⟩,
         Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hf).2⟩, rfl⟩))
 
-/-- **Exponential upper bound on global flat-foldability (`\label{lem:globalff}`)**: there exists
+/-- **Exponential upper bound on global flat-foldability (Lemma 31)**: there exists
 `c > 0` such that for all `3 ≤ m` and `6 ≤ n`, the `uniformDist` probability of
 `IsFoldableStampGrid` is `≤ e^{-cmn}`. -/
 theorem lem_globalff :
@@ -1455,7 +1454,7 @@ theorem lem_globalff :
   rw [uniformDist_sum_isFoldableStampGrid, stampGridFoldCount_def]
   exact prob_isFoldableStampGrid_le_exp hm hn
 
-/-- **Asymptotic exponential decay of global flat-foldability (`\label{thm:globalff-square}`)**:
+/-- **Asymptotic exponential decay of global flat-foldability (Theorem 2)**:
 there exist `c > 0` and `r : ℕ × ℕ → ℝ` with `r(m, n) → 0` as `m, n → ∞` such that for all `1 ≤ m`,
 `1 ≤ n`, the `uniformDist` probability of global flat-foldability equals
 `exp(-c * m * n * (1 + r(m, n)))`. -/

@@ -12,6 +12,10 @@ module
 -/
 
 public import Papers.arxiv_2509_21101.StructuredMapping
+public import Papers.arxiv_2509_21101.ImplicitReduction
+
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 
 /-!
 # Equality Characterization (Lemma 3.1) and Symmetric/Skew-Symmetric Condition Numbers
@@ -27,24 +31,26 @@ Kalita, Prajapati, and Sharma (*On structured condition number of rational matri
    (`exists_scond_attained`).
 2. **Complex triangle-inequality and Cauchy–Schwarz equality lemmas**:
    `eq_norm_mul_of_norm_add_eq`, `finset_sum_norm_eq_iff`, and `mulVec_eq_smul_of_inner_eq`.
-3. **Lemma 3.1** (`\label{lem:SequalU}`): necessary and sufficient mapping conditions for
+3. **Optimal $\pm 1$ complex sign averaging (`2 / \pi`)**: `integral_abs_re_exp_neg_mul_I` and
+   `exists_signs_norm_sum_ge_two_div_pi`.
+4. **Lemma 3.1**: necessary and sufficient mapping conditions for
    $\kappa^{\mathbb{S}}(\lambda, G) = \kappa(\lambda, G)$ both for $\lambda \neq 0$
    (`scond_eq_ucond_iff`) and for $\lambda = 0$ (`scond_zero_eq_ucond_iff`).
-4. **Theorem 3.3**: for a symmetric RMF $G$,
+5. **Theorem 3.3**: for a symmetric RMF $G$,
    $\kappa^{\mathrm{sym}}(\lambda, G) = \kappa(\lambda, G)$ (`scond_symm_eq`).
-5. **Theorem 3.4** (`\label{eq:skew}`): for a skew-symmetric RMF $G$,
+6. **Theorem 3.4**: for a skew-symmetric RMF $G$,
    $\kappa^{\mathrm{ssym}}(\lambda, G) = \sqrt{1 - |x^T y|^2}\,\kappa(\lambda, G)$
    (`scond_ssym_eq`) and $\kappa^{\mathrm{ssym}}(\lambda, G) = \kappa(\lambda, G) \iff x^T y = 0$
    (`scond_ssym_eq_ucond_iff`).
 
 ## Source correspondence
 
-- Lemma 3.1 (`\label{lem:SequalU}`): `scond_eq_ucond_iff`, `scond_zero_eq_ucond_iff`.
+- Lemma 3.1: `scond_eq_ucond_iff`, `scond_zero_eq_ucond_iff`.
 - Theorem 3.3 (Section 3.1): `scond_symm_eq`.
-- Theorem 3.4 (`\label{eq:skew}`): `scond_ssym_eq`, `scond_ssym_eq_ucond_iff`.
+- Theorem 3.4: `scond_ssym_eq`, `scond_ssym_eq_ucond_iff`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_21101
 
@@ -64,6 +70,11 @@ structure IsRealSubspace (S : Set (PerturbationTuple d m n)) : Prop where
   add_mem : ∀ {P Q : PerturbationTuple d m n}, P ∈ S → Q ∈ S → P + Q ∈ S
   /-- `S` is closed under real scalar multiplication. -/
   smul_mem : ∀ (r : ℝ) {P : PerturbationTuple d m n}, P ∈ S → r • P ∈ S
+
+theorem IsRealSubspace.toIsRealCone {S : Set (PerturbationTuple d m n)}
+    (hS : IsRealSubspace S) : IsRealCone S where
+  zero_mem := hS.zero_mem
+  smul_pos_mem := fun _ _ hP ↦ hS.smul_mem _ hP
 
 theorem symSet_isRealSubspace : IsRealSubspace (symSet d m n) where
   zero_mem := ⟨fun _ ↦ Matrix.isSymm_zero, fun _ ↦ Matrix.isSymm_zero⟩
@@ -380,14 +391,165 @@ theorem mulVec_eq_smul_of_inner_eq {n : ℕ} {A : Matrix (Fin n) (Fin n) ℂ}
 
 end EqualityLemmas
 
-/-! ### Lemma 3.1 (`\label{lem:SequalU}`): Equality of Structured and Unstructured Condition
-Numbers -/
+/-! ### Optimal $\pm 1$ Complex Sign Averaging ($2/\pi$ Bound) -/
+
+section SignAveraging
+
+/-- Exact circular integral identity:
+$\int_0^{2\pi} |\mathrm{Re}(e^{-i\theta} z)|\, d\theta = 4|z|$. -/
+private theorem integral_abs_re_exp_neg_mul_I (z : ℂ) :
+    ∫ θ in (0 : ℝ)..(2 * Real.pi), |(Complex.exp (-(θ : ℂ) * Complex.I) * z).re| =
+      4 * ‖z‖ := by
+  by_cases hz : z = 0
+  · subst hz; simp
+  have hre : ∀ θ : ℝ,
+      |(Complex.exp (-(θ : ℂ) * Complex.I) * z).re| = ‖z‖ * |Real.cos (θ - z.arg)| := by
+    intro θ
+    have hprod : Complex.exp (-(θ : ℂ) * Complex.I) * z =
+        (‖z‖ : ℂ) * Complex.exp (((z.arg - θ : ℝ) : ℂ) * Complex.I) := by
+      conv_lhs => rhs; rw [← Complex.norm_mul_exp_arg_mul_I z]
+      rw [mul_left_comm, ← Complex.exp_add]
+      congr 2
+      push_cast
+      ring
+    rw [hprod, Complex.re_ofReal_mul, Complex.exp_ofReal_mul_I_re, ← Real.cos_neg (z.arg - θ),
+      neg_sub, abs_mul, abs_of_nonneg (norm_nonneg z)]
+  simp_rw [hre]
+  rw [intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_comp_sub_right (fun u : ℝ ↦ |Real.cos u|) z.arg]
+  have hper2pi : Function.Periodic (fun u : ℝ ↦ |Real.cos u|) (2 * Real.pi) := fun u ↦ by
+    simp [Real.cos_add_two_pi]
+  have hper_pi : Function.Periodic (fun u : ℝ ↦ |Real.cos u|) Real.pi := fun u ↦ by
+    simp [Real.cos_add_pi]
+  have hshift : ∫ u in (0 - z.arg)..(2 * Real.pi - z.arg), |Real.cos u| =
+      ∫ u in (0 : ℝ)..(2 * Real.pi), |Real.cos u| := by
+    simpa [sub_eq_add_neg, add_comm] using
+      hper2pi.intervalIntegral_add_eq (0 - z.arg) 0
+  have hint_pi : ∫ u in (0 : ℝ)..Real.pi, |Real.cos u| = 2 := by
+    have hc : Continuous fun u : ℝ ↦ |Real.cos u| := Real.continuous_cos.abs
+    have h1 : ∫ u in (0 : ℝ)..(Real.pi / 2), |Real.cos u| = 1 := by
+      have hcon : ∫ u in (0 : ℝ)..(Real.pi / 2), |Real.cos u| =
+          ∫ u in (0 : ℝ)..(Real.pi / 2), Real.cos u := by
+        refine intervalIntegral.integral_congr fun u hu ↦ ?_
+        rw [Set.uIcc_of_le (by positivity)] at hu
+        exact abs_of_nonneg (Real.cos_nonneg_of_mem_Icc
+          ⟨by linarith [hu.1, Real.pi_pos], hu.2⟩)
+      rw [hcon, integral_cos, Real.sin_pi_div_two, Real.sin_zero, sub_zero]
+    have h2 : ∫ u in (Real.pi / 2)..Real.pi, |Real.cos u| = 1 := by
+      have hcon : ∫ u in (Real.pi / 2)..Real.pi, |Real.cos u| =
+          ∫ u in (Real.pi / 2)..Real.pi, -Real.cos u := by
+        refine intervalIntegral.integral_congr fun u hu ↦ ?_
+        rw [Set.uIcc_of_le (by linarith [Real.pi_pos])] at hu
+        have hsin : 0 ≤ Real.sin (u - Real.pi / 2) :=
+          Real.sin_nonneg_of_nonneg_of_le_pi (by linarith [hu.1]) (by linarith [hu.2, Real.pi_pos])
+        have hcos : Real.cos u ≤ 0 := by
+          have hs := Real.sin_sub_pi_div_two u
+          linarith
+        exact abs_of_nonpos hcos
+      rw [hcon, intervalIntegral.integral_neg, integral_cos, Real.sin_pi, Real.sin_pi_div_two]
+      norm_num
+    rw [← intervalIntegral.integral_add_adjacent_intervals
+      (hc.intervalIntegrable _ _) (hc.intervalIntegrable _ _), h1, h2]
+    norm_num
+  have h2pi_eq : ∫ u in (0 : ℝ)..(2 * Real.pi), |Real.cos u| = 4 := by
+    have hc : Continuous fun u : ℝ ↦ |Real.cos u| := Real.continuous_cos.abs
+    have hsplit : ∫ u in (0 : ℝ)..(2 * Real.pi), |Real.cos u| =
+        (∫ u in (0 : ℝ)..Real.pi, |Real.cos u|) +
+          ∫ u in Real.pi..(2 * Real.pi), |Real.cos u| :=
+      (intervalIntegral.integral_add_adjacent_intervals
+        (hc.intervalIntegrable 0 Real.pi) (hc.intervalIntegrable Real.pi (2 * Real.pi))).symm
+    have hsecond : ∫ u in Real.pi..(2 * Real.pi), |Real.cos u| =
+        ∫ u in (0 : ℝ)..Real.pi, |Real.cos u| := by
+      simpa [two_mul, zero_add] using hper_pi.intervalIntegral_add_eq Real.pi 0
+    linarith [hsplit, hsecond, hint_pi]
+  rw [hshift, h2pi_eq]
+  ring
+
+/-- Sharp complex sign-averaging lower bound: for any finite family of complex numbers
+$(z_i)_{i \in s}$, there exists a choice of signs $\sigma_i \in \{\pm 1\}$ such that
+$\frac{2}{\pi} \sum_{i \in s} |z_i| \le \left|\sum_{i \in s} \sigma_i z_i\right|$. -/
+theorem exists_signs_norm_sum_ge_two_div_pi {ι : Type*} (s : Finset ι) (f : ι → ℂ) :
+    ∃ σ : ι → ℝ, (∀ i, |σ i| = 1) ∧
+      (2 / Real.pi : ℝ) * ∑ i ∈ s, ‖f i‖ ≤ ‖∑ i ∈ s, (σ i : ℂ) * f i‖ := by
+  classical
+  have hcont_i : ∀ i : ι,
+      Continuous fun θ : ℝ ↦ |(Complex.exp (-(θ : ℂ) * Complex.I) * f i).re| := fun i ↦
+    (Complex.continuous_re.comp
+      ((Complex.continuous_exp.comp ((Complex.continuous_ofReal.neg).mul continuous_const)).mul
+        continuous_const)).abs
+  have hsum_prop : ∀ t : Finset ι,
+      Continuous (fun θ : ℝ ↦ ∑ i ∈ t, |(Complex.exp (-(θ : ℂ) * Complex.I) * f i).re|) ∧
+      ∫ θ in (0 : ℝ)..(2 * Real.pi),
+          (∑ i ∈ t, |(Complex.exp (-(θ : ℂ) * Complex.I) * f i).re|) =
+        4 * ∑ i ∈ t, ‖f i‖ := by
+    intro t
+    induction t using Finset.induction_on with
+    | empty =>
+      refine ⟨by simp [continuous_const], ?_⟩
+      simp
+    | insert a t ha ih =>
+      have hcont_add : Continuous
+          (fun θ : ℝ ↦ ∑ i ∈ insert a t, |(Complex.exp (-(θ : ℂ) * Complex.I) * f i).re|) := by
+        simp_rw [Finset.sum_insert ha]
+        exact (hcont_i a).add ih.1
+      refine ⟨hcont_add, ?_⟩
+      simp only [Finset.sum_insert ha]
+      rw [intervalIntegral.integral_add ((hcont_i a).intervalIntegrable _ _)
+        (ih.1.intervalIntegrable _ _), integral_abs_re_exp_neg_mul_I, ih.2]
+      ring
+  let F : ℝ → ℝ := fun θ ↦ ∑ i ∈ s, |(Complex.exp (-(θ : ℂ) * Complex.I) * f i).re|
+  have hF_cont : Continuous F := (hsum_prop s).1
+  have hint_eq : ∫ θ in (0 : ℝ)..(2 * Real.pi), F θ = 4 * ∑ i ∈ s, ‖f i‖ := (hsum_prop s).2
+  have hI_ne : (Set.Icc (0 : ℝ) (2 * Real.pi)).Nonempty := ⟨0, le_rfl, by positivity⟩
+  obtain ⟨θ₀, hθ₀_mem, hθ₀_max⟩ := isCompact_Icc.exists_isMaxOn hI_ne hF_cont.continuousOn
+  have hle_int : ∫ θ in (0 : ℝ)..(2 * Real.pi), F θ ≤ (2 * Real.pi) * F θ₀ := by
+    have hmono := intervalIntegral.integral_mono_on (by positivity)
+      (hF_cont.intervalIntegrable 0 (2 * Real.pi))
+      (intervalIntegrable_const (μ := MeasureTheory.volume))
+      fun θ hθ ↦ hθ₀_max hθ
+    simpa [intervalIntegral.integral_const, smul_eq_mul] using hmono
+  have hpi_pos : 0 < Real.pi := Real.pi_pos
+  have hF_ge : (2 / Real.pi : ℝ) * ∑ i ∈ s, ‖f i‖ ≤ F θ₀ := by
+    rw [div_mul_eq_mul_div, div_le_iff₀ hpi_pos]
+    linarith [hle_int, hint_eq]
+  let σ : ι → ℝ := fun i ↦
+    if 0 ≤ (Complex.exp (-(θ₀ : ℂ) * Complex.I) * f i).re then 1 else -1
+  refine ⟨σ, fun i ↦ by dsimp [σ]; split_ifs <;> norm_num, ?_⟩
+  have hF_val : F θ₀ =
+      (Complex.exp (-(θ₀ : ℂ) * Complex.I) * ∑ i ∈ s, (σ i : ℂ) * f i).re := by
+    rw [Finset.mul_sum]
+    change _ = Complex.reAddGroupHom
+      (∑ i ∈ s, Complex.exp (-(θ₀ : ℂ) * Complex.I) * ((σ i : ℂ) * f i))
+    rw [map_sum]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    have hcomm : Complex.exp (-(θ₀ : ℂ) * Complex.I) * ((σ i : ℂ) * f i) =
+        (σ i : ℂ) * (Complex.exp (-(θ₀ : ℂ) * Complex.I) * f i) := by ring
+    change |(Complex.exp (-(θ₀ : ℂ) * Complex.I) * f i).re| =
+      (Complex.exp (-(θ₀ : ℂ) * Complex.I) * ((σ i : ℂ) * f i)).re
+    rw [hcomm, Complex.re_ofReal_mul]
+    dsimp [σ]; split_ifs with h
+    · rw [one_mul, abs_of_nonneg h]
+    · push Not at h; rw [neg_one_mul, abs_of_neg h]
+  have hre_le : F θ₀ ≤ ‖∑ i ∈ s, (σ i : ℂ) * f i‖ := by
+    calc F θ₀
+        = (Complex.exp (-(θ₀ : ℂ) * Complex.I) * ∑ i ∈ s, (σ i : ℂ) * f i).re := hF_val
+      _ ≤ ‖Complex.exp (-(θ₀ : ℂ) * Complex.I) * ∑ i ∈ s, (σ i : ℂ) * f i‖ :=
+          Complex.re_le_norm _
+      _ = ‖Complex.exp (((-θ₀ : ℝ) : ℂ) * Complex.I)‖ * ‖∑ i ∈ s, (σ i : ℂ) * f i‖ := by
+          rw [norm_mul]; push_cast; rfl
+      _ = ‖∑ i ∈ s, (σ i : ℂ) * f i‖ := by
+          rw [Complex.norm_exp_ofReal_mul_I, one_mul]
+  exact hF_ge.trans hre_le
+
+end SignAveraging
+
+/-! ### Lemma 3.1: Equality of Structured and Unstructured Condition Numbers -/
 
 section Lemma31
 
 variable {d m n : ℕ}
 
-/-- **Lemma 3.1** (`\label{lem:SequalU}`, $\lambda \neq 0$): For an $\mathbb{R}$-linear
+/-- **Lemma 3.1** ($\lambda \neq 0$): For an $\mathbb{R}$-linear
 perturbation subspace $\mathbb{S}$ and a normalized eigentriplet $(\lambda, x, y)$ with
 $\lambda \neq 0$ satisfying Assumption `(2.1)`,
 $\kappa^{\mathbb{S}}(\lambda, G) = \kappa(\lambda, G)$ if and only if there exist
@@ -408,7 +570,8 @@ theorem scond_eq_ucond_iff {S : Set (PerturbationTuple d m n)} (hS : IsRealSubsp
     norm_ne_zero_iff.mpr (G.inner_derivEval_ne_zero_of_isSimpleEigenvalue hassump.1 htrip)
   constructor
   · intro heq
-    rw [ucond_eq G htrip, scond_def] at heq
+    rw [ucond_eq G hassump.1 htrip, scond_eq_scondVar hS.toIsRealCone G hassump.1 htrip,
+      scondVar_def] at heq
     have hsup_eq : sSup {r : ℝ | ∃ dG ∈ S, dG.InUnitBall ∧
         r = ‖⟪y, (dG.evalAt G lam).toEuclideanLin x⟫_ℂ‖} = unstrWeightSum G lam :=
       div_left_inj₀ hden_ne |>.mp heq
@@ -558,8 +721,9 @@ theorem scond_eq_ucond_iff {S : Set (PerturbationTuple d m n)} (hS : IsRealSubsp
       refine mulVec_eq_smul_of_inner_eq hx1 hy1 (hdGball.2 j) ?_ hinner_eq
       rw [norm_mul, h0_norm, norm_csign, mul_one]
   · rintro ⟨ω, dG, hω, hdGS, hdGball, hpoly_eq, hrat_eq⟩
-    refine le_antisymm (scond_le_ucond hS.zero_mem G lam hx1 hy1) ?_
-    rw [ucond_eq G htrip, scond_def]
+    refine le_antisymm (scond_le_ucond hS.toIsRealCone G hassump.1 htrip) ?_
+    rw [ucond_eq G hassump.1 htrip, scond_eq_scondVar hS.toIsRealCone G hassump.1 htrip,
+      scondVar_def]
     refine div_le_div_of_nonneg_right ?_ (norm_nonneg _)
     have ⟨_, hbdd⟩ := scond_set_nonempty_bddAbove hS.zero_mem G lam hx1 hy1
     refine le_csSup hbdd ⟨dG, hdGS, hdGball, ?_⟩
@@ -603,7 +767,7 @@ theorem scond_eq_ucond_iff {S : Set (PerturbationTuple d m n)} (hS : IsRealSubsp
     rw [heval, inner_smul_right, hynorm, mul_one, norm_mul, hω, one_mul, Complex.norm_real,
       Real.norm_of_nonneg (unstrWeightSum_pos G lam).le]
 
-/-- **Lemma 3.1** (`\label{lem:SequalU}`, $\lambda = 0$): For an $\mathbb{R}$-linear
+/-- **Lemma 3.1** ($\lambda = 0$): For an $\mathbb{R}$-linear
 perturbation subspace $\mathbb{S}$ and a normalized eigentriplet $(0, x, y)$ satisfying
 Assumption `(2.1)`, $\kappa^{\mathbb{S}}(0, G) = \kappa(0, G)$ if and only if there exist
 $\omega \in \mathbb{C}$ with $|\omega| = 1$ and $\Delta G \in \mathbb{S}$ with
@@ -624,7 +788,8 @@ theorem scond_zero_eq_ucond_iff {S : Set (PerturbationTuple d m n)} (hS : IsReal
     simp
   constructor
   · intro heq
-    rw [ucond_eq G htrip, scond_def] at heq
+    rw [ucond_eq G hassump.1 htrip, scond_eq_scondVar hS.toIsRealCone G hassump.1 htrip,
+      scondVar_def] at heq
     have hsup_eq : sSup {r : ℝ | ∃ dG ∈ S, dG.InUnitBall ∧
         r = ‖⟪y, (dG.evalAt G 0).toEuclideanLin x⟫_ℂ‖} = unstrWeightSum G 0 :=
       div_left_inj₀ hden_ne |>.mp heq
@@ -733,8 +898,9 @@ theorem scond_zero_eq_ucond_iff {S : Set (PerturbationTuple d m n)} (hS : IsReal
       refine mulVec_eq_smul_of_inner_eq hx1 hy1 (hdGball.2 j) ?_ hinner_eq
       rw [norm_mul, h0_norm, norm_csign, mul_one]
   · rintro ⟨ω, dG, hω, hdGS, hdGball, hpoly0, hrat_eq⟩
-    refine le_antisymm (scond_le_ucond hS.zero_mem G 0 hx1 hy1) ?_
-    rw [ucond_eq G htrip, scond_def]
+    refine le_antisymm (scond_le_ucond hS.toIsRealCone G hassump.1 htrip) ?_
+    rw [ucond_eq G hassump.1 htrip, scond_eq_scondVar hS.toIsRealCone G hassump.1 htrip,
+      scondVar_def]
     refine div_le_div_of_nonneg_right ?_ (norm_nonneg _)
     have ⟨_, hbdd⟩ := scond_set_nonempty_bddAbove hS.zero_mem G 0 hx1 hy1
     refine le_csSup hbdd ⟨dG, hdGS, hdGball, ?_⟩
@@ -811,11 +977,12 @@ theorem scond_symm_eq (G : RationalMatrixFunction d m n)
     choose E hE_symm hE_norm hEx using hE
     exact ⟨1, ⟨A, E⟩, norm_one, ⟨hA_symm, hE_symm⟩, ⟨hA_norm, hE_norm⟩, hAx, hEx⟩
 
-/-- **Theorem 3.4** (`\label{eq:skew}`, Section 3.1): For any rational matrix function $G(z)$ (in
-particular, a skew-symmetric RMF) and any normalized eigentriplet $(\lambda, x, y)$,
+/-- **Theorem 3.4** (Section 3.1): For any rational matrix function $G(z)$ (in
+particular, a skew-symmetric RMF) and any normalized eigentriplet $(\lambda, x, y)$ at a simple
+eigenvalue $\lambda$,
 $$\kappa^{\mathrm{ssym}}(\lambda, G) = \sqrt{1 - |x^T y|^2}\,\kappa(\lambda, G).$$ -/
 theorem scond_ssym_eq (G : RationalMatrixFunction d m n)
-    {lam : ℂ} {x y : EuclideanSpace ℂ (Fin n)}
+    {lam : ℂ} (hsimple : G.IsSimpleEigenvalue lam) {x y : EuclideanSpace ℂ (Fin n)}
     (htrip : G.IsEigenTriplet lam x y) :
     scond (ssymSet d m n) G lam x y =
       Real.sqrt (1 - ‖⟪conjVec x, y⟫_ℂ‖ ^ 2) * ucond G lam x y := by
@@ -824,7 +991,9 @@ theorem scond_ssym_eq (G : RationalMatrixFunction d m n)
   have hc_nonneg : 0 ≤ c := Real.sqrt_nonneg _
   have hc_symm : Real.sqrt (1 - ‖⟪conjVec y, x⟫_ℂ‖ ^ 2) = c := by
     rw [inner_conjVec_symm y x]
-  rw [ucond_eq G htrip, scond_def, mul_div_assoc']
+  rw [ucond_eq G hsimple htrip,
+    scond_eq_scondVar ssymSet_isRealSubspace.toIsRealCone G hsimple htrip,
+    scondVar_def, mul_div_assoc']
   congr 1
   have ⟨hne, hbdd⟩ :=
     scond_set_nonempty_bddAbove ssymSet_isRealSubspace.zero_mem G lam hx1 hy1
@@ -918,7 +1087,7 @@ theorem scond_ssym_eq_ucond_iff (G : RationalMatrixFunction d m n)
     {lam : ℂ} (hassump : G.SatisfiesAssumption lam) {x y : EuclideanSpace ℂ (Fin n)}
     (htrip : G.IsEigenTriplet lam x y) :
     scond (ssymSet d m n) G lam x y = ucond G lam x y ↔ ⟪conjVec x, y⟫_ℂ = 0 := by
-  rw [scond_ssym_eq G htrip]
+  rw [scond_ssym_eq G hassump.1 htrip]
   have hu_pos : 0 < ucond G lam x y := ucond_pos G hassump.1 htrip
   constructor
   · intro heq

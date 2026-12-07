@@ -94,7 +94,7 @@ standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_20188
 
@@ -113,7 +113,7 @@ variable {d : ℕ} {W : Type*} [AddCommGroup W] [Module ℝ W]
 
 /-- The generalized Vandermonde (dual) matrix `D` with entries `D_{i, j} = l_j(p_i)` for a basis
 `p` of `space`. -/
-noncomputable def dualMatrix (p : Module.Basis (Fin L.dim) ℝ space) :
+@[expose] noncomputable def dualMatrix (p : Module.Basis (Fin L.dim) ℝ space) :
     Matrix (Fin L.dim) (Fin L.dim) ℝ :=
   Matrix.of fun i j ↦ L.dofs j (p i)
 
@@ -187,7 +187,7 @@ theorem basisFun_eq_dualMatrix_inv_mul_expand {m : ℕ}
 /-! ### 2. Entity Degree-of-Freedom Index Sets and Dual Spans -/
 
 /-- The finite set of DOF indices associated with a sub-entity `e`. -/
-def entityDofIndices (e : cell.Entity) : Finset (Fin L.dim) :=
+@[expose] def entityDofIndices (e : cell.Entity) : Finset (Fin L.dim) :=
   Finset.univ.filter fun i ↦ L.entityOf i = e
 
 theorem entityDofIndices_def (e : cell.Entity) :
@@ -198,7 +198,7 @@ theorem entityDofIndices_def (e : cell.Entity) :
   simp [entityDofIndices_def]
 
 /-- The finite set of DOF indices associated with any sub-entity in the closure of `e`. -/
-def closureDofIndices (e : cell.Entity) : Finset (Fin L.dim) :=
+@[expose] def closureDofIndices (e : cell.Entity) : Finset (Fin L.dim) :=
   Finset.univ.filter fun i ↦ L.entityOf i ∈ cell.closureSet e
 
 theorem closureDofIndices_def (e : cell.Entity) :
@@ -209,7 +209,7 @@ theorem closureDofIndices_def (e : cell.Entity) :
   simp [closureDofIndices_def]
 
 /-- The finite set of DOF indices associated with proper sub-entities in the closure of `e`. -/
-def strictLowerDofIndices (e : cell.Entity) : Finset (Fin L.dim) :=
+@[expose] def strictLowerDofIndices (e : cell.Entity) : Finset (Fin L.dim) :=
   Finset.univ.filter fun i ↦ L.entityOf i ∈ cell.strictClosureSet e
 
 theorem strictLowerDofIndices_def (e : cell.Entity) :
@@ -246,7 +246,7 @@ theorem closureDofIndices_eq_union (e : cell.Entity) :
     · exact h
 
 /-- The span in `Module.Dual ℝ space` of the DOFs associated with sub-entity `e`. -/
-def entityDofSpan (e : cell.Entity) : Submodule ℝ (Module.Dual ℝ space) :=
+@[expose] def entityDofSpan (e : cell.Entity) : Submodule ℝ (Module.Dual ℝ space) :=
   Submodule.span ℝ (L.dofs '' (L.entityDofIndices e : Set (Fin L.dim)))
 
 theorem entityDofSpan_def (e : cell.Entity) :
@@ -254,7 +254,7 @@ theorem entityDofSpan_def (e : cell.Entity) :
   rfl
 
 /-- The span in `Module.Dual ℝ space` of the DOFs associated with the closure of `e`. -/
-def closureDofSpan (e : cell.Entity) : Submodule ℝ (Module.Dual ℝ space) :=
+@[expose] def closureDofSpan (e : cell.Entity) : Submodule ℝ (Module.Dual ℝ space) :=
   Submodule.span ℝ (L.dofs '' (L.closureDofIndices e : Set (Fin L.dim)))
 
 theorem closureDofSpan_def (e : cell.Entity) :
@@ -263,7 +263,7 @@ theorem closureDofSpan_def (e : cell.Entity) :
 
 /-- The span in `Module.Dual ℝ space` of the DOFs associated with proper sub-entities in the
 closure of `e`. -/
-def strictLowerDofSpan (e : cell.Entity) : Submodule ℝ (Module.Dual ℝ space) :=
+@[expose] def strictLowerDofSpan (e : cell.Entity) : Submodule ℝ (Module.Dual ℝ space) :=
   Submodule.span ℝ (L.dofs '' (L.strictLowerDofIndices e : Set (Fin L.dim)))
 
 theorem strictLowerDofSpan_def (e : cell.Entity) :
@@ -382,7 +382,7 @@ section AffineAndConforming
 
 /-- A geometric map `g : ℝ^d → ℝ^{dg}` is affine on `R ⊆ ℝ^d` if it factors on `R` as a
 translation `x ↦ x + t` in `ℝ^d` followed by a linear transformation `L : ℝ^d →ₗ[ℝ] ℝ^{dg}`. -/
-def IsAffineGeometricMap {d dg : ℕ} (R : Set (Fin d → ℝ))
+@[expose] def IsAffineGeometricMap {d dg : ℕ} (R : Set (Fin d → ℝ))
     (g : (Fin d → ℝ) → (Fin dg → ℝ)) : Prop :=
   ∃ (t : Fin d → ℝ) (L : (Fin d → ℝ) →ₗ[ℝ] (Fin dg → ℝ)), ∀ x ∈ R, g x = L (x + t)
 
@@ -417,7 +417,7 @@ theorem isAffineGeometricMap_of_affineEquiv {d : ℕ} (R : Set (Fin d → ℝ))
   isAffineGeometricMap_of_affineMap_surjective R e.toAffineMap e.linear.surjective
 
 /-- A basis family `φ : ι → M` is `V`-conforming if every basis function belongs to `V`. -/
-def IsConforming {M ι : Type*} [AddCommMonoid M] [Module ℝ M]
+@[expose] def IsConforming {M ι : Type*} [AddCommMonoid M] [Module ℝ M]
     (V : Submodule ℝ M) (φ : ι → M) : Prop :=
   ∀ i, φ i ∈ V
 
@@ -428,7 +428,7 @@ theorem isConforming_def {M ι : Type*} [AddCommMonoid M] [Module ℝ M]
     {V : Submodule ℝ M} {φ : ι → M} : IsConforming V φ ↔ ∀ i, φ i ∈ V := Iff.rfl
 
 /-- A basis family `φ : ι → M` is `V`-nonconforming if it is not `V`-conforming. -/
-def IsNonconforming {M ι : Type*} [AddCommMonoid M] [Module ℝ M]
+@[expose] def IsNonconforming {M ι : Type*} [AddCommMonoid M] [Module ℝ M]
     (V : Submodule ℝ M) (φ : ι → M) : Prop :=
   ¬ IsConforming V φ
 
@@ -457,7 +457,7 @@ private lemma toMatrix'_linear_symm_mul (Φ : (Fin d → K) ≃ᵃ[K] (Fin d →
 
 /-- The **`L²` Piola pushforward** for scalar-valued functions along an affine equivalence
 `Φ : (Fin d → K) ≃ᵃ[K] (Fin d → K)`: `(F^{L²} φ)(y) = (det J_Φ)⁻¹ • φ(Φ⁻¹ y)`. -/
-noncomputable def l2PiolaPushforward (Φ : (Fin d → K) ≃ᵃ[K] (Fin d → K)) :
+@[expose] noncomputable def l2PiolaPushforward (Φ : (Fin d → K) ≃ᵃ[K] (Fin d → K)) :
     ((Fin d → K) → K) →ₗ[K] ((Fin d → K) → K) where
   toFun φ y := (LinearMap.toMatrix' Φ.linear.toLinearMap).det⁻¹ * φ (Φ.symm y)
   map_add' φ ψ := by ext y; simp [mul_add]
@@ -498,6 +498,7 @@ theorem l2PiolaPushforward_trans (Φ₁ Φ₂ : (Fin d → K) ≃ᵃ[K] (Fin d �
 
 /-- The **double contravariant Piola pushforward** (`H(div div)`-conforming) along an affine
 equivalence `Φ`: `(F^{div div} M)(y) = (det J_Φ)⁻² • (J_Φ * M(Φ⁻¹ y) * J_Φᵀ)`. -/
+@[expose]
 noncomputable def doubleContravariantPiolaPushforward (Φ : (Fin d → K) ≃ᵃ[K] (Fin d → K)) :
     ((Fin d → K) → Matrix (Fin d) (Fin d) K) →ₗ[K]
       ((Fin d → K) → Matrix (Fin d) (Fin d) K) where
@@ -573,7 +574,7 @@ theorem dotProduct_doubleContravariantPiolaPushforward
 
 /-- The **double covariant Piola pushforward** (`H(curl curl)`-conforming) along an affine
 equivalence `Φ`: `(F^{curl curl} M)(y) = (J_Φ⁻¹)ᵀ * M(Φ⁻¹ y) * J_Φ⁻¹`. -/
-def doubleCovariantPiolaPushforward (Φ : (Fin d → K) ≃ᵃ[K] (Fin d → K)) :
+@[expose] def doubleCovariantPiolaPushforward (Φ : (Fin d → K) ≃ᵃ[K] (Fin d → K)) :
     ((Fin d → K) → Matrix (Fin d) (Fin d) K) →ₗ[K]
       ((Fin d → K) → Matrix (Fin d) (Fin d) K) where
   toFun M y :=
@@ -629,6 +630,7 @@ theorem dotProduct_doubleCovariantPiolaPushforward
 
 /-- The **covariant-contravariant Piola pushforward** (`H(curl div)`-conforming) along an affine
 equivalence `Φ`: `(F^{curl div} M)(y) = (det J_Φ)⁻¹ • ((J_Φ⁻¹)ᵀ * M(Φ⁻¹ y) * J_Φᵀ)`. -/
+@[expose]
 noncomputable def covariantContravariantPiolaPushforward (Φ : (Fin d → K) ≃ᵃ[K] (Fin d → K)) :
     ((Fin d → K) → Matrix (Fin d) (Fin d) K) →ₗ[K]
       ((Fin d → K) → Matrix (Fin d) (Fin d) K) where

@@ -21,9 +21,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Column Zero Preorder, Minimal Subtraction, and Cyclic Zero Order (`Section 5.4–5.6`)
 
-Formalization of `Definition 5.4`, `Lemma 5.5` (`\label{lem:col_subtract}`), and `Lemma 5.6`
-(`\label{lem:zero_order}`) of David Whiting, *Boundary measurements of positive networks on a
-cylinder of maximal rank 2 and 3*, `arXiv:2503.19275`.
+Formalization of `Definition 5.4`, `Lemma 5.5`, and `Lemma 5.6` of David Whiting, *Boundary
+measurements of positive networks on a cylinder of maximal rank 2 and 3*, `arXiv:2503.19275`.
 
 ## Main declarations
 
@@ -37,7 +36,7 @@ cylinder of maximal rank 2 and 3*, `arXiv:2503.19275`.
   nonnegativity of `3 × 3` minors cannot be omitted.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_19275
 
@@ -45,6 +44,7 @@ namespace Papers.arxiv_2503_19275
 
 /-- `Definition 5.4`: `ColZeroLe M i j` (`v_i ⪯ v_j`) holds when every row where column `i` vanishes
 also vanishes in column `j`. -/
+@[expose]
 def ColZeroLe {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ) (i j : Fin n) : Prop :=
   ∀ k : Fin m, M k i = 0 → M k j = 0
 
@@ -58,6 +58,7 @@ theorem colZeroLe_iff {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ) (i j : Fin n)
   Iff.rfl
 
 /-- `Definition 5.4`: two columns `i, j` are comparable if `v_i ⪯ v_j` or `v_j ⪯ v_i`. -/
+@[expose]
 def ColZeroComparable {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ) (i j : Fin n) : Prop :=
   ColZeroLe M i j ∨ ColZeroLe M j i
 
@@ -375,7 +376,7 @@ private theorem exists_orderEmb_containing {n : ℕ} (hn : 3 ≤ n) (j : Fin n) 
   rw [Finset.range_orderEmbOfFin]
   simp [s]
 
-/-- `Lemma 5.5` (`\label{lem:col_subtract}`): If `M` is a nonnegative `3 × (n + 1)` matrix of rank
+/-- `Lemma 5.5`: If `M` is a nonnegative `3 × (n + 1)` matrix of rank
 `3` with strictly positive `3 × 3` minors and `v_i ⪯ v_j` for an adjacent column
 `v_j ∈ {v_{i-1}, v_{i+1}}`, then there exists `ε > 0` such that `M' = colSub M i j ε` is
 nonnegative, has nonnegative `3 × 3` minors, constructs `M`, and either has a zero `3 × 3` minor
@@ -707,7 +708,7 @@ private lemma finCycle_symm_val_of_lt {n : ℕ} [NeZero n] (sh x : Fin n) (h : x
   · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)] at hadd
     rw [finCycle_symm_apply]; omega
 
-/-- `Lemma 5.6` (`\label{lem:zero_order}`): If `M` is a nonnegative `m × (n + 1)` matrix with
+/-- `Lemma 5.6`: If `M` is a nonnegative `m × (n + 1)` matrix with
 `3 ≤ m`, every `3 × 3` minor nonnegative, and every three distinct columns linearly independent,
 then the zeros in each row are cyclically consecutive: whenever `(v_i)_k = 0` and `(v_j)_k = 0`
 for `i ≠ j`, either `(v_{i-1})_k = 0` or `(v_{i+1})_k = 0`. -/
@@ -896,7 +897,7 @@ theorem lem_zero_order {m n : ℕ} (M : Matrix (Fin m) (Fin (n + 1)) ℝ)
         apply hout ⟨i.val + 1, by omega⟩ (Or.inr ?_)
         rw [Fin.lt_def]; simp
 
-/-- Counterexample showing that `Lemma 5.6` (`\label{lem:zero_order}`) requires nonnegativity of
+/-- Counterexample showing that `Lemma 5.6` requires nonnegativity of
 all `3 × 3` minors: the `3 × 4` nonnegative matrix
 `[[0, 1, 0, 1], [1, 0, 0, 1], [0, 0, 1, 1]]` has every three distinct columns linearly
 independent, yet row `0` is `[0, 1, 0, 1]`, whose zeros at columns `0` and `2` are not cyclically

@@ -45,7 +45,7 @@ Anchored to `SimTARK.tex` (arXiv:2511.22390):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_22390
 
@@ -59,7 +59,7 @@ namespace Formula
 
 /-- The list of propositional atoms occurring at the top Boolean level of `φ` (not descending
 inside modal operators). -/
-def topAtoms : Formula P A → List P
+@[expose] def topAtoms : Formula P A → List P
   | .atom p => [p]
   | .neg ψ => topAtoms ψ
   | .and ψ χ => topAtoms ψ ++ topAtoms χ
@@ -88,7 +88,7 @@ theorem topAtoms_box (a : A) (φ : Formula P A) : (box a φ).topAtoms = [] := rf
 
 /-- The list of pairs `(a, ψ)` for epistemic box subformulas $\Box_a \psi$ occurring at the top
 Boolean level of `φ`. -/
-def topBoxes : Formula P A → List (A × Formula P A)
+@[expose] def topBoxes : Formula P A → List (A × Formula P A)
   | .box a ψ => [(a, ψ)]
   | .neg ψ => topBoxes ψ
   | .and ψ χ => topBoxes ψ ++ topBoxes χ
@@ -140,7 +140,7 @@ theorem mem_topBoxes_spec {φ : Formula P A} (hbm : φ.IsBasicModal)
 
 /-- Conjunction of positive atomic literals `pa` and negative atomic literals `na`:
 $\bigwedge_{p \in \text{pa}} p \wedge \bigwedge_{p \in \text{na}} \neg p$. -/
-noncomputable def atomClause [Nonempty P] (pa na : List P) : Formula P A :=
+@[expose] noncomputable def atomClause [Nonempty P] (pa na : List P) : Formula P A :=
   (conjList (pa.map atom)).and (conjList (na.map (fun p ↦ (atom p).neg)))
 
 theorem atomClause_def [Nonempty P] (pa na : List P) :
@@ -161,7 +161,7 @@ theorem isBasicModal_atomClause [Nonempty P] (pa na : List P) :
 /-- Conjunction of positive epistemic boxes `pb` and negated boxes written as diamonds `nb`:
 $\bigwedge_{(a,\psi) \in \text{pb}} \Box_a \psi \wedge
 \bigwedge_{(a,\psi) \in \text{nb}} \Diamond_a \neg \psi$. -/
-noncomputable def boxClause [Nonempty P] (pb nb : List (A × Formula P A)) : Formula P A :=
+@[expose] noncomputable def boxClause [Nonempty P] (pb nb : List (A × Formula P A)) : Formula P A :=
   (conjList (pb.map (fun x ↦ box x.1 x.2))).and
     (conjList (nb.map (fun x ↦ dia x.1 x.2.neg)))
 
@@ -513,7 +513,7 @@ private theorem satisfies_cover_choices [Nonempty P] (M : KripkeModel P A) (s : 
     simp only [List.not_mem_nil, IsEmpty.forall_iff, implies_true, and_true]
     constructor
     · intro hbox
-      by_cases hex : ∃ t, M.rel a s t
+      by_cases hex : ∃ t, t ∈ M.rel a s
       · refine ⟨[θ], by simp, (satisfies_cover M s a [θ]).mpr
           ⟨?_, fun t ht ↦ ⟨θ, by simp, hbox t ht⟩⟩⟩
         obtain ⟨t₀, ht₀⟩ := hex

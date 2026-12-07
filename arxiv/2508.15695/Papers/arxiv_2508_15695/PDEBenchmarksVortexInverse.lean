@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qifeng Hu, Shamsulhaq Basir, Inanc Senocak,
    "Conditionally adaptive augmented Lagrangian method for physics-informed learning of forward
-   and inverse problems", arXiv:2508.15695 (v1), https://arxiv.org/abs/2508.15695v1. Original
+   and inverse problems", arXiv:2508.15695 (v2), https://arxiv.org/abs/2508.15695v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of the reversible single-vortex passive-scalar advection benchmark and the inverse
 space-wise heat source identification (ISPF) benchmark from Sections 4.5–4.6
-(`arXiv:2508.15695v1`):
+(`arXiv:2508.15695v2`):
 1. Reversible single-vortex stream function, divergence-free velocity, boundary vanishing,
    time-reversal antisymmetry, midpoint/endpoint velocity and scalar reversal identities, PDE
    reversal invariance, sigmoid output bounds, non-overlapping time-window continuity gluing, and
@@ -60,15 +60,16 @@ space-wise heat source identification (ISPF) benchmark from Sections 4.5–4.6
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2508.15695v1`):
-- `\label{sec:reversible_adv}`: `vortexStream`, `vortexVelX`, `vortexVelY`, `vortexInitScalar`,
-  `vortexInitScalar_bounds`, `vortexVel_from_stream`, `vortexVel_divergence_free`,
-  `vortexVel_boundary_zero`, `vortexVel_time_reversal`, `vortexVel_midpoint_and_endpoint`,
-  `vortexAdvection_time_reversal_invariant`, `vortexAdvection_reversal_midpoint_endpoint`,
-  `vortexSigmoidRealize`, `vortexSigmoidRealize_mem_Ioo`, `contDiff_vortexSigmoidRealize`,
-  `timeWindowStitch`, `timeWindowStitch_eq_of_mem`, `timeWindowStitch_continuousOn`,
-  `vortexCellError`, `vortexCellError_nonneg`, `vortexCellError_eq_zero_iff`.
-- `\label{sec:heat_source_reconstruction}` (`main.tex:1307-1345`): `ispfConductivity`,
+Anchored to `main.tex` (`arXiv:2508.15695v2`):
+- Section 4.5 (`main.tex:1171-1235`): `vortexStream`, `vortexVelX`, `vortexVelY`,
+  `vortexInitScalar`, `vortexInitScalar_bounds`, `vortexVel_from_stream`,
+  `vortexVel_divergence_free`, `vortexVel_boundary_zero`, `vortexVel_time_reversal`,
+  `vortexVel_midpoint_and_endpoint`, `vortexAdvection_time_reversal_invariant`,
+  `vortexAdvection_reversal_midpoint_endpoint`, `vortexSigmoidRealize`,
+  `vortexSigmoidRealize_mem_Ioo`, `contDiff_vortexSigmoidRealize`, `timeWindowStitch`,
+  `timeWindowStitch_eq_of_mem`, `timeWindowStitch_continuousOn`, `vortexCellError`,
+  `vortexCellError_nonneg`, `vortexCellError_eq_zero_iff`.
+- Section 4.6 (`main.tex:1307-1345`): `ispfConductivity`,
   `ispfTemporalSource`, `ispfExactTemp`, `ispfExactSource`, `ispfPrintedSource`,
   `ispfExactTemp_ic_bc`, `ispfExact_pde`, `ispfDualPassTemp`, `ispfDualPassSource`,
   `ispfDualPassSource_hasDerivAt_t`, `contDiff_ispfDualPassTemp`, `contDiff_ispfDualPassSource`,
@@ -81,7 +82,7 @@ factor in the printed ISPF spatial source formula (`ispfPrintedSource` vs. `ispf
 verified by `erratum_ispf_source_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_15695
 
@@ -301,7 +302,7 @@ noncomputable def vortexSigmoidRealize {L : ℕ} (A : TauCeti.Neuromanifold.MLPS
 /-- Definitional unfolding of `vortexSigmoidRealize`. -/
 theorem vortexSigmoidRealize_def {L : ℕ} (A : TauCeti.Neuromanifold.MLPSpec ℝ L)
     (θ : A.Parameters) (idx : Fin (A.width (Fin.last L))) (z : Fin (A.width 0) → ℝ) :
-    vortexSigmoidRealize A θ idx z = Real.sigmoid (A.realize θ z idx) := rfl
+    vortexSigmoidRealize A θ idx z = Real.sigmoid (A.realize θ z idx) := by rfl
 
 /-- The sigmoid output layer enforces strict bounds $\phi \in (0, 1)$ everywhere. -/
 theorem vortexSigmoidRealize_mem_Ioo {L : ℕ} (A : TauCeti.Neuromanifold.MLPSpec ℝ L)
@@ -406,7 +407,7 @@ def vortexCellError {ι : Type*} [Fintype ι] (phiPred phiExact cellArea : ι �
 
 /-- Definitional unfolding of `vortexCellError`. -/
 theorem vortexCellError_def {ι : Type*} [Fintype ι] (phiPred phiExact cellArea : ι → ℝ) :
-    vortexCellError phiPred phiExact cellArea = ∑ i : ι, |phiPred i - phiExact i| * cellArea i :=
+    vortexCellError phiPred phiExact cellArea = ∑ i : ι, |phiPred i - phiExact i| * cellArea i := by
   rfl
 
 /-- Nonnegativity of `vortexCellError` whenever all cell areas are nonnegative. -/
@@ -450,7 +451,7 @@ noncomputable def ispfExactSource (x : ℝ) : ℝ :=
   (-3 + π ^ 2 * (4 + x ^ 2)) * Real.sin (π * x) - 2 * π * x * Real.cos (π * x)
 
 /-- Source expression $F_{\mathrm{printed}}(x) = (-3 + \pi^2 (4 + x^2)) \sin(\pi x) - 2 \pi x$
-printed in Section 4.6 (`arXiv:2508.15695v1`), missing the $\cos(\pi x)$ factor on $-2 \pi x$. -/
+printed in Section 4.6 (`arXiv:2508.15695v2`), missing the $\cos(\pi x)$ factor on $-2 \pi x$. -/
 noncomputable def ispfPrintedSource (x : ℝ) : ℝ :=
   (-3 + π ^ 2 * (4 + x ^ 2)) * Real.sin (π * x) - 2 * π * x
 
@@ -507,7 +508,7 @@ theorem ispfDualPassTemp_def {L : ℕ} (A : TauCeti.Neuromanifold.MLPSpec ℝ L)
     (hIn : A.width 0 = 2) (hOut : A.width (Fin.last L) = 2)
     (θ : A.Parameters) (x t : ℝ) :
     ispfDualPassTemp A hIn hOut θ x t =
-      A.realize θ (fun i ↦ ![x, t] (i.cast hIn)) ((0 : Fin 2).cast hOut.symm) := rfl
+      A.realize θ (fun i ↦ ![x, t] (i.cast hIn)) ((0 : Fin 2).cast hOut.symm) := by rfl
 
 /-- Second forward pass of the two-pass ISPF network architecture (`main.tex:1337-1344`):
 evaluates $f_\theta(x, t_{\mathrm{const}})$ at a constant temporal input $t_{\mathrm{const}}$
@@ -522,7 +523,7 @@ theorem ispfDualPassSource_def {L : ℕ} (A : TauCeti.Neuromanifold.MLPSpec ℝ 
     (hIn : A.width 0 = 2) (hOut : A.width (Fin.last L) = 2)
     (θ : A.Parameters) (tConst x : ℝ) :
     ispfDualPassSource A hIn hOut θ tConst x =
-      A.realize θ (fun i ↦ ![x, tConst] (i.cast hIn)) ((1 : Fin 2).cast hOut.symm) := rfl
+      A.realize θ (fun i ↦ ![x, tConst] (i.cast hIn)) ((1 : Fin 2).cast hOut.symm) := by rfl
 
 /-- Evaluating the second ISPF forward pass with fixed temporal input `tConst` removes all
 temporal dependence: $\partial_t F(x) = 0$ everywhere (`main.tex:1337-1344`). -/
@@ -568,7 +569,7 @@ theorem contDiff_ispfDualPassSource {L : ℕ} (A : TauCeti.Neuromanifold.MLPSpec
   exact (contDiff_apply ℝ (fun _ : Fin (A.width (Fin.last L)) ↦ ℝ)
     ((1 : Fin 2).cast hOut.symm)).comp ((contDiff_mlpSpec_realize A θ hact).comp hin)
 
-/-- **Printed spatial source discrepancy counterexample** (Section 4.6, `arXiv:2508.15695v1`):
+/-- **Printed spatial source discrepancy counterexample** (Section 4.6, `arXiv:2508.15695v2`):
 `ispfPrintedSource` violates
 the governing PDE $\partial_t u = \partial_x(\kappa \partial_x u) + F(x) H(t)$ both in the strict
 interior $(1/2, 1/2) \in (0, 1)^2$ and at $(1, 0)$ (where even the sign of $F(1)$ is flipped:

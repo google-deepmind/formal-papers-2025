@@ -21,19 +21,19 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Short-Interval $L^2$ Tail Bound for Truncated Euler Prime Logarithms
 
 This module formalizes the short-interval Dirichlet-polynomial mean-square tail bound
-(`\eqref{eqn:mean square c4}`, Section 3, lines 254–266) of Yoonbok Lee and Łukasz Pańkowski,
+(Eq. (12), Section 3, lines 254–266) of Yoonbok Lee and Łukasz Pańkowski,
 *Universality of the zeta function in short intervals* (`arXiv:2502.15364v1`,
 *The Ramanujan Journal*, 2025):
 
 * **Short-interval prime-tail mean square**:
-  `Papers.«arxiv-2502.15364».exists_integral_norm_prime_eulerLog_tail_sq_le` bounds
+  `Papers.arxiv_2502_15364.exists_integral_norm_prime_eulerLog_tail_sq_le` bounds
   $\int_T^{T+H} \left\|\sum_{y^* < p \le Y} -\log(1 - p^{-(s + i\tau)})\right\|^2 \,\mathrm{d}\tau
   \ll_{\sigma'_1} H (y^*)^{1 - 2\sigma'_1}$ for $1 \le H$, $Y \le H$, $y^* \ge 2$, and
   $\mathrm{Re}(s) \ge \sigma'_1 > \frac{1}{2}$, splitting into the $k = 1$ prime Dirichlet
   polynomial bounded by the continuous Montgomery–Vaughan inequality
   (`RiemannZeta.integral_norm_dirichletSum_sq_le`) and the $k \ge 2$ higher-power tail.
-* **Phase-aligned disc-averaged mean square (`\eqref{eqn:mean square c4}`)**:
-  `Papers.«arxiv-2502.15364».exists_setIntegral_phaseAlignSet_closedBall_prime_eulerLog_tail_sq_le`
+* **Phase-aligned disc-averaged mean square (Eq. (12))**:
+  `Papers.arxiv_2502_15364.exists_setIntegral_phaseAlignSet_closedBall_prime_eulerLog_tail_sq_le`
   bounds
   $\int_{C(\delta, M, T)} \iint_{D_R(s_0)}
   \left\|\sum_{y^* < p \le Y} -\log(1 - p^{-(s + i\tau)})\right\|^2 \,\mathrm{d}A(s)\,\mathrm{d}\tau
@@ -41,13 +41,13 @@ This module formalizes the short-interval Dirichlet-polynomial mean-square tail 
 
 ## Main declarations
 
-* `Papers.«arxiv-2502.15364».exists_integral_norm_prime_eulerLog_tail_sq_le`
-* `Papers.«arxiv-2502.15364».exists_setIntegral_phaseAlignSet_closedBall_prime_eulerLog_tail_sq_le`
+* `Papers.arxiv_2502_15364.exists_integral_norm_prime_eulerLog_tail_sq_le`
+* `Papers.arxiv_2502_15364.exists_setIntegral_phaseAlignSet_closedBall_prime_eulerLog_tail_sq_le`
 
 ## Source correspondence
 
 * `main.tex`, Section 3 (lines 254–266,
-  `\eqref{eqn:mean square c4}`):
+  Eq. (12)):
   `exists_integral_norm_prime_eulerLog_tail_sq_le` and
   `exists_setIntegral_phaseAlignSet_closedBall_prime_eulerLog_tail_sq_le`.
 -/

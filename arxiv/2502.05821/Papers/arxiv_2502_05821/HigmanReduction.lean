@@ -28,7 +28,7 @@ import Mathlib.LinearAlgebra.Quotient.Basic
 
 This module formalizes Section 3 and the explicit order-$p^4$ extremal $d$-maximal example of
 Section 2.2 from Eberhard and Sabatini's *"Probabilistic construction of some extremal $p$-groups"*
-(`arXiv:2502.05821v1`).
+(`arXiv:2502.05821v2`).
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ Section 2.2 from Eberhard and Sabatini's *"Probabilistic construction of some ex
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2502.05821v1`):
+- `main.tex` (`arXiv:2502.05821v2`):
   - Section 2.2 (ll. 324–330): `exampleAltBilin`, `examplePowerMap`,
     `isExtremalDMaximal_exampleHigmanGroup`, `exists_isExtremalDMaximal_natCard_pow_four`.
   - Section 3 (ll. 352–376): `IsQuadraticAssocWith`, `altImageSpan`, `quadImageSpan`,

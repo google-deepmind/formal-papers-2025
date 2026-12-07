@@ -40,11 +40,11 @@ and Appendix A of
   (`wassersteinEDist_sq_ouReverseDiracLaw_dirac`), and $W_2 \to 0$ convergence as $s \to T_*$
   (`tendsto_wassersteinEDist_ouReverseDiracLaw`).
 * `Papers.arxiv_2501_17054.ExplicitAndDiscrete.DiscreteAndAppendix`: Euler--Maruyama step
-  (`ouReverseEulerStep`, `hasLaw_ouReverseEulerStep`) and $\sqrt{2}$ noise-coefficient erratum
-  witness (`ouReverseEulerStepPaperRaw_variance_mismatch`), frozen-$\overline{\mathbf{x}}_0$
+  (`ouReverseEulerStep`, `hasLaw_ouReverseEulerStep`) and $\sqrt{2}$ noise-coefficient
+  counterexample (`ouReverseEulerStepPaperRaw_variance_mismatch`), frozen-$\overline{\mathbf{x}}_0$
   linear SDE discretization (`ouReverseLinearSDEStep`, `hasLaw_ouReverseLinearSDEStep`), Stable
-  Diffusion equivalence (Proposition `\eqref{eq:stable_diffusion}`--`\eqref{eq:sig_n}`,
-  `ouReverseStableDiffStep_eq_stableDiffusion`), Lemma `\ref{lem:product_gauss}`
+  Diffusion equivalence (Proposition 4.3, Eqs. (4.22)--(4.24),
+  `ouReverseStableDiffStep_eq_stableDiffusion`), Lemma A.2
   (`multivariateGaussianPDFReal_mul_eq`, `bayesPosterior_mul_multivariateGaussian_eq`), and
   Appendix A Markov Bayes derivation (`ouTransitionDensity_bayes_ratio_eq`,
   `ouMarkovTwoStep_condLaw_eq`).

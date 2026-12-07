@@ -26,8 +26,8 @@ bad-batch level existence lemma (`lemma_exist_i_gen`) to arbitrary compact margi
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.03708v1`):
-- Section 6.2 (`\label{thm:general-K-adaptive}`, lines 1899–1920): coin-model indistinguishability
+From `main.tex` (`arXiv:2511.03708v2`):
+- Section 6.2 (`Theorem 3`, lines 1899–1920): coin-model indistinguishability
   for `K ⊆ [d / (2β), d / β] ∪ {∞}` using `γ(α) ≥ 1 / 2`.
 -/
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alejandro González Nevado, "Order
-   Structures around Evolution Algebras", arXiv:2505.01444, https://arxiv.org/abs/2505.01444.
+   Structures around Evolution Algebras", arXiv:2505.01444v1, https://arxiv.org/abs/2505.01444.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -19,14 +19,14 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
 /-!
-# Natural-Basis Counting Invariants, Proposition L1212, and Corollary `\ref{103}`
+# Natural-Basis Counting Invariants, Proposition 102, and Corollary 103
 
 This module formalizes the first half of Section 4.3 (`main.tex` lines 1206–1220) of Alejandro
-González Nevado's *Order Structures around Evolution Algebras* (`arXiv:2505.01444`) under
+González Nevado's *Order Structures around Evolution Algebras* (`arXiv:2505.01444v1`) under
 standard Lean axioms: `(n,m)`-natural, `(n,m)`-conatural, `n`-innatural, `n`-surnatural, and
 `(n,m)`-binatural evolution algebras via basis equivalence classes `NatBasisLines` (modulo
-permutations and nonzero scalar rescaling), Proposition L1212, and the counterexample and sharp
-repaired characterizations for Corollary `\ref{103}`.
+permutations and nonzero scalar rescaling), Proposition 102, and the counterexample and sharp
+repaired characterizations for Corollary 103.
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ repaired characterizations for Corollary `\ref{103}`.
 ## Source correspondence
 
 - `main.tex`, Section 4.3 (lines 1206–1220):
-  - Definition L1206, Proposition L1212, and Corollary `\ref{103}` L1218.
+  - Definition 101 L1206, Proposition 102 L1212, and Corollary 103 L1218.
 
 ## Formalization notes
 
@@ -60,7 +60,7 @@ repaired characterizations for Corollary `\ref{103}`.
   A 1 n ∧ ¬ IsNMConaturalForIdemp K A 1 (n + 1)`) restores equivalence
   (`prop1212_uniqueNaturalBasis_iff`), positively witnessed on `OfMatrix !![2, 0; 0, 3]` over `ℚ`
   (`prop1212_rat_diag_witness`).
-- **Corollary `\ref{103}` (`main.tex` line 1218)**: on `A = OfMatrix (diagMatrix (Fin 2) (ZMod 2))`,
+- **Corollary 103 (`main.tex` line 1218)**: on `A = OfMatrix (diagMatrix (Fin 2) (ZMod 2))`,
   every natural basis equals `{e₀, e₁}` and ramifies inside itself towards `{e₀, e₁}` in one
   iteration, and `A` is `2`-surnatural (`IsNSurnaturalForIdemp (ZMod 2) A 2`), yet `A` is not
   `1`-innatural (and hence not `(2,1)`-binatural) because the nonzero idempotent `e₀ + e₁` lies in
@@ -72,7 +72,7 @@ repaired characterizations for Corollary `\ref{103}`.
   (`cor103_diagMatrix_fin1_rat_witness`, `cor103_diagMatrix_fin2_rat_witness`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_01444
 
@@ -87,7 +87,7 @@ variable (K A : Type*) [Field K] [NonUnitalNonAssocRing A] [Module K A]
 /-- Equivalence classes of natural bases up to permutation and nonzero scalar rescaling
 (`main.tex` line 1132), modeled as the set of 1-dimensional basis lines `K ∙ b i` spanned by a
 natural basis `b`. -/
-def NatBasisLines : Type _ :=
+@[expose] def NatBasisLines : Type _ :=
   {L : Set (Submodule K A) // ∃ (s : Set A) (b : Module.Basis s K A),
     EvolutionAlgebra.IsNaturalBasis b ∧ Set.range (fun i : s ↦ Submodule.span K {b i}) = L}
 
@@ -106,9 +106,9 @@ theorem isNMNaturalForIdemp_def (n m : ℕ) :
           ({e : A | NonAssocAlgebra.IsNonzeroIdempotent e ∧
             Submodule.span K {e} ∈ L.1}).Finite ∧
           ({e : A | NonAssocAlgebra.IsNonzeroIdempotent e ∧
-            Submodule.span K {e} ∈ L.1}).ncard = n) := rfl
+            Submodule.span K {e} ∈ L.1}).ncard = n) := by rfl
 
-@[simp, grind =] theorem isNMNaturalForIdemp_iff (n m : ℕ) :
+@[grind =] theorem isNMNaturalForIdemp_iff (n m : ℕ) :
     IsNMNaturalForIdemp K A n m ↔
       ∃ S : Finset (NatBasisLines K A), S.card = m ∧
         ∀ L ∈ S,
@@ -130,9 +130,9 @@ theorem isNMConaturalForIdemp_def (n m : ℕ) :
       (∃ E : Finset A, E.card = m ∧
         ∀ e ∈ E, NonAssocAlgebra.IsNonzeroIdempotent e ∧
           ({L : NatBasisLines K A | Submodule.span K {e} ∈ L.1}).Finite ∧
-          ({L : NatBasisLines K A | Submodule.span K {e} ∈ L.1}).ncard = n) := rfl
+          ({L : NatBasisLines K A | Submodule.span K {e} ∈ L.1}).ncard = n) := by rfl
 
-@[simp, grind =] theorem isNMConaturalForIdemp_iff (n m : ℕ) :
+@[grind =] theorem isNMConaturalForIdemp_iff (n m : ℕ) :
     IsNMConaturalForIdemp K A n m ↔
       ∃ E : Finset A, E.card = m ∧
         ∀ e ∈ E, NonAssocAlgebra.IsNonzeroIdempotent e ∧
@@ -150,9 +150,9 @@ theorem isNInnaturalForIdemp_def (n : ℕ) :
     IsNInnaturalForIdemp K A n =
       (∀ e : A, NonAssocAlgebra.IsNonzeroIdempotent e →
         ({L : NatBasisLines K A | Submodule.span K {e} ∈ L.1}).Finite ∧
-        ({L : NatBasisLines K A | Submodule.span K {e} ∈ L.1}).ncard = n) := rfl
+        ({L : NatBasisLines K A | Submodule.span K {e} ∈ L.1}).ncard = n) := by rfl
 
-@[simp, grind =] theorem isNInnaturalForIdemp_iff (n : ℕ) :
+@[grind =] theorem isNInnaturalForIdemp_iff (n : ℕ) :
     IsNInnaturalForIdemp K A n ↔
       ∀ e : A, NonAssocAlgebra.IsNonzeroIdempotent e →
         ({L : NatBasisLines K A | Submodule.span K {e} ∈ L.1}).Finite ∧
@@ -170,9 +170,9 @@ theorem isNSurnaturalForIdemp_def (n : ℕ) :
       (∀ L : NatBasisLines K A,
         ({e : A | NonAssocAlgebra.IsNonzeroIdempotent e ∧ Submodule.span K {e} ∈ L.1}).Finite ∧
         ({e : A | NonAssocAlgebra.IsNonzeroIdempotent e ∧
-          Submodule.span K {e} ∈ L.1}).ncard = n) := rfl
+          Submodule.span K {e} ∈ L.1}).ncard = n) := by rfl
 
-@[simp, grind =] theorem isNSurnaturalForIdemp_iff (n : ℕ) :
+@[grind =] theorem isNSurnaturalForIdemp_iff (n : ℕ) :
     IsNSurnaturalForIdemp K A n ↔
       ∀ L : NatBasisLines K A,
         ({e : A | NonAssocAlgebra.IsNonzeroIdempotent e ∧ Submodule.span K {e} ∈ L.1}).Finite ∧
@@ -187,9 +187,9 @@ def IsNMBinaturalForIdemp (n m : ℕ) : Prop :=
 
 theorem isNMBinaturalForIdemp_def (n m : ℕ) :
     IsNMBinaturalForIdemp K A n m =
-      (IsNSurnaturalForIdemp K A n ∧ IsNInnaturalForIdemp K A m) := rfl
+      (IsNSurnaturalForIdemp K A n ∧ IsNInnaturalForIdemp K A m) := by rfl
 
-@[simp, grind =] theorem isNMBinaturalForIdemp_iff (n m : ℕ) :
+@[grind =] theorem isNMBinaturalForIdemp_iff (n m : ℕ) :
     IsNMBinaturalForIdemp K A n m ↔
       IsNSurnaturalForIdemp K A n ∧ IsNInnaturalForIdemp K A m := Iff.rfl
 
@@ -488,7 +488,7 @@ theorem prop1212_rat_diag_witness :
   obtain ⟨hconat, hnot3⟩ := (prop1212_uniqueNaturalBasis_iff ℚ A huniq 2).mp hnat21
   exact ⟨huniq, hnat21, hconat, hnot3⟩
 
-/-- Erratum witness for Proposition L1212 (`main.tex` line 1213): on
+/-- Discrepancy witness for Proposition 102 (`main.tex` line 1213): on
 `A = OfMatrix (diagMatrix (Fin 2) (ZMod 2))`, `HasUniqueNaturalBasis (ZMod 2) A` holds and `A` is
 `(1,1)`-conatural for idempotents (both `e₀` and `e₁` appear in `1` natural basis), yet `A` is
 not `(1,1)`-natural because its unique natural basis has `2` nonzero idempotents. -/
@@ -666,7 +666,7 @@ theorem isNSurnaturalForIdemp_and_innatural_dichotomy_of_basis_idempotent
       · simp [hki₀, hne] at hi₀
     exact ⟨hnot_in, fun hbi ↦ hnot_in hbi.2⟩
 
-/-- Refutation of Corollary `\ref{103}` (`main.tex` line 1218): on
+/-- Refutation of Corollary 103 (`main.tex` line 1218): on
 `A = OfMatrix (diagMatrix (Fin 2) (ZMod 2))`, every natural basis `c` has `Set.range c = B` and
 ramifies inside itself towards the standard basis `B = {e₀, e₁}` in one iteration and `A` is
 `2`-surnatural, yet `A` is not `1`-innatural (and hence not `(2,1)`-binatural) because `e₀ + e₁` is
@@ -704,12 +704,13 @@ theorem cor103_diagMatrix_fin2_zmod2_counterexample :
   have hfin : Module.finrank (ZMod 2) A = 2 := by simp [A, EvolutionAlgebra.finrank_ofMatrix]
   obtain ⟨_, _, hsur, _, hge2⟩ :=
     isNSurnaturalForIdemp_and_innatural_dichotomy_of_basis_idempotent (ZMod 2) A b
-      (EvolutionAlgebra.isNaturalBasis_stdBasis M) (fun i ↦ (hidem i).1)
+      (EvolutionAlgebra.isNaturalBasis_stdBasis M)
+      (fun i ↦ ((isNaturalIdempotent_iff _ _).mp (hidem i)).1)
   rw [hfin] at hsur hge2
   obtain ⟨hnot_in, hnot_bi⟩ := hge2 le_rfl
   exact ⟨fun s c hc ↦ ⟨hC_eq_B s c hc, hram_all s c hc⟩, hsur, hnot_in, hnot_bi⟩
 
-/-- General-field repaired Corollary `\ref{103}` (`main.tex` line 1218) under scalar-orbit
+/-- General-field repaired Corollary 103 (`main.tex` line 1218) under scalar-orbit
 ramification and diagonal squares: `A` is `(Module.finrank K A)`-surnatural unconditionally over
 every field `K` (including `ℚ`, `ℝ`, and `ℂ`), and is `1`-innatural and `(Module.finrank K A,
 1)`-binatural iff `Module.finrank K A ≤ 1`. -/
@@ -730,9 +731,9 @@ theorem cor103_repaired_of_diag_orbit (K A : Type*) {ι : Type*} [Field K]
         ¬ IsNInnaturalForIdemp K A 1 ∧ ¬ IsNMBinaturalForIdemp K A (Module.finrank K A) 1) := by
   obtain ⟨_, e, he_nat, he_idem⟩ := cor1202_repaired_of_diag_orbit b hb hdiag hram
   exact isNSurnaturalForIdemp_and_innatural_dichotomy_of_basis_idempotent K A e he_nat
-    fun i ↦ (he_idem i).1
+    fun i ↦ ((isNaturalIdempotent_iff _ _).mp (he_idem i)).1
 
-/-- Repaired Corollary `\ref{103}` under self-ramification of `b` and diagonal squares (valid over
+/-- Repaired Corollary 103 under self-ramification of `b` and diagonal squares (valid over
 every field `K`, including `ℚ`, `ℝ`, and `ℂ`). -/
 theorem cor103_repaired_of_ramifiesSelf_of_diag (K A : Type*) {ι : Type*} [Field K]
     [NonUnitalNonAssocRing A] [Module K A] [IsScalarTower K A A] [SMulCommClass K A A]
@@ -748,9 +749,10 @@ theorem cor103_repaired_of_ramifiesSelf_of_diag (K A : Type*) {ι : Type*} [Fiel
       (2 ≤ Module.finrank K A →
         ¬ IsNInnaturalForIdemp K A 1 ∧ ¬ IsNMBinaturalForIdemp K A (Module.finrank K A) 1) :=
   isNSurnaturalForIdemp_and_innatural_dichotomy_of_basis_idempotent K A b hb
-    fun i ↦ (isNaturalIdempotent_of_ramifiesInsideSelfInOneStep_of_diag b hb hdiag hram i).1
+    fun i ↦ ((isNaturalIdempotent_iff _ _).mp
+      (isNaturalIdempotent_of_ramifiesInsideSelfInOneStep_of_diag b hb hdiag hram i)).1
 
-/-- Repaired Corollary `\ref{103}` under the fixed-set ramification hypothesis of Corollary L1202
+/-- Repaired Corollary 103 under the fixed-set ramification hypothesis of Corollary 100
 and diagonal squares (valid for `|K| ≤ 3`). -/
 theorem cor103_repaired_of_diag (K A : Type*) {ι : Type*} [Field K]
     [NonUnitalNonAssocRing A] [Module K A] [IsScalarTower K A A] [SMulCommClass K A A]
@@ -767,9 +769,9 @@ theorem cor103_repaired_of_diag (K A : Type*) {ι : Type*} [Field K]
       (2 ≤ Module.finrank K A →
         ¬ IsNInnaturalForIdemp K A 1 ∧ ¬ IsNMBinaturalForIdemp K A (Module.finrank K A) 1) :=
   isNSurnaturalForIdemp_and_innatural_dichotomy_of_basis_idempotent K A b hb
-    fun i ↦ (cor1202_repaired_of_diag b hb hdiag hram i).1
+    fun i ↦ ((isNaturalIdempotent_iff _ _).mp (cor1202_repaired_of_diag b hb hdiag hram i)).1
 
-/-- Repaired Corollary `\ref{103}` under the hypotheses of Corollary L1192 (`HasPropTwoLI K A` and
+/-- Repaired Corollary 103 under the hypotheses of Corollary 99 (`HasPropTwoLI K A` and
 diagonal squares). -/
 theorem cor103_repaired_of_cor1192 (K A : Type*) {ι : Type*} [Field K]
     [NonUnitalNonAssocRing A] [Module K A] [IsScalarTower K A A] [SMulCommClass K A A]
@@ -788,9 +790,9 @@ theorem cor103_repaired_of_cor1192 (K A : Type*) {ι : Type*} [Field K]
         ¬ IsNInnaturalForIdemp K A 1 ∧ ¬ IsNMBinaturalForIdemp K A (Module.finrank K A) 1) := by
   obtain ⟨_, _, e, he_nat, he_idem⟩ := cor1192_repaired_of_diag h2 b hb hdiag hram
   exact isNSurnaturalForIdemp_and_innatural_dichotomy_of_basis_idempotent K A e he_nat
-    fun i ↦ (he_idem i).1
+    fun i ↦ ((isNaturalIdempotent_iff _ _).mp (he_idem i)).1
 
-/-- Positive `1`-dimensional `ℚ` witness for repaired Corollary `\ref{103}`:
+/-- Positive `1`-dimensional `ℚ` witness for repaired Corollary 103:
 `OfMatrix (diagMatrix (Fin 1) ℚ)` satisfies full scalar-orbit ramification and is `1`-surnatural,
 `1`-innatural, and `(1, 1)`-binatural. -/
 theorem cor103_diagMatrix_fin1_rat_witness :
@@ -814,7 +816,7 @@ theorem cor103_diagMatrix_fin1_rat_witness :
   rw [hfin] at hsur hbi
   exact ⟨hself, horbit, hsur, hin, hbi⟩
 
-/-- `2`-dimensional `ℚ` witness for repaired Corollary `\ref{103}`:
+/-- `2`-dimensional `ℚ` witness for repaired Corollary 103:
 `OfMatrix (diagMatrix (Fin 2) ℚ)` satisfies full scalar-orbit ramification and is `2`-surnatural,
 yet is neither `1`-innatural nor `(2, 1)`-binatural. -/
 theorem cor103_diagMatrix_fin2_rat_witness :

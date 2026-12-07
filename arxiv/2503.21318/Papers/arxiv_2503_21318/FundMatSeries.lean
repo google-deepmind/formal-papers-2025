@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fabia Bayer, Remco I. Leine, "Explicit
    error bounds and guaranteed convergence of the Koopman-Hill projection stability method for
-   linear time-periodic dynamics", arXiv:2503.21318v1, https://arxiv.org/abs/2503.21318, DOI:
+   linear time-periodic dynamics", arXiv:2503.21318v2, https://arxiv.org/abs/2503.21318, DOI:
    https://doi.org/10.1007/s00332-026-10287-3. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ Formalizes the truncated Hill matrix `hillMatrix`, the Koopman-Hill lifted matri
 direct Koopman-Hill projection `directKoopmanHill`, the eligible index parallelotopes
 `eligibleSet` ($\mathcal{P}_j^{(m)}$), and the absolutely convergent Taylor-Fourier series
 expansions for both the true fundamental solution matrix `TauCeti.dysonSeriesLeft J t` and the
-Koopman-Hill approximations (`arXiv:2503.21318v1`).
+Koopman-Hill approximations (`arXiv:2503.21318v2`).
 
 ## Main declarations
 

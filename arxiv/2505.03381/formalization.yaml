@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2505.03381"
-  description: "Lean 4 formalization of \"On the continuity of solutions to the anisotropic $N$-Laplacian with $L^1$ lower order term\" (arXiv:2505.03381v2)."
+  description: "Lean 4 formalization of \"On the continuity of solutions to the anisotropic $N$-Laplacian with $L^1$ lower order term\" (arXiv:2505.03381v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -15,16 +15,17 @@ sources:
       - "Mariia O. Savchenko"
       - "Igor I. Skrypnik"
       - "Yevgeniia A. Yevgenieva"
-    id: "https://arxiv.org/abs/2505.03381v2"
+    id: "https://arxiv.org/abs/2505.03381v1"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2025
-    url: "https://arxiv.org/abs/2505.03381v2"
+    url: "https://arxiv.org/abs/2505.03381v1"
     source_category: "arxiv"
-    arxiv: "2505.03381v2"
+    arxiv: "2505.03381"
+    arxiv_version: "v1"
     submitted_date: "2025-05-06"
     updated_date: "2025-05-07"
 

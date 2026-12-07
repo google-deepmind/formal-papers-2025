@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2504.17285v1`: Liouville-Type Theorems for the 3D Steady Tropical Climate Model
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Yanyan Dong and Zhibing Zhang, *"Some remarks on Liouville type theorems for the 3D steady tropical climate model"* (`arXiv:2504.17285v1`, `math.AP`), proving every definition, preliminary lemma, main theorem, remark, and corollary in the compiled LaTeX source (`main.tex`) unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

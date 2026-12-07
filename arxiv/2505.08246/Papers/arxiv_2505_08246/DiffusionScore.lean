@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Jonathan Brokman, Itay Gershon, Amit
    Giloni, Omer Hofman, Roman Vainshtein, Hisashi Kojima, Guy Gilboa, "Identifying Memorization
    of Diffusion Models through $p$-Laplace Analysis: Estimators, Bounds and Applications",
-   arXiv:2505.08246, https://arxiv.org/abs/2505.08246v1. Original paper copyright (c) 2026 the
+   arXiv:2505.08246, https://arxiv.org/abs/2505.08246v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,8 +15,8 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jonathan Brokman, Itay Gershon, Amit Giloni,
 Omer Hofman, Roman Vainshtein, Hisashi Kojima, Guy Gilboa, "Identifying Memorization of Diffusion
-Models through p-Laplace Analysis: Estimators, Bounds and Applications", arXiv:2505.08246 (v1),
-https://arxiv.org/abs/2505.08246v1. Original paper copyright (c) 2025-2026 the author(s), licensed
+Models through p-Laplace Analysis: Estimators, Bounds and Applications", arXiv:2505.08246 (v2),
+https://arxiv.org/abs/2505.08246v2. Original paper copyright (c) 2025-2026 the author(s), licensed
 under Creative Commons Attribution 4.0 International (CC BY 4.0)
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5, Disclaimer
 of Warranties and Limitation of Liability, see
@@ -44,7 +44,7 @@ import TauCeti.Analysis.PDE.HeatKernel.Derivatives
 This module formalizes the isotropic Gaussian score identities, forward Gaussian corruption,
 unconditional `C^∞` smoothness and Tweedie–Miyasawa MMSE conditional noise identity,
 Variance-Preserving (VP) SDE schedules and reverse-time drift fields, and latent diffusion
-forward corruption and decoding from Sections 3.2–3.3 of `arXiv:2505.08246v1`, stated on the
+forward corruption and decoding from Sections 3.2–3.3 of `arXiv:2505.08246v2`, stated on the
 canonical `TauCeti.Probability.multivariateGaussianPDFReal`,
 `TauCeti.Probability.multivariateGaussianMixturePDFReal`, and `TauCeti.heatKernel` carriers.
 
@@ -74,7 +74,7 @@ All declarations live in `namespace Papers.arxiv_2505_08246`:
 
 ## Source correspondence
 
-Corresponds to `jmiv_submission.tex` (`arXiv:2505.08246v1`):
+Corresponds to `jmiv_submission.tex` (`arXiv:2505.08246v2`):
 * Sections 3.2–3.3, Eq. (4),
   Eq. (5), lines 271–337, Eq. (6),
   Eq. (7).

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thanh Nguyen, Haoyu Song, Young-San Lin, "A
-   few good choices", arXiv:2506.22133 (v1), https://arxiv.org/abs/2506.22133. Original paper
+   few good choices", arXiv:2506.22133 (v2), https://arxiv.org/abs/2506.22133. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Measure.Restrict
 # Five-Candidate Condorcet Winning Sets via Threshold Lindahl Equilibria
 
 This module formalizes all results of Section 3 (`condorcet.tex`, `intro.tex:70-72`) of Song,
-Nguyen, and Lin, *A few good choices* (`arXiv:2506.22133v1`), under standard Lean axioms.
+Nguyen, and Lin, *A few good choices* (`arXiv:2506.22133v2`), under standard Lean axioms.
 
 ## Main declarations
 

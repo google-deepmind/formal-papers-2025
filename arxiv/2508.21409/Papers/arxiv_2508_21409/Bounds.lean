@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. J. E. M. Janssen, "Analysis of
    quantities determining the critical inverse temperature in the annealed Potts model with
-   Pareto vertex weights", arXiv:2508.21409 (v1), https://arxiv.org/abs/2508.21409. Original
+   Pareto vertex weights", arXiv:2508.21409 (v3), https://arxiv.org/abs/2508.21409. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 Formalization of Sections 4–5 and Appendix A of A. J. E. M. Janssen, *Analysis of quantities
 determining the critical inverse temperature in the annealed Potts model with Pareto vertex
-weights* (`arXiv:2508.21409v1`).
+weights* (`arXiv:2508.21409v3`).
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ weights* (`arXiv:2508.21409v1`).
 
 ## Source correspondence
 
-* `2026juliArxiv.tex` (`arXiv:2508.21409v1`), Section 4
+* `2026juliArxiv.tex` (`arXiv:2508.21409v3`), Section 4
   (`\ref{e20}`, `\ref{e38}`–`\ref{e59}`), Section 5 (`\ref{e22}`–`\ref{e28}`,
   `\ref{e60}`–`\ref{e78}`), and Appendix A (`\ref{a1}`–`\ref{a6}`).
 -/

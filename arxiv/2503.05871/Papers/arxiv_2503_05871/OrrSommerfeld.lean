@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Javier Carballo, Christiana Pantelidou,
    Benjamin Withers, "Non-modal effects in black hole perturbation theory: Transient
-   Superradiance", arXiv:2503.05871 (v1), https://arxiv.org/abs/2503.05871v1, DOI:
+   Superradiance", arXiv:2503.05871 (v2), https://arxiv.org/abs/2503.05871v2, DOI:
    https://doi.org/10.1007/JHEP08(2025)179. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -36,7 +36,7 @@ import Mathlib.Tactic.Ring
 # Navier–Stokes Perturbation Theory, Orr–Sommerfeld Operator, and Perturbation Energies
 
 This module formalizes the first part of the fluid-dynamical comparison model from Section 2 and
-Appendix A of `arXiv:2503.05871v1`, proved under standard Lean axioms:
+Appendix A of `arXiv:2503.05871v2`, proved under standard Lean axioms:
 - the 2D stream-function ansatz $(u_x = U(y) + \partial_y \Phi, u_y = -\partial_x \Phi)$ and
   exact incompressibility $\partial_x u_x + \partial_y u_y = 0$;
 - the 2D incompressible Navier–Stokes momentum residuals (`navierStokesX`, `navierStokesY`) and
@@ -80,7 +80,7 @@ Appendix A of `arXiv:2503.05871v1`, proved under standard Lean axioms:
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:2503.05871v1`), Section 2 & Appendix A:
+- `paper.tex` (`arXiv:2503.05871v2`), Section 2 & Appendix A:
   - `\label{NS}`: `streamFunction_incompressible`, `navierStokesX`, `navierStokesY`,
     `poiseuille_stationary_navierStokes`.
   - `\label{OSeq}`, `\label{Phiansatz}`: `orrSommerfeldNumerator`,

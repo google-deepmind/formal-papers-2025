@@ -81,19 +81,19 @@ Anchored to compiled sections of `Adam_simple_proof.tex`
 (`arXiv:2507.05966v1`):
 - **Section 2.3, Proposition 2.1** (lines 353–359) & **Appendix B.1** (lines 679–714):
   `gradNorm_sq_avg_div_avg_sq_le`, `gradNorm_sq_avg_div_avg_sq_const_le`.
-- **Appendix B.2, Lemma A.1** (`\label{lamma_smooth}`, lines 720–739):
+- **Appendix B.2, Lemma B.1** (lines 720–739):
   `descent_ineq_of_grad_lip_at`.
-- **Appendix B.2, Lemma A.2** (`\label{lemma.1}`, lines 741–786):
+- **Appendix B.2, Lemma B.2** (lines 741–786):
   `ema_abs_div_sqrt_add_eps_le`, `one_le_adamRatioFormula`, `adamRatioFormula_eq_one_iff`,
   `adamRatioFormula_le_sqrt_div`.
-- **Appendix B.2, Lemma A.3** (`\label{lamma_3}`, lines 788–804):
+- **Appendix B.2, Lemma B.3** (lines 788–804):
   `abs_mul_sign_sub_sign_le`, `mul_sign_sub_sign_le`, `integral_abs_sign_sub_sign_le`.
-- **Appendix B.2, Lemma A.4** (`\label{lamma_4}`, lines 806–830):
+- **Appendix B.2, Lemma B.4** (lines 806–830):
   `two_term_rpow_le_one`, `two_term_rpow_tightness`, `not_two_term_rpow_tightness_unrepaired`.
 
 ## Formalization Notes
 
-- **Lemma A.4 (`arXiv:2507.05966v1`, Appendix B.2, line 807)**:
+- **Lemma B.4 (`arXiv:2507.05966v1`, Appendix B.2, line 807)**:
   The tightness claim states `(a + b^{α/β})^{1/α} / 2 ≤ max(a, b^{α/β}) ≤ (a + b^{α/β})^{1/α}`,
   omitting the outer exponent `1 / α` on `max(a, b^{α/β})` and dividing by `2` instead of
   `2^{1/α}` (refuted at `a = b = 1`, `α = 1 / 2`, `β = 1` in
@@ -103,16 +103,17 @@ Anchored to compiled sections of `Adam_simple_proof.tex`
 
 ## Implementation notes
 
-- **Proposition 2.1 (`arXiv:2507.05966v1`, Appendix B.1, Eqs. (694) and (704)–(707))**:
+- **Proposition 2.1 (`arXiv:2507.05966v1`, Appendix B.1, Eqs. (24)–(25), lines 694, 704–707)**:
   Splitting off the `t = 0` term `(0 + 1)^{-2α} = 1` in the numerator and integrating on
   `[1, T + 1]` in the denominator recovers the exact constant `2(1 - α)^2 / (1 - 2α)` for `T ≥ 8`
   and `0 ≤ α < 1 / 2`.
-- **Lemma A.3 (`arXiv:2507.05966v1`, Appendix B.2, Eq. (791) and line 799)**:
-  Division by `|C|` includes the nonzero guard `C ≠ 0`, and under `Real.sign 0 = 0` the expectation
-  step in line 799 holds as `≤ 2 P[Sign(Z) ≠ Sign(C)]`, yielding the stated bound.
+- **Lemma B.3 (`arXiv:2507.05966v1`, Appendix B.2, Eq. (34) at line 791 and line 799)**:
+  Division by `|C|` includes the nonzero guard `C ≠ 0` and measurability hypothesis
+  `AEStronglyMeasurable Z μ`, and under `Real.sign 0 = 0` the expectation step in line 799 holds
+  as `≤ 2 P[Sign(Z) ≠ Sign(C)]`, yielding the stated bound.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 open scoped InnerProductSpace
@@ -330,11 +331,11 @@ theorem gradNorm_sq_avg_div_avg_sq_const_le {d : ℕ} {F : EuclideanSpace ℝ (F
 
 end PolynomialDecayRatio
 
-/-! ### Lemma A.1: Local quadratic descent under `(L₀, L₁, q)`-smoothness -/
+/-! ### Lemma B.1: Local quadratic descent under `(L₀, L₁, q)`-smoothness -/
 
 section SmoothDescent
 
-/-- **Lemma A.1**: if `F : EuclideanSpace ℝ (Fin d) → ℝ` is
+/-- **Lemma B.1**: if `F : EuclideanSpace ℝ (Fin d) → ℝ` is
 differentiable with continuous gradient and satisfies the local `(L₀, L₁, q)`-Lipschitz gradient
 bound `‖∇F(y) - ∇F(x)‖ ≤ (L₀ + L₁ * ‖∇F(x)‖ ^ q) * ‖x - y‖` at `x`, then for every `y`,
 `F y ≤ F x + ⟪∇F(x), y - x⟫_ℝ + ((L₀ + L₁ * ‖∇F(x)‖ ^ q) / 2) * ‖y - x‖ ^ 2`. -/
@@ -394,7 +395,7 @@ theorem descent_ineq_of_grad_lip_at {d : ℕ} {F : EuclideanSpace ℝ (Fin d) �
 
 end SmoothDescent
 
-/-! ### Lemma A.2: Uniform bound on Adam's sign-descent step magnitude -/
+/-! ### Lemma B.2: Uniform bound on Adam's sign-descent step magnitude -/
 
 section AdamRatioBound
 
@@ -407,7 +408,7 @@ private lemma sum_rpow_geom_le {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) (n : ℕ)
     field_simp [sub_ne_zero.mpr hr1.ne, sub_ne_zero.mpr hr1.ne']; ring]
   exact div_le_div_of_nonneg_right (by linarith) h1r.le
 
-/-- **Lemma A.2 (1)**: for `0 ≤ β₁`, `0 < β₂ < 1`, `β₁ ^ 2 < β₂`, and `0 ≤ ε`,
+/-- **Lemma B.2 (1)**: for `0 ≤ β₁`, `0 < β₂ < 1`, `β₁ ^ 2 < β₂`, and `0 ≤ ε`,
 the ratio of the un-bias-corrected first-moment EMA magnitude to `√v + ε` is bounded above by
 `(1 - β₁) / (√(1 - β₂) * √(1 - β₁ ^ 2 / β₂))`. -/
 theorem ema_abs_div_sqrt_add_eps_le {β₁ β₂ ε : ℝ} {n : ℕ} {g : ℕ → ℝ}
@@ -478,7 +479,7 @@ theorem ema_abs_div_sqrt_add_eps_le {β₁ β₂ ε : ℝ} {n : ℕ} {g : ℕ �
       _ ≤ R * (Real.sqrt v + ε) := mul_le_mul_of_nonneg_left (le_add_of_nonneg_right hε) hR_nonneg
   exact div_le_of_le_mul₀ (add_nonneg (Real.sqrt_nonneg v) hε) hR_nonneg hm_abs
 
-/-- **Lemma A.2 (2a)**: for `0 ≤ β₁`, `0 < β₂ < 1`, and `β₁ ^ 2 < β₂`,
+/-- **Lemma B.2 (2a)**: for `0 ≤ β₁`, `0 < β₂ < 1`, and `β₁ ^ 2 < β₂`,
 the upper-bound formula `(1 - β₁) / (√(1 - β₂) * √(1 - β₁ ^ 2 / β₂))` is at least `1`. -/
 theorem one_le_adamRatioFormula {β₁ β₂ : ℝ}
     (hβ₁ : 0 ≤ β₁) (hβ₂0 : 0 < β₂) (hβ₂1 : β₂ < 1) (hβ : β₁ ^ 2 < β₂) :
@@ -523,7 +524,7 @@ theorem adamRatioFormula_eq_one_iff {β₁ β₂ : ℝ}
   · rintro rfl
     rw [sq, mul_div_cancel_right₀ _ hβ₂0.ne', Real.mul_self_sqrt h1β₂.le]
 
-/-- **Lemma A.2 (2b)**: when `β₁ ≤ β₂` in addition to `0 ≤ β₁`, `0 < β₂ < 1`,
+/-- **Lemma B.2 (2b)**: when `β₁ ≤ β₂` in addition to `0 ≤ β₁`, `0 < β₂ < 1`,
 and `β₁ ^ 2 < β₂`, `(1 - β₁) / (√(1 - β₂) * √(1 - β₁ ^ 2 / β₂)) ≤ √((1 - β₁) / (1 - β₂))`. -/
 theorem adamRatioFormula_le_sqrt_div {β₁ β₂ : ℝ}
     (hβ₁ : 0 ≤ β₁) (hβ₂0 : 0 < β₂) (hβ₂1 : β₂ < 1) (hβ : β₁ ^ 2 < β₂) (hβ₁₂ : β₁ ≤ β₂) :
@@ -555,11 +556,11 @@ theorem adamRatioFormula_le_sqrt_div {β₁ β₂ : ℝ}
 
 end AdamRatioBound
 
-/-! ### Lemma A.3: Sign-difference Lipschitz and expectation bounds -/
+/-! ### Lemma B.3: Sign-difference Lipschitz and expectation bounds -/
 
 section SignDifferenceBounds
 
-/-- **Lemma A.3 (pointwise magnitude form)**:
+/-- **Lemma B.3 (pointwise magnitude form)**:
 `|c| * |Real.sign z - Real.sign c| ≤ 2 * |z - c|` for all `z, c : ℝ`. -/
 theorem abs_mul_sign_sub_sign_le (z c : ℝ) :
     |c| * |Real.sign z - Real.sign c| ≤ 2 * |z - c| := by
@@ -585,7 +586,7 @@ theorem abs_mul_sign_sub_sign_le (z c : ℝ) :
     linarith
   · simp [Real.sign_of_pos hz, Real.sign_of_pos hc, abs_nonneg]
 
-/-- **Lemma A.3 (pointwise inner-product form)**:
+/-- **Lemma B.3 (pointwise inner-product form)**:
 `c * (Real.sign c - Real.sign z) ≤ 2 * |z - c|` for all `z, c : ℝ`. -/
 theorem mul_sign_sub_sign_le (z c : ℝ) :
     c * (Real.sign c - Real.sign z) ≤ 2 * |z - c| := by
@@ -594,29 +595,44 @@ theorem mul_sign_sub_sign_le (z c : ℝ) :
     _ = |c| * |Real.sign z - Real.sign c| := by rw [abs_mul, abs_sub_comm]
     _ ≤ 2 * |z - c| := abs_mul_sign_sub_sign_le z c
 
-/-- **Lemma A.3 (expectation bound)**: for any `C ≠ 0` and any `Z : Ω → ℝ`
-with `Integrable (fun ω ↦ |Z ω - C|) μ`,
+/-- **Lemma B.3 (expectation bound)**: for any `C ≠ 0` and any measurable/AE-strongly-measurable
+random variable `Z : Ω → ℝ` with `Integrable (fun ω ↦ |Z ω - C|) μ`,
 `∫ ω, |Real.sign (Z ω) - Real.sign C| ∂μ ≤ 2 * (∫ ω, |Z ω - C| ∂μ) / |C|`. -/
 theorem integral_abs_sign_sub_sign_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    {Z : Ω → ℝ} {C : ℝ} (hC : C ≠ 0) (hZ : Integrable (fun ω ↦ |Z ω - C|) μ) :
+    {Z : Ω → ℝ} {C : ℝ} (hC : C ≠ 0) (hZm : AEStronglyMeasurable Z μ)
+    (hZ : Integrable (fun ω ↦ |Z ω - C|) μ) :
     ∫ ω, |Real.sign (Z ω) - Real.sign C| ∂μ ≤ 2 * (∫ ω, |Z ω - C| ∂μ) / |C| := by
   have hCpos : 0 < |C| := abs_pos.mpr hC
-  by_cases hf : Integrable (fun ω ↦ |Real.sign (Z ω) - Real.sign C|) μ
-  · have hmono : ∫ ω, |Real.sign (Z ω) - Real.sign C| ∂μ ≤ ∫ ω, (2 / |C|) * |Z ω - C| ∂μ := by
-      refine integral_mono hf (hZ.const_mul (2 / |C|)) fun ω ↦ ?_
-      rw [div_mul_eq_mul_div, le_div_iff₀ hCpos, mul_comm _ |C|]
-      exact abs_mul_sign_sub_sign_le (Z ω) C
-    rwa [integral_const_mul, div_mul_eq_mul_div] at hmono
-  · rw [integral_undef hf]
-    exact div_nonneg (mul_nonneg zero_le_two (integral_nonneg fun _ ↦ abs_nonneg _)) hCpos.le
+  have hsign : Measurable Real.sign := by
+    have h : Real.sign = fun x : ℝ ↦ if 0 < x then (1 : ℝ) else if x < 0 then -1 else 0 := by
+      ext x
+      rcases lt_trichotomy x 0 with hlt | rfl | hgt
+      · simp [Real.sign_of_neg hlt, hlt.not_gt, hlt]
+      · simp
+      · simp [Real.sign_of_pos hgt, hgt]
+    rw [h]
+    exact Measurable.ite measurableSet_Ioi measurable_const
+      (Measurable.ite measurableSet_Iio measurable_const measurable_const)
+  have hmeas : AEStronglyMeasurable (fun ω ↦ |Real.sign (Z ω) - Real.sign C|) μ :=
+    ((hsign.comp_aemeasurable hZm.aemeasurable).sub_const (Real.sign C)).norm.aestronglyMeasurable
+  have hpt : ∀ ω, |Real.sign (Z ω) - Real.sign C| ≤ (2 / |C|) * |Z ω - C| := fun ω ↦ by
+    rw [div_mul_eq_mul_div, le_div_iff₀ hCpos, mul_comm _ |C|]
+    exact abs_mul_sign_sub_sign_le (Z ω) C
+  have hf : Integrable (fun ω ↦ |Real.sign (Z ω) - Real.sign C|) μ := by
+    refine (hZ.const_mul (2 / |C|)).mono' hmeas (Filter.Eventually.of_forall fun ω ↦ ?_)
+    rw [Real.norm_eq_abs, abs_of_nonneg (abs_nonneg _)]
+    exact hpt ω
+  have hmono : ∫ ω, |Real.sign (Z ω) - Real.sign C| ∂μ ≤ ∫ ω, (2 / |C|) * |Z ω - C| ∂μ :=
+    integral_mono hf (hZ.const_mul (2 / |C|)) hpt
+  rwa [integral_const_mul, div_mul_eq_mul_div] at hmono
 
 end SignDifferenceBounds
 
-/-! ### Lemma A.4: Two-term fractional-power step-size inequality and tightness -/
+/-! ### Lemma B.4: Two-term fractional-power step-size inequality and tightness -/
 
 section TwoTermRpow
 
-/-- **Lemma A.4 (sufficiency)**: for `0 ≤ a`, `0 ≤ b`, `0 < α < β`, and `0 < x`,
+/-- **Lemma B.4 (sufficiency)**: for `0 ≤ a`, `0 ≤ b`, `0 < α < β`, and `0 < x`,
 if `(a + b ^ (α / β)) ^ (1 / α) ≤ x`, then `a / x ^ α + b / x ^ β ≤ 1`. -/
 theorem two_term_rpow_le_one {a b α β x : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hα : 0 < α)
     (hαβ : α < β) (hx0 : 0 < x) (hx : (a + b ^ (α / β)) ^ (1 / α) ≤ x) :
@@ -666,7 +682,7 @@ theorem two_term_rpow_le_one {a b α β x : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (
     _ ≤ x ^ α / x ^ α := div_le_div_of_nonneg_right hsum hxα_pos.le
     _ = 1 := div_self hxα_pos.ne'
 
-/-- **Lemma A.4 (repaired tightness)**: for `0 < a`, `0 < b`, and `0 < α < β`,
+/-- **Lemma B.4 (repaired tightness)**: for `0 < a`, `0 < b`, and `0 < α < β`,
 `(a + b ^ (α / β)) ^ (1 / α) / 2 ^ (1 / α) ≤ max (a ^ (1 / α)) (b ^ (1 / β))` and
 `max (a ^ (1 / α)) (b ^ (1 / β)) ≤ (a + b ^ (α / β)) ^ (1 / α)`. -/
 theorem two_term_rpow_tightness {a b α β : ℝ} (ha : 0 < a) (hb : 0 < b) (hα : 0 < α)
@@ -703,7 +719,7 @@ theorem two_term_rpow_tightness {a b α β : ℝ} (ha : 0 < a) (hb : 0 < b) (hα
   · rw [← hB_rpow]
     exact Real.rpow_le_rpow hB0 (le_add_of_nonneg_left ha.le) h1α
 
-/-- Counterexample showing why Lemma A.4 (`\label{lamma_4}`, line 807 of `arXiv:2507.05966v1`)
+/-- Counterexample showing why Lemma B.4 (line 807 of `arXiv:2507.05966v1`)
 requires dividing by `2 ^ (1 / α)` and raising the maximum to `1 / α`: for `a = 1`, `b = 1`,
 `α = 1 / 2`, and `β = 1`, `(a + b ^ (α / β)) ^ (1 / α) / 2 = 2 > 1 = max a (b ^ (α / β))`. -/
 theorem not_two_term_rpow_tightness_unrepaired :
@@ -754,7 +770,7 @@ theorem gradNorm_sq_avg_div_avg_sq_witness :
   norm_num at h ⊢
   exact h
 
-/-- Non-vacuity witness for Lemma A.1 (`descent_ineq_of_grad_lip_at`) on
+/-- Non-vacuity witness for Lemma B.1 (`descent_ineq_of_grad_lip_at`) on
 `EuclideanSpace ℝ (Fin 2)` with `F(z) = (1 / 2) * ‖z‖ ^ 2` and `(L₀, L₁, q) = (1, 1, 1)`. -/
 theorem descent_ineq_of_grad_lip_at_witness (x y : EuclideanSpace ℝ (Fin 2)) :
     let F : EuclideanSpace ℝ (Fin 2) → ℝ := fun z ↦ (1 / 2 : ℝ) * ‖z‖ ^ 2
@@ -771,7 +787,7 @@ theorem descent_ineq_of_grad_lip_at_witness (x y : EuclideanSpace ℝ (Fin 2)) :
   rw [half_norm_sq_gradient, half_norm_sq_gradient, Real.rpow_one, one_mul, norm_sub_rev z x]
   exact le_mul_of_one_le_left (norm_nonneg _) (by linarith [norm_nonneg x])
 
-/-- Non-vacuity witness for Lemma A.2 (`ema_abs_div_sqrt_add_eps_le`) under standard Adam
+/-- Non-vacuity witness for Lemma B.2 (`ema_abs_div_sqrt_add_eps_le`) under standard Adam
 hyperparameters `(β₁, β₂, ε) = (9 / 10, 999 / 1000, 1 / 10 ^ 8)`. -/
 theorem ema_abs_div_sqrt_add_eps_witness (n : ℕ) (g : ℕ → ℝ) :
     |(1 - (9 / 10 : ℝ)) * ∑ k ∈ Finset.range n, (9 / 10 : ℝ) ^ (n - 1 - k) * g k| /
@@ -781,14 +797,22 @@ theorem ema_abs_div_sqrt_add_eps_witness (n : ℕ) (g : ℕ → ℝ) :
         (Real.sqrt (1 - (999 / 1000 : ℝ)) * Real.sqrt (1 - (9 / 10 : ℝ) ^ 2 / (999 / 1000))) :=
   ema_abs_div_sqrt_add_eps_le (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
-/-- Non-vacuity witness for Lemma A.3 (`integral_abs_sign_sub_sign_le`) on `MeasureSpace ℝ`
+/-- Non-vacuity witness for Lemma B.3 (`integral_abs_sign_sub_sign_le`) on `MeasureSpace ℝ`
 with Dirac probability measure `Measure.dirac (1 : ℝ)` and `C = 1`. -/
 theorem integral_abs_sign_sub_sign_witness (Z : ℝ → ℝ) :
     ∫ ω, |Real.sign (Z ω) - Real.sign (1 : ℝ)| ∂(Measure.dirac (1 : ℝ)) ≤
-      2 * (∫ ω, |Z ω - 1| ∂(Measure.dirac (1 : ℝ))) / |(1 : ℝ)| :=
-  integral_abs_sign_sub_sign_le one_ne_zero (integrable_dirac (by norm_num))
+      2 * (∫ ω, |Z ω - 1| ∂(Measure.dirac (1 : ℝ))) / |(1 : ℝ)| := by
+  have hZm : AEStronglyMeasurable Z (Measure.dirac (1 : ℝ)) := by
+    refine (aestronglyMeasurable_const (b := Z 1)).congr ?_
+    have h1 : ∀ᵐ x ∂(Measure.dirac (1 : ℝ)), x = 1 := by
+      rw [ae_iff, show {a : ℝ | ¬a = 1} = ({1} : Set ℝ)ᶜ from rfl,
+        Measure.dirac_apply' _ (measurableSet_singleton 1).compl]
+      simp
+    filter_upwards [h1] with x hx
+    rw [hx]
+  exact integral_abs_sign_sub_sign_le one_ne_zero hZm (integrable_dirac (by norm_num))
 
-/-- Non-vacuity witness for Lemma A.4 (`two_term_rpow_le_one` and `two_term_rpow_tightness`)
+/-- Non-vacuity witness for Lemma B.4 (`two_term_rpow_le_one` and `two_term_rpow_tightness`)
 at `(a, b, α, β, x) = (1, 1, 1 / 2, 1, 4)`. -/
 theorem two_term_rpow_witness :
     (1 : ℝ) / (4 : ℝ) ^ (1 / 2 : ℝ) + 1 / (4 : ℝ) ^ (1 : ℝ) ≤ 1 ∧

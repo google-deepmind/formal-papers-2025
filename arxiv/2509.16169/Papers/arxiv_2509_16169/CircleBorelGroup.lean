@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Viacheslav Goncharov, "An easier way to
-   compute 2-cocycles coming from a reduction for semidirect products", arXiv:2509.16169,
+   compute 2-cocycles coming from a reduction for semidirect products", arXiv:2509.16169v2,
    https://arxiv.org/abs/2509.16169, DOI: https://doi.org/10.1016/j.geomphys.2026.105878.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -32,7 +32,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 This module formalizes the first half of Section 3.0
 (`Paper/Sec3/3.0_Intro_The_gr_and_the_alg.tex`, lines 1–95) of Viacheslav Goncharov,
 *"An easier way to compute 2-cocycles coming from a reduction for semidirect products"*
-(`arXiv:2509.16169`) on canonical `PaperLib` and `TauCeti` carriers.
+(`arXiv:2509.16169v2`) on canonical `PaperLib` and `TauCeti` carriers.
 
 ## Main declarations
 
@@ -41,14 +41,13 @@ This module formalizes the first half of Section 3.0
   positivity of `∫ f^2`, and descent to `AddCircle (2 * Real.pi)` for
   `LieAlgebra.Virasoro.SmoothCircleVect`.
 * `Papers.arxiv_2509_16169.diffCoverFun`: the universal covering map
-  `\widetilde{\mathrm{Diff}}^+(S^1) \to \mathrm{Diff}^+(S^1)` (`\label{DiffCover}`, Eqs.
-  (3.1)–(3.2)).
+  `\widetilde{\mathrm{Diff}}^+(S^1) \to \mathrm{Diff}^+(S^1)` (Eqs. (3.1)–(3.2)).
 * `Papers.arxiv_2509_16169.LoopBorelGroup`, `Papers.arxiv_2509_16169.diffeoPrecompBorel`,
   `Papers.arxiv_2509_16169.DiffBorelGroup`, and
   `Papers.arxiv_2509_16169.diffBorelGroupEquivSemidirect`: the Borel loop subgroup `LB \le
   L\mathrm{GL}_2(\mathbb{R})`, the right precomposition action of
   `\widetilde{\mathrm{Diff}}^+(S^1)`, the semidirect product group
-  `(\varphi, B) \cdot (\psi, D) = (\varphi \circ \psi, B(\psi) D)` (`\label{DefOfMultBr}`, line 90),
+  `(\varphi, B) \cdot (\psi, D) = (\varphi \circ \psi, B(\psi) D)` (Eq. (3.7)),
   and its group isomorphism with Mathlib's `SemidirectProduct`.
 * `Papers.arxiv_2509_16169.LoopSl2Alg`, `Papers.arxiv_2509_16169.LoopBorelAlg`, and
   `Papers.arxiv_2509_16169.LoopSl2Alg.toSl2`: the loop Lie algebras
@@ -61,7 +60,7 @@ This module formalizes the first half of Section 3.0
   `Papers.arxiv_2509_16169.loopBorelIdeal`: the semidirect product Lie algebra
   `\mathfrak{X}(S^1) \ltimes Lb` with exact bracket
   `[(f\partial, b), (g\partial, d)] = ([f\partial, g\partial], [d, b] + f d' - g b')`
-  (`\label{DefOfMultBr}`, line 91).
+  (Eq. (3.7)).
 -/
 
 public section
@@ -349,7 +348,7 @@ theorem diffCoverFun_mul (φ ψ : SmoothCircleDiffeo) (z : Circle) :
     rw [AddCircle.homeomorphCircle'_apply_mk, diffCoverFun_exp, SmoothCircleDiffeo.mul_apply,
       diffCoverFun_exp, diffCoverFun_exp]
 
-/-! ### 3. Borel Loop Group `LB` and Group Semidirect Product (`\label{DefOfMultBr}`, line 90) -/
+/-! ### 3. Borel Loop Group `LB` and Group Semidirect Product (Eq. (3.7)) -/
 
 /-- The Borel loop subgroup `LB \le L\mathrm{GL}_2(\mathbb{R})` consisting of smooth `2\pi`-periodic
 loops taking values in upper-triangular matrices with positive `(0, 0)` entry and determinant `1`
@@ -603,8 +602,29 @@ theorem DiffBorelGroup.proj_inl (B : LoopBorelGroup) :
   rfl
 
 theorem DiffBorelGroup.mem_ker_proj (x : DiffBorelGroup) :
-    x ∈ DiffBorelGroup.proj.ker ↔ x.diffeo = 1 :=
-  Iff.rfl
+    x ∈ DiffBorelGroup.proj.ker ↔ x.diffeo = 1 := by
+  change x.diffeo = 1 ↔ x.diffeo = 1
+  exact Iff.rfl
+
+/-- Canonical section homomorphism
+`\widetilde{\mathrm{Diff}}^+(S^1) \hookrightarrow \widetilde{\mathrm{Diff}}^+(S^1) \ltimes LB`
+sending `\varphi \mapsto (\varphi, 1)`. -/
+@[expose] noncomputable def DiffBorelGroup.inr : SmoothCircleDiffeo →* DiffBorelGroup where
+  toFun φ := ⟨φ, 1⟩
+  map_one' := rfl
+  map_mul' _ ψ := by
+    ext : 1
+    · rfl
+    · simp [diffeoPrecompBorel_one]
+
+theorem DiffBorelGroup.proj_inr (φ : SmoothCircleDiffeo) :
+    DiffBorelGroup.proj (DiffBorelGroup.inr φ) = φ :=
+  rfl
+
+@[simp]
+theorem DiffBorelGroup.inr_apply (φ : SmoothCircleDiffeo) :
+    DiffBorelGroup.inr φ = ⟨φ, 1⟩ :=
+  rfl
 
 /-! ### 4. Canonical Matrix Loop Lie Algebras `L\mathfrak{sl}_2(\mathbb{R})` and `Lb` -/
 
@@ -915,8 +935,7 @@ theorem LoopSl2Alg.toSl2_bracket (A B : LoopSl2Alg) (θ : ℝ) :
   change ⁅A.1, B.1⁆ θ = A.1 θ * B.1 θ - B.1 θ * A.1 θ
   exact SmoothMatrixLoop.lie_apply A.1 B.1 θ
 
-/-! ### 5. Semidirect Product Lie Algebra `\mathfrak{X}(S^1) \ltimes Lb` (`\label{DefOfMultBr}`,
-  line 91) -/
+/-! ### 5. Semidirect Product Lie Algebra `\mathfrak{X}(S^1) \ltimes Lb` (Eq. (3.7)) -/
 
 /-- Directional derivative `b \mapsto \xi b'` of `b \in Lb` along `\xi \in \mathfrak{X}(S^1)`
 (`3.0_Intro_The_gr_and_the_alg.tex`, lines 70–75). -/
@@ -1151,7 +1170,7 @@ theorem vectFieldDerivation_apply (ξ : SmoothCircleVect) (b : LoopBorelAlgOp) :
   rfl
 
 /-- The semidirect product Lie algebra `\mathfrak{g} = \mathfrak{X}(S^1) \ltimes Lb`
-(`3.0_Intro_The_gr_and_the_alg.tex`, Eq. (3.6) and `\label{DefOfMultBr}`, line 91). -/
+(`3.0_Intro_The_gr_and_the_alg.tex`, Eqs. (3.6)–(3.7), line 91). -/
 abbrev DiffBorelLieAlg : Type :=
   LoopBorelAlgOp ⋊⁅vectFieldDerivation⁆ SmoothCircleVect
 
@@ -1168,8 +1187,8 @@ theorem diffBorelLieAlg_bracket_left_unop (u v : DiffBorelLieAlg) :
   rw [LieAlgebra.SemiDirectSum.lie_eq_mk]
   simp
 
-/-- Verification that the Lie bracket on `DiffBorelLieAlg` matches Eq. (3.7) (`\label{DefOfMultBr}`,
-line 91) verbatim: `[(f\partial, b), (g\partial, d)] =
+/-- Verification that the Lie bracket on `DiffBorelLieAlg` matches Eq. (3.7)
+(`3.0_Intro_The_gr_and_the_alg.tex`, line 91) verbatim: `[(f\partial, b), (g\partial, d)] =
   ([f\partial, g\partial], [d, b] + f d' - g b')`. -/
 theorem diffBorelLieAlg_bracket_eq (u v : DiffBorelLieAlg) :
     (⁅u, v⁆).right = ⁅u.right, v.right⁆ ∧

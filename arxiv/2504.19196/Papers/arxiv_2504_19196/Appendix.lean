@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarosh Adenwalla, "On a Generalisation of a
-   Function of Ron Graham's", arXiv:2504.19196 (v1), https://arxiv.org/abs/2504.19196v1. Original
+   Function of Ron Graham's", arXiv:2504.19196 (v2), https://arxiv.org/abs/2504.19196v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Tactic
 
 This module formalizes the prime-elimination tools, exact evaluations of the generalized Graham
 function $g_m(n)$ for $n \in \{2, 3, 4, 5, 6, 7, 12, 18, 48\}$ across all exponents $m \ge 2$, and
-explicit corresponding-sequence witnesses studied by Sarosh Adenwalla (`arXiv:2504.19196v1`),
+explicit corresponding-sequence witnesses studied by Sarosh Adenwalla (`arXiv:2504.19196v2`),
 proved under standard Lean axioms. Note that the base evaluations $g_m(0) = 0$ (`g_zero`) and
 $g_m(1) = 1$ (`g_one`) are already provided in `Papers.arxiv_2504_19196.Defs`.
 

@@ -1,5 +1,7 @@
 # Underdamped Langevin MCMC with Third Order Convergence (`arXiv:2508.16485v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Maximilian Scott, Dáire O'Kane, Andraž Jelinčič, and James Foster, *"Underdamped Langevin MCMC with third order convergence"* (`arXiv:2508.16485v1`).
 
 ## Source & Attribution
@@ -19,7 +21,7 @@ Lean 4 (`v4.36.0`, `module` system) formalization of Maximilian Scott, Dáire O'
 
 ## Module Map
 
-Root export: [`../arxiv-2508.16485.lean`](Papers/arxiv_2508_16485/)
+Concrete modules under [`Papers/arxiv_2508_16485/`](Papers/arxiv_2508_16485/) (no umbrella module):
 
 ### 1. Standing Assumptions, `L_p` Tools, Kernels, and Potentials
 - [`Assumptions.lean`](Papers/arxiv_2508_16485/Assumptions.lean) — Gauss–Legendre nodes `lambdaPlus`/`lambdaMinus`, potential assumptions `(A.1)–(A.4)` (`HasPotentialA1`–`HasPotentialA4`), rank-1 symmetric Baillon–Haddad `secantHessian`, and `quadraticPotential` witness.
@@ -73,15 +75,15 @@ Every item below notes a mathematical discrepancy identified while formalizing c
 ### 1. Small-step threshold in Theorem 2, Theorem 7, and Theorem 39
 
 - **Compiled source (`arXiv:2508.16485v1`)**: `Underdamped_Langevin_MCMC_with_third_order_convergence.tex:140–146` (Theorem 2, Eq. (4)), `Underdamped_Langevin_MCMC_with_third_order_convergence.tex:356–375` (Theorem 7, Eqs. (9)–(12)), and `Underdamped_Langevin_MCMC_with_third_order_convergence.tex:1992–2012` (Theorem 39).
-- **Note**: All three global theorem statements assume fixed step size `0 < h ≤ 1`, whereas the contraction proofs invoke a sufficiently small step-size condition (`α > 0` and `α h ≤ 1 / 2`, lines 365, 2072–2073, 2131). Additionally, Theorem 2 (Eq. (4), line 144) prints `c e^{-n β h}` without binding `c > 0` in its prose quantifier, and relies on `X₀ ∈ L_2(μ₀)` and `V₀ ~ N(0, u I_d)` independent of `(X₀, W)` to define the synchronous coupling with the stationary diffusion.
+- **Note**: All three global theorem statements assume fixed step size `0 < h ≤ 1`, whereas the contraction proofs invoke a sufficiently small step-size condition (`α > 0` and `α h ≤ 1 / 2`, lines 365, 2072–2073, 2131). Additionally, Theorem 2 (Eq. (4), line 144) omits the Theorem 7 / Theorem 39 friction hypothesis `γ ≥ 2 √(u M₁)`, prints `c e^{-n β h}` without binding `c > 0` in its prose quantifier, and relies on `X₀ ∈ L_2(μ₀)` and `V₀ ~ N(0, u I_d)` independent of `(X₀, W)` to define the synchronous coupling with the stationary diffusion; likewise, Theorem 7 and Theorem 39 make `X₀ ∈ L_2(P)` (`MemLp X₀ 2 P`, avoiding Mathlib's `lpNorm` totalization of infinite moments to `0`) and independence of `(X₀, x₀, v₀)` from `W` explicit.
 - **Counterexamples (`ErrataGlobalDivergence.lean`)**: `Papers.arxiv_2508_16485.erratum_global_error_bound_omits_small_step` and `Papers.arxiv_2508_16485.erratum_W2_convergence_omits_small_step` construct `d = 2`, `f(x) = (144 / 2) ‖x‖²` (`m = M₁ = 144`, `M₂ = M₃ = 0`), `u = 1`, `γ = 24 = 2 √(u M₁)`, and `h = 1` satisfying every stated hypothesis while `‖X_n - x_{t_n}‖_{L_2}` and `W_2(Law(X_n), π)` diverge geometrically (`≥ 2^n - ‖x₀‖_{L_2}`), falsifying the global and `W_2` bounds for any `α, β, c, C` without a small-step restriction.
-- **Repaired formalization**: [`GlobalError.lean`](Papers/arxiv_2508_16485/GlobalError.lean) (`global_error_bound`, `global_error_bound_app`) and [`WassersteinConvergence.lean`](Papers/arxiv_2508_16485/WassersteinConvergence.lean) (`quicsort_W2_convergence`) include the explicit threshold `0 < h ≤ quicsortMaxStep γ u m M₁` (`GlobalErrorCore.lean`), bind `c > 0`, and state the required independence and second-moment hypotheses explicitly.
+- **Repaired formalization**: [`GlobalError.lean`](Papers/arxiv_2508_16485/GlobalError.lean) (`global_error_bound`, `global_error_bound_app`) and [`WassersteinConvergence.lean`](Papers/arxiv_2508_16485/WassersteinConvergence.lean) (`quicsort_W2_convergence`) include the explicit threshold `0 < h ≤ quicsortMaxStep γ u m M₁` (`GlobalErrorCore.lean`), bind `c > 0`, and state `γ ≥ 2 √(u M₁)` and the required independence and second-moment hypotheses explicitly.
 
 ### 2. Cauchy–Schwarz `√2` factor in the `ℓ¹` contraction bound of Theorem 8
 
 - **Compiled source (`arXiv:2508.16485v1`)**: `Underdamped_Langevin_MCMC_with_third_order_convergence.tex:412–429` (Theorem 8, Eq. (14)) and `Underdamped_Langevin_MCMC_with_third_order_convergence.tex:1350–1352` (Remark 30).
 - **Note**: Appendix B proves the `ℓ²` contraction `‖W_{n+1}‖_{L_2}^2 + ‖Z_{n+1}‖_{L_2}^2 ≤ e^{-2 α h_n} (‖W_n‖_{L_2}^2 + ‖Z_n‖_{L_2}^2)` (Theorem 28, Eq. (55)), whereas Theorem 8 (Eq. (14)) states the `ℓ¹` inequality `‖W_{n+1}‖_{L_2} + ‖Z_{n+1}‖_{L_2} ≤ e^{-α h_n} (‖W_n‖_{L_2} + ‖Z_n‖_{L_2})` without the Cauchy–Schwarz `√2` factor (`a + b ≤ √2 √(a² + b²)`).
-- **Counterexample (`ErrataCounterexamples.lean`)**: `Papers.arxiv_2508_16485.erratum_contractivity_omits_sqrt_two` exhibits vectors on `EuclideanSpace ℝ (Fin 2)` satisfying the `ℓ²` contraction with equality while `‖w₁‖ + ‖z₁‖ = √2 e^{-α h} (‖w₀‖ + ‖z₀‖)`.
+- **Counterexample (`ErrataCounterexamples.lean`, `QuicsortContractivity.lean`)**: `Papers.arxiv_2508_16485.erratum_contractivity_omits_sqrt_two` exhibits vectors on `EuclideanSpace ℝ (Fin 2)` satisfying the `ℓ²` contraction with equality while `‖w₁‖ + ‖z₁‖ = √2 e^{-α h} (‖w₀‖ + ‖z₀‖)`, and `Papers.arxiv_2508_16485.erratum_quicsortNext_contractivity_omits_sqrt_two` confirms that an actual `quicsortNext` step on `quadraticPotential 1` in `ℝ²` (`γ = 2, u = 1, w = 0`) violates the `√2`-free `ℓ¹` bound for all sufficiently small `h > 0`.
 - **Repaired formalization**: [`QuicsortContractivity.lean`](Papers/arxiv_2508_16485/QuicsortContractivity.lean) proves both the exact `ℓ²` contraction `lpNorm_quicsortNext_coord_euclid_le` (used by `GlobalErrorCore.lean` without losing `√2`) and the `√2`-factor `ℓ¹` inequality `lpNorm_quicsortNext_coord_l1_le`.
 
 ### 3. Sign of the `h²` drift term in Theorem 31, Eq. (57b)
@@ -125,7 +127,7 @@ Every item below notes a mathematical discrepancy identified while formalizing c
 
 - **Compiled source (`arXiv:2508.16485v1`)**: `Underdamped_Langevin_MCMC_with_third_order_convergence.tex:1860,1886` (Theorem 35) and `Underdamped_Langevin_MCMC_with_third_order_convergence.tex:1923` (Corollary 36).
 - **Note**: Lines 1860 and 1923 state that `∫_{t_n}^{t_{n+1}} ∫_{t_n}^{r₁} ∫_{t_n}^{r₂} ∇³f(x_{t_n})(v_{r₂}, W_{t_n, r₃}) dr₃ dr₂ dr₁` is centered (zero unconditional and `ℱ_n`-conditional mean), whereas `v_{r₂}` depends on the Brownian path on `[t_n, r₂]`. Separately, line 1886 omits the `O(h_n^{3.5})` QUICSORT stage third-derivative term `- σ u ∇³f(x_{t_n})(v_{t_n}, L_n^{(3)})`.
-- **Counterexamples (`ErrataCounterexamples.lean`)**: `Papers.arxiv_2508_16485.erratum_local_error_triple_integral_uncentered` proves that on stationary `quadraticPotential 1` ULD (`γ = u = 1`), the unconditional expectation of the triple integral is strictly positive for small `h ∈ (0, 1]`; `Papers.arxiv_2508_16485.erratum_local_error_omits_L3` exhibits a `logisticPotential` evaluation point where `-(uldSigma 2 1 * 1) • thirdDeriv f z₀ v L₃ ≠ 0`.
+- **Counterexamples (`ErrataCounterexamples.lean`)**: `Papers.arxiv_2508_16485.erratum_local_error_triple_integral_uncentered` proves on stationary `quadraticPotential 1` ULD (`γ = u = 1`) that `∫ ω, (∫₀^h ∫₀^{r₁} ∫₀^{r₂} ⟪v_{r₂}, W_{r₃} - W₀⟫)` is strictly positive for small `h ∈ (0, 1]` (witnessing the non-centeredness of `(v_{r₂}, W_{r₃} - W₀)` via the inner-product proxy `⟪v, W⟫`, since `∇³f ≡ 0` on quadratic potentials); `Papers.arxiv_2508_16485.erratum_local_error_omits_L3` exhibits a `logisticPotential` evaluation point where `-(uldSigma 2 1 * 1) • thirdDeriv f z₀ v L₃ ≠ 0`.
 - **Repaired formalization**: [`LocalOrder3Components.lean`](Papers/arxiv_2508_16485/LocalOrder3Components.lean) and [`LocalHigherError.lean`](Papers/arxiv_2508_16485/LocalHigherError.lean) split `v_{r₂} = v_{t_n} + (v_{r₂} - v_{t_n})` so the `v_{t_n}` part is `ℱ_n`-conditionally centered and the displacement residual contributes `O(d h_n⁴)`, while [`LocalError.lean`](Papers/arxiv_2508_16485/LocalError.lean) (`localStrongCV3`) bounds the `L₃` stage term, preserving all stated strong and weak local error orders.
 
 ### 9. Gaussian prior scaling and parenthesis placement in Section 4, Eqs. (23)–(24)
@@ -148,5 +150,5 @@ Every item below notes a mathematical discrepancy identified while formalizing c
 lake build
 lake exe runLinter --no-build
 lake exe module-system 'Papers.arxiv_2508_16485'
-lake exe axioms --module 'Papers.arxiv_2508_16485'
+lake exe axioms --root Papers
 ```

@@ -3,24 +3,25 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jingliang Du, Hua Wang, "Homogeneous
    fractional integral operators on weighted Lebesgue, Morrey and Campanato spaces",
-   arXiv:2510.00426, https://arxiv.org/abs/2510.00426. Original paper copyright (c) 2025 the
+   arXiv:2510.00426v1, https://arxiv.org/abs/2510.00426. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2510_00426.OperatorBounds
+public import Papers.arxiv_2510_00426.Defs
 
+import Papers.arxiv_2510_00426.OperatorBounds
 import Papers.arxiv_2510_00426.WeightLemmas
 import TauCeti.Analysis.SpecialFunctions.Pow.Integral
 import TauCeti.MeasureTheory.Integral.NormRpow
 
 /-!
-# Errata Counterexamples and Joint Intended-Domain Witnesses
+# Counterexamples and Joint Intended-Domain Witnesses
 
-Concrete counterexamples on $\mathbb{R}^2$ documenting three global-integrability errata in the
-source paper, together with non-vacuous joint intended-domain witnesses (using a non-constant
+Concrete counterexamples on $\mathbb{R}^2$ documenting three global-integrability discrepancies in
+the source paper, together with non-vacuous joint intended-domain witnesses (using a non-constant
 angular kernel $\Omega \in \mathfrak{D}_{4;\beta}$ and non-constant Euclidean power weights)
 satisfying all hypotheses of Theorem 2.3 and Theorem 2.5 simultaneously, proved under standard
 Lean axioms.
@@ -29,17 +30,18 @@ Lean axioms.
 
 * `Papers.arxiv_2510_00426.memWeightedLp_one_add_norm_inv`,
   `Papers.arxiv_2510_00426.memWeightedMorrey_one_add_norm_inv`,
+  `Papers.arxiv_2510_00426.not_integrable_one_add_norm_inv`,
   `Papers.arxiv_2510_00426.not_integrable_unmodified_kernel_one_add_norm_inv`:
   the function $f(y) = (1 + |y|)^{-1}$ lies in $L^3(\mathbb{R}^2)$ and
-  $\mathcal{M}^{3/2, 1/3}(\mathbb{R}^2)$, yet the unmodified kernel integral defining
-  $T_{1,1} f(x)$ diverges at every point $x \in \mathbb{R}^2$.
+  $\mathcal{M}^{3/2, 1/3}(\mathbb{R}^2)$ (though not in $L^1(\mathbb{R}^2)$), yet the unmodified
+  kernel integral defining $T_{1,1} f(x)$ diverges at every point $x \in \mathbb{R}^2$.
 * `Papers.arxiv_2510_00426.counterexample_thm1_unmodified_everywhere_divergent` and
   `Papers.arxiv_2510_00426.counterexample_thm2_unmodified_everywhere_divergent`:
   full hypothesis bundles of Theorems 2.3 and 2.5 paired with everywhere divergence of the
   unmodified integral $T_{\Omega,\alpha} f(x)$.
 * `Papers.arxiv_2510_00426.counterexample_homogFracIntegral_ball_not_integrable`:
   for $f = \mathbf{1}_{B(0, 1)}$ and $\Omega \equiv 1$ on $\mathbb{R}^2$,
-  $T_{1,1} f \notin L^1(\mathbb{R}^2)$, disproving the global $L^1$ requirement in
+  $T_{1,1} f \notin L^1(\mathbb{R}^2)$, showing that global $L^1$ integrability fails in
   Definitions 1.4--1.5 (`Yang2.tex:175, 184`).
 * `Papers.arxiv_2510_00426.coordKernel`,
   `Papers.arxiv_2510_00426.satisfiesLsBetaDini_coordKernel`,
@@ -50,15 +52,16 @@ Lean axioms.
 
 ## Source correspondence
 
-* `Yang2.tex`, Definitions 1.4--1.5 (lines 174--190),
-  Definition 2.1 (`\label{defd}`, lines 200--222), Theorem 2.3 (`\label{thm1}`, line 234), and
-  Theorem 2.5 (`\label{thm2}`, line 246).
+* `Yang2.tex`, `Yang2.tex:151` ($\mathcal{M}^{p,\kappa}(\omega, \nu)$), Definitions 1.4--1.5
+  (`Yang2.tex:174--190`), Definition 2.1 (`Yang2.tex:200--222`), Theorem 2.3 (`Yang2.tex:234`),
+  and Theorem 2.5 (`Yang2.tex:246`).
 
 ## Formalization Notes
 
-* Global $L^1(\mathbb{R}^n)$ integrability of $\hbar = T_{\Omega,\alpha} f$ in Definitions
-  1.4--1.5 (`Yang2.tex:175, 184`) fails even for $f = \mathbf{1}_{B(0, 1)}$ and $\Omega \equiv 1$
-  on $\mathbb{R}^2$ (`counterexample_homogFracIntegral_ball_not_integrable`).
+* Global $L^1(\mathbb{R}^n)$ integrability in `Yang2.tex:151` and Definitions 1.4--1.5
+  (`Yang2.tex:175, 184`) fails for $f(y) = (1 + |y|)^{-1} \in \mathcal{M}^{3/2, 1/3}(\mathbb{R}^2)$
+  (`not_integrable_one_add_norm_inv`) and for $\hbar = T_{1,1}(\mathbf{1}_{B(0, 1)})$ on
+  $\mathbb{R}^2$ (`counterexample_homogFracIntegral_ball_not_integrable`).
 * Unmodified Lebesgue integrability of $T_{\Omega,\alpha} f(x)$ in Theorems 2.3 and 2.5
   (`Yang2.tex:234, 246`) fails everywhere on $\mathbb{R}^2$ for $f(y) = (1 + |y|)^{-1}$
   (`counterexample_thm1_unmodified_everywhere_divergent`,
@@ -146,7 +149,7 @@ theorem isMuckenhouptWheeden_const_one {n : ℕ} {α p q : ℝ} (hα0 : 0 < α) 
   rwa [show (fun x : EuclideanSpace ℝ (Fin n) ↦ ‖x‖ ^ (0 : ℝ)) = fun _ ↦ 1 from
     funext fun x ↦ Real.rpow_zero ‖x‖] at h
 
-/-! ### 2. Errata Counterexamples on $\mathbb{R}^2$ -/
+/-! ### 2. Discrepancy Counterexamples on $\mathbb{R}^2$ -/
 
 private lemma continuous_one_add_norm_inv :
     Continuous (fun y : EuclideanSpace ℝ (Fin 2) ↦ (1 + ‖y‖)⁻¹) :=
@@ -347,6 +350,35 @@ theorem memWeightedMorrey_one_add_norm_inv :
           mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hr1.le (by norm_num))
             (by positivity)
       _ = C * (v₁ ^ (2 / 9 : ℝ) * r ^ (4 / 9 : ℝ)) := by dsimp [C]; rw [← hv_eq]; ring
+
+/-- The function $y \mapsto (1 + |y|)^{-1} \in \mathcal{M}^{3/2, 1/3}(\mathbb{R}^2)$ fails to
+belong to $L^1(\mathbb{R}^2)$, showing that weighted Morrey spaces (`Yang2.tex:151`) require local
+integrability $L^1_{\mathrm{loc}}(\mathbb{R}^n)$ rather than global $L^1(\mathbb{R}^n)$
+integrability. -/
+theorem not_integrable_one_add_norm_inv :
+    ¬ Integrable (fun y : EuclideanSpace ℝ (Fin 2) ↦ (1 + ‖y‖)⁻¹) volume := by
+  have _ : Nontrivial (EuclideanSpace ℝ (Fin 2)) := nontrivial_r2
+  intro hint
+  have hcomp : IntegrableOn (fun y : EuclideanSpace ℝ (Fin 2) ↦ ‖y‖ ^ (-1 : ℝ))
+      (Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) 1)ᶜ volume := by
+    have hsm : AEStronglyMeasurable (fun y : EuclideanSpace ℝ (Fin 2) ↦ ‖y‖ ^ (-1 : ℝ))
+        (volume.restrict (Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) 1)ᶜ) :=
+      (continuous_norm.measurable.pow_const _).aestronglyMeasurable.restrict
+    have h2 : IntegrableOn (fun y : EuclideanSpace ℝ (Fin 2) ↦
+        (1 / 2 : ℝ) * ‖y‖ ^ (-1 : ℝ)) (Metric.closedBall 0 1)ᶜ volume := by
+      refine hint.integrableOn.mono' (hsm.const_mul (1 / 2 : ℝ)) ?_
+      filter_upwards [ae_restrict_mem isClosed_closedBall.measurableSet.compl] with y hy
+      have hy1 : 1 < ‖y‖ := by
+        simpa [Set.mem_compl_iff, Metric.mem_ball, dist_zero_right] using hy
+      rw [Real.norm_of_nonneg (by positivity), Real.rpow_neg (by positivity), Real.rpow_one]
+      have h2y : 1 + ‖y‖ ≤ 2 * ‖y‖ := by linarith
+      calc (1 / 2 : ℝ) * ‖y‖⁻¹ = (2 * ‖y‖)⁻¹ := by ring
+        _ ≤ (1 + ‖y‖)⁻¹ := inv_anti₀ (by positivity) h2y
+    exact (h2.const_mul (2 : ℝ)).congr
+      (ae_of_all _ fun y ↦ by dsimp; rw [← mul_assoc]; norm_num)
+  have hlt := (TauCeti.integrableOn_norm_rpow_compl_closedBall_iff
+    (E := EuclideanSpace ℝ (Fin 2)) (mu := volume) (s := (-1 : ℝ)) one_pos).mp hcomp
+  rw [finrank_euclideanSpace_fin] at hlt; norm_num at hlt
 
 /-- For every $x \in \mathbb{R}^2$, the unmodified homogeneous fractional kernel against
 $f(y) = (1 + |y|)^{-1}$ fails to be Lebesgue integrable on $\mathbb{R}^2$. -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gil Goldshlager, Jiang Hu, Lin Lin, "A
    Sketch-and-Project Analysis of Subsampled Natural Gradient Algorithms", arXiv:2508.21022
-   (v1), https://arxiv.org/abs/2508.21022v1. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2508.21022v3. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
 This module formalizes Loewner and spectral-norm contractions of regularized row-space projectors
 and expected projectors (`P(S) ≼ I`, `‖P̄‖ ≤ 1`, `α ≤ 1`), subspace invariance of
 `(ker P̄)ᗮ`, and linear convergence of regularized randomized block Kaczmarz under general and
-squared-volume-sampled row mini-batch distributions (`arXiv:2508.21022v1`, Section 3.3) under
+squared-volume-sampled row mini-batch distributions (`arXiv:2508.21022v3`, Section 3.3) under
 standard Lean axioms.
 
 ## Main declarations
@@ -44,7 +44,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2508.21022v1`, Section 3.3.
+- `arXiv:2508.21022v3`, Section 3.3.
 -/
 
 public section
@@ -612,7 +612,7 @@ theorem expected_norm_sq_regBlockKaczmarzIterPMF_le_of_unique {m n k : ℕ}
     (le_bot_iff.mp (hker_le.trans (le_of_eq (ker_toEuclideanLin_eq_bot_of_unique hsol huniq)))) θ₀ t
 
 /-- Linear convergence of regularized randomized block Kaczmarz under squared volume sampling
-(`arXiv:2508.21022v1`, Section 3.3): when `J θ* = b` is the unique
+(`arXiv:2508.21022v3`, Section 3.3): when `J θ* = b` is the unique
 solution of `J θ = b`, `1 ≤ k`, `0 ≤ lam`, and `0 < svsPartition J k lam`, the expected squared
 parameter error contracts by `(1 - sketchRate (svsPMF J k lam hlam hpart) J lam)^t` from every
 initial guess `θ₀`. -/

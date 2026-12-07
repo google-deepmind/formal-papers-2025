@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Asheesh Kumar Yadav, Himanshu Kumar,
 Saurabh Verma, and Bilel Selmi, "Barnsley-Navascués fractal operators on Banach spaces on the
-Sierpiński gasket", arXiv:2508.14436 (v1), https://arxiv.org/abs/2508.14436.
+Sierpiński gasket", arXiv:2508.14436 (v2), https://arxiv.org/abs/2508.14436.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ linear fractal operators $\mathcal{F}^\alpha_{N,T} : \mathrm{dom}(\mathcal{E}) \
 their perturbation bounds, invertibility, fixed-point correspondence, non-compactness, Fredholm
 index zero, and constant-scaling specialization from Section 3.3 of Asheesh Kumar Yadav, Himanshu
 Kumar, Saurabh Verma, and Bilel Selmi, *Barnsley-Navascués fractal operators on Banach spaces on
-the Sierpiński gasket* (`arXiv:2508.14436v1`).
+the Sierpiński gasket* (`arXiv:2508.14436v2`).
 
 ## Main declarations
 
@@ -51,11 +51,11 @@ the Sierpiński gasket* (`arXiv:2508.14436v1`).
 - Energy-space $\alpha$-fractal function $f^\alpha_{N,b} \in \mathrm{dom}(\mathcal{E})$ and
   bounded linear fractal operator $\mathcal{F}^\alpha_{N,T} : \mathrm{dom}(\mathcal{E}) \to
   \mathrm{dom}(\mathcal{E})$ (`main2.tex`, Section 3.3,
-  lines 479–498, `arXiv:2508.14436v1`): `energyAlphaFractal`, `energyFractalOp`.
+  lines 479–498, `arXiv:2508.14436v2`): `energyAlphaFractal`, `energyFractalOp`.
 - Perturbation error, operator norm bound, boundedness below, topological automorphism with
   two-sided inverse norm bounds, fixed points, eigenvalue-$1$ norm lower bound, non-compactness,
   and Fredholm index zero (`main2.tex`, Section 3.3,
-  lines 502–630, `arXiv:2508.14436v1`): `sgEnergyMaxNorm`, `sgEnergyMax`,
+  lines 502–630, `arXiv:2508.14436v2`): `sgEnergyMaxNorm`, `sgEnergyMax`,
   `energyPerturbConstA`, `energyPerturbConstB`, `energyFractalOp_perturbation_error`,
   `energyFractalOp_opNorm_le`, `energyFractalOp_antilipschitz_and_injective`,
   `energyFractalEquiv`, `energyFractalOp_is_topological_automorphism`,
@@ -63,7 +63,7 @@ the Sierpiński gasket* (`arXiv:2508.14436v1`).
   `not_isCompactOperator_energyFractalOp`, `isFredholm_and_index_eq_zero_energyFractalOp`,
   `theorem_3_3`.
 - Constant scaling specialization (`main2.tex`, Section 3.3,
-  lines 634–644, Remark 3.4, `arXiv:2508.14436v1`): `sgEnergyMax_eq_zero_of_const`,
+  lines 634–644, Remark 3.4, `arXiv:2508.14436v2`): `sgEnergyMax_eq_zero_of_const`,
   `energy_cond_iff_of_const_scaling`, `energyFractalOp_const_scaling_perturbation`.
 
 ## Formalization Notes

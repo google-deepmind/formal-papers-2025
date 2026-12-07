@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Yuhki Hosoya, "An Equivalence Result on the
-Order of Differentiability in Frobenius' Theorem", arXiv:2512.24218 (v1),
+Order of Differentiability in Frobenius' Theorem", arXiv:2512.24218 (v3),
 https://arxiv.org/abs/2512.24218 (DOI: 10.23952/cot.2027.11). Original paper copyright (c)
 2025-2026 Yuhki Hosoya, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import Papers.arxiv_2512_24218.NormalSolutionLemmas
 # Monotonicity and Level-Set Invariance on Nonnegative-Orthant Product Domains (Corollary 2)
 
 Formalization of Corollary 2 of Yuhki Hosoya's "An Equivalence Result on the
-Order of Differentiability in Frobenius' Theorem" (`arXiv:2512.24218v1`), proving vector
+Order of Differentiability in Frobenius' Theorem" (`arXiv:2512.24218v3`), proving vector
 monotonicity, connectedness of every level set, and global monotone-transformation invariance on
 product-interval domains `I^n` when `g : I^n → ℝ^n_+ \ {0}`.
 
@@ -36,7 +36,7 @@ product-interval domains `I^n` when `g : I^n → ℝ^n_+ \ {0}`.
 
 ## Source correspondence
 
-Read against `LI4.tex` (`arXiv:2512.24218v1`):
+Read against `LI4.tex` (`arXiv:2512.24218v3`):
 - Section 3.3, Corollary 2 (`\label{COR2}`, lines 384-399): vector monotonicity, level-set
   connectedness, and global monotone-transformation invariance on product-interval domains `I^n`
   when `g : I^n → ℝ^n_+ \ {0}`.

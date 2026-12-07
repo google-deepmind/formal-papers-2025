@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeison Amorocho, Javier Camargo, Sergio
    Macías, "Orbit sets, transitivity, and sensitivity with upper semicontinuous maps",
-   arXiv:2507.12272, https://arxiv.org/abs/2507.12272. Original paper copyright (c) 2025 the
+   arXiv:2507.12272v1, https://arxiv.org/abs/2507.12272v1. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ import Mathlib.Topology.Baire.Lemmas
 /-!
 # Dense Orbits, Transitivity, and Minimality for Set-Valued Maps
 
-This module formalizes Section 5 of `arXiv:2507.12272` under standard Lean axioms, establishing
+This module formalizes Section 5 of `arXiv:2507.12272v1` under standard Lean axioms, establishing
 the implications among dense orbits, transitivity, and weak dense orbits (Proposition 5.1), the
 separating counterexample of Remark 5.2, and the equivalence between dense minimality and weak
 dense minimality together with its transitivity corollary (Theorem 5.5 and Corollary 5.6). Examples
@@ -26,20 +26,20 @@ dense minimality together with its transitivity corollary (Theorem 5.5 and Corol
 
 ## Main declarations
 
-- Proposition 5.1 (`\label{proptgf6r}`): `isSetTransitive_of_exists_hasSetDenseOrbit`,
+- Proposition 5.1: `isSetTransitive_of_exists_hasSetDenseOrbit`,
   `hasSetWeakDenseOrbit_of_hasSetDenseOrbit`,
   `exists_hasSetWeakDenseOrbit_of_isSetTransitive_of_lowerHemicontinuous`, and
   `exists_hasSetWeakDenseOrbit_of_isSetTransitive`.
 - Remark 5.2: `remark52Map`, `coe_remark52Map_one`, `coe_remark52Map_of_ne_one`,
   `upperHemicontinuous_remark52Map`, `hasSetWeakDenseOrbit_remark52Map_one`,
   `not_isSetTransitive_remark52Map`, and `not_exists_hasSetDenseOrbit_remark52Map`.
-- Theorem 5.5 (`\label{theodminimal}`) & Corollary 5.6:
+- Theorem 5.5 & Corollary 5.6:
   `isSetDenseMinimal_iff_isSetWeakDenseMinimal` and `isSetTransitive_of_isSetWeakDenseMinimal`.
 
 ## Source correspondence
 
-- `arXiv:2507.12272`, Section 5 (`\label{DensOrbTrans}`): Proposition 5.1 (`\label{proptgf6r}`),
-  Remark 5.2, Theorem 5.5 (`\label{theodminimal}`), and Corollary 5.6.
+- `arXiv:2507.12272v1`, Section 5: Proposition 5.1,
+  Remark 5.2, Theorem 5.5, and Corollary 5.6.
 
 ## Formalization notes
 
@@ -77,7 +77,7 @@ private lemma nonempty_diff_finset_of_perfectSpace {X : Type*} [TopologicalSpace
       exact hnb.nonempty_of_mem hmem
     · exact ⟨y, hy, hya⟩
 
-/-- **Proposition 5.1 (`\label{proptgf6r}`, `(1) → (2)`)**: On a `T1` space without isolated
+/-- **Proposition 5.1 (`(1) → (2)`)**: On a `T1` space without isolated
 points, if some point has a dense orbit under `F`, then `F` is transitive. -/
 theorem isSetTransitive_of_exists_hasSetDenseOrbit {X : Type*} [TopologicalSpace X] [T1Space X]
     [PerfectSpace X] {F : X → TopologicalSpace.NonemptyCompacts X}
@@ -104,7 +104,7 @@ theorem isSetTransitive_of_exists_hasSetDenseOrbit {X : Type*} [TopologicalSpace
   exact ⟨x k, hxU, l - k, Nat.sub_pos_of_lt hkl,
     ⟨x l, (mem_setMapIter_iff_exists_orbit F).mpr ⟨y, hy_orb, hym⟩, hxlV⟩⟩
 
-/-- **Proposition 5.1 (`\label{proptgf6r}`, `(1) → (3)`)**: On a `T1` space without isolated
+/-- **Proposition 5.1 (`(1) → (3)`)**: On a `T1` space without isolated
 points, every point with a dense orbit under `F` has a weak dense orbit. -/
 theorem hasSetWeakDenseOrbit_of_hasSetDenseOrbit {X : Type*} [TopologicalSpace X] [T1Space X]
     [PerfectSpace X] {F : X → TopologicalSpace.NonemptyCompacts X} {p : X}
@@ -122,7 +122,7 @@ theorem hasSetWeakDenseOrbit_of_hasSetDenseOrbit {X : Type*} [TopologicalSpace X
     exact hxk_ne rfl
   exact ⟨k, hk_pos, ⟨x k, (mem_setMapIter_iff_exists_orbit F).mpr ⟨x, hx_orb, rfl⟩, hxkU⟩⟩
 
-/-- **Proposition 5.1 (`\label{proptgf6r}`, `(2) → (3)` under lower hemicontinuity)**: On a
+/-- **Proposition 5.1 (`(2) → (3)` under lower hemicontinuity)**: On a
 nonempty compact metric space, if `F` is lower hemicontinuous and transitive, then there exists a
 point `p : X` with a weak dense orbit. -/
 theorem exists_hasSetWeakDenseOrbit_of_isSetTransitive_of_lowerHemicontinuous {X : Type*}
@@ -156,7 +156,7 @@ theorem exists_hasSetWeakDenseOrbit_of_isSetTransitive_of_lowerHemicontinuous {X
   obtain ⟨k, y, hy_iter, hyU⟩ := mem_iUnion.mp (mem_iInter.mp hp n)
   exact ⟨k + 1, Nat.succ_pos k, ⟨y, hy_iter, hB₀V hyU⟩⟩
 
-/-- **Proposition 5.1 (`\label{proptgf6r}`, `(2) → (3)`)**: On a nonempty compact metric space,
+/-- **Proposition 5.1 (`(2) → (3)`)**: On a nonempty compact metric space,
 if `F` is Vietoris continuous and transitive, then there exists a point `p : X` with a weak
 dense orbit. -/
 theorem exists_hasSetWeakDenseOrbit_of_isSetTransitive {X : Type*}
@@ -325,7 +325,7 @@ private lemma extendOrbitChain_pts_eq {X : Type*} [TopologicalSpace X]
       c.pts ⟨i, Nat.lt_succ_of_le hi⟩ := by
   simp [extendOrbitChain, hi]
 
-/-- **Theorem 5.5 (`\label{theodminimal}`)**: On a compact metric space, a compact-valued map `F`
+/-- **Theorem 5.5**: On a compact metric space, a compact-valued map `F`
 is dense minimal if and only if it is weak dense minimal (in particular for upper semicontinuous
 maps). -/
 theorem isSetDenseMinimal_iff_isSetWeakDenseMinimal {X : Type*} [MetricSpace X] [CompactSpace X]

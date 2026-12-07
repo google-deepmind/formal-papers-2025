@@ -43,7 +43,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2501.14463v1`):
+* `main.tex` (`arXiv:2501.14463v2`):
   * Pattern overlaps (lines 665, 756–761): `IsGOverlapping`,
     `obs_monotony_of_overlappings`,
     `obs_patterns_with_overlappings`.

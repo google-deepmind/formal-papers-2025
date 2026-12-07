@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Noah Lanier, "Anomalous Actions of Groups on Tensor Categories", arXiv:2505.01826v1 (2025),
+Noah Lanier, "Anomalous Actions of Groups on Tensor Categories", arXiv:2505.01826v2 (2025),
 https://arxiv.org/abs/2505.01826. Original paper copyright (c) 2025 Noah Lanier, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -24,7 +24,7 @@ import Mathlib.Tactic.NormNum
 # Section 4 Examples of Anomalous Actions
 
 Formalizes all examples and corollaries of Section 4 of Noah Lanier, "Anomalous Actions of Groups
-on Tensor Categories" (`arXiv:2505.01826v1`):
+on Tensor Categories" (`arXiv:2505.01826v2`):
 
 * **Section 4.1 (Free groups)**:
   * `exists_anomalousAction_freeGroup` (Corollary 4.1): given a finite group $Q$, a surjection
@@ -61,7 +61,7 @@ on Tensor Categories" (`arXiv:2505.01826v1`):
 ## Source correspondence
 
 * `Anomalous_Actions_of_Groups_on_Tensor_Categories.tex`
-  (`arXiv:2505.01826v1`):
+  (`arXiv:2505.01826v2`):
   - Section 4.1 (Corollary 4.1, Example 4.1): lines 1871–1882.
   - Section 4.2 (Kummer LES, cup-product trivialization, Example 4.2, generalization):
     lines 1884–1928.

@@ -1,17 +1,19 @@
-# Formalization of *"On a comprehensive review of a proof of Löwner's theorem"* (`arXiv:2510.00121v1`)
+# Formalization of *"On a comprehensive review of a proof of Löwner's theorem"* (`arXiv:2510.00121v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 The notes below record a minor statement discrepancy encountered while formalizing Curt Healey,
-*"On a comprehensive review of a proof of Löwner's theorem"* (`arXiv:2510.00121v1`,
+*"On a comprehensive review of a proof of Löwner's theorem"* (`arXiv:2510.00121v2`,
 `loewner_theorem_review.tex`).
 
 ### 1. Missing normalization `f(1) = 1` in the Section 4.4 derivative-at-`1` bound
 
 * **Source location**: Section 4.4 ("Proof"), unnumbered Proposition and proof
-  (`loewner_theorem_review.tex`, lines 993–1003, `arXiv:2510.00121v1`), citing F. Hansen, *"The
+  (`loewner_theorem_review.tex`, lines 993–1003, `arXiv:2510.00121v2`), citing F. Hansen, *"The
   fast track to Löwner's theorem"*, Linear Algebra Appl. 438 (2013), Corollary 4.7.
-* **Statement in `arXiv:2510.00121v1`**:
+* **Statement in `arXiv:2510.00121v2`**:
   > *"Let $f : \mathbb{R}^{+} \to \mathbb{R}^{+}$ be an operator monotone function. Then
   > $0 \le f'(1) \le 1$."*
 * **Note**:
@@ -45,14 +47,14 @@ The notes below record a minor statement discrepancy encountered while formalizi
 * **Title**: *On a comprehensive review of a proof of Löwner's theorem*
 * **Author**: Curt Healey (Department of Mathematics, Faculty of Science, University of Malta)
 * **Copyright**: Copyright © 2025 Curt Healey, retained under the Creative Commons license below.
-* **Source**: [https://arxiv.org/abs/2510.00121](https://arxiv.org/abs/2510.00121) (formalized version: `arXiv:2510.00121v1`, dated 4 October 2025)
+* **Source**: [https://arxiv.org/abs/2510.00121](https://arxiv.org/abs/2510.00121) (formalized version: `arXiv:2510.00121v2`, dated 4 October 2025)
 * **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (full legal text: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 * **Disclaimer of Warranties**: The original work is provided "as-is" and without warranties of any kind, as set forth in Section 5 of `CC BY 4.0` ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
-* **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2510_00121/`, `Papers/arxiv_2510_00121.lean`, and the accompanying `README.md` files are an AI-generated formalization adapted from `arXiv:2510.00121v1`, translating its definitions, lemmas, propositions, corollaries, and theorems into machine-checked Lean 4 proofs. No endorsement by or affiliation with the original author or copyright holder is implied.
+* **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2510_00121/`, `Papers/arxiv_2510_00121.lean`, and the accompanying `README.md` files are an AI-generated formalization adapted from `arXiv:2510.00121v2`, translating its definitions, lemmas, propositions, corollaries, and theorems into machine-checked Lean 4 proofs. No endorsement by or affiliation with the original author or copyright holder is implied.
 
 ## Scope
 
-This directory formalizes Sections 2, 3, and 4 of `arXiv:2510.00121v1` in Lean 4 under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with all declarations scoped inside `namespace Papers.arxiv_2510_00121` (`.Choquet` and `.OperatorMonotone`), zero `sorry`s, zero custom axioms, and zero external unproven hypotheses. (Section 1 of the preprint is an informal survey motivating Kubo–Ando operator connections and states no standalone numbered proofs.)
+This directory formalizes Sections 2, 3, and 4 of `arXiv:2510.00121v2` in Lean 4 under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with all declarations scoped inside `namespace Papers.arxiv_2510_00121` (`.Choquet` and `.OperatorMonotone`), zero `sorry`s, zero custom axioms, and zero external unproven hypotheses. (Section 1 of the preprint is an informal survey motivating Kubo–Ando operator connections and states no standalone numbered proofs.)
 
 All operator-algebraic notions (`OperatorMonotone.IsOperatorMonotoneOn`, `OperatorMonotone.IsOperatorConvexOn`, `OperatorMonotone.IsOperatorConcaveOn`) are formulated via Mathlib's continuous functional calculus `cfc` across arbitrary unital `C⋆`-algebras alongside their finite-order counterparts (`OperatorMonotone.IsOperatorMonotoneOrderOn`, `OperatorMonotone.IsOperatorConvexOrderOn`, `OperatorMonotone.IsOperatorConcaveOrderOn`) on `n × n` complex Hermitian matrices `Matrix (Fin n) (Fin n) ℂ`.
 

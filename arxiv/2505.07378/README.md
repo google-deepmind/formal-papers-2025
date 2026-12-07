@@ -1,5 +1,7 @@
 # Undecidability of Polynomial Inequalities in Subset Densities and Additive Energies
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Yaqiao Li, *Undecidability of Polynomial Inequalities in Subset Densities and Additive Energies* (`arXiv:2505.07378v1`, DOI `10.1016/j.tcs.2026.115911`).
 
 All definitions, intermediate lemmas, propositions, theorems, and proof arguments in the compiled paper (`main.tex`) are formalized unconditionally **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axiomatizations. Four statement discrepancies identified in the first bullet of Lemma 4 and intermediate proof steps of Section 2.2 are documented with compiling counterexample witnesses and verified repairs under [Formalization Notes](#formalization-notes).

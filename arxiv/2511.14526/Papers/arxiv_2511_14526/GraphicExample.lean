@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Kristóf Bérczi and Benedek Nádor, "A note on embracing exchange sequences in oriented matroids",
-arXiv:2511.14526v1, https://arxiv.org/abs/2511.14526v1. Original paper copyright (c) 2025 the
+arXiv:2511.14526v2, https://arxiv.org/abs/2511.14526v2. Original paper copyright (c) 2025 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors is
@@ -17,7 +17,7 @@ import PaperLib.Combinatorics.Matroid.BasisExchange
 # Example 2.1: Obstruction to Short Embracing Exchange Sequences
 
 This module formalizes Example 2.1 (lines 248–252) from Section 2 of Bérczi
-and Nádor (*A note on embracing exchange sequences in oriented matroids*, arXiv:2511.14526v1),
+and Nádor (*A note on embracing exchange sequences in oriented matroids*, arXiv:2511.14526v2),
 both directly on the 5-vertex, 6-arc directed multigraph (`example21Graph`) and on the 7-arc
 oriented graphic matroid realization obtained by adjoining the target arc `6 : 0 → 1` (`st`).
 In both settings `|A \ B| = 2`, no `st`-embracing (resp. `6`-embracing) exchange sequence of length

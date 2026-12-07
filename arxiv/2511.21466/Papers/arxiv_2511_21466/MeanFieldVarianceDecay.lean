@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: William De Deyn, Michael Herty, Giovanni
    Samaey, "Mean-Field Model for Two-Layer Neural Networks Trained with Consensus-Based
-   Optimization", arXiv:2511.21466 (v1), https://arxiv.org/abs/2511.21466. Original paper
+   Optimization", arXiv:2511.21466 (v3), https://arxiv.org/abs/2511.21466. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2511_21466.MeanFieldMap
 # Iterated Mean-Field OT-CBO Variance Decay and Non-Vacuity Witness
 
 This module completes the formalization of Section 5.2 (*The infinite particle model
-($N \to \infty$)*) of De Deyn, Herty, and Samaey (`arXiv:2511.21466v1`) under standard Lean axioms
+($N \to \infty$)*) of De Deyn, Herty, and Samaey (`arXiv:2511.21466v3`) under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Iterated mean-field trajectory `otMeanFieldTrajectory` and Proposition 3

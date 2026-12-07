@@ -1,5 +1,7 @@
 # Formalization of `arxiv-2511.04240` — *A random polynomial with multiplicative coefficients is almost surely irreducible*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Péter P. Varjú and Max Wenqiang Xu, *A random polynomial with multiplicative coefficients is almost surely irreducible* ([arXiv:2511.04240](https://arxiv.org/abs/2511.04240))
 - **Source**: `Fekete_Polynomial.tex`
 - **Root umbrella**: [`Papers/arxiv_2511_04240.lean`](Papers/arxiv_2511_04240/) (`Papers.arxiv_2511_04240`)

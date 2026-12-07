@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pascal Bergsträßer, Ryan Cotterell, Anthony
-   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v1),
+   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v3),
    https://arxiv.org/abs/2510.19315. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Linarith
 # PSPACE Decision Procedure for LTL Non-Emptiness
 
 This module proves `ltlNonEmpty_mem_PSPACE`: `LTLNonEmpty ∈ Cslib.Complexity.PSPACE encLTL`
-(Sistla & Clarke 1985; Section 4 of `arXiv:2510.19315v1`), via a polynomial-time Hintikka transition
+(Sistla & Clarke 1985; Section 4 of `arXiv:2510.19315v3`), via a polynomial-time Hintikka transition
 relation over `R.formula.tokens` and Savitch's algorithm
 (`Cslib.Reachability.computableInO_savitch`).
 -/
@@ -1127,7 +1127,7 @@ private theorem polyTime_ltlEdge :
     (pt_and (pt_and hlocU hfinU) hisDst)).of_enc_eq fun _ ↦ rfl
 
 /-- Non-emptiness of LTL recognizers is in `PSPACE` (Sistla & Clarke 1985; Section 4 of
-`arXiv:2510.19315v1`). -/
+`arXiv:2510.19315v3`). -/
 theorem ltlNonEmpty_mem_PSPACE : LTLNonEmpty ∈ Cslib.Complexity.PSPACE encLTL := by
   let mkArgs (R : LTLRecognizer) : LTLRecognizer × ℕ × ℕ × List Bool × List Bool :=
     let w := R.formula.tokens.length + 2

@@ -30,16 +30,16 @@ Ornstein–Uhlenbeck Schrödinger evolution on $J = J^+ \cup J^- = (0, \pi) \cup
 Sections 1 and 2 of Nicola Garofalo, *Dispersive equations with invariant measures*
 (`arXiv:2509.23466v1`), under standard Lean axioms:
 
-1. **Complex phase quadratic form and oscillatory integral kernel (`\eqref{OUim}`, lines
-   346–361)**:
+1. **Complex phase quadratic form and oscillatory integral kernel (Eq. (1.23), lines
+   490–503)**:
    `ouPhaseQuad` $e^{it} |y|^2 + e^{-it} |x|^2 - 2\langle x, y \rangle =
    \sum_{j=1}^m (e^{it/2} y_j - e^{-it/2} x_j)^2$, `ouSchrodingerKernel` on $J^+$ and $J^-$, and
    the half-period reflection identity $f(x, s + \pi) = f(-x, s)$.
-2. **Bargmann–Fourier intertwining on $\mathscr{K}(\mathbb{R}^m)$ (`\label{P:semigroup}`,
-   `\eqref{final}`, lines 366–375)**:
+2. **Bargmann–Fourier intertwining on $\mathscr{K}(\mathbb{R}^m)$ (Proposition 1.2,
+   Eq. (1.24), lines 511–518)**:
    $e^{-|x|^2/4} f(x, t) = C_\pm(t) e^{i \cot t |x|^2 / 4} \mathscr{F}(e^{i \cot t |\cdot|^2 / 4}
    \psi)(\frac{x}{4\pi \sin t})$ for $t \in J^\pm$.
-3. **Smoothness and $\mathscr{K}$-invariance (Remark 1.3 `\label{R:stable}`)**:
+3. **Smoothness and $\mathscr{K}$-invariance (Remark 1.3)**:
    spatial $C^\infty$ smoothness, preservation of $\mathscr{K}(\mathbb{R}^m)$, and
    $L^2(\mathbb{R}^m, d\gamma)$ norm preservation.
 
@@ -59,12 +59,12 @@ Sections 1 and 2 of Nicola Garofalo, *Dispersive equations with invariant measur
 
 ## Source correspondence
 
-- `Schrodinger_OU.tex`, Sections 1 and 2, lines 346–375 and
-  654–716 (`\label{P:OUim}`, `\eqref{OUim}`, `\label{P:semigroup}`, `\eqref{final}`,
-  `\label{R:stable}`, `\eqref{nice}`).
+- `Schrodinger_OU.tex`, Sections 1 and 2, lines 490–525 and
+  654–716 (Proposition 1.1, Eq. (1.23), Proposition 1.2, Eq. (1.24),
+  Remark 1.3, Eq. (1.25)).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -80,7 +80,7 @@ namespace Papers.arxiv_2509_23466
 $e^{it} |y|^2 + e^{-it} |x|^2 - 2\langle x, y \rangle =
 \sum_{j=1}^m (e^{it/2} y_j - e^{-it/2} x_j)^2$ appearing in the Ornstein–Uhlenbeck
 Schrödinger kernel. -/
-def ouPhaseQuad {m : ℕ} (t : ℝ) (x y : EuclideanSpace ℝ (Fin m)) : ℂ :=
+@[expose] def ouPhaseQuad {m : ℕ} (t : ℝ) (x y : EuclideanSpace ℝ (Fin m)) : ℂ :=
   Complex.exp (Complex.I * t) * (‖y‖ ^ 2 : ℝ) +
     Complex.exp (-Complex.I * t) * (‖x‖ ^ 2 : ℝ) -
     2 * (⟪x, y⟫_ℝ : ℂ)
@@ -141,7 +141,7 @@ theorem ouPhaseQuad_eq_sum_sq {m : ℕ} (t : ℝ) (x y : EuclideanSpace ℝ (Fin
 /-- Explicit oscillatory integral kernel representation of $e^{it\mathscr{L}} \varphi(x)$ on
 $J = J^+ \cup J^- = (0, \pi) \cup (\pi, 2\pi)$, equal to $\varphi(x)$ outside $J$ (and in
 particular at $t = 0$). -/
-def ouSchrodingerKernel {m : ℕ} (φ : EuclideanSpace ℝ (Fin m) → ℂ)
+@[expose] def ouSchrodingerKernel {m : ℕ} (φ : EuclideanSpace ℝ (Fin m) → ℂ)
     (x : EuclideanSpace ℝ (Fin m)) (t : ℝ) : ℂ :=
   @ite _ (t ∈ timeIntervalJPos) (Classical.propDecidable _)
     (((((4 * Real.pi) ^ (-(m : ℝ) / 2) : ℝ) : ℂ) *

@@ -36,8 +36,8 @@ similarity-type solutions satisfying the problem.
 
 `BoNaSeTa-SubmittedToArXiv-8Feb25.tex` (`arXiv:2502.05545v1`), Section 2:
 - Theorem 2.1: `convective_exists_and_unique`.
-- Theorem 2.3: `dirichlet_exists_and_unique`.
-- Theorem 2.5: `neumann_exists_and_unique`.
+- Theorem 2.4: `dirichlet_exists_and_unique`.
+- Theorem 2.6: `neumann_exists_and_unique`.
 -/
 
 public section
@@ -139,10 +139,12 @@ theorem convective_exists_and_unique {p : StefanParams} (hp : IsThreePhaseParams
         Qfun p ξ₁ = Real.exp (ξ₂ ^ 2 * (p.alpha1 / p.alpha2)) *
           (-ξ₂ + ((-B₃) * p.k3 /
             (p.l2 * Real.sqrt (Real.pi * p.alpha3) * Real.sqrt (p.rho * p.k1 / p.c1))) *
-            Real.exp (-ξ₂ ^ 2 * (p.alpha1 / p.alpha3))) := hiff
+            Real.exp (-ξ₂ ^ 2 * (p.alpha1 / p.alpha3))) := by
+      rw [← xi2Conv_def p h₀ Ainf] at hiff
+      exact hiff
     rw [hiff']
     have hQ := Qfun_xi1Conv_eq_Ufun hp hA hh
-    rw [Ufun_def, Tfun_def] at hQ
+    rw [Ufun_def, Tfun_def, ← xi2Conv_def p h₀ Ainf] at hQ
     have hcoef : (-B₃) * p.k3 / (p.l2 * Real.sqrt (Real.pi * p.alpha3) *
         Real.sqrt (p.rho * p.k1 / p.c1)) =
         (p.ste2 / (Real.sqrt Real.pi * p.c2)) * ((Ainf - p.B) / (p.B - p.C)) *
@@ -201,11 +203,22 @@ theorem convective_exists_and_unique {p : StefanParams} (hp : IsThreePhaseParams
           rw [← hprod]; ring
   have hbase : IsThreePhaseStefanBase p (convectiveV3 p h₀ Ainf) (convectiveV2 p h₀ Ainf)
       (convectiveV1 p h₀ Ainf) (convectiveW2 p h₀ Ainf) (convectiveW1 p h₀ Ainf) := by
-    rw [hv3_eq]
-    exact verify_base_similarity hp hz0 hB3 hSt2
+    have hv2_eq : convectiveV2 p h₀ Ainf = phase2SimTemp p (xi2Of p ξ₁) ξ₁ := by
+      ext x t; rw [convectiveV2_def, xi2Conv_def]
+    have hv1_eq : convectiveV1 p h₀ Ainf = phase1SimTemp p ξ₁ := by
+      ext x t; rw [convectiveV1_def]
+    have hw2_eq : convectiveW2 p h₀ Ainf = freeBoundary p (xi2Of p ξ₁) := by
+      ext t; rw [convectiveW2_def, xi2Conv_def]
+    have hw1_eq : convectiveW1 p h₀ Ainf = freeBoundary p ξ₁ := by
+      ext t; rw [convectiveW1_def]
+    rw [hv3_eq, hv2_eq, hv1_eq, hw2_eq, hw1_eq]
+    exact verify_base_similarity hp hz0
+      (by rwa [← xi2Conv_def p h₀ Ainf]) (by rwa [← xi2Conv_def p h₀ Ainf])
   have hbc : HasConvectiveBC p h₀ Ainf (convectiveV3 p h₀ Ainf) := by
     intro t ht
-    rw [hv3_eq]
+    rw [hv3_eq, show (fun z ↦ phase3SimTemp p A₃ B₃ z t) =
+      fun z ↦ A₃ + B₃ * erf (z / (2 * Real.sqrt (p.alpha3 * t))) from
+      funext fun z ↦ phase3SimTemp_def p A₃ B₃ z t]
     refine ⟨B₃ / Real.sqrt (Real.pi * p.alpha3 * t) * Real.exp (-(0 ^ 2 / (4 * p.alpha3 * t))),
       (hasDerivAt_erf_similarity hp.alpha3_pos ht 0).hasDerivWithinAt, ?_⟩
     rw [phase3SimTemp_def, zero_div, erf_zero, mul_zero, add_zero, zero_pow two_ne_zero, zero_div,
@@ -235,7 +248,8 @@ theorem convective_exists_and_unique {p : StefanParams} (hp : IsThreePhaseParams
     refine ⟨A₃, B₃, A₂, B₂, A₁, B₁, ξ₂, ξ₁, hξ₂, hord,
       by simp [convectiveW2_def, freeBoundary_def],
       by simp [convectiveW1_def, freeBoundary_def],
-      fun t _ ↦ rfl, fun t _ ↦ rfl,
+      fun t _ ↦ by rw [convectiveW2_def, freeBoundary_def],
+      fun t _ ↦ by rw [convectiveW1_def, freeBoundary_def],
       fun t _ x _ ↦ by rw [hv3_eq, phase3SimTemp_def],
       fun t _ x _ ↦ by rw [convectiveV2_def]; exact phase2SimTemp_eq_linear p hord hp x t,
       fun t _ x _ ↦ ?_⟩
@@ -258,10 +272,11 @@ theorem convective_exists_and_unique {p : StefanParams} (hp : IsThreePhaseParams
           Real.exp (-((0 : ℝ) ^ 2 / (4 * p.alpha3 * 1)))) (Ici 0) 0 := by
       refine ((hasDerivAt_erf_similarity hp.alpha3_pos h1pos
         0).hasDerivWithinAt).congr_of_eventuallyEq
-        ?_ (hΦ3_eq 1 h1pos 0 ⟨le_rfl, hy2_pos.le⟩)
+        ?_ ((hΦ3_eq 1 h1pos 0 ⟨le_rfl, hy2_pos.le⟩).trans
+          (phase3SimTemp_def p A₃' B₃' 0 1))
       filter_upwards [nhdsWithin_le_nhds (Iio_mem_nhds hy2_pos), self_mem_nhdsWithin]
         with z hz1 hz2
-      exact hΦ3_eq 1 h1pos z ⟨hz2, hz1.le⟩
+      exact (hΦ3_eq 1 h1pos z ⟨hz2, hz1.le⟩).trans (phase3SimTemp_def p A₃' B₃' z 1)
     have hd0_val := (uniqueDiffWithinAt_Ici 0).eq_deriv _ hd0 hd0'
     rw [hd0_val, hΦ3_eq 1 h1pos 0 ⟨le_rfl, hy2_pos.le⟩, phase3SimTemp_def, zero_div, erf_zero,
       mul_zero, add_zero, zero_pow two_ne_zero, zero_div, neg_zero, Real.exp_zero, mul_one,
@@ -340,7 +355,7 @@ theorem convective_exists_and_unique {p : StefanParams} (hp : IsThreePhaseParams
     dsimp [d', ξ₂']
     rw [← hprod]; ring
   have hξ1_eq : ξ₁' = ξ₁ := xi1Conv_unique hp hA hh hz0' hQ'
-  have hξ2_eq : ξ₂' = ξ₂ := congrArg (xi2Of p) hξ1_eq
+  have hξ2_eq : ξ₂' = ξ₂ := (congrArg (xi2Of p) hξ1_eq).trans (xi2Conv_def p h₀ Ainf).symm
   have hA3'_val : A₃' = A₃ := by
     have hB3_sub : A₃' = p.B - B₃' * erf (ξ₂' * Real.sqrt (p.alpha1 / p.alpha3)) := by linarith
     have hd0 : c0 + erf (xi2Conv p h₀ Ainf * Real.sqrt (p.alpha1 / p.alpha3)) ≠ 0 := hd.ne'
@@ -365,10 +380,10 @@ theorem convective_exists_and_unique {p : StefanParams} (hp : IsThreePhaseParams
   · intro t ht x hx
     rw [hΦ1_eq t ht x hx, convectiveV1_def, hξ1_eq]
 
-/-! ### Theorem 2.3: Existence and uniqueness for Dirichlet boundary condition (P2) -/
+/-! ### Theorem 2.4: Existence and uniqueness for Dirichlet boundary condition (P2) -/
 
 /-- Existence and similarity uniqueness for the three-phase Stefan problem with a Dirichlet
-boundary condition at $x = 0$ when $A > B$ (`BoNaSeTa`, Theorem 2.3). -/
+boundary condition at $x = 0$ when $A > B$ (`BoNaSeTa`, Theorem 2.4). -/
 theorem dirichlet_exists_and_unique {p : StefanParams} (hp : IsThreePhaseParams p)
     {A : ℝ} (hA : p.B < A) :
     (IsThreePhaseStefanBase p (dirichletU3 p A) (dirichletU2 p A) (dirichletU1 p A)
@@ -420,10 +435,12 @@ theorem dirichlet_exists_and_unique {p : StefanParams} (hp : IsThreePhaseParams 
         Qfun p μ₁ = Real.exp (μ₂ ^ 2 * (p.alpha1 / p.alpha2)) *
           (-μ₂ + ((-B₃) * p.k3 /
             (p.l2 * Real.sqrt (Real.pi * p.alpha3) * Real.sqrt (p.rho * p.k1 / p.c1))) *
-            Real.exp (-μ₂ ^ 2 * (p.alpha1 / p.alpha3))) := hiff
+            Real.exp (-μ₂ ^ 2 * (p.alpha1 / p.alpha3))) := by
+      rw [← mu2Dir_def p A] at hiff
+      exact hiff
     rw [hiff']
     have hQ := Qfun_mu1Dir_eq_Vcomp hp hA
-    rw [Vcomp_def, Vfun_def] at hQ
+    rw [Vcomp_def, Vfun_def, ← mu2Dir_def p A] at hQ
     have hcoef : (-B₃) * p.k3 / (p.l2 * Real.sqrt (Real.pi * p.alpha3) *
         Real.sqrt (p.rho * p.k1 / p.c1)) =
         (A - p.B) / p.l2 * Real.sqrt (p.c1 * p.c3 * p.k3 / (Real.pi * p.k1)) /
@@ -476,8 +493,17 @@ theorem dirichlet_exists_and_unique {p : StefanParams} (hp : IsThreePhaseParams 
           rw [← hprod]; ring
   have hbase : IsThreePhaseStefanBase p (dirichletU3 p A) (dirichletU2 p A) (dirichletU1 p A)
       (dirichletR2 p A) (dirichletR1 p A) := by
-    rw [hu3_eq]
-    exact verify_base_similarity hp hz0 hB3 hSt2
+    have hu2_eq : dirichletU2 p A = phase2SimTemp p (xi2Of p μ₁) μ₁ := by
+      ext x t; rw [dirichletU2_def, mu2Dir_def]
+    have hu1_eq : dirichletU1 p A = phase1SimTemp p μ₁ := by
+      ext x t; rw [dirichletU1_def]
+    have hr2_eq : dirichletR2 p A = freeBoundary p (xi2Of p μ₁) := by
+      ext t; rw [dirichletR2_def, mu2Dir_def]
+    have hr1_eq : dirichletR1 p A = freeBoundary p μ₁ := by
+      ext t; rw [dirichletR1_def]
+    rw [hu3_eq, hu2_eq, hu1_eq, hr2_eq, hr1_eq]
+    exact verify_base_similarity hp hz0
+      (by rwa [← mu2Dir_def p A]) (by rwa [← mu2Dir_def p A])
   have hbc : HasDirichletBC A (dirichletU3 p A) := by
     intro t _
     rw [hu3_eq, phase3SimTemp_def, zero_div, erf_zero, mul_zero, add_zero]
@@ -492,7 +518,8 @@ theorem dirichlet_exists_and_unique {p : StefanParams} (hp : IsThreePhaseParams 
     refine ⟨A, B₃, A₂, B₂, A₁, B₁, μ₂, μ₁, hμ₂, hord,
       by simp [dirichletR2_def, freeBoundary_def],
       by simp [dirichletR1_def, freeBoundary_def],
-      fun t _ ↦ rfl, fun t _ ↦ rfl,
+      fun t _ ↦ by rw [dirichletR2_def, freeBoundary_def],
+      fun t _ ↦ by rw [dirichletR1_def, freeBoundary_def],
       fun t _ x _ ↦ by rw [hu3_eq, phase3SimTemp_def],
       fun t _ x _ ↦ by rw [dirichletU2_def]; exact phase2SimTemp_eq_linear p hord hp x t,
       fun t _ x _ ↦ ?_⟩
@@ -567,7 +594,7 @@ theorem dirichlet_exists_and_unique {p : StefanParams} (hp : IsThreePhaseParams 
     dsimp [μ₂']
     rw [← hprod]; ring
   have hμ1_eq : μ₁' = μ₁ := mu1Dir_unique hp hA hz0' hQ'
-  have hμ2_eq : μ₂' = μ₂ := congrArg (xi2Of p) hμ1_eq
+  have hμ2_eq : μ₂' = μ₂ := (congrArg (xi2Of p) hμ1_eq).trans (mu2Dir_def p A).symm
   have hB3'_eq_B3 : B₃' = B₃ := by
     rw [hB3'_val, hμ2_eq]
   refine ⟨?_, ?_, ?_, ?_⟩
@@ -581,10 +608,10 @@ theorem dirichlet_exists_and_unique {p : StefanParams} (hp : IsThreePhaseParams 
   · intro t ht x hx
     rw [hΦ1_eq t ht x hx, dirichletU1_def, hμ1_eq]
 
-/-! ### Theorem 2.5: Existence and uniqueness for Neumann boundary condition (P3) -/
+/-! ### Theorem 2.6: Existence and uniqueness for Neumann boundary condition (P3) -/
 
 /-- Existence and similarity uniqueness for the three-phase Stefan problem with a Neumann
-heat-flux boundary condition at $x = 0$ when $q_0 > q_2$ (`BoNaSeTa`, Theorem 2.5). -/
+heat-flux boundary condition at $x = 0$ when $q_0 > q_2$ (`BoNaSeTa`, Theorem 2.6). -/
 theorem neumann_exists_and_unique {p : StefanParams} (hp : IsThreePhaseParams p)
     {q₀ : ℝ} (hq : q2 p < q₀) :
     (IsThreePhaseStefanBase p (neumannTheta3 p q₀) (neumannTheta2 p q₀) (neumannTheta1 p q₀)
@@ -634,7 +661,9 @@ theorem neumann_exists_and_unique {p : StefanParams} (hp : IsThreePhaseParams p)
         Qfun p lam₁ = Real.exp (lam₂ ^ 2 * (p.alpha1 / p.alpha2)) *
           (-lam₂ + ((-B₃) * p.k3 /
             (p.l2 * Real.sqrt (Real.pi * p.alpha3) * Real.sqrt (p.rho * p.k1 / p.c1))) *
-            Real.exp (-lam₂ ^ 2 * (p.alpha1 / p.alpha3))) := hiff
+            Real.exp (-lam₂ ^ 2 * (p.alpha1 / p.alpha3))) := by
+      rw [← lam2Neu_def p q₀] at hiff
+      exact hiff
     rw [hiff']
     have hQ := Qfun_lam1Neu_eq_Pcomp hp hq
     rw [Pcomp_def, Pfun_def] at hQ
@@ -648,15 +677,25 @@ theorem neumann_exists_and_unique {p : StefanParams} (hp : IsThreePhaseParams p)
         rw [one_div, ← Real.sqrt_inv, inv_div]
       rw [hrt]
       field_simp [hp.k3_pos.ne', hp.l2_pos.ne', ha3]
-    rw [hQ, hcoef]
-    rfl
+    rw [hQ, hcoef, ← lam2Neu_def p q₀]
   have hbase : IsThreePhaseStefanBase p (neumannTheta3 p q₀) (neumannTheta2 p q₀)
       (neumannTheta1 p q₀) (neumannS2 p q₀) (neumannS1 p q₀) := by
-    rw [hth3_eq]
-    exact verify_base_similarity hp hz0 hB3 hSt2
+    have hth2_eq : neumannTheta2 p q₀ = phase2SimTemp p (xi2Of p lam₁) lam₁ := by
+      ext x t; rw [neumannTheta2_def, lam2Neu_def]
+    have hth1_eq : neumannTheta1 p q₀ = phase1SimTemp p lam₁ := by
+      ext x t; rw [neumannTheta1_def]
+    have hs2_eq : neumannS2 p q₀ = freeBoundary p (xi2Of p lam₁) := by
+      ext t; rw [neumannS2_def, lam2Neu_def]
+    have hs1_eq : neumannS1 p q₀ = freeBoundary p lam₁ := by
+      ext t; rw [neumannS1_def]
+    rw [hth3_eq, hth2_eq, hth1_eq, hs2_eq, hs1_eq]
+    exact verify_base_similarity hp hz0
+      (by rwa [← lam2Neu_def p q₀]) (by rwa [← lam2Neu_def p q₀])
   have hbc : HasNeumannBC p q₀ (neumannTheta3 p q₀) := by
     intro t ht
-    rw [hth3_eq]
+    rw [hth3_eq, show (fun z ↦ phase3SimTemp p A₃ B₃ z t) =
+      fun z ↦ A₃ + B₃ * erf (z / (2 * Real.sqrt (p.alpha3 * t))) from
+      funext fun z ↦ phase3SimTemp_def p A₃ B₃ z t]
     refine ⟨B₃ / Real.sqrt (Real.pi * p.alpha3 * t) *
         Real.exp (-((0 : ℝ) ^ 2 / (4 * p.alpha3 * t))),
       (hasDerivAt_erf_similarity hp.alpha3_pos ht 0).hasDerivWithinAt, ?_⟩
@@ -680,7 +719,8 @@ theorem neumann_exists_and_unique {p : StefanParams} (hp : IsThreePhaseParams p)
     refine ⟨A₃, B₃, A₂, B₂, A₁, B₁, lam₂, lam₁, hlam₂, hord,
       by simp [neumannS2_def, freeBoundary_def],
       by simp [neumannS1_def, freeBoundary_def],
-      fun t _ ↦ rfl, fun t _ ↦ rfl,
+      fun t _ ↦ by rw [neumannS2_def, freeBoundary_def],
+      fun t _ ↦ by rw [neumannS1_def, freeBoundary_def],
       fun t _ x _ ↦ by rw [hth3_eq, phase3SimTemp_def],
       fun t _ x _ ↦ by rw [neumannTheta2_def]; exact phase2SimTemp_eq_linear p hord hp x t,
       fun t _ x _ ↦ ?_⟩
@@ -704,10 +744,11 @@ theorem neumann_exists_and_unique {p : StefanParams} (hp : IsThreePhaseParams p)
           Real.exp (-((0 : ℝ) ^ 2 / (4 * p.alpha3 * 1)))) (Ici 0) 0 := by
       refine ((hasDerivAt_erf_similarity hp.alpha3_pos h1pos
         0).hasDerivWithinAt).congr_of_eventuallyEq
-        ?_ (hΦ3_eq 1 h1pos 0 ⟨le_rfl, hy2_pos.le⟩)
+        ?_ ((hΦ3_eq 1 h1pos 0 ⟨le_rfl, hy2_pos.le⟩).trans
+          (phase3SimTemp_def p A₃' B₃' 0 1))
       filter_upwards [nhdsWithin_le_nhds (Iio_mem_nhds hy2_pos), self_mem_nhdsWithin]
         with z hz1 hz2
-      exact hΦ3_eq 1 h1pos z ⟨hz2, hz1.le⟩
+      exact (hΦ3_eq 1 h1pos z ⟨hz2, hz1.le⟩).trans (phase3SimTemp_def p A₃' B₃' z 1)
     have hd0_val := (uniqueDiffWithinAt_Ici 0).eq_deriv _ hd0 hd0'
     rw [hd0_val, zero_pow two_ne_zero, zero_div, neg_zero, Real.exp_zero, mul_one, mul_one,
       Real.sqrt_one, div_one] at hrel
@@ -734,7 +775,7 @@ theorem neumann_exists_and_unique {p : StefanParams} (hp : IsThreePhaseParams p)
       field_simp [hp.k3_pos.ne', hp.l2_pos.ne', ha3]
     rw [hSt2', hcoef]
   have hlam1_eq : lam₁' = lam₁ := lam1Neu_unique hp hq hz0' hQ'
-  have hlam2_eq : lam₂' = lam₂ := congrArg (xi2Of p) hlam1_eq
+  have hlam2_eq : lam₂' = lam₂ := (congrArg (xi2Of p) hlam1_eq).trans (lam2Neu_def p q₀).symm
   have hA3'_val : A₃' = A₃ := by
     rw [hB3'_val, hlam2_eq] at hB3'
     dsimp [A₃, B₃] at hB3' ⊢

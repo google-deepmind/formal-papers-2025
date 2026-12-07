@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maria Loukaki, "Groups with 5 nontrivial
-   conjugacy classes of non self-normalizing subgroups are solvable", arXiv:2502.14480,
-   https://arxiv.org/abs/2502.14480, DOI: https://doi.org/10.1007/s00025-025-02560-w. Original
-   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   conjugacy classes of non self-normalizing subgroups are solvable", arXiv:2502.14480v2,
+   https://arxiv.org/abs/2502.14480v2, DOI: https://doi.org/10.1007/s00025-025-02560-w. Original
+   paper copyright (c) 2025 Maria Loukaki, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -51,17 +51,17 @@ standard Lean axioms.
   - Notation $\mathcal{D}(G)$, $\mathcal{D}_G(N)$, and $\varpi(G)$:
     `Group.nonSelfNormalizingClassCount`, `Group.nonSelfNormalizingClassCountIn`, and
     `(Nat.card G).primeFactors`.
-  - `Lem:D(G/N)`: `lemma_D_quotient_add`, `lemma_D_quotient`.
-  - `Prop:D_{0-4}`, first bullet: `prop_D0_counterexample_punit` (trivial group erratum),
+  - Lemma 1: `lemma_D_quotient_add`, `lemma_D_quotient`.
+  - Proposition 1, bullet 1: `prop_D0_counterexample_punit` (trivial group erratum),
     `prop_D0_iff`, `prop_D0_iff_isCyclic_and_prime`.
-  - `Lem:D(G/N)=D(G)-1`: `lemma_D_quotient_eq_sub_one_counterexample` ($N = G$ erratum),
+  - Lemma 2: `lemma_D_quotient_eq_sub_one_counterexample` ($N = G$ erratum),
     `lemma_D_quotient_eq_sub_one`, `lemma_D_quotient_eq_sub_one_witness`.
-  - `Rem:NnormalG`: `remark_normal_cases` and Z-group derived length bounds.
+  - Remark 1: `remark_normal_cases` and Z-group derived length bounds.
 
 ## Formalization Notes
 
 See `README.md#formalization-notes` for the `PUnit` nontriviality guard on
-`Prop:D_{0-4}` (bullet 1) and the `N ≠ ⊥, ⊤` guards on `Lem:D(G/N)=D(G)-1`.
+Proposition 1 (bullet 1) and the `N ≠ ⊥, ⊤` guards on Lemma 2.
 -/
 
 public section

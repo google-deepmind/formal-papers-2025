@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Akif Çördük, Piotr Sielski,
    Alice Boucher, and Kumar Aatish, "GPU-Accelerated Primal Heuristics for Mixed
-   Integer Programming", arXiv:2510.20499 (v1), https://arxiv.org/abs/2510.20499v1.
+   Integer Programming", arXiv:2510.20499 (v2), https://arxiv.org/abs/2510.20499v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,7 +17,7 @@ public import Papers.arxiv_2510_20499.Defs
 # Savelsbergh Bound Propagation, GPU Parallel Reductions, and Probing Cache
 
 Formalization of Savelsbergh bound propagation, GPU parallel reduction primitives, and probing
-cache conflict analysis from Sections 2.1 and 2.2 of `arXiv:2510.20499v1`:
+cache conflict analysis from Sections 2.1 and 2.2 of `arXiv:2510.20499v2`:
 - Implied bound candidates (`impliedLowerCand`, `impliedUpperCand`), sign-filtered row supports
   (`negRowFinset`, `posRowFinset`), extended-real bounds (`impliedLowerEReal`, `impliedUpperEReal`),
   tightened bounds (`tightenLower`, `tightenUpper`, `tightenIntLower`, `tightenIntUpper`), and box
@@ -70,7 +70,7 @@ cache conflict analysis from Sections 2.1 and 2.2 of `arXiv:2510.20499v1`:
 ## Source correspondence
 
 Formalizes Section 2.1 and Section 2.2 of `main.tex`
-(`arXiv:2510.20499v1`):
+(`arXiv:2510.20499v2`):
 - Section 2.1, lines 132–147: Savelsbergh bound propagation (`impliedLowerCand`,
   `impliedUpperCand`, `impliedLowerEReal`, `impliedUpperEReal`, `tightenLower`, `tightenUpper`,
   `tightenIntLower`, `tightenIntUpper`, `boundPropStep`, `intBoundPropStep`, `boundPropRun`).

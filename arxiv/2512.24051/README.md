@@ -1,5 +1,7 @@
 # $L^p$ Error Estimates for Numerical Approximation of Convex Hamilton–Jacobi Equations (`arXiv:2512.24051v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of Alessio Basti and Fabio Camilli,
 *"$L^p$ error estimates for numerical approximation of convex Hamilton–Jacobi equations"*
 (`arXiv:2512.24051v2`, `Basti_Camilli_accepted.tex`), exported through `Papers/arxiv-2512.24051.lean`

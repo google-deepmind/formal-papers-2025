@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alex Massucco, Davide Murari,
    Carola-Bibiane Schönlieb, "Deep Network Trainability via Persistent Subspace Orthogonality",
-   arXiv:2508.02882 (v1), https://arxiv.org/abs/2508.02882. Original paper copyright (c) 2026
+   arXiv:2508.02882 (v2), https://arxiv.org/abs/2508.02882. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,7 +30,7 @@ import TauCeti.Topology.Algebra.OrthogonalGroup
 Piecewise orthogonal-Jacobian rigidity and exact necessary and sufficient structural
 characterization of partition-gated orthogonal-Jacobian neural layers for Alex Massucco, Davide
 Murari, and Carola-Bibiane Schönlieb, *Deep Network Trainability via Persistent Subspace
-Orthogonality* (`arXiv:2508.02882v1`), proved under standard Lean axioms.
+Orthogonality* (`arXiv:2508.02882v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ Orthogonality* (`arXiv:2508.02882v1`), proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `mainArxiv_new.tex` (`arXiv:2508.02882v1`):
+* `mainArxiv_new.tex` (`arXiv:2508.02882v2`):
   `\label{se:theory}` (`\label{lemma:char_orth_field}`, `\label{thm:char_RtoR_fields}`,
   shift/isometry remarks in `ShiftInvariance.lean`) and `\label{app:proofThm1}`.
 

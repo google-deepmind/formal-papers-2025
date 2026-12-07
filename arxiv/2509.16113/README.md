@@ -1,5 +1,7 @@
 # A Generalized Canonical Metric for Optimization on the Indefinite Stiefel Manifold
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the mathematical definitions, geometric constructions, theorems, propositions, corollaries, and optimization algorithms from:
 
 - **Dinh Van Tiep, Duong Thi Viet An, Nguyen Thi Ngoc Oanh, and Nguyen Thanh Son**, *A generalized canonical metric for optimization on the indefinite Stiefel manifold*, `arXiv:2509.16113`, DOI `10.1007/s10957-026-02947-x` (*Journal of Optimization Theory and Applications*, 2026).
@@ -26,7 +28,7 @@ Source: `JOTA_2026_iSt_Canon_Metric.tex` (`arXiv:2509.16113`, DOI `10.1007/s1095
 - **Title**: *A generalized canonical metric for optimization on the indefinite Stiefel manifold*
 - **Author(s)**: Dinh Van Tiep, Duong Thi Viet An, Nguyen Thi Ngoc Oanh, Nguyen Thanh Son
 - **Copyright**: Copyright © 2026 Dinh Van Tiep, Duong Thi Viet An, Nguyen Thi Ngoc Oanh, Nguyen Thanh Son (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.16113 (`arXiv:2509.16113`); DOI: https://doi.org/10.1007/s10957-026-02947-x; Journal of Optimization Theory and Applications, 2026
+- **Source**: https://arxiv.org/abs/2509.16113 (`arXiv:2509.16113v2`); DOI: https://doi.org/10.1007/s10957-026-02947-x; Journal of Optimization Theory and Applications, 2026
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

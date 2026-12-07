@@ -1,18 +1,20 @@
-# Monochromatic 4-AP Avoidance in 2-Colorings of $\mathbb{Z}/p\mathbb{Z}$ and $W_c(4, 2)$ (`arXiv:2509.14595v1`)
+# Monochromatic 4-AP Avoidance in 2-Colorings of $\mathbb{Z}/p\mathbb{Z}$ and $W_c(4, 2)$ (`arXiv:2509.14595v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Monochromatic 4-AP avoidance in $2$-colorings of $\mathbb{Z}/p\mathbb{Z}$ for primes $p\ge 5$ and a computation of $W_c(4,2)$*
 - **Author(s)**: Keane Maverick (Keane Maverick Irawan)
-- **Source**: https://arxiv.org/abs/2509.14595 (`arXiv:2509.14595v1`, September 2025)
+- **Source**: https://arxiv.org/abs/2509.14595 (`arXiv:2509.14595v2`, September 2025)
 - **Copyright**: Copyright © 2025 Keane Maverick (Keane Maverick Irawan), retained under CC BY 4.0.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original work is licensed without warranties of any kind pursuant to Section 5 (Disclaimer of Warranties and Limitation of Liability) of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2509_14595.lean` and `Papers/arxiv_2509_14595/*.lean`) and companion documentation (`README.md`) are an AI-generated formalization adapted from `arXiv:2509.14595v1`, translating its mathematical definitions, structural reductions, finite enumerations, and cyclic van der Waerden proofs into Lean 4 (released under Apache-2.0). No endorsement by or affiliation with the original author or copyright holder is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2509_14595.lean` and `Papers/arxiv_2509_14595/*.lean`) and companion documentation (`README.md`) are an AI-generated formalization adapted from `arXiv:2509.14595v2`, translating its mathematical definitions, structural reductions, finite enumerations, and cyclic van der Waerden proofs into Lean 4 (released under Apache-2.0). No endorsement by or affiliation with the original author or copyright holder is implied.
 
 ## Scope & Foundations
 
-Complete, unconditional, `sorry`-free Lean 4 (`v4.36.0`) formalization of `arXiv:2509.14595v1` in **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with **zero** external `megatheorem` axioms and **zero** conditional or open-conjecture hypotheses, with every declaration strictly scoped inside `namespace Papers.arxiv_2509_14595`:
+Complete, unconditional, `sorry`-free Lean 4 (`v4.36.0`) formalization of `arXiv:2509.14595v2` in **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with **zero** external `megatheorem` axioms and **zero** conditional or open-conjecture hypotheses, with every declaration strictly scoped inside `namespace Papers.arxiv_2509_14595`:
 
 - Every mathematical definition, structural lemma, lifting equivalence, period-divides-step obstruction, worked $p = 7$ theorem/corollary, small-prime ($p \in \{5, 7, 11\}$) enumeration and dihedral/color-swap orbit decomposition, Boolean 4-CNF equivalence, composite/prime cyclic van der Waerden sweep across all positive moduli $M \ge 1$, Chvátal's interval van der Waerden evaluation $W(2, 4) = 35$, exact cyclic van der Waerden evaluation $W_c(4, 2) = 34$, and the global prime classification ($p \in \{5, 7, 11\}$ for primes $p \ge 5$) are proved unconditionally under standard Lean axioms.
 - Rather than relying on external SAT/DRAT logs, the finite unsatisfiability ranges ($M = 34$, primes $p \in \{13, 17, 19, 23, 29, 31\}$, composite moduli in $\{13, \dots, 33\} \setminus \{14, 15, 18, 21, 22, 33\}$, and `Fin 35` for $W(2, 4) = 35$) are proved directly in the Lean kernel via dihedral/reversal boundary normalization and unit-propagation case splits.

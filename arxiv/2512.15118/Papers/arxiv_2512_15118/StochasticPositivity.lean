@@ -14,7 +14,7 @@ module
 public import Papers.arxiv_2512_15118.StochasticWellPosedness
 
 import PaperLib.Probability.HypoellipticDiffusion.WienerSpace
-import PaperLib.Probability.StochasticCalculus.ItoFormula.MultiItoProcess.LocalizedFormula
+import PaperLib.Probability.StochasticCalculus.ItoFormula.FilteredMultiItoProcess.Formula
 import PaperLib.Probability.StochasticCalculus.ItoIntegral.Basic
 import PaperLib.Probability.StochasticCalculus.ItoIntegral.DoobMaximal
 import PaperLib.Probability.StochasticCalculus.ItoIntegral.Elementary
@@ -30,11 +30,13 @@ import TauCeti.Probability.BrownianMotion.Integral.Integrable
 /-!
 # Stochastic Positivity Preservation and Log-Itô Analysis
 
-Formalizes Section 3.1.1 (`\label{eq:Ito SDE}`–`\label{eq:logIto SDE}`) of `arXiv:2512.15118v1`:
-coordinatewise multiplicative noise decomposition, local boundedness of the $SEI_sI_aR$–$B$ drift
-on bounded subsets of $\mathbb{R}_+^6$, the exact logarithmic Itô SDE for positive coordinates,
-almost-sure global strict positivity preservation for every compartment starting strictly positive
-via $\varepsilon$-regularized log-Itô estimates and Doob's $L^2$ maximal inequality, and the
+Formalizes Section 3.1.1 (Eq. (4)–Eq. (5)) of `arXiv:2512.15118v1`
+on an arbitrary filtered probability space `(\Omega, m\Omega, \mathcal{F}, P)` driven by
+continuous `IsFilteredIndepPreBrownian ℱ B P`: coordinatewise multiplicative noise decomposition,
+local boundedness of the $SEI_sI_aR$–$B$ drift on bounded subsets of $\mathbb{R}_+^6$, the exact
+logarithmic Itô SDE for positive coordinates (`IsFilteredMultiItoProcess`), almost-sure global
+strict positivity preservation for every compartment starting strictly positive via
+$\varepsilon$-regularized log-Itô estimates and Doob's $L^2$ maximal inequality, and the
 variation-of-constants representation and nonnegativity of the removed/recovered class $R_t$, all
 under standard Lean axioms.
 
@@ -42,11 +44,11 @@ under standard Lean axioms.
 
 * `Papers.arxiv_2512_15118.coordNoise`, `coordBrownianChan`, `sdeDiff_apply_eq_mul`,
   `sum_sdeDiff_sq_eq`: coordinatewise multiplicative noise representation matching
-  `\eqref{eq:Ito SDE}`.
+  Eq. (4).
 * `Papers.arxiv_2512_15118.odeDrift_abs_le_on_bounded`: uniform bound $|f_X(x)| \le C_P$ on any
   bounded subset $P \subset \mathbb{R}_+^6$.
 * `Papers.arxiv_2512_15118.isMultiLocalItoProcess_log_coord`: the logarithmic Itô differential
-  `\eqref{eq:logIto SDE}` for positive coordinates.
+  Eq. (5) for positive coordinates.
 * `Papers.arxiv_2512_15118.coord_pos_of_isStrongSDESolution`: almost-sure preservation of strict
   positivity for every compartment with positive initial data.
 * `Papers.arxiv_2512_15118.recovered_eq_of_isStrongSDESolution`,
@@ -61,9 +63,9 @@ under standard Lean axioms.
 
 * `main.tex` (`arXiv:2512.15118v1`, Section 3.1.1,
   `main.tex:296-338`):
-  * Compact multiplicative SDE `\eqref{eq:Ito SDE}` (`main.tex:299-303`): `coordNoise`,
+  * Compact multiplicative SDE Eq. (4) (`main.tex:299-303`): `coordNoise`,
     `sdeDiff_apply_eq_mul`.
-  * Logarithmic Itô formula `\eqref{eq:logIto SDE}` (`main.tex:304-308`):
+  * Logarithmic Itô formula Eq. (5) (`main.tex:304-308`):
     `isMultiLocalItoProcess_log_coord`.
   * Boundedness on bounded subsets $P \subset \mathbb{R}_+^6$ (`main.tex:309-324`):
     `odeDrift_abs_le_on_bounded`.
@@ -137,7 +139,7 @@ def coordBrownianChan : Fin 6 → Fin 5
 @[simp] theorem coordBrownianChan_five : coordBrownianChan 5 = 4 := by rfl
 
 /-- Exact coordinatewise factorization `sdeDiff p k x i = σ_i x_i` on `k = coordBrownianChan i`,
-matching `\eqref{eq:Ito SDE}`. -/
+matching Eq. (4). -/
 theorem sdeDiff_apply_eq_mul (p : EpidemiologicalRates) (k : Fin 5)
     (x : EuclideanSpace ℝ (Fin 6)) (i : Fin 6) :
     sdeDiff p k x i = if k = coordBrownianChan i then coordNoise p i * x i else 0 := by
@@ -179,21 +181,23 @@ private lemma deriv_deriv_log_eq_of_pos {x : ℝ} (hx : 0 < x) :
       (Filter.Eventually.mono (Ioi_mem_nhds hx) fun _ hy ↦ deriv_log_eq_of_pos hy)
   exact hd.deriv
 
-/-- **Logarithmic Itô formula `\eqref{eq:logIto SDE}`**: whenever coordinate `i` of a strong SDE
+/-- **Logarithmic Itô formula Eq. (5)**: whenever coordinate `i` of a strong SDE
 solution `X` remains strictly positive almost surely, `log (X t ω i)` is an
-`IsMultiLocalItoProcess` with drift `f_i(X_t) / X_{t,i} - (1/2) σ_i^2` and constant diffusion
+`IsFilteredMultiItoProcess` with drift `f_i(X_t) / X_{t,i} - (1/2) σ_i^2` and constant diffusion
 `σ_i` on channel `coordBrownianChan i`. -/
-theorem isMultiLocalItoProcess_log_coord {p : EpidemiologicalRates}
-    {X₀ : MultiWienerSpace (Fin 5) → EuclideanSpace ℝ (Fin 6)}
-    {X : ℝ≥0 → MultiWienerSpace (Fin 5) → EuclideanSpace ℝ (Fin 6)}
-    (hX : IsStrongSDESolution (isFilteredIndepPreBrownian_multiWienerCoord (κ := Fin 5))
-      (odeDrift p) (sdeDiff p) X₀ X)
-    {i : Fin 6} (hpos : ∀ᵐ ω ∂(multiWienerMeasure (Fin 5)), ∀ t : ℝ≥0, 0 < X t ω i) :
-    IsMultiLocalItoProcess (fun t ω ↦ Real.log (X t ω i)) (fun ω ↦ Real.log (X₀ ω i))
+theorem isMultiLocalItoProcess_log_coord
+    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {ℱ : Filtration ℝ≥0 mΩ}
+    {B : Fin 5 → ℝ≥0 → Ω → ℝ} {hB : IsFilteredIndepPreBrownian ℱ B P}
+    (hcB : ∀ k, ∀ᵐ ω ∂P, Continuous fun t ↦ B k t ω)
+    {p : EpidemiologicalRates}
+    {X₀ : Ω → EuclideanSpace ℝ (Fin 6)}
+    {X : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin 6)}
+    (hX : IsStrongSDESolution hB (odeDrift p) (sdeDiff p) X₀ X)
+    {i : Fin 6} (hpos : ∀ᵐ ω ∂P, ∀ t : ℝ≥0, 0 < X t ω i) :
+    IsFilteredMultiItoProcess ℱ B P (fun t ω ↦ Real.log (X t ω i)) (fun ω ↦ Real.log (X₀ ω i))
       (fun s ω ↦ odeDrift p (X s ω) i / X s ω i - (1 / 2 : ℝ) * (coordNoise p i) ^ 2)
       (fun k _ _ ↦ if k = coordBrownianChan i then coordNoise p i else 0) := by
-  let ℱ := multiWienerFiltration (Fin 5)
-  have hcomp := (hX.isMultiLocalItoProcess_coord (measurable_odeDrift p) i).comp_contDiffOn
+  have hcomp := (isFilteredMultiItoProcess_coord hcB hX (measurable_odeDrift p) i).comp_contDiffOn
     isOpen_Ioi (Real.contDiffOn_log.mono fun _ hx ↦ hx.ne') Real.measurable_log hpos
   have ha_pred : IsStronglyPredictable ℱ (fun s ω ↦
       odeDrift p (X s ω) i / X s ω i - (1 / 2 : ℝ) * (coordNoise p i) ^ 2) :=
@@ -281,29 +285,26 @@ private lemma neg_log_drift_lower_bound {p : EpidemiologicalRates} (hp : NonnegR
     exact mul_le_of_le_one_right (by positivity) hqsq
   linarith
 
-private lemma zero_measure_of_eps_log_ito {p : EpidemiologicalRates} (hp : NonnegRates p)
-    (hK : 0 < p.K) {X₀ : MultiWienerSpace (Fin 5) → EuclideanSpace ℝ (Fin 6)}
-    {X : ℝ≥0 → MultiWienerSpace (Fin 5) → EuclideanSpace ℝ (Fin 6)}
-    (hX : IsStrongSDESolution (isFilteredIndepPreBrownian_multiWienerCoord (κ := Fin 5))
-      (odeDrift p) (sdeDiff p) X₀ X)
-    (hX_orth : ∀ᵐ ω ∂(multiWienerMeasure (Fin 5)), ∀ t : ℝ≥0, X t ω ∈ ODE.nonnegOrthant (Fin 6))
+private lemma zero_measure_of_eps_log_ito
+    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {ℱ : Filtration ℝ≥0 mΩ}
+    {B : Fin 5 → ℝ≥0 → Ω → ℝ} {hB : IsFilteredIndepPreBrownian ℱ B P}
+    (hcB : ∀ k, ∀ᵐ ω ∂P, Continuous fun t ↦ B k t ω)
+    {p : EpidemiologicalRates} (hp : NonnegRates p) (hK : 0 < p.K)
+    {X₀ : Ω → EuclideanSpace ℝ (Fin 6)} {X : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin 6)}
+    (hX : IsStrongSDESolution hB (odeDrift p) (sdeDiff p) X₀ X)
+    (hX_orth : ∀ᵐ ω ∂P, ∀ t : ℝ≥0, X t ω ∈ ODE.nonnegOrthant (Fin 6))
     (i : Fin 6) (T m₀ : ℕ) :
-    multiWienerMeasure (Fin 5)
-      {ω | 1 / ((m₀ : ℝ) + 1) ≤ X₀ ω i ∧ ∃ t ∈ Icc (0 : ℝ≥0) T, X t ω i ≤ 0} = 0 := by
-  let ℱ := multiWienerFiltration (Fin 5)
-  let P := multiWienerMeasure (Fin 5)
-  let hB := isFilteredIndepPreBrownian_multiWienerCoord (κ := Fin 5)
+    P {ω | 1 / ((m₀ : ℝ) + 1) ≤ X₀ ω i ∧ ∃ t ∈ Icc (0 : ℝ≥0) T, X t ω i ≤ 0} = 0 := by
+  have : IsProbabilityMeasure P := hB.isProbabilityMeasure
   let k₀ : Fin 5 := coordBrownianChan i
   let hW := hB.coord_isFilteredPreBrownianReal k₀
-  have hcW (k : Fin 5) : ∀ᵐ ω ∂P, Continuous fun t ↦ multiWienerCoord k t ω :=
-    .of_forall (continuous_multiWienerCoord k)
   let δ : ℝ := 1 / ((m₀ : ℝ) + 1)
   have hδ : 0 < δ := by dsimp [δ]; positivity
   let C_i : ℝ := driftLowerRate p i + (1 / 2 : ℝ) * (coordNoise p i) ^ 2
   have hC_nn : 0 ≤ C_i := add_nonneg (driftLowerRate_nonneg hp i) (by positivity)
   let ε : ℕ → ℝ := fun n ↦ Real.exp (-(n : ℝ))
   have hε (n : ℕ) : 0 < ε n := Real.exp_pos _
-  let b_clamp (n : ℕ) (s : ℝ≥0) (ω : MultiWienerSpace (Fin 5)) : ℝ :=
+  let b_clamp (n : ℕ) (s : ℝ≥0) (ω : Ω) : ℝ :=
     max 0 (min 1 (X s ω i / (X s ω i + ε n))) * coordNoise p i
   have hb_bi (n : ℕ) : BrownianIntegrable ℱ P (b_clamp n) := by
     let φ : ℝ → ℝ := fun u ↦ max 0 (min 1 (u / (u + ε n))) * coordNoise p i
@@ -311,7 +312,7 @@ private lemma zero_measure_of_eps_log_ito {p : EpidemiologicalRates} (hp : Nonne
       ((measurable_const.max (measurable_const.min
         (measurable_id.div (measurable_id.add measurable_const)))).mul measurable_const)
     have hpred : IsStronglyPredictable ℱ (b_clamp n) := by
-      let _ : MeasurableSpace (ℝ≥0 × MultiWienerSpace (Fin 5)) := ℱ.predictable
+      let _ : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
       exact (hφ_m.comp (isStronglyPredictable_comp_coord' hX.isStronglyPredictable_X
         measurable_id i).measurable).stronglyMeasurable
     refine brownianIntegrable_of_bound hpred (K := coordNoise p i) fun s ω ↦ ?_
@@ -321,9 +322,9 @@ private lemma zero_measure_of_eps_log_ito {p : EpidemiologicalRates} (hp : Nonne
     rw [abs_mul, abs_of_nonneg hm0, abs_of_nonneg (coordNoise_nonneg hp i)]
     exact mul_le_of_le_one_left (coordNoise_nonneg hp i) hm1
   let I_mart (n : ℕ) := hW.itoIntegral (b_clamp n)
-  let S_sup (n : ℕ) (ω : MultiWienerSpace (Fin 5)) : ℝ :=
+  let S_sup (n : ℕ) (ω : Ω) : ℝ :=
     sSup ((fun t ↦ |I_mart n t ω|) '' Icc (0 : ℝ≥0) T)
-  let a_log (n : ℕ) (s : ℝ≥0) (ω : MultiWienerSpace (Fin 5)) : ℝ :=
+  let a_log (n : ℕ) (s : ℝ≥0) (ω : Ω) : ℝ :=
     deriv Real.log (X s ω i + ε n) * odeDrift p (X s ω) i +
       (1 / 2 : ℝ) * deriv (deriv Real.log) (X s ω i + ε n) *
         ∑ k : Fin 5, (sdeDiff p k (X s ω) i) ^ 2
@@ -331,11 +332,11 @@ private lemma zero_measure_of_eps_log_ito {p : EpidemiologicalRates} (hp : Nonne
       (∀ t : ℝ≥0, Real.log (X t ω i + ε n) = Real.log (X₀ ω i + ε n) +
         (∫ s in Ioc 0 t, a_log n s ω ∂nnvolume) + I_mart n t ω) ∧
       (∀ t : ℝ≥0, IntegrableOn (fun s ↦ a_log n s ω) (Ioc 0 t) nnvolume) := by
-    let Z : ℝ≥0 → MultiWienerSpace (Fin 5) → ℝ := fun t ω ↦ X t ω i + ε n
-    have hX_coord := hX.isMultiLocalItoProcess_coord (measurable_odeDrift p) i
+    let Z : ℝ≥0 → Ω → ℝ := fun t ω ↦ X t ω i + ε n
+    have hX_coord := isFilteredMultiItoProcess_coord hcB hX (measurable_odeDrift p) i
     have hZ_base := hX_coord.add
-      (IsMultiLocalItoProcess.const (κ := Fin 5) (ξ := fun _ ↦ ε n) stronglyMeasurable_const)
-    have hZ : IsMultiLocalItoProcess Z (fun ω ↦ X₀ ω i + ε n)
+      (IsFilteredMultiItoProcess.const hB hcB (ξ := fun _ ↦ ε n) stronglyMeasurable_const)
+    have hZ : IsFilteredMultiItoProcess ℱ B P Z (fun ω ↦ X₀ ω i + ε n)
         (fun s ω ↦ odeDrift p (X s ω) i) (fun k s ω ↦ sdeDiff p k (X s ω) i) := by
       refine hZ_base.congr_ae (hX_coord.isStronglyPredictable_X.add stronglyMeasurable_const)
         hX_coord.isStronglyPredictable_drift (fun k ↦
@@ -351,15 +352,15 @@ private lemma zero_measure_of_eps_log_ito {p : EpidemiologicalRates} (hp : Nonne
     have hother (k : Fin 5) (hk : k ≠ k₀) :
         (hB.coord_isFilteredPreBrownianReal k).localItoIntegral
           (fun s ω ↦ deriv Real.log (Z s ω) * sdeDiff p k (X s ω) i) ≡ᵐ[P] 0 := by
-      refine (hB.coord_isFilteredPreBrownianReal k).localItoIntegral_congr_indist (hcW k)
+      refine (hB.coord_isFilteredPreBrownianReal k).localItoIntegral_congr_indist (hcB k)
         (hcomp.locallyBrownianIntegrable_diff k)
         (show IsStronglyPredictable ℱ 0 from stronglyMeasurable_const) (fun _ ↦ ?_) |>.trans
-        ((hB.coord_isFilteredPreBrownianReal k).localItoIntegral_zero_indist (hcW k))
+        ((hB.coord_isFilteredPreBrownianReal k).localItoIntegral_zero_indist (hcB k))
       refine .of_forall fun _ ↦ .of_forall fun s ↦ ?_
       rw [sdeDiff_apply_eq_mul, ite_eq_right hk, mul_zero]; rfl
     have hsame : hW.localItoIntegral
         (fun s ω ↦ deriv Real.log (Z s ω) * sdeDiff p k₀ (X s ω) i) ≡ᵐ[P] I_mart n := by
-      have hcon := hW.localItoIntegral_congr_indist (hcW k₀)
+      have hcon := hW.localItoIntegral_congr_indist (hcB k₀)
         (hcomp.locallyBrownianIntegrable_diff k₀) (hb_bi n).isStronglyPredictable (fun _ ↦ by
         filter_upwards [hX_orth] with ω hω
         refine .of_forall fun s ↦ ?_
@@ -370,7 +371,7 @@ private lemma zero_measure_of_eps_log_ito {p : EpidemiologicalRates} (hp : Nonne
           min_eq_right ((div_le_one hxe).mpr (by linarith [hε n])),
           max_eq_right (div_nonneg hxi hxe.le)]
         ring)
-      exact hcon.trans (hW.localItoIntegral_eq_itoIntegral_indist (hcW k₀) (hb_bi n))
+      exact hcon.trans (hW.localItoIntegral_eq_itoIntegral_indist (hcB k₀) (hb_bi n))
     have hloc_other (k : Fin 5) : ∀ᵐ ω ∂P, ∀ t : ℝ≥0,
         (hB.coord_isFilteredPreBrownianReal k).localItoIntegral
           (fun s ω' ↦ deriv Real.log (Z s ω') * sdeDiff p k (X s ω') i) t ω =
@@ -382,6 +383,7 @@ private lemma zero_measure_of_eps_log_ito {p : EpidemiologicalRates} (hp : Nonne
       ae_all_iff.mpr hloc_other] with ω heq hint hloc
     refine ⟨fun t ↦ ?_, hint⟩
     have ht := heq t
+    rw [multiLocalItoIntegral_apply] at ht
     change Real.log (Z t ω) =
         Real.log (X₀ ω i + ε n) + (∫ s in Ioc 0 t, a_log n s ω ∂nnvolume) +
           ∑ k : Fin 5, (hB.coord_isFilteredPreBrownianReal k).localItoIntegral
@@ -392,9 +394,8 @@ private lemma zero_measure_of_eps_log_ito {p : EpidemiologicalRates} (hp : Nonne
       ite_eq_left rfl] at ht
     exact ht
   have hdoob (n : ℕ) : ∫ ω, (S_sup n ω) ^ 2 ∂P ≤ 4 * (T : ℝ) * (coordNoise p i) ^ 2 := by
-    have hiso := hW.integral_sq_sSup_abs_itoIntegral_le (hcW k₀) (hb_bi n) T
-    have hprod_le : ∫ q : ℝ≥0 × MultiWienerSpace (Fin 5),
-        (b_clamp n q.1 q.2) ^ 2 ∂((timeMeasure T).prod P) ≤
+    have hiso := hW.integral_sq_sSup_abs_itoIntegral_le (hcB k₀) (hb_bi n) T
+    have hprod_le : ∫ q : ℝ≥0 × Ω, (b_clamp n q.1 q.2) ^ 2 ∂((timeMeasure T).prod P) ≤
         (T : ℝ) * (coordNoise p i) ^ 2 := by
       have : IsFiniteMeasure (timeMeasure T) :=
         ⟨by rw [timeMeasure_def, ← nnvolume_def, Measure.restrict_apply_univ, nnvolume_Ioc]
@@ -402,7 +403,7 @@ private lemma zero_measure_of_eps_log_ito {p : EpidemiologicalRates} (hp : Nonne
       have : IsFiniteMeasure ((timeMeasure T).prod P) := inferInstance
       have hmem := (hb_bi n).memLp T
       rw [NNReal.comap_volume_restrict_Ioc, ← timeMeasure_def] at hmem
-      have hint_sq : Integrable (fun q : ℝ≥0 × MultiWienerSpace (Fin 5) ↦ (b_clamp n q.1 q.2) ^ 2)
+      have hint_sq : Integrable (fun q : ℝ≥0 × Ω ↦ (b_clamp n q.1 q.2) ^ 2)
           ((timeMeasure T).prod P) := by
         simpa only [Function.uncurry] using hmem.integrable_sq
       refine (integral_mono hint_sq (integrable_const ((coordNoise p i) ^ 2))
@@ -432,7 +433,7 @@ private lemma zero_measure_of_eps_log_ito {p : EpidemiologicalRates} (hp : Nonne
     intro n hn
     have hMn1 : 1 ≤ M n := hM_pos n hn
     have hMn2 : 0 < (M n) ^ 2 := sq_pos_of_pos (by linarith)
-    have hmem : MemLp (S_sup n) 2 P := hW.memLp_sSup_abs_itoIntegral (hcW k₀) (hb_bi n) T
+    have hmem : MemLp (S_sup n) 2 P := hW.memLp_sSup_abs_itoIntegral (hcB k₀) (hb_bi n) T
     have hint2 : Integrable (fun ω ↦ (S_sup n ω) ^ 2) P := hmem.integrable_sq
     have hmark := MeasureTheory.mul_meas_ge_le_integral_of_nonneg
       (.of_forall fun _ ↦ sq_nonneg _) hint2 ((M n) ^ 2)
@@ -441,9 +442,8 @@ private lemma zero_measure_of_eps_log_ito {p : EpidemiologicalRates} (hp : Nonne
     have hle_int := (mul_le_mul_of_nonneg_left (measureReal_mono hsub) hMn2.le).trans
       (hmark.trans (hdoob n))
     exact (le_div_iff₀' hMn2).mpr hle_int
-  let A : Set (MultiWienerSpace (Fin 5)) :=
-    {ω | δ ≤ X₀ ω i ∧ ∃ t ∈ Icc (0 : ℝ≥0) T, X t ω i ≤ 0}
-  let Null : Set (MultiWienerSpace (Fin 5)) :=
+  let A : Set Ω := {ω | δ ≤ X₀ ω i ∧ ∃ t ∈ Icc (0 : ℝ≥0) T, X t ω i ≤ 0}
+  let Null : Set Ω :=
     {ω | ¬ ((∀ t : ℝ≥0, X t ω ∈ ODE.nonnegOrthant (Fin 6)) ∧
       (∀ n : ℕ, ((∀ t : ℝ≥0, Real.log (X t ω i + ε n) = Real.log (X₀ ω i + ε n) +
         (∫ s in Ioc 0 t, a_log n s ω ∂nnvolume) + I_mart n t ω) ∧
@@ -452,7 +452,7 @@ private lemma zero_measure_of_eps_log_ito {p : EpidemiologicalRates} (hp : Nonne
   have hNull : P Null = 0 := by
     refine compl_mem_ae_iff.mp ?_
     filter_upwards [hX_orth, ae_all_iff.mpr hlog_eq,
-      ae_all_iff.mpr fun n ↦ hW.ae_continuous_itoIntegral (hcW k₀) (hb_bi n)]
+      ae_all_iff.mpr fun n ↦ hW.ae_continuous_itoIntegral (hcB k₀) (hb_bi n)]
       with ω h1 h2 h3
     change ω ∉ Null
     exact fun hN ↦ hN ⟨h1, fun n ↦ ⟨h2 n, h3 n⟩⟩
@@ -502,19 +502,20 @@ private lemma zero_measure_of_eps_log_ito {p : EpidemiologicalRates} (hp : Nonne
     · exact Or.inl ⟨hω, hN⟩) (measure_union_null hANull_null hNull)
 
 /-- **Stochastic strict positivity preservation**: for any nonnegative strong SDE solution `X` of
-`\eqref{eq:stochastic-system}` and any compartment `i : Fin 6`, if `0 < X₀ ω i` a.s., then
-`0 < X t ω i` for all `t ≥ 0` simultaneously almost surely. -/
-theorem coord_pos_of_isStrongSDESolution {p : EpidemiologicalRates} (hp : NonnegRates p)
-    (hK : 0 < p.K) {X₀ : MultiWienerSpace (Fin 5) → EuclideanSpace ℝ (Fin 6)}
-    {X : ℝ≥0 → MultiWienerSpace (Fin 5) → EuclideanSpace ℝ (Fin 6)}
-    (hX : IsStrongSDESolution (isFilteredIndepPreBrownian_multiWienerCoord (κ := Fin 5))
-      (odeDrift p) (sdeDiff p) X₀ X)
-    (hX_orth : ∀ᵐ ω ∂(multiWienerMeasure (Fin 5)), ∀ t : ℝ≥0, X t ω ∈ ODE.nonnegOrthant (Fin 6))
-    (i : Fin 6) (hpos : ∀ᵐ ω ∂(multiWienerMeasure (Fin 5)), 0 < X₀ ω i) :
-    ∀ᵐ ω ∂(multiWienerMeasure (Fin 5)), ∀ t : ℝ≥0, 0 < X t ω i := by
-  let P := multiWienerMeasure (Fin 5)
-  let Bad : Set (MultiWienerSpace (Fin 5)) :=
-    {ω | 0 < X₀ ω i ∧ ∃ t : ℝ≥0, X t ω i ≤ 0}
+Eq. (3) on an arbitrary filtered probability space with continuous
+`IsFilteredIndepPreBrownian ℱ B P`, if `0 < X₀ ω i` a.s., then `0 < X t ω i` for all `t ≥ 0`
+simultaneously almost surely. -/
+theorem coord_pos_of_isStrongSDESolution
+    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {ℱ : Filtration ℝ≥0 mΩ}
+    {B : Fin 5 → ℝ≥0 → Ω → ℝ} {hB : IsFilteredIndepPreBrownian ℱ B P}
+    (hcB : ∀ k, ∀ᵐ ω ∂P, Continuous fun t ↦ B k t ω)
+    {p : EpidemiologicalRates} (hp : NonnegRates p) (hK : 0 < p.K)
+    {X₀ : Ω → EuclideanSpace ℝ (Fin 6)} {X : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin 6)}
+    (hX : IsStrongSDESolution hB (odeDrift p) (sdeDiff p) X₀ X)
+    (hX_orth : ∀ᵐ ω ∂P, ∀ t : ℝ≥0, X t ω ∈ ODE.nonnegOrthant (Fin 6))
+    (i : Fin 6) (hpos : ∀ᵐ ω ∂P, 0 < X₀ ω i) :
+    ∀ᵐ ω ∂P, ∀ t : ℝ≥0, 0 < X t ω i := by
+  let Bad : Set Ω := {ω | 0 < X₀ ω i ∧ ∃ t : ℝ≥0, X t ω i ≤ 0}
   have hBad_sub : Bad ⊆ ⋃ (T : ℕ) (m₀ : ℕ),
       {ω | 1 / ((m₀ : ℝ) + 1) ≤ X₀ ω i ∧ ∃ t ∈ Icc (0 : ℝ≥0) T, X t ω i ≤ 0} := by
     intro ω ⟨h0_pos, t, ht0⟩
@@ -525,7 +526,7 @@ theorem coord_pos_of_isStrongSDESolution {p : EpidemiologicalRates} (hp : Nonneg
   have hBad_null : P Bad = 0 :=
     measure_mono_null hBad_sub
       (measure_iUnion_null fun T ↦ measure_iUnion_null fun m₀ ↦
-        zero_measure_of_eps_log_ito hp hK hX hX_orth i T m₀)
+        zero_measure_of_eps_log_ito hcB hp hK hX hX_orth i T m₀)
   filter_upwards [compl_mem_ae_iff.mpr hBad_null, hpos, hX_orth] with ω hnot h0 horth t
   by_contra hle; push Not at hle
   exact hnot ⟨h0, t, hle⟩
@@ -541,26 +542,24 @@ private lemma integral_Ioc_coe_eq_intervalIntegral {u : ℝ → ℝ} (hu : Conti
 /-- **Pathwise variation-of-constants representation for $R_t$** (`main.tex:335-336`): along every
 strong solution `X`, for almost every sample path `ω` and all `t : ℝ≥0` simultaneously,
 $R_t = e^{-\mu t}\bigl(R_0 + \int_0^t e^{\mu s}(\gamma I_{s,s} + \delta I_{a,s})\,ds\bigr)$. -/
-theorem recovered_eq_of_isStrongSDESolution {p : EpidemiologicalRates}
-    {X₀ : MultiWienerSpace (Fin 5) → EuclideanSpace ℝ (Fin 6)}
-    {X : ℝ≥0 → MultiWienerSpace (Fin 5) → EuclideanSpace ℝ (Fin 6)}
-    (hX : IsStrongSDESolution (isFilteredIndepPreBrownian_multiWienerCoord (κ := Fin 5))
-      (odeDrift p) (sdeDiff p) X₀ X) :
-    ∀ᵐ ω ∂(multiWienerMeasure (Fin 5)), ∀ t : ℝ≥0,
+theorem recovered_eq_of_isStrongSDESolution
+    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {ℱ : Filtration ℝ≥0 mΩ}
+    {B : Fin 5 → ℝ≥0 → Ω → ℝ} {hB : IsFilteredIndepPreBrownian ℱ B P}
+    (hcB : ∀ k, ∀ᵐ ω ∂P, Continuous fun t ↦ B k t ω)
+    {p : EpidemiologicalRates}
+    {X₀ : Ω → EuclideanSpace ℝ (Fin 6)} {X : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin 6)}
+    (hX : IsStrongSDESolution hB (odeDrift p) (sdeDiff p) X₀ X) :
+    ∀ᵐ ω ∂P, ∀ t : ℝ≥0,
       X t ω idxR = Real.exp (-p.mu * (t : ℝ)) *
         (X₀ ω idxR + ∫ s in Ioc 0 t,
           Real.exp (p.mu * (s : ℝ)) *
             (p.gamma * X s ω idxIs + p.delta * X s ω idxIa) ∂nnvolume) := by
-  let P := multiWienerMeasure (Fin 5)
-  let hB := isFilteredIndepPreBrownian_multiWienerCoord (κ := Fin 5)
-  have hcW (k : Fin 5) : ∀ᵐ ω ∂P, Continuous fun t ↦ multiWienerCoord k t ω :=
-    .of_forall (continuous_multiWienerCoord k)
   have hzero_k (k : Fin 5) : (hB.coord_isFilteredPreBrownianReal k).localItoIntegral
       (fun s ω ↦ sdeDiff p k (X s ω) idxR) ≡ᵐ[P] 0 := by
     have heq0 : (fun s ω ↦ sdeDiff p k (X s ω) idxR) = 0 := by
       ext s ω; change sdeDiff p k (X s ω) 4 = 0; fin_cases k <;> simp [sdeDiff_apply]
     simpa only [heq0] using
-      (hB.coord_isFilteredPreBrownianReal k).localItoIntegral_zero_indist (hcW k)
+      (hB.coord_isFilteredPreBrownianReal k).localItoIntegral_zero_indist (hcB k)
   filter_upwards [hX.ae_continuous_X, hX.eq_indist idxR, ae_all_iff.mpr hzero_k] with ω hc hR hzk t
   have hy_cont : Continuous fun r : ℝ ↦ X r.toNNReal ω idxR :=
     ((PiLp.continuous_apply 2 (fun _ : Fin 6 ↦ ℝ) idxR).comp hc).comp continuous_real_toNNReal
@@ -627,15 +626,17 @@ theorem recovered_eq_of_isStrongSDESolution {p : EpidemiologicalRates}
 
 /-- Nonnegativity of $R_t$ via variation of constants whenever $R_0 \ge 0$ a.s. and
 $I_{s,t}, I_{a,t} \ge 0$ a.s. (`main.tex:335-336`). -/
-theorem recovered_nonneg_of_isStrongSDESolution {p : EpidemiologicalRates} (hp : NonnegRates p)
-    {X₀ : MultiWienerSpace (Fin 5) → EuclideanSpace ℝ (Fin 6)}
-    {X : ℝ≥0 → MultiWienerSpace (Fin 5) → EuclideanSpace ℝ (Fin 6)}
-    (hX : IsStrongSDESolution (isFilteredIndepPreBrownian_multiWienerCoord (κ := Fin 5))
-      (odeDrift p) (sdeDiff p) X₀ X)
-    (hR₀ : ∀ᵐ ω ∂(multiWienerMeasure (Fin 5)), 0 ≤ X₀ ω idxR)
-    (hIsIa : ∀ᵐ ω ∂(multiWienerMeasure (Fin 5)), ∀ t : ℝ≥0, 0 ≤ X t ω idxIs ∧ 0 ≤ X t ω idxIa) :
-    ∀ᵐ ω ∂(multiWienerMeasure (Fin 5)), ∀ t : ℝ≥0, 0 ≤ X t ω idxR := by
-  filter_upwards [recovered_eq_of_isStrongSDESolution hX, hR₀, hIsIa] with ω heq h0 hI t
+theorem recovered_nonneg_of_isStrongSDESolution
+    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {ℱ : Filtration ℝ≥0 mΩ}
+    {B : Fin 5 → ℝ≥0 → Ω → ℝ} {hB : IsFilteredIndepPreBrownian ℱ B P}
+    (hcB : ∀ k, ∀ᵐ ω ∂P, Continuous fun t ↦ B k t ω)
+    {p : EpidemiologicalRates} (hp : NonnegRates p)
+    {X₀ : Ω → EuclideanSpace ℝ (Fin 6)} {X : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin 6)}
+    (hX : IsStrongSDESolution hB (odeDrift p) (sdeDiff p) X₀ X)
+    (hR₀ : ∀ᵐ ω ∂P, 0 ≤ X₀ ω idxR)
+    (hIsIa : ∀ᵐ ω ∂P, ∀ t : ℝ≥0, 0 ≤ X t ω idxIs ∧ 0 ≤ X t ω idxIa) :
+    ∀ᵐ ω ∂P, ∀ t : ℝ≥0, 0 ≤ X t ω idxR := by
+  filter_upwards [recovered_eq_of_isStrongSDESolution hcB hX, hR₀, hIsIa] with ω heq h0 hI t
   rw [heq t]
   refine mul_nonneg (Real.exp_nonneg _) (add_nonneg h0 (setIntegral_nonneg measurableSet_Ioc
     fun s _ ↦ ?_))
@@ -645,26 +646,29 @@ theorem recovered_nonneg_of_isStrongSDESolution {p : EpidemiologicalRates} (hp :
 /-! ## Global Strictly Positive Well-Posedness and Concrete Witnesses -/
 
 /-- **Global existence, pathwise uniqueness, and strict coordinate positivity** of strong solutions
-to the $SEI_sI_aR$–$B$ Itô SDE system `\eqref{eq:stochastic-system}` whenever all compartments start
-strictly positive almost surely. -/
-theorem existsUnique_pos_isStrongSDESolution {p : EpidemiologicalRates} (hp : NonnegRates p)
-    (hK : 0 < p.K) {X₀ : MultiWienerSpace (Fin 5) → EuclideanSpace ℝ (Fin 6)}
-    (hX₀_meas : StronglyMeasurable[(multiWienerFiltration (Fin 5)) 0] X₀)
-    (hX₀_pos : ∀ᵐ ω ∂(multiWienerMeasure (Fin 5)), ∀ i : Fin 6, 0 < X₀ ω i) :
-    ∃ X : ℝ≥0 → MultiWienerSpace (Fin 5) → EuclideanSpace ℝ (Fin 6),
-      IsStrongSDESolution (isFilteredIndepPreBrownian_multiWienerCoord (κ := Fin 5))
-        (odeDrift p) (sdeDiff p) X₀ X ∧
-      (∀ᵐ ω ∂(multiWienerMeasure (Fin 5)), ∀ t : ℝ≥0, ∀ i : Fin 6, 0 < X t ω i) ∧
-      ∀ Y : ℝ≥0 → MultiWienerSpace (Fin 5) → EuclideanSpace ℝ (Fin 6),
-        IsStrongSDESolution (isFilteredIndepPreBrownian_multiWienerCoord (κ := Fin 5))
-          (odeDrift p) (sdeDiff p) X₀ Y →
-        (∀ᵐ ω ∂(multiWienerMeasure (Fin 5)), ∀ t : ℝ≥0, Y t ω ∈ ODE.nonnegOrthant (Fin 6)) →
-        Y ≡ᵐ[multiWienerMeasure (Fin 5)] X := by
-  have hX₀_orth : ∀ᵐ ω ∂(multiWienerMeasure (Fin 5)), X₀ ω ∈ ODE.nonnegOrthant (Fin 6) :=
+to the $SEI_sI_aR$–$B$ Itô SDE system Eq. (3) whenever all compartments start
+strictly positive almost surely on an arbitrary filtered probability space with continuous
+`IsFilteredIndepPreBrownian ℱ B P` and $\mathcal{F}_0$-measurable positive initial data `X₀`. -/
+theorem existsUnique_pos_isStrongSDESolution
+    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {ℱ : Filtration ℝ≥0 mΩ}
+    {B : Fin 5 → ℝ≥0 → Ω → ℝ} (hB : IsFilteredIndepPreBrownian ℱ B P)
+    (hcB : ∀ k, ∀ᵐ ω ∂P, Continuous fun t ↦ B k t ω)
+    {p : EpidemiologicalRates} (hp : NonnegRates p) (hK : 0 < p.K)
+    {X₀ : Ω → EuclideanSpace ℝ (Fin 6)} (hX₀_meas : StronglyMeasurable[ℱ 0] X₀)
+    (hX₀_pos : ∀ᵐ ω ∂P, ∀ i : Fin 6, 0 < X₀ ω i) :
+    ∃ X : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin 6),
+      IsStrongSDESolution hB (odeDrift p) (sdeDiff p) X₀ X ∧
+      (∀ᵐ ω ∂P, ∀ t : ℝ≥0, ∀ i : Fin 6, 0 < X t ω i) ∧
+      ∀ Y : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin 6),
+        IsStrongSDESolution hB (odeDrift p) (sdeDiff p) X₀ Y →
+        (∀ᵐ ω ∂P, ∀ t : ℝ≥0, Y t ω ∈ ODE.nonnegOrthant (Fin 6)) →
+        Y ≡ᵐ[P] X := by
+  have hX₀_orth : ∀ᵐ ω ∂P, X₀ ω ∈ ODE.nonnegOrthant (Fin 6) :=
     hX₀_pos.mono fun _ h ↦ ODE.mem_nonnegOrthant_iff.mpr fun i ↦ (h i).le
-  obtain ⟨X, hX, hX_orth, huniq⟩ := existsUnique_nonneg_isStrongSDESolution hp hK hX₀_meas hX₀_orth
-  have hcoord (i : Fin 6) : ∀ᵐ ω ∂(multiWienerMeasure (Fin 5)), ∀ t : ℝ≥0, 0 < X t ω i :=
-    coord_pos_of_isStrongSDESolution hp hK hX hX_orth i (hX₀_pos.mono fun _ h ↦ h i)
+  obtain ⟨X, hX, hX_orth, huniq⟩ :=
+    existsUnique_nonneg_isStrongSDESolution hB hcB hp hK hX₀_meas hX₀_orth
+  have hcoord (i : Fin 6) : ∀ᵐ ω ∂P, ∀ t : ℝ≥0, 0 < X t ω i :=
+    coord_pos_of_isStrongSDESolution hcB hp hK hX hX_orth i (hX₀_pos.mono fun _ h ↦ h i)
   exact ⟨X, hX, (ae_all_iff.mpr hcoord).mono fun _ h t i ↦ h i t, huniq⟩
 
 /-- Concrete strictly positive stochastic strong solution witness on `baselineRates`. -/
@@ -678,8 +682,10 @@ theorem existsUnique_pos_isStrongSDESolution_baselineRates :
   intro X₀
   have hX₀_pos : ∀ᵐ _ω ∂(multiWienerMeasure (Fin 5)), ∀ i : Fin 6, 0 < X₀ _ω i :=
     .of_forall fun _ i ↦ by fin_cases i <;> norm_num [X₀]
-  obtain ⟨X, hX, hXp, _⟩ := existsUnique_pos_isStrongSDESolution nonnegRates_baselineRates
-    baselineRates_K_pos stronglyMeasurable_const hX₀_pos
+  obtain ⟨X, hX, hXp, _⟩ := existsUnique_pos_isStrongSDESolution
+    (isFilteredIndepPreBrownian_multiWienerCoord (κ := Fin 5))
+    (fun k ↦ .of_forall (continuous_multiWienerCoord k))
+    nonnegRates_baselineRates baselineRates_K_pos stronglyMeasurable_const hX₀_pos
   exact ⟨X, hX, hXp⟩
 
 /-- Concrete strictly positive stochastic strong solution witness on `endemicRates`. -/
@@ -693,8 +699,10 @@ theorem existsUnique_pos_isStrongSDESolution_endemicRates :
   intro X₀
   have hX₀_pos : ∀ᵐ _ω ∂(multiWienerMeasure (Fin 5)), ∀ i : Fin 6, 0 < X₀ _ω i :=
     .of_forall fun _ i ↦ by fin_cases i <;> norm_num [X₀]
-  obtain ⟨X, hX, hXp, _⟩ := existsUnique_pos_isStrongSDESolution nonnegRates_endemicRates
-    endemicRates_K_pos stronglyMeasurable_const hX₀_pos
+  obtain ⟨X, hX, hXp, _⟩ := existsUnique_pos_isStrongSDESolution
+    (isFilteredIndepPreBrownian_multiWienerCoord (κ := Fin 5))
+    (fun k ↦ .of_forall (continuous_multiWienerCoord k))
+    nonnegRates_endemicRates endemicRates_K_pos stronglyMeasurable_const hX₀_pos
   exact ⟨X, hX, hXp⟩
 
 end Papers.arxiv_2512_15118

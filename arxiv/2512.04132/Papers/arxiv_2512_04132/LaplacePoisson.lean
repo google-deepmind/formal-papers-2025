@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bart Jacobs, "A Fresh Look at Bivariate
-   Binomial Distributions", arXiv:2512.04132, https://arxiv.org/abs/2512.04132, DOI:
+   Binomial Distributions", arXiv:2512.04132v4, https://arxiv.org/abs/2512.04132, DOI:
    https://doi.org/10.46298/entics.17042. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import TauCeti.Probability.Distributions.Poisson.Basic
 # Laplace's Rule of Succession for Binomial and Bivariate Binomial Channels with Poisson Priors
 
 Formalization of Section 5 (Equation (18) and Proposition 5.4) of Bart Jacobs, *A Fresh Look at
-Bivariate Binomial Distributions* (`arXiv:2512.04132`), under standard Lean axioms.
+Bivariate Binomial Distributions* (`arXiv:2512.04132v4`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -29,23 +29,23 @@ Bivariate Binomial Distributions* (`arXiv:2512.04132`), under standard Lean axio
   `PMF ℕ` wrapper for `ProbabilityTheory.poissonMeasure`, with expectation bridged to
   `TauCeti.Probability.integral_natCast_poissonMeasure`.
 - `bind_poissonPMF_binomialNatPMF`, `pmfDaggerAt_binomial_poisson`,
-  `validity_pmfDaggerAt_binomial_poisson`: Equation (18) (`PoissonLaplaceEqn`), showing that a
+  `validity_pmfDaggerAt_binomial_poisson`: Equation (18), showing that a
   binomial thinning of a Poisson prior pushes forward to `poissonPMF (r * lam)`, has shifted
   Poisson posterior `(poissonPMF ((1 - r) * lam)).map (· + n)`, and posterior mean
   `n + (1 - r) * lam`.
 - `pppTerm`, `hasSum_poisson_mul_bivBinomial`, `toReal_bind_poissonPMF_bivBinomialNatPMF`,
   `hasSum_poisson_mul_bivBinomial_mul_cast`, `validity_pmfDaggerAt_bivBinomialNatPMF_poisson`,
   `exists_bivBinomialNatPMF_poisson_nonvacuity`, `bind_poissonPMF_binomialNatPMF_ne_zero`,
-  `bind_poissonPMF_bivBinomialNatPMF_ne_zero_of_full_support`: Proposition 5.4
-  (`BivBinPoissonProp`), giving the exact pushforward sum, moment identity, posterior expectation
+  `bind_poissonPMF_bivBinomialNatPMF_ne_zero_of_full_support`: Proposition 5.4,
+  giving the exact pushforward sum, moment identity, posterior expectation
   for `n₁ ≤ n₂` under dagger positivity, and general full-support positivity / non-vacuity.
 
 ## Source correspondence
 
-- `bivariate-binomial.tex` (`arXiv:2512.04132`):
-  - `\label{PoissonLaplaceEqn}`: `bind_poissonPMF_binomialNatPMF`,
-    `pmfDaggerAt_binomial_poisson`, `validity_pmfDaggerAt_binomial_poisson`.
-  - `\label{BivBinPoissonProp}`: `pppTerm`, `hasSum_poisson_mul_bivBinomial`,
+- `bivariate-binomial.tex` (`arXiv:2512.04132v4`):
+  - Equation (18): `bind_poissonPMF_binomialNatPMF`, `pmfDaggerAt_binomial_poisson`,
+    `validity_pmfDaggerAt_binomial_poisson`.
+  - Proposition 5.4: `pppTerm`, `hasSum_poisson_mul_bivBinomial`,
     `toReal_bind_poissonPMF_bivBinomialNatPMF`, `hasSum_poisson_mul_bivBinomial_mul_cast`,
     `validity_pmfDaggerAt_bivBinomialNatPMF_poisson`,
     `exists_bivBinomialNatPMF_poisson_nonvacuity`.

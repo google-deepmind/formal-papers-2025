@@ -23,8 +23,8 @@ import Mathlib.Tactic.Ring
 # Abs-Normal Form of Piecewise-Affine Functions and Auxiliary Matrices
 
 This module defines the abs-normal form of piecewise-affine functions
-`f : (Fin n → ℝ) → (Fin m → ℝ)` and the transformed auxiliary matrices and vectors used for
-complementarity-based root-finding and optimization.
+`f : (Fin n → ℝ) → (Fin m → ℝ)` and the transformed auxiliary matrices and vectors used
+for complementarity-based root-finding and optimization.
 
 ## Main declarations
 
@@ -35,8 +35,8 @@ complementarity-based root-finding and optimization.
   solving `z = c + Z *ᵥ x + L *ᵥ |z|` for strictly lower triangular `L`, with uniqueness and
   polyhedral-chamber piecewise affineness (`isPiecewiseAffineOn_of_absNormalForm`).
 - `Papers.arxiv_2501_18503.AbsNormalForm`: structure encoding a piecewise-affine function
-  `f : (Fin n → ℝ) → (Fin m → ℝ)` in abs-normal form `(c, b, Z, L, J, Y)` with strictly lower
-  triangular `L`, together with canonical constructor `AbsNormalForm.ofMatrices`.
+  `f : (Fin n → ℝ) → (Fin m → ℝ)` in abs-normal form `(c, b, Z, L, J, Y)` with strictly
+  lower triangular `L`, together with canonical constructor `AbsNormalForm.ofMatrices`.
 - `Papers.arxiv_2501_18503.AbsNormalForm.tildeC`, `tildeB`, `tildeL`, `tildeY`, `tildeZ`,
   `tildeJ`, `checkC`, `checkS`: auxiliary transformed vectors and matrices, unit lower
   triangularity of `tildeL`, and complementarity elimination lemmas.
@@ -44,10 +44,11 @@ complementarity-based root-finding and optimization.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2501.18503v1`), Section 2.2 & Section 3:
-  - `\label{def:ANF}`, `\label{ass:ANF}`: `AbsNormalForm`, `AbsNormalForm.ofMatrices`,
-    `AbsNormalForm.z`, `isPiecewiseAffineOn_of_absNormalForm`.
-  - `\label{def:MandV}`: `AbsNormalForm.tildeC`, `AbsNormalForm.tildeB`, `AbsNormalForm.tildeL`,
-    `AbsNormalForm.tildeY`, `AbsNormalForm.tildeZ`, `AbsNormalForm.tildeJ`,
+  - Definition 2.1, Equation (1), and Assumption 2.1 (`main.tex:170-193,258-262`):
+    `AbsNormalForm`, `AbsNormalForm.ofMatrices`, `AbsNormalForm.z`,
+    `isPiecewiseAffineOn_of_absNormalForm`.
+  - Definition 3.1 (`main.tex:306-324`): `AbsNormalForm.tildeC`, `AbsNormalForm.tildeB`,
+    `AbsNormalForm.tildeL`, `AbsNormalForm.tildeY`, `AbsNormalForm.tildeZ`, `AbsNormalForm.tildeJ`,
     `AbsNormalForm.checkC`, `AbsNormalForm.checkS`, `AbsNormalForm.tildeL_isUnitLowerTriangular`.
 
 ## Formalization Notes
@@ -55,7 +56,7 @@ complementarity-based root-finding and optimization.
 None.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set
 
@@ -69,24 +70,25 @@ variable {s : ℕ} {R : Type*}
 
 /-- A square matrix `L : Matrix (Fin s) (Fin s) R` is **strictly lower triangular** if all entries
 on and above the main diagonal vanish (`L i j = 0` whenever `i ≤ j`). -/
-def IsStrictlyLowerTriangular [Zero R] (L : Matrix (Fin s) (Fin s) R) : Prop :=
+@[expose] def IsStrictlyLowerTriangular [Zero R] (L : Matrix (Fin s) (Fin s) R) : Prop :=
   ∀ i j : Fin s, i ≤ j → L i j = 0
 
 /-- Definitional expansion of `IsStrictlyLowerTriangular`. -/
 theorem isStrictlyLowerTriangular_def [Zero R] (L : Matrix (Fin s) (Fin s) R) :
-    IsStrictlyLowerTriangular L ↔ ∀ i j : Fin s, i ≤ j → L i j = 0 :=
-  Iff.rfl
+    IsStrictlyLowerTriangular L ↔ ∀ i j : Fin s, i ≤ j → L i j = 0 := by
+  exact Iff.rfl
 
 /-- Logical equivalence unfolding `IsStrictlyLowerTriangular`. -/
 @[simp, grind =]
 theorem isStrictlyLowerTriangular_iff [Zero R] {L : Matrix (Fin s) (Fin s) R} :
-    IsStrictlyLowerTriangular L ↔ ∀ i j : Fin s, i ≤ j → L i j = 0 :=
-  Iff.rfl
+    IsStrictlyLowerTriangular L ↔ ∀ i j : Fin s, i ≤ j → L i j = 0 := by
+  exact Iff.rfl
 
 /-- The zero matrix is strictly lower triangular. -/
 theorem isStrictlyLowerTriangular_zero [Zero R] :
-    IsStrictlyLowerTriangular (0 : Matrix (Fin s) (Fin s) R) :=
-  fun _ _ _ ↦ rfl
+    IsStrictlyLowerTriangular (0 : Matrix (Fin s) (Fin s) R) := by
+  intro _ _ _
+  rfl
 
 /-- If `L` is strictly lower triangular, then `1 - L` is unit lower triangular. -/
 theorem IsStrictlyLowerTriangular.one_sub_isUnitLowerTriangular [Ring R]
@@ -152,11 +154,15 @@ theorem evalSwitchingAux_of_lt {n s : ℕ} (c : Fin s → ℝ) (Z : Matrix (Fin 
         ∑ j : Fin s, if j.1 < k then L ⟨k, hk⟩ j * |evalSwitchingAux c Z L x j.1| else 0 := by
   rw [evalSwitchingAux, dite_eq_left]
 
-/-- The unique switching vector `z(x) : Fin s → ℝ` solving `z = c + Z *ᵥ x + L *ᵥ |z|` when `L`
-is strictly lower triangular. -/
+/-- The unique switching vector `z(x) : Fin s → ℝ` solving `z = c + Z *ᵥ x + L *ᵥ |z|`
+when `L` is strictly lower triangular. -/
 def evalSwitching {n s : ℕ} (c : Fin s → ℝ) (Z : Matrix (Fin s) (Fin n) ℝ)
     (L : Matrix (Fin s) (Fin s) ℝ) (x : Fin n → ℝ) : Fin s → ℝ :=
   fun i ↦ evalSwitchingAux c Z L x i.1
+
+theorem evalSwitching_def {n s : ℕ} (c : Fin s → ℝ) (Z : Matrix (Fin s) (Fin n) ℝ)
+    (L : Matrix (Fin s) (Fin s) ℝ) (x : Fin n → ℝ) :
+    evalSwitching c Z L x = fun i ↦ evalSwitchingAux c Z L x i.1 := by rfl
 
 /-- When `L` is strictly lower triangular, `evalSwitching c Z L x` satisfies the fixed-point
 equation `z = c + Z *ᵥ x + L *ᵥ |z|`. -/
@@ -199,6 +205,9 @@ theorem evalSwitching_unique {n s : ℕ} {c : Fin s → ℝ} {Z : Matrix (Fin s)
 def signVec {s : ℕ} (σ : Fin s → Bool) : Fin s → ℝ :=
   fun i ↦ if σ i then 1 else -1
 
+theorem signVec_def {s : ℕ} (σ : Fin s → Bool) :
+    signVec σ = fun i ↦ if σ i then 1 else -1 := by rfl
+
 @[simp]
 theorem signVec_true {s : ℕ} {σ : Fin s → Bool} {i : Fin s} (h : σ i = true) :
     signVec σ i = 1 := by
@@ -216,7 +225,8 @@ theorem abs_eq_signVec_mul {s : ℕ} {σ : Fin s → Bool} {v : Fin s → ℝ} {
   · exact abs_of_nonpos (neg_nonneg.mp h)
   · exact abs_of_nonneg h
 
-/-- Continuous affine map `(Fin n → ℝ) →ᴬ[ℝ] (Fin m → ℝ)` induced by `x ↦ M *ᵥ x + v`. -/
+/-- Continuous affine map `(Fin n → ℝ) →ᴬ[ℝ] (Fin m → ℝ)` induced by `x ↦ M *ᵥ x + v`.
+-/
 noncomputable def matrixContinuousAffineMap {n m : ℕ} (M : Matrix (Fin m) (Fin n) ℝ)
     (v : Fin m → ℝ) : (Fin n → ℝ) →ᴬ[ℝ] (Fin m → ℝ) :=
   (Matrix.mulVecLin M).toContinuousLinearMap.toContinuousAffineMap +
@@ -225,7 +235,7 @@ noncomputable def matrixContinuousAffineMap {n m : ℕ} (M : Matrix (Fin m) (Fin
 @[simp]
 theorem matrixContinuousAffineMap_apply {n m : ℕ} (M : Matrix (Fin m) (Fin n) ℝ)
     (v : Fin m → ℝ) (x : Fin n → ℝ) :
-    matrixContinuousAffineMap M v x = M *ᵥ x + v :=
+    matrixContinuousAffineMap M v x = M *ᵥ x + v := by
   rfl
 
 /-- Any function `f(x) = b + J *ᵥ x + Y *ᵥ |evalSwitching c Z L x|` with strictly lower
@@ -297,7 +307,8 @@ theorem isPiecewiseAffineOn_of_absNormalForm {n m s : ℕ} (c : Fin s → ℝ) (
         _ = c + Z *ᵥ x := add_sub_cancel_right _ _
     have hz_eq : evalSwitching c Z L x = M σ *ᵥ x + d σ := by
       calc evalSwitching c Z L x
-          = (invA σ * (1 - L * D σ)) *ᵥ evalSwitching c Z L x := by rw [hinv_mul, Matrix.one_mulVec]
+          = (invA σ * (1 - L * D σ)) *ᵥ evalSwitching c Z L x := by
+              rw [hinv_mul, Matrix.one_mulVec]
         _ = invA σ *ᵥ ((1 - L * D σ) *ᵥ evalSwitching c Z L x) :=
               (Matrix.mulVec_mulVec _ _ _).symm
         _ = invA σ *ᵥ (c + Z *ᵥ x) := by rw [hz_lin]
@@ -336,10 +347,10 @@ end SwitchingEvaluation
 section AbsNormalFormDefs
 
 /-- An **abs-normal form** representing a continuous piecewise-affine function
-`f : (Fin n → ℝ) → (Fin m → ℝ)` by vectors `c : Fin s → ℝ`, `b : Fin m → ℝ` and matrices
-`Z : Matrix (Fin s) (Fin n) ℝ`, `L : Matrix (Fin s) (Fin s) ℝ` (strictly lower triangular),
-`J : Matrix (Fin m) (Fin n) ℝ`, and `Y : Matrix (Fin m) (Fin s) ℝ` such that for every
-`x : Fin n → ℝ`, there exists a unique switching vector `z : Fin s → ℝ` satisfying
+`f : (Fin n → ℝ) → (Fin m → ℝ)` by vectors `c : Fin s → ℝ`, `b : Fin m → ℝ` and
+matrices `Z : Matrix (Fin s) (Fin n) ℝ`, `L : Matrix (Fin s) (Fin s) ℝ` (strictly lower
+triangular), `J : Matrix (Fin m) (Fin n) ℝ`, and `Y : Matrix (Fin m) (Fin s) ℝ` such that for
+every `x : Fin n → ℝ`, there exists a unique switching vector `z : Fin s → ℝ` satisfying
 `z = c + Z *ᵥ x + L *ᵥ |z|` and `f x = b + J *ᵥ x + Y *ᵥ |z|`. -/
 structure AbsNormalForm (n m s : ℕ) where
   /-- The represented piecewise-affine mapping `(Fin n → ℝ) → (Fin m → ℝ)`. -/
@@ -367,7 +378,7 @@ structure AbsNormalForm (n m s : ℕ) where
 
 /-- Construct an `AbsNormalForm` directly from its six defining vectors and matrices
 `(c, b, Z, L, J, Y)` and a proof that `L` is strictly lower triangular. -/
-def AbsNormalForm.ofMatrices {n m s : ℕ} (c : Fin s → ℝ) (b : Fin m → ℝ)
+@[expose] def AbsNormalForm.ofMatrices {n m s : ℕ} (c : Fin s → ℝ) (b : Fin m → ℝ)
     (Z : Matrix (Fin s) (Fin n) ℝ) (L : Matrix (Fin s) (Fin s) ℝ)
     (J : Matrix (Fin m) (Fin n) ℝ) (Y : Matrix (Fin m) (Fin s) ℝ)
     (hL : IsStrictlyLowerTriangular L) : AbsNormalForm n m s where
@@ -416,53 +427,54 @@ theorem f_eq (x : Fin n → ℝ) :
 noncomputable def tildeC : Fin s → ℝ :=
   (1 - A.L)⁻¹ *ᵥ A.c
 
-theorem tildeC_def : A.tildeC = (1 - A.L)⁻¹ *ᵥ A.c := rfl
+theorem tildeC_def : A.tildeC = (1 - A.L)⁻¹ *ᵥ A.c := by rfl
 
 /-- Auxiliary vector `b̃ := b + Y c̃`. -/
 noncomputable def tildeB : Fin m → ℝ :=
   A.b + A.Y *ᵥ A.tildeC
 
-theorem tildeB_def : A.tildeB = A.b + A.Y *ᵥ A.tildeC := rfl
+theorem tildeB_def : A.tildeB = A.b + A.Y *ᵥ A.tildeC := by rfl
 
 /-- Auxiliary matrix `L̃ := (I - L)⁻¹ (I + L)`. -/
 noncomputable def tildeL : Matrix (Fin s) (Fin s) ℝ :=
   (1 - A.L)⁻¹ * (1 + A.L)
 
-theorem tildeL_def : A.tildeL = (1 - A.L)⁻¹ * (1 + A.L) := rfl
+theorem tildeL_def : A.tildeL = (1 - A.L)⁻¹ * (1 + A.L) := by rfl
 
 /-- Auxiliary matrix `Ỹ := Y (I + L̃)`. -/
 noncomputable def tildeY : Matrix (Fin m) (Fin s) ℝ :=
   A.Y * (1 + A.tildeL)
 
-theorem tildeY_def : A.tildeY = A.Y * (1 + A.tildeL) := rfl
+theorem tildeY_def : A.tildeY = A.Y * (1 + A.tildeL) := by rfl
 
 /-- Auxiliary matrix `Z̃ := (I - L)⁻¹ Z`. -/
 noncomputable def tildeZ : Matrix (Fin s) (Fin n) ℝ :=
   (1 - A.L)⁻¹ * A.Z
 
-theorem tildeZ_def : A.tildeZ = (1 - A.L)⁻¹ * A.Z := rfl
+theorem tildeZ_def : A.tildeZ = (1 - A.L)⁻¹ * A.Z := by rfl
 
 /-- Auxiliary matrix `J̃ := J + Y Z̃`. -/
 noncomputable def tildeJ : Matrix (Fin m) (Fin n) ℝ :=
   A.J + A.Y * A.tildeZ
 
-theorem tildeJ_def : A.tildeJ = A.J + A.Y * A.tildeZ := rfl
+theorem tildeJ_def : A.tildeJ = A.J + A.Y * A.tildeZ := by rfl
 
 /-- Auxiliary vector `č := c̃ - Z̃ J̃⁻¹ b̃` for square `m = n` systems. -/
 noncomputable def checkC (A : AbsNormalForm n n s) : Fin s → ℝ :=
   A.tildeC - A.tildeZ *ᵥ (A.tildeJ⁻¹ *ᵥ A.tildeB)
 
 theorem checkC_def (A : AbsNormalForm n n s) :
-    A.checkC = A.tildeC - A.tildeZ *ᵥ (A.tildeJ⁻¹ *ᵥ A.tildeB) := rfl
+    A.checkC = A.tildeC - A.tildeZ *ᵥ (A.tildeJ⁻¹ *ᵥ A.tildeB) := by rfl
 
 /-- Auxiliary matrix `Š := L̃ - Z̃ J̃⁻¹ Ỹ` for square `m = n` systems. -/
 noncomputable def checkS (A : AbsNormalForm n n s) : Matrix (Fin s) (Fin s) ℝ :=
   A.tildeL - A.tildeZ * A.tildeJ⁻¹ * A.tildeY
 
 theorem checkS_def (A : AbsNormalForm n n s) :
-    A.checkS = A.tildeL - A.tildeZ * A.tildeJ⁻¹ * A.tildeY := rfl
+    A.checkS = A.tildeL - A.tildeZ * A.tildeJ⁻¹ * A.tildeY := by rfl
 
-/-- Since `L` is strictly lower triangular, `L̃ = (I - L)⁻¹ (I + L)` is unit lower triangular. -/
+/-- Since `L` is strictly lower triangular, `L̃ = (I - L)⁻¹ (I + L)` is unit lower triangular.
+-/
 theorem tildeL_isUnitLowerTriangular : A.tildeL.IsUnitLowerTriangular :=
   A.strictLower_L.one_sub_isUnitLowerTriangular.inv.mul
     A.strictLower_L.one_add_isUnitLowerTriangular
@@ -558,8 +570,8 @@ theorem u_eq_tilde_iff (x : Fin n → ℝ) (u w : Fin s → ℝ) :
       _ = A.c + A.Z *ᵥ x + (1 + A.L) *ᵥ w := by
             rw [hmul_inv, Matrix.one_mul, Matrix.one_mul, Matrix.one_mulVec]
 
-/-- Substitution identity: when `u = c̃ + Z̃ *ᵥ x + L̃ *ᵥ w`, the output expression simplifies to
-`b + J *ᵥ x + Y *ᵥ (u + w) = b̃ + J̃ *ᵥ x + Ỹ *ᵥ w`. -/
+/-- Substitution identity: when `u = c̃ + Z̃ *ᵥ x + L̃ *ᵥ w`, the output expression simplifies
+to `b + J *ᵥ x + Y *ᵥ (u + w) = b̃ + J̃ *ᵥ x + Ỹ *ᵥ w`. -/
 theorem f_eq_tilde_of_u_eq {x : Fin n → ℝ} {u w : Fin s → ℝ}
     (hu : u = A.tildeC + A.tildeZ *ᵥ x + A.tildeL *ᵥ w) :
     A.b + A.J *ᵥ x + A.Y *ᵥ (u + w) = A.tildeB + A.tildeJ *ᵥ x + A.tildeY *ᵥ w := by
@@ -569,7 +581,8 @@ theorem f_eq_tilde_of_u_eq {x : Fin n → ℝ} {u w : Fin s → ℝ}
   abel
 
 /-- Every `x : Fin n → ℝ` admits a unique complementarity vector `w : Fin s → ℝ` solving
-`0 ≤ w ⊥ c̃ + Z̃ *ᵥ x + L̃ *ᵥ w ≥ 0`, and for this `w`, `A.f x = b̃ + J̃ *ᵥ x + Ỹ *ᵥ w`. -/
+`0 ≤ w ⊥ c̃ + Z̃ *ᵥ x + L̃ *ᵥ w ≥ 0`, and for this `w`,
+`A.f x = b̃ + J̃ *ᵥ x + Ỹ *ᵥ w`. -/
 theorem exists_unique_w_newMLCP (x : Fin n → ℝ) :
     ∃! w : Fin s → ℝ,
       Complementarity.IsNCPSolution (fun v ↦ A.tildeC + A.tildeZ *ᵥ x + A.tildeL *ᵥ v) w ∧
@@ -584,7 +597,8 @@ theorem exists_unique_w_newMLCP (x : Fin n → ℝ) :
   have hu₀_eq : u₀ = A.tildeC + A.tildeZ *ᵥ x + A.tildeL *ᵥ w₀ :=
     (A.u_eq_tilde_iff x u₀ w₀).mp hz₀_eq
   have hncp_w₀ :
-      Complementarity.IsNCPSolution (fun v ↦ A.tildeC + A.tildeZ *ᵥ x + A.tildeL *ᵥ v) w₀ := by
+      Complementarity.IsNCPSolution
+        (fun v ↦ A.tildeC + A.tildeZ *ᵥ x + A.tildeL *ᵥ v) w₀ := by
     rw [Complementarity.isNCPSolution_iff] at hncp₀ ⊢
     simpa only [← hu₀_eq] using hncp₀
   have hf_w₀ : A.f x = A.tildeB + A.tildeJ *ᵥ x + A.tildeY *ᵥ w₀ := by

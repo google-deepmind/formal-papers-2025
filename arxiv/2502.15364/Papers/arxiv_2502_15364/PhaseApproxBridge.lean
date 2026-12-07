@@ -16,6 +16,7 @@ public import Papers.arxiv_2502_15364.TorusEulerL2
 public import Papers.arxiv_2502_15364.CurveErgodic
 public import Papers.arxiv_2502_15364.VoroninDenseness
 
+import Papers.arxiv_2502_15364.DiscLogarithm
 import Mathlib.MeasureTheory.Function.Floor
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.Pi
@@ -41,7 +42,7 @@ $[T, T + H(T)]$ of Lebesgue measure at least $\frac{1}{2} \delta^{|M|} H(T)$.
 
 ## Main declarations
 
-* `Papers.«arxiv-2502.15364».exists_phaseAlignSet_log_approx_subset`
+* `Papers.arxiv_2502_15364.exists_phaseAlignSet_log_approx_subset`
 -/
 
 public section

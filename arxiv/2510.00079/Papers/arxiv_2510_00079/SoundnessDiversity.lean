@@ -211,9 +211,6 @@ section GammaCoverageFamily
 
 open PaperLib.InformationTheory
 
-set_option linter.unusedFintypeInType false
-set_option linter.unusedSectionVars false
-
 variable {ι Ω : Type*} [MeasurableSpace Ω] {T : ι → ℕ} {V : ι → Type*}
   [∀ i, Fintype (V i)] [∀ i, MeasurableSpace (V i)]
 

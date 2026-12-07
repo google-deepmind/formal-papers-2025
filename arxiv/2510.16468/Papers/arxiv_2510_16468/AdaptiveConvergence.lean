@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. A. Vyguzov, F. S. Stonyakin,
-   "Frank-Wolfe Algorithms for (L0, L1)-smooth functions", arXiv:2510.16468,
+   "Frank-Wolfe Algorithms for (L0, L1)-smooth functions", arXiv:2510.16468 (v5),
    https://arxiv.org/abs/2510.16468, DOI: https://doi.org/10.23952/jnva.10.2026.3.05. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -14,43 +14,44 @@ module
 public import PaperLib.Optimization.FirstOrder.ProximalGradient
 public import Papers.arxiv_2510_16468.Adaptive
 public import Papers.arxiv_2510_16468.AdaptiveSteps
-public import Papers.arxiv_2510_16468.Geometry
-public import Papers.arxiv_2510_16468.Smoothness
 public import Papers.arxiv_2510_16468.StronglyConvexSet
+
+import Papers.arxiv_2510_16468.Geometry
+import Papers.arxiv_2510_16468.Smoothness
 
 /-!
 # Adaptive $(L_0, L_1)$-Frank–Wolfe Descent Lemma and Linear Convergence Rates
 
 Formalization of the adaptive one-step descent inequality, adaptive gradient-regime counters,
 running parameter maxima, and repaired linear convergence corollaries on strongly convex sets
-and under the Polyak–Łojasiewicz condition from Section 3 of A. A. Vyguzov and F. S. Stonyakin,
-*Frank-Wolfe Algorithms for $(L_0, L_1)$-smooth functions* (`arXiv:2510.16468`, compiled source
+and under the Polyak–Łojasiewicz condition from Section 4 of A. A. Vyguzov and F. S. Stonyakin,
+*Frank-Wolfe Algorithms for $(L_0, L_1)$-smooth functions* (`arXiv:2510.16468v5`, compiled source
 `FW_L0,L1.tex`), on general real Hilbert spaces `E`.
 
 ## Main declarations
 
 - **Adaptive one-step descent inequality**:
-  `Papers.«arxiv-2510.16468».IsAdaptL0L1FWTraj.descent_le`.
+  `Papers.arxiv_2510_16468.IsAdaptL0L1FWTraj.descent_le`.
 - **Adaptive regime counters and running parameter maxima**:
-  `Papers.«arxiv-2510.16468».adaptLargeGradCount` (`_def`, `_zero`, `_succ`),
-  `Papers.«arxiv-2510.16468».adaptSmallGradCount` (`_def`, `_zero`, `_succ`),
-  `Papers.«arxiv-2510.16468».L₀RunMax` (`_def`),
-  `Papers.«arxiv-2510.16468».L₁RunMax` (`_def`).
+  `Papers.arxiv_2510_16468.adaptLargeGradCount` (`_def`, `_zero`, `_succ`),
+  `Papers.arxiv_2510_16468.adaptSmallGradCount` (`_def`, `_zero`, `_succ`),
+  `Papers.arxiv_2510_16468.L₀RunMax` (`_def`),
+  `Papers.arxiv_2510_16468.L₁RunMax` (`_def`).
 - **Repaired adaptive linear convergence rates**:
-  `Papers.«arxiv-2510.16468».IsAdaptL0L1FWTraj.linear_rate_of_isStronglyConvexSet`,
-  `Papers.«arxiv-2510.16468».IsAdaptL0L1FWTraj.linear_rate_of_isPolyakLojasiewicz`.
+  `Papers.arxiv_2510_16468.IsAdaptL0L1FWTraj.linear_rate_of_isStronglyConvexSet`,
+  `Papers.arxiv_2510_16468.IsAdaptL0L1FWTraj.linear_rate_of_isPolyakLojasiewicz`.
 
 ## Source correspondence
 
 Read against `FW_L0,L1.tex` (`arXiv:2510.16468v5`):
 
-- Section 4, `\label{lemma:descent_lemma_adapt}`:
-  `Papers.«arxiv-2510.16468».IsAdaptL0L1FWTraj.descent_le` (stated in the source for `k ≥ 1`, and
+- Section 4, Lemma 4 (`FW_L0,L1.tex`, lines 627–637):
+  `Papers.arxiv_2510_16468.IsAdaptL0L1FWTraj.descent_le` (stated in the source for `k ≥ 1`, and
   proved here for all `k : ℕ`).
-- Section 4, Corollary 1:
-  `Papers.«arxiv-2510.16468».IsAdaptL0L1FWTraj.linear_rate_of_isStronglyConvexSet`.
-- Section 4, Corollary 2:
-  `Papers.«arxiv-2510.16468».IsAdaptL0L1FWTraj.linear_rate_of_isPolyakLojasiewicz`.
+- Section 4, Corollary 1 (`FW_L0,L1.tex`, lines 640–648):
+  `Papers.arxiv_2510_16468.IsAdaptL0L1FWTraj.linear_rate_of_isStronglyConvexSet`.
+- Section 4, Corollary 2 (`FW_L0,L1.tex`, lines 651–660):
+  `Papers.arxiv_2510_16468.IsAdaptL0L1FWTraj.linear_rate_of_isPolyakLojasiewicz`.
   In `FW_L0,L1.tex` (v5), Corollaries 1 and 2 use `max {1 / 2, ...}` contraction bases, while
   classifying iterations into `T` and `K` using the true smoothness parameters `(L₀, L₁)` and
   evaluating the rate in terms of the adaptive running maxima `(L₀RunMax, L₁RunMax)`. Since the
@@ -74,20 +75,18 @@ section DescentAndRates
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
 
 /-- **Adaptive descent inequality**: along an adaptive `(L₀, L₁)`-Frank–Wolfe trajectory on a
-convex set `Q` (`1 ≤ rho`, `0 < L₀₀ ≤ L₀Max`, `0 < L₁₀ ≤ L₁Max`), every iteration `k` satisfies
+convex set `Q` (`1 ≤ rho`, `0 < L₀₀`, `0 < L₁₀`), every iteration `k` satisfies
 `f (x (k + 1)) - f (x k) ≤ (⟪gradient f (x k), s k - x k⟫_ℝ / 2) *
   adaptStepSize f (L₀Out k) (L₁Out k) (x k) (s k)`. -/
-theorem IsAdaptL0L1FWTraj.descent_le {Q : Set E} {f : E → ℝ} {rho L₀Max L₁Max L₀₀ L₁₀ : ℝ}
+theorem IsAdaptL0L1FWTraj.descent_le {Q : Set E} {f : E → ℝ} {rho L₀₀ L₁₀ : ℝ}
     {x s : ℕ → E} {L₀In L₁In L₀Out L₁Out : ℕ → ℝ} {nChecks : ℕ → ℕ} {togIn : ℕ → Bool}
-    (htraj :
-      IsAdaptL0L1FWTraj Q f rho L₀Max L₁Max L₀₀ L₁₀ x s L₀In L₁In L₀Out L₁Out nChecks togIn)
-    (hQ : Convex ℝ Q) (hrho : 1 ≤ rho) (hL₀₀ : 0 < L₀₀) (hL₀Max : L₀₀ ≤ L₀Max)
-    (hL₁₀ : 0 < L₁₀) (hL₁Max : L₁₀ ≤ L₁Max) (k : ℕ) :
+    (htraj : IsAdaptL0L1FWTraj Q f rho L₀₀ L₁₀ x s L₀In L₁In L₀Out L₁Out nChecks togIn)
+    (hQ : Convex ℝ Q) (hrho : 1 ≤ rho) (hL₀₀ : 0 < L₀₀) (hL₁₀ : 0 < L₁₀) (k : ℕ) :
     f (x (k + 1)) - f (x k) ≤
       (⟪gradient f (x k), s k - x k⟫_ℝ / 2) *
         adaptStepSize f (L₀Out k) (L₁Out k) (x k) (s k) := by
-  have hxk := htraj.mem hQ hrho hL₀₀ hL₀Max hL₁₀ hL₁Max k
-  have hb := htraj.nonneg_bounds_in_out hrho hL₀₀.le hL₀Max hL₁₀.le hL₁Max k
+  have hxk := htraj.mem hQ hrho hL₀₀ hL₁₀ k
+  have hb := htraj.nonneg_bounds_in_out hrho hL₀₀.le hL₁₀.le k
   have hlmo := htraj.isLMO k
   obtain ⟨t, _, hpass, _, hL₀eq, hL₁eq, _, _, _, hx_next⟩ := htraj.step_spec k
   rw [← hL₀eq, ← hL₁eq, adaptCheckPasses_iff] at hpass
@@ -95,8 +94,8 @@ theorem IsAdaptL0L1FWTraj.descent_le {Q : Set E} {f : E → ℝ} {rho L₀Max L�
   set α := adaptStepSize f (L₀Out k) (L₁Out k) (x k) (s k)
   have hinner : ⟪gradient f (x k), s k - x k⟫_ℝ ≤ 0 := by
     rw [inner_sub_right]; linarith [hlmo (x k) hxk]
-  have hα_nn := adaptStepSize_nonneg_of_inner_nonpos hb.2.2.2.2.1 hb.2.2.2.2.2.2.1 hinner
-  have hm := adaptStepSize_mul_denom_le_neg_inner hb.2.2.2.2.1 hb.2.2.2.2.2.2.1 hinner
+  have hα_nn := adaptStepSize_nonneg_of_inner_nonpos hb.2.2.1 hb.2.2.2 hinner
+  have hm := adaptStepSize_mul_denom_le_neg_inner hb.2.2.1 hb.2.2.2 hinner
   have hmul := mul_le_mul_of_nonneg_left hm (div_nonneg hα_nn zero_le_two)
   rw [show (α / 2) * (α * ((L₀Out k + L₁Out k * ‖gradient f (x k)‖) *
       ‖s k - x k‖ ^ 2 * Real.exp 1)) =
@@ -163,7 +162,7 @@ noncomputable def L₀RunMax (L₀Out : ℕ → ℝ) (n : ℕ) : ℝ :=
   if hn : n = 0 then L₀Out 0 else (Finset.range n).sup' (Finset.nonempty_range_iff.2 hn) L₀Out
 
 /-- Definitional unfolding of `L₀RunMax`. -/
-@[simp, grind =]
+@[grind =]
 theorem L₀RunMax_def (L₀Out : ℕ → ℝ) (n : ℕ) :
     L₀RunMax L₀Out n = if hn : n = 0 then L₀Out 0
       else (Finset.range n).sup' (Finset.nonempty_range_iff.2 hn) L₀Out := by rfl
@@ -173,7 +172,7 @@ noncomputable def L₁RunMax (L₁Out : ℕ → ℝ) (n : ℕ) : ℝ :=
   if hn : n = 0 then L₁Out 0 else (Finset.range n).sup' (Finset.nonempty_range_iff.2 hn) L₁Out
 
 /-- Definitional unfolding of `L₁RunMax`. -/
-@[simp, grind =]
+@[grind =]
 theorem L₁RunMax_def (L₁Out : ℕ → ℝ) (n : ℕ) :
     L₁RunMax L₁Out n = if hn : n = 0 then L₁Out 0
       else (Finset.range n).sup' (Finset.nonempty_range_iff.2 hn) L₁Out := by rfl
@@ -246,23 +245,21 @@ private theorem linear_rate_induction {f : E → ℝ} {x : ℕ → E} {L₀Out L
 
 section RateTheorems
 
-variable {Q : Set E} {f : E → ℝ} {rho L₀Max L₁Max L₀₀ L₁₀ : ℝ} {x s : ℕ → E}
+variable {Q : Set E} {f : E → ℝ} {rho L₀₀ L₁₀ : ℝ} {x s : ℕ → E}
   {L₀In L₁In L₀Out L₁Out : ℕ → ℝ} {nChecks : ℕ → ℕ} {togIn : ℕ → Bool}
 
 /-- **Repaired adaptive linear convergence rate on strongly convex sets**:
 under `Convex ℝ Q`, `IsStronglyConvexSet Q lam`, `ConvexOn ℝ Q f`, `xStar ∈ Q`,
-`IsMinOn f Q xStar`, `0 < c`, `∀ i < n, c ≤ ‖gradient f (x i)‖`, `1 < rho`, `0 < L₀₀ ≤ L₀Max`,
-and `0 < L₁₀ ≤ L₁Max`, using `max (1 / 2) ...` and the adaptive regime counts
-`adaptLargeGradCount` / `adaptSmallGradCount` with running maximums `L₀RunMax` / `L₁RunMax`. -/
+`IsMinOn f Q xStar`, `0 < c`, `∀ i < n, c ≤ ‖gradient f (x i)‖`, `1 < rho`, `0 < L₀₀`, and
+`0 < L₁₀`, using `max (1 / 2) ...` and the adaptive regime counts `adaptLargeGradCount` /
+`adaptSmallGradCount` with running maximums `L₀RunMax` / `L₁RunMax`. -/
 theorem IsAdaptL0L1FWTraj.linear_rate_of_isStronglyConvexSet {lam c : ℝ} {xStar : E} {n : ℕ}
-    (htraj :
-      IsAdaptL0L1FWTraj Q f rho L₀Max L₁Max L₀₀ L₁₀ x s L₀In L₁In L₀Out L₁Out nChecks togIn)
+    (htraj : IsAdaptL0L1FWTraj Q f rho L₀₀ L₁₀ x s L₀In L₁In L₀Out L₁Out nChecks togIn)
     (hQ : Convex ℝ Q) (hQ_sc : IsStronglyConvexSet Q lam)
     (hf_conv : ConvexOn ℝ Q f) (hf_diff : ∀ i < n, DifferentiableAt ℝ f (x i))
     (hxStar : xStar ∈ Q) (hmin : IsMinOn f Q xStar)
     (hc : 0 < c) (hgrad_lb : ∀ i < n, c ≤ ‖gradient f (x i)‖)
-    (hrho : 1 < rho) (hL₀₀ : 0 < L₀₀) (hL₀Max : L₀₀ ≤ L₀Max)
-    (hL₁₀ : 0 < L₁₀) (hL₁Max : L₁₀ ≤ L₁Max) :
+    (hrho : 1 < rho) (hL₀₀ : 0 < L₀₀) (hL₁₀ : 0 < L₁₀) :
     f (x n) - f xStar ≤
       (f (x 0) - f xStar) *
         (max (1 / 2) (1 - lam / (2 * Real.exp 1 * L₁RunMax L₁Out n))) ^
@@ -270,20 +267,20 @@ theorem IsAdaptL0L1FWTraj.linear_rate_of_isStronglyConvexSet {lam c : ℝ} {xSta
         (max (1 / 2) (1 - lam * c / (2 * Real.exp 1 * L₀RunMax L₀Out n))) ^
           adaptSmallGradCount f x L₀Out L₁Out n := by
   set M₁ := L₁RunMax L₁Out n; set M₀ := L₀RunMax L₀Out n
-  have hM₁ : 0 < M₁ := pos_runMax (htraj.pos_L₁Out hrho hL₀₀ hL₀Max hL₁₀ hL₁Max) n
-  have hM₀ : 0 < M₀ := pos_runMax (htraj.pos_L₀Out hrho hL₀₀ hL₀Max hL₁₀ hL₁Max) n
+  have hM₁ : 0 < M₁ := pos_runMax (htraj.pos_L₁Out hrho hL₀₀ hL₁₀) n
+  have hM₀ : 0 < M₀ := pos_runMax (htraj.pos_L₀Out hrho hL₀₀ hL₁₀) n
   refine linear_rate_induction (le_trans (by norm_num) (le_max_left _ _))
     (le_trans (by norm_num) (le_max_left _ _)) n (fun i hi ↦ ?_) n le_rfl
-  have hxi := htraj.mem hQ hrho.le hL₀₀ hL₀Max hL₁₀ hL₁Max i
+  have hxi := htraj.mem hQ hrho.le hL₀₀ hL₁₀ i
   have hsi := htraj.s_mem i; have hlmo := htraj.isLMO i
-  have hb := htraj.pos_bounds_in_out hrho hL₀₀ hL₀Max hL₁₀ hL₁Max i
-  have hL₀_pos := hb.2.2.2.2.1; have hL₁_pos := hb.2.2.2.2.2.2.1
+  have hb := htraj.pos_bounds_in_out hrho hL₀₀ hL₁₀ i
+  have hL₀_pos := hb.2.2.1; have hL₁_pos := hb.2.2.2
   have hL₀_le : L₀Out i ≤ M₀ := le_runMax hi; have hL₁_le : L₁Out i ≤ M₁ := le_runMax hi
   have hchain := frankWolfeGapGrad_chain_of_isMinOn hf_conv (hf_diff i hi) hxi hxStar hmin
     (bddAbove_frankWolfeGapGrad_of_isLMO hlmo)
   rw [frankWolfeGapGrad_eq_neg_inner_of_isLMO hsi hlmo] at hchain
   have hgap := hchain.2.1.trans hchain.2.2; have hfx_nn := hchain.1
-  have hdesc := htraj.descent_le hQ hrho.le hL₀₀ hL₀Max hL₁₀ hL₁Max i
+  have hdesc := htraj.descent_le hQ hrho.le hL₀₀ hL₁₀ i
   obtain ⟨_, _, _, _, _, _, _, _, _, hx_next⟩ := htraj.step_spec i
   rcases (adaptStepSize_le_one f (L₀Out i) (L₁Out i) (x i) (s i)).eq_or_lt with hα1 | hα_lt
   · exact adapt_unit_half_le hfx_nn hgap hdesc hα1
@@ -325,18 +322,16 @@ theorem IsAdaptL0L1FWTraj.linear_rate_of_isStronglyConvexSet {lam c : ℝ} {xSta
 
 /-- **Repaired adaptive linear convergence rate under Polyak–Łojasiewicz and interior ball**:
 under `Convex ℝ Q`, `Bornology.IsBounded Q`, `0 < r`, `Metric.ball xStar r ⊆ Q`, `ConvexOn ℝ Q f`,
-`TauCeti.IsPolyakLojasiewicz μ (f xStar) f (gradient f)`, `1 < rho`, `0 < L₀₀ ≤ L₀Max`, and
-`0 < L₁₀ ≤ L₁Max`, using `max (1 / 2) ...` and the adaptive regime counts `adaptLargeGradCount` /
+`TauCeti.IsPolyakLojasiewicz μ (f xStar) f (gradient f)`, `1 < rho`, `0 < L₀₀`, and `0 < L₁₀`,
+using `max (1 / 2) ...` and the adaptive regime counts `adaptLargeGradCount` /
 `adaptSmallGradCount` with running maximums `L₀RunMax` / `L₁RunMax`. -/
 theorem IsAdaptL0L1FWTraj.linear_rate_of_isPolyakLojasiewicz {r μ : ℝ} {xStar : E} {n : ℕ}
-    (htraj :
-      IsAdaptL0L1FWTraj Q f rho L₀Max L₁Max L₀₀ L₁₀ x s L₀In L₁In L₀Out L₁Out nChecks togIn)
+    (htraj : IsAdaptL0L1FWTraj Q f rho L₀₀ L₁₀ x s L₀In L₁In L₀Out L₁Out nChecks togIn)
     (hQ : Convex ℝ Q) (hQ_bdd : Bornology.IsBounded Q)
     (hr : 0 < r) (hball : Metric.ball xStar r ⊆ Q)
     (hf_conv : ConvexOn ℝ Q f) (hf_diff : ∀ i < n, DifferentiableAt ℝ f (x i))
     (hpl : TauCeti.IsPolyakLojasiewicz μ (f xStar) f (gradient f))
-    (hrho : 1 < rho) (hL₀₀ : 0 < L₀₀) (hL₀Max : L₀₀ ≤ L₀Max)
-    (hL₁₀ : 0 < L₁₀) (hL₁Max : L₁₀ ≤ L₁Max) :
+    (hrho : 1 < rho) (hL₀₀ : 0 < L₀₀) (hL₁₀ : 0 < L₁₀) :
     f (x n) - f xStar ≤
       (f (x 0) - f xStar) *
         (max (1 / 2) (1 - r / (4 * Real.exp 1 * L₁RunMax L₁Out n * Metric.diam Q ^ 2))) ^
@@ -345,14 +340,14 @@ theorem IsAdaptL0L1FWTraj.linear_rate_of_isPolyakLojasiewicz {r μ : ℝ} {xStar
           (1 - r ^ 2 * μ / (2 * Real.exp 1 * L₀RunMax L₀Out n * Metric.diam Q ^ 2))) ^
           adaptSmallGradCount f x L₀Out L₁Out n := by
   set M₁ := L₁RunMax L₁Out n; set M₀ := L₀RunMax L₀Out n; set D := Metric.diam Q
-  have hM₁ : 0 < M₁ := pos_runMax (htraj.pos_L₁Out hrho hL₀₀ hL₀Max hL₁₀ hL₁Max) n
-  have hM₀ : 0 < M₀ := pos_runMax (htraj.pos_L₀Out hrho hL₀₀ hL₀Max hL₁₀ hL₁Max) n
+  have hM₁ : 0 < M₁ := pos_runMax (htraj.pos_L₁Out hrho hL₀₀ hL₁₀) n
+  have hM₀ : 0 < M₀ := pos_runMax (htraj.pos_L₀Out hrho hL₀₀ hL₁₀) n
   refine linear_rate_induction (le_trans (by norm_num) (le_max_left _ _))
     (le_trans (by norm_num) (le_max_left _ _)) n (fun i hi ↦ ?_) n le_rfl
-  have hxi := htraj.mem hQ hrho.le hL₀₀ hL₀Max hL₁₀ hL₁Max i
+  have hxi := htraj.mem hQ hrho.le hL₀₀ hL₁₀ i
   have hsi := htraj.s_mem i; have hlmo := htraj.isLMO i
-  have hb := htraj.pos_bounds_in_out hrho hL₀₀ hL₀Max hL₁₀ hL₁Max i
-  have hL₀_pos := hb.2.2.2.2.1; have hL₁_pos := hb.2.2.2.2.2.2.1
+  have hb := htraj.pos_bounds_in_out hrho hL₀₀ hL₁₀ i
+  have hL₀_pos := hb.2.2.1; have hL₁_pos := hb.2.2.2
   have hL₀_le : L₀Out i ≤ M₀ := le_runMax hi; have hL₁_le : L₁Out i ≤ M₁ := le_runMax hi
   have hfx_nn := hpl.sub_nonneg (x i)
   have hgap : f (x i) - f xStar ≤ -⟪gradient f (x i), s i - x i⟫_ℝ :=
@@ -361,7 +356,7 @@ theorem IsAdaptL0L1FWTraj.linear_rate_of_isPolyakLojasiewicz {r μ : ℝ} {xStar
       (bddAbove_frankWolfeGapGrad_of_isLMO hlmo)
   have hscale := mul_norm_gradient_le_neg_inner_of_ball_subset hr hball hf_conv (hf_diff i hi) hxi
     (hpl.le_apply (x i)) hsi hlmo
-  have hdesc := htraj.descent_le hQ hrho.le hL₀₀ hL₀Max hL₁₀ hL₁Max i
+  have hdesc := htraj.descent_le hQ hrho.le hL₀₀ hL₁₀ i
   obtain ⟨_, _, _, _, _, _, _, _, _, hx_next⟩ := htraj.step_spec i
   rcases (adaptStepSize_le_one f (L₀Out i) (L₁Out i) (x i) (s i)).eq_or_lt with hα1 | hα_lt
   · exact adapt_unit_half_le hfx_nn hgap hdesc hα1

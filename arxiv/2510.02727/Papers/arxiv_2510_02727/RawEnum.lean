@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ethan Torres, Ramavarapu Sreenivas, Richard
    Sowers, "Path Enumeration by Position-Visit Counts in Recombining Trinomial Trees",
-   arXiv:2510.02727 (v1), https://arxiv.org/abs/2510.02727v1. Original paper copyright (c) 2026
+   arXiv:2510.02727 (v2), https://arxiv.org/abs/2510.02727v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Tactic
 # Recursion-Free Enumeration of Nonnegative Raw Paths
 
 Formalizes the recursion-free descending lexicographic enumeration of nonnegative trinomial
-paths in `arXiv:2510.02727v1` (`main_elsarticle.tex`):
+paths in `arXiv:2510.02727v2` (`main_elsarticle.tex`):
 
 - Maximal nonnegative seed `initPosSeq` and agreement with `highestPosSeq`.
 - Tick-down search `computeTickDown` and suffix sweep `tickStepSeq` computing the immediate

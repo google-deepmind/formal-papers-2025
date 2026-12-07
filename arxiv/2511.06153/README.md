@@ -1,13 +1,15 @@
-# Topologically Invariant Permutation Test (`arXiv:2511.06153v1`)
+# Topologically Invariant Permutation Test (`arXiv:2511.06153v2`)
 
-Lean 4 formalization of the mathematical framework and results in Sixtus Dakurah, *Topologically Invariant Permutation Test* (`arXiv:2511.06153v1`, compiled source `draft.article.tex`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical framework and results in Sixtus Dakurah, *Topologically Invariant Permutation Test* (`arXiv:2511.06153v2`, compiled source `draft.article.tex`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Topologically Invariant Permutation Test*
 - **Author(s)**: Sixtus Dakurah
 - **Copyright**: Copyright © 2025 Sixtus Dakurah (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.06153 (`arXiv:2511.06153v1`); arXiv q-bio.NC (2025)
+- **Source**: https://arxiv.org/abs/2511.06153 (`arXiv:2511.06153v2`); arXiv q-bio.NC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -19,7 +21,7 @@ Lean 4 formalization of the mathematical framework and results in Sixtus Dakurah
 
 ## Formalization Notes
 
-- **Pointwise Single-Edge Variance Reduction (Proposition 2, `draft.article.tex:248-253`, `arXiv:2511.06153v1`)**: Proposition 2 states that heat kernel smoothing reduces cross-network empirical variance at each individual edge $i$, $\mathbb{V}_i \mathbf{f}_q(t) \leq \mathbb{V}_i \mathbf{f}_q$, without specifying a cross-edge covariance assumption. For general correlated edge signals at $t > 0$, heat diffusion transfers variance from neighboring edges onto an edge with zero initial empirical variance.
+- **Pointwise Single-Edge Variance Reduction (Proposition 2, `draft.article.tex:248-253`, `arXiv:2511.06153v2`)**: Proposition 2 states that heat kernel smoothing reduces cross-network empirical variance at each individual edge $i$, $\mathbb{V}_i \mathbf{f}_q(t) \leq \mathbb{V}_i \mathbf{f}_q$, without specifying a cross-edge covariance assumption. For general correlated edge signals at $t > 0$, heat diffusion transfers variance from neighboring edges onto an edge with zero initial empirical variance.
   - **Counterexample**: `Papers.arxiv_2511_06153.counterexample_proposition2_single_edge_variance` (proved under standard Lean axioms in `Papers/arxiv_2511_06153/CounterexamplesAndWitnesses.lean`) constructs the 3-vertex path graph $P_3$ (`pathGraph3`) with unit-weight 1st Hodge Laplacian $\mathcal{L}_1 = \partial_0^* \partial_0$ (eigenvalues $\lambda_0 = 1, \lambda_1 = 3$), $M = 2$ opposite edge signals supported solely on edge $e_1 = \{1, 2\}$, and bandwidth $t = 1 > 0$; at edge $e_0 = \{0, 1\}$, initial empirical variance is $0$ whereas smoothed empirical variance is $(e^{-1} - e^{-3})^2 > 0$.
   - **Sharp formalizations**: `Papers.arxiv_2511_06153.total_cellVariance_heatSmooth_le` proves unconditional reduction of total empirical variance summed across all $k$-cells ($\sum_c \mathbb{V}_c(K_t * \mathbf{f}) \leq \sum_c \mathbb{V}_c(\mathbf{f})$ for all $t \geq 0$), and `Papers.arxiv_2511_06153.cellVariance_heatSmooth_le_of_uncorrelated` proves the pointwise single-cell inequality $\mathbb{V}_c(K_t * \mathbf{f}) \leq \mathbb{V}_c(\mathbf{f})$ at every cell $c$ under uncorrelated isotropic cross-cell empirical covariance (witnessed non-vacuously by `Papers.arxiv_2511_06153.witness_proposition2_uncorrelated_variance_reduction`).
 

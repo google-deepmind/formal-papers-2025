@@ -24,7 +24,7 @@ import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 /-!
 # Simplicial Piecewise Linear Interpolation, Hessian Error, and Section 4 Lipschitz Analysis
 
-Formalizes Sections 3 and 4 of `arXiv:2501.00820` (`ms.tex`, lines 130–340):
+Formalizes Sections 3 and 4 of `arXiv:2501.00820` (`ms.tex`, lines 165–337):
 - Barycentric coordinates, volume/determinant ratios, and affine interpolation `Lin_{h,i}` on an
   arbitrary nondegenerate `n`-simplex in `EuclideanSpace ℝ (Fin n)`.
 - Second-order Taylor Hessian error bound `(1 / 2) * ‖∇²f(ξ)‖ * (diam C)^2` and uniform
@@ -35,7 +35,7 @@ Formalizes Sections 3 and 4 of `arXiv:2501.00820` (`ms.tex`, lines 130–340):
   `‖a‖ ≤ L * s.aspectRatio` and `‖a - ∇f(c)‖ = O(AR(s) * diam(s))`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -229,8 +229,8 @@ theorem det_subSimplexMatrix_eq (s : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin
     smul_eq_mul, Matrix.det_transpose]
 
 /-- Exact affine interpolant `Lin_{h,i}(y) = ∑ j, λ_j(y) f(P_j)` on an `n`-simplex `s`
-(`ms.tex` eq. `\ref{Lin_h}`). -/
-def simplexAffineInterp (s : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin n)) n)
+(`ms.tex`, Equation (1)). -/
+@[expose] def simplexAffineInterp (s : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin n)) n)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (y : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ∑ j : Fin (n + 1), barycentricWeights s y j * f (s.points j)
 
@@ -527,7 +527,7 @@ theorem lipschitzOn_pwl_one_of_finite_cover {ι : Type*} (I : Finset ι)
   exact (abs_real_inner_le_norm _ _).trans
     (mul_le_mul_of_nonneg_right (norm_simplexInterpGrad_le_of_one (C i) hf) (norm_nonneg _))
 
-/-- **Section 4 Erratum Counterexample (`ms.tex` lines 330–337)** for every `n ≥ 2`:
+/-- **Section 4 Erratum Counterexample (`ms.tex` lines 327–334)** for every `n ≥ 2`:
 taking `f(y) = √(1/100 + ‖y‖^2)` (which is `C^∞` and globally `1`-Lipschitz on `ℝ^n`) and
 the canonical standard simplex `s = stdEuclideanSimplex n`, the exact affine interpolant's
 gradient norm satisfies `1 < ‖simplexInterpGrad s f‖`, refuting `|a_{h,i}| ≤ L` for `n ≥ 2`. -/
@@ -720,7 +720,7 @@ theorem norm_simplexInterpGrad_le_aspectRatio {n : ℕ} [NeZero n]
     simp only [δ]; field_simp [hnorm_pos.ne']; ring
   linarith
 
-/-- **Repaired Section 4 Gradient Convergence** (`ms.tex` lines 338–340):
+/-- **Repaired Section 4 Gradient Convergence** (`ms.tex` lines 335–337):
 for `f ∈ C²(ℝ^n, ℝ)` with `‖D²f‖ ≤ M` on `s.closedSimplex` and inball center `c`,
 `‖a - ∇f(c)‖ ≤ (3 / 2) * M * s.aspectRatio * s.maxEdgeLength`. -/
 theorem norm_simplexInterpGrad_sub_grad_le {n : ℕ} [NeZero n]

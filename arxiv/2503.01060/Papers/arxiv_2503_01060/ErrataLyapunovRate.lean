@@ -30,18 +30,20 @@ import Mathlib.Topology.MetricSpace.Bounded
 import TauCeti.Analysis.InnerProductSpace.SingularValues
 
 /-!
-# Source Discrepancy Counterexample: Eq. (26) `rate` (`arXiv:2503.01060v1`)
+# Source Discrepancy Counterexample: Eq. (35) `rate` (`arXiv:2503.01060v1`)
 
-Compiling counterexample for the omitted primal-dual step-coupling factor in eq. (26)
-(`rate`, `revision1.tex:905`) in Section 4.3 of `arXiv:2503.01060v1`
-(`revision1.tex`):
+Compiling counterexample for the omitted primal-dual step-coupling factor in eq. (35)
+(`rate`, `revision1.tex:904–906`) when deduced from Lemma 6 + Lemma 8 with an independent
+Lipschitz constant `L_ψ` decoupled from Remark 1 (`psiLipConst`):
 
-- **`ceR26Problem` (Erratum 4b — eq. (26) `rate`, `revision1.tex:905`)**:
+- **`ceR26Problem` (Erratum 4b — eq. (35) `rate`, `revision1.tex:904–906`)**:
   Curved manifold `Y = {(a, b, c) ∈ ℝ³ | c = 200 a b}` (`κ = 400`, `σ = 1/801`) with `f = 0`,
   `g = 0`, `h(y) = (1/2) (y₁ + 1/2)² - y₂`, `F = 0`, `G = [1, 0, 0]`, `β = 1`, `θ = 2`,
-  `ρ = 2 · 10¹² ≥ rhoThreshold`, bounded iterates `(x_k, y_k, λ_k)`, and Remark 2 satisfied,
-  yet at `k = 1`, every `p ∈ ∂P(u₂)` satisfies `‖p‖² ≥ 3249`, yielding
-  `P₂ - P₁ ≥ -0.8 > -(ubarGamma / (4 (2c + θ + D_S)²)) ‖p‖²`.
+  `ρ = 2 · 10¹² ≥ rhoThreshold`, bounded iterates `(x_k, y_k, λ_k)`, and Remark 2 satisfied.
+  Because `f = 0` and `F = 0`, `∇_x ψ_ρ = 0` admits `L_ψ = 1 < psiLipConst ≈ 2 · 10¹²`, so at
+  `k = 1`, every `p ∈ ∂P(u₂)` satisfies `‖p‖² ≥ 3249`, yielding
+  `P₂ - P₁ ≥ -0.8 > -(ubarGamma / (4 (2c + θ + D_S)²)) ‖p‖²` (whereas under Remark 1's larger
+  `psiLipConst`, eq. (35) holds as written via `lyapunov_decrease_subdiff_sq_of_psiLipConst`).
 
 ## Main declarations
 
@@ -53,7 +55,7 @@ Compiling counterexample for the omitted primal-dual step-coupling factor in eq.
 
 ## Source correspondence
 
-Corresponds to equation (26) (`rate`, `revision1.tex:905`) of `arXiv:2503.01060v1`
+Corresponds to equation (35) (`rate`, `revision1.tex:904–906`) of `arXiv:2503.01060v1`
 (`revision1.tex`).
 
 ## Formalization Notes
@@ -137,7 +139,7 @@ private lemma norm_matrixCLM_row_e0_lr {p : ℕ} [NeZero p] (G : Matrix (Fin 1) 
     simp only [happly, PiLp.single_apply, ↓reduceIte, one_smul, he1, he1', mul_one] at h
     exact h
 
-/-! ### Erratum 4b: Counterexample to Eq. (26) `rate` (`revision1.tex:905`) -/
+/-! ### Erratum 4b: Counterexample to Eq. (35) `rate` (`revision1.tex:904–906`) -/
 
 section CounterexampleEq26
 
@@ -171,23 +173,25 @@ private lemma ceR26_Gt_apply (lam : EuclideanSpace ℝ (Fin 1)) :
     simp [matrixCLM_apply, Matrix.toEuclideanLin, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct,
       ceR26Problem]
 
+private lemma ceR26Problem_hasGradientAt_h (y : EuclideanSpace ℝ (Fin 3)) :
+    HasGradientAt ceR26Problem.h (WithLp.toLp 2 ![(0 : ℝ), y 1 + 1 / 2, -1]) y := by
+  rw [hasGradientAt_iff_hasFDerivAt]
+  dsimp only [ceR26Problem]
+  have hp1 : HasFDerivAt (fun z : EuclideanSpace ℝ (Fin 3) ↦ z 1)
+      (PiLp.proj 2 (𝕜 := ℝ) (fun _ : Fin 3 ↦ ℝ) 1) y :=
+    (PiLp.proj 2 (𝕜 := ℝ) (fun _ : Fin 3 ↦ ℝ) 1).hasFDerivAt
+  have hp2 : HasFDerivAt (fun z : EuclideanSpace ℝ (Fin 3) ↦ z 2)
+      (PiLp.proj 2 (𝕜 := ℝ) (fun _ : Fin 3 ↦ ℝ) 2) y :=
+    (PiLp.proj 2 (𝕜 := ℝ) (fun _ : Fin 3 ↦ ℝ) 2).hasFDerivAt
+  convert ((((hp1.add_const (1 / 2 : ℝ)).pow 2).const_mul (1 / 2 : ℝ)).sub hp2) using 1
+  ext v
+  simp only [InnerProductSpace.toDual_apply_apply, eucl3_inner_lr, sub_apply, smul_apply,
+    nsmul_eq_mul, Nat.cast_ofNat, PiLp.proj_apply, smul_eq_mul, Fin.isValue, Matrix.cons_val]
+  ring
+
 private lemma ceR26Problem_grad_h (y : EuclideanSpace ℝ (Fin 3)) :
-    gradient ceR26Problem.h y = WithLp.toLp 2 ![(0 : ℝ), y 1 + 1 / 2, -1] := by
-  have hg : HasGradientAt ceR26Problem.h (WithLp.toLp 2 ![(0 : ℝ), y 1 + 1 / 2, -1]) y := by
-    rw [hasGradientAt_iff_hasFDerivAt]
-    dsimp only [ceR26Problem]
-    have hp1 : HasFDerivAt (fun z : EuclideanSpace ℝ (Fin 3) ↦ z 1)
-        (PiLp.proj 2 (𝕜 := ℝ) (fun _ : Fin 3 ↦ ℝ) 1) y :=
-      (PiLp.proj 2 (𝕜 := ℝ) (fun _ : Fin 3 ↦ ℝ) 1).hasFDerivAt
-    have hp2 : HasFDerivAt (fun z : EuclideanSpace ℝ (Fin 3) ↦ z 2)
-        (PiLp.proj 2 (𝕜 := ℝ) (fun _ : Fin 3 ↦ ℝ) 2) y :=
-      (PiLp.proj 2 (𝕜 := ℝ) (fun _ : Fin 3 ↦ ℝ) 2).hasFDerivAt
-    convert ((((hp1.add_const (1 / 2 : ℝ)).pow 2).const_mul (1 / 2 : ℝ)).sub hp2) using 1
-    ext v
-    simp only [InnerProductSpace.toDual_apply_apply, eucl3_inner_lr, sub_apply, smul_apply,
-      nsmul_eq_mul, Nat.cast_ofNat, PiLp.proj_apply, smul_eq_mul, Fin.isValue, Matrix.cons_val]
-    ring
-  exact hg.gradient
+    gradient ceR26Problem.h y = WithLp.toLp 2 ![(0 : ℝ), y 1 + 1 / 2, -1] :=
+  (ceR26Problem_hasGradientAt_h y).gradient
 
 private noncomputable def ceR26HCLM (y : EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 1) :=
@@ -857,6 +861,9 @@ theorem ceR26Problem_satisfiesSmoothAssump :
   Lf_pos := one_pos
   Lh_pos := one_pos
   LF_pos := one_pos
+  diff_f := fun _ _ ↦ differentiableAt_const _
+  diff_h := fun y _ ↦ (ceR26Problem_hasGradientAt_h y).differentiableAt
+  diff_F := fun _ _ ↦ differentiableAt_const _
   lip_grad_f := fun x _ x' _ ↦ by
     dsimp only [ceR26Problem]
     rw [gradient_const_zero_lr x, gradient_const_zero_lr x', sub_self, norm_zero]; positivity
@@ -1082,8 +1089,9 @@ private lemma ceR26_lyap_subdiff_z {u q : LyapunovSpace 1 3 1}
   rw [hsub, hfst] at hq
   exact hq.1
 
-/-- Disproof of eq. (26) (`rate`, `revision1.tex:905`) on `ceR26Problem`:
-at `k = 1`, `P₂ - P₁ ≥ -0.8`, whereas every `p ∈ ∂P(u₂)` satisfies `‖p‖² ≥ 3249`, so
+/-- Counterexample to eq. (35) (`rate`, `revision1.tex:904–906`) when `L_ψ` is decoupled from
+Remark 1's formula `psiLipConst`: here `∇_x ψ_ρ = 0` allows `L_ψ = 1` (and `MF = ρ⁻¹`), so at
+`k = 1`, `P₂ - P₁ ≥ -0.8`, whereas every `p ∈ ∂P(u₂)` satisfies `‖p‖² ≥ 3249`, giving
 `-(ubarGamma 1 2 / (4 * (2 c + θMax + D_S)²)) ‖p‖² < P₂ - P₁` with `c = subdiffBoundConst`. -/
 theorem counterexample_eq26_rate :
     ∀ p ∈ VariationalAnalysis.innerLimitingSubdiff (ceR26Problem.lyapunovFun ceR26Rho)

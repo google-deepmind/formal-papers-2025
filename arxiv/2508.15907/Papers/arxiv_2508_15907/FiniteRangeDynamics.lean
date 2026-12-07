@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arka Adhikari, Joscha Henheik, Marius Lemm,
    Tom Wessel, "Uniform-in-temperature locality estimates for weakly interacting quantum
-   systems", arXiv:2508.15907 (v1), https://arxiv.org/abs/2508.15907v1. Original paper copyright
+   systems", arXiv:2508.15907 (v2), https://arxiv.org/abs/2508.15907v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ Self-contained construction of the strongly continuous one-parameter thermodynam
 automorphism group `τ_t^{ℤ^D}` on the quasi-local spin $C^*$-algebra
 `CStarAlgebra.QuasiLocalSpinAlgebra (Lattice D) (Fin q)` for uniformly bounded finite-range
 interactions `H_Λ = H^0_Λ + V_Λ`, proving item (i) of the thermodynamic-limit corollary of
-`arXiv:2508.15907v1` (Section 2.2) directly under standard Lean axioms.
+`arXiv:2508.15907v2` (Section 2.2) directly under standard Lean axioms.
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ interactions `H_Λ = H^0_Λ + V_Λ`, proving item (i) of the thermodynamic-limit
 
 ## Source correspondence
 
-Formalizes `arXiv:2508.15907v1`:
+Formalizes `arXiv:2508.15907v2`:
 * Section 2.2, Corollary (DoC and LI in the thermodynamic limit), item (i): existence and strong
   continuity of `τ_t^{ℤ^D}(A) = lim_{Λ ↗ ℤ^D} τ_t^Λ(A)` on the quasi-local $C^*$-algebra,
   independent of the exhausting sequence `(Λ_n)_n`.
@@ -874,7 +874,7 @@ section ThermodynamicLimitDynamics
 
 variable {D q : ℕ}
 
-/-- **Thermodynamic-limit $C^*$-dynamics `τ_t^{ℤ^D}`** (Corollary (i), `arXiv:2508.15907v1`):
+/-- **Thermodynamic-limit $C^*$-dynamics `τ_t^{ℤ^D}`** (Corollary (i), `arXiv:2508.15907v2`):
 the strongly continuous one-parameter group of `*`-automorphisms on the quasi-local spin
 $C^*$-algebra obtained as the norm limit of the finite-volume dynamics `τ_t^Λ` along `Λ ↗ ℤ^D`. -/
 noncomputable def infiniteVolumeAction [NeZero q] (R : ℕ)
@@ -938,7 +938,7 @@ theorem tendstoUniformlyOn_finiteVolumeAction_atTop [NeZero q] (R : ℕ)
     |>.tendstoUniformlyOn_of_tendsto fun t _ ↦
       tendsto_finiteVolumeAction_atTop R h hh v hv hCint hnorm_h hnorm_v t a
 
-/-- **Exhaustion independence** (Corollary (i), `arXiv:2508.15907v1`): along any exhausting sequence
+/-- **Exhaustion independence** (Corollary (i), `arXiv:2508.15907v2`): along any exhausting sequence
 `Λ : ℕ → Finset (Lattice D)` with `Filter.Tendsto Λ Filter.atTop Filter.atTop`, the finite-volume
 dynamics `τ_t^{Λ_n}(a)` converges in norm to the same thermodynamic-limit action `τ_t^{ℤ^D}(a)`. -/
 theorem tendsto_finiteVolumeAction_of_exhaustion [NeZero q] (R : ℕ)

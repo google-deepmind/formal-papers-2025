@@ -1,5 +1,7 @@
 # Lean 4 Formalization of `arXiv:2507.10144`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Nian Shao, *"A structural bound for cluster robustness of
 randomized small-block Lanczos"* (`arXiv:2507.10144v2`, `math.NA`), in namespace
 `Papers.arxiv_2507_10144` and exported by the umbrella module `Papers/arxiv_2507_10144.lean`.

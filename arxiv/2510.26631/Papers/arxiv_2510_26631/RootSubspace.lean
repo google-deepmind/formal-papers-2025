@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mikhail S. Arbatskiy, Maksim V. Kukushkin,
    Dmitriy E. Balandin, Alexey V. Churov, "Natural methods of unsupervised topological
-   alignment", arXiv:2510.26631v1, https://arxiv.org/abs/2510.26631v1. Original paper copyright (c)
+   alignment", arXiv:2510.26631v2, https://arxiv.org/abs/2510.26631v2. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.LinearAlgebra.Eigenspace.Zero
 # Nonzero Generalized Root Subspace and Restricted B-Orthonormal Eigenbases
 
 Formalization of Remark 1 (Subsection 3.1.2, lines 714–738 of `Aligh-arXive.tex`) of
-*Natural methods of unsupervised topological alignment* (`arXiv:2510.26631v1`) under standard Lean
+*Natural methods of unsupervised topological alignment* (`arXiv:2510.26631v2`) under standard Lean
 axioms: the nonzero generalized root subspace `\mathfrak{R}(A) = \bigoplus_{\lambda \neq 0}
 \ker(A - \lambda I)^{m_\lambda}`, its `A`-invariance, direct-sum complementation with the zero
 generalized eigenspace, algebraic-multiplicity dimension formula, diagonal-case range and
@@ -72,14 +72,14 @@ generalized eigenspace, algebraic-multiplicity dimension formula, diagonal-case 
 
 ## Formalization Notes
 
-- Remark 1 (lines 723–725 of `Aligh-arXive.tex`, `arXiv:2510.26631v1`) states that in the diagonal
+- Remark 1 (lines 723–725 of `Aligh-arXive.tex`, `arXiv:2510.26631v2`) states that in the diagonal
   case `\mathfrak{R}(B^{-1} L)` coincides with `\mathrm{R}(L)`. In the diagonalizable case,
   `\mathfrak{R}(B^{-1} L) = \mathrm{R}(B^{-1} L) = \mathrm{N}(L)^{\perp(B)}` and
   `B(\mathfrak{R}(B^{-1} L)) = \mathrm{R}(L)` (`nonzeroEigenspaceSup_eq_range`,
   `nonzeroRootSubspace_eq_bOrthogonal_ker`, `map_nonzeroEigenspaceSup_eq_range`), whereas for
   non-scalar positive definite `B`, `\mathfrak{R}(B^{-1} L) \neq \mathrm{R}(L)` in general
   (`bOrthogonal_ker_coupledLaplacian_ne_range_witness`).
-- Remark 1 (lines 727–729 of `Aligh-arXive.tex`, `arXiv:2510.26631v1`) states that a complete
+- Remark 1 (lines 727–729 of `Aligh-arXive.tex`, `arXiv:2510.26631v2`) states that a complete
   `B`-orthonormal system of eigenvectors in `\mathfrak{R}(B^{-1} L)` exists if and only if `B` is
   Hermitian positive definite and `B^{-1} L` is `B`-normal. Global `B.PosDef` and `IsBNormal` are
   sufficient (`hasRootSubspaceBOrthonormalEigenbasis_of_posDef_of_isBNormal`), while the exact

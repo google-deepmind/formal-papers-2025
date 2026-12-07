@@ -1,7 +1,9 @@
 # Growing Avoiders from the Right: An Operator-Theoretic Approach
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Reza Rastegar, *Growing Avoiders from the Right: An Operator-Theoretic
-Approach* (`arXiv:2511.06118v1`, source file
+Approach* (`arXiv:2511.06118v4`, source file
 `main6_fixed_continuity_issue.tex`).
 
 ## Source & Attribution
@@ -9,7 +11,7 @@ Approach* (`arXiv:2511.06118v1`, source file
 - **Title**: *Growing Avoiders from the Right: An Operator-Theoretic Approach*
 - **Author(s)**: Reza Rastegar
 - **Copyright**: Copyright © 2025 Reza Rastegar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.06118 (`arXiv:2511.06118v1`); arXiv math.CO (2025)
+- **Source**: https://arxiv.org/abs/2511.06118 (`arXiv:2511.06118v4`); arXiv math.CO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -51,7 +53,7 @@ Approach* (`arXiv:2511.06118v1`, source file
 ## Statement Correspondence
 
 All line numbers refer to `main6_fixed_continuity_issue.tex`
-(`arXiv:2511.06118v1`).
+(`arXiv:2511.06118v4`).
 
 | Paper Item | Source Location | Lean Declaration(s) |
 | --- | --- | --- |

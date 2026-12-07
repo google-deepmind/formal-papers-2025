@@ -1,16 +1,18 @@
-# Formalization of arXiv:2504.17244v1
+# Formalization of arXiv:2504.17244v2
 
-Lean 4 formalization of Hoang Ly and Emina Soljanin, *Service Rate Regions of MDS Codes & Fractional Matchings in Quasi-uniform Hypergraphs* (`arXiv:2504.17244v1`), built inside `namespace Papers.arxiv_2504_17244` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Hoang Ly and Emina Soljanin, *Service Rate Regions of MDS Codes & Fractional Matchings in Quasi-uniform Hypergraphs* (`arXiv:2504.17244v2`), built inside `namespace Papers.arxiv_2504_17244` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
 
 ## Formalization Notes
 
-All entries below apply to the compiled source `SRR_of_MDS_T-IT_revision1.tex` (`arXiv:2504.17244v1`). Each entry cites the exact active source location, states the mathematical discrepancy, points to a compiling Lean counterexample constructed on genuine systematic MDS recovery hypergraphs satisfying all hypotheses of the paper, and identifies the sharp amended result formalized in Lean.
+All entries below apply to the compiled source `SRR_of_MDS_T-IT_revision1.tex` (`arXiv:2504.17244v2`). Each entry cites the exact active source location, states the mathematical discrepancy, points to a compiling Lean counterexample constructed on genuine systematic MDS recovery hypergraphs satisfying all hypotheses of the paper, and identifies the sharp amended result formalized in Lean.
 
 ---
 
 ### 1. Section 6.1, Eq. (17) (L1017–1025) and Theorem 3 (L1028–1030)
 
-- **Source (`arXiv:2504.17244v1`)**: Immediately before Eq. (17) (L1010–1015), the capacity bound from Lemma 1 reads
+- **Source (`arXiv:2504.17244v2`)**: Immediately before Eq. (17) (L1010–1015), the capacity bound from Lemma 1 reads
 
   $$\left(i_A + \sum_{j = i_A + 1}^i \lambda_j\right) + k \left(\sum_{j = 1}^{i_A} (\lambda_j - 1) + \sum_{j = i + 1}^k \lambda_j\right) \le n.$$
 
@@ -29,7 +31,7 @@ All entries below apply to the compiled source `SRR_of_MDS_T-IT_revision1.tex` (
 
 ### 2. Section 4, Theorem 1 (L769–777)
 
-- **Source (`arXiv:2504.17244v1`)**: Theorem 1 states that for every `k ≥ 2` and `n ≥ k`,
+- **Source (`arXiv:2504.17244v2`)**: Theorem 1 states that for every `k ≥ 2` and `n ≥ k`,
 
   $$\mathcal{S}_0 \subsetneq \mathcal{S}_1 \subsetneq \mathcal{S}_2 \subsetneq \dots \subsetneq \mathcal{S}_{k-1} \subsetneq \mathcal{S}_k.$$
 
@@ -45,7 +47,7 @@ All entries below apply to the compiled source `SRR_of_MDS_T-IT_revision1.tex` (
 
 ### 3. Section 6.4, Case 2 Proof of Theorem 6 (L1596–1615)
 
-- **Source (`arXiv:2504.17244v1`)**: Theorem 6 itself (characterizing `S_i(k + i - 1, k)` at L1405–1414) holds as stated. However, in Case 2 of its proof (L1596–1615), for a vector `λ` satisfying all constraints of Theorem 6 together with equality in the node-capacity constraint at `A = {j ∈ [i] | λ_j ≥ 1}` (`|A| = a ≤ i - 1`) and `∑_{j=1}^k λ_j < i`, the proof claims that `λ` can be expressed as a convex combination of two servable vectors `λ_A` (satisfying equality in the node-capacity constraint and `∑ λ_{A,j} = (k + i - 1 - a)/k + a`, forcing `λ_{A,j} = 0` for all `j ∈ B := [i] \ A`) and `λ_B` (satisfying equality in the same node-capacity constraint and `∑ λ_{B,j} = i`).
+- **Source (`arXiv:2504.17244v2`)**: Theorem 6 itself (characterizing `S_i(k + i - 1, k)` at L1405–1414) holds as stated. However, in Case 2 of its proof (L1596–1615), for a vector `λ` satisfying all constraints of Theorem 6 together with equality in the node-capacity constraint at `A = {j ∈ [i] | λ_j ≥ 1}` (`|A| = a ≤ i - 1`) and `∑_{j=1}^k λ_j < i`, the proof claims that `λ` can be expressed as a convex combination of two servable vectors `λ_A` (satisfying equality in the node-capacity constraint and `∑ λ_{A,j} = (k + i - 1 - a)/k + a`, forcing `λ_{A,j} = 0` for all `j ∈ B := [i] \ A`) and `λ_B` (satisfying equality in the same node-capacity constraint and `∑ λ_{B,j} = i`).
 - **Note**: In general, no such servable pair `(λ_A, λ_B)` exists with `λ` in their segment. Whenever `λ_A` vanishes on `B`, writing `λ = (1 - t) λ_A + t λ_B` with `0 < t ≤ 1` forces `λ_B b = λ b / t` for every `b ∈ B`. For vectors with `∑_{j=1}^k λ_j` close to `(k + i - 1 - a)/k + a` and `∑_{b ∈ B} λ_b` sufficiently small relative to individual components `λ_b`, `t` is bounded away from `0` closely enough that `λ_B b > 1` for some `b ∈ B`, causing `λ_B` to violate the capacity bound for `A ∪ {b}` (so `λ_B ∉ S_i(k + i - 1, k)`).
 - **Lean Counterexample (`Papers/arxiv_2504_17244/Errata.lean`)**:
   - `erratum3_zmod13_counterexample` (via `erratum3_mem_serviceRateRegion`, `erratum3_sharp_capacity_obstruction`, `erratum3_not_exists_convex_comb`): for `(k, i, n) = (4, 4, 7)` over `ZMod 13` (`q = 13 ≥ 12`), the vector `λ = (9/4, 9/10, 1/20, 1/20)` satisfies all hypotheses of Theorem 6 Case 2 (`A = {0}`, `a = 1`, tight `{0}` capacity bound `4(9/4 - 1) + 1 = 6 = k + i - 1 - 1`, `∑ λ_j = 13/4 < 4`) and belongs to `S_4(7, 4)` via an explicit 10-edge fractional matching. Yet for any `(t, λ_A, λ_B)` satisfying L1599–1600, L1606–1607, and `λ = (1 - t) λ_A + t λ_B`, solving the sum equation forces `t = 1/2`, `λ_B 1 = 9/5 > 1`, and violation of the `{0, 1}` capacity bound `4(λ_{B,0} + λ_{B,1}) + λ_{B,2} + λ_{B,3} ≤ 13`.
@@ -57,7 +59,7 @@ All entries below apply to the compiled source `SRR_of_MDS_T-IT_revision1.tex` (
 
 ### 4. Section 6.2, Constraint-Elimination Remark for `i = k` (L1320)
 
-- **Source (`arXiv:2504.17244v1`)**: Immediately following Theorem 4 (L1298–1317), the text at L1320 states for `i = k` (`n ≥ 2k`):
+- **Source (`arXiv:2504.17244v2`)**: Immediately following Theorem 4 (L1298–1317), the text at L1320 states for `i = k` (`n ≥ 2k`):
 
   > *"In the special case `i = k`, the second and last constraints in [Theorem 4] become linearly dependent. Thus, only the tighter one—the last constraint—remains effective, resulting in `2^k + k - 1` distinct constraints."*
 
@@ -73,7 +75,7 @@ All entries below apply to the compiled source `SRR_of_MDS_T-IT_revision1.tex` (
 
 ### 5. Appendix A.3, Dual Polyhedron Boundedness Claim (L1919)
 
-- **Source (`arXiv:2504.17244v1`)**: In Appendix A.3 (Strong Duality, L1919), the text states:
+- **Source (`arXiv:2504.17244v2`)**: In Appendix A.3 (Strong Duality, L1919), the text states:
 
   > *"The constraints for both the Primal and Dual problems define non-empty, bounded polytopes (since all weights are non-negative and bounded by the number of vertices or edges)."*
 
@@ -89,14 +91,14 @@ All entries below apply to the compiled source `SRR_of_MDS_T-IT_revision1.tex` (
 - **Title**: *Service Rate Regions of MDS Codes & Fractional Matchings in Quasi-uniform Hypergraphs*
 - **Author(s)**: Hoang Ly, Emina Soljanin
 - **Copyright**: Copyright © 2025 Hoang Ly, Emina Soljanin (retained under CC BY 4.0).
-- **Source**: `https://arxiv.org/abs/2504.17244` (`arXiv:2504.17244v1`, submitted `2025-12-10`, updated `2025-12-12`), `arXiv cs.IT (2025)` (`SRR_of_MDS_T-IT_revision1.tex`).
+- **Source**: `https://arxiv.org/abs/2504.17244` (`arXiv:2504.17244v2`, submitted `2025-12-10`, updated `2025-12-12`), `arXiv cs.IT (2025)` (`SRR_of_MDS_T-IT_revision1.tex`).
 - **License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — `https://creativecommons.org/licenses/by/4.0/` (legal code: `https://creativecommons.org/licenses/by/4.0/legalcode`).
 - **Disclaimer (CC BY 4.0 Section 5)**: The original work and this adapted formalization are provided "as-is", without warranties or representations of any kind.
 - **Adaptation Notice**: AI-generated Lean 4 formalization translating and formalizing the mathematical definitions, statements, and proofs of the original work; no endorsement by the original authors is implied.
 
 ## Scope
 
-- **Scope**: Formalizes all compiled mathematical definitions, propositions, lemmas, theorems, remarks, and illustrative numerical examples across Sections 2–6 and Appendix A of `arXiv:2504.17244v1`. All five compiled-source mathematical discrepancies encountered during formalization are proved with explicit counterexamples on genuine MDS recovery hypergraphs and sharp amended theorems in `Errata.lean` and `ErrataExtra.lean`, documented in `## Formalization Notes`.
+- **Scope**: Formalizes all compiled mathematical definitions, propositions, lemmas, theorems, remarks, and illustrative numerical examples across Sections 2–6 and Appendix A of `arXiv:2504.17244v2`. All five compiled-source mathematical discrepancies encountered during formalization are proved with explicit counterexamples on genuine MDS recovery hypergraphs and sharp amended theorems in `Errata.lean` and `ErrataExtra.lean`, documented in `## Formalization Notes`.
 
 ## Section-to-Module Mapping
 
@@ -114,6 +116,6 @@ All entries below apply to the compiled source `SRR_of_MDS_T-IT_revision1.tex` (
 | Sec. 6.3: `S_k(k + 1, k)` and `G_3(4, 3)` 5-vertex convex hull | Lemma 2, Theorem 5 (L1324–1383); Fig. 9 left (L1651–1785) | [SpecialRegimes.lean](Papers/arxiv_2504_17244/SpecialRegimes.lean) | `sum_pair_le_two_of_mem_serviceRateRegion_add_one`, `serviceRateRegion_systematic_add_one_iff`, `serviceRateRegion_systematic_add_one_iff_pairwise`, `figureEight_left_G343` |
 | Sec. 6.4: `S_i(k + i - 1, k)`, successive tiling, hypersimplex convex hull, and `G_3(5, 3)` | Lemma 3, Theorem 6, Lemma 4, Fig. 8, Fig. 9 right (L1384–1785) | [TightBoundaryPolytopes.lean](Papers/arxiv_2504_17244/TightBoundaryPolytopes.lean) | `sum_le_of_mem_serviceRateRegion_sub_one`, `successiveTiling_mem_serviceRateRegion`, `mem_convexHull_powersetCard_indicator`, `serviceRateRegion_iff_of_add_one_eq`, `figureSeven_successive_tiling`, `figureEight_right_G353` |
 | Sec. 6.5: Unique greedy regime `k ≤ n ≤ k + i - 2` | Theorem 7 (L1787–1861) | [SpecialRegimes.lean](Papers/arxiv_2504_17244/SpecialRegimes.lean) | `greedyOptimalDemand`, `greedyOptimalDemand_mem_serviceRateRegion`, `eq_greedyOptimalMatching_of_sum_eq_of_le_add_sub_two`, `serviceRateRegion_unique_of_sum_eq_of_le_add_sub_two` |
-| Formalization notes 1–3 (Sec. 6.1 Eq. (17) / Theorem 3, Sec. 4 Theorem 1 at `n = k`, Sec. 6.4 Theorem 6 Case 2 convex decomposition) | `arXiv:2504.17244v1` (L769–777, L1017–1030, L1596–1615) | [Errata.lean](Papers/arxiv_2504_17244/Errata.lean) | `sharp_capacity_bound_mdsInterpMatrix`, `erratum1_necessity_counterexample`, `erratum1_sufficiency_counterexample`, `srr_zero_eq_srr_one_of_eq`, `erratum2_zmod5_counterexample`, `mdsInterpMatrix_serviceRateRegion_ssubset_succ_iff`, `erratum3_zmod13_counterexample`, `erratum3_repaired_two_point_necessary_cond` |
-| Formalization notes 4–5 (Sec. 6.2 `i = k` constraint drop at L1320; App. A.3 dual unboundedness at L1919) | `arXiv:2504.17244v1` (L1320, L1919) | [ErrataExtra.lean](Papers/arxiv_2504_17244/ErrataExtra.lean) | `erratum4_uniform_nonuniv_valid`, `erratum4_uniform_not_mem`, `erratum4_zmod7_counterexample`, `erratum5_fracVertexCover_unbounded`, `erratum5_mdsRecoveryHypergraph_dual_unbounded`, `erratum5_zmod7_dual_unbounded`, `erratum5_primal_compact_and_dual_clamp_repair` |
+| Formalization notes 1–3 (Sec. 6.1 Eq. (17) / Theorem 3, Sec. 4 Theorem 1 at `n = k`, Sec. 6.4 Theorem 6 Case 2 convex decomposition) | `arXiv:2504.17244v2` (L769–777, L1017–1030, L1596–1615) | [Errata.lean](Papers/arxiv_2504_17244/Errata.lean) | `sharp_capacity_bound_mdsInterpMatrix`, `erratum1_necessity_counterexample`, `erratum1_sufficiency_counterexample`, `srr_zero_eq_srr_one_of_eq`, `erratum2_zmod5_counterexample`, `mdsInterpMatrix_serviceRateRegion_ssubset_succ_iff`, `erratum3_zmod13_counterexample`, `erratum3_repaired_two_point_necessary_cond` |
+| Formalization notes 4–5 (Sec. 6.2 `i = k` constraint drop at L1320; App. A.3 dual unboundedness at L1919) | `arXiv:2504.17244v2` (L1320, L1919) | [ErrataExtra.lean](Papers/arxiv_2504_17244/ErrataExtra.lean) | `erratum4_uniform_nonuniv_valid`, `erratum4_uniform_not_mem`, `erratum4_zmod7_counterexample`, `erratum5_fracVertexCover_unbounded`, `erratum5_mdsRecoveryHypergraph_dual_unbounded`, `erratum5_zmod7_dual_unbounded`, `erratum5_primal_compact_and_dual_clamp_repair` |
 | Root aggregator module | — | [../arxiv_2504_17244.lean](Papers/arxiv_2504_17244/) | Exports all submodules above |

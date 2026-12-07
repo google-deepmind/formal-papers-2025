@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffrey Shallit, "The Tribonacci constant
-   and finite automata", arXiv:2510.10834 (v1), https://arxiv.org/abs/2510.10834v1. Original paper
+   and finite automata", arXiv:2510.10834 (v2), https://arxiv.org/abs/2510.10834v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.FinCases
 # Tribonacci-Recognizable Relations, Synchronized Functions, and Automatic Sequences
 
 This module formalizes Section 3 ("Tribonacci automata") of Jeffrey Shallit, *The Tribonacci
-constant and finite automata* (`arXiv:2510.10834v1`):
+constant and finite automata* (`arXiv:2510.10834v2`):
 
 1. **Tribonacci-recognizable relations, Tribonacci-synchronized functions, and
    Tribonacci-automatic sequences** (`tribTupleLanguage`, `minimalTribTupleLanguage`,
@@ -40,7 +40,7 @@ constant and finite automata* (`arXiv:2510.10834v1`):
 ## Source correspondence
 
 * `trib2.tex`, Section 3 (lines 134–159) and Section 4
-  (lines 194–201, `arXiv:2510.10834v1`).
+  (lines 194–201, `arXiv:2510.10834v2`).
 -/
 
 public section
@@ -79,7 +79,7 @@ theorem isTribonacciRecognizable_def {k : ℕ} (A : Set (Fin k → ℕ)) :
     IsTribonacciRecognizable A = (tribTupleLanguage A).IsRegular := by rfl
 
 /-- A function $f : \mathbb{N} \to \mathbb{N}$ is Tribonacci-synchronized (Section 3, lines 147–153
-of `arXiv:2510.10834v1`) if its graph $\{(n, x) \in \mathbb{N}^2 \mid x = f(n)\}$ is
+of `arXiv:2510.10834v2`) if its graph $\{(n, x) \in \mathbb{N}^2 \mid x = f(n)\}$ is
 Tribonacci-recognizable. -/
 def IsTribonacciSynchronized (f : ℕ → ℕ) : Prop :=
   IsTribonacciRecognizable {v : Fin 2 → ℕ | v 1 = f (v 0)}
@@ -89,7 +89,7 @@ theorem isTribonacciSynchronized_def (f : ℕ → ℕ) :
       IsTribonacciRecognizable {v : Fin 2 → ℕ | v 1 = f (v 0)} := by rfl
 
 /-- A sequence $s : \mathbb{N} \to \Delta$ is Tribonacci-automatic (Section 3, lines 155–159 of
-`arXiv:2510.10834v1`) if there exists a finite-state deterministic finite automaton with output
+`arXiv:2510.10834v2`) if there exists a finite-state deterministic finite automaton with output
 (`TauCeti.DFAO`) reading the canonical MSB-first Tribonacci representation `tribWord n` and
 outputting $s(n)$ for all $n \in \mathbb{N}$. -/
 def IsTribonacciAutomatic {Δ : Type*} (s : ℕ → Δ) : Prop :=

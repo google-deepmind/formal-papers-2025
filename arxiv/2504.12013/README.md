@@ -1,15 +1,17 @@
-# Deterministic Parallel High-Quality Hypergraph Partitioning (`arXiv:2504.12013v1`)
+# Deterministic Parallel High-Quality Hypergraph Partitioning (`arXiv:2504.12013v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`) formalization of the mathematical foundations, deterministic algorithmic
 invariants, complexity bounds, and bugfix analyses in Robert Krause, Lars Gottesbüren, and
-Nikolai Maas, *Deterministic Parallel High-Quality Hypergraph Partitioning* (`arXiv:2504.12013v1`, April 2025).
+Nikolai Maas, *Deterministic Parallel High-Quality Hypergraph Partitioning* (`arXiv:2504.12013v2`, April 2025).
 
 ## Source & Attribution
 
 - **Title**: *Deterministic Parallel High-Quality Hypergraph Partitioning*
 - **Author(s)**: Robert Krause, Lars Gottesbüren, Nikolai Maas
 - **Copyright**: Copyright © 2025 Robert Krause, Lars Gottesbüren, Nikolai Maas (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.12013v1 (`arXiv:2504.12013v1`, submitted April 2025)
+- **Source**: https://arxiv.org/abs/2504.12013v2 (`arXiv:2504.12013v2`, submitted April 2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -18,7 +20,7 @@ Nikolai Maas, *Deterministic Parallel High-Quality Hypergraph Partitioning* (`ar
 
 This formalization covers all mathematical definitions, algorithmic correctness and determinism
 properties, work/round bounds, and bugfix analyses across Sections 2–5 of
-[arXiv:2504.12013v1](https://arxiv.org/abs/2504.12013v1) (Algorithms 1–4). All theorems are proved
+[arXiv:2504.12013v2](https://arxiv.org/abs/2504.12013v2) (Algorithms 1–4). All theorems are proved
 unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero
 `sorry`s. Section 6 and Appendices A–C of the paper consist of empirical runtime and solution
 quality benchmarks on hypergraph datasets and are outside the scope of formal proof.

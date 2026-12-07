@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaston Nieuviarts, "Emergence of Lorentz
-   symmetry from an almost-commutative twisted spectral triple", arXiv:2502.18105 (v1),
+   symmetry from an almost-commutative twisted spectral triple", arXiv:2502.18105 (v3),
    https://arxiv.org/abs/2502.18105. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import TauCeti.LinearAlgebra.CliffordAlgebra.OrthogonalBasis
 # Induced Pseudo-Riemannian Trace Metrics and 4D Lorentz Signature Emergence
 
 Formalization of Section 5.3 (`L2410–2610`) of Gaston Nieuviarts, *Emergence of Lorentz symmetry
-from an almost-commutative twisted spectral triple* (`arXiv:2502.18105v1`), under standard Lean
+from an almost-commutative twisted spectral triple* (`arXiv:2502.18105v3`), under standard Lean
 axioms:
 
 1. Induced operators `γ_K^μ := K γ̃^μ` (`gammaK`), preservation of unitarity (`gammaK_unitary`)
@@ -52,7 +52,7 @@ axioms:
 ## Source correspondence
 
 * `Emergence_of_Lorentz_symmetry_from_an_almost-commutative_twisted_spectral_triple.tex`
-  (`arXiv:2502.18105v1`), §5.3 (`L2410–2610`, Proposition `L2516–2603`).
+  (`arXiv:2502.18105v3`), §5.3 (`L2410–2610`, Proposition `L2516–2603`).
 -/
 
 public section

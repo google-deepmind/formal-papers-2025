@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wouter Buijsman, "Average weighted ratio of
    consecutive level spacings for infinite-dimensional orthogonal random matrices",
-   arXiv:2508.14172 (v1), https://arxiv.org/abs/2508.14172v1, DOI:
+   arXiv:2508.14172 (v2), https://arxiv.org/abs/2508.14172v2, DOI:
    https://doi.org/10.1103/ny3r-6cmg. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 /-!
 # Appendix Dilogarithm Evaluations for Unitary and Symplectic Wigner Ratio Averages
 
-Formalizes Appendix Eqs. (27)–(29) of `arXiv:2508.14172v1`: the contour representation of
+Formalizes Appendix Eqs. (27)–(29) of `arXiv:2508.14172v2`: the contour representation of
 $\mathrm{Li}_2(z)$ for all $z \in \mathbb{C}$, unit normalization of $P_{W,2}(r)$ and
 $P_{W,4}(r)$ on $(0, \infty)$, the dilogarithm integral
 $\int_0^\infty \frac{\ln(1+r)}{1+r+r^2}\,dr$, and the exact unitary and symplectic Wigner
@@ -29,7 +29,7 @@ in terms of `dilogContourIntegral`.
 
 ## Source correspondence
 
-Corresponds to `average-ratio.tex` (`arXiv:2508.14172v1`),
+Corresponds to `average-ratio.tex` (`arXiv:2508.14172v2`),
 Appendix (`\appendix*`), Eqs. (8) and (27)–(29).
 
 ## Formalization Notes
@@ -47,7 +47,7 @@ open scoped Topology
 /-! ### Contour Integral Representation of the Complex Dilogarithm -/
 
 /-- For every $z \in \mathbb{C}$, the straight-line contour integral `dilogContourIntegral z`
-(Appendix Eq. 29 of `arXiv:2508.14172v1`) coincides with the principal complex dilogarithm
+(Appendix Eq. 29 of `arXiv:2508.14172v2`) coincides with the principal complex dilogarithm
 `TauCeti.Polylog.polylog 2 z`. -/
 theorem dilogContourIntegral_eq_polylog_two (z : ℂ) :
     dilogContourIntegral z = TauCeti.Polylog.polylog 2 z := by
@@ -245,7 +245,7 @@ private lemma tendsto_log_dilogArg {c : ℂ} (ht : Tendsto (dilogArg c) atTop (�
   simpa only [Function.comp_def, Complex.log_one] using
     (Complex.differentiableAt_log h1).continuousAt.tendsto.comp ht
 
-/-- Dilogarithm evaluation (Appendix Eq. 27 of `arXiv:2508.14172v1`):
+/-- Dilogarithm evaluation (Appendix Eq. 27 of `arXiv:2508.14172v2`):
 $\int_0^\infty \frac{\ln(1 + r)}{1 + r + r^2}\,dr = \frac{i}{\sqrt{3}}
 \bigl[\mathrm{Li}_2(\frac{1}{2} - \frac{i\sqrt{3}}{2}) -
 \mathrm{Li}_2(\frac{1}{2} + \frac{i\sqrt{3}}{2})\bigr]$. -/
@@ -383,7 +383,7 @@ private lemma expectedWeightedRatio_complex_of_real {P_r : ℝ → ℝ} {c : ℝ
   field_simp [hpi_ne, hsqrt3_ne]
 
 /-- Wigner surmise-inspired average weighted ratio for unitary ($\beta = 2$) random matrices
-(Appendix Eq. 27 of `arXiv:2508.14172v1`):
+(Appendix Eq. 27 of `arXiv:2508.14172v2`):
 $\langle q \rangle_r(\beta = 2) = -\frac{3\sqrt{3}}{8\pi} + \frac{3i}{2\pi}
 \bigl[\mathrm{Li}_2(\frac{1}{2} - \frac{i\sqrt{3}}{2}) -
 \mathrm{Li}_2(\frac{1}{2} + \frac{i\sqrt{3}}{2})\bigr]$. -/
@@ -413,7 +413,7 @@ theorem expectedWeightedRatio_wignerRatio_unitary :
   field_simp [hpi_ne, hsqrt3_ne]; ring
 
 /-- Wigner surmise-inspired average weighted ratio for symplectic ($\beta = 4$) random matrices
-(Appendix Eq. 28 of `arXiv:2508.14172v1`):
+(Appendix Eq. 28 of `arXiv:2508.14172v2`):
 $\langle q \rangle_r(\beta = 4) = -\frac{69\sqrt{3}}{160\pi} + \frac{3i}{2\pi}
 \bigl[\mathrm{Li}_2(\frac{1}{2} - \frac{i\sqrt{3}}{2}) -
 \mathrm{Li}_2(\frac{1}{2} + \frac{i\sqrt{3}}{2})\bigr]$. -/
@@ -444,7 +444,7 @@ theorem expectedWeightedRatio_wignerRatio_symplectic :
   field_simp [hpi_ne, hsqrt3_ne]; ring
 
 /-- Contour-integral form of the unitary ($\beta = 2$) Wigner surmise-inspired average weighted
-ratio (Appendix Eqs. 27 and 29 of `arXiv:2508.14172v1`):
+ratio (Appendix Eqs. 27 and 29 of `arXiv:2508.14172v2`):
 $\langle q \rangle_r(\beta = 2) = -\frac{3\sqrt{3}}{8\pi} + \frac{3i}{2\pi}
 \bigl[\mathrm{Li}_2(\frac{1}{2} - \frac{i\sqrt{3}}{2}) -
 \mathrm{Li}_2(\frac{1}{2} + \frac{i\sqrt{3}}{2})\bigr]$ with $\mathrm{Li}_2(z)$ given by
@@ -460,7 +460,7 @@ theorem expectedWeightedRatio_wignerRatio_unitary_contour :
   exact expectedWeightedRatio_wignerRatio_unitary
 
 /-- Contour-integral form of the symplectic ($\beta = 4$) Wigner surmise-inspired average weighted
-ratio (Appendix Eqs. 28 and 29 of `arXiv:2508.14172v1`):
+ratio (Appendix Eqs. 28 and 29 of `arXiv:2508.14172v2`):
 $\langle q \rangle_r(\beta = 4) = -\frac{69\sqrt{3}}{160\pi} + \frac{3i}{2\pi}
 \bigl[\mathrm{Li}_2(\frac{1}{2} - \frac{i\sqrt{3}}{2}) -
 \mathrm{Li}_2(\frac{1}{2} + \frac{i\sqrt{3}}{2})\bigr]$ with $\mathrm{Li}_2(z)$ given by

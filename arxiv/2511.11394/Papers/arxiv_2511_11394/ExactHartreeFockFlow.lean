@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bruno Mera, Tomoki Ozawa, "Relaxation
-   toward an Ideal Chern Band through Coupling to a Markovian Bath", arXiv:2511.11394 (v1),
+   toward an Ideal Chern Band through Coupling to a Markovian Bath", arXiv:2511.11394 (v2),
    https://arxiv.org/abs/2511.11394, DOI: https://doi.org/10.1103/d766-sns5. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -40,7 +40,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the exact lattice Hartree-Fock functional derivative and Brillouin-zone
 metriplectic Lyapunov dissipation of Bruno Mera and Tomoki Ozawa, *Relaxation toward an Ideal
-Chern Band through Coupling to a Markovian Bath* (`arXiv:2511.11394v1`, `arxiv_v2.tex:153-171`,
+Chern Band through Coupling to a Markovian Bath* (`arXiv:2511.11394v2`, `arxiv_v2.tex:153-171`,
 `eq: metriplectic-flow-Chern` and `eq:HS`), using standard Lean axioms:
 
 1. **Exact mean-field potential and functional derivative**: convolution potential

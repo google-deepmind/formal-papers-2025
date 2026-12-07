@@ -11,8 +11,8 @@ module
    original authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Papers.arxiv_2507_12906.Defs
-public import Papers.arxiv_2507_12906.Preliminaries
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Data.Nat.Factorization.Basic
@@ -24,6 +24,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Zify
+import Papers.arxiv_2507_12906.Preliminaries
 
 /-!
 # Sum of Two Base-$g$ Repdigits and Effective Finiteness Bounds
@@ -40,16 +41,16 @@ logarithms use `Papers.arxiv_2507_12906.log_abs_rat_three_gt` from
 
 ## Main declarations and source correspondence
 
-- Lemma 9, Lemma 10 (`\label{lemma:g_3}`, `\label{lemma:g_4}`, lines 327–364):
+- Lemma 9, Lemma 10 (lines 327–364):
   `sum_n_lt_two_five_mul_log_g`, `sum_m_lt_one_three_mul_log_ratio_add_one`.
-- Linear forms $\Lambda_1, \Lambda_2$ (`\label{lemma:g_5_3}`, `\label{lemma:g_5_3_0}`,
-  `\label{lemma:g_5_7}`, `\label{eq:lambda_2}`, lines 375–385, 460–469): `sumLambda₁`,
-  `sumLambda₁_def`, `abs_sumLambda₁_lt`, `sumLambda₂`, `sumLambda₂_def`, `abs_sumLambda₂_lt`.
-- Lemma 11 (`\label{lemma:lambda_1_0}`, `\label{lemma:g_5_4}`, lines 386–448):
+- Linear forms $\Lambda_1, \Lambda_2$ (Eqs. (17)–(18), (25)–(26), lines 375–385, 460–469):
+  `sumLambda₁`, `sumLambda₁_def`, `abs_sumLambda₁_lt`, `sumLambda₂`, `sumLambda₂_def`,
+  `abs_sumLambda₂_lt`.
+- Lemma 11 (Eq. (22), lines 386–448):
   `sumLambda₁_eq_zero_analysis`, `sumLambda₁_eq_zero_unique`,
   `sum_m_sub_l_lt_of_sumLambda₁_ne_zero`.
-- Lemma 12 (`\label{lemma:lambda_2_neq_0}`, lines 470–691): `sumLambda₂_eq_zero_analysis`.
-- Theorem 3 (`\label{tm:first}`, `\label{lemma:g_5_9}`, lines 199–204, 721–767):
+- Lemma 12 (lines 470–691): `sumLambda₂_eq_zero_analysis`.
+- Theorem 3 (Eq. (45), lines 199–204, 721–767):
   `sum_n_lt_of_sumLambda₂_ne_zero`, `sum_bounds`, `finite_sumRepdigitSolution_nonException`,
   `isSumRepdigitSolution_two_ten_nonException`.
 

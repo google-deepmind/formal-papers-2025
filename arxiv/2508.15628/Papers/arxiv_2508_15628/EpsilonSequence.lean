@@ -61,14 +61,14 @@ induction that $\prod_{k=1}^{2n+1} \epsilon_k = -\epsilon_n$ for every $n \in \m
 ## Source correspondence
 
 - `Automorphism_and_gradings_-_a_survey.tex` (`arXiv:2508.15628`):
-  `\label{def epsilon}`, `\label{lemma epsilon}`.
+  Section 3.4, Definition 11 and Lemma 13.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_15628
 
@@ -76,7 +76,7 @@ namespace Papers.arxiv_2508_15628
 
 /-- The dyadic subset $I \subseteq \mathbb{N}_+$ consisting of all even positive integers $2n$ with
 $n > 1$ such that $2^m \le n < 2^m + 2^{m-1}$ for some $m \in \mathbb{N}_+$. -/
-def epsIndexSet : Set ℕ+ :=
+@[expose] def epsIndexSet : Set ℕ+ :=
   {k : ℕ+ | ∃ n : ℕ+, 1 < (n : ℕ) ∧ (k : ℕ) = 2 * (n : ℕ) ∧
     ∃ m : ℕ+, 2 ^ (m : ℕ) ≤ (n : ℕ) ∧ (n : ℕ) < 2 ^ (m : ℕ) + 2 ^ ((m : ℕ) - 1)}
 
@@ -121,7 +121,7 @@ theorem mem_epsIndexSet_two_mul_iff {n : ℕ+} :
 
 /-- Kernel-reducible Boolean decision procedure testing whether a natural number `n` satisfies
 `1 < n` and `2 ^ m ≤ n < 2 ^ m + 2 ^ (m - 1)` for some positive integer `m`. -/
-def epsCond (n : ℕ) : Bool :=
+@[expose] def epsCond (n : ℕ) : Bool :=
   decide (1 < n) && (List.range n).any fun m ↦
     decide (1 ≤ m ∧ 2 ^ m ≤ n ∧ n < 2 ^ m + 2 ^ (m - 1))
 
@@ -231,7 +231,7 @@ instance instDecidableMemEpsIndexSet : DecidablePred (· ∈ epsIndexSet) :=
 /-- The dyadic sign sequence $\epsilon : \mathbb{N}_+ \to \mathbb{Z}^\times$ defined by
 $\epsilon_{2n} = 1$, $\epsilon_{2n-1} = -1$ if $2n \in I$, and $\epsilon_{2n-1} = 1$ if
 $2n \notin I$. -/
-def epsilonSign (i : ℕ+) : ℤˣ :=
+@[expose] def epsilonSign (i : ℕ+) : ℤˣ :=
   if Even (i : ℕ) then 1 else if i + 1 ∈ epsIndexSet then -1 else 1
 
 /-- Definitional unfolding of `epsilonSign`. -/
@@ -335,7 +335,7 @@ theorem epsilonSign_inv (i : ℕ+) : (epsilonSign i)⁻¹ = epsilonSign i := by
   rcases epsilonSign_eq_one_or_neg_one i with h | h <;> rw [h] <;> exact Units.ext rfl
 
 /-- Canonical image of the sign `epsilonSign i` in any ring `R`. -/
-def epsilonVal (R : Type*) [Ring R] (i : ℕ+) : R :=
+@[expose] def epsilonVal (R : Type*) [Ring R] (i : ℕ+) : R :=
   ((epsilonSign i : ℤ) : R)
 
 /-- Definitional unfolding of `epsilonVal`. -/

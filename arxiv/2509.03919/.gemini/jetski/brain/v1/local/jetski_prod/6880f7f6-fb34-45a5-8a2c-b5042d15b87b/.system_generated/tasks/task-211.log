@@ -1,6 +1,0 @@
-Build completed successfully (9536 jobs).
-duplicate-declarations: checked 8 local modules and 7175 dependency modules; no duplicate declarations.
-axioms: audited 772 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
-axioms-used: ["propext","Classical.choice","Quot.sound","Group.cameronMannaMehatari_isCograph_powerGraph_iff"]
-OK   /work/paper/formalization.yaml
-eligible for public

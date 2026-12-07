@@ -191,7 +191,7 @@ theorem isNormalized_iff_coeff (e : LinEntry V) :
     simp only [scale, toSeries, hv, ENNReal.coe_mul]
     rw [map_mul, mul_assoc]
 
-theorem isNormalized_zero : (zero : LinEntry V).IsNormalized := Or.inl rfl
+theorem isNormalized_zero : (zero (V := V)).IsNormalized := Or.inl rfl
 
 theorem isNormalized_eps (r : ℝ≥0) : (eps r : LinEntry V).IsNormalized := Or.inr rfl
 
@@ -272,7 +272,7 @@ theorem size_eq_card_ne_zero (A : FinLinAut V) :
       exact (Finset.univ.filter fun p : Fin A.numStates × Fin A.numStates =>
         (A.trans p.1 p.2).toSeries ≠ 0).card := by
   classical
-  unfold size
+  rw [size_eq_card A]
   congr 1
   ext p
   simp [LinEntry.toSeries_eq_zero_iff]
@@ -302,7 +302,8 @@ theorem mass_eq_seriesMass (A : FinLinAut V) : A.mass = seriesMass A.behavior :=
 theorem mass_eq_tsum (A : FinLinAut V) :
     A.mass = ∑' σ : V →₀ ℕ, MvPowerSeries.coeff σ A.behavior := rfl
 
-theorem isPGA_iff (A : FinLinAut V) : A.IsPGA ↔ A.mass ≤ 1 := Iff.rfl
+theorem isPGA_iff (A : FinLinAut V) : A.IsPGA ↔ A.mass ≤ 1 :=
+  (Iff.rfl : IsPGF A.behavior ↔ seriesMass A.behavior ≤ 1)
 
 /-- Relabel all variable symbols along a map `f : V → W`. -/
 @[expose] def mapVars {W : Type} (f : V → W) (A : FinLinAut V) : FinLinAut W where
@@ -329,7 +330,7 @@ theorem isNormalized_mapVars {W : Type} (f : V → W) {A : FinLinAut V} (hA : A.
 
 @[simp] theorem size_mapVars {W : Type} (f : V → W) (A : FinLinAut V) :
     (A.mapVars f).size = A.size := by
-  classical
+  rw [size_eq_card (A.mapVars f), size_eq_card A]
   rfl
 
 /-! ### Variable-stripped `ℝ₊`-automaton and word-lifting semantics -/
@@ -1048,13 +1049,13 @@ theorem coeff_mapVars_behavior_of_injective {W : Type} {f : V → W} (hf : Funct
     (A : FinLinAut V) (σ : V →₀ ℕ) :
     MvPowerSeries.coeff (Finsupp.mapDomain f σ) (A.mapVars f).behavior =
       MvPowerSeries.coeff σ A.behavior := by
-  rw [mapVars_behavior_eq_mapSeries hf, coeff_mapSeries_mapDomain]
+  rw [mapVars_behavior_eq_mapSeries hf A, coeff_mapSeries_mapDomain]
 
 /-- Behavior of `mapVars f A` vanishes off the image of an injective `f : V → W`. -/
 theorem coeff_mapVars_behavior_of_not_mem {W : Type} {f : V → W} (hf : Function.Injective f)
     (A : FinLinAut V) {τ : W →₀ ℕ} (hτ : ∀ σ : V →₀ ℕ, Finsupp.mapDomain f σ ≠ τ) :
     MvPowerSeries.coeff τ (A.mapVars f).behavior = 0 := by
-  rw [mapVars_behavior_eq_mapSeries hf, coeff_mapSeries_of_not_mem hf _ hτ]
+  rw [mapVars_behavior_eq_mapSeries hf A, coeff_mapSeries_of_not_mem hf A.behavior hτ]
 
 end FinLinAut
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Davide Murari, Takashi Furuya,
    Carola-Bibiane Schönlieb, "Approximation theory for 1-Lipschitz ResNets", arXiv:2505.12003
-   (v1), https://arxiv.org/abs/2505.12003. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2505.12003. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -16,7 +16,7 @@ public import Papers.arxiv_2505_12003.GroupSort
 # Extended GroupSort Fixed-Width Networks, Multivalued ResNets, and Witnesses
 
 Formalizes the remainder of Section 5 and Appendices D–E of Murari, Furuya, and Schönlieb,
-*Approximation theory for 1-Lipschitz ResNets* (`arXiv:2505.12003v1`), together with concrete
+*Approximation theory for 1-Lipschitz ResNets* (`arXiv:2505.12003v2`), together with concrete
 intended-domain witnesses on $[0, 1]^2 \subset \mathbb{R}^2$.
 
 ## Main declarations
@@ -39,7 +39,7 @@ intended-domain witnesses on $[0, 1]^2 \subset \mathbb{R}^2$.
 ## Source correspondence
 
 - `mainArxiv.tex` (Section 5, Appendix D `\label{app:extensionE}`,
-  Appendix E `\label{app:multivaluedExtension}`, `arXiv:2505.12003v1`):
+  Appendix E `\label{app:multivaluedExtension}`, `arXiv:2505.12003v2`):
   - GroupSort-extended layers & fixed-width networks: `groupSortGradFlowLayerSet`,
     `groupSortFixedWidthResNetSet`, `extendedGradFlowLayerSet_subset_groupSort`,
     `fixedWidthResNetSet_subset_groupSort`.

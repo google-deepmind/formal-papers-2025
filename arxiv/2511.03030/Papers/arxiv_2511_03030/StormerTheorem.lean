@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthew Kroesche, Lance L. Littlejohn,
-   Graeme Reinhart, "Carl Størmer and his Numbers", arXiv:2511.03030 (v1),
+   Graeme Reinhart, "Carl Størmer and his Numbers", arXiv:2511.03030 (v3),
    https://arxiv.org/abs/2511.03030. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ Formalization of Theorem 5.1 (Størmer's Theorem on unique expansions of Gregory
 `Nat.stormerNumbers` / `conwayGuyStormerSet`), concrete membership and non-membership examples
 from Section 5, Theorem 5.2 (Todd's Theorem B on irreducibility of `toddVal n`), and Theorem 5.3
 (Todd's Theorem A on prime factors of `n ^ 2 + 1`) from
-`Carl_Stormer_and_His_Numbers_with_author_names_07_01_25__1_.tex` (`arXiv:2511.03030v1`),
+`Carl_Stormer_and_His_Numbers_with_author_names_07_01_25__1_.tex` (`arXiv:2511.03030v3`),
 all proved under standard Lean axioms.
 
 ## Main declarations

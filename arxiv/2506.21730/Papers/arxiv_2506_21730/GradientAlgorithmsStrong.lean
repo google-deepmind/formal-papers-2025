@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Zepeng Wang and Juan Peypouquet, "Fast convex optimization via inertial systems with
-asymptotically vanishing viscosity and Hessian-driven damping", arXiv:2506.21730v1 (2025-07-17),
+asymptotically vanishing viscosity and Hessian-driven damping", arXiv:2506.21730v2 (2025-07-17),
 https://arxiv.org/abs/2506.21730. Original paper copyright (c) 2025 Zepeng Wang and Juan
 Peypouquet, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ This module formalizes under standard Lean axioms the global linear convergence 
 and `(NAG)` under `μ`-strong convexity and `L`-smoothness on real Hilbert spaces from Section 3.3
 (Theorem 3.5 and Corollary 3.6) of Zepeng Wang and Juan Peypouquet, *"Fast convex optimization via
 inertial systems with asymptotically vanishing viscosity and Hessian-driven damping"*
-(`arXiv:2506.21730v1`, `2025-07-17`), together with a non-stationary 2D anisotropic witness on
+(`arXiv:2506.21730v2`, `2025-07-17`), together with a non-stationary 2D anisotropic witness on
 `EuclideanSpace ℝ (Fin 2)`.
 
 ## Main declarations
@@ -40,7 +40,7 @@ inertial systems with asymptotically vanishing viscosity and Hessian-driven damp
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2506.21730v1`, `2025-07-17`):
+Read against `main.tex` (`arXiv:2506.21730v2`, `2025-07-17`):
 
 * Section 3.3, Theorem 3.5 and Corollary 3.6 (lines 529–605):
   `agmStrongRate`, `agmStrongRate_def`, `agmStrongRate_zero_mu`, `agmStrongRate_zero_step`,

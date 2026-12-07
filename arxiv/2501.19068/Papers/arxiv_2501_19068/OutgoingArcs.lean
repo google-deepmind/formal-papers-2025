@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vasily Buslov, "When a forest, narrowed to
    an atom of subset algebra, turns out to be a tree", arXiv:2501.19068,
-   https://arxiv.org/abs/2501.19068v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2501.19068v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -40,7 +40,7 @@ induced on an unlabeled atom, under standard Lean axioms:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2501.19068v1`):
+- `main.tex` (`arXiv:2501.19068v3`):
   - Lines 478--564 (Section 6.1, Lemma 3, Figure 3): `inducedComponentVerts`,
     `lemma3_atMostOne_outArc_outside_tree`.
   - Lines 569--574 (Section 6.1, Corollary 1): `cor1_atMostOne_outArc_to_atom`,

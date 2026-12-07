@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nazanin Mirhosseini, Jie Luo, "Unified
    Error Analysis for Synchronous and Asynchronous Two-User Random Access", arXiv:2511.17718
-   (v1), https://arxiv.org/abs/2511.17718. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2511.17718. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ Provides finite sum-partition helpers (`ite_exists_mem_le_sum`, `sum_ite_le_add3
 (`jointColl1Sum`, `jointColl2Sum`, `jointColl0Sum`, `jointMiss1Sum`, `jointMiss2Sum`,
 `jointMiss0Sum`), and the three random-coding union expectation bounds (`rcu_expect_one_le`,
 `rcu_expect_two_le`, `rcu_expect_empty_le`) for Appendix A of Mirhosseini
-and Luo (`arXiv:2511.17718v1`).
+and Luo (`arXiv:2511.17718v2`).
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ and Luo (`arXiv:2511.17718v1`).
 
 ## Source correspondence
 
-In `ISIT2026_Arxiv_Version.tex` (`arXiv:2511.17718v1`):
+In `ISIT2026_Arxiv_Version.tex` (`arXiv:2511.17718v2`):
 - Appendix A (`\label{AppGEP12}`, lines 350–460): error-event partition into Cases `{1}`, `{2}`,
   `{}` and RCU ensemble bounds.
 

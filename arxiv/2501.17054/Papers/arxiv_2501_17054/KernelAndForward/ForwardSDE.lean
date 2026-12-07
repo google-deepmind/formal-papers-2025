@@ -54,12 +54,12 @@ the reverse Fokker--Planck operator on Dirac-initialized forward flows) from
 ## Source correspondence
 
 `reverse_diff.tex`:
-* :
-  * `\eqref{eq:SDE}`--`\eqref{eq:sol_OU}`: `ouPathwiseProcess`, `ouItoCoord`, `ouItoProcess`,
+* Section 2.2.1 (Forward SDE):
+  * Eq. (2.11)--Eq. (2.12): `ouPathwiseProcess`, `ouItoCoord`, `ouItoProcess`,
     `isMultiLocalItoProcess_ouItoCoord`, `hasLaw_ouPathwiseProcess`, `hasLaw_ouItoProcess`.
-  * `\eqref{eq:u}`--`\eqref{eq:kolmo_backward}`: `ouBackwardSol`, `hasDerivAt_ouBackwardSol`.
-  * `\eqref{eq:v}`--`\eqref{eq:Feynmann_Kac}`: `ouFeynmanKacSol`, `hasDerivAt_ouFeynmanKacSol`.
-* ,  (standard Gaussian stationary equilibrium and Figure 3
+  * Eq. (2.14)--Eq. (2.15): `ouBackwardSol`, `hasDerivAt_ouBackwardSol`.
+  * Eq. (2.17)--Eq. (2.18): `ouFeynmanKacSol`, `hasDerivAt_ouFeynmanKacSol`.
+* Section 2.1 (Figure 3 standard Gaussian stationary equilibrium and
   non-equilibrium witness):
   `ouForwardMeasure_stdGaussian`, `ouForwardDensity_stdGaussian`,
   `reverseFokkerPlanckOp_ouForwardDensity_dirac_multivariateGaussianPDFReal_zero_one_ne`.
@@ -69,7 +69,7 @@ the reverse Fokker--Planck operator on Dirac-initialized forward flows) from
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -92,12 +92,14 @@ def multiWienerVec (d : ℕ) (t : ℝ) (ω : MultiWienerSpace (Fin d)) : Euc(d) 
 
 /-- Definitional unfolding of `multiWienerVec`. -/
 theorem multiWienerVec_def (d : ℕ) (t : ℝ) (ω : MultiWienerSpace (Fin d)) :
-    multiWienerVec d t ω = WithLp.toLp 2 fun k : Fin d ↦ multiWienerCoord k t.toNNReal ω := rfl
+    multiWienerVec d t ω = WithLp.toLp 2 fun k : Fin d ↦ multiWienerCoord k t.toNNReal ω := by
+  unfold multiWienerVec; rfl
 
 /-- Coordinate evaluation of `multiWienerVec`. -/
 @[simp, grind =]
 theorem multiWienerVec_apply (d : ℕ) (t : ℝ) (ω : MultiWienerSpace (Fin d)) (k : Fin d) :
-    multiWienerVec d t ω k = multiWienerCoord k t.toNNReal ω := rfl
+    multiWienerVec d t ω k = multiWienerCoord k t.toNNReal ω := by
+  unfold multiWienerVec; rfl
 
 /-- Every path of `multiWienerVec d` starts at `0` at `t = 0`. -/
 @[simp]
@@ -160,7 +162,8 @@ theorem ouPathwiseProcess_def {Ω : Type*} {d : ℕ} (x₀ : Euc(d)) (W : ℝ �
     (t : ℝ) (ω : Ω) :
     ouPathwiseProcess x₀ W t ω = pathwiseFlow (fun y : Euc(d) ↦ -y)
       (fun s ↦ Matrix.toEuclideanLin (diffSqrt (1 : Matrix (Fin d) (Fin d) ℝ)) (W s ω))
-      x₀ t := rfl
+      x₀ t := by
+  unfold ouPathwiseProcess; rfl
 
 /-- Explicit `√2 • W` form of `ouPathwiseProcess`. -/
 theorem ouPathwiseProcess_apply {Ω : Type*} {d : ℕ} (x₀ : Euc(d)) (W : ℝ → Ω → Euc(d))
@@ -581,7 +584,8 @@ theorem ouItoCoord_def {d : ℕ} (x₀ : Euc(d)) (k : Fin d) (t : ℝ≥0)
     (ω : MultiWienerSpace (Fin d)) :
     ouItoCoord x₀ k t ω = Real.exp (-(t : ℝ)) * (x₀ k + √2 *
       (isFilteredPreBrownianReal_multiWienerCoord k).localItoIntegral
-        (fun (s : ℝ≥0) _ ↦ Real.exp (s : ℝ)) t ω) := rfl
+        (fun (s : ℝ≥0) _ ↦ Real.exp (s : ℝ)) t ω) := by
+  unfold ouItoCoord; rfl
 
 /-- Vector-valued integrating-factor Itô solution of the forward Ornstein--Uhlenbeck SDE on
 `MultiWienerSpace (Fin d)`. -/
@@ -590,13 +594,15 @@ def ouItoProcess {d : ℕ} (x₀ : Euc(d)) (t : ℝ≥0) (ω : MultiWienerSpace 
 
 /-- Definitional unfolding of `ouItoProcess`. -/
 theorem ouItoProcess_def {d : ℕ} (x₀ : Euc(d)) (t : ℝ≥0) (ω : MultiWienerSpace (Fin d)) :
-    ouItoProcess x₀ t ω = WithLp.toLp 2 fun k : Fin d ↦ ouItoCoord x₀ k t ω := rfl
+    ouItoProcess x₀ t ω = WithLp.toLp 2 fun k : Fin d ↦ ouItoCoord x₀ k t ω := by
+  unfold ouItoProcess; rfl
 
 /-- Coordinate evaluation of `ouItoProcess`. -/
 @[simp, grind =]
 theorem ouItoProcess_apply {d : ℕ} (x₀ : Euc(d)) (t : ℝ≥0) (ω : MultiWienerSpace (Fin d))
     (k : Fin d) :
-    ouItoProcess x₀ t ω k = ouItoCoord x₀ k t ω := rfl
+    ouItoProcess x₀ t ω k = ouItoCoord x₀ k t ω := by
+  unfold ouItoProcess; rfl
 
 /-- **Itô SDE verification for `ouItoCoord`**: each coordinate `ouItoCoord x₀ k` is an
 `IsMultiLocalItoProcess` on `MultiWienerSpace (Fin d)` solving
@@ -760,7 +766,8 @@ def ouBackwardSol {d : ℕ} (φ : Euc(d) → ℝ) (t : ℝ) (x : Euc(d)) : ℝ :
 /-- Definitional unfolding of `ouBackwardSol`. -/
 theorem ouBackwardSol_def {d : ℕ} (φ : Euc(d) → ℝ) (t : ℝ) (x : Euc(d)) :
     ouBackwardSol φ t x =
-      kolmogorovExpectationSolution (1 : Matrix (Fin d) (Fin d) ℝ) φ (fun y ↦ -y) t x := rfl
+      kolmogorovExpectationSolution (1 : Matrix (Fin d) (Fin d) ℝ) φ (fun y ↦ -y) t x := by
+  unfold ouBackwardSol; rfl
 
 /-- Initial condition $u(x, 0) = \varphi(x)$ for `ouBackwardSol`. -/
 @[simp, grind =]
@@ -889,7 +896,8 @@ def ouFeynmanKacSol {d : ℕ} (T : ℝ) (φ : Euc(d) → ℝ) (t : ℝ) (x : Euc
 
 /-- Definitional unfolding of `ouFeynmanKacSol`. -/
 theorem ouFeynmanKacSol_def {d : ℕ} (T : ℝ) (φ : Euc(d) → ℝ) (t : ℝ) (x : Euc(d)) :
-    ouFeynmanKacSol T φ t x = ouBackwardSol φ (T - t) x := rfl
+    ouFeynmanKacSol T φ t x = ouBackwardSol φ (T - t) x := by
+  unfold ouFeynmanKacSol; rfl
 
 /-- Terminal condition $v(x, T_*) = \varphi(x)$ for `ouFeynmanKacSol`. -/
 @[simp, grind =]
@@ -910,7 +918,8 @@ theorem hasDerivAt_ouFeynmanKacSol {d : ℕ} (T : ℝ) {φ : Euc(d) → ℝ} (h�
     simpa using (hasDerivAt_const t T).fun_sub (hasDerivAt_id t)
   have hc := hb.comp t hsub
   refine hc.congr_deriv ?_
-  have heq_f : ouFeynmanKacSol T φ t = ouBackwardSol φ (T - t) := rfl
+  have heq_f : ouFeynmanKacSol T φ t = ouBackwardSol φ (T - t) := by
+    unfold ouFeynmanKacSol; rfl
   rw [heq_f]
   ring
 

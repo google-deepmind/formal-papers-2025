@@ -26,33 +26,33 @@ Betti numbers and Euler characteristic of smooth random fields* (`arXiv:2507.062
 
 1. **Random topological statistics in 2D and 3D**: for random basis multiplicities `m_j` (2D) or
    `m_{J⃗}` (3D) on a probability space `(Ω, P)`, the real-valued random variables
-   `randBetti0_2D`, `randBetti1_2D`, `randEulerChar_2D`, `randBettiSum_2D` and their 3D
-   counterparts (`randBetti0_3D`, `randBetti1_3D`, `randBetti2_3D`, `randEulerChar_3D`,
-   `randBettiSum_3D`).
-2. **Ensemble expectations (`\label{eq:gmj}`, lines 453–457)**: linearity of expectation yields
+   `randBettiZero2D`, `randBettiOne2D`, `randEulerChar2D`, `randBettiSum2D` and their 3D
+   counterparts (`randBettiZero3D`, `randBettiOne3D`, `randBettiTwo3D`, `randEulerChar3D`,
+   `randBettiSum3D`).
+2. **Ensemble expectations (Section 4B, lines 453–457)**: linearity of expectation yields
    `P[b₀] = ∑_j P[m_j]`, `P[b₁] = ∑_j j P[m_j]`, `P[χ] = ∑_j (1 - j) P[m_j]`, and
    `P[b_sum] = ∑_j (1 + j) P[m_j]`, with the analogous 3D identities.
-3. **General variance–covariance identities and standard deviation ordering (`\label{eq:schi2}`,
-lines 472–473 and 509–510)**: for arbitrary `L²` random variables
+3. **General variance–covariance identities and standard deviation ordering (Section 4B1,
+   lines 472–473 and 509–510)**: for arbitrary `L²` random variables
    `b₀, b₁`, `Var[b₀ - b₁; P] = Var[b₀; P] + Var[b₁; P] - 2 cov[b₀, b₁; P]` and
    `Var[b₀ + b₁; P] = Var[b₀; P] + Var[b₁; P] + 2 cov[b₀, b₁; P]`. Whenever
    `cov[b₀, b₁; P] < 0`, `√Var[b_sum] < √(Var[b₀] + Var[b₁]) < √Var[χ]`.
-4. **Exact variances and covariance under pairwise independence (`\label{eq:mj_jpdf}`, repairing
-   `\label{eq:sb0}`–`\label{eq:sbsum}` and `\label{eq:Covb0b1}`, lines 462–479)**: when `m_j` are
+4. **Exact variances and covariance under pairwise independence (Section 4B, repairing
+   lines 462–479)**: when `m_j` are
    pairwise independent, off-diagonal cross-expectations cancel in `Var[X] = P[X²] - P[X]²`, giving
    `Var[b₀] = ∑_j Var[m_j]`, `Var[b₁] = ∑_j j² Var[m_j]`, `Var[χ] = ∑_j (1 - j)² Var[m_j]`,
    `Var[b_sum] = ∑_j (1 + j)² Var[m_j]`, and `cov[b₀, b₁] = ∑_j j Var[m_j] ≥ 0`.
-5. **General covariance expansion and negative-covariance criterion (`\label{eq:con}`, lines
-517–528)**: exact bilinearity
+5. **General covariance expansion and negative-covariance criterion (Section 4B1, lines
+   517–528)**: exact bilinearity
    `cov[b₀, b₁] = ∑_{j,k} k cov[m_j, m_k]` and the algebraic rewrite
    `P[m_j²] - μ_j ∑_k μ_k = μ_j (μ_j + Var[m_j] / μ_j - ∑_k μ_k)`.
 
 ## Main declarations
 
-* `Papers.arxiv_2507_06255.randBetti0_2D`,
-  `Papers.arxiv_2507_06255.randBetti1_2D`,
-  `Papers.arxiv_2507_06255.randEulerChar_2D`,
-  `Papers.arxiv_2507_06255.randBettiSum_2D`.
+* `Papers.arxiv_2507_06255.randBettiZero2D`,
+  `Papers.arxiv_2507_06255.randBettiOne2D`,
+  `Papers.arxiv_2507_06255.randEulerChar2D`,
+  `Papers.arxiv_2507_06255.randBettiSum2D`.
 * `Papers.arxiv_2507_06255.integral_randBetti0_2D`,
   `Papers.arxiv_2507_06255.integral_randBetti1_2D`,
   `Papers.arxiv_2507_06255.integral_randEulerChar_2D`,
@@ -75,22 +75,22 @@ lines 472–473 and 509–510)**: for arbitrary `L²` random variables
 Compiled source `main.tex` (`arXiv:2507.06255v1`, Sections 4B, 4B1,
 and 5):
 
-* Ensemble expectations `\label{eq:gmj}` (lines 453–457): `integral_randBetti0_2D`,
+* Ensemble expectations (Section 4B, lines 453–457): `integral_randBetti0_2D`,
   `integral_randBetti1_2D`, `integral_randEulerChar_2D`, `integral_randBettiSum_2D`.
-* Variance–covariance relations `\label{eq:schi2}`, `\label{eq:sbsum2}` (lines 472–473) and
+* Variance–covariance relations (Section 4B, lines 472–473) and
   standard deviation inequalities (lines 509–510): `variance_sub_eq_add_sub_two_cov`,
   `variance_add_eq_add_add_two_cov`, `std_sub_gt_sqrt_add_std_sq`, `std_add_lt_sqrt_add_std_sq`.
-* Repaired independent-multiplicity variances and covariance `\label{eq:sb0}`–`\label{eq:sbsum}`,
-  `\label{eq:Covb0b1}` (lines 462–479): `variance_randBetti0_2D_of_pairwise_indep`,
+* Repaired independent-multiplicity variances and covariance (Section 4B,
+  lines 462–479): `variance_randBetti0_2D_of_pairwise_indep`,
   `variance_randBetti1_2D_of_pairwise_indep`, `variance_randEulerChar_2D_of_pairwise_indep`,
   `variance_randBettiSum_2D_of_pairwise_indep`,
   `covariance_randBetti0_randBetti1_2D_of_pairwise_indep`.
-* Negative-covariance rewrite `\label{eq:con}` and `\label{eq:strictcon}` (lines 517–528):
+* Negative-covariance rewrite and strict criterion (Section 4B1, lines 517–528):
   `diag_secondMoment_sub_mean_mul_sum_eq`, `sum_weighted_diag_neg_of_strict`.
 
 ## Formalization Notes
 
-In Section 4B (`\label{eq:sb0}`–`\label{eq:sbsum}` and `\label{eq:Covb0b1}`, lines 462–479), the
+In Section 4B (lines 462–479), the
 paper omits the off-diagonal cross-expectation terms `+ ∑_{j ≠ k} w_j w_k P[m_j] P[m_k]` when
 expanding `P[X²] - P[X]²` for independent `m_j`'s; with those terms included, independent
 multiplicities yield `Var[∑_j w_j m_j] = ∑_j w_j² Var[m_j]` and
@@ -98,7 +98,7 @@ multiplicities yield `Var[∑_j w_j m_j] = ∑_j w_j² Var[m_j]` and
 `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -111,92 +111,112 @@ namespace Papers.arxiv_2507_06255
 
 /-- Random 2D zeroth Betti number `b₀(ω) = ∑_{j=0}^{j_max} m_j(ω)` for real-valued multiplicity
 random variables `m : Fin (j_max + 1) → Ω → ℝ`. -/
-def randBetti0_2D {Ω : Type*} {j_max : ℕ} (m : Fin (j_max + 1) → Ω → ℝ) (ω : Ω) : ℝ :=
+def randBettiZero2D {Ω : Type*} {j_max : ℕ} (m : Fin (j_max + 1) → Ω → ℝ) (ω : Ω) : ℝ :=
   ∑ j : Fin (j_max + 1), m j ω
 
+/-- Definitional unfolding of `randBettiZero2D`. -/
+theorem randBettiZero2D_def {Ω : Type*} {j_max : ℕ} (m : Fin (j_max + 1) → Ω → ℝ) (ω : Ω) :
+    randBettiZero2D m ω = ∑ j : Fin (j_max + 1), m j ω := by
+  rfl
+
 /-- Random 2D first Betti number `b₁(ω) = ∑_{j=0}^{j_max} j * m_j(ω)`. -/
-def randBetti1_2D {Ω : Type*} {j_max : ℕ} (m : Fin (j_max + 1) → Ω → ℝ) (ω : Ω) : ℝ :=
+def randBettiOne2D {Ω : Type*} {j_max : ℕ} (m : Fin (j_max + 1) → Ω → ℝ) (ω : Ω) : ℝ :=
   ∑ j : Fin (j_max + 1), (j : ℝ) * m j ω
 
+/-- Definitional unfolding of `randBettiOne2D`. -/
+theorem randBettiOne2D_def {Ω : Type*} {j_max : ℕ} (m : Fin (j_max + 1) → Ω → ℝ) (ω : Ω) :
+    randBettiOne2D m ω = ∑ j : Fin (j_max + 1), (j : ℝ) * m j ω := by
+  rfl
+
 /-- Random 2D Euler characteristic `χ(ω) = b₀(ω) - b₁(ω)`. -/
-def randEulerChar_2D {Ω : Type*} {j_max : ℕ} (m : Fin (j_max + 1) → Ω → ℝ) (ω : Ω) : ℝ :=
-  randBetti0_2D m ω - randBetti1_2D m ω
+def randEulerChar2D {Ω : Type*} {j_max : ℕ} (m : Fin (j_max + 1) → Ω → ℝ) (ω : Ω) : ℝ :=
+  randBettiZero2D m ω - randBettiOne2D m ω
+
+/-- Definitional unfolding of `randEulerChar2D`. -/
+theorem randEulerChar2D_def {Ω : Type*} {j_max : ℕ} (m : Fin (j_max + 1) → Ω → ℝ) (ω : Ω) :
+    randEulerChar2D m ω = randBettiZero2D m ω - randBettiOne2D m ω := by
+  rfl
 
 /-- Random 2D Betti-number sum `b_sum(ω) = b₀(ω) + b₁(ω)`. -/
-def randBettiSum_2D {Ω : Type*} {j_max : ℕ} (m : Fin (j_max + 1) → Ω → ℝ) (ω : Ω) : ℝ :=
-  randBetti0_2D m ω + randBetti1_2D m ω
+def randBettiSum2D {Ω : Type*} {j_max : ℕ} (m : Fin (j_max + 1) → Ω → ℝ) (ω : Ω) : ℝ :=
+  randBettiZero2D m ω + randBettiOne2D m ω
+
+/-- Definitional unfolding of `randBettiSum2D`. -/
+theorem randBettiSum2D_def {Ω : Type*} {j_max : ℕ} (m : Fin (j_max + 1) → Ω → ℝ) (ω : Ω) :
+    randBettiSum2D m ω = randBettiZero2D m ω + randBettiOne2D m ω := by
+  rfl
 
 /-- Compatibility with integer-valued multiplicity realizations `M : Ω → Fin (j_max + 1) → ℕ`. -/
 theorem natCast_betti_2D_eq_rand {Ω : Type*} {j_max : ℕ}
     (M : Ω → Fin (j_max + 1) → ℕ) (ω : Ω) :
-    (betti0_2D (M ω) : ℝ) = randBetti0_2D (fun j ω' ↦ (M ω' j : ℝ)) ω ∧
-    (betti1_2D (M ω) : ℝ) = randBetti1_2D (fun j ω' ↦ (M ω' j : ℝ)) ω ∧
-    (eulerChar_2D (M ω) : ℝ) = randEulerChar_2D (fun j ω' ↦ (M ω' j : ℝ)) ω ∧
-    (bettiSum_2D (M ω) : ℝ) = randBettiSum_2D (fun j ω' ↦ (M ω' j : ℝ)) ω := by
-  simp [betti0_2D_def, betti1_2D_def, eulerChar_2D_def, bettiSum_2D_def, randBetti0_2D,
-    randBetti1_2D, randEulerChar_2D, randBettiSum_2D]
+    (bettiZero2D (M ω) : ℝ) = randBettiZero2D (fun j ω' ↦ (M ω' j : ℝ)) ω ∧
+    (bettiOne2D (M ω) : ℝ) = randBettiOne2D (fun j ω' ↦ (M ω' j : ℝ)) ω ∧
+    (eulerChar2D (M ω) : ℝ) = randEulerChar2D (fun j ω' ↦ (M ω' j : ℝ)) ω ∧
+    (bettiSum2D (M ω) : ℝ) = randBettiSum2D (fun j ω' ↦ (M ω' j : ℝ)) ω := by
+  simp [betti0_2D_def, betti1_2D_def, eulerChar_2D_def, bettiSum_2D_def, randBettiZero2D,
+    randBettiOne2D, randEulerChar2D, randBettiSum2D]
 
 /-- Pointwise weighted-sum expansion `χ(ω) = ∑_{j=0}^{j_max} (1 - j) m_j(ω)`. -/
 theorem randEulerChar_2D_eq_sum {Ω : Type*} {j_max : ℕ}
     (m : Fin (j_max + 1) → Ω → ℝ) (ω : Ω) :
-    randEulerChar_2D m ω = ∑ j : Fin (j_max + 1), (1 - (j : ℝ)) * m j ω := by
-  simp only [randEulerChar_2D, randBetti0_2D, randBetti1_2D, ← Finset.sum_sub_distrib]
+    randEulerChar2D m ω = ∑ j : Fin (j_max + 1), (1 - (j : ℝ)) * m j ω := by
+  simp only [randEulerChar2D, randBettiZero2D, randBettiOne2D, ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun j _ ↦ by ring
 
 /-- Pointwise weighted-sum expansion `b_sum(ω) = ∑_{j=0}^{j_max} (1 + j) m_j(ω)`. -/
 theorem randBettiSum_2D_eq_sum {Ω : Type*} {j_max : ℕ}
     (m : Fin (j_max + 1) → Ω → ℝ) (ω : Ω) :
-    randBettiSum_2D m ω = ∑ j : Fin (j_max + 1), (1 + (j : ℝ)) * m j ω := by
-  simp only [randBettiSum_2D, randBetti0_2D, randBetti1_2D, ← Finset.sum_add_distrib]
+    randBettiSum2D m ω = ∑ j : Fin (j_max + 1), (1 + (j : ℝ)) * m j ω := by
+  simp only [randBettiSum2D, randBettiZero2D, randBettiOne2D, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun j _ ↦ by ring
 
-/-- **Ensemble expectation of `b₀` (`\label{eq:gmj}`, line 453)**:
+/-- **Ensemble expectation of `b₀` (Section 4B, line 453)**:
 `P[b₀] = ∑_{j=0}^{j_max} P[m_j]`. -/
 theorem integral_randBetti0_2D {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {j_max : ℕ} {m : Fin (j_max + 1) → Ω → ℝ} (hm : ∀ j, Integrable (m j) P) :
-    P[randBetti0_2D m] = ∑ j : Fin (j_max + 1), P[m j] := by
-  unfold randBetti0_2D
+    P[randBettiZero2D m] = ∑ j : Fin (j_max + 1), P[m j] := by
+  unfold randBettiZero2D
   exact integral_finsetSum Finset.univ fun j _ ↦ hm j
 
-/-- **Ensemble expectation of `b₁` (`\label{eq:gmj}`, line 454)**:
+/-- **Ensemble expectation of `b₁` (Section 4B, line 454)**:
 `P[b₁] = ∑_{j=0}^{j_max} j * P[m_j]`. -/
 theorem integral_randBetti1_2D {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {j_max : ℕ} {m : Fin (j_max + 1) → Ω → ℝ} (hm : ∀ j, Integrable (m j) P) :
-    P[randBetti1_2D m] = ∑ j : Fin (j_max + 1), (j : ℝ) * P[m j] := by
-  unfold randBetti1_2D
+    P[randBettiOne2D m] = ∑ j : Fin (j_max + 1), (j : ℝ) * P[m j] := by
+  unfold randBettiOne2D
   rw [integral_finsetSum Finset.univ fun j _ ↦ (hm j).const_mul (j : ℝ)]
   refine Finset.sum_congr rfl fun j _ ↦ integral_const_mul (j : ℝ) (m j)
 
-/-- **Ensemble expectation of `χ` (`\label{eq:gmj}`, line 455)**:
+/-- **Ensemble expectation of `χ` (Section 4B, line 455)**:
 `P[χ] = ∑_{j=0}^{j_max} (1 - j) * P[m_j]`. -/
 theorem integral_randEulerChar_2D {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {j_max : ℕ} {m : Fin (j_max + 1) → Ω → ℝ} (hm : ∀ j, Integrable (m j) P) :
-    P[randEulerChar_2D m] = ∑ j : Fin (j_max + 1), (1 - (j : ℝ)) * P[m j] := by
+    P[randEulerChar2D m] = ∑ j : Fin (j_max + 1), (1 - (j : ℝ)) * P[m j] := by
   simp_rw [randEulerChar_2D_eq_sum]
   rw [integral_finsetSum Finset.univ fun j _ ↦ (hm j).const_mul (1 - (j : ℝ))]
   refine Finset.sum_congr rfl fun j _ ↦ integral_const_mul (1 - (j : ℝ)) (m j)
 
-/-- **Ensemble expectation of `b_sum` (`\label{eq:gmj}`, line 456)**:
+/-- **Ensemble expectation of `b_sum` (Section 4B, line 456)**:
 `P[b_sum] = ∑_{j=0}^{j_max} (1 + j) * P[m_j]`. -/
 theorem integral_randBettiSum_2D {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {j_max : ℕ} {m : Fin (j_max + 1) → Ω → ℝ} (hm : ∀ j, Integrable (m j) P) :
-    P[randBettiSum_2D m] = ∑ j : Fin (j_max + 1), (1 + (j : ℝ)) * P[m j] := by
+    P[randBettiSum2D m] = ∑ j : Fin (j_max + 1), (1 + (j : ℝ)) * P[m j] := by
   simp_rw [randBettiSum_2D_eq_sum]
   rw [integral_finsetSum Finset.univ fun j _ ↦ (hm j).const_mul (1 + (j : ℝ))]
   refine Finset.sum_congr rfl fun j _ ↦ integral_const_mul (1 + (j : ℝ)) (m j)
 
 /-! ### General variance–covariance formulas and standard deviation comparison -/
 
-/-- **Equation `\label{eq:schi2}` (line 472)**: for any square-integrable random variables `X, Y`,
-`Var[X - Y; P] = Var[X; P] + Var[Y; P] - 2 cov[X, Y; P]`. -/
+/-- **Variance of `X - Y` (Section 4B, line 472)**: for any square-integrable random variables
+`X, Y`, `Var[X - Y; P] = Var[X; P] + Var[Y; P] - 2 cov[X, Y; P]`. -/
 theorem variance_sub_eq_add_sub_two_cov {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsFiniteMeasure P] {X Y : Ω → ℝ} (hX : MemLp X 2 P) (hY : MemLp Y 2 P) :
     Var[fun ω ↦ X ω - Y ω; P] = Var[X; P] + Var[Y; P] - 2 * cov[X, Y; P] := by
   rw [variance_fun_sub hX hY]
   ring
 
-/-- **Equation `\label{eq:sbsum2}` (line 473)**: for any square-integrable random variables `X, Y`,
-`Var[X + Y; P] = Var[X; P] + Var[Y; P] + 2 cov[X, Y; P]`. -/
+/-- **Variance of `X + Y` (Section 4B, line 473)**: for any square-integrable random variables
+`X, Y`, `Var[X + Y; P] = Var[X; P] + Var[Y; P] + 2 cov[X, Y; P]`. -/
 theorem variance_add_eq_add_add_two_cov {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsFiniteMeasure P] {X Y : Ω → ℝ} (hX : MemLp X 2 P) (hY : MemLp Y 2 P) :
     Var[fun ω ↦ X ω + Y ω; P] = Var[X; P] + Var[Y; P] + 2 * cov[X, Y; P] := by
@@ -249,49 +269,49 @@ theorem variance_sum_const_mul_of_pairwise_indep {Ω ι : Type*} [MeasurableSpac
   · intro hi
     exact False.elim (hi (Finset.mem_univ i))
 
-/-- **Repaired Equation `\label{eq:sb0}` (line 462)**: for pairwise independent `L²`
-multiplicities `m_j`, `Var[b₀; P] = ∑_{j=0}^{j_max} Var[m_j; P]`. -/
+/-- **Repaired `Var[b₀]` under pairwise independence (Section 4B, line 462)**: for pairwise
+independent `L²` multiplicities `m_j`, `Var[b₀; P] = ∑_{j=0}^{j_max} Var[m_j; P]`. -/
 theorem variance_randBetti0_2D_of_pairwise_indep {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {j_max : ℕ} {m : Fin (j_max + 1) → Ω → ℝ}
     (hm : ∀ j, MemLp (m j) 2 P) (hindep : Pairwise (fun j k ↦ m j ⟂ᵢ[P] m k)) :
-    Var[randBetti0_2D m; P] = ∑ j : Fin (j_max + 1), Var[m j; P] := by
+    Var[randBettiZero2D m; P] = ∑ j : Fin (j_max + 1), Var[m j; P] := by
   have h :=
     variance_sum_const_mul_of_pairwise_indep (w := fun _ : Fin (j_max + 1) ↦ (1 : ℝ)) hm hindep
-  have hfun : randBetti0_2D m = fun ω ↦ ∑ j : Fin (j_max + 1), (1 : ℝ) * m j ω := by
+  have hfun : randBettiZero2D m = fun ω ↦ ∑ j : Fin (j_max + 1), (1 : ℝ) * m j ω := by
     ext ω
-    simp [randBetti0_2D]
+    simp [randBettiZero2D]
   rw [hfun]
   simpa using h
 
-/-- **Repaired Equation `\label{eq:sb1}` (line 463)**: for pairwise independent `L²`
-multiplicities `m_j`, `Var[b₁; P] = ∑_{j=0}^{j_max} j² Var[m_j; P]`. -/
+/-- **Repaired `Var[b₁]` under pairwise independence (Section 4B, line 463)**: for pairwise
+independent `L²` multiplicities `m_j`, `Var[b₁; P] = ∑_{j=0}^{j_max} j² Var[m_j; P]`. -/
 theorem variance_randBetti1_2D_of_pairwise_indep {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {j_max : ℕ} {m : Fin (j_max + 1) → Ω → ℝ}
     (hm : ∀ j, MemLp (m j) 2 P) (hindep : Pairwise (fun j k ↦ m j ⟂ᵢ[P] m k)) :
-    Var[randBetti1_2D m; P] = ∑ j : Fin (j_max + 1), (j : ℝ) ^ 2 * Var[m j; P] :=
+    Var[randBettiOne2D m; P] = ∑ j : Fin (j_max + 1), (j : ℝ) ^ 2 * Var[m j; P] :=
   variance_sum_const_mul_of_pairwise_indep (w := fun j : Fin (j_max + 1) ↦ (j : ℝ)) hm hindep
 
-/-- **Repaired Equation `\label{eq:schi}` (line 464)**: for pairwise independent `L²`
-multiplicities `m_j`, `Var[χ; P] = ∑_{j=0}^{j_max} (1 - j)² Var[m_j; P]`. -/
+/-- **Repaired `Var[χ]` under pairwise independence (Section 4B, line 464)**: for pairwise
+independent `L²` multiplicities `m_j`, `Var[χ; P] = ∑_{j=0}^{j_max} (1 - j)² Var[m_j; P]`. -/
 theorem variance_randEulerChar_2D_of_pairwise_indep {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {j_max : ℕ} {m : Fin (j_max + 1) → Ω → ℝ}
     (hm : ∀ j, MemLp (m j) 2 P) (hindep : Pairwise (fun j k ↦ m j ⟂ᵢ[P] m k)) :
-    Var[randEulerChar_2D m; P] =
+    Var[randEulerChar2D m; P] =
       ∑ j : Fin (j_max + 1), (1 - (j : ℝ)) ^ 2 * Var[m j; P] := by
-  have hfun : randEulerChar_2D m = fun ω ↦ ∑ j : Fin (j_max + 1), (1 - (j : ℝ)) * m j ω :=
+  have hfun : randEulerChar2D m = fun ω ↦ ∑ j : Fin (j_max + 1), (1 - (j : ℝ)) * m j ω :=
     funext (randEulerChar_2D_eq_sum m)
   rw [hfun]
   exact variance_sum_const_mul_of_pairwise_indep
     (w := fun j : Fin (j_max + 1) ↦ 1 - (j : ℝ)) hm hindep
 
-/-- **Repaired Equation `\label{eq:sbsum}` (line 466)**: for pairwise independent `L²`
-multiplicities `m_j`, `Var[b_sum; P] = ∑_{j=0}^{j_max} (1 + j)² Var[m_j; P]`. -/
+/-- **Repaired `Var[b_sum]` under pairwise independence (Section 4B, line 466)**: for pairwise
+independent `L²` multiplicities `m_j`, `Var[b_sum; P] = ∑_{j=0}^{j_max} (1 + j)² Var[m_j; P]`. -/
 theorem variance_randBettiSum_2D_of_pairwise_indep {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {j_max : ℕ} {m : Fin (j_max + 1) → Ω → ℝ}
     (hm : ∀ j, MemLp (m j) 2 P) (hindep : Pairwise (fun j k ↦ m j ⟂ᵢ[P] m k)) :
-    Var[randBettiSum_2D m; P] =
+    Var[randBettiSum2D m; P] =
       ∑ j : Fin (j_max + 1), (1 + (j : ℝ)) ^ 2 * Var[m j; P] := by
-  have hfun : randBettiSum_2D m = fun ω ↦ ∑ j : Fin (j_max + 1), (1 + (j : ℝ)) * m j ω :=
+  have hfun : randBettiSum2D m = fun ω ↦ ∑ j : Fin (j_max + 1), (1 + (j : ℝ)) * m j ω :=
     funext (randBettiSum_2D_eq_sum m)
   rw [hfun]
   exact variance_sum_const_mul_of_pairwise_indep
@@ -302,21 +322,21 @@ theorem variance_randBettiSum_2D_of_pairwise_indep {Ω : Type*} [MeasurableSpace
 theorem covariance_randBetti0_randBetti1_2D {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsFiniteMeasure P] {j_max : ℕ} {m : Fin (j_max + 1) → Ω → ℝ}
     (hm : ∀ j, MemLp (m j) 2 P) :
-    cov[randBetti0_2D m, randBetti1_2D m; P] =
+    cov[randBettiZero2D m, randBettiOne2D m; P] =
       ∑ j : Fin (j_max + 1), ∑ k : Fin (j_max + 1), (k : ℝ) * cov[m j, m k; P] := by
   have hkm : ∀ k : Fin (j_max + 1), MemLp (fun ω ↦ (k : ℝ) * m k ω) 2 P :=
     fun k ↦ (hm k).const_mul (k : ℝ)
-  unfold randBetti0_2D randBetti1_2D
+  unfold randBettiZero2D randBettiOne2D
   rw [covariance_fun_sum_fun_sum hm hkm]
   refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun k _ ↦ ?_
   exact covariance_const_mul_right (k : ℝ)
 
-/-- **Repaired Equation `\label{eq:Covb0b1}` (line 478)**: when `m_j` are pairwise independent,
-`cov[b₀, b₁; P] = ∑_{j=0}^{j_max} j * Var[m_j; P]`. -/
+/-- **Repaired `cov[b₀, b₁; P]` under pairwise independence (Section 4B, line 478)**: when `m_j`
+are pairwise independent, `cov[b₀, b₁; P] = ∑_{j=0}^{j_max} j * Var[m_j; P]`. -/
 theorem covariance_randBetti0_randBetti1_2D_of_pairwise_indep {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {j_max : ℕ} {m : Fin (j_max + 1) → Ω → ℝ}
     (hm : ∀ j, MemLp (m j) 2 P) (hindep : Pairwise (fun j k ↦ m j ⟂ᵢ[P] m k)) :
-    cov[randBetti0_2D m, randBetti1_2D m; P] =
+    cov[randBettiZero2D m, randBettiOne2D m; P] =
       ∑ j : Fin (j_max + 1), (j : ℝ) * Var[m j; P] := by
   rw [covariance_randBetti0_randBetti1_2D hm]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
@@ -333,15 +353,15 @@ theorem covariance_randBetti0_randBetti1_2D_nonneg_of_pairwise_indep {Ω : Type*
     [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {j_max : ℕ}
     {m : Fin (j_max + 1) → Ω → ℝ} (hm : ∀ j, MemLp (m j) 2 P)
     (hindep : Pairwise (fun j k ↦ m j ⟂ᵢ[P] m k)) :
-    0 ≤ cov[randBetti0_2D m, randBetti1_2D m; P] := by
+    0 ≤ cov[randBettiZero2D m, randBettiOne2D m; P] := by
   rw [covariance_randBetti0_randBetti1_2D_of_pairwise_indep hm hindep]
   refine Finset.sum_nonneg fun j _ ↦ ?_
   exact mul_nonneg (Nat.cast_nonneg _) (variance_nonneg (m j) P)
 
-/-! ### Algebraic rewrite of `\label{eq:con}` and strict criterion `\label{eq:strictcon}` -/
+/-! ### Algebraic rewrite and strict negative-covariance criterion (Section 4B1, lines 517–528) -/
 
-/-- **Algebraic identity connecting `\label{eq:con}` (lines 517–521)**: for any `L²` variable `X`
-with nonzero mean `μ = P[X] ≠ 0` and any `S : ℝ`,
+/-- **Algebraic identity for the negative-covariance sum (Section 4B1, lines 517–521)**: for any
+`L²` variable `X` with nonzero mean `μ = P[X] ≠ 0` and any `S : ℝ`,
 `P[X²] - μ * S = μ * (μ + Var[X; P] / μ - S)`. -/
 theorem diag_secondMoment_sub_mean_mul_sum_eq {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {X : Ω → ℝ} (hX : MemLp X 2 P) (hmean : P[X] ≠ 0) (S : ℝ) :
@@ -350,7 +370,7 @@ theorem diag_secondMoment_sub_mean_mul_sum_eq {Ω : Type*} [MeasurableSpace Ω] 
   field_simp [hmean]
   ring
 
-/-- **Strict negative-sum criterion (`\label{eq:strictcon}` → `\label{eq:con}`, lines 521–526)**:
+/-- **Strict negative-sum criterion (Section 4B1, lines 521–526)**:
 if `0 ≤ᵐ[P] m j` for all `j`, every positive-mean `j ≥ 1` satisfies
 `P[m_j] + Var[m_j; P] / P[m_j] < ∑_k P[m_k]`, and at least one `j₀ ≥ 1` has `0 < P[m_{j₀}]`, then
 `∑_{j=0}^{j_max} j * (P[m_j²] - P[m_j] * ∑_k P[m_k]) < 0`. -/
@@ -398,43 +418,74 @@ theorem sum_weighted_diag_neg_of_strict {Ω : Type*} [MeasurableSpace Ω] {P : M
 /-! ### 3D ensemble expectations and variances under pairwise independence (Section 5, line 841) -/
 
 /-- Random 3D zeroth Betti number `b₀(ω) = ∑_{J⃗} m_{J⃗}(ω)`. -/
-def randBetti0_3D {Ω : Type*} {j_max ℓ : ℕ} (m : BasisIndex3D j_max ℓ → Ω → ℝ) (ω : Ω) : ℝ :=
+def randBettiZero3D {Ω : Type*} {j_max ℓ : ℕ} (m : BasisIndex3D j_max ℓ → Ω → ℝ) (ω : Ω) : ℝ :=
   ∑ J : BasisIndex3D j_max ℓ, m J ω
 
+/-- Definitional unfolding of `randBettiZero3D`. -/
+theorem randBettiZero3D_def {Ω : Type*} {j_max ℓ : ℕ}
+    (m : BasisIndex3D j_max ℓ → Ω → ℝ) (ω : Ω) :
+    randBettiZero3D m ω = ∑ J : BasisIndex3D j_max ℓ, m J ω := by rfl
+
 /-- Random 3D first Betti number `b₁(ω) = ∑_{J⃗} (i + ∑_r (r + 1) j_r) m_{J⃗}(ω)`. -/
-def randBetti1_3D {Ω : Type*} {j_max ℓ : ℕ} (m : BasisIndex3D j_max ℓ → Ω → ℝ) (ω : Ω) : ℝ :=
+def randBettiOne3D {Ω : Type*} {j_max ℓ : ℕ} (m : BasisIndex3D j_max ℓ → Ω → ℝ) (ω : Ω) : ℝ :=
   ∑ J : BasisIndex3D j_max ℓ,
     ((J.handles : ℝ) + ∑ r : Fin ℓ, ((r : ℝ) + 1) * (J.multiplyConnectedCavities r : ℝ)) * m J ω
 
+/-- Definitional unfolding of `randBettiOne3D`. -/
+theorem randBettiOne3D_def {Ω : Type*} {j_max ℓ : ℕ}
+    (m : BasisIndex3D j_max ℓ → Ω → ℝ) (ω : Ω) :
+    randBettiOne3D m ω =
+      ∑ J : BasisIndex3D j_max ℓ,
+        ((J.handles : ℝ) + ∑ r : Fin ℓ, ((r : ℝ) + 1) * (J.multiplyConnectedCavities r : ℝ)) *
+          m J ω := by rfl
+
 /-- Random 3D second Betti number `b₂(ω) = ∑_{J⃗} (j₀ + ∑_r j_r) m_{J⃗}(ω)`. -/
-def randBetti2_3D {Ω : Type*} {j_max ℓ : ℕ} (m : BasisIndex3D j_max ℓ → Ω → ℝ) (ω : Ω) : ℝ :=
+def randBettiTwo3D {Ω : Type*} {j_max ℓ : ℕ} (m : BasisIndex3D j_max ℓ → Ω → ℝ) (ω : Ω) : ℝ :=
   ∑ J : BasisIndex3D j_max ℓ,
     ((J.sphericalCavities : ℝ) + ∑ r : Fin ℓ, (J.multiplyConnectedCavities r : ℝ)) * m J ω
 
+/-- Definitional unfolding of `randBettiTwo3D`. -/
+theorem randBettiTwo3D_def {Ω : Type*} {j_max ℓ : ℕ}
+    (m : BasisIndex3D j_max ℓ → Ω → ℝ) (ω : Ω) :
+    randBettiTwo3D m ω =
+      ∑ J : BasisIndex3D j_max ℓ,
+        ((J.sphericalCavities : ℝ) + ∑ r : Fin ℓ, (J.multiplyConnectedCavities r : ℝ)) *
+          m J ω := by rfl
+
 /-- Random 3D Euler characteristic `χ(ω) = b₀(ω) - b₁(ω) + b₂(ω)`. -/
-def randEulerChar_3D {Ω : Type*} {j_max ℓ : ℕ} (m : BasisIndex3D j_max ℓ → Ω → ℝ) (ω : Ω) : ℝ :=
-  randBetti0_3D m ω - randBetti1_3D m ω + randBetti2_3D m ω
+def randEulerChar3D {Ω : Type*} {j_max ℓ : ℕ} (m : BasisIndex3D j_max ℓ → Ω → ℝ) (ω : Ω) : ℝ :=
+  randBettiZero3D m ω - randBettiOne3D m ω + randBettiTwo3D m ω
+
+/-- Definitional unfolding of `randEulerChar3D`. -/
+theorem randEulerChar3D_def {Ω : Type*} {j_max ℓ : ℕ}
+    (m : BasisIndex3D j_max ℓ → Ω → ℝ) (ω : Ω) :
+    randEulerChar3D m ω = randBettiZero3D m ω - randBettiOne3D m ω + randBettiTwo3D m ω := by rfl
 
 /-- Random 3D Betti-number sum `b_sum(ω) = b₀(ω) + b₁(ω) + b₂(ω)`. -/
-def randBettiSum_3D {Ω : Type*} {j_max ℓ : ℕ} (m : BasisIndex3D j_max ℓ → Ω → ℝ) (ω : Ω) : ℝ :=
-  randBetti0_3D m ω + randBetti1_3D m ω + randBetti2_3D m ω
+def randBettiSum3D {Ω : Type*} {j_max ℓ : ℕ} (m : BasisIndex3D j_max ℓ → Ω → ℝ) (ω : Ω) : ℝ :=
+  randBettiZero3D m ω + randBettiOne3D m ω + randBettiTwo3D m ω
+
+/-- Definitional unfolding of `randBettiSum3D`. -/
+theorem randBettiSum3D_def {Ω : Type*} {j_max ℓ : ℕ}
+    (m : BasisIndex3D j_max ℓ → Ω → ℝ) (ω : Ω) :
+    randBettiSum3D m ω = randBettiZero3D m ω + randBettiOne3D m ω + randBettiTwo3D m ω := by rfl
 
 /-- Ensemble expectations of 3D Betti numbers `b₀, b₁, b₂` (Section 5, line 841). -/
 theorem integral_randBetti_3D {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {j_max ℓ : ℕ} {m : BasisIndex3D j_max ℓ → Ω → ℝ} (hm : ∀ J, Integrable (m J) P) :
-    P[randBetti0_3D m] = ∑ J : BasisIndex3D j_max ℓ, P[m J] ∧
-    P[randBetti1_3D m] = ∑ J : BasisIndex3D j_max ℓ,
+    P[randBettiZero3D m] = ∑ J : BasisIndex3D j_max ℓ, P[m J] ∧
+    P[randBettiOne3D m] = ∑ J : BasisIndex3D j_max ℓ,
       ((J.handles : ℝ) + ∑ r : Fin ℓ, ((r : ℝ) + 1) * (J.multiplyConnectedCavities r : ℝ)) *
         P[m J] ∧
-    P[randBetti2_3D m] = ∑ J : BasisIndex3D j_max ℓ,
+    P[randBettiTwo3D m] = ∑ J : BasisIndex3D j_max ℓ,
       ((J.sphericalCavities : ℝ) + ∑ r : Fin ℓ, (J.multiplyConnectedCavities r : ℝ)) *
         P[m J] := by
   refine ⟨?_, ?_, ?_⟩
   · exact integral_finsetSum Finset.univ fun J _ ↦ hm J
-  · unfold randBetti1_3D
+  · unfold randBettiOne3D
     rw [integral_finsetSum Finset.univ fun J _ ↦ (hm J).const_mul _]
     refine Finset.sum_congr rfl fun J _ ↦ integral_const_mul _ (m J)
-  · unfold randBetti2_3D
+  · unfold randBettiTwo3D
     rw [integral_finsetSum Finset.univ fun J _ ↦ (hm J).const_mul _]
     refine Finset.sum_congr rfl fun J _ ↦ integral_const_mul _ (m J)
 
@@ -443,19 +494,19 @@ theorem integral_randBetti_3D {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 theorem variance_randBetti_3D_of_pairwise_indep {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {j_max ℓ : ℕ} {m : BasisIndex3D j_max ℓ → Ω → ℝ}
     (hm : ∀ J, MemLp (m J) 2 P) (hindep : Pairwise (fun J K ↦ m J ⟂ᵢ[P] m K)) :
-    Var[randBetti0_3D m; P] = ∑ J : BasisIndex3D j_max ℓ, Var[m J; P] ∧
-    Var[randBetti1_3D m; P] = ∑ J : BasisIndex3D j_max ℓ,
+    Var[randBettiZero3D m; P] = ∑ J : BasisIndex3D j_max ℓ, Var[m J; P] ∧
+    Var[randBettiOne3D m; P] = ∑ J : BasisIndex3D j_max ℓ,
       ((J.handles : ℝ) + ∑ r : Fin ℓ, ((r : ℝ) + 1) * (J.multiplyConnectedCavities r : ℝ)) ^ 2 *
         Var[m J; P] ∧
-    Var[randBetti2_3D m; P] = ∑ J : BasisIndex3D j_max ℓ,
+    Var[randBettiTwo3D m; P] = ∑ J : BasisIndex3D j_max ℓ,
       ((J.sphericalCavities : ℝ) + ∑ r : Fin ℓ, (J.multiplyConnectedCavities r : ℝ)) ^ 2 *
         Var[m J; P] := by
   refine ⟨?_, ?_, ?_⟩
   · have h := variance_sum_const_mul_of_pairwise_indep
       (w := fun _ : BasisIndex3D j_max ℓ ↦ (1 : ℝ)) hm hindep
-    have hfun : randBetti0_3D m = fun ω ↦ ∑ J : BasisIndex3D j_max ℓ, (1 : ℝ) * m J ω := by
+    have hfun : randBettiZero3D m = fun ω ↦ ∑ J : BasisIndex3D j_max ℓ, (1 : ℝ) * m J ω := by
       ext ω
-      simp [randBetti0_3D]
+      simp [randBettiZero3D]
     rw [hfun]
     simpa using h
   · exact variance_sum_const_mul_of_pairwise_indep hm hindep

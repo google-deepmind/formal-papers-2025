@@ -27,22 +27,21 @@ concrete expansion examples from Section 2.4.
 
 - `Papers.«arxiv-2508.18658».example_inducedSubforest_four_vertices`: full verification of all 16
   induced subforests $F_I$ of $\bullet_\alpha B_\beta^+(\bullet_x \bullet_y)$.
-- `Papers.«arxiv-2508.18658».comul_basisForest_eq_sum`: Theorem 2.14 (`\mlabel{thm:comcoproduct}`)
+- `Papers.«arxiv-2508.18658».comul_basisForest_eq_sum`: Theorem 2.14
   expressing $\Delta_\mu(F)$ as $\sum_{I \cup J = V(F),\, I \cap J \subseteq V_X(F)}
   \mu^{|I \cap J|} F_I \otimes F_J$.
 - `Papers.«arxiv-2508.18658».comul_zero_basisForest_eq_sum`: specialization at $\mu = 0$,
   $\Delta_0(F) = \sum_{I \subseteq V(F)} F_I \otimes F_{V(F) \setminus I}$.
 - `Papers.«arxiv-2508.18658».example_combComul_leafXForest_mul_graftForest_leafXForest`,
   `example_combComul_graftForest_leafXForest_mul_leafΩForest`: consistency of the combinatorial
-  formula with `exam:cop` on $\bullet_x B_\alpha^+(\bullet_y)$ and
+  formula with Example 2.6 on $\bullet_x B_\alpha^+(\bullet_y)$ and
   $B_\alpha^+(\bullet_x \bullet_\beta)$.
 
 ## Source correspondence
 
 - `MHopfalgebra-26Aug26.tex` (`arXiv:2508.18658v1`):
-  - Section 2.4 (`example_inducedSubforest_four_vertices`, table lines 1070–1088; Theorem 2.14
-    `\mlabel{thm:comcoproduct}`, `\mlabel{eq:comcoproduct1}`, `\mlabel{eq:comcoproduct}`, lines
-    1130–1170; Example 2.15, lines 1173–1186).
+  - Section 2.4 (`example_inducedSubforest_four_vertices`, table lines 1070–1088; Theorem 2.14,
+    lines 1130–1170; Example 2.15, lines 1173–1186).
 -/
 
 public section

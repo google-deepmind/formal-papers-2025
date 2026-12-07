@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tara Mina, Lindsey Marinello, John
    Christian, "Remarks on stochastic cloning and delayed-state filtering", arXiv:2508.21260
-   (v1), https://arxiv.org/abs/2508.21260v1. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2508.21260v2. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ import Mathlib.Probability.Independence.InfinitePi
 # Equivalence of Stochastic Cloning and Forward/Backward Delayed-State Kalman Filters
 
 Formalization of Section 7 and the Section 11 Appendix of
-`arXiv:2508.21260v1`, proving algebraic and inductive multi-step equivalence across stochastic
+`arXiv:2508.21260v2`, proving algebraic and inductive multi-step equivalence across stochastic
 cloning (SC), forward-time delayed-state Kalman filtering (DSKF), and backward-time DSKF,
 together with a coupled `Fin 2` linear-Gaussian realization witness.
 
@@ -43,7 +43,7 @@ together with a coupled `Fin 2` linear-Gaussian realization witness.
 
 All theorems hold under standard Lean axioms.
 
-## Source correspondence (`arXiv:2508.21260v1`)
+## Source correspondence (`arXiv:2508.21260v2`)
 
 - `sections/7_equivalence.tex`: `\label{sec:equivalence}`, `\label{eq:equivalentKalmanGain}`
   (`scInnovCov_eq_fwdL`,

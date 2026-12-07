@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yufeng Yang, Yi Zhou, Zhaosong Lu, "Nested
    Stochastic Algorithm for Generalized Sinkhorn distance-Regularized Distributionally Robust
-   Optimization", arXiv:2503.22923v1, https://arxiv.org/abs/2503.22923v1. Original paper
+   Optimization", arXiv:2503.22923v2, https://arxiv.org/abs/2503.22923v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Probability.Moments.Variance
 /-!
 # Differentiability, Gradient Error Bounds, and Smoothness of the Outer Dual Objective
 
-Analytical properties of the contextual nested dual objective (`arXiv:2503.22923v1`):
+Analytical properties of the contextual nested dual objective (`arXiv:2503.22923v2`):
 differentiability of `dualInnerObj` in `η` and `x`, well-definedness and Lipschitz continuity of
 `gradPsi`, Fréchet differentiability and smoothness of `dualPsi` and `dualOuterObj`, directional
 smoothness descent, and gradient approximation error bounds.
@@ -48,7 +48,7 @@ smoothness descent, and gradient approximation error bounds.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2503.22923v1`):
+From `main.tex` (`arXiv:2503.22923v2`):
 
 * Lemma `\ref{jin}`: `gradPsi_eq_outerGradExact_of_isMinOn`,
   `hasFDerivAt_dualPsi`.

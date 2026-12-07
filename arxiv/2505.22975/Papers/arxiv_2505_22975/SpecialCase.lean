@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paweł Goldstein, Piotr Hajłasz,
    "$C^2$-Lusin approximation of convex functions: one variable case",
-   arXiv:2505.22975 (v3), https://arxiv.org/abs/2505.22975v3. Original paper copyright (c) 2025 the
+   arXiv:2505.22975 (v2), https://arxiv.org/abs/2505.22975v2. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -47,7 +47,7 @@ import Papers.arxiv_2505_22975.Splicing
 
 This module formalizes the bounded-interval special case in Section 2.1 ("Proof of
 a special case") of Paweł Goldstein and Piotr Hajłasz, *"$C^2$-Lusin approximation of convex
-functions: one variable case"* (`arXiv:2505.22975v3`), proved under standard Lean axioms:
+functions: one variable case"* (`arXiv:2505.22975v2`), proved under standard Lean axioms:
 
 1. **Perfect $C^2$ hull extraction**: starting from the one-dimensional $C^{1,1}$-Lusin
    approximation `f₁` of `f` on `(a, b)`, Egorov–Lusin second-order regularity extraction, curvature

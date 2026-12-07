@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sakshi Naik, Lorenz Biegler, Russell Bent,
    Robert Parker, "Variable aggregation for nonlinear optimization problems",
-   arXiv:2502.13869 (v2), https://arxiv.org/abs/2502.13869. Original paper copyright (c) 2026 the
+   arXiv:2502.13869 (v3), https://arxiv.org/abs/2502.13869. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Linarith
 
 Formalizes the Maximum Aggregation Set Problem and its Balanced Linear Tearing special case from
 Sakshi Naik, Lorenz Biegler, Russell Bent, and Robert Parker, *Variable aggregation for nonlinear
-optimization problems* (`arXiv:2502.13869v2`), proving equivalence with ordered elimination
+optimization problems* (`arXiv:2502.13869v3`), proving equivalence with ordered elimination
 witnesses, polynomial-time instance embedding, and membership of both decision problems in
 $\mathrm{NP}$ under standard Lean axioms.
 
@@ -93,7 +93,7 @@ membership in $\mathrm{NP}$ via polynomial-time multi-stack Turing machine verif
 
 ## Source correspondence
 
-- `var-elim.tex` (`arXiv:2502.13869v2`), Section 3
+- `var-elim.tex` (`arXiv:2502.13869v3`), Section 3
   (`\label{sec:methods}`), Section 3.1, Theorem 1 (`\label{thm:np-complete}`, lines 534–569):
   - Maximum Aggregation Set Problem and lower-triangular induced bipartite subgraphs:
     `Papers.«arxiv-2502.13869».MaxAggregationInstance`,

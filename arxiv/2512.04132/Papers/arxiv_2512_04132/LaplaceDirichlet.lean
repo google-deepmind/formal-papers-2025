@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bart Jacobs, "A Fresh Look at Bivariate
-   Binomial Distributions", arXiv:2512.04132, https://arxiv.org/abs/2512.04132, DOI:
+   Binomial Distributions", arXiv:2512.04132v4, https://arxiv.org/abs/2512.04132, DOI:
    https://doi.org/10.46298/entics.17042. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,9 +23,9 @@ import TauCeti.Probability.Distributions.Dirichlet.Moments
 /-!
 # Laplace's Rule of Succession for Beta, Dirichlet, and Bivariate Binomial Channels
 
-Formalization of Section 5 (Lemmas 5.1–5.2, sunrise rule, Proposition 5.3, and Erratum 3) of Bart
-Jacobs, *A Fresh Look at Bivariate Binomial Distributions* (`arXiv:2512.04132`), under standard
-Lean axioms.
+Formalization of Section 5 (Lemmas 5.1–5.2, sunrise rule, Proposition 5.3, and Discrepancy 3) of
+Bart Jacobs, *A Fresh Look at Bivariate Binomial Distributions* (`arXiv:2512.04132v4`), under
+standard Lean axioms.
 
 ## Main declarations
 
@@ -41,8 +41,8 @@ Lean axioms.
   `bivBinDirichletProp_posterior_mean_eq_flrn_avg`, `bivBinDirichletProp_posterior_mean_dagger`,
   `bivBinDirichletProp_unweighted_counterexample`, `not_forall_bivBinDirichletProp_literal`:
   bivariate binomial Dirichlet–multinomial weighted posterior mixture and mean, Mathlib `†`
-  restatement, plus Erratum 3 counterexample and universal refutation
-  (`\label{BivBinDirichletProp}`: `8/21 ≠ 5/14` at `K = 2`, `n₁ = n₂ = 1`,
+  restatement, plus Discrepancy 3 counterexample and universal refutation
+  (Proposition 5.3: `8/21 ≠ 5/14` at `K = 2`, `n₁ = n₂ = 1`,
   `ψ = |0,0⟩ + |0,1⟩ + |1,0⟩ + 2|1,1⟩`, `b = (1, 1)`).
   See `README.md#formalization-notes`.
 -/
@@ -246,8 +246,8 @@ theorem multinomialCountKernel_apply (X : Type*) [Fintype X] [Nonempty X] (K : �
   rfl
 
 /-- `multinomialCountKernel X K` is a Markov kernel. -/
-instance instIsMarkovKernelMultinomialCountKernel (X : Type*) [Fintype X] [Nonempty X] (K : ℕ) :
-    IsMarkovKernel (multinomialCountKernel X K) where
+scoped instance instIsMarkovKernelMultinomialCountKernel (X : Type*) [Fintype X] [Nonempty X]
+    (K : ℕ) : IsMarkovKernel (multinomialCountKernel X K) where
   isProbabilityMeasure γ := by
     rw [multinomialCountKernel_apply]
     exact TauCeti.Probability.isProbabilityMeasure_multinomialMeasure K _
@@ -576,7 +576,7 @@ theorem dirichlet_laplace_rule_id {X : Type*} [Fintype X] [DecidableEq X] [Nonem
   exact dirichletMeasure_id_mean
     (fun y ↦ by rw [Multiset.count_add]; exact Nat.add_pos_left (hψ y) _)
 
-/-! ### Proposition 5.3 (`BivBinDirichletProp`) and Erratum 3 -/
+/-! ### Proposition 5.3 (`BivBinDirichletProp`) and Discrepancy 3 -/
 
 /-- Marginal heads map on two-coin count vectors `((Fin 2 × Fin 2) → ℕ) → ℕ × ℕ`. -/
 def countMarginalHeads (k : (Fin 2 × Fin 2) → ℕ) : ℕ × ℕ :=
@@ -616,7 +616,7 @@ theorem bivBinomialCountKernel_apply (K : ℕ) (γ : EuclideanSpace ℝ (Fin 2 �
   Kernel.map_apply _ (measurable_of_countable countMarginalHeads) γ
 
 /-- `bivBinomialCountKernel K` is a Markov kernel. -/
-instance instIsMarkovKernelBivBinomialCountKernel (K : ℕ) :
+scoped instance instIsMarkovKernelBivBinomialCountKernel (K : ℕ) :
     IsMarkovKernel (bivBinomialCountKernel K) :=
   Kernel.IsMarkovKernel.map _ (measurable_of_countable countMarginalHeads)
 

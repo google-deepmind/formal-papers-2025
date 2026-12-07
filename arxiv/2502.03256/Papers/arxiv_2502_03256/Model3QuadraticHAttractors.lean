@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sudip Halder, Jaume de Haro, Supriya Pan,
    Tapan Saha, Subenoy Chakraborty, "Matter Creation Cosmologies and Accelerated Expansion",
-   arXiv:2502.03256 (v1), https://arxiv.org/abs/2502.03256v1, DOI:
+   arXiv:2502.03256 (v2), https://arxiv.org/abs/2502.03256v2, DOI:
    https://doi.org/10.1007/s10714-025-03499-7. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 Formalization of the qualitative phase-space basin and global attractor classification across all
 values of the second-fluid equation-of-state parameter `w` in Section 3.3 of
 Halder, de Haro, Pan, Saha, and Chakraborty (*Matter Creation Cosmologies and Accelerated
-Expansion*, `arXiv:2502.03256v1`).
+Expansion*, `arXiv:2502.03256v2`).
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ Expansion*, `arXiv:2502.03256v1`).
 
 ## Source correspondence
 
-- `Main_Rev.tex` (`arXiv:2502.03256v1`):
+- `Main_Rev.tex` (`arXiv:2502.03256v2`):
   - Section 3.3, qualitative phase-space discussion across `w > 0`, `w = 0`,
     `-1 ≤ w < 0`, `w = -1`, and `w < -1`, lines 493–507, and Fig. `\ref{fig3A}`.
 -/

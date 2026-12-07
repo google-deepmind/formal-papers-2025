@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ben Green, Mehtaab Sawhney, "Bounds for
-   monochromatic solutions to $\{x+y,xy\}$", arXiv:2511.09365, https://arxiv.org/abs/2511.09365v1.
+   monochromatic solutions to $\{x+y,xy\}$", arXiv:2511.09365, https://arxiv.org/abs/2511.09365v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 This module formalizes the complex dyadic Fourier supremum `complexDyadicFourierSup`, $L^{4/3}$
 and $4$-variable Dirichlet-kernel estimates, and the Gowers--Peluse box-norm to Fourier-supremum
 bound `gowers_box_to_complexDyadicFourierSup` (Section 5.2 of Green and Sawhney,
-`arXiv:2511.09365v1`) under standard Lean axioms.
+`arXiv:2511.09365v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ bound `gowers_box_to_complexDyadicFourierSup` (Section 5.2 of Green and Sawhney,
 
 ## Source correspondence
 
-`sums-products-main.tex` (`arXiv:2511.09365v1`), Section 5.2
+`sums-products-main.tex` (`arXiv:2511.09365v2`), Section 5.2
 (lines 663–677):
 * `dirichletKernel`, `integral_dirichletKernel_rpow_le`, `four_var_dirichletKernel_integral_le`,
   `gowers_box_to_complexDyadicFourierSup`.

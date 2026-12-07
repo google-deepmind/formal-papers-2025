@@ -1,20 +1,22 @@
 # A Note on the State Occupancy Distribution for Markov Chains
 
-Formalization in Lean 4 of Phil Pollett, *"A note on the state occupancy distribution for Markov chains"* (`arXiv:2503.17647v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Phil Pollett, *"A note on the state occupancy distribution for Markov chains"* (`arXiv:2503.17647v2`).
 
 ## Source & Attribution
 
 - **Title**: *A note on the state occupancy distribution for Markov chains*
 - **Author(s)**: Phil Pollett
 - **Copyright**: Copyright © 2025 Phil Pollett (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.17647 (`arXiv:2503.17647v1`, version `arXiv:2503.17647v1`, 2025-03-29); arXiv math.PR (2025)
+- **Source**: https://arxiv.org/abs/2503.17647 (`arXiv:2503.17647v2`, version `arXiv:2503.17647v2`, 2025-03-29); arXiv math.PR (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All definitions, operator equations, generating-function identities, closed-form two-state occupancy distributions, and expected-occupancy identities in Sections 1–3 of `arXiv:2503.17647v1` are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axiom extensions or unformalized sections.
+All definitions, operator equations, generating-function identities, closed-form two-state occupancy distributions, and expected-occupancy identities in Sections 1–3 of `arXiv:2503.17647v2` are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axiom extensions or unformalized sections.
 
 - **Countable-state generality**: Sections 1 and 3 are formalized over arbitrary countable measurable state spaces $S$ with measurable singletons, modeling transition operators $P$, $A$, and $B$ and column vectors $g(n, k)$, $\mathbf{1}$, $G(t, k)$, $H(n, z)$, and $e(n)$ in the Banach space $\ell^\infty(S, \mathbb{R})$ (`lp (fun _ : S ↦ ℝ) ⊤`). Conditional probabilities $\mathbb{P}(N_n = k \mid X_0 = i)$, conditional probability generating functions $\mathbb{E}(z^{N_n} \mid X_0 = i)$, and conditional expectations $\mathbb{E}(N_n \mid X_0 = i)$ are defined on canonical path laws started at $i$ and proved equal to conditional probability measures `P[|{ω | X 0 ω = i}]` for arbitrary Markov chain realizations `(X_n, n ≥ 0)` with positive initial mass at $i$.
 - **Two-state occupancy distribution**: Section 2 instantiates the general countable-state framework on $S = \{0, 1\}$ (`Fin 2`) with transition matrix $P = \begin{pmatrix} 1 - p & p \\ q & 1 - q \end{pmatrix}$ for $p, q \in (0, 1)$ and target subset $U = \{0\}$, deriving Theorem 1 directly from the generating-function equations of Section 1.

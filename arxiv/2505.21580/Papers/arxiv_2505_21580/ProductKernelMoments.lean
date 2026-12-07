@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anum Fatima, Gesine Reinert, "A Pure
    Hypothesis Test for Inhomogeneous Random Graph Models Based on a Kernelised Stein
-   Discrepancy", arXiv:2505.21580 (v1), https://arxiv.org/abs/2505.21580. Original paper
+   Discrepancy", arXiv:2505.21580 (v3), https://arxiv.org/abs/2505.21580. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ This module formalizes mutual independence of non-diagonal edge indicators under
 factors and of the Stein kernel Gram matrix `irgSteinKernelMatrix`, and the exact expectation,
 centered orthogonal Hoeffding decomposition, and exact variance formula for `irgGKSSSq` from Anum
 Fatima and Gesine Reinert, *A Pure Hypothesis Test for Inhomogeneous Random Graph Models Based on
-a Kernelised Stein Discrepancy* (`arXiv:2505.21580v1`).
+a Kernelised Stein Discrepancy* (`arXiv:2505.21580v3`).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ a Kernelised Stein Discrepancy* (`arXiv:2505.21580v1`).
 
 ## Source correspondence
 
-`Paper_arXiv.tex` (`arXiv:2505.21580v1`):
+`Paper_arXiv.tex` (`arXiv:2505.21580v3`):
 - Section A (`\eqref{eq:moments}`–`\eqref{eq:3rdmomf}`, lines 783–795): `integral_irgSiteFactor`,
   `variance_irgSiteFactor`, `integral_sq_irgSiteFactor`, `integral_cube_irgSiteFactor`.
 - Section A (`\eqref{eq:meanh}`–`\eqref{eq:varss}` and lines 826–844):
@@ -61,13 +61,13 @@ a Kernelised Stein Discrepancy* (`arXiv:2505.21580v1`).
 
 ## Formalization Notes
 
-1. In `arXiv:2505.21580v1` Section A `\eqref{eq:var}` (p. 15, lines 806–808) and line 841,
+1. In `arXiv:2505.21580v3` Section A `\eqref{eq:var}` (p. 15, lines 806–808) and line 841,
    squaring `\eqref{eq:meanh}` (`4 p_s (1 - p_s) p_{s'} (1 - p_{s'}) d_s d_{s'}`) gives coefficient
    `16` rather than `4` inside `{1 - 16 p_s (1 - p_s) p_{s'} (1 - p_{s'})}`: at `p_s = p_{s'} = 1/2`
    (`s ≠ s'`), `h_X(s, s')` is deterministically constant with zero variance
    (`variance_irgSteinKernelMatrix_gaussianGraphRKHS_half_eq_zero`), whereas `{1 - 4 (1/4)(1/4)} =
    3/4 ≠ 0`. The exact off-diagonal variance is proved in `variance_irgSteinKernelMatrix_of_ne`.
-2. In `arXiv:2505.21580v1` Section A `\eqref{eq:meanss}`–`\eqref{eq:varss}` and lines 826–844
+2. In `arXiv:2505.21580v3` Section A `\eqref{eq:meanss}`–`\eqref{eq:varss}` and lines 826–844
    (p. 15), the diagonal moments propagate the signed `\eqref{eq:equals}` formula and line 828
    treats `h_X(s, s)` as `f(X_s)^2`. The exact diagonal moments and `N^4 Var(IRG-gKSS^2)` identity
    are proved in `integral_irgSteinKernelMatrix_diag`, `variance_irgSteinKernelMatrix_diag`,

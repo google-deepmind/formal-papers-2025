@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Malte Henkel, Stoimen Stoimenov, "Critical
-   ageing correlators from Schrödinger-invariance", arXiv:2505.22301 (v1),
+   ageing correlators from Schrödinger-invariance", arXiv:2505.22301 (v2),
    https://arxiv.org/abs/2505.22301, DOI: https://doi.org/10.1088/1751-8121/ae2075. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -30,7 +30,7 @@ import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
 Formalizes Section 3.2 (Single-time correlator, lines 577–605 of
 `stoimenov15-correlateur-arxiv.tex`) of Malte Henkel and Stoimen
-Stoimenov, *Critical ageing correlators from Schrödinger-invariance* (`arXiv:2505.22301v1`), under
+Stoimenov, *Critical ageing correlators from Schrödinger-invariance* (`arXiv:2505.22301v2`), under
 standard Lean axioms.
 
 ## Main declarations

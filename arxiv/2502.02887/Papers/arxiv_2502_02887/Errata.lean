@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Samir M. Perlaza, Gaetan Bisson,
    "Variations on the Expectation due to Changes in the Probability Measure", arXiv:2502.02887
-   (v1), https://arxiv.org/abs/2502.02887v1. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2502.02887v2. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import Mathlib.Probability.Distributions.Gaussian.Real
 
 This module provides compiling Lean 4 counterexamples on genuine Euclidean measure-theoretic
 carriers (`EuclideanSpace ℝ (Fin 1)`) for three statement discrepancies identified in the compiled
-source `V2-PerlazaBisson-Arxiv.tex` (`arXiv:2502.02887v1`). Each
+source `V2-PerlazaBisson-Arxiv.tex` (`arXiv:2502.02887v2`). Each
 counterexample satisfies all standing and local assumptions of the paper, and each discrepancy has
 a sharp repaired theorem in `Preliminaries.lean` or `MeasureVariation.lean`.
 
@@ -42,7 +42,7 @@ a sharp repaired theorem in `Preliminaries.lean` or `MeasureVariation.lean`.
 
 ## Source correspondence
 
-* `V2-PerlazaBisson-Arxiv.tex` (`arXiv:2502.02887v1`):
+* `V2-PerlazaBisson-Arxiv.tex` (`arXiv:2502.02887v2`):
   Section 2 Lemma 2 Eq. (12) (`\label{EqDecember19at14h36in2024Nice}`, lines 270–275),
   Section 2 exponential-integrability remark for Eq. (8) (line 240), and Section 3
   convex-combination reference measure remark following Corollary 5 (lines 453–454).

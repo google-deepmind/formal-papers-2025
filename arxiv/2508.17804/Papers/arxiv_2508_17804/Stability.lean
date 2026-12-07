@@ -20,8 +20,8 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
 # Free-Flow Equilibria and `ℓ₁`-Nonexpansiveness
 
-Formalization of Proposition 1, Definition 4, Lemma 2 (`\label{lemma:non-expansive}`), and
-Lemma 3 (`\label{lemma:1}`) from Section III and Appendices B–C of Sipione and Como
+Formalization of Proposition 1, Definition 4, Lemma 2, and
+Lemma 3 from Section III and Appendices B–C of Sipione and Como
 (`arXiv:2508.17804v1`).
 
 ## Main declarations
@@ -52,7 +52,7 @@ Corresponds to `multicommodity-stability-revised.tex`
   `DynamicalFlowNetwork.l1Ball_maxNonexpansiveRadius_subset_attr`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Metric Set Topology
 open scoped Matrix NNReal ENNReal Topology
@@ -71,7 +71,7 @@ noncomputable def TransportationNetwork.freeFlowEquilibrium
 theorem TransportationNetwork.freeFlowEquilibrium_def
     (M : TransportationNetwork V E K) (lam : E × K → ℝ) (p : E × K) :
     M.freeFlowEquilibrium lam p =
-      invDemand (M.demand p.1 p.2) (M.transportedFlow lam p.2 p.1) := rfl
+      invDemand (M.demand p.1 p.2) (M.transportedFlow lam p.2 p.1) := by rfl
 
 namespace DynamicalFlowNetwork
 
@@ -119,12 +119,13 @@ theorem eq_freeFlowEquilibrium [DecidableEq V] (N : DynamicalFlowNetwork M) {xSt
       Matrix.nonsing_inv_mul _ ((Matrix.isUnit_iff_isUnit_det _).mp
         (M.isRoutingMatrix k).isUnit_one_sub_transpose),
       Matrix.one_mulVec] at hmul
-    exact hmul
+    rw [TransportationNetwork.transportedFlow_def]; exact hmul
   ext ⟨i, k⟩
   rw [TransportationNetwork.freeFlowEquilibrium_def]
   have hd_eq : M.demand i k (xStar (i, k)) = M.transportedFlow N.inflow k i :=
     congr_fun (hz k) i
-  rw [← hd_eq, invDemand_apply_of_nonneg (M.isDemandFunction i k) (hx_ff.1 (i, k))]
+  have hx_ss := (M.mem_freeFlowRegion_iff.mp hx_ff).1
+  rw [← hd_eq, invDemand_apply_of_nonneg (M.isDemandFunction i k) (hx_ss (i, k))]
 
 /-- **Proposition 1**: an MDFN admits a free-flow equilibrium `xStar ∈ M.freeFlowRegion` if and
 only if `N.inflow ∈ M.stabilityRegion`, in which case `xStar = M.freeFlowEquilibrium N.inflow` is
@@ -153,11 +154,13 @@ theorem existsUnique_freeFlowEquilibrium_iff [DecidableEq V] (N : DynamicalFlowN
         Matrix.nonsing_inv_mul _ ((Matrix.isUnit_iff_isUnit_det _).mp
           (M.isRoutingMatrix k).isUnit_one_sub_transpose),
         Matrix.one_mulVec] at hmul
-      exact congr_fun hmul i
-    refine ⟨N.isExogenousInflow, fun i k ↦
-        ⟨M.freeFlowEquilibrium N.inflow (i, k), hx_ff.1 (i, k), hd_eq i k⟩,
+      rw [TransportationNetwork.transportedFlow_def]; exact congr_fun hmul i
+    have hx_ss := (M.mem_freeFlowRegion_iff.mp hx_ff).1
+    refine M.mem_stabilityRegion_iff.mpr ⟨N.isExogenousInflow, fun i k ↦
+        ⟨M.freeFlowEquilibrium N.inflow (i, k), hx_ss (i, k), hd_eq i k⟩,
       fun i hi ↦ ?_⟩
-    refine ⟨fun k ↦ ⟨M.freeFlowEquilibrium N.inflow (i, k), hx_ff.1 (i, k), hd_eq i k⟩, ?_⟩
+    refine M.mem_capacityRegion_iff.mpr
+      ⟨fun k ↦ ⟨M.freeFlowEquilibrium N.inflow (i, k), hx_ss (i, k), hd_eq i k⟩, ?_⟩
     have hlam0 : ∀ k : K, N.inflow (i, k) = 0 :=
       fun k ↦ N.isExogenousInflow.eq_zero_of_notMem_onRamps hi k
     have hlt := (M.mem_freeFlowRegion_iff.mp hx_ff).2 i hi
@@ -171,16 +174,17 @@ theorem existsUnique_freeFlowEquilibrium_iff [DecidableEq V] (N : DynamicalFlowN
         invDemand (M.demand i k) (M.transportedFlow N.inflow k i) =
           M.freeFlowEquilibrium N.inflow (i, k) := by
       intro k
-      rw [← hd_eq i k, invDemand_apply_of_nonneg (M.isDemandFunction i k) (hx_ff.1 (i, k))]
+      rw [← hd_eq i k, invDemand_apply_of_nonneg (M.isDemandFunction i k) (hx_ss (i, k))]
     simpa only [hsum_trans, hinv_eq] using hlt
   · intro hin
+    rw [M.mem_stabilityRegion_iff] at hin
     let xStar := M.freeFlowEquilibrium N.inflow
     have hx_ss : xStar ∈ M.stateSpace := fun ⟨i, k⟩ ↦ invDemand_nonneg (hin.2.1 i k)
     have hd_eq : ∀ i k, M.demand i k (xStar (i, k)) = M.transportedFlow N.inflow k i :=
       fun i k ↦ apply_invDemand (hin.2.1 i k)
     have hx_ff : xStar ∈ M.freeFlowRegion := by
       refine M.mem_freeFlowRegion_iff.mpr ⟨hx_ss, fun i hi ↦ ?_⟩
-      have hcap := (hin.2.2 i hi).2
+      have hcap := (M.mem_capacityRegion_iff.mp (hin.2.2 i hi)).2
       have hlam0 : ∀ k : K, N.inflow (i, k) = 0 :=
         fun k ↦ N.isExogenousInflow.eq_zero_of_notMem_onRamps hi k
       have hsum_trans : ∑ k : K, M.transportedFlow N.inflow k i =
@@ -204,7 +208,7 @@ theorem existsUnique_freeFlowEquilibrium_iff [DecidableEq V] (N : DynamicalFlowN
         Matrix.one_mulVec]
     rw [congr_fun hrow i, sub_self]
 
-/-- Bundled `∃!` statement of Proposition 1 (`\label{eq:inverse}`, `\label{zeta}`, `\label{x*}`).
+/-- Bundled `∃!` statement of Proposition 1 (Eq. (10)).
 -/
 theorem existsUnique_freeFlowEquilibrium [DecidableEq V]
     (N : DynamicalFlowNetwork M) (hin : N.inflow ∈ M.stabilityRegion) :
@@ -239,7 +243,7 @@ theorem isL1NonexpansiveOn_def [DecidableEq V] (N : DynamicalFlowNetwork M)
     N.IsL1NonexpansiveOn R ↔
       ∀ x ∈ R, ∀ y ∈ R, ∀ T ≥ 0,
         (∀ s ∈ Icc 0 T, N.semiflow s x ∈ R ∧ N.semiflow s y ∈ R) →
-        ∀ t ∈ Icc 0 T, l1Norm (N.semiflow t y - N.semiflow t x) ≤ l1Norm (y - x) := Iff.rfl
+        ∀ t ∈ Icc 0 T, l1Norm (N.semiflow t y - N.semiflow t x) ≤ l1Norm (y - x) := by rfl
 
 private lemma one_sub_div_sqrt_mul_le {r ε : ℝ} (hr : 0 ≤ r) (hε : 0 < ε) :
     (1 - r / Real.sqrt (r ^ 2 + ε ^ 2)) * r ≤ ε := by
@@ -260,26 +264,30 @@ private lemma one_sub_div_sqrt_mul_le {r ε : ℝ} (hr : 0 ≤ r) (hε : 0 < ε)
       ≤ Real.sqrt (r ^ 2 + ε ^ 2) * ε := mul_le_mul hle_s hdiff (sub_nonneg.mpr hle_s) hs_pos.le
     _ = ε * Real.sqrt (r ^ 2 + ε ^ 2) := by ring
 
-/-- **Smooth-norm `ℓ₁`-contraction criterion**: for two continuous, interior-differentiable curves
-`u, v : ℝ → ι → ℝ` on `[0, T]` whose derivative difference obeys a Metzler-dissipative pairing
-bound up to diagonal Lipschitz slack `L * ∑_i (1 - |w i|) * |v t i - u t i|` for every bounded
-signed weight `|w i| ≤ 1`, `0 ≤ w i * (v t i - u t i)`, we have `‖v t - u t‖₁ ≤ ‖v 0 - u 0‖₁`. -/
-theorem l1Norm_sub_le_of_metzler_difference {ι : Type*} [Fintype ι]
-    {u v : ℝ → ι → ℝ} {T L : ℝ} (_hT : 0 ≤ T) (hL : 0 ≤ L)
+/-- **Uniform-modulus smooth-norm `ℓ₁`-contraction criterion**: for two continuous,
+interior-differentiable curves `u, v : ℝ → ι → ℝ` on `[0, T]` whose derivative difference
+paired with the smoothed sign weights `w_i = (v_i - u_i) / √((v_i - u_i)² + ε²)` is bounded by
+`card ι * η` for every `η > 0` and sufficiently small `ε > 0`, we have
+`‖v t - u t‖₁ ≤ ‖v 0 - u 0‖₁`. -/
+theorem l1Norm_sub_le_of_metzler_difference_uniform {ι : Type*} [Fintype ι]
+    {u v : ℝ → ι → ℝ} {T : ℝ} (_hT : 0 ≤ T)
     (hu_cont : ContinuousOn u (Icc 0 T)) (hv_cont : ContinuousOn v (Icc 0 T))
     (u' v' : ℝ → ι → ℝ)
     (hu_deriv : ∀ t ∈ Ioo 0 T, HasDerivAt u (u' t) t)
     (hv_deriv : ∀ t ∈ Ioo 0 T, HasDerivAt v (v' t) t)
-    (hdiag_lip : ∀ t ∈ Ioo 0 T, ∀ w : ι → ℝ,
-      (∀ i, |w i| ≤ 1 ∧ 0 ≤ w i * (v t i - u t i)) →
-      ∑ i : ι, w i * (v' t i - u' t i) ≤
-        L * ∑ i : ι, (1 - |w i|) * |v t i - u t i|)
+    (hdiag_unif : ∀ η : ℝ, 0 < η → ∃ ε₀ > 0, ∀ ε ∈ Ioo 0 ε₀, ∀ s ∈ Ioo 0 T,
+      ∑ i : ι,
+        ((v s i - u s i) / Real.sqrt ((v s i - u s i) ^ 2 + ε ^ 2)) * (v' s i - u' s i) ≤
+        (Fintype.card ι : ℝ) * η)
     {t : ℝ} (ht : t ∈ Icc 0 T) :
     l1Norm (v t - u t) ≤ l1Norm (v 0 - u 0) := by
-  have heps : ∀ ε : ℝ, 0 < ε →
+  have heps : ∀ η : ℝ, 0 < η → ∃ ε₀ > 0, ∀ ε ∈ Ioo 0 ε₀,
       l1Norm (v t - u t) ≤ l1Norm (v 0 - u 0) +
-        (Fintype.card ι : ℝ) * (1 + L * t) * ε := by
-    intro ε hε
+        (Fintype.card ι : ℝ) * (ε + η * t) := by
+    intro η hη
+    obtain ⟨ε₀, hε₀_pos, hε₀⟩ := hdiag_unif η hη
+    refine ⟨ε₀, hε₀_pos, fun ε hε ↦ ?_⟩
+    have hε_pos : 0 < ε := hε.1
     let Φ : ℝ → ℝ := fun z ↦ Real.sqrt (z ^ 2 + ε ^ 2) - ε
     have hΦ_deriv (z : ℝ) : HasDerivAt Φ (z / Real.sqrt (z ^ 2 + ε ^ 2)) z := by
       have hz2 : HasDerivAt (fun x : ℝ ↦ x ^ 2 + ε ^ 2) (2 * z) z := by
@@ -299,7 +307,7 @@ theorem l1Norm_sub_le_of_metzler_difference {ι : Type*} [Fintype ι]
       have h1 : Real.sqrt (z ^ 2 + ε ^ 2) ≤ |z| + ε := by
         rw [Real.sqrt_le_left (by positivity)]
         calc z ^ 2 + ε ^ 2 = |z| ^ 2 + ε ^ 2 := by rw [sq_abs]
-          _ ≤ (|z| + ε) ^ 2 := by nlinarith [abs_nonneg z, hε.le]
+          _ ≤ (|z| + ε) ^ 2 := by nlinarith [abs_nonneg z, hε_pos.le]
       dsimp only [Φ]; linarith
     let E : ℝ → ℝ := fun s ↦ ∑ i : ι, Φ (v s i - u s i)
     let E' : ℝ → ℝ := fun s ↦
@@ -320,37 +328,18 @@ theorem l1Norm_sub_le_of_metzler_difference {ι : Type*} [Fintype ι]
       have hvi : HasDerivAt (fun r ↦ v r i) (v' s i) s := (hasDerivAt_pi.mp (hv_deriv s hsT)) i
       have hui : HasDerivAt (fun r ↦ u r i) (u' s i) s := (hasDerivAt_pi.mp (hu_deriv s hsT)) i
       exact (hΦ_deriv (v s i - u s i)).comp s (hvi.sub hui)
-    have hE_bound : ∀ s ∈ Ioo 0 t, E' s ≤ (Fintype.card ι : ℝ) * (L * ε) := by
-      intro s hs
-      have hsT : s ∈ Ioo 0 T := ⟨hs.1, hs.2.trans_le ht.2⟩
-      let w : ι → ℝ := fun i ↦ (v s i - u s i) / Real.sqrt ((v s i - u s i) ^ 2 + ε ^ 2)
-      have hw : ∀ i, |w i| ≤ 1 ∧ 0 ≤ w i * (v s i - u s i) := fun i ↦ by
-        have hs_pos : 0 < Real.sqrt ((v s i - u s i) ^ 2 + ε ^ 2) :=
-          Real.sqrt_pos.mpr (by positivity)
-        have hle : |v s i - u s i| ≤ Real.sqrt ((v s i - u s i) ^ 2 + ε ^ 2) := by
-          rw [← Real.sqrt_sq_eq_abs]; exact Real.sqrt_le_sqrt (by linarith [sq_nonneg ε])
-        refine ⟨?_, ?_⟩
-        · rw [abs_div, abs_of_pos hs_pos]; exact (div_le_one hs_pos).mpr hle
-        · dsimp only [w]; rw [div_mul_eq_mul_div, ← sq]; positivity
-      calc E' s = ∑ i : ι, w i * (v' s i - u' s i) := rfl
-        _ ≤ L * ∑ i : ι, (1 - |w i|) * |v s i - u s i| := hdiag_lip s hsT w hw
-        _ ≤ L * ∑ _i : ι, ε := by
-            refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ ↦ ?_) hL
-            have hwi_eq : |w i| = |v s i - u s i| / Real.sqrt (|v s i - u s i| ^ 2 + ε ^ 2) := by
-              rw [abs_div, abs_of_pos (Real.sqrt_pos.mpr (by positivity)), sq_abs]
-            rw [hwi_eq]
-            exact one_sub_div_sqrt_mul_le (abs_nonneg _) hε
-        _ = (Fintype.card ι : ℝ) * (L * ε) := by simp; ring
+    have hE_bound : ∀ s ∈ Ioo 0 t, E' s ≤ (Fintype.card ι : ℝ) * η := fun s hs ↦
+      hε₀ ε hε s ⟨hs.1, hs.2.trans_le ht.2⟩
     have hanti := antitoneOn_of_hasDerivWithinAt_nonpos
-      (f := fun s ↦ E s - (Fintype.card ι : ℝ) * (L * ε) * s)
-      (f' := fun s ↦ E' s - (Fintype.card ι : ℝ) * (L * ε))
+      (f := fun s ↦ E s - (Fintype.card ι : ℝ) * η * s)
+      (f' := fun s ↦ E' s - (Fintype.card ι : ℝ) * η)
       (convex_Icc 0 t)
       (hE_cont.sub (continuous_const.mul continuous_id).continuousOn)
       (fun s hs ↦ by
         rw [interior_Icc] at hs
-        have hlin : HasDerivWithinAt (fun r ↦ (Fintype.card ι : ℝ) * (L * ε) * r)
-            ((Fintype.card ι : ℝ) * (L * ε)) (interior (Icc 0 t)) s := by
-          have hd := (hasDerivAt_id s).const_mul ((Fintype.card ι : ℝ) * (L * ε))
+        have hlin : HasDerivWithinAt (fun r ↦ (Fintype.card ι : ℝ) * η * r)
+            ((Fintype.card ι : ℝ) * η) (interior (Icc 0 t)) s := by
+          have hd := (hasDerivAt_id s).const_mul ((Fintype.card ι : ℝ) * η)
           rw [mul_one] at hd
           exact hd.hasDerivWithinAt
         have hEd : HasDerivWithinAt E (E' s) (interior (Icc 0 t)) s := by
@@ -374,24 +363,97 @@ theorem l1Norm_sub_le_of_metzler_difference {ι : Type*} [Fintype ι]
   by_contra! hgt
   set gap : ℝ := l1Norm (v t - u t) - l1Norm (v 0 - u 0)
   have hgap : 0 < gap := sub_pos.mpr hgt
-  set C : ℝ := (Fintype.card ι : ℝ) * (1 + L * t) + 1
-  have hC_pos : 0 < C := by
-    have ht0 : 0 ≤ t := ht.1
-    positivity
-  have hcontra := heps (gap / (2 * C)) (by positivity)
-  have hle : C * (gap / (2 * C)) = gap / 2 := by field_simp
-  have hlt1 : (Fintype.card ι : ℝ) * (1 + L * t) * (gap / (2 * C)) ≤ C * (gap / (2 * C)) := by
-    gcongr; linarith
+  have ht0 : 0 ≤ t := ht.1
+  set η : ℝ := gap / (3 * ((Fintype.card ι : ℝ) * t + 1))
+  have hη : 0 < η := by positivity
+  obtain ⟨ε₀, hε₀_pos, hε₀⟩ := heps η hη
+  set ε : ℝ := min (ε₀ / 2) (gap / (3 * ((Fintype.card ι : ℝ) + 1)))
+  have hε_pos : 0 < ε := lt_min (half_pos hε₀_pos) (by positivity)
+  have hε_lt : ε < ε₀ := (min_le_left _ _).trans_lt (half_lt_self hε₀_pos)
+  have hcontra := hε₀ ε ⟨hε_pos, hε_lt⟩
+  have h1 : (Fintype.card ι : ℝ) * ε ≤ gap / 3 := by
+    have hε_le : ε ≤ gap / (3 * ((Fintype.card ι : ℝ) + 1)) := min_le_right _ _
+    have hden : (0 : ℝ) < (Fintype.card ι : ℝ) + 1 := by positivity
+    calc (Fintype.card ι : ℝ) * ε
+        ≤ (Fintype.card ι : ℝ) * (gap / (3 * ((Fintype.card ι : ℝ) + 1))) :=
+          mul_le_mul_of_nonneg_left hε_le (Nat.cast_nonneg _)
+      _ = (gap / 3) * ((Fintype.card ι : ℝ) / ((Fintype.card ι : ℝ) + 1)) := by
+          field_simp
+      _ ≤ (gap / 3) * 1 := by
+          gcongr; rw [div_le_one hden]; linarith
+      _ = gap / 3 := mul_one _
+  have h2 : (Fintype.card ι : ℝ) * (η * t) ≤ gap / 3 := by
+    have hden : (0 : ℝ) < (Fintype.card ι : ℝ) * t + 1 := by positivity
+    calc (Fintype.card ι : ℝ) * (η * t)
+        = (gap / 3) * (((Fintype.card ι : ℝ) * t) / ((Fintype.card ι : ℝ) * t + 1)) := by
+          dsimp only [η]; field_simp
+      _ ≤ (gap / 3) * 1 := by
+          gcongr; rw [div_le_one hden]; linarith
+      _ = gap / 3 := mul_one _
+  have h3 : (Fintype.card ι : ℝ) * (ε + η * t) =
+      (Fintype.card ι : ℝ) * ε + (Fintype.card ι : ℝ) * (η * t) := mul_add _ _ _
   linarith
 
-/-- **Lemma 2 (`\label{lemma:non-expansive}`)**: every MDFN is `ℓ₁`-nonexpansive on every convex
+/-- **Smooth-norm `ℓ₁`-contraction criterion**: for two continuous, interior-differentiable curves
+`u, v : ℝ → ι → ℝ` on `[0, T]` whose derivative difference obeys a Metzler-dissipative pairing
+bound up to diagonal Lipschitz slack `L * ∑_i (1 - |w i|) * |v t i - u t i|` for every bounded
+signed weight `|w i| ≤ 1`, `0 ≤ w i * (v t i - u t i)`, we have `‖v t - u t‖₁ ≤ ‖v 0 - u 0‖₁`. -/
+theorem l1Norm_sub_le_of_metzler_difference {ι : Type*} [Fintype ι]
+    {u v : ℝ → ι → ℝ} {T L : ℝ} (_hT : 0 ≤ T) (hL : 0 ≤ L)
+    (hu_cont : ContinuousOn u (Icc 0 T)) (hv_cont : ContinuousOn v (Icc 0 T))
+    (u' v' : ℝ → ι → ℝ)
+    (hu_deriv : ∀ t ∈ Ioo 0 T, HasDerivAt u (u' t) t)
+    (hv_deriv : ∀ t ∈ Ioo 0 T, HasDerivAt v (v' t) t)
+    (hdiag_lip : ∀ t ∈ Ioo 0 T, ∀ w : ι → ℝ,
+      (∀ i, |w i| ≤ 1 ∧ 0 ≤ w i * (v t i - u t i)) →
+      ∑ i : ι, w i * (v' t i - u' t i) ≤
+        L * ∑ i : ι, (1 - |w i|) * |v t i - u t i|)
+    {t : ℝ} (ht : t ∈ Icc 0 T) :
+    l1Norm (v t - u t) ≤ l1Norm (v 0 - u 0) := by
+  refine l1Norm_sub_le_of_metzler_difference_uniform _hT hu_cont hv_cont u' v' hu_deriv hv_deriv
+    (fun η hη ↦ ⟨η / (L + 1), by positivity, fun ε hε s hs ↦ ?_⟩) ht
+  have hε_pos : 0 < ε := hε.1
+  have hw : ∀ i, |((v s i - u s i) / Real.sqrt ((v s i - u s i) ^ 2 + ε ^ 2))| ≤ 1 ∧
+      0 ≤ ((v s i - u s i) / Real.sqrt ((v s i - u s i) ^ 2 + ε ^ 2)) * (v s i - u s i) := by
+    intro i
+    have hs_pos : 0 < Real.sqrt ((v s i - u s i) ^ 2 + ε ^ 2) :=
+      Real.sqrt_pos.mpr (by positivity)
+    have hle : |v s i - u s i| ≤ Real.sqrt ((v s i - u s i) ^ 2 + ε ^ 2) := by
+      rw [← Real.sqrt_sq_eq_abs]; exact Real.sqrt_le_sqrt (by linarith [sq_nonneg ε])
+    refine ⟨?_, ?_⟩
+    · rw [abs_div, abs_of_pos hs_pos]; exact (div_le_one hs_pos).mpr hle
+    · rw [div_mul_eq_mul_div, ← sq]; positivity
+  calc ∑ i : ι, (v s i - u s i) / Real.sqrt ((v s i - u s i) ^ 2 + ε ^ 2) * (v' s i - u' s i)
+      ≤ L * ∑ i : ι,
+          (1 - |(v s i - u s i) / Real.sqrt ((v s i - u s i) ^ 2 + ε ^ 2)|) *
+            |v s i - u s i| := hdiag_lip s hs _ hw
+    _ ≤ L * ∑ _i : ι, ε := by
+        refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ ↦ ?_) hL
+        have hwi_eq : |(v s i - u s i) / Real.sqrt ((v s i - u s i) ^ 2 + ε ^ 2)| =
+            |v s i - u s i| / Real.sqrt (|v s i - u s i| ^ 2 + ε ^ 2) := by
+          rw [abs_div, abs_of_pos (Real.sqrt_pos.mpr (by positivity)), sq_abs]
+        rw [hwi_eq]
+        exact one_sub_div_sqrt_mul_le (abs_nonneg _) hε_pos
+    _ ≤ (Fintype.card ι : ℝ) * η := by
+        have hLε : L * ε ≤ η := by
+          have hε_le : ε ≤ η / (L + 1) := hε.2.le
+          have hden : 0 < L + 1 := by linarith
+          calc L * ε ≤ L * (η / (L + 1)) := mul_le_mul_of_nonneg_left hε_le hL
+            _ = η * (L / (L + 1)) := by ring
+            _ ≤ η * 1 := mul_le_mul_of_nonneg_left (by rw [div_le_one hden]; linarith) hη.le
+            _ = η := mul_one η
+        simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+        calc L * ((Fintype.card ι : ℝ) * ε) = (Fintype.card ι : ℝ) * (L * ε) := by ring
+          _ ≤ (Fintype.card ι : ℝ) * η := mul_le_mul_of_nonneg_left hLε (Nat.cast_nonneg _)
+
+/-- **Lemma 2**: every MDFN is `ℓ₁`-nonexpansive on every convex
 subset `D ⊆ M.freeFlowRegion` (in fact on any subset `D ⊆ M.freeFlowRegion`). -/
 theorem isL1NonexpansiveOn_of_subset_freeFlowRegion [DecidableEq V]
     (N : DynamicalFlowNetwork M) {D : Set (E × K → ℝ)} (hD : D ⊆ M.freeFlowRegion) :
     N.IsL1NonexpansiveOn D := by
   intro x hxD y hyD T hT hmem t ht
-  have hx_ss : x ∈ M.stateSpace := (hD hxD).1
-  have hy_ss : y ∈ M.stateSpace := (hD hyD).1
+  have hx_ss : x ∈ M.stateSpace := (M.mem_freeFlowRegion_iff.mp (hD hxD)).1
+  have hy_ss : y ∈ M.stateSpace := (M.mem_freeFlowRegion_iff.mp (hD hyD)).1
   let lamTot : ℝ := ∑ p : E × K, N.inflow p
   have hlam_nn : 0 ≤ lamTot := Finset.sum_nonneg fun p _ ↦ N.isExogenousInflow.nonneg p
   have hR_bound : ∃ R : ℝ, 0 ≤ R ∧ ∀ s ∈ Icc 0 T, ∀ p,
@@ -442,27 +504,56 @@ theorem isL1NonexpansiveOn_of_subset_freeFlowRegion [DecidableEq V]
     have hlam_s : lamTot * s ≤ lamTot * T := mul_le_mul_of_nonneg_left hs.2 hlam_nn
     refine ⟨?_, ?_⟩ <;> linarith [l1Norm_nonneg x, l1Norm_nonneg y]
   obtain ⟨R, hR_nn, hR_le⟩ := hR_bound
-  choose Ld hLd using fun i k ↦ (M.isDemandFunction i k).lipschitzOnWith_Icc hR_nn
-  let L : ℝ := ((Finset.univ : Finset (E × K)).sup (fun p : E × K ↦ Ld p.1 p.2) : ℝ≥0)
-  have hL_nn : 0 ≤ L := NNReal.coe_nonneg _
-  have hL_le (i : E) (k : K) : (Ld i k : ℝ) ≤ L :=
-    NNReal.coe_le_coe.mpr
-      (Finset.le_sup (f := fun p : E × K ↦ Ld p.1 p.2) (Finset.mem_univ (i, k)))
-  have hres := l1Norm_sub_le_of_metzler_difference (ι := E × K)
-    (u := fun s ↦ N.semiflow s x) (v := fun s ↦ N.semiflow s y) hT hL_nn
+  have hres := l1Norm_sub_le_of_metzler_difference_uniform (ι := E × K)
+    (u := fun s ↦ N.semiflow s x) (v := fun s ↦ N.semiflow s y) hT
     ((N.continuousOn_semiflow_time hx_ss).mono Icc_subset_Ici_self)
     ((N.continuousOn_semiflow_time hy_ss).mono Icc_subset_Ici_self)
     (fun s ↦ N.vectorField (N.semiflow s x))
     (fun s ↦ N.vectorField (N.semiflow s y))
     (fun s hs ↦ N.hasDerivAt_semiflow hx_ss hs.1)
     (fun s hs ↦ N.hasDerivAt_semiflow hy_ss hs.1)
-    (fun s hs w hw ↦ ?_) ht
+    (fun η hη ↦ ?_) ht
   · simpa only [semiflow_zero] using hres
-  · have hs_cc : s ∈ Icc 0 T := Ioo_subset_Icc_self hs
+  · classical
+    obtain ⟨i₀⟩ := M.nonempty_cells
+    obtain ⟨k₀⟩ := M.nonempty_commodities
+    have hunif (p : E × K) : UniformContinuousOn (M.demand p.1 p.2) (Icc 0 R) :=
+      isCompact_Icc.uniformContinuousOn_of_continuous
+        ((M.isDemandFunction p.1 p.2).continuousOn.mono Icc_subset_Ici_self)
+    choose δp hδp using fun p : E × K ↦ Metric.uniformContinuousOn_iff.mp (hunif p) η hη
+    let δ : ℝ := (Finset.univ : Finset (E × K)).inf' ⟨(i₀, k₀), Finset.mem_univ _⟩ δp
+    have hδ_pos : 0 < δ := by
+      obtain ⟨p₀, _, hp₀⟩ := Finset.exists_mem_eq_inf' ⟨(i₀, k₀), Finset.mem_univ _⟩ δp
+      dsimp only [δ]; rw [hp₀]; exact (hδp p₀).1
+    have hδ_le (p : E × K) : δ ≤ δp p := Finset.inf'_le _ (Finset.mem_univ p)
+    let B : ℝ := (Finset.univ : Finset (E × K)).sup' ⟨(i₀, k₀), Finset.mem_univ _⟩
+      (fun p ↦ M.demand p.1 p.2 R) + 1
+    have hB_pos : 0 < B := by
+      have h0 : 0 ≤ M.demand i₀ k₀ R := (M.isDemandFunction i₀ k₀).nonneg hR_nn
+      have hle : M.demand i₀ k₀ R ≤
+          (Finset.univ : Finset (E × K)).sup' ⟨(i₀, k₀), Finset.mem_univ _⟩
+            (fun p ↦ M.demand p.1 p.2 R) :=
+        Finset.le_sup' (fun p : E × K ↦ M.demand p.1 p.2 R) (Finset.mem_univ (i₀, k₀))
+      linarith
+    refine ⟨η * δ / B, by positivity, fun ε hε s hs ↦ ?_⟩
+    have hε_pos : 0 < ε := hε.1
+    let w : E × K → ℝ := fun p ↦
+      (N.semiflow s y p - N.semiflow s x p) /
+        Real.sqrt ((N.semiflow s y p - N.semiflow s x p) ^ 2 + ε ^ 2)
+    have hw : ∀ p, |w p| ≤ 1 ∧ 0 ≤ w p * (N.semiflow s y p - N.semiflow s x p) := fun p ↦ by
+      have hs_pos : 0 < Real.sqrt ((N.semiflow s y p - N.semiflow s x p) ^ 2 + ε ^ 2) :=
+        Real.sqrt_pos.mpr (by positivity)
+      have hle : |N.semiflow s y p - N.semiflow s x p| ≤
+          Real.sqrt ((N.semiflow s y p - N.semiflow s x p) ^ 2 + ε ^ 2) := by
+        rw [← Real.sqrt_sq_eq_abs]; exact Real.sqrt_le_sqrt (by linarith [sq_nonneg ε])
+      refine ⟨?_, ?_⟩
+      · rw [abs_div, abs_of_pos hs_pos]; exact (div_le_one hs_pos).mpr hle
+      · dsimp only [w]; rw [div_mul_eq_mul_div, ← sq]; positivity
+    have hs_cc : s ∈ Icc 0 T := Ioo_subset_Icc_self hs
     have hxs_ff : N.semiflow s x ∈ M.freeFlowRegion := hD (hmem s hs_cc).1
     have hys_ff : N.semiflow s y ∈ M.freeFlowRegion := hD (hmem s hs_cc).2
-    have hxs_ss : N.semiflow s x ∈ M.stateSpace := hxs_ff.1
-    have hys_ss : N.semiflow s y ∈ M.stateSpace := hys_ff.1
+    have hxs_ss : N.semiflow s x ∈ M.stateSpace := (M.mem_freeFlowRegion_iff.mp hxs_ff).1
+    have hys_ss : N.semiflow s y ∈ M.stateSpace := (M.mem_freeFlowRegion_iff.mp hys_ff).1
     have hdiff_eq (i : E) (k : K) :
         N.vectorField (N.semiflow s y) (i, k) - N.vectorField (N.semiflow s x) (i, k) =
           (∑ j : E, M.routing k j i *
@@ -579,32 +670,65 @@ theorem isL1NonexpansiveOn_of_subset_freeFlowRegion [DecidableEq V]
                     M.demand j k (N.semiflow s x (j, k))|) := (Finset.sum_sub_distrib _ _).symm
             _ = ∑ i : E, (1 - |w (i, k)|) * |M.demand i k (N.semiflow s y (i, k)) -
                   M.demand i k (N.semiflow s x (i, k))| := hsub
-      _ ≤ L * ∑ p : E × K, (1 - |w p|) * |N.semiflow s y p - N.semiflow s x p| := by
-          have hrhs : ∑ p : E × K, (1 - |w p|) * |N.semiflow s y p - N.semiflow s x p| =
-              ∑ k : K, ∑ i : E,
-                (1 - |w (i, k)|) * |N.semiflow s y (i, k) - N.semiflow s x (i, k)| :=
-            Fintype.sum_prod_type_right _
-          rw [hrhs, Finset.mul_sum]
-          refine Finset.sum_le_sum fun k _ ↦ ?_
-          rw [Finset.mul_sum]
-          refine Finset.sum_le_sum fun i _ ↦ ?_
-          have h1mw : 0 ≤ 1 - |w (i, k)| := sub_nonneg.mpr (hw (i, k)).1
-          have hlip := (hLd i k).dist_le_mul
-            (N.semiflow s y (i, k)) ⟨hys_ss (i, k), (hR_le s hs_cc (i, k)).2⟩
-            (N.semiflow s x (i, k)) ⟨hxs_ss (i, k), (hR_le s hs_cc (i, k)).1⟩
-          rw [Real.dist_eq, Real.dist_eq] at hlip
-          calc (1 - |w (i, k)|) * |M.demand i k (N.semiflow s y (i, k)) -
-                M.demand i k (N.semiflow s x (i, k))|
-              ≤ (1 - |w (i, k)|) * ((Ld i k : ℝ) * |N.semiflow s y (i, k) -
-                  N.semiflow s x (i, k)|) :=
-                mul_le_mul_of_nonneg_left hlip h1mw
-            _ ≤ (1 - |w (i, k)|) * (L * |N.semiflow s y (i, k) - N.semiflow s x (i, k)|) :=
-                mul_le_mul_of_nonneg_left
-                  (mul_le_mul_of_nonneg_right (hL_le i k) (abs_nonneg _)) h1mw
-            _ = L * ((1 - |w (i, k)|) * |N.semiflow s y (i, k) - N.semiflow s x (i, k)|) := by
-                ring
+      _ = ∑ p : E × K, (1 - |w p|) *
+            |M.demand p.1 p.2 (N.semiflow s y p) - M.demand p.1 p.2 (N.semiflow s x p)| := by
+          exact (Fintype.sum_prod_type_right (fun p : E × K ↦ (1 - |w p|) *
+            |M.demand p.1 p.2 (N.semiflow s y p) - M.demand p.1 p.2 (N.semiflow s x p)|)).symm
+      _ ≤ ∑ _p : E × K, η := by
+          refine Finset.sum_le_sum fun p _ ↦ ?_
+          have h1mw_nn : 0 ≤ 1 - |w p| := sub_nonneg.mpr (hw p).1
+          have h1mw_le : 1 - |w p| ≤ 1 := sub_le_self 1 (abs_nonneg _)
+          by_cases hr : |N.semiflow s y p - N.semiflow s x p| < δ
+          · have hdist : dist (N.semiflow s y p) (N.semiflow s x p) < δp p := by
+              rw [Real.dist_eq]; exact hr.trans_le (hδ_le p)
+            have hd_lt : |M.demand p.1 p.2 (N.semiflow s y p) -
+                M.demand p.1 p.2 (N.semiflow s x p)| < η := by
+              simpa only [Real.dist_eq] using (hδp p).2
+                (N.semiflow s y p) ⟨hys_ss p, (hR_le s hs_cc p).2⟩
+                (N.semiflow s x p) ⟨hxs_ss p, (hR_le s hs_cc p).1⟩ hdist
+            calc (1 - |w p|) * |M.demand p.1 p.2 (N.semiflow s y p) -
+                  M.demand p.1 p.2 (N.semiflow s x p)|
+                ≤ 1 * η := mul_le_mul h1mw_le hd_lt.le (abs_nonneg _) zero_le_one
+              _ = η := one_mul η
+          · have hr' : δ ≤ |N.semiflow s y p - N.semiflow s x p| := le_of_not_gt hr
+            have hr_pos : 0 < |N.semiflow s y p - N.semiflow s x p| := lt_of_lt_of_le hδ_pos hr'
+            have hwi_eq : |w p| = |N.semiflow s y p - N.semiflow s x p| /
+                Real.sqrt (|N.semiflow s y p - N.semiflow s x p| ^ 2 + ε ^ 2) := by
+              dsimp only [w]
+              rw [abs_div, abs_of_pos (Real.sqrt_pos.mpr (by positivity)), sq_abs]
+            have hmul_le : (1 - |w p|) * |N.semiflow s y p - N.semiflow s x p| ≤ ε := by
+              rw [hwi_eq]
+              exact one_sub_div_sqrt_mul_le (abs_nonneg _) hε_pos
+            have h1mw_bound : 1 - |w p| ≤ η / B := by
+              calc 1 - |w p| ≤ ε / |N.semiflow s y p - N.semiflow s x p| :=
+                    (le_div_iff₀ hr_pos).mpr hmul_le
+                _ ≤ ε / δ := div_le_div_of_nonneg_left hε_pos.le hδ_pos hr'
+                _ ≤ (η * δ / B) / δ := div_le_div_of_nonneg_right hε.2.le hδ_pos.le
+                _ = η / B := by field_simp [hδ_pos.ne']
+            have hd_y_nn : 0 ≤ M.demand p.1 p.2 (N.semiflow s y p) :=
+              (M.isDemandFunction p.1 p.2).nonneg (hys_ss p)
+            have hd_x_nn : 0 ≤ M.demand p.1 p.2 (N.semiflow s x p) :=
+              (M.isDemandFunction p.1 p.2).nonneg (hxs_ss p)
+            have hd_y_le : M.demand p.1 p.2 (N.semiflow s y p) ≤ M.demand p.1 p.2 R :=
+              (M.isDemandFunction p.1 p.2).monotoneOn (hys_ss p) hR_nn (hR_le s hs_cc p).2
+            have hd_x_le : M.demand p.1 p.2 (N.semiflow s x p) ≤ M.demand p.1 p.2 R :=
+              (M.isDemandFunction p.1 p.2).monotoneOn (hxs_ss p) hR_nn (hR_le s hs_cc p).1
+            have hd_abs_le : |M.demand p.1 p.2 (N.semiflow s y p) -
+                M.demand p.1 p.2 (N.semiflow s x p)| ≤ B := by
+              have hle_R : |M.demand p.1 p.2 (N.semiflow s y p) -
+                  M.demand p.1 p.2 (N.semiflow s x p)| ≤ M.demand p.1 p.2 R :=
+                abs_sub_le_iff.mpr ⟨by linarith, by linarith⟩
+              have hR_B : M.demand p.1 p.2 R ≤ B :=
+                (Finset.le_sup' (fun q : E × K ↦ M.demand q.1 q.2 R) (Finset.mem_univ p)).trans
+                  (le_add_of_nonneg_right zero_le_one)
+              exact hle_R.trans hR_B
+            calc (1 - |w p|) * |M.demand p.1 p.2 (N.semiflow s y p) -
+                  M.demand p.1 p.2 (N.semiflow s x p)|
+                ≤ (η / B) * B := mul_le_mul h1mw_bound hd_abs_le (abs_nonneg _) (by positivity)
+              _ = η := div_mul_cancel₀ η hB_pos.ne'
+      _ = (Fintype.card (E × K) : ℝ) * η := by simp
 
-/-! ### 3. Lemma 3 (`\label{lemma:1}`):
+/-! ### 3. Lemma 3:
 Maximal nonexpansive ball lies in the region of attraction -/
 
 /-- Maximal radius `δ^* ∈ ℝ≥0∞` such that `N` is `ℓ₁`-nonexpansive on `M.l1Ball xStar δ`. -/
@@ -616,7 +740,8 @@ theorem maxNonexpansiveRadius_def [DecidableEq V] (N : DynamicalFlowNetwork M)
     (xStar : E × K → ℝ) :
     N.maxNonexpansiveRadius xStar =
       sSup {r : ℝ≥0∞ |
-        ∃ δ : ℝ, 0 < δ ∧ r = ENNReal.ofReal δ ∧ N.IsL1NonexpansiveOn (M.l1Ball xStar δ)} := rfl
+        ∃ δ : ℝ, 0 < δ ∧ r = ENNReal.ofReal δ ∧
+          N.IsL1NonexpansiveOn (M.l1Ball xStar δ)} := by rfl
 
 end DynamicalFlowNetwork
 
@@ -637,10 +762,12 @@ private theorem l1Ball_invariant_and_contractive_of_isEquilibrium [DecidableEq V
     {x y : E × K → ℝ} (hx : x ∈ M.l1Ball xStar δ) (hy : y ∈ M.l1Ball xStar δ) :
     (∀ t ≥ 0, N.semiflow t x ∈ M.l1Ball xStar δ ∧ N.semiflow t y ∈ M.l1Ball xStar δ) ∧
       ∀ t ≥ 0, l1Norm (N.semiflow t y - N.semiflow t x) ≤ l1Norm (y - x) := by
+  rw [N.isEquilibrium_def] at hx_eq
   have hxStar_mem : xStar ∈ M.l1Ball xStar δ :=
-    ⟨hx_eq.1, by simp only [sub_self, l1Norm_zero, hδ]⟩
+    M.mem_l1Ball_iff.mpr ⟨hx_eq.1, by simp only [sub_self, l1Norm_zero, hδ]⟩
   have hinv : ∀ z ∈ M.l1Ball xStar δ, ∀ t ≥ 0, N.semiflow t z ∈ M.l1Ball xStar δ := by
     intro z hz t ht
+    rw [M.mem_l1Ball_iff] at hz
     by_contra hnot
     let S : Set ℝ := Icc 0 t ∩ {s : ℝ | δ ≤ l1Norm (N.semiflow s z - xStar)}
     have hcont : ContinuousOn (fun s ↦ l1Norm (N.semiflow s z - xStar)) (Icc 0 t) :=
@@ -650,7 +777,7 @@ private theorem l1Ball_invariant_and_contractive_of_isEquilibrium [DecidableEq V
       hcont.preimage_isClosed_of_isClosed isClosed_Icc isClosed_Ici
     have hS_ne : S.Nonempty := ⟨t, ⟨ht, le_rfl⟩, by
       by_contra hlt
-      exact hnot ⟨N.semiflow_mem_stateSpace hz.1 ht, lt_of_not_ge hlt⟩⟩
+      exact hnot (M.mem_l1Ball_iff.mpr ⟨N.semiflow_mem_stateSpace hz.1 ht, lt_of_not_ge hlt⟩)⟩
     have hS_bdd : BddBelow S := ⟨0, fun s hs ↦ hs.1.1⟩
     let s₀ : ℝ := sInf S
     have hs₀_mem : s₀ ∈ S := hS_closed.csInf_mem hS_ne hS_bdd
@@ -669,9 +796,10 @@ private theorem l1Ball_invariant_and_contractive_of_isEquilibrium [DecidableEq V
       have hstay : ∀ r ∈ Icc 0 s, N.semiflow r xStar ∈ M.l1Ball xStar δ ∧
           N.semiflow r z ∈ M.l1Ball xStar δ := fun r hr ↦
         ⟨by rw [hx_eq.2 r hr.1]; exact hxStar_mem,
-          N.semiflow_mem_stateSpace hz.1 hr.1, hsub_in r ⟨hr.1, hr.2.trans_lt hs.2⟩⟩
+          M.mem_l1Ball_iff.mpr
+            ⟨N.semiflow_mem_stateSpace hz.1 hr.1, hsub_in r ⟨hr.1, hr.2.trans_lt hs.2⟩⟩⟩
       simpa only [hx_eq.2 s hs.1] using
-        hnonexp xStar hxStar_mem z hz s hs.1 hstay s ⟨hs.1, le_rfl⟩
+        hnonexp xStar hxStar_mem z (M.mem_l1Ball_iff.mpr hz) s hs.1 hstay s ⟨hs.1, le_rfl⟩
     have hlim : Tendsto (fun s ↦ l1Norm (N.semiflow s z - xStar)) (𝓝[<] s₀)
         (𝓝 (l1Norm (N.semiflow s₀ z - xStar))) := by
       have hcont_at : ContinuousWithinAt (fun s ↦ l1Norm (N.semiflow s z - xStar)) (Icc 0 t) s₀ :=
@@ -690,19 +818,21 @@ private theorem l1Ball_invariant_and_contractive_of_isEquilibrium [DecidableEq V
   refine ⟨fun t ht ↦ ⟨hinv x hx t ht, hinv y hy t ht⟩, fun t ht ↦ ?_⟩
   exact hnonexp x hx y hy t ht (fun s hs ↦ ⟨hinv x hx s hs.1, hinv y hy s hs.1⟩) t ⟨ht, le_rfl⟩
 
-/-- **Lemma 3 (`\label{lemma:1}`)**: if `xStar` is an asymptotically stable equilibrium, then every
+/-- **Lemma 3**: if `xStar` is an asymptotically stable equilibrium, then every
 point in `M.l1BallENNReal xStar (N.maxNonexpansiveRadius xStar)` lies in
 `N.regionOfAttraction xStar`. -/
 theorem l1Ball_maxNonexpansiveRadius_subset_attr [DecidableEq V] (N : DynamicalFlowNetwork M)
     {xStar : E × K → ℝ} (hx_as : N.IsAsymptoticallyStable xStar) :
     M.l1BallENNReal xStar (N.maxNonexpansiveRadius xStar) ⊆ N.regionOfAttraction xStar := by
   intro x hx
-  rcases hx with ⟨hx_ss, hx_lt⟩
+  obtain ⟨hx_ss, hx_lt⟩ := M.mem_l1BallENNReal_iff.mp hx
   rw [maxNonexpansiveRadius_def] at hx_lt
   obtain ⟨r, ⟨δ, hδ, rfl, hnonexp⟩, hxr⟩ := lt_sSup_iff.mp hx_lt
-  have hx_ball : x ∈ M.l1Ball xStar δ := ⟨hx_ss, (ENNReal.ofReal_lt_ofReal_iff hδ).mp hxr⟩
-  obtain ⟨hx_stab, ε₀, hε₀, hε₀_sub⟩ := hx_as
-  obtain ⟨hx_eq, _⟩ := hx_stab
+  have hx_ball : x ∈ M.l1Ball xStar δ :=
+    M.mem_l1Ball_iff.mpr ⟨hx_ss, (ENNReal.ofReal_lt_ofReal_iff hδ).mp hxr⟩
+  obtain ⟨hx_stab, ε₀, hε₀, hε₀_sub⟩ := N.isAsymptoticallyStable_def xStar |>.mp hx_as
+  obtain ⟨hx_eq, _⟩ := N.isStable_def xStar |>.mp hx_stab
+  have hx_eq_ss : xStar ∈ M.stateSpace := (N.isEquilibrium_def xStar |>.mp hx_eq).1
   let ε : ℝ := min (ε₀ / 2) (δ / 2)
   have hε_pos : 0 < ε := lt_min (half_pos hε₀) (half_pos hδ)
   have hε_lt_ε₀ : ε < ε₀ := (min_le_left _ _).trans_lt (half_lt_self hε₀)
@@ -720,6 +850,7 @@ theorem l1Ball_maxNonexpansiveRadius_subset_attr [DecidableEq V] (N : DynamicalF
         have hy_ball : y ∈ M.l1Ball xStar δ :=
           (l1Ball_invariant_and_contractive_of_isEquilibrium N hx_eq hδ hnonexp hx_ball hx_ball).1
             Tₙ hTₙ_nn |>.1
+        have hy_ss : y ∈ M.stateSpace := (M.mem_l1Ball_iff.mp hy_ball).1
         have hy_gt : ε < l1Norm (y - xStar) := hfar Tₙ hTₙ_nn
         have hy_pos : 0 < l1Norm (y - xStar) := hε_pos.trans hy_gt
         let theta : ℝ := ε / l1Norm (y - xStar)
@@ -730,7 +861,7 @@ theorem l1Ball_maxNonexpansiveRadius_subset_attr [DecidableEq V] (N : DynamicalF
           ext p; simp only [xTilde, Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul]; ring
         have hxTilde_ss : xTilde ∈ M.stateSpace := by
           rw [hxTilde_eq]
-          exact M.convex_stateSpace hx_eq.1 hy_ball.1 (sub_nonneg.mpr htheta_lt.le)
+          exact M.convex_stateSpace hx_eq_ss hy_ss (sub_nonneg.mpr htheta_lt.le)
             htheta_pos.le (by ring)
         have hxTilde_norm : l1Norm (xTilde - xStar) = ε := by
           have hsub : xTilde - xStar = theta • (y - xStar) := by
@@ -746,9 +877,10 @@ theorem l1Ball_maxNonexpansiveRadius_subset_attr [DecidableEq V] (N : DynamicalF
           dsimp only [theta]
           field_simp [hy_pos.ne']
         have hxTilde_att : xTilde ∈ N.regionOfAttraction xStar :=
-          hε₀_sub ⟨hxTilde_ss, hxTilde_norm ▸ hε_lt_ε₀⟩
-        have hxTilde_δ : xTilde ∈ M.l1Ball xStar δ := ⟨hxTilde_ss, hxTilde_norm ▸ hε_lt_δ⟩
-        obtain ⟨S, hS⟩ := (Metric.tendsto_atTop.mp hxTilde_att.2)
+          hε₀_sub (M.mem_l1Ball_iff.mpr ⟨hxTilde_ss, hxTilde_norm ▸ hε_lt_ε₀⟩)
+        have hxTilde_δ : xTilde ∈ M.l1Ball xStar δ :=
+          M.mem_l1Ball_iff.mpr ⟨hxTilde_ss, hxTilde_norm ▸ hε_lt_δ⟩
+        obtain ⟨S, hS⟩ := (Metric.tendsto_atTop.mp (N.mem_regionOfAttraction_iff.mp hxTilde_att).2)
           ((ε / 2) / max 1 (Fintype.card (E × K) : ℝ)) (by positivity)
         let T : ℝ := max 0 S
         have hT_nn : 0 ≤ T := le_max_left 0 S
@@ -786,10 +918,10 @@ theorem l1Ball_maxNonexpansiveRadius_subset_attr [DecidableEq V] (N : DynamicalF
     linarith
   obtain ⟨T₀, hT₀_nn, hT₀_le⟩ := hexists_entry
   have hy₀_mem : N.semiflow T₀ x ∈ M.l1Ball xStar ε₀ :=
-    ⟨N.semiflow_mem_stateSpace hx_ss hT₀_nn, hT₀_le.trans_lt hε_lt_ε₀⟩
+    M.mem_l1Ball_iff.mpr ⟨N.semiflow_mem_stateSpace hx_ss hT₀_nn, hT₀_le.trans_lt hε_lt_ε₀⟩
   have hy₀_tend : Tendsto (fun s ↦ N.semiflow s (N.semiflow T₀ x)) atTop (𝓝 xStar) :=
-    (hε₀_sub hy₀_mem).2
-  refine ⟨hx_ss, ?_⟩
+    (N.mem_regionOfAttraction_iff.mp (hε₀_sub hy₀_mem)).2
+  refine N.mem_regionOfAttraction_iff.mpr ⟨hx_ss, ?_⟩
   rw [Filter.tendsto_atTop'] at hy₀_tend ⊢
   intro s hs
   obtain ⟨S, hS⟩ := hy₀_tend s hs

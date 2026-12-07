@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aristotelis Epanomeritakis, Davide Viviano,
    "Learning What to Learn: Experimental Design when Combining Experimental with Observational
-   Evidence", arXiv:2510.23434 (v1), https://arxiv.org/abs/2510.23434v1. Public domain dedication
+   Evidence", arXiv:2510.23434 (v6), https://arxiv.org/abs/2510.23434v6. Public domain dedication
    under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
    warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
    formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -40,7 +40,7 @@ import TauCeti.Probability.Distributions.Gaussian.Transforms
 /-!
 # Adaptive Proportional Regret and Local Asymptotics
 
-Formalization of Sections 5.4 and 5.5 of `arXiv:2510.23434v1` (re-exporting Section 5.1 via
+Formalization of Sections 5.4 and 5.5 of `arXiv:2510.23434v6` (re-exporting Section 5.1 via
 `Papers.arxiv_2510_23434.ConfidenceIntervals`):
 1. **Adaptive proportional regret for nonlinear estimators**: `estimatorBayesRisk` (via Lebesgue
    `lintegral` in `ℝ≥0∞` so non-square-integrable rules take value `\top`),

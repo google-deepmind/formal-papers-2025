@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaston Nieuviarts, "Emergence of Lorentz
-   symmetry from an almost-commutative twisted spectral triple", arXiv:2502.18105 (v1),
+   symmetry from an almost-commutative twisted spectral triple", arXiv:2502.18105 (v3),
    https://arxiv.org/abs/2502.18105. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.Hom
 Formalization of Section 3.4 (manifold, Clifford-bundle, vielbein, and fiberwise Krein setup) and
 the metric/bundle portion of Section 4.2 (spacelike reflections and reflected Riemannian metrics)
 of Gaston Nieuviarts, *Emergence of Lorentz symmetry from an almost-commutative twisted spectral
-triple* (`arXiv:2502.18105v1`):
+triple* (`arXiv:2502.18105v3`):
 
 1. **Pseudo-Riemannian Clifford bundles and vielbeins (§3.4)**:
    - Pointwise real and complexified Clifford algebras `CliffordBundlePointwise` and
@@ -72,7 +72,7 @@ triple* (`arXiv:2502.18105v1`):
 ## Source correspondence
 
 * `Emergence_of_Lorentz_symmetry_from_an_almost-commutative_twisted_spectral_triple.tex`
-  (`arXiv:2502.18105v1`), §3.4 (`L1444–1530`) and
+  (`arXiv:2502.18105v3`), §3.4 (`L1444–1530`) and
   §4.2 (`L1769–1889`).
 
 ## Formalization Notes

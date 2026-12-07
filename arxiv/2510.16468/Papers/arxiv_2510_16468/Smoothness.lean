@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. A. Vyguzov, F. S. Stonyakin,
-   "Frank-Wolfe Algorithms for (L0, L1)-smooth functions", arXiv:2510.16468,
+   "Frank-Wolfe Algorithms for (L0, L1)-smooth functions", arXiv:2510.16468 (v5),
    https://arxiv.org/abs/2510.16468, DOI: https://doi.org/10.23952/jnva.10.2026.3.05. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -30,42 +30,45 @@ import TauCeti.Analysis.InnerProductSpace.NormPow
 # $(L_0, L_1)$-Smoothness Definitions, Exponential Descent Bound, and Converse Counterexamples
 
 Formalization of the $(L_0, L_1)$-smoothness foundations from A. A. Vyguzov and F. S. Stonyakin,
-*Frank-Wolfe Algorithms for $(L_0, L_1)$-smooth functions* (`arXiv:2510.16468`, compiled source
+*Frank-Wolfe Algorithms for $(L_0, L_1)$-smooth functions* (`arXiv:2510.16468v5`, compiled source
 `FW_L0,L1.tex`), on general real Hilbert spaces `E`.
 
 ## Main declarations
 
 - **Twice-differentiable $(L_0, L_1)$-smoothness**:
-  `Papers.«arxiv-2510.16468».IsTwiceDiffL0L1Smooth` (`_def`, `_iff`, `.nonneg_left`,
+  `Papers.arxiv_2510_16468.IsTwiceDiffL0L1Smooth` (`_def`, `_iff`, `.nonneg_left`,
   `.nonneg_right`, `.contDiff`, `.differentiable`, `.norm_fderiv_gradient_le`, `.mono`,
-  `.isL0L1Smooth`), `Papers.«arxiv-2510.16468».isTwiceDiffL0L1Smooth_iff_isL0L1Smooth`.
+  `.isL0L1Smooth`), `Papers.arxiv_2510_16468.isTwiceDiffL0L1Smooth_iff_isL0L1Smooth`.
 - **Local first-order $(L_0, L_1)$-smoothness**:
-  `Papers.«arxiv-2510.16468».IsLocalL0L1Smooth` (`_def`, `_iff`, `.nonneg_left`,
+  `Papers.arxiv_2510_16468.IsLocalL0L1Smooth` (`_def`, `_iff`, `.nonneg_left`,
   `.nonneg_right`, `.differentiable`, `.norm_gradient_sub_le_of_mul_le`,
   `.norm_gradient_sub_le_of_le_inv`, `.continuous_gradient`, `.continuous`, `.mono`,
   `.of_hasLipschitzGrad`, `.of_lipschitz_grad`).
 - **Exponential gradient and quadratic upper bounds**:
-  `Papers.«arxiv-2510.16468».IsLocalL0L1Smooth.norm_gradient_sub_le_exp`,
-  `Papers.«arxiv-2510.16468».IsLocalL0L1Smooth.apply_le_add_inner_add_exp_mul_norm_sq`,
-  `Papers.«arxiv-2510.16468».isL0L1Smooth_apply_le_add_inner_add_exp_mul_norm_sq`.
+  `Papers.arxiv_2510_16468.IsLocalL0L1Smooth.norm_gradient_sub_le_exp`,
+  `Papers.arxiv_2510_16468.IsLocalL0L1Smooth.apply_le_add_inner_add_exp_mul_norm_sq`,
+  `Papers.arxiv_2510_16468.isL0L1Smooth_apply_le_add_inner_add_exp_mul_norm_sq`.
 - **Counterexamples to the converse of the exponential upper bound**:
-  `Papers.«arxiv-2510.16468».exists_convex_smooth_upper_bnd_not_isLocalL0L1Smooth`,
-  `Papers.«arxiv-2510.16468».exists_nonconvex_upper_bnd_not_isLocalL0L1Smooth`.
+  `Papers.arxiv_2510_16468.exists_convex_smooth_upper_bnd_not_isLocalL0L1Smooth`,
+  `Papers.arxiv_2510_16468.exists_nonconvex_upper_bnd_not_isLocalL0L1Smooth`.
 
 ## Source correspondence
 
-- `\eqref{def:l0_l1_twice_dif}`: `IsTwiceDiffL0L1Smooth`,
+Read against `FW_L0,L1.tex` (`arXiv:2510.16468v5`):
+
+- Section 2, Definition 1 / Eq. (2) (`FW_L0,L1.tex`, lines 69–74): `IsTwiceDiffL0L1Smooth`,
   `isTwiceDiffL0L1Smooth_iff_isL0L1Smooth`.
-- `\eqref{def:l0_l1}`: `IsLocalL0L1Smooth`.
-- `\label{lemma:upper_bnd}` (forward): `IsLocalL0L1Smooth.norm_gradient_sub_le_exp`,
+- Section 2, Eq. (3) (`FW_L0,L1.tex`, lines 80–83): `IsLocalL0L1Smooth`.
+- Section 2, Lemma 1 (`FW_L0,L1.tex`, lines 166–172, forward):
+  `IsLocalL0L1Smooth.norm_gradient_sub_le_exp`,
   `IsLocalL0L1Smooth.apply_le_add_inner_add_exp_mul_norm_sq`,
   `isL0L1Smooth_apply_le_add_inner_add_exp_mul_norm_sq`.
-- `\label{lemma:upper_bnd}` (converse counterexamples):
+- Section 2, Lemma 1 (`FW_L0,L1.tex`, lines 166–172, converse counterexamples):
   `exists_convex_smooth_upper_bnd_not_isLocalL0L1Smooth` (`cosh (x 0) - 1` on
   `EuclideanSpace ℝ (Fin 1)`),
   `exists_nonconvex_upper_bnd_not_isLocalL0L1Smooth` (`-2 * ‖x‖ ^ 2`).
-  The source states that `\eqref{def:l0_l1}` holds iff the exponential quadratic upper bound holds
-  for all `x, y`; only the forward direction holds with the same `(L₀, L₁)`.
+  The source states that Eq. (3) holds iff the exponential quadratic upper bound holds for all
+  `x, y`; only the forward direction holds with the same `(L₀, L₁)`.
 -/
 
 public section
@@ -94,7 +97,7 @@ theorem isTwiceDiffL0L1Smooth_def (L₀ L₁ : ℝ) (f : E → ℝ) :
       (0 ≤ L₀ ∧ 0 ≤ L₁ ∧ ContDiff ℝ 2 f ∧
         ∀ x : E, ‖fderiv ℝ (gradient f) x‖ ≤ L₀ + L₁ * ‖gradient f x‖) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isTwiceDiffL0L1Smooth_iff (L₀ L₁ : ℝ) (f : E → ℝ) :
     IsTwiceDiffL0L1Smooth L₀ L₁ f ↔
       0 ≤ L₀ ∧ 0 ≤ L₁ ∧ ContDiff ℝ 2 f ∧
@@ -176,7 +179,7 @@ theorem isLocalL0L1Smooth_def (L₀ L₁ : ℝ) (f : E → ℝ) :
         ∀ x y : E, L₁ * ‖x - y‖ ≤ 1 →
           ‖gradient f x - gradient f y‖ ≤ (L₀ + L₁ * ‖gradient f y‖) * ‖x - y‖) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isLocalL0L1Smooth_iff (L₀ L₁ : ℝ) (f : E → ℝ) :
     IsLocalL0L1Smooth L₀ L₁ f ↔
       0 ≤ L₀ ∧ 0 ≤ L₁ ∧ Differentiable ℝ f ∧

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yajing Chen, Yanrong Li, Xiao-Lin Wang,
    Zhi-Sheng Ye, "Joint Bundle Design and Pricing for Extended Warranty Providers Servicing
-   Multi-Tier Products", arXiv:2501.18203v1, https://arxiv.org/abs/2501.18203v1. Original paper
+   Multi-Tier Products", arXiv:2501.18203v2, https://arxiv.org/abs/2501.18203v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 # Genuine-Carrier Counterexamples for Formalization Notes
 
 Formalizes compiling genuine-carrier counterexamples under standard Lean axioms for the compiled
-mathematical discrepancies in Chen, Li, Wang, and Ye (`arXiv:2501.18203v1`, `IISE-Trans.tex`):
+mathematical discrepancies in Chen, Li, Wang, and Ye (`arXiv:2501.18203v2`, `IISE-Trans.tex`):
 
 1. **Note 1 (`erratumInvertedThetaCAP`, `erratum_invertedThetaCAP_not_mem`)**: using the
    printed inverted advertising cost `θ_i = ((C + 1)^2 / 2) c_i` in the Appendix C reduction maps
@@ -59,7 +59,7 @@ mathematical discrepancies in Chen, Li, Wang, and Ye (`arXiv:2501.18203v1`, `IIS
 ## Source correspondence
 
 Corresponds to `## Formalization Notes` in `Papers/arxiv_2501_18203/README.md` and
-`IISE-Trans.tex` (`arXiv:2501.18203v1`): Appendix C (`IISE-Trans.tex:1202–1301`), Section 4.1
+`IISE-Trans.tex` (`arXiv:2501.18203v2`): Appendix C (`IISE-Trans.tex:1202–1301`), Section 4.1
 (`IISE-Trans.tex:449–479`), and Section 4.2 (`IISE-Trans.tex:523–529`).
 -/
 

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Yuhki Hosoya, "An Equivalence Result on the
-Order of Differentiability in Frobenius' Theorem", arXiv:2512.24218 (v1),
+Order of Differentiability in Frobenius' Theorem", arXiv:2512.24218 (v3),
 https://arxiv.org/abs/2512.24218 (DOI: 10.23952/cot.2027.11). Original paper copyright (c)
 2025-2026 Yuhki Hosoya, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -31,7 +31,7 @@ Local Lipschitz, strict monotonicity, quantitative sensitivity lower-bound, and 
 results for the two-endpoint parametrized radial ODE family `c(t; a, b, z)` solving
 `c'(t) = ⟪f((1 - t) • a + t • b, c(t)), b - a⟫`, `c(0) = z` on `[0, 1]`, for Yuhki Hosoya's
 "An Equivalence Result on the Order of Differentiability in Frobenius' Theorem"
-(`arXiv:2512.24218v1`).
+(`arXiv:2512.24218v3`).
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ results for the two-endpoint parametrized radial ODE family `c(t; a, b, z)` solv
 
 ## Source correspondence
 
-Read against `LI4.tex` (`arXiv:2512.24218v1`):
+Read against `LI4.tex` (`arXiv:2512.24218v3`):
 - Section 3.3, Proposition 2 (`\label{LEV}`, lines 350-357): local Lipschitz, `z`-monotonicity,
   and uniqueness invariance of the parametrized radial ODE family `z(t; x)`.
 - Section 3.4, Theorem 1 (`\label{ODE2}`, lines 420-465): quantitative `z`-derivative lower bound

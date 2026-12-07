@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua Zoen-Git Hiew, Tongseok Lim, Brendan
    Pass, Marcelo Cruz de Souza, "Data denoising with self consistency, variance maximization,
-   and the Kantorovich dominance", arXiv:2502.02925 (v1), https://arxiv.org/abs/2502.02925.
+   and the Kantorovich dominance", arXiv:2502.02925 (v2), https://arxiv.org/abs/2502.02925.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 
 Formalization of the subspace PCA portion of Section 4.4 of Joshua Zoen-Git Hiew, Tongseok Lim,
 Brendan Pass, and Marcelo Cruz de Souza, *"Data denoising with self consistency, variance
-maximization, and the Kantorovich dominance"* (`arXiv:2502.02925v1`), proved under standard Lean
+maximization, and the Kantorovich dominance"* (`arXiv:2502.02925v2`), proved under standard Lean
 axioms.
 
 ## Main declarations
@@ -41,7 +41,7 @@ axioms.
 ## Source correspondence & errata
 
 `KantorovichOrder-SIMODS-ver3.tex`, lines 1019–1035
-(`arXiv:2502.02925v1`). Errata: None.
+(`arXiv:2502.02925v2`). Errata: None.
 -/
 
 public section

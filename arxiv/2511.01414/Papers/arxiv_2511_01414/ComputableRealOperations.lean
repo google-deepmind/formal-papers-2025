@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Angelos Gkekas, Nikos A. Mitsiou, Ioannis
    Souldatos, George K. Karagiannidis, "On the Computability of Finding Capacity-Achieving
-   Codes", arXiv:2511.01414 (v1), https://arxiv.org/abs/2511.01414v1. Original paper copyright (c)
+   Codes", arXiv:2511.01414 (v2), https://arxiv.org/abs/2511.01414v2. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Papers.arxiv_2511_01414.RationalsAndComputables
 # Computable Real Encodings, Arithmetic Operations, and Undecidability
 
 This module formalizes Section IV ("Computability Framework") of Gkekas, Mitsiou, Souldatos, and
-Karagiannidis (`arXiv:2511.01414v1`) under standard Lean axioms (`propext`, `Classical.choice`,
+Karagiannidis (`arXiv:2511.01414v2`) under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`):
 
 - **Gödel encodings of computable real numbers (`IsCodeOfComputable`, `isCom`, `comVal`)**:
@@ -56,7 +56,7 @@ Karagiannidis (`arXiv:2511.01414v1`) under standard Lean axioms (`propext`, `Cla
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.01414v1`), Section IV:
+From `main.tex` (`arXiv:2511.01414v2`), Section IV:
 - Definition 13 (Encoding of Computables): `IsCodeOfComputable`, `isCom`, `comVal`,
   `IsCodeOfComputable.unique`, `IsCodeOfComputable.comVal_eq`, `isCom_spec`,
   `isComputableReal_comVal`, `exists_isCom_comVal_eq`, `comZeroCode`, `comOneCode`.

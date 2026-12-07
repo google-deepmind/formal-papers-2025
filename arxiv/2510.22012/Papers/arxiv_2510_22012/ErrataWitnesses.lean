@@ -47,7 +47,7 @@ proves compiling intended-domain counterexamples for every statement discrepancy
 
 ## Source correspondence
 
-- `COVID_v2.tex` (`arXiv:2510.22012v2`, where `proposition` and
+- `COVID_v2.tex` (`arXiv:2510.22012v1`, where `proposition` and
   `remark` share the `theorem` counter so Remark 4 at L346 precedes Propositions 5 and 6):
   - Section 2, L141: `erratum_semispray_factor_half`.
   - Section 2, L168, L171, L181, L184, L187, L197: `erratum_jacobian_six_signs`.

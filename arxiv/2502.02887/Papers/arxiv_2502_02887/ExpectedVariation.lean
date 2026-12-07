@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Samir M. Perlaza, Gaetan Bisson,
    "Variations on the Expectation due to Changes in the Probability Measure", arXiv:2502.02887
-   (v1), https://arxiv.org/abs/2502.02887v1. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2502.02887v2. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -16,7 +16,7 @@ public import Papers.arxiv_2502_02887.MeasureVariation
 # Closed-Form Representations of Expected Variations Across Conditional Measures
 
 This module formalizes Section 4 of Samir M. Perlaza and Gaetan Bisson,
-*"Variations on the Expectation due to Changes in the Probability Measure"* (`arXiv:2502.02887v1`),
+*"Variations on the Expectation due to Changes in the Probability Measure"* (`arXiv:2502.02887v2`),
 establishing closed-form divergence expressions for the expected variation
 $\bar{\mathsf{G}}_h(P_{Y|X}^{(1)}, P_{Y|X}^{(2)}, P_X)$ (Theorem 6), the $x$-dependent
 self-referenced specializations when $P_{Y|X=x}^{(1)} \ll P_{Y|X=x}^{(2)}$ or
@@ -49,7 +49,7 @@ differential conditional entropy and discrete conditional entropy.
 
 ## Source correspondence
 
-* `V2-PerlazaBisson-Arxiv.tex` (`arXiv:2502.02887v1`), Section 4:
+* `V2-PerlazaBisson-Arxiv.tex` (`arXiv:2502.02887v2`), Section 4:
   Theorem 6 (`\label{TheoremDecember23at13h22in2024Nice}`,
   Eq. (28) `\label{EqDecember26at12h48in2024Nice}`),
   Corollary 7 (Eqs. (29)–(30)), Lebesgue conditional

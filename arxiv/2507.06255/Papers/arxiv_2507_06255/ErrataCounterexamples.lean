@@ -27,23 +27,23 @@ smooth random fields* (`arXiv:2507.06255v1`):
    `m₀ = ∑_{j=2}^{j_max} j m_j` for `χ = 0` (and `>` for `χ > 0`), whereas
    `χ = m₀ - ∑_{j=2}^{j_max} (j - 1) m_j`. On `UnionSpace2D 2 ![1, 0, 1]`, singular homology gives
    `χ = 2 - 2 = 0` while `m₀ = 1 ≠ 2 = ∑_{j=2}^2 j m_j`.
-2. **Section 4B, Eqs. (19)–(22) & (25), `\label{eq:sb0}`–`\label{eq:sbsum}`, `\label{eq:Covb0b1}`
+2. **Section 4B
    (lines 462–479, `erratum_independent_variance_covariance_counterexample`)**: when expanding
    `Var[X]` and `cov[b₀, b₁]` for independent `m_j`'s, the paper omits the off-diagonal
    cross-expectation terms `+ ∑_{j ≠ k} w_j w_k P[m_j] P[m_k]`. For independent deterministic
    multiplicities `m₀ ≡ 1, m₁ ≡ 1`, true `Var[b₀] = 0` and `cov[b₀, b₁] = 0`, whereas the paper's
    uncorrected expressions evaluate to `-2` and `-1`.
-3. **Section 4B3, Eq. (38), lines 612–615 (`erratum_scaled_binomial_counterexample`)**: for
+3. **Section 4B3, lines 612–615 (`erratum_scaled_binomial_counterexample`)**: for
    `j = 2` and `X ~ Bin(1, 1/2)`, the scaled variable `2 X` assigns probability `0` to `{1}` and
    has expectation `1`, so it does not follow `Bin(1, p̃)` for any `p̃ ∈ [0, 1]`.
-4. **Section 4C, Table 2 (`\label{tab:t2}`, line 771) and Eqs. `\label{eq:Ns2}`–`\label{eq:Ns3}`
+4. **Section 4C, Table 2 (line 771) and Case 2–3 state-count formulas
    (lines 783, 792, `erratum_state_count_table2_and_ordered_compositions`)**: at `b₀ = b₁ = 4`,
    `stateCount2D 4 4 = 5 ≠ 4` (omitting `(2, 0, 2, 0, 0)`), and the stars-and-bars sum
    `∑_{k=1}^{min(n₀, n₁)} C(n₁ - 1, k - 1)` counts ordered compositions (`4` at `(3, 3)`) rather
    than unordered integer partitions (`stateCount2D 3 3 = 3`).
-5. **Section 5, Eq. `\label{eq:3db1h}`, line 833
-   (`erratum_3d_genfun_second_derivative_counterexample`)**: for `ℓ = 2` and `m_{(0, 0, 0, 1)} = 1`,
-   `(-1)^2 ∂²h / ∂α₂² (0) = 1 ≠ 2 = betti1_3D m`, whereas `-2 ∂h / ∂α₂ (0) = 2`.
+5. **Section 5, 3D generating-function `b₁` formula (line 833,
+   `erratum_3d_genfun_second_derivative_counterexample`)**: for `ℓ = 2` and `m_{(0, 0, 0, 1)} = 1`,
+   `(-1)^2 ∂²h / ∂α₂² (0) = 1 ≠ 2 = bettiOne3D m`, whereas `-2 ∂h / ∂α₂ (0) = 2`.
 
 ## Main declarations
 
@@ -63,7 +63,7 @@ Compiled source `main.tex` (`arXiv:2507.06255v1`, lines 419,
 All five items above are catalogued with repairs in `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Finset MeasureTheory ProbabilityTheory
 open scoped unitInterval
@@ -71,17 +71,17 @@ open scoped unitInterval
 namespace Papers.arxiv_2507_06255
 
 /-- **Erratum 1 counterexample (Section 4A, line 419)**: for `m = ![1, 0, 1]` (`j_max = 2`),
-`UnionSpace2D 2 m` has singular `b₀ = 2`, singular `b₁ = 2`, and `eulerChar_2D m = 0`, yet
-`m 0 = 1 ≠ 2 = ∑_{j=2}^2 j m_j`. Similarly `m' = ![2, 0, 1]` has `eulerChar_2D m' = 1 > 0` while
+`UnionSpace2D 2 m` has singular `b₀ = 2`, singular `b₁ = 2`, and `eulerChar2D m = 0`, yet
+`m 0 = 1 ≠ 2 = ∑_{j=2}^2 j m_j`. Similarly `m' = ![2, 0, 1]` has `eulerChar2D m' = 1 > 0` while
 `m' 0 = 2 = ∑_{j=2}^2 j m'_j`. -/
 theorem erratum_2d_euler_sign_counterexample :
     let m : Fin 3 → ℕ := ![1, 0, 1]
     let m' : Fin 3 → ℕ := ![2, 0, 1]
     TauCeti.bettiNumber ℝ (UnionSpace2D 2 m) 0 = 2 ∧
     TauCeti.bettiNumber ℝ (UnionSpace2D 2 m) 1 = 2 ∧
-    eulerChar_2D m = 0 ∧
+    eulerChar2D m = 0 ∧
     m 0 ≠ 2 * m 2 ∧
-    0 < eulerChar_2D m' ∧
+    0 < eulerChar2D m' ∧
     ¬ (2 * m' 2 < m' 0) := by
   dsimp only
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -102,8 +102,8 @@ theorem erratum_independent_variance_covariance_counterexample :
     let P : Measure Unit := Measure.dirac ()
     let m : Fin 2 → Unit → ℝ := ![fun _ ↦ 1, fun _ ↦ 1]
     Pairwise (fun j k ↦ m j ⟂ᵢ[P] m k) ∧
-    Var[randBetti0_2D m; P] = 0 ∧
-    cov[randBetti0_2D m, randBetti1_2D m; P] = 0 ∧
+    Var[randBettiZero2D m; P] = 0 ∧
+    cov[randBettiZero2D m, randBettiOne2D m; P] = 0 ∧
     (∑ j : Fin 2, P[m j ^ 2]) - (∑ j : Fin 2, ∑ k : Fin 2, P[m j] * P[m k]) = -2 ∧
     (∑ j : Fin 2, (j : ℝ) * P[m j ^ 2]) -
       (∑ j : Fin 2, ∑ k : Fin 2, (j : ℝ) * P[m j] * P[m k]) = -1 := by
@@ -132,7 +132,7 @@ theorem erratum_independent_variance_covariance_counterexample :
     norm_num
   · simp [Fin.sum_univ_two]
 
-/-- **Erratum 3 counterexample (Section 4B3, Eq. (38), lines 612–615)**: for `j = 2` and
+/-- **Erratum 3 counterexample (Section 4B3, lines 612–615)**: for `j = 2` and
 `X ~ Bin(ℝ, 1, 1/2)`, `2 * X` cannot have law `Bin(ℝ, 1, p̃)` for any `p̃ ∈ [0, 1]`, because
 `P.map (fun ω ↦ 2 * X ω) {1} = 0` forces `p̃ = 0`, which contradicts `P[2 * X] = 1`. -/
 theorem erratum_scaled_binomial_counterexample {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -169,10 +169,10 @@ theorem erratum_scaled_binomial_counterexample {Ω : Type*} [MeasurableSpace Ω]
   rw [hmap_2x, hpre, ← hmap_x, hhalf_zero] at hmeas_one
   exact zero_ne_one hmeas_one
 
-/-- **Erratum 4 counterexample (Section 4C, Table 2 `\label{tab:t2}` and Eqs. `\label{eq:Ns2}`–
-`\label{eq:Ns3}`, lines 736–795)**: at `b₀ = b₁ = 4`, `stateCount2D 4 4 = 5 ≠ 4` (with fifth state
-`(2, 0, 2, 0, 0)`), and at `(n₀, n₁) = (3, 3)` the ordered composition count equals `4` while the
-unordered state count equals `3`. -/
+/-- **Erratum 4 counterexample (Section 4C, Table 2 and Case 2–3 formulas, lines 736–795)**:
+at `b₀ = b₁ = 4`, `stateCount2D 4 4 = 5 ≠ 4` (with fifth state `(2, 0, 2, 0, 0)`), and at
+`(n₀, n₁) = (3, 3)` the ordered composition count equals `4` while the unordered state count
+equals `3`. -/
 theorem erratum_state_count_table2_and_ordered_compositions :
     stateCount2D 4 4 = 5 ∧
     (∑ j : Fin 5, (![2, 0, 2, 0, 0] : Fin 5 → ℕ) j = 4) ∧
@@ -186,21 +186,21 @@ theorem erratum_state_count_table2_and_ordered_compositions :
     decide
   · decide
 
-/-- **Erratum 5 counterexample (Section 5, Eq. `\label{eq:3db1h}`, line 833)**: for `ℓ = 2`,
-`j_max = 1`, and a single `Q_{0001}` component (`m = Pi.single ⟨0, 0, ![0, 1]⟩ 1`), the true first
-Betti number is `betti1_3D m = 2`, whereas `(-1)^2 ∂²h / ∂α₂² (0) = 1 ≠ 2` and the repaired
-first-derivative expression `- ∑_{n=1}^2 n ∂h / ∂α_n (0)` equals `2`. -/
+/-- **Erratum 5 counterexample (Section 5, 3D generating-function `b₁` formula, line 833)**: for
+`ℓ = 2`, `j_max = 1`, and a single `Q_{0001}` component (`m = Pi.single ⟨0, 0, ![0, 1]⟩ 1`), the
+true first Betti number is `bettiOne3D m = 2`, whereas `(-1)^2 ∂²h / ∂α₂² (0) = 1 ≠ 2` and the
+repaired first-derivative expression `- ∑_{n=1}^2 n ∂h / ∂α_n (0)` equals `2`. -/
 theorem erratum_3d_genfun_second_derivative_counterexample :
     let J₀ : BasisIndex3D 1 2 := ⟨0, 0, ![0, 1]⟩
     let m : BasisIndex3D 1 2 → ℕ := Pi.single J₀ 1
-    betti1_3D m = 2 ∧
+    bettiOne3D m = 2 ∧
     deriv (deriv (fun x : ℝ ↦ genFun3D m 0 0 (Function.update 0 1 x))) 0 = 1 ∧
     - (1 * deriv (fun x : ℝ ↦ genFun3D m 0 0 (Function.update 0 0 x)) 0 +
        2 * deriv (fun x : ℝ ↦ genFun3D m 0 0 (Function.update 0 1 x)) 0) = 2 := by
   dsimp only
   let J₀ : BasisIndex3D 1 2 := ⟨0, 0, ![0, 1]⟩
   let m : BasisIndex3D 1 2 → ℕ := Pi.single J₀ 1
-  have hb1 : betti1_3D m = 2 := by
+  have hb1 : bettiOne3D m = 2 := by
     rw [betti1_3D_def, Finset.sum_eq_single J₀]
     · simp [J₀, m, Fin.sum_univ_two]
     · intro J _ hJ

@@ -1,5 +1,7 @@
 # Recurrent Neural Operators: Stable Long-Term PDE Prediction (`arXiv:2505.20721v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, neural operator architectures, autoregressive error bounds, universal approximation results, and benchmark PDE formulations in Zaijun Ye, Chen-Song Zhang, and Wansheng Wang, *"Recurrent Neural Operators: Stable Long-Term PDE Prediction"* (`arXiv:2505.20721v1`).
 
 ## Formalization Notes

@@ -41,7 +41,7 @@ Corresponds to `contact-hybrid-arXiv.tex` (`arXiv:2501.16882v1`):
   `finrank_bognerFoxSchmitSubmodule`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -52,6 +52,7 @@ open scoped ContDiff
 /-! ### Bogner–Fox–Schmit bicubic `Q_3` finite element polynomial space -/
 
 /-- Monomial basis function `x ↦ x_0^a x_1^b` (`a, b ∈ Fin 4`) of the bicubic `Q_3` space. -/
+@[expose]
 def bfsMonomial (ab : Fin 4 × Fin 4) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (x 0) ^ (ab.1 : ℕ) * (x 1) ^ (ab.2 : ℕ)
 
@@ -61,12 +62,14 @@ theorem bfsMonomial_def (ab : Fin 4 × Fin 4) (x : EuclideanSpace ℝ (Fin 2)) :
     bfsMonomial ab x = (x 0) ^ (ab.1 : ℕ) * (x 1) ^ (ab.2 : ℕ) := rfl
 
 /-- Linear evaluation map `(Fin 4 × Fin 4 → ℝ) →ₗ[ℝ] (EuclideanSpace ℝ (Fin 2) → ℝ)`. -/
+@[expose]
 def bfsPolyEval : (Fin 4 × Fin 4 → ℝ) →ₗ[ℝ] (EuclideanSpace ℝ (Fin 2) → ℝ) where
   toFun c x := ∑ ab : Fin 4 × Fin 4, c ab * bfsMonomial ab x
   map_add' c₁ c₂ := by funext x; simp [add_mul, Finset.sum_add_distrib]
   map_smul' r c := by funext x; simp [mul_assoc, Finset.mul_sum]
 
 /-- Bogner–Fox–Schmit planar bicubic `Q_3` polynomial submodule (`dim = 16`). -/
+@[expose]
 def bognerFoxSchmitSubmodule : Submodule ℝ (EuclideanSpace ℝ (Fin 2) → ℝ) :=
   LinearMap.range bfsPolyEval
 

@@ -1,5 +1,7 @@
 # Separating domains from algebraic domains (`arXiv:2504.04189`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Separating domains from algebraic domains* (`arXiv:2504.04189`, submitted 2025-04-08, updated 2025-04-09) by Xiaodong Jia, Qingguo Li, and Wei Luan.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of *Separating domains from algebraic domains* (`arXiv:2504
 - **Title**: *Separating domains from algebraic domains*
 - **Authors**: Xiaodong Jia, Qingguo Li, Wei Luan
 - **Copyright**: Copyright © 2025 the authors (retained under the Creative Commons license; no separate copyright notice is embedded in the source `.tex`)
-- **Source**: [https://arxiv.org/abs/2504.04189](https://arxiv.org/abs/2504.04189) (`arXiv:2504.04189`, submitted 2025-04-08, updated 2025-04-09)
+- **Source**: [https://arxiv.org/abs/2504.04189](https://arxiv.org/abs/2504.04189) (`arXiv:2504.04189v2`, submitted 2025-04-08, updated 2025-04-09)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The adapted source material and formalization are provided without warranties, as set forth in Section 5 of the CC BY 4.0 legal code ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2504_04189.lean`, `Papers/arxiv_2504_04189/*.lean`) and accompanying documentation (`README.md`) are an AI-generated formalization adapted from the source preprint, translating and formalizing its mathematical definitions, theorem statements, and proofs in Lean 4.

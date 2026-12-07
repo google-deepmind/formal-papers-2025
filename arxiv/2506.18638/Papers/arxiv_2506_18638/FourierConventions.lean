@@ -30,18 +30,18 @@ All theorems are proved under standard Lean axioms (`propext`, `Classical.choice
 
 ## Source correspondence
 
-- Definitions `\ref{F1}` and `\ref{F2}`: `fourierMathIntegral`, `fourierEngIntegral`,
+- Definitions 2.1 and 2.5: `fourierMathIntegral`, `fourierEngIntegral`,
   `fourierMathSchwartz`, `fourierEngSchwartz`
-- Fourier inversion theorem, Corollary `\ref{homeo}`, and Proposition on $\mathcal{S}'$:
+- Fourier inversion theorem, Corollary 2.3, and Proposition on $\mathcal{S}'$:
   `fourierMath_inversion`, `fourierMathSchwartz_homeo`, `fourierEngSchwartz_homeo`,
   `fourierMathDist`, `fourierEngDist`, `fourierMathDist_homeo`, `fourierEngDist_homeo`
-- Equations `\ref{convert}`: `fourierMathIntegral_eq_fourierEngIntegral`,
+- Equations (9)–(10): `fourierMathIntegral_eq_fourierEngIntegral`,
   `fourierEngIntegral_eq_fourierMathIntegral`, `fourierMathSchwartz_apply_eq_fourierEng`,
   `fourierEngSchwartz_apply_eq_fourierMath`
-- Proposition `\ref{shifting}`: `fourierMath_timeShift`, `fourierEng_timeShift`,
+- Proposition 2.6: `fourierMath_timeShift`, `fourierEng_timeShift`,
   `fourierMath_freqShift`, `fourierEng_freqShift`, `fourierMath_timeScale`,
   `fourierEng_timeScale`
-- Proposition `\ref{conjugation}` and Corollary `\ref{re_im}`: `fourierMath_conj`,
+- Proposition 2.7 and Corollary 2.9: `fourierMath_conj`,
   `fourierEng_conj`, `fourierMath_real_conjSymm`, `fourierEng_real_conjSymm`,
   `fourierMath_imag_conjSymm`, `fourierEng_imag_conjSymm`, `fourierMath_re`, `fourierMath_im`,
   `fourierEng_re`, `fourierEng_im`, `erratum_re_im_counterexample`
@@ -108,9 +108,9 @@ private lemma scaleEquiv_symm_apply {n : ℕ} (c : ℝ) (hc : c ≠ 0)
     (x : EuclideanSpace ℝ (Fin n)) :
     (scaleEquiv c hc).symm x = c⁻¹ • x := rfl
 
-/-! ### Definitions `\ref{F1}` and `\ref{F2}`: Fourier Transforms on Functions and `𝓢` -/
+/-! ### Definitions 2.1 and 2.5: Fourier Transforms on Functions and `𝓢` -/
 
-/-- Fourier transform under the mathematical convention (`\ref{F1}`):
+/-- Fourier transform under the mathematical convention (Definition 2.1):
 $\mathcal{F}_1 f(\xi) = (2\pi)^{-n/2} \int_{\mathbb{R}^n} e^{-i x \cdot \xi} f(x)\, dx$. -/
 noncomputable def fourierMathIntegral (n : ℕ) (f : EuclideanSpace ℝ (Fin n) → ℂ)
     (ξ : EuclideanSpace ℝ (Fin n)) : ℂ :=
@@ -135,7 +135,7 @@ theorem fourierMathIntegral_apply (n : ℕ) (f : EuclideanSpace ℝ (Fin n) → 
   unfold fourierMathIntegral
   rfl
 
-/-- Fourier transform under the engineering convention (`\ref{F2}`):
+/-- Fourier transform under the engineering convention (Definition 2.5):
 $\mathcal{F}_2 f(\xi) = \int_{\mathbb{R}^n} e^{-2\pi i x \cdot \xi} f(x)\, dx$. -/
 noncomputable def fourierEngIntegral (n : ℕ) (f : EuclideanSpace ℝ (Fin n) → ℂ)
     (ξ : EuclideanSpace ℝ (Fin n)) : ℂ :=
@@ -226,9 +226,9 @@ theorem fourierMathSchwartz_apply (n : ℕ) (φ : 𝓢(EuclideanSpace ℝ (Fin n
   have hpi : ((2 * Real.pi : ℝ) : ℂ) ≠ 0 := twoPi_ofReal_ne_zero
   field_simp [hpi]
 
-/-! ### Equations `\ref{convert}`: Conversion Between Conventions -/
+/-! ### Equations (9)–(10): Conversion Between Conventions -/
 
-/-- First conversion formula in `\ref{convert}`:
+/-- First conversion formula in Equations (9)–(10):
 $\hat{f}_1(\xi) = (2\pi)^{-n/2} \hat{f}_2(\xi / (2\pi))$. -/
 theorem fourierMathIntegral_eq_fourierEngIntegral (n : ℕ) (f : EuclideanSpace ℝ (Fin n) → ℂ)
     (ξ : EuclideanSpace ℝ (Fin n)) :
@@ -245,7 +245,7 @@ theorem fourierMathIntegral_eq_fourierEngIntegral (n : ℕ) (f : EuclideanSpace 
   have hpi : ((2 * Real.pi : ℝ) : ℂ) ≠ 0 := twoPi_ofReal_ne_zero
   field_simp [hpi]
 
-/-- Second conversion formula in `\ref{convert}`:
+/-- Second conversion formula in Equations (9)–(10):
 $\hat{f}_2(\xi) = (2\pi)^{n/2} \hat{f}_1(2\pi \xi)$. -/
 theorem fourierEngIntegral_eq_fourierMathIntegral (n : ℕ) (f : EuclideanSpace ℝ (Fin n) → ℂ)
     (ξ : EuclideanSpace ℝ (Fin n)) :
@@ -264,7 +264,8 @@ theorem fourierEngIntegral_eq_fourierMathIntegral (n : ℕ) (f : EuclideanSpace 
   push_cast
   ring
 
-/-- Conversion from $\mathcal{F}_2$ to $\mathcal{F}_1$ on Schwartz functions (`\ref{convert}`). -/
+/-- Conversion from $\mathcal{F}_2$ to $\mathcal{F}_1$ on Schwartz functions
+(Equations (9)–(10)). -/
 theorem fourierMathSchwartz_apply_eq_fourierEng (n : ℕ) (φ : 𝓢(EuclideanSpace ℝ (Fin n), ℂ))
     (ξ : EuclideanSpace ℝ (Fin n)) :
     fourierMathSchwartz n φ ξ =
@@ -273,7 +274,8 @@ theorem fourierMathSchwartz_apply_eq_fourierEng (n : ℕ) (φ : 𝓢(EuclideanSp
   rw [fourierMathSchwartz_apply, fourierEngSchwartz_apply,
     fourierMathIntegral_eq_fourierEngIntegral]
 
-/-- Conversion from $\mathcal{F}_1$ to $\mathcal{F}_2$ on Schwartz functions (`\ref{convert}`). -/
+/-- Conversion from $\mathcal{F}_1$ to $\mathcal{F}_2$ on Schwartz functions
+(Equations (9)–(10)). -/
 theorem fourierEngSchwartz_apply_eq_fourierMath (n : ℕ) (φ : 𝓢(EuclideanSpace ℝ (Fin n), ℂ))
     (ξ : EuclideanSpace ℝ (Fin n)) :
     fourierEngSchwartz n φ ξ =
@@ -282,7 +284,7 @@ theorem fourierEngSchwartz_apply_eq_fourierMath (n : ℕ) (φ : 𝓢(EuclideanSp
   rw [fourierMathSchwartz_apply, fourierEngSchwartz_apply,
     fourierEngIntegral_eq_fourierMathIntegral]
 
-/-! ### Fourier Inversion Formula, Corollary `\ref{homeo}`, and Extension to `𝓢'` -/
+/-! ### Fourier Inversion Formula, Corollary 2.3, and Extension to `𝓢'` -/
 
 /-- Fourier inversion formula in the mathematical convention:
 $g(x) = (2\pi)^{-n/2} \int_{\mathbb{R}^n} e^{i x \cdot \xi} \hat{g}_1(\xi)\, d\xi$. -/
@@ -402,7 +404,7 @@ theorem fourierMathSchwartz_fourierMathInvSchwartz (n : ℕ)
   simp only [SchwartzMap.compCLMOfContinuousLinearEquiv_apply, Function.comp_apply,
     scaleEquiv_apply, smul_inv_smul₀ Real.two_pi_pos.ne']
 
-/-- Corollary `\ref{homeo}`: $\mathcal{F}_1$ is a homeomorphism of
+/-- Corollary 2.3: $\mathcal{F}_1$ is a homeomorphism of
 $\mathcal{S}(\mathbb{R}^n, \mathbb{C})$ onto itself. -/
 noncomputable def fourierMathSchwartz_homeo (n : ℕ) :
     𝓢(EuclideanSpace ℝ (Fin n), ℂ) ≃ₜ 𝓢(EuclideanSpace ℝ (Fin n), ℂ) where
@@ -427,7 +429,7 @@ theorem fourierMathSchwartz_homeo_symm_apply (n : ℕ) (φ : 𝓢(EuclideanSpace
   unfold fourierMathSchwartz_homeo
   rfl
 
-/-- Engineering-convention counterpart of Corollary `\ref{homeo}`: $\mathcal{F}_2$ is a
+/-- Engineering-convention counterpart of Corollary 2.3: $\mathcal{F}_2$ is a
 homeomorphism of $\mathcal{S}(\mathbb{R}^n, \mathbb{C})$ onto itself. -/
 noncomputable def fourierEngSchwartz_homeo (n : ℕ) :
     𝓢(EuclideanSpace ℝ (Fin n), ℂ) ≃ₜ 𝓢(EuclideanSpace ℝ (Fin n), ℂ) where
@@ -547,7 +549,7 @@ theorem fourierEngDist_homeo_apply (n : ℕ) (u : 𝓢'(EuclideanSpace ℝ (Fin 
   unfold fourierEngDist_homeo
   rfl
 
-/-! ### Proposition `\ref{shifting}`: Shifting and Scaling Properties -/
+/-! ### Proposition 2.6: Shifting and Scaling Properties -/
 
 /-- Time/spatial shifting for `fourierMathIntegral`: if $h(x) = f(x - x_0)$, then
 $\hat{h}_1(\xi) = e^{-i x_0 \cdot \xi} \hat{f}_1(\xi)$. -/
@@ -601,7 +603,7 @@ theorem fourierEngIntegral_timeShift (n : ℕ) (f h : EuclideanSpace ℝ (Fin n)
         -2 * Real.pi * Complex.I * (inner ℝ y ξ : ℂ) := by ring
   rw [hexp, Complex.exp_add, mul_assoc]
 
-/-- Proposition `\ref{shifting}` (1), mathematical convention: if $h(x) = \phi(x - x_0)$, then
+/-- Proposition 2.6 (1), mathematical convention: if $h(x) = \phi(x - x_0)$, then
 $\hat{h}_1(\xi) = e^{-i x_0 \cdot \xi} \hat{\phi}_1(\xi)$. -/
 theorem fourierMath_timeShift (n : ℕ) (φ h : 𝓢(EuclideanSpace ℝ (Fin n), ℂ))
     (x₀ ξ : EuclideanSpace ℝ (Fin n)) (hh : ∀ x, h x = φ (x - x₀)) :
@@ -610,7 +612,7 @@ theorem fourierMath_timeShift (n : ℕ) (φ h : 𝓢(EuclideanSpace ℝ (Fin n),
   simp only [fourierMathSchwartz_apply]
   exact fourierMathIntegral_timeShift n φ h x₀ ξ hh
 
-/-- Proposition `\ref{shifting}` (1), engineering convention: if $h(x) = \phi(x - x_0)$, then
+/-- Proposition 2.6 (1), engineering convention: if $h(x) = \phi(x - x_0)$, then
 $\hat{h}_2(\xi) = e^{-2\pi i x_0 \cdot \xi} \hat{\phi}_2(\xi)$. -/
 theorem fourierEng_timeShift (n : ℕ) (φ h : 𝓢(EuclideanSpace ℝ (Fin n), ℂ))
     (x₀ ξ : EuclideanSpace ℝ (Fin n)) (hh : ∀ x, h x = φ (x - x₀)) :
@@ -649,7 +651,7 @@ theorem fourierEngIntegral_freqShift (n : ℕ) (f g : EuclideanSpace ℝ (Fin n)
   rw [inner_sub_right, Complex.ofReal_sub]
   ring
 
-/-- Proposition `\ref{shifting}` (2), mathematical convention: if
+/-- Proposition 2.6 (2), mathematical convention: if
 $g(x) = e^{i x \cdot \xi_0} \phi(x)$, then $\hat{g}_1(\xi) = \hat{\phi}_1(\xi - \xi_0)$. -/
 theorem fourierMath_freqShift (n : ℕ) (φ g : 𝓢(EuclideanSpace ℝ (Fin n), ℂ))
     (ξ₀ ξ : EuclideanSpace ℝ (Fin n))
@@ -658,7 +660,7 @@ theorem fourierMath_freqShift (n : ℕ) (φ g : 𝓢(EuclideanSpace ℝ (Fin n),
   simp only [fourierMathSchwartz_apply]
   exact fourierMathIntegral_freqShift n φ g ξ₀ ξ hg
 
-/-- Proposition `\ref{shifting}` (2), engineering convention: if
+/-- Proposition 2.6 (2), engineering convention: if
 $g(x) = e^{2\pi i x \cdot \xi_0} \phi(x)$, then $\hat{g}_2(\xi) = \hat{\phi}_2(\xi - \xi_0)$. -/
 theorem fourierEng_freqShift (n : ℕ) (φ g : 𝓢(EuclideanSpace ℝ (Fin n), ℂ))
     (ξ₀ ξ : EuclideanSpace ℝ (Fin n))
@@ -717,7 +719,7 @@ theorem fourierEngIntegral_timeScale (n : ℕ) (f p : EuclideanSpace ℝ (Fin n)
   rw [inner_smul_left, inner_smul_right]
   simp
 
-/-- Proposition `\ref{shifting}` (3), mathematical convention: for $\lambda > 0$, if
+/-- Proposition 2.6 (3), mathematical convention: for $\lambda > 0$, if
 $p(x) = \phi(\lambda x)$, then $\hat{p}_1(\xi) = \lambda^{-n} \hat{\phi}_1(\xi / \lambda)$. -/
 theorem fourierMath_timeScale (n : ℕ) (φ p : 𝓢(EuclideanSpace ℝ (Fin n), ℂ))
     (lam : ℝ) (hlam : 0 < lam) (ξ : EuclideanSpace ℝ (Fin n))
@@ -727,7 +729,7 @@ theorem fourierMath_timeScale (n : ℕ) (φ p : 𝓢(EuclideanSpace ℝ (Fin n),
   simp only [fourierMathSchwartz_apply]
   exact fourierMathIntegral_timeScale n φ p lam hlam ξ hp
 
-/-- Proposition `\ref{shifting}` (3), engineering convention: for $\lambda > 0$, if
+/-- Proposition 2.6 (3), engineering convention: for $\lambda > 0$, if
 $p(x) = \phi(\lambda x)$, then $\hat{p}_2(\xi) = \lambda^{-n} \hat{\phi}_2(\xi / \lambda)$. -/
 theorem fourierEng_timeScale (n : ℕ) (φ p : 𝓢(EuclideanSpace ℝ (Fin n), ℂ))
     (lam : ℝ) (hlam : 0 < lam) (ξ : EuclideanSpace ℝ (Fin n))
@@ -737,7 +739,7 @@ theorem fourierEng_timeScale (n : ℕ) (φ p : 𝓢(EuclideanSpace ℝ (Fin n), 
   simp only [fourierEngSchwartz_apply]
   exact fourierEngIntegral_timeScale n φ p lam hlam ξ hp
 
-/-! ### Proposition `\ref{conjugation}`, Corollary `\ref{re_im}`, and Erratum #1 -/
+/-! ### Proposition 2.7, Corollary 2.9, and Erratum #1 -/
 
 /-- Conjugation property for `fourierMathIntegral`: if $f(x) = \overline{g(x)}$, then
 $\hat{f}_1(\xi) = \overline{\hat{g}_1(-\xi)}$. -/
@@ -766,7 +768,7 @@ theorem fourierEngIntegral_conj (n : ℕ) (g f : EuclideanSpace ℝ (Fin n) → 
   congr 2
   simp [inner_neg_right, map_ofNat]
 
-/-- Proposition `\ref{conjugation}` (1), mathematical convention: if $f(x) = \overline{\phi(x)}$,
+/-- Proposition 2.7 (1), mathematical convention: if $f(x) = \overline{\phi(x)}$,
 then $\hat{f}_1(\xi) = \overline{\hat{\phi}_1(-\xi)}$. -/
 theorem fourierMath_conj (n : ℕ) (φ f : 𝓢(EuclideanSpace ℝ (Fin n), ℂ))
     (ξ : EuclideanSpace ℝ (Fin n)) (hf : ∀ x, f x = star (φ x)) :
@@ -774,7 +776,7 @@ theorem fourierMath_conj (n : ℕ) (φ f : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)
   simp only [fourierMathSchwartz_apply]
   exact fourierMathIntegral_conj n φ f ξ hf
 
-/-- Proposition `\ref{conjugation}` (1), engineering convention: if $f(x) = \overline{\phi(x)}$,
+/-- Proposition 2.7 (1), engineering convention: if $f(x) = \overline{\phi(x)}$,
 then $\hat{f}_2(\xi) = \overline{\hat{\phi}_2(-\xi)}$. -/
 theorem fourierEng_conj (n : ℕ) (φ f : 𝓢(EuclideanSpace ℝ (Fin n), ℂ))
     (ξ : EuclideanSpace ℝ (Fin n)) (hf : ∀ x, f x = star (φ x)) :
@@ -782,7 +784,7 @@ theorem fourierEng_conj (n : ℕ) (φ f : 𝓢(EuclideanSpace ℝ (Fin n), ℂ))
   simp only [fourierEngSchwartz_apply]
   exact fourierEngIntegral_conj n φ f ξ hf
 
-/-- Conjugate symmetry (`\ref{pf}`) for real-valued Schwartz functions (mathematical convention):
+/-- Conjugate symmetry (Equation (16)) for real-valued Schwartz functions (mathematical convention):
 if $\phi$ is real-valued, then $\hat{\phi}_1(-\xi) = \overline{\hat{\phi}_1(\xi)}$. -/
 theorem fourierMath_real_conjSymm (n : ℕ) (φ : 𝓢(EuclideanSpace ℝ (Fin n), ℂ))
     (hreal : ∀ x, (φ x).im = 0) (ξ : EuclideanSpace ℝ (Fin n)) :
@@ -791,7 +793,7 @@ theorem fourierMath_real_conjSymm (n : ℕ) (φ : 𝓢(EuclideanSpace ℝ (Fin n
     (Complex.conj_eq_iff_im.mpr (hreal x)).symm
   simpa using fourierMath_conj n φ φ (-ξ) hconj
 
-/-- Conjugate symmetry (`\ref{pf}`) for real-valued Schwartz functions (engineering convention):
+/-- Conjugate symmetry (Equation (16)) for real-valued Schwartz functions (engineering convention):
 if $\phi$ is real-valued, then $\hat{\phi}_2(-\xi) = \overline{\hat{\phi}_2(\xi)}$. -/
 theorem fourierEng_real_conjSymm (n : ℕ) (φ : 𝓢(EuclideanSpace ℝ (Fin n), ℂ))
     (hreal : ∀ x, (φ x).im = 0) (ξ : EuclideanSpace ℝ (Fin n)) :
@@ -855,7 +857,7 @@ private lemma integrable_star_of_integrable {n : ℕ} {g : EuclideanSpace ℝ (F
   (Complex.conjCLE.toContinuousLinearMap.integrable_comp hg).congr
     (Filter.Eventually.of_forall fun _ ↦ rfl)
 
-/-- Repaired Corollary `\ref{re_im}` (real part, mathematical convention):
+/-- Repaired Corollary 2.9 (real part, mathematical convention):
 if $f(x) = \Re[\phi(x)]$, then
 $\hat{f}_1(\xi) = \frac{1}{2}\bigl(\hat{\phi}_1(\xi) + \overline{\hat{\phi}_1(-\xi)}\bigr)$. -/
 theorem fourierMath_re (n : ℕ) (φ f : 𝓢(EuclideanSpace ℝ (Fin n), ℂ))
@@ -886,7 +888,7 @@ theorem fourierMath_re (n : ℕ) (φ f : 𝓢(EuclideanSpace ℝ (Fin n), ℂ))
   rw [hf x, hre]
   ring
 
-/-- Repaired Corollary `\ref{re_im}` (imaginary part, mathematical convention):
+/-- Repaired Corollary 2.9 (imaginary part, mathematical convention):
 if $f(x) = \Im[\phi(x)]$, then
 $\hat{f}_1(\xi) = \frac{1}{2i}\bigl(\hat{\phi}_1(\xi) - \overline{\hat{\phi}_1(-\xi)}\bigr)$. -/
 theorem fourierMath_im (n : ℕ) (φ f : 𝓢(EuclideanSpace ℝ (Fin n), ℂ))
@@ -918,7 +920,7 @@ theorem fourierMath_im (n : ℕ) (φ f : 𝓢(EuclideanSpace ℝ (Fin n), ℂ))
   rw [hf x, him]
   ring
 
-/-- Repaired Corollary `\ref{re_im}` (real part, engineering convention):
+/-- Repaired Corollary 2.9 (real part, engineering convention):
 if $f(x) = \Re[\phi(x)]$, then
 $\hat{f}_2(\xi) = \frac{1}{2}\bigl(\hat{\phi}_2(\xi) + \overline{\hat{\phi}_2(-\xi)}\bigr)$. -/
 theorem fourierEng_re (n : ℕ) (φ f : 𝓢(EuclideanSpace ℝ (Fin n), ℂ))
@@ -946,7 +948,7 @@ theorem fourierEng_re (n : ℕ) (φ f : 𝓢(EuclideanSpace ℝ (Fin n), ℂ))
   rw [hf x, hre]
   ring
 
-/-- Repaired Corollary `\ref{re_im}` (imaginary part, engineering convention):
+/-- Repaired Corollary 2.9 (imaginary part, engineering convention):
 if $f(x) = \Im[\phi(x)]$, then
 $\hat{f}_2(\xi) = \frac{1}{2i}\bigl(\hat{\phi}_2(\xi) - \overline{\hat{\phi}_2(-\xi)}\bigr)$. -/
 theorem fourierEng_im (n : ℕ) (φ f : 𝓢(EuclideanSpace ℝ (Fin n), ℂ))
@@ -984,7 +986,7 @@ private lemma gaussian_pi_apply (x : EuclideanSpace ℝ (Fin 1)) :
     ring
   rw [hexp, Complex.ofReal_exp]
 
-/-- Counterexample to the literal statement of Corollary `\ref{re_im}` in the source note, which
+/-- Counterexample to the literal statement of Corollary 2.9 in the source note, which
 wrote $\hat{f}$ instead of $\hat{\phi}$ on the right-hand side: for
 $\phi(x) = i e^{-\pi \|x\|^2} \in \mathcal{S}(\mathbb{R}, \mathbb{C})$ and
 $f(x) = \Im[\phi(x)] = e^{-\pi \|x\|^2}$, the right-hand side vanishes identically at $\xi = 0$

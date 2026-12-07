@@ -19,7 +19,7 @@ import Mathlib.Tactic.FinCases
 # Box ($n = 4$) and Pentagon ($n = 5$) Conformal Integrals
 
 Formalizes Sections 4.1 and 4.2 of Alkalaev and
-Mandrygin (`arXiv:2507.01904v1`) under standard Lean axioms (Appendix B.1 lives in
+Mandrygin (`arXiv:2507.01904v2`) under standard Lean axioms (Appendix B.1 lives in
 `PentagonAppendix`):
 
 1. Box ($n = 4$): `orderedTripleSet 4` ($R_4$, card $4$), `masterTripleSet 4 = {t_4_123}`,

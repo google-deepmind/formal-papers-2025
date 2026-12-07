@@ -57,7 +57,7 @@ $\nu_t$ and $\mu_t = \nu_t \otimes \mathrm{unif}$.
 
 ## Source correspondence
 
-- `Dynamicsofrootsets.tex` (`arXiv:2506.06263v1`):
+- `Dynamicsofrootsets.tex` (`arXiv:2506.06263v2`):
   - Section 2 (lines 202–208): `OrderedTuple` ($\Delta_n$) and
     `weightedRootDerivPoly`.
   - Section 3 (lines 357–397): `polarProductMeasure` ($\nu \otimes \mathrm{unif}$),

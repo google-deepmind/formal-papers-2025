@@ -27,8 +27,8 @@ Vertices `{1, ..., N}` are encoded as bit indices `{0, ..., N - 1}` inside a `UI
 where the conflict graph connects `i ≠ j` whenever `|i - j| ∈ diffs`. A `UBCert` tree alternates
 branching on a candidate vertex `v` (either including `v` and removing `v` and its conflict
 neighbors, or excluding `v`) with clique-cover leaves in the conflict graph (`isCliqueMask`).
-Under `@[expose] public section`, the certificate checker reduces directly via `decide` in the
-kernel under standard Lean axioms.
+With `@[expose]` on the computable certificate definitions, the certificate checker reduces
+directly via `decide` in the kernel under standard Lean axioms.
 
 ## Main declarations
 
@@ -59,7 +59,7 @@ forbidden differences* (`arXiv:2508.03650`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_03650
 
@@ -73,7 +73,7 @@ inductive UBCert where
 /-- Conflict-neighborhood `UInt64` bitmask for vertex `i` induced by forbidden differences
 `diffs`: bit `j < 64` is `1` iff `i < 64`, `i ≠ j`, and `(if i < j then j - i else i - j) ∈ diffs`.
 -/
-def maskFromDiffs (diffs : List ℕ) (i : ℕ) : UInt64 :=
+@[expose] def maskFromDiffs (diffs : List ℕ) (i : ℕ) : UInt64 :=
   if i < 64 then
     diffs.foldl (fun acc d =>
       if 0 < d && d < 64 then
@@ -83,12 +83,12 @@ def maskFromDiffs (diffs : List ℕ) (i : ℕ) : UInt64 :=
   else 0
 
 /-- Initial `UInt64` candidate bitmask with bits `0, 1, ..., min N 64 - 1` set to `1`. -/
-def initMask (N : ℕ) : UInt64 :=
+@[expose] def initMask (N : ℕ) : UInt64 :=
   if N ≥ 64 then ~~~0 else (1 <<< N.toUInt64) - 1
 
 /-- Returns `true` iff for all `i < 64` and `j < 64` with `i ≠ j`, whenever bits `i` and `j` of
 `c` are both `1`, bit `j` of `adj i` is `1`. -/
-def isCliqueMask (adj : ℕ → UInt64) (c : UInt64) : Bool :=
+@[expose] def isCliqueMask (adj : ℕ → UInt64) (c : UInt64) : Bool :=
   Fin.foldr 64 (fun i acc =>
     acc &&
       if ((c >>> i.val.toUInt64) &&& 1) == 1 then
@@ -97,7 +97,7 @@ def isCliqueMask (adj : ℕ → UInt64) (c : UInt64) : Bool :=
 
 /-- Checks that `cert` certifies that every independent set in the conflict graph `adj` contained
 in the bitmask `cand` has cardinality at most `bound`. -/
-def checkUBCert (adj : ℕ → UInt64) (cand : UInt64) (bound : ℕ) : UBCert → Bool
+@[expose] def checkUBCert (adj : ℕ → UInt64) (cand : UInt64) (bound : ℕ) : UBCert → Bool
   | .leaf cliques =>
       cliques.all (isCliqueMask adj) &&
         ((cand &&& ~~~(cliques.foldl (· ||| ·) 0)) == 0) &&

@@ -23,6 +23,7 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2510_13761.TausskyFactorization
 
 /-!
 # Headline Circuit Cost Theorems, Nuclear-Norm Bounds, and Witnesses
@@ -47,9 +48,9 @@ coupling matrices over `ℝ`, reusing `PaperLib.LinearAlgebra.Matrix.OrderedSVD.
 ## Main results
 
 - `Papers.arxiv_2510_13761.cxGate_five_mq_XZXZX`,
-  `Papers.arxiv_2510_13761.cxGate_five_mq_ZXZXZ`: repaired unitary Eqs. (`eqMagic2`) and
-  (`eqMagic2_alter`) (`main.tex:209, 217`), with exact gate-argument ordering matching Eqs.
-  (`eqMagic`) and (`eqMagic_alter`), explicit single-qubit Pauli layer, and unit-modulus global
+  `Papers.arxiv_2510_13761.cxGate_five_mq_ZXZXZ`: repaired unitary Eqs. (15) and
+  (16) (`main.tex:209, 217`), with exact gate-argument ordering matching Eqs.
+  (13) and (14), explicit single-qubit Pauli layer, and unit-modulus global
   phase.
 - `Papers.arxiv_2510_13761.cxGate_circuit_five_mq`,
   `Papers.arxiv_2510_13761.cnot_sequence_five_mq`: every `n`-qubit linear reversible unitary
@@ -58,7 +59,7 @@ coupling matrices over `ℝ`, reusing `PaperLib.LinearAlgebra.Matrix.OrderedSVD.
 - `Papers.arxiv_2510_13761.cxGate_circuit_three_mq_of_isSymm`: symmetric `-CX-` circuits need
   **`≤ 3`** multiqubit gates (`main.tex:225`).
 - `Papers.arxiv_2510_13761.clifford_bravyiMaslov_decomp`: unitary Bravyi–Maslov normal form
-  (Eq. `eqDecomp`, `main.tex:91`).
+  (Eq. (2), `main.tex:91`).
 - `Papers.arxiv_2510_13761.clifford_circuit_six_mq`,
   `Papers.arxiv_2510_13761.clifford_sequence_six_mq`: every `n`-qubit Clifford unitary (and any
   finite sequence of Clifford gates) is realized with **`≤ 6`** multiqubit gates, independent of
@@ -299,7 +300,7 @@ private lemma gl_transpose_inv_transpose_mul {n : ℕ} (M : GL (Fin n) (ZMod 2))
     exact isUnit_iff_ne_zero.mpr (left_ne_zero_of_mul_eq_one hmul)
   rw [Matrix.transpose_nonsing_inv, Matrix.transpose_transpose, Matrix.nonsing_inv_mul _ hM_det]
 
-/-- **Repaired unitary Equation (`eqMagic2`) (`main.tex:209`)**: given invertible symmetric
+/-- **Repaired unitary Eq. (15) (`main.tex:209`)**: given invertible symmetric
 `S₁, S₂` with `B = S₂ * S₁` and `S₁ * S₂ * M = 1` (`main.tex:287`), the linear reversible unitary
 `cxGate M` equals the five-gate `X-Z-X-Z-X` multiqubit product
 `gcxGate S₂⁻¹ * gczGate S₂ * gcxGate (S₂⁻¹ + S₁) * gczGate S₁⁻¹ * gcxGate S₁` up to a
@@ -326,7 +327,7 @@ theorem cxGate_five_mq_XZXZX {n : ℕ} (M : GL (Fin n) (ZMod 2))
       symplecticHom_gcxGate hS₁]
   exact eq_mul_pauliLayer_of_symplecticHom_eq hsymp
 
-/-- **Repaired unitary Equation (`eqMagic2_alter`) (`main.tex:217`)**: given invertible symmetric
+/-- **Repaired unitary Eq. (16) (`main.tex:217`)**: given invertible symmetric
 `S₁, S₂` with `B = S₂ * S₁` and `S₁ * S₂ * M = 1` (`main.tex:287`), the linear reversible unitary
 `cxGate M` equals the five-gate `Z-X-Z-X-Z` multiqubit product
 `gczGate S₂ * gcxGate S₂⁻¹ * gczGate (S₂ + S₁⁻¹) * gcxGate S₁ * gczGate S₁⁻¹` up to a
@@ -439,7 +440,7 @@ theorem cxGate_circuit_three_mq_of_isSymm {n : ℕ} (M : GL (Fin n) (ZMod 2))
       evalCircuit_gczCircuit, evalCircuit_pauliLayerZCircuit, evalCircuit_pauliLayerXCircuit]
     rfl
 
-/-- **Unitary Bravyi–Maslov normal form (`eqDecomp`, `main.tex:91`)**: every `n`-qubit Clifford
+/-- **Unitary Bravyi–Maslov normal form (Eq. (2), `main.tex:91`)**: every `n`-qubit Clifford
 unitary `U` factors (up to unit-modulus global phase and a single-qubit Pauli layer) as a
 single-qubit Hadamard layer, two symmetric `GCZ`/`GCX` layers, and one linear reversible `-CX-`
 gate `cxGate M`. -/

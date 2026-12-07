@@ -1,13 +1,15 @@
-# Online Scheduling for LLM Inference with KV Cache Constraints (`arXiv:2502.07115v1`)
+# Online Scheduling for LLM Inference with KV Cache Constraints (`arXiv:2502.07115v5`)
 
-Lean 4 formalization of Patrick Jaillet, Jiashuo Jiang, Konstantina Mellou, Marco Molinaro, Chara Podimata, and Zijie Zhou, *"Online Scheduling for LLM Inference with KV Cache Constraints"* ([arXiv:2502.07115v1](https://arxiv.org/abs/2502.07115), version `arXiv:2502.07115v1`).
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Patrick Jaillet, Jiashuo Jiang, Konstantina Mellou, Marco Molinaro, Chara Podimata, and Zijie Zhou, *"Online Scheduling for LLM Inference with KV Cache Constraints"* ([arXiv:2502.07115v5](https://arxiv.org/abs/2502.07115), version `arXiv:2502.07115v5`).
 
 ## Source & Attribution
 
 - **Title**: *Online Scheduling for LLM Inference with KV Cache Constraints*
 - **Author(s)**: Patrick Jaillet, Jiashuo Jiang, Konstantina Mellou, Marco Molinaro, Chara Podimata, Zijie Zhou
 - **Copyright**: Copyright © 2026 Patrick Jaillet, Jiashuo Jiang, Konstantina Mellou, Marco Molinaro, Chara Podimata, Zijie Zhou (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.07115 (`arXiv:2502.07115v1`); arXiv cs.LG (2026)
+- **Source**: https://arxiv.org/abs/2502.07115 (`arXiv:2502.07115v5`); arXiv cs.LG (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -18,7 +20,7 @@ None.
 
 ## Overview
 
-This formalization covers all mathematical models, algorithms, intermediate claims, lemmas, propositions, and theorems in `arXiv:2502.07115v1` under standard Lean axioms:
+This formalization covers all mathematical models, algorithms, intermediate claims, lemmas, propositions, and theorems in `arXiv:2502.07115v5` under standard Lean axioms:
 
 1. **Discrete KV-Cache Scheduling Model (`sec:model`) & Hindsight Optimal Integer Program (`sec:HO`)**:
    - Models prompt requests `KVRequest` (arrival time `a_i`, prompt size `s_i`, output length `o_i`), quadratic KV-cache memory-time volume `memVolume s o = s * o + o * (o + 1) / 2`, non-preemptive schedules `KVSchedule`, active memory usage `KVSchedule.memUsageAt`, schedule feasibility `IsFeasibleSchedule`, and hindsight optimal total end-to-end latency `optLatency`.

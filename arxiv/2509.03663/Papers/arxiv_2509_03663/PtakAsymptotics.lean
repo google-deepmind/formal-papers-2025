@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rudi Brits, Muhammad Hassen, Cheick Toure,
    "The Multiplicative Kowalski-Slodkowski Theorem for Hermitian Algebras", arXiv:2509.03663,
-   https://arxiv.org/abs/2509.03663v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2509.03663v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,11 +18,11 @@ import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Data.PNat.Basic
 
 /-!
-# Pták Functional Asymptotics for `arXiv:2509.03663v1`
+# Pták Functional Asymptotics for `arXiv:2509.03663v2`
 
 This module formalizes the Pták-functional and radical-normality lemmas from the first half of
 Section 3 of Rudi Brits, Muhammad Hassen, and Cheick Touré, *"The Multiplicative
-Kowalski-Słodkowski Theorem for Hermitian Algebras"* (`arXiv:2509.03663v1`), on general unital
+Kowalski-Słodkowski Theorem for Hermitian Algebras"* (`arXiv:2509.03663v2`), on general unital
 Hermitian complex Banach `⋆`-algebras without assuming continuity of the involution:
 
 * `Papers.arxiv_2509_03663.add_inv_sq_mem_spectralPosCone`,

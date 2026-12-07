@@ -19,9 +19,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Zero-Scalar Re-scaling and Full Constructive Network Realization (`Proposition 3.5`)
 
-This module completes the constructive direction of `Proposition 3.5`
-(`\label{prop:construct_network}`) for all elementary column operations of `Definition 3.3`,
-including `Re-scale` by `a = 0`:
+This module completes the constructive direction of `Proposition 3.5` for all elementary column
+operations of `Definition 3.3`, including `Re-scale` by `a = 0`:
 
 - `HasCollarNetwork.colRescale_zero`: pruning vertices and edges that only reach sink `i` leaves
   `snks i` as an isolated sink on `S¹ × {N.b}` and realizes `colRescale M i 0`.
@@ -41,7 +40,7 @@ including `Re-scale` by `a = 0`:
   `S¹ × {a}` does not preserve `IsConstructibleFrom _ M''`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_19275
 
@@ -307,7 +306,7 @@ theorem HasCollarNetwork.colRescale {m n : ℕ} {M : Matrix (Fin m) (Fin n) ℝ}
   · exact hM.colRescale_zero i
   · exact hM.colRescale_pos i ha_pos
 
-/-- **Proposition 3.5 (constructive direction, `\label{prop:construct_network}`)**: Every matrix
+/-- **Proposition 3.5 (constructive direction)**: Every matrix
 `M` constructed from `I_m` via Join, Double, Cyclic Shift, and Re-scale (`0 ≤ a`, including
 `a = 0`) is the boundary measurement matrix of an explicit cylindrical network. -/
 theorem isBoundaryMeasurementMatrix_of_isConstructibleFrom_one {m n : ℕ}
@@ -713,7 +712,7 @@ private theorem exists_perm_of_same_range {α : Type*} {k : ℕ}
   exact ⟨Equiv.ofBijective σFun (Finite.injective_iff_bijective.mp hσ_inj),
     fun i ↦ (hσ_eq i).symm⟩
 
-/-- **Remark 3.8 (`\label{rem:circ_order}`, full representation invariance for `I_m`)**: Given any
+/-- **Remark 3.8 (full representation invariance for `I_m`)**: Given any
 cylindrical network `N` and any two coherent boundary orderings `(srcs, snks)` and `(srcs', snks')`
 enumerating all sources and sinks of `N` (allowing arbitrary cyclic rotations of both sources and
 sinks as well as simultaneous orientation reversal of both boundary circles), the resulting

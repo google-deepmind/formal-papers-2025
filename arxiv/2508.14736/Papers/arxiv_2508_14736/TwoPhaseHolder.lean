@@ -31,7 +31,7 @@ import Papers.arxiv_2508_14736.TwoPhaseHolderStep
 # Interior Hölder Regularity for Two-Phase Energy Minimizers
 
 This module completes Proposition 3.1 (`\label{interior holder regularity}`) in Section 3 of
-*Borderline regularity in singular free boundary problems* (`arXiv:2508.14736v2`,
+*Borderline regularity in singular free boundary problems* (`arXiv:2508.14736v1`,
 `ASTU4-FINAL.tex`, lines 311–366), under standard Lean axioms.
 
 Combining the dyadic constant-approximation decay (`exists_dyadic_const_approx` from
@@ -52,7 +52,7 @@ embedding (`CampanatoDecay`), we prove for every `α ∈ (0, 1)` and any local m
 
 ## Source correspondence
 
-* `ASTU4-FINAL.tex` (`arXiv:2508.14736v2`), Section 3,
+* `ASTU4-FINAL.tex` (`arXiv:2508.14736v1`), Section 3,
   Proposition 3.1 (`\label{interior holder regularity}`, lines 311–366):
   `exists_holderOnWith_preciseRepresentative_ball_half`,
   `exists_holderOnWith_preciseRepresentative_autonomous`,
@@ -61,7 +61,7 @@ embedding (`CampanatoDecay`), we prove for every `α ∈ (0, 1)` and any local m
 
 ## Formalization notes
 
-* In `ASTU4-FINAL.tex` (`arXiv:2508.14736v2`, Section 3, Proposition 3.1, line 314), the display
+* In `ASTU4-FINAL.tex` (`arXiv:2508.14736v1`, Section 3, Proposition 3.1, line 314), the display
   estimate writes `‖u‖_{C^{0,α}(B_{1/2})} ≤ C ‖u‖_{L²(B_1)}` without the inhomogeneous potential
   scale `+ √M` (`|σ| ≤ M`). Because the normalization `|σ_*(x, t)| ≤ δ` in line 320 requires
   dividing `u` by `L ≥ √(M / δ)` in addition to `‖u‖_{L²(B_1)}`, a nonzero bounded potential can

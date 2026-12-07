@@ -10,13 +10,18 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import PaperLib.Analysis.Complex.SchlichtSubclasses.RootTransform
+public import PaperLib.Analysis.Complex.SchlichtSubclasses.Subclasses
 public import PaperLib.Analysis.Complex.UnivalentDistortion.AreaTheorem
+public import PaperLib.Analysis.UnivalentFunctions.LogarithmicHankel
 public import Mathlib.Analysis.SpecialFunctions.Complex.Log
-public import Papers.arxiv_2509_09385.ClassULemmas
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 import PaperLib.Analysis.Complex.UnivalentDistortion.Koebe
 import PaperLib.Analysis.UnivalentFunctions.HankelDeterminant
 import PaperLib.Analysis.UnivalentFunctions.SchlichtCoefficients
+import Papers.arxiv_2509_09385.Defs
+import Papers.arxiv_2509_09385.ClassULemmas
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import TauCeti.Analysis.Complex.Conformal.Moebius

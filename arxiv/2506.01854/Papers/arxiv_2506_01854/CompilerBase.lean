@@ -990,8 +990,10 @@ query probability strictly exceeds `τ`. -/
 theorem mem_heavyQueries_iff {qLen ℓ n : ℕ} (C : QueryFreeKeyGenROPRC qLen ℓ n)
     (sk : BitString ℓ) (F₂ : BitString qLen → Bool) (τ : ℝ) (q : BitString qLen) :
     q ∈ heavyQueries C sk F₂ τ ↔ τ < decQueryProb C sk F₂ q := by
-  classical
-  simp [heavyQueries]
+  change q ∈ @Finset.filter (BitString qLen) (fun q => τ < decQueryProb C sk F₂ q)
+      (Classical.decPred _) Finset.univ ↔ τ < decQueryProb C sk F₂ q
+  rw [@Finset.mem_filter]
+  exact and_iff_right (Finset.mem_univ q)
 
 /-- There are at most `Q / τ` heavy queries for any `(sk, F₂)`. -/
 theorem card_heavyQueries_le {qLen ℓ n Q : ℕ} (C : QueryFreeKeyGenROPRC qLen ℓ n)

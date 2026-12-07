@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Steffen Schotthöfer, H. Lexie Yang, Stefan
    Schnake, "Dynamical Low-Rank Compression of Neural Networks with Robustness under Adversarial
-   Attacks", arXiv:2505.08022 (v1), https://arxiv.org/abs/2505.08022. Original paper copyright
+   Attacks", arXiv:2505.08022 (v3), https://arxiv.org/abs/2505.08022. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 
 This module formalizes the relative adversarial sensitivity metric and multi-layer conditioning
 product bounds in Section 2 (`\label{sensitivity}`, `output.tex:154-195`) of Schotthöfer, Yang,
-and Schnake (`arXiv:2505.08022v1`):
+and Schnake (`arXiv:2505.08022v3`):
 
 1. **Relative sensitivity and map condition numbers**: we define the finite-perturbation relative
    sensitivity
@@ -60,7 +60,7 @@ and Schnake (`arXiv:2505.08022v1`):
 
 ## Source correspondence
 
-- `output.tex` (`arXiv:2505.08022v1`):
+- `output.tex` (`arXiv:2505.08022v3`):
   - Section 2, Feedforward layers and relative sensitivity (lines 154–170):
     `relativeSensitivity`, `evalLayers`, `squareANNChain`, `squareANN`.
   - Section 2, Equation (1) (`\label{sensitivity}`, lines 171–195):

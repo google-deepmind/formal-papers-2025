@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muhittin Evren Aydin, Rafael López,
    "Extension of a problem of Euler in Lorentz-Minkowski plane", arXiv:2508.17314
-   (arXiv:2508.17314v5), https://arxiv.org/abs/2508.17314,
+   (arXiv:2508.17314v1), https://arxiv.org/abs/2508.17314,
    DOI: https://doi.org/10.1016/j.exmath.2026.125811. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import TauCeti.Analysis.SpecialFunctions.Artanh
 
 Complete classification, forward verification, asymptotic geometry, and errata counterexamples for
 $\alpha$-stationary timelike curves in $\mathcal{C}^+$ and $\mathcal{C}^-$ for
-`arXiv:2508.17314v5` under standard Lean axioms, obtained via lightlike-cone reflection duality
+`arXiv:2508.17314v1` under standard Lean axioms, obtained via lightlike-cone reflection duality
 `coneSymmetry` ($\Phi(x, y) = (y, x)$) from the spacelike classifications in $\mathcal{C}^-$ and
 $\mathcal{C}^+$:
 - Symmetries of `IsTimelikeCurveOn` and conjugation of linear Lorentzian isometries $L \in O(1, 1)$
@@ -56,12 +56,12 @@ $\mathcal{C}^+$:
 
 ## Source correspondence
 
-- `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v5`),
+- `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v1`),
   Section 4 (`\label{prt-}`, `\eqref{sot2}`, `\eqref{so121}`, lines 490--555).
 
 ## Formalization Notes
 
-In `arXiv:2508.17314v5`:
+In `arXiv:2508.17314v1`:
 1. Theorem 4.4 (`\eqref{sot2}`, line 500, and proof line 513): for $\alpha = 1$, the timelike
    condition on $\gamma(s) = e^{c s}(\cosh s, \sinh s)$ is $c^2 < 1$ (matching Theorem 4.1 via
    $\Phi$), not $c > 1$ (`counterexample_timelikePos_c_gt_one`).

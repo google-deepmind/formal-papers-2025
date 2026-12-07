@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muhittin Evren Aydin, Rafael López,
    "Extension of a problem of Euler in Lorentz-Minkowski plane", arXiv:2508.17314
-   (arXiv:2508.17314v5), https://arxiv.org/abs/2508.17314,
+   (arXiv:2508.17314v1), https://arxiv.org/abs/2508.17314,
    DOI: https://doi.org/10.1016/j.exmath.2026.125811. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -33,7 +33,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 Classification of lightlike-cone inverses of spacelike straight lines and construction of
 $\alpha$-stationary curves with mixed causal character crossing $\mathcal{C}$ orthogonally for
-`arXiv:2508.17314v5` under standard Lean axioms (Section 4, Corollary 4.6, lines 557--564, and
+`arXiv:2508.17314v1` under standard Lean axioms (Section 4, Corollary 4.6, lines 557--564, and
 Example 4.7 + Figure 6, lines 566--584).
 
 ## Main declarations
@@ -51,11 +51,11 @@ Example 4.7 + Figure 6, lines 566--584).
 
 ## Source correspondence
 
-- `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v5`),
+- `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v1`),
   Section 4 (Corollary 4.6, lines 557--564; Example 4.7 and Figure 6, lines 566--584).
 
 ## Formalization Notes
-In Corollary 4.6(2) (lines 559--563 of `arXiv:2508.17314v5`), spacelike straight lines in
+In Corollary 4.6(2) (lines 559--563 of `arXiv:2508.17314v1`), spacelike straight lines in
 $\mathcal{C}^+$ whose affine line passes through $(0, 0)$ are mapped by `coneInversion` onto radial
 straight-line rays through $(0, 0)$ rather than curves congruent to `inverseSpacelikeLinePosModel`
 (`counterexample_coneInversion_origin_spacelike_line`,

@@ -11,9 +11,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2502_15364.Defs
 public import Mathlib.MeasureTheory.Function.L2Space
+public import PaperLib.NumberTheory.Analytic.FareyArcs.Defs
 
+import Papers.arxiv_2502_15364.Defs
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Complex.Convex
@@ -30,7 +31,7 @@ Foundational complex-analytic, geometric-series, and Bergman $L^2$ disc results 
 Karatsuba–Voronin denseness lemma in `arXiv:2502.15364v1` (Yoonbok Lee and Łukasz Pańkowski,
 *Universality of the zeta function in short intervals*), formalized under standard Lean axioms:
 
-* `Papers.«arxiv-2502.15364».exists_continuousOn_log_of_differentiableOn_interior_of_ne_zero`:
+* `Papers.arxiv_2502_15364.exists_continuousOn_log_of_differentiableOn_interior_of_ne_zero`:
   continuous, interior-analytic logarithm extraction on closed discs $\overline{B}(s_0, r)$ for
   all $r \ge 0$.
 * Polynomial approximation on closed discs, twisted Euler prime-logarithm tail bounds
@@ -39,10 +40,10 @@ Karatsuba–Voronin denseness lemma in `arXiv:2502.15364v1` (Yoonbok Lee and Łu
   `discLp`, `monomLp`, `primeLp`, `bergmanClosedSpan`).
 
 ## Main declarations
-* `Papers.«arxiv-2502.15364».exists_continuousOn_log_of_differentiableOn_interior_of_ne_zero`
-* `Papers.«arxiv-2502.15364».eulerLogTerm`
-* `Papers.«arxiv-2502.15364».DiscL2`
-* `Papers.«arxiv-2502.15364».bergmanClosedSpan`
+* `Papers.arxiv_2502_15364.exists_continuousOn_log_of_differentiableOn_interior_of_ne_zero`
+* `Papers.arxiv_2502_15364.eulerLogTerm`
+* `Papers.arxiv_2502_15364.DiscL2`
+* `Papers.arxiv_2502_15364.bergmanClosedSpan`
 -/
 
 public section

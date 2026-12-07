@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Patrick Jaillet, Jiashuo Jiang, Konstantina
    Mellou, Marco Molinaro, Chara Podimata, Zijie Zhou, "Online Scheduling for LLM Inference with
-   KV Cache Constraints", arXiv:2502.07115 (v1), https://arxiv.org/abs/2502.07115v1. Original
+   KV Cache Constraints", arXiv:2502.07115 (v5), https://arxiv.org/abs/2502.07115v5. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,7 +36,7 @@ import Mathlib.Tactic.Ring
 Formalizes the finish-time linear programming relaxation (`eq:LPmem`, `eq:LPmem2`), the
 inversion-free LP optimality and prefix volume bound (`claim:tStar`), and the hindsight optimal
 end-to-end latency lower bounds with exact and imperfect output-length predictions (`lemma:LBOPT`
-and `lemma:LBOPT2`) for `arXiv:2502.07115v1`.
+and `lemma:LBOPT2`) for `arXiv:2502.07115v5`.
 -/
 
 public section

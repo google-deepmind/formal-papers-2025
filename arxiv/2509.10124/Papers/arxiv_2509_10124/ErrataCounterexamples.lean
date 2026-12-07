@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marie Dorchain, S. Nirmala Jenifer, Timoteo
-   Carletti, "Turing patterns on adaptive networks", arXiv:2509.10124 (v1),
-   https://arxiv.org/abs/2509.10124v1. Original paper copyright (c) 2026 the author(s), licensed
+   Carletti, "Turing patterns on adaptive networks", arXiv:2509.10124 (v2),
+   https://arxiv.org/abs/2509.10124v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes concrete counterexamples and sharp repairs for the three mathematical
 discrepancies identified in `MainDocument.tex` of *Turing patterns on adaptive networks*
-(`arXiv:2509.10124v1`) and documented in `Papers/arxiv_2509_10124/README.md#formalization-notes`,
+(`arXiv:2509.10124v2`) and documented in `Papers/arxiv_2509_10124/README.md#formalization-notes`,
 proved under standard Lean axioms:
 
 1. **Erratum 1 (`MainDocument.tex:216, 235` and `577`) — Weight-block eigenvalue multiplicities**:
@@ -33,11 +33,11 @@ proved under standard Lean axioms:
    undirected edge count. On `K₄` (`n = 4`, `E = 6`), the true multiplicities are `12` and `4`
    (summing to `16`), whereas `E` and `n² - 2E` give `6` and `4` (summing to `10 ≠ 16`).
 2. **Erratum 2 (`MainDocument.tex:467` vs `545, 558`) — Missing `a_{ij}` factor in Eq. `(S-1)`**:
-   Literal `\eqref{eq:modelw}` omits the adjacency indicator `a_{ij}` present in
-   `\eqref{eq:modelw3a}`, so at a non-edge `(i, j)` (`a_{ij} = 0`, `w_{ij}^* = 0`) with
+   Literal Eq. (S-1) omits the adjacency indicator `a_{ij}` present in
+   Eq. (7), so at a non-edge `(i, j)` (`a_{ij} = 0`, `w_{ij}^* = 0`) with
    `a h(0, 0) > b > 0` the literal derivative of `fhnWeightRHS` at `w₀ = 0` is
    `a h(0, 0) - b > 0`, contradicting the linearized non-edge diagonal entry `0` of
-   `fhnLinearizedMatrix` in `\eqref{eq:modeldeltauv}` and `\eqref{eq:modeldeltauvMat}`.
+   `fhnLinearizedMatrix` in Eq. (S-8) and Eq. (S-9).
    Restoring the adjacency gate (`fhnEdgeWeightRHS`) aligns the derivative with
    `fhnLinearizedMatrix`.
 3. **Erratum 3 (`MainDocument.tex:351` vs `356`) — Partition of `n = 20` ring into `2`- and
@@ -56,8 +56,8 @@ proved under standard Lean axioms:
 
 - `MainDocument.tex` Subsection 2.2, lines 216, 235.
 - `MainDocument.tex` Section 3, lines 351 and 356 (Fig. 7 caption).
-- `MainDocument.tex` Appendix C, Eq. `\eqref{eq:modelw}` (line 467),
-  Eq. `\eqref{eq:modeldeltauv}` (line 545), Eq. `\eqref{eq:modeldeltauvMat}` (line 558), and
+- `MainDocument.tex` Appendix C, Eq. (S-1) (line 467),
+  Eq. (S-8) (line 545), Eq. (S-9) (line 558), and
   line 577.
 -/
 
@@ -118,13 +118,13 @@ end Erratum1
 section Erratum2
 
 /-- **Erratum 2 counterexample (`MainDocument.tex:467` vs `545, 558`)**: without the adjacency
-factor `a_{ij}` in `\eqref{eq:modelw}`, at any non-edge `¬ G.Adj i j` where the homogeneous
+factor `a_{ij}` in Eq. (S-1), at any non-edge `¬ G.Adj i j` where the homogeneous
 equilibrium weight `w₀ = fhnHomogEquilibriumState G (fhnEquilibriumWeight a b h) (Sum.inr (i, j))`
-is `0`, under the standing assumptions `0 < b` and `b < a * h 0 0` (`\eqref{eq:assumpth}`), we
+is `0`, under the standing assumptions `0 < b` and `b < a * h 0 0` (Eq. (S-3)), we
 have `0 < fhnEquilibriumWeight a b h`, while the derivative of `fhnWeightRHS a b h 0 0 0 0` at `w₀`
 is `a * h 0 0 - b > 0`, disagreeing with the linearized non-edge diagonal entry
 `fhnLinearizedMatrix G μ γ α D_u D_v a b wStar du_h dv_h (Sum.inr (i, j)) (Sum.inr (i, j)) = 0` in
-`\eqref{eq:modeldeltauv}` and `\eqref{eq:modeldeltauvMat}`. -/
+Eq. (S-8) and Eq. (S-9). -/
 theorem erratum_fhn_nonedge_linearization_counterexample {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) {i j : V} (hnadj : ¬ G.Adj i j)
     (μ γ α D_u D_v a b du_h dv_h : ℝ) {h : ℝ → ℝ → ℝ} (hb : 0 < b) (hah : b < a * h 0 0) :
@@ -163,10 +163,10 @@ theorem erratum_fhn_nonedge_linearization_counterexample {V : Type*} [Fintype V]
   refine ⟨hwStar_pos, hd, ?_, hmat, ?_⟩ <;> linarith
 
 /-- **Erratum 2 sharp repair**: restoring the adjacency gate (`fhnEdgeWeightRHS`) in
-`\eqref{eq:modelw}` makes the weight right-hand side vanish identically at every non-edge
+Eq. (S-1) makes the weight right-hand side vanish identically at every non-edge
 `¬ G.Adj i j`, so its derivative at `w₀ = fhnHomogEquilibriumState G wStar (Sum.inr (i, j))`
 matches the diagonal entry `fhnLinearizedMatrix ... (Sum.inr (i, j)) (Sum.inr (i, j)) = 0` in
-`\eqref{eq:modeldeltauv}` and `\eqref{eq:modeldeltauvMat}` (and the full coupled system satisfies
+Eq. (S-8) and Eq. (S-9) (and the full coupled system satisfies
 `hasFDerivAt_fhnAdaptiveSystem`). -/
 theorem erratum_fhn_edge_gated_linearization_repair {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) {i j : V} (hnadj : ¬ G.Adj i j)

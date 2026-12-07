@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jaehan Im, Daniel Delahaye, David
    Fridovich-Keil, Ufuk Topcu, "Game-theoretic Regulated Decentralized Coordination for Airspace
-   Sector Overload Mitigation", arXiv:2511.13770 (v1), https://arxiv.org/abs/2511.13770.
+   Sector Overload Mitigation", arXiv:2511.13770 (v3), https://arxiv.org/abs/2511.13770.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Definition 3 (`Self-prioritizing cooperative behavior`) and Theorem 1
 (`thm:self-prio`) from Section 4.1 and Appendix A of Im, Delahaye, Fridovich-Keil, and Topcu
-(`arXiv:2511.13770v1`), together with a counterexample and sharp repair for non-integer-bin
+(`arXiv:2511.13770v3`), together with a counterexample and sharp repair for non-integer-bin
 dwell durations.
 
 ## Main declarations
@@ -63,7 +63,7 @@ dwell durations.
 
 ## Source correspondence
 
-Anchored to `main.tex` and `appendix.tex` (`arXiv:2511.13770v1`):
+Anchored to `main.tex` and `appendix.tex` (`arXiv:2511.13770v3`):
 
 - Definition 3 (`main.tex:196-204`): `IsSelfPrioritizing`.
 - Equation (11) (`main.tex:209-214`): `externalDwellTime`,

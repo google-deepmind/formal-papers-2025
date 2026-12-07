@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Partohaghighi, Roummel Marcia,
    YangQuan Chen, "Effective Dimension Aware Fractional-Order Stochastic Gradient Descent for
-   Convex Optimization Problems", arXiv:2503.13764 (v1), https://arxiv.org/abs/2503.13764.
+   Convex Optimization Problems", arXiv:2503.13764 (v2), https://arxiv.org/abs/2503.13764.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,8 +11,8 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Optimization.FirstOrder.Smoothness
 public import Mathlib.Probability.ConditionalExpectation
+public import PaperLib.Optimization.FirstOrder.Smoothness
 public import Papers.arxiv_2503_13764.CaputoAndAlgorithm
 public import Papers.arxiv_2503_13764.FisherAnd2SED
 
@@ -24,38 +24,43 @@ import Mathlib.Tactic.Positivity
 /-!
 # Step-Size Bounds, Iterate Bounds, 2SED Upper Bound, and Descent Lemma
 
-Formalization of Section 3.1–3.2 (`sec:convergence_convex`) of `arXiv:2503.13764v1`:
+Formalization of Section 4.1–4.2 (`root.tex:343–507`) of `arXiv:2503.13764v2`:
 
-- **Step-size schedule bounds (Assumption 7)**: Upper and lower square-root partial sum bounds
-  $2\mu_0(\sqrt{T} - 1) \le \sum_{t=1}^T \mu_t \le \mu_0(2\sqrt{T} - 1)$ and the logarithmic
-  squared step-size bound $\sum_{t=1}^T \mu_t^2 \le \mu_0^2(1 + \log T)$.
-- **Proposition 1 (`prop:bounded_iterates`)**: Uniform bound
+- **Step-size schedule bounds (Assumption 7, `root.tex:343–345`)**: Upper and lower square-root
+  partial sum bounds $2\mu_0(\sqrt{T} - 1) \le \sum_{t=1}^T \mu_t \le \mu_0(2\sqrt{T} - 1)$
+  and the logarithmic squared step-size bound $\sum_{t=1}^T \mu_t^2 \le \mu_0^2(1 + \log T)$.
+- **Proposition 1 (`root.tex:348–369`)**: Uniform bound
   $\|\theta^j_t - \theta^j_{t-1}\| \le \mu_0 (C_\Delta / c_\Gamma)(G + \sigma)$ for all $t \ge 1$.
-- **Lemma 1 (`lemma:2sed_bound`)**: Exponential-moving-average Fisher matrix trace bound and
+- **Lemma 1 (`root.tex:371–456`)**: Exponential-moving-average Fisher matrix trace bound and
   uniform upper bound $d^j_\zeta(\varepsilon) \le d_{\max,\mathrm{finite}}$ across all layers and
   iterations.
-- **Lemma 2 (`lemma:descent`)**: One-step conditional and total-expectation descent inequalities
-  for $L_{\mathrm{sm}}$-smooth objectives under layerwise 2SEDFOSGD updates.
+- **Lemma 2 (`root.tex:460–507`)**: One-step conditional and total-expectation descent inequalities
+  for $L_{\mathrm{sm}}$-smooth objectives under layerwise 2SEDFOSGD updates (both the sharp
+  unconditioned $(1, L_{\mathrm{sm}}/2)$ forms and the paper-rescaled forms under the
+  compatibility conditions `c_Γ ≤ 2 * C_Δ` and `L_sm * c_Γ ^ 2 ≤ 2 * C_Δ ^ 2`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2503.13764».sum_baseStepSize_le`,
-  `Papers.«arxiv-2503.13764».sum_baseStepSize_ge`,
-  `Papers.«arxiv-2503.13764».sum_baseStepSize_sq_le`: Assumption 7 step-size schedule bounds.
-- `Papers.«arxiv-2503.13764».bounded_iterates`: Proposition 1 (`prop:bounded_iterates`).
-- `Papers.«arxiv-2503.13764».emaFisherMatrix`,
-  `Papers.«arxiv-2503.13764».twoSed_measure_bound`: Lemma 1 (`lemma:2sed_bound`).
-- `Papers.«arxiv-2503.13764».one_step_smooth_layer_bound`,
-  `Papers.«arxiv-2503.13764».condExp_descent_lemma`,
-  `Papers.«arxiv-2503.13764».expected_descent_lemma`: Lemma 2 (`lemma:descent`).
+- `Papers.arxiv_2503_13764.sum_baseStepSize_le`,
+  `Papers.arxiv_2503_13764.sum_baseStepSize_ge`,
+  `Papers.arxiv_2503_13764.sum_baseStepSize_sq_le`: Assumption 7 step-size schedule bounds.
+- `Papers.arxiv_2503_13764.bounded_iterates`: Proposition 1 (`root.tex:348–369`).
+- `Papers.arxiv_2503_13764.emaFisherMatrix`,
+  `Papers.arxiv_2503_13764.expected_trace_emaFisherMatrix_le`,
+  `Papers.arxiv_2503_13764.twoSed_measure_bound`: Lemma 1 (`root.tex:371–456`).
+- `Papers.arxiv_2503_13764.one_step_smooth_layer_bound`,
+  `Papers.arxiv_2503_13764.condExp_descent_lemma_sharp`,
+  `Papers.arxiv_2503_13764.expected_descent_lemma_sharp`,
+  `Papers.arxiv_2503_13764.condExp_descent_lemma`,
+  `Papers.arxiv_2503_13764.expected_descent_lemma`: Lemma 2 (`root.tex:460–507`).
 
 ## Source correspondence
 
-- `root.tex`, Assumption 7 (`lines 343–345`),
+- `root.tex`, Section 4.1–4.2: Assumption 7 (`lines 343–345`),
   Proposition 1 (`lines 348–369`), Lemma 1 (`lines 371–456`), and Lemma 2 (`lines 460–507`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Matrix BigOperators Finset
 open scoped ENNReal NNReal Topology ProbabilityTheory
@@ -179,9 +184,9 @@ theorem sum_baseStepSize_sq_le (μ₀ : ℝ) {T : ℕ} (hT : 1 ≤ T) :
   push_cast at hlog ⊢
   linarith
 
-/-! ### Proposition 1: Bounded iterates (`prop:bounded_iterates`) -/
+/-! ### Proposition 1: Bounded iterates (`root.tex:348–369`) -/
 
-/-- **Proposition 1 (`prop:bounded_iterates`)**: Under Algorithm 1 with `0 ≤ μ₀`, `0 < δ`,
+/-- **Proposition 1 (`root.tex:348–369`)**: Under Algorithm 1 with `0 ≤ μ₀`, `0 < δ`,
 `α t j ∈ (0, 1]`, bounded stochastic gradients `‖(g t (θ t)).ofLp j‖ ≤ G + σ`, and effective
 step-size bound `η t j ≤ baseStepSize μ₀ t * (C_Δ / c_Γ)` with `1 ≤ C_Δ / c_Γ`, every iterate
 increment satisfies `‖(θ t).ofLp j - (θ (t - 1)).ofLp j‖ ≤ μ₀ * (C_Δ / c_Γ) * (G + σ)` for
@@ -236,14 +241,20 @@ theorem bounded_iterates {L : ℕ} {d : Fin L → ℕ}
       exact mul_le_mul_of_nonneg_right (baseStepSize_le_init hμ₀ (k + 1)) (by linarith)
     exact h1.trans h2
 
-/-! ### Lemma 1: Exponential-moving-average Fisher matrix and 2SED bound (`lemma:2sed_bound`) -/
+/-! ### Lemma 1: Exponential-moving-average Fisher matrix and 2SED bound (`root.tex:371–456`) -/
 
 /-- Exponential moving average (EMA) Fisher block approximation at step `t` with decay `γ`:
 $\widehat{F}_j(\theta^t) = \sum_{s=0}^{t-1} \gamma (1 - \gamma)^s
 g^j(\theta^{t-s}) g^j(\theta^{t-s})^\top$. -/
-noncomputable def emaFisherMatrix {d_j : ℕ} (γ : ℝ)
+@[expose] noncomputable def emaFisherMatrix {d_j : ℕ} (γ : ℝ)
     (gSeq : ℕ → EuclideanSpace ℝ (Fin d_j)) (t : ℕ) : Matrix (Fin d_j) (Fin d_j) ℝ :=
   ∑ s ∈ Finset.range t, (γ * (1 - γ) ^ s) • outerProductVec (gSeq (t - s))
+
+/-- Definitional unfolding of `emaFisherMatrix`. -/
+lemma emaFisherMatrix_def {d_j : ℕ} (γ : ℝ)
+    (gSeq : ℕ → EuclideanSpace ℝ (Fin d_j)) (t : ℕ) :
+    emaFisherMatrix γ gSeq t =
+      ∑ s ∈ Finset.range t, (γ * (1 - γ) ^ s) • outerProductVec (gSeq (t - s)) := rfl
 
 /-- `emaFisherMatrix` is positive semidefinite for `γ ∈ [0, 1]`. -/
 lemma posSemidef_emaFisherMatrix {d_j : ℕ} {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1)
@@ -282,7 +293,65 @@ theorem trace_emaFisherMatrix_le {d_j : ℕ} {γ G σ : ℝ}
     linarith
   exact hsum_le.trans (mul_le_of_le_one_left (sq_nonneg _) hgeom)
 
-/-- **Lemma 1 (`lemma:2sed_bound`)**: For a probability measure `ν` on `Ω`, `ε ∈ (0, 1)`,
+private lemma integrable_finset_sum_descent {α Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    (s : Finset α) (f : α → Ω → ℝ) (hf : ∀ a ∈ s, Integrable (f a) μ) :
+    Integrable (fun z ↦ ∑ a ∈ s, f a z) μ := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih =>
+    simp only [Finset.sum_insert ha]
+    exact (hf a (Finset.mem_insert_self a s)).add
+      (ih fun b hb ↦ hf b (Finset.mem_insert_of_mem hb))
+
+private lemma finset_sum_integral_descent {α Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    (s : Finset α) (f : α → Ω → ℝ) (hf : ∀ a ∈ s, Integrable (f a) μ) :
+    ∑ a ∈ s, ∫ z, f a z ∂μ = ∫ z, ∑ a ∈ s, f a z ∂μ := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih =>
+    have ha_int : Integrable (f a) μ := hf a (Finset.mem_insert_self a s)
+    have hs_int : Integrable (fun z ↦ ∑ b ∈ s, f b z) μ :=
+      integrable_finset_sum_descent s f fun b hb ↦ hf b (Finset.mem_insert_of_mem hb)
+    simp only [Finset.sum_insert ha]
+    rw [ih (fun b hb ↦ hf b (Finset.mem_insert_of_mem hb)), ← integral_add ha_int hs_int]
+
+/-- Expected trace bound on `emaFisherMatrix` (`root.tex:387–395`): for `γ ∈ (0, 1)` and
+`𝔼[‖gSeq k‖^2] ≤ G^2 + σ^2`, `𝔼[Tr(Fhat_j(θ^t))] ≤ G^2 + σ^2`. -/
+theorem expected_trace_emaFisherMatrix_le {d_j : ℕ} {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} {γ G σ : ℝ}
+    (hγ0 : 0 < γ) (hγ1 : γ < 1)
+    {gSeq : ℕ → Ω → EuclideanSpace ℝ (Fin d_j)}
+    (hint : ∀ k, Integrable (fun ω ↦ ‖gSeq k ω‖ ^ 2) P)
+    (hmom : ∀ k, ∫ ω, ‖gSeq k ω‖ ^ 2 ∂P ≤ G ^ 2 + σ ^ 2) (t : ℕ) :
+    ∫ ω, (emaFisherMatrix γ (fun k ↦ gSeq k ω) t).trace ∂P ≤ G ^ 2 + σ ^ 2 := by
+  have htr_eq : (fun ω ↦ (emaFisherMatrix γ (fun k ↦ gSeq k ω) t).trace) =
+      fun ω ↦ ∑ s ∈ Finset.range t, (γ * (1 - γ) ^ s) * ‖gSeq (t - s) ω‖ ^ 2 := by
+    ext ω
+    simp [emaFisherMatrix, Matrix.trace_sum, Matrix.trace_smul, smul_eq_mul,
+      trace_outerProductVec_eq_norm_sq]
+  rw [htr_eq, ← finset_sum_integral_descent _ _ fun s _ ↦ (hint (t - s)).const_mul _]
+  have hsum_le : ∑ s ∈ Finset.range t, ∫ ω, (γ * (1 - γ) ^ s) * ‖gSeq (t - s) ω‖ ^ 2 ∂P ≤
+      ∑ s ∈ Finset.range t, (γ * (1 - γ) ^ s) * (G ^ 2 + σ ^ 2) := by
+    refine Finset.sum_le_sum fun s _ ↦ ?_
+    rw [integral_const_mul]
+    have hw : 0 ≤ γ * (1 - γ) ^ s := mul_nonneg hγ0.le (pow_nonneg (by linarith) s)
+    exact mul_le_mul_of_nonneg_left (hmom (t - s)) hw
+  rw [← Finset.sum_mul] at hsum_le
+  have hgeom : ∑ s ∈ Finset.range t, γ * (1 - γ) ^ s ≤ 1 := by
+    rw [← Finset.mul_sum, geom_sum_eq (by linarith : 1 - γ ≠ 1)]
+    have hsub : 1 - γ - 1 = -γ := by ring
+    rw [hsub]
+    have heq : γ * (((1 - γ) ^ t - 1) / -γ) = 1 - (1 - γ) ^ t := by
+      field_simp [hγ0.ne']
+      ring
+    rw [heq]
+    have hpow : 0 ≤ (1 - γ) ^ t := pow_nonneg (by linarith) t
+    linarith
+  exact hsum_le.trans (mul_le_of_le_one_left (by positivity) hgeom)
+
+/-- **Lemma 1 (`root.tex:371–456`)**: For a probability measure `ν` on `Ω`, `ε ∈ (0, 1)`,
 `ζ < 1`, `ξ > 0`, and layerwise positive semidefinite matrices `Fhat j ω` satisfying
 `(Fhat j ω).trace ≤ (G + σ) ^ 2`, every layer's 2SED is uniformly bounded by
 $d_{\max,\mathrm{finite}} = \sup_j \left(\zeta d_j +
@@ -347,31 +416,7 @@ theorem twoSed_measure_bound {L : ℕ} {d : Fin L → ℕ} {Ω : Type*} [Measura
       ((d k : ℝ) * Real.log (1 + ε ^ (-ξ) * (G + σ)) / (ξ * Real.log (1 / ε))))
     (Finset.mem_univ j))
 
-/-! ### Lemma 2: Smoothness quadratic descent lemma (`lemma:descent`) -/
-
-private lemma integrable_finset_sum_descent {α Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    (s : Finset α) (f : α → Ω → ℝ) (hf : ∀ a ∈ s, Integrable (f a) μ) :
-    Integrable (fun z ↦ ∑ a ∈ s, f a z) μ := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih =>
-    simp only [Finset.sum_insert ha]
-    exact (hf a (Finset.mem_insert_self a s)).add
-      (ih fun b hb ↦ hf b (Finset.mem_insert_of_mem hb))
-
-private lemma finset_sum_integral_descent {α Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    (s : Finset α) (f : α → Ω → ℝ) (hf : ∀ a ∈ s, Integrable (f a) μ) :
-    ∑ a ∈ s, ∫ z, f a z ∂μ = ∫ z, ∑ a ∈ s, f a z ∂μ := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih =>
-    have ha_int : Integrable (f a) μ := hf a (Finset.mem_insert_self a s)
-    have hs_int : Integrable (fun z ↦ ∑ b ∈ s, f b z) μ :=
-      integrable_finset_sum_descent s f fun b hb ↦ hf b (Finset.mem_insert_of_mem hb)
-    simp only [Finset.sum_insert ha]
-    rw [ih (fun b hb ↦ hf b (Finset.mem_insert_of_mem hb)), ← integral_add ha_int hs_int]
+/-! ### Lemma 2: Smoothness quadratic descent lemma (`root.tex:460–507`) -/
 
 /-- Layerwise quadratic descent inequality for an `L_sm`-smooth objective
 `TauCeti.HasLipschitzGrad L_sm f grad_f` on `LayerParamSpace d`: if
@@ -424,25 +469,21 @@ private lemma condExp_finset_sum_aux {Ω ι : Type*} {m m0 : MeasurableSpace Ω}
     simp only [Finset.sum_insert ha, Pi.add_apply, Finset.sum_apply] at h1 h2 ⊢
     exact h1.trans (congrArg _ h2)
 
-/-- **Lemma 2 (`lemma:descent`), conditional expectation form**: With respect to a sub-σ-algebra
-`m ≤ m0`, if `f (θ_curr ·)` is `m`-strongly measurable,
-`P[η j · * ⟪∇^j f(θ_curr), g_curr^j⟫ | m] =ᵐ[P] η j · * ‖∇^j f(θ_curr)‖ ^ 2`, and
-`P[(η j ·) ^ 2 * ‖g_curr^j‖ ^ 2 | m] ≤ᵐ[P] (η j ·) ^ 2 * (G ^ 2 + σ ^ 2)`, then almost
-everywhere:
+/-- **Lemma 2 (`root.tex:460–507`), sharp conditional expectation form**: Without rescaling by
+`c_Γ / (2 * C_Δ)` or `C_Δ ^ 2 / c_Γ ^ 2` (and hence without side conditions on `L_sm`, `c_Γ`,
+`C_Δ`), $L_{\mathrm{sm}}$-smoothness yields:
 $P[f(\theta_{\mathrm{next}}) \mid m] \le_{\mathrm{a.e.}} f(\theta_{\mathrm{curr}}) -
-\sum_j \eta_j \frac{c_\Gamma}{2 C_\Delta} \|\nabla^j f(\theta_{\mathrm{curr}})\|^2 +
-\sum_j \eta_j^2 \frac{C_\Delta^2}{c_\Gamma^2}(G^2 + \sigma^2)$. -/
-theorem condExp_descent_lemma {L : ℕ} {d : Fin L → ℕ} {Ω : Type*} {m m0 : MeasurableSpace Ω}
+\sum_j \eta_j \|\nabla^j f(\theta_{\mathrm{curr}})\|^2 +
+\frac{L_{\mathrm{sm}}}{2} \sum_j \eta_j^2 (G^2 + \sigma^2)$. -/
+theorem condExp_descent_lemma_sharp {L : ℕ} {d : Fin L → ℕ}
+    {Ω : Type*} {m m0 : MeasurableSpace Ω}
     (hm : m ≤ m0) {P : Measure[m0] Ω} [SigmaFinite (P.trim hm)]
-    {L_sm c_Γ C_Δ G σ : ℝ} {f : LayerParamSpace d → ℝ}
+    {L_sm G σ : ℝ} {f : LayerParamSpace d → ℝ}
     {grad_f : LayerParamSpace d → LayerParamSpace d}
     (hsmooth : TauCeti.HasLipschitzGrad L_sm f grad_f)
     (θ_curr θ_next g_curr : Ω → LayerParamSpace d)
     (η : Fin L → Ω → ℝ)
     (hstep : ∀ ω, ∀ j : Fin L, (θ_next ω).ofLp j = (θ_curr ω).ofLp j - η j ω • (g_curr ω).ofLp j)
-    (hη_nonneg : ∀ j ω, 0 ≤ η j ω)
-    (hcΓ : 0 < c_Γ) (hCΔ : 0 < C_Δ) (hcoeff1 : c_Γ ≤ 2 * C_Δ)
-    (hcoeff2 : L_sm * c_Γ ^ 2 ≤ 2 * C_Δ ^ 2)
     (hf0_meas : StronglyMeasurable[m] (fun ω ↦ f (θ_curr ω)))
     (hint_f0 : Integrable (fun ω ↦ f (θ_curr ω)) P)
     (hint_f1 : Integrable (fun ω ↦ f (θ_next ω)) P)
@@ -457,8 +498,8 @@ theorem condExp_descent_lemma {L : ℕ} {d : Fin L → ℕ} {Ω : Type*} {m m0 :
         fun ω ↦ (η j ω) ^ 2 * (G ^ 2 + σ ^ 2)) :
     P[fun ω ↦ f (θ_next ω) | m] ≤ᵐ[P]
       fun ω ↦ f (θ_curr ω) -
-        ∑ j : Fin L, η j ω * (c_Γ / (2 * C_Δ)) * ‖(grad_f (θ_curr ω)).ofLp j‖ ^ 2 +
-        ∑ j : Fin L, (η j ω) ^ 2 * (C_Δ ^ 2 / c_Γ ^ 2) * (G ^ 2 + σ ^ 2) := by
+        ∑ j : Fin L, η j ω * ‖(grad_f (θ_curr ω)).ofLp j‖ ^ 2 +
+        (L_sm / 2) * ∑ j : Fin L, (η j ω) ^ 2 * (G ^ 2 + σ ^ 2) := by
   have hpt : ∀ ω, f (θ_next ω) ≤ f (θ_curr ω) -
       ∑ j : Fin L, η j ω * inner ℝ ((grad_f (θ_curr ω)).ofLp j) ((g_curr ω).ofLp j) +
       (L_sm / 2) * ∑ j : Fin L, (η j ω) ^ 2 * ‖(g_curr ω).ofLp j‖ ^ 2 :=
@@ -510,6 +551,45 @@ theorem condExp_descent_lemma {L : ℕ} {d : Fin L → ℕ} {Ω : Type*} {m m0 :
     exact mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun j hj ↦ h3 j hj) hL_nonneg
   filter_upwards [hce_mono, hce_add, hce_sub, hce_s1, hce_s2] with ω h1 h2 h3 h4 h5
   rw [h2, Pi.add_apply, h3, Pi.sub_apply, hce_f0, h4] at h1
+  linarith
+
+/-- **Lemma 2 (`root.tex:460–507`), conditional expectation form with paper constants**: With
+respect to a sub-σ-algebra `m ≤ m0`, assuming the compatibility conditions `c_Γ ≤ 2 * C_Δ` and
+`L_sm * c_Γ ^ 2 ≤ 2 * C_Δ ^ 2` required for the paper's rescaled constants `c_Γ / (2 * C_Δ)` and
+`C_Δ ^ 2 / c_Γ ^ 2` (see `condExp_descent_lemma_sharp` for the unconditioned `(1, L_sm / 2)` form):
+$P[f(\theta_{\mathrm{next}}) \mid m] \le_{\mathrm{a.e.}} f(\theta_{\mathrm{curr}}) -
+\sum_j \eta_j \frac{c_\Gamma}{2 C_\Delta} \|\nabla^j f(\theta_{\mathrm{curr}})\|^2 +
+\sum_j \eta_j^2 \frac{C_\Delta^2}{c_\Gamma^2}(G^2 + \sigma^2)$. -/
+theorem condExp_descent_lemma {L : ℕ} {d : Fin L → ℕ} {Ω : Type*} {m m0 : MeasurableSpace Ω}
+    (hm : m ≤ m0) {P : Measure[m0] Ω} [SigmaFinite (P.trim hm)]
+    {L_sm c_Γ C_Δ G σ : ℝ} {f : LayerParamSpace d → ℝ}
+    {grad_f : LayerParamSpace d → LayerParamSpace d}
+    (hsmooth : TauCeti.HasLipschitzGrad L_sm f grad_f)
+    (θ_curr θ_next g_curr : Ω → LayerParamSpace d)
+    (η : Fin L → Ω → ℝ)
+    (hstep : ∀ ω, ∀ j : Fin L, (θ_next ω).ofLp j = (θ_curr ω).ofLp j - η j ω • (g_curr ω).ofLp j)
+    (hη_nonneg : ∀ j ω, 0 ≤ η j ω)
+    (hcΓ : 0 < c_Γ) (hCΔ : 0 < C_Δ) (hcoeff1 : c_Γ ≤ 2 * C_Δ)
+    (hcoeff2 : L_sm * c_Γ ^ 2 ≤ 2 * C_Δ ^ 2)
+    (hf0_meas : StronglyMeasurable[m] (fun ω ↦ f (θ_curr ω)))
+    (hint_f0 : Integrable (fun ω ↦ f (θ_curr ω)) P)
+    (hint_f1 : Integrable (fun ω ↦ f (θ_next ω)) P)
+    (hint_cross : ∀ j, Integrable (fun ω ↦ η j ω *
+      inner ℝ ((grad_f (θ_curr ω)).ofLp j) ((g_curr ω).ofLp j)) P)
+    (hint_g2 : ∀ j, Integrable (fun ω ↦ (η j ω) ^ 2 * ‖(g_curr ω).ofLp j‖ ^ 2) P)
+    (hunbiased_ce : ∀ j : Fin L,
+      P[fun ω ↦ η j ω * inner ℝ ((grad_f (θ_curr ω)).ofLp j) ((g_curr ω).ofLp j) | m] =ᵐ[P]
+        fun ω ↦ η j ω * ‖(grad_f (θ_curr ω)).ofLp j‖ ^ 2)
+    (hmoment_ce : ∀ j : Fin L,
+      P[fun ω ↦ (η j ω) ^ 2 * ‖(g_curr ω).ofLp j‖ ^ 2 | m] ≤ᵐ[P]
+        fun ω ↦ (η j ω) ^ 2 * (G ^ 2 + σ ^ 2)) :
+    P[fun ω ↦ f (θ_next ω) | m] ≤ᵐ[P]
+      fun ω ↦ f (θ_curr ω) -
+        ∑ j : Fin L, η j ω * (c_Γ / (2 * C_Δ)) * ‖(grad_f (θ_curr ω)).ofLp j‖ ^ 2 +
+        ∑ j : Fin L, (η j ω) ^ 2 * (C_Δ ^ 2 / c_Γ ^ 2) * (G ^ 2 + σ ^ 2) := by
+  have hsharp := condExp_descent_lemma_sharp hm hsmooth θ_curr θ_next g_curr η hstep
+    hf0_meas hint_f0 hint_f1 hint_cross hint_g2 hunbiased_ce hmoment_ce
+  filter_upwards [hsharp] with ω hω
   have hterm1 : ∑ j : Fin L, η j ω * (c_Γ / (2 * C_Δ)) * ‖(grad_f (θ_curr ω)).ofLp j‖ ^ 2 ≤
       ∑ j : Fin L, η j ω * ‖(grad_f (θ_curr ω)).ofLp j‖ ^ 2 := by
     refine Finset.sum_le_sum fun j _ ↦ ?_
@@ -530,20 +610,20 @@ theorem condExp_descent_lemma {L : ℕ} {d : Fin L → ℕ} {Ω : Type*} {m m0 :
     nlinarith
   linarith
 
-/-- **Lemma 2 (`lemma:descent`), unconditional expectation form**: Taking total expectation in
-Lemma 2 gives the one-step expected objective decrease bound used to telescope Theorem 3
-(`\label{thm:main_conv}`). -/
-theorem expected_descent_lemma {L : ℕ} {d : Fin L → ℕ} {Ω : Type*} [MeasurableSpace Ω]
+/-- **Lemma 2 (`root.tex:460–507`), sharp unconditional expectation form**: Without rescaling by
+`c_Γ / (2 * C_Δ)` or `C_Δ ^ 2 / c_Γ ^ 2` (and hence without `hcoeff1`/`hcoeff2`), taking total
+expectation gives the exact $L_{\mathrm{sm}}$-smoothness descent bound:
+$\mathbb{E}[f(\theta_{\mathrm{next}})] \le \mathbb{E}[f(\theta_{\mathrm{curr}})] -
+\mathbb{E}[\sum_j \eta_j \|\nabla^j f(\theta_{\mathrm{curr}})\|^2] +
+\frac{L_{\mathrm{sm}}}{2}\mathbb{E}[\sum_j \eta_j^2 (G^2 + \sigma^2)]$. -/
+theorem expected_descent_lemma_sharp {L : ℕ} {d : Fin L → ℕ} {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω}
-    {L_sm c_Γ C_Δ G σ : ℝ} {f : LayerParamSpace d → ℝ}
+    {L_sm G σ : ℝ} {f : LayerParamSpace d → ℝ}
     {grad_f : LayerParamSpace d → LayerParamSpace d}
     (hsmooth : TauCeti.HasLipschitzGrad L_sm f grad_f)
     (θ_curr θ_next g_curr : Ω → LayerParamSpace d)
     (η : Fin L → Ω → ℝ)
     (hstep : ∀ ω, ∀ j : Fin L, (θ_next ω).ofLp j = (θ_curr ω).ofLp j - η j ω • (g_curr ω).ofLp j)
-    (hη_nonneg : ∀ j ω, 0 ≤ η j ω)
-    (hcΓ : 0 < c_Γ) (hCΔ : 0 < C_Δ) (hcoeff1 : c_Γ ≤ 2 * C_Δ)
-    (hcoeff2 : L_sm * c_Γ ^ 2 ≤ 2 * C_Δ ^ 2)
     (hunbiased : ∀ j : Fin L,
       ∫ ω, η j ω * inner ℝ ((grad_f (θ_curr ω)).ofLp j) ((g_curr ω).ofLp j) ∂P =
         ∫ ω, η j ω * ‖(grad_f (θ_curr ω)).ofLp j‖ ^ 2 ∂P)
@@ -559,8 +639,8 @@ theorem expected_descent_lemma {L : ℕ} {d : Fin L → ℕ} {Ω : Type*} [Measu
     (hint_eta2_j : ∀ j, Integrable (fun ω ↦ (η j ω) ^ 2) P) :
     ∫ ω, f (θ_next ω) ∂P ≤
       ∫ ω, f (θ_curr ω) ∂P -
-        ∫ ω, ∑ j : Fin L, η j ω * (c_Γ / (2 * C_Δ)) * ‖(grad_f (θ_curr ω)).ofLp j‖ ^ 2 ∂P +
-        ∫ ω, ∑ j : Fin L, (η j ω) ^ 2 * (C_Δ ^ 2 / c_Γ ^ 2) * (G ^ 2 + σ ^ 2) ∂P := by
+        ∫ ω, ∑ j : Fin L, η j ω * ‖(grad_f (θ_curr ω)).ofLp j‖ ^ 2 ∂P +
+        ∫ ω, ∑ j : Fin L, (η j ω) ^ 2 * (L_sm / 2) * (G ^ 2 + σ ^ 2) ∂P := by
   have hpt : ∀ ω, f (θ_next ω) ≤ f (θ_curr ω) -
       ∑ j : Fin L, η j ω * inner ℝ ((grad_f (θ_curr ω)).ofLp j) ((g_curr ω).ofLp j) +
       (L_sm / 2) * ∑ j : Fin L, (η j ω) ^ 2 * ‖(g_curr ω).ofLp j‖ ^ 2 :=
@@ -596,6 +676,55 @@ theorem expected_descent_lemma {L : ℕ} {d : Fin L → ℕ} {Ω : Type*} [Measu
         ← finset_sum_integral_descent _ _ fun j _ ↦ hint_g2 j]
   rw [hrhs_eq] at hint_ineq
   simp_rw [hunbiased] at hint_ineq
+  rw [finset_sum_integral_descent _ _ fun j _ ↦ hint_grad_j j] at hint_ineq
+  have hL_nonneg : 0 ≤ L_sm / 2 := div_nonneg hsmooth.nonneg (by norm_num)
+  have hstep1 : (L_sm / 2) * ∑ j : Fin L, ∫ ω, (η j ω) ^ 2 * ‖(g_curr ω).ofLp j‖ ^ 2 ∂P ≤
+      (L_sm / 2) * ∑ j : Fin L, ∫ ω, (η j ω) ^ 2 * (G ^ 2 + σ ^ 2) ∂P :=
+    mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun j _ ↦ hmoment j) hL_nonneg
+  have hstep2 : (L_sm / 2) * ∑ j : Fin L, ∫ ω, (η j ω) ^ 2 * (G ^ 2 + σ ^ 2) ∂P =
+      ∫ ω, ∑ j : Fin L, (η j ω) ^ 2 * (L_sm / 2) * (G ^ 2 + σ ^ 2) ∂P := by
+    rw [finset_sum_integral_descent _ _ fun j _ ↦ (hint_eta2_j j).mul_const (G ^ 2 + σ ^ 2),
+      ← integral_const_mul]
+    refine integral_congr_ae (ae_of_all _ fun ω ↦ ?_)
+    dsimp only
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j _ ↦ by ring
+  linarith
+
+/-- **Lemma 2 (`root.tex:460–507`), unconditional expectation form with paper constants**: Taking
+total expectation under `c_Γ ≤ 2 * C_Δ` and `L_sm * c_Γ ^ 2 ≤ 2 * C_Δ ^ 2` gives the one-step
+expected objective decrease bound with the paper's rescaled constants `c_Γ / (2 * C_Δ)` and
+`C_Δ ^ 2 / c_Γ ^ 2` used to telescope Theorem 3 (`root.tex:510–593`). -/
+theorem expected_descent_lemma {L : ℕ} {d : Fin L → ℕ} {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω}
+    {L_sm c_Γ C_Δ G σ : ℝ} {f : LayerParamSpace d → ℝ}
+    {grad_f : LayerParamSpace d → LayerParamSpace d}
+    (hsmooth : TauCeti.HasLipschitzGrad L_sm f grad_f)
+    (θ_curr θ_next g_curr : Ω → LayerParamSpace d)
+    (η : Fin L → Ω → ℝ)
+    (hstep : ∀ ω, ∀ j : Fin L, (θ_next ω).ofLp j = (θ_curr ω).ofLp j - η j ω • (g_curr ω).ofLp j)
+    (hη_nonneg : ∀ j ω, 0 ≤ η j ω)
+    (hcΓ : 0 < c_Γ) (hCΔ : 0 < C_Δ) (hcoeff1 : c_Γ ≤ 2 * C_Δ)
+    (hcoeff2 : L_sm * c_Γ ^ 2 ≤ 2 * C_Δ ^ 2)
+    (hunbiased : ∀ j : Fin L,
+      ∫ ω, η j ω * inner ℝ ((grad_f (θ_curr ω)).ofLp j) ((g_curr ω).ofLp j) ∂P =
+        ∫ ω, η j ω * ‖(grad_f (θ_curr ω)).ofLp j‖ ^ 2 ∂P)
+    (hmoment : ∀ j : Fin L,
+      ∫ ω, (η j ω) ^ 2 * ‖(g_curr ω).ofLp j‖ ^ 2 ∂P ≤
+        ∫ ω, (η j ω) ^ 2 * (G ^ 2 + σ ^ 2) ∂P)
+    (hint_f0 : Integrable (fun ω ↦ f (θ_curr ω)) P)
+    (hint_f1 : Integrable (fun ω ↦ f (θ_next ω)) P)
+    (hint_cross : ∀ j, Integrable (fun ω ↦ η j ω *
+      inner ℝ ((grad_f (θ_curr ω)).ofLp j) ((g_curr ω).ofLp j)) P)
+    (hint_g2 : ∀ j, Integrable (fun ω ↦ (η j ω) ^ 2 * ‖(g_curr ω).ofLp j‖ ^ 2) P)
+    (hint_grad_j : ∀ j, Integrable (fun ω ↦ η j ω * ‖(grad_f (θ_curr ω)).ofLp j‖ ^ 2) P)
+    (hint_eta2_j : ∀ j, Integrable (fun ω ↦ (η j ω) ^ 2) P) :
+    ∫ ω, f (θ_next ω) ∂P ≤
+      ∫ ω, f (θ_curr ω) ∂P -
+        ∫ ω, ∑ j : Fin L, η j ω * (c_Γ / (2 * C_Δ)) * ‖(grad_f (θ_curr ω)).ofLp j‖ ^ 2 ∂P +
+        ∫ ω, ∑ j : Fin L, (η j ω) ^ 2 * (C_Δ ^ 2 / c_Γ ^ 2) * (G ^ 2 + σ ^ 2) ∂P := by
+  have hsharp := expected_descent_lemma_sharp hsmooth θ_curr θ_next g_curr η hstep hunbiased
+    hmoment hint_f0 hint_f1 hint_cross hint_g2 hint_grad_j hint_eta2_j
   have hint_grad_scaled : Integrable (fun ω ↦ ∑ j : Fin L,
       η j ω * (c_Γ / (2 * C_Δ)) * ‖(grad_f (θ_curr ω)).ofLp j‖ ^ 2) P := by
     refine integrable_finset_sum_descent _ _ fun j _ ↦ ?_
@@ -606,31 +735,24 @@ theorem expected_descent_lemma {L : ℕ} {d : Fin L → ℕ} {Ω : Type*} [Measu
     integrable_finset_sum_descent _ _ fun j _ ↦ hint_grad_j j
   have hgrad_scale : ∫ ω, ∑ j : Fin L,
       η j ω * (c_Γ / (2 * C_Δ)) * ‖(grad_f (θ_curr ω)).ofLp j‖ ^ 2 ∂P ≤
-      ∑ j : Fin L, ∫ ω, η j ω * ‖(grad_f (θ_curr ω)).ofLp j‖ ^ 2 ∂P := by
-    rw [finset_sum_integral_descent _ _ fun j _ ↦ hint_grad_j j]
+      ∫ ω, ∑ j : Fin L, η j ω * ‖(grad_f (θ_curr ω)).ofLp j‖ ^ 2 ∂P := by
     refine integral_mono hint_grad_scaled hint_grad_unscaled fun ω ↦ ?_
     refine Finset.sum_le_sum fun j _ ↦ ?_
     have hfac : c_Γ / (2 * C_Δ) ≤ 1 := (div_le_one (by positivity)).mpr hcoeff1
     have hnn : 0 ≤ η j ω * ‖(grad_f (θ_curr ω)).ofLp j‖ ^ 2 :=
       mul_nonneg (hη_nonneg j ω) (sq_nonneg _)
     nlinarith
+  have hint_step_sharp : Integrable (fun ω ↦ ∑ j : Fin L,
+      (η j ω) ^ 2 * (L_sm / 2) * (G ^ 2 + σ ^ 2)) P := by
+    refine integrable_finset_sum_descent _ _ fun j _ ↦ ?_
+    simpa [mul_assoc] using (hint_eta2_j j).mul_const ((L_sm / 2) * (G ^ 2 + σ ^ 2))
   have hint_step_scaled : Integrable (fun ω ↦ ∑ j : Fin L,
       (η j ω) ^ 2 * (C_Δ ^ 2 / c_Γ ^ 2) * (G ^ 2 + σ ^ 2)) P := by
     refine integrable_finset_sum_descent _ _ fun j _ ↦ ?_
     simpa [mul_assoc] using (hint_eta2_j j).mul_const ((C_Δ ^ 2 / c_Γ ^ 2) * (G ^ 2 + σ ^ 2))
-  have hint_step_unscaled : Integrable (fun ω ↦ ∑ j : Fin L,
-      (η j ω) ^ 2 * (G ^ 2 + σ ^ 2)) P :=
-    integrable_finset_sum_descent _ _ fun j _ ↦ (hint_eta2_j j).mul_const (G ^ 2 + σ ^ 2)
-  have hstep_scale : (L_sm / 2) * ∑ j : Fin L, ∫ ω, (η j ω) ^ 2 * ‖(g_curr ω).ofLp j‖ ^ 2 ∂P ≤
+  have hstep_scale : ∫ ω, ∑ j : Fin L, (η j ω) ^ 2 * (L_sm / 2) * (G ^ 2 + σ ^ 2) ∂P ≤
       ∫ ω, ∑ j : Fin L, (η j ω) ^ 2 * (C_Δ ^ 2 / c_Γ ^ 2) * (G ^ 2 + σ ^ 2) ∂P := by
-    have hL_nonneg : 0 ≤ L_sm / 2 := div_nonneg hsmooth.nonneg (by norm_num)
-    have h1 : (L_sm / 2) * ∑ j : Fin L, ∫ ω, (η j ω) ^ 2 * ‖(g_curr ω).ofLp j‖ ^ 2 ∂P ≤
-        (L_sm / 2) * ∑ j : Fin L, ∫ ω, (η j ω) ^ 2 * (G ^ 2 + σ ^ 2) ∂P :=
-      mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun j _ ↦ hmoment j) hL_nonneg
-    rw [finset_sum_integral_descent _ _ fun j _ ↦ (hint_eta2_j j).mul_const (G ^ 2 + σ ^ 2),
-      ← integral_const_mul] at h1
-    refine h1.trans (integral_mono (hint_step_unscaled.const_mul _) hint_step_scaled fun ω ↦ ?_)
-    rw [Finset.mul_sum]
+    refine integral_mono hint_step_sharp hint_step_scaled fun ω ↦ ?_
     refine Finset.sum_le_sum fun j _ ↦ ?_
     have hfac : L_sm / 2 ≤ C_Δ ^ 2 / c_Γ ^ 2 := by
       rw [div_le_div_iff₀ (by norm_num) (sq_pos_of_pos hcΓ)]

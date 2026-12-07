@@ -9,7 +9,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.InformationTheory.Entropy.Shannon
+public import PaperLib.InformationTheory.KullbackLeibler.ExtendedDiscrete
 public import PaperLib.InformationTheory.Entropy.Tsallis
 public import Papers.arxiv_2509_02495.SelectionGeometry
 
@@ -17,7 +17,7 @@ public import Papers.arxiv_2509_02495.SelectionGeometry
 # Safe Stacking Interpretation and Voronoi Acceptance Rules
 
 This module formalizes Section 5.5 (safe stacking interpretation, `main.tex:1734-1737`) and
-Section 5.8, Example 5.13 (Voronoi acceptance rules induced by statistical divergences, Shannon
+Section 5.8, Example 58 (Voronoi acceptance rules induced by statistical divergences, Shannon
 entropy, and Kullback--Leibler divergence, `main.tex:1944-1965`) of Krzysztof Mierzewski,
 *Probabilistically stable revision and comparative probability: a representation theorem and
 applications* (`arXiv:2509.02495v1`).
@@ -29,18 +29,19 @@ applications* (`arXiv:2509.02495v1`).
   `IsSafeStacking`, `isSafeBottomLayer_head_of_isSafeStacking`,
   `stableRevisionOp_half_subset_head_of_isSafeStacking`,
   `exists_finestSafeStacking_head_eq_stableRevisionOp_half`.
-- Section 5.8 (Example 5.13): `voronoiClosestPred`, `voronoiAcceptanceZone`, `klVoronoiClosestPred`,
+- Section 5.8 (Example 58): `voronoiClosestPred`, `voronoiAcceptanceZone`, `klVoronoiClosestPred`,
   `voronoiClosestPred_rep_self`, `klVoronoiClosestPred_rep_self`, `IsMaxEntRepresentative`,
-  `maxEntEventDist`, `isMaxEntRepresentative_uniform_of_le`, `isMaxEntRepresentative_univ`,
+  `maxEntEventDist`, `maxEntEventDist_of_mem`, `maxEntEventDist_of_notMem`,
+  `isMaxEntRepresentative_uniform_of_le`, `isMaxEntRepresentative_univ`,
   `isMaxEntRepresentative_maxEntEventDist`.
 
 ## Source correspondence
 
 - Section 5.5 (`main.tex:1734-1737`): safe bottom layers, safe stackings, and characterization of
   $\sigma_{\mu, 1/2}(X)$ as the unique smallest bottom layer of the finest safe stacking of $X$.
-- Section 5.8, Example 5.13 (`main.tex:1944-1965`): Voronoi acceptance zones, canonical
-  maximum-entropy representatives (`InformationTheory.finiteShannonEntropy`), and
-  Kullback--Leibler Voronoi cells (`InformationTheory.discreteKLDiv`).
+- Section 5.8, Example 58 (`main.tex:1944-1965`): Voronoi acceptance zones, canonical
+  maximum-entropy representatives (`InformationTheory.finiteShannonEntropy`), and extended
+  Kullback--Leibler Voronoi cells (`InformationTheory.klDivWithTop`).
 -/
 
 public section
@@ -241,61 +242,64 @@ theorem exists_finestSafeStacking_head_eq_stableRevisionOp_half [Fintype Ω] {μ
             rw [htop]; exact hsafer k ω hω
   exact fun X hX ↦ hind (Nat.card X) X rfl hX
 
-/-! ### Section 5.8, Example 5.13: Voronoi Acceptance Rules, Entropy, and KL Divergence -/
+/-! ### Section 5.8, Example 58: Voronoi Acceptance Rules, Entropy, and KL Divergence -/
 
 /-- Universal Voronoi minimization predicate $B^\alpha(x) := \forall y, D(\rho^x, \mu) \le
-D(\rho^y, \mu)$ over consistent (nonempty) propositions (`main.tex:1953, 1962`). -/
-def voronoiClosestPred (D : (Ω → ℝ) → (Ω → ℝ) → ℝ) (ρ : Set Ω → (Ω → ℝ)) (μ : Ω → ℝ)
-    (X : Set Ω) : Prop :=
+D(\rho^y, \mu)$ over consistent (nonempty) propositions, for an extended statistical divergence
+$D : \Delta \times \Delta \to \alpha$ (`main.tex:1945, 1953, 1962`). -/
+def voronoiClosestPred {α : Type*} [LE α] (D : (Ω → ℝ) → (Ω → ℝ) → α)
+    (ρ : Set Ω → (Ω → ℝ)) (μ : Ω → ℝ) (X : Set Ω) : Prop :=
   X.Nonempty ∧ ∀ Y : Set Ω, Y.Nonempty → D (ρ X) μ ≤ D (ρ Y) μ
 
-lemma voronoiClosestPred_def (D : (Ω → ℝ) → (Ω → ℝ) → ℝ) (ρ : Set Ω → (Ω → ℝ)) (μ : Ω → ℝ)
-    (X : Set Ω) :
+lemma voronoiClosestPred_def {α : Type*} [LE α] (D : (Ω → ℝ) → (Ω → ℝ) → α)
+    (ρ : Set Ω → (Ω → ℝ)) (μ : Ω → ℝ) (X : Set Ω) :
     voronoiClosestPred D ρ μ X =
       (X.Nonempty ∧ ∀ Y : Set Ω, Y.Nonempty → D (ρ X) μ ≤ D (ρ Y) μ) := by rfl
 
-lemma voronoiClosestPred_iff {D : (Ω → ℝ) → (Ω → ℝ) → ℝ} {ρ : Set Ω → (Ω → ℝ)} {μ : Ω → ℝ}
-    {X : Set Ω} :
+lemma voronoiClosestPred_iff {α : Type*} [LE α] {D : (Ω → ℝ) → (Ω → ℝ) → α}
+    {ρ : Set Ω → (Ω → ℝ)} {μ : Ω → ℝ} {X : Set Ω} :
     voronoiClosestPred D ρ μ X ↔
       X.Nonempty ∧ ∀ Y : Set Ω, Y.Nonempty → D (ρ X) μ ≤ D (ρ Y) μ := by rfl
 
 /-- Voronoi acceptance zone $[X] = \{\mu \in \Delta \mid \text{`voronoiClosestPred D ρ μ X`}\}$
 (`main.tex:1945`). -/
-def voronoiAcceptanceZone [Fintype Ω] (D : (Ω → ℝ) → (Ω → ℝ) → ℝ) (ρ : Set Ω → (Ω → ℝ))
-    (X : Set Ω) : Set (Ω → ℝ) :=
+def voronoiAcceptanceZone [Fintype Ω] {α : Type*} [LE α] (D : (Ω → ℝ) → (Ω → ℝ) → α)
+    (ρ : Set Ω → (Ω → ℝ)) (X : Set Ω) : Set (Ω → ℝ) :=
   {μ : Ω → ℝ | IsProbDist μ ∧ voronoiClosestPred D ρ μ X}
 
-lemma mem_voronoiAcceptanceZone_iff [Fintype Ω] {D : (Ω → ℝ) → (Ω → ℝ) → ℝ} {ρ : Set Ω → (Ω → ℝ)}
-    {X : Set Ω} {μ : Ω → ℝ} :
+lemma mem_voronoiAcceptanceZone_iff [Fintype Ω] {α : Type*} [LE α] {D : (Ω → ℝ) → (Ω → ℝ) → α}
+    {ρ : Set Ω → (Ω → ℝ)} {X : Set Ω} {μ : Ω → ℝ} :
     μ ∈ voronoiAcceptanceZone D ρ X ↔ IsProbDist μ ∧ voronoiClosestPred D ρ μ X := by rfl
 
 /-- If $D$ is nonnegative and vanishes on the diagonal, then every representative measure $\rho^X$
 belongs to its own Voronoi cell (`main.tex:1945`). -/
-theorem voronoiClosestPred_rep_self {D : (Ω → ℝ) → (Ω → ℝ) → ℝ} {ρ : Set Ω → (Ω → ℝ)} {X : Set Ω}
+theorem voronoiClosestPred_rep_self {α : Type*} [Preorder α] [Zero α]
+    {D : (Ω → ℝ) → (Ω → ℝ) → α} {ρ : Set Ω → (Ω → ℝ)} {X : Set Ω}
     (hX : X.Nonempty) (hzero : D (ρ X) (ρ X) = 0)
     (hnn : ∀ Y : Set Ω, Y.Nonempty → 0 ≤ D (ρ Y) (ρ X)) :
     voronoiClosestPred D ρ (ρ X) X :=
   voronoiClosestPred_iff.mpr ⟨hX, fun Y hY ↦ hzero.le.trans (hnn Y hY)⟩
 
-/-- Kullback--Leibler Voronoi acceptance predicate using canonical `InformationTheory.discreteKLDiv`
-(`main.tex:1953-1956`). -/
+/-- Kullback--Leibler Voronoi acceptance predicate using extended divergence
+`InformationTheory.klDivWithTop` (taking `⊤` whenever $\mathrm{supp}(\rho^X) \not\subseteq
+\mathrm{supp}(\mu)$, matching `main.tex:1945, 1953-1956`). -/
 def klVoronoiClosestPred [Fintype Ω] (ρ : Set Ω → (Ω → ℝ)) (μ : Ω → ℝ) (X : Set Ω) : Prop :=
-  voronoiClosestPred InformationTheory.discreteKLDiv ρ μ X
+  voronoiClosestPred InformationTheory.klDivWithTop ρ μ X
 
 lemma klVoronoiClosestPred_iff [Fintype Ω] {ρ : Set Ω → (Ω → ℝ)} {μ : Ω → ℝ} {X : Set Ω} :
     klVoronoiClosestPred ρ μ X ↔
       X.Nonempty ∧ ∀ Y : Set Ω, Y.Nonempty →
-        InformationTheory.discreteKLDiv (ρ X) μ ≤ InformationTheory.discreteKLDiv (ρ Y) μ := by
+        InformationTheory.klDivWithTop (ρ X) μ ≤ InformationTheory.klDivWithTop (ρ Y) μ := by
   rfl
 
-/-- For regular representative probability distributions, every representative $\rho^X$ minimizes
-Kullback--Leibler divergence in its own Voronoi cell (`main.tex:1945, 1956`). -/
+/-- For any family of representative probability distributions, every representative $\rho^X$
+minimizes extended Kullback--Leibler divergence in its own Voronoi cell (`main.tex:1945, 1956`). -/
 theorem klVoronoiClosestPred_rep_self [Fintype Ω] {ρ : Set Ω → (Ω → ℝ)}
-    (hreg : ∀ Y : Set Ω, Y.Nonempty → IsRegularProbDist (ρ Y)) {X : Set Ω} (hX : X.Nonempty) :
+    (hprob : ∀ Y : Set Ω, Y.Nonempty → IsProbDist (ρ Y)) {X : Set Ω} (hX : X.Nonempty) :
     klVoronoiClosestPred ρ (ρ X) X :=
-  voronoiClosestPred_rep_self hX (InformationTheory.discreteKLDiv_self (ρ X)) fun Y hY ↦
-    InformationTheory.discreteKLDiv_nonneg (hreg Y hY).nonneg (hreg X hX).nonneg
-      (hreg Y hY).sum_eq_one (hreg X hX).sum_eq_one fun ω h0 ↦ absurd h0 ((hreg X hX).pos ω).ne'
+  voronoiClosestPred_rep_self hX (InformationTheory.klDivWithTop_self (ρ X)) fun Y hY ↦
+    InformationTheory.klDivWithTop_nonneg_of_sum_le (hprob Y hY).nonneg (hprob X hX).nonneg
+      (by rw [(hprob Y hY).sum_eq_one, (hprob X hX).sum_eq_one])
 
 /-- Maximum-entropy representative condition $\rho^X \in \mathrm{argmax}_{\mu(X) \ge t}
 H(\mu)$ using canonical `InformationTheory.finiteShannonEntropy` (`main.tex:1949-1951`). -/
@@ -348,16 +352,18 @@ theorem isMaxEntRepresentative_univ [Fintype Ω] [Nonempty Ω] {t : ℝ} (ht : t
 
 /-- Closed-form two-level maximum-entropy distribution assigning mass $t / |X|$ to each state in
 $X$ and $(1 - t) / |X^c|$ to each state outside $X$ (`main.tex:1949`). -/
-noncomputable def maxEntEventDist (t : ℝ) (X : Set Ω) (ω : Ω) : ℝ := by
+@[expose] noncomputable def maxEntEventDist (t : ℝ) (X : Set Ω) (ω : Ω) : ℝ := by
   classical
   exact if ω ∈ X then t / (Nat.card X : ℝ) else (1 - t) / (Nat.card (Xᶜ : Set Ω) : ℝ)
 
-private lemma maxEntEventDist_of_mem {t : ℝ} {X : Set Ω} {ω : Ω} (hω : ω ∈ X) :
+/-- Evaluation of `maxEntEventDist` at a state inside `X`. -/
+lemma maxEntEventDist_of_mem {t : ℝ} {X : Set Ω} {ω : Ω} (hω : ω ∈ X) :
     maxEntEventDist t X ω = t / (Nat.card X : ℝ) := by
   classical
   unfold maxEntEventDist; simp [hω]
 
-private lemma maxEntEventDist_of_notMem {t : ℝ} {X : Set Ω} {ω : Ω} (hω : ω ∉ X) :
+/-- Evaluation of `maxEntEventDist` at a state outside `X`. -/
+lemma maxEntEventDist_of_notMem {t : ℝ} {X : Set Ω} {ω : Ω} (hω : ω ∉ X) :
     maxEntEventDist t X ω = (1 - t) / (Nat.card (Xᶜ : Set Ω) : ℝ) := by
   classical
   unfold maxEntEventDist; simp [hω]

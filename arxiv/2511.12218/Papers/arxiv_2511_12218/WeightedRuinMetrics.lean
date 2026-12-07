@@ -76,17 +76,16 @@ ruin-related quantities"* (`arXiv:2511.12218v1`), under standard Lean axioms:
 
 ## Source correspondence
 
-* Section 2, `\label{risk process}`, `\label{ruin probability}`, `\label{tail-G(x)}`,
-  `\label{continuity-inequality}`, and `\label{net profit}` (lines 72–105):
+* Section 2, eqs. (1)–(5) (lines 72–105):
   `ProbabilityTheory.riskReserve`, `ProbabilityTheory.strictRuinProb`,
   `ProbabilityTheory.claimLoadRatio`, `maxAggregateLoss`, `relativeSecurityLoading`,
   `strictRuinProb_eq_prob_maxAggregateLoss`, `strictRuinProb_eq_tsum_relativeSecurityLoading`.
-* Section 3.1, `\label{weighted-function-metric}` and lines 110–122, 174–187:
+* Section 3.1, eq. (6) and lines 110–122, 174–187:
   `weightedSupNorm`, `weightedDist`, `kantorovichDist`, `weightedDist_cdf_eq_survival`,
   `weightedDist_zero_cdf_eq_kantorovichDist`, `kantorovichDist_eq_survival`,
   `weightedTailMoment`, `integrableOn_weightedTail`, `weightedTailMoment_eq_moment`,
   `weightedTailMoment_zero`, `weightedTailMoment_one`, `ruinWeightedMoment`.
-* Section 3.1, `\label{ruin-1}`, `\label{operator-1}`, `\label{operator-2}` (lines 140–171, 255):
+* Section 3.1, eqs. (8)–(10) (lines 140–171, 255):
   `strictRuinProb_eq_renewal`, `ruinRenewalOp`, `ruinRenewalOp_strictRuinProb`,
   `integrableOn_weighted_ruinRenewalOp`, `weightedDist_ruinRenewalOp_le`,
   `integrableOn_ruinWeightedMoment`, `ruinWeightedMoment_le`, `ruinWeightedMoment_zero`,
@@ -98,6 +97,7 @@ public section
 noncomputable section
 
 open Filter Function MeasureTheory ProbabilityTheory Set
+open PaperLib.MeasureTheory.Measure
 open scoped ENNReal Topology
 
 namespace Papers.arxiv_2511_12218
@@ -223,7 +223,7 @@ theorem strictRuinProb_eq_tsum_relativeSecurityLoading {Ω : Type*} [MeasurableS
     let θ := relativeSecurityLoading lam μX c
     strictRuinProb P u c N X = P.real {ω | u < maxAggregateLoss c N X ω} ∧
       strictRuinProb P u c N X = ∑' n : ℕ, (θ / (1 + θ)) * (1 / (1 + θ)) ^ (n + 1) *
-        (μX.integratedTailMeasure.convolutionPower (n + 1)).real (Set.Ioi u) := by
+        ((integratedTailMeasure μX).convolutionPower (n + 1)).real (Set.Ioi u) := by
   refine ⟨strictRuinProb_eq_prob_maxAggregateLoss hlam hT_meas h0 hΔ_indep hΔ_law hN
     hX_meas hX_indep hX_law h_indep h_int hc h_net u, ?_⟩
   rw [strictRuinProb_eq_tsum_convolutionPower_Ioi hlam hT_meas h0 hΔ_indep hΔ_law hN
@@ -254,10 +254,9 @@ theorem weightedSupNorm_apply (γ : ℝ) (h : ℝ → ℝ) :
 /-- Nonnegativity of `weightedSupNorm γ h`. -/
 theorem weightedSupNorm_nonneg (γ : ℝ) (h : ℝ → ℝ) : 0 ≤ weightedSupNorm γ h := by
   rw [weightedSupNorm_apply]
-  by_cases hbdd : BddAbove ((fun x : ℝ ↦ (1 + x) ^ γ * |h x|) '' Set.Ici 0)
-  · exact (mul_nonneg (Real.rpow_nonneg zero_le_one γ) (abs_nonneg (h 0))).trans
-      (le_csSup hbdd ⟨0, le_rfl, by simp⟩)
-  · rw [Real.sSup_of_not_bddAbove hbdd]
+  refine Real.sSup_nonneg fun _ ⟨_, hx, hy⟩ ↦ ?_
+  rw [← hy]
+  exact mul_nonneg (Real.rpow_nonneg (by linarith [Set.mem_Ici.mp hx]) γ) (abs_nonneg _)
 
 /-- Weighted integral distance `ν_γ(x, y) = ∫_{t > 0} (1 + t)^γ |x(t) - y(t)| dt`. -/
 def weightedDist (γ : ℝ) (x y : ℝ → ℝ) : ℝ :=
@@ -285,18 +284,27 @@ theorem weightedDist_nonneg (γ : ℝ) (x y : ℝ → ℝ) : 0 ≤ weightedDist 
   setIntegral_nonneg measurableSet_Ioi fun _ (ht : 0 < _) ↦
     mul_nonneg (Real.rpow_nonneg (by linarith) γ) (abs_nonneg _)
 
-/-- Triangle inequality for `weightedDist` on weighted-integrable differences. -/
+/-- Triangle inequality for `weightedDist` on weighted-integrable differences with
+a.e. strongly measurable weighted difference `t ↦ (1 + t) ^ γ * |x t - z t|`. -/
 theorem weightedDist_triangle {γ : ℝ} {x y z : ℝ → ℝ}
+    (hxz_meas : AEStronglyMeasurable
+      (fun t ↦ (1 + t) ^ γ * |x t - z t|) (volume.restrict (Set.Ioi 0)))
     (hxy : IntegrableOn (fun t ↦ (1 + t) ^ γ * |x t - y t|) (Set.Ioi 0))
     (hyz : IntegrableOn (fun t ↦ (1 + t) ^ γ * |y t - z t|) (Set.Ioi 0)) :
     weightedDist γ x z ≤ weightedDist γ x y + weightedDist γ y z := by
-  by_cases hxz : IntegrableOn (fun t ↦ (1 + t) ^ γ * |x t - z t|) (Set.Ioi 0)
-  · rw [weightedDist_apply, weightedDist_apply, weightedDist_apply, ← integral_add hxy hyz]
-    refine setIntegral_mono_on hxz (hxy.add hyz) measurableSet_Ioi fun t (ht : 0 < t) ↦ ?_
-    exact (mul_le_mul_of_nonneg_left (abs_sub_le (x t) (y t) (z t))
-      (Real.rpow_nonneg (by linarith) γ)).trans_eq (mul_add _ _ _)
-  · rw [weightedDist_apply, integral_undef hxz]
-    exact add_nonneg (weightedDist_nonneg γ x y) (weightedDist_nonneg γ y z)
+  have hxz : IntegrableOn (fun t ↦ (1 + t) ^ γ * |x t - z t|) (Set.Ioi 0) := by
+    refine Integrable.mono (hxy.add hyz) hxz_meas ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t (ht : 0 < t)
+    have ht0 : 0 ≤ (1 + t) ^ γ := Real.rpow_nonneg (by linarith) γ
+    rw [Real.norm_of_nonneg (mul_nonneg ht0 (abs_nonneg _)), Pi.add_apply,
+      Real.norm_of_nonneg (add_nonneg (mul_nonneg ht0 (abs_nonneg _))
+        (mul_nonneg ht0 (abs_nonneg _)))]
+    exact (mul_le_mul_of_nonneg_left (abs_sub_le (x t) (y t) (z t)) ht0).trans_eq
+      (mul_add _ _ _)
+  rw [weightedDist_apply, weightedDist_apply, weightedDist_apply, ← integral_add hxy hyz]
+  refine setIntegral_mono_on hxz (hxy.add hyz) measurableSet_Ioi fun t (ht : 0 < t) ↦ ?_
+  exact (mul_le_mul_of_nonneg_left (abs_sub_le (x t) (y t) (z t))
+    (Real.rpow_nonneg (by linarith) γ)).trans_eq (mul_add _ _ _)
 
 /-- Kantorovich distance `∫_{t > 0} |cdf μ₁ t - cdf μ₂ t| dt` on `(0, ∞)`. -/
 def kantorovichDist (μ₁ μ₂ : Measure ℝ) : ℝ :=
@@ -506,7 +514,7 @@ theorem weightedTailMoment_zero {μX : Measure ℝ} [IsFiniteMeasure μX]
     (h_supp : μX (Set.Iio 0) = 0) (hint : Integrable (fun x : ℝ ↦ |x|) μX) :
     weightedTailMoment 0 μX = ∫ x, x ∂μX := by
   simpa only [weightedTailMoment_apply, Real.rpow_zero, one_mul] using
-    μX.setIntegral_Ioi_zero_measureReal_Ioi h_supp hint
+    setIntegral_Ioi_zero_measureReal_Ioi h_supp hint
 
 /-- At `γ = 1`, `weightedTailMoment 1 μX = (∫ x, x ∂μX) + (∫ x, x ^ 2 ∂μX) / 2`. -/
 theorem weightedTailMoment_one {μX : Measure ℝ} [IsProbabilityMeasure μX]

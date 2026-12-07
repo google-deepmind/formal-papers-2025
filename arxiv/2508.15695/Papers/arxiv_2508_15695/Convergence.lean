@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qifeng Hu, Shamsulhaq Basir, Inanc Senocak,
    "Conditionally adaptive augmented Lagrangian method for physics-informed learning of forward
-   and inverse problems", arXiv:2508.15695 (v1), https://arxiv.org/abs/2508.15695v1. Original
+   and inverse problems", arXiv:2508.15695 (v2), https://arxiv.org/abs/2508.15695v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ Formalization of the sharp penalty-parameter boundedness and asymptotic limit re
 Lagrange-multiplier convergence theorems under
 absolute summability and geometric constraint decay, and a
 joint intended-domain non-vacuity witness on a smooth two-constraint nonlinear program from
-`arXiv:2508.15695v1` (`main.tex:1733-1780`).
+`arXiv:2508.15695v2` (`main.tex:1733-1780`).
 
 ## Main declarations
 
@@ -37,22 +37,21 @@ joint intended-domain non-vacuity witness on a smooth two-constraint nonlinear p
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2508.15695v1`, Appendix C.2,
+Anchored to `main.tex` (`arXiv:2508.15695v2`, Appendix C.2,
 `main.tex:1733-1780`):
-- `\label{lem:capu_mu_boundedness}`: `capuMu_le_max`, `capuMu_le_of_sqrt_le`, `tendsto_capuMu`,
+- Lemma 1 (`main.tex:1733-1741`): `capuMu_le_max`, `capuMu_le_of_sqrt_le`, `tendsto_capuMu`,
   `tendsto_capuMu_of_tendsto_zero`.
-- `\label{thm:capu_lambda_convergence}`: `capuLambda_step_bound`, `tendsto_capuLambda_of_summable`,
+- Theorem 1 (`main.tex:1759-1780`): `capuLambda_step_bound`, `tendsto_capuLambda_of_summable`,
   `tendsto_capuLambda_of_geometric_decay`, `capu_intended_domain_two_constraint_witness`.
 
 ## Formalization notes
 
 See `Papers/arxiv_2508_15695/ErrataCounterexamples.lean` and `Papers/arxiv_2508_15695/README.md`
 (`## Formalization Notes`) for formal counterexamples documenting statement discrepancies in the
-unsharpened statements of `\label{thm:capu_lambda_convergence}` and
-`\label{lem:capu_mu_boundedness}`.
+unsharpened statements of Theorem 1 and Lemma 1 (Appendix C.2).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_15695
 
@@ -65,7 +64,7 @@ variable {E ι : Type*} [Fintype ι] (J : E → ℝ) (C : ι → E → ℝ)
 variable (step : E → (ι → ℝ) → (ι → ℝ) → E) (θ₀ : E)
 
 /-- **Unconditional boundedness of CAPU penalty parameters** (sharp form of
-`\label{lem:capu_mu_boundedness}`): whenever `ζ ∈ [0, 1]`, `0 ≤ η i`, and `0 < eps`,
+Lemma 1): whenever `ζ ∈ [0, 1]`, `0 ≤ η i`, and `0 < eps`,
 `capuMu ... e i ≤ max 1 (η i / √eps)` for every epoch `e`. -/
 theorem capuMu_le_max {ζ ωt eps : ℝ} {η : ι → ℝ} (hζ0 : 0 ≤ ζ) (hζ1 : ζ ≤ 1)
     (heps : 0 < eps) {i : ι} (hη : 0 ≤ η i) (e : ℕ) :
@@ -518,14 +517,16 @@ theorem capu_intended_domain_two_constraint_witness :
   have htrig_ev : ∃ N : ℕ, ∀ e ≥ N, capuTriggered witnessQuadraticObj witnessMixedConstraint
       witnessHalvingStep (1, 1) capuDefaultZeta capuDefaultOmegaT capuDefaultEps
       witnessMixedEta e := by
-    have hev : ∀ᶠ k in atTop, capuDefaultOmegaT < LSeq (k + 1) / LSeq k :=
+    have hev_pos : ∀ᶠ k in atTop, 0 < LSeq k :=
+      (tendsto_order.1 hL_tend).1 0 (by norm_num)
+    have hev_rat : ∀ᶠ k in atTop, capuDefaultOmegaT < LSeq (k + 1) / LSeq k :=
       (tendsto_order.1 hratio).1 capuDefaultOmegaT (by rw [capuDefaultOmegaT_def]; norm_num)
-    obtain ⟨M, hM⟩ := eventually_atTop.1 hev
+    obtain ⟨M, hM⟩ := eventually_atTop.1 (hev_pos.and hev_rat)
     refine ⟨M + 1, fun e he ↦ ?_⟩
     obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le he
     have hkm : M ≤ M + k := Nat.le_add_right M k
     rw [show M + 1 + k = (M + k) + 1 by omega, capuTriggered_succ]
-    exact (hM (M + k) hkm).le
+    exact ⟨(hM (M + k) hkm).1, (hM (M + k) hkm).2.le⟩
   have htrig_inf : ∀ N : ℕ, ∃ e ≥ N, capuTriggered witnessQuadraticObj witnessMixedConstraint
       witnessHalvingStep (1, 1) capuDefaultZeta capuDefaultOmegaT capuDefaultEps
       witnessMixedEta e := by

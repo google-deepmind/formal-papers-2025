@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
   Adapted (AI-generated Lean 4 formalization) from: Xiangge Liu, Yong Lu, Caili Jia, Qiannan
   Zhou, Yue Cui, "Distance signless Laplacian spectral radius and tough graphs involving
-  minimun degree", arXiv:2504.07501, https://arxiv.org/abs/2504.07501v1. Public domain dedication
+  minimun degree", arXiv:2504.07501, https://arxiv.org/abs/2504.07501v2. Public domain dedication
   under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
   warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
   formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Order-Based Distance Signless Laplacian Spectral Bounds for Toughness (`arXiv:2504.07501`)
 
 Proves the order-based distance signless Laplacian spectral radius criteria for graph toughness in
-Section 4 of `arXiv:2504.07501v1`, establishing both the direct Wiener/edge-count deductions for
+Section 4 of `arXiv:2504.07501v2`, establishing both the direct Wiener/edge-count deductions for
 Enomoto's toughness parameter `HasTauPrimeGe` and the full unconditional `t`-toughness theorems
 (`IsTough`) as stated, together with non-complete intended-domain witnesses, all under standard
 Lean axioms.
@@ -41,7 +41,7 @@ Lean axioms.
   non-complete connected graph witnesses satisfying all hypotheses of the two spectral theorems.
 
 ## Source correspondence
-- `arXiv:2504.07501v1` (`lu.tex`, Theorem 1.3(a),(b), lines
+- `arXiv:2504.07501v2` (`lu.tex`, Theorem 1.3(a),(b), lines
   156–167, and Section 4 proofs, lines 1005–1038).
 
 ## Formalization Notes

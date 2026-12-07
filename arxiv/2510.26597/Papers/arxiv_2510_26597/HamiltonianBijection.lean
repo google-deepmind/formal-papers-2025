@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: El-Mehdi Mehiri, "Bijections Between
    Smirnov Words and Hamiltonian Cycles in Complete Multipartite Graphs", arXiv:2510.26597,
-   https://arxiv.org/abs/2510.26597v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2510.26597v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of Section 4 and Section 6 (`th:bij`, `cor:Hm`, `th:K-nonuniform`, Remark 1 for
 `K_{p,q,r}`, and `cor:directed`) of El-Mehdi Mehiri, *Bijections Between Smirnov Words and
-Hamiltonian Cycles in Complete Multipartite Graphs* (`arXiv:2510.26597v1`).
+Hamiltonian Cycles in Complete Multipartite Graphs* (`arXiv:2510.26597v2`).
 
 ## Main declarations
 
@@ -70,7 +70,7 @@ Hamiltonian Cycles in Complete Multipartite Graphs* (`arXiv:2510.26597v1`).
 
 ## Formalization Notes
 
-In `arXiv:2510.26597v1`, Corollary 1 (`eq:Hm`), Theorem 3 (`eq:H-nonuniform`), and Corollary 3
+In `arXiv:2510.26597v2`, Corollary 1 (`eq:Hm`), Theorem 3 (`eq:H-nonuniform`), and Corollary 3
 (`cor:directed`) omit the `N ≥ 3` condition (when `m ≥ 2` and `n_i ≥ 1`): for `K_{1,1}`
 (`m = 2, n = 1`), `S_2(1) = 2` while `H_2(1) = H^\rightarrow(1,1) = 0`, contradicting `1/2`
 and `1` given by those formulas (`cor_Hm_two_one_counterexample`,

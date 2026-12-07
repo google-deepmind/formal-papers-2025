@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bao Nguyen, Binh Nguyen, Duy Nguyen, Viet
-   Anh Nguyen, "Distributional Surgery for Language Model Activations", arXiv:2501.15758 (v1),
-   https://arxiv.org/abs/2501.15758v1. Original paper copyright (c) 2025 the author(s), licensed
+   Anh Nguyen, "Distributional Surgery for Language Model Activations", arXiv:2501.15758 (v2),
+   https://arxiv.org/abs/2501.15758v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import TauCeti.Analysis.Matrix.EuclideanLin
 This module formalizes the transformer residual-stream activation recursion, the headwise
 concatenation geometry, the single-layer pre-intervention invariance property, and the affine
 headwise intervention map with its Euclidean shift magnitude identity from
-`arXiv:2501.15758v1`. All results are proved under standard Lean axioms.
+`arXiv:2501.15758v2`. All results are proved under standard Lean axioms.
 
 ## Main declarations
 

@@ -30,25 +30,28 @@ stationarity-rate coefficient $\zeta_5$, from Zichong Ou, Dandan Wang, Zixuan Li
 
 From `single-column_SupplementaryMaterial.tex`
 (`arXiv:2511.02283v1`), proved under standard Lean axioms:
-- Section IV-A `\label{Lemma vk+1 - vk}` (eq. (29)) and Appendix A `\label{proof: lemma 1}`,
-  `\label{Vk term1}`–`\label{xi6-xi7}` (eqs. (46)–(52)): `lyapunovV_dpp2ReducedState_succ_sub_le`,
-  `lyapunovV_dpp2GenState_succ_sub_le`, `lyapunovV_dpp2GenState_noiseless_succ_le`.
-- Section IV-A `\label{theorem:nonconvex}` and `\label{def parameter}`–`\label{range alpha}`
-  (eqs. (23)–(27)): `lyapZeta5_pos`.
+- Section IV-A, Lemma 1, Eq. (29) (`single-column_SupplementaryMaterial.tex:442-454`), and
+  Appendix A, Eqs. (46)–(52) (`single-column_SupplementaryMaterial.tex:708-790`):
+  `lyapunovV_dpp2ReducedState_succ_sub_le`, `lyapunovV_dpp2GenState_succ_sub_le`,
+  `lyapunovV_dpp2GenState_noiseless_succ_le`.
+- Section IV-A, Theorem 1 and Eqs. (23)–(27)
+  (`single-column_SupplementaryMaterial.tex:420-436, 480-498`): `lyapZeta5_pos`.
 
 ## Formalization Notes
 
 - As established by `lemma1_unamended_counterexample` and
   `dpp2State_tau_eq_rho_divergence_counterexample` in `LyapunovDescent.lean`, the unamended
-  $\tau = \rho$ parameter regime (`\label{range c alpha gamma}`–`\label{range alpha}`) omits
-  $\frac{1}{2}\|\mathbf{s}^k\|_{\mathbf{G}^2\mathbf{K}}^2$ in `\label{Vk term1}`, replaces
+  $\tau = \rho$ parameter regime (Eqs. (24)–(27),
+  `single-column_SupplementaryMaterial.tex:431-436`) omits
+  $\frac{1}{2}\|\mathbf{s}^k\|_{\mathbf{G}^2\mathbf{K}}^2$ in Eq. (46)
+  (`single-column_SupplementaryMaterial.tex:708-722`), replaces
   $\underline{\lambda}_{\mathbf{G}} = \bar{\lambda}_{\mathbf{G}} / \kappa_{\mathbf{G}}$ by
   $\bar{\lambda}_{\mathbf{G}}$ in $\xi_3$, and writes $-\mathbf{J}\mathbf{w}^k$ for
-  $+\mathbf{J}\mathbf{w}^k$ in `\label{bar xk+1 - bar xk}`. Decoupling the dual stepsize
-  $\tau > 0$ from the augmented-Lagrangian penalty $\rho > 0$ along `dpp2GenState` with
-  $\bar{c}_\theta > \kappa_{\mathbf{G}}(1 + 4\gamma)$ restores positive dual damping $\xi_3 > 0$
-  and primal damping $\xi_1 > 0$, yielding `lyapunovV_dpp2GenState_succ_sub_le` and
-  `lyapunovV_dpp2GenState_noiseless_succ_le`.
+  $+\mathbf{J}\mathbf{w}^k$ in Eq. (42) (`single-column_SupplementaryMaterial.tex:686-689`).
+  Decoupling the dual stepsize $\tau > 0$ from the augmented-Lagrangian penalty $\rho > 0$ along
+  `dpp2GenState` with $\bar{c}_\theta > \kappa_{\mathbf{G}}(1 + 4\gamma)$ restores positive dual
+  damping $\xi_3 > 0$ and primal damping $\xi_1 > 0$, yielding `lyapunovV_dpp2GenState_succ_sub_le`
+  and `lyapunovV_dpp2GenState_noiseless_succ_le`.
 -/
 
 public section
@@ -1337,9 +1340,9 @@ theorem lyapZeta5_pos {xi1 xi2 xi6 xi7 gBar α : ℝ} (hgBar : 0 < gBar) (hα : 
 
 section OneStepDescent
 
-/-- **Repaired Lemma 1 (`\label{Lemma vk+1 - vk}`, reduced $\mathrm{DPP}^2$ trajectory)**:
-one-step primal-dual Lyapunov descent inequality for decoupled dual stepsize $0 < \tau \le \rho$
-and $\theta = \bar{c}_\theta \bar{g} \le 1$. -/
+/-- **Repaired Lemma 1 (Eq. (29), `single-column_SupplementaryMaterial.tex:442-454`, reduced
+$\mathrm{DPP}^2$ trajectory)**: one-step primal-dual Lyapunov descent inequality for decoupled dual
+stepsize $0 < \tau \le \rho$ and $\theta = \bar{c}_\theta \bar{g} \le 1$. -/
 theorem lyapunovV_dpp2ReducedState_succ_sub_le {N d : ℕ} [NeZero N] (hN : 2 ≤ N) (hd : 0 < d)
     {L : Matrix (Fin N × Fin d) (Fin N × Fin d) ℝ} (hL : IsConsensusLaplacian L)
     {M : Fin N → ℝ} {f : Fin N → EuclideanSpace ℝ (Fin d) → ℝ} (hf : IsSmoothLocalObjectives M f)
@@ -1408,9 +1411,9 @@ theorem lyapunovV_dpp2ReducedState_succ_sub_le {N d : ℕ} [NeZero N] (hN : 2 �
       lyapXi6_def, lyapXi7_apply, noiseWeightD1_apply, noiseWeightD2_apply]
     field_simp [hgBar_pos.ne', hα_pos.ne']; ring
 
-/-- **Repaired Lemma 1 (`\label{Lemma vk+1 - vk}`, generalized $\mathrm{DPP}^2$ trajectory)**:
-one-step Lyapunov descent inequality along `dpp2GenState` for every mixing sequence
-$\eta : \mathbb{N} \to \mathbb{R}$, via `dpp2GenState_proj_eq_dpp2ReducedState`. -/
+/-- **Repaired Lemma 1 (Eq. (29), `single-column_SupplementaryMaterial.tex:442-454`, generalized
+$\mathrm{DPP}^2$ trajectory)**: one-step Lyapunov descent inequality along `dpp2GenState` for every
+mixing sequence $\eta : \mathbb{N} \to \mathbb{R}$, via `dpp2GenState_proj_eq_dpp2ReducedState`. -/
 theorem lyapunovV_dpp2GenState_succ_sub_le {N d : ℕ} [NeZero N] (hN : 2 ≤ N) (hd : 0 < d)
     {L : Matrix (Fin N × Fin d) (Fin N × Fin d) ℝ} (hL : IsConsensusLaplacian L)
     {M : Fin N → ℝ} {f : Fin N → EuclideanSpace ℝ (Fin d) → ℝ} (hf : IsSmoothLocalObjectives M f)

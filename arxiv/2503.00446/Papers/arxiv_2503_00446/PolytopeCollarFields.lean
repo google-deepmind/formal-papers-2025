@@ -224,7 +224,7 @@ theorem affineSpan_faceSet_eq_faceAffine [Fintype F]
         ⟨GeomHPolytope.slack_nonneg_iff_mem_carrier.mp
           fun f ↦ (mem_faceAffine_iff.mp hz f (hall f)).symm.le, mem_faceAffine_iff.mp hz⟩)
 
-theorem slack_add {P : GeomHPolytope F n} (x v : Fin n → ℝ) (h : F) :
+private lemma slack_add {P : GeomHPolytope F n} (x v : Fin n → ℝ) (h : F) :
     P.slack (x + v) h = P.slack x h - P.normal h ⬝ᵥ v := by
   simp [GeomHPolytope.slack_apply, dotProduct_add]; ring
 

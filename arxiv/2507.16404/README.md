@@ -1,6 +1,8 @@
-# Analysis of Travelling-Wave Equations in Sorption Processes (`arXiv:2507.16404v1`)
+# Analysis of Travelling-Wave Equations in Sorption Processes (`arXiv:2507.16404v3`)
 
-Lean 4 formalization of the analytical model, travelling-wave reduction, leading-order equilibrium classification, slow-fast decomposition, and heteroclinic travelling-wave existence results from J. Anglada Lloveras, M. Aguareles, and E. Barrabés, *Analysis of travelling-wave equations in sorption processes* (`arXiv:2507.16404v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the analytical model, travelling-wave reduction, leading-order equilibrium classification, slow-fast decomposition, and heteroclinic travelling-wave existence results from J. Anglada Lloveras, M. Aguareles, and E. Barrabés, *Analysis of travelling-wave equations in sorption processes* (`arXiv:2507.16404v3`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
@@ -15,14 +17,14 @@ Lean 4 formalization of the analytical model, travelling-wave reduction, leading
 - **Title**: *Analysis of travelling wave equations in sorption processes*
 - **Author(s)**: J. Anglada Lloveras, M. Aguareles, E. Barrabés
 - **Copyright**: Copyright © 2026 J. Anglada Lloveras, M. Aguareles, E. Barrabés (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.16404 (`arXiv:2507.16404v1`); arXiv math-ph (2026)
+- **Source**: https://arxiv.org/abs/2507.16404 (`arXiv:2507.16404v3`); arXiv math-ph (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All analytical results in Sections 2–5 of `main.tex` (`arXiv:2507.16404v1`) are formalized under standard Lean axioms:
+All analytical results in Sections 2–5 of `main.tex` (`arXiv:2507.16404v3`) are formalized under standard Lean axioms:
 
 - **Sorption kinetics, Sips isotherm, and non-dimensionalization (Section 2)**: dimensional mass-action kinetics (Eqs. (1), (4b)), steady-state equivalence with the Sips isotherm (Eq. (2)), dimensionless groups (`Da`, `Pe⁻¹`, `α`), exact equivalence between the dimensional and non-dimensional PDE and Danckwerts boundary-value systems (Systems (4), (5)), and parameter bounds for the laboratory toluene experiment (Eqs. (6), (7)).
 - **Travelling-wave reduction and Rankine–Hugoniot velocity (Section 3)**: travelling-wave similarity reduction (System (9)), upstream/downstream equilibrium relations (Eqs. (10), (12)) including downstream clean-fluid/fresh-adsorbent equivalence, front speed `v = 1 / (q_e + Da)` (Eq. (13)) and dimensional bound `v_dim < u_in`, conservation invariant eliminating `G` (Eq. (14)), and equivalence with the second-order ODE (Eq. (15a)).

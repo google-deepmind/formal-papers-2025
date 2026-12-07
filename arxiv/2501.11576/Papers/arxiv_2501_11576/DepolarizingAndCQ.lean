@@ -41,32 +41,32 @@ studied in Section IV of `arXiv:2501.11576v1`:
 
 ## Main declarations
 
-- `Papers.«arxiv-2501.11576».depolarizingChannel`,
-  `Papers.«arxiv-2501.11576».depolarizingChannel_apply`,
-  `Papers.«arxiv-2501.11576».depolarizingChannel_apply_of_trace_eq_one`,
-  `Papers.«arxiv-2501.11576».depolarizingChannel_apply_density`,
-  `Papers.«arxiv-2501.11576».depolarizingChannel_posDef`.
-- `Papers.«arxiv-2501.11576».depolarizingCapFormula`,
-  `Papers.«arxiv-2501.11576».depolarizingCapFormula_def`,
-  `Papers.«arxiv-2501.11576».depolarizingCapFormula_zero`,
-  `Papers.«arxiv-2501.11576».depolarizingCapFormula_one`,
-  `Papers.«arxiv-2501.11576».entropy2_depolarizingChannel_pureState`,
-  `Papers.«arxiv-2501.11576».holevoChi_depolarizingChannel`,
-  `Papers.«arxiv-2501.11576».holevoChi_depolarizingChannel_zero`,
-  `Papers.«arxiv-2501.11576».holevoChi_depolarizingChannel_one`.
-- `Papers.«arxiv-2501.11576».cqChannel`,
-  `Papers.«arxiv-2501.11576».cqChannel_apply`,
-  `Papers.«arxiv-2501.11576».cqChannel_stdBasis_diag`,
-  `Papers.«arxiv-2501.11576».holevoChi_cqChannel_eq`,
-  `Papers.«arxiv-2501.11576».entropy2_convex_comb_pureState`,
-  `Papers.«arxiv-2501.11576».antitoneOn_binEntropy2_Icc_half_one`,
-  `Papers.«arxiv-2501.11576».holevoChi_binaryPureCQChannel`.
+- `Papers.arxiv_2501_11576.depolarizingChannel`,
+  `Papers.arxiv_2501_11576.depolarizingChannel_apply`,
+  `Papers.arxiv_2501_11576.depolarizingChannel_apply_of_trace_eq_one`,
+  `Papers.arxiv_2501_11576.depolarizingChannel_apply_density`,
+  `Papers.arxiv_2501_11576.depolarizingChannel_posDef`.
+- `Papers.arxiv_2501_11576.depolarizingCapFormula`,
+  `Papers.arxiv_2501_11576.depolarizingCapFormula_def`,
+  `Papers.arxiv_2501_11576.depolarizingCapFormula_zero`,
+  `Papers.arxiv_2501_11576.depolarizingCapFormula_one`,
+  `Papers.arxiv_2501_11576.entropy2_depolarizingChannel_pureState`,
+  `Papers.arxiv_2501_11576.holevoChi_depolarizingChannel`,
+  `Papers.arxiv_2501_11576.holevoChi_depolarizingChannel_zero`,
+  `Papers.arxiv_2501_11576.holevoChi_depolarizingChannel_one`.
+- `Papers.arxiv_2501_11576.cqChannel`,
+  `Papers.arxiv_2501_11576.cqChannel_apply`,
+  `Papers.arxiv_2501_11576.cqChannel_stdBasis_diag`,
+  `Papers.arxiv_2501_11576.holevoChi_cqChannel_eq`,
+  `Papers.arxiv_2501_11576.entropy2_convex_comb_pureState`,
+  `Papers.arxiv_2501_11576.antitoneOn_binEntropy2_Icc_half_one`,
+  `Papers.arxiv_2501_11576.holevoChi_binaryPureCQChannel`.
 
 ## Source correspondence
 
 - `arxiv_v1.tex` (`arXiv:2501.11576v1`), Section IV:
-  - Depolarizing channel $\mathcal{D}_\lambda^{(d)}$ and King's formula `\label{Eq:holevocap_depo}`
-    (lines 287–292): `depolarizingChannel`, `depolarizingCapFormula`,
+  - Depolarizing channel $\mathcal{D}_\lambda^{(d)}$ and King's formula (Eq. (9),
+    lines 287–292): `depolarizingChannel`, `depolarizingCapFormula`,
     `holevoChi_depolarizingChannel`.
   - Classical-quantum channels and binary pure-state Holevo capacity formula
     $h_2((1 + \epsilon) / 2)$ (lines 319–322): `cqChannel`, `holevoChi_cqChannel_eq`,
@@ -74,7 +74,7 @@ studied in Section IV of `arXiv:2501.11576v1`:
 
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_11576
 
@@ -102,10 +102,12 @@ private lemma map_real_smul {n k : Type*} [Fintype n] [Fintype k]
   rw [← algebraMap_smul ℂ r x, map_smul, algebraMap_smul]
 
 private lemma toDensityMatrix_eq_pureState {n : Type*} [Fintype n] (ψ : PureStateSphere n) :
-    ψ.toDensityMatrix = CStarMatrix.pureState (WithLp.ofLp ψ.1) := rfl
+    ψ.toDensityMatrix = CStarMatrix.pureState (WithLp.ofLp ψ.1) :=
+  PureStateSphere.toDensityMatrix_def ψ
 
 private lemma basis_val_eq {n : Type*} [Fintype n] [DecidableEq n] (i : n) :
-    (PureStateSphere.basis n i).1 = EuclideanSpace.single i 1 := rfl
+    (PureStateSphere.basis n i).1 = EuclideanSpace.single i 1 :=
+  PureStateSphere.basis_val n i
 
 /-! ### 1. $d$-Dimensional Depolarizing Channel and King's Formula (`Eq:holevocap_depo`) -/
 
@@ -143,7 +145,7 @@ def depolarizingChannel (n : Type*) [Fintype n] [DecidableEq n] [Nonempty n]
     depolarizingChannel n lam hlam0 hlam1 X =
       ((1 - lam : ℝ) : ℂ) • X +
         ((lam : ℝ) : ℂ) • (CStarMatrix.trace X •
-          ((Fintype.card n : ℝ)⁻¹ • (1 : CStarMatrix n n ℂ))) := rfl
+          ((Fintype.card n : ℝ)⁻¹ • (1 : CStarMatrix n n ℂ))) := by rfl
 
 /-- On any matrix `X` of trace `1`, the depolarizing channel acts by
 $\mathcal{D}_\lambda^{(d)}(X) = (1 - \lambda) X + (\lambda / d) I_d$. -/
@@ -216,7 +218,7 @@ theorem depolarizingCapFormula_def (d : ℕ) (lam : ℝ) :
     depolarizingCapFormula d lam =
       Real.logb 2 d +
         (-Real.negMulLog (1 - lam + lam / d) - Real.negMulLog (lam / d) * (d - 1)) /
-          Real.log 2 := rfl
+          Real.log 2 := by rfl
 
 /-- At $\lambda = 0$ (noiseless channel), `depolarizingCapFormula d 0` equals $\log_2 d$. -/
 @[simp] theorem depolarizingCapFormula_zero (d : ℕ) :
@@ -991,10 +993,10 @@ theorem holevoChi_binaryPureCQChannel {k : Type*} [Fintype k] [DecidableEq k]
     calc ε ≤ ‖φ₀.1‖ * ‖φ₁.1‖ := norm_inner_le_norm φ₀.1 φ₁.1
       _ = 1 := by simp
   have hent0 : entropy2 (σ 0) = 0 := by
-    rw [hσ0]
+    rw [hσ0, PureStateSphere.toDensityMatrix_def]
     exact entropy2_pureState (pureStateSphere_sum_mul_star φ₀)
   have hent1 : entropy2 (σ 1) = 0 := by
-    rw [hσ1]
+    rw [hσ1, PureStateSphere.toDensityMatrix_def]
     exact entropy2_pureState (pureStateSphere_sum_mul_star φ₁)
   rw [holevoChi_cqChannel_eq]
   refine le_antisymm ?_ ?_

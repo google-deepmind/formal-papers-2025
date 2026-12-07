@@ -48,9 +48,10 @@ vertex-dissipation sufficiency proofs.
   `Papers.arxiv_2512_11256.PolyhedralEpigraphTemplate.pwaCLF_exists_min`: epigraph equivalence,
   convexity, domain boundedness, radial unboundedness, lower semicontinuity, and minimizer
   existence for $M_z$.
-- `Papers.arxiv_2512_11256.PolyhedralEpigraphTemplate.pwaCLF_vertex_eq`,
-  `Papers.arxiv_2512_11256.PolyhedralEpigraphTemplate.facet_caratheodory`: derived vertex
-  heights and active-facet Carathéodory representation from combinatorial lower-facet incidence.
+- `Papers.arxiv_2512_11256.lowerFacet_hull_of_minkowski_weyl`,
+  `Papers.arxiv_2512_11256.PolyhedralEpigraphTemplate.pwaCLF_vertex_eq`,
+  `Papers.arxiv_2512_11256.PolyhedralEpigraphTemplate.facet_caratheodory`: lower-facet convex-hull
+  derivation from Minkowski–Weyl, vertex heights, and active-facet Carathéodory representation.
 - `Papers.arxiv_2512_11256.linfErrorBall`, `Papers.arxiv_2512_11256.disturbanceInflation`,
   `Papers.arxiv_2512_11256.facetDiameter`, `Papers.arxiv_2512_11256.starRadius`,
   `Papers.arxiv_2512_11256.starRadiusL2`: $\ell_\infty$ error balls, disturbance inflation,
@@ -59,9 +60,10 @@ vertex-dissipation sufficiency proofs.
 ## Source correspondence
 
 In `CLF.tex` (`arXiv:2512.11256v2`, Section 3.1):
-- `\label{eq::ccond}`: `polyhedralEpigraph`, `PolyhedralEpigraphTemplate`,
-  `PolyhedralEpigraphTemplate.pwaCLF_vertex_eq`, `PolyhedralEpigraphTemplate.facet_caratheodory`.
-- `\label{eq::Mz}`: `pwaDomain`, `pwaCLF`, `mem_polyhedralEpigraph_iff_pwaCLF_le`,
+- Eq. (11): `polyhedralEpigraph`, `PolyhedralEpigraphTemplate`,
+  `lowerFacet_hull_of_minkowski_weyl`, `PolyhedralEpigraphTemplate.pwaCLF_vertex_eq`,
+  `PolyhedralEpigraphTemplate.facet_caratheodory`.
+- Eq. (14): `pwaDomain`, `pwaCLF`, `mem_polyhedralEpigraph_iff_pwaCLF_le`,
   `pwaCLF_convex`, `pwaCLF_radiallyUnbounded`, `pwaCLF_lowerSemicontinuous`,
   `PolyhedralEpigraphTemplate.pwaCLF_exists_min`.
 - Neighborhood error sets and star-radii: `linfErrorBall`, `disturbanceInflation`,
@@ -415,6 +417,90 @@ theorem PolyhedralEpigraphTemplate.vertex_mem_domain {n_x f_1 f_2 v e : ℕ} [Ne
   refine ⟨(mem_polyhedralEpigraph_iff.mp hmem).1, ?_⟩
   rwa [← mem_polyhedralEpigraph_iff_pwaCLF_le T.h₂_neg z (T.vertex z i, dotProduct (T.s i) z)]
 
+/-- Derivation of the lower-facet convex-hull representation solely from the Minkowski–Weyl
+vertex representation (`minkowski_weyl`) and `h₂ < 0`: any point on the $k$-th lower facet of
+$\mathcal{P}(z)$ lies in the convex hull of the lifted vertices active on the $k$-th hyperplane
+at $z$. -/
+theorem lowerFacet_hull_of_minkowski_weyl {n_x f_1 f_2 v : ℕ}
+    {G₁ : Matrix (Fin f_1) (Fin n_x) ℝ} {G₂ : Matrix (Fin f_2) (Fin n_x) ℝ}
+    {h₂ : Fin f_2 → ℝ} (hh₂ : ∀ i, h₂ i < 0)
+    {V : Fin v → Matrix (Fin n_x) (Fin (f_1 + f_2)) ℝ}
+    {s : Fin v → (Fin (f_1 + f_2) → ℝ)} {z : Fin (f_1 + f_2) → ℝ}
+    (hmw : polyhedralEpigraph G₁ G₂ h₂ z =
+      {p | ∃ (q : (Fin n_x → ℝ) × ℝ) (t : ℝ), 0 ≤ t ∧ p = (q.1, q.2 + t) ∧
+        q ∈ convexHull ℝ (Set.range fun i : Fin v ↦ (V i *ᵥ z, dotProduct (s i) z))})
+    (k : Fin f_2) (p : (Fin n_x → ℝ) × ℝ)
+    (hp : p ∈ polyhedralEpigraph G₁ G₂ h₂ z)
+    (hact : (G₂ *ᵥ p.1) k + h₂ k * p.2 = z (Fin.natAdd f_1 k)) :
+    p ∈ convexHull ℝ
+      ((fun i : Fin v ↦ (V i *ᵥ z, dotProduct (s i) z)) ''
+        {i : Fin v |
+          (G₂ *ᵥ (V i *ᵥ z)) k + h₂ k * dotProduct (s i) z = z (Fin.natAdd f_1 k)}) := by
+  have hp_mw := hp
+  rw [hmw] at hp_mw
+  rcases hp_mw with ⟨q, t, ht_nn, hp_eq, hq⟩
+  obtain ⟨ι, _, z', w, hz'_sub, _, hw_pos, hw_sum, hw_comb⟩ :=
+    eq_pos_convex_span_of_mem_convexHull (𝕜 := ℝ) hq
+  choose idx hidx_eq using (fun m : ι ↦ hz'_sub ⟨m, rfl⟩ :
+    ∀ m : ι, ∃ i : Fin v, (V i *ᵥ z, dotProduct (s i) z) = z' m)
+  let φ : ((Fin n_x → ℝ) × ℝ) → ℝ := fun u ↦ (G₂ *ᵥ u.1) k + h₂ k * u.2
+  have hφ_vert :
+      ∀ i : Fin v, φ (V i *ᵥ z, dotProduct (s i) z) ≤ z (Fin.natAdd f_1 k) := fun i ↦ by
+    have hi_epi : (V i *ᵥ z, dotProduct (s i) z) ∈ polyhedralEpigraph G₁ G₂ h₂ z := by
+      rw [hmw]
+      exact ⟨(V i *ᵥ z, dotProduct (s i) z), 0, le_rfl, by simp,
+        subset_convexHull ℝ _ ⟨i, rfl⟩⟩
+    exact (mem_polyhedralEpigraph_iff.mp hi_epi).2 k
+  have hφ_q : φ q = ∑ m : ι, w m * φ (z' m) := by
+    have hq_fst : q.1 = ∑ m : ι, w m • (z' m).1 := by
+      simp only [← hw_comb, Prod.fst_sum, Prod.smul_fst]
+    have hq_snd : q.2 = ∑ m : ι, w m * (z' m).2 := by
+      simp only [← hw_comb, Prod.snd_sum, Prod.smul_snd, smul_eq_mul]
+    have hG₂_q : (G₂ *ᵥ q.1) k = ∑ m : ι, w m * (G₂ *ᵥ (z' m).1) k := by
+      rw [hq_fst, Matrix.mulVec_sum, Finset.sum_apply]
+      exact Finset.sum_congr rfl fun m _ ↦ by rw [Matrix.mulVec_smul, Pi.smul_apply, smul_eq_mul]
+    simp only [φ, hG₂_q, hq_snd, Finset.mul_sum, ← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun m _ ↦ by ring
+  have hφ_p : φ p = φ q + h₂ k * t := by
+    rw [hp_eq]; simp only [φ]; ring
+  have hsum_le : ∑ m : ι, w m * φ (z' m) ≤ z (Fin.natAdd f_1 k) := by
+    calc ∑ m : ι, w m * φ (z' m)
+        ≤ ∑ m : ι, w m * z (Fin.natAdd f_1 k) := by
+          refine Finset.sum_le_sum fun m _ ↦ ?_
+          refine mul_le_mul_of_nonneg_left ?_ (le_of_lt (hw_pos m))
+          rw [← hidx_eq m]; exact hφ_vert (idx m)
+      _ = z (Fin.natAdd f_1 k) := by rw [← Finset.sum_mul, hw_sum, one_mul]
+  have hht_nonpos : h₂ k * t ≤ 0 := mul_nonpos_of_nonpos_of_nonneg (le_of_lt (hh₂ k)) ht_nn
+  have hact_φ : φ p = z (Fin.natAdd f_1 k) := hact
+  have ht_zero : t = 0 := by
+    have hht0 : h₂ k * t = 0 := by linarith [hφ_p, hφ_q, hsum_le, hact_φ]
+    exact (mul_eq_zero.mp hht0).resolve_left (ne_of_lt (hh₂ k))
+  have hpq : p = q := by rw [hp_eq, ht_zero, add_zero]
+  have hgap_zero : ∑ m : ι, w m * (z (Fin.natAdd f_1 k) - φ (z' m)) = 0 := by
+    have h1 : ∑ m : ι, w m * (z (Fin.natAdd f_1 k) - φ (z' m)) =
+        z (Fin.natAdd f_1 k) - ∑ m : ι, w m * φ (z' m) := by
+      simp_rw [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hw_sum, one_mul]
+    linarith [h1, hφ_p, hφ_q, ht_zero, hact_φ]
+  have hterm_zero : ∀ m : ι, w m * (z (Fin.natAdd f_1 k) - φ (z' m)) = 0 := by
+    intro m
+    refine (Finset.sum_eq_zero_iff_of_nonneg fun a _ ↦ ?_).mp hgap_zero m (Finset.mem_univ m)
+    refine mul_nonneg (le_of_lt (hw_pos a)) (sub_nonneg.mpr ?_)
+    rw [← hidx_eq a]; exact hφ_vert (idx a)
+  have hm_act : ∀ m : ι, z' m ∈
+      (fun i : Fin v ↦ (V i *ᵥ z, dotProduct (s i) z)) ''
+        {i : Fin v |
+          (G₂ *ᵥ (V i *ᵥ z)) k + h₂ k * dotProduct (s i) z = z (Fin.natAdd f_1 k)} := by
+    intro m
+    have hz'm : φ (z' m) = z (Fin.natAdd f_1 k) := by
+      have h0 := (mul_eq_zero.mp (hterm_zero m)).resolve_left (ne_of_gt (hw_pos m))
+      linarith
+    refine ⟨idx m, ?_, hidx_eq m⟩
+    change φ (V (idx m) *ᵥ z, dotProduct (s (idx m)) z) = z (Fin.natAdd f_1 k)
+    rw [show (V (idx m) *ᵥ z, dotProduct (s (idx m)) z) = z' m from hidx_eq m]; exact hz'm
+  rw [hpq, ← hw_comb]
+  exact (convex_convexHull ℝ _).sum_mem (fun m _ ↦ le_of_lt (hw_pos m)) hw_sum
+    (fun m _ ↦ subset_convexHull ℝ _ (hm_act m))
+
 /-- Under $E z \le 0$, $M_z(v_i(z)) = s_i^\top z$. -/
 theorem PolyhedralEpigraphTemplate.pwaCLF_vertex_eq {n_x f_1 f_2 v e : ℕ} [NeZero f_2]
     (T : PolyhedralEpigraphTemplate n_x f_1 f_2 v e) {z : Fin (f_1 + f_2) → ℝ}
@@ -549,7 +635,7 @@ theorem PolyhedralEpigraphTemplate.facet_caratheodory {n_x f_1 f_2 v e : ℕ} [N
     fun a b hab ↦ T.facetVerts_nbr k (idx a) (idx b) (h_in_facet a) (h_in_facet b) hab⟩
 
 /-- Under $E z \le 0$, $\mathrm{dom}(M_z) = \mathrm{cvx}(V_1 z, \ldots, V_{\nv} z)$
-(`\label{cor::DesignProblem}` item 2). -/
+(Corollary 1 item 2). -/
 theorem PolyhedralEpigraphTemplate.domain_eq_convexHull {n_x f_1 f_2 v e : ℕ} [NeZero f_2]
     (T : PolyhedralEpigraphTemplate n_x f_1 f_2 v e) {z : Fin (f_1 + f_2) → ℝ}
     (hz : ∀ r, (T.E *ᵥ z) r ≤ 0) :
@@ -588,7 +674,7 @@ theorem PolyhedralEpigraphTemplate.pwaCLF_exists_min {n_x f_1 f_2 v e : ℕ}
 /-! ### Neighborhood Error Sets and Facet / Star Radii -/
 
 /-- $\ell_\infty$-ball error set $\mathcal{E}_i^\infty(r) = \{\epsilon \mid \|\epsilon\| \le r\}$
-matching Assumption 1 and `eq::DESIGN_PROBLEM`. -/
+matching Assumption 1 and Eq. (18). -/
 def linfErrorBall {n_x : ℕ} (r : ℝ) : Set (Fin n_x → ℝ) := {ε | ‖ε‖ ≤ r}
 
 theorem mem_linfErrorBall_iff {n_x : ℕ} {r : ℝ} {ε : Fin n_x → ℝ} :
@@ -606,7 +692,7 @@ theorem mem_disturbanceInflation_iff {n_x : ℕ} {r : ℝ} {𝕎 : Set (Fin n_x 
 
 /-- Facet-diameter bound for neighborhood $\mathcal{N}_i$ at vertex $i$:
 $\max_{a, b \in \{i\} \cup \mathcal{N}_i} \|((V_a - V_b)z, u_a - u_b)\|$. -/
-noncomputable def facetDiameter {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2]
+@[expose] noncomputable def facetDiameter {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2]
     (T : PolyhedralEpigraphTemplate n_x f_1 f_2 v e)
     (z : Fin (f_1 + f_2) → ℝ) (u : Fin v → (Fin n_u → ℝ)) (i : Fin v) : ℝ :=
   Finset.sup' (insert i (T.facetNbr i)) (Finset.insert_nonempty i _) fun a ↦
@@ -619,8 +705,8 @@ theorem facetDiameter_def {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2]
     facetDiameter T z u i =
       Finset.sup' (insert i (T.facetNbr i)) (Finset.insert_nonempty i _) fun a ↦
         Finset.sup' (insert i (T.facetNbr i)) (Finset.insert_nonempty i _) fun b ↦
-          ‖(T.vertex z a - T.vertex z b, u a - u b)‖ := by
-  unfold facetDiameter; rfl
+          ‖(T.vertex z a - T.vertex z b, u a - u b)‖ :=
+  rfl
 
 /-- Star-radius $\max_{j \in \mathcal{N}_i} \|((V_i - V_j)z, u_i - u_j)\|$ around vertex $i$. -/
 noncomputable def starRadius {n_x n_u f_1 f_2 v e : ℕ} [NeZero f_2]

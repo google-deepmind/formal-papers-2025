@@ -13,9 +13,9 @@ module
 public import PaperLib.AlgebraicTopology.ToricTopology.PolytopeCorners
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Papers.arxiv_2503_00446.FacetCollarDefs
-public import Papers.arxiv_2503_00446.PolytopeCollarFields
 public import Papers.arxiv_2503_00446.PolytopeCollars
 
+import Papers.arxiv_2503_00446.PolytopeCollarFields
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
@@ -515,7 +515,8 @@ theorem exists_gaifullinCollarData {F : Type*} [Fintype F] {n : ℕ}
     have hsy :
         P.slack y f = P.slack (ψ f y).1 f - (ψ f y).2 * (P.normal f ⬝ᵥ e {f} f (ψ f y).1) := by
       conv_lhs => rw [← hy_eq, hφ_eq f (ψ f y).1 (ψ f y).2]
-      rw [slack_add, dotProduct_smul, smul_eq_mul]
+      rw [GeomHPolytope.slack_apply, dotProduct_add, ← sub_sub, ← GeomHPolytope.slack_apply,
+        dotProduct_smul, smul_eq_mul]
     rw [hdot, hsl0] at hsy
     linarith
   have hslack_fst : ∀ f g y, y ∈ P.carrier → P.slack y f < δ₀ → P.slack y g < δ₀ →
@@ -547,7 +548,8 @@ theorem exists_gaifullinCollarData {F : Type*} [Fintype F] {n : ℕ}
             (norm_nonneg _) (by positivity)
     have hsy_g : P.slack y g =
         P.slack (ψ f y).1 g - (ψ f y).2 * (P.normal g ⬝ᵥ e {f} f (ψ f y).1) := by
-      conv_lhs => rw [hy_eq, slack_add, dotProduct_smul, smul_eq_mul]
+      conv_lhs => rw [hy_eq, GeomHPolytope.slack_apply, dotProduct_add, ← sub_sub,
+        ← GeomHPolytope.slack_apply, dotProduct_smul, smul_eq_mul]
     have hsl_x_g : P.slack (ψ f y).1 g < η {f} := by
       have ht_nn : 0 ≤ (ψ f y).2 := ht_ico.1
       have ht_lt : (ψ f y).2 < δ₀ := hts ▸ hf_lt

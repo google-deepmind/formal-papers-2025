@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yahya Sattar, Sunmook Choi, Yassir Jedra,
    Maryam Fazel, Sarah Dean, "Sub-optimality of the Separation Principle for Quadratic Control
-   from Bilinear Observations", arXiv:2504.11555, https://arxiv.org/abs/2504.11555. Original
+   from Bilinear Observations", arXiv:2504.11555v2, https://arxiv.org/abs/2504.11555. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,33 +38,33 @@ realization infrastructure for finite-horizon linear dynamical systems with bili
 
 ## Main declarations
 
-- `Papers.«arxiv-2504.11555».measurable_extendInfoHistory`,
-  `Papers.«arxiv-2504.11555».exists_measurable_ldsboStep_factor`,
-  `Papers.«arxiv-2504.11555».measurable_ldsboHistory`,
-  `Papers.«arxiv-2504.11555».measurable_ldsboState`,
-  `Papers.«arxiv-2504.11555».measurable_ldsboControl`,
-  `Papers.«arxiv-2504.11555».measurable_ldsboOutput`,
-  `Papers.«arxiv-2504.11555».measurable_finiteHorizonQuadraticCost`,
-  `Papers.«arxiv-2504.11555».measurable_bilinearKalmanCov`,
-  `Papers.«arxiv-2504.11555».measurable_bilinearKalmanState`.
-- `Papers.«arxiv-2504.11555».measurable_extendFinSeqZero`,
-  `Papers.«arxiv-2504.11555».bilinearKalmanCov_congr_lt`,
-  `Papers.«arxiv-2504.11555».bilinearKalmanState_congr_lt`,
-  `Papers.«arxiv-2504.11555».bilinearKalmanCov_extendFinSeqZero_ldsboHistory`,
-  `Papers.«arxiv-2504.11555».bilinearKalmanState_extendFinSeqZero_ldsboHistory`.
-- `Papers.«arxiv-2504.11555».IsGaussianLDSBORealization`,
-  `Papers.«arxiv-2504.11555».CanonicalGaussianShockSpace`,
-  `Papers.«arxiv-2504.11555».canonicalGaussianShockMeasure`,
-  `Papers.«arxiv-2504.11555».isGaussianLDSBORealization_canonical`.
+- `Papers.arxiv_2504_11555.measurable_extendInfoHistory`,
+  `Papers.arxiv_2504_11555.exists_measurable_ldsboStep_factor`,
+  `Papers.arxiv_2504_11555.measurable_ldsboHistory`,
+  `Papers.arxiv_2504_11555.measurable_ldsboState`,
+  `Papers.arxiv_2504_11555.measurable_ldsboControl`,
+  `Papers.arxiv_2504_11555.measurable_ldsboOutput`,
+  `Papers.arxiv_2504_11555.measurable_finiteHorizonQuadraticCost`,
+  `Papers.arxiv_2504_11555.measurable_bilinearKalmanCov`,
+  `Papers.arxiv_2504_11555.measurable_bilinearKalmanState`.
+- `Papers.arxiv_2504_11555.measurable_extendFinSeqZero`,
+  `Papers.arxiv_2504_11555.bilinearKalmanCov_congr_lt`,
+  `Papers.arxiv_2504_11555.bilinearKalmanState_congr_lt`,
+  `Papers.arxiv_2504_11555.bilinearKalmanCov_extendFinSeqZero_ldsboHistory`,
+  `Papers.arxiv_2504_11555.bilinearKalmanState_extendFinSeqZero_ldsboHistory`.
+- `Papers.arxiv_2504_11555.IsGaussianLDSBORealization`,
+  `Papers.arxiv_2504_11555.CanonicalGaussianShockSpace`,
+  `Papers.arxiv_2504_11555.canonicalGaussianShockMeasure`,
+  `Papers.arxiv_2504_11555.isGaussianLDSBORealization_canonical`.
 
 ## Source correspondence
 
-Formalized from `newfile.tex` (`arXiv:2504.11555`):
-- `\label{assump noise, initial, cost}` (i)–(ii), `\label{def:admissible policy}`:
+Formalized from `newfile.tex` (`arXiv:2504.11555v2`):
+- Assumption 1(i)–(ii) (`newfile.tex:1261-1262`), Definition 1 (`newfile.tex:1265-1267`):
   `IsGaussianLDSBORealization`, `CanonicalGaussianShockSpace`, `canonicalGaussianShockMeasure`,
   `isGaussianLDSBORealization_canonical`.
-- `\label{def:Kalman Filtering}` & `\label{lemma:optimality of KF}` (prefix invariance & causal
-  measurability): `exists_measurable_ldsboStep_factor`, `measurable_bilinearKalmanCov`,
+- Sec. 2.2 & Lemma 1 (`newfile.tex:1272-1298`, prefix invariance & causal measurability):
+  `exists_measurable_ldsboStep_factor`, `measurable_bilinearKalmanCov`,
   `measurable_bilinearKalmanState`, `bilinearKalmanCov_extendFinSeqZero_ldsboHistory`,
   `bilinearKalmanState_extendFinSeqZero_ldsboHistory`.
 -/
@@ -508,7 +508,7 @@ lemma isGaussianLDSBORealization_def.{u} {m n : Type u} {Ω : Type*} [Fintype n]
           P x₀ w z) := by rfl
 
 /-- Characterization of `IsGaussianLDSBORealization`. -/
-@[simp, grind =]
+@[grind =]
 lemma isGaussianLDSBORealization_iff.{u} {m n : Type u} {Ω : Type*} [Fintype n] [Fintype m]
     [DecidableEq n] [DecidableEq m] [MeasurableSpace Ω]
     (xhat₀ : n → ℝ) (cov₀ covW : Matrix n n ℝ) (covZ : Matrix m m ℝ)

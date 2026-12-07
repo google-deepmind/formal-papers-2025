@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthias Beck, Emily Clader, "Musical
-   Chords by the Numbers", arXiv:2505.13411 (v1), https://arxiv.org/abs/2505.13411v1. Original
+   Chords by the Numbers", arXiv:2505.13411 (v2), https://arxiv.org/abs/2505.13411v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,7 +13,7 @@ module
 public import Papers.arxiv_2505_13411.Scales
 
 /-!
-# Triad Symmetric Harmonicities and Competition Rankings (`arXiv:2505.13411v1`)
+# Triad Symmetric Harmonicities and Competition Rankings (`arXiv:2505.13411v2`)
 
 Formalizes the 12 canonical equivalence-class representatives of normalized triads in `T_0`,
 standard competition ranking (`competitionRank` and `competitionRankList`), the symmetric

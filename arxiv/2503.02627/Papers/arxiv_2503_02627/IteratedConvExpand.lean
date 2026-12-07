@@ -54,7 +54,7 @@ fluctuations of smooth linear statistics of independently perturbed lattices*, `
 ## Source correspondence
 
 - `main.tex`:
-  - `\label{sec:clt_l2}`, `\label{sec_alpha_1}`: `iteratedConv_dilate_zero`,
+  - Section 3.2.1, Section 4.1: `iteratedConv_dilate_zero`,
     `iteratedConv_conj_fourierPaperReal_eq`, `iteratedConv_schwartz_zero`,
     `iteratedConv_mul_sub_one_expand`, `iteratedConv_schwartz_mul_sub_one_expand`,
     `integral_norm_iteratedConv_le`, `norm_iteratedConv_le_sup_mul_prod_integral`,
@@ -671,8 +671,8 @@ theorem iteratedConv_mul_sub_one_expand {d n : ℕ} (hn : 1 ≤ n)
   iteratedConv_mul_sub_one_expand_apply hn hg_int hg_bdd hψ_meas hψ_bdd 0
 
 /-- Combined dilation, $\varphi_r = 1 + (\varphi_r - 1)$ subset expansion, and Fourier evaluation
-at $0$ for Schwartz functions $h_0, \dots, h_{n-1}$ ($n \ge 1$, $r > 0$), matching equation
-`\eqref{eq_kappa_m_Tr_non_asymp}` before partition summation. -/
+at $0$ for Schwartz functions $h_0, \dots, h_{n-1}$ ($n \ge 1$, $r > 0$), matching
+Eq. (17) before partition summation. -/
 theorem iteratedConv_schwartz_mul_sub_one_expand {d n : ℕ} (hn : 1 ≤ n) {r : ℝ} (hr : 0 < r)
     (h : Fin n → 𝓢(EuclideanSpace ℝ (Fin d), ℝ))
     {φ : EuclideanSpace ℝ (Fin d) → ℂ}

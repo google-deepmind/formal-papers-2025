@@ -15,68 +15,81 @@ public import Papers.arxiv_2510_12374.Algorithm
 /-!
 # Global Convergence and $O(1/\varepsilon^3)$ Complexity of the Polyhedral Bundle Method
 
-This module formalizes Section 4 (`theorem:2` application to Algorithm 3 `alg:3`) under fixed step
-size $t > 0$, unregularized quadratic subproblem ($\xi = 0$), and known primal optimal rank
-$r^\star > 0$, linking `Papers.arxiv_2510_12374.PolyhedralBundleTrace` to the proximal bundle
-framework `Optimization.IsProximalBundleSeq` and instantiating Lemma 4.2 (`lipschitz_dualPenalty`)
-and Theorem 1 (`dualPenalty_min_eq_dualOpt`).
+This module formalizes Section 4 (Theorem 4.1 at `jcm_template.tex:579–586` applied to
+Algorithm 3.3 at `jcm_template.tex:482–514`) under fixed step size $t > 0$, unregularized
+quadratic subproblem ($\xi = 0$), and known primal optimal rank $r^\star > 0$, linking
+`Papers.arxiv_2510_12374.PolyhedralBundleTrace` to the proximal bundle framework
+`PaperLib.Optimization.IsProximalBundleSeq` and instantiating Lemma 4.2 (`lipschitz_dualPenalty`)
+and Theorem 2.1 (`dualPenalty_min_eq_dualOpt`).
 
 ## Main declarations
 
 - `Papers.arxiv_2510_12374.PolyhedralBundleTrace`: bundled fixed-stepsize, unregularized trace of
-  Algorithm 3 (`alg:3`) with `ξ = 0`.
+  Algorithm 3.3 (`jcm_template.tex:482–514`) with `ξ = 0`.
 - `Papers.arxiv_2510_12374.PolyhedralBundleTrace.st_consistent`: inductive preservation of
   `BundleState.IsConsistent` across iterations.
 - `Papers.arxiv_2510_12374.PolyhedralBundleTrace.model`: sequence of lower approximation models
   `F_k(y) = lowerApproxModel ...`.
 - `Papers.arxiv_2510_12374.polyhedralBundle_isProximalBundleSeq`: verifies that every
-  `PolyhedralBundleTrace` satisfies `Optimization.IsProximalBundleSeq` via Lemma 2 (`lemma:2`) and
-  `proximal_lowerApprox_eq_of_qp_min`.
+  `PolyhedralBundleTrace` satisfies `PaperLib.Optimization.IsProximalBundleSeq` via Lemma 4.1
+  (`jcm_template.tex:518–576`) and `proximal_lowerApprox_eq_of_qp_min`.
 - `Papers.arxiv_2510_12374.polyhedralBundle_global_complexity`: explicit
   $O(12 M^2 D^4 / (\beta(1-\beta) t \varepsilon^3))$ iteration complexity bound with
-  $M = \|b\|_2 + \rho \|\mathcal{A}^T\|_{\mathrm{op}}$ (Section 4, `theorem:2` application).
+  $M = \|b\|_2 + \rho \|\mathcal{A}^T\|_{\mathrm{op}}$ in the small-$\varepsilon$ regime
+  `t * ε ≤ D ^ 2` (Section 4, Theorem 4.1 application).
+- `Papers.arxiv_2510_12374.polyhedralBundle_global_complexity_unconditional`: unconditional
+  non-asymptotic iteration complexity bound valid for every $\varepsilon > 0$ without
+  `t * ε ≤ D ^ 2`.
 - `Papers.arxiv_2510_12374.polyhedralBundle_asymptotic_complexity`: $O(1/\varepsilon^3)$
-  asymptotic complexity bound for $\varepsilon \in (0, 1]$.
+  asymptotic complexity bound for $\varepsilon \in (0, 1]$ without `t * ε ≤ D ^ 2`.
 - `Papers.arxiv_2510_12374.finTwo_polyhedralBundle_convergence_witness`: concrete nontrivial
-  `Fin 2` dynamic bundle trace witness validating Lemma 2, `IsProximalBundleSeq`, and Section 4
+  `Fin 2` dynamic bundle trace witness validating Lemma 4.1, `IsProximalBundleSeq`, and Section 4
   global convergence jointly.
 
 ## Source correspondence
 
-Formalizes Section 4 (`\label{sec:4}`, and the Section 4 convergence application
-of `\label{theorem:2}`) of `arXiv:2510.12374v1`:
-- Section 3.4 / 4: `PolyhedralBundleTrace`,
+Formalizes Section 4 (`jcm_template.tex:516–609`, and the Section 4 convergence application of
+Theorem 4.1 at `jcm_template.tex:579–586,606–609`) of `arXiv:2510.12374v1`:
+- Section 3.4 / 4 (`jcm_template.tex:482–514`): `PolyhedralBundleTrace`,
   `PolyhedralBundleTrace.st_consistent`, `polyhedralBundle_isProximalBundleSeq`.
-- Section 4 (`\label{theorem:2}` application): `polyhedralBundle_global_complexity`,
+- Section 4 (Theorem 4.1 application, `jcm_template.tex:579–586,606–609`):
+  `polyhedralBundle_global_complexity`, `polyhedralBundle_global_complexity_unconditional`,
   `polyhedralBundle_asymptotic_complexity`.
 
 ## Formalization Notes
 
-Section 4 states the $O(1/\varepsilon^3)$ complexity assuming fixed step size $t > 0$, known
-optimal rank $r^\star > 0$, and Lemma 2 (`lemma:2`), which itself holds for the unregularized
-subproblem `\ref{eq:sub4}` ($\xi = 0$) whereas Algorithm 3 uses regularized `\ref{eq:sub5}`
-($\xi > 0$). Our formalization captures the exact unregularized fixed-stepsize theorem (`ξ = 0`,
-fixed `t > 0`).
+1. Section 4 (`jcm_template.tex:517,551,606–609`) states the $O(1/\varepsilon^3)$ complexity
+   assuming fixed step size $t > 0$, known optimal rank $r^\star > 0$, and Lemma 4.1
+   (`jcm_template.tex:518–576`), which itself holds for the unregularized subproblem (2.13)
+   ($\xi = 0$, `jcm_template.tex:290`) whereas Algorithm 3.3 (`jcm_template.tex:490`) uses
+   regularized (2.14) ($\xi > 0$, `jcm_template.tex:300`). Our formalization captures the exact
+   unregularized fixed-stepsize theorem (`ξ = 0`, fixed `t > 0`).
+2. Theorem 4.1 (`jcm_template.tex:579–586`) writes the leading-order bound in $\mathcal{O}(\cdot)$
+   notation; `polyhedralBundle_global_complexity` makes the leading-term bound
+   `26 * (12 * M ^ 2 * D ^ 4 / (β * (1 - β) * t * ε ^ 3))` explicit under the small-$\varepsilon$
+   regime `t * ε ≤ D ^ 2`, while `polyhedralBundle_global_complexity_unconditional` (for all
+   $\varepsilon > 0$) and `polyhedralBundle_asymptotic_complexity` (for $\varepsilon \in (0, 1]$)
+   omit `t * ε ≤ D ^ 2`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix InnerProductSpace RealInnerProductSpace
 open PaperLib
 
 namespace Papers.arxiv_2510_12374
 
-/-! ### 1. Global convergence and O(1/ε³) complexity of Algorithm 3 (Section 4) -/
+/-! ### 1. Global convergence and O(1/ε³) complexity of Algorithm 3.3 (Section 4) -/
 
 section Convergence
 
 variable {m n : ℕ}
 
-/-- Bundled trace of an unregularized fixed-stepsize (`ξ = 0`, fixed `t > 0`) run of Algorithm 3
-(`alg:3`) for known rank `rStar > 0`, recording at every step `k` the iterate `y k`, candidate
-`z (k + 1)`, bundle dimension `len k`, consistent bundle state `st k`, QP minimizer `u k` of
-`eq:sub4`, aggregated index set `pBar k`, and newly added unit eigenvectors `V k` from
-`C - A.adjoint z (k + 1)`. -/
+/-- Bundled trace of an unregularized fixed-stepsize (`ξ = 0`, fixed `t > 0`) run of Algorithm 3.3
+(`jcm_template.tex:482–514`) for known rank `rStar > 0`, recording at every step `k` the iterate
+`y k`, candidate `z (k + 1)`, bundle dimension `len k`, consistent bundle state `st k`, QP
+minimizer `u k` of (2.13), aggregated index set `pBar k`, and newly added unit eigenvectors `V k`
+from `C - A.adjoint z (k + 1)`. -/
 structure PolyhedralBundleTrace (m n rStar : ℕ) [NeZero n]
     (A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m))
     (b : EuclideanSpace ℝ (Fin m)) (C : Matrix.SymmFrobenius (Fin n))
@@ -97,7 +110,7 @@ structure PolyhedralBundleTrace (m n rStar : ℕ) [NeZero n]
   V : ℕ → Fin rStar → EuclideanSpace ℝ (Fin n)
   /-- Consistency invariant of initial state `st 0`. -/
   st0_consistent : (st 0).IsConsistent A C
-  /-- At each step `k`, `u k` lies in `simplexBall` and minimizes unregularized `eq:sub4`. -/
+  /-- At each step `k`, `u k` lies in `simplexBall` and minimizes unregularized (2.13). -/
   u_mem : ∀ k : ℕ, u k ∈ simplexBall (len k + 1) ρ
   u_min : ∀ k : ℕ, ∀ u' ∈ simplexBall (len k + 1) ρ,
     polyhedralQPObj A b C (st k).W (st k).P t 0 (y k) (u k) ≤
@@ -111,11 +124,11 @@ structure PolyhedralBundleTrace (m n rStar : ℕ) [NeZero n]
   V_maxEig : ∀ k : ℕ, ∃ j₀ : Fin rStar, ‖V k j₀‖ = 1 ∧
     (A.adjoint (z (k + 1)) - C).toMatrix *ᵥ (V k j₀).ofLp =
       maxEig (A.adjoint (z (k + 1)) - C) • (V k j₀).ofLp
-  /-- Bundle state recursion `eq:update1`–`eq:update5` (up to `len (k + 1)` equality). -/
+  /-- Bundle state recursion (3.1)–(3.5) (up to `len (k + 1)` equality). -/
   len_succ : ∀ k : ℕ, len (k + 1) = nextBundleLen (pBar k) rStar
   st_succ : ∀ k : ℕ, st (k + 1) = len_succ k ▸
     (st k).update A C ((u k).ofLp 0) (fun j ↦ (u k).ofLp j.succ) (pBar k) (V k)
-  /-- Serious / null step center update (`eq:decrease`, `alg:3` lines 11–18). -/
+  /-- Serious / null step center update ((2.3), Algorithm 3.3 lines 11–18). -/
   step_rule : ∀ k : ℕ,
     let model_k := lowerApproxModel A b C (st k).W (st k).P ρ
     (β * (dualPenalty A b C ρ (y k) - model_k (z (k + 1))) ≤
@@ -211,11 +224,11 @@ theorem polyhedralBundle_isProximalBundleSeq [NeZero n] {rStar : ℕ}
   · exact lowerApproxModel_le_dualPenalty hρ (tr.st_consistent k).1
       (tr.st_consistent k).2.1 (tr.st_consistent k).2.2.1 w
 
-/-- **Section 4 Global Convergence & $O(1/\varepsilon^3)$ Complexity (`theorem:2` application)**:
+/-- **Section 4 Global Convergence & $O(1/\varepsilon^3)$ Complexity (Theorem 4.1 application)**:
 Under fixed stepsize `t > 0`, unregularized QP (`ξ = 0`), descent factor `0 < β < 1`, Slater's
 conditions (`hP`, `hD`), and penalty threshold `ρ > sup_{X^* ∈ P^*} Tr(X^*)`, if the dual
 optimal solution set is reached within bounded distance `D` (`infDist (y_k) C ≤ D`), then
-Algorithm 3 achieves `F(y_k) - F^* ≤ ε` within `O(12 M^2 D^4 / (β (1 - β) t ε^3))` steps,
+Algorithm 3.3 achieves `F(y_k) - F^* ≤ ε` within `O(12 M^2 D^4 / (β (1 - β) t ε^3))` steps,
 where `M = ‖b‖ + ρ * ‖A.adjoint‖` (Lemma 4.2). -/
 theorem polyhedralBundle_global_complexity [NeZero n] {rStar : ℕ}
     {A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m)}
@@ -241,7 +254,39 @@ theorem polyhedralBundle_global_complexity [NeZero n] {rStar : ℕ}
     (lipschitz_dualPenalty A b C hρ_nn) hmin.1
     ⟨yStar, rfl⟩ hdist
 
-/-- **Asymptotic $O(1/\varepsilon^3)$ version of Algorithm 3 convergence**: under the same
+/-- **Unconditional non-asymptotic convergence of Algorithm 3.3 (Section 4)**: under the same
+hypotheses as `polyhedralBundle_global_complexity`, without requiring the small-$\varepsilon$
+regime `t * ε ≤ D ^ 2`, every `ε > 0` is reached within an explicit polynomial bound in `1 / ε`. -/
+theorem polyhedralBundle_global_complexity_unconditional [NeZero n] {rStar : ℕ}
+    {A : Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m)}
+    {b : EuclideanSpace ℝ (Fin m)} {C : Matrix.SymmFrobenius (Fin n)}
+    {ρ t β D ε : ℝ} (hρ_nn : 0 ≤ ρ) (ht : 0 < t) (hβ0 : 0 < β) (hβ1 : β < 1)
+    (hD : 0 ≤ D) (hε : 0 < ε)
+    (hP : HasPrimalSlater A b) (hD_slater : HasDualSlater A C)
+    (hρ : ∀ XStar, IsPrimalOptimal A b C XStar → XStar.toMatrix.trace < ρ)
+    (tr : PolyhedralBundleTrace m n rStar A b C ρ t β)
+    {yStar : EuclideanSpace ℝ (Fin m)} {SStar : Matrix.SymmFrobenius (Fin n)}
+    (hyOpt : IsDualOptimal A b C yStar SStar)
+    (hdist : ∀ k : ℕ,
+      Metric.infDist (tr.y k) {y | dualPenalty A b C ρ y = dualPenalty A b C ρ yStar} ≤ D) :
+    let M : ℝ := ‖b‖ + ρ * ‖A.adjoint‖
+    ∃ k : ℕ,
+      (k : ℝ) ≤
+        256 * M ^ 2 * D ^ 4 / (3 * β * (1 - β) * t * ε ^ 3) +
+        32 * M ^ 2 * D ^ 2 / ((1 - β) * ε ^ 2) +
+        160 * t * M ^ 2 / (β * (1 - β) * ε) +
+        12 * D ^ 2 / (β * t * ε) +
+        12 * M * D / (β * ε) + 5 ∧
+      dualPenalty A b C ρ (tr.y k) - dualPenalty A b C ρ yStar ≤ ε := by
+  have hmin := dualPenalty_min_eq_dualOpt hP hD_slater hρ hyOpt
+  have hseq := polyhedralBundle_isProximalBundleSeq hρ_nn ht tr
+  have hM : 0 ≤ ‖b‖ + ρ * ‖A.adjoint‖ := by positivity
+  exact hseq.exists_suboptimality_le
+    (convexOn_dualPenalty A b C hρ_nn) hM hD ht hβ0 hβ1 hε
+    (lipschitz_dualPenalty A b C hρ_nn) hmin.1
+    ⟨yStar, rfl⟩ hdist
+
+/-- **Asymptotic $O(1/\varepsilon^3)$ version of Algorithm 3.3 convergence**: under the same
 hypotheses, there exists `C_alg > 0` depending only on `(‖b‖ + ρ ‖Aᵀ‖, D, β, t)` such that for
 every `ε ∈ (0, 1]`, some iterate reaches `F(y_k) - F^* ≤ ε` within `C_alg / ε^3` iterations. -/
 theorem polyhedralBundle_asymptotic_complexity [NeZero n] {rStar : ℕ}
@@ -274,7 +319,7 @@ section Witness
 
 /-- Concrete nontrivial `Fin 2` witness jointly inhabiting `HasPrimalSlater`, `HasDualSlater`,
 `hρ`, `IsDualOptimal`, and a dynamic `PolyhedralBundleTrace` starting at `y₀ = 1` and reaching
-optimal `y₁ = 0` in one step, validating Lemma 2, `IsProximalBundleSeq`, and Section 4 global
+optimal `y₁ = 0` in one step, validating Lemma 4.1, `IsProximalBundleSeq`, and Section 4 global
 complexity jointly on a nontrivial `Fin 2` SDP. -/
 theorem finTwo_polyhedralBundle_convergence_witness :
     let A0 : Matrix.SymmFrobenius (Fin 2) := Matrix.SymmFrobenius.symmSingle 0 0

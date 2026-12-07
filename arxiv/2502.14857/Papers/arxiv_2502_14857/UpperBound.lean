@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kada Williams, "A Correlation Inequality on
-   Three Functions", arXiv:2502.14857, https://arxiv.org/abs/2502.14857v1. Original paper
+   Three Functions", arXiv:2502.14857, https://arxiv.org/abs/2502.14857v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -64,9 +64,9 @@ attaining $\frac{3p(1-p)}{1+p}$, all under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2502.14857v1` (`main.tex`), Section 1 (lines 61–68): Theorem 3,
+* `arXiv:2502.14857v2` (`main.tex`), Section 1 (lines 61–68): Theorem 3,
   maximum $\approx 0.515$ at $\rho = \sqrt{2} - 1 \approx 0.414$, and the $\rho = 3/8$ heuristic.
-* `arXiv:2502.14857v1` (`main.tex`), Section 3 (lines 81–94): Occupancy densities
+* `arXiv:2502.14857v2` (`main.tex`), Section 3 (lines 81–94): Occupancy densities
   $(s_0, s_1, s_2, s_3)$, linear optimization proof of Theorem 3, and the
   five-element weighted poset $P = \{a, A, p_1, p_2, p_3\}$.
 

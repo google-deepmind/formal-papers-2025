@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yongsheng Chen, Wei Guo, Qi Tang, Xinghui
    Zhong, "Reduced-Order Modeling of Hamiltonian Dynamics Based on Symplectic Neural Networks",
-   arXiv:2508.11911, https://arxiv.org/abs/2508.11911, DOI: https://doi.org/10.1137/25m1791238.
-   Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   arXiv:2508.11911v2, https://arxiv.org/abs/2508.11911, DOI: https://doi.org/10.1137/25m1791238.
+   Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,9 +18,9 @@ import TauCeti.LinearAlgebra.SymplecticGroup
 /-!
 # Symplectic Reduced-Order Modeling Autoencoder and Latent Dynamics
 
-Formalization of Sections 4.1 (`\label{sec:composition}`, lines 1253–1284) and 4.2 (lines
+Formalization of Sections 4.1 (lines 1253–1284) and 4.2 (lines
 1286–1313) of Yongsheng Chen, Wei Guo, Qi Tang, and Xinghui Zhong, *Reduced-Order Modeling of
-Hamiltonian Dynamics Based on Symplectic Neural Networks* (`arXiv:2508.11911`,
+Hamiltonian Dynamics Based on Symplectic Neural Networks* (`arXiv:2508.11911v2`,
 `ex_article.tex`) under standard Lean axioms, built on
 `Papers.arxiv_2508_11911.CompositeUniversal`, `Papers.arxiv_2508_11911.LinearReflectors`,
 `PaperLib.Dynamics.Hamiltonian.SymplecticHenon.HenonNet`, and
@@ -74,7 +74,7 @@ Hamiltonian Dynamics Based on Symplectic Neural Networks* (`arXiv:2508.11911`,
 
 ## Source correspondence
 
-- Section 4.1 (`\label{sec:composition}`, lines 1253–1284):
+- Section 4.1 (lines 1253–1284):
   `Papers.arxiv_2508_11911.phaseTruncation`,
   `Papers.arxiv_2508_11911.phaseTruncation_eq_symplecticPseudoInv`,
   `Papers.arxiv_2508_11911.lipschitzWith_toEuclideanLin_gReflectorProd`,
@@ -525,7 +525,7 @@ theorem autoencoderReconstructionLoss_nonneg {ι κ : Type*} [Fintype ι]
     (f_dec : EuclideanSpace ℝ κ → EuclideanSpace ℝ ι) (T : ℕ)
     (x : Fin (T + 1) → EuclideanSpace ℝ ι) : 0 ≤ autoencoderReconstructionLoss f_enc f_dec T x :=
   mul_nonneg (by positivity) (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
-@[simp, grind =] theorem autoencoderReconstructionLoss_eq_zero_iff {ι κ : Type*} [Fintype ι]
+@[grind =] theorem autoencoderReconstructionLoss_eq_zero_iff {ι κ : Type*} [Fintype ι]
     {f_enc : EuclideanSpace ℝ ι → EuclideanSpace ℝ κ}
     {f_dec : EuclideanSpace ℝ κ → EuclideanSpace ℝ ι}
     {T : ℕ} {x : Fin (T + 1) → EuclideanSpace ℝ ι} :

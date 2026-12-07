@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: J. Anglada Lloveras, M. Aguareles, E.
    Barrabés, "Analysis of travelling wave equations in sorption processes", arXiv:2507.16404
-   (v1), https://arxiv.org/abs/2507.16404. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2507.16404. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import Mathlib.Topology.Order.Basic
 Main existence theorems completing Subsection 3.2 (`\label{sec:TWComp}`, lines 476–563) and
 connecting back to the non-dimensional column PDE system (`\eqref{eq:Sist_ND}`) of J. Anglada
 Lloveras, M. Aguareles, and E. Barrabés, *Analysis of travelling-wave equations in sorption
-processes* (`arXiv:2507.16404v1`):
+processes* (`arXiv:2507.16404v3`):
 
 1. **Coupled heteroclinic travelling-wave profiles (`exists_heteroclinic_travellingWaveSystem`)**:
    for every `1 ≤ m ≤ n`, `Da > 0`, `PeInv > 0`, and `α, q_e ∈ (0, 1)` satisfying
@@ -44,7 +44,7 @@ processes* (`arXiv:2507.16404v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2507.16404v1`), `\label{sec:TWComp}`,
+- `main.tex` (`arXiv:2507.16404v3`), `\label{sec:TWComp}`,
   `\label{eq:TW}`, `\label{eq:fullODE}`, `\label{eq:ODE2n}`, `\label{eq:BC_F}`, and
   `\label{eq:Sist_ND}`.
 -/

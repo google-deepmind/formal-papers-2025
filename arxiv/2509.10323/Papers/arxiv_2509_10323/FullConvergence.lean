@@ -10,8 +10,10 @@ module
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md. -/
 
-public import Papers.arxiv_2509_10323.DiscreteStability
-public import Papers.arxiv_2509_10323.KineticPaths
+public import PaperLib.Analysis.PDE.KineticHopfLax
+public import Papers.arxiv_2509_10323.Schemes
+import Papers.arxiv_2509_10323.DiscreteStability
+import Papers.arxiv_2509_10323.KineticPaths
 import Papers.arxiv_2509_10323.AsymptoticPreserving
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
@@ -46,13 +48,13 @@ closed-form fundamental action kernel from `arXiv:2509.10323v1` under standard L
 ## Source correspondence
 
 - `article_APNLHJ.tex`:
-  - Section 2.2 (`\label{thm:ConvVisc}`, line 455): `erratum_convVisc_literal_vel_lipschitz`,
+  - Section 2.2 (Theorem 2.2, line 455): `erratum_convVisc_literal_vel_lipschitz`,
     `periodicCosInitData_joint_witness`.
-  - Section 5.2 (`\label{lem:ConvViscDx}`, line 1594):
+  - Section 5.3 (Lemma 5.4, line 1594):
     `abs_limitSemiTVPhi_sub_transportInterp_le`, `abs_limitSemiTV_sub_limitFull_le_mul_dx`,
     `limitSemiTV_sub_limitFull_le_convViscDx`, `transportInterp_of_dt_mul_dv_eq_dx`,
     `dx_le_dv_cube_div_two_of_stab`, `limitFull_eq_shifted_limitSemiTV_of_dt_mul_dv_eq_dx`.
-  - Section 6 (`\label{eq:InitDataNum}`, lines 1674–1692, lines 1800–1809):
+  - Section 6 (Equation (6.1), lines 1674–1692, lines 1800–1809):
     `erratum_benchmarkInitData_unbounded`, `benchmarkInitData_bounded_and_lipschitz_on_box`,
     `periodicCosInitData`, `equilibrium_max_deviation_eq_zero`, `fundamentalActionKernel`,
     `sInf_originToPoint_kineticAction_eq_fundamentalActionKernel`,
@@ -61,17 +63,17 @@ closed-form fundamental action kernel from `arXiv:2509.10323v1` under standard L
 
 ## Formalization Notes
 
-- In `\label{thm:ConvVisc}` (`arXiv:2509.10323v1`, line 455), the statement asks for global
+- In Theorem 2.2 (`arXiv:2509.10323v1`, line 455), the statement asks for global
   $L$-Lipschitz regularity in velocity of $\varphi_{\mathrm{in}}$ itself together with
   `|\varphi_{\mathrm{in}}(x, v) - v^2 / 2| \le M`; `erratum_convVisc_literal_vel_lipschitz` proves
   that these two conditions are mutually inconsistent, matching the repaired hypothesis that
   $v \mapsto \varphi_{\mathrm{in}}(x, v) - v^2 / 2$ is $L$-Lipschitz stated in Sections 5 and 6.
 - On line 1594 and line 1738 (`arXiv:2509.10323v1`), the remark states that spatial transport is
   exact when $\Delta t\,\Delta v = \Delta x$; under the printed weights in
-  `\label{eq:interpolation}`, `transportInterp` evaluates at `i - j - 1` rather than `i - j`,
+  Equation (2.13), `transportInterp` evaluates at `i - j - 1` rather than `i - j`,
   producing a deterministic `-n * dx` drift (`limitFull_eq_shifted_limitSemiTV_of_dt_mul_dv_eq_dx`
   and `erratum_limitFull_ne_limitSemiTV_of_dt_mul_dv_eq_dx`).
-- On lines 1674–1676 (`\label{eq:InitDataNum}`, `arXiv:2509.10323v1`), `benchmarkInitData` grows
+- On lines 1674–1676 (Equation (6.1), `arXiv:2509.10323v1`), `benchmarkInitData` grows
   like $\frac{5}{2}v^2$ relative to $v^2 / 2$ as $|v| \to \infty$
   (`erratum_benchmarkInitData_unbounded`), so boundedness and Lipschitz regularity hold on the
   truncated computational box `[-x_\star, x_\star] \times [-v_\star, v_\star]`

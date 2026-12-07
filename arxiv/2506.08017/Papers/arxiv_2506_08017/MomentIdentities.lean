@@ -17,7 +17,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Analytical Properties of Generalized Moments for the Smoluchowski Coagulation Equation
 
-This module formalizes Section 4 of Kimura and Miyata (`arXiv:2506.08017v2`): the truncated
+This module formalizes Section 4 of Kimura and Miyata (`arXiv:2506.08017v1`): the truncated
 generalized moment identity (Theorem 4.2), Pego's generalized moment identity for compactly
 supported weights (Proposition 4.1), differential inequalities and time monotonicity for
 nonnegative subadditive weights (Corollary 4.3 and Proposition 4.4), and decay of the zeroth

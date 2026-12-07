@@ -1,5 +1,7 @@
 # Don't Be Greedy, Just Relax! Pruning LLMs via Frank-Wolfe
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical formulations, algorithms, and approximation guarantees in
 Christophe Roux, Max Zimmer, Alexandre d'Aspremont, and Sebastian Pokutta,
 *Don't Be Greedy, Just Relax! Pruning LLMs via Frank-Wolfe* (`arXiv:2510.13713v1`), proved under

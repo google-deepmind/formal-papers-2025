@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Kristóf Bérczi and Benedek Nádor, "A note on embracing exchange sequences in oriented matroids",
-arXiv:2511.14526v1, https://arxiv.org/abs/2511.14526v1. Original paper copyright (c) 2025 the
+arXiv:2511.14526v2, https://arxiv.org/abs/2511.14526v2. Original paper copyright (c) 2025 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors is
@@ -18,7 +18,7 @@ import PaperLib.Combinatorics.Matroid.BasisExchange
 
 This module formalizes the directed-graph theory of embracing exchange sequences from Section 2
 of Bérczi and Nádor (*A note on embracing exchange sequences in oriented matroids*,
-arXiv:2511.14526v1). Given a multigraph `G : Graph α β` equipped with an orientation
+arXiv:2511.14526v2). Given a multigraph `G : Graph α β` equipped with an orientation
 `o : G.Orientation` and terminal vertices `s, t : α`, a spanning tree (or spanning forest / base
 of `G.cycleMatroid`) `T` is `st`-embracing if it contains a directed path from `s` to `t`. We prove
 that any two `st`-embracing spanning trees (and more generally spanning forests) `A` and `B` of a

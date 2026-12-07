@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Ilnura Usmanova and Kfir Yehuda Levy, "Safe Primal-Dual Optimization with a Single Smooth
-Constraint", arXiv:2505.09349, https://arxiv.org/abs/2505.09349. Original paper copyright
+Constraint", arXiv:2505.09349v1, https://arxiv.org/abs/2505.09349. Original paper copyright
 (c) 2025 Ilnura Usmanova and Kfir Yehuda Levy, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -45,12 +45,12 @@ inner product spaces `E`, proved under standard Lean axioms.
 ## Source correspondence
 
 From `Ilnura Usmanova and Kfir Yehuda Levy, Safe Primal-Dual Optimization with a Single Smooth`
-`Constraint, arXiv:2505.09349`, Section `\label{section:non-convex}`, and Appendix
-`\label{proof:theorem:noncvx_conv}`:
+`Constraint, arXiv:2505.09349v1`, Section 5 (`main.tex:1311`), Theorem 17 (`main.tex:1416`),
+Theorem 26 (`main.tex:2303`), and Appendix proof (`main.tex:2266-2492`):
 
 * Potential function & lower bound: `Papers.arxiv_2505_09349.safePDPotential`,
   `Papers.arxiv_2505_09349.safePDPotential_ge`.
-* Three-term decomposition `\label{eq:pot_1}`, `\label{eq:pot_3}`:
+* Three-term decomposition Eq. (13)–(15) (`main.tex:2310`):
   `Papers.arxiv_2505_09349.pot_term1_le`, `Papers.arxiv_2505_09349.pot_term2_eq`,
   `Papers.arxiv_2505_09349.pot_term3_le`,
   `Papers.arxiv_2505_09349.safePDPotential_step_diff_le`,
@@ -60,8 +60,8 @@ From `Ilnura Usmanova and Kfir Yehuda Levy, Safe Primal-Dual Optimization with a
   `Papers.arxiv_2505_09349.safepd_outer_iter_bound`,
   `Papers.arxiv_2505_09349.safepd_outer_iter_bound_eps`,
   `Papers.arxiv_2505_09349.safepd_termination_isApproxKKT`.
-* Total sample complexity `O(1 / (θ * ε^6))` via `\label{lemma:betak_lb}` and
-  `\label{lemma:mud_lb}`:
+* Total sample complexity `O(1 / (θ * ε^6))` via Lemma 28 (`main.tex:2454`) and
+  Lemma 27 (`main.tex:2430`):
   `Papers.arxiv_2505_09349.safepd_inv_beta_le`,
   `Papers.arxiv_2505_09349.safepd_inv_mud_le`,
   `Papers.arxiv_2505_09349.safepd_total_sample_complexity`,

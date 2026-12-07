@@ -1,12 +1,14 @@
-# Skew Plücker Relations (`arXiv:2504.08293v1`)
+# Skew Plücker Relations (`arXiv:2504.08293v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of **Skew Plücker Relations** by Kazuya Aokage, Eriko Shinkawa, and
-Hiro-Fumi Yamada, SIGMA 21 (2025), 080, 19 pages (`arXiv:2504.08293v1`).
+Hiro-Fumi Yamada, SIGMA 21 (2025), 080, 19 pages (`arXiv:2504.08293v2`).
 
 ## Scope
 
 - **Scope**: Formalizes all mathematical definitions, propositions, theorems, corollaries, and
-  worked examples across Sections 1, 2, and 3 of `arXiv:2504.08293v1` (matrix relative Plücker
+  worked examples across Sections 1, 2, and 3 of `arXiv:2504.08293v2` (matrix relative Plücker
   relations, block-determinant Laplace expansion, Jacobi–Trudi Schur polynomials in variables
   `u = (u_1, u_2, ...)`, hook-derivative formula, Theorem 2.1, Propositions 3.1–3.3, Corollary 3.4,
   Theorem 3.5, and Example 3.6). In Corollary 3.4(3) (`line 772`), the formalization includes the
@@ -17,10 +19,10 @@ Hiro-Fumi Yamada, SIGMA 21 (2025), 080, 19 pages (`arXiv:2504.08293v1`).
 
 ## Formalization Notes
 
-### 1. Boundary Side Condition in Corollary 3.4(3) (`arXiv:2504.08293v1`, Section 3, `line 772`)
+### 1. Boundary Side Condition in Corollary 3.4(3) (`arXiv:2504.08293v2`, Section 3, `line 772`)
 
 - **Source location**: Kazuya Aokage, Eriko Shinkawa, and Hiro-Fumi Yamada, *"Skew Plücker Relations"*,
-  SIGMA 21 (2025), 080 (`arXiv:2504.08293v1`), Section 3, Corollary 3.4(3) (`sigma25-080.tex`,
+  SIGMA 21 (2025), 080 (`arXiv:2504.08293v2`), Section 3, Corollary 3.4(3) (`sigma25-080.tex`,
   line 772; following the remark on line 763 that $m = 0$ is included).
 - **Note**: Corollary 3.4(3) states that for all $r_1, r_2 \ge 0$ (with $m \ge 0$ tacitly
   included by line 763),
@@ -61,7 +63,7 @@ Hiro-Fumi Yamada, SIGMA 21 (2025), 080, 19 pages (`arXiv:2504.08293v1`).
 
 - **Title**: *Skew Plücker Relations*
 - **Authors**: Kazuya Aokage, Eriko Shinkawa, Hiro-Fumi Yamada
-- **Source**: SIGMA 21 (2025), 080, 19 pages (`arXiv:2504.08293v1`,
+- **Source**: SIGMA 21 (2025), 080, 19 pages (`arXiv:2504.08293v2`,
   https://arxiv.org/abs/2504.08293, DOI: https://doi.org/10.3842/SIGMA.2025.080)
 - **Copyright**: Original paper copyright (c) 2025 the author(s).
 - **License**: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legal code:

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. J. D. Farias Junior, A. Smirnov, Herondy
    F. Santana Mota, E. R. Bezerra de Mello, "Vacuum Energy and Topological Mass in Interacting
-   Elko and Scalar Field Theories", arXiv:2512.08750 (v1), https://arxiv.org/abs/2512.08750.
+   Elko and Scalar Field Theories", arXiv:2512.08750 (v3), https://arxiv.org/abs/2512.08750.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 /-!
 # Casimir Vacuum Energy, Two-Loop Corrections, Topological Masses, and Canonical Quantization
 
-Formalization of Section 4 and Appendix B of `arXiv:2512.08750v1` under standard Lean axioms:
+Formalization of Section 4 and Appendix B of `arXiv:2512.08750v3` under standard Lean axioms:
 1. One-loop Casimir vacuum energy densities `(ce01)`, dimensionless energy `(de0.1)`, signs,
    `8 : 1` ratio, monotonicity, asymptotic limits, and `erratum_de01_dimlessElkoCoeff_ne`.
 2. Two-loop effective potentials `(v2h)`, `(v2i)` via `renormDirichletZeta` at `s = 1`.

@@ -84,7 +84,7 @@ Anchored to `arxiv_main.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_09008
 
@@ -101,10 +101,10 @@ noncomputable def nodalPriceAvg [Fintype B] (lam : B → ℝ) : ℝ :=
   (∑ k : B, lam k) / (Fintype.card B : ℝ)
 
 lemma nodalPriceAvg_def [Fintype B] (lam : B → ℝ) :
-    nodalPriceAvg lam = (∑ k : B, lam k) / (Fintype.card B : ℝ) := rfl
+    nodalPriceAvg lam = (∑ k : B, lam k) / (Fintype.card B : ℝ) := by rfl
 
-@[simp, grind =] lemma nodalPriceAvg_apply [Fintype B] (lam : B → ℝ) :
-    nodalPriceAvg lam = (∑ k : B, lam k) / (Fintype.card B : ℝ) := rfl
+@[grind =] lemma nodalPriceAvg_apply [Fintype B] (lam : B → ℝ) :
+    nodalPriceAvg lam = (∑ k : B, lam k) / (Fintype.card B : ℝ) := by rfl
 
 /-- Empirical nodal price variance
 $\mathrm{Var}(\lambda) = \frac{1}{|\mathcal{B}|} \sum_{k \in \mathcal{B}}
@@ -113,20 +113,20 @@ noncomputable def nodalPriceVar [Fintype B] (lam : B → ℝ) : ℝ :=
   (∑ k : B, (lam k - nodalPriceAvg lam) ^ 2) / (Fintype.card B : ℝ)
 
 lemma nodalPriceVar_def [Fintype B] (lam : B → ℝ) :
-    nodalPriceVar lam = (∑ k : B, (lam k - nodalPriceAvg lam) ^ 2) / (Fintype.card B : ℝ) := rfl
+    nodalPriceVar lam = (∑ k : B, (lam k - nodalPriceAvg lam) ^ 2) / (Fintype.card B : ℝ) := by rfl
 
-@[simp, grind =] lemma nodalPriceVar_apply [Fintype B] (lam : B → ℝ) :
-    nodalPriceVar lam = (∑ k : B, (lam k - nodalPriceAvg lam) ^ 2) / (Fintype.card B : ℝ) := rfl
+@[grind =] lemma nodalPriceVar_apply [Fintype B] (lam : B → ℝ) :
+    nodalPriceVar lam = (∑ k : B, (lam k - nodalPriceAvg lam) ^ 2) / (Fintype.card B : ℝ) := by rfl
 
 /-- Empirical nodal price standard deviation
 $\mathrm{Std}(\lambda) = \sqrt{\mathrm{Var}(\lambda)}$. -/
 noncomputable def nodalPriceStd [Fintype B] (lam : B → ℝ) : ℝ := Real.sqrt (nodalPriceVar lam)
 
 lemma nodalPriceStd_def [Fintype B] (lam : B → ℝ) :
-    nodalPriceStd lam = Real.sqrt (nodalPriceVar lam) := rfl
+    nodalPriceStd lam = Real.sqrt (nodalPriceVar lam) := by rfl
 
-@[simp, grind =] lemma nodalPriceStd_apply [Fintype B] (lam : B → ℝ) :
-    nodalPriceStd lam = Real.sqrt (nodalPriceVar lam) := rfl
+@[grind =] lemma nodalPriceStd_apply [Fintype B] (lam : B → ℝ) :
+    nodalPriceStd lam = Real.sqrt (nodalPriceVar lam) := by rfl
 
 /-- Average nodal $\ell_1$ price distance
 $\delta(\lambda_1, \lambda_2) = \|\lambda_1 - \lambda_2\|_1 / |\mathcal{B}|$. -/
@@ -134,29 +134,29 @@ noncomputable def nodalPriceDist [Fintype B] (lam₁ lam₂ : B → ℝ) : ℝ :
   (∑ k : B, |lam₁ k - lam₂ k|) / (Fintype.card B : ℝ)
 
 lemma nodalPriceDist_def [Fintype B] (lam₁ lam₂ : B → ℝ) :
-    nodalPriceDist lam₁ lam₂ = (∑ k : B, |lam₁ k - lam₂ k|) / (Fintype.card B : ℝ) := rfl
+    nodalPriceDist lam₁ lam₂ = (∑ k : B, |lam₁ k - lam₂ k|) / (Fintype.card B : ℝ) := by rfl
 
-@[simp, grind =] lemma nodalPriceDist_apply [Fintype B] (lam₁ lam₂ : B → ℝ) :
-    nodalPriceDist lam₁ lam₂ = (∑ k : B, |lam₁ k - lam₂ k|) / (Fintype.card B : ℝ) := rfl
+@[grind =] lemma nodalPriceDist_apply [Fintype B] (lam₁ lam₂ : B → ℝ) :
+    nodalPriceDist lam₁ lam₂ = (∑ k : B, |lam₁ k - lam₂ k|) / (Fintype.card B : ℝ) := by rfl
 
 /-- Relative objective gap $|\mathrm{obj}_{\mathrm{rel}} - \mathrm{obj}_{\mathrm{SOC}}| /
 |\mathrm{obj}_{\mathrm{SOC}}|$. -/
 noncomputable def relativeObjGap (objRel objSoc : ℝ) : ℝ := |objRel - objSoc| / |objSoc|
 
 lemma relativeObjGap_def (objRel objSoc : ℝ) :
-    relativeObjGap objRel objSoc = |objRel - objSoc| / |objSoc| := rfl
+    relativeObjGap objRel objSoc = |objRel - objSoc| / |objSoc| := by rfl
 
-@[simp, grind =] lemma relativeObjGap_apply (objRel objSoc : ℝ) :
-    relativeObjGap objRel objSoc = |objRel - objSoc| / |objSoc| := rfl
+@[grind =] lemma relativeObjGap_apply (objRel objSoc : ℝ) :
+    relativeObjGap objRel objSoc = |objRel - objSoc| / |objSoc| := by rfl
 
 /-- Relative objective gap expressed in percentage points (`100 * relativeObjGap`). -/
 noncomputable def relativeObjGapPct (objRel objSoc : ℝ) : ℝ := 100 * relativeObjGap objRel objSoc
 
 lemma relativeObjGapPct_def (objRel objSoc : ℝ) :
-    relativeObjGapPct objRel objSoc = 100 * relativeObjGap objRel objSoc := rfl
+    relativeObjGapPct objRel objSoc = 100 * relativeObjGap objRel objSoc := by rfl
 
-@[simp, grind =] lemma relativeObjGapPct_apply (objRel objSoc : ℝ) :
-    relativeObjGapPct objRel objSoc = 100 * relativeObjGap objRel objSoc := rfl
+@[grind =] lemma relativeObjGapPct_apply (objRel objSoc : ℝ) :
+    relativeObjGapPct objRel objSoc = 100 * relativeObjGap objRel objSoc := by rfl
 
 /-- Nonnegativity of `relativeObjGap` for all objective values. -/
 theorem relativeObjGap_nonneg (objRel objSoc : ℝ) : 0 ≤ relativeObjGap objRel objSoc := by
@@ -221,7 +221,8 @@ theorem nodalPriceDist_nonneg [Fintype B] (lam₁ lam₂ : B → ℝ) : 0 ≤ no
   exact div_nonneg (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _) (Nat.cast_nonneg _)
 
 /-- Self-distance vanishes for `nodalPriceDist`. -/
-theorem nodalPriceDist_self [Fintype B] (lam : B → ℝ) : nodalPriceDist lam lam = 0 := by simp
+theorem nodalPriceDist_self [Fintype B] (lam : B → ℝ) : nodalPriceDist lam lam = 0 := by
+  simp [nodalPriceDist_def]
 
 /-- **Definiteness of `nodalPriceDist`**: on any nonempty finite bus set,
 `nodalPriceDist lam₁ lam₂ = 0 ↔ lam₁ = lam₂`. -/
@@ -325,7 +326,8 @@ lemma genDirectUtility_def (net : PowerNetwork B E G L) (πG : G → ℝ × ℝ 
     (alloc : MarketAllocation E G L) (lam : B → ℝ) (g : G) :
     genDirectUtility net πG alloc lam g =
       alloc.2.1.pGen g * lam (net.genBus g) -
-        (-πG g (alloc.2.1.pGen g, alloc.2.2.2.xOn g, alloc.2.2.2.xSu g, alloc.2.2.2.xSd g)) := rfl
+        (-πG g (alloc.2.1.pGen g, alloc.2.2.2.xOn g, alloc.2.2.2.xSu g,
+          alloc.2.2.2.xSd g)) := by rfl
 
 @[simp, grind =] lemma genDirectUtility_apply (net : PowerNetwork B E G L)
     (πG : G → ℝ × ℝ × ℝ × ℝ → ℝ) (alloc : MarketAllocation E G L) (lam : B → ℝ) (g : G) :
@@ -343,12 +345,12 @@ def loadDirectUtility (net : PowerNetwork B E G L) (πL : L → ℝ → ℝ)
 lemma loadDirectUtility_def (net : PowerNetwork B E G L) (πL : L → ℝ → ℝ)
     (alloc : MarketAllocation E G L) (lam : B → ℝ) (l : L) :
     loadDirectUtility net πL alloc lam l =
-      πL l (alloc.2.2.1.pLoad l) - alloc.2.2.1.pLoad l * lam (net.loadBus l) := rfl
+      πL l (alloc.2.2.1.pLoad l) - alloc.2.2.1.pLoad l * lam (net.loadBus l) := by rfl
 
-@[simp, grind =] lemma loadDirectUtility_apply (net : PowerNetwork B E G L) (πL : L → ℝ → ℝ)
+@[grind =] lemma loadDirectUtility_apply (net : PowerNetwork B E G L) (πL : L → ℝ → ℝ)
     (alloc : MarketAllocation E G L) (lam : B → ℝ) (l : L) :
     loadDirectUtility net πL alloc lam l =
-      πL l (alloc.2.2.1.pLoad l) - alloc.2.2.1.pLoad l * lam (net.loadBus l) := rfl
+      πL l (alloc.2.2.1.pLoad l) - alloc.2.2.1.pLoad l * lam (net.loadBus l) := by rfl
 
 /-- System congestion / merchandising surplus
 $-\sum_{k \in \mathcal{B}} \lambda_k \sum_{km \in \delta(k)} P_{km}$, measuring net nodal
@@ -359,11 +361,11 @@ def congestionSurplus [Fintype B] [Fintype E] [DecidableEq B]
 
 lemma congestionSurplus_def [Fintype B] [Fintype E] [DecidableEq B]
     (net : PowerNetwork B E G L) (f : BranchFlow E) (lam : B → ℝ) :
-    congestionSurplus net f lam = - ∑ k : B, lam k * net.nodalActiveFlow f k := rfl
+    congestionSurplus net f lam = - ∑ k : B, lam k * net.nodalActiveFlow f k := by rfl
 
-@[simp, grind =] lemma congestionSurplus_apply [Fintype B] [Fintype E] [DecidableEq B]
+@[grind =] lemma congestionSurplus_apply [Fintype B] [Fintype E] [DecidableEq B]
     (net : PowerNetwork B E G L) (f : BranchFlow E) (lam : B → ℝ) :
-    congestionSurplus net f lam = - ∑ k : B, lam k * net.nodalActiveFlow f k := rfl
+    congestionSurplus net f lam = - ∑ k : B, lam k * net.nodalActiveFlow f k := by rfl
 
 /-- **Exact Market Accounting / Welfare–Congestion Identity**: for any active-power-balanced
 allocation `alloc`, total participant direct utility equals `welfareObjective πL πG alloc` plus
@@ -383,7 +385,8 @@ theorem sum_directUtility_eq_welfareObjective_add_nodalFlow
     have hbal_mul : ∀ k : B, lam k * net.nodalActiveFlow alloc.1 k =
         (∑ g : G with net.genBus g = k, alloc.2.1.pGen g * lam k) -
           (∑ l : L with net.loadBus l = k, alloc.2.2.1.pLoad l * lam k) := by
-      intro k; rw [hbal k, mul_sub, Finset.mul_sum, Finset.mul_sum]
+      intro k; rw [(isActivePowerBalance_iff net _ _ _).mp hbal k, mul_sub, Finset.mul_sum,
+        Finset.mul_sum]
       congr 1 <;> refine Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
     rw [Finset.sum_congr rfl fun k _ ↦ hbal_mul k, Finset.sum_sub_distrib]
     have hG : (∑ k : B, ∑ g : G with net.genBus g = k, alloc.2.1.pGen g * lam k) =
@@ -467,7 +470,7 @@ def IsACFeasibleRedispatch [Fintype E] [Fintype G] [Fintype L] [DecidableEq B]
       (fun x ↦ {dG | ∀ g : G, dG g ∈ PGInd g (x g)}) zAC ∧
     zAC.2.2.2 = z.2.2.2
 
-@[simp, grind =] lemma isACFeasibleRedispatch_iff [Fintype E] [Fintype G] [Fintype L]
+@[grind =] lemma isACFeasibleRedispatch_iff [Fintype E] [Fintype G] [Fintype L]
     [DecidableEq B] (net : PowerNetwork B E G L) (PLInd : L → Set (ℝ × ℝ))
     (PGInd : G → ℝ × ℝ × ℝ → Set (ℝ × ℝ)) (z zAC : MarketAllocation E G L) :
     IsACFeasibleRedispatch net PLInd PGInd z zAC ↔
@@ -485,7 +488,7 @@ noncomputable def loadIndirectUtility (net : PowerNetwork B E G L) (πL : L → 
 lemma loadIndirectUtility_def (net : PowerNetwork B E G L) (πL : L → ℝ → ℝ)
     (PLInd : L → Set (ℝ × ℝ)) (lam : B → ℝ) (l : L) :
     loadIndirectUtility net πL PLInd lam l =
-      sSup ((fun pq : ℝ × ℝ ↦ πL l pq.1 - pq.1 * lam (net.loadBus l)) '' PLInd l) := rfl
+      sSup ((fun pq : ℝ × ℝ ↦ πL l pq.1 - pq.1 * lam (net.loadBus l)) '' PLInd l) := by rfl
 
 /-- Local individual generator indirect utility at fixed commitment `x`:
 $\sup_{(p_g, q_g) \in \mathcal{P}_g(x_g)} \{p_g \lambda_{k(g)} +
@@ -502,7 +505,7 @@ lemma genLocalIndirectUtility_def (net : PowerNetwork B E G L)
     genLocalIndirectUtility net πG PGInd x lam g =
       sSup ((fun pq : ℝ × ℝ ↦
         pq.1 * lam (net.genBus g) + πG g (pq.1, x.xOn g, x.xSu g, x.xSd g)) ''
-          PGInd g (x g)) := rfl
+          PGInd g (x g)) := by rfl
 
 /-- Global individual generator indirect utility optimizing over both binary commitments
 $(x_g^{\mathrm{on}}, x_g^{\mathrm{su}}, x_g^{\mathrm{sd}}) \in \{0, 1\}^3$ and dispatch
@@ -522,7 +525,7 @@ lemma genGlobalIndirectUtility_def (net : PowerNetwork B E G L)
       sSup ((fun p : (ℝ × ℝ) × (ℝ × ℝ × ℝ) ↦
           p.1.1 * lam (net.genBus g) + πG g (p.1.1, p.2.1, p.2.2.1, p.2.2.2)) ''
         {p | ((p.2.1 = 0 ∨ p.2.1 = 1) ∧ (p.2.2.1 = 0 ∨ p.2.2.1 = 1) ∧
-          (p.2.2.2 = 0 ∨ p.2.2.2 = 1)) ∧ p.1 ∈ PGInd g p.2}) := rfl
+          (p.2.2.2 = 0 ∨ p.2.2.2 = 1)) ∧ p.1 ∈ PGInd g p.2}) := by rfl
 
 /-- **Make-whole payments (`MWP`)**: total side-payments required to guarantee non-negative direct
 utility for every buyer and seller after redispatch `zAC = \phi(z)`, matching
@@ -538,14 +541,14 @@ lemma makeWholePayment_def [Fintype G] [Fintype L] (net : PowerNetwork B E G L)
     (zAC : MarketAllocation E G L) (lam : B → ℝ) :
     makeWholePayment net πL πG zAC lam =
       (∑ l : L, max (-loadDirectUtility net πL zAC lam l) 0) +
-        (∑ g : G, max (-genDirectUtility net πG zAC lam g) 0) := rfl
+        (∑ g : G, max (-genDirectUtility net πG zAC lam g) 0) := by rfl
 
-@[simp, grind =] lemma makeWholePayment_apply [Fintype G] [Fintype L]
+@[grind =] lemma makeWholePayment_apply [Fintype G] [Fintype L]
     (net : PowerNetwork B E G L) (πL : L → ℝ → ℝ) (πG : G → ℝ × ℝ × ℝ × ℝ → ℝ)
     (zAC : MarketAllocation E G L) (lam : B → ℝ) :
     makeWholePayment net πL πG zAC lam =
       (∑ l : L, max (-loadDirectUtility net πL zAC lam l) 0) +
-        (∑ g : G, max (-genDirectUtility net πG zAC lam g) 0) := rfl
+        (∑ g : G, max (-genDirectUtility net πG zAC lam g) 0) := by rfl
 
 /-- **Global lost opportunity cost (`GLOC`)**: sum across all loads and generators of the gap
 between global indirect utility (allowing commitment changes) and direct utility at `zAC`. -/
@@ -563,7 +566,7 @@ lemma globalLostOpportunityCost_def [Fintype G] [Fintype L]
     globalLostOpportunityCost net πL πG PLInd PGInd zAC lam =
       (∑ l : L, (loadIndirectUtility net πL PLInd lam l - loadDirectUtility net πL zAC lam l)) +
         (∑ g : G, (genGlobalIndirectUtility net πG PGInd lam g -
-          genDirectUtility net πG zAC lam g)) := rfl
+          genDirectUtility net πG zAC lam g)) := by rfl
 
 /-- **Local lost opportunity cost (`LLOC`)**: sum across all loads and generators of the gap
 between local indirect utility at fixed commitment `x` and direct utility at `zAC`. -/
@@ -581,7 +584,7 @@ lemma localLostOpportunityCost_def [Fintype G] [Fintype L]
     localLostOpportunityCost net πL πG PLInd PGInd x zAC lam =
       (∑ l : L, (loadIndirectUtility net πL PLInd lam l - loadDirectUtility net πL zAC lam l)) +
         (∑ g : G, (genLocalIndirectUtility net πG PGInd x lam g -
-          genDirectUtility net πG zAC lam g)) := rfl
+          genDirectUtility net πG zAC lam g)) := by rfl
 
 /-- **Redispatch cost (`RDC`)**: total positive direct-utility losses experienced by loads and
 generators when moving from the cleared relaxation allocation `z` to the AC-redispatched
@@ -599,15 +602,15 @@ lemma redispatchCost_def [Fintype G] [Fintype L] (net : PowerNetwork B E G L)
     redispatchCost net πL πG z zAC lam =
       (∑ l : L, max (loadDirectUtility net πL z lam l - loadDirectUtility net πL zAC lam l) 0) +
         (∑ g : G, max (genDirectUtility net πG z lam g -
-          genDirectUtility net πG zAC lam g) 0) := rfl
+          genDirectUtility net πG zAC lam g) 0) := by rfl
 
-@[simp, grind =] lemma redispatchCost_apply [Fintype G] [Fintype L]
+@[grind =] lemma redispatchCost_apply [Fintype G] [Fintype L]
     (net : PowerNetwork B E G L) (πL : L → ℝ → ℝ) (πG : G → ℝ × ℝ × ℝ × ℝ → ℝ)
     (z zAC : MarketAllocation E G L) (lam : B → ℝ) :
     redispatchCost net πL πG z zAC lam =
       (∑ l : L, max (loadDirectUtility net πL z lam l - loadDirectUtility net πL zAC lam l) 0) +
         (∑ g : G, max (genDirectUtility net πG z lam g -
-          genDirectUtility net πG zAC lam g) 0) := rfl
+          genDirectUtility net πG zAC lam g) 0) := by rfl
 
 end EfficiencyMetricsDefs
 
@@ -622,7 +625,7 @@ theorem makeWholePayment_nonneg [Fintype G] [Fintype L] (net : PowerNetwork B E 
     (πL : L → ℝ → ℝ) (πG : G → ℝ × ℝ × ℝ × ℝ → ℝ)
     (zAC : MarketAllocation E G L) (lam : B → ℝ) :
     0 ≤ makeWholePayment net πL πG zAC lam := by
-  rw [makeWholePayment_def]
+  rw [makeWholePayment_def net]
   exact add_nonneg (Finset.sum_nonneg fun _ _ ↦ le_max_right _ 0)
     (Finset.sum_nonneg fun _ _ ↦ le_max_right _ 0)
 
@@ -631,7 +634,7 @@ theorem redispatchCost_nonneg [Fintype G] [Fintype L] (net : PowerNetwork B E G 
     (πL : L → ℝ → ℝ) (πG : G → ℝ × ℝ × ℝ × ℝ → ℝ)
     (z zAC : MarketAllocation E G L) (lam : B → ℝ) :
     0 ≤ redispatchCost net πL πG z zAC lam := by
-  rw [redispatchCost_def]
+  rw [redispatchCost_def net]
   exact add_nonneg (Finset.sum_nonneg fun _ _ ↦ le_max_right _ 0)
     (Finset.sum_nonneg fun _ _ ↦ le_max_right _ 0)
 
@@ -639,7 +642,7 @@ theorem redispatchCost_nonneg [Fintype G] [Fintype L] (net : PowerNetwork B E G 
 theorem redispatchCost_self [Fintype G] [Fintype L] (net : PowerNetwork B E G L)
     (πL : L → ℝ → ℝ) (πG : G → ℝ × ℝ × ℝ × ℝ → ℝ)
     (z : MarketAllocation E G L) (lam : B → ℝ) :
-    redispatchCost net πL πG z z lam = 0 := by simp
+    redispatchCost net πL πG z z lam = 0 := by simp [redispatchCost_def net]
 
 /-- Individual load direct utility never exceeds `loadIndirectUtility` when the load dispatch is
 feasible and its indirect utility image is bounded above. -/
@@ -1174,7 +1177,7 @@ section ConcreteBenchmarks
 /-- Concrete two-bus single-branch lossless inductive power network with one generator at bus `0`
 and one load at bus `1`, unit voltage bounds `vMin = vMax = 1`, susceptances `1`, angle limit
 `π / 2`, and current-squared limit `4`. -/
-noncomputable def twoBusMarketNet : PowerNetwork (Fin 2) Unit Unit Unit :=
+@[expose] noncomputable def twoBusMarketNet : PowerNetwork (Fin 2) Unit Unit Unit :=
   PowerNetwork.ofPolarBounds (fun _ ↦ 0) (fun _ ↦ 1) (fun _ ↦ 0) (fun _ ↦ 1) (fun _ ↦ 1)
     (fun _ ↦ 1)
     (fun _ ↦
@@ -1195,7 +1198,7 @@ private lemma twoBusMarketNet_branch :
 /-- Concrete AC-feasible quarter-turn market allocation on `twoBusMarketNet`: branch flows
 `(1, -1, -1, -1)`, generator dispatch `(1, -1)`, load dispatch `(1, 1)`, and commitment
 `(1, 1, 0)`. -/
-def twoBusMarketACAlloc : MarketAllocation Unit Unit Unit :=
+@[expose] def twoBusMarketACAlloc : MarketAllocation Unit Unit Unit :=
   (twoBusQuarterTurnFlow,
     GenDispatch.mkGen (fun _ ↦ 1) (fun _ ↦ -1),
     LoadDispatch.mkLoad (fun _ ↦ 1) (fun _ ↦ 1),
@@ -1204,7 +1207,7 @@ def twoBusMarketACAlloc : MarketAllocation Unit Unit Unit :=
 /-- Concrete relaxed allocation on `twoBusMarketNet` before redispatch: branch flows
 `(1, -1, 0, 0)`, generator dispatch `(1, 0)`, load dispatch `(1, 0)`, and commitment
 `(1, 1, 0)`. -/
-def twoBusMarketDCAlloc : MarketAllocation Unit Unit Unit :=
+@[expose] def twoBusMarketDCAlloc : MarketAllocation Unit Unit Unit :=
   (BranchFlow.mkFlow (fun _ ↦ 1) (fun _ ↦ -1) (fun _ ↦ 0) (fun _ ↦ 0),
     GenDispatch.mkGen (fun _ ↦ 1) (fun _ ↦ 0),
     LoadDispatch.mkLoad (fun _ ↦ 1) (fun _ ↦ 0),
@@ -1212,27 +1215,27 @@ def twoBusMarketDCAlloc : MarketAllocation Unit Unit Unit :=
 
 /-- Individual load feasible set on `twoBusMarketNet`: active load in `[0, 1]` and reactive load
 in `[-2, 2]`. -/
-def twoBusPLInd (_ : Unit) : Set (ℝ × ℝ) :=
+@[expose] def twoBusPLInd (_ : Unit) : Set (ℝ × ℝ) :=
   {pq | pq.1 ∈ Set.Icc 0 1 ∧ pq.2 ∈ Set.Icc (-2) 2}
 
 /-- Individual generator feasible set on `twoBusMarketNet`: active output `0 ≤ p ≤ 2 * xOn` and
 reactive output `-2 * xOn ≤ q ≤ 2 * xOn`. -/
-def twoBusPGInd (_ : Unit) (x : ℝ × ℝ × ℝ) : Set (ℝ × ℝ) :=
+@[expose] def twoBusPGInd (_ : Unit) (x : ℝ × ℝ × ℝ) : Set (ℝ × ℝ) :=
   {pq | pq.1 ∈ Set.Icc 0 (2 * x.1) ∧ pq.2 ∈ Set.Icc (-2 * x.1) (2 * x.1)}
 
 /-- Load bid function on `twoBusMarketNet`: willingness to pay `20 * p_l`. -/
-def twoBusPiL (_ : Unit) (p : ℝ) : ℝ := 20 * p
+@[expose] def twoBusPiL (_ : Unit) (p : ℝ) : ℝ := 20 * p
 
 /-- Generator profit/cost function with positive start-up cost:
 `\pi_g(p, xOn, xSu, xSd) = -(10 * p + 25 * xSu)`. -/
-def twoBusPiG (_ : Unit) (v : ℝ × ℝ × ℝ × ℝ) : ℝ := -(10 * v.1 + 25 * v.2.1)
+@[expose] def twoBusPiG (_ : Unit) (v : ℝ × ℝ × ℝ × ℝ) : ℝ := -(10 * v.1 + 25 * v.2.2.1)
 
 /-- Nodal price vector `[10, 14]` exhibiting strictly positive nodal price dispersion across the
 two buses. -/
-def twoBusPriceSOC : Fin 2 → ℝ := ![10, 14]
+@[expose] def twoBusPriceSOC : Fin 2 → ℝ := ![10, 14]
 
 /-- Nodal price vector `[10, 10]` (uniform price, zero variance). -/
-def twoBusPriceDC : Fin 2 → ℝ := ![10, 10]
+@[expose] def twoBusPriceDC : Fin 2 → ℝ := ![10, 10]
 
 private lemma twoBusQuarterTurnFlow_pFwd : twoBusQuarterTurnFlow.pFwd () = 1 := rfl
 private lemma twoBusQuarterTurnFlow_pRev : twoBusQuarterTurnFlow.pRev () = -1 := rfl
@@ -1252,8 +1255,9 @@ private lemma unit_sum_empty {f : Unit → ℝ} {p : Unit → Prop} [DecidablePr
 private lemma twoBusMarketACAlloc_isACFeasibleRedispatch :
     IsACFeasibleRedispatch twoBusMarketNet twoBusPLInd twoBusPGInd
       twoBusMarketDCAlloc twoBusMarketACAlloc := by
-  refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_⟩, rfl⟩
-  · intro k; fin_cases k
+  refine ⟨(isWelfareFeasible_iff _ _ _ _ _).mpr ⟨?_, ?_, ?_, ?_, ?_, ?_⟩, rfl⟩
+  · rw [isActivePowerBalance_iff]
+    intro k; fin_cases k
     · change twoBusMarketNet.nodalActiveFlow twoBusQuarterTurnFlow 0 =
         (∑ g : Unit with twoBusMarketNet.genBus g = 0, (1 : ℝ)) -
           (∑ l : Unit with twoBusMarketNet.loadBus l = 0, (1 : ℝ))
@@ -1272,7 +1276,8 @@ private lemma twoBusMarketACAlloc_isACFeasibleRedispatch :
         unit_sum_empty (p := fun g ↦ twoBusMarketNet.genBus g = 1) (by decide),
         unit_sum_eq twoBusMarketNet_loadBus]
       simp [twoBusQuarterTurnFlow_pRev]
-  · intro k; fin_cases k
+  · rw [isReactivePowerBalance_iff]
+    intro k; fin_cases k
     · change twoBusMarketNet.nodalReactiveFlow twoBusQuarterTurnFlow 0 =
         (∑ g : Unit with twoBusMarketNet.genBus g = 0, (-1 : ℝ)) -
           (∑ l : Unit with twoBusMarketNet.loadBus l = 0, (1 : ℝ))
@@ -1291,11 +1296,13 @@ private lemma twoBusMarketACAlloc_isACFeasibleRedispatch :
         unit_sum_empty (p := fun g ↦ twoBusMarketNet.genBus g = 1) (by decide),
         unit_sum_eq twoBusMarketNet_loadBus]
       simp [twoBusQuarterTurnFlow_qRev]
-  · intro _; simp [twoBusMarketACAlloc]
+  · rw [isBinaryCommitment_iff]
+    intro _; simp [twoBusMarketACAlloc]
   · intro _; change 1 ∈ Set.Icc (0 : ℝ) (2 * 1) ∧ (-1 : ℝ) ∈ Set.Icc (-2 * 1) (2 * 1); norm_num
   · intro _; change (1 : ℝ) ∈ Set.Icc 0 1 ∧ (1 : ℝ) ∈ Set.Icc (-2) 2; norm_num
-  · refine ⟨fun _ ↦ 1, ![Real.pi / 2, 0], fun k ↦ by
-      simp [twoBusMarketNet_vMin k, twoBusMarketNet_vMax k], fun _ ↦ ?_⟩
+  · refine (mem_acFlowRegion_iff _ _).mpr ⟨fun _ ↦ 1, ![Real.pi / 2, 0],
+      (isACPolarWitness_iff _ _ _ _).mpr ⟨fun k ↦ by
+        simp [twoBusMarketNet_vMin k, twoBusMarketNet_vMax k], fun _ ↦ ?_⟩⟩
     have hpi : 0 ≤ Real.pi / 2 := div_nonneg Real.pi_nonneg zero_le_two
     change |Real.pi / 2 - 0| ≤ (twoBusMarketNet.branch ()).maxAngleDiff ∧
       twoBusQuarterTurnFlow.pFwd () =
@@ -1365,11 +1372,7 @@ private lemma twoBusGenGlobal_eq (lam : Fin 2 → ℝ) (hlam : lam 0 = 10) :
     ⟨⟨Or.inl rfl, Or.inl rfl, Or.inl rfl⟩, by simp [twoBusPGInd]⟩
   have hupper : ∀ y ∈ f '' S, y ≤ 0 := by
     rintro _ ⟨p, hp, rfl⟩; dsimp [f]; simp only [twoBusPiG, twoBusMarketNet_genBus, hlam]
-    rcases hp.1.1 with hon | hon
-    · have hp0 : p.1.1 = 0 := by
-        have := hp.2.1; rw [hon, mul_zero] at this; exact le_antisymm this.2 this.1
-      rw [hon, hp0]; norm_num
-    · rw [hon]; linarith
+    rcases hp.1.2.1 with hsu | hsu <;> · rw [hsu]; linarith
   refine le_antisymm (csSup_le ⟨_, ⟨_, hmem, rfl⟩⟩ hupper) ?_
   rw [← hval]; exact le_csSup ⟨0, hupper⟩ ⟨_, hmem, rfl⟩
 

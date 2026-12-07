@@ -48,7 +48,7 @@ Appendix C (`app:fdlift-proofs`) of `arXiv:2509.12297v1` (`fejer_kernel_lift.tex
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_12297
 
@@ -60,7 +60,7 @@ open scoped Topology LSeries.notation ArithmeticFunction.sigma ArithmeticFunctio
 /-- The two-variable Fejér--Dirichlet lift
 $\mathcal{T}(z, s) = \sum_{i=1}^{\infty} i^{-s} \phi_i(z) =
 \sum_{i=1}^{\infty} F(z, i) / i^{s+2}$. -/
-noncomputable def twoVarLift (z s : ℂ) : ℂ :=
+@[expose] noncomputable def twoVarLift (z s : ℂ) : ℂ :=
   ∑' i : ℕ, if i = 0 then 0 else ((i : ℂ) ^ (-s)) * fejerTerm z i
 
 /-- Definitional unfolding of `twoVarLift`. -/
@@ -256,7 +256,7 @@ theorem LSeries_twoVarLift {u s : ℂ} (hu : 1 < u.re) (hus : 1 < (u + s).re) :
 /-- The renormalized two-variable lift (`prop:spectral-diff`):
 $\mathcal{T}^{\mathrm{ren}}(z, s) =
 \sum_{i \ge 1} (\phi_i(z) - \phi_\infty(z))\, i^{-s} + \phi_\infty(z)\,\zeta(s + 2)$. -/
-noncomputable def renormalizedTwoVarLift (z s : ℂ) : ℂ :=
+@[expose] noncomputable def renormalizedTwoVarLift (z s : ℂ) : ℂ :=
   (∑' i : ℕ, if i = 0 then 0 else (fejerTerm z i - fejerInf z) * (i : ℂ) ^ (-s)) +
     fejerInf z * riemannZeta (s + 2)
 

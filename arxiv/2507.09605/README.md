@@ -1,5 +1,7 @@
 # A Bound for Plany Kakeya Sets in $\mathbb{F}_q^4$ Using the Planebrush Method
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Izabella Łaba, Mukul Rai Choudhuri, and Joshua Zahl, *"A bound for plany Kakeya sets in $\mathbb{F}_q^4$ using the planebrush method"*, `arXiv:2507.09605` (staged source `2025-07-12-planebrush.tex`, `Publication Date: 2025-07-13`).
 
 All definitions, lemmas, propositions, theorems, and witnesses are proved inside `namespace Papers.arxiv_2507_09605` **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or `sorry`s.
@@ -26,7 +28,7 @@ Notes on source statements in Izabella Łaba, Mukul Rai Choudhuri, and Joshua Za
 - **Title**: *A bound for plany Kakeya sets in $\mathbb{F}_q^4$ using the planebrush method*
 - **Author(s)**: Izabella Łaba, Mukul Rai Choudhuri, Joshua Zahl
 - **Copyright**: Copyright © 2025 Izabella Łaba, Mukul Rai Choudhuri, Joshua Zahl (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.09605 (`arXiv:2507.09605`); DOI: https://doi.org/10.1007/s40687-025-00594-8; Res Math Sci 13, 13 (2026); staged TeX source `2025-07-12-planebrush.tex` (`Publication Date: 2025-07-13` per `SOURCE_LICENSE.txt`, which leaves `arXiv ID:` blank and omits an explicit `vN` version suffix; no separate arXiv metadata JSON file is included in the staged offline source bundle).
+- **Source**: https://arxiv.org/abs/2507.09605 (`arXiv:2507.09605v1`); DOI: https://doi.org/10.1007/s40687-025-00594-8; Res Math Sci 13, 13 (2026); staged TeX source `2025-07-12-planebrush.tex` (`Publication Date: 2025-07-13` per `SOURCE_LICENSE.txt`, which leaves `arXiv ID:` blank and omits an explicit `vN` version suffix; no separate arXiv metadata JSON file is included in the staged offline source bundle).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

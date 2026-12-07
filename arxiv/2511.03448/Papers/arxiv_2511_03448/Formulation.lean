@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dhaval Pujara, Ankur Sinha, "A Review of
    Bilevel Optimization: Methods, Emerging Applications, and Recent Advancements",
-   arXiv:2511.03448 (v1), https://arxiv.org/abs/2511.03448v1. Original paper copyright (c) 2026
+   arXiv:2511.03448 (v2), https://arxiv.org/abs/2511.03448v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,11 +16,11 @@ public import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Topology.Order.Compact
 
 /-!
-# Bilevel Formulation, Choice Mappings, and Existence Theorems (`arXiv:2511.03448v1`, Section 2)
+# Bilevel Formulation, Choice Mappings, and Existence Theorems (`arXiv:2511.03448v2`, Section 2)
 
 Formalizes Section 2 ("Bilevel Formulation") of Dhaval Pujara and Ankur Sinha,
 *"A Review of Bilevel Optimization: Methods, Emerging Applications, and Recent Advancements"*
-(`arXiv:2511.03448v1`), under standard Lean axioms on canonical `Optimization.Bilevel` carriers:
+(`arXiv:2511.03448v2`), under standard Lean axioms on canonical `Optimization.Bilevel` carriers:
 
 - **Definition 1 (Eqs. (1)–(3)) and Table 1**:
   `EuclideanBilevelProgram`, lower-level feasible mapping `Ω`,
@@ -55,7 +55,7 @@ Formalizes Section 2 ("Bilevel Formulation") of Dhaval Pujara and Ankur Sinha,
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2511.03448v1`):
+Anchored to `main.tex` (`arXiv:2511.03448v2`):
 - Definition 1 (`main.tex:166-177`, Eqs. (1)–(3)):
   `EuclideanBilevelProgram`, `mem_inducibleRegion_iff_bilevel_constraints`.
 - Definition 2 (`main.tex:181-194`, Eqs. (5)–(7)) and Table 1 (`main.tex:246-306`):

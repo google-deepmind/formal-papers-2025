@@ -29,8 +29,8 @@ import TauCeti.Analysis.Fourier.ChangeOfVariables
 This module formalizes the cumulant expansions of Gabriel Mastrilli,
 *Asymptotic fluctuations of smooth linear statistics of independently perturbed lattices*,
 `arXiv:2503.02627v1`, together with the uniform polynomial cumulant growth bound
-`\eqref{eq_bound_kappa_m}` used in high-dimensional and heavy-tailed central limit theorems.
-Variance asymptotics (`\label{prop_var}`, `prop_var*`) live in
+Eq. (12) used in high-dimensional and heavy-tailed central limit theorems.
+Variance asymptotics (Proposition 2.2, `prop_var*`) live in
 `Papers/arxiv_2503_02627/VarianceAsymptotics.lean`.
 
 ## Main declarations
@@ -52,14 +52,14 @@ Variance asymptotics (`\label{prop_var}`, `prop_var*`) live in
 ## Source correspondence
 
 - `main.tex`:
-  - `\label{sec_exp_var}`, `\label{eq_lemma_poisson}`:
+  - Section 2, Lemma 2.1, Eq. (5):
     `lemma_poisson_k_0`.
-  - `\label{lemma_tail_0}`: `lemma_tail_0`.
-  - `\label{prop_kappa}`, `\label{eq_kappa_int}`: `diagCumulant_nonStatLinearStat_eq_tsum`,
+  - Lemma 2.2: `lemma_tail_0`.
+  - Proposition 2.1, Eq. (6): `diagCumulant_nonStatLinearStat_eq_tsum`,
     `prop_kappa`, `prop_kappa_isBigO`.
-  - `\label{cor_expec_var}`, `\label{eq_var}`: `cor_expec_var_mean`,
+  - Corollary 2.1, Eq. (8): `cor_expec_var_mean`,
     `cor_expec_var_variance`, `cor_expec_var`.
-  - `\label{eq_bound_kappa_m}`: `abs_diagCumulant_nonStatLinearStat_le`.
+  - Eq. (12): `abs_diagCumulant_nonStatLinearStat_le`.
 -/
 
 public section
@@ -266,7 +266,7 @@ theorem lemma_tail_0 {d n : ℕ} (hn : 1 ≤ n)
             perturbationCharFun ξ P y) (intLatticeVec x.1)‖) ≤ C * r ^ (-β) :=
   lemma_tail hn f hβ
 
-/-! ### 3. Cumulant Expansion of $T_r^0$ (`prop_kappa` and `\eqref{eq_kappa_int}`) -/
+/-! ### 3. Cumulant Expansion of $T_r^0$ (`prop_kappa` and Eq. (6)) -/
 
 private theorem zero_mem_interior_integrableExpSet_of_bdd {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ} (hX : AEMeasurable X P)
@@ -364,7 +364,7 @@ private theorem poisson_part_summable_and_eq {d m : ℕ} (hm : 1 ≤ m)
     (funext fun i ↦ funext fun y ↦ by dsimp only [f_Q]; rw [dilate_partPowSchwartz_coe])) _
 
 /-- Single-site lattice series identity $\kappa_m(T_r^0) = \sum_{x \in \mathbb{Z}^d}
-\kappa_m(f((x + \xi_0) / r))$ from the proof of `\label{prop_kappa}`. -/
+\kappa_m(f((x + \xi_0) / r))$ from the proof of Proposition 2.1. -/
 theorem diagCumulant_nonStatLinearStat_eq_tsum_singleSite {d m : ℕ} (hm : 1 ≤ m)
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     (f : 𝓢(EuclideanSpace ℝ (Fin d), ℝ))

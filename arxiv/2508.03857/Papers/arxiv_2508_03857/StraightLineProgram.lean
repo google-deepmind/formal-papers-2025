@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua Stapleton, "A 60-Addition, Rank-23
-   Scheme for Exact 3x3 Matrix Multiplication", arXiv:2508.03857 (v1),
-   https://arxiv.org/abs/2508.03857v1. Original paper copyright (c) 2025 the author(s), licensed
+   Scheme for Exact 3x3 Matrix Multiplication", arXiv:2508.03857 (v2),
+   https://arxiv.org/abs/2508.03857v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -38,7 +38,7 @@ counters (`addCount`, `mulCount`, `arithCount`) and `3 × 3` row-major matrix ev
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2508.03857v1`):
+* `main.tex` (`arXiv:2508.03857v2`):
   - Section 1 (Introduction, arithmetic operation accounting: multiplicative rank, additive
     complexity, and total scalar operations)
   - Section 5 and Appendix A: straight-line evaluation of `3 × 3` matrix products.

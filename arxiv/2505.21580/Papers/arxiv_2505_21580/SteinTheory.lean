@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anum Fatima, Gesine Reinert, "A Pure
    Hypothesis Test for Inhomogeneous Random Graph Models Based on a Kernelised Stein
-   Discrepancy", arXiv:2505.21580 (v1), https://arxiv.org/abs/2505.21580. Original paper
+   Discrepancy", arXiv:2505.21580 (v3), https://arxiv.org/abs/2505.21580. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ the IRG Stein equation with its single-edge difference bound, and the resulting 
 Stein discrepancy bounds comparing general IRGs, Erdős–Rényi mixture models (ERMMs), homogeneous
 Erdős–Rényi graphs, and network triangle proportions from Anum Fatima and Gesine Reinert, *A Pure
 Hypothesis Test for Inhomogeneous Random Graph Models Based on a Kernelised Stein Discrepancy*
-(`arXiv:2505.21580v1`).
+(`arXiv:2505.21580v3`).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ Hypothesis Test for Inhomogeneous Random Graph Models Based on a Kernelised Stei
 
 ## Source correspondence
 
-`Paper_arXiv.tex` (`arXiv:2505.21580v1`):
+`Paper_arXiv.tex` (`arXiv:2505.21580v3`):
 - Section 3.2 (`\label{prop:stein}`, `\eqref{stein_op}`) & Section E (lines 1778–1788):
   `integral_irgSiteSteinOp_eq_zero`, `integral_irgSteinOp_eq_zero`.
 - Section E (`\eqref{eq:IRG_gen}`, lines 1752–1789):
@@ -68,7 +68,7 @@ Hypothesis Test for Inhomogeneous Random Graph Models Based on a Kernelised Stei
 
 ## Formalization Notes
 
-In `arXiv:2505.21580v1`, Section E, `\eqref{eq:opcomp}` (line 1802), subtracting `0 = E[A_q f_h(W)]`
+In `arXiv:2505.21580v3`, Section E, `\eqref{eq:opcomp}` (line 1802), subtracting `0 = E[A_q f_h(W)]`
 from `\eqref{SE_irg}` at `W` gives `(p_s - q_s)` rather than `(q_s - p_s)` because `f_h` in
 `\eqref{sol_gen}` carries a leading minus sign (`exists_irg_integral_sub_ne_swapped_sum_edgeDiff`
 gives a `Fin 2` counterexample; `integral_sub_irg_eq_sum_edgeDiff` proves the exact identity).

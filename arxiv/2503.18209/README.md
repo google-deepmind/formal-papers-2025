@@ -1,5 +1,7 @@
 # Hyers-Ulam Stability of Homomorphisms and *-Homomorphisms on Hilbert C*-Modules
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sajjad Khan and Choonkil Park, *Hyers-Ulam stability of homomorphisms and *-homomorphisms on Hilbert C*-modules*.
 
 ## Formalization Notes

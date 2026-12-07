@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Krishan Kumar, Ashutosh Sharma, Gauransh
    Dingwani, Nikhil Gupta, Vaishnavi Gupta, Ishan Bajaj, "INTHOP: A Second-Order Globally
-   Convergent Method for Nonconvex Optimization", arXiv:2510.22342 (v1),
+   Convergent Method for Nonconvex Optimization", arXiv:2510.22342 (v4),
    https://arxiv.org/abs/2510.22342. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -47,7 +47,7 @@ oracle, and instantiates all three concrete variants on the two-dimensional nonc
 
 ## Source correspondence
 
-Anchored to `Version1.tex` (`arXiv:2510.22342v1`):
+Anchored to `Version1.tex` (`arXiv:2510.22342v4`):
 - `L412–444`, `L548–591`, `L601–649`, `L685–687`, `L851–871` (`Algorithm 1`,
   `Assumption 1`): end-to-end global convergence and stationary cluster point existence for
   `INTHOP:F`, `INTHOP:A1`, and `INTHOP:A2` without external `α` boundedness hypotheses.

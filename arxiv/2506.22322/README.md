@@ -1,5 +1,7 @@
 # Recovering the Topology in One Point Interaction Problem on Extended Non-Local Star Graphs
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Lung-Hui Chen, *"Recovering the Topology in One Point Interaction Problem on Extended Non-Local Star Graphs"*, [`arXiv:2506.22322v1`](https://arxiv.org/abs/2506.22322).
 
 ## Source & Attribution

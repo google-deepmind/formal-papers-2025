@@ -47,9 +47,16 @@ standard Lean axioms.
 
 ## Formalization Notes
 
-None in this module (see companion modules and `README.md#formalization-notes` for statement-level
-notes on Lemma 2.4,
-Proposition 2.5, Proposition 3.7, and Lemma 3.8).
+* `IsSplittingPair` matches Condition `(1.2)` and Assumption `(A.1b)` (`main.tex:189, 419-421`)
+  literally without imposing strict monotonicity of $B$ on $(-\infty, 0]$ (so constant-$0$
+  negative extensions such as the Section 5.2 splitting `paperToyCapB` satisfy `IsSplittingPair`).
+  Well-posedness (`WellPosedness.lean`) requires `IsLinearlyCoercive B` for existence with general
+  distributional sources $f \in H^{-1}(\Omega)$, while uniqueness and nonnegativity hold on every
+  `IsSplittingPair` without `StrictMono B`. Likewise, Lemma 3.6, Theorem 3.1, and Theorem 3.3
+  (`ConvergenceCriteria.lean`, `MSchemeConvergence.lean`) hold under `(hΦ : IsDiffusionPhi ω Φ)`
+  and a.e. nonnegativity of the exact solution (`0 ≤ᵐ zS z`), without `StrictMono B`. See companion
+  modules and `README.md#formalization-notes` for statement-level notes on Remark 2.1, Lemma 2.4,
+  Proposition 2.5, Proposition 3.7, Lemma 3.8, Theorem 3.3, and Remark 3.4.
 -/
 
 public section
@@ -114,9 +121,9 @@ structure IsDiffusionPhi (ω : EReal) (Φ : ℝ → ℝ) : Prop where
 
 /-- **Assumption (A.1b) & Condition (1.2)** (`ass:A1b`, `eq:condition`, `main.tex:189, 419-421`):
 splitting functions $b, B \in C^1(\mathbb{R})$ with $b(0) = B(0) = 0$, $0 \le b', B' \le 1$,
-$b' + B' \ge 1$, $B$ strictly increasing, and compatibility $(b(s), B(s)) \in \tilde{\Phi}$ on
-$[0, \infty)$ (matching $B(s) = \Phi(b(s))$ whenever $b(s) < \omega$, and $B(s) \ge \Phi(u)$ for
-all $u \in [0, \omega)$ at the multivalued saturation endpoint $b(s) = \omega$). -/
+$b' + B' \ge 1$, and compatibility $(b(s), B(s)) \in \tilde{\Phi}$ on $[0, \infty)$ (matching
+$B(s) = \Phi(b(s))$ whenever $b(s) < \omega$, and $B(s) \ge \Phi(u)$ for all $u \in [0, \omega)$ at
+the multivalued saturation endpoint $b(s) = \omega$). -/
 structure IsSplittingPair (ω : EReal) (Φ b B : ℝ → ℝ) : Prop where
   /-- $b \in C^1(\mathbb{R})$. -/
   contDiff_b : ContDiff ℝ 1 b
@@ -136,8 +143,6 @@ structure IsSplittingPair (ω : EReal) (Φ b B : ℝ → ℝ) : Prop where
   deriv_B_le_one : ∀ s, deriv B s ≤ 1
   /-- Non-simultaneous degeneracy $b'(s) + B'(s) \ge 1$ on $\mathbb{R}$. -/
   deriv_sum_ge_one : ∀ s, 1 ≤ deriv b s + deriv B s
-  /-- Strict monotonicity of $B$ on $\mathbb{R}$ (ensuring injectivity of $w = B(s)$). -/
-  strictMono_B : StrictMono B
   /-- Range bound $b(s) \le \omega$ for $s \ge 0$. -/
   b_le_omega : ∀ s, 0 ≤ s → (b s : EReal) ≤ ω
   /-- Graph relation $B(s) = \Phi(b(s))$ whenever $s \ge 0$ and $b(s) < \omega$. -/
@@ -154,7 +159,7 @@ theorem monotone_b {ω : EReal} {Φ b B : ℝ → ℝ} (h : IsSplittingPair ω �
 
 theorem monotone_B {ω : EReal} {Φ b B : ℝ → ℝ} (h : IsSplittingPair ω Φ b B) :
     Monotone B :=
-  h.strictMono_B.monotone
+  monotone_of_deriv_nonneg (h.contDiff_B.differentiable one_ne_zero) h.deriv_B_nonneg
 
 theorem lipschitzWith_b {ω : EReal} {Φ b B : ℝ → ℝ} (h : IsSplittingPair ω Φ b B) :
     LipschitzWith 1 b := by
@@ -195,6 +200,64 @@ theorem one_le_diffQuot_b_add_diffQuot_B {ω : EReal} {Φ b B : ℝ → ℝ}
   rw [← diffQuot_add (h.contDiff_b.differentiable one_ne_zero)
     (h.contDiff_B.differentiable one_ne_zero), ← hυ, hd]
   exact h.deriv_sum_ge_one υ
+
+theorem strictMono_add {ω : EReal} {Φ b B : ℝ → ℝ} (h : IsSplittingPair ω Φ b B) :
+    StrictMono (fun r ↦ b r + B r) := by
+  refine strictMono_of_deriv_pos fun s ↦ ?_
+  rw [show (fun r ↦ b r + B r) = b + B from rfl,
+    deriv_add (h.contDiff_b.differentiable one_ne_zero s)
+      (h.contDiff_B.differentiable one_ne_zero s)]
+  linarith [h.deriv_sum_ge_one s]
+
+theorem eq_of_b_eq_of_B_eq {ω : EReal} {Φ b B : ℝ → ℝ} (h : IsSplittingPair ω Φ b B)
+    {s₁ s₂ : ℝ} (hb : b s₁ = b s₂) (hB : B s₁ = B s₂) : s₁ = s₂ :=
+  h.strictMono_add.injective (by simp [hb, hB])
+
+theorem nonneg_of_b_nonneg_of_B_nonneg {ω : EReal} {Φ b B : ℝ → ℝ} (h : IsSplittingPair ω Φ b B)
+    {s : ℝ} (hb : 0 ≤ b s) (hB : 0 ≤ B s) : 0 ≤ s := by
+  have hle : b 0 + B 0 ≤ b s + B s := by simpa [h.b_zero, h.B_zero] using add_nonneg hb hB
+  exact h.strictMono_add.le_iff_le.mp hle
+
+theorem strictMonoOn_B_nonneg {ω : EReal} {Φ b B : ℝ → ℝ}
+    (hΦ : IsDiffusionPhi ω Φ) (h : IsSplittingPair ω Φ b B) :
+    StrictMonoOn B (Ici 0) := by
+  intro s₁ hs₁ s₂ hs₂ hs
+  rcases eq_or_lt_of_le (h.monotone_b hs.le) with hb_eq | hb_lt
+  · have hq := h.one_le_diffQuot_b_add_diffQuot_B s₂ s₁
+    rw [diffQuot_of_ne b hs.ne', diffQuot_of_ne B hs.ne', hb_eq, sub_self, zero_div,
+      zero_add, le_div_iff₀ (sub_pos.mpr hs)] at hq
+    linarith
+  · have hb1_nonneg : 0 ≤ b s₁ := h.b_zero ▸ h.monotone_b hs₁
+    have hb1_lt : (b s₁ : EReal) < ω :=
+      lt_of_lt_of_le (EReal.coe_lt_coe_iff.mpr hb_lt) (h.b_le_omega s₂ hs₂)
+    rw [h.comp_eq_of_lt s₁ hs₁ hb1_lt]
+    have hphi_lt : ∀ {u v : ℝ}, u ∈ admissibleHalfOpen ω → v ∈ admissibleOpen ω →
+        u < v → Φ u < Φ v := by
+      intro u v hu hv huv
+      rw [mem_admissibleHalfOpen_iff] at hu
+      rcases eq_or_lt_of_le hu.1 with rfl | hu_pos
+      · have hw_om : ((v / 2 : ℝ) : EReal) < ω :=
+          (EReal.coe_lt_coe_iff.mpr (half_lt_self huv)).trans hv.2
+        have hm_half : v / 2 ∈ admissibleHalfOpen ω :=
+          mem_admissibleHalfOpen_iff.mpr ⟨(half_pos huv).le, hw_om⟩
+        have hm_open : v / 2 ∈ admissibleOpen ω :=
+          mem_admissibleOpen_iff.mpr ⟨half_pos huv, hw_om⟩
+        exact (hΦ.map_zero.trans_le (hΦ.nonneg_on (v / 2) hm_half)).trans_lt
+          (hΦ.strictMonoOn hm_open hv (half_lt_self huv))
+      · exact hΦ.strictMonoOn (mem_admissibleOpen_iff.mpr ⟨hu_pos, hu.2⟩) hv huv
+    rcases lt_or_eq_of_le (h.b_le_omega s₂ hs₂) with hb2_lt | hb2_eq
+    · rw [h.comp_eq_of_lt s₂ hs₂ hb2_lt]
+      exact hphi_lt (mem_admissibleHalfOpen_iff.mpr ⟨hb1_nonneg, hb1_lt⟩)
+        (mem_admissibleOpen_iff.mpr ⟨hb1_nonneg.trans_lt hb_lt, hb2_lt⟩) hb_lt
+    · set m := (b s₁ + b s₂) / 2
+      have hm_lt : (m : EReal) < ω := by
+        rw [← hb2_eq]
+        exact EReal.coe_lt_coe_iff.mpr (by dsimp [m]; linarith)
+      have hm_open : m ∈ admissibleOpen ω :=
+        mem_admissibleOpen_iff.mpr ⟨by dsimp [m]; linarith, hm_lt⟩
+      have hm_half : m ∈ admissibleHalfOpen ω := admissibleOpen_subset_admissibleHalfOpen ω hm_open
+      exact (hphi_lt (mem_admissibleHalfOpen_iff.mpr ⟨hb1_nonneg, hb1_lt⟩) hm_open
+        (by dsimp [m]; linarith)).trans_le (h.ge_of_eq_omega s₂ hs₂ hb2_eq m hm_half)
 
 end IsSplittingPair
 

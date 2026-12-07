@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juraj Bodik, Yaxuan Huang, Bin Yu,
    "Cross-World Assumption and Refining Prediction Intervals for Individual Treatment Effects",
-   arXiv:2507.12581 (v1), https://arxiv.org/abs/2507.12581. Original paper copyright (c) 2026
+   arXiv:2507.12581 (v2), https://arxiv.org/abs/2507.12581. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,11 +18,11 @@ import Mathlib.Probability.Kernel.Composition.MeasureCompProd
 /-!
 # Worst-Case Correlation Counterexamples, Tightness, and Ultra-Tightness
 
-Counterexamples for Theorem 1 Conditions 4 and 5, tightness constructions under
-$\rho = -1$, and Example 1 (`\label{example_for_ultra_tighness}`) from Appendix B of Bodik, Huang,
-and Yu (`arXiv:2507.12581v1`):
+Counterexamples for Theorem 4 Conditions 4 and 5, tightness constructions under
+$\rho = -1$, and Example 1 (`example_for_ultra_tighness`) from Appendix B of Bodik, Huang,
+and Yu (`arXiv:2507.12581v2`):
 * `theorem_sum_bullet4_counterexample`, `theorem_sum_bullet5_counterexample`: counterexamples to the
-  un-repaired Conditions 4 and 5 of Theorem 1 (`sections/Theorem_sum.tex:33-38, 68-88`).
+  un-repaired Conditions 4 and 5 of Theorem 4 (`sections/Theorem_sum.tex:33-38, 68-88`).
 * `theorem_sum_tightness_all_conditions`, `theorem_sum_tightness_three_point`: simultaneous
   4-condition tightness and the 3-stratum $X \in \{-1, 0, 1\}$ tightness construction
   (`sections/Appendix_B_theory.tex:34-37`, `sections/Theorem_sum.tex:90-118`).
@@ -233,11 +233,11 @@ private lemma naiveITEInterval_Icc {a₀ b₀ a₁ b₁ : ℝ} (h₀ : a₀ ≤ 
 
 end ProductAndUniformHelpers
 
-/-! ### 2. Counterexamples for Theorem 1 Conditions 4 and 5 -/
+/-! ### 2. Counterexamples for Theorem 4 Conditions 4 and 5 -/
 
 section TheoremSumCounterexamples
 
-/-- **Counterexample to un-repaired Theorem 1, Bullet 4 (`sections/Appendix_B_theory.tex:28-32`,
+/-- **Counterexample to un-repaired Theorem 4, Bullet 4 (`sections/Appendix_B_theory.tex:28-32`,
 `sections/Theorem_sum.tex:33-37, 68-77`)**: on `Bool × ℝ` with `fairBoolMeasure.prod unitUniform`,
 `crossWorldCorr = -1` everywhere, centered Uniform conditional laws (affine/convex quantiles on
 `[81 / 100, 1)`), `μHat₀ = μHat₁ = 0`, `l₀, u₁ > 0`, and exact `9 / 10` marginal validity, yet
@@ -359,7 +359,7 @@ theorem theorem_sum_bullet4_counterexample :
         Set.mem_preimage, Set.mem_ofPred]; constructor <;> intro h <;> linarith)
     rw [hpre false, hpre true, unitUniform_real_le]; norm_num
 
-/-- **Counterexample to un-repaired Theorem 1, Bullet 5 (`sections/Theorem_sum.tex:38, 79-88`)**:
+/-- **Counterexample to un-repaired Theorem 4, Bullet 5 (`sections/Theorem_sum.tex:38, 79-88`)**:
 on a 3-stratum finite probability space `Fin 3 × Bool`, `crossWorldCorr = 1` and conditional
 standard-deviation ratio `b_x = 1` hold everywhere, `l₀ = u₁ = 1 > 0`, and both separate bounds
 achieve exact marginal `9 / 10` validity, yet `cwUpper (-1)` has marginal coverage
@@ -432,7 +432,7 @@ end TheoremSumCounterexamples
 
 section TightnessAndUltraTightness
 
-/-- **Simultaneous 4-Condition Tightness of Theorem 1 (`sections/Appendix_B_theory.tex:34-37`,
+/-- **Simultaneous 4-Condition Tightness of Theorem 4 (`sections/Appendix_B_theory.tex:34-37`,
 `sections/Theorem_sum.tex:40-43`)**: there exists a probability model with `crossWorldCorr = -1`
 everywhere, constant conditional std-dev ratio `b = 1`, and Conditions 1 (`95 / 100 ≥ 9 / 10`),
 2 (equal conditional coverages), 3 (`95 / 100` marginal validity), and 4 (convex quantile tails on
@@ -681,7 +681,7 @@ theorem theorem_sum_tightness_three_point :
     linarith
 
 /-- The 3-point distribution of $Y(1) \in \{-1, 0, 1\}$ with weights
-$(1 / 20 + \varepsilon,\, 9 / 10 - \varepsilon,\, 1 / 20)$ (`\label{example_for_ultra_tighness}`,
+$(1 / 20 + \varepsilon,\, 9 / 10 - \varepsilon,\, 1 / 20)$ (`example_for_ultra_tighness`,
 `sections/counterexamples.tex:8-15`). -/
 def ultraTightMeasure (ε : ℝ) : Measure ℝ :=
   ENNReal.ofReal (1 / 20 + ε) • Measure.dirac (-1 : ℝ) +
@@ -707,7 +707,7 @@ private lemma ultraTightMeasure_real_eq {ε : ℝ} (hε : ε ∈ Set.Ioo 0 (9 / 
     ENNReal.toReal_ofReal (by linarith [hε.2]), ENNReal.toReal_ofReal (by norm_num)]
   split_ifs <;> simp
 
-/-- **Example 1 — Repaired Naive Tightness (`\label{example_for_ultra_tighness}`,
+/-- **Example 1 — Repaired Naive Tightness (`example_for_ultra_tighness`,
 `sections/counterexamples.tex:1-18`)**: for `ε ∈ (0, 9 / 10)` and `P = ultraTightMeasure ε` with
 `Y₁ = id`, `Y₀ = -Y₁`, `pearsonCorr Y₀ Y₁ P = -1`, and with `C₀ = C₁ = [-1, 0]`, coverages are
 `19 / 20` and `19 / 20 - ε`, `naiveITEInterval C₀ C₁ = [-1, 1]`, and ITE coverage is `9 / 10 - ε`.

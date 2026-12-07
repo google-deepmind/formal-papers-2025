@@ -32,7 +32,7 @@ lemmas together with Lemma `Le3` from `main.tex` (Section 2.1):
 ## Source correspondence
 
 * `main.tex`:
-  * Section 2.1 (`ssec2.1`): `\label{Le3}` (`xiElem_orderOf`, `xiElem_pow_lk`,
+  * Section 2.1: Lemma 5 (`xiElem_orderOf`, `xiElem_pow_lk`,
     `trace_xiElem_pow`).
 -/
 

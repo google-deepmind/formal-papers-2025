@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Charles Westphal, Stephen Hailes, Mirco
    Musolesi, "A Generalized Information Bottleneck Theory of Deep Learning", arXiv:2509.26327
-   (v1), https://arxiv.org/abs/2509.26327v1. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2509.26327v3. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ public import PaperLib.InformationTheory.KullbackLeibler.MutualInformation
 This module defines the information-theoretic objectives, synergy decompositions, and pointwise
 mutual information (PMI) reweighting introduced in:
 Charles Westphal, Stephen Hailes, and Mirco Musolesi,
-*A Generalized Information Bottleneck Theory of Deep Learning*, `arXiv:2509.26327v1` (2026).
+*A Generalized Information Bottleneck Theory of Deep Learning*, `arXiv:2509.26327v3` (2026).
 
 ## Main declarations
 

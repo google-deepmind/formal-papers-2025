@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dan Leonte, Aamal Hussain, Raphael Huser,
    Francesco Belardinelli, Dario Paccagnan, "Convergence and Connectivity: Dynamics of
-   Multi-Agent Q-Learning in Random Networks", arXiv:2503.10186 (v1),
+   Multi-Agent Q-Learning in Random Networks", arXiv:2503.10186 (v2),
    https://arxiv.org/abs/2503.10186. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

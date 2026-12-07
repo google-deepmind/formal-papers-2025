@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ling-Zhe Zai, Lei-Lei Guo, Zhi-Yong Zhang,
    "HANN: Homotopy auxiliary neural network for solving nonlinear algebraic equations",
-   arXiv:2509.26358 (v1), https://arxiv.org/abs/2509.26358. Original paper copyright (c) 2025 the
+   arXiv:2509.26358 (v2), https://arxiv.org/abs/2509.26358. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -34,7 +34,7 @@ This module formalizes under standard Lean axioms the box search domains, $\ell^
 residual, auxiliary homotopy models, coordinate Jacobian criteria, Krantz–Parks global implicit
 homotopy continuation, sign-discrepancy counterexample, and intended-domain joint non-vacuity
 witness from Sections 2 and 3 of Ling-Zhe Zai, Lei-Lei Guo, and Zhi-Yong Zhang, *"HANN: Homotopy
-auxiliary neural network for solving nonlinear algebraic equations"* (`arXiv:2509.26358v1`).
+auxiliary neural network for solving nonlinear algebraic equations"* (`arXiv:2509.26358v2`).
 
 ## Main declarations
 
@@ -64,7 +64,7 @@ auxiliary neural network for solving nonlinear algebraic equations"* (`arXiv:250
 
 ## Formalization Notes
 
-In `arXiv:2509.26358v1`, Section 2 writes `\label{h-model}` (line 118) with $\gamma(t - 1)$,
+In `arXiv:2509.26358v2`, Section 2 writes `\label{h-model}` (line 118) with $\gamma(t - 1)$,
 whereas Section 3 (`\label{exa-1-homo}`, line 212; `\label{example-2-homo}`, lines 291–292) writes
 $\gamma(1 - t)$ with $\gamma = 0.01 > 0$ (line 220). Under `\label{h-model}` with any
 $\gamma > 0$, $t + \gamma(t - 1)$ vanishes at $t_* = \gamma / (1 + \gamma) \in (0, 1)$, making

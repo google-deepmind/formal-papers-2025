@@ -1,5 +1,7 @@
 # Nonparametric Local Polynomial Regression for Functional Covariates
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Formalization of `main.tex` (`arXiv:2504.05819`, submitted 2025-04-08, compiled lines `1–565` up to `\end{document}`) surfaced three mathematical statement discrepancies between the stated claims and their proofs/asymptotics. Each discrepancy has been verified with a formal counterexample (or unsatisfiability proof) under all standing assumptions on $L^2([0, 1])$ and paired with a amended Lean formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -32,7 +34,7 @@ Formalization of `main.tex` (`arXiv:2504.05819`, submitted 2025-04-08, compiled 
 - **Title**: *Nonparametric local polynomial regression for functional covariates*
 - **Author(s)**: Moritz Jirak, Alois Kneip, Alexander Meister, Mario Pahl
 - **Copyright**: Copyright © 2025 Moritz Jirak, Alois Kneip, Alexander Meister, Mario Pahl (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.05819 (`arXiv:2504.05819`); arXiv math.ST (2025)
+- **Source**: https://arxiv.org/abs/2504.05819 (`arXiv:2504.05819v1`); arXiv math.ST (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juan De Gregorio, David Sánchez, Raúl
    Toral, "Information-theoretic analysis of temporal dependence in discrete stochastic
-   processes: Application to precipitation predictability", arXiv:2510.11276 (v1),
+   processes: Application to precipitation predictability", arXiv:2510.11276 (v2),
    https://arxiv.org/abs/2510.11276, DOI: https://doi.org/10.1063/5.0307092. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 Formalization of the general periodic-stride analysis in Appendix B (`\label{sec:AppB}`, Eqs.
 (B1)–(B11), Proposition 5 `\label{prop:general}`) of Juan De Gregorio, David Sánchez, and Raúl
 Toral, *"Information-theoretic analysis of temporal dependence in discrete stochastic processes:
-Application to precipitation predictability"* (`arXiv:2510.11276v1`), formalized under standard Lean
+Application to precipitation predictability"* (`arXiv:2510.11276v2`), formalized under standard Lean
 axioms, together with sharp repairs for Proposition 5.
 
 ## Main declarations
@@ -45,7 +45,7 @@ axioms, together with sharp repairs for Proposition 5.
 ## Source correspondence
 
 Corresponds to Appendix B (`\label{sec:AppB}`, Eqs. (B1)–(B11), Proposition 5) of
-`main_v1.tex` (`arXiv:2510.11276v1`). Concrete Fig. 7 benchmarks
+`main_v1.tex` (`arXiv:2510.11276v2`). Concrete Fig. 7 benchmarks
 and the Proposition 5 counterexample live in `PeriodicBenchmarks.lean`. See
 `README.md#formalization-notes` for the repaired Proposition 5 hypotheses.
 -/

@@ -23,7 +23,7 @@ Section 1 and
 Appendix A of Rodrigo Mendoza-Smith, *Geometric Data Valuation via Leverage Scores*
 (`arXiv:2511.02100v1`):
 
-- **Cooperative Shapley axiomatization**: bridges Equations `(eq:shapley)`–`(eq:linearity)` to
+- **Cooperative Shapley axiomatization**: bridges Eqs. (1)–(5) (`main.tex:176-192`) to
   `GameTheory.shapleyValue` and its four characterizing axioms in
   `PaperLib.Optimization.GameTheory.CooperativeGame`.
 - **Theorem 1**: for full column rank `X.rank = Fintype.card d`, proves:
@@ -74,23 +74,23 @@ Appendix A of Rodrigo Mendoza-Smith, *Geometric Data Valuation via Leverage Scor
 
 ## Source correspondence
 `main.tex` (`arXiv:2511.02100v1`):
-- Equations `(eq:shapley)`–`(eq:linearity)` and uniqueness (lines 176–192):
+- Eqs. (1)–(5) and uniqueness (`main.tex:176-192`):
   `shapleyValue_satisfies_axioms`, `eq_shapleyValue_of_axioms`
-- Theorem 1 `\label{th:axioms}` (lines 230–238) and Appendix A `\label{app:proof-axioms}`
-  (lines 390–427): `isNormalizedAllocation_leverageValuation`,
+- Theorem 1 (`main.tex:230-238`) and Appendix A (`main.tex:390-427`):
+  `isNormalizedAllocation_leverageValuation`,
   `isDummyAllocation_leverageValuation_span`, `leverageValuation_eq_of_spanSymmetric_of_norm_eq`,
   `not_isSymmetricAllocation_leverageValuation_span_fin_two`,
   `not_isSymmetricAllocation_leverageValuation_normalizedSpan_fin_two`
-- Proposition 2 `\label{prop:ridge-shapley}` (lines 283–297):
+- Proposition 2 (`main.tex:283-297`):
   `isNormalizedAllocation_ridgeLeverageValuation`,
   `isSymmetricAllocation_ridgeLeverageValuation_dOptimal`,
   `ridgeLeverageValuation_pos_of_row_ne_zero`
 
 ## Formalization notes
-In Theorem 1 (`\label{th:axioms}`, `main.tex:230-238`), unrestricted symmetry for
+In Theorem 1 (`main.tex:230-238`), unrestricted symmetry for
 `U(S) = span {x_i : i ∈ S}` fails when collinear datapoints have unequal norms (`X = [1; 2]`),
 and holds once equal Euclidean row norms `‖x_i‖₂ = ‖x_j‖₂` are imposed; Proposition 2
-(`\label{prop:ridge-shapley}`, `main.tex:283-287`) holds unconditionally for the D-optimality
+(`main.tex:283-287`) holds unconditionally for the D-optimality
 utility `U_D` and fails span-symmetry on `X = [1; 2]`.
 See `Papers/arxiv_2511_02100/README.md` (`## Formalization Notes`).
 -/
@@ -143,7 +143,7 @@ private lemma spanUtility_singleton {n d : Type*} (X : Matrix n d ℝ) (i : n) :
 
 variable {n d : Type*} [Fintype n] [Fintype d] [DecidableEq d]
 
-/-- **Theorem 1 (`\label{th:axioms}`, Normalized Efficiency)**: when `X : Matrix n d ℝ` has full
+/-- **Theorem 1 (`main.tex:230-238`, Normalized Efficiency)**: when `X : Matrix n d ℝ` has full
 column rank `X.rank = Fintype.card d` and `[Nonempty d]`, `leverageValuation X` distributes total
 value `1` (`∑ i, π_i = 1`). -/
 theorem isNormalizedAllocation_leverageValuation [Nonempty d] {X : Matrix n d ℝ}
@@ -151,7 +151,7 @@ theorem isNormalizedAllocation_leverageValuation [Nonempty d] {X : Matrix n d �
     GameTheory.IsNormalizedAllocation (leverageValuation X) :=
   GameTheory.isNormalizedAllocation_iff.mpr (sum_leverageValuation_eq_one hrank)
 
-/-- **Theorem 1 (`\label{th:axioms}`, Scalarized Efficiency)**: for the normalized dimension
+/-- **Theorem 1 (`main.tex:230-238`, Scalarized Efficiency)**: for the normalized dimension
 utility `normalizedSpanUtility X`, `leverageValuation X` satisfies `IsEfficientAllocation` whenever
 `X.rank = Fintype.card d` and `[Nonempty d]`. -/
 theorem isEfficientAllocation_leverageValuation_normalizedSpan [Nonempty d] {X : Matrix n d ℝ}
@@ -160,7 +160,7 @@ theorem isEfficientAllocation_leverageValuation_normalizedSpan [Nonempty d] {X :
   rw [GameTheory.isEfficientAllocation_iff, sum_leverageValuation_eq_one hrank,
     normalizedSpanUtility_univ_eq_one hrank, normalizedSpanUtility_empty, sub_zero]
 
-/-- **Theorem 1 (`\label{th:axioms}`, Dummy Axiom)**: for the subspace-span utility
+/-- **Theorem 1 (`main.tex:230-238`, Dummy Axiom)**: for the subspace-span utility
 `spanUtility X S = span {x_k : k ∈ S}`, any dummy player `i` satisfies `leverageValuation X i = 0`.
 (Evaluating the dummy condition at `S = ∅` forces `span {x_i} = ⊥`, i.e. `x_i = 0`.) -/
 theorem isDummyAllocation_leverageValuation_span [DecidableEq n] (X : Matrix n d ℝ) :
@@ -172,7 +172,7 @@ theorem isDummyAllocation_leverageValuation_span [DecidableEq n] (X : Matrix n d
   rw [leverageValuation_def, leverageValuationScore_def, hempty, mulVec_zero, dotProduct_zero,
     zero_div]
 
-/-- **Theorem 1 (`\label{th:axioms}`, Scalarized Dummy Axiom)**: for the normalized dimension
+/-- **Theorem 1 (`main.tex:230-238`, Scalarized Dummy Axiom)**: for the normalized dimension
 utility `normalizedSpanUtility X` with `[Nonempty d]`, any dummy player `i` satisfies
 `leverageValuation X i = 0`. -/
 theorem isDummyAllocation_leverageValuation_normalizedSpan [Nonempty d] [DecidableEq n]
@@ -224,7 +224,7 @@ private lemma row_eq_or_neg_of_span_singleton_eq_of_norm_eq {v w : d → ℝ}
     · right
       rw [← hc, neg_one_smul]
 
-/-- **Theorem 1 (`\label{th:axioms}`, Norm-Invariant Symmetry)**: if players `i` and `j` are
+/-- **Theorem 1 (`main.tex:230-238`, Norm-Invariant Symmetry)**: if players `i` and `j` are
 symmetric for `spanUtility X` (`span (S ∪ {i}) = span (S ∪ {j})` for all `S` avoiding `i, j`) and
 have equal Euclidean row norms `X i ⬝ᵥ X i = X j ⬝ᵥ X j`, then `leverageValuation X i =
 leverageValuation X j`. -/
@@ -414,7 +414,7 @@ section RidgeShapleyAxioms
 
 variable {n d : Type*} [Fintype n] [Fintype d] [DecidableEq d]
 
-/-- **Proposition 2 (`\label{prop:ridge-shapley}`, Normalized Efficiency)**: for `X ≠ 0` and
+/-- **Proposition 2 (`main.tex:283-287`, Normalized Efficiency)**: for `X ≠ 0` and
 `lam > 0`, the normalized ridge leverage valuation `ridgeLeverageValuation X lam` has total sum
 `1`. -/
 theorem isNormalizedAllocation_ridgeLeverageValuation (X : Matrix n d ℝ) {lam : ℝ}
@@ -422,7 +422,7 @@ theorem isNormalizedAllocation_ridgeLeverageValuation (X : Matrix n d ℝ) {lam 
     GameTheory.IsNormalizedAllocation (ridgeLeverageValuation X lam) :=
   GameTheory.isNormalizedAllocation_iff.mpr (sum_ridgeLeverageValuation_eq_one X hX hlam)
 
-/-- **Proposition 2 (`\label{prop:ridge-shapley}`, Full-Rank Normalized Efficiency)**: for full
+/-- **Proposition 2 (`main.tex:283-287`, Full-Rank Normalized Efficiency)**: for full
 column rank `X.rank = Fintype.card d`, `[Nonempty d]`, and `lam > 0`, `ridgeLeverageValuation X lam`
 has total sum `1`. -/
 theorem isNormalizedAllocation_ridgeLeverageValuation_of_rank_eq [Nonempty d] {X : Matrix n d ℝ}
@@ -430,7 +430,7 @@ theorem isNormalizedAllocation_ridgeLeverageValuation_of_rank_eq [Nonempty d] {X
     GameTheory.IsNormalizedAllocation (ridgeLeverageValuation X lam) :=
   isNormalizedAllocation_ridgeLeverageValuation X (ne_zero_of_rank_eq hrank) hlam
 
-/-- **Proposition 2 (`\label{prop:ridge-shapley}`, Normalized D-Optimality Efficiency)**: for
+/-- **Proposition 2 (`main.tex:283-297`, Normalized D-Optimality Efficiency)**: for
 `X ≠ 0` and `lam > 0`, `ridgeLeverageValuation X lam` satisfies
 `IsEfficientAllocation (normalizedDOptimalUtility X lam)`. -/
 theorem isEfficientAllocation_ridgeLeverageValuation_normalizedDOptimal (X : Matrix n d ℝ)
@@ -443,7 +443,7 @@ theorem isEfficientAllocation_ridgeLeverageValuation_normalizedDOptimal (X : Mat
     normalizedDOptimalUtility_def, normalizedDOptimalUtility_def, sub_self, zero_div, sub_zero,
     div_self hsurp]
 
-/-- **Proposition 2 (`\label{prop:ridge-shapley}`, Normalized A-Optimality Efficiency)**: for
+/-- **Proposition 2 (`main.tex:283-297`, Normalized A-Optimality Efficiency)**: for
 `X ≠ 0` and `lam > 0`, `ridgeLeverageValuation X lam` satisfies
 `IsEfficientAllocation (normalizedAOptimalUtility X lam)`. -/
 theorem isEfficientAllocation_ridgeLeverageValuation_normalizedAOptimal (X : Matrix n d ℝ)
@@ -456,7 +456,7 @@ theorem isEfficientAllocation_ridgeLeverageValuation_normalizedAOptimal (X : Mat
     normalizedAOptimalUtility_def, normalizedAOptimalUtility_def, sub_self, zero_div, sub_zero,
     div_self hsurp]
 
-/-- **Proposition 2 (`\label{prop:ridge-shapley}`, D-Optimality Symmetry)**: for every matrix
+/-- **Proposition 2 (`main.tex:283-297`, D-Optimality Symmetry)**: for every matrix
 `X : Matrix n d ℝ` and `lam > 0`, `ridgeLeverageValuation X lam` satisfies the symmetry axiom
 for the D-optimality utility `dOptimalUtility X lam`. -/
 theorem isSymmetricAllocation_ridgeLeverageValuation_dOptimal [DecidableEq n]
@@ -507,7 +507,7 @@ theorem isSymmetricAllocation_ridgeLeverageValuation_dOptimal [DecidableEq n]
       linarith
     rw [ridgeLeverageValuation_def, ridgeLeverageValuation_def, hlev]
 
-/-- **Proposition 2 (`\label{prop:ridge-shapley}`, Normalized D-Optimality Symmetry)**: for every
+/-- **Proposition 2 (`main.tex:283-297`, Normalized D-Optimality Symmetry)**: for every
 nonzero matrix `X ≠ 0` and `lam > 0`, `ridgeLeverageValuation X lam` satisfies the symmetry axiom
 for the surplus-normalized D-optimality utility `normalizedDOptimalUtility X lam`. -/
 theorem isSymmetricAllocation_ridgeLeverageValuation_normalizedDOptimal [DecidableEq n]

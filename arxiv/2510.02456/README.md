@@ -1,58 +1,32 @@
-# Market-Driven Subset Selection for Budgeted Training (`arXiv:2510.02456v1`)
+# Market-Driven Subset Selection for Budgeted Training (`arXiv:2510.02456v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Ashish Jha, Valentin Leplat, and Anh Huy Phan, *"Market-Driven Subset
-Selection for Budgeted Training"* (`arXiv:2510.02456v1`), proved under standard Lean axioms
+Selection for Budgeted Training"* (`arXiv:2510.02456v2`), proved under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) and zero `sorry`s. Three literal Section 4 claims
 (`\label{prop:utility-recovery}`, and `\label{lem:bounded-influence}`) fail
-as stated and are formally refuted below (`## Refuted Key Results`) alongside sharp repaired
+as stated and are formally disproved below (`## Formalization Notes`) alongside sharp repaired
 theorems.
-
-## Refuted Key Results
-
-Three literal statements in Section 4 of `arXiv:2510.02456v1` (`elsarticle-template-num.tex`) do
-not hold without sharpened hypotheses, and each has been formally disproved on standard Lean
-axioms alongside its sharp repaired guarantee (no downstream dependent theorems in the paper
-depend on the unguarded forms or are omitted):
-
-- **Proposition 4.2 (`\label{prop:utility-recovery}`, `elsarticle-template-num.tex:339-345`, `arXiv:2510.02456v1`)**:
-  Refuted as stated for degenerate monotone signals (`Papers.arxiv_2510_02456.exists_monotone_signal_zero_noise_not_topK_utility_recovery`),
-  deterministic $M = 1$ noise (`Papers.arxiv_2510_02456.exists_single_signal_noise_topK_utility_zero_for_all_K`),
-  and $(1 - \delta)$ probabilistic $O(\sqrt{\log(2K/\delta)/K})$ scaling under independent zero-mean
-  sub-Gaussian noise (`Papers.arxiv_2510_02456.exists_single_signal_subgaussian_prob_utility_recovery_fails`,
-  `Papers.arxiv_2510_02456.not_prob_topK_utility_recovery_O_sqrt_inv_K`). Repaired in
-  `UtilityRecovery.lean` under $\Gamma > 0$ and $M$-signal averaging.
-- **Proposition 4.3 (`\label{prop:coverage}`, `elsarticle-template-num.tex:355-363`, `arXiv:2510.02456v1`)**:
-  Refuted as stated for both within-subset variance collapse and covering-radius scaling under
-  centroid-distance selection (`Papers.arxiv_2510_02456.exists_topK_diversity_embeddingVariance_zero`,
-  `Papers.arxiv_2510_02456.exists_topK_centroid_coveringRadius_const_for_all_K`,
-  `Papers.arxiv_2510_02456.not_prob_centroid_coveringRadius_O_sqrt_log_div_K`), $k$-NN anti-density
-  selection including injective embeddings (`Papers.arxiv_2510_02456.exists_topK_knn_diversity_embeddingVariance_zero`,
-  `Papers.arxiv_2510_02456.exists_topK_knn_injective_coveringRadius_and_low_variance`), and
-  arbitrary $K$-covers in $[0, 1]^3$ (`Papers.arxiv_2510_02456.not_coveringRadius_O_sqrt_log_div_K_dim_three`).
-  Repaired in `CoverageDiversity.lean` via Huygens–Steiner centroid-shift bounds and i.i.d. LMSR
-  sampling covering-radius theorems.
-- **Lemma 4.4 (`\label{lem:bounded-influence}`, `elsarticle-template-num.tex:371-377`, `arXiv:2510.02456v1`)**:
-  Refuted at $\beta = 1/2 \in [0.5, 5.0]$ for the unguarded $\beta$-linear bound
-  (`Papers.arxiv_2510_02456.exists_corruptSignal_l1_gt_mul_beta_of_beta_half`), and repaired for
-  all $\beta > 0$ (`Papers.arxiv_2510_02456.sum_abs_lmsrPrice_corruptSignal_sub_le_div_beta`) and
-  literally for $\beta \ge 1$ (`Papers.arxiv_2510_02456.sum_abs_lmsrPrice_corruptSignal_sub_le_mul_beta`).
-Downstream results not formalized (depend on refuted claims): None — all Section 4 claims are
-proved in sharp repaired form alongside their counterexamples, and all remaining sections depend
-only on Section 3 definitions.
 
 ## Formalization Notes
 
 The notes below document four statement clarifications and counterexamples encountered when
 formalizing Section 4 of Ashish Jha, Valentin Leplat, and Anh Huy Phan, *"Market-Driven Subset
-Selection for Budgeted Training"*, `arXiv:2510.02456v1` (`elsarticle-template-num.tex`),
+Selection for Budgeted Training"*, `arXiv:2510.02456v2` (`elsarticle-template-num.tex`),
 together with their Lean 4 counterexamples, repairs, and non-vacuity witnesses in
 `Papers/arxiv_2510_02456/{TheoreticalAnalysis,UtilityRecovery,CoverageDiversity}.lean`.
+Three literal statements in Section 4 (`elsarticle-template-num.tex:339-345`, `355-363`, `371-377`)
+do not hold without sharpened hypotheses, and each has been formally disproved on standard Lean
+axioms alongside its sharp repaired guarantee. Downstream results not formalized: none — all
+Section 4 claims are proved in sharp repaired form alongside their counterexamples, and all
+remaining sections depend only on Section 3 definitions.
 
 ---
 
 ### 1. Proposition 4.2 (`\label{prop:utility-recovery}`, `elsarticle-template-num.tex:339`, lines 339–345): Lower-Slope Condition and Signal-Count vs. Subset-Size Scaling
 
-#### Source statement (`arXiv:2510.02456v1`, `elsarticle-template-num.tex:339`)
+#### Source statement (`arXiv:2510.02456v2`, `elsarticle-template-num.tex:339`)
 
 > **Proposition 4.2 (Utility Recovery with Weak Signals).** Assume that each signal function $f_m$
 > is monotone increasing in true utility $U$ and that noise terms $\epsilon^{(m)}_i$ are
@@ -118,7 +92,7 @@ together with their Lean 4 counterexamples, repairs, and non-vacuity witnesses i
 
 ### 2. Proposition 4.3 (`\label{prop:coverage}`, `elsarticle-template-num.tex:355`, lines 355–363): Dispersion vs. Variance and Covering Radius
 
-#### Source statement (`arXiv:2510.02456v1`, `elsarticle-template-num.tex:355`)
+#### Source statement (`arXiv:2510.02456v2`, `elsarticle-template-num.tex:355`)
 
 > **Proposition 4.3 (Coverage with Diversity Signal).** Suppose a diversity signal based on
 > centroid distance or $k$-nearest-neighbor anti-density receives weight $w_{\text{div}} > 0$ in
@@ -193,7 +167,7 @@ together with their Lean 4 counterexamples, repairs, and non-vacuity witnesses i
 
 ### 3. Lemma 4.4 (`\label{lem:bounded-influence}`, `elsarticle-template-num.tex:371`, lines 371–377): Reciprocal Liquidity Scaling $\beta^{-1}$ vs. $\beta$
 
-#### Source statement (`arXiv:2510.02456v1`, `elsarticle-template-num.tex:371`)
+#### Source statement (`arXiv:2510.02456v2`, `elsarticle-template-num.tex:371`)
 
 > **Lemma 4.4 (Bounded Influence Under Corruption).** Suppose all signals are clipped to
 > $[-\tau, \tau]$ after standardization. Consider corruption of signal $m^\star$ by replacing
@@ -232,7 +206,7 @@ provides a non-degenerate `Fin 3` witness with two linearly independent signals.
 - **Authors**: Ashish Jha, Valentin Leplat, and Anh Huy Phan
 - **Copyright**: Copyright © 2025 Ashish Jha, Valentin Leplat, and Anh Huy Phan (retained under the
   Creative Commons Attribution 4.0 International license).
-- **Source**: `arXiv:2510.02456v1` (<https://arxiv.org/abs/2510.02456>); staged LaTeX source in
+- **Source**: `arXiv:2510.02456v2` (<https://arxiv.org/abs/2510.02456>); staged LaTeX source in
   `elsarticle-template-num.tex`.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`),
   <https://creativecommons.org/licenses/by/4.0/> (legal text:
@@ -250,9 +224,9 @@ provides a non-degenerate `Fin 3` witness with two linearly independent signals.
 
 The formalization covers all mathematical definitions, pricing equations, selection algorithms,
 utility signal formulations, topic-conditional standardization and outlier-clipping transformations,
-balance metrics, and Section 4 theory in `arXiv:2510.02456v1` on standard Lean axioms (`propext`,
-`Classical.choice`, `Quot.sound`), explicitly disproving three unguarded Section 4 claims
-(`## Refuted Key Results`) and proving their sharp repaired theorems (`## Formalization Notes`):
+balance metrics, and Section 4 theory in `arXiv:2510.02456v2` on standard Lean axioms (`propext`,
+`Classical.choice`, `Quot.sound`), explicitly disproving three unguarded Section 4 claims and
+proving their sharp repaired theorems (`## Formalization Notes`):
 
 1. **Market-Based Data Selection Framework (Section 3, `MarketFramework.lean`)**:
    - The Logarithmic Market Scoring Rule (LMSR) cost function
@@ -332,5 +306,5 @@ balance metrics, and Section 4 theory in `arXiv:2510.02456v1` on standard Lean a
 - `lake build`
 - `lake exe runLinter --no-build`
 - `lake exe module-system 'Papers.arxiv_2510_02456'`
-- See `## Refuted Key Results` and `## Formalization Notes` for statement clarifications,
-  counterexamples, repaired guarantees, and non-vacuity witnesses.
+- See `## Formalization Notes` for statement clarifications, counterexamples, repaired
+  guarantees, and non-vacuity witnesses.

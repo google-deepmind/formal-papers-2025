@@ -1,5 +1,7 @@
 # Formalization of *Let's Measure Information Step-by-Step: AI-Based Evaluation Beyond Vibes*
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Let's Measure Information Step-by-Step: AI-Based Evaluation Beyond Vibes*
@@ -12,7 +14,7 @@
 
 ## Scope & Formalization Summary
 
-This project formalizes the sound mathematical definitions, propositions, theorems, and proofs in `Lets_Measure.tex` (`arXiv:2508.05469v4`) **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom or megatheorem axioms. Four source statements and two proof steps in `arXiv:2508.05469v4` do not hold as literally written and are documented with explicit Lean 4 counterexamples, universal refutations, and sharp repaired or domain-restricted counterparts under `## Refuted Key Results` and `## Formalization Notes` below; every sound claim and unconditional main theorem (including Theorem 3.3 `wclb`) is proved.
+This project formalizes the sound mathematical definitions, propositions, theorems, and proofs in `Lets_Measure.tex` (`arXiv:2508.05469v4`) **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom or megatheorem axioms. Four source statements and two proof steps in `arXiv:2508.05469v4` do not hold as literally written and are documented with explicit Lean 4 counterexamples, universal refutations, and sharp repaired or domain-restricted counterparts under `## Formalization Notes` below; every sound claim and unconditional main theorem (including Theorem 3.3 `wclb`) is proved.
 
 - **Formalized mathematical scope**:
   - **Section 3.1** (Mutual Evaluation Games, Definition 3.1 / Eq. (1), Definition 3.2, Game Structure Eq. (2)): $f$-mutual information, total-variation mutual information (TVD-MI), finite-sample contingency tables, the row/column-permutation quotient `EmpiricalJointType`, multi-agent pairwise reporting utilities ($u_i = \sum_{j \ne i} \dots$ and $u_{\text{overseer}} = \sum_j u_j$), and overseer single-pair Scheffé best-response optimality.
@@ -22,16 +24,6 @@ This project formalizes the sound mathematical definitions, propositions, theore
   - **Appendix F.1** (Reliability Measures): non-asymptotic TVD-MI lower bounds and boxed equivalences for Cohen's $\kappa$ normalized by $1 - p_e$, general unbalanced binary TVD-MI/Youden identity, and the balanced binary classification bridge equating `(tvdMutualInfo P).toReal = |youdenJ P| / 2` (and `youdenJ P / 2` when `0 ≤ youdenJ P`), `cohenKappa P = youdenJ P`, and `youdenJ P = 2 * (AUC - 1 / 2)`.
 - **Out of scope (empirical / narrative sections)**:
   - Sections 1–2 (motivation and related work), Sections 4–5 (experimental setup, agent prompt taxonomy, empirical effect sizes, and adversarial text tampering experiments across 10 NLP tasks), Sections 6–7 (discussion, conclusions, broader impact, and acknowledgments), Appendix A (Extended Study Methodology), Appendix B (Additional Findings, including Appendix B.1 on the inverted-U pattern), and Appendices C–E (Peer Review, Summarization, and Translation experimental details).
-
-## Refuted Key Results
-
-- **Strictness claim for DSIC** (Section 3.2, `Lets_Measure.tex:230`, `arXiv:2508.05469v4`): `Papers.arxiv_2508_05469.dsic_strictness_refuted`, `Papers.arxiv_2508_05469.erratum_dsic_strictness_counterexample`. Downstream results not formalized (depend on refuted strictness claim): None.
-- **Multi-sample empirical-type variational lower bound Eq. (3)** (Section 3.4, `Lets_Measure.tex:272-280`, `arXiv:2508.05469v4`): `Papers.arxiv_2508_05469.typeTestYoudenJ_eq3_refuted`, `Papers.arxiv_2508_05469.erratum_typeTestYoudenJ_eq3_counterexample`. Downstream results not formalized (depend on refuted Eq. (3) multi-sample bound): None.
-- **Unconditioned Lemma F.1 and unrestricted Pearson $\chi^2$ invariance** (Appendix F.2, `Lets_Measure.tex:1229-1239`, `arXiv:2508.05469v4`): `Papers.arxiv_2508_05469.uniformMI_refuted`, `Papers.arxiv_2508_05469.erratum_uniformMI_convex_not_concave`, `Papers.arxiv_2508_05469.uniformMI_chiSq_unrestricted_refuted`, `Papers.arxiv_2508_05469.erratum_uniformMI_chiSq_partial_support`.
-  Downstream results not formalized (depend on refuted unconditioned Lemma F.1): None (`Papers.arxiv_2508_05469.wclb` is proved unconditionally).
-- **Unsigned balanced binary identity `TVD-MI = Youden's J / 2`** (Appendix F.1, `Lets_Measure.tex:1210`, `arXiv:2508.05469v4`) and signed multi-category step `(p_o - p_e) / 2 = |κ|(1 - p_e) / 2` (`Lets_Measure.tex:1190-1191`, `arXiv:2508.05469v4`): `Papers.arxiv_2508_05469.balanced_youdenJ_unsigned_refuted`, `Papers.arxiv_2508_05469.balanced_youdenJ_neg_counterexample`, `Papers.arxiv_2508_05469.balanced_neg_kappa_agreement_gap`. Downstream results not formalized (depend on refuted unsigned balanced identity): None.
-- **Pair-sorted coupling step in proof of Theorem 3.3** (`Lets_Measure.tex:1327`, `arXiv:2508.05469v4`): `Papers.arxiv_2508_05469.erratum_wclb_pair_coupling_gap`.
-  Downstream results not formalized (depend on refuted Theorem 3.3 coupling step): None (`Papers.arxiv_2508_05469.wclb` holds unconditionally and is proved via first-coordinate marginal grouping).
 
 ## Formalization Notes
 

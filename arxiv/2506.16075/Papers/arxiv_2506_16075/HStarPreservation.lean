@@ -17,7 +17,7 @@ public import Papers.arxiv_2506_16075.HStarNormal
 # Preservation Theorems and Characterizations of $H^*$-Normal Spaces
 
 This module formalizes Section 4 of Neeraj Kumar Tomar, M. C. Sharma, and Amit Ujlayan,
-*H\*-Normal Spaces and Some Related Functions* (`arXiv:2506.16075v1`):
+*H\*-Normal Spaces and Some Related Functions* (`arXiv:2506.16075v2`):
 
 1. **Normality of continuous quasi $H^*$-closed surjective images
    (`normalSpace_of_continuous_isQuasiHStarClosed_surjective`, Theorem 4.1)**:
@@ -55,17 +55,17 @@ This module formalizes Section 4 of Neeraj Kumar Tomar, M. C. Sharma, and Amit U
 
 ## Source correspondence
 
-- `arXiv:2506.16075v1`, Section 4, Theorem 4.1 (`main.tex` lines 653–667):
+- `arXiv:2506.16075v2`, Section 4, Theorem 4.1 (`main.tex` lines 653–667):
   `normalSpace_of_continuous_isQuasiHStarClosed_surjective`.
-- `arXiv:2506.16075v1`, Section 4, Lemma 4.2 (`main.tex` lines 669–671):
+- `arXiv:2506.16075v2`, Section 4, Lemma 4.2 (`main.tex` lines 669–671):
   `isGHStarOpen_iff_forall_isClosed_subset` (proved in `HStarClosed`).
-- `arXiv:2506.16075v1`, Section 4, Theorem 4.3 (`main.tex` lines 673–685):
+- `arXiv:2506.16075v2`, Section 4, Theorem 4.3 (`main.tex` lines 673–685):
   `IsHStarNormalSpace.of_isClosedMap_isHStarGHStarContinuous_injective`.
-- `arXiv:2506.16075v1`, Section 4, Corollary 4.4 (`main.tex` lines 688–693):
+- `arXiv:2506.16075v2`, Section 4, Corollary 4.4 (`main.tex` lines 688–693):
   `IsHStarNormalSpace.of_isClosedMap_isHStarIrresolute_injective`.
-- `arXiv:2506.16075v1`, Section 4, Lemma 4.5 (`main.tex` lines 695–696):
+- `arXiv:2506.16075v2`, Section 4, Lemma 4.5 (`main.tex` lines 695–696):
   `isAlmostGHStarClosed_iff`.
-- `arXiv:2506.16075v1`, Section 4, Lemma 4.6 (`main.tex` lines 700–701):
+- `arXiv:2506.16075v2`, Section 4, Lemma 4.6 (`main.tex` lines 700–701):
   `IsAlmostGHStarClosed.exists_isHStarOpen_superset_isClosed`.
 -/
 

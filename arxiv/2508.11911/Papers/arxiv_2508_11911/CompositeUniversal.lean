@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yongsheng Chen, Wei Guo, Qi Tang, Xinghui
    Zhong, "Reduced-Order Modeling of Hamiltonian Dynamics Based on Symplectic Neural Networks",
-   arXiv:2508.11911, https://arxiv.org/abs/2508.11911, DOI: https://doi.org/10.1137/25m1791238.
-   Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   arXiv:2508.11911v2, https://arxiv.org/abs/2508.11911, DOI: https://doi.org/10.1137/25m1791238.
+   Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -15,23 +15,42 @@ public import PaperLib.Dynamics.Hamiltonian.SymplecticHenon.AreaObstruction
 public import PaperLib.Dynamics.Hamiltonian.SymplecticHenon.HenonNet
 public import Papers.arxiv_2508_11911.LinearReflectors
 
+import PaperLib.Dynamics.Hamiltonian.SymplecticHenon.IsotopyExtension
 import PaperLib.Dynamics.Hamiltonian.SymplecticHenon.RidgeFlow
+import PaperLib.Dynamics.Hamiltonian.SymplecticHenon.RidgeSplitting
 import PaperLib.NumericalAnalysis.NeuralNetwork.PhysicsInformed
+import PaperLib.NumericalAnalysis.NeuralNetwork.SmoothApproximation
 import TauCeti.LinearAlgebra.Matrix.Rank
 
 /-!
 # Composite Symplectic Embeddings and Universal Symplectic Approximation
 
-Formalization of Section 3.4 (`\label{def:composite-embedding}`, lines 959–1028) of Yongsheng Chen,
-Wei Guo, Qi Tang, and Xinghui Zhong, *Reduced-order modeling of Hamiltonian dynamics based on
-symplectic neural networks* (`ex_article.tex`), proved under
-standard Lean axioms on `PaperLib.Dynamics.Hamiltonian.SymplecticHenon.HenonNet`,
+Formalization of Section 3.4 (Definitions 3.7–3.8, eq. (3.18), Theorem 3.9, lines 959–1028) of
+Yongsheng Chen, Wei Guo, Qi Tang, and Xinghui Zhong, *Reduced-order modeling of Hamiltonian dynamics
+based on symplectic neural networks* (`ex_article.tex`), proved under standard Lean axioms on
+`PaperLib.Dynamics.Hamiltonian.SymplecticHenon.HenonNet`,
 `PaperLib.Dynamics.Hamiltonian.SymplecticHenon.AreaObstruction`, and
 `Papers.arxiv_2508_11911.LinearReflectors`.
 
 ## Main declarations
 
-- **Composite symplectic embedding and analytical inverse**:
+- **General `ι ∈ SpSt(2k, 2n)` composite symplectic embedding and analytical inverse**:
+  `Papers.arxiv_2508_11911.compositeSymplecticEmbeddingOf`,
+  `Papers.arxiv_2508_11911.compositeSymplecticInverseOf`,
+  `Papers.arxiv_2508_11911.compositeSymplecticEmbeddingOf_eq_comp`,
+  `Papers.arxiv_2508_11911.compositeSymplecticInverseOf_eq_comp`,
+  `Papers.arxiv_2508_11911.contDiff_compositeSymplecticEmbeddingOf`,
+  `Papers.arxiv_2508_11911.contDiff_infty_compositeSymplecticEmbeddingOf`,
+  `Papers.arxiv_2508_11911.contDiff_compositeSymplecticInverseOf`,
+  `Papers.arxiv_2508_11911.contDiff_infty_compositeSymplecticInverseOf`,
+  `Papers.arxiv_2508_11911.isSymplecticMap_compositeSymplecticEmbeddingOf`,
+  `Papers.arxiv_2508_11911.transpose_euclidJacobian_compositeSymplecticEmbeddingOf_poissonMatrix`,
+  `Papers.arxiv_2508_11911.compositeSymplecticInverseOf_comp_self`,
+  `Papers.arxiv_2508_11911.compositeSymplecticEmbeddingOf_comp_inverse_of_mem_range`,
+  `Papers.arxiv_2508_11911.injective_compositeSymplecticEmbeddingOf`,
+  `Papers.arxiv_2508_11911.euclidJacobian_compositeSymplecticInverseOf_comp_self`,
+  `Papers.arxiv_2508_11911.euclidJacobian_compositeSymplecticInverseOf_mul_poissonMatrix`.
+- **Canonical-inclusion specialization**:
   `Papers.arxiv_2508_11911.compositeSymplecticEmbedding`,
   `Papers.arxiv_2508_11911.compositeSymplecticInverse`,
   `Papers.arxiv_2508_11911.compositeSymplecticEmbedding_eq_comp`,
@@ -60,9 +79,14 @@ standard Lean axioms on `PaperLib.Dynamics.Hamiltonian.SymplecticHenon.HenonNet`
   `Papers.arxiv_2508_11911.not_transpose_inclusion_pseudoInv_mul_poissonMatrix_eq_one_two`,
   `Papers.arxiv_2508_11911.not_exists_compositeSymplecticEmbedding_approx_puncturedPlane`.
 - **Universal approximation of global symplectic embeddings and non-vacuity witness**:
+  `Papers.arxiv_2508_11911.universal_approx_compositeSymplecticEmbeddingOf`,
+  `Papers.arxiv_2508_11911.universal_approx_compositeSymplecticEmbeddingOf_sSup`,
+  `Papers.arxiv_2508_11911.universal_approx_compositeSymplecticEmbeddingOf_tanh`,
+  `Papers.arxiv_2508_11911.universal_approx_compositeSymplecticEmbeddingOf_of_bounded_nonconstant`,
   `Papers.arxiv_2508_11911.universal_approx_compositeSymplecticEmbedding`,
   `Papers.arxiv_2508_11911.universal_approx_compositeSymplecticEmbedding_sSup`,
   `Papers.arxiv_2508_11911.universal_approx_compositeSymplecticEmbedding_tanh`,
+  `Papers.arxiv_2508_11911.universal_approx_compositeSymplecticEmbedding_of_bounded_nonconstant`,
   `Papers.arxiv_2508_11911.cubicRectangularSymplecticEmbedding`,
   `Papers.arxiv_2508_11911.contDiff_cubicRectangularSymplecticEmbedding`,
   `Papers.arxiv_2508_11911.injective_cubicRectangularSymplecticEmbedding`,
@@ -73,14 +97,16 @@ standard Lean axioms on `PaperLib.Dynamics.Hamiltonian.SymplecticHenon.HenonNet`
 ## Source correspondence
 
 Corresponds to Section 3.4 (`ex_article.tex`, lines 959–1028):
-- Lines 965–981:
+- Lines 965–981 (Definitions 3.7–3.8):
+  `Papers.arxiv_2508_11911.compositeSymplecticEmbeddingOf`,
+  `Papers.arxiv_2508_11911.compositeSymplecticInverseOf`,
   `Papers.arxiv_2508_11911.compositeSymplecticEmbedding`,
   `Papers.arxiv_2508_11911.compositeSymplecticInverse`,
-  `Papers.arxiv_2508_11911.contDiff_compositeSymplecticEmbedding`,
-  `Papers.arxiv_2508_11911.isSymplecticMap_compositeSymplecticEmbedding`,
-  `Papers.arxiv_2508_11911.compositeSymplecticInverse_comp_self`,
-  `Papers.arxiv_2508_11911.injective_compositeSymplecticEmbedding`,
-  `Papers.arxiv_2508_11911.euclidJacobian_compositeSymplecticInverse_comp_self`.
+  `Papers.arxiv_2508_11911.contDiff_compositeSymplecticEmbeddingOf`,
+  `Papers.arxiv_2508_11911.isSymplecticMap_compositeSymplecticEmbeddingOf`,
+  `Papers.arxiv_2508_11911.compositeSymplecticInverseOf_comp_self`,
+  `Papers.arxiv_2508_11911.injective_compositeSymplecticEmbeddingOf`,
+  `Papers.arxiv_2508_11911.euclidJacobian_compositeSymplecticInverseOf_comp_self`.
 - Line 983 (symplectic pseudo-inverse uniqueness and co-symplectic identity):
   `Papers.arxiv_2508_11911.not_unique_left_inverse_symplecticStiefelInclusion_one_two`,
   `Papers.arxiv_2508_11911.not_unique_left_inverse_symplecticStiefelInclusion`,
@@ -88,41 +114,46 @@ Corresponds to Section 3.4 (`ex_article.tex`, lines 959–1028):
   `Papers.arxiv_2508_11911.eq_symplecticPseudoInv_iff_mul_self_and_symplectic_orth`,
   `Papers.arxiv_2508_11911.symplecticPseudoInv_inclusion_mul_poissonMatrix_mul_transpose`,
   `Papers.arxiv_2508_11911.not_transpose_inclusion_pseudoInv_mul_poissonMatrix_eq`.
-- Lines 987–1028:
+- Lines 987–1028 (Theorem 3.9):
+  `Papers.arxiv_2508_11911.universal_approx_compositeSymplecticEmbeddingOf`,
+  `Papers.arxiv_2508_11911.universal_approx_compositeSymplecticEmbeddingOf_sSup`,
+  `Papers.arxiv_2508_11911.universal_approx_compositeSymplecticEmbeddingOf_tanh`,
+  `Papers.arxiv_2508_11911.universal_approx_compositeSymplecticEmbeddingOf_of_bounded_nonconstant`,
   `Papers.arxiv_2508_11911.universal_approx_compositeSymplecticEmbedding`,
   `Papers.arxiv_2508_11911.universal_approx_compositeSymplecticEmbedding_sSup`,
   `Papers.arxiv_2508_11911.universal_approx_compositeSymplecticEmbedding_tanh`,
+  `Papers.arxiv_2508_11911.universal_approx_compositeSymplecticEmbedding_of_bounded_nonconstant`,
   `Papers.arxiv_2508_11911.not_exists_compositeSymplecticEmbedding_approx_puncturedPlane`,
   `Papers.arxiv_2508_11911.cubicRectangularSymplecticEmbedding`,
   `Papers.arxiv_2508_11911.nonvacuous_universal_approx_compositeSymplecticEmbedding`.
 
 ## Formalization Notes
 
-- **Erratum 3a (line 983, non-uniqueness of left inverse `L ι = I_{2k}`)**: Line 983 states that
-  `ι⁺` is uniquely defined by `ι^+ ι = I_{2k}`. Whenever `0 < k < n` (in particular at
-  `k = 1, n = 2`), `ι` has nontrivial left nullspace and admits left inverses `L * ι = 1` distinct
-  from `ι⁺`
+- **Left-inverse non-uniqueness (line 983)**: Line 983 states that `ι⁺` is uniquely defined by
+  `ι⁺ ι = I_{2k}`. Whenever `0 < k < n` (in particular at `k = 1, n = 2`), `ι` has nontrivial left
+  nullspace and admits left inverses `L * ι = 1` distinct from `ι⁺`
   (`Papers.arxiv_2508_11911.not_unique_left_inverse_symplecticStiefelInclusion_one_two`,
   `Papers.arxiv_2508_11911.not_unique_left_inverse_symplecticStiefelInclusion`,
   `Papers.arxiv_2508_11911.unique_left_inverse_symplecticStiefelInclusion_iff`). Uniqueness holds
   once `L` is additionally required to vanish on the symplectic orthogonal complement of `range(ι)`
   (`Papers.arxiv_2508_11911.eq_symplecticPseudoInv_iff_mul_self_and_symplectic_orth`).
-- **Erratum 3b (line 983, transpose placement in `(ι⁺)ᵀ J_{2n} ι⁺ = J_{2k}`)**: Since `ι` is
-  `2n × 2k`, `ι⁺` is `2k × 2n` and `(ι⁺)ᵀ` is `2n × 2k`, so `(ι⁺)ᵀ J_{2n}` is not conformable when
-  `k ≠ n`, while `(ι⁺)ᵀ J_{2k} ι⁺` is `2n × 2n` of rank at most `2k < 2n` and never equals `J_{2n}`
-  for `k < n`
-  (`Papers.arxiv_2508_11911.not_transpose_inclusion_pseudoInv_mul_poissonMatrix_eq`).
+- **Transpose placement in `(ι⁺)ᵀ J_{2n} ι⁺ = J_{2k}` (line 983)**: Since `ι` is `2n × 2k`,
+  `ι⁺` is `2k × 2n` and `(ι⁺)ᵀ` is `2n × 2k`, so `(ι⁺)ᵀ J_{2n}` is not conformable when `k ≠ n`,
+  while `(ι⁺)ᵀ J_{2k} ι⁺` is `2n × 2n` of rank at most `2k < 2n` and never equals `J_{2n}` for
+  `k < n` (`Papers.arxiv_2508_11911.not_transpose_inclusion_pseudoInv_mul_poissonMatrix_eq`).
   The co-symplectic identity places the transpose on the right factor: `ι⁺ J_{2n} (ι⁺)ᵀ = J_{2k}`
   (`Papers.arxiv_2508_11911.symplecticPseudoInv_inclusion_mul_poissonMatrix_mul_transpose`).
-- **Erratum 3c (lines 987–1022 `\label{thm:universal-approx}`, global vs. punctured-domain
-  target)**:
-  A smooth injective symplectic embedding defined only near a non-simply-connected compact set
-  `Ω ⊂ ℝ^{2k}` (such as `Dynamics.puncturedPlaneRadialEmbedding` on `ℝ² \ {0}` around the unit
-  circle `S¹`) cannot in general be uniformly approximated within `1 / 2` on `S¹` by any globally
-  defined `compositeSymplecticEmbedding` due to symplectic disk-area conservation
+- **Global domain and activation hypotheses in Theorem 3.9 (lines 987–1022)**: A smooth injective
+  symplectic embedding defined only near a non-simply-connected compact set `Ω ⊂ ℝ^{2k}` (such as
+  `Dynamics.puncturedPlaneRadialEmbedding` on `ℝ² \ {0}` around the unit circle `S¹`) cannot in
+  general be uniformly approximated within `1 / 2` on `S¹` by any globally defined
+  `compositeSymplecticEmbedding` due to symplectic disk-area conservation
   (`Papers.arxiv_2508_11911.not_exists_compositeSymplecticEmbedding_approx_puncturedPlane`).
-  Universal approximation holds for globally defined smooth injective symplectic embeddings
-  `Φ : ℝ^{2k} → ℝ^{2n}` (`Papers.arxiv_2508_11911.universal_approx_compositeSymplecticEmbedding`).
+  Universal approximation holds for globally defined `C^∞` injective symplectic embeddings
+  `Φ : ℝ^{2k} → ℝ^{2n}` and arbitrary `ι ∈ SpSt(2k, 2n)` under either smooth non-polynomial or
+  bounded non-constant `C²` activations
+  (`Papers.arxiv_2508_11911.universal_approx_compositeSymplecticEmbeddingOf`,
+  `Papers.arxiv_2508_11911.universal_approx_compositeSymplecticEmbeddingOf_of_bounded_nonconstant`).
 -/
 
 public section
@@ -135,6 +166,164 @@ open scoped ContDiff RealInnerProductSpace Topology
 /-! ### 1. Composite Symplectic Embedding and Analytical Inverse -/
 
 section CompositeArchitecture
+
+/-- **General composite symplectic embedding** `σ = H ∘ G ∘ ι : ℝ^{2k} → ℝ^{2n}` for an arbitrary
+matrix `ι : Matrix (Fin n ⊕ Fin n) (Fin k ⊕ Fin k) ℝ` (intended `ι ∈ SpSt(2k, 2n)`), a linear
+`G`-reflector stack `gReflectorProd gs`, and a nonlinear neural Hénon map `net.eval a`. -/
+noncomputable def compositeSymplecticEmbeddingOf (a : ℝ → ℝ) {k n : ℕ}
+    (ι : Matrix (Fin n ⊕ Fin n) (Fin k ⊕ Fin k) ℝ)
+    (gs : List (ℝ × EuclideanSpace ℝ (Fin n ⊕ Fin n))) (net : HenonNet n)
+    (z : EuclideanSpace ℝ (Fin k ⊕ Fin k)) : EuclideanSpace ℝ (Fin n ⊕ Fin n) :=
+  net.eval a (Matrix.toEuclideanLin (gReflectorProd gs * ι) z)
+
+/-- **General inverse composite symplectic map** `σ⁻¹ = ι⁺ ∘ G⁻¹ ∘ H⁻¹ : ℝ^{2n} → ℝ^{2k}` for an
+arbitrary matrix `ι : Matrix (Fin n ⊕ Fin n) (Fin k ⊕ Fin k) ℝ`, composing the exact analytical
+inverse `net.evalInv a`, the inverse `G`-reflector product `(gReflectorProd gs)⁻¹`, and the
+symplectic pseudo-inverse `ι.symplecticPseudoInv`. -/
+noncomputable def compositeSymplecticInverseOf (a : ℝ → ℝ) {k n : ℕ}
+    (ι : Matrix (Fin n ⊕ Fin n) (Fin k ⊕ Fin k) ℝ)
+    (gs : List (ℝ × EuclideanSpace ℝ (Fin n ⊕ Fin n))) (net : HenonNet n)
+    (w : EuclideanSpace ℝ (Fin n ⊕ Fin n)) : EuclideanSpace ℝ (Fin k ⊕ Fin k) :=
+  Matrix.toEuclideanLin (ι.symplecticPseudoInv * (gReflectorProd gs)⁻¹) (net.evalInv a w)
+
+theorem compositeSymplecticEmbeddingOf_def (a : ℝ → ℝ) {k n : ℕ}
+    (ι : Matrix (Fin n ⊕ Fin n) (Fin k ⊕ Fin k) ℝ)
+    (gs : List (ℝ × EuclideanSpace ℝ (Fin n ⊕ Fin n))) (net : HenonNet n)
+    (z : EuclideanSpace ℝ (Fin k ⊕ Fin k)) :
+    compositeSymplecticEmbeddingOf a ι gs net z =
+      net.eval a (Matrix.toEuclideanLin (gReflectorProd gs * ι) z) := by rfl
+
+theorem compositeSymplecticInverseOf_def (a : ℝ → ℝ) {k n : ℕ}
+    (ι : Matrix (Fin n ⊕ Fin n) (Fin k ⊕ Fin k) ℝ)
+    (gs : List (ℝ × EuclideanSpace ℝ (Fin n ⊕ Fin n))) (net : HenonNet n)
+    (w : EuclideanSpace ℝ (Fin n ⊕ Fin n)) :
+    compositeSymplecticInverseOf a ι gs net w =
+      Matrix.toEuclideanLin (ι.symplecticPseudoInv * (gReflectorProd gs)⁻¹)
+        (net.evalInv a w) := by rfl
+
+/-- Three-stage sequential composition formula `(H ∘ G ∘ ι)(z)` for
+`compositeSymplecticEmbeddingOf`. -/
+theorem compositeSymplecticEmbeddingOf_eq_comp (a : ℝ → ℝ) {k n : ℕ}
+    (ι : Matrix (Fin n ⊕ Fin n) (Fin k ⊕ Fin k) ℝ)
+    (gs : List (ℝ × EuclideanSpace ℝ (Fin n ⊕ Fin n))) (net : HenonNet n)
+    (z : EuclideanSpace ℝ (Fin k ⊕ Fin k)) :
+    compositeSymplecticEmbeddingOf a ι gs net z =
+      net.eval a (Matrix.toEuclideanLin (gReflectorProd gs) (Matrix.toEuclideanLin ι z)) := by
+  rw [compositeSymplecticEmbeddingOf_def]; congr 1; apply WithLp.ofLp_injective 2
+  rw [Matrix.toLpLin_apply, Matrix.toLpLin_apply, Matrix.toLpLin_apply, Matrix.mulVec_mulVec]
+
+/-- Three-stage sequential composition formula `(ι⁺ ∘ G⁻¹ ∘ H⁻¹)(w)` for
+`compositeSymplecticInverseOf`. -/
+theorem compositeSymplecticInverseOf_eq_comp (a : ℝ → ℝ) {k n : ℕ}
+    (ι : Matrix (Fin n ⊕ Fin n) (Fin k ⊕ Fin k) ℝ)
+    (gs : List (ℝ × EuclideanSpace ℝ (Fin n ⊕ Fin n))) (net : HenonNet n)
+    (w : EuclideanSpace ℝ (Fin n ⊕ Fin n)) :
+    compositeSymplecticInverseOf a ι gs net w =
+      Matrix.toEuclideanLin ι.symplecticPseudoInv
+        (Matrix.toEuclideanLin (gReflectorProd gs)⁻¹ (net.evalInv a w)) := by
+  rw [compositeSymplecticInverseOf_def]; apply WithLp.ofLp_injective 2
+  rw [Matrix.toLpLin_apply, Matrix.toLpLin_apply, Matrix.toLpLin_apply, Matrix.mulVec_mulVec]
+
+/-- If `a` is `C^{m + 1}`, then `compositeSymplecticEmbeddingOf a ι gs net` is `C^m`. -/
+theorem contDiff_compositeSymplecticEmbeddingOf {m : WithTop ℕ∞} {a : ℝ → ℝ}
+    (ha : ContDiff ℝ (m + 1) a) {k n : ℕ}
+    (ι : Matrix (Fin n ⊕ Fin n) (Fin k ⊕ Fin k) ℝ)
+    (gs : List (ℝ × EuclideanSpace ℝ (Fin n ⊕ Fin n))) (net : HenonNet n) :
+    ContDiff ℝ m (compositeSymplecticEmbeddingOf a ι gs net) :=
+  (net.contDiff_eval ha).comp
+    (Matrix.toEuclideanLin (gReflectorProd gs * ι)).toContinuousLinearMap.contDiff
+
+/-- If `a` is `C^∞`, then `compositeSymplecticEmbeddingOf a ι gs net` is `C^∞`. -/
+theorem contDiff_infty_compositeSymplecticEmbeddingOf {a : ℝ → ℝ} (ha : ContDiff ℝ ∞ a)
+    {k n : ℕ} (ι : Matrix (Fin n ⊕ Fin n) (Fin k ⊕ Fin k) ℝ)
+    (gs : List (ℝ × EuclideanSpace ℝ (Fin n ⊕ Fin n))) (net : HenonNet n) :
+    ContDiff ℝ ∞ (compositeSymplecticEmbeddingOf a ι gs net) :=
+  contDiff_compositeSymplecticEmbeddingOf (m := ∞) (by simpa using ha) ι gs net
+
+/-- If `a` is `C^{m + 1}`, then `compositeSymplecticInverseOf a ι gs net` is `C^m`. -/
+theorem contDiff_compositeSymplecticInverseOf {m : WithTop ℕ∞} {a : ℝ → ℝ}
+    (ha : ContDiff ℝ (m + 1) a) {k n : ℕ}
+    (ι : Matrix (Fin n ⊕ Fin n) (Fin k ⊕ Fin k) ℝ)
+    (gs : List (ℝ × EuclideanSpace ℝ (Fin n ⊕ Fin n))) (net : HenonNet n) :
+    ContDiff ℝ m (compositeSymplecticInverseOf a ι gs net) := by
+  let L := (Matrix.toEuclideanLin
+    (ι.symplecticPseudoInv * (gReflectorProd gs)⁻¹)).toContinuousLinearMap
+  change ContDiff ℝ m (L ∘ net.evalInv a)
+  exact L.contDiff.comp (net.contDiff_evalInv ha)
+
+/-- If `a` is `C^∞`, then `compositeSymplecticInverseOf a ι gs net` is `C^∞`. -/
+theorem contDiff_infty_compositeSymplecticInverseOf {a : ℝ → ℝ} (ha : ContDiff ℝ ∞ a)
+    {k n : ℕ} (ι : Matrix (Fin n ⊕ Fin n) (Fin k ⊕ Fin k) ℝ)
+    (gs : List (ℝ × EuclideanSpace ℝ (Fin n ⊕ Fin n))) (net : HenonNet n) :
+    ContDiff ℝ ∞ (compositeSymplecticInverseOf a ι gs net) :=
+  contDiff_compositeSymplecticInverseOf (m := ∞) (by simpa using ha) ι gs net
+
+/-- Whenever `a` is `C^2` and `ι ∈ Matrix.symplecticStiefelSet (Fin k) (Fin n) ℝ`,
+`compositeSymplecticEmbeddingOf a ι gs net` is globally symplectic regardless of reflector
+parameters and neural network weights. -/
+theorem isSymplecticMap_compositeSymplecticEmbeddingOf {a : ℝ → ℝ} (ha : ContDiff ℝ 2 a)
+    {k n : ℕ} {ι : Matrix (Fin n ⊕ Fin n) (Fin k ⊕ Fin k) ℝ}
+    (hι : ι ∈ Matrix.symplecticStiefelSet (Fin k) (Fin n) ℝ)
+    (gs : List (ℝ × EuclideanSpace ℝ (Fin n ⊕ Fin n))) (net : HenonNet n) :
+    IsSymplecticMap (compositeSymplecticEmbeddingOf a ι gs net) := by
+  have hcomp : compositeSymplecticEmbeddingOf a ι gs net =
+      net.eval a ∘ fun z ↦ Matrix.toEuclideanLin (gReflectorProd gs * ι) z := rfl
+  have hGI : gReflectorProd gs * ι ∈ Matrix.symplecticStiefelSet (Fin k) (Fin n) ℝ :=
+    Matrix.mul_mem_symplecticStiefelSet_of_mem_symplecticGroup
+      (gReflectorProd_mem_symplecticGroup gs) hι
+  rw [hcomp]
+  exact (net.isSymplecticMap_eval ha).comp (isSymplecticMap_toEuclideanLin_iff.mpr hGI)
+
+/-- Pointwise Jacobian symplectic identity `Dσ(z)ᵀ J_{2n} Dσ(z) = J_{2k}` for
+`σ = compositeSymplecticEmbeddingOf a ι gs net` whenever `a` is `C^2` and `ι ∈ SpSt(2k, 2n)`. -/
+theorem transpose_euclidJacobian_compositeSymplecticEmbeddingOf_poissonMatrix {a : ℝ → ℝ}
+    (ha : ContDiff ℝ 2 a) {k n : ℕ} {ι : Matrix (Fin n ⊕ Fin n) (Fin k ⊕ Fin k) ℝ}
+    (hι : ι ∈ Matrix.symplecticStiefelSet (Fin k) (Fin n) ℝ)
+    (gs : List (ℝ × EuclideanSpace ℝ (Fin n ⊕ Fin n))) (net : HenonNet n)
+    (z : EuclideanSpace ℝ (Fin k ⊕ Fin k)) :
+    (euclidJacobian (compositeSymplecticEmbeddingOf a ι gs net) z)ᵀ * poissonMatrix n *
+        euclidJacobian (compositeSymplecticEmbeddingOf a ι gs net) z = poissonMatrix k :=
+  (isSymplecticMap_iff.mp (isSymplecticMap_compositeSymplecticEmbeddingOf ha hι gs net) z).2
+
+/-- **Exact left-inverse identity `σ⁻¹(σ(z)) = z`** for any `ι ∈ SpSt(2k, 2n)`, any activation
+`a : ℝ → ℝ` (with zero smoothness assumptions), any `gs`, and any `net : HenonNet n`. -/
+@[simp, grind =] theorem compositeSymplecticInverseOf_comp_self (a : ℝ → ℝ) {k n : ℕ}
+    {ι : Matrix (Fin n ⊕ Fin n) (Fin k ⊕ Fin k) ℝ}
+    (hι : ι ∈ Matrix.symplecticStiefelSet (Fin k) (Fin n) ℝ)
+    (gs : List (ℝ × EuclideanSpace ℝ (Fin n ⊕ Fin n))) (net : HenonNet n)
+    (z : EuclideanSpace ℝ (Fin k ⊕ Fin k)) :
+    compositeSymplecticInverseOf a ι gs net (compositeSymplecticEmbeddingOf a ι gs net z) = z := by
+  rw [compositeSymplecticEmbeddingOf_def, compositeSymplecticInverseOf_def, net.evalInv_eval]
+  apply WithLp.ofLp_injective 2
+  rw [Matrix.toLpLin_apply, Matrix.toLpLin_apply, Matrix.mulVec_mulVec]
+  have hmat :
+      (ι.symplecticPseudoInv * (gReflectorProd gs)⁻¹) * (gReflectorProd gs * ι) = 1 := by
+    calc (ι.symplecticPseudoInv * (gReflectorProd gs)⁻¹) * (gReflectorProd gs * ι)
+        = ι.symplecticPseudoInv * (((gReflectorProd gs)⁻¹ * gReflectorProd gs) * ι) := by
+          simp only [Matrix.mul_assoc]
+      _ = 1 := by
+          rw [inv_mul_gReflectorProd, Matrix.one_mul, Matrix.symplecticPseudoInv_mul_self_of_mem hι]
+  rw [hmat, Matrix.one_mulVec]
+
+/-- On `Set.range (compositeSymplecticEmbeddingOf a ι gs net)`, `compositeSymplecticInverseOf` is
+also a right inverse when `ι ∈ SpSt(2k, 2n)`. -/
+theorem compositeSymplecticEmbeddingOf_comp_inverse_of_mem_range (a : ℝ → ℝ) {k n : ℕ}
+    {ι : Matrix (Fin n ⊕ Fin n) (Fin k ⊕ Fin k) ℝ}
+    (hι : ι ∈ Matrix.symplecticStiefelSet (Fin k) (Fin n) ℝ)
+    (gs : List (ℝ × EuclideanSpace ℝ (Fin n ⊕ Fin n))) (net : HenonNet n)
+    {w : EuclideanSpace ℝ (Fin n ⊕ Fin n)}
+    (hw : w ∈ Set.range (compositeSymplecticEmbeddingOf a ι gs net)) :
+    compositeSymplecticEmbeddingOf a ι gs net (compositeSymplecticInverseOf a ι gs net w) = w := by
+  obtain ⟨z, rfl⟩ := hw; rw [compositeSymplecticInverseOf_comp_self a hι]
+
+/-- Whenever `ι ∈ SpSt(2k, 2n)`, `compositeSymplecticEmbeddingOf a ι gs net` is globally
+injective. -/
+theorem injective_compositeSymplecticEmbeddingOf (a : ℝ → ℝ) {k n : ℕ}
+    {ι : Matrix (Fin n ⊕ Fin n) (Fin k ⊕ Fin k) ℝ}
+    (hι : ι ∈ Matrix.symplecticStiefelSet (Fin k) (Fin n) ℝ)
+    (gs : List (ℝ × EuclideanSpace ℝ (Fin n ⊕ Fin n))) (net : HenonNet n) :
+    Function.Injective (compositeSymplecticEmbeddingOf a ι gs net) :=
+  Function.LeftInverse.injective (compositeSymplecticInverseOf_comp_self a hι gs net)
 
 /-- **Composite symplectic embedding** `σ = H ∘ G ∘ ι : ℝ^{2k} → ℝ^{2n}`, composing the canonical
 coordinate symplectic Stiefel inclusion `Matrix.symplecticStiefelInclusion hkn`, a linear
@@ -404,11 +593,80 @@ theorem euclidJacobian_compositeSymplecticInverse_mul_poissonMatrix {a : ℝ →
     (mem_symplecticStiefelSet_iff_poissonMatrix.mpr
       (transpose_euclidJacobian_compositeSymplecticEmbedding_poissonMatrix ha hkn gs net z))
 
+/-- **Jacobian symplectic pseudo-inverse identity on the embedded submanifold** for an arbitrary
+`ι : Matrix (Fin n ⊕ Fin n) (Fin k ⊕ Fin k) ℝ`: whenever `a` is `C^2`, the Euclidean Jacobian of
+`compositeSymplecticInverseOf a ι gs net` at `σ(z)` equals
+`(euclidJacobian σ z).symplecticPseudoInv`. -/
+theorem euclidJacobian_compositeSymplecticInverseOf_comp_self {a : ℝ → ℝ} (ha : ContDiff ℝ 2 a)
+    {k n : ℕ} (ι : Matrix (Fin n ⊕ Fin n) (Fin k ⊕ Fin k) ℝ)
+    (gs : List (ℝ × EuclideanSpace ℝ (Fin n ⊕ Fin n))) (net : HenonNet n)
+    (z : EuclideanSpace ℝ (Fin k ⊕ Fin k)) :
+    euclidJacobian (compositeSymplecticInverseOf a ι gs net)
+        (compositeSymplecticEmbeddingOf a ι gs net z) =
+      (euclidJacobian (compositeSymplecticEmbeddingOf a ι gs net) z).symplecticPseudoInv := by
+  set G := gReflectorProd gs
+  let L₁ := (Matrix.toEuclideanLin (G * ι)).toContinuousLinearMap
+  let L₂ := (Matrix.toEuclideanLin (ι.symplecticPseudoInv * G⁻¹)).toContinuousLinearMap
+  set y := L₁ z
+  have heval_diff : Differentiable ℝ (net.eval a) :=
+    (net.contDiff_eval (k := 1) (by simpa only [one_add_one_eq_two] using ha)).differentiable
+      one_ne_zero
+  have hevalInv_diff : Differentiable ℝ (net.evalInv a) :=
+    (net.contDiff_evalInv (k := 1) (by simpa only [one_add_one_eq_two] using ha)).differentiable
+      one_ne_zero
+  set A := euclidJacobian (net.eval a) y
+  have hA_symp : A ∈ Matrix.symplecticGroup (Fin n) ℝ :=
+    mem_symplecticGroup_iff_poissonMatrix.mpr
+      (isSymplecticMap_iff.mp (net.isSymplecticMap_eval ha) y).2
+  have hBA : euclidJacobian (net.evalInv a) (net.eval a y) * A = 1 := by
+    rw [← euclidJacobian_comp (hevalInv_diff (net.eval a y)) (heval_diff y),
+      show net.evalInv a ∘ net.eval a = _root_.id from funext (net.evalInv_eval a),
+      euclidJacobian_id]
+  have hAinv : euclidJacobian (net.evalInv a) (net.eval a y) = A⁻¹ := by
+    have hAAinv : A * A⁻¹ = 1 := Matrix.mul_nonsing_inv A (SymplecticGroup.symplectic_det hA_symp)
+    calc euclidJacobian (net.evalInv a) (net.eval a y)
+        = euclidJacobian (net.evalInv a) (net.eval a y) * (A * A⁻¹) := by rw [hAAinv, mul_one]
+      _ = (euclidJacobian (net.evalInv a) (net.eval a y) * A) * A⁻¹ := by rw [Matrix.mul_assoc]
+      _ = A⁻¹ := by rw [hBA, Matrix.one_mul]
+  have hcomp₁ : compositeSymplecticEmbeddingOf a ι gs net = net.eval a ∘ L₁ := rfl
+  have hcomp₂ : compositeSymplecticInverseOf a ι gs net = L₂ ∘ net.evalInv a := rfl
+  have hL₁_jac : euclidJacobian L₁ z = G * ι := euclidJacobian_toEuclideanLin (G * ι) z
+  have hL₂_jac : euclidJacobian L₂ (net.evalInv a (net.eval a y)) = ι.symplecticPseudoInv * G⁻¹ :=
+    euclidJacobian_toEuclideanLin (ι.symplecticPseudoInv * G⁻¹) _
+  have hJac_fwd :
+      euclidJacobian (compositeSymplecticEmbeddingOf a ι gs net) z = A * (G * ι) := by
+    rw [hcomp₁, euclidJacobian_comp (heval_diff y) L₁.differentiableAt, hL₁_jac]
+  have hJac_inv :
+      euclidJacobian (compositeSymplecticInverseOf a ι gs net) (net.eval a y) =
+        (ι.symplecticPseudoInv * G⁻¹) * A⁻¹ := by
+    rw [hcomp₂, euclidJacobian_comp L₂.differentiableAt (hevalInv_diff (net.eval a y)), hL₂_jac,
+      hAinv]
+  change euclidJacobian (compositeSymplecticInverseOf a ι gs net) (net.eval a y) = _
+  rw [hJac_inv, hJac_fwd, symplecticPseudoInv_mul_of_mem_symplecticGroup hA_symp,
+    symplecticPseudoInv_mul_of_mem_symplecticGroup (gReflectorProd_mem_symplecticGroup gs)]
+
+/-- Co-symplectic Poisson preservation of `euclidJacobian (compositeSymplecticInverseOf a ι gs net)`
+along the embedded submanifold `σ(z)` whenever `a` is `C^2` and `ι ∈ SpSt(2k, 2n)`. -/
+theorem euclidJacobian_compositeSymplecticInverseOf_mul_poissonMatrix {a : ℝ → ℝ}
+    (ha : ContDiff ℝ 2 a) {k n : ℕ} {ι : Matrix (Fin n ⊕ Fin n) (Fin k ⊕ Fin k) ℝ}
+    (hι : ι ∈ Matrix.symplecticStiefelSet (Fin k) (Fin n) ℝ)
+    (gs : List (ℝ × EuclideanSpace ℝ (Fin n ⊕ Fin n))) (net : HenonNet n)
+    (z : EuclideanSpace ℝ (Fin k ⊕ Fin k)) :
+    let D := euclidJacobian (compositeSymplecticInverseOf a ι gs net)
+      (compositeSymplecticEmbeddingOf a ι gs net z)
+    D * poissonMatrix n * Dᵀ = poissonMatrix k := by
+  dsimp only
+  rw [euclidJacobian_compositeSymplecticInverseOf_comp_self ha, poissonMatrix_def,
+    poissonMatrix_def]
+  exact Matrix.symplecticPseudoInv_mul_neg_J_mul_transpose_of_mem
+    (mem_symplecticStiefelSet_iff_poissonMatrix.mpr
+      (transpose_euclidJacobian_compositeSymplecticEmbeddingOf_poissonMatrix ha hι gs net z))
+
 end CompositeArchitecture
 
 /-! ### 2. Pseudo-Inverse Disproofs, Co-Symplectic Repairs, and Punctured-Domain Obstruction -/
 
-section ErratumThree
+section PseudoInverseAndObstruction
 
 /-- Explicit `2 × 4` left inverse of `Matrix.symplecticStiefelInclusion (by decide : 1 ≤ 2)` over
 `ℝ` obtained by perturbing `ι⁺` in the unused second position coordinate `(Sum.inl 0, Sum.inl 1)`.
@@ -599,11 +857,223 @@ theorem not_exists_compositeSymplecticEmbedding_approx_puncturedPlane {a : ℝ �
       isSymplecticMap_compositeSymplecticEmbedding ha2 (le_refl 1) gs net,
       fun z hz ↦ by rw [norm_sub_rev]; exact happrox z hz⟩
 
-end ErratumThree
+end PseudoInverseAndObstruction
 
 /-! ### 3. Universal Approximation for Symplectic Embeddings and Non-Vacuity Witness -/
 
 section UniversalApproximation
+
+private lemma exists_gReflectorProd_mul_eq_of_mem {k n : ℕ} (hkn : k ≤ n)
+    {ι U₀ : Matrix (Fin n ⊕ Fin n) (Fin k ⊕ Fin k) ℝ}
+    (hι : ι ∈ Matrix.symplecticStiefelSet (Fin k) (Fin n) ℝ)
+    (hU₀ : U₀ ∈ Matrix.symplecticStiefelSet (Fin k) (Fin n) ℝ) :
+    ∃ gs : List (ℝ × EuclideanSpace ℝ (Fin n ⊕ Fin n)),
+      gs.length ≤ 4 * n ∧ gReflectorProd gs * ι = U₀ := by
+  obtain ⟨gs₁, -, hgs₁⟩ := exists_gReflectorProd_mul_inclusion_eq hkn hU₀
+  obtain ⟨gs₂, -, hgs₂⟩ := exists_gReflectorProd_mul_inclusion_eq hkn hι
+  let G₁ := gReflectorProd gs₁
+  let G₂ := gReflectorProd gs₂
+  have hG₁ : G₁ ∈ Matrix.symplecticGroup (Fin n) ℝ := gReflectorProd_mem_symplecticGroup gs₁
+  have hG₂_inv : G₂⁻¹ ∈ Matrix.symplecticGroup (Fin n) ℝ :=
+    gReflectorProd_inv_mem_symplecticGroup gs₂
+  have hS : G₁ * G₂⁻¹ ∈ Matrix.symplecticGroup (Fin n) ℝ :=
+    (Matrix.symplecticGroup (Fin n) ℝ).mul_mem hG₁ hG₂_inv
+  obtain ⟨gs, hgs_len, hgs_eq⟩ := exists_gReflectorProd_eq_of_mem_symplecticGroup hS
+  refine ⟨gs, hgs_len, ?_⟩
+  rw [hgs_eq, ← hgs₂, ← Matrix.mul_assoc, Matrix.mul_assoc G₁ G₂⁻¹,
+    inv_mul_gReflectorProd, Matrix.mul_one]
+  exact hgs₁
+
+/-- **Universal approximation of global symplectic embeddings for an arbitrary
+`ι ∈ SpSt(2k, 2n)`**: for any non-polynomial `C^∞` activation `a : ℝ → ℝ`, any global `C^∞`
+injective symplectic embedding `Φ : ℝ^{2k} → ℝ^{2n}`, any symplectic Stiefel matrix
+`ι ∈ Matrix.symplecticStiefelSet (Fin k) (Fin n) ℝ`, any compact domain `Ω ⊆ ℝ^{2k}`, and any
+`ε > 0`, there exist a `G`-reflector stack `gs` of length at most `4 * n` and a shallow
+`net : HenonNet n` such that `compositeSymplecticEmbeddingOf a ι gs net` is a global `C^∞`
+injective symplectic embedding uniformly `ε`-close to `Φ` on `Ω`. -/
+theorem universal_approx_compositeSymplecticEmbeddingOf {k n : ℕ} {a : ℝ → ℝ}
+    (ha : ContDiff ℝ ∞ a) (hnp : ¬ ∃ p : Polynomial ℝ, ∀ t, a t = p.eval t)
+    {Φ : EuclideanSpace ℝ (Fin k ⊕ Fin k) → EuclideanSpace ℝ (Fin n ⊕ Fin n)}
+    (hΦ_smooth : ContDiff ℝ ∞ Φ) (hΦ_inj : Function.Injective Φ) (hΦ_symp : IsSymplecticMap Φ)
+    {ι : Matrix (Fin n ⊕ Fin n) (Fin k ⊕ Fin k) ℝ}
+    (hι : ι ∈ Matrix.symplecticStiefelSet (Fin k) (Fin n) ℝ)
+    {Ω : Set (EuclideanSpace ℝ (Fin k ⊕ Fin k))} (hΩ : IsCompact Ω) {ε : ℝ} (hε : 0 < ε) :
+    ∃ (gs : List (ℝ × EuclideanSpace ℝ (Fin n ⊕ Fin n))) (net : HenonNet n),
+      gs.length ≤ 4 * n ∧
+        net.IsShallow ∧
+        ContDiff ℝ ∞ (compositeSymplecticEmbeddingOf a ι gs net) ∧
+        Function.Injective (compositeSymplecticEmbeddingOf a ι gs net) ∧
+        IsSymplecticMap (compositeSymplecticEmbeddingOf a ι gs net) ∧
+        ∀ z ∈ Ω, ‖Φ z - compositeSymplecticEmbeddingOf a ι gs net z‖ < ε := by
+  obtain ⟨hkn, hU₀, net, hshallow, -, -, -, happrox⟩ :=
+    HenonNet.exists_comp_euclidJacobian_approx_on_compact ha hnp hΦ_smooth hΦ_inj hΦ_symp hΩ hε
+  obtain ⟨gs, hgs_len, hgs_eq⟩ := exists_gReflectorProd_mul_eq_of_mem hkn hι hU₀
+  refine ⟨gs, net, hgs_len, hshallow,
+    contDiff_infty_compositeSymplecticEmbeddingOf ha ι gs net,
+    injective_compositeSymplecticEmbeddingOf a hι gs net,
+    isSymplecticMap_compositeSymplecticEmbeddingOf (ha.of_le (by simp)) hι gs net, fun z hz ↦ ?_⟩
+  rw [compositeSymplecticEmbeddingOf_def, hgs_eq]; exact happrox z hz
+
+/-- Supremum-norm and explicit Jacobian formulation of
+`universal_approx_compositeSymplecticEmbeddingOf` on a nonempty compact domain `Ω` for an
+arbitrary `ι ∈ SpSt(2k, 2n)`. -/
+theorem universal_approx_compositeSymplecticEmbeddingOf_sSup {k n : ℕ} {a : ℝ → ℝ}
+    (ha : ContDiff ℝ ∞ a) (hnp : ¬ ∃ p : Polynomial ℝ, ∀ t, a t = p.eval t)
+    {Φ : EuclideanSpace ℝ (Fin k ⊕ Fin k) → EuclideanSpace ℝ (Fin n ⊕ Fin n)}
+    (hΦ_smooth : ContDiff ℝ ∞ Φ) (hΦ_inj : Function.Injective Φ) (hΦ_symp : IsSymplecticMap Φ)
+    {ι : Matrix (Fin n ⊕ Fin n) (Fin k ⊕ Fin k) ℝ}
+    (hι : ι ∈ Matrix.symplecticStiefelSet (Fin k) (Fin n) ℝ)
+    {Ω : Set (EuclideanSpace ℝ (Fin k ⊕ Fin k))} (hΩ : IsCompact Ω) (hΩ_ne : Ω.Nonempty)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ (gs : List (ℝ × EuclideanSpace ℝ (Fin n ⊕ Fin n))) (net : HenonNet n),
+      gs.length ≤ 4 * n ∧
+        net.IsShallow ∧
+        sSup ((fun z ↦ ‖Φ z - compositeSymplecticEmbeddingOf a ι gs net z‖) '' Ω) < ε ∧
+        ∀ z, (euclidJacobian (compositeSymplecticEmbeddingOf a ι gs net) z)ᵀ * poissonMatrix n *
+          euclidJacobian (compositeSymplecticEmbeddingOf a ι gs net) z = poissonMatrix k := by
+  obtain ⟨gs, net, hlen, hshallow, hσ_smooth, -, hσ_symp, happrox⟩ :=
+    universal_approx_compositeSymplecticEmbeddingOf ha hnp hΦ_smooth hΦ_inj hΦ_symp hι hΩ hε
+  let err : EuclideanSpace ℝ (Fin k ⊕ Fin k) → ℝ :=
+    fun z ↦ ‖Φ z - compositeSymplecticEmbeddingOf a ι gs net z‖
+  have herr_cont : Continuous err := (hΦ_smooth.continuous.sub hσ_smooth.continuous).norm
+  obtain ⟨z_max, hz_max, hmax⟩ := hΩ.exists_isMaxOn hΩ_ne herr_cont.continuousOn
+  have hsSup_le : sSup (err '' Ω) ≤ err z_max :=
+    csSup_le (hΩ_ne.image err) fun _ ⟨z, hz, hEq⟩ ↦ hEq ▸ hmax hz
+  exact ⟨gs, net, hlen, hshallow, hsSup_le.trans_lt (happrox z_max hz_max),
+    fun z ↦ (isSymplecticMap_iff.mp hσ_symp z).2⟩
+
+/-- Specialization of `universal_approx_compositeSymplecticEmbeddingOf` to `Real.tanh`. -/
+theorem universal_approx_compositeSymplecticEmbeddingOf_tanh {k n : ℕ}
+    {Φ : EuclideanSpace ℝ (Fin k ⊕ Fin k) → EuclideanSpace ℝ (Fin n ⊕ Fin n)}
+    (hΦ_smooth : ContDiff ℝ ∞ Φ) (hΦ_inj : Function.Injective Φ) (hΦ_symp : IsSymplecticMap Φ)
+    {ι : Matrix (Fin n ⊕ Fin n) (Fin k ⊕ Fin k) ℝ}
+    (hι : ι ∈ Matrix.symplecticStiefelSet (Fin k) (Fin n) ℝ)
+    {Ω : Set (EuclideanSpace ℝ (Fin k ⊕ Fin k))} (hΩ : IsCompact Ω) {ε : ℝ} (hε : 0 < ε) :
+    ∃ (gs : List (ℝ × EuclideanSpace ℝ (Fin n ⊕ Fin n))) (net : HenonNet n),
+      gs.length ≤ 4 * n ∧
+        net.IsShallow ∧
+        ContDiff ℝ ∞ (compositeSymplecticEmbeddingOf Real.tanh ι gs net) ∧
+        Function.Injective (compositeSymplecticEmbeddingOf Real.tanh ι gs net) ∧
+        IsSymplecticMap (compositeSymplecticEmbeddingOf Real.tanh ι gs net) ∧
+        ∀ z ∈ Ω, ‖Φ z - compositeSymplecticEmbeddingOf Real.tanh ι gs net z‖ < ε :=
+  universal_approx_compositeSymplecticEmbeddingOf NeuralNetwork.contDiff_tanh
+    NeuralNetwork.not_exists_polynomial_eval_tanh hΦ_smooth hΦ_inj hΦ_symp hι hΩ hε
+
+/-- **Universal approximation of global symplectic embeddings for bounded non-constant `C²`
+activations** and arbitrary `ι ∈ SpSt(2k, 2n)`: the composite architecture
+`compositeSymplecticEmbeddingOf a ι gs net` is `C¹`, globally injective, globally symplectic, and
+uniformly `ε`-close to `Φ` on any compact `Ω`. -/
+theorem universal_approx_compositeSymplecticEmbeddingOf_of_bounded_nonconstant
+    {k n : ℕ} {a : ℝ → ℝ} (ha : ContDiff ℝ 2 a)
+    (hbdd : ∃ M : ℝ, ∀ t : ℝ, |a t| ≤ M) (hnc : ∃ t₁ t₂ : ℝ, a t₁ ≠ a t₂)
+    {Φ : EuclideanSpace ℝ (Fin k ⊕ Fin k) → EuclideanSpace ℝ (Fin n ⊕ Fin n)}
+    (hΦ_smooth : ContDiff ℝ ∞ Φ) (hΦ_inj : Function.Injective Φ) (hΦ_symp : IsSymplecticMap Φ)
+    {ι : Matrix (Fin n ⊕ Fin n) (Fin k ⊕ Fin k) ℝ}
+    (hι : ι ∈ Matrix.symplecticStiefelSet (Fin k) (Fin n) ℝ)
+    {Ω : Set (EuclideanSpace ℝ (Fin k ⊕ Fin k))} (hΩ : IsCompact Ω) {ε : ℝ} (hε : 0 < ε) :
+    ∃ (gs : List (ℝ × EuclideanSpace ℝ (Fin n ⊕ Fin n))) (net : HenonNet n),
+      gs.length ≤ 4 * n ∧
+        net.IsShallow ∧
+        ContDiff ℝ 1 (compositeSymplecticEmbeddingOf a ι gs net) ∧
+        Function.Injective (compositeSymplecticEmbeddingOf a ι gs net) ∧
+        IsSymplecticMap (compositeSymplecticEmbeddingOf a ι gs net) ∧
+        ∀ z ∈ Ω, ‖Φ z - compositeSymplecticEmbeddingOf a ι gs net z‖ < ε := by
+  obtain ⟨hkn, hU₀, R_H, H, ψ, hRH, hH_smooth, _, hH_vanish, hψ0, hψ_ode, _, hΦ_eq⟩ :=
+    exists_compactSupport_hamiltonianFlow_comp_linear_eq_on_compact hΦ_smooth hΦ_inj hΦ_symp hΩ
+  obtain ⟨gs, hgs_len, hgs_eq⟩ := exists_gReflectorProd_mul_eq_of_mem hkn hι hU₀
+  let L₀ : EuclideanSpace ℝ (Fin k ⊕ Fin k) →L[ℝ] EuclideanSpace ℝ (Fin n ⊕ Fin n) :=
+    (Matrix.toEuclideanLin (euclidJacobian Φ 0)).toContinuousLinearMap
+  have hK : IsCompact (L₀ '' Ω) := hΩ.image L₀.continuous
+  obtain ⟨R₀, hR₀⟩ := hK.isBounded.subset_closedBall (0 : EuclideanSpace ℝ (Fin n ⊕ Fin n))
+  let R : ℝ := max 0 R₀
+  have hK_sub : L₀ '' Ω ⊆ Metric.closedBall (0 : EuclideanSpace ℝ (Fin n ⊕ Fin n)) R :=
+    hR₀.trans (closedBall_subset_closedBall (le_max_right 0 R₀))
+  obtain ⟨layers, hlayers_props, hlayers_approx⟩ :=
+    exists_henonComp_approx_compactSupport_hamiltonianFlow hRH hH_smooth
+      (fun t _ z hz ↦ hH_vanish t z hz) hψ0 (fun z t _ ↦ hψ_ode t z) (Φ 0) (le_max_left 0 R₀)
+      (half_pos hε)
+  let M : ℕ := layers.length
+  let V : Fin M → EuclideanSpace ℝ (Fin n) → ℝ := fun j ↦ layers[j].1
+  let η : Fin M → EuclideanSpace ℝ (Fin n) := fun j ↦ layers[j].2
+  have hlayers_eq : List.ofFn (fun j : Fin M ↦ (V j, η j)) = layers := by
+    refine List.ext_getElem (by simp [M]) fun i hi _ ↦ ?_
+    simp [V, η]
+  have hV_smooth : ∀ j : Fin M, ContDiff ℝ ∞ (V j) := fun j ↦
+    (hlayers_props (layers[j]) (List.getElem_mem j.isLt)).1
+  have hV_c2 : ∀ j : Fin M, ContDiff ℝ 2 (V j) := fun j ↦ (hV_smooth j).of_le (by simp)
+  have hV_c1 : ∀ j : Fin M, ContDiff ℝ 1 (V j) := fun j ↦ (hV_smooth j).of_le (by simp)
+  obtain ⟨R_pot, -, δ, hδ, hstab⟩ :=
+    exists_henonComp_sub_lt_of_gradient_sub_lt hV_c2 η hK (half_pos hε)
+  have happrox_each : ∀ j : Fin M, ∃ (A : NeuralNetwork.ANN) (hin : A.inDim = n)
+      (hout : A.outDim = 1), A.length = 2 ∧
+      (∀ u ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) R_pot,
+        |A.realizeEuclidScalar a hin hout u - V j u| < δ) ∧
+      (∀ u ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) R_pot,
+        ‖gradient (A.realizeEuclidScalar a hin hout) u - gradient (V j) u‖ < δ) := fun j ↦
+    NeuralNetwork.ANN.exists_realizeEuclidScalar_c1_approx_of_bounded_nonconstant
+      (ha.of_le (by decide)) hbdd hnc (isCompact_closedBall 0 R_pot) (hV_c1 j) hδ
+  choose A hin hout hlen _ hgrad using happrox_each
+  let net : HenonNet n :=
+    ⟨List.ofFn fun j : Fin M ↦ HenonNetLayer.ofANN (A j) (hin j) (hout j) (η j)⟩
+  let Vtilde : Fin M → EuclideanSpace ℝ (Fin n) → ℝ :=
+    fun j ↦ (A j).realizeEuclidScalar a (hin j) (hout j)
+  have hnet_eval : net.eval a = henonComp (List.ofFn fun j : Fin M ↦ (Vtilde j, η j)) := by
+    rw [HenonNet.eval_def]
+    congr 1
+    rw [List.map_ofFn]
+    congr 1
+    funext j
+    simp [Vtilde]
+  have hshallow : net.IsShallow := by
+    rw [HenonNet.isShallow_mk]
+    intro L hL
+    obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hL
+    rw [HenonNetLayer.length_ofANN]
+    exact hlen j
+  refine ⟨gs, net, hgs_len, hshallow,
+    contDiff_compositeSymplecticEmbeddingOf (m := 1) (by simpa only [one_add_one_eq_two] using ha)
+      ι gs net,
+    injective_compositeSymplecticEmbeddingOf a hι gs net,
+    isSymplecticMap_compositeSymplecticEmbeddingOf ha hι gs net, fun z hz ↦ ?_⟩
+  have hmem : L₀ z ∈ L₀ '' Ω := mem_image_of_mem L₀ hz
+  have hpert : ‖net.eval a (L₀ z) - henonComp layers (L₀ z)‖ < ε / 2 := by
+    rw [hnet_eval, ← hlayers_eq]
+    exact hstab Vtilde (fun j u hu ↦ hgrad j u hu) (L₀ z) hmem
+  have hflow : ‖henonComp layers (L₀ z) - (ψ 1 (L₀ z) + Φ 0)‖ < ε / 2 :=
+    hlayers_approx (L₀ z) (hK_sub hmem)
+  have hcomp_eq : compositeSymplecticEmbeddingOf a ι gs net z = net.eval a (L₀ z) := by
+    rw [compositeSymplecticEmbeddingOf_def, hgs_eq]; rfl
+  have hL₀_eq : ψ 1 (L₀ z) + Φ 0 = Φ z := hΦ_eq z hz
+  rw [hcomp_eq, norm_sub_rev, ← hL₀_eq]
+  calc ‖net.eval a (L₀ z) - (ψ 1 (L₀ z) + Φ 0)‖
+      = ‖(net.eval a (L₀ z) - henonComp layers (L₀ z)) +
+          (henonComp layers (L₀ z) - (ψ 1 (L₀ z) + Φ 0))‖ := by abel_nf
+    _ ≤ ‖net.eval a (L₀ z) - henonComp layers (L₀ z)‖ +
+          ‖henonComp layers (L₀ z) - (ψ 1 (L₀ z) + Φ 0)‖ := norm_add_le _ _
+    _ < ε / 2 + ε / 2 := add_lt_add hpert hflow
+    _ = ε := add_halves ε
+
+/-- **Universal approximation of global symplectic embeddings for the canonical inclusion** under
+any bounded non-constant `C²` activation `a : ℝ → ℝ`. -/
+theorem universal_approx_compositeSymplecticEmbedding_of_bounded_nonconstant
+    {k n : ℕ} {a : ℝ → ℝ} (ha : ContDiff ℝ 2 a)
+    (hbdd : ∃ M : ℝ, ∀ t : ℝ, |a t| ≤ M) (hnc : ∃ t₁ t₂ : ℝ, a t₁ ≠ a t₂)
+    {Φ : EuclideanSpace ℝ (Fin k ⊕ Fin k) → EuclideanSpace ℝ (Fin n ⊕ Fin n)}
+    (hΦ_smooth : ContDiff ℝ ∞ Φ) (hΦ_inj : Function.Injective Φ) (hΦ_symp : IsSymplecticMap Φ)
+    {Ω : Set (EuclideanSpace ℝ (Fin k ⊕ Fin k))} (hΩ : IsCompact Ω) {ε : ℝ} (hε : 0 < ε) :
+    ∃ (hkn : k ≤ n) (gs : List (ℝ × EuclideanSpace ℝ (Fin n ⊕ Fin n))) (net : HenonNet n),
+      gs.length ≤ 4 * n ∧
+        net.IsShallow ∧
+        ContDiff ℝ 1 (compositeSymplecticEmbedding a hkn gs net) ∧
+        Function.Injective (compositeSymplecticEmbedding a hkn gs net) ∧
+        IsSymplecticMap (compositeSymplecticEmbedding a hkn gs net) ∧
+        ∀ z ∈ Ω, ‖Φ z - compositeSymplecticEmbedding a hkn gs net z‖ < ε := by
+  obtain ⟨hkn, -, -, -, _⟩ :=
+    exists_compactSupport_hamiltonianFlow_comp_linear_eq_on_compact hΦ_smooth hΦ_inj hΦ_symp hΩ
+  obtain ⟨gs, net, hlen, hshallow, hc1, hinj, hsymp, happrox⟩ :=
+    universal_approx_compositeSymplecticEmbeddingOf_of_bounded_nonconstant ha hbdd hnc hΦ_smooth
+      hΦ_inj hΦ_symp (Matrix.symplecticStiefelInclusion_mem (R := ℝ) hkn) hΩ hε
+  exact ⟨hkn, gs, net, hlen, hshallow, hc1, hinj, hsymp, happrox⟩
 
 /-- **Universal approximation of global symplectic embeddings by the composite architecture**: for
 any non-polynomial `C^∞` activation `a : ℝ → ℝ`, any global `C^∞` injective symplectic embedding

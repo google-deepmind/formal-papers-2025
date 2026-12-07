@@ -1,5 +1,7 @@
 # Finite Groups with Many Normalizers (`arXiv:2503.22966`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 - **Trivial-group conventions**: In Theorem 1.1, Theorem A, and Theorem B(a), the source paper follows the standard group-theoretic convention of considering nontrivial finite groups (for example, the trivial group vacuously satisfies subgroup-interval density since it has no strict subgroup inclusions). We formalize the exact nontrivial statements (`hasDenseNormalizers_iff_of_nontrivial`, `pgroup_unique_subgroup_tfae`, `isNilpotent_iff_of_hasPrimeOrderElements`) alongside unrestricted versions (`hasDenseNormalizers_iff_classification`, `isNilpotent_iff_of_hasPrimeOrderElements_unrestricted`).

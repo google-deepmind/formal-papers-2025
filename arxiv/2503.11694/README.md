@@ -1,18 +1,20 @@
 # A note on solitary numbers
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *A note on solitary numbers*
 - **Author(s)**: Sagar Mandal
 - **Copyright**: Copyright © 2025 Sagar Mandal (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.11694 (`arXiv:2503.11694v1`); DOI: https://doi.org/10.7546/nntdm.2025.31.3.617-623; Notes on Number Theory and Discrete Mathematics, 31(3), 2025, 617-623
+- **Source**: https://arxiv.org/abs/2503.11694 (`arXiv:2503.11694v2`); DOI: https://doi.org/10.7546/nntdm.2025.31.3.617-623; Notes on Number Theory and Discrete Mathematics, 31(3), 2025, 617-623
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Formalization Scope
 
-This directory formalizes Sagar Mandal's paper *"A note on solitary numbers"* (`arXiv:2503.11694v1`) in Lean 4. Every definition, lemma, remark, corollary, and theorem in Sections 1–3 of `main.tex` is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero additional axioms.
+This directory formalizes Sagar Mandal's paper *"A note on solitary numbers"* (`arXiv:2503.11694v2`) in Lean 4. Every definition, lemma, remark, corollary, and theorem in Sections 1–3 of `main.tex` is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero additional axioms.
 
 ## Module Structure & Source Correspondence
 

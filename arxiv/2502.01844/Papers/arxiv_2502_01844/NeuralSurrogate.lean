@@ -24,12 +24,12 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Tactic
 
 /-!
-# Neural Network Surrogate Representation (`arXiv:2502.01844`, Section II-B & Section V-C)
+# Neural Network Surrogate Representation (`arXiv:2502.01844`, Section II-B & Section V-D)
 
 Formalizes the explicit neural network representation and binary classifier architecture of Garcia,
-LoGiudice, Parker, and Bent (`arXiv:2502.01844`, Section II-B and Section V-C):
+LoGiudice, Parker, and Bent (`arXiv:2502.01844`, Section II-B and Section V-D):
 
-1. **Explicit algebraic NN constraints (`\eqref{explicit2}`–`\eqref{explicit1}`)**:
+1. **Explicit algebraic NN constraints (Section II-B Eqs. (4a)–(5))**:
    `ExplicitMlpNetwork` with `hiddenCount` hidden layers (`hiddenCount + 1` affine layers),
    direct bridge to `TauCeti.Neuromanifold.MLPSpec`, intermediate-variable existential
    feasibility `ExplicitMlpNetwork.IsExplicitNnFeasible`, exact equivalence
@@ -38,7 +38,7 @@ LoGiudice, Parker, and Bent (`arXiv:2502.01844`, Section II-B and Section V-C):
 2. **Smoothness of MLP realizations and activation functions**:
    `contDiff_mlpSpec_realize`, `differentiable_mlpSpec_realize`, `contDiff_tanh`, and
    `contDiff_softplus`.
-3. **Section V-C 2-hidden-layer `tanh`–`softplus`–`sigmoid` binary classifier**:
+3. **Section V-D 2-hidden-layer `tanh`–`softplus`–`sigmoid` binary classifier**:
    `SectionVClassifier` (`128` hidden neurons in `parameterCount_128`), `[0, 1]` range bounds
    `eval_pos` and `eval_lt_one`, `ContDiff ℝ ⊤` regularity, parameter count formula
    `parameterCount`, and logit threshold equivalence `le_eval_iff_logit`.
@@ -71,7 +71,7 @@ LoGiudice, Parker, and Bent (`arXiv:2502.01844`, Section II-B and Section V-C):
   - Section II-B: explicit
     layer-by-layer affine and element-wise activation representation of the NN surrogate in
     TSC-OPF.
-  - Section V-C: 2-hidden-layer architecture with `128` hidden neurons,
+  - Section V-D: 2-hidden-layer architecture with `128` hidden neurons,
     `Real.tanh` hidden layer 1, `Real.softplus` hidden layer 2, scalar `Real.sigmoid` output
     layer, and parameter count.
 
@@ -80,7 +80,7 @@ LoGiudice, Parker, and Bent (`arXiv:2502.01844`, Section II-B and Section V-C):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 
@@ -108,22 +108,22 @@ namespace ExplicitMlpNetwork
 variable {hiddenCount : ℕ}
 
 /-- Canonical conversion of `ExplicitMlpNetwork` to `TauCeti.Neuromanifold.MLPSpec`. -/
-def toMlpSpec (net : ExplicitMlpNetwork hiddenCount) :
+@[expose] def toMlpSpec (net : ExplicitMlpNetwork hiddenCount) :
     TauCeti.Neuromanifold.MLPSpec ℝ (hiddenCount + 1) where
   width := net.width
   activation := net.activation
 
 /-- Definitional unfolding of `ExplicitMlpNetwork.toMlpSpec`. -/
 theorem toMlpSpec_def (net : ExplicitMlpNetwork hiddenCount) :
-    net.toMlpSpec = { width := net.width, activation := net.activation } := rfl
+    net.toMlpSpec = { width := net.width, activation := net.activation }  := by rfl
 
 @[simp, grind =]
 theorem toMlpSpec_width (net : ExplicitMlpNetwork hiddenCount) :
-    net.toMlpSpec.width = net.width := rfl
+    net.toMlpSpec.width = net.width  := by rfl
 
 @[simp, grind =]
 theorem toMlpSpec_activation (net : ExplicitMlpNetwork hiddenCount) :
-    net.toMlpSpec.activation = net.activation := rfl
+    net.toMlpSpec.activation = net.activation  := by rfl
 
 /-- Canonical parameter tuple in `net.toMlpSpec.Parameters`. -/
 def toMlpParameters (net : ExplicitMlpNetwork hiddenCount) :
@@ -132,12 +132,12 @@ def toMlpParameters (net : ExplicitMlpNetwork hiddenCount) :
 
 /-- Definitional unfolding of `ExplicitMlpNetwork.toMlpParameters`. -/
 theorem toMlpParameters_def (net : ExplicitMlpNetwork hiddenCount) :
-    net.toMlpParameters = fun k ↦ (net.weights k, net.biases k) := rfl
+    net.toMlpParameters = fun k ↦ (net.weights k, net.biases k)  := by rfl
 
 @[simp, grind =]
 theorem toMlpParameters_apply (net : ExplicitMlpNetwork hiddenCount)
     (k : Fin (hiddenCount + 1)) :
-    net.toMlpParameters k = (net.weights k, net.biases k) := rfl
+    net.toMlpParameters k = (net.weights k, net.biases k)  := by rfl
 
 /-- Realized pre-activation output vector `y^{(κ)} ∈ ℝ^{β_κ}` of `net` on input `x₀`. -/
 def realize (net : ExplicitMlpNetwork hiddenCount) (x₀ : Fin (net.width 0) → ℝ) :
@@ -146,9 +146,9 @@ def realize (net : ExplicitMlpNetwork hiddenCount) (x₀ : Fin (net.width 0) →
 
 /-- Definitional unfolding of `ExplicitMlpNetwork.realize`. -/
 theorem realize_def (net : ExplicitMlpNetwork hiddenCount) (x₀ : Fin (net.width 0) → ℝ) :
-    net.realize x₀ = net.toMlpSpec.realize net.toMlpParameters x₀ := rfl
+    net.realize x₀ = net.toMlpSpec.realize net.toMlpParameters x₀  := by rfl
 
-/-- Explicit algebraic NN constraint feasibility (`\eqref{explicit2}`–`\eqref{explicit1}`):
+/-- Explicit algebraic NN constraint feasibility (Section II-B Eqs. (4a)–(5)):
 existence of intermediate post-activation vectors `x^{(k)}` and pre-activation vectors `y^{(k+1)}`
 satisfying the layerwise affine and activation equations together with `y^{(κ)} ≥ c`. -/
 def IsExplicitNnFeasible (net : ExplicitMlpNetwork hiddenCount)
@@ -173,12 +173,12 @@ theorem isExplicitNnFeasible_def (net : ExplicitMlpNetwork hiddenCount)
         (∀ k : Fin (hiddenCount + 1), y k = net.weights k *ᵥ x k + net.biases k) ∧
         (∀ k : Fin hiddenCount,
           x k.succ = fun row ↦ net.activation k (y k.castSucc row)) ∧
-        (∀ rIdx, c rIdx ≤ y (Fin.last hiddenCount) rIdx)) := rfl
+        (∀ rIdx, c rIdx ≤ y (Fin.last hiddenCount) rIdx))  := by rfl
 
 end ExplicitMlpNetwork
 
 /-- Exact equivalence between the explicit algebraic NN constraint system
-`\eqref{explicit2}`–`\eqref{explicit1}` and the inequality `c ≤ net.realize x₀` on the realized
+Eqs. (4a)–(5) and the inequality `c ≤ net.realize x₀` on the realized
 MLP output vector. -/
 theorem isExplicitNnFeasible_iff_le_realize {hiddenCount : ℕ}
     (net : ExplicitMlpNetwork hiddenCount) (x₀ : Fin (net.width 0) → ℝ)
@@ -239,7 +239,7 @@ theorem isExplicitNnFeasible_iff_le_realize {hiddenCount : ℕ}
       simpa [hlast] using hc
 
 /-- TSC-OPF feasibility with explicit algebraic NN constraints
-`\eqref{explicit2}`–`\eqref{explicit1}` replacing `\eqref{stabilityconstraint}` via `packInputs`.
+Eqs. (4a)–(5) replacing Eq. (1c) via `packInputs`.
 -/
 def IsExplicitTscOpfFeasible {n m z ρ hiddenCount : ℕ}
     (prob : TscOpfProblem n m z ρ) (net : ExplicitMlpNetwork hiddenCount)
@@ -265,10 +265,10 @@ theorem isExplicitTscOpfFeasible_def {n m z ρ hiddenCount : ℕ}
       (prob.IsAcOpfFeasible g r h p q ∧
        net.IsExplicitNnFeasible
          (packInputs g prob.pLoad r prob.qLoad (prob.zoneMat *ᵥ h) p)
-         (fun rIdx ↦ prob.threshold (Fin.cast hOut rIdx))) := rfl
+         (fun rIdx ↦ prob.threshold (Fin.cast hOut rIdx)))  := by rfl
 
 /-- Replacing `prob.stabilityMap` by the explicit algebraic NN constraint system
-`\eqref{explicit2}`–`\eqref{explicit1}` yields the exact same TSC-OPF feasible set. -/
+Eqs. (4a)–(5) yields the exact same TSC-OPF feasible set. -/
 theorem isExplicitTscOpfFeasible_iff_isTscOpfFeasible {n m z ρ hiddenCount : ℕ}
     (prob : TscOpfProblem n m z ρ) (net : ExplicitMlpNetwork hiddenCount)
     (hOut : net.width (Fin.last (hiddenCount + 1)) = ρ)
@@ -366,9 +366,9 @@ theorem contDiff_softplus {m : WithTop ℕ∞} : ContDiff ℝ m Real.softplus :=
   rw [show Real.softplus = fun x ↦ Real.log (1 + Real.exp x) from funext Real.softplus_def]
   exact (contDiff_const.add Real.contDiff_exp).log fun x ↦ by positivity
 
-/-! ### 3. Section V-C 2-Hidden-Layer `tanh`–`softplus`–`sigmoid` Classifier -/
+/-! ### 3. Section V-D 2-Hidden-Layer `tanh`–`softplus`–`sigmoid` Classifier -/
 
-/-- Two-hidden-layer neural network classifier architecture from Section V-C (`tanh` hidden layer 1,
+/-- Two-hidden-layer neural network classifier architecture from Section V-D (`tanh` hidden layer 1,
 `softplus` hidden layer 2, scalar `sigmoid` output layer). -/
 @[ext]
 structure SectionVClassifier (inputDim hidden₁ hidden₂ : ℕ) where
@@ -390,19 +390,20 @@ namespace SectionVClassifier
 variable {inputDim hidden₁ hidden₂ : ℕ}
 
 /-- Layer width function `![inputDim, hidden₁, hidden₂, 1]` for `SectionVClassifier`. -/
-def layerWidth (inputDim hidden₁ hidden₂ : ℕ) : Fin 4 → ℕ
+@[expose] def layerWidth (inputDim hidden₁ hidden₂ : ℕ) : Fin 4 → ℕ
   | ⟨0, _⟩ => inputDim
   | ⟨1, _⟩ => hidden₁
   | ⟨2, _⟩ => hidden₂
   | ⟨3, _⟩ => 1
 
 /-- Hidden activation assignment (`Real.tanh` for layer 1, `Real.softplus` for layer 2). -/
-noncomputable def hiddenActivation : Fin 2 → ℝ → ℝ
+@[expose] noncomputable def hiddenActivation : Fin 2 → ℝ → ℝ
   | ⟨0, _⟩ => Real.tanh
   | ⟨1, _⟩ => Real.softplus
 
 /-- Underlying 2-hidden-layer `ExplicitMlpNetwork` computing the pre-sigmoid output `y^{(3)}`. -/
-noncomputable def toExplicitNetwork (cls : SectionVClassifier inputDim hidden₁ hidden₂) :
+@[expose] noncomputable def toExplicitNetwork
+    (cls : SectionVClassifier inputDim hidden₁ hidden₂) :
     ExplicitMlpNetwork 2 where
   width := layerWidth inputDim hidden₁ hidden₂
   activation := hiddenActivation
@@ -418,6 +419,7 @@ noncomputable def toExplicitNetwork (cls : SectionVClassifier inputDim hidden₁
 /-- Output layer width of `SectionVClassifier.toExplicitNetwork` is strictly positive (`1`). -/
 theorem zero_lt_outWidth (cls : SectionVClassifier inputDim hidden₁ hidden₂) :
     0 < cls.toExplicitNetwork.width (Fin.last (2 + 1)) := by
+  show 0 < cls.toExplicitNetwork.width (Fin.last (2 + 1))
   simp [toExplicitNetwork, layerWidth]
 
 /-- Scalar pre-sigmoid output `y^{(3)}_0(x)` of `cls`. -/
@@ -428,7 +430,7 @@ noncomputable def preOutput (cls : SectionVClassifier inputDim hidden₁ hidden�
 /-- Definitional unfolding of `SectionVClassifier.preOutput`. -/
 theorem preOutput_def (cls : SectionVClassifier inputDim hidden₁ hidden₂)
     (x : Fin inputDim → ℝ) :
-    cls.preOutput x = cls.toExplicitNetwork.realize x ⟨0, cls.zero_lt_outWidth⟩ := rfl
+    cls.preOutput x = cls.toExplicitNetwork.realize x ⟨0, cls.zero_lt_outWidth⟩  := by rfl
 
 /-- Scalar sigmoid classifier evaluation `f(x) = sigmoid(y^{(3)}_0(x))` of `cls`. -/
 noncomputable def eval (cls : SectionVClassifier inputDim hidden₁ hidden₂)
@@ -438,19 +440,19 @@ noncomputable def eval (cls : SectionVClassifier inputDim hidden₁ hidden₂)
 /-- Definitional unfolding of `SectionVClassifier.eval`. -/
 theorem eval_def (cls : SectionVClassifier inputDim hidden₁ hidden₂)
     (x : Fin inputDim → ℝ) :
-    cls.eval x = Real.sigmoid (cls.preOutput x) := rfl
+    cls.eval x = Real.sigmoid (cls.preOutput x)  := by rfl
 
 /-- Strict positivity `0 < cls.eval x` of the sigmoid classifier output. -/
 theorem eval_pos (cls : SectionVClassifier inputDim hidden₁ hidden₂)
     (x : Fin inputDim → ℝ) :
     0 < cls.eval x :=
-  Real.sigmoid_pos _
+  Real.sigmoid_pos (cls.preOutput x)
 
 /-- Strict upper bound `cls.eval x < 1` of the sigmoid classifier output. -/
 theorem eval_lt_one (cls : SectionVClassifier inputDim hidden₁ hidden₂)
     (x : Fin inputDim → ℝ) :
     cls.eval x < 1 :=
-  Real.sigmoid_lt_one _
+  Real.sigmoid_lt_one (cls.preOutput x)
 
 /-- The classifier output `cls.eval x` lies in `[0, 1]` for every input `x`. -/
 theorem eval_mem_Icc (cls : SectionVClassifier inputDim hidden₁ hidden₂)
@@ -482,7 +484,7 @@ theorem differentiable (cls : SectionVClassifier inputDim hidden₁ hidden₂) :
   (cls.contDiff (m := 1)).differentiable one_ne_zero
 
 /-- Logit threshold equivalence for `c ∈ (0, 1)`: enforcing `c ≤ cls.eval x` is equivalent to
-the linear pre-output inequality `log(c / (1 - c)) ≤ cls.preOutput x` (`\eqref{explicit1}`). -/
+the linear pre-output inequality `log(c / (1 - c)) ≤ cls.preOutput x` (Section II-B Eq. (5)). -/
 theorem le_eval_iff_logit (cls : SectionVClassifier inputDim hidden₁ hidden₂)
     (x : Fin inputDim → ℝ) {c : ℝ} (hc0 : 0 < c) (hc1 : c < 1) :
     c ≤ cls.eval x ↔ Real.log (c / (1 - c)) ≤ cls.preOutput x := by
@@ -492,7 +494,7 @@ theorem le_eval_iff_logit (cls : SectionVClassifier inputDim hidden₁ hidden₂
     rw [Real.sigmoid_def, Real.exp_neg, Real.exp_log hdiv]
     field_simp
     ring
-  rw [eval_def, ← hsig, Real.sigmoid_le_iff]
+  rw [eval_def cls, ← hsig, Real.sigmoid_le_iff]
   simp only [hsig]
 
 /-- Derivative of `Real.tanh`: `d/dx tanh(x) = 1 / cosh(x)^2`. -/
@@ -564,7 +566,7 @@ theorem eval_eq (cls : SectionVClassifier inputDim hidden₁ hidden₂)
       ((cls.w3 *ᵥ (fun i₂ ↦ Real.softplus
         ((cls.w2 *ᵥ (fun i₁ ↦ Real.tanh ((cls.w1 *ᵥ x + cls.b1) i₁)) + cls.b2) i₂)) +
         cls.b3) 0) := by
-  rw [eval_def, preOutput_eq]
+  rw [eval_def cls, preOutput_eq cls]
 
 /-- Exact Fréchet derivative of `SectionVClassifier.eval` at any input vector `x`. -/
 theorem hasFDerivAt_eval (cls : SectionVClassifier inputDim hidden₁ hidden₂)
@@ -649,9 +651,9 @@ def parameterCount (inputDim hidden₁ hidden₂ : ℕ) : ℕ :=
 /-- Definitional unfolding of `SectionVClassifier.parameterCount`. -/
 theorem parameterCount_def (inputDim hidden₁ hidden₂ : ℕ) :
     parameterCount inputDim hidden₁ hidden₂ =
-      (inputDim * hidden₁ + hidden₁) + (hidden₁ * hidden₂ + hidden₂) + (hidden₂ * 1 + 1) := rfl
+      (inputDim * hidden₁ + hidden₁) + (hidden₁ * hidden₂ + hidden₂) + (hidden₂ * 1 + 1)  := by rfl
 
-/-- Closed-form affine parameter count `128 * inputDim + 16769` for the Section V-C 2-hidden-layer
+/-- Closed-form affine parameter count `128 * inputDim + 16769` for the Section V-D 2-hidden-layer
 architecture with `128` neurons per hidden layer. -/
 theorem parameterCount_128 (inputDim : ℕ) :
     parameterCount inputDim 128 128 = 128 * inputDim + 16769 := by

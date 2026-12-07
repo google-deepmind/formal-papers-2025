@@ -308,7 +308,7 @@ theorem nonempty_dual_measuring_device_deviation (hΛ : IsLambdaPhiOperator lam 
     {r : ℝ | ∃ (f : T → X) (hf : f ∈ hoelderClass ω T X),
       Λ (χ.smulFun (BoundedMeasurableFun.ofHoelder hf)) = 0 ∧ r = dist (lam (f t)) 0}.Nonempty := by
   have hf0 : (fun _ : T ↦ (0 : X)) ∈ hoelderClass ω T X := const_mem_hoelderClass 0
-  have hof0 : BoundedMeasurableFun.ofHoelder hf0 = 0 := BoundedMeasurableFun.ext fun _ ↦ rfl
+  have hof0 : BoundedMeasurableFun.ofHoelder hf0 = 0 := BoundedMeasurableFun.ext fun _ ↦ by simp
   exact ⟨_, fun _ ↦ 0, hf0, by rw [hof0, BoundedMeasurableFun.smulFun_zero, hΛ.map_zero], rfl⟩
 
 /-- The set of dual deviations `{dist (lam (f t)) 0 | f ∈ H^ω(T, X), Λ (χ • f) = 0}` is bounded
@@ -355,11 +355,12 @@ theorem exists_hoelder_witness_dual_deviation
   rcases mem_dualExtremalSet_iff.mp hx with ⟨hxi, hxc, hli, _, hmap⟩
   let ψ : BoundedMeasurableFun T ℝ := centeredProfile φ χ (omegaDistProfile ω t)
   let f : T → X := ψ.signedLift x
-  have hf : f ∈ hoelderClass ω T X :=
+  have hfeq : f = signedLift ψ x := funext fun s ↦ BoundedMeasurableFun.signedLift_apply ψ x s
+  have hf : f ∈ hoelderClass ω T X := hfeq ▸
     signedLift_mem_hoelderClass (centeredProfile_omegaDistProfile_mem_hoelderClass φ χ ω t)
       hxi hxc hx1
   have hof : BoundedMeasurableFun.ofHoelder hf = ψ.signedLift x :=
-    BoundedMeasurableFun.ext fun _ ↦ rfl
+    BoundedMeasurableFun.ext fun _ ↦ by simp [f]
   have hzero : Λ (χ.smulFun (BoundedMeasurableFun.ofHoelder hf)) = 0 := by
     rw [hof]
     exact map_smulFun_signedLift_centeredProfile_eq_zero hχ_nonneg havg hdecomp

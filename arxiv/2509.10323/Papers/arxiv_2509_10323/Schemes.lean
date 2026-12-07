@@ -72,23 +72,23 @@ initial-data regularity assumptions from `arXiv:2509.10323v1`.
   - Section 2.2: `IsKineticInitData`,
     `SatisfiesInitBounds`, `SatisfiesDiscInitBounds`, `limitFull*`.
   - Section 3: `limitSemiTV*`.
-  - Section 5.2: `abs_sub_transportInterp_le_two_mul`.
+  - Section 5.3: `abs_sub_transportInterp_le_two_mul`.
   - Section 6: `benchmarkInitData`,
     `upwindTransportDiff`, `naiveKineticStep`, `naiveHopfCole`.
 
 ## Formalization Notes
 
-- In `\label{eq:initFull}`, the source prints `\varphi_{ij}^{\ep,0}(x) = \varphi_\tin(x_i, v_j)`
+- In Equation (2.16), the source prints `\varphi_{ij}^{\ep,0}(x) = \varphi_\tin(x_i, v_j)`
   with a redundant `(x)` argument on the left-hand side; `fullInitPhi` omits `(x)`.
-- In `\label{eq:boundInitMu}`, the source writes `|\mu_{\tin} + \ep \ln(c^\ep_\Dv)| \le M`
+- In Equation (H1.b), the source writes `|\mu_{\tin} + \ep \ln(c^\ep_\Dv)| \le M`
   suppressing the spatial argument `x` (or grid index `i`); `SatisfiesInitBounds` and
   `SatisfiesDiscInitBounds` enforce the bound uniformly over all `x : ℝ` and `i : ℤ`.
-- In `\label{eq:InitDataNum}`, the source prints `\varphi_{\tin}(t, x, v)` with a stray `t`
+- In Equation (6.1), the source prints `\varphi_{\tin}(t, x, v)` with a stray `t`
   argument; `benchmarkInitData` depends only on `(x_star, v_star, x, v)`.
-- In `\label{eq:interpolation}`, the weights `\alpha_j` and `1 - \alpha_j` in
+- In Equation (2.13), the weights `\alpha_j` and `1 - \alpha_j` in
   `\alpha_j \varphi_{i_j, j} + (1 - \alpha_j) \varphi_{i_j - 1, j}` correspond to evaluating linear
   interpolation at `(i_j - (1 - \alpha_j))\Delta x` rather than `x_i - \Delta t\, v_j =
-  (i_j - \alpha_j)\Delta x`; we match `\label{eq:interpolation}` verbatim in `transportInterp`,
+  (i_j - \alpha_j)\Delta x`; we match Equation (2.13) verbatim in `transportInterp`,
   and since both points lie in `[x_{i_j - 1}, x_{i_j}]`, the Lipschitz error bound `≤ L Δx ≤ 2 L Δx`
   still holds unconditionally.
 -/

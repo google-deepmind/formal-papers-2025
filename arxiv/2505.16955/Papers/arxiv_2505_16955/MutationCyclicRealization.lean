@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roger Casals, Kenton Ke, "Boundedness
-   criteria for real quivers of rank 3", arXiv:2505.16955 (v1),
+   criteria for real quivers of rank 3", arXiv:2505.16955 (v3),
    https://arxiv.org/abs/2505.16955, DOI: https://doi.org/10.5802/alco.481. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ public import Papers.arxiv_2505_16955.GeometricModels
 
 Proves from first principles under standard Lean axioms the mutation-cyclic geometric realization
 classification cited at the beginning of Section 3 (`main.tex` lines 649--666) of
-`arXiv:2505.16955v1` (`[FT2017, Theorem 3.6]`):
+`arXiv:2505.16955v3` (`[FT2017, Theorem 3.6]`):
 
 - Every `hyperbolicPointQuiver a₀ a₁ a₂` is mutation-cyclic (`¬ IsMutationAcyclic`), because every
   vertex mutation acts by a hyperbolic $\pi$-rotation on `hyperboloid E` up to global sign flip.

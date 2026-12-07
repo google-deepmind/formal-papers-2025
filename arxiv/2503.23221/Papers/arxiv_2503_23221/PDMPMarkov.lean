@@ -42,7 +42,7 @@ in Capital Markets* (`arXiv:2503.23221v1`).
   regeneration at the first jump time `T_1`, and non-explosion `T_N → ∞` almost surely.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Function MeasureTheory ProbabilityTheory Set
 open scoped BigOperators ENNReal NNReal Topology
@@ -156,7 +156,7 @@ theorem markovChainLaw_map_shift {α : Type*} [MeasurableSpace α]
 
 /-- Affine state map `φ_r(r₀, ν, t, ρ) = (r + (1 - r) * r₀, ν, t, ρ)` transporting the zero-initial
 PDMP to initial record `r` (Lemma 1). -/
-def affineStateMap {K : Type*} (r : ℝ) (x : PDMPStepState K) : PDMPStepState K :=
+@[expose] def affineStateMap {K : Type*} (r : ℝ) (x : PDMPStepState K) : PDMPStepState K :=
   (r + (1 - r) * x.1, x.2.1, x.2.2.1, x.2.2.2)
 
 @[simp]
@@ -203,7 +203,7 @@ theorem pdmpPathLaw_map_affineState {K : Type*} [Fintype K] [DecidableEq K]
   simpa [hdirac] using hmap
 
 /-- Time-shift map `ψ_δ(r, ν, t, ρ) = (r, ν, t + δ, ρ)`. -/
-def timeShiftState {K : Type*} (δ : ℝ) (x : PDMPStepState K) : PDMPStepState K :=
+@[expose] def timeShiftState {K : Type*} (δ : ℝ) (x : PDMPStepState K) : PDMPStepState K :=
   (x.1, x.2.1, x.2.2.1 + δ, x.2.2.2)
 
 /-- Definitional unfolding of `timeShiftState`. -/
@@ -220,7 +220,7 @@ lemma measurable_timeShiftState {K : Type*} [MeasurableSpace K] (δ : ℝ) :
   fun_prop
 
 /-- Resetting the initial step's jump fraction coordinate `ρ₀ ↦ 0` along a trajectory. -/
-def dropInitFrac {K : Type*} (η : ℕ → PDMPStepState K) : ℕ → PDMPStepState K
+@[expose] def dropInitFrac {K : Type*} (η : ℕ → PDMPStepState K) : ℕ → PDMPStepState K
   | 0 => ((η 0).1, (η 0).2.1, (η 0).2.2.1, 0)
   | n + 1 => η (n + 1)
 
@@ -398,7 +398,7 @@ private lemma markovChainLaw_rezero_eq {K : Type*} [Fintype K] [DecidableEq K]
 
 /-- Re-zeroed shifted trajectory `(R_{n+1}, J_{n+1}, T_{n+1} - T_1, \rho_{n+1})_{n \ge 0}`
 with initial jump fraction reset to `0`. -/
-def rezeroTail {K : Type*} (ω : ℕ → PDMPStepState K) : ℕ → PDMPStepState K :=
+@[expose] def rezeroTail {K : Type*} (ω : ℕ → PDMPStepState K) : ℕ → PDMPStepState K :=
   dropInitFrac (fun n ↦ timeShiftState (-pdmpJumpTime ω 1) (ω (n + 1)))
 
 /-- Definitional unfolding of `rezeroTail`. -/

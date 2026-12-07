@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kai Lion, Liang Zhang, Bingcong Li, Niao
-   He, "PoLAR: Polar-Decomposed Low-Rank Adapter Representation", arXiv:2506.03133 (v1),
-   https://arxiv.org/abs/2506.03133v1. Original paper copyright (c) 2025 the author(s), licensed
+   He, "PoLAR: Polar-Decomposed Low-Rank Adapter Representation", arXiv:2506.03133 (v2),
+   https://arxiv.org/abs/2506.03133v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 /-!
 # Asymmetric RGD Dynamics, Alignment Ascent, and Non-Increasing Misalignment
 Appendix B.1–B.2, B.4, B.5 and `lem:increasing-alignment` of Lion–Zhang–Li–He
-(`arXiv:2506.03133v1`), in `namespace Papers.arxiv_2506_03133`. Errata: none (`0 ≤ η`;
+(`arXiv:2506.03133v2`), in `namespace Papers.arxiv_2506_03133`. Errata: none (`0 ≤ η`;
 `lemma.residual-psi` uses `n` for the proof's `2 r_A ≤ m` typo). -/
 
 public section

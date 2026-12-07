@@ -1,13 +1,15 @@
 # Nontrivial Solutions to a Cubic Identity and the Factorization of $n^2+n+1$
 
-Formalization in Lean 4 of Hajrudin Fejzić, *"Nontrivial Solutions to a Cubic Identity and the Factorization of $n^2+n+1$"* (`arXiv:2508.14937v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Hajrudin Fejzić, *"Nontrivial Solutions to a Cubic Identity and the Factorization of $n^2+n+1$"* (`arXiv:2508.14937v4`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Nontrivial Solutions to a Cubic Identity and the Factorization of $n^2+n+1$*
 - **Author(s)**: Hajrudin Fejzić
 - **Copyright**: Copyright © 2026 Hajrudin Fejzić (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.14937 (`arXiv:2508.14937v1`); arXiv math.GM (2026)
+- **Source**: https://arxiv.org/abs/2508.14937 (`arXiv:2508.14937v4`); arXiv math.GM (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -43,9 +45,9 @@ All theorems in this formalization are proved unconditionally under standard Lea
 
 ## Formalization Notes
 
-### Statement Notes and Errata for `arXiv:2508.14937v1`
+### Statement Notes and Errata for `arXiv:2508.14937v4`
 
-Formalization notes for Hajrudin Fejzić, *"Nontrivial Solutions to a Cubic Identity and the Factorization of $n^2+n+1$"*, `arXiv:2508.14937v1` (`mladen7.tex`).
+Formalization notes for Hajrudin Fejzić, *"Nontrivial Solutions to a Cubic Identity and the Factorization of $n^2+n+1$"*, `arXiv:2508.14937v4` (`mladen7.tex`).
 
 ### 1. Exclusion of the Trivial Solution $(k, x) = (0, n + 1)$ (`mladen7.tex`, Section 2 & Section 4)
 

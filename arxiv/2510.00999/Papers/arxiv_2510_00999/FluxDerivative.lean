@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Daniel Fadel, Henrique N. Sá Earp, Tomás S. R. Silva, "The exterior derivative and the mean value
-equality in \mathbb{R}^n", arXiv:2510.00999 (dated 2026-03-24), https://arxiv.org/abs/2510.00999.
+equality in \mathbb{R}^n", arXiv:2510.00999v3 (dated 2026-03-24), https://arxiv.org/abs/2510.00999.
 Original paper copyright (c) 2025-2026 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -36,11 +36,13 @@ and naturality of `fluxExtDeriv` under $C^1$ pullbacks.
 ## Source correspondence
 
 Corresponds to `sections/exterior-derivative.tex`:
-- Section 3.1: `coordWedgeForm`, `form_eq_sum_coordWedgeForm`,
+- Section 3.1 (Definition 9, lines 31–36): `coordWedgeForm`, `form_eq_sum_coordWedgeForm`,
   `differentiableAt_iff_basisFun`, `det_coordWedge_cons`, `extDeriv_eq_coord_sum`.
-- `\label{dfn: flux-integrable}`: `IsFluxIntegrableAt`.
-- `\label{dfn: flux}`: `HasFluxExtDerivAt`, `IsDerivableAt`, `fluxExtDeriv`.
-- `\label{thm: pullback_lemma}`: `hasFluxExtDerivAt_pullback`, `fluxExtDeriv_pullback`.
+- Definition 10 (`sections/exterior-derivative.tex:99–101`): `IsFluxIntegrableAt`.
+- Definition 11 (`sections/exterior-derivative.tex:166–181`): `HasFluxExtDerivAt`,
+  `IsDerivableAt`, `fluxExtDeriv`.
+- Lemma 13 (`sections/exterior-derivative.tex:300–302`): `hasFluxExtDerivAt_pullback`,
+  `fluxExtDeriv_pullback`.
 
 ## Formalization Notes
 

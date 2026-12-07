@@ -39,7 +39,12 @@ the large-sample limits of some Bayesian model evaluation statistics*) under sta
 
 ## Formalization Notes
 
-None.
+- Assumptions `AssumesB4` and `AssumesA4` require a proper compact subset `S ⊊ T` containing
+  `θ₀`, which is impossible when `T = {θ₀}` (`exists_ne_of_assumesB4`, `exists_ne_of_assumesA4`).
+  Accordingly, `assumesB4_of_assumesB4a`, `assumesA4_of_assumesB4a`, `assumesA4_of_concaveOn_log`,
+  and `assumesA4_of_isCompact` carry `∃ θ₁ ∈ T, θ₁ ≠ θ₀` (implicit in `main.tex` line 1482),
+  whereas `lem1_quasiconcave_limit`, `lem1_quasiconcave_tail`,
+  `thm2_generalised_posterior_consistency`, and `prop1_consistency_of_power_posterior` do not.
 -/
 
 public section
@@ -523,6 +528,32 @@ private lemma assumesB4_subtype_of_exists {Ω X : Type*} [MeasurableSpace Ω] [T
   refine (assumesB4_iff _ _ _ _).mpr ⟨S', hS'_comp, hθ₀_S, hS'_ne, ?_⟩
   filter_upwards [hae] with ω ⟨M, hM_lt, hM_ev⟩
   exact ⟨M, hM_lt, hM_ev.mono fun n hn θ hθ_not_S' ↦ hn θ ⟨θ.2, hθ_not_S'⟩⟩
+
+/-- `AssumesB4` requires a proper compact subset `S ⊊ Θ` containing `θ₀`, hence forces `Θ` to
+contain a point distinct from `θ₀`. -/
+theorem exists_ne_of_assumesB4 {Ω Θ : Type*} [MeasurableSpace Ω] [TopologicalSpace Θ]
+    {P : Measure Ω} {u : ℕ → Ω → Θ → ℝ} {u₀ : Θ → ℝ} {θ₀ : Θ}
+    (hB4 : AssumesB4 P u u₀ θ₀) : ∃ θ₁ : Θ, θ₁ ≠ θ₀ := by
+  obtain ⟨S, _, hθ₀_S, hS_ne, _⟩ := (assumesB4_iff _ _ _ _).mp hB4
+  have hne : (univ \ S).Nonempty := by
+    by_contra hemp
+    rw [not_nonempty_iff_eq_empty, sdiff_eq_empty] at hemp
+    exact hS_ne (univ_subset_iff.mp hemp)
+  obtain ⟨θ₁, _, hθ₁_not_S⟩ := hne
+  exact ⟨θ₁, fun heq ↦ hθ₁_not_S (heq ▸ hθ₀_S)⟩
+
+/-- `AssumesA4` requires a proper compact subset `S ⊊ T` containing `θ₀`, hence forces `T` to
+contain a point distinct from `θ₀`. -/
+theorem exists_ne_of_assumesA4 {Ω E Θ : Type*} [MeasurableSpace Ω] [TopologicalSpace Θ]
+    {P : Measure Ω} {T : Set Θ} {p : E → Θ → ℝ} {X : ℕ → Ω → E} {θ₀ : Θ}
+    (hA4 : AssumesA4 P T p X θ₀) : ∃ θ₁ ∈ T, θ₁ ≠ θ₀ := by
+  obtain ⟨S, _, hST, hθ₀_S, hS_ne, _⟩ := (assumesA4_iff _ _ _ _ _).mp hA4
+  have hne : (T \ S).Nonempty := by
+    by_contra hemp
+    rw [not_nonempty_iff_eq_empty, sdiff_eq_empty] at hemp
+    exact hS_ne (Subset.antisymm hST hemp)
+  obtain ⟨θ₁, hθ₁_T, hθ₁_not_S⟩ := hne
+  exact ⟨θ₁, hθ₁_T, fun heq ↦ hθ₁_not_S (heq ▸ hθ₀_S)⟩
 
 section VerifyTailAssumptions
 

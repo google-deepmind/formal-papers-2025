@@ -1,16 +1,18 @@
 # Local Feature Filtering for Scalable and Well-Conditioned Domain-Decomposed Random Feature Methods
 
-Lean 4 formalization of `arXiv:2506.17626v1` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or megatheorems. All paper-specific declarations reside inside `namespace Papers.arxiv_2506_17626` and are exported via `Papers/arxiv_2506_17626.lean`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2506.17626v2` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or megatheorems. All paper-specific declarations reside inside `namespace Papers.arxiv_2506_17626` and are exported via `Papers/arxiv_2506_17626.lean`.
 
 ## Formalization Notes
 
-The notes below record mathematical discrepancies encountered while formalizing `arXiv:2506.17626v1` (*Local Feature Filtering for Scalable and Well-Conditioned Domain-Decomposed Random Feature Methods*, Jan Willem van Beek, Victorita Dolean, and Ben Moseley), together with the corresponding machine-checked counterexamples and amended statements in `namespace Papers.arxiv_2506_17626`.
+The notes below record mathematical discrepancies encountered while formalizing `arXiv:2506.17626v2` (*Local Feature Filtering for Scalable and Well-Conditioned Domain-Decomposed Random Feature Methods*, Jan Willem van Beek, Victorita Dolean, and Ben Moseley), together with the corresponding machine-checked counterexamples and amended statements in `namespace Papers.arxiv_2506_17626`.
 
 ---
 
 ### 1. Block-Row Indexing of Eq. (8) vs. Adjacent Interaction Matrix $\mathbf{A}_j$ (§3.4, lines 610–657, line 710, and Appendix A.2, line 1252)
 
-- **Source version & location**: `arXiv:2506.17626v1`, `preprint_CMAME.tex`, §3.4, Eq. (8) (lines 610–618), display at line 644, **Theorem 3.2** (lines 646–657), line 710, and Appendix A.2 line 1252.
+- **Source version & location**: `arXiv:2506.17626v2`, `preprint_CMAME.tex`, §3.4, Eq. (8) (lines 610–618), display at line 644, **Theorem 3.2** (lines 646–657), line 710, and Appendix A.2 line 1252.
 - **Statement in source**: Lines 600–604 introduce $J$ overlapping subdomains with interior blocks $\mathbf{Q}_{j,j} \in \mathbb{R}^{k_j \times K}$ and adjacent overlap blocks $\mathbf{Q}_{j,j+1}, \mathbf{Q}_{j+1,j} \in \mathbb{R}^{\ell_j \times K}$ (a $(2J-1)$-block-row partition of height $\sum_{j=1}^J k_j + \sum_{j=1}^{J-1} \ell_j$), whereas Eq. (8) (lines 610–618) displays a $J$-block-row lower-bidiagonal matrix
   \[
   \mathbf{Q} = \begin{bmatrix}
@@ -32,7 +34,7 @@ The notes below record mathematical discrepancies encountered while formalizing 
 
 ### 2. First Moment vs. Root-Mean-Square of Frobenius Norm for Haar Submatrices (Appendix A.1 Remark, line 1217)
 
-- **Source version & location**: `arXiv:2506.17626v1`, `preprint_CMAME.tex`, Appendix A.1 Remark (lines 1216–1222, specifically line 1217).
+- **Source version & location**: `arXiv:2506.17626v2`, `preprint_CMAME.tex`, Appendix A.1 Remark (lines 1216–1222, specifically line 1217).
 - **Statement in source**: For an $\ell \times K$ block $\mathcal{P}_1$ of a Haar-distributed random orthogonal matrix $\mathcal{P} \in \mathcal{O}_n(\mathbb{R})$, line 1217 writes
   \[
   \mathbb{E}\|\mathcal{P}_1\|_{\mathrm{F}} = \mathbb{E}\|\mathcal{Q}_1\|_{\mathrm{F}} = \sqrt{\frac{K\ell}{n}}.
@@ -48,7 +50,7 @@ The notes below record mathematical discrepancies encountered while formalizing 
 
 ### 3. Hard-Constraint Multiplier and Initial Profile in the $(2+1)\mathrm{D}$ Acoustic Wave Problem (§4.1.3, lines 788–805)
 
-- **Source version & location**: `arXiv:2506.17626v1`, `preprint_CMAME.tex`, Section 4.1.3, Eq. (16) (lines 788–795), and the *Hard boundary constraints* display (Eqs. (17)–(18)) and prose (lines 800–805).
+- **Source version & location**: `arXiv:2506.17626v2`, `preprint_CMAME.tex`, Section 4.1.3, Eq. (16) (lines 788–795), and the *Hard boundary constraints* display (Eqs. (17)–(18)) and prose (lines 800–805).
 - **Statement in source**: Eq. (16) poses the acoustic wave equation on $\Omega = [-1, 1]^2 \times [0, 1]$ with spatial Dirichlet condition $u = 0$ on $\partial\Omega_{\mathbf{x}} \times [0, 1]$, initial profile $u(\mathbf{x}, 0) = e^{-\frac{1}{2}(\|\mathbf{x} - \boldsymbol{\mu}\|/\lambda)^2}$, and $\partial_t u(\mathbf{x}, 0) = 0$ (with $c = 1$ and $\boldsymbol{\mu} = (0, 0)$). Lines 801–805 introduce the ansatz
   \[
   \tilde{u}(x_1, x_2, t, \mathbf{a}) = \tanh(x_1/d)\tanh((1-x_1)/d)\tanh(x_2/d)\tanh((1-x_2)/d) \Bigl( e^{-\frac{1}{2}\left((0.6\,t/\tau)^2 + \|\mathbf{x}-\boldsymbol{\mu}\|/\lambda\right)^2} + \tanh^2(t/\tau)\hat{u}(x_1, x_2, t, \mathbf{a}) \Bigr)
@@ -64,7 +66,7 @@ The notes below record mathematical discrepancies encountered while formalizing 
 - **Title**: *Local Feature Filtering for Scalable and Well-Conditioned Domain-Decomposed Random Feature Methods*
 - **Author(s)**: Jan Willem van Beek, Victorita Dolean, Ben Moseley
 - **Copyright**: Copyright © 2025 Jan Willem van Beek, Victorita Dolean, Ben Moseley (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.17626 (`arXiv:2506.17626v1`); arXiv math.NA (2025)
+- **Source**: https://arxiv.org/abs/2506.17626 (`arXiv:2506.17626v2`); arXiv math.NA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -81,7 +83,7 @@ The notes below record mathematical discrepancies encountered while formalizing 
 
 ## Module Layout & Source Correspondence
 
-| Module | Paper Sections (`arXiv:2506.17626v1`) | Key Declarations (`namespace Papers.arxiv_2506_17626`) |
+| Module | Paper Sections (`arXiv:2506.17626v2`) | Key Declarations (`namespace Papers.arxiv_2506_17626`) |
 |:--- |:--- |:--- |
 | `ProblemSetup.lean` | §§2.1–2.3, §§4.1.1–4.1.2 | `elmAnsatz`, `fcnDepthH`, `elmLoss`, `globalSystemMatrix`, `elmLoss_eq_global_ls`, `isLeastSquaresSol_iff_elmLoss_min`, `colBlockRestrict`, `rowSubsetRestrict`, `localSubdomainMatrix`, `domainDecomp_eq`, `localGramBlock_domainDecomp`, `asNormalPrecondInv_eq_additiveSchwarzPrecondInv`, `rankCondNumber_normalEq`, `l2CondNumber_normalEq`, `IsSigmaRRQR`, `exists_sigmaRRQR`, `harmonicOscillator_exact_sol`, `multiscaleLaplacian_pde`, `normalizeWindowFunctions`, `domainDecomp_elm_nonvacuity_witness` |
 | `Preconditioner.lean` | §§3.1–3.3 (Alg. 1, Prop. 3.1, Alg. 2) | `rrqrRetainedMatrix`, `rrqrRetainedQ`, `rrqrRetainedMatrix_eq_mul`, `rrqr_truncation_l2_opNorm_le`, `filteredColRestrict`, `globalFilteredMatrix`, `filteredPrecond`, `filteredPrecondInv`, `filteredPrecondInv_backSubstitution`, `globalPreconditionedMatrix`, `globalFilteredMatrix_mul_precondInv`, `isLeastSquaresSol_preconditioned_iff`, `zeroExtendFilteredLp`, `mulVec_zeroExtendFiltered_eq`, `isLeastSquaresSol_zeroExtendFilteredLp_of_r22_eq_zero`, `globalPreconditionedMatrix_submatrix_uniformSigmaEquiv`, `rrqr_preconditioner_nonvacuity_witness` |
@@ -95,4 +97,4 @@ The notes below record mathematical discrepancies encountered while formalizing 
 - **Additive Schwarz transpose placement (§2.2, line 400)**: With subdomain column restrictions $\mathbf{W}_j \in \mathbb{R}^{K \times JK}$ (`colBlockRestrict`, line 365) and local Gram blocks $\mathbf{A}_j = \mathbf{W}_j \mathbf{A} \mathbf{W}_j^\top \in \mathbb{R}^{K \times K}$ (line 395), `asNormalPrecondInv` writes the global $JK \times JK$ preconditioner inverse in conformable form $\sum_{j=1}^J \mathbf{W}_j^\top \mathbf{A}_j^{-1} \mathbf{W}_j$, matching `Matrix.additiveSchwarzPrecondInv` (`asNormalPrecondInv_eq_additiveSchwarzPrecondInv`).
 - **Raised-cosine window parenthesization and local cutoff (§4.2, Eq. (20), line 830)**: Line 830 prints $\prod_{i=1}^d [1+\cos(\pi(x_i-\mu_{j_i}/\sigma_{j_i})]^2$ with an unclosed parenthesis and implicit truncation outside the subdomain box $\Omega_{\mathbf{j}}$ (lines 343 and 827). `cosineWindow1D` and `cosineWindowND` parenthesize the normalized offset as $\pi (x_i - \mu_{j_i}) / \sigma_{j_i}$ and truncate to $0$ for $|x_i - \mu_{j_i}| > \sigma_{j_i}$, matching smoothly at $|x_i - \mu_{j_i}| = \sigma_{j_i}$ (`cosineWindow1D_eq_zero_of_le_abs`), vanishing outside `subdomainBox` (`cosineWindowND_eq_zero_of_notMem_subdomainBox`), and forming a strictly well-defined partition of unity across $\prod_{i=1}^d [a_i, b_i]$ whenever $\delta > 1$ (`subdomain_cosineWindow_partition_of_unity`).
 - **Probabilistic conditioning estimate (Appendix A.2, lines 1273–1280)**: Since $\kappa(\mathbf{Q})$ can diverge on the tail event where $2 \max_j \|\mathbf{A}_j\|_2 \ge 1$, the heuristic display $\mathbb{E}[\kappa(\mathbf{Q})] \lesssim \sqrt{(1 + 2\varepsilon_{\ell,K,n}^2)/(1 - 2\varepsilon_{\ell,K,n}^2)}$ in Appendix A.2 is formalized rigorously via the expectation bound $\mathbb{E}\|\mathbf{A}_j\|_2 \le \varepsilon_{\ell,K,n}^2$ (`expected_adjInteraction_haarInteriorOverlapBlocks_le`) combined with Markov/union-bound high-probability tail guarantees (`prob_good_overlapCondBound_ge`, `prob_haarInteriorOverlap_condBound`) and the exact two-sided small-overlap Taylor bracket (`overlapCondFormula_taylor_bounds`). Moreover, `two_mul_sq_lt_half_of_two_mul_lt_one` records that line 1279's condition $2\varepsilon_{\ell,K,n} < 1$ implies $2\varepsilon_{\ell,K,n}^2 < 1/2 < 1$, ensuring positivity of the denominator $1 - 2\varepsilon_{\ell,K,n}^2$.
-- **Formalization notes**: Three mathematical discrepancies in `arXiv:2506.17626v1` (the interaction-block indexing in Eq. (8) vs. $\mathbf{A}_j$ in §3.4/A.2, the equality vs. Jensen inequality for $\mathbb{E}\|\mathcal{P}_1\|_{\mathrm{F}}$ at line 1217, and the boundary/initial-value behavior of the literal $(2+1)\mathrm{D}$ wave hard-constraint ansatz at lines 801–805) are documented with machine-checked counterexamples in `## Formalization Notes`.
+- **Formalization notes**: Three mathematical discrepancies in `arXiv:2506.17626v2` (the interaction-block indexing in Eq. (8) vs. $\mathbf{A}_j$ in §3.4/A.2, the equality vs. Jensen inequality for $\mathbb{E}\|\mathcal{P}_1\|_{\mathrm{F}}$ at line 1217, and the boundary/initial-value behavior of the literal $(2+1)\mathrm{D}$ wave hard-constraint ansatz at lines 801–805) are documented with machine-checked counterexamples in `## Formalization Notes`.

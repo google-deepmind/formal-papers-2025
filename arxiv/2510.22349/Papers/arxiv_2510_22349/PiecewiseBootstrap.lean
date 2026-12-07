@@ -18,43 +18,45 @@ import TauCeti.MeasureTheory.Integral.Exp.Decay
 /-!
 # Section 3 (Part VI): Regularity Bootstrap and Quasi-Solution Existence
 
-Formalization of the regularity bootstrap (`\label{smooth1}`) and existence results
-(`\label{cor:existence_Gamma}`, `\label{the main3}`, `\label{lem:main3}`) from Section 3
+Formalization of the regularity bootstrap (Theorem 3.15) and existence results
+(Corollary 3.16, Lemma 3.17, Lemma 3.18) from Section 3
 (*Main Results*, lines 1550–1707) of Barker, Dong, Luong, and Toan, "Traveling waves in
 nonclassical diffusion equations" (`arXiv:2510.22349`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2510.22349».F_op_memBCk_three`,
-  `Papers.«arxiv-2510.22349».F_op_mem_gamma`,
-  `Papers.«arxiv-2510.22349».F_op_mem_w2Infty`,
-  `Papers.«arxiv-2510.22349».F_op_iter2_w3Infty`,
-  `Papers.«arxiv-2510.22349».F_op_iter3_memBCk_three`,
-  `Papers.«arxiv-2510.22349».isUpperSolution_F_op_iter3`,
-  `Papers.«arxiv-2510.22349».isLowerSolution_F_op_iter3`.
-* `Papers.«arxiv-2510.22349».exists_travelingWave_between_quasi_upper_lower`,
-  `Papers.«arxiv-2510.22349».exists_travelingWave_of_quasiLowerSolution_limit_pos`.
+* `Papers.arxiv_2510_22349.F_op_memBCk_three`,
+  `Papers.arxiv_2510_22349.F_op_mem_gamma`,
+  `Papers.arxiv_2510_22349.F_op_mem_w2Infty`,
+  `Papers.arxiv_2510_22349.F_op_iter`,
+  `Papers.arxiv_2510_22349.F_op_iter_zero`,
+  `Papers.arxiv_2510_22349.F_op_iter_succ`,
+  `Papers.arxiv_2510_22349.F_op_iter2_w3Infty`,
+  `Papers.arxiv_2510_22349.F_op_iter3_memBCk_three`,
+  `Papers.arxiv_2510_22349.isUpperSolution_F_op_iter3`,
+  `Papers.arxiv_2510_22349.isLowerSolution_F_op_iter3`.
+* `Papers.arxiv_2510_22349.exists_travelingWave_between_quasi_upper_lower`,
+  `Papers.arxiv_2510_22349.exists_travelingWave_of_quasiLowerSolution_limit_pos`.
 
 ## Source correspondence
 
 * Section 3 (*Main Results*, lines 1550–1707),
   `Traveling_waves_in_nonclassical_diffusion_equations.tex`:
-  * Theorem `\label{smooth1}` (lines 1550–1654): `F_op_memBCk_three`, `F_op_mem_gamma`,
+  * Theorem 3.15 (lines 1550–1654): `F_op_memBCk_three`, `F_op_mem_gamma`,
     `F_op_mem_w2Infty`, `F_op_iter2_w3Infty`, `F_op_iter3_memBCk_three`,
     `isUpperSolution_F_op_iter3`, `isLowerSolution_F_op_iter3`.
-  * Corollary `\label{cor:existence_Gamma}` (lines 1658–1668):
+  * Corollary 3.16 (lines 1658–1668):
     `exists_travelingWave_between_quasi_upper_lower`.
-  * Lemmas `\label{the main3}` and `\label{lem:main3}` (lines 1675–1707):
+  * Lemmas 3.17 and 3.18 (lines 1675–1707):
     `exists_travelingWave_of_quasiLowerSolution_limit_pos`.
 
 ## Formalization notes
 
-* Theorems/lemmas at lines 1550–1707 (`\label{smooth1}`, `\label{cor:existence_Gamma}`,
-  `\label{the main3}`, `\label{lem:main3}`) require `BC^1` quasi upper/lower solutions with
+* Theorems/lemmas at lines 1550–1707 (Theorem 3.15, Corollary 3.16,
+  Lemma 3.17, Lemma 3.18) require `BC^1` quasi upper/lower solutions with
   compatible second-derivative jump signs (`ϕ''(t_i^+) ≤ ϕ''(t_i^-)` / `ϕ''(t_i^-) ≤ ϕ''(t_i^+)`)
   rather than merely `C^0` cornered supersolutions/subsolutions (`README.md#formalization-notes`
-  §4.2), and
-  `\label{the main3}` also requires `(C3)` and corrects the `\le \phi \le` typo at line 1679.
+  §4.2), and Lemma 3.17 also requires `(C3)` and corrects the `\le \phi \le` typo at line 1679.
 -/
 
 public section
@@ -66,7 +68,7 @@ namespace Papers.arxiv_2510_22349
 open Filter MeasureTheory Set TopologicalSpace
 open scoped BoundedContinuousFunction ContDiff ENNReal Interval Topology
 
-/-! ### 3. Regularity bootstrap and iteration (`\label{smooth1}`) -/
+/-! ### 3. Regularity bootstrap and iteration (Theorem 3.15) -/
 
 section RegularityBootstrap
 
@@ -146,7 +148,7 @@ theorem F_op_memBCk_three {c D β : ℝ} (hc : 0 < c) (hD : 0 < D) (hβ : 0 < β
   · obtain ⟨C, hC⟩ := hu.2.2.2.1.2; exact ⟨C, by rintro _ ⟨t, rfl⟩; simpa using hC t⟩
   · obtain ⟨C, hC⟩ := hu.2.2.2.2.2; exact ⟨C, by rintro _ ⟨t, rfl⟩; simpa using hC t⟩
 
-/-- Theorem `\label{smooth1}`(1): for any continuous `ϕ` with `0 ≤ ϕ ≤ K`, `F_op ... ϕ`
+/-- Theorem 3.15(1): for any continuous `ϕ` with `0 ≤ ϕ ≤ K`, `F_op ... ϕ`
 represents an element of `W^{2,∞}(ℝ)`. -/
 theorem F_op_mem_w2Infty {c D β : ℝ} (hc : 0 < c) (hD : 0 < D) (hβ : 0 < β) {τ : ℝ} (hτ : 0 ≤ τ)
     {K : ℝ} {f : HistorySpace τ → ℝ} (hC3 : CondC3 c hc hτ K β f) {ϕ : ℝ → ℝ} (hϕ : Continuous ϕ)
@@ -182,7 +184,7 @@ private lemma diffOp_F_op_eq {c D β : ℝ} (hc : 0 < c) (hD : 0 < D) (hβ : 0 <
     change -(g ξ) = _; rw [(Classical.choose_spec hC3.1).1 ⟨ψ_bc, hbound⟩ ξ]; rfl
   rw [hgξ] at hLξ; rw [H_op_apply]; linear_combination hLξ
 
-/-- Theorem `\label{smooth1}` (invariance of `Γ`): under `(C1)`–`(C3)` and three distinct real
+/-- Theorem 3.15 (invariance of `Γ`): under `(C1)`–`(C3)` and three distinct real
 roots `λ₁ < λ₂ < 0 < λ₃` of `charPoly c D β`, `F_op` maps `Gamma K` into `Gamma K`. -/
 theorem F_op_mem_gamma {c D β : ℝ} (hc : 0 < c) (hD : 0 < D) (hβ : 0 < β) {τ : ℝ} (hτ : 0 ≤ τ)
     {K : ℝ} {f : HistorySpace τ → ℝ} (hC1 : CondC1 hτ K f) (hC2 : CondC2 c hc hτ K β f)
@@ -273,7 +275,45 @@ noncomputable def F_op_iter {c D β : ℝ} (hc : 0 < c) (hD : 0 < D) (hβ : 0 < 
   Subtype.val (F_op_iter_pair ⟨c, D, β, hc, hD, hβ, τ, hτ, K, f, hC1, hC2, hC3,
     lam₁, lam₂, lam₃, h₁₂, h₂₀, h₀₃, hr₁, hr₂, hr₃⟩ n ⟨ϕ, hϕ, hbound⟩)
 
-/-- Theorem `\label{smooth1}`(2): `F^2(ϕ)` represents an element of `W^{3,∞}(ℝ)`. -/
+/-- The `0`-th iterate of `F_op` is `ϕ`. -/
+@[simp]
+theorem F_op_iter_zero {c D β : ℝ} (hc : 0 < c) (hD : 0 < D) (hβ : 0 < β) {τ : ℝ} (hτ : 0 ≤ τ)
+    {K : ℝ} {f : HistorySpace τ → ℝ} (hC1 : CondC1 hτ K f) (hC2 : CondC2 c hc hτ K β f)
+    (hC3 : CondC3 c hc hτ K β f) {lam₁ lam₂ lam₃ : ℝ} (h₁₂ : lam₁ < lam₂) (h₂₀ : lam₂ < 0)
+    (h₀₃ : 0 < lam₃) (hr₁ : charPoly c D β (lam₁ : ℂ) = 0) (hr₂ : charPoly c D β (lam₂ : ℂ) = 0)
+    (hr₃ : charPoly c D β (lam₃ : ℂ) = 0)
+    (ϕ : ℝ → ℝ) (hϕ : Continuous ϕ) (hbound : ∀ t : ℝ, 0 ≤ ϕ t ∧ ϕ t ≤ K) :
+    F_op_iter hc hD hβ hτ hC1 hC2 hC3 h₁₂ h₂₀ h₀₃ hr₁ hr₂ hr₃ 0 ϕ hϕ hbound = ϕ := by
+  rfl
+
+/-- Each iterate `F^n(ϕ)` is continuous and takes values in `[0, K]`. -/
+theorem F_op_iter_mem_bounds {c D β : ℝ} (hc : 0 < c) (hD : 0 < D) (hβ : 0 < β) {τ : ℝ}
+    (hτ : 0 ≤ τ) {K : ℝ} {f : HistorySpace τ → ℝ} (hC1 : CondC1 hτ K f)
+    (hC2 : CondC2 c hc hτ K β f) (hC3 : CondC3 c hc hτ K β f) {lam₁ lam₂ lam₃ : ℝ}
+    (h₁₂ : lam₁ < lam₂) (h₂₀ : lam₂ < 0) (h₀₃ : 0 < lam₃) (hr₁ : charPoly c D β (lam₁ : ℂ) = 0)
+    (hr₂ : charPoly c D β (lam₂ : ℂ) = 0) (hr₃ : charPoly c D β (lam₃ : ℂ) = 0) (n : ℕ)
+    (ϕ : ℝ → ℝ) (hϕ : Continuous ϕ) (hbound : ∀ t : ℝ, 0 ≤ ϕ t ∧ ϕ t ≤ K) :
+    Continuous (F_op_iter hc hD hβ hτ hC1 hC2 hC3 h₁₂ h₂₀ h₀₃ hr₁ hr₂ hr₃ n ϕ hϕ hbound) ∧
+      ∀ t : ℝ, 0 ≤ F_op_iter hc hD hβ hτ hC1 hC2 hC3 h₁₂ h₂₀ h₀₃ hr₁ hr₂ hr₃ n ϕ hϕ hbound t ∧
+        F_op_iter hc hD hβ hτ hC1 hC2 hC3 h₁₂ h₂₀ h₀₃ hr₁ hr₂ hr₃ n ϕ hϕ hbound t ≤ K := by
+  exact (F_op_iter_pair ⟨c, D, β, hc, hD, hβ, τ, hτ, K, f, hC1, hC2, hC3,
+    lam₁, lam₂, lam₃, h₁₂, h₂₀, h₀₃, hr₁, hr₂, hr₃⟩ n ⟨ϕ, hϕ, hbound⟩).2
+
+/-- Recursive step for `F_op_iter`: `F^{n+1}(ϕ) = F(F^n(ϕ))`. -/
+theorem F_op_iter_succ {c D β : ℝ} (hc : 0 < c) (hD : 0 < D) (hβ : 0 < β) {τ : ℝ} (hτ : 0 ≤ τ)
+    {K : ℝ} {f : HistorySpace τ → ℝ} (hC1 : CondC1 hτ K f) (hC2 : CondC2 c hc hτ K β f)
+    (hC3 : CondC3 c hc hτ K β f) {lam₁ lam₂ lam₃ : ℝ} (h₁₂ : lam₁ < lam₂) (h₂₀ : lam₂ < 0)
+    (h₀₃ : 0 < lam₃) (hr₁ : charPoly c D β (lam₁ : ℂ) = 0) (hr₂ : charPoly c D β (lam₂ : ℂ) = 0)
+    (hr₃ : charPoly c D β (lam₃ : ℂ) = 0) (n : ℕ)
+    (ϕ : ℝ → ℝ) (hϕ : Continuous ϕ) (hbound : ∀ t : ℝ, 0 ≤ ϕ t ∧ ϕ t ≤ K) :
+    F_op_iter hc hD hβ hτ hC1 hC2 hC3 h₁₂ h₂₀ h₀₃ hr₁ hr₂ hr₃ (n + 1) ϕ hϕ hbound =
+      F_op c D β hc hD hβ hτ K f hC3
+        (F_op_iter hc hD hβ hτ hC1 hC2 hC3 h₁₂ h₂₀ h₀₃ hr₁ hr₂ hr₃ n ϕ hϕ hbound)
+        (F_op_iter_mem_bounds hc hD hβ hτ hC1 hC2 hC3 h₁₂ h₂₀ h₀₃ hr₁ hr₂ hr₃ n ϕ hϕ hbound).1
+        (F_op_iter_mem_bounds hc hD hβ hτ hC1 hC2 hC3 h₁₂ h₂₀ h₀₃ hr₁ hr₂ hr₃ n ϕ hϕ hbound).2 := by
+  rfl
+
+/-- Theorem 3.15(2): `F^2(ϕ)` represents an element of `W^{3,∞}(ℝ)`. -/
 theorem F_op_iter2_w3Infty {c D β : ℝ} (hc : 0 < c) (hD : 0 < D) (hβ : 0 < β) {τ : ℝ} (hτ : 0 ≤ τ)
     {K : ℝ} {f : HistorySpace τ → ℝ} (hC1 : CondC1 hτ K f) (hC2 : CondC2 c hc hτ K β f)
     (hC3 : CondC3 c hc hτ K β f) {lam₁ lam₂ lam₃ : ℝ} (h₁₂ : lam₁ < lam₂) (h₂₀ : lam₂ < 0)
@@ -285,7 +325,7 @@ theorem F_op_iter2_w3Infty {c D β : ℝ} (hc : 0 < c) (hD : 0 < D) (hβ : 0 < �
         F_op_iter hc hD hβ hτ hC1 hC2 hC3 h₁₂ h₂₀ h₀₃ hr₁ hr₂ hr₃ 2 ϕ hϕ hbound :=
   MemBCk.exists_wkp_value_ae_eq 3 (F_op_memBCk_three hc hD hβ hτ hC3 _ _)
 
-/-- Theorem `\label{smooth1}`(3): `F^3(ϕ)` belongs to `BC^3(ℝ, ℝ)`. -/
+/-- Theorem 3.15(3): `F^3(ϕ)` belongs to `BC^3(ℝ, ℝ)`. -/
 theorem F_op_iter3_memBCk_three {c D β : ℝ} (hc : 0 < c) (hD : 0 < D) (hβ : 0 < β) {τ : ℝ}
     (hτ : 0 ≤ τ) {K : ℝ} {f : HistorySpace τ → ℝ} (hC1 : CondC1 hτ K f)
     (hC2 : CondC2 c hc hτ K β f) (hC3 : CondC3 c hc hτ K β f) {lam₁ lam₂ lam₃ : ℝ}
@@ -481,7 +521,7 @@ private lemma quasi_pair_sandwich (P : OpParams) {overline_ϕ underline_ϕ : ℝ
     hunder_le, hover_ge, fun t ↦ ⟨(hle t).1.trans (hunder_le t), F_op_iter3_le_F_op_iter3 P
       s₂.h1.1.continuous hover.1 hunder_bd (mem_gamma_bounds hover) (fun s ↦ (hle s).2) t⟩⟩
 
-/-- Corollary `\label{cor:existence_Gamma}`: under `(C1)`–`(C3)` and three distinct real roots
+/-- Corollary 3.16: under `(C1)`–`(C3)` and three distinct real roots
 `λ₁ < λ₂ < 0 < λ₃` of `charPoly c D β`, if `overline_ϕ, underline_ϕ ∈ Γ` are ordered piecewise
 `C^3` quasi upper and lower solutions with `0 ≤ underline_ϕ t ≤ overline_ϕ t` and appropriate
 second-derivative jump signs at their corners, then there exists a monotone traveling-wave
@@ -534,7 +574,7 @@ theorem exists_travelingWave_between_quasi_upper_lower {c D β : ℝ} (hc : 0 < 
   exact ⟨ϕ, hmem, hgam, hode, fun t ↦
     ⟨(hunder_le t).trans (hbtw t).1, (hbtw t).2.trans (hover_ge t)⟩⟩
 
-/-- Lemmas `\label{the main3}` and `\label{lem:main3}`: under `(C1)`–`(C3)` and three distinct real
+/-- Lemmas 3.17 and 3.18: under `(C1)`–`(C3)` and three distinct real
 roots `λ₁ < λ₂ < 0 < λ₃` of `charPoly c D β`, if `overline_ϕ ∈ Γ` is a piecewise `C^3` quasi
 upper solution and `underline_ϕ ∈ BC^1(ℝ, [0, K])` is a piecewise `C^3` quasi lower solution (not
 necessarily in `Γ`) satisfying `0 ≤ underline_ϕ t ≤ overline_ϕ t` and

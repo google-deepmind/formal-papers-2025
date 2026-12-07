@@ -1,5 +1,7 @@
 # ICS for Complex Data with Application to Outlier Detection for Density Data (`arXiv:2505.19403v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical framework, coordinate-free Invariant Coordinate Selection (ICS) theory, weighted covariance scatter operators, Bayes Hilbert spaces, compositional/functional/distributional reductions, and ICS outlier distances from `arXiv:2505.19403v1`.
 
 ## Source & Attribution

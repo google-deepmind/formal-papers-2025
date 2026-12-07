@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Angelos Gkekas, Nikos A. Mitsiou, Ioannis
    Souldatos, George K. Karagiannidis, "On the Computability of Finding Capacity-Achieving
-   Codes", arXiv:2511.01414 (v1), https://arxiv.org/abs/2511.01414v1. Original paper copyright (c)
+   Codes", arXiv:2511.01414 (v2), https://arxiv.org/abs/2511.01414v2. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Computability.TuringMachine.ToPartrec
 This module defines the `TextbookTM` output codec transducer `outputTM` and establishes its
 binary-decrement and base-2503 ripple-carry increment simulation lemmas for Section III.B of
 Gkekas, Mitsiou, Souldatos, and Karagiannidis, *On the Computability of Finding Capacity-Achieving
-Codes* (`arXiv:2511.01414v1`), under standard Lean axioms
+Codes* (`arXiv:2511.01414v2`), under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Output word and base-2503 arithmetic (`coreOutputWord`, `digitsList`)**: represents the
@@ -42,7 +42,7 @@ Codes* (`arXiv:2511.01414v1`), under standard Lean axioms
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.01414v1`), Section III.B:
+From `main.tex` (`arXiv:2511.01414v2`), Section III.B:
 - Output codec transducer infrastructure supporting the completeness direction
   $R_\mu \subseteq R(\mathbb{N})$ (`outputTM`, `outputTM_dec_to_digits`, `outputTM_inc_digits`,
   `outputTM_return_to_bits`).

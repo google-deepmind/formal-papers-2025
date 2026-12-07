@@ -3,8 +3,8 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Gurninder Singh Sandhu and Nadeem Ur Rehman,
-"On derivations and semiprime ideal of rings", arXiv:2502.17965v2 (2025-11-26),
-https://arxiv.org/abs/2502.17965v2. Original paper copyright (c) 2025 Gurninder Singh Sandhu and
+"On derivations and semiprime ideal of rings", arXiv:2502.17965v3 (2025-11-26),
+https://arxiv.org/abs/2502.17965v3. Original paper copyright (c) 2025 Gurninder Singh Sandhu and
 Nadeem Ur Rehman, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ import Mathlib.Algebra.Field.Rat
 
 This module formalizes the semiprime, prime, and prime-ideal corollaries deduced from the
 semiprime-ideal Vukman commuting derivation theorem in Section 2 of Sandhu and Rehman
-(`arXiv:2502.17965v2`, 2025-11-26), together with a characteristic-$0$ sharpness witness on
+(`arXiv:2502.17965v3`, 2025-11-26), together with a characteristic-$0$ sharpness witness on
 $\mathbb{Q} \times M_2(\mathbb{Q})$.
 
 Starting from `Papers.arxiv_2502_17965.isIdealCommutingOn_of_forall_lie_lie_mem'` and the
@@ -63,14 +63,14 @@ prime-ideal dichotomy and semiprime centrality results in
 
 ## Source correspondence
 
-- `arXiv:2502.17965v2`, Corollary 2.2 (`arXiv.tex`, lines 194--196):
+- `arXiv:2502.17965v3`, Corollary 2.2 (`arXiv.tex`, lines 194--196):
   `Papers.arxiv_2502_17965.isCommutingOn_and_apply_mem_center_of_lie_isCommutingOn`,
   `Papers.arxiv_2502_17965.isCommutingOn_and_apply_mem_center_of_lie_isCommutingOn_univ`,
   `Papers.arxiv_2502_17965.exists_lie_isCommutingOn_ideal_not_apply_mem_center`.
-- `arXiv:2502.17965v2`, Corollary 2.3 (`arXiv.tex`, lines 216--218):
+- `arXiv:2502.17965v3`, Corollary 2.3 (`arXiv.tex`, lines 216--218):
   `Papers.arxiv_2502_17965.eq_zero_of_lie_isCommutingOn_univ`,
   `Papers.arxiv_2502_17965.eq_zero_of_lie_isCommutingOn_univ_nonUnital`.
-- `arXiv:2502.17965v2`, Corollary 2.4 (`arXiv.tex`, lines 224--229):
+- `arXiv:2502.17965v3`, Corollary 2.4 (`arXiv.tex`, lines 224--229):
   `Papers.arxiv_2502_17965.forall_apply_mem_or_mul_comm_quotient_of_forall_lie_lie_mem`,
   `Papers.arxiv_2502_17965.forall_apply_mem_or_mul_comm_quotient_of_forall_lie_lie_mem_nonUnital`.
 

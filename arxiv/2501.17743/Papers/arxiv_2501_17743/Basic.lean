@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elisa Continelli, "A note on the
-   Cucker-Smale model with time delay and communication failures", arXiv:2501.17743v1,
+   Cucker-Smale model with time delay and communication failures", arXiv:2501.17743v2,
    https://arxiv.org/abs/2501.17743, DOI: https://doi.org/10.1007/s40574-025-00495-2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -64,7 +64,7 @@ pointwise or distributed delays and intermittent communication weights.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2501.17743v1`):
+* `main.tex` (`arXiv:2501.17743v2`):
   * Section 2: `\eqref{onoff}`, `\eqref{taubounded}`, `\eqref{weight}`,
     `\eqref{K}`, `\eqref{PE}`, `\eqref{incond}`, Definition 2.1,
     `\eqref{infint}`, Remark 2.2 (lines 153–157).

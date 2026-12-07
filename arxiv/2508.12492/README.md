@@ -1,16 +1,18 @@
-# Spherically Symmetric Collapsing Solution in the Form of Shadow Wave (`arXiv:2508.12492v2`)
+# Spherically Symmetric Collapsing Solution in the Form of Shadow Wave (`arXiv:2508.12492v1`)
 
-Lean 4 formalization of Marko Nedeljkov and Sanja Ružičić, *"Spherically symmetric collapsing solution in the form of shadow wave"* (`arXiv:2508.12492v2`, compiled source `Gravitational_collapse_HE_v2.tex`).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Marko Nedeljkov and Sanja Ružičić, *"Spherically symmetric collapsing solution in the form of shadow wave"* (`arXiv:2508.12492v1`, compiled source `Gravitational_collapse_HE_v2.tex`).
 
 ## Formalization Notes
 
-The notes below record verified formalization notes found while formalizing Marko Nedeljkov and Sanja Ružičić, *"Spherically symmetric collapsing solution in the form of shadow wave"* (`arXiv:2508.12492v2`, compiled source `Gravitational_collapse_HE_v2.tex`). Each entry cites the exact compiled location, supplies a machine-checked counterexample on the paper's genuine PDE/ODE carriers, and points to the sharp amended Lean theorem.
+The notes below record verified formalization notes found while formalizing Marko Nedeljkov and Sanja Ružičić, *"Spherically symmetric collapsing solution in the form of shadow wave"* (`arXiv:2508.12492v1`, compiled source `Gravitational_collapse_HE_v2.tex`). Each entry cites the exact compiled location, supplies a machine-checked counterexample on the paper's genuine PDE/ODE carriers, and points to the sharp amended Lean theorem.
 
 ---
 
 ### 1. Stress Tensor Coefficient Mismatch between the 3D and Radial Systems (Section 1, lines 179 vs. 196)
 
-- **Compiled claim (`arXiv:2508.12492v2`, `Gravitational_collapse_HE_v2.tex`, Section 1, lines 172–198)**:
+- **Compiled claim (`arXiv:2508.12492v1`, `Gravitational_collapse_HE_v2.tex`, Section 1, lines 172–198)**:
   After Eq. (1.3) (line 179), the 3D stress tensor is written as
   $$\tilde{T} = \frac{1}{2} \rho t (\nabla \mathbf{u} + \nabla \mathbf{u}^t) - p(\rho) I,$$
   whereas the spherically symmetric radial system Eq. (1.4) (line 196) uses the viscous right-hand side
@@ -26,7 +28,7 @@ The notes below record verified formalization notes found while formalizing Mark
 
 ### 2. Omitted Core Radial Divergence in the $\nu = 1$ Mass Law (Section 2, lines 330–332, 489–492, and 542–545)
 
-- **Compiled claim (`arXiv:2508.12492v2`, `Gravitational_collapse_HE_v2.tex`, Section 2, Theorems 2.1 and 2.2, lines 328–332, 489–492, and 542–545)**:
+- **Compiled claim (`arXiv:2508.12492v1`, `Gravitational_collapse_HE_v2.tex`, Section 2, Theorems 2.1 and 2.2, lines 328–332, 489–492, and 542–545)**:
   When $\nu = 1$ in $u_\varepsilon(t) = \beta(t) \varepsilon^\nu$, the paper asserts that the core mass coefficient $\alpha(t)$ must satisfy
   $$\frac{t}{3}\alpha'(t) + \alpha(t)(1 - \beta(t)) + \lim_{\varepsilon \to 0} \varepsilon^2 \rho_1(\varepsilon t, t) u_1(\varepsilon t, t) = 0,$$
   and in particular $\frac{t}{3}\alpha'(t) + \alpha(t)(1 - \beta(t)) = 0$ under Eqs. (2.13)–(2.14) (Theorem 2.1) or under vanishing outer limit in Theorem 2.2.
@@ -41,7 +43,7 @@ The notes below record verified formalization notes found while formalizing Mark
 
 ### 3. Non-Vanishing $\nu = 1$ Core Viscous Stress, Omitted Isothermal Boundary Pressure, and Unneeded Condition (2.10) (Section 2, lines 375, 381, 423–424, 441, and 486–500)
 
-- **Compiled claim (`arXiv:2508.12492v2`, `Gravitational_collapse_HE_v2.tex`, Section 2, Eq. (2.7) and Theorem 2.1)**:
+- **Compiled claim (`arXiv:2508.12492v1`, `Gravitational_collapse_HE_v2.tex`, Section 2, Eq. (2.7) and Theorem 2.1)**:
   1. At lines 381 and 423–424, the paper states that the core viscous stress tensor $S_\varepsilon(t)$ and its interior divergence vanish identically because $\rho_\varepsilon(t)$ and $u_\varepsilon(t)$ are independent of $x$, so Theorem 2.1 claims $J_i = O(\varepsilon)$ for all $\nu \ge 1$.
   2. In Eq. (2.7) (lines 375 and 441), the isothermal pressure boundary flux $+A\rho_1$ on $\|x\| = \varepsilon t$ is dropped from the momentum residual expansion.
   3. At lines 449–460, the derivation retains an apparent $O(1)$ exterior momentum term unless $u_1^2(\varepsilon t,t) - t\,\partial_r u_1(\varepsilon t,t) \to 0$ (Eq. (2.10)).
@@ -58,7 +60,7 @@ The notes below record verified formalization notes found while formalizing Mark
 
 ### 4. Convergence Rate Gap in Inviscid Condition (2.15) (Section 2, Theorem 2.2, lines 546–550)
 
-- **Compiled claim (`arXiv:2508.12492v2`, `Gravitational_collapse_HE_v2.tex`, Section 2, Theorem 2.2, lines 518–550)**:
+- **Compiled claim (`arXiv:2508.12492v1`, `Gravitational_collapse_HE_v2.tex`, Section 2, Theorem 2.2, lines 518–550)**:
   Under `cVisc = 0` and Eq. (2.15) ($\rho_1(\varepsilon t,t) u_1(\varepsilon t,t)^2 = O(\varepsilon^{-1})$), together with the standing shadow wave condition $\rho_1(\varepsilon t, t) = O(\varepsilon^{-2})$ (from lines 291 and 318), the theorem asserts approximate weak solution convergence $I = O(\varepsilon)$ and $J_i = O(\varepsilon)$.
 - **Issue**:
   Cauchy–Schwarz / scalar interpolation between $\rho_1 = O(\varepsilon^{-2})$ and $\rho_1 u_1^2 = O(\varepsilon^{-1})$ yields $\rho_1 u_1 = O(\varepsilon^{-3/2})$, so the exterior mass boundary flux $\varepsilon^2 \rho_1 u_1$ is $O(\varepsilon^{1/2})$, which vanishes as $\varepsilon \to 0^+$ (giving distributional convergence $I(\varepsilon, \varphi) \to 0$) but is strictly coarser than the $O(\varepsilon)$ rate defining `IsApproxWeakSol`. Obtaining $I(\varepsilon, \varphi) = O(\varepsilon)$ requires the sharper bound $\rho_1 u_1 = O(\varepsilon^{-1})$ (or $\varepsilon^2 \rho_1 u_1 - L(t) = O(\varepsilon)$).
@@ -72,7 +74,7 @@ The notes below record verified formalization notes found while formalizing Mark
 
 ### 5. Missing Barrier or Initial-Density Hypothesis in Global Self-Similar Monotonicity (Section 3.2, Theorem 3.2, lines 886–893)
 
-- **Compiled claim (`arXiv:2508.12492v2`, `Gravitational_collapse_HE_v2.tex`, Section 3.2, Theorem 3.2, lines 886–893)**:
+- **Compiled claim (`arXiv:2508.12492v1`, `Gravitational_collapse_HE_v2.tex`, Section 3.2, Theorem 3.2, lines 886–893)**:
   Let $(R, W)$ solve the self-similar ODE system (3.1) with collapse initial conditions
   $$W(\varepsilon) = \tilde{v} - 1, \quad W'(\varepsilon) = \frac{\tilde{v}_1 - \tilde{v}}{\varepsilon}, \quad R(\varepsilon) = \frac{d_1}{\varepsilon},$$
   where $\tilde{v}, \tilde{v}_1 < 0$, $d_1 > 0$, and $\tilde{v}_1 - \tilde{v} < 0$. Then $W(y) < -1/3$ and $R'(y) < 0$ for every $y \ge \varepsilon$.
@@ -89,7 +91,7 @@ The notes below record verified formalization notes found while formalizing Mark
 
 ### 6. Omitted Pressure Factor $A$ in the $W(b) = -1$ ODE Identity (Section 3.2, line 1082)
 
-- **Compiled claim (`arXiv:2508.12492v2`, `Gravitational_collapse_HE_v2.tex`, Section 3.2, Proposition 3.4 proof, line 1082)**:
+- **Compiled claim (`arXiv:2508.12492v1`, `Gravitational_collapse_HE_v2.tex`, Section 3.2, Proposition 3.4 proof, line 1082)**:
   At a point $b$ where $W(b) = -1$, the proof writes
   $$-b^2 W''(b) = \frac{1}{2}b^2(W'(b)b - R(b)) + (W'(b)b + 1)^2 - 1 - \frac{H(b)}{2} > 0.$$
 - **Issue**:
@@ -104,7 +106,7 @@ The notes below record verified formalization notes found while formalizing Mark
 - **Title**: *Spherically symmetric collapsing solution in the form of shadow wave*
 - **Author(s)**: Marko Nedeljkov, Sanja Ružičić
 - **Copyright**: Copyright © 2025 Marko Nedeljkov, Sanja Ružičić (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.12492 (`arXiv:2508.12492v2`); arXiv math.AP (2025)
+- **Source**: https://arxiv.org/abs/2508.12492 (`arXiv:2508.12492v1`); arXiv math.AP (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -112,7 +114,7 @@ The notes below record verified formalization notes found while formalizing Mark
 ## Scope
 
 - **Namespace**: Every declaration in the formalization resides strictly inside `namespace Papers.arxiv_2508_12492`, exported via [`Papers/arxiv_2508_12492.lean`](Papers/arxiv_2508_12492/).
-- **Mathematical fidelity & formalization notes**: All compiled mathematical definitions, lemmas, propositions, theorems, and examples from Sections 1–3 of `Gravitational_collapse_HE_v2.tex` are formalized faithfully on genuine 3D Euclidean, test-function, radial PDE, and Picard–Lindelöf ODE carriers under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Six formalization notes in `arXiv:2508.12492v2` are documented in `## Formalization Notes`, proved false on genuine PDE/ODE counterexamples, and paired with sharp amended theorems.
+- **Mathematical fidelity & formalization notes**: All compiled mathematical definitions, lemmas, propositions, theorems, and examples from Sections 1–3 of `Gravitational_collapse_HE_v2.tex` are formalized faithfully on genuine 3D Euclidean, test-function, radial PDE, and Picard–Lindelöf ODE carriers under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Six formalization notes in `arXiv:2508.12492v1` are documented in `## Formalization Notes`, proved false on genuine PDE/ODE counterexamples, and paired with sharp amended theorems.
 - **Excluded non-theorem items**: The compiled numerical Runge–Kutta illustration (Figure 1, external file `ex3.eps` absent from the arXiv tarball) and qualitative commentary about possible post-inflection dynamics for $y > y_d$ or polytropic extensions (`p(\rho) = \kappa \rho^\gamma`) are non-theorem numerical/heuristic remarks; the exact initial values and derivatives of Example 3.1 (`W(\varepsilon) = -5`, `W'(\varepsilon) = -100`, `R(\varepsilon) = 500` at $\varepsilon = 0.01, A = 0$) and the post-inflection outflow slope bound $W'(y) < -(3W+1)/y < 2/y$ are formally proved.
 
 ## Canonical Upstream Carriers Reused

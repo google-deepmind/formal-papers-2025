@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Asheesh Kumar Yadav, Himanshu Kumar,
 Saurabh Verma, and Bilel Selmi, "Barnsley-Navascués fractal operators on Banach spaces on the
-Sierpiński gasket", arXiv:2508.14436 (v1), https://arxiv.org/abs/2508.14436.
+Sierpiński gasket", arXiv:2508.14436 (v2), https://arxiv.org/abs/2508.14436.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -30,7 +30,7 @@ cell-measure formulas, infinite-dimensionality of $L^q(SG, \nu_p)$, and mutual s
 non-inclusion of $\mathcal{L}_q(SG, \nu_p)$ spaces for distinct weight vectors $p \ne p'$ from
 Section 3.4 of Asheesh Kumar Yadav, Himanshu Kumar, Saurabh Verma, and Bilel Selmi,
 *Barnsley-Navascués fractal operators on Banach spaces on the Sierpiński gasket*
-(`arXiv:2508.14436v1`).
+(`arXiv:2508.14436v2`).
 
 ## Main declarations
 
@@ -59,13 +59,13 @@ Section 3.4 of Asheesh Kumar Yadav, Himanshu Kumar, Saurabh Verma, and Bilel Sel
 ## Source correspondence
 
 - Self-similar Borel probability measure $\nu_p = \sum_{i=1}^3 p_i \nu_p \circ L_i^{-1}$ on $SG$
-  (`main2.tex`, Section 3.4, lines 667–691, `arXiv:2508.14436v1`):
+  (`main2.tex`, Section 3.4, lines 667–691, `arXiv:2508.14436v2`):
   `SGProbVec`, `sgWordWeight`, `sgStepMeasure`, `sgBernoulliMeasure`, `sgSelfSimilarMeasure`,
   `sgSelfSimilarMeasure_eq_sum`, `sgSelfSimilarMeasure_eq_sum_word`,
   `isSelfSimilarMeasure_sgAmbientMeasure`, `sgSelfSimilarMeasure_sgCell`.
 - Mutual singularity of $\nu_p$ and $\nu_{p'}$ and non-inclusion of $\mathcal{L}_q(SG, \nu_p)$ and
   $\mathcal{L}_q(SG, \nu_{p'})$ for $p \ne p'$ (`main2.tex`,
-  Section 3.4, lines 692–724, `arXiv:2508.14436v1`): `mutuallySingular_sgSelfSimilarMeasure`,
+  Section 3.4, lines 692–724, `arXiv:2508.14436v2`): `mutuallySingular_sgSelfSimilarMeasure`,
   `sgSelfSimilarMeasure_ne_of_ne`, `exists_memLp_and_not_memLp_of_ne`.
 
 ## Formalization Notes

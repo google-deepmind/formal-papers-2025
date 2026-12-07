@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yves Le Jan, "Loop clusters on complete
-   graphs", arXiv:2504.16976 (v1), https://arxiv.org/abs/2504.16976. Original copyright (c)
+   graphs", arXiv:2504.16976 (v2), https://arxiv.org/abs/2504.16976. Original copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -65,7 +65,7 @@ of Markov loops on complete graphs `K_n` with unit conductances and constant kil
 ## Source correspondence
 
 Corresponds to Section 3 of `completeloops3-1.tex`
-(`arXiv:2504.16976v1`, lines 222–240, Proposition 5).
+(`arXiv:2504.16976v2`, lines 222–240, Proposition 5).
 -/
 
 public section

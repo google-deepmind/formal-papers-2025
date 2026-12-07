@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Andrea Rotnitzky, Ezequiel Smucler, James
    M. Robins, "A note on the relation between one-step, outcome regression and IPW-type
    estimators of parameters with the mixed bias property", arXiv:2509.22452,
-   https://arxiv.org/abs/2509.22452v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2509.22452v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -59,7 +59,7 @@ Source: `augmented_note_v6.tex`, Sections 2--3 (lines 195--201 and
   `cfCondOutcomeReg_true_ae_eq_cfOutcomeReg`.
 
 Source statement notes:
-- Section 3, line 220 (`arXiv:2509.22452v1`): the text writes `b_P(Z) = A Y / P(A = 1 | L)`
+- Section 3, line 220 (`arXiv:2509.22452v2`): the text writes `b_P(Z) = A Y / P(A = 1 | L)`
   instead of `b_P(Z) = A / P(A = 1 | L)` (cf. line 199). Repaired in `cfNuisanceB` and refuted
   in `Papers/arxiv_2509_22452/CounterfactualMean/ErrataExamples.lean` (see `README.md`).
 -/

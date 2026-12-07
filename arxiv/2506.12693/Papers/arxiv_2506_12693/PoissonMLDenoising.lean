@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ali Zafari, Xi Chen, Shirin Jalali,
    "Zero-shot Denoising via Neural Compression: Theoretical and algorithmic framework",
-   arXiv:2506.12693 (v1), https://arxiv.org/abs/2506.12693v1. Original paper copyright (c) 2025
+   arXiv:2506.12693 (v2), https://arxiv.org/abs/2506.12693v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import Mathlib.Probability.Independence.Basic
 
 This module formalizes Section 3 (Theorem 2) and Appendix A.4 of Ali Zafari, Xi Chen, and Shirin
 Jalali, *Zero-shot Denoising via Neural Compression: Theoretical and algorithmic framework*
-(`arXiv:2506.12693v1`), proved under standard Lean axioms: `poissonObs`, `poissonProductMeasure`,
+(`arXiv:2506.12693v2`), proved under standard Lean axioms: `poissonObs`, `poissonProductMeasure`,
 the multi-codeword uniform quantizer `openBoxUniformCode`, the high-probability bounds
 `poisson_ml_denoising_sharp_error_bound`, `poisson_ml_denoising_error_bound`,
 `poissonMLDenoiser_error_bound`, `poissonMLDenoiser_error_bound_productMeasure`, and
@@ -43,7 +43,7 @@ the multi-codeword uniform quantizer `openBoxUniformCode`, the high-probability 
 
 ## Formalization Notes
 
-In `arXiv:2506.12693v1`, Theorem 2 (`main.tex` lines 321–326) and Appendix A.4 (`main.tex` lines
+In `arXiv:2506.12693v2`, Theorem 2 (`main.tex` lines 321–326) and Appendix A.4 (`main.tex` lines
 1235–1319) require two clarifications: (1) Section 3 line 249 allows unrestricted decoders, whereas
 `eq:ML-Poiss` evaluates $\log c_i$ and Appendix A.4 lines 1248–1294 applies open-box KL bounds and
 $|\log(1 / c_i)| \le \log(1 / x_{\min})$ to all $c \in \mathcal{C}$, so we include

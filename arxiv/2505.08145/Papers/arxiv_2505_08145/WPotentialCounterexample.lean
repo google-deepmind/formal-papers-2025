@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyed Mohammad Azimi-Abarghouyi, Carlo
    Fischione, "A Generalized Hierarchical Federated Learning Framework with Theoretical
-   Guarantees", arXiv:2505.08145 (v1), https://arxiv.org/abs/2505.08145v1. Public domain
+   Guarantees", arXiv:2505.08145 (v2), https://arxiv.org/abs/2505.08145v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.Pi
 # Analytic W-Potential Counterexample to Appendix A Descent Bound
 
 This module constructs an analytic counterexample to the one-round expected descent inequality
-in Appendix A of `arXiv:2505.08145v1` under standard Lean axioms
+in Appendix A of `arXiv:2505.08145v2` under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 
 We define a globally `1`-smooth, bounded-below `W`-shaped potential `wPotVec r` on `ℝ^1` with
@@ -36,8 +36,8 @@ attained global minimum `-r^2` and concave cap `-x^2 / 2` on `[-r, r]`, together
 condition with strict positive margin (`L μ τ₀ = 2 / 25 ≤ 1 / 2` and positive descent margin).
 Starting from the stationary origin `w₀ = 0`, one round of `oneLayerStep` with the unbiased
 `100`-compressor `skewedCompressor (10 ^ 6) (10 ^ (-4 : ℤ))` yields strictly larger expected
-objective increase than the literal RHS `506 / 31250 = 0.016192` of Appendix A
-`\label{minus_bound}`.
+objective increase than the literal RHS `506 / 31250 = 0.016192` of the one-round descent
+bound in Appendix A (`QMLHFL_Revised2.tex:1053–1069`).
 
 ## Main declarations
 
@@ -276,7 +276,7 @@ theorem wPotVec_min {r : ℝ} (hr : 0 < r) :
 
 end WPotential
 
-/-! ### 1-Layer 10-Device IID System and Refutation of Appendix A `\label{minus_bound}` -/
+/-! ### 1-Layer 10-Device IID System and Refutation of Appendix A (`QMLHFL_Revised2.tex:1053`) -/
 
 section WPotentialCounterexample
 

@@ -12,14 +12,19 @@ module
 -/
 
 public import PaperLib.Optimization.NonlinearProgramming.KarushKuhnTucker
-public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Papers.arxiv_2502_01844.PricingAndIncentives
 
+import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.Deriv.Shift
+import Mathlib.Analysis.Calculus.FDeriv.Add
+import Mathlib.Analysis.Calculus.FDeriv.Comp
+import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.Analysis.Calculus.FDeriv.Pi
+import Mathlib.Analysis.Calculus.FDeriv.Prod
 import Mathlib.Tactic
 
 /-!
@@ -62,7 +67,7 @@ Bridges the smooth-transmission TSC-OPF formulation (`SmoothTransmissionSpec`,
 None.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Finset
 
@@ -72,8 +77,16 @@ namespace Papers.arxiv_2502_01844
 abbrev SmoothTscOpfState (n m nAux : ℕ) : Type :=
   (Fin m → ℝ) × (Fin m → ℝ) × (Fin m → ℝ) × (Fin n → ℝ) × (Fin n → ℝ) × (Fin nAux → ℝ)
 
-/-- Smooth nonlinear program encoding `\eqref{TSCOPF}` together with `SmoothTransmissionSpec` on
-`SmoothTscOpfState n m nAux`. -/
+private lemma diffAt_comp_of_eq {E F G : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
+    {g : F → G} {f : E → F} {x : E} {y : F}
+    (hg : DifferentiableAt ℝ g y) (hf : DifferentiableAt ℝ f x) (hy : f x = y) :
+    DifferentiableAt ℝ (fun t ↦ g (f t)) x := by
+  subst hy
+  exact hg.comp x hf
+
+/-- Smooth nonlinear program encoding Section II-A Eq. (1) together with `SmoothTransmissionSpec`
+on `SmoothTscOpfState n m nAux`. -/
 noncomputable def toNonlinearProgram {n m z ρ nAux nEq nIneq : ℕ}
     (prob : TscOpfProblem n m z ρ) (trans : SmoothTransmissionSpec n nAux nEq nIneq) :
     Optimization.NonlinearProgram (SmoothTscOpfState n m nAux)
@@ -98,6 +111,122 @@ noncomputable def toNonlinearProgram {n m z ρ nAux nEq nIneq : ℕ}
     | Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inl j))))) => x.2.2.1 j
     | Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr l))))) =>
         trans.ineqCon l x.2.2.2.1 x.2.2.2.2.1 x.2.2.2.2.2
+
+/-- Definitional unfolding of `toNonlinearProgram`. -/
+theorem toNonlinearProgram_def {n m z ρ nAux nEq nIneq : ℕ}
+    (prob : TscOpfProblem n m z ρ) (trans : SmoothTransmissionSpec n nAux nEq nIneq) :
+    toNonlinearProgram prob trans =
+      { obj := fun x ↦ prob.totalCost x.1 x.2.1
+        eqCon := fun idx x ↦ match idx with
+          | Sum.inl i => (prob.genBusMat *ᵥ x.1) i - prob.pLoad i - x.2.2.2.1 i
+          | Sum.inr (Sum.inl i) => (prob.genBusMat *ᵥ x.2.1) i - prob.qLoad i - x.2.2.2.2.1 i
+          | Sum.inr (Sum.inr (Sum.inl j)) =>
+              x.2.2.1 j - min (prob.units j).hMax ((prob.units j).gMax - x.1 j)
+          | Sum.inr (Sum.inr (Sum.inr k)) =>
+              trans.eqCon k x.2.2.2.1 x.2.2.2.2.1 x.2.2.2.2.2
+        ineqCon := fun idx x ↦ match idx with
+          | Sum.inl rIdx =>
+              prob.stabilityMap x.1 prob.pLoad x.2.1 prob.qLoad (prob.zoneMat *ᵥ x.2.2.1)
+                x.2.2.2.1 rIdx - prob.threshold rIdx
+          | Sum.inr (Sum.inl j) => x.1 j - (prob.units j).gMin
+          | Sum.inr (Sum.inr (Sum.inl j)) => (prob.units j).gMax - x.1 j
+          | Sum.inr (Sum.inr (Sum.inr (Sum.inl j))) => x.2.1 j - (prob.units j).rMin
+          | Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inl j)))) => (prob.units j).rMax - x.2.1 j
+          | Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inl j))))) => x.2.2.1 j
+          | Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr l))))) =>
+              trans.ineqCon l x.2.2.2.1 x.2.2.2.2.1 x.2.2.2.2.2 } := by rfl
+
+/-- Unfolding of `(toNonlinearProgram prob trans).obj`. -/
+theorem toNonlinearProgram_obj {n m z ρ nAux nEq nIneq : ℕ}
+    (prob : TscOpfProblem n m z ρ) (trans : SmoothTransmissionSpec n nAux nEq nIneq) :
+    (toNonlinearProgram prob trans).obj = fun x ↦ prob.totalCost x.1 x.2.1 := by rfl
+
+/-- Unfolding of `(toNonlinearProgram prob trans).eqCon` on real-power balance at bus `i`. -/
+theorem toNonlinearProgram_eqCon_p {n m z ρ nAux nEq nIneq : ℕ}
+    (prob : TscOpfProblem n m z ρ) (trans : SmoothTransmissionSpec n nAux nEq nIneq)
+    (i : Fin n) :
+    (toNonlinearProgram prob trans).eqCon (Sum.inl i) = fun x ↦
+      (∑ j : Fin m, prob.genBusMat i j * x.1 j) - prob.pLoad i - x.2.2.2.1 i := by
+  funext x
+  show (toNonlinearProgram prob trans).eqCon (Sum.inl i) x = _
+  simp [toNonlinearProgram, Matrix.mulVec, dotProduct]
+
+/-- Unfolding of `(toNonlinearProgram prob trans).eqCon` on reactive-power balance at bus `i`. -/
+theorem toNonlinearProgram_eqCon_q {n m z ρ nAux nEq nIneq : ℕ}
+    (prob : TscOpfProblem n m z ρ) (trans : SmoothTransmissionSpec n nAux nEq nIneq)
+    (i : Fin n) :
+    (toNonlinearProgram prob trans).eqCon (Sum.inr (Sum.inl i)) = fun x ↦
+      (∑ j : Fin m, prob.genBusMat i j * x.2.1 j) - prob.qLoad i - x.2.2.2.2.1 i := by
+  funext x
+  show (toNonlinearProgram prob trans).eqCon (Sum.inr (Sum.inl i)) x = _
+  simp [toNonlinearProgram, Matrix.mulVec, dotProduct]
+
+/-- Unfolding of `(toNonlinearProgram prob trans).eqCon` on reserve headroom of unit `j`. -/
+theorem toNonlinearProgram_eqCon_h {n m z ρ nAux nEq nIneq : ℕ}
+    (prob : TscOpfProblem n m z ρ) (trans : SmoothTransmissionSpec n nAux nEq nIneq)
+    (j : Fin m) :
+    (toNonlinearProgram prob trans).eqCon (Sum.inr (Sum.inr (Sum.inl j))) = fun x ↦
+      x.2.2.1 j - min (prob.units j).hMax ((prob.units j).gMax - x.1 j) := by rfl
+
+/-- Unfolding of `(toNonlinearProgram prob trans).eqCon` on transmission equality `k`. -/
+theorem toNonlinearProgram_eqCon_trans {n m z ρ nAux nEq nIneq : ℕ}
+    (prob : TscOpfProblem n m z ρ) (trans : SmoothTransmissionSpec n nAux nEq nIneq)
+    (k : Fin nEq) :
+    (toNonlinearProgram prob trans).eqCon (Sum.inr (Sum.inr (Sum.inr k))) = fun x ↦
+      trans.eqCon k x.2.2.2.1 x.2.2.2.2.1 x.2.2.2.2.2 := by rfl
+
+/-- Unfolding of `(toNonlinearProgram prob trans).ineqCon` on stability constraint `rIdx`. -/
+theorem toNonlinearProgram_ineqCon_stab {n m z ρ nAux nEq nIneq : ℕ}
+    (prob : TscOpfProblem n m z ρ) (trans : SmoothTransmissionSpec n nAux nEq nIneq)
+    (rIdx : Fin ρ) :
+    (toNonlinearProgram prob trans).ineqCon (Sum.inl rIdx) = fun x ↦
+      prob.stabilityMap x.1 prob.pLoad x.2.1 prob.qLoad (prob.zoneMat *ᵥ x.2.2.1)
+        x.2.2.2.1 rIdx - prob.threshold rIdx := by rfl
+
+/-- Unfolding of `(toNonlinearProgram prob trans).ineqCon` on lower real generation bound `j`. -/
+theorem toNonlinearProgram_ineqCon_gMin {n m z ρ nAux nEq nIneq : ℕ}
+    (prob : TscOpfProblem n m z ρ) (trans : SmoothTransmissionSpec n nAux nEq nIneq)
+    (j : Fin m) :
+    (toNonlinearProgram prob trans).ineqCon (Sum.inr (Sum.inl j)) = fun x ↦
+      x.1 j - (prob.units j).gMin := by rfl
+
+/-- Unfolding of `(toNonlinearProgram prob trans).ineqCon` on upper real generation bound `j`. -/
+theorem toNonlinearProgram_ineqCon_gMax {n m z ρ nAux nEq nIneq : ℕ}
+    (prob : TscOpfProblem n m z ρ) (trans : SmoothTransmissionSpec n nAux nEq nIneq)
+    (j : Fin m) :
+    (toNonlinearProgram prob trans).ineqCon (Sum.inr (Sum.inr (Sum.inl j))) = fun x ↦
+      (prob.units j).gMax - x.1 j := by rfl
+
+/-- Unfolding of `(toNonlinearProgram prob trans).ineqCon` on lower reactive bound `j`. -/
+theorem toNonlinearProgram_ineqCon_rMin {n m z ρ nAux nEq nIneq : ℕ}
+    (prob : TscOpfProblem n m z ρ) (trans : SmoothTransmissionSpec n nAux nEq nIneq)
+    (j : Fin m) :
+    (toNonlinearProgram prob trans).ineqCon (Sum.inr (Sum.inr (Sum.inr (Sum.inl j)))) = fun x ↦
+      x.2.1 j - (prob.units j).rMin := by rfl
+
+/-- Unfolding of `(toNonlinearProgram prob trans).ineqCon` on upper reactive bound `j`. -/
+theorem toNonlinearProgram_ineqCon_rMax {n m z ρ nAux nEq nIneq : ℕ}
+    (prob : TscOpfProblem n m z ρ) (trans : SmoothTransmissionSpec n nAux nEq nIneq)
+    (j : Fin m) :
+    (toNonlinearProgram prob trans).ineqCon
+      (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inl j))))) = fun x ↦
+      (prob.units j).rMax - x.2.1 j := by rfl
+
+/-- Unfolding of `(toNonlinearProgram prob trans).ineqCon` on nonnegativity of reserve `j`. -/
+theorem toNonlinearProgram_ineqCon_hMin {n m z ρ nAux nEq nIneq : ℕ}
+    (prob : TscOpfProblem n m z ρ) (trans : SmoothTransmissionSpec n nAux nEq nIneq)
+    (j : Fin m) :
+    (toNonlinearProgram prob trans).ineqCon
+      (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inl j)))))) = fun x ↦
+      x.2.2.1 j := by rfl
+
+/-- Unfolding of `(toNonlinearProgram prob trans).ineqCon` on transmission inequality `l`. -/
+theorem toNonlinearProgram_ineqCon_trans {n m z ρ nAux nEq nIneq : ℕ}
+    (prob : TscOpfProblem n m z ρ) (trans : SmoothTransmissionSpec n nAux nEq nIneq)
+    (l : Fin nIneq) :
+    (toNonlinearProgram prob trans).ineqCon
+      (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr l)))))) = fun x ↦
+      trans.ineqCon l x.2.2.2.1 x.2.2.2.2.1 x.2.2.2.2.2 := by rfl
 
 /-- Primal feasibility in `toNonlinearProgram prob trans` coincides with TSC-OPF feasibility
 when `prob.transmissionSet = trans.feasibleSet`. -/
@@ -130,15 +259,21 @@ theorem isFeasible_toNonlinearProgram_iff {n m z ρ nAux nEq nIneq : ℕ}
     · rintro (i | i | j | k)
       · have h1 := congrFun hp i; simp [toNonlinearProgram] at h1 ⊢; linarith
       · have h1 := congrFun hq i; simp [toNonlinearProgram] at h1 ⊢; linarith
-      · exact sub_eq_zero.mpr (hgen j).2.2.2.2.2
+      · have hj := hgen j; rw [GeneratorUnit.mem_genFeasibleSet_iff] at hj
+        exact sub_eq_zero.mpr hj.2.2.2.2.2
       · exact heqT k
     · rintro (rIdx | j | j | j | j | j | l)
       · exact sub_nonneg.mpr (hstab rIdx)
-      · exact sub_nonneg.mpr (hgen j).1
-      · exact sub_nonneg.mpr (hgen j).2.1
-      · exact sub_nonneg.mpr (hgen j).2.2.1
-      · exact sub_nonneg.mpr (hgen j).2.2.2.1
-      · exact (hgen j).2.2.2.2.1
+      · have hj := hgen j; rw [GeneratorUnit.mem_genFeasibleSet_iff] at hj
+        exact sub_nonneg.mpr hj.1
+      · have hj := hgen j; rw [GeneratorUnit.mem_genFeasibleSet_iff] at hj
+        exact sub_nonneg.mpr hj.2.1
+      · have hj := hgen j; rw [GeneratorUnit.mem_genFeasibleSet_iff] at hj
+        exact sub_nonneg.mpr hj.2.2.1
+      · have hj := hgen j; rw [GeneratorUnit.mem_genFeasibleSet_iff] at hj
+        exact sub_nonneg.mpr hj.2.2.2.1
+      · have hj := hgen j; rw [GeneratorUnit.mem_genFeasibleSet_iff] at hj
+        exact hj.2.2.2.2.1
       · exact hineqT l
 
 private lemma deriv_sum_update_pi {κ : ℕ} (F : Fin κ → ℝ → ℝ) (v : Fin κ → ℝ) (j : Fin κ) :
@@ -851,9 +986,11 @@ theorem isSmoothTscOpfKktPoint_iff_nlpIsKKTPoint {n m z ρ nAux nEq nIneq : ℕ}
     rw [hobj, heq1, heq2, heq3, heq4, hin1, hin2, hin3, hin4, hin5, hin6, hin7]
     ring
   constructor
-  · rintro ⟨mult, tauEq, tauIneq,
-      ⟨⟨hfeas, hgamN, hetaN, hclarke, hcgam, hceta, hsG, hsR, hsH⟩,
-       heqT, hineqT, hsP, hsQ, hsU⟩⟩
+  · rintro ⟨mult, tauEq, tauIneq, hsm⟩
+    rw [isSmoothTscOpfKktPoint_def, isTscOpfKktPoint_def] at hsm
+    rcases hsm with
+      ⟨⟨hfeas, hgamN, hetaN, hclarke, hcgam, hceta, hsG, hsR, hsH, _, _, _, _⟩,
+       heqT, hineqT, hsP, hsQ, hsU, _, _, _, _, _, _, _⟩
     let μ : Fin n ⊕ Fin n ⊕ Fin m ⊕ Fin nEq → ℝ :=
       Sum.elim mult.lambda (Sum.elim mult.mu (Sum.elim mult.hEq tauEq))
     let lam : Fin ρ ⊕ Fin m ⊕ Fin m ⊕ Fin m ⊕ Fin m ⊕ Fin m ⊕ Fin nIneq → ℝ :=
@@ -863,20 +1000,27 @@ theorem isSmoothTscOpfKktPoint_iff_nlpIsKKTPoint {n m z ρ nAux nEq nIneq : ℕ}
     rw [P.isKKTPoint_iff]
     refine ⟨?_, ?_, ?_, ?_⟩
     · rw [Optimization.NonlinearProgram.isFeasible_iff]
+      rw [TscOpfProblem.isTscOpfFeasible_iff, TscOpfProblem.isAcOpfFeasible_iff] at hfeas
       obtain ⟨⟨hp, hq, hgen, _⟩, hstab⟩ := hfeas
       refine ⟨?_, ?_⟩
       · rintro (i | i | j | k)
         · have h1 := congrFun hp i; simp [P, toNonlinearProgram] at h1 ⊢; linarith
         · have h1 := congrFun hq i; simp [P, toNonlinearProgram] at h1 ⊢; linarith
-        · exact sub_eq_zero.mpr (hgen j).2.2.2.2.2
+        · have hj := hgen j; rw [GeneratorUnit.mem_genFeasibleSet_iff] at hj
+          exact sub_eq_zero.mpr hj.2.2.2.2.2
         · exact heqT k
       · rintro (rIdx | j | j | j | j | j | l)
         · exact sub_nonneg.mpr (hstab rIdx)
-        · exact sub_nonneg.mpr (hgen j).1
-        · exact sub_nonneg.mpr (hgen j).2.1
-        · exact sub_nonneg.mpr (hgen j).2.2.1
-        · exact sub_nonneg.mpr (hgen j).2.2.2.1
-        · exact (hgen j).2.2.2.2.1
+        · have hj := hgen j; rw [GeneratorUnit.mem_genFeasibleSet_iff] at hj
+          exact sub_nonneg.mpr hj.1
+        · have hj := hgen j; rw [GeneratorUnit.mem_genFeasibleSet_iff] at hj
+          exact sub_nonneg.mpr hj.2.1
+        · have hj := hgen j; rw [GeneratorUnit.mem_genFeasibleSet_iff] at hj
+          exact sub_nonneg.mpr hj.2.2.1
+        · have hj := hgen j; rw [GeneratorUnit.mem_genFeasibleSet_iff] at hj
+          exact sub_nonneg.mpr hj.2.2.2.1
+        · have hj := hgen j; rw [GeneratorUnit.mem_genFeasibleSet_iff] at hj
+          exact hj.2.2.2.2.1
         · exact (hineqT l).1
     · rintro (rIdx | j | j | j | j | j | l)
       · exact hgamN rIdx
@@ -928,7 +1072,87 @@ theorem isSmoothTscOpfKktPoint_iff_nlpIsKKTPoint {n m z ρ nAux nEq nIneq : ℕ}
     let tauEq : Fin nEq → ℝ := fun k ↦ μ (Sum.inr (Sum.inr (Sum.inr k)))
     let tauIneq : Fin nIneq → ℝ :=
       fun l ↦ lam (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr l))))))
-    refine ⟨mult, tauEq, tauIneq, ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_, ?_, ?_, ?_⟩
+    have hdiffUpd : ∀ {κ : ℕ} (v : Fin κ → ℝ) (q : Fin κ) (t₀ : ℝ),
+        DifferentiableAt ℝ (fun t : ℝ ↦ Function.update v q t) t₀ := fun v q t₀ ↦ by
+      rw [differentiableAt_pi]
+      intro i
+      by_cases hi : i = q
+      · subst hi; simp
+      · simp [hi, differentiableAt_const]
+    have hdiffCost : ∀ j : Fin m,
+        DifferentiableAt ℝ (fun gr : ℝ × ℝ ↦ (prob.units j).cost gr.1 gr.2) (g j, r j) := by
+      intro j
+      let ψ : ℝ × ℝ → SmoothTscOpfState n m nAux :=
+        fun gr ↦ (Function.update g j gr.1, Function.update r j gr.2, h, p, q, u)
+      have hψ1_comp :
+          DifferentiableAt ℝ ((fun t : ℝ ↦ Function.update g j t) ∘ Prod.fst) (g j, r j) :=
+        (hdiffUpd g j (g j)).comp (g j, r j) (differentiableAt_fst (𝕜 := ℝ))
+      have hψ1 : DifferentiableAt ℝ (fun gr : ℝ × ℝ ↦ Function.update g j gr.1) (g j, r j) :=
+        hψ1_comp
+      have hψ2_comp :
+          DifferentiableAt ℝ ((fun t : ℝ ↦ Function.update r j t) ∘ Prod.snd) (g j, r j) :=
+        (hdiffUpd r j (r j)).comp (g j, r j) (differentiableAt_snd (𝕜 := ℝ))
+      have hψ2 : DifferentiableAt ℝ (fun gr : ℝ × ℝ ↦ Function.update r j gr.2) (g j, r j) :=
+        hψ2_comp
+      have hψ : DifferentiableAt ℝ ψ (g j, r j) :=
+        hψ1.prodMk (hψ2.prodMk (differentiableAt_const _))
+      have hψ0 : ψ (g j, r j) = x := by
+        simp [ψ, x, Function.update_eq_self]
+      have hcomp := diffAt_comp_of_eq hdiff hψ hψ0
+      let cRest : ℝ := ∑ j' ∈ Finset.univ.erase j, (prob.units j').cost (g j') (r j')
+      have heq : (fun gr : ℝ × ℝ ↦ (prob.units j).cost gr.1 gr.2) =
+          fun gr : ℝ × ℝ ↦ P.obj (ψ gr) - cRest := by
+        ext gr
+        simp only [P, toNonlinearProgram, ψ, TscOpfProblem.totalCost_apply, cRest]
+        rw [← Finset.add_sum_erase _ _ (Finset.mem_univ j), Function.update_self,
+          Function.update_self]
+        have hsum : (∑ j' ∈ Finset.univ.erase j,
+            (prob.units j').cost (Function.update g j gr.1 j') (Function.update r j gr.2 j')) =
+            ∑ j' ∈ Finset.univ.erase j, (prob.units j').cost (g j') (r j') := by
+          refine Finset.sum_congr rfl fun j' hj' ↦ ?_
+          have hne := Finset.ne_of_mem_erase hj'
+          rw [Function.update_of_ne hne, Function.update_of_ne hne]
+        rw [hsum]
+        ring
+      rw [heq]
+      exact hcomp.sub (differentiableAt_const cRest)
+    have hfnG : ∀ j : Fin m,
+        DifferentiableAt ℝ (fun t : ℝ ↦ (Function.update g j t, r, h, p, q, u)) (g j) :=
+      fun j ↦ (hdiffUpd g j (g j)).prodMk (differentiableAt_const _)
+    have hfnR : ∀ j : Fin m,
+        DifferentiableAt ℝ (fun t : ℝ ↦ (g, Function.update r j t, h, p, q, u)) (r j) :=
+      fun j ↦ (differentiableAt_const _).prodMk
+        ((hdiffUpd r j (r j)).prodMk (differentiableAt_const _))
+    have hfnH : ∀ j : Fin m,
+        DifferentiableAt ℝ (fun t : ℝ ↦ (g, r, Function.update h j t, p, q, u)) (h j) :=
+      fun j ↦ (differentiableAt_const _).prodMk
+        ((differentiableAt_const _).prodMk
+          ((hdiffUpd h j (h j)).prodMk (differentiableAt_const _)))
+    have hfnP : ∀ i : Fin n,
+        DifferentiableAt ℝ (fun t : ℝ ↦ (g, r, h, Function.update p i t, q, u)) (p i) :=
+      fun i ↦ (differentiableAt_const _).prodMk ((differentiableAt_const _).prodMk
+        ((differentiableAt_const _).prodMk
+          ((hdiffUpd p i (p i)).prodMk (differentiableAt_const _))))
+    have hfnQ : ∀ i : Fin n,
+        DifferentiableAt ℝ (fun t : ℝ ↦ (g, r, h, p, Function.update q i t, u)) (q i) :=
+      fun i ↦ (differentiableAt_const _).prodMk ((differentiableAt_const _).prodMk
+        ((differentiableAt_const _).prodMk ((differentiableAt_const _).prodMk
+          ((hdiffUpd q i (q i)).prodMk (differentiableAt_const _)))))
+    have hfnU : ∀ s : Fin nAux,
+        DifferentiableAt ℝ (fun t : ℝ ↦ (g, r, h, p, q, Function.update u s t)) (u s) :=
+      fun s ↦ (differentiableAt_const _).prodMk ((differentiableAt_const _).prodMk
+        ((differentiableAt_const _).prodMk ((differentiableAt_const _).prodMk
+          ((differentiableAt_const _).prodMk (hdiffUpd u s (u s))))))
+    have hdiffStab : ∀ rIdx : Fin ρ,
+        DifferentiableAt ℝ
+          (fun y : SmoothTscOpfState n m nAux ↦
+            prob.stabilityMap y.1 prob.pLoad y.2.1 prob.qLoad
+              (prob.zoneMat *ᵥ y.2.2.1) y.2.2.2.1 rIdx) x := fun rIdx ↦ by
+      simpa [P, toNonlinearProgram] using (hdiffIneq (Sum.inl rIdx)).add_const (prob.threshold rIdx)
+    refine ⟨mult, tauEq, tauIneq, ?_⟩
+    rw [isSmoothTscOpfKktPoint_def, isTscOpfKktPoint_def]
+    refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, hdiffCost, ?_, ?_, ?_⟩,
+      ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · rw [TscOpfProblem.isTscOpfFeasible_iff, TscOpfProblem.isAcOpfFeasible_iff, htrans,
         SmoothTransmissionSpec.feasibleSet_def]
       refine ⟨⟨?_, ?_, fun j ↦ ?_, ⟨u, fun k ↦ ?_, fun l ↦ ?_⟩⟩, fun rIdx ↦ ?_⟩
@@ -957,6 +1181,15 @@ theorem isSmoothTscOpfKktPoint_iff_nlpIsKKTPoint {n m z ρ nAux nEq nIneq : ℕ}
     · intro j; simpa [mult] using (hSG μ lam j).symm.trans (hsG j)
     · intro j; simpa [mult] using (hSR μ lam j).symm.trans (hsR j)
     · intro j; simpa [mult] using (hSH μ lam j).symm.trans (hsH j)
+    · intro rIdx j
+      have hc := diffAt_comp_of_eq (hdiffStab rIdx) (hfnG j) (by simp [x, Function.update_eq_self])
+      exact hc
+    · intro rIdx j
+      have hc := diffAt_comp_of_eq (hdiffStab rIdx) (hfnR j) (by simp [x, Function.update_eq_self])
+      exact hc
+    · intro rIdx j
+      have hc := diffAt_comp_of_eq (hdiffStab rIdx) (hfnH j) (by simp [x, Function.update_eq_self])
+      exact hc
     · intro k; exact heqP (Sum.inr (Sum.inr (Sum.inr k)))
     · intro l
       exact ⟨hineqP (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr l)))))),
@@ -964,5 +1197,35 @@ theorem isSmoothTscOpfKktPoint_iff_nlpIsKKTPoint {n m z ρ nAux nEq nIneq : ℕ}
     · intro i; simpa [mult, tauEq, tauIneq] using (hSP μ lam i).symm.trans (hsP i)
     · intro i; simpa [mult, tauEq, tauIneq] using (hSQ μ lam i).symm.trans (hsQ i)
     · intro s; simpa [mult, tauEq, tauIneq] using (hSU μ lam s).symm.trans (hsU s)
+    · intro rIdx i
+      have hc := diffAt_comp_of_eq (hdiffStab rIdx) (hfnP i) (by simp [x, Function.update_eq_self])
+      exact hc
+    · intro k i
+      have hc := diffAt_comp_of_eq (hdiffEq (Sum.inr (Sum.inr (Sum.inr k)))) (hfnP i)
+        (by simp [Function.update_eq_self])
+      exact hc
+    · intro l i
+      have hc := diffAt_comp_of_eq
+        (hdiffIneq (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr l))))))) (hfnP i)
+        (by simp [Function.update_eq_self])
+      exact hc
+    · intro k i
+      have hc := diffAt_comp_of_eq (hdiffEq (Sum.inr (Sum.inr (Sum.inr k)))) (hfnQ i)
+        (by simp [Function.update_eq_self])
+      exact hc
+    · intro l i
+      have hc := diffAt_comp_of_eq
+        (hdiffIneq (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr l))))))) (hfnQ i)
+        (by simp [Function.update_eq_self])
+      exact hc
+    · intro k s
+      have hc := diffAt_comp_of_eq (hdiffEq (Sum.inr (Sum.inr (Sum.inr k)))) (hfnU s)
+        (by simp [Function.update_eq_self])
+      exact hc
+    · intro l s
+      have hc := diffAt_comp_of_eq
+        (hdiffIneq (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr l))))))) (hfnU s)
+        (by simp [Function.update_eq_self])
+      exact hc
 
 end Papers.arxiv_2502_01844

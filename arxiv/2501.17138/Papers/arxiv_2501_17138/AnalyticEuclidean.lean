@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giovani Peruzzo, "Useful trick to compute
-   correlation functions of composite operators", arXiv:2501.17138 (v1),
+   correlation functions of composite operators", arXiv:2501.17138 (v3),
    https://arxiv.org/abs/2501.17138. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,11 +27,11 @@ import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 
 /-!
 # Analytic Euclidean Path-Integral Formulation on a Finite Lattice
-Main declarations: `compositePowerOp`, `actionB`, `sourcedActionB`, `Z_anal`, `W_anal`,
-`ZB_anal`, `WB_anal`, `Z'B_anal`, `W'B_anal`, `ZMod_anal`, `WMod_anal`,
+Main declarations: `compositePowerOp`, `actionB`, `sourcedActionB`, `ZAnal`, `WAnal`,
+`ZBAnal`, `WBAnal`, `Z'BAnal`, `W'BAnal`, `ZModAnal`, `WModAnal`,
 `ward_identity_W'B_anal`, `master_equation_from_ward`, `master_equation_from_gaussian`,
 `phi4_nonvacuity_master_equation`, `gaussian_collapse_phi2`, under standard Lean axioms.
-Source: Sections 2–4 & Appendix A of `arXiv:2501.17138v1` (Eqs. (105), (152), (175), (192),
+Source: Sections 2–4 & Appendix A of `arXiv:2501.17138v3` (Eqs. (105), (152), (175), (192),
 (228), (332), (394), (405), (415), (417), (421)–(422), Fig. 7); errata at line 184 & Eq. (192).
 -/
 
@@ -131,15 +131,15 @@ theorem unnormZ_def : unnormZ S O =
 noncomputable def partitionS : ℝ := ∫ φ, exp (-S φ)
 theorem partitionS_def : partitionS S = ∫ φ, exp (-S φ) := by rfl
 /-- Normalized generating functional `Z[Jφ, ρ]`. -/
-noncomputable def Z_anal (Jφ ρ : V → ℝ) : ℝ := unnormZ S O Jφ ρ / partitionS S
-theorem Z_anal_def : Z_anal S O = fun Jφ ρ ↦ unnormZ S O Jφ ρ / partitionS S := by rfl
+noncomputable def ZAnal (Jφ ρ : V → ℝ) : ℝ := unnormZ S O Jφ ρ / partitionS S
+theorem Z_anal_def : ZAnal S O = fun Jφ ρ ↦ unnormZ S O Jφ ρ / partitionS S := by rfl
 @[simp] theorem Z_anal_apply (Jφ ρ : V → ℝ) :
-    Z_anal S O Jφ ρ = unnormZ S O Jφ ρ / partitionS S := by rfl
+    ZAnal S O Jφ ρ = unnormZ S O Jφ ρ / partitionS S := by rfl
 /-- Connected generating functional `W[Jφ, ρ] = -log Z[Jφ, ρ]`. -/
-noncomputable def W_anal (Jφ ρ : V → ℝ) : ℝ := -log (Z_anal S O Jφ ρ)
-theorem W_anal_def : W_anal S O = fun Jφ ρ ↦ -log (Z_anal S O Jφ ρ) := by rfl
+noncomputable def WAnal (Jφ ρ : V → ℝ) : ℝ := -log (ZAnal S O Jφ ρ)
+theorem W_anal_def : WAnal S O = fun Jφ ρ ↦ -log (ZAnal S O Jφ ρ) := by rfl
 @[simp] theorem W_anal_apply (Jφ ρ : V → ℝ) :
-    W_anal S O Jφ ρ = -log (Z_anal S O Jφ ρ) := by rfl
+    WAnal S O Jφ ρ = -log (ZAnal S O Jφ ρ) := by rfl
 /-- Auxiliary-field partition function `∫ φ B, exp(-S_B)`. -/
 noncomputable def partitionB (α : ℝ) : ℝ := ∫ φ, ∫ B, exp (-actionB S O α φ B)
 theorem partitionB_def (α : ℝ) : partitionB S O α = ∫ φ, ∫ B, exp (-actionB S O α φ B) := by rfl
@@ -151,16 +151,16 @@ theorem unnormZB_def : unnormZB S O = fun Jφ JB α ↦
 @[simp] theorem unnormZB_apply (Jφ JB : V → ℝ) (α : ℝ) : unnormZB S O Jφ JB α =
     ∫ φ, ∫ B, exp (-(actionB S O α φ B + ∑ x, Jφ x * φ x + ∑ x, JB x * B x)) := by rfl
 /-- Normalized auxiliary-field generating functional `Z_B[Jφ, JB, α]`. -/
-noncomputable def ZB_anal (Jφ JB : V → ℝ) (α : ℝ) : ℝ := unnormZB S O Jφ JB α / partitionB S O α
+noncomputable def ZBAnal (Jφ JB : V → ℝ) (α : ℝ) : ℝ := unnormZB S O Jφ JB α / partitionB S O α
 theorem ZB_anal_def :
-    ZB_anal S O = fun Jφ JB α ↦ unnormZB S O Jφ JB α / partitionB S O α := by rfl
+    ZBAnal S O = fun Jφ JB α ↦ unnormZB S O Jφ JB α / partitionB S O α := by rfl
 @[simp] theorem ZB_anal_apply (Jφ JB : V → ℝ) (α : ℝ) :
-    ZB_anal S O Jφ JB α = unnormZB S O Jφ JB α / partitionB S O α := by rfl
+    ZBAnal S O Jφ JB α = unnormZB S O Jφ JB α / partitionB S O α := by rfl
 /-- Connected auxiliary-field generating functional `W_B[Jφ, JB, α]`. -/
-noncomputable def WB_anal (Jφ JB : V → ℝ) (α : ℝ) : ℝ := -log (ZB_anal S O Jφ JB α)
-theorem WB_anal_def : WB_anal S O = fun Jφ JB α ↦ -log (ZB_anal S O Jφ JB α) := by rfl
+noncomputable def WBAnal (Jφ JB : V → ℝ) (α : ℝ) : ℝ := -log (ZBAnal S O Jφ JB α)
+theorem WB_anal_def : WBAnal S O = fun Jφ JB α ↦ -log (ZBAnal S O Jφ JB α) := by rfl
 @[simp] theorem WB_anal_apply (Jφ JB : V → ℝ) (α : ℝ) :
-    WB_anal S O Jφ JB α = -log (ZB_anal S O Jφ JB α) := by rfl
+    WBAnal S O Jφ JB α = -log (ZBAnal S O Jφ JB α) := by rfl
 /-- Extended unnormalized auxiliary-field generating functional `Z'_{B,0}[Jφ, JB, ρ, α]`. -/
 noncomputable def unnormZ'B (Jφ JB ρ : V → ℝ) (α : ℝ) : ℝ :=
   ∫ φ, ∫ B, exp (-(sourcedActionB S O ρ α φ B + ∑ x, Jφ x * φ x + ∑ x, JB x * B x))
@@ -169,17 +169,17 @@ theorem unnormZ'B_def : unnormZ'B S O = fun Jφ JB ρ α ↦
 @[simp] theorem unnormZ'B_apply (Jφ JB ρ : V → ℝ) (α : ℝ) : unnormZ'B S O Jφ JB ρ α =
     ∫ φ, ∫ B, exp (-(sourcedActionB S O ρ α φ B + ∑ x, Jφ x * φ x + ∑ x, JB x * B x)) := by rfl
 /-- Extended normalized auxiliary-field generating functional `Z'_B[Jφ, JB, ρ, α]`. -/
-noncomputable def Z'B_anal (Jφ JB ρ : V → ℝ) (α : ℝ) : ℝ :=
+noncomputable def Z'BAnal (Jφ JB ρ : V → ℝ) (α : ℝ) : ℝ :=
   unnormZ'B S O Jφ JB ρ α / partitionB S O α
 theorem Z'B_anal_def :
-    Z'B_anal S O = fun Jφ JB ρ α ↦ unnormZ'B S O Jφ JB ρ α / partitionB S O α := by rfl
+    Z'BAnal S O = fun Jφ JB ρ α ↦ unnormZ'B S O Jφ JB ρ α / partitionB S O α := by rfl
 @[simp] theorem Z'B_anal_apply (Jφ JB ρ : V → ℝ) (α : ℝ) :
-    Z'B_anal S O Jφ JB ρ α = unnormZ'B S O Jφ JB ρ α / partitionB S O α := by rfl
+    Z'BAnal S O Jφ JB ρ α = unnormZ'B S O Jφ JB ρ α / partitionB S O α := by rfl
 /-- Extended connected auxiliary-field generating functional `W'_B[Jφ, JB, ρ, α]`. -/
-noncomputable def W'B_anal (Jφ JB ρ : V → ℝ) (α : ℝ) : ℝ := -log (Z'B_anal S O Jφ JB ρ α)
-theorem W'B_anal_def : W'B_anal S O = fun Jφ JB ρ α ↦ -log (Z'B_anal S O Jφ JB ρ α) := by rfl
+noncomputable def W'BAnal (Jφ JB ρ : V → ℝ) (α : ℝ) : ℝ := -log (Z'BAnal S O Jφ JB ρ α)
+theorem W'B_anal_def : W'BAnal S O = fun Jφ JB ρ α ↦ -log (Z'BAnal S O Jφ JB ρ α) := by rfl
 @[simp] theorem W'B_anal_apply (Jφ JB ρ : V → ℝ) (α : ℝ) :
-    W'B_anal S O Jφ JB ρ α = -log (Z'B_anal S O Jφ JB ρ α) := by rfl
+    W'BAnal S O Jφ JB ρ α = -log (Z'BAnal S O Jφ JB ρ α) := by rfl
 /-- Modified effective action `S_mod = S - (α^2 / 2) ∑ O^2`. -/
 noncomputable def modifiedAction (α : ℝ) (φ : V → ℝ) : ℝ := S φ - α ^ 2 / 2 * ∑ x, O φ x ^ 2
 theorem modifiedAction_def (α : ℝ) :
@@ -198,24 +198,24 @@ theorem unnormZMod_def : unnormZMod S O = fun Jφ ρ α ↦
 @[simp] theorem unnormZMod_apply (Jφ ρ : V → ℝ) (α : ℝ) : unnormZMod S O Jφ ρ α =
     ∫ φ, exp (-(modifiedAction S O α φ + ∑ x, Jφ x * φ x + ∑ x, ρ x * O φ x)) := by rfl
 /-- Normalized generating functional of the modified effective action. -/
-noncomputable def ZMod_anal (Jφ ρ : V → ℝ) (α : ℝ) : ℝ :=
+noncomputable def ZModAnal (Jφ ρ : V → ℝ) (α : ℝ) : ℝ :=
   unnormZMod S O Jφ ρ α / partitionMod S O α
 theorem ZMod_anal_def :
-    ZMod_anal S O = fun Jφ ρ α ↦ unnormZMod S O Jφ ρ α / partitionMod S O α := by rfl
+    ZModAnal S O = fun Jφ ρ α ↦ unnormZMod S O Jφ ρ α / partitionMod S O α := by rfl
 @[simp] theorem ZMod_anal_apply (Jφ ρ : V → ℝ) (α : ℝ) :
-    ZMod_anal S O Jφ ρ α = unnormZMod S O Jφ ρ α / partitionMod S O α := by rfl
+    ZModAnal S O Jφ ρ α = unnormZMod S O Jφ ρ α / partitionMod S O α := by rfl
 /-- Connected generating functional of the modified effective action. -/
-noncomputable def WMod_anal (Jφ ρ : V → ℝ) (α : ℝ) : ℝ := -log (ZMod_anal S O Jφ ρ α)
-theorem WMod_anal_def : WMod_anal S O = fun Jφ ρ α ↦ -log (ZMod_anal S O Jφ ρ α) := by rfl
+noncomputable def WModAnal (Jφ ρ : V → ℝ) (α : ℝ) : ℝ := -log (ZModAnal S O Jφ ρ α)
+theorem WMod_anal_def : WModAnal S O = fun Jφ ρ α ↦ -log (ZModAnal S O Jφ ρ α) := by rfl
 @[simp] theorem WMod_anal_apply (Jφ ρ : V → ℝ) (α : ℝ) :
-    WMod_anal S O Jφ ρ α = -log (ZMod_anal S O Jφ ρ α) := by rfl
+    WModAnal S O Jφ ρ α = -log (ZModAnal S O Jφ ρ α) := by rfl
 theorem unnormZ'B_zero_rho (Jφ JB : V → ℝ) (α : ℝ) :
     unnormZ'B S O Jφ JB 0 α = unnormZB S O Jφ JB α := by simp
 theorem Z'B_anal_zero_rho (Jφ JB : V → ℝ) (α : ℝ) :
-    Z'B_anal S O Jφ JB 0 α = ZB_anal S O Jφ JB α := by simp
+    Z'BAnal S O Jφ JB 0 α = ZBAnal S O Jφ JB α := by simp
 /-- Boundary specialization `W'_B[Jφ, JB, 0, α] = W_B[Jφ, JB, α]`. -/
 theorem W'B_anal_zero_rho (Jφ JB : V → ℝ) (α : ℝ) :
-    W'B_anal S O Jφ JB 0 α = WB_anal S O Jφ JB α := by simp
+    W'BAnal S O Jφ JB 0 α = WBAnal S O Jφ JB α := by simp
 end PathIntegrals
 
 section GaussianElimination
@@ -279,20 +279,20 @@ theorem partitionB_eq (α : ℝ) :
   simpa [unnormZ'B_apply, sourcedActionB_zero_rho, partitionB_def, unnormZMod_apply,
     partitionMod_def] using unnormZ'B_eq_gaussian_eliminated S O 0 0 0 α
 /-- Exact Gaussian elimination formula for `Z'_B`. -/
-theorem Z'B_anal_eq (Jφ JB ρ : V → ℝ) (α : ℝ) : Z'B_anal S O Jφ JB ρ α =
-    exp ((1 / 2 : ℝ) * ∑ x, JB x ^ 2) * ZMod_anal S O Jφ (ρ + α • JB) α := by
+theorem Z'B_anal_eq (Jφ JB ρ : V → ℝ) (α : ℝ) : Z'BAnal S O Jφ JB ρ α =
+    exp ((1 / 2 : ℝ) * ∑ x, JB x ^ 2) * ZModAnal S O Jφ (ρ + α • JB) α := by
   rw [Z'B_anal_apply, unnormZ'B_eq_gaussian_eliminated, partitionB_eq, ZMod_anal_apply]
   field_simp [(by positivity : √(2 * π) ^ Fintype.card V ≠ 0)]
 /-- Closed-form Gaussian identity: `W'_B = -(1 / 2) ∑ (JB x)^2 + W_mod(Jφ, ρ + α • JB, α)`. -/
 theorem W'B_anal_eq (Jφ JB ρ : V → ℝ) (α : ℝ) (hnum : 0 < unnormZMod S O Jφ (ρ + α • JB) α)
-    (hden : 0 < partitionMod S O α) : W'B_anal S O Jφ JB ρ α =
-      -(1 / 2 : ℝ) * ∑ x, JB x ^ 2 + WMod_anal S O Jφ (ρ + α • JB) α := by
+    (hden : 0 < partitionMod S O α) : W'BAnal S O Jφ JB ρ α =
+      -(1 / 2 : ℝ) * ∑ x, JB x ^ 2 + WModAnal S O Jφ (ρ + α • JB) α := by
   rw [W'B_anal_apply, Z'B_anal_eq, ZMod_anal_apply,
     log_mul (exp_ne_zero _) (div_pos hnum hden).ne', log_exp, ← ZMod_anal_apply, WMod_anal_apply]
   ring
-theorem Z'B_anal_zero_alpha (Jφ ρ : V → ℝ) : Z'B_anal S O Jφ 0 ρ 0 = Z_anal S O Jφ ρ := by
+theorem Z'B_anal_zero_alpha (Jφ ρ : V → ℝ) : Z'BAnal S O Jφ 0 ρ 0 = ZAnal S O Jφ ρ := by
   rw [Z'B_anal_eq]; simp [partitionMod_def, partitionS_def]
-theorem W'B_anal_zero_alpha (Jφ ρ : V → ℝ) : W'B_anal S O Jφ 0 ρ 0 = W_anal S O Jφ ρ := by
+theorem W'B_anal_zero_alpha (Jφ ρ : V → ℝ) : W'BAnal S O Jφ 0 ρ 0 = WAnal S O Jφ ρ := by
   rw [W'B_anal_apply, Z'B_anal_zero_alpha, W_anal_apply]
 /-- One-dimensional Gaussian IBP identity `∫ b, (b - c) * exp(-(b^2/2 - c*b)) = 0`. -/
 theorem schwingerDyson_B_ibp_single (c : ℝ) :
@@ -684,11 +684,11 @@ theorem ward_implies_directionalDeriv {V : Type*} [Fintype V] [DecidableEq V]
 private theorem master_lhs_reduction {V : Type*} [Fintype V] [DecidableEq V]
     (S : (V → ℝ) → ℝ) (O : (V → ℝ) → V → ℝ) {r : ℕ} (hr : 1 ≤ r) (xs : Fin r → V)
     {c : ℝ} {g : ℝ → ℝ} (hg : ContDiffAt ℝ ∞ g 0)
-    (hev : (fun α ↦ directionalDeriv xs (fun JB ↦ WB_anal S O 0 JB α) 0) =ᶠ[𝓝 0]
+    (hev : (fun α ↦ directionalDeriv xs (fun JB ↦ WBAnal S O 0 JB α) 0) =ᶠ[𝓝 0]
       fun α ↦ c + α ^ r * g α) : (Nat.factorial r : ℝ)⁻¹ * iteratedDeriv r (fun α ↦
-      (-1 : ℝ) ^ (r - 1) * directionalDeriv xs (fun JB ↦ WB_anal S O 0 JB α) 0) 0 =
+      (-1 : ℝ) ^ (r - 1) * directionalDeriv xs (fun JB ↦ WBAnal S O 0 JB α) 0) 0 =
       (-1 : ℝ) ^ (r - 1) * g 0 := by
-  have hcd : ContDiffAt ℝ (↑r) (fun α ↦ directionalDeriv xs (fun JB ↦ WB_anal S O 0 JB α) 0) 0 :=
+  have hcd : ContDiffAt ℝ (↑r) (fun α ↦ directionalDeriv xs (fun JB ↦ WBAnal S O 0 JB α) 0) 0 :=
     ((contDiffAt_const.add
       ((by fun_prop : ContDiffAt ℝ ∞ (fun α : ℝ ↦ α ^ r) 0).mul hg)).of_le
       (by simp)).congr_of_eventuallyEq hev
@@ -782,24 +782,24 @@ theorem unnormZMod_pos {Jφ ρ : V → ℝ} {α : ℝ} (hp : (Jφ, ρ, α) ∈ e
 theorem partitionMod_pos {α : ℝ} (hα : |α| < δ) : 0 < partitionMod S O α := by
   simpa [partitionMod_def, unnormZMod_apply] using
     unnormZMod_pos S O hS hO hδ hint (by simp [hη, hα] : (0, 0, α) ∈ expMomentDomain V δ η)
-/-- Smoothness (`ContDiffOn ℝ ∞`) of `WMod_anal` on `expMomentDomain V δ η`. -/
+/-- Smoothness (`ContDiffOn ℝ ∞`) of `WModAnal` on `expMomentDomain V δ η`. -/
 theorem contDiffOn_WMod_anal : ContDiffOn ℝ ∞
-    (fun p : (V → ℝ) × (V → ℝ) × ℝ ↦ WMod_anal S O p.1 p.2.1 p.2.2) (expMomentDomain V δ η) := by
+    (fun p : (V → ℝ) × (V → ℝ) × ℝ ↦ WModAnal S O p.1 p.2.1 p.2.2) (expMomentDomain V δ η) := by
   have hnum := contDiffOn_unnormZMod S O hS hO hδ hint
   have hden : ContDiffOn ℝ ∞ (fun p : (V → ℝ) × (V → ℝ) × ℝ ↦ partitionMod S O p.2.2)
       (expMomentDomain V δ η) := (hnum.comp (f := fun p : (V → ℝ) × (V → ℝ) × ℝ ↦
     ((0 : V → ℝ), (0 : V → ℝ), p.2.2)) (by fun_prop) fun _ hp ↦ by
       simp [hη, (mem_expMomentDomain.mp hp).2.2]).congr fun _ _ ↦ by
     simp [partitionMod_def, unnormZMod_apply]
-  have hZ : ContDiffOn ℝ ∞ (fun p : (V → ℝ) × (V → ℝ) × ℝ ↦ ZMod_anal S O p.1 p.2.1 p.2.2)
+  have hZ : ContDiffOn ℝ ∞ (fun p : (V → ℝ) × (V → ℝ) × ℝ ↦ ZModAnal S O p.1 p.2.1 p.2.2)
       (expMomentDomain V δ η) := (hnum.div hden fun p hp ↦ (partitionMod_pos S O hS hO hδ hη hint
         (mem_expMomentDomain.mp hp).2.2).ne').congr fun _ _ ↦ by simp
   exact ((hZ.log fun p hp ↦ (div_pos (unnormZMod_pos S O hS hO hδ hint hp)
     (partitionMod_pos S O hS hO hδ hη hint (mem_expMomentDomain.mp hp).2.2)).ne').neg).congr
     fun _ _ ↦ by simp
-/-- Smoothness (`ContDiffOn ℝ ∞`) of `W'B_anal` on `extMomentDomain V δ η`. -/
+/-- Smoothness (`ContDiffOn ℝ ∞`) of `W'BAnal` on `extMomentDomain V δ η`. -/
 theorem contDiffOn_W'B_anal : ContDiffOn ℝ ∞
-    (fun q : (V → ℝ) × (V → ℝ) × (V → ℝ) × ℝ ↦ W'B_anal S O q.1 q.2.1 q.2.2.1 q.2.2.2)
+    (fun q : (V → ℝ) × (V → ℝ) × (V → ℝ) × ℝ ↦ W'BAnal S O q.1 q.2.1 q.2.2.1 q.2.2.2)
     (extMomentDomain V δ η) := by
   have hmap : MapsTo (fun q : (V → ℝ) × (V → ℝ) × (V → ℝ) × ℝ ↦
       (q.1, q.2.2.1 + q.2.2.2 • q.2.1, q.2.2.2)) (extMomentDomain V δ η) (expMomentDomain V δ η) :=
@@ -812,7 +812,7 @@ theorem contDiffOn_W'B_anal : ContDiffOn ℝ ∞
 /-- Continuity boundary limit of `W'_B` as `ρ → 0`. -/
 theorem tendsto_W'B_anal_zero_rho {Jφ JB : V → ℝ} {α : ℝ}
     (hmem : (Jφ, JB, 0, α) ∈ extMomentDomain V δ η) : Tendsto (fun p : (V → ℝ) × ℝ ↦
-      W'B_anal S O Jφ JB p.1 p.2) (𝓝 (0, α)) (𝓝 (WB_anal S O Jφ JB α)) := by
+      W'BAnal S O Jφ JB p.1 p.2) (𝓝 (0, α)) (𝓝 (WBAnal S O Jφ JB α)) := by
   have ht := ((contDiffOn_W'B_anal S O hS hO hδ hη hint).continuousOn.continuousAt
     ((isOpen_extMomentDomain δ η).mem_nhds hmem)).tendsto.comp
     (by fun_prop : ContinuousAt (fun p : (V → ℝ) × ℝ ↦ (Jφ, JB, p.1, p.2)) (0, α)).tendsto
@@ -820,7 +820,7 @@ theorem tendsto_W'B_anal_zero_rho {Jφ JB : V → ℝ} {α : ℝ}
 /-- Continuity boundary limit of `W'_B` as `(JB, α) → (0, 0)`. -/
 theorem tendsto_W'B_anal_zero_alpha {Jφ ρ : V → ℝ}
     (hmem : (Jφ, 0, ρ, 0) ∈ extMomentDomain V δ η) : Tendsto (fun p : (V → ℝ) × ℝ ↦
-      W'B_anal S O Jφ p.1 ρ p.2) (𝓝 (0, 0)) (𝓝 (W_anal S O Jφ ρ)) := by
+      W'BAnal S O Jφ p.1 ρ p.2) (𝓝 (0, 0)) (𝓝 (WAnal S O Jφ ρ)) := by
   have ht := ((contDiffOn_W'B_anal S O hS hO hδ hη hint).continuousOn.continuousAt
     ((isOpen_extMomentDomain δ η).mem_nhds hmem)).tendsto.comp
     (by fun_prop : ContinuousAt (fun p : (V → ℝ) × ℝ ↦ (Jφ, p.1, ρ, p.2)) (0, 0)).tendsto
@@ -828,28 +828,28 @@ theorem tendsto_W'B_anal_zero_alpha {Jφ ρ : V → ℝ}
 /-- Exact analytic Fréchet Ward identity: `-(JB x) = ∂_{JB x} W'_B - α * ∂_{ρ x} W'_B`. -/
 theorem ward_identity_W'B_anal_fderiv [DecidableEq V] {Jφ JB ρ : V → ℝ} {α : ℝ}
     (hmem : (Jφ, JB, ρ, α) ∈ extMomentDomain V δ η) (x : V) :
-    -(JB x) = fderiv ℝ (fun JB' ↦ W'B_anal S O Jφ JB' ρ α) JB (Pi.single x 1) -
-      α * fderiv ℝ (fun ρ' ↦ W'B_anal S O Jφ JB ρ' α) ρ (Pi.single x 1) := by
+    -(JB x) = fderiv ℝ (fun JB' ↦ W'BAnal S O Jφ JB' ρ α) JB (Pi.single x 1) -
+      α * fderiv ℝ (fun ρ' ↦ W'BAnal S O Jφ JB ρ' α) ρ (Pi.single x 1) := by
   have hm := mem_extMomentDomain.mp hmem
-  have hG_cd : ContDiffAt ℝ ∞ (fun p : (V → ℝ) × (V → ℝ) × ℝ ↦ WMod_anal S O p.1 p.2.1 p.2.2)
+  have hG_cd : ContDiffAt ℝ ∞ (fun p : (V → ℝ) × (V → ℝ) × ℝ ↦ WModAnal S O p.1 p.2.1 p.2.2)
       (Jφ, ρ + α • JB, α) := (contDiffOn_WMod_anal S O hS hO hδ hη hint).contDiffAt
     ((isOpen_expMomentDomain δ η).mem_nhds ⟨hm.1, hm.2.1, hm.2.2⟩)
-  have hG_diff : DifferentiableAt ℝ (fun r ↦ WMod_anal S O Jφ r α) (ρ + α • JB) := by
+  have hG_diff : DifferentiableAt ℝ (fun r ↦ WModAnal S O Jφ r α) (ρ + α • JB) := by
     simpa only [Function.comp_def] using (hG_cd.differentiableAt (by simp)).comp (ρ + α • JB)
       (by fun_prop : DifferentiableAt ℝ (fun r : V → ℝ ↦ (Jφ, r, α)) (ρ + α • JB))
-  have hW' {JB' ρ'} (hq : (Jφ, JB', ρ', α) ∈ extMomentDomain V δ η) : W'B_anal S O Jφ JB' ρ' α =
-      -(1 / 2 : ℝ) * ∑ y, JB' y ^ 2 + WMod_anal S O Jφ (ρ' + α • JB') α :=
+  have hW' {JB' ρ'} (hq : (Jφ, JB', ρ', α) ∈ extMomentDomain V δ η) : W'BAnal S O Jφ JB' ρ' α =
+      -(1 / 2 : ℝ) * ∑ y, JB' y ^ 2 + WModAnal S O Jφ (ρ' + α • JB') α :=
     let h := mem_extMomentDomain.mp hq
     W'B_anal_eq S O Jφ JB' ρ' α (unnormZMod_pos S O hS hO hδ hint ⟨h.1, h.2.1, h.2.2⟩)
       (partitionMod_pos S O hS hO hδ hη hint h.2.2)
   have hopen := (isOpen_extMomentDomain δ η).mem_nhds hmem
-  have hJB_ev : (fun JB' ↦ W'B_anal S O Jφ JB' ρ α) =ᶠ[𝓝 JB]
-      fun JB' ↦ -(1 / 2 : ℝ) * ∑ y, JB' y ^ 2 + WMod_anal S O Jφ (ρ + α • JB') α :=
+  have hJB_ev : (fun JB' ↦ W'BAnal S O Jφ JB' ρ α) =ᶠ[𝓝 JB]
+      fun JB' ↦ -(1 / 2 : ℝ) * ∑ y, JB' y ^ 2 + WModAnal S O Jφ (ρ + α • JB') α :=
     Filter.Eventually.mono
       ((by fun_prop : Continuous fun JB' ↦ (Jφ, JB', ρ, α)).continuousAt.preimage_mem_nhds hopen)
       fun _ h ↦ hW' h
-  have hρ_ev : (fun ρ' ↦ W'B_anal S O Jφ JB ρ' α) =ᶠ[𝓝 ρ]
-      fun ρ' ↦ -(1 / 2 : ℝ) * ∑ y, JB y ^ 2 + WMod_anal S O Jφ (ρ' + α • JB) α :=
+  have hρ_ev : (fun ρ' ↦ W'BAnal S O Jφ JB ρ' α) =ᶠ[𝓝 ρ]
+      fun ρ' ↦ -(1 / 2 : ℝ) * ∑ y, JB y ^ 2 + WModAnal S O Jφ (ρ' + α • JB) α :=
     Filter.Eventually.mono
       ((by fun_prop : Continuous fun ρ' ↦ (Jφ, JB, ρ', α)).continuousAt.preimage_mem_nhds hopen)
       fun _ h ↦ hW' h
@@ -859,8 +859,8 @@ theorem ward_identity_W'B_anal_fderiv [DecidableEq V] {Jφ JB ρ : V → ℝ} {�
   have h2' := (hG_diff.hasFDerivAt.comp ρ ((ContinuousLinearMap.id ℝ
     (V → ℝ)).hasFDerivAt.add_const (α • JB))).const_add (-(1 / 2 : ℝ) * ∑ y, JB y ^ 2)
   rw [hJB_ev.fderiv_eq, hρ_ev.fderiv_eq, show fderiv ℝ (fun JB' ↦ -(1 / 2 : ℝ) * ∑ y, JB' y ^ 2 +
-      WMod_anal S O Jφ (ρ + α • JB') α) JB = _ from h1'.fderiv, show fderiv ℝ (fun ρ' ↦
-      -(1 / 2 : ℝ) * ∑ y, JB y ^ 2 + WMod_anal S O Jφ (ρ' + α • JB) α) ρ = _ from h2'.fderiv]
+      WModAnal S O Jφ (ρ + α • JB') α) JB = _ from h1'.fderiv, show fderiv ℝ (fun ρ' ↦
+      -(1 / 2 : ℝ) * ∑ y, JB y ^ 2 + WModAnal S O Jφ (ρ' + α • JB) α) ρ = _ from h2'.fderiv]
   simp only [add_apply, smul_apply, sum_apply, ContinuousLinearMap.proj_apply,
     ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply, smul_eq_mul, Pi.single_apply,
     mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte,
@@ -868,64 +868,73 @@ theorem ward_identity_W'B_anal_fderiv [DecidableEq V] {Jφ JB ρ : V → ℝ} {�
 /-- Coordinate-derivative form of the analytic Ward identity for `W'_B`. -/
 theorem ward_identity_W'B_anal [DecidableEq V] {Jφ JB ρ : V → ℝ} {α : ℝ}
     (hmem : (Jφ, JB, ρ, α) ∈ extMomentDomain V δ η) (x : V) :
-    -(JB x) = deriv (fun j ↦ W'B_anal S O Jφ (Function.update JB x j) ρ α) (JB x) -
-      α * deriv (fun r ↦ W'B_anal S O Jφ JB (Function.update ρ x r) α) (ρ x) := by
+    -(JB x) = deriv (fun j ↦ W'BAnal S O Jφ (Function.update JB x j) ρ α) (JB x) -
+      α * deriv (fun r ↦ W'BAnal S O Jφ JB (Function.update ρ x r) α) (ρ x) := by
   have hcd := ((contDiffOn_W'B_anal S O hS hO hδ hη hint).contDiffAt
     ((isOpen_extMomentDomain δ η).mem_nhds hmem)).differentiableAt (by simp)
-  have hd1 : DifferentiableAt ℝ (fun JB' ↦ W'B_anal S O Jφ JB' ρ α) JB := by
+  have hd1 : DifferentiableAt ℝ (fun JB' ↦ W'BAnal S O Jφ JB' ρ α) JB := by
     simpa only [Function.comp_def] using
       hcd.comp JB (by fun_prop : DifferentiableAt ℝ (fun JB' : V → ℝ ↦ (Jφ, JB', ρ, α)) JB)
-  have hd2 : DifferentiableAt ℝ (fun ρ' ↦ W'B_anal S O Jφ JB ρ' α) ρ := by
+  have hd2 : DifferentiableAt ℝ (fun ρ' ↦ W'BAnal S O Jφ JB ρ' α) ρ := by
     simpa only [Function.comp_def] using
       hcd.comp ρ (by fun_prop : DifferentiableAt ℝ (fun ρ' : V → ℝ ↦ (Jφ, JB, ρ', α)) ρ)
   rw [(hasDerivAt_update_eq_fderiv hd1 x).deriv, (hasDerivAt_update_eq_fderiv hd2 x).deriv]
   exact ward_identity_W'B_anal_fderiv S O hS hO hδ hη hint hmem x
-/-- Analytic Master Equation proved via the Ward identity and `ward_implies_directionalDeriv`. -/
-theorem master_equation_from_ward [DecidableEq V] {r : ℕ} (hr : 1 ≤ r) (xs : Fin r → V) :
+/-- Analytic Master Equation proved from a supplied `W'_B` Ward identity on `extMomentDomain`. -/
+theorem master_equation_from_ward_hyp [DecidableEq V] {r : ℕ} (hr : 1 ≤ r) (xs : Fin r → V)
+    (hward : ∀ (JB ρ : V → ℝ) (α : ℝ), (0, JB, ρ, α) ∈ extMomentDomain V δ η → ∀ x : V,
+      fderiv ℝ (fun JB' ↦ W'BAnal S O 0 JB' ρ α) JB (Pi.single x 1) =
+        -(JB x) + α * fderiv ℝ (fun ρ' ↦ W'BAnal S O 0 JB ρ' α) ρ (Pi.single x 1)) :
     (Nat.factorial r : ℝ)⁻¹ * iteratedDeriv r (fun α ↦ (-1 : ℝ) ^ (r - 1) *
-      directionalDeriv xs (fun JB ↦ WB_anal S O 0 JB α) 0) 0 =
-      (-1 : ℝ) ^ (r - 1) * directionalDeriv xs (fun ρ ↦ W_anal S O 0 ρ) 0 := by
+      directionalDeriv xs (fun JB ↦ WBAnal S O 0 JB α) 0) 0 =
+      (-1 : ℝ) ^ (r - 1) * directionalDeriv xs (fun ρ ↦ WAnal S O 0 ρ) 0 := by
   let U : Set ((V → ℝ) × (V → ℝ) × ℝ) := {p | (0, p.1, p.2.1, p.2.2) ∈ extMomentDomain V δ η}
   have hU : IsOpen U := (isOpen_extMomentDomain δ η).preimage (by fun_prop)
-  have hF : ContDiffOn ℝ ∞ (fun p : (V → ℝ) × (V → ℝ) × ℝ ↦ W'B_anal S O 0 p.1 p.2.1 p.2.2) U :=
+  have hF : ContDiffOn ℝ ∞ (fun p : (V → ℝ) × (V → ℝ) × ℝ ↦ W'BAnal S O 0 p.1 p.2.1 p.2.2) U :=
     (contDiffOn_W'B_anal S O hS hO hδ hη hint).comp
       (f := fun p : (V → ℝ) × (V → ℝ) × ℝ ↦ (0, p.1, p.2.1, p.2.2)) (by fun_prop) fun _ h ↦ h
-  have hev : (fun α ↦ directionalDeriv xs (fun JB ↦ WB_anal S O 0 JB α) 0) =ᶠ[𝓝 0]
+  have hev : (fun α ↦ directionalDeriv xs (fun JB ↦ WBAnal S O 0 JB α) 0) =ᶠ[𝓝 0]
       fun α ↦ (if r = 1 then 0 else if h2 : r = 2 then
         -(if xs ⟨0, hr⟩ = xs ⟨1, by omega⟩ then 1 else 0) else 0) +
-        α ^ r * directionalDeriv xs (fun ρ ↦ W'B_anal S O 0 0 ρ α) 0 := by
+        α ^ r * directionalDeriv xs (fun ρ ↦ W'BAnal S O 0 0 ρ α) 0 := by
     filter_upwards [(by fun_prop : Continuous fun α : ℝ ↦ ((0 : V → ℝ), (0 : V → ℝ), α)).tendsto 0
       (hU.mem_nhds (by simp [U, hδ, hη]))] with α hα
-    have hfun : (fun JB ↦ W'B_anal S O 0 JB 0 α) = fun JB ↦ WB_anal S O 0 JB α :=
+    have hfun : (fun JB ↦ W'BAnal S O 0 JB 0 α) = fun JB ↦ WBAnal S O 0 JB α :=
       funext fun JB ↦ W'B_anal_zero_rho S O 0 JB α
-    simpa [hfun] using ward_implies_directionalDeriv hU hF (fun JB ρ α hm x ↦ by
-      linarith [ward_identity_W'B_anal_fderiv S O hS hO hδ hη hint hm x]) hr xs hα
-  have hg_cd := contDiffAt_directionalDeriv_slice xs hδ hη (fun Jφ ρ α ↦ W'B_anal S O Jφ 0 ρ α)
+    simpa [hfun] using ward_implies_directionalDeriv hU hF hward hr xs hα
+  have hg_cd := contDiffAt_directionalDeriv_slice xs hδ hη (fun Jφ ρ α ↦ W'BAnal S O Jφ 0 ρ α)
     ((contDiffOn_W'B_anal S O hS hO hδ hη hint).comp
       (f := fun p : (V → ℝ) × (V → ℝ) × ℝ ↦ (p.1, (0 : V → ℝ), p.2.1, p.2.2)) (by fun_prop)
       fun p hp ↦ ⟨(mem_expMomentDomain.mp hp).1, by simpa using (mem_expMomentDomain.mp hp).2.1,
         (mem_expMomentDomain.mp hp).2.2⟩)
   rw [master_lhs_reduction S O hr xs hg_cd hev,
-    show (fun ρ ↦ W'B_anal S O 0 0 ρ 0) = fun ρ ↦ W_anal S O 0 ρ from
+    show (fun ρ ↦ W'BAnal S O 0 0 ρ 0) = fun ρ ↦ WAnal S O 0 ρ from
       funext fun ρ ↦ W'B_anal_zero_alpha S O 0 ρ]
+/-- Analytic Master Equation proved via the Ward identity and `ward_implies_directionalDeriv`. -/
+theorem master_equation_from_ward [DecidableEq V] {r : ℕ} (hr : 1 ≤ r) (xs : Fin r → V) :
+    (Nat.factorial r : ℝ)⁻¹ * iteratedDeriv r (fun α ↦ (-1 : ℝ) ^ (r - 1) *
+      directionalDeriv xs (fun JB ↦ WBAnal S O 0 JB α) 0) 0 =
+      (-1 : ℝ) ^ (r - 1) * directionalDeriv xs (fun ρ ↦ WAnal S O 0 ρ) 0 :=
+  master_equation_from_ward_hyp S O hS hO hδ hη hint hr xs fun JB ρ α hm x ↦ by
+    linarith [ward_identity_W'B_anal_fderiv S O hS hO hδ hη hint hm x]
 /-- Direct proof of the analytic Master Equation via exact Gaussian elimination. -/
 theorem master_equation_from_gaussian [DecidableEq V] {r : ℕ} (hr : 1 ≤ r) (xs : Fin r → V) :
     (Nat.factorial r : ℝ)⁻¹ * iteratedDeriv r (fun α ↦ (-1 : ℝ) ^ (r - 1) *
-      directionalDeriv xs (fun JB ↦ WB_anal S O 0 JB α) 0) 0 =
-      (-1 : ℝ) ^ (r - 1) * directionalDeriv xs (fun ρ ↦ W_anal S O 0 ρ) 0 := by
+      directionalDeriv xs (fun JB ↦ WBAnal S O 0 JB α) 0) 0 =
+      (-1 : ℝ) ^ (r - 1) * directionalDeriv xs (fun ρ ↦ WAnal S O 0 ρ) 0 := by
   let c := directionalDeriv xs (fun JB : V → ℝ ↦ -(1 / 2 : ℝ) * ∑ x, JB x ^ 2) 0
-  have hev : (fun α ↦ directionalDeriv xs (fun JB ↦ WB_anal S O 0 JB α) 0) =ᶠ[𝓝 0]
-      fun α ↦ c + α ^ r * directionalDeriv xs (fun ρ ↦ WMod_anal S O 0 ρ α) 0 := by
+  have hev : (fun α ↦ directionalDeriv xs (fun JB ↦ WBAnal S O 0 JB α) 0) =ᶠ[𝓝 0]
+      fun α ↦ c + α ^ r * directionalDeriv xs (fun ρ ↦ WModAnal S O 0 ρ α) 0 := by
     filter_upwards [Metric.ball_mem_nhds 0 hδ] with α hα
     have hα' : |α| < δ := by simpa [Real.dist_eq] using hα
     have hs_open : IsOpen {ρ : V → ℝ | (0, ρ, α) ∈ expMomentDomain V δ η} :=
       (isOpen_expMomentDomain δ η).preimage (by fun_prop)
-    have hW_cd : ContDiffOn ℝ ∞ (fun ρ ↦ WMod_anal S O 0 ρ α)
+    have hW_cd : ContDiffOn ℝ ∞ (fun ρ ↦ WModAnal S O 0 ρ α)
         {ρ | (0, ρ, α) ∈ expMomentDomain V δ η} :=
       (contDiffOn_WMod_anal S O hS hO hδ hη hint).comp (f := fun ρ ↦ (0, ρ, α))
         (by fun_prop) fun _ h ↦ h
-    have hJB_ev : (fun JB ↦ WB_anal S O 0 JB α) =ᶠ[𝓝 0]
-        fun JB ↦ -(1 / 2 : ℝ) * ∑ x, JB x ^ 2 + WMod_anal S O 0 (α • JB) α := by
+    have hJB_ev : (fun JB ↦ WBAnal S O 0 JB α) =ᶠ[𝓝 0]
+        fun JB ↦ -(1 / 2 : ℝ) * ∑ x, JB x ^ 2 + WModAnal S O 0 (α • JB) α := by
       filter_upwards [(by fun_prop : Continuous fun JB : V → ℝ ↦
         ((0 : V → ℝ), JB, (0 : V → ℝ), α)).tendsto 0 ((isOpen_extMomentDomain δ η).mem_nhds
         (by simp [hη, hα']))] with JB hJB
@@ -935,18 +944,18 @@ theorem master_equation_from_gaussian [DecidableEq V] {r : ℕ} (hr : 1 ≤ r) (
         (partitionMod_pos S O hS hO hδ hη hint hJB'.2.2)]; simp
     have hy0 : α • (0 : V → ℝ) ∈ {ρ | (0, ρ, α) ∈ expMomentDomain V δ η} := by
       simpa only [smul_zero] using (by simp [hη, hα'] : (0 : V → ℝ) ∈ _)
-    have hsm_cd : ContDiffAt ℝ (↑r) (fun JB : V → ℝ ↦ WMod_anal S O 0 (α • JB) α) 0 :=
+    have hsm_cd : ContDiffAt ℝ (↑r) (fun JB : V → ℝ ↦ WModAnal S O 0 (α • JB) α) 0 :=
       ((hW_cd.contDiffAt (hs_open.mem_nhds hy0)).comp 0
         (by fun_prop : ContDiffAt ℝ ∞ (fun JB : V → ℝ ↦ α • JB) 0)).of_le (by simp)
     rw [directionalDeriv_congr_eventuallyEq xs hJB_ev, directionalDeriv_add xs
       (by fun_prop : ContDiffAt ℝ (↑r) (fun JB : V → ℝ ↦ -(1 / 2 : ℝ) * ∑ x, JB x ^ 2) 0) hsm_cd,
       directionalDeriv_comp_smul xs α hs_open hW_cd (y := 0) hy0, smul_zero]
-  rw [master_lhs_reduction S O hr xs (contDiffAt_directionalDeriv_slice xs hδ hη (WMod_anal S O)
+  rw [master_lhs_reduction S O hr xs (contDiffAt_directionalDeriv_slice xs hδ hη (WModAnal S O)
     (contDiffOn_WMod_anal S O hS hO hδ hη hint)) hev]
-  have hg0 : (fun ρ : V → ℝ ↦ WMod_anal S O 0 ρ 0) = fun ρ ↦ W_anal S O 0 ρ := funext fun ρ ↦ by
+  have hg0 : (fun ρ : V → ℝ ↦ WModAnal S O 0 ρ 0) = fun ρ ↦ WAnal S O 0 ρ := funext fun ρ ↦ by
     simp [WMod_anal_apply, ZMod_anal_apply, W_anal_apply, Z_anal_apply, unnormZMod_apply,
       unnormZ_apply, partitionMod_def, partitionS_def, modifiedAction_apply]
-  change (-1 : ℝ) ^ (r - 1) * directionalDeriv xs (fun ρ ↦ WMod_anal S O 0 ρ 0) 0 = _; rw [hg0]
+  change (-1 : ℝ) ^ (r - 1) * directionalDeriv xs (fun ρ ↦ WModAnal S O 0 ρ 0) 0 = _; rw [hg0]
 end ExpSmooth
 end WardAndMasterEquation
 
@@ -1017,9 +1026,9 @@ theorem phi4_integrable_exp_moments (m lam : ℝ) (hlam : 0 < lam) {δ η : ℝ}
 theorem phi4_nonvacuity_master_equation (m lam : ℝ) (hlam : 0 < lam) {r : ℕ} (hr : 1 ≤ r)
     (xs : Fin r → Fin 2) :
     (Nat.factorial r : ℝ)⁻¹ * iteratedDeriv r (fun α ↦ (-1 : ℝ) ^ (r - 1) *
-      directionalDeriv xs (fun JB ↦ WB_anal (phi4Action m lam) (compositePowerOp 2) 0 JB α) 0) 0 =
+      directionalDeriv xs (fun JB ↦ WBAnal (phi4Action m lam) (compositePowerOp 2) 0 JB α) 0) 0 =
       (-1 : ℝ) ^ (r - 1) *
-        directionalDeriv xs (fun ρ ↦ W_anal (phi4Action m lam) (compositePowerOp 2) 0 ρ) 0 := by
+        directionalDeriv xs (fun ρ ↦ WAnal (phi4Action m lam) (compositePowerOp 2) 0 ρ) 0 := by
   have hδ : 0 < √(lam / 3) / 2 := half_pos (sqrt_pos.mpr (by positivity))
   exact master_equation_from_ward (phi4Action m lam) (compositePowerOp 2)
     (Continuous.measurable (by rw [phi4Action_def]; fun_prop))

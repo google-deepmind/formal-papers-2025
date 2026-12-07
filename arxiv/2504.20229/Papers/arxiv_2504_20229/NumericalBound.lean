@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Helmut Linde, "An improved bound for the
-   ground state of a Schrödinger operator on a loop", arXiv:2504.20229 (v1),
+   ground state of a Schrödinger operator on a loop", arXiv:2504.20229 (v2),
    https://arxiv.org/abs/2504.20229. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 This module formalizes the crude $B_1$-only bound from Section 2 and the analytical proof of
 Theorem 2.2 ($\lambda_\Gamma > 0.81$) from Section 5 of Helmut Linde's paper *An improved bound
-for the ground state energy of a Schrödinger operator on a loop* (`arXiv:2504.20229v1`).
+for the ground state energy of a Schrödinger operator on a loop* (`arXiv:2504.20229v2`).
 
 ## Main results
 
@@ -56,7 +56,7 @@ for the ground state energy of a Schrödinger operator on a loop* (`arXiv:2504.2
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2504.20229v1`):
+* `main.tex` (`arXiv:2504.20229v2`):
   * Section 2 (`main.tex:110-122`): crude bound and Theorem 2.2 (`theorem:main_result2`).
   * Section 5 (`main.tex:631-844`): level-set characterization, linearizations
     (`eq:estimate_F_tangent`, `eq:estimate_G_tangent`, `eq:B2_on_L2`, `eq:estimate_D_tangent`,

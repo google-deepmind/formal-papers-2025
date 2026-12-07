@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Attila Joó, "Hindrance from a wasteful
-   common independent set", arXiv:2501.04342v1, https://arxiv.org/abs/2501.04342v1. Original
+   common independent set", arXiv:2501.04342v3, https://arxiv.org/abs/2501.04342v3. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.TautoSet
 # Preprocessing and the Popularity Matroid
 
 This module formalizes Sections 4.1 and 4.2 of Attila Joó, *Hindrance from a wasteful common
-independent set* (`arXiv:2501.04342v1`):
+independent set* (`arXiv:2501.04342v3`):
 
 * **Preprocessing (Section 4.1)**: Zorn extension of a common independent set `I` to a maximal
   common independent set `I*`, rank invariance under contraction

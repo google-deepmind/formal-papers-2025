@@ -22,12 +22,11 @@ finite-difference grid `ZMod M × ZMod M → ℝ` (`[NeZero M]`) under standard 
 1. **Unique trajectory solvability**: `existsUnique_unbalancedL21SESAV_step` and
    `existsUnique_unbalancedL21SESAVScheme` (via the parameterized solver
    `l21SESAV_general_traj_existsUnique` with unit stabilization weight `c_stab = fun _ ↦ 1`).
-2. **Unconditional energy stability** (Theorem 4.6 / `\label{thm:energy_un_L21}`):
+2. **Unconditional energy stability** (Theorem 4.6):
    `thm_energy_un_L21` under adjacent step ratios $r_k \ge r_* = 4036 / 10000$.
-3. **Penalty-sharpened and standard discrete MBP** (Theorem 4.7 / `\label{thm:MBP_un_L21}`,
-   Remark 7 / `\label{rem:MBP}`): `unbalancedPenalty_nonpos`, `rem_MBP_un_L21`,
-   `rem_MBP_un_L21_strict`, `thm_MBP_un_L21`, `thm_MBP_un_L21_of_predIter`, and
-   `thm_MBP_un_L21_of_isPotentialMonotone`.
+3. **Penalty-sharpened and standard discrete MBP** (Theorem 4.7, Remark 7):
+   `unbalancedPenalty_nonpos`, `rem_MBP_un_L21`, `rem_MBP_un_L21_strict`, `thm_MBP_un_L21`,
+   `thm_MBP_un_L21_of_predIter`, and `thm_MBP_un_L21_of_isPotentialMonotone`.
 
 ## Main declarations
 
@@ -44,14 +43,12 @@ finite-difference grid `ZMod M × ZMod M → ℝ` (`[NeZero M]`) under standard 
 ## Source correspondence
 
 - `tFAC_sESAV_MBP.tex` (`arXiv:2508.19965`):
-  - Section 4.3 (`\label{sub:unbalanced}`, `\eqref{def:stab_term}`,
-    `\eqref{sch:L21_un_1_1}`–`\eqref{sch:L21_un_n_2}`, L1674–1707):
+  - Section 4.3 (Eqs. (4.24)–(4.28), L1674–1707):
     `existsUnique_unbalancedL21SESAV_step`, `existsUnique_unbalancedL21SESAVScheme`.
-  - Section 4.3 Theorem 4.6 (`\label{thm:energy_un_L21}`, L1711–1713): `thm_energy_un_L21`.
-  - Section 4.3 Theorem 4.7 & Remark 7 (`\label{thm:MBP_un_L21}`, `\eqref{MBP:un_L21_tau}`,
-    `\eqref{Formu:unL21SAV_MBP_1}`, L1715–1741): `unbalancedPenalty_nonpos`,
-    `rem_MBP_un_L21`, `rem_MBP_un_L21_strict`, `thm_MBP_un_L21`, `thm_MBP_un_L21_of_predIter`,
-    `thm_MBP_un_L21_of_isPotentialMonotone`.
+  - Section 4.3 Theorem 4.6 (L1711–1713): `thm_energy_un_L21`.
+  - Section 4.3 Theorem 4.7 & Remark 7 (Eqs. (4.29)–(4.30), L1715–1741):
+    `unbalancedPenalty_nonpos`, `rem_MBP_un_L21`, `rem_MBP_un_L21_strict`, `thm_MBP_un_L21`,
+    `thm_MBP_un_L21_of_predIter`, `thm_MBP_un_L21_of_isPotentialMonotone`.
 
 ## Formalization Notes
 
@@ -127,7 +124,7 @@ theorem existsUnique_unbalancedL21SESAV_step (M : ℕ) [NeZero M] {α h m ε κ 
     (and_congr Iff.rfl (hstep_iff ..))))
 
 /-- **Full-trajectory unique solvability of the unbalanced $L2$-$1_\sigma$-sESAV scheme**: under
-Theorem `\ref{lem:L21_iter}` (`\eqref{MBP:L21_inner_tau}`, `\eqref{Cover:L21_tau}`), given initial
+Theorem 4.3 (Eqs. (4.9)–(4.10)), given initial
 data `(φ₀, R₀)` with `‖φ₀‖_∞ ≤ β`, there exists a unique unbalanced trajectory `(φ, φhat, R)`
 satisfying `φ 0 = φ₀`, `R 0 = R₀`, `‖φhat 1‖_∞ ≤ β`, and `IsUnbalancedL21SESAVScheme`. -/
 theorem existsUnique_unbalancedL21SESAVScheme (M : ℕ) [NeZero M] {α h m ε κ β : ℝ}
@@ -215,9 +212,9 @@ theorem unbalancedPenalty_nonpos (M : ℕ) [NeZero M] (α h : ℝ) {m κ β K1 :
   exact mul_nonpos_of_nonpos_of_nonneg
     (mul_nonpos_of_nonneg_of_nonpos (mul_nonneg hκ hm) (sub_nonpos.mpr (hV.le_K2 _))) hβ
 
-/-- **Remark 7 (`rem:MBP`) / Eq. `\eqref{Formu:unL21SAV_MBP_1}`**: Penalty-sharpened MBP bound
+/-- **Remark 7 (`rem:MBP`) / Eq. (4.30)**: Penalty-sharpened MBP bound
 for the unbalanced $L2$-$1_\sigma$-sESAV scheme with `IsAuxFunctional V K1 1` and
-`\eqref{MBP:un_L21_tau}`: every level `1 ≤ k ≤ n` satisfies
+Eq. (4.29): every level `1 ≤ k ≤ n` satisfies
 $(B_0^{(k)} + \kappa(1 - \varsigma) m)\|\phi^k\|_\infty \le
 (B_0^{(k)} + \kappa(1 - \varsigma) m)\beta + \mathcal{P}^k$, its divided form, and
 $\mathcal{P}^k \le 0$. -/
@@ -300,7 +297,7 @@ theorem rem_MBP_un_L21 (M : ℕ) [NeZero M] {α h m ε κ β K1 : ℝ} {t : ℕ 
     rw [add_div, mul_div_cancel_left₀ β hlam.ne'] at h1; exact h1
   exact ⟨hP, hmul, hdiv⟩
 
-/-- Strict MBP contraction for the unbalanced scheme (`rem:MBP`): whenever `0 < κ` and
+/-- Strict MBP contraction for the unbalanced scheme (Remark 7): whenever `0 < κ` and
 $V(g_h(\hat{\phi}^{k-\varsigma}, R^{k-1})) < 1$, $\mathcal{P}^k < 0$ and `‖φ k‖_∞ < β`. -/
 theorem rem_MBP_un_L21_strict (M : ℕ) [NeZero M] {α h m ε κ β K1 : ℝ} {t : ℕ → ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) (ht : StrictMono t) (hh : h ≠ 0) (hm : 0 < m) (hε : 0 < ε)
@@ -328,9 +325,9 @@ theorem rem_MBP_un_L21_strict (M : ℕ) [NeZero M] {α h m ε κ β K1 : ℝ} {t
     add_pos_of_pos_of_nonneg (l21Kernel_pos hα0 hα1 ht hk1 le_rfl) (by positivity)
   exact ⟨hP_neg, lt_of_le_of_lt hrem.2.2 (by linarith [div_neg_of_neg_of_pos hP_neg hlam])⟩
 
-/-- **Theorem 4.7 (`thm:MBP_un_L21`)**: Discrete maximum-bound principle for the novel unbalanced
+/-- **Theorem 4.7**: Discrete maximum-bound principle for the novel unbalanced
 $L2$-$1_\sigma$-sESAV scheme under `IsAuxFunctional V K1 1`, `r_j ≥ 4 / 7`, and
-`\eqref{MBP:un_L21_tau}`: if `‖φ 0‖_∞ ≤ β`, then `‖φ k‖_∞ ≤ β` for every `k ≤ n`. -/
+Eq. (4.29): if `‖φ 0‖_∞ ≤ β`, then `‖φ k‖_∞ ≤ β` for every `k ≤ n`. -/
 theorem thm_MBP_un_L21 (M : ℕ) [NeZero M] {α h m ε κ β K1 : ℝ} {t : ℕ → ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) (ht : StrictMono t) (hh : h ≠ 0) (hm : 0 < m) (hε : 0 < ε)
     (hβ : 0 < β) (hκ0 : 0 ≤ κ) {F f V : ℝ → ℝ} (hf_neg : 0 ≤ f (-β)) (hf_pos : f β ≤ 0)
@@ -348,7 +345,7 @@ theorem thm_MBP_un_L21 (M : ℕ) [NeZero M] {α h m ε κ β K1 : ℝ} {t : ℕ 
     hφhat1).1
 
 /-- Self-contained variant of `thm_MBP_un_L21` when `φhat 1` is the limit of `IsL21PredIterSeq`,
-deriving `‖φhat 1‖_∞ ≤ β` from `\eqref{MBP:un_L21_tau}` via `lem_L21_iter`. -/
+deriving `‖φhat 1‖_∞ ≤ β` from Eq. (4.29) via `lem_L21_iter`. -/
 theorem thm_MBP_un_L21_of_predIter (M : ℕ) [NeZero M] {α h m ε κ β K1 : ℝ} {t : ℕ → ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) (ht : StrictMono t) (hh : h ≠ 0) (hm : 0 < m) (hε : 0 < ε)
     (hβ : 0 < β) (hκ0 : 0 ≤ κ) {F f V : ℝ → ℝ} (hf_neg : 0 ≤ f (-β)) (hf_pos : f β ≤ 0)

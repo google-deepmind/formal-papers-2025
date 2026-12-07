@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roger Casals, Kenton Ke, "Boundedness
-   criteria for real quivers of rank 3", arXiv:2505.16955 (v1),
+   criteria for real quivers of rank 3", arXiv:2505.16955 (v3),
    https://arxiv.org/abs/2505.16955, DOI: https://doi.org/10.5802/alco.481. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 Formalizes Remarks (1), (3), and (4) in Section 4 (`main.tex` lines 730, 746--832), the existence
 of a connected rank-3 real quiver whose mutation class is bounded yet infinite (`main.tex` lines
 206, 249--261), and the boundedness of all four example quivers from Figures 1--2 and Section 5.2
-(`main.tex` lines 214--249, 955--1021) of `arXiv:2505.16955v1` under standard Lean axioms.
+(`main.tex` lines 214--249, 955--1021) of `arXiv:2505.16955v3` under standard Lean axioms.
 
 ## Main declarations
 

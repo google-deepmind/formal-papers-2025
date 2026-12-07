@@ -19,9 +19,10 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2025
-    url: "https://arxiv.org/abs/2507.21999v1"
+    url: "https://arxiv.org/abs/2507.21999v3"
     source_category: "arxiv"
-    arxiv: "2507.21999v1"
+    arxiv: "2507.21999"
+    arxiv_version: "v3"
     venue: "Theory of Stochastic processes 29(45), no.1, 2025, 129-138"
 
 related_formalizations:

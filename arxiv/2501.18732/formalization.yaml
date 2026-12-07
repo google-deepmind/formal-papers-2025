@@ -27,7 +27,7 @@ sources:
     url: "https://arxiv.org/abs/2501.18732"
     source_category: "arxiv"
     arxiv: "2501.18732"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     doi: "10.1109/PMAPS70385.2026.11762301"
     note: "source_tarball_sha256=d146d43cea272a4ed46fc756b0da27995037fab93b1bddd7304e6987fc41e13c"
 

@@ -20,20 +20,19 @@ public import Papers.arxiv_2509_07830.SingleNonIsolated
 This module completes the formalization of Section 4 of A. R. Aliabad and A. Taherifar,
 *An extension of $F$-spaces and its applications* (`arXiv:2509.07830`):
 
-- **Proposition 4.12 (`\label{Du}`)**: transfer of $PW$ and $UPW$ between a reduced commutative
+- **Proposition 4.12**: transfer of $PW$ and $UPW$ between a reduced commutative
   $f$-ring $R$ with bounded inversion and its bounded subring $R^*$ (`isPWRing_iff_boundedPart`,
   `isUPWRing_iff_boundedPart`),
-- **Theorem 4.13 (`\label{sot}`)**: $C(X, \mathbb{R})$ is a $PW$-ring if and only if $X$ is a
+- **Theorem 4.13**: $C(X, \mathbb{R})$ is a $PW$-ring if and only if $X$ is a
   $WCF$-space if and only if $C^*(X, \mathbb{R})$ is a $PW$-ring
   (`isPWRing_continuousMap_iff_isWCFSpace`, `isPWRing_boundedSubring_iff_isWCFSpace`),
-- **Propositions 4.14 (`\label{2}`) & 4.15 (`\label{es2}`) and Corollary 4.16**: co-normality of
+- **Propositions 4.14 & 4.15 and Corollary 4.16**: co-normality of
   the lattices $BZ^\circ(R)$ and $BZ(R)$ and their specializations to $C(X, \mathbb{R})$,
 - **Example 4.17**: explicit separating examples distinguishing $W$-, $UW$-, $PW$-, and $UPW$-rings.
 
 ## Source correspondence
 
-- `AN_EXTENSION_OF_F-SP.new.tex`: Proposition 4.12 (`\label{Du}`),
-  Theorem 4.13 (`\label{sot}`), Propositions 4.14 (`\label{2}`) & 4.15 (`\label{es2}`),
+- `AN_EXTENSION_OF_F-SP.new.tex`: Proposition 4.12, Theorem 4.13, Propositions 4.14 & 4.15,
   Corollary 4.16, and Example 4.17.
 
 ## Formalization notes
@@ -209,7 +208,7 @@ private lemma sq_add_sq_regular_of_disjoint_interior_zeroSet {X : Type*} [Topolo
 
 end BoundedPartHelpers
 
-/-- **Proposition 4.12(1) (`\label{Du}` part 1)**: For a reduced commutative $f$-ring $R$ with
+/-- **Proposition 4.12(1) (part 1)**: For a reduced commutative $f$-ring $R$ with
 bounded inversion, $R$ is a $PW$-ring if and only if its bounded subring $R^*$ is a $PW$-ring. -/
 theorem isPWRing_iff_boundedPart {R : Type*} [CommRing R] [Lattice R] [IsReduced R]
     [Ring.IsFRing R] [HasBoundedInversion R] :
@@ -264,7 +263,7 @@ theorem isPWRing_iff_boundedPart {R : Type*} [CommRing R] [Lattice R] [IsReduced
       (coe_mem_elemAnnihilator_of_divOneAddAbs hh₂'),
       (mem_nonZeroDivisors_boundedPart_iff (h₁' + h₂')).mp hr'_reg⟩
 
-/-- **Proposition 4.12(2) (`\label{Du}` part 2)**: For a reduced commutative $f$-ring $R$ with
+/-- **Proposition 4.12(2) (part 2)**: For a reduced commutative $f$-ring $R$ with
 bounded inversion, $R$ is a $UPW$-ring if and only if its bounded subring $R^*$ is a $UPW$-ring. -/
 theorem isUPWRing_iff_boundedPart {R : Type*} [CommRing R] [Lattice R] [IsReduced R]
     [Ring.IsFRing R] [HasBoundedInversion R] :
@@ -377,7 +376,7 @@ private lemma isPWRing_of_ringEquiv {R S : Type*} [CommRing R] [CommRing S] (e :
       simpa using (mem_nonZeroDivisors_iff_right.mp hr_reg) (e.symm s)
         (e.injective (by simpa using hs)))⟩
 
-/-- **Theorem 4.13(1) (`\label{sot}` parts 1 & 2)**: For a Tychonoff space $X$,
+/-- **Theorem 4.13(1) (parts 1 & 2)**: For a Tychonoff space $X$,
 $C(X, \mathbb{R})$ is a $PW$-ring if and only if $X$ is a $WCF$-space. -/
 theorem isPWRing_continuousMap_iff_isWCFSpace {X : Type*} [TopologicalSpace X] [T35Space X] :
     IsPWRing C(X, ℝ) ↔ IsWCFSpace X := by
@@ -428,7 +427,7 @@ theorem isPWRing_continuousMap_iff_isWCFSpace {X : Type*} [TopologicalSpace X] [
         · rw [show g₁ x = 0 from interior_subset (hgZ₂ hgx), zero_mul]))),
       sq_add_sq_regular_of_disjoint_interior_zeroSet hZdisj⟩
 
-/-- **Theorem 4.13(2) (`\label{sot}` parts 2 & 3)**: For a Tychonoff space $X$, the bounded
+/-- **Theorem 4.13(2) (parts 2 & 3)**: For a Tychonoff space $X$, the bounded
 subring $C^*(X, \mathbb{R})$ is a $PW$-ring if and only if $X$ is a $WCF$-space. -/
 theorem isPWRing_boundedSubring_iff_isWCFSpace {X : Type*} [TopologicalSpace X] [T35Space X] :
     IsPWRing (ContinuousMap.boundedSubring X) ↔ IsWCFSpace X := by
@@ -501,7 +500,7 @@ private lemma bzZZeroElem_sup {R : Type*} [CommRing R] [Lattice R] [IsReduced R]
     [Ring.IsFRing R] (a b : R) : bzZZeroElem a ⊔ bzZZeroElem b = bzZZeroElem (a ^ 2 + b ^ 2) :=
   bzZZeroIdeal_sup_eq a b
 
-/-- **Proposition 4.14 (`\label{2}`)**: For a reduced commutative $f$-ring $R$, the lattice
+/-- **Proposition 4.14**: For a reduced commutative $f$-ring $R$, the lattice
 $BZ^\circ(R)$ is co-normal if and only if $R$ is a $PW$-ring (covering in particular reduced
 $f$-rings with bounded inversion). -/
 theorem isCoNormalLattice_bzZZeroIdeal_iff_isPWRing {R : Type*} [CommRing R] [Lattice R]
@@ -599,7 +598,7 @@ private lemma bzElem_sup {R : Type*} [CommRing R] [Lattice R]
     bzElem a ⊔ bzElem b = bzElem (a ^ 2 + b ^ 2) :=
   bzIdeal_sup_eq a b
 
-/-- **Proposition 4.15 (`\label{es2}`)**: For a semiprimitive commutative $f$-ring $R$ with
+/-- **Proposition 4.15**: For a semiprimitive commutative $f$-ring $R$ with
 bounded inversion, the lattice $BZ(R)$ is co-normal if and only if $R$ is a $UPW$-ring. -/
 theorem isCoNormalLattice_bzIdeal_iff_isUPWRing {R : Type*} [CommRing R] [Lattice R]
     [IsSemiprimitive R] [Ring.IsFRing R] [HasBoundedInversion R] :

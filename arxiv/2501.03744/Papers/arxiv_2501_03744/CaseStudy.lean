@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sezen Ece Kayacık, Beste Basciftci, Albert
    H. Schrotenboer, Iris F. A. Vis, Evrim Ursavas, "Hydrogen Network Expansion Planning
-   considering the Chicken-and-egg Dilemma and Market Uncertainty", arXiv:2501.03744 (v1),
+   considering the Chicken-and-egg Dilemma and Market Uncertainty", arXiv:2501.03744 (v2),
    https://arxiv.org/abs/2501.03744. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -92,7 +92,7 @@ algorithmic/deterministic bounds:
 
 ## Source correspondence
 
-Corresponds to `arXiv:2501.03744v1`:
+Corresponds to `arXiv:2501.03744v2`:
 - Section 4.2: multi-period cost and demand parameter calibration,
   normalized exponential distance spillover `\exp(-\Delta_{ij}/25)` summing to `0.25`, value of
   decision-dependent uncertainty, and Section 4.2.4 three-tier
@@ -103,14 +103,15 @@ Corresponds to `arXiv:2501.03744v1`:
 
 ## Formalization Notes
 
-None for the dataset and theorems in this module; note that at line 906 of `main.tex` the prose
-writes `0.75 \times \bar \mu_{j1}` and `1.25 \times \overline{\xi}_{jt}` with typographic
-subscripts/symbols for the period-`t` baseline mean `\bar \mu_{jt}` established at line 707
-(`0.75 \times \overline{\mu}_{jt}` and `1.25 \times \overline{\mu}_{jt}`), which is formalized as
-`0.75 * heavennBarMu j t` and `1.25 * heavennBarMu j t`.
+See `README.md#formalization-notes` for details: (1) at `main.tex` line 906 the prose prints
+`0.75 * \bar\mu_{j1}` and `1.25 * \overline{\xi}_{jt}` for the period-`t` baseline mean
+`\bar\mu_{jt}` established at line 707 (`0.75 * \overline{\mu}_{jt}` and
+`1.25 * \overline{\mu}_{jt}`), formalized as `0.75 * heavennBarMu j t` and
+`1.25 * heavennBarMu j t`; and (2) `heavennDistKm` computes planar Euclidean kilometric distances
+from the tabulated Tables 4–5 coordinates in place of the untabulated OSRM driving distances.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set
 open scoped BigOperators
@@ -175,15 +176,15 @@ def heavennNodeCoord : NetworkNode HeavennSupply HeavennPort HeavennDemand → �
 
 @[simp]
 lemma heavennNodeCoord_supplyNode (i : HeavennSupply) :
-    heavennNodeCoord (supplyNode i) = heavennSupplyCoord i := rfl
+    heavennNodeCoord (supplyNode i) = heavennSupplyCoord i := by rw [supplyNode_def]; rfl
 
 @[simp]
 lemma heavennNodeCoord_portNode (p : HeavennPort) :
-    heavennNodeCoord (portNode p) = heavennPortCoord p := rfl
+    heavennNodeCoord (portNode p) = heavennPortCoord p := by rw [portNode_def]; rfl
 
 @[simp]
 lemma heavennNodeCoord_demandNode (j : HeavennDemand) :
-    heavennNodeCoord (demandNode j) = heavennDemandCoord j := rfl
+    heavennNodeCoord (demandNode j) = heavennDemandCoord j := by rw [demandNode_def]; rfl
 
 /-- Planar Euclidean distance (in kilometers, using `111` km/deg latitude and `67` km/deg
 longitude at `53°N`) between any two nodes of the HEAVENN network. -/
@@ -195,7 +196,7 @@ noncomputable def heavennDistKm
 lemma heavennDistKm_def (u w : NetworkNode HeavennSupply HeavennPort HeavennDemand) :
     heavennDistKm u w =
       Real.sqrt ((((heavennNodeCoord u).1 - (heavennNodeCoord w).1) * 111) ^ 2 +
-        (((heavennNodeCoord u).2 - (heavennNodeCoord w).2) * 67) ^ 2) := rfl
+        (((heavennNodeCoord u).2 - (heavennNodeCoord w).2) * 67) ^ 2) := by rfl
 
 /-- Nonnegativity of the planar kilometric distance between any pair of HEAVENN nodes. -/
 theorem heavennDistKm_nonneg (u w : NetworkNode HeavennSupply HeavennPort HeavennDemand) :
@@ -269,7 +270,7 @@ noncomputable def heavennInterp (v₀ v₄ : ℝ) (t : Fin heavennPeriods) : ℝ
   v₀ + ((t.val : ℝ) / 4) * (v₄ - v₀)
 
 lemma heavennInterp_def (v₀ v₄ : ℝ) (t : Fin heavennPeriods) :
-    heavennInterp v₀ v₄ t = v₀ + ((t.val : ℝ) / 4) * (v₄ - v₀) := rfl
+    heavennInterp v₀ v₄ t = v₀ + ((t.val : ℝ) / 4) * (v₄ - v₀) := by rfl
 
 @[simp]
 lemma heavennInterp_zero (v₀ v₄ : ℝ) : heavennInterp v₀ v₄ 0 = v₀ := by
@@ -311,7 +312,7 @@ noncomputable def heavennBarMu (j : HeavennDemand) (t : Fin heavennPeriods) : �
   heavennInterp (heavennDemand2030 j) (heavennDemand2050 j) t
 
 lemma heavennBarMu_def (j : HeavennDemand) (t : Fin heavennPeriods) :
-    heavennBarMu j t = heavennInterp (heavennDemand2030 j) (heavennDemand2050 j) t := rfl
+    heavennBarMu j t = heavennInterp (heavennDemand2030 j) (heavennDemand2050 j) t := by rfl
 
 /-- Strict positivity of baseline mean hydrogen demand at every HEAVENN cluster and period. -/
 theorem heavennBarMu_pos (j : HeavennDemand) (t : Fin heavennPeriods) :
@@ -342,7 +343,7 @@ noncomputable def heavennLamL (i : HeavennSupply) (j : HeavennDemand) : ℝ :=
 lemma heavennLamL_def (i : HeavennSupply) (j : HeavennDemand) :
     heavennLamL i j =
       0.25 * (Real.exp (-heavennDistKm (supplyNode i) (demandNode j) / 25) /
-        ∑ i' : HeavennSupply, Real.exp (-heavennDistKm (supplyNode i') (demandNode j) / 25)) :=
+        ∑ i' : HeavennSupply, Real.exp (-heavennDistKm (supplyNode i') (demandNode j) / 25)) := by
   rfl
 
 private lemma heavenn_exp_denom_pos (j : HeavennDemand) :
@@ -680,7 +681,8 @@ theorem exists_heavenn_capRange_partition
     {x y : HeavennSupply → Fin heavennPeriods → ℝ} (hfeas : IsFirstStageFeasible P x y) :
     ∃ e : HeavennSupply → Fin heavennPeriods → HeavennCapRange → ℝ,
       IsCapFirstStageFeasible P heavennCapLow heavennCapHigh heavennCapBigM x y e := by
-  refine ⟨fun i t r ↦ heavennCapIndicator (cumCapacity y i t) r, hfeas, ?_⟩
+  refine ⟨fun i t r ↦ heavennCapIndicator (cumCapacity y i t) r,
+    isCapFirstStageFeasible_iff.mpr ⟨hfeas, ?_⟩⟩
   rw [isCapacityRangeFeasible_iff]
   refine ⟨fun i t r ↦ ?_, fun i t ↦ ?_, fun i t r ↦ ?_⟩
   · obtain ⟨hc_lo, hc_hi⟩ := cumCapacity_le_heavennCapBigM hcap hfeas i t
@@ -733,8 +735,9 @@ private lemma heavenn_sum_lamC_mul_mem_Icc
     (j : HeavennDemand) (t : Fin heavennPeriods) :
     0 ≤ ∑ i : HeavennSupply, ∑ r : HeavennCapRange, heavennLamC i j r * e i t r ∧
       ∑ i : HeavennSupply, ∑ r : HeavennCapRange, heavennLamC i j r * e i t r ≤ 0.30 := by
+  rcases isCapacityRangeFeasible_iff.mp hcap with ⟨_, hcap_sum, hcap_bin⟩
   refine ⟨Finset.sum_nonneg fun i _ ↦ Finset.sum_nonneg fun r _ ↦
-    mul_nonneg (heavenn_lamC_nonneg i j r) (hcap.2.2 i t r).nonneg, ?_⟩
+    mul_nonneg (heavenn_lamC_nonneg i j r) (hcap_bin i t r).nonneg, ?_⟩
   have hr_le : ∀ i r, heavennLamC i j r ≤ heavennLamC i j ⟨2, by decide⟩ := fun i r ↦ by
     dsimp [heavennLamC]
     refine mul_le_mul_of_nonneg_right ?_
@@ -745,10 +748,10 @@ private lemma heavenn_sum_lamC_mul_mem_Icc
       ≤ ∑ i : HeavennSupply, ∑ r : HeavennCapRange,
           heavennLamC i j ⟨2, by decide⟩ * e i t r :=
         Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun r _ ↦
-          mul_le_mul_of_nonneg_right (hr_le i r) (hcap.2.2 i t r).nonneg
+          mul_le_mul_of_nonneg_right (hr_le i r) (hcap_bin i t r).nonneg
     _ = ∑ i : HeavennSupply, heavennLamC i j ⟨2, by decide⟩ := by
         refine Finset.sum_congr rfl fun i _ ↦ ?_
-        rw [← Finset.mul_sum, hcap.2.1 i t, mul_one]
+        rw [← Finset.mul_sum, hcap_sum i t, mul_one]
     _ = 0.30 := by
         rw [heavenn_sum_lamC j ⟨2, by decide⟩]
         rfl
@@ -764,7 +767,7 @@ theorem heavennCap_ambiguitySet_nonempty (ε_pct : ℝ)
   refine ⟨Measure.dirac (unboundedCapMoment heavennBarMu heavennLamC e), ?_⟩
   rw [dirac_mem_ambiguitySet_iff, mem_demandSupport_iff]
   refine ⟨fun j t ↦ ?_, fun j t ↦ ?_⟩
-  · obtain ⟨hlo, hhi⟩ := heavenn_sum_lamC_mul_mem_Icc hfeas.2 j t
+  · obtain ⟨hlo, hhi⟩ := heavenn_sum_lamC_mul_mem_Icc (isCapFirstStageFeasible_iff.mp hfeas).2 j t
     have hmu := heavennBarMu_pos j t
     rw [unboundedCapMoment_apply]
     change 0.70 * heavennBarMu j t ≤
@@ -787,7 +790,7 @@ theorem heavenn_boundedCap_ambiguitySet_nonempty (ε_pct : ℝ)
   refine ⟨Measure.dirac (boundedCapMoment heavennBarMu heavennLamC heavennCapBarB e), ?_⟩
   rw [dirac_mem_ambiguitySet_iff, mem_demandSupport_iff]
   refine ⟨fun j t ↦ ?_, fun j t ↦ ?_⟩
-  · obtain ⟨hlo, _⟩ := heavenn_sum_lamC_mul_mem_Icc hfeas.2 j t
+  · obtain ⟨hlo, _⟩ := heavenn_sum_lamC_mul_mem_Icc (isCapFirstStageFeasible_iff.mp hfeas).2 j t
     have hmu := heavennBarMu_pos j t
     rw [boundedCapMoment_apply]
     change 0.75 * heavennBarMu j t ≤
@@ -822,7 +825,9 @@ theorem heavennDiscreteScenarios_lt (j : HeavennDemand) (t : Fin heavennPeriods)
 theorem heavennDiscreteScenarios_mem_demandSupport (ε_pct : ℝ) :
     ∀ k ∈ heavennScenarioSet,
       heavennDiscreteScenarios k ∈ demandSupport (heavennProgram ε_pct) := by
-  intro k _ j t
+  intro k _
+  rw [mem_demandSupport_iff]
+  intro j t
   have hmu := heavennBarMu_pos j t
   rcases k with ⟨_ | _ | n, hk⟩
   · change 0.75 * heavennBarMu j t ≤ 0.75 * heavennBarMu j t ∧
@@ -881,12 +886,13 @@ theorem exists_lipschitz_worstCaseExpectedCost {Supply Port Demand : Type*}
     rw [worstCaseExpectedCost_def P m ya]
     refine csSup_le (hne.image _) ?_
     rintro _ ⟨μ, hμ, rfl⟩
-    have hprob : IsProbabilityMeasure μ := hμ.1
+    obtain ⟨hprob, hsupp, _⟩ := mem_ambiguitySet_iff.mp hμ
     have hint_a := integrable_recourseValue_of_mem_ambiguitySet hP hya hμ
     have hint_b := integrable_recourseValue_of_mem_ambiguitySet hP hyb hμ
     have hae : ∀ᵐ ξ ∂μ, recourseValue P ya ξ ≤ recourseValue P yb ξ + Δ := by
-      refine (ae_iff.mpr hμ.2.1).mono fun ξ hξ ↦ ?_
-      have hξ_nn : ∀ j t, 0 ≤ ξ j t := fun j t ↦ (hP.demandLow_nonneg j t).trans (hξ j t).1
+      refine (ae_iff.mpr hsupp).mono fun ξ hξ ↦ ?_
+      have hξ_nn : ∀ j t, 0 ≤ ξ j t :=
+        fun j t ↦ (hP.demandLow_nonneg j t).trans (mem_demandSupport_iff.mp hξ j t).1
       have hbd := hLip hya hyb hξ_nn hξ_nn
       have hzero : (∑ j : Demand, ∑ t : Fin T, |ξ j t - ξ j t|) = 0 := by simp
       rw [hzero, add_zero] at hbd
@@ -975,12 +981,13 @@ theorem exists_isRobustOptimal_of_locMoment {Supply Port Demand : Type*}
           robustObjective P (fun x _ ↦ μ x) (xOfBool b.1) y' := by
     intro ⟨b, hb⟩
     have hf0 := hfeas_zero b hb
+    rcases isFirstStageFeasible_iff.mp hf0 with ⟨_, hf0_prev, hf0_bin, _⟩
     let Y : Set (Supply → Fin T → ℝ) :=
       Set.pi Set.univ fun i ↦ Set.pi Set.univ fun t ↦ Set.Icc 0 (P.capLimit i t * xOfBool b i t)
     have hY_iff : ∀ y, y ∈ Y ↔ IsFirstStageFeasible P (xOfBool b) y := fun y ↦ by
       simp only [Y, Set.mem_pi, Set.mem_univ, forall_true_left, Set.mem_Icc,
         isFirstStageFeasible_iff]
-      exact ⟨fun h ↦ ⟨fun i t ↦ (h i t).2, hf0.2.1, hf0.2.2.1, fun i t ↦ (h i t).1⟩,
+      exact ⟨fun h ↦ ⟨fun i t ↦ (h i t).2, hf0_prev, hf0_bin, fun i t ↦ (h i t).1⟩,
         fun h i t ↦ ⟨h.2.2.2 i t, h.1 i t⟩⟩
     have hY_comp : IsCompact Y :=
       isCompact_univ_pi fun _ ↦ isCompact_univ_pi fun _ ↦ isCompact_Icc
@@ -989,8 +996,9 @@ theorem exists_isRobustOptimal_of_locMoment {Supply Port Demand : Type*}
     have hcont_w : ContinuousOn (worstCaseExpectedCost P (μ (xOfBool b))) Y :=
       (continuousOn_worstCaseExpectedCost hP (h_ne _ 0 hf0)).mono
         fun y hy i t ↦ (hy i trivial t trivial).1
-    have hcont_obj : ContinuousOn (fun y ↦ robustObjective P (fun x _ ↦ μ x) (xOfBool b) y) Y :=
-      hcont_f.continuousOn.add hcont_w
+    have hcont_obj : ContinuousOn (fun y ↦ robustObjective P (fun x _ ↦ μ x) (xOfBool b) y) Y := by
+      simp_rw [robustObjective_apply]
+      exact hcont_f.continuousOn.add hcont_w
     obtain ⟨y_min, hy_mem, hy_min⟩ := hY_comp.exists_isMinOn ⟨0, (hY_iff 0).mpr hf0⟩ hcont_obj
     exact ⟨y_min, (hY_iff y_min).mp hy_mem,
       fun y' hy' ↦ isMinOn_iff.mp hy_min y' ((hY_iff y').mpr hy')⟩
@@ -998,7 +1006,8 @@ theorem exists_isRobustOptimal_of_locMoment {Supply Port Demand : Type*}
   have hSub_ne : (Finset.univ : Finset {b // b ∈ B}).Nonempty := ⟨⟨_, hb₀_mem⟩, Finset.mem_univ _⟩
   obtain ⟨b_star, _, hb_min⟩ := Finset.exists_min_image Finset.univ
     (fun b : {b // b ∈ B} ↦ robustObjective P (fun x _ ↦ μ x) (xOfBool b.1) (yOpt b)) hSub_ne
-  refine ⟨xOfBool b_star.1, yOpt b_star, (hyOpt b_star).1, fun x' y' hfeas' ↦ ?_⟩
+  refine ⟨xOfBool b_star.1, yOpt b_star,
+    isRobustOptimal_iff.mpr ⟨(hyOpt b_star).1, fun x' y' hfeas' ↦ ?_⟩⟩
   let b' : Supply → Fin T → Bool := fun i t ↦ decide (x' i t = 1)
   have hx'_eq : xOfBool b' = x' := by
     ext i t
@@ -1078,7 +1087,7 @@ lemma isKKTDualCutFeasible_def {Supply Port Demand : Type*}
           IsKKTLinearFeasible P y ξ (validKKTBigM P)
             h z v ν τ η ψ κ₁ κ₂ κ₃ κ₄ κ₅ ∧
           val = kktSubproblemVal P ξ h z v} -
-          ∑ t : Fin T, ∑ j : Demand, (β₁ j t - β₂ j t) * ξ j t ≤ α) := rfl
+          ∑ t : Fin T, ∑ j : Demand, (β₁ j t - β₂ j t) * ξ j t ≤ α) := by rfl
 
 @[simp, grind =]
 lemma isKKTDualCutFeasible_iff {Supply Port Demand : Type*}

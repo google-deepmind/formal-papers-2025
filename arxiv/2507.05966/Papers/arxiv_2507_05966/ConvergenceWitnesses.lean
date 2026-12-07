@@ -20,10 +20,13 @@ import Papers.arxiv_2507_05966.DeterministicLemmas
 
 Non-degenerate stochastic Adam trajectories on `EuclideanSpace ℝ (Fin 2)` jointly inhabiting all
 hypotheses, parameter admissibility constraints, step-size/momentum schedules, and nontrivial
-horizon thresholds of Theorem 3.1 (`adam_convergence_general`), Corollary 3.2
+horizon thresholds of Theorem 3.1 (`adam_convergence_general`,
+`adam_convergence_general_of_pathwise_regime`), Corollary 3.2
 (`adam_convergence_without_conditions`), Corollary 3.3 Case 1
-(`adam_convergence_with_conditions_general`), and Corollary 3.3 Case 2
-(`adam_convergence_with_conditions_optimal`):
+(`adam_convergence_with_conditions_general`,
+`adam_convergence_with_conditions_general_of_pathwise_regime`), and Corollary 3.3 Case 2
+(`adam_convergence_with_conditions_optimal`,
+`adam_convergence_with_conditions_optimal_of_pathwise_regime`):
 
 - `exists_main_convergence_witness`: joint witness for Theorem 3.1, Corollary 3.2, and
   Corollary 3.3 Case 1 with `0 < L₀, L₁, q, σ₀, σ₁, p`, `cfg.IsAdmissible`, exact schedule
@@ -44,7 +47,7 @@ Anchored to `Adam_simple_proof.tex` (`arXiv:2507.05966v1`,
 Section 3, Theorem 3.1, Corollary 3.2, and Corollary 3.3 Cases 1–2).
 -/
 
-@[expose] public section
+public section
 
 open Optimization Filter Finset MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal Topology InnerProductSpace
@@ -156,11 +159,13 @@ private lemma mainWitnessGrad_succ (k : ℕ) (ω : Bool) :
 on `EuclideanSpace ℝ (Fin 2)` with `F(z) = (1 / 2) ‖z‖²`, `F* = 0`, `L₀ = 1`, `L₁ = 1/1000`,
 `q = 1`, `σ₀ = 2`, `σ₁ = 1/1000`, `p = 1`, `T = 1`, `C₂ = 1/8`, `C₃ = 1/2`, and a genuinely random
 two-point gradient oracle (`g_0 = (-1, -1)` or `(-3, -3)` with probability `1/2` each around
-`∇F(x₀) = (-2, -2)`), every hypothesis of Theorem 3.1 (`adam_convergence_general`), Corollary 3.2
+`∇F(x₀) = (-2, -2)`), every hypothesis of Theorem 3.1 (`adam_convergence_general`,
+`adam_convergence_general_of_pathwise_regime`), Corollary 3.2
 (`adam_convergence_without_conditions`), and Corollary 3.3 Case 1
-(`adam_convergence_with_conditions_general`) holds simultaneously—including `cfg.IsAdmissible`,
-exact schedule identities, positive `L₁, q, σ₁, p`, nontrivial horizon thresholds `0 < lhs ≤ 1`,
-`x₁(true) ≠ x₁(false)`, and strictly positive expected gradient norms. -/
+(`adam_convergence_with_conditions_general`,
+`adam_convergence_with_conditions_general_of_pathwise_regime`) holds simultaneously—including
+`cfg.IsAdmissible`, exact schedule identities, positive `L₁, q, σ₁, p`, nontrivial horizon
+thresholds `0 < lhs ≤ 1`, `x₁(true) ≠ x₁(false)`, and strictly positive expected gradient norms. -/
 theorem exists_main_convergence_witness :
     ∃ (ms : MeasureSpace Bool) (ℱ : Filtration ℕ ms.toMeasurableSpace) (cfg : AdamParams)
       (x₀ : EuclideanSpace ℝ (Fin 2)) (g : ℕ → Bool → EuclideanSpace ℝ (Fin 2))
@@ -182,8 +187,11 @@ theorem exists_main_convergence_witness :
       (∀ x : EuclideanSpace ℝ (Fin 2), F_star ≤ F x) ∧
       IsGeneralizedPowerSmooth L₀ L₁ q F ∧
       IsStochasticGradient F (adamIterate cfg x₀ g) g ℱ ∧
+      HasConditionalBoundedVariance σ₀ F (adamIterate cfg x₀ g) g ℱ ∧
+      HasConditionalPAffineVariance σ₀ σ₁ p F (adamIterate cfg x₀ g) g ℱ ∧
       HasBoundedVariance σ₀ F (adamIterate cfg x₀ g) g ∧
       HasPAffineVariance σ₀ σ₁ p F (adamIterate cfg x₀ g) g ∧
+      HasPathwiseGradNormRatioBound C₀ T F (adamIterate cfg x₀ g) ∧
       HasExpectedGradNormRatioBound C₀ T F (adamIterate cfg x₀ g) ∧
       HasIdenticallyDistributedCoords T (adamIterateRatio cfg x₀ g) ∧
       HasUncorrelatedUpdateGrad T F (adamIterate cfg x₀ g) (adamIterateRatio cfg x₀ g) ∧
@@ -227,24 +235,25 @@ theorem exists_main_convergence_witness :
       rw [condExp_of_stronglyMeasurable le_rfl Measurable.of_discrete.stronglyMeasurable
         Integrable.of_finite]
       exact ae_of_all _ fun ω ↦ by dsimp only; rw [hgrad, mainWitnessGrad_succ]
-  have hbdd : HasBoundedVariance 2 F (adamIterate mainWitnessCfg x₀ mainWitnessGrad)
-      mainWitnessGrad := by
-    refine ⟨by norm_num, fun t ↦ ?_⟩
+  have hcond_bdd : HasConditionalBoundedVariance 2 F
+      (adamIterate mainWitnessCfg x₀ mainWitnessGrad) mainWitnessGrad ℱ := by
+    refine ⟨by norm_num, fun _ ↦ Integrable.of_finite, fun t ↦ ?_⟩
     cases t with
     | zero =>
-      change ∫ ω, ‖mainWitnessGrad 0 ω - gradient F (adamIterate mainWitnessCfg x₀
-          mainWitnessGrad 0 ω)‖ ^ 2 ∂mainCoinMeasure ≤ 2 ^ 2
-      rw [integral_mainCoinMeasure]; simp only [smul_eq_mul]
-      have hdiff : ∀ ω, ‖mainWitnessGrad 0 ω - gradient F (adamIterate mainWitnessCfg x₀
-          mainWitnessGrad 0 ω)‖ ^ 2 = 2 := fun ω ↦ by
+      have hconst : (fun ω ↦ ‖mainWitnessGrad 0 ω - gradient F (adamIterate mainWitnessCfg x₀
+          mainWitnessGrad 0 ω)‖ ^ 2) = fun _ ↦ (2 : ℝ) := funext fun ω ↦ by
         rw [hgrad, adamIterate_zero, PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two]
         cases ω <;> simp [mainWitnessGrad, x₀] <;> norm_num
-      rw [hdiff true, hdiff false]; norm_num
+      rw [hconst, condExp_const (ℱ.le 0)]
+      exact ae_of_all _ fun _ ↦ by norm_num
     | succ k =>
-      rw [show (fun ω ↦ ‖mainWitnessGrad (k + 1) ω - gradient F (adamIterate mainWitnessCfg x₀
-          mainWitnessGrad (k + 1) ω)‖ ^ 2) = fun _ ↦ 0 from funext fun ω ↦ by
-            rw [hgrad, mainWitnessGrad_succ]; simp [x₀],
-        integral_zero]; positivity
+      have hconst : (fun ω ↦ ‖mainWitnessGrad (k + 1) ω - gradient F (adamIterate mainWitnessCfg x₀
+          mainWitnessGrad (k + 1) ω)‖ ^ 2) = fun _ ↦ (0 : ℝ) := funext fun ω ↦ by
+        rw [hgrad, mainWitnessGrad_succ]; simp [x₀]
+      rw [hconst, condExp_const (ℱ.le (k + 1))]
+      exact ae_of_all _ fun _ ↦ by norm_num
+  have hbdd : HasBoundedVariance 2 F (adamIterate mainWitnessCfg x₀ mainWitnessGrad)
+      mainWitnessGrad := hcond_bdd.hasBoundedVariance
   have hu0_true : ∀ j : Fin 2,
       adamIterateRatio mainWitnessCfg x₀ mainWitnessGrad 0 true j = 2 / 3 := fun j ↦ by
     dsimp only [x₀]
@@ -368,6 +377,12 @@ theorem exists_main_convergence_witness :
         fin_cases k <;> [rfl; exact hv.symm]
       rw [hm0, hm1, hv0, hv1]
     rw [heq]; exact IdentDistrib.refl Measurable.of_discrete.aemeasurable
+  have hC₀_path :
+      HasPathwiseGradNormRatioBound 1 1 F (adamIterate mainWitnessCfg x₀ mainWitnessGrad) := by
+    refine ⟨le_refl 1, fun ω ↦ ?_⟩
+    simp only [Nat.cast_one, div_one, one_mul, Finset.range_one, Finset.sum_singleton,
+      Real.sqrt_sq (norm_nonneg _)]
+    exact le_rfl
   have hUncorr : HasUncorrelatedUpdateGrad 1 F (adamIterate mainWitnessCfg x₀ mainWitnessGrad)
       (adamIterateRatio mainWitnessCfg x₀ mainWitnessGrad) := by
     intro t ht j
@@ -396,13 +411,16 @@ theorem exists_main_convergence_witness :
         Real.sqrt_mul (by norm_num), Real.sqrt_sq (abs_nonneg _)]
     rw [hnorm, Nat.cast_ofNat, div_one, ← mul_assoc, Real.mul_self_sqrt (by norm_num)]
     linarith
+  have hcond_paff : HasConditionalPAffineVariance 2 (1 / 1000) 1 F
+      (adamIterate mainWitnessCfg x₀ mainWitnessGrad) mainWitnessGrad ℱ := by
+    refine ⟨by norm_num, by norm_num, zero_le_one, by norm_num, fun _ ↦ Integrable.of_finite,
+      fun _ ↦ Integrable.of_finite, fun t ↦ ?_⟩
+    filter_upwards [hcond_bdd.condExp_sq_le t] with ω hω
+    exact hω.trans (le_add_of_nonneg_right (mul_nonneg (sq_nonneg _)
+      (Real.rpow_nonneg (norm_nonneg _) _)))
   have hpaff : HasPAffineVariance 2 (1 / 1000) 1 F
-      (adamIterate mainWitnessCfg x₀ mainWitnessGrad) mainWitnessGrad := by
-    refine ⟨by norm_num, by norm_num, zero_le_one, by norm_num, fun t ↦ ?_⟩
-    have hnn : 0 ≤ (1 / 1000 : ℝ) ^ 2 *
-        ∫ ω, ‖gradient F (adamIterate mainWitnessCfg x₀ mainWitnessGrad t ω)‖ ^ (1 : ℝ) ∂ℙ :=
-      mul_nonneg (sq_nonneg _) (integral_nonneg fun _ ↦ Real.rpow_nonneg (norm_nonneg _) _)
-    exact (hbdd.2 t).trans (le_add_of_nonneg_right hnn)
+      (adamIterate mainWitnessCfg x₀ mainWitnessGrad) mainWitnessGrad :=
+    hcond_paff.hasPAffineVariance
   have hR_le : adamRatioBound mainWitnessCfg ≤ 2 := by
     rw [adamRatioBound_apply]
     have h1 : 1 - mainWitnessCfg.beta2 = 1 / 4 := by norm_num [mainWitnessCfg]
@@ -537,8 +555,8 @@ theorem exists_main_convergence_witness :
     by norm_num, by norm_num, by norm_num, Nat.zero_lt_one,
     hlr_eq, by norm_num [mainWitnessCfg],
     hne, hgrad0_pos, hu_min_path, hu_min_exp,
-    fun z ↦ by dsimp [F]; positivity, hF, hsg, hbdd, hpaff,
-    hC₀, hC₂_iid, hUncorr, hC₃_ratio, hT_ge1, hT_ge2⟩
+    fun z ↦ by dsimp [F]; positivity, hF, hsg, hcond_bdd, hcond_paff, hbdd, hpaff,
+    hC₀_path, hC₀, hC₂_iid, hUncorr, hC₃_ratio, hT_ge1, hT_ge2⟩
 
 end MainWitness
 
@@ -755,10 +773,11 @@ private lemma optWitness_T_ge_bound :
     let C₂_hat := (4 : ℝ) ^ (3 / 4 : ℝ) /
       ((2 : ℝ) ^ (1 / 4 : ℝ) * R * Shat ^ (1 / 2 : ℝ) * Lhat ^ (1 / 4 : ℝ))
     let C₃_hat := (2 : ℝ) ^ (1 / 2 : ℝ) * Lhat ^ (1 / 2 : ℝ) * (4 : ℝ) ^ (1 / 2 : ℝ) / Shat
-    0 < ((4 * 2 * 1 * C₃_hat ^ (1 / 2 : ℝ) * (1 : ℝ) ^ (1 / 2 : ℝ) * R * (1 / 10000)) / 1 +
+    0 < ((4 * (6 / 5) * 1 * C₃_hat ^ (1 / 2 : ℝ) * (1 : ℝ) ^ (1 / 2 : ℝ) * R *
+        (1 / 10000)) / 1 +
         (4 * 1 * C₂_hat * R ^ 2 * 1 * (1 / 10000)) / (C₃_hat * 1) +
         ((1 * C₂_hat * R ^ 2 * 1 * (1 / 10000)) / 1) ^ (1 / 3 : ℝ)) ^ (4 : ℝ) ∧
-      ((4 * 2 * 1 * C₃_hat ^ (1 / 2 : ℝ) * (1 : ℝ) ^ (1 / 2 : ℝ) * R * (1 / 10000)) / 1 +
+      ((4 * (6 / 5) * 1 * C₃_hat ^ (1 / 2 : ℝ) * (1 : ℝ) ^ (1 / 2 : ℝ) * R * (1 / 10000)) / 1 +
         (4 * 1 * C₂_hat * R ^ 2 * 1 * (1 / 10000)) / (C₃_hat * 1) +
         ((1 * C₂_hat * R ^ 2 * 1 * (1 / 10000)) / 1) ^ (1 / 3 : ℝ)) ^ (4 : ℝ) ≤ (2 : ℕ) := by
   dsimp only
@@ -812,7 +831,7 @@ private lemma optWitness_T_ge_bound :
   have hC₃_12_le : C₃_hat ^ (1 / 2 : ℝ) ≤ 2 := by
     rw [← Real.sqrt_eq_rpow, Real.sqrt_le_left (by norm_num)]; linarith [hC₃_bounds.2]
   have hR2_le : R ^ 2 ≤ 16 := by nlinarith [hR_bounds.1, hR_bounds.2]
-  have ht1 : (4 * 2 * 1 * C₃_hat ^ (1 / 2 : ℝ) * (1 : ℝ) ^ (1 / 2 : ℝ) * R *
+  have ht1 : (4 * (6 / 5 : ℝ) * 1 * C₃_hat ^ (1 / 2 : ℝ) * (1 : ℝ) ^ (1 / 2 : ℝ) * R *
       (1 / 10000)) / 1 ≤ 1 / 4 := by
     rw [Real.one_rpow]; nlinarith [hC₃_12_le, hR_bounds.1, hR_bounds.2]
   have ht2 : (4 * 1 * C₂_hat * R ^ 2 * 1 * (1 / 10000)) / (C₃_hat * 1) ≤ 1 / 4 := by
@@ -826,11 +845,11 @@ private lemma optWitness_T_ge_bound :
           Real.rpow_le_rpow (by positivity) hcube (by norm_num)
       _ = 1 / 2 := by
           rw [← Real.rpow_natCast (1 / 2 : ℝ) 3, ← Real.rpow_mul (by norm_num)]; norm_num
-  have hbase_pos : 0 < (4 * 2 * 1 * C₃_hat ^ (1 / 2 : ℝ) * (1 : ℝ) ^ (1 / 2 : ℝ) * R *
+  have hbase_pos : 0 < (4 * (6 / 5 : ℝ) * 1 * C₃_hat ^ (1 / 2 : ℝ) * (1 : ℝ) ^ (1 / 2 : ℝ) * R *
       (1 / 10000)) / 1 +
       (4 * 1 * C₂_hat * R ^ 2 * 1 * (1 / 10000)) / (C₃_hat * 1) +
       ((1 * C₂_hat * R ^ 2 * 1 * (1 / 10000)) / 1) ^ (1 / 3 : ℝ) := by positivity
-  have hsum_le : (4 * 2 * 1 * C₃_hat ^ (1 / 2 : ℝ) * (1 : ℝ) ^ (1 / 2 : ℝ) * R *
+  have hsum_le : (4 * (6 / 5 : ℝ) * 1 * C₃_hat ^ (1 / 2 : ℝ) * (1 : ℝ) ^ (1 / 2 : ℝ) * R *
       (1 / 10000)) / 1 +
       (4 * 1 * C₂_hat * R ^ 2 * 1 * (1 / 10000)) / (C₃_hat * 1) +
       ((1 * C₂_hat * R ^ 2 * 1 * (1 / 10000)) / 1) ^ (1 / 3 : ℝ) ≤ 1 := by linarith
@@ -1009,14 +1028,132 @@ private lemma optWitness_u1_false_ge (j : Fin 2) :
   rw [abs_of_neg (by linarith [hm_lo]), le_div_iff₀ (by positivity)]
   linarith
 
+private lemma optWitness_hdiag (s : ℕ) (ω : Bool) :
+    (adamStateSeq optWitnessCfgFixed !₂[-2, -2] optWitnessGrad s ω).params 0 =
+      (adamStateSeq optWitnessCfgFixed !₂[-2, -2] optWitnessGrad s ω).params 1 ∧
+    (adamStateSeq optWitnessCfgFixed !₂[-2, -2] optWitnessGrad s ω).firstMoment 0 =
+      (adamStateSeq optWitnessCfgFixed !₂[-2, -2] optWitnessGrad s ω).firstMoment 1 ∧
+    (adamStateSeq optWitnessCfgFixed !₂[-2, -2] optWitnessGrad s ω).secondMoment 0 =
+      (adamStateSeq optWitnessCfgFixed !₂[-2, -2] optWitnessGrad s ω).secondMoment 1 := by
+  induction s with
+  | zero => simp
+  | succ k ih =>
+    obtain ⟨hp, hm, hv⟩ := ih
+    have hg01 : optWitnessGrad k ω 0 = optWitnessGrad k ω 1 := by
+      cases k with
+      | zero => cases ω <;> rfl
+      | succ _ => rw [optWitnessGrad_succ, adamIterate_apply, adamIterate_apply]; exact hp
+    simp only [adamStateSeq_succ, adamUncorrectedStep_params,
+      adamUncorrectedStep_firstMoment, adamUncorrectedStep_secondMoment, hp, hm, hv, hg01,
+      and_self]
+
+private lemma optWitness_hgnorm0_lo (ω : Bool) :
+    (27 / 10 : ℝ) ≤ ‖gradient (fun z : EuclideanSpace ℝ (Fin 2) ↦ (1 / 2 : ℝ) * ‖z‖ ^ 2)
+      (adamIterate optWitnessCfgFixed !₂[-2, -2] optWitnessGrad 0 ω)‖ := by
+  rw [gradient_half_norm_sq_fin2_main, adamIterate_zero]
+  have hsq : (27 / 10 : ℝ) ^ 2 ≤ ‖(!₂[-2, -2] : EuclideanSpace ℝ (Fin 2))‖ ^ 2 := by
+    rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two]; norm_num
+  nlinarith [norm_nonneg (!₂[-2, -2] : EuclideanSpace ℝ (Fin 2))]
+
+private lemma optWitness_hgnorm0_hi (ω : Bool) :
+    ‖gradient (fun z : EuclideanSpace ℝ (Fin 2) ↦ (1 / 2 : ℝ) * ‖z‖ ^ 2)
+      (adamIterate optWitnessCfgFixed !₂[-2, -2] optWitnessGrad 0 ω)‖ ^ 2 ≤ 8 := by
+  rw [gradient_half_norm_sq_fin2_main, adamIterate_zero, PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two]
+  norm_num
+
+private lemma optWitness_hx1_coord_bounds (ω : Bool) (j : Fin 2) :
+    -(172 / 100 : ℝ) ≤ adamIterate optWitnessCfgFixed !₂[-2, -2] optWitnessGrad 1 ω j ∧
+    adamIterate optWitnessCfgFixed !₂[-2, -2] optWitnessGrad 1 ω j ≤ -(152 / 100 : ℝ) := by
+  cases ω
+  · have h := optWitness_x1_false_bounds j; exact ⟨by linarith, h.2⟩
+  · have h := optWitness_x1_true_bounds j; exact ⟨h.1, by linarith⟩
+
+private lemma optWitness_hgnorm1_lo (ω : Bool) :
+    (2 : ℝ) ≤ ‖gradient (fun z : EuclideanSpace ℝ (Fin 2) ↦ (1 / 2 : ℝ) * ‖z‖ ^ 2)
+      (adamIterate optWitnessCfgFixed !₂[-2, -2] optWitnessGrad 1 ω)‖ := by
+  rw [gradient_half_norm_sq_fin2_main]
+  have hsq : (2 : ℝ) ^ 2 ≤ ‖adamIterate optWitnessCfgFixed !₂[-2, -2] optWitnessGrad 1 ω‖ ^ 2 := by
+    rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two, Real.norm_eq_abs, Real.norm_eq_abs,
+      sq_abs, sq_abs]
+    have h0 := optWitness_hx1_coord_bounds ω 0; have h1 := optWitness_hx1_coord_bounds ω 1
+    nlinarith
+  nlinarith [norm_nonneg (adamIterate optWitnessCfgFixed !₂[-2, -2] optWitnessGrad 1 ω)]
+
+private lemma optWitness_hgnorm1_hi (ω : Bool) :
+    ‖gradient (fun z : EuclideanSpace ℝ (Fin 2) ↦ (1 / 2 : ℝ) * ‖z‖ ^ 2)
+      (adamIterate optWitnessCfgFixed !₂[-2, -2] optWitnessGrad 1 ω)‖ ^ 2 ≤ 6 := by
+  rw [gradient_half_norm_sq_fin2_main, PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two,
+    Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, sq_abs]
+  have h0 := optWitness_hx1_coord_bounds ω 0; have h1 := optWitness_hx1_coord_bounds ω 1
+  nlinarith
+
+private lemma optWitness_hC0 :
+    @HasExpectedGradNormRatioBound 2 Bool ⟨mainCoinMeasure⟩ (6 / 5) 2
+      (fun z : EuclideanSpace ℝ (Fin 2) ↦ (1 / 2 : ℝ) * ‖z‖ ^ 2)
+      (adamIterate optWitnessCfgFixed !₂[-2, -2] optWitnessGrad) := by
+  let _ : IsProbabilityMeasure mainCoinMeasure := isProbabilityMeasure_mainCoinMeasure
+  refine ⟨by norm_num, ?_⟩
+  have he2_0 : ∫ ω, ‖gradient (fun z : EuclideanSpace ℝ (Fin 2) ↦ (1 / 2 : ℝ) * ‖z‖ ^ 2)
+      (adamIterate optWitnessCfgFixed !₂[-2, -2] optWitnessGrad 0 ω)‖ ^ 2 ∂mainCoinMeasure ≤ 8 :=
+    (integral_mono (μ := mainCoinMeasure) Integrable.of_finite Integrable.of_finite
+      optWitness_hgnorm0_hi).trans_eq (by rw [integral_const, probReal_univ, one_smul])
+  have he2_1 : ∫ ω, ‖gradient (fun z : EuclideanSpace ℝ (Fin 2) ↦ (1 / 2 : ℝ) * ‖z‖ ^ 2)
+      (adamIterate optWitnessCfgFixed !₂[-2, -2] optWitnessGrad 1 ω)‖ ^ 2 ∂mainCoinMeasure ≤ 6 :=
+    (integral_mono (μ := mainCoinMeasure) Integrable.of_finite Integrable.of_finite
+      optWitness_hgnorm1_hi).trans_eq (by rw [integral_const, probReal_univ, one_smul])
+  have he1_0 : (27 / 10 : ℝ) ≤
+      ∫ ω, ‖gradient (fun z : EuclideanSpace ℝ (Fin 2) ↦ (1 / 2 : ℝ) * ‖z‖ ^ 2)
+        (adamIterate optWitnessCfgFixed !₂[-2, -2] optWitnessGrad 0 ω)‖ ∂mainCoinMeasure :=
+    (by rw [integral_const, probReal_univ, one_smul] :
+      (27 / 10 : ℝ) = ∫ _ : Bool, (27 / 10 : ℝ) ∂mainCoinMeasure).trans_le
+      (integral_mono Integrable.of_finite Integrable.of_finite optWitness_hgnorm0_lo)
+  have he1_1 : (2 : ℝ) ≤
+      ∫ ω, ‖gradient (fun z : EuclideanSpace ℝ (Fin 2) ↦ (1 / 2 : ℝ) * ‖z‖ ^ 2)
+        (adamIterate optWitnessCfgFixed !₂[-2, -2] optWitnessGrad 1 ω)‖ ∂mainCoinMeasure :=
+    (by rw [integral_const, probReal_univ, one_smul] :
+      (2 : ℝ) = ∫ _ : Bool, (2 : ℝ) ∂mainCoinMeasure).trans_le
+      (integral_mono Integrable.of_finite Integrable.of_finite optWitness_hgnorm1_lo)
+  rw [Finset.sum_range_succ, Finset.sum_range_one, Finset.sum_range_succ, Finset.sum_range_one]
+  push_cast
+  rw [Real.sqrt_le_left (by linarith)]
+  nlinarith
+
+private lemma optWitness_hC0_path :
+    HasPathwiseGradNormRatioBound (6 / 5) 2
+      (fun z : EuclideanSpace ℝ (Fin 2) ↦ (1 / 2 : ℝ) * ‖z‖ ^ 2)
+      (adamIterate optWitnessCfgFixed !₂[-2, -2] optWitnessGrad) := by
+  refine ⟨by norm_num, fun ω ↦ ?_⟩
+  have ha₀_lo := optWitness_hgnorm0_lo ω
+  have ha₀_hi := optWitness_hgnorm0_hi ω
+  have ha₁_lo := optWitness_hgnorm1_lo ω
+  have ha₁_hi := optWitness_hgnorm1_hi ω
+  rw [Finset.sum_range_succ, Finset.sum_range_one, Finset.sum_range_succ, Finset.sum_range_one]
+  push_cast
+  rw [Real.sqrt_le_left (by positivity)]
+  nlinarith
+
+private lemma optWitness_hC3_ratio :
+    HasGradL1L2Ratio 1 2 (fun z : EuclideanSpace ℝ (Fin 2) ↦ (1 / 2 : ℝ) * ‖z‖ ^ 2)
+      (adamIterate optWitnessCfgFixed !₂[-2, -2] optWitnessGrad) := by
+  refine ⟨le_refl 1, fun t _ ω ↦ ?_⟩
+  obtain ⟨hp, _, _⟩ := optWitness_hdiag t ω
+  rw [gradient_half_norm_sq_fin2_main, EuclideanSpace.l1Norm_def, Fin.sum_univ_two,
+    adamIterate_apply, adamIterate_apply, ← hp]
+  have hnorm : ‖adamIterate optWitnessCfgFixed !₂[-2, -2] optWitnessGrad t ω‖ =
+      Real.sqrt 2 * |(adamStateSeq optWitnessCfgFixed !₂[-2, -2] optWitnessGrad t ω).params 0| := by
+    rw [PiLp.norm_eq_of_L2, Fin.sum_univ_two, adamIterate_apply, adamIterate_apply, ← hp,
+      Real.norm_eq_abs, ← two_mul, Real.sqrt_mul (by norm_num), Real.sqrt_sq (abs_nonneg _)]
+  rw [hnorm, Nat.cast_ofNat, div_one, ← mul_assoc, Real.mul_self_sqrt (by norm_num)]
+  linarith
+
 /-- **Joint non-vacuity witness for Corollary 3.3 (Case 2)**:
 on `EuclideanSpace ℝ (Fin 2)` with `F(z) = (1 / 2) ‖z‖²`, `x₀ = (-2, -2)`, `F* = 0`, `L₀ = 1`,
-`L₁ = 1/10000`, `q = 1`, `σ₀ = 8/3`, `σ₁ = 1/10000`, `p = 1`, `T = 2`, `C₀ = 2`, `C₁ = 1`,
-`v̄ = 1`, and the optimal Case 2 schedules `Ĉ₂, Ĉ₃`, every hypothesis of
-`adam_convergence_with_conditions_optimal` holds simultaneously—including
-`0 ≤ cfg.beta1 < √cfg.beta2 < 1`, exact `hlr` and `h1β₁_eq`, positive `L₁, q, σ₁, p`,
-nontrivial horizon threshold `0 < lhs ≤ 2`, `x₁(true) ≠ x₁(false)`, and strictly positive expected
-gradient norms. -/
+`L₁ = 1/10000`, `q = 1`, `σ₀ = 8/3`, `σ₁ = 1/10000`, `p = 1`, `T = 2`, `C₀ = 6/5` (`< √2`),
+`C₁ = 1`, `v̄ = 1`, and the optimal Case 2 schedules `Ĉ₂, Ĉ₃`, every hypothesis of
+`adam_convergence_with_conditions_optimal` (as well as expectation Condition 1) holds
+simultaneously—including `0 ≤ cfg.beta1 < √cfg.beta2 < 1`, exact `hlr` and `h1β₁_eq`, positive
+`L₁, q, σ₁, p`, nontrivial horizon threshold `0 < lhs ≤ 2`, `x₁(true) ≠ x₁(false)`, and strictly
+positive expected gradient norms. -/
 theorem exists_optimal_convergence_witness :
     ∃ (ms : MeasureSpace Bool) (ℱ : Filtration ℕ ms.toMeasurableSpace) (cfg : AdamParams)
       (x₀ : EuclideanSpace ℝ (Fin 2)) (g : ℕ → Bool → EuclideanSpace ℝ (Fin 2))
@@ -1045,7 +1182,12 @@ theorem exists_optimal_convergence_witness :
       (∀ x : EuclideanSpace ℝ (Fin 2), F_star ≤ F x) ∧
       IsGeneralizedPowerSmooth L₀ L₁ q F ∧
       IsStochasticGradient F (adamIterate cfg x₀ g) g ℱ ∧
+      HasConditionalBoundedVariance σ₀ F (adamIterate cfg x₀ g) g ℱ ∧
+      HasConditionalPAffineVariance σ₀ σ₁ p F (adamIterate cfg x₀ g) g ℱ ∧
+      HasBoundedVariance σ₀ F (adamIterate cfg x₀ g) g ∧
       HasPAffineVariance σ₀ σ₁ p F (adamIterate cfg x₀ g) g ∧
+      1 ≤ C₀ ∧ C₀ < Real.sqrt (T : ℕ) ∧
+      HasPathwiseGradNormRatioBound C₀ T F (adamIterate cfg x₀ g) ∧
       HasExpectedGradNormRatioBound C₀ T F (adamIterate cfg x₀ g) ∧
       HasIdenticallyDistributedCoords T (adamIterateRatio cfg x₀ g) ∧
       HasUncorrelatedUpdateGrad T F (adamIterate cfg x₀ g) (adamIterateRatio cfg x₀ g) ∧
@@ -1141,29 +1283,35 @@ theorem exists_optimal_convergence_witness :
       rw [condExp_of_stronglyMeasurable le_rfl Measurable.of_discrete.stronglyMeasurable
         Integrable.of_finite]
       exact ae_of_all _ fun ω ↦ by dsimp only; rw [hgrad, optWitnessGrad_succ]
-  have hpaff : HasPAffineVariance (8 / 3) (1 / 10000) 1 F
-      (adamIterate optWitnessCfgFixed x₀ optWitnessGrad) optWitnessGrad := by
-    refine ⟨by norm_num, by norm_num, zero_le_one, by norm_num, fun t ↦ ?_⟩
+  have hcond_bdd : HasConditionalBoundedVariance (8 / 3) F
+      (adamIterate optWitnessCfgFixed x₀ optWitnessGrad) optWitnessGrad ℱ := by
+    refine ⟨by norm_num, fun _ ↦ Integrable.of_finite, fun t ↦ ?_⟩
     cases t with
     | zero =>
-      have hdiff : ∀ ω, ‖optWitnessGrad 0 ω - gradient F (adamIterate optWitnessCfgFixed x₀
-          optWitnessGrad 0 ω)‖ ^ 2 = 2 := fun ω ↦ by
+      have hconst : (fun ω ↦ ‖optWitnessGrad 0 ω - gradient F (adamIterate optWitnessCfgFixed x₀
+          optWitnessGrad 0 ω)‖ ^ 2) = fun _ ↦ (2 : ℝ) := funext fun ω ↦ by
         rw [hgrad, adamIterate_zero, PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two]
         cases ω <;> simp [optWitnessGrad, x₀] <;> norm_num
-      have hint : ∫ ω, ‖optWitnessGrad 0 ω - gradient F (adamIterate optWitnessCfgFixed x₀
-          optWitnessGrad 0 ω)‖ ^ 2 ∂ℙ = 2 := by
-        change ∫ ω, _ ∂mainCoinMeasure = 2
-        rw [integral_mainCoinMeasure]; simp only [smul_eq_mul, hdiff true, hdiff false]; norm_num
-      have hnn : 0 ≤ (1 / 10000 : ℝ) ^ 2 * ∫ ω, ‖gradient F (adamIterate optWitnessCfgFixed x₀
-          optWitnessGrad 0 ω)‖ ^ (1 : ℝ) ∂ℙ :=
-        mul_nonneg (sq_nonneg _) (integral_nonneg fun _ ↦ Real.rpow_nonneg (norm_nonneg _) _)
-      rw [hint]; linarith
+      rw [hconst, condExp_const (ℱ.le 0)]
+      exact ae_of_all _ fun _ ↦ by norm_num
     | succ k =>
-      have hdiff0 : (fun ω ↦ ‖optWitnessGrad (k + 1) ω - gradient F (adamIterate optWitnessCfgFixed
-          x₀ optWitnessGrad (k + 1) ω)‖ ^ 2) = fun _ ↦ 0 := funext fun ω ↦ by
-        rw [hgrad, optWitnessGrad_succ]; simp [x₀]
-      rw [hdiff0, integral_zero]
-      positivity
+      have hconst : (fun ω ↦ ‖optWitnessGrad (k + 1) ω - gradient F (adamIterate
+          optWitnessCfgFixed x₀ optWitnessGrad (k + 1) ω)‖ ^ 2) = fun _ ↦ (0 : ℝ) :=
+        funext fun ω ↦ by rw [hgrad, optWitnessGrad_succ]; simp [x₀]
+      rw [hconst, condExp_const (ℱ.le (k + 1))]
+      exact ae_of_all _ fun _ ↦ by norm_num
+  have hcond_paff : HasConditionalPAffineVariance (8 / 3) (1 / 10000) 1 F
+      (adamIterate optWitnessCfgFixed x₀ optWitnessGrad) optWitnessGrad ℱ := by
+    refine ⟨by norm_num, by norm_num, zero_le_one, by norm_num, fun _ ↦ Integrable.of_finite,
+      fun _ ↦ Integrable.of_finite, fun t ↦ ?_⟩
+    filter_upwards [hcond_bdd.condExp_sq_le t] with ω hω
+    exact hω.trans (le_add_of_nonneg_right (mul_nonneg (sq_nonneg _)
+      (Real.rpow_nonneg (norm_nonneg _) _)))
+  have hbdd : HasBoundedVariance (8 / 3) F (adamIterate optWitnessCfgFixed x₀ optWitnessGrad)
+      optWitnessGrad := hcond_bdd.hasBoundedVariance
+  have hpaff : HasPAffineVariance (8 / 3) (1 / 10000) 1 F
+      (adamIterate optWitnessCfgFixed x₀ optWitnessGrad) optWitnessGrad :=
+    hcond_paff.hasPAffineVariance
   have hu0_true_val : ∀ j : Fin 2,
       adamIterateRatio optWitnessCfgFixed x₀ optWitnessGrad 0 true j =
         2 * (1 - optWitnessCfgFixed.beta1) := optWitness_u0_true
@@ -1207,61 +1355,14 @@ theorem exists_optimal_convergence_witness :
     have hn : ‖x₀‖ = Real.sqrt 8 := by
       rw [PiLp.norm_eq_of_L2, Fin.sum_univ_two]; simp [x₀]; norm_num
     rw [hn]; positivity
-  have hdiag : ∀ (s : ℕ) (ω : Bool),
-      (adamStateSeq optWitnessCfgFixed x₀ optWitnessGrad s ω).params 0 =
-        (adamStateSeq optWitnessCfgFixed x₀ optWitnessGrad s ω).params 1 ∧
-      (adamStateSeq optWitnessCfgFixed x₀ optWitnessGrad s ω).firstMoment 0 =
-        (adamStateSeq optWitnessCfgFixed x₀ optWitnessGrad s ω).firstMoment 1 ∧
-      (adamStateSeq optWitnessCfgFixed x₀ optWitnessGrad s ω).secondMoment 0 =
-        (adamStateSeq optWitnessCfgFixed x₀ optWitnessGrad s ω).secondMoment 1 := by
-    intro s ω; induction s with
-    | zero => simp [x₀]
-    | succ k ih =>
-      obtain ⟨hp, hm, hv⟩ := ih
-      have hg01 : optWitnessGrad k ω 0 = optWitnessGrad k ω 1 := by
-        cases k with
-        | zero => cases ω <;> rfl
-        | succ _ =>
-          rw [optWitnessGrad_succ, adamIterate_apply, adamIterate_apply]
-          exact hp
-      simp only [adamStateSeq_succ, adamUncorrectedStep_params,
-        adamUncorrectedStep_firstMoment, adamUncorrectedStep_secondMoment, hp, hm, hv, hg01,
-        and_self]
-  have hC₀ : HasExpectedGradNormRatioBound 2 2 F
-      (adamIterate optWitnessCfgFixed x₀ optWitnessGrad) := by
-    refine ⟨by norm_num, ?_⟩
-    set e2 := ∑ t ∈ Finset.range 2,
-      ∫ ω, ‖gradient F (adamIterate optWitnessCfgFixed x₀ optWitnessGrad t ω)‖ ^ 2 ∂ℙ
-    set e1 := ∑ t ∈ Finset.range 2,
-      ∫ ω, ‖gradient F (adamIterate optWitnessCfgFixed x₀ optWitnessGrad t ω)‖ ∂ℙ
-    have he1 : 0 ≤ e1 := Finset.sum_nonneg fun _ _ ↦ integral_nonneg fun _ ↦ norm_nonneg _
-    have hpt : ∀ t, ∫ ω, ‖gradient F (adamIterate optWitnessCfgFixed x₀ optWitnessGrad t ω)‖ ^ 2
-        ∂ℙ ≤ 2 * (∫ ω, ‖gradient F (adamIterate optWitnessCfgFixed x₀ optWitnessGrad t ω)‖
-          ∂ℙ) ^ 2 := fun t ↦ by
-      change ∫ ω, ‖gradient F (adamIterate optWitnessCfgFixed x₀ optWitnessGrad t ω)‖ ^ 2
-          ∂mainCoinMeasure ≤
-        2 * (∫ ω, ‖gradient F (adamIterate optWitnessCfgFixed x₀ optWitnessGrad t ω)‖
-          ∂mainCoinMeasure) ^ 2
-      rw [integral_mainCoinMeasure, integral_mainCoinMeasure]; simp only [smul_eq_mul]
-      nlinarith [norm_nonneg (gradient F (adamIterate optWitnessCfgFixed x₀ optWitnessGrad t true)),
-        norm_nonneg (gradient F (adamIterate optWitnessCfgFixed x₀ optWitnessGrad t false))]
-    have hsum_le : e2 ≤ 2 * e1 ^ 2 := by
-      have h0 := hpt 0; have h1 := hpt 1
-      have hi0 : 0 ≤ ∫ ω, ‖gradient F (adamIterate optWitnessCfgFixed x₀ optWitnessGrad 0 ω)‖
-          ∂ℙ := integral_nonneg fun _ ↦ norm_nonneg _
-      have hi1 : 0 ≤ ∫ ω, ‖gradient F (adamIterate optWitnessCfgFixed x₀ optWitnessGrad 1 ω)‖
-          ∂ℙ := integral_nonneg fun _ ↦ norm_nonneg _
-      simp only [e2, e1, Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
-      nlinarith
-    push_cast
-    rw [show (2 : ℝ) * e1 / 2 = e1 by ring, Real.sqrt_le_left he1]
-    exact (div_le_div_of_nonneg_right hsum_le (by norm_num)).trans_eq (by ring)
+  have hC₀ : HasExpectedGradNormRatioBound (6 / 5) 2 F
+      (adamIterate optWitnessCfgFixed x₀ optWitnessGrad) := optWitness_hC0
   have hC₂_iid : HasIdenticallyDistributedCoords 2
       (adamIterateRatio optWitnessCfgFixed x₀ optWitnessGrad) := by
     intro t _ j k
     have heq : (fun ω ↦ adamIterateRatio optWitnessCfgFixed x₀ optWitnessGrad t ω j) =
         (fun ω ↦ adamIterateRatio optWitnessCfgFixed x₀ optWitnessGrad t ω k) := funext fun ω ↦ by
-      obtain ⟨_, hm, hv⟩ := hdiag (t + 1) ω
+      obtain ⟨_, hm, hv⟩ := optWitness_hdiag (t + 1) ω
       simp only [adamIterateRatio_apply, adamFirstMoment_apply, adamSecondMoment_apply]
       have hm0 : (adamStateSeq optWitnessCfgFixed x₀ optWitnessGrad (t + 1) ω).firstMoment j =
           (adamStateSeq optWitnessCfgFixed x₀ optWitnessGrad (t + 1) ω).firstMoment 0 := by
@@ -1277,6 +1378,8 @@ theorem exists_optimal_convergence_witness :
         fin_cases k <;> [rfl; exact hv.symm]
       rw [hm0, hm1, hv0, hv1]
     rw [heq]; exact IdentDistrib.refl Measurable.of_discrete.aemeasurable
+  have hC₀_path : HasPathwiseGradNormRatioBound (6 / 5) 2 F
+      (adamIterate optWitnessCfgFixed x₀ optWitnessGrad) := optWitness_hC0_path
   have hUncorr : HasUncorrelatedUpdateGrad 2 F (adamIterate optWitnessCfgFixed x₀ optWitnessGrad)
       (adamIterateRatio optWitnessCfgFixed x₀ optWitnessGrad) := by
     intro t ht j
@@ -1310,21 +1413,8 @@ theorem exists_optimal_convergence_witness :
         mul_nonneg (sub_nonneg.mpr hdiff_u) (sub_nonneg.mpr hdiff_abs)
       linarith
   have hC₃_ratio :
-      HasGradL1L2Ratio 1 2 F (adamIterate optWitnessCfgFixed x₀ optWitnessGrad) := by
-    refine ⟨le_refl 1, fun t _ ω ↦ ?_⟩
-    obtain ⟨hp, _, _⟩ := hdiag t ω
-    rw [hgrad, EuclideanSpace.l1Norm_def, Fin.sum_univ_two, adamIterate_apply, adamIterate_apply,
-      ← hp]
-    have hnorm : ‖adamIterate optWitnessCfgFixed x₀ optWitnessGrad t ω‖ =
-        Real.sqrt 2 * |(adamStateSeq optWitnessCfgFixed x₀ optWitnessGrad t ω).params 0| := by
-      rw [PiLp.norm_eq_of_L2, Fin.sum_univ_two]
-      simp only [Real.norm_eq_abs, adamIterate_apply, ← hp]
-      rw [show |(adamStateSeq optWitnessCfgFixed x₀ optWitnessGrad t ω).params 0| ^ 2 +
-          |(adamStateSeq optWitnessCfgFixed x₀ optWitnessGrad t ω).params 0| ^ 2 =
-          2 * |(adamStateSeq optWitnessCfgFixed x₀ optWitnessGrad t ω).params 0| ^ 2 by ring,
-        Real.sqrt_mul (by norm_num), Real.sqrt_sq (abs_nonneg _)]
-    rw [hnorm, Nat.cast_ofNat, div_one, ← mul_assoc, Real.mul_self_sqrt (by norm_num)]
-    linarith
+      HasGradL1L2Ratio 1 2 F (adamIterate optWitnessCfgFixed x₀ optWitnessGrad) :=
+    optWitness_hC3_ratio
   have hT_ge :
       (let R := adamRatioBound optWitnessCfgFixed
       let Lhat := effectiveSmoothness 1 (1 / 10000) 1
@@ -1333,24 +1423,26 @@ theorem exists_optimal_convergence_witness :
         ((2 : ℝ) ^ (1 / 4 : ℝ) * R * Shat ^ (1 / 2 : ℝ) * Lhat ^ (1 / 4 : ℝ))
       let C₃_hat := (2 : ℝ) ^ (1 / 2 : ℝ) * Lhat ^ (1 / 2 : ℝ) *
         (F x₀ - 0) ^ (1 / 2 : ℝ) / Shat
-      0 < ((4 * 2 * 1 * C₃_hat ^ (1 / 2 : ℝ) * (1 : ℝ) ^ (1 / 2 : ℝ) * R * (1 / 10000)) / 1 +
+      0 < ((4 * (6 / 5) * 1 * C₃_hat ^ (1 / 2 : ℝ) * (1 : ℝ) ^ (1 / 2 : ℝ) * R * (1 / 10000)) / 1 +
           (4 * 1 * C₂_hat * R ^ 2 * 1 * (1 / 10000)) / (C₃_hat * 1) +
           ((1 * C₂_hat * R ^ 2 * 1 * (1 / 10000)) / 1) ^ (1 / 3 : ℝ)) ^ (4 : ℝ) ∧
-        ((4 * 2 * 1 * C₃_hat ^ (1 / 2 : ℝ) * (1 : ℝ) ^ (1 / 2 : ℝ) * R * (1 / 10000)) / 1 +
+        ((4 * (6 / 5) * 1 * C₃_hat ^ (1 / 2 : ℝ) * (1 : ℝ) ^ (1 / 2 : ℝ) * R * (1 / 10000)) / 1 +
           (4 * 1 * C₂_hat * R ^ 2 * 1 * (1 / 10000)) / (C₃_hat * 1) +
           ((1 * C₂_hat * R ^ 2 * 1 * (1 / 10000)) / 1) ^ (1 / 3 : ℝ)) ^ (4 : ℝ) ≤ (2 : ℕ)) := by
     have h := optWitness_T_ge_bound
     have h4 : (4 : ℝ) = F x₀ - 0 := by rw [hFx0, sub_zero]
     rw [← h4]; exact h
   refine ⟨ms, ℱ, optWitnessCfgFixed, x₀, optWitnessGrad, F,
-    1, 1 / 10000, 1, 8 / 3, 1 / 10000, 1, 2, 1, 1, 0, 2,
+    1, 1 / 10000, 1, 8 / 3, 1 / 10000, 1, 6 / 5, 1, 1, 0, 2,
     isProbabilityMeasure_mainCoinMeasure, hlr_pos, by linarith [hβ₁_bounds.1], hβ₂0, hβ₂1, hβ,
     by norm_num [optWitnessCfgFixed, optWitnessCfg],
     by norm_num, by norm_num, by norm_num, le_rfl,
     by norm_num, by norm_num, by norm_num, by norm_num,
     by rw [hFx0]; norm_num, by linarith [hShat_bounds.1], by rw [hLhat]; norm_num,
     hlr_eq, h1β₁_eq, by norm_num, by norm_num, hne, hgrad0_pos, hu_min,
-    fun z ↦ by dsimp [F]; positivity, hF, hsg, hpaff, hC₀, hC₂_iid, hUncorr, hC₃_ratio, hT_ge⟩
+    fun z ↦ by dsimp [F]; positivity, hF, hsg, hcond_bdd, hcond_paff, hbdd, hpaff,
+    by norm_num, by rw [Real.lt_sqrt (by norm_num)]; norm_num,
+    hC₀_path, hC₀, hC₂_iid, hUncorr, hC₃_ratio, hT_ge⟩
 
 end OptimalWitness
 

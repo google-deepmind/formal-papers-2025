@@ -52,7 +52,7 @@ results of Section 3 of `arXiv:2508.19037`:
 None.
 -/
 
-@[expose] public section
+public section
 
 universe u v w
 
@@ -68,6 +68,7 @@ section SequentialEquivariantHomotopyGroups
 variable {G : Type*} [Group G]
 
 /-- Pushforward of a `G`-fixed point `x₀ ∈ MulAction.fixedPoints G (X.obj 0)` to stage `n`. -/
+@[expose]
 def stageFixedBasepoint (X : ℕ ⥤ TopCat.{u}) [∀ n : ℕ, MulAction G (X.obj n)]
     (hstepG : ∀ (n : ℕ) (g : G) (x : X.obj n),
       X.map (homOfLE (Nat.le_succ n)) (g • x) = g • X.map (homOfLE (Nat.le_succ n)) x)
@@ -78,6 +79,7 @@ def stageFixedBasepoint (X : ℕ ⥤ TopCat.{u}) [∀ n : ℕ, MulAction G (X.ob
     rwa [map_homOfLE_smul X hstepG (Nat.zero_le n)] at h⟩
 
 /-- Pushforward of a `G`-fixed point `x₀ ∈ MulAction.fixedPoints G (X.obj 0)` to `c.pt`. -/
+@[expose]
 def colimitFixedBasepoint (X : ℕ ⥤ TopCat.{u}) [∀ n : ℕ, MulAction G (X.obj n)]
     (c : Cocone X) [MulAction G c.pt]
     (hcG : ∀ (n : ℕ) (g : G) (x : X.obj n),
@@ -92,6 +94,7 @@ def colimitFixedBasepoint (X : ℕ ⥤ TopCat.{u}) [∀ n : ℕ, MulAction G (X.
     exact congrArg (c.ι.app 0).hom (x₀.2 g)⟩
 
 /-- Sequential diagram `n ↦ π_k^H(X.obj n, x_n)` in `Type u`. -/
+@[expose]
 noncomputable def equivariantHomotopyGroupDiagram (k : ℕ) (H : Subgroup G)
     (X : ℕ ⥤ TopCat.{u}) [∀ n : ℕ, MulAction G (X.obj n)]
     (hstepG : ∀ (n : ℕ) (g : G) (x : X.obj n),
@@ -132,6 +135,7 @@ noncomputable def equivariantHomotopyGroupDiagram (k : ℕ) (H : Subgroup G)
     exact (congrFun (HomotopyGroup.map_comp_map _ _ _ _) α).symm
 
 /-- Canonical map `colim_{n ∈ ℕ} π_k^H(X_n, x_n) → π_k^H(c.pt, x_∞)`. -/
+@[expose]
 noncomputable def colimitToEquivariantHomotopyGroup (k : ℕ) (H : Subgroup G)
     (X : ℕ ⥤ TopCat.{u}) [∀ n : ℕ, MulAction G (X.obj n)]
     (hstepG : ∀ (n : ℕ) (g : G) (x : X.obj n),
@@ -198,6 +202,7 @@ noncomputable def colimitToEquivariantHomotopyGroup (k : ℕ) (H : Subgroup G)
 /-- **Lemma 3.9**: For every closed subgroup `H ≤ G`, every sequence of `u`-CGWH
 spaces along closed `G`-inclusions, every `G`-fixed point `x₀ ∈ X_0`, and every `k ≥ 0`, the
 canonical map `colim_{n ∈ ℕ} π_k^H(X_n, x_n) → π_k^H(colim_{n ∈ ℕ} X_n, x_∞)` is a bijection. -/
+@[expose]
 noncomputable def colimitToEquivariantHomotopyGroupEquiv (k : ℕ) (H : Subgroup G)
     (X : ℕ ⥤ TopCat.{u}) [∀ n : ℕ, MulAction G (X.obj n)]
     (hstepG : ∀ (n : ℕ) (g : G) (x : X.obj n),
@@ -637,6 +642,7 @@ theorem isWeakHomotopyEquivalence_colimit_map {X Y : ℕ ⥤ TopCat.{u}}
 
 /-- Sequential diagram `n ↦ TopCat.of (EquivariantMap H K (X.obj n))` in `TopCat.{u}` where each
 mapping space carries the subspace topology induced from `C(K, X.obj n)`. -/
+@[expose]
 def equivariantMapTopDiagram {G : Type*} [Group G] (K : Type u) [TopologicalSpace K]
     [MulAction G K] (X : ℕ ⥤ TopCat.{u}) [∀ n : ℕ, MulAction G (X.obj n)]
     (hstepG : ∀ (n : ℕ) (g : G) (x : X.obj n),

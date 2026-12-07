@@ -1,20 +1,22 @@
-# On an Extension of Shlyk's Theorem (`arXiv:2506.02885v1`)
+# On an Extension of Shlyk's Theorem (`arXiv:2506.02885v2`)
 
-Lean 4 formalization of Jiangtao Shi, Fanjie Xu, and Na Li, *"On an extension of Shlyk's theorem"* (`arXiv:2506.02885v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Jiangtao Shi, Fanjie Xu, and Na Li, *"On an extension of Shlyk's theorem"* (`arXiv:2506.02885v2`).
 
 ## Source & Attribution
 
 - **Title**: *On an extension of Shlyk's theorem*
 - **Author(s)**: Jiangtao Shi, Fanjie Xu, Na Li
 - **Copyright**: Copyright © 2025 Jiangtao Shi, Fanjie Xu, Na Li (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.02885 (`arXiv:2506.02885v1`, version `arXiv:2506.02885v1`); arXiv math.GR (2025-06-08)
+- **Source**: https://arxiv.org/abs/2506.02885 (`arXiv:2506.02885v2`, version `arXiv:2506.02885v2`); arXiv math.GR (2025-06-08)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-Every theorem, proposition, lemma, and example in `arXiv:2506.02885v1`—including all cited classical and recent prerequisites (Gaschütz 1953, Rédei 1956, Thompson's normal $p$-complement and odd nilpotent maximal subgroup theorems, Shidov 1971, Shlyk 1973, Robinson Theorem 10.4.2, Shi–Zhang–Guo 2012, Li–Shi 2019, and Shi–Xu `arXiv:2408.01249` Theorem 1.3)—is formalized and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axiom extensions or conditional hypothesis binders.
+Every theorem, proposition, lemma, and example in `arXiv:2506.02885v2`—including all cited classical and recent prerequisites (Gaschütz 1953, Rédei 1956, Thompson's normal $p$-complement and odd nilpotent maximal subgroup theorems, Shidov 1971, Shlyk 1973, Robinson Theorem 10.4.2, Shi–Zhang–Guo 2012, Li–Shi 2019, and Shi–Xu `arXiv:2408.01249` Theorem 1.3)—is formalized and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axiom extensions or conditional hypothesis binders.
 
 The two unguarded existential claims in Section 2 (lines 162 and 173–175 of the compiled TeX, which implicitly assume that a finite non-solvable group possesses at least one nilpotent maximal subgroup) are disproved on $A_5 \times Z_7$ and replaced with a sharp two-case proof in `Theorem2.lean`; see [Formalization Notes](#formalization-notes).
 
@@ -36,11 +38,11 @@ Reusable finite-group infrastructure proved under standard Lean axioms in `Paper
 
 ## Formalization Notes
 
-This file records the mathematical discrepancies encountered when formalizing `arXiv:2506.02885v1` (`On_an_extension_of_Shlyk__theorem.tex`), together with a compiling counterexample and sharp repair. Theorem 1.2 itself and Theorem 1.3 are true as stated.
+This file records the mathematical discrepancies encountered when formalizing `arXiv:2506.02885v2` (`On_an_extension_of_Shlyk__theorem.tex`), together with a compiling counterexample and sharp repair. Theorem 1.2 itself and Theorem 1.3 are true as stated.
 
 ### 1. Unwarranted Existence of Nilpotent Maximal Subgroups in the Proof of Theorem 1.2
 
-- **Source location**: `On_an_extension_of_Shlyk__theorem.tex` (`arXiv:2506.02885v1`), Section 2, Proof of Theorem 1.2, Case (1) (lines 156–162) and lines 172–175.
+- **Source location**: `On_an_extension_of_Shlyk__theorem.tex` (`arXiv:2506.02885v2`), Section 2, Proof of Theorem 1.2, Case (1) (lines 156–162) and lines 172–175.
 - **Discrepancy**:
   1. In Case (1) (lines 156–157), the proof assumes $P_i \trianglelefteq G$ and takes *"any nilpotent maximal subgroup $T$ of $G$,"* concluding on line 162 unconditionally that *"every Sylow subgroup of $N$ is contained in some nilpotent maximal subgroup of $G$."*
   2. On lines 173–175, relying on line 162 and conjugacy of nilpotent maximal subgroups, the proof infers that *"there exist some $P_{10}, P_{20}, \dots, P_{s0}$ ... and some nilpotent maximal subgroup $R$ of $G$ such that $P_{i0} \leq R$ for every $1 \leq i \leq s$."*

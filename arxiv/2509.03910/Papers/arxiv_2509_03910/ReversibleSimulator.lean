@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christoph Brune, Marcello Carioni, Tristan
    van Leeuwen, Lasse Veenstra, "An invertible generative model for forward and inverse
-   problems", arXiv:2509.03910 (v1), https://arxiv.org/abs/2509.03910. Original paper copyright
+   problems", arXiv:2509.03910 (v2), https://arxiv.org/abs/2509.03910. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Probability.Distributions.Gaussian.Affine
 # Reversible Simulators: Necessary Conditions, Existence, and Non-Uniqueness
 
 This module formalizes Sections 3.1 and 3.2 of Brune,
-Carioni, van Leeuwen, and Veenstra (`arXiv:2509.03910v1`) under standard Lean axioms. Given
+Carioni, van Leeuwen, and Veenstra (`arXiv:2509.03910v2`) under standard Lean axioms. Given
 reference probability measures $\mu_X, \mu_Y$ and a joint probability measure $\mu_{U,F}$, a
 *Reversible Simulator* is a measurable equivalence $S : E_U \times E_Y \simeq^m E_X \times E_F$
 with inverse $R = S^{-1}$ simultaneously sampling the likelihood in the forward direction and the
@@ -68,11 +68,11 @@ posterior in the reverse direction while exchanging $\mu_U \otimes \mu_Y$ and $\
 
 ## Formalization Notes
 
-* In `\label{thm:mapsSR}` (line 468 of `reversible_simulator.tex` in `arXiv:2509.03910v1`), the
+* In Theorem 3.4 (line 468 of `reversible_simulator.tex` in `arXiv:2509.03910v2`), the
   target measure is written $\mu_{\U,\Y}$ by a typographical slip for $\mu_{\U,\F}$ (already
   introduced as $\mu_{\U,\F}$ on line 461 and used throughout lines 471–486 of the proof).
   `isReversibleSimulator_of_triangular` states the property for $\mu_{U,F}$.
-* In Remark 3.3 (line 454 of `reversible_simulator.tex` in `arXiv:2509.03910v1`), the
+* In Remark 3.3 (line 454 of `reversible_simulator.tex` in `arXiv:2509.03910v2`), the
   domain/codomain variables in $S = (S_1, S_2)$ with $(S_1)_\# \mu_X = \mu_U$ and
   $(S_2)_\# \mu_F = \mu_Y$ are transposed relative to $S_\#(\mu_U \otimes \mu_Y) = \mu_X \otimes
   \mu_F$: a decoupled product map $S(u, y) = (\varphi_1(u), \varphi_2(y))$ satisfies `iii)` and
@@ -255,7 +255,7 @@ theorem likelihood_of_posterior_and_forward
   exact ae_eq_condKernel_of_map_prod_eq (measurable_simSnd S) hlhs
 
 /-- Smart constructor for `IsReversibleSimulator` from conditions i) and iii) via
-`\label{lemma:necessary}`. -/
+Lemma 3.2. -/
 theorem IsReversibleSimulator.of_likelihood_and_forward
     [StandardBorelSpace E_U] [Nonempty E_U] [StandardBorelSpace E_F] [Nonempty E_F]
     (S : E_U × E_Y ≃ᵐ E_X × E_F)
@@ -271,7 +271,7 @@ theorem IsReversibleSimulator.of_likelihood_and_forward
     map_reverse := (map_forward_iff_map_reverse S μ_X μ_Y μ_UF).mp hfwd }
 
 /-- Smart constructor for `IsReversibleSimulator` from conditions ii) and iii) via
-`\label{lemma:necessary}`. -/
+Lemma 3.2. -/
 theorem IsReversibleSimulator.of_posterior_and_forward
     [StandardBorelSpace E_U] [Nonempty E_U] [StandardBorelSpace E_F] [Nonempty E_F]
     (S : E_U × E_Y ≃ᵐ E_X × E_F)
@@ -431,14 +431,12 @@ def lowerLikelihoodLift (lF : LowerTriangularEquiv E_X E_Y E_U E_F) :
 
 @[simp]
 theorem lowerLikelihoodLift_apply (lF : LowerTriangularEquiv E_X E_Y E_U E_F) (p : E_U × E_Y) :
-    lowerLikelihoodLift lF p = (p.1, lF.likelihoodEquiv p.1 p.2) := by
-  rfl
+    lowerLikelihoodLift lF p = (p.1, lF.likelihoodEquiv p.1 p.2) := by rfl
 
 @[simp]
 theorem lowerLikelihoodLift_symm_apply (lF : LowerTriangularEquiv E_X E_Y E_U E_F)
     (q : E_U × E_F) :
-    (lowerLikelihoodLift lF).symm q = (q.1, (lF.likelihoodEquiv q.1).symm q.2) := by
-  rfl
+    (lowerLikelihoodLift lF).symm q = (q.1, (lF.likelihoodEquiv q.1).symm q.2) := by rfl
 
 /-- The upper-triangular factor $U(u, f) = (\widehat{G}_1(u, f), f) =
 (F_{\mathrm{post}}^{-1}(u; f), f)$ appearing in the decomposition $S = U \circ L$ (Section 3.1). -/
@@ -455,14 +453,12 @@ def upperPosteriorLift (uF : UpperTriangularEquiv E_X E_Y E_U E_F) :
 
 @[simp]
 theorem upperPosteriorLift_apply (uF : UpperTriangularEquiv E_X E_Y E_U E_F) (p : E_U × E_F) :
-    upperPosteriorLift uF p = ((uF.posteriorEquiv p.2).symm p.1, p.2) := by
-  rfl
+    upperPosteriorLift uF p = ((uF.posteriorEquiv p.2).symm p.1, p.2) := by rfl
 
 @[simp]
 theorem upperPosteriorLift_symm_apply (uF : UpperTriangularEquiv E_X E_Y E_U E_F)
     (q : E_X × E_F) :
-    (upperPosteriorLift uF).symm q = (uF.posteriorEquiv q.2 q.1, q.2) := by
-  rfl
+    (upperPosteriorLift uF).symm q = (uF.posteriorEquiv q.2 q.1, q.2) := by rfl
 
 /-- Explicit Reversible Simulator measurable equivalence
 $S : E_U \times E_Y \simeq^m E_X \times E_F$ constructed from a lower-triangular transport map
@@ -509,46 +505,40 @@ theorem reversibleSimulatorOfTriangular_apply
     (lF : LowerTriangularEquiv E_X E_Y E_U E_F)
     (uF : UpperTriangularEquiv E_X E_Y E_U E_F) (u : E_U) (y : E_Y) :
     reversibleSimulatorOfTriangular lF uF (u, y) =
-      ((uF.posteriorEquiv (lF.likelihoodEquiv u y)).symm u, lF.likelihoodEquiv u y) := by
-  rfl
+      ((uF.posteriorEquiv (lF.likelihoodEquiv u y)).symm u, lF.likelihoodEquiv u y) := by rfl
 
 @[simp]
 theorem reversibleSimulatorOfTriangular_symm_apply
     (lF : LowerTriangularEquiv E_X E_Y E_U E_F)
     (uF : UpperTriangularEquiv E_X E_Y E_U E_F) (x : E_X) (f : E_F) :
     (reversibleSimulatorOfTriangular lF uF).symm (x, f) =
-      (uF.posteriorEquiv f x, (lF.likelihoodEquiv (uF.posteriorEquiv f x)).symm f) := by
-  rfl
+      (uF.posteriorEquiv f x, (lF.likelihoodEquiv (uF.posteriorEquiv f x)).symm f) := by rfl
 
 /-- First component of `reversibleSimulatorOfTriangular`. -/
 theorem simFst_reversibleSimulatorOfTriangular
     (lF : LowerTriangularEquiv E_X E_Y E_U E_F)
     (uF : UpperTriangularEquiv E_X E_Y E_U E_F) (u : E_U) (y : E_Y) :
     simFst (reversibleSimulatorOfTriangular lF uF) u y =
-      (uF.posteriorEquiv (lF.likelihoodEquiv u y)).symm u := by
-  rfl
+      (uF.posteriorEquiv (lF.likelihoodEquiv u y)).symm u := by rfl
 
 /-- Second component of `reversibleSimulatorOfTriangular`. -/
 theorem simSnd_reversibleSimulatorOfTriangular
     (lF : LowerTriangularEquiv E_X E_Y E_U E_F)
     (uF : UpperTriangularEquiv E_X E_Y E_U E_F) (u : E_U) (y : E_Y) :
-    simSnd (reversibleSimulatorOfTriangular lF uF) u y = lF.likelihoodEquiv u y := by
-  rfl
+    simSnd (reversibleSimulatorOfTriangular lF uF) u y = lF.likelihoodEquiv u y := by rfl
 
 /-- First component of the inverse of `reversibleSimulatorOfTriangular`. -/
 theorem revFst_reversibleSimulatorOfTriangular
     (lF : LowerTriangularEquiv E_X E_Y E_U E_F)
     (uF : UpperTriangularEquiv E_X E_Y E_U E_F) (x : E_X) (f : E_F) :
-    revFst (reversibleSimulatorOfTriangular lF uF) x f = uF.posteriorEquiv f x := by
-  rfl
+    revFst (reversibleSimulatorOfTriangular lF uF) x f = uF.posteriorEquiv f x := by rfl
 
 /-- Second component of the inverse of `reversibleSimulatorOfTriangular`. -/
 theorem revSnd_reversibleSimulatorOfTriangular
     (lF : LowerTriangularEquiv E_X E_Y E_U E_F)
     (uF : UpperTriangularEquiv E_X E_Y E_U E_F) (x : E_X) (f : E_F) :
     revSnd (reversibleSimulatorOfTriangular lF uF) x f =
-      (lF.likelihoodEquiv (uF.posteriorEquiv f x)).symm f := by
-  rfl
+      (lF.likelihoodEquiv (uF.posteriorEquiv f x)).symm f := by rfl
 
 /-- **Decomposition Corollary** (Section 3.1, lines 488–493): the constructed map
 $S = \mathrm{reversibleSimulatorOfTriangular}\ \widecheck{F}\ \widehat{F}$ factors as
@@ -570,7 +560,7 @@ theorem reversibleSimulatorOfTriangular_apply_components
     (uF : UpperTriangularEquiv E_X E_Y E_U E_F) (u : E_U) (y : E_Y) :
     reversibleSimulatorOfTriangular lF uF (u, y) =
       (uF.invFst u (lF.snd (lF.invFst u) y), lF.snd (lF.invFst u) y) := by
-  simp
+  simp [lF.likelihoodEquiv_apply, uF.posteriorEquiv_symm_apply]
 
 /-- **Existence of Reversible Simulators**: if $\widecheck{F}$ is an
 invertible lower-triangular map and $\widehat{F}$ is an invertible upper-triangular map both pushing

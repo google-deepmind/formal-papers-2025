@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laurenţiu Leuştean, Dafina Trufaş,
-   "Matching logic -- a new axiomatization", arXiv:2506.13801 (v1),
-   https://arxiv.org/abs/2506.13801v1. Original paper copyright (c) 2025 the author(s), licensed
+   "Matching logic -- a new axiomatization", arXiv:2506.13801 (v3),
+   https://arxiv.org/abs/2506.13801v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -13,11 +13,11 @@ module
 public import Papers.arxiv_2506_13801.GcPropositionalBasic
 
 /-!
-# Negation and Equivalence Propositional Theorems and Derived Rules in `𝒢ᶜ` (`arXiv:2506.13801v1`)
+# Negation and Equivalence Propositional Theorems and Derived Rules in `𝒢ᶜ` (`arXiv:2506.13801v3`)
 
 Formalizes Lemmas 6–18 of Section 1.1.1 (*Propositional connectives*,
 `appML-theorems-derived-rules.tex:723-1438`) in Laurenţiu Leuştean
-and Dafina Trufaş, *"Matching logic -- a new axiomatization"* (`arXiv:2506.13801v1`), under
+and Dafina Trufaş, *"Matching logic -- a new axiomatization"* (`arXiv:2506.13801v3`), under
 standard Lean axioms.
 
 Every theorem and derived rule for negation (`¬`) and equivalence (`↔`) is first proved in the

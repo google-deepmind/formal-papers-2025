@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iosif Petrakis, "Coinductive
-   well-foundedness", arXiv:2506.16433 (v1), https://arxiv.org/abs/2506.16433v1. Original paper
+   well-foundedness", arXiv:2506.16433 (v2), https://arxiv.org/abs/2506.16433v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Papers.arxiv_2506_16433.CoinductiveNat
 # The Constructive Least Number Principle (`\mathrm{CLNP}`)
 
 This module formalizes Section 5 (`\label{sec: CLNP}`, `Constructive_LNP2.tex:1520-1610`) of
-Iosif Petrakis, *Coinductive well-foundedness* (`arXiv:2506.16433v1`), under standard Lean
+Iosif Petrakis, *Coinductive well-foundedness* (`arXiv:2506.16433v2`), under standard Lean
 axioms: downset-located complemented subsets of `ℕ`, constructive and Brouwerian examples,
 stability of downset locatedness under `<`-preserving preimages onto `B^1`, least elements of
 complemented subsets and their minimal-logic properties, the constructive least number principle

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Angelos Gkekas, Nikos A. Mitsiou, Ioannis
    Souldatos, George K. Karagiannidis, "On the Computability of Finding Capacity-Achieving
-   Codes", arXiv:2511.01414 (v1), https://arxiv.org/abs/2511.01414v1. Original paper copyright (c)
+   Codes", arXiv:2511.01414 (v2), https://arxiv.org/abs/2511.01414v2. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ public import Papers.arxiv_2511_01414.RationalsAndComputables
 
 This module formalizes the core numerical primitives, channel-coding existence reductions, and
 Taylor-series entropy approximations underlying the `FindCode` algorithm of Gkekas, Mitsiou,
-Souldatos, and Karagiannidis (`arXiv:2511.01414v1`) under standard Lean axioms:
+Souldatos, and Karagiannidis (`arXiv:2511.01414v2`) under standard Lean axioms:
 
 - `blb` (`BLB`): $\mu$-recursive binary lower bound returning the least $b \in \mathbb{N}$ with
   $2^{-b} < \epsilon$ for positive rational error tolerances $\epsilon > 0$, together with

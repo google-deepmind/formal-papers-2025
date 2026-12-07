@@ -28,7 +28,7 @@ import Mathlib.Analysis.InnerProductSpace.LinearMap
 # Boundary Schwarz Lemmas for Holomorphic Disks
 
 Formalization of Sections 1 and 2 of David Kalaj, *Boundary Schwarz lemmas for holomorphic and
-conformal minimal disks* (`arXiv:2509.09471v1`):
+conformal minimal disks* (`arXiv:2509.09471v4`):
 
 - **Theorem `th:centered-holomorphic`** (`centered_holomorphic_interior_bound`,
   `centered_holomorphic_boundary_bound`): interior and boundary Schwarz bounds for centered

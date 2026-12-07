@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bao Nguyen, Binh Nguyen, Duy Nguyen, Viet
-   Anh Nguyen, "Distributional Surgery for Language Model Activations", arXiv:2501.15758 (v1),
-   https://arxiv.org/abs/2501.15758v1. Original paper copyright (c) 2025 the author(s), licensed
+   Anh Nguyen, "Distributional Surgery for Language Model Activations", arXiv:2501.15758 (v2),
+   https://arxiv.org/abs/2501.15758v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ public import TauCeti.Probability.Distributions.Gaussian.Quantile
 # Headwise Optimal Transport Interventions, Chance-Constrained SDP, and Selective Editing
 
 This module formalizes Section 3 and Appendix "Mathematical Proof" of Nguyen et al.,
-*Distributional Surgery for Language Model Activations* (`arXiv:2501.15758v1`), in Lean with
+*Distributional Surgery for Language Model Activations* (`arXiv:2501.15758v2`), in Lean with
 standard axioms:
 
 1. **Empirical undesirable-predicted distribution (`undesirablePredFinset`,
@@ -92,7 +92,7 @@ standard axioms:
 
 ## Source correspondence
 
-Anchored to `acl.tex` (`arXiv:2501.15758v1`):
+Anchored to `acl.tex` (`arXiv:2501.15758v2`):
 - Section `\label{sec:OT-intervene}` (empirical undesirable subset and measure):
   `undesirablePredFinset`, `empiricalUndesirableMeasure`,
   `isProbabilityMeasure_empiricalUndesirableMeasure`, `map_empiricalUndesirableMeasure`.
@@ -112,7 +112,7 @@ Anchored to `acl.tex` (`arXiv:2501.15758v1`):
 
 ## Formalization Notes
 
-In `arXiv:2501.15758v1`, Section 3 and Appendix `\label{sec:proof}`:
+In `arXiv:2501.15758v2`, Section 3 and Appendix `\label{sec:proof}`:
 the headwise classifier returns `0` on the open halfspace `ϑ + ⟪θ, a⟫_ℝ < 0`, whereas the
 chance-constraint equivalence `1 - γ ≤ P(ϑ + ⟪θ, a⟫_ℝ ≤ 0)` used in `\eqref{eq:sdp}` governs
 the closed halfspace `ϑ + ⟪θ, a⟫_ℝ ≤ 0`. On singular optimal square roots `S` with

@@ -56,14 +56,14 @@ Corresponds to `main-cdc2025.tex`, Algorithm 1
 (lines 492--515) and Section IV (`Numerical Example`, Table I, lines 517--564).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_02743
 
 open Filter Finset Function InformationTheory MeasureTheory ProbabilityTheory Set Topology
 open scoped ENNReal NNReal MeasureTheory ProbabilityTheory
 
-/-! ### Algorithm 1 (`Procedure SBHT`, `\label{Algorithm 1}`) -/
+/-! ### Algorithm 1 (`Procedure SBHT`, lines 492--515) -/
 
 section Algorithm1
 
@@ -148,7 +148,7 @@ private lemma sbhtRunFrom_spec (πA πB : ℕ → BinaryBelief) (β : ℝ) (n₀
             exact h hm
           exact ⟨hgt, by omega, fun j hj1 hj2 ↦ hprev j (by omega) hj2, hm, hd⟩
 
-/-- **Exact equivalence between Algorithm 1 (`\label{Algorithm 1}`) and `systemStoppingTime`**:
+/-- **Exact equivalence between Algorithm 1 (lines 492--515) and `systemStoppingTime`**:
 on any sample path $\omega \in \Omega$, `sbhtRunFrom` initialized at $n = 1$ with step budget
 `fuel` terminates at `(m, dA, dB)` if and only if the synchronized stopping time equals `m`
 (`H.systemStoppingTime β ω = m`), `m ≤ fuel + 1`, and `(dA, dB)` equals
@@ -244,7 +244,7 @@ theorem algorithm1_ae_terminates {Ω : Type*} [MeasurableSpace Ω]
 
 end Algorithm1
 
-/-! ### Section IV Numerical Example (`\label{Table 1}`, lines 517--564) -/
+/-! ### Section IV Numerical Example (Table 1, lines 517--564) -/
 
 section NumericalExample
 
@@ -319,7 +319,7 @@ noncomputable def table1LawB1 : PMF (Fin 5) :=
     (by rw [Fin.sum_univ_five]; norm_num [table1WeightsB1])
 
 /-- Canonical `CondIIDHypothesisSpec (Fin 5) (Fin 5)` realization of the Section IV numerical
-example (`\label{Table 1}`, lines 517--564) with uniform prior $\mathbb{P}(\theta = \theta^0) =
+example (Table 1, lines 517--564) with uniform prior $\mathbb{P}(\theta = \theta^0) =
 \mathbb{P}(\theta = \theta^1) = 1/2$ and optimal signaling $\alpha^{\mathsf{A}} =
 \alpha^{\mathsf{B}} = 1/2$. -/
 noncomputable def table1Spec : CondIIDHypothesisSpec (Fin 5) (Fin 5) where

@@ -22,7 +22,7 @@ import TauCeti.Analysis.Sobolev.W1p.ChangeOfVariables
 # Affine Rescaling of `W^{1,2}` Energy Minimizers
 
 This module formalizes Section 2.2 ("Scaling") of *Borderline regularity in singular free
-boundary problems* (`arXiv:2508.14736v2`, `ASTU4-FINAL.tex`), under standard Lean axioms. For
+boundary problems* (`arXiv:2508.14736v1`, `ASTU4-FINAL.tex`), under standard Lean axioms. For
 `x₀ ∈ ℝ^{n + 1}` and scaling factors `a, b > 0`, we construct the pullback operator
 `Papers.«arxiv-2508.14736».affinePullbackW1p` along `x ↦ x₀ + a • x` and the ball rescaling
 `w(x) = u(x₀ + a • x) / b` (`Papers.«arxiv-2508.14736».rescaleW1p`), prove the change-of-variables
@@ -70,7 +70,7 @@ minimizers (`\label{scaling of functional}`), and record the rescaled potential 
 
 ## Source correspondence
 
-Corresponds to Section 2.2 ("Scaling") of `ASTU4-FINAL.tex` (`arXiv:2508.14736v2`):
+Corresponds to Section 2.2 ("Scaling") of `ASTU4-FINAL.tex` (`arXiv:2508.14736v1`):
 * `\label{scaling of functional}`: `rescaleW1p`, `dirichletPotentialEnergy_eq_rescaleW1p`,
   `isEnergyMinimizer_rescaleW1p_iff`, `isLocalEnergyMinimizer_rescaleW1p_iff`,
   `isLocalEnergyMinimizer_rescaleW1p_restrictL`.

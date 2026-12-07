@@ -10,8 +10,10 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2507_04015.TIPGRhoKernel
 public import Mathlib.Algebra.Polynomial.Basic
+public import Mathlib.Algebra.Polynomial.Degree.Defs
+public import Mathlib.Algebra.Polynomial.Eval.Defs
+public import Mathlib.Basic.Real.Basic
 
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Polynomial.Degree.Operations

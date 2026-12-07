@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. Rendon Restrepo, O. Gressel, "An
    efficient spectral Poisson solver for the nirvana-III code: the shearing-box case with
-   vertical vacuum boundary conditions", arXiv:2510.10070 (v1),
-   https://arxiv.org/abs/2510.10070v1, DOI: https://doi.org/10.1051/0004-6361/202557659. Original
+   vertical vacuum boundary conditions", arXiv:2510.10070 (v2),
+   https://arxiv.org/abs/2510.10070v2, DOI: https://doi.org/10.1051/0004-6361/202557659. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,11 +20,11 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import TauCeti.Analysis.SpecialFunctions.Erf.Basic
 
 /-!
-# Core Definitions for Shearing-Box Spectral Poisson Solvers (`arXiv:2510.10070v1`)
+# Core Definitions for Shearing-Box Spectral Poisson Solvers (`arXiv:2510.10070v2`)
 
 Core mathematical definitions from S. Rendon Restrepo and O. Gressel, *"An efficient spectral
 Poisson solver for the nirvana-III code: the shearing-box case with vertical vacuum boundary
-conditions"* (`arXiv:2510.10070v1`, `A&A` 706, A65, 2026), covering differential operators,
+conditions"* (`arXiv:2510.10070v2`, `A&A` 706, A65, 2026), covering differential operators,
 shearing-box coordinate and wave-vector transformations, the SASHA decomposition, the 1D and
 screened 3D Green's functions and their truncated Fourier transform, and the analytic test
 profiles and Jeans instability formulas.
@@ -52,7 +52,7 @@ profiles and Jeans instability formulas.
 
 ## Source correspondence
 
-Compiled source `aa57659-25.tex` (`arXiv:2510.10070v1`), Sections 1–3
+Compiled source `aa57659-25.tex` (`arXiv:2510.10070v2`), Sections 1–3
 and Appendix A.
 
 ## Formalization Notes

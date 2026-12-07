@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Borinsky, Mathijs Fraaije,
-   "Tropical sampling from Feynman measures", arXiv:2504.09613 (v1),
+   "Tropical sampling from Feynman measures", arXiv:2504.09613 (v2),
    https://arxiv.org/abs/2504.09613, DOI: https://doi.org/10.1016/j.cpc.2025.109846. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -51,7 +51,7 @@ under standard Lean axioms:
 
 ## Implementation notes
 
-- Erratum 2 (`feynsamp.tex:332`, `arXiv:2504.09613v1`): line 332 writes `L = Q^T Q` while Step 5
+- Erratum 2 (`feynsamp.tex:332`, `arXiv:2504.09613v2`): line 332 writes `L = Q^T Q` while Step 5
   (`feynsamp.tex:185`) writes `L = Q Q^T` and Eq. (30) (`feynsamp.tex:329`) uses `(Q^T)^{-1} q`.
   Only `L = Q Q^T` yields `Q^{-1} L (Q^T)^{-1} = I`; `exists_literalSourceCholeskyResidual_ne_one`
   refutes `L = Q^T Q` on a lower-triangular `2 × 2` positive-diagonal matrix.
@@ -450,7 +450,7 @@ theorem inv_mul_mul_transpose_mul_transpose_inv_eq_one {ι : Type*} [Fintype ι]
     _ = 1 * 1 := by rw [Matrix.nonsing_inv_mul Q hQ_det, Matrix.mul_nonsing_inv Qᵀ hQt_det]
     _ = 1 := one_mul 1
 
-/-- **Erratum 2 (`feynsamp.tex:332`, `arXiv:2504.09613v1`)**:
+/-- **Erratum 2 (`feynsamp.tex:332`, `arXiv:2504.09613v2`)**:
 for `Q = ![![1, 0], ![1, 1]]`, `literalSourceCholeskyResidual Q 0 0 = 2` and hence `≠ 1`. -/
 theorem exists_literalSourceCholeskyResidual_ne_one :
     let Q : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![1, 0], ![1, 1]]

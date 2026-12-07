@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oliver Schnetz, "Graphical functions with
-   spin", arXiv:2504.05850 (v1), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
+   spin", arXiv:2504.05850 (v2), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -14,7 +14,7 @@ public import Papers.arxiv_2504_05850.TwoPointPeriodLift
 /-!
 # Graphical Functions with Spin and Tensor Component Extraction
 
-Section 6 of `arXiv:2504.05850v1` (`gft2.tex:702--774`): graphical functions
+Section 6 of `arXiv:2504.05850v2` (`gft2.tex:702--774`): graphical functions
 `graphicalFunction` (`\label{fdef0}`), orthogonal covariance equivalence (`\label{fdef}`),
 stabilizer $O(D-2)$ invariance, real `PairPartition2` Gram duality `graphicalFunctionDualReal`,
 scalar components `graphicalFunctionCoeff` (`\label{fGcomps}`, `\label{FG}`), uniqueness, and
@@ -32,7 +32,7 @@ the explicit spin-1 dual lift (`\label{zz}`).
 
 ## Source correspondence
 
-Corresponds to `gft2.tex` (`arXiv:2504.05850v1`), Section 6
+Corresponds to `gft2.tex` (`arXiv:2504.05850v2`), Section 6
 (`\label{fdef0}`, `\label{fdef}`, `\label{fGcomps}`, `\label{FG}`, `\label{zz}`,
 lines 702--774).
 

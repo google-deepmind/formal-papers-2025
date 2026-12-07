@@ -1,6 +1,8 @@
 # Wave Sort (W-Sort): A Novel In-Place Algorithm with Dynamic Pivoting for Consistent Performance and Logarithmic Stack Depth
 
-Lean 4 (`v4.36.0`) formalization of Jia Xu Wei, *Wave Sort (W-Sort): A Novel In-Place Algorithm with Dynamic Pivoting for Consistent Performance and Logarithmic Stack Depth* (`arXiv:2505.13552v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`) formalization of Jia Xu Wei, *Wave Sort (W-Sort): A Novel In-Place Algorithm with Dynamic Pivoting for Consistent Performance and Logarithmic Stack Depth* (`arXiv:2505.13552v3`).
 
 All definitions and theorems live in `namespace Papers.arxiv_2505_13552` and are proved with zero `sorry`s strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -9,14 +11,14 @@ All definitions and theorems live in `namespace Papers.arxiv_2505_13552` and are
 - **Title**: *Wave Sort (W-Sort): A Novel In-Place Algorithm with Dynamic Pivoting for Consistent Performance and Logarithmic Stack Depth*
 - **Author(s)**: Jia Xu Wei
 - **Copyright**: Copyright © 2025 Jia Xu Wei (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.13552 (`arXiv:2505.13552v1`)
+- **Source**: https://arxiv.org/abs/2505.13552 (`arXiv:2505.13552v3`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
-This formalization covers all algorithms, combinatorial analyses, exact operation counts, and asymptotic bounds presented in `main.tex` of `arXiv:2505.13552v1`:
+This formalization covers all algorithms, combinatorial analyses, exact operation counts, and asymptotic bounds presented in `main.tex` of `arXiv:2505.13552v3`:
 
 1. **Core Basic Wave Sort (Section 1, Listings 1–7, Appendix A):**
    - Two-pointer Hoare-style `partition` (Listing 3) with exact `r - l` comparison count (`partition_comparisons`) and full permutation/ordering specification (`partition_spec`).
@@ -55,7 +57,7 @@ This formalization covers all algorithms, combinatorial analyses, exact operatio
 
 ## Mapping from Source Paper to Lean
 
-| Source item (`main.tex`, `arXiv:2505.13552v1`) | Lean declaration(s) (`Papers.arxiv_2505_13552.*`) |
+| Source item (`main.tex`, `arXiv:2505.13552v3`) | Lean declaration(s) (`Papers.arxiv_2505_13552.*`) |
 | :--- | :--- |
 | §1.1 Driver function (Listing 1, `main.tex:83-92`) | `waveSort`, `waveSort_correct` |
 | §1.2 Up-wave (Listing 2, `main.tex:102-123`; Appendix A, `main.tex:783-801`) | `upwave`, `upwaveLoop`, `upwaveListing2`, `upwaveListing2_equiv` |
@@ -72,7 +74,7 @@ This formalization covers all algorithms, combinatorial analyses, exact operatio
 
 ## Formalization Notes
 
-The following mathematical clarifications and refinements were established during formalization of `arXiv:2505.13552v1` (`main.tex`), each backed by a compiling standard-Lean-axioms witness theorem:
+The following mathematical clarifications and refinements were established during formalization of `arXiv:2505.13552v3` (`main.tex`), each backed by a compiling standard-Lean-axioms witness theorem:
 
 1. **Sorted inputs are not the worst case for Basic Wave Sort comparisons (`main.tex:333, 376`).**
    Section 2 (`main.tex:333`) and Section 3 (`main.tex:376`) state that a sorted sequence achieves Basic Wave Sort's worst-case comparison count `C_w(n) = (n / 4) (log₂² n - log₂ (n / 4))`. On weakly sorted arrays of size `n = 2^k` (`k ≥ 2`), `Papers.arxiv_2505_13552.waveSort_sorted_pow2_exact` and `Papers.arxiv_2505_13552.waveSort_sorted_pow2_real_formula` confirm this exact closed form (`2^(k - 2) * (k^2 - k + 2)`, reproducing every entry of Table 3 in `Papers.arxiv_2505_13552.table3_exact_values`). However, `Papers.arxiv_2505_13552.sorted_not_worst_case_4` shows that on `n = 4` the reversed array `#[3, 2, 1, 0]` performs `6` comparisons whereas `C_w(4) = 4`, and `Papers.arxiv_2505_13552.stack_depth_exceeds_paper_bound_7` shows that on `n = 7` the array `#[1, 2, 3, 4, 5, 0, 6]` performs `21` comparisons (exceeding `C_w(7)`). The rigorous universal worst-case bound `O(n (log₂ n)²)` holding for all inputs and all comparators is proved in `Papers.arxiv_2505_13552.waveSort_comparisons_le`, `Papers.arxiv_2505_13552.waveSort_comparisons_isBigO`, and `Papers.arxiv_2505_13552.waveSortQuery_upperBound`.

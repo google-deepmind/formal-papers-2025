@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ulrich Langer, Richard Löscher, Olaf
    Steinbach, Huidong Yang, "State-based nested iteration solution of optimal control problems
-   with PDE constraints", arXiv:2505.19062, https://arxiv.org/abs/2505.19062. Original paper
+   with PDE constraints", arXiv:2505.19062v1, https://arxiv.org/abs/2505.19062. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,8 +36,8 @@ This module formalizes Section 2.1 (Lemma 1, Corollary 1, and variable regulariz
   `ȳ ∉ range ι_Y`, proved purely from completeness of `Y` and an exact `(ρ₁ + ρ₂) / 2` energy
   monotonicity identity under standard Lean axioms.
 * **Variable regularization operator `D_ρ`**: variational formulation
-  `\eqref{Eqn:AbstractOCP:Abstract VF Drho}` and error estimates
-  `\eqref{Eqn:AbstractOCP:Regularization Drho}`.
+  Eq. (2.8) and error estimates
+  Eq. (2.9).
 
 ## Main declarations
 
@@ -51,14 +51,14 @@ This module formalizes Section 2.1 (Lemma 1, Corollary 1, and variable regulariz
   `Papers.arxiv_2505_19062.tendsto_dualEnergyNorm_control_atTop`: blowup as `ρ → 0⁺` for
   targets outside `range ι_Y`.
 * `Papers.arxiv_2505_19062.regularizationError_variableOp`: variable-operator bounds
-  `\eqref{Eqn:AbstractOCP:Regularization Drho}`.
+  Eq. (2.9).
 
 ## Source correspondence
 
 * `LLSY2024MCRF.tex` (`arXiv:2505.19062`), Section 2.1:
-  Lemma 1 (`\label{Lemma:AbstractOCP:RegularizationErrorUnconstrained}`, lines 904–1024),
-  Corollary 1 (lines 1033–1074), and variable `D_ρ` (`\eqref{Eqn:AbstractOCP:Abstract VF Drho}`,
-  `\eqref{Eqn:AbstractOCP:Regularization Drho}`, lines 1079–1098).
+  Lemma 1 (lines 904–1024),
+  Corollary 1 (lines 1033–1074), and variable `D_ρ` (Eq. (2.8),
+  Eq. (2.9), lines 1079–1098).
 
 ## Formalization Notes
 

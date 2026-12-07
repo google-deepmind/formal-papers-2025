@@ -9,7 +9,7 @@ public import Papers.arxiv_2502_09290.ValueStacking
 # Dynamic Shrinking-Window Rolling-Horizon Optimization (`Algorithm 1`)
 Formalization of Section 4.3 (`fig: dynamic window`, `S1` over $\mathcal{H}_{t_0}$, and
 `Algorithm 1`,
-lines 473–518) of Canchen Jiang, Ariel Liebman, Bo Jie, and Hao Wang (`arXiv:2502.09290v1`).
+lines 473–518) of Canchen Jiang, Ariel Liebman, Bo Jie, and Hao Wang (`arXiv:2502.09290v2`).
 ## Main declarations (all in `namespace Papers.arxiv_2502_09290`)
 - **Shrinking windows & causal agreement**: `shrinkingWindow`, `shrinkingWindow_zero`,
   `shrinkingWindow_last`, `shrinkingWindow_antitone`, `card_shrinkingWindow`,

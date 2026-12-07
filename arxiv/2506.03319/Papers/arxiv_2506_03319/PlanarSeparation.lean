@@ -25,7 +25,7 @@ import TauCeti.Topology.ConnectedComponents
 /-!
 # Planar $2$-Class Structure, Neighborhood Bounds, and Topological Separation
 
-This module formalizes Section 3.2 (`\label{sec:firstobs}`) of Nicolas Bousquet and Daniel W.
+This module formalizes Section 3.2 of Nicolas Bousquet and Daniel W.
 Cranston, *A Linear Kernel for Independent Set Reconfiguration in Planar Graphs*
 (`arXiv:2506.03319v2`), together with the acyclic token-jumping reconfiguration lemma used in
 reconfiguring small independent sets inside $2$-classes.
@@ -37,28 +37,28 @@ reconfiguring small independent sets inside $2$-classes.
 - `degree_le_two_in_twoClass`, `isAcyclic_induce_of_ssubset_twoClass`,
   `twoClass_isAcyclic_or_spanning_cycle`, `exists_isIndepSet_twoClass_two_mul_card_add_one_ge`,
   `exists_isIndepSet_ssubset_twoClass_two_mul_card_ge`,
-  `tokenJumpReachableWithin_twoClass_of_card_add_lt`: Remark `\label{rem:pathorcycle}` and its
+  `tokenJumpReachableWithin_twoClass_of_card_add_lt`: Remark 20 and its
   independent-set and reconfiguration consequences for $2$-classes in planar graphs.
 - `card_nbrs_in_twoClass_of_connected_le_two`, `rem_CC'_b`, `rem_CC'_a_card`, `rem_CC'_a`:
-  Remark `\label{rem:CC'}` (both parts (a) and (b)).
+  Remark 21 (both parts (a) and (b)).
 - `twoClassTrace`, `lem_deletion2perclass`, `lem_deletion2perclass_all`,
   `lem_deletion2perclass_asym`, `lem_deletion2perclass_upd_a`: topological face-boundary engine
-  via the Planar Theta-Curve Theorem, establishing Lemmas `\label{lem:deletion2perclass}` and
-  `\label{lem:deletion2perclass_upd}`(a) under standard Lean axioms.
+  via the Planar Theta-Curve Theorem, establishing Lemma 22 and Lemma 23(a) under standard Lean
+  axioms.
 
 ## Source correspondence
 
 Citing `linear-kernel-planar-SIDMA-revised2.tex`
 (`arXiv:2506.03319v2`), Section 3.2 (`sec:firstobs`):
-- Remark `\label{rem:pathorcycle}`: `degree_le_two_in_twoClass`,
+- Remark 20: `degree_le_two_in_twoClass`,
   `isAcyclic_induce_of_ssubset_twoClass`, `twoClass_isAcyclic_or_spanning_cycle`,
   `exists_isIndepSet_twoClass_two_mul_card_add_one_ge`,
   `exists_isIndepSet_ssubset_twoClass_two_mul_card_ge`,
   `tokenJumpReachableWithin_twoClass_of_card_add_lt`.
-- Remark `\label{rem:CC'}`: `card_nbrs_in_twoClass_of_connected_le_two`, `rem_CC'_b`,
+- Remark 21: `card_nbrs_in_twoClass_of_connected_le_two`, `rem_CC'_b`,
   `rem_CC'_a_card`, `rem_CC'_a`.
-- Lemma `\label{lem:deletion2perclass}`: `lem_deletion2perclass`, `lem_deletion2perclass_all`.
-- Lemma `\label{lem:deletion2perclass_upd}`(a): `lem_deletion2perclass_asym`,
+- Lemma 22: `lem_deletion2perclass`, `lem_deletion2perclass_all`.
+- Lemma 23(a): `lem_deletion2perclass_asym`,
   `lem_deletion2perclass_upd_a`.
 -/
 
@@ -199,7 +199,7 @@ theorem tokenJumpReachableWithin_of_isAcyclic_induce {G : SimpleGraph V}
 
 end AcyclicTokenJumping
 
-/-! ### 2. Remark `\label{rem:pathorcycle}` and Remark `\label{rem:CC'}` -/
+/-! ### 2. Remark 20 and Remark 21 -/
 
 section PlanarMinorBounds
 
@@ -309,7 +309,7 @@ private lemma exists_three_of_three_le_card {s : Finset V} (h : 3 ≤ s.card) :
 
 variable [Fintype V] [DecidableEq V]
 
-/-- **Remark `\label{rem:pathorcycle}` (degree bound):** in a planar graph `G`, every vertex of a
+/-- **Remark 20 (degree bound):** in a planar graph `G`, every vertex of a
 $2$-class `projClass G X Y` has at most `2` neighbors inside `projClass G X Y`. -/
 theorem degree_le_two_in_twoClass {G : SimpleGraph V} [DecidableRel G.Adj]
     (hG : G.IsTopologicallyPlanar) {X Y : Finset V} (hY : Y.card = 2)
@@ -335,7 +335,7 @@ theorem degree_le_two_in_twoClass {G : SimpleGraph V} [DecidableRel G.Adj]
       (adj_of_mem_projClass (hwC i) (hYeq ▸ by simp)).symm,
       v, Set.mem_singleton v, hwA i⟩)
 
-/-- **Remark `\label{rem:pathorcycle}` (proper-subset acyclicity):** in a planar graph `G`, every
+/-- **Remark 20 (proper-subset acyclicity):** in a planar graph `G`, every
 strict subset `D ⊂ projClass G X Y` of a $2$-class induces an acyclic subgraph. -/
 theorem isAcyclic_induce_of_ssubset_twoClass {G : SimpleGraph V} [DecidableRel G.Adj]
     (hG : G.IsTopologicallyPlanar) {X Y D : Finset V} (hY : Y.card = 2)
@@ -490,7 +490,7 @@ theorem isAcyclic_induce_of_ssubset_twoClass {G : SimpleGraph V} [DecidableRel G
     · obtain ⟨a, ha, b, hb, hab⟩ := hadj_lt j i hgt
       exact ⟨b, hb, a, ha, hab.symm⟩
 
-/-- **Remark `\label{rem:pathorcycle}` (full dichotomy):** for any $2$-class `C = projClass G X Y`
+/-- **Remark 20 (full dichotomy):** for any $2$-class `C = projClass G X Y`
 in a planar graph `G`, either `G[C]` is acyclic with maximum degree at most `2` (a disjoint union
 of paths), or `G[C]` is connected, `2`-regular, and admits a spanning cycle. -/
 theorem twoClass_isAcyclic_or_spanning_cycle {G : SimpleGraph V} [DecidableRel G.Adj]
@@ -622,7 +622,7 @@ theorem tokenJumpReachableWithin_twoClass_of_card_add_lt {G : SimpleGraph V}
   exact (tokenJumpReachableWithin_of_isAcyclic_induce hI₁ hI₂ hcard hacyc).mono_set
     (Finset.coe_union I₁ I₂ ▸ Finset.coe_subset.mpr hUsub)
 
-/-- General $K_{3,3}$-minor bound for Remark `\label{rem:CC'}`: any connected vertex subset `S`
+/-- General $K_{3,3}$-minor bound for Remark 21: any connected vertex subset `S`
 disjoint from `projClass G X Y ∪ Y` has at most `2` neighbors in `projClass G X Y`. -/
 theorem card_nbrs_in_twoClass_of_connected_le_two {G : SimpleGraph V} [DecidableRel G.Adj]
     (hG : G.IsTopologicallyPlanar) {X Y S : Finset V} (hY : Y.card = 2)
@@ -651,7 +651,7 @@ theorem card_nbrs_in_twoClass_of_connected_le_two {G : SimpleGraph V} [Decidable
     (fun i ↦ ⟨(adj_of_mem_projClass (hwC i) hxY).symm,
       (adj_of_mem_projClass (hwC i) hyY).symm, hwS i⟩)
 
-/-- **Remark `\label{rem:CC'}`(b):** for any $2$-class `C = projClass G X Y` and any key vertex
+/-- **Remark 21(b):** for any $2$-class `C = projClass G X Y` and any key vertex
 `z ∈ X \ Y`, the union of all projection classes incident to `z` (equivalently all vertices in
 `V \ X` adjacent to `z`) has at most `2` neighbors in `C`. -/
 theorem rem_CC'_b {G : SimpleGraph V} [DecidableRel G.Adj]
@@ -691,7 +691,7 @@ theorem rem_CC'_b {G : SimpleGraph V} [DecidableRel G.Adj]
   · rw [Finset.not_nonempty_iff_eq_empty] at hCne
     simp [hCne]
 
-/-- **Remark `\label{rem:CC'}`(a) (cardinality bound):** for any two distinct $2$-classes
+/-- **Remark 21(a) (cardinality bound):** for any two distinct $2$-classes
 `C = projClass G X Y` and `C' = projClass G X Y'` (`Y ≠ Y'`), `C` has at most `2` neighbors in
 `C'`. -/
 theorem rem_CC'_a_card {G : SimpleGraph V} [DecidableRel G.Adj]
@@ -815,7 +815,7 @@ private lemma deg_in_twoClass_le_one_of_two_nbrs_nonadj {G : SimpleGraph V} [Dec
         · exact ⟨u, Or.inl rfl, huw₂⟩
         · exact ⟨b, Or.inr (Or.inr hbC), hbv⟩⟩)
 
-/-- **Remark `\label{rem:CC'}`(a):** if `C = projClass G X Y` and `C' = projClass G X Y'` are
+/-- **Remark 21(a):** if `C = projClass G X Y` and `C' = projClass G X Y'` are
 distinct $2$-classes in a planar graph `G` and `u, v ∈ C'` are two distinct neighbors of `C` in
 `C'`, then either `G.Adj u v` (consecutive on a path or cycle of `G[C']`) or both `u` and `v` have
 degree at most `1` in `G[C']` (endpoints of one or two paths of `G[C']`). -/
@@ -1248,7 +1248,7 @@ private lemma isAnticomplete_sdiff_boundary {G : SimpleGraph V} [DecidableRel G.
     hcov hne1 hne2
   exact hzcl (subset_closure hzU)
 
-/-- **Lemma `\label{lem:deletion2perclass}`:** given a planar graph `G`, a family `Ys` of
+/-- **Lemma 22:** given a planar graph `G`, a family `Ys` of
 $2$-class key pairs, and a designated $2$-class key pair `Y_r ∉ Ys`, one can delete at most `2`
 vertices from each `projClass G X Y` (`Y ∈ Ys`) while leaving `projClass G X Y_r` untouched so
 that the resulting subsets and `projClass G X Y_r` are pairwise anticomplete. -/
@@ -1308,7 +1308,7 @@ theorem lem_deletion2perclass {G : SimpleGraph V} [DecidableRel G.Adj]
     exact isAnticomplete_sdiff_boundary hD hY₁sub hY₂sub hY₁card hY₂card hne
       (hp₀ Y₁ hY₁) (hp₀ Y₂ hY₂)
 
-/-- Symmetric variant of Lemma `\label{lem:deletion2perclass}`: given any family `Ys` of $2$-class
+/-- Symmetric variant of Lemma 22: given any family `Ys` of $2$-class
 key pairs in a planar graph `G`, deleting at most `2` vertices from each `projClass G X Y`
 (`Y ∈ Ys`) yields pairwise anticomplete subsets. -/
 theorem lem_deletion2perclass_all {G : SimpleGraph V} [DecidableRel G.Adj]
@@ -1453,7 +1453,7 @@ theorem lem_deletion2perclass_asym {G : SimpleGraph V} [DecidableRel G.Adj]
     isAnticomplete_sdiff_boundary hD hY₁sub hY₂sub hY₁card hY₂card hne hp₁ hp₂,
     hantiK hc₁ hconn₁ hDC₁ hDY₁, hantiK hc₂ hconn₂ hDC₂ hDY₂⟩
 
-/-- **Lemma `\label{lem:deletion2perclass_upd}`(a):** given a planar graph `G`, two distinct
+/-- **Lemma 23(a):** given a planar graph `G`, two distinct
 $2$-class key pairs `Y₁, Y₂`, and a vertex set `C` disjoint from `C₁ ∪ C₂ ∪ Y₁ ∪ Y₂` (in
 particular disjoint from `C₁ ∪ C₂ ∪ X`) inducing a preconnected subgraph, one can delete at most
 `2` vertices from each of `C₁` and `C₂` so that the remaining subsets `C₁'`, `C₂'`, and `C` are

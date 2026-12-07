@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhizuo Chen, Theodore T. Allen,
    "Non-stationary and Varying-discounting Markov Decision Processes for Reinforcement
-   Learning", arXiv:2511.17598 (v1), https://arxiv.org/abs/2511.17598. Original paper copyright
+   Learning", arXiv:2511.17598 (v2), https://arxiv.org/abs/2511.17598. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ This module formalizes the matrix-to-scalar rollout identity, reusable trajector
 Fubini/truncation helpers, and Lemma 4.2 (Performance Difference Lemma) from Section 4 and
 Appendix `\label{sec:apndx-proofs}` of Zhizuo Chen and
 Theodore T. Allen, *Non-stationary and Varying-discounting Markov Decision Processes for
-Reinforcement Learning* (`arXiv:2511.17598v1`), under standard Lean axioms
+Reinforcement Learning* (`arXiv:2511.17598v2`), under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 
 * **Matrix-to-scalar trajectory rollout**:
@@ -43,7 +43,7 @@ Reinforcement Learning* (`arXiv:2511.17598v1`), under standard Lean axioms
 
 ## Source correspondence
 
-* `NVMDP.tex` (`arXiv:2511.17598v1`, Section 4.2 and Appendix):
+* `NVMDP.tex` (`arXiv:2511.17598v2`, Section 4.2 and Appendix):
   * `\label{sv-recurs-nvmdp-mat2scar}`: `integral_discountProd_mul_eq_stateStepProd_mulVec`,
     `sum_range_stateStepProd_mulVec_eq_integral`, `tsum_stateStepProd_mulVec_eq_integral`.
   * `\label{thm:prfm-diff-lemma-nvmdp}`, `\label{prfm-diff-lemma-nvmdp}`:

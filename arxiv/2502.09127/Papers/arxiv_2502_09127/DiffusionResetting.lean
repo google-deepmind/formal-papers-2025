@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Suvam Pal, Leonardo Dagdug, Dibakar Ghosh,
    Denis Boyer, Arnab Pal, "Universal criterion for selective outcomes under stochastic
-   resetting", arXiv:2502.09127 (v1), https://arxiv.org/abs/2502.09127, DOI:
+   resetting", arXiv:2502.09127 (v2), https://arxiv.org/abs/2502.09127, DOI:
    https://doi.org/10.1103/p3yc-kmt1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ End-to-end bridge connecting 1D Brownian exit times (`intervalExitTimeNNReal`,
 `resetExitOutcome`) to the explicit analytical resetting MFPT formulas Eqs. `(17)`--`(19)`
 (`diffResetUncondMFPT`, `diffResetRightMFPT`, `diffResetLeftMFPT`), splitting probabilities,
 reflection symmetries, zero-rate (`r → 0⁺`) limits, and concrete Wiener-space witnesses on
-`stdWienerInfinitePi` and `gluedWienerProcess` (`arXiv:2502.09127v1`, Section 3 and Appendix D).
+`stdWienerInfinitePi` and `gluedWienerProcess` (`arXiv:2502.09127v2`, Section 3 and Appendix D).
 
 ## Main declarations
 

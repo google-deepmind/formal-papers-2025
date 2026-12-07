@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Diego García-Pérez, Emilio Parrado-Hernández,
 John Shawe-Taylor, "Some theoretical improvements on the tightness of PAC-Bayes risk certificates
-for neural networks", arXiv:2510.07935 (v1), https://arxiv.org/abs/2510.07935v1. Original paper
+for neural networks", arXiv:2510.07935 (v2), https://arxiv.org/abs/2510.07935v2. Original paper
 copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -21,7 +21,7 @@ This module wires the closed-form relaxations of `Relaxations.lean` to Maurer's
 PAC-Bayes-kl theorem (`MaurerBound.lean`) and formalizes all dominance, threshold, and regime
 results from Sections 2.1 and 3 and Figures 1–2 of Diego García-Pérez, Emilio Parrado-Hernández,
 and John Shawe-Taylor, *"Some theoretical improvements on the tightness of PAC-Bayes risk
-certificates for neural networks"* (`arXiv:2510.07935v1`):
+certificates for neural networks"* (`arXiv:2510.07935v2`):
 
 1. **Wired posterior risk certificates**: deterministic `posteriorRisk_le_*` certificates,
    simultaneous high-probability PAC-Bayes certificates (`pac_bayes_*_bound_simultaneous`) using

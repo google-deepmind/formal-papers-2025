@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Uwe D. Hanebeck, "Newton-Flow Particle
-   Filters based on Generalized Cramér Distance", arXiv:2509.00182 (v1),
+   Filters based on Generalized Cramér Distance", arXiv:2509.00182 (v2),
    https://arxiv.org/abs/2509.00182. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,19 +23,20 @@ import Mathlib.MeasureTheory.Measure.Dirac.Basic
 # Core Definitions for Newton-Flow Particle Filters
 
 Canonical definitions for Uwe D. Hanebeck, *Newton-Flow Particle Filters based on Generalized
-Cramér Distance* (`arXiv:2509.00182v1`):
+Cramér Distance* (`arXiv:2509.00182v2`):
 
 - **Section 2 (`ProbForm.tex`)**: Continuous Bayesian measurement update (`normConst`,
   `posteriorDensity`), Dirac Mixture Densities (`DiracMixture`) as finite convex combinations of
-  Dirac measures on `EuclideanSpace ℝ (Fin N)`, and the one-shot Bayesian update for Dirac mixtures
-  (`unnormPosteriorWeight`, `normPosteriorWeight`, `bayesPosteriorDM`).
+  Dirac measures on `EuclideanSpace ℝ (Fin N)`, and the one-shot Bayesian update for Dirac
+  mixtures (`unnormPosteriorWeight`, `normPosteriorWeight`, `bayesPosteriorDM`).
 - **Section 3 (`Homotopy.tex`)**: Homotopy continuation progressive likelihoods
   (`IsProgressiveLikelihood`, `powerProgressiveLikelihood`, `generalizedPowerLikelihood`,
   `gaussianProgressiveLikelihood`).
 - **Section 5 & Appendix (`DistanceMeasure.tex`, `Appendix.tex`)**: Generalized Cramér distance
   kernel `cramerKernel`, gradient vector field `cramerKernelGrad`, Hessian matrix
-  `cramerKernelHess`, generalized Cramér distance `generalizedCramerDist`, block gradient
-  `cramerGradBlock`, and block Hessian `cramerHessMatrix`.
+  `cramerKernelHess`, generalized Cramér distance `generalizedCramerDist` and `√D` form
+  `generalizedCramerDistSqrt`, block gradient `cramerGradBlock`, and block Hessian
+  `cramerHessMatrix`.
 -/
 
 namespace Papers.arxiv_2509_00182
@@ -43,13 +44,13 @@ namespace Papers.arxiv_2509_00182
 open scoped BigOperators InnerProductSpace ENNReal
 open MeasureTheory
 
-@[expose] public section
+public section
 
 /-! ### Section 2: Bayesian Filter Step for Continuous and Dirac Mixture Densities -/
 
-/-- Normalization constant `c_e = ∫ f_p(x) * f_L(x) dμ(x)` for the continuous Bayesian filter step
-(`ProbForm.tex`, Eq. `Eq_NormConst`). -/
-noncomputable def normConst {N : ℕ} [MeasurableSpace (EuclideanSpace ℝ (Fin N))]
+/-- Normalization constant `c_e = ∫ f_p(x) * f_L(x) dμ(x)` for the continuous Bayesian filter
+step (`ProbForm.tex`, Eq. `Eq_NormConst`). -/
+@[expose] noncomputable def normConst {N : ℕ} [MeasurableSpace (EuclideanSpace ℝ (Fin N))]
     (μ : Measure (EuclideanSpace ℝ (Fin N)))
     (f_p f_L : EuclideanSpace ℝ (Fin N) → ℝ) : ℝ :=
   ∫ x, f_p x * f_L x ∂μ
@@ -61,7 +62,8 @@ theorem normConst_def {N : ℕ} [MeasurableSpace (EuclideanSpace ℝ (Fin N))]
 
 /-- Exact continuous Bayesian posterior density `f_e(x) = (1 / c_e) * f_p(x) * f_L(x)`
 (`ProbForm.tex`, Eq. `Eq_FilterStepContinuous`). -/
-noncomputable def posteriorDensity {N : ℕ} [MeasurableSpace (EuclideanSpace ℝ (Fin N))]
+@[expose] noncomputable def posteriorDensity {N : ℕ}
+    [MeasurableSpace (EuclideanSpace ℝ (Fin N))]
     (μ : Measure (EuclideanSpace ℝ (Fin N)))
     (f_p f_L : EuclideanSpace ℝ (Fin N) → ℝ) (x : EuclideanSpace ℝ (Fin N)) : ℝ :=
   (normConst μ f_p f_L)⁻¹ * (f_p x * f_L x)
@@ -99,14 +101,15 @@ structure DiracMixture (N L : ℕ) where
 
 /-- Canonical representation of a `DiracMixture N L` as a finite weighted sum of Dirac measures
 on `EuclideanSpace ℝ (Fin N)` (`ProbForm.tex`, Eq. `Eq_PriorDM`). -/
-noncomputable def DiracMixture.toMeasure {N L : ℕ} [MeasurableSpace (EuclideanSpace ℝ (Fin N))]
-    (dm : DiracMixture N L) :
+@[expose] noncomputable def DiracMixture.toMeasure {N L : ℕ}
+    [MeasurableSpace (EuclideanSpace ℝ (Fin N))] (dm : DiracMixture N L) :
     Measure (EuclideanSpace ℝ (Fin N)) :=
   ∑ i : Fin L, ENNReal.ofReal (dm.weights i) • Measure.dirac (dm.locations i)
 
 theorem DiracMixture.toMeasure_def {N L : ℕ} [MeasurableSpace (EuclideanSpace ℝ (Fin N))]
     (dm : DiracMixture N L) :
-    dm.toMeasure = ∑ i : Fin L, ENNReal.ofReal (dm.weights i) • Measure.dirac (dm.locations i) :=
+    dm.toMeasure =
+      ∑ i : Fin L, ENNReal.ofReal (dm.weights i) • Measure.dirac (dm.locations i) :=
   rfl
 
 /-- Every `DiracMixture` defines a probability measure on `EuclideanSpace ℝ (Fin N)`. -/
@@ -121,7 +124,7 @@ theorem DiracMixture.isProbabilityMeasure {N L : ℕ} [MeasurableSpace (Euclidea
 
 /-- Unnormalized one-shot posterior weight `w̄_{e,i} = w_{p,i} * f_L(x_{p,i})` for a Dirac mixture
 (`ProbForm.tex`, Eq. `Eq_OneShotPosteriorDM`). -/
-def unnormPosteriorWeight {N L : ℕ} (f_p : DiracMixture N L)
+@[expose] def unnormPosteriorWeight {N L : ℕ} (f_p : DiracMixture N L)
     (f_L : EuclideanSpace ℝ (Fin N) → ℝ) (i : Fin L) : ℝ :=
   f_p.weights i * f_L (f_p.locations i)
 
@@ -132,7 +135,7 @@ theorem unnormPosteriorWeight_apply {N L : ℕ} (f_p : DiracMixture N L)
 
 /-- Normalized one-shot posterior weight `w̃_{e,i} = w̄_{e,i} / ∑_j w̄_{e,j}`
 (`ProbForm.tex`, Eq. (223)). -/
-noncomputable def normPosteriorWeight {N L : ℕ} (f_p : DiracMixture N L)
+@[expose] noncomputable def normPosteriorWeight {N L : ℕ} (f_p : DiracMixture N L)
     (f_L : EuclideanSpace ℝ (Fin N) → ℝ) (i : Fin L) : ℝ :=
   unnormPosteriorWeight f_p f_L i / ∑ j : Fin L, unnormPosteriorWeight f_p f_L j
 
@@ -162,9 +165,10 @@ theorem sum_normPosteriorWeight_eq_one {N L : ℕ} [Nonempty (Fin L)]
   simp only [normPosteriorWeight_apply, ← Finset.sum_div]
   exact div_self (ne_of_gt (sum_unnormPosteriorWeight_pos f_p hL))
 
-/-- Exact one-shot Bayesian posterior Dirac mixture `f̃_e(x) = ∑_i w̃_{e,i} δ(x - x̃_{e,i})` with
-unchanged locations `x̃_{e,i} = x_{p,i}` (`ProbForm.tex`, Eq. `Eq_ExactPosteriorDM`). -/
-noncomputable def bayesPosteriorDM {N L : ℕ} [Nonempty (Fin L)]
+/-- Exact one-shot Bayesian posterior Dirac mixture
+`f̃_e(x) = ∑_i w̃_{e,i} δ(x - x̃_{e,i})` with unchanged locations `x̃_{e,i} = x_{p,i}`
+(`ProbForm.tex`, Eq. `Eq_ExactPosteriorDM`). -/
+@[expose] noncomputable def bayesPosteriorDM {N L : ℕ} [Nonempty (Fin L)]
     (f_p : DiracMixture N L) {f_L : EuclideanSpace ℝ (Fin N) → ℝ}
     (hL : ∀ i, 0 < f_L (f_p.locations i)) : DiracMixture N L where
   weights := normPosteriorWeight f_p f_L
@@ -190,8 +194,10 @@ weights simplify to `w̃_{e,i} = f_L(x_{p,i}) / ∑_j f_L(x_{p,j})`
 theorem normPosteriorWeight_of_uniform {N L : ℕ}
     (f_p : DiracMixture N L) (f_L : EuclideanSpace ℝ (Fin N) → ℝ)
     (hunif : ∀ i, f_p.weights i = 1 / (L : ℝ)) (hL : (L : ℝ) ≠ 0) (i : Fin L) :
-    normPosteriorWeight f_p f_L i = f_L (f_p.locations i) / ∑ j : Fin L, f_L (f_p.locations j) := by
-  simp only [normPosteriorWeight_apply, unnormPosteriorWeight_apply, hunif, ← Finset.mul_sum]
+    normPosteriorWeight f_p f_L i =
+      f_L (f_p.locations i) / ∑ j : Fin L, f_L (f_p.locations j) := by
+  have hf_p : ∀ j, f_p.weights j = 1 / (L : ℝ) := hunif
+  simp only [normPosteriorWeight_apply, unnormPosteriorWeight_apply, hf_p, ← Finset.mul_sum]
   exact mul_div_mul_left _ _ (one_div_ne_zero hL)
 
 /-! ### Section 3: Homotopy Continuation Progressive Likelihoods -/
@@ -199,12 +205,11 @@ theorem normPosteriorWeight_of_uniform {N L : ℕ}
 /-- A homotopy-parametrized likelihood `f_L(x, γ)` interpolates between the uninformative constant
 likelihood `1` at `γ = 0` and the original likelihood `f_L(x)` at `γ = 1`
 (`Homotopy.tex`, Eq. (22)). -/
-def IsProgressiveLikelihood {N : ℕ}
+@[expose] def IsProgressiveLikelihood {N : ℕ}
     (f_L : EuclideanSpace ℝ (Fin N) → ℝ)
     (f_L_prog : EuclideanSpace ℝ (Fin N) → ℝ → ℝ) : Prop :=
   (∀ x, f_L_prog x 0 = 1) ∧ (∀ x, f_L_prog x 1 = f_L x)
 
-@[simp]
 theorem isProgressiveLikelihood_iff {N : ℕ}
     (f_L : EuclideanSpace ℝ (Fin N) → ℝ)
     (f_L_prog : EuclideanSpace ℝ (Fin N) → ℝ → ℝ) :
@@ -212,7 +217,7 @@ theorem isProgressiveLikelihood_iff {N : ℕ}
       (∀ x, f_L_prog x 0 = 1) ∧ (∀ x, f_L_prog x 1 = f_L x) := Iff.rfl
 
 /-- Simple power progression schedule `f_L(x, γ) = (f_L(x)) ^ γ` (`Homotopy.tex`, Eq. (53)). -/
-noncomputable def powerProgressiveLikelihood {N : ℕ}
+@[expose] noncomputable def powerProgressiveLikelihood {N : ℕ}
     (f_L : EuclideanSpace ℝ (Fin N) → ℝ) (x : EuclideanSpace ℝ (Fin N)) (γ : ℝ) : ℝ :=
   (f_L x) ^ γ
 
@@ -223,7 +228,7 @@ theorem powerProgressiveLikelihood_apply {N : ℕ}
 
 /-- Generalized nonlinear power progression schedule `f_L(x, γ) = (f_L(x)) ^ g(γ)`
 (`Homotopy.tex`, Eq. (64)). -/
-noncomputable def generalizedPowerLikelihood {N : ℕ}
+@[expose] noncomputable def generalizedPowerLikelihood {N : ℕ}
     (f_L : EuclideanSpace ℝ (Fin N) → ℝ) (g : ℝ → ℝ)
     (x : EuclideanSpace ℝ (Fin N)) (γ : ℝ) : ℝ :=
   (f_L x) ^ (g γ)
@@ -237,7 +242,7 @@ theorem generalizedPowerLikelihood_apply {N : ℕ}
 /-- Additive zero-mean Gaussian measurement likelihood under linear progression `g(γ) = γ`
 (`Homotopy.tex`, Eq. (91)):
 `f_L(x, γ) = exp(-γ * (1/2) * (y - h(x))ᵀ C_v⁻¹ (y - h(x)))`. -/
-noncomputable def gaussianProgressiveLikelihood {N M : ℕ}
+@[expose] noncomputable def gaussianProgressiveLikelihood {N M : ℕ}
     (h : EuclideanSpace ℝ (Fin N) → EuclideanSpace ℝ (Fin M))
     (C_inv : Matrix (Fin M) (Fin M) ℝ)
     (y : EuclideanSpace ℝ (Fin M))
@@ -257,17 +262,19 @@ theorem gaussianProgressiveLikelihood_apply {N M : ℕ}
 
 /-- Regularized generalized Cramér distance kernel `𝒟(d) = ‖d‖² * log(d_min² + ‖d‖²)`
 (`Appendix.tex`, Eq. (86)). -/
-noncomputable def cramerKernel {N : ℕ} (d_min : ℝ) (d : EuclideanSpace ℝ (Fin N)) : ℝ :=
+@[expose] noncomputable def cramerKernel {N : ℕ} (d_min : ℝ)
+    (d : EuclideanSpace ℝ (Fin N)) : ℝ :=
   ‖d‖ ^ 2 * Real.log (d_min ^ 2 + ‖d‖ ^ 2)
 
 @[simp]
 theorem cramerKernel_apply {N : ℕ} (d_min : ℝ) (d : EuclideanSpace ℝ (Fin N)) :
     cramerKernel d_min d = ‖d‖ ^ 2 * Real.log (d_min ^ 2 + ‖d‖ ^ 2) := rfl
 
-/-- Half-gradient vector field `𝒢(d) = (‖d‖² / (d_min² + ‖d‖²) + log(d_min² + ‖d‖²)) • d`
+/-- Half-gradient vector field
+`𝒢(d) = (‖d‖² / (d_min² + ‖d‖²) + log(d_min² + ‖d‖²)) • d`
 (`Appendix.tex`, Eq. (133)), satisfying `∇𝒟(d) = 2 • 𝒢(d)`. -/
-noncomputable def cramerKernelGrad {N : ℕ} (d_min : ℝ) (d : EuclideanSpace ℝ (Fin N)) :
-    EuclideanSpace ℝ (Fin N) :=
+@[expose] noncomputable def cramerKernelGrad {N : ℕ} (d_min : ℝ)
+    (d : EuclideanSpace ℝ (Fin N)) : EuclideanSpace ℝ (Fin N) :=
   (‖d‖ ^ 2 / (d_min ^ 2 + ‖d‖ ^ 2) + Real.log (d_min ^ 2 + ‖d‖ ^ 2)) • d
 
 @[simp]
@@ -278,8 +285,8 @@ theorem cramerKernelGrad_apply {N : ℕ} (d_min : ℝ) (d : EuclideanSpace ℝ (
 /-- Jacobian / Hessian matrix `ℋ(d) ∈ ℝ^{N × N}` of `𝒢(d)` (`Appendix.tex`, Eq. (187)):
 `ℋ(d) = 2 * ((2 d_min² + ‖d‖²) / (d_min² + ‖d‖²)²) • d dᵀ`
 `+ (‖d‖² / (d_min² + ‖d‖²) + log(d_min² + ‖d‖²)) I_N`. -/
-noncomputable def cramerKernelHess {N : ℕ} (d_min : ℝ) (d : EuclideanSpace ℝ (Fin N)) :
-    Matrix (Fin N) (Fin N) ℝ :=
+@[expose] noncomputable def cramerKernelHess {N : ℕ} (d_min : ℝ)
+    (d : EuclideanSpace ℝ (Fin N)) : Matrix (Fin N) (Fin N) ℝ :=
   (2 * ((2 * d_min ^ 2 + ‖d‖ ^ 2) / (d_min ^ 2 + ‖d‖ ^ 2) ^ 2)) •
       Matrix.vecMulVec d.ofLp d.ofLp +
     (‖d‖ ^ 2 / (d_min ^ 2 + ‖d‖ ^ 2) + Real.log (d_min ^ 2 + ‖d‖ ^ 2)) •
@@ -294,7 +301,7 @@ theorem cramerKernelHess_def {N : ℕ} (d_min : ℝ) (d : EuclideanSpace ℝ (Fi
 
 /-- Cross-interaction term `D_{xx̃} = ∑_{i=1}^L ∑_{j=1}^M w_i w̃_j 𝒟(x_i - x̃_j)`
 (`Appendix.tex`, Eq. (71)). -/
-noncomputable def cramerDistCross {N L M : ℕ} (d_min : ℝ)
+@[expose] noncomputable def cramerDistCross {N L M : ℕ} (d_min : ℝ)
     (w : Fin L → ℝ) (x : Fin L → EuclideanSpace ℝ (Fin N))
     (w_ref : Fin M → ℝ) (x_ref : Fin M → EuclideanSpace ℝ (Fin N)) : ℝ :=
   ∑ i : Fin L, ∑ j : Fin M, w i * w_ref j * cramerKernel d_min (x i - x_ref j)
@@ -307,7 +314,7 @@ theorem cramerDistCross_def {N L M : ℕ} (d_min : ℝ)
 
 /-- Mean-difference penalty term `D_E = ‖∑_{i=1}^L w_i x_i - ∑_{j=1}^M w̃_j x̃_j‖²`
 (`Appendix.tex`, Eq. (93)). -/
-noncomputable def cramerMeanPenalty {N L M : ℕ}
+@[expose] noncomputable def cramerMeanPenalty {N L M : ℕ}
     (w : Fin L → ℝ) (x : Fin L → EuclideanSpace ℝ (Fin N))
     (w_ref : Fin M → ℝ) (x_ref : Fin M → EuclideanSpace ℝ (Fin N)) : ℝ :=
   ‖(∑ i : Fin L, w i • x i) - (∑ j : Fin M, w_ref j • x_ref j)‖ ^ 2
@@ -320,7 +327,7 @@ theorem cramerMeanPenalty_def {N L M : ℕ}
 
 /-- Generalized Cramér-von Mises squared set distance
 `D(f̃, f) = D_{x̃x̃} - 2 D_{xx̃} + D_{xx} + K D_E` (`Appendix.tex`, Eq. `Eq_CvD`). -/
-noncomputable def generalizedCramerDist {N L M : ℕ} (K d_min : ℝ)
+@[expose] noncomputable def generalizedCramerDist {N L M : ℕ} (K d_min : ℝ)
     (w_ref : Fin M → ℝ) (x_ref : Fin M → EuclideanSpace ℝ (Fin N))
     (w : Fin L → ℝ) (x : Fin L → EuclideanSpace ℝ (Fin N)) : ℝ :=
   cramerDistCross d_min w_ref x_ref w_ref x_ref -
@@ -337,10 +344,26 @@ theorem generalizedCramerDist_def {N L M : ℕ} (K d_min : ℝ)
         cramerDistCross d_min w x w x +
         K * cramerMeanPenalty w x w_ref x_ref := rfl
 
+/-- Generalized Cramér-von Mises set distance `√D(f̃, f)` (`Appendix.tex`, line 51 and
+Eq. (48)). Because the quadratic expression `D = generalizedCramerDist` can take negative values
+for small `K` (see `not_generalizedCramerDist_nonneg_counterexample`), `Real.sqrt` totalizes
+negative arguments to `0`; nonnegativity of `D` holds once `K` is sufficiently large relative to
+particle separation, and `Appendix.tex` (line 111, fn. 1) minimizes `D` directly. -/
+@[expose] noncomputable def generalizedCramerDistSqrt {N L M : ℕ} (K d_min : ℝ)
+    (w_ref : Fin M → ℝ) (x_ref : Fin M → EuclideanSpace ℝ (Fin N))
+    (w : Fin L → ℝ) (x : Fin L → EuclideanSpace ℝ (Fin N)) : ℝ :=
+  Real.sqrt (generalizedCramerDist K d_min w_ref x_ref w x)
+
+theorem generalizedCramerDistSqrt_def {N L M : ℕ} (K d_min : ℝ)
+    (w_ref : Fin M → ℝ) (x_ref : Fin M → EuclideanSpace ℝ (Fin N))
+    (w : Fin L → ℝ) (x : Fin L → EuclideanSpace ℝ (Fin N)) :
+    generalizedCramerDistSqrt K d_min w_ref x_ref w x =
+      Real.sqrt (generalizedCramerDist K d_min w_ref x_ref w x) := rfl
+
 /-- Partial gradient block `G_k = ∂D / ∂x_k` (`Appendix.tex`, Eq. `Eq_Gradient`):
 `G_k = 4 w_k (∑_{i ≠ k} w_i 𝒢(x_k - x_i) - ∑_{j=1}^M w̃_j 𝒢(x_k - x̃_j))`
 `+ 2 K w_k (∑_i w_i x_i - ∑_j w̃_j x̃_j)`. -/
-noncomputable def cramerGradBlock {N L M : ℕ} (K d_min : ℝ)
+@[expose] noncomputable def cramerGradBlock {N L M : ℕ} (K d_min : ℝ)
     (w_ref : Fin M → ℝ) (x_ref : Fin M → EuclideanSpace ℝ (Fin N))
     (w : Fin L → ℝ) (x : Fin L → EuclideanSpace ℝ (Fin N))
     (k : Fin L) : EuclideanSpace ℝ (Fin N) :=
@@ -357,10 +380,11 @@ theorem cramerGradBlock_def {N L M : ℕ} (K d_min : ℝ)
       (4 * w k) •
           ((∑ i ∈ Finset.univ.erase k, w i • cramerKernelGrad d_min (x k - x i)) -
             (∑ j : Fin M, w_ref j • cramerKernelGrad d_min (x k - x_ref j))) +
-        (2 * K * w k) • ((∑ i : Fin L, w i • x i) - (∑ j : Fin M, w_ref j • x_ref j)) := rfl
+        (2 * K * w k) •
+          ((∑ i : Fin L, w i • x i) - (∑ j : Fin M, w_ref j • x_ref j)) := rfl
 
 /-- Diagonal Hessian block `H_{kk} = ∂G_k / ∂x_kᵀ` (`Appendix.tex`, Eq. (171)). -/
-noncomputable def cramerHessDiagBlock {N L M : ℕ} (K d_min : ℝ)
+@[expose] noncomputable def cramerHessDiagBlock {N L M : ℕ} (K d_min : ℝ)
     (w_ref : Fin M → ℝ) (x_ref : Fin M → EuclideanSpace ℝ (Fin N))
     (w : Fin L → ℝ) (x : Fin L → EuclideanSpace ℝ (Fin N))
     (k : Fin L) : Matrix (Fin N) (Fin N) ℝ :=
@@ -379,11 +403,13 @@ theorem cramerHessDiagBlock_def {N L M : ℕ} (K d_min : ℝ)
           ((∑ i ∈ Finset.univ.erase k, w i • cramerKernelHess d_min (x k - x i)) -
             (∑ j : Fin M, w_ref j • cramerKernelHess d_min (x k - x_ref j))) := rfl
 
-/-- Off-diagonal Hessian block `H_{kl} = ∂G_k / ∂x_lᵀ` for `l ≠ k` (`Appendix.tex`, Eq. (205)). -/
-noncomputable def cramerHessOffDiagBlock {N L : ℕ} (K d_min : ℝ)
+/-- Off-diagonal Hessian block `H_{kl} = ∂G_k / ∂x_lᵀ` for `l ≠ k`
+(`Appendix.tex`, Eq. (205)). -/
+@[expose] noncomputable def cramerHessOffDiagBlock {N L : ℕ} (K d_min : ℝ)
     (w : Fin L → ℝ) (x : Fin L → EuclideanSpace ℝ (Fin N))
     (k l : Fin L) : Matrix (Fin N) (Fin N) ℝ :=
-  (2 * w k * w l) • (K • (1 : Matrix (Fin N) (Fin N) ℝ) - 2 • cramerKernelHess d_min (x k - x l))
+  (2 * w k * w l) •
+    (K • (1 : Matrix (Fin N) (Fin N) ℝ) - 2 • cramerKernelHess d_min (x k - x l))
 
 theorem cramerHessOffDiagBlock_def {N L : ℕ} (K d_min : ℝ)
     (w : Fin L → ℝ) (x : Fin L → EuclideanSpace ℝ (Fin N))
@@ -394,7 +420,7 @@ theorem cramerHessOffDiagBlock_def {N L : ℕ} (K d_min : ℝ)
 
 /-- `(k, l)`-th `N × N` block of the Hessian matrix `H` (`Appendix.tex`, Eqs. (148), (171),
 (205)). -/
-noncomputable def cramerHessBlock {N L M : ℕ} (K d_min : ℝ)
+@[expose] noncomputable def cramerHessBlock {N L M : ℕ} (K d_min : ℝ)
     (w_ref : Fin M → ℝ) (x_ref : Fin M → EuclideanSpace ℝ (Fin N))
     (w : Fin L → ℝ) (x : Fin L → EuclideanSpace ℝ (Fin N))
     (k l : Fin L) : Matrix (Fin N) (Fin N) ℝ :=
@@ -420,7 +446,7 @@ theorem cramerHessBlock_of_ne {N L M : ℕ} (K d_min : ℝ)
   simp [cramerHessBlock, hkl]
 
 /-- Full `(L * N) × (L * N)` block Hessian matrix `H` (`Appendix.tex`, Eq. `Eq_Hessian`). -/
-noncomputable def cramerHessMatrix {N L M : ℕ} (K d_min : ℝ)
+@[expose] noncomputable def cramerHessMatrix {N L M : ℕ} (K d_min : ℝ)
     (w_ref : Fin M → ℝ) (x_ref : Fin M → EuclideanSpace ℝ (Fin N))
     (w : Fin L → ℝ) (x : Fin L → EuclideanSpace ℝ (Fin N)) :
     Matrix (Fin L × Fin N) (Fin L × Fin N) ℝ :=

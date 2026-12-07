@@ -1,20 +1,22 @@
-# Formalization of `arXiv:2505.08506v1` — On the Hull-Variation Problem of Equivalent Vector Rank-Metric Codes
+# Formalization of `arXiv:2505.08506v2` — On the Hull-Variation Problem of Equivalent Vector Rank-Metric Codes
 
-This directory contains a complete Lean 4 formalization of every mathematical definition, lemma, theorem, corollary, worked finite-field example, and matroid contrast in Duy Ho and Trygve Johnsen, *On the hull-variation problem of equivalent vector rank-metric codes* (`arXiv:2505.08506v1`). All declarations live strictly in `namespace Papers.arxiv_2505_08506`, use canonical upstream `Mathlib`, `TauCeti`, and `PaperLib` carriers, and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This directory contains a complete Lean 4 formalization of every mathematical definition, lemma, theorem, corollary, worked finite-field example, and matroid contrast in Duy Ho and Trygve Johnsen, *On the hull-variation problem of equivalent vector rank-metric codes* (`arXiv:2505.08506v2`). All declarations live strictly in `namespace Papers.arxiv_2505_08506`, use canonical upstream `Mathlib`, `TauCeti`, and `PaperLib` carriers, and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *On the hull-variation problem of equivalent vector rank metric codes*
 - **Author(s)**: Duy Ho, Trygve Johnsen
 - **Copyright**: Copyright © 2025 Duy Ho, Trygve Johnsen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.08506 (`arXiv:2505.08506v1`); DOI: https://doi.org/10.3934/amc.2026005; Advances in Mathematics of Communications, 2026, 22: 163-174
+- **Source**: https://arxiv.org/abs/2505.08506 (`arXiv:2505.08506v2`); DOI: https://doi.org/10.3934/amc.2026005; Advances in Mathematics of Communications, 2026, 22: 163-174
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Source version**: `arXiv:2505.08506v1` (`Hull201025__3_.tex`).
+- **Source version**: `arXiv:2505.08506v2` (`Hull201025__3_.tex`).
 - **Coverage & Generality**: Every mathematical definition, equation, lemma, theorem, corollary, and worked example in the compiled source is formalized, and Remark 4.1 notes an open problem on non-associated $\mathbb{F}_q$-linear matrix codes. Several results (`exists_gl_isUnit_mul_transpose_sub_one_of_two_le`, `exists_isVectorRankEquivalent_hullDim_eq_of_two_le_hullDim`, `exists_isVectorRankEquivalent_isLCD_of_hullDim_eq_one`, `exists_isVectorRankEquivalent_isLCD`, and the self-dual basis associated-code corollaries) hold cleanly over general fields `F` without finite-cardinality hypotheses, while the finite-field statements of Theorems 3.1, 3.2, 3.4, 3.5, Corollary 3.6, Corollary 4.1, and Corollary 4.3 are directly proved and instantiated on explicit finite field extensions $\mathbb{F}_4/\mathbb{F}_2$, $\mathbb{F}_{27}/\mathbb{F}_3$, and $\mathbb{F}_{16}/\mathbb{F}_4$.
 
 ## Module Map

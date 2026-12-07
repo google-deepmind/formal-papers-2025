@@ -47,15 +47,15 @@ with Gauss–Legendre quadrature nodes on the reference element `[-1/2, 1/2]`.
 
 * `sec_algorithm.tex:11–17`: uniform 1D mesh `UniformMesh` and broken polynomial space
   `UniformMesh.IsBrokenPoly`.
-* `sec_algorithm.tex:18–31`, `\label{eq: weakform}`: `upwindSpatialFlux`,
+* `sec_algorithm.tex:18–31`, Eq. (10): `upwindSpatialFlux`,
   `UniformMesh.weakDGSpatialResidual`, `UniformMesh.weakDGSpatialResidual_eq_ibp`.
-* `sec_algorithm.tex:33–55`, `\label{eq: Cipmn}`: `UniformMesh.dgCellPoly`,
+* `sec_algorithm.tex:33–55`, Eq. (12), Eq. (15): `UniformMesh.dgCellPoly`,
   `UniformMesh.dgMassEntry`, `UniformMesh.dgStiffEntry`,
   `UniformMesh.weakDGSpatialResidual_dgCellPoly_eq`.
 * `sec_algorithm.tex:57–72`: `refLagrangePoly`, `UniformMesh.cellLagrangePoly`,
   `UniformMesh.dgCellPoly_eval_node`, `UniformMesh.dgMassEntry_eq_ite`,
   `UniformMesh.dgStiffEntry_eq`, `UniformMesh.collisionQuadratureInner_eq`.
-* `sec_algorithm.tex:73–100`, `\label{eq: Cip_v2_fluxes}`:
+* `sec_algorithm.tex:73–100`, Eq. (22), Eq. (23):
   `UniformMesh.nodalUpwindPosFlux`, `UniformMesh.nodalUpwindNegFlux`,
   `UniformMesh.sum_mass_smul_nodalUpwindFlux_periodic`.
 

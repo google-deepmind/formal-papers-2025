@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pei Gao, Qiyu Yang, "An improved upper
-   bound for the distribution of iterated Euler totient functions", arXiv:2506.23882 (v1),
+   bound for the distribution of iterated Euler totient functions", arXiv:2506.23882 (v2),
    https://arxiv.org/abs/2506.23882. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.NumberTheory.Bertrand
 This module formalizes the iterated Euler totient halving bounds, the primorial sieve splitting
 mechanism, the non-empty iteration-depth parameter range, and the unconditional fixed-cutoff upper
 bound for Gao and Yang (*An improved upper bound for the distribution of iterated Euler totient
-functions*, `arXiv:2506.23882v1`), together with an unconditional refutation of the parameter
+functions*, `arXiv:2506.23882v2`), together with an unconditional refutation of the parameter
 choice $y = \exp((\log_3 x)^2)$ in the primorial non-divisibility estimate.
 
 ## Main declarations
@@ -50,7 +50,7 @@ choice $y = \exp((\log_3 x)^2)$ in the primorial non-divisibility estimate.
 
 ## Source correspondence
 
-`Eulertotient-v5.tex` (`arXiv:2506.23882v1`):
+`Eulertotient-v5.tex` (`arXiv:2506.23882v2`):
 - Section 2 (optimality of $c < 1/2$):
   `Papers.arxiv_2506_23882.card_filter_totient_iterate_ge_half_le_two`,
   `Papers.arxiv_2506_23882.card_filter_totient_iterate_ge_le_inv`.

@@ -1,5 +1,7 @@
 # Electricity Market Bidding for Renewable Electrolyzer Plants: An Opportunity Cost Approach
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization (under standard Lean axioms) of the analytical opportunity-cost bidding
 framework and DC Optimal Power Flow (DC OPF) market-clearing theory from:
 
@@ -72,7 +74,7 @@ piecewise-linear presentation are noted below for clarity.
   `arxiv_statement.tex`: *"This work has been submitted to the IEEE for possible publication.
   Copyright may be transferred without notice, after which this version may no longer be
   accessible."*)
-- **Source**: https://arxiv.org/abs/2501.16844 (`arXiv:2501.16844`, 2025)
+- **Source**: https://arxiv.org/abs/2501.16844 (`arXiv:2501.16844v3`, 2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) —
   canonical summary: https://creativecommons.org/licenses/by/4.0/, full legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode

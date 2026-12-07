@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Lü, "The Coase Theorem and Ideal
-   Exchanges", arXiv:2504.11484 (v1), https://arxiv.org/abs/2504.11484v1. Original paper copyright
+   Exchanges", arXiv:2504.11484 (v6), https://arxiv.org/abs/2504.11484v6. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.NormNum
 
 This module formalizes the Edgeworth box preliminaries, indifference curve families, Pareto
 optimality, and the two-good Cobb-Douglas benchmark economy from Section 2 of Daniel Lü's
-"The Coase Theorem and Ideal Exchanges" (`arXiv:2504.11484v1`), proved in Lean with standard
+"The Coase Theorem and Ideal Exchanges" (`arXiv:2504.11484v6`), proved in Lean with standard
 axioms.
 
 ## Main declarations
@@ -52,7 +52,7 @@ axioms.
 ## Source correspondence
 
 Anchored to Section 2 and Figure 1 of
-`The_Coase_Theorem_And_Ideal_Exchanges.tex` (`arXiv:2504.11484v1`):
+`The_Coase_Theorem_And_Ideal_Exchanges.tex` (`arXiv:2504.11484v6`):
 
 - Edgeworth box `𝔼 = [0, Q_x] × [0, Q_y]` and complementary bundle `(Q_x - x_A, Q_y - y_A)`:
   `edgeworthBox`, `mem_edgeworthBox_iff`, `agentBBundle`, `agentBBundle_apply`,
@@ -72,7 +72,7 @@ Anchored to Section 2 and Figure 1 of
 
 ## Formalization Notes
 
-- **Section 2, condition `(P1)` (`arXiv:2504.11484v1`)**: The literal formula `(P1)` characterizes
+- **Section 2, condition `(P1)` (`arXiv:2504.11484v6`)**: The literal formula `(P1)` characterizes
   Pareto optimality at `(x_A, y_A)` by requiring the utility-difference quotient
   `(U_A(x_A', y_A') - U_A(x_A, y_A)) /`
   `(U_B(Q_x - x_A', Q_y - y_A') - U_B(Q_x - x_A, Q_y - y_A)) < 0`

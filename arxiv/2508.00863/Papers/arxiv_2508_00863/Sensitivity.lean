@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alessandro Guazzini, Enrico Caricchio, "A
    Note on the Solution of Circulant Real Linear Systems and its Sensitivity Analysis",
-   arXiv:2508.00863 (v1), https://arxiv.org/abs/2508.00863v1. Original paper copyright (c) 2025
+   arXiv:2508.00863 (v4), https://arxiv.org/abs/2508.00863v4. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Mul
 
 This module formalizes Section 3 of Alessandro Guazzini and Enrico Caricchio,
 *A Note on the Solution of Circulant Real Linear Systems and its Sensitivity Analysis*
-(`arXiv:2508.00863v1`), connecting strict diagonal dominance of circulant real matrices
+(`arXiv:2508.00863v4`), connecting strict diagonal dominance of circulant real matrices
 (`Matrix.IsStrictlyRowDiagDominant`) with eigenvalue real-part positivity and sign consistency
 of partial derivatives in sensitivity analysis.
 
@@ -55,7 +55,7 @@ of partial derivatives in sensitivity analysis.
 
 ## Source correspondence
 
-- Compiled TeX source (`arXiv:2508.00863v1`, Section 3):
+- Compiled TeX source (`arXiv:2508.00863v4`, Section 3):
   - `\label{lem}`: `IsStrictlyDiagDominantCirculant`,
     `re_circulantEigenvalue_pos_of_isStrictlyDiagDominant`.
   - `\label{th.2}`: `rhsOfParams`, `solOfParams`, `fderiv_solOfParams_single_apply`,

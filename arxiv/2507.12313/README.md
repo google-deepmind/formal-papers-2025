@@ -1,5 +1,7 @@
 # Velocity Distribution and Diffusion of an Athermal Inertial Run-and-Tumble Particle in a Shear-Thickening Medium
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Subhanker Howlader, Sayantan Mondal, and Prasenjit Das, *Velocity Distribution and Diffusion of an Athermal Inertial Run-and-Tumble Particle in a Shear-Thickening Medium*, `arXiv:2507.12313v1` (DOI `10.1103/sy7f-7mn4`, *Phys. Rev. E* **112**, 025403 (2025)).
 
 ## Formalization Notes

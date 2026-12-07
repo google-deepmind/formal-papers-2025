@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hendrik Bernd Zarucha, Peter Jung, Giuseppe
    Caire, "Robustness of Covariance Estimators with Application in Activity Detection",
-   arXiv:2510.07044 (v1), https://arxiv.org/abs/2510.07044. Original paper copyright (c) 2025
+   arXiv:2510.07044 (v2), https://arxiv.org/abs/2510.07044. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -32,7 +32,7 @@ import Mathlib.Topology.Sequences
 # Signed Kernel Condition Properties, Compact Level Sets, and Sample Rate Existence
 
 Signed kernel condition (SKC) properties, sublevel compactness, and optimal sample-rate codebook
-existence for `arXiv:2510.07044v1`.
+existence for `arXiv:2510.07044v2`.
 
 ## Main declarations
 * `Papers.arxiv_2510_07044.hasSignedKernelCondition_iff_diff_inter_ker_eq_zero`,

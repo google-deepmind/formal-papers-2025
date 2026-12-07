@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mauro Bernardi, Antonio Canale, Marco
    Stefanucci, "Degrees of Freedom in Penalized Regression: Model Selection with Adaptive
-   Penalties", arXiv:2511.21595 (v1), https://arxiv.org/abs/2511.21595. Original paper copyright
+   Penalties", arXiv:2511.21595 (v3), https://arxiv.org/abs/2511.21595. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ Formalization of Appendix B Corollary 15 (`\label{coro:special_cases_adaglasso}`
 `secs/6_appendix_B.tex:186-196`) and the Section 1 model-selection information criterion
 identities (`\label{eq:BIC}`, `secs/1_intro.tex:70-75`) of Mauro Bernardi, Antonio Canale, and
 Marco Stefanucci, *"Degrees of Freedom in Penalized Regression: Model Selection with Adaptive
-Penalties"*, `arXiv:2511.21595v1`, proved under standard Lean axioms.
+Penalties"*, `arXiv:2511.21595v3`, proved under standard Lean axioms.
 
 ## Main declarations
 

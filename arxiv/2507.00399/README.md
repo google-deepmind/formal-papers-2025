@@ -1,5 +1,7 @@
 # The Predicable Dance of Random Walk: Local Limit Theorems on Finitely-Generated Abelian Groups (`arXiv:2507.00399v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Evan Randles and Yutong Yan**, *"The predicable dance of random walk: local limit theorems on finitely-generated abelian groups"*, `arXiv:2507.00399v1` (submitted 2025-07-01, https://arxiv.org/abs/2507.00399).
 
 ## Scope

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Riccardo Cescon, Andrea Martin, Giancarlo
    Ferrari-Trecate, "On the Global Optimality of Linear Policies for Sinkhorn Distributionally
-   Robust Linear Quadratic Control", arXiv:2509.00956 (v1), https://arxiv.org/abs/2509.00956.
+   Robust Linear Quadratic Control", arXiv:2509.00956 (v2), https://arxiv.org/abs/2509.00956.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ This module formalizes the inner dual linear matrix inequality (Eq. (16)), the
 repaired Schur-complement / log-determinant reformulation of the entropy-regularized Gelbrich
 divergence constraint, and the full conic semidefinite reformulation of the finite-dimensional
 trace lower bound (Proposition 5) from Appendix Proposition 5 of
-arXiv:2509.00956v1, under standard Lean axioms.
+arXiv:2509.00956v2, under standard Lean axioms.
 
 ## Main definitions
 

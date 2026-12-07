@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mevan Wijewardena, Kamiar Asgari, Michael
-   J. Neely, "Bandit-Based Rate Adaptation for a Single-Server Queue", arXiv:2512.12016 (v1),
+   J. Neely, "Bandit-Based Rate Adaptation for a Single-Server Queue", arXiv:2512.12016 (v2),
    https://arxiv.org/abs/2512.12016. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic
 
 Formalizes Corollary 1 (`thm:main_thm`) Parts 1 and 2 from Section II / Appendix C of Mevan
 Wijewardena, Kamiar Asgari, and Michael J. Neely, *Bandit-Based Rate Adaptation for a Single-Server
-Queue* (`arXiv:2512.12016v1`).
+Queue* (`arXiv:2512.12016v2`).
 
 ## Main declarations
 

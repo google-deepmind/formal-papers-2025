@@ -60,7 +60,7 @@ Corresponds to `main.tex` (`arXiv:2504.02583v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Metric Set
 open scoped ENNReal NNReal Topology
@@ -122,7 +122,7 @@ theorem omegaPairs_subset_prod (m n : ℕ) :
 
 /-- Matrix fiber $\Omega^{\bm{\gamma}}(m, n) = \{A \in [0, 1)^{m \times n} :
 (A, \bm{\gamma}) \in \Omega(m, n)\}$. -/
-def omegaMat (m n : ℕ) (γ : Fin m → ℝ) : Set (Matrix (Fin m) (Fin n) ℝ) :=
+@[expose] def omegaMat (m n : ℕ) (γ : Fin m → ℝ) : Set (Matrix (Fin m) (Fin n) ℝ) :=
   {A | (A, γ) ∈ omegaPairs m n}
 
 theorem omegaMat_def (m n : ℕ) (γ : Fin m → ℝ) :
@@ -149,7 +149,7 @@ theorem omegaMat_eq_empty_of_notMem {m n : ℕ} {γ : Fin m → ℝ}
 
 /-- Shift fiber $\Omega_A(m, n) = \{\bm{\gamma} \in [0, 1)^m :
 (A, \bm{\gamma}) \in \Omega(m, n)\}$. -/
-def omegaVec (m n : ℕ) (A : Matrix (Fin m) (Fin n) ℝ) : Set (Fin m → ℝ) :=
+@[expose] def omegaVec (m n : ℕ) (A : Matrix (Fin m) (Fin n) ℝ) : Set (Fin m → ℝ) :=
   {γ | (A, γ) ∈ omegaPairs m n}
 
 theorem omegaVec_def (m n : ℕ) (A : Matrix (Fin m) (Fin n) ℝ) :
@@ -198,7 +198,7 @@ theorem lambdaPairs_subset_prod (m n : ℕ) :
 
 /-- Matrix fiber $\Lambda^{\bm{\gamma}}(m, n) = \{A \in [0, 1)^{m \times n} :
 (A, \bm{\gamma}) \in \Lambda(m, n)\}$. -/
-def lambdaMat (m n : ℕ) (γ : Fin m → ℝ) : Set (Matrix (Fin m) (Fin n) ℝ) :=
+@[expose] def lambdaMat (m n : ℕ) (γ : Fin m → ℝ) : Set (Matrix (Fin m) (Fin n) ℝ) :=
   {A | (A, γ) ∈ lambdaPairs m n}
 
 theorem lambdaMat_def (m n : ℕ) (γ : Fin m → ℝ) :
@@ -221,7 +221,7 @@ theorem lambdaMat_subset_unitCubeMat (m n : ℕ) (γ : Fin m → ℝ) :
 
 /-- Shift fiber $\Lambda_A(m, n) = \{\bm{\gamma} \in [0, 1)^m :
 (A, \bm{\gamma}) \in \Lambda(m, n)\}$. -/
-def lambdaVec (m n : ℕ) (A : Matrix (Fin m) (Fin n) ℝ) : Set (Fin m → ℝ) :=
+@[expose] def lambdaVec (m n : ℕ) (A : Matrix (Fin m) (Fin n) ℝ) : Set (Fin m → ℝ) :=
   {γ | (A, γ) ∈ lambdaPairs m n}
 
 theorem lambdaVec_def (m n : ℕ) (A : Matrix (Fin m) (Fin n) ℝ) :

@@ -71,27 +71,25 @@ Corresponds to `main.tex` (`arXiv:2512.22042v1`), Section 3
   `PriestleyCompactificationClass.toOrderCompactificationClass`,
   `PriestleyOrderCompactification.etaZero`, `PriestleyOrderCompactification.le_etaZero`,
   `PriestleyCompactificationClass.instOrderTop`.
-- Definition 3.9 (`\label{Priestley rings}`, lines 418–424, 489): `IsRingOfUpsets`,
-  `IsPriestleyRing`, `IsPriestleyBasis`, `PriestleyBasis`, `PriestleyBasis.isClopen_mem`,
+- Definition 3.9 (lines 418–424, 489): `IsRingOfUpsets`, `IsPriestleyRing`,
+  `IsPriestleyBasis`, `PriestleyBasis`, `PriestleyBasis.isClopen_mem`,
   `PriestleyBasis.clopenUpperSetPriestleyBasis`, `PriestleyBasis.instOrderTop`.
-- Theorem 3.10 (`\label{thm: Isomorphism between Priestley bases and Priestley compactifications}`)
-  and Remark 3.11 (`\label{Isomorphism of Priestley bases}`, lines 428–436):
+- Theorem 3.10 and Remark 3.11 (lines 428–436):
   `PriestleyOrderCompactification.priestleyBasis`,
   `PriestleyOrderCompactification.clopenUpperSetOrderIsoBasis`, `PriestleyBasis.eval`,
   `PriestleyBasis.compactification`, `PriestleyBasis.priestleyBasis_compactification`,
   `PriestleyOrderCompactification.nonempty_compactification_priestleyBasis_equiv`,
   `priestleyCompactificationClassOrderIsoPriestleyBasis`,
   `PriestleyOrderCompactification.priestleyBasis_etaZero`.
-- Boolean basis $\mathcal{B}_Y$, Definition 3.12 (`\label{Defn: N-bases}`), Theorem 3.13
-  (`\label{Prop: N-order-compactifications and N-bases}`), and Remark 3.14 (lines 438–485):
-  `PriestleyOrderCompactification.booleanBasis`,
+- Boolean basis $\mathcal{B}_Y$, Definition 3.12, Theorem 3.13, and Remark 3.14
+  (lines 438–485): `PriestleyOrderCompactification.booleanBasis`,
   `PriestleyOrderCompactification.booleanBasisSet`, `PriestleyBasis.booleanBasisSet`,
   `PriestleyOrderCompactification.booleanBasisSet_priestleyBasis`, `PriestleyBasis.IsNBasis`,
   `PriestleyOrderCompactification.priestleyBasis_isNBasis_iff`,
   `PriestleyOrderCompactification.isNOrderCompactification_iff_isNBasis`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_22042
 
@@ -111,7 +109,7 @@ private lemma isOpen_preimage_bool_of_eq {α : Type*} [TopologicalSpace α] {φ 
 
 /-- Order-homeomorphism between Priestley spectra induced contravariantly by an order isomorphism
 of bounded distributive lattices. -/
-noncomputable def PriestleySpectrum.equivOfOrderIso {D₁ D₂ : Type*}
+@[expose] noncomputable def PriestleySpectrum.equivOfOrderIso {D₁ D₂ : Type*}
     [DistribLattice D₁] [BoundedOrder D₁] [DistribLattice D₂] [BoundedOrder D₂]
     (e : D₁ ≃o D₂) :
     PriestleySpectrum D₂ ≃ₑ PriestleySpectrum D₁ where
@@ -137,7 +135,7 @@ section PriestleyCompactifications
 /-- A map `e : X → Y` between partially ordered topological spaces is a *Priestley
 order-compactification* of `X` if it is an order-compactification and `Y` satisfies the Priestley
 separation axiom (equivalently, `Y` is order-zero-dimensional). -/
-def IsPriestleyOrderCompactification {X Y : Type*} [PartialOrder X] [TopologicalSpace X]
+@[expose] def IsPriestleyOrderCompactification {X Y : Type*} [PartialOrder X] [TopologicalSpace X]
     [PartialOrder Y] [TopologicalSpace Y] (e : X → Y) : Prop :=
   IsOrderCompactification e ∧ PriestleySpace Y
 
@@ -254,7 +252,7 @@ theorem toOrderCompactification_injective :
 
 /-- Bundle an `OrderCompactification X` whose carrier satisfies `PriestleySpace` as a
 `PriestleyOrderCompactification X`. -/
-def ofOrderCompactification (C : OrderCompactification X) [PriestleySpace C] :
+@[expose] def ofOrderCompactification (C : OrderCompactification X) [PriestleySpace C] :
     PriestleyOrderCompactification X :=
   ⟨C⟩
 
@@ -291,7 +289,7 @@ end Core
 
 /-- The largest Priestley order-compactification
 $\eta_0 X = \mathsf{Spec}(\mathsf{ClopUp}(X))$ of an order-zero-dimensional space `X`. -/
-noncomputable def etaZero (X : Type u) [PartialOrder X] [TopologicalSpace X]
+@[expose] noncomputable def etaZero (X : Type u) [PartialOrder X] [TopologicalSpace X]
     [IsOrderZeroDimensional X] : PriestleyOrderCompactification X where
   toOrderCompactification := OrderCompactification.banaschewskiPriestley X
   priestleySpace :=
@@ -330,7 +328,7 @@ end PriestleyOrderCompactification
 
 /-- The poset $\mathcal{K}_0(X)$ of equivalence classes of Priestley order-compactifications of
 `X`. -/
-def PriestleyCompactificationClass (X : Type u) [PartialOrder X] [TopologicalSpace X] :
+@[expose] def PriestleyCompactificationClass (X : Type u) [PartialOrder X] [TopologicalSpace X] :
     Type (u + 1) :=
   Antisymmetrization (PriestleyOrderCompactification X) (· ≤ ·)
 
@@ -344,11 +342,12 @@ instance instPartialOrder : PartialOrder (PriestleyCompactificationClass X) :=
 
 /-- Equivalence class in $\mathcal{K}_0(X)$ represented by a Priestley order-compactification
 `C`. -/
-def mk (C : PriestleyOrderCompactification X) : PriestleyCompactificationClass X :=
+@[expose] def mk (C : PriestleyOrderCompactification X) : PriestleyCompactificationClass X :=
   toAntisymmetrization (· ≤ ·) C
 
 /-- Chosen representative Priestley order-compactification of a class in $\mathcal{K}_0(X)$. -/
-noncomputable def out (c : PriestleyCompactificationClass X) : PriestleyOrderCompactification X :=
+@[expose] noncomputable def out (c : PriestleyCompactificationClass X) :
+    PriestleyOrderCompactification X :=
   ofAntisymmetrization (· ≤ ·) c
 
 /-- Induction principle on `PriestleyCompactificationClass X`. -/
@@ -372,7 +371,7 @@ theorem ind {motive : PriestleyCompactificationClass X → Prop}
     OrderCompactification.le_antisymm_iff_nonempty_equiv
 
 /-- Canonical order-embedding of $\mathcal{K}_0(X)$ into $\mathcal{K}(X)$. -/
-def toOrderCompactificationClass :
+@[expose] def toOrderCompactificationClass :
     PriestleyCompactificationClass X ↪o OrderCompactificationClass X where
   toFun c := Quotient.liftOn' c
     (fun C : PriestleyOrderCompactification X ↦
@@ -439,7 +438,7 @@ section PriestleyBasesDef
 
 /-- A collection `R : Set (Upset X)` is a *ring of upsets* of `X` if it contains `⊥` and `⊤` and
 is closed under finite joins (`⊔`) and meets (`⊓`). -/
-def IsRingOfUpsets {X : Type*} [Preorder X] (R : Set (Upset X)) : Prop :=
+@[expose] def IsRingOfUpsets {X : Type*} [Preorder X] (R : Set (Upset X)) : Prop :=
   ⊥ ∈ R ∧ ⊤ ∈ R ∧ (∀ ⦃U V : Upset X⦄, U ∈ R → V ∈ R → U ⊔ V ∈ R) ∧
     (∀ ⦃U V : Upset X⦄, U ∈ R → V ∈ R → U ⊓ V ∈ R)
 
@@ -503,7 +502,7 @@ def toSublattice (hR : IsRingOfUpsets R) : Sublattice (Upset X) where
 
 /-- Induced `DistribLattice` structure on the subtype `{U : Upset X // U ∈ R}` of a ring of
 upsets. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def distribLattice (hR : IsRingOfUpsets R) : DistribLattice R :=
   let _ : Max R := ⟨fun U V ↦ ⟨U.1 ⊔ V.1, hR.sup_mem U.2 V.2⟩⟩
   let _ : Min R := ⟨fun U V ↦ ⟨U.1 ⊓ V.1, hR.inf_mem U.2 V.2⟩⟩
@@ -520,7 +519,7 @@ def distribLattice (hR : IsRingOfUpsets R) : DistribLattice R :=
 
 /-- Induced `BoundedOrder` structure on the subtype `{U : Upset X // U ∈ R}` of a ring of
 upsets. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def boundedOrder (hR : IsRingOfUpsets R) : BoundedOrder R :=
   let _ : Top R := ⟨⟨⊤, hR.top_mem⟩⟩
   let _ : Bot R := ⟨⟨⊥, hR.bot_mem⟩⟩
@@ -530,7 +529,7 @@ end IsRingOfUpsets
 
 /-- A ring of upsets `R : Set (Upset X)` is a *Priestley ring* if whenever `¬ x ≤ y`, there is
 `U ∈ R` with `x ∈ U` and `y ∉ U`. -/
-def IsPriestleyRing {X : Type*} [Preorder X] (R : Set (Upset X)) : Prop :=
+@[expose] def IsPriestleyRing {X : Type*} [Preorder X] (R : Set (Upset X)) : Prop :=
   IsRingOfUpsets R ∧ ∀ ⦃x y : X⦄, ¬ x ≤ y → ∃ U ∈ R, x ∈ U ∧ y ∉ U
 
 /-- Definitional unfolding of `IsPriestleyRing`. -/
@@ -559,7 +558,8 @@ end IsPriestleyRing
 /-- A Priestley ring `R : Set (Upset X)` is a *Priestley basis* for a preordered topological space
 `X` if `{W : Set X | ∃ U ∈ R, ∃ V ∈ R, W = (U : Set X) \ V}` is a basis for the topology on `X`.
 -/
-def IsPriestleyBasis {X : Type*} [Preorder X] [TopologicalSpace X] (R : Set (Upset X)) : Prop :=
+@[expose] def IsPriestleyBasis {X : Type*} [Preorder X] [TopologicalSpace X] (R : Set (Upset X)) :
+    Prop :=
   IsPriestleyRing R ∧ IsTopologicalBasis {W : Set X | ∃ U ∈ R, ∃ V ∈ R, W = (U : Set X) \ V}
 
 /-- Definitional unfolding of `IsPriestleyBasis`. -/
@@ -743,7 +743,7 @@ instance instBoundedOrderCoe (R : PriestleyBasis X) : BoundedOrder R :=
     (⟨U, hU⟩ ⊓ ⟨V, hV⟩ : R) = ⟨U ⊓ V, R.inf_mem hU hV⟩ := rfl
 
 /-- Canonical embedding of an element of a Priestley basis `R` into `ClopenUpperSet X`. -/
-def toClopenUpperSet (R : PriestleyBasis X) (U : R) : ClopenUpperSet X :=
+@[expose] def toClopenUpperSet (R : PriestleyBasis X) (U : R) : ClopenUpperSet X :=
   ClopenUpperSet.ofIsClopen U.1 (R.isClopen_mem U.2) U.1.upper
 
 @[simp, grind =] lemma coe_toClopenUpperSet (R : PriestleyBasis X) (U : R) :
@@ -753,7 +753,8 @@ def toClopenUpperSet (R : PriestleyBasis X) (U : R) : ClopenUpperSet X :=
     R.toClopenUpperSet U ≤ R.toClopenUpperSet V ↔ U ≤ V := Iff.rfl
 
 /-- Canonical bounded lattice homomorphism embedding `R` into `ClopenUpperSet X`. -/
-def toClopenUpperSetHom (R : PriestleyBasis X) : BoundedLatticeHom R (ClopenUpperSet X) where
+@[expose] def toClopenUpperSetHom (R : PriestleyBasis X) :
+    BoundedLatticeHom R (ClopenUpperSet X) where
   toFun := R.toClopenUpperSet
   map_sup' _ _ := rfl
   map_inf' _ _ := rfl
@@ -771,7 +772,7 @@ variable (X : Type u) [PartialOrder X] [TopologicalSpace X] [IsOrderZeroDimensio
 
 /-- The largest Priestley basis of an order-zero-dimensional space `X`, consisting of all clopen
 upper sets $\mathsf{ClopUp}(X)$. -/
-def clopenUpperSetPriestleyBasis : PriestleyBasis X where
+@[expose] def clopenUpperSetPriestleyBasis : PriestleyBasis X where
   carrier := {U : Upset X | IsClopen (U : Set X)}
   isPriestleyBasis' := by
     refine ⟨⟨⟨isClopen_empty, isClopen_univ, fun _ _ hU hV ↦ hU.union hV,
@@ -827,7 +828,7 @@ namespace PriestleyOrderCompactification
 
 /-- The Priestley basis $\mathcal{R}_Y = \{e^{-1}(U) \mid U \in \mathsf{ClopUp}(Y)\}$ associated
 with a Priestley order-compactification `(Y, e)` of `X`. -/
-def priestleyBasis (C : PriestleyOrderCompactification X) : PriestleyBasis X where
+@[expose] def priestleyBasis (C : PriestleyOrderCompactification X) : PriestleyBasis X where
   carrier := {U : Upset X | ∃ V : ClopenUpperSet C, (U : Set X) = C.emb ⁻¹' V}
   isPriestleyBasis' := by
     refine ⟨⟨⟨⟨⊥, rfl⟩, ⟨⊤, rfl⟩, ?_, ?_⟩, fun x y hxy ↦ ?_⟩, ?_⟩
@@ -870,7 +871,7 @@ theorem preimage_clopenUpperSet_subset_iff_le {C : PriestleyOrderCompactificatio
 
 /-- Order isomorphism between `ClopenUpperSet C` and `C.priestleyBasis` induced by preimage along
 the dense embedding `C.emb`. -/
-noncomputable def clopenUpperSetOrderIsoBasis (C : PriestleyOrderCompactification X) :
+@[expose] noncomputable def clopenUpperSetOrderIsoBasis (C : PriestleyOrderCompactification X) :
     ClopenUpperSet C ≃o C.priestleyBasis where
   toEquiv := Equiv.ofBijective
     (fun V ↦ ⟨⟨C.emb ⁻¹' V, V.upper.preimage C.isTopOrderEmbedding_emb.monotone⟩, ⟨V, rfl⟩⟩)
@@ -904,7 +905,7 @@ namespace PriestleyBasis
 
 /-- Canonical evaluation map $x \mapsto \{U \in \mathcal{R} \mid x \in U\}$ into the Priestley
 spectrum of a Priestley basis `R`. -/
-def eval (R : PriestleyBasis X) (x : X) : PriestleySpectrum R where
+@[expose] def eval (R : PriestleyBasis X) (x : X) : PriestleySpectrum R where
   toPFilter := Order.IsPFilter.toPFilter <|
     Order.IsPFilter.of_def (F := {U : R | x ∈ U.1}) ⟨⊤, trivial⟩
       (fun U hU V hV ↦ ⟨U ⊓ V, ⟨hU, hV⟩, inf_le_left, inf_le_right⟩) (fun hUV hU ↦ hUV hU)
@@ -973,7 +974,8 @@ theorem denseRange_eval (R : PriestleyBasis X) : DenseRange R.eval := by
 
 /-- The Priestley order-compactification $(\mathsf{Spec}(\mathcal{R}), e)$ associated with a
 Priestley basis `R`. -/
-noncomputable def compactification (R : PriestleyBasis X) : PriestleyOrderCompactification X where
+@[expose] noncomputable def compactification (R : PriestleyBasis X) :
+    PriestleyOrderCompactification X where
   carrier := PriestleySpectrum R
   emb := R.eval
   isTopOrderEmbedding_emb := R.isTopOrderEmbedding_eval
@@ -1009,7 +1011,8 @@ end PriestleyBasis
 namespace PriestleyOrderCompactification
 
 /-- Explicit compactification equivalence between `C.priestleyBasis.compactification` and `C`. -/
-noncomputable def compactificationPriestleyBasisEquiv (C : PriestleyOrderCompactification X) :
+@[expose] noncomputable def compactificationPriestleyBasisEquiv
+    (C : PriestleyOrderCompactification X) :
     C.priestleyBasis.compactification.toOrderCompactification.Equiv C.toOrderCompactification :=
   OrderCompactification.Equiv.mkOfMapEmb
     ((PriestleySpectrum.equivOfOrderIso C.clopenUpperSetOrderIsoBasis).trans
@@ -1073,7 +1076,7 @@ section TopIso
 
 /-- Order isomorphism between the poset $\mathcal{K}_0(X)$ of equivalence classes of Priestley
 order-compactifications of `X` and the poset $\mathfrak{PB}(X)$ of Priestley bases of `X`. -/
-noncomputable def priestleyCompactificationClassOrderIsoPriestleyBasis (X : Type u)
+@[expose] noncomputable def priestleyCompactificationClassOrderIsoPriestleyBasis (X : Type u)
     [PartialOrder X] [TopologicalSpace X] :
     PriestleyCompactificationClass X ≃o PriestleyBasis X where
   toFun c := Quotient.liftOn' c (fun C : PriestleyOrderCompactification X ↦ C.priestleyBasis)
@@ -1124,7 +1127,7 @@ section BooleanBasisAndNBases
 
 /-- Pullback of clopen sets along a continuous map `f : A → B` as a bounded lattice homomorphism
 `BoundedLatticeHom (Clopens B) (Clopens A)`. -/
-def clopensComap {A B : Type*} [TopologicalSpace A] [TopologicalSpace B]
+@[expose] def clopensComap {A B : Type*} [TopologicalSpace A] [TopologicalSpace B]
     (f : A → B) (hf : Continuous f) : BoundedLatticeHom (Clopens B) (Clopens A) where
   toFun K := ⟨f ⁻¹' K, K.isClopen.preimage hf⟩
   map_sup' _ _ := rfl
@@ -1147,11 +1150,12 @@ namespace PriestleyOrderCompactification
 /-- The Boolean basis $\mathcal{B}_Y = \{e^{-1}(W) \mid W \in \mathsf{Clop}(Y)\}$ of `X`
 associated with a Priestley order-compactification `(Y, e)`, as a Boolean subalgebra of
 `Clopens X`. -/
-def booleanBasis (C : PriestleyOrderCompactification X) : BooleanSubalgebra (Clopens X) :=
+@[expose] def booleanBasis (C : PriestleyOrderCompactification X) :
+    BooleanSubalgebra (Clopens X) :=
   BooleanSubalgebra.map (clopensComap C.emb C.isTopOrderEmbedding_emb.continuous) ⊤
 
 /-- The underlying family of subsets `Set (Set X)` of the Boolean basis $\mathcal{B}_Y$. -/
-def booleanBasisSet (C : PriestleyOrderCompactification X) : Set (Set X) :=
+@[expose] def booleanBasisSet (C : PriestleyOrderCompactification X) : Set (Set X) :=
   {W : Set X | ∃ K : Set C, IsClopen K ∧ W = C.emb ⁻¹' K}
 
 lemma booleanBasisSet_def (C : PriestleyOrderCompactification X) :
@@ -1187,12 +1191,12 @@ end PriestleyOrderCompactification
 namespace PriestleyBasis
 
 /-- The Boolean subalgebra of `Set X` generated by the upsets in a Priestley basis `R`. -/
-def booleanAlgebra (R : PriestleyBasis X) : BooleanSubalgebra (Set X) :=
+@[expose] def booleanAlgebra (R : PriestleyBasis X) : BooleanSubalgebra (Set X) :=
   BooleanSubalgebra.closure {W : Set X | ∃ U ∈ R, W = (U : Set X)}
 
 /-- The underlying set `Set (Set X)` of the Boolean subalgebra generated by a Priestley basis
 `R`. -/
-def booleanBasisSet (R : PriestleyBasis X) : Set (Set X) := R.booleanAlgebra
+@[expose] def booleanBasisSet (R : PriestleyBasis X) : Set (Set X) := R.booleanAlgebra
 
 @[simp, grind =] theorem mem_booleanBasisSet_iff {R : PriestleyBasis X} {W : Set X} :
     W ∈ R.booleanBasisSet ↔ W ∈ R.booleanAlgebra := Iff.rfl
@@ -1276,7 +1280,7 @@ theorem PriestleyOrderCompactification.booleanBasisSet_priestleyBasis
 
 /-- A Priestley basis `R` of `X` is an *N-basis* if any two sets `W, V ∈ R.booleanBasisSet`
 with disjoint upper and lower closures can be separated by an upset `K ∈ R`. -/
-def PriestleyBasis.IsNBasis (R : PriestleyBasis X) : Prop :=
+@[expose] def PriestleyBasis.IsNBasis (R : PriestleyBasis X) : Prop :=
   ∀ ⦃W V : Set X⦄, W ∈ R.booleanBasisSet → V ∈ R.booleanBasisSet →
     Disjoint (upperClosure W : Set X) (lowerClosure V : Set X) →
     ∃ K ∈ R, W ⊆ K ∧ V ⊆ (K : Set X)ᶜ

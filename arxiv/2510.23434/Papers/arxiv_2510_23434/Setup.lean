@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aristotelis Epanomeritakis, Davide Viviano,
    "Learning What to Learn: Experimental Design when Combining Experimental with Observational
-   Evidence", arXiv:2510.23434 (v1), https://arxiv.org/abs/2510.23434v1. Public domain dedication
+   Evidence", arXiv:2510.23434 (v6), https://arxiv.org/abs/2510.23434v6. Public domain dedication
    under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
    warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
    formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -27,7 +27,7 @@ import TauCeti.Analysis.Matrix.PosDef
 
 This module establishes the foundational mathematical carriers, assumptions, and
 variance-sensitivity risk identities for combining experimental and potentially biased observational
-evidence (`arXiv:2510.23434v1`, Section 2):
+evidence (`arXiv:2510.23434v6`, Section 2):
 
 1. **Designs, coordinate embeddings, and reported-estimate laws**:
    `ExperimentDesign` pairs a finite subset of selected experiments
@@ -72,7 +72,7 @@ evidence (`arXiv:2510.23434v1`, Section 2):
 
 ## Source correspondence
 
-* `paper_v3.tex` (`arXiv:2510.23434v1`):
+* `paper_v3.tex` (`arXiv:2510.23434v6`):
   - Assumption `\ref{ass:1a}`: `IsReportedEstimateLaw`, `IsReportedEstimateRV`.
   - Assumption `\ref{ass:constraint_set}`: `IsFeasibleDesignSet`.
   - Assumption `\ref{ass:linearity}`: `linearizedTarget`, `linearizedTarget_eq_add_inner`.

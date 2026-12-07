@@ -63,17 +63,17 @@ Building on `Papers.«arxiv-2510.03505».GoverningEquations`, we establish:
 ## Source correspondence
 
 * `Inverse_p_SW.tex`, `arXiv:2510.03505v1`:
-  - `\label{condition}` (L223–225), `\label{sh4}` (L228–236), `\label{bottomsolution}` (L238–240),
-    `\label{abouttheinversemodel}` (L241–243): `HasPositiveDischargeAt`,
+  - Equation (5) (L223–225), Equation (6) (L228–236), Equation (7) (L238–240),
+    Remark 2.1 (L241–243): `HasPositiveDischargeAt`,
     `HasDischargeNondegeneracy`, `IsInverseModelAt`,
     `isInverseModelAt_of_isDischargeDepthSolution`, `reconstructedBottom_eq`,
     `eqOn_discharge_of_integrated_continuity`, `eqOn_phi_and_bottom_of_isInverseModelAt`,
     `eqOn_phi_and_bottom_of_surfaceMeasurement`.
-  - `\label{supercritical}` (L245–248), `\label{Fr}` (L773–775), `\label{asumption froude}`
+  - Equation (8) (L245–248), Equation (53) (L773–775), Equation (54)
     (L777–779): `froudeNumber`, `IsSupercriticalFlow`, `froudeNumber_gt_one_iff`,
     `hasPositiveDischargeAt_of_isSupercriticalFlow`,
     `hasDischargeNondegeneracy_of_isSupercriticalFlow`.
-  - `\label{sh5}` (L262–266), `\label{simpliciation for discharge}` (L270–272):
+  - Equation (9) (L262–266), Equation (10) (L270–272):
     `steady_discharge_eq_upstream`, `steady_inverse_depth_sq_inv`,
     `steady_inverse_depth_sq_inv_of_isInverseModelAt`,
     `steady_discharge_sq_of_two_point_bed`, `steady_bottom_eq_of_two_point_bed`.
@@ -703,7 +703,7 @@ theorem steady_inverse_depth_sq_inv
     ring
   linarith [hdiv, hsimp]
 
-/-- Direct steady-state reduction of the inverse model (`\eqref{sh4}` to `\eqref{sh5}`): if
+/-- Direct steady-state reduction of the inverse model (Equations (6) to (9)): if
 `(ζ, q, φ)` solves `IsInverseModelAt` at `t★` with steady free surface `∂_t ζ(t★, ·) = 0`,
 steady discharge `∂_t q(t★, ·) = 0`, nonzero inlet discharge `q₀ = q(t★, a₁) ≠ 0`, and
 `φ(t★, ·) = q(t★, ·)² / h` for positive continuous depth `h`, then `q(t★, x) = q₀` and

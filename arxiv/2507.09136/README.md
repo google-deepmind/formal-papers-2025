@@ -1,5 +1,7 @@
 # Complexity of the Variable-Free Fragments of Non-Normal Modal Logics
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All theorem, proposition, and corollary statements in A. Kudinov and M. Rybakov, *"Complexity of the variable-free fragments of non-normal modal logics (extended version)"* (`arXiv:2507.09136v1`, `main-3-eng-ds-3-arXiv.tex`), hold unconditionally as stated. During formalization, several minor typographical slips were identified in the explicit proof constructions of Theorems 1–3; each is documented below together with a compiling Kripke-frame counterexample in [`ErrataCounterexamples.lean`](Papers/arxiv_2507_09136/ErrataCounterexamples.lean) and the sharp repaired construction formalized in [`FrameReductions.lean`](Papers/arxiv_2507_09136/FrameReductions.lean).

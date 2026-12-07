@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2509.24710"
     source_category: "arxiv"
     arxiv: "2509.24710"
-    arxiv_version: "v2"
+    arxiv_version: "v3"
     submitted_date: "2026-06-12"
     updated_date: "2026-06-15"
     venue: "Forty-third International Conference on Machine Learning, 2026"

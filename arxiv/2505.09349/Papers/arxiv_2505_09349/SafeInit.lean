@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Ilnura Usmanova and Kfir Yehuda Levy, "Safe Primal-Dual Optimization with a Single Smooth
-Constraint", arXiv:2505.09349, https://arxiv.org/abs/2505.09349. Original paper copyright
+Constraint", arXiv:2505.09349v1, https://arxiv.org/abs/2505.09349. Original paper copyright
 (c) 2025 Ilnura Usmanova and Kfir Yehuda Levy, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -61,18 +61,18 @@ minibatch stochastic gradient descent.
 ## Source correspondence
 
 From `Ilnura Usmanova and Kfir Yehuda Levy, Safe Primal-Dual Optimization with a Single Smooth`
-`Constraint, arXiv:2505.09349`:
+`Constraint, arXiv:2505.09349v1`:
 
-* `\label{lemma:safe_init}`, `\label{proof:lemma:safe_init}`:
+* Lemma 9 (`main.tex:976-980`, Appendix proof `main.tex:1893`):
   `Papers.arxiv_2505_09349.mem_feasibleSet_of_lagrangian_le_init`,
   `Papers.arxiv_2505_09349.mem_feasibleSet_of_lagrangian_le_div_alpha`,
   `Papers.arxiv_2505_09349.forall_mem_feasibleSet_of_descent`.
-* `\label{lemma:init_disturb}`:
+* Lemma 29 (`main.tex:2498-2516`):
   `Papers.arxiv_2505_09349.lagrangian_step_sub_le_of_disturb`,
   `Papers.arxiv_2505_09349.lagrangian_step_sub_le_half_of_disturb`,
   `Papers.arxiv_2505_09349.lagrangian_step_le_of_disturb`,
   `Papers.arxiv_2505_09349.lagrangian_step_contract_of_disturb`.
-* `\label{lemma:init_sgd}`, `\label{proof:lemma:init_sgd}`:
+* Lemma 10 (`main.tex:984-990`, Appendix proof `main.tex:2494`):
   `Papers.arxiv_2505_09349.gradMinibatch`,
   `Papers.arxiv_2505_09349.measureReal_norm_gradMinibatch_sub_ge_le`,
   `Papers.arxiv_2505_09349.init_gd_safe_and_linear_conv`,
@@ -85,7 +85,7 @@ None in this module; the minibatch SGD analysis yields the sharpened `O(1 / (μ_
 in `exists_init_sgd_params` via strong convexity and the Polyak–Łojasiewicz inequality.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -371,6 +371,7 @@ section MinibatchSGD
 
 /-- Empirical average `((n : ℝ)⁻¹) • ∑ i ∈ Finset.range n, G i ω` of `n` stochastic gradient
 samples. -/
+@[expose]
 def gradMinibatch {Ω E : Type*} [AddCommMonoid E] [Module ℝ E]
     (G : ℕ → Ω → E) (n : ℕ) (ω : Ω) : E :=
   ((n : ℝ)⁻¹) • ∑ i ∈ Finset.range n, G i ω

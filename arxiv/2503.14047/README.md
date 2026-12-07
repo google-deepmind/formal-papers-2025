@@ -1,18 +1,20 @@
-# Numerical Evaluation of Gaussian Mixture Entropy (`arXiv:2503.14047v1`)
+# Numerical Evaluation of Gaussian Mixture Entropy (`arXiv:2503.14047v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains the Lean 4 formalization of the mathematical definitions, lemmas,
 corollaries, theorems, and appendix proofs of:
 
 - **Authors**: Basheer Joudeh, Boris Škorić
 - **Title**: *Numerical evaluation of Gaussian mixture entropy*
-- **arXiv**: [`arXiv:2503.14047v1`](https://arxiv.org/abs/2503.14047) (`cs.IT`, `math.IT`, 2025)
+- **arXiv**: [`arXiv:2503.14047v2`](https://arxiv.org/abs/2503.14047) (`cs.IT`, `math.IT`, 2025)
 
 ## Source & Attribution
 
 - **Title**: *Numerical evaluation of Gaussian mixture entropy*
 - **Author(s)**: Basheer Joudeh, Boris Škorić
 - **Copyright**: Copyright © 2025 Basheer Joudeh, Boris Škorić (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.14047 (`arXiv:2503.14047v1`); arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2503.14047 (`arXiv:2503.14047v2`); arXiv cs.IT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -20,7 +22,7 @@ corollaries, theorems, and appendix proofs of:
 ## Scope
 
 All mathematical definitions, lemmas, corollaries, theorems, and appendix derivations of
-`arXiv:2503.14047v1` (Section 1.1 Gaussian differential entropy formula, Lemma 1, Corollary 1,
+`arXiv:2503.14047v2` (Section 1.1 Gaussian differential entropy formula, Lemma 1, Corollary 1,
 Theorem 1, Lemma 2, Lemma 3, Corollary 2, Theorem 2, the infinite series representation Eq. (14),
 the pushforward level-set representation Eq. (26), the component-entropy upper bound in
 Section 1.2 / Section 3, and Appendices A–F), along with concrete Gaussian mixture configurations

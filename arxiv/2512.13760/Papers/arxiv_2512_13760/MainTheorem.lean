@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chunlei Liu, "Counting the Collatz
-   numbers", arXiv:2512.13760 (v1), https://arxiv.org/abs/2512.13760. Public domain dedication
+   numbers", arXiv:2512.13760 (v2), https://arxiv.org/abs/2512.13760. Public domain dedication
    under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
    warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
    formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 # Binary Entropy Bounds, Binomial Asymptotics, and Main Theorem
 
 This module formalizes the remaining results of Section 1 and Section 4 of Chunlei Liu,
-*Counting the Collatz numbers* (`arXiv:2512.13760v1`):
+*Counting the Collatz numbers* (`arXiv:2512.13760v2`):
 
 1. **Base-2 binary entropy and paper exponents**: `paperBinaryEntropy`, `paperClaimedExponent`
    ($0.3227 < \frac{1}{3} H_2(\frac{1}{2 + \frac{2}{3}\log_4 3}) < 0.3228$),
@@ -60,7 +60,7 @@ All results in this module are proved unconditionally under standard Lean axioms
 
 ## Source correspondence
 
-- `collaz.tex` (`arXiv:2512.13760v1`):
+- `collaz.tex` (`arXiv:2512.13760v2`):
   - Section 1 Theorem 1.5 and Section 4 Proof of Theorem `\ref{main}`:
     `paperBinaryEntropy`, `paperClaimedExponent`, `paperClaimedExponent_gt`, `main_theorem`,
     `main_theorem_numeric`, `main_theorem_const_mul`, `main_theorem_littleo`, and

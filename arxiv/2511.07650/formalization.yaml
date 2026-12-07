@@ -23,7 +23,8 @@ sources:
     year: 2025
     url: "https://arxiv.org/abs/2511.07650v2"
     source_category: "arxiv"
-    arxiv: "2511.07650v2"
+    arxiv: "2511.07650"
+    arxiv_version: "v2"
 
 classification:
   arxiv:

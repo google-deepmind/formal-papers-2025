@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2512.00703v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record the mathematical statement discrepancies identified in the compiled LaTeX
@@ -15,19 +17,18 @@ formulations.
 #### Source Location
 
 - **Paper version**: `arXiv:2512.00703v1` (2025)
-- **Compiled TeX**: Section 4 (`\section{Observable diameter and concentration}`), equations (4.4)
-  and (4.5) (`\label{Ob-nor}`, `The-concentration-of-measure-2025-Nov.tex`, lines
-  604–611, p. 11).
+- **Compiled TeX**: Section 4 ("Observable diameter and concentration"), equations (4.4)
+  and (4.5) (`The-concentration-of-measure-2025-Nov.tex`, lines 604–611, p. 11).
 
 #### Compiled Source Statement
 
 Lines 604–611 state:
 
-> According to the Theorem \ref{osb-alpha}, if $(X, d, \mu)$ has normal concentration (\ref{normal}),
+> According to Theorem 4.1, if $(X, d, \mu)$ has normal concentration (3.2),
 > then for $0 < \varepsilon < 1$,
-> $${\rm ObsDiam}_{\mu}(X; \varepsilon) \leq 2\sqrt{\frac{1}{c}\log\frac{2C}{\varepsilon}}.\label{Ob-nor}$$
-> If $(X, d, \mu)$ has exponential concentration (\ref{exp}), then for $0 < \varepsilon < 1$,
-> $${\rm ObsDiam}_{\mu}(X; \varepsilon) \leq \frac{2}{c}\log\frac{2C}{\varepsilon}.\label{Ob-ex}$$
+> $${\rm ObsDiam}_{\mu}(X; \varepsilon) \leq 2\sqrt{\frac{1}{c}\log\frac{2C}{\varepsilon}}. \qquad (4.4)$$
+> If $(X, d, \mu)$ has exponential concentration (3.3), then for $0 < \varepsilon < 1$,
+> $${\rm ObsDiam}_{\mu}(X; \varepsilon) \leq \frac{2}{c}\log\frac{2C}{\varepsilon}. \qquad (4.5)$$
 
 #### Note
 
@@ -78,9 +79,8 @@ In `Papers/arxiv_2512_00703/ObservableDiameter.lean`:
 #### Source Location
 
 - **Paper version**: `arXiv:2512.00703v1` (2025)
-- **Compiled TeX**: Section 5 (`\section{Isoperimetric inequality and concentration}\label{Iso}`),
-  Lemma 5.1 (`\begin{lem}\label{iso-I}`, `The-concentration-of-measure-2025-Nov.tex`, lines 627–641,
-  p. 11).
+- **Compiled TeX**: Section 5 ("Isoperimetric inequality and concentration"),
+  Lemma 5.1 (`The-concentration-of-measure-2025-Nov.tex`, lines 627–641, p. 11).
 
 #### Compiled Source Statement
 
@@ -171,7 +171,7 @@ counterparts (`*_of_reversibility`) prove the sharp amended version without comp
 #### Source Location
 
 - **Paper version**: `arXiv:2512.00703v1` (2025)
-- **Compiled TeX**: Section 6 (`\section{Spectrum and concentration}\label{Spec}`), Corollary 6.2
+- **Compiled TeX**: Section 6 ("Spectrum and concentration"), Corollary 6.2
   (lines 749–754) and Theorem 6.3 (lines 759–800, pp. 13–14).
 
 #### Compiled Source Statements
@@ -202,8 +202,8 @@ counterparts (`*_of_reversibility`) prove the sharp amended version without comp
    $\mathrm{Ric}_\infty \geq 0$ (hence $\mathrm{Ric}_\infty \geq K$ for any $K \leq 0$), yet the
    factor $\sqrt{n - 1}$ in the denominator of $\sqrt{|K| / (n - 1)}$ in lines 774, 779, 783, 789,
    793, and 799 vanishes, so the stated formula for $C(n, a, K, D)$ divides by zero when $K \neq 0$
-   and loses dependence on $K < 0$ (and the Cheng–Feng volume comparison cited from \cite{chengF}
-   requires $n \geq 2$).
+   and loses dependence on $K < 0$ (and the Cheng–Feng volume comparison cited from Cheng–Feng (2024),
+   *J. Geom. Anal.* 34, 127, Propositions 3.2–3.3, requires $n \geq 2$).
 
 #### Compiling Lean 4 Witnesses
 
@@ -261,13 +261,13 @@ This directory contains a Lean 4 formalization of Xinyue Cheng and Yalu Feng, *C
 
 | Paper Section / Results | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
-| §2.1 Def. 2.1; §3.1 eqs. (3.1)–(3.6), Def. 3.1 | `Papers/arxiv_2512_00703/IrreversibleMetric.lean` | `IsIrreversibleMetric`, `IsReversibleMetric`, `asymmetricLineDist`, `forwardBall`, `backwardBall`, `IsIrreversibleMetricMeasureSpace`, `forwardThickening`, `backwardThickening`, `concentrationFunction`, `HasNormalConcentrationWith`, `HasExponentialConcentrationWith`, `IsIrrevLipschitz`, `IsMedian`, `exists_isMedian`, `measureReal_abs_sub_median_ge_le` |
-| §3.2–3.3 Prop. 3.2, Thms. 3.3–3.4, Defs. 3.5–3.6, Thms. 3.7–3.11 | `Papers/arxiv_2512_00703/MeanAndMomentConcentration.lean` | `one_sub_measureReal_thickening_le_of_lipschitz_mean_tail`, `measureReal_abs_sub_integral_ge_le_weibull`, `hasNormalConcentration_iff_lipschitz_mean_tail`, `hasExponentialConcentration_iff_lipschitz_mean_tail`, `HasMomentConcentrationWith`, `HasLinearTailDecayWith`, `hasMomentConcentration_two_of_hasNormalConcentration`, `hasNormalConcentration_of_forall_hasMomentConcentrationWith_two`, `hasLinearTailDecayWith_of_hasMomentConcentrationWith_one`, `hasMomentConcentration_one_of_hasExponentialConcentration`, `hasExponentialConcentration_of_forall_hasMomentConcentrationWith_one` |
+| §2.1 Def. 2.1; §3 eqs. (3.1)–(3.6), Def. 3.1 | `Papers/arxiv_2512_00703/IrreversibleMetric.lean` | `IsIrreversibleMetric`, `IsReversibleMetric`, `asymmetricLineDist`, `forwardBall`, `backwardBall`, `IsIrreversibleMetricMeasureSpace`, `forwardThickening`, `backwardThickening`, `concentrationFunction`, `HasNormalConcentrationWith`, `HasExponentialConcentrationWith`, `IsIrrevLipschitz`, `IsMedian`, `exists_isMedian`, `measureReal_abs_sub_median_ge_le` |
+| §3 Prop. 3.2, Thms. 3.3–3.4, Defs. 3.5–3.6, Thms. 3.7–3.11 | `Papers/arxiv_2512_00703/MeanAndMomentConcentration.lean` | `one_sub_measureReal_thickening_le_of_lipschitz_mean_tail`, `measureReal_abs_sub_integral_ge_le_weibull`, `hasNormalConcentration_iff_lipschitz_mean_tail`, `hasExponentialConcentration_iff_lipschitz_mean_tail`, `HasMomentConcentrationWith`, `HasLinearTailDecayWith`, `hasMomentConcentration_two_of_hasNormalConcentration`, `hasNormalConcentration_of_forall_hasMomentConcentrationWith_two`, `hasLinearTailDecayWith_of_hasMomentConcentrationWith_one`, `hasMomentConcentration_one_of_hasExponentialConcentration`, `hasExponentialConcentration_of_forall_hasMomentConcentrationWith_one` |
 | §4 eqs. (4.1)–(4.5), Thm. 4.1 | `Papers/arxiv_2512_00703/ObservableDiameter.lean` | `irrevEDiam`, `partialEDiam`, `observableEDiam`, `observableDiam`, `observableEDiam_eq_iSup_iInf_ediam`, `concentrationEInv`, `concentrationInv`, `observableEDiam_le_two_mul_concentrationEInv`, `observableDiam_le_two_mul_concentrationInv`, `observableDiam_le_of_hasNormalConcentrationWith`, `observableDiam_le_of_hasExponentialConcentrationWith` |
-| §3.4 Thms. 3.12–3.15; §5.1–5.2 eqs. (5.1)–(5.2), Lemmas 5.1–5.2 | `Papers/arxiv_2512_00703/FinslerIsoperimetricProfile.lean` | `finsler_hasNormalConcentration_iff_lipschitz_mean_tail`, `finsler_hasExponentialConcentration_iff_lipschitz_mean_tail`, `finsler_hasMomentConcentration_two_of_hasNormalConcentration`, `finsler_hasMomentConcentration_one_of_hasExponentialConcentration`, `finslerIsoperimetricProfile`, `finsler_forward_isoperimetric_comparison`, `finsler_backward_isoperimetric_comparison`, `finsler_min_isoperimetric_comparison`, `finsler_concentrationFunction_le_of_isoperimetricProfile`, `finsler_concentrationFunction_le_of_isoperimetricProfile_of_reversibility` |
-| §5.3–5.5 Lemma 5.3, Thm. 5.4, Cor. 5.5 | `Papers/arxiv_2512_00703/BakryLedouxConcentration.lean` | `scaledGaussianQuantile`, `finslerIsoperimetricProfile_ge_sqrt_mul_gaussian`, `finsler_concentrationFunction_le_one_sub_scaledGaussianCDF`, `finsler_hasNormalConcentrationWith_of_ricciInfty_pos`, `finsler_observableDiam_le_of_ricciInfty_pos`, `unitTwoSphere_hasNormalConcentrationWith`, `unitTwoSphere_observableDiam_le` |
-| §6.1 $\lambda_1(M)$, Thm. 6.1, Cor. 6.2 | `Papers/arxiv_2512_00703/FirstEigenvalue.lean` | `finslerVariance`, `finslerDirichletEnergy`, `firstClosedEigenvalue`, `firstClosedEigenvalue_pos`, `firstClosedEigenvalue_reverseFinsler`, `concentrationFunction_finslerDist_le_exp_firstClosedEigenvalue`, `hasExponentialConcentrationWith_finslerDist_of_closed`, `observableDiam_finslerDist_le_of_closed` |
-| §6.2 Diameter & Thm. 6.3 | `Papers/arxiv_2512_00703/ChengEigenvalueBound.lean` | `finslerManifoldDiam`, `exists_finslerDist_eq_finslerManifoldDiam`, `finslerManifoldDiam_pos`, `chengCaseOneConst`, `chengEigenvalueConst`, `chengNonnegEigenvalueConst`, `firstClosedEigenvalue_le_chengEigenvalueConst`, `firstClosedEigenvalue_le_chengNonnegEigenvalueConst`, `unitTwoSphere_section6_joint_witness` |
+| §3 Thms. 3.12–3.15; §5 eqs. (5.1)–(5.2), Lemmas 5.1–5.2 | `Papers/arxiv_2512_00703/FinslerIsoperimetricProfile.lean` | `finsler_hasNormalConcentration_iff_lipschitz_mean_tail`, `finsler_hasExponentialConcentration_iff_lipschitz_mean_tail`, `finsler_hasMomentConcentration_two_of_hasNormalConcentration`, `finsler_hasMomentConcentration_one_of_hasExponentialConcentration`, `finslerIsoperimetricProfile`, `finsler_forward_isoperimetric_comparison`, `finsler_backward_isoperimetric_comparison`, `finsler_min_isoperimetric_comparison`, `finsler_concentrationFunction_le_of_isoperimetricProfile`, `finsler_concentrationFunction_le_of_isoperimetricProfile_of_reversibility` |
+| §5 Lemma 5.3, Thm. 5.4, Cor. 5.5 | `Papers/arxiv_2512_00703/BakryLedouxConcentration.lean` | `scaledGaussianQuantile`, `finslerIsoperimetricProfile_ge_sqrt_mul_gaussian`, `finsler_concentrationFunction_le_one_sub_scaledGaussianCDF`, `finsler_hasNormalConcentrationWith_of_ricciInfty_pos`, `finsler_observableDiam_le_of_ricciInfty_pos`, `unitTwoSphere_hasNormalConcentrationWith`, `unitTwoSphere_observableDiam_le` |
+| §6 $\lambda_1(M)$, Thm. 6.1, Cor. 6.2 | `Papers/arxiv_2512_00703/FirstEigenvalue.lean` | `finslerVariance`, `finslerDirichletEnergy`, `firstClosedEigenvalue`, `firstClosedEigenvalue_pos`, `firstClosedEigenvalue_reverseFinsler`, `concentrationFunction_finslerDist_le_exp_firstClosedEigenvalue`, `hasExponentialConcentrationWith_finslerDist_of_closed`, `observableDiam_finslerDist_le_of_closed` |
+| §6 Diameter & Thm. 6.3 | `Papers/arxiv_2512_00703/ChengEigenvalueBound.lean` | `finslerManifoldDiam`, `exists_finslerDist_eq_finslerManifoldDiam`, `finslerManifoldDiam_pos`, `chengCaseOneConst`, `chengEigenvalueConst`, `chengNonnegEigenvalueConst`, `firstClosedEigenvalue_le_chengEigenvalueConst`, `firstClosedEigenvalue_le_chengNonnegEigenvalueConst`, `unitTwoSphere_section6_joint_witness` |
 | Statement counterexamples & degeneracy witnesses | `Papers/arxiv_2512_00703/Counterexamples.lean` | `eq_4_4_4_5_unguarded_counterexample`, `lemma_5_1_unguarded_counterexample_unitCircle`, `cor_6_2_zero_dim_degeneracy`, `thm_6_3_circle_dim_one_degeneracy` |
 
 ### Supporting Library Modules (`namespace FinslerGeometry`)

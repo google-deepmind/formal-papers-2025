@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zoltán Füredi, András Imolay, Ádám
-   Schweitzer, "Clique Number of XOR-Powers of Kneser Graphs", arXiv:2510.01509v2,
+   Schweitzer, "Clique Number of XOR-Powers of Kneser Graphs", arXiv:2510.01509v1,
    https://arxiv.org/abs/2510.01509, DOI: https://doi.org/10.37236/14969. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,12 +22,12 @@ import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic.Positivity
 
 /-!
-# Order of Magnitude of `c(k)` for Binary XOR-Powers of Kneser Graphs (`arXiv:2510.01509v2`)
+# Order of Magnitude of `c(k)` for Binary XOR-Powers of Kneser Graphs (`arXiv:2510.01509v1`)
 
 Formalizes the degree dichotomy lemma (`\label{gyenge}`), the greedy peeling upper bound for
 `f_2(n, k)` (`\label{sec_upper}`), the excess constants `c(k)` and `c_∞(k)`, the main asymptotic
 bounds (`\label{maintheorem}`, `\label{eq12}`, `\label{eq122}`), and the exact asymptotic clique
-conjecture (`\label{conj_exact}`) from Füredi, Imolay, and Schweitzer (`arXiv:2510.01509v2`), under
+conjecture (`\label{conj_exact}`) from Füredi, Imolay, and Schweitzer (`arXiv:2510.01509v1`), under
 standard Lean axioms.
 
 ## Main declarations

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iosif Petrakis, "Coinductive
-   well-foundedness", arXiv:2506.16433 (v1), https://arxiv.org/abs/2506.16433v1. Original paper
+   well-foundedness", arXiv:2506.16433 (v2), https://arxiv.org/abs/2506.16433v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2506_16433.BishopSetsAndNat
 This module formalizes the end of Section 2 (`Constructive_LNP2.tex:1287-1298`), Section 3
 (`\label{sec: PWF}`, `Constructive_LNP2.tex:1316-1416`), and Section 4 (`\label{sec: cs}`,
 `Constructive_LNP2.tex:1427-1496`) of Iosif Petrakis, *Coinductive well-foundedness*
-(`arXiv:2506.16433v1`), under standard Lean axioms.
+(`arXiv:2506.16433v2`), under standard Lean axioms.
 
 ## Main declarations
 

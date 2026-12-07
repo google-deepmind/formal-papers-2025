@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sudip Halder, Jaume de Haro, Supriya Pan,
    Tapan Saha, Subenoy Chakraborty, "Matter Creation Cosmologies and Accelerated Expansion",
-   arXiv:2502.03256 (v1), https://arxiv.org/abs/2502.03256v1, DOI:
+   arXiv:2502.03256 (v2), https://arxiv.org/abs/2502.03256v2, DOI:
    https://doi.org/10.1007/s10714-025-03499-7. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import PaperLib.Analysis.ODE.LyapunovComparison
 
 Formalization of Appendix A (`\label{sec-appendix}`, Eqs. (`\ref{DS-13}`), (`\ref{RG-DS-13}`))
 and Table 9 (`\label{tab:gen-3}`, `M₀`–`M₆`) of Halder, de Haro, Pan, Saha, and Chakraborty
-(*Matter Creation Cosmologies and Accelerated Expansion*, `arXiv:2502.03256v1`, `Main_Rev.tex`
+(*Matter Creation Cosmologies and Accelerated Expansion*, `arXiv:2502.03256v2`, `Main_Rev.tex`
 lines 1098–1116, 1189–1209). All results are proved under standard Lean axioms.
 
 ## Main declarations
@@ -40,7 +40,7 @@ lines 1098–1116, 1189–1209). All results are proved under standard Lean axio
 
 ## Source correspondence
 
-- `Main_Rev.tex` (`arXiv:2502.03256v1`):
+- `Main_Rev.tex` (`arXiv:2502.03256v2`):
   - Appendix A, Eqs. (`\ref{DS-13}`), (`\ref{RG-DS-13}`).
   - Table 9 (`\label{tab:gen-3}`, `M₀`–`M₆`).
 

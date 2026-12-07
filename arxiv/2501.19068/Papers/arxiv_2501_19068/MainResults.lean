@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vasily Buslov, "When a forest, narrowed to
    an atom of subset algebra, turns out to be a tree", arXiv:2501.19068,
-   https://arxiv.org/abs/2501.19068v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2501.19068v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,11 +20,11 @@ This module formalizes the boundary-elimination theorem preserving a forest tree
 of the atom-tree hypothesis, incoming-subtree detachment, the tree-partition reformulation, the
 predecessor-forest restriction theorem, and the specializations to unweighted digraphs and
 undirected graphs for Vasily Buslov, *"When a forest, narrowed to an atom of subset algebra, turns
-out to be a tree"* (`arXiv:2501.19068v1`), under standard Lean axioms.
+out to be a tree"* (`arXiv:2501.19068v3`), under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2501.19068v1`):
+- `main.tex` (`arXiv:2501.19068v3`):
   - Lines 1111--1230 (Section 7.3, Figure 8, Theorem 4, Remark 6):
     `incomingSubtreeUnion`, `thm4_exists_inBoundary_empty_preserving_tree`.
   - Lines 1234--1283 (Section 8.1, Theorem 5, Proposition 2, Theorem 5'):

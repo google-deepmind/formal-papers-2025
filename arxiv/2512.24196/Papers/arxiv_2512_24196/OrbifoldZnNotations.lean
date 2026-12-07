@@ -15,10 +15,10 @@ public import PaperLib.Combinatorics.SymmetricFunction.SkewSchur
 public import Papers.arxiv_2512_24196.MacMahonRatios
 
 /-!
-# Orbifold Topological Vertex Colorings and $\mathbb{Z}_n$ Notations (`arXiv:2512.24196v1`, §2.3)
+# Orbifold Topological Vertex Colorings and $\mathbb{Z}_n$ Notations (`arXiv:2512.24196v2`, §2.3)
 
 First part of Section 2.3 (lines 477–567) of Yijie Lin, *"On the 1-leg Donaldson-Thomas
-$\mathbb{Z}_2\times\mathbb{Z}_2$-vertex"* (`arXiv:2512.24196v1`), proved under standard Lean axioms
+$\mathbb{Z}_2\times\mathbb{Z}_2$-vertex"* (`arXiv:2512.24196v2`), proved under standard Lean axioms
 (with the finite-window transfer-matrix proof of Theorem 2.21 and the line-560 counterexample in
 `OrbifoldZnFormula.lean`):
 

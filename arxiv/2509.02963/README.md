@@ -1,18 +1,20 @@
 # Combinatorics Behind Discriminants of Polynomial Systems
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Combinatorics behind discriminants of polynomial systems*
 - **Author(s)**: Vladislav Pokidkin
 - **Copyright**: Copyright © 2026 Vladislav Pokidkin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.02963 (`arXiv:2509.02963v1`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2509.02963 (`arXiv:2509.02963v2`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This directory contains a complete, `sorry`-free Lean 4 formalization under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) of all definitions, lemmas, propositions, theorems, and corollaries in Sections 1–6 (plus the introductory definitions and Section 7 connections to polynomial system discriminants) of Vladislav Pokidkin, *Combinatorics behind discriminants of polynomial systems*, `arXiv:2509.02963v1` (`260213.tex`, revision dated `2026-02-14`).
+This directory contains a complete, `sorry`-free Lean 4 formalization under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) of all definitions, lemmas, propositions, theorems, and corollaries in Sections 1–6 (plus the introductory definitions and Section 7 connections to polynomial system discriminants) of Vladislav Pokidkin, *Combinatorics behind discriminants of polynomial systems*, `arXiv:2509.02963v2` (`260213.tex`, revision dated `2026-02-14`).
 
 All paper-specific declarations are isolated inside `namespace Papers.arxiv_2509_02963` and built directly on canonical shared polymatroid, matroid, greedoid/antimatroid, and lattice carriers from `Mathlib` and `PaperLib`:
 - `PaperLib.Combinatorics.Polymatroid.Basic`, `Geometry`, `MatroidMinor`
@@ -26,33 +28,33 @@ Five minor statement refinements across six lemmas in `260213.tex` (`Lemma 1.17`
 
 ## Formalization Notes
 
-All citations below refer to Vladislav Pokidkin, *Combinatorics behind discriminants of polynomial systems*, `arXiv:2509.02963v1`, compiled source `260213.tex` (revision dated `2026-02-14`). Each counterexample below is constructed on a concrete finite-dimensional vector-subspace polymatroid `Polymatroid.ofSubspaces` satisfying all standing hypotheses of the paper, and every downstream result in the paper holds unconditionally without modification.
+All citations below refer to Vladislav Pokidkin, *Combinatorics behind discriminants of polynomial systems*, `arXiv:2509.02963v2`, compiled source `260213.tex` (revision dated `2026-02-14`). Each counterexample below is constructed on a concrete finite-dimensional vector-subspace polymatroid `Polymatroid.ofSubspaces` satisfying all standing hypotheses of the paper, and every downstream result in the paper holds unconditionally without modification.
 
-1. **Lemma 1.17 (`260213.tex:415-418`, `arXiv:2509.02963v1`) — Existence of a nonempty BK-subset inside a basis**
+1. **Lemma 1.17 (`260213.tex:415-418`, `arXiv:2509.02963v2`) — Existence of a nonempty BK-subset inside a basis**
    - **Source statement**: In a dependent polymatroid, every basis of the induced matroid contains a non-trivial (nonempty) BK-set.
    - **Clarification**: When all circuits of the induced matroid consist solely of loops ($f(\{e\}) = 0$, so $M(P)$ has no nonloop dependent sets), the unique maximal BK-subset of a basis $B$ can be empty. For example, on $E = \{0, 1\}$ with $L_0 = \{0\} \subset \mathbb{Q}^2$ and $L_1 = \mathbb{Q}^2$, $P$ is dependent ($\delta(\{0\}) = -1$), $B = \{1\}$ is the unique basis of $M(P)$ (with $\delta(\{1\}) = 1 \ne 0$), and the only BK-subset of $B$ is $\emptyset$.
    - **Counterexample**: `Papers.arxiv_2509_02963.lemma_1_17_counterexample` (`Papers/arxiv_2509_02963/BKSet.lean`).
    - **Repaired theorems**: `Papers.arxiv_2509_02963.exists_nonempty_isBKSet_subset_of_isBase` and `Papers.arxiv_2509_02963.exists_nonempty_isBKSet_subset_of_isBase_of_forall_rk_pos` (along with unconditional uniqueness of the maximal BK-subset in `Papers.arxiv_2509_02963.existsUnique_maximal_isBKSet_subset_of_isBase`), establishing the conclusion whenever $P$ has no loops (all singletons have positive rank) or more generally whenever $P$ remains dependent after deleting its loops.
 
-2. **Lemma 2.1 (`260213.tex:442-445`, `arXiv:2509.02963v1`) — Right-hand side index in defect inequality for union with a circuit**
+2. **Lemma 2.1 (`260213.tex:442-445`, `arXiv:2509.02963v2`) — Right-hand side index in defect inequality for union with a circuit**
    - **Source statement**: For a subset $I$ and a circuit $C \not\subseteq I$ of the induced matroid, $\delta(I \cup C) < \delta(C)$.
    - **Clarification**: As confirmed by the proof immediately following (`260213.tex:447-456`), the right-hand side is $\delta(I)$ rather than $\delta(C)$. On $E = \{0, 1, 2\}$ with $L_0 = L_1 = \mathrm{span}(e_0)$ and $L_2 = \mathbb{Q}^3$ in $\mathbb{Q}^3$, $I = \{2\}$ has $\delta(I) = 2$ and $C = \{0, 1\}$ is a circuit with $\delta(C) = -1$, while $\delta(I \cup C) = \delta(\{0, 1, 2\}) = 0 \not< -1 = \delta(C)$ and $0 < 2 = \delta(I)$.
    - **Counterexample**: `Papers.arxiv_2509_02963.lemma_2_1_counterexample` (`Papers/arxiv_2509_02963/CyclesAndRanks.lean`).
    - **Repaired theorem**: `Papers.arxiv_2509_02963.defect_union_isCircuit_lt`, establishing `P.defect (I ∪ C) < P.defect I`.
 
-3. **Lemma 2.4 (`260213.tex:469-472`, `arXiv:2509.02963v1`) — Representation of cycles as unions of BK-sets**
+3. **Lemma 2.4 (`260213.tex:469-472`, `arXiv:2509.02963v2`) — Representation of cycles as unions of BK-sets**
    - **Source statement**: Every cycle (cyclic set) of the induced matroid can be represented as a union of BK-sets.
    - **Clarification**: Any BK-set $K$ is independent, so every element $e \in K$ satisfies $f(\{e\}) \ge 1$; consequently, no loop ($f(\{e\}) = 0$) can belong to any BK-set or union of BK-sets, even though a singleton loop $\{e\}$ is a circuit and hence cyclic in $M(P)$. On $E = \{0\}$ in $\mathbb{Q}^1$ (`Fin 1 → ℚ`) with $L_0 = \{0\}$, $I = \{0\}$ is cyclic in $M(P)$ yet is not a union of BK-sets of $P$.
    - **Counterexample**: `Papers.arxiv_2509_02963.lemma_2_4_counterexample` (`Papers/arxiv_2509_02963/CyclesAndRanks.lean`).
    - **Repaired theorems**: `Papers.arxiv_2509_02963.isCyclic_sUnion_isBKSet_iff` and `Papers.arxiv_2509_02963.exists_sUnion_isBKSet_of_isCyclic_of_forall_rk_pos`, proving that a cyclic set $I$ is a union of BK-sets if and only if $I$ contains no loops of $M(P)$ (i.e., $0 < P.\mathrm{rk}\;\{e\}$ for all $e \in I$).
 
-4. **Lemmas 4.2 and 4.7 (`260213.tex:757-760` and `260213.tex:816-819`, `arXiv:2509.02963v1`) — Defect under polymatroid contraction**
+4. **Lemmas 4.2 and 4.7 (`260213.tex:757-760` and `260213.tex:816-819`, `arXiv:2509.02963v2`) — Defect under polymatroid contraction**
    - **Source statements**: Lemma 4.2 states $\delta_K(I) = \delta(I)$ for contraction by a BK-set $K$; Lemma 4.7 states $\delta_F(I) = \delta(I) - \delta(F)$ for contraction by a cyclic flat $F$.
    - **Clarification**: By definition (`260213.tex:750-754` and `260213.tex:810-814`), the ground set of $P / S$ is $E \setminus S$ with rank function $f_S(I) = f(I \cup S) - f(S)$ for $I \subseteq E \setminus S$. Since $|I \cup S| = |I| + |S|$, one has $\delta_S(I) = f(I \cup S) - f(S) - |I| = \delta(I \cup S) - \delta(S)$ (or equivalently $\delta_S(J \setminus S) = \delta(J) - \delta(S)$ for $S \subseteq J \subseteq E$), rather than $\delta(I) - \delta(S)$. In particular, for a BK-set $K = \{0\}$ and $I = \{1\} \subseteq E \setminus K$ on $\mathbb{Q}^3$ with $L_0 = \mathrm{span}(e_0)$, $L_1 = \mathrm{span}(e_0, e_1)$, $L_2 = \mathrm{span}(e_1, e_2)$, we have $\delta_K(I) = 0 \ne 1 = \delta(I)$; similarly, for a cyclic flat $F = \{0, 1\}$ and $I = \{2\}$ with $L_0 = L_1 = \mathrm{span}(e_0)$ and $L_2 = \mathrm{span}(e_1)$, $\delta_F(I) = 0 \ne 1 = \delta(I) - \delta(F)$.
    - **Counterexamples**: `Papers.arxiv_2509_02963.lemma_4_2_counterexample` (`Papers/arxiv_2509_02963/BKSet.lean`) and `Papers.arxiv_2509_02963.lemma_4_7_counterexample` (`Papers/arxiv_2509_02963/CyclicFlatContraction.lean`).
    - **Repaired theorems**: `Papers.arxiv_2509_02963.IsBKSet.contract_defect_eq_defect_union`, `Papers.arxiv_2509_02963.IsBKSet.contract_defect_sdiff_eq_defect`, `Papers.arxiv_2509_02963.IsCyclicFlat.contract_defect_eq_defect_union`, and `Papers.arxiv_2509_02963.contract_defect_sdiff_eq`.
 
-5. **Lemma 4.8 (`260213.tex:821-827`, `arXiv:2509.02963v1`) — Contraction of a cyclic flat by a cyclic flat**
+5. **Lemma 4.8 (`260213.tex:821-827`, `arXiv:2509.02963v2`) — Contraction of a cyclic flat by a cyclic flat**
    - **Source statement**: The polymatroid contraction by a cyclic flat $F$ of a cyclic flat $Z$ is a cyclic flat.
    - **Clarification**: In $M(P) / F$ (ground set $E \setminus F$), $Z \setminus F$ is cyclic whenever $F \subseteq Z$ and is a cyclic flat whenever $F \subseteq Z$ (yielding the order isomorphism between cyclic flats of $P / F$ and cyclic flats of $P$ containing $F$). When $F \not\subseteq Z$, however, $Z \setminus F$ need not be closed in $M(P) / F$: in the graphic matroid $M(K_4)$ realized in $\mathbb{Q}^3$ with triangles $F = \{0, 1, 2\}$ and $Z = \{0, 3, 4\}$, both $F$ and $Z$ are cyclic flats of $M(K_4)$, whereas in $M(K_4) / F$ the remaining three edges $\{3, 4, 5\}$ are mutually parallel non-loops of rank $1$ (forming a single parallel class), so $Z \setminus F = \{3, 4\}$ has closure $\{3, 4, 5\} \ne Z \setminus F$ and is not flat. The cyclic flat of $P / F$ corresponding to $Z$ is instead $(Z \vee F) \setminus F = \mathrm{cl}_{M(P)}(Z \cup F) \setminus F$.
    - **Counterexample**: `Papers.arxiv_2509_02963.lemma_4_8_counterexample` (`Papers/arxiv_2509_02963/CyclicFlatContraction.lean`).

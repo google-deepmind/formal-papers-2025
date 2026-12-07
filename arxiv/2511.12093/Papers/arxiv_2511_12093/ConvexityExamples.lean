@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lóránt Nagy, Miklós Rásonyi, "On the
-   utility problem in a market where price impact is transient", arXiv:2511.12093 (v1),
-   https://arxiv.org/abs/2511.12093v1. Original paper copyright (c) 2026 the author(s), licensed
+   utility problem in a market where price impact is transient", arXiv:2511.12093 (v2),
+   https://arxiv.org/abs/2511.12093v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 Formalizes the counterexamples and structural remarks on convexity and indirect utility concavity
 from Section 2 of Lóránt Nagy and Miklós Rásonyi, *"On the utility problem in a market where
-price impact is transient"* (`arXiv:2511.12093v1`).
+price impact is transient"* (`arXiv:2511.12093v2`).
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ price impact is transient"* (`arXiv:2511.12093v1`).
 
 ## Source correspondence
 
-Corresponds to `impfin.tex` (`arXiv:2511.12093v1`), Section 2:
+Corresponds to `impfin.tex` (`arXiv:2511.12093v2`), Section 2:
 * `\label{notconvex}` (lines 284–329): `dominatedTerminalCash`, `coordMeasure`,
   `coordFiltration`, `exampleNotConvexMarket`, `strategyH`, `strategyG`,
   `not_convex_dominatedTerminalCash`.

@@ -29,23 +29,23 @@ import Mathlib.Tactic.Ring
 /-!
 # Preliminaries on Flat Origami, Markov Chain Mixing, Gibbs Fields, and Face Flips
 
-Formalizes the background theorems and structural lemmas in Section 2 (`\label{sec:background}`) of
+Formalizes the background theorems and structural lemmas in Section 2 of
 Hull, Michelen, and Yap (`arXiv:2502.04279`):
 
-- **Flat origami (`\label{subsec:origami}`)**: Kawasaki's theorem (`\label{thm:kawasaki}`),
-  Maekawa's theorem (`\label{thm:maekawa}`), the Big-Little-Big theorem (`\label{thm:blb}`),
+- **Flat origami (Section 2.1)**: Kawasaki's theorem (Theorem 3),
+  Maekawa's theorem (Theorem 4), the Big-Little-Big theorem (Theorem 5),
   face flips `OrigamiFlatFold.faceFlip`, flippable faces `OrigamiFlatFold.IsFlippableFace`, and
   the origami flip graph `OrigamiFlatFold.origamiFlipGraph`.
-- **Markov chain mixing (`\label{subsec:prob}`)**: spectral gap mixing bounds
-  (`\label{thm:mixing-via-spectral}`), two-measure Dirichlet form comparison
-  (`\label{lem:comparison}`), induced Markov chains (`\label{def:induced-chain}`), and the
-  Peres--Sousi hitting-time / mixing-time equivalence (`\label{thm:hitting-time}`).
-- **Uniformly random locally flat-foldable Gibbs measures (`\label{subsec:gibbs}`)**: finite
+- **Markov chain mixing (Section 2.2)**: spectral gap mixing bounds
+  (Theorem 9), two-measure Dirichlet form comparison
+  (Lemma 10), induced Markov chains (Definition 11), and the
+  Peres--Sousi hitting-time / mixing-time equivalence (Theorem 12).
+- **Uniformly random locally flat-foldable Gibbs measures (Section 2.3)**: finite
   crease-pattern Gibbs structures `FinCreasePattern` and the domain Markov (DLR) property
-  (`\label{lem:DLR}`, with explicit boundary shielding `boundaryEdges S ⊆ T`).
-- **The face-flip Markov chain (`\label{subsec:face-flip}`)**: reversibility and uniform
+  (Lemma 13, with explicit boundary shielding `boundaryEdges S ⊆ T`).
+- **The face-flip Markov chain (Section 2.4)**: reversibility and uniform
   stationarity of `OrigamiFlatFold.faceFlipMatrix` and `O(d log d)` mixing of the lazy random walk
-  on the `d`-dimensional hypercube (`\label{thm:hypercube-mixing}`).
+  on the `d`-dimensional hypercube (Theorem 15).
 
 ## Main declarations
 
@@ -67,22 +67,22 @@ Hull, Michelen, and Yap (`arXiv:2502.04279`):
 
 ## Source correspondence
 
-- `\label{thm:kawasaki}`: `kawasaki_iff`
-- `\label{thm:maekawa}`: `maekawa_sum_toInt`
-- `\label{thm:blb}`: `big_little_big`
-- `\label{thm:mixing-via-spectral}`: `mixingTime_spectral_bounds`
-- `\label{lem:comparison}`: `dirichlet_spectralGap_comparison`
-- `\label{def:induced-chain}`: `Matrix.inducedChain`
-- `\label{thm:hitting-time}`: `peres_sousi_hitting_mixing`
-- `\label{lem:DLR}`: `FinCreasePattern.dlr_domain_markov`
-- `\label{subsec:face-flip}` Lemma: `faceFlip_reversible_uniform`, `faceFlip_stationary_uniform`
-- `\label{thm:hypercube-mixing}`: `hypercube_lazy_walk_mixing`
+- Theorem 3: `kawasaki_iff`
+- Theorem 4: `maekawa_sum_toInt`
+- Theorem 5: `big_little_big`
+- Theorem 9: `mixingTime_spectral_bounds`
+- Lemma 10: `dirichlet_spectralGap_comparison`
+- Definition 11: `Matrix.inducedChain`
+- Theorem 12: `peres_sousi_hitting_mixing`
+- Lemma 13: `FinCreasePattern.dlr_domain_markov`
+- Lemma 14 (Section 2.4): `faceFlip_reversible_uniform`, `faceFlip_stationary_uniform`
+- Theorem 15: `hypercube_lazy_walk_mixing`
 
 ## Formalization notes
 
-- In `\label{thm:kawasaki}` (`main.tex:225`), the alternating sign is printed as `(-1)^n` rather
+- In Theorem 3 (`main.tex:225`), the alternating sign is printed as `(-1)^n` rather
   than `(-1)^i` (`kawasaki_printed_exponent_counterexample`); `kawasaki_iff` uses `(-1)^i`.
-- In `\label{lem:DLR}` (`main.tex:378-380`), the conditioning subset `T ⊆ E \ S` must contain the
+- In Lemma 13 (`main.tex:378-380`), the conditioning subset `T ⊆ E \ S` must contain the
   vertex-interaction boundary `boundaryEdges S` of `S` (`dlr_unshielded_stampGrid_counterexample`).
 -/
 
@@ -95,14 +95,14 @@ open scoped BigOperators
 
 /-! ### 2.1 Flat origami preliminaries -/
 
-/-- **Kawasaki's theorem** (`\label{thm:kawasaki}`): a single-vertex crease pattern with `2 * n`
+/-- **Kawasaki's theorem** (Theorem 3): a single-vertex crease pattern with `2 * n`
 consecutive sector angles `α` is locally flat-foldable if and only if its alternating angle sum
 `∑ i : Fin (2 * n), (-1 : ℤ) ^ (i : ℕ) • α i` vanishes. -/
 theorem kawasaki_iff {R : Type*} [AddCommGroup R] {n : ℕ} (hn : 0 < n) (α : Fin (2 * n) → R) :
     IsLocallyFlatFoldable hn α ↔ ∑ i : Fin (2 * n), (-1 : ℤ) ^ (i : ℕ) • α i = 0 :=
   isLocallyFlatFoldable_iff_satisfiesKawasaki hn α
 
-/-- **Kawasaki's theorem with geometric MV realization** (`\label{thm:kawasaki}`, `main.tex:225`):
+/-- **Kawasaki's theorem with geometric MV realization** (Theorem 3, `main.tex:225`):
 for any positive sector angle sequence `α`, local flat-foldability together with existence of a
 geometrically flat-foldable MV assignment `σ` (`IsFoldableFlatVertex hn α σ`) holds if and only if
 the alternating angle sum `∑ i : Fin (2 * n), (-1 : ℤ) ^ (i : ℕ) • α i` vanishes. -/
@@ -122,7 +122,7 @@ theorem kawasaki_exists_valid_mv_iff {R : Type*} [AddCommGroup R] [LinearOrder R
   obtain ⟨σ, hσ⟩ := hcnt
   exact ⟨σ, (Finset.mem_filter.mp hσ).2⟩
 
-/-- Counterexample to the literal `(-1)^n` exponent in `main.tex:225` (`\label{thm:kawasaki}`):
+/-- Counterexample to the literal `(-1)^n` exponent in `main.tex:225` (Theorem 3):
 the degree-6 equal-angle vertex `C_6` (`n = 3`, `α i = 60` degrees, summing to `360`) is locally
 flat-foldable with `∑ i, (-1)^i • α i = 0`, while `∑ i, (-1)^n • α i = -360 ≠ 0`. -/
 theorem kawasaki_printed_exponent_counterexample :
@@ -133,7 +133,7 @@ theorem kawasaki_printed_exponent_counterexample :
   refine ⟨fun _ ↦ by norm_num, by decide, ?_, by decide⟩
   rw [kawasaki_iff]; decide
 
-/-- **Maekawa's theorem** (`\label{thm:maekawa}`): every geometrically flat-foldable MV assignment
+/-- **Maekawa's theorem** (Theorem 4): every geometrically flat-foldable MV assignment
 `σ` on a positive Kawasaki single-vertex angle sequence `α` has crease-sign sum `±2`. -/
 theorem maekawa_sum_toInt {R : Type*} [AddCommGroup R] [LinearOrder R] [IsOrderedAddMonoid R]
     {n : ℕ} (hn : 0 < n) {α : Fin (2 * n) → R} {σ : MVAssignment (Fin (2 * n))}
@@ -143,7 +143,7 @@ theorem maekawa_sum_toInt {R : Type*} [AddCommGroup R] [LinearOrder R] [IsOrdere
   have hM := satisfiesMaekawa_of_isFoldableFlatVertex hn hpos hK hfold
   rwa [MVAssignment.satisfiesMaekawa_iff, MVAssignment.mvDiff_eq_sum_toInt] at hM
 
-/-- **Big-Little-Big theorem** (`\label{thm:blb}`): if sector `i` has angle strictly smaller than
+/-- **Big-Little-Big theorem** (Theorem 5): if sector `i` has angle strictly smaller than
 both adjacent sectors `i - 1` and `i + 1` around a flat-foldable vertex, then the two creases
 bounding sector `i` must receive opposite mountain-valley signs. -/
 theorem big_little_big {R : Type*} [AddCommGroup R] [LinearOrder R] [IsOrderedAddMonoid R]
@@ -157,7 +157,7 @@ theorem big_little_big {R : Type*} [AddCommGroup R] [LinearOrder R] [IsOrderedAd
 
 /-! ### 2.2 Markov chain spectral bounds, Dirichlet comparison, and Peres--Sousi -/
 
-/-- **Mixing time via spectral gap** (`\label{thm:mixing-via-spectral}`): for a finite,
+/-- **Mixing time via spectral gap** (Theorem 9): for a finite,
 irreducible, lazy (`1 / 2 ≤ P x x`), reversible Markov chain `(P, π)` and `0 < ε ≤ 1`,
 `(1 / γ - 1) * log (1 / (2 * ε)) ≤ t_mix(ε) ≤ (1 / γ) * log (1 / (ε * π_min))` where
 `γ = P.spectralGap`. -/
@@ -199,7 +199,7 @@ theorem mixingTime_spectral_bounds {S : Type*} [Fintype S] [DecidableEq S]
   · simpa only [one_div] using hlow
   · simpa only [one_div] using hup
 
-/-- **Dirichlet form spectral gap comparison** (`\label{lem:comparison}`): if `P` and `Q` are
+/-- **Dirichlet form spectral gap comparison** (Lemma 10): if `P` and `Q` are
 reversible Markov chains on `S` with strictly positive stationary distributions `πP`, `πQ` and
 `Q.dirichletEnergy πQ f ≤ α * P.dirichletEnergy πP f` for all `f` (`0 ≤ α`), then
 `Q.spectralGap ≤ (max_x πP x / πQ x) * α * P.spectralGap`. -/
@@ -215,7 +215,7 @@ theorem dirichlet_spectralGap_comparison {S : Type*} [Fintype S] [DecidableEq S]
   Matrix.spectralGap_le_sup'_div_mul_of_dirichletEnergy_le hα hP hPrev hπP_prob hπP
     hQ hQrev hπQ_prob hπQ hdir
 
-/-- **Peres--Sousi hitting-time / mixing-time equivalence** (`\label{thm:hitting-time}`): for any
+/-- **Peres--Sousi hitting-time / mixing-time equivalence** (Theorem 12): for any
 `α ∈ (0, 1 / 2)`, there exists `C > 0` depending only on `α` such that every finite irreducible
 lazy reversible Markov chain has finite `maxHittingTime` and satisfies
 `(1 / C) * (maxHittingTime P hP π α).toReal ≤ P.mixingTime π (1 / 4)` and
@@ -231,7 +231,7 @@ theorem peres_sousi_hitting_mixing.{u} {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1
         C * (PaperLib.Probability.MarkovChain.maxHittingTime P hP π α).toReal :=
   PaperLib.Probability.MarkovChain.hittingTime_mixingTime_equiv.{u} hα0 hα1
 
-/-! ### 2.3 Gibbs measure and domain Markov property (`\label{lem:DLR}`) -/
+/-! ### 2.3 Gibbs measure and domain Markov property (Lemma 13) -/
 
 /-- A finite crease pattern with edge set `E`, vertex set `V`, incident edge sets `incEdges v`,
 and local flat-foldability predicates `localValid v` depending only on the edges in `incEdges v`. -/
@@ -318,7 +318,7 @@ private lemma validCountOn_def (C : FinCreasePattern E V) (A : Finset E)
         (Classical.decPred _) Finset.univ).card :=
   rfl
 
-/-- **Domain Markov (DLR) property** (`\label{lem:DLR}`): for a uniformly random locally valid MV
+/-- **Domain Markov (DLR) property** (Lemma 13): for a uniformly random locally valid MV
 assignment `σ` on a finite crease pattern `C`, if `S ⊆ E` and `T ⊆ E \ S` contains the interaction
 boundary `C.boundaryEdges S`, then conditioning on `σ|_T = τ_T` gives the same conditional
 distribution for `σ|_S` as conditioning only on `σ|_{T ∩ N(S)} = τ_T|_{T ∩ N(S)}`. -/
@@ -481,7 +481,7 @@ theorem dlr_domain_markov [Fintype V] (C : FinCreasePattern E V) {S T : Finset E
   rw [hv_ST, hv_T, hv_Ein, hv_TN, div_eq_div_iff hT_ne hTN_ne]
   exact_mod_cast hcard
 
-/-- **Domain Markov (DLR) property in terms of `uniformDist`** (`\label{lem:DLR}`): under the
+/-- **Domain Markov (DLR) property in terms of `uniformDist`** (Lemma 13): under the
 uniform probability distribution `π = uniformDist (Subtype C.IsLocallyValid)`, conditioning on
 `σ|_T = τT` gives the same conditional probability for `σ|_S = τS|_S` as conditioning only on
 `σ|_{T ∩ N(S)} = τT|_{T ∩ N(S)}`. -/
@@ -578,7 +578,7 @@ lemma isLocallyValid_stampFinCreasePattern {m n : ℕ} (σ : MVAssignment (Stamp
   exact ⟨fun h r c ↦ h (r, c), fun h ⟨r, c⟩ ↦ h r c⟩
 
 /-- Counterexample on the `2 × 3` square grid `S_{2,3}` showing that `boundaryEdges S ⊆ T` is
-necessary in `\label{lem:DLR}` (`main.tex:378-380`): taking `S` to be the three outer creases at
+necessary in Lemma 13 (`main.tex:378-380`): taking `S` to be the three outer creases at
 vertex `(0, 0)` and `T` to be the three outer creases at `(0, 1)` (leaving the shared crease
 `horiz 0 1` outside `S ∪ T`), we have `Disjoint S T`, `T ∩ edgeNeighborhood S = ∅`, and
 `0 < validCountOn T τT`, yet conditioning on `σ|_T = τT` gives conditional probability `0` whereas
@@ -623,7 +623,7 @@ theorem dlr_unshielded_stampGrid_counterexample :
 
 /-! ### 2.4 Face-flip Markov chain and hypercube mixing -/
 
-/-- **Reversibility of the face-flip Markov chain** (`\label{subsec:face-flip}`): for any finite
+/-- **Reversibility of the face-flip Markov chain** (Lemma 14, Section 2.4): for any finite
 crease pattern, `faceFlipMatrix P boundary` satisfies detailed balance with respect to the
 uniform distribution over all locally valid MV assignments. -/
 theorem faceFlip_reversible_uniform {E F : Type*} [Fintype E] [DecidableEq E] [Fintype F]
@@ -631,7 +631,7 @@ theorem faceFlip_reversible_uniform {E F : Type*} [Fintype E] [DecidableEq E] [F
     IsReversibleMeasure (faceFlipMatrix P boundary) (uniformDist (Subtype P)) :=
   isReversibleMeasure_faceFlipMatrix_uniformDist P boundary
 
-/-- **Uniform stationarity of the face-flip Markov chain** (`\label{subsec:face-flip}`): for any
+/-- **Uniform stationarity of the face-flip Markov chain** (Lemma 14, Section 2.4): for any
 finite crease pattern with at least one face, `uniformDist (Subtype P)` is stationary for
 `faceFlipMatrix P boundary`. -/
 theorem faceFlip_stationary_uniform {E F : Type*} [Fintype E] [DecidableEq E] [Fintype F]
@@ -640,7 +640,7 @@ theorem faceFlip_stationary_uniform {E F : Type*} [Fintype E] [DecidableEq E] [F
   isStationaryMeasure_faceFlipMatrix_uniformDist P boundary
 
 /-- **Mixing time of the lazy random walk on the `d`-dimensional hypercube**
-(`\label{thm:hypercube-mixing}`): for `2 ≤ d`, the lazy simple random walk on `{0, 1}^d` mixes to
+(Theorem 15): for `2 ≤ d`, the lazy simple random walk on `{0, 1}^d` mixes to
 total-variation distance `1 / 4` in at most `5 * d * Real.log d` steps (`O(d log d)`). -/
 theorem hypercube_lazy_walk_mixing {d : ℕ} (hd : 2 ≤ d) :
     ((coordFlipLazyMatrix d d).mixingTime (uniformDist (Fin d → Bool)) (1 / 4) : ℝ) ≤

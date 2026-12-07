@@ -34,9 +34,13 @@ import Papers.toc_v021a010.OuterPCP
 This module assembles the complete main reduction of Khot–Minzer–Safra (Theory of Computing 2025,
 `toc-v021a010`):
 
-* **Section 4.1 & Theorem 1.8** (`main_theorem_1_8`): Assuming Hypothesis 2.5 (`MainHypothesis`),
-  for every integer `j ≥ 1` and every `δ ∈ (0, 1 / 2]`, there exists `ℓ₀` such that for all
-  `ℓ ≥ ℓ₀`, `GapTransitiveTwoToTwo (2 ^ ℓ) j δ` is NP-hard.
+* **Section 4.1 & Theorem 1.8** (`main_theorem_1_8_reduction`, `main_theorem_1_8`): Assuming
+  Hypothesis 2.5 (`MainHypothesis`), for every `s* ∈ (1 / 2, 1)`, integer `j ≥ 1`, and
+  `δ ∈ (0, 1 / 2]`, there exists `ℓ₀` such that for all `ℓ ≥ ℓ₀` and all sufficiently small
+  `ε > 0`, `GapRegularThreeLin 5 (1 - ε) s*` reduces in polynomial time to
+  `GapTransitiveTwoToTwo (2 ^ ℓ) j δ` (`main_theorem_1_8_reduction`); combining with Theorem 3.1
+  (`regularThreeLin_npHard`) yields NP-hardness of `GapTransitiveTwoToTwo (2 ^ ℓ) j δ`
+  (`main_theorem_1_8`).
 * **Corollary 1.9** (`corollary_1_9_conjecture_1_6`, `corollary_1_9_gapIS`,
   `corollary_1_9_vertexCover`, `corollary_1_9_vertexCoverFraction`): Assuming `MainHypothesis`,
   Conjecture 1.6 (`TransitiveTwoToTwoConjecture`) holds, `GapIS (1 - 1 / √2 - ε) ε` is NP-hard,
@@ -49,7 +53,8 @@ This module assembles the complete main reduction of Khot–Minzer–Safra (Theo
 
 ## Main results
 
-* `Papers.«toc-v021a010».main_theorem_1_8` (Theorem 1.8).
+* `Papers.«toc-v021a010».main_theorem_1_8_reduction` (Theorem 1.8, polynomial-time reduction).
+* `Papers.«toc-v021a010».main_theorem_1_8` (Theorem 1.8, NP-hardness consequence via Theorem 3.1).
 * `Papers.«toc-v021a010».corollary_1_9_conjecture_1_6`,
   `Papers.«toc-v021a010».corollary_1_9_gapIS`,
   `Papers.«toc-v021a010».corollary_1_9_vertexCover`,
@@ -122,16 +127,19 @@ private theorem param_covQ_bound {T M : ℕ} (hM : 1 ≤ M) (hT : M ^ 2 ≤ T) :
   exact one_div_le_one_div_of_le hMpos hM2
 
 /-- **Theorem 1.8 (Main Reduction Theorem)**: Assuming the Grassmann Hypothesis (`MainHypothesis`,
-Hypothesis 2.5), for every integer `j ≥ 1` and every `δ ∈ (0, 1 / 2]`, there exists `ℓ₀` such that
-for every `ℓ ≥ ℓ₀`, `GapTransitiveTwoToTwo (2 ^ ℓ) j δ` is NP-hard. -/
-theorem main_theorem_1_8 (hMain : MainHypothesis) {j : ℕ} (hj : 1 ≤ j)
-    {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1 / 2) :
-    ∃ ℓ₀ : ℕ, ∀ ℓ ≥ ℓ₀,
-      PromiseProblem.NPHard (Cslib.PCP.Encoded.Graph.encoding encConstraintTable)
+Hypothesis 2.5), for every `s* ∈ (1 / 2, 1)`, every integer `j ≥ 1`, and every `δ ∈ (0, 1 / 2]`,
+there exists `ℓ₀` such that for every `ℓ ≥ ℓ₀`, there exists `ε₀ > 0` such that for every
+`ε ∈ (0, ε₀]`, `GapRegularThreeLin 5 (1 - ε) s*` reduces in polynomial time to
+`GapTransitiveTwoToTwo (2 ^ ℓ) j δ`. -/
+theorem main_theorem_1_8_reduction (hMain : MainHypothesis)
+    {s_star : ℝ} (_hs_half : (1 : ℝ) / 2 < s_star) (hs_lt1 : s_star < 1)
+    {j : ℕ} (hj : 1 ≤ j) {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1 / 2) :
+    ∃ ℓ₀ : ℕ, ∀ ℓ ≥ ℓ₀, ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ →
+      PromiseProblem.PolyTimeReducible (encCSP encBool encNat)
+        (Cslib.PCP.Encoded.Graph.encoding encConstraintTable)
+        (GapRegularThreeLin 5 (1 - ε) s_star)
         (GapTransitiveTwoToTwo (2 ^ ℓ) j δ) := by
-  -- Step 1: Obtain `5`-regular 3-Lin hardness (Theorem 3.1) and the side-condition Grassmann
-  -- hypothesis at `(j, δ / 2)` (Claim C.1 / §C.1).
-  obtain ⟨s_star, hs_half, hs_lt1, h3lin_hard⟩ := regularThreeLin_npHard
+  -- Step 1: Obtain the side-condition Grassmann hypothesis at `(j, δ / 2)` (Claim C.1 / §C.1).
   have hSC_all := mainHypothesis_implies_sideConditionHypothesis hMain
   obtain ⟨q, C, α, hC0, hC1, hα, ℓ₀_sc, hℓ_sc⟩ := hSC_all j hj (δ / 2) (by positivity)
   -- Choose `ℓ₀` so `ℓ ≥ ℓ₀` guarantees `ℓ ≥ ℓ₀_sc`, `q ≤ ℓ`, `j ≤ 2^ℓ`, and the Blinovsky bound
@@ -296,24 +304,25 @@ theorem main_theorem_1_8 (hMain : MainHypothesis) {j : ℕ} (hj : 1 ≤ j)
     calc Real.exp (-x) ≤ 1 / (1 + x) := exp_neg_le_inv_one_add hx_nn
       _ < 1 / (1 / target) := one_div_lt_one_div_of_lt (by positivity) (by linarith)
       _ = target := one_div_one_div target
-  -- Step 4: Set `N₀ = max 1 (450 * k^2)` and `ε = min (δ / (2 * k)) ((1 - s_star) / 2)`.
+  -- Step 4: Set `N₀ = max 1 (450 * k^2)` and `ε₀ = min (δ / (2 * k)) ((1 - s_star) / 2)`.
   set N₀ : ℕ := max 1 (450 * k ^ 2)
   have hN₀1 : 1 ≤ N₀ := le_max_left _ _
   have hN₀_ge : 450 * k ^ 2 ≤ N₀ := le_max_right _ _
-  set ε : ℝ := min (δ / (2 * (k : ℝ))) ((1 - s_star) / 2)
+  set ε₀ : ℝ := min (δ / (2 * (k : ℝ))) ((1 - s_star) / 2)
   have hkpos_r : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.2 hk1
-  have hε0 : 0 < ε := lt_min (by positivity) (by linarith)
-  have hε_lt : ε < 1 - s_star := lt_of_le_of_lt (min_le_right _ _) (by linarith)
+  have hε₀0 : 0 < ε₀ := lt_min (by positivity) (by linarith)
+  refine ⟨ε₀, hε₀0, fun ε hε0 hε_le => ?_⟩
+  have hε_lt : ε < 1 - s_star :=
+    lt_of_le_of_lt (hε_le.trans (min_le_right _ _)) (by linarith)
   have h2kε : 2 * (k : ℝ) * ε ≤ δ := by
-    have h1 : ε ≤ δ / (2 * (k : ℝ)) := min_le_left _ _
+    have h1 : ε ≤ δ / (2 * (k : ℝ)) := hε_le.trans (min_le_left _ _)
     have h2 := mul_le_mul_of_nonneg_left h1 (by positivity : (0 : ℝ) ≤ 2 * (k : ℝ))
     have hsimp : 2 * (k : ℝ) * (δ / (2 * (k : ℝ))) = δ := by field_simp [hkpos_r.ne']
     linarith
-  -- Step 5: Compose `regularThreeLin_npHard` with `F ↦ mainReductionGraph k ℓ (disjointCSP N₀ F)`.
-  refine (h3lin_hard ε hε0 hε_lt).trans
-    ⟨fun F => mainReductionGraph k ℓ (disjointCSP N₀ F),
-      (computableInPolyTime_mainReductionGraph k ℓ).comp (computableInPolyTime_disjointCSP N₀),
-      fun F hF => ?_, fun F hF => ?_⟩
+  -- Step 5: Polynomial-time reduction `F ↦ mainReductionGraph k ℓ (disjointCSP N₀ F)`.
+  refine ⟨fun F => mainReductionGraph k ℓ (disjointCSP N₀ F),
+    (computableInPolyTime_mainReductionGraph k ℓ).comp (computableInPolyTime_disjointCSP N₀),
+    fun F hF => ?_, fun F hF => ?_⟩
   · -- YES case (completeness, §4.3)
     rw [mem_yes_GapRegularThreeLin] at hF
     obtain ⟨hne, hreg, hval⟩ := hF
@@ -354,6 +363,24 @@ theorem main_theorem_1_8 (hMain : MainHypothesis) {j : ℕ} (hj : 1 ≤ j)
     have hhigh := smoothAdviceGame_pow_value_le hne' hreg'.1 hβ0 hβ1 hs_lt1.le q k hval'
     have hcontra : target < target := lt_of_le_of_lt (hlow.trans hhigh) hexp_lt
     exact lt_irrefl _ hcontra
+
+/-- **Theorem 1.8 (NP-Hardness Consequence)**: Combining `main_theorem_1_8_reduction` with
+Theorem 3.1 (`regularThreeLin_npHard`), assuming `MainHypothesis`, for every integer `j ≥ 1` and
+every `δ ∈ (0, 1 / 2]`, there exists `ℓ₀` such that for every `ℓ ≥ ℓ₀`,
+`GapTransitiveTwoToTwo (2 ^ ℓ) j δ` is NP-hard. -/
+theorem main_theorem_1_8 (hMain : MainHypothesis) {j : ℕ} (hj : 1 ≤ j)
+    {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1 / 2) :
+    ∃ ℓ₀ : ℕ, ∀ ℓ ≥ ℓ₀,
+      PromiseProblem.NPHard (Cslib.PCP.Encoded.Graph.encoding encConstraintTable)
+        (GapTransitiveTwoToTwo (2 ^ ℓ) j δ) := by
+  obtain ⟨s_star, hs_half, hs_lt1, h3lin_hard⟩ := regularThreeLin_npHard
+  obtain ⟨ℓ₀, hℓ₀⟩ := main_theorem_1_8_reduction hMain hs_half hs_lt1 hj hδ0 hδ1
+  refine ⟨ℓ₀, fun ℓ hℓ => ?_⟩
+  obtain ⟨ε₀, hε₀, hred⟩ := hℓ₀ ℓ hℓ
+  set ε : ℝ := min ε₀ ((1 - s_star) / 2)
+  have hε0 : 0 < ε := lt_min hε₀ (by linarith)
+  have hε_lt : ε < 1 - s_star := lt_of_le_of_lt (min_le_right _ _) (by linarith)
+  exact (h3lin_hard ε hε0 hε_lt).trans (hred ε hε0 (min_le_left _ _))
 
 /-! ### Corollary 1.9: Conjecture 1.6, Independent Set, and Vertex Cover Hardness -/
 

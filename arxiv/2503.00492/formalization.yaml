@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2503.00492"
     source_category: "arxiv"
     arxiv: "2503.00492"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     submitted_date: "2025-10-05"
     updated_date: "2025-10-07"
     venue: "arXiv stat.ME (2025)"

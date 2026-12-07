@@ -1,6 +1,8 @@
-# Formalization of arXiv:2506.11609v1 — *Intersections of Sylow $2$-subgroups in symmetric groups*
+# Formalization of arXiv:2506.11609v2 — *Intersections of Sylow $2$-subgroups in symmetric groups*
 
-- **Paper**: Sean Eberhard, *Intersections of Sylow $2$-subgroups in symmetric groups* ([arXiv:2506.11609v1](https://arxiv.org/abs/2506.11609), DOI: [10.1515/jgth-2025-0094](https://doi.org/10.1515/jgth-2025-0094))
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+- **Paper**: Sean Eberhard, *Intersections of Sylow $2$-subgroups in symmetric groups* ([arXiv:2506.11609v2](https://arxiv.org/abs/2506.11609), DOI: [10.1515/jgth-2025-0094](https://doi.org/10.1515/jgth-2025-0094))
 - **Source**: `main.tex`
 - **Root umbrella**: `Papers/arxiv_2506_11609.lean` (all paper declarations live strictly inside `namespace Papers.arxiv_2506_11609`)
 - **Reused `PaperLib` foundations**:
@@ -12,7 +14,7 @@
 - **Title**: *Intersections of Sylow 2-subgroups in symmetric groups*
 - **Author(s)**: Sean Eberhard
 - **Copyright**: Copyright © 2025 Sean Eberhard (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.11609 (`arXiv:2506.11609v1`); DOI: https://doi.org/10.1515/jgth-2025-0094; arXiv math.GR (2025)
+- **Source**: https://arxiv.org/abs/2506.11609 (`arXiv:2506.11609v2`); DOI: https://doi.org/10.1515/jgth-2025-0094; arXiv math.GR (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

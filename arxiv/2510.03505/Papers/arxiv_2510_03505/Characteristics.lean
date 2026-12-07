@@ -55,8 +55,8 @@ Corollary 3.1.
 ## Source correspondence
 
 * `Inverse_p_SW.tex`, `arXiv:2510.03505v1`:
-  `\label{subcriticalflow}` (L283–285), `\label{thp1}`–`\label{indepencyofintialdata}` (L301–353),
-  `\label{r1}` (L391–393), `\label{transcriticallflow}` (L407–409).
+  Equation (11) (L283–285), Equations (14)–(18) (L301–353), Remark 3.2 (L391–393),
+  Equation (23) (L407–409).
 -/
 
 public section

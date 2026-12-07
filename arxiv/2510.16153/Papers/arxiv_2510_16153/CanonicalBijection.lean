@@ -918,12 +918,12 @@ private lemma stipTie_of_col2_one {n : ℕ} (hn : 2 < n)
       have := heq ⟨2, hn⟩ hjgt; rw [h2_1, h2_2] at this; cases this)
 
 /-- Displayed $4 \times 6$ benchmark cut #1 satisfies `IsCanonicalGraham4`. -/
-theorem isCanonicalGraham4_paperExample4x6_1 : IsCanonicalGraham4 paperExample4x6_1 :=
+theorem isCanonicalGraham4_paperExample4x6_1 : IsCanonicalGraham4 paperExample4x6Cut1 :=
   ⟨isStipulatedGrahamMatrix_paperExample4x6_1.1, isStipulatedGrahamMatrix_paperExample4x6_1.2.1,
     stipCol_of_col0_strict (by omega) (by decide), stipTie_of_topLeft_one (by omega) (by decide)⟩
 
 /-- Displayed $4 \times 6$ benchmark cut #2 satisfies `IsCanonicalGraham4`. -/
-theorem isCanonicalGraham4_paperExample4x6_2 : IsCanonicalGraham4 paperExample4x6_2 :=
+theorem isCanonicalGraham4_paperExample4x6_2 : IsCanonicalGraham4 paperExample4x6Cut2 :=
   ⟨isStipulatedGrahamMatrix_paperExample4x6_2.1, isStipulatedGrahamMatrix_paperExample4x6_2.2.1,
     stipCol_of_col0_strict (by omega) (by decide), stipTie_of_topLeft_one (by omega) (by decide)⟩
 
@@ -946,88 +946,88 @@ private lemma isCanonicalGraham4_flipH_4x6 {M : Matrix (Fin 4) (Fin 6) (Fin 2)}
 
 /-- Displayed $4 \times 6$ benchmark cut #3 fails `IsCanonicalGraham4` because its first unbalanced
 column (column $1$) has $1$-majority. -/
-theorem not_isCanonicalGraham4_paperExample4x6_3 : ¬ IsCanonicalGraham4 paperExample4x6_3 :=
+theorem not_isCanonicalGraham4_paperExample4x6_3 : ¬ IsCanonicalGraham4 paperExample4x6Cut3 :=
   fun h ↦ not_stipCol_of_col1 (by omega) (by decide) (by decide) h.2.2.1
 
-/-- Horizontally reflecting `paperExample4x6_3` gives a canonical `v2` Graham matrix. -/
+/-- Horizontally reflecting `paperExample4x6Cut3` gives a canonical `v2` Graham matrix. -/
 theorem isCanonicalGraham4_flipH_paperExample4x6_3 :
-    IsCanonicalGraham4 (actMatrixIso (rectFlipHIso 4 6) paperExample4x6_3) :=
+    IsCanonicalGraham4 (actMatrixIso (rectFlipHIso 4 6) paperExample4x6Cut3) :=
   isCanonicalGraham4_flipH_4x6 isStipulatedGrahamMatrix_paperExample4x6_3.1
     (by decide) (by decide) (by decide) (by decide)
 
 /-- Displayed $4 \times 6$ benchmark cut #4 satisfies `IsCanonicalGraham4`. -/
-theorem isCanonicalGraham4_paperExample4x6_4 : IsCanonicalGraham4 paperExample4x6_4 :=
+theorem isCanonicalGraham4_paperExample4x6_4 : IsCanonicalGraham4 paperExample4x6Cut4 :=
   ⟨isStipulatedGrahamMatrix_paperExample4x6_4.1, isStipulatedGrahamMatrix_paperExample4x6_4.2.1,
     stipCol_of_col0_strict (by omega) (by decide), stipTie_of_topLeft_one (by omega) (by decide)⟩
 
 /-- Displayed $4 \times 6$ benchmark cut #5 satisfies `IsCanonicalGraham4`. -/
-theorem isCanonicalGraham4_paperExample4x6_5 : IsCanonicalGraham4 paperExample4x6_5 :=
+theorem isCanonicalGraham4_paperExample4x6_5 : IsCanonicalGraham4 paperExample4x6Cut5 :=
   ⟨isStipulatedGrahamMatrix_paperExample4x6_5.1, isStipulatedGrahamMatrix_paperExample4x6_5.2.1,
     stipCol_of_col0_strict (by omega) (by decide), stipTie_of_topLeft_one (by omega) (by decide)⟩
 
 /-- Displayed $4 \times 6$ benchmark cut #6 fails `IsCanonicalGraham4` because its first unbalanced
 column (column $1$) has $1$-majority. -/
-theorem not_isCanonicalGraham4_paperExample4x6_6 : ¬ IsCanonicalGraham4 paperExample4x6_6 :=
+theorem not_isCanonicalGraham4_paperExample4x6_6 : ¬ IsCanonicalGraham4 paperExample4x6Cut6 :=
   fun h ↦ not_stipCol_of_col1 (by omega) (by decide) (by decide) h.2.2.1
 
-/-- Horizontally reflecting `paperExample4x6_6` gives a canonical `v2` Graham matrix. -/
+/-- Horizontally reflecting `paperExample4x6Cut6` gives a canonical `v2` Graham matrix. -/
 theorem isCanonicalGraham4_flipH_paperExample4x6_6 :
-    IsCanonicalGraham4 (actMatrixIso (rectFlipHIso 4 6) paperExample4x6_6) :=
+    IsCanonicalGraham4 (actMatrixIso (rectFlipHIso 4 6) paperExample4x6Cut6) :=
   isCanonicalGraham4_flipH_4x6 isStipulatedGrahamMatrix_paperExample4x6_6.1
     (by decide) (by decide) (by decide) (by decide)
 
 /-- Displayed $4 \times 6$ benchmark cut #7 satisfies `IsCanonicalGraham4`. -/
-theorem isCanonicalGraham4_paperExample4x6_7 : IsCanonicalGraham4 paperExample4x6_7 :=
+theorem isCanonicalGraham4_paperExample4x6_7 : IsCanonicalGraham4 paperExample4x6Cut7 :=
   ⟨isStipulatedGrahamMatrix_paperExample4x6_7.1, isStipulatedGrahamMatrix_paperExample4x6_7.2.1,
     stipCol_of_col0_strict (by omega) (by decide), stipTie_of_topLeft_one (by omega) (by decide)⟩
 
 /-- Displayed $4 \times 6$ benchmark cut #8 fails `IsCanonicalGraham4` because its first unbalanced
 column (column $1$) has $1$-majority. -/
-theorem not_isCanonicalGraham4_paperExample4x6_8 : ¬ IsCanonicalGraham4 paperExample4x6_8 :=
+theorem not_isCanonicalGraham4_paperExample4x6_8 : ¬ IsCanonicalGraham4 paperExample4x6Cut8 :=
   fun h ↦ not_stipCol_of_col1 (by omega) (by decide) (by decide) h.2.2.1
 
-/-- Horizontally reflecting `paperExample4x6_8` gives a canonical `v2` Graham matrix. -/
+/-- Horizontally reflecting `paperExample4x6Cut8` gives a canonical `v2` Graham matrix. -/
 theorem isCanonicalGraham4_flipH_paperExample4x6_8 :
-    IsCanonicalGraham4 (actMatrixIso (rectFlipHIso 4 6) paperExample4x6_8) :=
+    IsCanonicalGraham4 (actMatrixIso (rectFlipHIso 4 6) paperExample4x6Cut8) :=
   isCanonicalGraham4_flipH_4x6 isStipulatedGrahamMatrix_paperExample4x6_8.1
     (by decide) (by decide) (by decide) (by decide)
 
 /-- Displayed $4 \times 6$ benchmark cut #9 satisfies `IsCanonicalGraham4`. -/
-theorem isCanonicalGraham4_paperExample4x6_9 : IsCanonicalGraham4 paperExample4x6_9 :=
+theorem isCanonicalGraham4_paperExample4x6_9 : IsCanonicalGraham4 paperExample4x6Cut9 :=
   ⟨isStipulatedGrahamMatrix_paperExample4x6_9.1, isStipulatedGrahamMatrix_paperExample4x6_9.2.1,
     stipCol_of_col0_strict (by omega) (by decide), stipTie_of_topLeft_one (by omega) (by decide)⟩
 
 /-- Displayed $4 \times 6$ benchmark cut #10 satisfies `IsCanonicalGraham4`. -/
-theorem isCanonicalGraham4_paperExample4x6_10 : IsCanonicalGraham4 paperExample4x6_10 :=
+theorem isCanonicalGraham4_paperExample4x6_10 : IsCanonicalGraham4 paperExample4x6Cut10 :=
   ⟨isStipulatedGrahamMatrix_paperExample4x6_10.1, isStipulatedGrahamMatrix_paperExample4x6_10.2.1,
     stipCol_of_col0_strict (by omega) (by decide),
     fun _ j _ ↦ Or.inr (by fin_cases j <;> decide)⟩
 
 /-- Displayed $4 \times 6$ benchmark cut #11 satisfies `IsCanonicalGraham4`. -/
-theorem isCanonicalGraham4_paperExample4x6_11 : IsCanonicalGraham4 paperExample4x6_11 :=
+theorem isCanonicalGraham4_paperExample4x6_11 : IsCanonicalGraham4 paperExample4x6Cut11 :=
   ⟨isStipulatedGrahamMatrix_paperExample4x6_11.1, isStipulatedGrahamMatrix_paperExample4x6_11.2.1,
     stipCol_of_col0_strict (by omega) (by decide),
     stipTie_of_col2_one (by omega) (by decide) (by decide) (by decide) (by decide)⟩
 
 /-- Displayed $4 \times 6$ benchmark cut #12 satisfies `IsCanonicalGraham4`. -/
-theorem isCanonicalGraham4_paperExample4x6_12 : IsCanonicalGraham4 paperExample4x6_12 :=
+theorem isCanonicalGraham4_paperExample4x6_12 : IsCanonicalGraham4 paperExample4x6Cut12 :=
   ⟨isStipulatedGrahamMatrix_paperExample4x6_12.1, isStipulatedGrahamMatrix_paperExample4x6_12.2.1,
     stipCol_of_col0_strict (by omega) (by decide),
     stipTie_of_col1_one (by omega) (by decide) (by decide) (by decide)⟩
 
-/-- `paperExample4x6_12` has balanced rows $0$ and $3$, while row $1$ has strictly more $1$'s
+/-- `paperExample4x6Cut12` has balanced rows $0$ and $3$, while row $1$ has strictly more $1$'s
 than $0$'s (violating a top-down literal reading of the prose row-majority rule), yet it is
 canonical (`IsCanonicalGraham4`) and corresponds to the valid accepting walk `![11, 12, 12]`. -/
 theorem paperExample4x6_12_violates_prose_row_maj :
-    #(Finset.univ.filter fun j : Fin 6 ↦ paperExample4x6_12 0 j = 0) =
-      #(Finset.univ.filter fun j : Fin 6 ↦ paperExample4x6_12 0 j = 1) ∧
-    #(Finset.univ.filter fun j : Fin 6 ↦ paperExample4x6_12 3 j = 0) =
-      #(Finset.univ.filter fun j : Fin 6 ↦ paperExample4x6_12 3 j = 1) ∧
-    #(Finset.univ.filter fun j : Fin 6 ↦ paperExample4x6_12 1 j = 0) <
-      #(Finset.univ.filter fun j : Fin 6 ↦ paperExample4x6_12 1 j = 1) ∧
-    IsCanonicalGraham4 paperExample4x6_12 ∧
+    #(Finset.univ.filter fun j : Fin 6 ↦ paperExample4x6Cut12 0 j = 0) =
+      #(Finset.univ.filter fun j : Fin 6 ↦ paperExample4x6Cut12 0 j = 1) ∧
+    #(Finset.univ.filter fun j : Fin 6 ↦ paperExample4x6Cut12 3 j = 0) =
+      #(Finset.univ.filter fun j : Fin 6 ↦ paperExample4x6Cut12 3 j = 1) ∧
+    #(Finset.univ.filter fun j : Fin 6 ↦ paperExample4x6Cut12 1 j = 0) <
+      #(Finset.univ.filter fun j : Fin 6 ↦ paperExample4x6Cut12 1 j = 1) ∧
+    IsCanonicalGraham4 paperExample4x6Cut12 ∧
     IsValidWalk15 5 ![11, 12, 12] ∧
-    matrixOfWalk15 5 ![11, 12, 12] = paperExample4x6_12 := by
+    matrixOfWalk15 5 ![11, 12, 12] = paperExample4x6Cut12 := by
   refine ⟨by decide, by decide, by decide, isCanonicalGraham4_paperExample4x6_12, ?_, ?_⟩
   · refine ⟨by simp, fun t ↦ by fin_cases t <;> decide, ?_⟩
     have hev : Even (5 + 1) := ⟨3, rfl⟩; simp [hev]

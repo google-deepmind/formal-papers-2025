@@ -197,7 +197,25 @@ private lemma sigma_vel_avg_cov_id (d : CartesianCell2D) (k : Fin 9) (hi : ℝ)
     gauss2x2_applyOn_const_mul, ← h1, ← h2]
   field_simp [hpos]; ring
 
-private lemma cwenoAwb3_vel_step (P : SphericalParams)
+private lemma cwenoAwb3_vel_step
+    (proj : (Fin 6 → ℝ) → (Fin 6 → ℝ) → (Fin 6 → ℝ) × (Fin 6 → ℝ))
+    (hdiv_proj : ∀ a b : Fin 6 → ℝ, IsDivFreeCoeffs3 (proj a b).1 (proj a b).2)
+    (Lproj : ℝ) (hLproj0 : 0 ≤ Lproj)
+    (hLproj : ∀ (u' v' u0 v0 : Fin 6 → ℝ), IsDivFreeCoeffs3 u0 v0 →
+      ∀ e0 e1 e2 : ℝ,
+        |u' 0 - u0 0| ≤ e0 → |v' 0 - v0 0| ≤ e0 →
+        |u' 1 - u0 1| ≤ e1 → |u' 2 - u0 2| ≤ e1 →
+        |v' 1 - v0 1| ≤ e1 → |v' 2 - v0 2| ≤ e1 →
+        |u' 3 - u0 3| ≤ e2 → |u' 4 - u0 4| ≤ e2 → |u' 5 - u0 5| ≤ e2 →
+        |v' 3 - v0 3| ≤ e2 → |v' 4 - v0 4| ≤ e2 → |v' 5 - v0 5| ≤ e2 →
+        let uR := (proj u' v').1
+        let vR := (proj u' v').2
+        (|uR 0 - u0 0| ≤ e0 ∧ |vR 0 - v0 0| ≤ e0) ∧
+        (|uR 1 - u0 1| ≤ Lproj * e1 ∧ |uR 2 - u0 2| ≤ Lproj * e1 ∧
+         |vR 1 - v0 1| ≤ Lproj * e1 ∧ |vR 2 - v0 2| ≤ Lproj * e1) ∧
+        (|uR 3 - u0 3| ≤ Lproj * e2 ∧ |uR 4 - u0 4| ≤ Lproj * e2 ∧ |uR 5 - u0 5| ≤ Lproj * e2 ∧
+         |vR 3 - v0 3| ≤ Lproj * e2 ∧ |vR 4 - v0 4| ≤ Lproj * e2 ∧ |vR 5 - v0 5| ≤ Lproj * e2))
+    (P : SphericalParams)
     (εWeno θi φi cθ cφ hi : ℝ) (hcθ : 0 < cθ) (hcφ : 0 < cφ) (_hεWeno : 0 < εWeno)
     (hhi : 0 < hi) (hσi : 0 < sigmaCoord φi) (u v : Fin 6 → ℝ) (hdiv : IsDivFreeCoeffs3 u v)
     (ε r : ℝ) (hr_eq : r = |ε|) (hr : 0 < r) (hr1 : r ≤ 1)
@@ -231,8 +249,8 @@ private lemma cwenoAwb3_vel_step (P : SphericalParams)
     let τv := wenoZTau (cwenoSmoothness2D d.θc d.φc d.dθ d.dφ σuφBar)
     let u' := cwenoCoeffs2D εWeno τu d.θc d.φc d.dθ d.dφ uθBar
     let v' := cwenoCoeffs2D εWeno τv d.θc d.φc d.dθ d.dφ σuφBar
-    let uR := (cwenoDivFreeCoeffs3 u' v').1
-    let vR := (cwenoDivFreeCoeffs3 u' v').2
+    let uR := (proj u' v').1
+    let vR := (proj u' v').2
     (∀ k : Fin 9, hσLo ≤ hσBar k) ∧
     (∀ K0v K1v K2v Kvv Kdv : ℝ,
       0 ≤ K0v → 0 ≤ K1v → 0 ≤ K2v → 0 ≤ Kvv → 0 ≤ Kdv →
@@ -261,11 +279,11 @@ private lemma cwenoAwb3_vel_step (P : SphericalParams)
       ∀ y : ℝ × ℝ, |y.1 - d.θc| ≤ 2 * d.dθ → |y.2 - d.φc| ≤ 2 * d.dφ →
         |localVelTheta3 (uR 0) (uR 1) (uR 2) (uR 3) (uR 4) (uR 5) d.θc d.φc d.dθ d.dφ y.1 y.2 -
             awbVelTheta3 ε (u 0) (u 1) (u 2) (u 3) (u 4) (u 5) θi φi cm.dθ cm.dφ y.1 y.2| ≤
-          (K0v + 4 * C0 * K1v + 12 * C0 ^ 2 * (2 * K2v)) * r ^ 3 ∧
+          (K0v + 4 * C0 * (Lproj * K1v) + 12 * C0 ^ 2 * (Lproj * K2v)) * r ^ 3 ∧
         |localSigmaVelPhi3 (vR 0) (vR 1) (uR 1) (vR 3) (uR 5) (uR 3)
             d.θc d.φc d.dθ d.dφ y.1 y.2 -
             awbSigmaVelPhi3 ε (v 0) (v 1) (u 1) (v 3) (u 5) (u 3) θi φi cm.dθ cm.dφ y.1 y.2| ≤
-          (K0v + 4 * C0 * K1v + 12 * C0 ^ 2 * (2 * K2v)) * r ^ 3) := by
+          (K0v + 4 * C0 * (Lproj * K1v) + 12 * C0 ^ 2 * (Lproj * K2v)) * r ^ 3) := by
   intro cLo C0 σMin Mu Mv Mdv Mη hσLo Bvel cm w0 avg9 hσBar σBar uθBar σuφBar
     τu τv u' v' uR vR
   have hε0 : ε ≠ 0 := by intro h0; subst h0; simp at hr_eq; linarith
@@ -478,12 +496,11 @@ private lemma cwenoAwb3_vel_step (P : SphericalParams)
   have hcw_v := hcw_vel d r c0v err_v hr hr1 hdθ1 hdφ1 hθLo hθHi hφLo hφHi
     hc0_bnd.2 (fun k ↦ (herr_vel k).2)
   rw [← hu_split] at hcw_u; rw [← hv_split] at hcw_v
-  have hproj := cwenoDivFreeCoeffs3_sub_le u' v' c0u c0v hdiv_sh (K0v * r ^ 3) (K1v * r ^ 2)
-    (K2v * r)
+  have hproj := hLproj u' v' c0u c0v hdiv_sh (K0v * r ^ 3) (K1v * r ^ 2) (K2v * r)
     hcw_u.1.1 hcw_v.1.1 hcw_u.1.2.1 hcw_u.1.2.2.1 hcw_v.1.2.1 hcw_v.1.2.2.1
     hcw_u.1.2.2.2.1 hcw_u.1.2.2.2.2.1 hcw_u.1.2.2.2.2.2
     hcw_v.1.2.2.2.1 hcw_v.1.2.2.2.2.1 hcw_v.1.2.2.2.2.2
-  have hdiv_R : IsDivFreeCoeffs3 uR vR := (cwenoDivFreeCoeffs3_minimizer u' v').1
+  have hdiv_R : IsDivFreeCoeffs3 uR vR := hdiv_proj u' v'
   have huvR_eval (y : ℝ × ℝ) :
       evalQuadBasis2D d.θc d.φc d.dθ d.dφ uR y =
         localVelTheta3 (uR 0) (uR 1) (uR 2) (uR 3) (uR 4) (uR 5) d.θc d.φc d.dθ d.dφ y.1 y.2 ∧
@@ -493,14 +510,16 @@ private lemma cwenoAwb3_vel_step (P : SphericalParams)
     evalQuadBasis2D_eq_localGeostrophic3_of_isDivFree hdiv_R d.θc d.φc d.dθ d.dφ y.1 y.2
   intro y hy1 hy2
   rw [← (huvR_eval y).1, ← (huvR_eval y).2, ← hc0u_eval y, ← hc0v_eval y]
-  have hK2_nn : 0 ≤ K2v * r := mul_nonneg hK2v hr.le
-  have h2K2 : K2v * r ≤ 2 * K2v * r := by linarith only [hK2_nn]
-  exact ⟨localVel_sub_of_coeffs_le d c0u uR r C0 K0v K1v (2 * K2v) hr hC0.le hK1v (by positivity)
-      hθHi hφHi hproj.1.1 hproj.2.1.1 hproj.2.1.2.1 (hproj.2.2.1.trans h2K2)
-      (hproj.2.2.2.1.trans h2K2) (hproj.2.2.2.2.1.trans (by ring_nf; rfl)) y hy1 hy2,
-    localVel_sub_of_coeffs_le d c0v vR r C0 K0v K1v (2 * K2v) hr hC0.le hK1v (by positivity)
-      hθHi hφHi hproj.1.2 hproj.2.1.2.2.1 hproj.2.1.2.2.2 (hproj.2.2.2.2.2.1.trans h2K2)
-      (hproj.2.2.2.2.2.2.1.trans h2K2) (hproj.2.2.2.2.2.2.2.trans (by ring_nf; rfl)) y hy1 hy2⟩
+  exact ⟨localVel_sub_of_coeffs_le d c0u uR r C0 K0v (Lproj * K1v) (Lproj * K2v)
+      hr hC0.le (mul_nonneg hLproj0 hK1v) (mul_nonneg hLproj0 hK2v) hθHi hφHi
+      hproj.1.1 (hproj.2.1.1.trans_eq (by ring)) (hproj.2.1.2.1.trans_eq (by ring))
+      (hproj.2.2.1.trans_eq (by ring)) (hproj.2.2.2.1.trans_eq (by ring))
+      (hproj.2.2.2.2.1.trans_eq (by ring)) y hy1 hy2,
+    localVel_sub_of_coeffs_le d c0v vR r C0 K0v (Lproj * K1v) (Lproj * K2v)
+      hr hC0.le (mul_nonneg hLproj0 hK1v) (mul_nonneg hLproj0 hK2v) hθHi hφHi
+      hproj.1.2 (hproj.2.1.2.2.1.trans_eq (by ring)) (hproj.2.1.2.2.2.trans_eq (by ring))
+      (hproj.2.2.2.2.2.1.trans_eq (by ring)) (hproj.2.2.2.2.2.2.1.trans_eq (by ring))
+      (hproj.2.2.2.2.2.2.2.trans_eq (by ring)) y hy1 hy2⟩
 
 private lemma cwenoAwb3_delta_eta_step (P : SphericalParams)
     (θi φi cθ cφ hi H0 : ℝ) (hcθ : 0 < cθ) (hcφ : 0 < cφ) (hhi : 0 < hi)
@@ -809,11 +828,15 @@ private lemma cwenoAwb3_delta_eta_step (P : SphericalParams)
   intro y hy1 hy2
   exact ⟨(hgrad_Δη y hy1 hy2).1, (hgrad_Δη y hy1 hy2).2, hΔη_bnd y hy1 hy2⟩
 
-/-- Uniform small-$|\epsilon|$ accuracy theorem for a single cell `d` near `meshCoupledCell`:
-`cwenoAwb3WbRec` produces positive depth, `O(|\epsilon|)` momenta, `O(|\epsilon|^3)` pointwise
-state/pressure/Step-1-`phσ` error, and `O(|\epsilon|^2)` gradient error on
+/-- Uniform small-$|\epsilon|$ accuracy theorem for a single cell `d` near `meshCoupledCell`
+parameterized by an arbitrary null-divergence projection `proj` satisfying `IsDivFreeProjection3`:
+`cwenoAwb3WbRecWith proj` produces positive depth, `O(|\epsilon|)` momenta, `O(|\epsilon|^3)`
+pointwise state/pressure/Step-1-`phσ` error, and `O(|\epsilon|^2)` gradient error on
 `[d.θc ± 2 d.dθ] × [d.φc ± 2 d.dφ]`. -/
-theorem cwenoAwb3_cell_approx (P : SphericalParams)
+theorem cwenoAwb3_cell_approx_of_proj
+    (proj : (Fin 6 → ℝ) → (Fin 6 → ℝ) → (Fin 6 → ℝ) × (Fin 6 → ℝ))
+    (hproj : IsDivFreeProjection3 proj)
+    (P : SphericalParams)
     (εWeno θi φi cθ cφ hi H0 : ℝ) (hcθ : 0 < cθ) (hcφ : 0 < cφ) (hεWeno : 0 < εWeno)
     (hhi : 0 < hi) (hσi : 0 < sigmaCoord φi) (u v : Fin 6 → ℝ) (hdiv : IsDivFreeCoeffs3 u v) :
     let cm := meshCoupledCell θi φi cθ cφ hcθ hcφ
@@ -826,7 +849,7 @@ theorem cwenoAwb3_cell_approx (P : SphericalParams)
     let wbRec : ℝ → CartesianCell2D →
         (ℝ × ℝ → ℝ) × (ℝ × ℝ → ℝ) × (ℝ × ℝ → ℝ) ×
           (ℝ × ℝ → ℝ) × (ℝ × ℝ → ℝ) × (ℝ × ℝ → ℝ) := fun ε d ↦
-      cwenoAwb3WbRec P εWeno θi φi (cm ε).dθ (cm ε).dφ hi H0 u v d ε
+      cwenoAwb3WbRecWith proj P εWeno θi φi (cm ε).dθ (cm ε).dφ hi H0 u v d ε
     ∃ δ Cval Cgrad Cmom : ℝ, 0 < δ ∧ 0 ≤ Cval ∧ 0 ≤ Cgrad ∧ 0 ≤ Cmom ∧
       ∀ (ε : ℝ), ε ≠ 0 → |ε| ≤ δ →
         ∀ (d : CartesianCell2D),
@@ -868,7 +891,8 @@ theorem cwenoAwb3_cell_approx (P : SphericalParams)
   have hBvel : 0 ≤ Bvel := by positivity
   obtain ⟨K0v, K1v, K2v, Kvv, Kdv, hK0v, hK1v, hK2v, hKvv, hKdv, hcw_vel⟩ :=
     cwenoRecon2D_of_quad_plus_err εWeno cLo C0 Mv Bvel hεWeno hcLo hMv hBvel
-  let Cvel : ℝ := K0v + 4 * C0 * K1v + 12 * C0 ^ 2 * (2 * K2v)
+  obtain ⟨Lproj, hLproj0, hLproj⟩ := hproj.2.2
+  let Cvel : ℝ := K0v + 4 * C0 * (Lproj * K1v) + 12 * C0 ^ 2 * (Lproj * K2v)
   have hCvel : 0 ≤ Cvel := by positivity
   let Cgη : ℝ := (P.R / P.g) * ((2 * |P.Ω|) * Cvel + (2 * |P.Ω|) * C0 * Mv)
   have hCgη : 0 ≤ Cgη := by positivity
@@ -950,8 +974,8 @@ theorem cwenoAwb3_cell_approx (P : SphericalParams)
   let τv := wenoZTau (cwenoSmoothness2D d.θc d.φc d.dθ d.dφ σuφBar)
   let u' := cwenoCoeffs2D εWeno τu d.θc d.φc d.dθ d.dφ uθBar
   let v' := cwenoCoeffs2D εWeno τv d.θc d.φc d.dθ d.dφ σuφBar
-  let uR := (cwenoDivFreeCoeffs3 u' v').1
-  let vR := (cwenoDivFreeCoeffs3 u' v').2
+  let uR := (proj u' v').1
+  let vR := (proj u' v').2
   let CStar := localC3 P (ησBar 0) (σBar 0) (uR 0) (uR 2) (uR 4) (vR 1) d.φc d.dθ d.dφ
   let ηRecStar : ℝ × ℝ → ℝ := fun y ↦
     localEta3 P CStar (uR 0) (uR 1) (uR 2) (uR 3) (uR 4) (uR 5)
@@ -961,7 +985,8 @@ theorem cwenoAwb3_cell_approx (P : SphericalParams)
     localVelTheta3 (uR 0) (uR 1) (uR 2) (uR 3) (uR 4) (uR 5) d.θc d.φc d.dθ d.dφ y.1 y.2
   let QφRecStar : ℝ × ℝ → ℝ := fun y ↦ (ηRecStar y + H0) *
     localSigmaVelPhi3 (vR 0) (vR 1) (uR 1) (vR 3) (uR 5) (uR 3) d.θc d.φc d.dθ d.dφ y.1 y.2
-  have hvel_step := cwenoAwb3_vel_step P εWeno θi φi cθ cφ hi hcθ hcφ hεWeno hhi hσi u v hdiv
+  have hvel_step := cwenoAwb3_vel_step proj hproj.2.1 Lproj hLproj0 hLproj P εWeno
+    θi φi cθ cφ hi hcθ hcφ hεWeno hhi hσi u v hdiv
     ε r rfl hr hr1 hrc hrσ hrη d hdθ_eq hdφ_eq hθd hφd
   have hvelR_err := hvel_step.2 K0v K1v K2v Kvv Kdv hK0v hK1v hK2v hKvv hKdv hcw_vel
   have hδη_step := cwenoAwb3_delta_eta_step P θi φi cθ cφ hi H0 hcθ hcφ hhi hσi u v hdiv
@@ -1384,5 +1409,44 @@ theorem cwenoAwb3_cell_approx (P : SphericalParams)
       (Δη x * (-Real.sin x.2))
     dsimp only [Cgrad]; linarith only [ha', hb, hf1_d, hΔd1, hΔd2]
   exact ⟨hbx.1, hbx.2.1, hhσ_lo, hm1, hm2, hwR_norm, hpT_err, hphσ_err, hdθ_err, hdφ_err⟩
+
+/-- Canonical orthogonal $\ell^2$-projection specialization (`cwenoDivFreeCoeffs3`) of
+`cwenoAwb3_cell_approx_of_proj` for `cwenoAwb3WbRec`. -/
+theorem cwenoAwb3_cell_approx (P : SphericalParams)
+    (εWeno θi φi cθ cφ hi H0 : ℝ) (hcθ : 0 < cθ) (hcφ : 0 < cφ) (hεWeno : 0 < εWeno)
+    (hhi : 0 < hi) (hσi : 0 < sigmaCoord φi) (u v : Fin 6 → ℝ) (hdiv : IsDivFreeCoeffs3 u v) :
+    let cm := meshCoupledCell θi φi cθ cφ hcθ hcφ
+    let w0 : ℝ → ℝ × ℝ → Fin 3 → ℝ := fun ε ↦
+      awbState3 P hi ε (u 0) (u 1) (u 2) (u 3) (u 4) (u 5)
+        (v 0) (v 1) (v 3) θi φi (cm ε).dθ (cm ε).dφ
+    let ησ0 : ℝ → ℝ × ℝ → ℝ := fun ε ↦
+      awbEtaSigma3 P hi H0 ε (u 0) (u 1) (u 2) (u 3) (u 4) (u 5)
+        (v 0) (v 1) (v 3) θi φi (cm ε).dθ (cm ε).dφ
+    let wbRec : ℝ → CartesianCell2D →
+        (ℝ × ℝ → ℝ) × (ℝ × ℝ → ℝ) × (ℝ × ℝ → ℝ) ×
+          (ℝ × ℝ → ℝ) × (ℝ × ℝ → ℝ) × (ℝ × ℝ → ℝ) := fun ε d ↦
+      cwenoAwb3WbRec P εWeno θi φi (cm ε).dθ (cm ε).dφ hi H0 u v d ε
+    ∃ δ Cval Cgrad Cmom : ℝ, 0 < δ ∧ 0 ≤ Cval ∧ 0 ≤ Cgrad ∧ 0 ≤ Cmom ∧
+      ∀ (ε : ℝ), ε ≠ 0 → |ε| ≤ δ →
+        ∀ (d : CartesianCell2D),
+          d.dθ = (cm ε).dθ → d.dφ = (cm ε).dφ →
+          |d.θc - θi| ≤ (cm ε).dθ → |d.φc - φi| ≤ (cm ε).dφ →
+          ∀ x : ℝ × ℝ, |x.1 - d.θc| ≤ 2 * d.dθ → |x.2 - d.φc| ≤ 2 * d.dφ →
+            let wR : Fin 3 → ℝ :=
+              ![(wbRec ε d).2.1 x + H0 * sigmaCoord x.2,
+                (wbRec ε d).2.2.1 x, (wbRec ε d).2.2.2.1 x]
+            let pT : ℝ × ℝ → ℝ := (wbRec ε d).2.2.2.2.1
+            sigmaCoord φi / 2 ≤ sigmaCoord x.2 ∧ sigmaCoord x.2 ≤ 1 ∧
+            (hi / 2) * (sigmaCoord φi / 2) ≤ w0 ε x 0 ∧
+            |w0 ε x 1| ≤ Cmom * |ε| ∧ |w0 ε x 2| ≤ Cmom * |ε| ∧
+            ‖wR - w0 ε x‖ ≤ Cval * |ε| ^ 3 ∧
+            |pT x - ησ0 ε x| ≤ Cval * |ε| ^ 3 ∧
+            |(wbRec ε d).1 x - w0 ε x 0| ≤ Cval * |ε| ^ 3 ∧
+            |deriv (fun θ' ↦ pT (θ', x.2)) x.1 -
+              deriv (fun θ' ↦ ησ0 ε (θ', x.2)) x.1| ≤ Cgrad * |ε| ^ 2 ∧
+            |deriv (fun φ' ↦ pT (x.1, φ')) x.2 -
+              deriv (fun φ' ↦ ησ0 ε (x.1, φ')) x.2| ≤ Cgrad * |ε| ^ 2 :=
+  cwenoAwb3_cell_approx_of_proj cwenoDivFreeCoeffs3 cwenoDivFreeCoeffs3_isDivFreeProjection3
+    P εWeno θi φi cθ cφ hi H0 hcθ hcφ hεWeno hhi hσi u v hdiv
 
 end Papers.arxiv_2510_16002

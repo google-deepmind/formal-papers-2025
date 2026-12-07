@@ -12,6 +12,7 @@ module
 
 public import PaperLib.Analysis.FockSpace.BanachFock
 public import PaperLib.Analysis.UnconditionalBasisRigidity.DyadicKhintchine
+public import Papers.arxiv_2502_09983.FockBMO
 
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Complex.JensenFormula
@@ -38,6 +39,7 @@ on Fock Space $F_{\alpha}^{\infty}$* (`arXiv:2502.09983v1`).
 - `Papers.arxiv_2502_09983.submean_norm_apply_mul_exp_rpow_le`,
   `Papers.arxiv_2502_09983.counterexample_lemma1_2`
 - `Papers.arxiv_2502_09983.berezin_memLp_tfae`,
+  `Papers.arxiv_2502_09983.berezin_c0_iff_of_memFockBMO`,
   `Papers.arxiv_2502_09983.berezin_c0_iff_of_memBMO`
 - `Papers.arxiv_2502_09983.IsWeightedFockLp`, `Papers.arxiv_2502_09983.weightedFockENorm`,
   `Papers.arxiv_2502_09983.weightedFockNorm`
@@ -61,7 +63,8 @@ From `main.tex` (`arXiv:2502.09983v1`):
 - Definition 1.1 (`main.tex:134-140`): `IsRLattice`, `not_exists_paper_rLattice`.
 - Lemma 1.2 (`main.tex:141-144`): `submean_norm_apply_mul_exp_rpow_le`, `counterexample_lemma1_2`.
 - Lemma 1.3 (`main.tex:145-149`): `berezin_memLp_tfae`.
-- Lemma 1.5 (`main.tex:159-160`): `berezin_c0_iff_of_memBMO`.
+- Lemma 1.5 (`main.tex:159-160`): `berezin_c0_iff_of_memFockBMO` (with `berezin_c0_iff_of_memBMO`
+  as a corollary for classical `TauCeti.MemBMO`).
 - Definition 2.1 (`main.tex:166-179`): `IsWeightedFockLp`, `weightedFockENorm`, `weightedFockNorm`.
 - Definition 2.2 (`main.tex:181-193`): `IsFockCarlesonMeasure`, `IsInftyQFockCarlesonMeasure`,
   `IsPInftyFockCarlesonMeasure`.
@@ -71,6 +74,11 @@ From `main.tex` (`arXiv:2502.09983v1`):
 
 ## Formalization Notes
 
+- Lemma 1.5 (`main.tex:159-160`) cites Zhu [1] for `BMO^1` (`MemFockBMO` in `FockBMO.lean`, using
+  fixed-radius balls, independent of `r > 0` and strictly larger than classical scale-invariant
+  `TauCeti.MemBMO` via `MemFockBMO.of_memBMO` and `memFockBMO_re_and_not_memBMO`).
+  `berezin_c0_iff_of_memFockBMO` formalizes the full `MemFockBMO` statement while
+  `berezin_c0_iff_of_memBMO` preserves the classical `TauCeti.MemBMO` corollary.
 - Definition 1.1 (`main.tex:134-140`) requires pairwise disjointness of `{B(a_k, r)}` rather
   than `{B(a_k, r / 2)}` alongside `⋃_k B(a_k, r) = ℂ`, which is impossible because `ℂ` is
   connected and unbounded (`not_exists_paper_rLattice`). Formalized via `Complex.IsPlanarLattice`.
@@ -80,7 +88,7 @@ From `main.tex` (`arXiv:2502.09983v1`):
   (`submean_norm_apply_mul_exp_rpow_le`).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Filter Metric Set TopologicalSpace Topology
 open scoped Real ENNReal NNReal ComplexConjugate ZeroAtInfty
@@ -92,7 +100,7 @@ namespace Papers.arxiv_2502_09983
 /-- The Gaussian sesquilinear pairing
 `⟨f, g⟩ = ∫ z, f z * conj (g z) ∂(Complex.gaussianPlanarMeasure α)` (`main.tex:54`),
 linear in the first slot and conjugate-linear in the second slot. -/
-def fockInner (α : ℝ) (f g : ℂ → ℂ) : ℂ :=
+@[expose] def fockInner (α : ℝ) (f g : ℂ → ℂ) : ℂ :=
   ∫ z : ℂ, f z * conj (g z) ∂(Complex.gaussianPlanarMeasure α)
 
 /-- Definitional unfolding of `fockInner`. -/
@@ -340,7 +348,7 @@ theorem norm_fockInner_le_two_mul {α : ℝ} (hα : 0 < α) {f g : ℂ → ℂ}
 
 /-- Planar `r`-lattice (`main.tex:134-140`, corrected to half-radius disjointness per Zhu [1]):
 `a : ℕ → ℂ` satisfies `Complex.IsPlanarLattice r a`. -/
-def IsRLattice (r : ℝ) (a : ℕ → ℂ) : Prop :=
+@[expose] def IsRLattice (r : ℝ) (a : ℕ → ℂ) : Prop :=
   Complex.IsPlanarLattice r a
 
 /-- Definitional unfolding of `IsRLattice`. -/
@@ -672,19 +680,28 @@ theorem berezin_memLp_tfae {α t δ r : ℝ} {a : ℕ → ℂ} (hα : 0 < α) (h
   tfae_have 2 ↔ 3 := htfae.out 4 5
   tfae_finish
 
-/-- Lemma 1.5 (`main.tex:159-160`): for `f ∈ BMO(ℂ, dA)`, `α > 0`, `s > 0`, and `t > 0`,
-`Complex.berezinFun α s f` vanishes at infinity if and only if `Complex.berezinFun α t f`
-vanishes at infinity. -/
+/-- Lemma 1.5 (`main.tex:159-160`): for `f ∈ BMO^1` (`MemFockBMO`), `α > 0`, `s > 0`, and
+`t > 0`, `Complex.berezinFun α s f` vanishes at infinity if and only if
+`Complex.berezinFun α t f` vanishes at infinity. -/
+theorem berezin_c0_iff_of_memFockBMO {α s t : ℝ} (hα : 0 < α) (hs : 0 < s) (ht : 0 < t)
+    {f : ℂ → ℂ} (hf : MemFockBMO f) :
+    Tendsto (Complex.berezinFun α s f) (cocompact ℂ) (𝓝 0) ↔
+      Tendsto (Complex.berezinFun α t f) (cocompact ℂ) (𝓝 0) :=
+  tendsto_cocompact_berezinFun_iff_of_memFockBMO hα hs ht hf
+
+/-- Corollary of `berezin_c0_iff_of_memFockBMO` for classical `TauCeti.MemBMO`:
+for `f ∈ BMO(ℂ, dA)`, `α > 0`, `s > 0`, and `t > 0`, `Complex.berezinFun α s f` vanishes at
+infinity if and only if `Complex.berezinFun α t f` vanishes at infinity. -/
 theorem berezin_c0_iff_of_memBMO {α s t : ℝ} (hα : 0 < α) (hs : 0 < s) (ht : 0 < t)
     {f : ℂ → ℂ} (hf : TauCeti.MemBMO f volume) :
     Tendsto (Complex.berezinFun α s f) (cocompact ℂ) (𝓝 0) ↔
       Tendsto (Complex.berezinFun α t f) (cocompact ℂ) (𝓝 0) :=
-  Complex.tendsto_cocompact_berezinFun_iff_of_memBMO hα hs ht hf
+  berezin_c0_iff_of_memFockBMO hα hs ht (MemFockBMO.of_memBMO hf)
 
 /-! ### 4. Weighted Spaces $L_\alpha^p(\mathrm{d}\mu)$ and Fock-Carleson (Defs 2.1–2.3, Lem 2.4) -/
 
 /-- Membership in `L_α^p(dμ)` (`main.tex:166-178`). -/
-def IsWeightedFockLp (α : ℝ) (μ : Measure ℂ) (p : ℝ≥0∞) (f : ℂ → ℂ) : Prop :=
+@[expose] def IsWeightedFockLp (α : ℝ) (μ : Measure ℂ) (p : ℝ≥0∞) (f : ℂ → ℂ) : Prop :=
   Complex.MemWeightedFockLp α μ p f
 
 /-- Definitional unfolding of `IsWeightedFockLp`. -/
@@ -695,7 +712,7 @@ theorem isWeightedFockLp_def (α : ℝ) (μ : Measure ℂ) (p : ℝ≥0∞) (f :
     IsWeightedFockLp α μ p f ↔ Complex.MemWeightedFockLp α μ p f := Iff.rfl
 
 /-- Extended `L_α^p(dμ)` seminorm in `ℝ≥0∞` (`main.tex:171, 176`). -/
-def weightedFockENorm (α : ℝ) (μ : Measure ℂ) (p : ℝ≥0∞) (f : ℂ → ℂ) : ℝ≥0∞ :=
+@[expose] def weightedFockENorm (α : ℝ) (μ : Measure ℂ) (p : ℝ≥0∞) (f : ℂ → ℂ) : ℝ≥0∞ :=
   Complex.weightedFockLpENorm α μ p f
 
 /-- Definitional unfolding of `weightedFockENorm`. -/
@@ -706,7 +723,7 @@ theorem weightedFockENorm_def (α : ℝ) (μ : Measure ℂ) (p : ℝ≥0∞) (f 
     weightedFockENorm α μ p f = Complex.weightedFockLpENorm α μ p f := rfl
 
 /-- Real-valued `L_α^p(dμ)` norm `‖f‖_{p, μ}` (`main.tex:171, 176`). -/
-def weightedFockNorm (α : ℝ) (μ : Measure ℂ) (p : ℝ≥0∞) (f : ℂ → ℂ) : ℝ :=
+@[expose] def weightedFockNorm (α : ℝ) (μ : Measure ℂ) (p : ℝ≥0∞) (f : ℂ → ℂ) : ℝ :=
   Complex.weightedFockLpNorm α μ p f
 
 /-- Definitional unfolding of `weightedFockNorm`. -/
@@ -718,7 +735,7 @@ theorem weightedFockNorm_def (α : ℝ) (μ : Measure ℂ) (p : ℝ≥0∞) (f :
 
 /-- A positive Borel measure `μ` on `ℂ` is a `(p, q)` Fock-Carleson measure at scale `α` if the
 inclusion `F_α^p → L_α^q(dμ)` is bounded (`main.tex:181-193`). -/
-def IsFockCarlesonMeasure (α : ℝ) (μ : Measure ℂ) (p q : ℝ≥0∞) : Prop :=
+@[expose] def IsFockCarlesonMeasure (α : ℝ) (μ : Measure ℂ) (p q : ℝ≥0∞) : Prop :=
   ∃ C > 0, ∀ f : ℂ → ℂ, Complex.MemFockLp α p f →
     weightedFockENorm α μ q f ≤ ENNReal.ofReal C * Complex.fockAlphaENorm α p f
 
@@ -734,7 +751,7 @@ theorem isFockCarlesonMeasure_def (α : ℝ) (μ : Measure ℂ) (p q : ℝ≥0�
         weightedFockENorm α μ q f ≤ ENNReal.ofReal C * Complex.fockAlphaENorm α p f := Iff.rfl
 
 /-- `(∞, q)` Fock-Carleson measure (`main.tex:186-188`). -/
-def IsInftyQFockCarlesonMeasure (α : ℝ) (μ : Measure ℂ) (q : ℝ≥0∞) : Prop :=
+@[expose] def IsInftyQFockCarlesonMeasure (α : ℝ) (μ : Measure ℂ) (q : ℝ≥0∞) : Prop :=
   IsFockCarlesonMeasure α μ ∞ q
 
 /-- Definitional unfolding of `IsInftyQFockCarlesonMeasure`. -/
@@ -745,7 +762,7 @@ theorem isInftyQFockCarlesonMeasure_def (α : ℝ) (μ : Measure ℂ) (q : ℝ�
     IsInftyQFockCarlesonMeasure α μ q ↔ IsFockCarlesonMeasure α μ ∞ q := Iff.rfl
 
 /-- `(p, ∞)` Fock-Carleson measure (`main.tex:190-192`). -/
-def IsPInftyFockCarlesonMeasure (α : ℝ) (μ : Measure ℂ) (p : ℝ≥0∞) : Prop :=
+@[expose] def IsPInftyFockCarlesonMeasure (α : ℝ) (μ : Measure ℂ) (p : ℝ≥0∞) : Prop :=
   IsFockCarlesonMeasure α μ p ∞
 
 /-- Definitional unfolding of `IsPInftyFockCarlesonMeasure`. -/
@@ -757,7 +774,7 @@ theorem isPInftyFockCarlesonMeasure_def (α : ℝ) (μ : Measure ℂ) (p : ℝ�
 
 /-- A sequence `f : ℕ → ℂ → ℂ` is bounded in `F_α^p` and converges to `0` uniformly on compact
 subsets of `ℂ` (`main.tex:199-200`). -/
-def BoundedLocallyNull (α : ℝ) (p : ℝ≥0∞) (f : ℕ → ℂ → ℂ) : Prop :=
+@[expose] def BoundedLocallyNull (α : ℝ) (p : ℝ≥0∞) (f : ℕ → ℂ → ℂ) : Prop :=
   (∀ n : ℕ, Complex.MemFockLp α p (f n)) ∧
     (∃ M : ℝ, ∀ n : ℕ, Complex.fockAlphaNorm α p (f n) ≤ M) ∧
     TendstoLocallyUniformly f 0 Filter.atTop
@@ -776,7 +793,7 @@ theorem boundedLocallyNull_def (α : ℝ) (p : ℝ≥0∞) (f : ℕ → ℂ → 
         TendstoLocallyUniformly f 0 Filter.atTop := Iff.rfl
 
 /-- `(p, q)` vanishing Fock-Carleson measure (`main.tex:153, 195-202`). -/
-def IsPQVanishingFockCarlesonMeasure (α : ℝ) (μ : Measure ℂ) (p q : ℝ≥0∞) : Prop :=
+@[expose] def IsPQVanishingFockCarlesonMeasure (α : ℝ) (μ : Measure ℂ) (p q : ℝ≥0∞) : Prop :=
   ∀ f : ℕ → ℂ → ℂ, BoundedLocallyNull α p f →
     Tendsto (fun n : ℕ ↦ weightedFockENorm α μ q (f n)) atTop (𝓝 0)
 
@@ -793,7 +810,7 @@ theorem isPQVanishingFockCarlesonMeasure_def (α : ℝ) (μ : Measure ℂ) (p q 
         Tendsto (fun n : ℕ ↦ weightedFockENorm α μ q (f n)) atTop (𝓝 0) := Iff.rfl
 
 /-- `(∞, q)` vanishing Fock-Carleson measure (`main.tex:195-199`). -/
-def IsInftyQVanishingFockCarlesonMeasure (α : ℝ) (μ : Measure ℂ) (q : ℝ≥0∞) : Prop :=
+@[expose] def IsInftyQVanishingFockCarlesonMeasure (α : ℝ) (μ : Measure ℂ) (q : ℝ≥0∞) : Prop :=
   IsPQVanishingFockCarlesonMeasure α μ ∞ q
 
 /-- Definitional unfolding of `IsInftyQVanishingFockCarlesonMeasure`. -/
@@ -807,7 +824,7 @@ theorem isInftyQVanishingFockCarlesonMeasure_def (α : ℝ) (μ : Measure ℂ) (
       IsPQVanishingFockCarlesonMeasure α μ ∞ q := Iff.rfl
 
 /-- `(p, ∞)` vanishing Fock-Carleson measure (`main.tex:200-202`). -/
-def IsPInftyVanishingFockCarlesonMeasure (α : ℝ) (μ : Measure ℂ) (p : ℝ≥0∞) : Prop :=
+@[expose] def IsPInftyVanishingFockCarlesonMeasure (α : ℝ) (μ : Measure ℂ) (p : ℝ≥0∞) : Prop :=
   IsPQVanishingFockCarlesonMeasure α μ p ∞
 
 /-- Definitional unfolding of `IsPInftyVanishingFockCarlesonMeasure`. -/

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2511.05099`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Mrinal Kanti Roychowdhury, *Optimal Quantization on Spherical Surfaces: Continuous and Discrete Models -- A Beginner-Friendly Expository Study* (`arXiv:2511.05099`, staged TeX dated 2025-12-24).
 
 All definitions, propositions, lemmas, theorems, remarks, summary tables, and worked examples across the compiled LaTeX manuscript are formalized and verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), together with formal counterexamples and repairs for five minor statement discrepancies documented in [Formalization Notes](#formalization-notes).
@@ -9,7 +11,7 @@ All definitions, propositions, lemmas, theorems, remarks, summary tables, and wo
 - **Title**: *Optimal Quantization on Spherical Surfaces: Continuous and Discrete Models -- A Beginner-Friendly Expository Study*
 - **Author(s)**: Mrinal Kanti Roychowdhury
 - **Copyright**: Copyright © 2025 Mrinal Kanti Roychowdhury (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.05099 (`arXiv:2511.05099`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2511.05099 (`arXiv:2511.05099v2`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

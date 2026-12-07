@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2507.12272"
-  description: "Lean 4 formalization of \"Orbit sets, transitivity, and sensitivity with upper semicontinuous maps\" (arXiv:2507.12272)."
+  description: "Lean 4 formalization of \"Orbit sets, transitivity, and sensitivity with upper semicontinuous maps\" (arXiv:2507.12272v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -14,16 +14,17 @@ sources:
       - "Jeison Amorocho"
       - "Javier Camargo"
       - "Sergio Macías"
-    id: "https://arxiv.org/abs/2507.12272"
+    id: "https://arxiv.org/abs/2507.12272v1"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2025
-    url: "https://arxiv.org/abs/2507.12272"
+    url: "https://arxiv.org/abs/2507.12272v1"
     source_category: "arxiv"
     arxiv: "2507.12272"
+    arxiv_version: "v1"
     venue: "arXiv math.DS (2025)"
 
 related_formalizations:

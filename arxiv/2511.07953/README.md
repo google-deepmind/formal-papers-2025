@@ -1,5 +1,7 @@
 # Characterization of Regularity via Variational Stability of Alternating Projection Sequences
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **F. Battistoni, A. Daniilidis, C. A. De Bernardi, and E. Miglierina**,
 *"Characterization of regularity via variational stability of alternating projection sequences"*
 (`arXiv:2511.07953`).
@@ -89,7 +91,7 @@ All other results in the paper — including **Corollary 1.3**,
 - **Title**: *Characterization of regularity via variational stability of alternating projection sequences*
 - **Author(s)**: Francesco Battistoni, Aris Daniilidis, Carlo Alberto De Bernardi, Enrico Miglierina
 - **Copyright**: Copyright © 2026 Francesco Battistoni, Aris Daniilidis, Carlo Alberto De Bernardi, Enrico Miglierina (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.07953 (`arXiv:2511.07953`); arXiv math.OC (2026)
+- **Source**: https://arxiv.org/abs/2511.07953 (`arXiv:2511.07953v2`); arXiv math.OC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -35,7 +35,7 @@ This module defines the fundamental mathematical objects for Sections 2 and 3 of
   `objMatrixLiteral` (literal transpose), constraint matrices `diagConstraintMatrix` (`C_α`),
   `superposConstraintMatrix` (`C_β⁺`), `normConstraintMatrix` (`C_γ^{Nor}`), and additional
   superposition constraint `generalSuperposConstraintMatrix` (`C_α^{a}`), together with the
-  primal and dual semidefinite relaxation (SDR) problems (Eq. (10), `eq:sdr`).
+  primal and dual semidefinite relaxation (SDR) problems (Eq. (11), `eq:sdr`).
 -/
 
 public section
@@ -446,14 +446,14 @@ theorem objMatrixLiteral_posSemidef {d : ℕ} (c : Fin d → ℂ) :
   rw [heq]
   exact Matrix.posSemidef_vecMulVec_self_star (star (objCoeffVec c))
 
-/-- Diagonal fidelity constraint matrix `C_α` (Eq. (7)): `1` at `(α,α),(α,α)` and `0` elsewhere. -/
+/-- Diagonal fidelity constraint matrix `C_α` (Eq. (8)): `1` at `(α,α),(α,α)` and `0` elsewhere. -/
 def diagConstraintMatrix {d : ℕ} (α : Fin d) : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
   Matrix.of fun p q ↦ if p = (α, α) ∧ q = (α, α) then 1 else 0
 
 theorem diagConstraintMatrix_apply {d : ℕ} (α : Fin d) (p q : Fin d × Fin d) :
     diagConstraintMatrix α p q = if p = (α, α) ∧ q = (α, α) then 1 else 0 := by rfl
 
-/-- Superposition fidelity constraint matrix `C_β⁺` (Eq. (8)): `1/4` on `{0, β}² × {0, β}²` and `0`
+/-- Superposition fidelity constraint matrix `C_β⁺` (Eq. (9)): `1/4` on `{0, β}² × {0, β}²` and `0`
 elsewhere. -/
 noncomputable def superposConstraintMatrix {d : ℕ} (hd : 0 < d) (β : Fin d) :
     Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
@@ -462,7 +462,13 @@ noncomputable def superposConstraintMatrix {d : ℕ} (hd : 0 < d) (β : Fin d) :
        (q.1 = ⟨0, hd⟩ ∨ q.1 = β) ∧ (q.2 = ⟨0, hd⟩ ∨ q.2 = β)
     then (1 / 4 : ℂ) else 0
 
-/-- Normalization constraint matrix `C_γ^{Nor}` (Eq. (9)): `δ_{ij, kq}` when `j = q = γ`, else
+theorem superposConstraintMatrix_apply {d : ℕ} (hd : 0 < d) (β : Fin d) (p q : Fin d × Fin d) :
+    superposConstraintMatrix hd β p q =
+      if (p.1 = ⟨0, hd⟩ ∨ p.1 = β) ∧ (p.2 = ⟨0, hd⟩ ∨ p.2 = β) ∧
+         (q.1 = ⟨0, hd⟩ ∨ q.1 = β) ∧ (q.2 = ⟨0, hd⟩ ∨ q.2 = β)
+      then (1 / 4 : ℂ) else 0 := by rfl
+
+/-- Normalization constraint matrix `C_γ^{Nor}` (Eq. (10)): `δ_{ij, kq}` when `j = q = γ`, else
 `0`. -/
 def normConstraintMatrix {d : ℕ} (γ : Fin d) : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
   Matrix.of fun p q ↦ if p = q ∧ p.2 = γ then 1 else 0
@@ -471,7 +477,7 @@ theorem normConstraintMatrix_apply {d : ℕ} (γ : Fin d) (p q : Fin d × Fin d)
     normConstraintMatrix γ p q = if p = q ∧ p.2 = γ then 1 else 0 := by rfl
 
 /-- Helper coefficient vector for an additional two-state superposition
-`|Ψ_α^{a}⟩ = a₀ |Ψ₀⟩ + a₁ |Ψ_α⟩` (Eq. (12)–(13)). -/
+`|Ψ_α^{a}⟩ = a₀ |Ψ₀⟩ + a₁ |Ψ_α⟩` (Eq. (13)–(14)). -/
 def generalSuperposCoeff {d : ℕ} (hd : 0 < d) (α : Fin d) (a₀ a₁ : ℂ) (i : Fin d) : ℂ :=
   if i = ⟨0, hd⟩ then a₀ else if i = α then a₁ else 0
 
@@ -479,7 +485,7 @@ theorem generalSuperposCoeff_apply {d : ℕ} (hd : 0 < d) (α : Fin d) (a₀ a�
     generalSuperposCoeff hd α a₀ a₁ i = if i = ⟨0, hd⟩ then a₀ else if i = α then a₁ else 0 := by
   rfl
 
-/-- Additional superposition constraint matrix `C_α^{a}` (Eq. (13)) for
+/-- Additional superposition constraint matrix `C_α^{a}` (Eq. (14)) for
 `|Ψ_α^{a}⟩ = a₀ |Ψ₀⟩ + a₁ |Ψ_α⟩`, with the repaired conjugation matching `f† C_α^{a} f =
 |⟨Φ_α^{a} | Ψ_α^{a}⟩|²`. -/
 def generalSuperposConstraintMatrix {d : ℕ} (hd : 0 < d) (α : Fin d) (a₀ a₁ : ℂ) :
@@ -664,7 +670,7 @@ theorem trace_mul_superposConstraintMatrix {d : ℕ} (hd : 0 < d)
   simp_rw [Matrix.mul_apply, hrew]
   rw [Finset.sum_ite_mem, Finset.univ_inter]
 
-/-- Primal feasibility for the semidefinite relaxation Eq. (10) (`eq:sdr`). -/
+/-- Primal feasibility for the semidefinite relaxation Eq. (11) (`eq:sdr`). -/
 structure IsSdpFeasible {d : ℕ} (hd : 0 < d) (Fdiag Fsup : Fin d → ℝ)
     (F : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) : Prop where
   /-- `F ⪰ 0` (positive semidefinite). -/
@@ -680,7 +686,7 @@ structure IsSdpFeasible {d : ℕ} (hd : 0 < d) (Fdiag Fsup : Fin d → ℝ)
   /-- `Tr[F C_γ^{Nor}] ≤ 1` for `γ = 0, ..., d - 1`. -/
   norm_upper : ∀ γ : Fin d, hermInner F (normConstraintMatrix γ) ≤ 1
 
-/-- Strict (Slater) primal feasibility for the semidefinite relaxation Eq. (10) (`eq:sdr`):
+/-- Strict (Slater) primal feasibility for the semidefinite relaxation Eq. (11) (`eq:sdr`):
 `F ≻ 0` and every linear inequality holds strictly. -/
 structure IsSdpStrictlyFeasible {d : ℕ} (hd : 0 < d) (Fdiag Fsup : Fin d → ℝ)
     (F : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) : Prop where
@@ -708,7 +714,7 @@ theorem IsSdpStrictlyFeasible.toIsSdpFeasible {d : ℕ} {hd : 0 < d} {Fdiag Fsup
   sup_upper β hβ := le_of_lt (h.sup_upper β hβ)
   norm_upper γ := le_of_lt (h.norm_upper γ)
 
-/-- Dual Lagrange multipliers for the semidefinite relaxation Eq. (10) (`eq:sdr`). -/
+/-- Dual Lagrange multipliers for the semidefinite relaxation Eq. (11) (`eq:sdr`). -/
 @[ext]
 structure SdpDualVars (d : ℕ) where
   /-- Multipliers `λ_α⁻ ≥ 0` for `F_α ≤ Tr[F C_α]`. -/
@@ -723,7 +729,7 @@ structure SdpDualVars (d : ℕ) where
   nu : Fin d → ℝ
 
 /-- Dual slack matrix `S(y) = C + ∑ (λ_α⁺ - λ_α⁻) C_α + ∑ (μ_β⁺ - μ_β⁻) C_β⁺ + ∑ ν_γ C_γ^{Nor}`
-associated to the Lagrangian dual of Eq. (10). -/
+associated to the Lagrangian dual of Eq. (11). -/
 noncomputable def sdpDualSlack {d : ℕ} (hd : 0 < d) (C : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
     (y : SdpDualVars d) : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
   C +
@@ -732,7 +738,7 @@ noncomputable def sdpDualSlack {d : ℕ} (hd : 0 < d) (C : Matrix (Fin d × Fin 
       ((y.muUpper β - y.muLower β : ℝ) : ℂ) • superposConstraintMatrix hd β) +
     (∑ γ : Fin d, ((y.nu γ : ℝ) : ℂ) • normConstraintMatrix γ)
 
-/-- Dual feasibility for the Lagrangian dual of the SDR Eq. (10) (`eq:sdr`). -/
+/-- Dual feasibility for the Lagrangian dual of the SDR Eq. (11) (`eq:sdr`). -/
 structure IsSdpDualFeasible {d : ℕ} (hd : 0 < d)
     (C : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) (y : SdpDualVars d) : Prop where
   /-- `λ_α⁻ ≥ 0`. -/
@@ -748,18 +754,18 @@ structure IsSdpDualFeasible {d : ℕ} (hd : 0 < d)
   /-- Dual LMI `S(y) ⪰ 0`. -/
   slack_posSemidef : (sdpDualSlack hd C y).PosSemidef
 
-/-- Dual objective value for the Lagrangian dual of Eq. (10) (`eq:sdr`). -/
+/-- Dual objective value for the Lagrangian dual of Eq. (11) (`eq:sdr`). -/
 def sdpDualObj {d : ℕ} (_hd : 0 < d) (Fdiag Fsup : Fin d → ℝ) (y : SdpDualVars d) : ℝ :=
   (∑ α : Fin d, (y.lamLower α * Fdiag α - y.lamUpper α)) +
     (∑ β : Fin d with β.val ≠ 0, (y.muLower β * Fsup β - y.muUpper β)) -
     (∑ γ : Fin d, y.nu γ)
 
-/-- Optimal primal value `p* = inf { Re Tr[F C] | F feasible }` of Eq. (10) (`eq:sdr`). -/
+/-- Optimal primal value `p* = inf { Re Tr[F C] | F feasible }` of Eq. (11) (`eq:sdr`). -/
 noncomputable def sdpPrimalOpt {d : ℕ} (hd : 0 < d) (Fdiag Fsup : Fin d → ℝ)
     (C : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) : ℝ :=
   sInf { v : ℝ | ∃ F, IsSdpFeasible hd Fdiag Fsup F ∧ v = hermInner F C }
 
-/-- Optimal dual value `d* = sup { sdpDualObj y | y dual feasible }` of Eq. (10) (`eq:sdr`). -/
+/-- Optimal dual value `d* = sup { sdpDualObj y | y dual feasible }` of Eq. (11) (`eq:sdr`). -/
 noncomputable def sdpDualOpt {d : ℕ} (hd : 0 < d) (Fdiag Fsup : Fin d → ℝ)
     (C : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) : ℝ :=
   sSup { v : ℝ | ∃ y, IsSdpDualFeasible hd C y ∧ v = sdpDualObj hd Fdiag Fsup y }
@@ -771,15 +777,13 @@ theorem sdpDualSlack_eq {d : ℕ} (hd : 0 < d) (C : Matrix (Fin d × Fin d) (Fin
         (∑ α : Fin d, ((y.lamUpper α - y.lamLower α : ℝ) : ℂ) • diagConstraintMatrix α) +
         (∑ β : Fin d with β.val ≠ 0,
           ((y.muUpper β - y.muLower β : ℝ) : ℂ) • superposConstraintMatrix hd β) +
-        (∑ γ : Fin d, ((y.nu γ : ℝ) : ℂ) • normConstraintMatrix γ) := by
-  rfl
+        (∑ γ : Fin d, ((y.nu γ : ℝ) : ℂ) • normConstraintMatrix γ) := by rfl
 
 theorem sdpDualObj_eq {d : ℕ} (hd : 0 < d) (Fdiag Fsup : Fin d → ℝ) (y : SdpDualVars d) :
     sdpDualObj hd Fdiag Fsup y =
       (∑ α : Fin d, (y.lamLower α * Fdiag α - y.lamUpper α)) +
         (∑ β : Fin d with β.val ≠ 0, (y.muLower β * Fsup β - y.muUpper β)) -
-        (∑ γ : Fin d, y.nu γ) := by
-  rfl
+        (∑ γ : Fin d, y.nu γ) := by rfl
 
 theorem sdpPrimalOpt_eq_sInf {d : ℕ} (hd : 0 < d) (Fdiag Fsup : Fin d → ℝ)
     (C : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :

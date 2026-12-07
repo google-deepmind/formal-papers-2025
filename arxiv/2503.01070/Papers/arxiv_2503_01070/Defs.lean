@@ -47,16 +47,16 @@ operators for finding a zero of a pseudo-monotone sum $0 \in A(\bar{z}) + B(\bar
 ## Source correspondence
 
 Anchored to `MOR_feb25_vers1.tex` (`arXiv:2503.01070v1`):
-- `\label{sec:Intro}`, `\label{prob}` (lines 145–158): `threeOpSum` and zero-set / domain API.
-- `\label{eq:indicator}`, `\label{def:pseudo-mon}` (lines 214–302): canonical bridges to
+- Section 1, Eq. (1) (lines 145–158): `threeOpSum` and zero-set / domain API.
+- Section 2, Eq. (3)–Definition 4 (lines 214–302): canonical bridges to
   `TauCeti.subdifferential`, `MonotoneOperator.subdifferential_indicatorEReal_eq_convexNormalCone`,
   `Optimization.HasHolderGradOn`, `abs_sub_sub_inner_le_of_hasHolderGradOn_univ`,
   `MonotoneOperator.IsPseudoConvexWithGradOn`, `MonotoneOperator.IsSetPseudoMonotone`, and
   `MonotoneOperator.resolvent`.
-- `\label{se:assum}`, `\label{eq:operatorA}`
-  (lines 306–348): `HasResolventProjGrowth`, `afbfDirBound`, `IsGeneralizedLipschitzOn`,
-  `IsMultiTermLipschitzOn`, `IsAFBFBaseSplitting`, `IsAFBFStandingSplitting`.
-- `\label{e:sAa}`–`\label{e:sAf}`, `\label{eq:15}` (lines 882–926, 1082–1086):
+- Section 3, Assumption 1, Eq. (8) (lines 306–348): `HasResolventProjGrowth`, `afbfDirBound`,
+  `IsGeneralizedLipschitzOn`, `IsMultiTermLipschitzOn`, `IsAFBFBaseSplitting`,
+  `IsAFBFStandingSplitting`.
+- Subsection 4.1 (Steps 2(a)–2(f)), Eq. (45) (lines 882–926, 1082–1086):
   `afbfForward`, `afbfBackward`, `afbfExtragrad`, `afbfShadow`, `afbfStep`, `afbfResidual`,
   `afbfResidual_eq_alt`, `afbfIter`, `afbfZSeq`, `afbfPSeq`, `afbfQSeq`, `afbfHatSeq`,
   `afbfResidualSeq`, `afbfAdaptivePair`, `afbfAdaptiveGamma`, `existsUnique_afbfAdaptiveGamma`.
@@ -66,7 +66,7 @@ Anchored to `MOR_feb25_vers1.tex` (`arXiv:2503.01070v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_01070
 
@@ -102,7 +102,7 @@ def threeOpSum [Add β] (A B : α → β) (C : α → Set β) : α → Set β :=
 
 /-- Definitional unfolding of `threeOpSum`. -/
 theorem threeOpSum_def [Add β] (A B : α → β) (C : α → Set β) :
-    threeOpSum A B C = opAdd (opAdd (ofFun A) (ofFun B)) C := rfl
+    threeOpSum A B C = opAdd (opAdd (ofFun A) (ofFun B)) C := by rfl
 
 /-- Right-associated decomposition `threeOpSum A B C = opAdd (ofFun A) (opAdd (ofFun B) C)`. -/
 theorem threeOpSum_eq_opAdd_right [AddSemigroup β] (A B : α → β) (C : α → Set β) :
@@ -186,10 +186,10 @@ def afbfDirBound (A B : H → H) (ζ τ : ℝ) (x : H) : ℝ := ζ * ‖A x + B 
 
 /-- Definitional unfolding of `afbfDirBound`. -/
 theorem afbfDirBound_def (A B : H → H) (ζ τ : ℝ) :
-    afbfDirBound A B ζ τ = fun x ↦ ζ * ‖A x + B x‖ + τ := rfl
+    afbfDirBound A B ζ τ = fun x ↦ ζ * ‖A x + B x‖ + τ := by rfl
 
 @[simp, grind =] theorem afbfDirBound_apply (A B : H → H) (ζ τ : ℝ) (x : H) :
-    afbfDirBound A B ζ τ x = ζ * ‖A x + B x‖ + τ := rfl
+    afbfDirBound A B ζ τ x = ζ * ‖A x + B x‖ + τ := by rfl
 
 /-- For $\zeta \ge 0$, `afbfDirBound A B ζ τ x` is bounded below by $\tau$. -/
 theorem le_afbfDirBound {A B : H → H} {ζ τ : ℝ} (hζ : 0 ≤ ζ) (x : H) :
@@ -230,7 +230,7 @@ theorem isGeneralizedLipschitzOn_def (D : Set H) (A : H → H) (a b c : H → �
           ‖A z₁ - A z₂‖ ^ 2 ≤
             a z₁ * ‖z₁ - z₂‖ ^ μ + b z₁ * ‖z₁ - z₂‖ ^ θ + c z₁ * ‖z₁ - z₂‖ ^ β := Iff.rfl
 
-@[simp, grind =] theorem isGeneralizedLipschitzOn_iff {D : Set H} {A : H → H}
+@[grind =] theorem isGeneralizedLipschitzOn_iff {D : Set H} {A : H → H}
     {a b c : H → ℝ} {μ θ β : ℝ} :
     IsGeneralizedLipschitzOn D A a b c μ θ β ↔
       Continuous a ∧ Continuous b ∧ Continuous c ∧
@@ -323,7 +323,7 @@ theorem isMultiTermLipschitzOn_def {m : ℕ} (D : Set H) (A : H → H) (a : H �
         ∀ ⦃z₁ : H⦄, z₁ ∈ D → ∀ ⦃z₂ : H⦄, z₂ ∈ D →
           ‖A z₁ - A z₂‖ ^ 2 ≤ a z₁ * ‖z₁ - z₂‖ ^ μ + ∑ i, b i z₁ * ‖z₁ - z₂‖ ^ θ i := Iff.rfl
 
-@[simp, grind =] theorem isMultiTermLipschitzOn_iff {m : ℕ} {D : Set H} {A : H → H}
+@[grind =] theorem isMultiTermLipschitzOn_iff {m : ℕ} {D : Set H} {A : H → H}
     {a : H → ℝ} {b : Fin m → H → ℝ} {μ : ℝ} {θ : Fin m → ℝ} :
     IsMultiTermLipschitzOn D A a b μ θ ↔
       0 < μ ∧ (∀ i, 2 ≤ θ i) ∧ Continuous a ∧ (∀ i, Continuous (b i)) ∧
@@ -576,10 +576,10 @@ def afbfForward (A B : H → H) (γ : ℝ) (x : H) : H := x - γ • (A x + B x)
 
 /-- Definitional unfolding of `afbfForward`. -/
 theorem afbfForward_def (A B : H → H) (γ : ℝ) :
-    afbfForward A B γ = fun x ↦ x - γ • (A x + B x) := rfl
+    afbfForward A B γ = fun x ↦ x - γ • (A x + B x) := by rfl
 
 @[simp, grind =] theorem afbfForward_apply (A B : H → H) (γ : ℝ) (x : H) :
-    afbfForward A B γ x = x - γ • (A x + B x) := rfl
+    afbfForward A B γ x = x - γ • (A x + B x) := by rfl
 
 /-- Implicit backward (resolvent) step $p = J_{\gamma C}(z)$ in the AFBF algorithm. -/
 noncomputable def afbfBackward (A B : H → H) (C : H → Set H) (γ : ℝ) (x : H) : H :=
@@ -587,10 +587,10 @@ noncomputable def afbfBackward (A B : H → H) (C : H → Set H) (γ : ℝ) (x :
 
 /-- Definitional unfolding of `afbfBackward`. -/
 theorem afbfBackward_def (A B : H → H) (C : H → Set H) (γ : ℝ) :
-    afbfBackward A B C γ = fun x ↦ resolvent C γ (afbfForward A B γ x) := rfl
+    afbfBackward A B C γ = fun x ↦ resolvent C γ (afbfForward A B γ x) := by rfl
 
 @[simp, grind =] theorem afbfBackward_apply (A B : H → H) (C : H → Set H) (γ : ℝ) (x : H) :
-    afbfBackward A B C γ x = resolvent C γ (afbfForward A B γ x) := rfl
+    afbfBackward A B C γ x = resolvent C γ (afbfForward A B γ x) := by rfl
 
 /-- Second forward (extragradient) evaluation $q = p - \gamma (A(p) + B(p))$ in AFBF. -/
 noncomputable def afbfExtragrad (A B : H → H) (C : H → Set H) (γ : ℝ) (x : H) : H :=
@@ -599,11 +599,13 @@ noncomputable def afbfExtragrad (A B : H → H) (C : H → Set H) (γ : ℝ) (x 
 /-- Definitional unfolding of `afbfExtragrad`. -/
 theorem afbfExtragrad_def (A B : H → H) (C : H → Set H) (γ : ℝ) :
     afbfExtragrad A B C γ = fun x ↦
-      afbfBackward A B C γ x - γ • (A (afbfBackward A B C γ x) + B (afbfBackward A B C γ x)) := rfl
+      afbfBackward A B C γ x -
+        γ • (A (afbfBackward A B C γ x) + B (afbfBackward A B C γ x)) := by rfl
 
 @[simp, grind =] theorem afbfExtragrad_apply (A B : H → H) (C : H → Set H) (γ : ℝ) (x : H) :
     afbfExtragrad A B C γ x =
-      afbfBackward A B C γ x - γ • (A (afbfBackward A B C γ x) + B (afbfBackward A B C γ x)) := rfl
+      afbfBackward A B C γ x -
+        γ • (A (afbfBackward A B C γ x) + B (afbfBackward A B C γ x)) := by rfl
 
 /-- Unprojected shadow update $\hat{x} = q - z + x$ in the AFBF algorithm. -/
 noncomputable def afbfShadow (A B : H → H) (C : H → Set H) (γ : ℝ) (x : H) : H :=
@@ -611,10 +613,10 @@ noncomputable def afbfShadow (A B : H → H) (C : H → Set H) (γ : ℝ) (x : H
 
 /-- Definitional unfolding of `afbfShadow`. -/
 theorem afbfShadow_def (A B : H → H) (C : H → Set H) (γ : ℝ) :
-    afbfShadow A B C γ = fun x ↦ afbfExtragrad A B C γ x - afbfForward A B γ x + x := rfl
+    afbfShadow A B C γ = fun x ↦ afbfExtragrad A B C γ x - afbfForward A B γ x + x := by rfl
 
 @[simp, grind =] theorem afbfShadow_apply (A B : H → H) (C : H → Set H) (γ : ℝ) (x : H) :
-    afbfShadow A B C γ x = afbfExtragrad A B C γ x - afbfForward A B γ x + x := rfl
+    afbfShadow A B C γ x = afbfExtragrad A B C γ x - afbfForward A B γ x + x := by rfl
 
 /-- Full projected AFBF update $x^+ = \mathrm{proj}_{\mathrm{dom}(C)}(\hat{x})$. -/
 noncomputable def afbfStep (A B : H → H) (C : H → Set H) (γ : ℝ) (x : H) : H :=
@@ -623,10 +625,11 @@ noncomputable def afbfStep (A B : H → H) (C : H → Set H) (γ : ℝ) (x : H) 
 /-- Definitional unfolding of `afbfStep`. -/
 theorem afbfStep_def (A B : H → H) (C : H → Set H) (γ : ℝ) :
     afbfStep A B C γ =
-      fun x ↦ Metric.nearestPointProj (effectiveDomain C) (afbfShadow A B C γ x) := rfl
+      fun x ↦ Metric.nearestPointProj (effectiveDomain C) (afbfShadow A B C γ x) := by rfl
 
 @[simp, grind =] theorem afbfStep_apply (A B : H → H) (C : H → Set H) (γ : ℝ) (x : H) :
-    afbfStep A B C γ x = Metric.nearestPointProj (effectiveDomain C) (afbfShadow A B C γ x) := rfl
+    afbfStep A B C γ x =
+      Metric.nearestPointProj (effectiveDomain C) (afbfShadow A B C γ x) := by rfl
 
 /-- Inclusion certificate (residual) vector $u = \gamma^{-1}(z - p) + A(p) + B(p)$ of an AFBF step.
 -/
@@ -638,12 +641,12 @@ noncomputable def afbfResidual (A B : H → H) (C : H → Set H) (γ : ℝ) (x :
 theorem afbfResidual_def (A B : H → H) (C : H → Set H) (γ : ℝ) :
     afbfResidual A B C γ = fun x ↦
       γ⁻¹ • (afbfForward A B γ x - afbfBackward A B C γ x) +
-        A (afbfBackward A B C γ x) + B (afbfBackward A B C γ x) := rfl
+        A (afbfBackward A B C γ x) + B (afbfBackward A B C γ x) := by rfl
 
 @[simp, grind =] theorem afbfResidual_apply (A B : H → H) (C : H → Set H) (γ : ℝ) (x : H) :
     afbfResidual A B C γ x =
       γ⁻¹ • (afbfForward A B γ x - afbfBackward A B C γ x) +
-        A (afbfBackward A B C γ x) + B (afbfBackward A B C γ x) := rfl
+        A (afbfBackward A B C γ x) + B (afbfBackward A B C γ x) := by rfl
 
 /-- Expanded representation of `afbfResidual` for nonzero $\gamma \ne 0$:
 $u = \gamma^{-1}(x - p) + A(p) + B(p) - A(x) - B(x)$. -/
@@ -667,14 +670,14 @@ noncomputable def afbfIter (A B : H → H) (C : H → Set H) (γ : ℕ → ℝ) 
 theorem afbfIter_def (A B : H → H) (C : H → Set H) (γ : ℕ → ℝ) (x₀ : H) :
     ∀ k : ℕ, afbfIter A B C γ x₀ k =
       match k with | 0 => x₀ | m + 1 => afbfStep A B C (γ m) (afbfIter A B C γ x₀ m)
-  | 0 => rfl
-  | _ + 1 => rfl
+  | 0 => by rfl
+  | _ + 1 => by rfl
 
 @[simp, grind =] theorem afbfIter_zero (A B : H → H) (C : H → Set H) (γ : ℕ → ℝ) (x₀ : H) :
-    afbfIter A B C γ x₀ 0 = x₀ := rfl
+    afbfIter A B C γ x₀ 0 = x₀ := by rfl
 
 @[simp, grind =] theorem afbfIter_succ (A B : H → H) (C : H → Set H) (γ : ℕ → ℝ) (x₀ : H) (k : ℕ) :
-    afbfIter A B C γ x₀ (k + 1) = afbfStep A B C (γ k) (afbfIter A B C γ x₀ k) := rfl
+    afbfIter A B C γ x₀ (k + 1) = afbfStep A B C (γ k) (afbfIter A B C γ x₀ k) := by rfl
 
 /-- Prefix congruence for `afbfIter`: `afbfIter A B C γ x₀ k` depends only on `γ 0, ..., γ (k - 1)`.
 -/
@@ -693,10 +696,10 @@ noncomputable def afbfZSeq (A B : H → H) (C : H → Set H) (γ : ℕ → ℝ) 
 
 /-- Definitional unfolding of `afbfZSeq`. -/
 theorem afbfZSeq_def (A B : H → H) (C : H → Set H) (γ : ℕ → ℝ) (x₀ : H) :
-    afbfZSeq A B C γ x₀ = fun k ↦ afbfForward A B (γ k) (afbfIter A B C γ x₀ k) := rfl
+    afbfZSeq A B C γ x₀ = fun k ↦ afbfForward A B (γ k) (afbfIter A B C γ x₀ k) := by rfl
 
 @[simp, grind =] theorem afbfZSeq_apply (A B : H → H) (C : H → Set H) (γ : ℕ → ℝ) (x₀ : H) (k : ℕ) :
-    afbfZSeq A B C γ x₀ k = afbfForward A B (γ k) (afbfIter A B C γ x₀ k) := rfl
+    afbfZSeq A B C γ x₀ k = afbfForward A B (γ k) (afbfIter A B C γ x₀ k) := by rfl
 
 /-- Backward (resolvent) sequence $p_k = J_{\gamma_k C}(z_k)$ along `afbfIter`. -/
 noncomputable def afbfPSeq (A B : H → H) (C : H → Set H) (γ : ℕ → ℝ) (x₀ : H) (k : ℕ) : H :=
@@ -704,10 +707,10 @@ noncomputable def afbfPSeq (A B : H → H) (C : H → Set H) (γ : ℕ → ℝ) 
 
 /-- Definitional unfolding of `afbfPSeq`. -/
 theorem afbfPSeq_def (A B : H → H) (C : H → Set H) (γ : ℕ → ℝ) (x₀ : H) :
-    afbfPSeq A B C γ x₀ = fun k ↦ afbfBackward A B C (γ k) (afbfIter A B C γ x₀ k) := rfl
+    afbfPSeq A B C γ x₀ = fun k ↦ afbfBackward A B C (γ k) (afbfIter A B C γ x₀ k) := by rfl
 
 @[simp, grind =] theorem afbfPSeq_apply (A B : H → H) (C : H → Set H) (γ : ℕ → ℝ) (x₀ : H) (k : ℕ) :
-    afbfPSeq A B C γ x₀ k = afbfBackward A B C (γ k) (afbfIter A B C γ x₀ k) := rfl
+    afbfPSeq A B C γ x₀ k = afbfBackward A B C (γ k) (afbfIter A B C γ x₀ k) := by rfl
 
 /-- Second-forward (extragradient) sequence $q_k = p_k - \gamma_k (A(p_k) + B(p_k))$ along
 `afbfIter`. -/
@@ -716,10 +719,10 @@ noncomputable def afbfQSeq (A B : H → H) (C : H → Set H) (γ : ℕ → ℝ) 
 
 /-- Definitional unfolding of `afbfQSeq`. -/
 theorem afbfQSeq_def (A B : H → H) (C : H → Set H) (γ : ℕ → ℝ) (x₀ : H) :
-    afbfQSeq A B C γ x₀ = fun k ↦ afbfExtragrad A B C (γ k) (afbfIter A B C γ x₀ k) := rfl
+    afbfQSeq A B C γ x₀ = fun k ↦ afbfExtragrad A B C (γ k) (afbfIter A B C γ x₀ k) := by rfl
 
 @[simp, grind =] theorem afbfQSeq_apply (A B : H → H) (C : H → Set H) (γ : ℕ → ℝ) (x₀ : H) (k : ℕ) :
-    afbfQSeq A B C γ x₀ k = afbfExtragrad A B C (γ k) (afbfIter A B C γ x₀ k) := rfl
+    afbfQSeq A B C γ x₀ k = afbfExtragrad A B C (γ k) (afbfIter A B C γ x₀ k) := by rfl
 
 /-- Unprojected shadow sequence $\hat{x}_k = q_k - z_k + x_k$ along `afbfIter`. -/
 noncomputable def afbfHatSeq (A B : H → H) (C : H → Set H) (γ : ℕ → ℝ) (x₀ : H) (k : ℕ) : H :=
@@ -727,11 +730,11 @@ noncomputable def afbfHatSeq (A B : H → H) (C : H → Set H) (γ : ℕ → ℝ
 
 /-- Definitional unfolding of `afbfHatSeq`. -/
 theorem afbfHatSeq_def (A B : H → H) (C : H → Set H) (γ : ℕ → ℝ) (x₀ : H) :
-    afbfHatSeq A B C γ x₀ = fun k ↦ afbfShadow A B C (γ k) (afbfIter A B C γ x₀ k) := rfl
+    afbfHatSeq A B C γ x₀ = fun k ↦ afbfShadow A B C (γ k) (afbfIter A B C γ x₀ k) := by rfl
 
 @[simp, grind =] theorem afbfHatSeq_apply (A B : H → H) (C : H → Set H) (γ : ℕ → ℝ) (x₀ : H)
     (k : ℕ) :
-    afbfHatSeq A B C γ x₀ k = afbfShadow A B C (γ k) (afbfIter A B C γ x₀ k) := rfl
+    afbfHatSeq A B C γ x₀ k = afbfShadow A B C (γ k) (afbfIter A B C γ x₀ k) := by rfl
 
 /-- Inclusion-residual sequence $u_k = \gamma_k^{-1}(z_k - p_k) + A(p_k) + B(p_k)$ along `afbfIter`.
 -/
@@ -740,11 +743,11 @@ noncomputable def afbfResidualSeq (A B : H → H) (C : H → Set H) (γ : ℕ �
 
 /-- Definitional unfolding of `afbfResidualSeq`. -/
 theorem afbfResidualSeq_def (A B : H → H) (C : H → Set H) (γ : ℕ → ℝ) (x₀ : H) :
-    afbfResidualSeq A B C γ x₀ = fun k ↦ afbfResidual A B C (γ k) (afbfIter A B C γ x₀ k) := rfl
+    afbfResidualSeq A B C γ x₀ = fun k ↦ afbfResidual A B C (γ k) (afbfIter A B C γ x₀ k) := by rfl
 
 @[simp, grind =] theorem afbfResidualSeq_apply (A B : H → H) (C : H → Set H) (γ : ℕ → ℝ) (x₀ : H)
     (k : ℕ) :
-    afbfResidualSeq A B C γ x₀ k = afbfResidual A B C (γ k) (afbfIter A B C γ x₀ k) := rfl
+    afbfResidualSeq A B C γ x₀ k = afbfResidual A B C (γ k) (afbfIter A B C γ x₀ k) := by rfl
 
 /-- Simultaneous state-and-stepsize recursion $(x_k, \gamma_k)_{k \in \mathbb{N}}$ generated from an
 adaptive stepsize selector `stepGamma : ℕ → H → ℝ` and initial point $x_0 \in H$. -/
@@ -765,12 +768,12 @@ theorem afbfAdaptivePair_def (A B : H → H) (C : H → Set H) (stepGamma : ℕ 
         let xNext := afbfStep A B C (afbfAdaptivePair A B C stepGamma x₀ m).2
           (afbfAdaptivePair A B C stepGamma x₀ m).1
         (xNext, stepGamma (m + 1) xNext)
-  | 0 => rfl
-  | _ + 1 => rfl
+  | 0 => by rfl
+  | _ + 1 => by rfl
 
 @[simp, grind =] theorem afbfAdaptivePair_zero (A B : H → H) (C : H → Set H)
     (stepGamma : ℕ → H → ℝ) (x₀ : H) :
-    afbfAdaptivePair A B C stepGamma x₀ 0 = (x₀, stepGamma 0 x₀) := rfl
+    afbfAdaptivePair A B C stepGamma x₀ 0 = (x₀, stepGamma 0 x₀) := by rfl
 
 @[simp, grind =] theorem afbfAdaptivePair_succ (A B : H → H) (C : H → Set H)
     (stepGamma : ℕ → H → ℝ) (x₀ : H) (k : ℕ) :
@@ -778,15 +781,15 @@ theorem afbfAdaptivePair_def (A B : H → H) (C : H → Set H) (stepGamma : ℕ 
       (afbfStep A B C (afbfAdaptivePair A B C stepGamma x₀ k).2
         (afbfAdaptivePair A B C stepGamma x₀ k).1,
         stepGamma (k + 1) (afbfStep A B C (afbfAdaptivePair A B C stepGamma x₀ k).2
-          (afbfAdaptivePair A B C stepGamma x₀ k).1)) := rfl
+          (afbfAdaptivePair A B C stepGamma x₀ k).1)) := by rfl
 
 /-- At every step $k$, the second component of `afbfAdaptivePair` equals `stepGamma` applied to its
 first component. -/
 theorem afbfAdaptivePair_snd (A B : H → H) (C : H → Set H) (stepGamma : ℕ → H → ℝ) (x₀ : H) :
     ∀ k : ℕ, (afbfAdaptivePair A B C stepGamma x₀ k).2 =
       stepGamma k (afbfAdaptivePair A B C stepGamma x₀ k).1
-  | 0 => rfl
-  | _ + 1 => rfl
+  | 0 => by rfl
+  | _ + 1 => by rfl
 
 /-- Adaptive stepsize sequence $\gamma_k = \mathrm{stepGamma}(k, x_k)$ induced by a state-dependent
 stepsize rule `stepGamma : ℕ → H → ℝ` starting at $x_0 \in H$. -/
@@ -797,18 +800,18 @@ noncomputable def afbfAdaptiveGamma (A B : H → H) (C : H → Set H) (stepGamma
 /-- Definitional unfolding of `afbfAdaptiveGamma`. -/
 theorem afbfAdaptiveGamma_def (A B : H → H) (C : H → Set H) (stepGamma : ℕ → H → ℝ) (x₀ : H) :
     afbfAdaptiveGamma A B C stepGamma x₀ =
-      fun k ↦ (afbfAdaptivePair A B C stepGamma x₀ k).2 := rfl
+      fun k ↦ (afbfAdaptivePair A B C stepGamma x₀ k).2 := by rfl
 
 @[simp, grind =] theorem afbfAdaptiveGamma_apply (A B : H → H) (C : H → Set H)
     (stepGamma : ℕ → H → ℝ) (x₀ : H) (k : ℕ) :
-    afbfAdaptiveGamma A B C stepGamma x₀ k = (afbfAdaptivePair A B C stepGamma x₀ k).2 := rfl
+    afbfAdaptiveGamma A B C stepGamma x₀ k = (afbfAdaptivePair A B C stepGamma x₀ k).2 := by rfl
 
 /-- Running `afbfIter` with `afbfAdaptiveGamma` recovers the state component of `afbfAdaptivePair`
 at every step $k \in \mathbb{N}$. -/
 theorem afbfIter_afbfAdaptiveGamma (A B : H → H) (C : H → Set H) (stepGamma : ℕ → H → ℝ) (x₀ : H) :
     ∀ k : ℕ, afbfIter A B C (afbfAdaptiveGamma A B C stepGamma x₀) x₀ k =
       (afbfAdaptivePair A B C stepGamma x₀ k).1
-  | 0 => rfl
+  | 0 => by rfl
   | k + 1 => by
     rw [afbfIter_succ, afbfAdaptiveGamma_apply, afbfIter_afbfAdaptiveGamma A B C stepGamma x₀ k,
       afbfAdaptivePair_succ]

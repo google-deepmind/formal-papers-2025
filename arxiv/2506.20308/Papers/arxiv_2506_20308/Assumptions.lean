@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wei Cai, Shuixin Fang, Tao Zhou, "Deep
    random difference method for high-dimensional quasilinear parabolic partial differential
-   equations", arXiv:2506.20308 (v1), https://arxiv.org/abs/2506.20308v1. Original paper copyright
+   equations", arXiv:2506.20308 (v2), https://arxiv.org/abs/2506.20308v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,12 +15,12 @@ public import Mathlib.Probability.Density
 public import Mathlib.Probability.Independence.Basic
 
 /-!
-# Discretizations, Standing Assumptions, and Error Constants (`arXiv:2506.20308v1`)
+# Discretizations, Standing Assumptions, and Error Constants (`arXiv:2506.20308v2`)
 
 This module formalizes the uniform time grid, pilot-driven Euler-Maruyama spatial sampling paths,
 density-weighted moment functionals, discretized RDM loss, RDM noise moment conditions, explicit
 truncation/stability/convergence constants, and the three standing assumption structures from
-Appendix A of `arXiv:2506.20308v1` under standard Lean axioms.
+Appendix A of `arXiv:2506.20308v2` under standard Lean axioms.
 
 ## Main declarations
 

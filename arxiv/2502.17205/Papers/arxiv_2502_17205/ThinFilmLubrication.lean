@@ -15,7 +15,6 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Papers.arxiv_2502_17205.ThinFilmProfiles
 public import Papers.arxiv_2502_17205.ThinFilmIntegrals
-public import Papers.arxiv_2502_17205.ThinFilmKinematics
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -24,6 +23,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2502_17205.ThinFilmKinematics
 
 /-!
 # Two-Layer Thin Film Bulk Solute Evolution and Asymptotic Limits
@@ -33,8 +33,9 @@ Formalization of the second half of Section 2 (`sec:2`, `main.tex:774–843`) an
 for two-layer thin film flow with a perfectly soluble anti-surfactant* (`arXiv:2502.17205v2`,
 DOI `10.1137/25m1736992`), proved under standard Lean axioms.
 
-This module publicly re-exports `Papers.arxiv_2502_17205.ThinFilmProfiles`,
-`Papers.arxiv_2502_17205.ThinFilmIntegrals`, and `Papers.arxiv_2502_17205.ThinFilmKinematics`,
+This module publicly re-exports `Papers.arxiv_2502_17205.ThinFilmProfiles` and
+`Papers.arxiv_2502_17205.ThinFilmIntegrals` (alongside the kinematic evolution equations in
+`Papers.arxiv_2502_17205.ThinFilmKinematics`),
 which define the constitutive laws, unit normal/tangent frames, lubrication pressures and parabolic
 velocity profiles, capillarity and volumetric fluxes, Fundamental Theorem of Calculus depth
 integrals, and Leibniz-rule kinematic evolution equations (`eq: 2.14main`–`eq: 2.24second`,

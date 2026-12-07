@@ -1,5 +1,7 @@
 # Low-rankness and Smoothness Meet Subspace (`arXiv:2508.03049`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jun Zhang, Chao Yi, Mingxi Ma, Mengling He, and Chao Wang, *Low-rankness and Smoothness Meet Subspace: A Unified Tensor Regularization for Hyperspectral Image Super-resolution* (`arXiv:2508.03049`, `arXiv math.NA (2026)`).
 
 ## Formalization Notes
@@ -28,7 +30,7 @@ Lean 4 formalization of Jun Zhang, Chao Yi, Mingxi Ma, Mengling He, and Chao Wan
 - **Title**: *Low-rankness and Smoothness Meet Subspace: A Unified Tensor Regularization for Hyperspectral Image Super-resolution*
 - **Author(s)**: Jun Zhang, Chao Yi, Mingxi Ma, Mengling He, Chao Wang
 - **Copyright**: Copyright © 2026 Jun Zhang, Chao Yi, Mingxi Ma, Mengling He, Chao Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.03049 (`arXiv:2508.03049`); `arXiv math.NA (2026)`
+- **Source**: https://arxiv.org/abs/2508.03049 (`arXiv:2508.03049v2`); `arXiv math.NA (2026)`
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2508_03049.lean`, `Papers/arxiv_2508_03049/*.lean`) and companion `README.md` is an AI-generated mathematical formalization adapted from `revised_manuscript.tex`. No endorsement by or affiliation with the original authors or copyright holders is implied.

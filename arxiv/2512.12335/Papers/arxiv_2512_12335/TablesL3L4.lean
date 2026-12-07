@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anup Kushwaha, Om Prakash, "Hulls of Free
-   Linear Codes over a Non-Unital Ring", arXiv:2512.12335 (v1),
+   Linear Codes over a Non-Unital Ring", arXiv:2512.12335 (v2),
    https://arxiv.org/abs/2512.12335. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2512_12335.TableHelpers
 
 Formalizes entries `#108..#117` from Tables 10, 10a, and 11 in Section 4 (`L2095–L2204`) of
 Anup Kushwaha and Om Prakash, *Hulls of Free Linear Codes over a Non-Unital Ring*
-(`arXiv:2512.12335v1`), covering all `l₃`-optimal free `FineRingE`-linear codes of lengths
+(`arXiv:2512.12335v2`), covering all `l₃`-optimal free `FineRingE`-linear codes of lengths
 `6..8` and the `l₄`-optimal free `FineRingE`-linear code of length `8`, together with pairwise
 permutation-inequivalence proofs for the `(8, 3, 3)` and `(8, 5, 3)` multi-entry groups.
 

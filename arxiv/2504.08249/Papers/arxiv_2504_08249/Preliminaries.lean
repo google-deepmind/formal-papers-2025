@@ -89,7 +89,7 @@ def minkowskiSum {E : Type*} [Add E] (X Y : Set E) : Set E := X + Y
 theorem minkowskiSum_def {E : Type*} [Add E] (X Y : Set E) :
     minkowskiSum X Y = X + Y := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_minkowskiSum_iff {E : Type*} [Add E] {X Y : Set E} {z : E} :
     z ∈ minkowskiSum X Y ↔ ∃ x ∈ X, ∃ y ∈ Y, x + y = z := Set.mem_add
 
@@ -402,7 +402,7 @@ theorem isClassKIco_def (a : ℝ) (α : ℝ → ℝ) :
       (0 < a ∧ ContinuousOn α (Set.Ico 0 a) ∧ (∀ s ∈ Set.Ico 0 a, 0 ≤ α s) ∧
         α 0 = 0 ∧ StrictMonoOn α (Set.Ico 0 a)) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isClassKIco_iff {a : ℝ} {α : ℝ → ℝ} :
     IsClassKIco a α ↔
       0 < a ∧ ContinuousOn α (Set.Ico 0 a) ∧ (∀ s ∈ Set.Ico 0 a, 0 ≤ α s) ∧
@@ -428,7 +428,7 @@ theorem isExtendedClassK_def (α : ℝ → ℝ) :
     IsExtendedClassK α =
       (Continuous α ∧ α 0 = 0 ∧ StrictMono α ∧ Tendsto α atTop atTop) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isExtendedClassK_iff {α : ℝ → ℝ} :
     IsExtendedClassK α ↔
       Continuous α ∧ α 0 = 0 ∧ StrictMono α ∧ Tendsto α atTop atTop := Iff.rfl
@@ -442,7 +442,7 @@ def IsExtendedClassKInf (α : ℝ → ℝ) : Prop :=
 theorem isExtendedClassKInf_def (α : ℝ → ℝ) :
     IsExtendedClassKInf α = (IsExtendedClassK α ∧ Tendsto α atBot atBot) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isExtendedClassKInf_iff {α : ℝ → ℝ} :
     IsExtendedClassKInf α ↔
       (Continuous α ∧ α 0 = 0 ∧ StrictMono α ∧ Tendsto α atTop atTop) ∧

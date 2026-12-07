@@ -1,8 +1,10 @@
 # Formalization of arXiv:2501.08757 — *Transient Instability and Patterns of Reactivity in Diffusive-Chemotaxis Soil Carbon Dynamics*
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Fasma Diele, Andrew L. Krause, Deborah Lacitignola, Carmela Marangi, Angela Monti, Edgardo Villar-Sepúlveda
 - **Title**: *Transient Instability and Patterns of Reactivity in Diffusive-Chemotaxis Soil Carbon Dynamics* ([arXiv:2501.08757](https://arxiv.org/abs/2501.08757))
-- **Source**: `main_arxiv.tex` (`arXiv:2501.08757`)
+- **Source**: `main_arxiv.tex` (`arXiv:2501.08757v4`)
 - **Root umbrella**: `Papers/arxiv_2501_08757.lean` (`Papers.arxiv_2501_08757`)
 - **Supporting reusable modules**: `PaperLib.Analysis.Matrix.TransientGrowth` (`Basic`, `Pseudospectrum`, `Planar`), `PaperLib.Analysis.ODE.PlanarStability`, `PaperLib.Analysis.ODE.RouthHurwitz`
 - **Axioms & scope**: `0` `sorry`s; all results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Covers all analytical PDE, linear-stability, non-normality, reactivity, Kreiss, Klika, MOMOS threshold/comparative-statics, and 1D weakly nonlinear Stuart–Landau theorems (Sections 2–5), together with machine-checked counterexamples and repairs in `## Formalization Notes`. Numerical PDE simulations (`IMSP_IE`, `ode15s`, `VisualPDE`), `EigTool` pseudospectral grid evaluations, and `pde2path` numerical continuation branches (Sections 4.1–4.2 and Section 5 computational plots/tables) are not formalized.

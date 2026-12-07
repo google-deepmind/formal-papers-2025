@@ -14,7 +14,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from:
 Bijan Bagchi and Sauvik Sen, "Painlevé-Gullstrand coordinates for Kiselev black holes",
-arXiv:2510.07263v1, https://arxiv.org/abs/2510.07263
+arXiv:2510.07263v2, https://arxiv.org/abs/2510.07263
 (J. Theor. Exp. Appl. Phys. 2(3), 01-14, 2026).
 Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -44,10 +44,10 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Charged Kiselev Black Hole in the Dust-Dominated Sector (`arXiv:2510.07263v1`)
+# Charged Kiselev Black Hole in the Dust-Dominated Sector (`arXiv:2510.07263v2`)
 
 Formalization of Subsection 2.2 (*"The dust case"*, barotropic index `ω = 0`) of Bijan Bagchi
-and Sauvik Sen, *"Painlevé-Gullstrand coordinates for Kiselev black holes"* (`arXiv:2510.07263v1`,
+and Sauvik Sen, *"Painlevé-Gullstrand coordinates for Kiselev black holes"* (`arXiv:2510.07263v2`,
 https://arxiv.org/abs/2510.07263).
 
 ## Main declarations
@@ -115,7 +115,7 @@ https://arxiv.org/abs/2510.07263).
 
 ## Formalization notes
 
-Two algebraic discrepancies in `arXiv:2510.07263v1` (Subsection 2.2, lines 310 and 315–316) are
+Two algebraic discrepancies in `arXiv:2510.07263v2` (Subsection 2.2, lines 310 and 315–316) are
 characterized in general and illustrated on the benchmark `(M, Q, α) = (1, 3 / 4, 1 / 2)`:
 1. The horizon sum is `r₊ + r₋ = 2 * M + α` (equal to `2 * (M + α)` iff `α = 0`); at
    `(1, 3 / 4, 1 / 2)` it is `5 / 2 ≠ 3`.

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jialin Liu, Lisang Ding, Stanley Osher,
    Wotao Yin, "Expressive Power of Implicit Models: Rich Equilibria and Test-Time Scaling",
-   arXiv:2510.03638 (v1), https://arxiv.org/abs/2510.03638. Original paper copyright (c) 2026
+   arXiv:2510.03638 (v4), https://arxiv.org/abs/2510.03638. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Calculus.ContDiff.Operations
 This module formalizes the general-form linear programming problem (`eq:lp`), its exact shift/slack
 reduction to standard form, and its parametric NLP KKT representation from Section 3.3 and
 Appendix E of Jialin Liu, Lisang Ding, Stanley Osher, and Wotao Yin, *"Expressive Power of Implicit
-Models: Rich Equilibria and Test-Time Scaling"* (`arXiv:2510.03638v1`), under standard Lean axioms:
+Models: Rich Equilibria and Test-Time Scaling"* (`arXiv:2510.03638v4`), under standard Lean axioms:
 
 1. **General-form LP carriers (`RelOp`, `GenLPParam`, `IsGenLPFeasible`, `IsGenLPOptimal`,
    `genLPFeasibleBoundedSet`, `genLPSolutionMap`)**: Euclidean parameter representation of

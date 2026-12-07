@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Noah Amsel, Pratyush Avi, Tyler Chen, Feyza
    Duman Keles, Chinmay Hegde, Cameron Musco, Christopher Musco, David Persson, "Query Efficient
-   Structured Matrix Learning", arXiv:2507.19290 (v1), https://arxiv.org/abs/2507.19290.
+   Structured Matrix Learning", arXiv:2507.19290 (v2), https://arxiv.org/abs/2507.19290.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 # Wishart Frobenius Second Moment, Orthogonal Contraction, and Grid Embeddings
 
 Reusable technical building blocks for the two-sided Wishart lower bounds in Section 5 of
-`arXiv:2507.19290v1`:
+`arXiv:2507.19290v2`:
 
 1. **Markov and Frobenius orthogonal projection lemmas**: `markov_real_le`,
    `frobenius_norm_sq_eq_sum_sq`, `frobenius_norm_sq_mul_orth_conj`, and

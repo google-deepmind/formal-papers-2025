@@ -19,7 +19,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 # Polymatroid Contraction by a Cyclic Flat
 
 Formalization of Section 4.2 of Vladislav Pokidkin, *Combinatorics behind discriminants of
-polynomial systems* (`arXiv:2509.02963v1`, `260213.tex` revision dated 2026-02-14).
+polynomial systems* (`arXiv:2509.02963v2`, `260213.tex` revision dated 2026-02-14).
 
 This module establishes the defect formulas for polymatroid contraction by a cyclic flat of the
 induced matroid, the cyclic-core formula in a contraction, the commutativity of polymatroid

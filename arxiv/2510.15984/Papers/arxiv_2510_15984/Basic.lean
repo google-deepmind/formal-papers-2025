@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. E. Feldman, "Berms without Calibration",
-   arXiv:2510.15984 (v1), https://arxiv.org/abs/2510.15984, DOI:
+   arXiv:2510.15984 (v2), https://arxiv.org/abs/2510.15984, DOI:
    https://doi.org/10.21314/JOR.2025.015. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -32,7 +32,7 @@ import TauCeti.Probability.Distributions.Gaussian.Cdf
 # Core Definitions, Swap Decompositions, and Annuity Numeraire Measure Changes
 
 This module establishes the foundational mathematical objects and identities used throughout the
-formalization of K. E. Feldman, *Berms without Calibration* (`arXiv:2510.15984v1`):
+formalization of K. E. Feldman, *Berms without Calibration* (`arXiv:2510.15984v2`):
 
 1. **Swaption payoffs, Bachelier pricing, and Gaussian densities**: `swaptionPayoff` for
    `(\omega(R - K))^+` (`\omega \in \{1, -1\}`), standard normal CDF/PDF wrappers `stdNormalCDF`
@@ -64,7 +64,7 @@ formalization of K. E. Feldman, *Berms without Calibration* (`arXiv:2510.15984v1
 
 ## Source correspondence
 
-- K. E. Feldman, *Berms without Calibration* (`arXiv:2510.15984v1`), Section 1, Eqs. (1)–(3),
+- K. E. Feldman, *Berms without Calibration* (`arXiv:2510.15984v2`), Section 1, Eqs. (1)–(3),
   Eq. (6), and Theorem 1 (Eq. (9)).
 - Section 2, Theorem 4, Eq. (19).
 -/

@@ -1,5 +1,7 @@
 # A Classification of Winning Sets of Cops in $\mathbb{Z}^n$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Kenzie Fontenot, Iris Nguyen, and Cody Olsen**, *"A Classification of Winning Sets of Cops in $\mathbb{Z}^n$"* (`arXiv:2509.03464v1`, 2025-09-03).
 
 All compiled definitions, examples, lemmas, theorems, and corollaries of `arXiv:2509.03464v1` are formalized inside `namespace Papers.arxiv_2509_03464` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axioms. As documented in [Formalization Notes](#formalization-notes), the literal pyramid boundaries $V_{m,l}^\pm$ coincide with the $\ell_1$-cone boundaries $W_{m,l}^\pm$ in dimension $n = 2$ (where Lemma 2, Theorem 3, and Corollary 3.1 hold verbatim for $V_{m,l}^\pm$), whereas for $n \ge 3$ and $n = 1$ we prove explicit counterexamples to the literal $V_{m,l}^\pm$ sufficiency/necessity statements alongside the repaired $\ell_1$-cone boundary $W_{m,l}^\pm$ theorems across all $n \ge 1$.

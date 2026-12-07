@@ -52,20 +52,20 @@ canonical `UniformMesh`, `Matrix`, `lrdi`, and `NumericalAnalysis.FiniteVolume.m
 
 ## Source correspondence
 
-* `sec_algorithm.tex:152–170`, `\label{eq: U_iq}`: `discreteMoments`, `lrdiMoments`,
+* `sec_algorithm.tex:152–170`, Eq. (29): `discreteMoments`, `lrdiMoments`,
   `lrdiMoments_eq_discreteMoments`.
-* `sec_algorithm.tex:173–209`, `\label{eq: moment_fluxes}`:
+* `sec_algorithm.tex:173–209`, Eq. (30), Eq. (33):
   `momentPosFluxMatrix`, `momentNegFluxMatrix`, `momentPosFluxCell`, `momentNegFluxCell`,
   `UniformMesh.momentUpwindPosFlux`, `UniformMesh.momentUpwindNegFlux`,
   `UniformMesh.discreteMoments_nodalUpwindPosFlux_eq`,
   `UniformMesh.discreteMoments_nodalUpwindNegFlux_eq`,
   `UniformMesh.semiDiscrete_momentEquation_of_isQCM`.
-* `sec_algorithm.tex:255–278`, `\label{eq: minmod_activate}`:
+* `sec_algorithm.tex:255–278`, Eq. (42), Eq. (43), Remark 2:
   `minmodThree`, `minmodList`, `UniformMesh.cellAverage`, `minmodRightDiffMod`,
   `minmodLeftDiffMod`, `minmodModifiedLeftBoundary`, `minmodModifiedRightBoundary`,
   `IsTroubledCell`, `not_isTroubledCell_of_affine`, `minmodLimiterNodal`,
   `UniformMesh.cellAverage_minmodLimiterNodal`, `UniformMesh.minmodModified_eq_minmodLimiterNodal`.
-* `sec_algorithm.tex:285–324`, `\label{eq: nonlinear_qcm_system}`:
+* `sec_algorithm.tex:285–324`, Eq. (44), Eq. (45a)–(45d):
   `qcmFactorX`, `qcmFactorY`, `qcmNormalization`, `qcmDiscreteMaxwellian`, `qcmResidual`,
   `IsQCMCorrected`, `discreteMoments_bgkCollision_eq_zero_of_isQCM`.
 

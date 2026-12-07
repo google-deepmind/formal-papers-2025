@@ -1,5 +1,7 @@
 # A Novel STAP Algorithm via Volume Cross-Correlation Function on the Grassmann Manifold
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory and BGVCF-STAP space-time adaptive processing
 algorithm from Jia-Mian Li, Jian-Yi Chen, and Bing-Zhao Li, *A novel STAP algorithm via volume
 cross-correlation function on the Grassmann manifold* (`arXiv:2501.03255v1`).

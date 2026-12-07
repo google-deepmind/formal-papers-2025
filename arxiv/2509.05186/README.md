@@ -1,20 +1,22 @@
 # Probabilistic Operator Learning: Generative Modeling and Uncertainty Quantification for Foundation Models of Differential Equations
 
-Lean 4 formalization of **Benjamin J. Zhang, Siting Liu, Stanley J. Osher, and Markos A. Katsoulakis**, *"Probabilistic operator learning: generative modeling and uncertainty quantification for foundation models of differential equations"*, `arXiv:2509.05186v1` (2025).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Benjamin J. Zhang, Siting Liu, Stanley J. Osher, and Markos A. Katsoulakis**, *"Probabilistic operator learning: generative modeling and uncertainty quantification for foundation models of differential equations"*, `arXiv:2509.05186v2` (2025).
 
 ## Source & Attribution
 
 - **Title**: *Probabilistic operator learning: generative modeling and uncertainty quantification for foundation models of differential equations*
 - **Author(s)**: Benjamin J. Zhang, Siting Liu, Stanley J. Osher, Markos A. Katsoulakis
 - **Copyright**: Copyright © 2025 Benjamin J. Zhang, Siting Liu, Stanley J. Osher, Markos A. Katsoulakis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.05186 (`arXiv:2509.05186v1`); arXiv stat.ML (2025)
+- **Source**: https://arxiv.org/abs/2509.05186 (`arXiv:2509.05186v2`); arXiv stat.ML (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-All mathematical definitions, measure-theoretic and Markov-kernel constructions, theorems, remarks, and analytical benchmark derivations of `arXiv:2509.05186v1` are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2509_05186`. Empirical neural-network training runs, transformer hyperparameters, and numerical error tables in Section 5 and Appendix A are computational experiments illustrating the formalized theory.
+All mathematical definitions, measure-theoretic and Markov-kernel constructions, theorems, remarks, and analytical benchmark derivations of `arXiv:2509.05186v2` are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2509_05186`. Empirical neural-network training runs, transformer hyperparameters, and numerical error tables in Section 5 and Appendix A are computational experiments illustrating the formalized theory.
 
 ## Section-to-Module Mapping
 

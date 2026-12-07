@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vitor Gelsleichter Probst Curtarelli,
    Stephan Paul, and Anderson Wedderhoff Spengler, "Direction-of-Arrival and Noise Covariance
-   Matrix joint estimation for beamforming", arXiv:2511.10639 (v1),
+   Matrix joint estimation for beamforming", arXiv:2511.10639 (v4),
    https://arxiv.org/abs/2511.10639. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 # Acoustic Sensor Array Signal and Covariance Model
 
 Formalizes Section 2 of Curtarelli, Paul, and Spengler, *"Direction-of-Arrival and Noise
-Covariance Matrix joint estimation for beamforming"* (`arXiv:2511.10639v1`), together with the
+Covariance Matrix joint estimation for beamforming"* (`arXiv:2511.10639v4`), together with the
 planar/linear array geometry and covariance expansion results used across the paper, proved under
 standard Lean axioms:
 
@@ -72,7 +72,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-- `parts/2.SignalModel.tex` (`arXiv:2511.10639v1`): time-domain observed signal
+- `parts/2.SignalModel.tex` (`arXiv:2511.10639v4`): time-domain observed signal
   (`\label{eq:sec2:definition_observed-signal_time-domain}`, line 9), STFT planar-wave
   decomposition (`\label{eq:sec2:model_hat-y_mlk}`, lines 14–19), contaminating signal `γ_m[l,k]`
   (line 35), relative frequency response steering vectors
@@ -82,9 +82,9 @@ standard Lean axioms:
   modeled observed covariance matrix (`\label{eq:sec2:modeled_CM_Rbvyh}`, line 69), white-noise
   assumption `\bar{R}_v = I` (line 78), and modeled global noise covariance matrix
   (`\label{eq:sec2:def_NCM_Corr-bveta}`, line 94).
-- `parts/3.DoaEstimation.tex` (`arXiv:2511.10639v1`): planar and linear array symmetries
+- `parts/3.DoaEstimation.tex` (`arXiv:2511.10639v4`): planar and linear array symmetries
   (`\label{subsubsec:planar_arrays}`, lines 190–203).
-- `parts/5.Simulations.tex` (`arXiv:2511.10639v1`): `4 × 4` uniform rectangular array geometry
+- `parts/5.Simulations.tex` (`arXiv:2511.10639v4`): `4 × 4` uniform rectangular array geometry
   (lines 8–9).
 
 ## Formalization Notes

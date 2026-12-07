@@ -16,23 +16,24 @@ public import Papers.arxiv_2510_16002.FiniteVolumeScheme
 import Mathlib.Tactic
 
 /-!
-# Third-Order Uniform Non-Sonic Perturbation Bounds
+# Second- and Third-Order Uniform Non-Sonic Perturbation Bounds
 
-This module establishes uniform Lipschitz and perturbation stability bounds for the third-order
-semidiscrete finite-volume operator `semidiscreteRHSOrder3` over compact non-pole latitude
-intervals $\sigma \in [\sigma_{\min}, \sigma_{\max}]$ and bounded subcritical flows
-$h_\sigma \ge h_{\min} > 0$:
+This module establishes uniform Lipschitz and perturbation stability bounds for the second- and
+third-order semidiscrete finite-volume operators `semidiscreteRHSOrder2` and
+`semidiscreteRHSOrder3` over compact non-pole latitude intervals $\sigma \in [\sigma_{\min},
+\sigma_{\max}]$ and bounded subcritical flows $h_\sigma \ge h_{\min} > 0$:
 
 - `fluctuation1D_sub_bound_Icc`: uniform Lipschitz bound for `fluctuation1D`.
 - `fluctuation2D_sub_bound_Icc`: uniform Lipschitz bound for `fluctuation2D`.
 - `nonSonic_of_small_momentum`: non-sonic acoustic gap $\delta_0$ for small momenta.
 - `semidiscreteRHSOrder3_perturbation_bound`: uniform edge/volume perturbation estimate for
   `semidiscreteRHSOrder3`.
+- `semidiscreteRHSOrder2_perturbation_bound`: uniform edge/volume perturbation estimate for
+  `semidiscreteRHSOrder2`.
 
 ## Source correspondence
 
-- `review1_ex_article.tex`: Sections 3 (`SM1`) and 4.2.4
-  (`\label{sec:4.2.4}`, Remark 2).
+- `review1_ex_article.tex`: Sections 3 (`SM1`) and 4.2.4 (Remark 2).
 
 ## Formalization Notes
 
@@ -932,6 +933,241 @@ theorem semidiscreteRHSOrder3_perturbation_bound (P : SphericalParams) (Pvisc : 
             gauss2x2CellRule.applyOn c
               (semidiscreteVolumeIntegrand P σ dσdφ PcellB pB dpθB dpφB))) := by
     rw [semidiscreteRHSOrder3_def, semidiscreteRHS_def, semidiscreteRHSOrder3_def,
+      semidiscreteRHS_def, ← smul_sub, add_sub_add_comm, ← Finset.sum_sub_distrib, ← smul_sub]
+    congr 2
+    refine Finset.sum_congr rfl fun dir _ ↦ ?_
+    rw [← smul_sub]
+  have hmax_div : max c.dθ c.dφ / cellArea c = 1 / min c.dθ c.dφ := by
+    rw [cellArea_def]
+    rcases le_total c.dθ c.dφ with h | h
+    · rw [max_eq_right h, min_eq_left h]; field_simp [c.hdφ.ne']
+    · rw [max_eq_left h, min_eq_right h]; field_simp [c.hdθ.ne']
+  rw [hRHS_sub, norm_smul, Real.norm_eq_abs, abs_neg, abs_of_pos (by positivity)]
+  calc 1 / (P.R * cellArea c) * ‖_‖
+      ≤ 1 / (P.R * cellArea c) * (4 * max c.dθ c.dφ * ((LnMax + 4 * δMax * LfMax) * eEdge) +
+          cellArea c * (Lv * (2 * eVol + 2 * eGrad))) :=
+        mul_le_mul_of_nonneg_left ((norm_add_le _ _).trans (add_le_add hedge_sum hvol_diff))
+          (by positivity)
+    _ = (4 / P.R) * (LnMax + 4 * δMax * LfMax) * (eEdge * (max c.dθ c.dφ / cellArea c)) +
+        (2 / P.R) * Lv * (eVol + eGrad) := by
+        field_simp [hR_pos.ne', harea_pos.ne']
+    _ = Cedge * (eEdge / min c.dθ c.dφ) + Cvol * (eVol + eGrad) := by
+        rw [hmax_div, mul_one_div]
+
+/-- Master perturbation bound comparing a numerical `semidiscreteRHSOrder2` evaluation against a
+consistent analytic reference state `(fun _ ↦ wStar, fun _ ↦ ησStar, PcellB, pB, dpθB, dpφB)`
+uniformly for non-sonic states away from the poles ($\sigma \in [\sigma_{\min}, \sigma_{\max}]$,
+$h_\sigma \ge h_{\min} > 0$). -/
+theorem semidiscreteRHSOrder2_perturbation_bound (P : SphericalParams) (Pvisc : Polynomial ℝ)
+    (σMin σMax hMin M δ₀ Mσ : ℝ)
+    (hσMin : 0 < σMin) (hσMax : σMin ≤ σMax) (hh : 0 < hMin) (hδ₀ : 0 < δ₀)
+    (hM : 0 ≤ M) (hMσ : 0 ≤ Mσ) :
+    ∃ Cedge Cvol : ℝ, 0 ≤ Cedge ∧ 0 ≤ Cvol ∧
+      ∀ (c : CartesianCell2D) (σ dσdφ : ℝ × ℝ → ℝ)
+        (wMinusA wPlusA : NeighborDir → ℝ × ℝ → Fin 3 → ℝ)
+        (ησMinusA ησPlusA : NeighborDir → ℝ × ℝ → ℝ)
+        (wStar : ℝ × ℝ → Fin 3 → ℝ) (ησStar : ℝ × ℝ → ℝ)
+        (PcellA : ℝ × ℝ → Fin 3 → ℝ) (pA dpθA dpφA : ℝ × ℝ → ℝ)
+        (PcellB : ℝ × ℝ → Fin 3 → ℝ) (pB dpθB dpφB : ℝ × ℝ → ℝ)
+        (eEdge eVol eGrad : ℝ),
+        0 ≤ eEdge → 0 ≤ eVol → 0 ≤ eGrad →
+        (∀ dir : NeighborDir,
+          let γ := edgeMidpoint c dir
+          σ γ ∈ Set.Icc σMin σMax ∧
+          hMin ≤ wMinusA dir γ 0 ∧ hMin ≤ wPlusA dir γ 0 ∧ hMin ≤ wStar γ 0 ∧
+          ‖wMinusA dir γ‖ ≤ M ∧ ‖wPlusA dir γ‖ ≤ M ∧ ‖wStar γ‖ ≤ M ∧
+          δ₀ ≤ |P.g * (wMinusA dir γ 0 + wPlusA dir γ 0) / (2 * σ γ) -
+            roeU1 (rotMatrix (unitNormalNu (edgeNormal dir).1 (edgeNormal dir).2 (σ γ)) *ᵥ
+                wMinusA dir γ)
+              (rotMatrix (unitNormalNu (edgeNormal dir).1 (edgeNormal dir).2 (σ γ)) *ᵥ
+                wPlusA dir γ) ^ 2| ∧
+          ‖wMinusA dir γ - wStar γ‖ ≤ eEdge ∧ ‖wPlusA dir γ - wStar γ‖ ≤ eEdge ∧
+          |ησMinusA dir γ - ησStar γ| ≤ eEdge ∧ |ησPlusA dir γ - ησStar γ| ≤ eEdge) →
+        (let x := (c.θc, c.φc);
+          σ x ∈ Set.Icc σMin σMax ∧ |dσdφ x| ≤ Mσ ∧
+          hMin ≤ PcellA x 0 ∧ hMin ≤ PcellB x 0 ∧
+          ‖PcellA x‖ ≤ M ∧ ‖PcellB x‖ ≤ M ∧
+          |pA x| ≤ M ∧ |pB x| ≤ M ∧ |dpθA x| ≤ M ∧ |dpθB x| ≤ M ∧
+          |dpφA x| ≤ M ∧ |dpφB x| ≤ M ∧
+          ‖PcellA x - PcellB x‖ ≤ eVol ∧ |pA x - pB x| ≤ eVol ∧
+          |dpθA x - dpθB x| ≤ eGrad ∧ |dpφA x - dpφB x| ≤ eGrad) →
+        ‖semidiscreteRHSOrder2 P Pvisc c σ dσdφ wMinusA wPlusA ησMinusA ησPlusA
+            PcellA pA dpθA dpφA -
+          semidiscreteRHSOrder2 P Pvisc c σ dσdφ (fun _ ↦ wStar) (fun _ ↦ wStar)
+            (fun _ ↦ ησStar) (fun _ ↦ ησStar) PcellB pB dpθB dpφB‖ ≤
+          Cedge * (eEdge / min c.dθ c.dφ) + Cvol * (eVol + eGrad) := by
+  obtain ⟨Lnθ, hLnθ, hnfθ⟩ := normalFlux_sub_norm_le (1, 0) σMin σMax hMin M hσMin hσMax hh hM
+  obtain ⟨Lnθ', hLnθ', hnfθ'⟩ := normalFlux_sub_norm_le (-1, 0) σMin σMax hMin M hσMin hσMax hh hM
+  obtain ⟨Lnφ, hLnφ, hnfφ⟩ := normalFlux_sub_norm_le (0, 1) σMin σMax hMin M hσMin hσMax hh hM
+  obtain ⟨Lnφ', hLnφ', hnfφ'⟩ := normalFlux_sub_norm_le (0, -1) σMin σMax hMin M hσMin hσMax hh hM
+  obtain ⟨Lfθ, hLfθ, hflθ⟩ :=
+    fluctuation2D_sub_bound_Icc P.g Pvisc (1, 0) σMin hMin M δ₀ hσMin hh hδ₀ (Or.inl one_ne_zero)
+  obtain ⟨Lfθ', hLfθ', hflθ'⟩ :=
+    fluctuation2D_sub_bound_Icc P.g Pvisc (-1, 0) σMin hMin M δ₀ hσMin hh hδ₀
+      (Or.inl (neg_ne_zero.mpr one_ne_zero))
+  obtain ⟨Lfφ, hLfφ, hflφ⟩ :=
+    fluctuation2D_sub_bound_Icc P.g Pvisc (0, 1) σMin hMin M δ₀ hσMin hh hδ₀ (Or.inr one_ne_zero)
+  obtain ⟨Lfφ', hLfφ', hflφ'⟩ :=
+    fluctuation2D_sub_bound_Icc P.g Pvisc (0, -1) σMin hMin M δ₀ hσMin hh hδ₀
+      (Or.inr (neg_ne_zero.mpr one_ne_zero))
+  obtain ⟨Lv, hLv, hvol⟩ :=
+    semidiscreteVolumeIntegrand_sub_norm_le P σMin σMax hMin M Mσ hσMin hσMax hh hM hMσ
+  let LnMax := max (max Lnθ Lnθ') (max Lnφ Lnφ')
+  let LfMax := max (max Lfθ Lfθ') (max Lfφ Lfφ')
+  let δMax := max (1 / σMin) 1
+  let Cedge := (4 / P.R) * (LnMax + 4 * δMax * LfMax)
+  let Cvol := (2 / P.R) * Lv
+  refine ⟨Cedge, Cvol, by have := P.hR; positivity, by have := P.hR; positivity, ?_⟩
+  intro c σ dσdφ wMinusA wPlusA ησMinusA ησPlusA wStar ησStar PcellA pA dpθA dpφA
+    PcellB pB dpθB dpφB eEdge eVol eGrad heEdge heVol heGrad hedge hcell
+  have hR_pos : 0 < P.R := P.hR
+  have hmin_pos : 0 < min c.dθ c.dφ := lt_min c.hdθ c.hdφ
+  have harea_pos : 0 < cellArea c := cellArea_pos c
+  have hedge_pt (dir : NeighborDir) :
+      let γ := edgeMidpoint c dir
+      ‖semidiscreteEdgeIntegrand P.g Pvisc σ wMinusA wPlusA ησMinusA ησPlusA dir γ -
+        semidiscreteEdgeIntegrand P.g Pvisc σ (fun _ ↦ wStar) (fun _ ↦ wStar)
+          (fun _ ↦ ησStar) (fun _ ↦ ησStar) dir γ‖ ≤
+        (LnMax + 4 * δMax * LfMax) * eEdge := by
+    intro γ
+    obtain ⟨hσ, hM0, hP0, hS0, hMM, hPM, hSM, hns, hdwM, hdwP, hdηM, hdηP⟩ := hedge dir
+    rw [semidiscreteEdgeIntegrand_def, semidiscreteEdgeIntegrand_def,
+      numericalFlux2D_consistent, numericalFlux2D_def, add_sub_right_comm]
+    have hnf_sub : ‖normalFlux (edgeNormal dir).1 (edgeNormal dir).2
+          (augState4 (wMinusA dir γ) (σ γ)) -
+        normalFlux (edgeNormal dir).1 (edgeNormal dir).2 (augState4 (wStar γ) (σ γ))‖ ≤
+        LnMax * eEdge := by
+      have hLn : ‖normalFlux (edgeNormal dir).1 (edgeNormal dir).2
+            (augState4 (wMinusA dir γ) (σ γ)) -
+          normalFlux (edgeNormal dir).1 (edgeNormal dir).2 (augState4 (wStar γ) (σ γ))‖ ≤
+          LnMax * ‖wMinusA dir γ - wStar γ‖ := by
+        cases dir
+        · exact (hnfφ (σ γ) _ (wStar γ) hσ hM0 hS0 hMM hSM).trans
+            (mul_le_mul_of_nonneg_right (le_trans (le_max_left _ _) (le_max_right _ _))
+              (norm_nonneg _))
+        · exact (hnfθ' (σ γ) _ (wStar γ) hσ hM0 hS0 hMM hSM).trans
+            (mul_le_mul_of_nonneg_right (le_trans (le_max_right _ _) (le_max_left _ _))
+              (norm_nonneg _))
+        · exact (hnfθ (σ γ) _ (wStar γ) hσ hM0 hS0 hMM hSM).trans
+            (mul_le_mul_of_nonneg_right (le_trans (le_max_left _ _) (le_max_left _ _))
+              (norm_nonneg _))
+        · exact (hnfφ' (σ γ) _ (wStar γ) hσ hM0 hS0 hMM hSM).trans
+            (mul_le_mul_of_nonneg_right (le_trans (le_max_right _ _) (le_max_right _ _))
+              (norm_nonneg _))
+      exact hLn.trans (mul_le_mul_of_nonneg_left hdwM (by positivity))
+    have hfl_sub : ‖fluctuation2D P.g Pvisc (edgeNormal dir) (σ γ) (wMinusA dir γ) (ησMinusA dir γ)
+          (wPlusA dir γ) (ησPlusA dir γ)‖ ≤ 4 * LfMax * eEdge := by
+      have hdw : ‖wPlusA dir γ - wMinusA dir γ‖ ≤ 2 * eEdge := by
+        rw [show wPlusA dir γ - wMinusA dir γ = (wPlusA dir γ - wStar γ) - (wMinusA dir γ - wStar γ)
+          from by abel]
+        exact (norm_sub_le _ _).trans (by linarith)
+      have hdη : |ησPlusA dir γ - ησMinusA dir γ| ≤ 2 * eEdge := by
+        rw [show ησPlusA dir γ - ησMinusA dir γ =
+          (ησPlusA dir γ - ησStar γ) - (ησMinusA dir γ - ησStar γ) by ring]
+        exact (abs_sub _ _).trans (by linarith)
+      have hL : ‖fluctuation2D P.g Pvisc (edgeNormal dir) (σ γ) (wMinusA dir γ) (ησMinusA dir γ)
+          (wPlusA dir γ) (ησPlusA dir γ)‖ ≤
+          LfMax * (‖wPlusA dir γ - wMinusA dir γ‖ + |ησPlusA dir γ - ησMinusA dir γ|) := by
+        cases dir
+        · exact (hflφ (σ γ) _ _ _ _ hσ.1 hM0 hP0 hMM hPM hns).trans
+            (mul_le_mul_of_nonneg_right (le_trans (le_max_left _ _) (le_max_right _ _))
+              (by positivity))
+        · exact (hflθ' (σ γ) _ _ _ _ hσ.1 hM0 hP0 hMM hPM hns).trans
+            (mul_le_mul_of_nonneg_right (le_trans (le_max_right _ _) (le_max_left _ _))
+              (by positivity))
+        · exact (hflθ (σ γ) _ _ _ _ hσ.1 hM0 hP0 hMM hPM hns).trans
+            (mul_le_mul_of_nonneg_right (le_trans (le_max_left _ _) (le_max_left _ _))
+              (by positivity))
+        · exact (hflφ' (σ γ) _ _ _ _ hσ.1 hM0 hP0 hMM hPM hns).trans
+            (mul_le_mul_of_nonneg_right (le_trans (le_max_right _ _) (le_max_right _ _))
+              (by positivity))
+      calc _ ≤ LfMax * (2 * eEdge + 2 * eEdge) :=
+            hL.trans (mul_le_mul_of_nonneg_left (add_le_add hdw hdη) (by positivity))
+        _ = 4 * LfMax * eEdge := by ring
+    have hδ_le : |normalDelta (edgeNormal dir).1 (edgeNormal dir).2 (σ γ)| ≤ δMax := by
+      have hσ_pos : 0 < σ γ := lt_of_lt_of_le hσMin hσ.1
+      rw [normalDelta_def, abs_of_nonneg (Real.sqrt_nonneg _)]
+      cases dir
+      · simp only [edgeNormal_north, zero_div, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
+          zero_pow, zero_add, one_pow, Real.sqrt_one]; exact le_max_right _ _
+      · simp only [edgeNormal_west, neg_div, one_div, even_two, Even.neg_pow, ne_eq,
+          OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, add_zero]
+        rw [Real.sqrt_sq (inv_nonneg.mpr hσ_pos.le)]
+        exact (inv_anti₀ hσMin hσ.1).trans (by rw [← one_div]; exact le_max_left _ _)
+      · simp only [edgeNormal_east, one_div, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
+          zero_pow, add_zero]
+        rw [Real.sqrt_sq (inv_nonneg.mpr hσ_pos.le)]
+        exact (inv_anti₀ hσMin hσ.1).trans (by rw [← one_div]; exact le_max_left _ _)
+      · simp only [edgeNormal_south, zero_div, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
+          zero_pow, zero_add, even_two, Even.neg_pow, one_pow, Real.sqrt_one]
+        exact le_max_right _ _
+    have hsm : ‖normalDelta (edgeNormal dir).1 (edgeNormal dir).2 (σ γ) •
+        fluctuation2D P.g Pvisc (edgeNormal dir) (σ γ) (wMinusA dir γ) (ησMinusA dir γ)
+          (wPlusA dir γ) (ησPlusA dir γ)‖ ≤ 4 * δMax * LfMax * eEdge := by
+      rw [norm_smul, Real.norm_eq_abs]
+      calc _ ≤ δMax * (4 * LfMax * eEdge) := mul_le_mul hδ_le hfl_sub (norm_nonneg _)
+            (by positivity)
+        _ = 4 * δMax * LfMax * eEdge := by ring
+    exact (norm_add_le _ _).trans (by linarith)
+  have hedge_sum : ‖∑ dir : NeighborDir, edgeLength c dir •
+        (unitRuleApplyOn midpointRule1D c dir
+            (semidiscreteEdgeIntegrand P.g Pvisc σ wMinusA wPlusA ησMinusA ησPlusA dir) -
+          unitRuleApplyOn midpointRule1D c dir
+            (semidiscreteEdgeIntegrand P.g Pvisc σ (fun _ ↦ wStar) (fun _ ↦ wStar)
+              (fun _ ↦ ησStar) (fun _ ↦ ησStar) dir))‖ ≤
+      4 * max c.dθ c.dφ * ((LnMax + 4 * δMax * LfMax) * eEdge) := by
+    refine (norm_sum_le _ _).trans ?_
+    have hdir (dir : NeighborDir) : ‖edgeLength c dir •
+        (unitRuleApplyOn midpointRule1D c dir
+            (semidiscreteEdgeIntegrand P.g Pvisc σ wMinusA wPlusA ησMinusA ησPlusA dir) -
+          unitRuleApplyOn midpointRule1D c dir
+            (semidiscreteEdgeIntegrand P.g Pvisc σ (fun _ ↦ wStar) (fun _ ↦ wStar)
+              (fun _ ↦ ησStar) (fun _ ↦ ησStar) dir))‖ ≤
+        max c.dθ c.dφ * ((LnMax + 4 * δMax * LfMax) * eEdge) := by
+      rw [norm_smul, Real.norm_eq_abs, abs_of_pos (edgeLength_pos c dir),
+        unitRuleApplyOn_eq_sum, unitRuleApplyOn_eq_sum, Fin.sum_univ_one, Fin.sum_univ_one,
+        midpointRule1D_weights, edgeQuadPoint_midpoint, one_smul, one_smul]
+      have hlen : edgeLength c dir ≤ max c.dθ c.dφ := by
+        cases dir
+        · rw [edgeLength_north]; exact le_max_left _ _
+        · rw [edgeLength_west]; exact le_max_right _ _
+        · rw [edgeLength_east]; exact le_max_right _ _
+        · rw [edgeLength_south]; exact le_max_left _ _
+      exact mul_le_mul hlen (hedge_pt dir) (norm_nonneg _) (c.hdθ.le.trans (le_max_left _ _))
+    rw [sum_neighborDir]
+    linarith [hdir .north, hdir .west, hdir .east, hdir .south]
+  have hvol_diff : ‖cellArea c • (midpointCellRule.applyOn c
+        (semidiscreteVolumeIntegrand P σ dσdφ PcellA pA dpθA dpφA) -
+      midpointCellRule.applyOn c
+        (semidiscreteVolumeIntegrand P σ dσdφ PcellB pB dpθB dpφB))‖ ≤
+      cellArea c * (Lv * (2 * eVol + 2 * eGrad)) := by
+    rw [norm_smul, Real.norm_eq_abs, abs_of_pos harea_pos, CellQuadRule.applyOn_def,
+      CellQuadRule.applyOn_def, Fin.sum_univ_one, Fin.sum_univ_one, midpointCellRule_weights,
+      cellQuadPoint_midpoint, one_smul, one_smul]
+    refine mul_le_mul_of_nonneg_left ?_ harea_pos.le
+    obtain ⟨hσ, hdσ, hA0, hB0, hAM, hBM, hpA, hpB, hθA, hθB, hφA, hφB,
+      hPe, hpe, hθe, hφe⟩ := hcell
+    have hvq := hvol (σ (c.θc, c.φc)) (dσdφ (c.θc, c.φc)) (PcellA (c.θc, c.φc))
+      (PcellB (c.θc, c.φc)) (pA (c.θc, c.φc)) (pB (c.θc, c.φc)) (dpθA (c.θc, c.φc))
+      (dpθB (c.θc, c.φc)) (dpφA (c.θc, c.φc)) (dpφB (c.θc, c.φc)) hσ hdσ hA0 hB0 hAM hBM
+      hpA hpB hθA hθB hφA hφB
+    exact hvq.trans (mul_le_mul_of_nonneg_left (by linarith) hLv)
+  have hRHS_sub : semidiscreteRHSOrder2 P Pvisc c σ dσdφ wMinusA wPlusA ησMinusA ησPlusA
+        PcellA pA dpθA dpφA -
+      semidiscreteRHSOrder2 P Pvisc c σ dσdφ (fun _ ↦ wStar) (fun _ ↦ wStar)
+        (fun _ ↦ ησStar) (fun _ ↦ ησStar) PcellB pB dpθB dpφB =
+      -(1 / (P.R * cellArea c)) •
+        ((∑ dir : NeighborDir, edgeLength c dir •
+            (unitRuleApplyOn midpointRule1D c dir
+                (semidiscreteEdgeIntegrand P.g Pvisc σ wMinusA wPlusA ησMinusA ησPlusA dir) -
+              unitRuleApplyOn midpointRule1D c dir
+                (semidiscreteEdgeIntegrand P.g Pvisc σ (fun _ ↦ wStar) (fun _ ↦ wStar)
+                  (fun _ ↦ ησStar) (fun _ ↦ ησStar) dir))) +
+          cellArea c • (midpointCellRule.applyOn c
+              (semidiscreteVolumeIntegrand P σ dσdφ PcellA pA dpθA dpφA) -
+            midpointCellRule.applyOn c
+              (semidiscreteVolumeIntegrand P σ dσdφ PcellB pB dpθB dpφB))) := by
+    rw [semidiscreteRHSOrder2_def, semidiscreteRHS_def, semidiscreteRHSOrder2_def,
       semidiscreteRHS_def, ← smul_sub, add_sub_add_comm, ← Finset.sum_sub_distrib, ← smul_sub]
     congr 2
     refine Finset.sum_congr rfl fun dir _ ↦ ?_

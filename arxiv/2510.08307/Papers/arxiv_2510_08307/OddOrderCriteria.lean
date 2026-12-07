@@ -16,13 +16,14 @@ import Mathlib.GroupTheory.Perm.Fin
 import Mathlib.Order.WellFounded
 import TauCeti.Geometry.Manifold.ContMDiffMap.ExtChartAt
 import TauCeti.Geometry.Manifold.VectorField.CoordinateFrame
+import TauCeti.LinearAlgebra.ExteriorAlgebra.Contraction
 import TauCeti.LinearAlgebra.ExteriorPower.Basic
 
 /-!
 # Odd-Order Criterion, Scalar Multiples, and Decomposable Generalized `m`-Poisson Structures
 
 Formalization of the odd-order branch and unified statement of Proposition 2.1, scalar-multiple
-self-half-bracket and constant-of-motion rescaling criteria, and Remark 2.2 from Section 2 of
+self-half-bracket and constant-of-motion rescaling criteria, and Remark 2.3 from Section 2 of
 C. Sardón and X. Zhao, *(Quasi) Hamiltonian Systems and Non-Decomposable Poisson Geometry*
 (`arXiv:2510.08307v1`), proved under standard Lean axioms.
 
@@ -41,8 +42,8 @@ C. Sardón and X. Zhao, *(Quasi) Hamiltonian Systems and Non-Decomposable Poisso
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2510.08307v1`, Section 2, `\label{PG}`,
-  `\label{Impor}`, `main.tex:224-264`; scalar-multiple criterion in `\label{T1}`, `\label{T3}`).
+- `main.tex` (`arXiv:2510.08307v1`, Section 2, Proposition 2.1 and Remark 2.3,
+  `main.tex:224-264`; scalar-multiple criterion in Theorems 3.1 and 3.3).
 -/
 
 public section

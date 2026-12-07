@@ -16,7 +16,7 @@ public import Papers.arxiv_2510_23647.CoherentCondition
 /-!
 # Zariski Topology on Spectra and Generalised Nullstellensatz Part I
 
-This module formalizes Section 2.3 of `arXiv:2510.23647v2` inside
+This module formalizes Section 2.3 of `arXiv:2510.23647v1` inside
 `namespace Papers.arxiv_2510_23647`:
 
 - Zariski zero sets `zariskiZeroSpec`/`zariskiZero`, congruence and radical invariance, arbitrary
@@ -48,7 +48,7 @@ This module formalizes Section 2.3 of `arXiv:2510.23647v2` inside
 
 ## Source correspondence
 
-- `UAGfromCoherentConditions.tex` (`arXiv:2510.23647v2`, submitted 2025-10-25, updated 2025-10-29):
+- `UAGfromCoherentConditions.tex` (`arXiv:2510.23647v1`, submitted 2025-10-25, updated 2025-10-29):
   Section 2.3 (Proposition 2.12, Corollary 2.13, Theorem 2.14, Corollary 2.15, Proposition 2.16,
   Theorem 2.17, Corollary 2.18).
 -/

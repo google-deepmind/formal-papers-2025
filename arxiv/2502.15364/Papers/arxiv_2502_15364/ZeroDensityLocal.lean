@@ -43,7 +43,7 @@ argument in `ZeroDensity.lean`:
 
 ## Source correspondence
 
-* `main.tex`, Section 1 (`\eqref{eqn:zerodensity}`, lines 95–99).
+* `main.tex`, Section 1 (Eq. (3), lines 95–99).
 
 ## Formalization notes
 

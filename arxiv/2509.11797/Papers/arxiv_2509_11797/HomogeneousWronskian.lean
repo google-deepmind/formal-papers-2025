@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthieu Cornillault, Samuel Belliard,
    "Modified rational six vertex model on a rectangular lattice : new formula, homogeneous and
-   thermodynamic limits", arXiv:2509.11797, https://arxiv.org/abs/2509.11797v1, DOI:
+   thermodynamic limits", arXiv:2509.11797, https://arxiv.org/abs/2509.11797v3, DOI:
    https://doi.org/10.21468/SciPostPhys.20.3.076. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -29,7 +29,7 @@ import Mathlib.Topology.MetricSpace.Basic
 # Homogeneous Wronskian, Sparse Elimination, and Hankel Determinant Forms
 
 This module formalizes the intermediate homogeneous-limit determinant identities in Section 2.1
-of Cornillault–Belliard (`arXiv:2509.11797v1`, lines 483–540) in Lean under standard Lean axioms:
+of Cornillault–Belliard (`arXiv:2509.11797v3`, lines 483–540) in Lean under standard Lean axioms:
 
 1. **Equation `(490)` (`homogWronskianMat`, `homogWronskianDet`)**: limit of
    `mixedIzerginFactor` along the full punctured distinct-nodes filter
@@ -44,7 +44,7 @@ of Cornillault–Belliard (`arXiv:2509.11797v1`, lines 483–540) in Lean under 
 
 ## Source correspondence
 
-- Section 2.1 (`arXiv:2509.11797v1`, lines 483–540):
+- Section 2.1 (`arXiv:2509.11797v3`, lines 483–540):
   - Eq `(490)`: `homogWronskianMatLe`, `homogWronskianMatGe`, `homogWronskianMat`,
     `homogWronskianDet`, `tendsto_mixedIzerginFactor_homogWronskian`,
     `partitionFn_homog_eq_rankOnePrefactor_mul_homogWronskianDet`.

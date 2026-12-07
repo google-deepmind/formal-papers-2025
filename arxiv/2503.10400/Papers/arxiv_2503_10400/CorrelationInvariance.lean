@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Akira Sone, Akram Touil, Kenji Maeda, Paola
    Cappellaro, Sebastian Deffner, "No-go theorem for environment-assisted invariance in
-   non-unitary dynamics", arXiv:2503.10400 (v1), https://arxiv.org/abs/2503.10400, DOI:
+   non-unitary dynamics", arXiv:2503.10400 (v3), https://arxiv.org/abs/2503.10400, DOI:
    https://doi.org/10.1088/1367-2630/ade46f. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Matrix.FunctionalCalculus
 # Quantum Data Processing and Mixed-State Correlation Invariance
 
 Formalization of Section 2.3 Eq. `(344)` and Appendix A correlation invariance in
-`arXiv:2503.10400v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`),
+`arXiv:2503.10400v3` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`),
 without external megatheorems:
 
 1. Data processing inequalities for quantum mutual information `I` under left and right local
@@ -57,7 +57,7 @@ without external megatheorems:
 
 ## Source correspondence
 
-Corresponds to `outputFinal.tex` (`arXiv:2503.10400v1`):
+Corresponds to `outputFinal.tex` (`arXiv:2503.10400v3`):
 Section 2.3 (lines 341–346, 366) and Appendix A (lines 740–778).
 
 ## Formalization notes

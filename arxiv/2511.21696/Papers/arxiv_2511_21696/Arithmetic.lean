@@ -43,22 +43,22 @@ Calculus with Application to Interval Differential Equations* (`arXiv:2511.21696
 ## Source correspondence
 
 Corresponds to `New_interval_operator.tex` (L570–965):
-- `\label{subt}`–`\label{ex2}` (L571–677): subtraction identities, `RI.hSub?`, `RI.ghSub`,
+- Definition 2.21–Example 2.27 (L571–677): subtraction identities, `RI.hSub?`, `RI.ghSub`,
   `RI.sub_vs_moore_ghSub`, `RI.example_sub_cases`.
-- `\label{d2222}`–`\label{eq2-3}` (L680–855): `RI.instCommRing`, `RI.existsUnique_one`,
-  `RI.existsUnique_mul_inv` (repaired `\label{p11}` (4)), `RI.mul_le_mul_iff_of_pos` /
-  `RI.mul_le_mul_iff_of_neg` (repaired `\label{p11}` (5)), Table 1 non-comparability, powers,
+- Definition 2.28–Definition 2.31 (L680–855): `RI.instCommRing`, `RI.existsUnique_one`,
+  `RI.existsUnique_mul_inv` (repaired Proposition 2.29 (4)), `RI.mul_le_mul_iff_of_pos` /
+  `RI.mul_le_mul_iff_of_neg` (repaired Proposition 2.29 (5)), Table 1 non-comparability, powers,
   `RI.add_pow_binomial` (repaired binomial formula).
-- `\label{Division}`–`\label{p111}` (L861–926): `RI.inv?`, `RI.div?`, `RI.div_eq_mul_inv_of_ne`,
+- Definition 2.33–Proposition 2.35 (L861–926): `RI.inv?`, `RI.div?`, `RI.div_eq_mul_inv_of_ne`,
   `RI.eq_div_of_mul_eq`, Table 2 division comparisons.
-- `\label{def3222}`–L964: `RI.ofReal`, `RI.example_real_ops`.
+- Definition 2.38–L964: `RI.ofReal`, `RI.example_real_ops`.
 
 ## Formalization Notes
 
-- Proposition `\label{p11}` (4) (L700): asserts existence of a multiplicative inverse for every
+- Proposition 2.29 (4) (L700): asserts existence of a multiplicative inverse for every
   `\bar a \in \RI`; false whenever `a_c = 0` or `a_w = 1`. Repaired in `RI.existsUnique_mul_inv`
   with hypotheses `a.c ≠ 0` and `a.w ≠ 1` (disproved in `ErrataCounterexamples.lean`).
-- Proposition `\label{p11}` (5) (L702): asserts
+- Proposition 2.29 (5) (L702): asserts
   `\bar a \bar c \le \bar b \bar c ↔ (\bar a \le \bar b ∧ \bar c \ge \bar 0) ∨ ...`; false in
   both directions unless `c` has matched signs in center and log-radius (`0 < c.c ∧ 1 < c.w` or
   `c.c < 0 ∧ c.w < 1`). Repaired in `RI.mul_le_mul_iff_of_pos` and `RI.mul_le_mul_iff_of_neg`.
@@ -79,11 +79,11 @@ namespace RI
 
 /-! ### Subsection 2.2.3: Subtraction and Comparisons -/
 
-/-- Lemma following `\label{subt}`: `a - b = a + (-b) = a + ((-1 : ℝ) • b)`. -/
+/-- Lemma following Definition 2.21: `a - b = a + (-b) = a + ((-1 : ℝ) • b)`. -/
 theorem sub_eq_add_neg_smul (a b : RI) : a - b = a + (-b) ∧ a - b = a + (-1 : ℝ) • b :=
   ⟨sub_eq_add_neg a b, by rw [sub_eq_add_neg, neg_eq_neg_one_smul]⟩
 
-/-- Theorem `\label{thm331}`: `a + b = c → a = c - b`. -/
+/-- Theorem 2.23: `a + b = c → a = c - b`. -/
 theorem eq_sub_of_add_eq {a b c : RI} (h : a + b = c) : a = c - b :=
   _root_.eq_sub_of_add_eq h
 
@@ -164,7 +164,7 @@ theorem sub_vs_moore_ghSub (a b : RI) :
     fun h1 ↦ ⟨realIntervalSSubset_of_mid_eq_rad_lt' (hme.trans hmd.symm) hed,
       realIntervalSubset_of_mid_eq_rad_le (hmd.trans hmc.symm) (by rwa [hrd, hrc])⟩⟩
 
-/-- Example `\label{ex2}` (L652–677): all five numerical comparison cases. -/
+/-- Example 2.27 (L652–677): all five numerical comparison cases. -/
 theorem example_sub_cases :
     let a₁ : RI := ⟨-3, -1, by norm_num⟩
     let b₁ : RI := ⟨-4, 0, by norm_num⟩
@@ -247,19 +247,21 @@ theorem mul_log_w (a b : RI) : Real.log (a * b).w = Real.log a.w * Real.log b.w 
   simp [Real.log_exp]
 
 @[simp]
-theorem one_c : (1 : RI).c = 1 := ofCR_c _ _ _
+theorem one_c : (1 : RI).c = 1 := ofCR_c 1 (Real.exp 1) (Real.exp_pos 1)
 
 @[simp]
-theorem one_w : (1 : RI).w = Real.exp 1 := ofCR_w _ _ _
+theorem one_w : (1 : RI).w = Real.exp 1 := ofCR_w 1 (Real.exp 1) (Real.exp_pos 1)
 
-theorem one_log_w : Real.log (1 : RI).w = 1 := by simp
+theorem one_log_w : Real.log (1 : RI).w = 1 := by
+  rw [show (1 : RI).w = Real.exp 1 from one_w, Real.log_exp]
 
-theorem zero_log_w : Real.log (0 : RI).w = 0 := by simp
+theorem zero_log_w : Real.log (0 : RI).w = 0 := by
+  rw [show (0 : RI).w = 1 from zero_w, Real.log_one]
 
 theorem add_log_w (a b : RI) : Real.log (a + b).w = Real.log a.w + Real.log b.w := by
   simp [Real.log_mul a.w_ne_zero b.w_ne_zero]
 
-theorem neg_log_w (a : RI) : Real.log (-a).w = -Real.log a.w := by simp
+theorem neg_log_w (a : RI) : Real.log (-a).w = -Real.log a.w := by simp [neg_w a]
 
 theorem sub_log_w (a b : RI) : Real.log (a - b).w = Real.log a.w - Real.log b.w := by
   simp [Real.log_div a.w_ne_zero b.w_ne_zero]
@@ -365,24 +367,30 @@ theorem ofReal_w (r : ℝ) : (ofReal r).w = Real.exp r := by
 theorem ofReal_log_w (r : ℝ) : Real.log (ofReal r).w = r := by simp
 
 @[simp]
-theorem ofReal_zero : ofReal 0 = (0 : RI) := map_zero _
+theorem ofReal_zero : ofReal 0 = (0 : RI) := (map_zero (algebraMap ℝ RI) : ofReal 0 = (0 : RI))
 
 @[simp]
-theorem ofReal_one : ofReal 1 = (1 : RI) := map_one _
+theorem ofReal_one : ofReal 1 = (1 : RI) := (map_one (algebraMap ℝ RI) : ofReal 1 = (1 : RI))
 
 @[simp]
-theorem pow_c (a : RI) (n : ℕ) : (a ^ n).c = a.c ^ n := ofCR_c _ _ _
+theorem pow_c (a : RI) (n : ℕ) : (a ^ n).c = a.c ^ n :=
+  ofCR_c (a.c ^ n) (Real.exp ((Real.log a.w) ^ n)) (Real.exp_pos _)
 
 @[simp]
-theorem pow_w (a : RI) (n : ℕ) : (a ^ n).w = Real.exp ((Real.log a.w) ^ n) := ofCR_w _ _ _
+theorem pow_w (a : RI) (n : ℕ) : (a ^ n).w = Real.exp ((Real.log a.w) ^ n) :=
+  ofCR_w (a.c ^ n) (Real.exp ((Real.log a.w) ^ n)) (Real.exp_pos _)
 
 theorem pow_log_w (a : RI) (n : ℕ) : Real.log (a ^ n).w = (Real.log a.w) ^ n := by
   simp [Real.log_exp]
 
-/-- Proposition `\label{p11}` (3): unique multiplicative identity `\bar 1 = [1 - e, 1 + e]`. -/
+/-- Proposition 2.29 (3): unique multiplicative identity `\bar 1 = [1 - e, 1 + e]`. -/
 theorem existsUnique_one :
-    ∃! o : RI, o = ofCR 1 (Real.exp 1) (Real.exp_pos 1) ∧ ∀ a : RI, o * a = a :=
-  ⟨1, ⟨rfl, one_mul⟩, fun _ h ↦ h.1⟩
+    (∃! o : RI, ∀ a : RI, o * a = a) ∧
+      (1 : RI) = ofCR 1 (Real.exp 1) (Real.exp_pos 1) ∧
+      (1 : RI) = ⟨1 - Real.exp 1, 1 + Real.exp 1, by linarith [Real.exp_pos 1]⟩ ∧
+      ∀ a : RI, (1 : RI) * a = a :=
+  ⟨⟨1, one_mul, fun o ho ↦ (mul_one o).symm.trans (ho 1)⟩,
+    rfl, rfl, one_mul⟩
 
 /-- Totalized reciprocal `\bar a^{-1} = \langle a_c^{-1}; \exp((\ln a_w)^{-1})\rangle`
 (matches exact reciprocal when `a.c ≠ 0` and `a.w ≠ 1`). -/
@@ -390,7 +398,7 @@ instance instInv : Inv RI where
   inv a := ofCR a.c⁻¹ (Real.exp (Real.log a.w)⁻¹) (Real.exp_pos _)
 
 /-- Totalized division `\bar a / \bar b = \langle a_c / b_c; \exp(\ln a_w / \ln b_w)\rangle`
-(`\label{Division}`, exact when `b.c ≠ 0` and `b.w ≠ 1`). -/
+(Definition 2.33, exact when `b.c ≠ 0` and `b.w ≠ 1`). -/
 instance instDiv : Div RI where
   div a b := ofCR (a.c / b.c) (Real.exp (Real.log a.w / Real.log b.w)) (Real.exp_pos _)
 
@@ -405,12 +413,13 @@ def div? (a b : RI) : Option RI :=
   if b.c ≠ 0 ∧ b.w ≠ 1 then some (a / b) else none
 
 @[simp]
-theorem inv_c (a : RI) : a⁻¹.c = a.c⁻¹ := ofCR_c _ _ _
+theorem inv_c (a : RI) : a⁻¹.c = a.c⁻¹ := ofCR_c a.c⁻¹ (Real.exp (Real.log a.w)⁻¹) (Real.exp_pos _)
 
 @[simp]
-theorem inv_w (a : RI) : a⁻¹.w = Real.exp (Real.log a.w)⁻¹ := ofCR_w _ _ _
+theorem inv_w (a : RI) : a⁻¹.w = Real.exp (Real.log a.w)⁻¹ :=
+  ofCR_w a.c⁻¹ (Real.exp (Real.log a.w)⁻¹) (Real.exp_pos _)
 
-theorem inv_log_w (a : RI) : Real.log a⁻¹.w = (Real.log a.w)⁻¹ := by simp
+theorem inv_log_w (a : RI) : Real.log a⁻¹.w = (Real.log a.w)⁻¹ := by rw [inv_w a, Real.log_exp]
 
 @[simp]
 theorem div_c (a b : RI) : (a / b).c = a.c / b.c := ofCR_c _ _ _
@@ -420,7 +429,7 @@ theorem div_w (a b : RI) : (a / b).w = Real.exp (Real.log a.w / Real.log b.w) :=
 
 theorem div_log_w (a b : RI) : Real.log (a / b).w = Real.log a.w / Real.log b.w := by simp
 
-/-- Repaired Proposition `\label{p11}` (4): unique multiplicative inverse exists under
+/-- Repaired Proposition 2.29 (4): unique multiplicative inverse exists under
 `a.c ≠ 0` and `a.w ≠ 1`. -/
 theorem existsUnique_mul_inv {a : RI} (hc : a.c ≠ 0) (hw : a.w ≠ 1) :
     ∃! b : RI, a * b = 1 := by
@@ -440,7 +449,7 @@ theorem existsUnique_mul_inv {a : RI} (hc : a.c ≠ 0) (hw : a.w ≠ 1) :
     · simp [eq_inv_of_mul_eq_one_right hbc]
     · simp [eq_inv_of_mul_eq_one_right hbw]
 
-/-- Repaired Proposition `\label{p11}` (5), order-preserving case: `0 < c.c` and `1 < c.w`. -/
+/-- Repaired Proposition 2.29 (5), order-preserving case: `0 < c.c` and `1 < c.w`. -/
 theorem mul_le_mul_iff_of_pos {c : RI} (hc : 0 < c.c) (hw : 1 < c.w) (a b : RI) :
     a * c ≤ b * c ↔ a ≤ b := by
   have hlw : 0 < Real.log c.w := Real.log_pos hw
@@ -450,7 +459,7 @@ theorem mul_le_mul_iff_of_pos {c : RI} (hc : 0 < c.c) (hw : 1 < c.w) (a b : RI) 
       Real.log_le_log_iff a.w_pos b.w_pos]
   rw [hwiff]
 
-/-- Repaired Proposition `\label{p11}` (5), order-reversing case: `c.c < 0` and `c.w < 1`. -/
+/-- Repaired Proposition 2.29 (5), order-reversing case: `c.c < 0` and `c.w < 1`. -/
 theorem mul_le_mul_iff_of_neg {c : RI} (hc : c.c < 0) (hw : c.w < 1) (a b : RI) :
     a * c ≤ b * c ↔ b ≤ a := by
   have hlw : Real.log c.w < 0 := Real.log_neg c.w_pos hw
@@ -559,12 +568,12 @@ theorem add_pow_binomial (a b : RI) (n : ℕ) :
 
 /-! ### Subsection 2.2.5: Division and Comparisons -/
 
-/-- Lemma `\label{p112}`: `a / b = a * b⁻¹ = a * (1 / b)` when `b.c ≠ 0` and `b.w ≠ 1`. -/
+/-- Lemma 2.34: `a / b = a * b⁻¹ = a * (1 / b)` when `b.c ≠ 0` and `b.w ≠ 1`. -/
 theorem div_eq_mul_inv_of_ne (a b : RI) :
     a / b = a * b⁻¹ ∧ a / b = a * (1 / b) := by
   refine ⟨?_, ?_⟩ <;> apply ext_clog <;> simp [div_eq_mul_inv]
 
-/-- Proposition `\label{p111}`: `a * b = c` with `b.c ≠ 0` and `b.w ≠ 1` implies `a = c / b`. -/
+/-- Proposition 2.35: `a * b = c` with `b.c ≠ 0` and `b.w ≠ 1` implies `a = c / b`. -/
 theorem eq_div_of_mul_eq {a b c : RI} (hab : a * b = c) (hbc : b.c ≠ 0) (hbw : b.w ≠ 1) :
     a = c / b := by
   have hlw : Real.log b.w ≠ 0 := by
@@ -664,7 +673,7 @@ theorem example_table2_div :
 
 /-! ### Section 2.3: Arithmetic Operations Between Interval and Real Numbers -/
 
-/-- Mixed real-interval operations coincide with `ofReal` arithmetic (Definition `\label{def3222}`).
+/-- Mixed real-interval operations coincide with `ofReal` arithmetic (Definition 2.38).
 -/
 theorem mixed_real_mul_eq_smul (a : RI) (r : ℝ) :
     a * ofReal r = r • a ∧ ofReal r * a = r • a :=

@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesca Lisi, Luca Sabatini, "Sylow
-   subgroups for distinct primes and intersection of nilpotent subgroups", arXiv:2505.21222,
-   https://arxiv.org/abs/2505.21222, DOI: https://doi.org/10.1016/j.jalgebra.2025.12.028.
-   Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   subgroups for distinct primes and intersection of nilpotent subgroups", arXiv:2505.21222v3,
+   https://arxiv.org/abs/2505.21222v3, DOI: https://doi.org/10.1016/j.jalgebra.2025.12.028.
+   Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -62,12 +62,12 @@ of `Syl_Sync_Small.tex`:
 ## Source correspondence
 
 - `Syl_Sync_Small.tex`:
-  - `\label{lemSyn}` (Lemma 3.2):
+  - Lemma 3.2:
     `Papers.arxiv_2505_21222.Sylow.natCard_smul_eq_pair_of_normalizer_mul_eq_univ`,
     `Papers.arxiv_2505_21222.Sylow.exists_smul_eq_pair_of_normalizer_mul_eq_univ` (strictly
-    generalizes `\label{lemSyn}` by dropping the unused hypothesis `p₁ ≠ p₂` and strengthening
+    generalizes Lemma 3.2 by dropping the unused hypothesis `p₁ ≠ p₂` and strengthening
     the lower bound `≥` to exact equality `=`).
-  - `\label{thTwoPrimes}` (Theorem 1.1):
+  - Theorem 1.1:
     `Papers.arxiv_2505_21222.Group.isPretransitive_distinctSylowProduct_of_natCard_eq_prime_pow_mul`
     and `Papers.arxiv_2505_21222.Group.sylowSynchronizationFor_of_natCard_eq_prime_pow_mul`.
   - Lines 216–219 (three-prime counterexample remark):
@@ -78,7 +78,7 @@ of `Syl_Sync_Small.tex`:
     `Papers.arxiv_2505_21222.Group`
       `.not_isPretransitive_distinctSylowProduct_zmodSevenSemidirectUnits`
     (counterexample of order `42 = 2 * 3 * 7`).
-  - `\label{thUnion}` (Theorem 1.2):
+  - Theorem 1.2:
     `Papers.arxiv_2505_21222.Sylow.iUnion_normalizer_ne_univ`,
     `Papers.arxiv_2505_21222.Sylow.exists_smul_ne_of_not_normal`.
   - Lines 230–231 (`Sym(4)` sharpness remark):
@@ -91,7 +91,7 @@ of `Syl_Sync_Small.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Pointwise
 
@@ -298,7 +298,7 @@ theorem Group.sylowSynchronizationFor_of_natCard_eq_prime_pow_mul {G : Type*} [G
 
 /-- The faithful scaling action of `(ZMod 7)ˣ` (cyclic of order `6`) on
 `Multiplicative (ZMod 7)`. -/
-def zmodSevenUnitsAction : (ZMod 7)ˣ →* MulAut (Multiplicative (ZMod 7)) where
+@[expose] def zmodSevenUnitsAction : (ZMod 7)ˣ →* MulAut (Multiplicative (ZMod 7)) where
   toFun u :=
     { toFun := fun v ↦ Multiplicative.ofAdd ((u : ZMod 7) * Multiplicative.toAdd v)
       invFun := fun v ↦ Multiplicative.ofAdd (((u⁻¹ : (ZMod 7)ˣ) : ZMod 7) * Multiplicative.toAdd v)

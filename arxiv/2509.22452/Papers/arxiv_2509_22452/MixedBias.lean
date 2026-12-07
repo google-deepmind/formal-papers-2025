@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Andrea Rotnitzky, Ezequiel Smucler, James
    M. Robins, "A note on the relation between one-step, outcome regression and IPW-type
    estimators of parameters with the mixed bias property", arXiv:2509.22452,
-   https://arxiv.org/abs/2509.22452v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2509.22452v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
 # The Mixed Bias Class, Influence Decompositions, and Riesz Representers
 
 This module formalizes under standard Lean axioms the core structural theory of the semiparametric
-mixed bias class of scalar statistical functionals (`arXiv:2509.22452v1`, Section 2), re-exporting
+mixed bias class of scalar statistical functionals (`arXiv:2509.22452v2`, Section 2), re-exporting
 the core definitions from `Papers.arxiv_2509_22452.MixedBias.Defs` and the estimator and
 asymptotic consistency results from `Papers.arxiv_2509_22452.MixedBias.Asymptotics`.
 
@@ -61,7 +61,7 @@ asymptotic consistency results from `Papers.arxiv_2509_22452.MixedBias.Asymptoti
   and the Bruns-Smith et al. (2025) conditional-expectation subclass.
 
 Source statement notes:
-- Section 2, item 1, line 140 (`arXiv:2509.22452v1`): the display writes
+- Section 2, item 1, line 140 (`arXiv:2509.22452v2`): the display writes
   `E_P{m_1(O, b_P)} + E_P(S_0)` in the first line of the three-way identity for `\chi(P)`, whereas
   `m_1` acts on `\mathcal{A} = \{a_P : P \in \mathcal{M}\}`. This typographical slip is repaired in
   `IsMixedBiasDecomposition.param_eq_integral_m₁_add` to `E_P{m_1(O, a_P)} + E_P(S_0)`, matching

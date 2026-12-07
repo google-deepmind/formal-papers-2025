@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuchen Ding, Honghu Liu, Zi Wang, "Note on
-   a theorem of Birch--Erdős and m-ary partitions", arXiv:2503.11676v2,
+   a theorem of Birch--Erdős and m-ary partitions", arXiv:2503.11676v3,
    https://arxiv.org/abs/2503.11676. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Topology.Algebra.Order.LiminfLimsup
 # Auxiliary Sequence $g(n)$ and Even-Value Lower Density for $f_{2,q}(n)$
 
 This module formalizes the first half of Section 4 of Ding, Liu, and Wang, *Note on a theorem of
-Birch--Erdős and $m$-ary partitions* (`arXiv:2503.11676v2`):
+Birch--Erdős and $m$-ary partitions* (`arXiv:2503.11676v3`):
 
 * The auxiliary block sequence $g(n)$ (`gSeq q n`), defined by $g(0) = 0$ and
   $g(n) = f_{2,q}(qn - 1)$ for $n \ge 1$.

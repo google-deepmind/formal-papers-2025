@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from: Kai
    Liang, "Solving Tiling Enumeration Problems by Tensor Network Contractions", arXiv:2503.17698
-   (v1), https://arxiv.org/abs/2503.17698. Original paper copyright (c) 2026 the author(s),
+   (v4), https://arxiv.org/abs/2503.17698. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,7 +18,7 @@ import Mathlib.Tactic.Ring
 # Folded Chessboard Contractions, Erratum 8, and Flip Quotients (Example 5.2, Parts 3–4)
 
 This module completes the formalization of Section 5.2 Example 5.2 (lines 2031–2083) of
-`arXiv:2503.17698v1` (`TilEnumbyTNC_prepv1.tex`):
+`arXiv:2503.17698v4` (`TilEnumbyTNC_prepv1.tex`):
 1. **Even-width folding and Erratum 8** (lines 2031–2045): the symmetry-axis substitution
    `⟨αβ', aa', bb', βα'⟩ ↦ ⟨αβ', aa', bb', ♯⟩` (`β = α'`) maps both `⟨♯, ♯, ♯, 11⟩` (a horizontal
    domino straddling the vertical symmetry axis) and `⟨♯, ♯, ♯, ♯⟩` (two monominoes) to
@@ -56,7 +56,7 @@ This module completes the formalization of Section 5.2 Example 5.2 (lines 2031�
 
 ## Source correspondence
 
-* `TilEnumbyTNC_prepv1.tex` (`arXiv:2503.17698v1`): Section 5.2,
+* `TilEnumbyTNC_prepv1.tex` (`arXiv:2503.17698v4`): Section 5.2,
   Example 5.2 (lines 2031–2083).
 
 ## Formalization Notes

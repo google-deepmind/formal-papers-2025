@@ -32,7 +32,7 @@ under standard Lean axioms.
   checker ($2 \le k \le 60$, $k + 2 \le n \le 60$).
 - `kPellStdSeq_two_four`, `kPellStdSeq_two_six`, `kPellStdSeq_three_six`, `kPellStdSeq_five_ten`,
   `kPellStdSeq_eq_sevenSmooth_of_le_sixty`, `kPellStdSeq_eq_sevenSmooth_iff_of_le_sixty`:
-  witness values and complete small-index classification (`main.tex` `\label{1.2p}`, line 693).
+  witness values and complete small-index classification (Theorem 1.2; `main.tex` line 693).
 
 ## Formalization notes
 

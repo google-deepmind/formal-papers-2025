@@ -1414,7 +1414,7 @@ theorem unlock_seven_activate_twoTwoClean {G : SimpleGraph V} [DecidableRel G.Ad
                 hR₁_sdiff]
             exact hreach2.trans (tokenJumpReachable_congr hret3 hR_fin rfl)
 
-/-- **Base Theorem for Lemma `\label{lem:locked_classes2}` (`|D| ≥ 7`, locked witness):**
+/-- **Base Theorem for Lemma 30 (`|D| ≥ 7`, locked witness):**
 for a planar graph `G`, an independent set `I_s ⊆ X`, and a weakly clean independent set `I` for
 `I_s` whose witness class `C` (and `C'` in the `(2,2)`-clean case) is locked in `I_s`, if some
 $2$-class `Y_D` of size at least `7` can be unlocked from `I_s`, then `I_s` can be reconfigured

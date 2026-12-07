@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rina Foygel Barber, Ashwin Pananjady,
    "Predictive inference for time series: why is split conformal effective despite temporal
-   dependence?", arXiv:2510.02471 (v1), https://arxiv.org/abs/2510.02471. Original paper
+   dependence?", arXiv:2510.02471 (v2), https://arxiv.org/abs/2510.02471. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ This module formalizes the split conformal prediction set (where the score funct
 on the first `n_0` observations and calibrated on the subsequent `n_1` observations with memory
 `L \ge 0`), the delayed score vector `\mathbf{S}_{\mathrm{split}, \tau_*}`, the augmented
 deletion vectors `\Delta^{\mathrm{split}, j}_{k, \tau, \tau_*}(\mathbf{Z})`, and the finite-sample
-coverage guarantees from Barber and Pananjady (`arXiv:2510.02471v1`, Section 1.3, Section 3.4,
+coverage guarantees from Barber and Pananjady (`arXiv:2510.02471v2`, Section 1.3, Section 3.4,
 and Appendix A.4, A.7).
 
 ## Main declarations

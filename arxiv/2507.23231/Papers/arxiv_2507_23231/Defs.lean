@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hartosh Singh Bal, "Perfecting the Line
-   Graph", arXiv:2507.23231, https://arxiv.org/abs/2507.23231. Original paper copyright (c) 2025
+   Graph", arXiv:2507.23231v3, https://arxiv.org/abs/2507.23231v3. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.Tactic.FinCases
 /-!
 # Core Definitions: Ordered and Symmetric Edge-Stage Lifts
 
-This module formalizes Section 2 of *Perfecting the Line Graph* (`arXiv:2507.23231`):
+This module formalizes Section 2 of *Perfecting the Line Graph* (`arXiv:2507.23231v3`):
 - **Definition 1 (`def:ordered-lift`)**: the bipartite graph $B_{\mathrm{HL}}(G, \phi)$ and the
   ordered lift $\mathrm{HL}_2(G, \phi) = L(B_{\mathrm{HL}}(G, \phi))$, together with its
   intrinsic ordered-edge realization.
@@ -42,7 +42,7 @@ This module formalizes Section 2 of *Perfecting the Line Graph* (`arXiv:2507.232
   disconnected and Case B connected.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_23231
 
@@ -54,10 +54,11 @@ section OrderedLift
 
 variable {V : Type*}
 
-/-- **Definition 1 (`\label{def:ordered-lift}`, bipartite cover $B_{\mathrm{HL}}(G)$)**:
+/-- **Definition 1 (bipartite cover $B_{\mathrm{HL}}(G)$)**:
 Given a simple graph `G` and a vertex labeling `φ : V → ℕ`, `orderedBipartiteCover G φ` is the
 bipartite graph on `V ⊕ V` (`V' ⊔ V''`) with an edge between `Sum.inl u` ($u'$) and `Sum.inr v`
 ($v''$) whenever `G.Adj u v` and `φ u < φ v`. -/
+@[expose]
 def orderedBipartiteCover (G : SimpleGraph V) (φ : V → ℕ) : SimpleGraph (V ⊕ V) where
   Adj
     | .inl u, .inr v => G.Adj u v ∧ φ u < φ v
@@ -110,9 +111,10 @@ theorem isBipartite_orderedBipartiteCover (G : SimpleGraph V) (φ : V → ℕ) :
   Colorable.mono_left (orderedBipartiteCover_le_bipartiteDoubleCover G φ)
     G.isBipartiteWith_bipartiteDoubleCover.isBipartite
 
-/-- **Definition 1 (`\label{def:ordered-lift}`, ordered lift $\mathrm{HL}_2(G)$)**:
+/-- **Definition 1 (ordered lift $\mathrm{HL}_2(G)$)**:
 The ordered lift `orderedLift G φ` is the line graph `L(B_HL(G, φ))` of
 `orderedBipartiteCover G φ`. -/
+@[expose]
 def orderedLift (G : SimpleGraph V) (φ : V → ℕ) :
     SimpleGraph (orderedBipartiteCover G φ).edgeSet :=
   (orderedBipartiteCover G φ).lineGraph
@@ -149,6 +151,7 @@ scoped instance instDecidableRelOrderedLiftIntrinsicAdj [DecidableEq V] (G : Sim
   fun e₁ e₂ ↦ inferInstanceAs (Decidable (e₁ ≠ e₂ ∧ (e₁.1.1 = e₂.1.1 ∨ e₁.1.2 = e₂.1.2)))
 
 /-- Encoding of an ordered pair `(u, v) : V × V` as a `Fin 2 → V` tuple for Hamming distance. -/
+@[expose]
 def pairVec (p : V × V) : Fin 2 → V :=
   ![p.1, p.2]
 
@@ -172,6 +175,7 @@ theorem hammingDist_pairVec_eq_one_iff [DecidableEq V] (p q : V × V) :
   by_cases h1 : u = x <;> by_cases h2 : v = y <;> simp [pairVec, h1, h2]
 
 /-- Extracts `(u, v)` from a cross-part unordered pair `s(.inl u, .inr v) : Sym2 (V ⊕ V)`. -/
+@[expose]
 def decodeBipartiteSym2 (e : Sym2 (V ⊕ V)) : Option (V × V) :=
   Sym2.lift
     ⟨fun x y ↦ match x, y with
@@ -193,6 +197,7 @@ theorem decodeBipartiteSym2_inr_inl (v u : V) :
 
 /-- Canonical bijection from `OrderedLiftVert G φ` to `(orderedBipartiteCover G φ).edgeSet`,
 sending `(u, v)` with `φ u < φ v` to the bipartite edge `s(.inl u, .inr v)`. -/
+@[expose]
 def orderedLiftVertEquivEdgeSet (G : SimpleGraph V) (φ : V → ℕ) :
     OrderedLiftVert G φ ≃ (orderedBipartiteCover G φ).edgeSet where
   toFun p := ⟨s(.inl p.1.1, .inr p.1.2), p.2⟩
@@ -288,16 +293,17 @@ section SymmetricLift
 
 variable {V : Type*}
 
-/-- **Definition 2 (`\label{def:symmetric-lift}`, bipartite double cover $B_{\mathrm{HL}'}(G)$)**:
+/-- **Definition 2 (bipartite double cover $B_{\mathrm{HL}'}(G)$)**:
 The bipartite graph $B_{\mathrm{HL}'}(G)$ on $V' \sqcup V''$ (`V ⊕ V`) with edges $u'v''$ and
 $v'u''$ for each $\{u, v\} \in E(G)$, coinciding with Mathlib's canonical bipartite double cover
 `G.bipartiteDoubleCover` ($G \otimes K_2$). -/
 abbrev symmetricBipartiteCover (G : SimpleGraph V) : SimpleGraph (V ⊕ V) :=
   G.bipartiteDoubleCover
 
-/-- **Definition 2 (`\label{def:symmetric-lift}`, symmetric lift $\mathrm{HL}'_2(G)$)**:
+/-- **Definition 2 (symmetric lift $\mathrm{HL}'_2(G)$)**:
 The symmetric lift `symmetricLift G` is the line graph `L(B_HL'(G))` of the canonical bipartite
 double cover `G.bipartiteDoubleCover`. -/
+@[expose]
 def symmetricLift (G : SimpleGraph V) : SimpleGraph G.bipartiteDoubleCover.edgeSet :=
   G.bipartiteDoubleCover.lineGraph
 
@@ -313,6 +319,7 @@ abbrev SymLiftVert (G : SimpleGraph V) : Type _ :=
 /-- Intrinsic ordered-edge realization of $\mathrm{HL}'_2(G)$ on `SymLiftVert G`: two distinct
 ordered edges `(u, v)` and `(x, y)` are adjacent iff `u = x` (shared tail) or `v = y` (shared
 head). -/
+@[expose]
 def symmetricLiftIntrinsic (G : SimpleGraph V) : SimpleGraph (SymLiftVert G) where
   Adj e₁ e₂ := e₁ ≠ e₂ ∧ (e₁.1.1 = e₂.1.1 ∨ e₁.1.2 = e₂.1.2)
   symm := ⟨fun _ _ ⟨hne, hor⟩ ↦ ⟨hne.symm, hor.imp Eq.symm Eq.symm⟩⟩
@@ -337,6 +344,7 @@ theorem symmetricLiftIntrinsic_adj_iff_hammingDist [DecidableEq V] (G : SimpleGr
 
 /-- Canonical bijection between ordered edges `SymLiftVert G` and edges of the bipartite double
 cover `G.bipartiteDoubleCover.edgeSet`, sending `(u, v)` to `s(.inl u, .inr v)`. -/
+@[expose]
 def symLiftVertEquivEdgeSet (G : SimpleGraph V) :
     SymLiftVert G ≃ G.bipartiteDoubleCover.edgeSet where
   toFun p := ⟨s(.inl p.1.1, .inr p.1.2), p.2⟩
@@ -383,6 +391,7 @@ For every simple graph `G`, the symmetric lift `symmetricLift G = L(B_HL'(G))` i
 isomorphic to the intrinsic ordered-edge graph `symmetricLiftIntrinsic G` on
 `{(u, v) : G.Adj u v}` with adjacency given by distinct one-coordinate agreement (`u = x ∨ v = y`).
 -/
+@[expose]
 def symmetricLiftIsoIntrinsic (G : SimpleGraph V) :
     symmetricLift G ≃g symmetricLiftIntrinsic G where
   toEquiv := (symLiftVertEquivEdgeSet G).symm
@@ -462,7 +471,7 @@ def orderedSheetIntrinsic (G : SimpleGraph V) (φ : V → ℕ) : Set (SymLiftVer
 def orderedSheet (G : SimpleGraph V) (φ : V → ℕ) : Set G.bipartiteDoubleCover.edgeSet :=
   symLiftVertEquivEdgeSet G '' orderedSheetIntrinsic G φ
 
-/-- **Proposition 2 (`\label{prop:HL2-induced-in-HLprime2}`, intrinsic carrier)**:
+/-- **Proposition 2 (intrinsic carrier)**:
 For any graph `G` and labeling `φ : V → ℕ`, `orderedLiftIntrinsic G φ` is isomorphic to the
 induced subgraph `(symmetricLiftIntrinsic G).induce (orderedSheetIntrinsic G φ)`. -/
 def orderedLiftIntrinsicIsoInduce (G : SimpleGraph V) (φ : V → ℕ) :
@@ -632,7 +641,7 @@ noncomputable def orientedLiftIsoOrientedEdgeLift (G : SimpleGraph V)
     · simp [proj, he₁]
     · simp [proj, he₂]
 
-/-- **Lemma 2 (`\label{lem:ordered-lift-acyclic-orientation}`, part 1)**:
+/-- **Lemma 2 (part 1)**:
 If two injective labelings `φ₁, φ₂ : V → ℕ` induce the same acyclic orientation of `G`, then
 `orderedLift G φ₁` is canonically isomorphic to `orderedLift G φ₂`. -/
 def orderedLiftIsoOfSameOrientation (G : SimpleGraph V) {φ₁ φ₂ : V → ℕ}
@@ -655,7 +664,7 @@ def orderedLiftIsoOfSameOrientation (G : SimpleGraph V) {φ₁ φ₂ : V → ℕ
         simp [Subtype.ext_iff] }
   exact (orderedLiftIsoIntrinsic G φ₁).symm.trans (mid.trans (orderedLiftIsoIntrinsic G φ₂))
 
-/-- **Lemma 2 (`\label{lem:ordered-lift-acyclic-orientation}`, part 2)**:
+/-- **Lemma 2 (part 2)**:
 On a finite simple graph `G`, the number of distinct ordered lifts obtainable from injective
 labelings `φ : V → ℕ` (realized canonically on `G.edgeSet` via `orientedEdgeLift`, and a fortiori
 up to graph isomorphism) is at most `G.acyclicOrientationCount`. -/
@@ -689,9 +698,11 @@ end SheetAndOrientation
 section PathThreeExample
 
 /-- Labeling for Case A (`a ↦ 0, b ↦ 1, c ↦ 2`) on `pathGraph 3`. -/
+@[expose]
 def pathThreeLabelCaseA : Fin 3 → ℕ := ![0, 1, 2]
 
 /-- Labeling for Case B (`a ↦ 1, b ↦ 0, c ↦ 2`) on `pathGraph 3`. -/
+@[expose]
 def pathThreeLabelCaseB : Fin 3 → ℕ := ![1, 0, 2]
 
 theorem injective_pathThreeLabelCaseA : Function.Injective pathThreeLabelCaseA := by

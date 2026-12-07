@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dennis Elbrächter, Giovanni S. Alberti,
-   Matteo Santacesaria, "MAD: Manifold Attracted Diffusion", arXiv:2509.24710 (v2),
+   Matteo Santacesaria, "MAD: Manifold Attracted Diffusion", arXiv:2509.24710 (v3),
    https://arxiv.org/abs/2509.24710. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 # Product Measures and Rigid-Motion Equivariance
 
 This module formalizes the product-measure splitting and rigid-motion equivariance results of
-Appendix A (`sec:product`) of `arXiv:2509.24710v2`, building on the Gaussian convolution
+Appendix A (`sec:product`) of `arXiv:2509.24710v3`, building on the Gaussian convolution
 calculus in `Papers.«arxiv-2509.24710».GaussianConvCalculus`:
 
 1. **Coordinate Splitting and Product Measures**:

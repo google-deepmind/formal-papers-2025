@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John Jasper, Dustin G. Mixon, "Nearly tight
-   weighted 2-designs in complex projective spaces of every dimension", arXiv:2501.14938,
+   weighted 2-designs in complex projective spaces of every dimension", arXiv:2501.14938v1,
    https://arxiv.org/abs/2501.14938. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.LinearAlgebra.Dimension.OrzechProperty
 import Mathlib.LinearAlgebra.Matrix.PosDef
 
 /-!
-# Zauner's Conjecture Bound for Weighted `2`-Designs (`arXiv:2501.14938`)
+# Zauner's Conjecture Bound for Weighted `2`-Designs (`arXiv:2501.14938v1`)
 
 Frame-operator identity, weighted Welch sum-of-squares identity, lower bound `d ^ 2 ≤ n(d)`,
 and exact equality characterization `n(d) = d ^ 2 ↔ Projectivization.ZaunerConjectureFor d`.
@@ -39,11 +39,11 @@ and exact equality characterization `n(d) = d ^ 2 ↔ Projectivization.ZaunerCon
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2501.14938`):
-  * `\label{prop.bound of zauner}` (`main.tex:56-59`): `sq_le_minWeightedTwoDesignSize`,
+* `main.tex` (`arXiv:2501.14938v1`):
+  * Proposition 1 (`main.tex:56-59`): `sq_le_minWeightedTwoDesignSize`,
     `zaunerConjectureFor_of_minWeightedTwoDesignSize_eq_sq`,
     `minWeightedTwoDesignSize_eq_sq_iff_zaunerConjectureFor`.
-  * `\label{prop.known constructions}` part (a) (`main.tex:80`):
+  * Proposition 3, part (a) (`main.tex:80`):
     `minWeightedTwoDesignSize_eq_sq_of_zaunerConjectureFor`.
 
 ## Formalization Notes

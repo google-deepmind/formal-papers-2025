@@ -1,5 +1,7 @@
 # Formalization of Bencs & Regts — *Improved bounds on the zeros of the chromatic polynomial of graphs and claw-free graphs* (`arXiv:2505.04366v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record two local statement discrepancies encountered while formalizing Ferenc Bencs and Guus Regts, *"Improved bounds on the zeros of the chromatic polynomial of graphs and claw-free graphs"* (`arXiv:2505.04366v2`, https://arxiv.org/abs/2505.04366), together with their explicit counterexamples and the sharp repairs used to establish all downstream propositions and theorems (`\label{prop:main general}`, and `\label{thm:main CF}`) without modification to their statements.

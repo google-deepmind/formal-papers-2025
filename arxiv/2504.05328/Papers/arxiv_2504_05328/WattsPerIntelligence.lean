@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elija Perrier, "Watts-Per-Intelligence:
-   Part I (Energy Efficiency)", arXiv:2504.05328 (v1), https://arxiv.org/abs/2504.05328.
+   Part I (Energy Efficiency)", arXiv:2504.05328 (v2), https://arxiv.org/abs/2504.05328.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -61,7 +61,7 @@ cross-substrate efficiency orderings.
 ## Source correspondence
 
 Formalizes Section 3 of `main.tex`
-(`arXiv:2504.05328v1`):
+(`arXiv:2504.05328v2`):
 * `\label{eq:landauerBound}`,
   `\label{eqn:intellirreversible}`: `landauerConst`, `powerOfEnergy`, `overheadEnergy`,
   `landauerBound_of_overhead`, `effectiveIrreversibleOps`.

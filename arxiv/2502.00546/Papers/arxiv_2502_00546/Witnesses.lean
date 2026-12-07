@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alisson Tezzin, Bárbara Amaral, Jonte R.
    Hance, "Deterministic Underlying States are incompatible with a Counterfactual account of
-   Lüders' rule", arXiv:2502.00546 (v1), https://arxiv.org/abs/2502.00546, DOI:
+   Lüders' rule", arXiv:2502.00546 (v3), https://arxiv.org/abs/2502.00546, DOI:
    https://doi.org/10.1103/mrqr-sdyf. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import PaperLib.LinearAlgebra.QuantumInformation.ProjectiveMeasurement
 # Concrete Qubit Witnesses and Eigenstate Order-Dependence
 
 This module provides non-vacuity and concrete finite-dimensional witnesses for the main results of
-`arXiv:2502.00546v1`:
+`arXiv:2502.00546v3`:
 1. General eigenstate order-dependence proposition (`seqProbPure_ne_of_eigenstate` and
    `seqProbPure_ne_of_prob_ne_one`): when `ψ` is an `α`-eigenstate of `A` assigning positive
    probability to `[B = β]` and `T_{[B=β]}(ψ)` does not assign probability `1` to `[A = α]`, the
@@ -57,7 +57,7 @@ This module provides non-vacuity and concrete finite-dimensional witnesses for t
 
 ## Source correspondence
 
-- Compiled source `ImpossibilityTheorem.tex` (`arXiv:2502.00546v1`):
+- Compiled source `ImpossibilityTheorem.tex` (`arXiv:2502.00546v3`):
   - Discussion eigenstate order-dependence calculation (lines 250–266):
     `seqProbPure_of_mem_eigenspace`, `seqProbPure_ne_of_prob_ne_one`,
     `seqProbPure_ne_of_eigenstate`.

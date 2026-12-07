@@ -24,7 +24,7 @@ import TauCeti.Algebra.Lie.HighestWeight.Irreducible
 # Main Irreducibility Classification and Generalized Jet Module Construction
 
 This module completes the formalization of Vyacheslav Futorny and Santanu Tantubay,
-*Representations of Hamiltonian Lie algebras* (`arXiv:2503.00749v1`,
+*Representations of Hamiltonian Lie algebras* (`arXiv:2503.00749v3`,
 `Type_H.tex`), combining Theorem `\label{thm1}`, Proposition
 `\label{prop1}`, and Theorem `\label{thm1kn}` into the complete irreducibility classification
 (Section 1 Main Theorem, `Type_H.tex:93-100`, `Type_H.tex:367`) together with the infinite-rank
@@ -81,7 +81,7 @@ proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-In `Type_H.tex` (`arXiv:2503.00749v1`):
+In `Type_H.tex` (`arXiv:2503.00749v3`):
 * Section 1, Main Theorem (lines 93–100) and Section 4.2 conclusion (line 367):
   `literal_main_theorem_counterexample`, `not_literal_main_theorem`,
   `isIrreducible_shenLarsson_main_iff`, `isIrreducible_shenLarsson_iff_cases`.

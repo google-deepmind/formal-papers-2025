@@ -111,7 +111,7 @@ theorem scen1ActiveSet_def :
     scen1ActiveSet = {x : Fin 2 → ℝ | x ≠ ![2, 0] ∧ 0 < (x 0) ^ 2 + 9 * (x 1) ^ 2 - 3} := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_scen1ActiveSet_iff {x : Fin 2 → ℝ} :
     x ∈ scen1ActiveSet ↔ x ≠ ![2, 0] ∧ 0 < (x 0) ^ 2 + 9 * (x 1) ^ 2 - 3 := Iff.rfl
 

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bao Nguyen, Binh Nguyen, Duy Nguyen, Viet
-   Anh Nguyen, "Distributional Surgery for Language Model Activations", arXiv:2501.15758 (v1),
-   https://arxiv.org/abs/2501.15758v1. Original paper copyright (c) 2025 the author(s), licensed
+   Anh Nguyen, "Distributional Surgery for Language Model Activations", arXiv:2501.15758 (v2),
+   https://arxiv.org/abs/2501.15758v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -28,7 +28,7 @@ import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
 
 This module formalizes Section 2, Appendix "Loss Function of the Classifier", and the probe-tuning
 analysis in Appendix "The Effect of $\Gamma$ and $\alpha$ on the Performance of RADIANT" of
-Nguyen et al., *Distributional Surgery for Language Model Activations* (`arXiv:2501.15758v1`),
+Nguyen et al., *Distributional Surgery for Language Model Activations* (`arXiv:2501.15758v2`),
 under standard Lean axioms:
 
 1. **Headwise linear logistic classifier (`headClassifier`)**: threshold decision rule
@@ -87,7 +87,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-Anchored to `acl.tex` (`arXiv:2501.15758v1`):
+Anchored to `acl.tex` (`arXiv:2501.15758v2`):
 - Section `\label{sec:probe}` (headwise classifier): `headClassifier`,
   `headClassifier_eq_ite_nonneg`, `headClassifier_eq_one_iff`, `headClassifier_eq_zero_iff`.
 - Section `\label{sec:probe}` (smooth surrogate FPR/FNR and optimization `\eqref{eq:classifier}`):

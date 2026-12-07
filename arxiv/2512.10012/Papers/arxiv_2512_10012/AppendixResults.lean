@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mattes Mollenhauer, Christian Fiedler,
    "Fuk-Nagaev inequality in smooth Banach spaces: Optimum bounds for distributions of
-   heavy-tailed martingales", arXiv:2512.10012, https://arxiv.org/abs/2512.10012. Original paper
-   copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   heavy-tailed martingales", arXiv:2512.10012v2, https://arxiv.org/abs/2512.10012v2. Original
+   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -14,26 +14,31 @@ module
 public import PaperLib.Analysis.NormedSpace.TwoSmooth
 public import PaperLib.Probability.Concentration.InverseLegendre
 public import TauCeti.Probability.Quantile.Map
-public import TauCeti.Probability.Distributions.Uniform.Quantile
-public import TauCeti.Probability.Martingale.MaximalInequality.Basic
 public import TauCeti.Probability.Martingale.Basic
 
+import Mathlib.Analysis.Convex.SpecificFunctions.Pow
 import Mathlib.Analysis.MeanInequalities
 import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
 import Mathlib.MeasureTheory.Integral.MeanInequalities
+import Mathlib.Probability.Distributions.Bernoulli
+import PaperLib.Probability.Moments.RioInequality
+import TauCeti.MeasureTheory.Function.Lp.Norm
+import TauCeti.Probability.Distributions.Uniform.Quantile
+import TauCeti.Probability.Martingale.MaximalInequality.Basic
 
 /-!
-# Paper Definitions and Appendix Results (arXiv:2512.10012)
+# Paper Definitions and Appendix Results (arXiv:2512.10012v2)
 
 1-to-1 formalization in `Papers.arxiv_2512_10012` of the smoothness and inverse Legendre
 transform definitions, quantile functionals (`Q_X`, `Q^1_X`, `Q^∞_X`), and Appendix A and
 Appendix B results from Mollenhauer–Fiedler (2025), *"Fuk–Nagaev inequality in smooth Banach
-spaces: Optimum bounds for distributions of heavy-tailed martingales"* (`arXiv:2512.10012`).
+spaces: Optimum bounds for distributions of heavy-tailed martingales"* (`arXiv:2512.10012v2`).
 All results rely only on standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.arxiv_2512_10012.IsTwoSmooth`, `hilbert_isTwoSmooth`, `lp_isTwoSmooth_of_two_le`
+* `Papers.arxiv_2512_10012.IsTwoSmooth`, `hilbert_isTwoSmooth`, `lp_isTwoSmooth_of_two_le`,
+  `lp_bochner_isTwoSmooth_of_two_le`, `lp_bochner_isTwoSmooth_mul_of_two_le`
 * `Papers.arxiv_2512_10012.inverseLegendreTransform`
 * `Papers.arxiv_2512_10012.quantileFun`, `integratedQuantileFun`, `entropicQuantileFun`
 * `Papers.arxiv_2512_10012.integratedQuantileFun_eq_avg_integral`
@@ -85,6 +90,207 @@ theorem lp_isTwoSmooth_of_two_le {Ω : Type*} [MeasurableSpace Ω] (μ : Measure
     [Fact (1 ≤ p)] (hp2 : 2 ≤ p) (hp_top : p ≠ ⊤) :
     IsTwoSmooth (Lp ℝ p μ) (p.toReal - 1) :=
   MeasureTheory.Lp.isTwoSmoothWith_of_two_le μ hp2 hp_top
+
+private lemma scalar_two_smooth_rpow_le_aux {q : ℝ} (hq : 2 ≤ q) (a b : ℝ) :
+    (|a + b| ^ q + |a - b| ^ q) / 2 ≤ (a ^ 2 + (q - 1) * b ^ 2) ^ (q / 2) := by
+  have hq0 : 0 < q := by linarith
+  let fairBool : Measure Bool := bernoulliMeasure true false ⟨1 / 2, by constructor <;> norm_num⟩
+  let _ : IsProbabilityMeasure fairBool :=
+    inferInstanceAs (IsProbabilityMeasure (bernoulliMeasure true false _))
+  let X : Bool → ℝ := fun _ ↦ a
+  let Y : Bool → ℝ := fun t ↦ if t then b else -b
+  have hX_lp : MemLp X (ENNReal.ofReal q) fairBool := memLp_const a
+  have hY_lp : MemLp Y (ENNReal.ofReal q) fairBool :=
+    MemLp.of_bound (measurable_of_finite Y).aestronglyMeasurable |b|
+      (ae_of_all fairBool fun t ↦ by cases t <;> simp [Y])
+  have hY_int : ∫ t, Y t ∂fairBool = 0 := by
+    rw [integral_bernoulliMeasure]; simp [Y]; norm_num
+  have hY0 : fairBool[Y | (⊥ : MeasurableSpace Bool)] =ᵐ[fairBool] 0 := by
+    rw [condExp_bot, hY_int]; exact EventuallyEq.rfl
+  have hrio := rpow_integral_abs_add_rpow_le_of_condExp_zero
+    (P := fairBool) (m := ⊥) bot_le hq hX_lp hY_lp stronglyMeasurable_const hY0
+  have hint_add : ∫ t, |X t + Y t| ^ q ∂fairBool = (|a + b| ^ q + |a - b| ^ q) / 2 := by
+    rw [integral_bernoulliMeasure]
+    simp only [X, Y, ↓reduceIte, Bool.false_eq_true, ← sub_eq_add_neg]
+    norm_num; ring
+  have hint_X : (∫ t, |X t| ^ q ∂fairBool) ^ (2 / q) = a ^ 2 := by
+    rw [integral_bernoulliMeasure]
+    simp only [X]
+    norm_num
+    rw [show (1 / 2 : ℝ) * |a| ^ q + (1 / 2 : ℝ) * |a| ^ q = |a| ^ q by ring,
+      ← Real.rpow_mul (abs_nonneg a), mul_div_cancel₀ _ hq0.ne', Real.rpow_two, sq_abs]
+  have hint_Y : (∫ t, |Y t| ^ q ∂fairBool) ^ (2 / q) = b ^ 2 := by
+    rw [integral_bernoulliMeasure]
+    simp only [Y, ↓reduceIte, Bool.false_eq_true, abs_neg]
+    norm_num
+    rw [show (1 / 2 : ℝ) * |b| ^ q + (1 / 2 : ℝ) * |b| ^ q = |b| ^ q by ring,
+      ← Real.rpow_mul (abs_nonneg b), mul_div_cancel₀ _ hq0.ne', Real.rpow_two, sq_abs]
+  rw [hint_add, hint_X, hint_Y] at hrio
+  have hpow :=
+    Real.rpow_le_rpow (Real.rpow_nonneg (by positivity) _) hrio (by positivity : 0 ≤ q / 2)
+  rw [← Real.rpow_mul (by positivity), show (2 / q) * (q / 2) = 1 by field_simp [hq0.ne'],
+    Real.rpow_one] at hpow
+  exact hpow
+
+private lemma bochner_two_smooth_rpow_le {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
+    {D q : ℝ} [IsTwoSmoothWith Y D] (hq : 2 ≤ q) (x y : Y) :
+    (‖x + y‖ ^ q + ‖x - y‖ ^ q) / 2 ≤ (‖x‖ ^ 2 + (D + q - 2) * ‖y‖ ^ 2) ^ (q / 2) := by
+  have hD : 1 ≤ D := IsTwoSmoothWith.one_le_const Y D
+  let a : ℝ := (‖x + y‖ + ‖x - y‖) / 2
+  let b : ℝ := (‖x + y‖ - ‖x - y‖) / 2
+  have hab1 : |a + b| = ‖x + y‖ := by
+    dsimp [a, b]; rw [show (‖x + y‖ + ‖x - y‖) / 2 + (‖x + y‖ - ‖x - y‖) / 2 = ‖x + y‖ by ring]
+    exact abs_of_nonneg (norm_nonneg _)
+  have hab2 : |a - b| = ‖x - y‖ := by
+    dsimp [a, b]; rw [show (‖x + y‖ + ‖x - y‖) / 2 - (‖x + y‖ - ‖x - y‖) / 2 = ‖x - y‖ by ring]
+    exact abs_of_nonneg (norm_nonneg _)
+  have hsc := scalar_two_smooth_rpow_le_aux hq a b
+  rw [hab1, hab2] at hsc
+  have h2s := IsTwoSmoothWith.norm_sq_add_norm_sq_le (D := D) x y
+  have ha2_b2 : a ^ 2 + b ^ 2 ≤ ‖x‖ ^ 2 + D * ‖y‖ ^ 2 := by
+    have hid : a ^ 2 + b ^ 2 = (‖x + y‖ ^ 2 + ‖x - y‖ ^ 2) / 2 := by dsimp [a, b]; ring
+    linarith
+  have hb_le : |b| ≤ ‖y‖ := by
+    have htri : |‖x + y‖ - ‖x - y‖| ≤ ‖(x + y) - (x - y)‖ := abs_norm_sub_norm_le _ _
+    have h2y : ‖(x + y) - (x - y)‖ = 2 * ‖y‖ := by
+      rw [show (x + y) - (x - y) = (2 : ℝ) • y by module,
+        norm_smul, Real.norm_of_nonneg zero_le_two]
+    have hdiv : |b| = |‖x + y‖ - ‖x - y‖| / 2 := by
+      dsimp [b]; rw [abs_div, abs_of_pos (two_pos : (0 : ℝ) < 2)]
+    linarith
+  have hb2_le : b ^ 2 ≤ ‖y‖ ^ 2 := by
+    rw [← sq_abs b]
+    exact pow_le_pow_left₀ (abs_nonneg b) hb_le 2
+  have hbase : a ^ 2 + (q - 1) * b ^ 2 ≤ ‖x‖ ^ 2 + (D + q - 2) * ‖y‖ ^ 2 := by
+    have h1 : a ^ 2 + (q - 1) * b ^ 2 = (a ^ 2 + b ^ 2) + (q - 2) * b ^ 2 := by ring
+    have h2 : (q - 2) * b ^ 2 ≤ (q - 2) * ‖y‖ ^ 2 :=
+      mul_le_mul_of_nonneg_left hb2_le (by linarith)
+    linarith
+  have hq1_nn : 0 ≤ q - 1 := by linarith
+  exact hsc.trans (Real.rpow_le_rpow (by positivity) hbase (by positivity))
+
+/-- For `2 ≤ p < ∞` and a `(2, D)`-smooth Banach space `Y`, the Bochner–Lebesgue space
+`Lp Y p μ` is `(2, D + p - 2)`-smooth. -/
+theorem lp_bochner_isTwoSmooth_of_two_le {Ω Y : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    [NormedAddCommGroup Y] [NormedSpace ℝ Y] {D : ℝ} [IsTwoSmoothWith Y D]
+    {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp2 : 2 ≤ p) (hp_top : p ≠ ⊤) :
+    IsTwoSmooth (Lp Y p μ) (D + p.toReal - 2) := by
+  have hD : 1 ≤ D := IsTwoSmoothWith.one_le_const Y D
+  have hq : 2 ≤ p.toReal := by
+    simpa only [ENNReal.toReal_ofNat] using ENNReal.toReal_mono hp_top hp2
+  have hq0 : 0 < p.toReal := by linarith
+  have hp0 : p ≠ 0 := (zero_lt_two.trans_le hp2).ne'
+  refine ⟨by linarith, fun f g ↦ ?_⟩
+  let q : ℝ := p.toReal
+  let K : ℝ := D + q - 2
+  have hK_nn : 0 ≤ K := by dsimp [K]; linarith
+  let r : ℝ≥0∞ := ENNReal.ofReal (q / 2)
+  have hr1 : 1 ≤ r := ENNReal.one_le_ofReal.mpr (by linarith)
+  have hr0 : r ≠ 0 := (zero_lt_one.trans_le hr1).ne'
+  have hr_top : r ≠ ⊤ := ENNReal.ofReal_ne_top
+  have hr_toReal : r.toReal = q / 2 := ENNReal.toReal_ofReal (by linarith)
+  let A : Ω → ℝ := fun ω ↦ ‖f ω‖ ^ 2
+  let B : Ω → ℝ := fun ω ↦ K * ‖g ω‖ ^ 2
+  have hA_meas : AEStronglyMeasurable A μ := (Lp.aestronglyMeasurable f).norm.pow 2
+  have hB_meas : AEStronglyMeasurable B μ :=
+    ((Lp.aestronglyMeasurable g).norm.pow 2).const_mul K
+  have hA_int_eq : ∀ ω : Ω, ‖A ω‖ ^ r.toReal = ‖f ω‖ ^ q := fun ω ↦ by
+    rw [hr_toReal, Real.norm_of_nonneg (sq_nonneg _), ← Real.rpow_natCast ‖f ω‖ 2,
+      ← Real.rpow_mul (norm_nonneg _)]
+    congr 1; push_cast; ring
+  have hB_int_eq : ∀ ω : Ω, ‖B ω‖ ^ r.toReal = K ^ (q / 2) * ‖g ω‖ ^ q := fun ω ↦ by
+    rw [hr_toReal, Real.norm_of_nonneg (mul_nonneg hK_nn (sq_nonneg _)),
+      Real.mul_rpow hK_nn (sq_nonneg _), ← Real.rpow_natCast ‖g ω‖ 2,
+      ← Real.rpow_mul (norm_nonneg _)]
+    congr 2; push_cast; ring
+  have hf_int := (Lp.memLp f).integrable_norm_rpow hp0 hp_top
+  have hg_int := (Lp.memLp g).integrable_norm_rpow hp0 hp_top
+  have hA_mem : MemLp A r μ := (integrable_norm_rpow_iff hA_meas hr0 hr_top).mp
+    (hf_int.congr (ae_of_all μ fun ω ↦ (hA_int_eq ω).symm))
+  have hB_mem : MemLp B r μ := (integrable_norm_rpow_iff hB_meas hr0 hr_top).mp
+    ((hg_int.const_mul (K ^ (q / 2))).congr (ae_of_all μ fun ω ↦ (hB_int_eq ω).symm))
+  have hA_norm : lpNorm A r μ = ‖f‖ ^ 2 := by
+    rw [lpNorm_eq_integral_norm_rpow_toReal hr0 hr_top hA_meas, hr_toReal]
+    simp_rw [show ∀ ω, ‖A ω‖ ^ (q / 2) = ‖f ω‖ ^ q from fun ω ↦ by
+      simpa [hr_toReal] using hA_int_eq ω]
+    rw [Lp.integral_norm_rpow_eq_norm_rpow hp0 hp_top f, ← Real.rpow_mul (norm_nonneg f),
+      show q * (q / 2)⁻¹ = (2 : ℝ) by rw [inv_div, ← mul_div_assoc, mul_div_cancel_left₀ _ hq0.ne'],
+      Real.rpow_two]
+  have hB_norm : lpNorm B r μ = K * ‖g‖ ^ 2 := by
+    rw [lpNorm_eq_integral_norm_rpow_toReal hr0 hr_top hB_meas, hr_toReal]
+    simp_rw [show ∀ ω, ‖B ω‖ ^ (q / 2) = K ^ (q / 2) * ‖g ω‖ ^ q from fun ω ↦ by
+      simpa [hr_toReal] using hB_int_eq ω]
+    rw [integral_const_mul, Lp.integral_norm_rpow_eq_norm_rpow hp0 hp_top g,
+      Real.mul_rpow (Real.rpow_nonneg hK_nn _) (Real.rpow_nonneg (norm_nonneg g) _),
+      ← Real.rpow_mul hK_nn, ← Real.rpow_mul (norm_nonneg g),
+      show (q / 2) * (q / 2)⁻¹ = 1 by
+        rw [inv_div, div_mul_div_cancel₀ two_ne_zero, div_self hq0.ne'],
+      Real.rpow_one,
+      show q * (q / 2)⁻¹ = (2 : ℝ) by rw [inv_div, ← mul_div_assoc, mul_div_cancel_left₀ _ hq0.ne'],
+      Real.rpow_two]
+  have hAB_norm : lpNorm (A + B) r μ ≤ ‖f‖ ^ 2 + K * ‖g‖ ^ 2 :=
+    (lpNorm_add_le hA_mem hr1).trans_eq (by rw [hA_norm, hB_norm])
+  have hAB_mem : MemLp (A + B) r μ := hA_mem.add hB_mem
+  have hAB_int : Integrable (fun ω ↦ (A ω + B ω) ^ (q / 2)) μ := by
+    have h := hAB_mem.integrable_norm_rpow hr0 hr_top
+    refine h.congr (ae_of_all μ fun ω ↦ ?_)
+    have hnn : 0 ≤ A ω + B ω := add_nonneg (sq_nonneg _) (mul_nonneg hK_nn (sq_nonneg _))
+    simp [Pi.add_apply, hr_toReal, Real.norm_of_nonneg hnn]
+  have hadd_int := (Lp.memLp (f + g)).integrable_norm_rpow hp0 hp_top
+  have hsub_int := (Lp.memLp (f - g)).integrable_norm_rpow hp0 hp_top
+  have hae_pt : ∀ᵐ ω ∂μ,
+      (‖(f + g) ω‖ ^ q + ‖(f - g) ω‖ ^ q) / 2 ≤ (A ω + B ω) ^ (q / 2) := by
+    filter_upwards [Lp.coeFn_add f g, Lp.coeFn_sub f g] with ω hadd hsub
+    rw [hadd, hsub]
+    simpa only [Pi.add_apply, Pi.sub_apply, A, B, K] using
+      bochner_two_smooth_rpow_le (D := D) hq (f ω) (g ω)
+  have hint_le :
+      (‖f + g‖ ^ q + ‖f - g‖ ^ q) / 2 ≤ ∫ ω, (A ω + B ω) ^ (q / 2) ∂μ := by
+    have h1 : (‖f + g‖ ^ q + ‖f - g‖ ^ q) / 2 =
+        ∫ ω, (‖(f + g) ω‖ ^ q + ‖(f - g) ω‖ ^ q) / 2 ∂μ := by
+      rw [integral_div, integral_add hadd_int hsub_int,
+        Lp.integral_norm_rpow_eq_norm_rpow hp0 hp_top (f + g),
+        Lp.integral_norm_rpow_eq_norm_rpow hp0 hp_top (f - g)]
+    rw [h1]
+    exact integral_mono_ae ((hadd_int.add hsub_int).div_const 2) hAB_int hae_pt
+  have hrpow_le : ((‖f + g‖ ^ q + ‖f - g‖ ^ q) / 2) ^ (2 / q) ≤ lpNorm (A + B) r μ := by
+    have hpow := Real.rpow_le_rpow (by positivity) hint_le (by positivity : 0 ≤ 2 / q)
+    refine hpow.trans_eq ?_
+    rw [lpNorm_eq_integral_norm_rpow_toReal hr0 hr_top hAB_mem.aestronglyMeasurable, hr_toReal]
+    congr 1
+    · refine integral_congr_ae (ae_of_all μ fun ω ↦ ?_)
+      have hnn : 0 ≤ A ω + B ω := add_nonneg (sq_nonneg _) (mul_nonneg hK_nn (sq_nonneg _))
+      simp [Pi.add_apply, Real.norm_of_nonneg hnn]
+    · field_simp [hq0.ne']
+  have hconc := (Real.concaveOn_rpow (by positivity : 0 ≤ 2 / q)
+    (div_le_one_of_le₀ hq hq0.le)).2
+    (Set.mem_Ici.mpr (Real.rpow_nonneg (norm_nonneg (f + g)) q))
+    (Set.mem_Ici.mpr (Real.rpow_nonneg (norm_nonneg (f - g)) q))
+    (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)
+  simp only [smul_eq_mul] at hconc
+  have hsq1 : (‖f + g‖ ^ q) ^ (2 / q) = ‖f + g‖ ^ 2 := by
+    rw [← Real.rpow_mul (norm_nonneg _), mul_div_cancel₀ _ hq0.ne', Real.rpow_two]
+  have hsq2 : (‖f - g‖ ^ q) ^ (2 / q) = ‖f - g‖ ^ 2 := by
+    rw [← Real.rpow_mul (norm_nonneg _), mul_div_cancel₀ _ hq0.ne', Real.rpow_two]
+  rw [hsq1, hsq2, show (1 / 2 : ℝ) * ‖f + g‖ ^ q + (1 / 2 : ℝ) * ‖f - g‖ ^ q =
+    (‖f + g‖ ^ q + ‖f - g‖ ^ q) / 2 by ring] at hconc
+  have havg := hconc.trans (hrpow_le.trans hAB_norm)
+  dsimp only [K, q] at havg
+  linarith
+
+/-- For `2 ≤ p < ∞` and a `(2, D)`-smooth Banach space `Y`, the Bochner–Lebesgue space
+`Lp Y p μ` is also `(2, D * (p - 1))`-smooth (weaker multiplicative form, since
+`D + p - 2 ≤ D * (p - 1)` for `1 ≤ D`, `2 ≤ p`). -/
+theorem lp_bochner_isTwoSmooth_mul_of_two_le {Ω Y : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    [NormedAddCommGroup Y] [NormedSpace ℝ Y] {D : ℝ} [IsTwoSmoothWith Y D]
+    {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp2 : 2 ≤ p) (hp_top : p ≠ ⊤) :
+    IsTwoSmooth (Lp Y p μ) (D * (p.toReal - 1)) := by
+  have hD : 1 ≤ D := IsTwoSmoothWith.one_le_const Y D
+  have hq : 2 ≤ p.toReal := by
+    simpa only [ENNReal.toReal_ofNat] using ENNReal.toReal_mono hp_top hp2
+  have _ : IsTwoSmooth (Lp Y p μ) (D + p.toReal - 2) :=
+    lp_bochner_isTwoSmooth_of_two_le (Y := Y) μ hp2 hp_top
+  exact IsTwoSmoothWith.mono (D := D + p.toReal - 2) (by nlinarith)
 
 /-! ### Inverse Legendre transform -/
 

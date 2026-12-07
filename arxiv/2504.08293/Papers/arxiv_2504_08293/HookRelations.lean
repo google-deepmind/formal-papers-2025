@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kazuya Aokage, Eriko Shinkawa, Hiro-Fumi
-   Yamada, "Skew Plücker Relations", arXiv:2504.08293 (v1), https://arxiv.org/abs/2504.08293,
+   Yamada, "Skew Plücker Relations", arXiv:2504.08293 (v2), https://arxiv.org/abs/2504.08293,
    DOI: https://doi.org/10.3842/SIGMA.2025.080. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 Building on `HookBlockDet`, this module proves all linear vanishing, proportionality, and
 two- and four-term symmetry identities for the alternating bilinear skew-Schur sums
 `xiHookSum h K L a b c d` (`Propositions 3.1, 3.2, 3.3` of Aokage, Shinkawa, and Yamada,
-`arXiv:2504.08293v1`) over an arbitrary commutative ring `R` and sequence `h : ℤ → R`:
+`arXiv:2504.08293v2`) over an arbitrary commutative ring `R` and sequence `h : ℤ → R`:
 
 1. **Proposition 3.1**: vanishing when one hook is empty `(0)` and the other
    lies within the `m`-strip (`1 ≤ a ≤ m` on the left, or `1 ≤ c` and `0 ≤ d ≤ m - 1` on the
@@ -52,7 +52,7 @@ two- and four-term symmetry identities for the alternating bilinear skew-Schur s
 
 ## Source correspondence
 
-* Section 3 (`sigma25-080.tex`, `arXiv:2504.08293v1`):
+* Section 3 (`sigma25-080.tex`, `arXiv:2504.08293v2`):
   - Proposition 3.1 -> `xiHookSum_prop31_left`, `xiHookSum_prop31_right`.
   - Proposition 3.2 -> `xiHookSum_prop32_1`, `xiHookSum_prop32_2`,
     `xiHookSum_prop32_3`, `xiHookSum_prop32_4`.

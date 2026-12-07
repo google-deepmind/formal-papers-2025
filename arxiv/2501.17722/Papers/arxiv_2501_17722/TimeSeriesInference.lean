@@ -64,7 +64,7 @@ variances, and a genuinely dependent causal AR(1) joint witness (`φ = 1 / 4`, `
 ## Source correspondence
 
 Formalizes Nadezhda Gribkova, Mengqi Wang, and Ričardas Zitikis, *Fundamentals of non-parametric
-statistical inference for integrated quantiles*, `arXiv:2501.17722v1` (Section 8, with Subsection
+statistical inference for integrated quantiles*, `arXiv:2501.17722v3` (Section 8, with Subsection
 8.1 re-exported from `Papers.«arxiv-2501.17722».SMixingInference` and Subsection 8.2 proved below,
 `IntegratedQ-21.tex`):
 * `\label{section-mmix}`, `\eqref{eq-1dupper-bbb}`, `\eqref{eq-1da-bbb}`, `\eqref{eq-1db-bbb}`,

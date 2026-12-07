@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Demianowicz, "Progress in the study
-   of the (non)existence of genuinely unextendible product bases", arXiv:2509.26135 (v1),
+   of the (non)existence of genuinely unextendible product bases", arXiv:2509.26135 (v3),
    https://arxiv.org/abs/2509.26135, DOI: https://doi.org/10.1007/s11128-026-05072-w. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ contain a triangle and are `O_3`-free (`{C_4, H_5, K_5, A_6}`-free).
 ## Source correspondence
 
 * Section III.C.2, Equation (4), and Table 1 of `GUPB-forbidden-induced-arXiv-v2.tex`
-  (`arXiv:2509.26135v1`).
+  (`arXiv:2509.26135v3`).
 -/
 
 @[expose] public section

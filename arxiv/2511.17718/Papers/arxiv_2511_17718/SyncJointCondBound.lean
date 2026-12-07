@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nazanin Mirhosseini, Jie Luo, "Unified
    Error Analysis for Synchronous and Asynchronous Two-User Random Access", arXiv:2511.17718
-   (v1), https://arxiv.org/abs/2511.17718. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2511.17718. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ Proves the ensemble collision and miss-detection expectation bounds (`coll_expec
 `miss_expect_one_le`, `miss_expect_two_le`, `miss_expect_empty_le`), defines `inc12Sum` and
 `condErr12Bound`, and establishes the per-coding-vector conditional error expectation bound
 `pmfExpect_subDecoder12CondErr_le` for Appendix A of Mirhosseini and Luo
-(`arXiv:2511.17718v1`).
+(`arXiv:2511.17718v2`).
 
 ## Main declarations
 
@@ -35,7 +35,7 @@ Proves the ensemble collision and miss-detection expectation bounds (`coll_expec
 
 ## Source correspondence
 
-In `ISIT2026_Arxiv_Version.tex` (`arXiv:2511.17718v1`):
+In `ISIT2026_Arxiv_Version.tex` (`arXiv:2511.17718v2`):
 - Appendix A (`\label{AppGEP12}`, lines 415–525): collision and miss-detection expectation bounds
   and per-vector conditional error decomposition for `D_{12}`.
 

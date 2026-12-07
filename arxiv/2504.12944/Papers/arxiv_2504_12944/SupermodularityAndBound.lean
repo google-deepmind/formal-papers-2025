@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luke Fairley, Rob Shone, Peter Jacko,
    Jefferson Huang, "A Bi-Objective Markov Decision Process Design approach to redundancy
-   allocation with dynamic maintenance for a parallel system", arXiv:2504.12944 (v1),
+   allocation with dynamic maintenance for a parallel system", arXiv:2504.12944 (v2),
    https://arxiv.org/abs/2504.12944. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Supermodularity of `ε`-`δ`-DOP and Tighter Copy-Count Upper Bounds
 
-Formalizes Appendix B.1 of `arXiv:2504.12944v1`: single-component
+Formalizes Appendix B.1 of `arXiv:2504.12944v2`: single-component
 convexity (`singleTypeContObj`, `singleTypeOptReal`, Lemma 1 `\label{lemma:convex}`, Corollary 1),
 lexicographic copy-element supermodularity (`CopyElement`, `copySetOfDesign`, `fSetWith`, `fSet`,
 `gSet`, `edopGObj_eq_gSet`, Lemma 2 `\label{lemma:supermodular}` `gSet_supermodular`,

@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 This module formalizes Section 2 (comparison functions $\mathcal{K}$, $\mathcal{K}_\infty$,
 $\mathcal{KL}$) and Section 4.3, Definition 15, Assumption 16, and the Jiang–Wang
 discrete-time ISS-Lyapunov theorem cited in Theorem 17 of Georg
-Schildbach, *Robust MPC for Large-scale Linear Systems* (`arXiv:2510.01794v1`):
+Schildbach, *Robust MPC for Large-scale Linear Systems* (`arXiv:2510.01794v2`):
 
 1. **Discrete-time ISS on an RPI set (`IsDiscreteISSOn`)**:
    formalizes Definition 15 on a feedback RPI set $\mathcal{P} \subseteq \mathbb{X}$ by delegating
@@ -49,18 +49,18 @@ Schildbach, *Robust MPC for Large-scale Linear Systems* (`arXiv:2510.01794v1`):
 
 ## Source correspondence
 
-In `RMPCforLSLinear_vs.tex` (`arXiv:2510.01794v1`):
+In `RMPCforLSLinear_vs.tex` (`arXiv:2510.01794v2`):
 - Section 2 ($\mathcal{K}$, $\mathcal{K}_\infty$, $\mathcal{KL}$ functions): `ODE.IsClassK`,
   `ODE.IsClassKInf`, `ODE.IsClassKL`.
 - Section 4.3, Definition 15:
   `IsDiscreteISSOn`, delegating to `Dynamics.IsDiscreteISSOn` and `Dynamics.disturbanceSup`.
 - Assumption 16: `HasStageCostBounds`,
   `HasStageCostBounds.apply_zero_zero`.
-- Proof of Theorem 17 (`\label{The:Stability}`, ISS-Lyapunov criterion):
+- Proof of Theorem 17 (`RMPCforLSLinear_vs.tex:553`, ISS-Lyapunov criterion):
   `isDiscreteISSOn_of_issLyapunov`, delegating to `Dynamics.isDiscreteISSOn_of_lyapunov`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_01794
 
@@ -71,7 +71,7 @@ open scoped Matrix
 
 section DiscreteISSDefinition
 
-/-- **Definition 15 (`\label{Def:Stability}`, input-to-state stability)**:
+/-- **Definition 15 (`RMPCforLSLinear_vs.tex:536`, input-to-state stability)**:
 the closed-loop system $x_{k+1} = A x_k + B \kappa(x_k) + d_k$ is *input-to-state stable (ISS)*
 on an RPI set $\mathcal{P} \subseteq \mathbb{X}$ if $\mathcal{P}$ is a feedback RPI set under
 $\kappa$ and the closed-loop transition `fun x d ↦ dtStep A B x (κ x) d` satisfies
@@ -79,6 +79,7 @@ $\kappa$ and the closed-loop transition `fun x d ↦ dtStep A B x (κ x) d` sati
 $\gamma \in \mathcal{K}$ such that
 $\|x_k\| \le \beta(\|x_0\|, k) + \gamma(\max_{j < k} \|d_j\|)$ for all $x_0 \in \mathcal{P}$,
 all $d_0, d_1, \dots \in \mathbb{D}$, and all $k \in \mathbb{N}$. -/
+@[expose]
 def IsDiscreteISSOn {n m : Type*} [Fintype n] [Fintype m]
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (κ : (n → ℝ) → (m → ℝ))
     (𝕏 : Set (n → ℝ)) (𝕌 : Set (m → ℝ)) (𝔻 P : Set (n → ℝ)) : Prop :=
@@ -132,6 +133,7 @@ section StageCostAssumption
 there exist $\mathcal{K}_\infty$-functions $\varepsilon_1, \varepsilon_2$ such that
 $\varepsilon_1(\|x\|) \le \ell(x, u) \le \varepsilon_2(\|x\|)$ for all $x \in \mathbb{X}$ and
 $u \in \mathbb{U}$. -/
+@[expose]
 def HasStageCostBounds {n m : Type*} [Fintype n]
     (𝕏 : Set (n → ℝ)) (𝕌 : Set (m → ℝ))
     (ℓ : (n → ℝ) → (m → ℝ) → ℝ) (ε₁ ε₂ : ℝ → ℝ) : Prop :=

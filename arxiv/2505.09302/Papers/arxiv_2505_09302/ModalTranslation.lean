@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: José Luis Castiglioni, Rodolfo C.
    Ertola-Biraben, "Rough sets semantics for the three-valued extension of first-order Priest's
-   da Costa logic", arXiv:2505.09302v1, https://arxiv.org/abs/2505.09302. Original paper copyright
+   da Costa logic", arXiv:2505.09302v2, https://arxiv.org/abs/2505.09302. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import «Papers».arxiv_2505_09302.ModalDeduction
 /-!
 # Equivalence Translations between `ID₃` and `I□₃` (Section 2.2)
 
-This module formalizes Subsection 2.2 of Castiglioni and Ertola-Biraben (`arXiv:2505.09302v1`),
+This module formalizes Subsection 2.2 of Castiglioni and Ertola-Biraben (`arXiv:2505.09302v2`),
 establishing syntactic equivalence between the dual-negation calculus $\mathbf{ID_3}$ and the
 modal calculus $\mathbf{I\Box_3}$ via the mutual translations $()^t$ (`Formula.toModal`,
 replacing $D$ by $\neg\Box$) and $()^s$ (`ModalFormula.toFormula`, replacing $\Box$ by $\neg D$):

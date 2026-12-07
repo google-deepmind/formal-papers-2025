@@ -23,10 +23,10 @@ import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 # Surface Integral Reduction and Outer-Derivative Equivalence
 
 Completes the full 2D-to-1D surface integral reduction of the time-domain Kirchhoff--Helmholtz
-boundary integrals over $S_a$ (`\eqref{equ:kirchhoff:spherical}`,
-`\eqref{equ:kirchhoff:normal:1}`) via rotational invariance of `(volume : Measure E3).toSphere`
-under any `RotatedSphereFrame x`, and proves Leibniz differentiation-under-the-integral
-equivalence with `kirchhoffReducedOuterDeriv` and `kirchhoffNormalReducedOuterDeriv`.
+boundary integrals over $S_a$ (Eqs. (14)-(15), `Manuscript.tex:479-563`) via rotational invariance
+of `(volume : Measure E3).toSphere` under any `RotatedSphereFrame x`, and proves Leibniz
+differentiation-under-the-integral equivalence with `kirchhoffReducedOuterDeriv` and
+`kirchhoffNormalReducedOuterDeriv`.
 
 ## Main declarations
 
@@ -34,8 +34,7 @@ equivalence with `kirchhoffReducedOuterDeriv` and `kirchhoffNormalReducedOuterDe
   `measurePreserving_toSphere_of_linearIsometryEquiv`, `integral_toSphere_rotatedSphereFrame`:
   $O(3)$-invariance of spherical surface measure and rotated spherical change of variables.
 * `kirchhoffSphereIntegral_eq_reduced`, `kirchhoffNormalSphereIntegral_eq_reduced`: full
-  2D-to-1D surface integral reductions (`\eqref{equ:kirchhoff:spherical}`,
-  `\eqref{equ:kirchhoff:normal:1}`).
+  2D-to-1D surface integral reductions (Eqs. (14)-(15), `Manuscript.tex:479-563`).
 * `hasDerivAt_azimuthalMoment0`, `hasDerivAt_azimuthalMomentC`, `hasDerivAt_azimuthalMomentS`:
   Leibniz time-differentiation of azimuthal Fourier moments.
 * `kirchhoffReducedOuterDeriv_eq_reduced`, `kirchhoffSphereIntegral_eq_reduced_outerDeriv`,
@@ -111,10 +110,10 @@ theorem RotatedSphereFrame.toLinearIsometryEquiv_single_two {x : E3}
 /-- The frame isometry maps standard colatitude spherical coordinates to `rotatedUnitVec F ψ γ`. -/
 theorem RotatedSphereFrame.toLinearIsometryEquiv_sphereParam {x : E3}
     (F : RotatedSphereFrame x) (ψ γ : ℝ) :
-    F.toLinearIsometryEquiv (SphericalHarmonic.sphereParam γ (Real.pi / 2 - ψ)) =
+    F.toLinearIsometryEquiv (PaperLib.SphericalHarmonic.sphereParam γ (Real.pi / 2 - ψ)) =
       rotatedUnitVec F ψ γ := by
-  rw [RotatedSphereFrame.toLinearIsometryEquiv_apply, SphericalHarmonic.sphereParam_colatitude,
-    rotatedUnitVec_def]; rfl
+  rw [RotatedSphereFrame.toLinearIsometryEquiv_apply,
+    PaperLib.SphericalHarmonic.sphereParam_colatitude, rotatedUnitVec_def]; rfl
 
 private def sphereMeasurableEquiv (L : E3 ≃ₗᵢ[ℝ] E3) : S2 ≃ᵐ S2 where
   toFun u := ⟨L (u : E3), mem_sphere_zero_iff_norm.mpr (by
@@ -181,11 +180,11 @@ theorem integral_toSphere_rotatedSphereFrame {x : E3} (F : RotatedSphereFrame x)
     (hmp.integrable_comp_emb
       (sphereMeasurableEquiv F.toLinearIsometryEquiv).measurableEmbedding).mpr hg
   rw [← integral_toSphere_comp_linearIsometryEquiv F.toLinearIsometryEquiv g,
-    SphericalHarmonic.integral_toSphere_fin_three_real
+    PaperLib.SphericalHarmonic.integral_toSphere_fin_three_real
       (f := fun v : E3 ↦ g (F.toLinearIsometryEquiv v)) hg']
   have hsub := intervalIntegral.integral_comp_sub_left
-    (fun φ ↦ Real.cos φ *
-      ∫ γ in (-Real.pi)..Real.pi, g (F.toLinearIsometryEquiv (SphericalHarmonic.sphereParam γ φ)))
+    (fun φ ↦ Real.cos φ * ∫ γ in (-Real.pi)..Real.pi,
+      g (F.toLinearIsometryEquiv (PaperLib.SphericalHarmonic.sphereParam γ φ)))
     (Real.pi / 2) (a := (0 : ℝ)) (b := Real.pi)
   rw [show Real.pi / 2 - Real.pi = -Real.pi / 2 by ring,
     show Real.pi / 2 - (0 : ℝ) = Real.pi / 2 by ring] at hsub
@@ -193,7 +192,7 @@ theorem integral_toSphere_rotatedSphereFrame {x : E3} (F : RotatedSphereFrame x)
   refine intervalIntegral.integral_congr fun ψ _ ↦ ?_
   rw [Real.cos_pi_div_two_sub, mul_comm]; congr 1
   rw [show (fun γ : ℝ ↦
-      g (F.toLinearIsometryEquiv (SphericalHarmonic.sphereParam γ (Real.pi / 2 - ψ)))) =
+      g (F.toLinearIsometryEquiv (PaperLib.SphericalHarmonic.sphereParam γ (Real.pi / 2 - ψ)))) =
       fun γ : ℝ ↦ g (rotatedUnitVec F ψ γ) from
     funext fun γ ↦ by rw [F.toLinearIsometryEquiv_sphereParam]]
   have hper : Function.Periodic (fun γ : ℝ ↦ g (rotatedUnitVec F ψ γ)) (2 * Real.pi) := fun γ ↦ by
@@ -201,11 +200,10 @@ theorem integral_toSphere_rotatedSphereFrame {x : E3} (F : RotatedSphereFrame x)
   simpa [show -Real.pi + 2 * Real.pi = Real.pi by ring] using
     hper.intervalIntegral_add_eq (-Real.pi) 0
 
-/-! ### Full 2D-to-1D surface integral reductions (`\eqref{equ:kirchhoff:spherical}`,
-`\eqref{equ:kirchhoff:normal:1}`) -/
+/-! ### Full 2D-to-1D surface integral reductions (Eqs. (14)–(15), `Manuscript.tex:479–563`) -/
 
 /-- Full 2D-to-1D surface integral reduction for the time-domain Kirchhoff--Helmholtz boundary
-integral (`\eqref{equ:kirchhoff:spherical}`). -/
+integral (Eq. (14), `Manuscript.tex:479-499`). -/
 theorem kirchhoffSphereIntegral_eq_reduced {x : E3} (F : RotatedSphereFrame x) (a c t : ℝ)
     {p dpdt dpdn : E3 → ℝ → ℝ}
     (hint : Integrable
@@ -232,7 +230,7 @@ theorem kirchhoffSphereIntegral_eq_reduced {x : E3} (F : RotatedSphereFrame x) (
     (hintP ψ hψ) (hintdP ψ hψ) (hintN ψ hψ)
 
 /-- Full 2D-to-1D surface integral reduction for the normal derivative of the time-domain
-Kirchhoff--Helmholtz boundary integral (`\eqref{equ:kirchhoff:normal:1}`). -/
+Kirchhoff--Helmholtz boundary integral (Eq. (15), `Manuscript.tex:501-563`). -/
 theorem kirchhoffNormalSphereIntegral_eq_reduced {x : E3} (F : RotatedSphereFrame x) (a c t : ℝ)
     (n : E3) {p dpdt d2pdt2 dpdn d2pdtdn : E3 → ℝ → ℝ}
     (hint : Integrable
@@ -425,7 +423,7 @@ private lemma intervalIntegrable_retardedTerm (a c ρ t : ℝ) {w : ℝ → ℝ}
     Real.continuous_sin).intervalIntegrable 0 Real.pi
 
 /-- Exact equivalence between the outer-derivative pressure integral `kirchhoffReducedOuterDeriv`
-and `kirchhoffReducedIntegral` (`\eqref{equ:kirchhoff:spherical}`). -/
+and `kirchhoffReducedIntegral` (Eq. (14), `Manuscript.tex:479-499`). -/
 theorem kirchhoffReducedOuterDeriv_eq_reduced {a c ρ : ℝ} (ha : 0 < a) (hc : c ≠ 0)
     (hρ : |ρ| ≠ a) {P₀ dP₀dt N₀ : ℝ → ℝ → ℝ} (t : ℝ)
     (hP₀ : Continuous P₀.uncurry) (hdP₀ : Continuous dP₀dt.uncurry) (hN₀ : Continuous N₀.uncurry)
@@ -468,7 +466,7 @@ private lemma hasDerivAt_linComb3 (c₁ c₂ c₃ : ℝ → ℝ) {A B C dA dB dC
 
 /-- Exact equivalence between the outer-derivative normal integral
 `kirchhoffNormalReducedOuterDeriv` and `kirchhoffNormalReducedIntegral`
-(`\eqref{equ:kirchhoff:normal:1}`). -/
+(Eq. (15), `Manuscript.tex:501-563`). -/
 theorem kirchhoffNormalReducedOuterDeriv_eq_reduced {a c ρ : ℝ} (ha : 0 < a) (hc : c ≠ 0)
     (hρ : |ρ| ≠ a) (nx ny nz : ℝ)
     {P₀ P_C P_S dP₀dt dP_Cdt dP_Sdt d2P₀dt2 d2P_Cdt2 d2P_Sdt2
@@ -671,7 +669,7 @@ private lemma integrable_kirchhoffNormalIntegrand_sphere {a c : ℝ} (ha : 0 < a
     (h3.mul (hrhat.inner (𝕜 := ℝ) (continuous_const (y := n))))
 
 /-- Full 2D-to-1D surface integral reduction to the outer-derivative pressure form
-`\eqref{equ:kirchhoff:spherical}`. -/
+(Eq. (14), `Manuscript.tex:479-499`). -/
 theorem kirchhoffSphereIntegral_eq_reduced_outerDeriv {x : E3} (F : RotatedSphereFrame x)
     {a c : ℝ} (ha : 0 < a) (hc : c ≠ 0) (hx : ‖x‖ ≠ a) (t : ℝ) {p dpdt dpdn : E3 → ℝ → ℝ}
     (hp : ∀ u : S2, ∀ τ : ℝ, HasDerivAt (p (a • (u : E3))) (dpdt (a • (u : E3)) τ) τ)
@@ -695,7 +693,7 @@ theorem kirchhoffSphereIntegral_eq_reduced_outerDeriv {x : E3} (F : RotatedSpher
     fun ψ hψ τ ↦ (hasDerivAt_azimuthalMoments_sphere F a hcont_p hcont_dp hp ψ hψ τ).1).symm
 
 /-- Full 2D-to-1D surface integral reduction to the outer-derivative normal-derivative form
-`\eqref{equ:kirchhoff:normal:1}`. -/
+(Eq. (15), `Manuscript.tex:501-563`). -/
 theorem kirchhoffNormalSphereIntegral_eq_reduced_outerDeriv {x : E3} (F : RotatedSphereFrame x)
     {a c : ℝ} (ha : 0 < a) (hc : c ≠ 0) (hx : ‖x‖ ≠ a) (n : E3) (t : ℝ)
     {p dpdt d2pdt2 dpdn d2pdtdn : E3 → ℝ → ℝ}

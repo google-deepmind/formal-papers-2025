@@ -13,7 +13,7 @@ import Mathlib.Tactic.Ring
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Valery Asiryan, "On the Irreducibility of
-   the Cuboid Polynomial $P_{a,u}(t)$", arXiv:2510.07643 (v1), https://arxiv.org/abs/2510.07643.
+   the Cuboid Polynomial $P_{a,u}(t)$", arXiv:2510.07643 (v2), https://arxiv.org/abs/2510.07643.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # Unconditional Insolubility of the Diophantine Equation $(\star)$
 
 This module formalizes Section 4 of Valery Asiryan,
-*On the Irreducibility of the Cuboid Polynomial $P_{a,u}(t)$* (`arXiv:2510.07643v1`), proving
+*On the Irreducibility of the Cuboid Polynomial $P_{a,u}(t)$* (`arXiv:2510.07643v2`), proving
 unconditionally that for distinct coprime positive integers $a, u$, the Diophantine equation
 $$(\star)\quad (X^2 - 8\Delta^2)(X^2 - 9\Delta^2) = 4 a^2 u^2 X^2, \qquad \Delta = u^2 - a^2,$$
 has no integer solutions $X \in \mathbb{Z}$, and records concrete witness theorems for

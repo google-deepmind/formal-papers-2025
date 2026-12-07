@@ -16,7 +16,7 @@ public import Papers.arxiv_2503_17191.Examples
 /-!
 # Distributive Laws of Monadic Containers
 
-Formalization of `\label{sec:distributive-laws}` (`mainmatter/distr-laws.tex`) of Chris Purdy
+Formalization of Section 4 (`mainmatter/distr-laws.tex`) of Chris Purdy
 and Stefania Damato, *"Distributive Laws of Monadic Containers"* (`arXiv:2503.17191v2`),
 characterizing distributive laws between monadic containers and establishing their correspondence
 with Beck monad distributive laws, uniqueness results for coproduct and reader distributive laws,
@@ -25,7 +25,7 @@ and the bijection with matching pairs of monoid actions for writer monadic conta
 ## Main declarations
 
 - `Papers.arxiv_2503_17191.MonadicDistributiveLaw`: distributive law `(u₁, u₂, v₁, v₂)` of a
-  monadic container `M_T` over `M_S` (Beck's convention; Definition `m-cont-distr-law` in
+  monadic container `M_T` over `M_S` (Beck's convention; Definition 4.2 in
   `mainmatter/distr-laws.tex:24–26`).
 - `Papers.arxiv_2503_17191.MonadicDistributiveLaw.toCatDistributiveLaw`,
   `Papers.arxiv_2503_17191.MonadicDistributiveLaw.equivCatDistributiveLaw`: bijection between
@@ -46,19 +46,19 @@ and the bijection with matching pairs of monoid actions for writer monadic conta
 ## Source correspondence
 
 - `mainmatter/distr-laws.tex`:
-  - Categorical distributive law (`\label{cat-distr-law}`, `mainmatter/distr-laws.tex:7`):
+  - Categorical distributive law (Definition 4.1, `mainmatter/distr-laws.tex:7`):
     `CategoryTheory.Monad.DistributiveLaw`.
-  - Monadic container distributive law (`\label{m-cont-distr-law}`,
+  - Monadic container distributive law (Definition 4.2,
     `mainmatter/distr-laws.tex:24–26`, with categorical correspondence at
     `mainmatter/distr-laws.tex:20–22`): `MonadicDistributiveLaw`,
     `MonadicDistributiveLaw.equivCatDistributiveLaw`.
-  - Coproduct distributive law & uniqueness (`\label{coprod-distr-law}`,
+  - Coproduct distributive law & uniqueness (Example 4.3 & Lemma 4.4,
     `mainmatter/distr-laws.tex:75,86`): `coprodDistrLaw`,
     `unique_coprodDistrLaw`.
-  - Reader distributive law & uniqueness (`\label{reader-distr}`,
+  - Reader distributive law & uniqueness (Example 4.5 & Lemma 4.6,
     `mainmatter/distr-laws.tex:93,101`): `readerDistrLaw`,
     `unique_readerDistrLaw`.
-  - Writer monoids & matching pairs (`\label{writer-monoid-d-law}`,
+  - Writer monoids & matching pairs (Example 4.7,
     `mainmatter/distr-laws.tex:110`): `MatchedPairMonoidActions`,
     `matchedPairEquivWriterDistrLaw`.
 
@@ -73,7 +73,7 @@ while `mainmatter/distr-laws.tex:20–22` omits the subsingleton unit-position h
 `Papers/arxiv_2503_17191/README.md` `## Formalization Notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_17191
 
@@ -229,6 +229,7 @@ def v {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB₂}}
 
 /-- The Beck monad distributive law `CategoryTheory.Monad.DistributiveLaw M_S.toMonad M_T.toMonad`
 (of `M_T.toMonad` over `M_S.toMonad`) induced by `d : MonadicDistributiveLaw M_S M_T`. -/
+@[expose]
 def toCatDistributiveLaw {C_S C_T : PFunctor.{u, u}}
     {M_S : MonadicContainer C_S} {M_T : MonadicContainer C_T}
     (d : MonadicDistributiveLaw M_S M_T) :
@@ -626,6 +627,7 @@ when `C_S.B M_S.ι` and `C_T.B M_T.ι` are subsingletons (in particular whenever
 satisfy the singleton property; `mainmatter/distr-laws.tex:20–22` omits these subsingleton
 hypotheses — see `toCatDistributiveLaw_not_surjective` and `Papers/arxiv_2503_17191/README.md`
 `## Formalization Notes`). -/
+@[expose]
 def ofCatDistributiveLaw {C_S C_T : PFunctor.{u, u}}
     {M_S : MonadicContainer C_S} {M_T : MonadicContainer C_T}
     (γ : CategoryTheory.Monad.DistributiveLaw M_S.toMonad M_T.toMonad)
@@ -779,6 +781,7 @@ convention) and Beck monad distributive laws
 `CategoryTheory.Monad.DistributiveLaw M_S.toMonad M_T.toMonad` when `C_S.B M_S.ι` and
 `C_T.B M_T.ι` are subsingletons (`mainmatter/distr-laws.tex:20–26`; see
 `Papers/arxiv_2503_17191/README.md` `## Formalization Notes`). -/
+@[expose]
 def equivCatDistributiveLaw {C_S C_T : PFunctor.{u, u}}
     (M_S : MonadicContainer C_S) (M_T : MonadicContainer C_T)
     [Subsingleton (C_S.B M_S.ι)] [Subsingleton (C_T.B M_T.ι)] :
@@ -880,6 +883,7 @@ end MonadicDistributiveLaw
 /-- Canonical distributive law of any monadic container `(C, M)` over the coproduct monadic
 container `(⊤ + E) ◁ Tr` (Beck's convention; Example `coprod-distr-law` in
 `mainmatter/distr-laws.tex:75`). -/
+@[expose]
 def coprodDistrLaw {C : PFunctor.{u, u}} (M : MonadicContainer C) (E : Type u) :
     MonadicDistributiveLaw (coprodMonadicContainer E) M where
   u₁
@@ -1085,6 +1089,7 @@ theorem unique_coprodDistrLaw {C : PFunctor.{u, u}} (M : MonadicContainer C) (E 
 /-- Canonical distributive law of the reader monadic container `⊤ ◁ (λ_. A)` over any monadic
 container `(C, M)` (Beck's convention; Example `reader-distr` in
 `mainmatter/distr-laws.tex:93`). -/
+@[expose]
 def readerDistrLaw (A : Type u) {C : PFunctor.{u, u}} (M : MonadicContainer C) :
     MonadicDistributiveLaw M (readerMonadicContainer A) where
   u₁ _ _ := .unit
@@ -1171,6 +1176,7 @@ structure MatchedPairMonoidActions (A B : Type u) [Monoid A] [Monoid B] where
 distributive laws of `writerMonadicContainer A` over `writerMonadicContainer B` (Beck's
 convention; Example `writer-monoid-d-law` in `mainmatter/distr-laws.tex:110` with `(A, B)`
 roles swapped). -/
+@[expose]
 def matchedPairEquivWriterDistrLaw (A B : Type u) [Monoid A] [Monoid B] :
     MatchedPairMonoidActions A B ≃
       MonadicDistributiveLaw (writerMonadicContainer B) (writerMonadicContainer A) where

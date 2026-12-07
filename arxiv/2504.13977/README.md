@@ -1,5 +1,7 @@
 # Formalization of *Testing Random Effects for Binomial Data* (`arXiv:2504.13977`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Lucas Kania, Larry Wasserman, and Sivaraman Balakrishnan, **Testing Random Effects for Binomial Data** (`arXiv:2504.13977`; staged LaTeX source dated `2025-11-03` without an explicit version suffix in `SOURCE_LICENSE.txt`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Lucas Kania, Larry Wasserman, and Sivaraman Balakrishnan
 - **Title**: *Testing Random Effects for Binomial Data*
 - **Author(s)**: Lucas Kania, Larry Wasserman, Sivaraman Balakrishnan
 - **Copyright**: Copyright © 2025 Lucas Kania, Larry Wasserman, Sivaraman Balakrishnan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.13977 (`arXiv:2504.13977`); arXiv math.ST (2025)
+- **Source**: https://arxiv.org/abs/2504.13977 (`arXiv:2504.13977v3`); arXiv math.ST (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

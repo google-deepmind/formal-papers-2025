@@ -25,25 +25,25 @@ import TauCeti.FieldTheory.IntermediateField.Quadratic
 # Galois Groups and Truncation Factorizations for the Almkvist–Zudilin Series Modulo Primes
 
 This module formalizes under standard Lean axioms the Galois-group and polynomial-factorization
-theorems for the Almkvist–Zudilin generating series modulo primes (`\label{thm:az}` and
-`\label{ssec:AZ}`) from `arXiv:2510.23298`.
+theorems for the Almkvist–Zudilin generating series modulo primes (Theorem 4 and Section 3.2)
+from `arXiv:2510.23298`.
 
 ## Main declarations
 
-* **Rational parameterization & quadratic extension (`\label{ssec:AZ}`)**:
+* **Rational parameterization & quadratic extension (Section 3.2)**:
   - `azT`, `azFt`, `azDiscPoly`, `azDiscFt`, `azSqrtGen`: canonical realization of
     `t_ξ = x / ((1 + x)(1 - 8x))`, `𝔽_p(t_ξ)`, discriminant `81t_ξ^2 + 14t_ξ + 1`, and square-root
     generator `16 t_ξ x + 7 t_ξ + 1`.
   - `az_isQuadraticExtension`, `azSigma`, `azSigma_ne_one`, `azSigma_mul_self`, `azSigma_X`:
     quadratic extension and nontrivial Galois involution `σ_ξ : x ↦ -1 / (8x)` for every odd prime
     `p` (including `p = 3`).
-* **Symmetry of `H_p` & Galois group over `𝔽_p(t_ξ)` (`\label{ssec:AZ}`)**:
+* **Symmetry of `H_p` & Galois group over `𝔽_p(t_ξ)` (Section 3.2)**:
   - `HPoly_ratFunc_eq_azHom`, `HPoly_ratFunc_eq_azSigma_mul_pow`: palindromic Möbius symmetry
     `H_p = σ_ξ(H_p) * x^{p - 1}` for every odd prime `p`.
   - `az_franelSqField_isAbelianGalois`, `az_gal_of_mod_eight_eq_three_or_seven`,
     `az_gal_of_mod_eight_eq_five`, `az_gal_of_mod_eight_eq_one`: abelian Galois property and
     classification of `Gal(𝔽_p(x, h^2) / 𝔽_p(t_ξ))` modulo `8` for all odd primes `p`.
-* **Main Almkvist–Zudilin theorem (`\label{thm:az}`)**:
+* **Main Almkvist–Zudilin theorem (Theorem 4)**:
   - `az_kummerRange_eq_squaresSubgroup`, `az_kummerRange_eq_top`, `azPoly_eq_sq`,
     `azPoly_eq_disc_mul_sq`, `thm_az`: `A_{ξ, p} = B_{ξ, p}^2` and
     `Gal(𝔽_p(t, f_ξ) / 𝔽_p(t)) = S` for `p ≡ 1, 3 (mod 8)` (including `p = 3`), versus
@@ -53,16 +53,16 @@ theorems for the Almkvist–Zudilin generating series modulo primes (`\label{thm
 ## Source correspondence
 
 `apery.tex`:
-* Introduction, `\label{thm:az}` (L292–303).
-* Almkvist–Zudilin subsection, `\label{ssec:AZ}` (L528–547).
+* Introduction, Theorem 4 (L292–303).
+* Almkvist–Zudilin subsection, Section 3.2 (L528–547).
 
 ## Formalization notes
 
-* `\label{ssec:AZ}` (L531): the prose states "`-1` is a square if and only if
+* Section 3.2 (L531): the prose states "`-1` is a square if and only if
   `p ≡ 1, 3 (mod 5)`" (a typographical slip for `p ≡ 1 (mod 4)`); the refutations at `p = 3, 5, 11`
   and repaired criterion `isSquare_neg_one_iff` are formalized in `QuadraticResidues.lean`, and all
-  displayed Galois-group and factorization claims in `\label{ssec:AZ}` and `\label{thm:az}` hold as
-  stated for every odd prime `p`.
+  displayed Galois-group and factorization claims in Section 3.2 and Theorem 4 hold as stated for
+  every odd prime `p`.
 -/
 
 public section
@@ -382,7 +382,7 @@ theorem adjoin_azSqrtGen_eq_top {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
       (E.mul_mem h7_mem ht_mem)) E.one_mem)
 
 /-- For every odd prime `p` (`p ≠ 2`), `RatFunc (ZMod p)` is a quadratic extension of `azFt p`
-(`\label{ssec:AZ}`). -/
+(Section 3.2). -/
 theorem az_isQuadraticExtension {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
     Algebra.IsQuadraticExtension (azFt p) (RatFunc (ZMod p)) :=
   isQuadraticExtension_of_sq_eq_and_adjoin_eq_top (azSqrtGen_sq p)
@@ -418,7 +418,7 @@ theorem azSigma_mul_self {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
   change azSigma hp2 (azSigma hp2 (azSqrtGen p)) = azSqrtGen p
   rw [azSigma_apply_sqrtGen, map_neg, azSigma_apply_sqrtGen, neg_neg]
 
-/-- Explicit Möbius formula `σ_ξ(X) = -1 / (8X)` for every odd prime `p` (`\label{ssec:AZ}`). -/
+/-- Explicit Möbius formula `σ_ξ(X) = -1 / (8X)` for every odd prime `p` (Section 3.2). -/
 theorem azSigma_X {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
     azSigma hp2 RatFunc.X = -(1 / (8 * RatFunc.X)) := by
   have hs := azSigma_apply_sqrtGen hp2
@@ -466,7 +466,7 @@ theorem azSigma_X {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
   linear_combination (-16 * RatFunc.X - 14) * (8 * RatFunc.X) * htD
 
 /-- Any `(ZMod p)`-algebra endomorphism `σ₀` of `RatFunc (ZMod p)` sending `X ↦ -1 / (8X)`
-satisfies `H_p = σ₀(H_p) * X^{p - 1}` for every odd prime `p` (`\label{ssec:AZ}`). -/
+satisfies `H_p = σ₀(H_p) * X^{p - 1}` for every odd prime `p` (Section 3.2). -/
 theorem HPoly_ratFunc_eq_azHom {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     (σ₀ : RatFunc (ZMod p) →ₐ[ZMod p] RatFunc (ZMod p))
     (hσX : σ₀ RatFunc.X = -(1 / (8 * RatFunc.X))) :
@@ -492,7 +492,7 @@ theorem HPoly_ratFunc_eq_azHom {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
   exact hhom.symm
 
 /-- Symmetry `H_p = σ_ξ(H_p) * X^{p - 1}` in `RatFunc (ZMod p)` for every odd prime `p`
-(`\label{ssec:AZ}`, `apery.tex:531`). -/
+(Section 3.2, `apery.tex:531`). -/
 theorem HPoly_ratFunc_eq_azSigma_mul_pow {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
     algebraMap (ZMod p)[X] (RatFunc (ZMod p)) (HPoly p) =
       azSigma hp2 (algebraMap (ZMod p)[X] (RatFunc (ZMod p)) (HPoly p)) *
@@ -650,7 +650,7 @@ theorem az_franelSqField_isAbelianGalois {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2
       (adjoin_franelSqGen_eq_top p) (HPoly_ratFunc_not_pow_prime hp2 hp3)
       (c := azCUnit p) (HPoly_ratFunc_azSym hp2) (azSigma_ne_one hp2) (Or.inl rfl)
 
-/-- First branch of `\label{ssec:AZ}` (`p ≡ 3, 7 (mod 8)`, including `p = 3`):
+/-- First branch of Section 3.2 (`p ≡ 3, 7 (mod 8)`, including `p = 3`):
 `Gal(𝔽_p(x, h^2) / 𝔽_p(t_ξ))` is isomorphic both to `Multiplicative (ZMod (p - 1))` and to
 `Multiplicative (ZMod ((p - 1) / 2) × ZMod 2)`. -/
 theorem az_gal_of_mod_eight_eq_three_or_seven {p : ℕ} [Fact p.Prime]
@@ -699,7 +699,7 @@ theorem az_gal_of_mod_eight_eq_three_or_seven {p : ℕ} [Fact p.Prime]
         (HPoly_ratFunc_not_pow_prime hp2 hp3) (HPoly_ratFunc_azSym hp2)
         (azSigma_ne_one hp2) (Or.inl rfl) (azCUnit_mul_sigma hp2) hp4⟩
 
-/-- Second branch of `\label{ssec:AZ}` (`p ≡ 5 (mod 8)`):
+/-- Second branch of Section 3.2 (`p ≡ 5 (mod 8)`):
 `Gal(𝔽_p(x, h^2) / 𝔽_p(t_ξ))` is cyclic and isomorphic to `Multiplicative (ZMod (p - 1))`. -/
 theorem az_gal_of_mod_eight_eq_five {p : ℕ} [Fact p.Prime] (hp : p % 8 = 5) :
     IsCyclic (franelSqField p ≃ₐ[azFt p] franelSqField p) ∧
@@ -722,7 +722,7 @@ theorem az_gal_of_mod_eight_eq_five {p : ℕ} [Fact p.Prime] (hp : p % 8 = 5) :
       (HPoly_ratFunc_not_pow_prime hp2 hp3) (HPoly_ratFunc_azSym hp2)
       (azSigma_ne_one hp2) (Or.inl rfl) (azCUnit_mul_sigma hp2) hp4 hne⟩
 
-/-- Third branch of `\label{ssec:AZ}` (`p ≡ 1 (mod 8)`):
+/-- Third branch of Section 3.2 (`p ≡ 1 (mod 8)`):
 `Gal(𝔽_p(x, h^2) / 𝔽_p(t_ξ))` is not cyclic and is isomorphic to
 `Multiplicative (ZMod ((p - 1) / 2) × ZMod 2)`. -/
 theorem az_gal_of_mod_eight_eq_one {p : ℕ} [Fact p.Prime] (hp : p % 8 = 1) :
@@ -1017,7 +1017,7 @@ theorem azKummerHom_injective (p : ℕ) [Fact p.Prime] :
   kummerRatioHom_injective (RatFunc (ZMod p)) (azLaurentField p) p (azLaurentGen p) _ _
     (adjoin_azLaurentGen_eq_top p)
 
-/-- Galois-group part of the first branch of `\label{thm:az}` (`p ≡ 1, 3 (mod 8)`, including
+/-- Galois-group part of the first branch of Theorem 4 (`p ≡ 1, 3 (mod 8)`, including
 `p = 3`): the image of `Gal(𝔽_p(t, f_ξ) / 𝔽_p(t))` in `(ZMod p)ˣ` is `squaresSubgroup p`. -/
 theorem az_kummerRange_eq_squaresSubgroup {p : ℕ} [Fact p.Prime]
     (hp : p % 8 = 1 ∨ p % 8 = 3) :
@@ -1033,7 +1033,7 @@ theorem az_kummerRange_eq_squaresSubgroup {p : ℕ} [Fact p.Prime]
     (azLaurentGen p) _ _ hp2 (adjoin_azLaurentGen_eq_top p)
     (finrank_azLaurentField_of_first_set hp)
 
-/-- Galois-group part of the second branch of `\label{thm:az}` (`p ≡ 5, 7 (mod 8)`):
+/-- Galois-group part of the second branch of Theorem 4 (`p ≡ 5, 7 (mod 8)`):
 the image of `Gal(𝔽_p(t, f_ξ) / 𝔽_p(t))` in `(ZMod p)ˣ` is the full group `⊤`. -/
 theorem az_kummerRange_eq_top {p : ℕ} [Fact p.Prime]
     (hp : p % 8 = 5 ∨ p % 8 = 7) :
@@ -1048,7 +1048,7 @@ theorem az_kummerRange_eq_top {p : ℕ} [Fact p.Prime]
     (azLaurentGen p) _ _ (adjoin_azLaurentGen_eq_top p)
     (finrank_azLaurentField_of_second_set hp)
 
-/-- Factorization part of the first branch of `\label{thm:az}` (`p ≡ 1, 3 (mod 8)`, including
+/-- Factorization part of the first branch of Theorem 4 (`p ≡ 1, 3 (mod 8)`, including
 `p = 3`): `azPoly p = B ^ 2` for some `B ∈ (ZMod p)[X]`. -/
 theorem azPoly_eq_sq {p : ℕ} [Fact p.Prime] (hp : p % 8 = 1 ∨ p % 8 = 3) :
     ∃ B : (ZMod p)[X], azPoly p = B ^ 2 := by
@@ -1062,7 +1062,7 @@ theorem azPoly_eq_sq {p : ℕ} [Fact p.Prime] (hp : p % 8 = 1 ∨ p % 8 = 3) :
   obtain ⟨B, hB⟩ := hsq
   exact ⟨B, by rw [hB, sq]⟩
 
-/-- Factorization part of the second branch of `\label{thm:az}` (`p ≡ 5, 7 (mod 8)`):
+/-- Factorization part of the second branch of Theorem 4 (`p ≡ 5, 7 (mod 8)`):
 `azPoly p = (81X^2 + 14X + 1) * B ^ 2` for some `B ∈ (ZMod p)[X]`. -/
 theorem azPoly_eq_disc_mul_sq {p : ℕ} [Fact p.Prime] (hp : p % 8 = 5 ∨ p % 8 = 7) :
     ∃ B : (ZMod p)[X], azPoly p = (81 * Polynomial.X ^ 2 + 14 * Polynomial.X + 1) * B ^ 2 := by
@@ -1103,7 +1103,7 @@ theorem azPoly_eq_disc_mul_sq {p : ℕ} [Fact p.Prime] (hp : p % 8 = 5 ∨ p % 8
     (azDiscPoly_squarefree hp2) (azSubst_spec p).1
     (by rw [(azSubst_spec p).2.1]; exact one_ne_zero) (azSubst_clear p) hv
 
-/-- Complete statement of `\label{thm:az}` (`apery.tex:292–303`) for all odd primes `p`. -/
+/-- Complete statement of Theorem 4 (`apery.tex:292–303`) for all odd primes `p`. -/
 theorem thm_az (p : ℕ) [Fact p.Prime] :
     ((p % 8 = 1 ∨ p % 8 = 3) →
         (∃ B : (ZMod p)[X], azPoly p = B ^ 2) ∧

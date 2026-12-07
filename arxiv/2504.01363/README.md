@@ -1,26 +1,28 @@
 # Embedding Higman-Thompson Groups of Unfolding Trees into the Leavitt Path Algebras
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 * **Author**: Roman Gorazd
 * **Title**: *Embedding Higman-Thompson groups of unfolding trees into the Leavitt path algebras*
-* **Source**: [`arXiv:2504.01363v1`](https://arxiv.org/abs/2504.01363) (`math.RA`, 2025-09-14)
+* **Source**: [`arXiv:2504.01363v3`](https://arxiv.org/abs/2504.01363) (`math.RA`, 2025-09-14)
 * **Source License**: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 * **Lean Namespace**: `Papers.arxiv_2504_01363`
 
-> **Notice on Refuted Intermediate Claim:** The basis-equality conclusion $B = C$ in Lemma 10 (`ch4-lem8`, `main.tex:532`, `arXiv:2504.01363v1`) does not hold under all standing hypotheses (`Papers.arxiv_2504_01363.erratum_lem8_basis_eq_false` and `Papers.arxiv_2504_01363.erratum_lem8_nonzero_unitary_basis_eq_false`; see `## Refuted Key Results` and `## Formalization Notes` below). All downstream results (Lemma 12 `ch4-lem10`, Theorem 1 `ch4-thm2`, Corollary 1, Lemma 13 `ch4-lem11`, and Theorem 2) remain mathematically true and are proved unconditionally via common basis refinement, length expansion, and $\mathbb{Z}$-grading degree-$0$ projection (with Lemma 11 `ch4-lem9` also proved independently).
+> **Notice on Refuted Intermediate Claim:** The basis-equality conclusion $B = C$ in Lemma 10 (`ch4-lem8`, `main.tex:532`, `arXiv:2504.01363v3`) does not hold under all standing hypotheses (`Papers.arxiv_2504_01363.erratum_lem8_basis_eq_false` and `Papers.arxiv_2504_01363.erratum_lem8_nonzero_unitary_basis_eq_false`; see `## Formalization Notes` below). All downstream results (Lemma 12 `ch4-lem10`, Theorem 1 `ch4-thm2`, Corollary 1, Lemma 13 `ch4-lem11`, and Theorem 2) remain mathematically true and are proved unconditionally via common basis refinement, length expansion, and $\mathbb{Z}$-grading degree-$0$ projection (with Lemma 11 `ch4-lem9` also proved independently).
 
 ## Source & Attribution
 
 - **Title**: *Embedding Higman-Thompson groups of unfolding trees into the Leavitt path algebras*
 - **Author(s)**: Roman Gorazd
 - **Copyright**: Copyright © 2025 Roman Gorazd (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.01363 (`arXiv:2504.01363v1`); arXiv math.RA (2025)
+- **Source**: https://arxiv.org/abs/2504.01363 (`arXiv:2504.01363v3`); arXiv math.RA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This formalization covers all definitions, lemmas, propositions, theorems, corollaries, and graph reduction moves in `arXiv:2504.01363v1` (`main.tex`, lines 1–755), including the TikZ diagram in Figure 1:
+This formalization covers all definitions, lemmas, propositions, theorems, corollaries, and graph reduction moves in `arXiv:2504.01363v3` (`main.tex`, lines 1–755), including the TikZ diagram in Figure 1:
 
 1. **Unfolding trees and Higman-Thompson groups (Section 2)**:
    * Rooted paths `RootedPath V r`, prefix order `IsPrefix` (`≼ₚ`), unfolding tree `UnfoldingTree V r` (`Quiver.Arborescence`), cofinite subspaces `IsCofiniteSubspace`, finite maximal bases `MaximalBasis V r`, structural induction on finite maximal bases (`MaximalBasis.induction`), and common refinements (`MaximalBasis.exists_common_refinement`).
@@ -36,20 +38,15 @@ This formalization covers all definitions, lemmas, propositions, theorems, corol
    * Out-splitting move `G(w ↪ v)` (Abrams–Ánh–Louly–Pardo 2008, Definition 2.1 and Theorem 2.3) proved directly from the universal property of row-finite Leavitt path algebras (`outSplitStarAlgEquiv`, `outSplitHTMulEquiv`, Corollary 1).
    * Vanishing vertex move `G_v` (`vanishVertexStarAlgEquiv`, Lemma 13 `ch4-lem11`, and `vanishVertexHTMulEquiv`, Theorem 2).
 
-## Refuted Key Results
-
-* **Lemma 10 (`ch4-lem8`, `main.tex:532`, `arXiv:2504.01363v1`)**:
-  The universal assertion that any matrix-like symmetric element $x = \sum_{b \in B,\, c \in C} k_{b,c} b c^* \in S(L_{\mathbb{Z}}(G, r))$ satisfies $B = C$ is disproved under all standing hypotheses in `Papers.arxiv_2504_01363.erratum_lem8_basis_eq_false` and `Papers.arxiv_2504_01363.erratum_lem8_nonzero_unitary_basis_eq_false` (constructed from the non-vacuity and counterexample witness `Papers.arxiv_2504_01363.erratum_lem8_unitary_counterexample` on the 2-loop rose $R_2$). The sound coefficient-symmetry conclusion $k_{b,c} = k_{c,b}$ for $B = C$ is proved in `Papers.arxiv_2504_01363.matrixLike_symmetric_coeff_symm`, Lemma 11 (`ch4-lem9`) is proved in `Papers.arxiv_2504_01363.symmetric_coeff_symm_of_basis_subset`, and every downstream result (Lemma 12 `ch4-lem10`, Theorem 1 `ch4-thm2`, Corollary 1, Lemma 13 `ch4-lem11`, and Theorem 2) is proved unconditionally via common basis refinement, length expansion, and $\mathbb{Z}$-grading degree-$0$ projection.
-
 ## Formalization Notes
 
-1. **Lemma 5 (`ch4-lem2.5`, `main.tex:308–329`, `arXiv:2504.01363v1`) — sharp diagonal formulation**:
+1. **Lemma 5 (`ch4-lem2.5`, `main.tex:308–329`, `arXiv:2504.01363v3`) — sharp diagonal formulation**:
    * The compiled statement asks for the full unrestricted double sum $\sum_{m \in M,\, m \preceq p} \sum_{n \in N,\, n \preceq p} k_{m,n} = 0$ (and the analogous identity $\sum_{m,n \preceq p} l_{m,n} = \sum_{m,n \preceq p} j_{m,n}$) for finite $M, N \subseteq \mathcal{W}(G, R)$ and $p$ prefix-maximal in $M \cup N$.
    * Conjugating by $p$ produces $0 = \sum_{m,n \preceq p,\, p = mr = ns} k_{m,n} r^* s$; off-diagonal pairs ($m \neq n$) contribute non-empty suffixes $r^* s$ of nonzero $\mathbb{Z}$-grading, whereas only diagonal terms $m = n$ yield the degree-0 vertex $T(p)$.
    * On the 2-loop rose $R_2$ over $\mathbb{Z}$ with $M = \{\varepsilon, e_1, e_2\}$, $N = \{e_1, e_1^2, e_1 e_2\}$, $x = \varepsilon e_1^* - e_1 (e_1^2)^* - e_2 (e_1 e_2)^* = 0$, and $p = e_1 e_2$, the unrestricted double sum equals $k_{\varepsilon, e_1} = 1 \neq 0$ (`Papers.arxiv_2504_01363.erratum_lem2_5_off_diagonal_nonzero`).
    * Restricting to the diagonal $m = n \in M \cap N$ gives the sharp unconditional identities `Papers.arxiv_2504_01363.sum_prefix_coeff_eq_zero` and `Papers.arxiv_2504_01363.sum_prefix_coeff_eq`, and recovers the full double sum whenever $M = N$ is prefix-independent (`Papers.arxiv_2504_01363.sum_prefix_coeff_eq_zero_of_independent`), which is the exact form used in Lemma 7 (`ch4-lem5`).
 
-2. **Lemma 10 (`ch4-lem8`, `main.tex:532–545`, `arXiv:2504.01363v1`) — basis-equality conclusion**:
+2. **Lemma 10 (`ch4-lem8`, `main.tex:532–545`, `arXiv:2504.01363v3`) — basis-equality conclusion**:
    * The compiled statement asserts that every matrix-like symmetric element $x = \sum_{b \in B,\, c \in C} k_{b,c} b c^* \in S(L_{\mathcal{R}}(G, R))$ with $T(b) \neq T(c) \implies k_{b,c} = 0$ satisfies both $B = C$ and $k_{b,c} = k_{c,b}$.
    * A symmetric matrix-like element need not determine its spanning bases $B$ and $C$, even when $x$ is unitary over $\mathbb{Z}$, every row and column of $(k_{b,c})$ is nonzero, the graph is strongly connected, and every vertex has out-degree $\ge 2$. On the 2-loop rose $R_2$ over $\mathbb{Z}$ with $B = \{e_1, e_2 e_1, e_2^2\}$, $C = \{e_2, e_1^2, e_1 e_2\}$, and the permutation matrix pairing $(e_1, e_2)$, $(e_2 e_1, e_1^2)$, $(e_2^2, e_1 e_2)$, we have $B \cap C = \emptyset$ and $x = e_1 e_2^* + e_2 e_1^* \in U(L_{\mathbb{Z}}(R_2, \mathrm{base})) \cap S(L_{\mathbb{Z}}(R_2, \mathrm{base}))$ (`Papers.arxiv_2504_01363.erratum_lem8_unitary_counterexample`, `Papers.arxiv_2504_01363.erratum_lem8_basis_eq_false`, `Papers.arxiv_2504_01363.erratum_lem8_nonzero_unitary_basis_eq_false`).
    * Coefficient symmetry $k_{b,c} = k_{c,b}$ holds when $B = C$ (`Papers.arxiv_2504_01363.matrixLike_symmetric_coeff_symm`), Lemma 11 (`ch4-lem9`) is proved in `Papers.arxiv_2504_01363.symmetric_coeff_symm_of_basis_subset`, and all downstream results (Lemma 12 `ch4-lem10`, Theorem 1 `ch4-thm2`, Corollary 1, Lemma 13 `ch4-lem11`, and Theorem 2) are proved unconditionally via common basis refinement, length expansion, and $\mathbb{Z}$-grading degree-$0$ projection.

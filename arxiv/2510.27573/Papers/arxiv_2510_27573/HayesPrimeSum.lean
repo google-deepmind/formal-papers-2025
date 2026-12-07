@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandra Kowalska, "Sárközy's theorem
-   in $\mathbf{F}_2[x]$", arXiv:2510.27573, https://arxiv.org/abs/2510.27573. Original paper
-   copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   in $\mathbf{F}_2[x]$", arXiv:2510.27573v1, https://arxiv.org/abs/2510.27573v1. Original paper
+   copyright (c) 2025 Aleksandra Kowalska, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,12 +21,12 @@ import TauCeti.FieldTheory.RatFunc.Mobius
 /-!
 # Hayes Tail Sum, Ray-Class Fourier Analysis, and Ray L-Polynomials
 
-This module formalizes the tail-sum geometry (`\label{equation_2}`), ray-class Fourier expansion,
-and polynomiality of Dirichlet $L$-functions for Lemma `\label{grhlemma}` (Hayes 1966,
+This module formalizes the tail-sum geometry (Eq. (6.4)), ray-class Fourier expansion,
+and polynomiality of Dirichlet $L$-functions for Lemma 6.2 (Hayes 1966,
 Theorem 5.3 & Lemma 7.1) in Aleksandra Kowalska, *"Sárközy's theorem in $\mathbf{F}_2[x]$"*
-(`arXiv:2510.27573`), unconditionally under standard Lean axioms:
+(`arXiv:2510.27573v1`), unconditionally under standard Lean axioms:
 
-1. **Tail sign indicator `cTail` and geometric sum (`\label{equation_2}`)**:
+1. **Tail sign indicator `cTail` and geometric sum (Eq. (6.4))**:
    - `cTail`, `sum_two_pow_mul_cTail`, and `sum_two_pow_mul_cTail_of_notMem_torusInf`.
 2. **Ray-class residue group, Fourier inversion, and Ramanujan sum**:
    - `ModFin`, `ModInf`, `RayGroup`, `rayClassOf`, `fourierCoeff`, `fourier_inversion_finGroup`,
@@ -36,7 +36,7 @@ Theorem 5.3 & Lemma 7.1) in Aleksandra Kowalska, *"Sárközy's theorem in $\math
      `norm_monicTraceSum_sub_vonMangoldt_le`, and `coe_rayLPoly_eq`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators LaurentSeries Polynomial PowerSeries
 open TauCeti
@@ -54,12 +54,13 @@ abbrev K2 := RatFunc F2
 /-- A fixed algebraic closure $\overline{\mathbf{F}_2(x)}$. -/
 abbrev Ω2 := AlgebraicClosure K2
 
-/-! ### 1. Tail sign indicator `cTail` and geometric sum (`\label{equation_2}`) -/
+/-! ### 1. Tail sign indicator `cTail` and geometric sum (Eq. (6.4)) -/
 
 section TailSum
 
-/-- The tail sign indicator $c(k, \eta)$ from Lemma `\label{grhlemma}`:
+/-- The tail sign indicator $c(k, \eta)$ from Lemma 6.2:
 $1$ if $|\eta|_\infty < 2^{-(k+1)}$, $-1$ if $|\eta|_\infty = 2^{-(k+1)}$, and $0$ otherwise. -/
+@[expose]
 noncomputable def cTail (k : ℕ) (η : LaurentSeries F2) : ℝ :=
   if LaurentSeries.infNorm 2 η < (2 : ℝ) ^ (-((k : ℤ) + 1)) then 1
   else if LaurentSeries.infNorm 2 η = (2 : ℝ) ^ (-((k : ℤ) + 1)) then -1 else 0
@@ -77,7 +78,7 @@ theorem abs_cTail_le_one (k : ℕ) (η : LaurentSeries F2) : |cTail k η| ≤ 1 
 private lemma sum_two_pow_range (m : ℕ) : ∑ n ∈ range m, (2 : ℝ) ^ n = (2 : ℝ) ^ m - 1 := by
   induction m with | zero => simp | succ m ih => rw [sum_range_succ, ih, pow_succ]; ring
 
-/-- Identity `\label{equation_2}`: for $\eta \in \mathbf{T}$ and $N \in \mathbb{N}$,
+/-- Eq. (6.4): for $\eta \in \mathbf{T}$ and $N \in \mathbb{N}$,
 $\sum_{n < N} 2^n c(n, \eta) = 2^N - 1$ if $|\eta|_\infty < 2^{-N}$ and $-1$ otherwise. -/
 theorem sum_two_pow_mul_cTail {N : ℕ} {η : LaurentSeries F2}
     (hη : η ∈ torusInf) :
@@ -164,7 +165,7 @@ noncomputable abbrev mkMod (s : F2X) : F2X →+* ModFin s := Ideal.Quotient.mk (
 noncomputable abbrev mkModInf (ℓ : ℕ) : F2X →+* ModInf ℓ := Ideal.Quotient.mk (modInfSpan ℓ)
 
 /-- Explicit `Fintype` instance on $\mathbf{F}_2[x]/(s)$ for $s \ne 0$. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def fintypeModFin {s : F2X} (hs : s ≠ 0) : Fintype (ModFin s) :=
   Fintype.ofEquiv _ (polyDegreeLtEquivQuotient hs)
 
@@ -191,6 +192,7 @@ lemma isUnit_mk_modInf_reverse {f : F2X} (hf : f ≠ 0) (ℓ : ℕ) :
 
 /-- The ray class $(f \bmod s,\, f^{\mathrm{rev}} \bmod x^{\ell+1})$ of a polynomial $f \ne 0$
 coprime to $s$. -/
+@[expose]
 noncomputable def rayClassOf (s : F2X) (ℓ : ℕ) (f : F2X)
     (hf : f ≠ 0) (hcop : IsCoprime f s) : RayGroup s ℓ :=
   ((isUnit_mk_modFin_iff.mpr hcop).unit, (isUnit_mk_modInf_reverse hf ℓ).unit)
@@ -223,6 +225,7 @@ lemma natCard_rayGroup {s : F2X} (hs : s ≠ 0) (ℓ : ℕ) :
   rw [Nat.card_prod, polyTotient_of_ne_zero hs, natCard_modInf_units]
 
 /-- The infinity-place truncation level $\ell = \max(0, k + \mathrm{ord}_\infty(\eta) + 1)$. -/
+@[expose]
 noncomputable def truncDegInf (k : ℕ) (η : LaurentSeries F2) : ℕ := by
   classical exact if η = 0 then 0 else Int.toNat (max 0 ((k : ℤ) + LaurentSeries.infDeg η + 1))
 
@@ -285,6 +288,7 @@ private lemma star_char_eq_inv {G : Type*} [CommGroup G] [Finite G] (χ : G →*
 
 /-- The unnormalized finite-group Fourier coefficient
 $\widehat{\psi}(\chi) = \sum_{g \in G} \psi(g)\,\overline{\chi(g)}$. -/
+@[expose]
 noncomputable def fourierCoeff {G : Type*} [CommGroup G] [Finite G]
     (ψ : G → ℝ) (χ : G →* ℂˣ) : ℂ :=
   let _ : Fintype G := Fintype.ofFinite _
@@ -505,6 +509,7 @@ lemma coeff_eq_of_mem_span_X_pow {a b : F2X} {m j : ℕ}
 
 /-- Canonical degree-`k` polynomial representative lifting the top $\ell + 1$ coefficients of a
 residue class $v \in \mathbf{F}_2[x]/(x^{\ell+1})$. -/
+@[expose]
 noncomputable def liftRev (k ℓ : ℕ) (v : ModInf ℓ) : F2X :=
   ∑ i ∈ range (ℓ + 1), monomial (k - i) ((v.out %ₘ (X : F2X) ^ (ℓ + 1)).coeff i)
 
@@ -758,6 +763,7 @@ lemma sum_units_addCharInf_liftRev_eq_cTail {k ℓ : ℕ} (hℓk : ℓ ≤ k)
 
 /-- The ray-class Dirichlet character weight $w_\chi(f) = \chi([f])$ for $(f, s) = 1$, and $0$
 otherwise. -/
+@[expose]
 noncomputable def rayWeight (s : F2X) (ℓ : ℕ) (χ : RayGroup s ℓ →* ℂˣ) (f : F2X) : ℂ := by
   classical exact if h : f ≠ 0 ∧ IsCoprime f s then ((χ (rayClassOf s ℓ f h.1 h.2) : ℂˣ) : ℂ) else 0
 
@@ -1096,6 +1102,7 @@ private lemma coeff_monicLSeries_rayWeight_eq_zero {s : F2X} (hs : s ≠ 0) (ℓ
 
 /-- The truncated ray-class Dirichlet $L$-polynomial $L(T, \chi)$ of degree at most
 $\deg s + \ell - 1$. -/
+@[expose]
 noncomputable def rayLPoly (s : F2X) (ℓ : ℕ) (χ : RayGroup s ℓ →* ℂˣ) : ℂ[X] :=
   ∑ i ∈ range (s.natDegree + ℓ),
     monomial i (PowerSeries.coeff i (ZMod.monicLSeries (p := 2) (rayWeight s ℓ χ)))

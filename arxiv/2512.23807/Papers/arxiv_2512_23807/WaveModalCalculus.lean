@@ -3,7 +3,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Marco Zank, "A note on the space-time
 variational formulation for the wave equation with source term in $L^2(Q)$", arXiv:2512.23807
-(arXiv:2512.23807v1), https://arxiv.org/abs/2512.23807. Original paper copyright (c) 2026 Marco
+(arXiv:2512.23807v2), https://arxiv.org/abs/2512.23807. Original paper copyright (c) 2026 Marco
 Zank, licensed under Creative Commons Attribution 4.0 International (CC BY 4.0,
 https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -22,7 +22,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 
 This module develops the global $C^1(\mathbb{R})$ extension of Duhamel harmonic-oscillator modes
 and the orthogonal modal decomposition of source terms $f \in L^2(Q)$ for Marco Zank
-(`arXiv:2512.23807v1`, Sections 1 and 3):
+(`arXiv:2512.23807v2`, Sections 1 and 3):
 
 1. **Zero-extended temporal coefficients (`extTimeCoeff`)**: extends $s \mapsto \langle
    f(\cdot, s), \psi \rangle_{L^2(\Omega)}$ by zero outside $(0, T)$ so that `duhamelMode` and
@@ -48,7 +48,7 @@ and the orthogonal modal decomposition of source terms $f \in L^2(Q)$ for Marco 
 
 ## Source correspondence
 
-Corresponds to `zank.tex` (`arXiv:2512.23807v1`):
+Corresponds to `zank.tex` (`arXiv:2512.23807v2`):
 * Section 1, `zank:einf:VFH1` and `zank:einf:stab` (lines 64–74)
 * Section 3, distributional wave operator $\square = \partial_{tt} - \Delta_x$ (lines 124–134)
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wayne Goddard, Sonwabile Mafunda, "A Note
-   on Distance-Fall Colorings", arXiv:2508.21232v2, https://arxiv.org/abs/2508.21232v2. Original
+   on Distance-Fall Colorings", arXiv:2508.21232v1, https://arxiv.org/abs/2508.21232v1. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Data.ZMod.Basic
 
 Formalization of Theorem 2.2, the Beineke--Henning independent distance-$d$
 domination bound, and concrete tree and sharpness witnesses from Section 2 of Goddard and Mafunda,
-*A Note on Distance-Fall Colorings* (`arXiv:2508.21232v2`):
+*A Note on Distance-Fall Colorings* (`arXiv:2508.21232v1`):
 
 1. **Main theorem (Theorem 2.2)**: for every integer $k \ge 2$, every finite tree $T$ of
    order at least $k$ admits a distance-$(k - 1)$ fall $k$-coloring
@@ -62,7 +62,7 @@ All declarations live in `namespace Papers.arxiv_2508_21232`:
 
 Corresponds to Theorem 2.2 and the Beineke--Henning independent distance
 domination corollary in Section 2 (and the Abstract) of
-`A_Note_on_Distance-Fall_Colorings.tex` (`arXiv:2508.21232v2`).
+`A_Note_on_Distance-Fall_Colorings.tex` (`arXiv:2508.21232v1`).
 
 ## Formalization notes
 

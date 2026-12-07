@@ -35,8 +35,9 @@ integers), and resolves Section 6.3 ($r = 0$, i.e.\ $n \equiv 0 \pmod{k + 1}$).
 
 - `Papers.arxiv_2504_02514.IsMainSolution`: predicate `2 ≤ k ∧ L_n^{(k)} = |Disc(g_k)|`, with
   `isMainSolution_iff` and discriminant-identity corollaries.
-- `Papers.arxiv_2504_02514.lemma_lucas_mod_two_periodic`: periodicity of $\{L_n^{(k)}\}$
-  modulo~$2$ with period $k + 1$.
+- `Papers.arxiv_2504_02514.lemma_lucas_mod_two_periodic` and
+  `Papers.arxiv_2504_02514.lemma_lucas_mod_two_periodic_mul`: single-period and multi-period
+  periodicity of $\{L_n^{(k)}\}$ modulo~$2$ with period $k + 1$.
 - `Papers.arxiv_2504_02514.lemma_twoAdic_r_eq_zero`, `lemma_twoAdic_r_eq_one`,
   `lemma_twoAdic_r_eq_two`, `lemma_twoAdic_r_ge_three`: four-case $2$-adic congruences for
   $L_{r + m(k+1)}^{(k)}$.
@@ -51,15 +52,15 @@ integers), and resolves Section 6.3 ($r = 0$, i.e.\ $n \equiv 0 \pmod{k + 1}$).
 
 ## Source correspondence
 
-Formalizes Sections 1--5 and Section 6.3 of Batte and Luca (`arXiv:2504.02514`,
+Formalizes Sections 1--5 and Section 6.3 of Batte and Luca (`arXiv:2504.02514v1`,
 `main.tex`):
 - Eq. `(6.1)`: `IsMainSolution`, `IsMainSolution.eq_kGenFibDiscrNum`.
-- Lemma 2.1 (`\label{lem:1}`, lines 117--120): `lemma_lucas_mod_two_periodic`.
-- Lemma 3.1 (`\label{lem:2adic}`, lines 172--197): `lemma_twoAdic_r_eq_zero`,
+- Lemma 2.1 (lines 117--120): `lemma_lucas_mod_two_periodic`, `lemma_lucas_mod_two_periodic_mul`.
+- Lemma 3.1 (lines 172--197): `lemma_twoAdic_r_eq_zero`,
   `lemma_twoAdic_r_eq_one`, `lemma_twoAdic_r_eq_two`, `lemma_twoAdic_r_ge_three`.
-- Lemma 4.1 (`\label{lem:disc}`, lines 275--286): `lemma_disc_twoAdic`.
-- Theorem 5.1 (`\label{thm:Mat}`, lines 293--300): `theorem_matveev_pos_int`.
-- Lemma 5.1 (`\label{lem:BL}`, lines 304--320): `lemma_bugeaudLaurent_pos_int`.
+- Lemma 4.1 (lines 275--286): `lemma_disc_twoAdic`.
+- Theorem 5.1 (lines 293--300): `theorem_matveev_pos_int`.
+- Lemma 5.1 (lines 304--320): `lemma_bugeaudLaurent_pos_int`.
 - Section 6.3 (lines 501--510): `no_solution_of_r_eq_zero`.
 
 ## Formalization Notes

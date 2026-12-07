@@ -1,4 +1,6 @@
-# Formalization of `arXiv:2501.09523v1`: *Rates of ($T$-)asymptotic regularity of the generalized Krasnoselskii-Mann-type iteration*
+# Formalization of `arXiv:2501.09523v2`: *Rates of ($T$-)asymptotic regularity of the generalized Krasnoselskii-Mann-type iteration*
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
@@ -11,14 +13,14 @@
 - **Title**: *Rates of ($T$-)asymptotic regularity of the generalized Krasnoselskii-Mann-type iteration*
 - **Author(s)**: Paulo Firmino, Laurențiu Leuștean (Paulo Firmino, Laurentiu Leustean)
 - **Copyright**: Copyright © 2025 Paulo Firmino, Laurențiu Leuștean (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.09523 (`arXiv:2501.09523v1`, submitted 2025-01-16; `arXiv math.OC (2025)`)
+- **Source**: https://arxiv.org/abs/2501.09523 (`arXiv:2501.09523v2`, submitted 2025-01-16; `arXiv math.OC (2025)`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), https://creativecommons.org/licenses/by/4.0/ (legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2501_09523.lean` and `Papers/arxiv_2501_09523/*.lean`) and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint by translating and formalizing its definitions, lemmas, propositions, theorems, corollaries, and proofs in Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Foundations
 
-Every mathematical definition, intermediate lemma, proposition, theorem, claim, corollary, and proof in Sections 1–6 of `arXiv:2501.09523v1` is formalized and proved in Lean 4 (`v4.36.0`, `module` system) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero `megatheorem` axioms, and zero open-conjecture hypotheses:
+Every mathematical definition, intermediate lemma, proposition, theorem, claim, corollary, and proof in Sections 1–6 of `arXiv:2501.09523v2` is formalized and proved in Lean 4 (`v4.36.0`, `module` system) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero `megatheorem` axioms, and zero open-conjecture hypotheses:
 
 - **Generalized Krasnoselskii–Mann-type iteration & uniform convexity estimates (`Iterates.lean`)**: $T$-asymptotic regularity and quantitative rates (Section 1), the iteration $x_{n+1} = \alpha_n x_n + \beta_n T(x_n) + r_n$ and upper-bound sequence $K_{z,n}$ with fundamental distance, step-displacement, and fixed-point residual inequalities (Section 2), moduli of uniform convexity bridged to `UniformConvexSpace` and `TauCeti.modulusOfConvexity`, the Hilbert-space modulus $\eta(\varepsilon) = \varepsilon^2 / 8$ on any real inner product space, scaled convex-combination contraction, and both basic and monotone-factorized uniform-convexity descent bounds (Subsection 2.1).
 - **Quantitative series lemmas & modulus of liminf (`QuantitativeLemmas.lean`)**: partial-sum and infinite-sum upper bounds and term convergence rate $\varphi(k) + 1$ for nonnegative series with a Cauchy modulus, lower bound $\theta(n) \ge n$ for divergence rates of series in $[0, 1)$, Cauchy moduli for positive integer linear combinations, the modulus of liminf `IsLiminfModulus` and its equivalence with `Filter.liminf`, and the convergence-rate lemma for perturbed recurrences $a_{n+1} \le a_n + b_n$ (Section 3 and Subsection 3.1).

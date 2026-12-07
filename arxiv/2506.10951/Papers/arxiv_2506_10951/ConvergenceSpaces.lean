@@ -24,44 +24,44 @@ Mynard, *"On (pre)-approach spaces within convergence approach spaces"* (`arXiv:
 ## Main declarations
 
 - **§1.1 Convergence spaces**:
-  - `Papers.«arxiv-2506.10951».meshing_iff_inf_neBot`,
-    `Papers.«arxiv-2506.10951».mem_grill_iff_exists_ultrafilter`: meshing and grill
+  - `Papers.arxiv_2506_10951.meshing_iff_inf_neBot`,
+    `Papers.arxiv_2506_10951.mem_grill_iff_exists_ultrafilter`: meshing and grill
     characterizations.
-  - `Papers.«arxiv-2506.10951».adherenceFilter`,
-    `Papers.«arxiv-2506.10951».adherenceFilter_principal`,
-    `Papers.«arxiv-2506.10951».adherenceFilter_eq_iUnion_neBot`,
-    `Papers.«arxiv-2506.10951».adherenceFilter_eq_iUnion_le`,
-    `Papers.«arxiv-2506.10951».adherenceFilter_eq_iUnion_ultrafilter`,
-    `Papers.«arxiv-2506.10951».adherence_eq_iUnion_grill`,
-    `Papers.«arxiv-2506.10951».adherence_eq_iUnion_mem`,
-    `Papers.«arxiv-2506.10951».adherence_eq_iUnion_ultrafilter`: filter and subset adherence
+  - `Papers.arxiv_2506_10951.adherenceFilter`,
+    `Papers.arxiv_2506_10951.adherenceFilter_principal`,
+    `Papers.arxiv_2506_10951.adherenceFilter_eq_iUnion_neBot`,
+    `Papers.arxiv_2506_10951.adherenceFilter_eq_iUnion_le`,
+    `Papers.arxiv_2506_10951.adherenceFilter_eq_iUnion_ultrafilter`,
+    `Papers.arxiv_2506_10951.adherence_eq_iUnion_grill`,
+    `Papers.arxiv_2506_10951.adherence_eq_iUnion_mem`,
+    `Papers.arxiv_2506_10951.adherence_eq_iUnion_ultrafilter`: filter and subset adherence
     formulas.
-  - `Papers.«arxiv-2506.10951».isChoquetSpace_iff_eq_iInter_ultrafilter`,
-    `Papers.«arxiv-2506.10951».choquetModification_eq_iInter_ultrafilter`,
-    `Papers.«arxiv-2506.10951».choquetModification_eq_iInter_adherenceFilter`,
-    `Papers.«arxiv-2506.10951».pretopologicalModification_eq_adherenceLimit`,
-    `Papers.«arxiv-2506.10951».pretopologicalModification_eq_iInter_adherence`,
-    `Papers.«arxiv-2506.10951».adherence_pretopologicalModification`,
-    `Papers.«arxiv-2506.10951».topologicalModification_eq_topologicalLimit`,
-    `Papers.«arxiv-2506.10951».topologicalModification_minimal`,
-    `Papers.«arxiv-2506.10951».topologicalModification_eq_iInter_closure`,
-    `Papers.«arxiv-2506.10951».isOpenConv`,
-    `Papers.«arxiv-2506.10951».isOpenConv_iff_isClosed_compl`,
-    `Papers.«arxiv-2506.10951».isTopological_iff_adherence_idem`: pseudotopological,
+  - `Papers.arxiv_2506_10951.isChoquetSpace_iff_eq_iInter_ultrafilter`,
+    `Papers.arxiv_2506_10951.choquetModification_eq_iInter_ultrafilter`,
+    `Papers.arxiv_2506_10951.choquetModification_eq_iInter_adherenceFilter`,
+    `Papers.arxiv_2506_10951.pretopologicalModification_eq_adherenceLimit`,
+    `Papers.arxiv_2506_10951.pretopologicalModification_eq_iInter_adherence`,
+    `Papers.arxiv_2506_10951.adherence_pretopologicalModification`,
+    `Papers.arxiv_2506_10951.topologicalModification_eq_topologicalLimit`,
+    `Papers.arxiv_2506_10951.topologicalModification_minimal`,
+    `Papers.arxiv_2506_10951.topologicalModification_eq_iInter_closure`,
+    `Papers.arxiv_2506_10951.isOpenConv`,
+    `Papers.arxiv_2506_10951.isOpenConv_iff_isClosed_compl`,
+    `Papers.arxiv_2506_10951.isTopological_iff_adherence_idem`: pseudotopological,
     pretopological, and topological modifications together with open/closed set duality.
 - **§1.2 Quantale isomorphism and set-family asymptotics**:
-  - `Papers.«arxiv-2506.10951».negLogToENNRealDual`,
-    `Papers.«arxiv-2506.10951».expNegEDistOrderIso`,
-    `Papers.«arxiv-2506.10951».expNegEDistOrderIso_add`,
-    `Papers.«arxiv-2506.10951».negLogToENNRealDual_mul`,
-    `Papers.«arxiv-2506.10951».negLogToENNRealDual_sInf`,
-    `Papers.«arxiv-2506.10951».negLogToENNRealDual_sSup`: quantale isomorphism between
+  - `Papers.arxiv_2506_10951.negLogToENNRealDual`,
+    `Papers.arxiv_2506_10951.expNegEDistOrderIso`,
+    `Papers.arxiv_2506_10951.expNegEDistOrderIso_add`,
+    `Papers.arxiv_2506_10951.negLogToENNRealDual_mul`,
+    `Papers.arxiv_2506_10951.negLogToENNRealDual_sInf`,
+    `Papers.arxiv_2506_10951.negLogToENNRealDual_sSup`: quantale isomorphism between
     `([0, 1], *)` and `([0, ∞], +)ᵒᵈ`.
-  - `Papers.«arxiv-2506.10951».unitLiminf_ultrafilter_eq_unitLimsup`,
-    `Papers.«arxiv-2506.10951».setFamilyLiminf`,
-    `Papers.«arxiv-2506.10951».setFamilyLimsup`,
-    `Papers.«arxiv-2506.10951».setFamilyLiminf_mono`,
-    `Papers.«arxiv-2506.10951».setFamilyLimsup_anti`: set-family lower/upper limits and
+  - `Papers.arxiv_2506_10951.unitLiminf_ultrafilter_eq_unitLimsup`,
+    `Papers.arxiv_2506_10951.setFamilyLiminf`,
+    `Papers.arxiv_2506_10951.setFamilyLimsup`,
+    `Papers.arxiv_2506_10951.setFamilyLiminf_mono`,
+    `Papers.arxiv_2506_10951.setFamilyLimsup_anti`: set-family lower/upper limits and
     ultrafilter complete distributivity.
 
 ## Source correspondence
@@ -90,7 +90,7 @@ Mynard, *"On (pre)-approach spaces within convergence approach spaces"* (`arXiv:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_10951
 
@@ -124,6 +124,7 @@ theorem mem_grill_iff_exists_ultrafilter {F : Filter X} {A : Set X} :
 
 /-- Adherence of a filter `F` under a filter limit operator `L`:
 `x ∈ adherenceFilter L F ↔ ∃ G : Filter X, (G ⊓ F).NeBot ∧ x ∈ L G`. -/
+@[expose]
 def adherenceFilter (L : Filter X → Set X) (F : Filter X) : Set X :=
   {x : X | ∃ G : Filter X, (G ⊓ F).NeBot ∧ x ∈ L G}
 
@@ -271,6 +272,7 @@ theorem isClosed_conv_iff_forall_mem {L : Filter X → Set X} (hL : IsPreconverg
       (Filter.mem_inf_of_right (Filter.mem_principal_self A)) (hL inf_le_left hx)
 
 /-- Open subset under a filter limit operator `L`: `(L F ∩ U).Nonempty → U ∈ F`. -/
+@[expose]
 def isOpenConv (L : Filter X → Set X) (U : Set X) : Prop :=
   ∀ ⦃F : Filter X⦄, (L F ∩ U).Nonempty → U ∈ F
 
@@ -393,12 +395,14 @@ section QuantaleAndAsymptotics
 open ConvergenceApproachSpace unitInterval
 
 /-- Inverse map `v ↦ toDual (-log v)` from `unitInterval` to `ENNRealᵒᵈ`, sending `0 ↦ ⊤`. -/
+@[expose]
 noncomputable def negLogToENNRealDual (v : unitInterval) : ENNRealᵒᵈ :=
   if (v : ℝ) = 0 then OrderDual.toDual (⊤ : ENNReal)
   else OrderDual.toDual (ENNReal.ofReal (-Real.log (v : ℝ)))
 
 /-- Quantale order isomorphism `ENNRealᵒᵈ ≃o unitInterval` given by `d ↦ exp(-d)` and
 `v ↦ -log v`. -/
+@[expose]
 noncomputable def expNegEDistOrderIso : ENNRealᵒᵈ ≃o unitInterval where
   toFun d := expNegEDist (OrderDual.ofDual d)
   invFun := negLogToENNRealDual
@@ -539,11 +543,13 @@ theorem unitLiminf_ultrafilter_eq_unitLimsup {X : Type*} (U : Ultrafilter X)
     Ultrafilter.compl_mem_iff_notMem, not_not]
 
 /-- Lower limit `⨆ F ∈ ℱ, ⨅ x ∈ F, φ x` of an arbitrary set family `ℱ : Set (Set X)`. -/
+@[expose]
 noncomputable def setFamilyLiminf {X : Type*} (ℱ : Set (Set X)) (φ : X → unitInterval) :
     unitInterval :=
   ⨆ F ∈ ℱ, ⨅ x ∈ F, φ x
 
 /-- Upper limit `⨅ F ∈ ℱ, ⨆ x ∈ F, φ x` of an arbitrary set family `ℱ : Set (Set X)`. -/
+@[expose]
 noncomputable def setFamilyLimsup {X : Type*} (ℱ : Set (Set X)) (φ : X → unitInterval) :
     unitInterval :=
   ⨅ F ∈ ℱ, ⨆ x ∈ F, φ x

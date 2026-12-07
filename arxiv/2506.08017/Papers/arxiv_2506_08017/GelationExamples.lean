@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Gelation Kernel Examples and Ray Asymptotics
 
-This module formalizes Examples 6.4 and 6.5 of Kimura and Miyata (`arXiv:2506.08017v2`),
+This module formalizes Examples 6.4 and 6.5 of Kimura and Miyata (`arXiv:2506.08017v1`),
 establishing strict concavity, strict subadditivity, local integrability, coagulation-kernel
 admissibility, finite-time gelation, and asymptotic behavior along rays $y = k x$ ($k > 0$) as
 $x \to \infty$ for the gelation kernels associated with power-law weights $b(x) = x^\alpha$

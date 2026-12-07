@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2502_08329.Defs
+public import PaperLib.Analysis.ConservationLaw.BarotropicWave
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -33,28 +34,32 @@ admissible negative-speed wave patterns on $x < 0$ for non-negative inflow $u_l 
   `twoShockSpeed_eq_frontShockSpeed`, `frontShockVelocity_twoShockVelocity`,
   `rarefactionIntegral_shallowWater`, `oneRarefactionVelocity_eq_rarefactionIntegral`,
   `twoRarefactionVelocity_eq_rarefactionIntegral`, `isOneShock_rankineHugoniot`.
-* Negative-speed wave exclusions for $u_l \ge 0$: `IsNegTwoShock`, `twoShockSpeed_pos`,
-  `not_isNegTwoShock`, `not_isNegTwoRarefaction`, `not_isNegOneRarefactionTwoRarefaction`.
+* Negative-speed wave exclusions for $u_l \ge 0$: `IsNegTwoShock`, `IsNegOneShockTwoShock`,
+  `IsNegOneRarefactionTwoShock`, `twoShockSpeed_pos`, `not_isNegTwoShock`,
+  `not_isNegTwoRarefaction`, `not_isNegOneRarefactionTwoRarefaction`,
+  `not_isNegOneRarefactionTwoShock`, `isNegOneShockTwoShock_neg_vel`.
 * Exact characterizations of $S_1$, $S_1 + R_2$, and $R_1$ on $x < 0$:
   `oneShockSpeed_lt_zero_iff`, `isNegOneShock_iff_threshold`, `isNegOneShockTwoRarefaction_iff`,
   `isNegOneRarefaction_iff_threshold`, `not_isNegOneRarefaction_of_supercritical`.
-* Classification theorems and subcritical $R_1$ counterexample:
+* Classification theorems and counterexamples:
   `left_waves_classification_supercritical`, `left_waves_threshold_supercritical`,
   `left_waves_classification_general`, `left_waves_threshold_general`,
-  `counterexample_lemma2_subcritical_R1`.
+  `left_waves_classification_of_nonneg_right`,
+  `counterexample_lemma2_subcritical_R1`, `counterexample_lemma2_S1S2`.
 
 ## Source correspondence
 
 Compiled source: `shallow_variable_2.tex` (`arXiv:2502.08329`).
 * Section 3.1 (lines 610–684): characteristic speeds $\lambda_{1,2} = u \pm \sqrt{g h}$, shock
   curves $S_{1,2}$, shock speeds, and rarefaction curves $R_{1,2}$.
-* Section 4 (`\label{r2r}`,
-  lines 685–901): exclusion of $S_2$, $R_2$, and $R_1 + R_2$; exact threshold characterization
-  of single $S_1$ and composite $S_1 + R_2$; and the sharp $R_1$ existence condition correcting
+* Section 4 (Eq. (13)–(16), Lemma 4.1; `shallow_variable_2.tex:685-901`):
+  exclusion of $S_2$, $R_2$, $R_1 + R_2$, and $R_1 + S_2$; inclusion of the composite shock
+  pattern $S_1 + S_2$ omitted in the preprint (`counterexample_lemma2_S1S2`); exact threshold
+  characterization of $S_1$ and $S_1 + R_2$; and the sharp $R_1$ existence condition correcting
   Case 4 of Lemma 4.1 in the subcritical regime $0 \le u_l < \sqrt{g h_l}$.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 namespace Papers.arxiv_2502_08329
@@ -251,14 +256,13 @@ end Bridges
 section Exclusions
 
 /-- Single negative-speed $2$-shock on $x < 0$ (excluded when $u_l \ge 0$). -/
-def IsNegTwoShock (g : ℝ) (Vₗ V₀ : Fin 2 → ℝ) : Prop :=
+@[expose] def IsNegTwoShock (g : ℝ) (Vₗ V₀ : Fin 2 → ℝ) : Prop :=
   IsTwoShock g Vₗ V₀ ∧ twoShockSpeed g (Vₗ 0) (Vₗ 1) (V₀ 0) < 0
 
 theorem isNegTwoShock_def (g : ℝ) (Vₗ V₀ : Fin 2 → ℝ) :
     IsNegTwoShock g Vₗ V₀ =
       (IsTwoShock g Vₗ V₀ ∧ twoShockSpeed g (Vₗ 0) (Vₗ 1) (V₀ 0) < 0) := rfl
 
-@[simp, grind =]
 theorem isNegTwoShock_iff (g : ℝ) (Vₗ V₀ : Fin 2 → ℝ) :
     IsNegTwoShock g Vₗ V₀ ↔
       IsTwoShock g Vₗ V₀ ∧ twoShockSpeed g (Vₗ 0) (Vₗ 1) (V₀ 0) < 0 := Iff.rfl
@@ -309,6 +313,88 @@ theorem not_isNegOneRarefactionTwoRarefaction {g : ℝ} {Vₗ V₀ : Fin 2 → �
   have hlt₂ : Real.sqrt (g * Vm 0) < Real.sqrt (g * V₀ 0) :=
     Real.sqrt_lt_sqrt (by positivity) (by nlinarith)
   have hsqrt_nonneg : 0 ≤ Real.sqrt (g * V₀ 0) := Real.sqrt_nonneg _
+  linarith
+
+/-- Composite negative-speed wave pattern $S_1 + S_2$ on $x < 0$ via intermediate state
+$V_*$. -/
+@[expose] def IsNegOneShockTwoShock (g : ℝ) (Vₗ V₀ : Fin 2 → ℝ) : Prop :=
+  ∃ Vm : Fin 2 → ℝ,
+    IsNegOneShock g Vₗ Vm ∧
+    IsNegTwoShock g Vm V₀ ∧
+    oneShockSpeed g (Vₗ 0) (Vₗ 1) (Vm 0) ≤ twoShockSpeed g (Vm 0) (Vm 1) (V₀ 0)
+
+theorem isNegOneShockTwoShock_iff (g : ℝ) (Vₗ V₀ : Fin 2 → ℝ) :
+    IsNegOneShockTwoShock g Vₗ V₀ ↔
+      ∃ Vm : Fin 2 → ℝ,
+        IsNegOneShock g Vₗ Vm ∧
+        IsNegTwoShock g Vm V₀ ∧
+        oneShockSpeed g (Vₗ 0) (Vₗ 1) (Vm 0) ≤ twoShockSpeed g (Vm 0) (Vm 1) (V₀ 0) := Iff.rfl
+
+/-- Composite negative-speed wave pattern $R_1 + S_2$ on $x < 0$ via intermediate state $V_*$
+(excluded when $u_l \ge 0$). -/
+@[expose] def IsNegOneRarefactionTwoShock (g : ℝ) (Vₗ V₀ : Fin 2 → ℝ) : Prop :=
+  ∃ Vm : Fin 2 → ℝ,
+    IsNegOneRarefaction g Vₗ Vm ∧
+    IsNegTwoShock g Vm V₀ ∧
+    swEigenvalues g Vm 0 ≤ twoShockSpeed g (Vm 0) (Vm 1) (V₀ 0)
+
+theorem isNegOneRarefactionTwoShock_iff (g : ℝ) (Vₗ V₀ : Fin 2 → ℝ) :
+    IsNegOneRarefactionTwoShock g Vₗ V₀ ↔
+      ∃ Vm : Fin 2 → ℝ,
+        IsNegOneRarefaction g Vₗ Vm ∧
+        IsNegTwoShock g Vm V₀ ∧
+        swEigenvalues g Vm 0 ≤ twoShockSpeed g (Vm 0) (Vm 1) (V₀ 0) := Iff.rfl
+
+/-- No composite wave $R_1 + S_2$ with negative speeds can propagate into $x < 0$ when
+$u_l \ge 0$, since the $1$-rarefaction raises the velocity $u_* > u_l \ge 0$, forcing the
+subsequent $2$-shock speed to be strictly positive. -/
+theorem not_isNegOneRarefactionTwoShock {g : ℝ} {Vₗ V₀ : Fin 2 → ℝ}
+    (hg : 0 < g) (huₗ : 0 ≤ Vₗ 1) :
+    ¬ IsNegOneRarefactionTwoShock g Vₗ V₀ := by
+  rintro ⟨Vm, ⟨⟨hhm_pos, hhm_lt_l, hum⟩, _⟩, ⟨⟨hh0_pos, hhm_gt_0, _⟩, hc2_neg⟩, _⟩
+  rw [oneRarefactionVelocity_def] at hum
+  have hlt : Real.sqrt (g * Vm 0) < Real.sqrt (g * Vₗ 0) :=
+    Real.sqrt_lt_sqrt (by positivity) (by nlinarith)
+  have hum_nonneg : 0 ≤ Vm 1 := by linarith
+  linarith [twoShockSpeed_pos hg (hh0_pos.trans hhm_gt_0) hh0_pos hum_nonneg]
+
+/-- Any negative-speed composite shock $S_1 + S_2$ satisfies $u_0 < -\sqrt{g h_0} < 0$. -/
+theorem isNegOneShockTwoShock_neg_vel {g : ℝ} {Vₗ V₀ : Fin 2 → ℝ}
+    (hg : 0 < g) (hSS : IsNegOneShockTwoShock g Vₗ V₀) :
+    V₀ 1 < -Real.sqrt (g * V₀ 0) := by
+  rcases hSS with ⟨Vm, _, ⟨⟨hh0_pos, hh0_lt_m, hu0_eq⟩, hc2_neg⟩, _⟩
+  have hhm_pos : 0 < Vm 0 := hh0_pos.trans hh0_lt_m
+  rw [twoShockVelocity_def] at hu0_eq
+  rw [twoShockSpeed_def] at hc2_neg
+  have hfac1 : Real.sqrt (g / 2 * (1 / V₀ 0 + 1 / Vm 0)) * (Vm 0 - V₀ 0) =
+      Real.sqrt (g * (V₀ 0 + Vm 0) / (2 * V₀ 0 * Vm 0)) * (Vm 0 - V₀ 0) := by
+    congr 2; field_simp [hh0_pos.ne', hhm_pos.ne']; ring
+  have hfac2 : Real.sqrt (g * (V₀ 0 + Vm 0) * V₀ 0 / (2 * Vm 0)) =
+      Real.sqrt (g * (V₀ 0 + Vm 0) / (2 * V₀ 0 * Vm 0)) * V₀ 0 := by
+    calc Real.sqrt (g * (V₀ 0 + Vm 0) * V₀ 0 / (2 * Vm 0))
+        = Real.sqrt ((g * (V₀ 0 + Vm 0) / (2 * V₀ 0 * Vm 0)) * V₀ 0 ^ 2) := by
+          congr 1; field_simp [hh0_pos.ne', hhm_pos.ne']
+      _ = Real.sqrt (g * (V₀ 0 + Vm 0) / (2 * V₀ 0 * Vm 0)) * V₀ 0 := by
+          rw [Real.sqrt_mul (by positivity), Real.sqrt_sq hh0_pos.le]
+  have hsum : Real.sqrt (g / 2 * (1 / V₀ 0 + 1 / Vm 0)) * (Vm 0 - V₀ 0) +
+      Real.sqrt (g * (V₀ 0 + Vm 0) * V₀ 0 / (2 * Vm 0)) =
+      Real.sqrt (g * Vm 0 * (V₀ 0 + Vm 0) / (2 * V₀ 0)) := by
+    calc Real.sqrt (g / 2 * (1 / V₀ 0 + 1 / Vm 0)) * (Vm 0 - V₀ 0) +
+          Real.sqrt (g * (V₀ 0 + Vm 0) * V₀ 0 / (2 * Vm 0))
+        = Real.sqrt (g * (V₀ 0 + Vm 0) / (2 * V₀ 0 * Vm 0)) * Vm 0 := by
+          rw [hfac1, hfac2]; ring
+      _ = Real.sqrt ((g * (V₀ 0 + Vm 0) / (2 * V₀ 0 * Vm 0)) * Vm 0 ^ 2) := by
+          rw [Real.sqrt_mul (by positivity), Real.sqrt_sq hhm_pos.le]
+      _ = Real.sqrt (g * Vm 0 * (V₀ 0 + Vm 0) / (2 * V₀ 0)) := by
+          congr 1; field_simp [hh0_pos.ne', hhm_pos.ne']
+  have hcmp : Real.sqrt (g * V₀ 0) < Real.sqrt (g * Vm 0 * (V₀ 0 + Vm 0) / (2 * V₀ 0)) := by
+    refine Real.sqrt_lt_sqrt (mul_pos hg hh0_pos).le ?_
+    have hsub : g * Vm 0 * (V₀ 0 + Vm 0) / (2 * V₀ 0) - g * V₀ 0 =
+        g * ((Vm 0 - V₀ 0) * (Vm 0 + 2 * V₀ 0)) / (2 * V₀ 0) := by
+      field_simp [hh0_pos.ne']; ring
+    have hpos : 0 < g * ((Vm 0 - V₀ 0) * (Vm 0 + 2 * V₀ 0)) / (2 * V₀ 0) :=
+      div_pos (mul_pos hg (mul_pos (sub_pos.mpr hh0_lt_m) (by linarith))) (by linarith)
+    linarith
   linarith
 
 end Exclusions
@@ -661,40 +747,50 @@ end Thresholds
 section Classification
 
 /-- Complete classification of negative-speed left-hand wave patterns on $x < 0$ in the
-supercritical inflow regime $\sqrt{g h_l} \le u_l$: the only possible patterns are a single
-$1$-shock $S_1$ or a composite $S_1 + R_2$. -/
+supercritical inflow regime $\sqrt{g h_l} \le u_l$: the possible patterns are a single $1$-shock
+$S_1$, $S_1 + R_2$, and (with negative post-shock velocity $u_0 < -\sqrt{g h_0}$) the composite
+shock pattern $S_1 + S_2$ omitted in the preprint (`counterexample_lemma2_S1S2`). -/
 theorem left_waves_classification_supercritical {g : ℝ} {Vₗ V₀ : Fin 2 → ℝ}
     (hg : 0 < g) (hhₗ : 0 < Vₗ 0) (hsup : Real.sqrt (g * Vₗ 0) ≤ Vₗ 1) :
     (IsNegOneShock g Vₗ V₀ ∨ IsNegTwoShock g Vₗ V₀ ∨
         IsNegOneRarefaction g Vₗ V₀ ∨ IsNegTwoRarefaction g Vₗ V₀ ∨
         IsNegOneShockTwoRarefaction g Vₗ V₀ ∨
-        IsNegOneRarefactionTwoRarefaction g Vₗ V₀) ↔
-      (IsNegOneShock g Vₗ V₀ ∨ IsNegOneShockTwoRarefaction g Vₗ V₀) := by
+        IsNegOneRarefactionTwoRarefaction g Vₗ V₀ ∨
+        IsNegOneShockTwoShock g Vₗ V₀ ∨
+        IsNegOneRarefactionTwoShock g Vₗ V₀) ↔
+      (IsNegOneShock g Vₗ V₀ ∨ IsNegOneShockTwoRarefaction g Vₗ V₀ ∨
+        IsNegOneShockTwoShock g Vₗ V₀) := by
   have huₗ : 0 ≤ Vₗ 1 := (Real.sqrt_nonneg _).trans hsup
   constructor
-  · rintro (h | h | h | h | h | h)
+  · rintro (h | h | h | h | h | h | h | h)
     · exact Or.inl h
     · exact absurd h (not_isNegTwoShock hg huₗ)
     · exact absurd h (not_isNegOneRarefaction_of_supercritical hg hhₗ hsup)
     · exact absurd h (not_isNegTwoRarefaction hg huₗ)
-    · exact Or.inr h
+    · exact Or.inr (Or.inl h)
     · exact absurd h (not_isNegOneRarefactionTwoRarefaction hg huₗ)
-  · rintro (h | h)
+    · exact Or.inr (Or.inr h)
+    · exact absurd h (not_isNegOneRarefactionTwoShock hg huₗ)
+  · rintro (h | h | h)
     · exact Or.inl h
     · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))))
 
 /-- Explicit depth-velocity characterization of all admissible negative-speed left-hand wave
-patterns in the supercritical regime $\sqrt{g h_l} \le u_l$. -/
+patterns in the supercritical regime $\sqrt{g h_l} \le u_l$, including the $S_1 + S_2$ branch. -/
 theorem left_waves_threshold_supercritical {g : ℝ} {Vₗ V₀ : Fin 2 → ℝ}
     (hg : 0 < g) (hhₗ : 0 < Vₗ 0) (hsup : Real.sqrt (g * Vₗ 0) ≤ Vₗ 1) :
     (IsNegOneShock g Vₗ V₀ ∨ IsNegTwoShock g Vₗ V₀ ∨
         IsNegOneRarefaction g Vₗ V₀ ∨ IsNegTwoRarefaction g Vₗ V₀ ∨
         IsNegOneShockTwoRarefaction g Vₗ V₀ ∨
-        IsNegOneRarefactionTwoRarefaction g Vₗ V₀) ↔
-      max (Vₗ 0) ((Vₗ 0 / 2) * (Real.sqrt (1 + 8 * froudeSq g (Vₗ 0) (Vₗ 1)) - 1)) < V₀ 0 ∧
-        (V₀ 1 = oneShockVelocity g (Vₗ 0) (Vₗ 1) (V₀ 0) ∨
-          (oneShockVelocity g (Vₗ 0) (Vₗ 1) (V₀ 0) < V₀ 1 ∧
-            V₀ 1 < -Real.sqrt (g * V₀ 0))) := by
+        IsNegOneRarefactionTwoRarefaction g Vₗ V₀ ∨
+        IsNegOneShockTwoShock g Vₗ V₀ ∨
+        IsNegOneRarefactionTwoShock g Vₗ V₀) ↔
+      (max (Vₗ 0) ((Vₗ 0 / 2) * (Real.sqrt (1 + 8 * froudeSq g (Vₗ 0) (Vₗ 1)) - 1)) < V₀ 0 ∧
+          (V₀ 1 = oneShockVelocity g (Vₗ 0) (Vₗ 1) (V₀ 0) ∨
+            (oneShockVelocity g (Vₗ 0) (Vₗ 1) (V₀ 0) < V₀ 1 ∧
+              V₀ 1 < -Real.sqrt (g * V₀ 0)))) ∨
+        IsNegOneShockTwoShock g Vₗ V₀ := by
   have huₗ : 0 ≤ Vₗ 1 := (Real.sqrt_nonneg _).trans hsup
   rw [left_waves_classification_supercritical hg hhₗ hsup,
     isNegOneShock_iff_threshold hg hhₗ huₗ,
@@ -702,41 +798,49 @@ theorem left_waves_threshold_supercritical {g : ℝ} {Vₗ V₀ : Fin 2 → ℝ}
   tauto
 
 /-- Complete classification of negative-speed left-hand wave patterns on $x < 0$ for all
-non-negative inflow velocities $u_l \ge 0$: the admissible patterns are $S_1$, $S_1 + R_2$, and
-(in the subcritical regime $u_l < \sqrt{g h_l}$) a single $1$-rarefaction $R_1$. -/
+non-negative inflow velocities $u_l \ge 0$: the admissible patterns are $S_1$, $S_1 + R_2$,
+$S_1 + S_2$, and (in the subcritical regime $u_l < \sqrt{g h_l}$) a single $1$-rarefaction $R_1$. -/
 theorem left_waves_classification_general {g : ℝ} {Vₗ V₀ : Fin 2 → ℝ}
     (hg : 0 < g) (huₗ : 0 ≤ Vₗ 1) :
     (IsNegOneShock g Vₗ V₀ ∨ IsNegTwoShock g Vₗ V₀ ∨
         IsNegOneRarefaction g Vₗ V₀ ∨ IsNegTwoRarefaction g Vₗ V₀ ∨
         IsNegOneShockTwoRarefaction g Vₗ V₀ ∨
-        IsNegOneRarefactionTwoRarefaction g Vₗ V₀) ↔
+        IsNegOneRarefactionTwoRarefaction g Vₗ V₀ ∨
+        IsNegOneShockTwoShock g Vₗ V₀ ∨
+        IsNegOneRarefactionTwoShock g Vₗ V₀) ↔
       (IsNegOneShock g Vₗ V₀ ∨ IsNegOneShockTwoRarefaction g Vₗ V₀ ∨
-        IsNegOneRarefaction g Vₗ V₀) := by
+        IsNegOneShockTwoShock g Vₗ V₀ ∨ IsNegOneRarefaction g Vₗ V₀) := by
   constructor
-  · rintro (h | h | h | h | h | h)
+  · rintro (h | h | h | h | h | h | h | h)
     · exact Or.inl h
     · exact absurd h (not_isNegTwoShock hg huₗ)
-    · exact Or.inr (Or.inr h)
+    · exact Or.inr (Or.inr (Or.inr h))
     · exact absurd h (not_isNegTwoRarefaction hg huₗ)
     · exact Or.inr (Or.inl h)
     · exact absurd h (not_isNegOneRarefactionTwoRarefaction hg huₗ)
-  · rintro (h | h | h)
+    · exact Or.inr (Or.inr (Or.inl h))
+    · exact absurd h (not_isNegOneRarefactionTwoShock hg huₗ)
+  · rintro (h | h | h | h)
     · exact Or.inl h
     · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))))
     · exact Or.inr (Or.inr (Or.inl h))
 
 /-- Explicit depth-velocity characterization of all admissible negative-speed left-hand wave
-patterns for any $u_l \ge 0$. -/
+patterns for any $u_l \ge 0$, including the $S_1 + S_2$ branch. -/
 theorem left_waves_threshold_general {g : ℝ} {Vₗ V₀ : Fin 2 → ℝ}
     (hg : 0 < g) (hhₗ : 0 < Vₗ 0) (huₗ : 0 ≤ Vₗ 1) :
     (IsNegOneShock g Vₗ V₀ ∨ IsNegTwoShock g Vₗ V₀ ∨
         IsNegOneRarefaction g Vₗ V₀ ∨ IsNegTwoRarefaction g Vₗ V₀ ∨
         IsNegOneShockTwoRarefaction g Vₗ V₀ ∨
-        IsNegOneRarefactionTwoRarefaction g Vₗ V₀) ↔
+        IsNegOneRarefactionTwoRarefaction g Vₗ V₀ ∨
+        IsNegOneShockTwoShock g Vₗ V₀ ∨
+        IsNegOneRarefactionTwoShock g Vₗ V₀) ↔
       (max (Vₗ 0) ((Vₗ 0 / 2) * (Real.sqrt (1 + 8 * froudeSq g (Vₗ 0) (Vₗ 1)) - 1)) < V₀ 0 ∧
           (V₀ 1 = oneShockVelocity g (Vₗ 0) (Vₗ 1) (V₀ 0) ∨
             (oneShockVelocity g (Vₗ 0) (Vₗ 1) (V₀ 0) < V₀ 1 ∧
               V₀ 1 < -Real.sqrt (g * V₀ 0)))) ∨
+        IsNegOneShockTwoShock g Vₗ V₀ ∨
         ((1 / 9 : ℝ) * (Vₗ 1 / Real.sqrt g + 2 * Real.sqrt (Vₗ 0)) ^ 2 < V₀ 0 ∧
           V₀ 0 < Vₗ 0 ∧
           V₀ 1 = oneRarefactionVelocity g (Vₗ 0) (Vₗ 1) (V₀ 0)) := by
@@ -746,17 +850,45 @@ theorem left_waves_threshold_general {g : ℝ} {Vₗ V₀ : Fin 2 → ℝ}
     isNegOneRarefaction_iff_threshold hg hhₗ huₗ]
   tauto
 
+/-- When the right-edge state has non-negative velocity $u_0 \ge 0$ (as required across a
+dam-break shadow wave), both $S_1 + R_2$ and $S_1 + S_2$ are excluded; under supercritical inflow
+$\sqrt{g h_l} \le u_l$, only a single $1$-shock $S_1$ remains. -/
+theorem left_waves_classification_of_nonneg_right {g : ℝ} {Vₗ V₀ : Fin 2 → ℝ}
+    (hg : 0 < g) (hhₗ : 0 < Vₗ 0) (hsup : Real.sqrt (g * Vₗ 0) ≤ Vₗ 1) (hu₀ : 0 ≤ V₀ 1) :
+    (IsNegOneShock g Vₗ V₀ ∨ IsNegTwoShock g Vₗ V₀ ∨
+        IsNegOneRarefaction g Vₗ V₀ ∨ IsNegTwoRarefaction g Vₗ V₀ ∨
+        IsNegOneShockTwoRarefaction g Vₗ V₀ ∨
+        IsNegOneRarefactionTwoRarefaction g Vₗ V₀ ∨
+        IsNegOneShockTwoShock g Vₗ V₀ ∨
+        IsNegOneRarefactionTwoShock g Vₗ V₀) ↔
+      IsNegOneShock g Vₗ V₀ := by
+  rw [left_waves_classification_supercritical hg hhₗ hsup]
+  constructor
+  · rintro (h | h | h)
+    · exact h
+    · exfalso
+      obtain ⟨_, _, hu⟩ :=
+        (isNegOneShockTwoRarefaction_iff hg hhₗ ((Real.sqrt_nonneg _).trans hsup)).1 h
+      have : 0 ≤ Real.sqrt (g * V₀ 0) := Real.sqrt_nonneg _
+      linarith
+    · exfalso
+      have := isNegOneShockTwoShock_neg_vel hg h
+      have : 0 ≤ Real.sqrt (g * V₀ 0) := Real.sqrt_nonneg _
+      linarith
+  · exact Or.inl
+
 /-- Subcritical counterexample to the unrestricted single-$R_1$ exclusion: with $g = 1$,
 $V_l = (9, 1)$ ($0 \le u_l < \sqrt{g h_l} = 3$), and $V_0 = (25 / 4, 2)$, the state $V_0$ is
 connected to $V_l$ by an admissible negative-speed $1$-rarefaction wave $R_1$ with
-$\lambda_1(V_0) = -1 / 2 < 0$, and cannot be reached via $S_1$ or $S_1 + R_2$. -/
+$\lambda_1(V_0) = -1 / 2 < 0$, and cannot be reached via $S_1$, $S_1 + R_2$, or $S_1 + S_2$. -/
 theorem counterexample_lemma2_subcritical_R1 :
     let g : ℝ := 1
     let Vₗ : Fin 2 → ℝ := ![9, 1]
     let V₀ : Fin 2 → ℝ := ![25 / 4, 2]
     0 < g ∧ 0 < Vₗ 0 ∧ 0 ≤ Vₗ 1 ∧
       IsNegOneRarefaction g Vₗ V₀ ∧
-      ¬ (IsNegOneShock g Vₗ V₀ ∨ IsNegOneShockTwoRarefaction g Vₗ V₀) := by
+      ¬ (IsNegOneShock g Vₗ V₀ ∨ IsNegOneShockTwoRarefaction g Vₗ V₀ ∨
+          IsNegOneShockTwoShock g Vₗ V₀) := by
   dsimp only
   refine ⟨by norm_num, by norm_num, by norm_num, ?_, ?_⟩
   · rw [isNegOneRarefaction_iff_threshold (by norm_num) (by norm_num) (by norm_num)]
@@ -769,7 +901,7 @@ theorem counterexample_lemma2_subcritical_R1 :
     refine ⟨?_, by norm_num, ?_⟩
     · rw [h9]; norm_num
     · rw [h9, h25]; norm_num
-  · rintro (hS | hSR)
+  · rintro (hS | hSR | hSS)
     · obtain ⟨hmax, _⟩ :=
         (isNegOneShock_iff_threshold (by norm_num) (by norm_num) (by norm_num)).1 hS
       have hlt : (9 : ℝ) < 25 / 4 := (max_lt_iff.1 hmax).1
@@ -778,6 +910,76 @@ theorem counterexample_lemma2_subcritical_R1 :
         (isNegOneShockTwoRarefaction_iff (by norm_num) (by norm_num) (by norm_num)).1 hSR
       have hlt : (9 : ℝ) < 25 / 4 := (max_lt_iff.1 hmax).1
       norm_num at hlt
+    · have hneg := isNegOneShockTwoShock_neg_vel (by norm_num) hSS
+      have : (0 : ℝ) ≤ Real.sqrt (1 * (25 / 4 : ℝ)) := Real.sqrt_nonneg _
+      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one] at hneg
+      linarith
+
+/-- Supercritical counterexample to the preprint's exclusion of $S_2$ from left-hand wave
+patterns (`shallow_variable_2.tex:699-712` and Lemma 4.1): for $g = 1$ and supercritical inflow
+$V_l = (1, 2)$ ($\sqrt{g h_l} = 1 \le 2 = u_l$), the composite shock $S_1 + S_2$ via $h_* = 100$
+reaches $V_0 = (1, u_0)$ with $c_1 < c_2 < 0$ and $u_0 < -\sqrt{g h_0}$, and is missed by all six
+wave patterns `{S₁, S₂, R₁, R₂, S₁ + R₂, R₁ + R₂}` (as well as `R₁ + S₂`). -/
+theorem counterexample_lemma2_S1S2 :
+    let g : ℝ := 1
+    let Vₗ : Fin 2 → ℝ := ![1, 2]
+    let Vm : Fin 2 → ℝ := ![100, oneShockVelocity 1 1 2 100]
+    let V₀ : Fin 2 → ℝ := ![1, twoShockVelocity 1 100 (Vm 1) 1]
+    0 < g ∧ 0 < Vₗ 0 ∧ Real.sqrt (g * Vₗ 0) ≤ Vₗ 1 ∧
+      IsNegOneShockTwoShock g Vₗ V₀ ∧
+      V₀ 0 = Vₗ 0 ∧ V₀ 1 < -Real.sqrt (g * V₀ 0) ∧
+      ¬ (IsNegOneShock g Vₗ V₀ ∨ IsNegTwoShock g Vₗ V₀ ∨
+          IsNegOneRarefaction g Vₗ V₀ ∨ IsNegTwoRarefaction g Vₗ V₀ ∨
+          IsNegOneShockTwoRarefaction g Vₗ V₀ ∨
+          IsNegOneRarefactionTwoRarefaction g Vₗ V₀ ∨
+          IsNegOneRarefactionTwoShock g Vₗ V₀) := by
+  dsimp only
+  set Vm : Fin 2 → ℝ := ![100, oneShockVelocity 1 1 2 100]
+  set V₀ : Fin 2 → ℝ := ![1, twoShockVelocity 1 100 (Vm 1) 1]
+  have hVm0 : Vm 0 = 100 := rfl
+  have hV00 : V₀ 0 = 1 := rfl
+  have hsq_rad : Real.sqrt (101 / 200 : ℝ) > 7 / 10 := by
+    have : (7 / 10 : ℝ) ^ 2 < 101 / 200 := by norm_num
+    rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 7 / 10)]
+    exact Real.sqrt_lt_sqrt (by norm_num) this
+  have hrad_c1 : (1 : ℝ) * (100 + 1) * 100 / (2 * 1) = 100 ^ 2 * (101 / 200) := by norm_num
+  have hrad_s1 : (1 : ℝ) / 2 * (1 / 100 + 1 / 1) = 101 / 200 := by norm_num
+  have hrad_c2 : (1 : ℝ) * (1 + 100) * 1 / (2 * 100) = 101 / 200 := by norm_num
+  have hc1_eq : oneShockSpeed 1 1 2 100 = 2 - 100 * Real.sqrt (101 / 200) := by
+    rw [oneShockSpeed_def, hrad_c1, Real.sqrt_mul (by positivity), Real.sqrt_sq (by norm_num)]
+  have hum_eq : Vm 1 = 2 - 99 * Real.sqrt (101 / 200) := by
+    simp only [Vm, Matrix.cons_val_one, Matrix.cons_val_fin_one, oneShockVelocity_def, hrad_s1]
+    ring
+  have hc2_eq : twoShockSpeed 1 100 (Vm 1) 1 = 2 - 98 * Real.sqrt (101 / 200) := by
+    rw [twoShockSpeed_def, hrad_c2, hum_eq]; ring
+  have hSS : IsNegOneShockTwoShock 1 ![1, 2] V₀ := by
+    refine ⟨Vm, ⟨⟨by norm_num, ?_, ?_⟩, ?_⟩, ⟨⟨?_, ?_, ?_⟩, ?_⟩, ?_⟩
+    · rw [hVm0]; norm_num
+    · simp [Vm, oneShockVelocity_def]
+    · simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, hVm0]
+      rw [hc1_eq]; linarith
+    · rw [hV00]; norm_num
+    · rw [hV00, hVm0]; norm_num
+    · simp [V₀, Vm, twoShockVelocity_def]
+    · simp only [hVm0, hV00]
+      change twoShockSpeed 1 100 (Vm 1) 1 < 0
+      rw [hc2_eq]; linarith
+    · simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, hVm0, hV00]
+      change oneShockSpeed 1 1 2 100 ≤ twoShockSpeed 1 100 (Vm 1) 1
+      rw [hc1_eq, hc2_eq]; linarith [Real.sqrt_nonneg (101 / 200 : ℝ)]
+  refine ⟨by norm_num, by norm_num, by simp, hSS, rfl, ?_, ?_⟩
+  · exact isNegOneShockTwoShock_neg_vel (by norm_num) hSS
+  · rintro (hS1 | hS2 | hR1 | hR2 | hSR | hRR | hRS)
+    · have := hS1.1.2.1; rw [hV00] at this; norm_num at this
+    · exact absurd hS2 (not_isNegTwoShock (by norm_num) (by norm_num))
+    · have := hR1.1.2.1; rw [hV00] at this; norm_num at this
+    · exact absurd hR2 (not_isNegTwoRarefaction (by norm_num) (by norm_num))
+    · obtain ⟨hmax, _⟩ :=
+        (isNegOneShockTwoRarefaction_iff (by norm_num) (by norm_num) (by norm_num)).1 hSR
+      have hlt : (1 : ℝ) < 1 := by simpa [V₀] using (max_lt_iff.1 hmax).1
+      norm_num at hlt
+    · exact absurd hRR (not_isNegOneRarefactionTwoRarefaction (by norm_num) (by norm_num))
+    · exact absurd hRS (not_isNegOneRarefactionTwoShock (by norm_num) (by norm_num))
 
 end Classification
 

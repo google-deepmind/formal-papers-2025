@@ -37,6 +37,7 @@ import Papers.arxiv_2511_14127.GammaRestricted
 import Papers.arxiv_2511_14127.KolmogorovHelper
 import Papers.arxiv_2511_14127.MixtureWeightsHelper
 import Papers.arxiv_2511_14127.ParityRandomization
+import Papers.arxiv_2511_14127.ParityRandomizationHelper
 import Papers.arxiv_2511_14127.Prelim
 import Papers.arxiv_2511_14127.RemovingInfluences
 
@@ -52,12 +53,13 @@ axioms:
 
 ## Main results
 
-- `lem_combining_weights`: Lemma 3.15 (`lem:combining_weights`, `char.tex:1010-1176`), refining
+- `lem_combining_weights`: Lemma 4.26 (`lem:combining_weights`, `char.tex:1010-1176`), refining
   the mixing weights to dyadic multiples of `2 ^ (-C)` (`C = O_d(1)`) and acceptance probabilities
   of at most `2 ^ C` sparse degree-`d` `𝔽₂`-polynomials with `≤ 2 ^ d * n` monomials.
-- `thm_main`: Theorem 1.2 / 3.1 (`thm:main`, `char.tex:6-19, 1181-1209`), the full quantitative
+- `thm_main`: Theorem 4.1 (`thm:main`, `char.tex:6-19, 1181-1209`), the full quantitative
   classification for all `d ≥ 0` and `ε ∈ (0, 1)`.
-- `thm_special_main`: Theorem 1.1 (`thm:special_main`, `intro.tex:40-54`), qualitative corollary.
+- `thm_special_main`: Theorem 1.2 (`thm:special_main`, `intro.tex:40-54`), qualitative corollary for
+  all `d ≥ 0` and `ε ∈ (0, 1]`.
 - `thm_main_nonvacuous_witness`: unconditional non-degenerate joint-hypothesis witness via the
   2-local cycle-XOR sampler producing `evenUniform n` for `n ≥ 3`.
 -/
@@ -450,9 +452,9 @@ theorem lem_combining_weights (d : ℕ) (hd : 1 ≤ d) :
     nlinarith [show (1 : ℝ) ≤
       (2 : ℝ) ^ d by exact one_le_pow₀ (by norm_num), hCprim_pos, hCdyad_pos]
 
-/-! ### Main Theorems: `thm_main` (Theorem 1.2 / 3.1) and `thm_special_main` (Theorem 1.1) -/
+/-! ### Main Theorems: `thm_main` (Theorem 4.1) and `thm_special_main` (Theorem 1.2) -/
 
-/-- Theorem 1.2 / 3.1 (`thm:main`, `char.tex:6-19, 1181-1209`):
+/-- Theorem 4.1 (`thm:main`, `char.tex:6-19, 1181-1209`):
 for every locality `d ≥ 0`, there exist `C_err > 0` and `C_max : ℕ` (depending only on `d`) such
 that for every `ε ∈ (0, 1)` and every `n` sufficiently large in terms of `d` and `ε`, if
 `f : BitString m → BitString n` is `d`-local and `dist (outputDist f) D ≤ ε` for a symmetric
@@ -733,12 +735,13 @@ theorem thm_main (d : ℕ) :
         exact (dist_le_one _ _).trans (by
           nlinarith [h1, hC_ge, show 0 ≤ (1 / Real.logb 2 (1 / ε)) ^ (1 / 5 : ℝ) by positivity])
 
-/-- Theorem 1.1 (`thm:special_main`, `intro.tex:40-54`):
-informal qualitative corollary of `thm_main` giving `δ(ε) → 0` as `ε → 0⁺`. -/
+/-- Theorem 1.2 (`thm:special_main`, `intro.tex:40-54`):
+informal qualitative corollary of `thm_main` for all `ε ∈ (0, 1]`, giving `δ(ε) → 0` as
+`ε → 0⁺`. -/
 theorem thm_special_main (d : ℕ) :
     ∃ (δ : ℝ → ℝ) (C_max : ℕ),
       (∀ η : ℝ, 0 < η → ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε : ℝ, 0 < ε → ε < ε₀ → δ ε < η) ∧
-      ∀ {ε : ℝ}, 0 < ε → ε < 1 →
+      ∀ {ε : ℝ}, 0 < ε → ε ≤ 1 →
       ∃ (N₁ : ℕ) (_hN₁ : 1 ≤ N₁),
       ∀ {m n : ℕ} (hnN₁ : N₁ ≤ n) {f : BitString m → BitString n} (_ : IsLocal d f)
         {D : PMF (BitString n)} (_ : IsSymmetric D) (_ : dist (outputDist f) D ≤ ε),
@@ -760,28 +763,61 @@ theorem thm_special_main (d : ℕ) :
               (2 : ℝ) ^ C ∧
           dist (outputDist f) (w.bind (dyadicComponentDist d n (by omega))) ≤ δ ε := by
   obtain ⟨C_err, C_max, hCerr_pos, hmain⟩ := thm_main d
-  refine ⟨fun ε => C_err * (1 / Real.logb 2 (1 / ε)) ^ (1 / 5 : ℝ), C_max, ?_, hmain⟩
-  intro η hη
-  let L : ℝ := (C_err / η) ^ 5 + 1
-  have hL_pos : 0 < L := by positivity
-  refine ⟨(2 : ℝ) ^ (-L), Real.rpow_pos_of_pos (by norm_num) _, fun ε hε0 hε_lt => ?_⟩
-  have h2L : (2 : ℝ) ^ L < 1 / ε := by
-    rw [Real.rpow_neg (by norm_num), inv_eq_one_div] at hε_lt
-    have := one_div_lt_one_div_of_lt hε0 hε_lt
-    simpa using this
-  have hlog_gt : L < Real.logb 2 (1 / ε) :=
-    (Real.lt_logb_iff_rpow_lt (by norm_num) (by positivity)).mpr h2L
-  have hlog_pos : 0 < Real.logb 2 (1 / ε) := hL_pos.trans hlog_gt
-  have h1 : (C_err / η) ^ 5 < Real.logb 2 (1 / ε) := by linarith
-  have h2 : C_err / η < (Real.logb 2 (1 / ε)) ^ (1 / 5 : ℝ) := by
-    have := Real.rpow_lt_rpow (by positivity) h1 (by norm_num : (0 : ℝ) < 1 / 5)
-    rw [← Real.rpow_natCast, ← Real.rpow_mul (by positivity),
-      show ((5 : ℕ) : ℝ) * (1 / 5 : ℝ) = 1 by norm_num, Real.rpow_one] at this
-    exact this
-  dsimp only
-  rw [one_div, Real.inv_rpow hlog_pos.le, ← div_eq_mul_inv, div_lt_iff₀ (by positivity)]
-  have := (div_lt_iff₀ hη).mp h2
-  linarith only [this]
+  refine ⟨fun ε => if ε < 1 then C_err * (1 / Real.logb 2 (1 / ε)) ^ (1 / 5 : ℝ) else 1,
+    C_max, ?_, ?_⟩
+  · intro η hη
+    let L : ℝ := (C_err / η) ^ 5 + 1
+    have hL_pos : 0 < L := by positivity
+    refine ⟨min 1 ((2 : ℝ) ^ (-L)), lt_min one_pos (Real.rpow_pos_of_pos (by norm_num) _),
+      fun ε hε0 hε_lt => ?_⟩
+    have hε_lt1 : ε < 1 := lt_of_lt_of_le hε_lt (min_le_left _ _)
+    have hε_lt_pow : ε < (2 : ℝ) ^ (-L) := lt_of_lt_of_le hε_lt (min_le_right _ _)
+    have h2L : (2 : ℝ) ^ L < 1 / ε := by
+      rw [Real.rpow_neg (by norm_num), inv_eq_one_div] at hε_lt_pow
+      have := one_div_lt_one_div_of_lt hε0 hε_lt_pow
+      simpa using this
+    have hlog_gt : L < Real.logb 2 (1 / ε) :=
+      (Real.lt_logb_iff_rpow_lt (by norm_num) (by positivity)).mpr h2L
+    have hlog_pos : 0 < Real.logb 2 (1 / ε) := hL_pos.trans hlog_gt
+    have h1 : (C_err / η) ^ 5 < Real.logb 2 (1 / ε) := by linarith
+    have h2 : C_err / η < (Real.logb 2 (1 / ε)) ^ (1 / 5 : ℝ) := by
+      have := Real.rpow_lt_rpow (by positivity) h1 (by norm_num : (0 : ℝ) < 1 / 5)
+      rw [← Real.rpow_natCast, ← Real.rpow_mul (by positivity),
+        show ((5 : ℕ) : ℝ) * (1 / 5 : ℝ) = 1 by norm_num, Real.rpow_one] at this
+      exact this
+    dsimp only
+    simp only [hε_lt1, ↓reduceIte]
+    rw [one_div, Real.inv_rpow hlog_pos.le, ← div_eq_mul_inv, div_lt_iff₀ (by positivity)]
+    have := (div_lt_iff₀ hη).mp h2
+    linarith only [this]
+  · intro ε hε0 hε1
+    by_cases hε_lt : ε < 1
+    · obtain ⟨N₁, hN₁, hN⟩ := hmain hε0 hε_lt
+      refine ⟨N₁, hN₁, fun {m n} hnN₁ f hf D hDsym hdist => ?_⟩
+      obtain ⟨C, r, w, c_num, p, hC, hr, hca, hsparse, hce, hco, hbd⟩ :=
+        hN hnN₁ hf hDsym hdist
+      refine ⟨C, r, w, c_num, p, hC, hr, hca, hsparse, hce, hco, ?_⟩
+      simpa [hε_lt] using hbd
+    · refine ⟨1, le_rfl, fun {m n} hn1 f _ _ _ _ => ?_⟩
+      let w : PMF (Fin (2 ^ d + 1) ⊕ Bool) := _root_.PMF.pure (Sum.inl (0 : Fin (2 ^ d + 1)))
+      let c_num : Fin (2 ^ d + 1) → ℕ := fun a => if a = 0 then 1 else 0
+      refine ⟨0, 0, w, c_num, Fin.elim0, Nat.zero_le _, by norm_num, ?_, fun i => i.elim0, ?_, ?_,
+        ?_⟩
+      · intro a
+        refine ⟨?_, ?_, ?_⟩
+        · intro hd1 ha_eq
+          have hne : a ≠ 0 := by
+            intro h; have := congrArg Fin.val h; dsimp at this
+            have : 1 ≤ 2 ^ (d - 1) := Nat.one_le_pow _ _ (by norm_num)
+            omega
+          simp [w, _root_.PMF.pure_apply, hne]
+        · simp only [c_num]; split_ifs <;> norm_num
+        · simp only [w, _root_.PMF.pure_apply, c_num, pow_zero, div_one]
+          by_cases ha : a = 0 <;> simp [ha]
+      · simp [w, _root_.PMF.pure_apply]
+      · simp [w, _root_.PMF.pure_apply]
+      · simpa [hε_lt] using dist_le_one (outputDist f)
+          (w.bind (dyadicComponentDist d n (by omega)))
 
 /-! ### Unconditional non-degenerate joint-hypothesis witness (`intro.tex:5`) -/
 

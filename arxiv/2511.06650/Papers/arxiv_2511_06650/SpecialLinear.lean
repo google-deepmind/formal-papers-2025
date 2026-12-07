@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Norbert Hegyvari, Janos Pach, Thang Pham,
    "Polynomial extensions of Raimi's theorem", arXiv:2511.06650,
-   https://arxiv.org/abs/2511.06650v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2511.06650v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -43,7 +43,7 @@ import TauCeti.Probability.Distributions.Uniform.Finite
 
 This module formalizes Section 5 (`Special linear groups -- Proof of Theorem \ref{thm3.2}`) and
 the statement of `Theorem \ref{thm3.2}` from Section 1 of Norbert Hegyvari, Janos Pach, and
-Thang Pham, *"Polynomial extensions of Raimi's theorem"* (`arXiv:2511.06650v1`), under standard
+Thang Pham, *"Polynomial extensions of Raimi's theorem"* (`arXiv:2511.06650v3`), under standard
 Lean axioms.
 
 ## Main declarations
@@ -71,7 +71,7 @@ Lean axioms.
 - `Papers.arxiv_2511_06650.nonvacuity_thm3_2_nonabelian`: non-vacuity witness on the genuinely
   non-abelian finite group $\mathrm{SL}_2(\mathbb{Z}/131\mathbb{Z})$ for $r = t = 2$.
 
-## Source correspondence (`arXiv:2511.06650v1`)
+## Source correspondence (`arXiv:2511.06650v3`)
 
 - Section 5, `Lemma \ref{lm3.22}` (Chebyshev's inequality, lines 931--945):
   `chebyshev_le_sq_div_sq`, `chebyshev_le_threshold`, `chebyshev_lt_threshold`,

@@ -1,5 +1,7 @@
 # On the Topology of the Limit Sets of Non-Autonomous Iterated Function Systems (`arXiv:2510.23255v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Yuto Nakajima and Takayuki Watanabe, *On the topology of the limit
 sets of non-autonomous iterated function systems* (`arXiv:2510.23255v2`).
 

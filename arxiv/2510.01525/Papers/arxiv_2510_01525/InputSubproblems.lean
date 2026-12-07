@@ -42,7 +42,8 @@ balls from `section3.tex` (Section 3.1) and
 - **$\ell_2$ two-stage balanced characterization**: `l2DirSol`, `l2UnsatSet`,
   `l2DirSol_mem_quantizedBox`, `l2DirSol_mono`, `exists_l2DirSol_dominating`,
   `exists_balanced_l2_optimal`, `exists_twoStage_l2_optimal`,
-  `BinarizedNetwork.exists_twoStage_l2_optimal`.
+  `twoStage_l2_maximal_subset_optimal`, `BinarizedNetwork.exists_twoStage_l2_optimal`,
+  `BinarizedNetwork.twoStage_l2_maximal_subset_optimal`.
 
 ## Source correspondence
 
@@ -65,7 +66,7 @@ and overestimate the subproblem optimum (`linfty_literal_formula_infeasible_coun
 $\lfloor q\varepsilon \rfloor / q$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_01525
 
@@ -226,6 +227,7 @@ section L1Subproblem
 /-- Box-maximizing vector $\hat{x}$ for the input-layer variable-fixing objective
 $c \sum_j w_j x_j$ over $[0, 1]^n$, preserving nominal coordinates where $c w_j \notin \{-1, 1\}$.
 -/
+@[expose]
 noncomputable def greedyInputBoxMax {n : ℕ} (w : Fin n → SignType) (c : ℝ)
     (xbar : Fin n → ℝ) : Fin n → ℝ :=
   fun j ↦
@@ -348,50 +350,35 @@ theorem exists_l1_varFix_attains_floor {n q : ℕ} (hq : 0 < q) (w : Fin n → S
   obtain ⟨kbar, hkbar⟩ := Classical.axiomOfChoice ((mem_quantizedBox_iff_div hq).mp hxbar)
   let g : Fin n → ℕ := fun j ↦
     if c * ((w j : ℤ) : ℝ) = 1 then q - kbar j
-    else if c * ((w j : ℤ) : ℝ) = -1 then kbar j
-    else 0
+    else if c * ((w j : ℤ) : ℝ) = -1 then kbar j else 0
   have hgreedy_norm :
       lpNorm 1 (greedyInputBoxMax w c xbar - xbar) = ((∑ j, g j : ℕ) : ℝ) / (q : ℝ) := by
     rw [lpNorm_one_eq, Nat.cast_sum, Finset.sum_div]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
-    rw [Pi.sub_apply, greedyInputBoxMax_apply]
-    dsimp only [g]
+    rw [Pi.sub_apply, greedyInputBoxMax_apply]; dsimp only [g]
     have hk_le : kbar j ≤ q := (hkbar j).1
     split_ifs
-    · rw [(hkbar j).2]
-      have hdiff : 1 - (kbar j : ℝ) / (q : ℝ) = ((q - kbar j : ℕ) : ℝ) / (q : ℝ) := by
-        rw [Nat.cast_sub hk_le]
-        field_simp
-      rw [hdiff, abs_of_nonneg (by positivity)]
+    · rw [(hkbar j).2, show 1 - (kbar j : ℝ) / (q : ℝ) = ((q - kbar j : ℕ) : ℝ) / (q : ℝ) by
+        rw [Nat.cast_sub hk_le]; field_simp, abs_of_nonneg (by positivity)]
     · rw [(hkbar j).2, zero_sub, abs_neg, abs_div, Nat.abs_cast, abs_of_pos hqpos]
     · rw [sub_self, abs_zero, Nat.cast_zero, zero_div]
   let m : ℕ := Nat.floor ((q : ℝ) * ε)
   have hm_le_sum : m ≤ ∑ j, g j := by
-    have hqε_nonneg : 0 ≤ (q : ℝ) * ε := mul_nonneg hqpos.le hε
-    have hm_lt_real : (m : ℝ) < ((∑ j, g j : ℕ) : ℝ) := by
-      calc
-        (m : ℝ) ≤ (q : ℝ) * ε := Nat.floor_le hqε_nonneg
-        _ < (q : ℝ) * lpNorm 1 (greedyInputBoxMax w c xbar - xbar) :=
-          mul_lt_mul_of_pos_left hlt hqpos
-        _ = ((∑ j, g j : ℕ) : ℝ) := by rw [hgreedy_norm]; field_simp
+    have hm_lt_real : (m : ℝ) < ((∑ j, g j : ℕ) : ℝ) := calc
+      (m : ℝ) ≤ (q : ℝ) * ε := Nat.floor_le (mul_nonneg hqpos.le hε)
+      _ < (q : ℝ) * lpNorm 1 (greedyInputBoxMax w c xbar - xbar) := mul_lt_mul_of_pos_left hlt hqpos
+      _ = ((∑ j, g j : ℕ) : ℝ) := by rw [hgreedy_norm]; field_simp
     exact Nat.le_of_lt (Nat.cast_lt.mp hm_lt_real)
   obtain ⟨s, hs_le, hs_sum⟩ := exists_nat_steps_of_le_sum g m hm_le_sum
   let kStar : Fin n → ℕ := fun j ↦
     if c * ((w j : ℤ) : ℝ) = 1 then kbar j + s j
-    else if c * ((w j : ℤ) : ℝ) = -1 then kbar j - s j
-    else kbar j
+    else if c * ((w j : ℤ) : ℝ) = -1 then kbar j - s j else kbar j
   let xStar : Fin n → ℝ := fun j ↦ (kStar j : ℝ) / (q : ℝ)
-  have hxStar_mem : xStar ∈ quantizedBox n q := by
-    refine (mem_quantizedBox_iff_div hq).mpr fun j ↦ ⟨kStar j, ?_, rfl⟩
-    have hk_le : kbar j ≤ q := (hkbar j).1
-    have hsj := hs_le j
-    dsimp only [kStar, g] at hsj ⊢
-    split_ifs at hsj ⊢ <;> omega
-  have habs_coord : ∀ j, |xStar j - xbar j| = (s j : ℝ) / (q : ℝ) := by
-    intro j
-    have hsj := hs_le j
-    dsimp only [xStar, kStar, g] at hsj ⊢
-    split_ifs at hsj ⊢
+  have hxStar_mem : xStar ∈ quantizedBox n q := (mem_quantizedBox_iff_div hq).mpr fun j ↦
+    ⟨kStar j, (by have hk_le := (hkbar j).1; have hsj := hs_le j; dsimp only [kStar, g] at hsj ⊢
+                  split_ifs at hsj ⊢ <;> omega), rfl⟩
+  have habs_coord : ∀ j, |xStar j - xbar j| = (s j : ℝ) / (q : ℝ) := fun j ↦ by
+    have hsj := hs_le j; dsimp only [xStar, kStar, g] at hsj ⊢; split_ifs at hsj ⊢
     · rw [(hkbar j).2, Nat.cast_add, add_div, add_sub_cancel_left]
       exact abs_of_nonneg (by positivity)
     · rw [(hkbar j).2, Nat.cast_sub hsj, sub_div, sub_sub_cancel_left, abs_neg]
@@ -400,70 +387,42 @@ theorem exists_l1_varFix_attains_floor {n q : ℕ} (hq : 0 < q) (w : Fin n → S
       rw [(hkbar j).2, sub_self, abs_zero, hs0, Nat.cast_zero, zero_div]
   have hnorm_eq : lpNorm 1 (xStar - xbar) = (m : ℝ) / (q : ℝ) := by
     rw [lpNorm_one_eq]
-    calc
-      ∑ j, |xStar j - xbar j| = ∑ j, (s j : ℝ) / (q : ℝ) :=
-        Finset.sum_congr rfl fun j _ ↦ habs_coord j
-      _ = ((∑ j, s j : ℕ) : ℝ) / (q : ℝ) := by rw [Nat.cast_sum, Finset.sum_div]
-      _ = (m : ℝ) / (q : ℝ) := by rw [hs_sum]
+    simp only [Pi.sub_apply]
+    rw [Finset.sum_congr rfl fun j _ ↦ habs_coord j, ← Finset.sum_div, ← Nat.cast_sum, hs_sum]
   have hnorm_le : lpNorm 1 (xStar - xbar) ≤ ε := by
     rw [hnorm_eq]
-    have hqε_nonneg : 0 ≤ (q : ℝ) * ε := mul_nonneg hqpos.le hε
-    calc
-      (m : ℝ) / (q : ℝ) ≤ ((q : ℝ) * ε) / (q : ℝ) :=
-        div_le_div_of_nonneg_right (Nat.floor_le hqε_nonneg) hqpos.le
+    calc (m : ℝ) / (q : ℝ) ≤ ((q : ℝ) * ε) / (q : ℝ) :=
+          div_le_div_of_nonneg_right (Nat.floor_le (mul_nonneg hqpos.le hε)) hqpos.le
       _ = ε := by field_simp
-  have hw0 : ∀ j, w j = 0 → xStar j = xbar j := by
-    intro j hj
+  have hw0 : ∀ j, w j = 0 → xStar j = xbar j := fun j hj ↦ by
     have hcw0 : c * ((w j : ℤ) : ℝ) = 0 := by simp [hj]
-    dsimp only [xStar, kStar]
-    split_ifs
-    · linarith
-    · linarith
-    · exact (hkbar j).2.symm
-  have hpos : ∀ j, c * ((w j : ℤ) : ℝ) = 1 → xbar j ≤ xStar j := by
-    intro j hj
-    dsimp only [xStar, kStar]
-    split_ifs
-    rw [(hkbar j).2]
+    dsimp only [xStar, kStar]; split_ifs <;> [linarith; linarith; exact (hkbar j).2.symm]
+  have hpos : ∀ j, c * ((w j : ℤ) : ℝ) = 1 → xbar j ≤ xStar j := fun j hj ↦ by
+    dsimp only [xStar, kStar]; split_ifs; rw [(hkbar j).2]
     exact div_le_div_of_nonneg_right (Nat.cast_le.mpr (Nat.le_add_right _ _)) hqpos.le
-  have hneg : ∀ j, c * ((w j : ℤ) : ℝ) = -1 → xStar j ≤ xbar j := by
-    intro j hj
-    dsimp only [xStar, kStar]
-    split_ifs
+  have hneg : ∀ j, c * ((w j : ℤ) : ℝ) = -1 → xStar j ≤ xbar j := fun j hj ↦ by
+    dsimp only [xStar, kStar]; split_ifs
     · linarith
     · rw [(hkbar j).2]
       exact div_le_div_of_nonneg_right (Nat.cast_le.mpr (Nat.sub_le _ _)) hqpos.le
-  have hobj :
-      c * ∑ j, ((w j : ℤ) : ℝ) * xStar j =
-        (m : ℝ) / (q : ℝ) + c * ∑ j, ((w j : ℤ) : ℝ) * xbar j := by
-    have hdiff_sum :
-        ∑ j, c * ((w j : ℤ) : ℝ) * (xStar j - xbar j) = (m : ℝ) / (q : ℝ) := by
-      have hterm : ∀ j, c * ((w j : ℤ) : ℝ) * (xStar j - xbar j) = (s j : ℝ) / (q : ℝ) := by
-        intro j
-        have hsj := hs_le j
-        dsimp only [xStar, kStar, g] at hsj ⊢
-        split_ifs at hsj ⊢ with h1 hm1
-        · rw [(hkbar j).2, h1, one_mul, Nat.cast_add, add_div, add_sub_cancel_left]
-        · rw [(hkbar j).2, hm1, Nat.cast_sub hsj, sub_div, sub_sub_cancel_left]
-          ring
+  have hobj : c * ∑ j, ((w j : ℤ) : ℝ) * xStar j =
+      (m : ℝ) / (q : ℝ) + c * ∑ j, ((w j : ℤ) : ℝ) * xbar j := by
+    have hterm : ∀ j, c * ((w j : ℤ) : ℝ) * (xStar j - xbar j) = (s j : ℝ) / (q : ℝ) := fun j ↦ by
+      have hsj := hs_le j; dsimp only [xStar, kStar, g] at hsj ⊢; split_ifs at hsj ⊢ with h1 hm1
+      · rw [(hkbar j).2, h1, one_mul, Nat.cast_add, add_div, add_sub_cancel_left]
+      · rw [(hkbar j).2, hm1, Nat.cast_sub hsj, sub_div, sub_sub_cancel_left]; ring
+      · rcases cw_trichotomy w hc j with h | h | ⟨_, h0⟩
+        · exact False.elim (h1 h)
+        · exact False.elim (hm1 h)
         · have hs0 : s j = 0 := Nat.eq_zero_of_le_zero hsj
-          rcases cw_trichotomy w hc j with h | h | ⟨_, h0⟩
-          · exact False.elim (h1 h)
-          · exact False.elim (hm1 h)
-          · rw [h0, zero_mul, hs0, Nat.cast_zero, zero_div]
-      calc
-        ∑ j, c * ((w j : ℤ) : ℝ) * (xStar j - xbar j) = ∑ j, (s j : ℝ) / (q : ℝ) :=
-          Finset.sum_congr rfl fun j _ ↦ hterm j
-        _ = ((∑ j, s j : ℕ) : ℝ) / (q : ℝ) := by rw [Nat.cast_sum, Finset.sum_div]
-        _ = (m : ℝ) / (q : ℝ) := by rw [hs_sum]
-    calc
-      c * ∑ j, ((w j : ℤ) : ℝ) * xStar j =
-          ∑ j, c * ((w j : ℤ) : ℝ) * (xStar j - xbar j) +
-            c * ∑ j, ((w j : ℤ) : ℝ) * xbar j := by
-        rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-        refine Finset.sum_congr rfl fun j _ ↦ ?_
-        ring
-      _ = (m : ℝ) / (q : ℝ) + c * ∑ j, ((w j : ℤ) : ℝ) * xbar j := by rw [hdiff_sum]
+          rw [h0, zero_mul, hs0, Nat.cast_zero, zero_div]
+    have hdiff_sum : ∑ j, c * ((w j : ℤ) : ℝ) * (xStar j - xbar j) = (m : ℝ) / (q : ℝ) := by
+      rw [Finset.sum_congr rfl fun j _ ↦ hterm j, ← Finset.sum_div, ← Nat.cast_sum, hs_sum]
+    have hlin : c * ∑ j, ((w j : ℤ) : ℝ) * xStar j =
+        ∑ j, c * ((w j : ℤ) : ℝ) * (xStar j - xbar j) + c * ∑ j, ((w j : ℤ) : ℝ) * xbar j := by
+      rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+      exact Finset.sum_congr rfl fun j _ ↦ by ring
+    linarith
   exact ⟨xStar, hxStar_mem, hnorm_eq, hnorm_le, hw0, hpos, hneg, hobj⟩
 
 /-- Exact closed-form optimal value of the $\ell_1$ input-layer variable-fixing subproblem over
@@ -522,6 +481,7 @@ section LinftySubproblem
 
 /-- Unrounded $\ell_\infty$ input-layer coordinate formula using the radius `ε` directly without
 quantizing steps to `1 / q`. -/
+@[expose]
 noncomputable def linftyLiteralSol {n : ℕ} (w : Fin n → SignType) (c : ℝ) (xbar : Fin n → ℝ)
     (ε : ℝ) : Fin n → ℝ :=
   fun j ↦
@@ -549,6 +509,7 @@ lemma linftyLiteralSol_apply {n : ℕ} (w : Fin n → SignType) (c : ℝ) (xbar 
 
 /-- Repaired $\ell_\infty$ optimal solution using the quantized radius
 $\lfloor q\varepsilon \rfloor / q$ so that every coordinate lies in `quantizedBox n q`. -/
+@[expose]
 noncomputable def linftyOptSol {n : ℕ} (q : ℕ) (w : Fin n → SignType) (c : ℝ)
     (xbar : Fin n → ℝ) (ε : ℝ) : Fin n → ℝ :=
   linftyLiteralSol w c xbar ((Nat.floor ((q : ℝ) * ε) : ℝ) / (q : ℝ))
@@ -676,6 +637,7 @@ theorem BinarizedNetwork.sSup_linfty_varFix_eq {L q : ℕ} (net : BinarizedNetwo
 
 /-- Concrete 1-hidden-layer BNN witnessing the $\ell_\infty$ rounding discrepancy: hidden neuron `0`
 has weights `![1, 1]` and bias `0`. -/
+@[expose]
 def linftyCounterexampleNet : BinarizedNetwork 1 where
   width := ![2, 2, 2]
   weight
@@ -703,102 +665,71 @@ theorem linfty_literal_formula_infeasible_counterexample :
         linftyCounterexampleNet.evalLayer x (0 : Fin 1).succ
           ⟨0, by simp [linftyCounterexampleNet]⟩ = 0) := by
   intro w xbar c ε
-  have hxbar_mem : xbar ∈ quantizedBox 2 2 := by
-    refine (mem_quantizedBox_iff_div (by norm_num)).mpr fun j ↦ ?_
-    fin_cases j
-    · exact ⟨1, by decide, by dsimp [xbar]; norm_num⟩
-    · exact ⟨0, by decide, by dsimp [xbar]; norm_num⟩
+  have hxbar_mem : xbar ∈ quantizedBox 2 2 :=
+    (mem_quantizedBox_iff_div (by norm_num)).mpr fun j ↦ by
+      fin_cases j <;> [exact ⟨1, by decide, by dsimp [xbar]; norm_num⟩;
+        exact ⟨0, by decide, by dsimp [xbar]; norm_num⟩]
   have hcw0 : c * ((w 0 : ℤ) : ℝ) = 1 := by simp [c, w]
   have hcw1 : c * ((w 1 : ℤ) : ℝ) = 1 := by simp [c, w]
   have hlit0 : linftyLiteralSol w c xbar ε 0 = 3 / 4 := by
     rw [linftyLiteralSol_apply, ite_eq_left_of_eq_true _ _ (eq_true hcw0)]
-    dsimp [xbar, ε]
-    norm_num
+    dsimp [xbar, ε]; norm_num
   have hlit1 : linftyLiteralSol w c xbar ε 1 = 1 / 4 := by
     rw [linftyLiteralSol_apply, ite_eq_left_of_eq_true _ _ (eq_true hcw1)]
-    dsimp [xbar, ε]
-    norm_num
+    dsimp [xbar, ε]; norm_num
   have hlit_not_mem : linftyLiteralSol w c xbar ε ∉ quantizedBox 2 2 := by
     intro hmem
     obtain ⟨k, _, hk_eq⟩ := (mem_quantizedBox_iff_div (by norm_num)).mp hmem 0
-    rw [hlit0] at hk_eq
-    norm_num at hk_eq
-    have h32 : (3 : ℝ) = 2 * (k : ℝ) := by linarith
-    have hk_int : (3 : ℤ) = 2 * (k : ℤ) := by exact_mod_cast h32
+    rw [hlit0] at hk_eq; norm_num at hk_eq
+    have hk_int : (3 : ℤ) = 2 * (k : ℤ) := by exact_mod_cast (by linarith : (3 : ℝ) = 2 * (k : ℝ))
     omega
   have href : refThresholdInput 2 w 0 = 3 / 2 := by
     rw [refThresholdInput_def, Fin.sum_univ_two]
-    have hw_sum : ((w 0 : ℤ) : ℝ) + ((w 1 : ℤ) : ℝ) = 2 := by simp [w]; norm_num
-    rw [hw_sum]
-    norm_num
+    have : ((w 0 : ℤ) : ℝ) + ((w 1 : ℤ) : ℝ) = 2 := by simp [w]; norm_num
+    rw [this]; norm_num
   have hlit_obj : c * ∑ j, ((w j : ℤ) : ℝ) * linftyLiteralSol w c xbar ε j = 1 := by
-    rw [Fin.sum_univ_two, hlit0, hlit1]
-    dsimp only [c, w]
-    norm_num
-  have hfloor : Nat.floor (((2 : ℕ) : ℝ) * ε) = 0 := by
-    refine Nat.floor_eq_zero.mpr ?_
-    dsimp only [ε]
-    norm_num
+    rw [Fin.sum_univ_two, hlit0, hlit1]; dsimp only [c, w]; norm_num
+  have hfloor : Nat.floor (((2 : ℕ) : ℝ) * ε) = 0 :=
+    Nat.floor_eq_zero.mpr (by dsimp only [ε]; norm_num)
   have hopt_eq : linftyOptSol 2 w c xbar ε = xbar := by
     funext j
     rw [linftyOptSol_apply, hfloor, Nat.cast_zero, zero_div, linftyLiteralSol_apply]
-    fin_cases j
-    · dsimp [w, c, xbar]; norm_num
-    · dsimp [w, c, xbar]; norm_num
+    fin_cases j <;> dsimp [w, c, xbar] <;> norm_num
   have hopt_obj : c * ∑ j, ((w j : ℤ) : ℝ) * linftyOptSol 2 w c xbar ε j = 1 / 2 := by
     rw [hopt_eq, Fin.sum_univ_two]
     change (1 : ℝ) * (((w 0 : ℤ) : ℝ) * (![1 / 2, 0] : Fin 2 → ℝ) 0 +
       ((w 1 : ℤ) : ℝ) * (![1 / 2, 0] : Fin 2 → ℝ) 1) = 1 / 2
-    simp only [w]
-    norm_num
+    simp only [w]; norm_num
   have hlit_gt : c * refThresholdInput 2 w 0 / 2 <
       c * ∑ j, ((w j : ℤ) : ℝ) * linftyLiteralSol w c xbar ε j := by
-    rw [href, hlit_obj]
-    dsimp only [c]
-    norm_num
+    rw [href, hlit_obj]; dsimp only [c]; norm_num
   have hopt_le : c * ∑ j, ((w j : ℤ) : ℝ) * linftyOptSol 2 w c xbar ε j ≤
       c * refThresholdInput 2 w 0 / 2 := by
-    rw [href, hopt_obj]
-    dsimp only [c]
-    norm_num
+    rw [href, hopt_obj]; dsimp only [c]; norm_num
   have hfix : ∀ x ∈ linftyCounterexampleNet.perturbedInputs 2 ⊤ xbar ε,
       linftyCounterexampleNet.evalLayer x (0 : Fin 1).succ
         ⟨0, by simp [linftyCounterexampleNet]⟩ = 0 := by
     intro x hx
-    have hxmax :
-        c * ∑ j, ((w j : ℤ) : ℝ) * x j ≤
-          c * ∑ j, ((w j : ℤ) : ℝ) * linftyOptSol 2 w c xbar ε j :=
-      linftyOptSol_maximizes (by norm_num) w (Or.inr rfl) hxbar_mem hx.1 hx.2
     have hdot_le : 2 * ∑ j, ((w j : ℤ) : ℝ) * x j ≤ refThresholdInput 2 w 0 := by
-      have h1 : c * ∑ j, ((w j : ℤ) : ℝ) * x j ≤ c * refThresholdInput 2 w 0 / 2 :=
-        hxmax.trans hopt_le
-      dsimp only [c] at h1
-      linarith
-    have hq_coords : ∀ j, ∃ k : ℤ, (k : ℝ) = ((2 : ℕ) : ℝ) * x j := by
-      intro j
+      have h1 := (linftyOptSol_maximizes (by norm_num) w (Or.inr rfl) hxbar_mem hx.1 hx.2).trans
+        hopt_le
+      dsimp only [c] at h1; linarith
+    have hq_coords : ∀ j, ∃ k : ℤ, (k : ℝ) = ((2 : ℕ) : ℝ) * x j := fun j ↦ by
       obtain ⟨k, _, hxk⟩ := (mem_quantizedBox_iff_div (by norm_num)).mp hx.1 j
       exact ⟨(k : ℤ), by rw [hxk]; push_cast; field_simp⟩
     have hlt_aff : ∑ j, ((w j : ℤ) : ℝ) * (2 * x j - 1) + ((0 : ℤ) : ℝ) < 0 := by
-      have hle_sub :
-          2 * ∑ j, ((w j : ℤ) : ℝ) * x j ≤ refThresholdInput 2 w 0 - 1 / ((2 : ℕ) : ℝ) := by
-        rw [href] at hdot_le ⊢
-        have hsum_int : ∃ Y : ℤ, (Y : ℝ) = ((2 : ℕ) : ℝ) * ∑ j, ((w j : ℤ) : ℝ) * x j := by
-          choose y hy using hq_coords
-          refine ⟨∑ j, (w j : ℤ) * y j, ?_⟩
-          simp only [Int.cast_sum, Int.cast_mul, Finset.mul_sum]
-          refine Finset.sum_congr rfl fun j _ ↦ ?_
-          rw [hy j]
-          ring
-        obtain ⟨Y, hY⟩ := hsum_int
-        norm_num at hY hdot_le
-        have hY_int : Y ≤ 1 := by
-          have h2Y : (2 * Y : ℤ) ≤ 3 := by
-            exact_mod_cast (by linarith : (2 : ℝ) * (Y : ℝ) ≤ 3)
-          omega
-        have hY1 : (Y : ℝ) ≤ 1 := by exact_mod_cast hY_int
-        norm_num
-        linarith
-      exact (two_mul_dot_le_refThresholdInput_sub_iff (by norm_num) w 0 hq_coords).mp hle_sub
+      refine (two_mul_dot_le_refThresholdInput_sub_iff (by norm_num) w 0 hq_coords).mp ?_
+      rw [href] at hdot_le ⊢
+      choose y hy using hq_coords
+      have hY : ((∑ j, (w j : ℤ) * y j : ℤ) : ℝ) = ((2 : ℕ) : ℝ) * ∑ j, ((w j : ℤ) : ℝ) * x j := by
+        simp only [Int.cast_sum, Int.cast_mul, Finset.mul_sum]
+        exact Finset.sum_congr rfl fun j _ ↦ by rw [hy j]; ring
+      have h2Y : (2 * (∑ j, (w j : ℤ) * y j) : ℤ) ≤ 3 := by
+        have : (2 : ℝ) * ((∑ j, (w j : ℤ) * y j : ℤ) : ℝ) ≤ 3 := by
+          rw [hY]; norm_num at hdot_le ⊢; linarith
+        exact_mod_cast this
+      have hY1 : ((∑ j, (w j : ℤ) * y j : ℤ) : ℝ) ≤ 1 := by exact_mod_cast (by omega : _ ≤ (1 : ℤ))
+      norm_num at hY hY1 ⊢; linarith
     rw [BinarizedNetwork.evalLayer_succ]
     change binaryStep (linftyCounterexampleNet.layerAffine 0 x
       ⟨0, by simp [linftyCounterexampleNet]⟩) = 0
@@ -815,6 +746,7 @@ section L2Subproblem
 /-- Parameterized candidate vector $\hat{x}^0(z)$ for the $\ell_2$ input-layer subproblem,
 moving each coordinate by up to $z_j / q$ in the objective-improving direction clipped to $[0, 1]$.
 -/
+@[expose]
 noncomputable def l2DirSol {n : ℕ} (q : ℕ) (w : Fin n → SignType) (c : ℝ) (xbar : Fin n → ℝ)
     (z : Fin n → ℕ) : Fin n → ℝ :=
   fun j ↦
@@ -842,6 +774,7 @@ lemma l2DirSol_apply {n : ℕ} (q : ℕ) (w : Fin n → SignType) (c : ℝ) (xba
 
 /-- Active non-saturated coordinate set $N_0^S(z)$ where `l2DirSol` is at least $1 / q$ away
 from the box boundary in the improving direction. -/
+@[expose]
 noncomputable def l2UnsatSet {n : ℕ} (q : ℕ) (w : Fin n → SignType) (c : ℝ)
     (xbar : Fin n → ℝ) (z : Fin n → ℕ) : Finset (Fin n) :=
   let := Classical.propDecidable
@@ -1255,10 +1188,58 @@ theorem exists_balanced_l2_optimal {n q : ℕ} (hq : 0 < q) (w : Fin n → SignT
     fun j hj ↦ Nat.eq_zero_of_le_zero ((hz_cap j).trans_eq (l2Cap_eq_zero_of_w0 q w c kbar hj)),
     hz_norm, hz_max, Or.inr fun j₁ _ j₂ hj₂ ↦ hz_bal j₁ j₂ hj₂⟩
 
+private lemma twoStage_l2_card_mono {n q : ℕ} (hq : 0 < q) (w : Fin n → SignType) {c : ℝ}
+    (hc : c = -1 ∨ c = 1) {xbar : Fin n → ℝ} {kbar : Fin n → ℕ}
+    (hkbar : ∀ j, kbar j ≤ q ∧ xbar j = (kbar j : ℝ) / (q : ℝ)) (m : ℕ)
+    {S₁ S₂ : Finset (Fin n)} (hS₁ : S₁ ⊆ l2UnsatSet q w c xbar (fun _ ↦ m))
+    (hS₂ : S₂ ⊆ l2UnsatSet q w c xbar (fun _ ↦ m)) (hcard : S₁.card ≤ S₂.card) :
+    let z₁ := fun j ↦ if w j = 0 then 0 else if j ∈ S₁ then m + 1 else m
+    let z₂ := fun j ↦ if w j = 0 then 0 else if j ∈ S₂ then m + 1 else m
+    lpNorm 2 (l2DirSol q w c xbar z₁ - xbar) ≤ lpNorm 2 (l2DirSol q w c xbar z₂ - xbar) ∧
+      c * ∑ j, ((w j : ℤ) : ℝ) * l2DirSol q w c xbar z₁ j ≤
+        c * ∑ j, ((w j : ℤ) : ℝ) * l2DirSol q w c xbar z₂ j := by
+  have hqpos : (0 : ℝ) < (q : ℝ) := Nat.cast_pos.mpr hq
+  have hsum : ∀ (S : Finset (Fin n)), S ⊆ l2UnsatSet q w c xbar (fun _ ↦ m) →
+      ∑ j, min (if w j = 0 then 0 else if j ∈ S then m + 1 else m) (l2Cap q w c kbar j) =
+          ∑ j, min m (l2Cap q w c kbar j) + S.card ∧
+        ∑ j, min (if w j = 0 then 0 else if j ∈ S then m + 1 else m) (l2Cap q w c kbar j) ^ 2 =
+          ∑ j, min m (l2Cap q w c kbar j) ^ 2 + S.card * (2 * m + 1) := by
+    intro S hS
+    have hpt : ∀ j,
+        min (if w j = 0 then 0 else if j ∈ S then m + 1 else m) (l2Cap q w c kbar j) =
+          min m (l2Cap q w c kbar j) + (if j ∈ S then 1 else 0) ∧
+        min (if w j = 0 then 0 else if j ∈ S then m + 1 else m) (l2Cap q w c kbar j) ^ 2 =
+          min m (l2Cap q w c kbar j) ^ 2 + (if j ∈ S then 2 * m + 1 else 0) := by
+      intro j
+      by_cases hw0 : w j = 0
+      · have hjS : j ∉ S := fun h ↦ ((mem_l2UnsatSet_iff q w c xbar (fun _ ↦ m) j).mp (hS h)).1 hw0
+        simp [hw0, hjS, l2Cap_eq_zero_of_w0 q w c kbar hw0]
+      · by_cases hjS : j ∈ S
+        · have hmlt : m < l2Cap q w c kbar j :=
+            (l2DirSol_eq_min_cap hq w hc hkbar (fun _ ↦ m) j).2.2.mp (hS hjS)
+          simp only [hw0, ↓reduceIte, hjS,
+            min_eq_left (by omega : m + 1 ≤ l2Cap q w c kbar j), min_eq_left hmlt.le]
+          exact ⟨trivial, by ring⟩
+        · simp [hw0, hjS]
+    refine ⟨?_, ?_⟩
+    · simp_rw [fun j ↦ (hpt j).1, Finset.sum_add_distrib, Finset.sum_ite_mem, Finset.univ_inter,
+        Finset.sum_const, smul_eq_mul, mul_one]
+    · simp_rw [fun j ↦ (hpt j).2, Finset.sum_add_distrib, Finset.sum_ite_mem, Finset.univ_inter,
+        Finset.sum_const, smul_eq_mul]
+  rcases hsum S₁ hS₁ with ⟨h1_lin, h1_sq⟩
+  rcases hsum S₂ hS₂ with ⟨h2_lin, h2_sq⟩
+  refine ⟨?_, ?_⟩
+  · rw [lpNorm_two_le_lpNorm_two_iff]
+    simp only [Pi.sub_apply]
+    rw [l2DirSol_sum_sq_eq hq w hc hkbar _, l2DirSol_sum_sq_eq hq w hc hkbar _, h1_sq, h2_sq]
+    gcongr
+  · rw [l2DirSol_obj_eq hq w hc hkbar _, l2DirSol_obj_eq hq w hc hkbar _, h1_lin, h2_lin]
+    gcongr
+
 /-- Two-stage optimal characterization for the $\ell_2$ input-layer variable-fixing subproblem:
 first choose the largest uniform step `m ≤ q` keeping `l2DirSol ... (fun _ ↦ m)` within the
-$\ell_2$ ball of radius `ε`, and then increment coordinates in a subset
-`S ⊆ l2UnsatSet ... (fun _ ↦ m)` by `1`. -/
+$\ell_2$ ball of radius `ε`, and then increment coordinates in `l2UnsatSet ... (fun _ ↦ m)` by `1`;
+every maximal feasible subset `S' ⊆ l2UnsatSet ... (fun _ ↦ m)` achieves optimality. -/
 theorem exists_twoStage_l2_optimal {n q : ℕ} (hq : 0 < q) (w : Fin n → SignType) {c : ℝ}
     (hc : c = -1 ∨ c = 1) {xbar : Fin n → ℝ} (hxbar : xbar ∈ quantizedBox n q)
     {ε : ℝ} (hε : 0 ≤ ε) :
@@ -1269,11 +1250,53 @@ theorem exists_twoStage_l2_optimal {n q : ℕ} (hq : 0 < q) (w : Fin n → SignT
       let z := fun j ↦ if w j = 0 then 0 else if j ∈ S then m + 1 else m
       lpNorm 2 (l2DirSol q w c xbar z - xbar) ≤ ε ∧
       (∀ x ∈ quantizedBox n q, lpNorm 2 (x - xbar) ≤ ε →
-        c * ∑ j, ((w j : ℤ) : ℝ) * x j ≤ c * ∑ j, ((w j : ℤ) : ℝ) * l2DirSol q w c xbar z j) := by
+        c * ∑ j, ((w j : ℤ) : ℝ) * x j ≤ c * ∑ j, ((w j : ℤ) : ℝ) * l2DirSol q w c xbar z j) ∧
+      (∀ S' ⊆ l2UnsatSet q w c xbar (fun _ ↦ m),
+        lpNorm 2 (l2DirSol q w c xbar
+          (fun j ↦ if w j = 0 then 0 else if j ∈ S' then m + 1 else m) - xbar) ≤ ε →
+        (∀ j₀ ∈ l2UnsatSet q w c xbar (fun _ ↦ m), j₀ ∉ S' →
+          ε < lpNorm 2 (l2DirSol q w c xbar
+            (fun j ↦ if w j = 0 then 0 else if j ∈ insert j₀ S' then m + 1 else m) - xbar)) →
+        ∀ x ∈ quantizedBox n q, lpNorm 2 (x - xbar) ≤ ε →
+          c * ∑ j, ((w j : ℤ) : ℝ) * x j ≤
+            c * ∑ j, ((w j : ℤ) : ℝ) * l2DirSol q w c xbar
+              (fun j ↦ if w j = 0 then 0 else if j ∈ S' then m + 1 else m) j) := by
   classical
   have hqpos : (0 : ℝ) < (q : ℝ) := Nat.cast_pos.mpr hq
   obtain ⟨kbar, hkbar⟩ := Classical.axiomOfChoice ((mem_quantizedBox_iff_div hq).mp hxbar)
   obtain ⟨z, hz_cap, hz_norm, hz_max, hz_bal⟩ := exists_minSq_l2_optimal hq w hc hkbar hε
+  have hmax_of : ∀ m : ℕ, ∀ S ⊆ l2UnsatSet q w c xbar (fun _ ↦ m),
+      lpNorm 2 (l2DirSol q w c xbar
+        (fun j ↦ if w j = 0 then 0 else if j ∈ S then m + 1 else m) - xbar) ≤ ε →
+      (∀ x ∈ quantizedBox n q, lpNorm 2 (x - xbar) ≤ ε →
+        c * ∑ j, ((w j : ℤ) : ℝ) * x j ≤
+          c * ∑ j, ((w j : ℤ) : ℝ) * l2DirSol q w c xbar
+            (fun j ↦ if w j = 0 then 0 else if j ∈ S then m + 1 else m) j) →
+      ∀ S' ⊆ l2UnsatSet q w c xbar (fun _ ↦ m),
+        lpNorm 2 (l2DirSol q w c xbar
+          (fun j ↦ if w j = 0 then 0 else if j ∈ S' then m + 1 else m) - xbar) ≤ ε →
+        (∀ j₀ ∈ l2UnsatSet q w c xbar (fun _ ↦ m), j₀ ∉ S' →
+          ε < lpNorm 2 (l2DirSol q w c xbar
+            (fun j ↦ if w j = 0 then 0 else if j ∈ insert j₀ S' then m + 1 else m) - xbar)) →
+        ∀ x ∈ quantizedBox n q, lpNorm 2 (x - xbar) ≤ ε →
+          c * ∑ j, ((w j : ℤ) : ℝ) * x j ≤
+            c * ∑ j, ((w j : ℤ) : ℝ) * l2DirSol q w c xbar
+              (fun j ↦ if w j = 0 then 0 else if j ∈ S' then m + 1 else m) j := by
+    intro m S hS hSn hSm S' hS' _ hS'm x hx hxε
+    have hcard : S.card ≤ S'.card := by
+      by_contra hlt
+      have hdiff_ne : (l2UnsatSet q w c xbar (fun _ ↦ m) \ S').Nonempty := by
+        rw [← Finset.card_pos, Finset.card_sdiff, Finset.inter_eq_left.mpr hS']
+        have := Finset.card_le_card hS
+        omega
+      obtain ⟨j₀, hj₀⟩ := hdiff_ne
+      obtain ⟨hj₀U, hj₀S'⟩ := Finset.mem_sdiff.mp hj₀
+      have hcard_ins : (insert j₀ S').card ≤ S.card := by
+        rw [Finset.card_insert_of_notMem hj₀S']; omega
+      have hle_ins := (twoStage_l2_card_mono hq w hc hkbar m
+        (Finset.insert_subset_iff.mpr ⟨hj₀U, hS'⟩) hS hcard_ins).1
+      linarith [hS'm j₀ hj₀U hj₀S', hle_ins.trans hSn]
+    exact (hSm x hx hxε).trans (twoStage_l2_card_mono hq w hc hkbar m hS hS' hcard).2
   by_cases hU : (l2UnsatSet q w c xbar z).Nonempty
   · obtain ⟨jmin, hjmin_mem, hjmin_min⟩ :=
       Finset.exists_min_image (l2UnsatSet q w c xbar z) z hU
@@ -1282,111 +1305,117 @@ theorem exists_twoStage_l2_optimal {n q : ℕ} (hq : 0 < q) (w : Fin n → SignT
       (l2DirSol_eq_min_cap hq w hc hkbar z jmin).2.2.mp hjmin_mem
     have hm_le_q : m ≤ q := (hjmin_lt.trans_le (l2Cap_le_q w c (fun j ↦ (hkbar j).1) jmin)).le
     let S : Finset (Fin n) := Finset.univ.filter fun j ↦ w j ≠ 0 ∧ z j = m + 1
-    have hS_sub : S ⊆ l2UnsatSet q w c xbar (fun _ ↦ m) := by
-      intro j hj
+    have hS_sub : S ⊆ l2UnsatSet q w c xbar (fun _ ↦ m) := fun j hj ↦ by
       obtain ⟨_, hzj⟩ := (Finset.mem_filter.mp hj).2
-      have hmlt : m < l2Cap q w c kbar j := by have := hz_cap j; omega
-      exact (l2DirSol_eq_min_cap hq w hc hkbar (fun _ ↦ m) j).2.2.mpr hmlt
+      exact (l2DirSol_eq_min_cap hq w hc hkbar (fun _ ↦ m) j).2.2.mpr (by have := hz_cap j; omega)
     let z' : Fin n → ℕ := fun j ↦ if w j = 0 then 0 else if j ∈ S then m + 1 else m
     have hdir_eq : l2DirSol q w c xbar z' = l2DirSol q w c xbar z := by
       refine l2DirSol_eq_of_min_cap_eq hq w hkbar fun j ↦ ?_
       dsimp only [z']
       by_cases hw0 : w j = 0
-      · have hcap0 := l2Cap_eq_zero_of_w0 q w c kbar hw0
-        simp [hw0, hcap0]
+      · simp [hw0, l2Cap_eq_zero_of_w0 q w c kbar hw0]
       · simp only [hw0, ↓reduceIte]
         by_cases hjS : j ∈ S
-        · have hzj : z j = m + 1 := ((Finset.mem_filter.mp hjS).2).2
-          simp [hjS, hzj]
+        · simp [hjS, ((Finset.mem_filter.mp hjS).2).2]
         · have hle_m1 : z j ≤ m + 1 := hz_bal j jmin hjmin_mem
           have hne_m1 : z j ≠ m + 1 :=
             fun h ↦ hjS (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hw0, h⟩)
-          have hle_m : z j ≤ m := by omega
-          rcases eq_or_lt_of_le hle_m with hzeq | hzlt
+          rcases eq_or_lt_of_le (show z j ≤ m by omega) with hzeq | hzlt
           · simp [hjS, hzeq]
-          · have hj_not_U : j ∉ l2UnsatSet q w c xbar z :=
-              fun hjU ↦ Nat.not_lt.mpr (hjmin_min j hjU) hzlt
-            have hnot_lt_cap : ¬ z j < l2Cap q w c kbar j := by
-              rwa [← (l2DirSol_eq_min_cap hq w hc hkbar z j).2.2]
+          · have hnot_lt : ¬ z j < l2Cap q w c kbar j := by
+              rw [← (l2DirSol_eq_min_cap hq w hc hkbar z j).2.2]
+              exact fun hjU ↦ Nat.not_lt.mpr (hjmin_min j hjU) hzlt
             have hz_eq_cap : z j = l2Cap q w c kbar j :=
-              le_antisymm (hz_cap j) (Nat.le_of_not_lt hnot_lt_cap)
+              le_antisymm (hz_cap j) (Nat.le_of_not_lt hnot_lt)
             simp only [hjS, ↓reduceIte]
             rw [← hz_eq_cap, min_eq_right hzlt.le, min_self]
-    have hm_le_z_cap : ∀ j, min m (l2Cap q w c kbar j) ≤ min (z j) (l2Cap q w c kbar j) := by
-      intro j
+    have hm_feas : lpNorm 2 (l2DirSol q w c xbar (fun _ ↦ m) - xbar) ≤ ε := by
+      refine le_trans ?_ hz_norm
+      rw [lpNorm_two_le_lpNorm_two_iff]
+      simp only [Pi.sub_apply]
+      rw [l2DirSol_sum_sq_eq hq w hc hkbar _, l2DirSol_sum_sq_eq hq w hc hkbar z]
+      refine div_le_div_of_nonneg_right
+        (Nat.cast_le.mpr (Finset.sum_le_sum fun j _ ↦ Nat.pow_le_pow_left ?_ 2)) (by positivity)
       by_cases hjU : j ∈ l2UnsatSet q w c xbar z
       · exact min_le_min (hjmin_min j hjU) le_rfl
       · have hnot_lt : ¬ z j < l2Cap q w c kbar j := by
           rwa [← (l2DirSol_eq_min_cap hq w hc hkbar z j).2.2]
-        have hz_eq_cap : z j = l2Cap q w c kbar j :=
-          le_antisymm (hz_cap j) (Nat.le_of_not_lt hnot_lt)
-        rw [hz_eq_cap, min_self]
+        rw [le_antisymm (hz_cap j) (Nat.le_of_not_lt hnot_lt), min_self]
         exact min_le_right _ _
-    have hm_feas : lpNorm 2 (l2DirSol q w c xbar (fun _ ↦ m) - xbar) ≤ ε := by
-      have hle_z : lpNorm 2 (l2DirSol q w c xbar (fun _ ↦ m) - xbar) ≤
-          lpNorm 2 (l2DirSol q w c xbar z - xbar) := by
-        rw [lpNorm_two_le_lpNorm_two_iff]
-        simp only [Pi.sub_apply]
-        rw [l2DirSol_sum_sq_eq hq w hc hkbar _, l2DirSol_sum_sq_eq hq w hc hkbar z]
-        refine div_le_div_of_nonneg_right ?_ (by positivity)
-        norm_cast
-        exact Finset.sum_le_sum fun j _ ↦ Nat.pow_le_pow_left (hm_le_z_cap j) 2
-      exact hle_z.trans hz_norm
     have hm_max : ∀ m' ≤ q, lpNorm 2 (l2DirSol q w c xbar (fun _ ↦ m') - xbar) ≤ ε → m' ≤ m := by
       intro m' hm'_q hm'_feas
       by_contra hlt_m
-      have hm1_le_m' : m + 1 ≤ m' := by omega
       have hstrict :
           ∑ j, min (z j) (l2Cap q w c kbar j) < ∑ j, min m' (l2Cap q w c kbar j) := by
-        refine Finset.sum_lt_sum ?_ ?_
-        · intro j _
-          exact min_le_min ((hz_bal j jmin hjmin_mem).trans hm1_le_m') le_rfl
-        · refine ⟨jmin, Finset.mem_univ _, ?_⟩
-          have hjmin_le_cap : min (z jmin) (l2Cap q w c kbar jmin) = m :=
-            min_eq_left hjmin_lt.le
-          have hm'_min : m + 1 ≤ min m' (l2Cap q w c kbar jmin) := le_min hm1_le_m' hjmin_lt
-          omega
-      have hobj_lt :
-          c * ∑ j, ((w j : ℤ) : ℝ) * l2DirSol q w c xbar z j <
-            c * ∑ j, ((w j : ℤ) : ℝ) * l2DirSol q w c xbar (fun _ ↦ m') j := by
+        refine Finset.sum_lt_sum
+          (fun j _ ↦ min_le_min ((hz_bal j jmin hjmin_mem).trans (by omega)) le_rfl)
+          ⟨jmin, Finset.mem_univ _, ?_⟩
+        have := min_eq_left hjmin_lt.le
+        have : m + 1 ≤ min m' (l2Cap q w c kbar jmin) := le_min (by omega) hjmin_lt
+        omega
+      have hobj_lt : c * ∑ j, ((w j : ℤ) : ℝ) * l2DirSol q w c xbar z j <
+          c * ∑ j, ((w j : ℤ) : ℝ) * l2DirSol q w c xbar (fun _ ↦ m') j := by
         rw [l2DirSol_obj_eq hq w hc hkbar z, l2DirSol_obj_eq hq w hc hkbar (fun _ ↦ m')]
-        have hstrict_r :
-            ((∑ j, min (z j) (l2Cap q w c kbar j) : ℕ) : ℝ) / (q : ℝ) <
-              ((∑ j, min m' (l2Cap q w c kbar j) : ℕ) : ℝ) / (q : ℝ) :=
-          div_lt_div_of_pos_right (Nat.cast_lt.mpr hstrict) hqpos
-        linarith
-      have hm'_le := hz_max (l2DirSol q w c xbar (fun _ ↦ m'))
-        (l2DirSol_mem_quantizedBox hq w c hxbar _) hm'_feas
-      linarith
-    refine ⟨m, S, hS_sub, hm_le_q, hm_feas, hm_max, ?_, ?_⟩
-    · simpa only [z', hdir_eq] using hz_norm
-    · intro x hx hnorm
-      simpa only [z', hdir_eq] using hz_max x hx hnorm
+        gcongr
+      linarith [hz_max (l2DirSol q w c xbar (fun _ ↦ m'))
+        (l2DirSol_mem_quantizedBox hq w c hxbar _) hm'_feas]
+    have hS_norm : lpNorm 2 (l2DirSol q w c xbar z' - xbar) ≤ ε := by
+      simpa only [z', hdir_eq] using hz_norm
+    have hS_max : ∀ x ∈ quantizedBox n q, lpNorm 2 (x - xbar) ≤ ε →
+        c * ∑ j, ((w j : ℤ) : ℝ) * x j ≤ c * ∑ j, ((w j : ℤ) : ℝ) * l2DirSol q w c xbar z' j :=
+      fun x hx hnorm ↦ by simpa only [z', hdir_eq] using hz_max x hx hnorm
+    exact ⟨m, S, hS_sub, hm_le_q, hm_feas, hm_max, hS_norm, hS_max,
+      hmax_of m S hS_sub hS_norm hS_max⟩
   · rw [Finset.not_nonempty_iff_eq_empty] at hU
-    have hz_eq_cap : ∀ j, z j = l2Cap q w c kbar j := by
-      intro j
-      have hj_not : j ∉ l2UnsatSet q w c xbar z := by rw [hU]; exact Finset.notMem_empty j
+    have hz_eq_cap : ∀ j, z j = l2Cap q w c kbar j := fun j ↦ by
       have hnot_lt : ¬ z j < l2Cap q w c kbar j := by
-        rwa [← (l2DirSol_eq_min_cap hq w hc hkbar z j).2.2]
+        rw [← (l2DirSol_eq_min_cap hq w hc hkbar z j).2.2, hU]
+        exact Finset.notMem_empty j
       exact le_antisymm (hz_cap j) (Nat.le_of_not_lt hnot_lt)
-    have hdir_q : l2DirSol q w c xbar (fun _ ↦ q) = l2DirSol q w c xbar z := by
-      refine l2DirSol_eq_of_min_cap_eq hq w hkbar fun j ↦ ?_
-      rw [hz_eq_cap j, min_self, min_eq_right (l2Cap_le_q w c (fun j ↦ (hkbar j).1) j)]
+    have hdir_q : l2DirSol q w c xbar (fun _ ↦ q) = l2DirSol q w c xbar z :=
+      l2DirSol_eq_of_min_cap_eq hq w hkbar fun j ↦ by
+        rw [hz_eq_cap j, min_self, min_eq_right (l2Cap_le_q w c (fun j ↦ (hkbar j).1) j)]
     let zEmpty : Fin n → ℕ :=
       fun j ↦ if w j = 0 then 0 else if j ∈ (∅ : Finset (Fin n)) then q + 1 else q
-    have hdir_z' : l2DirSol q w c xbar zEmpty = l2DirSol q w c xbar z := by
-      refine l2DirSol_eq_of_min_cap_eq hq w hkbar fun j ↦ ?_
-      dsimp only [zEmpty]
-      by_cases hw0 : w j = 0
-      · have hcap0 := l2Cap_eq_zero_of_w0 q w c kbar hw0
-        simp [hw0, hcap0]
-      · simp only [hw0, ↓reduceIte, Finset.notMem_empty]
-        rw [hz_eq_cap j, min_self, min_eq_right (l2Cap_le_q w c (fun j ↦ (hkbar j).1) j)]
-    refine ⟨q, ∅, Finset.empty_subset _, le_rfl, ?_, fun m' hm' _ ↦ hm', ?_, ?_⟩
-    · simpa only [hdir_q] using hz_norm
-    · simpa only [zEmpty, hdir_z'] using hz_norm
-    · intro x hx hnorm
-      simpa only [zEmpty, hdir_z'] using hz_max x hx hnorm
+    have hdir_z' : l2DirSol q w c xbar zEmpty = l2DirSol q w c xbar z :=
+      l2DirSol_eq_of_min_cap_eq hq w hkbar fun j ↦ by
+        dsimp only [zEmpty]
+        by_cases hw0 : w j = 0
+        · simp [hw0, l2Cap_eq_zero_of_w0 q w c kbar hw0]
+        · simp only [hw0, ↓reduceIte, Finset.notMem_empty]
+          rw [hz_eq_cap j, min_self, min_eq_right (l2Cap_le_q w c (fun j ↦ (hkbar j).1) j)]
+    have hS_norm : lpNorm 2 (l2DirSol q w c xbar zEmpty - xbar) ≤ ε := by
+      simpa only [zEmpty, hdir_z'] using hz_norm
+    have hS_max : ∀ x ∈ quantizedBox n q, lpNorm 2 (x - xbar) ≤ ε →
+        c * ∑ j, ((w j : ℤ) : ℝ) * x j ≤
+          c * ∑ j, ((w j : ℤ) : ℝ) * l2DirSol q w c xbar zEmpty j :=
+      fun x hx hnorm ↦ by simpa only [zEmpty, hdir_z'] using hz_max x hx hnorm
+    exact ⟨q, ∅, Finset.empty_subset _, le_rfl, by simpa only [hdir_q] using hz_norm,
+      fun m' hm' _ ↦ hm', hS_norm, hS_max, hmax_of q ∅ (Finset.empty_subset _) hS_norm hS_max⟩
+
+/-- Every maximal greedy Stage-2 subset `S ⊆ l2UnsatSet q w c xbar (fun _ ↦ m)` (relative to the
+largest feasible uniform step `m ≤ q`) achieves the optimal objective value over
+`{x ∈ quantizedBox n q | lpNorm 2 (x - xbar) ≤ ε}`. -/
+theorem twoStage_l2_maximal_subset_optimal {n q : ℕ} (hq : 0 < q) (w : Fin n → SignType) {c : ℝ}
+    (hc : c = -1 ∨ c = 1) {xbar : Fin n → ℝ} (hxbar : xbar ∈ quantizedBox n q)
+    {ε : ℝ} (hε : 0 ≤ ε) {m : ℕ} (hm_le : m ≤ q)
+    (hm_feas : lpNorm 2 (l2DirSol q w c xbar (fun _ ↦ m) - xbar) ≤ ε)
+    (hm_max : ∀ m' ≤ q, lpNorm 2 (l2DirSol q w c xbar (fun _ ↦ m') - xbar) ≤ ε → m' ≤ m)
+    {S : Finset (Fin n)} (hS_sub : S ⊆ l2UnsatSet q w c xbar (fun _ ↦ m))
+    (hS_feas : lpNorm 2 (l2DirSol q w c xbar
+      (fun j ↦ if w j = 0 then 0 else if j ∈ S then m + 1 else m) - xbar) ≤ ε)
+    (hS_maximal : ∀ j₀ ∈ l2UnsatSet q w c xbar (fun _ ↦ m), j₀ ∉ S →
+      ε < lpNorm 2 (l2DirSol q w c xbar
+        (fun j ↦ if w j = 0 then 0 else if j ∈ insert j₀ S then m + 1 else m) - xbar)) :
+    ∀ x ∈ quantizedBox n q, lpNorm 2 (x - xbar) ≤ ε →
+      c * ∑ j, ((w j : ℤ) : ℝ) * x j ≤
+        c * ∑ j, ((w j : ℤ) : ℝ) *
+          l2DirSol q w c xbar (fun j ↦ if w j = 0 then 0 else if j ∈ S then m + 1 else m) j := by
+  obtain ⟨m₀, _, _, hm₀_le, hm₀_feas, hm₀_max, _, _, huniv⟩ :=
+    exists_twoStage_l2_optimal hq w hc hxbar hε
+  have hm_eq : m = m₀ := le_antisymm (hm₀_max m hm_le hm_feas) (hm_max m₀ hm₀_le hm₀_feas)
+  subst hm_eq
+  exact huniv S hS_sub hS_feas hS_maximal
 
 /-- `BinarizedNetwork` specialization of `exists_twoStage_l2_optimal` over
 `net.perturbedInputs q 2 xbar ε`. -/
@@ -1406,14 +1435,54 @@ theorem BinarizedNetwork.exists_twoStage_l2_optimal {L q : ℕ} (net : Binarized
       (∀ x ∈ net.perturbedInputs q 2 xbar ε,
         c * ∑ j, ((net.weight 0 i j : ℤ) : ℝ) * x j ≤
           c * ∑ j, ((net.weight 0 i j : ℤ) : ℝ) *
-            l2DirSol (n := net.width 0) q (net.weight 0 i) c xbar z j) := by
+            l2DirSol (n := net.width 0) q (net.weight 0 i) c xbar z j) ∧
+      (∀ S' ⊆ l2UnsatSet (n := net.width 0) q (net.weight 0 i) c xbar (fun _ ↦ m),
+        l2DirSol (n := net.width 0) q (net.weight 0 i) c xbar
+            (fun j ↦ if net.weight 0 i j = 0 then 0 else if j ∈ S' then m + 1 else m) ∈
+          net.perturbedInputs q 2 xbar ε →
+        (∀ j₀ ∈ l2UnsatSet (n := net.width 0) q (net.weight 0 i) c xbar (fun _ ↦ m), j₀ ∉ S' →
+          ε < lpNorm 2 (l2DirSol (n := net.width 0) q (net.weight 0 i) c xbar
+            (fun j ↦ if net.weight 0 i j = 0 then 0
+              else if j ∈ insert j₀ S' then m + 1 else m) - xbar)) →
+        ∀ x ∈ net.perturbedInputs q 2 xbar ε,
+          c * ∑ j, ((net.weight 0 i j : ℤ) : ℝ) * x j ≤
+            c * ∑ j, ((net.weight 0 i j : ℤ) : ℝ) *
+              l2DirSol (n := net.width 0) q (net.weight 0 i) c xbar
+                (fun j ↦ if net.weight 0 i j = 0 then 0 else if j ∈ S' then m + 1 else m) j) := by
   let w₀ : Fin (net.width 0) → SignType := net.weight 0 i
-  obtain ⟨m, S, hS_sub, hm_le, hm_feas, hm_max, hz_feas, hz_max⟩ :=
+  obtain ⟨m, S, hS_sub, hm_le, hm_feas, hm_max, hz_feas, hz_max, huniv⟩ :=
     _root_.Papers.arxiv_2510_01525.exists_twoStage_l2_optimal hq w₀ hc hxbar hε
-  refine ⟨m, S, hS_sub, hm_le, hm_feas, hm_max, ?_, ?_⟩
-  · exact ⟨l2DirSol_mem_quantizedBox hq w₀ c hxbar _, hz_feas⟩
-  · intro x hx
-    exact hz_max x hx.1 hx.2
+  refine ⟨m, S, hS_sub, hm_le, hm_feas, hm_max,
+    ⟨l2DirSol_mem_quantizedBox hq w₀ c hxbar _, hz_feas⟩, fun x hx ↦ hz_max x hx.1 hx.2, ?_⟩
+  intro S' hS'_sub hS'_mem hS'_max x hx
+  exact huniv S' hS'_sub hS'_mem.2 hS'_max x hx.1 hx.2
+
+/-- `BinarizedNetwork` specialization of `twoStage_l2_maximal_subset_optimal`. -/
+theorem BinarizedNetwork.twoStage_l2_maximal_subset_optimal {L q : ℕ}
+    (net : BinarizedNetwork (L + 1)) (hq : 0 < q)
+    (i : Fin (net.width (0 : Fin (L + 2)).succ)) {c : ℝ} (hc : c = -1 ∨ c = 1)
+    {xbar : Fin (net.width 0) → ℝ} (hxbar : xbar ∈ quantizedBox (net.width 0) q)
+    {ε : ℝ} (hε : 0 ≤ ε) {m : ℕ} (hm_le : m ≤ q)
+    (hm_feas : lpNorm 2
+      (l2DirSol (n := net.width 0) q (net.weight 0 i) c xbar (fun _ ↦ m) - xbar) ≤ ε)
+    (hm_max : ∀ m' ≤ q, lpNorm 2
+      (l2DirSol (n := net.width 0) q (net.weight 0 i) c xbar (fun _ ↦ m') - xbar) ≤ ε → m' ≤ m)
+    {S : Finset (Fin (net.width 0))}
+    (hS_sub : S ⊆ l2UnsatSet (n := net.width 0) q (net.weight 0 i) c xbar (fun _ ↦ m))
+    (hS_feas : lpNorm 2 (l2DirSol (n := net.width 0) q (net.weight 0 i) c xbar
+      (fun j ↦ if net.weight 0 i j = 0 then 0 else if j ∈ S then m + 1 else m) - xbar) ≤ ε)
+    (hS_maximal : ∀ j₀ ∈ l2UnsatSet (n := net.width 0) q (net.weight 0 i) c xbar (fun _ ↦ m),
+      j₀ ∉ S →
+      ε < lpNorm 2 (l2DirSol (n := net.width 0) q (net.weight 0 i) c xbar
+        (fun j ↦ if net.weight 0 i j = 0 then 0
+          else if j ∈ insert j₀ S then m + 1 else m) - xbar)) :
+    ∀ x ∈ net.perturbedInputs q 2 xbar ε,
+      c * ∑ j, ((net.weight 0 i j : ℤ) : ℝ) * x j ≤
+        c * ∑ j, ((net.weight 0 i j : ℤ) : ℝ) *
+          l2DirSol (n := net.width 0) q (net.weight 0 i) c xbar
+            (fun j ↦ if net.weight 0 i j = 0 then 0 else if j ∈ S then m + 1 else m) j :=
+  fun x hx ↦ _root_.Papers.arxiv_2510_01525.twoStage_l2_maximal_subset_optimal hq (net.weight 0 i)
+    hc hxbar hε hm_le hm_feas hm_max hS_sub hS_feas hS_maximal x hx.1 hx.2
 
 end L2Subproblem
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chetkar Jha, Mingyao Li, Ian Barnett,
    "Multiple Hypothesis Testing To Estimate The Number Of Communities in Stochastic Block
-   Models", arXiv:2507.15471 (v1), https://arxiv.org/abs/2507.15471. Original paper copyright
+   Models", arXiv:2507.15471 (v2), https://arxiv.org/abs/2507.15471. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -56,7 +56,7 @@ critical quantiles, and the sequential multiple testing (SMT) procedure.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2507.15471v1`):
+* `main.tex` (`arXiv:2507.15471v2`):
   `\label{prelim}`, Section 5 Eq. (15).
 -/
 

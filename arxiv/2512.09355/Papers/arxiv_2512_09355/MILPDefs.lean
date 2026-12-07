@@ -37,23 +37,23 @@ This module formalizes Definitions 1–4 and Lemmas 1–3 of Zhou, Wang, and Li
 ## Source correspondence
 
 From `main.tex` (`arXiv:2512.09355v1`):
-- Definition 1 (`\label{eq:def-milp}`, `main.tex:101-115`): `StandardMILP`,
+- Definition 1 (Equation (5), `main.tex:101-115`): `StandardMILP`,
   `StandardMILP.IsMILPFeasible`, `StandardMILP.milpOptVal`.
-- Definition 2 (`\label{eq:lp-relax}`, `main.tex:121-132`): `StandardMILP.lpRelax`,
+- Definition 2 (Equation (9), `main.tex:121-132`): `StandardMILP.lpRelax`,
   `StandardMILP.IsLPFeasible`, `StandardMILP.lpOptVal`.
-- Lemma 1 (`\label{lemma:relax}`, `main.tex:137-139`): `lemma_relax`.
-- Definition 3 (`\label{eq:up-round}`, `\label{eq:below-round}`, `main.tex:148-169`):
+- Lemma 1 (`main.tex:137-139`): `lemma_relax`.
+- Definition 3 (Equations (14) and (19), `main.tex:148-169`):
   `StandardMILP.upBranchLP`, `StandardMILP.downBranchLP`.
 - Lemma 2 (`main.tex:175-177`): `lemma_branching_milp_le`.
 - Lemma 3 (`main.tex:179-181`): `lemma_lp_le_branching`.
-- Definition 4 (`\label{eq:sb-score}`, `main.tex:200-214`):
+- Definition 4 (Equation (20), `main.tex:200-214`):
   `StandardMILP.HasFiniteStrongBranchingGains`, `StandardMILP.sbGainPlus`,
   `StandardMILP.sbGainMinus`, `StandardMILP.sbScore`, `sbWeightedMinMaxScore`, `sbProductScore`.
 
 ## Formalization notes
 
-None in Definitions 1–4 or Lemmas 1–3; notes and source repairs for `lemma:bridging`,
-`thm:sol`, and `thm:main` are documented in `Papers/arxiv_2512_09355/README.md`.
+None in Definitions 1–4 or Lemmas 1–3; notes for Lemma 4, Theorem 3, and Theorem 1 are
+documented in `README.md`.
 -/
 
 public section
@@ -624,7 +624,7 @@ lemma mem_lpFeasibleSet_downBranchLP_iff {m n : ℕ} (P : StandardMILP m n) (j :
 
 end StandardMILP
 
-/-- **Lemma 1** (`\label{lemma:relax}`, `main.tex:137-139`):
+/-- **Lemma 1** (`main.tex:137-139`):
 the optimal objective value of the LP relaxation is never greater than that of the MILP. -/
 theorem lemma_relax {m n : ℕ} (P : StandardMILP m n) :
     P.lpOptVal ≤ P.milpOptVal := by

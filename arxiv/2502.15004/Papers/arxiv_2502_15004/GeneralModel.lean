@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Getter, "Digital implementations of
-   deep feature extractors are intrinsically informative", arXiv:2502.15004 (v1),
+   deep feature extractors are intrinsically informative", arXiv:2502.15004 (v3),
    https://arxiv.org/abs/2502.15004, DOI: https://doi.org/10.1109/SampTA64769.2025.11133552.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ public import Mathlib.Topology.MetricSpace.Lipschitz
 
 This module formalizes Sections II.A and II.B of Max Getter,
 *"Digital implementations of deep feature extractors are intrinsically informative"*
-(`arXiv:2502.15004v1`):
+(`arXiv:2502.15004v3`):
 
 * `Path`: the layer-$\ell$ path space $\mathcal{P}^{(\ell)} = \mathcal{L}^{(1)} \times \cdots \times
   \mathcal{L}^{(\ell)}$ with empty path $\mathcal{P}^{(0)} = \{p_e\}$.
@@ -43,7 +43,7 @@ This module formalizes Sections II.A and II.B of Max Getter,
 * Telescoping tail bound and the layerwise extraction ratio $\iota_N$ (Eqs. (3)–(5)).
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal NNReal BigOperators
 open MeasureTheory
@@ -71,7 +71,7 @@ instance instUniquePathZero (ι : ℕ → Type v) : Unique (Path ι 0) where
 @[simp] theorem Path.default_zero (ι : ℕ → Type v) : (default : Path ι 0) = Path.nil := rfl
 
 /-- Equivalence between `Path ι 0` and `PUnit`. -/
-def pathZeroEquiv (ι : ℕ → Type v) : Path ι 0 ≃ PUnit.{1} where
+@[expose] def pathZeroEquiv (ι : ℕ → Type v) : Path ι 0 ≃ PUnit.{1} where
   toFun _ := PUnit.unit
   invFun _ := .nil
   left_inv p := by cases p; rfl
@@ -79,7 +79,7 @@ def pathZeroEquiv (ι : ℕ → Type v) : Path ι 0 ≃ PUnit.{1} where
 
 /-- Canonical equivalence $\mathcal{P}^{(\ell+1)} \simeq \mathcal{P}^{(\ell)} \times
 \mathcal{L}^{(\ell+1)}$. -/
-def pathSuccEquiv (ι : ℕ → Type v) (ℓ : ℕ) : Path ι (ℓ + 1) ≃ Path ι ℓ × ι ℓ where
+@[expose] def pathSuccEquiv (ι : ℕ → Type v) (ℓ : ℕ) : Path ι (ℓ + 1) ≃ Path ι ℓ × ι ℓ where
   toFun | .snoc q i => (q, i)
   invFun qi := .snoc qi.1 qi.2
   left_inv p := by cases p; rfl
@@ -148,7 +148,7 @@ theorem norm_σ_le (F : FeatureExtractor M μ ι) (ℓ : ℕ) (f : Lp ℂ 2 (μ 
 
 /-- Path propagation operator $U[p] : \mathcal{H}^{(0)} \to \mathcal{H}^{(\ell)}$ along a path
 $p \in \mathcal{P}^{(\ell)}$. -/
-def propagate (F : FeatureExtractor M μ ι) :
+@[expose] def propagate (F : FeatureExtractor M μ ι) :
     ∀ {ℓ : ℕ}, Path ι ℓ → Lp ℂ 2 (μ 0) → Lp ℂ 2 (μ ℓ)
   | 0, .nil, f => f
   | _ + 1, .snoc p i, f => F.σ _ (F.L _ i (F.propagate p f))
@@ -161,12 +161,14 @@ def propagate (F : FeatureExtractor M μ ι) :
     F.propagate (Path.snoc p i) f = F.σ ℓ (F.L ℓ i (F.propagate p f)) := rfl
 
 @[simp] theorem propagate_zero (F : FeatureExtractor M μ ι) :
-    ∀ {ℓ : ℕ} (p : Path ι ℓ), F.propagate p 0 = 0
-  | 0, .nil => rfl
-  | ℓ + 1, .snoc p i => by simp [propagate_snoc, F.propagate_zero p, F.map_zero_σ ℓ]
+    ∀ {ℓ : ℕ} (p : Path ι ℓ), F.propagate p 0 = 0 := by
+  intro ℓ p
+  induction p with
+  | nil => rfl
+  | snoc p i ih => simp [F.propagate_snoc, ih, F.map_zero_σ]
 
 /-- Path output operator $S[p] f := A^{(\ell)} U[p] f$ for $p \in \mathcal{P}^{(\ell)}$. -/
-def layerOutput (F : FeatureExtractor M μ ι) {ℓ : ℕ} (p : Path ι ℓ)
+@[expose] def layerOutput (F : FeatureExtractor M μ ι) {ℓ : ℕ} (p : Path ι ℓ)
     (f : Lp ℂ 2 (μ 0)) : Lp ℂ 2 (μ ℓ) := F.A ℓ (F.propagate p f)
 
 theorem layerOutput_def (F : FeatureExtractor M μ ι) {ℓ : ℕ} (p : Path ι ℓ)
@@ -176,7 +178,7 @@ theorem layerOutput_def (F : FeatureExtractor M μ ι) {ℓ : ℕ} (p : Path ι 
     F.layerOutput Path.nil f = F.A 0 f := rfl
 
 @[simp] theorem layerOutput_zero (F : FeatureExtractor M μ ι) {ℓ : ℕ} (p : Path ι ℓ) :
-    F.layerOutput p 0 = 0 := by simp [layerOutput]
+    F.layerOutput p 0 = 0 := by simp [F.layerOutput_def]
 
 /-- The set of all feature outputs $Sf := \{S[p]f : \ell \ge 0, p \in \mathcal{P}^{(\ell)}\}$. -/
 def featureOutputSet (F : FeatureExtractor M μ ι) (f : Lp ℂ 2 (μ 0)) :
@@ -185,23 +187,24 @@ def featureOutputSet (F : FeatureExtractor M μ ι) (f : Lp ℂ 2 (μ 0)) :
 
 /-- The internal energy at layer depth $N$:
 $W_N(f) := \sum_{p \in \mathcal{P}^{(N)}} \|U[p]f\|^2$. -/
-def layerEnergy (F : FeatureExtractor M μ ι) (N : ℕ) (f : Lp ℂ 2 (μ 0)) : ℝ :=
+@[expose] def layerEnergy (F : FeatureExtractor M μ ι) (N : ℕ) (f : Lp ℂ 2 (μ 0)) : ℝ :=
   ∑' p : Path ι N, ‖F.propagate p f‖ ^ 2
 
 theorem layerEnergy_def (F : FeatureExtractor M μ ι) (N : ℕ) (f : Lp ℂ 2 (μ 0)) :
     F.layerEnergy N f = ∑' p : Path ι N, ‖F.propagate p f‖ ^ 2 := rfl
 
 @[simp] theorem layerEnergy_zero_left (F : FeatureExtractor M μ ι) (f : Lp ℂ 2 (μ 0)) :
-    F.layerEnergy 0 f = ‖f‖ ^ 2 := by rw [layerEnergy, tsum_fintype]; simp
+    F.layerEnergy 0 f = ‖f‖ ^ 2 := by rw [F.layerEnergy_def, tsum_fintype]; simp
 
 @[simp] theorem layerEnergy_zero_right (F : FeatureExtractor M μ ι) (N : ℕ) :
-    F.layerEnergy N 0 = 0 := by simp [layerEnergy]
+    F.layerEnergy N 0 = 0 := by simp [F.layerEnergy_def]
 
 theorem layerEnergy_nonneg (F : FeatureExtractor M μ ι) (N : ℕ) (f : Lp ℂ 2 (μ 0)) :
-    0 ≤ F.layerEnergy N f := tsum_nonneg fun _ ↦ sq_nonneg _
+    0 ≤ F.layerEnergy N f := by
+  simpa [F.layerEnergy_def] using tsum_nonneg fun _ ↦ sq_nonneg _
 
 /-- The output energy extracted at layer depth $N$: $\sum_{p \in \mathcal{P}^{(N)}} \|S[p]f\|^2$. -/
-def outputLayerEnergy (F : FeatureExtractor M μ ι) (N : ℕ) (f : Lp ℂ 2 (μ 0)) : ℝ :=
+@[expose] def outputLayerEnergy (F : FeatureExtractor M μ ι) (N : ℕ) (f : Lp ℂ 2 (μ 0)) : ℝ :=
   ∑' p : Path ι N, ‖F.layerOutput p f‖ ^ 2
 
 theorem outputLayerEnergy_def (F : FeatureExtractor M μ ι) (N : ℕ) (f : Lp ℂ 2 (μ 0)) :
@@ -214,7 +217,8 @@ theorem outputLayerEnergy_def (F : FeatureExtractor M μ ι) (N : ℕ) (f : Lp �
     F.outputLayerEnergy N 0 = 0 := by simp [outputLayerEnergy]
 
 theorem outputLayerEnergy_nonneg (F : FeatureExtractor M μ ι) (N : ℕ) (f : Lp ℂ 2 (μ 0)) :
-    0 ≤ F.outputLayerEnergy N f := tsum_nonneg fun _ ↦ sq_nonneg _
+    0 ≤ F.outputLayerEnergy N f := by
+  simpa [F.outputLayerEnergy_def] using tsum_nonneg fun _ ↦ sq_nonneg _
 
 /-! ### Section II.B: Assumption II.1 (Frame-Analog Energy Conservation Condition) -/
 
@@ -222,7 +226,7 @@ theorem outputLayerEnergy_nonneg (F : FeatureExtractor M μ ι) (N : ℕ) (f : L
 For every $\ell \in \mathbb{N}_0$ and $h \in \mathcal{H}^{(\ell)}$, the family
 $\{\|L h\|^2\}_{L \in \mathcal{L}^{(\ell+1)}}$ is summable and
 $\|A^{(\ell)} h\|^2 + \sum_{L \in \mathcal{L}^{(\ell+1)}} \|L h\|^2 \le \|h\|^2$. -/
-def IsEnergyConserving (F : FeatureExtractor M μ ι) : Prop :=
+@[expose] def IsEnergyConserving (F : FeatureExtractor M μ ι) : Prop :=
   ∀ (ℓ : ℕ) (h : Lp ℂ 2 (μ ℓ)),
     Summable (fun i : ι ℓ ↦ ‖F.L ℓ i h‖ ^ 2) ∧
     ‖F.A ℓ h‖ ^ 2 + ∑' i : ι ℓ, ‖F.L ℓ i h‖ ^ 2 ≤ ‖h‖ ^ 2
@@ -231,13 +235,13 @@ theorem isEnergyConserving_def (F : FeatureExtractor M μ ι) :
     F.IsEnergyConserving ↔
       ∀ (ℓ : ℕ) (h : Lp ℂ 2 (μ ℓ)),
         Summable (fun i : ι ℓ ↦ ‖F.L ℓ i h‖ ^ 2) ∧
-        ‖F.A ℓ h‖ ^ 2 + ∑' i : ι ℓ, ‖F.L ℓ i h‖ ^ 2 ≤ ‖h‖ ^ 2 := Iff.rfl
+        ‖F.A ℓ h‖ ^ 2 + ∑' i : ι ℓ, ‖F.L ℓ i h‖ ^ 2 ≤ ‖h‖ ^ 2 := by rfl
 
 @[simp] theorem isEnergyConserving_iff (F : FeatureExtractor M μ ι) :
     F.IsEnergyConserving ↔
       ∀ (ℓ : ℕ) (h : Lp ℂ 2 (μ ℓ)),
         Summable (fun i : ι ℓ ↦ ‖F.L ℓ i h‖ ^ 2) ∧
-        ‖F.A ℓ h‖ ^ 2 + ∑' i : ι ℓ, ‖F.L ℓ i h‖ ^ 2 ≤ ‖h‖ ^ 2 := Iff.rfl
+        ‖F.A ℓ h‖ ^ 2 + ∑' i : ι ℓ, ‖F.L ℓ i h‖ ^ 2 ≤ ‖h‖ ^ 2 := by rfl
 
 /-- Under Assumption II.1, $\|A^{(\ell)} h\|^2 \le \|h\|^2$ for all $h \in \mathcal{H}^{(\ell)}$. -/
 theorem IsEnergyConserving.norm_A_sq_le {F : FeatureExtractor M μ ι}
@@ -327,7 +331,8 @@ theorem IsEnergyConserving.summable_norm_layerOutput_sq
 
 /-- In a finite-depth network where $\mathcal{P}^{(N)} = \emptyset$, $W_N(f) = 0$. -/
 theorem layerEnergy_eq_zero_of_isEmpty (F : FeatureExtractor M μ ι) (N : ℕ)
-    [IsEmpty (Path ι N)] (f : Lp ℂ 2 (μ 0)) : F.layerEnergy N f = 0 := by simp [layerEnergy]
+    [IsEmpty (Path ι N)] (f : Lp ℂ 2 (μ 0)) : F.layerEnergy N f = 0 := by
+  simp [F.layerEnergy_def]
 
 /-- In a finite-depth network where $\mathcal{P}^{(N)} = \emptyset$, the layer-$N$ output energy
 vanishes. -/
@@ -338,7 +343,7 @@ theorem outputLayerEnergy_eq_zero_of_isEmpty (F : FeatureExtractor M μ ι) (N :
 /-- A standard feedforward neural network $f^{(\ell)} = \sigma^{(\ell)}(W^{(\ell)} f^{(\ell-1)})$
 with single operator family $\mathcal{L}^{(\ell)} = \{W^{(\ell)}\}$ (indexed by `PUnit`) and
 output operators $A^{(\ell)}$ (Section II.B, line 170). -/
-def feedforward (W : ∀ ℓ : ℕ, Lp ℂ 2 (μ ℓ) →L[ℂ] Lp ℂ 2 (μ (ℓ + 1)))
+@[expose] def feedforward (W : ∀ ℓ : ℕ, Lp ℂ 2 (μ ℓ) →L[ℂ] Lp ℂ 2 (μ (ℓ + 1)))
     (σ : ∀ ℓ : ℕ, Lp ℂ 2 (μ (ℓ + 1)) → Lp ℂ 2 (μ (ℓ + 1)))
     (lipschitz_σ : ∀ ℓ : ℕ, LipschitzWith 1 (σ ℓ)) (map_zero_σ : ∀ ℓ : ℕ, σ ℓ 0 = 0)
     (A : ∀ ℓ : ℕ, Lp ℂ 2 (μ ℓ) →L[ℂ] Lp ℂ 2 (μ ℓ)) :
@@ -481,7 +486,8 @@ theorem memℓp_featureMap {F : FeatureExtractor M μ ι} (hF : F.IsEnergyConser
 /-- The total feature extraction map
 $S : \mathcal{H} \to \bigoplus_{\ell=0}^\infty \bigoplus_{p \in \mathcal{P}^{(\ell)}}
 \mathcal{H}^{(\ell)}$ valued in `lp (fun q ↦ Lp ℂ 2 (μ q.1)) 2` (Proposition II.2). -/
-def featureMap {F : FeatureExtractor M μ ι} (hF : F.IsEnergyConserving) (f : Lp ℂ 2 (μ 0)) :
+@[expose] def featureMap {F : FeatureExtractor M μ ι} (hF : F.IsEnergyConserving)
+    (f : Lp ℂ 2 (μ 0)) :
     lp (fun q : Σ ℓ : ℕ, Path ι ℓ ↦ Lp ℂ 2 (μ q.1)) 2 :=
   ⟨fun q ↦ F.layerOutput q.2 f, F.memℓp_featureMap hF f⟩
 
@@ -524,7 +530,7 @@ theorem norm_featureMap_le {F : FeatureExtractor M μ ι} (hF : F.IsEnergyConser
 /-- **Remark II.3** (lines 198–203): Lower frame condition at each layer $\ell \in \mathbb{N}_0$:
 $c^{(\ell+1)} \|h\|^2 \le \|A^{(\ell)} h\|^2 +
 \sum_{L \in \mathcal{L}^{(\ell+1)}} \|\sigma^{(\ell+1)} L h\|^2$. -/
-def HasLowerFrameBound (F : FeatureExtractor M μ ι) (c : ℕ → ℝ) : Prop :=
+@[expose] def HasLowerFrameBound (F : FeatureExtractor M μ ι) (c : ℕ → ℝ) : Prop :=
   ∀ (ℓ : ℕ) (h : Lp ℂ 2 (μ ℓ)),
     0 ≤ c ℓ ∧ c ℓ ≤ 1 ∧
     c ℓ * ‖h‖ ^ 2 ≤ ‖F.A ℓ h‖ ^ 2 + ∑' i : ι ℓ, ‖F.σ ℓ (F.L ℓ i h)‖ ^ 2
@@ -644,7 +650,7 @@ theorem tsum_outputLayerEnergy_from_le_layerEnergy
       linarith [outputLayerEnergy_add_layerEnergy_succ_le hF (N + K) f]
   linarith [F.layerEnergy_nonneg (N + K) f]
 
-/-- **Equation (3), part 1** (`\label{eq: Upper bound on W_{N+1}(f) by Assumption 1}`):
+/-- **Equation (3), part 1** (Section II.B):
 $W_{N+1}(f) = \sum_{p \in \mathcal{P}^{(N)}} \sum_{L \in \mathcal{L}^{(N+1)}}
 \|\sigma^{(N+1)} L U[p]f\|^2$. -/
 theorem layerEnergy_succ_eq_tsum
@@ -658,7 +664,7 @@ theorem layerEnergy_succ_eq_tsum
     (pathSuccEquiv ι N).symm.summable_iff.mpr (hF.summable_norm_propagate_sq (N + 1) f)
   simpa [Function.comp_def] using hprod.tsum_prod
 
-/-- **Equation (3), part 2** (`\label{eq: Upper bound on W_{N+1}(f) by Assumption 1}`):
+/-- **Equation (3), part 2** (Section II.B):
 $W_{N+1}(f) \le \sum_{p \in \mathcal{P}^{(N)}}
 (\|U[p]f\|^2 - \|A^{(N)} U[p]f\|^2)$. -/
 theorem layerEnergy_succ_le_tsum_sub
@@ -672,12 +678,13 @@ theorem layerEnergy_succ_le_tsum_sub
 
 /-- The combined range $\mathcal{R}^{(N)} := \bigcup_{p \in \mathcal{P}^{(N)}} \mathcal{R}(U[p])
 \subseteq \mathcal{H}^{(N)}$ of all depth-$N$ path propagation operators (Section II.B). -/
-def layerRange (F : FeatureExtractor M μ ι) (N : ℕ) : Set (Lp ℂ 2 (μ N)) :=
+@[expose] def layerRange (F : FeatureExtractor M μ ι) (N : ℕ) : Set (Lp ℂ 2 (μ N)) :=
   ⋃ p : Path ι N, Set.range (F.propagate p)
 
 theorem mem_layerRange_iff (F : FeatureExtractor M μ ι) (N : ℕ) (g : Lp ℂ 2 (μ N)) :
     g ∈ F.layerRange N ↔ ∃ (p : Path ι N) (h : Lp ℂ 2 (μ 0)), F.propagate p h = g := by
-  simp [layerRange, Set.mem_iUnion, Set.mem_range]
+  rw [show F.layerRange N = ⋃ p : Path ι N, Set.range (F.propagate p) from rfl]
+  simp [Set.mem_iUnion, Set.mem_range]
 
 theorem propagate_mem_layerRange (F : FeatureExtractor M μ ι) {N : ℕ} (p : Path ι N)
     (h : Lp ℂ 2 (μ 0)) : F.propagate p h ∈ F.layerRange N :=
@@ -685,7 +692,7 @@ theorem propagate_mem_layerRange (F : FeatureExtractor M μ ι) {N : ℕ} (p : P
 
 /-- The ray-normalized range $\{g / \|g\| : g \in \mathcal{R}^{(N)} \setminus \{0\}\}
 \subseteq \mathcal{H}^{(N)}$. -/
-def normalizedLayerRange (F : FeatureExtractor M μ ι) (N : ℕ) : Set (Lp ℂ 2 (μ N)) :=
+@[expose] def normalizedLayerRange (F : FeatureExtractor M μ ι) (N : ℕ) : Set (Lp ℂ 2 (μ N)) :=
   (fun g : Lp ℂ 2 (μ N) ↦ (‖g‖⁻¹ : ℂ) • g) '' (F.layerRange N \ {0})
 
 theorem normalizedLayerRange_def (F : FeatureExtractor M μ ι) (N : ℕ) :
@@ -693,7 +700,7 @@ theorem normalizedLayerRange_def (F : FeatureExtractor M μ ι) (N : ℕ) :
       (fun g : Lp ℂ 2 (μ N) ↦ (‖g‖⁻¹ : ℂ) • g) '' (F.layerRange N \ {0}) := rfl
 
 /-- The unit-sphere intersection $\{g \in \mathcal{R}^{(N)} : \|g\| = 1\}$. -/
-def unitLayerRange (F : FeatureExtractor M μ ι) (N : ℕ) : Set (Lp ℂ 2 (μ N)) :=
+@[expose] def unitLayerRange (F : FeatureExtractor M μ ι) (N : ℕ) : Set (Lp ℂ 2 (μ N)) :=
   {g ∈ F.layerRange N | ‖g‖ = 1}
 
 theorem unitLayerRange_def (F : FeatureExtractor M μ ι) (N : ℕ) :
@@ -734,7 +741,7 @@ theorem normalizedLayerRange_eq_unitLayerRange_of_coneInvariant
 /-- **Equation (4)**: The layer-$N$ output energy extraction ratio
 $\iota_N := \inf_{h \in \mathcal{H},\, p \in \mathcal{P}^{(N)} : U[p]h \ne 0}
 \|A^{(N)} U[p]h\|^2 / \|U[p]h\|^2$. -/
-def iotaRatio (F : FeatureExtractor M μ ι) (N : ℕ) : ℝ :=
+@[expose] def iotaRatio (F : FeatureExtractor M μ ι) (N : ℕ) : ℝ :=
   sInf ((fun g : Lp ℂ 2 (μ N) ↦ ‖F.A N g‖ ^ 2 / ‖g‖ ^ 2) '' (F.layerRange N \ {0}))
 
 /-- By homogeneity of $g \mapsto \|A^{(N)} g\|^2$, $\iota_N$ equals the infimum of

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Saad Kriouile, Mohamad Assaad, and Touraj Soleymani, "Semantics of Instability in Networked
-Control", arXiv:2501.13226 (v1), https://arxiv.org/abs/2501.13226. Original paper copyright (c)
+Control", arXiv:2501.13226 (v2), https://arxiv.org/abs/2501.13226. Original paper copyright (c)
 2025 Saad Kriouile, Mohamad Assaad, and Touraj Soleymani, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -15,7 +15,7 @@ public import Papers.arxiv_2501_13226.StationaryDistribution
 # Closed-Form Steady-State Objective (Table I) and Ergodic Convergence
 
 This module formalizes Section III.B.1 (Eqs. (3)–(6) and Eqs. (10)–(18)) and Table I (`F(n_1, n_2)`)
-of Kriouile, Assaad, and Soleymani (`arXiv:2501.13226v1`), together with ergodic convergence of
+of Kriouile, Assaad, and Soleymani (`arXiv:2501.13226v2`), together with ergodic convergence of
 `expectedFiniteAvgCost` and `longRunAvgCost` to `closedFormCost`:
 
 * Closed-form steady-state average AoSI (`steadyStateAoSI_eq`, Eqs. (11)–(13)).
@@ -39,7 +39,7 @@ of Kriouile, Assaad, and Soleymani (`arXiv:2501.13226v1`), together with ergodic
 
 ## Source correspondence
 
-`arXiv:2501.13226v1` (`main_appendix_conf.tex`), Section III.B.1 (Eqs. (3)–(6), Eqs. (10)–(18))
+`arXiv:2501.13226v2` (`main_appendix_conf.tex`), Section III.B.1 (Eqs. (3)–(6), Eqs. (10)–(18))
 and Table I (lines 417–503).
 
 ## Formalization notes
@@ -955,7 +955,7 @@ theorem tendsto_expectedFiniteAvgCost_multiThresholdPolicy {r₀ r₁ ρ p q : �
 
 /-- Coincidence of the infinite-horizon `longRunAvgCost` with Table I's closed-form objective
 `closedFormCost` for every initial AoSI state `s₀ : ℕ` and multi-threshold policy `(n₁, n₂)`
-with `n₁ ≤ n₂` (Eqs. (4)–(6), Table I, and Eq. (18) of `arXiv:2501.13226v1`). -/
+with `n₁ ≤ n₂` (Eqs. (4)–(6), Table I, and Eq. (18) of `arXiv:2501.13226v2`). -/
 theorem longRunAvgCost_multiThresholdPolicy {r₀ r₁ ρ p q : ℝ} (lam₁ lam₂ : ℝ)
     (hr₀ : 0 ≤ r₀) (hr₀₁ : r₀ ≤ 1) (hr₁ : 0 ≤ r₁) (hr₁lt : r₁ < 1)
     (hsum : 1 ≤ r₀ + r₁) (hρ₀ : 0 ≤ ρ) (hρ₁ : ρ ≤ 1)

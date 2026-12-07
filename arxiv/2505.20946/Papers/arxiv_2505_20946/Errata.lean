@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Caner Tanış, Yasin Asar, "Almost Unbiased
    Liu Type Estimator in Bell Regression Model: Theory, Simulation and Application",
-   arXiv:2505.20946, https://arxiv.org/abs/2505.20946v1. Original paper copyright (c) 2025 the
+   arXiv:2505.20946, https://arxiv.org/abs/2505.20946v2. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no

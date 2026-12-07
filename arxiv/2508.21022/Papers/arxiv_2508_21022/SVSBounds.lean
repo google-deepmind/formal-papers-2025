@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gil Goldshlager, Jiang Hu, Lin Lin, "A
    Sketch-and-Project Analysis of Subsampled Natural Gradient Algorithms", arXiv:2508.21022
-   (v1), https://arxiv.org/abs/2508.21022v1. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2508.21022v3. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -25,7 +25,7 @@ import TauCeti.RingTheory.MvPolynomial.Symmetric.Elementary
 This module formalizes the characterization of the sketch rate `sketchRate` under squared volume
 sampling (Lemma F.3), the Loewner comparison between `Jᵀ * J` and `(sngPrecond ...).pinv`, and
 the zero-regularization full-column-rank block-ratio and tail-sum
-sketch-rate lower bounds (Appendix B) for `arXiv:2508.21022v1` under standard Lean axioms.
+sketch-rate lower bounds (Appendix B) for `arXiv:2508.21022v3` under standard Lean axioms.
 
 ## Main declarations
 
@@ -42,14 +42,14 @@ sketch-rate lower bounds (Appendix B) for `arXiv:2508.21022v1` under standard Le
 
 ## Source correspondence
 
-- `arXiv:2508.21022v1`, Section 5 and Appendix E:
+- `arXiv:2508.21022v3`, Section 5 and Appendix E:
   `pinv_sngPrecond_svsPMF_eq_posSemidefRpow_mul_pinv_expectedProj`,
   `posSemidef_transpose_mul_self_sub_sketchRate_smul_pinv_sngPrecond`,
   `sketchRate_mul_matSeminormSq_pinv_sngPrecond_le`.
-- `arXiv:2508.21022v1`, Appendix B:
+- `arXiv:2508.21022v3`, Appendix B:
   `svsPartition_zero_pos_of_rank_eq`, `sketchRate_svsPMF_zero_ge_block_ratio`,
   `sketchRate_svsPMF_zero_ge_tail_sum`.
-- `arXiv:2508.21022v1`, Appendix F, Lemma F.3:
+- `arXiv:2508.21022v3`, Appendix F, Lemma F.3:
   `expectedProj_svsPMF_mulVec_eq_zero_iff`, `ker_expectedProj_svsPMF_eq`,
   `sketchRate_svsPMF_le_diag`, `le_sketchRate_svsPMF_of_le_diag`.
 -/

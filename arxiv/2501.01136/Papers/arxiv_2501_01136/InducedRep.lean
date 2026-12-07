@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikolaos Bousias, Stefanos Pertigkiozoglou,
    Kostas Daniilidis, George Pappas, "Symmetries-enhanced Multi-Agent Reinforcement Learning",
-   arXiv:2501.01136 (v1), https://arxiv.org/abs/2501.01136. Original paper copyright (c) 2025
+   arXiv:2501.01136 (v2), https://arxiv.org/abs/2501.01136. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import TauCeti.RepresentationTheory.Induction.Restriction
 
 This module formalizes subgroup restriction and induced representations from Appendix IV
 (`files/Appendix.tex:253`) of Nikolaos Bousias, Stefanos Pertigkiozoglou, Kostas Daniilidis, and
-George Pappas, *Symmetries-enhanced Multi-Agent Reinforcement Learning*, `arXiv:2501.01136v1`,
+George Pappas, *Symmetries-enhanced Multi-Agent Reinforcement Learning*, `arXiv:2501.01136v2`,
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`): restriction `Res_H^G`
 of algebraic and finite-dimensional representations, the canonical `H`-equivariant embedding
 `W ⟶ Res_H^G(Ind_H^G(W))`, the universal-property predicate `IsInducedFDRep`, existence and
@@ -41,7 +41,7 @@ uniqueness up to unique `G`-isomorphism (`isInducedFDRep_unique_iso`).
 
 ## Source correspondence
 
-Corresponds to `arXiv:2501.01136v1`, `files/Appendix.tex:253`:
+Corresponds to `arXiv:2501.01136v2`, `files/Appendix.tex:253`:
 * `files/Appendix.tex:253` (Restriction `Res_H^G` and induced representation `Ind_H^G`):
   `restrictRepresentation`, `inducedFDRepEmbedding`, `IsInducedFDRep`,
   `isInducedFDRep_indFDRep`, `indFDRep_universal_intertwining`, `isInducedFDRep_unique_iso`.

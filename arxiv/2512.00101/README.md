@@ -1,5 +1,7 @@
 # The Bottleneck Birthday Problem (`arXiv:2512.00101`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **The Bottleneck Birthday Problem** by Chijul B. Tripathy
 ([arXiv:2512.00101](https://arxiv.org/abs/2512.00101), `v2`), built over `Mathlib`, `TauCeti`,
 and `PaperLib` under the standard Lean axioms only (`0` `sorry` placeholders, `0` custom

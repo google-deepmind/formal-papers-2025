@@ -1,7 +1,9 @@
-# Computational Complexity of Finding Subgroups of a Given Order (`arXiv:2503.11238v1`)
+# Computational Complexity of Finding Subgroups of a Given Order (`arXiv:2503.11238v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of K. Lakshmanan, *Computational Complexity of Finding Subgroups of a Given
-Order* (`arXiv:2503.11238v1`), verified under standard Lean axioms (`propext`, `Classical.choice`,
+Order* (`arXiv:2503.11238v2`), verified under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 > **Scope note (Refuted Proposition 4.1):** All sound definitions, algorithms, lemmas, theorems,
@@ -13,20 +15,20 @@ Order* (`arXiv:2503.11238v1`), verified under standard Lean axioms (`propext`, `
 > `Papers.arxiv_2503_11238.refutation_prop_4_1_subquadratic_subgroup_query_complexity` (showing
 > $n(\lfloor \log_2 n \rfloor + 1) = O(n \log n) = o(n^2)$ queries suffice to reconstruct the
 > entire Cayley table and decide/construct a subgroup of any order $m$ for every finite group,
-> abelian or non-abelian). See [Refuted Key Results](#refuted-key-results) and `## Formalization Notes`.
+> abelian or non-abelian). See `## Formalization Notes`.
 
 ## Formalization Notes
 
 The notes below record statement discrepancies identified during the Lean 4 formalization of
 K. Lakshmanan, *Computational Complexity of Finding Subgroups of a Given Order*
-(`arXiv:2503.11238v1`), together with their formal counterexamples, refutations, and repaired
+(`arXiv:2503.11238v2`), together with their formal counterexamples, refutations, and repaired
 statements verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 
 ### 1. Section 3.3, Lemma 3.2 (`recnew.tex:200-214`)
 
-- **Source location (`arXiv:2503.11238v1`)**: Section 3.3, Lemma 3.2,
+- **Source location (`arXiv:2503.11238v2`)**: Section 3.3, Lemma 3.2,
   `recnew.tex:200-214`.
 - **Source statement and proof step**: For $G_m = \bigoplus_{p \mid m} G_p$, Lemma 3.2 states that
   if $a_1, \dots, a_i$ are the elements retained by Algorithm 1, then
@@ -73,7 +75,7 @@ statements verified under standard Lean axioms (`propext`, `Classical.choice`, `
 
 ### 2. Section 3.4, Equations (232)--(238) (`recnew.tex:226-238`)
 
-- **Source location (`arXiv:2503.11238v1`)**: Section 3.4,
+- **Source location (`arXiv:2503.11238v2`)**: Section 3.4,
   `recnew.tex:226-238`.
 - **Source statement**: For $G_m \cong \bigoplus_{j=1}^r \mathbb{Z}_{k_j}$ with cyclic generators
   $a_j$ of order $k_j$ and divisors $m_j \mid k_j$ satisfying
@@ -108,7 +110,7 @@ statements verified under standard Lean axioms (`propext`, `Classical.choice`, `
 
 ### 3. Section 4, Proposition 4.1 (`recnew.tex:264-270`) — Formally Refuted
 
-- **Source location (`arXiv:2503.11238v1`)**: Section 4, Proposition 4.1,
+- **Source location (`arXiv:2503.11238v2`)**: Section 4, Proposition 4.1,
   `recnew.tex:264-270`.
 - **Source statement and proof**: *"Let $G$ be a finite group of order $n$ given by its Cayley
   table. Any algorithm that determines or constructs a subgroup of $G$ must take $\Omega(n^2)$ time
@@ -167,35 +169,10 @@ statements verified under standard Lean axioms (`propext`, `Classical.choice`, `
 - **Title**: *Computational Complexity of Finding Subgroups of a Given Order*
 - **Author(s)**: K. Lakshmanan
 - **Copyright**: Copyright © 2026 K. Lakshmanan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.11238 (`arXiv:2503.11238v1`); arXiv cs.CC (2026)
+- **Source**: https://arxiv.org/abs/2503.11238 (`arXiv:2503.11238v2`); arXiv cs.CC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Proposition 4.1 (`recnew.tex:264-270`, `arXiv:2503.11238v1`)** —
-  formally refuted under standard Lean axioms by
-  `Papers.arxiv_2503_11238.refutation_prop_4_1_subquadratic_subgroup_query_complexity`
-  (standing-hypothesis non-vacuity witness:
-  `Papers.arxiv_2503_11238.nonvacuity_prop_4_1_standing_hypotheses`; $0$-query $m = n$ witness:
-  `Papers.arxiv_2503_11238.counterexample_prop_4_1_promised_group_zero_queries`; see
-  `Papers/arxiv_2503_11238/QueryLowerBound.lean` and `## Formalization Notes`, Section
-  3). For every $c > 0$ there exists $N_0 \in \mathbb{N}$ such that for every finite nonempty
-  carrier $V$ of cardinality $n \ge N_0$ and every $m \in \mathbb{N}$, a single group-independent
-  deterministic decision tree `subgroupOfOrderTree V m` makes at most
-  $n(\lfloor \log_2 n \rfloor + 1) < c n^2$ queries on *every* table $T : V \times V \to V$,
-  reconstructs the full Cayley table (`reconstructGroupTableTree_eval`), and both decides existence
-  of and constructs a subgroup of order $m$ for every finite group structure on $V$ (abelian or
-  non-abelian; and always returns `some H` for every finite abelian group whenever $m \mid n$).
-  By contrast, for *unpromised* arbitrary multiplication tables $T : V \times V \to V$ not assumed
-  to satisfy the group axioms, certifying or deciding closure of a proper subset $H \subsetneq V$
-  does require inspecting all $|H|^2$ entries of $H \times H$
-  (`card_sq_le_cost_of_decides_mulClosed`, `card_sq_le_cost_of_constructs_mulClosed`).
-  Downstream results not formalized (depend on refuted Proposition 4.1): None (no numbered
-  theorems, propositions, lemmas, or corollaries depend on Proposition 4.1; the asymptotic
-  optimality remark on `recnew.tex:272` and the optimality prose in Section 5 Conclusion
-  (`recnew.tex:282-286`) depend on Proposition 4.1 and are not formalized as theorems).
 
 ## Mathematical Scope
 
@@ -267,7 +244,7 @@ Under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), this f
 
 ## Section-to-Module Mapping
 
-| Paper Section (`arXiv:2503.11238v1`) | Lean Module | Key Declarations |
+| Paper Section (`arXiv:2503.11238v2`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
 | Section 1.2 (Basic Results: Lagrange, Theorem 1.1, Proposition 1.1) | `Papers/arxiv_2503_11238/PrimaryDecomposition.lean` | `card_eq_index_mul_card`, `card_subgroup_dvd_card`, `exists_subgroup_card_eq_of_dvd_order`, `orderOf_pow_of_dvd_orderOf`, `orderOf_pow_div_of_dvd_orderOf`, `card_zpowers_pow_div_of_dvd_orderOf` |
 | Section 3.1 (Theorem 3.1 Primary Decomposition, Corollary 3.1) | `Papers/arxiv_2503_11238/PrimaryDecomposition.lean` | `card_primaryComponent`, `sylow_eq_primaryComponent`, `primaryDecomposition`, `existsUnique_primaryComponent_prod`, `mPrimarySubgroup`, `mem_mPrimarySubgroup_iff`, `le_mPrimarySubgroup_of_card_eq`, `card_mPrimarySubgroup`, `dvd_card_mPrimarySubgroup`, `mPrimaryProjection` |

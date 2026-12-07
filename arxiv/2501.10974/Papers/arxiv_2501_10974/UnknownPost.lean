@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu-Han Huang, Venugopal V. Veeravalli,
    "Sequential Change Detection for Learning in Piecewise Stationary Bandit Environments",
-   arXiv:2501.10974 (v1), https://arxiv.org/abs/2501.10974v1. Original paper copyright (c) 2025
+   arXiv:2501.10974 (v3), https://arxiv.org/abs/2501.10974v3. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Papers.arxiv_2501_10974.LikelihoodAlgebra
 
 This module proves Theorem 1 of Yu-Han Huang and Venugopal V.
 Veeravalli, *Sequential Change Detection for Learning in Piecewise Stationary Bandit
-Environments* (`arXiv:2501.10974v1`), together with the resulting finite-horizon QCD
+Environments* (`arXiv:2501.10974v3`), together with the resulting finite-horizon QCD
 feasibility, high-probability latency upper bounds (`\eqref{eq:latency}`), and Property 1
 logarithmic order-optimality under standard Lean axioms.
 
@@ -41,7 +41,7 @@ logarithmic order-optimality under standard Lean axioms.
 
 ## Source correspondence
 
-From `arxiv.tex` (`arXiv:2501.10974v1`):
+From `arxiv.tex` (`arXiv:2501.10974v3`):
 
 - Section 3: Theorem 1 (`\label{thm:unknown-post}`,
   `\eqref{eq:latency-unknown-post}`, `thm_unknown_post`, `qcdLatency_glrUnknownPost_le`,

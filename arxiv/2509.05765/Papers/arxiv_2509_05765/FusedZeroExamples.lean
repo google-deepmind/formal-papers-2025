@@ -9,6 +9,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 public import Papers.arxiv_2509_05765.FusedZeroUniformBound
 
 import PaperLib.Optimization.VariationalAnalysis.ClarkeJacobian

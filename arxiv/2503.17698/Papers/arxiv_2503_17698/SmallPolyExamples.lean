@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from: Kai
    Liang, "Solving Tiling Enumeration Problems by Tensor Network Contractions", arXiv:2503.17698
-   (v1), https://arxiv.org/abs/2503.17698. Original paper copyright (c) 2026 the author(s),
+   (v4), https://arxiv.org/abs/2503.17698. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,7 +17,7 @@ import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 /-!
 # Section 4.2 Small Polyomino Wang Decompositions, 31 Subsets, and Erratum 5
 
-Formalizes Subsection 4.2 (lines 1253–1450) of `arXiv:2503.17698v1` (`TilEnumbyTNC_prepv1.tex`)
+Formalizes Subsection 4.2 (lines 1253–1450) of `arXiv:2503.17698v4` (`TilEnumbyTNC_prepv1.tex`)
 under standard Lean axioms:
 1. Directed-flow tree conservation (`P.card ∈ {2, 3}`), size-`≤ 3` connectivity, normalized 2-
    and 3-omino completeness, and verified region counter `countRegion`.
@@ -34,7 +34,7 @@ under standard Lean axioms:
 
 ## Source correspondence & errata
 
-* `TilEnumbyTNC_prepv1.tex` (`arXiv:2503.17698v1`, Subsec. 4.2);
+* `TilEnumbyTNC_prepv1.tex` (`arXiv:2503.17698v4`, Subsec. 4.2);
   Erratum 5 refutes lines 1391–1402 via `i2l3MergedTiles_tetZ_tiling`.
 -/
 

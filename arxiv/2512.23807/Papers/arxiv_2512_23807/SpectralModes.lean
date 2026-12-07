@@ -3,7 +3,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Marco Zank, "A note on the space-time
 variational formulation for the wave equation with source term in $L^2(Q)$", arXiv:2512.23807
-(arXiv:2512.23807v1), https://arxiv.org/abs/2512.23807. Original paper copyright (c) 2026 Marco
+(arXiv:2512.23807v2), https://arxiv.org/abs/2512.23807. Original paper copyright (c) 2026 Marco
 Zank, licensed under Creative Commons Attribution 4.0 International (CC BY 4.0,
 https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -25,7 +25,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.Primitive
 # Temporal Harmonic-Oscillator Calculus, Resonant Modes, and Zank Fourier Modes
 
 This module develops the one-dimensional temporal ODE, weak-derivative, energy, and Weyl series
-calculus underlying the Fourier-mode analysis of the scalar wave equation in `arXiv:2512.23807v1`:
+calculus underlying the Fourier-mode analysis of the scalar wave equation in `arXiv:2512.23807v2`:
 
 1. **Duhamel harmonic-oscillator modes (`duhamelMode`, `duhamelDeriv`)**: trigonometric-primitive
    representation of $\omega^{-1} \int_0^t \sin(\omega(t - s)) f(s) \, \mathrm{d}s$, continuity on
@@ -84,7 +84,7 @@ calculus underlying the Fourier-mode analysis of the scalar wave equation in `ar
 
 ## Source correspondence
 
-Corresponds to `zank.tex` (`arXiv:2512.23807v1`):
+Corresponds to `zank.tex` (`arXiv:2512.23807v2`):
 * Section 1, equations `zank:einf:VFH1`–`zank:einf:stab` (lines 64–74): `duhamelMode`,
   `duhamelDeriv`, `hasWeakLineDerivOn_duhamelMode`, `hasWeakLineDerivOn_duhamelDeriv`,
   `duhamelDeriv_sq_add_mul_duhamelMode_sq_le`,

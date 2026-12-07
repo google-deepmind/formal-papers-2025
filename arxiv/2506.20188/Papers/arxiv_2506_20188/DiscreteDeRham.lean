@@ -63,7 +63,7 @@ finite elements on `tetrahedronCell` under standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_20188
 
@@ -83,7 +83,7 @@ abbrev Poly3 : Type := MvPolynomial (Fin 3) ℝ
 abbrev PolyVec3 : Type := Fin 3 → MvPolynomial (Fin 3) ℝ
 
 /-- Polynomial gradient `∇ : Poly3 →ₗ[ℝ] PolyVec3`. -/
-noncomputable def polyGrad3 : Poly3 →ₗ[ℝ] PolyVec3 where
+@[expose] noncomputable def polyGrad3 : Poly3 →ₗ[ℝ] PolyVec3 where
   toFun p i := MvPolynomial.pderiv i p
   map_add' p q := by funext i; simp
   map_smul' c p := by funext i; simp
@@ -94,7 +94,7 @@ theorem polyGrad3_def (p : Poly3) : polyGrad3 p = fun i ↦ MvPolynomial.pderiv 
     polyGrad3 p i = MvPolynomial.pderiv i p := rfl
 
 /-- Polynomial curl `∇× : PolyVec3 →ₗ[ℝ] PolyVec3`. -/
-noncomputable def polyCurl3 : PolyVec3 →ₗ[ℝ] PolyVec3 where
+@[expose] noncomputable def polyCurl3 : PolyVec3 →ₗ[ℝ] PolyVec3 where
   toFun v :=
     ![MvPolynomial.pderiv 1 (v 2) - MvPolynomial.pderiv 2 (v 1),
       MvPolynomial.pderiv 2 (v 0) - MvPolynomial.pderiv 0 (v 2),
@@ -137,7 +137,7 @@ theorem polyDiv_polyCurl3 (v : PolyVec3) : polyDiv (polyCurl3 v) = 0 := by
   ring
 
 /-- Koszul cross-product contraction `v ↦ X × v` on 3D polynomial vector fields. -/
-noncomputable def koszulCross3 : PolyVec3 →ₗ[ℝ] PolyVec3 where
+@[expose] noncomputable def koszulCross3 : PolyVec3 →ₗ[ℝ] PolyVec3 where
   toFun v :=
     ![MvPolynomial.X 1 * v 2 - MvPolynomial.X 2 * v 1,
       MvPolynomial.X 2 * v 0 - MvPolynomial.X 0 * v 2,
@@ -180,14 +180,14 @@ end PolynomialOperators
 section PolynomialDeRhamComplex
 
 /-- Degree-`k` scalar Lagrange polynomial space `P_k(ℝ³)`. -/
-noncomputable def lagrange3DPolySpace (k : ℕ) : Submodule ℝ Poly3 :=
+@[expose] noncomputable def lagrange3DPolySpace (k : ℕ) : Submodule ℝ Poly3 :=
   MvPolynomial.restrictTotalDegree (Fin 3) ℝ k
 
 theorem lagrange3DPolySpace_def (k : ℕ) :
     lagrange3DPolySpace k = MvPolynomial.restrictTotalDegree (Fin 3) ℝ k := rfl
 
 /-- Degree-`k` first-kind Nédélec polynomial space `N_1^k = BDM_{k-1} + (H_{k-1})³ × X`. -/
-noncomputable def nedelec13DPolySpace (k : ℕ) : Submodule ℝ PolyVec3 :=
+@[expose] noncomputable def nedelec13DPolySpace (k : ℕ) : Submodule ℝ PolyVec3 :=
   localBDMSpace 3 (k - 1) ⊔
     (Submodule.pi Set.univ fun _ ↦ MvPolynomial.homogeneousSubmodule (Fin 3) ℝ (k - 1)).map
       koszulCross3
@@ -199,7 +199,7 @@ theorem nedelec13DPolySpace_def (k : ℕ) :
           koszulCross3 := rfl
 
 /-- Degree-`k` discontinuous Lagrange polynomial space `P_{k-1}(ℝ³)`. -/
-noncomputable def dg3DPolySpace (k : ℕ) : Submodule ℝ Poly3 :=
+@[expose] noncomputable def dg3DPolySpace (k : ℕ) : Submodule ℝ Poly3 :=
   MvPolynomial.restrictTotalDegree (Fin 3) ℝ (k - 1)
 
 theorem dg3DPolySpace_def (k : ℕ) :
@@ -609,7 +609,7 @@ end PolynomialDeRhamComplex
 section ConcreteTetElements
 
 /-- Construct a vector in `EuclideanSpace ℝ (Fin 3)` from its three real coordinates. -/
-def vec3 (a b c : ℝ) : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![a, b, c]
+@[expose] def vec3 (a b c : ℝ) : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![a, b, c]
 
 theorem vec3_def (a b c : ℝ) : vec3 a b c = WithLp.toLp 2 ![a, b, c] := rfl
 @[simp, grind =] theorem vec3_apply_zero (a b c : ℝ) : vec3 a b c 0 = a := rfl
@@ -623,7 +623,7 @@ theorem vec3_def (a b c : ℝ) : vec3 a b c = WithLp.toLp 2 ![a, b, c] := rfl
   simp [mul_comm, add_assoc]
 
 /-- Pointwise inner-product evaluation functional `u ↦ ⟪u x, t⟫` on 3D vector fields. -/
-noncomputable def vec3DotAt (x t : Fin 3 → ℝ) :
+@[expose] noncomputable def vec3DotAt (x t : Fin 3 → ℝ) :
     ((Fin 3 → ℝ) → EuclideanSpace ℝ (Fin 3)) →ₗ[ℝ] ℝ where
   toFun u := ⟪u x, WithLp.toLp 2 t⟫_ℝ
   map_add' u v := by simp [inner_add_left]
@@ -640,7 +640,7 @@ theorem vec3DotAt_eq_sum (x t : Fin 3 → ℝ)
   simp
 
 /-- Pointwise scalar evaluation functional `p ↦ p x` on 3D scalar functions. -/
-def scalarEvalAt (x : Fin 3 → ℝ) : ((Fin 3 → ℝ) → ℝ) →ₗ[ℝ] ℝ where
+@[expose] def scalarEvalAt (x : Fin 3 → ℝ) : ((Fin 3 → ℝ) → ℝ) →ₗ[ℝ] ℝ where
   toFun p := p x
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
@@ -701,18 +701,18 @@ private lemma ciarlet_equiv_bijective {n : ℕ} {W : Type*} [AddCommGroup W] [Mo
 /-! #### 3a. Lowest-Order (`P_1`) Scalar Lagrange Element on `tetrahedronCell` -/
 
 /-- The four vertices `v0..v3` of the reference tetrahedron. -/
-def tetVertex : Fin 4 → (Fin 3 → ℝ)
+@[expose] def tetVertex : Fin 4 → (Fin 3 → ℝ)
   | 0 => ![0, 0, 0]
   | 1 => ![1, 0, 0]
   | 2 => ![0, 1, 0]
   | 3 => ![0, 0, 1]
 
 /-- Sub-entity association for the four vertex DOFs of `lagrangeP1Tet`. -/
-def lagrangeP1TetEntityOf : Fin 4 → TetrahedronEntity
+@[expose] def lagrangeP1TetEntityOf : Fin 4 → TetrahedronEntity
   | 0 => .v0 | 1 => .v1 | 2 => .v2 | 3 => .v3
 
 /-- Ambient point-evaluation functionals at vertices `v0..v3` for `lagrangeP1Tet`. -/
-def lagrangeP1TetDofFun (i : Fin 4) : ((Fin 3 → ℝ) → ℝ) →ₗ[ℝ] ℝ :=
+@[expose] def lagrangeP1TetDofFun (i : Fin 4) : ((Fin 3 → ℝ) → ℝ) →ₗ[ℝ] ℝ :=
   scalarEvalAt (tetVertex i)
 
 private def p1TetGen : Fin 4 → (Fin 3 → ℝ) → ℝ
@@ -747,7 +747,7 @@ theorem lagrangeP1TetDual_evalBijective :
   ciarlet_equiv_bijective p1TetGen span_p1TetGen_eq lagrangeP1TetDofFun p1TetGen_hinj
 
 /-- Ciarlet dual basis for lowest-order (`P_1`) scalar Lagrange on `tetrahedronCell`. -/
-noncomputable def lagrangeP1TetDual :
+@[expose] noncomputable def lagrangeP1TetDual :
     CiarletDualBasis tetrahedronCell (tetrahedronPolySpace 1) where
   dim := 4
   dofs i := (lagrangeP1TetDofFun i).comp (tetrahedronPolySpace 1).subtype
@@ -761,7 +761,7 @@ noncomputable def lagrangeP1TetDual :
     exact heq hv
 
 /-- Concrete lowest-order (`P_1`) scalar Lagrange Ciarlet finite element on `tetrahedronCell`. -/
-noncomputable def lagrangeP1Tet : CiarletElement 3 ℝ where
+@[expose] noncomputable def lagrangeP1Tet : CiarletElement 3 ℝ where
   cell := tetrahedronCell
   space := tetrahedronPolySpace 1
   dual := lagrangeP1TetDual
@@ -777,7 +777,7 @@ theorem lagrangeP1Tet_dual_dim : lagrangeP1Tet.dual.dim = 4 := rfl
 
 /-- The six spanning generators `e_0, e_1, e_2, (0, -z, y), (z, 0, -x), (-y, x, 0)` of the
 lowest-order first-kind Nédélec space on `tetrahedronCell`. -/
-def nedelec1TetGen : Fin 6 → (Fin 3 → ℝ) → EuclideanSpace ℝ (Fin 3)
+@[expose] def nedelec1TetGen : Fin 6 → (Fin 3 → ℝ) → EuclideanSpace ℝ (Fin 3)
   | 0 => fun _ ↦ vec3 1 0 0
   | 1 => fun _ ↦ vec3 0 1 0
   | 2 => fun _ ↦ vec3 0 0 1
@@ -786,18 +786,18 @@ def nedelec1TetGen : Fin 6 → (Fin 3 → ℝ) → EuclideanSpace ℝ (Fin 3)
   | 5 => fun x ↦ vec3 (-x 1) (x 0) 0
 
 /-- The 6-dimensional lowest-order first-kind Nédélec space `N_1^1` on `tetrahedronCell`. -/
-def nedelec1TetSpace : Submodule ℝ ((Fin 3 → ℝ) → EuclideanSpace ℝ (Fin 3)) :=
+@[expose] def nedelec1TetSpace : Submodule ℝ ((Fin 3 → ℝ) → EuclideanSpace ℝ (Fin 3)) :=
   Submodule.span ℝ (Set.range nedelec1TetGen)
 
 theorem nedelec1TetSpace_def :
     nedelec1TetSpace = Submodule.span ℝ (Set.range nedelec1TetGen) := rfl
 
 /-- Sub-entity association for the six edge DOFs of `nedelec1Tet`. -/
-def nedelec1TetEntityOf : Fin 6 → TetrahedronEntity
+@[expose] def nedelec1TetEntityOf : Fin 6 → TetrahedronEntity
   | 0 => .e0 | 1 => .e1 | 2 => .e2 | 3 => .e3 | 4 => .e4 | 5 => .e5
 
 /-- Midpoints of edges `e0..e5` of `tetrahedronCell`. -/
-noncomputable def nedelec1TetMidpoint : Fin 6 → (Fin 3 → ℝ)
+@[expose] noncomputable def nedelec1TetMidpoint : Fin 6 → (Fin 3 → ℝ)
   | 0 => ![0, 1 / 2, 1 / 2]
   | 1 => ![1 / 2, 0, 1 / 2]
   | 2 => ![1 / 2, 1 / 2, 0]
@@ -807,7 +807,7 @@ noncomputable def nedelec1TetMidpoint : Fin 6 → (Fin 3 → ℝ)
 
 /-- Edge tangent vectors `v_b - v_a` along edges `e0..e5` (`(v2,v3), (v1,v3), (v1,v2),
 (v0,v3), (v0,v2), (v0,v1)`). -/
-def nedelec1TetTangent : Fin 6 → (Fin 3 → ℝ)
+@[expose] def nedelec1TetTangent : Fin 6 → (Fin 3 → ℝ)
   | 0 => tetVertex 3 - tetVertex 2
   | 1 => tetVertex 3 - tetVertex 1
   | 2 => tetVertex 2 - tetVertex 1
@@ -816,7 +816,7 @@ def nedelec1TetTangent : Fin 6 → (Fin 3 → ℝ)
   | 5 => tetVertex 1 - tetVertex 0
 
 /-- Ambient tangential evaluation functionals at edge midpoints for `nedelec1Tet`. -/
-noncomputable def nedelec1TetDofFun (i : Fin 6) :
+@[expose] noncomputable def nedelec1TetDofFun (i : Fin 6) :
     ((Fin 3 → ℝ) → EuclideanSpace ℝ (Fin 3)) →ₗ[ℝ] ℝ :=
   vec3DotAt (nedelec1TetMidpoint i) (nedelec1TetTangent i)
 
@@ -855,6 +855,7 @@ theorem nedelec1TetDual_evalBijective :
   nedelec1Tet_span_props.2.2
 
 /-- Ciarlet dual basis for lowest-order first-kind Nédélec on `tetrahedronCell`. -/
+@[expose]
 noncomputable def nedelec1TetDual : CiarletDualBasis tetrahedronCell nedelec1TetSpace where
   dim := 6
   dofs i := (nedelec1TetDofFun i).comp nedelec1TetSpace.subtype
@@ -869,7 +870,7 @@ noncomputable def nedelec1TetDual : CiarletDualBasis tetrahedronCell nedelec1Tet
       heq hmid]
 
 /-- Concrete lowest-order first-kind Nédélec Ciarlet finite element on `tetrahedronCell`. -/
-noncomputable def nedelec1Tet : CiarletElement 3 (EuclideanSpace ℝ (Fin 3)) where
+@[expose] noncomputable def nedelec1Tet : CiarletElement 3 (EuclideanSpace ℝ (Fin 3)) where
   cell := tetrahedronCell
   space := nedelec1TetSpace
   dual := nedelec1TetDual
@@ -885,38 +886,38 @@ theorem nedelec1Tet_dual_dim : nedelec1Tet.dual.dim = 6 := rfl
 
 /-- The four spanning generators `(1, 0, 0), (0, 1, 0), (0, 0, 1), (x, y, z)` of the lowest-order
 Raviart–Thomas space on `tetrahedronCell`. -/
-def rtTetGen : Fin 4 → (Fin 3 → ℝ) → EuclideanSpace ℝ (Fin 3)
+@[expose] def rtTetGen : Fin 4 → (Fin 3 → ℝ) → EuclideanSpace ℝ (Fin 3)
   | 0 => fun _ ↦ vec3 1 0 0
   | 1 => fun _ ↦ vec3 0 1 0
   | 2 => fun _ ↦ vec3 0 0 1
   | 3 => fun x ↦ vec3 (x 0) (x 1) (x 2)
 
 /-- The 4-dimensional lowest-order Raviart–Thomas space `RT_1` on `tetrahedronCell`. -/
-def rtTetSpace : Submodule ℝ ((Fin 3 → ℝ) → EuclideanSpace ℝ (Fin 3)) :=
+@[expose] def rtTetSpace : Submodule ℝ ((Fin 3 → ℝ) → EuclideanSpace ℝ (Fin 3)) :=
   Submodule.span ℝ (Set.range rtTetGen)
 
 theorem rtTetSpace_def : rtTetSpace = Submodule.span ℝ (Set.range rtTetGen) := rfl
 
 /-- Sub-entity association for the four face DOFs of `rt1Tet`. -/
-def rt1TetEntityOf : Fin 4 → TetrahedronEntity
+@[expose] def rt1TetEntityOf : Fin 4 → TetrahedronEntity
   | 0 => .f0 | 1 => .f1 | 2 => .f2 | 3 => .f3
 
 /-- Centroids of faces `f0..f3` of `tetrahedronCell`. -/
-noncomputable def rt1TetCentroid : Fin 4 → (Fin 3 → ℝ)
+@[expose] noncomputable def rt1TetCentroid : Fin 4 → (Fin 3 → ℝ)
   | 0 => ![1 / 3, 1 / 3, 1 / 3]
   | 1 => ![0, 1 / 3, 1 / 3]
   | 2 => ![1 / 3, 0, 1 / 3]
   | 3 => ![1 / 3, 1 / 3, 0]
 
 /-- Outward normal vectors `(1, 1, 1), (-1, 0, 0), (0, -1, 0), (0, 0, -1)` on faces `f0..f3`. -/
-def rt1TetNormal : Fin 4 → (Fin 3 → ℝ)
+@[expose] def rt1TetNormal : Fin 4 → (Fin 3 → ℝ)
   | 0 => ![1, 1, 1]
   | 1 => ![-1, 0, 0]
   | 2 => ![0, -1, 0]
   | 3 => ![0, 0, -1]
 
 /-- Ambient normal evaluation functionals at face centroids for `rt1Tet`. -/
-noncomputable def rt1TetDofFun (i : Fin 4) :
+@[expose] noncomputable def rt1TetDofFun (i : Fin 4) :
     ((Fin 3 → ℝ) → EuclideanSpace ℝ (Fin 3)) →ₗ[ℝ] ℝ :=
   vec3DotAt (rt1TetCentroid i) (rt1TetNormal i)
 
@@ -953,7 +954,7 @@ theorem rt1TetDual_evalBijective :
   rt1Tet_span_props.2.2
 
 /-- Ciarlet dual basis for lowest-order Raviart–Thomas on `tetrahedronCell`. -/
-noncomputable def rt1TetDual : CiarletDualBasis tetrahedronCell rtTetSpace where
+@[expose] noncomputable def rt1TetDual : CiarletDualBasis tetrahedronCell rtTetSpace where
   dim := 4
   dofs i := (rt1TetDofFun i).comp rtTetSpace.subtype
   evalBijective := rt1TetDual_evalBijective
@@ -967,7 +968,7 @@ noncomputable def rt1TetDual : CiarletDualBasis tetrahedronCell rtTetSpace where
       heq hcent]
 
 /-- Concrete lowest-order Raviart–Thomas Ciarlet finite element on `tetrahedronCell`. -/
-noncomputable def rt1Tet : CiarletElement 3 (EuclideanSpace ℝ (Fin 3)) where
+@[expose] noncomputable def rt1Tet : CiarletElement 3 (EuclideanSpace ℝ (Fin 3)) where
   cell := tetrahedronCell
   space := rtTetSpace
   dual := rt1TetDual
@@ -982,7 +983,7 @@ theorem rt1Tet_dual_dim : rt1Tet.dual.dim = 4 := rfl
 /-! #### 3d. Lowest-Order (`DG_0`) Discontinuous Lagrange Element on `tetrahedronCell` -/
 
 /-- Ambient centroid evaluation functional at `(1/4, 1/4, 1/4)` for `dg0Tet`. -/
-noncomputable def dg0TetDofFun (_ : Fin 1) : ((Fin 3 → ℝ) → ℝ) →ₗ[ℝ] ℝ :=
+@[expose] noncomputable def dg0TetDofFun (_ : Fin 1) : ((Fin 3 → ℝ) → ℝ) →ₗ[ℝ] ℝ :=
   scalarEvalAt ![1 / 4, 1 / 4, 1 / 4]
 
 private def dg0TetGen : Fin 1 → (Fin 3 → ℝ) → ℝ
@@ -1015,6 +1016,7 @@ theorem dg0TetDual_evalBijective :
   ciarlet_equiv_bijective dg0TetGen span_dg0TetGen_eq dg0TetDofFun dg0TetGen_hinj
 
 /-- Ciarlet dual basis for lowest-order (`DG_0`) discontinuous Lagrange on `tetrahedronCell`. -/
+@[expose]
 noncomputable def dg0TetDual : CiarletDualBasis tetrahedronCell (tetrahedronPolySpace 0) where
   dim := 1
   dofs i := (dg0TetDofFun i).comp (tetrahedronPolySpace 0).subtype
@@ -1028,7 +1030,7 @@ noncomputable def dg0TetDual : CiarletDualBasis tetrahedronCell (tetrahedronPoly
       heq hcent]
 
 /-- Concrete lowest-order (`DG_0`) discontinuous Lagrange Ciarlet element on `tetrahedronCell`. -/
-noncomputable def dg0Tet : CiarletElement 3 ℝ where
+@[expose] noncomputable def dg0Tet : CiarletElement 3 ℝ where
   cell := tetrahedronCell
   space := tetrahedronPolySpace 0
   dual := dg0TetDual
@@ -1047,7 +1049,7 @@ end ConcreteTetElements
 section ConcreteDiscreteComplex
 
 /-- Evaluation linear map from scalar polynomials `Poly3` to scalar functions `(Fin 3 → ℝ) → ℝ`. -/
-noncomputable def evalPoly3 : Poly3 →ₗ[ℝ] ((Fin 3 → ℝ) → ℝ) :=
+@[expose] noncomputable def evalPoly3 : Poly3 →ₗ[ℝ] ((Fin 3 → ℝ) → ℝ) :=
   MvPolynomial.evalFunLM (AffineEquiv.refl ℝ (Fin 3 → ℝ))
 theorem evalPoly3_def : evalPoly3 = MvPolynomial.evalFunLM (AffineEquiv.refl ℝ (Fin 3 → ℝ)) := rfl
 @[simp, grind =] theorem evalPoly3_apply (p : Poly3) (x : Fin 3 → ℝ) :
@@ -1057,6 +1059,7 @@ theorem evalPoly3_injective : Function.Injective evalPoly3 :=
 
 /-- Evaluation linear map from polynomial vector fields `PolyVec3` to vector fields
 `(Fin 3 → ℝ) → EuclideanSpace ℝ (Fin 3)`. -/
+@[expose]
 noncomputable def evalPolyVec3 : PolyVec3 →ₗ[ℝ] ((Fin 3 → ℝ) → EuclideanSpace ℝ (Fin 3)) where
   toFun v x := WithLp.toLp 2 (fun i ↦ MvPolynomial.eval x (v i))
   map_add' u v := by ext x i; simp
@@ -1222,22 +1225,24 @@ theorem map_evalPolyVec3_localRTSpace_zero :
     · omega
 
 /-- Linear equivalence `lagrange3DPolySpace 1 ≃ₗ[ℝ] lagrangeP1Tet.space`. -/
+@[expose]
 noncomputable def lagrange3DPolySpaceOneEquiv : lagrange3DPolySpace 1 ≃ₗ[ℝ] lagrangeP1Tet.space :=
   (Submodule.equivMapOfInjective evalPoly3 evalPoly3_injective (lagrange3DPolySpace 1)).trans
     (LinearEquiv.ofEq _ _ (map_evalPoly3_lagrange3DPolySpace 1))
 
 /-- Linear equivalence `nedelec13DPolySpace 1 ≃ₗ[ℝ] nedelec1Tet.space`. -/
+@[expose]
 noncomputable def nedelec13DPolySpaceOneEquiv : nedelec13DPolySpace 1 ≃ₗ[ℝ] nedelec1Tet.space :=
   (Submodule.equivMapOfInjective evalPolyVec3 evalPolyVec3_injective (nedelec13DPolySpace 1)).trans
     (LinearEquiv.ofEq _ _ map_evalPolyVec3_nedelec13DPolySpace_one)
 
 /-- Linear equivalence `localRTSpace 3 0 ≃ₗ[ℝ] rt1Tet.space`. -/
-noncomputable def localRTSpaceZeroEquiv : localRTSpace 3 0 ≃ₗ[ℝ] rt1Tet.space :=
+@[expose] noncomputable def localRTSpaceZeroEquiv : localRTSpace 3 0 ≃ₗ[ℝ] rt1Tet.space :=
   (Submodule.equivMapOfInjective evalPolyVec3 evalPolyVec3_injective (localRTSpace 3 0)).trans
     (LinearEquiv.ofEq _ _ map_evalPolyVec3_localRTSpace_zero)
 
 /-- Linear equivalence `dg3DPolySpace 1 ≃ₗ[ℝ] dg0Tet.space`. -/
-noncomputable def dg3DPolySpaceOneEquiv : dg3DPolySpace 1 ≃ₗ[ℝ] dg0Tet.space :=
+@[expose] noncomputable def dg3DPolySpaceOneEquiv : dg3DPolySpace 1 ≃ₗ[ℝ] dg0Tet.space :=
   (Submodule.equivMapOfInjective evalPoly3 evalPoly3_injective (dg3DPolySpace 1)).trans
     (LinearEquiv.ofEq _ _ map_evalPoly3_dg3DPolySpace_one)
 
@@ -1257,38 +1262,38 @@ theorem finrank_localRTSpace_zero : Module.finrank ℝ (localRTSpace 3 0) = 4 :=
   rw [localRTSpaceZeroEquiv.finrank_eq, finrank_rt1Tet_space]
 
 /-- Restricted polynomial gradient `∇ : lagrange3DPolySpace k →ₗ[ℝ] nedelec13DPolySpace k`. -/
-noncomputable def polyGrad3Restricted (k : ℕ) (hk : 1 ≤ k) :
+@[expose] noncomputable def polyGrad3Restricted (k : ℕ) (hk : 1 ≤ k) :
     lagrange3DPolySpace k →ₗ[ℝ] nedelec13DPolySpace k where
   toFun p := ⟨polyGrad3 p.1, polyGrad3_mem_nedelec13DPolySpace hk p.2⟩
   map_add' p q := Subtype.ext (map_add polyGrad3 p.1 q.1)
   map_smul' c p := Subtype.ext (map_smul polyGrad3 c p.1)
 
 /-- Restricted polynomial curl `∇× : nedelec13DPolySpace k →ₗ[ℝ] localRTSpace 3 (k - 1)`. -/
-noncomputable def polyCurl3Restricted (k : ℕ) (hk : 1 ≤ k) :
+@[expose] noncomputable def polyCurl3Restricted (k : ℕ) (hk : 1 ≤ k) :
     nedelec13DPolySpace k →ₗ[ℝ] localRTSpace 3 (k - 1) where
   toFun v := ⟨polyCurl3 v.1, polyCurl3_mem_localRTSpace hk v.2⟩
   map_add' u v := Subtype.ext (map_add polyCurl3 u.1 v.1)
   map_smul' c v := Subtype.ext (map_smul polyCurl3 c v.1)
 
 /-- Restricted polynomial divergence `∇· : localRTSpace 3 (k - 1) →ₗ[ℝ] dg3DPolySpace k`. -/
-noncomputable def polyDiv3Restricted (k : ℕ) :
+@[expose] noncomputable def polyDiv3Restricted (k : ℕ) :
     localRTSpace 3 (k - 1) →ₗ[ℝ] dg3DPolySpace k where
   toFun v := ⟨polyDiv v.1, polyDiv_mem_restrictTotalDegree_of_mem_localRTSpace v.2⟩
   map_add' u v := Subtype.ext (map_add polyDiv u.1 v.1)
   map_smul' c v := Subtype.ext (map_smul polyDiv c v.1)
 
 /-- Concrete `k = 1` discrete gradient `∇ : lagrangeP1Tet.space →ₗ[ℝ] nedelec1Tet.space`. -/
-noncomputable def tetGradP1 : lagrangeP1Tet.space →ₗ[ℝ] nedelec1Tet.space :=
+@[expose] noncomputable def tetGradP1 : lagrangeP1Tet.space →ₗ[ℝ] nedelec1Tet.space :=
   nedelec13DPolySpaceOneEquiv.toLinearMap.comp
     ((polyGrad3Restricted 1 le_rfl).comp lagrange3DPolySpaceOneEquiv.symm.toLinearMap)
 
 /-- Concrete `k = 1` discrete curl `∇× : nedelec1Tet.space →ₗ[ℝ] rt1Tet.space`. -/
-noncomputable def tetCurl1 : nedelec1Tet.space →ₗ[ℝ] rt1Tet.space :=
+@[expose] noncomputable def tetCurl1 : nedelec1Tet.space →ₗ[ℝ] rt1Tet.space :=
   localRTSpaceZeroEquiv.toLinearMap.comp
     ((polyCurl3Restricted 1 le_rfl).comp nedelec13DPolySpaceOneEquiv.symm.toLinearMap)
 
 /-- Concrete `k = 1` discrete divergence `∇· : rt1Tet.space →ₗ[ℝ] dg0Tet.space`. -/
-noncomputable def tetDiv1 : rt1Tet.space →ₗ[ℝ] dg0Tet.space :=
+@[expose] noncomputable def tetDiv1 : rt1Tet.space →ₗ[ℝ] dg0Tet.space :=
   dg3DPolySpaceOneEquiv.toLinearMap.comp
     ((polyDiv3Restricted 1).comp localRTSpaceZeroEquiv.symm.toLinearMap)
 

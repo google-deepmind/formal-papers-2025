@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesco Orabona, Ryan D'Orazio, "New
    Perspectives on the Polyak Stepsize: Surrogate Functions and Negative Results",
-   arXiv:2505.20219 (v1), https://arxiv.org/abs/2505.20219v1. Original paper copyright (c) 2026
+   arXiv:2505.20219 (v2), https://arxiv.org/abs/2505.20219v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -46,7 +46,7 @@ Algorithm 1 (`genPolyakStep` / `genPolyakIter`).
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2505.20219v1`):
+Read against `main.tex` (`arXiv:2505.20219v2`):
 
 * Section 5 (`main.tex:369-440`): generalized surrogate $\psi = \frac{1}{2} h^2$, Lemma 2
   (`main.tex:397-422`), and Lemma 3 (`\label{lemma:master_revised}`, `main.tex:426-435`).

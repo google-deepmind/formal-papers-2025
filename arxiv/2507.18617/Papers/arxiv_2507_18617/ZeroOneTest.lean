@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nachiket Karve, Nathan Rose, David
-   Campbell, "Diffusion as a Signature of Chaos", arXiv:2507.18617 (v1),
+   Campbell, "Diffusion as a Signature of Chaos", arXiv:2507.18617 (v2),
    https://arxiv.org/abs/2507.18617. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

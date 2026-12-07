@@ -15,6 +15,7 @@ public import Papers.arxiv_2502_15364.ShortDirichletPoly
 public import Papers.arxiv_2502_15364.PhaseApproxBridge
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 
+import Papers.arxiv_2502_15364.DiscLogarithm
 import PaperLib.NumberTheory.RiemannHypothesis.Generalized
 import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -23,7 +24,7 @@ import TauCeti.Analysis.Complex.Conformal.Rouche
 /-!
 # Conditional Short-Interval Universality of the Riemann Zeta Function
 
-This module formalizes Section 3 and **Theorem 1.1** (`\label{main theorem}`, lines 86–91 and
+This module formalizes Section 3 and **Theorem 1.1** (lines 86–91 and
 217–306) of Yoonbok Lee and Łukasz Pańkowski, *Universality of the zeta function in short
 intervals* (`arXiv:2502.15364v1`, *The Ramanujan Journal*, 2025). All declarations are proved
 strictly under standard Lean axioms, with `RiemannHypothesis` passed explicitly where assumed.
@@ -301,7 +302,7 @@ theorem universality_shortInterval_of_rh (hRH : RiemannHypothesis)
     hH_pos_ev).2.2.2
   exact hc_pos.trans_le (Filter.le_liminf_of_le hcob h_dens_ev)
 
-/-- Conditional short-interval universality (**Theorem 1.1**, `\label{main theorem}`) under
+/-- Conditional short-interval universality (**Theorem 1.1**, Section 1, lines 86–91) under
 explicit `(hRH : RiemannHypothesis)` and standard Lean axioms. -/
 theorem universality_shortInterval (hRH : RiemannHypothesis)
     {s₀ : ℂ} {r B : ℝ} (hr : 0 ≤ r) (hD : closedBall s₀ r ⊆ critStrip)
@@ -391,7 +392,7 @@ theorem not_universality_shortInterval_of_rh_without_nonvanishing
   exact lt_irrefl (0 : ℝ) hlim
 
 /-- Rouché counterexample showing that the non-vanishing condition on $f$ on $D_r(s_0)$ cannot be
-omitted in Theorem 1.1 (`\label{main theorem}`), under explicit `(hRH : RiemannHypothesis)` and
+omitted in Theorem 1.1 (Section 1, lines 86–91), under explicit `(hRH : RiemannHypothesis)` and
 standard Lean axioms. -/
 theorem not_universality_shortInterval_without_nonvanishing
     (hRH : RiemannHypothesis) :

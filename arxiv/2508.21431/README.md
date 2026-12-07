@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2508.21431v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, supporting lemmas, linear-convergence
 theorems, accelerated gossip analysis, and Section 4 synthetic minimax problem from
 `CDC25_arXiv.tex` (lines 1–744 up to `\end{document}`),
@@ -13,7 +15,7 @@ All citations below refer to the compiled source `CDC25_arXiv.tex`
 Method for Distributed Minimax Optimization*, Yan Huang, Jinming Xu, Jiming Chen, and Karl
 Henrik Johansson, 2025-08-29). Every item below is accompanied by a compiling rational
 counterexample on genuine canonical carriers in [`Errata.lean`](Papers/arxiv_2508_21431/Errata.lean) satisfying the
-stated assumptions of `arXiv:2508.21431v1`, together with a amended statement proved under
+stated assumptions of `arXiv:2508.21431v1`, together with an amended statement proved under
 standard Lean axioms.
 
 ---

@@ -26,7 +26,7 @@ sources:
     arxiv: "2502.18598"
     arxiv_version: "v3"
     submitted_date: "2025-06-22"
-    updated_date: "2025-06-22"
+    updated_date: "2026-05-08"
     doi: "10.1109/TEMPR.2025.3579671"
     venue: "IEEE Transactions on Energy Markets, Policy and Regulation, vol. 3, no. 4, pp. 486-497, Dec. 2025"
     note: "source_tarball_sha256=7b670a2153dc8d2e403a25b32d1cf14e75317501458f28011738a7932ad236f2"
@@ -52,9 +52,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

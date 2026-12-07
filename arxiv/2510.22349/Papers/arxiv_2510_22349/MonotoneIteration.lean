@@ -27,7 +27,7 @@ This module formalizes Subsection 3.1 (*Monotone Iteration method*) of Barker, D
 Toan, "Traveling waves in nonclassical diffusion equations" (`arXiv:2510.22349`, lines 979–1342):
 
 1. **Weighted profile space `GammaWeighted` and order intervals `GammaOrderInterval`** (Lemma
-   `\label{Banach}`): nonemptiness (`gammaWeighted_nonempty`), convexity (`gammaWeighted_convex`),
+   3.7): nonemptiness (`gammaWeighted_nonempty`), convexity (`gammaWeighted_convex`),
    and boundedness (`gammaWeighted_bounded`, `norm_le_of_mem_gammaWeighted`) of `GammaWeighted μ K`
    in the Banach space `B_mu μ`. For `μ > 0`, `GammaWeighted μ K` itself is not closed in `B_mu μ`,
    whereas for any ordered pair `underline_ϕ, overline_ϕ : B_mu μ`, the order interval
@@ -35,7 +35,7 @@ Toan, "Traveling waves in nonclassical diffusion equations" (`arXiv:2510.22349`,
    (`gammaOrderInterval_convex`), nonempty (`gammaOrderInterval_nonempty`), bounded
    (`gammaOrderInterval_isBounded`), and contained in `GammaWeighted μ K` when
    `underline_ϕ, overline_ϕ ∈ GammaWeighted μ K` (`gammaOrderInterval_subset_gammaWeighted`).
-2. **Weighted nonlinear operator `F_weighted` and compactness** (Lemma `\label{Sch1}`): global
+2. **Weighted nonlinear operator `F_weighted` and compactness** (Lemma 3.8): global
    Lipschitz continuity of `H_weighted` (`lipschitzWith_H_weighted`), compatibility of `F_weighted`
    with `F_op` (`F_weighted_eq_F_op`) and Green-kernel convolution
    (`F_weighted_eq_greenConvolution`), order preservation (`F_weighted_monotoneOn`) and invariance
@@ -43,64 +43,64 @@ Toan, "Traveling waves in nonclassical diffusion equations" (`arXiv:2510.22349`,
    (`F_weighted_lipschitzWith`, `F_weighted_continuous`), and relative compactness of
    `F_weighted '' GammaWeighted μ K` (`F_weighted_isCompact_closure_image`) via Arzelà–Ascoli on
    compact intervals and exponential tail decay.
-3. **Existence between ordered upper and lower solutions** (Theorem `\label{main1}`):
+3. **Existence between ordered upper and lower solutions** (Theorem 3.9):
    `exists_travelingWave_between_upper_lower`, proved via Schauder's fixed-point theorem
    (`TauCeti.schauderFixedPoint_closedConvex_continuousOn`) on `GammaOrderInterval`.
-4. **Asymptotic vanishing of derivatives at `+∞`** (Lemma `\label{diff1}` and Remark):
+4. **Asymptotic vanishing of derivatives at `+∞`** (Lemma 3.10 and Remark):
    `tendsto_deriv_zero_of_uniformContinuous_of_tendsto` and
    `tendsto_derivs_zero_of_memBCk_three_of_tendsto`.
-5. **Existence without lower-solution asymptotics at `-∞`** (Theorem `\label{the main2}`):
+5. **Existence without lower-solution asymptotics at `-∞`** (Theorem 3.11):
    `exists_travelingWave_of_lowerSolution_limit_pos`, proved via monotone iteration from
    `overline_ϕ`, subsequential convergence in `B_mu μ` from relative compactness, and exclusion of
-   intermediate limits `0 < k < K` via `(C1)` and Lemma `\label{diff1}`.
+   intermediate limits `0 < k < K` via `(C1)` and Lemma 3.10.
 
 ## Main declarations
 
-* `Papers.«arxiv-2510.22349».GammaWeighted`, `Papers.«arxiv-2510.22349».gammaWeighted_def`,
-  `Papers.«arxiv-2510.22349».mem_gammaWeighted_iff`,
-  `Papers.«arxiv-2510.22349».gammaWeighted_nonempty`,
-  `Papers.«arxiv-2510.22349».gammaWeighted_convex`,
-  `Papers.«arxiv-2510.22349».norm_le_of_mem_gammaWeighted`,
-  `Papers.«arxiv-2510.22349».gammaWeighted_bounded`.
-* `Papers.«arxiv-2510.22349».GammaOrderInterval`,
-  `Papers.«arxiv-2510.22349».gammaOrderInterval_def`,
-  `Papers.«arxiv-2510.22349».mem_gammaOrderInterval_iff`,
-  `Papers.«arxiv-2510.22349».gammaOrderInterval_isClosed`,
-  `Papers.«arxiv-2510.22349».gammaOrderInterval_convex`,
-  `Papers.«arxiv-2510.22349».gammaOrderInterval_nonempty`,
-  `Papers.«arxiv-2510.22349».gammaOrderInterval_isBounded`,
-  `Papers.«arxiv-2510.22349».gammaOrderInterval_subset_gammaWeighted`.
-* `Papers.«arxiv-2510.22349».H_weighted`, `Papers.«arxiv-2510.22349».H_weighted_def`,
-  `Papers.«arxiv-2510.22349».H_weighted_apply`,
-  `Papers.«arxiv-2510.22349».lipschitzWith_H_weighted`.
-* `Papers.«arxiv-2510.22349».F_weighted`, `Papers.«arxiv-2510.22349».F_weighted_def`,
-  `Papers.«arxiv-2510.22349».F_weighted_apply`, `Papers.«arxiv-2510.22349».F_weighted_eq_F_op`,
-  `Papers.«arxiv-2510.22349».F_weighted_eq_greenConvolution`,
-  `Papers.«arxiv-2510.22349».F_weighted_mapsTo_gammaWeighted`,
-  `Papers.«arxiv-2510.22349».F_weighted_monotoneOn`,
-  `Papers.«arxiv-2510.22349».F_weighted_lipschitzWith`,
-  `Papers.«arxiv-2510.22349».F_weighted_continuous`,
-  `Papers.«arxiv-2510.22349».F_weighted_isCompact_closure_image`.
-* `Papers.«arxiv-2510.22349».exists_travelingWave_between_upper_lower`.
-* `Papers.«arxiv-2510.22349».tendsto_deriv_zero_of_uniformContinuous_of_tendsto`,
-  `Papers.«arxiv-2510.22349».tendsto_derivs_zero_of_memBCk_three_of_tendsto`.
-* `Papers.«arxiv-2510.22349».exists_travelingWave_of_lowerSolution_limit_pos`.
+* `Papers.arxiv_2510_22349.GammaWeighted`, `Papers.arxiv_2510_22349.gammaWeighted_def`,
+  `Papers.arxiv_2510_22349.mem_gammaWeighted_iff`,
+  `Papers.arxiv_2510_22349.gammaWeighted_nonempty`,
+  `Papers.arxiv_2510_22349.gammaWeighted_convex`,
+  `Papers.arxiv_2510_22349.norm_le_of_mem_gammaWeighted`,
+  `Papers.arxiv_2510_22349.gammaWeighted_bounded`.
+* `Papers.arxiv_2510_22349.GammaOrderInterval`,
+  `Papers.arxiv_2510_22349.gammaOrderInterval_def`,
+  `Papers.arxiv_2510_22349.mem_gammaOrderInterval_iff`,
+  `Papers.arxiv_2510_22349.gammaOrderInterval_isClosed`,
+  `Papers.arxiv_2510_22349.gammaOrderInterval_convex`,
+  `Papers.arxiv_2510_22349.gammaOrderInterval_nonempty`,
+  `Papers.arxiv_2510_22349.gammaOrderInterval_isBounded`,
+  `Papers.arxiv_2510_22349.gammaOrderInterval_subset_gammaWeighted`.
+* `Papers.arxiv_2510_22349.H_weighted`, `Papers.arxiv_2510_22349.H_weighted_def`,
+  `Papers.arxiv_2510_22349.H_weighted_apply`,
+  `Papers.arxiv_2510_22349.lipschitzWith_H_weighted`.
+* `Papers.arxiv_2510_22349.F_weighted`, `Papers.arxiv_2510_22349.F_weighted_def`,
+  `Papers.arxiv_2510_22349.F_weighted_apply`, `Papers.arxiv_2510_22349.F_weighted_eq_F_op`,
+  `Papers.arxiv_2510_22349.F_weighted_eq_greenConvolution`,
+  `Papers.arxiv_2510_22349.F_weighted_mapsTo_gammaWeighted`,
+  `Papers.arxiv_2510_22349.F_weighted_monotoneOn`,
+  `Papers.arxiv_2510_22349.F_weighted_lipschitzWith`,
+  `Papers.arxiv_2510_22349.F_weighted_continuous`,
+  `Papers.arxiv_2510_22349.F_weighted_isCompact_closure_image`.
+* `Papers.arxiv_2510_22349.exists_travelingWave_between_upper_lower`.
+* `Papers.arxiv_2510_22349.tendsto_deriv_zero_of_uniformContinuous_of_tendsto`,
+  `Papers.arxiv_2510_22349.tendsto_derivs_zero_of_memBCk_three_of_tendsto`.
+* `Papers.arxiv_2510_22349.exists_travelingWave_of_lowerSolution_limit_pos`.
 
 ## Source correspondence
 
 * Subsection 3.1 (*Monotone Iteration method*, lines 979–1342),
   `Traveling_waves_in_nonclassical_diffusion_equations.tex`:
-  * Profile space `Γ` and weighted space `B_μ`, Lemma `\label{Banach}` (lines 981–1004):
+  * Profile space `Γ` and weighted space `B_μ`, Lemma 3.7 (lines 981–1004):
     `GammaWeighted`, `gammaWeighted_nonempty`, `gammaWeighted_convex`, `gammaWeighted_bounded`,
     `GammaOrderInterval`.
-  * Weighted operators `H`, `F` and Lemma `\label{Sch1}` (lines 992, 1009–1191): `H_weighted`,
+  * Weighted operators `H`, `F` and Lemma 3.8 (lines 992, 1009–1191): `H_weighted`,
     `lipschitzWith_H_weighted`, `F_weighted`, `F_weighted_mapsTo_gammaWeighted`,
     `F_weighted_lipschitzWith`, `F_weighted_continuous`, `F_weighted_isCompact_closure_image`.
-  * Theorem `\label{main1}` (lines 1194–1217): `exists_travelingWave_between_upper_lower`.
-  * Lemma `\label{diff1}` and Remark (lines 1224–1262):
+  * Theorem 3.9 (lines 1194–1217): `exists_travelingWave_between_upper_lower`.
+  * Lemma 3.10 and Remark (lines 1224–1262):
     `tendsto_deriv_zero_of_uniformContinuous_of_tendsto`,
     `tendsto_derivs_zero_of_memBCk_three_of_tendsto`.
-  * Theorem `\label{the main2}` (lines 1265–1342):
+  * Theorem 3.11 (lines 1265–1342):
     `exists_travelingWave_of_lowerSolution_limit_pos`.
 
 ## Formalization notes
@@ -119,7 +119,7 @@ namespace Papers.arxiv_2510_22349
 open Filter MeasureTheory Set TopologicalSpace
 open scoped BoundedContinuousFunction ContDiff ENNReal Interval Topology
 
-/-! ### 1. Weighted profile sets `GammaWeighted`, `GammaOrderInterval`, and `\label{Banach}` -/
+/-! ### 1. Weighted profile sets `GammaWeighted`, `GammaOrderInterval`, and Lemma 3.7 -/
 
 section WeightedProfileSets
 
@@ -160,7 +160,7 @@ theorem mem_gammaWeighted_iff {μ K : ℝ} {ϕ : B_mu μ} :
     ϕ ∈ GammaWeighted μ K ↔ (ϕ : ℝ → ℝ) ∈ Gamma K :=
   Iff.rfl
 
-/-- Lemma `\label{Banach}` (nonemptiness): for `μ ≥ 0` and `K > 0`, `GammaWeighted μ K` is
+/-- Lemma 3.7 (nonemptiness): for `μ ≥ 0` and `K > 0`, `GammaWeighted μ K` is
 nonempty. -/
 theorem gammaWeighted_nonempty {μ K : ℝ} (hμ : 0 ≤ μ) (hK : 0 < K) :
     (GammaWeighted μ K).Nonempty := by
@@ -188,7 +188,7 @@ theorem gammaWeighted_nonempty {μ K : ℝ} (hμ : 0 ≤ μ) (hK : 0 < K) :
       simpa using hexp.inv₀ (by norm_num)
     simpa [g] using hinv.const_mul K
 
-/-- Lemma `\label{Banach}` (convexity): `GammaWeighted μ K` is convex in `B_μ`. -/
+/-- Lemma 3.7 (convexity): `GammaWeighted μ K` is convex in `B_μ`. -/
 theorem gammaWeighted_convex (μ K : ℝ) : Convex ℝ (GammaWeighted μ K) := by
   intro ϕ hϕ ψ hψ a b ha hb hab
   have hcoe : ((a • ϕ + b • ψ : B_mu μ) : ℝ → ℝ) = fun ξ : ℝ ↦ a * ϕ ξ + b * ψ ξ := rfl
@@ -213,7 +213,7 @@ theorem norm_le_of_mem_gammaWeighted {μ K : ℝ} (hμ : 0 ≤ μ) {ϕ : B_mu μ
   calc Real.exp (-μ * |t|) * ϕ t ≤ 1 * K := mul_le_mul hexp hb.2 hb.1 zero_le_one
     _ = K := one_mul K
 
-/-- Lemma `\label{Banach}` (boundedness): `GammaWeighted μ K` is bounded in `B_μ` when
+/-- Lemma 3.7 (boundedness): `GammaWeighted μ K` is bounded in `B_μ` when
 `μ ≥ 0` and `K ≥ 0`. -/
 theorem gammaWeighted_bounded {μ K : ℝ} (hμ : 0 ≤ μ) (hK : 0 ≤ K) :
     Bornology.IsBounded (GammaWeighted μ K) :=
@@ -326,7 +326,7 @@ theorem gammaOrderInterval_subset_gammaWeighted {μ K : ℝ}
 
 end WeightedProfileSets
 
-/-! ### 2. Weighted operators `H_weighted`, `F_weighted`, and Lemma `\label{Sch1}` -/
+/-! ### 2. Weighted operators `H_weighted`, `F_weighted`, and Lemma 3.8 -/
 
 section WeightedOperatorsAndSchauder
 
@@ -449,7 +449,7 @@ theorem H_weighted_apply {c : ℝ} (hc : 0 < c) {τ : ℝ} (hτ : 0 ≤ τ) {K �
     H_weighted hc hτ hC2 hμ ϕ ξ = H_op c β hc hτ f ϕ ϕ.continuous_toFun ξ :=
   rfl
 
-/-- Global Lipschitz estimate `\eqref{h est}` for `H_weighted` on `B_μ`:
+/-- Global Lipschitz estimate (Eq. (3.10)) for `H_weighted` on `B_μ`:
 `‖H(ϕ) - H(ψ)‖_μ ≤ (L e^{μ c τ} + β) ‖ϕ - ψ‖_μ`. -/
 theorem lipschitzWith_H_weighted {c : ℝ} (hc : 0 < c) {τ : ℝ} (hτ : 0 ≤ τ) {K β : ℝ}
     {f : HistorySpace τ → ℝ} (hC2 : CondC2 c hc hτ K β f) {μ : ℝ} (hμ : 0 ≤ μ)
@@ -499,8 +499,8 @@ theorem F_weighted_apply {c D β : ℝ} (hc : 0 < c) (hD : 0 < D) (hβ : 0 < β)
     (hgap : ∀ lam : ℂ, charPoly c D β lam = 0 → μ < |lam.re|)
     (ϕ : B_mu μ) (t : ℝ) :
     F_weighted hc hD hβ hτ hC2 hμ hgap ϕ t =
-      -(diffOpInvWeighted c D β μ hc hD hβ hμ hgap (H_weighted hc hτ hC2 hμ ϕ) t) :=
-  rfl
+      -(diffOpInvWeighted c D β μ hc hD hβ hμ hgap (H_weighted hc hτ hC2 hμ ϕ) t) := by
+  simp [F_weighted_def]
 
 private lemma memBCk_three_of_BC3_mu_zero (u : BC3_mu 0) : MemBCk 3 (u : ℝ → ℝ) := by
   have hu_eq : (u : ℝ → ℝ) = u.1 := rfl
@@ -831,7 +831,7 @@ private lemma integrable_neg_greenKernel {c lam₁ lam₂ lam₃ : ℝ}
   rw [Real.norm_eq_abs, abs_neg]
   exact hG_bd u
 
-/-- Lemma `\label{Sch1}`(1): under `(C1)`–`(C3)` and three distinct real roots
+/-- Lemma 3.8(1): under `(C1)`–`(C3)` and three distinct real roots
 `λ₁ < λ₂ < 0 < λ₃` with `0 < μ < min (-λ₂) λ₃`, `F_weighted` maps `GammaWeighted μ K` into
 itself. -/
 theorem F_weighted_mapsTo_gammaWeighted {c D β : ℝ} (hc : 0 < c) (hD : 0 < D) (hβ : 0 < β)
@@ -931,7 +931,7 @@ theorem F_weighted_mapsTo_gammaWeighted {c D β : ℝ} (hc : 0 < c) (hD : 0 < D)
     rw [hint_val] at hlim
     exact hlim.congr fun t ↦ (hF_eq t).symm
 
-/-- Lemma `\label{Sch1}`(2) (Lipschitz continuity, `\eqref{1}`): `F_weighted` is globally
+/-- Lemma 3.8(2) (Lipschitz continuity, Eq. (3.12)): `F_weighted` is globally
 Lipschitz continuous on `B_μ`. -/
 theorem F_weighted_lipschitzWith {c D β : ℝ} (hc : 0 < c) (hD : 0 < D) (hβ : 0 < β)
     {τ : ℝ} (hτ : 0 ≤ τ) {K : ℝ} {f : HistorySpace τ → ℝ}
@@ -964,7 +964,7 @@ theorem F_weighted_lipschitzWith {c D β : ℝ} (hc : 0 < c) (hD : 0 < D) (hβ :
     _ ≤ C_inv * (K_H * ‖ϕ - ψ‖) := mul_le_mul_of_nonneg_left h2 hC_inv.le
     _ = C_inv * K_H * ‖ϕ - ψ‖ := by ring
 
-/-- Lemma `\label{Sch1}`(2) (continuity): `F_weighted` is continuous on `B_μ`. -/
+/-- Lemma 3.8(2) (continuity): `F_weighted` is continuous on `B_μ`. -/
 theorem F_weighted_continuous {c D β : ℝ} (hc : 0 < c) (hD : 0 < D) (hβ : 0 < β)
     {τ : ℝ} (hτ : 0 ≤ τ) {K : ℝ} {f : HistorySpace τ → ℝ}
     (hC2 : CondC2 c hc hτ K β f) {μ : ℝ} (hμ : 0 ≤ μ)
@@ -1086,7 +1086,7 @@ private lemma F_weighted_lip_on_Icc {c D β : ℝ} (hc : 0 < c) (hD : 0 < D) (h�
           (hint_exp.const_mul _) (Filter.Eventually.of_forall hpt_bd)
     _ = L_n * |t₁ - t₂| := by rw [integral_const_mul]; dsimp [L_n]; ring
 
-/-- Lemma `\label{Sch1}`(3) (compactness): under `(C1)`–`(C3)` and three distinct real roots
+/-- Lemma 3.8(3) (compactness): under `(C1)`–`(C3)` and three distinct real roots
 `λ₁ < λ₂ < 0 < λ₃` with `0 < μ < min (-λ₂) λ₃`, the image `F_weighted '' GammaWeighted μ K` has
 compact closure in `B_μ`. -/
 theorem F_weighted_isCompact_closure_image {c D β : ℝ} (hc : 0 < c) (hD : 0 < D) (hβ : 0 < β)
@@ -1174,11 +1174,11 @@ theorem F_weighted_isCompact_closure_image {c D β : ℝ} (hc : 0 < c) (hD : 0 <
 
 end WeightedOperatorsAndSchauder
 
-/-! ### 3. Theorem `\label{main1}`: Traveling waves between upper and lower solutions -/
+/-! ### 3. Theorem 3.9: Traveling waves between upper and lower solutions -/
 
 section TheoremMain1
 
-/-- Theorem `\label{main1}`: under `(C1)`–`(C3)` and three distinct real roots
+/-- Theorem 3.9: under `(C1)`–`(C3)` and three distinct real roots
 `λ₁ < λ₂ < 0 < λ₃` of `charPoly c D β`, if `overline_ϕ, underline_ϕ ∈ Γ` are ordered upper and
 lower solutions with `0 ≤ underline_ϕ t ≤ overline_ϕ t` for all `t ∈ ℝ`, then there exists a
 monotone traveling-wave solution `ϕ ∈ Γ ∩ BC^3(ℝ, ℝ)` of `profileODE` satisfying
@@ -1237,11 +1237,11 @@ theorem exists_travelingWave_between_upper_lower {c D β : ℝ} (hc : 0 < c) (hD
 
 end TheoremMain1
 
-/-! ### 4. Lemma `\label{diff1}` and Remark: Vanishing derivatives at `+∞` -/
+/-! ### 4. Lemma 3.10 and Remark: Vanishing derivatives at `+∞` -/
 
 section VanishingDerivatives
 
-/-- Lemma `\label{diff1}`: if `ϕ : ℝ → ℝ` is differentiable, `deriv ϕ` is uniformly continuous,
+/-- Lemma 3.10: if `ϕ : ℝ → ℝ` is differentiable, `deriv ϕ` is uniformly continuous,
 and `lim_{t → +∞} ϕ(t) = a`, then `lim_{t → +∞} ϕ'(t) = 0`. -/
 theorem tendsto_deriv_zero_of_uniformContinuous_of_tendsto {ϕ : ℝ → ℝ} {a : ℝ}
     (hdiff : Differentiable ℝ ϕ) (huc : UniformContinuous (deriv ϕ))
@@ -1293,7 +1293,7 @@ private lemma uniformContinuous_of_deriv_bdd {g : ℝ → ℝ} (hdiff : Differen
         rw [mul_div_assoc', div_lt_iff₀ (by positivity)]
         nlinarith
 
-/-- Remark following Lemma `\label{diff1}`: if `ϕ ∈ BC^3(ℝ, ℝ)` and `lim_{t → +∞} ϕ(t) = a`,
+/-- Remark following Lemma 3.10: if `ϕ ∈ BC^3(ℝ, ℝ)` and `lim_{t → +∞} ϕ(t) = a`,
 then both `lim_{t → +∞} ϕ'(t) = 0` and `lim_{t → +∞} ϕ''(t) = 0`. -/
 theorem tendsto_derivs_zero_of_memBCk_three_of_tendsto {ϕ : ℝ → ℝ} {a : ℝ}
     (hmem : MemBCk 3 ϕ) (hlim : Filter.Tendsto ϕ Filter.atTop (nhds a)) :
@@ -1323,7 +1323,7 @@ theorem tendsto_derivs_zero_of_memBCk_three_of_tendsto {ϕ : ℝ → ℝ} {a : �
 
 end VanishingDerivatives
 
-/-! ### 5. Theorem `\label{the main2}`: Traveling waves without `-∞` lower-solution limit -/
+/-! ### 5. Theorem 3.11: Traveling waves without `-∞` lower-solution limit -/
 
 section TheoremMain2
 
@@ -1379,7 +1379,7 @@ private lemma eq_K_of_profileODE_tendsto {c D : ℝ} (hc : 0 < c) {τ : ℝ} (h�
     simpa [div_mul_cancel₀ _ hcne] using hmul
   exact (hC1.2.2.2 k hk_pos hk_lt).ne' hf_zero
 
-/-- Theorem `\label{the main2}`: under `(C1)`–`(C3)` and three distinct real roots
+/-- Theorem 3.11: under `(C1)`–`(C3)` and three distinct real roots
 `λ₁ < λ₂ < 0 < λ₃` of `charPoly c D β`, if `overline_ϕ ∈ Γ` is an upper solution and
 `underline_ϕ` is a lower solution (not necessarily in `Γ`) satisfying
 `0 ≤ underline_ϕ t ≤ overline_ϕ t` for all `t ∈ ℝ` and `lim_{t → +∞} underline_ϕ(t) = a` with

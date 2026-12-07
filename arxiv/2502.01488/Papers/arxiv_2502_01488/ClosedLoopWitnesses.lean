@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Niels Krausch, Martin Doff-Sotta, Mark
    Cannon, Peter Neubauer, Mariano Nicolas Cruz Bournazou, "Deep learning adaptive Model
    Predictive Control of Fed-Batch Cultivations", arXiv:2502.01488,
-   https://arxiv.org/abs/2502.01488v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2502.01488v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original

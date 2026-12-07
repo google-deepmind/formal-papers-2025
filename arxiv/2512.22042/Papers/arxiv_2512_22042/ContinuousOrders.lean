@@ -51,20 +51,17 @@ Bezhanishvili, and Nick Bezhanishvili, *Esakia order-compactifications and local
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2512.22042v1`), Section 4
-(`\label{Section: Esakia order-compactifications}`, lines 572–686):
-- Definition 4.1 (`\label{def: continuously ordered}`, lines 572–587): `IsContinuouslyOrdered`,
-  `IsEsakiaSpace`.
+Corresponds to `main.tex` (`arXiv:2512.22042v1`), Section 4 (lines 572–686):
+- Definition 4.1 (lines 572–587): `IsContinuouslyOrdered`, `IsEsakiaSpace`.
 - Theorem 4.2 (lines 597–607): `esakiaSpace_iff_priestleySpace_and_isContinuouslyOrdered`,
   `esakiaSpace_stone_tfae`.
-- Definition 4.3 and Remark 4.4 (`\label{rem: Different presentations of p-morphisms}`,
-  lines 613–636): `IsPMorphism`, `isPMorphism_tfae`, `isPMorphism_esakiaIso`,
-  `exists_isTopOrderEmbedding_not_isPMorphism`.
+- Definition 4.3 and Remark 4.4 (lines 613–636): `IsPMorphism`, `isPMorphism_tfae`,
+  `isPMorphism_esakiaIso`, `exists_isTopOrderEmbedding_not_isPMorphism`.
 - Theorem 4.5 (lines 657–661): `esakiaCatDuality` (via canonical `EsakiaCat` and `esakiaDuality`).
-- Fact 4.6 (`\label{fact: Condition for being a continuous p-morphism}`, lines 667–682):
-  `esakiaSpace_of_isClosed_isUpperSet`, `coe_himp_clopenUpperSet_eq_setOf_Ici`,
-  `IsPMorphism.comap_map_himp`, `isPMorphism_iff_comap_map_himp`,
-  `comap_map_himp_iff_preimage_lowerClosure_subset`, `heytingHom_injective_iff_surjective_comap`,
+- Fact 4.6 (lines 667–682): `esakiaSpace_of_isClosed_isUpperSet`,
+  `coe_himp_clopenUpperSet_eq_setOf_Ici`, `IsPMorphism.comap_map_himp`,
+  `isPMorphism_iff_comap_map_himp`, `comap_map_himp_iff_preimage_lowerClosure_subset`,
+  `heytingHom_injective_iff_surjective_comap`,
   `heytingHom_injective_iff_surjective_priestleyComap`.
 -/
 

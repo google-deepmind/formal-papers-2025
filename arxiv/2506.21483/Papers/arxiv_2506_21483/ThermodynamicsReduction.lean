@@ -461,7 +461,8 @@ theorem phaseEnthalpyDiff_lt_zero_realColumnLaws {C : ℕ} (antoine : Fin C → 
     (hhvapPos : ∀ i, 0 < clausiusClapeyronHvap (antoine i) Rgas Tcur) :
     (realColumnLaws antoine nrtl alpha dippr Tref Rgas holdup S).fhl Tnext y -
       (realColumnLaws antoine nrtl alpha dippr Tref Rgas holdup S).fhv Tcur y < 0 :=
-  phaseEnthalpyDiff_lt_zero (hl := fun i t ↦ liquidEnthalpy (dippr i) Tref t)
+  phaseEnthalpyDiff_lt_zero (laws := realColumnLaws antoine nrtl alpha dippr Tref Rgas holdup S)
+    (hl := fun i t ↦ liquidEnthalpy (dippr i) Tref t)
     (hv := fun i t ↦ vaporEnthalpy (antoine i) (dippr i) Tref Rgas t)
     (hvap := fun i t ↦ clausiusClapeyronHvap (antoine i) Rgas t)
     (cl := fun i t ↦ dipprCp (dippr i) t) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)

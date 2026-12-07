@@ -1,16 +1,18 @@
-# PoLAR: Polar-Decomposed Low-Rank Adapter Representation (`arXiv:2506.03133v1`)
+# PoLAR: Polar-Decomposed Low-Rank Adapter Representation (`arXiv:2506.03133v2`)
 
-Formalization in Lean 4 (`v4.36.0`, `module` system) of Kai Lion, Liang Zhang, Bingcong Li, and Niao He, *PoLAR: Polar-Decomposed Low-Rank Adapter Representation* (`arXiv:2506.03133v1`), inside `namespace Papers.arxiv_2506_03133`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 (`v4.36.0`, `module` system) of Kai Lion, Liang Zhang, Bingcong Li, and Niao He, *PoLAR: Polar-Decomposed Low-Rank Adapter Representation* (`arXiv:2506.03133v2`), inside `namespace Papers.arxiv_2506_03133`.
 
 ## Formalization Notes
 
-This note records two mathematical discrepancies identified and repaired during the Lean 4 formalization of Kai Lion, Liang Zhang, Bingcong Li, and Niao He, *PoLAR: Polar-Decomposed Low-Rank Adapter Representation* (`arXiv:2506.03133v1`), together with minor proof-exposition slips handled in the formalization.
+This note records two mathematical discrepancies identified and repaired during the Lean 4 formalization of Kai Lion, Liang Zhang, Bingcong Li, and Niao He, *PoLAR: Polar-Decomposed Low-Rank Adapter Representation* (`arXiv:2506.03133v2`), together with minor proof-exposition slips handled in the formalization.
 
 ---
 
 ### 1. Reverse-Index Pairing in Orthogonal Complement Singular Values (`lemma.apdx.sin-cos`)
 
-- **Source location**: `appendix/useful_facts_v1.tex:30-32, 50` (`\label{lemma.apdx.sin-cos}`, `arXiv:2506.03133v1`).
+- **Source location**: `appendix/useful_facts_v1.tex:30-32, 50` (`\label{lemma.apdx.sin-cos}`, `arXiv:2506.03133v2`).
 - **Compiled statement**: For $\mathbf{X} \in \mathsf{St}(m, r)$, $\mathbf{U} \in \mathsf{St}(m, r_A)$ with $r_A \le r$, and orthogonal complement $\mathbf{U}_\perp \in \mathbb{R}^{m \times (m - r_A)}$, setting $\mathbf{\Phi} = \mathbf{U}^\top \mathbf{X}$ and $\mathbf{\Omega} = \mathbf{U}_\perp^\top \mathbf{X}$, the lemma states that $\sigma_i^2(\mathbf{\Phi}) + \sigma_i^2(\mathbf{\Omega}) = 1$ holds for all $i \in \{1, 2, \ldots, r\}$ under decreasing singular-value ordering $\sigma_1 \ge \sigma_2 \ge \cdots \ge \sigma_r$ (`main.tex:138`).
 - **Issue**: From $\mathbf{\Phi}^\top \mathbf{\Phi} + \mathbf{\Omega}^\top \mathbf{\Omega} = \mathbf{I}_r$, the matrices $\mathbf{\Phi}^\top \mathbf{\Phi}$ and $\mathbf{\Omega}^\top \mathbf{\Omega} = \mathbf{I}_r - \mathbf{\Phi}^\top \mathbf{\Phi}$ share eigenspaces, so the eigenvalues of $\mathbf{\Omega}^\top \mathbf{\Omega}$ are $1 - \sigma_i^2(\mathbf{\Phi})$. Because $x \mapsto 1 - x$ reverses order, sorting both spectra in nonincreasing order pairs $\sigma_i^2(\mathbf{\Phi})$ with $\sigma_{r + 1 - i}^2(\mathbf{\Omega})$ rather than $\sigma_i^2(\mathbf{\Omega})$ (in $0$-based indexing `k : Fin r`, $\sigma_k(\mathbf{\Phi})^2 + \sigma_{r - 1 - k}(\mathbf{\Omega})^2 = 1$).
 - **Counterexample (`Papers.arxiv_2506_03133.erratum_sinCos_same_index_counterexample`)**: Take $m = 4$, $r = 2$, $r_A = 1$, $\mathbf{U} = [\mathbf{e}_0]$, $\mathbf{U}_\perp = [\mathbf{e}_1, \mathbf{e}_2, \mathbf{e}_3]$, and $\mathbf{X} = [\mathbf{e}_0, \mathbf{e}_1]$. All hypotheses of `lemma.apdx.sin-cos` hold ($\mathbf{X} \in \mathsf{St}(4, 2)$, $\mathbf{U} \in \mathsf{St}(4, 1)$, $\mathbf{U}_\perp \in \mathsf{St}(4, 3)$, $\mathbf{U}\mathbf{U}^\top + \mathbf{U}_\perp\mathbf{U}_\perp^\top = \mathbf{I}_4$), yet $\sigma_0(\mathbf{\Phi}) = 1$ and $\sigma_0(\mathbf{\Omega}) = 1$, giving $\sigma_0(\mathbf{\Phi})^2 + \sigma_0(\mathbf{\Omega})^2 = 2 \neq 1$ and $\sigma_1(\mathbf{\Phi})^2 + \sigma_1(\mathbf{\Omega})^2 = 0 \neq 1$.
@@ -22,7 +24,7 @@ This note records two mathematical discrepancies identified and repaired during 
 
 ### 2. Target Matrix Sign in Whitened-Data MSE Equivalence (`appdx:whitened-data`)
 
-- **Source location**: `appendix/useful_facts_v1.tex:167-169` (`\label{appdx:whitened-data}`, `arXiv:2506.03133v1`).
+- **Source location**: `appendix/useful_facts_v1.tex:167-169` (`\label{appdx:whitened-data}`, `arXiv:2506.03133v2`).
 - **Compiled statement**: For whitened feature matrix $\mathbf{D} \in \mathbb{R}^{n \times N}$ ($\mathbf{D}\mathbf{D}^\top = \mathbf{I}_n$), labels $\mathbf{A} \in \mathbb{R}^{m \times N}$, pretrained weight $\mathbf{W}_0 \in \mathbb{R}^{m \times n}$, and $\mathbf{\Lambda} = \mathbf{A}\mathbf{D}^\top$, line 167 correctly obtains
   $$L(\mathbf{X}, \mathbf{Y}) = \|(\mathbf{W}_0 + \mathbf{X}\mathbf{Y}^\top) - \mathbf{\Lambda}\|_{\mathsf{F}}^2 + c, \quad c = -\operatorname{Tr}(\mathbf{\Lambda}\mathbf{\Lambda}^\top) + \operatorname{Tr}(\mathbf{A}\mathbf{A}^\top),$$
   but lines 168–169 rewrite this as $\|\mathbf{X}\mathbf{Y}^\top - \mathbf{\Lambda}'\|_{\mathsf{F}}^2 + c$ with $\mathbf{\Lambda}' := \mathbf{W}_0 - \mathbf{\Lambda}$.
@@ -43,7 +45,7 @@ This note records two mathematical discrepancies identified and repaired during 
 - **Title**: *PoLAR: Polar-Decomposed Low-Rank Adapter Representation*
 - **Author(s)**: Kai Lion, Liang Zhang, Bingcong Li, Niao He
 - **Copyright**: Copyright © 2025 Kai Lion, Liang Zhang, Bingcong Li, Niao He (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.03133 (`arXiv:2506.03133v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2506.03133 (`arXiv:2506.03133v2`); arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -112,4 +114,4 @@ This note records two mathematical discrepancies identified and repaired during 
 ## Formalization Context
 
 - **Empirical & experimental sections**: Section 4 (`sec.num`) and Appendix D (`appdx:additional-exps`, `app:experimental-setup`) report empirical evaluations of LLM fine-tuning (DeBERTa-v3, Llama-2-7B, Gemma-2-2B, Gemma-3-12B/27B) and GPU kernel microbenchmarks rather than mathematical claims; all mathematical definitions, equations, algorithms, lemmas, and theorems across Sections 1–3 and Appendices A–C are formalized.
-- **Repaired formalization notes**: Two minor mathematical discrepancies in Appendix A of `arXiv:2506.03133v1` (the singular-value index ordering in `lemma.apdx.sin-cos` and a sign flip in the whitened-data target matrix in `appdx:whitened-data`) were identified, proved false via explicit counterexamples under standard Lean axioms, and repaired so that all downstream results hold unconditionally; see [Formalization Notes](#formalization-notes).
+- **Repaired formalization notes**: Two minor mathematical discrepancies in Appendix A of `arXiv:2506.03133v2` (the singular-value index ordering in `lemma.apdx.sin-cos` and a sign flip in the whitened-data target matrix in `appdx:whitened-data`) were identified, proved false via explicit counterexamples under standard Lean axioms, and repaired so that all downstream results hold unconditionally; see [Formalization Notes](#formalization-notes).

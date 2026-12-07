@@ -28,7 +28,7 @@ import TauCeti.Topology.Instances.Matrix
 # Singular Wishart Bartlett Decomposition and Oracle Augmented Cholesky Estimator
 
 This module formalizes Section 2.3 (equations (13)–(16)) of Olivier Besson, *"Covariance matrix
-estimation in the singular case using regularized Cholesky factor"* (`arXiv:2505.16302v1`),
+estimation in the singular case using regularized Cholesky factor"* (`arXiv:2505.16302v2`),
 under standard Lean axioms.
 
 When `n ≤ p` independent centered Gaussian samples of dimension `p` with covariance `Σ = L Lᵀ`
@@ -67,7 +67,7 @@ establishes that `d₁,ⱼ = (p + n - 2j - 1)⁻¹` (0-based `j`) together with
 
 ## Source correspondence
 
-Corresponds to `reg_chol_singular_arxiv.tex` (`arXiv:2505.16302v1`),
+Corresponds to `reg_chol_singular_arxiv.tex` (`arXiv:2505.16302v2`),
 Section 2.3 (`\subsection{Oracle estimator}`), equations (13)–(16).
 -/
 

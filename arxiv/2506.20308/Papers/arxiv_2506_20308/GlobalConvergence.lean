@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wei Cai, Shuixin Fang, Tao Zhou, "Deep
    random difference method for high-dimensional quasilinear parabolic partial differential
-   equations", arXiv:2506.20308 (v1), https://arxiv.org/abs/2506.20308v1. Original paper copyright
+   equations", arXiv:2506.20308 (v2), https://arxiv.org/abs/2506.20308v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,9 +20,9 @@ import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.Probability.Independence.Basic
 
 /-!
-# Global Convergence and Joint Non-Vacuity for the Deep RDM (`arXiv:2506.20308v1`)
+# Global Convergence and Joint Non-Vacuity for the Deep RDM (`arXiv:2506.20308v2`)
 
-This module formalizes Appendix A.3 (`Theorem 4`, `thm_convergence`) of `arXiv:2506.20308v1` under
+This module formalizes Appendix A.3 (`Theorem 4`, `thm_convergence`) of `arXiv:2506.20308v2` under
 standard Lean axioms: the exact-solution RDM loss bound (Eq. (156)), the full first-order
 mean-square global convergence theorem (Eq. (151)), the terminal-enforced architecture
 corollary eliminating `\mathbb{M}_N^2[v - \hat{v}]`, and a concrete non-degenerate intended-domain

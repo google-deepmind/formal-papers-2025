@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Gaigall, Stefan Weber, "Jointly
    Exchangeable Collective Risk Models: Interaction, Structure, and Limit Theorems",
-   arXiv:2504.06287 (v1), https://arxiv.org/abs/2504.06287. Original paper copyright (c) 2026
+   arXiv:2504.06287 (v2), https://arxiv.org/abs/2504.06287. Original paper copyright (c) 2026
    Daniel Gaigall, Stefan Weber (retained under CC BY 4.0:
    https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -34,10 +34,10 @@ import TauCeti.Probability.Independence.InfinitePi
 /-!
 # Large-Portfolio Central Limit Theorems and Mixture Approximations
 
-Formalizes Theorem 8 (`Risk-model.tex`, `\label{thm2}`) and Remark 9 (`\label{rmk2}`) of
-`arXiv:2504.06287v1`: Case-1 counterexample without `0 < tauSq P G` (`exists_thm2_counterexample`),
-repaired `thm2_a`/`thm2_b`, and `rmk2_normalMixture_cdf_approx`. Note: `Risk-model.tex:494-516`
-omits `0 < tauSq P G` (`Risk-model.tex:1179`). Uses only standard Lean axioms.
+Formalizes Theorem 8 (Section 3.2, `Risk-model.tex`) and Remark 9 (Section 3.2) of
+`arXiv:2504.06287v2`: counterexample without `0 < tauSq P G` (`exists_thm2_counterexample`),
+repaired `thm2_a`/`thm2_b`, and `rmk2_normalMixture_cdf_approx`. Note: `Risk-model.tex:493-515`
+omits `0 < tauSq P G` (`Risk-model.tex:1178`). Uses only standard Lean axioms.
 -/
 
 public section
@@ -46,7 +46,7 @@ namespace Papers.arxiv_2504_06287
 open Filter MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal Topology
 
-/-! ## Case-1 Counterexample to Literal Theorem 8 (`\label{thm2}`, without `0 < tauSq P G`) -/
+/-! ## Counterexample to Literal Theorem 8 (Section 3.2, without `0 < tauSq P G`) -/
 section Counterexample
 
 /-- Sample space for the `τ² = 0` counterexample: `Option ℕ`-indexed fair coin sequences. -/
@@ -141,9 +141,17 @@ theorem counterexProb_nullSingletonClass : NullSingletonClass counterexProb := b
 
 /-- `counterexN` is a counting process. -/
 theorem counterex_isCountingProcess : IsCountingProcess counterexN := by
-  rw [isCountingProcess_def]; exact ⟨fun _ ↦ measurable_const, counterexN_zero, fun _ _ _ hst ↦
-    by simp only [counterexN_def]; split_ifs with hs ht
-       exacts [le_rfl, absurd (hs.trans hst) ht, Nat.zero_le _, le_rfl]⟩
+  rw [isCountingProcess_def]
+  refine ⟨fun _ ↦ measurable_const, counterexN_zero, fun _ _ _ hst ↦ ?_, fun _ t ↦ ?_⟩
+  · simp only [counterexN_def]
+    split_ifs with hs ht
+    exacts [le_rfl, absurd (hs.trans hst) ht, Nat.zero_le _, le_rfl]
+  · rcases lt_or_ge t (1 : ℝ≥0) with ht | ht
+    · exact tendsto_const_nhds.congr' (Filter.Eventually.mono
+        (nhdsWithin_le_nhds (isOpen_Iio.mem_nhds ht)) fun s hs ↦ by
+          simp [counterexN_def, not_le.mpr hs, not_le.mpr ht])
+    · exact tendsto_const_nhds.congr' (Filter.Eventually.mono self_mem_nhdsWithin fun s hs ↦ by
+        simp [counterexN_def, ht, ht.trans hs])
 
 /-- `counterexG` satisfies `Assumption1`. -/
 theorem counterex_assumption1 : Assumption1 counterexProb counterexG := by
@@ -313,7 +321,7 @@ theorem counterex_lower_bound {n : ℕ} (hn : 2 ≤ n) (ω : CounterexOmega) :
   rw [le_div_iff₀ (Real.sqrt_pos.mpr (counterex_sigmaLSq_pos hn)), htot, counterex_muL n]
   nlinarith [sq_nonneg T]
 
-/-- Literal Theorem 8(a) (`\label{thm2}`) fails without `0 < tauSq P G` (at `m = 1`). -/
+/-- Literal Theorem 8(a) (Section 3.2) fails without `0 < tauSq P G` (at `m = 1`). -/
 theorem not_thm2_a_without_tauSq_pos :
     ¬ TendstoInDistribution (fun n ω ↦ (fixedCountTotalLoss counterexGk n 1 ω -
         (1 : ℝ) * muL counterexProb counterexG n) / Real.sqrt (sigmaLSq counterexProb counterexG n))
@@ -333,7 +341,7 @@ theorem not_thm2_a_without_tauSq_pos :
         not_le]; have hlb := counterex_lower_bound hn ω; rw [one_mul]; linarith,
     measureReal_empty]
 
-/-- Literal Theorem 8(b) (`\label{thm2}`) fails without `0 < tauSq P G` (at `t = 1`). -/
+/-- Literal Theorem 8(b) (Section 3.2) fails without `0 < tauSq P G` (at `t = 1`). -/
 theorem not_thm2_b_without_tauSq_pos :
     ¬ TendstoInDistribution (fun n ω ↦ (totalLoss counterexGk counterexN n 1 ω -
         (counterexN 1 ω : ℝ) * muL counterexProb counterexG n) /
@@ -350,7 +358,7 @@ theorem not_thm2_b_without_tauSq_pos :
         measure_univ, one_smul], Measure.dirac_bind (measurable_of_countable _)]; simp
   convert not_thm2_a_without_tauSq_pos using 2
 
-/-- Bundled witness showing literal Theorem 8(a) and 8(b) (`\label{thm2}`) fail when `0 < tauSq
+/-- Bundled witness showing literal Theorem 8(a) and 8(b) (Section 3.2) fail when `0 < tauSq
 P G` is omitted. -/
 theorem exists_thm2_counterexample :
     ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
@@ -371,7 +379,7 @@ theorem exists_thm2_counterexample :
 
 end Counterexample
 
-/-! ## Shared Counting Decomposition Helpers & Repaired Theorem 8 (`\label{thm2}`) -/
+/-! ## Shared Counting Decomposition Helpers & Repaired Theorem 8 (Section 3.2) -/
 section Theorem2
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {N : ℝ≥0 → Ω → ℕ}
@@ -459,7 +467,7 @@ private lemma charFun_normalMixture (ν : Measure ℕ) [IsProbabilityMeasure ν]
   exact tsum_congr fun m ↦ by
     rw [integral_smul_measure, charFun_apply_real, Complex.real_smul, measureReal_def]
 
-/-- **Theorem 8(a)** (`\label{thm2}`, repaired with `0 < tauSq P G`): for every `m : ℕ`, the
+/-- **Theorem 8(a)** (Section 3.2, repaired with `0 < tauSq P G`): for every `m : ℕ`, the
 standardized
 fixed-count portfolio loss converges in distribution as `n → ∞` to `gaussianReal 0 (m : ℝ≥0)`. -/
 theorem thm2_a [IsProbabilityMeasure P] (h1 : Assumption1 P G) (h2 : Assumption2 P G)
@@ -494,7 +502,7 @@ theorem thm2_a [IsProbabilityMeasure P] (h1 : Assumption1 P G) (h2 : Assumption2
     congr 1; push_cast; ring]
   simpa only [hcf, Measure.map_id] using (hH0.tendsto_charFun_filter u).pow m
 
-/-- **Theorem 8(b)** (`\label{thm2}`, repaired with `0 < tauSq P G`): for every `t : ℝ≥0`, the
+/-- **Theorem 8(b)** (Section 3.2, repaired with `0 < tauSq P G`): for every `t : ℝ≥0`, the
 standardized dynamic
 total loss converges in distribution as `n → ∞` to `normalMixture (P.map (N t)) 0 1`. -/
 theorem thm2_b [IsProbabilityMeasure P] (h1 : Assumption1 P G) (h2 : Assumption2 P G)
@@ -539,7 +547,7 @@ theorem thm2_b [IsProbabilityMeasure P] (h1 : Assumption1 P G) (h2 : Assumption2
   simpa only [Measure.map_id] using tendsto_const_nhds.mul
     ((thm2_a h1 h2 h3 h4 hτ m).tendsto_charFun_filter u)
 
-/-! ## Remark 9 (`\label{rmk2}`): Uniform Kolmogorov Approximation by Normal Mixture -/
+/-! ## Remark 9 (Section 3.2): Uniform Kolmogorov Approximation by Normal Mixture -/
 
 private lemma cdf_gaussianReal_linear {m : ℕ} (hm : m ≠ 0) (μ : ℝ) {v : ℝ≥0} (hv : v ≠ 0)
     (x : ℝ) : cdf (gaussianReal ((m : ℝ) * μ) (m • v)) x =
@@ -570,7 +578,7 @@ private lemma measureReal_totalLoss_le_eq_tsum [IsProbabilityMeasure P]
     (fun ω ↦ F m fun k ↦ eventLoss Gₖ n k ω) (by ext ω; dsimp [F]; simp [Set.indicator,
     fixedCountTotalLoss_eq_sum_eventLoss])]
 
-/-- **Remark 9** (`\label{rmk2}`): under `Assumption1`–`Assumption4` and `0 < tauSq P G`, for
+/-- **Remark 9** (Section 3.2): under `Assumption1`–`Assumption4` and `0 < tauSq P G`, for
 every `t : ℝ≥0` the
 distribution function of `totalLoss Gₖ N n t` converges uniformly in Kolmogorov distance as `n → ∞`
 to that of `normalMixture (P.map (N t)) (muL P G n) (sigmaLSq P G n).toNNReal`. -/

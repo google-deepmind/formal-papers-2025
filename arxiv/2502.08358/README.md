@@ -1,8 +1,10 @@
-# Operator-isomorphism pairs and Zak transform methods for the study of Gabor systems (`arXiv:2502.08358v1`)
+# Operator-isomorphism pairs and Zak transform methods for the study of Gabor systems (`arXiv:2502.08358v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The following discrepancies in `Zak_SampTA_Faulhuber.tex` (`arXiv:2502.08358v1`) were identified and resolved during formalization:
+The following discrepancies in `Zak_SampTA_Faulhuber.tex` (`arXiv:2502.08358v2`) were identified and resolved during formalization:
 
 1. **Quasi-periodicity phase sign in Section 5 (unnumbered quasi-periodicity display)**:
    - **Source statement**: With the Zak transform defined in Section 4, Equation (7) as
@@ -29,14 +31,14 @@ The following discrepancies in `Zak_SampTA_Faulhuber.tex` (`arXiv:2502.08358v1`)
 - **Title**: *Operator-isomorphism pairs and Zak transform methods for the study of Gabor systems*
 - **Author(s)**: Markus Faulhuber
 - **Copyright**: Copyright © 2025 Markus Faulhuber (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.08358 (`arXiv:2502.08358v1`); arXiv math.FA (2025)
+- **Source**: https://arxiv.org/abs/2502.08358 (`arXiv:2502.08358v2`); arXiv math.FA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Mathematical Scope
 
-This directory contains a Lean 4 formalization of Markus Faulhuber's preprint *"Operator-isomorphism pairs and Zak transform methods for the study of Gabor systems"* (`arXiv:2502.08358v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This directory contains a Lean 4 formalization of Markus Faulhuber's preprint *"Operator-isomorphism pairs and Zak transform methods for the study of Gabor systems"* (`arXiv:2502.08358v2`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 All definitions, propositions, lemmas, theorems, and corollaries across Sections 1–6 (including Subsections 6.1, 6.2, and 6.3) are formalized on canonical $L^2(\mathbb{R}, \mathbb{C})$, Schwartz space $\mathcal{S}(\mathbb{R}, \mathbb{C})$, Wiener amalgam space $W_0(\mathbb{R})$, Gabor, fractional Fourier, $2\pi$-normalized Hermite, and Jacobi $\vartheta_3$ carriers:
 

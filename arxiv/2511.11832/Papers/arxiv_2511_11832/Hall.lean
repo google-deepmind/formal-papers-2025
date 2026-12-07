@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Hankel Polynomial Inspection and the Laurent-Series Hall Theorem
 
-This module formalizes Section 3 of Gayfulin–Nesharim (`arXiv:2511.11832v1`):
+This module formalizes Section 3 of Gayfulin–Nesharim (`arXiv:2511.11832v2`):
 
 1. **Multivariate Hankel polynomial inspection (`\ref{lem:inspection}`)**: `hankelMvPoly`,
    `hankelMinorRemainderMvPoly`, `hankelCharTwoRemainderMvPoly`, homogeneity of degree $h + 1$,
@@ -51,7 +51,7 @@ This module formalizes Section 3 of Gayfulin–Nesharim (`arXiv:2511.11832v1`):
 
 ## Source correspondence
 
-In `shulga_analogue.tex` (`arXiv:2511.11832v1`, Section 3):
+In `shulga_analogue.tex` (`arXiv:2511.11832v2`, Section 3):
 
 * `\label{lem:inspection}`: `hankelMvPoly`,
   `hankelMinorRemainderMvPoly`, `hankelCharTwoRemainderMvPoly`, `hankel_inspection`,

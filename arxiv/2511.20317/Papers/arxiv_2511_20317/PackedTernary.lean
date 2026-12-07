@@ -106,8 +106,9 @@ def IsCanonical (a : PackedTernary w) : Prop :=
 
 /-- Characterization of `IsCanonical` by bitmask equality. -/
 theorem isCanonical_iff (a : PackedTernary w) :
-    a.IsCanonical ↔ a.signs &&& a.digits = a.signs :=
-  Iff.rfl
+    a.IsCanonical ↔ a.signs &&& a.digits = a.signs := by
+  rcases a with ⟨digits, signs⟩
+  rfl
 
 /-- Pointwise characterization of `IsCanonical`: whenever `digits[i] = false`,
 `signs[i] = false`. -/
@@ -284,6 +285,7 @@ theorem decode_sub_of_valid {a b : PackedTernary w} (hv : (sub a b).2 = true) (i
 
 /-- Negation produces a canonical packed ternary vector. -/
 theorem neg_isCanonical (a : PackedTernary w) : (neg a).IsCanonical := by
+  rcases a with ⟨digits, signs⟩
   rw [isCanonical_iff_forall]
   intro i hi hdi
   simp only [neg, BitVec.getElem_and] at hdi ⊢

@@ -10,21 +10,22 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.Matrix.RayleighBound
-public import PaperLib.Optimization.FirstOrder.Smoothness
+public import Mathlib.Analysis.Matrix.PosDef
 public import PaperLib.Analysis.Variational.MoreauDecomposition
+public import TauCeti.Analysis.Convex.FenchelMoreau
 public import TauCeti.Analysis.Matrix.EuclideanLin
 
 import Mathlib.Algebra.Order.Star.Real
+import PaperLib.Analysis.Matrix.RayleighBound
+import PaperLib.Optimization.FirstOrder.Smoothness
 import TauCeti.Analysis.Convex.EffectiveDomain
-import TauCeti.Analysis.Convex.FenchelMoreau
 import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 
 /-!
 # Accelerated Primal–Dual Fixed-Point Algorithm: Core Operators and Properties
 
 Core mathematical definitions and foundational lemmas for Ya-Nan Zhu's
-*Accelerated primal dual fixed point algorithm* (`arXiv:2511.00385`):
+*Accelerated primal dual fixed point algorithm* (`arXiv:2511.00385v1`):
 
 1. Matrix spectral radius `rhoMax`, positive semidefiniteness of `B * Bᵀ` and
    `M = λ⁻¹ (I - λ B Bᵀ)`, and the induced metric quadratic form `‖·‖_M^2`.
@@ -32,11 +33,11 @@ Core mathematical definitions and foundational lemmas for Ya-Nan Zhu's
    Fenchel conjugate `g*` when `g : EuclideanSpace ℝ (Fin r) → ℝ` is convex and globally
    Lipschitz continuous (Rockafellar, Corollary 13.3.3).
 3. The APDFP iteration (`apdfpStep`, `apdfpIter`), its primal Moreau-decomposition equivalence
-   when `B = 1` and `λ = 1` (connection to NAG, `\eqref{APDFP_dual}`–`\eqref{APDFP_primal}`),
+   when `B = 1` and `λ = 1` (connection to NAG, Eqs. (2.1)–(2.2), `main.tex:378-391`),
    and its reduction to PDFP when `θ_k = 1` and `γ_k = γ`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -49,14 +50,20 @@ namespace Papers.arxiv_2511_00385
 
 section MatrixForms
 
-/-- Maximum eigenvalue `ρ_max(A)` of a real symmetric (`IsHermitian`) matrix `A : Matrix (Fin r)
-(Fin r) ℝ` with `r ≥ 1`. -/
-def rhoMax {r : ℕ} [NeZero r] {A : Matrix (Fin r) (Fin r) ℝ} (hA : A.IsHermitian) : ℝ :=
-  hA.eigenvalues₀ ⟨0, Fintype.card_pos⟩
+/-- Maximum eigenvalue `ρ_max(A)` of a real symmetric (`IsHermitian`) matrix
+`A : Matrix (Fin r) (Fin r) ℝ`, defined as `0` when `r = 0`. -/
+@[expose] def rhoMax {r : ℕ} {A : Matrix (Fin r) (Fin r) ℝ} (hA : A.IsHermitian) : ℝ :=
+  if hr : 0 < r then hA.eigenvalues₀ ⟨0, by simpa using hr⟩ else 0
 
 /-- Defining formula for `rhoMax`. -/
-theorem rhoMax_def {r : ℕ} [NeZero r] {A : Matrix (Fin r) (Fin r) ℝ} (hA : A.IsHermitian) :
-    rhoMax hA = hA.eigenvalues₀ ⟨0, Fintype.card_pos⟩ := rfl
+theorem rhoMax_def {r : ℕ} {A : Matrix (Fin r) (Fin r) ℝ} (hA : A.IsHermitian) :
+    rhoMax hA = if hr : 0 < r then hA.eigenvalues₀ ⟨0, by simpa using hr⟩ else 0 := rfl
+
+/-- When `r ≠ 0`, `rhoMax hA` equals `hA.eigenvalues₀ ⟨0, Fintype.card_pos⟩`. -/
+theorem rhoMax_eq_eigenvalues₀ {r : ℕ} [NeZero r] {A : Matrix (Fin r) (Fin r) ℝ}
+    (hA : A.IsHermitian) :
+    rhoMax hA = hA.eigenvalues₀ ⟨0, Fintype.card_pos⟩ := by
+  simp [rhoMax, Nat.pos_of_ne_zero (NeZero.ne r)]
 
 private lemma posSemidef_mul_transpose {r d : ℕ} (B : Matrix (Fin r) (Fin d) ℝ) :
     (B * Bᵀ).PosSemidef := by
@@ -85,36 +92,41 @@ theorem isHermitian_one_sub_smul_mul_transpose {r d : ℕ}
 
 /-- When `0 < lam` and `lam * ρ_max(B * Bᵀ) ≤ 1`, the matrix `1 - lam • (B * Bᵀ)` is positive
 semidefinite. -/
-theorem posSemidef_one_sub_smul_mul_transpose {r d : ℕ} [NeZero r]
+theorem posSemidef_one_sub_smul_mul_transpose {r d : ℕ}
     (B : Matrix (Fin r) (Fin d) ℝ) {lam : ℝ} (hlam_pos : 0 < lam)
     (hlam_le : lam * rhoMax (isHermitian_mul_transpose B) ≤ 1) :
     (1 - lam • (B * Bᵀ)).PosSemidef := by
   rw [Matrix.posSemidef_iff_dotProduct_mulVec]
   refine ⟨isHermitian_one_sub_smul_mul_transpose B lam, fun x ↦ ?_⟩
-  set v : EuclideanSpace ℝ (Fin r) := WithLp.toLp 2 x
-  have hquad : star x ⬝ᵥ ((1 - lam • (B * Bᵀ)) *ᵥ x) =
-      ‖v‖ ^ 2 - lam * ⟪v, (B * Bᵀ).toEuclideanLin v⟫_ℝ := by
-    simp only [star_trivial, sub_mulVec, one_mulVec, smul_mulVec, dotProduct_sub, dotProduct_smul,
-      smul_eq_mul]
-    have hnorm : x ⬝ᵥ x = ‖v‖ ^ 2 := by
-      rw [EuclideanSpace.norm_sq_eq]
-      simp [dotProduct, v, Real.norm_eq_abs, sq]
-    have hBB : x ⬝ᵥ ((B * Bᵀ) *ᵥ x) = ⟪v, (B * Bᵀ).toEuclideanLin v⟫_ℝ := by
-      rw [real_inner_comm]
-      simp [PiLp.inner_apply, toLpLin_apply, dotProduct, v]
-    rw [hnorm, hBB]
-  rw [hquad]
-  have hray := (isHermitian_mul_transpose B).inner_toEuclideanLin_le_eigenvalues₀_zero_mul_norm_sq v
-  change ⟪v, (B * Bᵀ).toEuclideanLin v⟫_ℝ ≤ rhoMax (isHermitian_mul_transpose B) * ‖v‖ ^ 2 at hray
-  have hmul : lam * ⟪v, (B * Bᵀ).toEuclideanLin v⟫_ℝ ≤
-      lam * (rhoMax (isHermitian_mul_transpose B) * ‖v‖ ^ 2) :=
-    mul_le_mul_of_nonneg_left hray hlam_pos.le
-  have h1 : lam * rhoMax (isHermitian_mul_transpose B) * ‖v‖ ^ 2 ≤ 1 * ‖v‖ ^ 2 :=
-    mul_le_mul_of_nonneg_right hlam_le (sq_nonneg _)
-  linarith
+  rcases Nat.eq_zero_or_pos r with rfl | hr
+  · simp [Subsingleton.elim x 0]
+  · have : NeZero r := ⟨Nat.ne_of_gt hr⟩
+    set v : EuclideanSpace ℝ (Fin r) := WithLp.toLp 2 x
+    have hquad : star x ⬝ᵥ ((1 - lam • (B * Bᵀ)) *ᵥ x) =
+        ‖v‖ ^ 2 - lam * ⟪v, (B * Bᵀ).toEuclideanLin v⟫_ℝ := by
+      simp only [star_trivial, sub_mulVec, one_mulVec, smul_mulVec, dotProduct_sub, dotProduct_smul,
+        smul_eq_mul]
+      have hnorm : x ⬝ᵥ x = ‖v‖ ^ 2 := by
+        rw [EuclideanSpace.norm_sq_eq]
+        simp [dotProduct, v, Real.norm_eq_abs, sq]
+      have hBB : x ⬝ᵥ ((B * Bᵀ) *ᵥ x) = ⟪v, (B * Bᵀ).toEuclideanLin v⟫_ℝ := by
+        rw [real_inner_comm]
+        simp [PiLp.inner_apply, toLpLin_apply, dotProduct, v]
+      rw [hnorm, hBB]
+    rw [hquad]
+    have hray :=
+      (isHermitian_mul_transpose B).inner_toEuclideanLin_le_eigenvalues₀_zero_mul_norm_sq v
+    rw [← rhoMax_eq_eigenvalues₀ (isHermitian_mul_transpose B)] at hray
+    have hmul : lam * ⟪v, (B * Bᵀ).toEuclideanLin v⟫_ℝ ≤
+        lam * (rhoMax (isHermitian_mul_transpose B) * ‖v‖ ^ 2) :=
+      mul_le_mul_of_nonneg_left hray hlam_pos.le
+    have h1 : lam * rhoMax (isHermitian_mul_transpose B) * ‖v‖ ^ 2 ≤ 1 * ‖v‖ ^ 2 :=
+      mul_le_mul_of_nonneg_right hlam_le (sq_nonneg _)
+    linarith
 
 /-- The metric matrix `M = λ⁻¹ (I - λ B Bᵀ)`. -/
-def metricMat {r d : ℕ} (B : Matrix (Fin r) (Fin d) ℝ) (lam : ℝ) : Matrix (Fin r) (Fin r) ℝ :=
+@[expose] def metricMat {r d : ℕ} (B : Matrix (Fin r) (Fin d) ℝ) (lam : ℝ) :
+    Matrix (Fin r) (Fin r) ℝ :=
   lam⁻¹ • (1 - lam • (B * Bᵀ))
 
 /-- Defining formula for `metricMat`. -/
@@ -128,7 +140,7 @@ theorem isHermitian_metricMat {r d : ℕ} (B : Matrix (Fin r) (Fin d) ℝ) (lam 
     (isHermitian_one_sub_smul_mul_transpose B lam).eq]
 
 /-- When `0 < lam` and `lam * ρ_max(B * Bᵀ) ≤ 1`, `metricMat B lam` is positive semidefinite. -/
-theorem posSemidef_metricMat {r d : ℕ} [NeZero r] (B : Matrix (Fin r) (Fin d) ℝ) {lam : ℝ}
+theorem posSemidef_metricMat {r d : ℕ} (B : Matrix (Fin r) (Fin d) ℝ) {lam : ℝ}
     (hlam_pos : 0 < lam) (hlam_le : lam * rhoMax (isHermitian_mul_transpose B) ≤ 1) :
     (metricMat B lam).PosSemidef := by
   rw [metricMat]
@@ -136,7 +148,8 @@ theorem posSemidef_metricMat {r d : ℕ} [NeZero r] (B : Matrix (Fin r) (Fin d) 
     (inv_nonneg.mpr hlam_pos.le)
 
 /-- Squared matrix semi-norm `‖y‖_M^2 = ⟪y, M y⟫`. -/
-def matNormSq {r : ℕ} (M : Matrix (Fin r) (Fin r) ℝ) (y : EuclideanSpace ℝ (Fin r)) : ℝ :=
+@[expose] def matNormSq {r : ℕ} (M : Matrix (Fin r) (Fin r) ℝ)
+    (y : EuclideanSpace ℝ (Fin r)) : ℝ :=
   ⟪y, M.toEuclideanLin y⟫_ℝ
 
 /-- Defining formula for `matNormSq`. -/
@@ -178,23 +191,31 @@ theorem inner_mat_three_point {r : ℕ} {M : Matrix (Fin r) (Fin r) ℝ} (hM : M
   ring
 
 /-- Upper bound `‖y‖_M^2 ≤ (ρ_max(I - λ B Bᵀ) / λ) * ‖y‖_2^2` for `M = λ⁻¹ (I - λ B Bᵀ)`. -/
-theorem matNormSq_metricMat_le {r d : ℕ} [NeZero r] (B : Matrix (Fin r) (Fin d) ℝ)
+theorem matNormSq_metricMat_le {r d : ℕ} (B : Matrix (Fin r) (Fin d) ℝ)
     {lam : ℝ} (hlam_pos : 0 < lam) (y : EuclideanSpace ℝ (Fin r)) :
     matNormSq (metricMat B lam) y ≤
       (rhoMax (isHermitian_one_sub_smul_mul_transpose B lam) / lam) * ‖y‖ ^ 2 := by
-  rw [matNormSq, metricMat, map_smul, LinearMap.smul_apply,
-    real_inner_smul_right, div_eq_inv_mul, mul_assoc]
-  refine mul_le_mul_of_nonneg_left ?_ (inv_nonneg.mpr hlam_pos.le)
-  have hHerm := isHermitian_one_sub_smul_mul_transpose B lam
-  exact hHerm.inner_toEuclideanLin_le_eigenvalues₀_zero_mul_norm_sq y
+  rcases Nat.eq_zero_or_pos r with rfl | hr
+  · rw [Subsingleton.elim y 0]; simp
+  · have : NeZero r := ⟨Nat.ne_of_gt hr⟩
+    rw [rhoMax_eq_eigenvalues₀]
+    rw [matNormSq, metricMat, map_smul, LinearMap.smul_apply,
+      real_inner_smul_right, div_eq_inv_mul, mul_assoc]
+    refine mul_le_mul_of_nonneg_left ?_ (inv_nonneg.mpr hlam_pos.le)
+    have hHerm := isHermitian_one_sub_smul_mul_transpose B lam
+    exact hHerm.inner_toEuclideanLin_le_eigenvalues₀_zero_mul_norm_sq y
 
 /-- `0 ≤ ρ_max(I - λ B Bᵀ)` whenever `0 < lam` and `lam * ρ_max(B * Bᵀ) ≤ 1`. -/
-theorem rhoMax_one_sub_smul_mul_transpose_nonneg {r d : ℕ} [NeZero r]
+theorem rhoMax_one_sub_smul_mul_transpose_nonneg {r d : ℕ}
     (B : Matrix (Fin r) (Fin d) ℝ) {lam : ℝ} (hlam_pos : 0 < lam)
     (hlam_le : lam * rhoMax (isHermitian_mul_transpose B) ≤ 1) :
-    0 ≤ rhoMax (isHermitian_one_sub_smul_mul_transpose B lam) :=
-  Matrix.PosSemidef.eigenvalues₀_nonneg
-    (posSemidef_one_sub_smul_mul_transpose B hlam_pos hlam_le) _
+    0 ≤ rhoMax (isHermitian_one_sub_smul_mul_transpose B lam) := by
+  rcases Nat.eq_zero_or_pos r with rfl | hr
+  · simp [rhoMax]
+  · have : NeZero r := ⟨Nat.ne_of_gt hr⟩
+    rw [rhoMax_eq_eigenvalues₀]
+    exact Matrix.PosSemidef.eigenvalues₀_nonneg
+      (posSemidef_one_sub_smul_mul_transpose B hlam_pos hlam_le) _
 
 end MatrixForms
 
@@ -287,7 +308,7 @@ structure APDFPState (d r : ℕ) where
   yAg : EuclideanSpace ℝ (Fin r)
 
 /-- Intermediate convex-combination point `x_k^{md} = (1 - θ_k) x_k^{ag} + θ_k x_k`. -/
-def apdfpXMd {d r : ℕ} (θk : ℝ) (s : APDFPState d r) : EuclideanSpace ℝ (Fin d) :=
+@[expose] def apdfpXMd {d r : ℕ} (θk : ℝ) (s : APDFPState d r) : EuclideanSpace ℝ (Fin d) :=
   (1 - θk) • s.xAg + θk • s.x
 
 /-- Defining formula for `apdfpXMd`. -/
@@ -296,7 +317,7 @@ theorem apdfpXMd_def {d r : ℕ} (θk : ℝ) (s : APDFPState d r) :
 
 /-- Intermediate primal predictor `x̄_k = x_k - (γ_k / θ_k) ∇f(x_k^{md}) - (γ_k / θ_k) Bᵀ y_k`.
 -/
-def apdfpXBar {d r : ℕ} (grad_f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+@[expose] def apdfpXBar {d r : ℕ} (grad_f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (B : Matrix (Fin r) (Fin d) ℝ) (θk γk : ℝ) (s : APDFPState d r) :
     EuclideanSpace ℝ (Fin d) :=
   s.x - (γk / θk) • grad_f (apdfpXMd θk s) - (γk / θk) • Bᵀ.toEuclideanLin s.y
@@ -308,7 +329,7 @@ theorem apdfpXBar_def {d r : ℕ} (grad_f : EuclideanSpace ℝ (Fin d) → Eucli
       s.x - (γk / θk) • grad_f (apdfpXMd θk s) - (γk / θk) • Bᵀ.toEuclideanLin s.y := rfl
 
 /-- Single APDFP step updating `(x_k, y_k, x_k^{ag}, y_k^{ag})` to step `k + 1`. -/
-def apdfpStep {d r : ℕ} (grad_f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+@[expose] def apdfpStep {d r : ℕ} (grad_f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g : EuclideanSpace ℝ (Fin r) → ℝ) (B : Matrix (Fin r) (Fin d) ℝ)
     (lam θk γk : ℝ) (s : APDFPState d r) : APDFPState d r :=
   let xMd := apdfpXMd θk s
@@ -360,7 +381,7 @@ theorem apdfpStep_yAg {d r : ℕ} (grad_f : EuclideanSpace ℝ (Fin d) → Eucli
 /-- Iterates of the APDFP algorithm indexed 1-based: `k = 1` is the initial state
 `(x₁, y₁, x₁, y₁)` and `apdfpIter ... (k + 1) = apdfpStep ... (θ k) (γ k) (apdfpIter ... k)`
 for all `k ≥ 1`. -/
-def apdfpIter {d r : ℕ} (grad_f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+@[expose] def apdfpIter {d r : ℕ} (grad_f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g : EuclideanSpace ℝ (Fin r) → ℝ) (B : Matrix (Fin r) (Fin d) ℝ)
     (lam : ℝ) (θ γ : ℕ → ℝ) (x₁ : EuclideanSpace ℝ (Fin d)) (y₁ : EuclideanSpace ℝ (Fin r)) :
     ℕ → APDFPState d r

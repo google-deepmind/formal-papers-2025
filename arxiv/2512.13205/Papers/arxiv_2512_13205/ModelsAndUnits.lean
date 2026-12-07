@@ -14,6 +14,8 @@ module
 public import Papers.arxiv_2512_13205.Defs
 public import Papers.arxiv_2512_13205.FirstIntegrals
 public import Papers.arxiv_2512_13205.KineticScaling
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
@@ -35,10 +37,13 @@ This module establishes:
 2. **Appendix geometric and molecular-dynamics identities**:
    - Volume-fraction conservation for `N` hard spheres/disks of diameter
      `hardParticleDiameter d φ L_perp N` in a `d`-dimensional box with `L_‖ = 1`.
-   - Continuity and vanishing radial derivative (zero force) of the truncated and linearly
-     shifted 6-12 Lennard-Jones potential `truncatedShiftedLJ ε ℓ ℓ_c` at the cutoff `r = ℓ_c`.
+   - Full `C^1` regularity (`ContDiffOn ℝ 1`) of the truncated and linearly shifted 6-12
+     Lennard-Jones potential `truncatedShiftedLJ ε ℓ ℓ_c` on `(0, ∞)`, including continuity of
+     both the potential and its radial derivative (force) at the cutoff `r = ℓ_c`.
    - Invariance of the velocity shift ratio `J / σ`, rescaling of the kinetic field `ω`, and
-     invariance of the integrated NSF system under `ReducedUnits`.
+     invariance of the integrated NSF system under `ReducedUnits` (with spatial coordinate
+     `x* = x / ℓ` and standard `ℓ ^ (d - 1)` transport prefactors), together with an explicit
+     counterexample showing failure of invariance under the paper's printed `v * √(ε / m)` typo.
 -/
 
 namespace Papers.arxiv_2512_13205
@@ -452,6 +457,154 @@ theorem truncatedShiftedLJ_continuousAt_cutoff
     ContinuousAt (truncatedShiftedLJ ε ℓ ℓ_c) ℓ_c :=
   (truncatedShiftedLJ_hasDerivAt_cutoff hℓ_c).continuousAt
 
+/-- Radial differentiability of `truncatedShiftedLJ ε ℓ ℓ_c` everywhere on `(0, ∞)` with
+derivative `truncatedShiftedLJDeriv ε ℓ ℓ_c` (matching the shifted force `-V'_LJ(r) + V'_LJ(ℓ_c)`
+for `r < ℓ_c` and `0` for `ℓ_c ≤ r`). -/
+theorem truncatedShiftedLJ_hasDerivAt
+    {ε ℓ ℓ_c r : ℝ} (hℓ_c : 0 < ℓ_c) (hr : 0 < r) :
+    HasDerivAt (truncatedShiftedLJ ε ℓ ℓ_c) (truncatedShiftedLJDeriv ε ℓ ℓ_c r) r := by
+  rcases lt_trichotomy r ℓ_c with hlt | heq | hgt
+  · have h1 := lennardJonesPotential_hasDerivAt (ε := ε) (ℓ := ℓ) hr.ne'
+    have h2 : HasDerivAt (fun _ : ℝ ↦ lennardJonesPotential ε ℓ ℓ_c) 0 r :=
+      hasDerivAt_const r (lennardJonesPotential ε ℓ ℓ_c)
+    have h3 :
+        HasDerivAt (fun y : ℝ ↦ (y - ℓ_c) * lennardJonesDeriv ε ℓ ℓ_c)
+          ((1 - 0) * lennardJonesDeriv ε ℓ ℓ_c) r :=
+      ((hasDerivAt_id r).sub (hasDerivAt_const r ℓ_c)).mul_const (lennardJonesDeriv ε ℓ ℓ_c)
+    have hf :
+        HasDerivAt
+          (fun y : ℝ ↦
+            lennardJonesPotential ε ℓ y - lennardJonesPotential ε ℓ ℓ_c -
+              (y - ℓ_c) * lennardJonesDeriv ε ℓ ℓ_c)
+          (truncatedShiftedLJDeriv ε ℓ ℓ_c r) r := by
+      rw [truncatedShiftedLJDeriv_def, ite_eq_left_iff.mpr (fun h ↦ (h hlt).elim)]
+      convert (h1.sub h2).sub h3 using 1
+      ring
+    have hev :
+        truncatedShiftedLJ ε ℓ ℓ_c =ᶠ[nhds r]
+          fun y : ℝ ↦
+            lennardJonesPotential ε ℓ y - lennardJonesPotential ε ℓ ℓ_c -
+              (y - ℓ_c) * lennardJonesDeriv ε ℓ ℓ_c := by
+      filter_upwards [Iio_mem_nhds hlt] with y hy
+      have hy' : y < ℓ_c := hy
+      rw [truncatedShiftedLJ_def, ite_eq_left_iff.mpr (fun h ↦ (h hy').elim)]
+    exact hf.congr_of_eventuallyEq hev
+  · rw [heq, truncatedShiftedLJDeriv_def, ite_eq_right_iff.mpr (fun h ↦ (lt_irrefl ℓ_c h).elim)]
+    exact truncatedShiftedLJ_hasDerivAt_cutoff hℓ_c
+  · have hev : truncatedShiftedLJ ε ℓ ℓ_c =ᶠ[nhds r] fun _ ↦ (0 : ℝ) := by
+      filter_upwards [Ioi_mem_nhds hgt] with y hy
+      have hy' : ℓ_c < y := hy
+      rw [truncatedShiftedLJ_def, ite_eq_right_iff.mpr (fun h ↦ absurd h (not_lt.mpr hy'.le))]
+    rw [truncatedShiftedLJDeriv_def, ite_eq_right_iff.mpr (fun h ↦ absurd h (not_lt.mpr hgt.le))]
+    exact (hasDerivAt_const r (0 : ℝ)).congr_of_eventuallyEq hev
+
+/-- Explicit formula for `deriv (truncatedShiftedLJ ε ℓ ℓ_c)` on `(0, ∞)`. -/
+theorem truncatedShiftedLJ_deriv_eq
+    {ε ℓ ℓ_c r : ℝ} (hℓ_c : 0 < ℓ_c) (hr : 0 < r) :
+    deriv (truncatedShiftedLJ ε ℓ ℓ_c) r = truncatedShiftedLJDeriv ε ℓ ℓ_c r :=
+  (truncatedShiftedLJ_hasDerivAt hℓ_c hr).deriv
+
+/-- Continuity of `V'_LJ(r)` away from `r = 0`. -/
+private lemma lennardJonesDeriv_continuousAt {ε ℓ r : ℝ} (hr : r ≠ 0) :
+    ContinuousAt (lennardJonesDeriv ε ℓ) r := by
+  have hpow13 : ContinuousAt (fun y : ℝ ↦ -12 * ℓ ^ 12 / y ^ 13) r :=
+    continuousAt_const.div ((continuous_pow 13).continuousAt) (pow_ne_zero 13 hr)
+  have hpow7 : ContinuousAt (fun y : ℝ ↦ 6 * ℓ ^ 6 / y ^ 7) r :=
+    continuousAt_const.div ((continuous_pow 7).continuousAt) (pow_ne_zero 7 hr)
+  have hfun :
+      (fun y : ℝ ↦ 4 * ε * (-12 * ℓ ^ 12 / y ^ 13 + 6 * ℓ ^ 6 / y ^ 7)) =
+        lennardJonesDeriv ε ℓ := by
+    ext y
+    rw [lennardJonesDeriv_def]
+  rw [← hfun]
+  exact continuousAt_const.mul (hpow13.add hpow7)
+
+/-- Continuity of the radial derivative `truncatedShiftedLJDeriv ε ℓ ℓ_c` at every `r > 0`,
+including at the cutoff `r = ℓ_c`. -/
+theorem truncatedShiftedLJDeriv_continuousAt
+    {ε ℓ ℓ_c r : ℝ} (hℓ_c : 0 < ℓ_c) (hr : 0 < r) :
+    ContinuousAt (truncatedShiftedLJDeriv ε ℓ ℓ_c) r := by
+  rcases lt_trichotomy r ℓ_c with hlt | heq | hgt
+  · have hev :
+        truncatedShiftedLJDeriv ε ℓ ℓ_c =ᶠ[nhds r]
+          fun y : ℝ ↦ lennardJonesDeriv ε ℓ y - lennardJonesDeriv ε ℓ ℓ_c := by
+      filter_upwards [Iio_mem_nhds hlt] with y hy
+      have hy' : y < ℓ_c := hy
+      rw [truncatedShiftedLJDeriv_def, ite_eq_left_iff.mpr (fun h ↦ (h hy').elim)]
+    have hcont :
+        ContinuousAt (fun y : ℝ ↦ lennardJonesDeriv ε ℓ y - lennardJonesDeriv ε ℓ ℓ_c) r :=
+      (lennardJonesDeriv_continuousAt hr.ne').sub continuousAt_const
+    exact hcont.congr_of_eventuallyEq hev
+  · rw [heq]
+    let g : ℝ → ℝ := fun y ↦ lennardJonesDeriv ε ℓ y - lennardJonesDeriv ε ℓ ℓ_c
+    have hg_cont : ContinuousAt g ℓ_c :=
+      (lennardJonesDeriv_continuousAt hℓ_c.ne').sub continuousAt_const
+    have hg_zero : g ℓ_c = 0 := sub_self _
+    have hg_tend : Filter.Tendsto (fun y ↦ ‖g y‖) (nhds ℓ_c) (nhds 0) := by
+      simpa [hg_zero] using hg_cont.norm.tendsto
+    have hnorm :
+        Filter.Tendsto (fun y ↦ ‖truncatedShiftedLJDeriv ε ℓ ℓ_c y‖) (nhds ℓ_c) (nhds 0) := by
+      refine Filter.Tendsto.squeeze tendsto_const_nhds hg_tend ?_ ?_
+      · intro y
+        exact norm_nonneg _
+      · intro y
+        dsimp only
+        rw [truncatedShiftedLJDeriv_def]
+        split_ifs
+        · exact le_rfl
+        · rw [norm_zero]
+          exact norm_nonneg _
+    have h0 : truncatedShiftedLJDeriv ε ℓ ℓ_c ℓ_c = 0 := by
+      simp [truncatedShiftedLJDeriv_def]
+    rw [ContinuousAt, h0]
+    exact tendsto_zero_iff_norm_tendsto_zero.mpr hnorm
+  · have hev : truncatedShiftedLJDeriv ε ℓ ℓ_c =ᶠ[nhds r] fun _ ↦ (0 : ℝ) := by
+      filter_upwards [Ioi_mem_nhds hgt] with y hy
+      have hy' : ℓ_c < y := hy
+      rw [truncatedShiftedLJDeriv_def, ite_eq_right_iff.mpr (fun h ↦ absurd h (not_lt.mpr hy'.le))]
+    exact (continuousAt_const : ContinuousAt (fun _ : ℝ ↦ (0 : ℝ)) r).congr_of_eventuallyEq hev
+
+/-- Continuity of the radial derivative (force) of `truncatedShiftedLJ` at the cutoff
+`r = ℓ_c > 0`. -/
+theorem truncatedShiftedLJDeriv_continuousAt_cutoff
+    {ε ℓ ℓ_c : ℝ} (hℓ_c : 0 < ℓ_c) :
+    ContinuousAt (truncatedShiftedLJDeriv ε ℓ ℓ_c) ℓ_c :=
+  truncatedShiftedLJDeriv_continuousAt hℓ_c hℓ_c
+
+/-- Continuity of `deriv (truncatedShiftedLJ ε ℓ ℓ_c)` at the cutoff `r = ℓ_c > 0`. -/
+theorem truncatedShiftedLJ_continuousAt_deriv_cutoff
+    {ε ℓ ℓ_c : ℝ} (hℓ_c : 0 < ℓ_c) :
+    ContinuousAt (deriv (truncatedShiftedLJ ε ℓ ℓ_c)) ℓ_c := by
+  have hev :
+      deriv (truncatedShiftedLJ ε ℓ ℓ_c) =ᶠ[nhds ℓ_c] truncatedShiftedLJDeriv ε ℓ ℓ_c := by
+    filter_upwards [isOpen_Ioi.mem_nhds hℓ_c] with y hy
+    exact truncatedShiftedLJ_deriv_eq hℓ_c hy
+  exact (truncatedShiftedLJDeriv_continuousAt_cutoff hℓ_c).congr_of_eventuallyEq hev
+
+/-- Continuity of the radial derivative `truncatedShiftedLJDeriv ε ℓ ℓ_c` on `(0, ∞)`. -/
+theorem truncatedShiftedLJDeriv_continuousOn
+    {ε ℓ ℓ_c : ℝ} (hℓ_c : 0 < ℓ_c) :
+    ContinuousOn (truncatedShiftedLJDeriv ε ℓ ℓ_c) (Set.Ioi 0) :=
+  fun _ hr ↦ (truncatedShiftedLJDeriv_continuousAt hℓ_c hr).continuousWithinAt
+
+/-- Continuity of the truncated and linearly shifted 6-12 Lennard-Jones potential on `(0, ∞)`. -/
+theorem truncatedShiftedLJ_continuousOn
+    {ε ℓ ℓ_c : ℝ} (hℓ_c : 0 < ℓ_c) :
+    ContinuousOn (truncatedShiftedLJ ε ℓ ℓ_c) (Set.Ioi 0) :=
+  fun _ hr ↦ (truncatedShiftedLJ_hasDerivAt hℓ_c hr).continuousAt.continuousWithinAt
+
+/-- Full `C^1` regularity (`ContDiffOn ℝ 1`) of the truncated and linearly shifted 6-12
+Lennard-Jones potential on `(0, ∞)` (continuous potential and continuous force across `ℓ_c`). -/
+theorem truncatedShiftedLJ_contDiffOn_one
+    {ε ℓ ℓ_c : ℝ} (hℓ_c : 0 < ℓ_c) :
+    ContDiffOn ℝ 1 (truncatedShiftedLJ ε ℓ ℓ_c) (Set.Ioi 0) := by
+  rw [contDiffOn_one_iff_derivWithin isOpen_Ioi.uniqueDiffOn]
+  refine ⟨?_, ?_⟩
+  · intro r hr
+    exact (truncatedShiftedLJ_hasDerivAt hℓ_c hr).differentiableAt.differentiableWithinAt
+  · exact (truncatedShiftedLJDeriv_continuousOn hℓ_c).congr fun r hr ↦ by
+      rw [derivWithin_of_isOpen isOpen_Ioi hr, truncatedShiftedLJ_deriv_eq hℓ_c hr]
+
 /-- Rescaling of the ratio `J* / σ* = (J / σ) * √(m / ε)` under `ReducedUnits`. -/
 theorem reducedUnits_kineticRatio_invariant
     (u : ReducedUnits) {d J σ : ℝ} (hσ : σ ≠ 0) :
@@ -531,16 +684,16 @@ lemma ReducedUnits.eos_apply
         π (r_star / u.lengthScale ^ d) (u.energyScale * T_star / u.boltzmannConst) :=
   rfl
 
-/-- Reduced-unit rescaling of the shear viscosity
-`η*(ρ*, T*) = (ℓ ^ d / √(m * ε)) * η(ρ* / ℓ ^ d, ε * T* / k_B)`. -/
+/-- Standard dimensionless Lennard-Jones reduced-unit rescaling of the shear viscosity
+`η*(ρ*, T*) = (ℓ ^ (d - 1) / √(m * ε)) * η(ρ* / ℓ ^ d, ε * T* / k_B)`. -/
 @[expose] def ReducedUnits.viscosity
     (u : ReducedUnits) (d : ℝ) (η : ℝ → ℝ → ℝ) (r_star T_star : ℝ) : ℝ :=
-  (u.lengthScale ^ d / Real.sqrt (u.particleMass * u.energyScale)) *
+  (u.lengthScale ^ (d - 1) / Real.sqrt (u.particleMass * u.energyScale)) *
     η (r_star / u.lengthScale ^ d) (u.energyScale * T_star / u.boltzmannConst)
 
 lemma ReducedUnits.viscosity_def (u : ReducedUnits) (d : ℝ) (η : ℝ → ℝ → ℝ) :
     u.viscosity d η = fun r_star T_star ↦
-      (u.lengthScale ^ d / Real.sqrt (u.particleMass * u.energyScale)) *
+      (u.lengthScale ^ (d - 1) / Real.sqrt (u.particleMass * u.energyScale)) *
         η (r_star / u.lengthScale ^ d) (u.energyScale * T_star / u.boltzmannConst) :=
   rfl
 
@@ -548,21 +701,21 @@ lemma ReducedUnits.viscosity_def (u : ReducedUnits) (d : ℝ) (η : ℝ → ℝ 
 lemma ReducedUnits.viscosity_apply
     (u : ReducedUnits) (d : ℝ) (η : ℝ → ℝ → ℝ) (r_star T_star : ℝ) :
     u.viscosity d η r_star T_star =
-      (u.lengthScale ^ d / Real.sqrt (u.particleMass * u.energyScale)) *
+      (u.lengthScale ^ (d - 1) / Real.sqrt (u.particleMass * u.energyScale)) *
         η (r_star / u.lengthScale ^ d) (u.energyScale * T_star / u.boltzmannConst) :=
   rfl
 
-/-- Reduced-unit rescaling of the thermal conductivity
-`κ*(ρ*, T*) = (ℓ ^ d * √m / (k_B * √ε)) * κ(ρ* / ℓ ^ d, ε * T* / k_B)`. -/
+/-- Standard dimensionless Lennard-Jones reduced-unit rescaling of the thermal conductivity
+`κ*(ρ*, T*) = (ℓ ^ (d - 1) * √m / (k_B * √ε)) * κ(ρ* / ℓ ^ d, ε * T* / k_B)`. -/
 @[expose] def ReducedUnits.conductivity
     (u : ReducedUnits) (d : ℝ) (κ : ℝ → ℝ → ℝ) (r_star T_star : ℝ) : ℝ :=
-  (u.lengthScale ^ d * Real.sqrt u.particleMass /
+  (u.lengthScale ^ (d - 1) * Real.sqrt u.particleMass /
       (u.boltzmannConst * Real.sqrt u.energyScale)) *
     κ (r_star / u.lengthScale ^ d) (u.energyScale * T_star / u.boltzmannConst)
 
 lemma ReducedUnits.conductivity_def (u : ReducedUnits) (d : ℝ) (κ : ℝ → ℝ → ℝ) :
     u.conductivity d κ = fun r_star T_star ↦
-      (u.lengthScale ^ d * Real.sqrt u.particleMass /
+      (u.lengthScale ^ (d - 1) * Real.sqrt u.particleMass /
           (u.boltzmannConst * Real.sqrt u.energyScale)) *
         κ (r_star / u.lengthScale ^ d) (u.energyScale * T_star / u.boltzmannConst) :=
   rfl
@@ -571,22 +724,33 @@ lemma ReducedUnits.conductivity_def (u : ReducedUnits) (d : ℝ) (κ : ℝ → �
 lemma ReducedUnits.conductivity_apply
     (u : ReducedUnits) (d : ℝ) (κ : ℝ → ℝ → ℝ) (r_star T_star : ℝ) :
     u.conductivity d κ r_star T_star =
-      (u.lengthScale ^ d * Real.sqrt u.particleMass /
+      (u.lengthScale ^ (d - 1) * Real.sqrt u.particleMass /
           (u.boltzmannConst * Real.sqrt u.energyScale)) *
         κ (r_star / u.lengthScale ^ d) (u.energyScale * T_star / u.boltzmannConst) :=
   rfl
 
 /-- Invariance of the integrated stationary uniaxial NSF system under the `ReducedUnits`
-rescaling of fields, transport coefficients, and first integrals `(P*, σ*, J*)`. -/
+rescaling of spatial coordinate `x* = x / ℓ`, fields `ρ*(x*), v*(x*), T*(x*)`, equation of state,
+transport coefficients `(η*, κ*)`, and first integrals `(P*, σ*, J*)`. -/
 theorem reducedUnits_integratedNSF_invariant
     (u : ReducedUnits) {d : ℝ} {π η κ : ℝ → ℝ → ℝ} {I : Set ℝ} {ρ v T : ℝ → ℝ}
     {P σ J : ℝ}
     (hInt : IntegratedNSFSystem π η κ I ρ v T P σ J) :
     IntegratedNSFSystem
-      (u.eos d π) (u.viscosity d η) (u.conductivity d κ) I
-      (fun x ↦ u.density d (ρ x)) (fun x ↦ u.velocity (v x)) (fun x ↦ u.temperature (T x))
+      (u.eos d π) (u.viscosity d η) (u.conductivity d κ) (u.position '' I)
+      (fun x_star ↦ u.density d (ρ (u.lengthScale * x_star)))
+      (fun x_star ↦ u.velocity (v (u.lengthScale * x_star)))
+      (fun x_star ↦ u.temperature (T (u.lengthScale * x_star)))
       (u.pressure d P) (u.shearStress d σ) (u.heatCurrent d J) := by
-  have hℓ_ne : u.lengthScale ^ d ≠ 0 := (Real.rpow_pos_of_pos u.lengthScale_pos d).ne'
+  have hℓ_pos : 0 < u.lengthScale := u.lengthScale_pos
+  have hℓ_ne1 : u.lengthScale ≠ 0 := hℓ_pos.ne'
+  have hℓ_pow_eq : u.lengthScale ^ (d - 1) * u.lengthScale = u.lengthScale ^ d := by
+    calc
+      u.lengthScale ^ (d - 1) * u.lengthScale
+        = u.lengthScale ^ (d - 1) * u.lengthScale ^ (1 : ℝ) := by rw [Real.rpow_one]
+      _ = u.lengthScale ^ ((d - 1) + 1) := (Real.rpow_add hℓ_pos (d - 1) 1).symm
+      _ = u.lengthScale ^ d := by ring_nf
+  have hℓ_ne : u.lengthScale ^ d ≠ 0 := (Real.rpow_pos_of_pos hℓ_pos d).ne'
   have hε_ne : u.energyScale ≠ 0 := u.energyScale_pos.ne'
   have hk_ne : u.boltzmannConst ≠ 0 := u.boltzmannConst_pos.ne'
   have hm_ne : Real.sqrt u.particleMass ≠ 0 :=
@@ -601,61 +765,160 @@ theorem reducedUnits_integratedNSF_invariant
     intro x
     change u.energyScale * (u.boltzmannConst * T x / u.energyScale) / u.boltzmannConst = T x
     field_simp [hε_ne, hk_ne]
+  have hmem : ∀ {x_star}, x_star ∈ u.position '' I → u.lengthScale * x_star ∈ I := by
+    rintro x_star ⟨x, hx, rfl⟩
+    change u.lengthScale * (x / u.lengthScale) ∈ I
+    rwa [mul_div_cancel₀ x hℓ_ne1]
   refine
-    { pressure_eq := fun x hx ↦ ?_
-      shear_stress_eq := fun x hx ↦ ?_
-      heat_flux_eq := fun x hx ↦ ?_ }
+    { pressure_eq := fun x_star hx_star ↦ ?_
+      shear_stress_eq := fun x_star hx_star ↦ ?_
+      heat_flux_eq := fun x_star hx_star ↦ ?_ }
   · simp only [ReducedUnits.eos_apply, hρ_inv, hT_inv]
-    rw [hInt.pressure_eq x hx]
+    rw [hInt.pressure_eq (u.lengthScale * x_star) (hmem hx_star)]
     change (u.lengthScale ^ d / u.energyScale) * P = P * u.lengthScale ^ d / u.energyScale
     ring
-  · obtain ⟨dv, hdv, hσ_eq⟩ := hInt.shear_stress_eq x hx
-    refine ⟨dv * Real.sqrt (u.particleMass / u.energyScale), ?_, ?_⟩
-    · exact hdv.mul_const (Real.sqrt (u.particleMass / u.energyScale))
+  · obtain ⟨dv, hdv, hσ_eq⟩ := hInt.shear_stress_eq (u.lengthScale * x_star) (hmem hx_star)
+    refine ⟨dv * u.lengthScale * Real.sqrt (u.particleMass / u.energyScale), ?_, ?_⟩
+    · have hlin : HasDerivAt (fun y : ℝ ↦ u.lengthScale * y) u.lengthScale x_star := by
+        simpa using (hasDerivAt_id x_star).const_mul u.lengthScale
+      have hv_fun :
+          (fun y ↦ u.velocity (v (u.lengthScale * y))) =
+            fun y ↦ v (u.lengthScale * y) * Real.sqrt (u.particleMass / u.energyScale) :=
+        rfl
+      rw [hv_fun]
+      exact (hdv.comp x_star hlin).mul_const (Real.sqrt (u.particleMass / u.energyScale))
     · simp only [ReducedUnits.viscosity_apply, hρ_inv, hT_inv]
       rw [Real.sqrt_mul u.particleMass_pos.le, Real.sqrt_div u.particleMass_pos.le]
       have hcalc :
-          (u.lengthScale ^ d / (Real.sqrt u.particleMass * Real.sqrt u.energyScale)) *
-              η (ρ x) (T x) *
-              (dv * (Real.sqrt u.particleMass / Real.sqrt u.energyScale)) =
-            (η (ρ x) (T x) * dv) *
-              (u.lengthScale ^ d / (Real.sqrt u.energyScale * Real.sqrt u.energyScale)) := by
+          (u.lengthScale ^ (d - 1) / (Real.sqrt u.particleMass * Real.sqrt u.energyScale)) *
+              η (ρ (u.lengthScale * x_star)) (T (u.lengthScale * x_star)) *
+              (dv * u.lengthScale * (Real.sqrt u.particleMass / Real.sqrt u.energyScale)) =
+            (η (ρ (u.lengthScale * x_star)) (T (u.lengthScale * x_star)) * dv) *
+              ((u.lengthScale ^ (d - 1) * u.lengthScale) /
+                (Real.sqrt u.energyScale * Real.sqrt u.energyScale)) := by
         field_simp [hm_ne, hsqrtε_ne]
-      rw [hcalc, Real.mul_self_sqrt u.energyScale_pos.le, hσ_eq]
+      rw [hcalc, hℓ_pow_eq, Real.mul_self_sqrt u.energyScale_pos.le, hσ_eq]
       change σ * (u.lengthScale ^ d / u.energyScale) = σ * u.lengthScale ^ d / u.energyScale
       ring
-  · obtain ⟨dT, hdT, hJ_eq⟩ := hInt.heat_flux_eq x hx
-    refine ⟨(u.boltzmannConst / u.energyScale) * dT, ?_, ?_⟩
-    · have hT_fun :
-          (fun y ↦ u.temperature (T y)) = fun y ↦ (u.boltzmannConst / u.energyScale) * T y := by
+  · obtain ⟨dT, hdT, hJ_eq⟩ := hInt.heat_flux_eq (u.lengthScale * x_star) (hmem hx_star)
+    refine ⟨(u.boltzmannConst / u.energyScale) * (dT * u.lengthScale), ?_, ?_⟩
+    · have hlin : HasDerivAt (fun y : ℝ ↦ u.lengthScale * y) u.lengthScale x_star := by
+        simpa using (hasDerivAt_id x_star).const_mul u.lengthScale
+      have hT_fun :
+          (fun y ↦ u.temperature (T (u.lengthScale * y))) =
+            fun y ↦ (u.boltzmannConst / u.energyScale) * T (u.lengthScale * y) := by
         ext y
-        change u.boltzmannConst * T y / u.energyScale = (u.boltzmannConst / u.energyScale) * T y
+        change u.boltzmannConst * T (u.lengthScale * y) / u.energyScale =
+          (u.boltzmannConst / u.energyScale) * T (u.lengthScale * y)
         ring
       rw [hT_fun]
-      exact hdT.const_mul (u.boltzmannConst / u.energyScale)
+      exact (hdT.comp x_star hlin).const_mul (u.boltzmannConst / u.energyScale)
     · simp only [ReducedUnits.conductivity_apply, hρ_inv, hT_inv]
       have hsplit : (3 / 2 : ℝ) = 1 + (1 / 2 : ℝ) := by norm_num
       have h32 : u.energyScale ^ (3 / 2 : ℝ) = u.energyScale * Real.sqrt u.energyScale := by
         rw [hsplit, Real.rpow_add u.energyScale_pos, Real.rpow_one, ← Real.sqrt_eq_rpow]
       have hcalc :
-          -((u.lengthScale ^ d * Real.sqrt u.particleMass /
+          -((u.lengthScale ^ (d - 1) * Real.sqrt u.particleMass /
                 (u.boltzmannConst * Real.sqrt u.energyScale)) *
-              κ (ρ x) (T x) *
-              ((u.boltzmannConst / u.energyScale) * dT)) =
-            (-(κ (ρ x) (T x) * dT)) *
-              (u.lengthScale ^ d * Real.sqrt u.particleMass /
+              κ (ρ (u.lengthScale * x_star)) (T (u.lengthScale * x_star)) *
+              ((u.boltzmannConst / u.energyScale) * (dT * u.lengthScale))) =
+            (-(κ (ρ (u.lengthScale * x_star)) (T (u.lengthScale * x_star)) * dT)) *
+              ((u.lengthScale ^ (d - 1) * u.lengthScale) * Real.sqrt u.particleMass /
                 (u.energyScale * Real.sqrt u.energyScale)) := by
         field_simp [hk_ne, hε_ne, hsqrtε_ne]
-      rw [hcalc, hJ_eq]
+      rw [hcalc, hℓ_pow_eq, hJ_eq]
       change
-        (J + σ * v x) *
+        (J + σ * v (u.lengthScale * x_star)) *
             (u.lengthScale ^ d * Real.sqrt u.particleMass /
               (u.energyScale * Real.sqrt u.energyScale)) =
           J * u.lengthScale ^ d * Real.sqrt u.particleMass / u.energyScale ^ (3 / 2 : ℝ) +
             (σ * u.lengthScale ^ d / u.energyScale) *
-              (v x * Real.sqrt (u.particleMass / u.energyScale))
+              (v (u.lengthScale * x_star) * Real.sqrt (u.particleMass / u.energyScale))
       rw [h32, Real.sqrt_div u.particleMass_pos.le]
       field_simp [hε_ne, hsqrtε_ne]
+
+/-- Counterexample showing that replacing `v* = v * √(m / ε)` by the source paper's printed
+formula `v * √(ε / m)` (`NSF-scaling-submitted-arXiv.tex`, line 204) breaks the reduced-unit
+invariance of the integrated stationary NSF system. -/
+theorem reducedUnits_printedVelocity_not_invariant :
+    ∃ (u : ReducedUnits) (d : ℝ) (π η κ : ℝ → ℝ → ℝ) (I : Set ℝ) (ρ v T : ℝ → ℝ)
+      (P σ J : ℝ),
+      IntegratedNSFSystem π η κ I ρ v T P σ J ∧
+      ¬ IntegratedNSFSystem
+        (u.eos d π) (u.viscosity d η) (u.conductivity d κ) (u.position '' I)
+        (fun x_star ↦ u.density d (ρ (u.lengthScale * x_star)))
+        (fun x_star ↦ v (u.lengthScale * x_star) * Real.sqrt (u.energyScale / u.particleMass))
+        (fun x_star ↦ u.temperature (T (u.lengthScale * x_star)))
+        (u.pressure d P) (u.shearStress d σ) (u.heatCurrent d J) := by
+  let u : ReducedUnits :=
+    { lengthScale := 1
+      energyScale := 4
+      particleMass := 1
+      boltzmannConst := 1
+      lengthScale_pos := by norm_num
+      energyScale_pos := by norm_num
+      particleMass_pos := by norm_num
+      boltzmannConst_pos := by norm_num }
+  let π : ℝ → ℝ → ℝ := fun r T ↦ r * T
+  let η : ℝ → ℝ → ℝ := fun _ _ ↦ 1
+  let κ : ℝ → ℝ → ℝ := fun _ _ ↦ 1
+  let I : Set ℝ := Set.Icc (0 : ℝ) 1
+  let v : ℝ → ℝ := fun x ↦ -2 + x
+  let T : ℝ → ℝ := fun x ↦ 2 - (1 / 2 : ℝ) * x ^ 2
+  let ρ : ℝ → ℝ := fun x ↦ (T x)⁻¹
+  refine ⟨u, 3, π, η, κ, I, ρ, v, T, 1, 1, 2, ?_, ?_⟩
+  · refine
+      { pressure_eq := fun x hx ↦ ?_
+        shear_stress_eq := fun x _ ↦ ?_
+        heat_flux_eq := fun x _ ↦ ?_ }
+    · have hT_pos : 0 < T x := by
+        rcases hx with ⟨hx0, hx1⟩
+        have hsq : x ^ 2 ≤ 1 := by nlinarith
+        dsimp only [T]
+        linarith
+      dsimp only [π, ρ]
+      exact inv_mul_cancel₀ hT_pos.ne'
+    · refine ⟨1, ?_, by simp [η]⟩
+      simpa using (hasDerivAt_id x).const_add (-2 : ℝ)
+    · refine ⟨-x, ?_, ?_⟩
+      · have hsq : HasDerivAt (fun y : ℝ ↦ y ^ 2) (2 * x ^ (2 - 1)) x := hasDerivAt_pow 2 x
+        have hhalf : HasDerivAt (fun y : ℝ ↦ (1 / 2 : ℝ) * y ^ 2) ((1 / 2 : ℝ) * (2 * x ^ 1)) x :=
+          hsq.const_mul (1 / 2 : ℝ)
+        convert (hasDerivAt_const x (2 : ℝ)).sub hhalf using 1
+        ring
+      · dsimp only [κ, v]
+        ring
+  · intro hbad
+    have h0_mem : (0 : ℝ) ∈ u.position '' I := by
+      refine ⟨0, Set.left_mem_Icc.mpr zero_le_one, ?_⟩
+      simp only [ReducedUnits.position_apply, zero_div]
+    obtain ⟨dT, hdT, hflux⟩ := hbad.heat_flux_eq 0 h0_mem
+    have hT_deriv :
+        HasDerivAt (fun x_star : ℝ ↦ u.temperature (T (u.lengthScale * x_star))) 0 0 := by
+      have hT_fun :
+          (fun x_star : ℝ ↦ u.temperature (T (u.lengthScale * x_star))) =
+            fun x_star : ℝ ↦ (1 / 4 : ℝ) * (2 - (1 / 2 : ℝ) * x_star ^ 2) := by
+        ext x_star
+        simp only [ReducedUnits.temperature_apply, T, u]
+        ring
+      rw [hT_fun]
+      have hsq : HasDerivAt (fun y : ℝ ↦ y ^ 2) (2 * (0 : ℝ) ^ (2 - 1)) 0 := hasDerivAt_pow 2 0
+      have hsub :
+          HasDerivAt (fun y : ℝ ↦ 2 - (1 / 2 : ℝ) * y ^ 2)
+            (0 - (1 / 2 : ℝ) * (2 * 0 ^ 1)) 0 :=
+        (hasDerivAt_const 0 (2 : ℝ)).sub (hsq.const_mul (1 / 2 : ℝ))
+      convert hsub.const_mul (1 / 4 : ℝ) using 1
+      ring
+    have hdT_zero : dT = 0 := hdT.unique hT_deriv
+    rw [hdT_zero, mul_zero, neg_zero] at hflux
+    have hsqrt4 : Real.sqrt (4 : ℝ) = 2 := by
+      rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+    have h432 : (4 : ℝ) ^ (3 / 2 : ℝ) = 8 := by
+      rw [show (4 : ℝ) = 2 ^ (2 : ℝ) by norm_num, ← Real.rpow_mul (by norm_num)]
+      norm_num
+    simp only [ReducedUnits.heatCurrent_apply, ReducedUnits.shearStress_apply, u, v,
+      Real.one_rpow, div_one, hsqrt4, h432] at hflux
+    norm_num at hflux
 
 end
 

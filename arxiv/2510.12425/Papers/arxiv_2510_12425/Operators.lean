@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peng Chen, Deliang Wei, Jiale Yao, Fang Li,
    "Tensor Completion via Monotone Inclusion: Generalized Low-Rank Priors Meet Deep Denoisers",
-   arXiv:2510.12425 (v1), https://arxiv.org/abs/2510.12425v1. Original paper copyright (c) 2025
+   arXiv:2510.12425 (v2), https://arxiv.org/abs/2510.12425v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import PaperLib.Optimization.NonsmoothOptimization.WeakConvexity
 # Functional Analysis Operators, Pseudo-Contractivity, and Subdifferential Resolvents
 
 Formalizes the functional-analytic operator classes and foundational lemmas of Section 2.2 and
-Section 3.2 of `arXiv:2510.12425v1` on an arbitrary real Hilbert space `H`:
+Section 3.2 of `arXiv:2510.12425v2` on an arbitrary real Hilbert space `H`:
 * Pseudo-contractive ($k$-PC) and strictly pseudo-contractive ($k$-SPC) operators,
 * The operator hierarchy firmly nonexpansive $\implies$ nonexpansive $\implies$ PC,
 * Equivalence between $k$-pseudo-contractivity of $D$ and $\frac{1-k}{2}$-cocoercivity of
@@ -28,25 +28,22 @@ Section 3.2 of `arXiv:2510.12425v1` on an arbitrary real Hilbert space `H`:
 
 ## Main declarations
 
-* `IsPseudoContractive`, `IsStrictlyPseudoContractive`: Definition `\label{def:PC}` ($k$-PC and
-  $k$-SPC operators).
+* `IsPseudoContractive`, `IsStrictlyPseudoContractive`: Definition 6 (`main.tex` L264–270,
+  $k$-PC and $k$-SPC operators).
 * `isPseudoContractive_zero_iff_lipschitzWith_one`, `IsPseudoContractive.mono`,
   `isPseudoContractive_of_lipschitzWith_one`, `isPseudoContractive_of_isFirmlyNonexpansive`:
-  operator hierarchy Eq. `\eqref{eq:relation_operators}`.
-* `isPseudoContractive_iff_isCocoercive_id_sub`: Lemma `\label{lem:spc and coco}`.
-* `isCocoercive_smul`: Remark `\label{remark:scale-cocoercive}`.
+  operator hierarchy Eq. (3) (`main.tex` L273–275).
+* `isPseudoContractive_iff_isCocoercive_id_sub`: Lemma 4 (`main.tex` L377–379).
+* `isCocoercive_smul`: Remark 5 (`main.tex` L381–390).
 * `IsProperClosedConvex`, `isClosed_epigraph_iff_lowerSemicontinuous`,
-  `subdifferential_maximalMonotone_and_resolvent_eq_proximalOp`: Lemma
-  `\label{lem:CCP-subdifferential}`.
+  `subdifferential_maximalMonotone_and_resolvent_eq_proximalOp`: Lemma 2 (`main.tex` L287–298).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2510.12425v1`):
-* Definitions `\label{def:firm}`,
-  `\label{def:mu-weakly-convex}` (L238–286), Eq. `\eqref{eq:relation_operators}` (L273–275).
-* Lemma `\label{lem:CCP-subdifferential}` (L287–298).
-* Lemma `\label{lem:spc and coco}` (L377–379) and Remark `\label{remark:scale-cocoercive}`
-  (L381–390).
+Corresponds to `main.tex` (`arXiv:2510.12425v2`):
+* Definitions 2–7 (`main.tex` L238–286), Eq. (3) (`main.tex` L273–275).
+* Lemma 2 (`main.tex` L287–298).
+* Lemma 4 (`main.tex` L377–379) and Remark 5 (`main.tex` L381–390).
 
 ## Formalization Notes
 
@@ -75,7 +72,6 @@ theorem isPseudoContractive_def (k : ℝ) (D : H → H) :
       (k ∈ Set.Icc (0 : ℝ) 1 ∧
         ∀ x y : H, ‖D x - D y‖ ^ 2 ≤ ‖x - y‖ ^ 2 + k * ‖(x - D x) - (y - D y)‖ ^ 2) := by rfl
 
-@[simp]
 theorem isPseudoContractive_iff {k : ℝ} {D : H → H} :
     IsPseudoContractive k D ↔
       k ∈ Set.Icc (0 : ℝ) 1 ∧
@@ -92,7 +88,6 @@ theorem isStrictlyPseudoContractive_def (k : ℝ) (D : H → H) :
       (k ∈ Set.Ioo (0 : ℝ) 1 ∧
         ∀ x y : H, ‖D x - D y‖ ^ 2 ≤ ‖x - y‖ ^ 2 + k * ‖(x - D x) - (y - D y)‖ ^ 2) := by rfl
 
-@[simp]
 theorem isStrictlyPseudoContractive_iff {k : ℝ} {D : H → H} :
     IsStrictlyPseudoContractive k D ↔
       k ∈ Set.Ioo (0 : ℝ) 1 ∧
@@ -129,8 +124,7 @@ theorem isPseudoContractive_zero_iff_lipschitzWith_one {D : H → H} :
     simp only [dist_eq_norm, NNReal.coe_one, one_mul, zero_mul, add_zero] at hxy ⊢
     exact pow_le_pow_left₀ (norm_nonneg _) hxy 2
 
-/-- Hierarchy Eq. `\eqref{eq:relation_operators}`: every nonexpansive operator is $k$-PC
-for any $k \in [0, 1]$. -/
+/-- Hierarchy Eq. (3): every nonexpansive operator is $k$-PC for any $k \in [0, 1]$. -/
 theorem isPseudoContractive_of_lipschitzWith_one {D : H → H} (hD : LipschitzWith 1 D)
     {k : ℝ} (hk : k ∈ Set.Icc (0 : ℝ) 1) : IsPseudoContractive k D :=
   (isPseudoContractive_zero_iff_lipschitzWith_one.mpr hD).mono hk.1 hk.2
@@ -141,13 +135,13 @@ section PseudoContractiveInner
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
-/-- Hierarchy Eq. `\eqref{eq:relation_operators}`: every firmly nonexpansive operator is
-nonexpansive and hence $k$-PC for any $k \in [0, 1]$. -/
+/-- Hierarchy Eq. (3): every firmly nonexpansive operator is nonexpansive and hence $k$-PC for any
+$k \in [0, 1]$. -/
 theorem isPseudoContractive_of_isFirmlyNonexpansive {D : H → H} (hD : IsFirmlyNonexpansive D)
     {k : ℝ} (hk : k ∈ Set.Icc (0 : ℝ) 1) : IsPseudoContractive k D :=
   isPseudoContractive_of_lipschitzWith_one hD.lipschitzWith_one hk
 
-/-- Equivalence between paper Definition `\label{def:firm}` and `IsFirmlyNonexpansive`. -/
+/-- Equivalence between paper Definition 4 (`main.tex` L256–258) and `IsFirmlyNonexpansive`. -/
 theorem isFirmlyNonexpansive_iff_sq_le_inner {D : H → H} :
     IsFirmlyNonexpansive D ↔ ∀ x y : H, ‖D x - D y‖ ^ 2 ≤ ⟪x - y, D x - D y⟫_ℝ := by
   rw [isFirmlyNonexpansive_iff_isCocoercive_one, isCocoercive_iff]
@@ -161,7 +155,7 @@ private theorem norm_sub_sq_eq_id_sub_inner (D : H → H) (x y : H) :
   have hrew : D x - D y = (x - y) - ((x - D x) - (y - D y)) := by abel
   rw [hrew, norm_sub_sq_real, real_inner_comm (x - y)]
 
-/-- **Lemma `\label{lem:spc and coco}`**: for $k \in [0, 1]$, an operator $D : H \to H$ is
+/-- **Lemma 4** (`main.tex` L377–379): for $k \in [0, 1]$, an operator $D : H \to H$ is
 $k$-pseudo-contractive if and only if $\mathrm{Id} - D$ is $\frac{1 - k}{2}$-cocoercive. -/
 theorem isPseudoContractive_iff_isCocoercive_id_sub {k : ℝ} (hk : k ∈ Set.Icc (0 : ℝ) 1)
     {D : H → H} :
@@ -185,7 +179,7 @@ theorem IsStrictlyPseudoContractive.isCocoercive_id_sub {k : ℝ} {D : H → H}
     IsCocoercive ((1 - k) / 2) (fun x ↦ x - D x) :=
   (isPseudoContractive_iff_isCocoercive_id_sub ⟨hD.1.1.le, hD.1.2.le⟩).mp hD.isPseudoContractive
 
-/-- **Remark `\label{remark:scale-cocoercive}`**: if $A : H \to H$ is $\beta_0$-cocoercive and
+/-- **Remark 5** (`main.tex` L381–390): if $A : H \to H$ is $\beta_0$-cocoercive and
 $\alpha > 0$, then $\alpha A$ is $(\beta_0 / \alpha)$-cocoercive. -/
 theorem isCocoercive_smul {β₀ α : ℝ} {A : H → H} (hA : IsCocoercive β₀ A) (hα : 0 < α) :
     IsCocoercive (β₀ / α) (fun x ↦ α • A x) := by
@@ -199,7 +193,7 @@ theorem isCocoercive_smul {β₀ α : ℝ} {A : H → H} (hA : IsCocoercive β�
 
 end PseudoContractiveInner
 
-/-! ### 2. Closed epigraph, lower semicontinuity, and Lemma `\label{lem:CCP-subdifferential}` -/
+/-! ### 2. Closed epigraph, lower semicontinuity, and Lemma 2 (`main.tex` L287–298) -/
 
 section EpigraphClosed
 
@@ -257,13 +251,12 @@ theorem isProperClosedConvex_def (f : H → EReal) :
       (IsProperPotential f ∧ IsClosed {p : H × ℝ | f p.1 ≤ (p.2 : EReal)} ∧
         Convex ℝ {p : H × ℝ | f p.1 ≤ (p.2 : EReal)}) := by rfl
 
-@[simp]
 theorem isProperClosedConvex_iff {f : H → EReal} :
     IsProperClosedConvex f ↔
       IsProperPotential f ∧ IsClosed {p : H × ℝ | f p.1 ≤ (p.2 : EReal)} ∧
         Convex ℝ {p : H × ℝ | f p.1 ≤ (p.2 : EReal)} := by rfl
 
-/-- **Lemma `\label{lem:CCP-subdifferential}`** (Bauschke–Combettes Theorem 20.25 & Example 23.3):
+/-- **Lemma 2** (`main.tex` L287–298; Bauschke–Combettes Theorem 20.25 & Example 23.3):
 for a proper, closed, convex function $f : H \to (-\infty, +\infty]$ on a real Hilbert space,
 (1) its subdifferential $\partial f$ is maximally monotone, and
 (2) for every $\tau > 0$ and $x \in H$, the resolvent $\mathrm{J}_{\tau \partial f}(x)$

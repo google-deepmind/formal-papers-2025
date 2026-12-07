@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Willy Hereman, Rehana Naz, "Conservation
    laws of nonlinear PDEs arising in elasticity and acoustics in Cartesian, cylindrical, and
-   spherical geometries", arXiv:2512.13062, https://arxiv.org/abs/2512.13062v1, DOI:
+   spherical geometries", arXiv:2512.13062, https://arxiv.org/abs/2512.13062v2, DOI:
    https://doi.org/10.46298/ocnmp.17124. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:

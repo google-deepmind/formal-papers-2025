@@ -1,12 +1,12 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Kuehn, Pascal Sedlmeier,
-   "Stability of N-front and N-back solutions in the Barkley model", arXiv:2502.08349,
-   https://arxiv.org/abs/2502.08349. Original paper copyright (c) 2025 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   "Stability of N-front and N-back solutions in the Barkley model", arXiv:2502.08349v1,
+   https://arxiv.org/abs/2502.08349v1. Original paper copyright (c) 2025 Christian Kuehn,
+   Pascal Sedlmeier, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4;
+   no endorsement by the original authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2502_08349.ModelEquilibria
@@ -31,7 +31,7 @@ import Mathlib.Topology.Order.IntermediateValue
 
 This module formalizes in Lean with standard axioms Sections 3.1 (`(R9)`), 3.2 (`H_0`), and 3.3
 (`H_1`) of Christian Kuehn and Pascal Sedlmeier, *"Stability of $N$-front and $N$-back solutions
-in the Barkley model"*, `arXiv:2502.08349`:
+in the Barkley model"*, `arXiv:2502.08349v1`:
 
 1. **Singular matching curves**: `barkleyD0` and `barkleyMu0`, positivity, range bounds in
    $(-8/5, (3\sqrt{115} - 65)/66)$, front/back matching identities, $C^\infty$ smoothness on
@@ -61,22 +61,20 @@ in the Barkley model"*, `arXiv:2502.08349`:
 
 ## Source correspondence
 
-* Section 3.1 (`\label{summary results EKR22}`), `(R9)`: `barkleyD0`, `barkleyMu0`,
+* Section 3.1, `(R9)`: `barkleyD0`, `barkleyMu0`,
   `barkleyD0_pos`, `barkleyMu0_matching_identities`, `barkleyMu0_mem_Ioo`,
   `contDiffOn_barkleyD0_and_barkleyMu0`, `tendsto_barkleyD0_and_barkleyMu0`.
-* Section 3.2 (`\label{Section2.1}`), Theorem 3.1 (`\label{hyperbolicity}`), Eqs.
-  `\eqref{rescaled}`, `\eqref{rescaling relation}`: `fderiv_barkleyRescaledVecField`,
+* Section 3.2, Theorem 3.1, Eqs. (39)–(40): `fderiv_barkleyRescaledVecField`,
   `mem_complexifiedSpectrum_barkleyRescaledVecField_iff`, `barkley_equilibria_hyperbolic`,
   `tendsto_barkleyLambda2_nhdsGT_zero`.
-* Section 3.3 (`\label{Hypothesis1}`), Corollary 3.2 (`\label{Corcondspec}`):
-  `barkley_equilibria_spectrum`.
+* Section 3.3, Corollary 3.2: `barkley_equilibria_spectrum`.
 
 ## Formalization notes
 
 None for the matching curves and spectral hyperbolicity results formalized in this file.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_08349
 
@@ -98,7 +96,7 @@ theorem barkleyD0_def (r : ℝ) :
       2 * (2 - barkleyUb r) ^ 2 /
         ((r + 1 / 10) *
           ((barkleyQfPlus r - 2 * barkleyQfMinus r) +
-            (barkleyQbPlus r - 2 * barkleyQbMinus r)) ^ 2) := rfl
+            (barkleyQbPlus r - 2 * barkleyQbMinus r)) ^ 2) := by rfl
 
 /-- Singular wave-speed matching curve
 $\mu_0(r) = -2 + \frac{1}{2} \sqrt{2 D_0(r) (r + 1/10)} (q_{f,+}(r) - 2 q_{f,-}(r))$. -/
@@ -109,7 +107,7 @@ noncomputable def barkleyMu0 (r : ℝ) : ℝ :=
 theorem barkleyMu0_def (r : ℝ) :
     barkleyMu0 r =
       -2 + (1 / 2) * Real.sqrt (2 * barkleyD0 r * (r + 1 / 10)) *
-        (barkleyQfPlus r - 2 * barkleyQfMinus r) := rfl
+        (barkleyQfPlus r - 2 * barkleyQfMinus r) := by rfl
 
 private noncomputable def qfDiff (r : ℝ) : ℝ := barkleyQfPlus r - 2 * barkleyQfMinus r
 private noncomputable def qbDiff (r : ℝ) : ℝ := barkleyQbPlus r - 2 * barkleyQbMinus r
@@ -543,7 +541,7 @@ theorem barkleyODEJac_def (D μ r ε c q u : ℝ) :
         | 1, 2 => -q / D
         | 2, 0 => 2 * ε * (1 - u) / (u - c)
         | 2, 1 => 0
-        | 2, 2 => -ε * (1 + 2 * q) / (u - c) := rfl
+        | 2, 2 => -ε * (1 + 2 * q) / (u - c) := by rfl
 
 /-- Fréchet derivative of `barkleyODEVecField` at any point $X \in H_0$ with $X_2 \neq c$. -/
 theorem hasFDerivAt_barkleyODEVecField_of_mem_barkleyH0 (D μ r ε c : ℝ)
@@ -633,7 +631,7 @@ theorem barkleyLambda1_def (D μ r ε c : ℝ) (X : EuclideanSpace ℝ (Fin 3)) 
     barkleyLambda1 D μ r ε c X =
       sInf {x : ℝ | (x : ℂ) ∈
         Dynamics.complexifiedSpectrum
-          (fderiv ℝ (barkleyODEVecField D μ r ε c) X).toLinearMap} := rfl
+          (fderiv ℝ (barkleyODEVecField D μ r ε c) X).toLinearMap} := by rfl
 
 /-- Largest real eigenvalue $\lambda_3^\varepsilon(X)$ of the linearization of
 `barkleyODEVecField` at $X$. -/
@@ -645,7 +643,7 @@ theorem barkleyLambda3_def (D μ r ε c : ℝ) (X : EuclideanSpace ℝ (Fin 3)) 
     barkleyLambda3 D μ r ε c X =
       sSup {x : ℝ | (x : ℂ) ∈
         Dynamics.complexifiedSpectrum
-          (fderiv ℝ (barkleyODEVecField D μ r ε c) X).toLinearMap} := rfl
+          (fderiv ℝ (barkleyODEVecField D μ r ε c) X).toLinearMap} := by rfl
 
 /-- Middle real eigenvalue $\lambda_2^\varepsilon(X)$ of the linearization of `barkleyODEVecField`
 at $X$, defined via trace minus the outer eigenvalues. -/
@@ -656,7 +654,7 @@ noncomputable def barkleyLambda2 (D μ r ε c : ℝ) (X : EuclideanSpace ℝ (Fi
 theorem barkleyLambda2_def (D μ r ε c : ℝ) (X : EuclideanSpace ℝ (Fin 3)) :
     barkleyLambda2 D μ r ε c X =
       LinearMap.trace ℝ _ (fderiv ℝ (barkleyODEVecField D μ r ε c) X).toLinearMap -
-        barkleyLambda1 D μ r ε c X - barkleyLambda3 D μ r ε c X := rfl
+        barkleyLambda1 D μ r ε c X - barkleyLambda3 D μ r ε c X := by rfl
 
 private def fastSlowMat (a b c12 d20 d22 ε : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦

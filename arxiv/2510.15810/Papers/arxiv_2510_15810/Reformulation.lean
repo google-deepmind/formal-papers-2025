@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luis F. Abanto-Leon, Setareh Maghsudi,
    "Resilient Full-Duplex ISAC in the Face of Imperfect SI Cancellation: Globally Optimal
-   Timeslot Allocation and Beam Selection", arXiv:2510.15810 (v1),
-   https://arxiv.org/abs/2510.15810v1. Original paper copyright (c) 2025 the author(s), licensed
+   Timeslot Allocation and Beam Selection", arXiv:2510.15810 (v2),
+   https://arxiv.org/abs/2510.15810v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ public import Papers.arxiv_2510_15810.ReformulationDefs
 /-!
 # MILP Reformulation and Exact Equivalence for Resilient Full-Duplex ISAC
 
-Formalizes the proofs of Section III (`sec:proposed-approach`) of `arXiv:2510.15810v1`
+Formalizes the proofs of Section III (`sec:proposed-approach`) of `arXiv:2510.15810v2`
 (Abanto-Leon and Maghsudi, 2025), proving exact equivalence between the semi-infinite
 nonconvex MINLP $\mathcal{P}(\boldsymbol{\Omega})$ and the reformulated MILP
 $\mathcal{P}'(\boldsymbol{\Omega}')$ across Procedures 1--4

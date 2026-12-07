@@ -22,8 +22,10 @@ import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Papers.arxiv_2510_20781.LaplaceFamilies
 
 /-!
 # Regularity Conditions for WKBJ Amplitudes via Stokes Phenomenon
@@ -65,19 +67,26 @@ local smoothness at $u = u^*$.
   profile $\tilde{S}(\tilde{\theta}) = Q(\mathcal{S} - \mathrm{erf}(\sqrt{\lambda} r
   \tilde{\theta}))$ and outer switched remainder $R_N$.
 * `Papers.arxiv_2510_20781.stokesObstruction_eps_tendsto_zero`,
-  `Papers.arxiv_2510_20781.stokesObstruction_eps_tendsto_zero_homogeneousQh`, and
-  `Papers.arxiv_2510_20781.stokesObstruction_farField_atTop`: culminating Stokes regularity
-  obstruction theorems proving $Q = 0$ under two-sided algebraic boundedness as
-  $\varepsilon \to 0^+$ and under far-field polynomial growth bounds as $u \to +\infty$.
+  `Papers.arxiv_2510_20781.stokesObstruction_eps_tendsto_zero_homogeneousQh`,
+  `Papers.arxiv_2510_20781.stokesObstruction_farField_atTop`, and
+  `Papers.arxiv_2510_20781.stokesObstruction_matched_asymptotics`: Stokes regularity obstruction
+  ($Q = 0$ via `stokesMultiplier_exact_ode`, `stokesOptimalForcing_stirling_asymptotic`,
+  `stokesInnerSwitch_matched_asymptotic`, `tendsto_Gamma_add_stirling`).
 
 ## Source correspondence
 
-* Appendix A (`\label{app:stokes}`, lines 814–897 of `main.tex` in `arXiv:2510.20781v1`):
-  `\label{eqn:canonical_RN_def}`, `\label{eqn:canonical_RN_full_sol}`.
+* Appendix A (`main.tex` lines 814–897, `arXiv:2510.20781v1`): Eq. (A.14), Eq. (A.27).
 
 ## Formalization Notes
 
-None.
+- Eq. (A.25) (`main.tex:882`) prints $\mathrm{d}\tilde{S}/\mathrm{d}\theta \sim -(Q r /
+  e^{i\pi(h_0 - 1/2)}) e^{-\lambda r^2 \tilde{\theta}^2}$, writing $\mathrm{d}\theta$ for
+  $\mathrm{d}\tilde{\theta}$ (whose $\varepsilon^{-1/2}$ chain rule matches Eq. A.24) and omitting
+  $i$ in the phase ($i e^{i\pi/2} = -1$ gives $-e^{-i\pi h_0}$ before absorbing constants into $Q$
+  at line 885); `stokesInnerSwitch_matched_asymptotic` proves the exact $-e^{-i\pi h_0}$ limit.
+- Eq. (A.27) (`main.tex:894`) swaps the sign in $\mathrm{erf}(\sqrt{\lambda/\varepsilon}\,
+  r(\pi/2 - \theta))$ relative to $\tilde{\theta}$ in Eq. (A.26); since $\mathcal{S}$ is arbitrary,
+  `stokesInnerSwitch` and `stokesRealSwitchedRemainder` retain the Eq. (A.26) orientation.
 -/
 
 public section
@@ -780,100 +789,74 @@ theorem stokesObstruction_farField_atTop {Q h₀ Sconst lam uStar : ℝ} {qh : �
       hexp_dom.eventually_gt_atTop Target
     have hall := ((hev_u.and hev_br).and (hqh_bd.and hrem_bd)).and hev_big
     obtain ⟨u, ⟨⟨⟨hu_large, hbr⟩, ⟨⟨hqh_ne, hqh_le⟩, hub⟩⟩, hstrict⟩⟩ := hall.exists
-    have hu_gt_uStar : uStar < u := by
-      have h1 : uStar + 1 ≤ u := le_trans (le_max_left _ _) (le_trans (le_max_left _ _) hu_large)
-      linarith
-    have hs_ge1 : 1 ≤ u - uStar := by
-      have h1 : uStar + 1 ≤ u := le_trans (le_max_left _ _) (le_trans (le_max_left _ _) hu_large)
-      linarith
+    have hu_gt_uStar : uStar < u :=
+      by linarith [le_trans (le_max_left _ _) (le_trans (le_max_left _ _) hu_large)]
+    have hs_ge1 : 1 ≤ u - uStar :=
+      by linarith [le_trans (le_max_left _ _) (le_trans (le_max_left _ _) hu_large)]
     have hs_pos : 0 < u - uStar := by linarith
-    have hu_pos : 0 < u := by
-      have h1 : (1 : ℝ) ≤ u := le_trans (le_max_right _ _) hu_large
-      linarith
+    have hu_pos : 0 < u := by linarith [le_trans (le_max_right _ _) hu_large]
     have hu_le_2s : u ≤ 2 * (u - uStar) := by
       have h1 : 2 * |uStar| + 1 ≤ u :=
         le_trans (le_max_right _ _) (le_trans (le_max_left _ _) hu_large)
-      have h2 : uStar ≤ |uStar| := le_abs_self uStar
-      linarith
+      linarith [le_abs_self uStar]
     have hden_pos : 0 < |(u - uStar) * qh u| :=
       abs_pos.mpr (mul_ne_zero (ne_of_gt hs_pos) hqh_ne)
     have hden_le : |(u - uStar) * qh u| ≤ Cq * (u - uStar) ^ (H + 1) := by
       rw [abs_mul, abs_of_pos hs_pos]
       calc
         (u - uStar) * |qh u| ≤ (u - uStar) * (Cq * (u - uStar) ^ H) :=
-          mul_le_mul_of_nonneg_left hqh_le (le_of_lt hs_pos)
-        _ = Cq * ((u - uStar) ^ H * (u - uStar) ^ (1 : ℝ)) := by rw [Real.rpow_one]; ring
-        _ = Cq * (u - uStar) ^ (H + 1) := by rw [← Real.rpow_add hs_pos]
+          mul_le_mul_of_nonneg_left hqh_le hs_pos.le
+        _ = Cq * (u - uStar) ^ (H + 1) := by
+          rw [Real.rpow_add hs_pos, Real.rpow_one]; ring
     have hrem_lower : K_pref * (u - uStar) ^ (-(H + 1)) * Real.exp (α * (u - uStar) ^ 2) ≤
         |stokesRealSwitchedRemainder Q h₀ Sconst lam uStar qh ε u| := by
-      rw [stokesRealSwitchedRemainder_def]
-      simp only [hu_gt_uStar, ↓reduceIte]
+      rw [stokesRealSwitchedRemainder_def]; simp only [hu_gt_uStar, ↓reduceIte]
       have hexp_eq : lam * (u - uStar) ^ 2 / (2 * ε) = α * (u - uStar) ^ 2 := by
         dsimp only [α]; ring
       rw [hexp_eq, abs_mul, abs_mul, abs_div, abs_mul,
         abs_of_pos (Real.rpow_pos_of_pos hε _), abs_of_pos (Real.exp_pos _)]
       have hinv_le : 1 / (Cq * (u - uStar) ^ (H + 1)) ≤ 1 / |(u - uStar) * qh u| :=
         one_div_le_one_div_of_le hden_pos hden_le
-      have hnum_nn : 0 ≤ |Q| * ε ^ ((1 : ℝ) / 2 - h₀) * Real.exp (α * (u - uStar) ^ 2) := by
-        positivity
-      have hstep1 : |Q| * ε ^ ((1 : ℝ) / 2 - h₀) * Real.exp (α * (u - uStar) ^ 2) *
-          (1 / (Cq * (u - uStar) ^ (H + 1))) * (|Sconst - 1| / 2) ≤
-          (|Q| * ε ^ ((1 : ℝ) / 2 - h₀) / |(u - uStar) * qh u|) *
-            Real.exp (α * (u - uStar) ^ 2) *
-            |Sconst - TauCeti.Real.erf
-              (Real.sqrt (lam / ε) * |u - uStar| * (Real.pi / 2))| := by
-        have hm1 := mul_le_mul_of_nonneg_left hinv_le hnum_nn
-        have hm2 := mul_le_mul hm1 hbr (le_of_lt (half_pos hd_pos)) (by positivity)
-        refine le_trans hm2 ?_
-        ring_nf; exact le_rfl
-      refine le_trans ?_ hstep1
+      have hstep1 := mul_le_mul
+        (mul_le_mul_of_nonneg_left hinv_le (by positivity :
+          0 ≤ |Q| * ε ^ ((1 : ℝ) / 2 - h₀) * Real.exp (α * (u - uStar) ^ 2)))
+        hbr (half_pos hd_pos).le (by positivity)
+      refine le_trans ?_ (hstep1.trans_eq (by ring))
       dsimp only [K_pref]
-      exact le_of_eq (by
-        rw [Real.rpow_neg (le_of_lt hs_pos), one_div (Cq * (u - uStar) ^ (H + 1)),
-          mul_inv, div_eq_mul_inv _ Cq]
-        ring)
+      rw [Real.rpow_neg hs_pos.le, one_div (Cq * (u - uStar) ^ (H + 1)), mul_inv,
+        div_eq_mul_inv _ Cq]
+      ring_nf; exact le_rfl
     have huM_le : Cinf * u ^ M ≤ Cinf * (2 : ℝ) ^ |M| * (u - uStar) ^ |M| := by
       have hu_ge1 : 1 ≤ u := le_trans (le_max_right _ _) hu_large
       have hrp1 : u ^ M ≤ u ^ |M| := Real.rpow_le_rpow_of_exponent_le hu_ge1 (le_abs_self M)
       have hrp2 : u ^ |M| ≤ (2 * (u - uStar)) ^ |M| :=
-        Real.rpow_le_rpow (le_of_lt hu_pos) hu_le_2s (abs_nonneg M)
-      rw [Real.mul_rpow zero_le_two (le_of_lt hs_pos)] at hrp2
-      have hm := mul_le_mul_of_nonneg_left (hrp1.trans hrp2) (le_of_lt hCinf)
-      linarith
-    have hcomb : K_pref * (u - uStar) ^ (-(H + 1)) * Real.exp (α * (u - uStar) ^ 2) ≤
-        Cinf * (2 : ℝ) ^ |M| * (u - uStar) ^ |M| := (hrem_lower.trans hub).trans huM_le
-    have hrpow_P : (u - uStar) ^ (|M| + (H + 1)) ≤ (u - uStar) ^ P := by
-      refine Real.rpow_le_rpow_of_exponent_le hs_ge1 ?_
-      dsimp only [P]; linarith [le_abs_self (H + 1)]
+        Real.rpow_le_rpow hu_pos.le hu_le_2s (abs_nonneg M)
+      rw [Real.mul_rpow zero_le_two hs_pos.le] at hrp2
+      linarith [mul_le_mul_of_nonneg_left (hrp1.trans hrp2) hCinf.le]
+    have hcomb := (hrem_lower.trans hub).trans huM_le
+    have hrpow_P : (u - uStar) ^ (|M| + (H + 1)) ≤ (u - uStar) ^ P :=
+      Real.rpow_le_rpow_of_exponent_le hs_ge1 (by dsimp only [P]; linarith [le_abs_self (H + 1)])
     have hmul_s := mul_le_mul_of_nonneg_right hcomb
-      (le_of_lt (Real.rpow_pos_of_pos hs_pos (H + 1)))
+      (Real.rpow_pos_of_pos hs_pos (H + 1)).le
     have hlhs_s : K_pref * (u - uStar) ^ (-(H + 1)) * Real.exp (α * (u - uStar) ^ 2) *
         (u - uStar) ^ (H + 1) = K_pref * Real.exp (α * (u - uStar) ^ 2) := by
-      have hc : (u - uStar) ^ (-(H + 1)) * (u - uStar) ^ (H + 1) = 1 := by
-        rw [← Real.rpow_add hs_pos, neg_add_cancel, Real.rpow_zero]
-      calc
-        K_pref * (u - uStar) ^ (-(H + 1)) * Real.exp (α * (u - uStar) ^ 2) *
-            (u - uStar) ^ (H + 1) =
-            K_pref * ((u - uStar) ^ (-(H + 1)) * (u - uStar) ^ (H + 1)) *
-              Real.exp (α * (u - uStar) ^ 2) := by ring
-        _ = K_pref * Real.exp (α * (u - uStar) ^ 2) := by rw [hc, mul_one]
+      rw [mul_assoc, mul_comm (Real.exp _), ← mul_assoc, mul_assoc K_pref,
+        ← Real.rpow_add hs_pos, neg_add_cancel, Real.rpow_zero, mul_one]
     have hrhs_s : Cinf * (2 : ℝ) ^ |M| * (u - uStar) ^ |M| * (u - uStar) ^ (H + 1) ≤
         Cinf * (2 : ℝ) ^ |M| * (u - uStar) ^ P := by
       rw [mul_assoc (Cinf * (2 : ℝ) ^ |M|), ← Real.rpow_add hs_pos]
       exact mul_le_mul_of_nonneg_left hrpow_P (by positivity)
     rw [hlhs_s] at hmul_s
-    have hineq_exp : K_pref * Real.exp (α * (u - uStar) ^ 2) ≤
-        Cinf * (2 : ℝ) ^ |M| * (u - uStar) ^ P := hmul_s.trans hrhs_s
+    have hineq_exp := hmul_s.trans hrhs_s
     have hy_rpow : (α * (u - uStar) ^ 2) ^ (P / 2) = α ^ (P / 2) * (u - uStar) ^ P := by
-      rw [Real.mul_rpow (le_of_lt hα_pos) (sq_nonneg _), ← Real.rpow_natCast (u - uStar) 2,
-        ← Real.rpow_mul (le_of_lt hs_pos)]
-      congr 2; push_cast; ring
-    have hαP_pos : 0 < α ^ (P / 2) := Real.rpow_pos_of_pos hα_pos (P / 2)
+      rw [Real.mul_rpow hα_pos.le (sq_nonneg _), ← Real.rpow_natCast (u - uStar) 2,
+        ← Real.rpow_mul hs_pos.le]; congr 2; push_cast; ring
     have hstrict_mul := (lt_div_iff₀ (Real.rpow_pos_of_pos
       (mul_pos hα_pos (sq_pos_of_pos hs_pos)) _)).mp hstrict
     have htarget_expand : Target * (α * (u - uStar) ^ 2) ^ (P / 2) =
         (Cinf * (2 : ℝ) ^ |M| * (u - uStar) ^ P) / K_pref := by
-      dsimp only [Target]; rw [hy_rpow]; field_simp [ne_of_gt hK_pos, ne_of_gt hαP_pos]
+      dsimp only [Target]; rw [hy_rpow]
+      field_simp [hK_pos.ne', (Real.rpow_pos_of_pos hα_pos (P / 2)).ne']
     rw [htarget_expand, div_lt_iff₀ hK_pos] at hstrict_mul
     linarith
   refine ⟨hpart1, ?_⟩
@@ -898,5 +881,613 @@ theorem stokesObstruction_farField_atTop {Q h₀ Sconst lam uStar : ℝ} {qh : �
       rw [hneg_eq, TauCeti.Real.erf_neg, sub_neg_eq_add, abs_of_nonneg (by linarith)]
       linarith
     exact stokesObstruction_point_contradiction hlam (ne_of_lt hu₁) hqh₁ one_pos hQ hbr hleft_bd
+
+/-! ### 4. Stirling Matched-Asymptotic Transition (Appendix A, Eqs. A.13–A.27) -/
+
+/-- Exact Stokes multiplier ODE (Appendix A, Eqs. A.15 + A.21 + A.22): substituting the WKBJ
+switching ansatz $R_N(u) = S(u)\,\tilde{R}_N(u)\,\exp(\psi(u)/\varepsilon)$ with
+$\tilde{R}_N = \mathrm{stokesRapidAmp}\,q_h\,u^*$ and
+$\psi = \mathrm{stokesRapidPhase}\,\lambda\,u^*$ into the exact remainder ODE `stokesRemainder_ode`
+cancels the $\varepsilon^{-1}$ eikonal and $\mathcal{O}(1)$ transport terms identically. -/
+theorem stokesMultiplier_exact_ode {q rhs0 D qh S : ℝ → ℝ} {qSeq : ℕ → ℝ → ℝ}
+    {ε lam σ k uStar u : ℝ} {N : ℕ}
+    (hε : ε ≠ 0) (hlam : lam ≠ 0) (hu : u ≠ uStar) (hN : 1 ≤ N)
+    (hq_cd : ContDiffAt ℝ 2 q u) (hqSeq_cd : ∀ j < N, ContDiffAt ℝ 2 (qSeq j) u)
+    (hqh_cd : ContDiffAt ℝ 2 qh u) (hqh_ne : qh u ≠ 0) (hS_cd : ContDiffAt ℝ 2 S u)
+    (hqh_ode : lam * (u - uStar) * deriv qh u + (σ + D u * k ^ 2) * qh u = 0)
+    (hq_ode : ε * iteratedDeriv 2 q u - lam * (u - uStar) * deriv q u -
+      (σ + D u * k ^ 2) * q u = rhs0 u)
+    (hq0_ode : lam * (u - uStar) * deriv (qSeq 0) u +
+      (σ + D u * k ^ 2) * qSeq 0 u = -rhs0 u)
+    (hqj_ode : ∀ j, 1 ≤ j → j < N →
+      lam * (u - uStar) * deriv (qSeq j) u + (σ + D u * k ^ 2) * qSeq j u =
+        iteratedDeriv 2 (qSeq (j - 1)) u)
+    (hRN_eq : ∀ᶠ x in 𝓝 u, stokesRemainder q qSeq ε N x =
+      S x * stokesRapidAmp qh uStar x * Real.exp (stokesRapidPhase lam uStar x / ε)) :
+    let Rtilde := stokesRapidAmp qh uStar
+    deriv S u + (ε / (lam * (u - uStar))) *
+        (iteratedDeriv 2 S u + 2 * (deriv Rtilde u / Rtilde u) * deriv S u +
+          (iteratedDeriv 2 Rtilde u / Rtilde u) * S u) =
+      -(ε ^ N * qh u / lam) * Real.exp (-lam * (u - uStar) ^ 2 / (2 * ε)) *
+        iteratedDeriv 2 (qSeq (N - 1)) u := by
+  intro Rtilde
+  have hs_ne : u - uStar ≠ 0 := sub_ne_zero.mpr hu
+  have hR_ode := stokesRemainder_ode hN hq_cd hqSeq_cd hq_ode hq0_ode hqj_ode
+  have hRt_ode :=
+    (stokesRapidAmp_ode_general (hqh_cd.differentiableAt (by norm_num)) hqh_ne hu hqh_ode).2
+  let g : ℝ → ℝ := fun x ↦ Real.exp (stokesRapidPhase lam uStar x / ε)
+  have hg_cd : ContDiffAt ℝ 2 g u := by
+    have h1 : ContDiffAt ℝ 2 (fun x : ℝ ↦ lam * (x - uStar) ^ 2 / 2 / ε) u :=
+      ((contDiffAt_const.mul ((contDiffAt_id.sub contDiffAt_const).pow 2)).div_const 2).div_const ε
+    exact h1.exp
+  have hRt_cd : ContDiffAt ℝ 2 Rtilde u := by
+    have hfn : Rtilde = fun x ↦ ((x - uStar) * qh x)⁻¹ :=
+      funext fun x ↦ by dsimp only [Rtilde]; rw [stokesRapidAmp_def, one_div]
+    rw [hfn]
+    exact ((contDiffAt_id.sub contDiffAt_const).mul hqh_cd).inv (mul_ne_zero hs_ne hqh_ne)
+  let E : ℝ → ℝ := fun x ↦ Rtilde x * g x
+  have hE_cd : ContDiffAt ℝ 2 E u := hRt_cd.mul hg_cd
+  have hRN_ev : stokesRemainder q qSeq ε N =ᶠ[𝓝 u] fun x ↦ S x * E x :=
+    hRN_eq.mono fun x hx ↦ by rw [hx]; dsimp only [E, Rtilde, g]; ring
+  have hd_RN := hRN_ev.deriv_eq
+  have hd2_RN : iteratedDeriv 2 (stokesRemainder q qSeq ε N) u =
+      iteratedDeriv 2 (fun x ↦ S x * E x) u := by
+    simp only [show (2 : ℕ) = 1 + 1 from rfl, iteratedDeriv_succ]
+    exact hRN_ev.deriv.deriv_eq
+  have hg_hd : ∀ x, HasDerivAt g ((lam * (x - uStar) / ε) * g x) x := fun x ↦ by
+    simpa [g, mul_comm] using ((hasDerivAt_stokesRapidPhase lam uStar x).div_const ε).exp
+  have hg_d2 : iteratedDeriv 2 g u = (lam / ε + (lam * (u - uStar) / ε) ^ 2) * g u := by
+    have hev : deriv g = fun x ↦ (lam * (x - uStar) / ε) * g x := funext fun x ↦ (hg_hd x).deriv
+    have hc : HasDerivAt (fun x ↦ lam * (x - uStar) / ε) (lam / ε) u := by
+      simpa using (((hasDerivAt_id u).sub_const uStar).const_mul lam).div_const ε
+    rw [show (2 : ℕ) = 1 + 1 from rfl, iteratedDeriv_succ, iteratedDeriv_one, hev]
+    rw [show (fun x ↦ lam * (x - uStar) / ε * g x) = (fun x ↦ lam * (x - uStar) / ε) * g from rfl,
+      (hc.mul (hg_hd u)).deriv]
+    ring
+  have hd_E : deriv E u = (deriv Rtilde u + (lam * (u - uStar) / ε) * Rtilde u) * g u := by
+    have hmul := (hRt_cd.differentiableAt (by norm_num)).hasDerivAt.mul (hg_hd u)
+    rw [show E = Rtilde * g from rfl, hmul.deriv]; ring
+  have hd2_E : iteratedDeriv 2 E u =
+      (iteratedDeriv 2 Rtilde u + 2 * (lam * (u - uStar) / ε) * deriv Rtilde u +
+        (lam / ε + (lam * (u - uStar) / ε) ^ 2) * Rtilde u) * g u := by
+    rw [iteratedDeriv_two_mul hRt_cd hg_cd, (hg_hd u).deriv, hg_d2]; ring
+  have hd_SE : deriv (fun x ↦ S x * E x) u = deriv S u * E u + S u * deriv E u :=
+    ((hS_cd.differentiableAt (by norm_num)).hasDerivAt.mul
+      (hE_cd.differentiableAt (by norm_num)).hasDerivAt).deriv
+  have hd2_SE := iteratedDeriv_two_mul hS_cd hE_cd
+  have hg_ne : g u ≠ 0 := (Real.exp_pos _).ne'
+  have hRt_ne : Rtilde u ≠ 0 := by
+    dsimp only [Rtilde]; rw [stokesRapidAmp_def]; exact one_div_ne_zero (mul_ne_zero hs_ne hqh_ne)
+  have hLHS_id : ε * iteratedDeriv 2 (stokesRemainder q qSeq ε N) u -
+        lam * (u - uStar) * deriv (stokesRemainder q qSeq ε N) u -
+        (σ + D u * k ^ 2) * stokesRemainder q qSeq ε N u =
+      (lam * (u - uStar) * Rtilde u * g u) *
+        (deriv S u + (ε / (lam * (u - uStar))) *
+          (iteratedDeriv 2 S u + 2 * (deriv Rtilde u / Rtilde u) * deriv S u +
+            (iteratedDeriv 2 Rtilde u / Rtilde u) * S u)) := by
+    rw [hd2_RN, hd_RN, hRN_ev.eq_of_nhds, hd2_SE, hd_SE]
+    dsimp only [E]; rw [hd_E, hd2_E]
+    field_simp [hε, hlam, hs_ne, hRt_ne]
+    linear_combination ε * S u * hRt_ode
+  rw [hLHS_id] at hR_ode
+  apply mul_left_cancel₀ (mul_ne_zero (mul_ne_zero (mul_ne_zero hlam hs_ne) hRt_ne) hg_ne)
+  have hg_inv : (g u)⁻¹ = Real.exp (-lam * (u - uStar) ^ 2 / (2 * ε)) := by
+    dsimp only [g, stokesRapidPhase]; rw [← Real.exp_neg]; congr 1; ring
+  have hRt_val : Rtilde u = ((u - uStar) * qh u)⁻¹ := by
+    dsimp only [Rtilde]; rw [stokesRapidAmp_def, one_div]
+  calc
+    lam * (u - uStar) * Rtilde u * g u *
+        (deriv S u + (ε / (lam * (u - uStar))) *
+          (iteratedDeriv 2 S u + 2 * (deriv Rtilde u / Rtilde u) * deriv S u +
+            (iteratedDeriv 2 Rtilde u / Rtilde u) * S u)) =
+      -ε ^ N * iteratedDeriv 2 (qSeq (N - 1)) u := hR_ode
+    _ = lam * (u - uStar) * Rtilde u * g u *
+        (-(ε ^ N * qh u / lam) * Real.exp (-lam * (u - uStar) ^ 2 / (2 * ε)) *
+          iteratedDeriv 2 (qSeq (N - 1)) u) := by
+      rw [hRt_val, ← hg_inv]; field_simp [hlam, hs_ne, hqh_ne, hg_ne]
+
+/-- Complex optimal-truncation forcing profile arising from inserting the divergent late-term
+formula (Eq. A.13) at $j = N - 1$ into the RHS of `stokesMultiplier_exact_ode` at complex polar
+coordinates $u - u^* = r e^{i \theta}$. -/
+def stokesComplexOptimalForcing (Q lam h₀ r ε θ : ℝ) (N : ℕ) : ℂ :=
+  (-(ε : ℂ) ^ N / (lam : ℂ)) *
+    Complex.exp (-((lam : ℂ) * ((r : ℂ) * Complex.exp (Complex.I * θ)) ^ 2) / (2 * ε)) *
+    ((Q : ℂ) * (-1 : ℂ) ^ (N - 1) * (Real.Gamma ((N : ℝ) + h₀ - 3 / 2) : ℂ) *
+      ((2 / lam : ℝ) : ℂ) ^ (N - 1) * ((4 * (N : ℝ) ^ 2 : ℝ) : ℂ) /
+      (((r : ℂ) ^ (2 * N + 2 * h₀ : ℂ)) *
+        Complex.exp ((2 * (N : ℂ) + 2 * (h₀ : ℂ)) * Complex.I * θ)))
+
+/-- Defining formula for `stokesComplexOptimalForcing`. -/
+theorem stokesComplexOptimalForcing_def (Q lam h₀ r ε θ : ℝ) (N : ℕ) :
+    stokesComplexOptimalForcing Q lam h₀ r ε θ N =
+      (-(ε : ℂ) ^ N / (lam : ℂ)) *
+        Complex.exp (-((lam : ℂ) * ((r : ℂ) * Complex.exp (Complex.I * θ)) ^ 2) / (2 * ε)) *
+        ((Q : ℂ) * (-1 : ℂ) ^ (N - 1) * (Real.Gamma ((N : ℝ) + h₀ - 3 / 2) : ℂ) *
+          ((2 / lam : ℝ) : ℂ) ^ (N - 1) * ((4 * (N : ℝ) ^ 2 : ℝ) : ℂ) /
+          (((r : ℂ) ^ (2 * N + 2 * h₀ : ℂ)) *
+            Complex.exp ((2 * (N : ℂ) + 2 * (h₀ : ℂ)) * Complex.I * θ))) := by rfl
+
+/-- Leading-order complex Stokes switching RHS (Eq. A.23). -/
+def stokesSwitchEqRHS (Qeff h₀ lam r N₀ ε θ : ℝ) : ℂ :=
+  ((Qeff : ℂ) / (ε : ℂ) ^ (h₀ : ℂ)) *
+    Complex.exp
+      (-((lam : ℂ) * r ^ 2 / (2 * ε)) * (1 + Complex.exp (2 * Complex.I * θ)) -
+        Complex.I * (((lam : ℂ) * r ^ 2 / (2 * ε) + N₀) * (2 * θ - Real.pi)) -
+        2 * Complex.I * h₀ * θ)
+
+/-- Defining formula for `stokesSwitchEqRHS`. -/
+theorem stokesSwitchEqRHS_def (Qeff h₀ lam r N₀ ε θ : ℝ) :
+    stokesSwitchEqRHS Qeff h₀ lam r N₀ ε θ =
+      ((Qeff : ℂ) / (ε : ℂ) ^ (h₀ : ℂ)) *
+        Complex.exp
+          (-((lam : ℂ) * r ^ 2 / (2 * ε)) * (1 + Complex.exp (2 * Complex.I * θ)) -
+            Complex.I * (((lam : ℂ) * r ^ 2 / (2 * ε) + N₀) * (2 * θ - Real.pi)) -
+            2 * Complex.I * h₀ * θ) := by rfl
+
+private lemma abs_log_one_add_sub_le {u : ℝ} (hu : |u| ≤ 1 / 2) :
+    |Real.log (1 + u) - u| ≤ 2 * u ^ 2 := by
+  have h1u : 0 < 1 + u := by linarith [neg_abs_le u]
+  have h1u_ge : 1 / 2 ≤ 1 + u := by linarith [neg_abs_le u]
+  have hup : Real.log (1 + u) ≤ u := by have := Real.log_le_sub_one_of_pos h1u; linarith
+  have hlow : u / (1 + u) ≤ Real.log (1 + u) := by
+    have hinv := Real.log_le_sub_one_of_pos (inv_pos.mpr h1u)
+    rw [Real.log_inv] at hinv
+    have hrew : (1 + u)⁻¹ - 1 = -(u / (1 + u)) := by field_simp [h1u.ne']; ring
+    linarith [hinv, hrew]
+  have hd : u - u / (1 + u) = u ^ 2 / (1 + u) := by field_simp [h1u.ne']; ring
+  have hbd : u ^ 2 / (1 + u) ≤ u ^ 2 / (1 / 2) :=
+    div_le_div_of_nonneg_left (sq_nonneg u) (by norm_num) h1u_ge
+  rw [abs_sub_comm, abs_of_nonneg (by linarith)]; linarith
+
+/-- Stirling optimal-truncation asymptotic matching `(A.15) + (A.13) + (A.17) => (A.23)`: along
+$u - u^* = r e^{i\theta}$ ($r > 0$, $\lambda > 0$) and any optimal truncation sequence
+$N(\varepsilon) = \lambda r^2 / (2\varepsilon) + N_0(\varepsilon)$ with
+$N_0(\varepsilon) = \mathcal{O}(1)$, the ratio of `stokesComplexOptimalForcing` to
+`stokesSwitchEqRHS` with absorbed constant
+$Q_{\mathrm{eff}} = 2 Q \sqrt{2\pi} (\lambda / 2)^{h_0}$ tends to $1$ as $\varepsilon \to 0^+$. -/
+theorem stokesOptimalForcing_stirling_asymptotic {Q lam h₀ r : ℝ}
+    (hQ : Q ≠ 0) (hlam : 0 < lam) (hr : 0 < r)
+    {N : ℝ → ℕ} (hN_bd : ∃ B : ℝ, ∀ᶠ ε in 𝓝[>] 0, |(N ε : ℝ) - lam * r ^ 2 / (2 * ε)| ≤ B)
+    (θ : ℝ) :
+    let N₀ : ℝ → ℝ := fun ε ↦ (N ε : ℝ) - lam * r ^ 2 / (2 * ε)
+    let Qeff : ℝ := 2 * Q * Real.sqrt (2 * Real.pi) * (lam / 2) ^ h₀
+    Tendsto (fun ε ↦ stokesComplexOptimalForcing Q lam h₀ r ε θ (N ε) /
+        stokesSwitchEqRHS Qeff h₀ lam r (N₀ ε) ε θ)
+      (𝓝[>] 0) (𝓝 1) := by
+  intro N₀ Qeff
+  obtain ⟨B, hB⟩ := hN_bd
+  let x : ℝ → ℝ := fun ε ↦ lam * r ^ 2 / (2 * ε)
+  have hx_top : Tendsto x (𝓝[>] 0) atTop :=
+    (Filter.Tendsto.const_mul_atTop (by positivity : 0 < lam * r ^ 2 / 2)
+      tendsto_inv_nhdsGT_zero).congr fun ε ↦ by dsimp only [x]; ring
+  have hN_top : Tendsto N (𝓝[>] 0) atTop := by
+    rw [tendsto_atTop]; intro M
+    filter_upwards [hx_top.eventually_ge_atTop (M + B), hB] with ε hxM hbd
+    exact_mod_cast (by linarith [neg_abs_le ((N ε : ℝ) - x ε)] : (M : ℝ) ≤ (N ε : ℝ))
+  have hst := (tendsto_Gamma_add_stirling (h₀ - 3 / 2)).comp hN_top
+  have hlog_pow :
+      Tendsto (fun ε ↦ (N ε : ℝ) * Real.log (1 + N₀ ε / x ε) - N₀ ε) (𝓝[>] 0) (𝓝 0) := by
+    have hbd_ev : ∀ᶠ ε in 𝓝[>] 0,
+        |(N ε : ℝ) * Real.log (1 + N₀ ε / x ε) - N₀ ε| ≤ (5 * B ^ 2) / x ε := by
+      filter_upwards [self_mem_nhdsWithin, hB,
+        hx_top.eventually_ge_atTop (max (2 * |B| + 1) 1)] with ε _ hN0 hx_ge
+      have hx_pos : 0 < x ε := by linarith [le_max_right (2 * |B| + 1) (1 : ℝ)]
+      have hBx : |B| ≤ x ε / 2 := by linarith [le_max_left (2 * |B| + 1) (1 : ℝ)]
+      have hratio_bd : |N₀ ε / x ε| ≤ 1 / 2 := by
+        rw [abs_div, abs_of_pos hx_pos, div_le_iff₀ hx_pos]
+        exact hN0.trans (by linarith [le_abs_self B])
+      have hlog_err := abs_log_one_add_sub_le hratio_bd
+      have hN_eq : (N ε : ℝ) = x ε + N₀ ε := by dsimp only [N₀, x]; ring
+      have hsq : (N₀ ε) ^ 2 ≤ B ^ 2 := by nlinarith [abs_le.mp hN0]
+      have hN_abs : |(N ε : ℝ)| ≤ 2 * x ε := by
+        rw [hN_eq]
+        exact (abs_add_le _ _).trans (by rw [abs_of_pos hx_pos]; linarith [le_abs_self B])
+      have hident : (N ε : ℝ) * Real.log (1 + N₀ ε / x ε) - N₀ ε =
+          (N ε : ℝ) * (Real.log (1 + N₀ ε / x ε) - N₀ ε / x ε) + (N₀ ε) ^ 2 / x ε := by
+        have hmul : (N ε : ℝ) * (N₀ ε / x ε) = N₀ ε + (N₀ ε) ^ 2 / x ε := by
+          rw [hN_eq]; field_simp [hx_pos.ne']
+        linarith
+      calc
+        |(N ε : ℝ) * Real.log (1 + N₀ ε / x ε) - N₀ ε|
+            ≤ |(N ε : ℝ)| * |Real.log (1 + N₀ ε / x ε) - N₀ ε / x ε| +
+                |(N₀ ε) ^ 2| / |x ε| := by
+              rw [hident]; refine (abs_add_le _ _).trans ?_; rw [abs_mul, abs_div]
+        _ ≤ (2 * x ε) * (2 * (B ^ 2 / (x ε) ^ 2)) + B ^ 2 / x ε := by
+          have hlog_bd : |Real.log (1 + N₀ ε / x ε) - N₀ ε / x ε| ≤
+              2 * (B ^ 2 / (x ε) ^ 2) :=
+            hlog_err.trans (mul_le_mul_of_nonneg_left
+              (by rw [div_pow]; exact div_le_div_of_nonneg_right hsq (sq_nonneg _)) zero_le_two)
+          have h1 := mul_le_mul hN_abs hlog_bd (abs_nonneg _) (by positivity)
+          rw [abs_sq, abs_of_pos hx_pos]
+          exact add_le_add h1 (div_le_div_of_nonneg_right hsq hx_pos.le)
+        _ = (5 * B ^ 2) / x ε := by field_simp [hx_pos.ne']; ring
+    have hzero : Tendsto (fun ε ↦ (5 * B ^ 2) / x ε) (𝓝[>] 0) (𝓝 0) := by
+      simpa [div_eq_mul_inv] using (tendsto_inv_atTop_zero.comp hx_top).const_mul (5 * B ^ 2)
+    exact tendsto_zero_iff_norm_tendsto_zero.mpr
+      (tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hzero
+        (Eventually.of_forall fun _ ↦ norm_nonneg _) hbd_ev)
+  have hpow_lim : Tendsto (fun ε ↦
+      ((N ε : ℝ) / x ε) ^ (N ε : ℝ) * Real.exp (-(N ε : ℝ)) / Real.exp (-x ε))
+      (𝓝[>] 0) (𝓝 1) := by
+    have hexp := (Real.continuous_exp.continuousAt.tendsto.comp hlog_pow).congr'
+      (Eventually.of_forall fun _ ↦ rfl)
+    rw [Real.exp_zero] at hexp
+    refine hexp.congr' ?_
+    filter_upwards [self_mem_nhdsWithin, hB,
+      hx_top.eventually_ge_atTop (max (2 * |B| + 1) 1)] with ε _ hN0 hx_ge
+    have hx_pos : 0 < x ε := by linarith [le_max_right (2 * |B| + 1) (1 : ℝ)]
+    have hN_eq : (N ε : ℝ) = x ε + N₀ ε := by dsimp only [N₀, x]; ring
+    have hpos : 0 < (N ε : ℝ) / x ε :=
+      div_pos (by linarith [abs_le.mp hN0, le_abs_self B, le_max_left (2 * |B| + 1) (1 : ℝ)])
+        hx_pos
+    have h1u : 1 + N₀ ε / x ε = (N ε : ℝ) / x ε := by rw [hN_eq]; field_simp [hx_pos.ne']
+    dsimp only [Function.comp_def]
+    rw [h1u, Real.exp_sub, mul_comm (N ε : ℝ), Real.exp_mul, Real.exp_log hpos,
+      show Real.exp (N₀ ε) = Real.exp ((N ε : ℝ) - x ε) from rfl,
+      Real.exp_sub, Real.exp_neg, Real.exp_neg]
+    field_simp [(Real.exp_pos _).ne']
+  have hbase_one : Tendsto (fun ε ↦ (N ε : ℝ) / x ε) (𝓝[>] 0) (𝓝 1) := by
+    have h0 : Tendsto (fun ε ↦ N₀ ε / x ε) (𝓝[>] 0) (𝓝 0) := by
+      refine tendsto_zero_iff_norm_tendsto_zero.mpr
+        (tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+          (by simpa using (tendsto_inv_atTop_zero.comp hx_top).const_mul B)
+          (Eventually.of_forall fun _ ↦ norm_nonneg _) ?_)
+      filter_upwards [hB, hx_top.eventually_ge_atTop 1] with ε hN0 hx1
+      rw [Real.norm_eq_abs, abs_div, abs_of_pos (by linarith : 0 < x ε), div_eq_mul_inv]
+      exact mul_le_mul_of_nonneg_right hN0 (inv_nonneg.mpr (by linarith))
+    have h1 : Tendsto (fun ε ↦ 1 + N₀ ε / x ε) (𝓝[>] 0) (𝓝 1) := by
+      simpa using (tendsto_const_nhds (x := (1 : ℝ))).add h0
+    refine h1.congr' ?_
+    filter_upwards [hx_top.eventually_ge_atTop 1] with ε hx1
+    have hN_eq : (N ε : ℝ) = x ε + N₀ ε := by dsimp only [N₀, x]; ring
+    rw [hN_eq]; field_simp [(by linarith : x ε ≠ 0)]
+  have hrpow_h0 : Tendsto (fun ε ↦ ((N ε : ℝ) / x ε) ^ h₀) (𝓝[>] 0) (𝓝 1) := by
+    simpa [Function.comp_def, Real.one_rpow] using
+      (Real.continuousAt_rpow_const (1 : ℝ) h₀ (Or.inl one_ne_zero)).tendsto.comp hbase_one
+  have hcomplex_lim : Tendsto (Complex.ofReal ∘ fun ε ↦
+      (Real.Gamma ((N ε : ℝ) + (h₀ - 3 / 2)) /
+          (Real.sqrt (2 * Real.pi) * (N ε : ℝ) ^ ((N ε : ℝ) + (h₀ - 3 / 2) - 1 / 2) *
+            Real.exp (-(N ε : ℝ)))) *
+        (((N ε : ℝ) / x ε) ^ (N ε : ℝ) * Real.exp (-(N ε : ℝ)) / Real.exp (-x ε)) *
+        ((N ε : ℝ) / x ε) ^ h₀) (𝓝[>] 0) (𝓝 1) := by
+    simpa [Complex.ofReal_one] using (Complex.continuous_ofReal.continuousAt.tendsto.comp
+      ((hst.mul hpow_lim).mul hrpow_h0))
+  refine hcomplex_lim.congr' ?_
+  filter_upwards [self_mem_nhdsWithin, hN_top.eventually_ge_atTop 1] with ε (hε_pos : 0 < ε) hN1
+  have hN_pos : (0 : ℝ) < N ε := by exact_mod_cast (by omega : 0 < N ε)
+  have hx_pos : 0 < x ε := by dsimp only [x]; positivity
+  dsimp only [stokesComplexOptimalForcing, stokesSwitchEqRHS, Qeff]
+  have hphase_id : -(-1 : ℂ) ^ (N ε - 1) /
+        Complex.exp ((2 * (N ε : ℂ) + 2 * (h₀ : ℂ)) * Complex.I * θ) =
+      Complex.exp (-Complex.I * ((N ε : ℂ) * (2 * θ - Real.pi)) - 2 * Complex.I * h₀ * θ) := by
+    obtain ⟨m, hm⟩ := Nat.exists_eq_add_of_le' hN1
+    have hm1 : -(-1 : ℂ) ^ (N ε - 1) = (-1 : ℂ) ^ (N ε) := by
+      rw [hm, Nat.add_sub_cancel, pow_succ]; ring
+    have hpow_exp : (-1 : ℂ) ^ (N ε) = Complex.exp (Complex.I * Real.pi * (N ε : ℂ)) := by
+      rw [← Complex.exp_pi_mul_I, ← Complex.exp_nat_mul]; congr 1; ring
+    rw [hm1, hpow_exp, ← Complex.exp_sub]; congr 1; ring
+  have hexp_z : -((lam : ℂ) * ((r : ℂ) * Complex.exp (Complex.I * θ)) ^ 2) / (2 * ε) =
+      -((lam : ℂ) * r ^ 2 / (2 * ε)) * Complex.exp (2 * Complex.I * θ) := by
+    rw [mul_pow, ← Complex.exp_nat_mul]; ring_nf
+  have hN_eq_c : (lam : ℂ) * r ^ 2 / (2 * ε) + (N₀ ε : ℂ) = (N ε : ℂ) := by
+    dsimp only [N₀]; push_cast; ring
+  have hrpow_r : (r : ℂ) ^ (2 * (N ε : ℂ) + 2 * (h₀ : ℂ)) =
+      ((r ^ (2 * N ε) * r ^ (2 * h₀) : ℝ) : ℂ) := by
+    have h1 : 2 * (N ε : ℂ) + 2 * (h₀ : ℂ) = (((2 * N ε : ℕ) : ℝ) + 2 * h₀ : ℝ) := by
+      push_cast; ring
+    rw [h1, ← Complex.ofReal_cpow hr.le, Real.rpow_add hr, Real.rpow_natCast]
+  have hrpow_eps : (ε : ℂ) ^ (h₀ : ℂ) = ((ε ^ h₀ : ℝ) : ℂ) :=
+    (Complex.ofReal_cpow hε_pos.le h₀).symm
+  have hreal_id : (ε ^ N ε / lam) * Real.Gamma ((N ε : ℝ) + h₀ - 3 / 2) * (2 / lam) ^ (N ε - 1) *
+        (4 * (N ε : ℝ) ^ 2) / (r ^ (2 * N ε) * r ^ (2 * h₀)) /
+      (2 * Real.sqrt (2 * Real.pi) * (lam / 2) ^ h₀ / ε ^ h₀ * Real.exp (-x ε)) =
+      (Real.Gamma ((N ε : ℝ) + (h₀ - 3 / 2)) /
+          (Real.sqrt (2 * Real.pi) * (N ε : ℝ) ^ ((N ε : ℝ) + (h₀ - 3 / 2) - 1 / 2) *
+            Real.exp (-(N ε : ℝ)))) *
+        (((N ε : ℝ) / x ε) ^ (N ε : ℝ) * Real.exp (-(N ε : ℝ)) / Real.exp (-x ε)) *
+        ((N ε : ℝ) / x ε) ^ h₀ := by
+    obtain ⟨m, hm⟩ := Nat.exists_eq_add_of_le' hN1
+    have hlam2_pow : (2 / lam) ^ (N ε - 1) / lam = (1 / 2) * (2 / lam) ^ (N ε) := by
+      rw [hm, Nat.add_sub_cancel, pow_succ]; field_simp [hlam.ne']
+    have hrp_split : (N ε : ℝ) ^ ((N ε : ℝ) + (h₀ - 3 / 2) - 1 / 2) =
+        (N ε : ℝ) ^ (N ε : ℝ) * (N ε : ℝ) ^ h₀ / (N ε : ℝ) ^ 2 := by
+      rw [← Real.rpow_natCast (N ε : ℝ) 2, ← Real.rpow_add hN_pos, ← Real.rpow_sub hN_pos]
+      congr 1; ring
+    have hlam2_h0 : (lam / 2) ^ h₀ * r ^ (2 * h₀) / ε ^ h₀ = x ε ^ h₀ := by
+      have hr2 : r ^ (2 * h₀) = (r ^ 2) ^ h₀ := by
+        rw [← Real.rpow_natCast r 2, ← Real.rpow_mul hr.le]; norm_num
+      rw [hr2, ← Real.mul_rpow (by positivity : 0 ≤ lam / 2) (sq_nonneg r),
+        ← Real.div_rpow (by positivity) hε_pos.le]
+      congr 1; dsimp only [x]; ring
+    have hNx_pow : ((N ε : ℝ) / x ε) ^ (N ε : ℝ) =
+        (N ε : ℝ) ^ (N ε : ℝ) * (ε ^ N ε * (2 / lam) ^ N ε / r ^ (2 * N ε)) := by
+      rw [Real.rpow_natCast, Real.rpow_natCast, div_pow]; dsimp only [x]
+      rw [div_pow, mul_pow, ← pow_mul, mul_comm 2 (N ε), pow_mul, div_pow]
+      field_simp [hlam.ne', hr.ne']; ring
+    rw [hrp_split, hNx_pow, Real.div_rpow hN_pos.le hx_pos.le,
+      show (N ε : ℝ) + h₀ - 3 / 2 = (N ε : ℝ) + (h₀ - 3 / 2) by ring]
+    have h1 : (ε ^ N ε / lam) * Real.Gamma ((N ε : ℝ) + (h₀ - 3 / 2)) * (2 / lam) ^ (N ε - 1) *
+          (4 * (N ε : ℝ) ^ 2) / (r ^ (2 * N ε) * r ^ (2 * h₀)) /
+        (2 * Real.sqrt (2 * Real.pi) * (lam / 2) ^ h₀ / ε ^ h₀ * Real.exp (-x ε)) =
+      Real.Gamma ((N ε : ℝ) + (h₀ - 3 / 2)) * (N ε : ℝ) ^ 2 *
+        (ε ^ N ε * ((2 / lam) ^ (N ε - 1) / lam) * 4 / r ^ (2 * N ε)) /
+        (2 * Real.sqrt (2 * Real.pi) * ((lam / 2) ^ h₀ * r ^ (2 * h₀) / ε ^ h₀) *
+          Real.exp (-x ε)) := by
+      field_simp [hlam.ne', (Real.sqrt_pos.mpr (by positivity : 0 < 2 * Real.pi)).ne',
+        (Real.rpow_pos_of_pos (half_pos hlam) h₀).ne', (Real.rpow_pos_of_pos hε_pos h₀).ne',
+        (Real.exp_pos (-x ε)).ne', pow_ne_zero _ hr.ne', (Real.rpow_pos_of_pos hr _).ne']
+    rw [h1, hlam2_pow, hlam2_h0]
+    field_simp [(Real.sqrt_pos.mpr (by positivity : 0 < 2 * Real.pi)).ne',
+      (Real.rpow_pos_of_pos hx_pos h₀).ne', (Real.exp_pos (-x ε)).ne',
+      (Real.exp_pos (-(N ε : ℝ))).ne', (Real.rpow_pos_of_pos hN_pos (N ε : ℝ)).ne',
+      (Real.rpow_pos_of_pos hN_pos h₀).ne', hN_pos.ne']
+    ring
+  have hexp_split : Complex.exp
+        (-((lam : ℂ) * r ^ 2 / (2 * ε)) * (1 + Complex.exp (2 * Complex.I * θ)) -
+          Complex.I * (((lam : ℂ) * r ^ 2 / (2 * ε) + N₀ ε) * (2 * θ - Real.pi)) -
+          2 * Complex.I * h₀ * θ) =
+      Complex.exp (-((lam : ℂ) * r ^ 2 / (2 * ε)) * Complex.exp (2 * Complex.I * θ)) *
+        ((Real.exp (-x ε) : ℝ) : ℂ) *
+        Complex.exp (-Complex.I * ((N ε : ℂ) * (2 * θ - Real.pi)) - 2 * Complex.I * h₀ * θ) := by
+    rw [Complex.ofReal_exp, ← Complex.exp_add, ← Complex.exp_add, hN_eq_c]
+    congr 1; dsimp only [x]; push_cast; ring
+  have hQne_c : (Q : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hQ
+  have hden_ne_c : ((2 * Q * Real.sqrt (2 * Real.pi) * (lam / 2) ^ h₀ : ℝ) : ℂ) ≠ 0 := by
+    rw [Complex.ofReal_ne_zero]
+    exact mul_ne_zero (mul_ne_zero (mul_ne_zero two_ne_zero hQ)
+      (Real.sqrt_pos.mpr (by positivity)).ne') (Real.rpow_pos_of_pos (half_pos hlam) h₀).ne'
+  symm; rw [hexp_z, hrpow_r, hrpow_eps, hexp_split]
+  calc
+    (-(ε : ℂ) ^ N ε / (lam : ℂ) *
+          Complex.exp (-((lam : ℂ) * r ^ 2 / (2 * ε)) * Complex.exp (2 * Complex.I * θ)) *
+          ((Q : ℂ) * (-1 : ℂ) ^ (N ε - 1) * (Real.Gamma ((N ε : ℝ) + h₀ - 3 / 2) : ℂ) *
+            ((2 / lam : ℝ) : ℂ) ^ (N ε - 1) * ((4 * (N ε : ℝ) ^ 2 : ℝ) : ℂ) /
+            (((r ^ (2 * N ε) * r ^ (2 * h₀) : ℝ) : ℂ) *
+              Complex.exp ((2 * (N ε : ℂ) + 2 * (h₀ : ℂ)) * Complex.I * θ)))) /
+        (((2 * Q * Real.sqrt (2 * Real.pi) * (lam / 2) ^ h₀ : ℝ) : ℂ) / ((ε ^ h₀ : ℝ) : ℂ) *
+          (Complex.exp (-((lam : ℂ) * r ^ 2 / (2 * ε)) * Complex.exp (2 * Complex.I * θ)) *
+            ((Real.exp (-x ε) : ℝ) : ℂ) *
+            Complex.exp (-Complex.I * ((N ε : ℂ) * (2 * θ - Real.pi)) - 2 * Complex.I * h₀ * θ))) =
+      (-(-1 : ℂ) ^ (N ε - 1) / Complex.exp ((2 * (N ε : ℂ) + 2 * (h₀ : ℂ)) * Complex.I * θ) /
+          Complex.exp (-Complex.I * ((N ε : ℂ) * (2 * θ - Real.pi)) - 2 * Complex.I * h₀ * θ)) *
+        ((((ε ^ N ε / lam) * Real.Gamma ((N ε : ℝ) + h₀ - 3 / 2) * (2 / lam) ^ (N ε - 1) *
+            (4 * (N ε : ℝ) ^ 2) / (r ^ (2 * N ε) * r ^ (2 * h₀)) /
+          (2 * Real.sqrt (2 * Real.pi) * (lam / 2) ^ h₀ / ε ^ h₀ * Real.exp (-x ε)) : ℝ) : ℂ)) := by
+      push_cast
+      field_simp [hQne_c, hden_ne_c, Complex.exp_ne_zero _, Complex.ofReal_ne_zero.mpr hlam.ne',
+        Complex.ofReal_ne_zero.mpr (pow_ne_zero _ hr.ne'),
+        Complex.ofReal_ne_zero.mpr (Real.rpow_pos_of_pos hr _).ne',
+        Complex.ofReal_ne_zero.mpr (Real.rpow_pos_of_pos hε_pos h₀).ne',
+        Complex.ofReal_ne_zero.mpr (Real.exp_pos _).ne']
+    _ = _ := by rw [hphase_id, div_self (Complex.exp_ne_zero _), one_mul, hreal_id]; rfl
+
+/-- Inner-layer phase cancellation and Gaussian profile (Appendix A, Eqs. A.23 + A.24 => A.25):
+under $\theta = \pi/2 + \sqrt{\varepsilon}\,\tilde{\theta}$ and
+$S = \tilde{S}/\varepsilon^{h_0 - 1/2}$, the $\mathcal{O}(\varepsilon^{-1/2})$ oscillatory phases in
+`stokesSwitchEqRHS` cancel identically, reducing $\mathrm{d}\tilde{S}/\mathrm{d}\tilde{\theta}$ to
+$-Q_{\mathrm{eff}} r e^{-i\pi h_0} e^{-\lambda r^2 \tilde{\theta}^2}$. -/
+theorem stokesInnerSwitch_matched_asymptotic {Qeff h₀ lam r : ℝ}
+    {N₀ : ℝ → ℝ} (hN₀_bd : ∃ B : ℝ, ∀ᶠ ε in 𝓝[>] 0, |N₀ ε| ≤ B) (θtilde : ℝ) :
+    Tendsto (fun ε : ℝ ↦
+        Complex.I * r * Complex.exp (Complex.I * (Real.pi / 2 + Real.sqrt ε * θtilde)) *
+          (ε : ℂ) ^ (h₀ : ℂ) *
+          stokesSwitchEqRHS Qeff h₀ lam r (N₀ ε) ε (Real.pi / 2 + Real.sqrt ε * θtilde))
+      (𝓝[>] 0)
+      (𝓝 (-(Qeff : ℂ) * r * Complex.exp (-Complex.I * Real.pi * h₀) *
+        Complex.exp (-((lam * r ^ 2 * θtilde ^ 2 : ℝ) : ℂ)))) := by
+  obtain ⟨B, hB⟩ := hN₀_bd
+  let remExp : ℝ → ℂ := fun ε ↦
+    -((lam : ℂ) * r ^ 2 / (2 * ε)) *
+        (1 + Complex.exp (2 * Complex.I * (Real.pi / 2 + Real.sqrt ε * θtilde))) -
+      Complex.I * (((lam : ℂ) * r ^ 2 / (2 * ε) + N₀ ε) *
+        (2 * (Real.pi / 2 + Real.sqrt ε * θtilde) - Real.pi)) -
+      2 * Complex.I * h₀ * (Real.pi / 2 + Real.sqrt ε * θtilde) +
+      ((lam * r ^ 2 * θtilde ^ 2 : ℝ) : ℂ) + Complex.I * Real.pi * h₀
+  have hsqrt_zero : Tendsto Real.sqrt (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+    simpa [Real.sqrt_zero] using
+      ((Real.continuous_sqrt.continuousAt (x := (0 : ℝ))).tendsto.mono_left nhdsWithin_le_nhds)
+  have hrem_zero : Tendsto remExp (𝓝[>] 0) (𝓝 0) := by
+    have hbd_ev : ∀ᶠ ε in 𝓝[>] 0,
+        ‖remExp ε‖ ≤ (|lam * r ^ 2| * 4 * |θtilde| ^ 3 + 2 * (B + |h₀|) * |θtilde|) *
+          Real.sqrt ε := by
+      have hw_small : ∀ᶠ ε in 𝓝[>] 0, ‖(2 : ℂ) * Complex.I * Real.sqrt ε * θtilde‖ ≤ 1 := by
+        have hlim : Tendsto (fun ε ↦ 2 * |θtilde| * |Real.sqrt ε|) (𝓝[>] 0) (𝓝 0) := by
+          simpa using hsqrt_zero.abs.const_mul (2 * |θtilde|)
+        refine (hlim.eventually_le_const (by norm_num : (0 : ℝ) < 1)).mono fun ε hε ↦ ?_
+        have hn : ‖(2 : ℂ) * Complex.I * Real.sqrt ε * θtilde‖ = 2 * |θtilde| * Real.sqrt ε := by
+          simp only [norm_mul, Complex.norm_ofNat, Complex.norm_I, Complex.norm_real,
+            Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _), mul_one]; ring
+        rw [hn]; simpa [abs_of_nonneg (Real.sqrt_nonneg _)] using hε
+      filter_upwards [self_mem_nhdsWithin, hB, hw_small] with ε (hε : 0 < ε) hN0 hw
+      let w : ℂ := 2 * Complex.I * Real.sqrt ε * θtilde
+      have hw_norm : ‖w‖ = 2 * |θtilde| * Real.sqrt ε := by
+        dsimp only [w]
+        simp only [norm_mul, Complex.norm_ofNat, Complex.norm_I, Complex.norm_real,
+          Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _), mul_one]; ring
+      have hexp_pi : Complex.exp (2 * Complex.I * (Real.pi / 2 + Real.sqrt ε * θtilde)) =
+          -Complex.exp w := by
+        rw [show 2 * Complex.I * (Real.pi / 2 + Real.sqrt ε * θtilde) =
+            Real.pi * Complex.I + w by dsimp only [w]; ring,
+          Complex.exp_add, Complex.exp_pi_mul_I]; ring
+      have hsq_w : w ^ 2 / 2 = -((2 * ε * θtilde ^ 2 : ℝ) : ℂ) := by
+        dsimp only [w]
+        rw [mul_pow, mul_pow, mul_pow, Complex.I_sq, ← Complex.ofReal_pow, Real.sq_sqrt hε.le]
+        push_cast; ring
+      have hrem_id : remExp ε =
+          ((lam : ℂ) * r ^ 2 / (2 * ε)) * (Complex.exp w - (1 + w + w ^ 2 / 2)) -
+            2 * Complex.I * ((N₀ ε : ℂ) + h₀) * Real.sqrt ε * θtilde := by
+        dsimp only [remExp]; rw [hexp_pi]
+        have hε_c : (ε : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hε.ne'
+        rw [show (1 : ℂ) + -Complex.exp w =
+            -(Complex.exp w - (1 + w + w ^ 2 / 2)) - w - w ^ 2 / 2 by ring, hsq_w]
+        dsimp only [w]; push_cast; field_simp [hε_c]; ring
+      have heb' : ‖Complex.exp w - (1 + w + w ^ 2 / 2)‖ ≤ ‖w‖ ^ 3 := by
+        have heb := Complex.exp_bound hw (n := 3) (by decide)
+        rw [show ∑ m ∈ Finset.range 3, w ^ m / m.factorial = 1 + w + w ^ 2 / 2 by
+          simp [Finset.sum_range_succ, Nat.factorial]] at heb
+        exact heb.trans (mul_le_of_le_one_right (pow_nonneg (norm_nonneg _) 3)
+          (by norm_num [Nat.factorial]))
+      have h1 : ‖((lam : ℂ) * r ^ 2 / (2 * ε)) * (Complex.exp w - (1 + w + w ^ 2 / 2))‖ ≤
+          (|lam * r ^ 2| * 4 * |θtilde| ^ 3) * Real.sqrt ε := by
+        rw [norm_mul, norm_div,
+          show ‖(lam : ℂ) * r ^ 2‖ = |lam * r ^ 2| by
+            rw [← Complex.ofReal_pow, ← Complex.ofReal_mul, Complex.norm_real, Real.norm_eq_abs],
+          show ‖(2 : ℂ) * ε‖ = 2 * ε by
+            rw [← Complex.ofReal_ofNat, ← Complex.ofReal_mul, Complex.norm_real, Real.norm_eq_abs,
+              abs_of_pos (by positivity)]]
+        calc
+          |lam * r ^ 2| / (2 * ε) * ‖Complex.exp w - (1 + w + w ^ 2 / 2)‖ ≤
+              |lam * r ^ 2| / (2 * ε) * ‖w‖ ^ 3 := mul_le_mul_of_nonneg_left heb' (by positivity)
+          _ = |lam * r ^ 2| * 4 * |θtilde| ^ 3 * Real.sqrt ε := by
+            rw [hw_norm, mul_pow, mul_pow, show Real.sqrt ε ^ 3 = ε * Real.sqrt ε by
+              rw [pow_succ, Real.sq_sqrt hε.le]]
+            field_simp [hε.ne']; ring
+      have h2 : ‖2 * Complex.I * ((N₀ ε : ℂ) + h₀) * Real.sqrt ε * θtilde‖ ≤
+          2 * (B + |h₀|) * |θtilde| * Real.sqrt ε := by
+        simp only [norm_mul, Complex.norm_ofNat, Complex.norm_I, Complex.norm_real,
+          Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _), mul_one]
+        have hnh : ‖(N₀ ε : ℂ) + h₀‖ ≤ B + |h₀| := by
+          rw [← Complex.ofReal_add, Complex.norm_real, Real.norm_eq_abs]
+          exact (abs_add_le _ _).trans (add_le_add hN0 le_rfl)
+        calc
+          2 * ‖(N₀ ε : ℂ) + h₀‖ * Real.sqrt ε * |θtilde| ≤
+              2 * (B + |h₀|) * Real.sqrt ε * |θtilde| := by gcongr
+          _ = 2 * (B + |h₀|) * |θtilde| * Real.sqrt ε := by ring
+      rw [hrem_id]; exact (norm_sub_le _ _).trans ((add_le_add h1 h2).trans_eq (by ring))
+    exact tendsto_zero_iff_norm_tendsto_zero.mpr
+      (tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+        (by simpa using hsqrt_zero.const_mul _) (Eventually.of_forall fun _ ↦ norm_nonneg _) hbd_ev)
+  have hexp_rem : Tendsto (fun ε ↦ Complex.exp (remExp ε)) (𝓝[>] 0) (𝓝 1) := by
+    simpa [Function.comp_def, Complex.exp_zero] using
+      (Complex.continuous_exp.continuousAt.tendsto.comp hrem_zero)
+  have hjac_lim : Tendsto (fun ε : ℝ ↦
+      Complex.I * r * Complex.exp (Complex.I * (Real.pi / 2 + Real.sqrt ε * θtilde)))
+      (𝓝[>] 0) (𝓝 (-r : ℂ)) := by
+    have harg : Tendsto (fun ε : ℝ ↦ Complex.I * (Real.sqrt ε * θtilde)) (𝓝[>] 0) (𝓝 0) := by
+      have hs := hsqrt_zero.mul_const θtilde
+      rw [zero_mul] at hs
+      simpa using (Complex.continuous_ofReal.continuousAt.tendsto.comp hs).const_mul Complex.I
+    have h0' : Tendsto (fun ε : ℝ ↦ (-r : ℂ) * Complex.exp (Complex.I * (Real.sqrt ε * θtilde)))
+        (𝓝[>] 0) (𝓝 (-r : ℂ)) := by
+      simpa [Function.comp_def, Complex.exp_zero] using
+        ((Complex.continuous_exp.continuousAt.tendsto.comp harg).const_mul (-(r : ℂ)))
+    refine h0'.congr fun ε ↦ ?_
+    rw [mul_add, Complex.exp_add, show Complex.I * ((Real.pi : ℂ) / 2) =
+        (Real.pi : ℂ) / 2 * Complex.I by ring, Complex.exp_pi_div_two_mul_I,
+      show Complex.I * (r : ℂ) * (Complex.I * Complex.exp (Complex.I * (↑(Real.sqrt ε) * ↑θtilde)))
+          = (r : ℂ) * Complex.I ^ 2 * Complex.exp (Complex.I * (↑(Real.sqrt ε) * ↑θtilde)) by
+        ring,
+      Complex.I_sq]
+    ring
+  have hprod : Tendsto (fun ε : ℝ ↦
+      ((Qeff : ℂ) * Complex.exp (-Complex.I * Real.pi * h₀) *
+          Complex.exp (-((lam * r ^ 2 * θtilde ^ 2 : ℝ) : ℂ))) *
+        (Complex.I * r * Complex.exp (Complex.I * (Real.pi / 2 + Real.sqrt ε * θtilde))) *
+        Complex.exp (remExp ε))
+      (𝓝[>] 0)
+      (𝓝 (-(Qeff : ℂ) * r * Complex.exp (-Complex.I * Real.pi * h₀) *
+        Complex.exp (-((lam * r ^ 2 * θtilde ^ 2 : ℝ) : ℂ)))) := by
+    have h1 := (hjac_lim.const_mul ((Qeff : ℂ) * Complex.exp (-Complex.I * Real.pi * h₀) *
+      Complex.exp (-((lam * r ^ 2 * θtilde ^ 2 : ℝ) : ℂ)))).mul hexp_rem
+    convert h1 using 2; ring
+  refine hprod.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
+  have hε_c : (ε : ℂ) ^ (h₀ : ℂ) ≠ 0 := by
+    rw [← Complex.ofReal_cpow hε.le]
+    exact Complex.ofReal_ne_zero.mpr (Real.rpow_pos_of_pos hε h₀).ne'
+  dsimp only [stokesSwitchEqRHS, remExp]; push_cast
+  let zExp : ℂ :=
+    -((lam : ℂ) * r ^ 2 / (2 * ε)) *
+        (1 + Complex.exp (2 * Complex.I * (Real.pi / 2 + Real.sqrt ε * θtilde))) -
+      Complex.I * (((lam : ℂ) * r ^ 2 / (2 * ε) + N₀ ε) *
+        (2 * (Real.pi / 2 + Real.sqrt ε * θtilde) - Real.pi)) -
+      2 * Complex.I * h₀ * (Real.pi / 2 + Real.sqrt ε * θtilde)
+  have hexp_sum : Complex.exp (-Complex.I * Real.pi * h₀) *
+      Complex.exp (-((lam : ℂ) * r ^ 2 * θtilde ^ 2)) *
+      Complex.exp (zExp + (lam : ℂ) * r ^ 2 * θtilde ^ 2 + Complex.I * Real.pi * h₀) =
+      Complex.exp zExp := by
+    rw [← Complex.exp_add, ← Complex.exp_add]; congr 1; ring
+  change (Qeff : ℂ) * Complex.exp (-Complex.I * Real.pi * h₀) *
+      Complex.exp (-((lam : ℂ) * r ^ 2 * θtilde ^ 2)) *
+      (Complex.I * r * Complex.exp (Complex.I * (Real.pi / 2 + Real.sqrt ε * θtilde))) *
+      Complex.exp (zExp + (lam : ℂ) * r ^ 2 * θtilde ^ 2 + Complex.I * Real.pi * h₀) = _
+  rw [show (Qeff : ℂ) * Complex.exp (-Complex.I * Real.pi * h₀) *
+        Complex.exp (-((lam : ℂ) * r ^ 2 * θtilde ^ 2)) *
+        (Complex.I * r * Complex.exp (Complex.I * (Real.pi / 2 + Real.sqrt ε * θtilde))) *
+        Complex.exp (zExp + (lam : ℂ) * r ^ 2 * θtilde ^ 2 + Complex.I * Real.pi * h₀) =
+      Complex.I * r * Complex.exp (Complex.I * (Real.pi / 2 + Real.sqrt ε * θtilde)) * (Qeff : ℂ) *
+        (Complex.exp (-Complex.I * Real.pi * h₀) *
+          Complex.exp (-((lam : ℂ) * r ^ 2 * θtilde ^ 2)) *
+          Complex.exp (zExp + (lam : ℂ) * r ^ 2 * θtilde ^ 2 + Complex.I * Real.pi * h₀)) by ring,
+    hexp_sum]
+  field_simp [hε_c]
+  congr 2; dsimp only [zExp]
+  rw [show (2 : ℂ) * Complex.I * ((Real.pi : ℂ) / 2 + ↑(Real.sqrt ε) * ↑θtilde) =
+      Complex.I * ((Real.pi : ℂ) + 2 * ↑(Real.sqrt ε) * ↑θtilde) by ring]
+  ring
+
+/-- End-to-End Stokes Obstruction Theorem via Stirling Matched Asymptotics (Appendix A,
+Eqs. A.15 + A.13 + A.17 $\implies$ A.23 $\implies$ A.25 $\implies$ A.27 $\implies Q = 0$):
+for any parameters $\lambda > 0$, $u_1 < u^* < u_2$ with $q_h(u_1), q_h(u_2) \ne 0$, any
+optimal-truncation schedule $N(\varepsilon) = \lambda r^2 / (2\varepsilon) + \mathcal{O}(1)$, and
+any family of remainder profiles $R_N(\varepsilon, u)$ matching the inner-switched WKBJ profile
+`stokesRealSwitchedRemainder` on the two real rays up to algebraic bounds as $\varepsilon \to 0^+$,
+if $R_N$ is algebraically bounded on both rays as $\varepsilon \to 0^+$, then the Stokes
+multiplier $Q$ must vanish: $Q = 0$. (Simultaneously certifies the matched Eq. A.23 complex
+forcing limit and the inner Eq. A.25 Gaussian limit.) -/
+theorem stokesObstruction_matched_asymptotics {qh : ℝ → ℝ}
+    {Q h₀ Sconst lam uStar u₁ u₂ r θ : ℝ} {N : ℝ → ℕ} {RN : ℝ → ℝ → ℝ}
+    (hlam : 0 < lam) (hr : 0 < r)
+    (hu₁ : u₁ < uStar) (hu₂ : uStar < u₂) (hqh₁ : qh u₁ ≠ 0) (hqh₂ : qh u₂ ≠ 0)
+    (hN_bd : ∃ B : ℝ, ∀ᶠ ε in 𝓝[>] 0, |(N ε : ℝ) - lam * r ^ 2 / (2 * ε)| ≤ B)
+    (hmatch₁ : ∃ M₁ C₁ : ℝ, 0 < C₁ ∧ ∀ᶠ ε in 𝓝[>] 0,
+      |RN ε u₁ - stokesRealSwitchedRemainder Q h₀ Sconst lam uStar qh ε u₁| ≤ C₁ * ε ^ (-M₁))
+    (hmatch₂ : ∃ M₂ C₂ : ℝ, 0 < C₂ ∧ ∀ᶠ ε in 𝓝[>] 0,
+      |RN ε u₂ - stokesRealSwitchedRemainder Q h₀ Sconst lam uStar qh ε u₂| ≤ C₂ * ε ^ (-M₂))
+    (hbound₁ : ∃ M₁' C₁' : ℝ, 0 < C₁' ∧ ∀ᶠ ε in 𝓝[>] 0, |RN ε u₁| ≤ C₁' * ε ^ (-M₁'))
+    (hbound₂ : ∃ M₂' C₂' : ℝ, 0 < C₂' ∧ ∀ᶠ ε in 𝓝[>] 0, |RN ε u₂| ≤ C₂' * ε ^ (-M₂')) :
+    let N₀ : ℝ → ℝ := fun ε ↦ (N ε : ℝ) - lam * r ^ 2 / (2 * ε)
+    let Qeff : ℝ := 2 * Q * Real.sqrt (2 * Real.pi) * (lam / 2) ^ h₀
+    Q = 0 ∧
+      (∀ θtilde : ℝ, Tendsto (fun ε : ℝ ↦
+        Complex.I * r * Complex.exp (Complex.I * (Real.pi / 2 + Real.sqrt ε * θtilde)) *
+          (ε : ℂ) ^ (h₀ : ℂ) *
+          stokesSwitchEqRHS Qeff h₀ lam r (N₀ ε) ε (Real.pi / 2 + Real.sqrt ε * θtilde))
+        (𝓝[>] 0)
+        (𝓝 (-(Qeff : ℂ) * r * Complex.exp (-Complex.I * Real.pi * h₀) *
+          Complex.exp (-((lam * r ^ 2 * θtilde ^ 2 : ℝ) : ℂ))))) ∧
+      (Q ≠ 0 → Tendsto (fun ε ↦ stokesComplexOptimalForcing Q lam h₀ r ε θ (N ε) /
+          stokesSwitchEqRHS Qeff h₀ lam r (N₀ ε) ε θ) (𝓝[>] 0) (𝓝 1)) := by
+  have halg_sum : ∀ {u M_a C_a M_b C_b : ℝ}, 0 < C_a → 0 < C_b →
+      (∀ᶠ ε in 𝓝[>] 0, |RN ε u - stokesRealSwitchedRemainder Q h₀ Sconst lam uStar qh ε u| ≤
+        C_a * ε ^ (-M_a)) →
+      (∀ᶠ ε in 𝓝[>] 0, |RN ε u| ≤ C_b * ε ^ (-M_b)) →
+      ∃ M C : ℝ, 0 < C ∧ ∀ᶠ ε in 𝓝[>] 0,
+        |stokesRealSwitchedRemainder Q h₀ Sconst lam uStar qh ε u| ≤ C * ε ^ (-M) := by
+    intro u M_a C_a M_b C_b hCa hCb hma hmb
+    refine ⟨max M_a M_b, C_a + C_b, add_pos hCa hCb, ?_⟩
+    filter_upwards [self_mem_nhdsWithin, Ioo_mem_nhdsGT one_pos, hma, hmb] with
+      ε (hε0 : 0 < ε) hIoo h1 h2
+    have hM1 : ε ^ (-M_a) ≤ ε ^ (-max M_a M_b) :=
+      Real.rpow_le_rpow_of_exponent_ge hε0 hIoo.2.le (by linarith [le_max_left M_a M_b])
+    have hM2 : ε ^ (-M_b) ≤ ε ^ (-max M_a M_b) :=
+      Real.rpow_le_rpow_of_exponent_ge hε0 hIoo.2.le (by linarith [le_max_right M_a M_b])
+    calc
+      |stokesRealSwitchedRemainder Q h₀ Sconst lam uStar qh ε u| =
+          |RN ε u - (RN ε u - stokesRealSwitchedRemainder Q h₀ Sconst lam uStar qh ε u)| := by
+        ring_nf
+      _ ≤ |RN ε u| + |RN ε u - stokesRealSwitchedRemainder Q h₀ Sconst lam uStar qh ε u| :=
+        abs_sub _ _
+      _ ≤ C_b * ε ^ (-M_b) + C_a * ε ^ (-M_a) := add_le_add h2 h1
+      _ ≤ (C_a + C_b) * ε ^ (-max M_a M_b) := by
+        nlinarith [mul_le_mul_of_nonneg_left hM2 hCb.le, mul_le_mul_of_nonneg_left hM1 hCa.le]
+  obtain ⟨Ma1, Ca1, hCa1, hma1⟩ := hmatch₁
+  obtain ⟨Ma2, Ca2, hCa2, hma2⟩ := hmatch₂
+  obtain ⟨Mb1, Cb1, hCb1, hmb1⟩ := hbound₁
+  obtain ⟨Mb2, Cb2, hCb2, hmb2⟩ := hbound₂
+  exact ⟨stokesObstruction_eps_tendsto_zero hlam hu₁ hu₂ hqh₁ hqh₂
+    (halg_sum hCa1 hCb1 hma1 hmb1) (halg_sum hCa2 hCb2 hma2 hmb2),
+    fun θtilde ↦ stokesInnerSwitch_matched_asymptotic hN_bd θtilde,
+    fun hQ ↦ stokesOptimalForcing_stirling_asymptotic hQ hlam hr hN_bd θ⟩
 
 end Papers.arxiv_2510_20781

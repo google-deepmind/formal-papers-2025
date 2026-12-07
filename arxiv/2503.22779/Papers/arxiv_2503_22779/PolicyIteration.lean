@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Junkai Hu, Li Xia, "Policy Optimization and
    Multi-agent Reinforcement Learning for Mean-variance Team Stochastic Games", arXiv:2503.22779
-   (v1), https://arxiv.org/abs/2503.22779v1. Original paper copyright (c) 2025 the author(s),
+   (v3), https://arxiv.org/abs/2503.22779v3. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ This module builds on `Papers.arxiv_2503_22779.Sensitivity` to formalize unilate
 surrogate advantages, Algorithm 1 (MV-MAPI), finite-step monotonic convergence to a deterministic
 first-order stationary point, Nash equilibrium convergence under policy-invariant long-run average
 reward, and a concrete saddle-point witness from Sections 3.2–3.3 of
-`main.tex` (`arXiv:2503.22779v1`) under standard Lean axioms.
+`main.tex` (`arXiv:2503.22779v3`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ reward, and a concrete saddle-point witness from Sections 3.2–3.3 of
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2503.22779v1`):
+`main.tex` (`arXiv:2503.22779v3`):
 * Algorithm `\label{alg:MVMAPI}` & Equation `\label{eq:max}`: `mvMapiAgentAction`,
   `mvMapiAgentUpdate`, `mvMapiSweep`, `mvMapiIter`.
 * Theorem `\label{threm:MAPI_convergence}`: `mvMapi_convergence`.

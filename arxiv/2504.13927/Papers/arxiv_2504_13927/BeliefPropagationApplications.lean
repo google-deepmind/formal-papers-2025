@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Herrera, U. A. Rozikov, M. V. Velasco,
    "Ising Models with Hidden Markov Structure: Applications to Probabilistic Inference in
-   Machine Learning", arXiv:2504.13927 (v1), https://arxiv.org/abs/2504.13927. Original paper
+   Machine Learning", arXiv:2504.13927 (v2), https://arxiv.org/abs/2504.13927. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ Formalization of Subsection 5.2 (energy mismatch signs, image denoising MAP opti
 discrepancy, and exact sum-product belief propagation on finite tree balls via
 `PaperLib.Probability.GraphicalModel.BeliefPropagation`) and the infinite-volume SGM
 single-edge posterior bridge from Subsection 5.1 of F. Herrera, U. A. Rozikov, and M. V. Velasco
-(`arXiv:2504.13927v1`), under standard Lean axioms.
+(`arXiv:2504.13927v2`), under standard Lean axioms.
 -/
 
 public section

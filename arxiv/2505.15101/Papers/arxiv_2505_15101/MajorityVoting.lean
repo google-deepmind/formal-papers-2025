@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eray Can Elumar, Cem Tekin, Osman Yagan,
-   "Cost-aware LLM-based Online Dataset Annotation", arXiv:2505.15101 (v1),
-   https://arxiv.org/abs/2505.15101v1. Original paper copyright (c) 2025 the author(s), licensed
+   "Cost-aware LLM-based Online Dataset Annotation", arXiv:2505.15101 (v2),
+   https://arxiv.org/abs/2505.15101v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -45,10 +45,10 @@ approximation. All results in this module are proved under standard Lean axioms.
 ## Source correspondence
 
 * Weighted majority voting and ensemble size behavior: `arxiv.tex`,
-  Section `prob_state` (`arXiv:2505.15101v1`), Sections 3 and 4.1.
+  Section `prob_state` (`arXiv:2505.15101v2`), Sections 3 and 4.1.
 * Subset confidence lower bound and Beta-CDF approximation:
   `arxiv.tex`, Lemma `lemma:subset_conf` and Appendix
-  `proof:subset_conf` (`arXiv:2505.15101v1`).
+  `proof:subset_conf` (`arXiv:2505.15101v2`).
 
 ## Formalization Notes
 

@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2502.14480"
-  description: "Lean 4 formalization of \"Groups with 5 nontrivial conjugacy classes of non self-normalizing subgroups are solvable\" (arXiv:2502.14480)."
+  description: "Lean 4 formalization of \"Groups with 5 nontrivial conjugacy classes of non self-normalizing subgroups are solvable\" (arXiv:2502.14480v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"

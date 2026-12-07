@@ -25,8 +25,8 @@ orthogonal Fourier low/high-mode projectors for `arXiv:2509.12220` under standar
 
 ## Source correspondence
 
-- `arXiv:2509.12220` (`2026-03-13` revision): Section IV (`\label{sec:data}`), Appendix A
-  (`\label{sec:stmem-details}`), and Appendix C (`\label{app:data_generation}`).
+- `arXiv:2509.12220` (`2026-03-13` revision): Section IV (`main.tex:517--535`), Appendix A
+  (`main.tex:2787--2842`), and Appendix C (`main.tex:3087--3109`).
 -/
 
 public section
@@ -532,6 +532,54 @@ theorem waveLeapfrogEnergy2D_cfl_counterexample :
   · refine lt_of_pow_lt_pow_left₀ 2 (by norm_num) ?_
     rw [mul_pow, Real.sq_sqrt (by norm_num)]; norm_num
   · norm_num [waveLeapfrogEnergy2D, Fin.sum_univ_two]
+
+/-- Exact checkerboard energy formula on an even $(2k) \times (2k)$ periodic grid. -/
+theorem waveLeapfrogEnergy2D_checkerboard_eq (k : ℕ) (c dt h : ℝ) :
+    let N := 2 * k
+    let u_next : Fin N → Fin N → ℝ := fun i j ↦ if (i.1 + j.1) % 2 = 0 then -1 else 1
+    let u_curr : Fin N → Fin N → ℝ := fun i j ↦ if (i.1 + j.1) % 2 = 0 then 1 else -1
+    waveLeapfrogEnergy2D c dt h u_next u_curr =
+      2 * ((N : ℝ) ^ 2) * (1 - 2 * (c * dt / h) ^ 2) := by
+  intro N u_next u_curr
+  have hmod : ∀ a : ℕ, (a % N) % 2 = a % 2 := fun a ↦ by
+    have h2 : 2 ∣ N := ⟨k, rfl⟩
+    exact Nat.mod_mod_of_dvd a h2
+  have hkin_pt : ∀ (i j : Fin N), (u_next i j - u_curr i j) ^ 2 = 4 := fun i j ↦ by
+    dsimp [u_next, u_curr]; split_ifs <;> norm_num
+  have hpot_pt : ∀ (i j : Fin N),
+      ((u_next ⟨(i.1 + 1) % N, Nat.mod_lt _ i.pos⟩ j - u_next i j) *
+          (u_curr ⟨(i.1 + 1) % N, Nat.mod_lt _ i.pos⟩ j - u_curr i j) +
+        (u_next i ⟨(j.1 + 1) % N, Nat.mod_lt _ j.pos⟩ - u_next i j) *
+          (u_curr i ⟨(j.1 + 1) % N, Nat.mod_lt _ j.pos⟩ - u_curr i j)) = -8 := by
+    intro i j
+    have hi : ((i.1 + 1) % N + j.1) % 2 = (i.1 + j.1 + 1) % 2 := by
+      rw [Nat.add_mod ((i.1 + 1) % N), hmod, ← Nat.add_mod]; ring_nf
+    have hj : (i.1 + (j.1 + 1) % N) % 2 = (i.1 + j.1 + 1) % 2 := by
+      rw [Nat.add_mod i.1 ((j.1 + 1) % N), hmod, ← Nat.add_mod]; ring_nf
+    dsimp [u_next, u_curr]
+    rw [hi, hj]
+    rcases Nat.mod_two_eq_zero_or_one (i.1 + j.1) with h0 | h1
+    · have hsucc : (i.1 + j.1 + 1) % 2 = 1 := by omega
+      simp [h0, hsucc]; norm_num
+    · have hsucc : (i.1 + j.1 + 1) % 2 = 0 := by omega
+      simp [h1, hsucc]; norm_num
+  rw [waveLeapfrogEnergy2D]
+  simp_rw [hkin_pt, hpot_pt, Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
+  ring
+
+/-- Unit-square periodic counterexample on a $256 \times 256$ grid with $h = 1 / 256$:
+$c\,\Delta t\sqrt{2} < 1$ holds at $c = 0.5$, $\Delta t = 0.01$, while the checkerboard mode
+exhibits negative discrete energy `waveLeapfrogEnergy2D`. -/
+theorem waveLeapfrogEnergy2D_cfl_counterexample_unitSquare :
+    (0.5 : ℝ) * 0.01 * Real.sqrt 2 < 1 ∧
+      ∃ u_next u_curr : Fin 256 → Fin 256 → ℝ,
+        waveLeapfrogEnergy2D 0.5 0.01 (1 / 256) u_next u_curr < 0 := by
+  refine ⟨waveLeapfrogEnergy2D_cfl_counterexample.1,
+    fun i j ↦ if (i.1 + j.1) % 2 = 0 then -1 else 1,
+    fun i j ↦ if (i.1 + j.1) % 2 = 0 then 1 else -1, ?_⟩
+  have hformula := waveLeapfrogEnergy2D_checkerboard_eq 128 0.5 0.01 (1 / 256)
+  norm_num at hformula
+  linarith
 
 /-! ## Orthogonal Fourier Low/High-Mode Projectors -/
 

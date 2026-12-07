@@ -1,14 +1,16 @@
-# Formalization of `arXiv:2504.20229v1`: An Improved Bound for the Ground State Energy of a Schrödinger Operator on a Loop
+# Formalization of `arXiv:2504.20229v2`: An Improved Bound for the Ground State Energy of a Schrödinger Operator on a Loop
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All citations below refer to compiled LaTeX in `main.tex` from `arXiv:2504.20229v1` (Helmut Linde, *An improved bound for the ground state energy of a Schrödinger operator on a loop*).
+All citations below refer to compiled LaTeX in `main.tex` from `arXiv:2504.20229v2` (Helmut Linde, *An improved bound for the ground state energy of a Schrödinger operator on a loop*).
 
 ### Note
 
 #### 1. Left endpoint of the positivity interval in Lemma 3.2 (`lem:lower_bounb_variation_f`, `main.tex:213–214`)
 
-- **Compiled source (`arXiv:2504.20229v1`, Section 3.3, `main.tex:213–217`)**: The displayed conditions of Lemma 3.2 simultaneously assume
+- **Compiled source (`arXiv:2504.20229v2`, Section 3.3, `main.tex:213–217`)**: The displayed conditions of Lemma 3.2 simultaneously assume
   $$\hat f(\tau_1) = \hat f(\tau_2) = 0, \qquad \hat f(t) > 0 \text{ for } t \in \left[\tau_2, \frac{\pi}{2}\right),$$
   with $0 < \tau_1 < \tau_2 < \frac{\pi}{2}$.
 - **Note**: Because $\tau_2 < \frac{\pi}{2}$, the left endpoint $\tau_2$ belongs to $[\tau_2, \frac{\pi}{2})$, so requiring both $\hat f(\tau_2) = 0$ and $\hat f(t) > 0$ for all $t \in [\tau_2, \frac{\pi}{2})$ is mutually inconsistent. In Section 6 (`main.tex:899`), the proof uses strict positivity on the open-left interval $(\tau_2, \frac{\pi}{2}]$ instead.
@@ -17,7 +19,7 @@ All citations below refer to compiled LaTeX in `main.tex` from `arXiv:2504.20229
 
 ### Minor Typographical Notes in Proof Prose
 
-The following minor typographical slips appear inside proof prose in `arXiv:2504.20229v1` without affecting any theorem, lemma, or corollary statement:
+The following minor typographical slips appear inside proof prose in `arXiv:2504.20229v2` without affecting any theorem, lemma, or corollary statement:
 
 - **Section 3.3 (`main.tex:231`)**: In the informal derivation of $\sin((\tau_1 + \tau_2)/2 + \pi/4) \ge \sin((\tau_2 - \tau_1)/2 + \pi/4)$ before Corollary 3.3, the arguments $\tau_1$ and $\tau_2$ are swapped in the simplified difference $2\cos(\tau_1/2 + \pi/4)\sin(\tau_2/2)$. The exact identity
   $$\sin\!\left(\frac{\tau_1 + \tau_2}{2} + \frac{\pi}{4}\right) - \sin\!\left(\frac{\tau_2 - \tau_1}{2} + \frac{\pi}{4}\right) = 2\cos\!\left(\frac{\tau_2}{2} + \frac{\pi}{4}\right)\sin\!\left(\frac{\tau_1}{2}\right)$$
@@ -30,7 +32,7 @@ The following minor typographical slips appear inside proof prose in `arXiv:2504
 - **Title**: *An improved bound for the ground state of a Schrödinger operator on a loop*
 - **Author(s)**: Helmut Linde
 - **Copyright**: Copyright © 2025 Helmut Linde (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.20229 (`arXiv:2504.20229v1`); arXiv math-ph (2025)
+- **Source**: https://arxiv.org/abs/2504.20229 (`arXiv:2504.20229v2`); arXiv math-ph (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -50,7 +52,7 @@ acting on $2\pi$-periodic functions on $\mathbb{R} / 2\pi\mathbb{Z}$, with groun
 3. **Section 2 crude bound** (`theorem_crude_bound`):
    $$\lambda_\Gamma > \frac{3 + 2\sqrt{2}}{8} \approx 0.7285.$$
 
-All definitions, intermediate lemmas, corollaries, and main theorems of `arXiv:2504.20229v1` are formalized and proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms or external axiomatized theorems. The informal computer-evaluated remark $\lambda_\Gamma > 0.8246\text{ (numerically)}$ in Section 2 (`main.tex:100`) is a numerical illustration rather than a proved theorem in the source and is not claimed as a formalized theorem; all analytical results of the paper are proved formally.
+All definitions, intermediate lemmas, corollaries, and main theorems of `arXiv:2504.20229v2` are formalized and proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms or external axiomatized theorems. The informal computer-evaluated remark $\lambda_\Gamma > 0.8246\text{ (numerically)}$ in Section 2 (`main.tex:100`) is a numerical illustration rather than a proved theorem in the source and is not claimed as a formalized theorem; all analytical results of the paper are proved formally.
 
 One statement discrepancy in Lemma 3.2 (`main.tex:213–214`, where the left-closed interval $[\tau_2, \pi/2)$ conflicts with $\hat f(\tau_2) = 0$) is documented and repaired to the open interval $(\tau_2, \pi/2)$ in [Formalization Notes](#formalization-notes), matching the proof in Section 6.
 

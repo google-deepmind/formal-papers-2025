@@ -42,7 +42,7 @@ corollary from the stationary-lattice section of Gabriel Mastrilli,
 ## Source correspondence
 
 - `main.tex`:
-  - `\label{sec_stat}`, `\label{eq_diff1}`:
+  - Section 5, Eq. (44):
     `integral_sq_sub_nonStat_stat_le`, `tendsto_weighted_fourier_integral_zero`,
     `tendsto_integral_sq_sub_nonStat_stat_zero_of_dim_le_two`.
 -/

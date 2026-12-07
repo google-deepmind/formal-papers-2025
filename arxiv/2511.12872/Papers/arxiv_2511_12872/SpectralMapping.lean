@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Taisuke Hosaka, Etsuo Segawa, "Pulsation of
    quantum walk between two arbitrary graphs with weakly connected bridge", arXiv:2511.12872
-   (v1), https://arxiv.org/abs/2511.12872. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2511.12872. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -16,7 +16,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 /-!
 # Spectral Mapping, Overlaps, and Finding-Probability Transfer on Bridge-Joined Graphs
 
-Formalizes Section 5 of `main.tex` (`arXiv:2511.12872v1`) for
+Formalizes Section 5 of `main.tex` (`arXiv:2511.12872v2`) for
 `U(ε) = bridgeEvolution H₁ H₂ ξ₁ ξ₂ ε`: forward spectral lifts and unit eigenvectors
 (`stationaryEvolutionVec`, `liftedEvolutionVec`), unitary orthogonality
 (`unitary_eigenvector_inner_eq_zero`, `unitary_pow_eigenvector_inner_eq_zero`) and converse

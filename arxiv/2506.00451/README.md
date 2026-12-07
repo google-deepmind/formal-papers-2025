@@ -1,5 +1,7 @@
 # A Formula for Connected Bosonic $n$-Point Functions for the BKP Hierarchy
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record claims in Xuhui Zhang and Jian Zhou, *A Formula for Connected Bosonic $n$-Point Functions for the BKP Hierarchy* (`arXiv:2506.00451v1`, `Zhang_Type_B.tex`) that do not hold as stated under the paper's standing assumptions, together with Lean 4 counterexamples over `ℚ` and proved repairs in [`TheoremEQ.lean`](Papers/arxiv_2506_00451/TheoremEQ.lean).

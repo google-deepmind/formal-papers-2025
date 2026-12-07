@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2504.15885"
     source_category: "arxiv"
     arxiv: "2504.15885"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     submitted_date: "2026-04-02"
     updated_date: "2026-04-03"
     venue: "Mathematics of Operations Research, 2026"

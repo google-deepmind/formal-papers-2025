@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Face-Flip Partition and Adjacent-Transposition Lumping on $C_{2n}$
 
-Supporting structures and auxiliary chain analysis for Section 4.2 (`\label{prop:single-vertex-MC}`,
+Supporting structures and auxiliary chain analysis for Section 4.2 (Theorem 26,
 `main.tex:567-623`) of Hull, Michelen, and Yap (`arXiv:2502.04279v1`):
 
 - **Face-type partition and entry bound**: `c2nFaceBoundary`, the half-space partition
@@ -56,8 +56,8 @@ Supporting structures and auxiliary chain analysis for Section 4.2 (`\label{prop
 
 ## Source correspondence
 
-- `\label{lem:adj-transposition}`: `lem_adj_transposition`
-- `\label{prop:single-vertex-MC}` (supporting $\Omega_M/\Omega_V$ partition, entry bound, and
+- Lemma 28: `lem_adj_transposition`
+- Theorem 26 (supporting $\Omega_M/\Omega_V$ partition, entry bound, and
   lumped auxiliary chain; main mixing bound in `Papers.arxiv_2502_04279.SingleVertexMixing`).
 
 ## Formalization notes
@@ -1130,7 +1130,7 @@ theorem isIrreducible_c2nLazyLump {n : ℕ} (hn : 1 ≤ n) :
     (c2nLazyLumpMatrix hn).IsIrreducible :=
   ((Matrix.isPrimitive_iff_isIrreducible_and_isAperiodic _).mp (isPrimitive_c2nLazyLump hn)).1
 
-/-- **Mixing time of the lazy adjacent transposition shuffle** (`\label{lem:adj-transposition}`,
+/-- **Mixing time of the lazy adjacent transposition shuffle** (Lemma 28,
 Wilson 2004): the lazy adjacent transposition Markov chain on `Equiv.Perm (Fin n)` (`2 ≤ n`) has
 `1 / 4`-mixing time `O(n^3 log n)`. -/
 theorem lem_adj_transposition :

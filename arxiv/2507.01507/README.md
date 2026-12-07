@@ -1,5 +1,7 @@
 # About the Relatively Uniform Completion of a Principal Ideal (`arXiv:2507.01507`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Elmiloud Chil, *About the relatively uniform completion of a principal ideal* (`arXiv:2507.01507`), analyzing the relationship between the relatively uniform completion $(E_x)^{ru}$ of a principal order ideal and the principal order ideal $(E^{ru})_x$ inside the relatively uniform completion of an Archimedean Riesz space $E$.
 
 ## Formalization Notes
@@ -33,7 +35,7 @@ Source: Elmiloud Chil, *About the relatively uniform completion of a principal i
 - **Title**: *About the relatively uniform completion of a principal ideal*
 - **Author(s)**: Elmiloud Chil
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2507.01507 (`arXiv:2507.01507`); arXiv math.FA (2025)
+- **Source**: https://arxiv.org/abs/2507.01507 (`arXiv:2507.01507v1`); arXiv math.FA (2025)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` constitute an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

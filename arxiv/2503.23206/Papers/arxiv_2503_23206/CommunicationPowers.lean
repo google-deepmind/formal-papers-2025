@@ -167,7 +167,7 @@ Strategies* (`arXiv:2503.23206v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_23206
 
@@ -823,7 +823,7 @@ theorem bobPower_homEquivalent_of_isCoreOf (k : ℕ) {σ : RelSignature}
 
 /-- A relation $S \subseteq D^r$ is a Cartesian product relation if there exist unary subsets
 $P_0, \dots, P_{r-1} \subseteq D$ such that $S = \prod_{i=0}^{r-1} P_i$. -/
-def IsCartesianProductRelation {D : Type*} {r : ℕ} (S : Set (Fin r → D)) : Prop :=
+@[expose] def IsCartesianProductRelation {D : Type*} {r : ℕ} (S : Set (Fin r → D)) : Prop :=
   ∃ P : Fin r → Set D, S = {y | ∀ i, y i ∈ P i}
 
 lemma isCartesianProductRelation_def {D : Type*} {r : ℕ} (S : Set (Fin r → D)) :
@@ -843,7 +843,7 @@ theorem isCartesianProductRelation_iff {D : Type*} {r : ℕ} (S : Set (Fin r →
 
 /-- A $\sigma$-structure $\mathbf{C}$ has Cartesian product relations if every relation
 $R^{\mathbf{C}}$ ($R \in \sigma$) is a Cartesian product of subsets of $C$. -/
-def HasCartesianProductRelations {σ : RelSignature} (C : RelStructure σ) : Prop :=
+@[expose] def HasCartesianProductRelations {σ : RelSignature} (C : RelStructure σ) : Prop :=
   ∀ R : σ.Symbol, IsCartesianProductRelation (C.rel R)
 
 @[simp, grind =]
@@ -1099,13 +1099,13 @@ theorem cor_communication_helps_completeGraph_three :
 
 /-- The Boolean $4$-ary instance $\mathbf{X}$ from Remark 16 with single relation
 $R^{\mathbf{X}} = \{(0, 0, 1, 1)\}$. -/
-def remark16X : RelStructure (nArySig 4) where
+@[expose] def remark16X : RelStructure (nArySig 4) where
   Carrier := Fin 2
   rel _ := {![0, 0, 1, 1]}
 
 /-- The Boolean $4$-ary template $\mathbf{Y}$ from Remark 16 with relation
 $R^{\mathbf{Y}} = \{(0, 1, 1, 1), (1, 1, 1, 0)\}$. -/
-def remark16Y : RelStructure (nArySig 4) where
+@[expose] def remark16Y : RelStructure (nArySig 4) where
   Carrier := Fin 2
   rel _ := {![0, 1, 1, 1], ![1, 1, 1, 0]}
 
@@ -1165,13 +1165,13 @@ abbrev threeTernarySig : RelSignature where
 
 /-- The Boolean structure $\mathbf{Y}$ of Example 30 with two ternary relations
 $R_0 = \{0, 1\}^3 \setminus \{(0, 0, 0)\}$ and $R_1 = \{0, 1\}^3 \setminus \{(1, 1, 1)\}$. -/
-def ex31StructureY : RelStructure twoTernarySig where
+@[expose] def ex31StructureY : RelStructure twoTernarySig where
   Carrier := Fin 2
   rel a := {y : Fin 3 → Fin 2 | y ≠ fun _ => a}
 
 /-- The Boolean structure $\mathbf{Y}'$ of Example 30 extending $\mathbf{Y}$ with the ternary
 $\mathbf{NAE}_2$ relation as its third relation. -/
-def ex31StructureYPrime : RelStructure threeTernarySig where
+@[expose] def ex31StructureYPrime : RelStructure threeTernarySig where
   Carrier := Fin 2
   rel (a : Fin 3) :=
     match a with
@@ -1218,7 +1218,7 @@ theorem ex31_alicePower_two_YPrime_no_constant
 /-- An $m$-ary operation $f : Y^m \to Y$ is a polymorphism of a $\sigma$-structure $\mathbf{Y}$
 ($f \in \mathrm{Pol}_m(\mathbf{Y})$) if applying $f$ coordinatewise to any $m$ tuples from
 $R^{\mathbf{Y}}$ yields a tuple in $R^{\mathbf{Y}}$. -/
-def IsPolymorphism {σ : RelSignature} (Y : RelStructure σ) {m : ℕ}
+@[expose] def IsPolymorphism {σ : RelSignature} (Y : RelStructure σ) {m : ℕ}
     (f : (Fin m → Y.Carrier) → Y.Carrier) : Prop :=
   ∀ (R : σ.Symbol) (M : Fin (σ.arity R) → Fin m → Y.Carrier),
     (∀ j : Fin m, (fun i => M i j) ∈ Y.rel R) → (fun i => f (M i)) ∈ Y.rel R
@@ -1240,7 +1240,7 @@ lemma isPolymorphism_iff {σ : RelSignature} (Y : RelStructure σ) {m : ℕ}
 
 /-- The minor $f^\pi : A^n \to A$ of an $m$-ary operation $f : A^m \to A$ along
 $\pi : \mathrm{Fin}\,m \to \mathrm{Fin}\,n$, defined by $f^\pi(x) = f(x \circ \pi)$. -/
-def polMinor {A : Type*} {m n : ℕ} (f : (Fin m → A) → A) (π : Fin m → Fin n) :
+@[expose] def polMinor {A : Type*} {m n : ℕ} (f : (Fin m → A) → A) (π : Fin m → Fin n) :
     (Fin n → A) → A :=
   fun x => f (x ∘ π)
 
@@ -1293,14 +1293,14 @@ theorem ex31_pol_eq {m : ℕ} (f : (Fin m → Fin 2) → Fin 2) :
 
 /-- The identity minion homomorphism $\mathrm{id} : \mathrm{Pol}(\mathbf{Y}) \to
 \mathrm{Pol}(\mathbf{Y})$. -/
-def MinionHom.id {σ : RelSignature} (Y : RelStructure σ) : MinionHom Y Y where
+@[expose] def MinionHom.id {σ : RelSignature} (Y : RelStructure σ) : MinionHom Y Y where
   map _ f := f
   map_minor _ _ _ _ := rfl
 
 /-- Because $\mathrm{Pol}(\mathbf{Y}) = \mathrm{Pol}(\mathbf{Y}')$ in Example 30 (`ex31_pol_eq`),
 the identity map yields a minion homomorphism $\mathrm{Pol}(\mathbf{Y}) \to
 \mathrm{Pol}(\mathbf{Y}')$. -/
-def ex31_minionHom_Y_YPrime : MinionHom ex31StructureY ex31StructureYPrime where
+@[expose] def ex31_minionHom_Y_YPrime : MinionHom ex31StructureY ex31StructureYPrime where
   map _ f := ⟨f.1, (ex31_pol_eq f.1).mp f.2⟩
   map_minor _ _ _ _ := rfl
 
@@ -1360,7 +1360,7 @@ theorem ex31_alicePower_two_inP :
 
 /-- The identity map on $\{0, 1\}$ is a homomorphism
 $\mathbf{1\text{-in-}3} \to \mathbf{NAE}_2$. -/
-def hom_oneInThree_to_naeTwo : Hom oneInThreeStructure (naeStructure 3 2) where
+@[expose] def hom_oneInThree_to_naeTwo : Hom oneInThreeStructure (naeStructure 3 2) where
   toFun := _root_.id
   map_rel' _ (y : Fin 3 → Fin 2) hy hall := by
     rcases hy with ⟨i, hi, huniq⟩
@@ -1371,7 +1371,7 @@ def hom_oneInThree_to_naeTwo : Hom oneInThreeStructure (naeStructure 3 2) where
 
 /-- Embedding $0 \mapsto (0, 1), 1 \mapsto (1, 0)$ of $\{0, 1\}$ into the carrier of
 $\mathbf{1\text{-in-}3}^{\to 2}$. -/
-def naeTwoToAlicePowerOneInThreeFun : Fin 2 → (Fin 2 → Fin 2)
+@[expose] def naeTwoToAlicePowerOneInThreeFun : Fin 2 → (Fin 2 → Fin 2)
   | 0 => ![0, 1]
   | 1 => ![1, 0]
 
@@ -1389,7 +1389,7 @@ theorem naeTwoToAlicePowerOneInThreeFun_rel_iff (y : Fin 3 → Fin 2) :
 
 /-- Homomorphism $\mathbf{NAE}_2 \to \mathbf{1\text{-in-}3}^{\to 2}$ given by
 $0 \mapsto (0, 1), 1 \mapsto (1, 0)$. -/
-def hom_naeTwo_to_alicePower_two_oneInThree :
+@[expose] def hom_naeTwo_to_alicePower_two_oneInThree :
     Hom (naeStructure 3 2) (alicePower 2 oneInThreeStructure) where
   toFun := naeTwoToAlicePowerOneInThreeFun
   map_rel' _ y hy := (naeTwoToAlicePowerOneInThreeFun_rel_iff y).mpr hy

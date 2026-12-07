@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mark J. Meyer, "Sign and signed rank tests
-   for paired functions", arXiv:2509.24170 (v1), https://arxiv.org/abs/2509.24170. Original
+   for paired functions", arXiv:2509.24170 (v2), https://arxiv.org/abs/2509.24170. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Probability.Distributions.Uniform.Finite
 # Signed Doubly Ranked Tests for Paired Functions
 
 This module formalizes Section 4 (and the null-expectation evaluation in Section 6) of Mark J.
-Meyer, *Sign and signed rank tests for paired functions* (`arXiv:2509.24170v1`,
+Meyer, *Sign and signed rank tests for paired functions* (`arXiv:2509.24170v2`,
 `signed_drt.tex`, lines 178–270 and 492).
 
 Under the null hypothesis of no difference between paired functional curves observed on a finite
@@ -60,7 +60,7 @@ summaries are almost surely nonzero with distinct magnitudes.
 
 ## Source correspondence
 
-From `signed_drt.tex` (`arXiv:2509.24170v1`):
+From `signed_drt.tex` (`arXiv:2509.24170v2`):
 
 - Section 4 (`\label{s:sdrt}`, lines 178–184): Signed doubly ranked test overview.
 - `\label{a:unif}` (lines 186–188): `discreteUniformOneTo`, `discreteUniformOneTo_def`,

@@ -179,7 +179,7 @@ def SatVal (Z : Zone Q) (v : {x // x ∈ Z.vars} → ℝ) : Prop :=
 
 theorem satVal_iff (Z : Zone Q) (v : {x // x ∈ Z.vars} → ℝ) :
     Z.SatVal v ↔ (∀ x, 0 ≤ v x) ∧ Z.graph.Sat v := by
-  unfold SatVal toDistGraph
+  change (Z.graph.inter (DistGraph.nonneg _)).Sat v ↔ _
   rw [DistGraph.inter_sat_iff, DistGraph.nonneg_sat_iff, and_comm]
 
 /-- Non-emptiness of a zone `Z`: existence of a non-negative real valuation satisfying `Z`. -/
@@ -299,7 +299,8 @@ theorem mem_configOf_iff (N : ZoneNode Q) (hAct : {x // x ∈ N.zone.vars} → N
       (∃ x : {x // x ∈ N.zone.vars}, s = (x.1.1, .active (hAct x))) ∨
       (∃ q ∈ N.inactive, s = (q, .inactive)) := by
   classical
-  unfold configOf
+  change s ∈ (N.zone.vars.attach.image fun x ↦ (x.1.1, .active (hAct x))) ∪
+    (N.inactive.image fun q ↦ (q, .inactive)) ↔ _
   simp only [Finset.mem_union, Finset.mem_image, Finset.mem_attach, true_and, eq_comm]
 
 theorem configOf_mem_semantics {N : ZoneNode Q} {hAct : {x // x ∈ N.zone.vars} → NNReal}
@@ -574,7 +575,7 @@ theorem zoneSuccG2_sat_iff {N : ZoneNode Q} (hne : N.zone.IsNonempty) (tgt : Tar
   unfold zoneSuccG2
   have hno : ¬ N.zone.toDistGraph.HasNegCycle := (Zone.isNonempty_iff_no_neg_cycle N.zone).1 hne
   rw [DistGraph.canonicalize_sat_iff, DistGraph.inter_sat_iff,
-    DistGraph.timeElapse_canonicalize_semantics _ hno, targetGuardGraph_sat_iff]
+    DistGraph.timeElapse_canonicalize_semantics _ hno, targetGuardGraph_sat_iff tgt]
   rfl
 
 /-- Deterministic enumeration of active variables `Var(Z)` into `Fin |Var(Z)|`, used to assign
@@ -590,7 +591,8 @@ noncomputable def copyIdx (N : ZoneNode Q) (x : {x // x ∈ N.zone.vars}) : ℕ 
 
 theorem copyIdx_ne_one (N : ZoneNode Q) (x : {x // x ∈ N.zone.vars}) :
     copyIdx N x ≠ 1 := by
-  unfold copyIdx; omega
+  change 2 + (varEnum N x).1 ≠ 1
+  omega
 
 theorem copyIdx_injective (N : ZoneNode Q) : Function.Injective (copyIdx N) := by
   intro x₁ x₂ h
@@ -820,15 +822,11 @@ noncomputable def zoneSucc (N : ZoneNode Q) (tgt : TargetChoice N) : ZoneNode Q 
 
 @[simp]
 theorem zoneSucc_vars (N : ZoneNode Q) (tgt : TargetChoice N) :
-    (zoneSucc N tgt).zone.vars = zoneSuccVars N tgt := by
-  classical
-  rfl
+    (zoneSucc N tgt).zone.vars = zoneSuccVars N tgt := by rfl
 
 @[simp]
 theorem zoneSucc_inactive (N : ZoneNode Q) (tgt : TargetChoice N) :
-    (zoneSucc N tgt).inactive = zoneSuccInactive N tgt := by
-  classical
-  rfl
+    (zoneSucc N tgt).inactive = zoneSuccInactive N tgt := by rfl
 
 private theorem zoneSuccG3_no_neg_cycle {N : ZoneNode Q} (hne : N.zone.IsNonempty)
     (tgt : TargetChoice N) (hno2 : ¬ (zoneSuccG2 N tgt).HasNegCycle) :

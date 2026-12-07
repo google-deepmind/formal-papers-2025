@@ -99,7 +99,7 @@ allowlisted `PaperLib` `@[megatheorem]` dependencies used in the effective upper
 oscillation deductions.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_21021
 
@@ -111,6 +111,7 @@ open scoped Asymptotics
 /-- Six-decimal rational candidate ordinate $y_{\mathrm{P}} = 2316046459031032843375257.362502$
 reported in Table 1 (`fig:besthP`) of `arXiv:2502.21021v1` for Pintz's Gaussian-damped sum
 $h_P(y)$. -/
+@[expose]
 noncomputable def pintzWitnessY : ℝ :=
   (2316046459031032843375257362502 / 10 ^ 6 : ℝ)
 
@@ -121,6 +122,7 @@ theorem pintzWitnessY_def :
 /-- Six-decimal rational candidate ordinate $y_{\mathrm{StR}} = 19571878850562201959.215107$
 reported in Table 2 (`fig:besthStR`) of `arXiv:2502.21021v1` for Saouter and te Riele's
 Gaussian-damped sum $h_{\mathrm{StR}}(y)$. -/
+@[expose]
 noncomputable def saouterTeRieleWitnessY : ℝ :=
   (19571878850562201959215107 / 10 ^ 6 : ℝ)
 
@@ -537,6 +539,7 @@ theorem mertensQuotient_shift_and_persistence {x α : ℝ} (hx : 1 < x) (hα : 0
 /-- Saouter–te Riele threshold excess
 $\alpha = |h_{\mathrm{StR}}(y_{\mathrm{StR}})| - (1 + 6 \times 10^{-8})$ at the candidate ordinate
 $y_{\mathrm{StR}}$. -/
+@[expose]
 noncomputable def saouterTeRieleWitnessExcess : ℝ :=
   |saouterTeRieleSum saouterTeRieleWitnessY| - (1 + 6 / 10 ^ 8 : ℝ)
 

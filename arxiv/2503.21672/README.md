@@ -1,5 +1,7 @@
 # The Avoider–Enforcer Game on Hypergraphs of Rank 3 (`arXiv:2503.21672v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Florian Galliot, Valentin Gledel, and Aline Parreau, *"The Avoider-Enforcer
 game on hypergraphs of rank 3"* (`arXiv:2503.21672v1`), proved entirely under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) with no external axiomatized theorems.

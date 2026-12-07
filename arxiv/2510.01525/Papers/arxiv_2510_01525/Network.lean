@@ -68,7 +68,7 @@ Corresponds to `section1.tex`,
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_01525
 
@@ -81,6 +81,7 @@ section BinaryStep
 
 /-- Binary step activation $\mathbf{1}_{\mathbb{R}_+}(r)$, returning `1` if `0 ≤ r` and `0`
 otherwise. -/
+@[expose]
 noncomputable def binaryStep (r : ℝ) : ℝ :=
   if 0 ≤ r then 1 else 0
 
@@ -141,6 +142,7 @@ namespace BinarizedNetwork
 variable {L : ℕ}
 
 /-- Layer pre-activation affine map `a^{ℓ + 1}(x) = W^{ℓ + 1}(2 x - 1) + b^{ℓ + 1}`. -/
+@[expose]
 noncomputable def layerAffine (net : BinarizedNetwork L) (ℓ : Fin (L + 1))
     (x : Fin (net.width ℓ.castSucc) → ℝ) : Fin (net.width ℓ.succ) → ℝ :=
   fun i ↦ ∑ j, ((net.weight ℓ i j : ℤ) : ℝ) * (2 * x j - 1) + (net.bias ℓ i : ℝ)
@@ -159,6 +161,7 @@ lemma layerAffine_apply (net : BinarizedNetwork L) (ℓ : Fin (L + 1))
   rfl
 
 /-- Recursive forward evaluation through input and hidden layers `0 ≤ ℓ ≤ L`. -/
+@[expose]
 noncomputable def evalLayer (net : BinarizedNetwork L) (x₀ : Fin (net.width 0) → ℝ) :
     (ℓ : Fin (L + 1)) → Fin (net.width ℓ.castSucc) → ℝ :=
   Fin.induction x₀ fun ℓ h i ↦ binaryStep (net.layerAffine ℓ.castSucc h i)
@@ -166,19 +169,21 @@ noncomputable def evalLayer (net : BinarizedNetwork L) (x₀ : Fin (net.width 0)
 @[simp]
 lemma evalLayer_zero (net : BinarizedNetwork L) (x₀ : Fin (net.width 0) → ℝ) :
     net.evalLayer x₀ 0 = x₀ :=
-  Fin.induction_zero ..
+  show net.evalLayer x₀ 0 = x₀ from Fin.induction_zero ..
 
 @[simp]
 lemma evalLayer_succ (net : BinarizedNetwork L) (x₀ : Fin (net.width 0) → ℝ) (ℓ : Fin L) :
     net.evalLayer x₀ ℓ.succ =
       fun i ↦ binaryStep (net.layerAffine ℓ.castSucc (net.evalLayer x₀ ℓ.castSucc) i) :=
-  Fin.induction_succ ..
+  show net.evalLayer x₀ ℓ.succ =
+      fun i ↦ binaryStep (net.layerAffine ℓ.castSucc (net.evalLayer x₀ ℓ.castSucc) i) from
+    Fin.induction_succ ..
 
 /-- Every coordinate produced at a hidden layer `ℓ.succ` is binary (`0` or `1`). -/
 theorem evalLayer_isBinary_succ (net : BinarizedNetwork L) (x₀ : Fin (net.width 0) → ℝ)
     (ℓ : Fin L) (i : Fin (net.width ℓ.succ.castSucc)) :
     Optimization.IsBinary (net.evalLayer x₀ ℓ.succ i) := by
-  rw [evalLayer_succ]
+  rw [BinarizedNetwork.evalLayer_succ net x₀ ℓ]
   exact binaryStep_isBinary _
 
 /-- Every coordinate produced at any hidden layer `ℓ` with `1 ≤ ℓ.val` is binary (`0` or `1`). -/
@@ -190,6 +195,7 @@ theorem evalLayer_isBinary (net : BinarizedNetwork L) (x₀ : Fin (net.width 0) 
   | succ ℓ' => exact net.evalLayer_isBinary_succ x₀ ℓ' i
 
 /-- Output realization `f(x₀) = a^{L + 1}(x^L)` of the binarized neural network. -/
+@[expose]
 noncomputable def eval (net : BinarizedNetwork L) (x₀ : Fin (net.width 0) → ℝ) :
     Fin (net.width (Fin.last (L + 1))) → ℝ :=
   net.layerAffine (Fin.last L) (net.evalLayer x₀ (Fin.last L))
@@ -205,12 +211,14 @@ lemma eval_apply (net : BinarizedNetwork L) (x₀ : Fin (net.width 0) → ℝ)
   rfl
 
 /-- Canonical `TauCeti.Neuromanifold.MLPSpec` underlying a binarized neural network. -/
+@[expose]
 noncomputable def toMLPSpec (net : BinarizedNetwork L) :
     TauCeti.Neuromanifold.MLPSpec ℝ (L + 1) where
   width := net.width
   activation _ := binaryStep
 
 /-- Affine `MLPSpec` parameters corresponding to `net` under the `2x - 1` encoding. -/
+@[expose]
 noncomputable def toParameters (net : BinarizedNetwork L) : net.toMLPSpec.Parameters :=
   fun ℓ ↦ (2 • (net.weight ℓ).map (fun s ↦ ((s : ℤ) : ℝ)),
     fun i ↦ (net.bias ℓ i : ℝ) - ∑ j, ((net.weight ℓ i j : ℤ) : ℝ))
@@ -279,20 +287,24 @@ section Constants
 
 /-- Lower bound $\mathrm{LB}_i^\ell = \sum_j (w_j - |w_j|)$ on $2 \sum_j w_j x_j$ over
 `x ∈ [0, 1]^n`. -/
+@[expose]
 def weightLB {n : ℕ} (w : Fin n → SignType) : ℤ :=
   ∑ j, ((w j : ℤ) - |(w j : ℤ)|)
 
 /-- Upper bound $\mathrm{UB}_i^\ell = \sum_j (w_j + |w_j|)$ on $2 \sum_j w_j x_j$ over
 `x ∈ [0, 1]^n`. -/
+@[expose]
 def weightUB {n : ℕ} (w : Fin n → SignType) : ℤ :=
   ∑ j, ((w j : ℤ) + |(w j : ℤ)|)
 
 /-- Reference threshold $R_i^1$ for an input-layer neuron with quantization denominator `q`. -/
+@[expose]
 noncomputable def refThresholdInput {n : ℕ} (q : ℕ) (w : Fin n → SignType) (b : ℤ) : ℝ :=
   (2 / (q : ℝ)) * (Int.ceil (((q : ℝ) * (∑ j, ((w j : ℤ) : ℝ) - (b : ℝ))) / 2) : ℝ) -
     1 / (q : ℝ)
 
 /-- Integer reference threshold $R_i^\ell$ for a hidden-layer neuron (`ℓ ≥ 2`). -/
+@[expose]
 def refThresholdHidden {n : ℕ} (w : Fin n → SignType) (b : ℤ) : ℤ :=
   2 * Int.ceil (((∑ j, ((w j : ℤ) : ℚ)) - (b : ℚ)) / 2) - 1
 
@@ -544,6 +556,7 @@ end Constants
 section Verification
 
 /-- Quantized input domain $\frac{1}{q}\mathbb{Z}_+^n \cap [0, 1]^n$. -/
+@[expose]
 def quantizedBox (n q : ℕ) : Set (Fin n → ℝ) :=
   {x | (∀ j, 0 ≤ x j ∧ x j ≤ 1) ∧ ∀ j, ∃ k : ℕ, (k : ℝ) = (q : ℝ) * x j}
 
@@ -610,6 +623,7 @@ lemma quantizedBox_nonempty (n q : ℕ) : (quantizedBox n q).Nonempty :=
   ⟨0, zero_mem_quantizedBox n q⟩
 
 /-- Standard $\ell_p$ norm on `Fin n → ℝ`, backed by Mathlib's `PiLp`. -/
+@[expose]
 noncomputable def lpNorm {n : ℕ} (p : ENNReal) (x : Fin n → ℝ) : ℝ :=
   ‖(WithLp.equiv p (Fin n → ℝ)).symm x‖
 
@@ -666,6 +680,7 @@ variable {L : ℕ}
 
 /-- Perturbed input set $X^0 = \{x^0 \in \frac{1}{q}\mathbb{Z}_+^{n^0} \cap [0,1]^{n^0} :
 \|x^0 - \bar{x}\|_p \le \varepsilon\}$. -/
+@[expose]
 noncomputable def perturbedInputs (net : BinarizedNetwork L) (q : ℕ) (p : ENNReal)
     (xbar : Fin (net.width 0) → ℝ) (ε : ℝ) : Set (Fin (net.width 0) → ℝ) :=
   {x ∈ quantizedBox (net.width 0) q | lpNorm p (x - xbar) ≤ ε}
@@ -681,7 +696,7 @@ lemma mem_perturbedInputs_iff (net : BinarizedNetwork L) (q : ℕ) (p : ENNReal)
     (xbar : Fin (net.width 0) → ℝ) (ε : ℝ) (x : Fin (net.width 0) → ℝ) :
     x ∈ net.perturbedInputs q p xbar ε ↔
       x ∈ quantizedBox (net.width 0) q ∧ lpNorm p (x - xbar) ≤ ε :=
-  Iff.rfl
+  by rfl
 
 /-- `perturbedInputs` is finite when `0 < q`. -/
 theorem perturbedInputs_finite (net : BinarizedNetwork L) {q : ℕ} (hq : 0 < q) (p : ENNReal)
@@ -704,6 +719,7 @@ theorem perturbedInputs_mono (net : BinarizedNetwork L) (q : ℕ) (p : ENNReal)
 
 /-- Class `tbar` is a predicted class for `xbar`, i.e., `f_t(xbar) ≤ f_{tbar}(xbar)` for all
 classes `t`. -/
+@[expose]
 def IsPredictedClass (net : BinarizedNetwork L) (xbar : Fin (net.width 0) → ℝ)
     (tbar : Fin (net.width (Fin.last (L + 1)))) : Prop :=
   ∀ t, net.eval xbar t ≤ net.eval xbar tbar
@@ -717,10 +733,11 @@ lemma isPredictedClass_def (net : BinarizedNetwork L) (xbar : Fin (net.width 0) 
 lemma isPredictedClass_iff (net : BinarizedNetwork L) (xbar : Fin (net.width 0) → ℝ)
     (tbar : Fin (net.width (Fin.last (L + 1)))) :
     net.IsPredictedClass xbar tbar ↔ ∀ t, net.eval xbar t ≤ net.eval xbar tbar :=
-  Iff.rfl
+  by rfl
 
 /-- `xbar` is `ε`-verified for class `tbar` under $\ell_p$ perturbations of radius `ε` over
 `q`-quantized inputs. -/
+@[expose]
 def IsEpsVerified (net : BinarizedNetwork L) (q : ℕ) (p : ENNReal)
     (xbar : Fin (net.width 0) → ℝ) (tbar : Fin (net.width (Fin.last (L + 1)))) (ε : ℝ) : Prop :=
   ∀ x ∈ net.perturbedInputs q p xbar ε, ∀ t, t ≠ tbar → net.eval x t ≤ net.eval x tbar
@@ -736,7 +753,7 @@ lemma isEpsVerified_iff (net : BinarizedNetwork L) (q : ℕ) (p : ENNReal)
     (xbar : Fin (net.width 0) → ℝ) (tbar : Fin (net.width (Fin.last (L + 1)))) (ε : ℝ) :
     net.IsEpsVerified q p xbar tbar ε ↔
       ∀ x ∈ net.perturbedInputs q p xbar ε, ∀ t, t ≠ tbar → net.eval x t ≤ net.eval x tbar :=
-  Iff.rfl
+  by rfl
 
 /-- `IsEpsVerified` is antitone in the perturbation radius `ε`. -/
 theorem isEpsVerified_mono (net : BinarizedNetwork L) (q : ℕ) (p : ENNReal)
@@ -746,6 +763,7 @@ theorem isEpsVerified_mono (net : BinarizedNetwork L) (q : ℕ) (p : ENNReal)
   fun x hx t ht ↦ h x (net.perturbedInputs_mono q p xbar hε hx) t ht
 
 /-- Recursive reachable vector sets $X^\ell$ for `0 ≤ ℓ ≤ L`. -/
+@[expose]
 noncomputable def reachableLayer (net : BinarizedNetwork L) (q : ℕ) (p : ENNReal)
     (xbar : Fin (net.width 0) → ℝ) (ε : ℝ) :
     (ℓ : Fin (L + 1)) → Set (Fin (net.width ℓ.castSucc) → ℝ) :=
@@ -756,7 +774,8 @@ noncomputable def reachableLayer (net : BinarizedNetwork L) (q : ℕ) (p : ENNRe
 lemma reachableLayer_zero (net : BinarizedNetwork L) (q : ℕ) (p : ENNReal)
     (xbar : Fin (net.width 0) → ℝ) (ε : ℝ) :
     net.reachableLayer q p xbar ε 0 = net.perturbedInputs q p xbar ε :=
-  Fin.induction_zero ..
+  show net.reachableLayer q p xbar ε 0 = net.perturbedInputs q p xbar ε from
+    Fin.induction_zero ..
 
 @[simp]
 lemma reachableLayer_succ (net : BinarizedNetwork L) (q : ℕ) (p : ENNReal)
@@ -764,7 +783,10 @@ lemma reachableLayer_succ (net : BinarizedNetwork L) (q : ℕ) (p : ENNReal)
     net.reachableLayer q p xbar ε ℓ.succ =
       (fun x i ↦ binaryStep (net.layerAffine ℓ.castSucc x i)) ''
         net.reachableLayer q p xbar ε ℓ.castSucc :=
-  Fin.induction_succ ..
+  show net.reachableLayer q p xbar ε ℓ.succ =
+      (fun x i ↦ binaryStep (net.layerAffine ℓ.castSucc x i)) ''
+        net.reachableLayer q p xbar ε ℓ.castSucc from
+    Fin.induction_succ ..
 
 /-- Characterization of `reachableLayer` as the image of `perturbedInputs` under `evalLayer`. -/
 theorem mem_reachableLayer_iff_exists_input (net : BinarizedNetwork L) (q : ℕ) (p : ENNReal)
@@ -847,6 +869,7 @@ theorem isEpsVerified_iff_forall_mem_reachableLayer_last (net : BinarizedNetwork
 
 /-- Objective-value set $\{f_t(x^0) - f_{\bar{t}}(x^0) : x^0 \in X^0,\ t \ne \bar{t}\}$ for the
 BNN verification problem. -/
+@[expose]
 noncomputable def verifObjSet (net : BinarizedNetwork L) (q : ℕ) (p : ENNReal)
     (xbar : Fin (net.width 0) → ℝ) (tbar : Fin (net.width (Fin.last (L + 1))))
     (ε : ℝ) : Set ℝ :=
@@ -866,7 +889,7 @@ lemma mem_verifObjSet_iff (net : BinarizedNetwork L) (q : ℕ) (p : ENNReal)
     r ∈ net.verifObjSet q p xbar tbar ε ↔
       ∃ x ∈ net.perturbedInputs q p xbar ε,
         ∃ t : Fin (net.width (Fin.last (L + 1))), t ≠ tbar ∧ r = net.eval x t - net.eval x tbar :=
-  Iff.rfl
+  by rfl
 
 /-- `verifObjSet` is finite when `0 < q`. -/
 theorem verifObjSet_finite (net : BinarizedNetwork L) {q : ℕ} (hq : 0 < q) (p : ENNReal)
@@ -891,6 +914,7 @@ theorem verifObjSet_nonempty (net : BinarizedNetwork L) (q : ℕ) (p : ENNReal)
     t, hne, rfl⟩
 
 /-- Optimal verification objective $z_\varepsilon^*(\bar{x}) = \sup \mathrm{verifObjSet}$. -/
+@[expose]
 noncomputable def verifObj (net : BinarizedNetwork L) (q : ℕ) (p : ENNReal)
     (xbar : Fin (net.width 0) → ℝ) (tbar : Fin (net.width (Fin.last (L + 1)))) (ε : ℝ) : ℝ :=
   sSup (net.verifObjSet q p xbar tbar ε)
@@ -924,6 +948,7 @@ section Witness
 
 /-- Concrete 2-hidden-layer BNN (`L = 2`, widths `![2, 2, 2, 3]`) with ternary `SignType` weights
 (using `-1`, `0`, and `1`) and nonzero integer biases. -/
+@[expose]
 def witnessNet : BinarizedNetwork 2 where
   width := ![2, 2, 2, 3]
   weight
@@ -936,6 +961,7 @@ def witnessNet : BinarizedNetwork 2 where
     | ⟨2, _⟩ => ![2, 1, -1]
 
 /-- Non-binary `4`-quantized input vector `![3 / 4, 1 / 4]`. -/
+@[expose]
 noncomputable def witnessInput : Fin (witnessNet.width 0) → ℝ :=
   ![3 / 4, 1 / 4]
 

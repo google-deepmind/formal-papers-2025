@@ -1,10 +1,12 @@
-# Insights from Gradient Dynamics: Gradient Autoscaled Normalization (`arXiv:2509.03677v1`)
+# Insights from Gradient Dynamics: Gradient Autoscaled Normalization (`arXiv:2509.03677v2`)
 
-Lean 4 formalization of the mathematical definitions, gradient normalization operator, and stochastic gradient descent convergence guarantees from Vincent-Daniel Yun, *"Insights from Gradient Dynamics: Gradient Autoscaled Normalization"* (`arXiv:2509.03677v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, gradient normalization operator, and stochastic gradient descent convergence guarantees from Vincent-Daniel Yun, *"Insights from Gradient Dynamics: Gradient Autoscaled Normalization"* (`arXiv:2509.03677v2`).
 
 ## Formalization Notes
 
-All references below are to the compiled LaTeX source of Vincent-Daniel Yun, *"Insights from Gradient Dynamics: Gradient Autoscaled Normalization"* (`arXiv:2509.03677v1`).
+All references below are to the compiled LaTeX source of Vincent-Daniel Yun, *"Insights from Gradient Dynamics: Gradient Autoscaled Normalization"* (`arXiv:2509.03677v2`).
 
 ### 1. Algebraic Simplification of the Autoscale Formula for $p_t = 2$
 
@@ -45,14 +47,14 @@ All references below are to the compiled LaTeX source of Vincent-Daniel Yun, *"I
 - **Title**: *Insights from Gradient Dynamics: Gradient Autoscaled Normalization*
 - **Author(s)**: Vincent-Daniel Yun
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2509.03677 (`arXiv:2509.03677v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2509.03677 (`arXiv:2509.03677v2`); arXiv cs.LG (2025)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized content**: All mathematical definitions, gradient transformations, assumptions, intermediate derivations, Lemma 1, and Theorem 2 in Sections 2–4 and Appendices A–B (`contents/0-relatedworks.tex`, `contents/appendix_proof.tex`) of `arXiv:2509.03677v1` are formalized on canonical inner-product, Euclidean, filtration, conditional-expectation, and Bochner-integration carriers (`TauCeti.HasLipschitzGrad`, `ProbabilityTheory.centerVec`, `ProbabilityTheory.unbiasedSampleStdDev`, `EuclideanSpace`, `MeasureTheory.Filtration`, `MeasureTheory.condExp`, and `MeasureTheory.Measure`).
+- **Formalized content**: All mathematical definitions, gradient transformations, assumptions, intermediate derivations, Lemma 1, and Theorem 2 in Sections 2–4 and Appendices A–B (`contents/0-relatedworks.tex`, `contents/appendix_proof.tex`) of `arXiv:2509.03677v2` are formalized on canonical inner-product, Euclidean, filtration, conditional-expectation, and Bochner-integration carriers (`TauCeti.HasLipschitzGrad`, `ProbabilityTheory.centerVec`, `ProbabilityTheory.unbiasedSampleStdDev`, `EuclideanSpace`, `MeasureTheory.Filtration`, `MeasureTheory.condExp`, and `MeasureTheory.Measure`).
 - **Out of scope**: Empirical training curves and benchmark accuracy tables on CIFAR-10 and CIFAR-100 for ResNet-20, ResNet-56, and VGG-16-BN (Sections 2 and 5, Figures 1–4, Table 1) are experimental evaluations outside the scope of deductive formalization.
 - **Statement discrepancies**: Four minor statement/formula discrepancies in the preprint are documented with compiling counterexamples and adjusted formulations in `## Formalization Notes`.
 

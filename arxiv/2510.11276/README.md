@@ -1,16 +1,18 @@
 # Information-Theoretic Analysis of Temporal Dependence in Discrete Stochastic Processes: Application to Precipitation Predictability
 
-Lean 4 formalization of the mathematical theory, statistical estimators, null-distribution theorems, and analytical Markov benchmarks from Juan De Gregorio, David Sánchez, and Raúl Toral, *"Information-theoretic analysis of temporal dependence in discrete stochastic processes: Application to precipitation predictability"* (`arXiv:2510.11276v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical theory, statistical estimators, null-distribution theorems, and analytical Markov benchmarks from Juan De Gregorio, David Sánchez, and Raúl Toral, *"Information-theoretic analysis of temporal dependence in discrete stochastic processes: Application to precipitation predictability"* (`arXiv:2510.11276v2`).
 
 ## Formalization Notes
 
-All entries below apply strictly to the compiled text of `main_v1.tex` (`arXiv:2510.11276v1`, Juan De Gregorio, David Sánchez, and Raúl Toral). Both notes identify missing hypotheses needed for sufficiency in Appendix B, accompanied by compiling Lean counterexamples on genuine stationary finite-alphabet Markov processes and sharp amended theorems.
+All entries below apply strictly to the compiled text of `main_v1.tex` (`arXiv:2510.11276v2`, Juan De Gregorio, David Sánchez, and Raúl Toral). Both notes identify missing hypotheses needed for sufficiency in Appendix B, accompanied by compiling Lean counterexamples on genuine stationary finite-alphabet Markov processes and sharp amended theorems.
 
 ---
 
 ### 1. Missing Stationary Uniqueness / Product Factorization Hypothesis in Appendix B, Proposition 5
 
-- **Source location (`arXiv:2510.11276v1`)**: Appendix B ("Zeros of the predictability gain"), Proposition 5, Eq. (B2), and proof Eqs. (B3)–(B5) (`main_v1.tex`, lines 835–922).
+- **Source location (`arXiv:2510.11276v2`)**: Appendix B ("Zeros of the predictability gain"), Proposition 5, Eq. (B2), and proof Eqs. (B3)–(B5) (`main_v1.tex`, lines 835–922).
 - **Compiled statement**: For a stationary process with Markov memory $m$ whose $m$th-order transition probabilities satisfy the periodic-stride condition
   $$p(\beta_{i_{m+1}} \mid \beta_{i_1}, \beta_{i_2}, \ldots, \beta_{i_m}) = p\bigl(\beta_{i_{m+1}} \mid \beta_{i_1}, \beta_{i_{1+\tau}}, \beta_{i_{1+2\tau}}, \ldots, \beta_{i_{1+(\frac{m}{\tau}-1)\tau}}\bigr)$$
   for a divisor $\tau$ of $m$, Proposition 5 asserts that $\mathcal{G}_u = 0$ for all $0 \le u \le m - 1$ except possibly $u = k\tau - 1$ ($1 \le k \le m/\tau$).
@@ -29,7 +31,7 @@ All entries below apply strictly to the compiled text of `main_v1.tex` (`arXiv:2
 
 ### 2. Missing Boundary Non-Degeneracy and Support Hypotheses in Appendix B, Proposition 6
 
-- **Source location (`arXiv:2510.11276v1`)**: Appendix B ("Zeros of the predictability gain"), Proposition 6 (unlabelled in TeX), Eq. (B12), and proof Eqs. (B13)–(B16) (`main_v1.tex`, lines 960–1000).
+- **Source location (`arXiv:2510.11276v2`)**: Appendix B ("Zeros of the predictability gain"), Proposition 6 (unlabelled in TeX), Eq. (B12), and proof Eqs. (B13)–(B16) (`main_v1.tex`, lines 960–1000).
 - **Compiled statement**: For a binary process ($\beta_0 = 0, \beta_1 = 1$) with memory $m = 2$, the proposition asserts that $\mathcal{G}_0 = 0$ if and only if
   $$\frac{p(0 \mid 1, 1)}{p(0 \mid 1, 0)} = \frac{1 - p(0 \mid 0, 1)}{1 - p(0 \mid 0, 0)}.$$
 - **Note**:
@@ -50,14 +52,14 @@ All entries below apply strictly to the compiled text of `main_v1.tex` (`arXiv:2
 - **Title**: *Information-theoretic analysis of temporal dependence in discrete stochastic processes: Application to precipitation predictability*
 - **Author(s)**: Juan De Gregorio, David Sánchez, Raúl Toral
 - **Copyright**: Copyright © 2026 Juan De Gregorio, David Sánchez, Raúl Toral (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.11276 (`arXiv:2510.11276v1`); DOI: https://doi.org/10.1063/5.0307092; Chaos 36, 033124 (1-14) (2026)
+- **Source**: https://arxiv.org/abs/2510.11276 (`arXiv:2510.11276v2`); DOI: https://doi.org/10.1063/5.0307092; Chaos 36, 033124 (1-14) (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Formalization Scope
 
-- **Formalized version**: `arXiv:2510.11276v1` (`main_v1.tex`).
+- **Formalized version**: `arXiv:2510.11276v2` (`main_v1.tex`).
 - **Mathematical content**:
   - **Sections I–II & Appendix A**: finite-block distributions, conditional transition probabilities, temporal correlations, $m$th-order Markov memory, block Shannon entropy $H_r$, predictability gain $\mathcal{G}_u$, intrinsic memory order $m$, conditional mutual information and KL representations, nonnegativity, first-difference monotonicity, block-entropy linearity for $r \ge m$, sequential hypothesis-testing consistency, telescoping additivity of $G(u \to k)$ (Proposition 1), entropy-rate convergence and $G_T = H_1 - h$ (Proposition 2), uniform bounds $0 \le \mathcal{G}_u \le \ln L$ (Proposition 3), and Euclidean/vertical distance characterization via the asymptotic entropy line $\mathcal{H}(r)$ (Proposition 4).
   - **Sections III–IV.B & Appendix C**: empirical block counts, empirical block/transition probabilities, undersampling cutoffs $r_{\mathrm{max}} = \lfloor \ln N / \ln L \rfloor$ and $u_{\mathrm{max}} = r_{\mathrm{max}} - 2$, empirical block entropy and predictability gain, bootstrap p-values $\hat{q}_u^{(\eta)}$, family-wise Type I error $1 - (1 - \alpha)^M$, Fisher's combined p-value, the Predictability Gain memory estimator $\hat{m}^{\mathrm{PG}}$, distributional proof that $-2 \sum_{i=1}^M \ln Q_i \sim \chi^2_{2M}$ for i.i.d. uniform $[0, 1]$ random variables and closed-form chi-squared tail formula, AIC/BIC log-likelihood estimators with $\hat{m}^{\mathrm{BIC}} \le \hat{m}^{\mathrm{AIC}}$ for $L \ge 2$ and $N \ge 8$, and the $0.1\,\mathrm{mm}$ binary dry/wet discretization, multi-year station-month ensemble estimators, and bootstrap summary statistics (paired with the Monte Carlo simulation tables and US GHCND data tables in Sections III.B and IV.B–D).

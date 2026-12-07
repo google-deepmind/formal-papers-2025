@@ -1,5 +1,7 @@
 # Easy estimates of Lyapunov exponents for random products of matrices (`arXiv:2509.18944v5`)
 
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of Nadya Nabahi and Vladimir Shpilrain, *Easy estimates of
 Lyapunov exponents for random products of matrices* (`Lyapunov_exp.tex`, `arXiv:2509.18944v5`,
 2026-07-28).

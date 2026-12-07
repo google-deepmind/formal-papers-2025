@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Helmut Linde, "An improved bound for the
-   ground state of a Schrödinger operator on a loop", arXiv:2504.20229 (v1),
+   ground state of a Schrödinger operator on a loop", arXiv:2504.20229 (v2),
    https://arxiv.org/abs/2504.20229. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ import Papers.arxiv_2504_20229.Witnesses
 
 This module completes the core proof of the main lower-bound theorems in Helmut Linde's paper
 *An improved bound for the ground state energy of a Schrödinger operator on a loop*
-(`arXiv:2504.20229v1`) under standard Lean axioms:
+(`arXiv:2504.20229v2`) under standard Lean axioms:
 
 1. **Rotation invariance** (`isTangentAngle_sub_const`): shifting the tangent angle $\phi$ by a
    constant $\theta_0$ preserves `IsTangentAngle`, the potential $\phi'(s)^2$, and shifts the
@@ -76,7 +76,7 @@ This module completes the core proof of the main lower-bound theorems in Helmut 
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2504.20229v1`):
+* `main.tex` (`arXiv:2504.20229v2`):
   * Section 2 (`theorem:main_results`, `eq:main_result`, `theorem:main_result2`, lines 76–124):
     `theorem_main_results`, `theorem_main_result2`, `theorem_crude_bound`.
   * Section 3.5 (`lem:EvenlyDistributedCriticalAngles`, lines 323–328):

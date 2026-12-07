@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peng Chen, Deliang Wei, Jiale Yao, Fang Li,
    "Tensor Completion via Monotone Inclusion: Generalized Low-Rank Priors Meet Deep Denoisers",
-   arXiv:2510.12425 (v1), https://arxiv.org/abs/2510.12425v1. Original paper copyright (c) 2025
+   arXiv:2510.12425 (v2), https://arxiv.org/abs/2510.12425v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,21 +22,21 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 
 Formalizes genuine-carrier counterexamples demonstrating the necessity of the extra hypotheses
 documented in `README.md#formalization-notes` for three compiled claims in
-`main.tex` (`arXiv:2510.12425v1`):
+`main.tex` (`arXiv:2510.12425v2`):
 
-1. **Lemma `\label{lem:mu0-gtctv}` (`main.tex` L347–349)**: without requiring
+1. **Lemma 3 (`main.tex` L347–349)**: without requiring
    $x \mapsto f(x) + \frac{\mu}{2} x^2$ to be non-decreasing on $\mathbb{R}_{\ge 0}$, GTCTV can
    fail to be $4\mu$-weakly convex even when $\mu = 0$ and $f : \mathbb{R}_{\ge 0} \to
    \mathbb{R}_{\ge 0}$ is convex with globally monotone proximal map (`f x = max (1 - x) 0` on
    $\mathbb{R}^{2 \times 1 \times 1}$).
-2. **Theorem `\label{the:convergence}` (`main.tex` L555–561) and Corollary
-   `\label{coro:convergence}` (`main.tex` L565–571)**: without requiring solution existence
+2. **Theorem 7 (`main.tex` L555–561) and Corollary 8 (`main.tex` L565–571)**: without requiring
+   solution existence
    $\mathrm{zer}(A + B + C) \neq \emptyset$, both the general DYS iteration (on $\mathbb{R}$ with
    $A = B = 0$, $C \equiv 1$) and the concrete GTCTV-DPC iteration (on $\mathbb{R}^{1 \times 1
    \times 2}$ with $f(x) = |x|$, partial observation mask, and $k$-SPC constant-shift denoiser)
    have empty zero and fixed-point sets and diverge unconditionally.
-3. **Theorem t-SVD (`main.tex` L227–229) and Lemma `\label{lem:tensor-f-shrinkage}` (`main.tex`
-   L494–500)**: without conjugate-symmetry of the scaled-unitary transform $\mathfrak{L}$, both
+3. **Theorem 1 (`t-SVD`, `main.tex` L227–229) and Lemma 6 (`main.tex` L494–500)**: without
+   conjugate-symmetry of the scaled-unitary transform $\mathfrak{L}$, both
    real-valuedness of the singular-value tensor $\mathcal{S}$ and real-valuedness of the proximal
    minimizer $\mathrm{t\text{-}SVF}_{\eta f}(\mathcal{T})$ fail for a real tensor $\mathcal{T}
    \in \mathbb{R}^{1 \times 1 \times 2}$ under the unitary matrix
@@ -46,24 +46,21 @@ documented in `README.md#formalization-notes` for three compiled claims in
 
 * `dims211`, `dims112`, `idx112`: order-3 tensor shapes $(2, 1, 1)$ and $(1, 1, 2)$.
 * `idTransform211`, `decreasingHingePenalty`, `decreasingHingeProx`, `unitMode1Tensor`,
-  `counterexample_lem_mu0_gtctv`: counterexample to Lemma `\label{lem:mu0-gtctv}`.
-* `harmonicStepSize`, `counterexample_the_convergence`: counterexample to Theorem
-  `\label{the:convergence}`.
+  `counterexample_lem_mu0_gtctv`: counterexample to Lemma 3.
+* `harmonicStepSize`, `counterexample_the_convergence`: counterexample to Theorem 7.
 * `idTransform112`, `firstSliceObsMask`, `unobservedShiftTensor`, `constShiftDenoiser`,
-  `counterexample_coro_convergence`: counterexample to Corollary `\label{coro:convergence}`.
+  `counterexample_coro_convergence`: counterexample to Corollary 8.
 * `nonConjSymmMat`, `nonConjSymmMat_mul_conjTranspose`, `conjTranspose_mul_nonConjSymmMat`,
   `nonConjSymmTransform`, `not_isConjSymmetric_nonConjSymmTransform`, `unitFirstSliceTensor`,
   `softThresholding`, `nonConjSymmShrinkageTarget`, `counterexample_real_tSVD_without_conjSymm`,
-  `counterexample_real_tensor_f_shrinkage_without_conjSymm`: counterexamples to real t-SVD and
-  real Lemma `\label{lem:tensor-f-shrinkage}`.
+  `counterexample_real_tensor_f_shrinkage_without_conjSymm`: counterexamples to real Theorem 1
+  (`t-SVD`) and real Lemma 6.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2510.12425v1`):
-* Theorem t-SVD (L227–229), Definitions `\label{def:tensor-f-penalty}` (L327–336) and
-  `\label{def:GTCTV}` (L339–344), Lemma `\label{lem:mu0-gtctv}` (L347–349), Lemma
-  `\label{lem:tensor-f-shrinkage}` (L494–500), Theorem `\label{the:convergence}` (L555–561), and
-  Corollary `\label{coro:convergence}` (L565–571).
+Corresponds to `main.tex` (`arXiv:2510.12425v2`):
+* Theorem 1 (`t-SVD`, L227–229), Definitions 8 (L327–336) and 9 (L339–344), Lemma 3 (L347–349),
+  Lemma 6 (L494–500), Theorem 7 (L555–561), and Corollary 8 (L565–571).
 
 ## Formalization Notes
 
@@ -199,7 +196,7 @@ private lemma not_exists_weak_limit_of_tendsto_atBot {u : ℕ → ℝ} (hu : Ten
       (hlim.eventually (Ioi_mem_nhds (show w - 1 < w by linarith)))).exists
   linarith
 
-/-! ### 1. Counterexample to Lemma `\label{lem:mu0-gtctv}` (`main.tex` L347–349) -/
+/-! ### 1. Counterexample to Lemma 3 (`main.tex` L347–349) -/
 
 section Counterexample1
 
@@ -348,7 +345,7 @@ private lemma gtctv_idTransform211_hinge_eq (A : TensorSpace dims211) :
     rw [Real.sq_sqrt (by positivity)]; exact hsq
   exact (sq_eq_sq₀ ((Matrix.toEuclideanLin M).singularValues_nonneg 0) (Real.sqrt_nonneg _)).mp hsq'
 
-/-- **Counterexample 1 (Lemma `\label{lem:mu0-gtctv}`, `main.tex` L347–349)**:
+/-- **Counterexample 1 (Lemma 3, `main.tex` L347–349)**:
 on $\mathbb{R}^{2 \times 1 \times 1}$ with the conjugate-symmetric identity transform
 `idTransform211`, nonempty direction set $\Gamma = \{0\}$, and convex nonnegative penalty
 $f(x) = \max(1 - x, 0)$ ($\mu = 0$) whose proximal operator is globally non-decreasing and unique
@@ -427,7 +424,7 @@ theorem counterexample_lem_mu0_gtctv :
 
 end Counterexample1
 
-/-! ### 2. Counterexamples to `\label{the:convergence}` and `\label{coro:convergence}` -/
+/-! ### 2. Counterexamples to Theorem 7 and Corollary 8 -/
 
 section Counterexample2
 
@@ -458,10 +455,10 @@ theorem summable_sq_harmonicStepSize : Summable (fun t ↦ harmonicStepSize t ^ 
     (Real.summable_one_div_nat_pow (p := 2).mpr (by norm_num))
   exact hshift.congr fun t ↦ by rw [harmonicStepSize_def, one_div_pow]; push_cast; rfl
 
-/-- **Counterexample 2a (Theorem `\label{the:convergence}`, `main.tex` L555–561)**:
+/-- **Counterexample 2a (Theorem 7, `main.tex` L555–561)**:
 on $\mathbb{R}$ with $A = B = 0$, $C \equiv 1$ ($1$-cocoercive and maximally monotone),
-$\tau = 1 \in (0, 4)$, and $\lambda_t = 1/(t + 1)$, all stated hypotheses of Theorem
-`\label{the:convergence}` hold except $\mathrm{zer}(A + B + C) \neq \emptyset$, while both
+$\tau = 1 \in (0, 4)$, and $\lambda_t = 1/(t + 1)$, all stated hypotheses of Theorem 7
+hold except $\mathrm{zer}(A + B + C) \neq \emptyset$, while both
 $\mathrm{zer}(A + B + C)$ and $\mathrm{Fix}(\mathrm{T})$ are empty and all three DYS iterate
 sequences diverge to $-\infty$ (admitting no weak limit). -/
 theorem counterexample_the_convergence :
@@ -646,12 +643,12 @@ private lemma not_exists_weak_limit_tensor112_of_coord_atBot {u : ℕ → Tensor
       (hlim.eventually (Ioi_mem_nhds (show w (idx112 1) - 1 < w (idx112 1) by linarith)))).exists
   linarith
 
-/-- **Counterexample 2b (Corollary `\label{coro:convergence}`, `main.tex` L565–571)**:
+/-- **Counterexample 2b (Corollary 8, `main.tex` L565–571)**:
 on $\mathbb{R}^{1 \times 1 \times 2}$ with conjugate-symmetric transform `idTransform112`,
 Abs-TCTV ($\Gamma = \{2\}$, $f = |\cdot|$, $\mu = 0$), strict partial observation mask
 `firstSliceObsMask`, $\mathcal{Y} = 0$, $\alpha = 1$, $(1/2)$-SPC denoiser `constShiftDenoiser`,
 $\tau = 1/2 \in (0, (2 - 2k)/\alpha)$, and $\lambda_t = 1/(t+1)$, all standing and local
-hypotheses of Corollary `\label{coro:convergence}` hold, yet Eq. `\eqref{eq:Proposed-MIP}` has no
+hypotheses of Corollary 8 hold, yet Eq. (10) has no
 solution, $\mathrm{Fix}(\mathrm{T}) = \emptyset$, and for every initial point $\mathcal{Z}_0$
 none of the DYS iterate sequences converges weakly. -/
 theorem counterexample_coro_convergence :
@@ -804,7 +801,7 @@ theorem counterexample_coro_convergence :
 
 end Counterexample2
 
-/-! ### 3. Counterexamples to Real t-SVD & Real Lemma `\label{lem:tensor-f-shrinkage}` -/
+/-! ### 3. Counterexamples to Real Theorem 1 (`t-SVD`) & Real Lemma 6 -/
 
 section Counterexample3
 
@@ -1145,7 +1142,7 @@ private lemma nonConjSymmShrinkageTarget_obj_quad (G : ComplexTensorSpace dims11
     Complex.norm_real, Real.norm_of_nonneg (by positivity)]
   linarith
 
-/-- **Counterexample 3b (Real Lemma `\label{lem:tensor-f-shrinkage}`, `main.tex` L494–500)**:
+/-- **Counterexample 3b (Real Lemma 6, `main.tex` L494–500)**:
 for `nonConjSymmTransform`, `unitFirstSliceTensor`, penalty $f(x) = |x|$ ($\mu = 0$), and
 $\eta = (2 \sqrt{5})^{-1}$, `nonConjSymmShrinkageTarget` is the complex
 $\mathrm{t\text{-}SVF}_{\eta f}(\mathcal{T})$ tensor (realized by slicewise SVD shrinkage

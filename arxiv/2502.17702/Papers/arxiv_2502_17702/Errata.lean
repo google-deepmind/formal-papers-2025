@@ -11,20 +11,22 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Matrix.Block
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
+public import PaperLib.InformationTheory.Entropy.MultivariateGaussian
 public import Papers.arxiv_2502_17702.ChannelModel
 public import Papers.arxiv_2502_17702.CovarianceStructure
-public import Papers.arxiv_2502_17702.PermutationChannel
 public import Papers.arxiv_2502_17702.SpectralEfficiencyBounds
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+import Papers.arxiv_2502_17702.PermutationChannel
 
 /-!
 # Counterexamples and Sharp Repairs for Compiled-Source Discrepancies (`arXiv:2502.17702v1`)
@@ -39,13 +41,11 @@ source) paired with the sharp repaired statements under standard Lean axioms (`p
 ## Main declarations
 
 * `erratum_minkowski_exponent`: Eq. (23) (line 334, `\det({\cal S}_k) = \epsilon^{2M}`) and Eq. (45)
-  (lines 515–520, `\eqref{Minkowski_ineq}`, exponent `1/M` vs `1/(2M)`).
-* `erratum_schur_transpose_vs_conjTranspose`: Eq. (27) (line 400, `\eqref{eq:Xk_def}`, `^T` vs
-  `^\dagger` in
-  the subtracted Schur term).
-* `erratum_gaussianLowerBound_half`: Eq. (49) (line 553, `\eqref{SE_Gaussian_expression}`,
-  spurious `1/2`
-  factor on `\log_2(P/(K B \sigma^2))`).
+  (lines 515–520, Section 4.1, exponent `1/M` vs `1/(2M)`).
+* `erratum_schur_transpose_vs_conjTranspose`: Eq. (27) (line 400, Section 3.2, `^T` vs `^\dagger`
+  in the subtracted Schur term).
+* `erratum_gaussianLowerBound_half`: Eq. (49) (line 553, Section 4.2, spurious `1/2` factor on
+  `\log_2(P/(K B \sigma^2))`).
 * `erratum_table1_rescaledAmpDist_factor_two`: line 678 and Eq. (56) (lines 680–682, missing
   factor `2` in
   the denominator of `K L_s = K L (\gamma P)^2 / (2 \beta_2 B^2)`).
@@ -55,7 +55,7 @@ source) paired with the sharp repaired statements under standard Lean axioms (`p
   (`\exp(\alpha_{loss} L) - 1`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_17702
 
@@ -66,9 +66,8 @@ open scoped ComplexOrder Matrix.Norms.Frobenius
 `1/(2M)` -/
 
 /-- Counterexample and sharp repair for Eq. (23) (line 334, `ε^(2M)` vs `ε^(4M)`) and Eq. (45)
-(lines 515–520, `\eqref{Minkowski_ineq}`, exponent `1/M` vs `1/(2M)`) on a non-diagonal
-unit-determinant Jacobian
-covariance `M0 = J * Jᴴ` over `ιScat 1 0` (`N = 1, N_c = 0, M = 2, K = 2, ε = 1/2`). -/
+(lines 515–520, Section 4.1, exponent `1/M` vs `1/(2M)`) on a non-diagonal unit-determinant
+Jacobian covariance `M0 = J * Jᴴ` over `ιScat 1 0` (`N = 1, N_c = 0, M = 2, K = 2, ε = 1/2`). -/
 theorem erratum_minkowski_exponent :
     let J : Matrix (ιScat 1 0) (ιScat 1 0) ℂ := ampShear (N := 1) (Nc := 0) 1
     let M0 : Fin 2 → Matrix (ιScat 1 0) (ιScat 1 0) ℂ := fun _ ↦ J * Jᴴ
@@ -104,7 +103,8 @@ theorem erratum_minkowski_exponent :
     dsimp only [M0, J]
     rw [Matrix.det_mul, Matrix.det_conjTranspose, det_ampShear, star_one, mul_one]
   have hS_eq : S = ((1 / 2 : ℝ) : ℂ) • M0 0 := by
-    dsimp only [S, totalCov_def, M0, εSq, ε]
+    dsimp only [S, M0, εSq, ε]
+    rw [totalCov_def]
     ext i j
     simp only [Fin.sum_univ_two, Pi.zero_apply, Complex.ofReal_zero, zero_add,
       smul_zero, ampCov_zero, Matrix.smul_apply, Matrix.add_apply, smul_eq_mul]
@@ -141,9 +141,9 @@ theorem erratum_minkowski_exponent :
   · rw [hrpow2]; norm_num [εSq, ε]
   · rw [hrpow_sum]; norm_num [εSq, ε]
 
-/-! ### 2. Line 400 (`\eqref{eq:Xk_def}`): Transpose `^T` vs Conjugate Transpose `^†` -/
+/-! ### 2. Eq. (27) (line 400): Transpose `^T` vs Conjugate Transpose `^†` -/
 
-/-- Counterexample and sharp repair for line 400 (`\eqref{eq:Xk_def}`): on a genuine positive
+/-- Counterexample and sharp repair for Eq. (27) (line 400, Section 3.2): on a genuine positive
 definite Hermitian covariance `M0 = J * Jᴴ` over `ιScat 1 0` with complex off-diagonal block,
 the paper's `B₂₁ᵀ` subtracted term fails to be Hermitian and disagrees with
 `(ampCov M0 D).toBlocks₂₂`, whereas the repaired `B₂₁ᴴ` formula (`ampCov_eq_fromBlocks`) is
@@ -266,10 +266,9 @@ theorem erratum_schur_transpose_vs_conjTranspose :
     exact hnot_herm hh
   exact ⟨hM0_pos, hMll_unit, hB21_entry, hnot_herm, hne, hX_rep⟩
 
-/-! ### 3. Eq. (49) (line 553, `\eqref{SE_Gaussian_expression}`): Spurious Factor `1/2` -/
+/-! ### 3. Eq. (49) (line 553, Section 4.2): Spurious Factor `1/2` -/
 
-/-- Counterexample and sharp repair for Eq. (49) (line 553, `\eqref{SE_Gaussian_expression}`):
-on a concrete
+/-- Counterexample and sharp repair for Eq. (49) (line 553, Section 4.2): on a concrete
 unit-covariance Gaussian-input channel (`N = 1, M = 2, K = 1, P = 4, B = 1, σ² = 1, M0 = 1`), the
 exact spectral efficiency equals `2 = log₂(P / (K B σ²))`, whereas the paper's `1/2` prefactor
 gives `1 ≠ 2`. -/
@@ -283,15 +282,26 @@ theorem erratum_gaussianLowerBound_half :
     let M0 : Matrix (ιScat 1 0) (ιScat 1 0) ℂ := 1
     let S : Matrix (ιScat 1 0) (ιScat 1 0) ℂ := totalCov εSq (fun _ : Fin 1 ↦ M0) 0 0 0
     let e := scatFinEquiv (M := 2) (N := 1) (Nc := 0) (by norm_num)
+    let P_U : Measure (EuclideanSpace ℝ (Fin 2 ⊕ Fin 2)) :=
+      ProbabilityTheory.multivariateGaussian (0 : EuclideanSpace ℝ (Fin 2 ⊕ Fin 2))
+        ((1 / 2 : ℝ) • 1)
     let hU_gauss : ℝ := (2 : ℝ) * Real.logb 2 (Real.pi * Real.exp 1)
-    let P_U : Measure Unit := Measure.dirac ()
-    solSpectralEfficiency S = 2 ∧
+    (InformationTheory.multivariateDiffEntropy P_U).toReal / Real.log 2 = hU_gauss ∧
+      solSpectralEfficiency S = 2 ∧
       Real.logb 2 (P / ((1 : ℕ) * B * σSq)) = 2 ∧
       (2⁻¹ * Real.logb 2 (P / ((1 : ℕ) * B * σSq)) ≠ Real.logb 2 (P / ((1 : ℕ) * B * σSq))) ∧
       (Real.logb 2 (P / ((1 : ℕ) * B * σSq)) - (2 * 2 : ℝ)⁻¹ * Real.logb 2 (1 : ℝ) ≤
-        (hU_gauss - ∫ _ : Unit, gaussianNoiseEntropyBits (Matrix.reindex e e S) ∂P_U) / 2) ∧
-      (hU_gauss - ∫ _ : Unit, gaussianNoiseEntropyBits (Matrix.reindex e e S) ∂P_U) / 2 = 2 := by
-  intro P B σSq R ts εSq M0 S e hU_gauss P_U
+        (hU_gauss - ∫ _, gaussianNoiseEntropyBits (Matrix.reindex e e S) ∂P_U) / 2) ∧
+      (hU_gauss - ∫ _, gaussianNoiseEntropyBits (Matrix.reindex e e S) ∂P_U) / 2 = 2 := by
+  intro P B σSq R ts εSq M0 S e P_U hU_gauss
+  have hPU_ent : (InformationTheory.multivariateDiffEntropy P_U).toReal / Real.log 2 =
+      hU_gauss := by
+    have hiso := multivariateDiffEntropy_isotropicGaussian (ι := Fin 2) (D := 1) one_pos
+    change (InformationTheory.multivariateDiffEntropy P_U).toReal / Real.log 2 = hU_gauss
+    rw [show P_U = ProbabilityTheory.multivariateGaussian (0 : EuclideanSpace ℝ (Fin 2 ⊕ Fin 2))
+        (((1 : ℝ) / 2 : ℝ) • 1) from rfl, hiso, EReal.toReal_coe]
+    simp only [Fintype.card_fin, Nat.cast_ofNat, one_mul, hU_gauss, Real.logb]
+    ring
   obtain ⟨hts_pos, hR_pos, _, _, _, hdiff⟩ :=
     canonical_scaling_satisfies (β₂ := 1) (γ := 1) (P := P) (B := B)
       one_pos one_pos (by norm_num [P]) (by norm_num [B])
@@ -302,7 +312,8 @@ theorem erratum_gaussianLowerBound_half :
     rw [h1]
     norm_num [P, B, σSq]
   have hS_eq : S = (εSq : ℂ) • M0 := by
-    dsimp only [S, totalCov_def]
+    dsimp only [S]
+    rw [totalCov_def]
     simp
   have hlog_four : Real.logb 2 (4 : ℝ) = 2 := by
     rw [show (4 : ℝ) = (2 : ℝ) ^ (2 : ℕ) by norm_num, Real.logb_pow]
@@ -325,24 +336,25 @@ theorem erratum_gaussianLowerBound_half :
     (ae_of_all _ fun _ _ ↦ Matrix.PosDef.one)
     (fun _ ↦ by simp only [Pi.zero_apply]; exact integrable_const (μ := P_U) _)
     (by simp only [Pi.zero_apply]; exact integrable_const (μ := P_U) _)
-  have hglb_eq : (hU_gauss - ∫ _ : Unit, gaussianNoiseEntropyBits
+  have hglb_eq : (hU_gauss - ∫ _, gaussianNoiseEntropyBits
       (Matrix.reindex e e S) ∂P_U) / 2 = 2 := by
-    rw [integral_dirac]
+    rw [integral_const, probReal_univ, one_smul]
     have hs := solSpectralEfficiency_eq_of_equiv e S
     have hcard : Fintype.card (Fin 2) = 2 := Fintype.card_fin 2
     rw [hcard] at hs
     push_cast at hs
     dsimp only [hU_gauss]
     rw [← hs, hSE_eq]
-  have hM_avg :
-      ((1 : ℕ) : ℝ)⁻¹ • ∑ k : Fin 1, ∫ ω : Unit,
-        ampCov M0 (((0 : Unit → Fin 1 → ℝ) ω k : ℂ) • (0 : Unit → _) ω +
-          (0 : Unit → _) ω) ∂P_U = M0 := by
+  have hM_avg : ((1 : ℕ) : ℝ)⁻¹ • ∑ k : Fin 1,
+      ∫ ω : EuclideanSpace ℝ (Fin 2 ⊕ Fin 2),
+        ampCov M0 (((0 : EuclideanSpace ℝ (Fin 2 ⊕ Fin 2) → Fin 1 → ℝ) ω k : ℂ) •
+          (0 : EuclideanSpace ℝ (Fin 2 ⊕ Fin 2) → Matrix (ιMu 1) (ιLam 1) ℂ) ω +
+          (0 : EuclideanSpace ℝ (Fin 2 ⊕ Fin 2) → Matrix (ιMu 1) (ιLam 1) ℂ) ω) ∂P_U = M0 := by
     simp [P_U]
   have hglb' : Real.logb 2 (P / ((1 : ℕ) * B * σSq)) - (2 * 2 : ℝ)⁻¹ * Real.logb 2 (1 : ℝ) ≤
-      (hU_gauss - ∫ _ : Unit, gaussianNoiseEntropyBits (Matrix.reindex e e S) ∂P_U) / 2 := by
+      (hU_gauss - ∫ _, gaussianNoiseEntropyBits (Matrix.reindex e e S) ∂P_U) / 2 := by
     simpa [S, εSq, R, ts, hU_gauss, hM_avg, M0] using hglb
-  exact ⟨hSE_eq, hRHS_eq, hne, hglb', hglb_eq⟩
+  exact ⟨hPU_ent, hSE_eq, hRHS_eq, hne, hglb', hglb_eq⟩
 
 /-! ### 4. Line 678 and Eq. (56) (lines 680–682): Missing Factor `2` in `K L_s` -/
 

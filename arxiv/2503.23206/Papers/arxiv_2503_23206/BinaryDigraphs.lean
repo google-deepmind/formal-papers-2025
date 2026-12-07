@@ -122,7 +122,7 @@ Strategies* (`arXiv:2503.23206v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -148,7 +148,7 @@ instance instNeZeroBinarySigArity (u : binarySig.Symbol) : NeZero (binarySig.ari
 $\mathrm{EuclideanSpace}\,\mathbb{C}\,(\mathrm{Fin}\,d)$) is a complex frame if $M M^*$ is diagonal
 of trace $1$, i.e., distinct rows are mutually orthogonal and the squared norms of the rows sum to
 $1$. -/
-def IsComplexFrame (d n : ℕ) (M : Fin n → EuclideanSpace ℂ (Fin d)) : Prop :=
+@[expose] def IsComplexFrame (d n : ℕ) (M : Fin n → EuclideanSpace ℂ (Fin d)) : Prop :=
   (∀ i j : Fin n, i ≠ j → inner ℂ (M i) (M j) = 0) ∧ ∑ i : Fin n, ‖M i‖ ^ 2 = 1
 
 lemma isComplexFrame_def (d n : ℕ) (M : Fin n → EuclideanSpace ℂ (Fin d)) :
@@ -164,7 +164,7 @@ lemma isComplexFrame_iff (d n : ℕ) (M : Fin n → EuclideanSpace ℂ (Fin d)) 
 $\mathrm{EuclideanSpace}\,\mathbb{R}\,(\mathrm{Fin}\,d)$) is a real frame if $M M^{\mathsf{T}}$ is
 diagonal of trace $1$, i.e., distinct rows are mutually orthogonal and the squared norms of the rows
 sum to $1$. -/
-def IsRealFrame (d n : ℕ) (M : Fin n → EuclideanSpace ℝ (Fin d)) : Prop :=
+@[expose] def IsRealFrame (d n : ℕ) (M : Fin n → EuclideanSpace ℝ (Fin d)) : Prop :=
   (∀ i j : Fin n, i ≠ j → inner ℝ (M i) (M j) = 0) ∧ ∑ i : Fin n, ‖M i‖ ^ 2 = 1
 
 lemma isRealFrame_def (d n : ℕ) (M : Fin n → EuclideanSpace ℝ (Fin d)) :
@@ -182,7 +182,7 @@ abbrev OffDiag (n : ℕ) : Type := {p : Fin n × Fin n // p.1 ≠ p.2}
 
 /-- An $(n^2 - n) \times d$ complex matrix indexed by `OffDiag n` is an off-diagonal complex frame
 if distinct rows are mutually orthogonal and the squared norms of the rows sum to $1$. -/
-def IsOffDiagComplexFrame (d n : ℕ) (N : OffDiag n → EuclideanSpace ℂ (Fin d)) : Prop :=
+@[expose] def IsOffDiagComplexFrame (d n : ℕ) (N : OffDiag n → EuclideanSpace ℂ (Fin d)) : Prop :=
   (∀ p q : OffDiag n, p ≠ q → inner ℂ (N p) (N q) = 0) ∧ ∑ p : OffDiag n, ‖N p‖ ^ 2 = 1
 
 lemma isOffDiagComplexFrame_def (d n : ℕ) (N : OffDiag n → EuclideanSpace ℂ (Fin d)) :
@@ -198,7 +198,7 @@ lemma isOffDiagComplexFrame_iff (d n : ℕ) (N : OffDiag n → EuclideanSpace �
 
 /-- An $(n^2 - n) \times d$ real matrix indexed by `OffDiag n` is an off-diagonal real frame if
 distinct rows are mutually orthogonal and the squared norms of the rows sum to $1$. -/
-def IsOffDiagRealFrame (d n : ℕ) (N : OffDiag n → EuclideanSpace ℝ (Fin d)) : Prop :=
+@[expose] def IsOffDiagRealFrame (d n : ℕ) (N : OffDiag n → EuclideanSpace ℝ (Fin d)) : Prop :=
   (∀ p q : OffDiag n, p ≠ q → inner ℝ (N p) (N q) = 0) ∧ ∑ p : OffDiag n, ‖N p‖ ^ 2 = 1
 
 lemma isOffDiagRealFrame_def (d n : ℕ) (N : OffDiag n → EuclideanSpace ℝ (Fin d)) :
@@ -216,7 +216,7 @@ lemma isOffDiagRealFrame_iff (d n : ℕ) (N : OffDiag n → EuclideanSpace ℝ (
 complex frames, with an edge $(M, M')$ if and only if there exists an $(n^2 - n) \times d$
 off-diagonal complex frame $N$ such that $M_i = \sum_{j \neq i} N_{(i, j)}$ and
 $M'_i = \sum_{j \neq i} N_{(j, i)}$ for all $i \in [n]$. -/
-def sMinionComplex (d n : ℕ) : RelStructure binarySig where
+@[expose] def sMinionComplex (d n : ℕ) : RelStructure binarySig where
   Carrier := {M : Fin n → EuclideanSpace ℂ (Fin d) // IsComplexFrame d n M}
   rel _ := {x : Fin 2 → {M : Fin n → EuclideanSpace ℂ (Fin d) // IsComplexFrame d n M} |
     ∃ N : OffDiag n → EuclideanSpace ℂ (Fin d), IsOffDiagComplexFrame d n N ∧
@@ -244,7 +244,7 @@ lemma mem_sMinionComplex_rel_iff (d n : ℕ) (u : binarySig.Symbol)
 frames, with an edge $(M, M')$ if and only if there exists an $(n^2 - n) \times d$ off-diagonal
 real frame $N$ such that $M_i = \sum_{j \neq i} N_{(i, j)}$ and
 $M'_i = \sum_{j \neq i} N_{(j, i)}$ for all $i \in [n]$. -/
-def sMinionReal (d n : ℕ) : RelStructure binarySig where
+@[expose] def sMinionReal (d n : ℕ) : RelStructure binarySig where
   Carrier := {M : Fin n → EuclideanSpace ℝ (Fin d) // IsRealFrame d n M}
   rel _ := {x : Fin 2 → {M : Fin n → EuclideanSpace ℝ (Fin d) // IsRealFrame d n M} |
     ∃ N : OffDiag n → EuclideanSpace ℝ (Fin d), IsOffDiagRealFrame d n N ∧
@@ -680,7 +680,7 @@ theorem prop_QKn_to_Km :
 
 /-- A digraph $\mathbf{Y}$ (`RelStructure binarySig`) is loopless if no constant $2$-tuple
 $(y, y)$ belongs to its binary relation. -/
-def IsLooplessDigraph (Y : RelStructure binarySig) : Prop :=
+@[expose] def IsLooplessDigraph (Y : RelStructure binarySig) : Prop :=
   ∀ (u : binarySig.Symbol) (y : Y.Carrier), (fun _ => y) ∉ Y.rel u
 
 lemma isLooplessDigraph_def (Y : RelStructure binarySig) :
@@ -746,7 +746,7 @@ theorem homomorphic_completeGraph_of_isLooplessDigraph {Y : RelStructure binaryS
 
 /-- The digraph chromatic number $\chi(\mathbf{Y})$ of a digraph $\mathbf{Y}$, defined as in
 Section 4.1 as the minimum integer $n \ge 2$ such that $\mathbf{Y} \to \mathbf{K}_n$. -/
-def digraphChromaticNumber (Y : RelStructure binarySig) : ℕ :=
+@[expose] def digraphChromaticNumber (Y : RelStructure binarySig) : ℕ :=
   sInf {n : ℕ | 2 ≤ n ∧ Homomorphic Y (completeGraph n)}
 
 lemma digraphChromaticNumber_def (Y : RelStructure binarySig) :
@@ -894,7 +894,7 @@ theorem two_pow_le_succ_mul_centralBinom (k : ℕ) :
 
 /-- Explicit message length $k(m) = \lceil \log_2 m \rceil + 2 \lceil \log_2 (\lceil \log_2 m
 \rceil + 2) \rceil + 2$ ensuring $m \le \binom{k(m)}{\lfloor k(m) / 2 \rfloor}$. -/
-def aliceDigraphMessages (m : ℕ) : ℕ :=
+@[expose] def aliceDigraphMessages (m : ℕ) : ℕ :=
   Nat.clog 2 m + 2 * Nat.clog 2 (Nat.clog 2 m + 2) + 2
 
 lemma aliceDigraphMessages_def (m : ℕ) :
@@ -1317,7 +1317,7 @@ theorem thm_main_digraphs {ε : ℝ} (hε : 0 < ε) :
 /-- The classical chromatic number $\chi(\mathbf{X})$ of a binary structure (graph/digraph)
 $\mathbf{X}$, defined as the minimum $n \in \mathbb{N}$ such that
 $\mathbf{X} \to \mathbf{K}_n$. -/
-def graphChromaticNumber (X : RelStructure binarySig) : ℕ :=
+@[expose] def graphChromaticNumber (X : RelStructure binarySig) : ℕ :=
   sInf {n : ℕ | Homomorphic X (completeGraph n)}
 
 lemma graphChromaticNumber_def (X : RelStructure binarySig) :
@@ -1326,7 +1326,7 @@ lemma graphChromaticNumber_def (X : RelStructure binarySig) :
 /-- The quantum chromatic number $\chi_d(\mathbf{X})$ of a binary structure (graph/digraph)
 $\mathbf{X}$ in Hilbert-space dimension $d \in \mathbb{N}$, defined as the minimum
 $n \in \mathbb{N}$ such that $\mathbf{X} \to \mathbf{K}_n^{\mathbb{C}^d}$. -/
-def quantumChromaticNumber (d : ℕ) (X : RelStructure binarySig) : ℕ :=
+@[expose] def quantumChromaticNumber (d : ℕ) (X : RelStructure binarySig) : ℕ :=
   sInf {n : ℕ | Homomorphic X (quantumStructure (EuclideanSpace ℂ (Fin d)) (completeGraph n))}
 
 lemma quantumChromaticNumber_def (d : ℕ) (X : RelStructure binarySig) :

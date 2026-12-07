@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sihong Shao, Chuan Yang, Xinyang Ye,
    "Conductance Estimation in Digraphs: Submodular Transformation, Lovász Extension, and
-   Dinkelbach Iteration", arXiv:2506.23131v2, https://arxiv.org/abs/2506.23131v2, DOI:
+   Dinkelbach Iteration", arXiv:2506.23131v1, https://arxiv.org/abs/2506.23131v1, DOI:
    https://doi.org/10.1137/25m1772393. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ unconditional `1`-flip `localMinSet` optimality when a single-coordinate flip re
 net degree imbalance `J_0`, three sharp repaired `1`-flip local-optimality theorems, and finite-step
 termination of the `p = ⊤` boundary-detected DSI iteration in Sihong Shao, Chuan Yang, and Xinyang
 Ye, *Conductance Estimation in Digraphs: Submodular Transformation, Lovász Extension, and
-Dinkelbach Iteration* (`arXiv:2506.23131v2`, `article.tex`,
+Dinkelbach Iteration* (`arXiv:2506.23131v1`, `article.tex`,
 Section 3.2, lines 953–1033), developed in `namespace Papers.arxiv_2506_23131` over
 `Papers.arxiv_2506_23131.FlipDifferences` and `Papers.arxiv_2506_23131.SubgradientSelection`.
 
@@ -57,7 +57,7 @@ Section 3.2, lines 953–1033), developed in `namespace Papers.arxiv_2506_23131`
 ## Formalization Notes
 
 - `article.tex`, Section 3.2, Theorem 3.5
-  (`\label{them:local convergence}`, lines 967–1033, `arXiv:2506.23131v2`): states every stationary
+  (`\label{them:local convergence}`, lines 967–1033, `arXiv:2506.23131v1`): states every stationary
   limit `x^*` of the DSI algorithm belongs to `C_r` (`localMinSet W`). In lines 1007–1011 and
   1022–1025, choosing `l_i ∈ (∂J(x))_i` with `2 x_i l_i = J(x) - J(R_i x)` requires
   `0 ≤ J_0(x) J_0(R_i x)`: when `J_0(x)` and `J_0(R_i x)` have opposite strict signs

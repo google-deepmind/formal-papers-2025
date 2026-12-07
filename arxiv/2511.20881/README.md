@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2511.20881v1`: Kernel Words and Gap Sequences of Generalized Period-Doubling Sequences
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, `module` system) of K. Ernest Bognini and Hamdi Ammar,
 *A new factorization of the generalized period-doubling sequences through kernel words and gaps
 sequences* (`arXiv:2511.20881v1`).

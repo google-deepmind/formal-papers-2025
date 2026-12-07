@@ -23,12 +23,12 @@ This module formalizes the first part of Section 3.3 of Mahadi Ddamulira, *"Trib
 numbers that are palindromic concatenations of two distinct repdigits"* (`arXiv:2509.05984`):
 
 1. **Step 1 reduction (`ℓ ≤ 56`)**: from `step1_linearForm_bound` and
-   `Real.abs_lt_two_mul_of_abs_exp_sub_one_lt`, we derive Eq. `\eqref{kala}`, apply
+   `Real.abs_lt_two_mul_of_abs_exp_sub_one_lt`, we derive Eq. (18), apply
    Dujella--Pethő reduction (`dujellaPetho_rpow_lt_log_div`) at the 98th convergent
    `p₉₈ / q₉₈` of `κ` for `1 ≤ d₁ ≤ 8` and Legendre's criterion (`legendre_lower_bound_of_lt_den`)
    with `a(M) = 44` for `d₁ = 9`, establishing `ℓ ≤ 56` for every solution with `n > 500`.
 2. **Step 2 linear-form inequality and the `(d₁, d₂, ℓ) = (1, 0, 1)` LLL case**: we derive
-   Eq. `\eqref{kala2}`, exhibit an explicit LLL-reduced `ℤ`-basis `(lllV1, lllV2)` of the
+   Eq. (20), exhibit an explicit LLL-reduced `ℤ`-basis `(lllV1, lllV2)` of the
    two-dimensional lattice `lllApproxLattice (10¹¹⁰) (Real.log 10) (Real.log α)`, instantiate the
    upstream `InnerProductSpace.IsLLLReducedBasis` and `ZLattice.IsLovaszReduced` predicates
    (`isLLLReducedBasis_tribonacciLLL`, `isLovaszReduced_tribonacciLLL`), and apply Cohen's
@@ -40,14 +40,14 @@ numbers that are palindromic concatenations of two distinct repdigits"* (`arXiv:
 * `Papers.arxiv_2509_05984.distInt_ge_of_shift_enclosure`: nearest-integer distance lower bound
   from a shifted fixed-point interval enclosure.
 * `Papers.arxiv_2509_05984.dujellaPethoEps`, `Papers.arxiv_2509_05984.dujellaPetho_rpow_lt_log_div`:
-  Dujella--Pethő reduction lemma (Lemma `\label{DP}`, Lemma 5a of Dujella--Pethő 1998).
-* `Papers.arxiv_2509_05984.step1_reduction_ineq`: Step 1 linear-form inequality `\eqref{kala}`.
+  Dujella--Pethő reduction lemma (Lemma 2, Lemma 5a of Dujella--Pethő 1998).
+* `Papers.arxiv_2509_05984.step1_reduction_ineq`: Step 1 linear-form inequality Eq. (18).
 * `Papers.arxiv_2509_05984.step1_bound_ell_of_ne_nine`: Dujella--Pethő bound `ℓ ≤ 56` for
   `1 ≤ d₁ ≤ 8`.
 * `Papers.arxiv_2509_05984.step1_bound_ell_of_eq_nine`: Legendre bound `ℓ ≤ 54` for `d₁ = 9`.
 * `Papers.arxiv_2509_05984.bound_ell_le_56`: combined Step 1 bound `ℓ ≤ 56` for all `n > 500`.
 * `Papers.arxiv_2509_05984.step2_reduction_ineq_unscaled`,
-  `Papers.arxiv_2509_05984.step2_reduction_ineq`: Step 2 linear-form inequalities `\eqref{kala2}`.
+  `Papers.arxiv_2509_05984.step2_reduction_ineq`: Step 2 linear-form inequalities Eq. (20).
 * `Papers.arxiv_2509_05984.lllV1`, `Papers.arxiv_2509_05984.lllV2`,
   `Papers.arxiv_2509_05984.isLLLReducedBasis2D_tribonacciLLL`,
   `Papers.arxiv_2509_05984.isLLLReducedBasis_tribonacciLLL`,
@@ -66,7 +66,7 @@ numbers that are palindromic concatenations of two distinct repdigits"* (`arXiv:
 
 ## Formalization Notes
 
-* In Section 3.3 (`lines 627, 631`), dividing `\eqref{kala2}` by `log α` places `/ log α` inside
+* In Section 3.3 (`lines 627, 631`), dividing Eq. (20) by `log α` places `/ log α` inside
   the outer logarithm rather than outside; `step2_reduction_ineq` uses the correct quotient
   `Real.log (den₂ / 9) / Real.log α`.
 * In Section 3.3 (`lines 654–661`), at `C = 10¹¹⁰` any `ℤ`-basis satisfies `d_Λ² ≤ |⌊10¹¹⁰ log α⌉|
@@ -111,7 +111,7 @@ noncomputable def dujellaPethoEps (M : ℕ) (τ μ : ℝ) (q : ℕ) : ℝ :=
 theorem dujellaPethoEps_def (M : ℕ) (τ μ : ℝ) (q : ℕ) :
     dujellaPethoEps M τ μ q = Real.distInt (μ * q) - (M : ℝ) * Real.distInt (τ * q) := by rfl
 
-/-- **Lemma `\label{DP}` (Dujella--Pethő 1998, Lemma 5a)**: if `q > 0`, `B > 1`,
+/-- **Lemma 2 (Dujella--Pethő 1998, Lemma 5a)**: if `q > 0`, `B > 1`,
 `ε := dujellaPethoEps M τ μ q > 0`, `|m| ≤ M`, and `|m τ - n + μ| < A * B ^ (-κ)`, then
 `κ < log (A * q / ε) / log B`. -/
 theorem dujellaPetho_rpow_lt_log_div {M q : ℕ} (hq : 0 < q)
@@ -159,7 +159,7 @@ theorem dujellaPetho_rpow_lt_log_div {M q : ℕ} (hq : 0 < q)
 
 /-! ### 2. Step 1 Bound Reduction (`ℓ ≤ 56`) -/
 
-/-- **Section 3.3, Eq. `\eqref{kala}`**: for any solution with `n > 500` and `ℓ ≥ 2`,
+/-- **Section 3.3, Eq. (18)**: for any solution with `n > 500` and `ℓ ≥ 2`,
 `|(2ℓ + m) κ - n + log(d₁ / 9) / log α| < (56 / log α) * 10^(-ℓ)`. -/
 theorem step1_reduction_ineq {n d₁ d₂ ℓ m : ℕ} (hn : 500 < n)
     (hd₁9 : d₁ ≤ 9) (hd₂9 : d₂ ≤ 9) (hd₁ : 1 ≤ d₁) (hℓ2 : 2 ≤ ℓ) (hm : 1 ≤ m)
@@ -444,7 +444,7 @@ theorem bound_ell_le_56 {n d₁ d₂ ℓ m : ℕ} (hn : 500 < n)
 
 /-! ### 3. Step 2 Linear-Form Inequality and LLL Case `(d₁, d₂, ℓ) = (1, 0, 1)` -/
 
-/-- **Section 3.3, Eq. `\eqref{kala2}` (unscaled)**: for any solution with `n > 500` and `m ≥ 2`,
+/-- **Section 3.3, Eq. (20) (unscaled)**: for any solution with `n > 500` and `m ≥ 2`,
 `|(ℓ + m) log 10 - n log α + log((d₁ 10^ℓ - (d₁ - d₂)) / 9)| < 38 / 10^m`. -/
 theorem step2_reduction_ineq_unscaled {n d₁ d₂ ℓ m : ℕ} (hn : 500 < n)
     (hd₁9 : d₁ ≤ 9) (hd₂9 : d₂ ≤ 9) (hd₁ : 1 ≤ d₁) (hℓ : 1 ≤ ℓ) (hm2 : 2 ≤ m)
@@ -484,7 +484,7 @@ theorem step2_reduction_ineq_unscaled {n d₁ d₂ ℓ m : ℕ} (hn : 500 < n)
   have h2 : 2 * (19 / (10 : ℝ) ^ m) = 38 / (10 : ℝ) ^ m := by ring
   linarith
 
-/-- **Section 3.3, Eq. `\eqref{kala2}` (divided by `log α`)**: for any solution with `n > 500`
+/-- **Section 3.3, Eq. (20) (divided by `log α`)**: for any solution with `n > 500`
 and `m ≥ 2`, `|(ℓ + m) κ - n + log((d₁ 10^ℓ - (d₁ - d₂)) / 9) / log α| <
 (38 / log α) * 10^(-m)`. -/
 theorem step2_reduction_ineq {n d₁ d₂ ℓ m : ℕ} (hn : 500 < n)

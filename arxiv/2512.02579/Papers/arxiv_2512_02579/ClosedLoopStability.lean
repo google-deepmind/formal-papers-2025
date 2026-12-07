@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2512_02579.LegendreProjection
 public import Papers.arxiv_2512_02579.ProblemAndDiscretization
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.Topology.MetricSpace.ProperSpace
 
@@ -64,20 +65,20 @@ Linear Matrix Inequality (LMI) witness.
 ## Source correspondence
 
 * Section IV:
-  * `\eqref{Eq:Kbar}` (equation (19)): `barK`, `barK_mulVec_etaVec`
-  * `\eqref{Eq:AA}` (equation (20)): `mathcalA`
-  * `\eqref{Eq:BB}` (equation (21)): `mathcalB1`, `mathcalB2`, `mathcalB`, `mathcalB_mulVec`
+  * Equation (19): `barK`, `barK_mulVec_etaVec`
+  * Equation (20): `mathcalA`
+  * Equation (21): `mathcalB1`, `mathcalB2`, `mathcalB`, `mathcalB_mulVec`
   * Equation (25): `barQ`, `barQ_isSymm`, `dotProduct_barQ_etaVec`
-  * `\eqref{Eq:Psi}` (equation (26)): `matrixPsi`, `matrixPsi_isSymm`
-  * `\eqref{Eq:Lambda}` (equation (27)): `matrixLambda`, `matrixLambda_isSymm`
+  * Equation (26): `matrixPsi`, `matrixPsi_isSymm`
+  * Equation (27): `matrixLambda`, `matrixLambda_isSymm`
   * Equation (28) and main theorem: `closedLoop_lyapunov_deriv_nonpos`,
     `closedLoop_lyapunov_antitone`, `closedLoop_asymptotic_stability`
-  * `\eqref{Eq:Closed-Loop}` (equation (29)): `IsClosedLoopCascadeSol`,
+  * Equation (29): `IsClosedLoopCascadeSol`,
     `isClosedLoopCascadeSol_of_shift`
-  * `\eqref{Eq:Lyap}` (equation (37)): `lyapunovFunctional`
-  * Equation (38): `etaVec`
-  * Equation (39): `hasDerivAt_etaVec`
-  * Equations (40)–(44): `lambdaVec`, `integral_weighted_transport_deriv`,
+  * Equation (36): `lyapunovFunctional`
+  * Equation (37): `etaVec`
+  * Equation (38): `hasDerivAt_etaVec`
+  * Equation (39) and Section IV proof equations: `lambdaVec`, `integral_weighted_transport_deriv`,
     `hasDerivAt_lyapunovFunctional`, `deriv_lyapunovFunctional_le_lambda`
 
 ## Formalization Notes
@@ -85,7 +86,7 @@ Linear Matrix Inequality (LMI) witness.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_02579
 
@@ -104,7 +105,7 @@ theorem card_augIdx (n N l : ℕ) : Fintype.card (AugIdx n N l) = n + N + l := b
   simp [AugIdx]
 
 /-- Canonical equivalence between `AugIdx n N l` and `Fin (n + N + l)`. -/
-def augIdxEquiv (n N l : ℕ) : AugIdx n N l ≃ Fin (n + N + l) :=
+@[expose] def augIdxEquiv (n N l : ℕ) : AugIdx n N l ≃ Fin (n + N + l) :=
   (Equiv.sumCongr finSumFinEquiv (Equiv.refl (Fin l))).trans finSumFinEquiv
 
 /-- Index type $\mathrm{AugIdx}\,n\,N\,l \oplus \mathrm{Fin}\,1$ for the $(n + N + l + 1) \times
@@ -117,13 +118,13 @@ theorem card_lambdaIdx (n N l : ℕ) : Fintype.card (LambdaIdx n N l) = n + N + 
   simp [LambdaIdx]
 
 /-- Canonical equivalence between `LambdaIdx n N l` and `Fin (n + N + l + 1)`. -/
-def lambdaIdxEquiv (n N l : ℕ) : LambdaIdx n N l ≃ Fin (n + N + l + 1) :=
+@[expose] def lambdaIdxEquiv (n N l : ℕ) : LambdaIdx n N l ≃ Fin (n + N + l + 1) :=
   (Equiv.sumCongr (augIdxEquiv n N l) (Equiv.refl (Fin 1))).trans finSumFinEquiv
 
 /-- Augmented feedback gain row matrix
 $$\bar{K} = \begin{bmatrix} K_2 & K_1 & 0_{1 \times l} \end{bmatrix} \in
   \mathbb{R}^{1 \times (n + N + l)}.$$ -/
-noncomputable def barK {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def barK {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Matrix (Fin n) (Fin 1) ℝ) (K : Matrix (Fin 1) (Fin n) ℝ)
     (D : ℝ) (N l : ℕ) : Matrix (Fin 1) (AugIdx n N l) ℝ :=
   Matrix.of fun r idx ↦
@@ -156,7 +157,7 @@ $$\mathcal{A} = \begin{bmatrix}
   \tilde{B}_d & \tilde{A}_d & 0_{N \times l} \\
   0_{l \times n} & 0_{l \times N} & -\frac{1}{D} M
 \end{bmatrix} \in \mathbb{R}^{(n + N + l) \times (n + N + l)}.$$ -/
-noncomputable def mathcalA {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def mathcalA {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Matrix (Fin n) (Fin 1) ℝ) (K : Matrix (Fin 1) (Fin n) ℝ)
     (D : ℝ) (N l : ℕ) : Matrix (AugIdx n N l) (AugIdx n N l) ℝ :=
   Matrix.fromBlocks
@@ -166,7 +167,7 @@ noncomputable def mathcalA {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
 /-- Inlet boundary input column matrix
 $$\mathcal{B}_1 = \begin{bmatrix} 0_{n \times 1} \\ 0_{N \times 1} \\ L(D) \end{bmatrix} \in
   \mathbb{R}^{(n + N + l) \times 1}.$$ -/
-def mathcalB1 (n N l : ℕ) : Matrix (AugIdx n N l) (Fin 1) ℝ :=
+@[expose] def mathcalB1 (n N l : ℕ) : Matrix (AugIdx n N l) (Fin 1) ℝ :=
   Matrix.of fun idx c ↦
     match idx with
     | Sum.inl _ => 0
@@ -187,7 +188,7 @@ theorem mathcalB1_inr (n N l : ℕ) (k : Fin l) (c : Fin 1) :
 /-- Outlet boundary input column matrix
 $$\mathcal{B}_2 = \begin{bmatrix} B \\ 0_{N \times 1} \\ -L(0) \end{bmatrix} \in
   \mathbb{R}^{(n + N + l) \times 1}.$$ -/
-def mathcalB2 {n : ℕ} (B : Matrix (Fin n) (Fin 1) ℝ) (N l : ℕ) :
+@[expose] def mathcalB2 {n : ℕ} (B : Matrix (Fin n) (Fin 1) ℝ) (N l : ℕ) :
     Matrix (AugIdx n N l) (Fin 1) ℝ :=
   Matrix.of fun idx c ↦
     match idx with
@@ -219,7 +220,7 @@ theorem mathcalB2_inr {n : ℕ} (B : Matrix (Fin n) (Fin 1) ℝ) (N l : ℕ)
 /-- Combined boundary input matrix
 $$\mathcal{B} = \begin{bmatrix} \mathcal{B}_1 & \mathcal{B}_2 \end{bmatrix} \in
   \mathbb{R}^{(n + N + l) \times (1 + 1)}.$$ -/
-def mathcalB {n : ℕ} (B : Matrix (Fin n) (Fin 1) ℝ) (N l : ℕ) :
+@[expose] def mathcalB {n : ℕ} (B : Matrix (Fin n) (Fin 1) ℝ) (N l : ℕ) :
     Matrix (AugIdx n N l) (Fin 1 ⊕ Fin 1) ℝ :=
   Matrix.of fun idx c ↦
     match c with
@@ -240,7 +241,7 @@ $$\bar{Q} = \begin{bmatrix}
   0_{N \times n} & 0_{N \times N} & 0_{N \times l} \\
   0_{l \times n} & 0_{l \times N} & Q
 \end{bmatrix} \in \mathbb{R}^{(n + N + l) \times (n + N + l)}.$$ -/
-def barQ (n N l : ℕ) : Matrix (AugIdx n N l) (AugIdx n N l) ℝ :=
+@[expose] def barQ (n N l : ℕ) : Matrix (AugIdx n N l) (AugIdx n N l) ℝ :=
   Matrix.fromBlocks 0 0 0 (matrixQ l)
 
 /-- The augmented Legendre weight matrix $\bar{Q}$ is symmetric. -/
@@ -251,7 +252,7 @@ theorem barQ_isSymm (n N l : ℕ) : (barQ n N l).IsSymm := by
 /-- The top-left $(n + N + l) \times (n + N + l)$ LMI block matrix
 $$\Psi = \mathcal{A}^\top P + P \mathcal{A} + \alpha(1 + D)\bar{K}^\top \bar{K}
   - \frac{\alpha}{D}\bar{Q} + P \mathcal{B}_1 \bar{K} + \bar{K}^\top \mathcal{B}_1^\top P.$$ -/
-noncomputable def matrixPsi {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def matrixPsi {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Matrix (Fin n) (Fin 1) ℝ) (K : Matrix (Fin 1) (Fin n) ℝ)
     (D : ℝ) (N l : ℕ) (P : Matrix (AugIdx n N l) (AugIdx n N l) ℝ) (α : ℝ) :
     Matrix (AugIdx n N l) (AugIdx n N l) ℝ :=
@@ -266,7 +267,7 @@ $$\Lambda = \begin{bmatrix}
   \Psi & P \mathcal{B}_2 \\
   \mathcal{B}_2^\top P & -\alpha
 \end{bmatrix}.$$ -/
-noncomputable def matrixLambda {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def matrixLambda {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Matrix (Fin n) (Fin 1) ℝ) (K : Matrix (Fin 1) (Fin n) ℝ)
     (D : ℝ) (N l : ℕ) (P : Matrix (AugIdx n N l) (AugIdx n N l) ℝ) (α : ℝ) :
     Matrix (LambdaIdx n N l) (LambdaIdx n N l) ℝ :=
@@ -344,10 +345,10 @@ theorem isClosedLoopCascadeSol_def {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
       (∀ t ≥ 0, ∀ k : ℕ, HasDerivAt (fun s ↦ legendreProj D u k s)
         (∫ ζ in (0 : ℝ)..D, shiftedLegendreOn D k ζ * deriv (fun y ↦ u y t) ζ) t) ∧
       (∀ t ≥ 0, HasDerivAt (fun s ↦ ∫ ζ in (0 : ℝ)..D, (1 + ζ) * (u ζ s) ^ 2)
-        (∫ ζ in (0 : ℝ)..D, (1 + ζ) * (2 * u ζ t * deriv (fun y ↦ u y t) ζ)) t)) :=
-  rfl
+        (∫ ζ in (0 : ℝ)..D, (1 + ζ) * (2 * u ζ t * deriv (fun y ↦ u y t) ζ)) t)) := by
+  unfold IsClosedLoopCascadeSol; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isClosedLoopCascadeSol_iff {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Matrix (Fin n) (Fin 1) ℝ) (K : Matrix (Fin 1) (Fin n) ℝ)
     (D : ℝ) (N : ℕ) (X : ℝ → Fin n → ℝ) (ud : ℝ → Fin N → ℝ) (u : ℝ → ℝ → ℝ) :
@@ -363,8 +364,8 @@ theorem isClosedLoopCascadeSol_iff {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
       (∀ t ≥ 0, ∀ k : ℕ, HasDerivAt (fun s ↦ legendreProj D u k s)
         (∫ ζ in (0 : ℝ)..D, shiftedLegendreOn D k ζ * deriv (fun y ↦ u y t) ζ) t) ∧
       (∀ t ≥ 0, HasDerivAt (fun s ↦ ∫ ζ in (0 : ℝ)..D, (1 + ζ) * (u ζ s) ^ 2)
-        (∫ ζ in (0 : ℝ)..D, (1 + ζ) * (2 * u ζ t * deriv (fun y ↦ u y t) ζ)) t) :=
-  Iff.rfl
+        (∫ ζ in (0 : ℝ)..D, (1 + ζ) * (2 * u ζ t * deriv (fun y ↦ u y t) ζ)) t) := by
+  rw [isClosedLoopCascadeSol_def]
 
 /-- Differentiation under the interval integral for a spatial weight $P(\zeta)$ multiplied by a
 $C^1$ travelling wave $g(s + \zeta - D)$. -/
@@ -460,6 +461,7 @@ theorem isClosedLoopCascadeSol_of_shift {n : ℕ}
       refine intervalIntegral.integral_congr fun ζ _ ↦ ?_
       rw [(hSpatial ζ t).deriv]
     rw [hDerivEq]
+    simp_rw [legendreProj_def]
     exact hasDerivAt_integral_mul_shift D (shiftedLegendreOn D k) U (deriv U)
       (continuous_shiftedLegendreOn D k) (fun y ↦ (hDiff y).hasDerivAt) hContDeriv t
   · intro t _
@@ -481,7 +483,7 @@ theorem isClosedLoopCascadeSol_of_shift {n : ℕ}
 /-- Augmented state vector
 $$\eta(t) = \begin{bmatrix} X(t) \\ \hat{u}_d(t) \\ \Omega(t) \end{bmatrix} \in
   \mathbb{R}^{n + N + l}.$$ -/
-noncomputable def etaVec {n N : ℕ} (D : ℝ) (l : ℕ)
+@[expose] noncomputable def etaVec {n N : ℕ} (D : ℝ) (l : ℕ)
     (X : ℝ → Fin n → ℝ) (ud : ℝ → Fin N → ℝ) (u : ℝ → ℝ → ℝ) (t : ℝ) :
     AugIdx n N l → ℝ :=
   Sum.elim (Sum.elim (X t) (ud t)) (legendreProjVec D l u t)
@@ -592,7 +594,7 @@ theorem hasDerivAt_etaVec {n N : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
 
 /-- Legendre-projection Lyapunov functional
 $$V(t) = \eta(t)^\top P \eta(t) + \alpha \int_0^D (1 + \zeta) u(\zeta, t)^2\,d\zeta.$$ -/
-noncomputable def lyapunovFunctional {n N l : ℕ} (D : ℝ)
+@[expose] noncomputable def lyapunovFunctional {n N l : ℕ} (D : ℝ)
     (P : Matrix (AugIdx n N l) (AugIdx n N l) ℝ) (α : ℝ)
     (X : ℝ → Fin n → ℝ) (ud : ℝ → Fin N → ℝ) (u : ℝ → ℝ → ℝ) (t : ℝ) : ℝ :=
   dotProduct (etaVec D l X ud u t) (P *ᵥ etaVec D l X ud u t) +
@@ -600,7 +602,7 @@ noncomputable def lyapunovFunctional {n N l : ℕ} (D : ℝ)
 
 /-- Augmented boundary state vector $[\eta(t)^\top, u(0, t)]^\top \in \mathbb{R}^{n + N + l + 1}$
 appearing in the LMI quadratic form. -/
-noncomputable def lambdaVec {n N : ℕ} (D : ℝ) (l : ℕ)
+@[expose] noncomputable def lambdaVec {n N : ℕ} (D : ℝ) (l : ℕ)
     (X : ℝ → Fin n → ℝ) (ud : ℝ → Fin N → ℝ) (u : ℝ → ℝ → ℝ) (t : ℝ) :
     LambdaIdx n N l → ℝ :=
   Sum.elim (etaVec D l X ud u t) (fun _ ↦ u 0 t)
@@ -1222,16 +1224,16 @@ theorem closedLoop_asymptotic_stability {n N l : ℕ}
 /-! ### Section IV.D: Concrete Non-Degenerate Intended-Domain Witness for Theorem 1 -/
 
 /-- Concrete open-loop integrator plant matrix $A = [0] \in \mathbb{R}^{1 \times 1}$. -/
-def witnessA : Matrix (Fin 1) (Fin 1) ℝ :=
+@[expose] def witnessA : Matrix (Fin 1) (Fin 1) ℝ :=
   0
 
 /-- Concrete plant input matrix $B = [1] \in \mathbb{R}^{1 \times 1}$. -/
-def witnessB : Matrix (Fin 1) (Fin 1) ℝ :=
+@[expose] def witnessB : Matrix (Fin 1) (Fin 1) ℝ :=
   Matrix.of fun _ _ ↦ 1
 
 /-- Concrete stabilizing state-feedback gain $K = [-1/2] \in \mathbb{R}^{1 \times 1}$ such that
 $A + B K = [-1/2]$ is Hurwitz. -/
-noncomputable def witnessK : Matrix (Fin 1) (Fin 1) ℝ :=
+@[expose] noncomputable def witnessK : Matrix (Fin 1) (Fin 1) ℝ :=
   Matrix.of fun _ _ ↦ -1 / 2
 
 /-- Closed-form evaluation of `gainK2 witnessA witnessK 1`. -/
@@ -1350,7 +1352,7 @@ theorem tildeBd_witness :
 
 /-- Explicit $4 \times 4$ symmetric rational Lyapunov matrix $P$ for the $(n, N, l) = (1, 2, 1)$
 closed-loop LMI witness. -/
-noncomputable def witnessP : Matrix (AugIdx 1 2 1) (AugIdx 1 2 1) ℝ :=
+@[expose] noncomputable def witnessP : Matrix (AugIdx 1 2 1) (AugIdx 1 2 1) ℝ :=
   Matrix.of fun r c ↦
     match r, c with
     | Sum.inl (Sum.inl _), Sum.inl (Sum.inl _) => 18 / 10

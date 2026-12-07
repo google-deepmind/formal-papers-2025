@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Phanindra Tallapragada, "Flow primitives
    and infinitesimal generators of Perron-Frobenius and Koopman operators", arXiv:2511.07832
-   (v1), https://arxiv.org/abs/2511.07832. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2511.07832. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -34,7 +34,7 @@ import Mathlib.Tactic.FinCases
 
 This module formalizes under standard Lean axioms the planar benchmark vector fields and flow
 properties from the numerical examples of Phanindra Tallapragada, *"Flow primitives and
-infinitesimal generators of Perron-Frobenius and Koopman operators"* (`arXiv:2511.07832v1`):
+infinitesimal generators of Perron-Frobenius and Koopman operators"* (`arXiv:2511.07832v2`):
 
 1. **Regularized two-rotlet flow**: single and paired regularized rotlet fields `rotletField`,
    `twoRotletField`, and `paperTwoRotletField` on `EuclideanSpace ℝ (Fin 2)` with regularization
@@ -71,9 +71,9 @@ infinitesimal generators of Perron-Frobenius and Koopman operators"* (`arXiv:251
 ## Source correspondence
 
 * Section 4.1 (`\label{sec:rotlet}`), Eq. `\eqref{eq:rotlet}` (lines 519–533), and Fig. 1 of
-  `PFK_tallapragada_srep.tex` (`arXiv:2511.07832v1`).
+  `PFK_tallapragada_srep.tex` (`arXiv:2511.07832v2`).
 * Section 4.2 (`\label{sec:examples2}`), Eqs. `\eqref{eq:pendulum}`–`\eqref{eq:duffing}`
-  (lines 564–629), and Figs. 2–3 of `PFK_tallapragada_srep.tex` (`arXiv:2511.07832v1`).
+  (lines 564–629), and Figs. 2–3 of `PFK_tallapragada_srep.tex` (`arXiv:2511.07832v2`).
 -/
 
 @[expose] public section

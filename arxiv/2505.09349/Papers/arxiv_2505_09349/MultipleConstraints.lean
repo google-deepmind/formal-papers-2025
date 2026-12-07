@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Ilnura Usmanova and Kfir Yehuda Levy, "Safe Primal-Dual Optimization with a Single Smooth
-Constraint", arXiv:2505.09349, https://arxiv.org/abs/2505.09349. Original paper copyright
+Constraint", arXiv:2505.09349v1, https://arxiv.org/abs/2505.09349. Original paper copyright
 (c) 2025 Ilnura Usmanova and Kfir Yehuda Levy, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -78,9 +78,9 @@ via pointwise maximum aggregation `maxConstraint g x = sup_i g i x` and randomiz
 ## Source correspondence
 
 From `Ilnura Usmanova and Kfir Yehuda Levy, Safe Primal-Dual Optimization with a Single Smooth`
-`Constraint, arXiv:2505.09349`:
+`Constraint, arXiv:2505.09349v1`:
 
-* Section `\label{section:extension}` (Extension to Multiple Safety Constraints):
+* Section 6 (`main.tex:1424-1439`, Extension to Multiple Safety Constraints):
   `Papers.arxiv_2505_09349.maxConstraint`,
   `Papers.arxiv_2505_09349.smoothedMaxConstraint`,
   `Papers.arxiv_2505_09349.conservativeSmoothedConstraint`,
@@ -96,7 +96,7 @@ From `Ilnura Usmanova and Kfir Yehuda Levy, Safe Primal-Dual Optimization with a
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -113,6 +113,7 @@ variable {E ι : Type*} [Fintype ι] [Nonempty ι]
 
 /-- Pointwise maximum constraint `max_{i : ι} g i x` aggregating finitely many constraints into
 a single scalar constraint. -/
+@[expose]
 def maxConstraint (g : ι → E → ℝ) (x : E) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (fun i ↦ g i x)
 
@@ -245,6 +246,7 @@ variable {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Finite
 
 /-- Randomized ball smoothing of the pointwise maximum constraint `maxConstraint g` at smoothing
 radius `ν`. -/
+@[expose]
 def smoothedMaxConstraint (ν : ℝ) (g : ι → E → ℝ) (x : E) : ℝ :=
   NonsmoothOptimization.ballSmoothedFun ν (maxConstraint g) x
 
@@ -266,6 +268,7 @@ theorem smoothedMaxConstraint_zero_radius (g : ι → E → ℝ) (x : E) :
 
 /-- Conservatively shifted smoothed constraint `smoothedMaxConstraint ν g x + L_g * ν`, ensuring
 that nonpositivity implies simultaneous feasibility of all original constraints `g i`. -/
+@[expose]
 def conservativeSmoothedConstraint (ν : ℝ) (L_g : ℝ≥0) (g : ι → E → ℝ) (x : E) : ℝ :=
   smoothedMaxConstraint ν g x + (L_g : ℝ) * ν
 

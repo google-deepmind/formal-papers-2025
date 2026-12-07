@@ -22,7 +22,7 @@ public import Papers.arxiv_2506_21460.ParameterSelection
 This module formalizes, under standard Lean axioms, master-bound tuning parameter selection from
 Section 4.2 and finite-grid NRSFM nuclear-norm radius
 selection from Section 4.1 of Martin J. Wainwright, *"Wild refitting for black
-box prediction"* (`arXiv:2506.21460v1`):
+box prediction"* (`arXiv:2506.21460v2`):
 
 1. **Master-bound parameter selection (`IsMasterBoundSelectedParam`)**:
    selecting $\widehat{\gamma}_{\mathrm{wild}} \in \arg\min_{\gamma \in \Gamma} B_\rho(\gamma)$,
@@ -44,7 +44,7 @@ box prediction"* (`arXiv:2506.21460v1`):
 
 ## Source correspondence
 
-- `final_wild_refitting.tex` (`arXiv:2506.21460v1`):
+- `final_wild_refitting.tex` (`arXiv:2506.21460v2`):
   - Section 4.1: wild refitting radius selection for NRSFM under Gaussian
     noise over a finite grid of candidate nuclear-norm radii.
   - Section 4.2: wild-selected tuning parameter

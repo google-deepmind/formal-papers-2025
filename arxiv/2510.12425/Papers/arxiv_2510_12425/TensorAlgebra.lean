@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peng Chen, Deliang Wei, Jiale Yao, Fang Li,
    "Tensor Completion via Monotone Inclusion: Generalized Low-Rank Priors Meet Deep Denoisers",
-   arXiv:2510.12425 (v1), https://arxiv.org/abs/2510.12425v1. Original paper copyright (c) 2025
+   arXiv:2510.12425 (v2), https://arxiv.org/abs/2510.12425v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -45,7 +45,7 @@ and real $\mathfrak{L}$-based t-SVD factorizations for order-$N$ tensors ($N \ge
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2510.12425v1`):
+Corresponds to `main.tex` (`arXiv:2510.12425v2`):
 * Subsection "Notations" (L212–220): `ScaledUnitaryTransform`, `transformC`, `invTransformC`,
   `transformR`, `realOrthogonalTransform`, `unnormalizedDFTTransform`.
 * Definition "tensor-tensor product" (L221–226): `tProdC`, `tConjTransposeC`, `tIdC`,
@@ -56,7 +56,7 @@ Corresponds to `main.tex` (`arXiv:2510.12425v1`):
 
 ## Formalization Notes
 
-In `arXiv:2510.12425v1` (L227–229), Theorem t-SVD states that every real tensor admits a real
+In `arXiv:2510.12425v2` (L227–229), Theorem t-SVD states that every real tensor admits a real
 t-SVD for an arbitrary scaled-unitary transform $\mathfrak{L}$. For non-conjugate-symmetric
 unitary transforms, the inverse transform of slicewise SVDs need not remain real; the complex
 t-SVD (`exists_tSVD_complex`) holds for all scaled-unitary transforms, and the real t-SVD
@@ -232,61 +232,61 @@ theorem invTransformR_def (L : ScaledUnitaryTransform dims) (B : ComplexTensorSp
     invTransformR L B idx = (invTransformC L B idx).re := by rfl
 
 @[simp] theorem transformC_zero (L : ScaledUnitaryTransform dims) : transformC L 0 = 0 := by
-  ext idx; simp [transformC_def]
+  ext idx; simp [transformC_def L]
 
 @[simp] theorem transformC_add (L : ScaledUnitaryTransform dims) (A B : ComplexTensorSpace dims) :
     transformC L (A + B) = transformC L A + transformC L B := by
-  ext idx; simp [transformC_def, Matrix.multilinearContract_add]
+  ext idx; simp [transformC_def L, Matrix.multilinearContract_add]
 
 @[simp] theorem transformC_sub (L : ScaledUnitaryTransform dims) (A B : ComplexTensorSpace dims) :
     transformC L (A - B) = transformC L A - transformC L B := by
-  ext idx; simp [transformC_def, Matrix.multilinearContract_sub]
+  ext idx; simp [transformC_def L, Matrix.multilinearContract_sub]
 
 @[simp] theorem transformC_neg (L : ScaledUnitaryTransform dims) (A : ComplexTensorSpace dims) :
     transformC L (-A) = -transformC L A := by
-  ext idx; simp [transformC_def, Matrix.multilinearContract_neg]
+  ext idx; simp [transformC_def L, Matrix.multilinearContract_neg]
 
 @[simp] theorem transformC_smul (L : ScaledUnitaryTransform dims) (c : ℂ)
     (A : ComplexTensorSpace dims) : transformC L (c • A) = c • transformC L A := by
-  ext idx; simp [transformC_def, Matrix.multilinearContract_smul]
+  ext idx; simp [transformC_def L, Matrix.multilinearContract_smul]
 
 @[simp] theorem invTransformC_zero (L : ScaledUnitaryTransform dims) : invTransformC L 0 = 0 := by
-  ext idx; simp [invTransformC_def]
+  ext idx; simp [invTransformC_def L]
 
 @[simp] theorem invTransformC_add (L : ScaledUnitaryTransform dims)
     (A B : ComplexTensorSpace dims) :
     invTransformC L (A + B) = invTransformC L A + invTransformC L B := by
-  ext idx; simp [invTransformC_def, Matrix.multilinearContract_add]
+  ext idx; simp [invTransformC_def L, Matrix.multilinearContract_add]
 
 @[simp] theorem invTransformC_sub (L : ScaledUnitaryTransform dims)
     (A B : ComplexTensorSpace dims) :
     invTransformC L (A - B) = invTransformC L A - invTransformC L B := by
-  ext idx; simp [invTransformC_def, Matrix.multilinearContract_sub]
+  ext idx; simp [invTransformC_def L, Matrix.multilinearContract_sub]
 
 @[simp] theorem invTransformC_neg (L : ScaledUnitaryTransform dims) (A : ComplexTensorSpace dims) :
     invTransformC L (-A) = -invTransformC L A := by
-  ext idx; simp [invTransformC_def, Matrix.multilinearContract_neg]
+  ext idx; simp [invTransformC_def L, Matrix.multilinearContract_neg]
 
 @[simp] theorem invTransformC_smul (L : ScaledUnitaryTransform dims) (c : ℂ)
     (A : ComplexTensorSpace dims) : invTransformC L (c • A) = c • invTransformC L A := by
-  ext idx; simp [invTransformC_def, Matrix.multilinearContract_smul]
+  ext idx; simp [invTransformC_def L, Matrix.multilinearContract_smul]
 
 @[simp] theorem transformR_zero (L : ScaledUnitaryTransform dims) : transformR L 0 = 0 := by
-  simp [transformR_def]
+  simp [transformR_def L]
 
 @[simp] theorem transformR_add (L : ScaledUnitaryTransform dims) (A B : TensorSpace dims) :
-    transformR L (A + B) = transformR L A + transformR L B := by simp [transformR_def]
+    transformR L (A + B) = transformR L A + transformR L B := by simp [transformR_def L]
 
 @[simp] theorem transformR_sub (L : ScaledUnitaryTransform dims) (A B : TensorSpace dims) :
-    transformR L (A - B) = transformR L A - transformR L B := by simp [transformR_def]
+    transformR L (A - B) = transformR L A - transformR L B := by simp [transformR_def L]
 
 @[simp] theorem transformR_neg (L : ScaledUnitaryTransform dims) (A : TensorSpace dims) :
-    transformR L (-A) = -transformR L A := by simp [transformR_def]
+    transformR L (-A) = -transformR L A := by simp [transformR_def L]
 
 @[simp] theorem transformR_smul (L : ScaledUnitaryTransform dims) (c : ℝ) (A : TensorSpace dims) :
     transformR L (c • A) = (c : ℂ) • transformR L A := by
   have hsmul : realToComplexTensor (c • A) = (c : ℂ) • realToComplexTensor A := by ext idx; simp
-  rw [transformR_def, hsmul, transformC_smul, transformR_def]
+  rw [transformR_def L, hsmul, transformC_smul L, transformR_def L]
 
 @[simp] theorem invTransformC_transformC (L : ScaledUnitaryTransform dims)
     (A : ComplexTensorSpace dims) : invTransformC L (transformC L A) = A := by
@@ -375,7 +375,7 @@ theorem norm_sq_transformC (L : ScaledUnitaryTransform dims) (A : ComplexTensorS
 /-- Real Parseval identity: $\|\mathfrak{L}(\mathcal{A})\|_F^2 = l^2 \|\mathcal{A}\|_F^2$. -/
 theorem norm_sq_transformR (L : ScaledUnitaryTransform dims) (A : TensorSpace dims) :
     ‖transformR L A‖ ^ 2 = L.compositeScale ^ 2 * ‖A‖ ^ 2 := by
-  rw [transformR_def, norm_sq_transformC, norm_realToComplexTensor]
+  rw [transformR_def L, norm_sq_transformC L, norm_realToComplexTensor]
 
 /-- Face-slice Parseval identity for complex tensors. -/
 theorem norm_sq_transformC_eq_sum_faceSlice (hN : 3 ≤ N) (L : ScaledUnitaryTransform dims)
@@ -758,7 +758,8 @@ theorem frontFaceSlice_transformC_tProdC (hN : 3 ≤ N) (L : ScaledUnitaryTransf
     frontFaceSlice hN (WithLp.ofLp (transformC (L.replaceFront n₁ n₂) (tProdC hN L A B))) k =
       frontFaceSlice hN (WithLp.ofLp (transformC (L.replaceFront n₁ m) A)) k *
         frontFaceSlice hN (WithLp.ofLp (transformC (L.replaceFront m n₂) B)) k := by
-  rw [tProdC_def, transformC_invTransformC, WithLp.ofLp_toLp, frontFaceSlice_ofFrontFaceSlices]
+  rw [tProdC_def hN L, transformC_invTransformC (L.replaceFront n₁ n₂), WithLp.ofLp_toLp,
+    frontFaceSlice_ofFrontFaceSlices]
 
 /-- Associativity of the complex $\mathfrak{L}$-based tensor-tensor product. -/
 theorem tProdC_assoc (hN : 3 ≤ N) (L : ScaledUnitaryTransform dims) {n₁ n₂ n₃ n₄ : ℕ}
@@ -780,14 +781,14 @@ noncomputable def tConjTransposeC (hN : 3 ≤ N) (L : ScaledUnitaryTransform dim
 theorem tConjTransposeC_def (hN : 3 ≤ N) (L : ScaledUnitaryTransform dims) {n₁ n₂ : ℕ}
     (A : ComplexTensorSpace (replaceFrontDims dims n₁ n₂)) :
     tConjTransposeC hN L A = invTransformC (L.replaceFront n₂ n₁) (WithLp.toLp 2 (ofFrontFaceSlices
-      hN fun k ↦ (frontFaceSlice hN (WithLp.ofLp (transformC (L.replaceFront n₁ n₂) A)) k)ᴴ)) := by
-  rfl
+      hN fun k ↦ (frontFaceSlice hN (WithLp.ofLp (transformC (L.replaceFront n₁ n₂) A)) k)ᴴ)) :=
+  by rfl
 
 theorem frontFaceSlice_transformC_tConjTransposeC (hN : 3 ≤ N) (L : ScaledUnitaryTransform dims)
     {n₁ n₂ : ℕ} (A : ComplexTensorSpace (replaceFrontDims dims n₁ n₂)) (k : FaceIdx dims) :
     frontFaceSlice hN (WithLp.ofLp (transformC (L.replaceFront n₂ n₁) (tConjTransposeC hN L A))) k =
       (frontFaceSlice hN (WithLp.ofLp (transformC (L.replaceFront n₁ n₂) A)) k)ᴴ := by
-  rw [tConjTransposeC_def, transformC_invTransformC, WithLp.ofLp_toLp,
+  rw [tConjTransposeC_def hN L, transformC_invTransformC (L.replaceFront n₂ n₁), WithLp.ofLp_toLp,
     frontFaceSlice_ofFrontFaceSlices]
 
 /-- Complex $\mathfrak{L}$-based identity tensor $\mathcal{I}$. -/
@@ -803,7 +804,8 @@ theorem tIdC_def (hN : 3 ≤ N) (L : ScaledUnitaryTransform dims) (n : ℕ) :
 theorem frontFaceSlice_transformC_tIdC (hN : 3 ≤ N) (L : ScaledUnitaryTransform dims) (n : ℕ)
     (k : FaceIdx dims) :
     frontFaceSlice hN (WithLp.ofLp (transformC (L.replaceFront n n) (tIdC hN L n))) k = 1 := by
-  rw [tIdC_def, transformC_invTransformC, WithLp.ofLp_toLp, frontFaceSlice_ofFrontFaceSlices]
+  rw [tIdC_def hN L, transformC_invTransformC (L.replaceFront n n), WithLp.ofLp_toLp,
+    frontFaceSlice_ofFrontFaceSlices]
 
 /-- Complex $\mathfrak{L}$-orthogonality:
 $\mathcal{U}^* *_{\mathfrak{L}} \mathcal{U} = \mathcal{U} *_{\mathfrak{L}} \mathcal{U}^* =

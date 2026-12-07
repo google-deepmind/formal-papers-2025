@@ -1,5 +1,7 @@
 # Nonsmooth Newton Methods with Effective Subspaces for Polyhedral Regularization (`arXiv:2511.16514v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Tran T. A. Nghia, Nghia V. Vo, and Khoa V. H. Vu, *Nonsmooth Newton
 methods with effective subspaces for polyhedral regularization* (`arXiv:2511.16514v3`).
 
@@ -15,13 +17,13 @@ methods with effective subspaces for polyhedral regularization* (`arXiv:2511.165
 
 ## Scope
 
-All theoretical results in Sections 2–4 and the analytical computations in Section 5.2 of
+All theoretical results in Sections 2–4 and the analytical computations in Section 5.4 of
 `main.tex` (`arXiv:2511.16514v3`) are formalized under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`), with no extra axioms.
 
 Empirical benchmarks, solver runtime comparisons, and image reconstruction plots in Section 5
-(`sec:numerical`) are outside theorem-proving scope; the analytical regularizer, proximal map,
-conjugate, effective subspace, and Poisson KL divergence Hessian formulas of Section 5.2 are
+are outside theorem-proving scope; the analytical regularizer, proximal map,
+conjugate, effective subspace, and Poisson KL divergence Hessian formulas of Section 5.4 are
 formalized in `CompositeRegularizers.lean`.
 
 Three compiled source formulas in `arXiv:2511.16514v3` whose hypotheses or constants require
@@ -106,11 +108,11 @@ corrected from `2` to `3` between `v1` and `v3`.
   equality $\|u_1 - \bar{x}\| = 3 \max\{\|x_1 - \bar{x}\|, \|x_0 - \bar{x}\|\}$ at $b = 1$.
 - **Formalization**: In `QuadraticConvergence.lean`, `Papers.arxiv_2511_16514.fista_approx_bound` establishes the sharp
   factor $3\eta$, and `Papers.arxiv_2511_16514.coro_fista_newton_quad_convergence` proves Corollary 3.9 verbatim with
-  $\widetilde{C} = \frac{9\ell\eta^2}{2\kappa}$ and $0 < \varepsilon < \min\{1, 1/\widetilde{C}, r/(6\eta)\}$.
+  $\widetilde{C} = \frac{9\ell\eta^2}{2\kappa}$ and $0 < \varepsilon < \min\{1, 1/\widetilde{C}, r/(6\eta(1+\ell))\}$.
 
 ### 4. Missing positive-part clamp in the nonnegative $\ell_1$ proximal formula
 
-- **Source location**: `main.tex`, Section 5.2, the nonnegative $\ell_1$ proximal operator formula
+- **Source location**: `main.tex`, Section 5.4, the nonnegative $\ell_1$ proximal operator formula
   (`arXiv:2511.16514v3`).
 - **Discrepancy**: For $g(x) = \lambda \|x\|_1 + \delta_{\mathbb{R}^n_+}(x)$ with $\alpha, \lambda > 0$,
   the middle identity $P_{\mathbb{R}^n_+}(\mathbf{prox}_{\alpha\lambda\|\cdot\|_1}(v))$ is exact,
@@ -133,14 +135,15 @@ All declarations below live in `namespace Papers.arxiv_2511_16514`:
 
 | Module | Contents & Source Correspondence |
 | :--- | :--- |
-| `Papers/arxiv_2511_16514.lean` | Root export module re-exporting all paper modules. |
-| `Defs.lean` | Effective subspace `par(∂g*(z))` (`def:Par`), Hessian operator, quadratic Newton subproblem (`p:Sub`, `eq:Incl`), coderivative Newton step (`algo:NewCod`, `eq:bound-cond0`, `eq:NewStep`), effective-subspace Newton (`algo:poly0`), ISTA-Newton (`algo:poly-ista`), FISTA-Newton (`algo:poly-fista`, `eq:pk`), and quadratic convergence (`eq:Qua`). |
-| `QuadraticConvergence.lean` | Generalized-Hessian characterization of tilt stability (`theo:Tilt`), composite effective-subspace tilt-stability criterion (`eq:TiltPar`), Theorem 3.1 (`theo:quad-poly`), ISTA-Newton Corollary 3.3 (`coro:PGN`), and FISTA-Newton Corollary 3.9 (`eq:pk`, `eq:fis-bound`). |
-| `ConvergenceRemarks.lean` | Section 3 non-degeneracy violation example on `ℝ²` (joint non-vacuity witness for Theorem 3.1 and Corollaries 3.3 and 3.9), general `ℓ₁` active-subspace vs. effective-subspace inclusion, and Remark 3.10 FISTA extrapolation rules (`1stchoice`, `2ndchoice`). |
-| `MethodComparisons.lean` | Proposition 3.6 (`prop:compare`, `eq:LinN`, `eq:SCD`) and Corollary 3.7 (`coro:compare`) relating effective-subspace, coderivative-based, and SCD Newton methods for indicator and support functions of polyhedral convex sets, with 1D and 2D witnesses on `[-1, 1]` and `[-1, 1]²`. |
-| `RegularizersBasic.lean` | Proposition 4.1 (`Prop:Supp`) for support functions, Section 4 Example (i) (`ℓ₁` norm: `eq:g*delta`, `eq:spanN`), and Section 4 Example (ii) (`ℓ∞` norm: `eq:par-linfty`, sharp interior/boundary cases of `eq:N-formula` and `eq:par-linfty3`). |
-| `SortedL1.lean` | Section 4 Example (iii): sorted `ℓ₁` norm (`eq:sort`, SLOPE and OSCAR weights), dual ball `C_λ` (`eq:Clambda`), active-constraint normal cone (`eq:Norsk`), Proposition 4.2 on `∂s_k(z)` and both positive-threshold cardinality branches of `span ∂s_k(z)` (`eq:spansk`), and `eq:gsk`. |
-| `CompositeRegularizers.lean` | Proposition 4.3 (`eq:par-com`, `eq:Sol`) for composite polyhedral regularizers `h ∘ K`, Section 4 Example (iv) (1D total variation semi-norm: `eq:D`, `eq:parcom`, `eq:yz`, `eq:Dhat`), and Section 5.2 nonnegative `ℓ₁` regularizer (`eq:prox_nonneg_l1`), conjugate/effective subspace, and Poisson KL Hessian (`eq:poisson_sr_problem`). |
+| `Defs.lean` | Effective subspace `par(∂g*(z))` (Section 2, Eq. (4)), Hessian operator, quadratic Newton subproblem (Section 3, Eqs. (8)–(9)), coderivative Newton step (Algorithm 2; Section 3, Eqs. (2)–(3)), effective-subspace Newton (Algorithm 1), ISTA-Newton (Algorithm 3), FISTA-Newton (Algorithm 4; Section 3, Eq. (42)), and quadratic convergence (Section 2, Eq. (14)). |
+| `QuadraticConvergence.lean` | Generalized-Hessian characterization of tilt stability (Theorem 2.2), composite effective-subspace tilt-stability criterion (Section 3, Eq. (11)), Theorem 3.1, ISTA-Newton Corollary 3.3, and FISTA-Newton Corollary 3.9 (Section 3, Eqs. (41)–(42)). |
+| `ConvergenceRemarks.lean` | Section 3 non-degeneracy violation example on `ℝ²` (joint non-vacuity witness for Theorem 3.1 and Corollaries 3.3 and 3.9), Remark 3.4 (Differences: `ℓ₁` active-subspace vs. effective-subspace inclusion), and Remark 3.10 FISTA extrapolation rules (Section 3, Eqs. (46)–(47)). |
+| `SubspaceIdentification.lean` | Primal-only characterization of `effectiveSubspace` bypassing `g*` (Section 3, Eq. (3.10)), Fenchel conjugate polyhedrality and relative-interior reciprocity, and Remark 3.4 (Similarities: Section 3, Eqs. (3.31)–(3.33) eventual identification `z_k ∈ ri ∂g(y_k)` and `L_k = T_{y_k} M(y_k) = T_{x̄} M(x̄)`). |
+| `VaryingSubspaceExample.lean` | Section 3, Example 3.5: 2D composite problem at a degenerate tilt-stable minimizer with constant active subspace `ℝ × {0}`, alternating effective subspaces (`ℝ²` for even `k`, `ℝ × {0}` for odd `k`), and an unconditional converging Algorithm 1 sequence witness (`η = 1`). |
+| `MethodComparisons.lean` | Proposition 3.6 (Section 3, Eqs. (35)–(36)) and Corollary 3.7 relating effective-subspace, coderivative-based, and SCD Newton methods for indicator and support functions of polyhedral convex sets, with 1D and 2D witnesses on `[-1, 1]` and `[-1, 1]²`. |
+| `RegularizersBasic.lean` | Proposition 4.1 for support functions, Section 4 Example (i) (`ℓ₁` norm: Eqs. (1)–(2)), and Section 4 Example (ii) (`ℓ∞` norm: Eqs. (3)–(6), sharp interior and boundary cases). |
+| `SortedL1.lean` | Section 4 Example (iii): sorted `ℓ₁` norm (Eq. (7), SLOPE and OSCAR weights), dual ball `C_λ` (Eq. (8)), active-constraint normal cone (Eq. (9)), Proposition 4.2 on `∂s_k(z)` and both positive-threshold cardinality branches of `span ∂s_k(z)`, and Eqs. (10)–(16). |
+| `CompositeRegularizers.lean` | Proposition 4.3 (Section 4, Eqs. (17)–(18)) for composite polyhedral regularizers `h ∘ K`, Section 4 Example (iv) (1D total variation semi-norm: Eqs. (21)–(24)), and Section 5.4 nonnegative `ℓ₁` regularizer (nonnegative `ℓ₁` proximal formula, conjugate/effective subspace, and Poisson KL Hessian, Eq. (2)). |
 | `Errata.lean` | Explicit counterexamples on canonical Euclidean carriers for the formulas documented in [Formalization Notes](#formalization-notes). |
 
 ## Supporting Reusable Library Modules (`PaperLib/Optimization/VariationalAnalysis/`)

@@ -30,32 +30,32 @@ generalized $\ell$-smoothness (`icml_2025.tex`,
 ## Main declarations
 
 - **Strong-convexity preliminaries**:
-  `Papers.«arxiv-2507.08913».polyak_lojasiewicz_of_strongConvex`,
-  `Papers.«arxiv-2507.08913».exists_isMinOn_of_strongConvex`,
-  `Papers.«arxiv-2507.08913».strongConvex_le_ballLSmooth`.
-- **Stopping-time lower bound & erratum**:
-  `Papers.«arxiv-2507.08913».escapeTime_gt_of_lt`,
-  `Papers.«arxiv-2507.08913».lemma_valueofH_counterexample`.
+  `Papers.arxiv_2507_08913.polyak_lojasiewicz_of_strongConvex`,
+  `Papers.arxiv_2507_08913.exists_isMinOn_of_strongConvex`,
+  `Papers.arxiv_2507_08913.strongConvex_le_ballLSmooth`.
+- **Stopping-time lower bound & counterexample**:
+  `Papers.arxiv_2507_08913.escapeTime_gt_of_lt`,
+  `Papers.arxiv_2507_08913.lemma_valueofH_counterexample`.
 - **Random reshuffling theorem**:
-  `Papers.«arxiv-2507.08913».strongly_convex_random_reshuffling`.
+  `Papers.arxiv_2507_08913.strongly_convex_random_reshuffling`.
 - **Sublevel gradient bound & arbitrary shuffling theorem**:
-  `Papers.«arxiv-2507.08913».sublevelSet`,
-  `Papers.«arxiv-2507.08913».sublevelMaxGradNorm`,
-  `Papers.«arxiv-2507.08913».strongly_convex_arbitrary_shuffling`.
+  `Papers.arxiv_2507_08913.sublevelSet`,
+  `Papers.arxiv_2507_08913.sublevelMaxGradNorm`,
+  `Papers.arxiv_2507_08913.strongly_convex_arbitrary_shuffling`.
 - **Intended-domain non-vacuity witness**:
-  `Papers.«arxiv-2507.08913».strongly_convex_hypotheses_nonempty`.
+  `Papers.arxiv_2507_08913.strongly_convex_hypotheses_nonempty`.
 
 ## Source correspondence
 
 From `icml_2025.tex` (`arXiv:2507.08913v1`):
-- Assumption `\label{assumption:strongcon}` (`icml_2025.tex:346-349`):
+- Assumption 4.7 (`icml_2025.tex:346-349`):
   `polyak_lojasiewicz_of_strongConvex`, `exists_isMinOn_of_strongConvex`,
   `strongConvex_le_ballLSmooth`.
-- Lemma `\label{Lemma:valueofH}` (`icml_2025.tex:929-944`):
+- Lemma A.8 (`icml_2025.tex:929-944`):
   `escapeTime_gt_of_lt` (repaired with `escapeTime < T`) and `lemma_valueofH_counterexample`.
-- Theorem `\label{theorem:stronglyconvexrr}` (`icml_2025.tex:351-358`, proof `946-989`):
+- Theorem 4.8 (`icml_2025.tex:351-358`, proof `946-989`):
   `strongly_convex_random_reshuffling`.
-- Theorem `\label{theorem:stronglyconvexany}` (`icml_2025.tex:367-374`, proof `991-1005`):
+- Theorem 4.9 (`icml_2025.tex:367-374`, proof `991-1005`):
   `sublevelSet`, `sublevelMaxGradNorm`, `strongly_convex_arbitrary_shuffling`.
 -/
 
@@ -190,11 +190,11 @@ theorem strongConvex_le_ballLSmooth {d : ℕ} {μ : ℝ} {ℓ : ℝ → ℝ}
 
 end StronglyConvexPreliminaries
 
-/-! ### Stopping-time lower bound (`\label{Lemma:valueofH}`) and erratum counterexample -/
+/-! ### Stopping-time lower bound (Lemma A.8) and counterexample -/
 
 section EscapeTimeAndErratum
 
-/-- Sharp repair of `\label{Lemma:valueofH}` (`icml_2025.tex:929-944`): for any real scalar `c`
+/-- Sharp repair of Lemma A.8 (`icml_2025.tex:929-944`): for any real scalar `c`
 (in particular `c = Real.log (4 / ε)` for `ε > 0`), if `(3 * σ ^ 2 / (4 * μ)) * c + Δ₁ ≤ H` and
 the algorithm escapes before `T` (`escapeTime ... < T`), then
 `(2 / (μ * η)) * c < (escapeTime ... : ℝ)`. -/
@@ -287,7 +287,7 @@ theorem escapeTime_gt_of_lt {d n T : ℕ} {ℓ : ℝ → ℝ} {A σ μ c η : �
   have hμ0 : μ ≠ 0 := hμ.ne'; have hη0 : η ≠ 0 := hη_pos.ne'; have hσ0 : σ ≠ 0 := hσ.ne'
   field_simp; ring
 
-/-- Genuine counterexample refuting the unconditioned statement of `\label{Lemma:valueofH}`
+/-- Genuine counterexample refuting the unconditioned statement of Lemma A.8
 (`icml_2025.tex:931`) on `d = 1, n = 1, f _ w = ‖w‖^2 / 2, T = 1, ε = 1 / 100`:
 all standing assumptions and stepsize conditions hold, yet
 `(escapeTime ... + 1 : ℝ) ≤ 2 < (2 / (μ * η)) * Real.log (4 / ε)`. -/
@@ -505,9 +505,9 @@ private lemma rr_expected_Aterm_nonpos {d n T : ℕ} {ℓ : ℝ → ℝ} {A σ �
     · simp [ht]
   linarith [hint1, hdrift_mul, hint2]
 
-/-- Strongly convex random reshuffling convergence theorem (`\label{theorem:stronglyconvexrr}`,
-`icml_2025.tex:351-358`): with probability at least `1 - δ`, the final iterate achieves
-`F(w_T) - F^* ≤ ε`. -/
+/-- Strongly convex random reshuffling convergence theorem
+(Theorem 4.8, `icml_2025.tex:351-358`): with probability at least `1 - δ`, the final iterate
+achieves `F(w_T) - F^* ≤ ε`. -/
 theorem strongly_convex_random_reshuffling {d n T : ℕ} {ℓ : ℝ → ℝ} {A σ μ δ ε : ℝ}
     {f : Fin n → EuclideanSpace ℝ (Fin d) → ℝ} {w₀ : EuclideanSpace ℝ (Fin d)}
     [MeasurableSpace (Equiv.Perm (Fin n))] [MeasurableSingletonClass (Equiv.Perm (Fin n))]
@@ -1090,9 +1090,9 @@ private lemma arbitrary_shuffling_epoch_contraction {d n : ℕ} {ℓ : ℝ → �
       _ = (μ * η / 2) * (finiteSumObj f w - finiteSumObj f wStar) := by ring
   linarith [hed', hpl_term, hdist_term]
 
-/-- Strongly convex arbitrary shuffling convergence theorem (`\label{theorem:stronglyconvexany}`,
-`icml_2025.tex:367-374`): for ANY permutation sequence `πSeq`, all iterates stay in the sublevel
-set `sublevelSet f w₀` with `‖∇ F(w_t)‖ ≤ G'` (`t ≤ T`) and `F(w_T) - F^* ≤ ε`. -/
+/-- Strongly convex arbitrary shuffling convergence theorem
+(Theorem 4.9, `icml_2025.tex:367-374`): for ANY permutation sequence `πSeq`, all iterates stay in
+the sublevel set `sublevelSet f w₀` with `‖∇ F(w_t)‖ ≤ G'` (`t ≤ T`) and `F(w_T) - F^* ≤ ε`. -/
 theorem strongly_convex_arbitrary_shuffling {d n T : ℕ} {ℓ : ℝ → ℝ} {μ ε : ℝ}
     {f : Fin n → EuclideanSpace ℝ (Fin d) → ℝ} {w₀ : EuclideanSpace ℝ (Fin d)}
     (hn : 1 ≤ n) (hsmooth : HasSubquadraticComponentSmoothness ℓ f)

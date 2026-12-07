@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2507.20386`: The Augmented Mixing Method
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical foundations, algorithm, stopping criteria,
 counterexamples, and combinatorial SDP relaxations from:
 
@@ -58,7 +60,7 @@ Notes comparing `main.tex` (`arXiv:2507.20386`, DOI
 - **Title**: *The Augmented Mixing Method: Computing High-Accuracy Primal-Dual Solutions to Large-Scale SDPs via Column Updates*
 - **Author(s)**: Daniel Brosch, Jan Schwiddessen, Angelika Wiegele
 - **Copyright**: Copyright © 2026 Daniel Brosch, Jan Schwiddessen, Angelika Wiegele (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.20386 (`arXiv:2507.20386`); DOI: https://doi.org/10.1080/10556788.2026.2683647; Published (math.OC, DOI 10.1080/10556788.2026.2683647)
+- **Source**: https://arxiv.org/abs/2507.20386 (`arXiv:2507.20386v2`); DOI: https://doi.org/10.1080/10556788.2026.2683647; Published (math.OC, DOI 10.1080/10556788.2026.2683647)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

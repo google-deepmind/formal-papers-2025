@@ -410,7 +410,7 @@ theorem totallyDoubledEdgeSet_def {V : Type*} (G : SimpleGraph V) {k : ℕ}
     totallyDoubledEdgeSet G P =
       {e : Sym2 V | e ∈ Gᶜ.edgeSet ∧ ∃ a b : V, e = s(a, b) ∧
         ((({a, b} : Set V) ∈ P.parts) ∨ (({a} : Set V) ∈ P.parts ∧ ({b} : Set V) ∈ P.parts))} := by
-  rfl
+  exact (rfl : totallyDoubledEdgeSet G P = _)
 
 /-- Membership characterization for `totallyDoubledEdgeSet`. -/
 theorem mem_totallyDoubledEdgeSet {V : Type*} {G : SimpleGraph V} {k : ℕ}
@@ -422,7 +422,8 @@ theorem mem_totallyDoubledEdgeSet {V : Type*} {G : SimpleGraph V} {k : ℕ}
 
 /-- Every element of `totallyDoubledEdgeSet G P` is a nonedge of `G`. -/
 theorem totallyDoubledEdgeSet_subset_compl_edgeSet {V : Type*} (G : SimpleGraph V) {k : ℕ}
-    (P : StablePartition G k) : totallyDoubledEdgeSet G P ⊆ Gᶜ.edgeSet := fun _ h ↦ h.1
+    (P : StablePartition G k) : totallyDoubledEdgeSet G P ⊆ Gᶜ.edgeSet :=
+  fun _ h ↦ (mem_totallyDoubledEdgeSet (P := P).mp h).1
 
 /-- For the singleton partition `Q = singletonPartition G`, `S(Q) = E(Gᶜ)`. -/
 @[simp]

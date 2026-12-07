@@ -29,7 +29,7 @@ of *Sensitivity and Query Complexity under Uncertainty* (`arXiv:2507.00148`):
 
 - Lemma 7.1 (`lem_neighbors`): if `s_u(f) ≤ s` and `S ⊆ N(x)` has `|S| ≥ 4s + 1`, then `f̃(x)`
   is the strict plurality of `f̃` over `S`.
-- Theorem 1.8 (`thm_senball`): any hazard-free extension with `s_u(f) ≤ s` is uniquely determined
+- Theorem 1.11 (`thm_senball`): any hazard-free extension with `s_u(f) ≤ s` is uniquely determined
   by its values on any Hamming ball `B(x₀, 4s)` in `{0, u, 1}^n`.
 - Appendix A (`CREWPRAM`, `lem_pram_Y_bound`, `lem_pram_KL_bound`, `thm_crew_pram_lower_bound`):
   Cook–Dwork–Reischuk lower bound generalized to uncertainty: any CREW-PRAM computing `f̃` runs in
@@ -219,7 +219,7 @@ theorem lem_neighbors {n : ℕ} (f : Cslib.BooleanFunction n) (s : ℕ) (hs : uS
       exact Finset.mem_filter.mpr ⟨hyS, hyw.symm ▸ hw⟩
   omega
 
-/-- **Theorem 1.8 (`thm:senball`) of `arXiv:2507.00148`**:
+/-- **Theorem 1.11 (`thm:senball`) of `arXiv:2507.00148`**:
 A hazard-free extension `f̃` with `s_u(f) ≤ s` is uniquely determined by its values on any
 Hamming ball `B(x₀, 4s)` in `{0, u, 1}^n`. -/
 theorem thm_senball {n : ℕ} (f g : Cslib.BooleanFunction n) (s : ℕ)
@@ -524,7 +524,7 @@ theorem pramL_le_base_pow (t : ℕ) : (pramL t : ℝ) ≤ pramBase ^ t := by
             ((-3 + Real.sqrt 21) / (2 * Real.sqrt 21)) * pramBase ^ t := by gcongr
     _ = pramBase ^ t := by field_simp [hspos.ne']; ring
 
-/-- **Lemmas A.3 and A.4 (with Observation A.5) of `arXiv:2507.00148`**:
+/-- **Lemmas A.4 and A.5 (with Observation A.6) of `arXiv:2507.00148`**:
 `|K(P, I, t)| ≤ K_t` and `|L(M, I, t)| ≤ L_t` for all `P, M, I, t`. -/
 theorem lem_pram_KL_bound {n : ℕ} (M : CREWPRAM n) :
     ∀ t ≤ M.time,
@@ -799,7 +799,7 @@ theorem lem_pram_KL_bound {n : ℕ} (M : CREWPRAM n) :
         exact hv (this.trans (h0 (t + 1)).symm)
       simp [hem]
 
-/-- **Theorem A.2 (`app:cooknisanun`) of `arXiv:2507.00148`**:
+/-- **Theorem A.3 (`app:cooknisanun`) of `arXiv:2507.00148`**:
 Any CREW-PRAM computing `f̃` runs in time `T` satisfying `s_u(f) ≤ b^T` where `b = (5 + √21)/2`
 (equivalently `T ≥ log_b(s_u(f))` when `s_u(f) > 0`). -/
 theorem thm_crew_pram_lower_bound {n : ℕ} (f : Cslib.BooleanFunction n) (M : CREWPRAM n)
@@ -830,48 +830,128 @@ theorem thm_crew_pram_lower_bound {n : ℕ} (f : Cslib.BooleanFunction n) (M : C
       Real.log_le_log hsu_pos h1
     _ = (M.time : ℝ) * Real.log pramBase := Real.log_pow pramBase M.time
 
-/-- Non-vacuity witness for `CREWPRAM`: a concrete 0-step CREW-PRAM computing the 1-variable
-identity function `andFun 1` (since input bit 0 is initially placed in cell 1). -/
+/-- Non-vacuity witness for `CREWPRAM`: a concrete 2-processor, 2-step CREW-PRAM computing
+`andFun 2` (reading both input bits in parallel at step 1 and combining them into cell 1 at
+step 2). -/
 theorem crewPRAM_nonvacuity :
-    ∃ M : CREWPRAM 1, M.time = 0 ∧ M.Computes (andFun 1) := by
-  refine ⟨{
-    Proc := Unit
+    ∃ M : CREWPRAM 2, M.time = 2 ∧ M.Computes (andFun 2) := by
+  let k3And (a b : K3) : K3 :=
+    match a, b with
+    | .false, _ => .false
+    | _, .false => .false
+    | .true, .true => .true
+    | _, _ => .unknown
+  let M : CREWPRAM 2 := {
+    Proc := Fin 2
     Sigma := K3
     blank := .unknown
     embed := Equiv.refl K3 |>.toEmbedding
-    State := fun _ => Unit
-    q0 := fun _ => ()
-    readIdx := fun _ _ => 1
-    writeIdx := fun _ _ => 0
-    writeSym := fun _ _ => .unknown
-    trans := fun _ _ _ => ()
-    time := 0
-    crew := fun _ _ ht => absurd ht (Nat.not_lt_zero _)
-  }, rfl, fun I => ?_⟩
-  change (if h : 1 ≤ 1 ∧ 1 ≤ 1 then I 0 else .unknown) = hazardFreeExt (andFun 1) I
-  simp only [le_refl, and_self, ↓reduceDIte]
+    State := fun _ => Bool × K3
+    q0 := fun _ => (false, .unknown)
+    readIdx := fun p q =>
+      if q.1 then (if p = 0 then ⟨4, by decide⟩ else ⟨3, by decide⟩)
+      else (if p = 0 then ⟨1, by decide⟩ else ⟨2, by decide⟩)
+    writeIdx := fun p q =>
+      if q.1 then (if p = 0 then 3 else 4)
+      else (if p = 0 then 1 else 0)
+    writeSym := fun _ q => q.2
+    trans := fun _ q v => if q.1 then (false, k3And q.2 v) else (true, v)
+    time := 2
+    crew := fun I t ht => by
+      dsimp only
+      intro p q hpq
+      have ht01 : t = 0 ∨ t = 1 := by omega
+      rcases ht01 with rfl | rfl
+      · fin_cases p <;> fin_cases q
+        · exact absurd rfl hpq
+        · right; change (3 : ℕ) ≠ 4; decide
+        · right; change (4 : ℕ) ≠ 3; decide
+        · exact absurd rfl hpq
+      · fin_cases p <;> fin_cases q
+        · exact absurd rfl hpq
+        · right; change (1 : ℕ) ≠ 0; decide
+        · left; change (0 : ℕ) = 0; rfl
+        · exact absurd rfl hpq
+  }
+  refine ⟨M, rfl, fun I => ?_⟩
+  have hc0 : M.cellVal I 1 0 = I 0 := by
+    simp [M, CREWPRAM.cellVal, CREWPRAM.run, crewRawRun]
+  have hc1 : M.cellVal I 2 0 = I 1 := by
+    simp [M, CREWPRAM.cellVal, CREWPRAM.run, crewRawRun]
+  have hp0_1 : M.procState I 0 1 = (true, I 0) := by
+    change M.trans 0 (M.q0 0) (M.cellVal I (M.readIdx 0 (M.q0 0)).val 0) = (true, I 0)
+    simpa [M] using hc0
+  have hp1_1 : M.procState I 1 1 = (true, I 1) := by
+    change M.trans 1 (M.q0 1) (M.cellVal I (M.readIdx 1 (M.q0 1)).val 0) = (true, I 1)
+    simpa [M] using hc1
+  have hcell4_1 : M.cellVal I 4 1 = I 1 := by
+    have hw : M.writeIdx 1 (M.procState I 1 1) = 4 := by rw [hp1_1]; rfl
+    rw [M.cellVal_succ_of_write I (t := 0) (by decide) (k := 4) (by decide) hw, hp1_1]
+  have hp0_2 : M.procState I 0 2 = (false, k3And (I 0) (I 1)) := by
+    rw [M.procState_succ I 0 1, hp0_1]
+    have hr : (M.readIdx 0 (true, I 0)).val = 4 := rfl
+    rw [hr, hcell4_1]
+    rfl
+  have hcell1_2 : M.cellVal I 1 2 = k3And (I 0) (I 1) := by
+    have hw : M.writeIdx 0 (M.procState I 0 2) = 1 := by rw [hp0_2]; rfl
+    rw [M.cellVal_succ_of_write I (t := 1) (by decide) (k := 1) le_rfl hw, hp0_2]
+  rw [hcell1_2]
+  change k3And (I 0) (I 1) = hazardFreeExt (andFun 2) I
   symm
-  cases hI : I 0 with
-  | false =>
-    rw [hazardFreeExt_eq_false_iff]
-    intro y hy
-    have hy0 : y 0 = false := mem_resolutions_iff.mp hy 0 false hI
-    simp [andFun_apply, hy0]
-  | true =>
-    rw [hazardFreeExt_eq_true_iff]
-    intro y hy
-    have hy0 : y 0 = true := mem_resolutions_iff.mp hy 0 true hI
+  have hmem0 : ∀ (y : Cslib.BitString 2) (b : Bool),
+      I 0 = .ofBool b → y ∈ resolutions I → y 0 = b :=
+    fun y b h0 hy => mem_resolutions_iff.mp hy 0 b h0
+  have hmem1 : ∀ (y : Cslib.BitString 2) (b : Bool),
+      I 1 = .ofBool b → y ∈ resolutions I → y 1 = b :=
+    fun y b h1 hy => mem_resolutions_iff.mp hy 1 b h1
+  rcases h0 : I 0 with _ | _ | _ <;> rcases h1 : I 1 with _ | _ | _
+  · rw [hazardFreeExt_eq_true_iff]; intro y hy
     simp only [andFun_apply, decide_eq_true_eq]
-    intro i; fin_cases i; exact hy0
-  | unknown =>
-    rw [hazardFreeExt_eq_unknown_iff]
-    refine ⟨⟨fun _ => false, mem_resolutions_iff.mpr fun i b hi => by
-      fin_cases i; dsimp only at hi; rw [show (⟨0, by decide⟩ : Fin 1) = 0 from rfl, hI] at hi
-      exact absurd hi (Cslib.Logic.Kleene.Value.unknown_ne_ofBool b),
-      by simp [andFun_apply]⟩,
-      ⟨fun _ => true, mem_resolutions_iff.mpr fun i b hi => by
-        fin_cases i; dsimp only at hi; rw [show (⟨0, by decide⟩ : Fin 1) = 0 from rfl, hI] at hi
-        exact absurd hi (Cslib.Logic.Kleene.Value.unknown_ne_ofBool b),
-      by simp [andFun_apply]⟩⟩
+    intro i; fin_cases i
+    · exact hmem0 y true h0 hy
+    · exact hmem1 y true h1 hy
+  · rw [hazardFreeExt_eq_false_iff]; intro y hy
+    simp [andFun_apply, hmem1 y false h1 hy]
+  · rw [hazardFreeExt_eq_unknown_iff]
+    refine ⟨⟨![true, false], mem_resolutions_iff.mpr fun i b hi => by
+      fin_cases i
+      · cases b <;> cases h0.symm.trans hi; rfl
+      · exact absurd (h1.symm.trans hi) (Cslib.Logic.Kleene.Value.unknown_ne_ofBool b),
+      by decide⟩,
+      ⟨![true, true], mem_resolutions_iff.mpr fun i b hi => by
+        fin_cases i
+        · cases b <;> cases h0.symm.trans hi; rfl
+        · exact absurd (h1.symm.trans hi) (Cslib.Logic.Kleene.Value.unknown_ne_ofBool b),
+      by decide⟩⟩
+  · rw [hazardFreeExt_eq_false_iff]; intro y hy
+    simp [andFun_apply, hmem0 y false h0 hy]
+  · rw [hazardFreeExt_eq_false_iff]; intro y hy
+    simp [andFun_apply, hmem0 y false h0 hy]
+  · rw [hazardFreeExt_eq_false_iff]; intro y hy
+    simp [andFun_apply, hmem0 y false h0 hy]
+  · rw [hazardFreeExt_eq_unknown_iff]
+    refine ⟨⟨![false, true], mem_resolutions_iff.mpr fun i b hi => by
+      fin_cases i
+      · exact absurd (h0.symm.trans hi) (Cslib.Logic.Kleene.Value.unknown_ne_ofBool b)
+      · cases b <;> cases h1.symm.trans hi; rfl,
+      by decide⟩,
+      ⟨![true, true], mem_resolutions_iff.mpr fun i b hi => by
+        fin_cases i
+        · exact absurd (h0.symm.trans hi) (Cslib.Logic.Kleene.Value.unknown_ne_ofBool b)
+        · cases b <;> cases h1.symm.trans hi; rfl,
+      by decide⟩⟩
+  · rw [hazardFreeExt_eq_false_iff]; intro y hy
+    simp [andFun_apply, hmem1 y false h1 hy]
+  · rw [hazardFreeExt_eq_unknown_iff]
+    refine ⟨⟨![false, false], mem_resolutions_iff.mpr fun i b hi => by
+      fin_cases i
+      · exact absurd (h0.symm.trans hi) (Cslib.Logic.Kleene.Value.unknown_ne_ofBool b)
+      · exact absurd (h1.symm.trans hi) (Cslib.Logic.Kleene.Value.unknown_ne_ofBool b),
+      by decide⟩,
+      ⟨![true, true], mem_resolutions_iff.mpr fun i b hi => by
+        fin_cases i
+        · exact absurd (h0.symm.trans hi) (Cslib.Logic.Kleene.Value.unknown_ne_ofBool b)
+        · exact absurd (h1.symm.trans hi) (Cslib.Logic.Kleene.Value.unknown_ne_ofBool b),
+      by decide⟩⟩
 
 end Papers.arxiv_2507_00148

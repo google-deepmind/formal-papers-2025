@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleksandr Mokliachuk, "Modelling with given
    reliability and accuracy in the space $L_p(T)$ of stochastic processes from $Sub_\varphi(\Omega)$
-   decomposable in series with independent elements", arXiv:2505.02302,
+   decomposable in series with independent elements", arXiv:2505.02302v1,
    https://arxiv.org/abs/2505.02302. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 Formalizes Theorem 6 and its infinite-series and truncated-series
 extensions from: Oleksandr Mokliachuk, *Modelling with given reliability and accuracy in the
 space $L_p(T)$ of stochastic processes from $\mathrm{Sub}_\varphi(\Omega)$ decomposable in series
-with independent elements* (`arXiv:2505.02302`, Section 3). All results are proved under
+with independent elements* (`arXiv:2505.02302v1`, Section 3). All results are proved under
 standard Lean axioms.
 
 ## Main declarations

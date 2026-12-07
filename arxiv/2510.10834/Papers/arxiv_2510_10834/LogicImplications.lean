@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffrey Shallit, "The Tribonacci constant
-   and finite automata", arXiv:2510.10834 (v1), https://arxiv.org/abs/2510.10834v1. Original paper
+   and finite automata", arXiv:2510.10834 (v2), https://arxiv.org/abs/2510.10834v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.FinCases
 
 This module formalizes the first-order model-theoretic framework and the Tribonacci analogue of the
 Büchi–Bruyère theorem used in Section 5 ("Implications for logic", lines 272–305) of Jeffrey
-Shallit, *The Tribonacci constant and finite automata* (`arXiv:2510.10834v1`), parameterized over
+Shallit, *The Tribonacci constant and finite automata* (`arXiv:2510.10834v2`), parameterized over
 any convention $V'(0) = c \in \mathbb{N}$ for the value of the smallest-Tribonacci-summand function
 at $0$:
 
@@ -48,7 +48,7 @@ at $0$:
 
 ## Source correspondence
 
-* `trib2.tex`, Section 5 (lines 272–305, `arXiv:2510.10834v1`).
+* `trib2.tex`, Section 5 (lines 272–305, `arXiv:2510.10834v2`).
 -/
 
 public section
@@ -60,7 +60,7 @@ open FirstOrder FirstOrder.Language
 /-! ### 1. First-Order Language and Structures $\langle \mathbb{N}, +, V'_c(n) \rangle$ -/
 
 /-- Function symbols of the first-order structure $\langle \mathbb{N}, +, V'(n) \rangle$
-(Section 5, line 287 of `arXiv:2510.10834v1`). -/
+(Section 5, line 287 of `arXiv:2510.10834v2`). -/
 inductive tribLogicFunc : ℕ → Type
   /-- The binary addition symbol `+`. -/
   | add : tribLogicFunc 2

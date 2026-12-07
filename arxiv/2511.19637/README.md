@@ -1,5 +1,7 @@
 # Extending Douglas–Rachford Splitting for Convex Optimization (`arXiv:2511.19637v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *"Extending Douglas–Rachford Splitting for Convex Optimization"* by Max
 Nilsson, Anton Åkerman, and Pontus Giselsson (`arXiv:2511.19637v2`, 2025-12-12).
 

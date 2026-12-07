@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Dubbs, "Test Set Sizing for the
-   Ridge Regression", arXiv:2504.19231 (v1), https://arxiv.org/abs/2504.19231. Public domain
+   Ridge Regression", arXiv:2504.19231 (v2), https://arxiv.org/abs/2504.19231. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -25,7 +25,7 @@ independent Gaussian rows `X`, signal `b`, and noise `ε`, establishes
 `p_star(m) - optimalTrainingSize n m = O(m^{1/6})` for EVERY global minimizer sequence, deduces
 the two-term asymptotic limits and `p_star(m) / (m - p_star(m)) → 0` in
 `theorem6_optimal_ridge_train_test_split`, and constructs both arbitrary `S.PosDef` and
-explicit non-diagonal covariance joint non-vacuity witnesses for Section 4 (`arXiv:2504.19231v1`),
+explicit non-diagonal covariance joint non-vacuity witnesses for Section 4 (`arXiv:2504.19231v2`),
 under standard Lean axioms.
 -/
 

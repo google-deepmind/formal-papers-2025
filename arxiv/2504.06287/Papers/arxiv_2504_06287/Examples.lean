@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Gaigall, Stefan Weber, "Jointly
    Exchangeable Collective Risk Models: Interaction, Structure, and Limit Theorems",
-   arXiv:2504.06287 (v1), https://arxiv.org/abs/2504.06287. Original paper copyright (c) 2026
+   arXiv:2504.06287 (v2), https://arxiv.org/abs/2504.06287. Original paper copyright (c) 2026
    Daniel Gaigall, Stefan Weber (retained under CC BY 4.0:
    https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -11,10 +11,9 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Mathlib.MeasureTheory.Measure.Typeclasses.NullSingletonClass
 public import Mathlib.Probability.Distributions.Exponential
+public import Papers.arxiv_2504_06287.Graphon
 public import Papers.arxiv_2504_06287.Moments
-public import TauCeti.Probability.Distributions.Uniform.Basic
 public import TauCeti.Probability.Renewal.Count
 
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -25,7 +24,8 @@ import Mathlib.Probability.Distributions.Bernoulli
 import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Probability.Independence.Integration
 import Mathlib.Probability.ProductMeasure
-import TauCeti.Probability.Distributions.Exponential.Basic
+import Mathlib.Probability.StrongLaw
+import TauCeti.Probability.Distributions.Poisson.Basic
 import TauCeti.Probability.Independence.DisjointBlocks
 import TauCeti.Probability.Independence.InfinitePi
 import TauCeti.Probability.Renewal.Basic
@@ -34,12 +34,11 @@ import TauCeti.Probability.Renewal.Exponential.Independence
 import TauCeti.Probability.Renewal.Restart.Exponential
 
 /-!
-# Examples, Graphon Representation, and Non-Vacuity Witness
+# Examples and Graphon Representation
 
-Formalizes Remark 3 (`\label{graphon}`), Example 4 (`\label{exa1}` a–e), Example 5
-(`\label{exa2}` a–c), Example 6 (Section `\label{number}`, a–c), and an unconditional atomless
-homogeneous-Poisson joint-hypothesis non-vacuity witness
-(`exists_collective_risk_model_nonvacuous_witness`) for `arXiv:2504.06287v1`.
+Formalizes Remark 3 (Section 2.2, re-exported from `Papers.arxiv_2504_06287.Graphon`),
+Example 4 (Section 2.4, a–e), Example 5 (Section 2.4, a–c), and Example 6 (Section 2.5,
+a–c) for `arXiv:2504.06287v2`.
 
 ## Axioms
 
@@ -63,29 +62,6 @@ private lemma indepFun_restrict_of_iIndepFun {Ω ι : Type*} [MeasurableSpace Ω
   rw [IndepFun_iff_Indep, ← TauCeti.Probability.blockSigma_eq_comap_restrict,
     ← TauCeti.Probability.blockSigma_eq_comap_restrict]
   exact TauCeti.Probability.indep_blockSigma_of_disjoint hY hYm hST
-
-private lemma iIndepFun_comp_mp {Ω Ω' ι : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω']
-    {P : Measure Ω} {P' : Measure Ω'} {β : ι → Type*} [∀ i, MeasurableSpace (β i)]
-    {Y : ∀ i, Ω → β i} (hY : iIndepFun Y P) (hYm : ∀ i, Measurable (Y i))
-    {f : Ω' → Ω} (hf : MeasurePreserving f P' P) :
-    iIndepFun (fun i ω' ↦ Y i (f ω')) P' := by
-  classical
-  rw [iIndepFun_iff] at hY ⊢; intro S s hs
-  choose t₀ ht₀ hteq₀ using fun i (hi : i ∈ S) ↦ MeasurableSpace.measurableSet_comap.mp (hs i hi)
-  let t : ∀ i, Set (β i) := fun i ↦ if hi : i ∈ S then t₀ i hi else Set.univ
-  have ht : ∀ i, MeasurableSet (t i) := fun i ↦ by
-    dsimp only [t]; split_ifs with hi; exacts [ht₀ i hi, MeasurableSet.univ]
-  have hteq : ∀ i ∈ S, (fun ω' ↦ Y i (f ω')) ⁻¹' t i = s i := fun i hi ↦ by
-    dsimp only [t]; split_ifs; exact hteq₀ i hi
-  have hmset : ∀ i, MeasurableSet (Y i ⁻¹' t i) := fun i ↦ (ht i).preimage (hYm i)
-  have hpre : (⋂ i ∈ S, s i) = f ⁻¹' (⋂ i ∈ S, Y i ⁻¹' t i) := by
-    ext ω'; simp only [Set.mem_iInter, Set.mem_preimage]
-    exact forall₂_congr fun i hi ↦ by rw [← hteq i hi]; rfl
-  have hinter : MeasurableSet (⋂ i ∈ S, Y i ⁻¹' t i) :=
-    MeasurableSet.biInter S.countable_toSet fun i _ ↦ hmset i
-  rw [hpre, hf.measure_preimage hinter.nullMeasurableSet, hY S (fun i _ ↦ ⟨t i, ht i, rfl⟩)]
-  exact Finset.prod_congr rfl fun i hi ↦ by
-    rw [← hteq i hi]; exact (hf.measure_preimage (hmset i).nullMeasurableSet).symm
 
 private lemma jointlyExchangeable_of_iIndepFun_post {Ω ι β α : Type*} [MeasurableSpace Ω]
     [MeasurableSpace β] [MeasurableSpace α] {P : Measure Ω} {Y : ι → Ω → β}
@@ -158,11 +134,6 @@ private lemma disjoint_sum_image {α β : Type*} {A₁ A₂ : Set α} {B₁ B₂
       (Set.disjoint_left.mpr fun _ ⟨_, _, h1⟩ ⟨_, _, h2⟩ ↦ Sum.inr_ne_inl (h1.trans h2.symm))
       (Set.disjoint_image_of_injective Sum.inr_injective hB))
 
-private lemma measurable_le_ite {Ω : Type*} [MeasurableSpace Ω] {f g : Ω → ℝ}
-    (hf : Measurable f) (hg : Measurable g) :
-    Measurable (fun ω ↦ if f ω ≤ g ω then (1 : ℕ) else 0) :=
-  Measurable.ite (measurableSet_le hf hg) measurable_const measurable_const
-
 private noncomputable def bernoulliNat (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) : Measure ℕ :=
   ProbabilityTheory.bernoulliMeasure (1 : ℕ) 0 ⟨p, hp0, hp1⟩
 
@@ -175,138 +146,12 @@ private lemma bernoulliNat_singleton_one (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 
 
 end Helpers
 
-/-! ## Remark 3 (`\label{graphon}`): Graphon Functional Representations -/
-section Graphon
-
-variable {Ω : Type*}
-
-/-- Undirected random graph indicator array `X_{i,j} = 1_{ξ_{i,j} ≤ W(ξ, ξ_i, ξ_j)}`. -/
-noncomputable def graphonArray (W : ℝ → ℝ → ℝ → ℝ) (ξ : Ω → ℝ) (ξᵥ : ℕ → Ω → ℝ)
-    (ξₑ : Sym2 ℕ → Ω → ℝ) (p : ℕ × ℕ) (ω : Ω) : ℕ :=
-  if ξₑ s(p.1, p.2) ω ≤ W (ξ ω) (ξᵥ p.1 ω) (ξᵥ p.2 ω) then 1 else 0
-
-/-- Evaluation identity for `graphonArray`. -/
-@[simp] theorem graphonArray_apply (W : ℝ → ℝ → ℝ → ℝ) (ξ : Ω → ℝ) (ξᵥ : ℕ → Ω → ℝ)
-    (ξₑ : Sym2 ℕ → Ω → ℝ) (p : ℕ × ℕ) (ω : Ω) :
-    graphonArray W ξ ξᵥ ξₑ p ω =
-      if ξₑ s(p.1, p.2) ω ≤ W (ξ ω) (ξᵥ p.1 ω) (ξᵥ p.2 ω) then 1 else 0 := by rfl
-
-/-- Symmetry of `graphonArray` when `W` is symmetric in its last two arguments. -/
-theorem graphonArray_symm {W : ℝ → ℝ → ℝ → ℝ} (hW : ∀ a b c : ℝ, W a b c = W a c b)
-    (ξ : Ω → ℝ) (ξᵥ : ℕ → Ω → ℝ) (ξₑ : Sym2 ℕ → Ω → ℝ) (i j : ℕ) (ω : Ω) :
-    graphonArray W ξ ξᵥ ξₑ (i, j) ω = graphonArray W ξ ξᵥ ξₑ (j, i) ω := by
-  simp only [graphonArray_apply, Sym2.eq_swap, hW (ξ ω) (ξᵥ i ω) (ξᵥ j ω)]
-
-/-- Dissociated undirected graphon array `X_{i,j} = 1_{ξ_{i,j} ≤ W(ξ_i, ξ_j)}`. -/
-noncomputable def dissociatedGraphonArray (W : ℝ → ℝ → ℝ) (ξᵥ : ℕ → Ω → ℝ)
-    (ξₑ : Sym2 ℕ → Ω → ℝ) (p : ℕ × ℕ) (ω : Ω) : ℕ :=
-  if ξₑ s(p.1, p.2) ω ≤ W (ξᵥ p.1 ω) (ξᵥ p.2 ω) then 1 else 0
-
-/-- Evaluation identity for `dissociatedGraphonArray`. -/
-@[simp] theorem dissociatedGraphonArray_apply (W : ℝ → ℝ → ℝ) (ξᵥ : ℕ → Ω → ℝ)
-    (ξₑ : Sym2 ℕ → Ω → ℝ) (p : ℕ × ℕ) (ω : Ω) :
-    dissociatedGraphonArray W ξᵥ ξₑ p ω =
-      if ξₑ s(p.1, p.2) ω ≤ W (ξᵥ p.1 ω) (ξᵥ p.2 ω) then 1 else 0 := by rfl
-
-/-- Symmetry of `dissociatedGraphonArray` when `W` is symmetric. -/
-theorem dissociatedGraphonArray_symm {W : ℝ → ℝ → ℝ} (hW : ∀ a b : ℝ, W a b = W b a)
-    (ξᵥ : ℕ → Ω → ℝ) (ξₑ : Sym2 ℕ → Ω → ℝ) (i j : ℕ) (ω : Ω) :
-    dissociatedGraphonArray W ξᵥ ξₑ (i, j) ω = dissociatedGraphonArray W ξᵥ ξₑ (j, i) ω := by
-  simp only [dissociatedGraphonArray_apply, Sym2.eq_swap, hW (ξᵥ i ω) (ξᵥ j ω)]
-
-/-- **Remark 3 (`\label{graphon}`, general undirected case)**: `X_{i,j} = 1_{ξ_{i,j} ≤ W(ξ, ξ_i,
-ξ_j)}`
-is `{0, 1}`-valued, symmetric, and jointly exchangeable. -/
-theorem rmk_graphon [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
-    {W : ℝ → ℝ → ℝ → ℝ} (hWm : Measurable (fun x : ℝ × ℝ × ℝ ↦ W x.1 x.2.1 x.2.2))
-    (hW_symm : ∀ a b c : ℝ, W a b c = W a c b)
-    {ξ : Ω → ℝ} {ξᵥ : ℕ → Ω → ℝ} {ξₑ : Sym2 ℕ → Ω → ℝ}
-    (hξm : Measurable ξ) (hξᵥm : ∀ i, Measurable (ξᵥ i)) (hξₑm : ∀ q, Measurable (ξₑ q))
-    (hξ_law : HasLaw ξ (TauCeti.Probability.uniformMeasure 0 1) P)
-    (hξᵥ_law : ∀ i, HasLaw (ξᵥ i) (TauCeti.Probability.uniformMeasure 0 1) P)
-    (hξₑ_law : ∀ q, HasLaw (ξₑ q) (TauCeti.Probability.uniformMeasure 0 1) P)
-    (hindep : iIndepFun (Sum.elim (fun _ : Unit ↦ ξ) (Sum.elim ξᵥ ξₑ)) P) :
-    IsLossIndicators (graphonArray W ξ ξᵥ ξₑ) ∧
-      (∀ i j ω, graphonArray W ξ ξᵥ ξₑ (i, j) ω = graphonArray W ξ ξᵥ ξₑ (j, i) ω) ∧
-      TauCeti.Probability.JointlyExchangeable P (graphonArray W ξ ξᵥ ξₑ) := by
-  have := (inferInstance : IsProbabilityMeasure P)
-  let ι := Unit ⊕ ℕ ⊕ Sym2 ℕ
-  let Y : ι → Ω → ℝ := Sum.elim (fun _ : Unit ↦ ξ) (Sum.elim ξᵥ ξₑ)
-  have hYm : ∀ q : ι, Measurable (Y q) := by rintro (⟨⟩ | i | q); exacts [hξm, hξᵥm i, hξₑm q]
-  have hY_law : ∀ q : ι, HasLaw (Y q) (TauCeti.Probability.uniformMeasure 0 1) P := by
-    rintro (⟨⟩ | i | q); exacts [hξ_law, hξᵥ_law i, hξₑ_law q]
-  refine ⟨(isLossIndicators_def _).mpr ⟨fun p ↦ measurable_le_ite (hξₑm s(p.1, p.2))
-    (hWm.comp (hξm.prodMk ((hξᵥm p.1).prodMk (hξᵥm p.2)))),
-    fun p ω ↦ by simp only [graphonArray_apply]; split_ifs <;> simp⟩,
-    graphonArray_symm hW_symm ξ ξᵥ ξₑ, ?_⟩
-  let Φ : (ι → ℝ) → ℕ × ℕ → ℕ := fun y p ↦
-    if y (Sum.inr (Sum.inr s(p.1, p.2))) ≤
-        W (y (Sum.inl ())) (y (Sum.inr (Sum.inl p.1))) (y (Sum.inr (Sum.inl p.2)))
-      then 1 else 0
-  have coord : ∀ q : ι, Measurable fun y : ι → ℝ ↦ y q := measurable_pi_apply
-  have hΦ : Measurable Φ := Measurable.of_eval fun p ↦ measurable_le_ite (coord _)
-    (hWm.comp ((coord _).prodMk ((coord _).prodMk (coord _))))
-  refine jointlyExchangeable_of_iIndepFun_post hindep hYm Φ hΦ (fun _ _ ↦ rfl) fun σ ↦ ?_
-  let τ : ι ≃ ι := Equiv.sumCongr (Equiv.refl Unit) (Equiv.sumCongr σ (Sym2.equivCongr σ))
-  exact ⟨τ, fun _ ↦ id, fun _ ↦ measurable_id, fun q ↦ (hY_law (τ q)).identDistrib (hY_law q),
-    fun p ω ↦ by simp [Φ, τ]⟩
-
-/-- **Remark 3 (`\label{graphon}`, dissociated case)**: `X_{i,j} = 1_{ξ_{i,j} ≤ W(ξ_i, ξ_j)}` is
-`{0, 1}`-valued, symmetric, jointly exchangeable, and jointly dissociated. -/
-theorem rmk_graphon_dissociated [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
-    {W : ℝ → ℝ → ℝ} (hWm : Measurable (Function.uncurry W)) (hW_symm : ∀ a b : ℝ, W a b = W b a)
-    {ξᵥ : ℕ → Ω → ℝ} {ξₑ : Sym2 ℕ → Ω → ℝ}
-    (hξᵥm : ∀ i, Measurable (ξᵥ i)) (hξₑm : ∀ q, Measurable (ξₑ q))
-    (hξᵥ_law : ∀ i, HasLaw (ξᵥ i) (TauCeti.Probability.uniformMeasure 0 1) P)
-    (hξₑ_law : ∀ q, HasLaw (ξₑ q) (TauCeti.Probability.uniformMeasure 0 1) P)
-    (hindep : iIndepFun (Sum.elim ξᵥ ξₑ) P) :
-    IsLossIndicators (dissociatedGraphonArray W ξᵥ ξₑ) ∧
-      (∀ i j ω, dissociatedGraphonArray W ξᵥ ξₑ (i, j) ω =
-        dissociatedGraphonArray W ξᵥ ξₑ (j, i) ω) ∧
-      TauCeti.Probability.JointlyExchangeable P (dissociatedGraphonArray W ξᵥ ξₑ) ∧
-      TauCeti.Probability.JointlyDissociated P (dissociatedGraphonArray W ξᵥ ξₑ) := by
-  have := (inferInstance : IsProbabilityMeasure P)
-  let ι := ℕ ⊕ Sym2 ℕ
-  let Y : ι → Ω → ℝ := Sum.elim ξᵥ ξₑ
-  have hYm : ∀ q : ι, Measurable (Y q) := by rintro (i | q); exacts [hξᵥm i, hξₑm q]
-  have hY_law : ∀ q : ι, HasLaw (Y q) (TauCeti.Probability.uniformMeasure 0 1) P := by
-    rintro (i | q); exacts [hξᵥ_law i, hξₑ_law q]
-  refine ⟨(isLossIndicators_def _).mpr ⟨fun p ↦ measurable_le_ite (hξₑm s(p.1, p.2))
-    (hWm.comp ((hξᵥm p.1).prodMk (hξᵥm p.2))),
-    fun p ω ↦ by simp only [dissociatedGraphonArray_apply]; split_ifs <;> simp⟩,
-    dissociatedGraphonArray_symm hW_symm ξᵥ ξₑ, ?_, ?_⟩
-  · let Φ : (ι → ℝ) → ℕ × ℕ → ℕ := fun y p ↦
-      if y (Sum.inr s(p.1, p.2)) ≤ W (y (Sum.inl p.1)) (y (Sum.inl p.2)) then 1 else 0
-    have coord : ∀ q : ι, Measurable fun y : ι → ℝ ↦ y q := measurable_pi_apply
-    have hΦ : Measurable Φ := Measurable.of_eval fun p ↦ measurable_le_ite (coord _)
-      (hWm.comp ((coord _).prodMk (coord _)))
-    refine jointlyExchangeable_of_iIndepFun_post hindep hYm Φ hΦ (fun _ _ ↦ rfl) fun σ ↦ ?_
-    let τ : ι ≃ ι := Equiv.sumCongr σ (Sym2.equivCongr σ)
-    exact ⟨τ, fun _ ↦ id, fun _ ↦ measurable_id, fun q ↦ (hY_law (τ q)).identDistrib (hY_law q),
-      fun p ω ↦ by simp [Φ, τ]⟩
-  · let S : Set ℕ → Set ι := fun A ↦ Sum.inl '' A ∪ Sum.inr '' {q : Sym2 ℕ | ∀ z ∈ q, z ∈ A}
-    let ψ : ∀ f : ℕ → ℕ, (S (Set.range f) → ℝ) → ℕ × ℕ → ℕ := fun f v p ↦
-      if v ⟨Sum.inr s(f p.1, f p.2), Or.inr ⟨s(f p.1, f p.2), fun z hz ↦ by
-          rcases Sym2.mem_iff.mp hz with rfl | rfl <;> exact ⟨_, rfl⟩, rfl⟩⟩ ≤
-        W (v ⟨Sum.inl (f p.1), Or.inl ⟨f p.1, ⟨p.1, rfl⟩, rfl⟩⟩)
-          (v ⟨Sum.inl (f p.2), Or.inl ⟨f p.2, ⟨p.2, rfl⟩, rfl⟩⟩)
-      then 1 else 0
-    have hψ : ∀ f : ℕ → ℕ, Measurable (ψ f) := fun f ↦
-      have coordS : ∀ q : S (Set.range f), Measurable fun v : S (Set.range f) → ℝ ↦ v q :=
-        measurable_pi_apply
-      Measurable.of_eval fun p ↦ measurable_le_ite (coordS _)
-        (hWm.comp ((coordS _).prodMk (coordS _)))
-    exact jointlyDissociated_of_iIndepFun_factor hindep hYm S
-      (fun _ _ h ↦ disjoint_sum_image h (sym2_subset_disjoint h)) ψ hψ fun _ _ _ ↦ rfl
-
-end Graphon
-
-/-! ## Example 4 (`\label{exa1}`): Contagious Infection and Transmission Specifications -/
+/-! ## Example 4 (Section 2.4): Contagious Infection and Transmission Specifications -/
 section Example1
 
 variable {Ω : Type*}
 
-/-- **Example 4(a)** (`\label{exa1}`, Standard case): diagonal infections `J_i`, zero
+/-- **Example 4(a)** (Section 2.4, Standard case): diagonal infections `J_i`, zero
 transmissions. -/
 def standardLossIndicators (J : ℕ → Ω → ℕ) (p : ℕ × ℕ) (ω : Ω) : ℕ :=
   if p.1 = p.2 then J p.1 ω else 0
@@ -315,7 +160,7 @@ def standardLossIndicators (J : ℕ → Ω → ℕ) (p : ℕ × ℕ) (ω : Ω) :
 @[simp] theorem standardLossIndicators_apply (J : ℕ → Ω → ℕ) (p : ℕ × ℕ) (ω : Ω) :
     standardLossIndicators J p ω = if p.1 = p.2 then J p.1 ω else 0 := by rfl
 
-/-- **Example 4(b)** (`\label{exa1}`, Erdős–Rényi model): zero diagonal, symmetric off-diagonal
+/-- **Example 4(b)** (Section 2.4, Erdős–Rényi model): zero diagonal, symmetric off-diagonal
 `K_{i,j}`. -/
 def erdosRenyiLossIndicators (K : Sym2 ℕ → Ω → ℕ) (p : ℕ × ℕ) (ω : Ω) : ℕ :=
   if p.1 = p.2 then 0 else K s(p.1, p.2) ω
@@ -324,7 +169,7 @@ def erdosRenyiLossIndicators (K : Sym2 ℕ → Ω → ℕ) (p : ℕ × ℕ) (ω 
 @[simp] theorem erdosRenyiLossIndicators_apply (K : Sym2 ℕ → Ω → ℕ) (p : ℕ × ℕ) (ω : Ω) :
     erdosRenyiLossIndicators K p ω = if p.1 = p.2 then 0 else K s(p.1, p.2) ω := by rfl
 
-/-- **Example 4(c)** (`\label{exa1}`, Countermonotonic Erdős–Rényi model): directed edges
+/-- **Example 4(c)** (Section 2.4, Countermonotonic Erdős–Rényi model): directed edges
 oriented by fair coins
 `J_{i,j}` (`J_{i,j} K_{i,j}` for `i < j` and `(1 - J_{i,j}) K_{i,j}` for `i > j`). -/
 def countermonotonicErdosRenyiLossIndicators (J K : Sym2 ℕ → Ω → ℕ) (p : ℕ × ℕ) (ω : Ω) : ℕ :=
@@ -338,7 +183,7 @@ def countermonotonicErdosRenyiLossIndicators (J K : Sym2 ℕ → Ω → ℕ) (p 
       if p.1 < p.2 then J s(p.1, p.2) ω * K s(p.1, p.2) ω
       else if p.2 < p.1 then (1 - J s(p.1, p.2) ω) * K s(p.1, p.2) ω else 0 := by rfl
 
-/-- **Example 4(d)** (`\label{exa1}`, Erdős–Rényi model with infections): `J_i` on diagonal,
+/-- **Example 4(d)** (Section 2.4, Erdős–Rényi model with infections): `J_i` on diagonal,
 `K_{i,j}` off. -/
 def erdosRenyiWithInfectionsLossIndicators
     (J : ℕ → Ω → ℕ) (K : Sym2 ℕ → Ω → ℕ) (p : ℕ × ℕ) (ω : Ω) : ℕ :=
@@ -350,7 +195,7 @@ def erdosRenyiWithInfectionsLossIndicators
     erdosRenyiWithInfectionsLossIndicators J K p ω =
       if p.1 = p.2 then J p.1 ω else K s(p.1, p.2) ω := by rfl
 
-/-- **Example 4(e)** (`\label{exa1}`, Contagion model): `I_{i,i} = J_i`, `I_{i,j} = J_j K_{i,j}`
+/-- **Example 4(e)** (Section 2.4, Contagion model): `I_{i,i} = J_i`, `I_{i,j} = J_j K_{i,j}`
 (`i ≠ j`). -/
 def contagionLossIndicators (J : ℕ → Ω → ℕ) (K : ℕ × ℕ → Ω → ℕ) (p : ℕ × ℕ) (ω : Ω) : ℕ :=
   if p.1 = p.2 then J p.1 ω else J p.2 ω * K p ω
@@ -404,7 +249,7 @@ private lemma countermonotonic_perm_eq (σ : Equiv.Perm ℕ) (j k : ℕ) (hj : j
 
 variable [MeasurableSpace Ω] {P : Measure Ω}
 
-/-- **Example 4(a)** (`\label{exa1}`): standard diagonal-only infection array. -/
+/-- **Example 4(a)** (Section 2.4): standard diagonal-only infection array. -/
 theorem exa1_a [IsProbabilityMeasure P] {J : ℕ → Ω → ℕ}
     (hJm : ∀ i, Measurable (J i)) (hJ01 : ∀ i ω, J i ω = 0 ∨ J i ω = 1)
     (hJ_indep : iIndepFun J P) {pJ : ℝ} (hJp : ∀ i, P.real {ω | J i ω = 1} = pJ) :
@@ -432,7 +277,7 @@ theorem exa1_a [IsProbabilityMeasure P] {J : ℕ → Ω → ℕ}
     exact jointlyDissociated_of_iIndepFun_factor hJ_indep hJm (fun A ↦ A)
       (fun _ _ h ↦ h) ψ hψ fun _ _ _ ↦ rfl
 
-/-- **Example 4(b)** (`\label{exa1}`): Erdős–Rényi transmission array. -/
+/-- **Example 4(b)** (Section 2.4): Erdős–Rényi transmission array. -/
 theorem exa1_b [IsProbabilityMeasure P] {K : Sym2 ℕ → Ω → ℕ}
     (hKm : ∀ q, Measurable (K q)) (hK01 : ∀ q ω, K q ω = 0 ∨ K q ω = 1)
     (hK_indep : iIndepFun K P) {pK : ℝ} (hKp : ∀ q, P.real {ω | K q ω = 1} = pK) :
@@ -465,7 +310,7 @@ theorem exa1_b [IsProbabilityMeasure P] {K : Sym2 ℕ → Ω → ℕ}
     exact jointlyDissociated_of_iIndepFun_factor hK_indep hKm S
       (fun _ _ h ↦ sym2_subset_disjoint h) ψ hψ fun _ _ _ ↦ rfl
 
-/-- **Example 4(c)** (`\label{exa1}`): countermonotonic Erdős–Rényi model with fair orientation
+/-- **Example 4(c)** (Section 2.4): countermonotonic Erdős–Rényi model with fair orientation
 coins. -/
 theorem exa1_c [IsProbabilityMeasure P] {J K : Sym2 ℕ → Ω → ℕ}
     (hJm : ∀ q, Measurable (J q)) (hKm : ∀ q, Measurable (K q))
@@ -543,7 +388,7 @@ theorem exa1_c [IsProbabilityMeasure P] {J K : Sym2 ℕ → Ω → ℕ}
       (fun _ _ h ↦ disjoint_sum_image (sym2_subset_disjoint h) (sym2_subset_disjoint h))
       ψ hψ fun _ _ _ ↦ rfl
 
-/-- **Example 4(d)** (`\label{exa1}`): Erdős–Rényi model with diagonal infections. -/
+/-- **Example 4(d)** (Section 2.4): Erdős–Rényi model with diagonal infections. -/
 theorem exa1_d [IsProbabilityMeasure P] {J : ℕ → Ω → ℕ} {K : Sym2 ℕ → Ω → ℕ}
     (hJm : ∀ i, Measurable (J i)) (hKm : ∀ q, Measurable (K q))
     (hJ01 : ∀ i ω, J i ω = 0 ∨ J i ω = 1) (hK01 : ∀ q ω, K q ω = 0 ∨ K q ω = 1)
@@ -585,7 +430,7 @@ theorem exa1_d [IsProbabilityMeasure P] {J : ℕ → Ω → ℕ} {K : Sym2 ℕ �
     exact jointlyDissociated_of_iIndepFun_factor hindep hYm S
       (fun _ _ h ↦ disjoint_sum_image h (sym2_subset_disjoint h)) ψ hψ fun _ _ _ ↦ rfl
 
-/-- **Example 4(e)** (`\label{exa1}`): contagion model `I_{i,i} = J_i`, `I_{i,j} = J_j K_{i,j}`
+/-- **Example 4(e)** (Section 2.4): contagion model `I_{i,i} = J_i`, `I_{i,j} = J_j K_{i,j}`
 (`i ≠ j`). -/
 theorem exa1_e [IsProbabilityMeasure P] {J : ℕ → Ω → ℕ} {K : ℕ × ℕ → Ω → ℕ}
     (hJm : ∀ i, Measurable (J i)) (hKm : ∀ p : ℕ × ℕ, p.1 ≠ p.2 → Measurable (K p))
@@ -645,21 +490,32 @@ theorem exa1_e [IsProbabilityMeasure P] {J : ℕ → Ω → ℕ} {K : ℕ × ℕ
         (Set.disjoint_left.mpr fun _ h1 h2 ↦ Set.disjoint_left.mp hAB h1.1 h2.1))
       ψ hψ fun f p ω ↦ by by_cases hp : f p.1 = f p.2 <;> simp [ψ, hp]
 
-/-- Concrete inhabited realizations of all five specifications in Example 4 (`\label{exa1}` a–e). -/
+/-- Concrete inhabited realizations of all five specifications in Example 4 (Section 2.4 a–e). -/
 theorem exists_exa1_realizations {pJ pK : ℝ} (hpJ0 : 0 ≤ pJ) (hpJ1 : pJ ≤ 1)
     (hpK0 : 0 ≤ pK) (hpK1 : pK ≤ 1) :
     ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
       (Ia Ib Ic Id Ie : ℕ × ℕ → Ω → ℕ),
       (IsLossIndicators Ia ∧ TauCeti.Probability.JointlyExchangeable P Ia ∧
-        TauCeti.Probability.JointlyDissociated P Ia) ∧
+        TauCeti.Probability.JointlyDissociated P Ia ∧
+        (∀ i, P.real {ω | Ia (i, i) ω = 1} = pJ) ∧
+        (∀ i j ω, i ≠ j → Ia (i, j) ω = 0)) ∧
       (IsLossIndicators Ib ∧ TauCeti.Probability.JointlyExchangeable P Ib ∧
-        TauCeti.Probability.JointlyDissociated P Ib) ∧
+        TauCeti.Probability.JointlyDissociated P Ib ∧
+        (∀ i ω, Ib (i, i) ω = 0) ∧
+        (∀ i j, i ≠ j → P.real {ω | Ib (i, j) ω = 1} = pK)) ∧
       (IsLossIndicators Ic ∧ TauCeti.Probability.JointlyExchangeable P Ic ∧
-        TauCeti.Probability.JointlyDissociated P Ic) ∧
+        TauCeti.Probability.JointlyDissociated P Ic ∧
+        (∀ i ω, Ic (i, i) ω = 0) ∧
+        (∀ i j, i ≠ j → P.real {ω | Ic (i, j) ω = 1} = pK / 2) ∧
+        (∀ i j ω, i ≠ j → Ic (i, j) ω + Ic (j, i) ω = Ib (i, j) ω)) ∧
       (IsLossIndicators Id ∧ TauCeti.Probability.JointlyExchangeable P Id ∧
-        TauCeti.Probability.JointlyDissociated P Id) ∧
+        TauCeti.Probability.JointlyDissociated P Id ∧
+        (∀ i ω, Id (i, i) ω = Ia (i, i) ω) ∧
+        (∀ i j ω, i ≠ j → Id (i, j) ω = Ib (i, j) ω)) ∧
       (IsLossIndicators Ie ∧ TauCeti.Probability.JointlyExchangeable P Ie ∧
-        TauCeti.Probability.JointlyDissociated P Ie) := by
+        TauCeti.Probability.JointlyDissociated P Ie ∧
+        (∀ i ω, Ie (i, i) ω = Ia (i, i) ω) ∧
+        (∀ i j, i ≠ j → P.real {ω | Ie (i, j) ω = 1} = pJ * pK)) := by
   let ι := ℕ ⊕ Sym2 ℕ ⊕ Sym2 ℕ ⊕ ℕ × ℕ
   let μ : ι → Measure ℕ
     | Sum.inl _ => bernoulliNat pJ hpJ0 hpJ1
@@ -712,27 +568,94 @@ theorem exists_exa1_realizations {pJ pK : ℝ} (hpJ0 : 0 ≤ pJ) (hpJ1 : pJ ≤ 
       · exact congrArg Sum.inr (Subtype.ext (Sum.inr.inj (Sum.inr.inj (Sum.inr.inj h))))
     convert hbind.precomp hfinj using 1
     ext (i | q) ω <;> rfl
-  exact ⟨Ω, inferInstance, P, inferInstance, standardLossIndicators J,
+  have hmul_prob : ∀ {q₁ q₂ : ι} (hq : q₁ ≠ q₂) {r₁ r₂ : ℝ},
+      P.real {ω | bit q₁ ω = 1} = r₁ → P.real {ω | bit q₂ ω = 1} = r₂ →
+      P.real {ω | bit q₁ ω * bit q₂ ω = 1} = r₁ * r₂ := by
+    intro q₁ q₂ hq r₁ r₂ hr₁ hr₂
+    have hset : {ω : Ω | bit q₁ ω * bit q₂ ω = 1} =
+        {ω : Ω | bit q₁ ω = 1} ∩ {ω : Ω | bit q₂ ω = 1} := by
+      ext ω; simp only [Set.mem_ofPred_eq, Set.mem_inter_iff]
+      rcases hb01 q₁ ω with h1 | h1 <;> rcases hb01 q₂ ω with h2 | h2 <;> simp [h1, h2]
+    have hm1 : MeasurableSet ({1} : Set ℕ) := measurableSet_singleton 1
+    have hind12 := (hbind.indepFun hq).measure_inter_preimage_eq_mul {1} {1} hm1 hm1
+    rw [hset, ← hr₁, ← hr₂, measureReal_def, measureReal_def, measureReal_def, ← ENNReal.toReal_mul]
+    exact congrArg ENNReal.toReal hind12
+  have h1sub_mul_prob : ∀ {q₁ q₂ : ι} (hq : q₁ ≠ q₂) {r₁ r₂ : ℝ},
+      P.real {ω | bit q₁ ω = 1} = r₁ → P.real {ω | bit q₂ ω = 1} = r₂ →
+      P.real {ω | (1 - bit q₁ ω) * bit q₂ ω = 1} = (1 - r₁) * r₂ := by
+    intro q₁ q₂ hq r₁ r₂ hr₁ hr₂
+    have hset : {ω : Ω | (1 - bit q₁ ω) * bit q₂ ω = 1} =
+        {ω : Ω | bit q₁ ω = 0} ∩ {ω : Ω | bit q₂ ω = 1} := by
+      ext ω; simp only [Set.mem_ofPred_eq, Set.mem_inter_iff]
+      rcases hb01 q₁ ω with h1 | h1 <;> rcases hb01 q₂ ω with h2 | h2 <;> simp [h1, h2]
+    have hr10 : P.real {ω : Ω | bit q₁ ω = 0} = 1 - r₁ := by
+      have hc : {ω : Ω | bit q₁ ω = 0} = (bit q₁ ⁻¹' {1})ᶜ := by
+        ext ω; rcases hb01 q₁ ω with h | h <;> simp [h]
+      rw [hc, measureReal_compl ((hbm q₁) (measurableSet_singleton 1)), probReal_univ]
+      exact congrArg (1 - ·) hr₁
+    have hind12 := (hbind.indepFun hq).measure_inter_preimage_eq_mul {0} {1}
+      (measurableSet_singleton 0) (measurableSet_singleton 1)
+    rw [hset, ← hr10, ← hr₂, measureReal_def, measureReal_def, measureReal_def,
+      ← ENNReal.toReal_mul]
+    exact congrArg ENNReal.toReal hind12
+  have ha := exa1_a (fun i ↦ hbm _) (fun i ↦ hb01 _) (hbind.precomp Sum.inl_injective)
+    (fun i ↦ hbprob _)
+  have hb := exa1_b (fun q ↦ hbm _) (fun q ↦ hb01 _)
+    (hbind.precomp (Sum.inr_injective.comp Sum.inl_injective)) (fun q ↦ hbprob _)
+  have hc := exa1_c (fun q ↦ hbm _) (fun q ↦ hbm _) (fun q ↦ hb01 _) (fun q ↦ hb01 _) hind_c
+    (fun q ↦ hbprob _) (fun q ↦ hbprob _)
+  have hd := exa1_d (fun i ↦ hbm _) (fun q ↦ hbm _) (fun i ↦ hb01 _) (fun q ↦ hb01 _) hind_d
+    (fun i ↦ hbprob _) (fun q ↦ hbprob _)
+  have he := exa1_e (J := J) (K := Kpair) (fun i ↦ hbm _) (fun p _ ↦ hbm _) (fun i ↦ hb01 _)
+    (fun p ω _ ↦ hb01 _ ω) hind_e (fun i ↦ hbprob _) (fun p _ ↦ hbprob _)
+  refine ⟨Ω, inferInstance, P, inferInstance, standardLossIndicators J,
     erdosRenyiLossIndicators Ksym, countermonotonicErdosRenyiLossIndicators Jcoin Ksym,
     erdosRenyiWithInfectionsLossIndicators J Ksym, contagionLossIndicators J Kpair,
-    exa1_a (fun i ↦ hbm _) (fun i ↦ hb01 _) (hbind.precomp Sum.inl_injective) (fun i ↦ hbprob _),
-    exa1_b (fun q ↦ hbm _) (fun q ↦ hb01 _)
-      (hbind.precomp (Sum.inr_injective.comp Sum.inl_injective)) (fun q ↦ hbprob _),
-    exa1_c (fun q ↦ hbm _) (fun q ↦ hbm _) (fun q ↦ hb01 _) (fun q ↦ hb01 _) hind_c
-      (fun q ↦ hbprob _) (fun q ↦ hbprob _),
-    exa1_d (fun i ↦ hbm _) (fun q ↦ hbm _) (fun i ↦ hb01 _) (fun q ↦ hb01 _) hind_d
-      (fun i ↦ hbprob _) (fun q ↦ hbprob _),
-    exa1_e (fun i ↦ hbm _) (fun p _ ↦ hbm _) (fun i ↦ hb01 _) (fun p ω _ ↦ hb01 _ ω) hind_e
-      (fun i ↦ hbprob _) (fun p _ ↦ hbprob _)⟩
+    ⟨ha.1, ha.2.1, ha.2.2, fun i ↦ by simpa [standardLossIndicators_apply, J] using hbprob _,
+      fun i j ω hij ↦ by simp [standardLossIndicators_apply, hij]⟩,
+    ⟨hb.1, hb.2.1, hb.2.2, fun i ω ↦ by simp [erdosRenyiLossIndicators_apply],
+      fun i j hij ↦ by simpa [erdosRenyiLossIndicators_apply, hij, Ksym] using hbprob _⟩,
+    ⟨hc.1, hc.2.1, hc.2.2, fun i ω ↦ by simp [countermonotonicErdosRenyiLossIndicators_apply],
+      fun i j hij ↦ ?_, fun i j ω hij ↦ ?_⟩,
+    ⟨hd.1, hd.2.1, hd.2.2, fun i ω ↦ by simp [erdosRenyiWithInfectionsLossIndicators_apply,
+      standardLossIndicators_apply], fun i j ω hij ↦ by
+      simp [erdosRenyiWithInfectionsLossIndicators_apply, erdosRenyiLossIndicators_apply, hij]⟩,
+    ⟨he.1, he.2.1, he.2.2, fun i ω ↦ by simp [contagionLossIndicators_apply,
+      standardLossIndicators_apply], fun i j hij ↦ ?_⟩⟩
+  · rcases hij.lt_or_gt with hlt | hgt
+    · simp only [countermonotonicErdosRenyiLossIndicators_apply, hlt, ite_true]
+      simpa [Jcoin, Ksym, one_div, mul_comm, div_eq_mul_inv] using
+        hmul_prob (q₁ := Sum.inr (Sum.inr (Sum.inl s(i, j))))
+          (q₂ := Sum.inr (Sum.inl s(i, j))) (fun h ↦ Sum.inr_ne_inl (Sum.inr.inj h))
+          (hbprob _) (hbprob _)
+    · simp only [countermonotonicErdosRenyiLossIndicators_apply, hgt, not_lt.mpr hgt.le, ite_false,
+        ite_true]
+      have hprob := h1sub_mul_prob (q₁ := Sum.inr (Sum.inr (Sum.inl s(i, j))))
+        (q₂ := Sum.inr (Sum.inl s(i, j))) (fun h ↦ Sum.inr_ne_inl (Sum.inr.inj h))
+        (hbprob _) (hbprob _)
+      convert hprob using 1; norm_num; ring
+  · rcases hij.lt_or_gt with hlt | hgt
+    · simp only [countermonotonicErdosRenyiLossIndicators_apply, erdosRenyiLossIndicators_apply,
+        hij, hlt, not_lt.mpr hlt.le, ite_true, ite_false, Sym2.eq_swap]
+      rcases hb01 (Sum.inr (Sum.inr (Sum.inl s(i, j)))) ω with h | h <;>
+        simp [Jcoin, Ksym, h]
+    · simp only [countermonotonicErdosRenyiLossIndicators_apply, erdosRenyiLossIndicators_apply,
+        hij, hgt, not_lt.mpr hgt.le, ite_true, ite_false, Sym2.eq_swap]
+      rcases hb01 (Sum.inr (Sum.inr (Sum.inl s(i, j)))) ω with h | h <;>
+        simp [Jcoin, Ksym, h]
+  · simp only [contagionLossIndicators_apply, hij, ite_false]
+    have hprob := hmul_prob (q₁ := Sum.inl j) (q₂ := Sum.inr (Sum.inr (Sum.inr (i, j))))
+      (by simp) (hbprob _) (hbprob _)
+    simpa [J, Kpair] using hprob
 
 end Example1
 
-/-! ## Example 5 (`\label{exa2}`): Conditional Loss Expenditure Specifications -/
+/-! ## Example 5 (Section 2.4): Conditional Loss Expenditure Specifications -/
 section Example2
 
 variable {Ω : Type*}
 
-/-- **Example 5(b)** (`\label{exa2}`): comonotonic conditional loss expenditures `Z_{i,j} =
+/-- **Example 5(b)** (Section 2.4): comonotonic conditional loss expenditures `Z_{i,j} =
 h(Ztilde_j)`. -/
 def comonotonicLossExpenditures (h : ℝ → ℝ) (Ztilde : ℕ → Ω → ℝ) (p : ℕ × ℕ) (ω : Ω) : ℝ :=
   h (Ztilde p.2 ω)
@@ -741,7 +664,7 @@ def comonotonicLossExpenditures (h : ℝ → ℝ) (Ztilde : ℕ → Ω → ℝ) 
 @[simp] theorem comonotonicLossExpenditures_apply (h : ℝ → ℝ) (Ztilde : ℕ → Ω → ℝ)
     (p : ℕ × ℕ) (ω : Ω) : comonotonicLossExpenditures h Ztilde p ω = h (Ztilde p.2 ω) := by rfl
 
-/-- **Example 5(c)** (`\label{exa2}`): bivariate conditional loss expenditures `Z_{i,j} =
+/-- **Example 5(c)** (Section 2.4): bivariate conditional loss expenditures `Z_{i,j} =
 h(Ztilde_j, ε_{i,j})`. -/
 def bivariateLossExpenditures (h : ℝ → ℝ → ℝ) (Ztilde : ℕ → Ω → ℝ)
     (ε : ℕ × ℕ → Ω → ℝ) (p : ℕ × ℕ) (ω : Ω) : ℝ :=
@@ -754,7 +677,7 @@ def bivariateLossExpenditures (h : ℝ → ℝ → ℝ) (Ztilde : ℕ → Ω →
 
 variable [MeasurableSpace Ω] {P : Measure Ω}
 
-/-- **Example 5(a)** (`\label{exa2}`): i.i.d. nonnegative measurable conditional loss
+/-- **Example 5(a)** (Section 2.4): i.i.d. nonnegative measurable conditional loss
 expenditures. -/
 theorem exa2_a [IsProbabilityMeasure P] {Z : ℕ × ℕ → Ω → ℝ}
     (hZm : ∀ p, Measurable (Z p)) (hZ0 : ∀ p ω, 0 ≤ Z p ω)
@@ -766,7 +689,7 @@ theorem exa2_a [IsProbabilityMeasure P] {Z : ℕ × ℕ → Ω → ℝ}
     TauCeti.Probability.jointlyExchangeable_of_iIndepFun_identDistrib hZ_indep hZ_ident,
     (TauCeti.Probability.separatelyDissociated_of_iIndepFun hZ_indep hZm).jointlyDissociated⟩
 
-/-- **Example 5(b)** (`\label{exa2}`): comonotonic conditional loss expenditures `Z_{i,j} =
+/-- **Example 5(b)** (Section 2.4): comonotonic conditional loss expenditures `Z_{i,j} =
 h(Ztilde_j)`. -/
 theorem exa2_b [IsProbabilityMeasure P] {h : ℝ → ℝ} (hm : Measurable h)
     (h0 : ∀ x, 0 ≤ x → 0 ≤ h x) {Ztilde : ℕ → Ω → ℝ}
@@ -789,7 +712,7 @@ theorem exa2_b [IsProbabilityMeasure P] {h : ℝ → ℝ} (hm : Measurable h)
     exact jointlyDissociated_of_iIndepFun_factor hZ_indep hZm (fun A ↦ A)
       (fun _ _ hdisj ↦ hdisj) ψ hψ fun _ _ _ ↦ rfl
 
-/-- **Example 5(c)** (`\label{exa2}`): bivariate conditional loss expenditures `Z_{i,j} =
+/-- **Example 5(c)** (Section 2.4): bivariate conditional loss expenditures `Z_{i,j} =
 h(Ztilde_j, ε_{i,j})`. -/
 theorem exa2_c [IsProbabilityMeasure P] {h : ℝ → ℝ → ℝ} (hm : Measurable (Function.uncurry h))
     (h0 : ∀ x, 0 ≤ x → ∀ y ∈ Set.Icc (0 : ℝ) 1, 0 ≤ h x y)
@@ -829,34 +752,45 @@ theorem exa2_c [IsProbabilityMeasure P] {h : ℝ → ℝ → ℝ} (hm : Measurab
 
 end Example2
 
-/-! ## Example 6 (Section `\label{number}`): Counting Process Specifications -/
+/-! ## Example 6 (Section 2.5): Counting Process Specifications -/
 section Example3
 
 variable {Ω : Type*}
 
-/-- **Example 6(a)** (Section `\label{number}`, Constant post-zero counting process): `N t ω =
-if t = 0 then 0 else m`
-satisfies `IsCountingProcess` and `Assumption3`. -/
+/-- **Example 6(a)** (Section 2.5, Step counting process): `N t ω = if 1 ≤ t then m
+else 0` satisfies `IsCountingProcess` (including `N 0 = 0` and right-continuity) and
+`Assumption3`. -/
 theorem exa3_a [MeasurableSpace Ω] (P : Measure Ω) [IsFiniteMeasure P] (m : ℕ) :
-    let N : ℝ≥0 → Ω → ℕ := fun t _ ↦ if t = 0 then 0 else m
+    let N : ℝ≥0 → Ω → ℕ := fun t _ ↦ if (1 : ℝ≥0) ≤ t then m else 0
     IsCountingProcess N ∧ Assumption3 P N := by
   intro N
   refine ⟨(isCountingProcess_def N).mpr ⟨fun _ ↦ measurable_const, fun _ ↦ by simp [N],
-    fun _ s t hst ↦ ?_⟩, (assumption3_def P N).mpr fun t ↦ ?_⟩
-  · by_cases hs : s = 0
-    · simp [N, hs]
-    · have ht : t ≠ 0 := fun ht0 ↦ hs (le_antisymm (ht0 ▸ hst) zero_le)
-      simp [N, hs, ht]
-  · simpa [N] using (memLp_const (if t = 0 then (0 : ℝ) else m) :
-      MemLp (fun _ : Ω ↦ if t = 0 then (0 : ℝ) else m) 2 P)
+    fun _ s t hst ↦ ?_, fun _ t ↦ ?_⟩, (assumption3_def P N).mpr fun t ↦ ?_⟩
+  · dsimp only [N]
+    split_ifs with hs ht
+    exacts [le_rfl, absurd (hs.trans hst) ht, Nat.zero_le _, le_rfl]
+  · rcases lt_or_ge t (1 : ℝ≥0) with ht | ht
+    · exact tendsto_const_nhds.congr' (Filter.Eventually.mono
+        (nhdsWithin_le_nhds (isOpen_Iio.mem_nhds ht)) fun s hs ↦ by
+          simp [N, not_le.mpr hs, not_le.mpr ht])
+    · exact tendsto_const_nhds.congr' (Filter.Eventually.mono self_mem_nhdsWithin fun s hs ↦ by
+        simp [N, ht, ht.trans hs])
+  · simpa [N] using (memLp_const (if (1 : ℝ≥0) ≤ t then (m : ℝ) else 0) :
+      MemLp (fun _ : Ω ↦ if (1 : ℝ≥0) ≤ t then (m : ℝ) else 0) 2 P)
 
-/-- **Example 6(a)** (Section `\label{number}`, Zero counting process): `N ≡ 0` satisfies
-`IsCountingProcess` and
-`Assumption3`. -/
+/-- **Example 6(a)** (Section 2.5, Zero counting process): `N ≡ 0` satisfies
+`IsCountingProcess` and `Assumption3`. -/
 theorem exa3_a_zero [MeasurableSpace Ω] (P : Measure Ω) [IsFiniteMeasure P] :
     let N : ℝ≥0 → Ω → ℕ := fun _ _ ↦ 0
     IsCountingProcess N ∧ Assumption3 P N := by
   simpa using exa3_a P 0
+
+/-- **Example 6(a)** (Section 2.5, Constant process): `N ≡ m` satisfies
+`Assumption3`. -/
+theorem exa3_a_const [MeasurableSpace Ω] (P : Measure Ω) [IsFiniteMeasure P] (m : ℕ) :
+    let N : ℝ≥0 → Ω → ℕ := fun _ _ ↦ m
+    Assumption3 P N :=
+  (assumption3_def _ _).mpr fun _ ↦ memLp_const (m : ℝ)
 
 /-- Renewal counting process normalized at `t = 0` (`N 0 ω = 0` everywhere, right-constant paths).
 -/
@@ -945,7 +879,7 @@ private lemma ae_renewalCountNat_zero_of_expMeasure [MeasurableSpace Ω] {P : Me
     ⟨by simp [TauCeti.Probability.arrival_zero],
       by simpa [TauCeti.Probability.arrival_succ, TauCeti.Probability.arrival_zero] using hpos⟩
 
-/-- **Example 6(b)** (Section `\label{number}`, Poisson process from exponential interarrivals):
+/-- **Example 6(b)** (Section 2.5, Poisson process from exponential interarrivals):
 `poissonRenewalCount E`
 is a counting process and a rate-`r` homogeneous Poisson process, satisfies `Assumption3`, and
 obeys `N(t) / t → r` a.s. and `N(t) → ∞` a.s. -/
@@ -963,7 +897,10 @@ theorem exa3_b_of_expMeasure [MeasurableSpace Ω] {P : Measure Ω}
   have hcount : IsCountingProcess N := (isCountingProcess_def N).mpr
     ⟨fun t ↦ (TauCeti.Probability.measurable_renewalCountNat hEm t).sub
       (TauCeti.Probability.measurable_renewalCountNat hEm 0), fun ω ↦ tsub_self _,
-      fun ω _ _ hst ↦ Nat.sub_le_sub_right (TauCeti.Probability.monotone_renewalCountNat E ω hst) _⟩
+      fun ω _ _ hst ↦ Nat.sub_le_sub_right (TauCeti.Probability.monotone_renewalCountNat E ω hst) _,
+      fun ω t ↦ tendsto_const_nhds.congr'
+        ((TauCeti.Probability.eventually_renewalCountNat_eq_nhdsGE E t ω).mono fun s hs ↦ by
+          simp [N, hs])⟩
   have hindep_N : HasIndepIncrements N P := fun n t ht ↦
     (hasIndepIncrements_renewalCountNat hEm hE_indep hE_law n t ht).congr fun i ↦ by
       filter_upwards [hae_eq (t i.succ), hae_eq (t i.castSucc)] with ω h1 h2; simp [h1, h2]
@@ -984,64 +921,163 @@ theorem exa3_b_of_expMeasure [MeasurableSpace Ω] {P : Measure Ω}
     exact (TauCeti.Probability.tendsto_renewalCountNat_atTop htop).congr'
       (Eventually.of_forall fun t ↦ by simp [N, h0])
 
-/-- **Example 6(b)** (Section `\label{number}`, General homogeneous Poisson process): any
-homogeneous Poisson process `N`
-with rate `r > 0` satisfies `Assumption3`, has `Poisson(r * t)` marginals, and diverges to `∞`
-almost surely. -/
+/-- **Example 6(b)** (Section 2.5, General homogeneous Poisson process): any
+homogeneous Poisson process `N` with rate `r > 0` satisfies `Assumption3`, has `Poisson(r * t)`
+marginals, obeys `N(t) / t → r` almost surely, and diverges to `∞` almost surely. -/
 theorem exa3_b [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {N : ℝ≥0 → Ω → ℕ} {r : ℝ≥0} (hr : 0 < r) (hN : IsHomogeneousPoissonProcess P N r) :
     Assumption3 P N ∧ (∀ t : ℝ≥0, HasLaw (N t) (poissonMeasure (r * t)) P) ∧
+      (∀ᵐ ω ∂P, Tendsto (fun t : ℝ≥0 ↦ (N t ω : ℝ) / (t : ℝ)) atTop (𝓝 (r : ℝ))) ∧
       (∀ᵐ ω ∂P, Tendsto (fun t : ℝ≥0 ↦ N t ω) atTop atTop) := by
   have := (inferInstance : IsProbabilityMeasure P)
-  refine ⟨hN.assumption3, hN.hasLaw_eval, ?_⟩
-  have hchar : ∀ ω : Ω, Tendsto (fun t : ℝ≥0 ↦ N t ω) atTop atTop ↔
-      ∀ m : ℕ, ∃ k : ℕ, m ≤ N (k : ℝ≥0) ω := fun ω ↦
-    ⟨fun h m ↦ by
-      obtain ⟨t₀, ht₀⟩ := eventually_atTop.mp (tendsto_atTop.mp h m)
-      exact ⟨Nat.ceil (t₀ : ℝ), ht₀ _ (by exact_mod_cast Nat.le_ceil (t₀ : ℝ))⟩,
-    fun h ↦ tendsto_atTop.mpr fun m ↦ by
-      obtain ⟨k, hk⟩ := h m
-      exact eventually_atTop.mpr ⟨(k : ℝ≥0),
-        fun t ht ↦ hk.trans (hN.isCountingProcess.monotone ω ht)⟩⟩
-  have hset : {ω : Ω | ¬ Tendsto (fun t : ℝ≥0 ↦ N t ω) atTop atTop} =
-      ⋃ m : ℕ, ⋂ k : ℕ, {ω : Ω | N (k : ℝ≥0) ω < m} := by
-    ext ω; simp only [Set.mem_ofPred_eq, hchar ω, Set.mem_iUnion, Set.mem_iInter]
-    push Not; rfl
-  rw [ae_iff, hset]
-  refine measure_iUnion_null fun m ↦ le_antisymm ?_ bot_le
-  have hterm : ∀ j : ℕ, Tendsto (fun k : ℕ ↦ ENNReal.ofReal
-      (Real.exp (-((r : ℝ) * k)) * ((r : ℝ) * k) ^ j / (Nat.factorial j : ℝ)))
-      atTop (𝓝 0) := fun j ↦ by
-    have hpow := (Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero j).comp
-      (Tendsto.const_mul_atTop (NNReal.coe_pos.mpr hr) tendsto_natCast_atTop_atTop)
-    have hdiv : Tendsto (fun k : ℕ ↦ Real.exp (-((r : ℝ) * k)) * ((r : ℝ) * k) ^ j /
-        (Nat.factorial j : ℝ)) atTop (𝓝 0) := by
-      simpa [mul_comm, zero_div] using hpow.div_const (Nat.factorial j : ℝ)
-    simpa only [Function.comp_def, ENNReal.ofReal_zero] using
-      (ENNReal.continuous_ofReal.tendsto 0).comp hdiv
-  have hsum_lim : ∀ n : ℕ, Tendsto (fun k : ℕ ↦ ∑ j ∈ Finset.range n, ENNReal.ofReal
-      (Real.exp (-((r : ℝ) * k)) * ((r : ℝ) * k) ^ j / (Nat.factorial j : ℝ))) atTop (𝓝 0) := by
-    intro n; induction n with
-    | zero => simp
-    | succ n ih => simp_rw [Finset.sum_range_succ]; simpa using ih.add (hterm n)
-  refine le_of_tendsto_of_tendsto' tendsto_const_nhds (hsum_lim m) fun k ↦ ?_
-  calc P (⋂ n : ℕ, {ω | N (n : ℝ≥0) ω < m})
-      ≤ P (N (k : ℝ≥0) ⁻¹' (Finset.range m : Set ℕ)) :=
-        measure_mono fun ω hω ↦ by simpa using Set.mem_iInter.mp hω k
-    _ = poissonMeasure (r * k) (Finset.range m : Set ℕ) := by
-        rw [← Measure.map_apply (hN.isCountingProcess.measurable k) (Finset.measurableSet _),
-          (hN.hasLaw_eval k).map_eq]
-    _ = ∑ j ∈ Finset.range m, ENNReal.ofReal
-          (Real.exp (-((r : ℝ) * k)) * ((r : ℝ) * k) ^ j / (Nat.factorial j : ℝ)) := by
-        rw [show (Finset.range m : Set ℕ) = ⋃ j ∈ Finset.range m, ({j} : Set ℕ) by ext x; simp,
-          measure_biUnion_finset (fun _ _ _ _ hab ↦ Set.disjoint_singleton.mpr hab)
-            (fun j _ ↦ measurableSet_singleton j)]
-        refine Finset.sum_congr rfl fun j _ ↦ ?_
-        simpa using ProbabilityTheory.poissonMeasure_singleton (r * k) j
+  refine ⟨hN.assumption3, hN.hasLaw_eval, ?_, ?_⟩
+  · let Δ : ℕ → Ω → ℝ := fun k ω ↦ ((N ((k + 1 : ℕ) : ℝ≥0) ω - N (k : ℝ≥0) ω : ℕ) : ℝ)
+    have hΔ_m : ∀ k, Measurable (Δ k) := fun k ↦ measurable_from_nat.comp
+      ((hN.isCountingProcess.measurable _).sub (hN.isCountingProcess.measurable _))
+    have hΔ_indep : iIndepFun Δ P := by
+      rw [iIndepFun_iff_measure_inter_preimage_eq_mul]
+      intro S sets hsets
+      let n : ℕ := S.sup id + 1
+      have hinc := (hN.hasIndepIncrements n (fun i : Fin (n + 1) ↦ (i : ℝ≥0))
+        (fun _ _ hij ↦ Nat.cast_le.mpr hij)).comp (fun _ m ↦ (m : ℝ))
+        (fun _ ↦ measurable_from_nat)
+      let S' : Finset (Fin n) := Finset.univ.filter fun i : Fin n ↦ (i : ℕ) ∈ S
+      have hfin0 := (iIndepFun_iff_measure_inter_preimage_eq_mul.mp hinc) S'
+        (fun i hi ↦ hsets (i : ℕ) (Finset.mem_filter.mp hi).2)
+      have hfin : P (⋂ i ∈ S', Δ (i : ℕ) ⁻¹' sets (i : ℕ)) =
+          ∏ i ∈ S', P (Δ (i : ℕ) ⁻¹' sets (i : ℕ)) := hfin0
+      have hbij : ⋂ i ∈ S, Δ i ⁻¹' sets i = ⋂ i ∈ S', Δ (i : ℕ) ⁻¹' sets (i : ℕ) := by
+        ext ω; simp only [Set.mem_iInter, Set.mem_preimage, S', Finset.mem_filter, Finset.mem_univ,
+          true_and]
+        refine ⟨fun h i hi ↦ h (i : ℕ) hi, fun h j hj ↦ ?_⟩
+        have hjlt : j < n := Nat.lt_succ_of_le (Finset.le_sup (f := id) hj)
+        exact h ⟨j, hjlt⟩ hj
+      rw [hbij, hfin]
+      refine Finset.prod_bij (fun i _ ↦ (i : ℕ)) (fun i hi ↦ (Finset.mem_filter.mp hi).2)
+        (fun _ _ _ _ h ↦ Fin.ext h) (fun j hj ↦ ?_) (fun i _ ↦ rfl)
+      exact ⟨⟨j, Nat.lt_succ_of_le (Finset.le_sup (f := id) hj)⟩,
+        Finset.mem_filter.mpr ⟨Finset.mem_univ _, hj⟩, rfl⟩
+    have hΔ_law : ∀ k, HasLaw (Δ k) (Measure.map Nat.cast (poissonMeasure r)) P := fun k ↦ by
+      have hsub := hN.hasLaw_sub (s := (k : ℝ≥0)) (t := ((k + 1 : ℕ) : ℝ≥0))
+        (by exact_mod_cast Nat.le_succ k)
+      rw [show ((k + 1 : ℕ) : ℝ≥0) - (k : ℝ≥0) = 1 by
+        rw [Nat.cast_add, Nat.cast_one, add_tsub_cancel_left], mul_one] at hsub
+      exact HasLaw.comp
+        ⟨(measurable_from_nat : Measurable (Nat.cast : ℕ → ℝ)).aemeasurable, rfl⟩ hsub
+    have hΔ_int : Integrable (Δ 0) P := (hΔ_law 0).integrable_comp
+      ((TauCeti.Probability.memLp_id_map_cast_poissonMeasure r 1).integrable le_rfl)
+    have hΔ_mean : ∫ ω, Δ 0 ω ∂P = (r : ℝ) :=
+      TauCeti.Probability.integral_of_hasLaw_map_cast_poissonMeasure (hΔ_law 0)
+    have hΔ_ident : ∀ k, IdentDistrib (Δ k) (Δ 0) P P := fun k ↦ (hΔ_law k).identDistrib (hΔ_law 0)
+    have hslln := ProbabilityTheory.strong_law_ae_real Δ hΔ_int
+      (fun _ _ hij ↦ hΔ_indep.indepFun hij) hΔ_ident
+    rw [hΔ_mean] at hslln
+    filter_upwards [hslln] with ω hω
+    have hsum_eq : ∀ m : ℕ, ∑ k ∈ Finset.range m, Δ k ω = (N (m : ℝ≥0) ω : ℝ) := by
+      intro m; induction m with
+      | zero => simp [hN.isCountingProcess.zero ω]
+      | succ m ih =>
+        rw [Finset.sum_range_succ, ih]
+        have hle : N (m : ℝ≥0) ω ≤ N ((m + 1 : ℕ) : ℝ≥0) ω :=
+          hN.isCountingProcess.monotone ω (by exact_mod_cast Nat.le_succ m)
+        simp only [Δ, Nat.cast_sub hle]; ring
+    have hnat_lim : Tendsto (fun m : ℕ ↦ (N (m : ℝ≥0) ω : ℝ) / (m : ℝ)) atTop (𝓝 (r : ℝ)) := by
+      simpa [hsum_eq] using hω
+    have hfloor : Tendsto (fun t : ℝ≥0 ↦ ⌊(t : ℝ)⌋₊) atTop atTop :=
+      tendsto_atTop.mpr fun m ↦ eventually_atTop.mpr ⟨(m : ℝ≥0), fun t ht ↦
+        Nat.le_floor (by exact_mod_cast ht)⟩
+    have hlo : Tendsto (fun t : ℝ≥0 ↦
+        (N (⌊(t : ℝ)⌋₊ : ℝ≥0) ω : ℝ) / ((⌊(t : ℝ)⌋₊ + 1 : ℕ) : ℝ)) atTop (𝓝 (r : ℝ)) := by
+      have hratio : Tendsto (fun m : ℕ ↦ (m : ℝ) / ((m + 1 : ℕ) : ℝ)) atTop (𝓝 1) := by
+        have h' : Tendsto (fun m : ℕ ↦ 1 - 1 / ((m : ℝ) + 1)) atTop (𝓝 (1 - 0)) :=
+          tendsto_const_nhds.sub (tendsto_const_nhds.div_atTop
+            (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds))
+        rw [sub_zero] at h'
+        refine h'.congr' (eventually_atTop.mpr ⟨1, fun m _ ↦ ?_⟩)
+        push_cast; field_simp; ring
+      have hprod := (hnat_lim.mul hratio).congr' (eventually_atTop.mpr ⟨1, fun m (hm : 1 ≤ m) ↦ by
+        have hm0 : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+        exact div_mul_div_cancel₀ hm0⟩)
+      simpa only [mul_one, Function.comp_def] using hprod.comp hfloor
+    have hhi : Tendsto (fun t : ℝ≥0 ↦
+        (N ((⌊(t : ℝ)⌋₊ + 1 : ℕ) : ℝ≥0) ω : ℝ) / (⌊(t : ℝ)⌋₊ : ℝ)) atTop (𝓝 (r : ℝ)) := by
+      have hratio : Tendsto (fun m : ℕ ↦ ((m + 1 : ℕ) : ℝ) / (m : ℝ)) atTop (𝓝 1) := by
+        have h' : Tendsto (fun m : ℕ ↦ 1 + 1 / (m : ℝ)) atTop (𝓝 (1 + 0)) :=
+          tendsto_const_nhds.add (tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop)
+        rw [add_zero] at h'
+        refine h'.congr' (eventually_atTop.mpr ⟨1, fun m hm ↦ ?_⟩)
+        have hm0 : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+        push_cast; field_simp
+      have hprod := ((hnat_lim.comp (tendsto_add_atTop_nat 1)).mul hratio).congr'
+        (eventually_atTop.mpr ⟨1, fun m (hm : 1 ≤ m) ↦ by
+          have hm1 : ((m + 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+          exact div_mul_div_cancel₀ hm1⟩)
+      simpa only [mul_one, Function.comp_def] using hprod.comp hfloor
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlo hhi ?_ ?_
+    · filter_upwards [eventually_ge_atTop (1 : ℝ≥0)] with t ht
+      have ht_pos : (0 : ℝ) < t := by exact_mod_cast (zero_lt_one.trans_le ht)
+      have hk_le : (⌊(t : ℝ)⌋₊ : ℝ≥0) ≤ t := by
+        rw [← NNReal.coe_le_coe]; exact Nat.floor_le t.coe_nonneg
+      have ht_lt : (t : ℝ) < ((⌊(t : ℝ)⌋₊ + 1 : ℕ) : ℝ) := by
+        push_cast; exact Nat.lt_floor_add_one (t : ℝ)
+      exact div_le_div₀ (Nat.cast_nonneg _)
+        (Nat.cast_le.mpr (hN.isCountingProcess.monotone ω hk_le)) ht_pos ht_lt.le
+    · filter_upwards [eventually_ge_atTop (1 : ℝ≥0)] with t ht
+      have hk1 : 1 ≤ ⌊(t : ℝ)⌋₊ := Nat.le_floor (by exact_mod_cast ht)
+      have hk_pos : (0 : ℝ) < (⌊(t : ℝ)⌋₊ : ℝ) := Nat.cast_pos.mpr hk1
+      have hk_le : (⌊(t : ℝ)⌋₊ : ℝ) ≤ (t : ℝ) := Nat.floor_le t.coe_nonneg
+      have ht_le : t ≤ ((⌊(t : ℝ)⌋₊ + 1 : ℕ) : ℝ≥0) := by
+        rw [← NNReal.coe_le_coe]; push_cast; exact (Nat.lt_floor_add_one (t : ℝ)).le
+      exact div_le_div₀ (Nat.cast_nonneg _)
+        (Nat.cast_le.mpr (hN.isCountingProcess.monotone ω ht_le)) hk_pos hk_le
+  · have hchar : ∀ ω : Ω, Tendsto (fun t : ℝ≥0 ↦ N t ω) atTop atTop ↔
+        ∀ m : ℕ, ∃ k : ℕ, m ≤ N (k : ℝ≥0) ω := fun ω ↦
+      ⟨fun h m ↦ by
+        obtain ⟨t₀, ht₀⟩ := eventually_atTop.mp (tendsto_atTop.mp h m)
+        exact ⟨Nat.ceil (t₀ : ℝ), ht₀ _ (by exact_mod_cast Nat.le_ceil (t₀ : ℝ))⟩,
+      fun h ↦ tendsto_atTop.mpr fun m ↦ by
+        obtain ⟨k, hk⟩ := h m
+        exact eventually_atTop.mpr ⟨(k : ℝ≥0),
+          fun t ht ↦ hk.trans (hN.isCountingProcess.monotone ω ht)⟩⟩
+    have hset : {ω : Ω | ¬ Tendsto (fun t : ℝ≥0 ↦ N t ω) atTop atTop} =
+        ⋃ m : ℕ, ⋂ k : ℕ, {ω : Ω | N (k : ℝ≥0) ω < m} := by
+      ext ω; simp only [Set.mem_ofPred_eq, hchar ω, Set.mem_iUnion, Set.mem_iInter]
+      push Not; rfl
+    rw [ae_iff, hset]
+    refine measure_iUnion_null fun m ↦ le_antisymm ?_ bot_le
+    have hterm : ∀ j : ℕ, Tendsto (fun k : ℕ ↦ ENNReal.ofReal
+        (Real.exp (-((r : ℝ) * k)) * ((r : ℝ) * k) ^ j / (Nat.factorial j : ℝ)))
+        atTop (𝓝 0) := fun j ↦ by
+      have hpow := (Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero j).comp
+        (Tendsto.const_mul_atTop (NNReal.coe_pos.mpr hr) tendsto_natCast_atTop_atTop)
+      have hdiv : Tendsto (fun k : ℕ ↦ Real.exp (-((r : ℝ) * k)) * ((r : ℝ) * k) ^ j /
+          (Nat.factorial j : ℝ)) atTop (𝓝 0) := by
+        simpa [mul_comm, zero_div] using hpow.div_const (Nat.factorial j : ℝ)
+      simpa only [Function.comp_def, ENNReal.ofReal_zero] using
+        (ENNReal.continuous_ofReal.tendsto 0).comp hdiv
+    have hsum_lim : ∀ n : ℕ, Tendsto (fun k : ℕ ↦ ∑ j ∈ Finset.range n, ENNReal.ofReal
+        (Real.exp (-((r : ℝ) * k)) * ((r : ℝ) * k) ^ j / (Nat.factorial j : ℝ))) atTop (𝓝 0) := by
+      intro n; induction n with
+      | zero => simp
+      | succ n ih => simp_rw [Finset.sum_range_succ]; simpa using ih.add (hterm n)
+    refine le_of_tendsto_of_tendsto' tendsto_const_nhds (hsum_lim m) fun k ↦ ?_
+    calc P (⋂ n : ℕ, {ω | N (n : ℝ≥0) ω < m})
+        ≤ P (N (k : ℝ≥0) ⁻¹' (Finset.range m : Set ℕ)) :=
+          measure_mono fun ω hω ↦ by simpa using Set.mem_iInter.mp hω k
+      _ = poissonMeasure (r * k) (Finset.range m : Set ℕ) := by
+          rw [← Measure.map_apply (hN.isCountingProcess.measurable k) (Finset.measurableSet _),
+            (hN.hasLaw_eval k).map_eq]
+      _ = ∑ j ∈ Finset.range m, ENNReal.ofReal
+            (Real.exp (-((r : ℝ) * k)) * ((r : ℝ) * k) ^ j / (Nat.factorial j : ℝ)) := by
+          rw [show (Finset.range m : Set ℕ) = ⋃ j ∈ Finset.range m, ({j} : Set ℕ) by ext x; simp,
+            measure_biUnion_finset (fun _ _ _ _ hab ↦ Set.disjoint_singleton.mpr hab)
+              (fun j _ ↦ measurableSet_singleton j)]
+          refine Finset.sum_congr rfl fun j _ ↦ ?_
+          simpa using ProbabilityTheory.poissonMeasure_singleton (r * k) j
 
-/-- **Example 6(c)** (Section `\label{number}`, Cox process): time-changing a right-constant
-homogeneous Poisson process
-`Ntilde` (`r > 0`) by an increasing time change `T` (`T 0 = 0`, `T t → ∞` a.s.). -/
+/-- **Example 6(c)** (Section 2.5, Cox process): time-changing a homogeneous Poisson
+process `Ntilde` (`r > 0`) by an increasing right-continuous time change `T` (`T 0 = 0`,
+`T t → ∞` a.s., `T t ∈ L²(P)`). -/
 noncomputable def coxProcess (Ntilde : ℝ≥0 → Ω → ℕ) (T : ℝ≥0 → Ω → ℝ≥0)
     (t : ℝ≥0) (ω : Ω) : ℕ :=
   Ntilde (T t ω) ω
@@ -1079,410 +1115,148 @@ private lemma measurable_uncurry_of_rightConstant [MeasurableSpace Ω] {X : ℝ�
       nlinarith [Nat.floor_le (show 0 ≤ (s : ℝ) * (2 : ℝ) ^ k by positivity)]
     exact hq_le.trans_lt (add_lt_add_right hdiv_lt s)
 
-/-- **Example 6(c)** (Section `\label{number}`): a Cox process `N(t) = Ntilde(T(t))` is a
-counting process and satisfies
-`N(t) → ∞` a.s. -/
+/-- **Example 6(c)** (Section 2.5): a Cox process `N(t) = Ntilde(T(t))` driven by an
+independent homogeneous Poisson process `Ntilde` and a right-continuous strictly increasing
+square-integrable time change `T` (`T 0 = 0`, `T t → ∞` a.s.) is a counting process, satisfies
+`Assumption3`, and obeys `N(t) → ∞` a.s. -/
 theorem exa3_c [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {Ntilde : ℝ≥0 → Ω → ℕ} {r : ℝ≥0} (hr : 0 < r)
     (hNtilde : IsHomogeneousPoissonProcess P Ntilde r)
-    (hNtilde_rc : ∀ ω s, ∃ δ : ℝ≥0, 0 < δ ∧ ∀ u ∈ Set.Ico s (s + δ), Ntilde u ω = Ntilde s ω)
     {T : ℝ≥0 → Ω → ℝ≥0} (hTm : ∀ t, Measurable (T t))
     (hT0 : ∀ ω, T 0 ω = 0) (hT_mono : ∀ ω, StrictMono (fun t ↦ T t ω))
-    (hT_top : ∀ᵐ ω ∂P, Tendsto (fun t ↦ T t ω) atTop atTop) :
-    IsCountingProcess (coxProcess Ntilde T) ∧
+    (hT_rc : ∀ ω t, ContinuousWithinAt (fun s ↦ T s ω) (Set.Ici t) t)
+    (hT_top : ∀ᵐ ω ∂P, Tendsto (fun t ↦ T t ω) atTop atTop)
+    (hT_memLp : ∀ t : ℝ≥0, MemLp (fun ω ↦ (T t ω : ℝ)) 2 P)
+    (hindep : IndepFun (fun ω s ↦ Ntilde s ω) (fun ω t ↦ T t ω) P) :
+    IsCountingProcess (coxProcess Ntilde T) ∧ Assumption3 P (coxProcess Ntilde T) ∧
       (∀ᵐ ω ∂P, Tendsto (fun t : ℝ≥0 ↦ coxProcess Ntilde T t ω) atTop atTop) := by
   have hjoint : Measurable (Function.uncurry Ntilde) :=
-    measurable_uncurry_of_rightConstant hNtilde.isCountingProcess.measurable hNtilde_rc
-  refine ⟨(isCountingProcess_def (coxProcess Ntilde T)).mpr
-    ⟨fun t ↦ hjoint.comp ((hTm t).prodMk measurable_id),
-      fun ω ↦ by simp [coxProcess, hT0 ω, hNtilde.isCountingProcess.zero ω],
-      fun ω s t hst ↦ hNtilde.isCountingProcess.monotone ω ((hT_mono ω).monotone hst)⟩, ?_⟩
-  filter_upwards [(exa3_b hr hNtilde).2.2, hT_top] with ω hNtop hTtop
-  exact hNtop.comp hTtop
+    measurable_uncurry_of_rightConstant hNtilde.isCountingProcess.measurable
+      hNtilde.isCountingProcess.locally_rightConstant
+  have hm_cox : ∀ t, Measurable (coxProcess Ntilde T t) := fun t ↦
+    hjoint.comp ((hTm t).prodMk measurable_id)
+  have hcount : IsCountingProcess (coxProcess Ntilde T) := (isCountingProcess_def _).mpr
+    ⟨hm_cox, fun ω ↦ by simp [coxProcess, hT0 ω, hNtilde.isCountingProcess.zero ω],
+      fun ω s t hst ↦ hNtilde.isCountingProcess.monotone ω ((hT_mono ω).monotone hst),
+      fun ω t ↦ by
+        obtain ⟨δ, hδ, hconst⟩ := hNtilde.isCountingProcess.locally_rightConstant ω (T t ω)
+        have hlt : (fun s ↦ T s ω) ⁻¹' Set.Iio (T t ω + δ) ∈ nhdsWithin t (Set.Ici t) :=
+          (hT_rc ω t).preimage_mem_nhdsWithin (isOpen_Iio.mem_nhds (lt_add_of_pos_right _ hδ))
+        refine tendsto_const_nhds.congr' ?_
+        filter_upwards [hlt, self_mem_nhdsWithin] with s hs_lt hs_ge
+        exact (hconst _ ⟨(hT_mono ω).monotone hs_ge, hs_lt⟩).symm⟩
+  refine ⟨hcount, (assumption3_def _ _).mpr fun t ↦ ?_, ?_⟩
+  · -- Prove `MemLp (fun ω ↦ (coxProcess Ntilde T t ω : ℝ)) 2 P` via Tonelli on `(T t, Ntilde|_ℚ)`
+    let qHi : ℝ≥0 → ℕ → ℚ := fun s k ↦
+      ((Nat.floor ((s : ℝ) * (2 : ℝ) ^ k) + 1 : ℕ) : ℚ) / (2 : ℚ) ^ k
+    have hqHi_ge : ∀ s : ℝ≥0, ∀ k : ℕ, s ≤ Real.toNNReal (qHi s k : ℝ) := fun s k ↦ by
+      rw [Real.le_toNNReal_iff_coe_le (by positivity)]
+      push_cast [qHi]
+      rw [le_div_iff₀ (by positivity)]
+      exact (Nat.lt_floor_add_one _).le
+    have hqHi_le : ∀ s : ℝ≥0, ∀ k : ℕ,
+        Real.toNNReal (qHi s k : ℝ) ≤ s + (1 : ℝ≥0) / (2 : ℝ≥0) ^ k := fun s k ↦ by
+      rw [Real.toNNReal_le_iff_le_coe]; push_cast [qHi]
+      have h2pos : (0 : ℝ) < (2 : ℝ) ^ k := by positivity
+      rw [div_le_iff₀ h2pos]
+      have h1 : (1 : ℝ) / (2 : ℝ) ^ k * (2 : ℝ) ^ k = 1 := div_mul_cancel₀ 1 h2pos.ne'
+      nlinarith [Nat.floor_le (show 0 ≤ (s : ℝ) * (2 : ℝ) ^ k by positivity)]
+    have hqHi_m : ∀ k, Measurable (fun p : ℝ≥0 × (ℚ → ℕ) ↦ p.2 (qHi p.1 k)) := fun k ↦ by
+      let approx : ℝ≥0 → ℕ := fun s ↦ Nat.floor ((s : ℝ) * (2 : ℝ) ^ k)
+      have ha_m : Measurable approx :=
+        Nat.floor_mono.measurable.comp (NNReal.continuous_coe.measurable.mul_const _)
+      intro B hB
+      rw [show (fun p : ℝ≥0 × (ℚ → ℕ) ↦ p.2 (qHi p.1 k)) ⁻¹' B =
+          ⋃ m : ℕ, ((approx ⁻¹' {m}) ×ˢ
+            ((fun f : ℚ → ℕ ↦ f (((m + 1 : ℕ) : ℚ) / (2 : ℚ) ^ k)) ⁻¹' B)) by
+        ext ⟨s, f⟩; simp [approx, qHi]]
+      exact MeasurableSet.iUnion fun m ↦
+        (ha_m (measurableSet_singleton m)).prod ((measurable_pi_apply _ hB))
+    let Φ : ℝ≥0 × (ℚ → ℕ) → ℝ≥0∞ := fun p ↦ ⨅ k : ℕ, (p.2 (qHi p.1 k) : ℝ≥0∞) ^ 2
+    have hΦ_m : Measurable Φ := Measurable.iInf fun k ↦
+      (measurable_from_nat.comp (hqHi_m k)).pow_const 2
+    let f₀ : Ω → ℚ → ℕ := fun ω q ↦ Ntilde (Real.toNNReal q) ω
+    have hf₀_m : Measurable f₀ :=
+      Measurable.of_eval fun q ↦ hNtilde.isCountingProcess.measurable (Real.toNNReal q)
+    have hind_T_f0 : IndepFun (T t) f₀ P := by
+      let πT : (ℝ≥0 → ℝ≥0) → ℝ≥0 := fun g ↦ g t
+      let πN : (ℝ≥0 → ℕ) → (ℚ → ℕ) := fun g q ↦ g (Real.toNNReal q)
+      have hπT : Measurable πT := measurable_pi_apply t
+      have hπN : Measurable πN := Measurable.of_eval fun q ↦ measurable_pi_apply (Real.toNNReal q)
+      exact (hindep.symm).comp hπT hπN
+    have hΦ_eq : ∀ (s : ℝ≥0) (ω : Ω), Φ (s, f₀ ω) = (Ntilde s ω : ℝ≥0∞) ^ 2 := fun s ω ↦ by
+      dsimp only [Φ, f₀]
+      obtain ⟨δ, hδ, hconst⟩ := hNtilde.isCountingProcess.locally_rightConstant ω s
+      obtain ⟨k₀, hk₀⟩ := exists_pow_lt_of_lt_one hδ (by norm_num : ((1 / 2 : ℝ≥0) < 1))
+      have hle_all : ∀ k, (Ntilde s ω : ℝ≥0∞) ^ 2 ≤
+          (Ntilde (Real.toNNReal (qHi s k : ℝ)) ω : ℝ≥0∞) ^ 2 := fun k ↦ by
+        gcongr
+        exact hNtilde.isCountingProcess.monotone ω (hqHi_ge s k)
+      have heq_k₀ : Ntilde (Real.toNNReal (qHi s k₀ : ℝ)) ω = Ntilde s ω := by
+        apply hconst
+        refine ⟨hqHi_ge s k₀, (hqHi_le s k₀).trans_lt (add_lt_add_right ?_ s)⟩
+        simpa [one_div, inv_pow] using hk₀
+      exact le_antisymm ((iInf_le _ k₀).trans_eq (by rw [heq_k₀])) (le_iInf hle_all)
+    have hN_sq_lint : ∀ s : ℝ≥0,
+        ∫⁻ ω, (Ntilde s ω : ℝ≥0∞) ^ 2 ∂P = ENNReal.ofReal (((r : ℝ) * s) ^ 2 + (r : ℝ) * s) := by
+      intro s
+      have hlaw := hNtilde.hasLaw_eval s
+      have hcast_law :
+          HasLaw (fun ω ↦ (Ntilde s ω : ℝ)) (Measure.map Nat.cast (poissonMeasure (r * s))) P :=
+        HasLaw.comp ⟨(measurable_from_nat : Measurable (Nat.cast : ℕ → ℝ)).aemeasurable, rfl⟩ hlaw
+      have hint_sq : Integrable (fun ω ↦ (Ntilde s ω : ℝ) ^ 2) P :=
+        (hNtilde.memLp_natCast s).integrable_sq
+      have h_eq_int : ∫ ω, (Ntilde s ω : ℝ) ^ 2 ∂P = ((r : ℝ) * s) ^ 2 + (r : ℝ) * s := by
+        have hmap := integral_map (μ := P)
+          ((measurable_from_nat : Measurable (Nat.cast : ℕ → ℝ)).comp
+            (hNtilde.isCountingProcess.measurable s)).aemeasurable
+          (((measurable_id : Measurable (id : ℝ → ℝ)).pow_const 2).aestronglyMeasurable)
+        change ∫ y : ℝ, id y ^ 2 ∂(P.map fun ω ↦ (Ntilde s ω : ℝ)) =
+          ∫ ω : Ω, (Ntilde s ω : ℝ) ^ 2 ∂P at hmap
+        rw [hcast_law.map_eq] at hmap
+        simpa [TauCeti.Probability.integral_sq_map_cast_poissonMeasure] using hmap.symm
+      rw [← h_eq_int, ofReal_integral_eq_lintegral_ofReal hint_sq (ae_of_all _ fun _ ↦ sq_nonneg _)]
+      refine lintegral_congr fun ω ↦ ?_
+      rw [ENNReal.ofReal_pow (Nat.cast_nonneg _), ENNReal.ofReal_natCast]
+    have hlint_cox : ∫⁻ ω, (coxProcess Ntilde T t ω : ℝ≥0∞) ^ 2 ∂P =
+        ∫⁻ ω, ENNReal.ofReal (((r : ℝ) * T t ω) ^ 2 + (r : ℝ) * T t ω) ∂P := by
+      calc ∫⁻ ω, (coxProcess Ntilde T t ω : ℝ≥0∞) ^ 2 ∂P
+          = ∫⁻ ω, Φ (T t ω, f₀ ω) ∂P := lintegral_congr fun ω ↦ (hΦ_eq (T t ω) ω).symm
+        _ = ∫⁻ p, Φ p ∂(P.map fun ω ↦ (T t ω, f₀ ω)) :=
+            (lintegral_map hΦ_m ((hTm t).prodMk hf₀_m)).symm
+        _ = ∫⁻ p, Φ p ∂((P.map (T t)).prod (P.map f₀)) := by
+            rw [hind_T_f0.map_prod_eq_prod_map_map (hTm t).aemeasurable hf₀_m.aemeasurable]
+        _ = ∫⁻ s, (∫⁻ f, Φ (s, f) ∂(P.map f₀)) ∂(P.map (T t)) :=
+            lintegral_prod _ hΦ_m.aemeasurable
+        _ = ∫⁻ s, (∫⁻ ω, (Ntilde s ω : ℝ≥0∞) ^ 2 ∂P) ∂(P.map (T t)) := by
+            refine lintegral_congr fun s ↦ ?_
+            rw [show (fun f ↦ Φ (s, f)) = Φ ∘ Prod.mk s from rfl,
+              lintegral_map (hΦ_m.comp measurable_prodMk_left) hf₀_m]
+            exact lintegral_congr fun ω ↦ hΦ_eq s ω
+        _ = ∫⁻ s, ENNReal.ofReal (((r : ℝ) * s) ^ 2 + (r : ℝ) * s) ∂(P.map (T t)) :=
+            lintegral_congr hN_sq_lint
+        _ = ∫⁻ ω, ENNReal.ofReal (((r : ℝ) * T t ω) ^ 2 + (r : ℝ) * T t ω) ∂P :=
+            lintegral_map (ENNReal.measurable_ofReal.comp
+              (((measurable_const.mul NNReal.continuous_coe.measurable).pow_const 2).add
+                (measurable_const.mul NNReal.continuous_coe.measurable))) (hTm t)
+    have hT_int_sq : Integrable (fun ω ↦ ((r : ℝ) * T t ω) ^ 2 + (r : ℝ) * T t ω) P := by
+      have h1 : Integrable (fun ω ↦ (T t ω : ℝ) ^ 2) P := (hT_memLp t).integrable_sq
+      have h2 : Integrable (fun ω ↦ (T t ω : ℝ)) P := (hT_memLp t).integrable one_le_two
+      exact ((h1.const_mul ((r : ℝ) ^ 2)).add (h2.const_mul (r : ℝ))).congr
+        (Eventually.of_forall fun ω ↦ by simp [mul_pow])
+    have hlt_top : ∫⁻ ω, (coxProcess Ntilde T t ω : ℝ≥0∞) ^ 2 ∂P < ⊤ := by
+      rw [hlint_cox]; exact hT_int_sq.lintegral_lt_top
+    change MemLp ((Nat.cast : ℕ → ℝ) ∘ coxProcess Ntilde T t) 2 P
+    rw [memLp_two_iff_integrable_sq
+      ((measurable_from_nat : Measurable (Nat.cast : ℕ → ℝ)).comp (hm_cox t)).aestronglyMeasurable]
+    refine ⟨(((measurable_from_nat : Measurable (Nat.cast : ℕ → ℝ)).comp
+      (hm_cox t)).pow_const 2).aestronglyMeasurable, ?_⟩
+    rw [HasFiniteIntegral]
+    simpa [Real.eNorm_of_nonneg (sq_nonneg _), ENNReal.ofReal_pow (Nat.cast_nonneg _),
+      ENNReal.ofReal_natCast] using hlt_top
+  · filter_upwards [(exa3_b hr hNtilde).2.2.2, hT_top] with ω hNtop hTtop
+    exact hNtop.comp hTtop
 
 end Example3
-
-/-! ## Unconditional Non-Degenerate Joint-Hypothesis Witness -/
-section NonVacuousWitness
-
-private abbrev WitnessOmega : Type := (ℕ → ℝ≥0) × (Option ℕ → ℕ → ℕ)
-
-private noncomputable def witnessExpProb : Measure (ℕ → ℝ≥0) :=
-  Measure.infinitePi fun _ : ℕ ↦ TauCeti.Probability.nnrealExpMeasure 1
-private lemma witnessExpProb_def :
-    witnessExpProb = Measure.infinitePi fun _ : ℕ ↦ TauCeti.Probability.nnrealExpMeasure 1 := rfl
-
-private noncomputable def witnessCoin : Measure ℕ :=
-  bernoulliNat (1 / 2) (by norm_num) (by norm_num)
-private lemma witnessCoin_def :
-    witnessCoin = bernoulliNat (1 / 2) (by norm_num) (by norm_num) := rfl
-
-private noncomputable def witnessArrayProb : Measure (Option ℕ → ℕ → ℕ) :=
-  Measure.infinitePi fun _ : Option ℕ ↦ Measure.infinitePi fun _ : ℕ ↦ witnessCoin
-private lemma witnessArrayProb_def :
-    witnessArrayProb =
-      Measure.infinitePi fun _ : Option ℕ ↦ Measure.infinitePi fun _ : ℕ ↦ witnessCoin := rfl
-
-private instance : IsProbabilityMeasure (TauCeti.Probability.nnrealExpMeasure 1) :=
-  TauCeti.Probability.isProbabilityMeasure_nnrealExpMeasure zero_lt_one
-private instance : IsProbabilityMeasure witnessExpProb := by
-  rw [witnessExpProb_def]; infer_instance
-private instance : IsProbabilityMeasure witnessCoin := by
-  rw [witnessCoin_def, bernoulliNat]; infer_instance
-private instance : IsProbabilityMeasure witnessArrayProb := by
-  rw [witnessArrayProb_def]; infer_instance
-
-private noncomputable def witnessProb : Measure WitnessOmega := witnessExpProb.prod witnessArrayProb
-private lemma witnessProb_def : witnessProb = witnessExpProb.prod witnessArrayProb := rfl
-private instance : IsProbabilityMeasure witnessProb := by rw [witnessProb_def]; infer_instance
-
-attribute [irreducible] witnessExpProb witnessCoin witnessArrayProb witnessProb
-
-private lemma witnessProb_nullSingletonClass : NullSingletonClass witnessProb := by
-  have hExp1 : NullSingletonClass (TauCeti.Probability.nnrealExpMeasure 1) := ⟨fun x ↦ by
-    rw [TauCeti.Probability.nnrealExpMeasure_def 1,
-      Measure.map_apply measurable_real_toNNReal (measurableSet_singleton x)]
-    rcases eq_or_ne x 0 with rfl | hx
-    · rw [show Real.toNNReal ⁻¹' {0} = Set.Iic (0 : ℝ) by ext y; simp [Real.toNNReal_eq_zero]]
-      have hae := TauCeti.Probability.ae_pos_expMeasure 1
-      rw [ae_iff] at hae; convert hae using 2; ext y; simp
-    · have hpre : Real.toNNReal ⁻¹' {x} = {(x : ℝ)} := by
-        ext y; simp only [Set.mem_preimage, Set.mem_singleton_iff]
-        refine ⟨fun h ↦ ?_, fun h ↦ h ▸ Real.toNNReal_coe⟩
-        rw [← h, Real.coe_toNNReal y (le_of_not_ge fun hy ↦ hx (by
-          have := Real.toNNReal_of_nonpos hy; rw [this] at h; exact h.symm))]
-      rw [hpre, measure_singleton]⟩
-  have hExp : NullSingletonClass witnessExpProb := ⟨fun x ↦ le_antisymm (by
-    calc witnessExpProb {x}
-        ≤ witnessExpProb.map (Function.eval 0) {x 0} := by
-          rw [Measure.map_apply (measurable_pi_apply 0) (measurableSet_singleton (x 0))]
-          exact measure_mono fun y hy ↦ by rw [Set.mem_singleton_iff.mp hy]; rfl
-      _ = TauCeti.Probability.nnrealExpMeasure 1 {x 0} :=
-          by rw [witnessExpProb_def, Measure.infinitePi_map_eval]
-      _ = 0 := hExp1.measure_singleton (x 0)) bot_le⟩
-  refine ⟨fun x ↦ le_antisymm ?_ bot_le⟩
-  calc witnessProb {x}
-      ≤ witnessProb ({x.1} ×ˢ Set.univ) :=
-        measure_mono fun y hy ↦ by rw [Set.mem_singleton_iff.mp hy]; exact ⟨rfl, trivial⟩
-    _ = witnessExpProb {x.1} * witnessArrayProb Set.univ := by
-        rw [witnessProb_def, Measure.prod_prod]
-    _ = 0 := by simp [hExp.measure_singleton x.1]
-
-private noncomputable def witnessN (t : ℝ≥0) (ω : WitnessOmega) : ℕ :=
-  poissonRenewalCount (fun n (ω' : WitnessOmega) ↦ ω'.1 n) t ω
-
-private def witnessBit (x : Option ℕ) (j : ℕ) (ω : WitnessOmega) : ℕ :=
-  if ω.2 x j = 1 then 1 else 0
-
-private def witnessI (p : ℕ × ℕ) (ω : WitnessOmega) : ℕ := witnessBit none p.2 ω
-private def witnessZ (_p : ℕ × ℕ) (_ω : WitnessOmega) : ℝ := 1
-private noncomputable def witnessG (p : ℕ × ℕ) (ω : WitnessOmega) : ℝ :=
-  actualLoss witnessI witnessZ p ω
-private def witnessIk (k : ℕ) (p : ℕ × ℕ) (ω : WitnessOmega) : ℕ := witnessBit (some k) p.2 ω
-private def witnessZk (_k : ℕ) (_p : ℕ × ℕ) (_ω : WitnessOmega) : ℝ := 1
-private noncomputable def witnessGk (k : ℕ) : ℕ × ℕ → WitnessOmega → ℝ :=
-  actualLoss (witnessIk k) (witnessZk k)
-
-private lemma witness_mp_snd :
-    MeasurePreserving (Prod.snd : WitnessOmega → Option ℕ → ℕ → ℕ)
-      witnessProb witnessArrayProb :=
-  ⟨measurable_snd, by rw [witnessProb_def, Measure.map_snd_prod]; simp⟩
-
-private lemma witness_mp_bit (x : Option ℕ) (j : ℕ) :
-    MeasurePreserving (fun ω : WitnessOmega ↦ ω.2 x j) witnessProb witnessCoin := by
-  have h1 : MeasurePreserving (fun v : Option ℕ → ℕ → ℕ ↦ v x j) witnessArrayProb witnessCoin := by
-    rw [witnessArrayProb_def]
-    exact (measurePreserving_eval_infinitePi (fun _ : ℕ ↦ witnessCoin) j).comp
-      (measurePreserving_eval_infinitePi
-        (fun _ : Option ℕ ↦ Measure.infinitePi fun _ : ℕ ↦ witnessCoin) x)
-  exact h1.comp witness_mp_snd
-
-private lemma witness_mp_exp (n : ℕ) :
-    MeasurePreserving (fun ω : WitnessOmega ↦ ω.1 n)
-      witnessProb (TauCeti.Probability.nnrealExpMeasure 1) := by
-  have h1 : MeasurePreserving (fun u : ℕ → ℝ≥0 ↦ u n)
-      witnessExpProb (TauCeti.Probability.nnrealExpMeasure 1) := by
-    rw [witnessExpProb_def]
-    exact measurePreserving_eval_infinitePi (fun _ : ℕ ↦ TauCeti.Probability.nnrealExpMeasure 1) n
-  exact h1.comp ⟨measurable_fst, by rw [witnessProb_def, Measure.map_fst_prod]; simp⟩
-
-private lemma witness_bit_measurable (x : Option ℕ) (j : ℕ) :
-    Measurable (fun ω : WitnessOmega ↦ (witnessBit x j ω : ℝ)) :=
-  measurable_from_nat.comp ((measurable_of_countable (fun m : ℕ ↦ if m =
-    1 then (1 : ℕ) else 0)).comp
-    (witness_mp_bit x j).measurable)
-
-private lemma witness_bit_map (x : Option ℕ) (j : ℕ) :
-    witnessProb.map (fun ω : WitnessOmega ↦ (witnessBit x j ω : ℝ)) =
-      witnessCoin.map (fun m : ℕ ↦ if m = 1 then (1 : ℝ) else 0) := by
-  have hfun : (fun ω : WitnessOmega ↦ (witnessBit x j ω : ℝ)) =
-      (fun m : ℕ ↦ if m = 1 then (1 : ℝ) else 0) ∘ fun ω : WitnessOmega ↦ ω.2 x j := by
-    ext ω; by_cases h : ω.2 x j = 1 <;> simp [witnessBit, h]
-  rw [hfun, ← Measure.map_map (measurable_of_countable _) (witness_mp_bit x j).measurable,
-    (witness_mp_bit x j).map_eq]
-
-private lemma witness_bit_indep (x : Option ℕ) :
-    iIndepFun (fun j (ω : WitnessOmega) ↦ (witnessBit x j ω : ℝ)) witnessProb := by
-  have hmp : MeasurePreserving (fun ω : WitnessOmega ↦ ω.2 x)
-      witnessProb (Measure.infinitePi fun _ : ℕ ↦ witnessCoin) := by
-    have h1 : MeasurePreserving (fun v : Option ℕ → ℕ → ℕ ↦ v x)
-        witnessArrayProb (Measure.infinitePi fun _ : ℕ ↦ witnessCoin) := by
-      rw [witnessArrayProb_def]
-      exact measurePreserving_eval_infinitePi
-        (fun _ : Option ℕ ↦ Measure.infinitePi fun _ : ℕ ↦ witnessCoin) x
-    exact h1.comp witness_mp_snd
-  have h1 := (iIndepFun_comp_mp
-    (TauCeti.Probability.iIndepFun_eval_infinitePi (fun _ : ℕ ↦ witnessCoin))
-    (fun _ ↦ measurable_pi_apply _) hmp).comp (fun _ (m : ℕ) ↦ if m = 1 then (1 : ℝ) else 0)
-    (fun _ ↦ measurable_of_countable _)
-  convert h1 using 1
-  ext j ω; by_cases h : ω.2 x j = 1 <;> simp [witnessBit, h]
-
-private lemma witness_bit_memLp (x : Option ℕ) (j : ℕ) :
-    MemLp (fun ω : WitnessOmega ↦ (witnessBit x j ω : ℝ)) 2 witnessProb :=
-  MemLp.of_bound (witness_bit_measurable x j).aestronglyMeasurable
-    1 (ae_of_all _ fun ω ↦ by by_cases h : ω.2 x j = 1 <;> simp [witnessBit, h])
-
-private lemma witness_bit_variance (x : Option ℕ) (j : ℕ) :
-    Var[fun ω : WitnessOmega ↦ (witnessBit x j ω : ℝ); witnessProb] = 1 / 4 := by
-  have hint : ∫ ω : WitnessOmega, (witnessBit x j ω : ℝ) ∂witnessProb = 1 / 2 := by
-    change ∫ ω : WitnessOmega, id (witnessBit x j ω : ℝ) ∂witnessProb = 1 / 2
-    rw [← integral_map (witness_bit_measurable x j).aemeasurable aestronglyMeasurable_id,
-      witness_bit_map x j,
-      integral_map (measurable_of_countable _).aemeasurable aestronglyMeasurable_id]
-    have hind : (fun m : ℕ ↦ if m = 1 then (1 : ℝ) else 0) =
-        ({1} : Set ℕ).indicator (fun _ ↦ (1 : ℝ)) := by ext m; simp [Set.indicator]
-    simp only [id_eq, hind]
-    rw [integral_indicator_const (1 : ℝ) (measurableSet_singleton 1), smul_eq_mul, mul_one,
-      measureReal_def, witnessCoin_def, bernoulliNat_singleton_one]
-    norm_num
-  rw [variance_eq_sub (witness_bit_memLp x j)]
-  have hsq : (fun ω : WitnessOmega ↦ (witnessBit x j ω : ℝ) ^ 2) =
-      fun ω : WitnessOmega ↦ (witnessBit x j ω : ℝ) := by
-    ext ω; by_cases h : ω.2 x j = 1 <;> simp [witnessBit, h]
-  simp only [Pi.pow_apply, hsq, hint]; norm_num
-
-private lemma witness_interarrival_indep :
-    iIndepFun (fun n (ω : WitnessOmega) ↦ ω.1 n) witnessProb := by
-  have h1 : iIndepFun (fun n (u : ℕ → ℝ≥0) ↦ u n) witnessExpProb := by
-    rw [witnessExpProb_def]
-    exact TauCeti.Probability.iIndepFun_eval_infinitePi
-      (fun _ : ℕ ↦ TauCeti.Probability.nnrealExpMeasure 1)
-  exact iIndepFun_comp_mp h1 (fun _ ↦ measurable_pi_apply _)
-    ⟨measurable_fst, by rw [witnessProb_def, Measure.map_fst_prod]; simp⟩
-
-private lemma witness_interarrival_law (n : ℕ) :
-    HasLaw (fun ω : WitnessOmega ↦ (ω.1 n : ℝ)) (expMeasure 1) witnessProb := by
-  refine ⟨(NNReal.continuous_coe.measurable.comp (witness_mp_exp n).measurable).aemeasurable, ?_⟩
-  have hfun : (fun ω : WitnessOmega ↦ (ω.1 n : ℝ)) =
-      NNReal.toReal ∘ fun ω : WitnessOmega ↦ ω.1 n := rfl
-  have hcongr : Measure.map (NNReal.toReal ∘ Real.toNNReal) (expMeasure 1) =
-      Measure.map id (expMeasure 1) :=
-    Measure.map_congr ((TauCeti.Probability.ae_pos_expMeasure 1).mono fun x hx ↦
-      Real.coe_toNNReal x hx.le)
-  rw [hfun, ← Measure.map_map NNReal.continuous_coe.measurable (witness_mp_exp n).measurable,
-    (witness_mp_exp n).map_eq, TauCeti.Probability.nnrealExpMeasure_def 1,
-    Measure.map_map NNReal.continuous_coe.measurable measurable_real_toNNReal,
-    hcongr, Measure.map_id]
-
-private lemma witness_assumption1_2 :
-    Assumption1 witnessProb witnessG ∧ Assumption2 witnessProb witnessG := by
-  have hG_eq : ∀ p ω, witnessG p ω = (witnessBit none p.2 ω : ℝ) := fun p ω ↦ by
-    simp [witnessG, actualLoss_def, witnessI, witnessZ]
-  have hex := exa2_b measurable_id (fun _ hx ↦ hx) (witness_bit_measurable none)
-    (fun j ω ↦ Nat.cast_nonneg _) (witness_bit_indep none) fun j ↦
-    ⟨(witness_bit_measurable none j).aemeasurable, (witness_bit_measurable none 0).aemeasurable,
-      (witness_bit_map none j).trans (witness_bit_map none 0).symm⟩
-  have hG_com : witnessG = comonotonicLossExpenditures id
-      (fun j (ω : WitnessOmega) ↦ (witnessBit none j ω : ℝ)) := funext fun p ↦ funext (hG_eq p)
-  rw [hG_com]
-  exact ⟨(assumption1_def _ _).mpr ⟨hex.2.1, hex.1.measurable, fun p ↦
-    (witness_bit_memLp none p.2).ae_eq
-      (ae_of_all _ fun ω ↦ (comonotonicLossExpenditures_apply _ _ _ _).symm)⟩,
-    (assumption2_def _ _).mpr hex.2.2⟩
-
-private lemma witness_triple_slice_eq (u : ℕ → ℕ) (I : ℕ × ℕ → ℕ) (Z G : ℕ × ℕ → ℝ)
-    (hI : ∀ p, I p = if u p.2 = 1 then 1 else 0) (hZ : ∀ p, Z p = 1)
-    (hG : ∀ p, G p = (I p : ℝ) * Z p) :
-    (fun p ↦ if u p.2 = 1 then (1 : ℝ) else 0, fun p ↦ if u p.2 = 1 then (1 : ℕ) else 0,
-      fun _ ↦ (1 : ℝ)) = (G, I, Z) := by
-  refine Prod.ext (funext fun p ↦ ?_)
-    (Prod.ext (funext fun p ↦ (hI p).symm) (funext fun p ↦ (hZ p).symm))
-  simp only [hG p, hI p, hZ p, mul_one]; rw [apply_ite Nat.cast]; norm_num
-
-private lemma witness_assumption4 :
-    Assumption4 witnessProb witnessN witnessI witnessZ witnessG
-      witnessIk witnessZk witnessGk := by
-  have hI_m : ∀ x (p : ℕ × ℕ), Measurable (fun ω : WitnessOmega ↦ witnessBit x p.2 ω) :=
-    fun x p ↦ (measurable_of_countable (fun m : ℕ ↦ if m = 1 then (1 : ℕ) else 0)).comp
-      (witness_mp_bit x p.2).measurable
-  have hI_01 : ∀ x (p : ℕ × ℕ) ω, witnessBit x p.2 ω = 0 ∨ witnessBit x p.2 ω = 1 :=
-    fun x p ω ↦ by by_cases h : ω.2 x p.2 = 1 <;> simp [witnessBit, h]
-  have hZ : IsLossExpenditures witnessZ :=
-    (isLossExpenditures_def _).mpr ⟨fun _ ↦ measurable_const, fun _ _ ↦ zero_le_one⟩
-  let tripleOfSlice (u : ℕ → ℕ) : (ℕ × ℕ → ℝ) × (ℕ × ℕ → ℕ) × (ℕ × ℕ → ℝ) :=
-    (fun p ↦ if u p.2 = 1 then 1 else 0, fun p ↦ if u p.2 = 1 then 1 else 0, fun _ ↦ 1)
-  have htriple_m : Measurable tripleOfSlice :=
-    (Measurable.of_eval fun p : ℕ × ℕ ↦
-      (measurable_of_countable (fun m : ℕ ↦ if m = 1 then (1 : ℝ) else 0)).comp
-        (measurable_pi_apply p.2)).prodMk
-    ((Measurable.of_eval fun p : ℕ × ℕ ↦
-      (measurable_of_countable (fun m : ℕ ↦ if m = 1 then (1 : ℕ) else 0)).comp
-        (measurable_pi_apply p.2)).prodMk
-      (Measurable.of_eval fun _ : ℕ × ℕ ↦ measurable_const))
-  have hslice_mp : ∀ x : Option ℕ, MeasurePreserving (fun ω : WitnessOmega ↦ ω.2 x)
-      witnessProb (Measure.infinitePi fun _ : ℕ ↦ witnessCoin) := fun x ↦ by
-    have h1 : MeasurePreserving (fun v : Option ℕ → ℕ → ℕ ↦ v x)
-        witnessArrayProb (Measure.infinitePi fun _ : ℕ ↦ witnessCoin) := by
-      rw [witnessArrayProb_def]
-      exact measurePreserving_eval_infinitePi
-        (fun _ : Option ℕ ↦ Measure.infinitePi fun _ : ℕ ↦ witnessCoin) x
-    exact h1.comp witness_mp_snd
-  have hslice_law : ∀ x : Option ℕ, HasLaw (fun ω : WitnessOmega ↦ ω.2 x)
-      (Measure.infinitePi fun _ : ℕ ↦ witnessCoin) witnessProb := fun x ↦
-    ⟨(hslice_mp x).measurable.aemeasurable, (hslice_mp x).map_eq⟩
-  have hident : ∀ k : ℕ, IdentDistrib
-      (fun ω : WitnessOmega ↦
-        (fun p ↦ witnessGk k p ω, fun p ↦ witnessIk k p ω, fun p ↦ witnessZk k p ω))
-      (fun ω : WitnessOmega ↦
-        (fun p ↦ witnessG p ω, fun p ↦ witnessI p ω, fun p ↦ witnessZ p ω))
-      witnessProb witnessProb := fun k ↦ by
-    have hcomp := ((hslice_law (some k)).identDistrib (hslice_law none)).comp htriple_m
-    have hL : (tripleOfSlice ∘ fun ω : WitnessOmega ↦ ω.2 (some k)) =
-        fun ω ↦ (fun p ↦ witnessGk k p ω, fun p ↦ witnessIk k p ω, fun p ↦ witnessZk k p ω) :=
-      funext fun ω ↦ witness_triple_slice_eq (ω.2 (some k)) _ _ _
-        (fun _ ↦ rfl) (fun _ ↦ rfl) (fun p ↦ actualLoss_def (witnessIk k) (witnessZk k) p ω)
-    have hR : (tripleOfSlice ∘ fun ω : WitnessOmega ↦ ω.2 none) =
-        fun ω ↦ (fun p ↦ witnessG p ω, fun p ↦ witnessI p ω, fun p ↦ witnessZ p ω) :=
-      funext fun ω ↦ witness_triple_slice_eq (ω.2 none) _ _ _
-        (fun _ ↦ rfl) (fun _ ↦ rfl) (fun p ↦ actualLoss_def witnessI witnessZ p ω)
-    rwa [hL, hR] at hcomp
-  have hN_ind : IndepFun (fun ω t ↦ witnessN t ω)
-      (fun ω (x : Option ℕ) ↦ match x with
-        | none => (fun p ↦ witnessG p ω, fun p ↦ witnessI p ω, fun p ↦ witnessZ p ω)
-        | some k => (fun p ↦ witnessGk k p ω, fun p ↦ witnessIk k p ω, fun p ↦ witnessZk k p ω))
-      witnessProb := by
-    let φ₁ : (ℕ → ℝ≥0) → ℝ≥0 → ℕ := fun u t ↦
-      poissonRenewalCount (fun n (w : ℕ → ℝ≥0) ↦ w n) t u
-    have hφ₁ : Measurable φ₁ := Measurable.of_eval fun t ↦
-      (TauCeti.Probability.measurable_renewalCountNat measurable_pi_apply t).sub
-        (TauCeti.Probability.measurable_renewalCountNat measurable_pi_apply 0)
-    let φ₂ : (Option ℕ → ℕ → ℕ) → Option ℕ →
-        (ℕ × ℕ → ℝ) × (ℕ × ℕ → ℕ) × (ℕ × ℕ → ℝ) := fun v x ↦ tripleOfSlice (v x)
-    have hφ₂ : Measurable φ₂ := Measurable.of_eval fun x ↦ htriple_m.comp (measurable_pi_apply x)
-    have hprod : IndepFun (fun ω : WitnessOmega ↦ φ₁ ω.1)
-        (fun ω : WitnessOmega ↦ φ₂ ω.2) witnessProb := by
-      rw [witnessProb_def]; exact ProbabilityTheory.indepFun_prod hφ₁ hφ₂
-    refine hprod.congr (Eventually.of_forall fun ω ↦ ?_) (Eventually.of_forall fun ω ↦ ?_)
-    · ext t; dsimp only [φ₁, witnessN, poissonRenewalCount]
-      rw [TauCeti.Probability.renewalCountNat_comp (fun n (w : ℕ → ℝ≥0) ↦ w n) Prod.fst t ω,
-        TauCeti.Probability.renewalCountNat_comp (fun n (w : ℕ → ℝ≥0) ↦ w n) Prod.fst 0 ω]
-    · refine funext fun x ↦ ?_
-      rcases x with _ | k
-      · exact witness_triple_slice_eq (ω.2 none) _ _ _
-          (fun _ ↦ rfl) (fun _ ↦ rfl) (fun p ↦ actualLoss_def witnessI witnessZ p ω)
-      · exact witness_triple_slice_eq (ω.2 (some k)) _ _ _
-          (fun _ ↦ rfl) (fun _ ↦ rfl) (fun p ↦ actualLoss_def (witnessIk k) (witnessZk k) p ω)
-  have harr_ind : iIndepFun
-      (fun (x : Option ℕ) (ω : WitnessOmega) ↦ match x with
-        | none => (fun p ↦ witnessG p ω, fun p ↦ witnessI p ω, fun p ↦ witnessZ p ω)
-        | some k => (fun p ↦ witnessGk k p ω, fun p ↦ witnessIk k p ω, fun p ↦ witnessZk k p ω))
-      witnessProb := by
-    have hev0 : iIndepFun (fun (x : Option ℕ) (v : Option ℕ → ℕ → ℕ) ↦ v x) witnessArrayProb := by
-      rw [witnessArrayProb_def]
-      exact TauCeti.Probability.iIndepFun_eval_infinitePi
-        (fun _ : Option ℕ ↦ Measure.infinitePi fun _ : ℕ ↦ witnessCoin)
-    have hev := (iIndepFun_comp_mp hev0 (fun _ ↦ measurable_pi_apply _) witness_mp_snd).comp
-      (fun _ ↦ tripleOfSlice) (fun _ ↦ htriple_m)
-    convert hev using 1
-    refine funext fun x ↦ funext fun ω ↦ ?_
-    rcases x with _ | k
-    · exact (witness_triple_slice_eq (ω.2 none) _ _ _
-        (fun _ ↦ rfl) (fun _ ↦ rfl) (fun p ↦ actualLoss_def witnessI witnessZ p ω)).symm
-    · exact (witness_triple_slice_eq (ω.2 (some k)) _ _ _ (fun _ ↦ rfl) (fun _ ↦ rfl)
-        (fun p ↦ actualLoss_def (witnessIk k) (witnessZk k) p ω)).symm
-  exact Assumption4.mk' ((isLossIndicators_def _).mpr ⟨hI_m none, hI_01 none⟩) hZ (fun _ _ ↦ rfl)
-    (fun k ↦ (isLossIndicators_def _).mpr ⟨hI_m (some k), hI_01 (some k)⟩) (fun _ ↦ hZ)
-    (fun _ _ _ ↦ rfl) hident hN_ind harr_ind
-
-private lemma witness_tauSq_pos : 0 < tauSq witnessProb witnessG := by
-  have hG_eq : ∀ i j : ℕ, witnessG (i, j) = fun ω ↦ (witnessBit none j ω : ℝ) := fun i j ↦ by
-    ext ω; simp [witnessG, actualLoss_def, witnessI, witnessZ]
-  have hmem := witness_bit_memLp none
-  have hind : ∀ i j : ℕ, i ≠ j →
-      cov[fun ω : WitnessOmega ↦ (witnessBit none i ω : ℝ),
-        fun ω : WitnessOmega ↦ (witnessBit none j ω : ℝ); witnessProb] = 0 :=
-    fun i j hij ↦ ((witness_bit_indep none).indepFun hij).covariance_eq_zero (hmem i) (hmem j)
-  rw [tauSq_def, hG_eq 0 1, hG_eq 0 2, hG_eq 1 0, hG_eq 2 0, hind 1 2 (by decide),
-    hind 1 0 (by decide), hind 0 2 (by decide),
-    covariance_self (hmem 0).aestronglyMeasurable.aemeasurable, witness_bit_variance none 0]
-  norm_num
-
-private lemma witness_sigmaLSq_pos {n : ℕ} (hn : n ≥ 1) :
-    0 < sigmaLSq witnessProb witnessG n := by
-  have hG_eq : ∀ p ω, witnessG p ω = (witnessBit none p.2 ω : ℝ) := fun p ω ↦ by
-    simp [witnessG, actualLoss_def, witnessI, witnessZ]
-  have hval : sigmaLSq witnessProb witnessG n = (n : ℝ) ^ 3 / 4 := by
-    rw [sigmaLSq_def, show (fun ω : WitnessOmega ↦ ∑ i ∈ Finset.range n, ∑ j ∈ Finset.range n,
-        witnessG (i, j) ω) = fun ω : WitnessOmega ↦ (n : ℝ) *
-        (∑ j ∈ Finset.range n, fun ω' : WitnessOmega ↦ (witnessBit none j ω' : ℝ)) ω by
-      ext ω; simp [hG_eq, Finset.sum_const, nsmul_eq_mul], variance_const_mul,
-      IndepFun.variance_sum (fun j _ ↦ witness_bit_memLp none j)
-        (fun i _ j _ hij ↦ (witness_bit_indep none).indepFun hij)]
-    simp_rw [witness_bit_variance none, Finset.sum_const, Finset.card_range, nsmul_eq_mul]; ring
-  rw [hval]; have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr hn; positivity
-
-/-- **Unconditional non-vacuity witness**: constructs an explicit atomless (`NullSingletonClass`)
-probability space `(Ω, P)` with a rate-`1` homogeneous Poisson process `N`, `Bernoulli(1/2)`
-column-driven indicator arrays `I`, unit expenditures `Z ≡ 1`, and losses `G = I * Z`
-simultaneously satisfying `IsProbabilityMeasure P`, `NullSingletonClass P`,
-`IsCountingProcess N`, `IsHomogeneousPoissonProcess P N 1`, `Assumption1 P G`,
-`Assumption2 P G`, `Assumption3 P N`, `Assumption4 P N I Z G Iₖ Zₖ Gₖ`, `0 < tauSq P G`,
-`∀ n ≥ 1, 0 < sigmaLSq P G n`, `∀ n ≥ 1, ∀ t > 0, 0 < sigmaSSq P Gₖ N n t`, and
-`∀ᵐ ω ∂P, Tendsto (fun t ↦ N t ω) atTop atTop`. -/
-theorem exists_collective_risk_model_nonvacuous_witness :
-    ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (N : ℝ≥0 → Ω → ℕ)
-      (I : ℕ × ℕ → Ω → ℕ) (Z : ℕ × ℕ → Ω → ℝ) (G : ℕ × ℕ → Ω → ℝ)
-      (Iₖ : ℕ → ℕ × ℕ → Ω → ℕ) (Zₖ : ℕ → ℕ × ℕ → Ω → ℝ) (Gₖ : ℕ → ℕ × ℕ → Ω → ℝ),
-      IsProbabilityMeasure P ∧ NullSingletonClass P ∧ IsCountingProcess N ∧
-      IsHomogeneousPoissonProcess P N 1 ∧ Assumption1 P G ∧ Assumption2 P G ∧
-      Assumption3 P N ∧ Assumption4 P N I Z G Iₖ Zₖ Gₖ ∧ 0 < tauSq P G ∧
-      (∀ n ≥ 1, 0 < sigmaLSq P G n) ∧ (∀ n ≥ 1, ∀ t > 0, 0 < sigmaSSq P Gₖ N n t) ∧
-      (∀ᵐ ω ∂P, Tendsto (fun t ↦ N t ω) atTop atTop) := by
-  have hE_meas : ∀ n, Measurable (fun ω : WitnessOmega ↦ ω.1 n) :=
-    fun n ↦ (measurable_pi_apply n).comp measurable_fst
-  have hN := exa3_b_of_expMeasure zero_lt_one hE_meas
-    witness_interarrival_indep witness_interarrival_law
-  change IsCountingProcess witnessN ∧ IsHomogeneousPoissonProcess witnessProb witnessN 1 ∧
-    Assumption3 witnessProb witnessN ∧
-    (∀ᵐ ω ∂witnessProb, Tendsto (fun t : ℝ≥0 ↦ (witnessN t ω : ℝ) / (t : ℝ)) atTop (𝓝 (1 : ℝ))) ∧
-    (∀ᵐ ω ∂witnessProb, Tendsto (fun t : ℝ≥0 ↦ witnessN t ω) atTop atTop) at hN
-  have h12 := witness_assumption1_2
-  have h4 := witness_assumption4
-  have hsigS : ∀ n ≥ 1, ∀ t > 0, 0 < sigmaSSq witnessProb witnessGk witnessN n t := by
-    intro n hn t ht
-    rw [sigmaSSq_eq h12.1 hN.2.2.1 h4 n t]
-    have hterm1 : 0 ≤ sigmaNSq witnessProb witnessN t * (muL witnessProb witnessG n) ^ 2 :=
-      mul_nonneg (sigmaNSq_nonneg _ _ _) (sq_nonneg _)
-    have hmuN : muN witnessProb witnessN t = (t : ℝ) := by
-      rw [muN_def]
-      have hae : (fun ω : WitnessOmega ↦ (witnessN t ω : ℝ)) =ᵐ[witnessProb]
-          fun ω ↦ (TauCeti.Probability.renewalCountNat (fun n ω' ↦ ω'.1 n) t ω : ℝ) :=
-        (ae_renewalCountNat_zero_of_expMeasure (r := 1)
-          witness_interarrival_indep witness_interarrival_law).mono
-          fun ω hω ↦ by simp [witnessN, poissonRenewalCount, hω]
-      rw [integral_congr_ae hae,
-        TauCeti.Probability.integral_renewalCountNat_of_expMeasure (r := 1)
-          witness_interarrival_indep witness_interarrival_law t]
-      simp
-    have hterm2 : 0 < muN witnessProb witnessN t * sigmaLSq witnessProb witnessG n := by
-      rw [hmuN]; exact mul_pos (NNReal.coe_pos.mpr ht) (witness_sigmaLSq_pos hn)
-    linarith
-  exact ⟨WitnessOmega, inferInstance, witnessProb, witnessN, witnessI, witnessZ, witnessG,
-    witnessIk, witnessZk, witnessGk, inferInstance, witnessProb_nullSingletonClass,
-    hN.1, hN.2.1, h12.1, h12.2, hN.2.2.1, h4, witness_tauSq_pos,
-    fun _ hn ↦ witness_sigmaLSq_pos hn, hsigS, hN.2.2.2.2⟩
-
-end NonVacuousWitness
 
 end Papers.arxiv_2504_06287

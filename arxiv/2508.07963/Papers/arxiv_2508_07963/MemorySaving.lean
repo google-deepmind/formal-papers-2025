@@ -224,6 +224,10 @@ def memSavingRunEmpty [DecidableEq S] (π : FinTrace S) : MemSavingState S :=
 noncomputable def memSavingConfidence [DecidableEq S] (pmin : ℝ) (π : FinTrace S) : ℝ≥0∞ :=
   (confidenceFactor pmin) ^ (memSavingRun π).minLastLeaves
 
+/-- Confidence returned by the literal empty-initialized memory-saving monitor (`main.tex:942`). -/
+noncomputable def memSavingConfidenceEmpty [DecidableEq S] (pmin : ℝ) (π : FinTrace S) : ℝ≥0∞ :=
+  (confidenceFactor pmin) ^ (memSavingRunEmpty π).minLastLeaves
+
 /-- Stepping along prefixes of an infinite run `ρ`: base case `n = 0`. -/
 theorem memSavingRunFrom_prefixOf_zero [DecidableEq S] (init : MemSavingState S) (ρ : ℕ → S) :
     memSavingRunFrom init (FinTrace.prefixOf ρ 0) = init := by rfl
@@ -576,16 +580,13 @@ private lemma memSavingInv_step [DecidableEq S] {M : FinMarkovChain S} {st : Mem
           by_cases hj_last : j = st.scc.length
           · subst hj_last
             have hv' : v = r' := by
-              rw [List.getElem_append_right (le_refl _)] at hv
-              simpa using hv
+              rw [List.getElem_append_right (le_refl _)] at hv; simpa using hv
             subst v
             by_cases hi_last : i = st.scc.length
             · subst hi_last
               have hu' : u = r' := by
-                rw [List.getElem_append_right (le_refl _)] at hu
-                simpa using hu
-              subst u
-              exact digraphReaches_refl _ _
+                rw [List.getElem_append_right (le_refl _)] at hu; simpa using hu
+              subst u; exact digraphReaches_refl _ _
             · have hi' : i < st.scc.length := by omega
               rw [List.getElem_append_left hi'] at hu
               have hr_last : r ∈ st.scc[st.scc.length - 1]'(Nat.sub_lt
@@ -596,8 +597,7 @@ private lemma memSavingInv_step [DecidableEq S] {M : FinMarkovChain S} {st : Mem
                 (digraphReaches_single (FinMarkovChain.supportDigraph_adj_iff.mpr hadj))
           · have hj' : j < st.scc.length := by omega
             have hi' : i < st.scc.length := by omega
-            rw [List.getElem_append_left hi'] at hu
-            rw [List.getElem_append_left hj'] at hv
+            rw [List.getElem_append_left hi'] at hu; rw [List.getElem_append_left hj'] at hv
             exact hinv.scc_ordered i j hi' hj' hij u hu v hv }
   · -- Branch 3: `vi₁ r' = 0` and `st.size = st.bd`
     have hr'_not : ∀ C ∈ st.scc, r' ∉ C := fun C hC hr'C => h1 ((hvi₁_iff r').mpr ⟨C, hC, hr'C⟩)
@@ -632,58 +632,45 @@ private lemma memSavingInv_step [DecidableEq S] {M : FinMarkovChain S} {st : Mem
               List.sum_singleton, Finset.card_singleton] at hsize_eq ⊢
             omega
           vi_pos_imp_mem := fun s hs => by
-            dsimp only at hs
-            split_ifs at hs with hs1
+            dsimp only at hs; split_ifs at hs with hs1
             · omega
-            · obtain ⟨C, hC, hsC⟩ := (hvi₁_iff s).mp hs
-              rw [hscc] at hC
+            · obtain ⟨C, hC, hsC⟩ := (hvi₁_iff s).mp hs; rw [hscc] at hC
               rcases List.mem_cons.mp hC with rfl | hC'
               · exact absurd hsC hs1
               · exact ⟨C, List.mem_append_left _ hC', hsC⟩
           mem_imp_vi_pos_or_curr := fun C hC s hs hne => by
             rcases List.mem_append.mp hC with hC1 | hC2
-            · have hs_not_S₁ : s ∉ S₁ :=
-                Finset.disjoint_right.mp (hpw_cons.1 C hC1) hs
-              dsimp only
-              simp only [hs_not_S₁, ↓reduceIte]
+            · have hs_not_S₁ : s ∉ S₁ := Finset.disjoint_right.mp (hpw_cons.1 C hC1) hs
+              dsimp only; simp only [hs_not_S₁, ↓reduceIte]
               exact (hvi₁_iff s).mpr ⟨C, hscc ▸ List.mem_cons_of_mem S₁ hC1, hs⟩
-            · rw [List.mem_singleton.mp hC2] at hs
-              exact absurd (Finset.mem_singleton.mp hs) hne
+            · rw [List.mem_singleton.mp hC2] at hs; exact absurd (Finset.mem_singleton.mp hs) hne
           scc_ordered := fun i j hi hj hij u hu v hv => by
             simp only [List.length_append, List.length_singleton] at hi hj
             by_cases hj_last : j = rest.length
             · subst hj_last
               have hv' : v = r' := by
-                rw [List.getElem_append_right (le_refl _)] at hv
-                simpa using hv
+                rw [List.getElem_append_right (le_refl _)] at hv; simpa using hv
               subst v
               by_cases hi_last : i = rest.length
               · subst hi_last
                 have hu' : u = r' := by
-                  rw [List.getElem_append_right (le_refl _)] at hu
-                  simpa using hu
-                subst u
-                exact digraphReaches_refl _ _
+                  rw [List.getElem_append_right (le_refl _)] at hu; simpa using hu
+                subst u; exact digraphReaches_refl _ _
               · have hi' : i < rest.length := by omega
                 rw [List.getElem_append_left hi'] at hu
                 have hlen_pos : 0 < st.scc.length := by rw [hscc]; simp
                 have hr_last : r ∈ st.scc[st.scc.length - 1]'(Nat.sub_lt hlen_pos
-                    Nat.zero_lt_one) := by
-                  simpa [List.getLast_eq_getElem] using hinv.curr_mem_last
-                have hu_in : u ∈ st.scc[i + 1]'(by rw [hscc]; simp; omega) := by
-                  simp [hscc, hu]
-                exact digraphReaches_trans
-                  (hinv.scc_ordered (i + 1) (st.scc.length - 1) (by rw [hscc]; simp; omega) _
-                    (by rw [hscc]; simp; omega) u hu_in r hr_last)
+                    Nat.zero_lt_one) := by simpa [List.getLast_eq_getElem] using hinv.curr_mem_last
+                exact digraphReaches_trans (hinv.scc_ordered (i + 1) (st.scc.length - 1)
+                  (by rw [hscc]; simp; omega) _ (by rw [hscc]; simp; omega) u
+                  (by simp [hscc, hu]) r hr_last)
                   (digraphReaches_single (FinMarkovChain.supportDigraph_adj_iff.mpr hadj))
             · have hj' : j < rest.length := by omega
               have hi' : i < rest.length := by omega
-              rw [List.getElem_append_left hi'] at hu
-              rw [List.getElem_append_left hj'] at hv
-              have hu_in : u ∈ st.scc[i + 1]'(by rw [hscc]; simp; omega) := by simp [hscc, hu]
-              have hv_in : v ∈ st.scc[j + 1]'(by rw [hscc]; simp; omega) := by simp [hscc, hv]
+              rw [List.getElem_append_left hi'] at hu; rw [List.getElem_append_left hj'] at hv
               exact hinv.scc_ordered (i + 1) (j + 1) (by rw [hscc]; simp; omega)
-                (by rw [hscc]; simp; omega) (by omega) u hu_in v hv_in }
+                (by rw [hscc]; simp; omega) (by omega) u (by simp [hscc, hu]) v
+                (by simp [hscc, hv]) }
 
 private lemma memSavingInv_run [DecidableEq S] {M : FinMarkovChain S} {ρ : ℕ → S}
     (h0 : ρ 0 ∈ M.states) (hpos : ∀ k, 0 < M.trans (ρ k) (ρ (k + 1))) (t : ℕ) :
@@ -1060,14 +1047,10 @@ private lemma path_memSavingRun_fresh {S : Type*} [DecidableEq S] (seq : ℕ →
   induction k with
   | zero =>
     refine ⟨rfl, rfl, fun s => ?_⟩
-    rw [show 2 * 0 = 0 by rfl, memSavingRun_prefixOf_zero]
-    simp [memSavingInit]
+    rw [show 2 * 0 = 0 by rfl, memSavingRun_prefixOf_zero]; simp [memSavingInit]
   | succ k ih =>
     obtain ⟨hbd, hscc, hvi⟩ := ih
-    have hstep1 : memSavingRun (FinTrace.prefixOf seq (2 * k + 1)) =
-        memSavingStep (memSavingRun (FinTrace.prefixOf seq (2 * k)))
-          (seq (2 * k)) (seq (2 * k + 1)) :=
-      memSavingRun_prefixOf_succ seq (2 * k)
+    have hstep1 := memSavingRun_prefixOf_succ seq (2 * k)
     have hstep2 : memSavingRun (FinTrace.prefixOf seq (2 * (k + 1))) =
         memSavingStep (memSavingRun (FinTrace.prefixOf seq (2 * k + 1)))
           (seq (2 * k + 1)) (seq (2 * k + 2)) := by
@@ -1078,23 +1061,17 @@ private lemma path_memSavingRun_fresh {S : Type*} [DecidableEq S] (seq : ℕ →
         (seq (2 * k)) ((memSavingRun (FinTrace.prefixOf seq (2 * k))).vi (seq (2 * k)) + 1)
         (seq (2 * k + 1)) = 0 := by
       rw [Function.update_of_ne hne1, hvi]
-      have hno : ¬ ∃ j < k, seq (2 * k + 1) = seq (k + j) := by
+      have : ¬ ∃ j < k, seq (2 * k + 1) = seq (k + j) := by
         rintro ⟨j, hj, heq⟩; have := hinj heq; omega
-      simp [hno]
+      simp [this]
     have hsize1 : (memSavingRun (FinTrace.prefixOf seq (2 * k))).size = k + 1 := by
       simp [MemSavingState.size, listFinsetSize, hscc, Function.comp_def]
     have hscc_cons : (memSavingRun (FinTrace.prefixOf seq (2 * k))).scc =
         {seq k} :: (List.range k).map (fun j => ({seq (k + 1 + j)} : Finset S)) := by
       rw [hscc, List.range_succ_eq_map, List.map_cons, List.map_map]
       simp only [add_zero, List.cons.injEq, true_and]
-      refine List.map_congr_left fun j _ => ?_
-      change ({seq (k + (j + 1))} : Finset S) = {seq (k + 1 + j)}
-      congr 1; congr 1; omega
-    have hcond1a : ¬ (0 < Function.update (memSavingRun (FinTrace.prefixOf seq (2 * k))).vi
-        (seq (2 * k)) ((memSavingRun (FinTrace.prefixOf seq (2 * k))).vi (seq (2 * k)) + 1)
-        (seq (2 * k + 1))) := by omega
-    have hcond1b : ¬ ((memSavingRun (FinTrace.prefixOf seq (2 * k))).size <
-        (memSavingRun (FinTrace.prefixOf seq (2 * k))).bd) := by omega
+      exact List.map_congr_left fun j _ => by
+        change ({seq (k + (j + 1))} : Finset S) = {seq (k + 1 + j)}; congr 1; congr 1; omega
     have hstep1_eq : memSavingRun (FinTrace.prefixOf seq (2 * k + 1)) =
         ⟨(memSavingRun (FinTrace.prefixOf seq (2 * k))).bd + 1,
           (List.range k).map (fun j => ({seq (k + 1 + j)} : Finset S)) ++ [{seq (2 * k + 1)}],
@@ -1102,25 +1079,26 @@ private lemma path_memSavingRun_fresh {S : Type*} [DecidableEq S] (seq : ℕ →
             else Function.update (memSavingRun (FinTrace.prefixOf seq (2 * k))).vi (seq (2 * k))
               ((memSavingRun (FinTrace.prefixOf seq (2 * k))).vi (seq (2 * k)) + 1) s⟩ := by
       rw [hstep1]; unfold memSavingStep; dsimp only
-      simp only [hcond1a, hcond1b, ↓reduceIte, hscc_cons]
+      simp only [show ¬ (0 < Function.update (memSavingRun (FinTrace.prefixOf seq (2 * k))).vi
+        (seq (2 * k)) ((memSavingRun (FinTrace.prefixOf seq (2 * k))).vi (seq (2 * k)) + 1)
+        (seq (2 * k + 1))) by omega,
+        show ¬ ((memSavingRun (FinTrace.prefixOf seq (2 * k))).size <
+          (memSavingRun (FinTrace.prefixOf seq (2 * k))).bd) by omega, ↓reduceIte, hscc_cons]
     have hst1_bd : (memSavingRun (FinTrace.prefixOf seq (2 * k + 1))).bd = k + 2 := by
       rw [hstep1_eq]; dsimp only; omega
     have hst1_scc : (memSavingRun (FinTrace.prefixOf seq (2 * k + 1))).scc =
         (List.range (k + 1)).map (fun j => ({seq (k + 1 + j)} : Finset S)) := by
-      rw [hstep1_eq, List.range_succ, List.map_append, List.map_singleton]
-      dsimp only
+      rw [hstep1_eq, List.range_succ, List.map_append, List.map_singleton]; dsimp only
       rw [show 2 * k + 1 = k + 1 + k by omega]
     have hst1_vi : ∀ s, (memSavingRun (FinTrace.prefixOf seq (2 * k + 1))).vi s =
         if ∃ j < k, s = seq (k + 1 + j) then 1 else 0 := by
-      intro s
-      rw [hstep1_eq]; dsimp only
+      intro s; rw [hstep1_eq]; dsimp only
       by_cases hsk : s = seq k
-      · have hno : ¬ ∃ j < k, s = seq (k + 1 + j) := by
-          rintro ⟨j, _, heq⟩; have := hinj (hsk.symm.trans heq); omega
-        simp only [hsk, Finset.mem_singleton, ↓reduceIte]
-        exact (ite_eq_right_iff.mpr fun h => absurd (hsk ▸ h) hno).symm
-      · have hns : s ∉ ({seq k} : Finset S) := by simpa using hsk
-        simp only [hns, ↓reduceIte]
+      · subst hsk
+        have hno : ¬ ∃ j < k, seq k = seq (k + 1 + j) := by
+          rintro ⟨j, _, heq⟩; have := hinj heq; omega
+        simp [hno]
+      · simp only [show s ∉ ({seq k} : Finset S) by simpa using hsk, ↓reduceIte]
         by_cases hs2k : s = seq (2 * k)
         · subst hs2k
           have hkpos : 0 < k := by
@@ -1128,21 +1106,15 @@ private lemma path_memSavingRun_fresh {S : Type*} [DecidableEq S] (seq : ℕ →
             rw [hk] at hsk; exact hsk rfl
           have hno : ¬ ∃ j < k, seq (2 * k) = seq (k + j) := by
             rintro ⟨j, hj, heq⟩; have := hinj heq; omega
-          have hyes : ∃ j < k, seq (2 * k) = seq (k + 1 + j) :=
-            ⟨k - 1, by omega, by congr 1; omega⟩
+          have hyes : ∃ j < k, seq (2 * k) = seq (k + 1 + j) := ⟨k - 1, by omega, by congr 1; omega⟩
           simp [Function.update_self, hvi, hno, hyes]
         · rw [Function.update_of_ne hs2k, hvi]
-          have hiff : (∃ j < k, s = seq (k + j)) ↔ (∃ j < k, s = seq (k + 1 + j)) := by
-            constructor
-            · rintro ⟨j, hj, rfl⟩
-              cases j with
+          have hiff : (∃ j < k, s = seq (k + j)) ↔ (∃ j < k, s = seq (k + 1 + j)) :=
+            ⟨by rintro ⟨j, hj, rfl⟩; cases j with
               | zero => exact absurd (by simp) hsk
-              | succ j' => exact ⟨j', by omega, by congr 1; omega⟩
-            · rintro ⟨j, hj, rfl⟩
-              have hjlt : j + 1 < k := by
-                by_contra hge
-                exact hs2k (by congr 1; omega)
-              exact ⟨j + 1, hjlt, by congr 1; omega⟩
+              | succ j' => exact ⟨j', by omega, by congr 1; omega⟩,
+             by rintro ⟨j, hj, rfl⟩
+                refine ⟨j + 1, by by_contra hge; exact hs2k (by congr 1; omega), by congr 1; omega⟩⟩
           simp only [hiff]
     have hne2 : seq (2 * k + 2) ≠ seq (2 * k + 1) := fun h => by have := hinj h; omega
     have hvi2_zero : Function.update (memSavingRun (FinTrace.prefixOf seq (2 * k + 1))).vi
@@ -1150,32 +1122,28 @@ private lemma path_memSavingRun_fresh {S : Type*} [DecidableEq S] (seq : ℕ →
         ((memSavingRun (FinTrace.prefixOf seq (2 * k + 1))).vi (seq (2 * k + 1)) + 1)
         (seq (2 * k + 2)) = 0 := by
       rw [Function.update_of_ne hne2, hst1_vi]
-      have hno : ¬ ∃ j < k, seq (2 * k + 2) = seq (k + 1 + j) := by
+      have : ¬ ∃ j < k, seq (2 * k + 2) = seq (k + 1 + j) := by
         rintro ⟨j, hj, heq⟩; have := hinj heq; omega
-      simp [hno]
+      simp [this]
     have hsize2 : (memSavingRun (FinTrace.prefixOf seq (2 * k + 1))).size = k + 1 := by
       simp [MemSavingState.size, listFinsetSize, hst1_scc, Function.comp_def]
-    have hcond2a : ¬ (0 < Function.update (memSavingRun (FinTrace.prefixOf seq (2 * k + 1))).vi
-        (seq (2 * k + 1))
-        ((memSavingRun (FinTrace.prefixOf seq (2 * k + 1))).vi (seq (2 * k + 1)) + 1)
-        (seq (2 * k + 2))) := by omega
-    have hcond2b : (memSavingRun (FinTrace.prefixOf seq (2 * k + 1))).size <
-        (memSavingRun (FinTrace.prefixOf seq (2 * k + 1))).bd := by omega
     have hstep2_eq : memSavingRun (FinTrace.prefixOf seq (2 * (k + 1))) =
         ⟨(memSavingRun (FinTrace.prefixOf seq (2 * k + 1))).bd,
           (memSavingRun (FinTrace.prefixOf seq (2 * k + 1))).scc ++ [{seq (2 * k + 2)}],
           Function.update (memSavingRun (FinTrace.prefixOf seq (2 * k + 1))).vi (seq (2 * k + 1))
             ((memSavingRun (FinTrace.prefixOf seq (2 * k + 1))).vi (seq (2 * k + 1)) + 1)⟩ := by
       rw [hstep2]; unfold memSavingStep; dsimp only
-      simp only [hcond2a, hcond2b, ↓reduceIte]
-    refine ⟨?_, ?_, ?_⟩
-    · rw [hstep2_eq]; exact hst1_bd
+      simp only [show ¬ (0 < Function.update (memSavingRun (FinTrace.prefixOf seq (2 * k + 1))).vi
+        (seq (2 * k + 1)) ((memSavingRun (FinTrace.prefixOf seq (2 * k + 1))).vi
+          (seq (2 * k + 1)) + 1) (seq (2 * k + 2))) by omega,
+        show (memSavingRun (FinTrace.prefixOf seq (2 * k + 1))).size <
+          (memSavingRun (FinTrace.prefixOf seq (2 * k + 1))).bd by omega, ↓reduceIte]
+    refine ⟨by rw [hstep2_eq]; exact hst1_bd, ?_, fun s => ?_⟩
     · rw [hstep2_eq]; dsimp only
-      rw [hst1_scc, show 2 * k + 2 = k + 1 + (k + 1) by omega]
-      rw [← List.map_singleton (f := fun j => ({seq (k + 1 + j)} : Finset S)), ← List.map_append,
-        ← List.range_succ]
-    · intro s
-      rw [hstep2_eq]; dsimp only
+      rw [hst1_scc, show 2 * k + 2 = k + 1 + (k + 1) by omega,
+        ← List.map_singleton (f := fun j => ({seq (k + 1 + j)} : Finset S)),
+        ← List.map_append, ← List.range_succ]
+    · rw [hstep2_eq]; dsimp only
       by_cases hs2k1 : s = seq (2 * k + 1)
       · subst hs2k1
         have hno : ¬ ∃ j < k, seq (2 * k + 1) = seq (k + 1 + j) := by
@@ -1184,13 +1152,12 @@ private lemma path_memSavingRun_fresh {S : Type*} [DecidableEq S] (seq : ℕ →
           ⟨k, Nat.lt_succ_self k, by congr 1; omega⟩
         simp only [Function.update_self, hst1_vi, hno, ↓reduceIte, zero_add, hyes]
       · rw [Function.update_of_ne hs2k1, hst1_vi]
-        have hiff : (∃ j < k, s = seq (k + 1 + j)) ↔ (∃ j < k + 1, s = seq (k + 1 + j)) := by
-          constructor
-          · rintro ⟨j, hj, rfl⟩; exact ⟨j, Nat.lt_succ_of_lt hj, rfl⟩
-          · rintro ⟨j, hj, rfl⟩
-            rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hlt | rfl
-            · exact ⟨j, hlt, rfl⟩
-            · exact absurd (by congr 1; omega) hs2k1
+        have hiff : (∃ j < k, s = seq (k + 1 + j)) ↔ (∃ j < k + 1, s = seq (k + 1 + j)) :=
+          ⟨by rintro ⟨j, hj, rfl⟩; exact ⟨j, Nat.lt_succ_of_lt hj, rfl⟩,
+           by rintro ⟨j, hj, rfl⟩
+              rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hlt | rfl
+              · exact ⟨j, hlt, rfl⟩
+              · exact absurd (by congr 1; omega) hs2k1⟩
         simp only [hiff]
 
 private lemma pathChain_product_hasMinProb (n : ℕ) (pmin : ℝ) (hle : pmin ≤ 1) :
@@ -1340,48 +1307,30 @@ theorem prop_memSaving_size_unbounded (K : ℕ) :
               exact ihR (C ∪ D)
           · have h1 : ¬ ∃ a ∈ C, f a = f r' := fun h => h2 (hmem.mp h)
             simp only [h1, h2, ↓reduceIte, List.map_cons, ihL]
-      unfold memSavingStep
-      dsimp only
-      rw [hvi_f r', hsz_eq]
-      split_ifs with h1 h2
-      · refine ⟨rfl, hmerge st.scc, hvi_f, fun z hz => ?_⟩
-        dsimp only
+      have hupd0 : ∀ z, (∀ x, z ≠ f x) →
+          Function.update liftSt.vi (f r) (liftSt.vi (f r) + 1) z = 0 := fun z hz => by
         rw [Function.update_of_ne (hz r)]
         cases z with
         | inl o => cases o with | none => rfl | some x => exact absurd rfl (hz x)
         | inr _ => rfl
-      · refine ⟨rfl, ?_, hvi_f, fun z hz => ?_⟩
-        · simp [liftSt, List.map_append]
-        · dsimp only
-          rw [Function.update_of_ne (hz r)]
-          cases z with
-          | inl o => cases o with | none => rfl | some x => exact absurd rfl (hz x)
-          | inr _ => rfl
+      unfold memSavingStep; dsimp only; rw [hvi_f r', hsz_eq]
+      split_ifs with h1 h2
+      · exact ⟨rfl, hmerge st.scc, hvi_f, hupd0⟩
+      · exact ⟨rfl, by simp [liftSt, List.map_append], hvi_f, hupd0⟩
       · cases hscc : st.scc with
-        | nil =>
-          simp only [liftSt, hscc, List.map_nil]
-          refine ⟨trivial, by simp, hvi_f, fun z hz => ?_⟩
-          rw [Function.update_of_ne (hz r)]
-          cases z with
-          | inl o => cases o with | none => rfl | some x => exact absurd rfl (hz x)
-          | inr _ => rfl
+        | nil => simp only [liftSt, hscc, List.map_nil]; exact ⟨trivial, by simp, hvi_f, hupd0⟩
         | cons S₁ rest =>
           simp only [liftSt, hscc, List.map_cons]
           refine ⟨trivial, by simp [List.map_append], fun x => ?_, fun z hz => ?_⟩
           · by_cases hx : x ∈ S₁
-            · have hx' : f x ∈ Finset.map f S₁ := Finset.mem_map.mpr ⟨x, hx, rfl⟩
-              simp only [hx, hx', ↓reduceIte]
+            · simp [hx]
             · have hx' : f x ∉ Finset.map f S₁ := by
-                intro h; obtain ⟨a, ha, hfa⟩ := Finset.mem_map.mp h
+                rintro h; obtain ⟨a, ha, hfa⟩ := Finset.mem_map.mp h
                 exact hx (f.injective hfa ▸ ha)
-              simp only [hx, hx', ↓reduceIte]
-              exact hvi_f x
+              simp only [hx, hx', ↓reduceIte]; exact hvi_f x
           · split_ifs with hz1
             · rfl
-            · rw [Function.update_of_ne (hz r)]
-              cases z with
-              | inl o => cases o with | none => rfl | some x => exact absurd rfl (hz x)
-              | inr _ => rfl
+            · exact hupd0 z hz
     have hsim : ∀ m ≤ 2 * K,
         (memSavingRun (FinTrace.prefixOf liftSeq m)).bd =
           (memSavingRun (FinTrace.prefixOf rawSeq m)).bd ∧
@@ -1398,10 +1347,8 @@ theorem prop_memSaving_size_unbounded (K : ℕ) :
       | succ m ih =>
         obtain ⟨hbd, hscc, hvi1, hvi2⟩ := ih (Nat.le_of_lt hm)
         rw [memSavingRun_prefixOf_succ, memSavingRun_prefixOf_succ]
-        have hlm : liftSeq m = f (rawSeq m) := by
-          simp [liftSeq, hf_apply, show m ≤ 2 * K by omega]
-        have hlm1 : liftSeq (m + 1) = f (rawSeq (m + 1)) := by simp [liftSeq, hf_apply, hm]
-        rw [hlm, hlm1]
+        rw [show liftSeq m = f (rawSeq m) by simp [liftSeq, hf_apply, show m ≤ 2 * K by omega],
+          show liftSeq (m + 1) = f (rawSeq (m + 1)) by simp [liftSeq, hf_apply, hm]]
         have hst_eq : memSavingRun (FinTrace.prefixOf liftSeq m) =
             ⟨(memSavingRun (FinTrace.prefixOf rawSeq m)).bd,
               (memSavingRun (FinTrace.prefixOf rawSeq m)).scc.map (Finset.map f),
@@ -1410,11 +1357,8 @@ theorem prop_memSaving_size_unbounded (K : ℕ) :
                 | _ => 0⟩ := by
           cases hst : memSavingRun (FinTrace.prefixOf liftSeq m) with
           | mk b s v =>
-            rw [hst] at hbd hscc hvi1 hvi2
-            simp only at hbd hscc hvi1 hvi2
-            subst hbd; subst hscc
-            congr 1
-            funext z
+            rw [hst] at hbd hscc hvi1 hvi2; simp only at hbd hscc hvi1 hvi2
+            subst hbd; subst hscc; congr 1; funext z
             cases z with
             | inl o =>
               cases o with
@@ -1426,16 +1370,13 @@ theorem prop_memSaving_size_unbounded (K : ℕ) :
     have hsimK := (hsim (2 * K) (le_refl _)).2.1
     rw [hfresh.2.1] at hsimK
     have hmap_inj : Function.Injective (Finset.map f) := fun A B hAB => by
-      ext x
-      have := Finset.ext_iff.mp hAB (f x)
-      simpa [Finset.mem_map] using this
+      ext x; simpa [Finset.mem_map] using Finset.ext_iff.mp hAB (f x)
     have hlhs : ((List.range (K + 1)).map fun j => ({liftSeq (K + j)} : Finset _)) =
         ((List.range (K + 1)).map fun j => ({rawSeq (K + j)} : Finset _)).map (Finset.map f) := by
       rw [List.map_map]
       refine List.map_congr_left fun j hj => ?_
       have hjlt : j < K + 1 := List.mem_range.mp hj
-      have hkj : K + j ≤ 2 * K := by omega
-      simp [liftSeq, hkj, hf_apply]
+      simp [liftSeq, show K + j ≤ 2 * K by omega, hf_apply]
     rw [hlhs] at hsimK
     exact (List.map_injective_iff.mpr hmap_inj hsimK).symm
   have hsz : (memSavingRun π).size = K + 1 := by
@@ -1443,16 +1384,14 @@ theorem prop_memSaving_size_unbounded (K : ℕ) :
   refine ⟨π, eventuallyDRA_language_eq interp, pathChain_product_hasMinProb n, ?_, ?_,
     pathChain_product_maxSccSize n, hsz, by omega⟩
   · rw [DRA.isProductTrace_iff]
-    refine ⟨?_, fun i => ?_⟩
-    · simp [π, FinTrace.first_prefixOf, rawSeq, eventuallyDRA]
-    · have hi_lt : i.1 < 2 * K := i.2
-      have hi1 : i.1 ≤ 2 * K := by omega
-      have hi2 : i.1 + 1 ≤ 2 * K := by omega
-      have hne_last : (⟨i.1, by omega⟩ : Fin (n + 1)) ≠ Fin.last n := by
-        intro h; have := congrArg Fin.val h; simp [n] at this; omega
-      change (rawSeq (i.1 + 1)).1 =
-        eventuallyDRA.tr (rawSeq i.1).1 (LTLFormula.labelOf interp (rawSeq i.1).2)
-      simp [rawSeq, hi1, hi2, eventuallyDRA, interp, LTLFormula.mem_labelOf, hne_last]
+    refine ⟨by simp [π, FinTrace.first_prefixOf, rawSeq, eventuallyDRA], fun i => ?_⟩
+    have hi_lt : i.1 < 2 * K := i.2
+    have hne_last : (⟨i.1, by omega⟩ : Fin (n + 1)) ≠ Fin.last n := by
+      intro h; have := congrArg Fin.val h; simp [n] at this; omega
+    change (rawSeq (i.1 + 1)).1 =
+      eventuallyDRA.tr (rawSeq i.1).1 (LTLFormula.labelOf interp (rawSeq i.1).2)
+    simp [rawSeq, show i.1 ≤ 2 * K by omega, show i.1 + 1 ≤ 2 * K by omega,
+      eventuallyDRA, interp, LTLFormula.mem_labelOf, hne_last]
   · rw [FinMarkovChain.likelihood_eq, FinMarkovChain.product_init]
     have hinit1 : M_base.init (π.first).2 = 1 := by
       simp [π, FinTrace.first_prefixOf, rawSeq, M_base, pathChain]
@@ -1462,16 +1401,97 @@ theorem prop_memSaving_size_unbounded (K : ℕ) :
     refine Finset.prod_eq_one fun i _ => ?_
     rw [FinMarkovChain.product_trans]
     have hi_lt : i.1 < 2 * K := i.2
-    have hi1 : i.1 ≤ 2 * K := by omega
-    have hi2 : i.1 + 1 ≤ 2 * K := by omega
     have hne_last : (⟨i.1, by omega⟩ : Fin (n + 1)) ≠ Fin.last n := by
       intro h; have := congrArg Fin.val h; simp [n] at this; omega
     have hmin : min (i.1 + 1) n = i.1 + 1 := by omega
     change (if (rawSeq (i.1 + 1)).1 =
         eventuallyDRA.tr (rawSeq i.1).1 (LTLFormula.labelOf interp (rawSeq i.1).2)
       then M_base.trans (rawSeq i.1).2 (rawSeq (i.1 + 1)).2 else 0) = 1
-    simp [rawSeq, hi1, hi2, eventuallyDRA, interp, LTLFormula.mem_labelOf, hne_last,
-      M_base, pathChain, hmin]
+    simp [rawSeq, show i.1 ≤ 2 * K by omega, show i.1 + 1 ≤ 2 * K by omega,
+      eventuallyDRA, interp, LTLFormula.mem_labelOf, hne_last, M_base, pathChain, hmin]
+
+/-- **Counterexample to literal empty initialization (`main.tex:942`) in Proposition 2 Part (1)**:
+Under `memSavingEmptyInit = ⟨0, [], 0⟩`, on the 1-state self-loop product chain
+`M := (pathChain 0).product eventuallyDRA (fun _ => ∅)` (satisfying `HasMinProb pmin` for every
+`pmin ≤ 1`), every step on `(false, 0) → (false, 0)` enters the merge branch on `scc = []`,
+leaving `scc = []` and confidence `1` permanently (`liminf = 1 ≠ ⊤` almost surely). -/
+theorem prop_memSaving_emptyInit_counterexample :
+    let φ : LTLFormula Unit := LTLFormula.eventually () (LTLFormula.atom ())
+    let interp : Unit → Set (Fin 1) := fun _ => ∅
+    let M_base : FinMarkovChain (Fin 1) := pathChain 0
+    let M : FinMarkovChain (Bool × Fin 1) := M_base.product eventuallyDRA interp
+    eventuallyDRA.traceLanguage interp = φ.language interp ∧
+    (∀ pmin : ℝ, pmin ≤ 1 → M_base.HasMinProb pmin ∧ M.HasMinProb pmin) ∧
+    (∀ (pmin : ℝ) (n : ℕ),
+      let π := FinTrace.prefixOf (fun _ : ℕ => (false, (0 : Fin 1))) n
+      eventuallyDRA.IsProductTrace interp π ∧ M.likelihood π = 1 ∧
+      (memSavingRunEmpty π).scc = [] ∧ memSavingConfidenceEmpty pmin π = 1) ∧
+    (∀ pmin : ℝ, M.pathMeasure
+      { ρ | Filter.liminf
+        (fun i => memSavingConfidenceEmpty pmin (FinTrace.prefixOf ρ i)) atTop = ⊤ } = 0) := by
+  intro φ interp M_base M
+  have hconst_empty (r₀ : Bool × Fin 1) (n : ℕ) :
+      (memSavingRunEmpty (FinTrace.prefixOf (fun _ => r₀) n)).bd = 0 ∧
+      (memSavingRunEmpty (FinTrace.prefixOf (fun _ => r₀) n)).scc = [] := by
+    induction n with
+    | zero => simp [memSavingRunEmpty, memSavingRunFrom_prefixOf_zero, memSavingEmptyInit]
+    | succ n ih =>
+      rw [memSavingRunEmpty, memSavingRunFrom_prefixOf_succ]
+      change (memSavingStep (memSavingRunEmpty (FinTrace.prefixOf (fun _ => r₀) n)) r₀ r₀).bd = 0
+        ∧ (memSavingStep (memSavingRunEmpty (FinTrace.prefixOf (fun _ => r₀) n)) r₀ r₀).scc = []
+      unfold memSavingStep; simp [ih.1, ih.2, mergeFrom]
+  refine ⟨eventuallyDRA_language_eq interp, fun pmin hle => ⟨pathChain_hasMinProb 0 hle,
+    ((pathChain 0).product_hasMinProb_iff eventuallyDRA _ pmin).mpr (pathChain_hasMinProb 0 hle)⟩,
+    ?_, ?_⟩
+  · intro pmin n
+    set π := FinTrace.prefixOf (fun _ : ℕ => (false, (0 : Fin 1))) n
+    have hscc : (memSavingRunEmpty π).scc = [] := (hconst_empty (false, 0) n).2
+    refine ⟨?_, ?_, hscc, by simp [memSavingConfidenceEmpty, MemSavingState.minLastLeaves, hscc]⟩
+    · rw [DRA.isProductTrace_iff]; refine ⟨rfl, fun i => ?_⟩
+      change (false, (0 : Fin 1)).1 =
+        eventuallyDRA.tr (false, (0 : Fin 1)).1 (LTLFormula.labelOf interp (false, (0 : Fin 1)).2)
+      simp [eventuallyDRA, interp, LTLFormula.mem_labelOf]
+    · rw [FinMarkovChain.likelihood_eq, FinMarkovChain.product_init]
+      have hbase1 : M_base.init (0 : Fin 1) = 1 := by simp [M_base, pathChain]
+      have hstart : (false : Bool) = eventuallyDRA.start := rfl
+      simp only [π, FinTrace.first_prefixOf, hstart, ↓reduceIte, hbase1, one_mul]
+      have hs (j : Fin ((FinTrace.prefixOf (fun _ : ℕ => (false, (0 : Fin 1))) n).len + 1)) :
+          (FinTrace.prefixOf (fun _ : ℕ => (false, (0 : Fin 1))) n).seq j = (false, 0) := rfl
+      exact Finset.prod_eq_one fun i _ => by
+        rw [FinMarkovChain.product_trans, hs i.succ, hs i.castSucc]
+        simp [eventuallyDRA, interp, LTLFormula.mem_labelOf, M_base, pathChain]
+  · intro pmin
+    set E : Set (ℕ → Bool × Fin 1) :=
+      { ρ | Filter.liminf
+        (fun i => memSavingConfidenceEmpty pmin (FinTrace.prefixOf ρ i)) atTop = ⊤ }
+    have hae_const : ∀ᵐ ρ ∂M.pathMeasure, ∀ k, ρ k = (false, (0 : Fin 1)) := by
+      filter_upwards [M.ae_exists_bscc_inf_visits] with ρ ⟨hinit, _, hpos, _⟩ k
+      induction k with
+      | zero =>
+        rw [FinMarkovChain.product_init] at hinit; split_ifs at hinit with hq
+        · exact Prod.ext hq (Subsingleton.elim _ _)
+        · exact absurd hinit (lt_irrefl 0)
+      | succ k ih =>
+        have hk := hpos k; rw [ih, FinMarkovChain.product_trans] at hk; split_ifs at hk with hq
+        · have hq' : (ρ (k + 1)).1 = false := by
+            simpa [eventuallyDRA, interp, LTLFormula.mem_labelOf] using hq
+          exact Prod.ext hq' (Subsingleton.elim _ _)
+        · exact absurd hk (lt_irrefl 0)
+    have hae_not : ∀ᵐ ρ ∂M.pathMeasure, ρ ∉ E := by
+      filter_upwards [hae_const] with ρ hρ
+      have hfun : (fun i => memSavingConfidenceEmpty pmin (FinTrace.prefixOf ρ i)) =
+          fun _ => (1 : ℝ≥0∞) := by
+        ext i
+        have hpref : FinTrace.prefixOf ρ i =
+            FinTrace.prefixOf (fun _ => (false, (0 : Fin 1))) i := by
+          change FinTrace.mk i (fun j : Fin (i + 1) => ρ j.1) = FinTrace.mk i _
+          congr 1; funext j; exact hρ j.1
+        have hscc : (memSavingRunEmpty (FinTrace.prefixOf ρ i)).scc = [] := by
+          rw [hpref]; exact (hconst_empty (false, 0) i).2
+        simp [memSavingConfidenceEmpty, MemSavingState.minLastLeaves, hscc]
+      simp [E, hfun, liminf_const]
+    have hset : ({ρ | ¬ ρ ∉ E} : Set (ℕ → Bool × Fin 1)) = E := Set.ext fun _ => not_not
+    rw [← hset]; exact ae_iff.mp hae_not
 
 end Prop2Part2Refutation
 

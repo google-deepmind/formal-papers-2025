@@ -22,9 +22,9 @@ import PaperLib.NumericalAnalysis.LinearAlgebra.Sparsity.Frobenius
 
 Formalization of Section 4 of Zhou–Cipolla–Vuong, *"Anderson Accelerated
 Primal-Dual Hybrid Gradient for solving LP"* (`arXiv:2508.08062`, dated 2026-07-10): Algorithms
-3–6, Lemmas `\ref{eq:lemma1.51}`, `\ref{le:RK-1bound1}`, and `\ref{lem:conditioning_after_stab}`,
-Theorem `\ref{th:FAA-convergence}`, and an intended-domain non-vacuity witness on
-`witnessLPProblem`.
+3–6 (`INFORMS-IJOC-Template.tex:685–788`), Lemmas 5, 6, and 7
+(`INFORMS-IJOC-Template.tex:792–830`), Theorem 3 (`INFORMS-IJOC-Template.tex:832–838`), and an
+intended-domain non-vacuity witness on `witnessLPProblem`.
 
 ## Main declarations
 
@@ -36,18 +36,23 @@ Theorem `\ref{th:FAA-convergence}`, and an intended-domain non-vacuity witness o
   `l2_opNorm_faaFilteredOperator_le`, `historyDiffMatrix`, `faaPDHGTrace`, `faaPDHGIter`,
   `faaPDHGCount`, `faaPDHGFallbackCount`, `faaPDHGResidual`, `faaPDHGMatrix`,
   `faaPDHG_eq_aaSafeguardSeq`.
-- **Theorem `\ref{th:FAA-convergence}`**: `norm_pdhgResidual_sub_le`, `faaPDHG_matrix_norm_le`,
+- **Theorem 3**: `norm_pdhgResidual_sub_le`, `faaPDHG_matrix_norm_le`,
   `faaPDHG_infinite_aaSteps`, `faaPDHG_tendsto_fixedPoint`, `faaPDHG_tendsto_kkt`.
 - **Non-vacuity witness**: `witnessLPProblem_step_cond`, `witnessLPProblem_fixedPoints_nonempty`,
   `witnessLPProblem_faaPDHG_converges`.
 
 ## Formalization Notes
 
-In Algorithm 5 (`\label{al:length-filtering1}`, lines 763–769), the loop `k = m, ..., 1` keeps
-`m̄ = 1` even when `k = 1` violates `(‖e₁‖²)(b₁) ≤ κ̄²`, in which case Lemma
-`\ref{lem:conditioning_after_stab}` can fail; using `Matrix.lengthFilterPrefix` (allowing `m̄ = 0`
-when even `k = 1` exceeds `κ̄²`) restores Lemma `\ref{lem:conditioning_after_stab}` and Theorem
-`\ref{th:FAA-convergence}` unconditionally. See `Errata.lean` and `README.md#formalization-notes`.
+In Algorithm 4 (`INFORMS-IJOC-Template.tex:747`), the loop `i = 2, ..., m` skips `f₁ ≠ 0`, which
+`angleFilterColsOrth` restores across all columns `i = 0, ..., m - 1`. In Algorithm 5
+(`INFORMS-IJOC-Template.tex:763–769`), the loop `k = m, ..., 1` keeps `m̄ = 1` even when `k = 1`
+violates `(‖e₁‖²)(b₁) ≤ κ̄²`, in which case Lemma 7 (whose line 827 also writes `m` in place of
+`m̄`) and Theorem 3 can fail; using `Matrix.lengthFilterPrefix` (allowing `m̄ = 0` when even
+`k = 1` exceeds `κ̄²`) restores Lemma 7 and Theorem 3 unconditionally. In Lemma 5
+(`INFORMS-IJOC-Template.tex:799`), the cosine condition `k = 1, ..., i` is restricted to `k < i`
+via `Matrix.HasSineGap`. Convergence theorems also carry explicitly the standing assumptions
+`P.IsBoxWellPosed`, `0 < τ`, `0 < σ`, `(Function.fixedPoints (P.pdhgOp τ σ)).Nonempty`, `0 < ε`,
+`0 ≤ β`, `0 < c_s ≤ 1`, and `0 < κ̄`. See `Errata.lean` and `README.md#formalization-notes`.
 -/
 
 public section
@@ -377,7 +382,7 @@ theorem l2_opNorm_faaFilteredOperator_le {N m : ℕ} (ΔU ΔG : Matrix (Fin N) (
 
 end FilteredOperator
 
-/-! ### 3. Algorithm 3 State Machine and Theorem `\ref{th:FAA-convergence}` -/
+/-! ### 3. Algorithm 3 State Machine and Theorem 3 -/
 
 section AlgorithmAndConvergence
 

@@ -1,9 +1,11 @@
-# Lean 4 Formalization of `arXiv:2507.12503v1`: Complex Non-Backtracking Matrix for Directed Graphs
+# Lean 4 Formalization of `arXiv:2507.12503v2`: Complex Non-Backtracking Matrix for Directed Graphs
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 The notes below record statement discrepancies identified while formalizing Keishi Sando and
-Hideitsu Hino, *"Complex non-backtracking matrix for directed graphs"*, `arXiv:2507.12503v1`
+Hideitsu Hino, *"Complex non-backtracking matrix for directed graphs"*, `arXiv:2507.12503v2`
 (`main.tex`, DOI `10.1093/comnet/cnaf012`), together with
 machine-checked counterexamples on intended-domain carriers and sharp amended statements.
 
@@ -11,7 +13,7 @@ machine-checked counterexamples on intended-domain carriers and sharp amended st
 
 ### 1. Unlabelled Corollary in Section 3.2 (`main.tex`, lines 561–565)
 
-#### Statement in `arXiv:2507.12503v1`
+#### Statement in `arXiv:2507.12503v2`
 
 Section 3.2 (`main.tex`, lines 561–565) states without qualification:
 
@@ -67,7 +69,7 @@ satisfies:
 
 ### 2. Lemma 3 on the Spectra of $T_1$ and $T_2$ (`main.tex`, lines 844–846 and 1068–1086)
 
-#### Statement in `arXiv:2507.12503v1`
+#### Statement in `arXiv:2507.12503v2`
 
 For cluster count $K$ and parameters $e \in (1/2, 1)$ and $f, g \in \mathbb{R}_+$ with $f > g$,
 Lemma 3 (Section 4.4, lines 844–846) states:
@@ -120,7 +122,7 @@ $0 \le g < f$ with $K \ge 2$ for $T_2$), uniqueness of the real eigenvalue holds
 
 ### 3. Pairwise Log-Ratio Equation in Appendix B (`main.tex`, lines 1060–1066)
 
-#### Statement in `arXiv:2507.12503v1`
+#### Statement in `arXiv:2507.12503v2`
 
 Under uniform priors $\psi_u(a) = n_a = 1/K$, constant degree parameter $c = \sum_b c_{ab}$, and
 linearized perturbations $\nu_{u\to v}(a) = n_a + \delta_{u\to v}(a)$, Appendix B (`main.tex`,
@@ -162,7 +164,7 @@ exposes both `hrow` and `hcol` explicitly.
 - **Title**: *Complex non-backtracking matrix for directed graphs*
 - **Author(s)**: Keishi Sando, Hideitsu Hino
 - **Copyright**: Copyright © 2025 Keishi Sando, Hideitsu Hino (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.12503 (`arXiv:2507.12503v1`); DOI: https://doi.org/10.1093/comnet/cnaf012; Journal of Complex Networks, Volume 13, Issue 4, August 2025
+- **Source**: https://arxiv.org/abs/2507.12503 (`arXiv:2507.12503v2`); DOI: https://doi.org/10.1093/comnet/cnaf012; Journal of Complex Networks, Volume 13, Issue 4, August 2025
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -173,7 +175,7 @@ exposes both `hrow` and `hcol` explicitly.
 
 This directory formalizes the mathematical definitions, lemmas, theorems, corollaries, algebraic
 derivations, and concrete examples of Keishi Sando and Hideitsu Hino, *"Complex non-backtracking
-matrix for directed graphs"* (`arXiv:2507.12503v1`, `main.tex`),
+matrix for directed graphs"* (`arXiv:2507.12503v2`, `main.tex`),
 entirely **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero
 external axiomatized theorems and zero open-conjecture hypotheses.
 

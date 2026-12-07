@@ -1,5 +1,7 @@
 # Linear Varieties and Matroids with Applications to the Cullis's Determinant
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Alexander Guterman and Andrey Yurkov
 - **Source**: *Linear varieties and matroids with applications to the Cullis' determinant*, `arXiv:2512.21098v2` (`LinearSpacesCullisToPubV2.tex`)
 - **Umbrella module**: `Papers.arxiv_2512_21098` (`Papers/arxiv_2512_21098.lean`)

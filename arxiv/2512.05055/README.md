@@ -1,7 +1,9 @@
 # `Papers/arxiv-2512.05055`: A Nehari manifold method for nonvariational problems
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Radu Precup and Andrei Stan, *"A Nehari manifold method for
-nonvariational problems"* (`arXiv:2512.05055v1`), proved under standard Lean axioms (`propext`,
+nonvariational problems"* (`arXiv:2512.05055v2`), proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
 
 ## Source & Attribution
@@ -9,7 +11,7 @@ nonvariational problems"* (`arXiv:2512.05055v1`), proved under standard Lean axi
 - **Title**: *A Nehari manifold method for nonvariational problems*
 - **Author(s)**: Radu Precup, Andrei Stan
 - **Copyright**: Copyright © 2025 Radu Precup, Andrei Stan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2512.05055 (`arXiv:2512.05055v1`); arXiv math.AP (2025)
+- **Source**: https://arxiv.org/abs/2512.05055 (`arXiv:2512.05055v2`); arXiv math.AP (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -17,7 +19,7 @@ nonvariational problems"* (`arXiv:2512.05055v1`), proved under standard Lean axi
 ## Scope & Verification Summary
 
 All formalized results hold under **standard Lean axioms** (`propext`, `Classical.choice`,
-`Quot.sound`) with zero `sorry`s and zero custom axioms, compiled against `arXiv:2512.05055v1`.
+`Quot.sound`) with zero `sorry`s and zero custom axioms, compiled against `arXiv:2512.05055v2`.
 The modules cover every formalizable definition, lemma, proposition, theorem, corollary,
 remark, and example in `sn-article.tex`, including sharp
 admissibility repairs and explicit counterexamples documented in
@@ -56,7 +58,7 @@ Root entry point: [`Papers/arxiv-2512.05055.lean`](Papers/arxiv_2512_05055/).
 ## Formalization Notes
 
 This document records mathematical discrepancies found in the compiled LaTeX source
-`sn-article.tex` (`arXiv:2512.05055v1`) under its stated
+`sn-article.tex` (`arXiv:2512.05055v2`) under its stated
 standing assumptions, together with formalized counterexamples and sharp repairs proved under
 standard Lean axioms.
 

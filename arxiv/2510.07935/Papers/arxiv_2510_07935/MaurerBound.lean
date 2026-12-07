@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Diego García-Pérez, Emilio Parrado-Hernández,
 John Shawe-Taylor, "Some theoretical improvements on the tightness of PAC-Bayes risk certificates
-for neural networks", arXiv:2510.07935 (v1), https://arxiv.org/abs/2510.07935v1. Original paper
+for neural networks", arXiv:2510.07935 (v2), https://arxiv.org/abs/2510.07935v2. Original paper
 copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 This module formalizes Section 2 and Appendix B of
 Diego García-Pérez, Emilio Parrado-Hernández, and John Shawe-Taylor, *"Some theoretical
 improvements on the tightness of PAC-Bayes risk certificates for neural networks"*
-(`arXiv:2510.07935v1`), instantiating the reusable Maurer (2004) theorem from
+(`arXiv:2510.07935v2`), instantiating the reusable Maurer (2004) theorem from
 `PaperLib.Probability.PacBayes.BernoulliKL`:
 
 1. **Measurable-event and simultaneous PAC-Bayes-kl bounds**: for `n ≥ 8`, `δ ∈ (0, 1)`, any

@@ -1,5 +1,7 @@
 # Sharp Gagliardo-Nirenberg Inequality and Logarithmic Sobolev Inequality on Integer Lattices
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yongjie Shi and Chengjie Yu, *"Sharp Gagliardo-Nirenberg inequality and logarithmic Sobolev inequality on integer lattices"*, [`arXiv:2511.00393v1`](https://arxiv.org/abs/2511.00393) (`Sharp-Gagliardo-Nirenberg-2025-10-30.tex`, 398 lines, 0 figures).
 
 ## Source & Attribution

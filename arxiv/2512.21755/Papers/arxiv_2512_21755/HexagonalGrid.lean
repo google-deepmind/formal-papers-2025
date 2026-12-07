@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Himanshu Chandrakar, "On Shellability of
-   3-Cut Complexes of Hexagonal Grid Graphs", arXiv:2512.21755 (v1),
+   3-Cut Complexes of Hexagonal Grid Graphs", arXiv:2512.21755 (v2),
    https://arxiv.org/abs/2512.21755. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the vertex carrier, canonical bipartition $V_1 \sqcup V_2$, four disjoint
 edge families $\mathcal{E}_1, \mathcal{E}_2, \mathcal{E}_3, \mathcal{E}_4$, and edge-count
 formulas for the one-row hexagonal grid graph $H_{1 \times m \times n}$ from Himanshu Chandrakar,
-"On Shellability of 3-Cut Complexes of Hexagonal Grid Graphs" (`arXiv:2512.21755v1`), proved under
+"On Shellability of 3-Cut Complexes of Hexagonal Grid Graphs" (`arXiv:2512.21755v2`), proved under
 standard Lean axioms.
 
 ## Main declarations
@@ -55,7 +55,7 @@ standard Lean axioms.
 
 ## Formalization Notes
 
-* In Definition 2.1 (`arXiv:2512.21755v1`, Section 2.2), $\mathcal{E}_3$ is printed with a stray
+* In Definition 2.1 (`arXiv:2512.21755v2`, Section 2.2), $\mathcal{E}_3$ is printed with a stray
   comma as $[m, n + nm, m + n + nm - 1]$ for $[1, m + n + nm - 1]$, and $\mathcal{E}_4$ is
   printed as the un-punctured interval $[m + 1, n + nm - 2]$ instead of the punctured index set
   excluding the column-bottom vertices $k(m + 1) - 1$ for $2 \le k \le n - 1$ (equivalently

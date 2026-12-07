@@ -47,7 +47,7 @@ symmetrizer matrix `T` back to `Fin n → K` so that `T * B` is symmetric and `B
 - `Papers.arxiv_2510_13761.exists_isSymm_isUnit_mul_of_isUnit`: over any field `K`, every
   invertible `B` factors as `B = S₂ * S₁` with both `S₁` and `S₂` symmetric and invertible.
 - `Papers.arxiv_2510_13761.exists_symm_factorization_zmod_two`: specialization to `ZMod 2`
-  yielding `B = S₂ * S₁` and `A = S₂⁻¹ * S₁⁻¹` whenever `Bᵀ * A = 1` (Eq. `eq:SA_rule`,
+  yielding `B = S₂ * S₁` and `A = S₂⁻¹ * S₁⁻¹` whenever `Bᵀ * A = 1` (Eq. (19),
   `main.tex:290`).
 - `Papers.arxiv_2510_13761.symm_factorization_iff_symmetrizer`: exact characterization of the
   degrees of freedom in symmetric factorizations (`main.tex:229`).
@@ -310,9 +310,9 @@ theorem exists_isUnit_isSymm_mul_isSymm {K : Type u} [Field K] {n : ℕ}
     rw [h1, h2, hT_dot, hT_dot, hβ_symm, hβ_selfAdj]
   exact ⟨T, hT_unit, hT_symm, hTB_symm⟩
 
-/-- **Taussky–Zassenhaus factorization theorem** (`taussky1972role`): over any field `K`, every
-square matrix `B : Matrix (Fin n) (Fin n) K` factors as `B = S₂ * S₁` with `S₁` and `S₂` symmetric
-and `S₂` invertible. -/
+/-- **Taussky–Zassenhaus factorization theorem** (Taussky–Zassenhaus 1972): over any field `K`,
+every square matrix `B : Matrix (Fin n) (Fin n) K` factors as `B = S₂ * S₁` with `S₁` and `S₂`
+symmetric and `S₂` invertible. -/
 theorem exists_isSymm_mul_isSymm {K : Type u} [Field K] {n : ℕ}
     (B : Matrix (Fin n) (Fin n) K) :
     ∃ S₁ S₂ : Matrix (Fin n) (Fin n) K,

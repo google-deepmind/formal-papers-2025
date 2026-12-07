@@ -49,7 +49,7 @@ real inner product spaces, reusing `TauCeti.HasLipschitzGrad`, `LocallyLipschitz
 All theorems are proved under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -71,10 +71,9 @@ def IsLocallySmooth (f : E → ℝ) (g : E → E) : Prop :=
 theorem isLocallySmooth_def (f : E → ℝ) (g : E → E) :
     IsLocallySmooth f g =
       ((∀ x : E, HasFDerivAt f (innerSL ℝ (g x)) x) ∧ LocallyLipschitz g) :=
-  rfl
+  by rfl
 
-/-- Simp characterization of `IsLocallySmooth`. -/
-@[simp]
+/-- Characterization of `IsLocallySmooth`. -/
 theorem isLocallySmooth_iff {f : E → ℝ} {g : E → E} :
     IsLocallySmooth f g ↔
       (∀ x : E, HasFDerivAt f (innerSL ℝ (g x)) x) ∧ LocallyLipschitz g :=
@@ -236,7 +235,7 @@ def bregmanDenom (f : E → ℝ) (g : E → E) (x y : E) : ℝ :=
 /-- Definitional unfolding of `bregmanDenom`. -/
 theorem bregmanDenom_def (f : E → ℝ) (g : E → E) (x y : E) :
     bregmanDenom f g x y = f y - f x + ⟪g y, x - y⟫_ℝ :=
-  rfl
+  by rfl
 
 /-- By convexity, `bregmanDenom f g x y ≤ 0`. -/
 theorem bregmanDenom_nonpos {f : E → ℝ} {g : E → E} (hconv : ConvexOn ℝ univ f)
@@ -253,7 +252,7 @@ def stepLipEst (f : E → ℝ) (g : E → E) (x y : E) : ℝ :=
 /-- Definitional unfolding of `stepLipEst`. -/
 theorem stepLipEst_def (f : E → ℝ) (g : E → E) (x y : E) :
     stepLipEst f g x y = -(‖g y - g x‖ ^ 2 / 2) / (f y - f x + ⟪g y, x - y⟫_ℝ) :=
-  rfl
+  by rfl
 
 /-- Nonnegativity of `stepLipEst f g x y` for any convex differentiable function `f`. -/
 theorem stepLipEst_nonneg {f : E → ℝ} {g : E → E} (hconv : ConvexOn ℝ univ f)
@@ -480,7 +479,7 @@ def initialGuessL0 (g : E → E) (x₀ x₀Tilde : E) : ℝ :=
 /-- Definitional unfolding of `initialGuessL0`. -/
 theorem initialGuessL0_def (g : E → E) (x₀ x₀Tilde : E) :
     initialGuessL0 g x₀ x₀Tilde = ‖g x₀ - g x₀Tilde‖ / ‖x₀ - x₀Tilde‖ :=
-  rfl
+  by rfl
 
 /-- `0 ≤ initialGuessL0 g x₀ x₀Tilde` unconditionally. -/
 theorem initialGuessL0_nonneg (g : E → E) (x₀ x₀Tilde : E) :
@@ -529,7 +528,7 @@ def adaMinInv (opt₁ c Lval : ℝ) : ℝ :=
 /-- Definitional unfolding of `adaMinInv`. -/
 theorem adaMinInv_def (opt₁ c Lval : ℝ) :
     adaMinInv opt₁ c Lval = if Lval = 0 then opt₁ else min opt₁ (c / Lval) :=
-  rfl
+  by rfl
 
 /-- At `Lval = 0`, `adaMinInv opt₁ c 0 = opt₁` (`c / 0 = +∞`). -/
 @[simp]
@@ -585,13 +584,13 @@ def recInvMin (Lseq : ℕ → ℝ) : ℕ → ℝ
 /-- At `k = 0`, `recInvMin Lseq 0 = (Lseq 0)⁻¹`. -/
 @[simp]
 theorem recInvMin_zero (Lseq : ℕ → ℝ) : recInvMin Lseq 0 = (Lseq 0)⁻¹ :=
-  rfl
+  by rfl
 
 /-- Recurrence step for `recInvMin`. -/
 @[simp]
 theorem recInvMin_succ (Lseq : ℕ → ℝ) (k : ℕ) :
     recInvMin Lseq (k + 1) = adaMinInv (recInvMin Lseq k) 1 (Lseq (k + 1)) :=
-  rfl
+  by rfl
 
 /-- Definitional unfolding of `recInvMin`. -/
 theorem recInvMin_def (Lseq : ℕ → ℝ) (k : ℕ) :

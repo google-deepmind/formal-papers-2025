@@ -965,17 +965,18 @@ vertices, yielding an Eve-only MDP. -/
 noncomputable def fixAdamArena {V : Type*} (G : StochasticArena V)
     (γ : PureMemorylessAdam G) : StochasticArena V where
   owner v := if G.owner v = Owner.adam then Owner.rand else G.owner v
-  edge v w := if h : G.owner v = Owner.adam then w = γ.next v h else G.edge v w
+  edges := {e : V × V | if h : G.owner e.1 = Owner.adam then e.2 = γ.next e.1 h else G.edge e.1 e.2}
   trans v := if h : G.owner v = Owner.adam then PMF.pure (γ.next v h) else G.trans v
   nonBlocking v := by
-    split_ifs with h
-    · exact ⟨γ.next v h, rfl⟩
-    · exact G.nonBlocking v
+    by_cases h : G.owner v = Owner.adam
+    · exact ⟨γ.next v h, by simp [h]⟩
+    · obtain ⟨w, hw⟩ := G.nonBlocking v
+      exact ⟨w, by simp [h, hw]⟩
   edge_iff_rand v hv w := by
     by_cases ha : G.owner v = Owner.adam
-    · simp only [ha, ↓reduceDIte, PMF.pure_apply]
+    · simp only [ha, ↓reduceDIte, PMF.pure_apply, Set.mem_ofPred_eq]
       by_cases hw : w = γ.next v ha <;> simp [hw]
-    · simp only [ha, ↓reduceIte, ↓reduceDIte] at hv ⊢
+    · simp only [ha, ↓reduceIte, ↓reduceDIte, Set.mem_ofPred_eq] at hv ⊢
       exact G.edge_iff_rand v hv w
 
 /-- Swapping the roles of Eve and Adam in a stochastic arena. -/
@@ -985,7 +986,7 @@ def swapArena {V : Type*} (G : StochasticArena V) : StochasticArena V where
     | Owner.eve => Owner.adam
     | Owner.adam => Owner.eve
     | Owner.rand => Owner.rand
-  edge := G.edge
+  edges := G.edges
   trans := G.trans
   nonBlocking := G.nonBlocking
   edge_iff_rand v hv w := by
@@ -1022,7 +1023,7 @@ theorem parity_best_response_eve {V : Type*} [Finite V] [MeasurableSpace V]
      fun v hv => by
       have he := σ'Star.valid v ((howner_eve v).mpr hv)
       have hna : G.owner v ≠ Owner.adam := by rw [hv]; decide
-      simpa [G', fixAdamArena, hna] using he⟩
+      simpa [G', fixAdamArena, StochasticArena.edge_iff, hna] using he⟩
   obtain ⟨γ'⟩ := nonempty_pureMemorylessAdam G'
   have hlift : ∀ (σ : EveStrategy G), ∃ σ' : EveStrategy G',
       ∀ v : V, playMeasure G σ γ.toStrategy v = playMeasure G' σ' γ'.toStrategy v := by
@@ -1031,7 +1032,7 @@ theorem parity_best_response_eve {V : Type*} [Finite V] [MeasurableSpace V]
       ⟨σ.choose, fun w v hv v' hv' => by
         have hvG : G.owner v = Owner.eve := (howner_eve v).mp hv
         have hna : G.owner v ≠ Owner.adam := by rw [hvG]; decide
-        simpa [G', fixAdamArena, hna] using σ.valid w v hvG v' hv'⟩
+        simpa [G', fixAdamArena, StochasticArena.edge_iff, hna] using σ.valid w v hvG v' hv'⟩
     refine ⟨σ', fun v => ?_⟩
     have hstep : ∀ w u, stepDist G σ γ.toStrategy w u = stepDist G' σ' γ'.toStrategy w u := by
       intro w u

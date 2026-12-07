@@ -1,5 +1,7 @@
 # Testing $H$-Freeness on Sparse Graphs: The Case of Bounded Expansion (`arXiv:2511.10230v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the paper *"Testing $H$-freeness on sparse graphs, the case of bounded expansion"* (`arXiv:2511.10230v1`), proving that $H$-freeness (and finite-family $\mathbb{H}$-freeness) is testable with one-sided error and constant query complexity in the random neighbor model on any graph class of bounded treedepth or bounded expansion.
 
 ## Formalization Notes

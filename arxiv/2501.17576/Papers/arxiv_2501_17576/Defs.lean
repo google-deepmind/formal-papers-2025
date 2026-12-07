@@ -238,7 +238,7 @@ theorem isActive_addDelay (d : NNReal) (v : ClockVal) : isActive (addDelay d v) 
   cases v <;> rfl
 
 @[simp]
-theorem satInterval_inactive (I : Interval) : satInterval inactive I := by trivial
+theorem satInterval_inactive (I : Interval) : satInterval inactive I := by cases I; trivial
 
 @[simp]
 theorem satInterval_active (r : NNReal) (I : Interval) :

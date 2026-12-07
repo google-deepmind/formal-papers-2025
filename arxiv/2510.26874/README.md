@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2510.26874v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All entries below record local typographical or intermediate-formula discrepancies observed in the compiled LaTeX source (`arXiv:2510.26874v1`). In every case, the adjustment is localized and does not affect the paper's main methodology or physical results, and each item is witnessed by a theorem under standard Lean axioms in `namespace Papers.arxiv_2510_26874`.

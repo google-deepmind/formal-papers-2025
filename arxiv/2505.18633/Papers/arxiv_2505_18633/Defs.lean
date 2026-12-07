@@ -17,14 +17,14 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Function.LocallyIntegrable
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 
 /-!
 # Core Definitions for Semilinear Klein-Gordon Equations in FLRW Spacetimes
@@ -70,7 +70,7 @@ Friedmann-Lemaître-Robertson-Walker (FLRW) spacetimes.
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_18633
 
@@ -85,7 +85,7 @@ noncomputable def unitBallVol (n : ℕ) : ℝ :=
   volume.real (Metric.ball (0 : Space n) 1)
 
 lemma unitBallVol_def (n : ℕ) :
-    unitBallVol n = volume.real (Metric.ball (0 : Space n) 1) := rfl
+    unitBallVol n = volume.real (Metric.ball (0 : Space n) 1) := by rfl
 
 lemma unitBallVol_pos (n : ℕ) : 0 < unitBallVol n := by
   unfold unitBallVol
@@ -103,6 +103,12 @@ noncomputable def curvedMassSq (c : ℝ) (m : ℂ) (n : ℕ) (a : ℝ → ℝ) (
     ((n : ℂ) * ((n : ℂ) - 2) / (4 * (c : ℂ) ^ 2)) * (((deriv a t : ℝ) : ℂ) / (a t : ℂ)) ^ 2 -
     ((n : ℂ) / (2 * (c : ℂ) ^ 2)) * (((deriv (deriv a) t : ℝ) : ℂ) / (a t : ℂ))
 
+lemma curvedMassSq_def (c : ℝ) (m : ℂ) (n : ℕ) (a : ℝ → ℝ) (t : ℝ) :
+    curvedMassSq c m n a t =
+      m ^ 2 -
+        ((n : ℂ) * ((n : ℂ) - 2) / (4 * (c : ℂ) ^ 2)) * (((deriv a t : ℝ) : ℂ) / (a t : ℂ)) ^ 2 -
+        ((n : ℂ) / (2 * (c : ℂ) ^ 2)) * (((deriv (deriv a) t : ℝ) : ℂ) / (a t : ℂ)) := by rfl
+
 /-- Real-valued squared curved mass when $m^2 = m_{\mathrm{sq}} \in \mathbb{R}$. -/
 noncomputable def curvedMassSqReal (c mSq : ℝ) (n : ℕ) (a : ℝ → ℝ) (t : ℝ) : ℝ :=
   mSq -
@@ -113,7 +119,7 @@ lemma curvedMassSqReal_def (c mSq : ℝ) (n : ℕ) (a : ℝ → ℝ) (t : ℝ) :
     curvedMassSqReal c mSq n a t =
       mSq -
         ((n : ℝ) * ((n : ℝ) - 2) / (4 * c ^ 2)) * (deriv a t / a t) ^ 2 -
-        ((n : ℝ) / (2 * c ^ 2)) * (deriv (deriv a) t / a t) := rfl
+        ((n : ℝ) / (2 * c ^ 2)) * (deriv (deriv a) t / a t) := by rfl
 
 lemma curvedMassSq_ofReal_sq (c m₀ : ℝ) (n : ℕ) (a : ℝ → ℝ) (t : ℝ) :
     curvedMassSq c (m₀ : ℂ) n a t = (curvedMassSqReal c (m₀ ^ 2) n a t : ℂ) := by
@@ -236,7 +242,7 @@ noncomputable def charRadius (c : ℝ) (a : ℝ → ℝ) (r₀ t : ℝ) : ℝ :=
   r₀ + ∫ s in (0 : ℝ)..t, c / a s
 
 lemma charRadius_def (c : ℝ) (a : ℝ → ℝ) (r₀ t : ℝ) :
-    charRadius c a r₀ t = r₀ + ∫ s in (0 : ℝ)..t, c / a s := rfl
+    charRadius c a r₀ t = r₀ + ∫ s in (0 : ℝ)..t, c / a s := by rfl
 
 lemma charRadius_zero (c : ℝ) (a : ℝ → ℝ) (r₀ : ℝ) :
     charRadius c a r₀ 0 = r₀ := by
@@ -277,7 +283,7 @@ the linear inhomogeneous Klein-Gordon problem
 $$c^{-2}\partial_t^2 u - a^{-2}\Delta u + M^2 u + h = 0, \qquad
   u(0,\cdot) = u_0, \quad \partial_t u(0,\cdot) = u_1,$$
 tested against compactly supported $C^2$ real-valued functions $\psi$. -/
-def IsWeakGlobalSolution {n : ℕ} (c : ℝ) (a : ℝ → ℝ) (Msq : ℝ → ℂ)
+@[expose] def IsWeakGlobalSolution {n : ℕ} (c : ℝ) (a : ℝ → ℝ) (Msq : ℝ → ℂ)
     (h u : ℝ → Space n → ℂ) (u₀ u₁ : Space n → ℂ) : Prop :=
   LocallyIntegrable (Function.uncurry u) (volume.restrict (Ici (0 : ℝ) ×ˢ univ)) ∧
   LocallyIntegrable (Function.uncurry h) (volume.restrict (Ici (0 : ℝ) ×ˢ univ)) ∧
@@ -294,7 +300,7 @@ def IsWeakGlobalSolution {n : ℕ} (c : ℝ) (a : ℝ → ℝ) (Msq : ℝ → �
 /-- Global weak solution of the gauge-variant semilinear Klein-Gordon Cauchy problem
 $(c^{-2}\partial_t^2 - a^{-2}\Delta + M^2) u - \lambda a^{-n(p-1)/2}|u|^p = 0$ with initial data
 $(u_0, u_1)$. -/
-def IsWeakGlobalNLKGSolution {n : ℕ} (c lam p : ℝ) (a : ℝ → ℝ) (Msq : ℝ → ℂ)
+@[expose] def IsWeakGlobalNLKGSolution {n : ℕ} (c lam p : ℝ) (a : ℝ → ℝ) (Msq : ℝ → ℂ)
     (u : ℝ → Space n → ℂ) (u₀ u₁ : Space n → ℂ) : Prop :=
   IsWeakGlobalSolution c a Msq
     (fun t x ↦ ((-lam * a t ^ (-((n : ℝ) * (p - 1) / 2)) * ‖u t x‖ ^ p : ℝ) : ℂ))
@@ -302,7 +308,7 @@ def IsWeakGlobalNLKGSolution {n : ℕ} (c lam p : ℝ) (a : ℝ → ℝ) (Msq : 
 
 /-- Finite speed of propagation for a spacetime field $u$: for almost every $t > 0$ and almost
 every $x \in \mathbb{R}^n$, $u(t, x) = 0$ outside the closed ball of radius $r(t)$. -/
-def HasFinitePropagationSpeed {n : ℕ} (c : ℝ) (a : ℝ → ℝ) (r₀ : ℝ)
+@[expose] def HasFinitePropagationSpeed {n : ℕ} (c : ℝ) (a : ℝ → ℝ) (r₀ : ℝ)
     (u : ℝ → Space n → ℂ) : Prop :=
   ∀ᵐ t ∂(volume.restrict (Ioi (0 : ℝ))), ∀ᵐ x : Space n,
     charRadius c a r₀ t < ‖x‖ → u t x = 0
@@ -313,7 +319,7 @@ noncomputable def weakInitialMass0 {n : ℕ} (u₀ : Space n → ℂ) : ℝ :=
   (∫ x : Space n, u₀ x).re
 
 lemma weakInitialMass0_def {n : ℕ} (u₀ : Space n → ℂ) :
-    weakInitialMass0 u₀ = (∫ x : Space n, u₀ x).re := rfl
+    weakInitialMass0 u₀ = (∫ x : Space n, u₀ x).re := by rfl
 
 /-- Real part of the initial velocity mass
 $w_1 = \mathrm{Re} \int_{\mathbb{R}^n} u_1(x)\,dx$. -/
@@ -321,7 +327,7 @@ noncomputable def weakInitialMass1 {n : ℕ} (u₁ : Space n → ℂ) : ℝ :=
   (∫ x : Space n, u₁ x).re
 
 lemma weakInitialMass1_def {n : ℕ} (u₁ : Space n → ℂ) :
-    weakInitialMass1 u₁ = (∫ x : Space n, u₁ x).re := rfl
+    weakInitialMass1 u₁ = (∫ x : Space n, u₁ x).re := by rfl
 
 /-- The nonlinear ODE comparison coefficient
 $b(t) = \frac{\lambda}{\omega_n^{p-1} (a(t) r(t)^2)^{n(p-1)/2}}$. -/
@@ -333,7 +339,7 @@ lemma nlkgCoeffB_def (n : ℕ) (lam p c r₀ : ℝ) (a : ℝ → ℝ) (t : ℝ) 
     nlkgCoeffB n lam p c r₀ a t =
       lam /
         (unitBallVol n ^ (p - 1) *
-          (a t * charRadius c a r₀ t ^ 2) ^ ((n : ℝ) * (p - 1) / 2)) := rfl
+          (a t * charRadius c a r₀ t ^ 2) ^ ((n : ℝ) * (p - 1) / 2)) := by rfl
 
 lemma nlkgCoeffB_pos {n : ℕ} {lam p c r₀ t : ℝ} (hlam : 0 < lam)
     {a : ℝ → ℝ} (ha : 0 < a t) (hr : 0 < charRadius c a r₀ t) :
@@ -358,7 +364,7 @@ lemma initialDataThreshold_def (n : ℕ) (lam p c r₀ θ N : ℝ)
       sSup (Set.range fun t : Ioi (0 : ℝ) ↦
         Real.exp (-c * N * t.1) *
           ((N ^ 2 + MsqReal t.1) / ((1 - θ) * nlkgCoeffB n lam p c r₀ a t.1)) ^
-            (1 / (p - 1))) := rfl
+            (1 / (p - 1))) := by rfl
 
 /-- The first asymptotic test-function integral
 $\mathrm{II}'_R = \omega_n \int_{R/2}^R (\min\{R, r(t)\})^n a^{n/2}(t)\,dt$. -/
@@ -369,7 +375,7 @@ noncomputable def testDecayTerm1 (n : ℕ) (c r₀ : ℝ) (a : ℝ → ℝ) (R :
 lemma testDecayTerm1_def (n : ℕ) (c r₀ : ℝ) (a : ℝ → ℝ) (R : ℝ) :
     testDecayTerm1 n c r₀ a R =
       unitBallVol n * ∫ t in (R / 2)..R,
-        (min R (charRadius c a r₀ t)) ^ n * a t ^ ((n : ℝ) / 2) := rfl
+        (min R (charRadius c a r₀ t)) ^ n * a t ^ ((n : ℝ) / 2) := by rfl
 
 /-- The second asymptotic test-function integral
 $\mathrm{III}'_R = \int_0^R \left(\int_{\{R/2 < \|x\| < \min\{R, r(t)\}\}} dx\right)
@@ -383,7 +389,7 @@ lemma testDecayTerm2_def (n : ℕ) (c r₀ p' : ℝ) (a : ℝ → ℝ) (R : ℝ)
     testDecayTerm2 n c r₀ p' a R =
       ∫ t in (0 : ℝ)..R,
         volume.real {x : Space n | R / 2 < ‖x‖ ∧ ‖x‖ < min R (charRadius c a r₀ t)} *
-          a t ^ ((n : ℝ) / 2 - 2 * p') := rfl
+          a t ^ ((n : ℝ) / 2 - 2 * p') := by rfl
 
 /-- Finite lifespan $T_0 = -\frac{2}{n(1+\sigma)H}$ in the regime $(1+\sigma)H < 0$, and $0$
 otherwise (where $T_0 = \infty$). -/
@@ -392,7 +398,7 @@ noncomputable def flrwFiniteEnd (n : ℕ) (σ H : ℝ) : ℝ :=
 
 lemma flrwFiniteEnd_def (n : ℕ) (σ H : ℝ) :
     flrwFiniteEnd n σ H =
-      if (1 + σ) * H < 0 then -(2 / ((n : ℝ) * (1 + σ) * H)) else 0 := rfl
+      if (1 + σ) * H < 0 then -(2 / ((n : ℝ) * (1 + σ) * H)) else 0 := by rfl
 
 /-- The concrete FLRW scale factor $a(t)$ with $a(0) = a_0$, Hubble parameter $H$, and
 equation-of-state parameter $\sigma$. -/
@@ -403,7 +409,7 @@ noncomputable def flrwScale (n : ℕ) (a₀ σ H t : ℝ) : ℝ :=
 lemma flrwScale_def (n : ℕ) (a₀ σ H t : ℝ) :
     flrwScale n a₀ σ H t =
       if σ = -1 then a₀ * Real.exp (H * t)
-      else a₀ * (1 + (n : ℝ) * (1 + σ) * H * t / 2) ^ (2 / ((n : ℝ) * (1 + σ))) := rfl
+      else a₀ * (1 + (n : ℝ) * (1 + σ) * H * t / 2) ^ (2 / ((n : ℝ) * (1 + σ))) := by rfl
 
 /-- The explicit squared curved mass $M^2(t) = m^2 + \sigma (nH/2c)^2 (1 + n(1+\sigma)Ht/2)^{-2}$
 for the FLRW scale factor `flrwScale`. -/
@@ -413,7 +419,7 @@ noncomputable def flrwCurvedMassSq (n : ℕ) (c mSq σ H t : ℝ) : ℝ :=
 lemma flrwCurvedMassSq_def (n : ℕ) (c mSq σ H t : ℝ) :
     flrwCurvedMassSq n c mSq σ H t =
       mSq + σ * ((n : ℝ) * H / (2 * c)) ^ 2 *
-        (1 + (n : ℝ) * (1 + σ) * H * t / 2) ^ (-2 : ℤ) := rfl
+        (1 + (n : ℝ) * (1 + σ) * H * t / 2) ^ (-2 : ℤ) := by rfl
 
 /-- The sign-change time
 $T_1 = -\frac{2}{n(1+\sigma)H}\left(1 - \frac{\sqrt{|\sigma|} n |H|}{2cm}\right)$
@@ -425,7 +431,7 @@ noncomputable def flrwSignChangeTime (n : ℕ) (σ H c m : ℝ) : ℝ :=
 lemma flrwSignChangeTime_def (n : ℕ) (σ H c m : ℝ) :
     flrwSignChangeTime n σ H c m =
       -(2 / ((n : ℝ) * (1 + σ) * H)) *
-        (1 - Real.sqrt |σ| * (n : ℝ) * |H| / (2 * c * m)) := rfl
+        (1 - Real.sqrt |σ| * (n : ℝ) * |H| / (2 * c * m)) := by rfl
 
 /-- The critical exponent $p_0 = \frac{n\{(n+1)(\sigma+1)+1\}}{n(n-1)(\sigma+1)+n-4}$ in the
 contracting regime $H < 0$, $\sigma < -1 - 2/n$. -/
@@ -436,7 +442,7 @@ noncomputable def cor3CriticalExp (n : ℕ) (σ : ℝ) : ℝ :=
 lemma cor3CriticalExp_def (n : ℕ) (σ : ℝ) :
     cor3CriticalExp n σ =
       (n : ℝ) * (((n : ℝ) + 1) * (σ + 1) + 1) /
-        ((n : ℝ) * ((n : ℝ) - 1) * (σ + 1) + (n : ℝ) - 4) := rfl
+        ((n : ℝ) * ((n : ℝ) - 1) * (σ + 1) + (n : ℝ) - 4) := by rfl
 
 /-- Intended-domain non-vacuity check: in 1D Minkowski spacetime ($n = 1, c = 1, a \equiv 1, m = 0,
 \lambda = 1, p = 2, \theta = 1/2, N = 0, r_0 = 1$), the threshold $S$ equals $0$ and positive

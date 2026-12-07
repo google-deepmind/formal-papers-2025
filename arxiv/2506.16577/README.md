@@ -1,5 +1,7 @@
 # An $n$th-Cousin Mating Model and the $n$-anacci Numbers (`arXiv:2506.16577v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 (`v4.36.0`) formalization of all definitions, recurrence identities, generating functions, complex singularity characterizations, propositions, corollaries, and asymptotic growth results in Elisa Heinrich Mora and Noah A. Rosenberg, *An $n$th-cousin mating model and the $n$-anacci numbers* (`arXiv:2506.16577v1`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

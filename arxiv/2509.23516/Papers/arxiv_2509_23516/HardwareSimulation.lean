@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muhammad Bilal, "Network-Optimised Spiking
-   Neural Network for Event-Driven Networking", arXiv:2509.23516 (v1),
-   https://arxiv.org/abs/2509.23516v1. Original paper copyright (c) 2026 the author(s), licensed
+   Neural Network for Event-Driven Networking", arXiv:2509.23516 (v4),
+   https://arxiv.org/abs/2509.23516v4. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -37,7 +37,7 @@ Network-Optimised Spiking (NOS) architecture under standard Lean axioms.
   order-preserving AER delay ticks, and per-core spike-rate admission budget.
 - `Papers.arxiv_2509_23516.nm_margin_crossterm_table3_counterexample`,
   `quantised_stability_of_repaired_nm_margin`,
-  `quantised_stability_of_repaired_nm_margin_of_abs`: Table-3 cross-term counterexample on genuine
+  `quantised_stability_of_repaired_nm_margin_of_abs`: Table-4 cross-term counterexample on genuine
   coupling matrices and repaired sufficiency for operational margin under quantisation.
 - `Papers.arxiv_2509_23516.kuramotoOrderParam_splay`, `kuramotoOrderParam_phaseLocked`,
   `periodAverage_kuramotoOrderParam_mem_Icc_of_continuous`,
@@ -52,22 +52,19 @@ Network-Optimised Spiking (NOS) architecture under standard Lean axioms.
 - `Papers.arxiv_2509_23516.NosSimState`, `one_le_natCeil_div`, `nosSimSpikeVec`,
   `nosSimNetworkStep`, `nosSimNetworkRun`, `nosSimNetworkStep_invariants`,
   `nosSimNetworkRun_invariants`, `delayBufPop_nosSimNetworkRun_add_delay`: coupled Algorithm 1
-  (`alg:NOS`) discrete-time network simulator with positive delay-tick ceiling, joint single- and
+  (`L2280`) discrete-time network simulator with positive delay-tick ceiling, joint single- and
   multi-step state-box and buffer-length invariance, causal $L_{ji}$-tick spike delivery, and
   first-order ODE consistency.
 
 ## Source correspondence
 
-- `references.tex` (`arXiv:2509.23516v1`): Sections
-  `\ref{sec:neuromorphic}`, `\ref{subsec:mm1}`, `\ref{sec:synchrony}`, `\ref{subsec:zeroshot}`,
-  and `\ref{pseudocode}` (Algorithm `\ref{alg:NOS}`).
+- `references.tex` (`arXiv:2509.23516v4`): Appendices D.1, H, O, P, and R (Algorithm 1, `L2280`).
 
 ## Formalization notes
 
-- See `## Formalization Notes` (Item 6, `\eqref{eq:nm-margin}`) in
-  `Papers/arxiv_2509_23516/README.md` for the bilinear perturbation cross-term
-  $g \rho(W) \delta_W \delta_g$, formalized via `nm_margin_crossterm_table3_counterexample`,
-  `quantised_stability_of_repaired_nm_margin`, and
+- See `## Formalization Notes` (Item 6, Equation (24) at `L939`) in `README.md` for the bilinear
+  perturbation cross-term $g \rho(W) \delta_W \delta_g$, formalized via
+  `nm_margin_crossterm_table3_counterexample`, `quantised_stability_of_repaired_nm_margin`, and
   `quantised_stability_of_repaired_nm_margin_of_abs`.
 -/
 
@@ -260,14 +257,14 @@ theorem sum_indicator_incoming_rate_le {ι : Type*} [Fintype ι] (W : Matrix ι 
 
 /-! ### Operational margin under quantisation: cross-term counterexample and repair -/
 
-/-- **Counterexample to the first-order quantisation margin bound `\eqref{eq:nm-margin}`**: on the
+/-- **Counterexample to the first-order quantisation margin bound, Equation (24)**: on the
 two-node swap graph $W = \bigl[\begin{smallmatrix} 0 & 1 \\ 1 & 0 \end{smallmatrix}\bigr]$
-($\rho(W) = 1$) with Table 3 parameters ($\alpha = 7/10$, $\kappa = 2$, $\beta = 0$, $\gamma = 0$,
+($\rho(W) = 1$) with Table 4 parameters ($\alpha = 7/10$, $\kappa = 2$, $\beta = 0$, $\gamma = 0$,
 $\lambda = 3/10$, $\chi = 1/20$, $v_{\mathrm{rest}} = 0$, $a = 9/5$, $b = 8/5$, $\mu = 0$, $g = 1$,
 steady state $v^* = u^* = I^* = 0 \in [0, 1]$), $\Delta_{\mathrm{net}} = 19/20 > 0$, yet at
 $\delta_{f'} = 0$, $\delta_W = \delta_g = 9/20 > 0$, $\varepsilon_{\mathrm{LUT}} = 0$,
 $\mathbb{E}|v - c| = 1/10$, $\widehat{W} = \frac{29}{20} W$, and $\widehat{g} = 29/20$,
-`\eqref{eq:nm-margin}` holds while $\widehat{g}\,\rho(\widehat{W}) + \widehat{f}' > \Lambda$. -/
+Equation (24) holds while $\widehat{g}\,\rho(\widehat{W}) + \widehat{f}' > \Lambda$. -/
 theorem nm_margin_crossterm_table3_counterexample :
     let α : ℝ := 7 / 10; let κ : ℝ := 2; let β : ℝ := 0; let γ : ℝ := 0
     let lam : ℝ := 3 / 10; let χ : ℝ := 1 / 20; let vRest : ℝ := 0
@@ -763,14 +760,14 @@ theorem nosSimPostU_nosEulerClampU_mem_Icc {uMin uMax d : ℝ}
   rw [nosSimPostU_eq]; exact ⟨by nlinarith [hu.1, hs.1], by nlinarith [hu.2, hs.2]⟩
 
 /-- Emitted spike vector $S_i = \mathbf{1}\{\tilde v_i \ge v_{\mathrm{th}} + \sigma \xi_i\}$ at
-Stage (4) of Algorithm 1 (`\ref{alg:NOS}`). -/
+Stage (4) of Algorithm 1 (`L2280`). -/
 noncomputable def nosSimSpikeVec {ι : Type*} [Fintype ι]
     (dt α κ β γ lam χ vRest vMax vTh σ : ℝ) (W : Matrix ι ι ℝ)
     (gate : ι → ι → ℝ) (η ξ : ι → ℝ) (st : NosSimState ι) (i : ι) : ℝ :=
   nosSpikeIndicator vTh σ (ξ i) (nosEulerClampV dt α κ β γ lam χ vRest vMax
     (nosSimSynInput W gate st.buf i + η i) (st.v i) (st.u i))
 
-/-- Complete coupled four-stage discrete-time NOS network step (Algorithm 1, `\ref{alg:NOS}`):
+/-- Complete coupled four-stage discrete-time NOS network step (Algorithm 1, `L2280`):
 pops delayed spikes in Stage (1), adds exogenous drive in Stage (2), applies clamped Euler updates
 in Stage (3), and in Stage (4) pushes outgoing spikes `S j` into `st.buf j i` via `delayBufStep`
 and applies soft exponential reset and recovery jump `d`. -/

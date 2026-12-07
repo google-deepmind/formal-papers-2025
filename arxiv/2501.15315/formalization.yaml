@@ -22,7 +22,8 @@ sources:
     year: 2025
     url: "https://arxiv.org/abs/2501.15315v1"
     source_category: "arxiv"
-    arxiv: "2501.15315v1"
+    arxiv: "2501.15315"
+    arxiv_version: "v1"
     submitted_date: "2025-01-25"
     venue: "Illinois Journal of Mathematics 68 (2024), 741-754"
 

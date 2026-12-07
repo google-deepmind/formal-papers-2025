@@ -241,8 +241,8 @@ private lemma integral_wendland0Kernel_right {ℓ x b : ℝ} (hℓ : 0 < ℓ) (h
 uniform probability measure on $[a, b]$ with $a < b$, $r = b - a$, and length-scale $\ell > 0$. -/
 theorem wendland0Kernel_mean_uniform {a b ℓ x : ℝ} (hab : a < b) (hℓ : 0 < ℓ)
     (hx : x ∈ Icc a b) :
-    let r := b - a
     kernelMeanEmbedding (wendland0Kernel ℓ) (TauCeti.Probability.uniformMeasure a b) x =
+      let r := b - a
       if b ≥ x + ℓ ∧ a + ℓ < x then
         ℓ / r
       else if b ≥ x + ℓ ∧ a + ℓ ≥ x then
@@ -252,7 +252,8 @@ theorem wendland0Kernel_mean_uniform {a b ℓ x : ℝ} (hab : a < b) (hℓ : 0 <
       else
         (2 * (b * ℓ + b * x + a * x) - a ^ 2 - b ^ 2 - 2 * (a * ℓ + x ^ 2)) /
           (2 * r * ℓ) := by
-  intro r
+  dsimp only
+  set r := b - a
   have hr : 0 < r := sub_pos.mpr hab
   rw [kernelMeanEmbedding_def, TauCeti.Probability.integral_uniformMeasure hab.le, smul_eq_mul,
     ← intervalIntegral.integral_add_adjacent_intervals
@@ -359,13 +360,14 @@ private lemma intervalIntegrable_wendland0_mean_uniform {a b ℓ : ℝ} (hab : a
 /-- Repaired closed-form double integral $K_{PP}^0$ of the degree-0 Wendland kernel under the
 uniform probability measure on $[a, b]$ with $a < b$, $r = b - a$, and length-scale $\ell > 0$. -/
 theorem wendland0Kernel_double_uniform {a b ℓ : ℝ} (hab : a < b) (hℓ : 0 < ℓ) :
-    let r := b - a
     kernelDoubleIntegral (wendland0Kernel ℓ) (TauCeti.Probability.uniformMeasure a b)
         (TauCeti.Probability.uniformMeasure a b) =
+      let r := b - a
       if r = 2 * ℓ then 5 / 12
       else if ℓ < r then ℓ * (3 * r - ℓ) / (3 * r ^ 2)
       else 1 - r / (3 * ℓ) := by
-  intro r
+  dsimp only
+  set r := b - a
   have hr : 0 < r := sub_pos.mpr hab
   let P := TauCeti.Probability.uniformMeasure a b
   rw [kernelDoubleIntegral_def, TauCeti.Probability.integral_uniformMeasure hab.le, smul_eq_mul]
@@ -762,15 +764,15 @@ private lemma integral_gaussian_poly4_interval (σ c₀ c₁ c₂ c₃ c₄ u v 
 centered univariate Gaussian measure $\mathcal{N}(0, \sigma^2)$ with $\sigma > 0$ and
 length-scale $\ell > 0$. -/
 theorem wendland0Kernel_mean_gaussian {σ ℓ x : ℝ} (hσ : 0 < σ) (hℓ : 0 < ℓ) :
-    let s := √2 * σ
-    let φ : ℝ → ℝ := fun z ↦ Real.exp (-z ^ 2 / (2 * σ ^ 2))
     kernelMeanEmbedding (wendland0Kernel ℓ)
         (ProbabilityTheory.gaussianReal 0 (Real.toNNReal (σ ^ 2))) x =
+      let s := √2 * σ
+      let φ : ℝ → ℝ := fun z ↦ Real.exp (-z ^ 2 / (2 * σ ^ 2))
       (1 / (2 * ℓ)) * ((ℓ - x) * TauCeti.Real.erf ((ℓ - x) / s) +
         (ℓ + x) * TauCeti.Real.erf ((ℓ + x) / s) -
         2 * x * TauCeti.Real.erf (x / s) +
         (s / √π) * (φ (ℓ - x) + φ (ℓ + x) - 2 * φ x)) := by
-  intro s φ
+  dsimp only
   rw [kernelMeanEmbedding_def,
     integral_gaussianReal_eq_interval_of_support hσ hℓ (continuous_wendland0Kernel_real ℓ x)
       (fun y hy ↦ wendland0Kernel_real_of_ge hℓ hy)]
@@ -805,7 +807,7 @@ theorem wendland0Kernel_mean_gaussian {σ ℓ x : ℝ} (hσ : 0 < σ) (hℓ : 0 
   rw [intervalIntegral.integral_congr hcongr_left, intervalIntegral.integral_congr hcongr_right,
     integral_gaussian_poly4_interval σ ((ℓ - x) / ℓ) (1 / ℓ) 0 0 0 (x - ℓ) x hσ,
     integral_gaussian_poly4_interval σ ((ℓ + x) / ℓ) (-1 / ℓ) 0 0 0 x (x + ℓ) hσ]
-  dsimp only [s, φ]
+  dsimp only
   have hpi : √π ≠ 0 := Real.sqrt_ne_zero'.mpr Real.pi_pos
   rw [show (x - ℓ) / (√2 * σ) = -((ℓ - x) / (√2 * σ)) by ring, TauCeti.Real.erf_neg,
     show (x + ℓ) / (√2 * σ) = (ℓ + x) / (√2 * σ) by ring,
@@ -818,10 +820,10 @@ theorem wendland0Kernel_mean_gaussian {σ ℓ x : ℝ} (hσ : 0 < σ) (hℓ : 0 
 centered univariate Gaussian measure $\mathcal{N}(0, \sigma^2)$ with $\sigma > 0$ and
 length-scale $\ell > 0$. -/
 theorem wendland2Kernel_mean_gaussian {σ ℓ x : ℝ} (hσ : 0 < σ) (hℓ : 0 < ℓ) :
-    let s := √2 * σ
-    let φ : ℝ → ℝ := fun z ↦ Real.exp (-z ^ 2 / (2 * σ ^ 2))
     kernelMeanEmbedding (wendland2Kernel ℓ)
         (ProbabilityTheory.gaussianReal 0 (Real.toNNReal (σ ^ 2))) x =
+      let s := √2 * σ
+      let φ : ℝ → ℝ := fun z ↦ Real.exp (-z ^ 2 / (2 * σ ^ 2))
       (1 / (2 * ℓ ^ 4)) *
         ((s / √π) * ((φ (x - ℓ) + φ (x + ℓ)) * (ℓ ^ 3 - ℓ * (7 * σ ^ 2 + 5 * x ^ 2)) +
           16 * ℓ * (2 * σ ^ 2 + x ^ 2) * φ x -
@@ -831,7 +833,7 @@ theorem wendland2Kernel_mean_gaussian {σ ℓ x : ℝ} (hσ : 0 < σ) (hℓ : 0 
         (ℓ ^ 4 - 6 * ℓ ^ 2 * (σ ^ 2 + x ^ 2) - 8 * ℓ * (3 * σ ^ 2 * x + x ^ 3) -
           3 * (3 * σ ^ 4 + 6 * σ ^ 2 * x ^ 2 + x ^ 4)) * TauCeti.Real.erf ((ℓ + x) / s) +
         16 * ℓ * x * (3 * σ ^ 2 + x ^ 2) * TauCeti.Real.erf (x / s)) := by
-  intro s φ
+  dsimp only
   rw [kernelMeanEmbedding_def,
     integral_gaussianReal_eq_interval_of_support hσ hℓ (continuous_wendland2Kernel_real ℓ x)
       (fun y hy ↦ wendland2Kernel_real_of_ge hℓ hy)]
@@ -879,7 +881,8 @@ theorem wendland2Kernel_mean_gaussian {σ ℓ x : ℝ} (hσ : 0 < σ) (hℓ : 0 
   rw [intervalIntegral.integral_congr hcongr_left, intervalIntegral.integral_congr hcongr_right,
     integral_gaussian_poly4_interval σ c0m c1m c2m c3m c4m (x - ℓ) x hσ,
     integral_gaussian_poly4_interval σ c0p c1p c2p c3p c4p x (x + ℓ) hσ]
-  dsimp only [c0m, c1m, c2m, c3m, c4m, c0p, c1p, c2p, c3p, c4p, d, s, φ]
+  dsimp only
+  dsimp only [c0m, c1m, c2m, c3m, c4m, c0p, c1p, c2p, c3p, c4p, d]
   have hpi : √π ≠ 0 := Real.sqrt_ne_zero'.mpr Real.pi_pos
   rw [show (x - ℓ) / (√2 * σ) = -((ℓ - x) / (√2 * σ)) by ring, TauCeti.Real.erf_neg,
     show (x + ℓ) / (√2 * σ) = (ℓ + x) / (√2 * σ) by ring]

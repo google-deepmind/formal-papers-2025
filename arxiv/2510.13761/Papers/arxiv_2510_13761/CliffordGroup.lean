@@ -36,7 +36,7 @@ and a global phase (`main.tex:103, 206-221`).
 ## Main definitions
 
 - `Papers.arxiv_2510_13761.pauliSympVec`: binary symplectic vector `(a₁,…,aₙ | b₁,…,bₙ)` of a
-  multi-qubit Pauli operator (`eqSymMap`, `main.tex:101`).
+  multi-qubit Pauli operator (Eq. (3), `main.tex:101`).
 - `Papers.arxiv_2510_13761.siteX`, `Papers.arxiv_2510_13761.siteZ`,
   `Papers.arxiv_2510_13761.siteY`: single-qubit Pauli operators `Xₖ, Zₖ, Yₖ`.
 - `Papers.arxiv_2510_13761.cliffordGroup`: the `n`-qubit Clifford group as a `Subgroup` of
@@ -45,7 +45,7 @@ and a global phase (`main.tex:103, 206-221`).
   `cliffordGroup n →* Matrix.symplecticGroup (Fin n) (ZMod 2)`.
 - `Papers.arxiv_2510_13761.pauliLayerZMat`, `Papers.arxiv_2510_13761.pauliLayerXMat`:
   single-qubit Pauli rotation layers `exp(i (π/2) ∑_k μ_k Z_k)` and
-  `exp(i (π/2) ∑_k η_k X_k)` (`eqMagic2`, `eqMagic2_alter`, `main.tex:210, 218`).
+  `exp(i (π/2) ∑_k η_k X_k)` (Eqs. (15)–(16), `main.tex:210, 218`).
 
 ## Main results
 
@@ -120,7 +120,7 @@ theorem diagonal_exp_I_real_mem_unitaryGroup {α : Type*} [Fintype α] [Decidabl
 section PauliSymplectic
 
 /-- Binary symplectic vector `(a₁, …, aₙ | b₁, …, bₙ) ∈ (Fin n ⊕ Fin n) → ZMod 2` of a
-multi-qubit Pauli operator (`eqSymMap`, `main.tex:101`). -/
+multi-qubit Pauli operator (Eq. (3), `main.tex:101`). -/
 def pauliSympVec {n : ℕ} (P : PauliOp (Fin n)) : Fin n ⊕ Fin n → ZMod 2 :=
   Sum.elim P.xVec P.zVec
 
@@ -584,7 +584,7 @@ theorem symplecticMat_mulVec_pauliSympVec {n : ℕ} (U : cliffordGroup n) (P : P
   have h0 : pauliSympVec (⟨P.phase, 0, 0⟩ : PauliOp (Fin n)) = 0 := by ext x; cases x <;> rfl
   rw [h0, Matrix.mulVec_zero]
 
-/-- `symplecticMat U` belongs to `Matrix.symplecticGroup (Fin n) (ZMod 2)` (`SymplecticConditon`,
+/-- `symplecticMat U` belongs to `Matrix.symplecticGroup (Fin n) (ZMod 2)` (Eq. (5),
 `main.tex:114`). -/
 theorem symplecticMat_mem_symplecticGroup {n : ℕ} (U : cliffordGroup n) :
     symplecticMat U ∈ Matrix.symplecticGroup (Fin n) (ZMod 2) := by

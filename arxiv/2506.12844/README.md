@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2506.12844v1`: Choosing Iteration Maps for the Parallel Pollard Rho Method
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author:** Finn Rudolph
 - **Title:** *Choosing iteration maps for the parallel Pollard rho method*
 - **Source version:** `arXiv:2506.12844v1` (`rho-k-formula.tex`, published at DOI `10.1007/s10623-026-01865-3`)

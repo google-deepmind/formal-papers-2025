@@ -52,7 +52,7 @@ in Lean with standard axioms.
     `isForestRepresentable_iff_trans`, `ForestRepMatrixN`, `ForestRepMatrix`, `decorAt`, `relAt`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_18658
 
@@ -85,7 +85,7 @@ abbrev RawForestMatrix (X Ω : Type*) (n : ℕ) : Type _ :=
 decorations in `X ⊕ Ω`; (b) `j < i` entries equal `0`; (c) diagonal entries equal `=`; (d) `i < j`
 entries lie in `{h, r}`; (e) rows decorated by `X` carry only `r` for `i < j`; and (f) every `2 × 2`
 submatrix on `i < j < k` belongs to the five planar-forest configurations. -/
-def IsForestRepresentable {X Ω : Type*} {n : ℕ} (A : RawForestMatrix X Ω n) : Prop :=
+@[expose] def IsForestRepresentable {X Ω : Type*} {n : ℕ} (A : RawForestMatrix X Ω n) : Prop :=
   (∀ i : Fin n, ∃ d : X ⊕ Ω, A i 0 = Sum.inl d) ∧
   (∀ i j : Fin n, j < i → A i j.succ = Sum.inr .zero) ∧
   (∀ i : Fin n, A i i.succ = Sum.inr .eqSym) ∧
@@ -281,13 +281,14 @@ abbrev ForestRepMatrix (X Ω : Type*) : Type _ :=
   Σ n : ℕ, ForestRepMatrixN X Ω n
 
 /-- Decoration in `X ⊕ Ω` carried at row `i`, column `0` of `A : ForestRepMatrixN X Ω n`. -/
-def decorAt {X Ω : Type*} {n : ℕ} (A : ForestRepMatrixN X Ω n) (i : Fin n) : X ⊕ Ω :=
+@[expose] def decorAt {X Ω : Type*} {n : ℕ} (A : ForestRepMatrixN X Ω n) (i : Fin n) : X ⊕ Ω :=
   match h : A.1 i 0 with
   | Sum.inl d => d
   | Sum.inr _ => False.elim (by rcases A.2.col_zero i with ⟨d, hd⟩; rw [h] at hd; cases hd)
 
 /-- Relation symbol in `ForestRelSym` carried at row `i`, column `j.succ` of `A`. -/
-def relAt {X Ω : Type*} {n : ℕ} (A : ForestRepMatrixN X Ω n) (i j : Fin n) : ForestRelSym :=
+@[expose] def relAt {X Ω : Type*} {n : ℕ} (A : ForestRepMatrixN X Ω n)
+    (i j : Fin n) : ForestRelSym :=
   match h : A.1 i j.succ with
   | Sum.inr s => s
   | Sum.inl _ => False.elim (by
@@ -340,7 +341,7 @@ theorem ForestRepMatrixN.ext_decorAt_relAt {X Ω : Type*} {n : ℕ} {A B : Fores
   · rw [← inr_relAt A i j, ← inr_relAt B i j, hr i j]
 
 /-- Induced forest-representable submatrix along any strictly monotone map `ι : Fin m → Fin n`. -/
-def submatrixForest {X Ω : Type*} {m n : ℕ} (A : ForestRepMatrixN X Ω n)
+@[expose] def submatrixForest {X Ω : Type*} {m n : ℕ} (A : ForestRepMatrixN X Ω n)
     (ι : Fin m → Fin n) (hι : StrictMono ι) : ForestRepMatrixN X Ω m :=
   ⟨Matrix.of fun p c ↦ Fin.cases (A.1 (ι p) 0) (fun q ↦ A.1 (ι p) (ι q).succ) c,
     by
@@ -372,7 +373,7 @@ def submatrixForest {X Ω : Type*} {m n : ℕ} (A : ForestRepMatrixN X Ω n)
   rw [relAt_eq_iff, submatrixForest_col_succ, inr_relAt]
 
 /-- Reindexes `ForestRepMatrixN X Ω m` along a propositional equality `h : m = n`. -/
-def ForestRepMatrixN.castWeight {X Ω : Type*} {m n : ℕ} (h : m = n)
+@[expose] def ForestRepMatrixN.castWeight {X Ω : Type*} {m n : ℕ} (h : m = n)
     (A : ForestRepMatrixN X Ω m) : ForestRepMatrixN X Ω n :=
   submatrixForest A (Fin.cast h.symm) (Fin.castOrderIso h.symm).strictMono
 
@@ -405,7 +406,7 @@ theorem ForestRepMatrix.ext_iff {X Ω : Type*} {m n : ℕ}
 /-! ### 2. Block Matrix Construction `M(F)` and Planar Vertex Orders -/
 
 /-- Unique `0 × 1` forest-representable matrix corresponding to the empty forest `1`. -/
-def emptyForestMatrix {X Ω : Type*} : ForestRepMatrixN X Ω 0 :=
+@[expose] def emptyForestMatrix {X Ω : Type*} : ForestRepMatrixN X Ω 0 :=
   ⟨Matrix.of fun i ↦ Fin.elim0 i, ⟨fun i ↦ Fin.elim0 i, fun i ↦ Fin.elim0 i, fun i ↦ Fin.elim0 i,
     fun i ↦ Fin.elim0 i, fun i ↦ Fin.elim0 i, fun i ↦ Fin.elim0 i⟩⟩
 
@@ -415,7 +416,7 @@ theorem eq_emptyForestMatrix {X Ω : Type*} (A : ForestRepMatrixN X Ω 0) :
   ForestRepMatrixN.ext_decorAt_relAt (fun i ↦ Fin.elim0 i) (fun i ↦ Fin.elim0 i)
 
 /-- The `1 × 2` forest-representable matrix `(x, =)` of a single `X`-leaf $\bullet_x$. -/
-def leafXMatrix {X Ω : Type*} (x : X) : ForestRepMatrixN X Ω 1 :=
+@[expose] def leafXMatrix {X Ω : Type*} (x : X) : ForestRepMatrixN X Ω 1 :=
   ⟨Matrix.of fun _ c ↦ Fin.cases (Sum.inl (Sum.inl x)) (fun _ ↦ Sum.inr .eqSym) c,
     ⟨fun _ ↦ ⟨Sum.inl x, by simp⟩, fun _ _ h ↦ absurd h (by omega),
      fun i ↦ by fin_cases i; rfl, fun _ _ h ↦ absurd h (by omega),
@@ -427,7 +428,7 @@ def leafXMatrix {X Ω : Type*} (x : X) : ForestRepMatrixN X Ω 1 :=
 
 /-- Grafting construction on forest-representable matrices: prepends a root row `0` decorated by
 `ω : Ω` with `=` at `(0, 1)`, `h` across columns `2, ..., n + 1`, and `0` below `(0, 1)`. -/
-def graftMatrix {X Ω : Type*} (ω : Ω) {n : ℕ} (M : ForestRepMatrixN X Ω n) :
+@[expose] def graftMatrix {X Ω : Type*} (ω : Ω) {n : ℕ} (M : ForestRepMatrixN X Ω n) :
     ForestRepMatrixN X Ω (n + 1) :=
   ⟨Matrix.of fun r c ↦
       Fin.cases
@@ -486,7 +487,7 @@ def graftMatrix {X Ω : Type*} (ω : Ω) {n : ℕ} (M : ForestRepMatrixN X Ω n)
 
 /-- Block-concatenation of forest-representable matrices `M₁` (size `m`) and `M₂` (size `n`),
 placing `r` in the upper-right cross-block and `0` in the lower-left cross-block. -/
-def concatMatrix {X Ω : Type*} {m n : ℕ} (M₁ : ForestRepMatrixN X Ω m)
+@[expose] def concatMatrix {X Ω : Type*} {m n : ℕ} (M₁ : ForestRepMatrixN X Ω m)
     (M₂ : ForestRepMatrixN X Ω n) : ForestRepMatrixN X Ω (m + n) :=
   ⟨Matrix.of fun r c ↦
       Fin.cases
@@ -632,14 +633,14 @@ theorem graftMatrix_castWeight {X Ω : Type*} (ω : Ω) {m n : ℕ} (hm : m = n)
 
 mutual
   /-- Forest-representable matrix associated to a single decorated planar rooted tree `T`. -/
-  def toTreeMatrixN {X Ω : Type*} :
+  @[expose] def toTreeMatrixN {X Ω : Type*} :
       (T : DecoratedTree X Ω) → ForestRepMatrixN X Ω T.weight
     | .leafX x => (leafXMatrix x).castWeight (DecoratedTree.weight_leafX x).symm
     | .nodeΩ ω cs =>
       (graftMatrix ω (toListMatrixN cs)).castWeight (DecoratedTree.weight_nodeΩ ω cs).symm
 
   /-- Forest-representable matrix associated to an ordered list of decorated trees `ts`. -/
-  def toListMatrixN {X Ω : Type*} :
+  @[expose] def toListMatrixN {X Ω : Type*} :
       (ts : List (DecoratedTree X Ω)) → ForestRepMatrixN X Ω (ts.map DecoratedTree.weight).sum
     | [] => emptyForestMatrix
     | T :: ts =>
@@ -705,7 +706,8 @@ private theorem toListMatrixN_append {X Ω : Type*} (l₁ l₂ : List (Decorated
 
 /-- Forest-representable matrix $M(F) \in \mathcal{FM}_{|V(F)|}(X, \Omega)$ of a decorated planar
 rooted forest `F`. -/
-def toForestMatrixN {X Ω : Type*} (F : DecoratedForest X Ω) : ForestRepMatrixN X Ω F.weight :=
+@[expose] def toForestMatrixN {X Ω : Type*} (F : DecoratedForest X Ω) :
+    ForestRepMatrixN X Ω F.weight :=
   (toListMatrixN F.toList).castWeight (DecoratedForest.weight_def F).symm
 
 /-- Definitional unfolding of `toForestMatrixN`. -/
@@ -714,7 +716,7 @@ theorem toForestMatrixN_def {X Ω : Type*} (F : DecoratedForest X Ω) :
   rfl
 
 /-- Bundled forest-representable matrix $M(F) \in \mathcal{FM}(X, \Omega)$ of `F`. -/
-def toForestMatrix {X Ω : Type*} (F : DecoratedForest X Ω) : ForestRepMatrix X Ω :=
+@[expose] def toForestMatrix {X Ω : Type*} (F : DecoratedForest X Ω) : ForestRepMatrix X Ω :=
   ⟨F.weight, toForestMatrixN F⟩
 
 /-- Definitional unfolding of `toForestMatrix`. -/
@@ -884,7 +886,7 @@ theorem toForestMatrixN_mul {X Ω : Type*} (F₁ F₂ : DecoratedForest X Ω) :
 
 /-- Depth-first pre-order list of vertex decorations in `X ⊕ Ω` across a decorated forest `F`,
 defined via `OrderedTree.preOrderLabels` on each component tree. -/
-def preOrderDecors {X Ω : Type*} (F : DecoratedForest X Ω) : List (X ⊕ Ω) :=
+@[expose] def preOrderDecors {X Ω : Type*} (F : DecoratedForest X Ω) : List (X ⊕ Ω) :=
   (F.toList.map fun T ↦ T.toOrderedTree.preOrderLabels).flatten
 
 @[simp, grind =] theorem preOrderDecors_one {X Ω : Type*} :
@@ -915,7 +917,7 @@ def preOrderDecors {X Ω : Type*} (F : DecoratedForest X Ω) : List (X ⊕ Ω) :
   | mul _ _ ih₁ ih₂ => simp [ih₁, ih₂]
 
 /-- Decoration in `X ⊕ Ω` of the `i`-th vertex of `F` in depth-first pre-order. -/
-def vertexDecor {X Ω : Type*} (F : DecoratedForest X Ω) (i : Fin F.weight) : X ⊕ Ω :=
+@[expose] def vertexDecor {X Ω : Type*} (F : DecoratedForest X Ω) (i : Fin F.weight) : X ⊕ Ω :=
   (preOrderDecors F)[i.val]'(by rw [length_preOrderDecors]; exact i.isLt)
 
 /-- Definitional characterization of `vertexDecor`. -/

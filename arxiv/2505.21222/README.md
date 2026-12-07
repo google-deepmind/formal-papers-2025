@@ -1,13 +1,15 @@
 # Sylow Subgroups for Distinct Primes and Intersection of Nilpotent Subgroups
 
-Lean 4 formalization of Francesca Lisi and Luca Sabatini, *"Sylow subgroups for distinct primes and intersection of nilpotent subgroups"* (`arXiv:2505.21222`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Francesca Lisi and Luca Sabatini, *"Sylow subgroups for distinct primes and intersection of nilpotent subgroups"* (`arXiv:2505.21222v3`).
 
 ## Source & Attribution
 
 - **Title**: *Sylow subgroups for distinct primes and intersection of nilpotent subgroups*
 - **Author(s)**: Francesca Lisi, Luca Sabatini
-- **Copyright**: Copyright © 2026 Francesca Lisi, Luca Sabatini (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.21222 (`arXiv:2505.21222`); DOI: https://doi.org/10.1016/j.jalgebra.2025.12.028; Journal of Algebra
+- **Copyright**: Copyright © 2025 Francesca Lisi, Luca Sabatini (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2505.21222v3 (`arXiv:2505.21222v3`); DOI: https://doi.org/10.1016/j.jalgebra.2025.12.028; Journal of Algebra
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -18,15 +20,15 @@ All declarations in `Papers/arxiv_2505_21222/` are formalized inside `namespace 
 
 - **Main results proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)**:
   - Open Conjectures A, B, and C (`Group.SylowSynchronizationConjecture`, `Group.CoreSylowSynchronizationConjecture`, and `Group.OddOrderNilpotentFittingConjecture`) and their implication chain Conjecture A $\Rightarrow$ Conjecture B $\Rightarrow$ Conjecture C (`PaperLib.GroupTheory.SylowIntersection.Defs`).
-  - **Theorem 1.1** (`thTwoPrimes`): transitivity of the conjugation action on $\mathcal{DS}(G)$ for groups of order $p^\alpha q^\beta$, together with the three-prime counterexample $\mathbb{F}_7 \rtimes \mathbb{F}_7^\times$ of order $42 = 2 \cdot 3 \cdot 7$.
-  - **Theorem 1.2** (`thUnion`), **Corollary 1.3** (Sylow subgroups with $|P_i : O_{p_i}(G)| \le p_i$), **Lemmas 3.1–3.3** (`lemCosets`, `lemSyn`, `lemBFS`), and the $\mathrm{Sym}(4)$ sharpness witness.
-  - **Theorem 1.4** (`thSym`), **Proposition 4.1** (`propSym`), and **Remark 4.2** (`remSmallGS`): uniform $O(1/n)$ odd-prime and $\le 99/100$ $2$-Sylow conjugate-intersection bounds in $\mathrm{Sym}(n)$ and $\mathrm{Alt}(n)$, simultaneous Sylow trivial intersection and synchronization for all sufficiently large $n$, and exponential $(2/3)^n \to 0$ decay of good elements in $\mathrm{Sym}(3)^n$.
-  - **Theorem 1.5** (`thMetaNilp`) and **Lemma 4.3** (`lem:key`): simultaneous core-intersection synchronization $P_i \cap P_i^x = O_{p_i}(G)$ with $x \in F(G)$ for all finite metanilpotent groups $G$ of odd order (proved unconditionally under standard Lean axioms since every finite metanilpotent group is solvable).
-  - **Theorem 2.1** (`thHyper`), **Lemma 2.2** (`lemRedHyp`), **Lemma 2.4** (`lemIntCen`), **Theorem 2.8** (`thZenkovG`, via the Baer–Suzuki theorem), Brodkey's theorem, the wreath product sharpness family $H_0 \wr C_n$, and the solvable odd-order forms of **Theorem 2.5** (Itô, `thIto`), **Theorem 2.7** (Bialostocki, `thBialoHall`), **Lemma 2.9** (Mann, `lemInj`), and **Lemma 2.10** (`lemImprov`).
+  - **Theorem 1.1**: transitivity of the conjugation action on $\mathcal{DS}(G)$ for groups of order $p^\alpha q^\beta$, together with the three-prime counterexample $\mathbb{F}_7 \rtimes \mathbb{F}_7^\times$ of order $42 = 2 \cdot 3 \cdot 7$.
+  - **Theorem 1.2**, **Corollary 1.3** (Sylow subgroups with $|P_i : O_{p_i}(G)| \le p_i$), **Lemmas 3.1–3.3**, and the $\mathrm{Sym}(4)$ sharpness witness.
+  - **Theorem 1.4**, **Proposition 4.1**, and **Remark 4.2**: uniform $O(1/n)$ odd-prime and $\le 99/100$ $2$-Sylow conjugate-intersection bounds in $\mathrm{Sym}(n)$ and $\mathrm{Alt}(n)$, simultaneous Sylow trivial intersection and synchronization for all sufficiently large $n$, and exponential $(2/3)^n \to 0$ decay of good elements in $\mathrm{Sym}(3)^n$.
+  - **Theorem 1.5** and **Lemma 4.3**: simultaneous core-intersection synchronization $P_i \cap P_i^x = O_{p_i}(G)$ with $x \in F(G)$ for all finite metanilpotent groups $G$ of odd order (proved unconditionally under standard Lean axioms since every finite metanilpotent group is solvable).
+  - **Theorem 2.1**, **Lemma 2.2**, **Lemma 2.4**, **Theorem 2.8** (via the Baer–Suzuki theorem), Brodkey's theorem, the wreath product sharpness family $H_0 \wr C_n$, and the solvable odd-order forms of **Theorem 2.5** (Itô), **Theorem 2.7** (Bialostocki), **Lemma 2.9** (Mann), and **Lemma 2.10**.
 - **Additional megatheorem-backed odd-order background results**:
-  - The general odd-order statements of **Theorem 2.5** (Itô), **Theorem 2.7** (Bialostocki), **Lemma 2.9** (Mann), and **Lemma 2.10** (`lemImprov`) additionally invoke the Feit–Thompson Odd Order Theorem (`Group.isSolvable_of_odd_natCard` in `PaperLib.GroupTheory.FiniteSimpleGroup.OddOrder`).
+  - The general odd-order statements of **Theorem 2.5** (Itô), **Theorem 2.7** (Bialostocki), **Lemma 2.9** (Mann), and **Lemma 2.10** additionally invoke the Feit–Thompson Odd Order Theorem (`Group.isSolvable_of_odd_natCard` in `PaperLib.GroupTheory.FiniteSimpleGroup.OddOrder`).
 - **Divergences and omitted external background theorem**:
-  - Cited background **Theorem 2.6** (`thMZ`, Mazurov–Zenkov 1996, *Algebra and Logic* 35, 236–240) — a CFSG-dependent literature theorem reported in Section 2.2 and not used in any proof in this paper (Theorem 1.4 proves `HasSylowCoreIntersection` for large $\mathrm{Sym}(n)$ and $\mathrm{Alt}(n)$ directly from Proposition 4.1) — is not formalized in full generality across all finite simple groups. Instead, `Papers/arxiv_2505_21222/NilpotentIntersections.lean` proves the unconditional special cases for abelian (prime-order cyclic) finite simple groups (`hasSylowCoreIntersection_of_isPrimeCyclicSimple`), $A_5$ (`hasSylowCoreIntersection_alternatingGroup_fin_five`), and sufficiently large alternating groups $A_n$ (`exists_hasSylowCoreIntersection_alternatingGroup_of_large`) under standard Lean axioms.
+  - Cited background **Theorem 2.6** (Mazurov–Zenkov 1996, *Algebra and Logic* 35, 236–240) — a CFSG-dependent literature theorem reported in Section 2.2 and not used in any proof in this paper (Theorem 1.4 proves `HasSylowCoreIntersection` for large $\mathrm{Sym}(n)$ and $\mathrm{Alt}(n)$ directly from Proposition 4.1) — is not formalized in full generality across all finite simple groups. Instead, `Papers/arxiv_2505_21222/NilpotentIntersections.lean` proves the unconditional special cases for abelian (prime-order cyclic) finite simple groups (`hasSylowCoreIntersection_of_isPrimeCyclicSimple`), $A_5$ (`hasSylowCoreIntersection_alternatingGroup_fin_five`), and sufficiently large alternating groups $A_n$ (`exists_hasSylowCoreIntersection_alternatingGroup_of_large`) under standard Lean axioms.
 
 ## Axioms
 

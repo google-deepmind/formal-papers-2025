@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Basheer Joudeh, Boris Škorić, "Numerical
-   evaluation of Gaussian mixture entropy", arXiv:2503.14047 (v1),
+   evaluation of Gaussian mixture entropy", arXiv:2503.14047 (v2),
    https://arxiv.org/abs/2503.14047. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2503_14047.PolyfitLog
 
 This module formalizes Section 2.2, Section 2.3.2 (Eq. (26) and Theorem 2, Eq. (27)–(29)), and the
 Section 1.2 / Section 3 component-entropy upper bound of Basheer Joudeh and Boris Škorić,
-*"Numerical evaluation of Gaussian mixture entropy"* (`arXiv:2503.14047v1`):
+*"Numerical evaluation of Gaussian mixture entropy"* (`arXiv:2503.14047v2`):
 * **Mixture density bounds $m$ and $f_{\mathrm{max}}$ & maximum attainment (Section 2.2 & 2.3.2)**:
   `multivariateGaussianPDFReal_self`, `multivariateGaussianPDFReal_le_self`, `mixturePeakSum`,
   `mixtureSupDensity`, `continuous_multivariateGaussianPDFReal`,

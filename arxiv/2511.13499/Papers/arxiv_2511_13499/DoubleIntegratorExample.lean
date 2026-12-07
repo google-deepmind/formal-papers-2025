@@ -11,8 +11,9 @@ module
 -/
 
 public import Papers.arxiv_2511_13499.BackupCBF
-public import TauCeti.Analysis.ODE.GlobalSolution
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+
+import TauCeti.Analysis.ODE.GlobalSolution
 
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
@@ -21,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Section V Double-Integrator Example
 
-Formalization of the analytical mathematical statements of Section V (`\section{Example}`,
+Formalization of the analytical mathematical statements of Section V (`Example`,
 `ECC2025.tex`, lines 936–999) of Anil Alan and Bart De Schutter, "Uniform Feasibility For
 Smoothed Backup Control Barrier Functions" (`arXiv:2511.13499v2`), proved in Lean under standard
 axioms (`propext`, `Classical.choice`, `Quot.sound`):
@@ -76,17 +77,17 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`):
 ## Source correspondence
 
 * Source file: `ECC2025.tex` (`arXiv:2511.13499v2`),
-  Section V (`\label{sec:example}`, lines 936–999):
-  - Double-integrator dynamics and input set (`\label{eq:ex_system}`, Eq. (56), lines 950–954):
+  Section V (lines 936–999):
+  - Double-integrator dynamics and input set (Eq. (56), lines 950–954):
     `exDyn`, `exUset`.
-  - Target safe set (`\label{eq:ex_S}`, Eq. (57), lines 956–960): `exH`, `exH_regularValue`,
+  - Target safe set (Eq. (57), lines 956–960): `exH`, `exH_regularValue`,
     `exH_unbounded`, `exH_not_isCBF`.
-  - Saturated backup controller and closed-loop field (`\label{eq:ex_Fb}`, Eq. (58),
+  - Saturated backup controller and closed-loop field (Eq. (58),
     lines 966–971): `exKb`, `exFb`, `exKb_abs_lt_two`, `exKb_mem_exUset`, `exFb_contDiff`,
     `exFb_lipschitzWith`, `exFlow_isFlowOn`.
   - Linearization around the origin and Lyapunov equation (`ECC2025.tex`, line 972):
     `exA`, `exP`, `exLinearized_eq`, `exFb_fderiv_zero_apply`, `exLyapunov_eq`.
-  - Quadratic backup set (`\label{eq:ex_Sb}`, Eq. (59), lines 973–977): `exHb`,
+  - Quadratic backup set (Eq. (59), lines 973–977): `exHb`,
     `exHb_eq_sub_dotProduct`, `exHb_le`, `exHb_isCompact`, `exHb_nonempty`,
     `exHb_subset_interior_exH`, `exHb_subset_exH`, `exKb_linear_abs_lt_two_on_exHb`,
     `exHb_regularValue`, `exHb_lieDeriv_pos`, `exHb_lieDeriv_pos_zeroSet`,
@@ -587,7 +588,7 @@ private lemma exHb_contDiff : ContDiff ℝ 1 exHb := by
     (((contDiff_const.mul (hp0.pow 2)).add (hp0.mul hp1)).add (contDiff_const.mul (hp1.pow 2)))
 
 /-- Quadratic-form representation `exHb x = 1 / 10 - dotProduct x.ofLp (exP.mulVec x.ofLp)`
-(`\label{eq:ex_Sb}`, `ECC2025.tex`, Eq. (59), lines 973–975). -/
+(`ECC2025.tex`, Eq. (59), lines 973–975). -/
 theorem exHb_eq_sub_dotProduct (x : EuclideanSpace ℝ (Fin 2)) :
     exHb x = 1 / 10 - dotProduct x.ofLp (exP.mulVec x.ofLp) := by
   rw [exHb_apply, dotProduct, Fin.sum_univ_two]
@@ -616,8 +617,8 @@ theorem exHb_le (y : EuclideanSpace ℝ (Fin 2)) : exHb y ≤ 1 / 10 := by
     nlinarith [sq_nonneg (y 0), sq_nonneg (y 0 + y 1)]
   linarith
 
-/-- The quadratic backup safe set `safeSet exHb` is compact (`\label{eq:ex_Sb}`,
-`ECC2025.tex`, Eq. (59), line 973). -/
+/-- The quadratic backup safe set `safeSet exHb` is compact
+(`ECC2025.tex`, Eq. (59), line 973). -/
 theorem exHb_isCompact : IsCompact (safeSet exHb) := by
   have hclosed : IsClosed (safeSet exHb) := isClosed_safeSet exHb_contDiff.continuous
   have hsub : safeSet exHb ⊆ closedBall (0 : EuclideanSpace ℝ (Fin 2)) 1 := by

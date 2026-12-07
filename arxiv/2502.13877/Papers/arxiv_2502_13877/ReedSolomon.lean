@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ray Li, Nikhil Shagrithaya, "Near-Optimal
-   List-Recovery of Linear Code Families", arXiv:2502.13877 (v1),
+   List-Recovery of Linear Code Families", arXiv:2502.13877 (v2),
    https://arxiv.org/abs/2502.13877. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2502_13877.RandomLinearCodes
 # Section 4: List-Recovery of Reed–Solomon Codes
 
 This module formalizes Section 4 and Theorem 1.2 of Ray Li and Nikhil Shagrithaya, *Near-Optimal
-List-Recovery of Linear Code Families* (`arXiv:2502.13877v1`, lines 120–131 and 318–351):
+List-Recovery of Linear Code Families* (`arXiv:2502.13877v2`, lines 120–131 and 318–351):
 
 1. Deduction of the random-linear-code LCL threshold bound `R < R_P + ε_star`
    and `R ≤ R_P` for the complement of `(1 - R - ε, ℓ, L)`-list-recovery
@@ -60,7 +60,7 @@ List-Recovery of Linear Code Families* (`arXiv:2502.13877v1`, lines 120–131 an
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2502.13877v1`), Theorem 1.2
+* `main.tex` (`arXiv:2502.13877v2`), Theorem 1.2
   (`\label{thm:main-2}`, lines 122–125) and Section 4 (`\label{sec:list-rec-rs}`, lines 318–351):
   Corollary 4.1.
 

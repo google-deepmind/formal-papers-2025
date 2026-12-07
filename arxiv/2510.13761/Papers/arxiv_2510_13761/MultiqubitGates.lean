@@ -24,7 +24,7 @@ This module constructs genuine `2^n × 2^n` unitary matrix realizations of all t
 all-to-all multiqubit entangling gates in `arXiv:2510.13761` (`main.tex:80-160`) inside
 `cliffordGroup n`, proves their exact symplectic images under `symplecticHom n`, and supplies
 `0`-sorry counterexamples documenting the diagonal-factor discrepancy between literal Eqs.
-(`eqUmq`), (`eqSzzSxx`), and (`eqSUMQ`) (`main.tex:82, 125, 151`).
+(1), (6), and (8) (`main.tex:82, 125, 151`).
 
 ## Main definitions
 
@@ -36,23 +36,23 @@ all-to-all multiqubit entangling gates in `arXiv:2510.13761` (`main.tex:80-160`)
   `exp(-i (π/4) ∑_{k > j} ξ_{kj} Z_k Z_j)` and `exp(-i (π/4) ∑_{k > j} ξ_{kj} X_k X_j)`.
 - `Papers.arxiv_2510_13761.gczSingleQubitLayer`, `Papers.arxiv_2510_13761.gczGate`,
   `Papers.arxiv_2510_13761.gcxGate`: generalized controlled-`Z` and controlled-`X` gates
-  realizing Eq. (`eqSUMQ`) (`main.tex:149-160`).
+  realizing Eq. (8) (`main.tex:149-160`).
 - `Papers.arxiv_2510_13761.literalUmqZMat`, `Papers.arxiv_2510_13761.literalUmqZGate`:
-  literal Eq. (`eqUmq`) (`main.tex:82`) for documenting the diagonal-factor discrepancy.
+  literal Eq. (1) (`main.tex:82`) for documenting the diagonal-factor discrepancy.
 
 ## Main results
 
 - `Papers.arxiv_2510_13761.symplecticHom_rotZZHalfGate`,
   `Papers.arxiv_2510_13761.symplecticHom_czGate`,
   `Papers.arxiv_2510_13761.literal_eqSzz_counterexample`: exact symplectic matrices of
-  `R_{Z_i Z_j}^{1/2}` and `CZ_{i,j}` and `n = 2` counterexample to literal Eq. (`eqSzzSxx`).
+  `R_{Z_i Z_j}^{1/2}` and `CZ_{i,j}` and `n = 2` counterexample to literal Eq. (6).
 - `Papers.arxiv_2510_13761.symplecticHom_gczGate`,
   `Papers.arxiv_2510_13761.symplecticHom_gcxGate`,
-  `Papers.arxiv_2510_13761.gczSingleQubitLayer_coe_eq_list_prod`: exact Eq. (`eqSUMQ`) and
+  `Papers.arxiv_2510_13761.gczSingleQubitLayer_coe_eq_list_prod`: exact Eq. (8) and
   single-qubit/Ising factorization.
 - `Papers.arxiv_2510_13761.literal_eqUmq_eqSUMQ_counterexample_one`,
   `Papers.arxiv_2510_13761.literal_eqUmq_eqSUMQ_counterexample_two`: `n = 1` and `n = 2`
-  counterexamples showing literal Eq. (`eqUmq`) does not satisfy Eq. (`eqSUMQ`).
+  counterexamples showing literal Eq. (1) does not satisfy Eq. (8).
 -/
 
 public section
@@ -297,8 +297,8 @@ theorem symplecticHom_rotZZHalfGate {n : ℕ} {i j : Fin n} (hij : i ≠ j) :
     | inl a => simp
     | inr a => by_cases ham : a = m <;> simp [ham]
 
-/-- Concrete `n = 2` counterexample documenting the missing diagonal terms in literal Eq.
-(`eqSzzSxx`) (`main.tex:125`): `symplecticHom 2 (rotZZHalfGate (0 ≠ 1))` has lower-left `(0, 0)`
+/-- Concrete `n = 2` counterexample documenting the missing diagonal terms in literal Eq. (6)
+(`main.tex:125`): `symplecticHom 2 (rotZZHalfGate (0 ≠ 1))` has lower-left `(0, 0)`
 entry `1`, whereas `sympZ (E_{0,1} + E_{1,0})` has lower-left `(0, 0)` entry `0`. -/
 theorem literal_eqSzz_counterexample :
     (symplecticHom 2 (rotZZHalfGate (by decide : (0 : Fin 2) ≠ 1)) :
@@ -770,13 +770,13 @@ theorem gczSingleQubitLayer_coe_eq_list_prod {n : ℕ} (ξ : Matrix (Fin n) (Fin
         rw [Matrix.one_mul]
   exact haux (List.finRange n)
 
-/-- **Generalized Controlled-`Z` (`GCZ`) multiqubit gate (`eqSUMQ`, `main.tex:149-155`)**:
+/-- **Generalized Controlled-`Z` (`GCZ`) multiqubit gate (Eq. (8), `main.tex:149-155`)**:
 the product of the single-qubit `Z`-rotation layer `gczSingleQubitLayer ξ` and one pure
 all-to-all `ZZ` multiqubit entangling gate `pureIsingZGate ξ`. -/
 noncomputable def gczGate {n : ℕ} (ξ : Matrix (Fin n) (Fin n) (ZMod 2)) : cliffordGroup n :=
   gczSingleQubitLayer ξ * pureIsingZGate ξ
 
-/-- **Generalized Controlled-`X` (`GCX`) multiqubit gate (`eqSUMQ`, `main.tex:85, 156-159`)**:
+/-- **Generalized Controlled-`X` (`GCX`) multiqubit gate (Eq. (8), `main.tex:85, 156-159`)**:
 Hadamard-conjugate `H^{⊗ n} · gczGate ξ · H^{⊗ n}`. -/
 noncomputable def gcxGate {n : ℕ} (ξ : Matrix (Fin n) (Fin n) (ZMod 2)) : cliffordGroup n :=
   hadLayerGate Finset.univ * gczGate ξ * hadLayerGate Finset.univ
@@ -792,7 +792,7 @@ theorem gcxGate_eq_had_conj_gczGate {n : ℕ} (ξ : Matrix (Fin n) (Fin n) (ZMod
     gcxGate ξ = hadLayerGate Finset.univ * gczGate ξ * hadLayerGate Finset.univ := by
   rfl
 
-/-- **Equation (`eqSUMQ`), first identity (`main.tex:151-155`)**: for every symmetric binary matrix
+/-- **Eq. (8), first identity (`main.tex:151-155`)**: for every symmetric binary matrix
 `ξ`, `symplecticHom n (gczGate ξ) = sympZ ξ`. -/
 theorem symplecticHom_gczGate {n : ℕ} {ξ : Matrix (Fin n) (Fin n) (ZMod 2)} (hξ : ξ.IsSymm) :
     (symplecticHom n (gczGate ξ) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (ZMod 2)) =
@@ -835,7 +835,7 @@ theorem symplecticHom_gczGate {n : ℕ} {ξ : Matrix (Fin n) (Fin n) (ZMod 2)} (
     simp only [↓reduceIte, add_assoc, zmod2_add_self_mg, add_zero]
   · simp [hab]
 
-/-- **Equation (`eqSUMQ`), second identity (`main.tex:156-159`)**: for every symmetric binary matrix
+/-- **Eq. (8), second identity (`main.tex:156-159`)**: for every symmetric binary matrix
 `ξ`, `symplecticHom n (gcxGate ξ) = sympX ξ`. -/
 theorem symplecticHom_gcxGate {n : ℕ} {ξ : Matrix (Fin n) (Fin n) (ZMod 2)} (hξ : ξ.IsSymm) :
     (symplecticHom n (gcxGate ξ) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (ZMod 2)) =
@@ -843,7 +843,7 @@ theorem symplecticHom_gcxGate {n : ℕ} {ξ : Matrix (Fin n) (Fin n) (ZMod 2)} (
   rw [gcxGate, map_mul, map_mul, Submonoid.coe_mul, Submonoid.coe_mul,
     symplecticHom_hadLayerGate, symplecticHom_gczGate hξ, sympHadLayer_univ_conj_sympZ]
 
-/-- Literal Equation (`eqUmq`) for `P = Z` (`main.tex:82`):
+/-- Literal Eq. (1) for `P = Z` (`main.tex:82`):
 `exp(-i (π/2) ∑_k ξ_{kk} Z_k - i (π/4) ∑_{k > j} ξ_{kj} Z_k Z_j)`. -/
 noncomputable def literalUmqZMat {n : ℕ} (ξ : Matrix (Fin n) (Fin n) (ZMod 2)) :
     Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ :=
@@ -925,7 +925,7 @@ private noncomputable def literalUmqDiagGate {n : ℕ} (ξ : Matrix (Fin n) (Fin
       (fun m ↦ ⟨_, literalUmqDiagMat_conj_siteX ξ m⟩)
       (fun m ↦ ⟨siteZ m, literalUmqDiagMat_conj_siteZ ξ m⟩)⟩
 
-/-- Factorization of literal Eq. (`eqUmq`) into its diagonal `π/2` Pauli layer times
+/-- Factorization of literal Eq. (1) into its diagonal `π/2` Pauli layer times
 `pureIsingZMat ξ`. -/
 theorem literalUmqZMat_eq_diag_mul_pureIsingZ {n : ℕ} (ξ : Matrix (Fin n) (Fin n) (ZMod 2)) :
     literalUmqZMat ξ =
@@ -971,7 +971,7 @@ theorem literalUmqZMat_eq_diag_mul_pureIsingZ {n : ℕ} (ξ : Matrix (Fin n) (Fi
   ext u v
   simp only [Matrix.diagonal_apply, Complex.exp_sum]
 
-/-- Literal Eq. (`eqUmq`) bundled as an element of `cliffordGroup n`. -/
+/-- Literal Eq. (1) bundled as an element of `cliffordGroup n`. -/
 noncomputable def literalUmqZGate {n : ℕ} (ξ : Matrix (Fin n) (Fin n) (ZMod 2)) :
     cliffordGroup n :=
   literalUmqDiagGate ξ * pureIsingZGate ξ
@@ -985,7 +985,7 @@ theorem literalUmqZGate_coe {n : ℕ} (ξ : Matrix (Fin n) (Fin n) (ZMod 2)) :
     ((pureIsingZGate ξ : Matrix.unitaryGroup (Fin n → ZMod 2) ℂ) : Matrix _ _ ℂ) = _
   rw [pureIsingZGate_coe, literalUmqDiagMat]
 
-/-- Exact symplectic image of literal Eq. (`eqUmq`): independent of the diagonal entries `ξ k k`,
+/-- Exact symplectic image of literal Eq. (1): independent of the diagonal entries `ξ k k`,
 with diagonal lower-left entries equal to the row sums `∑ j ≠ k, ξ k j`. -/
 theorem symplecticHom_literalUmqZGate {n : ℕ} {ξ : Matrix (Fin n) (Fin n) (ZMod 2)}
     (hξ : ξ.IsSymm) :
@@ -1010,7 +1010,7 @@ theorem symplecticHom_literalUmqZGate {n : ℕ} {ξ : Matrix (Fin n) (Fin n) (ZM
     symplecticHom_pureIsingZGate hξ]
 
 /-- Concrete `n = 1` counterexample documenting the diagonal `π/2` vs `π/4` discrepancy between
-literal Eq. (`eqUmq`) (`main.tex:82`) and Eq. (`eqSUMQ`) (`main.tex:151`): for `ξ = I₁`,
+literal Eq. (1) (`main.tex:82`) and Eq. (8) (`main.tex:151`): for `ξ = I₁`,
 `literalUmqZGate 1` has identity symplectic matrix `1 ≠ sympZ 1`. -/
 theorem literal_eqUmq_eqSUMQ_counterexample_one :
     (symplecticHom 1 (literalUmqZGate (1 : Matrix (Fin 1) (Fin 1) (ZMod 2))) :
@@ -1022,8 +1022,8 @@ theorem literal_eqUmq_eqSUMQ_counterexample_one :
   revert h00
   decide
 
-/-- Concrete `n = 2` counterexample documenting the diagonal discrepancy between literal Eq.
-(`eqUmq`) (`main.tex:82`) and Eq. (`eqSUMQ`) (`main.tex:151`): for `ξ = [[0, 1], [1, 0]]`,
+/-- Concrete `n = 2` counterexample documenting the diagonal discrepancy between literal Eq. (1)
+(`main.tex:82`) and Eq. (8) (`main.tex:151`): for `ξ = [[0, 1], [1, 0]]`,
 `literalUmqZGate ξ` has lower-left `(0, 0)` entry `1`, whereas `sympZ ξ` has `(0, 0)` entry `0`. -/
 theorem literal_eqUmq_eqSUMQ_counterexample_two :
     let ξ : Matrix (Fin 2) (Fin 2) (ZMod 2) := Matrix.of ![![0, 1], ![1, 0]]

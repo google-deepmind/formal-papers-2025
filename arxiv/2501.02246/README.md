@@ -1,5 +1,7 @@
 # Extremal chemical graphs of maximum degree at most 3 for 33 degree-based topological indices
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Sébastien Bonte, Gauvain Devillez, Valentin Dusollier, Alain Hertz, and Hadrien Mélot**, *"Extremal chemical graphs of maximum degree at most 3 for 33 degree-based topological indices"* (`arXiv:2501.02246v1`, 2025-01-04).
 
 All definitions, edge-count identities, constructive Hansen edge-realizability proofs, switching lemmas, extremal graph characterizations for all 33 degree-based topological indices (across families $F_1$–$F_{12}$ and the augmented Zagreb maximizer family), Section 6 conclusions (29-index $F_1 \cap F_3$ extremality and strict containment of `aZagreb` extremals inside `rrRandic` extremals for $n \ge 10$), and the sharp repair and counterexample for Lemma 4 are formalized inside `namespace Papers.arxiv_2501_02246` with zero `sorry`s under standard Lean axioms.

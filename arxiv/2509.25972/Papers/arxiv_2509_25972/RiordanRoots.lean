@@ -30,8 +30,8 @@ import TauCeti.RingTheory.PowerSeries.Substitution
 /-!
 # Roots in the Unit-Diagonal Riordan Group $\mathcal{R}'(Z)$
 
-This module formalizes Section 4 (`\label{Section_RZ}`, Theorem 13 `\label{theo.e}`) and Section 5
-(`\label{Section_RZexamples}`, Theorems 14 and 15) of `arXiv:2509.25972v1` on top of
+This module formalizes Section 4 (Theorem 13) and Section 5
+(Theorems 14 and 15) of `arXiv:2509.25972v1` on top of
 `unitDiagSubgroup Z`, using standard Lean axioms:
 
 1. **Infinite matrix-vector action, 1FTRM, and stabilisers (Section 4)**: `mulVecSeq D v`

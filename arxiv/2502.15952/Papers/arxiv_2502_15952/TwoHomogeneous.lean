@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Formalization of Theorem `\label{main_thm_2hm}`, Corollary `\label{cor_sq_loss_2hm}`, and
 Corollary `\label{cor_log_loss_2hm}` from Section 3.1 and Appendix B of Kumar & Haupt,
-`arXiv:2502.15952v1`.
+`arXiv:2502.15952v3`.
 
 ## Main declarations
 

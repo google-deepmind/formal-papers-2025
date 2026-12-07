@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ivan Bortnovskyi, June Duvivier, Pedro
    Espinosa, Michael Lucas, Steven J. Miller, Tiancheng Pan, Arman Rysmakhanov, Iana Vranesko,
    Ren Watson, Steven Zanetti, "Properties of Multidimensional Vector Zeckendorf
-   Representations", arXiv:2510.15923 (arXiv:2510.15923v1), https://arxiv.org/abs/2510.15923.
+   Representations", arXiv:2510.15923 (arXiv:2510.15923v2), https://arxiv.org/abs/2510.15923.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -51,7 +51,7 @@ negative-index `3`-bonacci recurrence.
 ## Source correspondence
 
 Corresponds to `main.tex`: Definition 1.10 (`IsBigOReal`),
-Lemma 1.24 (`\label{lem:binet}`) and constants in Theorems 1.23 and 1.25 (`kbonacciDomRoot`,
+Lemma 1.24 and constants in Theorems 1.23 and 1.25 (`kbonacciDomRoot`,
 `isPisot_kbonacciDomRoot`, `kbonacciBinetCoeff`, `kbonacciLekkerkerkerConst`,
 `generalized_binet_exact_int`, `generalized_binet_exact_nat`, `generalized_binet_isBigO`), and
 Section 2.3 proof of Theorem 1.18 (`tribonacciNegComplex_eq`, `tribonacciEps_bounds`,

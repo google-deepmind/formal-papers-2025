@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Willem van Beek, Victorita Dolean, Ben
    Moseley, "Local Feature Filtering for Scalable and Well-Conditioned Domain-Decomposed Random
-   Feature Methods", arXiv:2506.17626 (v1), https://arxiv.org/abs/2506.17626. Original paper
+   Feature Methods", arXiv:2506.17626 (v2), https://arxiv.org/abs/2506.17626. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Topology.Algebra.Order.Field
 Formalization of Appendix A.2, the rectangular overlapping domain decomposition and collocation
 grid scaling of Section 4.2, and the unified deterministic and probabilistic conditioning synthesis
 of van Beek, Dolean, and Moseley ("Local Feature Filtering for Scalable and Well-Conditioned
-Domain-Decomposed Random Feature Methods", `arXiv:2506.17626v1`) under standard Lean axioms:
+Domain-Decomposed Random Feature Methods", `arXiv:2506.17626v2`) under standard Lean axioms:
 random subdomain Haar overlap blocks and expected interaction bounds, `overlapCondFormula` and
 Markov/union-bound high-probability conditioning estimates, small-overlap Taylor brackets and
 large-overlap blow-up, rectangular overlap geometry and collocation grid bounds, unified

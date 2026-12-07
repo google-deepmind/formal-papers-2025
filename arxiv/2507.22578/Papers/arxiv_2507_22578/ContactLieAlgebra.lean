@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleg I. Morozov, "Nonlocal conservation
-   laws for the two-dimensional Euler equation in vorticity form", arXiv:2507.22578v2,
+   laws for the two-dimensional Euler equation in vorticity form", arXiv:2507.22578v1,
    https://arxiv.org/abs/2507.22578, DOI: https://doi.org/10.1016/j.geomphys.2025.105722.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ This module establishes the Lie-algebraic closure of infinitesimal contact symme
 complex-rotated two-dimensional Euler vorticity equation `\mathcal{D}(u_t) = J(u, \mathcal{D}u)`,
 together with the generator-indexing bridges between Proposition 3 and Examples 1–2 in Oleg I.
 Morozov, *Nonlocal conservation laws for the two-dimensional Euler equation in vorticity form*
-(`arXiv:2507.22578v2`, lines 288–563):
+(`arXiv:2507.22578v1`, lines 288–563):
 
 * **Lie algebra structure of `evoBracket`**: skew-symmetry (`evoBracket_self`), bilinearity
   (`evoBracket_add_left`, `evoBracket_add_right`, `evoBracket_smul_left`,
@@ -58,7 +58,7 @@ Morozov, *Nonlocal conservation laws for the two-dimensional Euler equation in v
 
 * Proposition 3 (`\varphi_1, \dots, \varphi_8`, lines 288–314), Example 1 (`q = u - x u_x`, line
   331), and Example 2 (`q = A(t)`, line 481) in `Morozov_ncls_for_Euler_eq.tex`
-  (`arXiv:2507.22578v2`).
+  (`arXiv:2507.22578v1`).
 -/
 
 public section

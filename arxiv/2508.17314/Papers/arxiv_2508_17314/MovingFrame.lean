@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muhittin Evren Aydin, Rafael López,
    "Extension of a problem of Euler in Lorentz-Minkowski plane", arXiv:2508.17314
-   (arXiv:2508.17314v5), https://arxiv.org/abs/2508.17314,
+   (arXiv:2508.17314v1), https://arxiv.org/abs/2508.17314,
    DOI: https://doi.org/10.1016/j.exmath.2026.125811. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 # Moving Frames, $\alpha$-Stationary Curves, and Lorentzian $\alpha$-Energy
 
 Moving-frame calculus, $\alpha$-stationary curve API, and Lorentzian $\alpha$-energy functionals
-on $\mathbb{L}^2$ for `arXiv:2508.17314v5` under standard Lean axioms:
+on $\mathbb{L}^2$ for `arXiv:2508.17314v1` under standard Lean axioms:
 
 - Spacelike, timelike, and non-degenerate $C^2$ curves and $C^1$ spacelike curves on $[a, b]$;
 - Lorentzian speed, unit tangent $T$, canonical unit normal $N = \Phi(T)$, geodesic curvature
@@ -56,7 +56,7 @@ on $\mathbb{L}^2$ for `arXiv:2508.17314v5` under standard Lean axioms:
 
 ## Source correspondence
 
-- `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v5`):
+- `stationary-curves-minkowski-v5.tex` (`arXiv:2508.17314v1`):
   - Section 1 (`\label{Eu1}`, lines 63--96):
     `lorentzAlphaEnergyDensity`, `lorentzAlphaEnergy`, `lorentzAlphaEnergyENNReal`,
     `IsAlphaStationaryEqAt`, `IsAlphaStationaryOn`.

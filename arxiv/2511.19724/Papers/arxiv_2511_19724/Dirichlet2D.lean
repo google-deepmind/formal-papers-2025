@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sabia Asghar, Qiyao Peng, Fred Vermolen,
    Cornelis Vuik, "On the Inversion of Polynomials of Discrete Laplace Matrices",
-   arXiv:2511.19724 (arXiv:2511.19724v1), https://arxiv.org/abs/2511.19724, DOI:
+   arXiv:2511.19724 (arXiv:2511.19724v2), https://arxiv.org/abs/2511.19724, DOI:
    https://doi.org/10.1016/j.rinam.2026.100686. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import TauCeti.LinearAlgebra.Matrix.PosDef.Kronecker
 # 2D Finite-Difference Laplacian: Kronecker-Sum Eigenpairs, Fourth-Order Inversion, and Mixed BCs
 
 This module formalizes Section 4.2 (`Two dimensional Laplace on a rectangle`, lines 415–538) of
-`Manuscript.tex` (`arXiv:2511.19724v1`) inside `Papers.arxiv_2511_19724`:
+`Manuscript.tex` (`arXiv:2511.19724v2`) inside `Papers.arxiv_2511_19724`:
 
 1. **Continuous 2D Dirichlet eigenproblem on `(0, 1)²`** (`L418–437`): tensor-product modes
    `dirichlet2DSineFun` and eigenvalues `dirichlet2DContEig`, `C^∞` smoothness, Mathlib Laplacian
@@ -68,7 +68,7 @@ This module formalizes Section 4.2 (`Two dimensional Laplace on a rectangle`, li
 
 ## Source correspondence
 
-* `Manuscript.tex` (`arXiv:2511.19724v1`, Section 4.2, `L415–538`):
+* `Manuscript.tex` (`arXiv:2511.19724v2`, Section 4.2, `L415–538`):
   * Continuous 2D eigenproblem (`L418–437`): `dirichlet2DSineFun`, `dirichlet2DContEig`,
     `neg_laplacian_dirichlet2DSineFun`, `dirichlet2DSineFun_boundary_zero`,
     `intervalIntegral_dirichlet2DSineFun_mul`.
@@ -85,11 +85,11 @@ This module formalizes Section 4.2 (`Two dimensional Laplace on a rectangle`, li
 
 ## Formalization Notes
 
-* `Manuscript.tex` (`arXiv:2511.19724v1`, Section 4.2, `L525`):
+* `Manuscript.tex` (`arXiv:2511.19724v2`, Section 4.2, `L525`):
   `φ_{k₁,k₂}(x, y) = 2 sin((π/2)(2k₁ - 1)x) sin((π/2)(2k₂ - 1)x)` repeats `x` instead of `y`,
   evaluating to `2 ≠ 0` at `(x, y) = (1, 0)` for `k₁ = k₂ = 1` and violating `u(x, 0) = 0` (`L519`)
   (`mixed2D_line525_counterexample`). Repaired in `mixed2DSineFun` using `x 1` in the second factor.
-* `Manuscript.tex` (`arXiv:2511.19724v1`, Section 4.2, `L529`):
+* `Manuscript.tex` (`arXiv:2511.19724v2`, Section 4.2, `L529`):
   `(4 / h²)(sin²((π/4)(2k₁ - 1)) + sin²((π/4)(2k₂ - 1)))` omits the factor `h` inside both sines,
   giving `16` at `N = 2, h = 1 / 2, k₁ = k₂ = 1` rather than the true eigenvalue `16 - 8 √2` of
   `mixed2DLaplacian 2 (1 / 2)` (`mixed2D_line529_counterexample`). Repaired in `mixed1DEig` and

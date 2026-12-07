@@ -24,7 +24,7 @@ import Mathlib.Analysis.Convex.Deriv
 
 Defines the feasible `γ`-range `[gMin d β, gMax d β]`, the inverse map `alphaOfGamma`, the
 geometric denominator polynomial `geomPoly M`, and the derivative `hFunDeriv M` of `hFun M`
-(`Section 3.1` and `Appendix B` of `arXiv:2511.03708v1`). Proves strict negativity `h_M' < 0`,
+(`Section 3.1` and `Appendix B` of `arXiv:2511.03708v2`). Proves strict negativity `h_M' < 0`,
 strict positivity `1 + h_M' > 0`, strict monotonicity of `h_M'` (`h_M'' > 0`), strict antitonicity,
 and strict convexity of `hFun M` on `(0, 1)`.
 
@@ -41,7 +41,7 @@ and strict convexity of `hFun M` on `(0, 1)`.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.03708v1`):
+From `main.tex` (`arXiv:2511.03708v2`):
 
 - Section 3.1 and Section 3.5: feasible `γ`-range `[γ_min, γ_max]`.
 - Appendix B: calculus, strict
@@ -254,7 +254,7 @@ theorem hFunDeriv_neg {M : ℕ} (hM : 2 ≤ M) {g : ℝ} (hg0 : 0 < g) (_hg1 : g
   exact div_pos hd (sq_pos_of_pos hp)
 
 /-- Strict positivity `0 < 1 + hFunDeriv M g` for `g ∈ (0, 1)` and `2 ≤ M`
-(used in `\label{lemma:direct-last-ineq}`). -/
+(used in `Lemma 17`, `main.tex:2916–2925`). -/
 theorem one_add_hFunDeriv_pos {M : ℕ} (hM : 2 ≤ M) {g : ℝ} (hg0 : 0 < g) (_hg1 : g < 1) :
     0 < 1 + hFunDeriv M g := by
   have hp : 0 < geomPoly M g := by linarith [geomPoly_pos (by omega : 1 ≤ M) hg0.le]

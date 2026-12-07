@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Angela Monti, Fasma Diele, "Exponential
-   Consensus through Z-Control in High-Order Multi-Agent Systems", arXiv:2511.19252 (v1),
-   https://arxiv.org/abs/2511.19252v1. Original paper copyright (c) 2025 the author(s), licensed
+   Consensus through Z-Control in High-Order Multi-Agent Systems", arXiv:2511.19252 (v2),
+   https://arxiv.org/abs/2511.19252v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -40,7 +40,7 @@ symmetric radial influence kernel `\phi : [0, \infty) \to (0, 1]` perturbed alon
 
 ## Source correspondence
 
-Corresponds to `arXiv:2511.19252v1`, Section 4.1 ("First-Order Opinion Dynamics Model"):
+Corresponds to `arXiv:2511.19252v2`, Section 4.1 ("First-Order Opinion Dynamics Model"):
 - Equation `(4.1)` (`\eqref{abm}`) and symmetric radial interaction
   `\phi_{ij}(x) = \phi(\|x_i - x_j\|)`: modeled via `IsKthOrderConsensusSol` and
   `IsDirectControlledSol` at order index `k = 0` (`Fin 1`).

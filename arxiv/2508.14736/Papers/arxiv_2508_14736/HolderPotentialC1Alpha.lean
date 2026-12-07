@@ -30,7 +30,7 @@ import TauCeti.MeasureTheory.Measure.OpenPos
 # Interior $C^{1,\alpha}$ Regularity for Hölder-Continuous Potentials
 
 This module completes Section 3, Proposition 3.3 (`\label{holder sigma}`) of *Borderline
-regularity in singular free boundary problems* (`arXiv:2508.14736v2`,
+regularity in singular free boundary problems* (`arXiv:2508.14736v1`,
 `ASTU4-FINAL.tex`, lines 471–510), under standard Lean axioms.
 
 Given an autonomous $\gamma$-Hölder potential $\sigma : \mathbb{R} \to \mathbb{R}$ with
@@ -54,7 +54,7 @@ $\|u\|_{L^\infty(B_1)} + K_\sigma^{1/(2-\gamma)}$.
 
 ## Source correspondence
 
-Coverage of `arXiv:2508.14736v2` (`ASTU4-FINAL.tex`), Section 3
+Coverage of `arXiv:2508.14736v1` (`ASTU4-FINAL.tex`), Section 3
 (`lines 471–510`):
 * Proposition 3.3 (`\label{holder sigma}`, `lines 471–477`):
   `exists_contDiffOn_one_holderOnWith_gradient_of_holder_potential` and
@@ -62,7 +62,7 @@ Coverage of `arXiv:2508.14736v2` (`ASTU4-FINAL.tex`), Section 3
 
 ## Formalization notes
 
-* In `ASTU4-FINAL.tex` (`arXiv:2508.14736v2`, Section 3, Proposition 3.3, `\label{holder sigma}`,
+* In `ASTU4-FINAL.tex` (`arXiv:2508.14736v1`, Section 3, Proposition 3.3, `\label{holder sigma}`,
   line 474), the interior $C^{1,\alpha}$ bound is written homogeneously as
   $\|u\|_{C^{1,\alpha}(B_{1/2})} \le C \|u\|_{L^\infty(B_1)}$ with implicit dependence on the
   potential data. Because equation `\eqref{Cariri7}` contributes an inhomogeneous term proportional

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yvain Bruned, Yingtong Hou, "Renormalising
-   Feynman diagrams with multi-indices", arXiv:2501.08151 (v1),
-   https://arxiv.org/abs/2501.08151v1. Original paper copyright (c) 2025 the author(s), licensed
+   Feynman diagrams with multi-indices", arXiv:2501.08151 (v3),
+   https://arxiv.org/abs/2501.08151v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -31,7 +31,7 @@ Formalizes vertex cutting (`C_v`), half-edge attachment (`\mathfrak{L}`), grafti
 simultaneous grafting (`simGraft`), single insertion (`\triangleright`, `eq:def_insertion`),
 simultaneous insertion (`\star_\mathbf{F}`, `def:insertion_FD`), degree-restricted and extended
 insertions (`\bar\star_\mathbf{F}`), and rules of insertion (`\triangleright_\mathcal{R}`,
-`def:rules`) under standard Lean axioms, following Bruned and Hou (`arXiv:2501.08151v1`,
+`def:rules`) under standard Lean axioms, following Bruned and Hou (`arXiv:2501.08151v3`,
 Sections 2.3 and 4.1–4.2, `multi_indices_QFT.tex` L1781–1870, L2656–2668, L2701–2710).
 
 ## Formalization Notes

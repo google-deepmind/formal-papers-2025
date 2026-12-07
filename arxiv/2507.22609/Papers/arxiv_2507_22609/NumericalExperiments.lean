@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 # Benchmark Models, Residual Functionals, and Errata Verification
 
 Formalization of the Section 5 benchmark models, numerical error/residual indicators, sharp
-structural bounds, and verified errata counterexamples for `arXiv:2507.22609v2`:
+structural bounds, and verified errata counterexamples for `arXiv:2507.22609v1`:
 
 1. **Test 1 (Rock–Paper–Scissors, `eq:Test 1`)**:
    the `3 × 3` skew-symmetric payoff matrix `Papers.arxiv_2507_22609.rpsMatrix`, linear fitness
@@ -86,7 +86,7 @@ structural bounds, and verified errata counterexamples for `arXiv:2507.22609v2`:
 
 ## Source correspondence
 
-- Paper: `arXiv:2507.22609v2` (Section 4 line 410, Section 4.2 line 505, and Section 5 Tests 1–4).
+- Paper: `arXiv:2507.22609v1` (Section 4 line 410, Section 4.2 line 505, and Section 5 Tests 1–4).
 - Test 1 `\label{eq:Test 1}`: `Papers.arxiv_2507_22609.rpsMatrix`,
   `Papers.arxiv_2507_22609.rpsFitness`, `Papers.arxiv_2507_22609.rpsEquilibrium`,
   `Papers.arxiv_2507_22609.meanL2Error`, `Papers.arxiv_2507_22609.experimentalOrder`.
@@ -106,7 +106,7 @@ structural bounds, and verified errata counterexamples for `arXiv:2507.22609v2`:
 
 ## Formalization Notes
 
-Both compiled-proof statement discrepancies from `arXiv:2507.22609v2` are explicitly disproved by
+Both compiled-proof statement discrepancies from `arXiv:2507.22609v1` are explicitly disproved by
 strictly positive `C^∞` RPS counterexamples (`Papers.arxiv_2507_22609.erratum1_counterexample`
 for `main.tex` line 410; `Papers.arxiv_2507_22609.erratum2_counterexample`
 for `main.tex` line 505) and accompanied by sharp repaired estimates.

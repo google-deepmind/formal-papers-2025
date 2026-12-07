@@ -45,7 +45,9 @@ their characteristic light-cone radii $r(t) = r_0 + \int_0^t c / a(s)\,ds$.
   `Papers.arxiv_2505_18633.curvedMassSqReal_flrwScale`: exact identities for $\dot{a}/a$ and
   the squared curved mass $M^2(t)$.
 * `Papers.arxiv_2505_18633.flrwCurvedMassSq_cases`,
+  `Papers.arxiv_2505_18633.flrw_t0_infinite_iff`,
   `Papers.arxiv_2505_18633.flrw_regime_elimination`,
+  `Papers.arxiv_2505_18633.flrw_regime_classification`,
   `Papers.arxiv_2505_18633.flrwCurvedMassSq_sign_change`: sign classification, blow-up as
   $t \nearrow T_0$, regime elimination, and sign-change time $T_1$.
 * `Papers.arxiv_2505_18633.charRadius_flrwScale`: closed-form formulas for the characteristic
@@ -54,14 +56,14 @@ their characteristic light-cone radii $r(t) = r_0 + \int_0^t c / a(s)\,ds$.
 ## Source correspondence
 
 * `arXiv:2505.18633v1`, Section 1 (`(R-Def-T_0)`, `(Def-a)`, `(M-FLRW)`, `(Def-T1)`), and
-  Section 3 (`\label{Lem-11}`, `\eqref{Proof-Cor-3-1000}`, `\eqref{r}`).
+  Section 3 (Lemma 3.1, equations `(3.1)` and `(3.2)`).
 
 ## Formalization Notes
 
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_18633
 
@@ -359,22 +361,88 @@ theorem flrwCurvedMassSq_cases {n : ℕ} {c mSq σ H : ℝ} (hn : 1 ≤ n) (hc :
     have hz1 := flrwBase_zpow_ge_one_of_lt hn hσH ht.1 ht.2
     rw [flrwCurvedMassSq_def]; nlinarith
 
-/-- Parameter-regime elimination under $(1 + \sigma)H \ge 0$ and the global curved-mass bounds
-$M^2(t) \le 0$ and $N^2 + M^2(t) \ge 0$. -/
+/-- Characterization of the infinite-lifespan condition $T_0 = \infty$ (`0 ≤ (1 + σ) * H`):
+$H = 0$, $(H \ne 0 \land \sigma = -1)$, $(H > 0 \land \sigma > -1)$, or
+$(H < 0 \land \sigma < -1)$. -/
+theorem flrw_t0_infinite_iff (σ H : ℝ) :
+    0 ≤ (1 + σ) * H ↔
+      (H = 0) ∨ (H ≠ 0 ∧ σ = -1) ∨ (0 < H ∧ -1 < σ) ∨ (H < 0 ∧ σ < -1) := by
+  constructor
+  · intro hσH
+    by_cases hH : H = 0
+    · exact Or.inl hH
+    · by_cases hσ : σ = -1
+      · exact Or.inr (Or.inl ⟨hH, hσ⟩)
+      · rcases lt_or_gt_of_ne hH with hHneg | hHpos
+        · have h1σ : 1 + σ ≤ 0 := nonpos_of_mul_nonneg_left hσH hHneg
+          exact Or.inr (Or.inr (Or.inr ⟨hHneg, lt_of_le_of_ne (by linarith) hσ⟩))
+        · have h1σ : 0 ≤ 1 + σ := nonneg_of_mul_nonneg_left hσH hHpos
+          exact Or.inr (Or.inr (Or.inl ⟨hHpos, lt_of_le_of_ne (by linarith) (Ne.symm hσ)⟩))
+  · rintro (rfl | ⟨_, rfl⟩ | ⟨hH, hσ⟩ | ⟨hH, hσ⟩)
+    · simp
+    · simp
+    · exact mul_nonneg (by linarith) hH.le
+    · exact mul_nonneg_of_nonpos_of_nonpos (by linarith) hH.le
+
+/-- Parameter-regime elimination `(Proof-Cor-3-1000)`: under the curved-mass bounds
+$M^2(t) \le 0$ and $N^2 + M^2(t) \ge 0$ on $[0, T_0)$, Lemma 3.1 (3)(v)–(vi) eliminates the
+three finite-lifespan regimes $(H < 0 \land \sigma > 0)$, $(H > 0 \land \sigma < -1)$, and
+$(H < 0 \land -1 < \sigma < 0)$. -/
 theorem flrw_regime_elimination {n : ℕ} {c mSq σ H N : ℝ}
-    (_hn : 1 ≤ n) (_hc : c ≠ 0) (hσH : 0 ≤ (1 + σ) * H)
-    (_hM_le : ∀ t ≥ 0, flrwCurvedMassSq n c mSq σ H t ≤ 0)
-    (_hNM : ∀ t ≥ 0, 0 ≤ N ^ 2 + flrwCurvedMassSq n c mSq σ H t) :
+    (hn : 1 ≤ n) (hc : c ≠ 0)
+    (hM_le : ∀ t ∈ Ico 0 (flrwFiniteEnd n σ H), flrwCurvedMassSq n c mSq σ H t ≤ 0)
+    (hNM : ∀ t ∈ Ico 0 (flrwFiniteEnd n σ H), 0 ≤ N ^ 2 + flrwCurvedMassSq n c mSq σ H t) :
+    ¬ (H < 0 ∧ 0 < σ) ∧ ¬ (0 < H ∧ σ < -1) ∧ ¬ (H < 0 ∧ -1 < σ ∧ σ < 0) := by
+  obtain ⟨_, _, _, _, h_v, h_vi⟩ :=
+    flrwCurvedMassSq_cases (n := n) (c := c) (mSq := mSq) (σ := σ) (H := H) hn hc
+  have hIco_mem : ∀ {T₀ : ℝ}, 0 < T₀ → Ico (0 : ℝ) T₀ ∈ nhdsWithin T₀ (Iio T₀) :=
+    fun hT₀ ↦ Filter.mem_of_superset (Ioo_mem_nhdsLT hT₀) Ioo_subset_Ico_self
+  have hnot_vi : (1 + σ) * H < 0 → σ < 0 → False := by
+    intro hσH hσ
+    have hT₀ : 0 < flrwFiniteEnd n σ H := flrwFiniteEnd_pos hn hσH
+    have htend := (h_vi ⟨hσH, hσ⟩).2
+    have hev_lt : ∀ᶠ t in nhdsWithin (flrwFiniteEnd n σ H) (Iio (flrwFiniteEnd n σ H)),
+        flrwCurvedMassSq n c mSq σ H t < -(N ^ 2) :=
+      htend.eventually (eventually_lt_atBot (-(N ^ 2)))
+    obtain ⟨t, ht_lt, ht_mem⟩ := (hev_lt.and (hIco_mem hT₀)).exists
+    linarith [hNM t ht_mem]
+  refine ⟨?_, ?_, ?_⟩
+  · rintro ⟨hH, hσ⟩
+    have hσH : (1 + σ) * H < 0 := mul_neg_of_pos_of_neg (by linarith) hH
+    have hT₀ : 0 < flrwFiniteEnd n σ H := flrwFiniteEnd_pos hn hσH
+    have htend := (h_v ⟨hH, hσ⟩).2
+    have hev_gt : ∀ᶠ t in nhdsWithin (flrwFiniteEnd n σ H) (Iio (flrwFiniteEnd n σ H)),
+        0 < flrwCurvedMassSq n c mSq σ H t :=
+      htend.eventually (eventually_gt_atTop (0 : ℝ))
+    obtain ⟨t, ht_gt, ht_mem⟩ := (hev_gt.and (hIco_mem hT₀)).exists
+    linarith [hM_le t ht_mem]
+  · rintro ⟨hH, hσ⟩
+    exact hnot_vi (mul_neg_of_neg_of_pos (by linarith) hH) (by linarith)
+  · rintro ⟨hH, hσ1, hσ2⟩
+    exact hnot_vi (mul_neg_of_pos_of_neg (by linarith) hH) hσ2
+
+/-- Combined regime classification: combining `flrw_regime_elimination` with exclusion of
+$(H < 0 \land \sigma = 0)$ (where $a$ vanishes at $T_0 = -2/(nH)$) leaves only the four
+infinite-lifespan regimes. -/
+theorem flrw_regime_classification {n : ℕ} {c mSq σ H N : ℝ}
+    (hn : 1 ≤ n) (hc : c ≠ 0)
+    (hM_le : ∀ t ∈ Ico 0 (flrwFiniteEnd n σ H), flrwCurvedMassSq n c mSq σ H t ≤ 0)
+    (hNM : ∀ t ∈ Ico 0 (flrwFiniteEnd n σ H), 0 ≤ N ^ 2 + flrwCurvedMassSq n c mSq σ H t)
+    (hnot_crunch0 : ¬ (H < 0 ∧ σ = 0)) :
     (H = 0) ∨ (H ≠ 0 ∧ σ = -1) ∨ (0 < H ∧ -1 < σ) ∨ (H < 0 ∧ σ < -1) := by
-  by_cases hH : H = 0
-  · exact Or.inl hH
-  · by_cases hσ : σ = -1
-    · exact Or.inr (Or.inl ⟨hH, hσ⟩)
-    · rcases lt_or_gt_of_ne hH with hHneg | hHpos
-      · have h1σ : 1 + σ ≤ 0 := nonpos_of_mul_nonneg_left hσH hHneg
-        exact Or.inr (Or.inr (Or.inr ⟨hHneg, lt_of_le_of_ne (by linarith) hσ⟩))
-      · have h1σ : 0 ≤ 1 + σ := nonneg_of_mul_nonneg_left hσH hHpos
-        exact Or.inr (Or.inr (Or.inl ⟨hHpos, lt_of_le_of_ne (by linarith) (Ne.symm hσ)⟩))
+  obtain ⟨h1, h2, h3⟩ := flrw_regime_elimination hn hc hM_le hNM
+  rw [← flrw_t0_infinite_iff]
+  by_contra hlt
+  push Not at hlt
+  rcases lt_trichotomy H 0 with hHneg | rfl | hHpos
+  · have h1σ : 0 < 1 + σ := pos_of_mul_neg_left hlt hHneg.le
+    rcases lt_trichotomy σ 0 with hσneg | rfl | hσpos
+    · exact h3 ⟨hHneg, by linarith, hσneg⟩
+    · exact hnot_crunch0 ⟨hHneg, rfl⟩
+    · exact h1 ⟨hHneg, hσpos⟩
+  · simp at hlt
+  · have h1σ : 1 + σ < 0 := neg_of_mul_neg_left hlt hHpos.le
+    exact h2 ⟨hHpos, by linarith⟩
 
 /-- The squared curved mass vanishes at the sign-change time $T_1$ when $(1+\sigma)H < 0$,
 $\sigma < 0$, and $m > \sqrt{|\sigma|} n |H| / (2c)$. -/

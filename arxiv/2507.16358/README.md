@@ -1,5 +1,7 @@
 # Boundary Dynamics of Holomorphic Iterated Function Systems (`arXiv:2507.16358`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Argyrios Christodoulou, *"A note on the boundary dynamics of
 holomorphic iterated function systems"* (`Comp_corrected.tex`),
 verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -7,7 +9,7 @@ verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`
 ## Formalization Notes
 
 Two minor mathematical discrepancies appear in the compiled LaTeX source
-`Comp_corrected.tex` (`arXiv:2507.16358`, Argyrios Christodoulou,
+`Comp_corrected.tex` (`arXiv:2507.16358v2`, Argyrios Christodoulou,
 *"A note on the boundary dynamics of holomorphic iterated function systems"*). Neither affects the
 truth of the main results (`Claim \ref{claim1}`, `Claim \ref{claim2}`, or `Theorem \ref{mainprop}`),
 which are formalized in full without alteration. Both items are accompanied by compiling

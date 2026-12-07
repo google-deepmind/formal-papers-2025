@@ -1,5 +1,7 @@
 # More Solutions to the Decoration Transformation (`arXiv:2509.11842v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *More solutions to the decoration transformation* by Erdal Catak and
 Mustafa Mullahasanoglu (`arXiv:2509.11842v1`).
 
@@ -29,11 +31,11 @@ solution), and Section 2.3 (Rational solution) of `main.tex`
   $r \to \infty$ dimensional reduction of the lens hyperbolic gamma function; it is not invoked in
   any derivation in Section 2.3, and the stated period pair lies outside the
   $\mathrm{Im}(\omega_1 / \omega_2) > 0$ convergence domain of `PaperLib.EllipticGamma.hyperbolicGamma`.
-- **Source notation shorthands**: In `main.tex`, Eq. (11) and
-  Eq. (20) write $W_{\alpha, \beta}$ as shorthand for $W_{\alpha_i, \beta_i}$ (with discrete
-  spin variables $(v_i, v_0)$ matching $(m_i, m_0)$), Eqs. (14) and (23) write
+- **Source notation shorthands**: In `main.tex`, Eq. (2.11) and
+  Eq. (2.20) write $W_{\alpha, \beta}$ as shorthand for $W_{\alpha_i, \beta_i}$ (with discrete
+  spin variables $(v_i, v_0)$ matching $(m_i, m_0)$), Eqs. (2.14) and (2.23) write
   $\mathcal{R}(\alpha, \beta)$ for $\mathcal{R}((\alpha_1, \beta_1), (\alpha_2, \beta_2))$, and
-  Eq. (13) line 194 has the minor typographic omission `\alpha_2{-1}` for `\alpha_2^{-1}`.
+  Eq. (2.13) line 194 has the minor typographic omission `\alpha_2{-1}` for `\alpha_2^{-1}`.
 
 ## Module Map
 

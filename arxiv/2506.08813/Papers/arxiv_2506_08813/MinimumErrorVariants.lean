@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kevin Schäfers, Jacob Finkenrath, Michael
    Günther, Francesco Knechtli, "Numerical stability of force-gradient integrators and their
-   Hessian-free variants in lattice QCD simulations", arXiv:2506.08813 (v1),
-   https://arxiv.org/abs/2506.08813v1, DOI: https://doi.org/10.1016/j.cpc.2026.110034. Original
+   Hessian-free variants in lattice QCD simulations", arXiv:2506.08813 (v2),
+   https://arxiv.org/abs/2506.08813v2, DOI: https://doi.org/10.1016/j.cpc.2026.110034. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ Under standard Lean axioms, this module formalizes the fourth-order and sixth-or
 non-dominated stage-family templates and published minimum-error parameter variants from Section
 4.3.2–4.3.3 and Appendix B (`detection.tex`, lines 352–377,
 Eqs. (32a)–(32b), and `Appendix.tex`, lines 114–303, Eqs.
-(B.1)–(B.9)) of Schäfers, Finkenrath, Günther, and Knechtli (`arXiv:2506.08813v1`), building on
+(B.1)–(B.9)) of Schäfers, Finkenrath, Günther, and Knechtli (`arXiv:2506.08813v2`), building on
 `Papers.arxiv_2506_08813.NonDominatedDetection`.
 
 ## Main declarations
@@ -42,10 +42,10 @@ Eqs. (32a)–(32b), and `Appendix.tex`, lines 114–303, Eqs.
 
 ## Source correspondence
 
-- `detection.tex` (`arXiv:2506.08813v1`, Section 4.3.3, lines
+- `detection.tex` (`arXiv:2506.08813v2`, Section 4.3.3, lines
   352–377, Eqs. (32a)–(32b)): `babababababababStages`, `babababababababMinErrStages`,
   `babababababababStages_selfAdjoint_consistent`.
-- `Appendix.tex` (`arXiv:2506.08813v1`, Appendix B, lines 114–303,
+- `Appendix.tex` (`arXiv:2506.08813v2`, Appendix B, lines 114–303,
   Eqs. (B.1)–(B.5), (B.8)–(B.9)): `bababababStages`, `ababababaStages`, `babababababStages`,
   `cabacabacStages`, `abacabacabaStages`, `badababadabStages`, `abadabadabaStages`, their
   `*MinErrStages` instances, and `nonDominated_hessianFree_minErr_valid`.

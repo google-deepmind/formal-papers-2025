@@ -1,11 +1,13 @@
 # Short mollifiers of the Riemann zeta-function (`arXiv:2508.11108`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Short mollifiers of the Riemann zeta-function*
 - **Author(s)**: J. Brian Conrey, David W. Farmer, Chung-Hang Kwan, Yongxiao Lin, Caroline L. Turnage-Butterbaugh
 - **Copyright**: Copyright © 2025 J. Brian Conrey, David W. Farmer, Chung-Hang Kwan, Yongxiao Lin, Caroline L. Turnage-Butterbaugh (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.11108v2 (`arXiv:2508.11108v2`); arXiv math.NT (2025)
+- **Source**: https://arxiv.org/abs/2508.11108v1 (`arXiv:2508.11108v1`); arXiv math.NT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -23,7 +25,7 @@ Specifically:
 
 ## Formalization Notes
 
-All notes below refer to the compiled LaTeX source `1_Latest_9_Aug.tex` (`arXiv:2508.11108v2`, prior to `\end{document}` at line 1176), with compiling witnesses and sharp repairs in `Papers/arxiv_2508_11108/Errata.lean`:
+All notes below refer to the compiled LaTeX source `1_Latest_9_Aug.tex` (`arXiv:2508.11108v1`, prior to `\end{document}` at line 1176), with compiling witnesses and sharp repairs in `Papers/arxiv_2508_11108/Errata.lean`:
 
 1. **Section 7, line 912 (Third hypergeometric parameter sign in $g_1(t; c)$)**:
    In line 912, $g_1(t; c)$ is printed with third parameter $1/2 - c/\phi_c$, whereas line 917 prints $F^-(t; c)$ with $1/2 + c/\phi_c$. At $c = -1 < 1/4$, the sign $-c/\phi_c = +\phi^{-1}$ fails to solve $y'' + (\tanh t)y' + c y = 0$ at $t = 0$ (`Papers.arxiv_2508_11108.g1GenMisprint_neg_one_ode_residual_ne_zero`). Replacing $1/2 - c/\phi_c$ by $1/2 + c/\phi_c$ restores the homogeneous ODE for all $c < 1/4$ and $t \in \mathbb{R}$ (`Papers.arxiv_2508_11108.g1Gen_repaired_homog_ode`). In addition, the Section 7 hypergeometric formulas $F^-(t; c)$ and $F_1^-(u; c)$ require the standard non-resonance condition $1/2 + c/\phi_c \notin -\mathbb{N}$ (which holds for all $c \ge 0$ and for $c = -1$, excluding only the discrete resonant values $c = -(n+1/2)(n+3/2)$ for $n \in \mathbb{N}$).

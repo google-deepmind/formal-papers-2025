@@ -1,18 +1,20 @@
 # A Note on Exact State Visit Probabilities in Two-State Markov Chains
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: Mohammad Taha Shah
-- **Source**: `arXiv:2502.03073v1` (`ArticleTemplate.tex`)
+- **Source**: `arXiv:2502.03073v2` (`ArticleTemplate.tex`)
 - **Umbrella module**: `Papers/arxiv_2502_03073.lean` (`Papers.arxiv_2502_03073`)
 
 ## Formalization Notes
 
-The notes below record two localized statement and typographical discrepancies observed while formalizing Mohammad Taha Shah, *A Note on Exact State Visit Probabilities in Two-State Markov Chains* (`arXiv:2502.03073v1`, `ArticleTemplate.tex`). Neither item affects the main result, Theorem 1 (Equations (1)–(3)), which holds as stated for all two-state Markov chains and all horizons $N \ge 1$. All Lean declarations cited below live in `namespace Papers.arxiv_2502_03073`.
+The notes below record two localized statement and typographical discrepancies observed while formalizing Mohammad Taha Shah, *A Note on Exact State Visit Probabilities in Two-State Markov Chains* (`arXiv:2502.03073v2`, `ArticleTemplate.tex`). Neither item affects the main result, Theorem 1 (Equations (1)–(3)), which holds as stated for all two-state Markov chains and all horizons $N \ge 1$. All Lean declarations cited below live in `namespace Papers.arxiv_2502_03073`.
 
 ---
 
 ### 1. Even-Midpoint Boundary for $c_3(k, N)$ in Proof Commentary
 
-- **Source location**: `arXiv:2502.03073v1`, Section 2, Proof of Theorem 1, `ArticleTemplate.tex` line 162.
+- **Source location**: `arXiv:2502.03073v2`, Section 2, Proof of Theorem 1, `ArticleTemplate.tex` line 162.
 - **Note**: Theorem 1 (line 134) defines the third summation upper limit as
   $$c_3(k, N) = \min(k, N - k - 1).$$
   In the concluding paragraph of the proof (line 162), the prose groups all three upper limits under the threshold $(N + 1) / 2$ and writes:
@@ -28,7 +30,7 @@ The notes below record two localized statement and typographical discrepancies o
 
 ### 2. Typographical Subscripts and Exponent on the Right-Hand Side of Equation (6)
 
-- **Source location**: `arXiv:2502.03073v1`, Section 3 (Example), Equation (6), `ArticleTemplate.tex` lines 219–221.
+- **Source location**: `arXiv:2502.03073v2`, Section 3 (Example), Equation (6), `ArticleTemplate.tex` lines 219–221.
 - **Note**: For $k = 4$ and $N = 8$, Equation (6) expands the $X$ summation of Equation (4) as:
   $$\sum_{j=1}^{4} \binom{3}{j-1} p_{11}^{4-j} p_{10}^j \times \binom{3}{j-1} p_{01}^{j-1} p_{00}^{4-j} = p_{11}^3 p_{10} \times p_{00}^3 + 3p_{11}^2 p_{10}^2 \times 3p_{01}p_{11}^2 + 3p_{11} p_{10}^3 \times 3p_{01}^2p_{11} + p_{10}^4 \times p_{01}.$$
   Evaluating the left-hand side term-by-term for $j = 1, 2, 3, 4$ (and comparing with the twenty path weights displayed in Figure 2, lines 171–209) gives
@@ -42,14 +44,14 @@ The notes below record two localized statement and typographical discrepancies o
 - **Title**: *A Note on Exact State Visit Probabilities in Two-State Markov Chains*
 - **Author(s)**: Mohammad Taha Shah
 - **Copyright**: Copyright © 2025 Mohammad Taha Shah (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.03073 (`arXiv:2502.03073v1`); arXiv math.PR (2025)
+- **Source**: https://arxiv.org/abs/2502.03073 (`arXiv:2502.03073v2`); arXiv math.PR (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope and Foundations
 
-This directory contains a complete, unconditional formalization in **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) of `arXiv:2502.03073v1`, with all declarations housed inside `namespace Papers.arxiv_2502_03073`. No external megatheorems, open conjectures, or conditional hypotheses are used, and every section of the paper is formalized.
+This directory contains a complete, unconditional formalization in **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) of `arXiv:2502.03073v2`, with all declarations housed inside `namespace Papers.arxiv_2502_03073`. No external megatheorems, open conjectures, or conditional hypotheses are used, and every section of the paper is formalized.
 
 In the paper's trajectory convention (Section 2, lines 103 and 155), choosing the initial state $X_0 \in \{S_0, S_1\}$ is counted as the first visit, followed by $N - 1$ homogeneous Markov transitions $(X_0, X_1, \dots, X_{N-1})$ for $N \ge 1$. Two-state Markov chains are modeled directly on `Fin 2` ($0$ representing $S_0$ and $1$ representing $S_1$) via `TauCeti.Probability.markovChainLaw ν κ` for an arbitrary initial probability measure `ν : Measure (Fin 2)` (`[IsProbabilityMeasure ν]`) and Markov transition kernel `κ : Kernel (Fin 2) (Fin 2)` (`[IsMarkovKernel κ]`), with state-visit counts given by `TauCeti.visitCount ω l N`. All main identities are also transferred to arbitrary sample-space realizations via `ProbabilityTheory.HasLaw` and specialized to row-stochastic transition matrices `Matrix.rowStochastic ℝ≥0 (Fin 2)`.
 

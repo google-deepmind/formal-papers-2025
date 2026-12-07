@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alejandro González Nevado, "Order
-   Structures around Evolution Algebras", arXiv:2505.01444, https://arxiv.org/abs/2505.01444.
+   Structures around Evolution Algebras", arXiv:2505.01444v1, https://arxiv.org/abs/2505.01444.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -12,7 +12,6 @@ module
 
 public import Papers.arxiv_2505_01444.SocleAndIdempotents
 public import Mathlib.LinearAlgebra.Dimension.Finrank
-public import Mathlib.Order.SupIndep
 
 import Mathlib.LinearAlgebra.Basis.VectorSpace
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
@@ -26,9 +25,9 @@ import Mathlib.Tactic.Ring
 # Simple Ideals, Coherent Choices, and Orthogonal Complements
 
 This module formalizes the first part of Section 4.2 (`main.tex` lines 984–1068) of Alejandro
-González Nevado's *Order Structures around Evolution Algebras* (`arXiv:2505.01444`) under
+González Nevado's *Order Structures around Evolution Algebras* (`arXiv:2505.01444v1`) under
 standard Lean axioms: `g;f`-idemelements, annihilator sumspans (`snzsc`), and simple ideals up
-to Theorem `\ref{80}`.
+to Theorem 80.
 
 ## Main declarations
 
@@ -37,7 +36,7 @@ to Theorem `\ref{80}`.
   `isMinimalIdempotent_of_isGFIdemelement_repaired`, `lann`, `autolann`, `idem`, `minidem`,
   `sumSpanN`, `sumSpan`, `sumSpanWithN`, `sumSpanWith`, `snzsc`,
   `mem_snzsc_isMinimalIdempotent`, `snzsc_diag_fin2_rat_witness`.
-- **Simple ideals and Theorem `\ref{80}`**: `IsSimpleIdeal`, `IsMinimalIdeallySimple`,
+- **Simple ideals and Theorem 80**: `IsSimpleIdeal`, `IsMinimalIdeallySimple`,
   `IsEvolMinimalIdeallySimple`, `IsEvolMinimalIdeallySimpleNonZeroMul`, `SubmoduleOrth`,
   `IsOrthogonalComplement`, `finrank_eq_one_of_isMinimalIdeal_le_annihilator`,
   `isEvolMinimalIdeallySimpleNonZeroMul_prod`, `isSimpleIdeal_of_isExtEvolutionIdeal`,
@@ -50,13 +49,13 @@ to Theorem `\ref{80}`.
 
 ## Source correspondence
 
-`main.tex`, Section 4.2 (lines 984–1068): Def `\ref{69}`, Props
-`\ref{70}`–`\ref{71}` L984–1004; Def `\ref{72}`, Not L1014, Def `\ref{74}`, Thm `\ref{75}`
-L1008–1036; Def `\ref{76}`, L1044, Ex L1046, Rem L1050, Ex L1056, Thm `\ref{80}` L1040–1068.
+`main.tex`, Section 4.2 (lines 984–1068): Def 69, Props
+70–71 L984–1004; Def 72, Not 73 L1014, Def 74, Thm 75
+L1008–1036; Def 76, L1044, Ex 77 L1046, Rem 78 L1050, Ex 79 L1056, Thm 80 L1040–1068.
 
 ## Formalization notes
 
-- Propositions `\ref{70}`–`\ref{71}` (lines 990–1004): taking `r` with
+- Propositions 70–71 (lines 990–1004): taking `r` with
   `r ^ 2 = g / (g ^ 2 * f + g ^ 2)` yields `(r • a) * (r • a) = a` rather than `r • a` whenever
   `r ≠ 1` and `a ≠ 0` (`not_idempotent_sqrt_gf_idemelement_witness` on `gfCounterAlg`); the
   repaired idempotent scalar is `r = g / (g ^ 2 * f + g ^ 2)` (`(g * f + g)⁻¹`) with no square
@@ -72,8 +71,7 @@ L1008–1036; Def `\ref{76}`, L1044, Ex L1046, Rem L1050, Ex L1056, Thm `\ref{80
      nonzero-product ideal with a one-sided orthogonal complement that is not simple).
 -/
 
-@[expose] public section
-
+public section
 
 open scoped NonUnitalAlgEquiv
 namespace Papers.arxiv_2505_01444
@@ -102,9 +100,9 @@ theorem isGFIdemelement_def (K : Type*) {A : Type*} [Semiring K] [NonUnitalNonAs
         a = ∑ i, g • e i ∧
         (∀ k : Fin m, ∃! p : {q : Fin m × Fin m // q.1 ≠ q.2}, e p.1.1 * e p.1.2 = f • e k) ∧
         ∀ q : {q : Fin m × Fin m // q.1 ≠ q.2},
-          (∀ k : Fin m, e q.1.1 * e q.1.2 ≠ f • e k) → e q.1.1 * e q.1.2 = 0) := rfl
+          (∀ k : Fin m, e q.1.1 * e q.1.2 ≠ f • e k) → e q.1.1 * e q.1.2 = 0) := by rfl
 
-@[simp, grind =] theorem isGFIdemelement_iff (K : Type*) {A : Type*} [Semiring K]
+@[grind =] theorem isGFIdemelement_iff (K : Type*) {A : Type*} [Semiring K]
     [NonUnitalNonAssocSemiring A] [Module K A] (a : A) (g f : K) :
     IsGFIdemelement K a g f ↔
       ∃ (m : ℕ) (e : Fin m → A), Function.Injective e ∧
@@ -229,11 +227,11 @@ theorem isMinimalIdempotent_of_isGFIdemelement_repaired {K A : Type*} [Field K]
   have hne : r • a ≠ 0 := smul_ne_zero hr0 ha0
   have htid : tidSpan K {r • a} = I :=
     tidSpan_singleton_eq_of_isMinimalIdeal hI (I.smul_mem r haI) hne
-  exact ⟨⟨hne, hidem⟩, ⟨hidem, htid ▸ hI⟩, htid⟩
+  exact ⟨⟨hne, hidem⟩, (isMinimalIdempotent_iff K _).mpr ⟨hidem, htid ▸ hI⟩, htid⟩
 
 /-- 3D simple `ℚ`-algebra with cyclic basis multiplication `e₀² = e₀, e₁² = e₁, e₂² = e₂`,
 `e₀ e₁ = e₀, e₁ e₂ = e₁, e₂ e₀ = e₂`, and all other basis products `0`. -/
-def gfCounterAlg : Type := Fin 3 → ℚ
+@[expose] def gfCounterAlg : Type := Fin 3 → ℚ
 
 instance : AddCommGroup gfCounterAlg := inferInstanceAs (AddCommGroup (Fin 3 → ℚ))
 instance : Module ℚ gfCounterAlg := inferInstanceAs (Module ℚ (Fin 3 → ℚ))
@@ -277,7 +275,7 @@ instance : SMulCommClass ℚ gfCounterAlg gfCounterAlg where
 /-- Canonical basis vector `e_i` of `gfCounterAlg`. -/
 def gfE (i : Fin 3) : gfCounterAlg := fun j ↦ if j = i then 1 else 0
 
-@[simp] theorem gfE_apply (i j : Fin 3) : gfE i j = if j = i then 1 else 0 := rfl
+@[simp] theorem gfE_apply (i j : Fin 3) : gfE i j = if j = i then 1 else 0 := by rfl
 
 private lemma gfE_inj : Function.Injective gfE := fun i j hij ↦ by
   by_contra hne
@@ -302,7 +300,7 @@ private lemma zero_ne_one_smul_gfE (j : Fin 3) :
   have hj := congrFun h j
   simp [gfCounterAlg_zero_apply, gfCounterAlg_smul_apply] at hj
 
-/-- Refutation of the literal square-root statement in Propositions `\ref{70}`–`\ref{71}`: on
+/-- Refutation of the literal square-root statement in Propositions 70–71: on
 the 3D simple `ℚ`-algebra `gfCounterAlg`, `a = 2 • (gfE 0 + gfE 1 + gfE 2)` is a nonzero
 `2;1`-idemelement in the minimal ideal `⊤`, and `r = 1 / 2` satisfies
 `r ^ 2 = 2 / (2 ^ 2 * 1 + 2 ^ 2)`, yet `(r • a) * (r • a) ≠ r • a`. -/
@@ -450,37 +448,37 @@ def snzsc (I B : Set A) (ℰ : Set (Set A)) : Set A :=
   (I ∩ sumSpanWith A ℰ (B ∩ autolann A ℰ)) \ {0}
 
 theorem lann_def (U : Set A) (ℰ : Set (Set A)) :
-    lann A U ℰ = {u ∈ U | ∀ F ∈ ℰ, ∀ x ∈ F, u * x = 0} := rfl
-@[simp, grind =] theorem mem_lann_iff (U : Set A) (ℰ : Set (Set A)) (u : A) :
+    lann A U ℰ = {u ∈ U | ∀ F ∈ ℰ, ∀ x ∈ F, u * x = 0} := by rfl
+@[grind =] theorem mem_lann_iff (U : Set A) (ℰ : Set (Set A)) (u : A) :
     u ∈ lann A U ℰ ↔ u ∈ U ∧ ∀ F ∈ ℰ, ∀ x ∈ F, u * x = 0 := Iff.rfl
 
 theorem autolann_def (ℰ : Set (Set A)) :
-    autolann A ℰ = ⋃ E ∈ ℰ, lann A E (ℰ \ {E}) := rfl
-@[simp, grind =] theorem mem_autolann_iff (ℰ : Set (Set A)) (u : A) :
+    autolann A ℰ = ⋃ E ∈ ℰ, lann A E (ℰ \ {E}) := by rfl
+@[grind =] theorem mem_autolann_iff (ℰ : Set (Set A)) (u : A) :
     u ∈ autolann A ℰ ↔ ∃ E ∈ ℰ, u ∈ E ∧ ∀ F ∈ ℰ, F ≠ E → ∀ x ∈ F, u * x = 0 := by
   simp only [autolann, Set.mem_iUnion, mem_lann_iff, Set.mem_sdiff, Set.mem_singleton_iff,
     and_imp, exists_prop]
 
-theorem idem_def (E : Set A) : idem A E = {e ∈ E | e ≠ 0 ∧ e * e = e} := rfl
-@[simp, grind =] theorem mem_idem_iff (E : Set A) (e : A) :
+theorem idem_def (E : Set A) : idem A E = {e ∈ E | e ≠ 0 ∧ e * e = e} := by rfl
+@[grind =] theorem mem_idem_iff (E : Set A) (e : A) :
     e ∈ idem A E ↔ e ∈ E ∧ e ≠ 0 ∧ e * e = e := Iff.rfl
 
-theorem minidem_def (E : Set A) : minidem K A E = {e ∈ E | IsMinimalIdempotent K e} := rfl
-@[simp, grind =] theorem mem_minidem_iff (E : Set A) (e : A) :
+theorem minidem_def (E : Set A) : minidem K A E = {e ∈ E | IsMinimalIdempotent K e} := by rfl
+@[grind =] theorem mem_minidem_iff (E : Set A) (e : A) :
     e ∈ minidem K A E ↔ e ∈ E ∧ IsMinimalIdempotent K e := Iff.rfl
 
 theorem sumSpanN_def (E : Set A) (n : ℕ) :
-    sumSpanN A E n = {s : A | ∃ f : Fin n → A, (∀ i, f i ∈ E) ∧ s = ∑ i, f i} := rfl
-theorem sumSpan_def (E : Set A) : sumSpan A E = ⋃ n : ℕ, sumSpanN A E n := rfl
+    sumSpanN A E n = {s : A | ∃ f : Fin n → A, (∀ i, f i ∈ E) ∧ s = ∑ i, f i} := by rfl
+theorem sumSpan_def (E : Set A) : sumSpan A E = ⋃ n : ℕ, sumSpanN A E n := by rfl
 theorem sumSpanWithN_def (ℰ : Set (Set A)) (E : Set A) (n : ℕ) :
     sumSpanWithN A ℰ E n = {s : A | ∃ f : Fin n → A, (∀ i, f i ∈ E) ∧
-      (∀ F ∈ ℰ, ∀ i j : Fin n, f i ∈ F → f j ∈ F → i = j) ∧ s = ∑ i, f i} := rfl
+      (∀ F ∈ ℰ, ∀ i j : Fin n, f i ∈ F → f j ∈ F → i = j) ∧ s = ∑ i, f i} := by rfl
 theorem sumSpanWith_def (ℰ : Set (Set A)) (E : Set A) :
-    sumSpanWith A ℰ E = ⋃ n : ℕ, sumSpanWithN A ℰ E n := rfl
+    sumSpanWith A ℰ E = ⋃ n : ℕ, sumSpanWithN A ℰ E n := by rfl
 theorem snzsc_def (I B : Set A) (ℰ : Set (Set A)) :
-    snzsc A I B ℰ = (I ∩ sumSpanWith A ℰ (B ∩ autolann A ℰ)) \ {0} := rfl
+    snzsc A I B ℰ = (I ∩ sumSpanWith A ℰ (B ∩ autolann A ℰ)) \ {0} := by rfl
 
-@[simp, grind =] theorem mem_snzsc_iff (I B : Set A) (ℰ : Set (Set A)) (e : A) :
+@[grind =] theorem mem_snzsc_iff (I B : Set A) (ℰ : Set (Set A)) (e : A) :
     e ∈ snzsc A I B ℰ ↔ e ∈ I ∧ e ∈ sumSpanWith A ℰ (B ∩ autolann A ℰ) ∧ e ≠ 0 := by
   simp only [snzsc, Set.mem_sdiff, Set.mem_inter_iff, Set.mem_singleton_iff, and_assoc]
 
@@ -510,7 +508,7 @@ theorem mem_snzsc_isMinimalIdempotent {I : Submodule K A} (hI : IsMinimalIdeal K
     · intro hnm; exact (hnm (Finset.mem_univ i)).elim
   have htid : tidSpan K {∑ i : Fin n, f i} = I :=
     tidSpan_singleton_eq_of_isMinimalIdeal hI heI he0
-  exact ⟨heI, ⟨he0, hsq⟩, ⟨hsq, htid ▸ hI⟩, htid⟩
+  exact ⟨heI, ⟨he0, hsq⟩, (isMinimalIdempotent_iff K _).mpr ⟨hsq, htid ▸ hI⟩, htid⟩
 
 /-- Variant of `mem_snzsc_isMinimalIdempotent` for `snzsc I Set.univ ℰ` where every `F ∈ ℰ`
 consists of nonzero idempotents. -/
@@ -561,6 +559,7 @@ theorem snzsc_diag_fin2_rat_witness :
         (EvolutionAlgebra.isNaturalBasis_stdBasis ω).mul_basis_eq_smul_mul_self,
         he0_idem, smul_smul]; exact Submodule.smul_mem _ _ (Submodule.subset_span rfl)
   have hI_min : IsMinimalIdeal ℚ I := by
+    rw [isMinimalIdeal_iff]
     refine ⟨fun hbot ↦ he0_ne ((Submodule.mem_bot ℚ).mp (hbot ▸ Submodule.subset_span rfl)),
       hI_id, fun J _ hJne hJI ↦ le_antisymm hJI (Submodule.span_le.mpr ?_)⟩
     rintro _ rfl
@@ -587,7 +586,7 @@ theorem snzsc_diag_fin2_rat_witness :
 
 end SumSpansAndSNZSC
 
-/-! ### 2. Simple ideals and Theorem `\ref{80}` -/
+/-! ### 2. Simple ideals and Theorem 80 -/
 
 section SimpleIdeals
 
@@ -607,18 +606,18 @@ def IsMinimalIdeallySimple : Prop :=
 theorem isSimpleIdeal_def (I : Submodule K A) :
     IsSimpleIdeal K A I =
       (∃ hI : NonAssocAlgebra.IsTwoSidedIdealSubmodule K I,
-        NonAssocAlgebra.IsSimple K (idealToSubalgebra hI)) := rfl
+        NonAssocAlgebra.IsSimple K (idealToSubalgebra hI)) := by rfl
 
-@[simp, grind =] theorem isSimpleIdeal_iff (I : Submodule K A) :
+@[grind =] theorem isSimpleIdeal_iff (I : Submodule K A) :
     IsSimpleIdeal K A I ↔
       ∃ hI : NonAssocAlgebra.IsTwoSidedIdealSubmodule K I,
         NonAssocAlgebra.IsSimple K (idealToSubalgebra hI) := Iff.rfl
 
 theorem isMinimalIdeallySimple_def :
     IsMinimalIdeallySimple K A =
-      (∀ I : Submodule K A, IsMinimalIdeal K I → IsSimpleIdeal K A I) := rfl
+      (∀ I : Submodule K A, IsMinimalIdeal K I → IsSimpleIdeal K A I) := by rfl
 
-@[simp, grind =] theorem isMinimalIdeallySimple_iff :
+@[grind =] theorem isMinimalIdeallySimple_iff :
     IsMinimalIdeallySimple K A ↔
       ∀ I : Submodule K A, IsMinimalIdeal K I → IsSimpleIdeal K A I := Iff.rfl
 
@@ -643,10 +642,10 @@ def IsEvolMinimalIdeallySimpleNonZeroMul : Prop :=
 
 theorem isEvolMinimalIdeallySimple_def :
     IsEvolMinimalIdeallySimple K A =
-      (∀ I : Submodule K A, IsMinimalIdeal K I → IsSimpleIdeal K A I ∧ IsEvolutionIdeal K I) :=
+      (∀ I : Submodule K A, IsMinimalIdeal K I → IsSimpleIdeal K A I ∧ IsEvolutionIdeal K I) := by
   rfl
 
-@[simp, grind =] theorem isEvolMinimalIdeallySimple_iff :
+@[grind =] theorem isEvolMinimalIdeallySimple_iff :
     IsEvolMinimalIdeallySimple K A ↔
       ∀ I : Submodule K A, IsMinimalIdeal K I → IsSimpleIdeal K A I ∧ IsEvolutionIdeal K I :=
   Iff.rfl
@@ -657,9 +656,9 @@ theorem isEvolMinimalIdeallySimpleNonZeroMul_def :
         (∃ hI : NonAssocAlgebra.IsTwoSidedIdealSubmodule K I,
           NonAssocAlgebra.IsSimple K (idealToSubalgebra hI) ∧
           NonAssocAlgebra.IsNonZeroMul (idealToSubalgebra hI)) ∧
-        IsEvolutionIdeal K I) := rfl
+        IsEvolutionIdeal K I) := by rfl
 
-@[simp, grind =] theorem isEvolMinimalIdeallySimpleNonZeroMul_iff :
+@[grind =] theorem isEvolMinimalIdeallySimpleNonZeroMul_iff :
     IsEvolMinimalIdeallySimpleNonZeroMul K A ↔
       ∀ I : Submodule K A, IsMinimalIdeal K I →
         (∃ hI : NonAssocAlgebra.IsTwoSidedIdealSubmodule K I,
@@ -683,9 +682,9 @@ def SubmoduleOrth (E U : Submodule K A) : Prop :=
   ∀ e ∈ E, ∀ u ∈ U, e * u = 0
 
 theorem submoduleOrth_def (E U : Submodule K A) :
-    SubmoduleOrth E U = (∀ e ∈ E, ∀ u ∈ U, e * u = 0) := rfl
+    SubmoduleOrth E U = (∀ e ∈ E, ∀ u ∈ U, e * u = 0) := by rfl
 
-@[simp, grind =] theorem submoduleOrth_iff (E U : Submodule K A) :
+@[grind =] theorem submoduleOrth_iff (E U : Submodule K A) :
     SubmoduleOrth E U ↔ ∀ e ∈ E, ∀ u ∈ U, e * u = 0 := Iff.rfl
 
 /-- `U` is an orthogonal complement of `E` in `A` (`E ⊥ U` and `A = E ⊕ U`). -/
@@ -693,9 +692,9 @@ def IsOrthogonalComplement (E U : Submodule K A) : Prop :=
   SubmoduleOrth E U ∧ IsCompl E U
 
 theorem isOrthogonalComplement_def (E U : Submodule K A) :
-    IsOrthogonalComplement E U = (SubmoduleOrth E U ∧ IsCompl E U) := rfl
+    IsOrthogonalComplement E U = (SubmoduleOrth E U ∧ IsCompl E U) := by rfl
 
-@[simp, grind =] theorem isOrthogonalComplement_iff (E U : Submodule K A) :
+@[grind =] theorem isOrthogonalComplement_iff (E U : Submodule K A) :
     IsOrthogonalComplement E U ↔ SubmoduleOrth E U ∧ IsCompl E U := Iff.rfl
 
 end OrthogonalityDefs
@@ -708,6 +707,7 @@ theorem finrank_eq_one_of_isMinimalIdeal_le_annihilator {K A : Type*} [Field K]
     {I : Submodule K A} (hI : IsMinimalIdeal K I)
     (hann : I ≤ NonAssocAlgebra.annihilator K A) :
     Module.finrank K I = 1 := by
+  rw [isMinimalIdeal_iff] at hI
   have hex : ∃ x ∈ I, x ≠ 0 := by
     by_contra h; push Not at h
     exact hI.1 (le_bot_iff.mp fun y hy ↦ (Submodule.mem_bot K).mpr (h y hy))
@@ -814,6 +814,7 @@ theorem isEvolMinimalIdeallySimpleNonZeroMul_prod {K A₁ A₂ : Type*} [Field K
     (hE₂ : EvolutionAlgebra.IsEvolutionAlgebra K A₂) :
     IsEvolMinimalIdeallySimpleNonZeroMul K (A₁ × A₂) := by
   intro I hI
+  rw [isMinimalIdeal_iff] at hI
   let I₁ : Submodule K A₁ :=
     { carrier := {x | (x, 0) ∈ I}
       add_mem' := fun hx hy ↦ by
@@ -900,7 +901,8 @@ theorem isEvolMinimalIdeallySimpleNonZeroMul_prod {K A₁ A₂ : Type*} [Field K
       let e := sndProdEquiv K A₁ A₂ hP₂
       have hs : NonAssocAlgebra.IsSimple K (idealToSubalgebra hP₂) :=
         (NonAssocAlgebra.isSimple_congr e).mp hS₂
-      exact ⟨⟨hP₂, hs, hs.1⟩, hP₂, (EvolutionAlgebra.isEvolutionAlgebra_congr e).mp hE₂⟩
+      exact ⟨⟨hP₂, hs, hs.1⟩, (isEvolutionIdeal_def K _).to_iff.mpr ⟨hP₂,
+        (isEvolutionSubalgebra_iff K _).mpr ((EvolutionAlgebra.isEvolutionAlgebra_congr e).mp hE₂)⟩⟩
   · have hle : Submodule.prod (⊤ : Submodule K A₁) (⊥ : Submodule K A₂) ≤ I := by
       rintro ⟨x, y⟩ ⟨_, hy⟩
       rw [SetLike.mem_coe, Submodule.mem_bot K] at hy; subst hy
@@ -917,7 +919,8 @@ theorem isEvolMinimalIdeallySimpleNonZeroMul_prod {K A₁ A₂ : Type*} [Field K
     let e := fstProdEquiv K A₁ A₂ hP₁
     have hs : NonAssocAlgebra.IsSimple K (idealToSubalgebra hP₁) :=
       (NonAssocAlgebra.isSimple_congr e).mp hS₁
-    exact ⟨⟨hP₁, hs, hs.1⟩, hP₁, (EvolutionAlgebra.isEvolutionAlgebra_congr e).mp hE₁⟩
+    exact ⟨⟨hP₁, hs, hs.1⟩, (isEvolutionIdeal_def K _).to_iff.mpr ⟨hP₁,
+      (isEvolutionSubalgebra_iff K _).mpr ((EvolutionAlgebra.isEvolutionAlgebra_congr e).mp hE₁)⟩⟩
 
 /-- An extension evolution ideal that is a minimal ideal with nonzero multiplication is a simple
 ideal. -/
@@ -927,8 +930,11 @@ theorem isSimpleIdeal_of_isExtEvolutionIdeal {K A : Type*} [Field K] [NonUnitalN
     (hmul : NonAssocAlgebra.IsNonZeroMul (idealToSubalgebra hext.toIsTwoSidedIdealSubmodule)) :
     IsSimpleIdeal K A I := by
   have hid := hext.toIsTwoSidedIdealSubmodule
-  obtain ⟨T, hTI, hIspan, B, b, hb, hbval, hTB⟩ :=
-    (satisfiesSubsetLinearExt_iff_satisfiesIdealExt hid).mpr hext
+  rw [isExtEvolutionIdeal_def] at hext
+  have hsl := (satisfiesSubsetLinearExt_iff_satisfiesIdealExt hid).mpr hext
+  rw [satisfiesSubsetLinearExt_def] at hsl
+  obtain ⟨T, hTI, hIspan, hT⟩ := hsl
+  rw [extendsToNaturalBasis_def] at hT; obtain ⟨B, b, hb, hbval, hTB⟩ := hT
   refine ⟨hid, hmul, fun J hJ ↦ ?_⟩
   let J' : Submodule K A := J.map (idealToSubalgebra hid).toSubmodule.subtype
   have hJ'_le : J' ≤ I := by rintro x ⟨⟨y, hy⟩, _, rfl⟩; exact hy
@@ -962,14 +968,14 @@ theorem isSimpleIdeal_of_isExtEvolutionIdeal {K A : Type*} [Field K] [NonUnitalN
   · have hJ'ne : J' ≠ ⊥ := fun hbot ↦ hJbot <| eq_bot_iff.mpr fun ⟨y, hy⟩ hyJ ↦ by
       have hy0 : y = 0 := (Submodule.mem_bot K).mp (hbot ▸ ⟨⟨y, hy⟩, hyJ, rfl⟩)
       exact (Submodule.mem_bot K).mpr (Subtype.ext hy0)
-    have hJ'eq := hmin.2.2 J' hJ'_id hJ'ne hJ'_le
+    have hJ'eq := (isMinimalIdeal_iff K I).mp hmin |>.2.2 J' hJ'_id hJ'ne hJ'_le
     refine Or.inr (eq_top_iff.mpr fun ⟨y, hy⟩ _ ↦ ?_)
     have hyJ' : y ∈ J' := hJ'eq.symm ▸ hy
     obtain ⟨⟨z, hz⟩, hzJ, hzy⟩ := hyJ'
     have hyz : (⟨y, hy⟩ : idealToSubalgebra hid) = ⟨z, hz⟩ := Subtype.ext hzy.symm
     exact hyz ▸ hzJ
 
-/-- Erratum witness for Remark L1050 (`main.tex` lines 1050–1052): on the `1`-dimensional
+/-- Discrepancy witness for Remark 78 (`main.tex` lines 1050–1052): on the `1`-dimensional
 zero-product evolution algebra `A = OfMatrix (0 : Matrix (Fin 1) (Fin 1) K)`, `⊤` is a minimal
 extension evolution ideal with orthogonal complement `⊥`, yet `⊤` is not simple because its
 product is identically zero. -/
@@ -983,6 +989,7 @@ theorem isSimpleIdeal_of_isExtEvolutionIdeal_zero_witness (K : Type*) [Field K] 
   let e₀ : A := EvolutionAlgebra.stdBasis (0 : Matrix (Fin 1) (Fin 1) K) 0
   have he₀_ne : e₀ ≠ 0 := (EvolutionAlgebra.stdBasis (0 : Matrix (Fin 1) (Fin 1) K)).ne_zero 0
   have hmin : IsMinimalIdeal K (⊤ : Submodule K A) := by
+    rw [isMinimalIdeal_iff]
     refine ⟨fun hbot ↦ he₀_ne ?_, NonAssocAlgebra.isTwoSidedIdealSubmodule_top K, ?_⟩
     · exact (Submodule.mem_bot K).mp (hbot ▸ Submodule.mem_top)
     · intro J _ hJne _
@@ -1055,7 +1062,7 @@ theorem isSimple_idealToSubalgebra_of_isMinimalIdeal_of_twoSidedOrth {K A : Type
   · have hJ'ne : J' ≠ ⊥ := fun hbot ↦ hJbot <| eq_bot_iff.mpr fun ⟨y, hy⟩ hyJ ↦ by
       have hy0 : y = 0 := (Submodule.mem_bot K).mp (hbot ▸ ⟨⟨y, hy⟩, hyJ, rfl⟩)
       exact (Submodule.mem_bot K).mpr (Subtype.ext hy0)
-    have hJ'eq : J' = I := hmin.2.2 J' hJ'_id hJ'ne hJ'_le
+    have hJ'eq : J' = I := (isMinimalIdeal_iff K I).mp hmin |>.2.2 J' hJ'_id hJ'ne hJ'_le
     refine Or.inr (eq_top_iff.mpr fun ⟨y, hy⟩ _ ↦ ?_)
     have hyJ' : y ∈ J' := hJ'eq.symm ▸ hy
     obtain ⟨⟨z, hz⟩, hzJ, hzy⟩ := hyJ'
@@ -1066,11 +1073,12 @@ two-sided orthogonal complement `E` (`E ⊥ I`, `I ⊥ E`, `IsCompl I E`) is a s
 theorem isSimpleIdeal_of_isMinimalIdeal_of_twoSidedOrth {K A : Type*} [CommSemiring K]
     [NonUnitalNonAssocSemiring A] [Module K A] {I E : Submodule K A}
     (hmin : IsMinimalIdeal K I)
-    (hmul : NonAssocAlgebra.IsNonZeroMul (idealToSubalgebra hmin.2.1))
+    (hmul : NonAssocAlgebra.IsNonZeroMul (idealToSubalgebra ((isMinimalIdeal_iff K I).mp hmin).2.1))
     (horthE : SubmoduleOrth E I) (horthI : SubmoduleOrth I E) (hcompl : IsCompl I E) :
     IsSimpleIdeal K A I :=
-  ⟨hmin.2.1, isSimple_idealToSubalgebra_of_isMinimalIdeal_of_twoSidedOrth
-    hmin hmin.2.1 hmul horthE horthI hcompl⟩
+  let hid := ((isMinimalIdeal_iff K I).mp hmin).2.1
+  ⟨hid, isSimple_idealToSubalgebra_of_isMinimalIdeal_of_twoSidedOrth
+    hmin hid hmul horthE horthI hcompl⟩
 
 /-- Matrix for the 4D evolution algebra with 2D minimal evolution ideal `span {e₀ + e₁, e₂ + e₃}`
 that is not simple (`span {e₀ + e₁ + e₂ + e₃}` is a proper nonzero ideal of `I`). -/
@@ -1086,7 +1094,7 @@ def ex1056Matrix (K : Type*) [Field K] : Matrix (Fin 4) (Fin 4) K :=
       if i = 0 then (if j = 2 ∨ j = 3 then -1 else 0)
       else if i = 1 then (if j = 0 ∨ j = 1 then -1 else 0)
       else if i = 2 then (if j = 0 ∨ j = 1 then 1 else 0)
-      else (if j = 2 ∨ j = 3 then 1 else 0) := rfl
+      else (if j = 2 ∨ j = 3 then 1 else 0) := by rfl
 
 /-- The 2D ideal `span {e₀ + e₁, e₂ + e₃}` inside `EvolutionAlgebra.OfMatrix (ex1056Matrix K)`. -/
 noncomputable def ex1056Ideal (K : Type*) [Field K] :
@@ -1185,6 +1193,7 @@ theorem isMinimalEvolutionIdeal_ex1056Ideal (K : Type*) [Field K] :
     · simpa using h0
     · simpa using h2
   have hmin : IsMinimalIdeal K (ex1056Ideal K) := by
+    rw [isMinimalIdeal_iff]
     refine ⟨fun hbot ↦ ?_, hid, fun J hJ hJne hJI ↦ le_antisymm hJI ?_⟩
     · have hu0 : u = 0 := (Submodule.mem_bot K).mp (hbot ▸ hu_mem)
       have h0 := congrFun hu0 0
@@ -1225,6 +1234,7 @@ theorem isMinimalEvolutionIdeal_ex1056Ideal (K : Type*) [Field K] :
           exact ⟨huJ, hvJ⟩
       exact Submodule.span_le.mpr (by rintro y (rfl | rfl); exacts [huv_in_J.1, huv_in_J.2])
   have hev : IsEvolutionIdeal K (ex1056Ideal K) := by
+    rw [isEvolutionIdeal_def]
     refine ⟨hid, ?_⟩
     let buv : Fin 2 → idealToSubalgebra hid := ![⟨u, hu_mem⟩, ⟨v, hv_mem⟩]
     have hli : LinearIndependent K buv :=
@@ -1240,6 +1250,7 @@ theorem isMinimalEvolutionIdeal_ex1056Ideal (K : Type*) [Field K] :
         Subtype.ext rfl]
       exact Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span ⟨0, rfl⟩))
         (Submodule.smul_mem _ _ (Submodule.subset_span ⟨1, rfl⟩))
+    rw [isEvolutionSubalgebra_iff]
     refine EvolutionAlgebra.IsEvolutionAlgebra.of_basis (Module.Basis.mk hli hsp)
       fun i j hij ↦ Subtype.ext ?_
     rw [Module.Basis.mk_apply, Module.Basis.mk_apply]
@@ -1351,9 +1362,9 @@ theorem simpleEvolHasIdemp_def (m : ℕ) (K : Type*) [Field K] :
     SimpleEvolHasIdemp m K =
       (∀ ω : Matrix (Fin m) (Fin m) K,
         NonAssocAlgebra.IsSimple K (EvolutionAlgebra.OfMatrix ω) →
-        ∃ e : EvolutionAlgebra.OfMatrix ω, NonAssocAlgebra.IsNonzeroIdempotent e) := rfl
+        ∃ e : EvolutionAlgebra.OfMatrix ω, NonAssocAlgebra.IsNonzeroIdempotent e) := by rfl
 
-@[simp, grind =] theorem simpleEvolHasIdemp_iff (m : ℕ) (K : Type*) [Field K] :
+@[grind =] theorem simpleEvolHasIdemp_iff (m : ℕ) (K : Type*) [Field K] :
     SimpleEvolHasIdemp m K ↔
       ∀ ω : Matrix (Fin m) (Fin m) K,
         NonAssocAlgebra.IsSimple K (EvolutionAlgebra.OfMatrix ω) →
@@ -1419,8 +1430,10 @@ theorem hasMinIdGenByIdemp_of_simpleEvolHasIdemp {K A : Type*} [Field K]
     [FiniteDimensional K A] (hA : IsEvolMinimalIdeallySimpleNonZeroMul K A)
     (hhas : ∀ m : ℕ, 0 < m → m ≤ Module.finrank K A → SimpleEvolHasIdemp m K) :
     HasMinIdGenByIdemp K A := by
+  rw [hasMinIdGenByIdemp_iff]
   intro I hI
-  obtain ⟨⟨hid, hS, hmul⟩, hid', hev⟩ := hA I hI
+  obtain ⟨⟨hid, hS, hmul⟩, hevI⟩ := hA I hI
+  have hev := (isEvolutionSubalgebra_iff K _).mp hevI.isEvolutionSubalgebra
   let eI : ↥I ≃ₗ[K] ↥(idealToSubalgebra hid) :=
     { toFun := fun x ↦ ⟨x.1, x.2⟩
       invFun := fun x ↦ ⟨x.1, x.2⟩
@@ -1463,7 +1476,8 @@ theorem hasMinIdGenByIdemp_of_isFSEANI {K A : Type*} [Field K] [NonUnitalNonAsso
       have h := isNonTrivialZeroAxis_of_isSimple hS
         (EvolutionAlgebra.stdBasis ω) (EvolutionAlgebra.isNaturalBasis_stdBasis ω)
       rwa [EvolutionAlgebra.structureMatrix_stdBasis] at h
-    exact (isNnidempMatrix_iff_exists_isNonzeroIdempotent ω).mp (hfseani m hm hle ω hnt)
+    exact (isNnidempMatrix_iff_exists_isNonzeroIdempotent ω).mp
+      ((isFSEANI_iff m K).mp (hfseani m hm hle) ω hnt)
 
 theorem hasMinIdGenByIdemp_of_isRealClosed {R A : Type*} [Field R] [IsRealClosed R]
     [NonUnitalNonAssocRing A] [Module R A] [IsScalarTower R A A] [SMulCommClass R A A]

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benoit Cloitre, "A study of a family of
-   self-referential sequences", arXiv:2506.18103 (v1), https://arxiv.org/abs/2506.18103.
+   self-referential sequences", arXiv:2506.18103 (v2), https://arxiv.org/abs/2506.18103.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2506_18103.Defs
 # Linear Recurrences and Ultimate Periodicity for $S(x, 0, z)$ ($z \ge 2$)
 
 Formalizes Section 4 (`sec:recurrence`, Theorem 4.1 `thm:recurrence`) of Benoit Cloitre,
-*A study of a family of self-referential sequences* (`arXiv:2506.18103v1`), establishing:
+*A study of a family of self-referential sequences* (`arXiv:2506.18103v2`), establishing:
 1. Modular invariance $a(j) \equiv x \pmod z$ for all $j \ge 1$,
 2. Ultimate hit characterization $k \in \mathcal{A}_{k-1} \iff k \equiv x \pmod z$,
 3. Ultimate periodicity of increments $\Delta a(k)$ with period $z$,

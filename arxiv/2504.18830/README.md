@@ -1,12 +1,14 @@
 # A Dictionary of Closed-Form Kernel Mean Embeddings
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of François-Xavier Briol, Alexandra Gessner, Toni Karvonen, and Maren Mahsereci, *A Dictionary of Closed-Form Kernel Mean Embeddings* (`arXiv:2504.18830v1`, April 2025).
 
 ## Scope
 
 This formalization covers every mathematical definition, kernel-measure closed-form identity, compositional construction rule, and Stein kernel identity in Sections 1–4 of `arXiv:2504.18830v1` (Section 5 introduces the authors' companion Python library `kernel_embedding_dictionary` and contains no mathematical theorems). All theorems are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-Four typographical/formula discrepancies in `arXiv:2504.18830v1` (Section 3.3 Equation `(34)`, Section 3.6 Equation `(48)`, Section 4.1 Equation `(57)`, and Section 4.1 Equations `(59)`–`(60)`) are documented with formal counterexamples and repaired statements in [Formalization Notes](#formalization-notes).
+Four formula discrepancies in `arXiv:2504.18830v1` (Section 3.3 Equation `(34)`, Section 3.6 Equation `(48)`, Section 4.1 Equation `(57)`, and Section 4.1 Equations `(59)`–`(60)`) are documented with formal counterexamples and repaired statements in [Formalization Notes](#formalization-notes), together with the explicit Fubini/Tonelli absolute-summability hypotheses for infinite power series kernels (Equations `(41)`–`(44)`) and minor subscript typos.
 
 ## Source & Attribution
 
@@ -20,7 +22,6 @@ Four typographical/formula discrepancies in `arXiv:2504.18830v1` (Section 3.3 Eq
 
 ## Module Overview
 
-- [`Papers/arxiv_2504_18830.lean`](Papers/arxiv_2504_18830/): Root umbrella module exporting the entire formalization under `namespace Papers.arxiv_2504_18830`.
 - [`Papers/arxiv_2504_18830/Defs.lean`](Papers/arxiv_2504_18830/Defs.lean): Core definitions of the kernel mean embedding $K_P(x) = \int_\Omega K(x, y)\,\mathrm{d}P(y)$ (`kernelMeanEmbedding`) and double integral $K_{PQ} = \int_\Omega \int_\Omega K(x, y)\,\mathrm{d}P(y)\,\mathrm{d}Q(x)$ (`kernelDoubleIntegral`), uniform hyperrectangle measure (`uniformBoxMeasure`), RKHS inner-product bridges, and Section 2 Bayesian quadrature, worst-case integration error (WCE), and maximum mean discrepancy (MMD) identities (Equations `(1)`–`(8)`).
 - [`Papers/arxiv_2504_18830/GaussianKernel.lean`](Papers/arxiv_2504_18830/GaussianKernel.lean): Section 3.1 multivariate Gaussian kernel (`gaussianKernel`, `gaussianKernelCoord`) and closed-form mean embeddings and double integrals against uniform hyperrectangle measures and multivariate Gaussian measures, including diagonal and isotropic specializations (Equations `(10)`–`(15)`).
 - [`Papers/arxiv_2504_18830/MaternUniformKernel.lean`](Papers/arxiv_2504_18830/MaternUniformKernel.lean): Section 3.2 general Matérn kernel (`maternKernel`), half-integer specialization $K^{n+1/2}$ (`maternHalfIntKernel`), explicit formulas for $\nu \in \{1/2, 3/2, 5/2, 7/2\}$, and closed-form 1D uniform mean embeddings and double integrals (Equations `(16)`–`(28)`).
@@ -33,7 +34,7 @@ Four typographical/formula discrepancies in `arXiv:2504.18830v1` (Section 3.3 Eq
 
 ## Formalization Notes
 
-This document records mathematical discrepancies identified in *A Dictionary of Closed-Form Kernel Mean Embeddings* (`arXiv:2504.18830v1`, `main.tex`) during formalization in Lean 4, together with formal counterexamples and repaired statements.
+This document records mathematical discrepancies and explicit regularity hypotheses identified in *A Dictionary of Closed-Form Kernel Mean Embeddings* (`arXiv:2504.18830v1`, `main.tex`) during formalization in Lean 4, together with formal counterexamples, repaired statements, and witnesses.
 
 ### 1. Section 3.3, Equation `(34)` (`eq:Kpp_wendland0_uniform`, `main.tex:421-429`): Third-Branch Inequality for $K_{PP}^0$
 
@@ -70,3 +71,13 @@ This document records mathematical discrepancies identified in *A Dictionary of 
 - **Discrepancy**: When $P = \varphi_\# Q$ with $\varphi : \Omega_Q \to \Omega$, the change-of-variables formula gives $\int_\Omega g(y)\,\mathrm{d}(\varphi_\# Q)(y) = \int_{\Omega_Q} g(\varphi(u))\,\mathrm{d}Q(u)$, so integrating $K(\varphi(x), \varphi(y))$ against $P = \varphi_\# Q$ composes $\varphi$ twice ($\int_{\Omega_Q} K(\varphi(x), \varphi(\varphi(u)))\,\mathrm{d}Q(u)$), whereas invariance holds when either (a) $K^{\varphi^{-1}}(x, y) = K(\varphi^{-1}(x), \varphi^{-1}(y))$ is integrated against $P = \varphi_\# Q$, yielding $K^{\varphi^{-1}}_P(x) = K_Q(\varphi^{-1}(x))$ and $K^{\varphi^{-1}}_{PP} = K_{QQ}$, or (b) $K^\varphi(x, y) = K(\varphi(x), \varphi(y))$ is integrated against $P$ where $Q = \varphi_\# P$, yielding $K^\varphi_P(x) = K_Q(\varphi(x))$.
 - **Counterexample (`CompositionalEmbeddings.lean`)**: `Papers.arxiv_2504_18830.pushforward_kernelMeanEmbedding_paper_counterexample` proves that for $Q = \mathrm{Unif}[0, 1]$, $\varphi(t) = 2t$, $P = \varphi_\# Q$, and $K(x, y) = xy$, we have $K^\varphi_P(1) = 4 \neq 1 = K_Q(\varphi(1))$.
 - **Repaired statements (`CompositionalEmbeddings.lean`)**: `Papers.arxiv_2504_18830.pushforward_kernelMeanEmbedding_pullback`, `pushforward_kernelDoubleIntegral_pullback`, and `pushforward_kernelMeanEmbedding_forward` formalize both valid directions.
+
+### 5. Section 3.5, Equations `(41)`–`(44)` (`eq:Kp_powerseries_uniform`–`eq:Kpp_powerseries_gaussian`, `main.tex:501-513`): Fubini/Tonelli Summability Guards for Power Series Kernels
+
+- **Compiled source statement**: `main.tex:500-514` integrates the infinite multi-index power series $K(x, y) = \sum_{\alpha \in \mathbb{N}_0^d} c_\alpha x^\alpha y^\alpha$ term-by-term against uniform hyperrectangle measures and centered diagonal Gaussian measures without stating explicit convergence assumptions.
+- **Formalization note**: To justify exchanging the infinite sum and Bochner integral via Fubini/Tonelli (`MeasureTheory.integral_tsum_of_summable_integral_norm`) without totalization artifacts, `powerSeriesKernel_mean_uniform`, `powerSeriesKernel_double_uniform`, `powerSeriesKernel_mean_gaussian_diag`, and `powerSeriesKernel_double_gaussian_diag` (`FBMAndPowerSeriesKernel.lean`) make the corresponding absolute-summability hypotheses `hsum` explicit. `Papers.arxiv_2504_18830.powerSeriesKernel_infinite_witness` verifies that all four `hsum` conditions hold simultaneously for a nontrivial infinite power series.
+
+### 6. Minor Typographical Index Corrections (`main.tex:172`, `main.tex:265`)
+
+- **Empirical measure weights (`main.tex:172`, `Defs.lean`)**: The empirical measure is printed as $Q_n \coloneqq \sum_{i=1}^n w_n \delta_{x_i}$ (subscript typo $w_n$ for $w_i$); `Papers.arxiv_2504_18830.mmdSq_empirical_measure_eq_wceSq` uses the indexed weights `w j`.
+- **Gaussian kernel uniform double integral (`main.tex:265`, Equation `(12)`, `GaussianKernel.lean`)**: The printed formula writes $\mathrm{erf}(r_i / (\ell \sqrt{2}))$ without the coordinate subscript $i$ on $\ell$; `Papers.arxiv_2504_18830.gaussianKernel_double_uniform` uses the coordinate length-scale $\ell_i$.

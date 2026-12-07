@@ -12,9 +12,11 @@ module
 -/
 
 public import Papers.arxiv_2511_05418.Decomposition
+public import Mathlib.Data.EReal.Basic
 public import Mathlib.Order.Filter.Extr
 
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Data.EReal.Operations
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
@@ -25,26 +27,25 @@ import Mathlib.Tactic.Ring
 /-!
 # Consensus ADMM with Bounds (CADMMB), Proposition 1, and Performance Guarantee
 
-Formalizes Section 2.4 of Santosuosso et al. (`arXiv:2511.05418`):
+Formalizes Section 2.4 of Santosuosso et al. (`arXiv:2511.05418v1`):
 
-1. Consensus ADMM Steps I–III (`\eqref{eq:ADMM_stepIa}`–`\eqref{eq:ADMM_stepIII}`, Eqs. `(26)`–
-   `(29)`) and preservation of pointwise dual balance along ADMM trajectories.
+1. Consensus ADMM Steps I–III (Eqs. `(26)`–`(29)`, `bare_jrnl_new_sample4.tex:431–462`) and
+   preservation of pointwise dual balance along ADMM trajectories.
 2. Initial LP-relaxation lower bound `J^{LB,0} \le J^\star`, forebay-fixed initial upper-bound
-   restriction (`J^\star \le J^{UB,0}` with `b^{br} = 1` and `\eqref{eq:q_br_safety2}`
-   automatically satisfied), and fixed-binary LP quasi-projection upper bounds
-   (`J^\star \le J(\boldsymbol{z}^{prj})` from fixed `(b^{br}, b^{oc})`, including binaries
-   extracted from ADMM Step I).
-3. Dual lower bound `D(\boldsymbol{\lambda}) = D^B(\boldsymbol{\lambda}) + \sum_{n,\omega}
-   P_\omega D^H_{n,\omega}(\boldsymbol{\lambda}_{n,\omega})` (Eqs. `(33)`–`(35)`), including:
+   restriction (`J^\star \le J^{UB,0}` with `b^{br} = 1` and Eq. `(9)` automatically satisfied),
+   and fixed-binary LP quasi-projection upper bounds (`J^\star \le J(\boldsymbol{z}^{prj})` from
+   fixed `(b^{br}, b^{oc})`, including binaries extracted from ADMM Step I).
+3. Extended-real dual lower bound `D(\boldsymbol{\lambda}) = D^B(\boldsymbol{\lambda}) +
+   \sum_{n,\omega} P_\omega D^H_{n,\omega}(\boldsymbol{\lambda}_{n,\omega}) : EReal`
+   (Eqs. `(33)`–`(35)`, `bare_jrnl_new_sample4.tex:484–496`), including:
    - the repaired Proposition 1 (`dualLowerBound_le_centralizedOptVal`) under pointwise dual
-     balance (as maintained by ADMM);
+     balance (as maintained by ADMM), without artificial boundedness-below guards;
    - the single-plant, single-scenario specialization where the paper's global-sum conditions
-     `\eqref{eq:prop_assumption1}`–`\eqref{eq:prop_assumption3}` (Eqs. `(30)`–`(32)`) suffice;
+     (Eqs. `(30)`–`(32)`) suffice;
    - an explicit well-posed counterexample (`exists_counterexample_paper_prop1`) showing that the
-     global weighted-sum conditions `\eqref{eq:prop_assumption1}`–`\eqref{eq:prop_assumption3}`
-     (Eqs. `(30)`–`(32)`) alone do not imply `D(\boldsymbol{\lambda}) \le J^\star` when
-     `|N| \cdot |\Omega| \ge 2`.
-4. The CADMMB termination gap `\eqref{eq:CADMMB_termination_criterion}` (Eq. `(39)`) and
+     global weighted-sum conditions (Eqs. `(30)`–`(32)`) alone do not imply
+     `D(\boldsymbol{\lambda}) \le J^\star` when `|N| \cdot |\Omega| \ge 2`.
+4. The CADMMB termination gap (Eq. `(39)`, `bare_jrnl_new_sample4.tex:530–533`) and
    `\epsilon^{gap}`-suboptimality guarantee.
 
 ## Main declarations
@@ -64,23 +65,26 @@ Formalizes Section 2.4 of Santosuosso et al. (`arXiv:2511.05418`):
   `CascadeVPP.bddBelow_dualBalancingObj`, `CascadeVPP.dualLowerBound_le_centralizedOptVal`,
   `CascadeVPP.dualLowerBound_le_centralizedOptVal_of_admm`,
   `CascadeVPP.dualLowerBound_le_centralizedOptVal_one_plant_one_scenario`,
-  `exists_counterexample_paper_prop1`.
-- `cadmmbGap`, `cadmmb_suboptimality_guarantee`, `cadmmb_profit_suboptimality_guarantee`.
+  `CascadeVPP.dualLowerBound_toReal_le_centralizedOptVal`, `exists_counterexample_paper_prop1`.
+- `cadmmbGap`, `cadmmb_suboptimality_guarantee`, `cadmmb_profit_suboptimality_guarantee`,
+  `cadmmb_suboptimality_guarantee_ereal`, `cadmmb_profit_suboptimality_guarantee_ereal`.
 
 ## Source correspondence
 
-- `bare_jrnl_new_sample4.tex` (`\eqref{eq:ADMM_stepIa}`–
-  `\eqref{eq:CADMMB_termination_criterion}`, Eqs. `(26)`–`(39)`, and Proposition 1).
+- `bare_jrnl_new_sample4.tex:427–543` (Eqs. `(26)`–`(39)`, and Proposition 1).
 
 ## Formalization Notes
 
-- Proposition 1 (`\label{proposition}`, `\eqref{eq:prop_assumption1}`–`\eqref{eq:prop_assumption3}`,
-  Eqs. `(30)`–`(32)`):
+- Proposition 1 (Eqs. `(30)`–`(32)`, `bare_jrnl_new_sample4.tex:475–527`):
   disproved in `exists_counterexample_paper_prop1` under global weighted-sum conditions alone;
   repaired in `CascadeVPP.dualLowerBound_le_centralizedOptVal` under pointwise dual balance.
+- `dualBalancingSubVal`, `dualHydroSubVal`, and `dualLowerBound` take values in `EReal` because
+  `IsHydroSubFeasible` faithfully imposes no box bounds on the upstream inflow copies
+  `(qTrTildeUp, qBrTildeUp)`, so local dual subproblems can be unbounded below (`⊥ : EReal`) for
+  `N ≥ 2`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_05418
 
@@ -94,7 +98,7 @@ variable {N T Ω : ℕ} {sOc : Fin N → ℕ} (M : CascadeVPP N T Ω sOc)
 
 /-- Zero balancing placeholder used solely to extract the first `5|T|` components of
 `localCopyVec` (since `blockMaskMatrix` zeros out the final `|T|` balancing components). -/
-def zeroBalancingVar : BalancingVar N T Ω where
+@[expose] def zeroBalancingVar : BalancingVar N T Ω where
   e := 0
   deltaUp := 0
   deltaDown := 0
@@ -116,7 +120,8 @@ lemma admmHydroSubObj_def (lam : DualMultiplier N T Ω) (ρ : ℝ)
       let vLocal := localCopyVec (zeroBalancingVar (N := N) (T := T) (Ω := Ω)) n zH ω
       let vGlobal := globalCouplingVec zG n ω
       ((blockMaskMatrix T).mulVec (dualVec lam n ω)) ⬝ᵥ vLocal +
-        (ρ / 2) * ∑ p : Fin 6 × Fin T, ((blockMaskMatrix T).mulVec (vLocal - vGlobal) p) ^ 2 := rfl
+        (ρ / 2) * ∑ p : Fin 6 × Fin T,
+          ((blockMaskMatrix T).mulVec (vLocal - vGlobal) p) ^ 2 := by rfl
 
 /-- Objective of the global power balancing ADMM subproblem. -/
 noncomputable def admmBalancingSubObj (lam : DualMultiplier N T Ω) (ρ : ℝ)
@@ -132,7 +137,7 @@ lemma admmBalancingSubObj_def (lam : DualMultiplier N T Ω) (ρ : ℝ)
       M.objective zB.e zB.deltaUp zB.deltaDown +
         ∑ n : Fin N, ∑ ω : Fin Ω,
           ((∑ t : Fin T, lam.barP n ω t * zB.pHBar n ω t) +
-            (ρ / 2) * ∑ t : Fin T, (zB.pHBar n ω t - zG.pH n ω t) ^ 2) := rfl
+            (ρ / 2) * ∑ t : Fin T, (zB.pHBar n ω t - zG.pH n ω t) ^ 2) := by rfl
 
 /-- ADMM Step I: local primal updates minimize the augmented subproblem objectives over
 `\Gamma_{n,\omega}` and `\Xi`, respectively. -/
@@ -152,7 +157,7 @@ lemma isAdmmStepI_def [NeZero T] (ρ : ℝ) (lamk : DualMultiplier N T Ω)
       IsMinOn (M.admmBalancingSubObj lamk ρ zGk) {zB | M.IsBalancingFeasible zB} zBNext ∧
       (∀ n ω, M.IsHydroSubFeasible n ω (zHNext n ω) ∧
         IsMinOn (admmHydroSubObj lamk ρ zGk n ω)
-          {zH | M.IsHydroSubFeasible n ω zH} (zHNext n ω)) := Iff.rfl
+          {zH | M.IsHydroSubFeasible n ω zH} (zHNext n ω)) := by rfl
 
 /-- ADMM Step II: global primal averaging update. At the downstream boundary `n = N - 1`, there is
 no downstream plant `n + 1`, so the global outflow equals `(zHNext n ω).qTrBar` and
@@ -182,7 +187,7 @@ lemma admmStepII_def (zBNext : BalancingVar N T Ω)
           if h : n.val + 1 < N then
             ((zHNext n ω).qBrBar t + (zHNext ⟨n.val + 1, h⟩ ω).qBrTildeUp t) / 2
           else (zHNext n ω).qBrBar t
-        pH := fun n ω t ↦ (zBNext.pHBar n ω t + (zHNext n ω).pHTilde t) / 2 } := rfl
+        pH := fun n ω t ↦ (zBNext.pHBar n ω t + (zHNext n ω).pHTilde t) / 2 } := by rfl
 
 /-- ADMM Step III: dual variable ascent update. -/
 def admmStepIII (lamk : DualMultiplier N T Ω) (ρ : ℝ) (zBNext : BalancingVar N T Ω)
@@ -226,7 +231,7 @@ lemma admmStepIII_def (lamk : DualMultiplier N T Ω) (ρ : ℝ) (zBNext : Balanc
         barTr := fun n ω t ↦ lamk.barTr n ω t + ρ * ((zHNext n ω).qTrBar t - zGNext.qTr n ω t)
         barBr := fun n ω t ↦ lamk.barBr n ω t + ρ * ((zHNext n ω).qBrBar t - zGNext.qBr n ω t)
         tildeP := fun n ω t ↦ lamk.tildeP n ω t + ρ * ((zHNext n ω).pHTilde t - zGNext.pH n ω t)
-        barP := fun n ω t ↦ lamk.barP n ω t + ρ * (zBNext.pHBar n ω t - zGNext.pH n ω t) } :=
+        barP := fun n ω t ↦ lamk.barP n ω t + ρ * (zBNext.pHBar n ω t - zGNext.pH n ω t) } := by
   rfl
 
 /-- A trajectory of consensus ADMM iterates `(zB_k, zH_k, zG_k, lam_k)` with positive penalty
@@ -288,8 +293,7 @@ lemma satisfiesPaperDualSumCondition_def [NeZero N] (lam : DualMultiplier N T Ω
       (∀ t : Fin T,
         ∑ n : Fin N, ∑ ω : Fin Ω,
           M.prob ω * (lam.barBr n ω t +
-            if h : n.val + 1 < N then lam.tildeBrUp ⟨n.val + 1, h⟩ ω t else 0) = 0) :=
-  Iff.rfl
+            if h : n.val + 1 < N then lam.tildeBrUp ⟨n.val + 1, h⟩ ω t else 0) = 0) := by rfl
 
 /-- Pointwise per-`(n, ω)` dual-balance condition (the true invariant maintained by consensus
 ADMM Steps II–III): dual multipliers on every consensus pair sum to zero individually, and
@@ -451,7 +455,7 @@ lemma isFixedBinaryLPFeasible_def [NeZero T]
     (bOcFix : ∀ n, Fin Ω → Fin T → Fin (sOc n) → ℝ)
     (z : CentralizedVar N T Ω sOc) :
     M.IsFixedBinaryLPFeasible bBrFix bOcFix z ↔
-      M.IsCentralizedLPRelaxFeasible z ∧ z.bBr = bBrFix ∧ z.bOc = bOcFix := Iff.rfl
+      M.IsCentralizedLPRelaxFeasible z ∧ z.bBr = bBrFix ∧ z.bOc = bOcFix := by rfl
 
 /-- Any schedule feasible for the fixed-binary LP with binary `(bBrFix, bOcFix)` is feasible
 for the full centralized MILP. -/
@@ -462,7 +466,9 @@ theorem IsFixedBinaryLPFeasible.isCentralizedFeasible [NeZero T] {M : CascadeVPP
     (hbBr : ∀ n ω t, Optimization.IsBinary (bBrFix n ω t))
     (hbOc : ∀ n ω t i, Optimization.IsBinary (bOcFix n ω t i)) :
     M.IsCentralizedFeasible z := by
+  rw [isFixedBinaryLPFeasible_def, isCentralizedLPRelaxFeasible_def] at hz
   rcases hz with ⟨⟨h1, h2, h3, h4, h5, h6, h7, _, h9, h10⟩, hzBr, hzOc⟩
+  rw [isCentralizedFeasible_def]
   refine ⟨h1, h2, h3, h4, h5, h6, h7, fun n ω t ↦ ?_, h9, h10⟩
   refine ⟨?_, fun i ↦ ?_⟩
   · rw [hzBr]; exact hbBr n ω t
@@ -481,7 +487,7 @@ lemma fixedBinaryLPOptVal_def [NeZero T]
     M.fixedBinaryLPOptVal bBrFix bOcFix =
       sInf {val : ℝ | ∃ z : CentralizedVar N T Ω sOc,
         M.IsFixedBinaryLPFeasible bBrFix bOcFix z ∧
-          val = M.objective z.e z.deltaUp z.deltaDown} := rfl
+          val = M.objective z.e z.deltaUp z.deltaDown} := by rfl
 
 /-- The optimal objective of any nonempty fixed-binary LP (with binary fixed variables) bounds
 `J^\star` from above: `J^\star \le J^{fixedLP}`. -/
@@ -512,8 +518,9 @@ theorem quasiProjection_ge_centralizedOptVal [NeZero T]
     (hbOc : ∀ n ω t i, Optimization.IsBinary (bOcFix n ω t i))
     {zPrj : CentralizedVar N T Ω sOc}
     (hzPrj : M.IsFixedBinaryLPFeasible bBrFix bOcFix zPrj) :
-    M.centralizedOptVal ≤ M.objective zPrj.e zPrj.deltaUp zPrj.deltaDown :=
-  csInf_le hBdd ⟨zPrj, hzPrj.isCentralizedFeasible hbBr hbOc, rfl⟩
+    M.centralizedOptVal ≤ M.objective zPrj.e zPrj.deltaUp zPrj.deltaDown := by
+  rw [centralizedOptVal_def]
+  exact csInf_le hBdd ⟨zPrj, hzPrj.isCentralizedFeasible hbBr hbOc, rfl⟩
 
 /-- Quasi-projection upper bound along an ADMM iterate: fixing the binary variables to those of
 the local hydropower subproblem solutions `zH` (`\boldsymbol{z}^{prj,k}` feasible in the
@@ -526,8 +533,9 @@ theorem quasiProjection_admm_ge_centralizedOptVal [NeZero T]
     {zPrj : CentralizedVar N T Ω sOc}
     (hzPrj : M.IsFixedBinaryLPFeasible
       (fun n ω t ↦ (zH n ω).bBr t) (fun n ω t ↦ (zH n ω).bOc t) zPrj) :
-    M.centralizedOptVal ≤ M.objective zPrj.e zPrj.deltaUp zPrj.deltaDown :=
-  M.quasiProjection_ge_centralizedOptVal hBdd
+    M.centralizedOptVal ≤ M.objective zPrj.e zPrj.deltaUp zPrj.deltaDown := by
+  simp only [isHydroSubFeasible_def, satisfiesLocalHydroPlant_def] at hzH
+  exact M.quasiProjection_ge_centralizedOptVal hBdd
     (fun n ω t ↦ ((hzH n ω).2.2.2 t).2.2.2.2.2.1)
     (fun n ω t i ↦ ((hzH n ω).2.2.2 t).2.2.2.2.2.2 i) hzPrj
 
@@ -579,7 +587,7 @@ lemma isInitialUpperRestrictedFeasible_def [NeZero T]
       (∀ n ω t, z.zFbl n ω t = ∑ i : Fin (sOc n), M.zFblSegMax n i * z.bOc n ω t i) ∧
       (∀ ω t, M.SatisfiesPowerBalance (fun n ↦ z.pH n ω t) (z.e ω t)
         (z.deltaUp ω t) (z.deltaDown ω t) ω t) ∧
-      (∀ t, M.SatisfiesBiddingCurveMonotonicity (fun ω ↦ z.e ω t) t) := Iff.rfl
+      (∀ t, M.SatisfiesBiddingCurveMonotonicity (fun ω ↦ z.e ω t) t) := by rfl
 
 /-- Every schedule satisfying the forebay-fixed initial restriction (`z^{fbl} =
 \sum_i \overline{Z}^{fbl}_{n,i} b^{oc}_i`, `b^{br} = 1`, binary `b^{oc} = bOcFix`)
@@ -592,8 +600,10 @@ theorem IsInitialUpperRestrictedFeasible.isCentralizedFeasible [NeZero T]
     (hbOc : ∀ n ω t i, Optimization.IsBinary (bOcFix n ω t i)) :
     M.IsCentralizedFeasible z := by
   rcases hz with ⟨hDyn, hRamp, hOc, hBrBox, hTr, hMc, hP, hBrOne, hOcFix, hZMax, hBal, hMon⟩
+  rw [isCentralizedFeasible_def]
   refine ⟨hDyn, hRamp, hOc, fun n ω t ↦ ?_, hTr, hMc, hP, fun n ω t ↦ ?_, hBal, hMon⟩
-  · refine ⟨(hBrBox n ω t).1, (hBrBox n ω t).2, ?_⟩
+  · rw [satisfiesBarrageSafety_def]
+    refine ⟨(hBrBox n ω t).1, (hBrBox n ω t).2, ?_⟩
     rw [hZMax n ω t, sub_self, zero_div, sub_zero, hBrOne n ω t]
   · refine ⟨?_, fun i ↦ ?_⟩
     · rw [hBrOne n ω t]; exact Optimization.isBinary_one
@@ -610,7 +620,7 @@ lemma initialUpperRestrictedOptVal_def [NeZero T]
     M.initialUpperRestrictedOptVal bOcFix =
       sInf {val : ℝ | ∃ z : CentralizedVar N T Ω sOc,
         M.IsInitialUpperRestrictedFeasible bOcFix z ∧
-          val = M.objective z.e z.deltaUp z.deltaDown} := rfl
+          val = M.objective z.e z.deltaUp z.deltaDown} := by rfl
 
 /-- Initial upper bound: `J^\star \le J^{UB,0}` for the forebay-fixed / `b^{br} = 1`
 LP restriction whenever it is nonempty and the centralized objective is bounded below. -/
@@ -646,52 +656,56 @@ def dualBalancingObj (lam : DualMultiplier N T Ω) (zB : BalancingVar N T Ω) : 
 lemma dualBalancingObj_def (lam : DualMultiplier N T Ω) (zB : BalancingVar N T Ω) :
     M.dualBalancingObj lam zB =
       M.objective zB.e zB.deltaUp zB.deltaDown +
-        ∑ n : Fin N, ∑ ω : Fin Ω, ∑ t : Fin T, M.prob ω * lam.barP n ω t * zB.pHBar n ω t := rfl
+        ∑ n : Fin N, ∑ ω : Fin Ω, ∑ t : Fin T,
+          M.prob ω * lam.barP n ω t * zB.pHBar n ω t := by rfl
 
-/-- Balancing dual subproblem value `D^B(\boldsymbol{\lambda})`. -/
-noncomputable def dualBalancingSubVal (lam : DualMultiplier N T Ω) : ℝ :=
-  sInf {val : ℝ | ∃ zB : BalancingVar N T Ω,
-    M.IsBalancingFeasible zB ∧ val = M.dualBalancingObj lam zB}
+/-- Balancing dual subproblem value `D^B(\boldsymbol{\lambda})` in `EReal`
+(Eq. `(33)`, `bare_jrnl_new_sample4.tex:484–486`). -/
+noncomputable def dualBalancingSubVal (lam : DualMultiplier N T Ω) : EReal :=
+  sInf {v : EReal | ∃ zB : BalancingVar N T Ω,
+    M.IsBalancingFeasible zB ∧ v = (M.dualBalancingObj lam zB : EReal)}
 
 lemma dualBalancingSubVal_def (lam : DualMultiplier N T Ω) :
     M.dualBalancingSubVal lam =
-      sInf {val : ℝ | ∃ zB : BalancingVar N T Ω,
-        M.IsBalancingFeasible zB ∧ val = M.dualBalancingObj lam zB} := rfl
+      sInf {v : EReal | ∃ zB : BalancingVar N T Ω,
+        M.IsBalancingFeasible zB ∧ v = (M.dualBalancingObj lam zB : EReal)} := by rfl
 
 /-- Objective inside the local hydropower dual subproblem
 `D^H_{n,\omega}(\boldsymbol{\lambda}_{n,\omega})`. -/
 noncomputable def dualHydroSubObj (lam : DualMultiplier N T Ω) (n : Fin N) (ω : Fin Ω)
     (zH : HydroSubVar T (sOc n)) : ℝ :=
   ((blockMaskMatrix T).mulVec (dualVec lam n ω)) ⬝ᵥ
-    localCopyVec (zeroBalancingVar (N := N) (T := T) (Ω := Ω)) n zH ω
+    localCopyVec (@zeroBalancingVar N T Ω) n zH ω
 
 lemma dualHydroSubObj_def (lam : DualMultiplier N T Ω) (n : Fin N) (ω : Fin Ω)
     (zH : HydroSubVar T (sOc n)) :
     dualHydroSubObj lam n ω zH =
       ((blockMaskMatrix T).mulVec (dualVec lam n ω)) ⬝ᵥ
-        localCopyVec (zeroBalancingVar (N := N) (T := T) (Ω := Ω)) n zH ω := rfl
+        localCopyVec (@zeroBalancingVar N T Ω) n zH ω := by rfl
 
-/-- Local hydropower dual subproblem value `D^H_{n,\omega}(\boldsymbol{\lambda}_{n,\omega})`. -/
+/-- Local hydropower dual subproblem value `D^H_{n,\omega}(\boldsymbol{\lambda}_{n,\omega})`
+in `EReal` (Eq. `(34)`, `bare_jrnl_new_sample4.tex:488–492`). -/
 noncomputable def dualHydroSubVal [NeZero T] (lam : DualMultiplier N T Ω) (n : Fin N)
-    (ω : Fin Ω) : ℝ :=
-  sInf {val : ℝ | ∃ zH : HydroSubVar T (sOc n),
-    M.IsHydroSubFeasible n ω zH ∧ val = dualHydroSubObj lam n ω zH}
+    (ω : Fin Ω) : EReal :=
+  sInf {v : EReal | ∃ zH : HydroSubVar T (sOc n),
+    M.IsHydroSubFeasible n ω zH ∧ v = (dualHydroSubObj lam n ω zH : EReal)}
 
 lemma dualHydroSubVal_def [NeZero T] (lam : DualMultiplier N T Ω) (n : Fin N) (ω : Fin Ω) :
     M.dualHydroSubVal lam n ω =
-      sInf {val : ℝ | ∃ zH : HydroSubVar T (sOc n),
-        M.IsHydroSubFeasible n ω zH ∧ val = dualHydroSubObj lam n ω zH} := rfl
+      sInf {v : EReal | ∃ zH : HydroSubVar T (sOc n),
+        M.IsHydroSubFeasible n ω zH ∧ v = (dualHydroSubObj lam n ω zH : EReal)} := by rfl
 
 /-- Total dual lower bound `D(\boldsymbol{\lambda}) = D^B(\boldsymbol{\lambda}) +
-\sum_{n,\omega} P_\omega D^H_{n,\omega}(\boldsymbol{\lambda}_{n,\omega})`. -/
-noncomputable def dualLowerBound [NeZero T] (lam : DualMultiplier N T Ω) : ℝ :=
+\sum_{n,\omega} P_\omega D^H_{n,\omega}(\boldsymbol{\lambda}_{n,\omega})` in `EReal`
+(Eq. `(35)`, `bare_jrnl_new_sample4.tex:494–496`). -/
+noncomputable def dualLowerBound [NeZero T] (lam : DualMultiplier N T Ω) : EReal :=
   M.dualBalancingSubVal lam +
-    ∑ n : Fin N, ∑ ω : Fin Ω, M.prob ω * M.dualHydroSubVal lam n ω
+    ∑ n : Fin N, ∑ ω : Fin Ω, (M.prob ω : EReal) * M.dualHydroSubVal lam n ω
 
 lemma dualLowerBound_def [NeZero T] (lam : DualMultiplier N T Ω) :
     M.dualLowerBound lam =
       M.dualBalancingSubVal lam +
-        ∑ n : Fin N, ∑ ω : Fin Ω, M.prob ω * M.dualHydroSubVal lam n ω := rfl
+        ∑ n : Fin N, ∑ ω : Fin Ω, (M.prob ω : EReal) * M.dualHydroSubVal lam n ω := by rfl
 
 /-- Boundedness below of `dualBalancingObj` on `\Xi` under nonnegative probabilities and
 standard dual-pricing inequalities. -/
@@ -707,12 +721,15 @@ theorem bddBelow_dualBalancingObj
       ∑ n : Fin N, ∑ ω : Fin Ω, ∑ t : Fin T,
         -(|M.prob ω * lam.barP n ω t| * |M.pHMax n ω t|), ?_⟩
   rintro val ⟨zB, hzB, rfl⟩
+  rw [isBalancingFeasible_def] at hzB
   rcases hzB with ⟨hP, hBal, _⟩
+  simp only [satisfiesPowerLimits_def] at hP
+  simp only [satisfiesPowerBalance_def] at hBal
   unfold dualBalancingObj
   refine add_le_add ?_ ?_
   · rw [objective_def]
     refine Finset.sum_le_sum fun ω _ ↦ Finset.sum_le_sum fun t _ ↦ ?_
-    have ⟨hEq, hUp0, hDown0⟩ := hBal ω t
+    obtain ⟨hEq, hUp0, hDown0⟩ := hBal ω t
     have hUp : M.piE ω t * zB.deltaUp ω t ≤ M.piEUp ω t * zB.deltaUp ω t :=
       mul_le_mul_of_nonneg_right (hPrices ω t).2 hUp0
     have hDown : M.piEDown ω t * zB.deltaDown ω t ≤ M.piE ω t * zB.deltaDown ω t :=
@@ -830,6 +847,113 @@ private lemma sum_zero_of_last_zero {N : ℕ} [NeZero N] (a : Fin N → ℝ) (q 
       ext; dsimp only; omega
     rw [hEq, hLast, zero_mul]
 
+private lemma ereal_coe_mul_le_of_nonneg {p : ℝ} (hp : 0 ≤ p) {x : EReal} {r : ℝ}
+    (hx : x ≤ (r : EReal)) : (p : EReal) * x ≤ ((p * r : ℝ) : EReal) := by
+  rcases hp.eq_or_lt with rfl | hpPos
+  · simp
+  · induction x with
+    | bot => rw [EReal.coe_mul_bot_of_pos hpPos]; exact bot_le
+    | coe x =>
+      rw [← EReal.coe_mul, EReal.coe_le_coe_iff]; rw [EReal.coe_le_coe_iff] at hx
+      exact mul_le_mul_of_nonneg_left hx hp
+    | top => exact absurd hx (not_le_of_gt (EReal.coe_lt_top r))
+
+private lemma ereal_coe_sum {ι : Type*} (s : Finset ι) (f : ι → ℝ) :
+    ((∑ i ∈ s, f i : ℝ) : EReal) = ∑ i ∈ s, (f i : EReal) :=
+  map_sum Real.toERealAddHom f s
+
+private lemma ereal_coe_mul_ne_bot {p : ℝ} (hp : 0 ≤ p) {x : EReal} (hx : x ≠ ⊥) :
+    (p : EReal) * x ≠ ⊥ := by
+  rw [ne_eq, EReal.mul_eq_bot]
+  rintro (⟨h, _⟩ | ⟨_, h⟩ | ⟨h, _⟩ | ⟨h, _⟩)
+  · exact EReal.coe_ne_bot p h
+  · exact hx h
+  · exact EReal.coe_ne_top p h
+  · exact not_lt_of_ge (EReal.coe_nonneg.mpr hp) h
+
+private lemma ereal_coe_mul_ne_top {p : ℝ} (hp : 0 ≤ p) {x : EReal} (hx : x ≠ ⊤) :
+    (p : EReal) * x ≠ ⊤ := by
+  rw [ne_eq, EReal.mul_eq_top]
+  rintro (⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨_, h⟩)
+  · exact EReal.coe_ne_bot p h
+  · exact not_lt_of_ge (EReal.coe_nonneg.mpr hp) h
+  · exact EReal.coe_ne_top p h
+  · exact hx h
+
+private lemma ereal_sum_ne_bot {ι : Type*} (s : Finset ι) {f : ι → EReal}
+    (hf : ∀ i ∈ s, f i ≠ ⊥) : (∑ i ∈ s, f i) ≠ ⊥ :=
+  Finset.sum_induction f (· ≠ ⊥) (fun _ _ ha hb ↦ EReal.add_ne_bot_iff.mpr ⟨ha, hb⟩)
+    EReal.zero_ne_bot hf
+
+private lemma ereal_sum_ne_top {ι : Type*} (s : Finset ι) {f : ι → EReal}
+    (hf : ∀ i ∈ s, f i ≠ ⊤) : (∑ i ∈ s, f i) ≠ ⊤ :=
+  Finset.sum_induction f (· ≠ ⊤) (fun _ _ ha hb ↦ EReal.add_ne_top ha hb)
+    EReal.zero_ne_top hf
+
+/-- When `\Xi` is nonempty, `D^B(\boldsymbol{\lambda}) < \top`. -/
+theorem dualBalancingSubVal_ne_top_of_nonempty
+    (hFeasB : ∃ zB : BalancingVar N T Ω, M.IsBalancingFeasible zB) (lam : DualMultiplier N T Ω) :
+    M.dualBalancingSubVal lam ≠ ⊤ := by
+  obtain ⟨zB, hzB⟩ := hFeasB
+  exact ne_top_of_le_ne_top (EReal.coe_ne_top _) (sInf_le ⟨zB, hzB, rfl⟩)
+
+/-- When `dualBalancingObj` is bounded below on `\Xi`, `D^B(\boldsymbol{\lambda}) > \bot`. -/
+theorem dualBalancingSubVal_ne_bot_of_bddBelow {lam : DualMultiplier N T Ω}
+    (hBddB : BddBelow {val : ℝ | ∃ zB : BalancingVar N T Ω,
+      M.IsBalancingFeasible zB ∧ val = M.dualBalancingObj lam zB}) :
+    M.dualBalancingSubVal lam ≠ ⊥ := by
+  obtain ⟨b, hb⟩ := hBddB
+  exact ne_bot_of_le_ne_bot (EReal.coe_ne_bot b)
+    (le_sInf fun v ⟨zB, hzB, hv⟩ ↦ hv ▸ EReal.coe_le_coe (hb ⟨zB, hzB, rfl⟩))
+
+/-- When `\Gamma_{n,\omega}` is nonempty,
+`D^H_{n,\omega}(\boldsymbol{\lambda}_{n,\omega}) < \top`. -/
+theorem dualHydroSubVal_ne_top_of_nonempty [NeZero T] {n : Fin N} {ω : Fin Ω}
+    (hFeasH : ∃ zH : HydroSubVar T (sOc n), M.IsHydroSubFeasible n ω zH)
+    (lam : DualMultiplier N T Ω) :
+    M.dualHydroSubVal lam n ω ≠ ⊤ := by
+  obtain ⟨zH, hzH⟩ := hFeasH
+  exact ne_top_of_le_ne_top (EReal.coe_ne_top _) (sInf_le ⟨zH, hzH, rfl⟩)
+
+/-- When `dualHydroSubObj` is bounded below on `\Gamma_{n,\omega}`,
+`D^H_{n,\omega}(\boldsymbol{\lambda}_{n,\omega}) > \bot`. -/
+theorem dualHydroSubVal_ne_bot_of_bddBelow [NeZero T] {n : Fin N} {ω : Fin Ω}
+    {lam : DualMultiplier N T Ω}
+    (hBddH : BddBelow {val : ℝ | ∃ zH : HydroSubVar T (sOc n),
+      M.IsHydroSubFeasible n ω zH ∧ val = dualHydroSubObj lam n ω zH}) :
+    M.dualHydroSubVal lam n ω ≠ ⊥ := by
+  obtain ⟨b, hb⟩ := hBddH
+  exact ne_bot_of_le_ne_bot (EReal.coe_ne_bot b)
+    (le_sInf fun v ⟨zH, hzH, hv⟩ ↦ hv ▸ EReal.coe_le_coe (hb ⟨zH, hzH, rfl⟩))
+
+/-- When the centralized MILP is feasible and probabilities are nonnegative,
+`D(\boldsymbol{\lambda}) < \top`. -/
+theorem dualLowerBound_ne_top_of_nonempty [NeZero T]
+    (hProb : ∀ ω, 0 ≤ M.prob ω)
+    (hFeas : ∃ z : CentralizedVar N T Ω sOc, M.IsCentralizedFeasible z)
+    (lam : DualMultiplier N T Ω) : M.dualLowerBound lam ≠ ⊤ := by
+  obtain ⟨z, hz⟩ := hFeas
+  have hd := hz.toDecomposed
+  rw [isDecomposedFeasible_def] at hd
+  rw [dualLowerBound_def]
+  exact EReal.add_ne_top (M.dualBalancingSubVal_ne_top_of_nonempty ⟨_, hd.1⟩ lam)
+    (ereal_sum_ne_top _ fun n _ ↦ ereal_sum_ne_top _ fun ω _ ↦
+      ereal_coe_mul_ne_top (hProb ω) (M.dualHydroSubVal_ne_top_of_nonempty ⟨_, hd.2.1 n ω⟩ lam))
+
+/-- When `dualBalancingObj` and all `dualHydroSubObj` are bounded below and probabilities are
+nonnegative, `D(\boldsymbol{\lambda}) > \bot`. -/
+theorem dualLowerBound_ne_bot_of_bddBelow [NeZero T]
+    (hProb : ∀ ω, 0 ≤ M.prob ω) {lam : DualMultiplier N T Ω}
+    (hBddB : BddBelow {val : ℝ | ∃ zB : BalancingVar N T Ω,
+      M.IsBalancingFeasible zB ∧ val = M.dualBalancingObj lam zB})
+    (hBddH : ∀ n ω, BddBelow {val : ℝ | ∃ zH : HydroSubVar T (sOc n),
+      M.IsHydroSubFeasible n ω zH ∧ val = dualHydroSubObj lam n ω zH}) :
+    M.dualLowerBound lam ≠ ⊥ := by
+  rw [dualLowerBound_def, EReal.add_ne_bot_iff]
+  exact ⟨M.dualBalancingSubVal_ne_bot_of_bddBelow hBddB,
+    ereal_sum_ne_bot _ fun n _ ↦ ereal_sum_ne_bot _ fun ω _ ↦
+      ereal_coe_mul_ne_bot (hProb ω) (M.dualHydroSubVal_ne_bot_of_bddBelow (hBddH n ω))⟩
+
 /-- Telescoping upper bound on `D(\boldsymbol{\lambda})` evaluated at any centralized-feasible
 schedule `z` under nonnegative probabilities and cascade-boundary-zero multipliers. -/
 theorem dualLowerBound_le_objective_add_residual [NeZero N] [NeZero T]
@@ -837,32 +961,31 @@ theorem dualLowerBound_le_objective_add_residual [NeZero N] [NeZero T]
     {lam : DualMultiplier N T Ω}
     (hLast : ∀ ω t, lam.barTr ⟨N - 1, Nat.sub_lt (NeZero.pos N) Nat.one_pos⟩ ω t = 0 ∧
       lam.barBr ⟨N - 1, Nat.sub_lt (NeZero.pos N) Nat.one_pos⟩ ω t = 0)
-    (hBddB : BddBelow {val : ℝ | ∃ zB : BalancingVar N T Ω,
-      M.IsBalancingFeasible zB ∧ val = M.dualBalancingObj lam zB})
-    (hBddH : ∀ n ω, BddBelow {val : ℝ | ∃ zH : HydroSubVar T (sOc n),
-      M.IsHydroSubFeasible n ω zH ∧ val = dualHydroSubObj lam n ω zH})
     {z : CentralizedVar N T Ω sOc} (hz : M.IsCentralizedFeasible z) :
-    M.dualLowerBound lam ≤ M.objective z.e z.deltaUp z.deltaDown +
+    M.dualLowerBound lam ≤ ((M.objective z.e z.deltaUp z.deltaDown +
       ∑ ω : Fin Ω, M.prob ω * ∑ t : Fin T,
         ((∑ n : Fin N, (lam.barP n ω t + lam.tildeP n ω t) * z.pH n ω t) +
          (∑ n : Fin N, if h : n.val + 1 < N then
             (lam.barTr n ω t + lam.tildeTrUp ⟨n.val + 1, h⟩ ω t) * z.qTr n ω t +
             (lam.barBr n ω t + lam.tildeBrUp ⟨n.val + 1, h⟩ ω t) * z.qBr n ω t
-          else 0)) := by
+          else 0)) : ℝ) : EReal) := by
   have hd := hz.toDecomposed
+  rw [isDecomposedFeasible_def] at hd
   set zB := (M.toDecomposed z).1
   set zH := (M.toDecomposed z).2.1
-  have hBLe : M.dualBalancingSubVal lam ≤ M.dualBalancingObj lam zB :=
-    csInf_le hBddB ⟨zB, hd.1, rfl⟩
-  have hHLe : ∀ n ω, M.dualHydroSubVal lam n ω ≤ dualHydroSubObj lam n ω (zH n ω) :=
-    fun n ω ↦ csInf_le (hBddH n ω) ⟨zH n ω, hd.2.1 n ω, rfl⟩
+  have hBLe : M.dualBalancingSubVal lam ≤ (M.dualBalancingObj lam zB : EReal) :=
+    sInf_le ⟨zB, hd.1, rfl⟩
+  have hHLe : ∀ n ω, M.dualHydroSubVal lam n ω ≤ (dualHydroSubObj lam n ω (zH n ω) : EReal) :=
+    fun n ω ↦ sInf_le ⟨zH n ω, hd.2.1 n ω, rfl⟩
   have hObjEq : M.objective zB.e zB.deltaUp zB.deltaDown =
-      M.objective z.e z.deltaUp z.deltaDown := rfl
+      M.objective z.e z.deltaUp z.deltaDown := by
+    dsimp only [zB]
+    rw [toDecomposed_fst_e, toDecomposed_fst_deltaUp, toDecomposed_fst_deltaDown]
   have hSumH :
-      ∑ n : Fin N, ∑ ω : Fin Ω, M.prob ω * M.dualHydroSubVal lam n ω ≤
-        ∑ n : Fin N, ∑ ω : Fin Ω, M.prob ω * dualHydroSubObj lam n ω (zH n ω) :=
+      ∑ n : Fin N, ∑ ω : Fin Ω, (M.prob ω : EReal) * M.dualHydroSubVal lam n ω ≤
+        ∑ n : Fin N, ∑ ω : Fin Ω, ((M.prob ω * dualHydroSubObj lam n ω (zH n ω) : ℝ) : EReal) :=
     Finset.sum_le_sum fun n _ ↦ Finset.sum_le_sum fun ω _ ↦
-      mul_le_mul_of_nonneg_left (hHLe n ω) (hProb ω)
+      ereal_coe_mul_le_of_nonneg (hProb ω) (hHLe n ω)
   have hDualHExpr : ∀ n ω,
       dualHydroSubObj lam n ω (zH n ω) =
         ∑ t : Fin T,
@@ -949,29 +1072,34 @@ theorem dualLowerBound_le_objective_add_residual [NeZero N] [NeZero T]
     ext n
     split_ifs <;> ring
   rw [dualLowerBound_def]
-  linarith
+  calc
+    M.dualBalancingSubVal lam +
+        ∑ n : Fin N, ∑ ω : Fin Ω, (M.prob ω : EReal) * M.dualHydroSubVal lam n ω
+        ≤ (M.dualBalancingObj lam zB : EReal) + ∑ n : Fin N, ∑ ω : Fin Ω,
+            ((M.prob ω * dualHydroSubObj lam n ω (zH n ω) : ℝ) : EReal) :=
+      add_le_add hBLe hSumH
+    _ = ((M.dualBalancingObj lam zB + ∑ n : Fin N, ∑ ω : Fin Ω,
+            M.prob ω * dualHydroSubObj lam n ω (zH n ω) : ℝ) : EReal) := by
+      simp_rw [← ereal_coe_sum, ← EReal.coe_add]
+    _ = _ := by rw [hRHS]
 
 /-- Under pointwise dual balance (the condition preserved by ADMM Steps II–III),
-`D(\boldsymbol{\lambda}) \le J^\star`. -/
+`D(\boldsymbol{\lambda}) \le J^\star` in `EReal`, unconditionally without boundedness-below
+assumptions on the dual subproblems. -/
 theorem dualLowerBound_le_centralizedOptVal [NeZero N] [NeZero T]
     (hProb : ∀ ω, 0 ≤ M.prob ω)
     (hFeas : ∃ z : CentralizedVar N T Ω sOc, M.IsCentralizedFeasible z)
     {lam : DualMultiplier N T Ω}
-    (hBal : IsPointwiseDualBalanced (N := N) lam)
-    (hBddB : BddBelow {val : ℝ | ∃ zB : BalancingVar N T Ω,
-      M.IsBalancingFeasible zB ∧ val = M.dualBalancingObj lam zB})
-    (hBddH : ∀ n ω, BddBelow {val : ℝ | ∃ zH : HydroSubVar T (sOc n),
-      M.IsHydroSubFeasible n ω zH ∧ val = dualHydroSubObj lam n ω zH}) :
-    M.dualLowerBound lam ≤ M.centralizedOptVal := by
+    (hBal : IsPointwiseDualBalanced (N := N) lam) :
+    M.dualLowerBound lam ≤ (M.centralizedOptVal : EReal) := by
   have hLast := hBal.2.1
   have hP := hBal.2.2.1
   have hHyd := hBal.2.2.2
-  rw [centralizedOptVal_def]
-  refine le_csInf ?_ ?_
-  · obtain ⟨z, hz⟩ := hFeas
-    exact ⟨M.objective z.e z.deltaUp z.deltaDown, z, hz, rfl⟩
-  · rintro val ⟨z, hz, rfl⟩
-    have hLe := M.dualLowerBound_le_objective_add_residual hProb hLast hBddB hBddH hz
+  have hLeAll : ∀ val ∈ {val : ℝ | ∃ z : CentralizedVar N T Ω sOc,
+      M.IsCentralizedFeasible z ∧ val = M.objective z.e z.deltaUp z.deltaDown},
+      M.dualLowerBound lam ≤ (val : EReal) := by
+    rintro val ⟨z, hz, rfl⟩
+    have hLe := M.dualLowerBound_le_objective_add_residual hProb hLast hz
     have hZero :
         ∑ ω : Fin Ω, M.prob ω * ∑ t : Fin T,
           ((∑ n : Fin N, (lam.barP n ω t + lam.tildeP n ω t) * z.pH n ω t) +
@@ -996,11 +1124,39 @@ theorem dualLowerBound_le_centralizedOptVal [NeZero N] [NeZero T]
           rw [htr, hbr, zero_mul, zero_mul, add_zero]
         · rfl
       rw [h1, h2, add_zero]
-    linarith
+    simpa [hZero] using hLe
+  cases hD : M.dualLowerBound lam with
+  | bot => exact bot_le
+  | top =>
+    obtain ⟨z, hz⟩ := hFeas
+    have hTop := hLeAll _ ⟨z, hz, rfl⟩
+    rw [hD] at hTop
+    exact absurd hTop (not_le_of_gt (EReal.coe_lt_top _))
+  | coe r =>
+    rw [EReal.coe_le_coe_iff, centralizedOptVal_def]
+    refine le_csInf ?_ ?_
+    · obtain ⟨z, hz⟩ := hFeas
+      exact ⟨M.objective z.e z.deltaUp z.deltaDown, z, hz, rfl⟩
+    · intro val hval
+      have h := hLeAll val hval
+      rw [hD, EReal.coe_le_coe_iff] at h
+      exact h
+
+/-- Real-valued bridge when `D(\boldsymbol{\lambda})` is finite (`≠ ⊥`):
+`(M.dualLowerBound lam).toReal ≤ M.centralizedOptVal`. -/
+theorem dualLowerBound_toReal_le_centralizedOptVal [NeZero N] [NeZero T]
+    (hProb : ∀ ω, 0 ≤ M.prob ω)
+    (hFeas : ∃ z : CentralizedVar N T Ω sOc, M.IsCentralizedFeasible z)
+    {lam : DualMultiplier N T Ω}
+    (hBal : IsPointwiseDualBalanced (N := N) lam)
+    (hNeBot : M.dualLowerBound lam ≠ ⊥) :
+    (M.dualLowerBound lam).toReal ≤ M.centralizedOptVal := by
+  have hLe := M.dualLowerBound_le_centralizedOptVal hProb hFeas hBal
+  simpa using EReal.toReal_le_toReal hLe hNeBot (EReal.coe_ne_top _)
 
 /-- Corollary for ADMM trajectories: if the initial dual multipliers satisfy
-`IsPointwiseDualBalanced`, then every ADMM iterate `lam k` yields a valid lower bound
-`D(\boldsymbol{\lambda}^k) \le J^\star`. -/
+`IsPointwiseDualBalanced`, then every ADMM iterate `lam k` yields a valid extended-real lower
+bound `D(\boldsymbol{\lambda}^k) \le J^\star` unconditionally. -/
 theorem dualLowerBound_le_centralizedOptVal_of_admm [NeZero N] [NeZero T]
     (hProb : ∀ ω, 0 ≤ M.prob ω)
     (hFeas : ∃ z : CentralizedVar N T Ω sOc, M.IsCentralizedFeasible z)
@@ -1008,14 +1164,10 @@ theorem dualLowerBound_le_centralizedOptVal_of_admm [NeZero N] [NeZero T]
     {zH : ℕ → ∀ n : Fin N, Fin Ω → HydroSubVar T (sOc n)}
     {zG : ℕ → GlobalCouplingVar N T Ω} {lam : ℕ → DualMultiplier N T Ω}
     (hTraj : M.IsAdmmTrajectory ρ zB zH zG lam)
-    (hInit : IsPointwiseDualBalanced (N := N) (lam 0)) (k : ℕ)
-    (hBddB : BddBelow {val : ℝ | ∃ zB' : BalancingVar N T Ω,
-      M.IsBalancingFeasible zB' ∧ val = M.dualBalancingObj (lam k) zB'})
-    (hBddH : ∀ n ω, BddBelow {val : ℝ | ∃ zH' : HydroSubVar T (sOc n),
-      M.IsHydroSubFeasible n ω zH' ∧ val = dualHydroSubObj (lam k) n ω zH'}) :
-    M.dualLowerBound (lam k) ≤ M.centralizedOptVal :=
+    (hInit : IsPointwiseDualBalanced (N := N) (lam 0)) (k : ℕ) :
+    M.dualLowerBound (lam k) ≤ (M.centralizedOptVal : EReal) :=
   M.dualLowerBound_le_centralizedOptVal hProb hFeas
-    (CascadeVPP.IsAdmmTrajectory.isPointwiseDualBalanced M hTraj hInit k) hBddB hBddH
+    (CascadeVPP.IsAdmmTrajectory.isPointwiseDualBalanced M hTraj hInit k)
 
 /-- Single-plant, single-scenario specialization (`N = 1`, `\Omega = 1`): when `P_0 > 0`, the
 global probability-weighted sum conditions imply pointwise dual balance and hence
@@ -1025,12 +1177,8 @@ theorem dualLowerBound_le_centralizedOptVal_one_plant_one_scenario {T : ℕ} [Ne
     (hProb0 : 0 < M1.prob 0)
     (hFeas : ∃ z : CentralizedVar 1 T 1 sOc, M1.IsCentralizedFeasible z)
     {lam : DualMultiplier 1 T 1}
-    (hSum : M1.SatisfiesPaperDualSumCondition lam)
-    (hBddB : BddBelow {val : ℝ | ∃ zB : BalancingVar 1 T 1,
-      M1.IsBalancingFeasible zB ∧ val = M1.dualBalancingObj lam zB})
-    (hBddH : ∀ n ω, BddBelow {val : ℝ | ∃ zH : HydroSubVar T (sOc n),
-      M1.IsHydroSubFeasible n ω zH ∧ val = dualHydroSubObj lam n ω zH}) :
-    M1.dualLowerBound lam ≤ M1.centralizedOptVal := by
+    (hSum : M1.SatisfiesPaperDualSumCondition lam) :
+    M1.dualLowerBound lam ≤ (M1.centralizedOptVal : EReal) := by
   have hBal : IsPointwiseDualBalanced (N := 1) lam := by
     rcases hSum with ⟨h0, hLast, hP, _, _⟩
     refine ⟨h0, hLast, ?_, ?_⟩
@@ -1043,7 +1191,7 @@ theorem dualLowerBound_le_centralizedOptVal_one_plant_one_scenario {T : ℕ} [Ne
     · intro k hk
       omega
   exact M1.dualLowerBound_le_centralizedOptVal (fun ω ↦ by fin_cases ω; exact hProb0.le)
-    hFeas hBal hBddB hBddH
+    hFeas hBal
 
 end CascadeVPP
 
@@ -1065,289 +1213,219 @@ private noncomputable def prop1CounterexampleModel : CascadeVPP 1 1 2 (fun _ ↦
   zFblInit := fun _ ↦ 5
   zTlr := fun _ ↦ 0
   qInSeg := fun _ i ↦ if i.val = 0 then 0 else 1000
-  zFblSegMin := fun _ _ ↦ 4
-  zFblSegMax := fun _ _ ↦ 6
-  surfArea := fun _ _ _ ↦ 1
-  dt := 1
-  prob := fun _ ↦ 1 / 2
+  zFblSegMin := fun _ _ ↦ 4; zFblSegMax := fun _ _ ↦ 6
+  surfArea := fun _ _ _ ↦ 1; dt := 1; prob := fun _ ↦ 1 / 2
   qExt := fun _ ω _ ↦ if ω.val = 0 then 500 else 100
-  pWind := fun _ _ ↦ 0
-  pSolar := fun _ _ ↦ 0
-  piE := fun _ _ ↦ 50
-  piEUp := fun _ _ ↦ 60
-  piEDown := fun _ _ ↦ 40
-  tauBr := fun _ ↦ 0
-  tauTr := fun _ ↦ 0
-  qTrInit := fun _ _ ↦ 0
-  qBrPre := fun _ _ _ ↦ 0
-  qTrPre := fun _ _ _ ↦ 0
-  mOc := 2000
-  mBr := 1000
+  pWind := fun _ _ ↦ 0; pSolar := fun _ _ ↦ 0
+  piE := fun _ _ ↦ 50; piEUp := fun _ _ ↦ 60; piEDown := fun _ _ ↦ 40
+  tauBr := fun _ ↦ 0; tauTr := fun _ ↦ 0
+  qTrInit := fun _ _ ↦ 0; qBrPre := fun _ _ _ ↦ 0; qTrPre := fun _ _ _ ↦ 0
+  mOc := 2000; mBr := 1000
 
 private def prop1CounterexampleDual : DualMultiplier 1 1 2 where
-  tildeTrUp := 0
-  tildeBrUp := 0
-  barTr := 0
-  barBr := 0
-  tildeP := fun _ ω _ ↦ if ω.val = 0 then 200 else -200
-  barP := 0
+  tildeTrUp := 0; tildeBrUp := 0; barTr := 0; barBr := 0
+  tildeP := fun _ ω _ ↦ if ω.val = 0 then 200 else -200; barP := 0
 
 private def prop1CounterexampleSchedule : CentralizedVar 1 1 2 (fun _ ↦ 1) where
   e := fun ω _ ↦ if ω.val = 0 then 20 else 4
-  deltaUp := fun _ _ ↦ 0
-  deltaDown := fun _ _ ↦ 0
+  deltaUp := fun _ _ ↦ 0; deltaDown := fun _ _ ↦ 0
   qTr := fun _ ω _ ↦ if ω.val = 0 then 500 else 100
-  qBr := fun _ _ _ ↦ 0
-  zFbl := fun _ _ _ ↦ 5
+  qBr := fun _ _ _ ↦ 0; zFbl := fun _ _ _ ↦ 5
   pH := fun _ ω _ ↦ if ω.val = 0 then 20 else 4
-  bBr := fun _ _ _ ↦ 0
-  bOc := fun _ _ _ _ ↦ 1
+  bBr := fun _ _ _ ↦ 0; bOc := fun _ _ _ _ ↦ 1
 
 private theorem prop1CounterexampleModel_isWellPosed :
     prop1CounterexampleModel.IsWellPosed := by
   refine
-    { gravity_pos := by norm_num [prop1CounterexampleModel]
-      waterDensity_pos := by norm_num [prop1CounterexampleModel]
-      etaTr_pos := fun _ ↦ by norm_num [prop1CounterexampleModel]
-      dt_pos := by norm_num [prop1CounterexampleModel]
-      surfArea_pos := fun _ _ _ ↦ by norm_num [prop1CounterexampleModel]
-      prob_nonneg := fun _ ↦ by norm_num [prop1CounterexampleModel]
-      sum_prob_eq_one := by norm_num [prop1CounterexampleModel, Fin.sum_univ_two]
-      qTrBounds_le := fun _ ↦ by norm_num [prop1CounterexampleModel]
-      hBounds_le := fun _ ↦ by norm_num [prop1CounterexampleModel]
-      pHMax_nonneg := fun _ _ _ ↦ by norm_num [prop1CounterexampleModel]
-      qBrMin_nonneg := fun _ ↦ by norm_num [prop1CounterexampleModel]
-      dqTrMax_nonneg := fun _ ↦ by norm_num [prop1CounterexampleModel]
-      qInSeg_mono := fun _ i ↦ by fin_cases i; norm_num [prop1CounterexampleModel]
-      qInSeg_zero_nonneg := fun _ ↦ by norm_num [prop1CounterexampleModel]
-      zFblSeg_le := fun _ _ ↦ by norm_num [prop1CounterexampleModel]
+    { gravity_pos := ?_, waterDensity_pos := ?_, etaTr_pos := fun _ ↦ ?_, dt_pos := ?_,
+      surfArea_pos := fun _ _ _ ↦ ?_, prob_nonneg := fun _ ↦ ?_, sum_prob_eq_one := ?_,
+      qTrBounds_le := fun _ ↦ ?_, hBounds_le := fun _ ↦ ?_, pHMax_nonneg := fun _ _ _ ↦ ?_,
+      qBrMin_nonneg := fun _ ↦ ?_, dqTrMax_nonneg := fun _ ↦ ?_,
+      qInSeg_mono := fun _ i ↦ by fin_cases i; norm_num [prop1CounterexampleModel],
+      qInSeg_zero_nonneg := fun _ ↦ ?_, zFblSeg_le := fun _ _ ↦ ?_,
       maxZFblMax_pos := fun n ↦ by
         obtain rfl : n = 0 := Fin.eq_zero n
-        have h : prop1CounterexampleModel.maxZFblMax 0 = 6 := by
-          rw [CascadeVPP.maxZFblMax_def]
-          simp [prop1CounterexampleModel]
-        linarith
-      mOc_pos := by norm_num [prop1CounterexampleModel]
-      mBr_nonneg := by norm_num [prop1CounterexampleModel] }
+        rw [CascadeVPP.maxZFblMax_def]; simp [prop1CounterexampleModel],
+      mOc_pos := ?_, mBr_nonneg := ?_ } <;>
+    norm_num [prop1CounterexampleModel, Fin.sum_univ_two]
 
 private lemma prop1Counterexample_powerCoeff :
     prop1CounterexampleModel.powerCoeff 0 = 0.008 := by
-  rw [CascadeVPP.powerCoeff_def]
-  simp [prop1CounterexampleModel]
-  norm_num
+  rw [CascadeVPP.powerCoeff_def]; simp [prop1CounterexampleModel]; norm_num
 
 private lemma prop1CounterexampleSchedule_isCentralizedFeasible :
     prop1CounterexampleModel.IsCentralizedFeasible prop1CounterexampleSchedule := by
-  have hc : prop1CounterexampleModel.powerCoeff 0 = 0.008 := prop1Counterexample_powerCoeff
+  have hc := prop1Counterexample_powerCoeff
   have hMax : prop1CounterexampleModel.maxZFblMax 0 = 6 := by
-    rw [CascadeVPP.maxZFblMax_def]
-    simp [prop1CounterexampleModel]
+    rw [CascadeVPP.maxZFblMax_def]; simp [prop1CounterexampleModel]
+  rw [CascadeVPP.isCentralizedFeasible_def]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro n ω
-    obtain rfl : n = 0 := Fin.eq_zero n
-    fin_cases ω <;>
-      exact ⟨fun t ↦ by
+  · intro n ω; obtain rfl : n = 0 := Fin.eq_zero n
+    rw [CascadeVPP.satisfiesForebayDynamics_def]
+    fin_cases ω <;> exact ⟨fun t ↦ by
         obtain rfl : t = 0 := Fin.eq_zero t
         simp [prop1CounterexampleSchedule, prop1CounterexampleModel, CascadeVPP.inflow_def],
-        by simp [prop1CounterexampleSchedule, prop1CounterexampleModel]⟩
-  · intro n ω
-    obtain rfl : n = 0 := Fin.eq_zero n
-    fin_cases ω <;>
-      exact fun t ↦ by
-        obtain rfl : t = 0 := Fin.eq_zero t
-        simp [prop1CounterexampleSchedule, prop1CounterexampleModel]
-        norm_num
-  · intro n ω t
-    obtain rfl : n = 0 := Fin.eq_zero n
-    obtain rfl : t = 0 := Fin.eq_zero t
-    fin_cases ω <;>
-      refine ⟨fun i ↦ by
+      by simp [prop1CounterexampleSchedule, prop1CounterexampleModel]⟩
+  · intro n ω; obtain rfl : n = 0 := Fin.eq_zero n
+    rw [CascadeVPP.satisfiesRampLimit_def]; intro t; obtain rfl : t = 0 := Fin.eq_zero t
+    fin_cases ω <;> (simp [prop1CounterexampleSchedule, prop1CounterexampleModel]; norm_num)
+  · intro n ω t; obtain rfl : n = 0 := Fin.eq_zero n; obtain rfl : t = 0 := Fin.eq_zero t
+    rw [CascadeVPP.satisfiesOperationalCurve_def]
+    fin_cases ω <;> refine ⟨fun i ↦ by
         obtain rfl : i = 0 := Fin.eq_zero i
         simp [prop1CounterexampleSchedule, prop1CounterexampleModel, CascadeVPP.inflow_def],
-        fun i ↦ by
-          obtain rfl : i = 0 := Fin.eq_zero i
-          simp [prop1CounterexampleSchedule, prop1CounterexampleModel, CascadeVPP.inflow_def]
-          norm_num,
-        by simp [prop1CounterexampleSchedule],
-        by simp [prop1CounterexampleSchedule, prop1CounterexampleModel]; norm_num,
-        by simp [prop1CounterexampleSchedule, prop1CounterexampleModel]; norm_num⟩
-  · intro n ω t
-    obtain rfl : n = 0 := Fin.eq_zero n
-    obtain rfl : t = 0 := Fin.eq_zero t
+      fun i ↦ by
+        obtain rfl : i = 0 := Fin.eq_zero i
+        simp [prop1CounterexampleSchedule, prop1CounterexampleModel, CascadeVPP.inflow_def]
+        norm_num,
+      by simp [prop1CounterexampleSchedule],
+      by simp [prop1CounterexampleSchedule, prop1CounterexampleModel]; norm_num,
+      by simp [prop1CounterexampleSchedule, prop1CounterexampleModel]; norm_num⟩
+  · intro n ω t; obtain rfl : n = 0 := Fin.eq_zero n; obtain rfl : t = 0 := Fin.eq_zero t
     fin_cases ω <;>
       · rw [CascadeVPP.satisfiesBarrageSafety_def]
         simp only [Finset.univ_unique, Fin.default_eq_zero, Fin.isValue, Finset.sum_singleton, hMax]
-        simp [prop1CounterexampleSchedule, prop1CounterexampleModel]
-        norm_num
-  · intro n ω t
-    obtain rfl : n = 0 := Fin.eq_zero n
-    obtain rfl : t = 0 := Fin.eq_zero t
+        simp [prop1CounterexampleSchedule, prop1CounterexampleModel]; norm_num
+  · intro n ω t; obtain rfl : n = 0 := Fin.eq_zero n; obtain rfl : t = 0 := Fin.eq_zero t
     fin_cases ω <;>
       · rw [CascadeVPP.satisfiesTurbineBounds_def]
-        simp [prop1CounterexampleSchedule, prop1CounterexampleModel]
-        norm_num
-  · intro n ω t
-    obtain rfl : n = 0 := Fin.eq_zero n
-    obtain rfl : t = 0 := Fin.eq_zero t
+        simp [prop1CounterexampleSchedule, prop1CounterexampleModel]; norm_num
+  · intro n ω t; obtain rfl : n = 0 := Fin.eq_zero n; obtain rfl : t = 0 := Fin.eq_zero t
     fin_cases ω <;>
       · rw [CascadeVPP.satisfiesMcCormickHydro_def, CascadeVPP.head_def, hc]
-        simp [prop1CounterexampleSchedule, prop1CounterexampleModel]
-        norm_num
-  · intro n ω t
-    obtain rfl : n = 0 := Fin.eq_zero n
-    obtain rfl : t = 0 := Fin.eq_zero t
+        simp [prop1CounterexampleSchedule, prop1CounterexampleModel]; norm_num
+  · intro n ω t; obtain rfl : n = 0 := Fin.eq_zero n; obtain rfl : t = 0 := Fin.eq_zero t
     fin_cases ω <;>
       · rw [CascadeVPP.satisfiesPowerLimits_def]
-        simp [prop1CounterexampleSchedule, prop1CounterexampleModel]
-        norm_num
-  · intro n ω t
-    obtain rfl : n = 0 := Fin.eq_zero n
-    obtain rfl : t = 0 := Fin.eq_zero t
+        simp [prop1CounterexampleSchedule, prop1CounterexampleModel]; norm_num
+  · intro n ω t; obtain rfl : n = 0 := Fin.eq_zero n; obtain rfl : t = 0 := Fin.eq_zero t
     exact ⟨Optimization.isBinary_zero,
       fun i ↦ by obtain rfl : i = 0 := Fin.eq_zero i; exact Optimization.isBinary_one⟩
-  · intro ω t
-    obtain rfl : t = 0 := Fin.eq_zero t
+  · intro ω t; obtain rfl : t = 0 := Fin.eq_zero t
     fin_cases ω <;>
       · rw [CascadeVPP.satisfiesPowerBalance_def]
         simp [prop1CounterexampleSchedule, prop1CounterexampleModel]
-  · intro t ω ω' _
-    obtain rfl : t = 0 := Fin.eq_zero t
-    fin_cases ω <;> fin_cases ω' <;>
-      simp [prop1CounterexampleModel, prop1CounterexampleSchedule]
+  · intro t; obtain rfl : t = 0 := Fin.eq_zero t
+    rw [CascadeVPP.satisfiesBiddingCurveMonotonicity_def]; intro ω ω' _
+    fin_cases ω <;> fin_cases ω' <;> simp [prop1CounterexampleModel, prop1CounterexampleSchedule]
 
 /-- Disproof of the unrefined global-sum bound: there exists a well-posed `CascadeVPP` instance
 with nonempty centralized feasible set and dual multipliers satisfying
-`SatisfiesPaperDualSumCondition` such that `D(\boldsymbol{\lambda}) > J^\star`. -/
+`SatisfiesPaperDualSumCondition` such that `D(\boldsymbol{\lambda})` is finite and strictly
+exceeds `J^\star`. -/
 theorem exists_counterexample_paper_prop1 :
     ∃ (M : CascadeVPP 1 1 2 (fun _ ↦ 1)) (lam : DualMultiplier 1 1 2),
       M.IsWellPosed ∧
       (∃ z : CentralizedVar 1 1 2 (fun _ ↦ 1), M.IsCentralizedFeasible z) ∧
-      M.SatisfiesPaperDualSumCondition lam ∧
-      M.centralizedOptVal < M.dualLowerBound lam := by
-  refine ⟨prop1CounterexampleModel, prop1CounterexampleDual,
-    prop1CounterexampleModel_isWellPosed, ?_, ?_, ?_⟩
-  · exact ⟨prop1CounterexampleSchedule, prop1CounterexampleSchedule_isCentralizedFeasible⟩
+      M.SatisfiesPaperDualSumCondition lam ∧ M.dualLowerBound lam ≠ ⊤ ∧
+      (M.centralizedOptVal : EReal) < M.dualLowerBound lam := by
+  refine ⟨prop1CounterexampleModel, prop1CounterexampleDual, prop1CounterexampleModel_isWellPosed,
+    ⟨prop1CounterexampleSchedule, prop1CounterexampleSchedule_isCentralizedFeasible⟩, ?_, ?_⟩
   · refine ⟨fun ω t ↦ ⟨rfl, rfl⟩, fun ω t ↦ ⟨rfl, rfl⟩, ?_, ?_, ?_⟩
-    · intro t
-      obtain rfl : t = 0 := Fin.eq_zero t
+    · intro t; obtain rfl : t = 0 := Fin.eq_zero t
       simp [prop1CounterexampleModel, prop1CounterexampleDual, Fin.sum_univ_two]
-    · intro t
-      obtain rfl : t = 0 := Fin.eq_zero t
+    · intro t; obtain rfl : t = 0 := Fin.eq_zero t
       simp [prop1CounterexampleModel, prop1CounterexampleDual]
-    · intro t
-      obtain rfl : t = 0 := Fin.eq_zero t
+    · intro t; obtain rfl : t = 0 := Fin.eq_zero t
       simp [prop1CounterexampleModel, prop1CounterexampleDual]
-  · have hc : prop1CounterexampleModel.powerCoeff 0 = 0.008 := prop1Counterexample_powerCoeff
-    have hBddCen : BddBelow {val : ℝ | ∃ z : CentralizedVar 1 1 2 (fun _ ↦ 1),
-        prop1CounterexampleModel.IsCentralizedFeasible z ∧
-        val = prop1CounterexampleModel.objective z.e z.deltaUp z.deltaDown} :=
-      prop1CounterexampleModel.bddBelow_centralizedObj
-        (prop1CounterexampleModel_isWellPosed.prob_nonneg)
-        (fun ω t ↦ by simp [prop1CounterexampleModel]; norm_num)
+  · have hc := prop1Counterexample_powerCoeff
+    have hBddCen := prop1CounterexampleModel.bddBelow_centralizedObj
+      prop1CounterexampleModel_isWellPosed.prob_nonneg
+      (fun ω t ↦ by simp [prop1CounterexampleModel]; norm_num)
     have hFeasSched := prop1CounterexampleSchedule_isCentralizedFeasible
     have hCenLe : prop1CounterexampleModel.centralizedOptVal ≤ -600 := by
       have hObjVal : prop1CounterexampleModel.objective prop1CounterexampleSchedule.e
           prop1CounterexampleSchedule.deltaUp prop1CounterexampleSchedule.deltaDown = -600 := by
         simp [CascadeVPP.objective_def, prop1CounterexampleSchedule, prop1CounterexampleModel,
-          Fin.sum_univ_two]
-        norm_num
-      calc
-        prop1CounterexampleModel.centralizedOptVal
-            ≤ prop1CounterexampleModel.objective prop1CounterexampleSchedule.e
-                prop1CounterexampleSchedule.deltaUp prop1CounterexampleSchedule.deltaDown :=
-          csInf_le hBddCen ⟨prop1CounterexampleSchedule, hFeasSched, rfl⟩
-        _ = -600 := hObjVal
-    have hDBGe : -1250 ≤ prop1CounterexampleModel.dualBalancingSubVal prop1CounterexampleDual := by
-      have hFeasB : ∃ zB : BalancingVar 1 1 2, prop1CounterexampleModel.IsBalancingFeasible zB :=
-        ⟨(prop1CounterexampleModel.toDecomposed prop1CounterexampleSchedule).1,
-          hFeasSched.toDecomposed.1⟩
-      refine le_csInf ?_ ?_
-      · obtain ⟨zB, hzB⟩ := hFeasB
-        exact ⟨prop1CounterexampleModel.dualBalancingObj prop1CounterexampleDual zB, zB, hzB, rfl⟩
-      · rintro val ⟨zB, ⟨hP, hBal, _⟩, rfl⟩
-        simp only [CascadeVPP.dualBalancingObj, prop1CounterexampleDual,
-          Pi.zero_apply, mul_zero, zero_mul, Finset.sum_const_zero, add_zero,
-          CascadeVPP.objective_def]
-        rw [Fin.sum_univ_two]
-        simp only [Finset.univ_unique, Fin.default_eq_zero, Fin.isValue, Finset.sum_singleton]
-        have ⟨hEq0, hUp0, hDn0⟩ := hBal 0 0
-        have ⟨hEq1, hUp1, hDn1⟩ := hBal 1 0
-        simp only [Finset.univ_unique, Fin.default_eq_zero, Fin.isValue, Finset.sum_singleton,
-          prop1CounterexampleModel, add_zero, mul_one] at hEq0 hEq1 ⊢
-        have hp0 := hP 0 0 0
-        have hp1 := hP 0 1 0
-        rw [CascadeVPP.satisfiesPowerLimits_def] at hp0 hp1
-        simp only [prop1CounterexampleModel] at hp0 hp1
-        linarith
+          Fin.sum_univ_two]; norm_num
+      rw [CascadeVPP.centralizedOptVal_def]
+      exact (csInf_le hBddCen ⟨prop1CounterexampleSchedule, hFeasSched, rfl⟩).trans_eq hObjVal
+    have hDBGe : ((-1250 : ℝ) : EReal) ≤
+        prop1CounterexampleModel.dualBalancingSubVal prop1CounterexampleDual := by
+      refine le_sInf fun v ⟨zB, hzB, hv⟩ ↦ ?_
+      rw [CascadeVPP.isBalancingFeasible_def] at hzB
+      rcases hzB with ⟨hP, hBal, _⟩
+      simp only [CascadeVPP.satisfiesPowerBalance_def,
+        CascadeVPP.satisfiesPowerLimits_def] at hBal hP
+      rw [hv, EReal.coe_le_coe_iff]
+      simp only [CascadeVPP.dualBalancingObj, prop1CounterexampleDual, Pi.zero_apply, mul_zero,
+        zero_mul, Finset.sum_const_zero, add_zero, CascadeVPP.objective_def, Fin.sum_univ_two,
+        Finset.univ_unique, Fin.default_eq_zero, Fin.isValue, Finset.sum_singleton]
+      have ⟨hEq0, hUp0, hDn0⟩ := hBal 0 0; have ⟨hEq1, hUp1, hDn1⟩ := hBal 1 0
+      simp only [Finset.univ_unique, Fin.default_eq_zero, Fin.isValue, Finset.sum_singleton,
+        prop1CounterexampleModel, add_zero, mul_one] at hEq0 hEq1 ⊢
+      have hp0 := hP 0 0 0; have hp1 := hP 0 1 0
+      simp only [prop1CounterexampleModel] at hp0 hp1; linarith
     have hHydroEq : ∀ (ω : Fin 2) (zH : HydroSubVar 1 1),
         prop1CounterexampleModel.IsHydroSubFeasible 0 ω zH →
           zH.pHTilde 0 = if ω.val = 0 then 20 else 4 := by
-      intro ω zH ⟨_hHead, hDyn, _, hStep⟩
-      have h0 := hStep 0
-      rcases h0 with ⟨hOc, hBr, hTr, hMc, _, hbBr, _⟩
-      have hzFbl : zH.zFbl 0 = 5 := by
-        have := hDyn.2
-        simpa [prop1CounterexampleModel] using this
+      intro ω zH hzH
+      rw [CascadeVPP.isHydroSubFeasible_def, CascadeVPP.satisfiesLocalHydroPlant_def] at hzH
+      rcases hzH with ⟨_hHead, hDyn, _, hStep⟩
+      rw [CascadeVPP.satisfiesForebayDynamics_def] at hDyn
+      rcases hStep 0 with ⟨hOc, hBr, _, hMc, _, hbBr, _⟩
+      rw [CascadeVPP.satisfiesOperationalCurve_def] at hOc
+      rw [CascadeVPP.satisfiesMcCormickHydro_def] at hMc
+      have hzFbl : zH.zFbl 0 = 5 := by simpa [prop1CounterexampleModel] using hDyn.2
       have hBrZero := prop1CounterexampleModel.qBr_eq_zero_of_lt_zFblMax
         (prop1CounterexampleModel_isWellPosed.maxZFblMax_pos 0) hbBr hBr (by
           rcases hOc with ⟨_, _, hSum, _, hZHi⟩
           have hSumZ : ∑ i : Fin 1, prop1CounterexampleModel.zFblSegMax 0 i * zH.bOc 0 i = 6 := by
-            simp only [Finset.univ_unique, Fin.default_eq_zero, Fin.isValue, Finset.sum_singleton]
             simp only [Finset.univ_unique, Fin.default_eq_zero, Fin.isValue,
-              Finset.sum_singleton] at hSum
+              Finset.sum_singleton] at hSum ⊢
             simp [prop1CounterexampleModel, hSum]
           linarith)
-      have hqBr0 : zH.qBrBar 0 = 0 := hBrZero.2
       have hInflow : prop1CounterexampleModel.localInflow (fun _ ↦ zH.qBrTildeUp)
           (fun _ ↦ zH.qTrTildeUp) 0 ω 0 = if ω.val = 0 then 500 else 100 := by
         simp [CascadeVPP.localInflow_def, prop1CounterexampleModel]
       have hDyn0 := hDyn.1 0
-      dsimp only at hDyn0
-      rw [hInflow, hqBr0, hzFbl] at hDyn0
+      rw [hInflow, hBrZero.2, hzFbl] at hDyn0
       simp only [Fin.val_zero, ↓reduceDIte, prop1CounterexampleModel, zero_add, mul_one,
         div_one] at hDyn0
       have hqTrEq : zH.qTrBar 0 = if ω.val = 0 then 500 else 100 := by linarith
       rcases hMc with ⟨hMc1, _, _, hMc4⟩
-      rw [hzFbl] at hMc1 hMc4
-      have hc' : prop1CounterexampleModel.powerCoeff 0 = 0.008 := hc
-      rw [hc', hqTrEq] at hMc1 hMc4
+      rw [hzFbl, hc, hqTrEq] at hMc1 hMc4
       simp only [prop1CounterexampleModel] at hMc1 hMc4
       fin_cases ω <;> norm_num at hMc1 hMc4 ⊢ <;> linarith
-    have hDH0 : 4000 ≤ prop1CounterexampleModel.dualHydroSubVal prop1CounterexampleDual 0 0 := by
-      have hFeas0 : ∃ zH, prop1CounterexampleModel.IsHydroSubFeasible 0 0 zH :=
-        ⟨(prop1CounterexampleModel.toDecomposed prop1CounterexampleSchedule).2.1 0 0,
-          hFeasSched.toDecomposed.2.1 0 0⟩
-      refine le_csInf ?_ ?_
-      · obtain ⟨zH, hzH⟩ := hFeas0
-        exact ⟨CascadeVPP.dualHydroSubObj (sOc := fun _ ↦ 1) prop1CounterexampleDual 0 0 zH,
-          zH, hzH, rfl⟩
-      · rintro val ⟨zH, hzH, rfl⟩
-        rw [CascadeVPP.dualHydroSubObj_def, blockMaskMatrix_dualVec_dotProduct_local]
-        have hp := hHydroEq 0 zH hzH
-        simp [prop1CounterexampleDual, hp]
-        norm_num
-    have hDH1 : -800 ≤ prop1CounterexampleModel.dualHydroSubVal prop1CounterexampleDual 0 1 := by
-      have hFeas1 : ∃ zH, prop1CounterexampleModel.IsHydroSubFeasible 0 1 zH :=
-        ⟨(prop1CounterexampleModel.toDecomposed prop1CounterexampleSchedule).2.1 0 1,
-          hFeasSched.toDecomposed.2.1 0 1⟩
-      refine le_csInf ?_ ?_
-      · obtain ⟨zH, hzH⟩ := hFeas1
-        exact ⟨CascadeVPP.dualHydroSubObj (sOc := fun _ ↦ 1) prop1CounterexampleDual 0 1 zH,
-          zH, hzH, rfl⟩
-      · rintro val ⟨zH, hzH, rfl⟩
-        rw [CascadeVPP.dualHydroSubObj_def, blockMaskMatrix_dualVec_dotProduct_local]
-        have hp := hHydroEq 1 zH hzH
-        simp [prop1CounterexampleDual, hp]
-        norm_num
-    have hDualGe : 350 ≤ prop1CounterexampleModel.dualLowerBound prop1CounterexampleDual := by
+    have hDH0 : ((4000 : ℝ) : EReal) ≤
+        prop1CounterexampleModel.dualHydroSubVal prop1CounterexampleDual 0 0 := by
+      refine le_sInf fun v ⟨zH, hzH, hv⟩ ↦ ?_
+      rw [hv, EReal.coe_le_coe_iff, CascadeVPP.dualHydroSubObj_def,
+        blockMaskMatrix_dualVec_dotProduct_local]
+      simp [prop1CounterexampleDual, hHydroEq 0 zH hzH]; norm_num
+    have hDH1 : ((-800 : ℝ) : EReal) ≤
+        prop1CounterexampleModel.dualHydroSubVal prop1CounterexampleDual 0 1 := by
+      refine le_sInf fun v ⟨zH, hzH, hv⟩ ↦ ?_
+      rw [hv, EReal.coe_le_coe_iff, CascadeVPP.dualHydroSubObj_def,
+        blockMaskMatrix_dualVec_dotProduct_local]
+      simp [prop1CounterexampleDual, hHydroEq 1 zH hzH]; norm_num
+    have hMulLe : ∀ {p r : ℝ}, 0 < p → ∀ {x : EReal}, (r : EReal) ≤ x →
+        ((p * r : ℝ) : EReal) ≤ (p : EReal) * x := by
+      intro p r hp x hx
+      induction x with
+      | bot => exact absurd hx (not_le_of_gt (EReal.bot_lt_coe r))
+      | coe x =>
+        rw [← EReal.coe_mul, EReal.coe_le_coe_iff]; rw [EReal.coe_le_coe_iff] at hx
+        exact mul_le_mul_of_nonneg_left hx hp.le
+      | top => rw [EReal.coe_mul_top_of_pos hp]; exact le_top
+    have hDualGe : ((350 : ℝ) : EReal) ≤
+        prop1CounterexampleModel.dualLowerBound prop1CounterexampleDual := by
       rw [CascadeVPP.dualLowerBound_def]
       simp only [Finset.univ_unique, Fin.default_eq_zero, Fin.isValue, Finset.sum_singleton,
         Fin.sum_univ_two]
       have hProb0 : prop1CounterexampleModel.prob 0 = 1 / 2 := rfl
       have hProb1 : prop1CounterexampleModel.prob 1 = 1 / 2 := rfl
       rw [hProb0, hProb1]
-      linarith
-    linarith
+      have hSum := add_le_add hDBGe (add_le_add (hMulLe (show (0 : ℝ) < 1 / 2 by norm_num) hDH0)
+        (hMulLe (show (0 : ℝ) < 1 / 2 by norm_num) hDH1))
+      have hNum : ((-1250 : ℝ) : EReal) + (((1 / 2 * 4000 : ℝ) : EReal) +
+          ((1 / 2 * -800 : ℝ) : EReal)) = ((350 : ℝ) : EReal) := by
+        rw [← EReal.coe_add, ← EReal.coe_add, EReal.coe_eq_coe_iff]; norm_num
+      exact hNum ▸ hSum
+    refine ⟨prop1CounterexampleModel.dualLowerBound_ne_top_of_nonempty
+        prop1CounterexampleModel_isWellPosed.prob_nonneg
+        ⟨prop1CounterexampleSchedule, hFeasSched⟩ prop1CounterexampleDual, ?_⟩
+    exact lt_of_lt_of_le (EReal.coe_lt_coe_iff.mpr (by linarith)) hDualGe
 
 end DualLowerBoundAndProposition1
 
@@ -1358,7 +1436,7 @@ noncomputable def cadmmbGap (jLB jUB : ℝ) : ℝ :=
   100 * |jUB - jLB| / |jUB|
 
 lemma cadmmbGap_def (jLB jUB : ℝ) :
-    cadmmbGap jLB jUB = 100 * |jUB - jLB| / |jUB| := rfl
+    cadmmbGap jLB jUB = 100 * |jUB - jLB| / |jUB| := by rfl
 
 /-- CADMMB termination suboptimality guarantee: whenever valid bounds
 `J^{LB} \le J^\star \le J^{UB}` satisfy `J^{UB} \ne 0` and `J^{gap} \le \epsilon^{gap}`, the
@@ -1391,6 +1469,28 @@ theorem cadmmb_profit_suboptimality_guarantee {jLB jStar jUB epsGap : ℝ}
   have hDiv : (jUB - jStar) / |jStar| ≤ (jUB - jStar) / |jUB| :=
     div_le_div_of_nonneg_left (sub_nonneg.mpr hUB) hAbsPos hAbsStar
   exact hDiv.trans (cadmmb_suboptimality_guarantee hLB hUB hNeg.ne hTerm)
+
+/-- Extended-real CADMMB termination suboptimality guarantee for a finite (`≠ ⊥`) extended-real
+lower bound `jLB ≤ (jStar : EReal)`. -/
+theorem cadmmb_suboptimality_guarantee_ereal {jLB : EReal} {jStar jUB epsGap : ℝ}
+    (hLB : jLB ≤ (jStar : EReal)) (hNeBot : jLB ≠ ⊥)
+    (hUB : jStar ≤ jUB) (hNe : jUB ≠ 0)
+    (hTerm : cadmmbGap jLB.toReal jUB ≤ epsGap) :
+    (jUB - jStar) / |jUB| ≤ epsGap / 100 :=
+  cadmmb_suboptimality_guarantee
+    (by simpa using EReal.toReal_le_toReal hLB hNeBot (EReal.coe_ne_top jStar))
+    hUB hNe hTerm
+
+/-- Extended-real positive-profit CADMMB performance guarantee for a finite (`≠ ⊥`) extended-real
+lower bound `jLB ≤ (jStar : EReal)`. -/
+theorem cadmmb_profit_suboptimality_guarantee_ereal {jLB : EReal} {jStar jUB epsGap : ℝ}
+    (hLB : jLB ≤ (jStar : EReal)) (hNeBot : jLB ≠ ⊥)
+    (hUB : jStar ≤ jUB) (hNeg : jUB < 0)
+    (hTerm : cadmmbGap jLB.toReal jUB ≤ epsGap) :
+    (jUB - jStar) / |jStar| ≤ epsGap / 100 :=
+  cadmmb_profit_suboptimality_guarantee
+    (by simpa using EReal.toReal_le_toReal hLB hNeBot (EReal.coe_ne_top jStar))
+    hUB hNeg hTerm
 
 end PerformanceGuarantee
 

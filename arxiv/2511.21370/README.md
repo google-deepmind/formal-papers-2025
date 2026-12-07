@@ -1,5 +1,7 @@
 # Bounds for the Success Probability in the Odds Theorem (`arXiv:2511.21370`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Bounds for the Success Probability in the Odds Theorem* by A. M. Kabaeva, A. V. Logachov, and A. A. Yambartsev, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -25,7 +27,7 @@ This section documents a discrepancy identified while formalizing `stat1_v4.tex`
 
 - **Title**: *Bounds for the Success Probability in the Odds Theorem*
 - **Authors**: A. M. Kabaeva, A. V. Logachov, A. A. Yambartsev
-- **Source**: https://arxiv.org/abs/2511.21370 (`arXiv:2511.21370`, 2025-11-26, `stat1_v4.tex`)
+- **Source**: https://arxiv.org/abs/2511.21370 (`arXiv:2511.21370v1`, 2025-11-26, `stat1_v4.tex`)
 - **Copyright**: Copyright © 2025 A. M. Kabaeva, A. V. Logachov, A. A. Yambartsev.
 - **Source Paper License**: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided without warranties (CC BY 4.0, Section 5).

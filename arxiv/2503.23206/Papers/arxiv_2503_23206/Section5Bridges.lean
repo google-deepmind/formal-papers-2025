@@ -21,7 +21,7 @@ import PaperLib.Computability.Complexity.NotAllEqualSAT.PolyTime
 import PaperLib.Computability.Complexity.PolynomialTime.ArrayMachine
 import PaperLib.Computability.Complexity.PolynomialTime.Basic
 import PaperLib.Computability.Complexity.PolynomialTime.Composition
-import all Papers.arxiv_2503_23206.ComplexityBridge
+import Papers.arxiv_2503_23206.ComplexityBridge
 
 /-!
 # Section 5 PromiseCSP Bridges, FOL Minions, and Retracts (`arXiv:2503.23206v1`)

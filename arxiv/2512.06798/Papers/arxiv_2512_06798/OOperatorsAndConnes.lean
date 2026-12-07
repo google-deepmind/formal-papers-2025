@@ -89,7 +89,7 @@ building on `Papers.arxiv_2512_06798.Basic`.
   nondegenerate $B$ (`homRhizaform_of_skew_connesCocycle`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_06798
 
@@ -123,7 +123,7 @@ theorem isOOperator_iff {H : HomAlgebra R A} {M : HomModule R V}
   ⟨fun h ↦ ⟨h.map_twist, h.o_op⟩, fun ⟨h1, h2⟩ ↦ ⟨h1, h2⟩⟩
 
 /-- View an $\mathcal{O}$-operator as a Hom-module morphism `M → H.toHomModule`. -/
-def IsOOperator.toHomModuleHom {H : HomAlgebra R A} {M : HomModule R V}
+@[expose] def IsOOperator.toHomModuleHom {H : HomAlgebra R A} {M : HomModule R V}
     (B : HomAlgebra.BimoduleAction H M) (T : V →ₗ[R] A) [IsOOperator B T] :
     HomModuleHom M H.toHomModule where
   toLinearMap := T
@@ -152,7 +152,7 @@ namespace HomSplitAlgebra
 
 /-- The split Hom-algebra on `V` induced by an $\mathcal{O}$-operator `T : V →ₗ[R] A` with
 `u ≻ v = l(T(u))(v)` and `u ≺ v = r(u)(T(v))`. -/
-def ofOOperator {H : HomAlgebra R A} {M : HomModule R V}
+@[expose] def ofOOperator {H : HomAlgebra R A} {M : HomModule R V}
     (B : HomAlgebra.BimoduleAction H M) (T : V →ₗ[R] A) : HomSplitAlgebra R V where
   toHomModule := M
   prec :=
@@ -228,7 +228,7 @@ theorem isHomRhizaform_ofOOperator {H : HomAlgebra R A} {M : HomModule R V}
 
 /-- An $\mathcal{O}$-operator `T : V →ₗ[R] A` is a Hom-algebra morphism from the total
 Hom-algebra `(ofOOperator B T).totalHomAlgebra` to `H`. -/
-def oOperatorHom {H : HomAlgebra R A} {M : HomModule R V}
+@[expose] def oOperatorHom {H : HomAlgebra R A} {M : HomModule R V}
     (B : HomAlgebra.BimoduleAction H M) (T : V →ₗ[R] A) [IsOOperator B T] :
     HomAlgebraHom (HomSplitAlgebra.ofOOperator B T).totalHomAlgebra H where
   toLinearMap := T
@@ -284,7 +284,7 @@ private theorem isOOperator_prec_wellDef [IsOOperator B T] {u₁ u₂ : V} (hu :
 
 /-- The induced split Hom-algebra structure on `LinearMap.range T` (`T(V)`) given by
 `T(u) ≻ T(v) = T(u ≻ v)` and `T(u) ≺ T(v) = T(u ≺ v)`, without requiring `T` to be injective. -/
-noncomputable def HomSplitAlgebra.rangeOfOOperator [IsOOperator B T] :
+@[expose] noncomputable def HomSplitAlgebra.rangeOfOOperator [IsOOperator B T] :
     HomSplitAlgebra R (LinearMap.range T) where
   twist := H.twist.restrict (fun _ hx ↦ isOOperator_twist_mem_range B T hx)
   prec :=
@@ -375,7 +375,7 @@ theorem HomSplitAlgebra.rangeOfOOperator_succ_rangeRestrict [IsOOperator B T] (u
 
 /-- The range restriction `T.rangeRestrict` as a split Hom-algebra morphism
 `ofOOperator B T → rangeOfOOperator B T`. -/
-noncomputable def oOperatorRangeHom [IsOOperator B T] :
+@[expose] noncomputable def oOperatorRangeHom [IsOOperator B T] :
     HomSplitHom (HomSplitAlgebra.ofOOperator B T) (HomSplitAlgebra.rangeOfOOperator B T) where
   toLinearMap := T.rangeRestrict
   map_twist' v := Subtype.ext (IsOOperator.map_twist (B := B) (T := T) v)
@@ -436,6 +436,7 @@ end RangeStructure
 
 /-- The split Hom-algebra on `A` induced by a weight-`0` Rota-Baxter operator `T : A →ₗ[R] A`:
 `x ≻ y = T(x) * y` and `x ≺ y = x * T(y)`. -/
+@[expose]
 def HomSplitAlgebra.ofRotaBaxterOp (H : HomAlgebra R A) (T : A →ₗ[R] A) : HomSplitAlgebra R A :=
   HomSplitAlgebra.ofOOperator (HomAlgebra.BimoduleAction.regular H) T
 
@@ -737,7 +738,7 @@ variable {R : Type u} [CommRing R] {A : Type v} [AddCommGroup A] [Module R A]
 /-- A bilinear form `B : A × A → R` is a *Connes cocycle* on a Hom-magma `H = (A, *, α)` if
 `B(a * b, α(c)) + B(b * c, α(a)) + B(c * a, α(b)) = 0` for all `a, b, c` and
 `B(α(x), α(y)) = B(x, y)` for all `x, y`. -/
-def IsConnesCocycle (H : HomMagma R A) (B : LinearMap.BilinForm R A) : Prop :=
+@[expose] def IsConnesCocycle (H : HomMagma R A) (B : LinearMap.BilinForm R A) : Prop :=
   (∀ a b c : A,
     B (H.mul a b) (H.twist c) + B (H.mul b c) (H.twist a) + B (H.mul c a) (H.twist b) = 0) ∧
   (∀ x y : A, B (H.twist x) (H.twist y) = B x y)
@@ -754,7 +755,7 @@ theorem isConnesCocycle_iff (H : HomMagma R A) (B : LinearMap.BilinForm R A) :
 
 /-- Compatibility between a split Hom-algebra `D` and a bilinear form `B` on `H`:
 `B(x ≻ y, z) = B(y, z * x)` and `B(x ≺ y, z) = B(x, y * z)` for all `x, y, z`. -/
-def IsConnesCompatibleSplit (H : HomMagma R A) (B : LinearMap.BilinForm R A)
+@[expose] def IsConnesCompatibleSplit (H : HomMagma R A) (B : LinearMap.BilinForm R A)
     (D : HomSplitAlgebra R A) : Prop :=
   (∀ x y z : A, B (D.succ x y) z = B y (H.mul z x)) ∧
   (∀ x y z : A, B (D.prec x y) z = B x (H.mul y z))
@@ -765,8 +766,9 @@ theorem isConnesCompatibleSplit_iff (H : HomMagma R A) (B : LinearMap.BilinForm 
     (D : HomSplitAlgebra R A) :
     IsConnesCompatibleSplit H B D ↔
       (∀ x y z : A, B (D.succ x y) z = B y (H.mul z x)) ∧
-      (∀ x y z : A, B (D.prec x y) z = B x (H.mul y z)) :=
-  Iff.rfl
+      (∀ x y z : A, B (D.prec x y) z = B x (H.mul y z)) := by
+  cases D
+  exact Iff.rfl
 
 /-- 4-dimensional untwisted Hom-anti-associative `ℚ`-algebra (`e₀ * e₁ = e₃`, `e₁ * e₀ = e₃`,
 `e₁ * e₁ = -2e₂`, `α = id`), carrying both a symmetric nondegenerate Connes cocycle without
@@ -974,7 +976,7 @@ variable {R : Type u} [CommRing R] {A : Type v} [AddCommGroup A] [Module R A]
 
 /-- Split Hom-algebra constructed from a Hom-algebra `H` and a linear equivalence
 `T : A ≃ₗ[R] Module.Dual R A` via `T(x ≻ y)(z) = T(y)(z * x)` and `T(x ≺ y)(z) = T(x)(y * z)`. -/
-def HomSplitAlgebra.ofConnesCocycle (H : HomAlgebra R A) (T : A ≃ₗ[R] Module.Dual R A) :
+@[expose] def HomSplitAlgebra.ofConnesCocycle (H : HomAlgebra R A) (T : A ≃ₗ[R] Module.Dual R A) :
     HomSplitAlgebra R A where
   toHomModule := H.toHomModule
   prec :=

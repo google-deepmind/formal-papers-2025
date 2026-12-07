@@ -16,14 +16,15 @@ public import Papers.arxiv_2509_07806.RidgeAndWitness
 /-!
 # Kernel-Family Instantiations and Proposition 3.1 Counterexample
 
-Section 4 (`\label{numerics}`, lines 454–476) and Subsection 3.1 (lines 328–374,
+Section 4 (lines 454–476) and Subsection 3.1 (lines 328–374,
 Proposition 3.1) of `MainArXive.tex` (`arXiv:2509.07806v1`) under
 standard Lean axioms:
 1. Strict positive definiteness and regularity (`Continuous` / `ContDiff`) of `twoLayeredKernel` for
    the Gaussian (`gaussianRBF`), Matérn-$C^0$ (`maternC0Profile c`), and Matérn-$C^2$
    (`maternC2Profile c`) radial profiles.
-2. Concrete 2L convergence instantiations on `unitCube d` and `rotatedWitnessWeight` for Gaussian
-   ($\gamma \ge 1$) and Matérn-$C^2$ ($\gamma = 1$) kernels.
+2. Concrete 2L convergence instantiations on `unitCube d`, `rotatedWitnessWeight`, and the
+   non-convex compact interior-cone domain `lShapeDomain` for Gaussian ($\gamma \ge 1$) and
+   Matérn-$C^2$ ($\gamma = 1$) kernels.
 3. Standing-assumption-compliant Gaussian counterexample on `unitCube 1` refuting the printed norm
    factor and error inequality of Proposition 3.1 (`exists_counterexample_printed_prop31_bound`).
 -/
@@ -134,9 +135,10 @@ theorem exists_abs_sub_nodalInterpolant_gaussian_unitCube (d : ℕ) [NeZero d] {
           |f y - nodalInterpolant (twoLayeredKernel gaussianRBF S) (fun j ↦ (x j).1)
               (fun j ↦ f (x j)) y.1| ≤ twoLayeredPowerBound C C₂ γ S (unitCube d)
             (isotropicKernel gaussianRBF 1) x y * ‖f‖) := by
+  obtain ⟨R, _, θ, _, hcone⟩ := Metric.exists_hasInteriorConeCondition_Icc_pi d
   have ⟨h₀, hh₀, C₂, hC₂, C, hC, hmain⟩ :=
     exists_abs_sub_nodalInterpolant_twoLayered_le_fillDistance_pow hγ (isCompact_unitCube d)
-      (convex_unitCube d) (nonempty_interior_unitCube d) hS
+      (by simpa only [unitCube_def] using hcone) hS
       ((isStrictlyPosDefKernel_twoLayeredKernel_gaussianRBF hS).comp_injective
         Subtype.val_injective) (((contDiff_twoLayeredKernel_gaussianRBF S).of_le le_top).contDiffOn)
   exact ⟨h₀, hh₀, C₂, hC₂, C, hC,
@@ -159,9 +161,10 @@ theorem exists_abs_sub_nodalInterpolant_maternC2_unitCube (d : ℕ) [NeZero d] {
           |f y - nodalInterpolant (twoLayeredKernel (maternC2Profile c) S) (fun j ↦ (x j).1)
               (fun j ↦ f (x j)) y.1| ≤ twoLayeredPowerBound C C₂ 1 S (unitCube d)
             (maternC2Kernel c) x y * ‖f‖) := by
+  obtain ⟨R, _, θ, _, hcone⟩ := Metric.exists_hasInteriorConeCondition_Icc_pi d
   obtain ⟨h₀, hh₀, C₂, hC₂, C, hC, hmain⟩ :=
     exists_abs_sub_nodalInterpolant_twoLayered_le_fillDistance_pow le_rfl
-      (isCompact_unitCube d) (convex_unitCube d) (nonempty_interior_unitCube d) hS
+      (isCompact_unitCube d) (by simpa only [unitCube_def] using hcone) hS
       ((isStrictlyPosDefKernel_twoLayeredKernel_maternC2 hc hS).comp_injective
         Subtype.val_injective) (contDiff_uncurry_twoLayeredKernel_maternC2 c S).contDiffOn
   refine ⟨h₀, hh₀, C₂, hC₂, C, hC, fun x hx hh ↦ ⟨(hmain x hx hh).1, fun f y ↦ ?_⟩⟩
@@ -206,6 +209,144 @@ theorem rotatedWitness_convergence_gaussian_and_maternC2 {γ : ℕ} (hγ : 1 ≤
   · obtain ⟨h₀, hh₀, C₂, hC₂, C, hC, hM⟩ :=
       exists_abs_sub_nodalInterpolant_maternC2_unitCube 2 hc isUnit_det_rotatedWitnessWeight
     exact ⟨h₀, hh₀, C₂, hC₂, C, hC, fun x hx hh f y ↦ (hM x hx hh).2 f y⟩
+
+/-- Non-convex compact L-shaped domain $([0, 2] \times [0, 1]) \cup ([0, 1] \times [0, 2])$ in
+$\mathbb{R}^2$. -/
+def lShapeDomain : Set (EuclideanSpace ℝ (Fin 2)) :=
+  {x | ∀ i : Fin 2, x i ∈ Set.Icc (0 : ℝ) (![2, 1] i)} ∪
+    {x | ∀ i : Fin 2, x i ∈ Set.Icc (0 : ℝ) (![1, 2] i)}
+
+theorem lShapeDomain_def :
+    lShapeDomain =
+      {x : EuclideanSpace ℝ (Fin 2) | ∀ i : Fin 2, x i ∈ Set.Icc (0 : ℝ) (![2, 1] i)} ∪
+        {x : EuclideanSpace ℝ (Fin 2) | ∀ i : Fin 2, x i ∈ Set.Icc (0 : ℝ) (![1, 2] i)} := by
+  rfl
+
+private lemma isCompact_box0_twoD (b : Fin 2 → ℝ) :
+    IsCompact {x : EuclideanSpace ℝ (Fin 2) | ∀ i : Fin 2, x i ∈ Set.Icc (0 : ℝ) (b i)} := by
+  have hpre : {x : EuclideanSpace ℝ (Fin 2) | ∀ i : Fin 2, x i ∈ Set.Icc (0 : ℝ) (b i)} =
+      (EuclideanSpace.equiv (Fin 2) ℝ) ⁻¹' (Set.univ.pi fun i : Fin 2 ↦ Set.Icc (0 : ℝ) (b i)) := by
+    ext x; simp only [Set.mem_preimage, Set.mem_univ_pi]; rfl
+  rw [hpre]
+  exact (EuclideanSpace.equiv (Fin 2) ℝ).toHomeomorph.isCompact_preimage.mpr
+    (isCompact_univ_pi fun _ ↦ isCompact_Icc)
+
+private lemma convex_box0_twoD (b : Fin 2 → ℝ) :
+    Convex ℝ {x : EuclideanSpace ℝ (Fin 2) | ∀ i : Fin 2, x i ∈ Set.Icc (0 : ℝ) (b i)} := by
+  intro x hx y hy a b' ha hb' hab i
+  exact (convex_Icc (0 : ℝ) (b i)) (hx i) (hy i) ha hb' hab
+
+private lemma nonempty_interior_box0_twoD {b : Fin 2 → ℝ} (hb : ∀ i : Fin 2, 0 < b i) :
+    (interior
+      {x : EuclideanSpace ℝ (Fin 2) | ∀ i : Fin 2, x i ∈ Set.Icc (0 : ℝ) (b i)}).Nonempty := by
+  let U : Set (EuclideanSpace ℝ (Fin 2)) :=
+    (EuclideanSpace.equiv (Fin 2) ℝ) ⁻¹' (Set.univ.pi fun i : Fin 2 ↦ Set.Ioo (0 : ℝ) (b i))
+  have hU_open : IsOpen U :=
+    (isOpen_set_pi Set.finite_univ fun _ _ ↦ isOpen_Ioo).preimage
+      (EuclideanSpace.equiv (Fin 2) ℝ).continuous
+  have hU_sub : U ⊆ {x : EuclideanSpace ℝ (Fin 2) | ∀ i : Fin 2, x i ∈ Set.Icc (0 : ℝ) (b i)} :=
+    fun x hx i ↦ Set.Ioo_subset_Icc_self (hx i (Set.mem_univ i))
+  refine ⟨WithLp.toLp 2 (fun i ↦ b i / 2), interior_maximal hU_sub hU_open ?_⟩
+  intro i _
+  exact ⟨half_pos (hb i), half_lt_self (hb i)⟩
+
+private lemma hasInteriorConeCondition_union {d : ℕ} {R₁ θ₁ R₂ θ₂ : ℝ}
+    {A B : Set (EuclideanSpace ℝ (Fin d))}
+    (hA : Metric.HasInteriorConeCondition R₁ θ₁ A)
+    (hB : Metric.HasInteriorConeCondition R₂ θ₂ B) :
+    Metric.HasInteriorConeCondition (min R₁ R₂) (min θ₁ θ₂) (A ∪ B) := by
+  refine ⟨lt_min hA.1 hB.1, ⟨lt_min hA.2.1.1 hB.2.1.1,
+    min_lt_of_left_lt hA.2.1.2⟩, fun x hx ↦ ?_⟩
+  have hmono : ∀ {R θ R' θ' : ℝ} {ξ : EuclideanSpace ℝ (Fin d)},
+      0 ≤ θ → θ ≤ θ' → θ' ≤ Real.pi / 2 → R ≤ R' →
+      Metric.euclideanCone x ξ θ R ⊆ Metric.euclideanCone x ξ θ' R' := by
+    intro R θ R' θ' ξ hθ0 hθle hθpi hRle y hy
+    refine ⟨hy.1.trans hRle, le_trans ?_ hy.2⟩
+    exact mul_le_mul_of_nonneg_left
+      (Real.cos_le_cos_of_nonneg_of_le_pi hθ0 (hθpi.trans (by linarith [Real.pi_pos])) hθle)
+      (norm_nonneg _)
+  rcases hx with hxA | hxB
+  · obtain ⟨ξ, hξ, hcone⟩ := hA.2.2 x hxA
+    refine ⟨ξ, hξ, (hmono (le_min hA.2.1.1.le hB.2.1.1.le) (min_le_left _ _) hA.2.1.2.le
+      (min_le_left _ _)).trans (hcone.trans Set.subset_union_left)⟩
+  · obtain ⟨ξ, hξ, hcone⟩ := hB.2.2 x hxB
+    refine ⟨ξ, hξ, (hmono (le_min hA.2.1.1.le hB.2.1.1.le) (min_le_right _ _) hB.2.1.2.le
+      (min_le_right _ _)).trans (hcone.trans Set.subset_union_right)⟩
+
+/-- `lShapeDomain` is compact in `EuclideanSpace ℝ (Fin 2)`. -/
+theorem isCompact_lShapeDomain : IsCompact lShapeDomain :=
+  (isCompact_box0_twoD ![2, 1]).union (isCompact_box0_twoD ![1, 2])
+
+/-- `lShapeDomain` is not convex. -/
+theorem not_convex_lShapeDomain : ¬ Convex ℝ lShapeDomain := by
+  intro hconv
+  let p : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![(2 : ℝ), 1]
+  let q : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![(1 : ℝ), 2]
+  have hp : p ∈ lShapeDomain := Or.inl fun i ↦ by fin_cases i <;> simp [p]
+  have hq : q ∈ lShapeDomain := Or.inr fun i ↦ by fin_cases i <;> simp [q]
+  have hmid : ((1 / 2 : ℝ) • p + (1 / 2 : ℝ) • q) ∈ lShapeDomain :=
+    hconv hp hq (by norm_num) (by norm_num) (by norm_num)
+  rcases hmid with h1 | h2
+  · have := (h1 1).2; simp [p, q] at this; norm_num at this
+  · have := (h2 0).2; simp [p, q] at this; norm_num at this
+
+/-- `lShapeDomain` satisfies the interior cone condition. -/
+theorem exists_hasInteriorConeCondition_lShapeDomain :
+    ∃ R > 0, ∃ θ ∈ Set.Ioo 0 (Real.pi / 2), Metric.HasInteriorConeCondition R θ lShapeDomain := by
+  obtain ⟨R₁, _, θ₁, _, hcone1⟩ := (convex_box0_twoD ![2, 1]).exists_hasInteriorConeCondition
+    (isCompact_box0_twoD ![2, 1]).isBounded
+    (nonempty_interior_box0_twoD fun i ↦ by fin_cases i <;> norm_num)
+  obtain ⟨R₂, _, θ₂, _, hcone2⟩ := (convex_box0_twoD ![1, 2]).exists_hasInteriorConeCondition
+    (isCompact_box0_twoD ![1, 2]).isBounded
+    (nonempty_interior_box0_twoD fun i ↦ by fin_cases i <;> norm_num)
+  have hu := hasInteriorConeCondition_union hcone1 hcone2
+  exact ⟨min R₁ R₂, hu.1, min θ₁ θ₂, hu.2.1, hu⟩
+
+/-- Non-convex 2D convergence witness on `lShapeDomain` for any invertible `S` with both
+`gaussianRBF` (`γ ≥ 1`) and `maternC2Profile c` (`0 < c`, `γ = 1`). -/
+theorem lShape_nonConvex_convergence_gaussian_and_maternC2 {γ : ℕ} (hγ : 1 ≤ γ) {c : ℝ}
+    (hc : 0 < c) {S : Matrix (Fin 2) (Fin 2) ℝ} (hS : IsUnit S.det) :
+    IsCompact lShapeDomain ∧ ¬ Convex ℝ lShapeDomain ∧
+    (let hkG := twoLayeredPosSemidef lShapeDomain
+        (isStrictlyPosDefKernel_twoLayeredKernel_gaussianRBF hS)
+    let : RKHS ℝ hkG.KolmogorovSpace lShapeDomain ℝ := hkG.rkhs
+    ∃ h₀ > 0, ∃ C₂ > 0, ∃ C > 0,
+      ∀ {ι : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι] (x : ι → lShapeDomain),
+        Function.Injective x → Metric.fillDistance (Set.range (mappedNodes S x))
+          (mappedDomain S lShapeDomain) ≤ h₀ →
+        ∀ (f : hkG.KolmogorovSpace) (y : lShapeDomain),
+          |f y - nodalInterpolant (twoLayeredKernel gaussianRBF S) (fun j ↦ (x j).1)
+              (fun j ↦ f (x j)) y.1| ≤
+            twoLayeredPowerBound C C₂ γ S lShapeDomain (isotropicKernel gaussianRBF 1) x y *
+              ‖f‖) ∧
+    (let hkM := twoLayeredPosSemidef lShapeDomain
+        (isStrictlyPosDefKernel_twoLayeredKernel_maternC2 hc hS)
+    let : RKHS ℝ hkM.KolmogorovSpace lShapeDomain ℝ := hkM.rkhs
+    ∃ h₀ > 0, ∃ C₂ > 0, ∃ C > 0,
+      ∀ {ι : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι] (x : ι → lShapeDomain),
+        Function.Injective x → Metric.fillDistance (Set.range (mappedNodes S x))
+          (mappedDomain S lShapeDomain) ≤ h₀ →
+        ∀ (f : hkM.KolmogorovSpace) (y : lShapeDomain),
+          |f y - nodalInterpolant (twoLayeredKernel (maternC2Profile c) S) (fun j ↦ (x j).1)
+              (fun j ↦ f (x j)) y.1| ≤
+            twoLayeredPowerBound C C₂ 1 S lShapeDomain (maternC2Kernel c) x y * ‖f‖) := by
+  obtain ⟨R, _, θ, _, hcone⟩ := exists_hasInteriorConeCondition_lShapeDomain
+  refine ⟨isCompact_lShapeDomain, not_convex_lShapeDomain, ?_, ?_⟩
+  · obtain ⟨h₀, hh₀, C₂, hC₂, C, hC, hG⟩ :=
+      exists_abs_sub_nodalInterpolant_twoLayered_le_fillDistance_pow hγ isCompact_lShapeDomain
+        hcone hS ((isStrictlyPosDefKernel_twoLayeredKernel_gaussianRBF hS).comp_injective
+          Subtype.val_injective)
+        (((contDiff_twoLayeredKernel_gaussianRBF S).of_le le_top).contDiffOn)
+    exact ⟨h₀, hh₀, C₂, hC₂, C, hC, fun x hx hh f y ↦ ((hG x hx hh).2 f y).2⟩
+  · obtain ⟨h₀, hh₀, C₂, hC₂, C, hC, hM⟩ :=
+      exists_abs_sub_nodalInterpolant_twoLayered_le_fillDistance_pow le_rfl isCompact_lShapeDomain
+        hcone hS ((isStrictlyPosDefKernel_twoLayeredKernel_maternC2 hc hS).comp_injective
+          Subtype.val_injective) (contDiff_uncurry_twoLayeredKernel_maternC2 c S).contDiffOn
+    refine ⟨h₀, hh₀, C₂, hC₂, C, hC, fun x hx hh f y ↦ ?_⟩
+    have hb := ((hM x hx hh).2 f y).2
+    rw [twoLayeredPowerBound_def, pow_one] at hb ⊢
+    rw [isotropicKernel_maternC2Profile_one] at hb
+    exact hb
 
 end ConcreteInstantiations
 

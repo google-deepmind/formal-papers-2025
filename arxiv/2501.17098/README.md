@@ -1,5 +1,7 @@
 # Automorphism Groups of Measures on the Cantor Space. Part I: Good Measures and Rokhlin Properties
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Michal Doucha, Dominik Kwietniak, Maciej Malicki, and Piotr Niemiec, *Automorphism groups of measures on the Cantor space. Part I: Good measures and Rokhlin properties* (`arXiv:2501.17098v1`, DOI: `10.1090/proc/17680`, *Proceedings of the American Mathematical Society*, 2026).
 
 ## Source & Attribution

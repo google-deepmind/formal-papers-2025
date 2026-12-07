@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Yinchao Yang, Yahao Ding, Zhaohui Yang,
    Chongwen Huang, Zhaoyang Zhang, Dusit Niyato, Mohammad Shikh-Bahaei, "Toward Efficient and
    Privacy-Aware eHealth Systems: An Integrated Sensing, Computing, and Semantic Communication
-   Approach", arXiv:2510.11514 (v1), https://arxiv.org/abs/2510.11514. Original paper copyright
+   Approach", arXiv:2510.11514 (v2), https://arxiv.org/abs/2510.11514. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,11 +24,11 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
-# Performance Indicators and CRB Schur LMI (`arXiv:2510.11514v1`, Section IV & Eq. (35))
+# Performance Indicators and CRB Schur LMI (`arXiv:2510.11514v2`, Section IV & Eq. (35))
 
 This module formalizes Section IV and the CRB Schur-complement reformulation `\eqref{eq35}` of
 Yang et al., *"Toward Efficient and Privacy-Aware eHealth Systems: An Integrated Sensing, Computing,
-and Semantic Communication Approach"* (`arXiv:2510.11514v1`):
+and Semantic Communication Approach"* (`arXiv:2510.11514v2`):
 
 - Semantic communication metrics (`\eqref{eq11}`, `\eqref{eq14}`, `\eqref{eq16}`, `\eqref{eq17}`):
   semantic rate `S_k`, BLEU-based lower bound `ρ_{k,LB}`, worst-case eavesdropper rate `S_{l|k}`,

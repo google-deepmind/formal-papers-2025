@@ -20,7 +20,7 @@ import TauCeti.Analysis.Sobolev.W1p.Extension
 # Affine Functions in `W^{1,2}` and Affine-Translation Invariance
 
 This module formalizes affine-translation invariance in Section 2.2 ("Scaling") of *Borderline
-regularity in singular free boundary problems* (`arXiv:2508.14736v2`, `ASTU4-FINAL.tex`), under
+regularity in singular free boundary problems* (`arXiv:2508.14736v1`, `ASTU4-FINAL.tex`), under
 standard Lean axioms. On any bounded open domain `Ω ⊆ ℝ^{n + 1}`, we represent an affine function
 `ℓ(x) = c₀ + ⟪p, x⟫_ℝ` as an element of `W^{1,2}(Ω)` (`Papers.«arxiv-2508.14736».affineW1p`),
 prove that subtracting `ℓ` preserves global and local energy minimizers up to shifting the
@@ -49,11 +49,11 @@ minimizer characterization (`\label{equation for rescaled function}`).
 ## Source correspondence
 
 Corresponds to Section 2.2, Lemma 2.1 (`\label{equation for rescaled function}`) and
-`\eqref{HongKong}` of `ASTU4-FINAL.tex` (`arXiv:2508.14736v2`).
+`\eqref{HongKong}` of `ASTU4-FINAL.tex` (`arXiv:2508.14736v1`).
 
 ## Formalization notes
 
-* In `ASTU4-FINAL.tex` (`arXiv:2508.14736v2`, Section 2.2, line 246, Lemma 2.1,
+* In `ASTU4-FINAL.tex` (`arXiv:2508.14736v1`, Section 2.2, line 246, Lemma 2.1,
   `\label{equation for rescaled function}`), the rescaled potential is written with `\ell(ax)` as
   `σ_*(x, t) = b^{-2} a^2 σ(x₀ + a x, b t + ℓ(a x))` instead of `\ell(x_0 + ax)`. Because
   `v(x) = (u - ℓ)(x₀ + a x) / b` satisfies `u(x₀ + a x) = b v(x) + ℓ(x₀ + a x)`, the shifted

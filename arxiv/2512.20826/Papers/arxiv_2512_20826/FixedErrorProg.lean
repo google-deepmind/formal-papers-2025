@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simon Foucart, "Optimal Algorithms for
-   Nonlinear Estimation with Convex Models", arXiv:2512.20826 (v3),
+   Nonlinear Estimation with Convex Models", arXiv:2512.20826 (v1),
    https://arxiv.org/abs/2512.20826.
    Original paper copyright (c) 2025 Simon Foucart (retained under CC BY 4.0), licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Convex.StdSimplex
 
 Formalization of Section 3.1 standard-simplex variational identities, finite-dimensional
 linear-projection minimax threshold swap, and fixed-estimator worst-case error convex optimization
-program (`\label{PropGWCEFixed}`, `\eqref{CompGWCEFixed}`) of `arXiv:2512.20826v3` over
+program (Proposition 4, Eq. (8)) of `arXiv:2512.20826v1` over
 Mathlib's canonical `Convexity.StdSimplex`.
 
 ## Main declarations
@@ -40,18 +40,18 @@ Mathlib's canonical `Convexity.StdSimplex`.
   `isLeast_fixedErrorProg`, `sSup_abs_sub_eq_sInf_fixedErrorProg`,
   `iSup_abs_sub_eq_iInf_fixedErrorProg_ereal`, `sSup_abs_sub_eq_sInf_fixedErrorProg_dual`,
   `worstCaseError_supAffineFun_eq_sInf`: fixed sup-affine worst-case error convex program
-  (`\label{PropGWCEFixed}`).
+  (Proposition 4).
 * `fixedErrorProg_nonvacuity_witness`: unconditional non-degenerate joint-hypothesis witness on
   `EuclideanSpace ℝ (Fin 2)`.
 
 ## Source correspondence
 
-Read against `OR_NonlinearQ_v3.tex` (`arXiv:2512.20826v3`):
+Read against `OR_NonlinearQ_v3.tex` (`arXiv:2512.20826v1`):
 
 * Section 3.1 (lines 870--875, 920--924, 1036--1040, standard simplex `\cS^I`):
   `sum_mul_le_iSup_of_stdSimplex`, `exists_stdSimplex_sum_mul_eq_iSup`, `iSup_eq_sSup_stdSimplex`,
   `iInf_le_sum_mul_of_stdSimplex`, `exists_stdSimplex_sum_mul_eq_iInf`, `iInf_eq_sInf_stdSimplex`.
-* Section 3.1 (`\label{PropGWCEFixed}`, `\eqref{CompGWCEFixed}`, lines 878--970):
+* Section 3.1 (Proposition 4, Eq. (8), lines 878--970):
   `forall_mem_add_iInf_le_iff_exists_stdSimplex`, `IsFixedErrorProgFeasible`,
   `isFixedErrorProgFeasible_iff_supportFun`, `forall_abs_sub_le_iff_exists_fixedErrorProgFeasible`,
   `isLeast_fixedErrorProg`, `sSup_abs_sub_eq_sInf_fixedErrorProg`,
@@ -483,7 +483,7 @@ end FixedErrorNormedAndObs
 
 section NonVacuityWitness
 
-/-- Unconditional non-degenerate joint-hypothesis witness for `\label{PropGWCEFixed}` on
+/-- Unconditional non-degenerate joint-hypothesis witness for Proposition 4 on
 `EuclideanSpace ℝ (Fin 2)` with `I = Fin 2`, `m = 1`, and `K = Metric.closedBall 0 1`. -/
 theorem fixedErrorProg_nonvacuity_witness :
     let K : Set (EuclideanSpace ℝ (Fin 2)) := Metric.closedBall 0 1

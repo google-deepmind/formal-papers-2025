@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.Pi
 # Periodic Multivariate Test Functions and Sharp Korobov Smoothness Thresholds
 
 This module formalizes the two periodic multivariate benchmark test functions `f₁` and `f₂` from
-Section 5 of Pan, Kritzer, and Goda (`arXiv:2501.15331v2` and `anc/func.m`), proving continuity and
+Section 5 of Pan, Kritzer, and Goda (`arXiv:2501.15331v3` and `anc/func.m`), proving continuity and
 coordinatewise `1`-periodicity on `ℝ^d`, closed-form `L²` norms, closed-form Fourier coefficients,
 sharp weighted Korobov smoothness thresholds (`α < 3 / 2` for `f₁` and `α < 5 / 2` for `f₂`),
 canonical `QMC.KorobovSpace d α γ` inhabitants agreeing pointwise on `ℝ^d`, and exact Parseval

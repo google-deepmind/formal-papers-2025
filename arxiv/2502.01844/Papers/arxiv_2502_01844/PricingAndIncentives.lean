@@ -41,11 +41,11 @@ Section III-A and Section III-B):
    non-smooth reserve equality `h_j = min h̄_j (ḡ_j - g_j)`), smooth transmission constraint
    bridge `SmoothTransmissionSpec`, `polarAcTransmissionSpec`, `IsSmoothTscOpfKktPoint`, and
    reserve-free KKT conditions `IsReserveFreeTscOpfKktPoint`.
-3. **Generator prices (`\eqref{pprice}`–`\eqref{hprice}`)**:
+3. **Generator prices (Section III-A Eqs. (6a)–(6c))**:
    `realPowerPrice`, `reactivePowerPrice`, `reservePrice`, and `tscOpfGeneratorPrices`
-   (noting that `\hat{\mu}_i^{\star}` in `\eqref{qprice}` denotes the reactive power balance
+   (noting that `\hat{\mu}_i^{\star}` in Eq. (6b) denotes the reactive power balance
    multiplier `\mu_i^{\star}`).
-4. **Incentive alignment (`\label{Prop1}` / `\label{thm1}`)**:
+4. **Incentive alignment (Proposition 1)**:
    Two-step proof via KKT conditions of the convex-relaxed generator profit maximization problem
    (`IsRelaxedProfitMaxKktPoint`, `tscOpfKkt_implies_relaxedProfitMaxKkt`,
    `relaxedProfitMaxKkt_implies_isRelaxedProfitMaxOptimal`), main theorem
@@ -89,10 +89,15 @@ Section III-A and Section III-B):
 
 ## Formalization Notes
 
-None.
+- In `Main.tex` Section III-A (Eq. (6b)), the reactive-power price formula writes
+  `\hat{\mu}_i^\star`, which does not appear elsewhere in the paper and refers to the reactive-power
+  balance dual multiplier `\mu_i^\star` of Eq. (1b) and Definition 1;
+  `reactivePowerPrice` accordingly uses `mu (prob.busOf j)`.
+- `polarAcTransmissionSpec` extends `PolarAcGrid` with branch thermal apparent-power and
+  voltage angle-difference inequalities matching `polarAcTransmissionSet`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Finset
 
@@ -120,7 +125,7 @@ theorem partialG_def
     (g : Fin m → ℝ) (d : Fin n → ℝ) (r : Fin m → ℝ) (l : Fin n → ℝ)
     (zh : Fin z → ℝ) (p : Fin n → ℝ) (rIdx : Fin ρ) (j : Fin m) :
     partialG f g d r l zh p rIdx j =
-      deriv (fun t ↦ f (Function.update g j t) d r l zh p rIdx) (g j) := rfl
+      deriv (fun t ↦ f (Function.update g j t) d r l zh p rIdx) (g j)  := by rfl
 
 /-- Partial derivative `\nabla_{r_j} f_{rIdx}(g, d, r, l, zh, p)` with respect to generator `j`'s
 reactive-power output `r j`. -/
@@ -138,7 +143,7 @@ theorem partialR_def
     (g : Fin m → ℝ) (d : Fin n → ℝ) (r : Fin m → ℝ) (l : Fin n → ℝ)
     (zh : Fin z → ℝ) (p : Fin n → ℝ) (rIdx : Fin ρ) (j : Fin m) :
     partialR f g d r l zh p rIdx j =
-      deriv (fun t ↦ f g d (Function.update r j t) l zh p rIdx) (r j) := rfl
+      deriv (fun t ↦ f g d (Function.update r j t) l zh p rIdx) (r j)  := by rfl
 
 /-- Partial derivative `\nabla_{(Z h)_k} f_{rIdx}(g, d, r, l, zh, p)` with respect to zone `k`'s
 aggregated reserve `zh k`. -/
@@ -156,7 +161,7 @@ theorem partialZH_def
     (g : Fin m → ℝ) (d : Fin n → ℝ) (r : Fin m → ℝ) (l : Fin n → ℝ)
     (zh : Fin z → ℝ) (p : Fin n → ℝ) (rIdx : Fin ρ) (k : Fin z) :
     partialZH f g d r l zh p rIdx k =
-      deriv (fun t ↦ f g d r l (Function.update zh k t) p rIdx) (zh k) := rfl
+      deriv (fun t ↦ f g d r l (Function.update zh k t) p rIdx) (zh k)  := by rfl
 
 /-- Partial derivative `\nabla_{p_i} f_{rIdx}(g, d, r, l, zh, p)` with respect to bus `i`'s
 net real-power injection `p i`. -/
@@ -174,7 +179,7 @@ theorem partialP_def
     (g : Fin m → ℝ) (d : Fin n → ℝ) (r : Fin m → ℝ) (l : Fin n → ℝ)
     (zh : Fin z → ℝ) (p : Fin n → ℝ) (rIdx : Fin ρ) (i : Fin n) :
     partialP f g d r l zh p rIdx i =
-      deriv (fun t ↦ f g d r l zh (Function.update p i t) rIdx) (p i) := rfl
+      deriv (fun t ↦ f g d r l zh (Function.update p i t) rIdx) (p i)  := by rfl
 
 /-- Partial derivative `\partial C_j / \partial g_j` of generator cost `cost(g, r)`. -/
 noncomputable def partialCostG (cost : ℝ → ℝ → ℝ) (g r : ℝ) : ℝ :=
@@ -182,7 +187,7 @@ noncomputable def partialCostG (cost : ℝ → ℝ → ℝ) (g r : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `partialCostG`. -/
 theorem partialCostG_def (cost : ℝ → ℝ → ℝ) (g r : ℝ) :
-    partialCostG cost g r = deriv (fun t ↦ cost t r) g := rfl
+    partialCostG cost g r = deriv (fun t ↦ cost t r) g  := by rfl
 
 /-- Partial derivative `\partial C_j / \partial r_j` of generator cost `cost(g, r)`. -/
 noncomputable def partialCostR (cost : ℝ → ℝ → ℝ) (g r : ℝ) : ℝ :=
@@ -190,7 +195,7 @@ noncomputable def partialCostR (cost : ℝ → ℝ → ℝ) (g r : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `partialCostR`. -/
 theorem partialCostR_def (cost : ℝ → ℝ → ℝ) (g r : ℝ) :
-    partialCostR cost g r = deriv (fun t ↦ cost g t) r := rfl
+    partialCostR cost g r = deriv (fun t ↦ cost g t) r  := by rfl
 
 /-- If `f` is independent of real generation `g`, then `partialG` vanishes identically. -/
 theorem partialG_eq_zero_of_indep
@@ -364,7 +369,7 @@ structure TscOpfKktMultipliers (n m ρ : ℕ) where
   clarkeWeight : Fin m → ℝ
 
 /-- Karush–Kuhn–Tucker optimality conditions for the TSC-OPF problem
-`\eqref{TSCOPF}` at primal point `(g, r, h, p, q)` and multipliers `mult`. -/
+(Section II-A Eq. (1)) at primal point `(g, r, h, p, q)` and multipliers `mult`. -/
 def IsTscOpfKktPoint {n m z ρ : ℕ} (prob : TscOpfProblem n m z ρ)
     (g r h : Fin m → ℝ) (p q : Fin n → ℝ) (mult : TscOpfKktMultipliers n m ρ) : Prop :=
   prob.IsTscOpfFeasible g r h p q ∧
@@ -405,7 +410,21 @@ def IsTscOpfKktPoint {n m z ρ : ℕ} (prob : TscOpfProblem n m z ρ)
         mult.gamma rIdx *
           deriv (fun t ↦ prob.stabilityMap g prob.pLoad r prob.qLoad
             (prob.zoneMat *ᵥ Function.update h j t) p rIdx) (h j)) -
-      mult.hLower j - mult.hEq j = 0)
+      mult.hLower j - mult.hEq j = 0) ∧
+  (∀ j : Fin m,
+    DifferentiableAt ℝ (fun gr : ℝ × ℝ ↦ (prob.units j).cost gr.1 gr.2) (g j, r j)) ∧
+  (∀ (rIdx : Fin ρ) (j : Fin m),
+    DifferentiableAt ℝ
+      (fun t ↦ prob.stabilityMap (Function.update g j t) prob.pLoad r prob.qLoad
+        (prob.zoneMat *ᵥ h) p rIdx) (g j)) ∧
+  (∀ (rIdx : Fin ρ) (j : Fin m),
+    DifferentiableAt ℝ
+      (fun t ↦ prob.stabilityMap g prob.pLoad (Function.update r j t) prob.qLoad
+        (prob.zoneMat *ᵥ h) p rIdx) (r j)) ∧
+  (∀ (rIdx : Fin ρ) (j : Fin m),
+    DifferentiableAt ℝ
+      (fun t ↦ prob.stabilityMap g prob.pLoad r prob.qLoad
+        (prob.zoneMat *ᵥ Function.update h j t) p rIdx) (h j))
 
 /-- Definitional unfolding of `IsTscOpfKktPoint`. -/
 theorem isTscOpfKktPoint_def {n m z ρ : ℕ} (prob : TscOpfProblem n m z ρ)
@@ -449,7 +468,21 @@ theorem isTscOpfKktPoint_def {n m z ρ : ℕ} (prob : TscOpfProblem n m z ρ)
              mult.gamma rIdx *
                deriv (fun t ↦ prob.stabilityMap g prob.pLoad r prob.qLoad
                  (prob.zoneMat *ᵥ Function.update h j t) p rIdx) (h j)) -
-           mult.hLower j - mult.hEq j = 0)) := rfl
+           mult.hLower j - mult.hEq j = 0) ∧
+       (∀ j : Fin m,
+         DifferentiableAt ℝ (fun gr : ℝ × ℝ ↦ (prob.units j).cost gr.1 gr.2) (g j, r j)) ∧
+       (∀ (rIdx : Fin ρ) (j : Fin m),
+         DifferentiableAt ℝ
+           (fun t ↦ prob.stabilityMap (Function.update g j t) prob.pLoad r prob.qLoad
+             (prob.zoneMat *ᵥ h) p rIdx) (g j)) ∧
+       (∀ (rIdx : Fin ρ) (j : Fin m),
+         DifferentiableAt ℝ
+           (fun t ↦ prob.stabilityMap g prob.pLoad (Function.update r j t) prob.qLoad
+             (prob.zoneMat *ᵥ h) p rIdx) (r j)) ∧
+       (∀ (rIdx : Fin ρ) (j : Fin m),
+         DifferentiableAt ℝ
+           (fun t ↦ prob.stabilityMap g prob.pLoad r prob.qLoad
+             (prob.zoneMat *ᵥ Function.update h j t) p rIdx) (h j)))  := by rfl
 
 /-- Smooth equality/inequality representation of the transmission feasible set
 `\mathcal{T} = { (p, q) | ∃ u, eqCon p q u = 0 ∧ ineqCon p q u ≥ 0 }`. -/
@@ -476,15 +509,18 @@ theorem feasibleSet_def (spec : SmoothTransmissionSpec n nAux nEq nIneq) :
     spec.feasibleSet =
       {pq | ∃ u : Fin nAux → ℝ,
         (∀ k : Fin nEq, spec.eqCon k pq.1 pq.2 u = 0) ∧
-        (∀ l : Fin nIneq, 0 ≤ spec.ineqCon l pq.1 pq.2 u)} := rfl
+        (∀ l : Fin nIneq, 0 ≤ spec.ineqCon l pq.1 pq.2 u)}  := by rfl
 
 end SmoothTransmissionSpec
 
 /-- Canonical smooth transmission specification for `PolarAcGrid n` with auxiliary voltage
-variables `u = (v, θ) ∈ ℝ^n × ℝ^n`, `2n` AC power-flow equalities, and `2n` voltage-bound
-inequalities. -/
+variables `u = (v, θ) ∈ ℝ^n × ℝ^n`, `2n` AC power-flow equalities, `2n` voltage-bound
+inequalities, and `4 * grid.branches.length` branch thermal and angle-difference inequalities. -/
 noncomputable def polarAcTransmissionSpec {n : ℕ} (grid : PolarAcGrid n) :
-    SmoothTransmissionSpec n (n + n) (n + n) (n + n) where
+    SmoothTransmissionSpec n (n + n) (n + n)
+      ((n + n) +
+        (grid.branches.length + grid.branches.length +
+          (grid.branches.length + grid.branches.length))) where
   eqCon k p q u :=
     let v : Fin n → ℝ := fun i ↦ u (Fin.castAdd n i)
     let θ : Fin n → ℝ := fun i ↦ u (Fin.natAdd n i)
@@ -493,7 +529,106 @@ noncomputable def polarAcTransmissionSpec {n : ℕ} (grid : PolarAcGrid n) :
     | val => val
   ineqCon l _ _ u :=
     let v : Fin n → ℝ := fun i ↦ u (Fin.castAdd n i)
-    Fin.addCases (fun i ↦ v i - grid.vMin i) (fun i ↦ grid.vMax i - v i) l
+    let θ : Fin n → ℝ := fun i ↦ u (Fin.natAdd n i)
+    Fin.addCases
+      (Fin.addCases (fun i ↦ v i - grid.vMin i) (fun i ↦ grid.vMax i - v i))
+      (Fin.addCases
+        (Fin.addCases
+          (fun b ↦ (grid.branches[b]).sMax ^ 2 -
+            ((polarAcBranchFromReal (grid.branches[b]) v θ) ^ 2 +
+             (polarAcBranchFromReactive (grid.branches[b]) v θ) ^ 2))
+          (fun b ↦ (grid.branches[b]).sMax ^ 2 -
+            ((polarAcBranchToReal (grid.branches[b]) v θ) ^ 2 +
+             (polarAcBranchToReactive (grid.branches[b]) v θ) ^ 2)))
+        (Fin.addCases
+          (fun b ↦ (θ (grid.branches[b]).fromBus - θ (grid.branches[b]).toBus) -
+            (grid.branches[b]).dThetaMin)
+          (fun b ↦ (grid.branches[b]).dThetaMax -
+            (θ (grid.branches[b]).fromBus - θ (grid.branches[b]).toBus))))
+      l
+
+/-- Definitional unfolding of `polarAcTransmissionSpec`. -/
+theorem polarAcTransmissionSpec_def {n : ℕ} (grid : PolarAcGrid n) :
+    polarAcTransmissionSpec grid =
+      { eqCon := fun k p q u ↦
+          let v : Fin n → ℝ := fun i ↦ u (Fin.castAdd n i)
+          let θ : Fin n → ℝ := fun i ↦ u (Fin.natAdd n i)
+          match Fin.addCases (fun i ↦ p i - polarAcRealInjection grid v θ i)
+            (fun i ↦ q i - polarAcReactiveInjection grid v θ i) k with
+          | val => val
+        ineqCon := fun l _ _ u ↦
+          let v : Fin n → ℝ := fun i ↦ u (Fin.castAdd n i)
+          let θ : Fin n → ℝ := fun i ↦ u (Fin.natAdd n i)
+          Fin.addCases
+            (Fin.addCases (fun i ↦ v i - grid.vMin i) (fun i ↦ grid.vMax i - v i))
+            (Fin.addCases
+              (Fin.addCases
+                (fun b ↦ (grid.branches[b]).sMax ^ 2 -
+                  ((polarAcBranchFromReal (grid.branches[b]) v θ) ^ 2 +
+                   (polarAcBranchFromReactive (grid.branches[b]) v θ) ^ 2))
+                (fun b ↦ (grid.branches[b]).sMax ^ 2 -
+                  ((polarAcBranchToReal (grid.branches[b]) v θ) ^ 2 +
+                   (polarAcBranchToReactive (grid.branches[b]) v θ) ^ 2)))
+              (Fin.addCases
+                (fun b ↦ (θ (grid.branches[b]).fromBus - θ (grid.branches[b]).toBus) -
+                  (grid.branches[b]).dThetaMin)
+                (fun b ↦ (grid.branches[b]).dThetaMax -
+                  (θ (grid.branches[b]).fromBus - θ (grid.branches[b]).toBus))))
+            l } := by rfl
+
+/-- Value of `(polarAcTransmissionSpec grid).eqCon` on the bus real-power balance constraint
+of bus `i`. -/
+theorem polarAcTransmissionSpec_eqCon_left {n : ℕ} (grid : PolarAcGrid n) (i : Fin n)
+    (p q : Fin n → ℝ) (u : Fin (n + n) → ℝ) :
+    (polarAcTransmissionSpec grid).eqCon (Fin.castAdd n i) p q u =
+      p i - polarAcRealInjection grid (fun j ↦ u (Fin.castAdd n j))
+        (fun j ↦ u (Fin.natAdd n j)) i := by
+  dsimp only [polarAcTransmissionSpec]
+  exact Fin.addCases_left (motive := fun _ ↦ ℝ)
+    (left := fun j ↦ p j - polarAcRealInjection grid
+      (fun k ↦ u (Fin.castAdd n k)) (fun k ↦ u (Fin.natAdd n k)) j) i
+
+/-- Value of `(polarAcTransmissionSpec grid).eqCon` on the bus reactive-power balance
+constraint of bus `i`. -/
+theorem polarAcTransmissionSpec_eqCon_right {n : ℕ} (grid : PolarAcGrid n) (i : Fin n)
+    (p q : Fin n → ℝ) (u : Fin (n + n) → ℝ) :
+    (polarAcTransmissionSpec grid).eqCon (Fin.natAdd n i) p q u =
+      q i - polarAcReactiveInjection grid (fun j ↦ u (Fin.castAdd n j))
+        (fun j ↦ u (Fin.natAdd n j)) i := by
+  dsimp only [polarAcTransmissionSpec]
+  exact Fin.addCases_right (motive := fun _ ↦ ℝ)
+    (right := fun j ↦ q j - polarAcReactiveInjection grid
+      (fun k ↦ u (Fin.castAdd n k)) (fun k ↦ u (Fin.natAdd n k)) j) i
+
+/-- Value of `(polarAcTransmissionSpec grid).ineqCon` on the lower voltage bound constraint of
+bus `i`. -/
+theorem polarAcTransmissionSpec_ineqCon_vMin {n : ℕ} (grid : PolarAcGrid n) (i : Fin n)
+    (p q : Fin n → ℝ) (u : Fin (n + n) → ℝ) :
+    (polarAcTransmissionSpec grid).ineqCon
+        (Fin.castAdd
+          (grid.branches.length + grid.branches.length +
+            (grid.branches.length + grid.branches.length))
+          (Fin.castAdd n i)) p q u =
+      u (Fin.castAdd n i) - grid.vMin i := by
+  dsimp only [polarAcTransmissionSpec]
+  rw [Fin.addCases_left]
+  exact Fin.addCases_left (motive := fun _ ↦ ℝ)
+    (left := fun j ↦ u (Fin.castAdd n j) - grid.vMin j) i
+
+/-- Value of `(polarAcTransmissionSpec grid).ineqCon` on the upper voltage bound constraint of
+bus `i`. -/
+theorem polarAcTransmissionSpec_ineqCon_vMax {n : ℕ} (grid : PolarAcGrid n) (i : Fin n)
+    (p q : Fin n → ℝ) (u : Fin (n + n) → ℝ) :
+    (polarAcTransmissionSpec grid).ineqCon
+        (Fin.castAdd
+          (grid.branches.length + grid.branches.length +
+            (grid.branches.length + grid.branches.length))
+          (Fin.natAdd n i)) p q u =
+      grid.vMax i - u (Fin.castAdd n i) := by
+  dsimp only [polarAcTransmissionSpec]
+  rw [Fin.addCases_left]
+  exact Fin.addCases_right (motive := fun _ ↦ ℝ)
+    (right := fun j ↦ grid.vMax j - u (Fin.castAdd n j)) i
 
 /-- The feasible set of `polarAcTransmissionSpec grid` coincides with `polarAcTransmissionSet grid`.
 -/
@@ -504,12 +639,22 @@ theorem feasibleSet_polarAcTransmissionSpec {n : ℕ} (grid : PolarAcGrid n) :
   simp only [Set.mem_ofPred_eq, polarAcTransmissionSpec]
   constructor
   · rintro ⟨u, heq, hineq⟩
-    refine ⟨fun i ↦ u (Fin.castAdd n i), fun i ↦ u (Fin.natAdd n i), fun i ↦ ?_, ?_, ?_⟩
-    · have h1 := hineq (Fin.castAdd n i)
-      have h2 := hineq (Fin.natAdd n i)
-      rw [Fin.addCases_left] at h1
-      rw [Fin.addCases_right] at h2
+    refine ⟨fun i ↦ u (Fin.castAdd n i), fun i ↦ u (Fin.natAdd n i),
+      fun i ↦ ?_, fun b ↦ ?_, ?_, ?_⟩
+    · have h1 := hineq (Fin.castAdd _ (Fin.castAdd n i))
+      have h2 := hineq (Fin.castAdd _ (Fin.natAdd n i))
+      rw [Fin.addCases_left, Fin.addCases_left] at h1
+      rw [Fin.addCases_left, Fin.addCases_right] at h2
       exact ⟨sub_nonneg.mp h1, sub_nonneg.mp h2⟩
+    · have h1 := hineq (Fin.natAdd _ (Fin.castAdd _ (Fin.castAdd _ b)))
+      have h2 := hineq (Fin.natAdd _ (Fin.castAdd _ (Fin.natAdd _ b)))
+      have h3 := hineq (Fin.natAdd _ (Fin.natAdd _ (Fin.castAdd _ b)))
+      have h4 := hineq (Fin.natAdd _ (Fin.natAdd _ (Fin.natAdd _ b)))
+      rw [Fin.addCases_right, Fin.addCases_left, Fin.addCases_left] at h1
+      rw [Fin.addCases_right, Fin.addCases_left, Fin.addCases_right] at h2
+      rw [Fin.addCases_right, Fin.addCases_right, Fin.addCases_left] at h3
+      rw [Fin.addCases_right, Fin.addCases_right, Fin.addCases_right] at h4
+      exact ⟨sub_nonneg.mp h1, sub_nonneg.mp h2, sub_nonneg.mp h3, sub_nonneg.mp h4⟩
     · ext i
       have h1 := heq (Fin.castAdd n i)
       rw [Fin.addCases_left] at h1
@@ -518,7 +663,7 @@ theorem feasibleSet_polarAcTransmissionSpec {n : ℕ} (grid : PolarAcGrid n) :
       have h2 := heq (Fin.natAdd n i)
       rw [Fin.addCases_right] at h2
       exact sub_eq_zero.mp h2
-  · rintro ⟨v, θ, hv, hp, hq⟩
+  · rintro ⟨v, θ, hv, hbr, hp, hq⟩
     have hcomp : (fun j : Fin n ↦ Fin.append v θ (Fin.castAdd n j)) = v :=
       funext (Fin.append_left v θ)
     have hcompθ : (fun j : Fin n ↦ Fin.append v θ (Fin.natAdd n j)) = θ :=
@@ -530,12 +675,36 @@ theorem feasibleSet_polarAcTransmissionSpec {n : ℕ} (grid : PolarAcGrid n) :
       | right i =>
         rw [Fin.addCases_right, hcomp, hcompθ, hq, sub_self]
     · induction l using Fin.addCases with
-      | left i =>
-        rw [Fin.addCases_left, Fin.append_left]
-        exact sub_nonneg.mpr (hv i).1
-      | right i =>
-        rw [Fin.addCases_right, Fin.append_left]
-        exact sub_nonneg.mpr (hv i).2
+      | left l_v =>
+        rw [Fin.addCases_left]
+        induction l_v using Fin.addCases with
+        | left i =>
+          rw [Fin.addCases_left, Fin.append_left]
+          exact sub_nonneg.mpr (hv i).1
+        | right i =>
+          rw [Fin.addCases_right, Fin.append_left]
+          exact sub_nonneg.mpr (hv i).2
+      | right l_br =>
+        rw [Fin.addCases_right]
+        induction l_br using Fin.addCases with
+        | left l_s =>
+          rw [Fin.addCases_left]
+          induction l_s using Fin.addCases with
+          | left b =>
+            rw [Fin.addCases_left, hcomp, hcompθ]
+            exact sub_nonneg.mpr (hbr b).1
+          | right b =>
+            rw [Fin.addCases_right, hcomp, hcompθ]
+            exact sub_nonneg.mpr (hbr b).2.1
+        | right l_ang =>
+          rw [Fin.addCases_right]
+          induction l_ang using Fin.addCases with
+          | left b =>
+            rw [Fin.addCases_left, Fin.append_right, Fin.append_right]
+            exact sub_nonneg.mpr (hbr b).2.2.1
+          | right b =>
+            rw [Fin.addCases_right, Fin.append_right, Fin.append_right]
+            exact sub_nonneg.mpr (hbr b).2.2.2
 
 /-- Full smooth-transmission KKT conditions for TSC-OPF when `prob.transmissionSet` is given by
 a `SmoothTransmissionSpec`, adding the exact transmission multipliers `tauEq` and `tauIneq` and
@@ -564,7 +733,74 @@ def IsSmoothTscOpfKktPoint {n m z ρ nAux nEq nIneq : ℕ}
   (∀ s : Fin nAux,
     -(∑ k : Fin nEq, tauEq k * deriv (fun t ↦ trans.eqCon k p q (Function.update u s t)) (u s)) -
       (∑ l : Fin nIneq,
-        tauIneq l * deriv (fun t ↦ trans.ineqCon l p q (Function.update u s t)) (u s)) = 0)
+        tauIneq l * deriv (fun t ↦ trans.ineqCon l p q (Function.update u s t)) (u s)) = 0) ∧
+  (∀ (rIdx : Fin ρ) (i : Fin n),
+    DifferentiableAt ℝ
+      (fun t ↦ prob.stabilityMap g prob.pLoad r prob.qLoad (prob.zoneMat *ᵥ h)
+        (Function.update p i t) rIdx) (p i)) ∧
+  (∀ (k : Fin nEq) (i : Fin n),
+    DifferentiableAt ℝ (fun t ↦ trans.eqCon k (Function.update p i t) q u) (p i)) ∧
+  (∀ (l : Fin nIneq) (i : Fin n),
+    DifferentiableAt ℝ (fun t ↦ trans.ineqCon l (Function.update p i t) q u) (p i)) ∧
+  (∀ (k : Fin nEq) (i : Fin n),
+    DifferentiableAt ℝ (fun t ↦ trans.eqCon k p (Function.update q i t) u) (q i)) ∧
+  (∀ (l : Fin nIneq) (i : Fin n),
+    DifferentiableAt ℝ (fun t ↦ trans.ineqCon l p (Function.update q i t) u) (q i)) ∧
+  (∀ (k : Fin nEq) (s : Fin nAux),
+    DifferentiableAt ℝ (fun t ↦ trans.eqCon k p q (Function.update u s t)) (u s)) ∧
+  (∀ (l : Fin nIneq) (s : Fin nAux),
+    DifferentiableAt ℝ (fun t ↦ trans.ineqCon l p q (Function.update u s t)) (u s))
+
+/-- Definitional unfolding of `IsSmoothTscOpfKktPoint`. -/
+theorem isSmoothTscOpfKktPoint_def {n m z ρ nAux nEq nIneq : ℕ}
+    (prob : TscOpfProblem n m z ρ) (trans : SmoothTransmissionSpec n nAux nEq nIneq)
+    (g r h : Fin m → ℝ) (p q : Fin n → ℝ) (u : Fin nAux → ℝ)
+    (mult : TscOpfKktMultipliers n m ρ) (tauEq : Fin nEq → ℝ) (tauIneq : Fin nIneq → ℝ) :
+    IsSmoothTscOpfKktPoint prob trans g r h p q u mult tauEq tauIneq =
+      (IsTscOpfKktPoint prob g r h p q mult ∧
+       (∀ k : Fin nEq, trans.eqCon k p q u = 0) ∧
+       (∀ l : Fin nIneq, 0 ≤ trans.ineqCon l p q u ∧ 0 ≤ tauIneq l ∧
+         tauIneq l * trans.ineqCon l p q u = 0) ∧
+       (∀ i : Fin n,
+         mult.lambda i -
+           (∑ rIdx : Fin ρ,
+             mult.gamma rIdx *
+               partialP prob.stabilityMap g prob.pLoad r prob.qLoad
+                 (prob.zoneMat *ᵥ h) p rIdx i) -
+           (∑ k : Fin nEq,
+             tauEq k * deriv (fun t ↦ trans.eqCon k (Function.update p i t) q u) (p i)) -
+           (∑ l : Fin nIneq,
+             tauIneq l *
+               deriv (fun t ↦ trans.ineqCon l (Function.update p i t) q u) (p i)) = 0) ∧
+       (∀ i : Fin n,
+         mult.mu i -
+           (∑ k : Fin nEq,
+             tauEq k * deriv (fun t ↦ trans.eqCon k p (Function.update q i t) u) (q i)) -
+           (∑ l : Fin nIneq,
+             tauIneq l *
+               deriv (fun t ↦ trans.ineqCon l p (Function.update q i t) u) (q i)) = 0) ∧
+       (∀ s : Fin nAux,
+         -(∑ k : Fin nEq,
+             tauEq k * deriv (fun t ↦ trans.eqCon k p q (Function.update u s t)) (u s)) -
+           (∑ l : Fin nIneq,
+             tauIneq l *
+               deriv (fun t ↦ trans.ineqCon l p q (Function.update u s t)) (u s)) = 0) ∧
+       (∀ (rIdx : Fin ρ) (i : Fin n),
+         DifferentiableAt ℝ
+           (fun t ↦ prob.stabilityMap g prob.pLoad r prob.qLoad (prob.zoneMat *ᵥ h)
+             (Function.update p i t) rIdx) (p i)) ∧
+       (∀ (k : Fin nEq) (i : Fin n),
+         DifferentiableAt ℝ (fun t ↦ trans.eqCon k (Function.update p i t) q u) (p i)) ∧
+       (∀ (l : Fin nIneq) (i : Fin n),
+         DifferentiableAt ℝ (fun t ↦ trans.ineqCon l (Function.update p i t) q u) (p i)) ∧
+       (∀ (k : Fin nEq) (i : Fin n),
+         DifferentiableAt ℝ (fun t ↦ trans.eqCon k p (Function.update q i t) u) (q i)) ∧
+       (∀ (l : Fin nIneq) (i : Fin n),
+         DifferentiableAt ℝ (fun t ↦ trans.ineqCon l p (Function.update q i t) u) (q i)) ∧
+       (∀ (k : Fin nEq) (s : Fin nAux),
+         DifferentiableAt ℝ (fun t ↦ trans.eqCon k p q (Function.update u s t)) (u s)) ∧
+       (∀ (l : Fin nIneq) (s : Fin nAux),
+         DifferentiableAt ℝ (fun t ↦ trans.ineqCon l p q (Function.update u s t)) (u s))) := by rfl
 
 /-- Every full smooth-transmission TSC-OPF KKT point projects directly to `IsTscOpfKktPoint`. -/
 theorem IsSmoothTscOpfKktPoint.isTscOpfKktPoint {n m z ρ nAux nEq nIneq : ℕ}
@@ -576,7 +812,7 @@ theorem IsSmoothTscOpfKktPoint.isTscOpfKktPoint {n m z ρ nAux nEq nIneq : ℕ}
   hkkt.1
 
 /-- Reserve-free TSC-OPF KKT conditions when reserve `h` is omitted from `f` and the non-smooth
-reserve equality `\eqref{nonsmoothconstraint}` is removed. -/
+reserve equality (Section II-A Eq. (2c)) is removed. -/
 def IsReserveFreeTscOpfKktPoint {n m z ρ : ℕ} (prob : TscOpfProblem n m z ρ)
     (g r h : Fin m → ℝ) (p q : Fin n → ℝ) (mult : TscOpfKktMultipliers n m ρ) : Prop :=
   prob.IsReserveFreeTscOpfFeasible g r h p q ∧
@@ -613,16 +849,84 @@ def IsReserveFreeTscOpfKktPoint {n m z ρ : ℕ} (prob : TscOpfProblem n m z ρ)
         mult.gamma rIdx *
           deriv (fun t ↦ prob.stabilityMap g prob.pLoad r prob.qLoad
             (prob.zoneMat *ᵥ Function.update h j t) p rIdx) (h j)) -
-      mult.hLower j = 0)
+      mult.hLower j = 0) ∧
+  (∀ j : Fin m,
+    DifferentiableAt ℝ (fun gr : ℝ × ℝ ↦ (prob.units j).cost gr.1 gr.2) (g j, r j)) ∧
+  (∀ (rIdx : Fin ρ) (j : Fin m),
+    DifferentiableAt ℝ
+      (fun t ↦ prob.stabilityMap (Function.update g j t) prob.pLoad r prob.qLoad
+        (prob.zoneMat *ᵥ h) p rIdx) (g j)) ∧
+  (∀ (rIdx : Fin ρ) (j : Fin m),
+    DifferentiableAt ℝ
+      (fun t ↦ prob.stabilityMap g prob.pLoad (Function.update r j t) prob.qLoad
+        (prob.zoneMat *ᵥ h) p rIdx) (r j)) ∧
+  (∀ (rIdx : Fin ρ) (j : Fin m),
+    DifferentiableAt ℝ
+      (fun t ↦ prob.stabilityMap g prob.pLoad r prob.qLoad
+        (prob.zoneMat *ᵥ Function.update h j t) p rIdx) (h j))
 
-/-! ### 3. Market-Clearing Generator Prices (`\eqref{pprice}`–`\eqref{hprice}`) -/
+/-- Definitional unfolding of `IsReserveFreeTscOpfKktPoint`. -/
+theorem isReserveFreeTscOpfKktPoint_def {n m z ρ : ℕ} (prob : TscOpfProblem n m z ρ)
+    (g r h : Fin m → ℝ) (p q : Fin n → ℝ) (mult : TscOpfKktMultipliers n m ρ) :
+    IsReserveFreeTscOpfKktPoint prob g r h p q mult =
+      (prob.IsReserveFreeTscOpfFeasible g r h p q ∧
+       (∀ rIdx : Fin ρ, 0 ≤ mult.gamma rIdx) ∧
+       (∀ j : Fin m,
+         0 ≤ mult.gLower j ∧ 0 ≤ mult.gUpper j ∧
+         0 ≤ mult.rLower j ∧ 0 ≤ mult.rUpper j ∧ 0 ≤ mult.hLower j) ∧
+       (∀ rIdx : Fin ρ,
+         mult.gamma rIdx *
+           (prob.stabilityMap g prob.pLoad r prob.qLoad (prob.zoneMat *ᵥ h) p rIdx -
+             prob.threshold rIdx) = 0) ∧
+       (∀ j : Fin m,
+         mult.gLower j * (g j - (prob.units j).gMin) = 0 ∧
+         mult.gUpper j * ((prob.units j).gMax - g j) = 0 ∧
+         mult.rLower j * (r j - (prob.units j).rMin) = 0 ∧
+         mult.rUpper j * ((prob.units j).rMax - r j) = 0 ∧
+         mult.hLower j * h j = 0) ∧
+       (∀ j : Fin m,
+         partialCostG (prob.units j).cost (g j) (r j) -
+           (prob.genBusMatᵀ *ᵥ mult.lambda) j -
+           (∑ rIdx : Fin ρ,
+             mult.gamma rIdx *
+               partialG prob.stabilityMap g prob.pLoad r prob.qLoad (prob.zoneMat *ᵥ h) p rIdx j) -
+           mult.gLower j + mult.gUpper j = 0) ∧
+       (∀ j : Fin m,
+         partialCostR (prob.units j).cost (g j) (r j) -
+           (prob.genBusMatᵀ *ᵥ mult.mu) j -
+           (∑ rIdx : Fin ρ,
+             mult.gamma rIdx *
+               partialR prob.stabilityMap g prob.pLoad r prob.qLoad (prob.zoneMat *ᵥ h) p rIdx j) -
+           mult.rLower j + mult.rUpper j = 0) ∧
+       (∀ j : Fin m,
+         -(∑ rIdx : Fin ρ,
+             mult.gamma rIdx *
+               deriv (fun t ↦ prob.stabilityMap g prob.pLoad r prob.qLoad
+                 (prob.zoneMat *ᵥ Function.update h j t) p rIdx) (h j)) -
+           mult.hLower j = 0) ∧
+       (∀ j : Fin m,
+         DifferentiableAt ℝ (fun gr : ℝ × ℝ ↦ (prob.units j).cost gr.1 gr.2) (g j, r j)) ∧
+       (∀ (rIdx : Fin ρ) (j : Fin m),
+         DifferentiableAt ℝ
+           (fun t ↦ prob.stabilityMap (Function.update g j t) prob.pLoad r prob.qLoad
+             (prob.zoneMat *ᵥ h) p rIdx) (g j)) ∧
+       (∀ (rIdx : Fin ρ) (j : Fin m),
+         DifferentiableAt ℝ
+           (fun t ↦ prob.stabilityMap g prob.pLoad (Function.update r j t) prob.qLoad
+             (prob.zoneMat *ᵥ h) p rIdx) (r j)) ∧
+       (∀ (rIdx : Fin ρ) (j : Fin m),
+         DifferentiableAt ℝ
+           (fun t ↦ prob.stabilityMap g prob.pLoad r prob.qLoad
+             (prob.zoneMat *ᵥ Function.update h j t) p rIdx) (h j))) := by rfl
+
+/-! ### 3. Market-Clearing Generator Prices (Section III-A Eqs. (6a)–(6c)) -/
 
 section Pricing
 
 variable {n m z ρ : ℕ}
 
 /-- Real-power price `\pi_j = \lambda_i^{\star} + \nabla_{g_j} f^{\star} \gamma^{\star}`
-(`\eqref{pprice}`) for generator `j` at bus `i = prob.busOf j`. -/
+(Eq. (6a)) for generator `j` at bus `i = prob.busOf j`. -/
 noncomputable def realPowerPrice (prob : TscOpfProblem n m z ρ)
     (g r h : Fin m → ℝ) (p : Fin n → ℝ) (lambda : Fin n → ℝ) (gamma : Fin ρ → ℝ)
     (j : Fin m) : ℝ :=
@@ -639,10 +943,10 @@ theorem realPowerPrice_def (prob : TscOpfProblem n m z ρ)
       lambda (prob.busOf j) +
         ∑ rIdx : Fin ρ,
           partialG prob.stabilityMap g prob.pLoad r prob.qLoad (prob.zoneMat *ᵥ h) p rIdx j *
-            gamma rIdx := rfl
+            gamma rIdx  := by rfl
 
 /-- Reactive-power price `\sigma_j = \mu_i^{\star} + \nabla_{r_j} f^{\star} \gamma^{\star}`
-(`\eqref{qprice}`) for generator `j` at bus `i = prob.busOf j`. -/
+(Eq. (6b)) for generator `j` at bus `i = prob.busOf j`. -/
 noncomputable def reactivePowerPrice (prob : TscOpfProblem n m z ρ)
     (g r h : Fin m → ℝ) (p : Fin n → ℝ) (mu : Fin n → ℝ) (gamma : Fin ρ → ℝ)
     (j : Fin m) : ℝ :=
@@ -659,9 +963,9 @@ theorem reactivePowerPrice_def (prob : TscOpfProblem n m z ρ)
       mu (prob.busOf j) +
         ∑ rIdx : Fin ρ,
           partialR prob.stabilityMap g prob.pLoad r prob.qLoad (prob.zoneMat *ᵥ h) p rIdx j *
-            gamma rIdx := rfl
+            gamma rIdx  := by rfl
 
-/-- Reserve price `\alpha_j = \nabla_{Z_k h} f^{\star} \gamma^{\star}` (`\eqref{hprice}`) for
+/-- Reserve price `\alpha_j = \nabla_{Z_k h} f^{\star} \gamma^{\star}` (Eq. (6c)) for
 generator `j` in zone `k = prob.zoneOfGen j`. -/
 noncomputable def reservePrice (prob : TscOpfProblem n m z ρ)
     (g r h : Fin m → ℝ) (p : Fin n → ℝ) (gamma : Fin ρ → ℝ) (j : Fin m) : ℝ :=
@@ -675,7 +979,7 @@ theorem reservePrice_def (prob : TscOpfProblem n m z ρ)
     reservePrice prob g r h p gamma j =
       ∑ rIdx : Fin ρ,
         partialZH prob.stabilityMap g prob.pLoad r prob.qLoad (prob.zoneMat *ᵥ h) p rIdx
-          (prob.zoneOfGen j) * gamma rIdx := rfl
+          (prob.zoneOfGen j) * gamma rIdx  := by rfl
 
 /-- Full triple of market-clearing prices `(\pi_j, \sigma_j, \alpha_j)` assigned to generator `j`
 at KKT point `(g, r, h, p, q; \lambda, \mu, \gamma)`. -/
@@ -686,30 +990,39 @@ noncomputable def tscOpfGeneratorPrices (prob : TscOpfProblem n m z ρ)
   reactivePrice := reactivePowerPrice prob g r h p mu gamma j
   reservePrice := reservePrice prob g r h p gamma j
 
+/-- Definitional unfolding of `tscOpfGeneratorPrices`. -/
+theorem tscOpfGeneratorPrices_def (prob : TscOpfProblem n m z ρ)
+    (g r h : Fin m → ℝ) (p : Fin n → ℝ) (lambda mu : Fin n → ℝ) (gamma : Fin ρ → ℝ)
+    (j : Fin m) :
+    tscOpfGeneratorPrices prob g r h p lambda mu gamma j =
+      { realPrice := realPowerPrice prob g r h p lambda gamma j
+        reactivePrice := reactivePowerPrice prob g r h p mu gamma j
+        reservePrice := reservePrice prob g r h p gamma j } := by rfl
+
 @[simp, grind =]
 theorem tscOpfGeneratorPrices_realPrice (prob : TscOpfProblem n m z ρ)
     (g r h : Fin m → ℝ) (p : Fin n → ℝ) (lambda mu : Fin n → ℝ) (gamma : Fin ρ → ℝ)
     (j : Fin m) :
     (tscOpfGeneratorPrices prob g r h p lambda mu gamma j).realPrice =
-      realPowerPrice prob g r h p lambda gamma j := rfl
+      realPowerPrice prob g r h p lambda gamma j  := by rfl
 
 @[simp, grind =]
 theorem tscOpfGeneratorPrices_reactivePrice (prob : TscOpfProblem n m z ρ)
     (g r h : Fin m → ℝ) (p : Fin n → ℝ) (lambda mu : Fin n → ℝ) (gamma : Fin ρ → ℝ)
     (j : Fin m) :
     (tscOpfGeneratorPrices prob g r h p lambda mu gamma j).reactivePrice =
-      reactivePowerPrice prob g r h p mu gamma j := rfl
+      reactivePowerPrice prob g r h p mu gamma j  := by rfl
 
 @[simp, grind =]
 theorem tscOpfGeneratorPrices_reservePrice (prob : TscOpfProblem n m z ρ)
     (g r h : Fin m → ℝ) (p : Fin n → ℝ) (lambda mu : Fin n → ℝ) (gamma : Fin ρ → ℝ)
     (j : Fin m) :
     (tscOpfGeneratorPrices prob g r h p lambda mu gamma j).reservePrice =
-      reservePrice prob g r h p gamma j := rfl
+      reservePrice prob g r h p gamma j  := by rfl
 
 end Pricing
 
-/-! ### 4. Two-Step Proof of Proposition 1 (`\label{Prop1}` / `\label{thm1}`) -/
+/-! ### 4. Two-Step Proof of Proposition 1 (Section III-B) -/
 
 /-- Karush–Kuhn–Tucker conditions for the convex-relaxed generator profit maximization problem
 over `unit.genRelaxedSet`, replacing `h_j = min(\bar{h}_j, \bar{g}_j - g_j)` with the two linear
@@ -729,7 +1042,28 @@ def IsRelaxedProfitMaxKktPoint (unit : GeneratorUnit) (prices : GeneratorPrices)
   muHeadroom * (unit.gMax - g - h) = 0 ∧
   prices.realPrice - partialCostG unit.cost g r + etaGL - etaGU - muHeadroom = 0 ∧
   prices.reactivePrice - partialCostR unit.cost g r + etaRL - etaRU = 0 ∧
-  prices.reservePrice + etaHL - muCap - muHeadroom = 0
+  prices.reservePrice + etaHL - muCap - muHeadroom = 0 ∧
+  DifferentiableAt ℝ (fun gr : ℝ × ℝ ↦ unit.cost gr.1 gr.2) (g, r)
+
+/-- Definitional unfolding of `IsRelaxedProfitMaxKktPoint`. -/
+theorem isRelaxedProfitMaxKktPoint_def (unit : GeneratorUnit) (prices : GeneratorPrices)
+    (g r h etaGL etaGU etaRL etaRU etaHL muCap muHeadroom : ℝ) :
+    IsRelaxedProfitMaxKktPoint unit prices g r h
+      etaGL etaGU etaRL etaRU etaHL muCap muHeadroom =
+      ((g, r, h) ∈ unit.genRelaxedSet ∧
+       0 ≤ etaGL ∧ 0 ≤ etaGU ∧ 0 ≤ etaRL ∧ 0 ≤ etaRU ∧ 0 ≤ etaHL ∧
+       0 ≤ muCap ∧ 0 ≤ muHeadroom ∧
+       etaGL * (g - unit.gMin) = 0 ∧
+       etaGU * (unit.gMax - g) = 0 ∧
+       etaRL * (r - unit.rMin) = 0 ∧
+       etaRU * (unit.rMax - r) = 0 ∧
+       etaHL * h = 0 ∧
+       muCap * (unit.hMax - h) = 0 ∧
+       muHeadroom * (unit.gMax - g - h) = 0 ∧
+       prices.realPrice - partialCostG unit.cost g r + etaGL - etaGU - muHeadroom = 0 ∧
+       prices.reactivePrice - partialCostR unit.cost g r + etaRL - etaRU = 0 ∧
+       prices.reservePrice + etaHL - muCap - muHeadroom = 0 ∧
+       DifferentiableAt ℝ (fun gr : ℝ × ℝ ↦ unit.cost gr.1 gr.2) (g, r)) := by rfl
 
 /-- Step 1 of Proposition 1: under nonnegative reserve prices `0 ≤ \alpha_j`, the TSC-OPF KKT
 conditions imply the KKT conditions for the convex-relaxed generator profit maximization problem
@@ -752,7 +1086,9 @@ theorem tscOpfKkt_implies_relaxedProfitMaxKkt {n m z ρ : ℕ}
     IsRelaxedProfitMaxKktPoint (prob.units j) prices (g j) (r j) (h j)
       (mult.gLower j) (mult.gUpper j) (mult.rLower j) (mult.rUpper j) (mult.hLower j)
       ((1 - mult.clarkeWeight j) * nuTilde) (mult.clarkeWeight j * nuTilde) := by
-  obtain ⟨hfeas, _, hetaNonneg, hclarke, _, hcompl, hstatG, hstatR, hstatH⟩ := hkkt
+  obtain ⟨hfeas, _, hetaNonneg, hclarke, _, hcompl, hstatG, hstatR, hstatH,
+    hcostDiff, _, _, _⟩ := hkkt
+  rw [TscOpfProblem.isTscOpfFeasible_iff, TscOpfProblem.isAcOpfFeasible_iff] at hfeas
   obtain ⟨⟨_, _, hgenFeas, _⟩, _⟩ := hfeas
   obtain ⟨hgL, hgU, hrL, hrU, hhL⟩ := hetaNonneg j
   obtain ⟨hθ0, hθ1, hθZero, hθOne⟩ := hclarke j
@@ -780,7 +1116,7 @@ theorem tscOpfKkt_implies_relaxedProfitMaxKkt {n m z ρ : ℕ}
     add_nonneg hAlpha hhL
   refine ⟨hmemRel, hgL, hgU, hrL, hrU, hhL,
     mul_nonneg (sub_nonneg.mpr hθ1) hnuNonneg, mul_nonneg hθ0 hnuNonneg,
-    hcGL, hcGU, hcRL, hcRU, hcHL, ?_, ?_, ?_, ?_, ?_⟩
+    hcGL, hcGU, hcRL, hcRU, hcHL, ?_, ?_, ?_, ?_, ?_, hcostDiff j⟩
   · rcases lt_trichotomy (prob.units j).hMax ((prob.units j).gMax - g j) with hlt | heq | hgt
     · have hhCap : h j = (prob.units j).hMax := by rw [hhEqMin, min_eq_left hlt.le]
       simp [hhCap]
@@ -837,7 +1173,7 @@ theorem relaxedProfitMaxKkt_implies_isRelaxedProfitMaxOptimal
       etaGL etaGU etaRL etaRU etaHL muCap muHeadroom) :
     IsRelaxedProfitMaxOptimal unit prices (g, r, h) := by
   obtain ⟨hmem, hgL, hgU, hrL, hrU, hhL, hmu1, hmu2,
-    hcGL, hcGU, hcRL, hcRU, hcHL, hcmu1, hcmu2, hsG, hsR, hsH⟩ := hkkt
+    hcGL, hcGU, hcRL, hcRU, hcHL, hcmu1, hcmu2, hsG, hsR, hsH, _⟩ := hkkt
   rw [isRelaxedProfitMaxOptimal_iff]
   refine ⟨hmem, fun ⟨g', r', h'⟩ hy ↦ ?_⟩
   rw [GeneratorUnit.mem_genRelaxedSet_iff_linear] at hy
@@ -880,11 +1216,11 @@ theorem relaxedProfitMaxKkt_implies_isRelaxedProfitMaxOptimal
     linarith
   exact (sub_le_sub_left hsubgrad _).trans (sub_nonpos.mp hle0)
 
-/-- **Proposition 1 (`\label{Prop1}` / `\label{thm1}`)**: At any KKT point `(g⋆, r⋆, h⋆, p⋆, q⋆;
-\lambda⋆, \mu⋆, \gamma⋆)` of the TSC-OPF problem `\eqref{TSCOPF}`, if generator prices are set via
-`\eqref{pprice}`–`\eqref{hprice}` and reserve prices are nonnegative (`0 ≤ \alpha_j`), then
+/-- **Proposition 1 (Section III-B)**: At any KKT point `(g⋆, r⋆, h⋆, p⋆, q⋆;
+\lambda⋆, \mu⋆, \gamma⋆)` of the TSC-OPF problem (Eq. (1)), if generator prices are set via
+Eqs. (6a)–(6c) and reserve prices are nonnegative (`0 ≤ \alpha_j`), then
 `(g_j⋆, r_j⋆, h_j⋆)` is a globally optimal solution to each generator `j`'s exact non-convex profit
-maximization problem `\eqref{ProfMax}`. -/
+maximization problem (Eq. (3)). -/
 theorem prop1_incentiveAlignment {n m z ρ : ℕ}
     (prob : TscOpfProblem n m z ρ)
     (hM : IsGeneratorBusMatrix prob.genBusMat prob.busOf)
@@ -904,8 +1240,10 @@ theorem prop1_incentiveAlignment {n m z ρ : ℕ}
         (tscOpfGeneratorPrices prob g r h p mult.lambda mult.mu mult.gamma j)
         (g j, r j, h j) := by
   intro j
+  have hfeas := hkkt.1
+  rw [TscOpfProblem.isTscOpfFeasible_iff, TscOpfProblem.isAcOpfFeasible_iff] at hfeas
   have hmemExact : (g j, r j, h j) ∈ (prob.units j).genFeasibleSet :=
-    hkkt.1.1.2.2.1 j
+    hfeas.1.2.2.1 j
   have hkktRel := tscOpfKkt_implies_relaxedProfitMaxKkt prob hM hZ hkkt hzhDiff j (hAlpha j)
   have hoptRel := relaxedProfitMaxKkt_implies_isRelaxedProfitMaxOptimal
     (prob.units j) _ (hcostConv j) (hcostDiff j) hkktRel
@@ -954,7 +1292,8 @@ theorem prop1_incentiveAlignment_reserveFree {n m z ρ : ℕ}
       IsReserveFreeProfitMaxOptimal (prob.units j)
         (tscOpfGeneratorPrices prob g r h p mult.lambda mult.mu mult.gamma j)
         (g j, r j, h j) := by
-  obtain ⟨hfeas, _, hetaNonneg, _, hcompl, hstatG, hstatR, hstatH⟩ := hkkt
+  obtain ⟨hfeas, _, hetaNonneg, _, hcompl, hstatG, hstatR, hstatH, _, _, _, _⟩ := hkkt
+  rw [TscOpfProblem.isReserveFreeTscOpfFeasible_iff] at hfeas
   obtain ⟨_, _, hgenRF, _, _⟩ := hfeas
   intro j
   let prices := tscOpfGeneratorPrices prob g r h p mult.lambda mult.mu mult.gamma j
@@ -962,7 +1301,8 @@ theorem prop1_incentiveAlignment_reserveFree {n m z ρ : ℕ}
     rw [tscOpfGeneratorPrices_reservePrice, reservePrice_def]
     exact Finset.sum_eq_zero fun rIdx _ ↦ by
       rw [partialZH_eq_zero_of_indep (hindepZH rIdx), zero_mul]
-  refine ⟨hAlphaZero, hgenRF j, fun ⟨g', r', h'⟩ hy ↦ ?_⟩
+  refine ⟨hAlphaZero,
+    (isReserveFreeProfitMaxOptimal_iff _ _ _).2 ⟨hgenRF j, fun ⟨g', r', h'⟩ hy ↦ ?_⟩⟩
   rw [GeneratorUnit.mem_genReserveFreeSet_iff] at hy
   dsimp only at hy
   simp only [generatorProfit_apply]

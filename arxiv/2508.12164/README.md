@@ -1,8 +1,10 @@
-# Lean 4 Formalization of `arXiv:2508.12164v1`
+# Lean 4 Formalization of `arXiv:2508.12164v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Formalization in Lean 4 (`v4.36.0`, `module` system) of Matteo Bergamaschi, Sara Venturini,
 Francesco Tudisco, and Francesco Rinaldi, *An Efficient Network-aware Direct Search Method for
-Influence Maximization* (`arXiv:2508.12164v1`).
+Influence Maximization* (`arXiv:2508.12164v2`).
 
 All declarations live in `namespace Papers.arxiv_2508_12164` and are proved under **standard
 Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no external
@@ -10,7 +12,7 @@ axioms.
 
 ## Formalization Notes
 
-The following minor typographical and pseudocode discrepancies were identified in the compiled LaTeX source (`main_arxiv.tex`, `arXiv:2508.12164v1`) during formalization. Each item is accompanied by a machine-checked counterexample and a repaired formalization in `Papers/arxiv_2508_12164/` proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+The following minor typographical and pseudocode discrepancies were identified in the compiled LaTeX source (`main_arxiv.tex`, `arXiv:2508.12164v2`) during formalization. Each item is accompanied by a machine-checked counterexample and a repaired formalization in `Papers/arxiv_2508_12164/` proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 1. **Algorithm 1 (Section 3.2, `main_arxiv.tex:238,244`) — initial seed sum and threshold time index**:
    - *Discrepancy (line 238, line 248)*: Algorithm 1 initializes `s ← 0` and updates `s ← s + (1 - \gamma)^{t+1} x(t+1)_j`, omitting the `t = 0` term `\sum_j x_j(0)` present in eq. (1) (`s_j = \sum_{t=0}^\infty (1 - \gamma)^t x_j(t)`, `main_arxiv.tex:129–132`).
@@ -34,7 +36,7 @@ The following minor typographical and pseudocode discrepancies were identified i
 - **Title**: *An Efficient Network-aware Direct Search Method for Influence Maximization*
 - **Author(s)**: Matteo Bergamaschi, Sara Venturini, Francesco Tudisco, Francesco Rinaldi
 - **Copyright**: Copyright © 2025 Matteo Bergamaschi, Sara Venturini, Francesco Tudisco, Francesco Rinaldi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.12164 (`arXiv:2508.12164v1`); arXiv cs.SI (2025)
+- **Source**: https://arxiv.org/abs/2508.12164 (`arXiv:2508.12164v2`); arXiv cs.SI (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -50,4 +52,4 @@ The following minor typographical and pseudocode discrepancies were identified i
 ### Experimental Sections & Discrepancies
 
 - **Empirical sections**: Section 5 (`Numerical Experiments`), Section 6 (`Conclusions`), Appendix A (`Tests on artificial graphs`), and Appendix B (`Additional Results`) report empirical experiments on real-world SNAP networks and synthetic LFR benchmarks, plots, and future-work discussion. Their mathematical observation that GIP influence need not be submodular (lines 639 and 679) is formally proved in `GIPModel.lean` (`exists_gipSetInfluence_not_isSubmodular`); empirical benchmark figures and tables carry no additional mathematical theorems.
-- **Formalized repairs and formalization notes**: Four minor formula/pseudocode discrepancies in the compiled preprint (`arXiv:2508.12164v1`) are documented in `## Formalization Notes` alongside machine-checked counterexamples and verified repairs under standard Lean axioms.
+- **Formalized repairs and formalization notes**: Four minor formula/pseudocode discrepancies in the compiled preprint (`arXiv:2508.12164v2`) are documented in `## Formalization Notes` alongside machine-checked counterexamples and verified repairs under standard Lean axioms.

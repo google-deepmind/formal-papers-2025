@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Markus Faulhuber, "Operator-isomorphism
-   pairs and Zak transform methods for the study of Gabor systems", arXiv:2502.08358 (v1),
+   pairs and Zak transform methods for the study of Gabor systems", arXiv:2502.08358 (v2),
    https://arxiv.org/abs/2502.08358. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import TauCeti.Analysis.SpecialFunctions.Hermite.Function.Fourier.Hilbert
 
 Formalization of Section 6 (including Subsections 6.1 and 6.3) of Markus Faulhuber,
 *Operator-isomorphism pairs and Zak transform methods for the study of Gabor systems*
-(`arXiv:2502.08358v1`, 2025): Zak zeros of the `2π`-normalized Hermite functions `h_n`, Lemvig's
+(`arXiv:2502.08358v2`, 2025): Zak zeros of the `2π`-normalized Hermite functions `h_n`, Lemvig's
 vanishing identity for `Z (D_{√2}⁻¹ h_{4ℓ+2})` at `(1/4, 1/2)` and `(3/4, 1/2)`, unitary
 equivalence of two-window `ℤ²` systems with lattice unions, non-frame theorems for
 `G(h_{4ℓ+2}, (1/√2) ℤ²)` and `G(h_{4ℓ+2}, (1/√2) R_r ℤ²)`, the alternative proof via
@@ -52,7 +52,7 @@ frame criterion on `Λ ∪ (Λ + z)`.
 
 ## Source correspondence
 
-From `Zak_SampTA_Faulhuber.tex` (`arXiv:2502.08358v1`, Section 6):
+From `Zak_SampTA_Faulhuber.tex` (`arXiv:2502.08358v2`, Section 6):
 - Equation (91) & Section 6 (`lines 91, 272–276`): `hermiteFun`, `hermiteLp`,
   `zak_hermiteFun_zero_zero_eq`, `zak_hermiteFun_zero_zero_of_not_four_dvd` (`eq:zero_PSF`),
   `zak_hermiteFun_zero_half_half`, `zak_hermiteFun_zero_zero_pos`.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arka Adhikari, Joscha Henheik, Marius Lemm,
    Tom Wessel, "Uniform-in-temperature locality estimates for weakly interacting quantum
-   systems", arXiv:2508.15907 (v1), https://arxiv.org/abs/2508.15907v1. Original paper copyright
+   systems", arXiv:2508.15907 (v2), https://arxiv.org/abs/2508.15907v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Normed.Algebra.MatrixExponential
 
 Establishes the local-perturbations-perturb-locally (LPPL) estimate for weakly interacting
 finite-range quantum spin Hamiltonians on `ℤ^D`, matching Section 4 (`sec:LPPL`, `thm:LPPL`,
-and `sec:proof-LPPL`) of `arXiv:2508.15907v1`.
+and `sec:proof-LPPL`) of `arXiv:2508.15907v2`.
 
 Given `H_Λ = H^0_Λ + V_Λ` with gapped on-site terms `h_x` and relatively `a`-form-bounded
 interactions `v_x`, together with a Hermitian perturbation `W ∈ LocalAlg X q` supported on an
@@ -44,7 +44,7 @@ and supercluster slice resummation.
 
 ## Source correspondence
 
-Formalizes `arXiv:2508.15907v1`:
+Formalizes `arXiv:2508.15907v2`:
 * Section 4 (`sec:LPPL`, `thm:LPPL`);
 * Section 4.1 (`sec:proof-LPPL`, `lem:LPPL-split-two-clusters`, LPPL swapping theorem,
   LPPL supercluster resummation, and final LPPL estimate).
@@ -1260,7 +1260,7 @@ theorem lpplXi_pos (D q R : ℕ) [NeZero q] : 0 < lpplXi D q R := by
   obtain ⟨hθ0, hθ1⟩ := lpplTheta_bounds D q R
   exact div_pos (by positivity) (neg_pos.mpr (Real.log_neg hθ0 hθ1))
 
-/-- Explicit-constant form of the LPPL theorem (`thm:LPPL`, `arXiv:2508.15907v1`, Section 4):
+/-- Explicit-constant form of the LPPL theorem (`thm:LPPL`, `arXiv:2508.15907v2`, Section 4):
 reduces general `lpplA`-form-bounded interactions to non-positive interactions via the WLOG shift
 and applies `thm_LPPL_of_nonpos`. -/
 theorem thm_LPPL_explicit (D q R : ℕ) [NeZero q]
@@ -1329,7 +1329,7 @@ theorem thm_LPPL_explicit (D q R : ℕ) [NeZero q]
     ← lpplXi_def] at hmain
   exact hmain
 
-/-- Local perturbations perturb locally (`thm:LPPL`, `arXiv:2508.15907v1`, Section 4): for any
+/-- Local perturbations perturb locally (`thm:LPPL`, `arXiv:2508.15907v2`, Section 4): for any
 lattice dimension `D`, local Hilbert space dimension `q ≥ 1`, and interaction range `R`, there
 exist `a ∈ (0, 1)` and constants `C₁, C₂, ξ > 0` such that any Hamiltonian `H_Λ = H^0_Λ + V_Λ`
 with gapped on-site terms `h_x` and relatively `a`-form-bounded interactions `v_x` satisfies the

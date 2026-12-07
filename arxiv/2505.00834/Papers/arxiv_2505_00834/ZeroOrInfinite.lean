@@ -31,15 +31,15 @@ import TauCeti.MeasureTheory.Measure.Hausdorff
 /-!
 # Zero-or-Infinite Solutions, Hydrostatic Counterexample, and Tikhonov Regularization
 
-Formalizes the main continuous results of Section 2 (`\label{sec:problem_formulation}`, lines
-98–133) of Cocke et al. (`arXiv:2505.00834v1`), under standard Lean axioms:
+Formalizes the main continuous results of Section 2 (Theorem 1, Remark 2, and Eqs. (8)–(9))
+of Cocke et al. (`arXiv:2505.00834v1`), under standard Lean axioms:
 
-1. **Infinite-Dimensionality of Kernel Fields (`\label{th:0inf}`, lines 116–119)**: proves
+1. **Infinite-Dimensionality of Kernel Fields (Theorem 1, lines 116–119)**: proves
    atomlessness of the surface measure on `∂_t Ω` for `1 < d`, infinite-dimensionality of
    `TractionL2 Ω Γt`, and infinite-dimensionality of `𝒯₀ ∩ ker ℒ = ker ℒ̃` via
    `zeroForceKernelCombinedOp`.
-2. **Theorem 1 (`\label{th:0inf}`, lines 98–121)**: proves `continuous_zero_or_infinite_solutions`
-   for both admissible tractions and displacements satisfying `(\ref{eq:elas})`, and constructs a
+2. **Theorem 1 (Section 2, lines 98–121)**: proves `continuous_zero_or_infinite_solutions`
+   for both admissible tractions and displacements satisfying Eqs. (1a)–(1d), and constructs a
    non-vacuous infinite-solution witness on the open unit ball (`witness_unitBall_infinite`).
 3. **Hydrostatic Non-Existence Counterexample (line 120)**: constructs the homogeneous isotropic
    stiffness field `isotropicCrystalField` from `crystalAxisStiffness Y ν 0`, proves the exact
@@ -47,7 +47,7 @@ Formalizes the main continuous results of Section 2 (`\label{sec:problem_formula
    compatibility fails (`not_exists_isotropic_hydrostatic_of_ne`, `F = 0` specialization
    `not_exists_isotropic_hydrostatic_zero_force`), and proves non-existence for all `F` under
    zero transverse end tractions (`not_exists_isotropic_hydrostatic_of_zero_transverse`).
-4. **Remark 2 (`\label{eq:regularized_continuous_lsq}`, lines 123–133)**: proves that the
+4. **Remark 2 (Eqs. (8)–(9), lines 123–133)**: proves that the
    unregularized continuous least-squares problem has zero or infinitely many minimizers (always
    infinitely many when `𝒯_F` is nonempty), while the Tikhonov-regularized problem
    `min_{t ∈ 𝒯_F} ‖ℒ t - E‖₂² + λ² ‖t‖₂²` (`0 < λ`) admits a unique minimizer
@@ -78,12 +78,12 @@ Formalizes the main continuous results of Section 2 (`\label{sec:problem_formula
 
 ## Source correspondence
 
-* `\label{th:0inf}` (`hedm_strain_recovery.tex:98-121`): `tractionConstraintOp`,
+* Section 2, Theorem 1 (`hedm_strain_recovery.tex:98-121`): `tractionConstraintOp`,
   `zeroForceKernelCombinedOp`, `not_finiteDimensional_zeroForce_ker_forwardStrainOp`,
   `continuous_zero_or_infinite_solutions`, `isotropic_axial_compatibility`,
   `not_exists_isotropic_hydrostatic_of_ne`, `not_exists_isotropic_hydrostatic_zero_force`,
   `not_exists_isotropic_hydrostatic_of_zero_transverse`.
-* Remark 2, `\label{eq:regularized_continuous_lsq}` (`hedm_strain_recovery.tex:123-133`):
+* Section 2, Remark 2 & Eqs. (8)–(9) (`hedm_strain_recovery.tex:123-133`):
   `unregularized_continuous_lsq_zero_or_infinite`,
   `unregularized_continuous_lsq_infinite_of_nonempty`,
   `existsUnique_regularizedContinuousLsq`.
@@ -387,8 +387,8 @@ theorem mem_continuousAdmissibleTractionsFor_iff {d Ng : ℕ} (hd : 0 < d)
   rfl
 
 /-- The set of displacement fields `u ∈ H¹(Ω; ℝ^d)` consistent with axial load `F`,
-grain-averaged strains `E`, and the elasticity equations `(\ref{eq:elas})`
-(`hedm_strain_recovery.tex:98-114`). -/
+grain-averaged strains `E`, and the elasticity equations (Eqs. (1a)–(1d),
+`hedm_strain_recovery.tex:98-114`). -/
 def continuousAdmissibleDisplacements {d Ng : ℕ} (hd : 0 < d)
     {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin d))))
@@ -421,8 +421,8 @@ theorem mem_continuousAdmissibleDisplacements_iff {d Ng : ℕ} (hd : 0 < d)
   rfl
 
 /-- Membership in `continuousAdmissibleDisplacements` is equivalent to satisfying the rigid-body
-constraint `(\ref{eq:elas_constraint})`, the full weak Neumann elasticity equations
-`(\ref{eq:elas})` for some `t ∈ 𝒯_F`, and the grain-averaging equation `(\ref{eq:ave})`. -/
+constraint (Eq. (1d)), the full weak Neumann elasticity equations
+(Eqs. (1a)–(1d)) for some `t ∈ 𝒯_F`, and the grain-averaging equation (Eq. (3)). -/
 theorem mem_continuousAdmissibleDisplacements_iff_weak {d Ng : ℕ} (hd : 0 < d)
     {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin d))))
@@ -500,7 +500,7 @@ theorem add_smul_mem_continuousAdmissibleTractionsFor {d Ng : ℕ} (hd : 0 < d)
   rw [map_add, map_smul, hk_ker, smul_zero, add_zero]
   exact ht₀.2
 
-/-- **Theorem 1 (`\label{th:0inf}`, `hedm_strain_recovery.tex:98-121`)**: When `1 < d` and
+/-- **Theorem 1 (Section 2, `hedm_strain_recovery.tex:98-121`)**: When `1 < d` and
 `∂_t Ω = Γt_top ∪ Γt_bot` has positive surface measure, both the admissible traction solution set
 and the admissible displacement solution set for any `(F, E)` are either empty or infinite. -/
 theorem continuous_zero_or_infinite_solutions {d Ng : ℕ} (hd : 1 < d)
@@ -1174,7 +1174,7 @@ theorem mem_unregularizedContinuousLsqMinimizers_iff {d Ng : ℕ} (hd : 0 < d)
   rfl
 
 /-- Regularized continuous Tikhonov least-squares objective `‖ℒ t - E‖₂² + λ² ‖t‖₂²`
-(`\ref{eq:regularized_continuous_lsq}`, `hedm_strain_recovery.tex:130`). -/
+(Section 2, Remark 2, Eq. (9), `hedm_strain_recovery.tex:130`). -/
 def regularizedContinuousLsqObj {d Ng : ℕ} (hd : 0 < d)
     {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin d))))
@@ -1215,9 +1215,9 @@ private lemma norm_sq_toStrainEucCLM (d Ng : ℕ) (A : Fin Ng → Matrix (Fin d)
   refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
   simp [Real.norm_eq_abs, sq_abs]
 
-/-- **Remark 2 (unregularized dichotomy, `hedm_strain_recovery.tex:125-128`)**: the unregularized
-continuous least-squares problem has either zero or infinitely many minimizers when `1 < d` and
-`∂_t Ω` has positive surface measure. -/
+/-- **Remark 2 (unregularized dichotomy, Eq. (8), `hedm_strain_recovery.tex:125-128`)**: the
+unregularized continuous least-squares problem has either zero or infinitely many minimizers when
+`1 < d` and `∂_t Ω` has positive surface measure. -/
 theorem unregularized_continuous_lsq_zero_or_infinite {d Ng : ℕ} (hd : 1 < d)
     {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin d))))
@@ -1313,7 +1313,7 @@ theorem unregularized_continuous_lsq_infinite_of_nonempty {d Ng : ℕ} (hd : 1 <
     exact hmin
   · exact hinf
 
-/-- **Remark 2 (unique regularized Tikhonov reconstruction, `\ref{eq:regularized_continuous_lsq}`,
+/-- **Remark 2 (unique regularized Tikhonov reconstruction, Eq. (9),
 `hedm_strain_recovery.tex:128-133`)**: for any penalty `0 < λ` and nonempty admissible traction set
 `𝒯_F`, `min_{t ∈ 𝒯_F} ‖ℒ t - E‖₂² + λ² ‖t‖₂²` admits a unique minimizer `t* ∈ 𝒯_F`. -/
 theorem existsUnique_regularizedContinuousLsq {d Ng : ℕ} (hd : 0 < d)

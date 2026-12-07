@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anup Kushwaha, Om Prakash, "Hulls of Free
-   Linear Codes over a Non-Unital Ring", arXiv:2512.12335 (v1),
+   Linear Codes over a Non-Unital Ring", arXiv:2512.12335 (v2),
    https://arxiv.org/abs/2512.12335. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,11 +13,11 @@ module
 public import Papers.arxiv_2512_12335.TableHelpers
 
 /-!
-# Section 4 Classification Tables 5–8a: Length `8`, Ranks `5..7` (`arXiv:2512.12335v1`)
+# Section 4 Classification Tables 5–8a: Length `8`, Ranks `5..7` (`arXiv:2512.12335v2`)
 
 Formalizes entries `#49..#78` of the `l₁`-optimal free `FineRingE`-linear code classification in
 Section 4 (`Tables 5–8a`, `L1527–L1845`) of Anup Kushwaha and Om Prakash, *Hulls of Free Linear
-Codes over a Non-Unital Ring* (`arXiv:2512.12335v1`), covering `(8, 5, 2)`, `(8, 6, 1)`, and
+Codes over a Non-Unital Ring* (`arXiv:2512.12335v2`), covering `(8, 5, 2)`, `(8, 6, 1)`, and
 `(8, 7, 2)` codes with hull rank `l = 1`, together with verified errata and repairs for
 `#53/#61` (duplicate `(8, 5, 2)` class with repaired 20th class `tab6_7RepCode`), `#77` (`l = 2`
 instead of `l = 1`), and `#78` (`7 × 7` printed matrix instead of `[8, 7, 2]`), and pairwise

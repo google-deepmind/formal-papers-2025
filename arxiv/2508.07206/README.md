@@ -1,10 +1,12 @@
-# Applying the Spectral Method for Modeling Linear Filters: Butterworth, Linkwitz--Riley, and Chebyshev Filters (`arXiv:2508.07206v1`)
+# Applying the Spectral Method for Modeling Linear Filters: Butterworth, Linkwitz--Riley, and Chebyshev Filters (`arXiv:2508.07206v2`)
 
-Lean 4 formalization of Konstantin A. Rybakov and Egor D. Shermatov, *Applying the Spectral Method for Modeling Linear Filters: Butterworth, Linkwitz--Riley, and Chebyshev Filters* (`arXiv:2508.07206v1`, *Franklin Open* 2026, 14, 100508), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Konstantin A. Rybakov and Egor D. Shermatov, *Applying the Spectral Method for Modeling Linear Filters: Butterworth, Linkwitz--Riley, and Chebyshev Filters* (`arXiv:2508.07206v2`, *Franklin Open* 2026, 14, 100508), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-During the formalization of Konstantin A. Rybakov and Egor D. Shermatov, *Applying the Spectral Method for Modeling Linear Filters: Butterworth, Linkwitz--Riley, and Chebyshev Filters* (`arXiv:2508.07206v1`, `Article_arXiv_v2.tex`), two statement discrepancies were identified in the compiled LaTeX source and resolved with explicit counterexamples and amended formulations.
+During the formalization of Konstantin A. Rybakov and Egor D. Shermatov, *Applying the Spectral Method for Modeling Linear Filters: Butterworth, Linkwitz--Riley, and Chebyshev Filters* (`arXiv:2508.07206v2`, `Article_arXiv_v2.tex`), two statement discrepancies were identified in the compiled LaTeX source and resolved with explicit counterexamples and amended formulations.
 
 ### 1. Proportional Block Upper Integration Limit (Section 3, line 217 vs. lines 239--240)
 
@@ -29,14 +31,14 @@ During the formalization of Konstantin A. Rybakov and Egor D. Shermatov, *Applyi
 - **Title**: *Applying the Spectral Method for Modeling Linear Filters: Butterworth, Linkwitz--Riley, and Chebyshev filters*
 - **Author(s)**: Konstantin A. Rybakov, Egor D. Shermatov
 - **Copyright**: Copyright © 2026 Konstantin A. Rybakov, Egor D. Shermatov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.07206 (`arXiv:2508.07206v1`); DOI: https://doi.org/10.1016/j.fraope.2026.100508; *Franklin Open* 2026, 14, 100508
+- **Source**: https://arxiv.org/abs/2508.07206 (`arXiv:2508.07206v2`); DOI: https://doi.org/10.1016/j.fraope.2026.100508; *Franklin Open* 2026, 14, 100508
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Mathematical coverage**: Formalizes all mathematical formulations, algebraic equivalences, integral identities, spectral operator formulas, filter characterizations, error norms, and statistical estimators in Sections 2--5 and the Appendix of `Article_arXiv_v2.tex` (`arXiv:2508.07206v1`), together with concrete counterexamples and repairs for two formula discrepancies documented in `## Formalization Notes`. Floating-point numerical tables and figures in Section 5 and the Appendix serve as empirical visualizations and are not formalized as theorem statements.
+- **Mathematical coverage**: Formalizes all mathematical formulations, algebraic equivalences, integral identities, spectral operator formulas, filter characterizations, error norms, and statistical estimators in Sections 2--5 and the Appendix of `Article_arXiv_v2.tex` (`arXiv:2508.07206v2`), together with concrete counterexamples and repairs for two formula discrepancies documented in `## Formalization Notes`. Floating-point numerical tables and figures in Section 5 and the Appendix serve as empirical visualizations and are not formalized as theorem statements.
 
 ## Module Structure
 

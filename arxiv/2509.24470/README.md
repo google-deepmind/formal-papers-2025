@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2509.24470v1` — *A Source Identification Problem for the Bi-Parabolic Equation Containing a Poly-harmonic Operator*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical statement discrepancies and minor typographical notes found while formalizing `DDT-source_bulletin-Duy-04-09-20h30.tex` (*A Source Identification Problem for the Bi-Parabolic Equation Containing a Poly-harmonic Operator*, Dang Duc Trong, Bui Thanh Duy, and Nguyen Dang Minh, `arXiv:2509.24470v1`).

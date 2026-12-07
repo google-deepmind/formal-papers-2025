@@ -1,9 +1,0 @@
-✔ [7527/7627] Built Papers.arxiv_2512_00703.IrreversibleMetric (13s)
-✖ [7598/7691] Building Papers.arxiv_2512_00703.MeanAndMomentConcentration (10s)
-error: Papers/arxiv_2512_00703/MeanAndMomentConcentration.lean:742:17: `Real.enorm_eq_ofReal_abs` has been deprecated: Use `Real.eNorm_eq_ofReal_abs` instead
-✔ [8205/8345] Built Papers.arxiv_2512_00703.ObservableDiameter (8.9s)
-✔ [8319/8477] Built PaperLib.Meta.Megatheorem (4.9s)
-✔ [8359/8531] Built PaperLib.Probability.GaussianTail.MillsRatio (18s)
-✔ [8803/8977] Built PaperLib.Geometry.Finsler.SmoothMeasure (20s)
-✔ [8916/9063] Built PaperLib.Analysis.NonlinearPotentialPDE.PLaplacian.Vector (17s)
-✔ [9907/10093] Built PaperLib.Geometry.Finsler.LorentzFinsler.EulerHomogeneity (13s)

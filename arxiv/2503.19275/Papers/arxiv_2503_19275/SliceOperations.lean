@@ -41,13 +41,14 @@ slice infrastructure on `CylindricalNetwork` supporting the axial decomposition 
   branch-cut-free angle selection and contiguous-block decomposition of `sliceMatrix`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_19275
 
 section BlockColOps
 
 /-- Concatenate a list of column blocks left-to-right. -/
+@[expose]
 def concatBlocks {α : Type*} : List (List α) → List α
   | [] => []
   | B :: tl => B ++ concatBlocks tl
@@ -441,6 +442,7 @@ section AxialSlices
 
 /-- Homeomorphism `[0, 1] ≃ₜ [z(src e), z(dst e)]` induced by the strictly increasing axial
 coordinate of `N.embedE e`. -/
+@[expose]
 noncomputable def edgeAxialHomeo (N : CylindricalNetwork) (e : N.E) :
     Set.Icc (0 : ℝ) 1 ≃ₜ
       Set.Icc ((N.embedV (N.src e)).2 : ℝ) ((N.embedV (N.dst e)).2 : ℝ) := by
@@ -522,6 +524,7 @@ theorem edgeAxialHomeo_symm_mem_Ioo (N : CylindricalNetwork) (e : N.E)
     exact hlt.ne hs_val.symm
 
 /-- Edges of `N` crossing the level circle `S¹ × {t}`. -/
+@[expose]
 def CrossE (N : CylindricalNetwork) (t : ℝ) : Type :=
   { e : N.E // ((N.embedV (N.src e)).2 : ℝ) < t ∧ t < ((N.embedV (N.dst e)).2 : ℝ) }
 
@@ -532,6 +535,7 @@ noncomputable instance (N : CylindricalNetwork) (t : ℝ) : DecidableEq (CrossE 
   Classical.decEq _
 
 /-- Unique parameter `s ∈ (0, 1)` where edge `e : CrossE N t` crosses `S¹ × {t}`. -/
+@[expose]
 noncomputable def sCross (N : CylindricalNetwork) (t : ℝ) (e : CrossE N t) :
     Set.Icc (0 : ℝ) 1 :=
   (edgeAxialHomeo N e.1).symm ⟨t, e.2.1.le, e.2.2.le⟩
@@ -541,6 +545,7 @@ theorem sCross_def (N : CylindricalNetwork) (t : ℝ) (e : CrossE N t) :
     sCross N t e = (edgeAxialHomeo N e.1).symm ⟨t, e.2.1.le, e.2.2.le⟩ := rfl
 
 /-- Crossing point on `Circle` of `e : CrossE N t` at height `t`. -/
+@[expose]
 noncomputable def crossPt (N : CylindricalNetwork) (t : ℝ) (e : CrossE N t) : Circle :=
   (N.embedE e.1 (sCross N t e)).1
 
@@ -563,6 +568,7 @@ theorem crossPt_injective (N : CylindricalNetwork) (t : ℝ) :
     hb₁.1 hb₁.2 hb₂.1 hb₂.2 (Prod.ext hc (Subtype.ext hz))
 
 /-- Principal argument `Complex.arg (exp (-θ) * crossPt N t e) ∈ (-π, π]` at height `t`. -/
+@[expose]
 noncomputable def crossArg (N : CylindricalNetwork) (θ t : ℝ) (e : CrossE N t) : ℝ :=
   Complex.arg ((Circle.exp (-θ) * crossPt N t e : Circle) : ℂ)
 
@@ -578,6 +584,7 @@ theorem crossArg_injective (N : CylindricalNetwork) (θ t : ℝ) :
 
 /-- Unique enumeration `Fin (Fintype.card (CrossE N t)) ≃ CrossE N t` sorted in strictly
 increasing order of `crossArg N θ t`. -/
+@[expose]
 noncomputable def crossOrder (N : CylindricalNetwork) (θ t : ℝ) :
     Fin (Fintype.card (CrossE N t)) ≃ CrossE N t :=
   let e₀ := (Fintype.equivFin (CrossE N t)).symm
@@ -594,6 +601,7 @@ theorem crossOrder_strictMono (N : CylindricalNetwork) (θ t : ℝ) :
 
 /-- Weighted source-to-edge measurement vector
 `r ↦ boundaryMeasurement N (srcs r) (src e) * w(e)`. -/
+@[expose]
 noncomputable def sliceCol {m : ℕ} (N : CylindricalNetwork) (srcs : Fin m ↪ N.V) (e : N.E) :
     Fin m → ℝ :=
   fun r ↦ N.boundaryMeasurement (srcs r) (N.src e) * (N.weight e : ℝ)
@@ -605,6 +613,7 @@ theorem sliceCol_apply {m : ℕ} (N : CylindricalNetwork) (srcs : Fin m ↪ N.V)
     sliceCol N srcs e r = N.boundaryMeasurement (srcs r) (N.src e) * (N.weight e : ℝ) := rfl
 
 /-- Boundary measurement matrix of the cut network `N_t` at height `t` ordered by `crossOrder`. -/
+@[expose]
 noncomputable def sliceMatrix {m : ℕ} (N : CylindricalNetwork) (srcs : Fin m ↪ N.V)
     (θ t : ℝ) : Matrix (Fin m) (Fin (Fintype.card (CrossE N t))) ℝ :=
   Matrix.of fun r j ↦ sliceCol N srcs (crossOrder N θ t j).1 r

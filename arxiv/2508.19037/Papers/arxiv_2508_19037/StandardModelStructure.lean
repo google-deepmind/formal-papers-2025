@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2508_19037.ModelCategories
+import Papers.arxiv_2508_19037.ModelCategories
 public import Papers.arxiv_2508_19037.GCGWHSpaces
 
 import TauCeti.Topology.Homotopy.SerreFibration.Basic
@@ -55,7 +55,7 @@ Hausdorff bases (used in `MappingCylinderCofibrations.lean` to prove Proposition
 None.
 -/
 
-@[expose] public section
+public section
 
 universe u
 
@@ -86,11 +86,13 @@ instance instCategoryGCGWHObj (G : Type u) [Group G] [TopologicalSpace G] :
           rw [EquivariantMap.map_smul f.hom h x, EquivariantMap.map_smul g.hom h] }
 
 /-- Constructor for morphisms in `GCGWHObj.{u, u} G` from an `EquivariantMap G X Y`. -/
+@[expose]
 def GCGWHHom.of {G : Type u} [Group G] [TopologicalSpace G] {X Y : GCGWHObj.{u, u} G}
     (f : EquivariantMap G X Y) : X ⟶ Y :=
   GCGWHHom.mk f
 
 /-- Underlying `EquivariantMap G X Y` of a morphism `f : X ⟶ Y` in `GCGWHObj.{u, u} G`. -/
+@[expose]
 def GCGWHHom.toEquivariantMap {G : Type u} [Group G] [TopologicalSpace G] {X Y : GCGWHObj.{u, u} G}
     (f : X ⟶ Y) : EquivariantMap G X Y :=
   (f : GCGWHHom X Y).hom
@@ -105,6 +107,7 @@ lemma GCGWHHom.ext {G : Type u} [Group G] [TopologicalSpace G] {X Y : GCGWHObj.{
   exact EquivariantMap.ext h
 
 /-- Forgetful functor from `GCGWHObj.{u, u} G` to `TopCat.{u}`. -/
+@[expose]
 def gcgwhForgetToTop (G : Type u) [Group G] [TopologicalSpace G] :
     GCGWHObj.{u, u} G ⥤ TopCat.{u} where
   obj X := TopCat.of X
@@ -117,6 +120,7 @@ def gcgwhForgetToTop (G : Type u) [Group G] [TopologicalSpace G] :
     rfl
 
 /-- `H`-fixed point functor `X ↦ X^H` from `GCGWHObj.{u, u} G` to `TopCat.{u}`. -/
+@[expose]
 def gcgwhFixedPointFunctor {G : Type u} [Group G] [TopologicalSpace G] (H : Subgroup G) :
     GCGWHObj.{u, u} G ⥤ TopCat.{u} where
   obj X := TopCat.of (MulAction.fixedPoints H X)
@@ -131,6 +135,7 @@ def gcgwhFixedPointFunctor {G : Type u} [Group G] [TopologicalSpace G] (H : Subg
 /-- Standard weak equivalences of `G`-CGWH spaces (`[Swe, Prop. B.7]`): `G`-equivariant maps
 `f : X ⟶ Y` such that `f^H : X^H → Y^H` is a weak homotopy equivalence for every closed subgroup
 `H ≤ G`. -/
+@[expose]
 def standardGWeakEquivalences (G : Type u) [Group G] [TopologicalSpace G] :
     MorphismProperty (GCGWHObj.{u, u} G) :=
   fun {_ _} f ↦ ∀ (H : Subgroup G), IsClosed (H : Set G) →
@@ -138,6 +143,7 @@ def standardGWeakEquivalences (G : Type u) [Group G] [TopologicalSpace G] :
 
 /-- Standard fibrations of `G`-CGWH spaces (`[Swe, Prop. B.7]`): `G`-equivariant maps `f : X ⟶ Y`
 such that `f^H : X^H → Y^H` is a Serre fibration for every closed subgroup `H ≤ G`. -/
+@[expose]
 def standardGFibrations (G : Type u) [Group G] [TopologicalSpace G] :
     MorphismProperty (GCGWHObj.{u, u} G) :=
   fun {_ _} f ↦ ∀ (H : Subgroup G), IsClosed (H : Set G) →
@@ -146,6 +152,7 @@ def standardGFibrations (G : Type u) [Group G] [TopologicalSpace G] :
 
 /-- Standard cofibrations of `G`-CGWH spaces (`[Swe, Prop. B.7]`): morphisms having the left
 lifting property with respect to all standard acyclic fibrations. -/
+@[expose]
 def standardGCofibrations (G : Type u) [Group G] [TopologicalSpace G] :
     MorphismProperty (GCGWHObj.{u, u} G) :=
   (standardGFibrations G ⊓ standardGWeakEquivalences G).llp
@@ -197,10 +204,12 @@ theorem standardGFibrations_terminal_from {G : Type u} [Group G] [TopologicalSpa
 section ConeHelper
 
 /-- Equivalence relation collapsing `A × {1}` to a single apex in `A × I`. -/
+@[expose]
 def coneRel (A : Type u) : (A × I) → (A × I) → Prop :=
   fun p₁ p₂ ↦ p₁ = p₂ ∨ (p₁.2 = 1 ∧ p₂.2 = 1)
 
 /-- Setoid defining the unreduced topological cone `ConeSpace A`. -/
+@[expose]
 def coneSetoid (A : Type u) : Setoid (A × I) where
   r := coneRel A
   iseqv :=
@@ -217,6 +226,7 @@ def coneSetoid (A : Type u) : Setoid (A × I) where
         · exact Or.inr ⟨h1, h4⟩ }
 
 /-- Unreduced topological cone `(A × I) ⧸ (A × {1})`. -/
+@[expose]
 def ConeSpace (A : Type u) : Type u :=
   Quotient (coneSetoid A)
 
@@ -225,10 +235,12 @@ instance instTopologicalSpaceConeSpace (A : Type u) [TopologicalSpace A] :
   instTopologicalSpaceQuotient
 
 /-- Canonical quotient map `A × I → ConeSpace A`. -/
+@[expose]
 def coneMk {A : Type u} (p : A × I) : ConeSpace A :=
   Quotient.mk (coneSetoid A) p
 
 /-- Apex `[a, 1]` of `ConeSpace A`. -/
+@[expose]
 def coneApex (A : Type u) (a : A) : ConeSpace A :=
   coneMk (a, 1)
 
@@ -242,6 +254,7 @@ lemma coneMk_eq_iff {A : Type u} (p₁ p₂ : A × I) :
 
 /-- For `r < 1`, the quotient projection embeds `A × [0, r]` homeomorphically onto its image in
 `ConeSpace A`. -/
+@[expose]
 noncomputable def coneSliceHomeo {A : Type u} [TopologicalSpace A] (r : I) (hr : r < 1) :
     A × Set.Iic r ≃ₜ (coneMk '' ((Set.univ : Set A) ×ˢ Set.Iic r) : Set (ConeSpace A)) := by
   let g : A × Set.Iic r → coneMk '' ((Set.univ : Set A) ×ˢ Set.Iic r) :=
@@ -462,6 +475,7 @@ variable {G : Type u} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 /-- Functor `X ↦ cgwhMappingSpace K X` on `GCGWHObj.{u, u} G` for a compact Hausdorff `G`-space
 `K`, sending a morphism `f : X ⟶ Y` to post-composition
 `cgwhMappingSpacePostcomp K (GCGWHHom.toEquivariantMap f)`. -/
+@[expose]
 def mappingSpaceFunctor (K : Type u) [TopologicalSpace K] [CompactSpace K] [T2Space K]
     [MulAction G K] [ContinuousSMul G K] :
     GCGWHObj.{u, u} G ⥤ GCGWHObj.{u, u} G where

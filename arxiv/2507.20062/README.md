@@ -1,7 +1,9 @@
 # Type R $\lambda$-Permutation Approach to Velleman's Open Problem
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Type R $\lambda$-Permutation Approach to Velleman's Open Problem*
-(`arXiv:2507.20062v1`), proved unconditionally under standard Lean axioms (`propext`,
+(`arXiv:2507.20062v2`), proved unconditionally under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) and zero external axiom assumptions.
 
 ## Source & Attribution
@@ -15,7 +17,7 @@ Lean 4 formalization of *Type R $\lambda$-Permutation Approach to Velleman's Ope
 - **Copyright**: Copyright © 2025 Polymath Jr. 2020 Collaboration, Hadi Hammoud, Andrew D Harsh,
   Antonio Marino, Assaf Marzan, Daniil Nikolievich Shaposhnikov, Kealan Vasquez, Hui Xiao, Yunus
   Zeytuncu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.20062 (`arXiv:2507.20062v1`, submitted 2025-07-30);
+- **Source**: https://arxiv.org/abs/2507.20062 (`arXiv:2507.20062v2`, submitted 2025-07-30);
   arXiv math.CO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
@@ -29,7 +31,7 @@ Lean 4 formalization of *Type R $\lambda$-Permutation Approach to Velleman's Ope
 ## Scope & Mathematical Summary
 
 Every mathematical definition, theorem, proposition, remark claim, and concrete series example in
-Sections 1–3 of `arXiv:2507.20062v1` (Section 4 consists solely of open future-work prose) is
+Sections 1–3 of `arXiv:2507.20062v2` (Section 4 consists solely of open future-work prose) is
 formalized inside `namespace Papers.arxiv_2507_20062` under standard Lean axioms:
 
 1. **Sequential series convergence, $\lambda$-permutations, and Velleman's block-number theorem**:

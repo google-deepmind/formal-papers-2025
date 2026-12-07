@@ -10,7 +10,6 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 public import Mathlib.LinearAlgebra.CrossProduct
 public import Papers.arxiv_2502_13038.RotationMetrics
 
@@ -72,12 +71,12 @@ application to object characterisation and identification in metal detection"*
 ## Source correspondence
 
 Corresponds to `mptnumanalpaperv8.tex` (`arXiv:2502.13038v1`):
-* Section 3.2 (`\label{sect:prodmetrics}`, lines 222–235): product metric `d_{prod}`, sign-flip
+* Section 3.2 (lines 222–235): product metric `d_{prod}`, sign-flip
   subgroup in `SO(n)`, minimal rotation distance over `±1` column sign changes, well-defined
   metric on symmetric matrices with strictly decreasing eigenvalues, and `O(n)`-orbit classification
   by ordered eigenvalues.
-* Appendix A (`\label{sect:appendixexplicteig}`, lines 1578–1611): Cardano–Smith `3 × 3` symmetric
-  eigenvalue formulas (eqs. 38a–c), adjugate rank-one nullspace eigenvectors for simple
+* Appendix A (lines 1578–1611): Cardano–Smith `3 × 3` symmetric
+  eigenvalue formulas (lines 1580–1587), adjugate rank-one nullspace eigenvectors for simple
   eigenvalues, and `3 × 3` column cross-product eigenvectors.
 
 ## Formalization Notes
@@ -219,7 +218,7 @@ def evenSignDiagGroup (n : ℕ) : Subgroup (Matrix.specialOrthogonalGroup (Fin n
     rw [hinv, hA, Matrix.diagonal_transpose]
 
 /-- Membership characterization for `evenSignDiagGroup n`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_evenSignDiagGroup_iff {n : ℕ} (S : Matrix.specialOrthogonalGroup (Fin n) ℝ) :
     S ∈ evenSignDiagGroup n ↔
       ∃ s : Fin n → ℝ, (∀ i, s i = 1 ∨ s i = -1) ∧ S.1 = Matrix.diagonal s :=
@@ -1261,7 +1260,8 @@ theorem cardano_eigenvalues₀ {A : Matrix (Fin 3) (Fin 3) ℝ} (hA : A.IsHermit
 
 /-- **Erratum witness 1 (Appendix A, line 1587)**: the paper writes `√(p² - q²) / q`, which takes
 a negative radicand `p² - q² = -155 / 9 < 0` on the concrete `3 × 3` symmetric matrix
-`A = diag(4, -1, -3)` with distinct eigenvalues `4 > -1 > -3` (whereas `p³ - q² = 100 / 3 ≥ 0`). -/
+`A = diag(4, -1, -3)` with distinct eigenvalues `4 > -1 > -3`
+(whereas `p³ - q² = 1225 / 27 ≥ 0`). -/
 theorem cardano_discriminant_erratum_counterexample :
     let A : Matrix (Fin 3) (Fin 3) ℝ := Matrix.diagonal ![4, -1, -3]
     A.IsHermitian ∧
@@ -1278,7 +1278,7 @@ theorem cardano_discriminant_erratum_counterexample :
     rw [cardanoQ_def, hdev, Matrix.det_diagonal, Fin.prod_univ_three]; norm_num
   refine ⟨hA, ?_, ?_, ?_⟩ <;> rw [hp, hq] <;> norm_num
 
-/-- **Erratum witness 2 (Appendix A, eq. 38a)**: the paper's un-doubled expression
+/-- **Erratum witness 2 (Appendix A, line 1582)**: the paper's un-doubled expression
 `m + √p cos φ` yields `3 / 2` on `A = diag(3, 0, -3)` (with distinct eigenvalues `3 > 0 > -3`),
 which is not an eigenvalue of `A`, whereas `cardanoEig₁ A = m + 2 √p cos φ = 3` is exact. -/
 theorem cardano_factor_two_erratum_counterexample :

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liding Xu, Ye-Chao Liu, Sebastian Pokutta,
    "Convex semidefinite tensor optimization and quantum entanglement", arXiv:2511.05258,
-   https://arxiv.org/abs/2511.05258v2. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2511.05258v1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ $\mathrm{PSDT}_{\mathbb{F}}(\mathbf{d})$ are self-dual versus strictly contained
 cones, explicit non-PSD swap-type block-positive witnesses whenever at least two modes have
 dimension $\ge 2$, metric-projection entanglement witnesses separating every entangled density
 matrix from $\mathrm{Sep}(\mathbf{d})$, and an explicit Bell-state witness for *Convex semidefinite
-tensor optimization and quantum entanglement* (`arXiv:2511.05258v2`).
+tensor optimization and quantum entanglement* (`arXiv:2511.05258v1`).
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ tensor optimization and quantum entanglement* (`arXiv:2511.05258v2`).
 
 ## Source correspondence
 
-Corresponds to `paperv2.tex` (`arXiv:2511.05258v2`, Section 2.1):
+Corresponds to `paperv2.tex` (`arXiv:2511.05258v1`, Section 2.1):
 - Self-duality dichotomy (`m = 1` vs `m ≥ 2` strict dual inclusion, `paperv2.tex` L475,
   L504–507): `Papers.arxiv_2511_05258.isSelfDual_realPsdtCone_unipartite`,
   `Papers.arxiv_2511_05258.isSelfDual_hermPsdtCone_unipartite`,
@@ -68,7 +68,7 @@ Corresponds to `paperv2.tex` (`arXiv:2511.05258v2`, Section 2.1):
 
 ## Formalization Notes
 
-In `paperv2.tex` (`arXiv:2511.05258v2`, Section 2.1, L475), the proposition asserts that
+In `paperv2.tex` (`arXiv:2511.05258v1`, Section 2.1, L475), the proposition asserts that
 $\mathrm{PSDT}_{\mathbb{F}}^*(\mathbf{d})$ strictly contains
 $\mathrm{PSDT}_{\mathbb{F}}(\mathbf{d})$
 for all $m \ge 2$. When some subsystem has dimension $d_k = 0$ or at most one subsystem has

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Attila Joó, "Hindrance from a wasteful
-   common independent set", arXiv:2501.04342v1, https://arxiv.org/abs/2501.04342v1. Original
+   common independent set", arXiv:2501.04342v3, https://arxiv.org/abs/2501.04342v3. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.TautoSet
 # Preliminaries for Hindrance from a Wasteful Common Independent Set
 
 This module formalizes Sections 1, 2.1, 2.3, and 4.1 (countable case) of Attila Joó,
-*Hindrance from a wasteful common independent set* (`arXiv:2501.04342v1`):
+*Hindrance from a wasteful common independent set* (`arXiv:2501.04342v3`):
 
 * **Set-theoretic preliminaries**: $\Delta$-systems (`IsDeltaSystem`), small-cardinality
   non-stationarity, Fodor's pressing-down lemma (`exists_isStationary_preimage_singleton_of_lt`),

@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 # PLRS Summand Minimality Counterexample and Sharpness Witness
 
 This module formalizes a genuine Positive Linear Recurrence Sequence (PLRS) counterexample to the
-converse ("only if") direction of Theorem 3.14 (`arXiv:2510.15923v1`, lines 914–916), together
+converse ("only if") direction of Theorem 3.14 (`arXiv:2510.15923v2`, lines 914–916), together
 with a sharpness witness showing that dropping weak decrease can violate summand minimality.
 
 ## Main declarations
@@ -39,7 +39,7 @@ with a sharpness witness showing that dropping weak decrease can violate summand
 
 ## Source correspondence
 
-* Theorem 3.14 (`\label{thm:plrs-summand-minimality}`, `arXiv:2510.15923v1`, lines 914–916):
+* Theorem 3.14 (`arXiv:2510.15923v2`, lines 914–916):
   `not_antitone_of_isSummandMinimalPLRS_counterexample` refutes the necessity ("only if")
   direction quoted in Theorem 3.14; `not_isSummandMinimalPLRS_oneThreePLRSSignature` shows that
   arbitrary non-antitone signatures need not be summand minimal.

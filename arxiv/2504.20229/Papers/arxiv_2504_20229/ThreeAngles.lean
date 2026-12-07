@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Helmut Linde, "An improved bound for the
-   ground state of a Schrödinger operator on a loop", arXiv:2504.20229 (v1),
+   ground state of a Schrödinger operator on a loop", arXiv:2504.20229 (v2),
    https://arxiv.org/abs/2504.20229. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Topology.Order.Real
 This module formalizes the Three Angles Lemma, its two-angle orthogonal corollaries, the
 trigonometric identities used in Estimate 2 of Section 4.3, and the positive-weights covering
 bounds underlying Lemma 3.5 and Lemma 4.3 in Helmut Linde's paper *An improved bound for the
-ground state energy of a Schrödinger operator on a loop* (`arXiv:2504.20229v1`).
+ground state energy of a Schrödinger operator on a loop* (`arXiv:2504.20229v2`).
 
 ## Main declarations
 
@@ -52,7 +52,7 @@ ground state energy of a Schrödinger operator on a loop* (`arXiv:2504.20229v1`)
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2504.20229v1`):
+* `main.tex` (`arXiv:2504.20229v2`):
   * Section 3.5 (`lem:EvenlyDistributedCriticalAngles`, lines 323–328):
     `le_xyEnergy_of_Ico_cover`.
   * Section 4.2 (`lem:three_angles`, `eq:three_angles_lemma`, `eq:N_decomposed`,

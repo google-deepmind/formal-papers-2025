@@ -18,30 +18,30 @@ import Papers.arxiv_2503_01721.LengthTwoPaths
 /-!
 # Counting Nonzero Triangles in Representation Graphs of Quadratic Forms
 
-This module formalizes Lemma 4.5 (`\label{lem:CyclesLength3With0}`) and Example 4.6
+This module formalizes Lemma 4.5 (`main.tex:1084–1095`) and Example 4.6
 (`main.tex:1079–1156`) of Nico Lorenz and Marc Christian Zimmermann, *Diameter and Girth of
 Representation Graphs of Quadratic Forms* (`arXiv:2503.01721v1`), under standard Lean axioms.
 
 ## Main declarations
 
-* **Lemma 4.5(1) (`lem:CyclesLength3With00`)**: `cCount_one_eq_zero_of_char_ne_three`,
+* **Lemma 4.5(1) (`main.tex:1087`)**: `cCount_one_eq_zero_of_char_ne_three`,
   `two_mul_cCount_one_eq_of_char_three`, `cCount_one_eq_div_two_of_char_three`.
-* **Lemma 4.5(2) (`lem:CyclesLength3With01`)**: `mem_unitRepSet_iff_exists_split_one`,
+* **Lemma 4.5(2) (`main.tex:1088–1090`)**: `mem_unitRepSet_iff_exists_split_one`,
   `two_mul_cCount_two_eq_of_split_one`, `cCount_two_eq_div_two_of_split_one`,
   `two_mul_cCount_two_eq_of_split_one_of_char_ne_three`,
   `cCount_two_eq_div_two_of_split_one_of_char_ne_three`,
   `cCount_two_eq_zero_of_not_mem_unitRepSet`, `cCount_two_eq_zero_of_no_split_one`.
-* **Lemma 4.5(3) (`lem:CyclesLength3With02`)**: `equivalent_of_prod_equivalent_of_finite`,
+* **Lemma 4.5(3) (`main.tex:1091–1093`)**: `equivalent_of_prod_equivalent_of_finite`,
   `exists_orthogonalGroup_map_eq_of_equivalent_binaryQuadForm`,
   `orthogonalGroupStabilizerEquivProd`, `natCard_binaryQuadForm_subspaces_mul_eq`,
   `natCard_trianglesInSubspace_eq`, `cCount_two_mul_orthogonalGroup_eq`,
   `cCount_two_eq_orthogonalGroup_formula`, `cCount_two_eq_zero_of_no_binaryQuadForm_subspace`.
-* **Example 4.6**: `natCard_orthogonalGroup_eq_mul_of_split_one`,
+* **Example 4.6 (`main.tex:1132–1156`)**: `natCard_orthogonalGroup_eq_mul_of_split_one`,
   `example_sum_four_squares_zmod_five`.
 
 ## Formalization Notes (`arXiv:2503.01721v1`)
 
-In Lemma 4.5(2) (`\label{lem:CyclesLength3With01}`), when `char(F) = 3` we have `3a = 0`, so the
+In Lemma 4.5(2) (`main.tex:1088–1090`), when `char(F) = 3` we have `3a = 0`, so the
 zero vector `w₀ = 0 ∈ V_{q', 0}` yields `w = (1/2) v = -v` which is linearly dependent on `v`
 (already counted in `c_1`, not `c_2`). Removing `{0}` yields the sharp formula
 `c_2 = |V_{q, a}| * |V_{q', 3a} \ {0}| / 2` valid for all `char(F) ≠ 2`, which reduces verbatim to
@@ -136,17 +136,17 @@ private lemma cCount_eq_natCard_trianglePairs [Fintype V] (q : QuadraticForm F V
     Module.finrank F (Submodule.span F (p : Set V)) = k}
   rw [cCount_def, trianglesAtZeroOfDim_def, Nat.card_eq_fintype_card, ← Finset.card_univ]
   refine Finset.card_bij
-    (fun γ hγ ↦ (⟨(repGraph_cyclesOfLengthAt_three_zero_equiv q a
+    (fun γ hγ ↦ (⟨(repGraphCyclesOfLengthAtThreeZeroEquiv q a
         ⟨γ, (Finset.mem_filter.mp hγ).1⟩).1,
-      (repGraph_cyclesOfLengthAt_three_zero_equiv q a ⟨γ, (Finset.mem_filter.mp hγ).1⟩).2, by
+      (repGraphCyclesOfLengthAtThreeZeroEquiv q a ⟨γ, (Finset.mem_filter.mp hγ).1⟩).2, by
         rw [← triangleSpanDim_eq_finrank_span_equiv q a ⟨γ, (Finset.mem_filter.mp hγ).1⟩]
         exact (Finset.mem_filter.mp hγ).2⟩ : Pk))
     (fun _ _ ↦ Finset.mem_univ _)
     (fun _ _ _ _ h ↦ congrArg Subtype.val
-      ((repGraph_cyclesOfLengthAt_three_zero_equiv q a).injective
+      ((repGraphCyclesOfLengthAtThreeZeroEquiv q a).injective
         (Subtype.ext (congrArg (fun x : Pk ↦ x.1) h)))) fun ⟨p, hp, hdim⟩ _ ↦ ?_
-  let γ := (repGraph_cyclesOfLengthAt_three_zero_equiv q a).symm ⟨p, hp⟩
-  have heq := (repGraph_cyclesOfLengthAt_three_zero_equiv q a).apply_symm_apply ⟨p, hp⟩
+  let γ := (repGraphCyclesOfLengthAtThreeZeroEquiv q a).symm ⟨p, hp⟩
+  have heq := (repGraphCyclesOfLengthAtThreeZeroEquiv q a).apply_symm_apply ⟨p, hp⟩
   exact ⟨γ.1, Finset.mem_filter.mpr ⟨γ.2, (triangleSpanDim_eq_finrank_span_equiv q a γ).trans
     (by rw [heq]; exact hdim)⟩,
     Subtype.ext (congrArg (fun x : {p : Finset V // IsTrianglePairAtZero q a p} ↦ x.1) heq)⟩
@@ -272,7 +272,7 @@ theorem equivalent_of_prod_equivalent_of_finite [Finite F]
 
 end SharedHelpers
 
-/-! ### 2. Lemma 4.5(1) (`\label{lem:CyclesLength3With00}`) -/
+/-! ### 2. Lemma 4.5(1) (`main.tex:1087`) -/
 
 section Lemma45Part1
 
@@ -320,7 +320,7 @@ private lemma orderedTrianglePair_dim_one_iff {q : QuadraticForm F V} {a : F} (h
     rw [sub_neg_eq_add, ← two_smul F v, q.map_smul, hqv, smul_eq_mul]
     linear_combination a * h3
 
-/-- **Lemma 4.5(1) (`\label{lem:CyclesLength3With00}`, `char(F) ≠ 3`)**: for any quadratic form `q`
+/-- **Lemma 4.5(1) (`main.tex:1087`, `char(F) ≠ 3`)**: for any quadratic form `q`
 on a finite `F`-vector space `V` with `char(F) ≠ 3` and `a ≠ 0`, `cCount q a 1 = 0`. -/
 theorem cCount_one_eq_zero_of_char_ne_three [Fintype V]
     {q : QuadraticForm F V} {a : F} (ha : a ≠ 0) (h3 : (3 : F) ≠ 0) :
@@ -332,7 +332,7 @@ theorem cCount_one_eq_zero_of_char_ne_three [Fintype V]
     ⟨fun ⟨⟨v, w⟩, h⟩ ↦ h3 ((orderedTrianglePair_dim_one_iff ha v w).mp h).1⟩
   rw [Nat.card_eq_zero.mpr (Or.inl hempty)] at h2; omega
 
-/-- **Lemma 4.5(1) (`\label{lem:CyclesLength3With00}`, `char(F) = 3`, double-counting form)**:
+/-- **Lemma 4.5(1) (`main.tex:1087`, `char(F) = 3`, double-counting form)**:
 for any quadratic form `q` on a finite `F`-vector space `V` with `(3 : F) = 0` and `a ≠ 0`,
 `2 * cCount q a 1 = Nat.card (valueSet q a)`. -/
 theorem two_mul_cCount_one_eq_of_char_three [Fintype V]
@@ -347,7 +347,7 @@ theorem two_mul_cCount_one_eq_of_char_three [Fintype V]
         ((orderedTrianglePair_dim_one_iff ha v w).mp h).2.2.symm
       right_inv := fun ⟨_, _⟩ ↦ rfl }
 
-/-- **Lemma 4.5(1) (`\label{lem:CyclesLength3With00}`, `char(F) = 3`, division form)**:
+/-- **Lemma 4.5(1) (`main.tex:1087`, `char(F) = 3`, division form)**:
 for any quadratic form `q` on a finite `F`-vector space `V` with `(3 : F) = 0` and `a ≠ 0`,
 `cCount q a 1 = Nat.card (valueSet q a) / 2` and `2 ∣ Nat.card (valueSet q a)`. -/
 theorem cCount_one_eq_div_two_of_char_three [Fintype V]
@@ -358,7 +358,7 @@ theorem cCount_one_eq_div_two_of_char_three [Fintype V]
 
 end Lemma45Part1
 
-/-! ### 3. Lemma 4.5(2) (`\label{lem:CyclesLength3With01}`) -/
+/-! ### 3. Lemma 4.5(2) (`main.tex:1088–1090`) -/
 
 section Lemma45Part2
 
@@ -426,7 +426,7 @@ theorem mem_unitRepSet_iff_exists_split_one [Invertible (2 : F)] [FiniteDimensio
     rw [e.symm.map_app]
     simp [QuadraticMap.prod_apply, QuadraticMap.weightedSumSquares_apply]
 
-/-- **Lemma 4.5(2) (`\label{lem:CyclesLength3With01}`, sharp universal formula for all
+/-- **Lemma 4.5(2) (`main.tex:1088–1090`, sharp universal formula for all
 `char(F) ≠ 2`, double-counting form)**: if `q ≅ ⟨a⟩ ⊥ q'` with `a ≠ 0` and `q` polar-nondegenerate,
 then `2 * cCount q a 2 = |V_{q, a}| * |V_{q', 3a} \ {0}|`. -/
 theorem two_mul_cCount_two_eq_of_split_one [Finite F] [Invertible (2 : F)]
@@ -556,7 +556,7 @@ theorem two_mul_cCount_two_eq_of_split_one [Finite F] [Invertible (2 : F)]
       Subtype.ext (Subtype.ext h2w)⟩
   rw [Finset.sum_congr rfl hfib, Finset.sum_const, smul_eq_mul]
 
-/-- **Lemma 4.5(2) (`\label{lem:CyclesLength3With01}`, sharp universal formula for all
+/-- **Lemma 4.5(2) (`main.tex:1088–1090`, sharp universal formula for all
 `char(F) ≠ 2`, division form)**: `cCount q a 2 = |V_{q, a}| * |V_{q', 3a} \ {0}| / 2`. -/
 theorem cCount_two_eq_div_two_of_split_one [Finite F] [Invertible (2 : F)]
     [FiniteDimensional F V] [Fintype V]
@@ -568,7 +568,7 @@ theorem cCount_two_eq_div_two_of_split_one [Finite F] [Invertible (2 : F)]
       Nat.card (valueSet q a) * Nat.card (valueSet q' (3 * a) \ ({0} : Set W) : Set W) / 2 := by
   have h := two_mul_cCount_two_eq_of_split_one hq ha heq; omega
 
-/-- **Lemma 4.5(2) (`\label{lem:CyclesLength3With01}`, `char(F) ≠ 2, 3`, double-counting form)**:
+/-- **Lemma 4.5(2) (`main.tex:1088–1090`, `char(F) ≠ 2, 3`, double-counting form)**:
 when `(3 : F) ≠ 0`, `0 ∉ V_{q', 3a}`, recovering the literal paper formula
 `2 * cCount q a 2 = |V_{q, a}| * |V_{q', 3a}|`. -/
 theorem two_mul_cCount_two_eq_of_split_one_of_char_ne_three [Finite F] [Invertible (2 : F)]
@@ -582,7 +582,7 @@ theorem two_mul_cCount_two_eq_of_split_one_of_char_ne_three [Finite F] [Invertib
     mul_ne_zero h3 ha (by simpa [mem_valueSet] using h0.symm)
   simpa [Set.sdiff_singleton_eq_self h0_not] using two_mul_cCount_two_eq_of_split_one hq ha heq
 
-/-- **Lemma 4.5(2) (`\label{lem:CyclesLength3With01}`, `char(F) ≠ 2, 3`, division form)**:
+/-- **Lemma 4.5(2) (`main.tex:1088–1090`, `char(F) ≠ 2, 3`, division form)**:
 `cCount q a 2 = |V_{q, a}| * |V_{q', 3a}| / 2`. -/
 theorem cCount_two_eq_div_two_of_split_one_of_char_ne_three [Finite F] [Invertible (2 : F)]
     [FiniteDimensional F V] [Fintype V]
@@ -593,7 +593,7 @@ theorem cCount_two_eq_div_two_of_split_one_of_char_ne_three [Finite F] [Invertib
     cCount q a 2 = Nat.card (valueSet q a) * Nat.card (valueSet q' (3 * a)) / 2 := by
   have h := two_mul_cCount_two_eq_of_split_one_of_char_ne_three hq ha h3 heq; omega
 
-/-- **Lemma 4.5(2) (`\label{lem:CyclesLength3With01}`, otherwise branch)**: if `a ∉ unitRepSet q`
+/-- **Lemma 4.5(2) (`main.tex:1088–1090`, otherwise branch)**: if `a ∉ unitRepSet q`
 (`a ≠ 0`), then `cCount q a 2 = 0`. -/
 theorem cCount_two_eq_zero_of_not_mem_unitRepSet [Fintype V]
     {q : QuadraticForm F V} {a : F} (ha : a ≠ 0) (hnot : a ∉ unitRepSet q) :
@@ -605,7 +605,7 @@ theorem cCount_two_eq_zero_of_not_mem_unitRepSet [Fintype V]
     ⟨fun ⟨⟨v, _⟩, _, _, _, hqv, _, _, _⟩ ↦ hnot (mem_unitRepSet.mpr ⟨ha, v, hqv⟩)⟩
   rw [Nat.card_eq_zero.mpr (Or.inl hempty)] at h2; omega
 
-/-- **Lemma 4.5(2) (`\label{lem:CyclesLength3With01}`, otherwise branch in split form)**: if no
+/-- **Lemma 4.5(2) (`main.tex:1088–1090`, otherwise branch in split form)**: if no
 submodule `W` satisfies `q ≅ ⟨a⟩ ⊥ q|_W`, then `cCount q a 2 = 0`. -/
 theorem cCount_two_eq_zero_of_no_split_one [Invertible (2 : F)] [FiniteDimensional F V] [Fintype V]
     {q : QuadraticForm F V} {a : F} (ha : a ≠ 0)
@@ -617,7 +617,7 @@ theorem cCount_two_eq_zero_of_no_split_one [Invertible (2 : F)] [FiniteDimension
 
 end Lemma45Part2
 
-/-! ### 4. Lemma 4.5(3) (`\label{lem:CyclesLength3With02}`) -/
+/-! ### 4. Lemma 4.5(3) (`main.tex:1091–1093`) -/
 
 section Lemma45Part3
 
@@ -684,6 +684,7 @@ theorem exists_orthogonalGroup_map_eq_of_equivalent_binaryQuadForm [Finite F]
 
 /-- Canonical bijection between the stabilizer in `O(q)` of a polar-nondegenerate submodule `W` and
 `O(q|_W) × O(q|_{W^⊥})`. -/
+@[nolint defsWithUnderscore]
 noncomputable def orthogonalGroupStabilizerEquivProd [FiniteDimensional F V]
     (q : QuadraticForm F V) (W : Submodule F V) (hW : IsNondegeneratePolar (q.restrict W)) :
     {σ : TauCeti.QuadraticMap.orthogonalGroup q // W.map (σ : V ≃ₗ[F] V).toLinearMap = W} ≃
@@ -1019,7 +1020,7 @@ theorem natCard_trianglesInSubspace_eq [Finite F] [FiniteDimensional F V]
   exact congrArg Subtype.val
     (by change σ (e x₀) + σ (e y₀) = u; rw [← map_add, ← map_add]; exact hσ_eq)
 
-/-- **Lemma 4.5(3) (`\label{lem:CyclesLength3With02}`, multiplicative form)**: over any finite field
+/-- **Lemma 4.5(3) (`main.tex:1091–1093`, multiplicative form)**: over any finite field
 `F` with `char(F) ≠ 3` (including `char(F) = 2`), for polar-nondegenerate `q`, `a ≠ 0`, and
 `q ≅ [a, a⁻¹] ⊥ q'`,
 `c_2 * (|O([a, a⁻¹])| * |O(q')|) = |V_{[a, a⁻¹], 3a}| * |O(q)|`. -/
@@ -1080,7 +1081,7 @@ theorem cCount_two_mul_orthogonalGroup_eq [Finite F] [FiniteDimensional F V] [Fi
     _ = Nat.card (valueSet (binaryQuadForm a a⁻¹) (3 * a)) *
           Nat.card (TauCeti.QuadraticMap.orthogonalGroup q) := by rw [horb]
 
-/-- **Lemma 4.5(3) (`\label{lem:CyclesLength3With02}`, division form and divisibility)**: over any
+/-- **Lemma 4.5(3) (`main.tex:1091–1093`, division form and divisibility)**: over any
 finite field `F` with `char(F) ≠ 3`, for polar-nondegenerate `q`, `a ≠ 0`, and
 `q ≅ [a, a⁻¹] ⊥ q'`,
 `c_2 = |V_{[a, a⁻¹], 3a}| * |O(q)| / (|O([a, a⁻¹])| * |O(q')|)` with exact divisibility. -/
@@ -1108,7 +1109,7 @@ theorem cCount_two_eq_orthogonalGroup_formula [Finite F] [FiniteDimensional F V]
   exact ⟨Nat.eq_div_of_mul_eq_left (Nat.mul_ne_zero hpos1.ne' hpos2.ne') hmul,
     ⟨cCount q a 2, by rw [← hmul, mul_comm]⟩⟩
 
-/-- **Lemma 4.5(3) (`\label{lem:CyclesLength3With02}`, otherwise branch)**: if no submodule `W`
+/-- **Lemma 4.5(3) (`main.tex:1091–1093`, otherwise branch)**: if no submodule `W`
 satisfies `q|_W ≅ [a, a⁻¹]`, then `cCount q a 2 = 0`. -/
 theorem cCount_two_eq_zero_of_no_binaryQuadForm_subspace [Fintype V]
     {q : QuadraticForm F V} {a : F} (ha : a ≠ 0)

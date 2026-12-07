@@ -1,5 +1,7 @@
 # Graphical Global Optimization for Nonconvex Regularization Functions (`arXiv:2505.03899v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the graphical global optimization framework introduced by Danial Davarnia and Mohammadreza Kiaghadi for parameter estimation of statistical models with nonconvex regularization and norm-bounding constraints, formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

@@ -12,12 +12,14 @@ module
 -/
 
 public import Mathlib.Analysis.Matrix.PosDef
-public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
-public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
-public import TauCeti.Probability.Distributions.Gaussian.Affine
+public import Mathlib.Probability.HasLaw
+public import Mathlib.Probability.Independence.Basic
 
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
+import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
+import TauCeti.Probability.Distributions.Gaussian.Affine
 
 /-!
 # Core Primitives for Hierarchical Gaussian Random Fields
@@ -45,14 +47,13 @@ formalization of Sohail Reddy's hierarchical Karhunen–Loève and SPDE decompos
 
 ## Source correspondence
 
-* `formulation.tex`, Section 3 (`sec:mldecomposition`, lines 134–148): spectral equivalence
-  notation $f_\ell \simeq g_\ell$ and bilinear form pullback $\mathcal{C}_\ell = \mathcal{I}^T
-  \mathcal{C}_L \mathcal{I}$.
-* `formulation.tex`, Section 3.1 (`subsec:pdedecomp`, lines 207–216): Galerkin projection
+* `formulation.tex`, Section 3 (lines 134–148): spectral equivalence notation $f_\ell \simeq
+  g_\ell$ and bilinear form pullback $\mathcal{C}_\ell = \mathcal{I}^T \mathcal{C}_L \mathcal{I}$.
+* `formulation.tex`, Section 3.1 (lines 207–216): Galerkin projection
   $\mathcal{Q}_L = P \Pi_A$ with $\Pi_A = A_\ell^{-1} P^T A_L$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -233,12 +234,14 @@ def galerkinProjection (P : Matrix ι_f ι_c ℝ)
 /-- Definitional unfolding lemma for `galerkinRestriction`. -/
 theorem galerkinRestriction_def (P : Matrix ι_f ι_c ℝ)
     (A_c : Matrix ι_c ι_c ℝ) (A_f : Matrix ι_f ι_f ℝ) :
-    galerkinRestriction P A_c A_f = A_c⁻¹ * Pᵀ * A_f := rfl
+    galerkinRestriction P A_c A_f = A_c⁻¹ * Pᵀ * A_f := by
+  rw [galerkinRestriction]
 
 /-- Definitional unfolding lemma for `galerkinProjection`. -/
 theorem galerkinProjection_def (P : Matrix ι_f ι_c ℝ)
     (A_c : Matrix ι_c ι_c ℝ) (A_f : Matrix ι_f ι_f ℝ) :
-    galerkinProjection P A_c A_f = P * galerkinRestriction P A_c A_f := rfl
+    galerkinProjection P A_c A_f = P * galerkinRestriction P A_c A_f := by
+  rw [galerkinProjection]
 
 /-- Under the Galerkin relation $P^T A_L P = A_\ell$ with invertible $A_\ell$, restriction is a
 left inverse to prolongation: $\Pi_A P = I$. -/

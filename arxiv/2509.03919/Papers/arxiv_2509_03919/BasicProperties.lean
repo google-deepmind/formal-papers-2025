@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sudip Bera, Peter J. Cameron, "On the
    difference of the intersection power graph and the power graph of a finite group",
-   arXiv:2509.03919, https://arxiv.org/abs/2509.03919, DOI:
-   https://doi.org/10.1016/j.disc.2026.115387. Original paper copyright (c) 2026 the author(s),
+   arXiv:2509.03919v2, https://arxiv.org/abs/2509.03919v2, DOI:
+   https://doi.org/10.1016/j.disc.2026.115387. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -30,7 +30,7 @@ import TauCeti.LinearAlgebra.Projectivization.PSL.Simple
 # Basic Properties and Induced-Subgraph Universality of Difference Graphs
 
 This module formalizes Section 3 of S. Bera and P. J. Cameron, *"On the difference of the
-intersection power graph and the power graph of a finite group"* (`arXiv:2509.03919`), under
+intersection power graph and the power graph of a finite group"* (`arXiv:2509.03919v2`), under
 standard Lean axioms on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
 
 1. **Power-graph and $p$-group bridges** (lines 297–323): order-$p$ subgroup counts, Burnside's
@@ -73,7 +73,7 @@ standard Lean axioms on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
   `not_diffGraph_adj_of_mem_genSet`, `diffGraph_induce_genSet_eq_bot`,
   `undeletedDiffGraph_adj_of_mem_genSet`, `genSet_ne_of_diffGraph_adj`,
   `diffGraph_adj_of_mem_genSet`, `exists_diffGraph_adj_of_mem_genSet`.
-- Lines 346–394 (`\label{t:univ}` and Subsection 3.1): `spernerIntersectionGraph`,
+- Lines 346–394 (Theorem 3.8 and Subsection 3.1): `spernerIntersectionGraph`,
   `exists_spernerFamily_iso`, `exists_spernerFamily_embedding`,
   `isEmpty_diffGraphVertex_zmod_prime`,
   `exists_cyclic_squarefree_diffGraph_embedding_of_isAntichain`,
@@ -82,7 +82,7 @@ standard Lean axioms on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
 
 ## Formalization Notes
 
-1. In `\label{l:dom}` (lines 314–323), cases (1) and (3) overlap on cyclic $p$-groups (e.g.
+1. In Lemma 3.5 (lines 314–323), cases (1) and (3) overlap on cyclic $p$-groups (e.g.
    $G = \mathbb{Z}_2$, $x = 1$; `dom_branches_overlap_zmod2`). Restricting case (2) to nontrivial
    generators of non-$p$-groups and case (3) to $x \neq 1$ yields a pairwise-disjoint 4-way
    partition (`forall_mem_zpowers_or_iff_disjoint_cases`, `disjoint_dom_refined_cases`).

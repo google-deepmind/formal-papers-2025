@@ -23,7 +23,7 @@ Formalization of the unbiased sample covariance matrix, componentwise sample var
 (ZCA/sphering) and diagonal (standard-deviation) data normalizations, correlation preservation
 under diagonal normalization, and exact-arithmetic affine and normalization invariance of the
 ordinary least squares (OLS) polynomial propagator estimator, multi-step forecasts, and Valid
-Prediction Time ($\mathsf{VPT}_\varepsilon$) for `arXiv:2507.09652v1` (*"Machine-Precision
+Prediction Time ($\mathsf{VPT}_\varepsilon$) for `arXiv:2507.09652v2` (*"Machine-Precision
 Prediction of Low-Dimensional Chaotic Systems from Noise-Free Data"* by Christof Schötz and Niklas
 Boers), proved under standard Lean axioms.
 
@@ -61,11 +61,11 @@ Boers), proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2507.09652v1` (`sec_setup.tex`): unbiased sample covariance
+- `arXiv:2507.09652v2` (`sec_setup.tex`): unbiased sample covariance
   $\hat\Sigma$, sample variances $\hat\sigma_k^2$, full normalization
   $\tilde y_i = \hat\Sigma^{-1/2}(y_i - \hat\mu)$, diagonal normalization
   $\tilde y_i = \hat S^{-1/2}(y_i - \hat\mu)$, and inverse rescaling to original coordinates.
-- `arXiv:2507.09652v1` (`sec_setup.tex`, `\label{ssec:numerics}` and `sec_app_normalize.tex`):
+- `arXiv:2507.09652v2` (`sec_setup.tex`, `\label{ssec:numerics}` and `sec_app_normalize.tex`):
   exact-arithmetic invariance of the estimated polynomial propagator,
   multi-step forecasts, and $\mathsf{VPT}_\varepsilon$ under invertible affine transformations and
   full or diagonal data normalization.

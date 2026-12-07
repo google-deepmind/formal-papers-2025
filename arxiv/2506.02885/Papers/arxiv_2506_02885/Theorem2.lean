@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiangtao Shi, Fanjie Xu, Na Li, "On an
-   extension of Shlyk's theorem", arXiv:2506.02885, https://arxiv.org/abs/2506.02885v1. Original
+   extension of Shlyk's theorem", arXiv:2506.02885, https://arxiv.org/abs/2506.02885v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ import TauCeti.LinearAlgebra.Matrix.SpecialLinearGroup.Basic
 # Nilpotency of the Intersection of Non-Nilpotent Maximal Subgroups Containing a Sylow Normalizer
 
 This module formalizes Section 2 and Theorem 1.2 of Jiangtao Shi,
-Fanjie Xu, and Na Li, *"On an extension of Shlyk's theorem"* (`arXiv:2506.02885v1`), under
+Fanjie Xu, and Na Li, *"On an extension of Shlyk's theorem"* (`arXiv:2506.02885v2`), under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`): in any finite non-solvable
 group $G$, the intersection `sylowNormalizerMaximalInf G` of all non-nilpotent maximal subgroups
 of $G$ containing the normalizer of some Sylow subgroup is a proper nilpotent subgroup of $G$.
@@ -80,7 +80,7 @@ subgroup of order $5$).
 
 ## Formalization Notes
 
-* `On_an_extension_of_Shlyk__theorem.tex` (`arXiv:2506.02885v1`),
+* `On_an_extension_of_Shlyk__theorem.tex` (`arXiv:2506.02885v2`),
   Section 2, lines 162 and 173–175: Case (1) (lines 156–157) invokes an arbitrary nilpotent
   maximal subgroup $T$ without establishing existence, and line 162 concludes unconditionally that
   every Sylow subgroup of $N$ is contained in some nilpotent maximal subgroup of $G$; lines

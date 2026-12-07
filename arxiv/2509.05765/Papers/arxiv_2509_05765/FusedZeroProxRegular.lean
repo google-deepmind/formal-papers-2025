@@ -17,7 +17,7 @@ import PaperLib.Optimization.VariationalAnalysis.ProxRegularity
 /-!
 # Fused Zero-Norm Box Regularizer: Prox-Regularity and Cluster Modulus Bounds
 
-Formalizes Example `\eqref{exam-g}`(ii) (`g(x) = λ ‖x‖₀ + λ₀ ‖B x‖₀ + δ_Ω(x)` for `0 ≤ λ`,
+Formalizes `Eq. (31)`(ii) (`g(x) = λ ‖x‖₀ + λ₀ ‖B x‖₀ + δ_Ω(x)` for `0 ≤ λ`,
 `0 ≤ λ₀`, `B ∈ ℝ^{p × n}`, and box `Ω = [l, u]`), global variational properties, the support
 subspace `𝒮(x)`, unconditional `0`-prox-regularity on `Ω`, and `IsClusterProxModulusBounded` from
 Yuqia Wu, Pengcheng Wu, Yaohua Hu, Shaohua Pan, and Xiaoqi Yang, *A Globalized Semismooth Newton
@@ -49,7 +49,8 @@ section CarriersAndGlobal
 
 variable {p n : ℕ}
 
-/-- Matrix-general fused zero-norm plus box regularizer `\eqref{exam-g}`(ii):
+/-- Matrix-general fused zero-norm plus box regularizer (`Eq. (31)`(ii),
+`Final_version.tex:900-901`):
 `g(x) = λ ‖x‖₀ + λ₀ ‖B x‖₀ + δ_{[l, u]}(x)` on `EuclideanSpace ℝ (Fin n)`. -/
 noncomputable def fusedZeroMatrixBoxReg (lam lam₀ : ℝ) (B : Matrix (Fin p) (Fin n) ℝ)
     (l u x : EuclideanSpace ℝ (Fin n)) : EReal :=
@@ -294,7 +295,7 @@ section ProxRegularAndModulus
 variable {p n : ℕ}
 
 /-- Linear subspace `𝒮(x) = {z | (0 < λ → supp(z) ⊆ supp(x)) ∧ (0 < λ₀ → supp(Bz) ⊆ supp(Bx))}`
-extending `\label{prop-supp}`/`Final_version.tex:912` uniformly to `0 ≤ λ`, `0 ≤ λ₀`. -/
+extending Proposition 5.2 (`Final_version.tex:912`) uniformly to `0 ≤ λ`, `0 ≤ λ₀`. -/
 def effSubspace (lam lam₀ : ℝ) (B : Matrix (Fin p) (Fin n) ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : Submodule ℝ (EuclideanSpace ℝ (Fin n)) where
   carrier := {z : EuclideanSpace ℝ (Fin n) |
@@ -310,7 +311,7 @@ def effSubspace (lam lam₀ : ℝ) (B : Matrix (Fin p) (Fin n) ℝ)
     · simp [PiLp.smul_apply, ha.1 h i hi]
     · simp [map_smul, PiLp.smul_apply, ha.2 h j hj]
 
-@[simp, grind =]
+@[grind =]
 theorem mem_effSubspace_iff {lam lam₀ : ℝ} {B : Matrix (Fin p) (Fin n) ℝ}
     {x z : EuclideanSpace ℝ (Fin n)} :
     z ∈ effSubspace lam lam₀ B x ↔

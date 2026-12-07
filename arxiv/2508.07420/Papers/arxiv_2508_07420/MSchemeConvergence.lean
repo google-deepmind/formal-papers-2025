@@ -63,10 +63,25 @@ of Remark 3.4 (`remark:MS`).
   $G_3^i \le 2 M \tau \le G_1^i$, whereas when $1 + \epsilon < 2 M \tau$ the M-scheme reduces to
   the L-scheme and the sharp separating constant is $\min(2 M \tau, 1 + \epsilon)$
   (`mScheme_coeffG_bounds`, `lemma_3_8_clipping_counterexample`).
-* In `arXiv:2508.07420v1`, the case split in the proof of Lemma 3.8 (`main.tex:1049-1114`) uses
-  $b \equiv \mathrm{id}$ below $u^*$ and $B' \equiv 1$ above $u^*$ (`IsCanonicalSplitting`), which
-  holds automatically for `(decompSmallB, decompCapB)` (`mScheme_convergence_decomp`) and is needed
-  even in the unclipped regime $2 M \tau < 1 + \epsilon$ (`lemma_3_8_noncanonical_counterexample`).
+* In `arXiv:2508.07420v1`, the proof of Lemma 3.8 (`main.tex:1049-1155`) relies on
+  $b \equiv \mathrm{id}$ below $u^*$ and $B' \equiv 1$ above $u^*$ (`IsCanonicalSplitting uStar b
+  B`, corresponding to the explicit `(2.7a)`–`(2.7b)` decomposition referenced at
+  `main.tex:422-423`). Because the proofs of Theorem 3.3 and Remark 3.4 route through Lemma 3.8,
+  every formalized Lemma 3.8, Theorem 3.3, and Remark 3.4 theorem (`mScheme_coeffG_bounds_of_le`,
+  `mScheme_coeffG_bounds`, `mScheme_convergence`, `mScheme_single_degenerate_step_bound`,
+  `mScheme_single_degenerate_step_bound_sInf`, `mScheme_single_degenerate_linear_convergence`,
+  `mScheme_nondegenerate_linear_convergence`, `mScheme_nondegenerate_linear_convergence_sInf`,
+  `mScheme_single_degenerate_iterated_contraction`, `mScheme_combined_iterated_contraction`)
+  assumes `IsCanonicalSplitting uStar b B` (discharged automatically in
+  `mScheme_convergence_decomp`). Note that `lemma_3_8_noncanonical_counterexample` refutes Lemma
+  3.8's $G_3^0 \le \min(2 M \tau, 1 + \epsilon)$ bound for non-canonical `(A.1b)` splittings, not
+  Theorem 3.3's convergence itself on that constant-$0$ witness.
+* In `mScheme_convergence`, global $L^1(\Omega)$ convergence of $s_n^i \to s_n$ uses
+  `(hΦ : IsDiffusionPhi ω Φ)` and nonnegativity `(hz_nonneg : 0 ≤ᵐ[DomainMeasure Ω] zS z)`
+  from Proposition 2.5 rather than assuming `StrictMono B` on $(-\infty, 0)$, so the theorem
+  applies directly to constant-$0$ negative extensions such as Section 5.2's `(paperToySmallB,
+  paperToyCapB)` (`isSplittingPair_paperToy`). `mScheme_convergence_decomp` also retains its
+  unconditional $L^2(\Omega)$-data signature via `IsRegularDiffusionPhi.strictMono_decompCapB`.
 -/
 
 public section
@@ -411,9 +426,6 @@ private theorem isSplittingPair_noncanonRho :
         deriv_B_nonneg := fun s ↦ by linarith [(hd_bounds s).1]
         deriv_B_le_one := fun s ↦ by linarith [(hd_bounds s).2]
         deriv_sum_ge_one := fun s ↦ by linarith [(hd_bounds s).1]
-        strictMono_B := strictMonoOn_univ.mp
-          (strictMonoOn_of_deriv_pos convex_univ hC1.continuous.continuousOn fun s _ ↦ by
-            linarith [(hd_bounds s).1])
         b_le_omega := fun _ _ ↦ le_top
         comp_eq_of_lt := fun _ _ _ ↦ rfl
         ge_of_eq_omega := fun _ _ hEq ↦ absurd hEq (EReal.coe_ne_top _) }
@@ -675,26 +687,56 @@ private lemma integrable_l2_sq (u : L2Space Ω) :
   (L2.integrable_inner (𝕜 := ℝ) u u).congr (Eventually.of_forall fun _ ↦ by
     dsimp only; rw [real_inner_self_eq_norm_sq, Real.norm_eq_abs, sq_abs])
 
-/-- Global doubly-degenerate convergence of the M-scheme in
-$L^1(\Omega) \times L^1(\Omega) \times H_0^1(\Omega)$ for a canonical splitting pair. -/
-theorem mScheme_convergence [NeZero d] (hΩ_bdd : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
-    (hsplit : IsSplittingPair ω Φ b B) (hcanon : IsCanonicalSplitting uStar b B)
-    (hLip_b : LipschitzWith Kb (deriv b)) (hLip_B : LipschitzWith KB (deriv B))
-    (hF : IsAdvectionFlux ω Φ b B F L_F) (hΛ : 0 < Λ) (hM0 : M_0 = Λ * max (Kb : ℝ) (KB : ℝ))
-    (hM : M_0 + L_F < M) (hτ_pos : 0 < τ) (hτ_lt : τ < min (1 / (M + M_0)) L_F⁻¹)
-    (hε_pos : 0 < ε) (hε_lt : ε < (M - M_0 - L_F) * τ)
+private theorem mScheme_convergence_of_strictMono [NeZero d]
+    (hΩ_bdd : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
+    (hsplit : IsSplittingPair ω Φ b B) (hB_mono : StrictMono B)
+    (hcanon : IsCanonicalSplitting uStar b B) (hLip_b : LipschitzWith Kb (deriv b))
+    (hLip_B : LipschitzWith KB (deriv B)) (hF : IsAdvectionFlux ω Φ b B F L_F) (hΛ : 0 < Λ)
+    (hM0 : M_0 = Λ * max (Kb : ℝ) (KB : ℝ)) (hM : M_0 + L_F < M) (hτ_pos : 0 < τ)
+    (hτ_lt : τ < min (1 / (M + M_0)) L_F⁻¹) (hε_pos : 0 < ε) (hε_lt : ε < (M - M_0 - L_F) * τ)
     (hz : IsTimeDiscreteWeakSolution b B F f uPrev τ z)
     (hzi : ∀ i, IsLinearizedWeakSolution b B F f uPrev (zS (zSeq i))
-      (mSchemeWeight b M τ ε (zS (zSeq i))) (mSchemeWeight B M τ ε (zS (zSeq i))) τ (zSeq (i + 1)))
+      (mSchemeWeight b M τ ε (zS (zSeq i))) (mSchemeWeight B M τ ε (zS (zSeq i))) τ
+      (zSeq (i + 1)))
     (hbdd : ∀ i, ∀ᵐ x ∂DomainMeasure Ω, |zS (zSeq i) x - zS z x| ≤ Λ * τ) :
     Tendsto (fun i ↦ ‖toL1 hΩ_bdd (zS (zSeq i) - zS z)‖ +
         ‖toL1 hΩ_bdd (zU (zSeq i) - zU z)‖ + ‖zW (zSeq i) - zW z‖) atTop (nhds 0) := by
   have hM_pos : 0 < M := by linarith [(m0_bounds hΛ.le hM0).1, hF.L_F_pos]
   have hb := fun i ↦ mScheme_coeffG_bounds hsplit hcanon hLip_b hLip_B hF hΛ.le hM0 hM
     hτ_pos hτ_lt hε_pos hε_lt hsplit.deriv_b_nonneg hsplit.deriv_B_nonneg (hbdd i)
-  exact tendsto_of_convergence_criteria hΩ_bdd hsplit hF hτ_pos hz
-    (fun i ↦ isPosBoundedWeight_mSchemeWeight hsplit.contDiff_b hM_pos hτ_pos hε_pos (zS (zSeq i)))
-    (fun i ↦ isPosBoundedWeight_mSchemeWeight hsplit.contDiff_B hM_pos hτ_pos hε_pos (zS (zSeq i)))
+  exact tendsto_of_convergence_criteria_of_strictMono hΩ_bdd hsplit hB_mono hF hτ_pos hz
+    (fun i ↦
+      isPosBoundedWeight_mSchemeWeight hsplit.contDiff_b hM_pos hτ_pos hε_pos (zS (zSeq i)))
+    (fun i ↦
+      isPosBoundedWeight_mSchemeWeight hsplit.contDiff_B hM_pos hτ_pos hε_pos (zS (zSeq i)))
+    hzi (lt_min (by positivity) (by linarith)) (by positivity : 0 < 2 * ε * M * τ)
+    (fun i ↦ (hb i).1) (fun i ↦ (hb i).2.1) (fun i ↦ (hb i).2.2.1)
+
+/-- Global doubly-degenerate convergence of the M-scheme in
+$L^1(\Omega) \times L^1(\Omega) \times H_0^1(\Omega)$ for a canonical splitting pair, without
+assuming global strict monotonicity of $B$ on $(-\infty, 0]$. -/
+theorem mScheme_convergence [NeZero d] (hΩ_bdd : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
+    (hΦ : IsDiffusionPhi ω Φ) (hsplit : IsSplittingPair ω Φ b B)
+    (hcanon : IsCanonicalSplitting uStar b B) (hLip_b : LipschitzWith Kb (deriv b))
+    (hLip_B : LipschitzWith KB (deriv B)) (hF : IsAdvectionFlux ω Φ b B F L_F) (hΛ : 0 < Λ)
+    (hM0 : M_0 = Λ * max (Kb : ℝ) (KB : ℝ)) (hM : M_0 + L_F < M) (hτ_pos : 0 < τ)
+    (hτ_lt : τ < min (1 / (M + M_0)) L_F⁻¹) (hε_pos : 0 < ε) (hε_lt : ε < (M - M_0 - L_F) * τ)
+    (hz : IsTimeDiscreteWeakSolution b B F f uPrev τ z)
+    (hz_nonneg : 0 ≤ᵐ[DomainMeasure Ω] zS z)
+    (hzi : ∀ i, IsLinearizedWeakSolution b B F f uPrev (zS (zSeq i))
+      (mSchemeWeight b M τ ε (zS (zSeq i))) (mSchemeWeight B M τ ε (zS (zSeq i))) τ
+      (zSeq (i + 1)))
+    (hbdd : ∀ i, ∀ᵐ x ∂DomainMeasure Ω, |zS (zSeq i) x - zS z x| ≤ Λ * τ) :
+    Tendsto (fun i ↦ ‖toL1 hΩ_bdd (zS (zSeq i) - zS z)‖ +
+        ‖toL1 hΩ_bdd (zU (zSeq i) - zU z)‖ + ‖zW (zSeq i) - zW z‖) atTop (nhds 0) := by
+  have hM_pos : 0 < M := by linarith [(m0_bounds hΛ.le hM0).1, hF.L_F_pos]
+  have hb := fun i ↦ mScheme_coeffG_bounds hsplit hcanon hLip_b hLip_B hF hΛ.le hM0 hM
+    hτ_pos hτ_lt hε_pos hε_lt hsplit.deriv_b_nonneg hsplit.deriv_B_nonneg (hbdd i)
+  exact tendsto_of_convergence_criteria hΩ_bdd hΦ hsplit hF hτ_pos hz hz_nonneg
+    (fun i ↦
+      isPosBoundedWeight_mSchemeWeight hsplit.contDiff_b hM_pos hτ_pos hε_pos (zS (zSeq i)))
+    (fun i ↦
+      isPosBoundedWeight_mSchemeWeight hsplit.contDiff_B hM_pos hτ_pos hε_pos (zS (zSeq i)))
     hzi (lt_min (by positivity) (by linarith)) (by positivity : 0 < 2 * ε * M * τ)
     (fun i ↦ (hb i).1) (fun i ↦ (hb i).2.1) (fun i ↦ (hb i).2.2.1)
 
@@ -715,9 +757,9 @@ theorem mScheme_convergence_decomp [NeZero d]
     (hbdd : ∀ i, ∀ᵐ x ∂DomainMeasure Ω, |zS (zSeq i) x - zS z x| ≤ Λ * τ) :
     Tendsto (fun i ↦ ‖toL1 hΩ_bdd (zS (zSeq i) - zS z)‖ +
         ‖toL1 hΩ_bdd (zU (zSeq i) - zU z)‖ + ‖zW (zSeq i) - zW z‖) atTop (nhds 0) :=
-  mScheme_convergence hΩ_bdd hreg.isSplittingPair_decomp hreg.isCanonicalSplitting_decomp
-    hreg.lipschitzWith_deriv_decompSmallB hreg.lipschitzWith_deriv_decompCapB hF hΛ hM0 hM
-    hτ_pos hτ_lt hε_pos hε_lt hz hzi hbdd
+  mScheme_convergence_of_strictMono hΩ_bdd hreg.isSplittingPair_decomp hreg.strictMono_decompCapB
+    hreg.isCanonicalSplitting_decomp hreg.lipschitzWith_deriv_decompSmallB
+    hreg.lipschitzWith_deriv_decompCapB hF hΛ hM0 hM hτ_pos hτ_lt hε_pos hε_lt hz hzi hbdd
 
 /-- Explicit $\tau$-independent contraction constant $\Theta = (16 M h_\Omega^2 + 5)^{-1}$. -/
 noncomputable def mSchemeTheta (Ω : Opens (EuclideanSpace ℝ (Fin d))) (M : ℝ) : ℝ :=
@@ -861,7 +903,7 @@ private lemma mScheme_linear_real_bound {A G S P h C : ℝ} (hG : 0 ≤ G) (hS :
   exact le_of_mul_le_mul_left hmul hD_pos
 
 /-- Explicit single-step $\tau$-independent linear contraction of the M-scheme in the
-single-degenerate regime $B' \ge \ell_B > 0$. -/
+single-degenerate regime $B' \ge \ell_B > 0$ for a canonical splitting pair. -/
 theorem mScheme_single_degenerate_step_bound [NeZero d]
     (hΩ_bdd : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
     (hΩ_ne : (Ω : Set (EuclideanSpace ℝ (Fin d))).Nonempty) (hsplit : IsSplittingPair ω Φ b B)
@@ -893,7 +935,8 @@ theorem mScheme_single_degenerate_step_bound [NeZero d]
     (mScheme_single_deg_bridge hΩ_bdd hsplit hLip_B hKB_le hM0_lt hM_pos hτ_pos hε_pos hℓ_pos
       hℓ_le hz hzi hbdd)
 
-/-- Infimum formulation $\ell_B := \inf B' > 0$ of the single-degenerate M-scheme step bound. -/
+/-- Infimum formulation $\ell_B := \inf B' > 0$ of the single-degenerate M-scheme step bound for a
+canonical splitting pair. -/
 theorem mScheme_single_degenerate_step_bound_sInf [NeZero d]
     (hΩ_bdd : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
     (hΩ_ne : (Ω : Set (EuclideanSpace ℝ (Fin d))).Nonempty) (hsplit : IsSplittingPair ω Φ b B)
@@ -913,8 +956,8 @@ theorem mScheme_single_degenerate_step_bound_sInf [NeZero d]
     (fun s ↦ csInf_le ⟨0, forall_mem_range.mpr hsplit.deriv_B_nonneg⟩ (mem_range_self s))
     hz hzi hbdd
 
-/-- Single-degenerate $\tau$-independent linear convergence of the M-scheme with constants
-$\Theta, \varrho > 0$ depending only on $(\Omega, M)$. -/
+/-- Single-degenerate $\tau$-independent linear convergence of the M-scheme for a canonical
+splitting pair with constants $\Theta, \varrho > 0$ depending only on $(\Omega, M)$. -/
 theorem mScheme_single_degenerate_linear_convergence [NeZero d]
     (hΩ_bdd : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
     (hΩ_ne : (Ω : Set (EuclideanSpace ℝ (Fin d))).Nonempty) (hM_pos : 0 < M) :
@@ -941,8 +984,8 @@ theorem mScheme_single_degenerate_linear_convergence [NeZero d]
   exact mScheme_single_degenerate_step_bound hΩ_bdd hΩ_ne hsplit hcanon hLb hLB hF hΛ hM0 hM
     hτ_pos hτ_lt hε_pos hε_lt hℓ_pos hℓ_le hz (hzi i) (hbdd i)
 
-/-- Non-degenerate $\tau$-scaled linear convergence step bound for the M-scheme when $b' \ge \ell$
-and $B' \ge \ell$. -/
+/-- Non-degenerate $\tau$-scaled linear convergence step bound for the M-scheme when
+$b' \ge \ell$ and $B' \ge \ell$ for a canonical splitting pair. -/
 theorem mScheme_nondegenerate_linear_convergence
     (hΩ_bdd : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
     (hsplit : IsSplittingPair ω Φ b B) (hcanon : IsCanonicalSplitting uStar b B)
@@ -966,7 +1009,7 @@ theorem mScheme_nondegenerate_linear_convergence
   linarith
 
 /-- Infimum formulation $\ell := \min\{\inf b', \inf B'\}$ of the non-degenerate $\tau$-scaled
-M-scheme linear convergence step bound. -/
+M-scheme linear convergence step bound for a canonical splitting pair. -/
 theorem mScheme_nondegenerate_linear_convergence_sInf
     (hΩ_bdd : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
     (hsplit : IsSplittingPair ω Φ b B) (hcanon : IsCanonicalSplitting uStar b B)
@@ -1006,8 +1049,8 @@ private lemma iterated_norm_le_of_sq_step {q : ℝ} (hq_pos : 0 < q)
     rw [mul_pow, ← pow_mul, mul_comm i 2, pow_mul, Real.sq_sqrt hq_pos.le]] at hsq_ind
   exact le_of_sq_le_sq hsq_ind (by positivity)
 
-/-- Iterated single-degenerate contraction of the M-scheme at the $\tau$-independent rate
-$\alpha = \sqrt{1 - \ell_B^2 \Theta} \in (0, 1)$. -/
+/-- Iterated single-degenerate contraction of the M-scheme for a canonical splitting pair at the
+$\tau$-independent rate $\alpha = \sqrt{1 - \ell_B^2 \Theta} \in (0, 1)$. -/
 theorem mScheme_single_degenerate_iterated_contraction [NeZero d]
     (hΩ_bdd : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
     (hΩ_ne : (Ω : Set (EuclideanSpace ℝ (Fin d))).Nonempty) (hsplit : IsSplittingPair ω Φ b B)
@@ -1031,8 +1074,9 @@ theorem mScheme_single_degenerate_iterated_contraction [NeZero d]
       (mScheme_single_degenerate_step_bound hΩ_bdd hΩ_ne hsplit hcanon hLip_b hLip_B hF hΛ.le hM0
         hM hτ_pos hτ_lt hε_pos hε_lt hℓ_pos hℓ_le hz (hzi k) (hbdd k))⟩
 
-/-- Iterated combined and non-degenerate contraction bounds for the M-scheme at rate
-$\alpha = \min(\sqrt{M \tau / \ell}, \sqrt{1 - \ell_B^2 \Theta}) \in (0, 1)$. -/
+/-- Iterated combined and non-degenerate contraction bounds for the M-scheme for a canonical
+splitting pair at rate $\alpha = \min(\sqrt{M \tau / \ell}, \sqrt{1 - \ell_B^2 \Theta}) \in (0,
+1)$. -/
 theorem mScheme_combined_iterated_contraction [NeZero d]
     (hΩ_bdd : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
     (hΩ_ne : (Ω : Set (EuclideanSpace ℝ (Fin d))).Nonempty) (hsplit : IsSplittingPair ω Φ b B)

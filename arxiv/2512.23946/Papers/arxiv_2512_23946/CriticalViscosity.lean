@@ -34,7 +34,7 @@ $\mu_c(k, \Xi)$ and $\mu_c(\Xi)$ on `H2ZeroSlab` under standard Lean axioms.
 
 ## Source correspondence
 - Proposition 2.1(1) & (3) (`Navier-revision.tex`,
-  `arXiv:2512.23946v2`, `\label{PropMuC}`, lines 230–266, Eqs. `\eqref{MuC_kMax}`, `\eqref{EqMuC}`):
+  `arXiv:2512.23946v2`, lines 230–266, Eqs. (2.9) and (2.11)):
   all main declarations above.
 -/
 

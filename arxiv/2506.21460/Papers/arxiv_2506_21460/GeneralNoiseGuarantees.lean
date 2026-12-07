@@ -18,7 +18,7 @@ public import Papers.arxiv_2506_21460.EstimationErrorBound
 # General-Noise Guarantees for Wild Optimism and Estimation Error
 
 This module lifts the Rademacher conditional guarantees of Martin J. Wainwright, *"Wild refitting
-for black box prediction"* (`arXiv:2506.21460v1`), from fixed-amplitude sign-randomization spaces to
+for black box prediction"* (`arXiv:2506.21460v2`), from fixed-amplitude sign-randomization spaces to
 arbitrary probability spaces $(\Omega, \mu)$ carrying independent, coordinatewise zero-symmetric
 observation noise `IsIndepSymmetricNoise μ w` (allowing arbitrary heteroskedastic, Gaussian, or
 heavy-tailed Student-$t$ distributions with zero moment assumptions).
@@ -55,7 +55,7 @@ hypotheses.
 
 ## Source correspondence
 
-- `final_wild_refitting.tex` (`arXiv:2506.21460v1`):
+- `final_wild_refitting.tex` (`arXiv:2506.21460v2`):
   - Section 3.1.1: general independent, coordinatewise symmetric noise
     condition with arbitrary heteroskedastic / heavy-tailed marginals and compact constraint sets.
   - Section 3.2 and Section 5.1: Lemma 3 and Theorem 1 under general

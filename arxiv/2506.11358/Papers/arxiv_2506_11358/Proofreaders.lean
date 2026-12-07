@@ -18,9 +18,9 @@ public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Logic.Equiv.Fin.Basic
 public import Mathlib.Order.PiLex
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.FinCases
-public import Mathlib.Tactic.Ring
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Ring
 
 /-!
 # Realistic Models of Proofreaders
@@ -49,12 +49,12 @@ Formalizes Section 1 (Definitions 1.1 and 1.3, Propositions 1.2 and 1.4) of Mart
 
 ## Source correspondence
 
-- `\label{def_pnPrRe}` (Definition 1.1, `proofread2.tex:94-126`): `Proofreader`,
+- Definition 1.1 (`proofread2.tex:94-126`): `Proofreader`,
   `canonicalProofreader`.
-- `\label{prop_runs}` (Proposition 1.2, `proofread2.tex:151-160`): `prop_runs`.
-- `\label{def_twoPrRe}` (Definition 1.3, `proofread2.tex:180-203`): `TwoProofreaders`,
+- Proposition 1.2 (`proofread2.tex:151-160`): `prop_runs`.
+- Definition 1.3 (`proofread2.tex:180-203`): `TwoProofreaders`,
   `canonicalTwoProofreaders`.
-- `\label{prop_twoProof}` (Proposition 1.4, `proofread2.tex:217-250`): `prop_twoProof_fst`,
+- Proposition 1.4 (`proofread2.tex:217-250`): `prop_twoProof_fst`,
   `prop_twoProof_snd`, `prop_twoProof_both`.
 
 ## Formalization Notes
@@ -127,7 +127,7 @@ lemma hammingWeight_coordProd_nested_eq_card {n : ℕ} (s u t : Fin n → Fin 2)
 
 /-- Lexicographic enumeration of $n$-tuples over `Fin l`, mapping `0 ↦ (0, ..., 0)` up to
 `l ^ n - 1 ↦ (l - 1, ..., l - 1)`. -/
-def lexTuple (l : ℕ) : (n : ℕ) → Fin (l ^ n) → (Fin n → Fin l)
+@[expose] def lexTuple (l : ℕ) : (n : ℕ) → Fin (l ^ n) → (Fin n → Fin l)
   | 0, _ => Fin.elim0
   | n + 1, j =>
     have hl : 0 < l := Nat.pos_of_ne_zero fun h ↦ by
@@ -141,7 +141,7 @@ def lexTuple (l : ℕ) : (n : ℕ) → Fin (l ^ n) → (Fin n → Fin l)
 
 /-- Inverse of `lexTuple`, sending an $n$-tuple over `Fin l` to its lexicographic index in
 `Fin (l ^ n)`. -/
-def lexTupleInv (l : ℕ) : (n : ℕ) → (Fin n → Fin l) → Fin (l ^ n)
+@[expose] def lexTupleInv (l : ℕ) : (n : ℕ) → (Fin n → Fin l) → Fin (l ^ n)
   | 0, _ => ⟨0, by simp⟩
   | n + 1, u =>
     have hl : 0 < l := Fin.pos (u 0)
@@ -194,11 +194,17 @@ lemma lexTuple_right_inv (l : ℕ) :
       exact rfl
 
 /-- Bijection between `Fin (l ^ n)` and `Fin n → Fin l` via lexicographic order. -/
-def lexTupleEquiv (l n : ℕ) : Fin (l ^ n) ≃ (Fin n → Fin l) where
+@[expose] def lexTupleEquiv (l n : ℕ) : Fin (l ^ n) ≃ (Fin n → Fin l) where
   toFun := lexTuple l n
   invFun := lexTupleInv l n
   left_inv := lexTuple_left_inv l n
   right_inv := lexTuple_right_inv l n
+
+theorem lexTupleEquiv_apply (l n : ℕ) (j : Fin (l ^ n)) :
+    lexTupleEquiv l n j = lexTuple l n j := rfl
+
+theorem lexTupleEquiv_symm_apply (l n : ℕ) (u : Fin n → Fin l) :
+    (lexTupleEquiv l n).symm u = lexTupleInv l n u := rfl
 
 theorem lexTuple_strictMono_lex (l : ℕ) :
     ∀ (n : ℕ) {j₁ j₂ : Fin (l ^ n)},

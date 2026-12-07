@@ -1226,7 +1226,7 @@ theorem example_3_5_minpolys :
 `AdjoinRoot (polyOfList prim7)` has `t ∉ C_s`, `#C_t = 4`, generator polynomial `polyOfList gen35`,
 parameters `[2400, 2391, 4]`, and is distance-optimal. -/
 theorem example_3_5_code :
-    let _ : Fact (Nat.Prime 7) := ⟨by decide⟩
+    (let _ : Fact (Nat.Prime 7) := ⟨by decide⟩
     let _ : Fact (Irreducible (polyOfList prim7)) := ⟨prim7_irreducible⟩
     let E := AdjoinRoot (polyOfList prim7); let ω : E := AdjoinRoot.root (polyOfList prim7)
     let s : ZMod 2400 := 1201; let t : ZMod 2400 := 1208
@@ -1235,7 +1235,7 @@ theorem example_3_5_code :
       t ∉ cyclotomicCoset 2400 7 s ∧ #(cyclotomicCoset 2400 7 t) = 4 ∧
       zeroSetGenPoly (p := 7) ω {0, s, t} = polyOfList gen35 ∧
       Module.finrank (ZMod 7) C = 2391 ∧
-      (C : Set (Fin 2400 → ZMod 7)).hammingMinDist = 4 ∧ IsDistanceOptimal C := by
+      (C : Set (Fin 2400 → ZMod 7)).hammingMinDist = 4 ∧ IsDistanceOptimal C) := by
   intro _ _
   obtain ⟨hm0, hm1201, hm1208⟩ := example_3_5_minpolys
   rw [gen35_def]

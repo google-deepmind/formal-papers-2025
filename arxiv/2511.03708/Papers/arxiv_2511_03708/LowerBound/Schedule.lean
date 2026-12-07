@@ -19,8 +19,6 @@ public import Papers.arxiv_2511_03708.Variational.Precondition
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Measure.GiryMonad
 import Mathlib.Probability.Kernel.Composition.Prod
-import all Papers.arxiv_2511_03708.LowerBound.HardInstances
-import all Papers.arxiv_2511_03708.ProblemSetup
 
 /-!
 # Hard-Instance Lower-Bound Schedule and Coin-Model Thresholds
@@ -33,9 +31,9 @@ and coin-model chi-square/TV thresholds (`lowerCoinSmall_le_one`, `lowerCoinTV_l
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.03708v1`):
+From `main.tex` (`arXiv:2511.03708v2`):
 - Section 5.2
-- Section 5.3 Step 3 (`\label{lemma:single-bin-tv}` corollary) and Step 4 thresholds.
+- Section 5.3 Step 3 (`Lemma 2` corollary, `main.tex:1439–1442`) and Step 4 thresholds.
 -/
 
 public section

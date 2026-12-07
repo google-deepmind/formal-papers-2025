@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christoph Borgers, Natasa Dragovic, Arkadz
-   Kirshtein, "Candidate Voter Dynamics", arXiv:2505.03591 (v1),
-   https://arxiv.org/abs/2505.03591v1. Original paper copyright (c) 2025 the author(s), licensed
+   Kirshtein, "Candidate Voter Dynamics", arXiv:2505.03591 (v2),
+   https://arxiv.org/abs/2505.03591v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 Closed-form Gaussian–error-function evaluations, partial derivatives, and collision velocity
 properties for the two-candidate steepest-ascent model of Borgers, Dragovic, and Kirshtein
-(`arXiv:2505.03591v1`). All results are proved under standard Lean axioms.
+(`arXiv:2505.03591v2`). All results are proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ properties for the two-candidate steepest-ascent model of Borgers, Dragovic, and
 
 ## Source correspondence
 
-* `Candidate_voter_arxiv_version.tex` (`arXiv:2505.03591v1`):
+* `Candidate_voter_arxiv_version.tex` (`arXiv:2505.03591v2`):
   Section 3 (`\label{eq:S_L_evaluated}`–`\label{eq:dS_R_evaluated}`), Section 3.1, and
   Appendix Section 7.1 (`\label{eq:def_I_i}`–`\label{eq:dell_SL_by_dell_ell}`).
 -/

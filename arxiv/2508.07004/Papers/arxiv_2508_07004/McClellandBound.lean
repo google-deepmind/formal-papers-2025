@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kevin Fung, Johnny Lim, "On the spectrum
-   and energy of digraphs with self-loops", arXiv:2508.07004 (arXiv:2508.07004v1),
+   and energy of digraphs with self-loops", arXiv:2508.07004 (arXiv:2508.07004v2),
    https://arxiv.org/abs/2508.07004. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,13 +31,13 @@ self-loops attaining equality in `energy_le_mcclelland_bound`.
 
 ## Source correspondence
 
-- `v4_Digraph_loop.tex` (`arXiv:2508.07004v1`):
+- `v4_Digraph_loop.tex` (`arXiv:2508.07004v2`):
   `\label{E(D_S)_leq_sqrt}` and proof (lines 782–914): `isMcClellandExtremal_of_energy_eq`,
   `energy_eq_mcclellandBound_iff`.
 
 ## Formalization notes
 
-In `arXiv:2508.07004v1`, Theorem 4.1 omits $n\widetilde{K_1}$
+In `arXiv:2508.07004v2`, Theorem 4.1 omits $n\widetilde{K_1}$
 (`Digraph.diagDigraph`) and $\frac{n}{4}\widetilde{K_1} \sqcup \frac{n}{4}\overrightarrow{C_3}$;
 both are included in `IsMcClellandExtremal` and proved necessary and sufficient here.
 -/

@@ -102,7 +102,7 @@ lemma lawsC2On_iff (laws : ColumnLaws C)
         (fun q : ℝ × ℝ × (Fin C → ℝ) ↦ laws.fvle i q.1 q.2.1 q.2.2) Ufvle) ∧
       ContDiffOn ℝ 2 (fun q : ℝ × (Fin C → ℝ) ↦ laws.fhl q.1 q.2) Ufhl ∧
       ContDiffOn ℝ 2 (fun q : ℝ × (Fin C → ℝ) ↦ laws.fhv q.1 q.2) Ufhv ∧
-      ContDiffOn ℝ 2 laws.fhold Ufhold := Iff.rfl
+      ContDiffOn ℝ 2 laws.fhold Ufhold := by rfl
 
 /-- Downgrade `C^2` thermodynamic submodel regularity to `C^1`. -/
 lemma LawsC2On.toLawsC1On {laws : ColumnLaws C}

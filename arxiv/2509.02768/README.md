@@ -1,5 +1,7 @@
 # Sequential Change Detection with Differential Privacy (`arXiv:2509.02768`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source: Liyan Xie and Ruizhi Zhang, *Sequential Change Detection With Differential Privacy*, `TIT_final.tex` (`arXiv:2509.02768v2`, DOI `10.1109/TIT.2025.3644744`, CC BY 4.0).

@@ -69,7 +69,7 @@ foundational API for the short-interval universality theorems of Yoonbok Lee and
 
 * `main.tex`, Section 1 (lines 59–62): `critStrip`
   ($\mathcal{U}$) and `Metric.closedBall s₀ r` ($D_r(s_0)$).
-* `main.tex`, Section 2 (`\eqref{def C delta}`, lines 184–188, and
+* `main.tex`, Section 2 (Eq. (5), lines 184–188, and
   short-interval uniform distribution mod $1$, lines 210–214): `phaseAlignSet`,
   `phaseTorusSet`, `IsJordanMeasurable`, and `IsUnifDistModOneShort`.
 * `main.tex`, Section 3 (lines 284–288):

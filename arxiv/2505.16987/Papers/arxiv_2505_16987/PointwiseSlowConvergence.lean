@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Valery V. Ryzhikov,
 "Slow convergence of ergodic averages for actions of amenable groups",
-arXiv:2505.16987 (v1), https://arxiv.org/abs/2505.16987. Original paper copyright (c) 2025
+arXiv:2505.16987 (v2), https://arxiv.org/abs/2505.16987. Original paper copyright (c) 2025
 Valery V. Ryzhikov, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.Topology.Instances.AddCircle.DenseSubgroup
 
 This module formalizes under standard Lean axioms the almost-everywhere slow-convergence theorem
 for unweighted Birkhoff averages of an ergodic automorphism on an atomless, countably separated
-probability space (`arXiv:2505.16987v1`, "Slow convergence almost everywhere").
+probability space (`arXiv:2505.16987v2`, "Slow convergence almost everywhere").
 
 Given an ergodic measurable automorphism `T : X ≃ᵐ X` of an atomless countably separated
 probability space `(X, m)`, a nonzero integrable observable `f : X → ℝ`, a target rate `a : ℕ → ℝ`
@@ -55,7 +55,7 @@ demonstrating sharpness of `[IsAtomless m]`, and a concrete irrational-rotation 
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2505.16987v1`, lines 89–110; Russian text lines
+`main.tex` (`arXiv:2505.16987v2`, lines 89–110; Russian text lines
 186–208):
 - Implicit standard-probability-space aperiodicity step:
   `isAperiodic_of_ergodic_of_isAtomless`.

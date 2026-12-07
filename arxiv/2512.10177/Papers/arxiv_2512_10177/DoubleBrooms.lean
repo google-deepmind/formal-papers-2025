@@ -26,7 +26,7 @@ This module formalizes Section 5.2 (`Double brooms`) of `arXiv:2512.10177v1`:
 
 1. `doubleBroomGraph a b`: the double broom `B(3, a, b)` on `Fin 3 ⊕ Fin a ⊕ Fin b` formed from
    the central path `0 - 1 - 2` by attaching `a` leaves to `0` and `b` leaves to `2`, together
-   with `isTree_doubleBroomGraph` and symmetry `doubleBroomGraph_comm`.
+   with `isTree_doubleBroomGraph` and symmetry `doubleBroomGraphComm`.
 2. Structural characterization of `|X| = 2` trees: `card_treeSmallerPart_doubleBroomGraph`,
    `exists_doubleBroomGraph_iso_of_card_treeSmallerPart_eq_two`, and
    `card_treeSmallerPart_eq_two_iff_exists_doubleBroom`.
@@ -136,7 +136,7 @@ private def swapFin3 : Fin 3 ≃ Fin 3 where
   right_inv k := by fin_cases k <;> decide
 
 /-- Symmetry isomorphism `B(3, a, b) ≃g B(3, b, a)`. -/
-def doubleBroomGraph_comm (a b : ℕ) : doubleBroomGraph a b ≃g doubleBroomGraph b a where
+def doubleBroomGraphComm (a b : ℕ) : doubleBroomGraph a b ≃g doubleBroomGraph b a where
   toEquiv := Equiv.sumCongr swapFin3 (Equiv.sumComm (Fin a) (Fin b))
   map_rel_iff' {x y} := by
     rcases x with k₁ | i₁ | j₁ <;> rcases y with k₂ | i₂ | j₂
@@ -260,7 +260,7 @@ theorem exists_doubleBroomGraph_iso_of_card_treeSmallerPart_eq_two {V : Type*} [
         · simp [g, hYind _ _ (hB j₁).1 (hB j₂).1] }
   by_cases hle : Lw.card ≤ Lu.card
   exacts [⟨Lu.card, Lw.card, hle, by omega, ⟨hiso.symm⟩⟩,
-    ⟨Lw.card, Lu.card, by omega, by omega, ⟨hiso.symm.trans (doubleBroomGraph_comm _ _)⟩⟩]
+    ⟨Lw.card, Lu.card, by omega, by omega, ⟨hiso.symm.trans (doubleBroomGraphComm _ _)⟩⟩]
 
 /-- For finite trees of order `n ≥ 4`, `|X| = 2` holds if and only if `T` is isomorphic to some
 double broom `doubleBroomGraph a b` with `a + b + 3 = n`. -/
@@ -975,6 +975,6 @@ theorem doubleBroomGraph_iso_of_bellGraph_iso {a b c d : ℕ}
     (e : bellGraph (doubleBroomGraph a b) 3 ≃g bellGraph (doubleBroomGraph c d) 3) :
     Nonempty (doubleBroomGraph a b ≃g doubleBroomGraph c d) := by
   rcases eq_or_swap_of_bellGraph_doubleBroom_iso hab hcd e with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  exacts [⟨Iso.refl⟩, ⟨doubleBroomGraph_comm a b⟩]
+  exacts [⟨Iso.refl⟩, ⟨doubleBroomGraphComm a b⟩]
 
 end Papers.arxiv_2512_10177

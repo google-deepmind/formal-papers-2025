@@ -1,5 +1,7 @@
 # Formalization of arXiv:2512.23574v3 — *Intersections of sumsets in additive number theory*
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Melvyn B. Nathanson, *Intersections of sumsets in additive number theory* ([arXiv:2512.23574v3](https://arxiv.org/abs/2512.23574), *Bull. Austral. Math. Soc.* 114 (2026), 228–236)
 - **Source**: `Intersections_of_sumsets.tex` (compiled lines 1–809)
 - **Root umbrella**: `Papers/arxiv_2512_23574.lean` (`Papers.arxiv_2512_23574`)

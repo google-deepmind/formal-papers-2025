@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Attila Joó, "Hindrance from a wasteful
-   common independent set", arXiv:2501.04342v1, https://arxiv.org/abs/2501.04342v1. Original
+   common independent set", arXiv:2501.04342v3, https://arxiv.org/abs/2501.04342v3. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.TautoSet
 # Transfinite Path-Sequence Base Exchange
 
 This module formalizes Lemma 3.8 in Section 3.3 of Attila Joó,
-*Hindrance from a wasteful common independent set* (`arXiv:2501.04342v1`), proving simultaneous
+*Hindrance from a wasteful common independent set* (`arXiv:2501.04342v3`), proving simultaneous
 base exchange and auxiliary-digraph invariance along a transfinite sequence of shortcut-free
 directed paths whose later paths avoid all escorting circuits of earlier paths:
 
@@ -45,7 +45,7 @@ directed paths whose later paths avoid all escorting circuits of earlier paths:
 
 ## Formalization Notes
 
-* Lemma 3.8 (`\label{lem: base exchange path sequence}`, `arXiv:2501.04342v1`,
+* Lemma 3.8 (`\label{lem: base exchange path sequence}`, `arXiv:2501.04342v3`,
   `quasi_hindrance.tex:589-591`): the statement literally says $B_M^\xi$ and $B_N^\xi$ are obtained
   by adding the tails and deleting the heads of the arcs in $A(\mathcal{P}) \cap D(B_M)$ and in
   $A(\mathcal{P}) \cap D(B_N)$ respectively (`applyArcsLeft N B_N`). As required by the

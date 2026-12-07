@@ -17,7 +17,7 @@ public import Papers.arxiv_2502_15952.TwoHomogLimit
 # Existence and Global ODE Structure of the Deep Escaped Limiting Flow (`L > 2`)
 
 Formalization of Lemma `\label{lim_exists_Lhm}` and the global two-sided gradient-flow properties
-of `escapeLimitDeepHomog` from Section 3.2 and Appendix C of Kumar & Haupt, `arXiv:2502.15952v1`.
+of `escapeLimitDeepHomog` from Section 3.2 and Appendix C of Kumar & Haupt, `arXiv:2502.15952v3`.
 
 ## Main declarations
 

@@ -1,11 +1,13 @@
-# Renormalising Feynman Diagrams with Multi-Indices (`arXiv:2501.08151v1`)
+# Renormalising Feynman Diagrams with Multi-Indices (`arXiv:2501.08151v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Renormalising Feynman diagrams with multi-indices*
 - **Author(s)**: Yvain Bruned, Yingtong Hou
 - **Copyright**: Copyright © 2025 Yvain Bruned, Yingtong Hou (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.08151 (`arXiv:2501.08151v1`); arXiv math-ph (2025)
+- **Source**: https://arxiv.org/abs/2501.08151 (`arXiv:2501.08151v3`); arXiv math-ph (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -15,7 +17,7 @@
 ## Scope & Overview
 
 This directory formalizes Yvain Bruned and Yingtong Hou, *Renormalising Feynman diagrams with
-multi-indices* (`arXiv:2501.08151v1`, `multi_indices_QFT.tex`), in
+multi-indices* (`arXiv:2501.08151v3`, `multi_indices_QFT.tex`), in
 Lean 4 (`Papers.arxiv_2501_08151`) under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
@@ -82,12 +84,12 @@ and export cleanly through [`Papers/arxiv_2501_08151.lean`](Papers/arxiv_2501_08
 
 ## Formalization Notes
 
-All notes below concern compiled formulas in `multi_indices_QFT.tex` (`arXiv:2501.08151v1`). Each
+All notes below concern compiled formulas in `multi_indices_QFT.tex` (`arXiv:2501.08151v3`). Each
 item is witnessed by a public counterexample theorem proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) on genuine intended-domain objects, together with the
 corresponding sharp repair restoring all downstream theorems.
 
-1. **Forest-repetition symmetry factor in `eq:valuation_M` and `eq:prove` (`multi_indices_QFT.tex:2458–2465`, `multi_indices_QFT.tex:2491–2539`, `arXiv:2501.08151v1`)**:
+1. **Forest-repetition symmetry factor in `eq:valuation_M` and `eq:prove` (`multi_indices_QFT.tex:2458–2465`, `multi_indices_QFT.tex:2491–2539`, `arXiv:2501.08151v3`)**:
    - **Statement discrepancy**: In `eq:valuation_M`, when subtracting disconnected contributions over
      unordered multi-index forests $\tilde{z}^{\tilde{\beta}} = \tilde{\prod}_{j=1}^m
      (z^{\beta_j})^{\tilde{\bullet}_\mathbf{M} r_j} \in \mathcal{M}$ with $n \ge 2$ and
@@ -113,7 +115,7 @@ corresponding sharp repair restoring all downstream theorems.
      (`rawSymmFactorM_div_forestSymmFactorM` and `piM`), evaluating to `48` on $z_2^4$
      (`erratum1_piM_z2_4`) and proving `coro:commute` (`coro_commute`, `coro_commute_alg`).
 
-2. **Left primitive projection in $\Delta_\mathbf{F}^-$ and $\Delta_\mathbf{M}^-$ (`multi_indices_QFT.tex:2707–2708` vs. `main_diagram` at `multi_indices_QFT.tex:2780–2788` and `multi_indices_QFT.tex:2949–2985`, `arXiv:2501.08151v1`)**:
+2. **Left primitive projection in $\Delta_\mathbf{F}^-$ and $\Delta_\mathbf{M}^-$ (`multi_indices_QFT.tex:2707–2708` vs. `main_diagram` at `multi_indices_QFT.tex:2780–2788` and `multi_indices_QFT.tex:2949–2985`, `arXiv:2501.08151v3`)**:
    - **Statement discrepancy**: Section 4.2 (`multi_indices_QFT.tex:2707–2708`) keeps non-negative-degree
      primitive terms unprojected in $\Delta_\mathbf{F}^-$ and $\Delta_\mathbf{M}^-$. Retaining
      $\Gamma \otimes \emptyset_\mathbf{F}$ (or $z^\beta \otimes \emptyset_\mathbf{M}$) when
@@ -142,7 +144,7 @@ corresponding sharp repair restoring all downstream theorems.
      (`DiagramHopf.lean`, `Renormalisation.lean`, `MultiIndexHopf.lean`), and leaves $\hat{M}_\mathbf{F}$
      and $\hat{M}_\mathbf{M}$ unchanged (`renormFHat_eq_unproj`, `renormMHat_eq_unproj`).
 
-3. **Prefactor and exponent typos in the $\Phi^4_3$ cumulant re-indexing (`multi_indices_QFT.tex:3149–3161`, `arXiv:2501.08151v1`)**:
+3. **Prefactor and exponent typos in the $\Phi^4_3$ cumulant re-indexing (`multi_indices_QFT.tex:3149–3161`, `arXiv:2501.08151v3`)**:
    - **Statement discrepancy**: At `multi_indices_QFT.tex:3149–3152`, the $n \ge 4$ summand omits the
      prefactor $\frac{(-\alpha)^n}{n!}$ from `L3144`, displaying $\hat{M}_\mathbf{M}(z_4^n)$
      instead of $\frac{(-\alpha)^n}{n!} \hat{M}_\mathbf{M}(z_4^n)$. At `multi_indices_QFT.tex:3157`,
@@ -163,7 +165,7 @@ corresponding sharp repair restoring all downstream theorems.
      `phi43_coeff_logOf_shifted_eq` and `phi43_renorm_measure_shift_trunc` matching `L3165`
      (`renormalisation_measure2`).
 
-4. **Recursive antipode formula `eq:antipode1` applied outside $\mathbf{F}_-$ (`multi_indices_QFT.tex:1775`, `arXiv:2501.08151v1`)**:
+4. **Recursive antipode formula `eq:antipode1` applied outside $\mathbf{F}_-$ (`multi_indices_QFT.tex:1775`, `arXiv:2501.08151v3`)**:
    - **Statement discrepancy**: Equation `eq:antipode1` (`multi_indices_QFT.tex:1704–1710`, `1732–1733`)
      defines $\mathcal{A}_\mathbf{F} : \langle \mathcal{F}_- \rangle \to \langle \mathcal{F} \rangle$
      on $\mathbf{F}_-$ (and by `L2722`/`L3128` the twisted antipode is extended by $0$ outside
@@ -175,7 +177,7 @@ corresponding sharp repair restoring all downstream theorems.
      `Papers.arxiv_2501_08151.antipodeF_rec_fgIIIplus_phi43` verifies the recursive expression, and
      `Papers.arxiv_2501_08151.antipodeF_fgIIIplus_phi43_ne_rec` proves they disagree.
 
-5. **Composition order of renormalisation maps $M_{f} \circ M_{g}$ (`multi_indices_QFT.tex:2971–2975`, `arXiv:2501.08151v1`)**:
+5. **Composition order of renormalisation maps $M_{f} \circ M_{g}$ (`multi_indices_QFT.tex:2971–2975`, `arXiv:2501.08151v3`)**:
    - **Statement discrepancy**: Line `2971` defines character convolution by
      $f_\mathbf{M} \star_\mathbf{M}^- g_\mathbf{M} := (f_\mathbf{M} \otimes g_\mathbf{M})\hat{\Delta}_\mathbf{M}^-$
      and line `2975` defines $M_{f_\mathbf{M}} := (f_\mathbf{M} \otimes \mathrm{id})\Delta_\mathbf{M}^-$

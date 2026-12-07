@@ -20,7 +20,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 This module formalizes the stochastic Nash–Cournot oligopoly model and its structural regularity
 properties in Section 4 of Zifan Wang, Georgios Pantazis, Sergio Grammatico, Michael M. Zavlanos,
 and Karl H. Johansson, *Wasserstein Distributionally Robust Nash Equilibrium Seeking with
-Heterogeneous Data: A Lagrangian Approach* (`arXiv:2511.14048v1`), in Lean with standard axioms
+Heterogeneous Data: A Lagrangian Approach* (`arXiv:2511.14048v2`), in Lean with standard axioms
 (followed by `Papers.arxiv_2511_14048.CournotInstantiation` for Table 1 and joint non-vacuity):
 
 1. **Stochastic Nash–Cournot cost and sign convention**: the $N$-player cost function

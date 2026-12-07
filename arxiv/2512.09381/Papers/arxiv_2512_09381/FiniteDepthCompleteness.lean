@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Guram Bezhanishvili and Mashiath Khan, "Finite axiomatization of GL x S5 and Grz x S5",
-arXiv:2512.09381 (v1), https://arxiv.org/abs/2512.09381v1. Original paper copyright (c) 2025
+arXiv:2512.09381 (v4), https://arxiv.org/abs/2512.09381v4. Original paper copyright (c) 2025
 Guram Bezhanishvili and Mashiath Khan, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -49,7 +49,7 @@ $\mathbf{MGLB}[n]$) for $n \ge 1$.
 ## Source correspondence
 
 Corresponds to `Product_Logics/Product_Logics.tex`
-(`arXiv:2512.09381v1`):
+(`arXiv:2512.09381v4`):
 
 - Section 3 (`\label{sec3}`, lines 570–588): syntactic equivalence
   $\mathbf{GL}[n] = \mathbf{K4} + \neg\Diamond^n\top$ (`unimodalLogic_gl_withDepth_eq`).

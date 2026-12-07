@@ -1,8 +1,10 @@
 # Emergence of Lorentz Symmetry from an Almost-Commutative Twisted Spectral Triple
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-All references below cite the compiled version of `arXiv:2502.18105v1`. Each entry is backed by
+All references below cite the compiled version of `arXiv:2502.18105v3`. Each entry is backed by
 a compiling counterexample on genuine intended-domain carriers and a verified repair in
 [`ErrataWitnesses.lean`](Papers/arxiv_2502_18105/ErrataWitnesses.lean).
 
@@ -73,7 +75,7 @@ a compiling counterexample on genuine intended-domain carriers and a verified re
 - **Title**: *Emergence of Lorentz symmetry from an almost-commutative twisted spectral triple*
 - **Author**: Gaston Nieuviarts
 - **Copyright**: Copyright © 2025 Gaston Nieuviarts (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2502.18105 (`arXiv:2502.18105v1`, `math-ph`)
+- **Source**: https://arxiv.org/abs/2502.18105 (`arXiv:2502.18105v3`, `math-ph`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0),
   https://creativecommons.org/licenses/by/4.0/
   ([legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
@@ -81,7 +83,7 @@ a compiling counterexample on genuine intended-domain carriers and a verified re
   warranties (Section 5 of CC BY 4.0; see
   https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules, and `README.md` are
-  an AI-generated formalization adapted from `arXiv:2502.18105v1`, translating and formalizing the
+  an AI-generated formalization adapted from `arXiv:2502.18105v3`, translating and formalizing the
   mathematical statements and proofs in Lean 4 (with three source discrepancies repaired and
   witnessed in `## Formalization Notes`). No endorsement by or affiliation with the original author
   or copyright holders is implied.
@@ -91,7 +93,7 @@ a compiling counterexample on genuine intended-domain carriers and a verified re
 ## Scope Summary
 
 All compiled definitions, propositions, lemmas, and corollaries in Sections 2–5 of
-`arXiv:2502.18105v1` are formalized inside `namespace Papers.arxiv_2502_18105` on canonical
+`arXiv:2502.18105v3` are formalized inside `namespace Papers.arxiv_2502_18105` on canonical
 `Mathlib`, `TauCeti`, and `PaperLib` carriers (`TauCeti.SpectralTriple`,
 `TauCeti.EvenSpectralTriple`, `TauCeti.SpectralTriple.RealStructure`, `HilbertTensor`,
 `CliffordAlgebra`, `TauCeti.skolemNoether`, `TauCeti.diracGamma` / `diracChirality` /
@@ -104,7 +106,7 @@ All compiled definitions, propositions, lemmas, and corollaries in Sections 2–
   pointwise real and complexified Clifford bundles, smooth reflected Riemannian metrics
   (`SpacelikeReflection.reflectedMetric`), and local coordinate/vielbein Levi-Civita Christoffel
   symbols and spin connections matching the source's local-frame calculations.
-- Three mathematical discrepancies in `arXiv:2502.18105v1` are corrected in the corresponding
+- Three mathematical discrepancies in `arXiv:2502.18105v3` are corrected in the corresponding
   theorems and accompanied by compiling counterexamples on genuine intended-domain objects in
   `## Formalization Notes` and [`ErrataWitnesses.lean`](Papers/arxiv_2502_18105/ErrataWitnesses.lean).
 

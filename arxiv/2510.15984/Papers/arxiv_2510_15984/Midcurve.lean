@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. E. Feldman, "Berms without Calibration",
-   arXiv:2510.15984 (v1), https://arxiv.org/abs/2510.15984, DOI:
+   arXiv:2510.15984 (v2), https://arxiv.org/abs/2510.15984, DOI:
    https://doi.org/10.21314/JOR.2025.015. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -36,7 +36,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 Formalizes the Section 1 Jacobian simplification, linearisation assumption and Theorem 2, Gaussian
 Esscher convexity adjustment example, and midcurve implied variance and correlation formulas of
-K. E. Feldman, *Berms without Calibration* (`arXiv:2510.15984v1`).
+K. E. Feldman, *Berms without Calibration* (`arXiv:2510.15984v2`).
 
 ## Main declarations
 

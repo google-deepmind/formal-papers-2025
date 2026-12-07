@@ -1042,7 +1042,7 @@ theorem threeStrandBLLLRS_def (α : ℝ) :
         (3 * (1 + α) ^ 2 * (2 + α) * (3 + 2 * α) ^ 2) := by
   rfl
 
-/-- Upper-bound expression from Lemma 5 (`\label{theor_k=3}`, `main.tex:778`). -/
+/-- Upper-bound expression from Lemma 5 (`main.tex:778`). -/
 noncomputable def threeStrandLemma5Bound (α : ℝ) : ℝ :=
   3 - α / (3 + 3 * α) - (2 + 10 * α + 5 * α ^ 2) / (9 * (1 + α) ^ 2) +
     (1 + 2 * α) ^ 3 / (9 * (1 + α) ^ 2 * (2 + α)) +

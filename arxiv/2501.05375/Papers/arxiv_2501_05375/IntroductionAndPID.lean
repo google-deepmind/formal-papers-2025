@@ -20,11 +20,11 @@ import Mathlib.RingTheory.PowerSeries.Inverse
 import Mathlib.RingTheory.PrincipalIdealDomain
 
 /-!
-# Factorization and Irreducibility over PIDs for `arXiv:2501.05375v4`
+# Factorization and Irreducibility over PIDs for `arXiv:2501.05375v2`
 
 Formalization of the PID factorization results, irreducibility criteria, and prime-counting
 bounds from Sections 1 and 2 of *Some factorization results for formal power series*
-(`arXiv:2501.05375v4`, Rishu Garg and Jitender Singh), proved under standard Lean axioms.
+(`arXiv:2501.05375v2`, Rishu Garg and Jitender Singh), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -449,7 +449,7 @@ theorem theoremB {R : Type*} [CommRing R] [IsDomain R]
       exact dvd_add (dvd_mul_of_dvd_left hgp _) (dvd_mul_of_dvd_right hhp _)
 
 /-- Counterexample refuting the unguarded "nonassociate" hypothesis of Theorem A in
-`arXiv:2501.05375v4`: over `ℤ`, `f = 8 + X` has `a₀ = 2 * 4` where `2` and `4` are
+`arXiv:2501.05375v2`: over `ℤ`, `f = 8 + X` has `a₀ = 2 * 4` where `2` and `4` are
 nonassociate nonzero nonunits, yet `f` is irreducible by `theoremB`. -/
 theorem theoremA_nonassociate_counterexample :
     let f : ℤ⟦X⟧ := (8 : ℤ⟦X⟧) + PowerSeries.X
@@ -601,7 +601,7 @@ theorem theorem1b {R : Type*} [CommRing R] [IsDomain R] [IsPrincipalIdealRing R]
   exact ⟨hf0, hfnu, hcount, g, hirr, hfg⟩
 
 /-- Counterexample refuting the unguarded `¬ Associated a₀ a₁` hypothesis of Theorem 1b in
-`arXiv:2501.05375v4`: over `ℤ`, `f = (2 + X)(2 + 3X)(3 + X) = 12 + 28X + 17X^2 + 3X^3` has
+`arXiv:2501.05375v2`: over `ℤ`, `f = (2 + X)(2 + 3X)(3 + X) = 12 + 28X + 17X^2 + 3X^3` has
 `a₀ = 2^2 * 3^1` (`r = 2`), `¬ Associated 12 28`, yet `Ω_f = 3 ≠ 2`. -/
 theorem theorem1b_nonassociate_counterexample :
     let f : ℤ⟦X⟧ := ((2 : ℤ⟦X⟧) + PowerSeries.X) *

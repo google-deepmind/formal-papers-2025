@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marie Dorchain, S. Nirmala Jenifer, Timoteo
-   Carletti, "Turing patterns on adaptive networks", arXiv:2509.10124 (v1),
-   https://arxiv.org/abs/2509.10124v1. Original paper copyright (c) 2026 the author(s), licensed
+   Carletti, "Turing patterns on adaptive networks", arXiv:2509.10124 (v2),
+   https://arxiv.org/abs/2509.10124v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 # Adaptive Response Regimes, Invariance, Blowup, and Global Amplitude
 
 This module formalizes the qualitative and quantitative dynamics of the adaptive weight equation
-`\eqref{eq:modelw3a}` from *Turing patterns on adaptive networks* (`arXiv:2509.10124v1`) under
+Eq. (7) from *Turing patterns on adaptive networks* (`arXiv:2509.10124v2`) under
 standard Lean axioms:
 
 1. **Four-panel sign and stability regimes**:
@@ -68,11 +68,9 @@ standard Lean axioms:
 
 ## Source correspondence
 
-- `MainDocument.tex` Subsection 2.1, Fig. 2,
-  Eq. `\eqref{eq:Amp}`, Eq. `\eqref{eq:Aloc}`, Eq. `\eqref{eq:modelw3a}`.
-- `MainDocument.tex` Section 3, Eq. `\eqref{eq:adaptrespparab}`,
-  Eq. `\eqref{eq:adaptrespcub}`, Footnote 2 (`MainDocument.tex:293`), Footnote 3
-  (`MainDocument.tex:337`).
+- `MainDocument.tex` Subsection 2.1, Fig. 2, Eq. (5), Eq. (6), Eq. (7).
+- `MainDocument.tex` Section 3, Eq. (18), Eq. (20), Footnote 2 (`MainDocument.tex:293`),
+  Footnote 3 (`MainDocument.tex:337`).
 - `MainDocument.tex` Appendix B.
 
 ## Formalization Notes
@@ -801,7 +799,7 @@ section GlobalAmplitudeSystem
 variable {V : Type*}
 
 /-- Right-hand side of the link weight adaptation ODE driven by the global pattern amplitude
-`A(u, v)` (`\label{eq:Amp}`, Appendix B `\label{sec:globAmpli}`). -/
+`A(u, v)` (Eq. (5), Appendix B). -/
 noncomputable def globalAdaptiveWeightRHS [Fintype V] (G : SimpleGraph V)
     (uStar vStar AStar : ℝ) (k : ℝ → ℝ) (u v : V → ℝ) (w : V → V → ℝ) (i j : V) : ℝ := by
   classical

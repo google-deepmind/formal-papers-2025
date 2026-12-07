@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anup Kushwaha, Indibar Debnath, Om Prakash,
    Patrick Solé, "Classification of LCD and self-dual codes over a finite non-unital local
-   ring", arXiv:2501.03016 (v1), https://arxiv.org/abs/2501.03016. Original paper copyright (c)
+   ring", arXiv:2501.03016 (v3), https://arxiv.org/abs/2501.03016. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -40,8 +40,9 @@ This module formalizes the theoretical results of Section 4 of `arXiv:2501.03016
 
 ## Source correspondence
 
-- Section 4 (`Classification_of_LCD_and_self-dual_codes.tex`,
-  lines 892–1044): definitions of left/right self-dual, QSD, and self-dual codes; `thm25`,
+- Section 4
+  (`Classification_of_LCD_and_self-dual_codes_over_a_finite_non-unital_local_ring.tex`,
+  lines 873–1028): definitions of left/right self-dual, QSD, and self-dual codes; `thm25`,
   `thm26`, left self-dual MDS/AMDS enumeration theorem, right self-dual MDS/AMDS theorem, QSD
   $\iff$ self-dual remark, `thm21a`, and $d(C) \neq 1$ theorem.
 

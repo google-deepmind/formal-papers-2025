@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Atefeh Gilani, Juan Felipe Gomez, Shahab
    Asoodeh, Flavio P. Calmon, Oliver Kosut, Lalitha Sankar, "Optimizing Noise Distributions for
-   Differential Privacy", arXiv:2504.14730 (v1), https://arxiv.org/abs/2504.14730. Original
+   Differential Privacy", arXiv:2504.14730 (v2), https://arxiv.org/abs/2504.14730. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ public import Papers.arxiv_2504_14730.CostAndVariance
 This module formalizes the standard normal CDF $\Phi$, symmetric Gaussian bin-mass initialization
 and variance bisection, the moments accountant objective in the Rényi order $\alpha$, the unique
 optimal Gaussian order $\alpha^*$, and the Newton $\alpha$-update step of Gilani et al.
-(`arXiv:2504.14730v1`).
+(`arXiv:2504.14730v2`).
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ optimal Gaussian order $\alpha^*$, and the Newton $\alpha$-update step of Gilani
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2504.14730v1`):
+From `main.tex` (`arXiv:2504.14730v2`):
 - Notation $\Phi$ (`main.tex:231-232`): `stdNormalCDF`, `stdNormalCDF_pos`, `stdNormalCDF_lt_one`,
   `stdNormalCDF_strictMono`, `stdNormalCDF_neg`, `stdNormalCDF_zero`.
 - Algorithm 2 (`alg:init`, `main.tex:539-593, 819-829`): `gaussianInitWeights`,

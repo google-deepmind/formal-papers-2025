@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Konstantin A. Rybakov, Egor D. Shermatov,
    "Applying the Spectral Method for Modeling Linear Filters: Butterworth, Linkwitz-Riley, and
-   Chebyshev filters", arXiv:2508.07206 (v1), https://arxiv.org/abs/2508.07206, DOI:
+   Chebyshev filters", arXiv:2508.07206 (v2), https://arxiv.org/abs/2508.07206, DOI:
    https://doi.org/10.1016/j.fraope.2026.100508. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,13 +24,13 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.NumberTheory.ZetaValues
 
 /-!
-# Spectral Block Matrix Actions and Integral-Block Rewriting (`arXiv:2508.07206v1`)
+# Spectral Block Matrix Actions and Integral-Block Rewriting (`arXiv:2508.07206v2`)
 
 Spectral transform action laws for the proportional block $A$, integral block $P^{-1}$,
 derivative block $P$, and pure time-shift block $S(\tau)$, together with the algebraic rewriting
 of rational spectral transfer operators from $P$ to $P^{-1}$, from Sections 3 and 5 of
 Konstantin A. Rybakov and Egor D. Shermatov, *Applying the Spectral Method for Modeling Linear
-Filters: Butterworth, Linkwitz--Riley, and Chebyshev Filters* (`arXiv:2508.07206v1`), proved under
+Filters: Butterworth, Linkwitz--Riley, and Chebyshev Filters* (`arXiv:2508.07206v2`), proved under
 standard Lean axioms.
 
 ## Main results

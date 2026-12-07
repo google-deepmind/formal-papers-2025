@@ -582,7 +582,7 @@ theorem stepProto_sent_mono {P V : Type*} [Fintype P] [DecidableEq P] [LinearOrd
     (isObj : Bool) (ord : P ≃ Fin (Fintype.card P)) (Δ f e : ℕ)
     (u : ProtoState P V) (a : ProtoAct P V) :
     ∀ pkt ∈ u.sent, pkt ∈ (stepProto isObj ord Δ f e u a).sent := by
-  cases a <;> intro pkt hm <;> exact List.mem_append_left _ hm
+  cases a <;> intro pkt (hm : pkt ∈ u.sent) <;> exact List.mem_append_left _ hm
 
 /-- Monotonicity of `sent` along a trace. -/
 theorem runTrace_sent_mono {P V : Type*} [Fintype P] [DecidableEq P] [LinearOrder V]

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Niall Vyas, Disha Hegde, Jon Cockayne,
-   "Randomised Postiterations for Calibrated BayesCG", arXiv:2504.04247 (v1),
+   "Randomised Postiterations for Calibrated BayesCG", arXiv:2504.04247 (v2),
    https://arxiv.org/abs/2504.04247. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -77,7 +77,7 @@ showing that the deterministic Krylov posterior is not $\chi^2$-calibrated.
 
 ## Formalization notes
 
-- In Theorem 2.7 (`thm:reid_posterior`) of `arXiv:2504.04247v1`, the diagonal scaling matrix is
+- In Theorem 2.7 (`thm:reid_posterior`) of `arXiv:2504.04247v2`, the diagonal scaling matrix is
   written as $\bar{\Psi}_m = \mathrm{diag}(\bar{\bm{\psi}}_m)$ where
   $\bar{\bm{\psi}}_m = [\psi_{m+1}, \dots, \psi_d]^\top$ and
   $\psi_i = r_{i-1}^\top r_{i-1} / (s_i^\top A s_i)^{1/2} = v_i^\top r_0$. As noted in the

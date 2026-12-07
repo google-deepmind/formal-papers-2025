@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhenyu Wang, Molei Liu, Jing Lei, Francis
    Bach, Zijian Guo, "StablePCA: Distributionally Robust Learning of Shared Representations from
-   Multi-Source Data", arXiv:2505.00940 (v1), https://arxiv.org/abs/2505.00940. Original paper
+   Multi-Source Data", arXiv:2505.00940 (v3), https://arxiv.org/abs/2505.00940. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ Bregman divergence $D_{\psi_2}$ (bridged to `InformationTheory.discreteKLDiv` fr
 `PaperLib.InformationTheory.Entropy.Shannon`), $1$-strong convexity on $\Delta^L$ with respect
 to $\|\cdot\|_1$ (Pinsker's inequality), entropy range bound $\log L$, and closed-form
 multiplicative-weights mirror step from Section 3.2, Appendix A.4, Appendix B.1, Appendix B.8,
-and Appendix C.6 of Wang, Liu, Lei, Bach, and Guo (`arXiv:2505.00940v1`):
+and Appendix C.6 of Wang, Liu, Lei, Bach, and Guo (`arXiv:2505.00940v3`):
 
 1. **Simplex negative entropy and KL divergence**: `simplexNegEntropy`, `simplexKLDiv` (abbreviating
    `InformationTheory.discreteKLDiv`), `simplexKLDiv_eq_bregman`, `simplexKLDiv_nonneg`, and
@@ -58,7 +58,7 @@ and Appendix C.6 of Wang, Liu, Lei, Bach, and Guo (`arXiv:2505.00940v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2505.00940v1`):
+- `main.tex` (`arXiv:2505.00940v3`):
   - Section 3.2 (`\label{eq: Breg separate}`, lines 560–565; `\label{prop: closed form revised}`,
     `\label{eq: omega update 1}`, `\label{eq: omega update 2}`, lines 594–616): `simplexKLDiv`,
     `simplexMirrorUpdate`, and closed-form simplex mirror optimality.

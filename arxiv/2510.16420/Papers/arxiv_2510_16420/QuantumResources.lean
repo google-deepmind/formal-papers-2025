@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adam Husted Kjelstrøm, Andreas
    Pavlogiannis, Jaco van de Pol, "Exact Quantum Circuit Optimization is co-NQP-hard",
-   arXiv:2510.16420, https://arxiv.org/abs/2510.16420. Original paper copyright (c) 2026 the
+   arXiv:2510.16420v1, https://arxiv.org/abs/2510.16420. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -505,6 +505,63 @@ theorem not_generatesSuperposition_phaseT : ¬ GateGeneratesSuperposition Gate.p
   rw [hket, isSuperpositionState_smul hcne] at hx
   exact not_isSuperpositionState_ket x hx
 
+theorem not_generatesSuperposition_phaseS : ¬ GateGeneratesSuperposition phaseS := by
+  rintro ⟨x, hx⟩
+  have hket : unitaryEquiv phaseS (ket x) =
+      (if x 0 then Complex.I else 1) • ket x := by
+    ext y
+    have hxy : (y 0 = x 0) ↔ y = x :=
+      ⟨fun h => funext fun i => by rw [Fin.eq_zero i]; exact h, fun h => congrFun h 0⟩
+    simp only [unitaryEquiv_apply, mulVec, dotProduct, phaseS_apply, ket_apply,
+      mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte,
+      WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul, hxy]
+  have hcne : (if x 0 then Complex.I else 1) ≠ 0 := by
+    split_ifs
+    · exact Complex.I_ne_zero
+    · exact one_ne_zero
+  rw [hket, isSuperpositionState_smul hcne] at hx
+  exact not_isSuperpositionState_ket x hx
+
+theorem CircuitGeneratesSuperposition.mapWires_castAdd {C : Circuit n} (anc : ℕ)
+    (h : CircuitGeneratesSuperposition C) :
+    CircuitGeneratesSuperposition
+      (C.mapWires ⟨Fin.castAdd anc, Fin.castAdd_injective n anc⟩) := by
+  obtain ⟨x, hx⟩ := h
+  let e : Fin n ↪ Fin (n + anc) := ⟨Fin.castAdd anc, Fin.castAdd_injective n anc⟩
+  refine ⟨Fin.append x (fun _ => false), ?_⟩
+  have hamp : ∀ y : Fin n → Bool,
+      ((C.mapWires e).run (Fin.append x (fun _ => false))).ofLp
+          (Fin.append y (fun _ => false)) =
+        (C.run x).ofLp y := by
+    intro y
+    simp only [Circuit.run, Circuit.eval_ket_apply, Circuit.matrix_mapWires]
+    have hcond : AgreeOff e (Fin.append y (fun _ => false)) (Fin.append x (fun _ => false)) := by
+      intro j hj
+      revert hj
+      refine Fin.addCases (fun i hj => False.elim (hj i rfl)) (fun k _ => by simp) j
+    have he1 : Fin.append y (fun _ => false) ∘ e = y := by
+      ext i; simp [e]
+    have he2 : Fin.append x (fun _ => false) ∘ e = x := by
+      ext i; simp [e]
+    simp [hcond, he1, he2]
+  let f : (Fin n → Bool) → (Fin (n + anc) → Bool) := fun y => Fin.append y (fun _ => false)
+  have hf_inj : Function.Injective f := fun y₁ y₂ hy => by
+    ext i
+    simpa [f] using congrFun hy (Fin.castAdd anc i)
+  have hsub : (Finset.univ.filter fun y : Fin n → Bool => (C.run x).ofLp y ≠ 0).image f ⊆
+      Finset.univ.filter fun z : Fin (n + anc) → Bool =>
+        ((C.mapWires e).run (Fin.append x (fun _ => false))).ofLp z ≠ 0 := by
+    intro z hz
+    rw [Finset.mem_image] at hz
+    obtain ⟨y, hy, rfl⟩ := hz
+    rw [Finset.mem_filter] at hy ⊢
+    refine ⟨Finset.mem_univ _, ?_⟩
+    rw [hamp y]
+    exact hy.2
+  refine le_trans hx ?_
+  rw [← Finset.card_image_of_injective _ hf_inj]
+  exact Finset.card_le_card hsub
+
 theorem hadamard_generatesSuperposition : GateGeneratesSuperposition Gate.hadamard := by
   refine ⟨fun _ => false, ?_⟩
   have hsq : ((Real.sqrt 2 : ℝ) : ℂ) ≠ 0 := by
@@ -890,6 +947,111 @@ theorem CircuitGeneratesNonAffineCorrelation.generatesEntanglement {C : Circuit 
     norm_num at hn
   exact hs (isAffineSupport_of_isProductState hprod hne)
 
+theorem CircuitGeneratesNonAffineCorrelation.mapWires_castAdd {C : Circuit n} (anc : ℕ)
+    (h : CircuitGeneratesNonAffineCorrelation C) :
+    CircuitGeneratesNonAffineCorrelation
+      (C.mapWires ⟨Fin.castAdd anc, Fin.castAdd_injective n anc⟩) := by
+  obtain ⟨s, hs⟩ := h
+  let e : Fin n ↪ Fin (n + anc) := ⟨Fin.castAdd anc, Fin.castAdd_injective n anc⟩
+  let s' : Fin (n + anc) → Fin 3 := Fin.append s (fun _ => 0)
+  refine ⟨s', ?_⟩
+  have hprod : ∀ (a : Fin n → Bool) (b : Fin anc → Bool),
+      (cliffordProductVec s').ofLp (Fin.append a b) =
+        if b = fun _ => false then (cliffordProductVec s).ofLp a else 0 := by
+    intro a b
+    simp only [cliffordProductVec]
+    rw [Fin.prod_univ_add]
+    have hs1 : ∀ i : Fin n, s' (Fin.castAdd anc i) = s i := fun i => by simp [s']
+    have hs2 : ∀ j : Fin anc, s' (Fin.natAdd n j) = 0 := fun j => by simp [s']
+    simp only [hs1, hs2, Fin.append_left, Fin.append_right]
+    by_cases hb : b = fun _ => false
+    · subst hb; simp
+    · rw [ite_eq_right hb]
+      obtain ⟨j, hj⟩ : ∃ j : Fin anc, b j ≠ false := by
+        by_contra hno; apply hb; funext j; by_contra hne; exact hno ⟨j, hne⟩
+      have hzero : (∏ x : Fin anc, if b x = false then (1 : ℂ) else 0) = 0 :=
+        Finset.prod_eq_zero (Finset.mem_univ j) (by simp [hj])
+      rw [hzero, mul_zero]
+  have heval : ∀ (y : Fin n → Bool) (z : Fin anc → Bool),
+      ((C.mapWires e).eval (cliffordProductVec s')).ofLp (Fin.append y z) =
+        if z = fun _ => false then (C.eval (cliffordProductVec s)).ofLp y else 0 := by
+    intro y z
+    simp only [Circuit.eval, unitaryEquiv_apply, Circuit.matrix_mapWires, mulVec, dotProduct]
+    have hsplit : ∀ f : (Fin (n + anc) → Bool) → ℂ,
+        (∑ u : Fin (n + anc) → Bool, f u) =
+          ∑ a : Fin n → Bool, ∑ b : Fin anc → Bool, f (Fin.append a b) := fun f =>
+      (Fintype.sum_equiv (ctrlSplitEquiv n anc) (fun u => f u)
+        (fun p => f (Fin.append p.1 p.2))
+        fun u => congrArg f (by
+          ext j
+          exact Fin.addCases (fun i => by simp [ctrlSplitEquiv])
+            (fun k => by simp [ctrlSplitEquiv]) j)).trans
+        (Fintype.sum_prod_type _)
+    rw [hsplit]
+    have hterm : ∀ (a : Fin n → Bool) (b : Fin anc → Bool),
+        (if AgreeOff e (Fin.append y z) (Fin.append a b) then
+          C.matrix.1 (Fin.append y z ∘ e) (Fin.append a b ∘ e)
+        else 0) * (cliffordProductVec s').ofLp (Fin.append a b) =
+          if b = fun _ => false then
+            (if z = fun _ => false then
+              C.matrix.1 y a * (cliffordProductVec s).ofLp a
+            else 0)
+          else 0 := by
+      intro a b
+      rw [hprod a b]
+      by_cases hb : b = fun _ => false
+      · subst hb
+        simp only [↓reduceIte]
+        have hcond : AgreeOff e (Fin.append y z) (Fin.append a (fun _ => false)) ↔
+            z = fun _ => false := by
+          constructor
+          · intro h1; funext k
+            have hnot : ∀ i : Fin n, e i ≠ Fin.natAdd n k := fun i hi => by
+              have := congrArg Fin.val hi
+              simp [e] at this
+              omega
+            simpa using h1 (Fin.natAdd n k) hnot
+          · intro hz; subst hz; intro j hj
+            revert hj
+            refine Fin.addCases (fun i hj => False.elim (hj i rfl)) (fun k _ => by simp) j
+        have hey : Fin.append y z ∘ e = y := by ext i; simp [e]
+        have hea : Fin.append a (fun _ => false) ∘ e = a := by ext i; simp [e]
+        rw [if_congr hcond rfl rfl, hey, hea]
+        split_ifs <;> simp
+      · simp [hb]
+    simp_rw [hterm]
+    by_cases hz : z = fun _ => false
+    · subst hz
+      simp only [↓reduceIte, Finset.sum_ite_eq', Finset.mem_univ]
+    · simp [hz]
+  intro haff
+  apply hs
+  refine ⟨?_, ?_⟩
+  · obtain ⟨w, hw⟩ := haff.1
+    let y : Fin n → Bool := (ctrlSplitEquiv n anc w).1
+    let z : Fin anc → Bool := (ctrlSplitEquiv n anc w).2
+    have hw' : w = Fin.append y z :=
+      ((ctrlSplitEquiv n anc).symm_apply_apply w).symm
+    rw [hw', Set.mem_ofPred_eq, heval] at hw
+    by_cases hz : z = fun _ => false
+    · rw [ite_eq_left hz] at hw; exact ⟨y, hw⟩
+    · simp [hz] at hw
+  · intro y₁ hy₁ y₂ hy₂ y₃ hy₃
+    have hmem : ∀ y : Fin n → Bool, y ∈ {y | (C.eval (cliffordProductVec s)).ofLp y ≠ 0} →
+        Fin.append y (fun _ => false) ∈
+          {w | ((C.mapWires e).eval (cliffordProductVec s')).ofLp w ≠ 0} := by
+      intro y hy; rw [Set.mem_ofPred_eq, heval]; simpa using hy
+    have hxor := haff.2 _ (hmem y₁ hy₁) _ (hmem y₂ hy₂) _ (hmem y₃ hy₃)
+    have hfeq : (fun i : Fin (n + anc) =>
+        Fin.append y₁ (fun _ => false) i ^^
+          Fin.append y₂ (fun _ => false) i ^^
+          Fin.append y₃ (fun _ => false) i) =
+        Fin.append (fun i => y₁ i ^^ y₂ i ^^ y₃ i) (fun _ => false) := by
+      ext j
+      exact Fin.addCases (fun i => by simp) (fun k => by simp) j
+    rw [hfeq, Set.mem_ofPred_eq, heval] at hxor
+    simpa using hxor
+
 theorem not_generatesNonAffineCorrelation_of_isIdentity {C : Circuit n}
     (h : IsIdentityCircuit C) : ¬ CircuitGeneratesNonAffineCorrelation C :=
   fun hna => not_generatesEntanglement_of_isIdentity h hna.generatesEntanglement
@@ -984,6 +1146,38 @@ theorem resourceDepth_eq_zero_iff {P : PlacedGate n → Prop} {C : Circuit n}
           · exact hd q
       exact hgen (fun _ => 0) (fun _ => rfl) C hnone
     simp [resourceDepth, hfold]
+
+theorem isIdentityCircuit_of_resourceDepth_all_eq_zero {C : Circuit n}
+    (h : resourceDepth (fun _ => True) C = 0) : IsIdentityCircuit C := by
+  have hstep : ∀ (d : Fin n → ℕ) (g : PlacedGate n),
+      resourceDepthStep (fun _ => True) d g = resourceDepthStep (fun g => 0 < g.arity) d g := by
+    intro d g
+    classical
+    funext q
+    simp only [resourceDepthStep]
+    by_cases har : 0 < g.arity
+    · simp [har]
+    · have har0 : g.arity = 0 := Nat.eq_zero_of_not_pos har
+      have hno : ¬ ∃ i : Fin g.arity, g.wires i = q := fun ⟨i, _⟩ => by
+        have := i.isLt; omega
+      simp [hno]
+  have hrd : resourceDepth (fun _ => True) C = resourceDepth (fun g => 0 < g.arity) C := by
+    rw [resourceDepth, resourceDepth]
+    have hfold : ∀ (L : Circuit n) (d : Fin n → ℕ),
+        L.foldl (resourceDepthStep (fun _ => True)) d =
+          L.foldl (resourceDepthStep (fun g => 0 < g.arity)) d := by
+      intro L
+      induction L with
+      | nil => intro _; rfl
+      | cons g L ih => intro d; simp only [List.foldl_cons, hstep, ih]
+    rw [hfold]
+  rw [hrd, resourceDepth_eq_zero_iff (fun _ _ hpos => hpos)] at h
+  refine isIdentityCircuit_of_forall_isIdentityGate fun g hg => ?_
+  have har0 : g.arity = 0 := Nat.eq_zero_of_not_pos (h g hg)
+  rcases g with ⟨k, G, w⟩
+  dsimp only at har0
+  subst har0
+  exact isIdentityGate_zero G
 
 /-- Predicate matching non-identity gates (`sections_introduction.tex:78`). -/
 @[expose] def isNonIdentityGate (g : PlacedGate n) : Prop := ¬ IsIdentityGate g.gate
@@ -1085,6 +1279,10 @@ theorem isNonCliffordGate_iff (g : PlacedGate n) :
 
 theorem isSuperpositionGate_iff (g : PlacedGate n) :
     isSuperpositionGate g ↔ GateGeneratesSuperposition g.gate :=
+  Iff.rfl
+
+theorem isEntanglementGate_iff (g : PlacedGate n) :
+    isEntanglementGate g ↔ GateGeneratesEntanglement g.gate :=
   Iff.rfl
 
 end Papers.arxiv_2510_16420

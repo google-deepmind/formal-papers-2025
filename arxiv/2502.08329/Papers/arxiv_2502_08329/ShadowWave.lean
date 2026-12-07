@@ -11,9 +11,10 @@ module
 -/
 
 public import Papers.arxiv_2502_08329.Defs
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.Calculus.BumpFunction.Basic
 
+import Mathlib.Analysis.Calculus.BumpFunction.Basic
 import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -67,7 +68,7 @@ Compiled source: `shallow_variable_2.tex` (`arXiv:2502.08329`).
   `tendsto_shadowWave_shockEnergyProduction`, `shockEnergyProduction_optimal_right_le`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 namespace Papers.arxiv_2502_08329
@@ -630,7 +631,7 @@ theorem swEnergyFlux_increase_counterexample :
 
 end DistributionalLimits
 
-/-! ### 2. Cubic depth equation `\label{h1}` and existence threshold `\label{chi}` -/
+/-! ### 2. Cubic depth equation (Eq. (5)) and existence threshold (Eq. (6)) -/
 
 section CubicAndExistence
 
